@@ -75,13 +75,26 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -e ".[dev]"
 ```
 
-日常命令（Windows，Git Bash 或 PowerShell 均可）：
+日常命令（**必须在项目根目录执行**，否则 `--basetemp` 相对路径会解析错位）：
 ```
 .venv/Scripts/python.exe -m pytest tests/test_<模块>.py -q      # 单文件
-.venv/Scripts/python.exe -m pytest -q                            # 全库（耗时长）
+.venv/Scripts/python.exe -m pytest -q                            # 全库（约 40 分钟）
 .venv/Scripts/python.exe -m ruff check src tests
 .venv/Scripts/python.exe -m mypy src
 ```
+
+关于临时目录：`pyproject.toml` 的 `addopts` 固定了
+`--basetemp=../pytest-tmp-arspectwin`。原因有两条实测依据：
+
+- 本机 `C:\Users\15418\AppData\Local\Temp\pytest-of-15418` 已损坏（WinError 5，chmod 无效），
+  用默认临时目录会让全部 `tmp_path` 用例在 setup 阶段 error；
+- 把 basetemp 放在项目内会触发沙箱 shim 的 rmtree 缺陷（OSError Errno 123）。
+
+不要改回默认，也不要把 basetemp 指向项目内部。
+
+**在 WorkBuddy 沙箱内额外要求**：命令前置 `PYTHONPATH=`，否则注入的
+`sitecustomize.py` 会再次包装 `shutil.rmtree` 并报 Errno 123。
+普通终端、CI、其他编程智能体不需要这一步。
 
 - **不得声称未实际运行的测试已通过**。报告中粘贴实际命令与真实结果。
 - 已知全库测试存在历史失败项；修改前先确认目标文件自身的测试状态，

@@ -56,10 +56,13 @@ where = ["src"]
 ]
 
 [tool.pytest.ini_options]
-# Windows 本机的系统临时目录中存在访问受限的历史 pytest 目录（WinError 5：拒绝访问），
-# 会让所有使用 tmp_path 的测试在 setup 阶段直接失败。统一改用项目内临时目录。
-# 若需并行运行多份测试，各自传入 --basetemp=<独立路径>，避免相互清空。
-addopts = "--strict-config --strict-markers -ra --basetemp=.pytest_tmp"
+# 临时目录策略（2026-12-02）
+# 本机系统临时目录中的 pytest-of-15418 已损坏（WinError 5：拒绝访问，chmod 无效），
+# 而把 --basetemp 放在项目内会触发沙箱 shim 的 rmtree 缺陷（OSError Errno 123），
+# 导致大量用例在 setup 阶段失败。因此统一指向项目外的同级目录。
+# 注意：相对路径基于调用目录，**必须在项目根目录执行 pytest**。
+# CI 上用命令行参数覆盖为 runner 的临时目录，见 .github/workflows/ci.yml。
+addopts = "--strict-config --strict-markers -ra --basetemp=../pytest-tmp-arspectwin"
 testpaths = ["tests"]
 
 [tool.ruff]

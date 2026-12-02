@@ -1,12 +1,12 @@
 name: CI
 
 # 触发策略说明（2026-12-02）
-# - push 只跑 main，避免每条 feature 分支都消耗 Actions 分钟数（私有仓库每月 2000 分钟）
-# - 纯文档改动不触发
-# - 已知：部分测试依赖本地 reports/ 产物（不入库），在 CI 上会失败。
-#   待 TASKS.md B3 完成定性后，用 marker 排除这些测试再放开 PR 自动触发。
+# - push 仅在 main 触发，控制私有仓库 Actions 额度；PR 一律触发。
+# - 事件键与 run 步骤受 tests/test_engineering_configuration.py 守护，
+#   修改前请先读该测试，不要删除 pull_request 或增删 run 步骤。
+# - 已知：部分测试依赖本地 reports/ 产物（不入库），在 CI 上会失败，
+#   待 TASKS.md B3 完成 marker 隔离后再考虑放开限制。
 'on':
-  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
@@ -14,6 +14,7 @@ name: CI
       - '**/*.md'
       - '.gitignore'
       - '.gitattributes'
+  pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,23 +27,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.12', '3.13']
+        python-version:
+        - '3.12'
+        - '3.13'
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-
-      - name: Install
-        run: python -m pip install -e ".[dev]"
-
-      - name: Lint (ruff)
-        run: python -m ruff check .
-
-      - name: Types (mypy strict)
-        run: python -m mypy src
-
-      - name: Test
-        run: python -m pytest --cov=arspectwin --cov-report=term-missing
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: pip
+    - run: python -m pip install -e ".[dev]"
+    - run: python -m ruff check .
+    - run: python -m mypy src
+    - run: python -m pytest --cov=arspectwin --cov-report=term-missing

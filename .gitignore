@@ -21,6 +21,8 @@ dist/
 /.pytest-*/
 /.pytest_tmp*/
 .pytest_tmp_*/
+# pytest basetemp（正常在项目外，此处兜底防止误在子目录运行后落入仓库）
+/**/pytest-tmp-arspectwin/
 .coverage
 htmlcov/
 node_modules/
