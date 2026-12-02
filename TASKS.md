@@ -32,7 +32,7 @@
 |---|---|---|---|
 | B1 | T4：四相邻 Te 对的 32 设置、11,712 最近记录、96 阈值统计与科学图 | 未开始 | T3 已完成；T5 依赖 T4 |
 | B2 | T5：五轴审查、实际测试命令与结果、双语结果、来源凭据 | 未开始 | 检查点 D 逐项验收 |
-| B3 | M1 相关历史失败测试的定性：是环境问题、fixture 依赖，还是真实缺陷 | 待定性 | 当前全库非全绿的直接原因，需先分类再处理 |
+| B3 | 隔离依赖本地 `reports/` 与 `data/raw/` 的测试（约 224 个用例，7.1%） | 待执行 | 方案已定，见下方说明；需先新建 `tests/conftest.py` |
 | B4 | 候选 BSR 截面的物理兼容性（C751） | 阻塞 | 能量差异已追溯，适用性未解决，不得强行接入 |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
@@ -49,7 +49,29 @@
 
 ## D. 已知阻塞
 
-- 全库测试存在历史失败/error（M1 相关），未定性前不得以"全绿"对外表述。
+- 全库测试存在历史失败/error，未定性前不得以"全绿"对外表述。
 - `docs/` 中部分结论引用了 `reports/` 下的本地产物，这些产物不入库；
   在 GitHub 上阅读时相对链接会失效，需以文档正文描述为准。
 - CI 在私有仓库下受 Actions 分钟数限制，双 Python 版本全量矩阵成本高。
+
+### B3 执行方案（已分析，待实施）
+
+`tests/` 下**没有 `conftest.py`**，30 个文件各自重复定义 `ROOT`，另有 4 个文件
+直接写 `Path("reports/...")` 依赖 cwd。因此隔离必须新建 `tests/conftest.py`。
+
+三步：
+
+1. `pyproject.toml` 的 `[tool.pytest.ini_options]` 注册 marker：
+   `local_reports`（需 `reports/` 冻结产物）、`local_raw_data`（需 `data/raw`）、
+   `requires_pwsh`（需 PowerShell，仅 Linux CI 相关）。
+2. 新建 `tests/conftest.py`：提供唯一 `REPO_ROOT` / `REPORTS` / `RAW` 常量，
+   并在 `pytest_collection_modifyitems` 中按目录是否存在自动 `skip`。
+3. 加标记：13 个文件整文件依赖（`pytestmark = ...`），12 个文件仅部分用例依赖
+   （逐用例标记，避免过度跳过）。已有 `pytest.skip` 守卫的 11 个文件保持原逻辑，
+   只补标记以便统计。
+
+CI 侧改为 `-m "not local_reports and not local_raw_data and not requires_pwsh"`，
+并保留一个手动触发的全量 job，避免这批测试长期无人执行。
+
+注意：只隔离 `reports/` 不够。至少 5 个测试文件独立依赖 `data/raw`，
+与 reports 依赖不重叠（`test_photon_energy_convention.py` 已有 `skipif`，其余需单独处理）。

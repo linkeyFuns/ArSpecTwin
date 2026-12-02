@@ -22,13 +22,13 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 
 | 项目 | 实测值 |
 |---|---|
-| 包结构 | `src/arspectwin`，16 个子包，386 个 `.py` |
-| 测试 | 369 个测试文件，2055 个 `test_` 函数 |
+| 包结构 | `src/arspectwin`，**13 个可导入子包** + 根级 `cli.py`(4550 行) / `schemas.py`，共 386 个 `.py` |
+| 测试 | 353 个 `test_*.py`，pytest 收集 **3151** 个用例；**无 `conftest.py`** |
 | 文档 | `docs/` 607 个文件，中文为主、中英双语 |
 | 依赖 | Python ≥3.12,<3.14；numpy / scipy / matplotlib / pydantic / PyYAML / typer |
-| 入口 | `arspec`（typer CLI），另有 `Start-ArSpecTwin-*.ps1` 启动脚本 |
+| 入口 | `arspec`（typer CLI，185 个命令），另有 `Start-ArSpecTwin-*.ps1` 启动脚本 |
 | 质量门槛 | ruff（line-length 100）+ mypy strict（`src`）+ pytest |
-| 测试现状 | **全库测试当前并非全绿**。`tasks/todo.md` 记录存在多项 M1 失败/error，详见 §7 |
+| 测试现状 | **全库测试并非全绿**；约 224 个用例（7.1%）依赖不入库的 `reports/` 产物，详见 §7 |
 
 改动本表前必须重新实测，不得凭印象更新。
 
