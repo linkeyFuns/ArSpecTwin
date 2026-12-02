@@ -73,6 +73,7 @@ def campaign(upstream_saved_cohort, tmp_path, monkeypatch):  # noqa: F811
     return cfg, reference
 
 
+@pytest.mark.local_reports
 def test_metadata_prepare_and_once_run_reuses_reference_and_counts_only_new_arms(
     campaign, tmp_path, monkeypatch
 ):
@@ -100,6 +101,7 @@ def test_metadata_prepare_and_once_run_reuses_reference_and_counts_only_new_arms
         study.inspect(root)
 
 
+@pytest.mark.local_reports
 def test_precision_change_or_aggregate_budget_rejected_before_allocation(campaign, tmp_path):
     cfg, _ = campaign
     values = read_json(cfg)
@@ -125,6 +127,7 @@ def test_precision_change_or_aggregate_budget_rejected_before_allocation(campaig
     assert not (tmp_path / "changed-precision").exists()
 
 
+@pytest.mark.local_reports
 def test_source_drift_before_claim_and_first_arm_failure_stops_second(
     campaign, tmp_path, monkeypatch
 ):
@@ -155,6 +158,7 @@ def test_source_drift_before_claim_and_first_arm_failure_stops_second(
     )
 
 
+@pytest.mark.local_reports
 def test_saved_only_four_case_report_no_array_decode_or_science(campaign, tmp_path, monkeypatch):
     from arspectwin.infer import m1_response_center_report as report
 

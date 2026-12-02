@@ -9,6 +9,8 @@ import pytest
 import workflows.plot_m2_instrument_window as plotting
 from workflows.plot_m2_instrument_window import plot
 
+pytestmark = pytest.mark.requires_prepared_venv
+
 
 def test_svg_marks_profile_colors_case_insensitively(tmp_path: Path) -> None:
     svg = tmp_path / "spectrum.svg"

@@ -20,3 +20,37 @@
 其收集不含本轮T3新测试，不可声称全库通过。旧M1只读复现见T2凭据，不改历史文件。
 打包和CI未运行；无新门槛、无commit/push。T5/D整体未完成，下一步T4，不重算物理。
 [T3双语说明与证据入口](../docs/m2_temperature_population_grid.zh.md)。
+
+## 2026-12-02 跨机器接管与 B3 测试隔离（本机）
+
+1. **实际修改的文件**
+   - 新增 `tests/conftest.py`；修改 `pyproject.toml`、`.github/workflows/ci.yml`。
+   - 修改 56 个 `tests/test_*.py`：按整文件或单个测试函数加 marker。
+   - 修改 `tests/test_engineering_configuration.py`，同步 CI 命令守护断言。
+   - `src/`、物理公式、数值算法、`reports/`、`data/` 均未改动。
+2. **已实现的功能**
+   - 注册 5 个 marker：`local_reports`、`local_raw_data`、`local_processed_data`、
+     `requires_pwsh`、`requires_prepared_venv`。
+   - `conftest.py` 在收集阶段按“目录存在非 `.gitkeep` 文件”判断可用性并自动 skip；
+     空占位目录不再被误判为已有科研产物。
+   - CI 默认排除上述 marker；手动全量运行仍由具备本地产物的开发机执行。
+3. **执行的命令与真实结果**
+   - `ruff check src tests`：All checks passed。
+   - `mypy src`：386 个源文件无问题。
+   - CI 等价全库（含三次迭代）最终：**2752 passed, 2 skipped, 395 deselected**。
+   - 剩余 2 个 Windows 偶发项（`test_m1_common_band_dataset` 文件导出、
+     `test_m1_exposure_browser` 并发）单独复跑 **3 passed**，判定为临时文件锁/并发问题，
+     不是缺产物，也不是本轮改动引入。
+4. **对科学计算的影响**
+   - 无。未修改模型、单位、容差、数据或已冻结产物；仅调整测试收集和 CI 过滤。
+5. **已知问题与未运行项**
+   - CI 尚未在 GitHub 实际运行；未 commit、未 push。
+   - 本机按 `docs/BASELINE_20261202.md` §5.4 建立了忽略的目录联接
+     `.venv-engineering-20261023 → .venv`，用于准备环境相关测试；不进入版本库。
+   - `docs/ADD_A_HOST.md` 称新克隆后 `tests/test_4s_mixing.py` 应 13 passed，实测为
+     缺 `data/raw` 与 `reports/`（13 skipped），该说法待更正。
+   - 全量测试在 Windows 下仍有文件锁偶发项；Linux CI 尚未验证。
+6. **下一步建议**
+   - 审查并提交本分支（`fix/b3-local-artifact-isolation`），再由用户决定是否推送。
+   - 更正 `ADD_A_HOST.md` 的冒烟测试说明。
+   - 之后按 `TASKS.md` 进入科研主线 T4，或先处理 B5 的路径绑定决策。

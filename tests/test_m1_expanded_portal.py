@@ -28,6 +28,9 @@ COMPARE = REPO / "reports/pre_experiment_ar_i_m1_expanded_comparison_v0.1.0"
 PORTAL = REPO / "reports/pre_experiment_ar_i_m1_expanded_portal_v0.1.0"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def _inputs():
     if not PRED.exists() or not DATA.exists():
         pytest.skip("local source-bound observations are not distributed")

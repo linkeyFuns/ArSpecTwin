@@ -14,6 +14,8 @@ from arspectwin.platform.m2_platform import m2_handler
 from arspectwin.platform.m2_saved_mechanisms import SavedMechanismDiagnostics
 from tests.test_m2_saved_mechanisms import fixture as fixture
 
+pytestmark = pytest.mark.local_reports
+
 
 @pytest.fixture
 def app(fixture):

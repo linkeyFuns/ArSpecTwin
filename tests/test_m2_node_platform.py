@@ -11,6 +11,9 @@ from arspectwin.platform.m1_native_jobs import atomic_json
 ROOT = Path(__file__).resolve().parents[1]
 
 
+pytestmark = pytest.mark.local_reports
+
+
 @pytest.fixture
 def saved(tmp_path, monkeypatch):
     from arspectwin.platform import m2_saved_nodes as module

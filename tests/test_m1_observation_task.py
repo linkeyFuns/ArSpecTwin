@@ -131,6 +131,7 @@ def test_packet_has_no_truth_expected_spectra_or_estimates(tmp_path, monkeypatch
             )
 
 
+@pytest.mark.local_processed_data
 def test_submit_is_no_calculation_then_run_keeps_all_arm_slots(tmp_path, monkeypatch):
     config, packet, builder = _prepare(tmp_path, monkeypatch)
     before = {p: p.read_bytes() for p in packet.iterdir() if p.is_file()}
@@ -162,6 +163,7 @@ def test_submit_is_no_calculation_then_run_keeps_all_arm_slots(tmp_path, monkeyp
         task.submit_observation_task(config, root)
 
 
+@pytest.mark.local_processed_data
 def test_cpu_gate_failure_denies_optimization_and_keeps_every_slot(tmp_path, monkeypatch):
     config, _, _ = _prepare(tmp_path, monkeypatch)
     monkeypatch.setattr(task, "_cpu_probe_counts", lambda *a: np.zeros(32))
@@ -175,6 +177,7 @@ def test_cpu_gate_failure_denies_optimization_and_keeps_every_slot(tmp_path, mon
     task.validate_observation_task(root)
 
 
+@pytest.mark.local_processed_data
 def test_replay_calls_no_cpu_or_optimizer_and_detects_tampering(tmp_path, monkeypatch):
     config, _, builder = _prepare(tmp_path, monkeypatch)
     root = task.submit_observation_task(config, tmp_path / "replay")
@@ -193,6 +196,7 @@ def test_replay_calls_no_cpu_or_optimizer_and_detects_tampering(tmp_path, monkey
         task.inspect_observation_task(root)
 
 
+@pytest.mark.local_processed_data
 def test_source_drift_fails_claimed_task_without_losing_slots(tmp_path, monkeypatch):
     config, _, _ = _prepare(tmp_path, monkeypatch)
     root = task.submit_observation_task(config, tmp_path / "drift")
@@ -225,6 +229,7 @@ def test_native_alignment_rejected_before_submit_and_no_truth_request(tmp_path, 
         task.submit_observation_task(config, tmp_path / "mismatch")
 
 
+@pytest.mark.local_processed_data
 def test_backend_build_failure_is_explicit_with_unknown_partial_cpu_count(tmp_path, monkeypatch):
     config, _, _ = _prepare(tmp_path, monkeypatch)
 
@@ -241,6 +246,7 @@ def test_backend_build_failure_is_explicit_with_unknown_partial_cpu_count(tmp_pa
     task.validate_observation_task(root)
 
 
+@pytest.mark.local_processed_data
 def test_partial_report_failure_preserves_finished_fits(tmp_path, monkeypatch):
     config, _, _ = _prepare(tmp_path, monkeypatch)
     root = task.submit_observation_task(config, tmp_path / "partial")
@@ -257,6 +263,7 @@ def test_partial_report_failure_preserves_finished_fits(tmp_path, monkeypatch):
     assert sum(r["estimated_physical"] is not None for r in result["sample_records"]) == 2
 
 
+@pytest.mark.local_processed_data
 def test_packet_source_drift_is_saved_after_claim(tmp_path, monkeypatch):
     from arspectwin.atomic import file_sha256
 

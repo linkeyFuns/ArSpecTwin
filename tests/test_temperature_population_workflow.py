@@ -23,6 +23,7 @@ def api():
     return build_m2_temperature_populations
 
 
+@pytest.mark.local_reports
 def test_frozen_scan_rates_and_analysis_sources_are_consistent_before_any_cr():
     x = api().prepare_inputs(SCAN, CONFUSION, RATES, ATOMIC, RAW)
     assert x["old"]["population_fraction"].shape == (2, 9, 6, 6, 15)
@@ -32,6 +33,7 @@ def test_frozen_scan_rates_and_analysis_sources_are_consistent_before_any_cr():
 
 
 @pytest.mark.parametrize("source", ["atomic", "nist"])
+@pytest.mark.local_reports
 def test_unbound_input_path_rejected_before_any_output(tmp_path, source):
     other = tmp_path / "unbound.txt"
     other.write_text("not the frozen source", encoding="utf-8")
@@ -45,6 +47,7 @@ def test_unbound_input_path_rejected_before_any_output(tmp_path, source):
         )
 
 
+@pytest.mark.local_reports
 def test_complete_grid_has432_actual_solves648_exact_reuses_and_saved_processes(
     tmp_path, monkeypatch
 ):
@@ -120,6 +123,7 @@ def test_output_guards_preserve_existing_and_frozen_inputs(tmp_path):
             api().build(SCAN, CONFUSION, RATES, ATOMIC, RAW, out)
 
 
+@pytest.mark.local_reports
 def test_solver_failure_records_failed_manifest_without_touching_old_grid(tmp_path, monkeypatch):
     a = api()
 

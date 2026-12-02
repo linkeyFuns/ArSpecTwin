@@ -226,6 +226,7 @@ def test_batch_writer_emits_arrays_manifest_and_data_card_without_overwrite(tmp_
         validate_batch_artifacts(written.manifest_path, written.arrays_path)
 
 
+@pytest.mark.local_reports
 def test_batch_validator_accepts_legacy_v1_artifact() -> None:
     root = Path(__file__).resolve().parents[1]
     directory = root / "reports" / "m6_tiny_synthetic_contract_v0.1.0"

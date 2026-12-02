@@ -23,6 +23,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 RAW = ROOT / "data/raw/lxcat_ngfsrdw_4s_mixing_1s3_20261022.txt"
 
 
+pytestmark = [pytest.mark.local_raw_data, pytest.mark.local_reports]
+
+
 def api():
     assert importlib.util.find_spec("arspectwin.kinetics.mixing_4s") is not None, (
         "4s mixing reader, mapper and paired assembly are not implemented"

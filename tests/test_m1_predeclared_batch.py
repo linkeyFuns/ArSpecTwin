@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parents[1]
 CONFIG = REPO / "configs/simulate/ar_i_m1_followup_batch_v0.1.0.yaml"
 
 
+@pytest.mark.local_reports
 def test_actual_plan_is_read_only_new_groups_and_zero_optimizer(tmp_path, monkeypatch):
     monkeypatch.setattr(shared, "run_shared_design", lambda *a, **k: pytest.fail("plan ran CPU"))
     plan = batch.plan_batch(CONFIG, tmp_path / "new")
@@ -56,6 +57,7 @@ def test_overlap_except_reference_rejected():
 @pytest.mark.parametrize(
     "field", ["maximum_case_evaluations", "maximum_coarse_fine_propagations", "maximum_noise_draws"]
 )
+@pytest.mark.local_reports
 def test_budget_rejected_before_prepare(tmp_path, monkeypatch, field):
     import yaml
 
@@ -77,6 +79,7 @@ def test_budget_rejected_before_prepare(tmp_path, monkeypatch, field):
     assert not (tmp_path / "new").exists()
 
 
+@pytest.mark.local_reports
 def test_prepare_then_source_drift_blocks_cpu_and_preserves_prepared_state(tmp_path, monkeypatch):
     # An extra immutable binding allows drift injection without changing repo resources.
     marker = tmp_path / "source.txt"
@@ -105,6 +108,7 @@ def test_existing_destination_refused(tmp_path):
 
 
 @pytest.mark.parametrize("failed_profile", [None, "resolution-2048"])
+@pytest.mark.local_reports
 def test_run_orchestrates_all_slots_without_fitting_and_will_not_repeat(
     tmp_path, monkeypatch, failed_profile
 ):
@@ -153,6 +157,7 @@ def test_run_orchestrates_all_slots_without_fitting_and_will_not_repeat(
         batch.run_batch(root)
 
 
+@pytest.mark.local_reports
 def test_cpu_failure_preserves_entire_declared_task_queue(tmp_path, monkeypatch):
     root = batch.prepare_batch(CONFIG, tmp_path / "batch")
 
@@ -169,6 +174,7 @@ def test_cpu_failure_preserves_entire_declared_task_queue(tmp_path, monkeypatch)
     assert all(r["status"] == "not_prepared_due_to_batch_failure" for r in rows)
 
 
+@pytest.mark.local_reports
 def test_exclusive_runner_claim_blocks_before_cpu(tmp_path, monkeypatch):
     root = batch.prepare_batch(CONFIG, tmp_path / "batch")
     (root / batch.CLAIM).write_text("claimed", encoding="utf-8")

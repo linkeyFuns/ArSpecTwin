@@ -63,6 +63,7 @@ def precision(upstream_campaign, tmp_path):  # noqa: F811
     return cfg, strong
 
 
+@pytest.mark.local_reports
 def test_precision_prepare_zero_decode_once_execution_and_saved_source_preservation(
     precision, tmp_path, monkeypatch
 ):
@@ -86,6 +87,7 @@ def test_precision_prepare_zero_decode_once_execution_and_saved_source_preservat
         study.run(root)
 
 
+@pytest.mark.local_reports
 def test_changed_center_or_unrelaxed_precision_rejected_before_allocation(precision, tmp_path):
     cfg, _ = precision
     values = read_json(cfg)
@@ -104,6 +106,7 @@ def test_changed_center_or_unrelaxed_precision_rejected_before_allocation(precis
         assert not (tmp_path / "bad").exists()
 
 
+@pytest.mark.local_reports
 def test_saved_only_six_case_report_preserves_science_and_actual_sigma(
     precision, tmp_path, monkeypatch
 ):

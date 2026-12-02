@@ -13,6 +13,9 @@ from arspectwin.platform.m2_saved_inversion import Report
 ROOT = Path(__file__).resolve().parents[1]
 
 
+pytestmark = pytest.mark.local_reports
+
+
 @pytest.fixture
 def fixture(tmp_path, monkeypatch):
     source = tmp_path / "source.txt"

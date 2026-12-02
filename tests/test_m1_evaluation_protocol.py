@@ -17,6 +17,9 @@ REPO = Path(__file__).resolve().parents[1]
 CONFIG = REPO / "configs/learn/ar_i_m1_frozen_evaluation_v0.1.0.yaml"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def test_overlap_excludes_near_aliases_not_just_exact_float_hashes():
     # Abstract six-component vectors, not atomic/calibration/experimental values.
     old = np.ones((2, 6))

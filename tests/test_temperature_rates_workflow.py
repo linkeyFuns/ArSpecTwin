@@ -22,6 +22,7 @@ def api():
     return build_m2_temperature_rates
 
 
+@pytest.mark.local_reports
 def test_frozen_source_inputs_have34_stepwise6_mixing_and_saved_ground_rates():
     x = api().prepare_inputs(BASE, ATOMIC, STEP, MIX)
     assert len(x["stepwise"]) == 34 and len(x["mixing"]) == 6
@@ -31,6 +32,7 @@ def test_frozen_source_inputs_have34_stepwise6_mixing_and_saved_ground_rates():
     assert x["parent"]["status"] == "completed"
 
 
+@pytest.mark.local_reports
 def test_source_not_bound_to_baseline_rejected(tmp_path):
     other = tmp_path / "changed-source.yaml"
     other.write_text(STEP.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
@@ -38,6 +40,7 @@ def test_source_not_bound_to_baseline_rejected(tmp_path):
         api().prepare_inputs(BASE, ATOMIC, other, MIX)
 
 
+@pytest.mark.local_reports
 def test_one_temperature_artifact_and_loader_reuse_ground_without_any_cr(tmp_path):
     out = tmp_path / "rates"
     a = api()

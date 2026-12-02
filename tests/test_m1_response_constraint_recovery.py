@@ -209,6 +209,7 @@ def fake_constraint_fit(forward, y, sigma, mask, exposure, dom, c, *, trace, **l
     return trace
 
 
+@pytest.mark.local_reports
 def test_saved_packet_preparation_run_once_cpu_selection_and_truth_blindness(
     saved_cohort, tmp_path, monkeypatch
 ):
@@ -257,6 +258,7 @@ def test_saved_packet_preparation_run_once_cpu_selection_and_truth_blindness(
         study.run(root)
 
 
+@pytest.mark.local_reports
 def test_budget_drift_and_global_failure_preserve_full_inventory(
     saved_cohort, tmp_path, monkeypatch
 ):
@@ -286,6 +288,7 @@ def test_budget_drift_and_global_failure_preserve_full_inventory(
     assert all(a["status"] == "not_completed" for s in saved["slots"] for a in s["attempts"])
 
 
+@pytest.mark.local_reports
 def test_saved_only_report_retains_limits_and_never_decodes_arrays_or_refits(
     saved_cohort, tmp_path, monkeypatch
 ):

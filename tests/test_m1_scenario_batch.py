@@ -43,6 +43,7 @@ def ready(tmp_path, monkeypatch, size=2):
     return path
 
 
+@pytest.mark.local_reports
 def test_plan_prepare_and_readonly_summary_never_decode_or_execute(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
     before = pin(request)
@@ -83,6 +84,7 @@ def test_plan_prepare_and_readonly_summary_never_decode_or_execute(tmp_path, mon
         "bad_base",
     ],
 )
+@pytest.mark.local_reports
 def test_invalid_plan_rejected_before_output(tmp_path, monkeypatch, kind):
     request = ready(tmp_path, monkeypatch)
     data = read_json(request)
@@ -110,6 +112,7 @@ def test_invalid_plan_rejected_before_output(tmp_path, monkeypatch, kind):
     assert not (tmp_path / "out").exists()
 
 
+@pytest.mark.local_reports
 def test_sequential_execution_aggregates_saved_results_without_replay(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
     monkeypatch.setattr(pipeline, "recover_noise_packet", fake_recover)
@@ -137,6 +140,7 @@ def test_sequential_execution_aggregates_saved_results_without_replay(tmp_path, 
     assert batch.inspect_batch(root)["output_hashes"] == before
 
 
+@pytest.mark.local_reports
 def test_failed_child_retained_and_later_children_untouched(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch, size=3)
     monkeypatch.setattr(pipeline, "recover_noise_packet", fake_recover)
@@ -165,6 +169,7 @@ def test_failed_child_retained_and_later_children_untouched(tmp_path, monkeypatc
         batch.run_batch(root)
 
 
+@pytest.mark.local_reports
 def test_interruption_sealed_and_not_resumed(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
 
@@ -181,6 +186,7 @@ def test_interruption_sealed_and_not_resumed(tmp_path, monkeypatch):
     assert (root / batch.SUMMARY).is_file()
 
 
+@pytest.mark.local_reports
 def test_source_drift_rejected_before_batch_claim(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
     root = batch.prepare_batch(request, tmp_path / "out")
@@ -190,6 +196,7 @@ def test_source_drift_rejected_before_batch_claim(tmp_path, monkeypatch):
     assert not (root / batch.CLAIM).exists()
 
 
+@pytest.mark.local_reports
 def test_preclaimed_child_is_not_replayed(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
     root = batch.prepare_batch(request, tmp_path / "out")
@@ -205,6 +212,7 @@ def test_preclaimed_child_is_not_replayed(tmp_path, monkeypatch):
     assert not (root / batch.CLAIM).exists()
 
 
+@pytest.mark.local_reports
 def test_aggregate_violation_retained_not_zeroed(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch, size=1)
 
@@ -222,6 +230,7 @@ def test_aggregate_violation_retained_not_zeroed(tmp_path, monkeypatch):
     assert state["budget_violation"] == ["optimization_forward_calls"]
 
 
+@pytest.mark.local_reports
 def test_child_integrity_failure_withholds_unverifiable_counts(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
 
@@ -241,6 +250,7 @@ def test_child_integrity_failure_withholds_unverifiable_counts(tmp_path, monkeyp
     assert summary["children"][0]["paired_summary"] is None
 
 
+@pytest.mark.local_reports
 def test_retained_limits_complete_without_discarding_denominators(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
 
@@ -269,6 +279,7 @@ def test_retained_limits_complete_without_discarding_denominators(tmp_path, monk
     "artifact",
     [batch.INPUTS, "configs/case-0.json", "runs/case-0/" + pipeline.INPUTS, "unexpected.txt"],
 )
+@pytest.mark.local_reports
 def test_output_drift_is_not_accepted(tmp_path, monkeypatch, artifact):
     request = ready(tmp_path, monkeypatch)
     root = batch.prepare_batch(request, tmp_path / "out")
@@ -281,6 +292,7 @@ def test_output_drift_is_not_accepted(tmp_path, monkeypatch, artifact):
     assert not (root / batch.CLAIM).exists()
 
 
+@pytest.mark.local_reports
 def test_partial_preparation_retained_without_scientific_calls(tmp_path, monkeypatch):
     request = ready(tmp_path, monkeypatch)
     original = pipeline.prepare_pipeline

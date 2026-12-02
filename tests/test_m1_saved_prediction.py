@@ -27,6 +27,9 @@ MODELS = {
 }
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def _loaded(kind="summary_ridge"):
     if not DATASET.exists() or not MODELS[kind].exists():
         pytest.skip("source-bound local data/models are not distributed")

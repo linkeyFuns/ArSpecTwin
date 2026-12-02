@@ -19,6 +19,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 GROUND = ROOT / "reports/m2_electron_reference_20261021_v0.1.0/reference-rates.json"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def api():
     assert importlib.util.find_spec("arspectwin.kinetics.temperature_rate_bundle") is not None, (
         "temperature coefficient bundle is not implemented"

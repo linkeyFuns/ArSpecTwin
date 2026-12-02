@@ -6,6 +6,8 @@ from arspectwin.learn.m1_frozen_predictor import read_json
 from arspectwin.simulate.m2_population_spectrum_checked import PopulationSpectrumRequest
 from workflows.simulate_m2_instrument_window import detector_request
 
+pytestmark = pytest.mark.local_reports
+
 
 def test_window_validation_and_pixel_geometry():
     spec = read_json(Path("reports/m2_te2p5_forward_20261025_v0.1.1/request.snapshot.json"))

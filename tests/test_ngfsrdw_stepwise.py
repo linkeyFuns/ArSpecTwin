@@ -38,6 +38,7 @@ def process(**kwargs):
     return replace(p, **kwargs)
 
 
+@pytest.mark.local_reports
 def test_mapping_preserves_initial_state_gap_and_raw_arrays():
     a = api()
     atomic = load_atomic_snapshot(ATOMIC).snapshot
@@ -62,12 +63,14 @@ def test_mapping_preserves_initial_state_gap_and_raw_arrays():
         {"energy_eV": (1.35, 2.0, 2.0, 100.0)},
     ],
 )
+@pytest.mark.local_reports
 def test_mapping_rejects_wrong_identity_units_threshold_or_nonfinite_tables(change):
     a = api()
     with pytest.raises(ValueError):
         a.map_ngfsrdw_processes((process(**change),), load_atomic_snapshot(ATOMIC).snapshot)
 
 
+@pytest.mark.local_reports
 def test_duplicate_pair_and_altered_atomic_definition_rejected():
     a = api()
     atomic = load_atomic_snapshot(ATOMIC).snapshot
@@ -125,6 +128,7 @@ def test_average_rejects_missing_interval_tail_or_invalid_controls(change, tempe
         api().average_ngfsrdw_maxwellian(process(**change), temperature, onset_policy=policy)
 
 
+@pytest.mark.local_reports
 def test_real_downloads_map39_and_only34_have_threshold_support():
     a = api()
     from arspectwin.atomic.lxcat import parse_lxcat_cross_sections

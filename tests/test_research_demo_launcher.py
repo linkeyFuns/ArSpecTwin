@@ -5,7 +5,16 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+pytestmark = [
+    pytest.mark.requires_pwsh,
+    pytest.mark.requires_prepared_venv,
+    pytest.mark.local_reports,
+]
 
 
 def invoke(cwd, *args):

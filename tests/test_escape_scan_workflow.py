@@ -33,6 +33,7 @@ def config(tmp_path):
     return path
 
 
+@pytest.mark.local_reports
 def test_two_independent_betas_reuse_all18_baselines_without_new_spectra(tmp_path):
     root = tmp_path / "scan"
     m = api().build(BASE, ATOMIC, RAW, config(tmp_path), root)
@@ -75,6 +76,7 @@ def test_output_and_config_controls(tmp_path):
     assert not (tmp_path / "invalid").exists()
 
 
+@pytest.mark.local_reports
 def test_raw_atomic_identity_mismatch_rejected_before_writing(tmp_path):
     raw = tmp_path / "other-raw.txt"
     raw.write_text("not the bound NIST source")

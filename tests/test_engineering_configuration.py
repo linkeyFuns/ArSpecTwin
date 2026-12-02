@@ -22,7 +22,9 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         'python -m pip install -e ".[dev]"',
         "python -m ruff check .",
         "python -m mypy src",
-        "python -m pytest --cov=arspectwin --cov-report=term-missing",
+        'python -m pytest -m "not local_reports and not local_raw_data and not '
+        'local_processed_data and not requires_pwsh and not requires_prepared_venv" '
+        "--cov=arspectwin --cov-report=term-missing",
     ]
 
 

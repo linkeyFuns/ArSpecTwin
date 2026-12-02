@@ -14,6 +14,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 SOURCE = ROOT / "data/manifests/ar_i_4s_mixing_stage158_v0.1.0.yaml"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def api():
     assert importlib.util.find_spec("workflows.build_m2_4s_mixing") is not None, (
         "sourced4s mixing/ablation workflow is not implemented"

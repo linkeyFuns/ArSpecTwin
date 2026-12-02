@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FAILED = ROOT / "reports/m2_local_temperature_nodes_20261026_v0.1.0"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 @pytest.mark.parametrize("recover", [False, True])
 def test_two_nodes_save_diagnostics_and_complete_without_recreating_csv(
     tmp_path, monkeypatch, recover

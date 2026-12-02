@@ -10,6 +10,8 @@ from arspectwin.kinetics.temperature_population_grid import assemble_temperature
 from arspectwin.kinetics.temperature_rate_bundle import select_rate_records
 from tests.test_temperature_population_grid import physical_inputs as physical_inputs
 
+pytestmark = pytest.mark.local_reports
+
 
 @pytest.mark.parametrize(
     "te,policy",

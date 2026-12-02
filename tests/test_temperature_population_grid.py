@@ -45,6 +45,7 @@ def grids():
     return old, new
 
 
+@pytest.mark.local_reports
 def test_merge_copies648_old_and432_new_by_coordinates_without_modifying_inputs():
     old, new = grids()
     before = old["population_fraction"].copy()
@@ -81,6 +82,7 @@ def test_merge_copies648_old_and432_new_by_coordinates_without_modifying_inputs(
         "dtype",
     ],
 )
+@pytest.mark.local_reports
 def test_merge_rejects_incompatible_or_incomplete_inputs(change):
     old, new = grids()
     if change == "duplicate_coordinate":
@@ -122,6 +124,7 @@ def physical_inputs():
     "te,onset",
     [(2.0, "zero_onset"), (2.0, "clipped_table"), (4.0, "zero_onset"), (4.0, "clipped_table")],
 )
+@pytest.mark.local_reports
 def test139_processes_use_ne_once_and_new_temperature_reverse_rates(physical_inputs, te, onset):
     atomic, resonance, rows = physical_inputs
     selected = select_rate_records(rows, atomic, te, onset_policy=onset)
@@ -166,6 +169,7 @@ def test139_processes_use_ne_once_and_new_temperature_reverse_rates(physical_inp
 
 
 @pytest.mark.parametrize("ne", [True, 0.0, float("nan")])
+@pytest.mark.local_reports
 def test_invalid_density_rejected(physical_inputs, ne):
     atomic, resonance, rows = physical_inputs
     selected = select_rate_records(rows, atomic, 2.0, onset_policy="zero_onset")
@@ -179,6 +183,7 @@ def test_invalid_density_rejected(physical_inputs, ne):
         )
 
 
+@pytest.mark.local_reports
 def test_incomplete_coefficients_rejected(physical_inputs):
     atomic, resonance, rows = physical_inputs
     selected = select_rate_records(rows, atomic, 2.0, onset_policy="zero_onset")

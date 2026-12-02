@@ -11,6 +11,8 @@ from arspectwin.instrument import load_general_spectrometer_config
 from arspectwin.learn.m1_frozen_predictor import pin
 from arspectwin.spectra.gaussian_width_law import GaussianWidthLaw
 
+pytestmark = pytest.mark.local_processed_data
+
 
 def make_backend():
     model = load_general_spectrometer_config(

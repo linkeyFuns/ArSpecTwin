@@ -14,6 +14,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 SOURCE = ROOT / "data/manifests/ar_i_ngfsrdw_stage157_v0.1.0.yaml"
 
 
+pytestmark = pytest.mark.local_raw_data
+
+
 def api():
     assert importlib.util.find_spec("workflows.build_m2_ngfsrdw_comparison") is not None, (
         "NGFSRDW numerical-to-spectrum workflow is not implemented"

@@ -15,6 +15,8 @@ from arspectwin.learn.m1_frozen_predictor import canonical, pin, read_json
 from arspectwin.learn.m1_native_feature_adapter import NativeObservation
 from arspectwin.learn.m1_native_job_bridge import NativeJob
 
+pytestmark = pytest.mark.local_processed_data
+
 
 @pytest.fixture
 def prepared(tmp_path, monkeypatch):

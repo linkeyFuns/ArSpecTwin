@@ -35,6 +35,7 @@ def test_longer_exposure_can_remove_saturated_pixels():
     assert all(row["status"] == "no_usable_pixels" for row in long)
 
 
+@pytest.mark.local_reports
 def test_saved_baseline_metrics_reproduce():
     import csv
     import json

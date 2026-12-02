@@ -84,6 +84,7 @@ def test_same_upper_lines_invalid_controls_and_bad_arrays_rejected():
             evaluate(z)
 
 
+@pytest.mark.local_reports
 def test_representatives_are_in_band_unique_upper_and_strongest_energy_weighted_branch():
     root = Path(__file__).resolve().parents[1]
     atomic = load_atomic_snapshot(

@@ -185,6 +185,7 @@ def build_inputs(a):
 
 
 @pytest.mark.parametrize("fail_second", [False, True])
+@pytest.mark.local_reports
 def test_build_keeps_completed_work_and_manifest_counts(tmp_path, monkeypatch, fail_second):
     a = api()
     x = build_inputs(a)

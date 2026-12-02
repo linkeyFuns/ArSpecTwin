@@ -29,6 +29,9 @@ SAVED_RUNS = {
 }
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def _payload(kind: str) -> dict[str, Any]:
     manifest_path = next(SAVED_RUNS[kind].glob("*.manifest.json"))
     return json.loads(manifest_path.read_text(encoding="utf-8"))

@@ -7,6 +7,7 @@ from workflows.m2_window_holdout_view import RANKINGS, SavedHoldoutView
 from workflows.serve_m2_window_platform import SavedWindow
 
 
+@pytest.mark.local_reports
 def test_saved_window_rejects_changed_registered_image(tmp_path: Path) -> None:
     original = Path("reports/m2_cli_window_750_850_figure_manifest_20261120_v0.1.0")
     copy = tmp_path / "figure"
@@ -39,6 +40,7 @@ def holdout_view() -> SavedHoldoutView:
     )
 
 
+@pytest.mark.local_reports
 def test_holdout_page_renders_saved_rankings_and_gaps(holdout_view: SavedHoldoutView) -> None:
     zh = holdout_view.render("zh", "/window/1").decode()
     en = holdout_view.render("en", "/window/1").decode()
@@ -53,6 +55,7 @@ def test_holdout_page_renders_saved_rankings_and_gaps(holdout_view: SavedHoldout
     assert "/window/1/holdout-files/aperture-contributions.csv" in en
 
 
+@pytest.mark.local_reports
 def test_holdout_download_rejects_changed_content(
     holdout_view: SavedHoldoutView, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

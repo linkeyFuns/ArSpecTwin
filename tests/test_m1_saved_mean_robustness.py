@@ -71,6 +71,7 @@ def source(tmp_path, monkeypatch):
     return config, parent, backend
 
 
+@pytest.mark.local_reports
 def test_preview_preparation_metadata_only_budget_and_new_seeds(source, tmp_path, monkeypatch):
     config, parent, _ = source
     before = {str(p): pin(p)["sha256"] for p in parent.rglob("*") if p.is_file()}
@@ -87,6 +88,7 @@ def test_preview_preparation_metadata_only_budget_and_new_seeds(source, tmp_path
     assert before == {str(p): pin(p)["sha256"] for p in parent.rglob("*") if p.is_file()}
 
 
+@pytest.mark.local_reports
 def test_new_noise_only_uses_saved_mean_sigma_mask_and_truth_blind_request(
     source, tmp_path, monkeypatch
 ):
@@ -134,6 +136,7 @@ def test_new_noise_only_uses_saved_mean_sigma_mask_and_truth_blind_request(
         ("source_batch_state_sha256", "sha256:" + "0" * 64),
     ],
 )
+@pytest.mark.local_reports
 def test_identity_and_budget_rejected_before_allocation(source, tmp_path, field, value):
     config, _, _ = source
     cfg = read_json(config)
@@ -144,6 +147,7 @@ def test_identity_and_budget_rejected_before_allocation(source, tmp_path, field,
     assert not (tmp_path / "no-output").exists()
 
 
+@pytest.mark.local_reports
 def test_source_drift_rejects_before_claim(source, tmp_path):
     config, _, _ = source
     root = study.prepare(config, tmp_path / "out")
@@ -153,6 +157,7 @@ def test_source_drift_rejects_before_claim(source, tmp_path):
     assert not (root / study.CLAIM).exists()
 
 
+@pytest.mark.local_reports
 def test_backend_failure_retained_no_retry_and_not_executed_denominators(
     source, tmp_path, monkeypatch
 ):
@@ -173,6 +178,7 @@ def test_backend_failure_retained_no_retry_and_not_executed_denominators(
         study.run(root)
 
 
+@pytest.mark.local_reports
 def test_saturation_block_retained_without_replacement(source, tmp_path, monkeypatch):
     config, _, backend = source
     root = study.prepare(config, tmp_path / "out")
@@ -256,6 +262,7 @@ def test_descriptive_statistics_keep_failed_denominators_and_width_units():
     assert not data["confidence_interval_computed"] and not data["model_probability_computed"]
 
 
+@pytest.mark.local_reports
 def test_saved_only_report_does_not_decode_arrays_or_run_science(source, tmp_path, monkeypatch):
     from arspectwin.infer import m1_saved_mean_robustness_report as report
 

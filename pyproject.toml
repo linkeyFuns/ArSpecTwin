@@ -64,6 +64,13 @@ where = ["src"]
 # CI 上用命令行参数覆盖为 runner 的临时目录，见 .github/workflows/ci.yml。
 addopts = "--strict-config --strict-markers -ra --basetemp=../pytest-tmp-arspectwin"
 testpaths = ["tests"]
+markers = [
+  "local_reports: requires reports/ artifacts that are excluded from version control",
+  "local_raw_data: requires data/raw/ inputs that are excluded from version control",
+  "local_processed_data: requires data/processed/ outputs excluded from version control",
+  "requires_pwsh: requires a PowerShell launcher environment",
+  "requires_prepared_venv: requires the prepared .venv-engineering-20261023 environment",
+]
 
 [tool.ruff]
 line-length = 100

@@ -18,6 +18,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 RAW = ROOT / "data/raw/nist_asd_ArI_nist_export_20260911.txt"
 
 
+pytestmark = [pytest.mark.local_raw_data, pytest.mark.local_reports]
+
+
 def module():
     return import_module("arspectwin.kinetics.resonance_4s")
 

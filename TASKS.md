@@ -32,7 +32,7 @@
 |---|---|---|---|
 | B1 | T4：四相邻 Te 对的 32 设置、11,712 最近记录、96 阈值统计与科学图 | 未开始 | T3 已完成；T5 依赖 T4 |
 | B2 | T5：五轴审查、实际测试命令与结果、双语结果、来源凭据 | 未开始 | 检查点 D 逐项验收 |
-| B3 | 隔离依赖本地 `reports/` 与 `data/raw/` 的测试（约 224 个用例，7.1%） | 待执行 | 方案已定，见下方说明；需先新建 `tests/conftest.py` |
+| B3 | 隔离依赖本地 `reports/` 与 `data/raw/` 的测试（约 224 个用例，7.1%） | 已完成（2026-12-02 本机验证） | 新增 5 个 marker 与 `tests/conftest.py`，56 个测试文件加标记，CI 同步过滤；详见 `tasks/todo.md` |
 | B4 | 候选 BSR 截面的物理兼容性（C751） | 阻塞 | 能量差异已追溯，适用性未解决，不得强行接入 |
 | B5 | 科研产物清单内嵌绝对路径（1,713 个文件），导致换机器后约 6 个用例失败 | 待决策 | 修复涉及证据身份语义，两条路径见 `docs/BASELINE_20261202.md` §5.2，需批准 |
 
@@ -55,7 +55,16 @@
   在 GitHub 上阅读时相对链接会失效，需以文档正文描述为准。
 - CI 在私有仓库下受 Actions 分钟数限制，双 Python 版本全量矩阵成本高。
 
-### B3 执行方案（已分析，待实施）
+### B3 执行方案（2026-12-02 已实施）
+
+实施结果：新增 `tests/conftest.py` 与 5 个 marker（`local_reports`、`local_raw_data`、
+`local_processed_data`、`requires_pwsh`、`requires_prepared_venv`）。其中
+`local_processed_data` 与 `requires_prepared_venv` 是实测补出的两类依赖（`data/processed/`
+与 `.venv-engineering-20261023`），原方案未覆盖。可用性按“存在非 `.gitkeep` 文件”判断。
+共 56 个测试文件加标记；CI 默认过滤上述 marker。本机 CI 等价全库为
+2752 passed / 2 skipped，另两个 Windows 文件锁偶发项单独复跑通过。详见 `tasks/todo.md`。
+
+原方案（保留供追溯）：
 
 `tests/` 下**没有 `conftest.py`**，30 个文件各自重复定义 `ROOT`，另有 4 个文件
 直接写 `Path("reports/...")` 依赖 cwd。因此隔离必须新建 `tests/conftest.py`。

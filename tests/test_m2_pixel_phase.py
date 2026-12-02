@@ -6,6 +6,8 @@ from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.learn.m1_frozen_predictor import read_json
 from workflows.compare_m2_pixel_phase import validate_phase
 
+pytestmark = pytest.mark.local_reports
+
 
 def test_half_pixel_phase_requires_fixed_span_and_settings():
     base = GeneralSpectrometerConfig.model_validate(

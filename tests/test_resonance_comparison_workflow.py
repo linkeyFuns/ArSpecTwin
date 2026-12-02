@@ -19,6 +19,7 @@ def workflow():
     return import_module("workflows.build_m2_resonance_comparison")
 
 
+@pytest.mark.local_reports
 def test_one_saved_case_produces_new_population_and_spectrum_without_replaying_baseline(tmp_path):
     before = (BASELINE / "population-spectrum.manifest.json").read_bytes()
     out = tmp_path / "comparison"
@@ -45,6 +46,7 @@ def test_one_saved_case_produces_new_population_and_spectrum_without_replaying_b
         workflow().inspect(out)
 
 
+@pytest.mark.local_reports
 def test_missing_escape_factors_rejected_before_creating_output(tmp_path):
     config = tmp_path / "missing.yaml"
     config.write_text(
@@ -66,6 +68,7 @@ def test_output_cannot_be_nested_in_sealed_baseline():
 
 
 @pytest.mark.parametrize("indices", [(4, 4), (-1,), (99,), ()])
+@pytest.mark.local_reports
 def test_invalid_case_selection_rejected_without_output(indices, tmp_path):
     out = tmp_path / "absent"
     with pytest.raises(ValueError):

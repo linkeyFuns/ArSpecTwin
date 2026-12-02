@@ -4,8 +4,8 @@ name: CI
 # - push 仅在 main 触发，控制私有仓库 Actions 额度；PR 一律触发。
 # - 事件键与 run 步骤受 tests/test_engineering_configuration.py 守护，
 #   修改前请先读该测试，不要删除 pull_request 或增删 run 步骤。
-# - 已知：部分测试依赖本地 reports/ 产物（不入库），在 CI 上会失败，
-#   待 TASKS.md B3 完成 marker 隔离后再考虑放开限制。
+# - 已知：依赖本地 reports/ 与 data/raw/ 的用例已用 marker 隔离（TASKS.md B3）；
+#   CI 只运行不依赖本地产物的用例。全量运行需在具备本地产物的开发机上执行。
 'on':
   push:
     branches: [main]
@@ -39,4 +39,4 @@ jobs:
     - run: python -m pip install -e ".[dev]"
     - run: python -m ruff check .
     - run: python -m mypy src
-    - run: python -m pytest --cov=arspectwin --cov-report=term-missing
+    - run: python -m pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv" --cov=arspectwin --cov-report=term-missing

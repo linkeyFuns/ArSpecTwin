@@ -14,6 +14,8 @@ from arspectwin.simulate import m1_scenario_batch as batch
 from arspectwin.simulate import m1_scenario_batch_report as report
 from arspectwin.simulate import m1_scenario_pipeline as pipeline
 
+pytestmark = pytest.mark.local_reports
+
 
 def executed(tmp_path, monkeypatch, fail=False):
     request = ready(tmp_path, monkeypatch, size=2)

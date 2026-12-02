@@ -97,6 +97,7 @@ def source(upstream_source, tmp_path, monkeypatch):  # noqa: F811 -- Imported py
     return request, root, backend
 
 
+@pytest.mark.local_reports
 def test_prepare_reject_budget_and_drift_before_claim_without_array_decoding(
     source, tmp_path, monkeypatch
 ):
@@ -118,6 +119,7 @@ def test_prepare_reject_budget_and_drift_before_claim_without_array_decoding(
     assert cohort.inspect(parent)["status"] == "completed"
 
 
+@pytest.mark.local_reports
 def test_run_counts_twenty_five_per_point_reuses_weights_and_never_fits(
     source, tmp_path, monkeypatch
 ):
@@ -157,6 +159,7 @@ def test_run_counts_twenty_five_per_point_reuses_weights_and_never_fits(
         report.inspect_report(target)
 
 
+@pytest.mark.local_reports
 def test_failed_prediction_retains_attempts_and_remaining_denominator(source, tmp_path):
     config, _, backend = source
     output = study.prepare(config, tmp_path / "out")

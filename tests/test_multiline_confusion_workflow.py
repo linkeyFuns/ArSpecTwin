@@ -23,6 +23,7 @@ def api():
     return build_m2_multiline_confusion
 
 
+@pytest.mark.local_reports
 def test_real_library_retains_all_samples_and_monotone_gain_without_physics_replay(tmp_path):
     out = tmp_path / "confusion"
     m = api().build(BASE, CONFIG, out)

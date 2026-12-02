@@ -38,6 +38,7 @@ def test_invalid_fraction_fails_before_simulation(tmp_path, monkeypatch):
     assert not (tmp_path / "result").exists()
 
 
+@pytest.mark.local_reports
 def test_export_failure_retains_result_and_reports_retry_path(tmp_path, monkeypatch):
     config = flow.BASE.parents[1] / "configs/m2_excited_return_4pct_20261119.json"
     result = tmp_path / "result"
@@ -59,6 +60,7 @@ def test_export_failure_retains_result_and_reports_retry_path(tmp_path, monkeypa
     assert (result / "saved.txt").read_text(encoding="utf-8") == "simulation result"
 
 
+@pytest.mark.local_reports
 def test_model_scope_is_visible_before_simulation(tmp_path, monkeypatch, capsys):
     config = flow.BASE.parents[1] / "configs/m2_excited_return_4pct_20261119.json"
     observed = []

@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml"
 
 
+pytestmark = pytest.mark.local_reports
+
+
 def api():
     assert importlib.util.find_spec("arspectwin.kinetics.resonance_reweight") is not None, (
         "source-checked resonance escape reweighting is not implemented"

@@ -18,6 +18,7 @@ def test_pipeline_rejects_overlapping_outputs_before_forward(tmp_path, monkeypat
     assert not forward.exists()
 
 
+@pytest.mark.local_reports
 def test_pipeline_rejects_clipped_two_line_coverage_before_forward(tmp_path, monkeypatch):
     monkeypatch.setattr(
         flow.simulate_m2_instrument_window, "run", lambda *_: pytest.fail("unexpected forward")
@@ -27,6 +28,7 @@ def test_pipeline_rejects_clipped_two_line_coverage_before_forward(tmp_path, mon
     assert list(tmp_path.iterdir()) == []
 
 
+@pytest.mark.local_reports
 def test_rank_failure_retains_forward_and_reports_retry(tmp_path, monkeypatch):
     forward, ranking = tmp_path / "forward", tmp_path / "ranking"
 

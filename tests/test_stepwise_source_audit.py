@@ -14,6 +14,9 @@ ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.
 CANDIDATES = ROOT / "data/manifests/ar_i_stepwise_source_candidates_stage156_v0.1.0.yaml"
 
 
+pytestmark = pytest.mark.local_raw_data
+
+
 def workflow():
     return import_module("workflows.build_m2_stepwise_input_audit_units")
 

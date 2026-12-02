@@ -11,6 +11,8 @@ from test_m1_observation_task import _prepare
 from arspectwin.infer import m1_observation_task as task
 from arspectwin.infer import m1_observation_workbench as web
 
+pytestmark = pytest.mark.local_processed_data
+
 
 def _app(tmp_path, monkeypatch):
     request, packet, _ = _prepare(tmp_path, monkeypatch)
