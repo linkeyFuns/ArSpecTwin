@@ -20,7 +20,7 @@
 | A2 | 重写 `.gitignore`，明确 `reports/`、`migrations/`、`outputs/` 不入库 | 已完成 |
 | A3 | 冻结行尾策略（`* -text` + `core.autocrlf=false`），保护哈希绑定 | 已完成 |
 | A4 | 建立首个 commit 与 `v0.1.0-baseline` 标签 | 进行中 |
-| A5 | 建立 GitHub 私有仓库并推送，配置 SSH 远程 | 待执行 |
+| A5 | 建立 GitHub 私有仓库并推送，配置 SSH 远程 | 已完成（`linkeyFuns/ArSpecTwin`，private，2688 文件） |
 | A6 | 全库测试基线记录（当前状态写实，不修饰） | 进行中 |
 | A7 | 统一规约：`AGENTS.md` 重写、`CLAUDE.md` 指针、`docs/PROJECT.md` | 已完成 |
 | A8 | `README.md` 瘦身：历史进展迁至 `docs/progress_log.md` | 待执行 |
