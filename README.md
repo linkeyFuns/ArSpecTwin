@@ -19,6 +19,7 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 编程智能体统一规约 | [AGENTS.md](./AGENTS.md) |
 | 协作流程（分支 / PR / 并行） | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
+| 早期实施规划（2026-09-11，历史） | [ArSpecTwin_Codex编程实施规划.md](./ArSpecTwin_Codex编程实施规划.md) |
 
 本仓库只跟踪源码、测试、文档与配置。`reports/`、`migrations/`、`outputs/` 属于本地科研产物，
 不进入版本库；因此部分文档中的产物链接在 GitHub 上不可用，需以正文描述为准。
@@ -63,6 +64,23 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 已完成N1–N3：六组已保存非整数温度正演已接入统一平台，双语参数/像素谱/来源与下载可查看。[中文使用说明](./docs/m2_node_platform.zh.md) / [English guide](./docs/m2_node_platform.en.md)。完整服务HTTP联调后已关闭测试会话；使用新启动入口开启独立会话。
 
 来源阶段C751：本轮兼容来源核查已结束，两候选仍隔离；本轮已完成非整数温度正演页面入口，不以候选数据未知阻塞现有平台。[中文](./docs/m2_751_compatibility.zh.md) / [English](./docs/m2_751_compatibility.en.md)。
+
+## 启动入口 / Launch scripts
+
+根目录有 19 个脚本，都是历史阶段的运行入口，全部保留以复现旧会话。
+新工作从这里开始：
+
+| 脚本 | 用途 | 备注 |
+|---|---|---|
+| `Start-ArSpecTwin-M2-Window.ps1 -WithHoldouts` | 700–900 nm 光谱与留出检索页 | 上方示例，最新 |
+| `Start-ArSpecTwin-Configured.ps1` | 三服务平台，先加 `-CheckOnly` 预检 | [启动与边界](./docs/configured_startup.zh.md) |
+| `Start-ArSpecTwin-Research-Demo.ps1` | 复用已保存结果的演示运行时 | [操作说明](./docs/research_demo.zh.md) |
+| `Start-ArSpecTwin.ps1` | 仅用现有环境，不下载不安装 | 支持 `-CheckOnly` |
+| `Run-ArSpecTwin.ps1` | 默认 `check` 只读模式 | `-Action check/execute/status` |
+
+其余 `Start-ArSpecTwin-*.ps1`（Analysis / Demo / Migrated / Native / Platform /
+Predictions / Recovery / Scenarios 等）是早期阶段入口，保留用于复现当时结果，
+**不作为新开发的起点**。多数依赖 `reports/` 下的本地产物，新机器克隆后无法直接运行。
 
 ## 历史开发记录 / Historical development records
 
