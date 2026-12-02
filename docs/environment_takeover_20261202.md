@@ -103,8 +103,41 @@ Windows 本轮最终结果：**2788 passed / 2 failed / 39 skipped / 330 deselec
 
 ## 5. 未验证边界
 
-- 本机没有 `reports/`、`data/raw/`、`data/processed/` 的科研内容，只有 `.gitkeep`；
-  不能复现历史报告或与冻结产物逐位比对。
+- 本机只恢复了 Puech 截面与 NIST Ar I 原始导出，以及由后者重建的原子快照；
+  没有完整历史 `reports/`、NGFSRDW 截面或真实实验数据，不能复现全部历史报告。
+- 当前 `reports/` 是 10-08 子集加本轮 `stage2_*` 新运行，**不是完整历史数据**；
+  不要用当前全库通过率作为科研回归基线。
 - GitHub Actions 尚未实际运行；`workflow_dispatch` 手动全集任务同理。
 - Linux 仅验证了合成冒烟、隔离逻辑和标记跳过，未跑 Linux 全量，也未验证历史工作流。
 - 本记录不构成物理模型、仪器标定或实验精度验证。
+
+## 6. 阶段2本机最小复现（2026-12-02）
+
+数据来自 `D:\DesktopCleanup_Backup\20261202_1633\Desktop_Local\等离子体模拟平台搭建`
+的 Git 对象（两个 302 MB 快照 ZIP，blob `72c6117…`、`e469f12…`），仅恢复：
+
+- `data/raw/lxcat_puech_ar_complete_20260911.txt`
+  sha256 `8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918`
+- `data/raw/nist_asd_ArI_nist_export_20260911.txt`
+  sha256 `a98efe5112c01c55deb85c2e3583f5e0e8989b8233f5276480338e49d0c03cb5`
+
+用 `arspec data import-nist-asd ... --access-date 2026-09-11` 重建
+`data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml`，sha256
+`5a1c04be…`，与 `ar_i_m1_forward_recipe_v0.1.0.yaml` 锁定的快照哈希完全一致。
+
+运行结果：
+
+- `run-m1-forward-recipe`：2/2 步完成，预览 2048 像素/12 线，三场景均 success；
+  `validate-m1-forward-recipe-run` 通过。
+- `run-m1-detector-source-recipe`：30/30 阶段完成；
+  `validate-m1-detector-source-recipe-run` 通过。
+- `run-m1-detector-pipeline`：8/8 试筛步骤完成，含像素/电子学配对反演；
+  `validate-m1-detector-pipeline` 通过。像素档 4096/8192 为 `pilot_pass`，
+  2048 为 `interior_only`；电子学基线/转换系数档 pass，读噪 30 counts 档 `pilot_fail`、
+  满阱 10000 counts 档出现饱和。失败与饱和均保留，属模拟筛选，不是实测仪器性能。
+
+**B5 未消失**：forward 清单 `steps[].files[].path` 与 detector 顶层
+`source_run_path` 仍是 `C:\Users\15418\...` 绝对路径；复制报告到其他机器会失去
+可验证性。本机的跨机复现路径是“从原始输入重跑”，不是搬运 `reports/`。
+历史报告路径重绑定仍需按 `TASKS.md` B5 获批后才能改证据语义。数据许可仍按
+`docs/provenance/DATA_LICENSES.md`：NIST/LXCat 来源未获再分发或商用授权。

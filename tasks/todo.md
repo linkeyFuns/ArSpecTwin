@@ -100,3 +100,36 @@
 6. **下一步建议**
    - 本地提交本分支，不推送；如需合并，由用户决定后开 PR。
    - 进入阶段2：取得最小科研数据包，验证一条真实正演→仪器→检索→报告复现链。
+
+## 2026-12-02 阶段2/3：本机复现链与谱坐标契约
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/spectra/coordinates.py`、`tests/test_spectral_coordinates.py`。
+   - 更新 `docs/PHYSICS_MODELS.md`、`docs/environment_takeover_20261202.md`、`TASKS.md`。
+   - 本机恢复（不入库）：`data/raw/` 两份原始导出、`data/processed/` 原子快照、
+     `reports/stage2_m1_*` 新运行产物、从旧 Git 恢复的 65 个小报告。
+   - 未修改现有物理默认路径、模型公式、容差或历史证据。
+2. **已实现的功能**
+   - 阶段2：从备份 ZIP 恢复 Puech/NIST 原始数据，重建的原子快照 SHA-256 与既有
+     forward 配方完全一致；跑通 forward 2/2、六源 30/30、探测器试筛 8/8（含配对反演）。
+   - 阶段3：真空 λ/ν/ω/σ 坐标与谱密度 Jacobian 转换、积分守恒、能量↔光子辐亮度换算；
+     空气波长未支持，默认正演未切换。
+3. **执行的命令与真实结果**
+   - `arspec data import-nist-asd ...`：14 能级、24 跃迁；快照 sha256 `5a1c04be…`。
+   - `run-m1-forward-recipe` + validate：完成 2/2，三场景 success。
+   - `run-m1-detector-source-recipe` + validate：完成 30/30。
+   - `run-m1-detector-pipeline` + validate：完成 8/8。像素 4096/8192 pass、2048
+     interior-only；电子学基线/转换 pass、读噪 fail、满阱饱和均保留。
+   - `pytest tests/test_spectral_coordinates.py`：Windows 8 passed；Linux 8 passed。
+   - `ruff check .`：通过；`mypy src`：388 文件无问题。
+4. **对科学计算的影响**
+   - 未切换默认物理路径，未改模型与数据；新增模块仅提供显式真空坐标契约。
+   - 阶段2 只证明“明确假设下的软件链可复算”，不是实验验证、仪器标定或物理精度结论。
+5. **已知问题与未运行项**
+   - B5 未修复：新清单仍含 `C:\Users\...` 绝对路径，跨机应重跑而非搬运报告。
+   - 恢复数据来自 2026-10-08 快照，只有 Puech/NIST；缺 NGFSRDW、后期 M2 报告与实验数据。
+   - Linux 未跑阶段2/3 全量；阶段2 未与历史冻结产物逐位比对。
+   - 阶段3 默认约定切换需新模型版本与冻结基准对照，须用户批准。
+6. **下一步建议**
+   - 审查并本地提交本分支；阶段4 需要实际单色仪/PMT/SR430 资料与标定数据。
+   - B5 若要根治，先写 ADR 决定“校验逻辑放宽”还是“新位置重算产物”。
