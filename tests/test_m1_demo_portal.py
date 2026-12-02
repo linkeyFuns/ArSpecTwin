@@ -19,8 +19,6 @@ PREDICTIONS = REPO / "reports/pre_experiment_ar_i_m1_saved_prediction_v0.1.0"
 JOINT = REPO / "reports/pre_experiment_ar_i_m1_joint_design_v0.1.1"
 
 
-pytestmark = pytest.mark.local_reports
-
 
 def test_logs_reverse_record_order_keep_links_and_do_not_invent_dates(tmp_path):
     docs = tmp_path / "docs"

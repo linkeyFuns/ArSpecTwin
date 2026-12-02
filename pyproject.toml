@@ -61,7 +61,7 @@ where = ["src"]
 # 而把 --basetemp 放在项目内会触发沙箱 shim 的 rmtree 缺陷（OSError Errno 123），
 # 导致大量用例在 setup 阶段失败。因此统一指向项目外的同级目录。
 # 注意：相对路径基于调用目录，**必须在项目根目录执行 pytest**。
-# CI 上用命令行参数覆盖为 runner 的临时目录，见 .github/workflows/ci.yml。
+# CI 当前沿用该项目外相对路径；如需 runner 临时目录，可用命令行参数覆盖。
 addopts = "--strict-config --strict-markers -ra --basetemp=../pytest-tmp-arspectwin"
 testpaths = ["tests"]
 markers = [
@@ -75,6 +75,8 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Historical figure-generation scripts are documentation assets, not runtime code.
+extend-exclude = ["docs/assets"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

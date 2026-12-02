@@ -17,6 +17,7 @@ from uuid import uuid4
 import yaml
 from pydantic import Field
 
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import canonical, digest, merge_sources, pin, read_json
 from arspectwin.learn.m1_native_job_bridge import NativeJobBridge
@@ -41,7 +42,7 @@ DOWNLOADS = (
 def atomic_json(path: Path, value: Any) -> None:
     temporary = path.with_name(path.name + "." + uuid4().hex + ".tmp")
     temporary.write_bytes(canonical(value))
-    temporary.replace(path)
+    replace_with_retry(temporary, path)
 
 
 def now() -> str:

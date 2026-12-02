@@ -15,7 +15,7 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         (ROOT / ".github/workflows/ci.yml").read_text("utf-8"), Loader=yaml.BaseLoader
     )
     assert "on" in workflow, "GitHub Actions requires the literal 'on' event key"
-    assert set(workflow["on"]) == {"push", "pull_request"}
+    assert set(workflow["on"]) == {"push", "pull_request", "workflow_dispatch"}
     job = workflow["jobs"]["quality"]
     assert job["strategy"]["matrix"]["python-version"] == ["3.12", "3.13"]
     assert [s["run"] for s in job["steps"] if "run" in s] == [
@@ -25,6 +25,12 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         'python -m pytest -m "not local_reports and not local_raw_data and not '
         'local_processed_data and not requires_pwsh and not requires_prepared_venv" '
         "--cov=arspectwin --cov-report=term-missing",
+    ]
+    full = workflow["jobs"]["full"]
+    assert full["if"] == "github.event_name == 'workflow_dispatch'"
+    assert [s["run"] for s in full["steps"] if "run" in s] == [
+        'python -m pip install -e ".[dev]"',
+        "python -m pytest -ra",
     ]
 
 

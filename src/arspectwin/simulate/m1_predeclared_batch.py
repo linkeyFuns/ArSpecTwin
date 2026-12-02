@@ -18,6 +18,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.infer import m1_native_dataset_packets as adapter
 from arspectwin.infer import m1_observation_inputs as packets
@@ -257,7 +258,7 @@ def _checkpoint(root: Path, state: dict[str, Any], status: str) -> None:
     )
     temporary = root / "batch.state.pending.json"
     _write(temporary, state)
-    os.replace(temporary, root / STATE)
+    replace_with_retry(temporary, root / STATE)
 
 
 def prepare_batch(config_path: str | Path, directory: str | Path) -> Path:

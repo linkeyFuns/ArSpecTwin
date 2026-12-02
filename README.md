@@ -93,10 +93,13 @@ Predictions / Recovery / Scenarios 等）是早期阶段入口，保留用于复
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-.venv\Scripts\python -m pytest
+.venv\Scripts\python -m pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"
 .venv\Scripts\python -m ruff check .
 .venv\Scripts\python -m mypy src
 ```
+
+上面是有意过滤的 CI 等价命令。干净克隆没有 `reports/` 与 `data/`，直接 `pytest`
+会跳过大批本地产物用例并保留历史失败；全量复现需在具备科研数据的开发机执行。
 
 ## 最小命令
 

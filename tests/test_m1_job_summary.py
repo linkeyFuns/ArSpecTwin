@@ -12,8 +12,6 @@ REPO = Path(__file__).resolve().parents[1]
 JOB = REPO / "reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0/web-24601828f113a7fdacfa"
 
 
-pytestmark = pytest.mark.local_reports
-
 
 def test_statistics_preserve_failures_and_do_not_average_nonphysical_rows():
     # Arithmetic contract only; these numbers are not physical measurements/estimates.

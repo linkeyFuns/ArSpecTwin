@@ -15,18 +15,23 @@ REPORTS = REPO_ROOT / "reports"
 RAW = REPO_ROOT / "data" / "raw"
 PROCESSED = REPO_ROOT / "data" / "processed"
 PREPARED_VENV = REPO_ROOT / ".venv-engineering-20261023"
-PREPARED_PYTHON = PREPARED_VENV / "Scripts" / "python.exe"
-PREPARED_PYTHON_POSIX = PREPARED_VENV / "bin" / "python"
 
 
 def _has_payload(path: Path) -> bool:
-    """Directory placeholders such as .gitkeep do not count as local artifacts."""
+    """Placeholder-only directories do not count as usable local artifacts."""
     if not path.is_dir():
         return False
     try:
-        return any(child.name != ".gitkeep" for child in path.iterdir())
+        return any(
+            child.is_file() and child.name != ".gitkeep" for child in path.rglob("*")
+        )
     except OSError:
         return False
+
+
+def _prepared_python_available(venv: Path) -> bool:
+    """The legacy workflows invoke ``Scripts/python.exe`` verbatim on every OS."""
+    return (venv / "Scripts" / "python.exe").is_file()
 
 
 def _skip_marked(items, marker: str, available: bool, reason: str) -> None:
@@ -65,6 +70,6 @@ def pytest_collection_modifyitems(config, items) -> None:
     _skip_marked(
         items,
         "requires_prepared_venv",
-        PREPARED_PYTHON.is_file() or PREPARED_PYTHON_POSIX.is_file(),
+        _prepared_python_available(PREPARED_VENV),
         f"prepared environment is absent: {PREPARED_VENV}",
     )

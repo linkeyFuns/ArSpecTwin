@@ -20,8 +20,6 @@ from arspectwin.learn.m1_summary_ridge import (
     validate_summary_ridge,
 )
 
-pytestmark = pytest.mark.local_reports
-
 
 def _algebraic_spectrum():
     # Abstract numerical coordinates and peaks; no species or atomic coefficients.

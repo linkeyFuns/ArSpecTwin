@@ -23,6 +23,8 @@
 
 ## 2026-12-02 跨机器接管与 B3 测试隔离（本机）
 
+> 本节的测试计数是第 1 轮口径，已被下面的第 2 轮最终记录取代；保留供追溯。
+
 1. **实际修改的文件**
    - 新增 `tests/conftest.py`；修改 `pyproject.toml`、`.github/workflows/ci.yml`。
    - 修改 56 个 `tests/test_*.py`：按整文件或单个测试函数加 marker。
@@ -54,3 +56,47 @@
    - 审查并提交本分支（`fix/b3-local-artifact-isolation`），再由用户决定是否推送。
    - 更正 `ADD_A_HOST.md` 的冒烟测试说明。
    - 之后按 `TASKS.md` 进入科研主线 T4，或先处理 B5 的路径绑定决策。
+
+## 2026-12-02 阶段1工程收尾（第2轮）
+
+1. **实际修改的文件**
+   - 文档：`TASKS.md`、`README.md`、`docs/ADD_A_HOST.md`、`docs/ARCHITECTURE.md`、
+     `docs/project_status.zh.md`，新增 `docs/environment_takeover_20261202.md`。
+   - 测试隔离：`tests/conftest.py`；11 个已有 `pytest.skip` 守卫的文件移除整文件 marker；
+     `tests/test_m2_window_plot.py` 改为只标记真正依赖准备环境的单个用例；
+     新增 `tests/test_test_isolation.py`。
+   - Windows I/O：新增 `src/arspectwin/atomic_io.py`、`tests/test_replace_with_retry.py`；
+     在 10 处状态写入点接入有界重试，恢复原 `tests/test_atomic_io.py`（审查发现其被误覆盖）。
+   - CI：`.github/workflows/ci.yml` 增加 `workflow_dispatch` 的 `full` 任务；
+     `tests/test_engineering_configuration.py` 同步守护；`pyproject.toml` 排除
+     `docs/assets` 历史绘图脚本并注册 marker。
+   - `workflows/audit_shared_expansion.py`、`workflows/compare_m2_edge_boundary_v2.py`：
+     仅换行与导入顺序修正，使 `ruff check .` 可执行，无逻辑变化。
+   - 未修改物理模型、数值算法、科研数据或冻结产物。
+2. **已实现的功能**
+   - 进度记录与真实交付对齐：T4/T5 标注为历史已交付、待本机复现；A4/A6/A9 更正为完成。
+   - B3 过度跳过修正：空目录/仅 `.gitkeep` 不算数据；有内部守卫的文件恢复原逻辑；
+     修正旧文档中“test_4s_mixing 应 13 passed”的错误冒烟命令（实际应 8 passed 的另一组测试）。
+   - Windows 原子替换：`PermissionError` 有界重试（50×20 ms），预算耗尽原样抛出。
+   - CI：默认过滤 5 类 marker；手动全集任务保留，供查看缺失产物的跳过清单。
+   - 记录 Windows/Linux 精确依赖版本与未验证边界。
+3. **执行的命令与真实结果**
+   - `ruff check .`：通过（排除 `docs/assets` 历史资产后）；`mypy src`：387 文件无问题。
+   - 定向回归（原原子测试、重试测试、隔离测试、CI 守护、两个原偶发用例）：16 passed。
+   - Windows CI 等价全量：**2788 passed / 2 failed / 39 skipped / 330 deselected**（16m16s）。
+     2 个失败为 Windows 并发读 `run.state.json` 的 Errno 13，以及本地 HTTP
+     `WinError 10053`；单独复跑 2 passed。如实保留，不称全绿。
+   - Linux（WSL Ubuntu 26.04，Python 3.13.18）：指定 4 个文件 16 passed，
+     原原子快照与重试测试 4 passed，`ruff check .` 通过；未跑 Linux 全量。
+     （此 16 与 `docs/environment_takeover_20261202.md` 的 6 文件会话 17 为不同口径。）
+4. **对科学计算的影响**
+   - 无。仅测试基础设施、文件写入重试与文档；未改模型、单位、容差或数据。
+5. **已知问题与未运行项**
+   - GitHub Actions 尚未实际运行；未 push。
+   - Windows 读侧并发与套接字时序仍有残余偶发，未通过重跑掩盖。
+   - 本机无 `reports/`、`data/raw/`、`data/processed/` 内容，不能复现历史产物。
+   - 独立审查指出并已修复：原 `test_atomic_io.py` 被误覆盖、A10 写入点口径过窄、
+     CI `ruff check .` 因 `docs/assets` 历史脚本必红。
+6. **下一步建议**
+   - 本地提交本分支，不推送；如需合并，由用户决定后开 PR。
+   - 进入阶段2：取得最小科研数据包，验证一条真实正演→仪器→检索→报告复现链。

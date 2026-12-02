@@ -17,8 +17,6 @@ REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / "reports/pre_experiment_ar_i_m1_expanded_comparison_v0.1.0"
 
 
-pytestmark = pytest.mark.local_reports
-
 
 def test_comparison_uses_one_scale_equal_group_weight_and_retains_missing_rows():
     # Abstract targets/errors; no synthetic atomic or experimental constants.

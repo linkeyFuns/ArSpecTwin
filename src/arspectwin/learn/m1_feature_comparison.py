@@ -13,6 +13,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.datasets import m1_local_lines as local
 from arspectwin.learn import m1_common_ridge as numerical
@@ -132,7 +133,7 @@ def _state(root: Path, state: dict[str, Any], phase: str | None = None) -> None:
         stream.write(_canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(pending, root / STATE)
+    replace_with_retry(pending, root / STATE)
 
 
 def inspect_feature_comparison(directory: str | Path) -> dict[str, Any]:

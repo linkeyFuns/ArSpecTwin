@@ -16,6 +16,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.datasets import m1_learning as units
 from arspectwin.schemas import StrictModel
@@ -255,7 +256,7 @@ def _write_state(root: Path, state: dict[str, Any]) -> None:
         stream.write(durable._canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, root / STATE)
+    replace_with_retry(temporary, root / STATE)
 
 
 def _inventory(root: Path) -> list[dict[str, Any]]:

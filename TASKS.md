@@ -19,20 +19,21 @@
 | A1 | 源码迁移至非 OneDrive 路径 `D:/Projects/ArSpecTwin` | 已完成 |
 | A2 | 重写 `.gitignore`，明确 `reports/`、`migrations/`、`outputs/` 不入库 | 已完成 |
 | A3 | 冻结行尾策略（`* -text` + `core.autocrlf=false`），保护哈希绑定 | 已完成 |
-| A4 | 建立首个 commit 与 `v0.1.0-baseline` 标签 | 进行中 |
+| A4 | 建立首个 commit 与 `v0.1.0-baseline` 标签 | 已完成（tag 已存在） |
 | A5 | 建立 GitHub 私有仓库并推送，配置 SSH 远程 | 已完成（`linkeyFuns/ArSpecTwin`，private，2688 文件） |
-| A6 | 全库测试基线记录（当前状态写实，不修饰） | 进行中 |
+| A6 | 全库测试基线记录（当前状态写实，不修饰） | 已完成（2026-12-02 本机 CI 等价基线，见 `tasks/todo.md` 与 `docs/environment_takeover_20261202.md`） |
 | A7 | 统一规约：`AGENTS.md` 重写、`CLAUDE.md` 指针、`docs/PROJECT.md` | 已完成 |
 | A8 | `README.md` 瘦身：历史进展迁至 `docs/progress_log.md` | 待执行 |
-| A9 | CI 调整：矩阵与触发条件（私有仓库 Actions 额度有限） | 待执行 |
+| A9 | CI 调整：矩阵与触发条件（私有仓库 Actions 额度有限） | 已完成（2026-12-02：默认 marker 过滤 + `workflow_dispatch` 手动全量） |
+| A10 | Windows 原子替换文件锁 | 已完成（2026-12-02：有界 `PermissionError` 重试，接入 10 处裸 `os.replace` 状态写入点并补单测；8 处 `Path.replace` 未统一） |
 
 ## B. 科研主线（承接 `tasks/todo.md`）
 
 | # | 任务 | 状态 | 备注 |
 |---|---|---|---|
-| B1 | T4：四相邻 Te 对的 32 设置、11,712 最近记录、96 阈值统计与科学图 | 未开始 | T3 已完成；T5 依赖 T4 |
-| B2 | T5：五轴审查、实际测试命令与结果、双语结果、来源凭据 | 未开始 | 检查点 D 逐项验收 |
-| B3 | 隔离依赖本地 `reports/` 与 `data/raw/` 的测试（约 224 个用例，7.1%） | 已完成（2026-12-02 本机验证） | 新增 5 个 marker 与 `tests/conftest.py`，56 个测试文件加标记，CI 同步过滤；详见 `tasks/todo.md` |
+| B1 | T4：四相邻 Te 对的 32 设置、11,712 最近记录、96 阈值统计与科学图 | 已完成（历史交付，待本机复现） | 代码与测试见 `workflows/build_m2_adjacent_temperature_confusion.py`；`tasks/engineering_audit_20261023.md` 记载 10-23 已交付 |
+| B2 | T5：五轴审查、实际测试命令与结果、双语结果、来源凭据 | 已完成（历史交付，待本机复现） | 同上；本机缺 `reports/` 与 `data/`，尚不能复现逐位结果 |
+| B3 | 隔离依赖本地 `reports/`、`data/raw/`、`data/processed/` 与准备环境的测试 | 已完成（2026-12-02 本机验证） | 新增 5 个 marker 与 `tests/conftest.py`，45 个测试文件按需标记；最终过滤全量 2788 passed / 2 failed / 39 skipped / 330 deselected。2 个 Windows 并发偶发项单独复跑通过，详见 `tasks/todo.md` |
 | B4 | 候选 BSR 截面的物理兼容性（C751） | 阻塞 | 能量差异已追溯，适用性未解决，不得强行接入 |
 | B5 | 科研产物清单内嵌绝对路径（1,713 个文件），导致换机器后约 6 个用例失败 | 待决策 | 修复涉及证据身份语义，两条路径见 `docs/BASELINE_20261202.md` §5.2，需批准 |
 
@@ -60,9 +61,10 @@
 实施结果：新增 `tests/conftest.py` 与 5 个 marker（`local_reports`、`local_raw_data`、
 `local_processed_data`、`requires_pwsh`、`requires_prepared_venv`）。其中
 `local_processed_data` 与 `requires_prepared_venv` 是实测补出的两类依赖（`data/processed/`
-与 `.venv-engineering-20261023`），原方案未覆盖。可用性按“存在非 `.gitkeep` 文件”判断。
-共 56 个测试文件加标记；CI 默认过滤上述 marker。本机 CI 等价全库为
-2752 passed / 2 skipped，另两个 Windows 文件锁偶发项单独复跑通过。详见 `tasks/todo.md`。
+与 `.venv-engineering-20261023`），原方案未覆盖。可用性按“存在真实文件”判断。
+共 45 个测试文件标记；已有 `pytest.skip` 守卫的文件保持原逻辑，不整文件跳过。
+CI 默认过滤上述 marker，并保留 `workflow_dispatch` 手动全集任务查看跳过清单。
+具体测试计数与 Windows 文件锁调查见 `tasks/todo.md`。
 
 原方案（保留供追溯）：
 

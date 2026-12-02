@@ -67,7 +67,9 @@ def compare_designs(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
         old_planned_sample_count=old["planned_sample_count"],
         new_planned_sample_count=new["planned_sample_count"],
         overlap_policy="only the fixed train reference may overlap",
-        independent_points_policy="exact source-context groups; no rounded merging or case-ID matching",
+        independent_points_policy=(
+            "exact source-context groups; no rounded merging or case-ID matching"
+        ),
     )
 
 

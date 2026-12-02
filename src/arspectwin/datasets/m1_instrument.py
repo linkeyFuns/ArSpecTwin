@@ -23,6 +23,7 @@ from pydantic import Field
 from scipy.constants import Boltzmann, elementary_charge
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_learning as units
 from arspectwin.datasets.m1_learning import TARGET_NAMES, TARGET_UNITS
 from arspectwin.infer.m1_joint_response_background import PARAMETER_ORDER
@@ -711,7 +712,7 @@ def _write_state(root: Path, state: dict[str, Any]) -> None:
         stream.write(_canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, root / STATE)
+    replace_with_retry(temporary, root / STATE)
 
 
 def _check_destination(config_path: Path, root: Path) -> None:

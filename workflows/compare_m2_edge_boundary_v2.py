@@ -12,8 +12,8 @@ from arspectwin.kinetics.wall_edge_flux import EdgeFluxInput
 from arspectwin.learn.m1_frozen_predictor import digest, merge_sources, pin, read_json
 from arspectwin.platform.m1_native_jobs import atomic_json
 from arspectwin.simulate.m1_planned_exposure_job import safe_output
-from workflows.build_m2_te2p5_holdout import checked_parent
 from workflows.build_m2_balance_changes import ROOT
+from workflows.build_m2_te2p5_holdout import checked_parent
 from workflows.build_m2_wall_boundary import PARENT, BoundaryCase, Experiment, solve_boundary
 
 SAVED = ROOT / "reports/m2_wall_boundary_20261103_v0.1.0"

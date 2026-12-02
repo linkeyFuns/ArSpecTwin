@@ -16,6 +16,7 @@ from pydantic import Field, model_validator
 
 from arspectwin import __version__
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_common_bands as common
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.datasets.m1_learning import TARGET_NAMES, TARGET_UNITS
@@ -143,7 +144,7 @@ def _state(root: Path, state: dict[str, Any]) -> None:
         stream.write(_canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(pending, root / STATE)
+    replace_with_retry(pending, root / STATE)
 
 
 def _phase(root: Path, state: dict[str, Any], name: str) -> None:

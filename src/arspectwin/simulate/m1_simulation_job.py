@@ -16,6 +16,7 @@ from pydantic import Field
 
 from arspectwin import __version__
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate import m1_operating_sweep as operating_module
 from arspectwin.simulate.m1_operating_sweep import (
@@ -74,7 +75,7 @@ def _write_state(root: Path, state: dict[str, Any]) -> None:
         stream.write(_canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, root / STATE_NAME)
+    replace_with_retry(temporary, root / STATE_NAME)
 
 
 def _resolved(request: M1SimulationJobRequest, origin: Path) -> M1SimulationJobRequest:

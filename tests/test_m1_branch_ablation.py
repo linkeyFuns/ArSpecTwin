@@ -18,8 +18,6 @@ from arspectwin.cli import app
 from arspectwin.learn.branch_features import background_separation, branch_features, discover_pairs
 from arspectwin.learn.m1_branch_ablation import validate_branch_ablation
 
-pytestmark = pytest.mark.local_reports
-
 
 def _real_pairs():
     repo = Path(__file__).resolve().parents[1]

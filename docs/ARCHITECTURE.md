@@ -204,10 +204,18 @@ source_background_amplitude_W_m2_sr_m, response_tilt_fraction, background_slope_
 
 ## 9. 测试基础设施现状
 
-- `tests/` **没有 `conftest.py`**，30 个文件各自重复 `ROOT = Path(__file__).resolve().parents[1]`
-  （别名 `ROOT`/`REPO`/`REPO_ROOT`/`PROJECT_ROOT` 混用）。
-- 约 224 个用例（7.1%）硬依赖 `reports/` 下不入库的产物，无 `skip` 守卫，干净环境必失败。
-- 另有约 43 个用例已有 `pytest.skip` 守卫，属同问题的另一种处置。
-- 4 个文件用 `Path("reports/...")` 相对路径，依赖 cwd，比 `ROOT / ...` 更脆弱。
+- 2026-12-02 起 `tests/conftest.py` 提供统一的 `REPO_ROOT` / `REPORTS` / `RAW` /
+  `PROCESSED` 常量；目录存在但只有 `.gitkeep` 或空子目录时不算可用数据。
+- 自动跳过使用 5 个 marker：`local_reports`、`local_raw_data`、`local_processed_data`、
+  `requires_pwsh`、`requires_prepared_venv`。CI 默认过滤这些 marker，
+  `workflow_dispatch` 的 `full` 任务保留未过滤全集以查看跳过清单。
+- 仍有一批测试内部自带 `pytest.skip` 守卫，依赖本地数据时自行跳过；不要再给这些文件
+  加整文件 marker，否则会同时跳过其中不依赖产物的用例。
+- 新克隆环境的过滤后全量计数以 `tasks/todo.md` 的最终记录为准。2026-12-02 实测：
+  **2788 passed / 2 failed / 39 skipped / 330 deselected**。2 个失败分别为 Windows
+  读取 `run.state.json` 的并发竞争（Errno 13）和本地 HTTP 连接中止（WinError 10053），
+  单独复跑均通过；如实保留，不称全绿，也不代表历史科研产物已复现。
+- 4 个文件仍用 `Path("reports/...")` 相对路径，依赖 cwd，比 `ROOT / ...` 更脆弱。
 
-隔离方案见 [TASKS.md](../TASKS.md) B3。
+隔离方案见 [TASKS.md](../TASKS.md) B3。以上计数是 2026-12-02 的本机记录，换机器或
+增减用例后须重新实测。

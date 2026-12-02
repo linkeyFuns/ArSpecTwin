@@ -22,6 +22,7 @@ from arspectwin.atomic import (
     load_line_selection,
     match_line_selection,
 )
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_common_bands as common
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.learn import m1_common_ridge as assembly
@@ -459,7 +460,7 @@ def _write_state(root: Path, state: dict[str, Any]) -> None:
         stream.write(_canonical(state) + b"\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, root / STATE)
+    replace_with_retry(temporary, root / STATE)
 
 
 def _csv(payload: dict[str, Any]) -> bytes:

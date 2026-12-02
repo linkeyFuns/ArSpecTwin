@@ -17,6 +17,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.datasets import m1_common_bands as common
 from arspectwin.datasets import m1_instrument as native
 from arspectwin.datasets import m1_local_lines as local
@@ -230,7 +231,7 @@ def _state(root: Path, s: dict[str, Any], phase: str | None = None) -> None:
         f.write(_canonical(s) + b"\n")
         f.flush()
         os.fsync(f.fileno())
-    os.replace(pending, root / STATE)
+    replace_with_retry(pending, root / STATE)
 
 
 def inspect_native_recovery(directory: str | Path) -> dict[str, Any]:

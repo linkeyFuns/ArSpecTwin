@@ -32,7 +32,7 @@ git clone git@github.com:linkeyFuns/ArSpecTwin.git
 cd ArSpecTwin
 ```
 
-首次 clone 约 15 MB / 2690 个文件，30 秒内完成。
+首次 clone 约 15 MB 打包对象、工作区合计约 48 MB / 2690 个文件，通常 1 分钟内完成。
 
 ## 2. 环境（可以让智能体自己做）
 
@@ -58,11 +58,13 @@ python3.13 -m venv .venv
 ```bash
 .venv/bin/python -c "import arspectwin; print(arspectwin.__name__)"
 .venv/bin/python -m arspectwin.cli --help 2>/dev/null || .venv/bin/arspec --help
-.venv/bin/python -m pytest tests/test_4s_mixing.py -q
+.venv/bin/python -m pytest tests/test_simulate_m1.py tests/test_m2_forward_replay.py -q
 ```
 
-最后一条应输出 `13 passed`。**不要**在这一步跑全库，它会显示几十个失败，
-其中绝大多数是"缺本地产物"，不是环境问题。
+最后一条应输出 `8 passed`：这两个文件使用合成输入，不依赖 `reports/` 或 `data/`。
+**不要**用 `tests/test_4s_mixing.py` 作为新机器冒烟测试——它需要 `data/raw/` 和
+`reports/` 中的本地产物，干净克隆上会被 marker 跳过（见 `tests/conftest.py`）。
+**不要**在这一步跑全库，它会显示几十个本地产物相关跳过或历史失败，不是环境问题。
 
 ## 3. 那台机器上"能做什么、不能做什么"
 
@@ -73,8 +75,8 @@ python3.13 -m venv .venv
 | 读代码、改代码、跑单元测试 | ✅ | 不依赖产物的测试全部可跑 |
 | 独立计算、生成新产物 | ✅ | 但产物只在那台机器上，不入库 |
 | 与历史结果逐位比对 | ❌ | 缺 `reports/`，且清单内嵌 Windows 绝对路径 |
-| 启动 PowerShell 服务 | ❌ | 需要 `pwsh` 且脚本依赖 Windows 目录联接 |
-| 跑 CI 等价的全绿验证 | ❌ | CI 本身也受同样限制，见 `BASELINE_20261202.md` §5.6 |
+| 启动 PowerShell 服务 | ❌（新机器） | `pwsh` 本身可安装；阻塞项是 `reports/` 兼容性清单与准备环境 `.venv-engineering-20261023` |
+| 跑 CI 等价测试 | ✅（过滤后） | 已用 marker 排除缺本地产物的用例；通过不代表历史产物已复现，见 `TASKS.md` B3 |
 
 **关键**：把 `reports/`（1.1 GB）复制过去也**解决不了**问题。清单里存的是
 `C:\Users\15418\OneDrive\...` 这样的绝对路径，换了机器路径不匹配，校验仍然失败。
@@ -94,7 +96,7 @@ python3.13 -m venv .venv
 这是持续开发的科研软件，不是新项目。
 
 先读根目录 AGENTS.md，按 §1 执行接管流程：
-README.md → docs/PROJECT.md → docs/ARCHITECTURE.md → docs/PHYSICS_MODELS.md → tasks/todo.md，
+README.md → docs/project_status.zh.md → docs/ARCHITECTURE.md → docs/PHYSICS_MODELS.md → tasks/todo.md，
 然后检查 git log --oneline -10 与 git status。
 
 本轮只做接管审计，不改代码。输出：
@@ -103,8 +105,9 @@ README.md → docs/PROJECT.md → docs/ARCHITECTURE.md → docs/PHYSICS_MODELS.m
 3. 本机跑不了的测试及原因（对照 AGENTS.md §7 的跨机差异表）
 4. 你打算接手的任务（从 TASKS.md 选），以及为什么选它
 
-注意：本机没有 reports/ 与 data/raw/，全库测试必然有几十个失败，
-不要试图让全绿，也不要把它当成你的改动造成的。
+注意：本机没有 reports/ 与 data/raw/，相关用例会被 marker 跳过；仍可能有少量历史失败。
+不要为了全绿而删除用例或放宽断言，也不要把它当成你的改动造成的。详见
+`docs/environment_takeover_20261202.md`。
 ```
 
 ## 5. 两台机器同时开发的纪律
