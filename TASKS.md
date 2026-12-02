@@ -76,3 +76,15 @@ CI 侧改为 `-m "not local_reports and not local_raw_data and not requires_pwsh
 
 注意：只隔离 `reports/` 不够。至少 5 个测试文件独立依赖 `data/raw`，
 与 reports 依赖不重叠（`test_photon_energy_convention.py` 已有 `skipif`，其余需单独处理）。
+
+## E. 已作废的输入（不要重复处理）
+
+- **旧交接包的 14 项优化清单**：位于
+  `C:\Users\15418\WorkBuddy\AI for plasmas\theory_spectrum\handoff\02_待优化清单.md`
+  （v1.3.0，最后修改 2026-09-10）。该清单针对的是 `ui_server.py`（900 行）+ `ui/index.html`
+  （2500 行）的旧版程序，其 P0-1/P0-2/P0-3 在原项目内已标记完成，完成的是旧架构的拆分。
+  当前项目是 `src/arspectwin` 包结构，仓库内不存在 `ui_server.py` 或 `ui/` 目录，
+  **两者没有对应关系**。
+  处置：不迁移、不追踪。若将来需要做界面层优化，应按当前 `platform/` 包的实际情况重新立项。
+- **`handoff/` 目录**：不需要在本仓库内重建。历史上的对话式交接包已被 `docs/` 取代，
+  重复引入会形成第二套事实源。
