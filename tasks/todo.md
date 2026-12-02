@@ -120,6 +120,8 @@
    - `run-m1-detector-source-recipe` + validate：完成 30/30。
    - `run-m1-detector-pipeline` + validate：完成 8/8。像素 4096/8192 pass、2048
      interior-only；电子学基线/转换 pass、读噪 fail、满阱饱和均保留。
+   - 篡改拒绝：配方快照 hash 改全零 → 创建输出前失败；产物 NPZ 追加字节 →
+     validate 非零；恢复后重新校验通过。
    - `pytest tests/test_spectral_coordinates.py`：Windows 8 passed；Linux 8 passed。
    - `ruff check .`：通过；`mypy src`：388 文件无问题。
 4. **对科学计算的影响**

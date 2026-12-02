@@ -135,6 +135,9 @@ Windows 本轮最终结果：**2788 passed / 2 failed / 39 skipped / 330 deselec
   `validate-m1-detector-pipeline` 通过。像素档 4096/8192 为 `pilot_pass`，
   2048 为 `interior_only`；电子学基线/转换系数档 pass，读噪 30 counts 档 `pilot_fail`、
   满阱 10000 counts 档出现饱和。失败与饱和均保留，属模拟筛选，不是实测仪器性能。
+- 篡改拒绝：把配方中的快照 hash 改为全零后，运行在创建输出目录前报
+  `input hash mismatch`；向 `spectrum-preview.npz` 追加字节后，
+  `validate-m1-forward-recipe-run` 返回非零并报文件哈希不同；恢复原文件后重新通过。
 
 **B5 未消失**：forward 清单 `steps[].files[].path` 与 detector 顶层
 `source_run_path` 仍是 `C:\Users\15418\...` 绝对路径；复制报告到其他机器会失去
