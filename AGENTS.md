@@ -69,19 +69,45 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 
 ## 7. 测试与验证
 
-环境安装（首次）：
+环境安装（首次，二选一）：
+
 ```
+# Windows
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -e ".[dev]"
+
+# Linux / macOS
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
 ```
 
 日常命令（**必须在项目根目录执行**，否则 `--basetemp` 相对路径会解析错位）：
 ```
+# Windows
 .venv/Scripts/python.exe -m pytest tests/test_<模块>.py -q      # 单文件
-.venv/Scripts/python.exe -m pytest -q                            # 全库（约 40 分钟）
+.venv/Scripts/python.exe -m pytest -q                            # 全库（约 45 分钟）
 .venv/Scripts/python.exe -m ruff check src tests
 .venv/Scripts/python.exe -m mypy src
+
+# Linux / macOS
+.venv/bin/python -m pytest tests/test_<模块>.py -q
+.venv/bin/python -m pytest -q
+.venv/bin/python -m ruff check src tests
+.venv/bin/python -m mypy src
 ```
+
+### 跨机运行的已知差异（重要）
+
+在**没有** `reports/` 与 `data/raw/` 的机器上（新克隆的仓库都是这样）：
+
+| 现象 | 数量 | 原因 |
+|---|---|---|
+| 依赖本地科研产物的测试失败 | 约 224 个用例无 `skip` 守卫，实测全库 40 个历史失败 + 28 个路径绑定失败 | `reports/`、`data/raw/` 不入库 |
+| `test_configured_launcher.py` 失败 | 4 | 需要 `.venv-engineering-20261023`（仅 Windows 侧目录联接）与 `pwsh` |
+| 清单校验报 `inventory mismatch` | 若干 | 清单内嵌 Windows 绝对路径，换机器必然不匹配 |
+
+**这些不是代码回归**。在另一台机器上判断"是否改坏了"，必须用同一文件在本机的历史结果对照，
+而不是拿全库通过率作标准。详见 `docs/BASELINE_20261202.md`。
 
 关于临时目录：`pyproject.toml` 的 `addopts` 固定了
 `--basetemp=../pytest-tmp-arspectwin`。原因有两条实测依据：

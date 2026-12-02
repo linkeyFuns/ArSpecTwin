@@ -63,3 +63,4 @@ main                     基线，始终可运行
 - Windows 本地：`PYTHONPATH=` 前缀 + 项目外 `--basetemp`（见 AGENTS.md §7）。
 - Ubuntu/CI：无需上述处理，但**没有** `reports/` 与 `data/raw/`，
   依赖它们的测试会失败，这是已知状态而非回归。
+- 要把第二台机器接进来，按 [docs/ADD_A_HOST.md](docs/ADD_A_HOST.md) 操作。
