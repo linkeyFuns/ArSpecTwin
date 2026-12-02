@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+browser_id: ar-i-m1-native-job-browser-v0.1.0
+bridge_config: ../learn/ar_i_m1_native_job_bridge_v0.1.0.yaml
+max_jobs_per_request: 8
+job_roots:
+  - ../../reports/pre_experiment_ar_i_m1_instrument_sampling4096_jobs_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_instrument_resolution2048_jobs_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_instrument_narrow8192_jobs_v0.1.0
+  - ../../reports/m1_platform_jobs_v0.1.0/sampling4096
+  - ../../reports/m1_platform_jobs_v0.1.0/resolution2048
+  - ../../reports/m1_platform_jobs_v0.1.0/narrow8192

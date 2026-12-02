@@ -1,0 +1,29 @@
+# Hypothetical instrument-assumption envelopes, NOT measured calibration curves.
+# Frozen nominal candidate screen binding prevents a silent line-set change.
+# Every pair is compared under the same correctly specified assumption; this is
+# not an estimate of parameter bias from a wrong response or ILSF calibration.
+schema_version: "1.0.0"
+robustness_id: ar-i-m1-instrument-tilt-robustness-v0.1.0
+validation_status: software_tested_assumption_perturbations_not_calibration
+nominal_screen_id: ar-i-m1-line-set-candidate-screen-v0.1.0
+nominal_screen_config_file_sha256: sha256:544bb7fc63e39b20f7df95329bd8eb8f9b893726ccd9c178421ac1c8339d2217
+source_grid_points: 45001
+minimum_fit_pixels: 20
+relative_step_in_log_parameter_space: 1.0e-5
+svd_relative_rank_threshold: 1.0e-10
+variants:
+  - variant_id: nominal
+    response_tilt_fraction: 0.0
+    ilsf_fwhm_tilt_fraction: 0.0
+  - variant_id: response_plus_10pct
+    response_tilt_fraction: 0.1
+    ilsf_fwhm_tilt_fraction: 0.0
+  - variant_id: response_minus_10pct
+    response_tilt_fraction: -0.1
+    ilsf_fwhm_tilt_fraction: 0.0
+  - variant_id: ilsf_plus_20pct
+    response_tilt_fraction: 0.0
+    ilsf_fwhm_tilt_fraction: 0.2
+  - variant_id: ilsf_minus_20pct
+    response_tilt_fraction: 0.0
+    ilsf_fwhm_tilt_fraction: -0.2

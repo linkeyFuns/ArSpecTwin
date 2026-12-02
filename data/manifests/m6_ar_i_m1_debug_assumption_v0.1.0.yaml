@@ -1,0 +1,56 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-debug-assumption-v0.1.0
+scope: M1 and generic-instrument software stress domain; not experimental or M2 validation
+validation_status: software_tested_physics_assumptions_unreviewed
+software_version: "0.1.0"
+git_commit: unavailable_untracked_prototype
+configuration:
+  path: configs/simulate/ar_i_m1_debug_assumption_v0.1.0.yaml
+  sha256: 78ed0172d64bb2593323087cdeefe8e3c4fd11d397243a568b0b97a888ef1174
+forward_model:
+  id: ar-i-m1-effective-boltzmann-generic-instrument-v0.1.0
+  workflow_path: workflows/run_m6_m1_debug.py
+  workflow_sha256: 90c482c662ab8f9e82c658f2eca95efc07ef9b29635da1e3fcc0e98066e541a4
+inputs:
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_model_id: generic-silicon-oes-v1
+  instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+assumptions:
+  excitation_temperature_is_electron_temperature: false
+  intrinsic_lorentz_hwhm_m: 0.0
+  stochastic_detector: true
+  parameter_ranges_are_experimental_priors: false
+design:
+  method: sobol
+  design_seed: 240913
+  stochastic_seed: 240914
+  samples: 128
+results:
+  success: 123
+  qc_failed: 5
+  model_failed: 0
+  qc_failure_reason: generic-instrument full-well saturation
+  canonical_content_sha256: 294ea849a483bf0afd9081bcae97781e04ba43eee25b8264cadb4ae235c5fa45
+artifacts:
+  arrays:
+    path: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.npz
+    sha256: 15c1351ef2b2cd86a7c1a39e7dc813e877867e83c1d28e5d5ca6cfe236620ca0
+  sample_manifest:
+    path: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.manifest.json
+    sha256: a1ec09e1f547ec9df9a9065b16fd702884114cb8fcac95874762d00869b6b8aa
+  data_card:
+    path: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.DATA_CARD.md
+    sha256: 39e97daff63dab7f3981bf7ee2b6328c848e77f71d852ced5ab734f39f41dd30
+  inspection_figure:
+    path: reports/m6_ar_i_m1_debug_assumption_v0.1.0/m1_debug_inspection_v0.1.0.png
+    sha256: 5604e7fe332bf025f236838ab14330dc724f3fc64cbb534bc96f4f8dcd15c558
+  inspection_report:
+    path: reports/m6_ar_i_m1_debug_assumption_v0.1.0/INSPECTION.md
+    sha256: f141fe82c600e91a1438815ebda16f11597b689bbf796c61b6707553ae8cd821
+limitations:
+  - Effective excitation-temperature ranges are software stress assumptions, not electron temperatures.
+  - The instrument response and detector parameters are generic simulation assumptions, not calibration.
+  - This M1 artifact does not validate the reduced collisional-radiative M2 model.

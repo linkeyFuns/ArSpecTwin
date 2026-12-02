@@ -1,0 +1,20 @@
+schema_version: "1.0.0"
+run_id: ar-i-m1-expanded-saved-learning-intake-v0.1.0
+existing_common_directories:
+  - ../../reports/m1_common_band_dataset_20261004_v0.1.0
+  - ../../reports/m1_common_band_expansion_20261004_v0.1.0
+existing_local_directory: ../../reports/m1_native_local_lines_20261004_v0.1.0
+new_common_exports:
+  - alias: common-101
+    config: ar_i_m1_common_bands_batch101_v0.1.0.yaml
+  - alias: common-104
+    config: ar_i_m1_common_bands_batch104_v0.1.0.yaml
+new_local_config: ar_i_m1_local_lines_intake_v0.1.0.yaml
+expected_sample_count: 192
+expected_physical_group_count: 29
+expected_common_feature_count: 30
+expected_local_feature_count: 60
+partition_policy: preserve_source_train_validation_test
+duplicate_policy: retain_and_mark_existing_realizations
+label_policy: source_simulation_truth_only
+training_policy: not_run_in_intake

@@ -1,0 +1,8 @@
+flowchart TB
+  A["Frozen groups and eligibility"]
+  B["Train transform / validation selection"]
+  C["Save parameters and provenance"]
+  D["New-observation prediction and metrics"]
+  A --> B --> C --> D
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class A,B,C,D done;

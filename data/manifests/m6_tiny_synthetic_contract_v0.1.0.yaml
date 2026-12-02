@@ -1,0 +1,34 @@
+schema_version: "1.0.0"
+artifact_id: synthetic-tiny-contract-v0.1.0
+scope: batch-engine software contract only; no physical interpretation or experimental claim
+validation_status: software_test_only
+software_version: "0.1.0"
+configuration:
+  path: configs/simulate/tiny_synthetic_contract_v0.1.0.yaml
+  sha256: 70296df821f9703ec438c71589b26eaab8982144e657cd7e36ee5a2cebe67362
+design:
+  method: sobol
+  design_seed: 17
+  stochastic_seed: 23
+  samples: 16
+  parameter: synthetic_x
+  unit: dimensionless
+results:
+  success: 14
+  qc_failed: 0
+  model_failed: 2
+  canonical_content_sha256: 9eb0400b9d28c3a501af4395c10dcf7366d5f3740cb1fadc507ab1d3e480e8f8
+artifacts:
+  arrays:
+    path: reports/m6_tiny_synthetic_contract_v0.1.0/synthetic-tiny-contract-v0.1.0.npz
+    sha256: 4f83b27598fae828bec98c33b86616ee9d6219f5a42a47ba1c56099fb8310062
+  sample_manifest:
+    path: reports/m6_tiny_synthetic_contract_v0.1.0/synthetic-tiny-contract-v0.1.0.manifest.json
+    sha256: 65fd5070616ec16fa17b2fd60830d8ab3658e10f07f8a687569673750b2c14b6
+  data_card:
+    path: reports/m6_tiny_synthetic_contract_v0.1.0/synthetic-tiny-contract-v0.1.0.DATA_CARD.md
+    sha256: 07ea82c706ab6677fc0a48c473706b58b13e41378809fa113d0db9e761cb5a73
+reproducibility:
+  repeated_canonical_content_hash_match: true
+  failed_rows_retained: true
+  failed_output_representation: NaN row with explicit model_failed status

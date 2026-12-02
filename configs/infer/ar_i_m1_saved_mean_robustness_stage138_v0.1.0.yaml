@@ -1,0 +1,13 @@
+schema_version: 1.0.0
+study_id: six-point-noisy-robustness-stage138
+source_batch_directory: ../../reports/m1_local_batch_20261008_v0.1.0
+source_batch_inputs_sha256: sha256:4d92c47c3bb0f0c8a712128fc6e8e458bd1402ce9a43d72259418bfce4bafb3c
+source_batch_state_sha256: sha256:6c60a40622421af2919619f4a7416db23e81abb5005e690e2d8ae823d97dde8f
+replicates_per_point: 8
+random_seed: 2026100838
+noise_mode: shot_read
+max_nfev: 120
+max_forward_calls_per_attempt: 400
+maximum_optimizer_attempts: 288
+maximum_optimization_forward_calls: 115200
+maximum_endpoint_cpu_propagations: 12

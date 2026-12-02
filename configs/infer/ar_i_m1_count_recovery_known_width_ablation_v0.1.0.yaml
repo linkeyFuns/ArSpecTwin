@@ -1,0 +1,54 @@
+schema_version: 1.0.0
+recovery_id: ar-i-m1-count-recovery-known-width-ablation-v0.1.0
+purpose: >-
+  Quantify the conditional upper-bound recovery of excitation temperature and selected-upper
+  column density when each synthetic sample's true intrinsic Gaussian width is supplied.
+validation_status: software_tested_oracle_ablation_not_deployable
+source_dataset_manifest: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.manifest.json
+source_dataset_arrays: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.npz
+baseline_recovery_report: reports/m7_ar_i_m1_count_recovery_v0.1.0/ar-i-m1-count-recovery-v0.1.0.json
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+instrument: configs/instruments/generic_silicon_oes_v1.yaml
+observation_contract:
+  quantity: digitized_detector_counts
+  uncertainty_model: plugin_shot_plus_read_plus_uniform_adc_quantization
+  saturation_mask_source: observed_count_at_full_well
+  saturation_margin_counts: 0.0
+  line_window_half_width_m: 1.5e-9
+parameterization:
+  transform: natural_log
+  ordered_fitted_physical_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+  oracle_fixed_parameter: intrinsic_gaussian_sigma_m
+  lower_bounds: [0.75, 1.0e8]
+  upper_bounds: [3.0, 1.0e11]
+  initial_points:
+    - [0.8, 1.0e8]
+    - [0.8, 1.0e10]
+    - [1.5, 1.0e9]
+    - [2.5, 2.0e10]
+    - [2.9, 8.0e10]
+  relative_solution_tolerance_in_log_space: 0.1
+software_qc_thresholds:
+  minimum_fit_pixels: 20
+  maximum_relative_excitation_temperature_error: 0.1
+  maximum_relative_total_upper_column_density_error: 0.1
+  reject_best_solution_on_boundary: true
+  reject_inconsistent_solutions: true
+process_switches:
+  integrated_optically_thin_line_emission: true
+  intrinsic_gaussian_line_profile: true
+  infer_intrinsic_gaussian_sigma: false
+  oracle_true_intrinsic_gaussian_sigma: true
+  constant_gaussian_ilsf: true
+  flat_instrument_response: true
+  detector_noise_in_observation: true
+  adc_quantization_in_observation: true
+  saturation_masking: true
+  detector_nonlinearity: false
+  cosmic_ray_masking: false
+ablation_path: >-
+  Compare sample by sample with the three-parameter count-recovery report. A later deployable
+  ablation must replace oracle widths with an independently measured or globally assumed width.

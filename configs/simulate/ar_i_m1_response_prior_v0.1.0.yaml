@@ -1,0 +1,14 @@
+# Same fixed flat-centered priors across all cases; not derived from simulated truth.
+schema_version: "1.0.0"
+study_id: ar-i-m1-response-prior-v0.1.0
+prior_source_kind: simulation_assumption
+source_background_directory: ../../reports/pre_experiment_ar_i_m1_background_pixels_v0.1.0
+arms:
+  - arm_id: weak-flat
+    mean_fraction: 0.0
+    standard_deviation_fraction: 0.10
+    assumption_notes: Fixed flat-response assumption with weak Gaussian penalty; not calibration data.
+  - arm_id: strong-flat
+    mean_fraction: 0.0
+    standard_deviation_fraction: 0.02
+    assumption_notes: Stronger flat-response assumption; deliberately mismatched to nonflat truth cases.

@@ -1,0 +1,20 @@
+// Software-only DOM fixture. No physical data or scientific execution.
+const assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm"), {test}=require("node:test");
+const script=fs.readFileSync("src/arspectwin/datasets/templates/m1_dataset_browser.batch.js","utf8");
+function fixture(){
+  const elements=new Map(), messages={};
+  function element(){return {hidden:false,disabled:false,value:"",textContent:"",style:{},children:[],listeners:{},contentWindow:{},append(...v){this.children.push(...v);},replaceChildren(...v){this.children=v;},addEventListener(n,f){this.listeners[n]=f;}};}
+  const document={documentElement:{lang:"zh"},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element};
+  const location={hash:"#group=group-a&profile=p&arm=joint_shapes&point=1&window=full",origin:"http://127.0.0.1:8776"};
+  const groups=[{alias:"group-a",availability:"ready",status:"reused",source_split:"validation",source_physical_group:"software-a",paths:[{profile_id:"p",arm:"joint_shapes"}],support_steps:[0,.1]},{alias:"group-b",availability:"ready",status:"reused",source_split:"validation",source_physical_group:"software-b",paths:[{profile_id:"p",arm:"joint_shapes"}],support_steps:[.1,0]}];
+  const meta={groups,coverage:{},downloads:["coverage.csv"],browser_identity:"software-only"};
+  let fail=false,interval;
+  const context={document,location,history:{replaceState(a,b,hash){location.hash=hash;}},window:{addEventListener(n,f){messages[n]=f;}},URLSearchParams,AbortController,Option:function(text,value){return {text,value};},setInterval(f){interval=f;},fetch:async()=>({ok:!fail,status:fail?409:200,json:async()=>fail?{error:"fixture drift"}:meta})};
+  vm.createContext(context);vm.runInContext(script,context);
+  return {elements,messages,location,context,drift(){fail=true;return interval();}};
+}
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+test("group routing preserves step value, language and native window",async()=>{const f=fixture();await settle();assert.match(f.elements.get("analysis").src,/group-a.*point=1.*window=full/);f.elements.get("group").value="group-b";f.elements.get("group").listeners.change();assert.match(f.elements.get("analysis").src,/group-b.*point=0.*window=full/);assert.match(f.elements.get("language").href,/index.en.html.*group=group-b/);});
+test("forged messages ignored and source failure clears cached view and downloads",async()=>{const f=fixture();await settle();const old=f.location.hash;f.messages.message({origin:"https://invalid.example",data:{type:"arspectwin-analysis-selection",group:"group-a",fragment:"#point=0"}});assert.equal(f.location.hash,old);await f.drift();assert.equal(f.elements.get("analysis").hidden,true);assert.equal(f.elements.get("analysis").src,"about:blank");assert.equal(f.elements.get("downloads").children.length,0);assert.equal(f.elements.get("group").disabled,true);});
+test("old group remains hidden until new group selection arrives",async()=>{const f=fixture();await settle();const frame=f.elements.get("analysis");const send=group=>f.messages.message({origin:f.location.origin,source:frame.contentWindow,data:{type:"arspectwin-analysis-selection",group,fragment:"#profile=p&arm=joint_shapes&point=1&window=fit"}});assert.equal(frame.hidden,true);send("group-a");assert.equal(frame.hidden,false);f.elements.get("group").value="group-b";f.elements.get("group").listeners.change();assert.equal(frame.hidden,true);send("group-a");assert.equal(frame.hidden,true);send("group-b");assert.equal(frame.hidden,false);});
+test("late child messages cannot reopen a failed source view",async()=>{const f=fixture();await settle();const frame=f.elements.get("analysis");await f.drift();f.messages.message({origin:f.location.origin,source:frame.contentWindow,data:{type:"arspectwin-analysis-selection",group:"group-a",fragment:"#profile=p&arm=joint_shapes&point=0&window=full"}});assert.equal(frame.hidden,true);assert.equal(frame.src,"about:blank");});

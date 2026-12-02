@@ -1,0 +1,60 @@
+{
+  "file": "principle-06-zh",
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 45,
+    "script_runs": 9
+  },
+  "pdf_sizes_pt": [
+    7.0,
+    8.0,
+    9.0,
+    10.0
+  ],
+  "fonts": [
+    {
+      "name": "AREFMY+MicrosoftYaHei",
+      "embedded_bytes": 19204
+    },
+    {
+      "name": "KVJXPJ+TimesNewRomanPSMT",
+      "embedded_bytes": 21240
+    },
+    {
+      "name": "PCZSVL+TimesNewRomanPSMT",
+      "embedded_bytes": 12184
+    },
+    {
+      "name": "IOUPRS+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 9540
+    },
+    {
+      "name": "FCSCIH+ArialMT",
+      "embedded_bytes": 13488
+    }
+  ],
+  "typography_errors": [],
+  "installed_audits": {
+    "svg": {
+      "exit_code": 0,
+      "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 39,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'上态柱密度' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'1.753\\\\xa0×\\\\xa01010' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'1.753\\\\xa0×\\\\xa010' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'m−2' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'m' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'柱光子发射率' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'7.012\\\\xa0×\\\\xa01017' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'7.012\\\\xa0×\\\\xa010' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'m−2\\\\xa0s−1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'m' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'s' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'整线辐亮度' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'0.01475' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'0.01475' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'W\\\\xa0m−2\\\\xa0sr−1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'W\\\\xa0m' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'sr' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'×\\\\xa0Aul' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'×' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'A' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'×\\\\xa0ΔE/(4π)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'×\\\\xa0Δ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'E' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'/(4π)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ΔE\\\\xa0=\\\\xa02.643\\\\xa0×\\\\xa010−19\\\\xa0J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Δ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'E' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=\\\\xa02.643\\\\xa0×\\\\xa010' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'751.4652 nm支路；已存结果的舍入值' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "pdf_text": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 39,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+      "stderr": ""
+    },
+    "raw_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 13,\n  \"text_trace_count\": 39,\n  \"stroke_path_count\": 2,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 76.3% of the smaller box\",\n      \"text\": \"0.01475\",\n      \"text_bbox\": [\n        338.92333984375,\n        44.95122146606445,\n        377.25,\n        77.95121765136719\n      ],\n      \"other_text\": \"W m−2sr−1\",\n      \"other_bbox\": [\n        358.45947265625,\n        66.36585235595703,\n        383.076904296875,\n        77.95121765136719\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "line_trace_collisions": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 13,\n  \"text_trace_count\": 40,\n  \"stroke_path_count\": 2,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    }
+  }
+}

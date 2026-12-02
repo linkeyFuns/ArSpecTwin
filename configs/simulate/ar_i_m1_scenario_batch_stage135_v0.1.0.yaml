@@ -1,0 +1,42 @@
+schema_version: 1.0.0
+batch_id: local-temperature-width-stage135
+base_pipeline_config: ar_i_m1_scenario_pipeline_v0.1.0.yaml
+base_pipeline_config_sha256: sha256:a6d8496edbd6bb4ad2c6207bcd3e7d1acf918937627dfcf44d89db4dca1a1578
+recipes:
+  - recipe_id: local-T14500-stage135
+    source_state:
+      excitation_temperature_K: 14500.0
+      total_upper_column_density_m2: 1.10e10
+      source_background_amplitude_W_m2_sr_m: 30000.0
+      response_tilt_fraction: 0.04
+      background_slope_fraction: 0.1
+    velocity_sigmas_m_s: [9000.0, 11500.0]
+    random_seed: 2026100851
+  - recipe_id: local-T16500-stage135
+    source_state:
+      excitation_temperature_K: 16500.0
+      total_upper_column_density_m2: 1.10e10
+      source_background_amplitude_W_m2_sr_m: 30000.0
+      response_tilt_fraction: 0.04
+      background_slope_fraction: 0.1
+    velocity_sigmas_m_s: [9000.0, 11500.0]
+    random_seed: 2026100852
+  - recipe_id: local-T19000-stage135
+    source_state:
+      excitation_temperature_K: 19000.0
+      total_upper_column_density_m2: 1.10e10
+      source_background_amplitude_W_m2_sr_m: 30000.0
+      response_tilt_fraction: 0.04
+      background_slope_fraction: 0.1
+    velocity_sigmas_m_s: [9000.0, 11500.0]
+    random_seed: 2026100853
+total_ceilings:
+  backend_builds_upper_bound: 3
+  generation_cpu_propagations_upper_bound: 6
+  generation_fast_predictions_upper_bound: 6
+  scaled_mean_rows_upper_bound: 6
+  noise_draws_upper_bound: 12
+  optimizer_attempts_upper_bound: 108
+  optimization_forward_calls_upper_bound: 43200
+  endpoint_cpu_propagations_upper_bound: 12
+  full_cpu_propagations_upper_bound: 18

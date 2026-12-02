@@ -1,0 +1,24 @@
+schema_version: "1.0.0"
+policy_id: ar-i-m1-pre-experiment-regression-v0.1.0
+validation_status: simulation_software_regression_only
+
+expected_preview_id: ar-i-m1-pre-experiment-preview-grid-checked-v0.1.1
+expected_preview_manifest_schema_version: "1.2.0"
+expected_atomic_snapshot_file_sha256: sha256:5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+expected_line_selection_file_sha256: sha256:b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+expected_instrument_config_file_sha256: sha256:eec50f25974b6e2bdac7b092a5f1875d31f25c285331d4d0846f1c1c17615129
+expected_preview_config_file_sha256: sha256:7aaebc485ab6558988c778269aa6663c9d41eefb7173822e1036bc50a91d0071
+expected_noise_audit_config_file_sha256: sha256:1b49875f276faad4a3d71aef24e69d29e2771c2a4786465d59a364c5f2fe4263
+
+expected_source_grid_points: 90001
+expected_pixel_count: 2048
+expected_selected_line_count: 12
+maximum_saturated_pixel_count: 0
+maximum_bad_pixel_count: 0
+
+require_grid_convergence: true
+maximum_grid_relative_l1_difference: 1.0e-3
+maximum_grid_peak_relative_difference: 1.0e-3
+maximum_throughput_ratio_deviation_from_unity: 1.0e-12
+required_curve_out_of_bounds_policy: error
+require_detector_noise_moment_pass: true

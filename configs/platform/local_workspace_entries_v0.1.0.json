@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "workspace_root": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "base_import_sha256": "sha256:10583a640fca370b5098a1a88564a8f42ca6adcbd7c79913618956217f7c91ec",
+  "entries": {
+    "demo": {
+      "config_path": "ar_i_m1_demo_hub_v0.1.0.yaml",
+      "config_sha256": "sha256:fc4759e4fb2d38d89a2695edcc469c70bd5770afbba07fa242eb7b4945884cf7"
+    },
+    "scenarios": {
+      "config_path": "ar_i_m1_scenario_browser_v0.1.2.yaml",
+      "config_sha256": "sha256:e47ba67b9040bfc20788cb6279466db5ca12db1ff1eba63500b3c9328784f6ee"
+    }
+  }
+}

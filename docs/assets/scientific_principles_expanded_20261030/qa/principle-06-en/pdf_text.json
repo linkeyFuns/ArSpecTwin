@@ -1,0 +1,12 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_pdf_text.py",
+    "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-06-en.pdf",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 0,
+  "stdout": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\scientific_principles_expanded_20261030\\\\figures\\\\principle-06-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 10.629921,\n  \"text_run_count\": 14,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+  "stderr": ""
+}

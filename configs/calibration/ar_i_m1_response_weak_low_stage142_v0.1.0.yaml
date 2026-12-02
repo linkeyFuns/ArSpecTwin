@@ -1,0 +1,15 @@
+schema_version: 1.0.0
+constraint_id: response-weak-low-stage142
+parameter_name: response_tilt_fraction
+units: "1"
+value: 0.02
+standard_deviation: 0.03
+source_kind: synthetic_oracle
+independently_measured: false
+used_current_oes_observations: false
+admission_status: synthetic_design
+source_description: Deliberately biased synthetic center 0.02 retained from step141; declared sigma relaxed from 0.01 to 0.03, not measured calibration or exact oracle. Frozen source_kind denotes synthetic-design lineage only; no estimation from current OES.
+source_bindings:
+  - role: synthetic_strong_constraint_reference
+    path: C:/Users/15418/OneDrive/文档/ChatGPT/等离子体模拟平台搭建/reports/m1_response_center_sweep_20261008_v0.1.0/center-sweep.inputs.json
+    sha256: sha256:8aa695d7002211542ab5154da86b05c8ef96f046b210779046615fb030c3f7ae

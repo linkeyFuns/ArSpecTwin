@@ -1,0 +1,8 @@
+# Same synthetic noise ensemble, with exposure varied alone.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-source-background-exposure-0p8s-v0.1.0
+noise_mode: shot_read
+seed: 40812
+replicates_per_scenario: 12
+exposure_s: 0.8
+scenario_ids: [reference-assumption, joint-10pct-minus-minus, joint-10pct-plus-plus]

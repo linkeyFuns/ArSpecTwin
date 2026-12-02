@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArSpecTwin · Batch usability</title><link rel="stylesheet" href="/assets/batch.css"><link rel="stylesheet" href="/assets/usability.css"><script src="/assets/usability.js" defer></script></head>
+<body><main>
+<header><div><p class="eyebrow">ARSPECTWIN / M1 · 99</p><h1 id="title"></h1><p id="subtitle"></p></div><a id="language"></a></header>
+<section class="notice" id="scope"></section><section class="inventory" id="inventory"></section>
+<section class="card"><div class="controls">
+<label><span id="levelLabel"></span><select id="level" aria-label="Inventory level"><option value="points"></option><option value="slots"></option></select></label>
+<label><span id="groupLabel"></span><select id="group" aria-label="Physical group" disabled></select></label>
+<label><span id="profileLabel"></span><select id="profile" aria-label="Instrument" disabled></select></label>
+<label><span id="armLabel"></span><select id="arm" aria-label="Fit arm" disabled></select></label>
+<label><span id="filterLabel"></span><select id="filter" aria-label="Status filter"><option value="all"></option><option value="anomalies"></option><option value="unavailable"></option><option value="boundary"></option><option value="outside"></option><option value="baseline"></option></select></label>
+<button id="refresh" type="button"></button></div><p id="count" role="status"></p><p id="error" role="alert" hidden></p>
+<div class="table-wrap"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card"><h2 id="exportsTitle"></h2><p id="exportNote" class="muted"></p><div id="downloads" class="downloads"></div><details><summary id="provenanceTitle"></summary><pre id="provenance"></pre></details></section>
+<footer id="footer"></footer></main></body></html>

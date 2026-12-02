@@ -1,0 +1,20 @@
+schema_version: 1.0.0
+sweep_id: response-center-offset-stage141
+reference_directory: ../../reports/m1_response_constraint_recovery_20261008_v0.1.0
+reference_inputs_sha256: sha256:2a301496fc917fd9eb7d8b125fe9bead13d5c4e942819afa8aefd390aff347c6
+reference_state_sha256: sha256:ccff867da232b18a03565821713a5c35dc75cb0552fb258c9cad334fe0677cd2
+arms:
+  - arm_id: low-center
+    config_path: ar_i_m1_response_low_stage141_v0.1.0.yaml
+    config_sha256: sha256:33a11a5342a540da5249a36251b7083c38a72e2b200d138b1ff77d7007139ea5
+    center_offset: -0.02
+  - arm_id: high-center
+    config_path: ar_i_m1_response_high_stage141_v0.1.0.yaml
+    config_sha256: sha256:91cc8e7cb5c634a52cf0acb7ee3dbe216ce387920b3871c12a64dc0c3134d1cb
+    center_offset: 0.02
+total_ceilings:
+  backend_builds_upper_bound: 2
+  observation_packet_loads_upper_bound: 2
+  optimizer_attempts_upper_bound: 288
+  optimization_forward_calls_upper_bound: 115200
+  endpoint_cpu_propagations_upper_bound: 12

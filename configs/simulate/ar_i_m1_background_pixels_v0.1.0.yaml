@@ -1,0 +1,9 @@
+# Geometry fixed before fitting; no residual-based selection or oracle continuum labels.
+schema_version: "1.0.0"
+study_id: ar-i-m1-background-pixels-v0.1.0
+source_joint_directory: ../../reports/pre_experiment_ar_i_m1_joint_response_background_v0.1.0
+background_pixels_enabled: true
+background_wavelength_bounds_m: [6.5e-7, 9.5e-7]
+line_clearance_m: 2.0e-9
+detector_edge_margin_m: 1.0e-9
+background_pixel_count: 512

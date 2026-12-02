@@ -1,0 +1,40 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-debug-assumption-holdout-v0.1.0
+scope: independent-seed M1 synthetic holdout in the unchanged generic-instrument assumption domain
+validation_status: independent_seed_synthetic_holdout_physics_assumptions_unreviewed
+software_version: "0.1.0"
+software_base_git_commit: 381a1023aabfad688632ad49cebd74532b654150
+execution_state: post-baseline working tree bound by exact configuration and workflow hashes
+configuration:
+  path: configs/simulate/ar_i_m1_debug_assumption_holdout_v0.1.0.yaml
+  sha256: e6e4ff045eb3c638497708f4d9c926f38ca4170d955c2dd40db147b28a4e84ac
+forward_model:
+  id: ar-i-m1-effective-boltzmann-generic-instrument-v0.1.0
+  workflow_path: workflows/run_m6_m1_debug.py
+  workflow_sha256: 246e29d408af2ce5465c78f73cf202da5972782145eb48409ebd3c1f032c4f2e
+design:
+  method: sobol
+  design_seed: 260914
+  stochastic_seed: 260915
+  samples: 128
+  development_design_seed: 240913
+  development_stochastic_seed: 240914
+results:
+  success: 122
+  qc_failed: 6
+  model_failed: 0
+  canonical_content_sha256: 56103c0214c755450363c9528d2579aa0d0c557ac37e68b9fb742c5d78b86eb8
+artifacts:
+  arrays:
+    path: reports/m8_ar_i_m1_holdout_v0.1.0/ar-i-m1-debug-assumption-holdout-v0.1.0.npz
+    sha256: 7fb255d00d768579e2601c5015b22d79091018b69429dc3987ef17582ade1d74
+  sample_manifest:
+    path: reports/m8_ar_i_m1_holdout_v0.1.0/ar-i-m1-debug-assumption-holdout-v0.1.0.manifest.json
+    sha256: 786cba160691988c8b9830c5f5c5f86233148902a33674a7ddd14f527aec5894
+  data_card:
+    path: reports/m8_ar_i_m1_holdout_v0.1.0/ar-i-m1-debug-assumption-holdout-v0.1.0.DATA_CARD.md
+    sha256: 035dda30f065f5dd93a3e1d5b83e2de5c1d177d903ab1b18d7825b9fd9d89902
+limitations:
+  - The parameter domain and instrument are simulation assumptions, not experimental priors or calibration.
+  - Independent seeds do not provide independent physics or cross-domain validation.
+  - Excitation temperature is not electron temperature.

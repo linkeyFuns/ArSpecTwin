@@ -1,0 +1,12 @@
+{
+  "status": "incomplete_quota_checkpoint",
+  "primary_used_percent": 96,
+  "estimated_reset_beijing": "2026-10-30T01:03:41+08:00",
+  "chinese_exists": true,
+  "english_exists": false,
+  "chinese_lines": 375,
+  "mermaid_definitions": 6,
+  "scientific_calculations_run": false,
+  "final_validation_run": false,
+  "checkpoint_timezone_issue": "tzdata absent; used fixed UTC+08:00 without changing dependencies"
+}

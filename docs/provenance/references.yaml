@@ -1,0 +1,37 @@
+schema_version: "1.0.0"
+references:
+  - reference_id: nist-asd-5.12
+    kind: official_database_documentation
+    url: https://www.nist.gov/pml/atomic-spectra-database
+    access_date: 2026-09-11
+    used_for: atomic data contract and wavelength-medium convention
+  - reference_id: nist-asd-lines-help
+    kind: official_database_documentation
+    url: https://physics.nist.gov/PhysRefData/ASD/Html/lineshelp.html
+    access_date: 2026-09-11
+    used_for: spectral-line export fields and air-vacuum wavelength handling
+  - reference_id: hamamatsu-kmpd0010e18
+    kind: manufacturer_documentation
+    url: https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/imagesensor_for_spectrometer_kmpd0010e.pdf
+    access_date: 2026-09-11
+    used_for: broad silicon-array wavelength-domain decision only
+  - reference_id: lxcat-reference-and-rights
+    kind: official_database_policy
+    url: https://us.lxcat.net/instructions/how_reference.php
+    access_date: 2026-09-11
+    used_for: contributor citation, retrieval-date, redistribution, and commercial-use policy
+  - reference_id: lxcat-complete-cross-section-sets
+    kind: official_database_documentation
+    url: https://master.lxcat.net/data/set_type.php
+    access_date: 2026-09-11
+    used_for: complete-set requirement for Boltzmann-solver EEDF inputs
+  - reference_id: lxcat-ngfsrdw-argon
+    kind: official_contributor_database_documentation
+    url: https://nl.lxcat.net/data/set_processes.php
+    access_date: 2026-09-11
+    used_for: candidate level-resolved Ar fine-structure excitation source
+  - reference_id: lxcat-bolsig-plus
+    kind: official_solver_documentation
+    url: https://master.lxcat.net/solvers/BOLSIG%2B/index.php
+    access_date: 2026-09-11
+    used_for: BOLSIG+ version and two-term approximation boundary

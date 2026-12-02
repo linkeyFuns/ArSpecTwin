@@ -1,0 +1,79 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-signal-resolution-coverage-map-v0.1.0
+scope: M1 local-Fisher assumption grid over signal, constant Gaussian ILSF width, and detector crop
+validation_status: software_tested_assumption_grid_not_experimental_validation
+software_version: "0.1.0"
+software_base_git_commit: 13edee57c51bf003a4bae095549b4b50f463b4d4
+execution_state: post-baseline working tree bound by exact configuration and implementation hashes
+configuration:
+  path: configs/identifiability/ar_i_m1_signal_resolution_coverage_map_v0.1.0.yaml
+  sha256: 65df515ce4f146f302063d3709e433d501ebb28aee383ca33fa62735b2f284d3
+workflow:
+  path: workflows/run_m8_m1_identifiability_map.py
+  sha256: 1f053307b8295a604a5fc8b3fedf2f1ba96ebfcb734898528bd1f31ccc3bf7a1
+implementation:
+  path: src/arspectwin/identifiability/m1_grid.py
+  sha256: ac84743edf1075d8524efb3c3472c89d050c48f7f84212f533408f266e275379
+inputs:
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_model_id: generic-silicon-oes-v1
+  instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+  fixed_fisher_rule_source_sha256: 1390e961617c6b0697def4e2631335b4acf2fad802f6ab3ac8849dd32fb70711
+grid:
+  excitation_temperature_eV: 1.5
+  intrinsic_gaussian_sigma_m: 8.0e-11
+  column_density_levels: 7
+  ilsf_fwhm_nm: [0.25, 0.5, 1.0, 2.0]
+  coverage_windows: 4
+  total_points: 112
+backend_agreement:
+  initial_preflight:
+    cpu_golden_grid_points: 45001
+    ilsf_fwhm_nm: 0.25
+    status: failed_active_pixel_tolerance
+    relative_l2_error: 0.00084226259
+    maximum_active_pixel_relative_error: 0.011539127
+    action: doubled CPU reference-grid density without changing tolerances
+  cpu_golden_grid_points: 90001
+  required_maximum_relative_l2_error: 1.0e-3
+  observed_maximum_relative_l2_error: 0.00021041792179231356
+  required_maximum_active_pixel_relative_error: 7.0e-3
+  observed_maximum_active_pixel_relative_error: 0.0028492987093847355
+results:
+  success: 112
+  insufficient_information: 0
+  model_failed: 0
+  numerical_rank_three: 112
+  meets_fixed_fisher_rule: 44
+  expected_saturation_present: 6
+  minimum_sampled_column_density_meeting_rule_m2:
+    all_selected_lines: 1.0e10
+    red_visible_cluster: 3.0e10
+    central_cluster: 1.0e10
+    near_ir_cluster: 1.0e10
+  canonical_content_sha256: a3be5c325c302e7e394b730ebf8f9cd79ef7cfcae9c09177d6ccdc1b34c66b00
+artifacts:
+  report:
+    path: reports/m8_ar_i_m1_signal_resolution_coverage_map_v0.1.0/ar-i-m1-signal-resolution-coverage-map-v0.1.0.json
+    sha256: 8a225d5dc2451233a7909e631898069ebc2dd9141c51c792d621127aa6b0d471
+  table:
+    path: reports/m8_ar_i_m1_signal_resolution_coverage_map_v0.1.0/ar-i-m1-signal-resolution-coverage-map-v0.1.0.csv
+    sha256: 66abe669dbb25dc0412cee2f5fb865439d4ed38ac99356afc2509a461a8ace25
+  figure:
+    path: reports/m8_ar_i_m1_signal_resolution_coverage_map_v0.1.0/identifiability_map_v0.1.0.png
+    sha256: be6800213f4a2763f182236bc2091768468d80fee0f9afb43fb9e71a6d327a85
+  data_card:
+    path: reports/m8_ar_i_m1_signal_resolution_coverage_map_v0.1.0/DATA_CARD.md
+    sha256: 5c579626ff05db7cdecde6a66e0409242697c340c03dcf49e595752e7859f4b4
+  inspection_report:
+    path: reports/m8_ar_i_m1_signal_resolution_coverage_map_v0.1.0/INSPECTION.md
+    sha256: ddd5b45bc7f8b22f79eee4269c691aa66bc7725053c4c2fec9724a7933b2009d
+limitations:
+  - The map uses deterministic Asimov counts and local linearization, not stochastic recovery trials.
+  - All instrument values and scan axes are explicit simulation assumptions, not calibration data.
+  - The 0.25 nm ILSF is undersampled by the fixed generic pixel pitch.
+  - Discrete grid crossings are not universal SNR requirements or hardware specifications.
+  - Excitation temperature is not electron temperature.

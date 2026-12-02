@@ -1,0 +1,83 @@
+schema_version: "1.0.0"
+model_id: ar-i-ground-4s-4p-cr-v0.1.0
+review_status: provisional_topology_pending_rate_source_and_human_review
+atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+states:
+  - state_id: ar-i-ground
+    role: ground_reservoir
+  - state_id: ar-i-level-6d4b0125ffa8
+    role: 4s
+    atomic_level_id: ar-i-level-6d4b0125ffa8
+  - state_id: ar-i-level-f4ac4537279e
+    role: 4s
+    atomic_level_id: ar-i-level-f4ac4537279e
+  - state_id: ar-i-level-a52e1ac2be18
+    role: 4s
+    atomic_level_id: ar-i-level-a52e1ac2be18
+  - state_id: ar-i-level-47becb4d3762
+    role: 4s
+    atomic_level_id: ar-i-level-47becb4d3762
+  - state_id: ar-i-level-bf86116793fc
+    role: 4p
+    atomic_level_id: ar-i-level-bf86116793fc
+  - state_id: ar-i-level-3f8779a39e95
+    role: 4p
+    atomic_level_id: ar-i-level-3f8779a39e95
+  - state_id: ar-i-level-076e21fa927a
+    role: 4p
+    atomic_level_id: ar-i-level-076e21fa927a
+  - state_id: ar-i-level-0329e06ec2ac
+    role: 4p
+    atomic_level_id: ar-i-level-0329e06ec2ac
+  - state_id: ar-i-level-295e2b16bff3
+    role: 4p
+    atomic_level_id: ar-i-level-295e2b16bff3
+  - state_id: ar-i-level-cb6d4c21a2b3
+    role: 4p
+    atomic_level_id: ar-i-level-cb6d4c21a2b3
+  - state_id: ar-i-level-425fa95d1c20
+    role: 4p
+    atomic_level_id: ar-i-level-425fa95d1c20
+  - state_id: ar-i-level-0ee8362ce001
+    role: 4p
+    atomic_level_id: ar-i-level-0ee8362ce001
+  - state_id: ar-i-level-8e406d43dd31
+    role: 4p
+    atomic_level_id: ar-i-level-8e406d43dd31
+  - state_id: ar-i-level-e598463391b3
+    role: 4p
+    atomic_level_id: ar-i-level-e598463391b3
+process_controls:
+  - process_group: electron_ground_to_4s
+    enabled_by_default: true
+    required: true
+    description: Level-resolved electron excitation from the ground reservoir; external rates required.
+  - process_group: electron_ground_to_4p
+    enabled_by_default: true
+    required: true
+    description: Level-resolved electron excitation from the ground reservoir; external rates required.
+  - process_group: electron_4s_to_4p
+    enabled_by_default: false
+    required: false
+    description: Stepwise excitation from 4s to 4p; disabled until a reviewed source is supplied.
+  - process_group: electron_4p_to_4s
+    enabled_by_default: false
+    required: false
+    description: Optional superelastic electron-impact de-excitation from 4p to 4s.
+  - process_group: electron_4s_to_ground
+    enabled_by_default: false
+    required: false
+    description: Optional electron-impact de-excitation from 4s to the ground reservoir.
+  - process_group: effective_4s_to_ground
+    enabled_by_default: true
+    required: true
+    description: Explicit effective quenching/diffusion relaxation supplied by the condition model.
+  - process_group: radiative_4p_to_4s
+    enabled_by_default: true
+    required: true
+    description: Spontaneous emission from the bound NIST transition snapshot.
+  - process_group: ionization_open_loss
+    enabled_by_default: false
+    required: false
+    description: Reserved for a future source/ion closure; closed neutral solver rejects it when enabled.

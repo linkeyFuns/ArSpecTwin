@@ -1,0 +1,7 @@
+flowchart TD
+  A["Same query and candidate"] --> B["Retain absolute brightness"]
+  A --> C["Normalize each sum"]
+  A --> D["Profile brightness by least squares"]
+  B --> E["Amplitude and shape contribute"]
+  C --> F["Compare unit-sum shapes"]
+  D --> G["Minimum residual under specified weights"]

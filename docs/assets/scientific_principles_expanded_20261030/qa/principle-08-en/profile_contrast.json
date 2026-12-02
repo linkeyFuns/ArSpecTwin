@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\WorkBuddy\\AI for plasmas\\figures\\scripts\\check_contrast.py",
+    "--profile",
+    "C:\\Users\\15418\\WorkBuddy\\AI for plasmas\\figures\\profiles\\academic-compact-color.md",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 0,
+  "stdout": "{\n  \"skin\": \"academic-compact-color\",\n  \"checks\": [\n    {\n      \"skin\": \"light\",\n      \"role\": \"accent\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 8.52,\n      \"required\": 4.5,\n      \"status\": \"PASS\",\n      \"note\": \"text role vs paper\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"ink\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 16.29,\n      \"required\": 4.5,\n      \"status\": \"PASS\",\n      \"note\": \"text role vs paper\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"muted\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 5.68,\n      \"required\": 4.5,\n      \"status\": \"PASS\",\n      \"note\": \"text role vs paper\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"accent(stroke)\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 8.52,\n      \"required\": 3.0,\n      \"status\": \"PASS\",\n      \"note\": \"non-text mark vs paper\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"ink\",\n      \"bg\": \"#eef3f8\",\n      \"ratio\": 14.59,\n      \"required\": 4.5,\n      \"status\": \"PASS\",\n      \"note\": \"text on paper-2 surface\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"muted\",\n      \"bg\": \"#eef3f8\",\n      \"ratio\": 5.09,\n      \"required\": 4.5,\n      \"status\": \"PASS\",\n      \"note\": \"text on paper-2 surface\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"paper\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 1.0,\n      \"required\": null,\n      \"status\": \"INFO\",\n      \"note\": \"decorative - no minimum\"\n    },\n    {\n      \"skin\": \"light\",\n      \"role\": \"paper-2\",\n      \"bg\": \"#ffffff\",\n      \"ratio\": 1.12,\n      \"required\": null,\n      \"status\": \"INFO\",\n      \"note\": \"decorative - no minimum\"\n    }\n  ],\n  \"fail\": 0,\n  \"warn\": 2,\n  \"known\": 0\n}\n",
+  "stderr": ""
+}

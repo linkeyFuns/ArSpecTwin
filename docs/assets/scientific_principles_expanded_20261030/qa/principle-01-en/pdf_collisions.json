@@ -1,0 +1,12 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py",
+    "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-01-en.pdf",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 1,
+  "stdout": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\scientific_principles_expanded_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 9,\n  \"stroke_path_count\": 9,\n  \"filled_region_count\": 10,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 6,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Electron distribution and conditions\",\n      \"text_bbox\": [\n        136.28150939941406,\n        46.71979904174805,\n        288.9395446777344,\n        77.9009017944336\n      ],\n      \"other_text\": \"Te，ne\",\n      \"other_bbox\": [\n        207.87257385253906,\n        64.56053924560547,\n        228.5355224609375,\n        77.9009017944336\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+  "stderr": ""
+}

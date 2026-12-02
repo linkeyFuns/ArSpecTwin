@@ -1,0 +1,7 @@
+schema_version: '1.0.0'
+# Explicit executed jobs; never select by modification time or regenerate spectra.
+scans:
+  exposure: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0/web-0018726c973cbf1dd3ac
+  temperature: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0/web-6d7af19ab24826ad8ff0
+  column_density: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0/web-139d49513da2f7d3a181
+  width: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0/web-34825b1681877dfa5c2f

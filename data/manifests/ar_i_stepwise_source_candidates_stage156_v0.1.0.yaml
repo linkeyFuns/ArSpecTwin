@@ -1,0 +1,24 @@
+schema_version: 1.0.0
+audit_date: '2026-10-21'
+purpose: Literature leads only, not a reviewed numerical stepwise input dataset.
+numeric_data_imported: false
+candidates:
+  - candidate_id: boffard_1999_metastable
+    reference: Boffard et al., Physical Review A 59, 2749 (1999)
+    url: https://journals.aps.org/pra/abstract/10.1103/PhysRevA.59.2749
+    evidence: Official abstract reports excitation from two metastables into eight of ten 4p levels.
+    status: abstract_checked_numeric_tables_not_imported
+    complete_40_pair_coverage_verified: false
+  - candidate_id: lxcat_ngfsrdw_description
+    reference: Pitchford et al., DOI 10.1002/ppap.201600098, section 4.16
+    url: https://nl.lxcat.net/notes/index.php?download=lxcat_team24
+    evidence: Historical database description includes resonance 4s-to-4p fine-structure cross sections.
+    status: project_description_checked_current_numeric_inventory_not_verified
+    complete_40_pair_coverage_verified: false
+  - candidate_id: inptdat_mean_energy_rates
+    reference: INPTDAT, extended non-thermal argon kinetics, electron-neutral rates
+    url: https://www.inptdat.de/dataset/extended-reaction-kinetics-model-non-thermal-argon-plasmas-and-its-test-against-24
+    evidence: Author dataset describes 261 rates from a multi-term Boltzmann solution as a function of mean electron energy.
+    status: metadata_checked_not_compatible_with_current_Maxwellian_Te_axis
+    complete_40_pair_coverage_verified: false
+    conversion_to_Maxwellian_Te_permitted_without_distribution_evidence: false

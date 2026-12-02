@@ -1,0 +1,16 @@
+# Fixed partitions. All identical-source exposure aliases stay in training.
+schema_version: "1.0.0"
+dataset_id: ar-i-m1-learning-interface-v0.1.0
+source_recovery_directory: ../../reports/pre_experiment_ar_i_m1_operating_recovery_v0.1.0
+train_case_ids:
+  - reference
+  - exposure-short
+  - exposure-long
+  - exposure-saturation
+  - temperature-low
+  - column-low
+  - width-high
+validation_case_ids: [column-high]
+test_case_ids: [temperature-high, width-low]
+include_noise_off: false
+minimum_usable_pixels: 32

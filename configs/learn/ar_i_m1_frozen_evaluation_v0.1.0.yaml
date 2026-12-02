@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+run_id: ar-i-m1-frozen-evaluation-v0.1.0
+design_config: ../simulate/ar_i_m1_independent_design_v0.1.0.yaml
+reference_dataset_directory: ../../reports/pre_experiment_ar_i_m1_joint_learning_dataset_v0.1.0
+models:
+  - {model_id: pixel_ridge, kind: pixel_ridge, directory: ../../reports/pre_experiment_ar_i_m1_ridge_baseline_v0.1.0}
+  - {model_id: summary_ridge, kind: summary_ridge, directory: ../../reports/pre_experiment_ar_i_m1_summary_ridge_v0.1.0}
+  - {model_id: branch_background, kind: branch_ablation, arm: branch_background, directory: ../../reports/pre_experiment_ar_i_m1_branch_ablation_v0.1.0}

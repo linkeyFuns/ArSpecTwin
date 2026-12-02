@@ -1,0 +1,13 @@
+flowchart TD
+  A["计划与研究问题"] --> B["代码和请求快照"]
+  D["原始来源身份"] --> B
+  B --> C["运行清单"]
+  C --> R["数组 / 表 / 图"]
+  C --> F["失败与恢复记录"]
+  R --> V["核验与测试证据"] --> G["双语解释与简明日志"]
+  F --> G
+  H["人工科学决定"] -.-> D
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  class A,B,D,C,R,F,V,G done;
+  class H partial;

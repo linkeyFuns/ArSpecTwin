@@ -1,0 +1,7 @@
+flowchart TB
+  A["Integrated line radiance"] --> B["Normalized intrinsic profiles"] --> C["Response R"]
+  C --> D["Instrument spread K"] --> E["Pixel-edge integration"]
+  E --> F["Exposure / conversion / dark"] --> G["Linear expected counts"]
+  G --> H["Optional sampling and electronics"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class A,B,C,D,E,F,G,H done;

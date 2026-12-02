@@ -1,0 +1,8 @@
+flowchart TD
+  A["Result proposed for reuse"] --> B{"Same Te / ne / beta / policy?"}
+  B -->|"No"| C["Not the same physical condition"]
+  B -->|"Yes"| D{"Same instrument / state order?"}
+  D -->|"No"| E["Separate contracts or map explicitly"]
+  D -->|"Yes"| F{"Manifest / outputs / sources valid?"}
+  F -->|"No"| G["Retain discrepancy and investigate"]
+  F -->|"Yes"| H["Register explicit reuse"]

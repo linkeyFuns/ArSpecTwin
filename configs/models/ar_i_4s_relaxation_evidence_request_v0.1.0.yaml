@@ -1,0 +1,25 @@
+schema_version: "1.0.0"
+request_id: ar-i-4s-effective-relaxation-evidence-v0.1.0
+review_status: draft_missing_condition_specific_evidence_and_human_review
+atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+topology_sha256: 1c7482fd3fb182e82a45c328faec99a0e63dbf231ce818cc73c3305e13abf0ac
+process_group: effective_4s_to_ground
+required_conditions:
+  - field_id: pressure_Pa
+    unit: Pa
+    rationale: Effective collisional relaxation and transport depend on gas pressure.
+  - field_id: gas_temperature_K
+    unit: K
+    rationale: Gas density and collision/transport interpretation require gas temperature.
+  - field_id: gas_composition_mole_fraction
+    unit: dimensionless
+    rationale: Quenching and transport depend on the complete gas composition.
+  - field_id: characteristic_diffusion_length_m
+    unit: m
+    rationale: A documented geometry scale is required when diffusion or wall return is aggregated.
+  - field_id: boundary_condition_description
+    unit: text
+    rationale: Wall material, surface state, and boundary assumptions define applicability.
+  - field_id: rate_method_and_uncertainty_statement
+    unit: text
+    rationale: Each state-resolved value needs a measurement or derivation method and uncertainty.

@@ -1,0 +1,15 @@
+schema_version: "1.0.0"
+study_id: deterministic-velocity-closure-stage119
+parent_recovery_directory: ../../reports/m1_width_law_recovery_20261005_v0.1.0
+# Explicit synthetic source design, not atomic, calibration or experimental data.
+source_state:
+  excitation_temperature_K: 16500.0
+  total_upper_column_density_m2: 1.1e10
+  source_background_amplitude_W_m2_sr_m: 30000.0
+  response_tilt_fraction: 0.04
+  background_slope_fraction: 0.10
+velocity_sigmas_m_s: [8000.0, 9500.0, 11000.0]
+exposure_s: 0.1
+display_pivot_wavelength_m: 8.0e-7
+max_nfev: 120
+max_forward_calls_per_attempt: 400

@@ -1,0 +1,83 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-count-local-fisher-v0.1.0
+scope: same-dataset retrospective local-Fisher warning evaluation; not independent validation
+validation_status: retrospective_same_dataset_software_diagnostic
+software_version: "0.1.0"
+git_commit: unavailable_untracked_prototype
+configuration:
+  path: configs/identifiability/ar_i_m1_count_local_fisher_v0.1.0.yaml
+  sha256: 1390e961617c6b0697def4e2631335b4acf2fad802f6ab3ac8849dd32fb70711
+workflows:
+  diagnostic:
+    path: workflows/run_m7_m1_local_fisher.py
+    sha256: e6cff986230615a5aea33aee0c55336eebd75ce45c6c923309bf3f9407a31b7e
+  inspection:
+    path: workflows/plot_m7_m1_local_fisher.py
+    sha256: 46f7b211bb38fff1c45384df71d79173bae16dd75eba3dd7ef7f8ff159988237
+inputs:
+  source_recovery_id: ar-i-m1-count-recovery-v0.1.0
+  source_recovery_content_sha256: 09ca978adf97156f046b91879a7f614006c912b695a1f08d9bc671e6cedda0dc
+  source_recovery_file_sha256: f55a1e76b84e88d06f94a9e3653b0476db557bc3f2a39d75ede43039585f5b0a
+  source_dataset_arrays_sha256: 15c1351ef2b2cd86a7c1a39e7dc813e877867e83c1d28e5d5ca6cfe236620ca0
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_model_id: generic-silicon-oes-v1
+  instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+method:
+  parameter_space: natural logarithm
+  finite_difference_relative_step: 1.0e-5
+  svd_relative_rank_threshold: 1.0e-10
+  predicted_reliable_rule:
+    required_rank: 3
+    maximum_sigma_ln_excitation_temperature: 0.1
+    reject_best_solution_on_boundary: true
+  retrospective_actual_acceptable_rule:
+    maximum_relative_excitation_temperature_error: 0.1
+  truth_used_in_prediction_rule: false
+results:
+  samples: 128
+  diagnostic_success: 128
+  numerical_rank_three: 128
+  predicted_reliable: 55
+  actual_acceptable: 77
+  confusion_counts:
+    predicted_reliable_and_actual_acceptable: 47
+    predicted_reliable_but_actual_unacceptable: 8
+    predicted_unreliable_and_actual_unacceptable: 43
+    predicted_unreliable_but_actual_acceptable: 30
+  precision_for_actual_acceptable: 0.8545454545454545
+  recall_for_actual_acceptable: 0.6103896103896104
+  specificity_for_actual_unacceptable: 0.8431372549019608
+  negative_predictive_value_for_actual_unacceptable: 0.589041095890411
+  spearman_predicted_sigma_vs_actual_error: 0.5697731642556308
+  descriptive_p_value: 2.233888737278426e-12
+  sigma_ln_excitation_temperature:
+    median: 0.11191180792999053
+    p90: 0.4060945919188049
+    maximum: 1.287310437354239
+  weighted_jacobian_condition_number:
+    median: 17.28748856165482
+    p90: 30.930965646213064
+    maximum: 36.02209804641289
+  canonical_content_sha256: 806124e8251606af90cf979b2197d19090573ff2b71f2d2f92ea8673d166748a
+artifacts:
+  report:
+    path: reports/m7_ar_i_m1_local_fisher_v0.1.0/ar-i-m1-count-local-fisher-v0.1.0.json
+    sha256: 5345800a114bdde4e2f0f568ad0191119b7f1034c1f056fef3dd97f2737b4d3c
+  data_card:
+    path: reports/m7_ar_i_m1_local_fisher_v0.1.0/DATA_CARD.md
+    sha256: 172e195bd4a0c049548141443b46963039ecc4e36dec5ad12eaa8d93da2286eb
+  inspection_report:
+    path: reports/m7_ar_i_m1_local_fisher_v0.1.0/INSPECTION.md
+    sha256: 34631956f38bdf4df21e6c7ef1b044b588e486c191e3fda0f5f59319dd47db3a
+  inspection_figure:
+    path: reports/m7_ar_i_m1_local_fisher_v0.1.0/local_fisher_inspection_v0.1.0.png
+    sha256: bd4382a3fdb9d50e6940a861cdb77321dabb5f8b055e4affc5c8a1d12b36032b
+limitations:
+  - The warning rule is evaluated on the same samples used to characterize recovery.
+  - The p-value is descriptive only because samples share a generated design and model assumptions.
+  - Local Gaussian uncertainty can be inaccurate near bounds or for nonlinear low-count fits.
+  - Independent simulation seeds and calibrated data are required before adopting a hard threshold.
+  - Excitation temperature is not electron temperature.

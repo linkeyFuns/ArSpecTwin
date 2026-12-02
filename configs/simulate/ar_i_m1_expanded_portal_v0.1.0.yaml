@@ -1,0 +1,4 @@
+schema_version: 1.0.0
+portal_id: ar-i-m1-expanded-portal-v0.1.0
+comparison_directory: ../../reports/pre_experiment_ar_i_m1_expanded_comparison_v0.1.0
+documents_directory: ../../docs

@@ -1,0 +1,7 @@
+# Prespecified discrete response-tilt levels; no interpolation or measured uncertainty.
+schema_version: "1.0.0"
+sweep_id: ar-i-m1-response-tilt-sweep-v0.1.0
+source_artifact_directories:
+  - ../../reports/pre_experiment_ar_i_m1_response_tilt_mismatch_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_response_tilt_mismatch_v0.1.1
+expected_tilt_fractions: [-0.2, -0.1, -0.05, 0.0, 0.05, 0.1, 0.2]

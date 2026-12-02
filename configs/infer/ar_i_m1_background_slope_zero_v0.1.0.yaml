@@ -1,0 +1,18 @@
+# Synthetic source/detector continuum shape ablation; not measured plasma continuum.
+schema_version: "1.0.0"
+ablation_id: ar-i-m1-background-slope-zero-v0.1.0
+background_enabled: true
+background_peak_fraction: 0.01
+background_slope_fraction: 0.0
+background_amplitude_lower_peak_fraction: 1.0e-5
+background_amplitude_upper_peak_fraction: 0.2
+lower_bounds: [1.2, 5.0e9, 1.5e-11]
+upper_bounds: [1.8, 2.0e10, 2.5e-11]
+initial_points:
+  - [1.3, 8.0e9, 1.8e-11]
+  - [1.7, 1.2e10, 2.2e-11]
+  - [1.5, 1.0e10, 2.0e-11]
+initial_background_amplitude_multipliers: [0.5, 2.0, 1.0]
+line_window_half_width_m: 1.5e-9
+minimum_fit_pixels: 20
+relative_solution_tolerance_in_log_space: 0.1

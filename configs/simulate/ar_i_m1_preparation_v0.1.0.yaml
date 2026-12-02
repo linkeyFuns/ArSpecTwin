@@ -1,0 +1,4 @@
+# Repository-local saved-result delivery; not a portable physical-data release.
+schema_version: "1.0.0"
+workbench_config: ar_i_m1_workbench_v0.1.0.yaml
+require_saved_comparison: true

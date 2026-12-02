@@ -1,0 +1,8 @@
+schema_version: "1.2.0"
+dataset_id: ar-i-m1-merged-learning-v0.1.0
+parent_directories:
+  - ../../reports/pre_experiment_ar_i_m1_joint_learning_dataset_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_development_learning_v0.1.0
+forbidden_evaluation_directory: ../../reports/pre_experiment_ar_i_m1_frozen_evaluation_v0.1.0
+include_noise_off: false
+minimum_usable_pixels: 32

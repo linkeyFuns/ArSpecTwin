@@ -1,0 +1,11 @@
+schema_version: 1.0.0
+recovery_config: ar_i_m1_response_weak_aligned_stage144_v0.1.0.yaml
+recovery_config_sha256: sha256:54afdd029e78fc3b2fcb7c9391e6f6099c9ed3d688165c77303d644f80785de3
+aligned_strong_directory: ../../reports/m1_response_constraint_recovery_20261008_v0.1.0
+aligned_strong_inputs_sha256: sha256:2a301496fc917fd9eb7d8b125fe9bead13d5c4e942819afa8aefd390aff347c6
+aligned_strong_state_sha256: sha256:ccff867da232b18a03565821713a5c35dc75cb0552fb258c9cad334fe0677cd2
+precision_directory: ../../reports/m1_response_precision_sweep_20261008_v0.1.0
+precision_inputs_sha256: sha256:be3ab947172138afa2ce46f9846aac9b21f331f7eb33d1e5f125f9e18c1932cf
+precision_state_sha256: sha256:7cd24d33a461e70e4c4b86ff3a08760d805aa03f89649ab0781c4267e7280dc5
+aligned_center: 0.04
+weak_standard_deviation: 0.03

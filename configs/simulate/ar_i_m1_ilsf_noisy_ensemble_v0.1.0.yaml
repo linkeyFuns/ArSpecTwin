@@ -1,0 +1,6 @@
+# Illustrative line-only exposure ensemble, not calibration or detectability.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-ilsf-noisy-ensemble-v0.1.0
+noise_mode: shot_read
+seed: 42817
+replicates_per_width: 32

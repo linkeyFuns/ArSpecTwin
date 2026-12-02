@@ -1,0 +1,14 @@
+# Numerical joint-step assumptions only; these are not measured Ar I uncertainties.
+schema_version: "1.0.0"
+sweep_id: ar-i-m1-joint-shape-v0.1.0
+grid_relative_tolerance: 1.0e-3
+scenarios:
+  - {scenario_id: reference-assumption, excitation_temperature_eV: 1.5, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.0e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-5pct-minus-minus, excitation_temperature_eV: 1.425, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 1.9e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-5pct-minus-plus, excitation_temperature_eV: 1.425, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.1e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-5pct-plus-minus, excitation_temperature_eV: 1.575, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 1.9e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-5pct-plus-plus, excitation_temperature_eV: 1.575, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.1e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-minus-minus, excitation_temperature_eV: 1.35, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 1.8e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-minus-plus, excitation_temperature_eV: 1.35, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.2e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-plus-minus, excitation_temperature_eV: 1.65, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 1.8e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-plus-plus, excitation_temperature_eV: 1.65, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.2e-11, intrinsic_lorentz_hwhm_m: 0.0}

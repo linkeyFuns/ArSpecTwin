@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arspectwin"
+version = "0.1.0"
+description = "Traceable forward modelling and inference for low-temperature argon OES."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = {text = "Proprietary - research prototype"}
+authors = [{name = "ArSpecTwin contributors"}]
+dependencies = [
+  "matplotlib>=3.9,<4",
+  "numpy>=2.0,<3",
+  "scipy>=1.14,<2",
+  "pydantic>=2.9,<3",
+  "PyYAML>=6.0,<7",
+  "typer>=0.12,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "hypothesis>=6.110,<7",
+  "mypy>=1.11,<2",
+  "pytest>=8.3,<9",
+  "pytest-cov>=5,<7",
+  "ruff>=0.6,<1",
+]
+
+[project.scripts]
+arspec = "arspectwin.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"arspectwin.datasets" = ["templates/m1_dataset_browser.*"]
+"arspectwin.simulate" = ["templates/m1_expanded_portal.*", "templates/m1_workbench.*", "templates/m1_scan_comparison.*"]
+
+[tool.setuptools.data-files]
+"lib/src/arspectwin/simulate" = ["src/arspectwin/simulate/m1_exposure_job_bundle.py"]
+"lib/workflows" = [
+  "workflows/planned_exposure_jobs.py",
+  "workflows/serve_exposure_browser.py",
+]
+"lib/python3.12/src/arspectwin/simulate" = ["src/arspectwin/simulate/m1_exposure_job_bundle.py"]
+"lib/python3.12/workflows" = [
+  "workflows/planned_exposure_jobs.py",
+  "workflows/serve_exposure_browser.py",
+]
+"lib/python3.13/src/arspectwin/simulate" = ["src/arspectwin/simulate/m1_exposure_job_bundle.py"]
+"lib/python3.13/workflows" = [
+  "workflows/planned_exposure_jobs.py",
+  "workflows/serve_exposure_browser.py",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers -ra"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["arspectwin"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "yaml"]
+ignore_missing_imports = true

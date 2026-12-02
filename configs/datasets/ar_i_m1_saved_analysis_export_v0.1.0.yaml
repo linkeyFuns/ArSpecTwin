@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+study_id: ar-i-m1-four-group-saved-analysis-export-v0.1.0
+queue_directory: ../../reports/m1_validation_followup_20261005_v0.1.0/registration
+expected_group_count: 4
+expected_fit_slot_count: 24
+split_policy: validation_only
+weight_policy: preserve_native_saved_sigma
+failure_policy: preserve_all_registered_slots

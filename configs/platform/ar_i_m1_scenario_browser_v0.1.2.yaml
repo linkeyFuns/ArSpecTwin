@@ -1,0 +1,35 @@
+schema_version: 1.0.0
+browser_id: m1-local-batch-catalogue-stage137
+recipes:
+  - recipe_key: local-stage133-source
+    config_path: ../../reports/m1_local_recipe_20261008_v0.1.0/scenario-config.json
+    config_sha256: sha256:da1eeaf69fc02217d1d5acaca33ac7b9d8aec8a1122f9cc10d55f061d0c84e1d
+  - recipe_key: previous-stage129-source
+    config_path: ../simulate/ar_i_m1_scenario_pipeline_v0.1.0.yaml
+    config_sha256: sha256:a6d8496edbd6bb4ad2c6207bcd3e7d1acf918937627dfcf44d89db4dca1a1578
+archives:
+  - archive_key: local-stage133-completed
+    directory: ../../reports/m1_local_prepared_20261008_v0.1.0
+    inputs_sha256: sha256:726367f6b87bcbddfd04d6cbbebff7ecc5f3af9c54e6a370ce4dd42b38e3a316
+    state_sha256: sha256:34bba698744bfcb2e7d4a5ffa82e3c4ae94f4bdffe4825a23eea08453f6d4879
+  - archive_key: previous-stage129-completed
+    directory: ../../reports/m1_scenario_pipeline_20261007_v0.1.0
+    inputs_sha256: sha256:2a2d7d7474cfd9b1c68f335c8536d14f3d708c6bcea8b757545e0d28133e4880
+    state_sha256: sha256:d52f5b5667e4baaf920f13eb8e99b75daf7c80cb27781d91e987423708c208ac
+  - archive_key: batch-T14500-completed
+    directory: ../../reports/m1_local_batch_20261008_v0.1.0/runs/local-T14500-stage135
+    inputs_sha256: sha256:9636aa03cec62499b69c312865900856023260ab7dce0ff0070e4845e951b06d
+    state_sha256: sha256:c2e2e79fbdfaed7dfd3cad223e67373f96913c19e345ea73215b152b5540604a
+  - archive_key: batch-T16500-completed
+    directory: ../../reports/m1_local_batch_20261008_v0.1.0/runs/local-T16500-stage135
+    inputs_sha256: sha256:c804a89d58cd1df008664caf87a51d7cd5b5f4460d78a6db2804f0659b2f1fab
+    state_sha256: sha256:370380c22489d80e392622e538e818c8db0981e25c0d0086613ced1de2b4c984
+  - archive_key: batch-T19000-completed
+    directory: ../../reports/m1_local_batch_20261008_v0.1.0/runs/local-T19000-stage135
+    inputs_sha256: sha256:e58cc434a18b3698f08efd18dd169db75dd402c42080462b27f59117efa39aa5
+    state_sha256: sha256:f119e099364a9112b40d120acac5c99f13dc249b97362d862dad664ec5fe6094
+comparisons:
+  - comparison_key: temperature-width-stage136
+    directory: ../../reports/m1_local_batch_comparison_20261008_v0.1.1
+    manifest_sha256: sha256:a2fcd84a9125dc1c31e956af0372b5fbde14ee86aa807926dd15ea25e0ee8c83
+    archive_keys: [batch-T14500-completed, batch-T16500-completed, batch-T19000-completed]

@@ -1,0 +1,53 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-count-local-fisher-holdout-v0.1.0
+scope: one-time fixed-rule evaluation on an independent-seed synthetic holdout
+validation_status: independent_seed_synthetic_holdout_evaluation
+software_version: "0.1.0"
+software_base_git_commit: 381a1023aabfad688632ad49cebd74532b654150
+execution_state: post-baseline working tree bound by exact configuration and workflow hashes
+configuration:
+  path: configs/identifiability/ar_i_m1_count_local_fisher_holdout_v0.1.0.yaml
+  sha256: 2dec5c980298ad5463ba03e76a0da61b0c6f0f01974d92f76d08dbdaffe79d45
+  frozen_development_config_sha256: 1390e961617c6b0697def4e2631335b4acf2fad802f6ab3ac8849dd32fb70711
+workflow:
+  path: workflows/run_m7_m1_local_fisher.py
+  sha256: 346712c9a3a93d6744b5631b75d851f1929b872d1cfdd214b8b382a48c046300
+protocol_checks:
+  design_seed_changed: true
+  random_seed_changed: true
+  generation_contract_unchanged: true
+  decision_rule_unchanged: true
+  truth_evaluation_rule_unchanged: true
+  holdout_truth_used_for_threshold_selection: false
+results:
+  samples: 128
+  diagnostic_success: 128
+  model_failed: 0
+  predicted_reliable: 57
+  actual_acceptable: 77
+  confusion_counts:
+    predicted_reliable_and_actual_acceptable: 52
+    predicted_reliable_but_actual_unacceptable: 5
+    predicted_unreliable_and_actual_unacceptable: 46
+    predicted_unreliable_but_actual_acceptable: 25
+  precision_for_actual_acceptable: 0.9122807017543859
+  recall_for_actual_acceptable: 0.6753246753246753
+  specificity_for_actual_unacceptable: 0.9019607843137255
+  negative_predictive_value_for_actual_unacceptable: 0.647887323943662
+  spearman_predicted_sigma_vs_actual_error: 0.7642430415674786
+  canonical_content_sha256: 3abd3243b129c1441e5161de9ad61daae564e59ff0d5b42325d30a7ec93eb8aa
+artifacts:
+  report:
+    path: reports/m8_ar_i_m1_local_fisher_holdout_v0.1.0/ar-i-m1-count-local-fisher-holdout-v0.1.0.json
+    sha256: b991bee0626d9b91d2107fffe0c38cd958067bc2c2c244f4e93e07683e6f5bfe
+  data_card:
+    path: reports/m8_ar_i_m1_local_fisher_holdout_v0.1.0/DATA_CARD.md
+    sha256: 6d3cc5007bd036f1ff9080b3c73de6fc11c771536d02925c599cfa038b83fba4
+  inspection_report:
+    path: reports/m8_ar_i_m1_local_fisher_holdout_v0.1.0/INSPECTION.md
+    sha256: 1b12715382a7dc1733ca07ac424a8d049d658f810734de33c5dd10be49d3dfb2
+limitations:
+  - This is independent-seed evaluation within the same synthetic assumption domain.
+  - The line set, physical model, parameter ranges, instrument, and noise family are shared.
+  - Recall remains insufficient for promotion to a hard scientific acceptance gate.
+  - Excitation temperature is not electron temperature.

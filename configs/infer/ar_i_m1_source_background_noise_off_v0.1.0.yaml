@@ -1,0 +1,10 @@
+# Deterministic ablation with the same three selected scenarios.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-source-background-noise-off-v0.1.0
+noise_mode: "off"
+seed: 40812
+replicates_per_scenario: 1
+scenario_ids:
+  - reference-assumption
+  - joint-10pct-minus-minus
+  - joint-10pct-plus-plus

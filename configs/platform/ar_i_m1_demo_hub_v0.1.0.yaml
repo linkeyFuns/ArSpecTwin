@@ -1,0 +1,6 @@
+schema_version: 1.0.0
+hub_id: planned-three-point-demo-stage128
+exposure_browser_config: ar_i_m1_exposure_browser_v0.1.0.yaml
+exposure_browser_config_sha256: sha256:81f792015138819d56d00333bbd1c4240a82599578e73420fd9fc272039a4699
+results_browser_config: ar_i_m1_recovery_results_browser_v0.1.0.yaml
+results_browser_config_sha256: sha256:a63d4c5b63b89f9eff71bfd8b472dd2b59cf6ac1ce40b55b117ee3b95037ab6c

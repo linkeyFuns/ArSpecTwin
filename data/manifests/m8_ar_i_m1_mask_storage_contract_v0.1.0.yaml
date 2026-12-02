@@ -1,0 +1,56 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-mask-storage-contract-v0.1.0
+scope: schema-1.1 replay of the independent-seed M1 synthetic holdout with stored detector masks
+validation_status: software_mask_storage_contract_physics_assumptions_unreviewed
+software_version: "0.1.0"
+software_base_git_commit: 328e6dcbc4c559ef80264ad6aaf5a22bd22f88e1
+execution_state: post-baseline working tree bound by exact configuration and implementation hashes
+configuration:
+  path: configs/simulate/ar_i_m1_mask_storage_contract_v0.1.0.yaml
+  sha256: 8813d93e0abd638d0a27984672ce385a464b5f993a953378fc78004ccde5a95d
+forward_model:
+  id: ar-i-m1-effective-boltzmann-generic-instrument-v0.1.0
+  workflow_path: workflows/run_m6_m1_debug.py
+  workflow_sha256: 246e29d408af2ce5465c78f73cf202da5972782145eb48409ebd3c1f032c4f2e
+implementation:
+  path: src/arspectwin/simulate/batch.py
+  sha256: bcdb9c8e899dc74c67d1ccbf3d4bb91b7a74a926c3c9425565520b137afff862
+design:
+  method: sobol
+  design_seed: 260914
+  stochastic_seed: 260915
+  samples: 128
+batch_artifact_schema: "1.1.0"
+mask_storage:
+  shape: [128, 2048]
+  saturated_available_samples: 128
+  bad_pixel_available_samples: 128
+  cosmic_ray_available_samples: 128
+  saturated_pixels: 6
+  samples_with_saturation: 6
+  bad_pixels: 0
+  cosmic_ray_pixels: 0
+results:
+  success: 122
+  qc_failed: 6
+  model_failed: 0
+  parameter_arrays_equal_to_legacy_holdout: true
+  output_arrays_equal_to_legacy_holdout: true
+  canonical_content_sha256: 5462b64de2985228cb9240db01ae25187e6fd12ca25003c230cd787a60765648
+artifacts:
+  arrays:
+    path: reports/m8_ar_i_m1_mask_storage_contract_v0.1.0/ar-i-m1-mask-storage-contract-v0.1.0.npz
+    sha256: db242ba706f7fa63b4eb36666e3f7b7e4f8c24b086c76e8bab163d10f99b3bdc
+  sample_manifest:
+    path: reports/m8_ar_i_m1_mask_storage_contract_v0.1.0/ar-i-m1-mask-storage-contract-v0.1.0.manifest.json
+    sha256: 3811a8070af06d88d34534f3cb855aa4a902c21cb1e495f2d6fa6ae714d63fe0
+  data_card:
+    path: reports/m8_ar_i_m1_mask_storage_contract_v0.1.0/ar-i-m1-mask-storage-contract-v0.1.0.DATA_CARD.md
+    sha256: a5cd7927ee69f4a4a37e0ad2ed33d29430850bc95d42becd88d2f770fc49ef08
+  inspection_report:
+    path: reports/m8_ar_i_m1_mask_storage_contract_v0.1.0/INSPECTION.md
+    sha256: cae207fa2391411989b214ffd6bc219a5ccf2c053246e4612b8bde917768600f
+limitations:
+  - The counts and masks are synthetic outputs of generic instrument assumptions.
+  - This realization contains no injected bad pixels or cosmic rays.
+  - Excitation temperature is not electron temperature.

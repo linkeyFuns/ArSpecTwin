@@ -1,0 +1,6 @@
+flowchart TB
+  A["Energy E and cross section sigma"] --> B["State / unit / threshold checks"]
+  B --> C["Explicit onset policy"] --> D["Integrate sigma v P by interval"]
+  D --> F["Save k and quadrature diagnostics"]
+  B --> G["Missing threshold interval: reject total"]
+  F --> H["Detailed-balance reverse rate"] --> J["ne k enters matrix"]

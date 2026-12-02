@@ -1,0 +1,6 @@
+flowchart TB
+  A["NonintegerNodeConfig：请求坐标"] --> B["TemperatureRateSelection：精确率集"]
+  B --> C["RateSystem：M / source / state_ids"]
+  C --> D["PopulationSolution：数值解与诊断"]
+  D --> F["PopulationSpectrumResult：源谱 / 线强 / 观测"]
+  E["PopulationSpectrumRequest：发射与仪器假设"] --> F

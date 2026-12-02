@@ -1,0 +1,8 @@
+flowchart TB
+  A["冻结物理组与合格样本"]
+  B["训练预处理 / 验证选模型"]
+  C["保存参数与来源"]
+  D["新观测预测及分组评价"]
+  A --> B --> C --> D
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class A,B,C,D done;

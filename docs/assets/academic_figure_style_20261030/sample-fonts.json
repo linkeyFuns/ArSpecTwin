@@ -1,0 +1,96 @@
+[
+  {
+    "file": "principle-02-en.pdf",
+    "width_pt": 425.19683837890625,
+    "sizes_pt": [
+      8.0,
+      9.0
+    ],
+    "fonts": [
+      [
+        "VUBTBG+ArialMT",
+        26068
+      ]
+    ]
+  },
+  {
+    "file": "principle-02-zh.pdf",
+    "width_pt": 425.19683837890625,
+    "sizes_pt": [
+      8.0,
+      9.0
+    ],
+    "fonts": [
+      [
+        "IAEGKW+ArialMT",
+        12116
+      ],
+      [
+        "YYGTCA+MicrosoftYaHei",
+        18516
+      ]
+    ]
+  },
+  {
+    "file": "principle-03-en.pdf",
+    "width_pt": 425.19683837890625,
+    "sizes_pt": [
+      7.0,
+      9.0,
+      10.0
+    ],
+    "fonts": [
+      [
+        "GLAWJP+ArialMT",
+        20668
+      ],
+      [
+        "BQYPNT+TimesNewRomanPS-ItalicMT",
+        7540
+      ],
+      [
+        "PGLVLC+TimesNewRomanPSMT",
+        17400
+      ],
+      [
+        "BCEYGY+TimesNewRomanPS-ItalicMT",
+        10392
+      ],
+      [
+        "IOOSFM+TimesNewRomanPSMT",
+        11412
+      ]
+    ]
+  },
+  {
+    "file": "principle-03-zh.pdf",
+    "width_pt": 425.19683837890625,
+    "sizes_pt": [
+      7.0,
+      9.0,
+      10.0
+    ],
+    "fonts": [
+      [
+        "ANPKJV+MicrosoftYaHei",
+        14416
+      ],
+      [
+        "BQYPNT+TimesNewRomanPS-ItalicMT",
+        7540
+      ],
+      [
+        "PGLVLC+TimesNewRomanPSMT",
+        17400
+      ],
+      [
+        "BCEYGY+TimesNewRomanPS-ItalicMT",
+        10392
+      ],
+      [
+        "IOOSFM+TimesNewRomanPSMT",
+        11412
+      ]
+    ]
+  }
+]

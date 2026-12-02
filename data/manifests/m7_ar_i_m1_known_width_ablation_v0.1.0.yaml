@@ -1,0 +1,90 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-known-width-ablation-v0.1.0
+scope: oracle-known intrinsic-width ablation; conditional software upper bound and not deployable
+validation_status: software_tested_oracle_ablation_not_deployable
+software_version: "0.1.0"
+git_commit: unavailable_untracked_prototype
+configuration:
+  path: configs/infer/ar_i_m1_count_recovery_known_width_ablation_v0.1.0.yaml
+  sha256: cf9e1575bba6a3013f780175b75c6807ed0eb16a4a75579742e0c53bc6da8319
+workflows:
+  recovery:
+    path: workflows/run_m7_m1_known_width_ablation.py
+    sha256: 0b00e4d026efadccd77f5a403bbe705babf8892a066145587c2ec069e97adf27
+  inspection:
+    path: workflows/plot_m7_known_width_ablation.py
+    sha256: 3ae410b1a5859329b6f30590abc748557a8efa20757c6414bd04b677de951aa4
+inputs:
+  source_dataset_id: ar-i-m1-debug-assumption-v0.1.0
+  source_dataset_content_sha256: 294ea849a483bf0afd9081bcae97781e04ba43eee25b8264cadb4ae235c5fa45
+  source_dataset_manifest_sha256: a1ec09e1f547ec9df9a9065b16fd702884114cb8fcac95874762d00869b6b8aa
+  source_dataset_arrays_sha256: 15c1351ef2b2cd86a7c1a39e7dc813e877867e83c1d28e5d5ca6cfe236620ca0
+  baseline_recovery_content_sha256: 09ca978adf97156f046b91879a7f614006c912b695a1f08d9bc671e6cedda0dc
+  baseline_recovery_file_sha256: f55a1e76b84e88d06f94a9e3653b0476db557bc3f2a39d75ede43039585f5b0a
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_model_id: generic-silicon-oes-v1
+  instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+method:
+  estimator: five-start weighted least squares
+  fitted_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+  oracle_fixed_parameter: intrinsic_gaussian_sigma_m
+  uncertainty_model: plug-in shot plus read plus uniform ADC quantization
+  saturated_pixel_handling: mask counts at full well
+process_switches:
+  integrated_optically_thin_line_emission: true
+  intrinsic_gaussian_line_profile: true
+  infer_intrinsic_gaussian_sigma: false
+  oracle_true_intrinsic_gaussian_sigma: true
+  constant_gaussian_ilsf: true
+  flat_instrument_response: true
+  detector_noise_in_observation: true
+  adc_quantization_in_observation: true
+  saturation_masking: true
+  detector_nonlinearity: false
+  cosmic_ray_masking: false
+results:
+  samples: 128
+  success: 70
+  qc_failed: 58
+  optimizer_failed: 0
+  model_failed: 0
+  baseline_success: 64
+  success_change_from_baseline: 6
+  baseline_boundary_hits: 33
+  ablation_boundary_hits: 15
+  baseline_excitation_temperature_error_exceeded: 51
+  ablation_excitation_temperature_error_exceeded: 51
+  ablation_total_upper_column_density_error_exceeded: 1
+  median_relative_errors:
+    - 0.05425723689918251
+    - 0.00629939871139747
+  p90_relative_errors:
+    - 0.3156154773074941
+    - 0.036764640445269094
+  maximum_relative_errors:
+    - 0.794621178693376
+    - 0.11340297708405717
+  canonical_content_sha256: 25e8192cc0ec07d777f66c70b0c275afb8438856b84eaef52b538807a613de27
+artifacts:
+  report:
+    path: reports/m7_ar_i_m1_known_width_ablation_v0.1.0/ar-i-m1-known-width-ablation-v0.1.0.json
+    sha256: 9eec5fa1e91c1b9003e111f68a59c1657a74423cd9cc47ee36128641ecb42e5a
+  data_card:
+    path: reports/m7_ar_i_m1_known_width_ablation_v0.1.0/DATA_CARD.md
+    sha256: c6b9ac40fee6b6ae005e2dba3f03535348dffb79c09047bbab86e935f8ef325d
+  inspection_report:
+    path: reports/m7_ar_i_m1_known_width_ablation_v0.1.0/INSPECTION.md
+    sha256: 00d93b0576b47120a1eb9686f18e2baac0444d6923a51e600e99a6fa1e3dd153
+  inspection_figure:
+    path: reports/m7_ar_i_m1_known_width_ablation_v0.1.0/known_width_ablation_inspection_v0.1.0.png
+    sha256: fd18a35bdcd7c84042a4256b34788ce08f98486e3c995abbbecfe0e338db51f6
+limitations:
+  - True per-sample intrinsic widths are unavailable for real observations.
+  - This is an oracle identifiability ablation and cannot be used as a deployed estimator.
+  - The six-sample pass improvement does not resolve low-count excitation-temperature failures.
+  - Excitation temperature is not electron temperature.

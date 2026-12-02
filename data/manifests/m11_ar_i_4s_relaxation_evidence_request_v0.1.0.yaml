@@ -1,0 +1,60 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-4s-effective-relaxation-evidence-v0.1.0
+scope: no-values evidence request for the condition-specific four-state closure input
+validation_status: blocked_missing_external_evidence
+software_version: "0.1.0"
+software_base_git_commit: d34b9e967e596aa29d4daddad38ec89c7b63a2b2
+execution_state: post-BOLSIG-request working tree bound by exact config and implementation hashes
+configuration:
+  path: configs/models/ar_i_4s_relaxation_evidence_request_v0.1.0.yaml
+  sha256: 9688d7c802a5d5f7c300bcd11c1a4b7188c7389d1c8da629845e650c2839f3c7
+implementation:
+  path: src/arspectwin/kinetics/relaxation_request.py
+  sha256: 16d3cc03ecd45a0e7e538cd2c709627cbf5e63f928ba9963790b7b182aecae20
+cli:
+  path: src/arspectwin/cli.py
+  sha256: 30bffa3c928ce9b0b0034d5a8283a8be9fa4916507332076335518bdf1fb2c0c
+inputs:
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  cr_topology_sha256: 1c7482fd3fb182e82a45c328faec99a0e63dbf231ce818cc73c3305e13abf0ac
+request:
+  status: blocked_missing_external_evidence
+  review_status: draft_missing_condition_specific_evidence_and_human_review
+  four_s_states: 4
+  required_condition_fields: 6
+  rate_values_present: false
+  process_group: effective_4s_to_ground
+  enabled_by_default: true
+  required: true
+  ablation_override:
+    effective_4s_to_ground: false
+  canonical_content_sha256: 56418e7675cd1d86d41f55b9c9b0fdde3216b9e9b7b9786e205846727455fde2
+artifacts:
+  request:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/bundle/request.json
+    sha256: c3fbc2eb6ae47eb2261e391dc5f47f2897ed12c3e8eef5a4286631976975452a
+  state_requirements:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/bundle/state_requirements.csv
+    sha256: 3adc39dd9c1cf3b4a738bf97f7c9f402429856be8250db78b234de3cad34d68b
+  condition_requirements:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/bundle/condition_requirements.csv
+    sha256: b7742cd1626a9515bab1396597d616ecf44356053794b43ba642b44b94acf318
+  evidence_instructions:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/bundle/EVIDENCE_INSTRUCTIONS.md
+    sha256: 513bd1c3becc7dda2fb02bb05dff33a05d570346f22821212a606597a4efbfa8
+  snapshot_field_guide:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/bundle/SNAPSHOT_FIELD_GUIDE.md
+    sha256: 5638fd8b3507bdd7e725d87c4a14204b8e7920abdd5a90fb6d6c581d4077b4ec
+  inspection_report:
+    path: reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/INSPECTION.md
+    sha256: e7e63e4ae886469b8323891003ced919bd6a1def0700e4c86c0e1a3380c2266c
+missing_external_evidence:
+  condition_record: missing
+  source_or_derivation_document: missing
+  effective_relaxation_snapshot: missing
+  identified_human_review_decision: missing
+limitations:
+  - No pressure, gas temperature, composition, geometry, boundary condition, or rate was supplied.
+  - No universal or placeholder relaxation value is included.
+  - A future valid snapshot must retain source identity, applicability, uncertainty evidence,
+    four-state coverage, physical validation, and the existing process ablation.

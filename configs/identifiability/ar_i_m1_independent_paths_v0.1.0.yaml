@@ -1,0 +1,7 @@
+schema_version: "1.0.0"
+study_id: ar-i-m1-independent-finite-paths-v0.1.0
+sensitivity_directory: ../../reports/m1_validation_followup_20261005_v0.1.0/analysis/sensitivity
+support_steps: [-0.1, -0.05, -0.01, -0.002, 0.0, 0.002, 0.01, 0.05, 0.1]
+maximum_relative_linearity_error: 0.05
+linear_norm_floor: 1.0e-12
+display_support_step: -0.1

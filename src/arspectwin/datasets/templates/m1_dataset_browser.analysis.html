@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArSpecTwin · Saved analysis</title><link rel="stylesheet" href="/assets/analysis.css">
+<script src="/assets/analysis.js" defer></script></head>
+<body><main>
+<header><div><p class="eyebrow">ARSPECTWIN / M1 · 95</p><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></div><nav><a id="language" href="/index.en.html">English</a><a id="workbench" hidden data-i18n="workbench"></a></nav></header>
+<section class="notice"><strong data-i18n="readonly"></strong><span data-i18n="scope"></span></section>
+<section id="inventory" class="inventory" aria-label="Inventory"></section>
+<section class="card controls"><label><span data-i18n="instrument"></span><select id="profile" aria-label="Instrument"></select></label><label><span data-i18n="arm"></span><select id="arm" aria-label="Fit arm"></select></label><label><span data-i18n="step"></span><select id="point" aria-label="Declared step"></select></label><label><span data-i18n="window"></span><select id="window" aria-label="Display window"><option value="fit" data-i18n="fitWindow"></option><option value="full" data-i18n="fullWindow"></option></select></label></section>
+<p id="error" class="error" role="alert" hidden></p><p id="loading" role="status"></p>
+<div id="results" hidden>
+<section class="card"><h2 data-i18n="statusTitle"></h2><div id="statuses" class="status-row"></div><p id="pointMessage" class="point-message"></p><div id="metrics" class="metric-grid"></div><p class="muted" data-i18n="metricNote"></p></section>
+<section class="card"><div class="section-head"><h2 data-i18n="spectrum"></h2><a id="nativeExport" class="download" data-i18n="nativeExport"></a></div><p id="gridNote" class="muted"></p><div id="spectrumLegend" class="legend"></div><canvas id="spectrum" role="img" aria-label="Native baseline and trial expected counts"></canvas><p class="muted" data-i18n="spectrumNote"></p></section>
+<section class="card"><h2 data-i18n="weighted"></h2><div id="changeLegend" class="legend"></div><canvas id="change" role="img" aria-label="Actual versus linear weighted native changes"></canvas><h3 data-i18n="remainder"></h3><canvas id="remainder" class="small" role="img" aria-label="Signed weighted actual minus linear remainder"></canvas><p data-i18n="weightedNote" class="muted"></p></section>
+<section class="card"><h2 data-i18n="parameters"></h2><p class="muted" data-i18n="parameterNote"></p><p class="muted" data-i18n="roundoffNote"></p><div class="table-wrap"><table id="parameters"><thead></thead><tbody></tbody></table></div></section>
+<section class="card"><h2 data-i18n="allSteps"></h2><p class="muted" data-i18n="stepsNote"></p><div class="table-wrap"><table id="steps"><thead></thead><tbody></tbody></table></div></section>
+<section class="card"><h2 data-i18n="sensitivity"></h2><p id="sensitivitySummary"></p><div class="table-wrap"><table id="directions"><thead></thead><tbody></tbody></table></div><details><summary data-i18n="cosines"></summary><p class="muted" data-i18n="cosineNote"></p><div class="table-wrap"><table id="cosines"><thead></thead><tbody></tbody></table></div></details><p class="muted" data-i18n="sensitivityNote"></p></section>
+</div>
+<section class="card"><h2 data-i18n="exports"></h2><p class="muted" data-i18n="exportNote"></p><div id="downloads" class="downloads"></div><details><summary data-i18n="provenance"></summary><pre id="provenance"></pre></details></section>
+<footer data-i18n="footer"></footer>
+</main></body></html>

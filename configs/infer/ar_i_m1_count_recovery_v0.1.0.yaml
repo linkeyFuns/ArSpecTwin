@@ -1,0 +1,67 @@
+schema_version: 1.0.0
+recovery_id: ar-i-m1-count-recovery-v0.1.0
+purpose: >-
+  Evaluate three-parameter multi-start WLS recovery from the stochastic generic-spectrometer
+  counts in the M6 debug artifact, with saturated pixels explicitly masked.
+validation_status: software_tested_physics_assumptions_unreviewed
+source_dataset_manifest: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.manifest.json
+source_dataset_arrays: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.npz
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+instrument: configs/instruments/generic_silicon_oes_v1.yaml
+backend_contract:
+  id: analytic-flat-response-constant-gaussian-ilsf-v0.1.0
+  cpu_reference_source_grid_points: 45001
+  reference_excitation_temperature_eV: 1.5
+  reference_total_upper_column_density_m2: 1.0e9
+  intrinsic_gaussian_sigma_m: [4.0e-11, 8.0e-11, 1.2e-10]
+  active_pixel_minimum_expected_counts: 1.0
+  maximum_relative_l2_error: 1.0e-3
+  maximum_active_pixel_relative_error: 7.0e-3
+observation_contract:
+  quantity: digitized_detector_counts
+  uncertainty_model: plugin_shot_plus_read_plus_uniform_adc_quantization
+  saturation_mask_source: observed_count_at_full_well
+  saturation_margin_counts: 0.0
+  cosmic_ray_mask_available: false
+  line_window_half_width_m: 1.5e-9
+parameterization:
+  transform: natural_log
+  ordered_physical_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+    - intrinsic_gaussian_sigma_m
+  lower_bounds: [0.75, 1.0e8, 4.0e-11]
+  upper_bounds: [3.0, 1.0e11, 1.2e-10]
+  initial_points:
+    - [0.8, 1.0e8, 4.2e-11]
+    - [0.8, 1.0e10, 1.1e-10]
+    - [1.5, 1.0e9, 8.0e-11]
+    - [1.5, 5.0e10, 4.5e-11]
+    - [2.5, 3.0e8, 1.15e-10]
+    - [2.5, 2.0e10, 7.0e-11]
+    - [2.9, 1.0e9, 4.5e-11]
+    - [2.9, 8.0e10, 1.1e-10]
+  relative_solution_tolerance_in_log_space: 0.1
+software_qc_thresholds:
+  minimum_fit_pixels: 20
+  maximum_relative_excitation_temperature_error: 0.1
+  maximum_relative_total_upper_column_density_error: 0.1
+  maximum_relative_intrinsic_gaussian_sigma_error: 0.5
+  reject_best_solution_on_boundary: true
+  reject_inconsistent_solutions: true
+process_switches:
+  integrated_optically_thin_line_emission: true
+  intrinsic_gaussian_line_profile: true
+  constant_gaussian_ilsf: true
+  flat_instrument_response: true
+  detector_noise_in_observation: true
+  adc_quantization_in_observation: true
+  saturation_masking: true
+  bad_pixel_masking: true
+  detector_nonlinearity: false
+  cosmic_ray_masking: false
+ablation_path: >-
+  Compare against the M7 exact integrated-line baseline, then separately fix intrinsic width,
+  remove detector noise, or disable saturation masking. Future calibrated runs must replace the
+  restricted analytic backend when response or ILSF varies with wavelength.

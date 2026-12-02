@@ -1,0 +1,12 @@
+# Simulation-only source-continuum template switch on the saved nominal-width exposures.
+# The source amplitude remains free; no experimental continuum is asserted.
+schema_version: "1.0.0"
+case_id: ar-i-m1-background-shape-mismatch-v0.1.0
+fit_replicate_indices: [0, 1, 2, 3, 4, 5, 6, 7]
+alternative_templates:
+  - arm: flat
+    source_directory: ../../reports/pre_experiment_ar_i_m1_systematic_slope_zero_source_v0.1.0
+    expected_slope_fraction: 0.0
+  - arm: steep
+    source_directory: ../../reports/pre_experiment_ar_i_m1_systematic_slope_0p4_source_v0.1.0
+    expected_slope_fraction: 0.4

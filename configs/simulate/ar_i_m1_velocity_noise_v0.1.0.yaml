@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+study_id: paired-velocity-noise-stage120
+parent_closure_directory: ../../reports/m1_velocity_closure_20261005_v0.1.0
+# Saved full-CPU synthetic mean rows only; do not use the fast self-controls.
+source_observation_indices: [0, 2, 4]
+seeds: [20261005, 20261006]
+replicates_per_seed: 3
+noise_mode: shot_read
+max_nfev: 120
+max_forward_calls_per_attempt: 400

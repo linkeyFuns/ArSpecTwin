@@ -1,0 +1,35 @@
+schema_version: 1.0.0
+recovery_id: ar-i-m1-line-recovery-v0.1.0
+purpose: >-
+  Test multi-start WLS recovery of M1 excitation temperature and total selected-upper-state
+  column density from exact integrated Ar I line radiances across the M6 debug design.
+validation_status: software_tested_physics_assumptions_unreviewed
+source_dataset_manifest: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.manifest.json
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+observation_contract:
+  quantity: integrated_line_radiance_W_m2_sr
+  noise_mode: none
+  relative_standard_deviation_for_weighting: 0.01
+parameterization:
+  transform: natural_log
+  ordered_physical_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+  lower_bounds: [0.75, 1.0e8]
+  upper_bounds: [3.0, 1.0e11]
+  initial_points:
+    - [0.8, 1.0e8]
+    - [0.9, 1.0e11]
+    - [1.5, 1.0e9]
+    - [2.5, 1.0e10]
+    - [2.9, 5.0e10]
+  relative_solution_tolerance_in_log_space: 1.0e-5
+process_switches:
+  integrated_optically_thin_line_emission: true
+  line_profile: false
+  instrument_response: false
+  detector_noise: false
+ablation_path: >-
+  Compare this exact-line baseline with later runs that enable line_profile,
+  instrument_response, and detector_noise one switch at a time.

@@ -1,0 +1,72 @@
+schema_version: "1.0.0"
+map_id: ar-i-m1-signal-resolution-coverage-map-v0.1.0
+purpose: >-
+  Map local three-parameter M1 count-space identifiability over explicit signal, constant-Gaussian
+  resolution, and spectral-coverage assumptions for a generic OES instrument.
+validation_status: software_tested_assumption_grid_not_experimental_validation
+software_base_git_commit: 13edee57c51bf003a4bae095549b4b50f463b4d4
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+instrument: configs/instruments/generic_silicon_oes_v1.yaml
+fixed_fisher_rule_source:
+  path: configs/identifiability/ar_i_m1_count_local_fisher_v0.1.0.yaml
+  sha256: sha256:1390e961617c6b0697def4e2631335b4acf2fad802f6ab3ac8849dd32fb70711
+reference_parameters:
+  excitation_temperature_eV: 1.5
+  intrinsic_gaussian_sigma_m: 8.0e-11
+signal_axis:
+  quantity: total_upper_column_density_m2
+  values: [1.0e8, 3.0e8, 1.0e9, 3.0e9, 1.0e10, 3.0e10, 1.0e11]
+  derived_outputs: [peak_expected_counts, peak_signal_counts, peak_signal_to_noise]
+resolution_axis:
+  quantity: constant_gaussian_ilsf_fwhm_nm
+  values: [0.25, 0.5, 1.0, 2.0]
+  pixel_pitch_is_held_fixed: true
+coverage_axis:
+  quantity: inclusive_detector_crop_nm
+  windows:
+    - coverage_id: all_selected_lines
+      wavelength_min_nm: 690.0
+      wavelength_max_nm: 920.0
+    - coverage_id: red_visible_cluster
+      wavelength_min_nm: 690.0
+      wavelength_max_nm: 780.0
+    - coverage_id: central_cluster
+      wavelength_min_nm: 735.0
+      wavelength_max_nm: 835.0
+    - coverage_id: near_ir_cluster
+      wavelength_min_nm: 790.0
+      wavelength_max_nm: 920.0
+observation_contract:
+  asimov_expected_counts: true
+  uncertainty_model: expected_shot_plus_read_plus_uniform_adc_quantization
+  saturation_mask_source: expected_count_at_full_well
+  line_window_half_width_m: 1.5e-9
+  minimum_fit_pixels: 20
+finite_difference:
+  relative_step_in_log_parameter_space: 1.0e-5
+  svd_relative_rank_threshold: 1.0e-10
+decision_reference:
+  required_numerical_rank: 3
+  maximum_predicted_standard_deviation_ln_excitation_temperature: 0.1
+backend_contract:
+  cpu_reference_source_grid_points: 90001
+  active_pixel_minimum_expected_counts: 1.0
+  maximum_relative_l2_error: 1.0e-3
+  maximum_active_pixel_relative_error: 7.0e-3
+process_switches:
+  integrated_optically_thin_line_emission: true
+  intrinsic_gaussian_line_profile: true
+  constant_gaussian_ilsf: true
+  flat_instrument_response: true
+  asimov_expected_counts: true
+  detector_shot_read_adc_weighting: true
+  expected_saturation_masking: true
+  spectral_coverage_cropping: true
+  stochastic_detector_sampling: false
+  detector_nonlinearity: false
+  self_absorption: false
+ablation_path: >-
+  Compare individual coverage windows at fixed signal and resolution; compare resolution values at
+  fixed coverage and signal; then repeat at alternative excitation temperatures and intrinsic widths.
+  Calibrated work must replace these assumed axes with measured response, ILSF, and detector data.

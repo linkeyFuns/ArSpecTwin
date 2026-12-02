@@ -1,0 +1,55 @@
+schema_version: 1.0.0
+pipeline_id: new-scenarios-stage129
+parent_recovery_directory: ../../reports/m1_width_law_recovery_20261005_v0.1.0
+parent_manifest_sha256: sha256:da1caceb794c8a7664297d10f9ace07333bc47a4e14c3b69d9d8971cef9fbd35
+source_state:
+  excitation_temperature_K: 15500.0
+  total_upper_column_density_m2: 1.05e10
+  source_background_amplitude_W_m2_sr_m: 30000.0
+  response_tilt_fraction: 0.04
+  background_slope_fraction: 0.1
+velocity_sigmas_m_s:
+- 8500.0
+- 10500.0
+reference_exposure_s: 0.1
+display_pivot_wavelength_m: 8.0e-07
+policies:
+- policy_id: net-peak-40000
+  policy:
+    minimum_peak_net_expected_counts: 40000.0
+    maximum_full_well_fraction: 0.8
+    noise_margin_standard_deviations: 3.0
+    minimum_exposure_s: 0.001
+    maximum_exposure_s: 1.0
+    candidate_exposures_s:
+    - 0.05
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 1.0
+- policy_id: net-peak-60000-control
+  policy:
+    minimum_peak_net_expected_counts: 60000.0
+    maximum_full_well_fraction: 0.8
+    noise_margin_standard_deviations: 3.0
+    minimum_exposure_s: 0.001
+    maximum_exposure_s: 1.0
+    candidate_exposures_s:
+    - 0.05
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 1.0
+execution_policy_id: net-peak-40000
+noisy_replicates: 2
+noise_mode: shot_read
+random_seed: 202610071
+max_nfev: 120
+max_forward_calls_per_attempt: 400
+maximum_cpu_propagations: 6
+maximum_optimizer_attempts: 36
+maximum_optimization_forward_calls: 14400

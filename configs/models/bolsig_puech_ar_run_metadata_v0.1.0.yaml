@@ -1,0 +1,14 @@
+# Metadata template only. It contains assumptions, not rate coefficients or solver output.
+# Copy and revise snapshot_id/version fields for the exact external BOLSIG+ run being imported.
+schema_version: "1.0.0"
+snapshot_id: ar-puech-bolsigplus-ground-excitation-v0.1.0
+source_database: LXCat
+contributor_database: Puech
+retrieval_date: 2026-09-11
+redistribution_allowed: false
+boltzmann_solver: BOLSIG+
+boltzmann_solver_version: "1.2"
+eedf_model: classical two-term approximation in BOLSIG+; external run pending
+gas_temperature_K: 300.0
+gas_composition:
+  Ar: 1.0

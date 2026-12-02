@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="arspec-token" content="{{TOKEN}}">
+  <meta name="arspec-prefix" content="{{PREFIX}}">
+  <title>ArSpecTwin — M1 simulation workbench</title>
+  <link rel="stylesheet" href="{{PREFIX}}/assets/workbench.css">
+  <script src="{{PREFIX}}/assets/workbench.js" defer></script>
+</head>
+<body>
+<header>
+  <div><p class="eyebrow">ArSpecTwin · CPU M1</p><h1 data-text="title"></h1>
+  <p data-text="intro"></p></div>
+  <nav><a id="language-link"></a><a id="comparison-link" hidden data-text="four-axis-link"></a><a id="library-link" hidden data-text="library"></a></nav>
+</header>
+<main>
+  <aside>
+    <section>
+      <label><span data-text="instrument-select"></span><select id="instrument-select"></select></label>
+      <p id="instrument-context" class="note"></p>
+      <p id="instrument-capabilities" class="note"></p>
+      <h2 data-text="configure"></h2>
+      <p class="note" data-text="relative"></p>
+      <h3 data-text="scan-plan"></h3>
+      <p class="note" data-text="scan-note"></p>
+      <label><span data-text="scan-axis"></span><select id="scan-axis"></select></label>
+      <p id="scan-preview" class="note"></p>
+      <button id="submit-scan" type="button" class="secondary" disabled data-text="submit-scan"></button>
+      <form id="job-form">
+        <div id="fields" class="fields"></div>
+        <button id="submit" type="submit" disabled data-text="submit"></button>
+      </form>
+      <h3 data-text="batch-plan"></h3>
+      <p class="note" data-text="batch-note"></p>
+      <button id="add-case" type="button" class="secondary" disabled data-text="add-case"></button>
+      <div id="batch-cases" class="batch-cases"></div>
+      <div class="batch-actions"><button id="submit-batch" type="button" disabled data-text="submit-batch"></button>
+        <button id="clear-batch" type="button" class="secondary" disabled data-text="clear-batch"></button></div>
+      <p id="admission" role="status" aria-live="polite"></p>
+      <p class="note" data-text="bounds"></p>
+    </section>
+    <section>
+      <div class="section-title"><h2 data-text="jobs"></h2>
+        <button id="refresh" type="button" class="secondary" data-text="refresh"></button></div>
+      <div id="job-list" class="job-list"></div>
+    </section>
+  </aside>
+  <div class="results">
+    <section>
+      <h2 data-text="state"></h2>
+      <div class="stages" aria-label="Job lifecycle"><span data-text="queued"></span><b>→</b>
+        <span data-text="running"></span><b>→</b><span data-text="terminal"></span></div>
+      <p id="job-state" role="status" aria-live="polite" data-text="nojob"></p>
+      <p id="job-id" class="mono"></p>
+      <pre id="qc"></pre><p id="error" role="alert"></p>
+      <div id="downloads" class="links" hidden></div>
+    </section>
+    <section>
+      <h2 data-text="spectrum"></h2>
+      <p class="note" data-text="saved"></p>
+      <div class="selectors">
+        <label><span data-text="case"></span><select id="case" disabled></select></label>
+        <label><span data-text="observation"></span><select id="observation" disabled></select></label>
+        <label><span data-text="window"></span><select id="window">
+          <option value="overview" data-text="overview"></option>
+          <option value="focus" data-text="focus"></option></select></label>
+      </div>
+      <div class="legend"><span class="ideal" data-text="ideal"></span>
+        <span class="observed" data-text="observed"></span><span class="masked" data-text="masked"></span></div>
+      <canvas id="spectrum" aria-label="Saved detector counts" role="img"></canvas>
+      <p id="spectrum-status" class="note" data-text="waiting"></p>
+    </section>
+    <section>
+      <h2 data-text="scan-comparison"></h2>
+      <p class="note" data-text="scan-compare-note"></p>
+      <p id="scan-context" class="note"></p>
+      <div class="selectors">
+        <label><span data-text="scan-scale"></span><select id="scan-scale"><option value="counts" data-text="scan-counts"></option><option value="rate" data-text="scan-rate"></option></select></label>
+        <label><span data-text="scan-line"></span><select id="scan-line" disabled></select></label>
+      </div>
+      <canvas id="scan-spectrum" aria-label="Saved ideal spectra comparison" role="img"></canvas>
+      <p id="scan-legend" class="note"></p>
+      <p id="scan-status" class="note" data-text="scan-waiting"></p>
+      <div class="table-scroll"><table><thead><tr><th data-text="case"></th><th data-text="observation"></th><th>QC</th><th data-text="window-counts"></th><th data-text="window-rate"></th><th data-text="reference-ratio"></th></tr></thead><tbody id="scan-rows"></tbody></table></div>
+    </section>
+    <section>
+      <h2 data-text="components-title"></h2>
+      <p class="note" data-text="components-note"></p>
+      <button id="decompose" type="button" disabled data-text="decompose"></button>
+      <p id="components-state" role="status" aria-live="polite"></p>
+      <div class="selectors">
+        <label><span data-text="components-view"></span><select id="components-view"><option value="all" data-text="components-all"></option><option value="background" data-text="components-background"></option></select></label>
+        <label><span data-text="scan-scale"></span><select id="components-scale"><option value="counts" data-text="scan-counts"></option><option value="rate" data-text="scan-rate"></option></select></label>
+      </div>
+      <canvas id="components-spectrum" aria-label="Source component linear counts" role="img"></canvas>
+      <p id="components-legend" class="note"></p>
+      <p id="components-qc" class="note"></p>
+      <div class="table-scroll"><table><thead><tr><th data-text="components-center"></th><th>QC</th><th data-text="components-line-rate"></th><th data-text="components-bg-rate"></th><th data-text="components-dark-rate"></th><th data-text="components-fraction"></th></tr></thead><tbody id="components-rows"></tbody></table></div>
+    </section>
+    <section>
+      <h2 data-text="width-title"></h2>
+      <p class="note" data-text="width-note"></p>
+      <button id="analyze-width" type="button" disabled data-text="analyze-width"></button>
+      <p id="width-state" role="status" aria-live="polite"></p>
+      <p id="width-context" class="note"></p>
+      <h3 data-text="width-budget"></h3>
+      <div class="table-scroll"><table class="width-table"><thead><tr><th data-text="case"></th><th data-text="width-sigma"></th><th data-text="width-intrinsic"></th><th data-text="width-ilsf"></th><th data-text="width-nominal"></th><th data-text="width-sampling"></th></tr></thead><tbody id="width-budget-rows"></tbody></table></div>
+      <h3 data-text="width-metrics"></h3>
+      <div class="table-scroll"><table class="width-table"><thead><tr><th data-text="case"></th><th>QC</th><th data-text="width-source-ratio"></th><th data-text="width-detector-ratio"></th><th data-text="width-peak-ratio"></th><th data-text="width-window-ratio"></th></tr></thead><tbody id="width-metric-rows"></tbody></table></div>
+      <p id="width-warning" class="note"></p>
+      <img id="width-figure" hidden alt="Width response diagnostics">
+      <p class="note" data-text="width-figure-note"></p>
+    </section>
+    <section>
+      <h2 data-text="prediction"></h2>
+      <p class="note" data-text="prediction-note"></p>
+      <button id="predict" type="button" disabled data-text="predict"></button>
+      <p id="prediction-state" role="status" aria-live="polite"></p>
+      <label class="model-selector"><span data-text="model"></span><select id="model" disabled></select></label>
+      <p id="prediction-qc" class="note"></p>
+      <div class="table-scroll"><table><thead><tr>
+        <th data-text="parameter"></th><th data-text="unit"></th><th data-text="configured"></th>
+        <th data-text="estimate"></th><th data-text="difference"></th>
+      </tr></thead><tbody id="parameter-rows"></tbody></table></div>
+      <p class="note" data-text="parameter-scope"></p>
+    </section>
+    <section>
+      <h2 data-text="batch-summary"></h2>
+      <p id="summary-status" class="note" data-text="summary-waiting"></p>
+      <label class="model-selector"><span data-text="summary-target"></span><select id="summary-target" disabled></select></label>
+      <p class="note" data-text="summary-note"></p>
+      <div class="table-scroll"><table><thead><tr>
+        <th data-text="case"></th><th>QC</th><th data-text="exposure-s"></th>
+        <th data-text="recorded-planned"></th><th data-text="metric-n"></th>
+        <th data-text="mean-error"></th><th>RMSE</th><th data-text="warnings"></th>
+      </tr></thead><tbody id="summary-rows"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<footer data-text="scope"></footer>
+</body>
+</html>

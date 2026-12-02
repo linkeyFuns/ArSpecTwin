@@ -1,0 +1,40 @@
+"""Regression checks for existing CI intent and local test-output hygiene."""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_ci_uses_literal_event_key_and_retains_existing_checks():
+    # BaseLoader avoids YAML1.1 converting unquoted `on` to a Python boolean.
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/ci.yml").read_text("utf-8"), Loader=yaml.BaseLoader
+    )
+    assert "on" in workflow, "GitHub Actions requires the literal 'on' event key"
+    assert set(workflow["on"]) == {"push", "pull_request"}
+    job = workflow["jobs"]["quality"]
+    assert job["strategy"]["matrix"]["python-version"] == ["3.12", "3.13"]
+    assert [s["run"] for s in job["steps"] if "run" in s] == [
+        'python -m pip install -e ".[dev]"',
+        "python -m ruff check .",
+        "python -m mypy src",
+        "python -m pytest --cov=arspectwin --cov-report=term-missing",
+    ]
+
+
+@pytest.mark.parametrize(
+    "directory", [".pytest-stage999-check", ".pytest-step999-check", ".pytest_tmp_response999"]
+)
+def test_local_test_output_families_are_ignored_by_git(directory):
+    result = subprocess.run(
+        ["git", "check-ignore", "--no-index", f"{directory}/probe.txt"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr or f"unignored test output: {directory}"

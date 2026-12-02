@@ -1,0 +1,18 @@
+# Model equations and validity
+
+[Audit](PHYSICS_AUDIT.en.md) · [中文](PHYSICS_MODELS.md)
+
+| Quantity | Definition | Scope |
+|---|---|---|
+| Photon energy | ΔE = hν = hc/λvac in joules. Level gaps stored in eV are scaled by the elementary charge. | Air wavelength may locate a spectral profile. Photon energy requires a vacuum frequency or a sourced level gap. |
+| Populations | Column density Nᵤ = ∫nᵤ ds in m⁻². The uniform case uses nᵤL. M1 normalizes gᵤ exp[−Eᵤ/(kᴮTₑₓc)] over selected upper levels. | The effective excitation scale, electron temperature and gas temperature represent different quantities. Selected-level normalization does not establish LTE. |
+| Kinetics | dn/dt = Mn, with Mn=0 and a conserved normalized total in the closed steady case. Rates average cross section times speed against an energy probability density. | σ in m² times v in m/s gives k in m³/s after probability integration. Maxwellian rates are one reference. EEDF units and threshold policies matter. |
+| Integrated line radiance | Iᵤₗ = NᵤAᵤₗ ΔE/(4π) in W m⁻² sr⁻¹. | Isotropic, spontaneous, thin emission. Common-upper energy and photon branch ratios are A₁ν₁/(A₂ν₂) and A₁/A₂, respectively. |
+| Profiles | Unit-area φλ in m⁻¹ multiplies integrated line radiance. Gaussian FWHM = 2√(2 ln 2) σ. Lorentz FWHM = 2γ for HWHM γ. | The Voigt profile convolves physical contributions. Instrument broadening acts downstream. Peak heights change with width and finite windows can lose area. |
+| Array detector | Weight the source by optical response, apply the line-spread function, integrate native pixels, scale by exposure and an effective count conversion, then add dark. | Generic array settings. Densities, integrals, expectations, draws and ADC values are distinct. Absolute photon counting requires calibrated wavelength-dependent efficiency and collection. |
+
+In vacuum use ν=c/λ, ω=2πν and wavenumber σ̃=1/λ in m⁻¹. Density conversions satisfy Iν=Iλ λ²/c, Iω=Iν/(2π) and Iσ̃=Iλ λ². Density per cm⁻¹ is 100 times density per m⁻¹. Reverse a descending transformed axis together with its values and edges as needed. Integrated bins already carry interval weight. Air wavelength additionally requires a refractive-index convention and the derivative of that coordinate mapping. These relations define the future shared conversion contract. [NIST coordinates](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0) · [NIST line radiation](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy)
+
+For a uniform ray with emission and nonnegative absorption, dI/ds = j − κI. At wavelength, jλ is in W m⁻³ sr⁻¹ m⁻¹ and κλ is in m⁻¹. Set Ithin=jL and optical depth τ=κL. The emerging radiance is Iin exp(−τ) + Ithin [−expm1(−τ)/τ], with the bracket set to 1 at zero. It composes with the existing detector model. The caller supplies τ. This release has no atomic-opacity construction, scattering, redistribution or inversion gain in this operator. Kinetic escape factors have a separate role. [Implementation](../src/arspectwin/spectra/transfer.py) · [Formal transfer solution](https://crossfield.ku.edu/8901_2019A/readings/RybickiLightman_chap1.pdf#page=7)
+
+A scanning monochromator, photomultiplier and SR430 require wavelength-dependent throughput and detection efficiency, triggered time bins and accumulation over accepted repeats. Dead time, discriminator settings, pulse resolution and counters need instrument-specific evidence. The wavelength–time matrix for repeated shots needs per-wavelength trigger totals and time-zero provenance. [SR430 manufacturer manual](https://www.thinksrs.com/downloads/pdfs/manuals/SR430m.pdf)

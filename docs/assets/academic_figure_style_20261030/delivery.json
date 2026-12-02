@@ -1,0 +1,114 @@
+{
+  "status": "delivered_with_documented_audit_limitations",
+  "style_fixed_before_drawing": true,
+  "official_basis": "sources.json",
+  "profile": "profile.json",
+  "figure_pairs": 8,
+  "figure_products": 48,
+  "final_pdf_sizes_pt": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "pdf_fonts_embedded": true,
+  "svg_role_preflight": "16 passed",
+  "pdf_text_checks": "16 passed",
+  "automatic_collision_limitations": [
+    [
+      "principle-01-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-03-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-03-zh",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-05-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-05-zh",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-07-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-07-zh",
+      "line_trace_collisions"
+    ]
+  ],
+  "raw_collision_checks_not_all_passed": true,
+  "manual_visual_review": "visual-review.json",
+  "glyph_diagnostics": "glyph-diagnostics.json",
+  "negative_fullsize_script_rejected": true,
+  "old_files_unchanged": 183,
+  "formulas_unchanged_per_language": 37,
+  "local_links": {
+    "scientific_figure_style_20261030.zh.md": 3,
+    "scientific_figure_style_20261030.en.md": 3,
+    "scientific_principles_revised_figures_20261030.zh.md": 58,
+    "scientific_principles_revised_figures_20261030.en.md": 58
+  },
+  "new_scientific_solves": 0,
+  "business_code_modified": false,
+  "global_workstation_modified": false,
+  "scientific_quality_gates_modified": false,
+  "commit_push": false,
+  "product_hashes": {
+    "principle-01-en.pdf": "d5f008b54368a5d2b4b39dde2f45b70a28b493f490c3f0260fdc0fd7f028a8a7",
+    "principle-01-en.png": "5990d170f6393c6e0b4edb2e071835c2c8bbf89de67b9329fcf74e1bc898a806",
+    "principle-01-en.svg": "5f81306c578ac6d117b1b4d095c5644ad6ed13ad5a509bbac5dcd7f09edc6ed6",
+    "principle-01-zh.pdf": "057c86c72009479a6622b7b070ed91588b6f253bd165d25612350f4ffb2c694e",
+    "principle-01-zh.png": "5c5aa118b811d8005ece10ed65748d96547d12f47ed7209b307f6de266eb89c6",
+    "principle-01-zh.svg": "3a7c3d782973134b2ce5087ed52cacc6966df61db3f2c16486227a4d90a76edf",
+    "principle-02-en.pdf": "93e634d82b12cf5a5adcf5421db501f2852fa6889aa48a67ba64a064efce5c8b",
+    "principle-02-en.png": "8c33c7fd1ee96db2f9e4bbd4c0f5ba0c057a15ae73333a7eb5815c56c9f959b5",
+    "principle-02-en.svg": "5e97f199262554e454d6cd84146130bc5bc322d757ec1327a0def6807663c282",
+    "principle-02-zh.pdf": "4d50ac6737d6a05035bb10a82297ee015f5188e25dd42870e9b321f40226a78b",
+    "principle-02-zh.png": "c3c3d561a69b97bf76cb4fb56fc4ab9840fa0356e0b608d0a3c71f69585fdf02",
+    "principle-02-zh.svg": "7b1c3c1b3ee118ffe4e4f937b329a56d49985cada78795b1147b0be5fb4bc1a5",
+    "principle-03-en.pdf": "2abbf1efa1227f3f15a615a3d5622fc75a37ac24bf9c5e7be62236d346b82c3b",
+    "principle-03-en.png": "13b9dcdb9465c33323f0687bcbfee2ddd1e93e5906a98d089b28781b96306ab1",
+    "principle-03-en.svg": "48e32a21d28304910c2d2916a020540bd2a7038fc1f264f830ca323c132deea7",
+    "principle-03-zh.pdf": "9bd404a455ca9940a5b16d13e84e857d1d2f5f33d88a1fffb8b702667ea078db",
+    "principle-03-zh.png": "50bc91265232d03ef48c49b714f2d88414fcc1701a05b0816535ee49df09c69e",
+    "principle-03-zh.svg": "b0b8f738c4681c76efb97e81f607861dfb03723023a61c1a1fc378aa9b670cbd",
+    "principle-04-en.pdf": "9db067d1b0b4c3b37c5f6129936400210f95bc3e5432058cf4cfa4d73843ffc6",
+    "principle-04-en.png": "882a761a2669c4b5810d3725a2b00255e33d2f69875562797d216e590758983d",
+    "principle-04-en.svg": "4e886b7456b146709321d8668196f41cf488a6d7a25d2d8b071b5165cc9163d4",
+    "principle-04-zh.pdf": "cdfa9c5a59d1422378564ea9ec0bc9f10682c3ff9f7912980d78f5d9a4ccf6fd",
+    "principle-04-zh.png": "882a761a2669c4b5810d3725a2b00255e33d2f69875562797d216e590758983d",
+    "principle-04-zh.svg": "4e886b7456b146709321d8668196f41cf488a6d7a25d2d8b071b5165cc9163d4",
+    "principle-05-en.pdf": "5c1bf6319be9099e01673576dff0311a10a3958b3bc276ca6e6b8c0527a62856",
+    "principle-05-en.png": "6d24ae40c9bbc0621cf45abd08df1a817837e0062db8a2c690a5dd656f6e9177",
+    "principle-05-en.svg": "157e06c31c72b7ef330fdc8aac1639c07a461faa65be6af502a9bd0fa3df4f91",
+    "principle-05-zh.pdf": "3ec600549a43ec5100135c89ee847325b2a6cbc56bbebedc1238fa7a2fb8bbab",
+    "principle-05-zh.png": "d8785452ec43c0575888e4412b5eed758f04181f57f6a1fc9a885d0d94726802",
+    "principle-05-zh.svg": "469ec99b6b9a3690046812c60a679aa39b1c8caf133a5397531e072b539ac4d2",
+    "principle-06-en.pdf": "029f547658ef8a53955fe53e6845cb42eeeb12ec64b3568dd0a5bbe9603c8f1d",
+    "principle-06-en.png": "f03f6ca125e2e4649db01b6aa18f4dc29e36660b358815b72b9c9839c19761f2",
+    "principle-06-en.svg": "f0b06b47f958c34ac910015b39925ad5bff063903262ba193232e8d64c209701",
+    "principle-06-zh.pdf": "ba21975cc5555db8664d4e2dc8592b1f6cccfdad58b5a6ff875b0d949ece8cc0",
+    "principle-06-zh.png": "11d2ef23d369e1f26407882a4d2e1981409c8895a0c312ea1d19a67979a8e35b",
+    "principle-06-zh.svg": "e40ee3b19e9b69b3b21da4999556bddc1b1e98603efc509a78b8d106560cf211",
+    "principle-07-en.pdf": "444f087af5c7194fafbd2f2860f1d604bed2e7479415df92324c8772d16f851f",
+    "principle-07-en.png": "d0e56f088406a31a87e9992afe889d0687c084f3601a947871cb68d05071e95c",
+    "principle-07-en.svg": "ff35e0400821c861fcc9806b4d7381e0ea4ec7d1a9ae128ee08e63814d6faf2c",
+    "principle-07-zh.pdf": "f39c47e94a33e938b093a6d6a8ddeaab4a7fa9608cee4321c62d1ba23368a87f",
+    "principle-07-zh.png": "37099284e23493fa6729fd44616d87d2a3b2ce874aa86111bbda7f9255947821",
+    "principle-07-zh.svg": "e77006d256e1bb86b46812e079e6dd93d121ac649b3de56ba999793b38418c7f",
+    "principle-08-en.pdf": "dd952bdacb1284e1ac67f0e96a26022a112c0467e3c1e3d700205e54305f5cbb",
+    "principle-08-en.png": "b0db902e08728897ca937c297775e895acc152583cb9e0df902404fdb59218aa",
+    "principle-08-en.svg": "30d27d1d24d0a2eca8557104bfff51fb96c2ac89296d9a99a49b41bd01183705",
+    "principle-08-zh.pdf": "74bc07fc6b97afc4b877c87f328763c1f20f0c56346309b4e762bb9b138fb17c",
+    "principle-08-zh.png": "067d7918e53a59050c6a42872bdfd312363ac08f6aabdd11144d877478dcfabc",
+    "principle-08-zh.svg": "7ea537129fd5f7d3a363232708b58508c3f2b92292df4abd4846b23d9aacfb7b"
+  }
+}

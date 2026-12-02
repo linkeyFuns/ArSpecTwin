@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+browser_id: ar-i-m1-same-native-job-recovery-v0.1.0
+recovery_bridge_config: ../infer/ar_i_m1_native_recovery_bridge_v0.1.0.yaml
+existing_recovery_directories:
+  - ../../reports/m1_native_recovery_bridge_20261005_v0.1.1/recovery
+saved_learning_directories:
+  - ../../reports/m1_native_job_bridge_20261005_v0.1.0
+  - ../../reports/m1_native_platform_20261005_v0.1.0/native-predictions/runs/19e33a243ca74b52ab2f45fcca819bb4/bridge

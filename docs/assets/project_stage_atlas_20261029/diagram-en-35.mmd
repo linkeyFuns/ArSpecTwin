@@ -1,0 +1,13 @@
+flowchart TD
+  A["Plan and research question"] --> B["Code and request snapshot"]
+  D["Original-source identities"] --> B
+  B --> C["Run manifest"]
+  C --> R["Arrays / tables / figures"]
+  C --> F["Failure and recovery records"]
+  R --> V["Verification and test evidence"] --> G["Bilingual interpretation and log"]
+  F --> G
+  H["Human scientific decision"] -.-> D
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  class A,B,D,C,R,F,V,G done;
+  class H partial;

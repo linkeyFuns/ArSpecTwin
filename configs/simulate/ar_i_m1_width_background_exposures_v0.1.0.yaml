@@ -1,0 +1,8 @@
+# CPU width-report truth with one common simulated source-continuum amplitude.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-width-background-exposures-v0.1.0
+scenario_id: reference-assumption
+noise_mode: shot_read
+seed: 42817
+replicates_per_width: 32
+fit_replicate_index: 0

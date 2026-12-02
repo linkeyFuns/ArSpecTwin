@@ -1,0 +1,26 @@
+# Same declared simulation domain; new seeds. Legacy split names are not training splits
+# for this frozen-model study: all eight novel joint cases are evaluation-only.
+schema_version: "1.0.0"
+design_id: ar-i-m1-independent-design-v0.1.0
+source_demo_directory: ../../reports/pre_experiment_ar_i_m1_simulation_demo_v0.1.0
+source_case_id: control
+sample_count: 8
+design_method: sobol
+design_seed: 20261011
+noise_seed: 20261012
+partition_seed: 20261013
+train_count: 4
+validation_count: 2
+test_count: 2
+noisy_replicates: 3
+grid_relative_tolerance: 1.0e-3
+plot_wavelength_bounds_m: [6.50e-7, 9.50e-7]
+focus_wavelength_bounds_m: [7.495e-7, 7.525e-7]
+parameter_ranges:
+  - {name: excitation_temperature_K, lower: 13925.4217458601, upper: 20888.13261879015, scale: linear}
+  - {name: total_upper_column_density_m2, lower: 5.0e9, upper: 2.0e10, scale: log}
+  - {name: intrinsic_gaussian_sigma_m, lower: 1.5e-11, upper: 4.0e-11, scale: log}
+  - {name: source_background_amplitude_W_m2_sr_m, lower: 1.5e4, upper: 4.5e4, scale: log}
+  - {name: response_tilt_fraction, lower: -0.15, upper: 0.15, scale: linear}
+  - {name: background_slope_fraction, lower: -0.25, upper: 0.35, scale: linear}
+  - {name: exposure_s, lower: 0.06, upper: 0.16, scale: log}

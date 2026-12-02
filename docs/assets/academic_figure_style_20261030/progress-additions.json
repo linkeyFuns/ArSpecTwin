@@ -1,0 +1,17 @@
+{
+  "docs/progress.md": {
+    "prefix_bytes": 2065,
+    "prior_sha256": "84ae16c2dd92a2f833678983ecece13ec356a3000f1db66a1e624e6eda4eeaf4",
+    "history_preserved": true
+  },
+  "docs/execution_log.zh.md": {
+    "prefix_bytes": 996,
+    "prior_sha256": "fd0785e4d6b3084d2acf0aa05e23811c00a142bba54d7a4bdfa4287be65161ec",
+    "history_preserved": true
+  },
+  "docs/execution_log.en.md": {
+    "prefix_bytes": 1042,
+    "prior_sha256": "1e4ea0d8282b874f24600524348e3f9ea9b3b322c7818845fed0ce5506aef4db",
+    "history_preserved": true
+  }
+}

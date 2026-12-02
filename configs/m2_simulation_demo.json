@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "temperature_eV": 3.0,
+  "electron_density_m3": 10000000000000000.0,
+  "beta_1s4": 0.01,
+  "beta_1s2": 0.1,
+  "onset_policy": "clipped_table",
+  "exposures_s": [0.01, 0.1, 1.0],
+  "noise_seed": 20261024
+}

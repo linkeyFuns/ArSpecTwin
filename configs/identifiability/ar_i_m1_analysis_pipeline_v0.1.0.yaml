@@ -1,0 +1,25 @@
+schema_version: "1.0.0"
+study_id: ar-i-m1-paired-analysis-pipeline-v0.1.0
+# Fixed validation physical group dd5ce2d4..., not selected by fitted values or truth.
+# Separate from the previous 79/45/113 group; no old task is rerun.
+tasks:
+  - alias: resolution
+    packet_export_config: ../infer/ar_i_m1_pipeline_packet_resolution93_v0.1.0.yaml
+    request_preset: ../infer/ar_i_m1_observation_task_resolution_v0.1.0.yaml
+  - alias: sampling
+    packet_export_config: ../infer/ar_i_m1_pipeline_packet_sampling59_v0.1.0.yaml
+    request_preset: ../infer/ar_i_m1_observation_task_sampling_v0.1.0.yaml
+  - alias: narrow
+    packet_export_config: ../infer/ar_i_m1_pipeline_packet_narrow127_v0.1.0.yaml
+    request_preset: ../infer/ar_i_m1_observation_task_narrow_v0.1.0.yaml
+sensitivity:
+  support_steps: [0.001, 0.0005]
+  maximum_relative_column_change: 0.001
+  svd_relative_rank_tolerance: 1.0e-8
+  active_bound_coordinate_tolerance: 1.0e-7
+weak_paths:
+  support_steps: [-0.1, -0.05, -0.01, -0.002, 0.0, 0.002, 0.01, 0.05, 0.1]
+  maximum_relative_linearity_error: 0.05
+  linear_norm_floor: 1.0e-12
+  display_support_step: -0.1
+browser_port: 8775

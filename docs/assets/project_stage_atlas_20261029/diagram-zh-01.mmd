@@ -1,0 +1,17 @@
+flowchart TB
+  F["R01-R04：合同 / 辐射 / 仪器 / 数据"] --> M["R05-R06：M1拟合与学习基线"]
+  F --> C["R08-R09：CR软件到有来源条件模型"]
+  C --> I["R10：五温度库与参数剖面"]
+  I --> D["R11：局部节点与机制解释"]
+  D --> J["R14：可用平台与联合工况"]
+  E["R07：观测和审查接口"] -.-> I
+  S["R12：物理覆盖和候选隔离"] --> D
+  Q["R13：工程 / 迁移 / 恢复支撑"] --> F
+  Q --> J
+  J -.-> N["既定下一步：匹配clipped_table联合条件"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class F,M,C,I,D,J,Q done;
+  class E,S partial;
+  class N planned;

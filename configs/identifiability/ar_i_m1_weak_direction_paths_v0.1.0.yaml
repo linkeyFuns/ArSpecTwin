@@ -1,0 +1,9 @@
+schema_version: "1.0.0"
+study_id: ar-i-m1-saved-weak-direction-finite-paths-v0.1.0
+sensitivity_directory: ../../reports/m1_observation_sensitivity_20261004_v0.1.0
+# Declared before execution. Signed dimensionless distance along saved unit q-directions.
+support_steps: [-0.1, -0.05, -0.01, -0.002, 0.0, 0.002, 0.01, 0.05, 0.1]
+maximum_relative_linearity_error: 0.05
+linear_norm_floor: 1.0e-12
+# Fixed display point; never select a step by the observed outcome.
+display_support_step: -0.1

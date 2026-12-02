@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArSpecTwin · Native recovery</title>
+  <link rel="stylesheet" href="/assets/recovery-browser.css">
+  <script src="/assets/recovery-browser.js" defer></script>
+</head>
+<body>
+<header><div><p class="eyebrow">ArSpecTwin / M1</p><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></div>
+<nav><a id="language"></a><a id="workbench" data-i18n="workbench"></a><a id="datasets" data-i18n="datasets"></a></nav></header>
+<main>
+  <p class="notice" data-i18n="notice"></p>
+  <p id="error" role="alert" hidden></p><p id="loading" role="status" data-i18n="loading"></p>
+  <section class="card controls"><label><span data-i18n="run"></span><select id="run"></select></label>
+    <label><span data-i18n="profile"></span><select id="profile"></select></label>
+    <label><span data-i18n="filter"></span><select id="filter"><option value="requested" data-i18n="requested"></option><option value="all" data-i18n="all"></option><option value="quality" data-i18n="quality"></option></select></label>
+    <label class="observation"><span data-i18n="sample"></span><select id="sample"></select></label>
+    <label><span data-i18n="window"></span><select id="window"><option value="fit" data-i18n="fitWindow"></option><option value="full" data-i18n="fullWindow"></option><option value="line" data-i18n="lineWindow"></option></select></label>
+    <label><span data-i18n="quantity"></span><select id="quantity"><option value="counts" data-i18n="counts"></option><option value="rate" data-i18n="rate"></option></select></label>
+  </section>
+  <section id="summary" class="card"></section>
+  <div id="details" hidden>
+    <section class="card"><h2 data-i18n="spectrum"></h2><div class="legend"><span class="observed" data-i18n="observed"></span><span class="joint" data-i18n="joint"></span><span class="fixed" data-i18n="fixed"></span><span data-i18n="maskLegend"></span></div>
+      <canvas id="spectrum" aria-label="Native observed and fitted spectra"></canvas><p class="caption" data-i18n="nativeCaption"></p>
+      <h2 data-i18n="residual"></h2><canvas id="residual" aria-label="Masked weighted residuals"></canvas><p class="caption" data-i18n="residualCaption"></p>
+      <a id="spectrumExport" class="download" data-i18n="spectrumExport"></a>
+    </section>
+    <section class="card"><h2 data-i18n="qualityTitle"></h2><div id="identity" class="caption"></div><div class="scroll"><table id="quality"></table></div><p class="caption" data-i18n="qualityCaption"></p></section>
+    <section class="card"><h2 data-i18n="parameters"></h2><div class="scroll"><table id="parameters"></table></div><p class="caption" data-i18n="parameterCaption"></p></section>
+    <section class="card"><h2 data-i18n="attempts"></h2><div id="attempts"></div><p class="caption" data-i18n="attemptCaption"></p></section>
+  </div>
+  <section id="aggregate" class="card" hidden><h2 data-i18n="aggregate"></h2><label><span data-i18n="metricScope"></span><select id="metricScope"></select></label><div class="scroll"><table id="metrics"></table></div><p class="caption" data-i18n="metricCaption"></p>
+    <details><summary data-i18n="figures"></summary><img id="comparisonFigure" alt="Frozen normalized target error comparison" loading="lazy"><img id="parityFigure" alt="Frozen physical recovery parity" loading="lazy"></details>
+  </section>
+  <section id="artifacts" class="card" hidden><h2 data-i18n="downloads"></h2><a id="parameterExport" class="download" data-i18n="parameterExport"></a><ul id="downloads"></ul><p id="hash" class="caption"></p></section>
+  <footer data-i18n="footer"></footer>
+</main>
+</body></html>

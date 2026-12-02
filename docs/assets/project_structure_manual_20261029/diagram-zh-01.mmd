@@ -1,0 +1,13 @@
+flowchart LR
+  D["原子与碰撞来源"] --> K["速率与 CR 布居"]
+  K --> S["谱线与本征谱"] --> I["仪器与像素计数"]
+  I --> A["参数比较与反演研究"] --> E["结果解释与证据"]
+  U["用户配置和平台"] --> K
+  E --> U
+  X["后续独立观测评价"] -.-> A
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class D,K,S,I,U,E done;
+  class A partial;
+  class X planned;

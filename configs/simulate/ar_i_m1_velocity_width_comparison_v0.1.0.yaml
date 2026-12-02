@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+study_id: saved-native-velocity-width-stage117
+task_directory: ../../reports/m1_recovery_platform_20261005_v0.1.0/native-recovery/runs/0744baf72b2745de8efec5208f0ec57b/recovery/task
+# Fair comparison convention, not a measured line or velocity.
+pivot_wavelength_m: 8.0e-7
+source_grid_points: [180001, 360001]
+relative_l2_tolerance: 1.0e-3
+active_max_relative_tolerance: 7.0e-3

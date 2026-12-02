@@ -1,0 +1,6 @@
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8769
+request_template: ar_i_m1_simulation_job_v0.1.0.yaml
+jobs_directory: ../../reports/pre_experiment_ar_i_m1_instrument_resolution2048_jobs_v0.1.0
+simulation_instrument: ../instruments/generic_silicon_oes_ilsf_0p25nm_v0.1.0.yaml

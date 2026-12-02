@@ -1,0 +1,4 @@
+schema_version: 1.0.0
+browser_id: planned-recovery-results-stage127
+atlas_directory: ../../reports/m1_planned_exposure_atlas_20261007_v0.1.0
+atlas_manifest_sha256: sha256:521e9235cc5d438ae2590bca5ff99faada926f238bb7d997b3310a7bf5311393

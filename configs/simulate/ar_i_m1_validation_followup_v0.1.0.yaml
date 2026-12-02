@@ -1,0 +1,6 @@
+schema_version: "1.0.0"
+run_id: ar-i-m1-independent-validation-followup-v0.1.0
+batch_config: ar_i_m1_independent_batch_v0.1.0.yaml
+sensitivity_config: ../identifiability/ar_i_m1_independent_sensitivity_v0.1.0.yaml
+path_config: ../identifiability/ar_i_m1_independent_paths_v0.1.0.yaml
+registration_config: ../identifiability/ar_i_m1_saved_four_group_queue_v0.1.0.yaml

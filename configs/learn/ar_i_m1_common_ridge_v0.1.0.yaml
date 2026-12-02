@@ -1,0 +1,10 @@
+# Frozen before training; development-only grouped comparison, not an independent benchmark.
+schema_version: "1.0.0"
+run_id: ar-i-m1-common-band-grouped-ridge-v0.1.0
+dataset_directories:
+  - ../../reports/m1_common_band_dataset_20261004_v0.1.0
+  - ../../reports/m1_common_band_expansion_20261004_v0.1.0
+alpha_candidates: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+instrument_modes: [bands_only, instrument_aware]
+group_weight_policy: equal_physical_groups_then_equal_observations
+selection_score: mean_group_normalized_rmse_over_six_targets

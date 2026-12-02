@@ -1,0 +1,40 @@
+schema_version: "1.0.0"
+manifest_id: lxcat-puech-ar-complete-2026-09-11
+review_status: downloaded_parsed_mapping_pending_human_review
+source:
+  platform: LXCat 2
+  database: Puech
+  data_group: Ar
+  url: https://master.lxcat.net/data/
+  permalink: www.lxcat.net/Puech
+  retrieval_date: 2026-09-11
+  recommended_reference: >-
+    Puech database, www.lxcat.net, retrieved on September 11, 2026.
+  primary_reference: >-
+    V. Puech and L. Torchin, Collision cross sections and electron swarm parameters in argon,
+    Journal of Physics D: Applied Physics 19, 2309 (1986).
+rights:
+  redistribution_allowed: false
+  commercial_use_allowed: false
+  policy_url: https://master.lxcat.net/instructions/how_reference.php
+raw_artifact:
+  path: data/raw/lxcat_puech_ar_complete_20260911.txt
+  sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
+  bytes: 124298
+  tracked_in_release: false
+parsed_counts:
+  total_processes: 42
+  elastic: 1
+  excitation: 40
+  ionization: 1
+atomic_mapping:
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  tolerance_eV: 0.01
+  mapped_ground_to_4s: 4
+  mapped_ground_to_4p: 10
+  mapping_status: unique_machine_mapping_pending_human_review
+limitations:
+  - This complete set supports EEDF and ground-state excitation calculations.
+  - No 4s-to-4p stepwise-excitation cross sections are present in this export.
+  - No rate coefficients or BOLSIG+ outputs have been generated yet.

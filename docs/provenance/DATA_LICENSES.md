@@ -1,0 +1,14 @@
+# 数据、文献与依赖许可清单
+
+核对日期 2026-12-01。记录本地用途和发布前的证据需求，许可证结论以具体来源、版本和使用方式为准。 [English](DATA_LICENSES.en.md)
+
+| 来源 | 仓库证据与当前边界 |
+|---|---|
+| NIST ASD 5.12 | Ar I 快照的版本、访问日期、原始和处理哈希已登记，650–950 nm 选择来自本地过滤。仓库清单标明再分发或商业使用前需审查。保存的第三方参考与标准数据条款需按具体产物核对。 [本地清单](../../data/manifests/ar_i_4p4s_650_950_v0.1.0.yaml) · [NIST ASD](https://www.nist.gov/pml/atomic-spectra-database) · [NIST 权利政策](https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications) |
+| LXCat Puech Ar | 有本地下载哈希、贡献者和过程映射记录，现行项目清单关闭再分发和商业使用。 [Puech 清单](../../data/manifests/lxcat_puech_ar_complete_20260911.yaml) |
+| LXCat NGFSRDW Ar | 清单保存各文件、日期、过程 ID、论文与未审查状态。近阈值策略影响速率，34/40 的已覆盖过程并不代表所有数据均已验证。现行项目清单关闭再分发和商业使用。 [NGFSRDW 清单](../../data/manifests/ar_i_ngfsrdw_stage157_v0.1.0.yaml) · [LXCat 再分发政策](https://nl.lxcat.net/instructions/redistribution.php) |
+| BOLSIG+ 与派生速率 | 记录求解器版本、截面贡献者、输入/输出哈希和适用区间。发布工具及其生成物分别核对原数据和工具条款。 [项目策略](lxcat_adapter_policy.md) · [求解器来源](https://master.lxcat.net/solvers/BOLSIG%2B/index.php) |
+| Ochkin 2009、SR430 手册 | 当前用于参考和链接。模型参数需区分厂家规格、用户标定与合成假设。 [Ochkin 出版说明](https://www.wiley-vch.de/de/fachgebiete/naturwissenschaften/physik-11ph/atom-u-molekuelphysik-11ph9/spectroscopy-of-low-temperature-plasma-978-3-527-40778-1) · [SR430 手册](https://www.thinksrs.com/downloads/pdfs/manuals/SR430m.pdf) |
+| 用户实验与合成数据 | 实验数据保留所有者、授权范围、处理记录和校准来源。合成产物的发布范围还取决于上游输入。现有选择及原始数据仍按原清单处理。 |
+
+包元数据为 proprietary research prototype。开发环境元数据显示 Pydantic、PyYAML、Typer、pytest 为 MIT，NumPy 安装包提供组合许可证表达式，SciPy 和 Matplotlib 使用各自附带通知。发行前需从锁定环境收集全部直接、传递、打包依赖和嵌入资产的许可证文本，复核代码版权、数据与派生产物、文献/图稿和仪器说明书的分发范围。 [包配置](../../pyproject.toml) · [来源总表](references.yaml) · [当前数据策略](third_party_data.yaml)

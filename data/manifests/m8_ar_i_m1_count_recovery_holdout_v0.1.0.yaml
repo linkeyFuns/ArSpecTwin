@@ -1,0 +1,43 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-count-recovery-holdout-v0.1.0
+scope: unchanged M1 count-recovery pipeline applied to the independent-seed synthetic holdout
+validation_status: independent_seed_synthetic_holdout_physics_assumptions_unreviewed
+software_version: "0.1.0"
+software_base_git_commit: 381a1023aabfad688632ad49cebd74532b654150
+execution_state: post-baseline working tree bound by exact configuration and workflow hashes
+configuration:
+  path: configs/infer/ar_i_m1_count_recovery_holdout_v0.1.0.yaml
+  sha256: 07ffdd362031f0af080812bed5830aba0f0cbf4aaef2fd763f3ce126afc1d8c7
+  frozen_development_config_sha256: c8eedc620c22805e422dea1ac1479603d1b85d02506402f01b7f658a4a343c55
+workflow:
+  path: workflows/run_m7_m1_count_recovery.py
+  sha256: 99a6e31d5104018a439253bc58516b8da8ed2a3875003202363a2ad6b65360d2
+results:
+  samples: 128
+  success: 68
+  qc_failed: 60
+  optimizer_failed: 0
+  model_failed: 0
+  excitation_temperature_error_exceeded: 51
+  intrinsic_gaussian_sigma_error_exceeded: 3
+  best_solution_on_boundary: 24
+  median_relative_errors:
+    - 0.07149103543562338
+    - 0.006131925546502841
+    - 0.04202142674826686
+  maximum_relative_errors:
+    - 0.9662484149094605
+    - 0.09549688292080545
+    - 1.1948619019670288
+  canonical_content_sha256: 3f74d2cf7fd42fc8a353e18e6a28926b9843e99bfcf8d134ad68f08b557d6ec9
+artifacts:
+  report:
+    path: reports/m8_ar_i_m1_count_recovery_holdout_v0.1.0/ar-i-m1-count-recovery-holdout-v0.1.0.json
+    sha256: 057db5dd662832c9e5ee3726bfc788917b4d6c06e87f2c20397148955963b32d
+  data_card:
+    path: reports/m8_ar_i_m1_count_recovery_holdout_v0.1.0/DATA_CARD.md
+    sha256: 45818169a61ba8a293d9caba9aaa45e308f4d898fdef9079713621aa881d43be
+limitations:
+  - The detector counts are synthetic and the generic instrument is uncalibrated.
+  - The restricted fast backend assumes flat response and a constant Gaussian ILSF.
+  - Excitation temperature is not electron temperature.

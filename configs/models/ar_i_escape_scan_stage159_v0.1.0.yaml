@@ -1,0 +1,7 @@
+schema_version: 1.0.0
+simulation_assumption_only: true
+beta_1s4: [0.0, 0.000001, 0.0001, 0.01, 0.1, 1.0]
+beta_1s2: [0.0, 0.000001, 0.0001, 0.01, 0.1, 1.0]
+min_endpoint_ratio_change: 0.10
+max_nuisance_ratio_factor: 1.10
+screening_is_engineering_policy_not_physical_accuracy: true

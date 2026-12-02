@@ -1,0 +1,59 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-count-recovery-mask-storage-contract-v0.1.0
+scope: unchanged M1 count recovery consuming schema-1.1 stored per-pixel detector masks
+validation_status: software_mask_consumption_contract_physics_assumptions_unreviewed
+software_version: "0.1.0"
+software_base_git_commit: 328e6dcbc4c559ef80264ad6aaf5a22bd22f88e1
+execution_state: post-baseline working tree bound by exact configuration and workflow hashes
+configuration:
+  path: configs/infer/ar_i_m1_count_recovery_mask_storage_contract_v0.1.0.yaml
+  sha256: 56346caaa1554c647a91a0edbf86d702bcc619624371970cc08fcd512572fef4
+  frozen_development_config_sha256: c8eedc620c22805e422dea1ac1479603d1b85d02506402f01b7f658a4a343c55
+workflow:
+  path: workflows/run_m7_m1_count_recovery.py
+  sha256: 967ac43f1f444bef51b1155bf408895d04f59e96eff07d4dfe4042cc054eba29
+implementation:
+  path: src/arspectwin/infer/m1_counts.py
+  sha256: 5676e59e504965981a63b8659026aac311ae94d6a4f40b661dfc50d21a907afd
+source:
+  dataset_id: ar-i-m1-mask-storage-contract-v0.1.0
+  batch_artifact_schema: "1.1.0"
+  canonical_content_sha256: 5462b64de2985228cb9240db01ae25187e6fd12ca25003c230cd787a60765648
+mask_consumption:
+  stored_per_pixel_records: 128
+  legacy_unavailable_records: 0
+  legacy_reconstruction_allowed: false
+comparison_to_legacy_recovery:
+  records: 128
+  fields_per_record: 15
+  compared_fields: 1920
+  unequal_fields: 0
+results:
+  samples: 128
+  success: 68
+  qc_failed: 60
+  optimizer_failed: 0
+  model_failed: 0
+  excitation_temperature_error_exceeded: 51
+  intrinsic_gaussian_sigma_error_exceeded: 3
+  best_solution_on_boundary: 24
+  median_relative_errors:
+    - 0.07149103543562338
+    - 0.006131925546502841
+    - 0.04202142674826686
+  maximum_relative_errors:
+    - 0.9662484149094605
+    - 0.09549688292080545
+    - 1.1948619019670288
+  canonical_content_sha256: f48b8e9e8f4f9be408eb3bab746ddde384b56e5c5faba357182ceba98430ad08
+artifacts:
+  report:
+    path: reports/m8_ar_i_m1_count_recovery_mask_storage_contract_v0.1.0/ar-i-m1-count-recovery-mask-storage-contract-v0.1.0.json
+    sha256: 59850cbad3047a14b1b5a455a8add08e928a7324bdeddd7474053e6f004be974
+  data_card:
+    path: reports/m8_ar_i_m1_count_recovery_mask_storage_contract_v0.1.0/DATA_CARD.md
+    sha256: 060d228e713d684c17a73a6ba0e3152342358b27f87cca4271af5019c0076020
+limitations:
+  - The detector counts and masks are synthetic and the generic instrument is uncalibrated.
+  - Exact replay equality does not validate nonzero bad-pixel or cosmic-ray masks experimentally.
+  - Excitation temperature is not electron temperature.

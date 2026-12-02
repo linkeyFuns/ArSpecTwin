@@ -1,0 +1,55 @@
+{
+  "file": "principle-01-en",
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 30,
+    "script_runs": 5
+  },
+  "pdf_sizes_pt": [
+    7.0,
+    9.0,
+    10.0
+  ],
+  "fonts": [
+    {
+      "name": "LPZJRI+ArialMT",
+      "embedded_bytes": 25680
+    },
+    {
+      "name": "HFIXAT+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 11404
+    },
+    {
+      "name": "WEPOKR+TimesNewRomanPSMT",
+      "embedded_bytes": 13180
+    },
+    {
+      "name": "ZRJFWE+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 7120
+    }
+  ],
+  "typography_errors": [],
+  "installed_audits": {
+    "svg": {
+      "exit_code": 0,
+      "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 26,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Electrons' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Populations' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Emission' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Detection' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Te,\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'T' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"',' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'fi' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Iul' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'μp' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'μ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Prescribed' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'distribution' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Steady CR' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Level gaps' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'and A values' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Response' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'and pixels' is 9.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "pdf_text": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 13,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+      "stderr": ""
+    },
+    "raw_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 15,\n  \"text_trace_count\": 16,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 6,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"distribution\",\n      \"other_bbox\": [\n        35.23828125,\n        87.8550033569336,\n        78.75328063964844,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Steady CR\",\n      \"other_bbox\": [\n        139.240478515625,\n        75.8550033569336,\n        182.75547790527344,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Level gaps\",\n      \"other_bbox\": [\n        243.2264862060547,\n        75.8550033569336,\n        286.75048828125,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"and A values\",\n      \"other_bbox\": [\n        239.478759765625,\n        87.8550033569336,\n        290.5086975097656,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Response\",\n      \"other_bbox\": [\n        348.73681640625,\n        75.8550033569336,\n        389.2547912597656,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"and pixels\",\n      \"other_bbox\": [\n        348.73681640625,\n        87.8550033569336,\n        389.2547912597656,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "line_trace_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 15,\n  \"text_trace_count\": 21,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Steady CR\",\n      \"text_bbox\": [\n        139.240478515625,\n        76.70161437988281,\n        286.75048828125,\n        85.70161437988281\n      ],\n      \"other_text\": \"Level gaps\",\n      \"other_bbox\": [\n        243.2264862060547,\n        75.8550033569336,\n        286.75048828125,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  }
+}

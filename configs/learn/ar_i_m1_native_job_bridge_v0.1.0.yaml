@@ -1,0 +1,7 @@
+schema_version: "1.0.0"
+bridge_id: ar-i-m1-native-job-latest-feature-bridge-v0.1.0
+training_directory: ../../reports/m1_intake_ridge_20261005_v0.1.0
+common_geometry_directory: ../../reports/m1_common_band_dataset_20261004_v0.1.0
+local_geometry_directory: ../../reports/m1_native_local_lines_20261004_v0.1.0
+expected_common_feature_count: 30
+expected_local_feature_count: 60

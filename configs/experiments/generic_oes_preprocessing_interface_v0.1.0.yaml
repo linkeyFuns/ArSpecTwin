@@ -1,0 +1,7 @@
+schema_version: "1.0.0"
+preprocessing_id: generic-oes-preprocessing-interface-v0.1.0
+review_status: software_contract_only
+dark_subtraction_enabled: true
+dark_match_requirement: same_exposure_and_detector_settings
+negative_corrected_counts_policy: retain
+uncertainty_mode: unavailable

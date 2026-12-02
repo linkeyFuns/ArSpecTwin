@@ -1,0 +1,8 @@
+# Loopback-only UI; bounded simulation assumptions, not experimental inputs.
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8769
+request_template: ar_i_m1_simulation_job_v0.1.0.yaml
+jobs_directory: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0
+library_directory: ../../reports/pre_experiment_ar_i_m1_expanded_portal_v0.1.0
+model_registry: ../learn/ar_i_m1_job_models_v0.1.0.yaml

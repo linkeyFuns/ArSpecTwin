@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+plan_id: ar-i-m1-independent-instruments-v0.1.0
+joint_design_config: ar_i_m1_independent_joint_v0.1.0.yaml
+minimum_usable_pixels: 32
+instrument_profiles:
+  - profile_id: sampling-4096
+    instrument_config: ../instruments/generic_silicon_oes_ilsf_0p10nm_4096px_v0.1.0.yaml
+  - profile_id: resolution-2048
+    instrument_config: ../instruments/generic_silicon_oes_ilsf_0p25nm_v0.1.0.yaml
+  - profile_id: narrow-8192
+    instrument_config: ../instruments/generic_silicon_oes_650_950nm_8192px_v0.1.0.yaml

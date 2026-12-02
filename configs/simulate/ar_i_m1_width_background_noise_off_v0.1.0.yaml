@@ -1,0 +1,8 @@
+# Noise-off ablation of the same CPU width-report truth.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-width-background-noise-off-v0.1.0
+scenario_id: reference-assumption
+noise_mode: "off"
+seed: 42817
+replicates_per_width: 1
+fit_replicate_index: 0

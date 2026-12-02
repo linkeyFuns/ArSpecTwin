@@ -1,0 +1,24 @@
+{
+  "status": "completed_with_scope_limits",
+  "new_diagram_review": "Four Chinese/English contact sheets cover all17new diagrams per language; ChineseG1also inspected individually",
+  "saved_figures_viewed": [
+    "reports/m1_response_factorial_report_20261008_v0.1.0/seven-case-point-statistics.png",
+    "reports/pre_experiment_ar_i_m1_ridge_baseline_v0.1.0/prediction-parity.png",
+    "reports/synthetic_m2_forward_overview_v0.1.1/m2-ablation-overview.png",
+    "reports/m2_parameter_profiles_20261024_v0.1.0/residual-heldout-18.png",
+    "reports/m2_mixing_analysis_20261027_v0.1.0/spectra.png",
+    "reports/m2_physical_scope_20261027_v0.1.0/stepwise-coverage.png"
+  ],
+  "reused_figures": "R14coupling and retained technical diagrams/images are identified saved artifacts; repeated use is not an additional independent result",
+  "notes": [
+    "SyntheticM2test heatmap explicitly labelled test-only",
+    "M1parity shows target-specific train/heldout behaviour, not measured accuracy",
+    "Profile axes and scales differ by panel",
+    "Stage diagrams show capability/handoff rather than a dated calendar"
+  ],
+  "limitations": [
+    "Contact sheets do not constitute full-resolution inspection of every glyph",
+    "No new publication certification or every-reader layout compatibility test",
+    "Source figures were preserved rather than redrawn"
+  ]
+}

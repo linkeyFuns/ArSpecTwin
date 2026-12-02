@@ -1,0 +1,3 @@
+schema_version: "1.0.0"
+base_platform_config: ar_i_m1_platform_v0.1.0.yaml
+native_browser_config: ar_i_m1_native_job_browser_v0.1.0.yaml

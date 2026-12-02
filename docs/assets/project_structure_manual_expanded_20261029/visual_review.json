@@ -1,0 +1,22 @@
+{
+  "status": "completed_with_stated_scope",
+  "scientific_figures_viewed": [
+    "m2_te2p5_forward_20261025_v0.1.1/te2p5.png",
+    "m2_te2p5_holdout_20261026_v0.1.0/distances.png",
+    "m2_parameter_profiles_20261024_v0.1.0/residual-heldout-10.png",
+    "m2_parameter_profiles_20261024_v0.1.0/compensation-heldout-10.png",
+    "m2_fixed_beta_control_20261024_v0.1.0/density-control-heldout-10.png",
+    "m2_feature_windows_20261028_v0.1.0/ranking-contributions.png"
+  ],
+  "diagram_review": "Chinese and English contact sheets; individual two-state matrix, job lifecycle, module diagram; revised Chinese/English level network, unit chain and object contracts",
+  "resolved": [
+    "inherited level-network edge labels overlapped; new edition uses separate process boxes",
+    "long chains switched to vertical orientation for document-column readability"
+  ],
+  "limitations": [
+    "contact sheets are reduced overviews, not a full-resolution inspection of every label",
+    "no assertion of compatibility with every Markdown renderer",
+    "scientific figures are unchanged saved artifacts with their own historical limitations",
+    "no new publication-style or cross-renderer certification"
+  ]
+}

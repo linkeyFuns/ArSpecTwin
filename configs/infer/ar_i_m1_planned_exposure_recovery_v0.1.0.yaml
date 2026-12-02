@@ -1,0 +1,10 @@
+schema_version: 1.0.0
+study_id: planned-exposure-recovery-stage125
+bundle_directory: ../../reports/m1_exposure_jobs_20261007_v0.1.0
+bundle_manifest_sha256: sha256:879fdaaaebafc306897d357af511c53befad67ea2f216e391abf6cdfdcc09324
+selected_plan_row_indices:
+- 0
+- 1
+endpoint_CPU_draw_index: 0
+max_nfev: 120
+max_forward_calls_per_attempt: 400

@@ -1,0 +1,19 @@
+{
+  "document_review": {
+    "equation_energy_convention": "E and Te in eV; q_e converts J/eV; Tg in K",
+    "emission_units": "volume coefficient W m^-3 sr^-1; line radiance W m^-2 sr^-1",
+    "steady_vs_equilibrium": "separated; no full energy/charge closure claimed",
+    "metastable_vs_resonance": "separated; beta assigned only selected resonance returns",
+    "inference": "local profiles; no global optimum or confidence interval claim",
+    "policy_sensitivity": "not a physical error bound"
+  },
+  "initial_figure_findings": {
+    "real_failures": [
+      "English level-label crossing",
+      "superscript/previous-line collisions"
+    ],
+    "fix": "move label below 4s line; increase two-line node height and baseline separation; keep profile and audit thresholds unchanged"
+  },
+  "historical_tests": "not rerun for document task; subsequent research slice separately reported",
+  "journal_qualification": "150mm project size; profile KNOWN constraints and original PDF records retained; not a submission certification"
+}

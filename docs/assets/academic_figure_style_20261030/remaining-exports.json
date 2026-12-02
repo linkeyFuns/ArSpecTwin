@@ -1,0 +1,98 @@
+[
+  {
+    "figure": 1,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 27,
+    "script_runs": 5
+  },
+  {
+    "figure": 1,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 30,
+    "script_runs": 5
+  },
+  {
+    "figure": 4,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 38,
+    "script_runs": 6
+  },
+  {
+    "figure": 4,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 38,
+    "script_runs": 6
+  },
+  {
+    "figure": 5,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 24,
+    "script_runs": 4
+  },
+  {
+    "figure": 5,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 24,
+    "script_runs": 4
+  },
+  {
+    "figure": 6,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 45,
+    "script_runs": 9
+  },
+  {
+    "figure": 6,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 45,
+    "script_runs": 9
+  },
+  {
+    "figure": 7,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 26,
+    "script_runs": 2
+  },
+  {
+    "figure": 7,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 26,
+    "script_runs": 2
+  },
+  {
+    "figure": 8,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 18,
+    "script_runs": 4
+  },
+  {
+    "figure": 8,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 18,
+    "script_runs": 4
+  }
+]

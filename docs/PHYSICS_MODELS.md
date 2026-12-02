@@ -1,0 +1,20 @@
+# 物理量、方程与模型边界
+
+[审查](PHYSICS_AUDIT.md) · [English](PHYSICS_MODELS.en.md)
+
+| 环节 | 方程与单位 | 适用范围 |
+|---|---|---|
+| 能级与光子能量 | ΔE = hν = hc/λᵥₐ꜀，ν 用 Hz，λ 用 m，代码中能级 eV 差乘元电荷得到 J。 | 空气波长可用于线中心。能量采用能级差或有来源的真空频率。两者在数据库舍入精度内应相容。 |
+| 粒子布居 | 柱密度 Nᵤ = ∫nᵤ ds，单位 m⁻²。均匀时 Nᵤ = nᵤL。M1 权重为 gᵤ exp[−Eᵤ/(kᴮTₑₓc)]。 | M1 仅对给定上能级集合归一化；M2 的 Tₑ 与气体温度 Tᵍ 是不同输入，不能由 M1 激发尺度直接替代。Boltzmann 权重不构成 LTE 或 Saha 平衡的证明。 |
+| CR 与 EEDF | dn/dt = Mn，闭合稳态满足 Mn=0 且 ∑nᵢ 固定。速率 k = ∫σ(E)v(E)fₑ(E)dE，fₑ 对使用的能量坐标归一化。σ 为 m²，v 为 m/s，k 为 m³/s。 | 电子过程的一阶速率 nₑk。Maxwell 是具体参考输入。外给 EEDF 需与截面阈值、积分区间和归一化单位相容。 |
+| 薄线辐亮度 | Iᵤₗ = NᵤAᵤₗ ΔE/(4π)，W m⁻² sr⁻¹。除以 ΔE 得到光子辐亮度。 | 各向同性、自发辐射、薄光学深度。相同上态的能量分支比为 A₁ν₁/(A₂ν₂)，光子分支比为 A₁/A₂。两者均为积分量。 |
+| 线型与积分 | Iλ = ∑ Iᵤₗ φλ，φλ 面积为 1，单位 m⁻¹。Gaussian FWHM = 2√(2 ln 2) σ，Lorentz FWHM = 2γ。 | σ 是标准差，γ 是 HWHM；Voigt 是两者的卷积。峰高随宽度变化，有限窗口的面积可能丢失。本征线型在仪器响应之前。 |
+| 通用仪器 | 相对响应乘源谱后做仪器线型作用，像素对谱密度积分，再乘曝光与有效转换系数，叠加暗计数。 | 当前是通用阵列假设。源谱密度、像素积分、期望计数、噪声实现及 ADC 数值分别保存。未来绝对光子计数需要收光通量及逐波长效率。 |
+
+真空波长坐标满足 λ=c/ν，ω=2πν，波数 σ̃=1/λ，单位 m⁻¹。谱密度按绝对导数变换。Iν=Iλ λ²/c，Iω=Iν/(2π)，Iσ̃=Iλ λ²；若报告每 cm⁻¹，密度再乘 100。积分需同时变换坐标顺序和边界。分箱积分代表同一物理量，不能再乘一次密度 Jacobian。空气/真空转换涉及折射率及其色散，不能直接套用真空波长的密度导数。这些是后续统一转换的物理契约。 [NIST 光谱坐标](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0) · [NIST 谱线与分支](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy)
+
+## 均匀介质传输
+
+沿一条视线、在每个固定光谱坐标上，dI/ds = j − κI。λ 坐标下 jλ 的单位为 W m⁻³ sr⁻¹ m⁻¹，κλ 为 m⁻¹。令 Iₜₕᵢₙ = jL、τ=κL，解析解为 Iₒᵤₜ = Iᵢₙ exp(−τ) + Iₜₕᵢₙ [−expm1(−τ)/τ]，方括号在 τ=0 时取 1。输出可直接接现有仪器模拟输入。当前算子适用于发射及非负吸收、沿路径均匀、无散射和频率重分布。τ 需要由外部物理或受控假设给出；程序还没有从 Ar 布居和吸收线参数统一生成 τ。CR 外给逃逸因子表示过程速率修正，不能代作这里的 τ。 [实现](../src/arspectwin/spectra/transfer.py) · [传输解析解](https://crossfield.ku.edu/8901_2019A/readings/RybickiLightman_chap1.pdf#page=7)
+
+单色仪–PMT–SR430 扫描较适合把每个中心波长视为独立放电组，按透过率、收光效率、量子效率和时间核计算每次触发后的时间分箱期望值，再按实际接受触发累积。计数率非线性、脉冲重叠、忙时与计数上限需要设备数据。逐波长重复扫描的矩阵应保留每一行的触发次数、时间零点和不确定性。 [SR430 原厂手册](https://www.thinksrs.com/downloads/pdfs/manuals/SR430m.pdf)

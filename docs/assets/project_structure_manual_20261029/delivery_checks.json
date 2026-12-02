@@ -1,0 +1,284 @@
+{
+  "date": "2026-10-29",
+  "timezone": "Asia/Shanghai",
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "status": "passed",
+  "errors": [],
+  "documents": {
+    "zh": {
+      "lines": 877,
+      "characters": 37804,
+      "local_links_checked": 116,
+      "diagrams": 8,
+      "display_equations": 14,
+      "chapters": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "anchors": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "appendix"
+      ],
+      "findings": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ]
+    },
+    "en": {
+      "lines": 877,
+      "characters": 71476,
+      "local_links_checked": 116,
+      "diagrams": 8,
+      "display_equations": 14,
+      "chapters": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "anchors": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "appendix"
+      ],
+      "findings": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ]
+    }
+  },
+  "existing_files_checked": 1681,
+  "existing_files_changed": [],
+  "bilingual_numeric_values_checked": 23,
+  "bilingual_equations_identical": true,
+  "numeric_values_recomputed_from_saved_summary": {
+    "1.999587693": "1.999587693",
+    "0.00687450": "0.00687450",
+    "0.999335029": "0.999335029",
+    "0.05423154": "0.05423154",
+    "0.764229": "0.764229",
+    "1.937898": "1.937898"
+  },
+  "diagram_check": {
+    "status": "passed",
+    "library": "https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js",
+    "library_sha256": "5a8ec91820bd55afef049068489369910e5d6ce70c8103952f27e29d3e76e8bc",
+    "engine": "installed Edge via bundled Playwright",
+    "document_upload": false,
+    "diagrams": [
+      {
+        "id": "diagram-zh-01",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1247 165",
+        "textElements": 16
+      },
+      {
+        "id": "diagram-zh-02",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 474.681640625 246",
+        "textElements": 10
+      },
+      {
+        "id": "diagram-zh-03",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1343.890625 48",
+        "textElements": 15
+      },
+      {
+        "id": "diagram-zh-04",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -17.5 1240.671875 83",
+        "textElements": 14
+      },
+      {
+        "id": "diagram-zh-05",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 591.156005859375 622",
+        "textElements": 23
+      },
+      {
+        "id": "diagram-zh-06",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-50 -10 1432.5 795",
+        "textElements": 24
+      },
+      {
+        "id": "diagram-zh-07",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 324 540",
+        "textElements": 18
+      },
+      {
+        "id": "diagram-zh-08",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1171.90625 130",
+        "textElements": 16
+      },
+      {
+        "id": "diagram-en-01",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1977.0234375 165",
+        "textElements": 16
+      },
+      {
+        "id": "diagram-en-02",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 649.69140625 246",
+        "textElements": 10
+      },
+      {
+        "id": "diagram-en-03",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1847.0703125 48",
+        "textElements": 15
+      },
+      {
+        "id": "diagram-en-04",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -17.5 1759.578125 83",
+        "textElements": 14
+      },
+      {
+        "id": "diagram-en-05",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 677.9920043945312 622",
+        "textElements": 23
+      },
+      {
+        "id": "diagram-en-06",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-50 -10 1647.5 795",
+        "textElements": 24
+      },
+      {
+        "id": "diagram-en-07",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 508.875 540",
+        "textElements": 18
+      },
+      {
+        "id": "diagram-en-08",
+        "parsed": true,
+        "rendered": true,
+        "viewBox": "-8 -8 1606.296875 130",
+        "textElements": 16
+      }
+    ],
+    "visual_inspection": "overview screenshots available; see delivery limitations"
+  },
+  "new_runtime_preflight": {
+    "status": "planned_only",
+    "working_directory": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+    "python": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\.venv-engineering-20261023\\Scripts\\python.exe",
+    "arguments": [
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "workflows.serve_m2_configured_integrated",
+      "reports/m2_archive_compatibility_20261024_v0.1.0",
+      "reports/configured_session_20261029_200920_66860585"
+    ],
+    "scientific_execution_requested": false,
+    "configured_page": "/configured/index.zh.html"
+  },
+  "new_scientific_solves": 0,
+  "new_spectrum_forwards": 0,
+  "new_rate_averages": 0,
+  "pytest_run_this_task": false,
+  "full_suite_run_this_task": false,
+  "complete_platform_started_this_task": false,
+  "review": {
+    "correctness": "current implementation, arrays, units and scope checked",
+    "readability": "ordered learning route, tables, eight diagrams and two saved plots per language",
+    "architecture": "documented without altering production or adding runtime layers",
+    "security": "no raw restricted-array redistribution; no external publication",
+    "performance": "saved results admitted once; no new scientific compute"
+  },
+  "commands": [
+    "python -B -X utf8 docs/assets/project_structure_manual_20261029/inspect_project.py",
+    ".\\Start-ArSpecTwin-Configured.ps1 -CheckOnly",
+    "node docs/assets/project_structure_manual_20261029/render_diagrams.cjs",
+    "python -B -X utf8 docs/assets/project_structure_manual_20261029/check_manual.py"
+  ],
+  "external_references": {
+    "read": [
+      "https://physics.nist.gov/Pubs/AtSpec/node17.html",
+      "https://physics.nist.gov/Pubs/AtSpec/node20.html",
+      "https://www.bolsig.laplace.univ-tlse.fr/",
+      "https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.voigt_profile.html"
+    ],
+    "failed": [
+      {
+        "url": "https://us.lxcat.net/instructions/how_reference.php",
+        "error": "web fetch timeout"
+      }
+    ]
+  },
+  "document_file_sha256": {
+    "zh": "b6c043fb53355186454cf3803940f11da76436b76e7e90a7aee29aeb0f673de5",
+    "en": "a8f410215749fba74a8f78dcdd86feb717f9113fca4d924b6f4ac21df92619d3"
+  }
+}

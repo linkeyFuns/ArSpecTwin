@@ -1,0 +1,6 @@
+flowchart TB
+  F["f_u: dimensionless"] --> N["Times nAr: per cubic metre"]
+  N --> C["Times L: per square metre"]
+  C --> R["Times A and photon energy / 4pi"]
+  R --> I["Integrated line radiance"] --> S["Normalized profile: per metre density"]
+  S --> P["Response / spread / pixel integral"] --> K["Exposure and conversion: counts"]

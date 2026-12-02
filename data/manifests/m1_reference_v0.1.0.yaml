@@ -1,0 +1,38 @@
+schema_version: "1.0.0"
+artifact_id: m1-reference-v0.1.0
+scope: deterministic simulation assumptions; not an experimental accuracy claim
+software_version: "0.1.0"
+atomic_snapshot:
+  id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+line_selection:
+  id: ar-i-m0-12-lines-v0.1.0
+  review_status: provisional_machine_parsed_pending_human_review
+instrument:
+  id: generic-silicon-oes-v1
+  config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+assumptions:
+  excitation_temperature_eV: 1.5
+  total_upper_column_density_m2: 1.0e10
+  intrinsic_gaussian_sigma_nm: 0.02
+  intrinsic_lorentz_hwhm_nm: 0.0
+  stochastic_detector: false
+results:
+  maximum_expected_counts: 9170.24
+  saturated_pixel_count: 0
+  bad_pixel_count: 0
+artifacts:
+  arrays:
+    path: data/processed/m1_reference_v0.1.0.npz
+    sha256: 9a0fa14251b0684e02b2600e76cfe6673d824780320895f841f6392dfb8fb8a3
+    tracked_in_release: false
+  metadata:
+    path: data/processed/m1_reference_v0.1.0.json
+    sha256: 651687f70c5c952187657936622553560973e388b952fa5c7ba9c0624b3d1efe
+    tracked_in_release: false
+  report:
+    path: reports/m1_reference_v0.1.0.md
+    sha256: 951f6452e34e7e52abdc99b00f221e8e65c43f84d8a3ddfea54a15cfe64ed039
+  figure:
+    path: reports/figures/m1_reference_counts_v0.1.0.png
+    sha256: 0b46b1ba74bd33f97d2d2a9120952b1815310e29bc8708db806cd3c4386411b0

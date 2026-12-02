@@ -1,0 +1,9 @@
+schema_version: "1.0.0"
+study_id: velocity-exposure-design-stage121
+parent_noise_directory: ../../reports/m1_velocity_noise_20261005_v0.1.0
+# Independent single exposures, not averaging repeat readouts. 1 s is a saturation control.
+exposures_s: [0.2, 0.5, 1.0]
+noise_mode: shot_read
+endpoint_CPU_exposure_s: 0.5
+max_nfev: 120
+max_forward_calls_per_attempt: 400

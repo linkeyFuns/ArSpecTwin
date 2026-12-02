@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArSpecTwin — Four-axis saved scan comparison</title>
+  <link rel="stylesheet" href="comparison.css"><script src="comparison.js" defer></script>
+</head>
+<body>
+<header><div><p class="eyebrow">ArSpecTwin · CPU M1 · SAVED RESULTS</p><h1 data-text="title"></h1>
+  <p data-text="intro"></p></div><nav><a id="language-link"></a><a id="workbench-link" data-text="workbench"></a></nav></header>
+<main>
+  <section class="controls">
+    <p id="status" role="status" aria-live="polite" data-text="loading"></p>
+    <div class="selectors">
+      <label><span data-text="line"></span><select id="line" disabled></select></label>
+      <label><span data-text="scale"></span><select id="scale"><option value="rate" data-text="rate"></option><option value="counts" data-text="counts"></option></select></label>
+      <label><span data-text="window"></span><select id="window"><option value="focus" data-text="focus"></option><option value="overview" data-text="overview"></option></select></label>
+    </div>
+    <p class="note" data-text="meaning"></p><p class="note" id="context"></p>
+    <div class="links"><a href="scan-comparison.png" data-text="figure"></a><a href="window-response.csv" data-text="csv"></a><a id="report-link" data-text="report"></a><a href="scan-comparison.manifest.json" data-text="manifest"></a></div>
+    <p id="error" role="alert"></p>
+  </section>
+  <div id="cards" class="cards"></div>
+  <section><h2 data-text="limits-title"></h2><p data-text="limits"></p><p class="note" data-text="width-limits"></p></section>
+</main>
+<footer data-text="footer"></footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+truth_set_id: ar-i-m1-width-truth-handoff-rebuilt-v0.1.0
+figure_scenario_id: reference-assumption
+truths:
+  ilsf_0p09:
+    path: ../../reports/pre_experiment_ar_i_m1_width_truth_source_recipe_run_v0.1.0/ilsf_0p09/source
+    manifest_sha256: sha256:bd3e27951b75c4f0307e2805245d3fd1dbd7337dfd1400a4bd8386c19d0a178e
+    expected_ilsf_fwhm_m: 9.0e-11
+  ilsf_0p11:
+    path: ../../reports/pre_experiment_ar_i_m1_width_truth_source_recipe_run_v0.1.0/ilsf_0p11/source
+    manifest_sha256: sha256:9f4651555ebb238c13b56a1ea3feb70a96274d17f70cd435c1151169d3afc05a
+    expected_ilsf_fwhm_m: 1.1e-10

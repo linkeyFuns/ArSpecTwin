@@ -1,0 +1,34 @@
+[
+  {
+    "figure": 2,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 9,
+    "script_runs": 0
+  },
+  {
+    "figure": 2,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 10,
+    "script_runs": 0
+  },
+  {
+    "figure": 3,
+    "language": "zh",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 59,
+    "script_runs": 15
+  },
+  {
+    "figure": 3,
+    "language": "en",
+    "status": "passed",
+    "errors": [],
+    "text_objects": 59,
+    "script_runs": 15
+  }
+]

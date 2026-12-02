@@ -1,0 +1,13 @@
+schema_version: "1.0.0"
+datasets:
+  - source: LXCat
+    status: local_raw_snapshot_downloaded_not_bundled
+    redistribution_allowed: false
+    commercial_use_allowed: false
+    contributor_database: Puech
+    candidates:
+      selected_single_source_baseline: Puech Ar complete set
+      independent_sensitivity_alternative: NGFSRDW Ar
+    selection_status: M2a_single_source_baseline_downloaded_mapping_pending_human_review
+    raw_sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
+    policy_url: https://us.lxcat.net/instructions/how_reference.php

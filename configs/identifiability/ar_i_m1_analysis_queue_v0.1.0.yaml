@@ -1,0 +1,13 @@
+schema_version: "1.0.0"
+queue_id: ar-i-m1-saved-two-group-queue-v0.1.0
+# Distinct saved validation groups, declared by identity rather than fit/truth ranking.
+groups:
+  - alias: validation-421acbf4
+    saved_paths_directory: ../../reports/m1_weak_direction_paths_20261004_v0.1.0
+  - alias: validation-dd5ce2d4
+    saved_bundle_directory: ../../reports/m1_analysis_pipeline_20261005_v0.1.0
+budget:
+  maximum_new_cpu_propagations: 0
+  maximum_new_optimizer_attempts: 0
+  maximum_analysis_prediction_evaluations: 0
+execution_policy: sequential_continue_independent_no_retry

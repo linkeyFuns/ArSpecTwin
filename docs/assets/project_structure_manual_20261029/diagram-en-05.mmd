@@ -1,0 +1,11 @@
+flowchart TD
+  U["Entry points / workflows"] --> V["Configuration and source admission"]
+  V --> K["kinetics"] --> S["simulate + spectra"] --> I["instrument"]
+  I --> R["Result files"] --> A["infer + identifiability"]
+  R --> P["platform readers / downloads"]
+  P --> J["Job queue"] --> U
+  D["atomic + schemas"] --> K
+  D --> S
+  R --> L["datasets + learn"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class U,V,K,S,I,R,A,P,J,D,L done;

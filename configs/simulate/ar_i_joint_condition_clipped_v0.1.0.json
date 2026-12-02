@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "temperature_eV": 2.5,
+  "electron_density_m3": 2e+16,
+  "beta_1s4": 0.02,
+  "beta_1s2": 0.2,
+  "onset_policy": "clipped_table"
+}

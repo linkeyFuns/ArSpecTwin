@@ -1,0 +1,6 @@
+schema_version: 1.0.0
+simulation_assumption_only: true
+# Explicit optically thin escape reference, not inferred optical depth.
+escape_factors:
+  ar-i-level-47becb4d3762: 1.0
+  ar-i-level-f4ac4537279e: 1.0

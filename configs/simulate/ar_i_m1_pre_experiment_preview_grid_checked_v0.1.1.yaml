@@ -1,0 +1,16 @@
+# 明确的 Ar I M1 参考模拟假设；本配置只用于数值网格检查。
+schema_version: "1.0.0"
+preview_id: ar-i-m1-pre-experiment-preview-grid-checked-v0.1.1
+validation_status: simulation_assumptions_unreviewed
+source_wavelength_min_nm: 200.0
+source_wavelength_max_nm: 1100.0
+source_grid_points: 45001
+grid_convergence_relative_tolerance: 1.0e-3
+max_grid_refinements: 1
+plot_wavelength_min_nm: 650.0
+plot_wavelength_max_nm: 950.0
+excitation_temperature_eV: 1.5
+total_upper_column_density_m2: 1.0e10
+intrinsic_gaussian_sigma_m: 2.0e-11
+intrinsic_lorentz_hwhm_m: 0.0
+max_ilsf_truncated_mass_fraction: 1.0e-3

@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "temperature_eV": 2.5,
+  "electron_density_m3": 20000000000000000.0,
+  "beta_1s4": 0.02,
+  "beta_1s2": 0.1,
+  "onset_policy": "zero_onset"
+}

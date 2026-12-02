@@ -1,0 +1,10 @@
+# Simulation-only relative-response tilt, not a measured calibration uncertainty.
+# Positive tilt: response at short-wave endpoint = 1-tilt; long-wave = 1+tilt.
+schema_version: "1.0.0"
+case_id: ar-i-m1-response-tilt-mismatch-v0.1.0
+fit_replicate_indices: [0, 1, 2, 3, 4, 5, 6, 7]
+alternative_arms:
+  - arm: short_wave_high
+    response_tilt_fraction: -0.2
+  - arm: long_wave_high
+    response_tilt_fraction: 0.2

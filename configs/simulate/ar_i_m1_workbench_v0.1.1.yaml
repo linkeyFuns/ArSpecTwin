@@ -1,0 +1,21 @@
+# Multi-instrument simulation entry; original science artifacts remain unchanged.
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8769
+request_template: ar_i_m1_simulation_job_v0.1.0.yaml
+jobs_directory: ../../reports/pre_experiment_ar_i_m1_workbench_jobs_v0.1.0
+library_directory: ../../reports/pre_experiment_ar_i_m1_expanded_portal_v0.1.0
+model_registry: ../learn/ar_i_m1_job_models_v0.1.0.yaml
+instrument_profiles:
+  - profile_id: sampling-4096
+    label_zh: "全波段 · 4096 像素 · ILSF 0.10 nm"
+    label_en: "Full band · 4096 pixels · ILSF 0.10 nm"
+    workbench_config: ar_i_m1_workbench_sampling4096_v0.1.0.yaml
+  - profile_id: resolution-2048
+    label_zh: "全波段 · 2048 像素 · ILSF 0.25 nm"
+    label_en: "Full band · 2048 pixels · ILSF 0.25 nm"
+    workbench_config: ar_i_m1_workbench_resolution2048_v0.1.0.yaml
+  - profile_id: narrow-8192
+    label_zh: "650–950 nm · 8192 像素 · ILSF 0.10 nm"
+    label_en: "650–950 nm · 8192 pixels · ILSF 0.10 nm"
+    workbench_config: ar_i_m1_workbench_narrow8192_v0.1.0.yaml

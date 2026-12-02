@@ -1,0 +1,5 @@
+schema_version: 1.0.0
+training_directory: ../../reports/m1_intake_ridge_20261005_v0.1.0
+expected_observation_count: 192
+expected_model_count: 6
+port: 8768

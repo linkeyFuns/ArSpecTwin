@@ -1,0 +1,91 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-count-recovery-v0.1.0
+scope: stochastic generic-instrument M1 count recovery; not calibrated or experimental validation
+validation_status: software_tested_physics_assumptions_unreviewed
+software_version: "0.1.0"
+git_commit: unavailable_untracked_prototype
+configuration:
+  path: configs/infer/ar_i_m1_count_recovery_v0.1.0.yaml
+  sha256: c8eedc620c22805e422dea1ac1479603d1b85d02506402f01b7f658a4a343c55
+workflows:
+  recovery:
+    path: workflows/run_m7_m1_count_recovery.py
+    sha256: 43d30ee8ee46af6986802a30ad12440b85b80ed4bea71f8fc9ca23fb41aeff07
+  inspection:
+    path: workflows/plot_m7_m1_count_recovery.py
+    sha256: 69b687ba6f1c5216391cb1421b26a882a08c51a6d29eb83c48815d28ae55da15
+inputs:
+  source_dataset_id: ar-i-m1-debug-assumption-v0.1.0
+  source_dataset_content_sha256: 294ea849a483bf0afd9081bcae97781e04ba43eee25b8264cadb4ae235c5fa45
+  source_dataset_manifest_sha256: a1ec09e1f547ec9df9a9065b16fd702884114cb8fcac95874762d00869b6b8aa
+  source_dataset_arrays_sha256: 15c1351ef2b2cd86a7c1a39e7dc813e877867e83c1d28e5d5ca6cfe236620ca0
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_model_id: generic-silicon-oes-v1
+  instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+method:
+  estimator: eight-start weighted least squares
+  fitted_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+    - intrinsic_gaussian_sigma_m
+  parameter_transform: natural_log
+  uncertainty_model: plug-in shot plus read plus uniform ADC quantization
+  saturated_pixel_handling: mask counts at full well
+  line_window_half_width_m: 1.5e-9
+backend_agreement:
+  cpu_golden_grid_points: 45001
+  required_maximum_relative_l2_error: 1.0e-3
+  observed_maximum_relative_l2_error: 5.309885897510818e-4
+  required_maximum_active_pixel_relative_error: 7.0e-3
+  observed_maximum_active_pixel_relative_error: 6.438544793792088e-3
+process_switches:
+  integrated_optically_thin_line_emission: true
+  intrinsic_gaussian_line_profile: true
+  constant_gaussian_ilsf: true
+  flat_instrument_response: true
+  detector_noise_in_observation: true
+  adc_quantization_in_observation: true
+  saturation_masking: true
+  bad_pixel_masking: true
+  detector_nonlinearity: false
+  cosmic_ray_masking: false
+results:
+  samples: 128
+  success: 64
+  qc_failed: 64
+  optimizer_failed: 0
+  model_failed: 0
+  preserved_source_qc_failures: 5
+  excitation_temperature_error_exceeded: 51
+  total_upper_column_density_error_exceeded: 1
+  intrinsic_gaussian_sigma_error_exceeded: 4
+  best_solution_on_boundary: 33
+  inconsistent_multistart_solutions: 0
+  median_relative_errors:
+    - 0.05436124691309227
+    - 0.005914073506662634
+    - 0.05681796948550501
+  maximum_relative_errors: [0.794621178693376, 0.11275982095677621, 0.9115891010022275]
+  canonical_content_sha256: 09ca978adf97156f046b91879a7f614006c912b695a1f08d9bc671e6cedda0dc
+artifacts:
+  report:
+    path: reports/m7_ar_i_m1_count_recovery_v0.1.0/ar-i-m1-count-recovery-v0.1.0.json
+    sha256: f55a1e76b84e88d06f94a9e3653b0476db557bc3f2a39d75ede43039585f5b0a
+  data_card:
+    path: reports/m7_ar_i_m1_count_recovery_v0.1.0/DATA_CARD.md
+    sha256: 69c14889aabe4cfe2be00c431a5ecdac9801d990d2e706ceda391660c2551f02
+  inspection_report:
+    path: reports/m7_ar_i_m1_count_recovery_v0.1.0/INSPECTION.md
+    sha256: f7f16bf5ee39582a4390cdfaf80a9708d4b174f708f8bf0dbd57793b00c62650
+  inspection_figure:
+    path: reports/m7_ar_i_m1_count_recovery_v0.1.0/m1_count_recovery_inspection_v0.1.0.png
+    sha256: 087704d5b6ca37fc03646b011c5959696f22b24061f98c3b673bb01ab86ad7a4
+limitations:
+  - The detector data are synthetic and use uncalibrated generic instrument assumptions.
+  - The fast backend supports only flat response, constant Gaussian ILSF, and zero nonlinearity.
+  - The M6 NPZ does not store per-pixel masks; saturation is reconstructed from full-well counts.
+  - Intrinsic widths are narrower than the assumed ILSF and are weakly identifiable at low signal.
+  - Excitation temperature is not electron temperature.

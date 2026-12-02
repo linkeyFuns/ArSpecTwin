@@ -1,0 +1,25 @@
+# Hypothetical ILSF mismatch truth variant, not a measured calibration.
+schema_version: "1.0.0"
+model_id: generic-silicon-oes-ilsf-0p09nm-8192px-v0.1.0
+simulation_assumption_only: true
+assumption_notes:
+  - Only the assumed Gaussian ILSF FWHM changes from 0.10 to 0.09 nm against the 8192-pixel nominal model.
+  - All response, exposure, geometry and detector electronics remain the same synthetic assumptions.
+wavelength_medium: air
+wavelength_min_nm: 200.0
+wavelength_max_nm: 1100.0
+pixel_count: 8192
+curve_out_of_bounds_policy: error
+ilsf_wavelength_nm: [200.0, 650.0, 1100.0]
+ilsf_fwhm_nm: [0.09, 0.09, 0.09]
+ilsf_lorentz_fraction: [0.0, 0.0, 0.0]
+response_wavelength_nm: [200.0, 1100.0]
+relative_response: [1.0, 1.0]
+exposure_s: 0.1
+conversion_counts_m2_sr_per_joule: 1.0e8
+dark_rate_counts_s: 0.1
+read_noise_std_counts: 3.0
+full_well_counts: 65535.0
+adc_bits: 16
+nonlinearity_curvature: 0.0
+bad_pixel_indices: []

@@ -1,0 +1,14 @@
+{
+  "reviewed": true,
+  "images": [
+    "contact-zh.png",
+    "contact-en.png",
+    "figures/principle-02-zh.png",
+    "figures/principle-03-zh.png"
+  ],
+  "scope": "all 16 final figures in two contact sheets; individual energy/unit diagrams also opened",
+  "findings_after_repair": "No visible clipping, crossed level labels or superscript/previous-line collisions; Chinese, Greek and minus glyphs readable.",
+  "initial_failures_retained": "figure_qa_attempt1.json",
+  "negative_control_expected_exit": 1,
+  "limits": "Not journal submission certification; 150mm project width and profile KNOWN records retained."
+}

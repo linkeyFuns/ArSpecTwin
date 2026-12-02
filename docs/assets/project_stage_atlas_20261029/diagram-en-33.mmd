@@ -1,0 +1,6 @@
+flowchart TB
+  A["Read fixed Te / exposure / policy"] --> B["Original SSE: actual difference"]
+  B --> C["Subtract stated minimum"]
+  C --> D["Inspect compensation and bounds"]
+  D --> E["Finite-domain distinguishability"]
+  E --> F["No automatic confidence or uniqueness"]

@@ -1,0 +1,42 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m2-physical-input-review-v0.1.0
+scope: machine-generated evidence packet for identified human review of M2 physical inputs
+validation_status: machine_verified_pending_human_review
+software_version: "0.1.0"
+software_base_git_commit: f234c1d100d4b828b7146fdc1c93a626b4cf5621
+execution_state: post-readiness-gate working tree bound by exact workflow and implementation hashes
+workflow:
+  path: workflows/build_m9_physical_input_review.py
+  sha256: 4292214e767a64fe1f0d0282e97b7c090f6ca39b75e34b6096a1c0291b7f2a04
+implementation:
+  path: src/arspectwin/review/physical_inputs.py
+  sha256: 6cda4e393550293def36d7aa869209066f443daa8ede8e00f73262c4ad1973af
+inputs:
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  cr_topology_sha256: 1c7482fd3fb182e82a45c328faec99a0e63dbf231ce818cc73c3305e13abf0ac
+  lxcat_cross_sections_sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
+machine_results:
+  status: pending_human_review
+  selected_lines: 12
+  topology_states: 15
+  process_controls: 8
+  mapped_ground_to_4s: 4
+  mapped_ground_to_4p: 10
+  checklist_items: 8
+  canonical_content_sha256: fbc916f08cad47139889aa3a900e137c2566bf6dc13d00807691513f03cc542d
+artifacts:
+  packet:
+    path: reports/m9_ar_i_m2_physical_input_review_v0.1.0/ar-i-m2-physical-input-review-v0.1.0.json
+    sha256: aef06bfd8ecb014f4d921f02c473794d23c09a47aecd96a5fc0021433d990231
+  inspection_report:
+    path: reports/m9_ar_i_m2_physical_input_review_v0.1.0/INSPECTION.md
+    sha256: 2740f46da2ca12e078db4b893b7f5cd0a397bf57c421ee2df56f4b517448b241
+human_review:
+  decision_file: not_created
+  overall_decision: not_evaluated
+limitations:
+  - No restricted LXCat energy-grid or cross-section arrays are included in the packet.
+  - No reviewed 4s-to-4p stepwise source is supplied; its process switch remains disabled.
+  - Machine consistency does not validate atomic suitability, data rights, rates, calibration,
+    experimental trends, or the M2/G2 scientific gate.

@@ -1,0 +1,7 @@
+# Inherit partitions and selector from the saved joint-generation contract.
+# This exports observations, not inverse estimates or a trained model.
+schema_version: "1.1.0"
+dataset_id: ar-i-m1-joint-learning-interface-v0.1.0
+source_joint_directory: ../../reports/pre_experiment_ar_i_m1_joint_design_v0.1.1
+include_noise_off: false
+minimum_usable_pixels: 32

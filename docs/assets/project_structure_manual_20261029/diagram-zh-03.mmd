@@ -1,0 +1,7 @@
+flowchart LR
+  A["整线辐亮度"] --> B["归一化本征线形"] --> C["乘响应 R"]
+  C --> D["仪器线扩散 K"] --> E["像素边界积分"]
+  E --> F["曝光与换算加暗信号"] --> G["线性期望计数"]
+  G --> H["可选随机采样与电子学"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class A,B,C,D,E,F,G,H done;

@@ -1,0 +1,56 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m1-line-recovery-v0.1.0
+scope: exact integrated-line M1 multi-start WLS software closure; not instrument or experimental validation
+validation_status: software_tested_physics_assumptions_unreviewed
+software_version: "0.1.0"
+git_commit: unavailable_untracked_prototype
+configuration:
+  path: configs/infer/ar_i_m1_line_recovery_v0.1.0.yaml
+  sha256: 14ab385685e6f606305138c6a8b4ef0e87f8890a9df5a5932788b142c8efb4f8
+workflow:
+  path: workflows/run_m7_m1_line_recovery.py
+  sha256: 50eaa7c2bb83c873bbb7b28147a4098efe40057f97ce4c55a8c3208dff0b72a6
+inputs:
+  source_dataset_id: ar-i-m1-debug-assumption-v0.1.0
+  source_dataset_content_sha256: 294ea849a483bf0afd9081bcae97781e04ba43eee25b8264cadb4ae235c5fa45
+  source_dataset_manifest_sha256: a1ec09e1f547ec9df9a9065b16fd702884114cb8fcac95874762d00869b6b8aa
+  atomic_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection_id: ar-i-m0-12-lines-v0.1.0
+  line_selection_sha256: b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+method:
+  estimator: multi-start weighted least squares
+  fitted_parameters:
+    - excitation_temperature_eV
+    - total_upper_column_density_m2
+  parameter_transform: natural_log
+  initial_points: 5
+  line_count: 12
+  noise_mode: none
+  relative_standard_deviation_for_weighting: 0.01
+  relative_solution_tolerance_in_log_space: 1.0e-5
+process_switches:
+  integrated_optically_thin_line_emission: true
+  line_profile: false
+  instrument_response: false
+  detector_noise: false
+results:
+  samples: 128
+  successful_recoveries: 128
+  optimizer_failures: 0
+  preserved_source_qc_failures: 5
+  maximum_relative_excitation_temperature_error: 2.9226442930527404e-13
+  maximum_relative_total_upper_column_density_error: 7.099800420051378e-15
+  canonical_content_sha256: c59a0878eff2f7a163cfca63fdbfdacded9c7f6c56b2e461ee2364c100af7794
+artifacts:
+  report:
+    path: reports/m7_ar_i_m1_line_recovery_v0.1.0/ar-i-m1-line-recovery-v0.1.0.json
+    sha256: 89fc0cd87acfbd7b3cea9b43955d8c6353f98ebced78eec097cbc7c37fe3b850
+  data_card:
+    path: reports/m7_ar_i_m1_line_recovery_v0.1.0/DATA_CARD.md
+    sha256: f5a8889cbb0122c9aaf25636d1743b5cc7500364a85336f68bb6a6bc2b5b4967
+limitations:
+  - The observations are exact model-generated integrated line radiances with no random noise.
+  - Line profile, blending, instrument response, detector effects, and calibration uncertainty are disabled.
+  - Excitation temperature is not electron temperature.
+  - Recovery on detector counts and experimental spectra remains untested.

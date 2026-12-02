@@ -1,0 +1,3 @@
+schema_version: "1.0.0"
+recovery_platform_config: ar_i_m1_recovery_platform_v0.1.0.yaml
+archive_config: ar_i_m1_session_archive_v0.1.0.yaml

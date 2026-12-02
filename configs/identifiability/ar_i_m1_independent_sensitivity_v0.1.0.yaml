@@ -1,0 +1,7 @@
+schema_version: "1.0.0"
+study_id: ar-i-m1-independent-sensitivity-v0.1.0
+comparison_directory: ../../reports/m1_validation_followup_20261005_v0.1.0/comparison
+support_steps: [0.001, 0.0005]
+maximum_relative_column_change: 0.001
+svd_relative_rank_tolerance: 1.0e-8
+active_bound_coordinate_tolerance: 1.0e-7

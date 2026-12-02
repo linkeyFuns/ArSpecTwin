@@ -1,0 +1,37 @@
+{
+  "checked_date": "2026-10-30",
+  "primary_sources": [
+    {
+      "url": "https://physics.nist.gov/Pubs/AtSpec/node17.html",
+      "read": true,
+      "supports": "transition probability, selection rules and optically thin radiance"
+    },
+    {
+      "url": "https://physics.nist.gov/Pubs/AtSpec/node20.html",
+      "read": true,
+      "supports": "Doppler and pressure broadening; emitter temperature"
+    },
+    {
+      "url": "https://physics.nist.gov/PhysRefData/ASD/LIBS/libs-form.html",
+      "read": true,
+      "supports": "Saha-Boltzmann LTE assumptions"
+    },
+    {
+      "url": "https://www.bolsig.laplace.univ-tlse.fr/",
+      "read": true,
+      "supports": "Boltzmann solver assumptions; not run by current node"
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.voigt_profile.html",
+      "read": true,
+      "supports": "Voigt convolution definition, sigma and gamma"
+    },
+    {
+      "url": "https://doi.org/10.1063/1.4905611",
+      "read": "publisher-indexed state-classification passage only",
+      "full_text_error": "HTTP 500 non-retryable redirect",
+      "supports": "Paschen metastable/resonance classification; no numerical rate input"
+    }
+  ],
+  "new_rate_data": false
+}

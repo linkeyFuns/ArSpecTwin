@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8770
+workbench_port: 8769
+# Explicit allowlist. The browser never submits, repairs or discovers simulation jobs.
+datasets:
+  - alias: m1-native-development
+    directory: ../../reports/m1_instrument_dataset_20261004_v0.1.0

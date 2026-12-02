@@ -1,0 +1,6 @@
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8771
+request_template: ../simulate/ar_i_m1_simulation_job_v0.1.0.yaml
+jobs_directory: ../../reports/m1_platform_jobs_v0.1.0/sampling4096
+simulation_instrument: ../instruments/generic_silicon_oes_ilsf_0p10nm_4096px_v0.1.0.yaml

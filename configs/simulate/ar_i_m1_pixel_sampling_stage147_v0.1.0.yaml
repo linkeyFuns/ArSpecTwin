@@ -1,0 +1,11 @@
+schema_version: 1.0.0
+study_id: fixed-ilsf-native-density-phase-stage147
+parent_directory: ../../reports/m1_velocity_instrument_scan_20261008_v0.1.2
+parent_inputs_sha256: sha256:60ba0aa83783ce1e409f6aa2ffb784f2a5280c6358519696d9791de2bdc7e73b
+parent_state_sha256: sha256:85332672e26eafaff07e51f939b9d95af05fd5a577483ae0c73159689d7d3fbb
+point_indices: [2, 3]
+pixel_counts: [2048, 4096, 8192, 16384]
+phase_fractions: [0.0, 0.25, 0.5, 0.75]
+ilsf_fwhm_nm: 0.10
+CPU_point_indices: [2]
+CPU_phase_fractions: [0.0, 0.5]

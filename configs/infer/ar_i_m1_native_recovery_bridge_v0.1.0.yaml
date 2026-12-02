@@ -1,0 +1,7 @@
+schema_version: "1.0.0"
+bridge_id: ar-i-m1-native-recovery-bridge-v0.1.0
+native_bridge_config: ../learn/ar_i_m1_native_job_bridge_v0.1.0.yaml
+recovery_presets:
+  sampling-4096: ar_i_m1_observation_task_sampling_v0.1.0.yaml
+  resolution-2048: ar_i_m1_observation_task_resolution_v0.1.0.yaml
+  narrow-8192: ar_i_m1_observation_task_narrow_v0.1.0.yaml

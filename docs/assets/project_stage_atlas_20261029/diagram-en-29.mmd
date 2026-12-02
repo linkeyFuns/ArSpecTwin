@@ -1,0 +1,6 @@
+flowchart TB
+  A["NonintegerNodeConfig: coordinates"] --> B["TemperatureRateSelection: exact rates"]
+  B --> C["RateSystem: M / source / state_ids"]
+  C --> D["PopulationSolution: values and diagnostics"]
+  D --> F["PopulationSpectrumResult: source / lines / observation"]
+  E["PopulationSpectrumRequest: emission and instrument assumptions"] --> F

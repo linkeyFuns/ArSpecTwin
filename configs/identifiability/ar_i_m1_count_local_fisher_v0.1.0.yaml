@@ -1,0 +1,28 @@
+schema_version: 1.0.0
+diagnostic_id: ar-i-m1-count-local-fisher-v0.1.0
+purpose: >-
+  Evaluate whether local count-space Fisher diagnostics can flag unreliable excitation-temperature
+  recovery without using truth in the decision rule.
+validation_status: retrospective_same_dataset_software_diagnostic
+source_recovery_report: reports/m7_ar_i_m1_count_recovery_v0.1.0/ar-i-m1-count-recovery-v0.1.0.json
+source_dataset_arrays: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.npz
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+instrument: configs/instruments/generic_silicon_oes_v1.yaml
+finite_difference:
+  relative_step_in_log_parameter_space: 1.0e-5
+  svd_relative_rank_threshold: 1.0e-10
+decision_rule:
+  required_numerical_rank: 3
+  maximum_predicted_standard_deviation_ln_excitation_temperature: 0.1
+  reject_best_solution_on_boundary: true
+retrospective_evaluation:
+  maximum_acceptable_relative_excitation_temperature_error: 0.1
+process_switches:
+  use_three_parameter_count_model: true
+  use_observed_count_uncertainty_weights: true
+  use_local_linearization: true
+  use_truth_in_decision_rule: false
+ablation_path: >-
+  Repeat for the known-width two-parameter model, alternative line subsets, and independent
+  simulation seeds. Do not promote a threshold until it is evaluated out of sample.

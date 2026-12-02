@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+study_id: ar-i-m1-frozen-learning-physics-diagnostics-v0.1.0
+learning_directory: ../../reports/m1_intake_ridge_20261005_v0.1.0
+physical_export_directory: ../../reports/m1_saved_analysis_export_20261005_v0.1.0
+expected_learning_row_count: 192
+expected_learning_arm_count: 6
+expected_physical_fit_count: 24
+split_policy: saved_validation_only
+identity_policy: exact_native_observation_and_instrument
+label_policy: frozen_source_simulation_truth_diagnostic_only
+score_policy: common_complete_observations_equal_physical_groups
+headline_targets: [0, 1, 2, 3]

@@ -1,0 +1,77 @@
+schema_version: "1.0.0"
+gate_id: ar-i-m2-g2-readiness-v0.1.0
+purpose: >-
+  Audit whether the Ar I reduced-CR model has reviewed physical inputs, an approved experimental
+  intake, and a frozen trend-evaluation plan before any G2 comparison is attempted.
+evaluation_policy: readiness_only_no_automatic_scientific_pass
+requirements:
+  - requirement_id: atomic_snapshot_identity
+    purpose: Parse and bind the exact local NIST ASD atomic snapshot used by the topology.
+    path: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+    expected_sha256: sha256:5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+    semantic_validator: atomic_snapshot
+    approval_field: null
+    accepted_approval_values: []
+  - requirement_id: atomic_snapshot_human_review
+    purpose: Require human review of the machine-parsed atomic snapshot and selection boundary.
+    path: data/manifests/ar_i_4p4s_650_950_v0.1.0.yaml
+    expected_sha256: sha256:ed65a22d204d526668f97680f894e19bde68bf6f864a24933793cdf12871b8bb
+    semantic_validator: yaml_mapping
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: line_selection_human_review
+    purpose: Require human review of selected Ar I lines and wavelength-medium conventions.
+    path: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+    expected_sha256: sha256:b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+    semantic_validator: line_selection
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: reduced_cr_topology_human_review
+    purpose: Require human review of the 15-state topology and every enabled process group.
+    path: configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml
+    expected_sha256: sha256:1c7482fd3fb182e82a45c328faec99a0e63dbf231ce818cc73c3305e13abf0ac
+    semantic_validator: cr_topology
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: collision_source_and_mapping_human_review
+    purpose: Require source, rights, completeness, and state-mapping review for the LXCat input.
+    path: data/manifests/lxcat_puech_ar_complete_20260911.yaml
+    expected_sha256: sha256:ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b
+    semantic_validator: yaml_mapping
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: electron_impact_rate_snapshot
+    purpose: Require an externally generated, validated BOLSIG+ rate-coefficient snapshot.
+    path: null
+    expected_sha256: null
+    semantic_validator: rate_snapshot
+    approval_field: null
+    accepted_approval_values: []
+  - requirement_id: electron_impact_rate_human_review
+    purpose: Require a companion manifest approving the exact rate snapshot and solver run.
+    path: null
+    expected_sha256: null
+    semantic_validator: yaml_mapping
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: effective_4s_relaxation_snapshot
+    purpose: Require condition-specific, four-state effective relaxation rates and human review.
+    path: null
+    expected_sha256: null
+    semantic_validator: effective_relaxation
+    approval_field: review_status
+    accepted_approval_values: [human_reviewed]
+  - requirement_id: approved_experimental_intake
+    purpose: Require a machine-valid and human-approved EXP-AR-v1.0.0 intake report.
+    path: null
+    expected_sha256: null
+    semantic_validator: experiment_intake_report
+    approval_field: status
+    accepted_approval_values: [approved]
+  - requirement_id: frozen_g2_evaluation_plan
+    purpose: Require human-frozen trend metrics, thresholds, ablations, and failure action.
+    path: null
+    expected_sha256: null
+    semantic_validator: g2_evaluation_plan
+    approval_field: review_status
+    accepted_approval_values: [approved]

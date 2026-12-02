@@ -1,0 +1,33 @@
+{
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 9,
+    "script_runs": 0
+  },
+  "logs": [
+    {
+      "command": [
+        "C:/Users/15418/AppData/Local/Programs/Inkscape/PFiles64/Inkscape/bin/inkscape.com",
+        "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\academic_figure_style_20261030\\figures\\principle-02-zh.svg",
+        "--export-area-page",
+        "--export-type=pdf",
+        "--export-filename=C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\academic_figure_style_20261030\\figures\\principle-02-zh.pdf"
+      ],
+      "exit_code": 0,
+      "stderr": "\n** (org.inkscape.Inkscape:21020): WARNING **: 09:09:33.887: Could not create extension error log file 'C:\\Users\\15418\\AppData\\Roaming\\inkscape\\extension-errors.log'\n\n(org.inkscape.Inkscape:21020): Gtk-WARNING **: 09:09:35.543: Attempting to store changes into 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel', but failed: Failed to rename file “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel.44HAY3” to “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel”: g_rename() failed: Permission denied\n\n(org.inkscape.Inkscape:21020): Gtk-WARNING **: 09:09:35.543: Attempting to set the permissions of 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel', but failed: No such file or directory\n"
+    },
+    {
+      "command": [
+        "C:/Users/15418/AppData/Local/Programs/Inkscape/PFiles64/Inkscape/bin/inkscape.com",
+        "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\academic_figure_style_20261030\\figures\\principle-02-zh.svg",
+        "--export-area-page",
+        "--export-type=png",
+        "--export-filename=C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\academic_figure_style_20261030\\figures\\principle-02-zh.png",
+        "--export-dpi=300"
+      ],
+      "exit_code": 0,
+      "stderr": "\n** (org.inkscape.Inkscape:17012): WARNING **: 09:09:46.541: Could not create extension error log file 'C:\\Users\\15418\\AppData\\Roaming\\inkscape\\extension-errors.log'\n\n(org.inkscape.Inkscape:17012): Gtk-WARNING **: 09:09:48.233: Attempting to store changes into 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel', but failed: Failed to rename file “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel.IOOUX3” to “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel”: g_rename() failed: Permission denied\n\n(org.inkscape.Inkscape:17012): Gtk-WARNING **: 09:09:48.233: Attempting to set the permissions of 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{5599dee6-6a6f-4d6e-8a73-f357936378d5}\\AC\\recently-used.xbel', but failed: No such file or directory\n"
+    }
+  ]
+}

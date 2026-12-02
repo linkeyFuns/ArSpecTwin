@@ -1,0 +1,14 @@
+flowchart LR
+  A["已有光谱与温度库"] --> B["已有局部诊断与单因素"]
+  B --> C["已有 zero_onset 联合例"]
+  C -.-> D["既定：同坐标 clipped_table"]
+  D -.-> E["按结果决定是否扩参数域"]
+  S["候选物理数据隔离"] -.-> R["兼容依据与人工审查"]
+  R -.-> E
+  M["本说明的管理建议"] -.-> U["另行决定版本基线和入口整理"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class A,B,C done;
+  class S partial;
+  class D,E,R,M,U planned;

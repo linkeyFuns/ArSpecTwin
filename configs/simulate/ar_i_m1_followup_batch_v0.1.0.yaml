@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+batch_id: ar-i-m1-followup-v0.1.0
+shared_design_config: ar_i_m1_followup_instruments_v0.1.0.yaml
+prior_shared_design_directories:
+  - ../../reports/pre_experiment_ar_i_m1_shared_instrument_design_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_shared_instrument_expansion_v0.1.0
+analysis_split: validation
+# Execution budget, not a claim of completed work; fitting is a later capability.
+maximum_case_evaluations: 15
+maximum_coarse_fine_propagations: 30
+maximum_noise_draws: 15
+maximum_optimizer_attempts: 0
+request_presets:
+  - profile_id: sampling-4096
+    request_preset: ../infer/ar_i_m1_observation_task_sampling_v0.1.0.yaml
+  - profile_id: resolution-2048
+    request_preset: ../infer/ar_i_m1_observation_task_resolution_v0.1.0.yaml
+  - profile_id: narrow-8192
+    request_preset: ../infer/ar_i_m1_observation_task_narrow_v0.1.0.yaml

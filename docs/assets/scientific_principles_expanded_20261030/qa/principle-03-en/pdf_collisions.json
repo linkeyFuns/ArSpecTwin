@@ -1,0 +1,12 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py",
+    "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-03-en.pdf",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 1,
+  "stdout": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\scientific_principles_expanded_20261030\\\\figures\\\\principle-03-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 18,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 8,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 2,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 8,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Average over the energy distribution\",\n      \"text_bbox\": [\n        134.86712646484375,\n        100.57807159423828,\n        290.3509521484375,\n        129.6331787109375\n      ],\n      \"other_text\": \"k m3s−1\",\n      \"other_bbox\": [\n        219.78970336914062,\n        114.75129699707031,\n        231.0999298095703,\n        125.38121795654297\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Multiply by electron density\",\n      \"text_bbox\": [\n        152.22378540039062,\n        154.43634033203125,\n        272.9903259277344,\n        185.617431640625\n      ],\n      \"other_text\": \"r = nek s−1\",\n      \"other_bbox\": [\n        225.43943786621094,\n        168.6095733642578,\n        236.74966430664062,\n        179.23948669433594\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+  "stderr": ""
+}

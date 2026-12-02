@@ -1,0 +1,8 @@
+schema_version: 1.0.0
+finite_library_only: true
+metric: free_brightness_log_minimax
+pair_transition_ids:
+  - ar-i-transition-1efdc8c36008
+  - ar-i-transition-773e8aa93598
+fractional_mismatch_limits: [0.01, 0.05, 0.10]
+thresholds_are_engineering_policy_not_accuracy: true

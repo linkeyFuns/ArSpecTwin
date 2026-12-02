@@ -1,0 +1,41 @@
+[
+  {
+    "operation": "style-preflight",
+    "exit_code": 0,
+    "result": {
+      "status": "PASS",
+      "profile": "academic-compact-color",
+      "mode": "color",
+      "text_count": 24,
+      "paint_count": 37,
+      "errors": []
+    }
+  },
+  {
+    "command": [
+      "C:\\Users\\15418\\AppData\\Local\\Programs\\Inkscape\\PFiles64\\Inkscape\\bin\\inkscape.com",
+      "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-06-zh.svg",
+      "--export-area-page",
+      "--export-type=pdf",
+      "--export-filename=C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-06-zh.pdf"
+    ],
+    "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "\n** (org.inkscape.Inkscape:5348): WARNING **: 07:15:19.814: Could not create extension error log file 'C:\\Users\\15418\\AppData\\Roaming\\inkscape\\extension-errors.log'\n\n(org.inkscape.Inkscape:5348): Gtk-WARNING **: 07:15:21.132: Attempting to store changes into 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel', but failed: Failed to rename file “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel.G6VWX3” to “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel”: g_rename() failed: Permission denied\n\n(org.inkscape.Inkscape:5348): Gtk-WARNING **: 07:15:21.132: Attempting to set the permissions of 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel', but failed: No such file or directory\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\15418\\AppData\\Local\\Programs\\Inkscape\\PFiles64\\Inkscape\\bin\\inkscape.com",
+      "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-06-zh.svg",
+      "--export-area-page",
+      "--export-type=png",
+      "--export-filename=C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-06-zh.png",
+      "--export-dpi=300"
+    ],
+    "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "\n** (org.inkscape.Inkscape:14852): WARNING **: 07:15:28.701: Could not create extension error log file 'C:\\Users\\15418\\AppData\\Roaming\\inkscape\\extension-errors.log'\n\n(org.inkscape.Inkscape:14852): Gtk-WARNING **: 07:15:30.174: Attempting to store changes into 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel', but failed: Failed to rename file “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel.BBQVX3” to “C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel”: g_rename() failed: Permission denied\n\n(org.inkscape.Inkscape:14852): Gtk-WARNING **: 07:15:30.174: Attempting to set the permissions of 'C:\\Users\\15418\\AppData\\Local\\Packages\\sandbox.{8a4514ed-907b-43cc-979f-94084e2f0a42}\\AC\\recently-used.xbel', but failed: No such file or directory\n"
+  }
+]

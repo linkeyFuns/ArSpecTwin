@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+platform_id: ar-i-m1-local-platform-v0.1.0
+simulation_config: ar_i_m1_platform_workbench_v0.1.0.yaml
+prediction_config: ar_i_m1_platform_prediction_v0.1.0.yaml
+training_directory: ../../reports/m1_intake_ridge_20261005_v0.1.0
+diagnostics_directory: ../../reports/m1_joint_diagnostics_20261005_v0.1.0
+hub_port: 8770
+simulation_port: 8771
+prediction_port: 8772
+expected_observation_count: 192
+expected_model_count: 6

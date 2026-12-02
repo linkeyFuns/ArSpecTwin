@@ -1,0 +1,24 @@
+# No calibration prior: local M1 sensitivity to hypothetical response/ILSF slopes.
+# Variants are the exact switch ablations; no experimental nuisance fit is authorized.
+schema_version: "1.0.0"
+nuisance_id: ar-i-m1-instrument-nuisance-fisher-v0.1.0
+validation_status: software_tested_no_measured_calibration_prior
+nominal_screen_id: ar-i-m1-line-set-candidate-screen-v0.1.0
+nominal_screen_config_file_sha256: sha256:544bb7fc63e39b20f7df95329bd8eb8f9b893726ccd9c178421ac1c8339d2217
+robustness_id: ar-i-m1-instrument-tilt-robustness-v0.1.0
+robustness_config_file_sha256: sha256:c3be62ca309dec6a890b052c80bdcaddda6ef4b363c0f7c0306efc18bc2cb601
+minimum_fit_pixels: 20
+nuisance_difference_step_fraction: 1.0e-4
+ablations:
+  - ablation_id: fixed_instrument
+    enable_response_tilt: false
+    enable_ilsf_fwhm_tilt: false
+  - ablation_id: response_free
+    enable_response_tilt: true
+    enable_ilsf_fwhm_tilt: false
+  - ablation_id: ilsf_free
+    enable_response_tilt: false
+    enable_ilsf_fwhm_tilt: true
+  - ablation_id: both_free
+    enable_response_tilt: true
+    enable_ilsf_fwhm_tilt: true

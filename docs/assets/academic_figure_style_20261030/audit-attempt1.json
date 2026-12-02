@@ -1,0 +1,948 @@
+{
+  "status": "failed",
+  "errors": [
+    [
+      "principle-01-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-03-en",
+      "svg"
+    ],
+    [
+      "principle-03-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-03-zh",
+      "svg"
+    ],
+    [
+      "principle-03-zh",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-05-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-05-zh",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-06-en",
+      "svg"
+    ],
+    [
+      "principle-06-zh",
+      "svg"
+    ],
+    [
+      "principle-07-en",
+      "line_trace_collisions"
+    ],
+    [
+      "principle-07-zh",
+      "line_trace_collisions"
+    ]
+  ],
+  "figures": 16,
+  "negative_typography_rejected": true,
+  "old_files_unchanged": 183,
+  "old_changes": [],
+  "records": [
+    {
+      "file": "principle-01-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 30,
+        "script_runs": 5
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "LPZJRI+ArialMT",
+          "embedded_bytes": 25680
+        },
+        {
+          "name": "HFIXAT+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 11404
+        },
+        {
+          "name": "WEPOKR+TimesNewRomanPSMT",
+          "embedded_bytes": 13180
+        },
+        {
+          "name": "ZRJFWE+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7120
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 26,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Electrons' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Populations' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Emission' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Detection' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Te,\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'T' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"',' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'fi' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Iul' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��p' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Prescribed' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'distribution' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Steady CR' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Level gaps' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'and A values' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Response' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'and pixels' is 9.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 13,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 15,\n  \"text_trace_count\": 16,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 6,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"distribution\",\n      \"other_bbox\": [\n        35.23828125,\n        87.8550033569336,\n        78.75328063964844,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Steady CR\",\n      \"other_bbox\": [\n        139.240478515625,\n        75.8550033569336,\n        182.75547790527344,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Level gaps\",\n      \"other_bbox\": [\n        243.2264862060547,\n        75.8550033569336,\n        286.75048828125,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"and A values\",\n      \"other_bbox\": [\n        239.478759765625,\n        87.8550033569336,\n        290.5086975097656,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"Response\",\n      \"other_bbox\": [\n        348.73681640625,\n        75.8550033569336,\n        389.2547912597656,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Prescribed\",\n      \"text_bbox\": [\n        35.23828125,\n        76.70161437988281,\n        389.25616455078125,\n        97.70161437988281\n      ],\n      \"other_text\": \"and pixels\",\n      \"other_bbox\": [\n        348.73681640625,\n        87.8550033569336,\n        389.2547912597656,\n        97.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 15,\n  \"text_trace_count\": 21,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Steady CR\",\n      \"text_bbox\": [\n        139.240478515625,\n        76.70161437988281,\n        286.75048828125,\n        85.70161437988281\n      ],\n      \"other_text\": \"Level gaps\",\n      \"other_bbox\": [\n        243.2264862060547,\n        75.8550033569336,\n        286.75048828125,\n        85.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-01-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 27,
+        "script_runs": 5
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "ZTRZLO+MicrosoftYaHei",
+          "embedded_bytes": 23096
+        },
+        {
+          "name": "HFIXAT+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 11404
+        },
+        {
+          "name": "WEPOKR+TimesNewRomanPSMT",
+          "embedded_bytes": 13180
+        },
+        {
+          "name": "ZRJFWE+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7120
+        },
+        {
+          "name": "KYSHRI+ArialMT",
+          "embedded_bytes": 10680
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 23,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'���ӷֲ�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'����ƽ��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'֧·����' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�����۲�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Te,\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'T' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"',' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'fi' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Iul' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��p' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ָ���ֲ�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'CR��̬��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�ܼ�����A' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��Ӧ������' is 9.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 17,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 12,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-01-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 12,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 7,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-02-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 10,
+        "script_runs": 0
+      },
+      "pdf_sizes_pt": [
+        8.0,
+        9.0
+      ],
+      "fonts": [
+        {
+          "name": "VUBTBG+ArialMT",
+          "embedded_bytes": 26068
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 10,\n  \"minimum_found_pt\": 7.999999999881482,\n  \"maximum_found_pt\": 8.999999999866668,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4p (10)' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4s (4)' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Ground' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Ground' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'excitation' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Stepwise' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'excitation' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Radiative' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'decay' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Level groups; not to energy sc' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 8.0,\n  \"text_run_count\": 2,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 3,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 8,\n    \"warn\": 1,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-stroke\",\n      \"page\": 1,\n      \"message\": \"Text is crossed by 4 stroked path(s)\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        65.0,\n        42.0,\n        323.0,\n        168.0\n      ],\n      \"object_count\": 4,\n      \"object_indexes\": [\n        2,\n        4,\n        6,\n        8\n      ]\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": \"excitation\",\n      \"other_bbox\": [\n        20.9892578125,\n        65.85499572753906,\n        59.00526428222656,\n        75.89899444580078\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 91.6% of the smaller box\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": \"Stepwise\",\n      \"other_bbox\": [\n        205.74072265625,\n        50.85498809814453,\n        242.25372314453125,\n        60.89898681640625\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": \"excitation\",\n      \"other_bbox\": [\n        204.9892578125,\n        62.854984283447266,\n        243.0052490234375,\n        72.89898681640625\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": \"Radiative\",\n      \"other_bbox\": [\n        263.23974609375,\n        119.85498809814453,\n        300.751708984375,\n        129.89898681640625\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": \"decay\",\n      \"other_bbox\": [\n        269.991943359375,\n        131.85498046875,\n        294.0039367675781,\n        141.89898681640625\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"4p (10)\",\n      \"text_bbox\": [\n        334.0,\n        31.70161247253418,\n        364.0163879394531,\n        178.7016143798828\n      ],\n      \"other_text\": \"4s (4)\",\n      \"other_bbox\": [\n        334.0,\n        99.8550033569336,\n        357.0040283203125,\n        109.89900207519531\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 98.0% of the smaller box\",\n      \"text\": \"4p (10)\",\n      \"text_bbox\": [\n        334.0,\n        31.70161247253418,\n        364.0163879394531,\n        178.7016143798828\n      ],\n      \"other_text\": \"Ground\",\n      \"other_bbox\": [\n        334.0,\n        168.85499572753906,\n        364.0150146484375,\n        178.8990020751953\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text-fill-edge\",\n      \"page\": 1,\n      \"message\": \"Text partially overlaps the edge of 1 filled region(s)\",\n      \"text\": \"Ground\",\n      \"text_bbox\": [\n        20.9892578125,\n        51.701602935791016,\n        300.7530822753906,\n        141.70159912109375\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        280.0,\n        95.5,\n        284.0,\n        99.5\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": [\n        9\n      ]\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 10,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-02-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 9,
+        "script_runs": 0
+      },
+      "pdf_sizes_pt": [
+        8.0,
+        9.0
+      ],
+      "fonts": [
+        {
+          "name": "IAEGKW+ArialMT",
+          "embedded_bytes": 12116
+        },
+        {
+          "name": "YYGTCA+MicrosoftYaHei",
+          "embedded_bytes": 18516
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 9,\n  \"minimum_found_pt\": 7.999999999881482,\n  \"maximum_found_pt\": 8.999999999866668,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4p��10̬��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4s��4̬��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��̬' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��̬' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'����' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'����' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'����˥��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�ܼ���ʾ�⣬������������' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 8.0,\n  \"text_run_count\": 9,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 9,\n  \"text_trace_count\": 10,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 6,\n    \"warn\": 1,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-stroke\",\n      \"page\": 1,\n      \"message\": \"Text is crossed by 4 stroked path(s)\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        65.0,\n        42.0,\n        323.0,\n        168.0\n      ],\n      \"object_count\": 4,\n      \"object_indexes\": [\n        2,\n        4,\n        6,\n        8\n      ]\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"����\",\n      \"other_bbox\": [\n        30.999998092651367,\n        64.47799682617188,\n        49.0,\n        76.34899139404297\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 80.6% of the smaller box\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"��\",\n      \"other_bbox\": [\n        215.0,\n        49.477989196777344,\n        233.0,\n        61.3489875793457\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"����\",\n      \"other_bbox\": [\n        215.0,\n        61.47798538208008,\n        233.0,\n        73.34898376464844\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 95.2% of the smaller box\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"����˥��\",\n      \"other_bbox\": [\n        264.0,\n        118.47798156738281,\n        300.0,\n        130.34898376464844\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 95.2% of the smaller box\",\n      \"text\": \"4s��4̬��\",\n      \"text_bbox\": [\n        334.0,\n        100.70161437988281,\n        375.50799560546875,\n        178.78089904785156\n      ],\n      \"other_text\": \"��̬\",\n      \"other_bbox\": [\n        334.0,\n        167.47799682617188,\n        352.0,\n        179.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text-fill-edge\",\n      \"page\": 1,\n      \"message\": \"Text partially overlaps the edge of 1 filled region(s)\",\n      \"text\": \"��̬\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        280.0,\n        95.5,\n        284.0,\n        99.5\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": [\n        9\n      ]\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 9,\n  \"text_trace_count\": 15,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-03-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 59,
+        "script_runs": 15
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "GLAWJP+ArialMT",
+          "embedded_bytes": 20668
+        },
+        {
+          "name": "BQYPNT+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7540
+        },
+        {
+          "name": "PGLVLC+TimesNewRomanPSMT",
+          "embedded_bytes": 17400
+        },
+        {
+          "name": "BCEYGY+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 10392
+        },
+        {
+          "name": "IOOSFM+TimesNewRomanPSMT",
+          "embedded_bytes": 11412
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 296, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 287, in main\n    print(json.dumps({\"svg\": str(args.svg), \"verdict\": verdict(result), **result}, indent=2, ensure_ascii=False))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 2227: illegal multibyte sequence\n"
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 40,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 14,\n  \"text_trace_count\": 40,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 4,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Rate coefficient\",\n      \"other_bbox\": [\n        129.05372619628906,\n        12.855000495910645,\n        190.91970825195312,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Frequency\",\n      \"other_bbox\": [\n        243.7392578125,\n        12.855000495910645,\n        286.2552490234375,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Volume rate\",\n      \"other_bbox\": [\n        345.979248046875,\n        12.855000495910645,\n        394.0032653808594,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"��(E)\",\n      \"text_bbox\": [\n        46.14990234375,\n        44.95122146606445,\n        63.84998321533203,\n        79.95121765136719\n      ],\n      \"other_text\": \"m2\",\n      \"other_bbox\": [\n        57.13916015625,\n        68.36585235595703,\n        60.63916015625,\n        75.36585235595703\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 14,\n  \"text_trace_count\": 41,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Rate coefficient\",\n      \"other_bbox\": [\n        129.05372619628906,\n        12.855000495910645,\n        190.91970825195312,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Frequency\",\n      \"other_bbox\": [\n        243.7392578125,\n        12.855000495910645,\n        286.2552490234375,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Cross section\",\n      \"text_bbox\": [\n        27.74072265625,\n        13.70161247253418,\n        394.004638671875,\n        22.70161247253418\n      ],\n      \"other_text\": \"Volume rate\",\n      \"other_bbox\": [\n        345.979248046875,\n        12.855000495910645,\n        394.0032653808594,\n        22.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-03-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 59,
+        "script_runs": 15
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "ANPKJV+MicrosoftYaHei",
+          "embedded_bytes": 14416
+        },
+        {
+          "name": "BQYPNT+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7540
+        },
+        {
+          "name": "PGLVLC+TimesNewRomanPSMT",
+          "embedded_bytes": 17400
+        },
+        {
+          "name": "BCEYGY+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 10392
+        },
+        {
+          "name": "IOOSFM+TimesNewRomanPSMT",
+          "embedded_bytes": 11412
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 296, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 287, in main\n    print(json.dumps({\"svg\": str(args.svg), \"verdict\": verdict(result), **result}, indent=2, ensure_ascii=False))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 2193: illegal multibyte sequence\n"
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 40,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 14,\n  \"text_trace_count\": 40,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 4,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"����ϵ��\",\n      \"other_bbox\": [\n        142.0030059814453,\n        11.47800064086914,\n        178.0030059814453,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"ԾǨƵ��\",\n      \"other_bbox\": [\n        246.99998474121094,\n        11.47800064086914,\n        283.0,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"���ת����\",\n      \"other_bbox\": [\n        347.50299072265625,\n        11.47800064086914,\n        392.50299072265625,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"��(E)\",\n      \"text_bbox\": [\n        46.14990234375,\n        44.95122146606445,\n        63.84998321533203,\n        79.95121765136719\n      ],\n      \"other_text\": \"m2\",\n      \"other_bbox\": [\n        57.13916015625,\n        68.36585235595703,\n        60.63916015625,\n        75.36585235595703\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-03-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 14,\n  \"text_trace_count\": 41,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"����ϵ��\",\n      \"other_bbox\": [\n        142.0030059814453,\n        11.47800064086914,\n        178.0030059814453,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"ԾǨƵ��\",\n      \"other_bbox\": [\n        246.99998474121094,\n        11.47800064086914,\n        283.0,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"����\",\n      \"text_bbox\": [\n        46.0,\n        13.78089427947998,\n        392.50299072265625,\n        22.780895233154297\n      ],\n      \"other_text\": \"���ת����\",\n      \"other_bbox\": [\n        347.50299072265625,\n        11.47800064086914,\n        392.50299072265625,\n        23.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-04-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 38,
+        "script_runs": 6
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "QFLCQR+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9000
+        },
+        {
+          "name": "BGSSSB+TimesNewRomanPSMT",
+          "embedded_bytes": 13636
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 36,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0\\\\xa0=\\\\xa0b/(a\\\\xa0+\\\\xa0b),\\\\xa0\\\\xa0\\\\xa0\\\\xa0f1\\\\xa0=\\\\xa0a/(a\\\\xa0+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'/(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'),' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'/(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"')' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0\\\\xa0+\\\\xa0f1\\\\xa0=\\\\xa01' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=\\\\xa01' is 10.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 28,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 7,\n  \"text_trace_count\": 29,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 5,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 2,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 83.9% of the smaller box\",\n      \"text\": \"b\",\n      \"text_bbox\": [\n        154.75390625,\n        68.95121765136719,\n        214.5,\n        112.95121765136719\n      ],\n      \"other_text\": \"f0 = b/(a + b),\",\n      \"other_bbox\": [\n        157.5322265625,\n        102.95121765136719,\n        209.25222778320312,\n        114.86585235595703\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 7,\n  \"text_trace_count\": 30,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 5,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 2,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-04-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 38,
+        "script_runs": 6
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "QFLCQR+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9000
+        },
+        {
+          "name": "BGSSSB+TimesNewRomanPSMT",
+          "embedded_bytes": 13636
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 36,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0\\\\xa0=\\\\xa0b/(a\\\\xa0+\\\\xa0b),\\\\xa0\\\\xa0\\\\xa0\\\\xa0f1\\\\xa0=\\\\xa0a/(a\\\\xa0+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'/(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'),' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'/(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'a' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'b' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"')' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f0\\\\xa0+\\\\xa0f1\\\\xa0=\\\\xa01' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'+' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'f' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'=\\\\xa01' is 10.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 28,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 7,\n  \"text_trace_count\": 29,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 5,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 2,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 83.9% of the smaller box\",\n      \"text\": \"b\",\n      \"text_bbox\": [\n        154.75390625,\n        68.95121765136719,\n        214.5,\n        112.95121765136719\n      ],\n      \"other_text\": \"f0 = b/(a + b),\",\n      \"other_bbox\": [\n        157.5322265625,\n        102.95121765136719,\n        209.25222778320312,\n        114.86585235595703\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-04-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 7,\n  \"text_trace_count\": 30,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 5,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 2,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-05-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 24,
+        "script_runs": 4
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "CHMIUO+ArialMT",
+          "embedded_bytes": 25792
+        },
+        {
+          "name": "XEQATL+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9304
+        },
+        {
+          "name": "CBHRON+TimesNewRomanPSMT",
+          "embedded_bytes": 17172
+        },
+        {
+          "name": "AMJKVG+TimesNewRomanPSMT",
+          "embedded_bytes": 11932
+        },
+        {
+          "name": "IUIRHD+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7140
+        },
+        {
+          "name": "XDLVZT+DejaVuSerif",
+          "embedded_bytes": 2408
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 23,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Joint scaling' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Approximate response' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ne\\\\xa0��\\\\xa0c\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c\\\\xa0n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��\\\\xa0��\\\\xa0c��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ns\\\\xa0��\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'nu\\\\xa0��\\\\xa0c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Brightness can change while no' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Teaching limit, not exact glob' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 20,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Joint scaling\",\n      \"text_bbox\": [\n        80.23681640625,\n        12.70161247253418,\n        370.0132141113281,\n        21.70161247253418\n      ],\n      \"other_text\": \"Approximate response\",\n      \"other_bbox\": [\n        279.975830078125,\n        11.855000495910645,\n        370.0118408203125,\n        21.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Joint scaling\",\n      \"text_bbox\": [\n        80.23681640625,\n        12.70161247253418,\n        370.0132141113281,\n        21.70161247253418\n      ],\n      \"other_text\": \"Approximate response\",\n      \"other_bbox\": [\n        279.975830078125,\n        11.855000495910645,\n        370.0118408203125,\n        21.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-05-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 24,
+        "script_runs": 4
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "KLRMII+MicrosoftYaHei",
+          "embedded_bytes": 22628
+        },
+        {
+          "name": "XEQATL+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9304
+        },
+        {
+          "name": "CBHRON+TimesNewRomanPSMT",
+          "embedded_bytes": 17172
+        },
+        {
+          "name": "AMJKVG+TimesNewRomanPSMT",
+          "embedded_bytes": 11932
+        },
+        {
+          "name": "IUIRHD+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7140
+        },
+        {
+          "name": "XDLVZT+DejaVuSerif",
+          "embedded_bytes": 2408
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 23,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ͬ������' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'������Ӧ' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ne\\\\xa0��\\\\xa0c\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c\\\\xa0n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��\\\\xa0��\\\\xa0c��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ns\\\\xa0��\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'nu\\\\xa0��\\\\xa0c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'���ȿɸı䣬��һ�����οɽӽ�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��ѧ���ޣ�����ȫ��ȷ������' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 20,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"ͬ������\",\n      \"text_bbox\": [\n        87.0,\n        12.78089427947998,\n        343.0,\n        21.780895233154297\n      ],\n      \"other_text\": \"������Ӧ\",\n      \"other_bbox\": [\n        307.0,\n        10.47800064086914,\n        343.0,\n        22.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"ͬ������\",\n      \"text_bbox\": [\n        87.0,\n        12.78089427947998,\n        343.0,\n        21.780895233154297\n      ],\n      \"other_text\": \"������Ӧ\",\n      \"other_bbox\": [\n        307.0,\n        10.47800064086914,\n        343.0,\n        22.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-06-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 45,
+        "script_runs": 9
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "XGPXRS+ArialMT",
+          "embedded_bytes": 24232
+        },
+        {
+          "name": "KVJXPJ+TimesNewRomanPSMT",
+          "embedded_bytes": 21240
+        },
+        {
+          "name": "PCZSVL+TimesNewRomanPSMT",
+          "embedded_bytes": 12184
+        },
+        {
+          "name": "IOUPRS+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9540
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 296, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 287, in main\n    print(json.dumps({\"svg\": str(args.svg), \"verdict\": verdict(result), **result}, indent=2, ensure_ascii=False))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 1059: illegal multibyte sequence\n"
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 38,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py\", line 751, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py\", line 746, in main\n    print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else render_text(result, args.strict))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 954: illegal multibyte sequence\n"
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 13,\n  \"text_trace_count\": 39,\n  \"stroke_path_count\": 2,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-06-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 45,
+        "script_runs": 9
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "AREFMY+MicrosoftYaHei",
+          "embedded_bytes": 19204
+        },
+        {
+          "name": "KVJXPJ+TimesNewRomanPSMT",
+          "embedded_bytes": 21240
+        },
+        {
+          "name": "PCZSVL+TimesNewRomanPSMT",
+          "embedded_bytes": 12184
+        },
+        {
+          "name": "IOUPRS+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9540
+        },
+        {
+          "name": "FCSCIH+ArialMT",
+          "embedded_bytes": 13488
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 296, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py\", line 287, in main\n    print(json.dumps({\"svg\": str(args.svg), \"verdict\": verdict(result), **result}, indent=2, ensure_ascii=False))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 1052: illegal multibyte sequence\n"
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 39,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "",
+          "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py\", line 751, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py\", line 746, in main\n    print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else render_text(result, args.strict))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in position 954: illegal multibyte sequence\n"
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-06-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 13,\n  \"text_trace_count\": 40,\n  \"stroke_path_count\": 2,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-07-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 26,
+        "script_runs": 2
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "IFVZFX+ArialMT",
+          "embedded_bytes": 24416
+        },
+        {
+          "name": "YGDLBM+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9664
+        },
+        {
+          "name": "KEJPEL+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7428
+        },
+        {
+          "name": "JPXHBW+TimesNewRomanPSMT",
+          "embedded_bytes": 12384
+        },
+        {
+          "name": "TCPAAI+TimesNewRomanPSMT",
+          "embedded_bytes": 11448
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 24,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Source spectrum' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Response' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Line spread' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Pixel integral' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R(�ˡ�)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K(��\\\\xa0|\\\\xa0�ˡ�)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'|' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��p' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Include exposure, conversion a' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Finite pixel integration diffe' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 19,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Response\",\n      \"other_bbox\": [\n        139.73333740234375,\n        15.855000495910645,\n        180.25132751464844,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Line spread\",\n      \"other_bbox\": [\n        241.482666015625,\n        15.855000495910645,\n        288.5076904296875,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Pixel integral\",\n      \"other_bbox\": [\n        343.2276916503906,\n        15.855000495910645,\n        394.74365234375,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Response\",\n      \"other_bbox\": [\n        139.73333740234375,\n        15.855000495910645,\n        180.25132751464844,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Line spread\",\n      \"other_bbox\": [\n        241.482666015625,\n        15.855000495910645,\n        288.5076904296875,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Source spectrum\",\n      \"text_bbox\": [\n        21.986328125,\n        16.70161247253418,\n        394.74517822265625,\n        25.70161247253418\n      ],\n      \"other_text\": \"Pixel integral\",\n      \"other_bbox\": [\n        343.2276916503906,\n        15.855000495910645,\n        394.74365234375,\n        25.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-07-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 26,
+        "script_runs": 2
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "LFVIIQ+MicrosoftYaHei",
+          "embedded_bytes": 26572
+        },
+        {
+          "name": "YGDLBM+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 9664
+        },
+        {
+          "name": "KEJPEL+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7428
+        },
+        {
+          "name": "JPXHBW+TimesNewRomanPSMT",
+          "embedded_bytes": 12384
+        },
+        {
+          "name": "TCPAAI+TimesNewRomanPSMT",
+          "embedded_bytes": 11448
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 24,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Դ�����ܶ�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'������Ӧ' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'����չ��' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'���ػ���' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R(�ˡ�)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K(��\\\\xa0|\\\\xa0�ˡ�)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'|' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��p' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�ټ����ع⡢ת���Ͱ��ź�' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�������ػ��ֲ�ͬ�����ĵ����' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 19,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"������Ӧ\",\n      \"other_bbox\": [\n        142.00399780273438,\n        14.47800064086914,\n        178.00399780273438,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"����չ��\",\n      \"other_bbox\": [\n        247.0,\n        14.47800064086914,\n        283.0,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"���ػ���\",\n      \"other_bbox\": [\n        351.0039978027344,\n        14.47800064086914,\n        387.0039978027344,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 1,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"������Ӧ\",\n      \"other_bbox\": [\n        142.00399780273438,\n        14.47800064086914,\n        178.00399780273438,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"����չ��\",\n      \"other_bbox\": [\n        247.0,\n        14.47800064086914,\n        283.0,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"Դ�����ܶ�\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"���ػ���\",\n      \"other_bbox\": [\n        351.0039978027344,\n        14.47800064086914,\n        387.0039978027344,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-08-en",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 18,
+        "script_runs": 4
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "HGCSGZ+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7444
+        },
+        {
+          "name": "DGWDEP+TimesNewRomanPSMT",
+          "embedded_bytes": 12716
+        },
+        {
+          "name": "TAJBVY+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7764
+        },
+        {
+          "name": "RJQBMT+ArialMT",
+          "embedded_bytes": 22312
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 14,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�2' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J2' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Nearly collinear responses all' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Local information schematic, n' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 10,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 6,\n  \"text_trace_count\": 10,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 6,\n  \"text_trace_count\": 10,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "file": "principle-08-zh",
+      "preflight": {
+        "status": "passed",
+        "errors": [],
+        "text_objects": 18,
+        "script_runs": 4
+      },
+      "pdf_sizes_pt": [
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "fonts": [
+        {
+          "name": "HGCSGZ+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7444
+        },
+        {
+          "name": "DGWDEP+TimesNewRomanPSMT",
+          "embedded_bytes": 12716
+        },
+        {
+          "name": "TAJBVY+TimesNewRomanPS-ItalicMT",
+          "embedded_bytes": 7764
+        },
+        {
+          "name": "QEEWTV+MicrosoftYaHei",
+          "embedded_bytes": 20356
+        },
+        {
+          "name": "EMTTAW+ArialMT",
+          "embedded_bytes": 8232
+        }
+      ],
+      "typography_errors": [],
+      "installed_audits": {
+        "svg": {
+          "exit_code": 0,
+          "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 14,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�2' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�Ħ�' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J1' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J2' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'J' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'��Ӧ��������� �� �������໥����' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'�ֲ���Ϣ����ʾ�⣬���Ǽ�������' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        "pdf_text": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 12,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+          "stderr": ""
+        },
+        "raw_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 6,\n  \"text_trace_count\": 12,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        },
+        "line_trace_collisions": {
+          "exit_code": 0,
+          "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\�ĵ�\\\\ChatGPT\\\\��������ģ��ƽ̨�\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-08-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 6,\n  \"text_trace_count\": 12,\n  \"stroke_path_count\": 4,\n  \"filled_region_count\": 3,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+          "stderr": ""
+        }
+      }
+    }
+  ],
+  "notes": "Raw collision outputs retained; baseline-split geometry used where raw Cairo records combine baselines. Not universal journal certification."
+}

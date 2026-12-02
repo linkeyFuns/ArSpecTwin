@@ -1,0 +1,15 @@
+schema_version: 1.0.0
+constraint_id: response-high-stage141
+parameter_name: response_tilt_fraction
+units: "1"
+value: 0.06
+standard_deviation: 0.01
+source_kind: synthetic_oracle
+independently_measured: false
+used_current_oes_observations: false
+admission_status: synthetic_design
+source_description: Controlled synthetic calibration-center offset of +0.02 from the sealed source-design response 0.04; deliberately biased, not an exact oracle center, not measured calibration, not estimated from current OES. The frozen interface tag synthetic_oracle denotes synthetic-design lineage only.
+source_bindings:
+  - role: synthetic_response_reference
+    path: C:/Users/15418/OneDrive/文档/ChatGPT/等离子体模拟平台搭建/reports/m1_response_constraint_recovery_20261008_v0.1.0/response-constraint.inputs.json
+    sha256: sha256:2a301496fc917fd9eb7d8b125fe9bead13d5c4e942819afa8aefd390aff347c6

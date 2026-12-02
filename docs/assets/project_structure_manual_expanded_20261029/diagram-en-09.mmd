@@ -1,0 +1,11 @@
+flowchart TB
+  R["Original files and use records"] --> M["State / unit / threshold mapping"]
+  M --> K["Saved averaged rates"] --> C["Conditional CR and spectra"]
+  C --> P["Analysis and display"]
+  M --> Q["Isolated candidates and gaps"]
+  Q -.-> H["Independent physical review"]
+  H -.-> K
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  class R,M,K,C,P done;
+  class Q,H partial;

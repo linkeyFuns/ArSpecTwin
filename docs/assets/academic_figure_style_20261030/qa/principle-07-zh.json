@@ -1,0 +1,60 @@
+{
+  "file": "principle-07-zh",
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 26,
+    "script_runs": 2
+  },
+  "pdf_sizes_pt": [
+    7.0,
+    8.0,
+    9.0,
+    10.0
+  ],
+  "fonts": [
+    {
+      "name": "LFVIIQ+MicrosoftYaHei",
+      "embedded_bytes": 26572
+    },
+    {
+      "name": "YGDLBM+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 9664
+    },
+    {
+      "name": "KEJPEL+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 7428
+    },
+    {
+      "name": "JPXHBW+TimesNewRomanPSMT",
+      "embedded_bytes": 12384
+    },
+    {
+      "name": "TCPAAI+TimesNewRomanPSMT",
+      "embedded_bytes": 11448
+    }
+  ],
+  "typography_errors": [],
+  "installed_audits": {
+    "svg": {
+      "exit_code": 0,
+      "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 24,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'源端谱密度' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'光谱响应' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'仪器展宽' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'像素积分' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Iλ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'I' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R(λ′)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'λ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'′)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K(λ\\\\xa0|\\\\xa0λ′)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'(' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'λ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'|' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'λ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'′)' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'μp' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'μ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'再计入曝光、转换和暗信号' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'有限像素积分不同于中心点采样' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "pdf_text": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 19,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+      "stderr": ""
+    },
+    "raw_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"光谱响应\",\n      \"other_bbox\": [\n        142.00399780273438,\n        14.47800064086914,\n        178.00399780273438,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"仪器展宽\",\n      \"other_bbox\": [\n        247.0,\n        14.47800064086914,\n        283.0,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"像素积分\",\n      \"other_bbox\": [\n        351.0039978027344,\n        14.47800064086914,\n        387.0039978027344,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "line_trace_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-07-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 10,\n  \"text_trace_count\": 19,\n  \"stroke_path_count\": 3,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 3,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"光谱响应\",\n      \"other_bbox\": [\n        142.00399780273438,\n        14.47800064086914,\n        178.00399780273438,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"仪器展宽\",\n      \"other_bbox\": [\n        247.0,\n        14.47800064086914,\n        283.0,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 75.8% of the smaller box\",\n      \"text\": \"源端谱密度\",\n      \"text_bbox\": [\n        33.5,\n        16.780895233154297,\n        387.0039978027344,\n        25.780895233154297\n      ],\n      \"other_text\": \"像素积分\",\n      \"other_bbox\": [\n        351.0039978027344,\n        14.47800064086914,\n        387.0039978027344,\n        26.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  }
+}

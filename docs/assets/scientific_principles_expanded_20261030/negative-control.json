@@ -1,0 +1,46 @@
+{
+  "pdf": "C:\\Users\\15418\\WorkBuddy\\AI for plasmas\\figures\\workstation\\checks\\intentional-overlap.pdf",
+  "auditable": true,
+  "verdict": "FIX BEFORE DELIVERY",
+  "page_count": 1,
+  "visible_text_box_count": 2,
+  "text_trace_count": 2,
+  "stroke_path_count": 0,
+  "filled_region_count": 0,
+  "image_region_count": 0,
+  "summary": {
+    "fail": 1,
+    "warn": 0,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "thresholds": {
+    "text_inset_pt": 0.6,
+    "min_overlap_ratio": 0.05,
+    "clipping_tolerance_pt": 0.5
+  },
+  "findings": [
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 98.2% of the smaller box",
+      "text": "Overlap A",
+      "text_bbox": [
+        30.0,
+        30.611352920532227,
+        84.35198974609375,
+        42.61135482788086
+      ],
+      "other_text": "Overlap B",
+      "other_bbox": [
+        31.0,
+        27.099998474121094,
+        84.35198974609375,
+        43.5880012512207
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    }
+  ]
+}

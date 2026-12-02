@@ -1,0 +1,21 @@
+schema_version: 1.0.0
+sweep_id: response-precision-stage142
+strong_directory: ../../reports/m1_response_center_sweep_20261008_v0.1.0
+strong_inputs_sha256: sha256:8aa695d7002211542ab5154da86b05c8ef96f046b210779046615fb030c3f7ae
+strong_state_sha256: sha256:a22f7dfc6e48b08c83456a58adbc611a9acd22f955d1123f42e450fa7303d09c
+relaxed_standard_deviation: 0.03
+arms:
+  - arm_id: weak-low-center
+    config_path: ar_i_m1_response_weak_low_stage142_v0.1.0.yaml
+    config_sha256: sha256:09d1fea4fdfdb4d80f0102a161fd98c08f5b5e418257c597bde4342c54d9b806
+    center_offset: -0.02
+  - arm_id: weak-high-center
+    config_path: ar_i_m1_response_weak_high_stage142_v0.1.0.yaml
+    config_sha256: sha256:6b49bde9311c6faa933c79597f1454fd5c77055576c411dd29b188377485dcef
+    center_offset: 0.02
+total_ceilings:
+  backend_builds_upper_bound: 2
+  observation_packet_loads_upper_bound: 2
+  optimizer_attempts_upper_bound: 288
+  optimization_forward_calls_upper_bound: 115200
+  endpoint_cpu_propagations_upper_bound: 12

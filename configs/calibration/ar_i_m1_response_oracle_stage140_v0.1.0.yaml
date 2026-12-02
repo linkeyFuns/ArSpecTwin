@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+constraint_id: response-oracle-stage140
+parameter_name: response_tilt_fraction
+units: "1"
+value: 0.04
+standard_deviation: 0.01
+source_kind: synthetic_oracle
+independently_measured: false
+used_current_oes_observations: false
+admission_status: synthetic_design
+source_description: Explicit synthetic source-design response information for a controlled ablation; not measured calibration, not estimated from the saved noisy observations, and not a demonstrated experimental precision.
+source_bindings: []

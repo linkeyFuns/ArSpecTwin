@@ -1,0 +1,14 @@
+schema_version: "1.0.0"
+request_id: ar-puech-bolsigplus-general-sweep-v0.1.0
+review_status: draft_general_sweep_pending_human_review_and_external_execution
+atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+cross_section_sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
+run_metadata_sha256: 37f5a16372c9e51f77e48e321d7c0a654cf806c1bab49266ed0822696e2c858a
+mapping_tolerance_eV: 0.01
+reduced_field_min_Td: 0.1
+reduced_field_max_Td: 1000.0
+points_per_decade: 10
+sampling_rationale: >-
+  Forty-one logarithmic points over four decades provide a broad software interpolation and
+  failure-discovery sweep. This is a general simulation coverage assumption, not an experimental
+  operating range; review and replace it before a condition-specific physical run.

@@ -1,0 +1,6 @@
+schema_version: "1.0.0"
+study_id: saved-native-width-profile-stage116
+task_directory: ../../reports/m1_recovery_platform_20261005_v0.1.0/native-recovery/runs/0744baf72b2745de8efec5208f0ec57b/recovery/task
+widths_m: [2.0e-11, 2.25e-11, 2.5e-11, 2.75e-11, 3.0e-11, 3.25e-11, 3.5e-11]
+max_nfev: 80
+max_forward_calls_per_attempt: 256

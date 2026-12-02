@@ -1,0 +1,17 @@
+# Window policy fixed before actual export; never adjusted using target truth or model errors.
+schema_version: "1.0.0"
+export_id: ar-i-m1-native-local-lines-v0.1.0
+source_common_band_directories:
+  - ../../reports/m1_common_band_dataset_20261004_v0.1.0
+  - ../../reports/m1_common_band_expansion_20261004_v0.1.0
+wavelength_medium: air
+projection_mode: native_centers
+write_fractional_ablation: true
+fwhm_half_width_factor: 2.0
+pixel_half_width_factor: 2.0
+core_fraction: 0.25
+side_inner_factor: 2.0
+side_outer_factor: 3.0
+pixel_covariance_policy: independent_native_pixels_conditional_on_stored_sigma
+# Fixed fourth catalog line, including any neighboring-line contamination; not selected by results.
+figure_line_index: 3

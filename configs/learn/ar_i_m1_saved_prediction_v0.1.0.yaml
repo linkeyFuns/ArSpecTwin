@@ -1,0 +1,13 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-saved-prediction-v0.1.0
+input_dataset_directory: ../../reports/pre_experiment_ar_i_m1_joint_learning_dataset_v0.1.0
+models:
+  - model_id: pixel_ridge
+    kind: pixel_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_ridge_baseline_v0.1.0
+  - model_id: summary_ridge
+    kind: summary_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_summary_ridge_v0.1.0
+  - model_id: branch_ablation
+    kind: branch_ablation
+    directory: ../../reports/pre_experiment_ar_i_m1_branch_ablation_v0.1.0

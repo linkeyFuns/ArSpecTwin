@@ -1,0 +1,12 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_svg_schematic.py",
+    "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-07-en.svg",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 0,
+  "stdout": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\scientific_principles_expanded_20261030\\\\figures\\\\principle-07-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 9,\n  \"minimum_found_pt\": 10.62992125984252,\n  \"maximum_found_pt\": 11.338582677165356,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'P7 From emission to pixel coun' is 11.34 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Integrated radiance and intrin' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Response at the true wavelengt' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'R(λ′)' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Instrument broadening' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'K(λ | λ′)' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Integrate over pixel boundarie' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Exposure, conversion and dark ' is 10.63 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Area, peak height and counts a' is 10.63 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+  "stderr": ""
+}

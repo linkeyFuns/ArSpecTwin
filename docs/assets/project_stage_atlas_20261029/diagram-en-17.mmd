@@ -1,0 +1,12 @@
+flowchart TB
+  A["Current usable modelling and joint compensation"] --> B["Existing next: matched clipped_table joint"]
+  B --> C["Compare policy dependence within scope"]
+  C -.-> D["ExtendTe/domain only for a clear question"]
+  E["New compatible physical evidence"] -.-> F["Review and versioned single-channel contrast"]
+  F -.-> C
+  G["Measured observations supplied later"] -.-> H["Existing contracts and independent plan"]
+  H -.-> I["Model discrepancy and recoverability evaluation"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class A done;
+  class B,C,D,E,F,G,H,I planned;

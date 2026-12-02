@@ -1,0 +1,5 @@
+schema_version: "1.0.0"
+packet_id: ar-i-m1-pipeline-resolution-validation-93-v0.1.0
+source_recovery_directory: ../../reports/m1_native_recovery_20261004_v0.1.0
+profile_id: resolution-2048
+global_indices: [93]

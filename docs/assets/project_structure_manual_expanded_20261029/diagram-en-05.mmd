@@ -1,0 +1,5 @@
+flowchart LR
+  A["State 0: f0"] -->|"a = 2 per second"| B["State 1: f1"]
+  B -->|"b = 3 per second"| A
+  A --- C["Column 0: minus a / plus a"]
+  B --- D["Column 1: plus b / minus b"]

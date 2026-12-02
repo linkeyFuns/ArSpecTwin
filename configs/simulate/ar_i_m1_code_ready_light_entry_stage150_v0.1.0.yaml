@@ -1,0 +1,9 @@
+# Editable local entry. Saved references are baselines, not the new light run.
+# Query a new result with status --directory <new-run> after explicit execution.
+schema_version: 1.0.0
+scenario_config: ar_i_m1_code_ready_light_stage150_v0.1.0.yaml
+scenario_config_sha256: sha256:b69c57baad95e7c6908eff4a6a365c8afe35b5a05c92991ae9f3a48cd94827d0
+saved_scenario_directory: ../../reports/m1_scenario_pipeline_20261007_v0.1.0
+saved_scenario_state_sha256: sha256:d52f5b5667e4baaf920f13eb8e99b75daf7c80cb27781d91e987423708c208ac
+saved_width_directory: ../../reports/m1_dual_width_recovery_20261020_v0.1.0
+saved_width_state_sha256: sha256:3296fa687bcc74a389b463307dec62543c4a0820f6e90f73d7a9f8c09fb6a368

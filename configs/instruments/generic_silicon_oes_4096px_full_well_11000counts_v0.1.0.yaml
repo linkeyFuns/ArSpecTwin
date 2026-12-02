@@ -1,0 +1,25 @@
+# One-factor full-well stress assumption; not a measured calibration.
+schema_version: "1.0.0"
+model_id: generic-silicon-oes-4096px-full-well-11000counts-v0.1.0
+simulation_assumption_only: true
+assumption_notes:
+  - Only per-pixel full well changes from 65535 to 11000 counts versus the 4096-pixel 0.10 nm baseline.
+  - This probes simulated saturation, not an actual spectrometer specification.
+wavelength_medium: air
+wavelength_min_nm: 200.0
+wavelength_max_nm: 1100.0
+pixel_count: 4096
+curve_out_of_bounds_policy: error
+ilsf_wavelength_nm: [200.0, 650.0, 1100.0]
+ilsf_fwhm_nm: [0.10, 0.10, 0.10]
+ilsf_lorentz_fraction: [0.0, 0.0, 0.0]
+response_wavelength_nm: [200.0, 1100.0]
+relative_response: [1.0, 1.0]
+exposure_s: 0.1
+conversion_counts_m2_sr_per_joule: 1.0e8
+dark_rate_counts_s: 0.1
+read_noise_std_counts: 3.0
+full_well_counts: 11000.0
+adc_bits: 16
+nonlinearity_curvature: 0.0
+bad_pixel_indices: []

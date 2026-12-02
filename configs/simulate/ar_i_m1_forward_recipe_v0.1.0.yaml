@@ -1,0 +1,20 @@
+# Rebuild two M1 forward artifacts; the NIST-derived atomic snapshot stays local.
+# Paths are relative to this recipe. Hash mismatch blocks before output creation.
+schema_version: "1.0.0"
+recipe_id: ar-i-m1-forward-recipe-v0.1.0
+inputs:
+  preview_config:
+    path: ar_i_m1_pre_experiment_preview_grid_checked_v0.1.1.yaml
+    sha256: sha256:7aaebc485ab6558988c778269aa6663c9d41eefb7173822e1036bc50a91d0071
+  scenario_config:
+    path: ar_i_m1_resolution_three_scenarios_v0.1.0.yaml
+    sha256: sha256:27824189eb85a65f082718bb9a97541bb0a8cce0ff6104ce2cd644befde4a3b6
+  atomic_snapshot:
+    path: ../../data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+    sha256: sha256:5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection:
+    path: ../models/ar_i_m0_line_selection_v0.1.0.yaml
+    sha256: sha256:b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  instrument_config:
+    path: ../instruments/generic_silicon_oes_v1.yaml
+    sha256: sha256:eec50f25974b6e2bdac7b092a5f1875d31f25c285331d4d0846f1c1c17615129

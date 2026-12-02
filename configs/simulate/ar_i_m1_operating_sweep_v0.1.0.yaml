@@ -1,0 +1,21 @@
+# Dimensionless simulation-assumption factors, not experimental inputs.
+schema_version: "1.0.0"
+sweep_id: ar-i-m1-operating-sweep-v0.1.0
+source_demo_directory: ../../reports/pre_experiment_ar_i_m1_simulation_demo_v0.1.0
+source_case_id: control
+random_seed: 20260930
+noisy_replicates: 2
+grid_relative_tolerance: 1.0e-3
+plot_wavelength_bounds_m: [6.50e-7, 9.50e-7]
+focus_wavelength_bounds_m: [7.495e-7, 7.525e-7]
+scenarios:
+  - {scenario_id: reference, group: reference}
+  - {scenario_id: temperature-low, group: temperature, temperature_factor: 0.8}
+  - {scenario_id: temperature-high, group: temperature, temperature_factor: 1.2}
+  - {scenario_id: column-low, group: column_density, column_density_factor: 0.5}
+  - {scenario_id: column-high, group: column_density, column_density_factor: 2.0}
+  - {scenario_id: width-low, group: width, width_factor: 0.75}
+  - {scenario_id: width-high, group: width, width_factor: 2.0}
+  - {scenario_id: exposure-short, group: exposure, exposure_factor: 0.5}
+  - {scenario_id: exposure-long, group: exposure, exposure_factor: 2.0}
+  - {scenario_id: exposure-saturation, group: stress, exposure_factor: 8.0}

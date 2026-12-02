@@ -1,0 +1,117 @@
+{
+  "scope": "documentation arithmetic from saved outputs; not new CR or spectrum",
+  "source": "reports/m2_joint_condition_20261028_v0.1.1/joint",
+  "source_files": {
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/configured-node.manifest.json": "093df2d9d141b3c6ac01599c64a5a650dbb4625133db67b72e39d61339dc8b59",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/diagnostics.json": "c1e604d5f63c543776ddee650044f27a2611327ccb5d267ce2627a1e6eb69654",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/lines.csv": "b325a67e04f5aa5fe28bb43264b03872632b9f32bed29927f315ccbb1ad51327",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/population.csv": "3a6dea12c71ce20d76ce58ee77bc8fbf11e3cbd052e4f0bb62da582fe774d266",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/processes.csv": "40b0dad83d03d137590b3438729377613c5428c240747bdec261e868fdbce3f1",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/request.snapshot.json": "3ad05a98fcd314985148cefd9fd56c0af7b95f4cb318b7425bbee1167b7ae50e",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/results.en.md": "0557415c7f7d103d1ae3703e52d5312fddde0072d2a0484baa752125ed05b713",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/results.zh.md": "947ebf66193a37d384e5a209a81d10e507a47c1de77e904c60eeefde0391525d",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/simulation.png": "5ca8983d0a444f38b6652af63bcfa04d42840103bbce0eba704821f306edad82",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/simulation.svg": "1e99e92103080d78f439ec86492c8e06fc6b413be4cb93d99d5b0962ebf28562",
+    "reports/m2_joint_condition_20261028_v0.1.1/joint/spectra.npz": "69402c4bd530da0ae3feed8aa271c935767019121dd084c7a8618cc252866fec"
+  },
+  "line_example": {
+    "transition": {
+      "transition_id": "ar-i-transition-0c28293ac979",
+      "upper_level_id": "ar-i-level-cb6d4c21a2b3",
+      "lower_level_id": "ar-i-level-f4ac4537279e",
+      "wavelength_nm": 751.4652,
+      "wavelength_medium": "air",
+      "wavelength_kind": "observed",
+      "observed_wavelength_nm": 751.4652,
+      "ritz_wavelength_nm": 751.46512,
+      "einstein_a_s": 40000000.0,
+      "einstein_a_accuracy_code": "B",
+      "relative_intensity": 15000.0,
+      "transition_probability_reference": "T5223",
+      "line_reference": "L2634",
+      "source_id": "nist-asd-5.12-Ar-I-2026-09-11"
+    },
+    "upper": {
+      "level_id": "ar-i-level-cb6d4c21a2b3",
+      "species": "Ar I",
+      "display_name": "3s2.3p5.(2P*<3/2>).4p 2[1/2] J=0",
+      "energy_eV": 13.2730381,
+      "degeneracy": 1,
+      "source_id": "nist-asd-5.12-Ar-I-2026-09-11",
+      "configuration": "3s2.3p5.(2P*<3/2>).4p",
+      "term": "2[1/2]",
+      "j_value": "0"
+    },
+    "lower": {
+      "level_id": "ar-i-level-f4ac4537279e",
+      "species": "Ar I",
+      "display_name": "3s2.3p5.(2P*<3/2>).4s 2[3/2]* J=1",
+      "energy_eV": 11.62359272,
+      "degeneracy": 3,
+      "source_id": "nist-asd-5.12-Ar-I-2026-09-11",
+      "configuration": "3s2.3p5.(2P*<3/2>).4s",
+      "term": "2[3/2]*",
+      "j_value": "1"
+    },
+    "upper_fraction": 1.7529608672030576e-09,
+    "photon_energy_eV": 1.6494453800000013,
+    "reconstructed_radiance_W_m2_sr": 0.014745879511018165,
+    "saved_radiance_W_m2_sr": 0.014745879511018165,
+    "all_incoming": [
+      {
+        "process_id": "electron-excitation:lxcat-4771a59be237e787",
+        "from_state": "ar-i-ground",
+        "rate_s": 0.06922740495882254,
+        "donor_fraction": 0.9999707743807761,
+        "fraction_flow_s": 0.06922538174504536,
+        "group": "electron_ground_to_4p",
+        "share": 0.987145495576913
+      },
+      {
+        "process_id": "stepwise-4s_to_4p:lxcat-1fccc5caa1941fba",
+        "from_state": "ar-i-level-6d4b0125ffa8",
+        "rate_s": 31.530394020890846,
+        "donor_fraction": 2.6387278925107722e-05,
+        "fraction_flow_s": 0.0008320013016477956,
+        "group": "electron_stepwise_4s_to_4p",
+        "share": 0.011864237025959526
+      },
+      {
+        "process_id": "stepwise-4s_to_4p:lxcat-b795a24261552218",
+        "from_state": "ar-i-level-a52e1ac2be18",
+        "rate_s": 24.330836017520827,
+        "donor_fraction": 2.523339778692469e-06,
+        "fraction_flow_s": 6.139496637185376e-05,
+        "group": "electron_stepwise_4s_to_4p",
+        "share": 0.0008754847279612033
+      },
+      {
+        "process_id": "stepwise-4s_to_4p:lxcat-925791242c529428",
+        "from_state": "ar-i-level-47becb4d3762",
+        "rate_s": 825.4971133275069,
+        "donor_fraction": 9.750905598937247e-09,
+        "fraction_flow_s": 8.049344424251722e-06,
+        "group": "electron_stepwise_4s_to_4p",
+        "share": 0.00011478266916622578
+      }
+    ]
+  },
+  "width_example": {
+    "gaussian_sigma_nm": 0.02,
+    "intrinsic_fwhm_nm": 0.047096400900618986,
+    "instrument_fwhm_nm": 0.1,
+    "ideal_continuous_combined_fwhm_nm": 0.11053538337469965,
+    "pixel_width_nm": 0.054931640625
+  },
+  "saved_images": [
+    "reports/m2_te2p5_forward_20261025_v0.1.1/te2p5.png",
+    "reports/m2_te2p5_holdout_20261026_v0.1.0/distances.png",
+    "reports/m2_parameter_profiles_20261024_v0.1.0/residual-heldout-10.png",
+    "reports/m2_parameter_profiles_20261024_v0.1.0/compensation-heldout-10.png",
+    "reports/m2_fixed_beta_control_20261024_v0.1.0/density-control-heldout-10.png",
+    "reports/m2_feature_windows_20261028_v0.1.0/ranking-contributions.png"
+  ],
+  "new_cross_section_averages": 0,
+  "new_cr_solves": 0,
+  "new_spectrum_forwards": 0
+}

@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant U as Request
+  participant W as run_m2_noninteger_node
+  participant N as SavedTemperatureNodes
+  participant K as kinetics
+  participant S as spectrum+instrument
+  participant F as New artifact directory
+  U->>W: JSON configuration / fresh output
+  W->>N: Validate parents, sources and exact Te
+  N-->>W: Saved rates and spectrum request
+  W->>K: Assemble 139 processes
+  K-->>W: 15x15 matrix
+  W->>K: Normalized steady-state solve
+  K-->>W: 15 fractions
+  W->>S: Fractions, 29 lines and instrument contract
+  S-->>W: Source spectrum / 8192 pixel expectations
+  W->>F: CSV, NPZ, diagnostics, figures and reports
+  W->>N: Recheck sources
+  W->>F: completed or failed manifest

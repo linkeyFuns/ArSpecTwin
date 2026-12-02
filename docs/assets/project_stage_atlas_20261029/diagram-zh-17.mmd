@@ -1,0 +1,12 @@
+flowchart TB
+  A["当前：可用条件模拟与联合补偿实例"] --> B["先做既定同坐标clipped_table联合例"]
+  B --> C["比较政策依赖并报告有限结论"]
+  C -.-> D["若问题明确再扩温度或参数域"]
+  E["新的兼容物理依据"] -.-> F["独立审查与版本化单通道对照"]
+  F -.-> C
+  G["真实观测最后接入"] -.-> H["按既有合同与独立评价计划执行"]
+  H -.-> I["评价模型差异与参数可恢复性"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class A done;
+  class B,C,D,E,F,G,H,I planned;

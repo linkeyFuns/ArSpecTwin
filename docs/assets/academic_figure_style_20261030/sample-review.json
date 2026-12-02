@@ -1,0 +1,11 @@
+{
+  "sample_reviewed": true,
+  "images": [
+    "figures/principle-03-zh.png",
+    "figures/principle-02-en.png"
+  ],
+  "pdf_check": "sample-fonts.json",
+  "findings": "Real 10pt italic variables,7pt scripts,9pt labels; embedded Arial/Microsoft YaHei/Times. Whitespace collapsing was observed in first sample and repaired using explicit preserved math spacing and separate equations.",
+  "style_fixed_before_drawing": true,
+  "scope": "schematics; no new physical computations"
+}

@@ -1,0 +1,38 @@
+schema_version: 1.0.0
+diagnostic_id: ar-i-m1-count-local-fisher-holdout-v0.1.0
+purpose: >-
+  Evaluate the already frozen local count-space Fisher warning rule once on an independent-seed
+  synthetic holdout, without using holdout truth to alter the decision rule.
+validation_status: independent_seed_synthetic_holdout_evaluation
+scope_statement: >-
+  Out-of-sample evaluation on an independent Sobol design and detector-noise seed from the same
+  synthetic assumption domain; this does not establish experimental or cross-domain validity.
+source_recovery_report: reports/m8_ar_i_m1_count_recovery_holdout_v0.1.0/ar-i-m1-count-recovery-holdout-v0.1.0.json
+source_dataset_arrays: reports/m8_ar_i_m1_holdout_v0.1.0/ar-i-m1-debug-assumption-holdout-v0.1.0.npz
+atomic_snapshot: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+line_selection: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+instrument: configs/instruments/generic_silicon_oes_v1.yaml
+fixed_rule_holdout:
+  development_config: configs/identifiability/ar_i_m1_count_local_fisher_v0.1.0.yaml
+  development_config_file_sha256: sha256:1390e961617c6b0697def4e2631335b4acf2fad802f6ab3ac8849dd32fb70711
+  development_dataset_config: configs/simulate/ar_i_m1_debug_assumption_v0.1.0.yaml
+  validation_dataset_config: configs/simulate/ar_i_m1_debug_assumption_holdout_v0.1.0.yaml
+  development_dataset_manifest: reports/m6_ar_i_m1_debug_assumption_v0.1.0/ar-i-m1-debug-assumption-v0.1.0.manifest.json
+  validation_dataset_manifest: reports/m8_ar_i_m1_holdout_v0.1.0/ar-i-m1-debug-assumption-holdout-v0.1.0.manifest.json
+finite_difference:
+  relative_step_in_log_parameter_space: 1.0e-5
+  svd_relative_rank_threshold: 1.0e-10
+decision_rule:
+  required_numerical_rank: 3
+  maximum_predicted_standard_deviation_ln_excitation_temperature: 0.1
+  reject_best_solution_on_boundary: true
+retrospective_evaluation:
+  maximum_acceptable_relative_excitation_temperature_error: 0.1
+process_switches:
+  use_three_parameter_count_model: true
+  use_observed_count_uncertainty_weights: true
+  use_local_linearization: true
+  use_truth_in_decision_rule: false
+ablation_path: >-
+  After this locked holdout evaluation, map performance over signal level, resolution, and spectral
+  coverage. Do not retune this artifact after observing holdout truth.

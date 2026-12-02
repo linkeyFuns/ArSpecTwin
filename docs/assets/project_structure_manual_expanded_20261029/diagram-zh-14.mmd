@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant U as 请求
+  participant W as run_m2_noninteger_node
+  participant N as SavedTemperatureNodes
+  participant K as kinetics
+  participant S as spectrum+instrument
+  participant F as 新产物目录
+  U->>W: 配置 JSON / 新输出目录
+  W->>N: 核验父产物、来源与精确 Te
+  N-->>W: 已有率与谱配置
+  W->>K: 组装 139 过程
+  K-->>W: 15x15 矩阵
+  W->>K: 归一化稳态求解
+  K-->>W: 15 个布居分数
+  W->>S: 布居、29 线与仪器合同
+  S-->>W: 本征谱 / 8192 像素期望
+  W->>F: CSV、NPZ、诊断、图与双语结果
+  W->>N: 再核对来源
+  W->>F: completed 或 failed 清单

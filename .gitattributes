@@ -1,0 +1,69 @@
+# 行尾策略 / EOL policy — 2026-12-02 建立仓库基线时加入
+# 本项目多处文本产物（报告身份、来源清单、配置快照）参与内容哈希绑定，
+# 任何行尾转换都会改变字节并使校验失效。`* -text` 关闭默认行尾转换，
+# 使仓库内字节与工作区字节完全一致，跨平台检出亦一致。
+# 下方逐文件 `text eol=lf` 为历史规则，所涉文件经核对均为 LF，当前为 no-op。
+* -text
+
+# Keep M10 hash-bound text artifacts byte-stable under Windows core.autocrlf.
+/configs/models/bolsig_puech_ar_run_request_v0.1.0.yaml text eol=lf
+/src/arspectwin/cli.py text eol=lf
+/src/arspectwin/kinetics/bolsig_request.py text eol=lf
+/reports/m10_ar_i_bolsig_run_request_v0.1.0/** text eol=lf
+/configs/models/ar_i_4s_relaxation_evidence_request_v0.1.0.yaml text eol=lf
+/src/arspectwin/kinetics/relaxation_request.py text eol=lf
+/reports/m11_ar_i_4s_relaxation_evidence_request_v0.1.0/** text eol=lf
+/configs/experiments/generic_oes_calibration_acquisition_request_v0.1.0.yaml text eol=lf
+/src/arspectwin/experiment/calibration_request.py text eol=lf
+/reports/m12_generic_oes_calibration_acquisition_v0.1.0/** text eol=lf
+/workflows/build_m12_calibration_workbook.mjs text eol=lf
+/src/arspectwin/experiment/observation.py text eol=lf
+/tests/test_experimental_observation_adapter.py text eol=lf
+/docs/decisions/ADR-0011-experimental-observation-adapter.md text eol=lf
+/configs/experiments/generic_oes_preprocessing_interface_v0.1.0.yaml text eol=lf
+/src/arspectwin/experiment/preprocess.py text eol=lf
+/tests/test_experimental_preprocessing.py text eol=lf
+/docs/decisions/ADR-0012-experimental-preprocessing-boundary.md text eol=lf
+/src/arspectwin/instrument/experimental.py text eol=lf
+/tests/test_experimental_instrument_context.py text eol=lf
+/docs/decisions/ADR-0013-experimental-instrument-context.md text eol=lf
+/src/arspectwin/infer/experimental.py text eol=lf
+/tests/test_experimental_likelihood.py text eol=lf
+/docs/decisions/ADR-0014-experimental-likelihood-boundary.md text eol=lf
+/src/arspectwin/instrument/prediction.py text eol=lf
+/docs/decisions/ADR-0015-calibrated-detector-prediction.md text eol=lf
+/src/arspectwin/infer/experimental_m1.py text eol=lf
+/docs/decisions/ADR-0016-experimental-m1-log-forward.md text eol=lf
+/src/arspectwin/infer/experimental_m2.py text eol=lf
+/docs/decisions/ADR-0017-experimental-m2-log-forward.md text eol=lf
+/src/arspectwin/infer/experimental_trials.py text eol=lf
+/docs/decisions/ADR-0018-experimental-forward-trial-ledger.md text eol=lf
+/src/arspectwin/simulate/preview.py text eol=lf
+/tests/test_simulation_preview.py text eol=lf
+/configs/simulate/ar_i_m1_pre_experiment_preview_v0.1.0.yaml text eol=lf
+/docs/decisions/ADR-0019-pre-experiment-m1-spectrum-preview.md text eol=lf
+/src/arspectwin/infer/experimental_artifacts.py text eol=lf
+/docs/decisions/ADR-0020-experimental-forward-trial-artifacts.md text eol=lf
+/src/arspectwin/infer/experimental_objective.py text eol=lf
+/docs/decisions/ADR-0021-experimental-weighted-objective-boundary.md text eol=lf
+/src/arspectwin/identifiability/line_selection.py text eol=lf
+/tests/test_m1_line_selection_audit.py text eol=lf
+/docs/decisions/ADR-0022-m1-line-selection-energy-audit.md text eol=lf
+/src/arspectwin/identifiability/candidate_screen.py text eol=lf
+/tests/test_m1_candidate_screen.py text eol=lf
+/configs/identifiability/ar_i_m1_line_set_candidate_screen_v0.1.0.yaml text eol=lf
+/docs/decisions/ADR-0023-m1-nominal-candidate-screen.md text eol=lf
+/src/arspectwin/identifiability/instrument_robustness.py text eol=lf
+/tests/test_m1_instrument_robustness.py text eol=lf
+/configs/identifiability/ar_i_m1_instrument_robustness_v0.1.0.yaml text eol=lf
+/docs/decisions/ADR-0024-m1-instrument-assumption-robustness.md text eol=lf
+/src/arspectwin/identifiability/instrument_bias.py text eol=lf
+/configs/identifiability/ar_i_m1_wrong_instrument_bias_v0.1.0.yaml text eol=lf
+/docs/decisions/ADR-0025-m1-synthetic-instrument-mismatch-bias.md text eol=lf
+/src/arspectwin/identifiability/instrument_nuisance.py text eol=lf
+/configs/identifiability/ar_i_m1_instrument_nuisance_fisher_v0.1.0.yaml text eol=lf
+/docs/decisions/ADR-0026-m1-instrument-nuisance-identifiability.md text eol=lf
+/src/arspectwin/infer/calibration_covariance_snapshot.py text eol=lf
+/docs/decisions/ADR-0027-static-calibration-covariance-snapshot.md text eol=lf
+/docs/experimental_calibration_covariance_snapshot.md text eol=lf
+*.xlsx binary

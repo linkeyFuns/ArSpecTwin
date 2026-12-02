@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "entries": [
+    {
+      "result_id": "first-run",
+      "label": "首轮保存检索 / First saved retrieval",
+      "directory": "../reports/m2_retrieval_platform_check_20261025_v0.1.0/m2-retrieval/retrieval-8b2e9190db834156/result",
+      "content_sha256": "sha256:64138bcd8f0d05b2d22fd2ab86bf8f4a5dbdf7fd23651940193caac94230dffb"
+    },
+    {
+      "result_id": "current-run",
+      "label": "修正版保存检索 / Corrected saved retrieval",
+      "directory": "../reports/m2_retrieval_platform_check_20261025_v0.1.1/m2-retrieval/retrieval-3cb8dbda32174a3b/result",
+      "content_sha256": "sha256:b5f8db4fa15c2ec8f78437a11b6c14c9691b309d2ae960a056c73ae76f5954d3"
+    }
+  ]
+}

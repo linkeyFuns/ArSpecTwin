@@ -1,0 +1,22 @@
+schema_version: "1.0.0"
+audit_id: synthetic-m2-solver-stress-v0.1.0
+validation_status: synthetic_software_test_only
+
+# Numerical stress coordinates for the explicit three-state test fixture only.
+reduced_field_Td: [1.0, 3.0, 10.0]
+electron_density_m3: [1.0e-6, 1.0, 1.0e6]
+total_argon_density_m3: [1.0, 1.0e10, 1.0e20]
+tracked_state_id: 4p
+
+maximum_relative_residual: 1.0e-12
+maximum_density_relative_error: 1.0e-12
+maximum_condition_number: 1.0e16
+
+variants:
+  - variant_id: baseline
+    process_overrides: {}
+    expected_disabled_process_ids: []
+  - variant_id: no_stepwise_4s_to_4p
+    process_overrides:
+      stepwise_4s_to_4p: false
+    expected_disabled_process_ids: [s-p]

@@ -1,0 +1,60 @@
+# Six independent upstream branches for the M1 detector pilot.
+# NIST-derived atomic input is local only; this is not a release-data manifest.
+schema_version: "1.0.0"
+recipe_id: ar-i-m1-detector-source-recipe-v0.1.0
+common:
+  atomic_snapshot:
+    path: ../../data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+    sha256: sha256:5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection:
+    path: ../models/ar_i_m0_line_selection_v0.1.0.yaml
+    sha256: sha256:b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  scenario_config:
+    path: ar_i_m1_resolution_three_scenarios_v0.1.0.yaml
+    sha256: sha256:27824189eb85a65f082718bb9a97541bb0a8cce0ff6104ce2cd644befde4a3b6
+  background_config:
+    path: ../infer/ar_i_m1_background_ablation_v0.1.0.yaml
+    sha256: sha256:4889457a739d79b4daf9dc0931be24c87addab8916bb84c9c2ad9cd27be2285b
+branches:
+  baseline_2048:
+    preview_config:
+      path: ar_i_m1_resolution_preview_refined_v0.1.0.yaml
+      sha256: sha256:ac94db560024229113fac4a8200cfbf24bd1ffbb596b7d32da44b3824b084395
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_ilsf_0p10nm_v0.1.0.yaml
+      sha256: sha256:6bedba62e8d4784c7d3aa097f5c5ccf01d812a3ee5720f6c135d0df88b779e3f
+  pixel_4096:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_ilsf_0p10nm_4096px_v0.1.0.yaml
+      sha256: sha256:0ee522bfb586874ee5a7689d065478b7c072bc6e4a0dca4e3f8a090038ff05b3
+  pixel_8192:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_ilsf_0p10nm_8192px_v0.1.0.yaml
+      sha256: sha256:0bfa992059fd3d58a3548070a1b5292cf01b059873ae3b37c25455008f0397d5
+  read_noise_30:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_4096px_read_noise_30counts_v0.1.0.yaml
+      sha256: sha256:0fc3cc2c4274dce87645c3b0903db74ae3151421d8e7af673d32e31f168f797a
+  full_well_10000:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_4096px_full_well_10000counts_v0.1.0.yaml
+      sha256: sha256:41f9e82db0968a97025f2c1adf1c0312b2f033c8a2e0a9dbd31717cd90bf3cf8
+  half_conversion:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_4096px_half_conversion_v0.1.0.yaml
+      sha256: sha256:5b81a2e6d4075706033dc9fdf2f1eb6d70d92849f5a5e3a3cd9a7090aabecb57

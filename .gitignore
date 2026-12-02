@@ -1,0 +1,51 @@
+# ArSpecTwin — 版本库边界 / Repository boundary
+#
+# 原则：可再生的缓存、可重复生成的科研产物、历史迁移快照不进入版本库；
+#       源码、测试、文档、配置与来源清单进入版本库。
+#
+# 2026-12-02 建立仓库基线时重写本文件。此前逐目录列举的 reports/ 规则
+# （约 80 条）已合并为整体忽略，历史意图保留在 CHANGELOG.md 与 docs/ 中。
+
+# --- Python 缓存与虚拟环境 ---
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+/.pytest-*/
+/.pytest_tmp*/
+.pytest_tmp_*/
+.coverage
+htmlcov/
+node_modules/
+
+# --- 科研产物与迁移快照（本地保留，不入库）---
+# 单次模拟产生的 npz/csv/html 会让仓库膨胀到 GB 级，且可重复生成。
+# 这些目录仍保留在工作目录中，供本地复现与阅读。
+/reports/
+/migrations/
+/outputs/
+
+# 若某个小型结论性证据确需入库，用例外规则逐条放行，例如：
+# !/reports/<specific-run>/<file>.json
+# 放行前须确认：文件不含未公开实验数据，且体积在 1 MB 以内。
+
+# --- 原始与生成数据 ---
+# 原始数据按来源清单（data/manifests/*.yaml）追溯，不把供应商文件直接入库。
+data/raw/*
+data/processed/*
+data/calibration/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/calibration/.gitkeep
+
+# --- 本机残留 ---
+*.log
+.DS_Store
+Thumbs.db

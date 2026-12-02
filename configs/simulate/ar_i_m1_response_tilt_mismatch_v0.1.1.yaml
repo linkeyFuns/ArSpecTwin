@@ -1,0 +1,14 @@
+# Prespecified smaller response tilts on the same saved eight exposures.
+# Synthetic sensitivity arms only; no measured calibration uncertainty.
+schema_version: "1.0.0"
+case_id: ar-i-m1-response-tilt-mismatch-v0.1.1
+fit_replicate_indices: [0, 1, 2, 3, 4, 5, 6, 7]
+alternative_arms:
+  - arm: short_wave_high_0p05
+    response_tilt_fraction: -0.05
+  - arm: long_wave_high_0p05
+    response_tilt_fraction: 0.05
+  - arm: short_wave_high_0p10
+    response_tilt_fraction: -0.10
+  - arm: long_wave_high_0p10
+    response_tilt_fraction: 0.10

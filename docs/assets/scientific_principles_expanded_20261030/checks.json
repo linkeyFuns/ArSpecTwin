@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "scope": "documentation; no new scientific solves",
+  "checks": {
+    "zh": {
+      "lines": 564,
+      "characters": 20128,
+      "equations": 37,
+      "chapters": 16,
+      "figures": 8,
+      "local_links": 57,
+      "sha256": "ba0d55273c0c21fb0462ef9d1d35e78a2d73a7bfc138554db44d5ec9dfa0b63c"
+    },
+    "en": {
+      "lines": 482,
+      "characters": 39304,
+      "equations": 37,
+      "chapters": 16,
+      "figures": 8,
+      "local_links": 57,
+      "sha256": "758af64e2e7baa64cb04285caaf191cd9d1d764775b707bba39342690ecb37c2"
+    },
+    "protected_files": 2140,
+    "protected_changes": [],
+    "line_example_radiance": 0.014745879511018165,
+    "scientific_solves": 0,
+    "full_suite_run": false,
+    "authorized_progress_additions": [
+      "docs/execution_log.en.md",
+      "docs/execution_log.zh.md",
+      "docs/progress.md"
+    ],
+    "unchanged_files": 2137,
+    "figure_audits": {
+      "figures": 16,
+      "blocking_checks_failed": [],
+      "raw_pdf_collision_records_retained": true,
+      "line_trace_adapter_used": true
+    }
+  },
+  "errors": [],
+  "figure_manifest": "figure_manifest.json",
+  "visual_review": "visual-review.json"
+}

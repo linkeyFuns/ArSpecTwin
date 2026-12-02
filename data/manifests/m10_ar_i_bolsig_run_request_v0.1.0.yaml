@@ -1,0 +1,60 @@
+schema_version: "1.0.0"
+artifact_id: ar-puech-bolsigplus-general-sweep-v0.1.0
+scope: solver-neutral external-run request; no BOLSIG+ execution or rate generation
+validation_status: prepared_not_executed_pending_human_review
+software_version: "0.1.0"
+software_base_git_commit: a23f3f07b3db5d3a315c4743a9185ba5223d786c
+execution_state: post-physical-input-review working tree bound by exact config and implementation hashes
+configuration:
+  path: configs/models/bolsig_puech_ar_run_request_v0.1.0.yaml
+  sha256: e29e41e46467504d284bb0f550e8c3deedb27f6f43783bad2a4f727bdc334da0
+implementation:
+  path: src/arspectwin/kinetics/bolsig_request.py
+  sha256: 5a28e5dedc8ec9fea70458528cdf3377a3ab82e56b281a1de644ca20f04c0e91
+cli:
+  path: src/arspectwin/cli.py
+  sha256: e2ba5d07fbb3d943913ddf75120f744c27c53190655004a8c507161076231b7d
+inputs:
+  atomic_snapshot_sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  lxcat_cross_sections_sha256: 8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918
+  run_metadata_sha256: 37f5a16372c9e51f77e48e321d7c0a654cf806c1bab49266ed0822696e2c858a
+request:
+  status: prepared_not_executed
+  review_status: draft_general_sweep_pending_human_review_and_external_execution
+  reduced_field_min_Td: 0.1
+  reduced_field_max_Td: 1000.0
+  points_per_decade: 10
+  field_points: 41
+  mapped_ground_to_4s: 4
+  mapped_ground_to_4p: 10
+  rate_coefficients_present: false
+  native_solver_input_generated: false
+  canonical_content_sha256: 345323fa8700e18ebb7ae1b57c3882c7b101cf69bc07461d2180c7a0d911ea8e
+artifacts:
+  request:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/bundle/request.json
+    sha256: 3e26ab641d9c9c8c14a0274446c2f53f4898a636db187d0c6d07233ffc7eb604
+  field_grid:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/bundle/reduced_field_grid.csv
+    sha256: c312430e3ef3a4ab76f4ae38bce506c4c40a086204f93c92fea18e1337fe798a
+  process_map:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/bundle/process_map.csv
+    sha256: 952ade3c4c5ffa964b5e915e5c3f907932c554c7dfde34425e9f37962eeba785
+  interchange_header:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/bundle/interchange_header.csv
+    sha256: 9d9a7b7200d4a0480389b34920ebcb8c4f418d25fae1be825cee3f01f7d7f9f5
+  instructions:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/bundle/RUN_INSTRUCTIONS.md
+    sha256: a4798ef7dc30749f54ed8c5737a64d52364b4a11c10d5f4627180a5066da18b3
+  inspection_report:
+    path: reports/m10_ar_i_bolsig_run_request_v0.1.0/INSPECTION.md
+    sha256: 01cbf90ed1ed97042b27eb5df2dad40fa7ad419759aeeb0378c7e8f5bc181b52
+external_deliverables:
+  native_solver_input: missing
+  native_solver_output: missing
+  rates_interchange_csv: missing
+limitations:
+  - The requested field domain is a general software sweep, not an experimental operating range.
+  - Restricted cross-section arrays are not included in the tracked request bundle.
+  - The request covers ground excitation only; no reviewed 4s-to-4p source is available.
+  - M2/G2 readiness is unchanged until reviewed external results are imported.

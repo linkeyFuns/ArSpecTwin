@@ -1,0 +1,34 @@
+schema_version: "1.0.0"
+artifact_id: ar-i-m2-g2-readiness-v0.1.0
+scope: prerequisite readiness audit for the Ar I reduced-CR experimental trend gate
+validation_status: blocked_missing_and_pending_real_research_inputs
+software_version: "0.1.0"
+software_base_git_commit: 0b5f292a7b1da21bcba65fa03e5395b8ca4dbc02
+execution_state: post-intake-gate working tree bound by exact configuration and implementation hashes
+configuration:
+  path: configs/gates/ar_i_m2_g2_readiness_v0.1.0.yaml
+  sha256: 5e02cd11545574150ffb0c578395cd759370935fe77f66e2c9495d158e106934
+implementation:
+  path: src/arspectwin/gates/m2_g2.py
+  sha256: e358eb4a8b7a4627be43a1fe7c20fdbc6b8d7bed3cee4ecd5fe32372c527792d
+result:
+  status: blocked
+  scientific_gate_decision: not_evaluated
+  requirement_count: 10
+  satisfied_count: 1
+  blocked_count: 9
+  failed_count: 0
+  present_pending_human_review: 4
+  path_not_configured: 5
+  canonical_content_sha256: 96fcc283a3fd7e46498b99dd8f54af6519f61ff2539e6657cbfc34b3aa627348
+artifacts:
+  report:
+    path: reports/m9_ar_i_m2_g2_readiness_v0.1.0/ar-i-m2-g2-readiness-v0.1.0.json
+    sha256: 4ca2a8d24e945c612927a6819fbffee494134f79792f29a054ff34121f79c389
+  inspection_report:
+    path: reports/m9_ar_i_m2_g2_readiness_v0.1.0/INSPECTION.md
+    sha256: cabe671c271464c80bd2dc6f7ab18760b6a53c12181067102f6c2ffe29adca14
+limitations:
+  - This artifact audits readiness and contains no experimental trend comparison.
+  - No missing rate, relaxation, calibration, observation, metric, or threshold is substituted.
+  - A ready status would still not constitute a scientific G2 pass.

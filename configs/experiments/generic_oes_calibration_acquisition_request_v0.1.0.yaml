@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+request_id: generic-oes-calibration-acquisition-v0.1.0
+review_status: pending_external_acquisition
+instrument_config_sha256: 233eaeb01daef0abe8a55d359ff7f336e06046f517153b7fab83cf7be371273c
+required_roles:
+  - wavelength_calibration
+  - ilsf_calibration
+  - relative_response_calibration
+  - dark_spectrum
+  - detector_mask

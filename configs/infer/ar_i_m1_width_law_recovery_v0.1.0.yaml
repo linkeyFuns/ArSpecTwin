@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+study_id: saved-native-width-law-recovery-stage118
+comparison_directory: ../../reports/m1_velocity_width_comparison_20261005_v0.1.0
+# Independent simulation-study support in m/s, not the old width bounds converted by a pivot.
+velocity_lower_m_s: 6000.0
+velocity_upper_m_s: 12000.0
+initial_support_fractions: [0.25, 0.5, 0.75]
+boundary_coordinate_tolerance: 1.0e-4
+inter_start_coordinate_tolerance: 0.1
+max_nfev: 120
+max_forward_calls_per_attempt: 400

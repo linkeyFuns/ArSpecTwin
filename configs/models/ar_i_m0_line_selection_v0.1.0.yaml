@@ -1,0 +1,49 @@
+schema_version: "1.0.0"
+selection_id: ar-i-m0-12-lines-v0.1.0
+source_snapshot_id: Ar-I-650-950nm-nist-asd-5.12-2026-09-11
+review_status: provisional_machine_parsed_pending_human_review
+nominal_ilsf_fwhm_nm: 0.5
+minimum_separation_fwhm: 2.0
+notes:
+  - Selection covers all ten parsed 4p upper levels with two extra branch/response checks.
+  - NIST relative intensities are used only for candidate prioritization, not as plasma truth.
+  - The 772.3761/772.4207 nm unresolved doublet is excluded at the nominal 0.5 nm FWHM.
+  - Replace this selection if the measured response, resolution, saturation, or self-absorption requires it.
+lines:
+  - observed_wavelength_nm: 696.5431
+    role: primary_upper_level
+    rationale: Strong observed 4p-to-4s candidate at the short-wavelength end of the Ar window.
+  - observed_wavelength_nm: 706.7218
+    role: primary_upper_level
+    rationale: Strong observed line and first branch from its upper level.
+  - observed_wavelength_nm: 738.3980
+    role: branch_response_check
+    rationale: Shares an upper level with 706.7218 nm and supports branch/response diagnostics.
+  - observed_wavelength_nm: 750.3869
+    role: primary_upper_level
+    rationale: Strong observed transition representing a distinct 4p upper level.
+  - observed_wavelength_nm: 751.4652
+    role: primary_upper_level
+    rationale: Strong transition from a distinct 4p upper level; nominally separated by over two FWHM.
+  - observed_wavelength_nm: 763.5106
+    role: primary_upper_level
+    rationale: Strong observed transition representing a distinct 4p upper level.
+  - observed_wavelength_nm: 794.8176
+    role: primary_upper_level
+    rationale: Strong observed transition representing a distinct 4p upper level.
+  - observed_wavelength_nm: 801.4786
+    role: primary_upper_level
+    rationale: Strong observed transition representing a distinct 4p upper level.
+  - observed_wavelength_nm: 810.3693
+    role: primary_upper_level
+    rationale: Strong observed transition representing a distinct 4p upper level.
+  - observed_wavelength_nm: 811.5311
+    role: primary_upper_level
+    rationale: Strong observed transition from another 4p upper level.
+  - observed_wavelength_nm: 826.4522
+    role: branch_response_check
+    rationale: Shares an upper level with 696.5431 nm and spans a wide response interval.
+  - observed_wavelength_nm: 912.2967
+    role: primary_upper_level
+    rationale: Strong observed transition extending coverage into the near infrared.
+

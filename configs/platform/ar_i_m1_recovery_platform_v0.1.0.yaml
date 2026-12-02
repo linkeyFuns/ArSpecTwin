@@ -1,0 +1,3 @@
+schema_version: "1.0.0"
+native_platform_config: ar_i_m1_native_platform_v0.1.0.yaml
+recovery_browser_config: ar_i_m1_recovery_browser_v0.1.0.yaml

@@ -1,0 +1,22 @@
+# Software planning policies, not detector calibrations or parameter-accuracy targets.
+schema_version: "1.0.0"
+plan_id: saved-velocity-exposure-plan-stage122
+source_exposure_directory: ../../reports/m1_velocity_exposure_20261005_v0.1.0
+mean_indices: [0, 1, 2]
+policies:
+  - policy_id: net-peak-40000
+    policy:
+      minimum_peak_net_expected_counts: 40000.0
+      maximum_full_well_fraction: 0.8
+      noise_margin_standard_deviations: 3.0
+      minimum_exposure_s: 0.001
+      maximum_exposure_s: 1.0
+      candidate_exposures_s: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 1.0]
+  - policy_id: net-peak-60000-infeasible-control
+    policy:
+      minimum_peak_net_expected_counts: 60000.0
+      maximum_full_well_fraction: 0.8
+      noise_margin_standard_deviations: 3.0
+      minimum_exposure_s: 0.001
+      maximum_exposure_s: 1.0
+      candidate_exposures_s: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 1.0]

@@ -1,0 +1,9 @@
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8771
+workbench_port: 8769
+dataset_browser_port: 8770
+# Explicit frozen result allowlist; no directory discovery, simulation or fitting.
+runs:
+  - alias: m1-native-recovery-development
+    directory: ../../reports/m1_native_recovery_20261004_v0.1.0

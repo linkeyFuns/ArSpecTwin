@@ -1,0 +1,6 @@
+schema_version: 1.0.0
+portal_id: ar-i-m1-demo-portal-v0.1.0
+saved_predictions_directory: ../../reports/pre_experiment_ar_i_m1_saved_prediction_v0.1.0
+joint_simulation_directory: ../../reports/pre_experiment_ar_i_m1_joint_design_v0.1.1
+progress_path: ../../docs/progress.md
+documents_directory: ../../docs

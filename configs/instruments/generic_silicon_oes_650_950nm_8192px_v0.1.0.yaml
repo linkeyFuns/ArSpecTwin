@@ -1,0 +1,27 @@
+# Explicit simulation assumption; not measured calibration or new atomic data.
+schema_version: "1.0.0"
+model_id: generic-silicon-oes-650-950nm-8192px-v0.1.0
+simulation_assumption_only: true
+assumption_notes:
+  - Derived from generic_silicon_oes_ilsf_0p10nm_8192px_v0.1.0.yaml.
+  - Only detector wavelength bounds change from 200-1100 nm to 650-950 nm.
+  - ILSF, response, exposure and electronics remain the existing simulation assumptions.
+  - Response/ILSF curves cover the entire detector; no endpoint extrapolation is enabled.
+wavelength_medium: air
+wavelength_min_nm: 650.0
+wavelength_max_nm: 950.0
+pixel_count: 8192
+curve_out_of_bounds_policy: error
+ilsf_wavelength_nm: [200.0, 650.0, 1100.0]
+ilsf_fwhm_nm: [0.10, 0.10, 0.10]
+ilsf_lorentz_fraction: [0.0, 0.0, 0.0]
+response_wavelength_nm: [200.0, 1100.0]
+relative_response: [1.0, 1.0]
+exposure_s: 0.1
+conversion_counts_m2_sr_per_joule: 1.0e8
+dark_rate_counts_s: 0.1
+read_noise_std_counts: 3.0
+full_well_counts: 65535.0
+adc_bits: 16
+nonlinearity_curvature: 0.0
+bad_pixel_indices: []

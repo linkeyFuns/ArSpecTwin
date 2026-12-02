@@ -1,0 +1,5 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-branch-ablation-v0.1.0
+source_summary_directory: ../../reports/pre_experiment_ar_i_m1_summary_ridge_v0.1.0
+include_branch_features: true
+include_background_separation: true

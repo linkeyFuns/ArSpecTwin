@@ -1,0 +1,5 @@
+schema_version: "1.0.0"
+host: "127.0.0.1"
+port: 8774
+observation_workbench_port: 8773
+finite_paths_directory: ../../reports/m1_weak_direction_paths_20261004_v0.1.0

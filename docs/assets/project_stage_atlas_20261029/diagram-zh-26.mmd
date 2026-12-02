@@ -1,0 +1,11 @@
+flowchart TB
+  R["原始文件和使用记录"] --> M["状态映射 / 单位 / 阈值"]
+  M --> K["已保存平均速率"] --> C["条件 CR 与光谱"]
+  C --> P["分析与展示"]
+  M --> Q["隔离候选及缺项"]
+  Q -.-> H["独立物理审查"]
+  H -.-> K
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  class R,M,K,C,P done;
+  class Q,H partial;

@@ -1,0 +1,9 @@
+flowchart BT
+  G["基态：1 态"] -->|"电子激发 / 退激发"| S["4s：4 态"]
+  G -->|"电子激发 / 退激发"| P["4p：10 态"]
+  S -->|"34 对逐级通道"| P
+  P -->|"29 条光学辐射支路"| S
+  S -->|"两个共振态的 beta A 返回"| G
+  S --- M["4s 内 6 对混合"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class G,S,P,M done;

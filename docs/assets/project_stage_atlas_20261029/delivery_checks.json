@@ -1,0 +1,218 @@
+{
+  "status": "passed",
+  "date": "2026-10-29",
+  "timezone": "Asia/Shanghai",
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "errors": [],
+  "documents": {
+    "zh": {
+      "lines": 1995,
+      "characters": 81596,
+      "local_links": 292,
+      "stage_sections": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "diagrams": 38,
+      "scientific_image_placements": 15,
+      "unique_scientific_images": 14,
+      "formulas": 17,
+      "anchors": [
+        "stage-overview",
+        "r01",
+        "r02",
+        "r03",
+        "r04",
+        "r05",
+        "r06",
+        "r07",
+        "r08",
+        "r09",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "stage-synthesis",
+        "technical-manual",
+        "expanded",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "appendix",
+        "expanded-evidence",
+        "atlas-diagrams"
+      ],
+      "sha256": "07ab71a802df3a0a2b94ca80d9655fc18613f288425de580279b343c150e9474"
+    },
+    "en": {
+      "lines": 1995,
+      "characters": 152273,
+      "local_links": 292,
+      "stage_sections": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "diagrams": 38,
+      "scientific_image_placements": 15,
+      "unique_scientific_images": 14,
+      "formulas": 17,
+      "anchors": [
+        "stage-overview",
+        "r01",
+        "r02",
+        "r03",
+        "r04",
+        "r05",
+        "r06",
+        "r07",
+        "r08",
+        "r09",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "stage-synthesis",
+        "technical-manual",
+        "expanded",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "appendix",
+        "expanded-evidence",
+        "atlas-diagrams"
+      ],
+      "sha256": "fdfb3ba58ee233004359c5e3d28cc07c6f8336594f525cf2d17863fed93d016f"
+    }
+  },
+  "stage_count": 14,
+  "source_files": 71,
+  "history_headings": 168,
+  "protected_files": 1888,
+  "changed": [],
+  "source_changes": [],
+  "new_diagram_renders": 34,
+  "verified_unchanged_render_reuse": 42,
+  "visual_review": "visual_review.json",
+  "saved_metrics_read": {
+    "initial_m1_model": {
+      "target_names": [
+        "excitation_temperature_K",
+        "total_upper_column_density_m2",
+        "intrinsic_gaussian_sigma_m",
+        "source_background_amplitude_W_m2_sr_m",
+        "response_tilt_fraction",
+        "background_slope_fraction"
+      ],
+      "selected_alpha": 1.0,
+      "selection_uses_test": false,
+      "row_status_count": 132,
+      "eligible_by_split": {
+        "train": 75,
+        "validation": 12,
+        "test": 12
+      },
+      "excluded": 33
+    },
+    "refinement": {
+      "cases": 80,
+      "noisy": 40,
+      "noisy_selected_on_boundary": 31
+    },
+    "joint_summary": {
+      "diagnostics": {
+        "baseline_peak_expected_counts": 794.2872728994678,
+        "max_relative_branch_integral_error": 1.3322676295501878e-15,
+        "peak_expected_counts": 1588.3248398665778,
+        "population_relative_residual": 3.5726664880155596e-24,
+        "processes": 139,
+        "relative_column_conservation": 3.498984702695387e-17
+      },
+      "line_multiplicative_relative_l2": 0.007642292679244676,
+      "max_abs_line_multiplicative_relative_error": 0.019378981021969232,
+      "metrics": [
+        {
+          "comparison": "joint_vs_baseline",
+          "fixed_relative_l2": 0.9996416879134431,
+          "normalized_shape_relative_l2": 6.874495609848664e-05,
+          "total_signal_ratio": 1.9995876931011933
+        },
+        {
+          "comparison": "beta2_doubling_on_ne_beta4",
+          "fixed_relative_l2": 0.000595807942395822,
+          "normalized_shape_relative_l2": 0.0005423154053351114,
+          "total_signal_ratio": 0.9993350286209948
+        }
+      ],
+      "peak_expected_counts": 1588.3248398665778
+    }
+  },
+  "all_ancestor_provenance_revalidated": false,
+  "new_rate_averages": 0,
+  "new_cr_solves": 0,
+  "new_forwards": 0,
+  "new_fits": 0,
+  "not_run": [
+    "pytest",
+    "full suite",
+    "CI",
+    "installed-wheel acceptance",
+    "project platform startup",
+    "new scientific batches"
+  ],
+  "commands": [
+    "python -B -X utf8 docs/assets/project_stage_atlas_20261029/prepare.py",
+    "python -B -X utf8 docs/assets/project_stage_atlas_20261029/build_atlas.py",
+    "node docs/assets/project_stage_atlas_20261029/render_diagrams.cjs",
+    "python -B -X utf8 docs/assets/project_stage_atlas_20261029/check_atlas.py"
+  ],
+  "review": {
+    "correctness": "stage claims tied to actual source documents and selected artifact values",
+    "readability": "stage question, method, outcome, meaning, limits and handoff with diagrams",
+    "architecture": "no product-code changes; prior manuals preserved",
+    "security": "no restricted cross-section arrays published",
+    "performance": "no scientific reruns; exact diagram definitions reused"
+  },
+  "commit_push": false
+}

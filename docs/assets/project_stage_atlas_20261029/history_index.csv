@@ -1,0 +1,169 @@
+﻿line,title,evidence_kind
+311,工程整改 R2 / Versioned replay,historical_progress_heading_not_new_execution
+338,Isolated development environment / 隔离开发环境与安装边界,historical_progress_heading_not_new_execution
+359,Engineering audit and first remediation / 工程审计与首轮整改,historical_progress_heading_not_new_execution
+390,M2 five-temperature population library / M2五温度布居与线积分库,historical_progress_heading_not_new_execution
+419,M2 Te2/4 sourced rates / M2新温度来源速率包,historical_progress_heading_not_new_execution
+441,M2 finite-library multiline separation / M2多线联合形状温度混淆,historical_progress_heading_not_new_execution
+476,M2 independent escape scan / M2独立共振逃逸与线比筛选,historical_progress_heading_not_new_execution
+513,M2 sourced4s mixing / M2有来源的4s混合与通道消融,historical_progress_heading_not_new_execution
+553,M2 sourced stepwise numerical comparison / M2真实逐级数值对照,historical_progress_heading_not_new_execution
+591,M2 explicit stepwise interface / M2逐级激发与来源接口,historical_progress_heading_not_new_execution
+627,M2 sourced 4s resonance losses / M2有来源的4s共振辐射损失,historical_progress_heading_not_new_execution
+662,M2 population-to-pixel spectra / M2布居到像素参考谱,historical_progress_heading_not_new_execution
+693,M2 Maxwellian inverse-process network / M2反激发过程网络,historical_progress_heading_not_new_execution
+723,M2 explicit-PDF electron rate averages / M2电子碰撞速率参考计算,historical_progress_heading_not_new_execution
+752,M2 radiative-loss inventory / M2辐射损失输入,historical_progress_heading_not_new_execution
+778,Internal handoff and actual lightweight run / 内部交付与真实轻量演练,historical_progress_heading_not_new_execution
+810,Code-preparation operating entry / 代码准备版统一操作入口,historical_progress_heading_not_new_execution
+836,Known versus joint instrument width / 已知仪器宽度与双宽度实际恢复,historical_progress_heading_not_new_execution
+867,Fixed-optics pixel density and phase / 固定光学线宽的像素密度与位置效应,historical_progress_heading_not_new_execution
+908,Controlled velocity/instrument width simulation / 速度—仪器线宽受控模拟,historical_progress_heading_not_new_execution
+945,Complete read-only research delivery / 完整研究成果只读交付,historical_progress_heading_not_new_execution
+988,Complete paired center/precision grid / 响应中心—精度完整配对对照,historical_progress_heading_not_new_execution
+1033,Read-only research overview / 研究成果只读总览,historical_progress_heading_not_new_execution
+1067,Biased-response precision ablation / 偏错响应约束精度消融,historical_progress_heading_not_new_execution
+1117,Response-center offsets / 响应约束中心偏移,historical_progress_heading_not_new_execution
+1167,Paired finite-precision response constraints / 有限精度响应约束配对恢复,historical_progress_heading_not_new_execution
+1217,Six-source local identifiability / 六源点局部可辨识性,historical_progress_heading_not_new_execution
+1255,Saved-mean noisy robustness / 保存均值的有限含噪稳健性,historical_progress_heading_not_new_execution
+1293,Saved batch platform integration / 保存批量接入本地平台,historical_progress_heading_not_new_execution
+1321,Actual finite-batch science and comparison / 有限批量实际执行与对照,historical_progress_heading_not_new_execution
+1357,Finite scenario batches / 有限批量配方与总预算,historical_progress_heading_not_new_execution
+1382,Local scenario catalogue / 本地新旧场景成果接入,historical_progress_heading_not_new_execution
+1406,Fresh local scenario execution / 本地新场景实际执行,historical_progress_heading_not_new_execution
+1436,Self-contained local migration / 原目录依赖解除,historical_progress_heading_not_new_execution
+1469,M1 workspace copy and constrained recipes / M1 新工作区与受约束配方,historical_progress_heading_not_new_execution
+1508,M1 explicit new-scenario task entry / M1 新场景显式任务入口,historical_progress_heading_not_new_execution
+1539,M1 config-driven new-scenario pipeline / M1 配置驱动新场景模拟—反演流程,historical_progress_heading_not_new_execution
+1573,M1 unified read-only local demo / M1 统一本地只读演示入口,historical_progress_heading_not_new_execution
+1603,M1 read-only recovery results browser / M1 只读三点反演结果页,historical_progress_heading_not_new_execution
+1632,M1 incremental three-point exposure atlas / M1 增量三点曝光反演汇总,historical_progress_heading_not_new_execution
+1664,M1 planned exposure paired recovery / M1 规划曝光双展宽反演,historical_progress_heading_not_new_execution
+1696,M1 independent exposure-task browser / M1 独立曝光任务页面,historical_progress_heading_not_new_execution
+1733,M1 plan-bound exposure tasks / M1 规划绑定的曝光模拟任务,historical_progress_heading_not_new_execution
+1776,M1 modular exposure planning / M1 模块化曝光规划接口,historical_progress_heading_not_new_execution
+1810,M1 exposure design and saturation boundary / M1 曝光量设计与饱和边界,historical_progress_heading_not_new_execution
+1856,M1 paired noisy velocity closure / M1 固定种子含噪声配对速度闭环,historical_progress_heading_not_new_execution
+1900,M1 known-velocity deterministic closure / M1 已知速度源的确定性模拟—恢复闭环,historical_progress_heading_not_new_execution
+1939,M1 independent width-law recovery / M1 两种本征展宽规律的独立恢复,historical_progress_heading_not_new_execution
+1978,M1 wavelength-dependent Gaussian width law / M1 波长依赖本征高斯展宽,historical_progress_heading_not_new_execution
+2012,M1 conditional intrinsic-width profiles / M1 本征宽度剖面与同参考形状补偿,historical_progress_heading_not_new_execution
+2052,M1 saved-session reference archive / M1 保存会话归档与只读结果找回,historical_progress_heading_not_new_execution
+2095,M1 same-native-job recovery platform / M1 同一保存任务恢复平台与原生残差页,historical_progress_heading_not_new_execution
+2137,M1 same-native-job physical recovery bridge / M1 同一保存任务的物理恢复与结果关联,historical_progress_heading_not_new_execution
+2185,M1 native-job platform prediction UI / M1 保存任务最新模型预测与平台结果页,historical_progress_heading_not_new_execution
+2234,M1 native saved-job feature-model bridge / M1 原生保存任务到最新特征模型的桥接,historical_progress_heading_not_new_execution
+2279,M1 unified local platform / M1 统一本地平台入口与启动管理,historical_progress_heading_not_new_execution
+2319,M1 latest frozen-model prediction browser / M1 最新冻结模型预测与光谱浏览入口,historical_progress_heading_not_new_execution
+2356,M1 same-observation learning–physics diagnostics / M1 学习—物理同观测联合诊断,historical_progress_heading_not_new_execution
+2412,M1 expanded-cohort six-baseline training / M1 扩充模拟集六基线实际训练,historical_progress_heading_not_new_execution
+2463,M1 incremental learning feature intake / M1 新模拟批次增量学习数据接入,historical_progress_heading_not_new_execution
+2504,M1 unified saved-analysis export / M1 四组保存分析统一导出与横向对照,historical_progress_heading_not_new_execution
+2544,M1 independent validation follow-up / M1 新验证批次与一次性全流程执行,historical_progress_heading_not_new_execution
+2599,M1 native batch finite-change analysis / M1 新原生批次参数补偿与有限变化分析,historical_progress_heading_not_new_execution
+2644,M1 native batch recovery and comparison / M1 新原生批次两臂反演与结果比较,historical_progress_heading_not_new_execution
+2690,M1 predeclared simulation batch / M1 预声明多工况模拟批次与无真值任务接入,historical_progress_heading_not_new_execution
+2734,M1 read-only analysis launcher / M1 统一只读分析启动入口,historical_progress_heading_not_new_execution
+2772,M1 batch usability and anomaly filters / M1 批次异常筛选与可用性导出,historical_progress_heading_not_new_execution
+2814,M1 batch analysis navigation / M1 批次分析导航与原生光谱联动,historical_progress_heading_not_new_execution
+2854,M1 multi-group analysis queue / M1 多物理组分析队列与预算,historical_progress_heading_not_new_execution
+2893,M1 native analysis orchestration / M1 原生观测分析自动编排,historical_progress_heading_not_new_execution
+2937,M1 read-only analysis panel / M1 只读灵敏度与有限路径分析面板,historical_progress_heading_not_new_execution
+2974,M1 finite weak-direction paths / M1 弱方向有限扰动与原生谱形变化,historical_progress_heading_not_new_execution
+3021,M1 saved-observation local sensitivity / M1 保存观测局部灵敏度与参数补偿,historical_progress_heading_not_new_execution
+3069,M1 multi-instrument observation workbench / M1 多仪器原生观测任务与对照,historical_progress_heading_not_new_execution
+3121,M1 observation task workbench / M1 原生观测反演任务工作台,historical_progress_heading_not_new_execution
+3161,M1 truth-free observation task / M1 无真值原生观测反演任务,historical_progress_heading_not_new_execution
+3199,M1 native recovery browser / M1 原生物理恢复结果浏览与导出,historical_progress_heading_not_new_execution
+3235,M1 bounded native recovery / M1 多仪器原生计数有界物理恢复,historical_progress_heading_not_new_execution
+3287,M1 paired feature prediction / M1 三输入分组预测对照,historical_progress_heading_not_new_execution
+3334,M1 native local-line features / M1 原生局部谱线特征与交叉协方差,historical_progress_heading_not_new_execution
+3380,M1 common-band grouped regression / M1 多仪器共同波段分组回归基线,historical_progress_heading_not_new_execution
+3427,M1 shared-condition expansion / M1 多仪器共享联合工况扩充,historical_progress_heading_not_new_execution
+3476,M1 common-band feature interface / M1 跨仪器共同波段特征与协方差,historical_progress_heading_not_new_execution
+3519,M1 shared-condition native-instrument batch / M1 多仪器共享工况联合模拟,historical_progress_heading_not_new_execution
+3562,M1 read-only native-instrument dataset browser / M1 多仪器数据集只读浏览与下载,historical_progress_heading_not_new_execution
+3600,M1 native-instrument dataset contract and export / M1 多仪器原生网格数据接口与导出,historical_progress_heading_not_new_execution
+3639,M1 instrument-bound preset scans and native windows / M1 多仪器扫描与原生像素窗口,historical_progress_heading_not_new_execution
+3684,M1 selectable simulation-instrument profiles / M1 模拟仪器配置选择与独立任务,historical_progress_heading_not_new_execution
+3727,M1 local simulation-preparation delivery / M1 本机模拟准备版交付封装,historical_progress_heading_not_new_execution
+3769,M1 saved four-axis scan comparison / M1 四轴保存扫描统一对照,historical_progress_heading_not_new_execution
+3805,M1 width-scan resolution response / 本征线宽与仪器分辨响应,historical_progress_heading_not_new_execution
+3853,Source-component decomposition and closure / 源谱线背景分解与闭合检查,historical_progress_heading_not_new_execution
+3901,One-factor scans and line-window response / 单参数扫描与谱线窗口响应,historical_progress_heading_not_new_execution
+3948,Bounded batch jobs and per-case summaries / 批量工况任务与逐工况汇总,historical_progress_heading_not_new_execution
+3989,Frozen-model inference for new simulation jobs / 新任务保存模型预测与六参数对照,historical_progress_heading_not_new_execution
+4027,Loopback simulation submission workbench / 本机页面模拟任务工作台,historical_progress_heading_not_new_execution
+4056,Durable single-run CPU simulation jobs / 可追踪单次 CPU 模拟任务,historical_progress_heading_not_new_execution
+4083,Expanded offline spectrum platform / 新版离线光谱与模型对照平台,historical_progress_heading_not_new_execution
+4115,Executed development expansion and paired baselines / 开发工况扩充与新版基线对照,historical_progress_heading_not_new_execution
+4151,Executed preregistered new-condition evaluation / 生成前登记的新工况评价,historical_progress_heading_not_new_execution
+4176,Unified offline demo and execution log / 统一离线演示与执行日志,historical_progress_heading_not_new_execution
+4197,Executed frozen-model batch inference / 保存模型统一批量预测,historical_progress_heading_not_new_execution
+4222,Executed branching/background ablation / 支线与背景分离消融,historical_progress_heading_not_new_execution
+4250,Executed spectral-summary baseline / 低维光谱摘要学习,historical_progress_heading_not_new_execution
+4279,Executed M1 ridge baseline / 首次 M1 学习训练,historical_progress_heading_not_new_execution
+4306,Direct joint learning views / 联合观测直接学习视图,historical_progress_heading_not_new_execution
+4329,Joint six-parameter CPU domain / 六参数联合 CPU 模拟域,historical_progress_heading_not_new_execution
+4354,Truth-labeled learning dataset / 模拟真值学习数据接口,historical_progress_heading_not_new_execution
+4377,New operating-scenario recovery / 新工况批量反演,historical_progress_heading_not_new_execution
+4397,New operating-scenario generation / 新工况生成,historical_progress_heading_not_new_execution
+4416,Offline simulation demo / 离线模拟演示入口,historical_progress_heading_not_new_execution
+4433,Simulated response-prior interface / 模拟响应先验接口,historical_progress_heading_not_new_execution
+4453,Geometry-selected background pixels / 几何选取背景像素,historical_progress_heading_not_new_execution
+4474,Finite-amplitude joint shape recovery / 有限幅度六参数联合拟合,historical_progress_heading_not_new_execution
+4496,Response/background local directions / 响应与背景局部方向,historical_progress_heading_not_new_execution
+4514,Seven-level response-tilt sweep / 七档响应倾斜扫描,historical_progress_heading_not_new_execution
+4532,Paired wavelength-response tilt / 配对波长响应倾斜,historical_progress_heading_not_new_execution
+4552,Paired continuum-shape mismatch / 配对连续谱形状失配,historical_progress_heading_not_new_execution
+4569,Eight-draw width errors / 八次线宽拟合误差,historical_progress_heading_not_new_execution
+4587,Small-batch width fits / 线宽小批量拟合,historical_progress_heading_not_new_execution
+4605,Background-aware width exposures / 带背景线宽曝光,historical_progress_heading_not_new_execution
+4621,Noisy ILSF preview ensemble / ILSF 预览含噪曝光组,historical_progress_heading_not_new_execution
+4637,Per-pixel ILSF contrast / ILSF 逐像素谱形差异,historical_progress_heading_not_new_execution
+4653,Rebuilt pipeline index / 重建管线索引,historical_progress_heading_not_new_execution
+4665,Rebuilt width-truth branches / 线宽真值分支重建,historical_progress_heading_not_new_execution
+4682,Width-report handoff / 线宽报告交接,historical_progress_heading_not_new_execution
+4699,Automatic detector-pilot handoff / 探测器试筛自动交接,historical_progress_heading_not_new_execution
+4712,Six-branch detector source rebuild / 六分支探测器源端重建,historical_progress_heading_not_new_execution
+4729,Detector-pilot replay recipe / 探测器试筛重跑配方,historical_progress_heading_not_new_execution
+4749,Config-driven forward recipe / 配置驱动前向配方,historical_progress_heading_not_new_execution
+4762,Cross-module simulation index / 跨模块模拟索引,historical_progress_heading_not_new_execution
+4776,M1 width figures / M1 线宽模拟图,historical_progress_heading_not_new_execution
+4789,File-backed M1 width-state report / M1 线宽状态文件报告,historical_progress_heading_not_new_execution
+4818,M1 constrained line–continuum–width inverse / M1 谱线—连续谱—线宽联合反演,historical_progress_heading_not_new_execution
+4839,Gaussian width-decomposition kernel / 高斯双宽度数值内核,historical_progress_heading_not_new_execution
+4859,M1 independent ILSF constraint gate / M1 独立 ILSF 约束门禁,historical_progress_heading_not_new_execution
+4875,M1 Gaussian-width identifiability / M1 高斯线宽可辨识性,historical_progress_heading_not_new_execution
+4895,M1 noiseless systematic mismatch / M1 无噪声系统失配,historical_progress_heading_not_new_execution
+4915,M1 second-seed and ordered stress points / M1 第二种子与有序压力点,historical_progress_heading_not_new_execution
+4935,M1 one-factor electronics stress / M1 电子学单因素压力测试,historical_progress_heading_not_new_execution
+4952,M1 fixed-radiance pixel sampling / M1 固定辐亮度像素采样,historical_progress_heading_not_new_execution
+4977,M1 fixed-pixel resolution comparison / M1 固定像素分辨率对照,historical_progress_heading_not_new_execution
+4994,M1 noisy exposure screen / M1 含噪曝光筛选,historical_progress_heading_not_new_execution
+5012,M1 paired stochastic inverse / M1 配对随机反演,historical_progress_heading_not_new_execution
+5028,M1 source-background paired inverse / M1 源端背景配对反演,historical_progress_heading_not_new_execution
+5043,M1 source-side smooth continuum transport / M1 源端平滑连续谱传输,historical_progress_heading_not_new_execution
+5059,M1 smooth detector-background ablation / M1 平滑计数背景消融,historical_progress_heading_not_new_execution
+5075,M1 paired joint recovery / M1 联合场景配对反演,historical_progress_heading_not_new_execution
+5092,M1 joint backend CPU-golden audit / M1 联合场景后端一致性审计,historical_progress_heading_not_new_execution
+5107,M1 joint full-forward shape comparison / M1 联合扰动完整正演对照,historical_progress_heading_not_new_execution
+5124,M1 local shape step-size audit / M1 局部谱形步长审计,historical_progress_heading_not_new_execution
+5142,M1 finite-scenario shape geometry / M1 有限场景谱形几何,historical_progress_heading_not_new_execution
+5158,M1 cross-exposure band comparison / M1 跨曝光波段对照,historical_progress_heading_not_new_execution
+5175,M1 leave-one-band-out ablation / M1 逐波段移除消融,historical_progress_heading_not_new_execution
+5193,M1 shape-residual atlas / M1 谱形残差图谱,historical_progress_heading_not_new_execution
+5210,M1 free-brightness ablation / M1 自由整体亮度消融,historical_progress_heading_not_new_execution
+5224,M1 scenario exposure/noise contrast / M1 场景曝光—噪声对照,historical_progress_heading_not_new_execution
+5243,M1 signed scenario differences / M1 带符号场景差谱,historical_progress_heading_not_new_execution
+5257,M2 runtime rate–topology binding / M2 运行时速率—拓扑绑定,historical_progress_heading_not_new_execution
+5273,M1 full-spectrum scenario comparison / M1 整谱场景对照,historical_progress_heading_not_new_execution
+5291,BOLSIG+ import output preservation / BOLSIG+ 导入输出保全,historical_progress_heading_not_new_execution
+5300,M2 external-run request binding / M2 外部求解请求绑定,historical_progress_heading_not_new_execution
+5314,M1 line-level preview inspection / M1 逐线预览查看,historical_progress_heading_not_new_execution
+5325,M2 rate-import state binding / M2 速率导入状态绑定,historical_progress_heading_not_new_execution
+5342,Pre-experiment code-preparation checkpoint,historical_progress_heading_not_new_execution
+5352,Completed foundation,historical_progress_heading_not_new_execution
+5600,Awaiting real research inputs,historical_progress_heading_not_new_execution
+5619,Verification commands,historical_progress_heading_not_new_execution

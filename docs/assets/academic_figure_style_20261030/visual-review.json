@@ -1,0 +1,16 @@
+{
+  "reviewed": true,
+  "whole_figures": [
+    "contact-zh.png",
+    "contact-en.png"
+  ],
+  "individuals": [
+    "figures/principle-03-zh.png",
+    "figures/principle-02-en.png",
+    "figures/principle-06-zh.png",
+    "figures/principle-08-en.png"
+  ],
+  "conclusion": "No visible clipped glyphs, oversized scripts, collapsed formula spacing or physical-label crossings after correction. Main text, variable italics, upright units and7pt scripts readable.",
+  "automatic_limitations": "Seven horizontal-layout reports have merged text-trace bounding-box false positives; rawFAIL records retained, not described as automatic passes. Diagnostic glyph positions recorded separately.",
+  "not_claimed": "Universal publisher compliance or acceptance by the user."
+}

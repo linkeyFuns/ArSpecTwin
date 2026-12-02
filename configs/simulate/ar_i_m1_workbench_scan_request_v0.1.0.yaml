@@ -1,0 +1,5 @@
+# Fixed server preset; not measured data, physical calibration, or a dataset tier.
+# The server adds reference x1 and exposure cases x0.6/x1.4; no custom paths/values.
+axis: exposure
+noisy_replicates: 1
+random_seed: 202610033

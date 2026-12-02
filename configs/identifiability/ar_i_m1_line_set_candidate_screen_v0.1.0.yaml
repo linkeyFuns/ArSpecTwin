@@ -1,0 +1,14 @@
+# Nominal-only 12-line alternative; not a physical or experimental line-selection decision.
+# Reference excitation/column assumptions are software sensitivity inputs, not plasma truth.
+# The count-space Fisher window and 20-pixel condition reuse the previous M8 software contract.
+schema_version: "1.0.0"
+screen_id: ar-i-m1-line-set-candidate-screen-v0.1.0
+validation_status: software_tested_assumption_domain_not_experimentally_validated
+reference_excitation_temperature_eV: 1.5
+total_upper_column_density_m2: 1.0e10
+intrinsic_gaussian_sigma_m: 8.0e-11
+coverage_min_nm: 650.0
+coverage_max_nm: 950.0
+line_window_half_width_m: 1.5e-9
+minimum_fit_pixels: 20
+minimum_separation_local_fwhm: 2.0

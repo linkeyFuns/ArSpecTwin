@@ -1,0 +1,4 @@
+schema_version: "1.0.0"
+host: "127.0.0.1"
+port: 8777
+batch_browser_config: ar_i_m1_analysis_queue_browser_v0.1.0.yaml

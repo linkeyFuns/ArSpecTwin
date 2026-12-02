@@ -1,0 +1,19 @@
+schema_version: 1.0.0
+study_id: saved-native-dual-width-recovery-stage148
+parent_directory: ../../reports/m1_pixel_sampling_scan_20261008_v0.1.0
+parent_inputs_sha256: sha256:f1b3e1846e2ee950a5078dcc6289008f36d68a187316b7f991f7cbf4a44ff877
+parent_state_sha256: sha256:943781c9fcb134debc3172fd0d6aff7decc8e5f09ba67e8eb40c3287b282af96
+pixel_counts: [2048, 4096, 8192, 16384]
+phase_fractions: [0.0, 0.5]
+known_ilsf_fwhm_nm: 0.10
+known_response_tilt_fraction: 0.04
+settings:
+  lower_widths_SI: [6000.0, 5.0e-11]
+  upper_widths_SI: [12000.0, 2.5e-10]
+  initial_log_fractions: [[0.2, 0.8], [0.5, 0.5], [0.8, 0.2]]
+  max_nfev: 80
+  max_basis_calls_per_attempt: 300
+  boundary_tolerance: 1.0e-4
+  inter_start_tolerance: 0.02
+  objective_equivalence: 1.0e-6
+  local_rank_relative_tolerance: 1.0e-6

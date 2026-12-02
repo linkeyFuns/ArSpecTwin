@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArSpecTwin · Development simulation platform</title>
+  <link rel="stylesheet" href="assets/m1_expanded_portal.css">
+  <script defer src="assets/spectra-data.js"></script>
+  <script defer src="assets/m1_expanded_portal.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">ArSpecTwin / M1 · OFFLINE RESEARCH PROTOTYPE</p>
+    <h1><span data-lang="zh">模拟光谱与模型对照平台</span><span data-lang="en">Spectra and model comparison platform</span></h1>
+    <p><span data-lang="zh">{{SAMPLE_COUNT}} 条保存观测 · {{GROUP_COUNT}} 个物理组 · {{MODEL_COUNT}} 个新旧模型版本</span>
+       <span data-lang="en">{{SAMPLE_COUNT}} saved observations · {{GROUP_COUNT}} physical groups · {{MODEL_COUNT}} old/new model versions</span></p>
+    <nav aria-label="Main navigation">
+      <a href="#browser"><span data-lang="zh">逐谱查看</span><span data-lang="en">Spectrum browser</span></a>
+      <a href="#comparison"><span data-lang="zh">模型比较</span><span data-lang="en">Comparison</span></a>
+      <a href="#files"><span data-lang="zh">报告与文件</span><span data-lang="en">Reports and files</span></a>
+      <a href="index.{{OTHER}}.html">中文 / English</a>
+    </nav>
+  </header>
+  <aside class="boundary">
+    <span data-lang="zh">当前模拟域的开发诊断，不是新盲测或实验精度证明。激发温度不是电子温度；新 base 与新摘要是同一组预测。未更改默认模型。</span>
+    <span data-lang="en">Development diagnosis in the current simulation domain, not a fresh blind test or experimental accuracy. Excitation temperature is not electron temperature. New base equals new summary predictions. No default model change.</span>
+  </aside>
+  <section id="browser">
+    <h2><span data-lang="zh">01 / 逐条光谱与六参数</span><span data-lang="en">01 / Individual spectra and six parameters</span></h2>
+    <p class="muted"><span data-lang="zh">仅显示保存的 804 个特征像素，不是完整连续谱。未选区域留空，不插值；所有观测可选，包括理想参考和失败行。页面不计算新的预测。</span>
+    <span data-lang="en">Shows only 804 saved feature pixels, not a full continuous spectrum. Unselected regions remain gaps without interpolation. All observations, including ideal references and failures, remain selectable. No predictions are computed by this page.</span></p>
+    <div class="controls">
+      <label><span data-lang="zh">来源批次</span><span data-lang="en">Source batch</span><select id="batch"></select></label>
+      <label><span data-lang="zh">工况</span><span data-lang="en">Case</span><select id="case"></select></label>
+      <label><span data-lang="zh">观测</span><span data-lang="en">Observation</span><select id="observation"></select></label>
+      <label><span data-lang="zh">显示范围</span><span data-lang="en">View range</span><select id="range"><option value="all">650–950 nm</option><option value="focus">749.5–752.5 nm</option></select></label>
+    </div>
+    <p id="row-meta" aria-live="polite"></p>
+    <canvas id="spectrum" width="1280" height="390" role="img" aria-label="Saved selected-pixel spectral counts"></canvas>
+    <p class="legend"><span class="key valid"></span><span data-lang="zh">可用像素</span><span data-lang="en">Usable</span>
+      <span class="key masked"></span><span data-lang="zh">掩码像素（保留原计数）</span><span data-lang="en">Masked, raw counts retained</span>
+      <span class="key saturated"></span><span data-lang="zh">饱和像素</span><span data-lang="en">Saturated</span></p>
+    <p id="plot-note" class="muted"></p>
+    <div class="scroll"><table id="parameters"><thead></thead><tbody></tbody></table></div>
+    <p class="muted"><span data-lang="zh">真值仅来自模拟配置。空预测显示“—”，不替换为零；质量告警不是误差条。所有参数保持 SI 单位。</span>
+      <span data-lang="en">Truth is configured simulation truth only. Missing predictions display “—”, never zero. QC warnings are not error bars. All parameters retain SI units.</span></p>
+    <noscript><p>JavaScript is disabled. Saved images, summary tables and detailed reports below remain available.</p></noscript>
+  </section>
+  <section id="comparison">
+    <h2><span data-lang="zh">02 / 相同尺度的新旧模型比较</span><span data-lang="en">02 / Old/new models on one scale</span></h2>
+    <p><span data-lang="zh">采用原训练集标准差，各物理组等权，仅对共同有限预测行计分。验证与测试各 18 条、6 组；开发测试含已查看的旧工况。小分数更好，不代表统计显著性。</span>
+      <span data-lang="en">Original training standard deviations, equal physical-group weights, common finite prediction rows. Validation/test each have 18 rows in 6 groups; test includes viewed old cases. Lower is better, not statistical significance.</span></p>
+    <div class="scroll">{{SCORES}}</div>
+    <p class="boundary"><span data-lang="zh">新摘要响应倾斜误差降低约 11.63%，背景斜率约 2.82%；温度与柱密度误差增加。旧联合模型仍有较低的综合开发测试误差。</span>
+      <span data-lang="en">New summary tilt/slope errors decreased about 11.63%/2.82%, while temperature/column-scale errors increased. The old combined model retains lower composite development test error.</span></p>
+    <img src="comparison/test-comparison.png" alt="Saved six-target fixed-scale test RMSE comparison">
+    <a href="comparison/expanded-comparison.{{LANG}}.md"><span data-lang="zh">查看逐参数取舍与删除组诊断</span><span data-lang="en">Per-target tradeoffs and group-deletion diagnosis</span></a>
+  </section>
+  <section>
+    <h2><span data-lang="zh">03 / 分区与质量覆盖</span><span data-lang="en">03 / Partitions and QC coverage</span></h2>
+    <div class="scroll">{{PARTITIONS}}</div>
+    <p class="muted"><span data-lang="zh">共 50 个保存工况，但重复参考只计为一个物理组。保留 150 条可用含噪谱和 50 条排除理想谱；未删除重复参考、告警或失败行。</span>
+      <span data-lang="en">Fifty stored cases, but repeated controls count as one physical group. All 150 eligible noisy rows and fifty excluded ideal rows remain. No control, warning or failed row was deleted.</span></p>
+    <div class="scroll">{{QC}}</div>
+  </section>
+  <section>
+    <h2><span data-lang="zh">04 / 保存的 CPU 谱图与工况覆盖</span><span data-lang="en">04 / Saved CPU spectra and domain coverage</span></h2>
+    <p class="muted"><span data-lang="zh">下面的图片按原字节复制，只展示源报告选定的工况，不代表所有 200 条观测。</span>
+      <span data-lang="en">Images are byte-identical copies of selected source previews, not all 200 observations.</span></p>
+    {{GALLERY}}
+  </section>
+  <section id="files">
+    <h2><span data-lang="zh">05 / 原始报告与下载接口</span><span data-lang="en">05 / Reports and data interfaces</span></h2>
+    <nav>
+      <a href="predictions/index.{{LANG}}.html"><span data-lang="zh">全部逐谱预测</span><span data-lang="en">All predictions</span></a>
+      <a href="predictions/predictions.csv">Predictions CSV</a>
+      <a href="predictions/saved-predictions.npz">Predictions NPZ</a>
+      <a href="dataset/index.{{LANG}}.html"><span data-lang="zh">数据清单</span><span data-lang="en">Dataset inventory</span></a>
+      <a href="dataset/m1-learning-dataset.npz">Dataset NPZ</a>
+      <a href="expanded-portal.manifest.json">Source manifest</a>
+      <a href="{{LOG}}"><span data-lang="zh">当前简明执行日志</span><span data-lang="en">Current execution log</span></a>
+    </nav>
+    <p class="muted"><span data-lang="zh">构建本页的新训练 / 模拟 / 噪声次数均为 0。科学产物与页面有哈希及内容重放；日志链接指向仓库当前维护文件，不作为数值来源。第三方来源未获发行审核，不应将本机产物作为公开数据包发布。</span>
+      <span data-lang="en">New fits/simulations/noise draws during assembly: 0/0/0. Scientific artifacts and pages have hashes/content replay. The live repository log is navigation, not a numerical source. Third-party release review is pending; do not publish this local artifact as a public dataset.</span></p>
+  </section>
+  <footer>ArSpecTwin · Source-bound M1 development snapshot · SI calculations / nm display only</footer>
+</main>
+</body>
+</html>

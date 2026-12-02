@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+study_id: response-weak-low-stage142
+source_directory: ../../reports/m1_saved_mean_robustness_20261008_v0.1.0
+source_inputs_sha256: sha256:794abdb0eeb0105002e5376951f311db187419e2675db8c581c3d90ee2968d22
+source_state_sha256: sha256:f9618a5c280371a28b66415a5bed60786e982f0f2bffd238f2d19d643ec78470
+constraint_snapshot: ../calibration/ar_i_m1_response_weak_low_stage142_v0.1.0.yaml
+constraint_snapshot_sha256: sha256:055da7d823fe8fe936595bd0798f32887c4640218041d6e867645379460221a1
+max_nfev: 120
+max_forward_calls_per_attempt: 400
+maximum_optimizer_attempts: 144
+maximum_optimization_forward_calls: 57600
+maximum_endpoint_cpu_propagations: 6

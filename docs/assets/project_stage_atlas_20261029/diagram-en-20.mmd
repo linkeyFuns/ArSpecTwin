@@ -1,0 +1,7 @@
+flowchart TB
+  G["Ground: 1 state"] --> GS["Ground-4s: 4 forward/reverse pairs"] --> S["4s: 4 states"]
+  G --> GP["Ground-4p: 10 forward/reverse pairs"] --> P["4p: 10 states"]
+  S --> C["Stepwise: 34 forward/reverse pairs"] --> P
+  P --> R["Optical radiation: 29 branches"] --> S
+  S --> B["Resonance return: 2 beta A processes"] --> G
+  S --- M["Within 4s: 6 mixing pairs"]

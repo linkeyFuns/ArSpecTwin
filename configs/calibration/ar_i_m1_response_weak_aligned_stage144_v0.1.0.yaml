@@ -1,0 +1,18 @@
+schema_version: 1.0.0
+constraint_id: response-weak-aligned-stage144
+parameter_name: response_tilt_fraction
+units: "1"
+value: 0.04
+standard_deviation: 0.03
+source_kind: synthetic_oracle
+independently_measured: false
+used_current_oes_observations: false
+admission_status: synthetic_design
+source_description: Source-aligned synthetic center 0.04 with declared sigma 0.03, completing the three-center by two-precision design. This is a known simulation-design control, not measured calibration or temperature precision and not estimated from the current OES observations.
+source_bindings:
+  - role: saved_aligned_strong_reference
+    path: C:/Users/15418/OneDrive/文档/ChatGPT/等离子体模拟平台搭建/reports/m1_response_constraint_recovery_20261008_v0.1.0/response-constraint.inputs.json
+    sha256: sha256:2a301496fc917fd9eb7d8b125fe9bead13d5c4e942819afa8aefd390aff347c6
+  - role: saved_biased_precision_reference
+    path: C:/Users/15418/OneDrive/文档/ChatGPT/等离子体模拟平台搭建/reports/m1_response_precision_sweep_20261008_v0.1.0/center-sweep.inputs.json
+    sha256: sha256:be3ab947172138afa2ce46f9846aac9b21f331f7eb33d1e5f125f9e18c1932cf

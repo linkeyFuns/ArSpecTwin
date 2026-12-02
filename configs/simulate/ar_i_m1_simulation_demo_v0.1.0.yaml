@@ -1,0 +1,7 @@
+# Fixed first noisy draw of each case; not selected by fit quality.
+schema_version: "1.0.0"
+demo_id: ar-i-m1-simulation-demo-v0.1.0
+source_response_prior_directory: ../../reports/pre_experiment_ar_i_m1_response_prior_v0.1.0
+displayed_sample_indices: [1, 4, 7]
+plot_wavelength_bounds_m: [6.50e-7, 9.50e-7]
+focus_wavelength_bounds_m: [7.495e-7, 7.525e-7]

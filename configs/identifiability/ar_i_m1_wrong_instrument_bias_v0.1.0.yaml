@@ -1,0 +1,13 @@
+# Deliberately wrong simulated instrument model, NOT measured calibration error.
+# Generating: each robustness-config tilt. Fitting: the frozen nominal instrument.
+# Source grid and variant set are inherited from the exact hash-bound robustness config.
+schema_version: "1.0.0"
+bias_id: ar-i-m1-wrong-instrument-asimov-bias-v0.1.0
+validation_status: software_tested_synthetic_mismatch_not_experimentally_validated
+nominal_screen_id: ar-i-m1-line-set-candidate-screen-v0.1.0
+nominal_screen_config_file_sha256: sha256:544bb7fc63e39b20f7df95329bd8eb8f9b893726ccd9c178421ac1c8339d2217
+robustness_id: ar-i-m1-instrument-tilt-robustness-v0.1.0
+robustness_config_file_sha256: sha256:c3be62ca309dec6a890b052c80bdcaddda6ef4b363c0f7c0306efc18bc2cb601
+minimum_fit_pixels: 20
+# Bounds are software optimizer guards relative to the simulation reference, not plasma priors.
+log_parameter_half_width: 1.0986122886681098

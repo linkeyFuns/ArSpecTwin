@@ -1,0 +1,14 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-native-bounded-recovery-v0.1.0
+feature_comparison_directory: ../../reports/m1_feature_comparison_20261004_v0.1.0
+selected_split: test
+fit_wavelength_bounds_m: [6.5e-7, 9.5e-7]
+# Existing shared-design support; assumptions, not inferred experimental priors.
+lower_parameters_SI: [13925.4217458601, 5.0e9, 2.0e-11, 1.5e4, -0.15, -0.25]
+upper_parameters_SI: [20888.13261879015, 2.0e10, 3.5e-11, 4.5e4, 0.15, 0.35]
+initial_bound_fractions: [0.25, 0.5, 0.75]
+fit_arms: [joint_shapes, fixed_shapes]
+fixed_shapes: [0.0, 0.05]
+relative_solution_tolerance: 0.1
+minimum_fit_pixels: 7
+backend: audited_affine_gaussian_cpu_continuum

@@ -1,0 +1,21 @@
+schema_version: 1.0.0
+models:
+  - model_id: old_pixel
+    kind: pixel_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_ridge_baseline_v0.1.0
+  - model_id: new_pixel
+    kind: pixel_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_expanded_ridge_v0.1.0
+  - model_id: old_summary
+    kind: summary_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_summary_ridge_v0.1.0
+  - model_id: new_summary
+    kind: summary_ridge
+    directory: ../../reports/pre_experiment_ar_i_m1_expanded_summary_v0.1.0
+  - model_id: old_branch
+    kind: branch_ablation
+    directory: ../../reports/pre_experiment_ar_i_m1_branch_ablation_v0.1.0
+    arm: branch_background
+  - model_id: new_branch
+    kind: branch_ablation
+    directory: ../../reports/pre_experiment_ar_i_m1_expanded_branch_v0.1.0

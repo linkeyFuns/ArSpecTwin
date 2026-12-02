@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+dataset_id: ar-i-m1-native-instrument-development-v0.1.0
+include_noise_off: false
+exclude_exact_duplicates: true
+minimum_usable_pixels: 32
+# Explicit saved jobs only: no discovery, rerun, interpolation or model fitting.
+job_directories:
+  - ../../reports/pre_experiment_ar_i_m1_instrument_sampling4096_jobs_v0.1.0/web-42124517c0d79905b40b
+  - ../../reports/pre_experiment_ar_i_m1_instrument_resolution2048_jobs_v0.1.0/web-87fa64cb917dc0a5c697
+  - ../../reports/pre_experiment_ar_i_m1_instrument_narrow8192_jobs_v0.1.0/web-d0e1840038c82cf1e307
+  - ../../reports/pre_experiment_ar_i_m1_instrument_narrow8192_jobs_v0.1.0/web-e78260577cd77b6495f4

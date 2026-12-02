@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+audit_id: generic-detector-noise-moment-audit-v0.1.0
+validation_status: synthetic_software_test_only
+
+# Explicit software count levels; these are not measured detector data.
+mean_counts_levels: [0.0, 1.0, 10.0, 100.0, 1000.0, 10000.0, 60000.0]
+read_noise_std_counts: 3.0
+samples_per_level: 100000
+seed: 20260916
+z_score_limit: 6.0

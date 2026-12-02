@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArSpecTwin — Native instrument datasets</title>
+  <link rel="stylesheet" href="/assets/dataset-browser.css">
+  <script src="/assets/dataset-browser.js" defer></script>
+</head>
+<body>
+<header>
+  <div><p class="eyebrow">ArSpecTwin · M1 · READ ONLY</p><h1 data-text="title"></h1><p data-text="intro"></p></div>
+  <nav><a id="language-link"></a><a id="workbench-link" hidden data-text="workbench"></a></nav>
+</header>
+<main>
+  <section>
+    <div class="controls">
+      <label><span data-text="dataset"></span><select id="dataset-select" disabled></select></label>
+      <label><span data-text="instrument"></span><select id="profile-select" disabled></select></label>
+      <label><span data-text="view"></span><select id="eligibility-select"><option value="all" data-text="all"></option><option value="eligible" data-text="eligible"></option></select></label>
+    </div>
+    <p id="summary" class="summary" role="status"></p>
+    <p class="note" data-text="development"></p>
+    <p id="instrument-context" class="note"></p>
+    <p id="error" role="alert"></p>
+  </section>
+  <div class="layout">
+    <section class="plot-section">
+      <h2 data-text="spectrum"></h2>
+      <div class="controls">
+        <label><span data-text="sample"></span><select id="sample-select" disabled></select></label>
+        <label><span data-text="scale"></span><select id="scale-select"><option value="counts" data-text="counts"></option><option value="rate" data-text="rate"></option></select></label>
+        <label><span data-text="window"></span><select id="window-select"><option value="overview" data-text="overview"></option><option value="argon" data-text="argon"></option><option value="local" data-text="local"></option></select></label>
+      </div>
+      <div class="legend"><span class="observed" data-text="observed"></span><span class="expected" data-text="expected"></span><span class="masked" data-text="masked"></span></div>
+      <canvas id="spectrum" role="img" aria-label="Native pixel spectrum"></canvas>
+      <p id="plot-note" class="note"></p>
+      <p class="note" data-text="plot-policy"></p>
+      <h3 data-text="truth"></h3>
+      <div class="table-scroll"><table><thead><tr><th data-text="parameter"></th><th data-text="value"></th><th data-text="unit"></th></tr></thead><tbody id="truth-rows"></tbody></table></div>
+    </section>
+    <aside>
+      <section><h2 data-text="identity"></h2><dl id="sample-details"></dl></section>
+      <section><h2 data-text="download"></h2><div id="downloads" class="links"></div><p class="note" data-text="download-note"></p></section>
+      <section><h2 data-text="provenance"></h2><div id="provenance" class="note"></div></section>
+    </aside>
+  </div>
+  <section>
+    <h2 data-text="inventory"></h2>
+    <p id="inventory-note" class="note"></p>
+    <div class="table-scroll"><table><thead><tr><th data-text="row"></th><th data-text="case"></th><th data-text="noise"></th><th data-text="exposure"></th><th data-text="status"></th><th data-text="reason"></th><th data-text="duplicate"></th><th data-text="group"></th></tr></thead><tbody id="inventory-rows"></tbody></table></div>
+  </section>
+</main>
+<footer><p data-text="footer"></p><p id="browser-identity" class="mono"></p></footer>
+</body>
+</html>

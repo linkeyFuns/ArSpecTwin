@@ -1,0 +1,25 @@
+# Software-contract fixture only. This is not an Ar plasma parameter domain or research dataset.
+schema_version: "1.0.0"
+dataset_id: synthetic-tiny-contract-v0.1.0
+tier: tiny
+purpose: reproducible batch/QC/failure-preservation smoke test; no physical interpretation
+validation_status: software_test_only
+forward_model_id: synthetic-domain-limited-function-v0.1.0
+sample_count: 16
+design_method: sobol
+design_seed: 17
+random_seed: 23
+parameters:
+  - name: synthetic_x
+    unit: dimensionless
+    lower: 0.0
+    upper: 1.0
+    scale: linear
+input_identity:
+  fixture: synthetic-test-only
+qc_policy:
+  max_saturated_fraction: 0.0
+  max_bad_pixel_fraction: 1.0
+  max_cosmic_ray_fraction: 1.0
+  reject_nonfinite: true
+  reject_negative: true

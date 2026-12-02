@@ -1,0 +1,17 @@
+flowchart TB
+  F["R01-R04: contracts / radiation / instrument / data"] --> M["R05-R06: M1 fits and learning baselines"]
+  F --> C["R08-R09: CR software to sourced model"]
+  C --> I["R10: fiveTe library and profiles"]
+  I --> D["R11: local nodes and mechanisms"]
+  D --> J["R14: usable platform and joint conditions"]
+  E["R07: observation and review interfaces"] -.-> I
+  S["R12: coverage and candidate isolation"] --> D
+  Q["R13: engineering / migration / recovery"] --> F
+  Q --> J
+  J -.-> N["Existing next: matched clipped_table joint"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class F,M,C,I,D,J,Q done;
+  class E,S partial;
+  class N planned;

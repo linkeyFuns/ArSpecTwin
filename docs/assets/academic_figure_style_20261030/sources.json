@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-30",
+  "read": [
+    "https://publishingsupport.iopscience.iop.org/questions/figures-journal-articles/",
+    "https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/",
+    "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-10-more-printing-and-using-symbols-and-numbers"
+  ],
+  "failed_optional": [
+    {
+      "url": "https://www.nature.com/nature/for-authors/final-submission",
+      "error": "non-retryable500 redirect",
+      "replacement": "official research figure guide"
+    },
+    {
+      "url": "https://media.iupac.org/standing/idcns/italic_roman.html",
+      "error": "403; not claimed as read"
+    }
+  ],
+  "project_choices_not_publisher_rules": [
+    "Arial/Microsoft YaHei labels; Times mathematics",
+    "9pt body,10pt math,7pt math scripts",
+    "70% script ratio",
+    "150mm default and content-dependent height",
+    "v2 local style; global workstation files unchanged"
+  ]
+}

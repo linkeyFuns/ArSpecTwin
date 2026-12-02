@@ -1,0 +1,19 @@
+# Versioned local catalogue: metadata/report access does not replay science.
+schema_version: 1.0.0
+browser_id: m1-local-scenario-catalogue-stage134
+recipes:
+  - recipe_key: local-stage133-source
+    config_path: ../../reports/m1_local_recipe_20261008_v0.1.0/scenario-config.json
+    config_sha256: sha256:da1eeaf69fc02217d1d5acaca33ac7b9d8aec8a1122f9cc10d55f061d0c84e1d
+  - recipe_key: previous-stage129-source
+    config_path: ../simulate/ar_i_m1_scenario_pipeline_v0.1.0.yaml
+    config_sha256: sha256:a6d8496edbd6bb4ad2c6207bcd3e7d1acf918937627dfcf44d89db4dca1a1578
+archives:
+  - archive_key: local-stage133-completed
+    directory: ../../reports/m1_local_prepared_20261008_v0.1.0
+    inputs_sha256: sha256:726367f6b87bcbddfd04d6cbbebff7ecc5f3af9c54e6a370ce4dd42b38e3a316
+    state_sha256: sha256:34bba698744bfcb2e7d4a5ffa82e3c4ae94f4bdffe4825a23eea08453f6d4879
+  - archive_key: previous-stage129-completed
+    directory: ../../reports/m1_scenario_pipeline_20261007_v0.1.0
+    inputs_sha256: sha256:2a2d7d7474cfd9b1c68f335c8536d14f3d708c6bcea8b757545e0d28133e4880
+    state_sha256: sha256:d52f5b5667e4baaf920f13eb8e99b75daf7c80cb27781d91e987423708c208ac

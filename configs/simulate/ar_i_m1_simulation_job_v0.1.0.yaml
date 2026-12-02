@@ -1,0 +1,18 @@
+# Simulation assumptions only; no new atomic, calibration or experimental data.
+# Dimensionless scenario factors multiply the source-bound control; SI wavelength bounds.
+schema_version: "1.0.0"
+job_id: ar-i-m1-cpu-job-v0_1_0
+backend: m1_operating_sweep_cpu
+operating_sweep:
+  schema_version: "1.0.0"
+  sweep_id: ar-i-m1-job-exposure-v0.1.0
+  source_demo_directory: ../../reports/pre_experiment_ar_i_m1_simulation_demo_v0.1.0
+  source_case_id: control
+  random_seed: 20261003
+  noisy_replicates: 3
+  grid_relative_tolerance: 1.0e-3
+  plot_wavelength_bounds_m: [6.50e-7, 9.50e-7]
+  focus_wavelength_bounds_m: [7.495e-7, 7.525e-7]
+  scenarios:
+    - {scenario_id: reference, group: reference}
+    - {scenario_id: exposure-1p4, group: exposure, exposure_factor: 1.4}

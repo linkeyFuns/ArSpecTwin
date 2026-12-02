@@ -1,0 +1,22 @@
+schema_version: "1.0.0"
+host: 127.0.0.1
+port: 8773
+workspace_directory: ../../reports/m1_multi_observation_workbench_20261004_v0.1.0
+max_tasks: 32
+packets:
+  - alias: resolution-validation-79
+    directory: ../../reports/m1_observation_packet_resolution79_20261004_v0.1.0
+  - alias: sampling-validation-45
+    directory: ../../reports/m1_observation_packet_sampling45_20261004_v0.1.0
+  - alias: narrow-validation-113
+    directory: ../../reports/m1_observation_packet_narrow113_20261004_v0.1.0
+request_presets:
+  - alias: resolution-declared-support
+    path: ar_i_m1_observation_task_resolution_v0.1.0.yaml
+  - alias: sampling-declared-support
+    path: ar_i_m1_observation_task_sampling_v0.1.0.yaml
+  - alias: narrow-declared-support
+    path: ar_i_m1_observation_task_narrow_v0.1.0.yaml
+existing_tasks:
+  - alias: saved-resolution-79
+    directory: ../../reports/m1_observation_workbench_20261004_v0.1.0/jobs/web-bc8bddb93c9b72ae181c

@@ -1,0 +1,46 @@
+{
+  "file": "principle-02-zh",
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 9,
+    "script_runs": 0
+  },
+  "pdf_sizes_pt": [
+    8.0,
+    9.0
+  ],
+  "fonts": [
+    {
+      "name": "IAEGKW+ArialMT",
+      "embedded_bytes": 12116
+    },
+    {
+      "name": "YYGTCA+MicrosoftYaHei",
+      "embedded_bytes": 18516
+    }
+  ],
+  "typography_errors": [],
+  "installed_audits": {
+    "svg": {
+      "exit_code": 0,
+      "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 9,\n  \"minimum_found_pt\": 7.999999999881482,\n  \"maximum_found_pt\": 8.999999999866668,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4p（10态）' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'4s（4态）' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'基态' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'基态' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'激发' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'逐级' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'激发' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'辐射衰变' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'能级组示意，不按能量比例' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "pdf_text": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 8.0,\n  \"text_run_count\": 9,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+      "stderr": ""
+    },
+    "raw_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 9,\n  \"text_trace_count\": 10,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 6,\n    \"warn\": 1,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-stroke\",\n      \"page\": 1,\n      \"message\": \"Text is crossed by 4 stroked path(s)\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        65.0,\n        42.0,\n        323.0,\n        168.0\n      ],\n      \"object_count\": 4,\n      \"object_indexes\": [\n        2,\n        4,\n        6,\n        8\n      ]\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"激发\",\n      \"other_bbox\": [\n        30.999998092651367,\n        64.47799682617188,\n        49.0,\n        76.34899139404297\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 80.6% of the smaller box\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"逐级\",\n      \"other_bbox\": [\n        215.0,\n        49.477989196777344,\n        233.0,\n        61.3489875793457\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"激发\",\n      \"other_bbox\": [\n        215.0,\n        61.47798538208008,\n        233.0,\n        73.34898376464844\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 95.2% of the smaller box\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": \"辐射衰变\",\n      \"other_bbox\": [\n        264.0,\n        118.47798156738281,\n        300.0,\n        130.34898376464844\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 95.2% of the smaller box\",\n      \"text\": \"4s（4态）\",\n      \"text_bbox\": [\n        334.0,\n        100.70161437988281,\n        375.50799560546875,\n        178.78089904785156\n      ],\n      \"other_text\": \"基态\",\n      \"other_bbox\": [\n        334.0,\n        167.47799682617188,\n        352.0,\n        179.3489990234375\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text-fill-edge\",\n      \"page\": 1,\n      \"message\": \"Text partially overlaps the edge of 1 filled region(s)\",\n      \"text\": \"基态\",\n      \"text_bbox\": [\n        30.999998092651367,\n        51.7808837890625,\n        300.0,\n        129.7808837890625\n      ],\n      \"other_text\": null,\n      \"other_bbox\": [\n        280.0,\n        95.5,\n        284.0,\n        99.5\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": [\n        9\n      ]\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "line_trace_collisions": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-02-zh.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"PASS\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 9,\n  \"text_trace_count\": 15,\n  \"stroke_path_count\": 6,\n  \"filled_region_count\": 4,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 0,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    }
+  }
+}

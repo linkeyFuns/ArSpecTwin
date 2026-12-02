@@ -1,0 +1,4 @@
+schema_version: 1.0.0
+browser_id: exposure-browser-stage124
+bundle_directory: ../../reports/m1_exposure_jobs_20261007_v0.1.0
+bundle_manifest_sha256: sha256:879fdaaaebafc306897d357af511c53befad67ea2f216e391abf6cdfdcc09324

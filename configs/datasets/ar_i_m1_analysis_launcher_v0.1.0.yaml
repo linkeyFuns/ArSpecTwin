@@ -1,0 +1,4 @@
+schema_version: "1.0.0"
+usability_config: ar_i_m1_analysis_usability_v0.1.0.yaml
+probe_timeout_s: 10
+startup_timeout_s: 45

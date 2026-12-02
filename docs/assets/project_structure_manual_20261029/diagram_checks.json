@@ -1,0 +1,122 @@
+{
+  "status": "passed",
+  "library": "https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js",
+  "library_sha256": "5a8ec91820bd55afef049068489369910e5d6ce70c8103952f27e29d3e76e8bc",
+  "engine": "installed Edge via bundled Playwright",
+  "document_upload": false,
+  "diagrams": [
+    {
+      "id": "diagram-zh-01",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1247 165",
+      "textElements": 16
+    },
+    {
+      "id": "diagram-zh-02",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 474.681640625 246",
+      "textElements": 10
+    },
+    {
+      "id": "diagram-zh-03",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1343.890625 48",
+      "textElements": 15
+    },
+    {
+      "id": "diagram-zh-04",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -17.5 1240.671875 83",
+      "textElements": 14
+    },
+    {
+      "id": "diagram-zh-05",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 591.156005859375 622",
+      "textElements": 23
+    },
+    {
+      "id": "diagram-zh-06",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-50 -10 1432.5 795",
+      "textElements": 24
+    },
+    {
+      "id": "diagram-zh-07",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 324 540",
+      "textElements": 18
+    },
+    {
+      "id": "diagram-zh-08",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1171.90625 130",
+      "textElements": 16
+    },
+    {
+      "id": "diagram-en-01",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1977.0234375 165",
+      "textElements": 16
+    },
+    {
+      "id": "diagram-en-02",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 649.69140625 246",
+      "textElements": 10
+    },
+    {
+      "id": "diagram-en-03",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1847.0703125 48",
+      "textElements": 15
+    },
+    {
+      "id": "diagram-en-04",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -17.5 1759.578125 83",
+      "textElements": 14
+    },
+    {
+      "id": "diagram-en-05",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 677.9920043945312 622",
+      "textElements": 23
+    },
+    {
+      "id": "diagram-en-06",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-50 -10 1647.5 795",
+      "textElements": 24
+    },
+    {
+      "id": "diagram-en-07",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 508.875 540",
+      "textElements": 18
+    },
+    {
+      "id": "diagram-en-08",
+      "parsed": true,
+      "rendered": true,
+      "viewBox": "-8 -8 1606.296875 130",
+      "textElements": 16
+    }
+  ],
+  "visual_inspection": "overview screenshots available; see delivery limitations"
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArSpecTwin · Batch analysis</title><link rel="stylesheet" href="/assets/batch.css"><script src="/assets/batch.js" defer></script></head>
+<body><main>
+<header><div><p class="eyebrow">ARSPECTWIN / M1 · 98</p><h1 id="title"></h1><p id="subtitle"></p></div><a id="language"></a></header>
+<section class="notice" id="scope"></section><section id="inventory" class="inventory"></section>
+<section class="card"><div class="controls"><label><span id="groupLabel"></span><select id="group" aria-label="Physical group" disabled></select></label><button id="refresh" type="button"></button></div><p id="groupStatus"></p><p id="groupIdentity" class="identity"></p><p id="loading" role="status"></p><p id="error" role="alert" hidden></p></section>
+<section class="card"><h2 id="groupsTitle"></h2><div class="table-wrap"><table><thead id="groupsHead"></thead><tbody id="groupsBody"></tbody></table></div><p id="countsNote" class="muted"></p></section>
+<section class="card"><h2 id="exportsTitle"></h2><div id="downloads" class="downloads"></div><details><summary id="provenanceTitle"></summary><pre id="provenance"></pre></details></section>
+<iframe id="analysis" title="Group-isolated saved native analysis" hidden></iframe>
+<footer id="footer"></footer>
+</main></body></html>

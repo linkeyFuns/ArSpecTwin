@@ -1,0 +1,11 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-intake-ridge-v0.1.0
+dataset_directory: ../../reports/m1_learning_intake_20261005_v0.1.0
+alpha_candidates: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+instrument_modes: [bands_only, instrument_aware]
+group_weight_policy: equal_physical_groups_then_equal_observations
+selection_score: mean_group_normalized_rmse_over_six_targets
+expected_sample_count: 192
+expected_physical_group_count: 29
+expected_eligible_split_counts: {train: 66, validation: 15, test: 15}
+expected_feature_counts: {common_only: 30, local_only: 60, common_plus_local: 90}

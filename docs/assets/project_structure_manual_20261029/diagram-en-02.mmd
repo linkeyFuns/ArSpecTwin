@@ -1,0 +1,9 @@
+flowchart BT
+  G["Ground: 1 state"] -->|"Electron excitation / deexcitation"| S["4s: 4 states"]
+  G -->|"Electron excitation / deexcitation"| P["4p: 10 states"]
+  S -->|"34 stepwise pairs"| P
+  P -->|"29 optical radiative branches"| S
+  S -->|"Two resonance beta A returns"| G
+  S --- M["6 mixing pairs within 4s"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class G,S,P,M done;

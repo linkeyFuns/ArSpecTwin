@@ -1,0 +1,7 @@
+# Pixel spectrum export for wall cases
+
+`workflows.export_m2_wall_pixels` exports pixel-center air wavelengths and expected linear counts for both onset policies from completed multipatch/excited-return artifacts. It checks parent source and output hashes, binding to the specified Te=2.5 eV instrument request snapshot, supported workflow sources and both declared arrays. This is limited to compatible artifacts, not an arbitrary experimental-data or model converter. Provenance may include inherited workflow entries, so their presence alone does not prove a direct producer. No spectrum is recomputed.
+
+From the project root using its environment, with a nonexistent output directory: `python -B -X utf8 -m workflows.export_m2_wall_pixels reports/m2_excited_return_20261116_v0.1.0 reports/m2_wall_pixels_5pct_20261119_v0.1.0`. The [5% example CSV](../reports/m2_wall_pixels_5pct_20261119_v0.1.0/expected_pixels.csv) has 8192 rows and includes dark counts; both count columns match the stored arrays elementwise. Six focused tests passed in 4.53 s and Ruff passed, covering missing/changed bindings and invalid pixel arrays. No new rate averages, population solves or forwards; other formats and experimental data were not verified.
+
+**Provenance clarification:** inherited script entries do not establish the direct producer of unknown artifacts; prefer the [known-manifest entry](m2_known_wall_pixels_20261119.en.md) for examined historical results.

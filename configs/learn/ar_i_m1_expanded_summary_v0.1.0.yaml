@@ -1,0 +1,13 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-expanded-summary-v0.1.0
+dataset_directory: ../../reports/pre_experiment_ar_i_m1_merged_learning_v0.1.0
+reference_baseline_directory: ../../reports/pre_experiment_ar_i_m1_expanded_ridge_v0.1.0
+alpha_candidates: [0.01, 0.1, 1.0, 10.0, 100.0]
+core_half_width_m: 4.5e-10
+sideband_inner_m: 6.5e-10
+sideband_outer_m: 2.0e-9
+background_degree: 3
+reference_line_index: 0
+minimum_valid_lines: 8
+include_line_ratios: true
+include_second_moments: true

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "02-zh",
+    "export_reused_identical_svg": true,
+    "academic_text": true
+  },
+  {
+    "id": "03-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "04-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "05-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "06-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "07-zh",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "08-zh",
+    "export_reused_identical_svg": true,
+    "academic_text": true
+  },
+  {
+    "id": "01-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "02-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "03-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "04-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "05-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "06-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "07-en",
+    "export_exit_code": 0,
+    "academic_text": true
+  },
+  {
+    "id": "08-en",
+    "export_reused_identical_svg": true,
+    "academic_text": true
+  }
+]

@@ -1,0 +1,11 @@
+# Band-integral bounds from a saved detector window
+
+`workflows.report_m2_detector_band` applies the [nonaligned-pixel bound API](m2_band_bounds_api_20261119.en.md) to a saved synthetic instrument-window result. The user supplies air-wavelength limits; the workflow checks provenance, instrument configuration and axes, subtracts known dark counts and reports fully contained and intersecting-pixel sums for both policies. It supports only the current self-describing instrument-window producer and does not remap bad pixels.
+
+The assumption is that the model's continuous dark-subtracted expected optical signal is nonnegative. Bounds are geometric pixel-edge bounds, not statistical confidence intervals or automatically isolated spectral-line integrals; unknown background, noisy or saturated measurements do not directly satisfy this interpretation.
+
+From the project root in its environment, with a nonexistent output directory: `python -B -X utf8 -m workflows.report_m2_detector_band reports/m2_instrument_window_700_900_20261119_v0.1.0 reports/m2_detector_band_811_20261120_v0.1.0 --min-nm 811.1311 --max-nm 811.9311`. The [result](../reports/m2_detector_band_811_20261120_v0.1.0/result.json) is approximately 372.939845 counts for zero_onset and 313.909580 for clipped_table; upper/lower differences are at floating-point scale. Both policies match the previous workflow's bounds exactly. Five relevant API/edge tests passed in 5.52 s and Ruff passed; the workflow was actually run, but no separate workflow-error test was added. No rates, populations or spectra were recomputed.
+
+## Standard command entry
+
+From the project root use `arspec simulate detector-band <source> <new-output> --min-nm 811.1311 --max-nm 811.9311`; in the Windows project environment the executable is `.\.venv-engineering-20261023\Scripts\arspec.exe`. The entry requires repository workflows and saved artifacts; standalone installation is not guaranteed. The [actual CLI report](../reports/m2_detector_band_cli_811_20261120_v0.1.0/result.json) matches the previous report exactly; 547 source/output bindings were verified, and reusing its output directory was rejected. Seven related tests passed in 22.18 s and Ruff passed.

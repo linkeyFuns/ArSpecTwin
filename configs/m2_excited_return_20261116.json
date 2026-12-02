@@ -1,0 +1,13 @@
+{
+  "radius_m": 0.1,
+  "length_m": 0.2,
+  "reference_ion_density_m3": 1e16,
+  "total_nuclei_density_m3": 1e20,
+  "radial_ratio": 0.45,
+  "radial_speed_m_s": 500.0,
+  "axial_ratio": 0.2,
+  "axial_speed_m_s": 500.0,
+  "source_reference": "synthetic boundary; excited return is an unverified hypothetical intervention",
+  "excited_fraction": 0.05,
+  "excited_state_id": "ar-i-level-6d4b0125ffa8"
+}

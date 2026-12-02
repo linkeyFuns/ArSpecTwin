@@ -1,0 +1,9 @@
+schema_version: 1.0.0
+overview_id: research-stage145
+legacy_config: ar_i_m1_research_overview_stage143_v0.1.0.yaml
+legacy_config_sha256: sha256:52c3c579bfa9d04b0f78d184f9de3880f3759444a71ecc0ac4db36a9caa53575
+factorial:
+  key: factorial-144
+  family: factorial
+  directory: ../../reports/m1_response_factorial_report_20261008_v0.1.0
+  manifest_sha256: sha256:466ebed4f8abcae906bb99f08fa5f35224a96ff44bc20bc0d659009cd58c0a9b

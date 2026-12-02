@@ -1,0 +1,64 @@
+{
+  "file": "principle-05-en",
+  "preflight": {
+    "status": "passed",
+    "errors": [],
+    "text_objects": 24,
+    "script_runs": 4
+  },
+  "pdf_sizes_pt": [
+    7.0,
+    8.0,
+    9.0,
+    10.0
+  ],
+  "fonts": [
+    {
+      "name": "CHMIUO+ArialMT",
+      "embedded_bytes": 25792
+    },
+    {
+      "name": "XEQATL+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 9304
+    },
+    {
+      "name": "CBHRON+TimesNewRomanPSMT",
+      "embedded_bytes": 17172
+    },
+    {
+      "name": "AMJKVG+TimesNewRomanPSMT",
+      "embedded_bytes": 11932
+    },
+    {
+      "name": "IUIRHD+TimesNewRomanPS-ItalicMT",
+      "embedded_bytes": 7140
+    },
+    {
+      "name": "XDLVZT+DejaVuSerif",
+      "embedded_bytes": 2408
+    }
+  ],
+  "typography_errors": [],
+  "installed_audits": {
+    "svg": {
+      "exit_code": 0,
+      "output": "{\n  \"svg\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.svg\",\n  \"verdict\": \"PASS WITH WARNINGS\",\n  \"auditable\": true,\n  \"width_mm\": 150.00000000000003,\n  \"text_count\": 23,\n  \"minimum_found_pt\": 6.999999999896297,\n  \"maximum_found_pt\": 9.999999999851854,\n  \"thresholds\": {\n    \"min_pt\": 5.0,\n    \"max_pt\": 7.0,\n    \"max_width_mm\": 183.0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"canvas.width\",\n      \"message\": \"width 150.0 mm is not 89 mm or 183 mm\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Joint scaling' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Approximate response' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ne\\\\xa0→\\\\xa0c\\\\xa0ne' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'→' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c\\\\xa0n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'β\\\\xa0→\\\\xa0cβ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'β' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'→' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'cβ' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'ns\\\\xa0≈\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'≈\\\\xa0const' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'nu\\\\xa0∝\\\\xa0c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'n' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'∝' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'c' is 10.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Brightness can change while no' is 9.00 pt (> 7 pt)\"\n    },\n    {\n      \"severity\": \"WARN\",\n      \"kind\": \"text.large\",\n      \"message\": \"'Teaching limit, not exact glob' is 8.00 pt (> 7 pt)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "pdf_text": {
+      "exit_code": 0,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"minimum_required_pt\": 5.0,\n  \"minimum_found_pt\": 7.0,\n  \"text_run_count\": 20,\n  \"below_minimum_count\": 0,\n  \"below_minimum\": [],\n  \"warnings\": []\n}\n",
+      "stderr": ""
+    },
+    "raw_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Joint scaling\",\n      \"text_bbox\": [\n        80.23681640625,\n        12.70161247253418,\n        370.0132141113281,\n        21.70161247253418\n      ],\n      \"other_text\": \"Approximate response\",\n      \"other_bbox\": [\n        279.975830078125,\n        11.855000495910645,\n        370.0118408203125,\n        21.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "line_trace_collisions": {
+      "exit_code": 1,
+      "output": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\academic_figure_style_20261030\\\\figures\\\\principle-05-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 8,\n  \"text_trace_count\": 20,\n  \"stroke_path_count\": 1,\n  \"filled_region_count\": 2,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 1,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 0,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 89.6% of the smaller box\",\n      \"text\": \"Joint scaling\",\n      \"text_bbox\": [\n        80.23681640625,\n        12.70161247253418,\n        370.0132141113281,\n        21.70161247253418\n      ],\n      \"other_text\": \"Approximate response\",\n      \"other_bbox\": [\n        279.975830078125,\n        11.855000495910645,\n        370.0118408203125,\n        21.89900016784668\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  }
+}

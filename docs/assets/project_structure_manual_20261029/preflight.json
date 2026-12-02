@@ -1,0 +1,16 @@
+{
+  "status": "planned_only",
+  "working_directory": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "python": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\.venv-engineering-20261023\\Scripts\\python.exe",
+  "arguments": [
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "workflows.serve_m2_configured_integrated",
+    "reports/m2_archive_compatibility_20261024_v0.1.0",
+    "reports/configured_session_20261029_200920_66860585"
+  ],
+  "scientific_execution_requested": false,
+  "configured_page": "/configured/index.zh.html"
+}

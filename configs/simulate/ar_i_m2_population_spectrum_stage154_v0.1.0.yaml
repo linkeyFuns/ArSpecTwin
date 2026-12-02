@@ -1,0 +1,39 @@
+schema_version: "1.0.0"
+simulation_assumption_only: true
+ground_state_id: ar-i-ground
+total_argon_density_m3: 1.0e21
+line_of_sight_m: 0.01
+# Explicit illustrative line widths; not inferred Doppler/Stark temperatures.
+gaussian_sigma_nm: 0.02
+lorentz_hwhm_nm: 0.0
+source_min_nm: 640.0
+source_max_nm: 1200.0
+source_step_nm: 0.002
+max_relative_line_integral_error: 1.0e-5
+instrument:
+  schema_version: "1.0.0"
+  model_id: generic-red-nir-m2-reference-stage154-v0.1.0
+  simulation_assumption_only: true
+  assumption_notes:
+    - Flat-response illustrative array model; no device calibration is implied.
+    - The 650-1100nm window is a selected ArI red/NIR example, not a complete OES line inventory.
+    - Source includes the1148.8109nm branch outside the detector window.
+    - rng is absent; expected counts and deterministic ADC output are stored separately.
+  wavelength_medium: air
+  wavelength_min_nm: 650.0
+  wavelength_max_nm: 1100.0
+  pixel_count: 8192
+  ilsf_wavelength_nm: [640.0, 1200.0]
+  ilsf_fwhm_nm: [0.1, 0.1]
+  ilsf_lorentz_fraction: [0.0, 0.0]
+  response_wavelength_nm: [640.0, 1200.0]
+  relative_response: [1.0, 1.0]
+  exposure_s: 0.1
+  conversion_counts_m2_sr_per_joule: 1.0e6
+  dark_rate_counts_s: 0.2
+  read_noise_std_counts: 3.0
+  full_well_counts: 65535.0
+  adc_bits: 16
+  nonlinearity_curvature: 0.0
+  bad_pixel_indices: []
+  curve_out_of_bounds_policy: error

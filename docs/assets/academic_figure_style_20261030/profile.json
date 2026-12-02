@@ -1,0 +1,103 @@
+{
+  "id": "arspectwin-physics-20261030",
+  "version": "2.0",
+  "basis": "IOP final-size lettering and NIST semantic notation; not Nature-specific compliance",
+  "layout": {
+    "width_mm": 150,
+    "viewbox_width_pt": 425.1968504,
+    "default_height_pt": 205
+  },
+  "fonts": {
+    "body": "Arial, Microsoft YaHei, sans-serif",
+    "math": "Times New Roman, serif"
+  },
+  "sizes_pt": {
+    "body": 9,
+    "note": 8,
+    "equation": 10,
+    "script": 7
+  },
+  "script_ratio": 0.7,
+  "colors": {
+    "text": "#202020",
+    "blue": "#275D7F",
+    "orange": "#A75425",
+    "gray": "#686868",
+    "paper": "#FFFFFF",
+    "light": "#F3F6F8"
+  },
+  "roles": {
+    "body": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 9,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "note": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 8,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "math": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 10,
+      "font-style": "italic",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "roman": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 10,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "math-script": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 7,
+      "font-style": "italic",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "roman-script": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 7,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "edge": {
+      "stroke": "#275D7F",
+      "stroke-width": 0.8,
+      "fill": "none"
+    },
+    "secondary-edge": {
+      "stroke": "#A75425",
+      "stroke-width": 0.8,
+      "stroke-dasharray": "3 2",
+      "fill": "none"
+    },
+    "axis": {
+      "stroke": "#686868",
+      "stroke-width": 0.65,
+      "fill": "none"
+    },
+    "node": {
+      "stroke": "#686868",
+      "stroke-width": 0.65,
+      "fill": "#F3F6F8"
+    },
+    "canvas": {
+      "fill": "#FFFFFF"
+    },
+    "arrowhead": {
+      "fill": "#275D7F"
+    },
+    "secondary-arrowhead": {
+      "fill": "#A75425"
+    }
+  }
+}

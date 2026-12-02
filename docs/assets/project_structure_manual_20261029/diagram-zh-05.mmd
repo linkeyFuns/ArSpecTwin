@@ -1,0 +1,11 @@
+flowchart TD
+  U["入口 / 工作流"] --> V["配置与来源准入"]
+  V --> K["kinetics"] --> S["simulate + spectra"] --> I["instrument"]
+  I --> R["结果文件"] --> A["infer + identifiability"]
+  R --> P["platform 读取与下载"]
+  P --> J["任务队列"] --> U
+  D["atomic + schemas"] --> K
+  D --> S
+  R --> L["datasets + learn"]
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  class U,V,K,S,I,R,A,P,J,D,L done;

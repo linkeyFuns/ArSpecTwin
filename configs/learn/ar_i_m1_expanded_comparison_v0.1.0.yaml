@@ -1,0 +1,8 @@
+schema_version: 1.0.0
+run_id: ar-i-m1-expanded-comparison-v0.1.0
+predictions_directory: ../../reports/pre_experiment_ar_i_m1_expanded_prediction_v0.1.0
+reference_dataset_directory: ../../reports/pre_experiment_ar_i_m1_joint_learning_dataset_v0.1.0
+pairs:
+  - [pixel, old_pixel, new_pixel]
+  - [summary, old_summary, new_summary]
+  - [branch_selected, old_branch, new_branch]

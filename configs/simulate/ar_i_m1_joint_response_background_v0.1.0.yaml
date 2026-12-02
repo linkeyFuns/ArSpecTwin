@@ -1,0 +1,22 @@
+# Predeclared finite-amplitude simulation study; no calibration prior or oracle shapes.
+schema_version: "1.0.0"
+study_id: ar-i-m1-joint-response-background-v0.1.0
+exposure_directory: ../../reports/pre_experiment_ar_i_m1_width_background_eight_fit_v0.1.0
+scenario_id: reference-assumption
+response_bounds: [-0.3, 0.3]
+background_bounds: [-0.6, 0.6]
+fixed_shapes: [0.0, 0.2]
+initial_shape_points: [[0.0, 0.2], [-0.15, -0.2], [0.15, 0.4]]
+cases:
+  - case_id: control
+    response_tilt_fraction: 0.0
+    background_slope_fraction: 0.2
+  - case_id: same-sign
+    response_tilt_fraction: 0.1
+    background_slope_fraction: 0.4
+  - case_id: opposite-sign
+    response_tilt_fraction: -0.1
+    background_slope_fraction: 0.0
+noisy_replicates: 2
+random_seed: 52931
+relative_solution_tolerance: 0.1

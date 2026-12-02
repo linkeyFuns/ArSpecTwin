@@ -1,0 +1,8 @@
+# Three existing numerical scenarios for a fixed-pixel-grid ILSF ablation.
+schema_version: "1.0.0"
+sweep_id: ar-i-m1-resolution-three-scenarios-v0.1.0
+grid_relative_tolerance: 1.0e-3
+scenarios:
+  - {scenario_id: reference-assumption, excitation_temperature_eV: 1.5, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.0e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-minus-minus, excitation_temperature_eV: 1.35, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 1.8e-11, intrinsic_lorentz_hwhm_m: 0.0}
+  - {scenario_id: joint-10pct-plus-plus, excitation_temperature_eV: 1.65, total_upper_column_density_m2: 1.0e10, intrinsic_gaussian_sigma_m: 2.2e-11, intrinsic_lorentz_hwhm_m: 0.0}

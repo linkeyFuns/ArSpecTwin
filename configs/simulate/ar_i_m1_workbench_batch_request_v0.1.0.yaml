@@ -1,0 +1,9 @@
+# Bounded workbench payload, not external physical or experimental data.
+# One fixed reference is added by the server; no client paths/model weights.
+cases:
+  - temperature_factor: 0.9
+    exposure_factor: 1.25
+  - temperature_factor: 1.1
+    exposure_factor: 1.25
+noisy_replicates: 1
+random_seed: 202610032

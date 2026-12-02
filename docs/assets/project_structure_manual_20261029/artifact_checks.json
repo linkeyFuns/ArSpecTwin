@@ -1,0 +1,218 @@
+{
+  "current_admission": {
+    "reports/m2_joint_condition_20261028_v0.1.1": {
+      "content_sha256": "sha256:f0fd8b7273df087f68bfbe22ad7518c8204abf507f07c60b4f3d10e55e1f41b3",
+      "sources": 426,
+      "outputs": 20
+    },
+    "reports/m2_example_gallery_20261028_v0.1.0": {
+      "content_sha256": "sha256:e367473b994299e7ebc146ba03c4f25bb5addc3ce20325728d206b7e2732df43",
+      "sources": 402,
+      "outputs": 5
+    }
+  },
+  "saved_example": {
+    "matrix_exact_reconstruction": true,
+    "npz_shapes": {
+      "matrix_s": [
+        15,
+        15
+      ],
+      "population_fraction": [
+        15
+      ],
+      "state_ids": [
+        15
+      ],
+      "transition_ids": [
+        29
+      ],
+      "line_radiance_W_m2_sr": [
+        29
+      ],
+      "source_wavelength_m": [
+        280001
+      ],
+      "source_spectral_density_W_m2_sr_m": [
+        280001
+      ],
+      "pixel_centers_m": [
+        8192
+      ],
+      "expected_linear_counts": [
+        8192
+      ]
+    },
+    "population_sum": 1.0000000000000002,
+    "minimum_population": 9.815820920837493e-10,
+    "peak_expected_counts": 1588.3248398665778,
+    "process_groups": {
+      "electron_ground_to_4s": 4,
+      "electron_4s_to_ground": 4,
+      "electron_ground_to_4p": 10,
+      "electron_4p_to_ground": 10,
+      "radiative_4p_to_4s": 29,
+      "4s_resonance_ground_radiation": 2,
+      "electron_stepwise_4s_to_4p": 34,
+      "electron_stepwise_4p_to_4s": 34,
+      "electron_4s_mixing_up": 6,
+      "electron_4s_mixing_down": 6
+    },
+    "process_types": {
+      "Maxwellian_reference_excitation": 14,
+      "Maxwellian_detailed_balance": 14,
+      "spontaneous_emission": 29,
+      "explicit_escape_factor_times_atomic_A": 2,
+      "Maxwellian_stepwise_pair": 68,
+      "Maxwellian_4s_fine_structure_pair": 12
+    },
+    "request": {
+      "config": {
+        "beta_1s2": 0.2,
+        "beta_1s4": 0.02,
+        "electron_density_m3": 2e+16,
+        "onset_policy": "zero_onset",
+        "schema_version": "1.0.0",
+        "temperature_eV": 2.5
+      },
+      "parent": {
+        "path": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\reports\\m2_te2p5_forward_20261025_v0.1.1\\te2p5.manifest.json",
+        "role": "frozen_prediction_source",
+        "sha256": "sha256:9ee23389f2b0f7fc1342f6e5b26cbc98c3df69685fc1fd19cfa744594786885d"
+      },
+      "resonance_state_ids": {
+        "1s2": "ar-i-level-47becb4d3762",
+        "1s4": "ar-i-level-f4ac4537279e"
+      },
+      "spectrum_request": {
+        "gaussian_sigma_nm": 0.02,
+        "ground_state_id": "ar-i-ground",
+        "instrument": {
+          "adc_bits": 16,
+          "assumption_notes": [
+            "Flat-response illustrative array model; no device calibration is implied.",
+            "The 650-1100nm window is a selected ArI red/NIR example, not a complete OES line inventory.",
+            "Source includes the1148.8109nm branch outside the detector window.",
+            "rng is absent; expected counts and deterministic ADC output are stored separately."
+          ],
+          "bad_pixel_indices": [],
+          "conversion_counts_m2_sr_per_joule": 1000000.0,
+          "curve_out_of_bounds_policy": "error",
+          "dark_rate_counts_s": 0.2,
+          "exposure_s": 0.1,
+          "full_well_counts": 65535.0,
+          "ilsf_fwhm_nm": [
+            0.1,
+            0.1
+          ],
+          "ilsf_lorentz_fraction": [
+            0.0,
+            0.0
+          ],
+          "ilsf_wavelength_nm": [
+            640.0,
+            1200.0
+          ],
+          "model_id": "generic-red-nir-m2-reference-stage154-v0.1.0",
+          "nonlinearity_curvature": 0.0,
+          "pixel_count": 8192,
+          "read_noise_std_counts": 3.0,
+          "relative_response": [
+            1.0,
+            1.0
+          ],
+          "response_wavelength_nm": [
+            640.0,
+            1200.0
+          ],
+          "schema_version": "1.0.0",
+          "simulation_assumption_only": true,
+          "wavelength_max_nm": 1100.0,
+          "wavelength_medium": "air",
+          "wavelength_min_nm": 650.0
+        },
+        "line_of_sight_m": 0.01,
+        "lorentz_hwhm_nm": 0.0,
+        "max_relative_line_integral_error": 1e-05,
+        "schema_version": "1.0.0",
+        "simulation_assumption_only": true,
+        "source_max_nm": 1200.0,
+        "source_min_nm": 640.0,
+        "source_step_nm": 0.002,
+        "total_argon_density_m3": 1e+21
+      }
+    },
+    "summary": {
+      "diagnostics": {
+        "baseline_peak_expected_counts": 794.2872728994678,
+        "max_relative_branch_integral_error": 1.3322676295501878e-15,
+        "peak_expected_counts": 1588.3248398665778,
+        "population_relative_residual": 3.5726664880155596e-24,
+        "processes": 139,
+        "relative_column_conservation": 3.498984702695387e-17
+      },
+      "line_multiplicative_relative_l2": 0.007642292679244676,
+      "max_abs_line_multiplicative_relative_error": 0.019378981021969232,
+      "metrics": [
+        {
+          "comparison": "joint_vs_baseline",
+          "fixed_relative_l2": 0.9996416879134431,
+          "normalized_shape_relative_l2": 6.874495609848664e-05,
+          "total_signal_ratio": 1.9995876931011933
+        },
+        {
+          "comparison": "beta2_doubling_on_ne_beta4",
+          "fixed_relative_l2": 0.000595807942395822,
+          "normalized_shape_relative_l2": 0.0005423154053351114,
+          "total_signal_ratio": 0.9993350286209948
+        }
+      ],
+      "peak_expected_counts": 1588.3248398665778
+    },
+    "diagnostics": {
+      "baseline_peak_expected_counts": 794.2872728994678,
+      "max_relative_branch_integral_error": 1.3322676295501878e-15,
+      "peak_expected_counts": 1588.3248398665778,
+      "population_relative_residual": 3.5726664880155596e-24,
+      "processes": 139,
+      "relative_column_conservation": 3.498984702695387e-17
+    }
+  },
+  "historical_junit": {
+    "reports/m2_joint_condition_evidence_20261028_v0.1.0/tests.xml": {
+      "historical_only": true,
+      "tests": 24.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 0.0,
+      "time": 4.077
+    },
+    "reports/m2_example_gallery_evidence_20261028_v0.1.0/tests.final.xml": {
+      "historical_only": true,
+      "tests": 28.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 0.0,
+      "time": 5.04
+    },
+    "reports/m2_configured_startup_evidence_20261028_v0.1.0/tests.final.xml": {
+      "historical_only": true,
+      "tests": 45.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 0.0,
+      "time": 47.559
+    },
+    "reports/m2_temperature_rates_evidence_20261022_v0.1.0/project-suite.xml": {
+      "historical_only": true,
+      "tests": 2293.0,
+      "failures": 30.0,
+      "errors": 1.0,
+      "skipped": 0.0,
+      "time": 4666.094
+    }
+  },
+  "new_cr_solves": 0,
+  "new_spectrum_forwards": 0,
+  "new_rate_averages": 0
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "simulation_assumption_only": true,
+  "assumption_notes": [
+    "Synthetic cylinder, radius 0.1 m and length 0.2 m, including both end caps.",
+    "Flux/reference-ion-density ratios are held fixed during each solve; input flux is not a solved transport boundary.",
+    "All returns and external supply enter ground Ar; no recombination or charge/energy closure is inferred.",
+    "Electron density is prescribed at 2e16 m^-3, independently of the solved ion density.",
+    "Closed cases fix total Ar nuclei, while the open case fixes external supply; their densities are not held equal.",
+    "These values are explicit simulation choices, not physical-device recommendations."
+  ],
+  "cases": [
+    {"case_id":"closed_nominal","mode":"closed_total","volume_m3":0.006283185307179587,"area_m2":0.1884955592153876,"ion_flux_m2_s":2e18,"reference_ion_density_m3":1e16,"recycling_fraction":1.0,"return_state_id":"ar-i-ground","source_reference":"synthetic boundary configuration; no measured flux","total_nuclei_density_m3":1e20,"ground_source_m3_s":null},
+    {"case_id":"closed_slow","mode":"closed_total","volume_m3":0.006283185307179587,"area_m2":0.1884955592153876,"ion_flux_m2_s":1e18,"reference_ion_density_m3":1e16,"recycling_fraction":1.0,"return_state_id":"ar-i-ground","source_reference":"synthetic boundary configuration; half nominal flux/reference-density ratio","total_nuclei_density_m3":1e20,"ground_source_m3_s":null},
+    {"case_id":"open_partial","mode":"open_supply","volume_m3":0.006283185307179587,"area_m2":0.1884955592153876,"ion_flux_m2_s":2e18,"reference_ion_density_m3":1e16,"recycling_fraction":0.75,"return_state_id":"ar-i-ground","source_reference":"synthetic boundary configuration; explicit partial return and supply","total_nuclei_density_m3":null,"ground_source_m3_s":1.5e19}
+  ]
+}

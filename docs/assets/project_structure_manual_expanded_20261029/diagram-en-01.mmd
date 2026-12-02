@@ -1,0 +1,13 @@
+flowchart TB
+  D["Atomic and collision sources"] --> K["Rates and CR populations"]
+  K --> S["Lines and source spectrum"] --> I["Instrument and pixel counts"]
+  I --> A["Parameter comparison and inference"] --> E["Interpretation and evidence"]
+  U["User configuration and platform"] --> K
+  E --> U
+  X["Later independent observation evaluation"] -.-> A
+  classDef done fill:#e8f0f7,stroke:#35566e,color:#172b3a;
+  classDef partial fill:#fff3df,stroke:#946928,color:#453315;
+  classDef planned fill:#f2f2f2,stroke:#6b7280,color:#333;
+  class D,K,S,I,U,E done;
+  class A partial;
+  class X planned;

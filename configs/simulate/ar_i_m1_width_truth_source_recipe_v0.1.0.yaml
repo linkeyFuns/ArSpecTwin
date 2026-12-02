@@ -1,0 +1,31 @@
+# Rebuild only the two ILSF-width truth branches; widths are synthetic assumptions.
+schema_version: "1.1.0"
+recipe_id: ar-i-m1-width-truth-source-recipe-v0.1.0
+common:
+  atomic_snapshot:
+    path: ../../data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+    sha256: sha256:5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  line_selection:
+    path: ../models/ar_i_m0_line_selection_v0.1.0.yaml
+    sha256: sha256:b376e9dabfda56905793bb15e991501474fd4c046c31521e15e8d35967d3beb5
+  scenario_config:
+    path: ar_i_m1_resolution_three_scenarios_v0.1.0.yaml
+    sha256: sha256:27824189eb85a65f082718bb9a97541bb0a8cce0ff6104ce2cd644befde4a3b6
+  background_config:
+    path: ../infer/ar_i_m1_background_ablation_v0.1.0.yaml
+    sha256: sha256:4889457a739d79b4daf9dc0931be24c87addab8916bb84c9c2ad9cd27be2285b
+branches:
+  ilsf_0p09:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_ilsf_0p09nm_8192px_v0.1.0.yaml
+      sha256: sha256:df0e2f05b706108af050ffc78c6cb846a98cda6f317d286cae8dfa84e9338720
+  ilsf_0p11:
+    preview_config:
+      path: ar_i_m1_pixel_sampling_preview_refined_v0.1.0.yaml
+      sha256: sha256:8c40333bd6b6dbe2b4569d05c8847820e51b6be6f4783289debe2470f4f7254b
+    instrument_config:
+      path: ../instruments/generic_silicon_oes_ilsf_0p11nm_8192px_v0.1.0.yaml
+      sha256: sha256:99d8ff7106ff96620681b7b26d099509a68d563f04b4abfe3657706c579c9d79

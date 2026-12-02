@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> queued: Admit and save configuration
+  queued --> running: One worker executes
+  running --> completed: Outputs and sources verified
+  running --> failed: Execution or verification error
+  completed --> [*]: Registered results available
+  failed --> [*]: Error record retained

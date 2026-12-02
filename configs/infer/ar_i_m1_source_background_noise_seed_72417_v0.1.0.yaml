@@ -1,0 +1,10 @@
+# Independent synthetic detector-noise seed; not experimental uncertainty.
+schema_version: "1.0.0"
+ensemble_id: ar-i-m1-source-background-noise-seed-72417-v0.1.0
+noise_mode: shot_read
+seed: 72417
+replicates_per_scenario: 12
+scenario_ids:
+  - reference-assumption
+  - joint-10pct-minus-minus
+  - joint-10pct-plus-plus

@@ -1,0 +1,34 @@
+schema_version: "1.0.0"
+manifest_id: ar-i-4p4s-650-950-v0.1.0
+review_status: machine_parsed_pending_human_review
+source:
+  name: NIST Atomic Spectra Database
+  database_version: "5.12"
+  species: Ar I
+  url: https://physics.nist.gov/cgi-bin/ASD/lines1.pl
+  access_date: 2026-09-11
+  rights_status: review_required_before_redistribution_or_commercial_use
+raw_artifact:
+  path: data/raw/nist_asd_ArI_nist_export_20260911.txt
+  sha256: a98efe5112c01c55deb85c2e3583f5e0e8989b8233f5276480338e49d0c03cb5
+  tracked_in_release: false
+  note: Remote response was broader than the requested range; local filtering is authoritative.
+processed_artifact:
+  path: data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml
+  sha256: 5a1c04be247515078c503109972ba6b2e819f90a54dbcda4a3b04ffa0788a28f
+  tracked_in_release: false
+  local_filters:
+    wavelength_min_nm: 650.0
+    wavelength_max_nm: 950.0
+    require_observed_wavelength: true
+    require_complete_level_and_Aki_fields: true
+    lower_configuration_contains: .4s
+    upper_configuration_contains: .4p
+  counts:
+    levels: 14
+    transitions: 24
+selection:
+  path: configs/models/ar_i_m0_line_selection_v0.1.0.yaml
+  count: 12
+  review_status: provisional_machine_parsed_pending_human_review
+

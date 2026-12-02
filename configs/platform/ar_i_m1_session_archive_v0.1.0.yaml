@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+archive_id: ar-i-m1-saved-session-archive-v0.1.0
+max_entries: 128
+job_roots:
+  - ../../reports/pre_experiment_ar_i_m1_instrument_sampling4096_jobs_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_instrument_resolution2048_jobs_v0.1.0
+  - ../../reports/pre_experiment_ar_i_m1_instrument_narrow8192_jobs_v0.1.0
+  - ../../reports/m1_platform_jobs_v0.1.0/sampling4096
+  - ../../reports/m1_platform_jobs_v0.1.0/resolution2048
+  - ../../reports/m1_platform_jobs_v0.1.0/narrow8192
+session_roots:
+  - ../../reports/m1_native_platform_20261005_v0.1.0
+  - ../../reports/m1_recovery_platform_20261005_v0.1.0
+session_search_root: ../../reports
+learning_directories:
+  - ../../reports/m1_native_job_bridge_20261005_v0.1.0
+recovery_directories:
+  - ../../reports/m1_native_recovery_bridge_20261005_v0.1.0/recovery
+  - ../../reports/m1_native_recovery_bridge_20261005_v0.1.1/recovery

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "C:\\Users\\15418\\.workbuddy\\binaries\\python\\envs\\default\\Scripts\\python.exe",
+    "C:\\Users\\15418\\.workbuddy\\skills\\nature-figure\\scripts\\audit_figure_collisions.py",
+    "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建\\docs\\assets\\scientific_principles_expanded_20261030\\figures\\principle-07-en.pdf",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\15418\\OneDrive\\文档\\ChatGPT\\等离子体模拟平台搭建",
+  "exit_code": 1,
+  "stdout": "{\n  \"pdf\": \"C:\\\\Users\\\\15418\\\\OneDrive\\\\文档\\\\ChatGPT\\\\等离子体模拟平台搭建\\\\docs\\\\assets\\\\scientific_principles_expanded_20261030\\\\figures\\\\principle-07-en.pdf\",\n  \"auditable\": true,\n  \"verdict\": \"FIX BEFORE DELIVERY\",\n  \"page_count\": 1,\n  \"visible_text_box_count\": 9,\n  \"text_trace_count\": 13,\n  \"stroke_path_count\": 9,\n  \"filled_region_count\": 10,\n  \"image_region_count\": 0,\n  \"summary\": {\n    \"fail\": 2,\n    \"warn\": 0,\n    \"contained_fill_overlays\": 7,\n    \"contained_image_overlays\": 0\n  },\n  \"thresholds\": {\n    \"text_inset_pt\": 0.6,\n    \"min_overlap_ratio\": 0.05,\n    \"clipping_tolerance_pt\": 0.5\n  },\n  \"findings\": [\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Response at the true wavelength\",\n      \"text_bbox\": [\n        143.82054138183594,\n        92.07413482666016,\n        281.39300537109375,\n        121.1292495727539\n      ],\n      \"other_text\": \"R(λ′)\",\n      \"other_bbox\": [\n        212.40377807617188,\n        110.49932861328125,\n        223.42709350585938,\n        121.1292495727539\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    },\n    {\n      \"severity\": \"FAIL\",\n      \"kind\": \"text-text\",\n      \"page\": 1,\n      \"message\": \"Text boxes overlap by 100.0% of the smaller box\",\n      \"text\": \"Instrument broadening\",\n      \"text_bbox\": [\n        164.33297729492188,\n        145.93240356445312,\n        260.8739013671875,\n        174.9875030517578\n      ],\n      \"other_text\": \"K(λ | λ′)\",\n      \"other_bbox\": [\n        206.39663696289062,\n        164.3575897216797,\n        230.0164337158203,\n        174.9875030517578\n      ],\n      \"object_count\": 1,\n      \"object_indexes\": []\n    }\n  ]\n}\n",
+  "stderr": ""
+}

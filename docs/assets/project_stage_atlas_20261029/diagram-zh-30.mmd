@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> queued: 请求准入并保存配置
+  queued --> running: 单工作线程执行
+  running --> completed: 结果和来源核验成功
+  running --> failed: 执行或核验异常
+  completed --> [*]: 注册结果可查看
+  failed --> [*]: 保留错误记录
