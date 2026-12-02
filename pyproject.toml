@@ -56,7 +56,10 @@ where = ["src"]
 ]
 
 [tool.pytest.ini_options]
-addopts = "--strict-config --strict-markers -ra"
+# Windows 本机的系统临时目录中存在访问受限的历史 pytest 目录（WinError 5：拒绝访问），
+# 会让所有使用 tmp_path 的测试在 setup 阶段直接失败。统一改用项目内临时目录。
+# 若需并行运行多份测试，各自传入 --basetemp=<独立路径>，避免相互清空。
+addopts = "--strict-config --strict-markers -ra --basetemp=.pytest_tmp"
 testpaths = ["tests"]
 
 [tool.ruff]
