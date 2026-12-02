@@ -103,6 +103,8 @@ python -m venv .venv
 
 ## 8. Git 规范
 
+完整的分支、PR、并行开发流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。要点：
+
 - `main` 为基线分支；开发使用 `feat/<主题>` 或 `fix/<主题>` 分支。
 - 不直接推 `main`，不 force push，不改写他人未提交的修改。
 - 提交前 `git status` 确认范围；确保没有 `.pytest-*`、`__pycache__`、`.venv` 混入。

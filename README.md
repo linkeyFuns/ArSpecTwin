@@ -17,6 +17,7 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 软件架构与模块边界 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | 当前要做什么 | [TASKS.md](./TASKS.md) · [tasks/todo.md](./tasks/todo.md) |
 | 编程智能体统一规约 | [AGENTS.md](./AGENTS.md) |
+| 协作流程（分支 / PR / 并行） | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
 
 本仓库只跟踪源码、测试、文档与配置。`reports/`、`migrations/`、`outputs/` 属于本地科研产物，
