@@ -1,6 +1,8 @@
 """Offscreen checks for the desktop form-to-request mapping."""
 
+import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -27,3 +29,31 @@ def test_window_loads_template_and_maps_parameters() -> None:
     finally:
         window.close()
         app.processEvents()
+
+
+def test_history_table_lists_and_shows_a_job(tmp_path: Path) -> None:
+    job = tmp_path / "20261203T010000_demo_11111111"
+    job.mkdir()
+    (job / "job.state.json").write_text(
+        json.dumps({"status": "completed", "started_at": "2026-12-03T01:00:00+00:00"}),
+        encoding="utf-8",
+    )
+    (job / "request.json").write_text(
+        json.dumps({"job_name": "demo", "excitation_temperature_eV": 1.5}),
+        encoding="utf-8",
+    )
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow()
+    try:
+        window.output_root.setText(str(tmp_path))
+        window._refresh_history()
+        assert window.history_table.rowCount() == 1
+        assert window.history_table.item(0, 2).text() == "demo"
+        window.history_table.selectRow(0)
+        window._history_selected()
+        assert "completed" in window.history_detail.toPlainText()
+        assert "1.5" in window.history_detail.toPlainText()
+    finally:
+        window.close()
+        app.processEvents()
+

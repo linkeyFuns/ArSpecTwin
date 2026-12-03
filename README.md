@@ -110,8 +110,8 @@ arspec-desktop
 ```
 
 首版只接 M1 参数化预览：激发温度、柱密度、Gaussian σ 为“未配置”占位，运行前必须填写；
-路径和模板可浏览选择，“从模板载入默认值”只填充表单、不写死参数。详见
-[docs/desktop_m1.zh.md](./docs/desktop_m1.zh.md)。
+路径和模板可浏览选择，“从模板载入默认值”只填充表单、不写死参数。“作业历史”页可回看
+状态、参数与结果图。详见 [docs/desktop_m1.zh.md](./docs/desktop_m1.zh.md)。
 
 ## 最小命令
 
