@@ -259,3 +259,8 @@
 6. **下一步建议**
    - 对固定提交做独立审查；用户决定是否开 PR 或推送。
    - 后续进入 L3 显式 τ 契约，不接桌面层，不把测试原型提升为生产传输。
+
+独立审查补充（固定提交 `bf51ceb`）：发现公开 `TemperatureRateSelection` 可绕过工厂，
+伪造空 `missing_pairs` 后装配不完整网络。已新增 `coverage_basis` 与期望逐级清单，
+节点装配按原子清单重算并核对缺失对；strict 明确拒绝 `expected_stepwise_pairs`。
+新增伪造报告拒绝测试后，无产物依赖 L1 回归为 `46 passed`，全库 Ruff/mypy 通过。

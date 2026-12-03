@@ -189,6 +189,56 @@ class TemperatureRateSelection:
     mixing: tuple[MixingCoefficient, ...]
     coverage_mode: CoverageMode = "strict"
     missing_pairs: tuple[MissingPair, ...] = ()
+    coverage_basis: Literal["frozen_14_34_6", "declared_stepwise", "full_physical"] = (
+        "frozen_14_34_6"
+    )
+    expected_stepwise_pairs: tuple[tuple[str, str], ...] = ()
+
+
+def recompute_missing_pairs(
+    atomic: AtomicSnapshot, selection: TemperatureRateSelection
+) -> tuple[MissingPair, ...]:
+    """Recompute coverage from the atomic inventory and supplied coefficients."""
+
+    levels = {level.level_id: level for level in atomic.levels}
+    ground_targets = {record.level_id for record in selection.ground}
+    if selection.coverage_basis == "full_physical":
+        expected_stepwise = tuple(stepwise_pair_inventory(atomic))
+    elif selection.coverage_basis in ("frozen_14_34_6", "declared_stepwise"):
+        expected_stepwise = selection.expected_stepwise_pairs
+    else:
+        raise ValueError("unknown coverage basis")
+    inventory = set(stepwise_pair_inventory(atomic))
+    if len(expected_stepwise) != len(set(expected_stepwise)) or not set(
+        expected_stepwise
+    ) <= inventory:
+        raise ValueError("invalid declared stepwise inventory")
+    selected_stepwise = {
+        (record.lower_level_id, record.upper_level_id) for record in selection.stepwise
+    }
+    fours = [level for level in atomic.levels if ".4s" in (level.configuration or "")]
+    expected_mixing = {
+        (lo.level_id, hi.level_id) for lo in fours for hi in fours if lo.energy_eV < hi.energy_eV
+    }
+    selected_mixing = {
+        (record.lower_level_id, record.upper_level_id) for record in selection.mixing
+    }
+    missing: list[MissingPair] = [
+        MissingPair("ground", "ar-i-ground", level_id)
+        for level_id in levels
+        if level_id not in ground_targets
+    ]
+    missing.extend(
+        MissingPair("stepwise", lower, upper)
+        for lower, upper in expected_stepwise
+        if (lower, upper) not in selected_stepwise
+    )
+    missing.extend(
+        MissingPair("mixing", lower, upper)
+        for lower, upper in sorted(expected_mixing)
+        if (lower, upper) not in selected_mixing
+    )
+    return tuple(missing)
 
 
 def select_rate_records(
@@ -212,6 +262,8 @@ def select_rate_records(
         raise ValueError("explicit supported onset required")
     if coverage_mode not in ("strict", "report_missing"):
         raise ValueError("coverage_mode must be strict or report_missing")
+    if coverage_mode == "strict" and expected_stepwise_pairs is not None:
+        raise ValueError("expected_stepwise_pairs is only valid in report_missing mode")
     selected = [
         PairedRate.model_validate(r.model_dump())
         for r in records
@@ -337,12 +389,27 @@ def select_rate_records(
             if (lower, upper) not in mixing_pairs
         )
         missing_pairs = tuple(missing)
+    if coverage_mode == "strict":
+        coverage_basis: Literal["frozen_14_34_6", "declared_stepwise", "full_physical"] = (
+            "frozen_14_34_6"
+        )
+        expected_stepwise_stored = tuple(
+            (record.lower_level_id, record.upper_level_id) for record in stepwise
+        )
+    elif expected_stepwise_pairs is None:
+        coverage_basis = "full_physical"
+        expected_stepwise_stored = tuple(stepwise_pair_inventory(atomic))
+    else:
+        coverage_basis = "declared_stepwise"
+        expected_stepwise_stored = tuple(expected_stepwise_pairs)
     return TemperatureRateSelection(
-        temperature_eV,
-        onset_policy,
-        ground,
-        stepwise,
-        mixing,
-        coverage_mode,
-        missing_pairs,
+        electron_temperature_eV=temperature_eV,
+        onset_policy=onset_policy,
+        ground=ground,
+        stepwise=stepwise,
+        mixing=mixing,
+        coverage_mode=coverage_mode,
+        missing_pairs=missing_pairs,
+        coverage_basis=coverage_basis,
+        expected_stepwise_pairs=expected_stepwise_stored,
     )

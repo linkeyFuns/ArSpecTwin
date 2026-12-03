@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -205,13 +206,15 @@ def _records(atomic: AtomicSnapshot) -> tuple[list[PairedRate], tuple[tuple[str,
 
 
 def _select(atomic: AtomicSnapshot, rows: list[PairedRate], declared, **kwargs):
+    options = dict(kwargs)
+    if options.get("coverage_mode", "strict") == "report_missing":
+        options["expected_stepwise_pairs"] = declared
     return select_rate_records(
         rows,
         atomic,
         _TE,
         onset_policy=_ONSET,
-        expected_stepwise_pairs=declared,
-        **kwargs,
+        **options,
     )
 
 
@@ -222,6 +225,8 @@ def test_strict_selection_preserves_frozen_inventory() -> None:
     assert (len(selected.ground), len(selected.stepwise), len(selected.mixing)) == (14, 34, 6)
     assert selected.coverage_mode == "strict"
     assert selected.missing_pairs == ()
+    assert selected.coverage_basis == "frozen_14_34_6"
+    assert selected.expected_stepwise_pairs == declared
 
 
 def test_report_missing_uses_declared_stepwise_inventory() -> None:
@@ -229,6 +234,8 @@ def test_report_missing_uses_declared_stepwise_inventory() -> None:
     rows, declared = _records(atomic)
     selected = _select(atomic, rows, declared, coverage_mode="report_missing")
     assert selected.missing_pairs == ()
+    assert selected.coverage_basis == "declared_stepwise"
+    assert selected.expected_stepwise_pairs == declared
     assert len(selected.stepwise) == 34
 
 
@@ -269,6 +276,15 @@ def test_report_missing_defaults_to_full_physical_stepwise_inventory() -> None:
         rows, atomic, _TE, onset_policy=_ONSET, coverage_mode="report_missing"
     )
     assert len([pair for pair in selected.missing_pairs if pair.family == "stepwise"]) == 6
+    assert selected.coverage_basis == "full_physical"
+    assert len(selected.expected_stepwise_pairs) == 40
+
+
+def test_strict_rejects_declared_stepwise_override() -> None:
+    atomic = _atomic()
+    rows, declared = _records(atomic)
+    with pytest.raises(ValueError, match="only valid in report_missing"):
+        _select(atomic, rows, declared, expected_stepwise_pairs=declared)
 
 
 def test_strict_missing_and_invalid_coverage_mode_are_rejected() -> None:
@@ -348,6 +364,22 @@ def test_node_report_mode_still_requires_ground_coverage() -> None:
             atomic,
             resonance,
             selected,
+            electron_density_m3=1e16,
+            escape_factors={transition.upper_level_id: 0.1 for transition in resonance.transitions},
+        )
+
+
+def test_node_rejects_forged_empty_missing_pair_report() -> None:
+    atomic = _atomic()
+    resonance = _resonance(atomic)
+    rows, declared = _records(atomic)
+    selected = _select(atomic, rows, declared, coverage_mode="report_missing")
+    forged = replace(selected, stepwise=(), mixing=(), missing_pairs=())
+    with pytest.raises(ValueError, match="missing-pair coverage"):
+        assemble_temperature_node_with_coverage(
+            atomic,
+            resonance,
+            forged,
             electron_density_m3=1e16,
             escape_factors={transition.upper_level_id: 0.1 for transition in resonance.transitions},
         )

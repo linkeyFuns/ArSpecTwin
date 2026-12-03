@@ -16,6 +16,7 @@ from arspectwin.kinetics.temperature_rate_bundle import (
     CoverageMode,
     MissingPair,
     TemperatureRateSelection,
+    recompute_missing_pairs,
 )
 from arspectwin.schemas import AtomicSnapshot
 
@@ -70,6 +71,9 @@ def assemble_temperature_node_with_coverage(
         or selection.coverage_mode not in ("strict", "report_missing")
     ):
         raise ValueError("complete exact-Te selection and positive finite ne required")
+    actual_missing = recompute_missing_pairs(atomic, selection)
+    if actual_missing != selection.missing_pairs:
+        raise ValueError("selection missing-pair coverage does not match atomic inventory")
     if selection.coverage_mode == "strict":
         if (
             [len(selection.ground), len(selection.stepwise), len(selection.mixing)]
@@ -129,5 +133,5 @@ def assemble_temperature_node_with_coverage(
     return TemperatureNodeAssembly(
         network=base,
         coverage_mode=selection.coverage_mode,
-        missing_pairs=selection.missing_pairs,
+        missing_pairs=actual_missing,
     )
