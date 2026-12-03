@@ -80,13 +80,16 @@ def atomic_cr_spectrum(
     line_population_m3 = np.array(
         [population_lookup[transition.upper_level_id] for transition in transitions]
     )
+    tabulated_centers = np.array(
+        [transition.wavelength_nm * 1e-9 for transition in transitions]
+    )
     centers, grid_medium = line_centers_for_medium(transitions, wavelength_medium)
     a_values = np.array([transition.einstein_a_s for transition in transitions])
     if convention is PhotonEnergyConvention.TABULATED_WAVELENGTH:
         radiance = line_radiance(
             line_population_m3 * line_of_sight_m,
             a_values,
-            centers,
+            tabulated_centers,
         )
     else:
         energy = transition_photon_energy_J(snapshot, transitions, convention)

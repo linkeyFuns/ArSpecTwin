@@ -116,6 +116,14 @@ def test_wavelength_medium_conversion_is_explicit_and_reversible() -> None:
     )
     with pytest.raises(ValueError):
         convert_wavelength_medium(vacuum, source="unknown", target="vacuum")
+    with pytest.raises(ValueError, match="positive"):
+        convert_wavelength_medium(
+            [0.0], source=WavelengthMedium.VACUUM, target=WavelengthMedium.AIR
+        )
+    with pytest.raises(ValueError, match="finite"):
+        convert_wavelength_medium(
+            [np.nan], source=WavelengthMedium.VACUUM, target=WavelengthMedium.AIR
+        )
 
 
 def test_invalid_inputs_are_rejected() -> None:

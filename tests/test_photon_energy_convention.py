@@ -27,7 +27,7 @@ from arspectwin.spectra import (
     audit_photon_energy_conventions,
 )
 from arspectwin.spectra.atomic import make_atomic_m1_log_line_radiance_forward
-from arspectwin.spectra.lines import line_radiance
+from arspectwin.spectra.lines import intrinsic_spectrum, line_radiance
 from arspectwin.spectra.photon_energy import (
     air_to_vacuum_wavelength,
     standard_air_refractive_index,
@@ -201,6 +201,66 @@ def test_m1_legacy_grid_is_bit_identical_to_explicit_air() -> None:
     assert explicit_air.wavelength_medium is WavelengthMedium.AIR
 
 
+def test_m1_legacy_spectrum_matches_independent_tabulated_formula() -> None:
+    snapshot = _snapshot()
+    wavelength = np.linspace(760e-9, 1010e-9, 20_001)
+    sigma = 0.02e-9
+    result = atomic_m1_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        total_upper_column_density_m2=1e16,
+        excitation_temperature_eV=1.0,
+        gaussian_sigma_m=sigma,
+        lorentz_hwhm_m=0.0,
+    )
+    centers = np.array([transition.wavelength_nm * 1e-9 for transition in snapshot.transitions])
+    a_values = np.array([transition.einstein_a_s for transition in snapshot.transitions])
+    radiance = line_radiance(np.full(2, 1e16), a_values, centers)
+    expected = intrinsic_spectrum(
+        wavelength,
+        centers,
+        radiance,
+        np.full(2, sigma),
+        np.zeros(2),
+    )
+    np.testing.assert_array_equal(result.spectral_density_W_m2_sr_m, expected)
+
+
+@pytest.mark.parametrize("source_medium", [WavelengthMedium.AIR, WavelengthMedium.VACUUM])
+def test_cr_grid_conversion_preserves_tabulated_photon_energy(
+    source_medium: WavelengthMedium,
+) -> None:
+    snapshot = _snapshot(source_medium)
+    target_medium = (
+        WavelengthMedium.VACUUM
+        if source_medium is WavelengthMedium.AIR
+        else WavelengthMedium.AIR
+    )
+    wavelength = np.linspace(750e-9, 910e-9, 20_001)
+    kwargs = dict(
+        population_by_level_m3={"up": 2e15},
+        line_of_sight_m=0.05,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+    )
+    legacy = atomic_cr_spectrum(snapshot, snapshot.transitions, wavelength, **kwargs)
+    converted = atomic_cr_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        wavelength_medium=target_medium,
+        **kwargs,
+    )
+    np.testing.assert_array_equal(
+        converted.integrated_line_radiance_W_m2_sr,
+        legacy.integrated_line_radiance_W_m2_sr,
+    )
+    assert not np.array_equal(
+        converted.spectral_density_W_m2_sr_m, legacy.spectral_density_W_m2_sr_m
+    )
+
+
 def test_m1_explicit_vacuum_grid_converts_air_centres() -> None:
     snapshot = _snapshot()
     vacuum_centers = air_to_vacuum_wavelength(
@@ -313,6 +373,26 @@ def test_audit_rejects_foreign_or_duplicate_transitions() -> None:
         audit_photon_energy_conventions(snapshot, (foreign,))
     with pytest.raises(ValueError, match="duplicate"):
         audit_photon_energy_conventions(snapshot, snapshot.transitions[:1] * 2)
+
+
+def test_m1_spectrum_rejects_mixed_wavelength_media() -> None:
+    snapshot = _snapshot()
+    transitions = (
+        snapshot.transitions[0],
+        snapshot.transitions[1].model_copy(
+            update={"wavelength_medium": WavelengthMedium.VACUUM}
+        ),
+    )
+    with pytest.raises(ValueError, match="one wavelength-medium"):
+        atomic_m1_spectrum(
+            snapshot,
+            transitions,
+            np.linspace(760e-9, 1010e-9, 1001),
+            total_upper_column_density_m2=1e16,
+            excitation_temperature_eV=1.0,
+            gaussian_sigma_m=0.02e-9,
+            lorentz_hwhm_m=0.0,
+        )
 
 
 @pytest.mark.skipif(not NIST_SNAPSHOT.exists(), reason="local NIST snapshot not present")
