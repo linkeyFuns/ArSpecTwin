@@ -1340,3 +1340,67 @@ def test_experimental_m2_objective_adapter_retains_ablation_when_likelihood_bloc
     assert result.forward_trial.evaluation.kinetics is not None
     assert "s-p" in result.forward_trial.evaluation.kinetics.disabled_process_ids
     assert adapter.recorder.summary().total_trials == 1
+
+
+def test_experimental_m2_weighted_debug_objective_preserves_provider_identity(
+    tmp_path: Path,
+) -> None:
+    prepared = replace(
+        _prepared(),
+        uncertainty_status="provided",
+        variance_provider_id="synthetic-variance-test-only",
+        variance_counts2=np.array([4.0, 5.0, 9.0]),
+    )
+    provider = _SyntheticFullCovarianceForObjective()
+    likelihood = build_experimental_likelihood_context(
+        prepared,
+        _compile(tmp_path, prepared=prepared),
+        calibration_covariance_provider=provider,
+    )
+    assert likelihood.ready_for_weighted_likelihood
+    atomic, selection_path, topology, rate_path = _synthetic_m2_inputs(tmp_path)
+    context = build_experimental_m2_forward_context(
+        atomic,
+        topology,
+        rate_path,
+        selection_path,
+        likelihood,
+        source_wavelength_m=np.linspace(645e-9, 675e-9, 3001),
+        intrinsic_lorentz_hwhm_m=0.0,
+    )
+    parameters = np.log([1.0, 1e6, 1e16, 0.01, 0.05e-9])
+    default = ExperimentalWeightedObjectiveAdapter(context)
+    unauthorized = default.evaluate(parameters)
+    assert unauthorized.status == "blocked"
+    assert unauthorized.reason_code == "scientific_authorization_unavailable"
+    assert unauthorized.forward_trial.weighted_likelihood_status == "evaluated"
+
+    debug = ExperimentalWeightedObjectiveAdapter(context, software_debug_only=True)
+    evaluated = debug.evaluate(parameters)
+    assert evaluated.status == "evaluated"
+    assert evaluated.scientific_use_status == "not_authorized"
+    assert evaluated.negative_log_likelihood is not None
+    assert np.isfinite(evaluated.negative_log_likelihood)
+    summary = debug.recorder.summary()
+    assert summary.weighted_likelihood_trials == 1
+    identity = summary.likelihood_input_identity
+    assert identity["count_variance_provider_id"] == "synthetic-variance-test-only"
+    assert identity["calibration_covariance_provider_id"] == provider.provider_id
+    assert identity["calibration_covariance_provider_version"] == provider.provider_version
+    assert identity["calibration_covariance_implementation_sha256"] == (
+        provider.implementation_sha256
+    )
+    assert identity["calibration_coverage_declaration"] == provider.coverage_declaration
+    assert identity["calibration_covariance_reviewer"] == provider.reviewer
+    assert identity["calibration_covariance_reviewed_at"] == (
+        provider.reviewed_at.isoformat()
+    )
+
+    written = write_experimental_forward_trial_artifact(
+        summary, tmp_path / "m2-weighted-trial-artifact"
+    )
+    payload = json.loads(written.trials_path.read_text(encoding="utf-8"))
+    assert payload["likelihood_input_identity"]["calibration_covariance_provider_id"] == (
+        provider.provider_id
+    )
+    assert payload["weighted_likelihood_trials"] == 1

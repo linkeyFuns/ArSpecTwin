@@ -250,6 +250,32 @@ class ExperimentalForwardTrialRecorder:
             f"calibration_{role}_file_sha256": digest
             for role, digest in instrument.calibration_file_sha256_by_role.items()
         })
+        likelihood = self.context.likelihood
+        provider_identity = {
+            "count_variance_provider_id": likelihood.count_variance_provider_id,
+            "calibration_covariance_provider_id": (
+                likelihood.calibration_covariance_provider_id
+            ),
+            "calibration_covariance_provider_version": (
+                likelihood.calibration_covariance_provider_version
+            ),
+            "calibration_covariance_implementation_sha256": (
+                likelihood.calibration_covariance_implementation_sha256
+            ),
+            "calibration_coverage_declaration": likelihood.calibration_coverage_declaration,
+            "calibration_covariance_reviewer": likelihood.calibration_covariance_reviewer,
+            "calibration_covariance_reviewed_at": (
+                None
+                if likelihood.calibration_covariance_reviewed_at is None
+                else likelihood.calibration_covariance_reviewed_at.isoformat()
+            ),
+            "calibration_covariance_enabled": str(
+                likelihood.calibration_covariance_enabled
+            ).lower(),
+        }
+        likelihood_identity.update({
+            key: value for key, value in provider_identity.items() if value is not None
+        })
         rate_provenance: Mapping[str, str] | None = None
         relaxation_provenance: Mapping[str, str] | None = None
         if isinstance(self.context, ExperimentalM2ForwardContext):
