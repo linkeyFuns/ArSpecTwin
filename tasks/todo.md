@@ -758,3 +758,31 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 阶段 1：D6 能力 Web 化（RunSpec 运行/验证/便携备份恢复的 REST + 前端界面）。
    - 阶段 2：光谱/扫描/拟合可视化；阶段 3：M1/M2 门户整合。
+
+## 2026-12-04 全栈阶段 1：D6 能力 Web 化
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 07:47:11 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：`backend/schemas.py`（SyntheticRunRequest 与 run 结果模型）、`backend/runs.py`（RunService）、
+     `backend/routers/run.py`、`backend/main.py`（挂载 run 路由）、`.gitignore`（忽略 `/runs/`）。
+   - 前端：`src/types.ts`、`src/components/{SpectrumChart,SpectrumPreview,SyntheticRun}.tsx`、
+     `src/App.tsx`（tab 导航：光谱预览 / 合成运行）。
+2. **已实现的功能**
+   - 后端 REST：`POST /api/run/{execute,validate-artifact,backup,restore}`，薄包装
+     `arspectwin.run` + `arspectwin.portable`；单位桥接 nm/pm → m；runs 目录 `runs/<run_id>/`。
+   - 前端「合成运行」页：RunSpec 配置表单 → 运行 → 光谱曲线（出射辐射 vs 光学厚度）+ 审计摘要，
+     以及验证/便携备份/恢复按钮。
+3. **执行的命令与真实结果**
+   - 直接调用：execute→validate→backup→restore 全链路 valid/completed；scan_counts 形状 (2,3,4,9)。
+   - HTTP（经前端代理）：`/api/run/execute` 返回 valid + artifact_count=3；validate/backup/restore 均 completed。
+   - 前端 `npm run build`（tsc + vite）通过；`ruff check backend/` 通过。
+   - 提交 `372a28d`。
+4. **对科学计算的影响**
+   - 无。仅新增 REST 薄包装与前端界面，未改数值算法或哈希/身份体系。
+5. **已知问题与未运行项**
+   - 未做：后端 mypy 纳入、前端单元测试、生产托管（FastAPI 托管 dist）、扫描热力图可视化。
+   - runs/ 目录本地保留不入库（.gitignore）。
+6. **下一步建议**
+   - 阶段 2：光谱/扫描/拟合可视化增强（扫描计数热力图、时间/触发轴、拟合界面）。
+   - 阶段 3：M1/M2 门户整合到统一工作台。
