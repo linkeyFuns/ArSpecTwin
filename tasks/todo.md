@@ -225,3 +225,29 @@
    - 哈希一致不等于来源许可或科学批准；NIST 仍 unknown，LXCat 禁止再分发。
 6. **下一步建议**
    - 进入 L2 本征谱/量纲一致性；再补 4s/mixing 合规 fixtures 进入 L1。
+
+## 2026-12-03 L3 显式网格/介质/τ 传输契约
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/spectra/transfer.py`、`tests/test_uniform_slab_transfer.py`、
+     `docs/PHYSICS_MODELS.md`、`TASKS.md` 与本记录。
+   - 未修改传输公式、生产正演调用、仪器参数、桌面层或历史报告。
+2. **已实现的功能**
+   - 新增 `propagate_uniform_slab_on_grid`，显式绑定波长网格、air/vacuum 介质和 τ。
+   - `optical_depth=None` 明确拒绝；网格必须有限、正、严格递增，τ 必须可广播。
+   - 返回 `GridUniformSlabTransfer`，保留网格、介质、τ 与出射谱密度。
+   - 保持 `propagate_uniform_slab` 原 API 和数值实现不变。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_uniform_slab_transfer.py tests/test_instrument.py -q`：`17 passed`。
+   - 覆盖 τ→0 恒等、薄/厚极限、非法输入、transfer→instrument 计数关系和两段等价。
+   - `ruff check .`、`mypy src`（393 文件）、`git diff --check` 通过。
+4. **对科学计算的影响**
+   - 无默认数值变化；新增显式输入边界，未生成或伪造 τ，未接入生产链。
+5. **已知问题与未运行项**
+   - 未运行全库 pytest、Linux、历史报告复现或高级模型审查。
+   - 真实 τ 数据来源仍未提供；逃逸因子不能替代 τ。
+6. **下一步建议**
+   - 对固定提交做独立审查；用户决定是否开 PR 或推送。
+   - 后续进入 L4/L5 实验门禁闭环，不接桌面层。
