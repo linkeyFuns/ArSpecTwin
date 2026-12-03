@@ -27,6 +27,7 @@ from arspectwin.infer import (
     build_experimental_m1_forward_context,
     build_experimental_m2_forward_context,
     compare_calibrated_detector_prediction,
+    load_full_calibration_covariance_snapshot,
     make_experimental_m1_log_evaluator,
     make_experimental_m2_log_evaluator,
     run_experimental_forward_trials,
@@ -62,6 +63,7 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from tests.test_experimental_likelihood import _static_covariance_snapshot
 
 
 def _sha256(path: Path) -> str:
@@ -1404,3 +1406,53 @@ def test_experimental_m2_weighted_debug_objective_preserves_provider_identity(
         provider.provider_id
     )
     assert payload["weighted_likelihood_trials"] == 1
+
+
+def test_static_covariance_identity_reaches_trial_artifact(tmp_path: Path) -> None:
+    prepared = replace(
+        _prepared(),
+        uncertainty_status="provided",
+        variance_provider_id="synthetic-variance-test-only",
+        variance_counts2=np.array([4.0, 5.0, 9.0]),
+    )
+    instrument = _compile(tmp_path, prepared=prepared)
+    metadata_path = _static_covariance_snapshot(tmp_path, instrument, reviewed=True)
+    provider = load_full_calibration_covariance_snapshot(metadata_path, data_root=tmp_path)
+    likelihood = build_experimental_likelihood_context(
+        prepared, instrument, calibration_covariance_provider=provider
+    )
+    atomic, selection_path = _m1_atomic_and_selection(tmp_path)
+    context = build_experimental_m1_forward_context(
+        atomic,
+        selection_path,
+        likelihood,
+        source_wavelength_m=np.linspace(645e-9, 675e-9, 3001),
+        intrinsic_lorentz_hwhm_m=0.0,
+    )
+    recorder = ExperimentalForwardTrialRecorder(context)
+    trial = recorder.evaluate(np.log([1.0, 1e7, 0.05e-9]))
+    assert trial.status == "evaluated"
+    assert trial.weighted_likelihood_status == "blocked"
+    summary = recorder.summary()
+    identity = summary.likelihood_input_identity
+    assert identity["calibration_covariance_approved_for_scientific_use"] == "true"
+    assert identity["calibration_covariance_snapshot_id"] == provider.snapshot_id
+    assert identity["calibration_covariance_source_id"] == provider.source.source_id
+    assert identity["calibration_covariance_source_hash"] == provider.source.source_hash
+    assert identity["calibration_covariance_metadata_file_sha256"] == (
+        provider.metadata_file_sha256
+    )
+    assert identity["calibration_covariance_npz_file_sha256"] == provider.npz_file_sha256
+    assert identity["calibration_covariance_method_document_sha256"] == (
+        provider.method_document_sha256
+    )
+    written = write_experimental_forward_trial_artifact(
+        summary, tmp_path / "static-covariance-trial-artifact"
+    )
+    payload = json.loads(written.trials_path.read_text(encoding="utf-8"))
+    assert payload["likelihood_input_identity"]["calibration_covariance_snapshot_id"] == (
+        provider.snapshot_id
+    )
+    assert payload["likelihood_input_identity"]["calibration_covariance_npz_file_sha256"] == (
+        provider.npz_file_sha256
+    )
