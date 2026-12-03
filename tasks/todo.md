@@ -673,3 +673,38 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 警告为既有 Matplotlib `set_bad` 弃用与无标签图例警告，无失败。该结果不等同于缺本机科研产物的
 未过滤全集、Linux 全量、真实实验验证或正式高级模型审查。随后提交 D6 并快进集成分支；
 最终提交身份见 `docs/software_closure_delivery_20261203.md`。
+
+## 2026-12-03 Qoder 审查问题修复（R01–R10、M01）
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 19:35:20 +08:00。分支 `fix/qoder-review-20261203`。
+
+1. **实际修改的文件**
+   - 源码：`spectra/{contract_v2,coordinates,photon_energy,tau,forward}.py`、
+     `instrument/acquisition.py`、`infer/bounded_fit.py`、`run.py`、`portable.py`、
+     `workflows/{build_m2_temperature_rates,generate_spectral_v2_golden}.py`。
+   - 测试：`test_{spectral_contract_v2,forward_pipeline,photon_energy_convention,scan_acquisition,
+     bounded_fit,temperature_rates_workflow,unified_run}.py`。
+   - 金样本：`tests/fixtures/spectral_v2_golden.json`（R01 修正后重生成，容差不变）。
+2. **已实现的功能**
+   - R01 介质 Jacobian 改用含 Peck–Reeder 色散导数的完整表达式，独立解析导数验证，离散积分误差 9.5e-15。
+   - R02 air→vacuum 迭代裁剪到真空有效域，185/1700nm 合法端点往返通过，超界仍拒绝。
+   - R03 外部 τ JSON 增加必填 `wavelength_medium` 并拒绝未知字段与显式参数冲突。
+   - R04 τ 数组只读冻结，数值 SHA-256 绑定并在 forward 消费重算；DERIVED 来源在 forward 明确 blocked。
+   - R05 forward 拒绝 NaN/Inf 计数与审计值；R06 ScanAcquisition 强制整数/有限/非负计数与累计一致性。
+   - R07 单起点预算耗尽保留失败 attempt；M01 实验 multistart 每次 attempt 评估数改增量。
+   - R08 温度速率工作流把 raw 截面纳入来源绑定与漂移检查。
+   - R09/R10 目录与 ZIP 共享 payload 验证器；强制必需产物、NPZ 可读性与 array_shapes/dtype/有限性校验。
+3. **执行的命令与真实结果**
+   - 定向回归：`204 passed`；物理契约组 `86 passed`；unified_run `38 passed`（含 repeat≠trigger 轴回归）。
+   - Qoder 物理/D6 探针反例全部正确拒绝；R1 Jacobian 相对误差 0、R2 端点正常。
+   - `ruff check .`、`mypy src`（400 文件）、`git diff --check` 均通过。
+   - CI 等价全量：`3211 passed, 37 skipped, 334 deselected, 5 warnings, 1 failed`；
+     唯一失败 `test_configured_integration.py::test_stopping_rejects_both_queues[configured]`
+     为 Windows 本地 HTTP 连接中止（WinError 10053）偶发，单独复跑 `2 passed`，与本轮改动无关。
+4. **对科学计算的影响**
+   - 仅修正空气/真空谱密度转换的 Jacobian 与来源/身份边界；真实 τ、设备标定、实验授权仍 blocked。
+   - L2 旧默认与旧数值路径不变。
+5. **已知问题与未运行项**
+   - 未运行真实硬件、真实实验拟合、Linux 全量或正式高级模型复审。
+6. **下一步建议**
+   - 由独立复审确认 R01–R10/M01 闭合后，提交并快进集成到 `feat/software-closure`。

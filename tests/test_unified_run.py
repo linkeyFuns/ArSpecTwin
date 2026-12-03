@@ -60,6 +60,190 @@ def _write_inputs(root: Path, *, reports: bool = True) -> tuple[Path, Path, Path
     return spec, config, reports_root
 
 
+def _seal_json(payload: dict[str, object]) -> bytes:
+    body = {key: value for key, value in payload.items() if key != "content_sha256"}
+    encoded = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return json.dumps(
+        {**body, "content_sha256": "sha256:" + hashlib.sha256(encoded).hexdigest()}
+    ).encode()
+
+
+def _rebind_payloads(
+    payloads: dict[str, bytes], receipt_changes: dict[str, object] | None = None
+) -> dict[str, bytes]:
+    rebound = dict(payloads)
+    manifest = json.loads(rebound["manifest.json"])
+    manifest["artifacts"] = [
+        {
+            "path": name,
+            "bytes": len(payload),
+            "sha256": "sha256:" + hashlib.sha256(payload).hexdigest(),
+        }
+        for name, payload in sorted(rebound.items())
+        if name not in {"manifest.json", "receipt.json"}
+    ]
+    rebound["manifest.json"] = json.dumps(manifest).encode()
+    receipt = json.loads(rebound["receipt.json"])
+    receipt.update(
+        manifest_sha256="sha256:" + hashlib.sha256(rebound["manifest.json"]).hexdigest(),
+        input_snapshot_sha256=(
+            "sha256:" + hashlib.sha256(rebound["run.input.json"]).hexdigest()
+            if "run.input.json" in rebound
+            else receipt.get("input_snapshot_sha256")
+        ),
+        artifact_count=len(manifest["artifacts"]),
+    )
+    receipt.update(receipt_changes or {})
+    rebound["receipt.json"] = _seal_json(receipt)
+    return rebound
+
+
+def _write_payloads(root: Path, payloads: dict[str, bytes]) -> None:
+    root.mkdir()
+    for name, payload in payloads.items():
+        destination = root / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(payload)
+
+
+def _write_archive(root: Path, payloads: dict[str, bytes]) -> tuple[Path, Path]:
+    archive = root / "run.zip"
+    with zipfile.ZipFile(archive, "w") as bundle:
+        for name, payload in payloads.items():
+            bundle.writestr(name, payload)
+    receipt = json.loads(payloads["receipt.json"])
+    sidecar = archive.with_name(archive.name + ".receipt.json")
+    sidecar.write_bytes(
+        _seal_json(
+            {
+                "status": "completed",
+                "synthetic_test_only": True,
+                "scientific_validation_performed": False,
+                "archive_sha256": "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest(),
+                "manifest_sha256": "sha256:"
+                + hashlib.sha256(payloads["manifest.json"]).hexdigest(),
+                "run_receipt_sha256": "sha256:"
+                + hashlib.sha256(payloads["receipt.json"]).hexdigest(),
+                "artifact_count": receipt["artifact_count"],
+            }
+        )
+    )
+    return archive, sidecar
+
+
+def _assert_all_validators_reject(tmp_path: Path, payloads: dict[str, bytes], match: str) -> None:
+    directory = tmp_path / "rejected"
+    _write_payloads(directory, payloads)
+    with pytest.raises(RunBlockedError, match=match):
+        validate_run_artifact(directory)
+    archive, sidecar = _write_archive(tmp_path, payloads)
+    with pytest.raises(RunBlockedError, match=match):
+        validate_portable_receipt(sidecar, archive)
+    with pytest.raises(RunBlockedError, match=match):
+        restore_run(archive, tmp_path / "restored")
+    assert not (tmp_path / "restored").exists()
+    assert not list(tmp_path.glob("restored.partial-*"))
+
+
+@pytest.mark.parametrize(
+    ("receipt_changes", "match"),
+    [
+        ({"input_snapshot_sha256": "sha256:" + "0" * 64}, "input snapshot hash"),
+        ({"artifact_count": 99}, "artifact count"),
+        ({"config_sha256": "sha256:" + "0" * 64}, "config identity"),
+    ],
+)
+def test_rebound_internal_receipt_identity_is_rejected_everywhere(
+    tmp_path: Path, receipt_changes: dict[str, object], match: str
+) -> None:
+    spec, _, _ = _write_inputs(tmp_path)
+    execute_synthetic_run(spec)
+    output = tmp_path / "output"
+    payloads = {path.name: path.read_bytes() for path in output.iterdir()}
+    payloads = _rebind_payloads(payloads, receipt_changes)
+    _assert_all_validators_reject(tmp_path, payloads, match)
+
+
+@pytest.mark.parametrize("missing", ["run.input.json", "result.json", "result.npz"])
+def test_completed_run_requires_all_control_and_result_files(tmp_path: Path, missing: str) -> None:
+    spec, _, _ = _write_inputs(tmp_path)
+    execute_synthetic_run(spec)
+    output = tmp_path / "output"
+    payloads = {path.name: path.read_bytes() for path in output.iterdir() if path.name != missing}
+    _assert_all_validators_reject(tmp_path, _rebind_payloads(payloads), "required")
+
+
+def _completed_payloads(tmp_path: Path) -> dict[str, bytes]:
+    spec, _, _ = _write_inputs(tmp_path)
+    execute_synthetic_run(spec)
+    return {path.name: path.read_bytes() for path in (tmp_path / "output").iterdir()}
+
+
+def _rewrite_npz(payloads: dict[str, bytes], mutate) -> bytes:
+    from io import BytesIO
+
+    with np.load(BytesIO(payloads["result.npz"]), allow_pickle=False) as arrays:
+        values = {name: arrays[name] for name in arrays.files}
+    mutate(values)
+    stream = BytesIO()
+    np.savez_compressed(stream, allow_pickle=False, **values)
+    return stream.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("case", "match"),
+    [
+        ("unreadable", "cannot read result arrays"),
+        ("names", "array names"),
+        ("dtypes", "array dtypes"),
+        ("scan_shape", "scan shape"),
+        ("actual_shape", "array shape"),
+        ("nonfinite", "finite"),
+        ("missing_array", "array names"),
+        ("config_axis", "shape"),
+    ],
+)
+def test_invalid_result_npz_is_rejected_everywhere(tmp_path: Path, case: str, match: str) -> None:
+    payloads = _completed_payloads(tmp_path)
+    if case == "unreadable":
+        payloads["result.npz"] = b"not an npz"
+    elif case in {"names", "dtypes", "scan_shape"}:
+        result = json.loads(payloads["result.json"])
+        if case == "names":
+            result["array_names"] = result["array_names"][:-1]
+        elif case == "dtypes":
+            result["array_dtypes"]["scan_counts"] = "float64"
+        else:
+            result["scan_shape"] = [1, 1, 1, 1]
+        payloads["result.json"] = json.dumps(result).encode()
+    elif case == "nonfinite":
+
+        def make_nonfinite(values):
+            values["emergent_spectral_radiance"][0] = np.nan
+
+        payloads["result.npz"] = _rewrite_npz(payloads, make_nonfinite)
+    elif case == "missing_array":
+        payloads["result.npz"] = _rewrite_npz(payloads, lambda values: values.pop("counts"))
+    elif case == "actual_shape":
+        payloads["result.npz"] = _rewrite_npz(
+            payloads, lambda values: values.__setitem__("scan_counts", values["scan_counts"][:-1])
+        )
+    else:
+        from arspectwin.atomic.io import normalize_sha256
+
+        snapshot = json.loads(payloads["run.input.json"])
+        snapshot["config"]["scan_center_count"] = 4
+        config_bytes = json.dumps(snapshot["config"]).encode()
+        snapshot["config_bytes_utf8"] = config_bytes.decode()
+        snapshot["config_sha256"] = "sha256:" + hashlib.sha256(config_bytes).hexdigest()
+        payloads["run.input.json"] = json.dumps(snapshot).encode()
+        payloads = _rebind_payloads(
+            payloads,
+            {"config_sha256": normalize_sha256(snapshot["config_sha256"])},
+        )
+    _assert_all_validators_reject(tmp_path, _rebind_payloads(payloads), match)
+
+
 def test_validate_run_spec_checks_identity_without_execution(tmp_path: Path) -> None:
     spec, _, _ = _write_inputs(tmp_path)
     result = validate_run_spec(spec)
@@ -111,6 +295,25 @@ def test_hash_accepts_normalized_hex_form(tmp_path: Path) -> None:
     spec_path.write_text(json.dumps(spec), encoding="utf-8")
     assert validate_run_spec(spec_path)["status"] == "valid"
     assert execute_synthetic_run(spec_path)["status"] == "valid"
+
+
+def test_accumulated_axis_is_trigger_not_repeat(tmp_path: Path) -> None:
+    spec, config, _ = _write_inputs(tmp_path)
+    payload = json.loads(config.read_text(encoding="utf-8"))
+    payload["repeat_count"] = 3
+    payload["trigger_count"] = 2
+    config.write_text(json.dumps(payload), encoding="utf-8")
+    spec_payload = json.loads(spec.read_text(encoding="utf-8"))
+    from arspectwin.atomic.io import file_sha256
+
+    spec_payload["expected_sha256"] = file_sha256(config)
+    spec.write_text(json.dumps(spec_payload), encoding="utf-8")
+    result = execute_synthetic_run(spec)
+    assert result["status"] == "valid"
+    with np.load(tmp_path / "output" / "result.npz", allow_pickle=False) as arrays:
+        assert arrays["scan_counts"].shape == (3, 2, 3, 5)
+        assert arrays["scan_accumulated_counts"].shape == (2, 3, 5)
+    assert validate_run_artifact(tmp_path / "output")["status"] == "valid"
 
 
 def test_execution_uses_the_hash_bound_byte_snapshot(

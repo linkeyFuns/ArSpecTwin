@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -41,6 +41,7 @@ class TauSource:
     source_id: str
     sha256: str | None = None
     synthetic_test_only: bool = False
+    numerical_sha256: str | None = None
     note: str = ""
 
     def __post_init__(self) -> None:
@@ -50,12 +51,26 @@ class TauSource:
             raise ValueError("tau source_id is required")
         if self.sha256 is not None and not _SHA256.fullmatch(self.sha256):
             raise ValueError("tau sha256 must use sha256:<64 lowercase hex>")
+        if self.numerical_sha256 is not None and not _SHA256.fullmatch(self.numerical_sha256):
+            raise ValueError("tau numerical_sha256 must use sha256:<64 lowercase hex>")
         if kind is TauSourceKind.SYNTHETIC_TEST_ONLY and not self.synthetic_test_only:
             raise ValueError("synthetic tau requires synthetic_test_only=True")
         if kind is not TauSourceKind.SYNTHETIC_TEST_ONLY and self.synthetic_test_only:
             raise ValueError("non-synthetic tau cannot be marked synthetic_test_only")
         if kind in {TauSourceKind.EXTERNAL_FILE, TauSourceKind.DERIVED} and self.sha256 is None:
             raise ValueError("external or derived tau requires a source hash")
+
+
+def _numerical_sha256(
+    wavelength: FloatArray, depth: FloatArray, medium: WavelengthMedium
+) -> str:
+    digest = hashlib.sha256()
+    digest.update(medium.value.encode("ascii"))
+    for values in (wavelength, depth):
+        array = np.ascontiguousarray(values, dtype="<f8")
+        digest.update(str(array.shape).encode("ascii"))
+        digest.update(array.tobytes())
+    return "sha256:" + digest.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -80,9 +95,37 @@ class OpticalDepth:
             raise ValueError("optical depth must be finite and non-negative")
         if not isinstance(self.source, TauSource):
             raise TypeError("tau source must be an explicit TauSource")
-        object.__setattr__(self, "wavelength_m", wavelength)
-        object.__setattr__(self, "wavelength_medium", WavelengthMedium(self.wavelength_medium))
-        object.__setattr__(self, "optical_depth", depth)
+        medium = WavelengthMedium(self.wavelength_medium)
+        numerical_sha256 = _numerical_sha256(wavelength, depth, medium)
+        if (
+            self.source.numerical_sha256 is not None
+            and self.source.numerical_sha256 != numerical_sha256
+        ):
+            raise ValueError("tau numerical payload does not match its source binding")
+        if self.source.numerical_sha256 is None:
+            object.__setattr__(
+                self, "source", replace(self.source, numerical_sha256=numerical_sha256)
+            )
+        frozen_wavelength = wavelength.copy()
+        frozen_depth = depth.copy()
+        frozen_wavelength.setflags(write=False)
+        frozen_depth.setflags(write=False)
+        object.__setattr__(self, "wavelength_m", frozen_wavelength)
+        object.__setattr__(self, "wavelength_medium", medium)
+        object.__setattr__(self, "optical_depth", frozen_depth)
+
+
+def validate_optical_depth_binding(tau: OpticalDepth) -> None:
+    """Recheck source usability and numerical binding at the consumption boundary."""
+
+    if tau.source.kind is TauSourceKind.DERIVED:
+        raise TauBlockedError(
+            "tau_derivation_requires_calibrated_density",
+            "derived tau cannot be consumed until calibrated derivation and review are available",
+        )
+    expected = _numerical_sha256(tau.wavelength_m, tau.optical_depth, tau.wavelength_medium)
+    if tau.source.numerical_sha256 != expected:
+        raise TauBlockedError("tau_source_invalid", "tau numerical payload binding is invalid")
 
 
 def synthetic_test_optical_depth(
@@ -141,10 +184,19 @@ def load_optical_depth_json(
         raise TauBlockedError("tau_source_invalid", "tau file is not valid UTF-8 JSON") from error
     if not isinstance(payload, dict) or payload.get("schema_version") != "1.0.0":
         raise TauBlockedError("tau_source_invalid", "tau schema_version must be 1.0.0")
+    required_fields = {"schema_version", "wavelength_medium", "wavelength_m", "optical_depth"}
+    if set(payload) != required_fields:
+        raise TauBlockedError(
+            "tau_source_invalid", "tau file fields must match the explicit external-tau schema"
+        )
     try:
+        payload_medium = WavelengthMedium(payload["wavelength_medium"])
+        explicit_medium = WavelengthMedium(wavelength_medium)
+        if payload_medium is not explicit_medium:
+            raise ValueError("tau payload wavelength_medium conflicts with explicit parameter")
         return OpticalDepth(
             wavelength_m=np.asarray(payload["wavelength_m"], dtype=np.float64),
-            wavelength_medium=WavelengthMedium(wavelength_medium),
+            wavelength_medium=payload_medium,
             optical_depth=np.asarray(payload["optical_depth"], dtype=np.float64),
             source=TauSource(
                 kind=TauSourceKind.EXTERNAL_FILE,

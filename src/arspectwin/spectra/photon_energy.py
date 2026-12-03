@@ -65,6 +65,19 @@ def standard_air_refractive_index(vacuum_wavelength_m: ArrayLike) -> FloatArray:
     return np.asarray(1.0 + refractivity_1e8 * 1e-8, dtype=np.float64)
 
 
+def standard_air_refractive_index_derivative(vacuum_wavelength_m: ArrayLike) -> FloatArray:
+    """Return dn/dlambda for the same standard-air fit and vacuum domain."""
+
+    wavelength = np.asarray(vacuum_wavelength_m, dtype=np.float64)
+    standard_air_refractive_index(wavelength)
+    sigma_sq = (1e-6 / wavelength) ** 2
+    derivative = -2e-8 * sigma_sq / wavelength * (
+        2480990.0 / (132.274 - sigma_sq) ** 2
+        + 17455.7 / (39.32957 - sigma_sq) ** 2
+    )
+    return np.asarray(derivative, dtype=np.float64)
+
+
 def air_to_vacuum_wavelength(
     air_wavelength_m: ArrayLike,
     *,
@@ -80,9 +93,16 @@ def air_to_vacuum_wavelength(
     air = np.asarray(air_wavelength_m, dtype=np.float64)
     if not np.all(np.isfinite(air)) or np.any(air <= 0.0):
         raise ValueError("air wavelength must be positive and finite")
-    vacuum = air.copy()
+    low, high = PECK_REEDER_VALID_VACUUM_WAVELENGTH_M
+    air_low = low / float(standard_air_refractive_index(low))
+    air_high = high / float(standard_air_refractive_index(high))
+    if np.any(air < air_low) or np.any(air > air_high):
+        raise ValueError("Peck & Reeder dispersion is only applied within 185-1700 nm")
+    # The air endpoint corresponding to a vacuum endpoint lies inside the vacuum
+    # interval; clipping the initial/final iterate prevents round-off rejection.
+    vacuum = np.clip(air, low, high)
     for _ in range(max_iterations):
-        updated = standard_air_refractive_index(vacuum) * air
+        updated = np.clip(standard_air_refractive_index(vacuum) * air, low, high)
         if np.all(np.abs(updated - vacuum) <= relative_tolerance * updated):
             return np.asarray(updated, dtype=np.float64)
         vacuum = updated

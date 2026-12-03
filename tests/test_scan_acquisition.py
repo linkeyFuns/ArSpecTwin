@@ -10,6 +10,7 @@ from arspectwin.experiment.observation import pixel_channel_sample_labels
 from arspectwin.experiment.preprocess import preprocessed_channel_sample_labels
 from arspectwin.instrument.acquisition import (
     RepeatAccumulation,
+    ScanAcquisition,
     ScanAcquisitionBlockedError,
     ScanAcquisitionSpec,
     ScanAxis,
@@ -135,6 +136,49 @@ def test_invalid_scan_contracts_are_rejected() -> None:
         RepeatAccumulation(repeat_count=0)
     with pytest.raises(ValueError, match="trigger count"):
         replace(_spec(), trigger_count=0)
+
+
+def _valid_scan_counts() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    counts = np.arange(2 * 3 * 4 * 5, dtype=np.int64).reshape(2, 3, 4, 5)
+    return counts, np.zeros_like(counts, dtype=np.float64), counts.sum(axis=0).astype(float)
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf])
+def test_scan_rejects_nonfinite_raw_expected_and_accumulated_counts(value: float) -> None:
+    for field in ("counts", "expected_counts", "accumulated_counts"):
+        arrays = list(_valid_scan_counts())
+        index = ("counts", "expected_counts", "accumulated_counts").index(field)
+        arrays[index] = np.full_like(arrays[index], value, dtype=float)
+        with pytest.raises(ValueError, match="finite"):
+            ScanAcquisition(_spec(), *arrays)
+
+
+def test_scan_rejects_fractional_or_noninteger_raw_counts() -> None:
+    for counts in (
+        np.full((2, 3, 4, 5), 0.5),
+        np.zeros((2, 3, 4, 5), dtype=bool),
+    ):
+        with pytest.raises(ValueError, match="integer"):
+            ScanAcquisition(_spec(), counts, np.zeros((2, 3, 4, 5)), np.zeros((3, 4, 5)))
+
+
+def test_scan_rejects_negative_counts() -> None:
+    counts, expected, accumulated = _valid_scan_counts()
+    counts[0, 0, 0, 0] = -1
+    with pytest.raises(ValueError, match="non-negative"):
+        ScanAcquisition(_spec(), counts, expected, accumulated)
+    counts, expected, accumulated = _valid_scan_counts()
+    expected[0, 0, 0, 0] = -1.0
+    with pytest.raises(ValueError, match="non-negative"):
+        ScanAcquisition(_spec(), counts, expected, accumulated)
+
+
+def test_scan_rejects_accumulation_inconsistent_with_declared_mode() -> None:
+    counts, expected, accumulated = _valid_scan_counts()
+    with pytest.raises(ValueError, match="sum"):
+        ScanAcquisition(_spec(mode="sum"), counts, expected, accumulated + 1.0)
+    with pytest.raises(ValueError, match="mean"):
+        ScanAcquisition(_spec(mode="mean"), counts, expected, accumulated)
 
 
 def test_channel_sample_labels_are_backward_compatible() -> None:

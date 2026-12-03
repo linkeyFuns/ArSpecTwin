@@ -249,6 +249,7 @@ def build(
         atomic_path,
         stepwise_manifest,
         mixing_manifest,
+        *(Path(path) for path in x["raw_paths"]),
         Path(__file__),
         WORKSPACE / "src/arspectwin/kinetics/temperature_rate_bundle.py",
     ]

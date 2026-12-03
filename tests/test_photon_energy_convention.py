@@ -341,6 +341,19 @@ def test_vacuum_to_air_wavelength_round_trip_and_range_guard() -> None:
         vacuum_to_air_wavelength(2000e-9)
 
 
+@pytest.mark.parametrize("vacuum", [185e-9, 1700e-9])
+def test_air_roundtrip_accepts_valid_vacuum_domain_endpoints(vacuum: float) -> None:
+    air = vacuum_to_air_wavelength(vacuum)
+    recovered = air_to_vacuum_wavelength(air)
+    np.testing.assert_allclose(recovered, [vacuum], rtol=1e-14, atol=0.0)
+
+
+@pytest.mark.parametrize("vacuum", [184.9e-9, 1800e-9])
+def test_air_roundtrip_rejects_values_outside_vacuum_domain(vacuum: float) -> None:
+    with pytest.raises(ValueError, match="185-1700"):
+        air_to_vacuum_wavelength(vacuum / 1.0003)
+
+
 def test_audit_separates_air_refractivity_from_level_consistency() -> None:
     audit = audit_photon_energy_conventions(_snapshot())
     summary = audit.summary()

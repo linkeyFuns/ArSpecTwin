@@ -189,11 +189,22 @@ def fit_bounded_wls(
             spec.initial_points[0],
             spec.bounds,
         )
-    except _BudgetExceeded:
+    except _BudgetExceeded as error:
         return _blocked(
             "fit_budget_exhausted",
-            "maximum model evaluations exceeded",
+            str(error),
             evaluations=budgeted.evaluations,
+            attempts=(
+                BoundedFitAttempt(
+                    start_index=0,
+                    initial_parameters=np.array(spec.initial_points[0], dtype=np.float64),
+                    status="exception",
+                    objective=None,
+                    evaluations=budgeted.evaluations,
+                    message=str(error),
+                    error_type=type(error).__name__,
+                ),
+            ),
         )
     except Exception as error:  # noqa: BLE001 - failed attempts are retained by contract.
         return _blocked(
@@ -334,6 +345,7 @@ def fit_bounded_experimental(
     best: OptimizeResult | None = None
     for start_index, initial in enumerate(spec.initial_points):
         start = np.array(initial, dtype=np.float64)
+        evaluations_before = budgeted.evaluations
         try:
             raw = minimize(
                 budgeted,
@@ -349,7 +361,7 @@ def fit_bounded_experimental(
                     initial_parameters=start,
                     status="success" if success else "optimizer_failed",
                     objective=float(raw.fun) if success else None,
-                    evaluations=budgeted.evaluations,
+                    evaluations=budgeted.evaluations - evaluations_before,
                     message=str(raw.message),
                 )
             )
@@ -362,7 +374,7 @@ def fit_bounded_experimental(
                     initial_parameters=start,
                     status="exception",
                     objective=None,
-                    evaluations=budgeted.evaluations,
+                    evaluations=budgeted.evaluations - evaluations_before,
                     message="maximum model evaluations exceeded",
                     error_type=_BudgetExceeded.__name__,
                 )
@@ -375,7 +387,7 @@ def fit_bounded_experimental(
                     initial_parameters=start,
                     status="exception",
                     objective=None,
-                    evaluations=budgeted.evaluations,
+                    evaluations=budgeted.evaluations - evaluations_before,
                     message=str(error),
                     error_type=type(error).__name__,
                 )

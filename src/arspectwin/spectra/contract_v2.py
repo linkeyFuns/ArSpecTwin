@@ -19,6 +19,7 @@ from arspectwin.spectra.coordinates import (
     convert_spectral_density,
     convert_wavelength_medium,
     integrate_spectral_density,
+    wavelength_medium_jacobian,
 )
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 
@@ -134,7 +135,9 @@ def spectrum_v2(
     )
     # S_target d(lambda_target) = S_source d(lambda_source), hence the reciprocal
     # coordinate Jacobian for a density per unit wavelength.
-    medium_density_factor = wavelength / target_wavelength
+    medium_density_factor = wavelength_medium_jacobian(
+        wavelength, source=source_medium, target=grid.wavelength_medium
+    )
     converted_density = density * medium_density_factor
     coordinate, target_density = convert_spectral_density(
         target_wavelength,
@@ -163,7 +166,9 @@ def spectrum_v2(
         source=grid.spectral_density_unit,
         target=SpectralDensityUnit.PER_METRE,
     )
-    back_density = back_density * (target_wavelength / back_wavelength)
+    back_density = back_density * wavelength_medium_jacobian(
+        target_wavelength, source=grid.wavelength_medium, target=source_medium
+    )
     wavelength_error = float(np.max(np.abs(back_wavelength - wavelength) / wavelength))
     density_scale = float(np.max(density))
     density_error = (

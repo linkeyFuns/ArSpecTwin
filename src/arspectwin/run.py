@@ -7,7 +7,9 @@ calibrated optical depths, experimental covariance providers or scientific claim
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import zipfile
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -262,50 +264,197 @@ def _inventory(root: Path) -> list[dict[str, object]]:
     return records
 
 
-def validate_run_artifact(directory: str | Path) -> dict[str, object]:
-    root = Path(directory)
-    if root.is_symlink() or not root.is_dir():
+def _artifact_records(payloads: dict[str, bytes]) -> list[dict[str, object]]:
+    return [
+        {
+            "path": name,
+            "bytes": len(payload),
+            "sha256": "sha256:" + hashlib.sha256(payload).hexdigest(),
+        }
+        for name, payload in sorted(payloads.items())
+        if name not in {_MANIFEST, _RECEIPT}
+    ]
+
+
+def _read_directory_payloads(root: Path) -> dict[str, bytes]:
+    payloads: dict[str, bytes] = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise RunBlockedError("run_path_invalid", f"artifact links are not allowed: {path}")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise RunBlockedError("run_path_invalid", f"expected a regular file: {path}")
+        relative = path.relative_to(root).as_posix()
+        if path.parent == root and relative in {_MANIFEST, _RECEIPT}:
+            continue
+        payloads[_relative_name(relative)] = path.read_bytes()
+    for name in (_MANIFEST, _RECEIPT):
+        payloads[name] = _checked_file(root / name).read_bytes()
+    return payloads
+
+
+def _validate_result_arrays(
+    payload: bytes, result: dict[str, Any], config: SyntheticRunConfig
+) -> None:
+    try:
+        with np.load(io.BytesIO(payload), allow_pickle=False) as arrays:
+            if not isinstance(arrays, np.lib.npyio.NpzFile):
+                raise RunBlockedError("run_result_invalid", "result arrays must be an NPZ archive")
+            names = arrays.files
+            values = {name: arrays[name] for name in names}
+    except RunBlockedError:
+        raise
+    except (OSError, ValueError, EOFError, zipfile.BadZipFile) as error:
         raise RunBlockedError(
-            "run_artifact_missing", f"run directory is missing or invalid: {root}"
+            "run_result_invalid", f"cannot read result arrays without pickle: {error}"
+        ) from error
+    expected_shapes = {
+        "wavelength_m": (config.sample_count,),
+        "emergent_spectral_radiance": (config.sample_count,),
+        "optical_depth": (config.sample_count,),
+        "scan_centers_m": (config.scan_center_count,),
+        "scan_time_bins_s": (config.time_bin_count,),
+        "scan_trigger_times_s": (config.trigger_count,),
+        "scan_counts": (
+            config.repeat_count,
+            config.trigger_count,
+            config.time_bin_count,
+            config.scan_center_count,
+        ),
+        "scan_expected_counts": (
+            config.repeat_count,
+            config.trigger_count,
+            config.time_bin_count,
+            config.scan_center_count,
+        ),
+        "scan_accumulated_counts": (
+            config.trigger_count,
+            config.time_bin_count,
+            config.scan_center_count,
+        ),
+    }
+    observation_names = {"pixel_centers_m", "counts", "expected_linear_counts"}
+    present_observation = observation_names.intersection(names)
+    if present_observation and present_observation != observation_names:
+        raise RunBlockedError(
+            "run_result_invalid", "result array names do not match the observation schema"
         )
-    receipt_path = _checked_file(root / _RECEIPT)
-    receipt = _read_json(receipt_path)
-    if receipt.get("content_sha256") != _digest(
-        {k: v for k, v in receipt.items() if k != "content_sha256"}
+    expected_names = set(expected_shapes) | (observation_names if present_observation else set())
+    if (
+        len(names) != len(set(names))
+        or result.get("array_names") != sorted(names)
+        or set(names) != expected_names
     ):
-        raise RunBlockedError("run_receipt_hash_mismatch", "receipt content hash does not match")
+        raise RunBlockedError("run_result_invalid", "result array names differ from the schema")
+    declared_shapes = result.get("array_shapes")
+    if not isinstance(declared_shapes, dict) or declared_shapes != {
+        name: list(values[name].shape) for name in names
+    }:
+        raise RunBlockedError("run_result_invalid", "result array shapes differ from result.json")
+    declared_dtypes = result.get("array_dtypes")
+    if not isinstance(declared_dtypes, dict) or declared_dtypes != {
+        name: str(value.dtype) for name, value in values.items()
+    }:
+        raise RunBlockedError("run_result_invalid", "result array dtypes differ from result.json")
+    scan_shape = [
+        config.repeat_count,
+        config.trigger_count,
+        config.time_bin_count,
+        config.scan_center_count,
+    ]
+    if result.get("scan_shape") != scan_shape:
+        raise RunBlockedError(
+            "run_result_invalid", "result scan shape differs from the config axes"
+        )
+    for name, value in values.items():
+        if list(value.shape) != declared_shapes[name]:
+            raise RunBlockedError(
+                "run_result_invalid", f"result array shape differs from the config axes: {name}"
+            )
+        if value.dtype.kind not in "fiu" or not np.all(np.isfinite(value)):
+            raise RunBlockedError(
+                "run_result_invalid", f"result array must be finite and numeric: {name}"
+            )
+    for name, expected in expected_shapes.items():
+        if tuple(declared_shapes[name]) != expected:
+            raise RunBlockedError(
+                "run_result_invalid", f"result array shape differs from the bound config: {name}"
+            )
+    if not np.array_equal(
+        values["wavelength_m"],
+        np.linspace(config.wavelength_min_m, config.wavelength_max_m, config.sample_count),
+    ):
+        raise RunBlockedError("run_result_invalid", "wavelength axis differs from the bound config")
+    if not np.array_equal(
+        values["scan_centers_m"],
+        np.linspace(
+            config.line_center_m - 2e-9, config.line_center_m + 2e-9, config.scan_center_count
+        ),
+    ):
+        raise RunBlockedError(
+            "run_result_invalid", "scan center axis differs from the bound config"
+        )
+
+
+def _validate_run_payloads(
+    payloads: dict[str, bytes], *, portable: bool = False
+) -> dict[str, object]:
+    def claim_error(message: str) -> RunBlockedError:
+        if portable:
+            if message == "synthetic result cannot claim scientific validation":
+                message = "archive result has invalid synthetic semantics"
+            return RunBlockedError("portable_scientific_claim_forbidden", message)
+        return RunBlockedError("run_scientific_claim_forbidden", message)
+
+    required = {_RECEIPT, _MANIFEST, _INPUT, _RESULT, _ARRAYS}
+    missing = required.difference(payloads)
+    if missing:
+        raise RunBlockedError(
+            "portable_artifact_missing" if portable else "run_artifact_missing",
+            f"required artifact is missing: {sorted(missing)[0]}",
+        )
+    receipt = _read_json_bytes(payloads[_RECEIPT], _RECEIPT)
+    if receipt.get("content_sha256") != _digest(
+        {key: value for key, value in receipt.items() if key != "content_sha256"}
+    ):
+        raise RunBlockedError(
+            "portable_receipt_hash_mismatch" if portable else "run_receipt_hash_mismatch",
+            "receipt content hash does not match",
+        )
     if receipt.get("status") != "completed" or receipt.get("synthetic_test_only") is not True:
-        raise RunBlockedError("run_not_completed", "only completed synthetic runs can be validated")
+        raise RunBlockedError(
+            "portable_run_not_completed" if portable else "run_not_completed",
+            "only completed synthetic runs can be validated",
+        )
     if receipt.get("scientific_validation_performed") is not False:
-        raise RunBlockedError(
-            "run_scientific_claim_forbidden", "synthetic receipt cannot claim scientific validation"
-        )
-    manifest_path = _checked_file(root / _MANIFEST)
-    manifest = _read_json(manifest_path)
+        raise claim_error("synthetic receipt cannot claim scientific validation")
+    manifest = _read_json_bytes(payloads[_MANIFEST], _MANIFEST)
     expected_manifest = receipt.get("manifest_sha256")
-    if expected_manifest != file_sha256(manifest_path):
-        raise RunBlockedError("run_manifest_hash_mismatch", "manifest hash does not match receipt")
-    expected_input = receipt.get("input_snapshot_sha256")
-    if expected_input != file_sha256(root / _INPUT):
+    if expected_manifest != "sha256:" + hashlib.sha256(payloads[_MANIFEST]).hexdigest():
         raise RunBlockedError(
-            "run_input_hash_mismatch", "input snapshot hash does not match receipt"
+            "portable_manifest_hash_mismatch" if portable else "run_manifest_hash_mismatch",
+            "manifest hash does not match receipt",
         )
-    input_snapshot = _read_json(root / _INPUT)
+    if (
+        receipt.get("input_snapshot_sha256")
+        != "sha256:" + hashlib.sha256(payloads[_INPUT]).hexdigest()
+    ):
+        raise RunBlockedError(
+            "portable_input_hash_mismatch" if portable else "run_input_hash_mismatch",
+            "input snapshot hash does not match receipt",
+        )
+    input_snapshot = _read_json_bytes(payloads[_INPUT], _INPUT)
     input_config = input_snapshot.get("config")
     if not isinstance(input_config, dict) or input_config.get("synthetic_test_only") is not True:
-        raise RunBlockedError(
-            "run_scientific_claim_forbidden", "input snapshot is not explicitly synthetic"
-        )
+        raise claim_error("input snapshot is not explicitly synthetic")
     config_raw = input_snapshot.get("config_bytes_utf8")
     if not isinstance(config_raw, str):
         raise RunBlockedError("run_input_invalid", "input snapshot lacks the bound config bytes")
     snapshot_config_sha256 = "sha256:" + hashlib.sha256(config_raw.encode("utf-8")).hexdigest()
     bound_config = _read_json_bytes(config_raw.encode("utf-8"), "bound config bytes")
     if bound_config != input_config or bound_config.get("synthetic_test_only") is not True:
-        raise RunBlockedError(
-            "run_scientific_claim_forbidden",
-            "bound config bytes differ from the synthetic snapshot",
-        )
+        raise claim_error("bound config bytes differ from the synthetic snapshot")
     if (
         snapshot_config_sha256 != receipt.get("config_sha256")
         or input_snapshot.get("config_sha256") != snapshot_config_sha256
@@ -313,36 +462,56 @@ def validate_run_artifact(directory: str | Path) -> dict[str, object]:
         raise RunBlockedError(
             "run_input_invalid", "input snapshot config identity differs from receipt"
         )
-    if manifest.get("synthetic_test_only") is not True:
+    try:
+        config = SyntheticRunConfig.model_validate(input_config)
+    except ValueError as error:
         raise RunBlockedError(
-            "run_scientific_claim_forbidden", "manifest is not explicitly synthetic"
-        )
+            "run_input_invalid", f"bound synthetic config is invalid: {error}"
+        ) from error
+    if manifest.get("synthetic_test_only") is not True:
+        raise claim_error("manifest is not explicitly synthetic")
     records = manifest.get("artifacts")
     if not isinstance(records, list):
-        raise RunBlockedError("run_manifest_invalid", "manifest artifacts must be a list")
-    actual = _inventory(root)
-    if actual != records:
         raise RunBlockedError(
-            "run_artifact_inventory_mismatch", "artifact inventory or hashes differ"
+            "portable_manifest_invalid" if portable else "run_manifest_invalid",
+            "manifest artifacts must be a list",
+        )
+    if records != _artifact_records(payloads):
+        raise RunBlockedError(
+            "portable_inventory_mismatch" if portable else "run_artifact_inventory_mismatch",
+            "artifact inventory or hashes differ (missing, unlisted, or mismatched artifacts)",
         )
     if receipt.get("artifact_count") != len(records):
-        raise RunBlockedError("run_receipt_invalid", "receipt artifact count differs from manifest")
-    result = _read_json(root / _RESULT)
+        raise RunBlockedError(
+            "portable_inventory_mismatch" if portable else "run_receipt_invalid",
+            "receipt artifact count differs from manifest",
+        )
+    result = _read_json_bytes(payloads[_RESULT], _RESULT)
     if result.get("synthetic_test_only") is not True:
-        raise RunBlockedError(
-            "run_scientific_claim_forbidden", "synthetic result lacks its test-only marker"
-        )
+        raise claim_error("synthetic result lacks its test-only marker")
     if result.get("scientific_validation_performed") is not False:
+        raise claim_error("synthetic result cannot claim scientific validation")
+    if result.get("schema_version") != "1.0.0" or result.get("seed") != config.seed:
         raise RunBlockedError(
-            "run_scientific_claim_forbidden", "synthetic result cannot claim scientific validation"
+            "run_result_invalid", "result schema or seed differs from the bound config"
         )
+    _validate_result_arrays(payloads[_ARRAYS], result, config)
     return {
         "status": "valid",
         "synthetic_test_only": True,
         "artifact_count": len(records),
         "manifest_sha256": expected_manifest,
-        "receipt_sha256": file_sha256(receipt_path),
+        "receipt_sha256": "sha256:" + hashlib.sha256(payloads[_RECEIPT]).hexdigest(),
     }
+
+
+def validate_run_artifact(directory: str | Path) -> dict[str, object]:
+    root = Path(directory)
+    if root.is_symlink() or not root.is_dir():
+        raise RunBlockedError(
+            "run_artifact_missing", f"run directory is missing or invalid: {root}"
+        )
+    return _validate_run_payloads(_read_directory_payloads(root))
 
 
 def execute_synthetic_run(path: str | Path) -> dict[str, object]:
@@ -431,6 +600,7 @@ def execute_synthetic_run(path: str | Path) -> dict[str, object]:
                 "forward": asdict(forward.conservation),
                 "scan_shape": list(scan.counts.shape),
                 "array_names": sorted(arrays),
+                "array_shapes": {name: list(value.shape) for name, value in arrays.items()},
                 "array_dtypes": {name: str(value.dtype) for name, value in arrays.items()},
                 "scientific_validation_performed": False,
             },

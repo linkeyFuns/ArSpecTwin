@@ -19,7 +19,7 @@ from arspectwin.spectra.coordinates import (
     convert_spectral_density,
     integrate_spectral_density,
 )
-from arspectwin.spectra.tau import OpticalDepth, TauBlockedError
+from arspectwin.spectra.tau import OpticalDepth, TauBlockedError, validate_optical_depth_binding
 from arspectwin.spectra.transfer import propagate_uniform_slab_on_grid
 
 FloatArray = NDArray[np.float64]
@@ -65,6 +65,7 @@ def forward_spectrum(
         raise TauBlockedError("tau_missing", "optical depth is required; missing tau is not zero")
     if not isinstance(tau, OpticalDepth):
         raise TypeError("tau must be an OpticalDepth with an explicit source")
+    validate_optical_depth_binding(tau)
     if not np.isfinite(count_balance_tolerance) or count_balance_tolerance <= 0.0:
         raise ValueError("count_balance_tolerance must be positive and finite")
     if tau.wavelength_medium is not spectrum.grid.wavelength_medium:
@@ -108,9 +109,16 @@ def forward_spectrum(
         audit = observation.spectral_throughput_audit
         signal_counts = audit.expected_signal_counts_sum
         total_counts = audit.expected_total_counts_sum
+        count_arrays = (observation.expected_linear_counts, observation.counts)
+        if any(not np.all(np.isfinite(values)) for values in count_arrays) or any(
+            not np.isfinite(value) for value in (signal_counts, total_counts)
+        ):
+            raise ValueError("instrument counts and audit totals must be finite")
         observed_total = float(np.sum(observation.expected_linear_counts))
         scale = max(abs(total_counts), abs(observed_total))
         count_error = abs(observed_total - total_counts) / scale if scale else 0.0
+        if not np.isfinite(count_error):
+            raise ValueError("instrument count-balance error must be finite")
         if count_error > count_balance_tolerance:
             raise ValueError(
                 "instrument count balance exceeds tolerance: "

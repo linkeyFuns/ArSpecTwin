@@ -133,12 +133,27 @@ class ScanAcquisition:
         )
         if self.counts.shape != expected_shape or self.expected_counts.shape != expected_shape:
             raise ValueError("scan counts and expectations do not match the acquisition spec")
-        if np.any(self.counts < 0) or not np.all(np.isfinite(self.expected_counts)):
-            raise ValueError("scan counts and expectations must be finite and non-negative")
-        if np.any(self.expected_counts < 0.0):
-            raise ValueError("scan expectations must be non-negative")
+        if not np.all(np.isfinite(self.counts)):
+            raise ValueError("scan counts must be finite")
+        if not np.issubdtype(self.counts.dtype, np.integer):
+            raise ValueError("raw scan counts must have an integer dtype")
+        if np.any(self.counts < 0):
+            raise ValueError("scan counts must be non-negative")
+        if not np.all(np.isfinite(self.expected_counts)) or np.any(self.expected_counts < 0.0):
+            raise ValueError("scan expectations must be finite and non-negative")
         if self.accumulated_counts.shape != expected_shape[1:]:
             raise ValueError("accumulated scan counts have an invalid shape")
+        if not np.all(np.isfinite(self.accumulated_counts)):
+            raise ValueError("accumulated scan counts must be finite")
+        expected_accumulated = (
+            np.sum(self.counts, axis=0, dtype=np.float64)
+            if self.spec.repeats.mode == "sum"
+            else np.mean(self.counts, axis=0, dtype=np.float64)
+        )
+        if not np.array_equal(self.accumulated_counts, expected_accumulated):
+            raise ValueError(
+                f"accumulated scan counts do not match declared {self.spec.repeats.mode}"
+            )
 
     @property
     def center_wavelengths_m(self) -> FloatArray:

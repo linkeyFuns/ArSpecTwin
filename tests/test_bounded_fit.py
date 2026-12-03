@@ -61,6 +61,31 @@ class _Adapter:
         return float(np.sum((parameters - np.array([1.5, -0.5])) ** 2))
 
 
+class _RecordingAdapter(_Adapter):
+    def __init__(
+        self,
+        *,
+        fail_on_initial: tuple[float, float] | None = None,
+    ) -> None:
+        super().__init__(provider=_DynamicProvider())
+        self.fail_on_initial = fail_on_initial
+        self.parameter_history: list[tuple[float, float]] = []
+
+    def objective(self, parameters: np.ndarray) -> float:
+        initial = (float(parameters[0]), float(parameters[1]))
+        self.parameter_history.append(initial)
+        if initial == self.fail_on_initial:
+            raise ValueError("synthetic failed start")
+        return super().objective(parameters)
+
+
+def _start_call_counts(history: list[tuple[float, float]]) -> list[int]:
+    second_start = next(
+        index for index, parameters in enumerate(history) if parameters == (1.0, 0.0)
+    )
+    return [second_start, len(history) - second_start]
+
+
 def test_bounded_wls_recovers_linear_parameters() -> None:
     def model(parameters: np.ndarray) -> np.ndarray:
         a, b = parameters
@@ -80,8 +105,12 @@ def test_bounded_wls_recovers_linear_parameters() -> None:
     assert len(result.attempts) == 1
 
 
-def test_bounded_wls_budget_exhaustion_is_blocked() -> None:
+def test_bounded_wls_budget_exhaustion_retains_failed_attempt() -> None:
+    calls = 0
+
     def model(parameters: np.ndarray) -> np.ndarray:
+        nonlocal calls
+        calls += 1
         a, b = parameters
         return np.array([a + b, a - b])
 
@@ -89,11 +118,23 @@ def test_bounded_wls_budget_exhaustion_is_blocked() -> None:
         np.array([2.0, 3.0]),
         np.array([0.1, 0.1]),
         model,
-        _spec(max_evaluations=1),
+        _spec(max_evaluations=1, first=-1.25),
     )
     assert result.status == "blocked"
     assert result.reason_code == "fit_budget_exhausted"
     assert result.parameters is None
+    assert result.objective is None
+    assert result.evaluations == 1
+    assert calls == 1
+    assert len(result.attempts) == 1
+    attempt = result.attempts[0]
+    assert attempt.start_index == 0
+    np.testing.assert_array_equal(attempt.initial_parameters, [-1.25, 0.0])
+    assert attempt.status == "exception"
+    assert attempt.objective is None
+    assert attempt.evaluations == 1
+    assert attempt.error_type == "_BudgetExceeded"
+    assert attempt.message == "maximum model evaluations exceeded"
 
 
 def test_multistart_retains_failed_attempts() -> None:
@@ -162,12 +203,50 @@ def test_experimental_gates_block_without_solution(adapter: _Adapter, reason: st
     assert adapter.calls == 0
 
 
-def test_experimental_budget_exhaustion_is_blocked() -> None:
-    adapter = _Adapter(provider=_DynamicProvider())
-    result = fit_bounded_experimental(adapter, _spec(max_evaluations=1))
+def test_experimental_attempt_evaluations_are_per_start_deltas() -> None:
+    adapter = _RecordingAdapter()
+    result = fit_bounded_experimental(adapter, _spec(extra=True))
+    assert result.status == "fitted"
+    assert len(result.attempts) == 2
+    assert [attempt.status for attempt in result.attempts] == ["success", "success"]
+    expected = _start_call_counts(adapter.parameter_history)
+    assert [attempt.evaluations for attempt in result.attempts] == expected
+    assert sum(attempt.evaluations for attempt in result.attempts) == result.evaluations
+    assert result.evaluations == adapter.calls == len(adapter.parameter_history)
+
+
+def test_experimental_failed_attempt_evaluations_are_per_start_deltas() -> None:
+    adapter = _RecordingAdapter(fail_on_initial=(0.0, 0.0))
+    result = fit_bounded_experimental(adapter, _spec(extra=True))
+    assert result.status == "fitted"
+    assert len(result.attempts) == 2
+    assert [attempt.status for attempt in result.attempts] == ["exception", "success"]
+    assert result.attempts[0].error_type == "ValueError"
+    expected = _start_call_counts(adapter.parameter_history)
+    assert [attempt.evaluations for attempt in result.attempts] == expected
+    assert expected[0] == 1
+    assert sum(attempt.evaluations for attempt in result.attempts) == result.evaluations
+    assert result.evaluations == len(adapter.parameter_history)
+    assert adapter.calls == len(adapter.parameter_history) - 1
+
+
+def test_experimental_budget_exhaustion_retains_incremental_attempt() -> None:
+    adapter = _RecordingAdapter()
+    result = fit_bounded_experimental(adapter, _spec(max_evaluations=1, extra=True))
     assert result.status == "blocked"
     assert result.reason_code == "fit_budget_exhausted"
     assert result.parameters is None
+    assert result.objective is None
+    assert result.evaluations == 1
+    assert len(result.attempts) == 1
+    attempt = result.attempts[0]
+    assert attempt.start_index == 0
+    np.testing.assert_array_equal(attempt.initial_parameters, [0.0, 0.0])
+    assert attempt.status == "exception"
+    assert attempt.objective is None
+    assert attempt.evaluations == 1
+    assert attempt.error_type == "_BudgetExceeded"
+    assert attempt.message == "maximum model evaluations exceeded"
 
 
 def test_invalid_bounded_spec_is_rejected() -> None:

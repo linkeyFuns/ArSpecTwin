@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import stat
 import tempfile
@@ -19,6 +18,8 @@ from arspectwin.run import (
     _canonical,
     _digest,
     _read_json,
+    _read_json_bytes,
+    _validate_run_payloads,
     _write_json,
     validate_run_artifact,
 )
@@ -84,103 +85,16 @@ def _read_archive_inventory(
             payloads = {name: archive.read(name) for name in names}
     except (OSError, zipfile.BadZipFile, RuntimeError) as error:
         raise RunBlockedError("portable_archive_invalid", str(error)) from error
-    try:
-        manifest = json.loads(payloads[_MANIFEST].decode("utf-8"))
-        receipt = json.loads(payloads[_RECEIPT].decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise RunBlockedError(
-            "portable_archive_invalid", "manifest or receipt is not UTF-8 JSON"
-        ) from error
-    if not isinstance(manifest, dict) or not isinstance(receipt, dict):
-        raise RunBlockedError("portable_archive_invalid", "manifest and receipt must be objects")
-    body = {key: value for key, value in receipt.items() if key != "content_sha256"}
-    if receipt.get("content_sha256") != _digest(body):
-        raise RunBlockedError(
-            "portable_receipt_hash_mismatch", "archive receipt hash does not match"
-        )
-    if (
-        receipt.get("manifest_sha256")
-        != "sha256:" + hashlib.sha256(payloads[_MANIFEST]).hexdigest()
-    ):
-        raise RunBlockedError(
-            "portable_manifest_hash_mismatch", "archive manifest hash does not match"
-        )
-    if receipt.get("status") != "completed" or receipt.get("synthetic_test_only") is not True:
-        raise RunBlockedError(
-            "portable_run_not_completed", "only completed synthetic runs are portable"
-        )
+    manifest = _read_json_bytes(payloads[_MANIFEST], _MANIFEST)
     records = manifest.get("artifacts")
     if not isinstance(records, list):
         raise RunBlockedError("portable_manifest_invalid", "manifest artifacts must be a list")
-    expected_names = {_MANIFEST, _RECEIPT}
     for record in records:
         if not isinstance(record, dict) or not isinstance(record.get("path"), str):
             raise RunBlockedError("portable_manifest_invalid", "invalid artifact record")
-        name = _safe_archive_name(record["path"])
-        expected_names.add(name)
-        payload = payloads.get(name)
-        if payload is None or len(payload) != record.get("bytes"):
-            raise RunBlockedError("portable_artifact_missing", f"artifact size differs: {name}")
-        if "sha256:" + hashlib.sha256(payload).hexdigest() != record.get("sha256"):
-            raise RunBlockedError(
-                "portable_artifact_hash_mismatch", f"artifact hash differs: {name}"
-            )
-    if expected_names != set(payloads):
-        raise RunBlockedError("portable_inventory_mismatch", "archive contains unlisted artifacts")
-    if receipt.get("scientific_validation_performed") is not False:
-        raise RunBlockedError(
-            "portable_scientific_claim_forbidden",
-            "synthetic archive cannot claim scientific validation",
-        )
-    if manifest.get("synthetic_test_only") is not True:
-        raise RunBlockedError(
-            "portable_scientific_claim_forbidden", "archive manifest is not explicitly synthetic"
-        )
-    try:
-        input_snapshot = json.loads(payloads["run.input.json"].decode("utf-8"))
-        result = json.loads(payloads["result.json"].decode("utf-8"))
-    except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise RunBlockedError(
-            "portable_archive_invalid", "input or result JSON is invalid"
-        ) from error
-    input_config = input_snapshot.get("config") if isinstance(input_snapshot, dict) else None
-    config_raw = (
-        input_snapshot.get("config_bytes_utf8") if isinstance(input_snapshot, dict) else None
-    )
-    snapshot_config_sha256 = (
-        "sha256:" + hashlib.sha256(config_raw.encode("utf-8")).hexdigest()
-        if isinstance(config_raw, str)
-        else None
-    )
-    bound_config = None
-    if isinstance(config_raw, str):
-        try:
-            bound_config = json.loads(config_raw)
-        except json.JSONDecodeError as error:
-            raise RunBlockedError(
-                "portable_archive_invalid", "bound config bytes are not valid JSON"
-            ) from error
-    if (
-        not isinstance(input_config, dict)
-        or input_config.get("synthetic_test_only") is not True
-        or bound_config != input_config
-        or not isinstance(bound_config, dict)
-        or bound_config.get("synthetic_test_only") is not True
-        or snapshot_config_sha256 is None
-        or snapshot_config_sha256 != receipt.get("config_sha256")
-        or input_snapshot.get("config_sha256") != snapshot_config_sha256
-    ):
-        raise RunBlockedError(
-            "portable_scientific_claim_forbidden", "archive input is not a bound synthetic config"
-        )
-    if (
-        not isinstance(result, dict)
-        or result.get("synthetic_test_only") is not True
-        or result.get("scientific_validation_performed") is not False
-    ):
-        raise RunBlockedError(
-            "portable_scientific_claim_forbidden", "archive result has invalid synthetic semantics"
-        )
+        _safe_archive_name(record["path"])
+    _validate_run_payloads(payloads, portable=True)
+    receipt = _read_json_bytes(payloads[_RECEIPT], _RECEIPT)
     folded = [name.casefold() for name in payloads]
     if len(folded) != len(set(folded)):
         raise RunBlockedError(

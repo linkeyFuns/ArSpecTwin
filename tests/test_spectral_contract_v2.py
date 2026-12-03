@@ -131,6 +131,68 @@ def test_vacuum_to_air_roundtrip() -> None:
     assert result.conservation.roundtrip_max_relative_error < 1e-12
 
 
+def _analytic_peck_reeder_and_derivative(wavelength: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Independent evaluation of n and dn/dlambda, not the production conversion helper."""
+
+    sigma_sq = (1e-6 / wavelength) ** 2
+    refractivity = (
+        8060.51
+        + 2480990.0 / (132.274 - sigma_sq)
+        + 17455.7 / (39.32957 - sigma_sq)
+    )
+    derivative = -2e-8 * sigma_sq / wavelength * (
+        2480990.0 / (132.274 - sigma_sq) ** 2
+        + 17455.7 / (39.32957 - sigma_sq) ** 2
+    )
+    return 1.0 + refractivity * 1e-8, derivative
+
+
+@pytest.mark.parametrize("source_medium,target_medium", [
+    (WavelengthMedium.AIR, WavelengthMedium.VACUUM),
+    (WavelengthMedium.VACUUM, WavelengthMedium.AIR),
+])
+def test_medium_jacobian_matches_independent_dispersion_derivative(
+    source_medium: WavelengthMedium, target_medium: WavelengthMedium
+) -> None:
+    wavelength = np.linspace(199e-9, 201e-9, 2001)
+    source = SimpleNamespace(
+        wavelength_m=wavelength,
+        spectral_density_W_m2_sr_m=np.ones_like(wavelength),
+        wavelength_medium=source_medium,
+        photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
+    )
+    result = spectrum_v2(
+        source,
+        grid=_grid(medium=target_medium),
+    )
+    vacuum = (
+        result.wavelength_m
+        if target_medium is WavelengthMedium.VACUUM
+        else wavelength
+    )
+    refractive_index, derivative = _analytic_peck_reeder_and_derivative(vacuum)
+    air_jacobian = 1.0 / refractive_index - vacuum * derivative / refractive_index**2
+    expected = air_jacobian if target_medium is WavelengthMedium.VACUUM else 1.0 / air_jacobian
+    np.testing.assert_allclose(result.spectral_density, expected, rtol=1e-12, atol=0.0)
+    assert result.conservation.conserved
+
+
+def test_medium_jacobian_integral_error_converges_quadratically() -> None:
+    errors = []
+    for samples in (1001, 2001, 4001):
+        wavelength = np.linspace(199e-9, 201e-9, samples)
+        source = SimpleNamespace(
+            wavelength_m=wavelength,
+            spectral_density_W_m2_sr_m=np.ones_like(wavelength),
+            wavelength_medium=WavelengthMedium.AIR,
+            photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
+        )
+        result = spectrum_v2(source, grid=_grid(medium=WavelengthMedium.VACUUM))
+        errors.append(result.conservation.integral_relative_error)
+    assert errors[1] < errors[0] / 3.5
+    assert errors[2] < errors[1] / 3.5
+
+
 def test_photon_energy_convention_mismatch_is_rejected() -> None:
     legacy = build_legacy()
     with pytest.raises(ValueError, match="photon-energy convention"):

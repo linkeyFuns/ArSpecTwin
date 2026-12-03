@@ -114,3 +114,77 @@ def test_output_guards_reject_existing_and_frozen_child(tmp_path):
     for destination in (out, BASE / "child"):
         with pytest.raises((ValueError, FileExistsError)):
             api().build(BASE, ATOMIC, STEP, MIX, destination, temperatures_eV=(2.0,))
+
+
+@pytest.fixture
+def synthetic_raw_inputs(tmp_path, monkeypatch):
+    from workflows import build_m2_temperature_rates as workflow
+
+    baseline = tmp_path / "ground"
+    baseline.mkdir()
+    ground_file = baseline / "reference-rates.json"
+    ground_file.write_text("{}", encoding="utf-8")
+    atomic = tmp_path / "atomic.yaml"
+    step = tmp_path / "stepwise.yaml"
+    mixing = tmp_path / "mixing.yaml"
+    raw = tmp_path / "synthetic-cross-section.txt"
+    for path in (atomic, step, mixing, raw):
+        path.write_text("synthetic-only", encoding="utf-8")
+    inputs = {
+        "parent": {"source_bindings": [workflow.pin(ground_file)]},
+        "atomic": type("Atomic", (), {"snapshot_id": "synthetic"})(),
+        "ground": {"rights": {}, "original_review_status": "unreviewed", "rows": []},
+        "ground_directory": baseline,
+        "raw_paths": [raw],
+        "conflicts": [],
+        "coverage": [],
+        "stepwise": (),
+        "mixing": (),
+        "rights": {},
+        "process_sources": [{"raw_path": str(raw), "raw_sha256": workflow.pin(raw)["sha256"]}],
+    }
+    monkeypatch.setattr(workflow, "prepare_inputs", lambda *args: inputs)
+    monkeypatch.setattr(workflow, "reuse_ground_rates", lambda *args: ())
+    monkeypatch.setattr(workflow, "select_rate_records", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        workflow.table_io, "_csv", lambda path, rows: path.write_text("synthetic\n")
+    )
+    return workflow, baseline, atomic, step, mixing, raw
+
+
+def test_raw_source_binding_detects_drift_in_inspect_and_load(
+    tmp_path, synthetic_raw_inputs
+):
+    workflow, baseline, atomic, step, mixing, raw = synthetic_raw_inputs
+    out = tmp_path / "rates"
+    result = workflow.build(baseline, atomic, step, mixing, out, temperatures_eV=(2.0,))
+    assert result["status"] == "completed", result.get("error")
+    bindings = {item["path"]: item["sha256"] for item in result["source_bindings"]}
+    assert bindings[str(raw.resolve())] == workflow.pin(raw)["sha256"]
+    assert workflow.inspect(out)["status"] == "completed"
+
+    raw.write_text("changed-after-run", encoding="utf-8")
+    with pytest.raises(ValueError, match="rate source identity mismatch"):
+        workflow.inspect(out)
+    with pytest.raises(ValueError, match="rate source identity mismatch"):
+        workflow.load_selection(
+            out, atomic, electron_temperature_eV=2.0, onset_policy="zero_onset"
+        )
+
+
+def test_build_fails_when_raw_source_drifts_during_computation(
+    tmp_path, synthetic_raw_inputs, monkeypatch
+):
+    workflow, baseline, atomic, step, mixing, raw = synthetic_raw_inputs
+
+    def write_csv_and_change_raw(path, rows):
+        path.write_text("synthetic\n")
+        raw.write_text("changed-during-build", encoding="utf-8")
+
+    monkeypatch.setattr(workflow.table_io, "_csv", write_csv_and_change_raw)
+    result = workflow.build(
+        baseline, atomic, step, mixing, tmp_path / "rates", temperatures_eV=(2.0,)
+    )
+    assert result["status"] == "failed"
+    assert result["error"]["type"] == "SourceChanged"
+    assert result["error"]["message"] == str(raw.resolve())

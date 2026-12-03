@@ -15,6 +15,8 @@ from scipy.constants import c, h
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra.photon_energy import (
     air_to_vacuum_wavelength,
+    standard_air_refractive_index,
+    standard_air_refractive_index_derivative,
     vacuum_to_air_wavelength,
 )
 
@@ -101,6 +103,36 @@ def convert_wavelength_medium(
     if source_medium is WavelengthMedium.AIR:
         return air_to_vacuum_wavelength(wavelength)
     return vacuum_to_air_wavelength(wavelength)
+
+
+def wavelength_medium_jacobian(
+    wavelength_m: ArrayLike,
+    *,
+    source: WavelengthMedium | str,
+    target: WavelengthMedium | str,
+) -> FloatArray:
+    """Return |d(lambda_source)/d(lambda_target)| including air dispersion.
+
+    For ``lambda_air = lambda_vac / n(lambda_vac)`` the air-to-vacuum
+    derivative is ``1/n - lambda_vac n'/n**2``; the reverse is its reciprocal.
+    """
+
+    source_medium = WavelengthMedium(source)
+    target_medium = WavelengthMedium(target)
+    if source_medium is target_medium:
+        return np.ones_like(np.asarray(wavelength_m, dtype=np.float64))
+    target_wavelength = convert_wavelength_medium(
+        wavelength_m, source=source_medium, target=target_medium
+    )
+    if source_medium is WavelengthMedium.VACUUM:
+        vacuum = np.asarray(wavelength_m, dtype=np.float64)
+    else:
+        vacuum = target_wavelength
+    refractive_index = standard_air_refractive_index(vacuum)
+    derivative = standard_air_refractive_index_derivative(vacuum)
+    air_derivative = 1.0 / refractive_index - vacuum * derivative / refractive_index**2
+    factor = air_derivative if source_medium is WavelengthMedium.AIR else 1.0 / air_derivative
+    return np.asarray(factor, dtype=np.float64)
 
 
 def convert_spectral_density(
