@@ -262,3 +262,7 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 `50 passed, 27 errors`，error 均为本机缺失 `reports/m2_residual_attribution_*` 等历史
 产物，不是代码回归。`ruff check .`、`mypy src`、`arspec --help`、`git diff --check` 通过。
 其余保存报告类已有 `project_root`，其 `reports/...` 注册项是相对路径，不再新增第二套根参数。
+
+审查前全量验证（2026-12-03）：CI 等价过滤测试实际结果
+`3064 passed, 37 skipped, 331 deselected, 5 warnings in 1067.30s`，退出码 0。
+该结果覆盖当前 L6 分支；不等于依赖本机科研产物的未过滤全集，也不等于高级模型审查。
