@@ -44,8 +44,10 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 
 ## 4. 软件工程约束
 
-- Web 后端保持 Python 标准库，不引入 Web 框架。
-- 前端保持离线可运行，不引入未经批准的 CDN、打包器或前端框架。
+- Web 后端：新增全栈层采用 FastAPI + Uvicorn（2026-12-04 用户批准，见 §12）；原有 M1/M2
+  门户继续使用 Python 标准库 `http.server`，保留不删除。
+- 前端：新增全栈前端采用 React + TypeScript + Vite + Tailwind，构建产物由后端托管，
+  保持离线可运行；不得引入 CDN（第三方脚本/样式/字体一律本地化）。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。
@@ -172,3 +174,19 @@ python3.13 -m venv .venv
 
 主要使用中文交流；首次出现的专业术语附英文原词。
 不用客套话与自夸式表述，结论优先，附可执行的命令与具体路径。
+
+---
+
+## 12. 全栈层（2026-12-04 起）
+
+用户于 2026-12-04 04:34 批准 ArSpecTwin 进入全栈开发，采用**完整现代化重写**方案：
+
+- 后端：FastAPI + Uvicorn，薄包装 `src/arspectwin` 核心计算库为 REST API；
+  不做业务逻辑重写，物理公式与数值算法原样复用。
+- 前端：React 19 + TypeScript + Vite + Tailwind（与 chem-olympiad 同栈，版本取脚手架最新），
+  单仓内 `frontend/`。
+- 组织：ArSpecTwin 单仓，新增 `backend/`（FastAPI）与 `frontend/`（React）。
+- 核心计算库 `src/arspectwin` 与既有哈希/身份/receipt 体系保持不变。
+- 旧 M1/M2 门户（标准库 `http.server`）保留并逐步替换，不一次性拆除。
+- 桌面 GUI（`desktop/`，PySide6）暂保留，后续按需取舍。
+- 前端仍保持离线可运行，禁止 CDN；构建产物由 FastAPI 托管。
