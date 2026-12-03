@@ -52,6 +52,7 @@
 | B14 | D3：L3 版本化 forward 管线 | 已完成（2026-12-03，`feat/d3-forward-pipeline`；来源/哈希绑定的 τ、synthetic 标记、transfer→instrument 计数守恒，真实 τ 推导 blocked，29 个验收测试通过） |
 | B15 | D4：L4 通用扫描采集与回放 | 已完成（2026-12-03，`feat/d4-scan-acquisition`；scan/time-bin/trigger/repeat 契约、合成回放、channel/sample 兼容层，真实硬件缺标定 blocked，25 个验收测试通过） |
 | B16 | D5：L5 有界拟合与 multistart 适配 | 已完成（2026-12-03，`feat/d5-bounded-fit`；参数边界/评估预算/失败尝试保留、WLS 与 multistart 适配、实验 debug/审批/协方差/预算门禁，67 个验收测试通过） |
+| B17 | D6：统一 RunSpec、便携恢复与总门禁 | 已完成（2026-12-03，`feat/d6-unified-run`；23 个定向测试、Ruff、400 文件 mypy、CLI 冒烟通过；CI 等价全量 3169 passed / 37 skipped / 334 deselected / 0 failed） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
 

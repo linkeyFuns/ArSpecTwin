@@ -638,3 +638,38 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
    - 真实实验拟合仍受审批、协方差 provider 和预算边界约束，不自动获得科学有效性。
 6. **下一步建议**
    - 提交 D5 并快进集成分支，进入 D6 统一 RunSpec、便携恢复与总门禁。
+
+## 2026-12-03 D6：统一 RunSpec、便携恢复与总门禁
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 18:21:23 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/run.py`、`src/arspectwin/portable.py`、`tests/test_unified_run.py`、
+     `tests/fixtures/synthetic_run_config.json`、`docs/software_closure_run_guide.md`。
+   - 修改 `src/arspectwin/cli.py`、`TASKS.md` 与本记录；未修改旧物理默认、旧 CLI 或历史报告。
+2. **已实现的功能**
+   - 新增 `RunSpec` 与 synthetic 配置：绑定配置、输出、reports root 和可选期望 SHA-256。
+   - 配置一次读取为字节快照，哈希校验、JSON 解析、执行与产物记录使用同一份字节。
+   - 新增 `arspec run validate|synthetic|validate-artifact|backup|restore|validate-portable`。
+   - 产物包含输入快照、NPZ 数组、结果审计、manifest 与内容哈希 receipt；验证器重建完整身份。
+   - 便携 ZIP 拒绝路径穿越、符号链接、重复/大小写别名、文件目录冲突和未列出条目。
+   - 恢复先写 sibling staging，验证后改名；sidecar 最终改名失败时回退目标，不自动删除审计残留。
+3. **执行的命令与真实结果**
+   - D6 定向：`23 passed`；覆盖正负门禁、配置竞态、哈希/数组/receipt 篡改、便携往返和 CLI。
+   - `ruff check .`：通过；`mypy src`：400 个源文件无问题；`arspec run --help`：通过。
+   - 独立只读复核先后发现配置竞态、嵌套同名文件漏检、semantic 声明、备份源内目标和恢复失败路径；
+     均已修复并补测试，未放宽容差或伪造身份。
+4. **对科学计算的影响**
+   - 新入口只执行显式 synthetic 软件验收；真实 τ、设备标定、实验协方差和科学授权继续 blocked。
+   - 旧 L2 默认、旧函数签名和旧数值路径不变。
+5. **已知问题与未运行项**
+   - 最终 CI 等价全量测试正在运行；结果将追加到本节并写入交付文档。
+   - 未执行真实硬件、真实实验拟合、Linux 全量、推送、main 合并或正式高级模型审查。
+6. **下一步建议**
+   - 全量门禁完成后据实记录，提交 D6、快进集成分支并汇总最终 SHA 与交付清单。
+
+D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结果
+`3169 passed, 37 skipped, 334 deselected, 5 warnings, 0 failed`，耗时 `1103.59s`。
+警告为既有 Matplotlib `set_bad` 弃用与无标签图例警告，无失败。该结果不等同于缺本机科研产物的
+未过滤全集、Linux 全量、真实实验验证或正式高级模型审查。随后提交 D6 并快进集成分支；
+最终提交身份见 `docs/software_closure_delivery_20261203.md`。

@@ -232,10 +232,16 @@ from arspectwin.learn.m1_ridge import run_m1_ridge, validate_m1_ridge
 from arspectwin.learn.m1_summary_ridge import run_summary_ridge, validate_summary_ridge
 from arspectwin.learn.protocol_replay_v2 import inspect_protocol_replay_sidecar
 from arspectwin.learn.saved_prediction import run_saved_predictions, validate_saved_predictions
+from arspectwin.portable import backup_run, restore_run, validate_portable_receipt
 from arspectwin.review import (
     load_physical_input_review_decision,
     load_physical_input_review_packet,
     validate_physical_input_review_decision,
+)
+from arspectwin.run import (
+    execute_synthetic_run,
+    validate_run_artifact,
+    validate_run_spec,
 )
 from arspectwin.simulate import (
     build_m1_band_ablation,
@@ -367,6 +373,7 @@ experiment_app = typer.Typer(help="Inspect real OES and calibration files withou
 gate_app = typer.Typer(help="Audit research-stage prerequisites without promoting claims.")
 review_app = typer.Typer(help="Inspect machine review packets and validate human decisions.")
 audit_app = typer.Typer(help="Read-only integrity audits for versioned replay sidecars.")
+run_app = typer.Typer(help="Validate, execute and port explicit software-only runs.")
 app.add_typer(data_app, name="data")
 app.add_typer(instrument_app, name="instrument")
 app.add_typer(model_app, name="model")
@@ -375,6 +382,77 @@ app.add_typer(experiment_app, name="experiment")
 app.add_typer(gate_app, name="gate")
 app.add_typer(review_app, name="review")
 app.add_typer(audit_app, name="audit")
+app.add_typer(run_app, name="run")
+
+
+def _run_error(error: Exception) -> None:
+    typer.echo(str(error), err=True)
+    raise typer.Exit(code=1) from error
+
+
+@run_app.command("validate")
+def run_validate(spec: Path) -> None:
+    """Validate a RunSpec and its hash-bound configuration without executing it."""
+
+    result = validate_run_spec(spec)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    if result["status"] != "valid":
+        raise typer.Exit(code=1)
+
+
+@run_app.command("synthetic")
+def run_synthetic(spec: Path) -> None:
+    """Execute an explicitly synthetic run; no scientific validation is implied."""
+
+    try:
+        result = execute_synthetic_run(spec)
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
+
+
+@run_app.command("validate-artifact")
+def run_validate_artifact(directory: Path) -> None:
+    """Rebuild and verify a completed synthetic run receipt and inventory."""
+
+    try:
+        result = validate_run_artifact(directory)
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
+
+
+@run_app.command("backup")
+def run_backup(directory: Path, archive: Path) -> None:
+    """Create a hash-bound portable ZIP and sidecar receipt."""
+
+    try:
+        result = backup_run(directory, archive)
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
+
+
+@run_app.command("restore")
+def run_restore(archive: Path, output: Path) -> None:
+    """Verify every ZIP entry before restoring into a new directory."""
+
+    try:
+        result = restore_run(archive, output)
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
+
+
+@run_app.command("validate-portable")
+def run_validate_portable(receipt: Path, archive: Path) -> None:
+    """Verify a portable sidecar receipt against its archive."""
+
+    try:
+        result = validate_portable_receipt(receipt, archive)
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
 @app.command()

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "synthetic_test_only": true,
+  "seed": 0,
+  "wavelength_min_m": 7.3e-7,
+  "wavelength_max_m": 7.7e-7,
+  "sample_count": 401,
+  "line_center_m": 7.5e-7,
+  "line_sigma_m": 1.5e-10,
+  "tau_scale": 0.2,
+  "scan_center_count": 9,
+  "trigger_count": 3,
+  "repeat_count": 2,
+  "time_bin_count": 4,
+  "time_bin_width_s": 0.25,
+  "trigger_interval_s": 1.0
+}
