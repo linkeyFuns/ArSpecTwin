@@ -244,6 +244,85 @@ def test_invalid_result_npz_is_rejected_everywhere(tmp_path: Path, case: str, ma
     _assert_all_validators_reject(tmp_path, _rebind_payloads(payloads), match)
 
 
+def _tamper_npz_and_redeclare(payloads: dict[str, bytes], mutate) -> dict[str, bytes]:
+    """Rewrite result.npz and keep result.json array declarations in sync.
+
+    This mirrors the adversarial case where a tamperer updates the self-declared names/shapes/
+    dtypes so they no longer disagree with the mutated arrays, then rebinds identity. The
+    validator must still reject on the underlying acquisition contract, not just on a
+    declaration/array mismatch.
+    """
+
+    from io import BytesIO
+
+    with np.load(BytesIO(payloads["result.npz"]), allow_pickle=False) as arrays:
+        values = {name: arrays[name] for name in arrays.files}
+    mutate(values)
+    stream = BytesIO()
+    np.savez_compressed(stream, allow_pickle=False, **values)
+    rebound = dict(payloads)
+    rebound["result.npz"] = stream.getvalue()
+    result = json.loads(rebound["result.json"])
+    result["array_names"] = sorted(values)
+    result["array_shapes"] = {name: list(value.shape) for name, value in values.items()}
+    result["array_dtypes"] = {name: str(value.dtype) for name, value in values.items()}
+    rebound["result.json"] = json.dumps(result).encode()
+    return rebound
+
+
+@pytest.mark.parametrize(
+    ("mutate", "match"),
+    [
+        (
+            lambda values: values.__setitem__(
+                "scan_accumulated_counts", values["scan_accumulated_counts"] + 1.0
+            ),
+            "accumulated scan counts",
+        ),
+        (
+            lambda values: values.__setitem__(
+                "scan_accumulated_counts", values["scan_counts"].mean(axis=0)
+            ),
+            "accumulated scan counts",
+        ),
+        (
+            lambda values: values.__setitem__(
+                "scan_time_bins_s", values["scan_time_bins_s"] + 123.0
+            ),
+            "time-bin axis",
+        ),
+        (
+            lambda values: values.__setitem__(
+                "scan_trigger_times_s", values["scan_trigger_times_s"] + 123.0
+            ),
+            "trigger axis",
+        ),
+        (
+            lambda values: values.__setitem__(
+                "scan_counts", values["scan_counts"].astype(np.float64) + 0.5
+            ),
+            "non-negative integers",
+        ),
+        (
+            lambda values: values.__setitem__("counts", values["counts"][None, :]),
+            "1-D",
+        ),
+        (
+            lambda values: values.__setitem__(
+                "scan_expected_counts", -np.abs(values["scan_expected_counts"])
+            ),
+            "non-negative",
+        ),
+    ],
+)
+def test_acquisition_contract_is_enforced_despite_redeclaration(
+    tmp_path: Path, mutate, match: str
+) -> None:
+    payloads = _completed_payloads(tmp_path)
+    payloads = _tamper_npz_and_redeclare(payloads, mutate)
+    _assert_all_validators_reject(tmp_path, _rebind_payloads(payloads), match)
+
+
 def test_validate_run_spec_checks_identity_without_execution(tmp_path: Path) -> None:
     spec, _, _ = _write_inputs(tmp_path)
     result = validate_run_spec(spec)

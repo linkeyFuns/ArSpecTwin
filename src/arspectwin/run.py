@@ -381,6 +381,52 @@ def _validate_result_arrays(
             raise RunBlockedError(
                 "run_result_invalid", f"result array shape differs from the bound config: {name}"
             )
+    # Fixed execution-mode acquisition contract: raw counts are non-negative integers,
+    # expectations non-negative, and the accumulated array is the axis-0 sum.
+    scan_counts = values["scan_counts"]
+    if scan_counts.dtype.kind not in "iu" or np.any(scan_counts < 0):
+        raise RunBlockedError("run_result_invalid", "raw scan counts must be non-negative integers")
+    scan_expected = values["scan_expected_counts"]
+    if np.any(scan_expected < 0.0):
+        raise RunBlockedError("run_result_invalid", "scan expectations must be non-negative")
+    expected_accumulated = scan_counts.sum(axis=0, dtype=np.float64)
+    if not np.array_equal(values["scan_accumulated_counts"], expected_accumulated):
+        raise RunBlockedError(
+            "run_result_invalid", "accumulated scan counts do not match the axis-0 sum"
+        )
+    # Time-bin and trigger axes are fully determined by the bound config.
+    expected_time_bins = (
+        np.arange(config.time_bin_count, dtype=np.float64) + 0.5
+    ) * config.time_bin_width_s
+    if not np.array_equal(values["scan_time_bins_s"], expected_time_bins):
+        raise RunBlockedError(
+            "run_result_invalid", "scan time-bin axis differs from the bound config"
+        )
+    expected_triggers = (
+        np.arange(config.trigger_count, dtype=np.float64) * config.trigger_interval_s
+    )
+    if not np.array_equal(values["scan_trigger_times_s"], expected_triggers):
+        raise RunBlockedError(
+            "run_result_invalid", "scan trigger axis differs from the bound config"
+        )
+    # Observation arrays follow the instrument model: quantized counts are float, but must be
+    # one-dimensional, non-negative and share a single pixel axis length.
+    if present_observation:
+        observation_counts = values["counts"]
+        if observation_counts.ndim != 1 or np.any(observation_counts < 0.0):
+            raise RunBlockedError(
+                "run_result_invalid", "observation counts must be a 1-D non-negative array"
+            )
+        expected_linear = values["expected_linear_counts"]
+        if expected_linear.ndim != 1 or np.any(expected_linear < 0.0):
+            raise RunBlockedError(
+                "run_result_invalid", "expected linear counts must be a 1-D non-negative array"
+            )
+        pixel_centers = values["pixel_centers_m"]
+        if pixel_centers.ndim != 1 or pixel_centers.shape != observation_counts.shape:
+            raise RunBlockedError(
+                "run_result_invalid", "pixel centers must be 1-D and match observation counts"
+            )
     if not np.array_equal(
         values["wavelength_m"],
         np.linspace(config.wavelength_min_m, config.wavelength_max_m, config.sample_count),

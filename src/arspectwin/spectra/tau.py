@@ -97,14 +97,19 @@ class OpticalDepth:
             raise TypeError("tau source must be an explicit TauSource")
         medium = WavelengthMedium(self.wavelength_medium)
         numerical_sha256 = _numerical_sha256(wavelength, depth, medium)
-        if (
-            self.source.numerical_sha256 is not None
-            and self.source.numerical_sha256 != numerical_sha256
-        ):
-            raise ValueError("tau numerical payload does not match its source binding")
-        if self.source.numerical_sha256 is None:
+        if self.source.numerical_sha256 is not None:
+            if self.source.numerical_sha256 != numerical_sha256:
+                raise ValueError("tau numerical payload does not match its source binding")
+        elif self.source.kind is TauSourceKind.SYNTHETIC_TEST_ONLY:
+            # Only synthetic tau has no external source file to bind against; its numerical
+            # identity is minted here. External and derived tau must already carry a binding
+            # established by the hash-verifying loader, never auto-signed at construction.
             object.__setattr__(
                 self, "source", replace(self.source, numerical_sha256=numerical_sha256)
+            )
+        else:
+            raise ValueError(
+                "external or derived tau requires a numerical binding established by its loader"
             )
         frozen_wavelength = wavelength.copy()
         frozen_depth = depth.copy()
@@ -194,14 +199,18 @@ def load_optical_depth_json(
         explicit_medium = WavelengthMedium(wavelength_medium)
         if payload_medium is not explicit_medium:
             raise ValueError("tau payload wavelength_medium conflicts with explicit parameter")
+        wavelength = np.asarray(payload["wavelength_m"], dtype=np.float64)
+        depth = np.asarray(payload["optical_depth"], dtype=np.float64)
+        numerical_sha256 = _numerical_sha256(wavelength, depth, payload_medium)
         return OpticalDepth(
-            wavelength_m=np.asarray(payload["wavelength_m"], dtype=np.float64),
+            wavelength_m=wavelength,
             wavelength_medium=payload_medium,
-            optical_depth=np.asarray(payload["optical_depth"], dtype=np.float64),
+            optical_depth=depth,
             source=TauSource(
                 kind=TauSourceKind.EXTERNAL_FILE,
                 source_id=source_id,
                 sha256=actual,
+                numerical_sha256=numerical_sha256,
                 note=str(source_path),
             ),
         )

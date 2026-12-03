@@ -708,3 +708,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未运行真实硬件、真实实验拟合、Linux 全量或正式高级模型复审。
 6. **下一步建议**
    - 由独立复审确认 R01–R10/M01 闭合后，提交并快进集成到 `feat/software-closure`。
+
+## 2026-12-03 复审残余修复（F01–F04）
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 21:18:45 +08:00。分支 `fix/qoder-review-20261203`。
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/tau.py`、`src/arspectwin/run.py`、
+     `tests/test_forward_pipeline.py`、`tests/test_unified_run.py`。
+2. **已实现的功能**
+   - F01（R04 残余）：外部/derived τ 缺失数值绑定时在构造阶段拒绝，不再自动重签；
+     数值绑定仅由 hash 校验的 loader 建立；synthetic τ 仍允许自动绑定。
+   - F02（R10 残余）：产物验证器重算 `scan_counts.sum(axis=0)` 核验累计数组，拒绝 sum/mean 替换与偏移。
+   - F03（R10 残余）：时间箱与触发轴由绑定配置（width/count/interval/time-zero）重建核验，拒绝轴数值漂移。
+   - F04（R10 残余）：原始扫描计数必须非负整数、期望非负；观测 counts/expected 一维非负且与像素中心同长。
+3. **执行的命令与真实结果**
+   - 新增 7 个联动篡改反例（同时更新 NPZ 与 result.json 声明并重签身份）全部被三入口拒绝。
+   - 定向回归：`211 passed`；unified_run+forward `73 passed`。
+   - `ruff check .`、`mypy src`（400 文件）、`git diff --check` 均通过。
+4. **对科学计算的影响**
+   - 仅收紧外部 τ 来源真实性契约与合成产物结构校验；真实 τ、设备标定、实验授权仍 blocked。
+5. **已知问题与未运行项**
+   - 未运行真实硬件、真实实验拟合、Linux 全量或正式高级模型复审。
+6. **下一步建议**
+   - 提交 F01–F04 修复，交由独立复审再次确认，通过后快进集成。

@@ -28,6 +28,7 @@ from arspectwin.spectra import (
 from arspectwin.spectra.coordinates import convert_spectral_density
 from arspectwin.spectra.forward import forward_spectrum
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
+from arspectwin.spectra.tau import _numerical_sha256 as _numerical_binding
 
 
 def _axis() -> np.ndarray:
@@ -214,17 +215,22 @@ def _write_external_tau(tmp_path: Path, medium: str = "vacuum") -> tuple[Path, s
     return path, "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-@pytest.mark.parametrize("payload_medium,explicit_medium", [
-    ("air", WavelengthMedium.VACUUM),
-    ("vacuum", WavelengthMedium.AIR),
-])
+@pytest.mark.parametrize(
+    "payload_medium,explicit_medium",
+    [
+        ("air", WavelengthMedium.VACUUM),
+        ("vacuum", WavelengthMedium.AIR),
+    ],
+)
 def test_external_tau_payload_medium_conflict_is_rejected(
     tmp_path: Path, payload_medium: str, explicit_medium: WavelengthMedium
 ) -> None:
     path, expected = _write_external_tau(tmp_path, payload_medium)
     with pytest.raises(TauBlockedError) as captured:
         load_optical_depth_json(
-            path, expected_sha256=expected, source_id="external-tau-test",
+            path,
+            expected_sha256=expected,
+            source_id="external-tau-test",
             wavelength_medium=explicit_medium,
         )
     assert captured.value.reason_code == "tau_source_invalid"
@@ -232,9 +238,7 @@ def test_external_tau_payload_medium_conflict_is_rejected(
 
 
 @pytest.mark.parametrize("mutation", ["missing", "unknown"])
-def test_external_tau_requires_known_medium_schema(
-    tmp_path: Path, mutation: str
-) -> None:
+def test_external_tau_requires_known_medium_schema(tmp_path: Path, mutation: str) -> None:
     path, expected = _write_external_tau(tmp_path)
     payload = json.loads(path.read_text(encoding="utf-8"))
     if mutation == "missing":
@@ -245,7 +249,9 @@ def test_external_tau_requires_known_medium_schema(
     expected = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
     with pytest.raises(TauBlockedError) as captured:
         load_optical_depth_json(
-            path, expected_sha256=expected, source_id="external-tau-test",
+            path,
+            expected_sha256=expected,
+            source_id="external-tau-test",
             wavelength_medium=WavelengthMedium.VACUUM,
         )
     assert captured.value.reason_code == "tau_source_invalid"
@@ -254,7 +260,9 @@ def test_external_tau_requires_known_medium_schema(
 def test_external_tau_arrays_are_copied_frozen_and_payload_bound(tmp_path: Path) -> None:
     path, expected = _write_external_tau(tmp_path)
     loaded = load_optical_depth_json(
-        path, expected_sha256=expected, source_id="external-tau-test",
+        path,
+        expected_sha256=expected,
+        source_id="external-tau-test",
         wavelength_medium=WavelengthMedium.VACUUM,
     )
     assert loaded.source.numerical_sha256 is not None
@@ -281,43 +289,70 @@ def test_tau_rejects_mismatched_numerical_binding() -> None:
 
 
 def test_derived_tau_is_blocked_at_forward_consumption() -> None:
+    # A DERIVED source without a loader-established numerical binding is rejected at
+    # construction rather than silently auto-signed.
+    with pytest.raises(ValueError, match="numerical binding"):
+        OpticalDepth(
+            _axis(),
+            WavelengthMedium.VACUUM,
+            np.full_like(_axis(), 0.7),
+            TauSource(TauSourceKind.DERIVED, "unverified-derived-test", "sha256:" + "0" * 64),
+        )
+    # Even a DERIVED source carrying a binding is still blocked at the consumption boundary,
+    # because real derivation requires calibrated density and review.
+    axis = _axis()
     derived = OpticalDepth(
-        _axis(), WavelengthMedium.VACUUM, np.full_like(_axis(), 0.7),
-        TauSource(TauSourceKind.DERIVED, "unverified-derived-test", "sha256:" + "0" * 64),
+        axis,
+        WavelengthMedium.VACUUM,
+        np.full_like(axis, 0.7),
+        TauSource(
+            TauSourceKind.DERIVED,
+            "unverified-derived-test",
+            "sha256:" + "0" * 64,
+            numerical_sha256=_numerical_binding(
+                axis, np.full_like(axis, 0.7), WavelengthMedium.VACUUM
+            ),
+        ),
     )
     with pytest.raises(TauBlockedError) as captured:
         forward_spectrum(_spectrum(), derived)  # type: ignore[arg-type]
     assert captured.value.reason_code == "tau_derivation_requires_calibrated_density"
 
 
-@pytest.mark.parametrize("field,value", [
-    ("expected_linear_counts", np.nan),
-    ("expected_linear_counts", np.inf),
-    ("counts", np.nan),
-    ("expected_signal_counts_sum", np.nan),
-    ("expected_total_counts_sum", np.inf),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("expected_linear_counts", np.nan),
+        ("expected_linear_counts", np.inf),
+        ("counts", np.nan),
+        ("expected_signal_counts_sum", np.nan),
+        ("expected_total_counts_sum", np.inf),
+    ],
+)
 def test_forward_rejects_nonfinite_counts_and_audit(field: str, value: float) -> None:
     spectrum = _spectrum()
     depth = _tau(0.7)
     model = _instrument()
     observation = forward_spectrum(
-        spectrum, depth, instrument_model=model  # type: ignore[arg-type]
+        spectrum,
+        depth,
+        instrument_model=model,  # type: ignore[arg-type]
     ).instrument_observation
     assert observation is not None
     if field in {"expected_signal_counts_sum", "expected_total_counts_sum"}:
-        audit = SimpleNamespace(
-            **{**vars(observation.spectral_throughput_audit), field: value}
-        )
+        audit = SimpleNamespace(**{**vars(observation.spectral_throughput_audit), field: value})
         observation = replace(observation, spectral_throughput_audit=audit)
     else:
         observation = replace(
             observation, **{field: np.full_like(getattr(observation, field), value)}
         )
-    with patch(
-        "arspectwin.spectra.forward.simulate_general_spectrometer",
-        return_value=observation,
-    ), pytest.raises(ValueError, match="finite"):
+    with (
+        patch(
+            "arspectwin.spectra.forward.simulate_general_spectrometer",
+            return_value=observation,
+        ),
+        pytest.raises(ValueError, match="finite"),
+    ):
         forward_spectrum(spectrum, depth, instrument_model=model)  # type: ignore[arg-type]
 
 
