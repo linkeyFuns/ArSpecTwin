@@ -45,5 +45,6 @@
 | D3 | `21065a1` | `21065a1` | 来源绑定 forward 管线 |
 | D4 | `9389f10` | `9389f10` | 通用扫描采集与合成回放 |
 | D5 | `885e8b1` | `885e8b1` | 有界拟合与 multistart 适配 |
+| D6 | `822d04c` | `822d04c` | 统一 RunSpec、便携恢复与总门禁 |
 
-D2–D5 均从集成分支建立开发分支，验收后通过 `git merge --ff-only` 快进；无 cherry-pick，故原 SHA 与新 SHA 相同。D6 提交将在最终交付记录中补充。
+D2–D6 均从集成分支建立开发分支，验收后通过 `git merge --ff-only` 快进；无 cherry-pick，故原 SHA 与新 SHA 相同。最终交付与全量测试记录见 `docs/software_closure_delivery_20261203.md`。
