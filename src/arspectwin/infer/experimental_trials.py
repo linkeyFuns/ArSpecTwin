@@ -251,6 +251,8 @@ class ExperimentalForwardTrialRecorder:
             for role, digest in instrument.calibration_file_sha256_by_role.items()
         })
         likelihood = self.context.likelihood
+        provider = likelihood.calibration_covariance_provider
+        source = getattr(provider, "source", None)
         provider_identity = {
             "count_variance_provider_id": likelihood.count_variance_provider_id,
             "calibration_covariance_provider_id": (
@@ -262,12 +264,30 @@ class ExperimentalForwardTrialRecorder:
             "calibration_covariance_implementation_sha256": (
                 likelihood.calibration_covariance_implementation_sha256
             ),
+            "calibration_covariance_approved_for_scientific_use": (
+                None
+                if provider is None
+                else str(provider.approved_for_scientific_use).lower()
+            ),
             "calibration_coverage_declaration": likelihood.calibration_coverage_declaration,
             "calibration_covariance_reviewer": likelihood.calibration_covariance_reviewer,
             "calibration_covariance_reviewed_at": (
                 None
                 if likelihood.calibration_covariance_reviewed_at is None
                 else likelihood.calibration_covariance_reviewed_at.isoformat()
+            ),
+            "calibration_covariance_snapshot_id": getattr(provider, "snapshot_id", None),
+            "calibration_covariance_source_id": getattr(source, "source_id", None),
+            "calibration_covariance_source_version": getattr(source, "source_version", None),
+            "calibration_covariance_source_hash": getattr(source, "source_hash", None),
+            "calibration_covariance_metadata_file_sha256": getattr(
+                provider, "metadata_file_sha256", None
+            ),
+            "calibration_covariance_npz_file_sha256": getattr(
+                provider, "npz_file_sha256", None
+            ),
+            "calibration_covariance_method_document_sha256": getattr(
+                provider, "method_document_sha256", None
             ),
             "calibration_covariance_enabled": str(
                 likelihood.calibration_covariance_enabled

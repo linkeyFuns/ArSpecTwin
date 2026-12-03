@@ -253,3 +253,8 @@
 6. **下一步建议**
    - 对固定提交做独立审查；用户决定是否开 PR 或推送。
    - 后续进入 L6 `reports_root` 参数化，先做一个平台入口。
+
+独立审查补充（固定提交 `61553ca`）：发现静态协方差快照的数据身份与批准标志未进入产物。
+已补 snapshot ID、来源 ID/版本/哈希、metadata/NPZ/method 哈希和批准状态，并增加静态 provider
+summary→artifact 全链路测试。M3 验收现为 `55 passed`，`ruff check .`、`mypy src`、
+`git diff --check` 通过。
