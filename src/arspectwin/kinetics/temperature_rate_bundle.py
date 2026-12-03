@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -17,8 +17,6 @@ from arspectwin.atomic.lxcat import MappedGroundExcitation
 from arspectwin.kinetics.electron_average import (
     ElectronRateAverage,
     EnergyProbabilityDensity,
-    ExcitationTable,
-    WrappedExcitation,
     average_excitation_rate,
 )
 from arspectwin.kinetics.maxwellian_network import (
@@ -148,7 +146,7 @@ def rate_from_eedf(
     """Average a mapped ground, stepwise or mixing cross section over an explicit PDF."""
 
     return average_excitation_rate(
-        cast(ExcitationTable | WrappedExcitation, mapped),
+        mapped,
         distribution,
         max_uncovered_probability=max_uncovered_probability,
     )

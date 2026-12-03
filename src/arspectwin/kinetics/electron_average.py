@@ -8,13 +8,15 @@ conversion is performed. A probability-tail check is NOT a rate-error bound.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol, cast
+from typing import Protocol
 
 import numpy as np
 from scipy.constants import elementary_charge, m_e
 from scipy.special import gammaincc
 
 from arspectwin.atomic.lxcat import MappedGroundExcitation
+from arspectwin.kinetics.mixing_4s import Mapped4sMixing
+from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection
 
 _VELOCITY = float(np.sqrt(2 * elementary_charge / m_e))
 _NODES, _WEIGHTS = np.polynomial.legendre.leggauss(4)
@@ -22,19 +24,22 @@ _NORMALIZATION_TOLERANCE = 1e-6
 
 
 class ExcitationTable(Protocol):
-    energy_eV: tuple[float, ...]
-    cross_section_m2: tuple[float, ...]
-    threshold_eV: float | None
+    @property
+    def energy_eV(self) -> tuple[float, ...]: ...
+
+    @property
+    def cross_section_m2(self) -> tuple[float, ...]: ...
+
+    @property
+    def threshold_eV(self) -> float | None: ...
 
 
-class WrappedExcitation(Protocol):
-    process: ExcitationTable
-
-
-def _excitation_table(process: ExcitationTable | WrappedExcitation) -> ExcitationTable:
+def _excitation_table(
+    process: MappedGroundExcitation | MappedStepwiseCrossSection | Mapped4sMixing,
+) -> ExcitationTable:
     if isinstance(process, MappedGroundExcitation):
-        return cast(ExcitationTable, process)
-    return cast(WrappedExcitation, process).process
+        return process
+    return process.process
 
 
 @dataclass(frozen=True)
@@ -128,7 +133,7 @@ def maxwellian_reference(
 
 
 def average_excitation_rate(
-    process: ExcitationTable | WrappedExcitation,
+    process: MappedGroundExcitation | MappedStepwiseCrossSection | Mapped4sMixing,
     distribution: EnergyProbabilityDensity,
     *,
     max_uncovered_probability: float = 1e-6,
@@ -143,6 +148,8 @@ def average_excitation_rate(
     energy = np.asarray(source.energy_eV, dtype=np.float64)
     sigma = np.asarray(source.cross_section_m2, dtype=np.float64)
     threshold = source.threshold_eV
+    if threshold is None:
+        raise ValueError("explicit excitation threshold required")
     if (
         energy.ndim != 1
         or sigma.shape != energy.shape
