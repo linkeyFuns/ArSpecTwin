@@ -8,6 +8,7 @@ conversion is performed. A probability-tail check is NOT a rate-error bound.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol, cast
 
 import numpy as np
 from scipy.constants import elementary_charge, m_e
@@ -18,6 +19,22 @@ from arspectwin.atomic.lxcat import MappedGroundExcitation
 _VELOCITY = float(np.sqrt(2 * elementary_charge / m_e))
 _NODES, _WEIGHTS = np.polynomial.legendre.leggauss(4)
 _NORMALIZATION_TOLERANCE = 1e-6
+
+
+class ExcitationTable(Protocol):
+    energy_eV: tuple[float, ...]
+    cross_section_m2: tuple[float, ...]
+    threshold_eV: float | None
+
+
+class WrappedExcitation(Protocol):
+    process: ExcitationTable
+
+
+def _excitation_table(process: ExcitationTable | WrappedExcitation) -> ExcitationTable:
+    if isinstance(process, MappedGroundExcitation):
+        return cast(ExcitationTable, process)
+    return cast(WrappedExcitation, process).process
 
 
 @dataclass(frozen=True)
@@ -111,7 +128,7 @@ def maxwellian_reference(
 
 
 def average_excitation_rate(
-    process: MappedGroundExcitation,
+    process: ExcitationTable | WrappedExcitation,
     distribution: EnergyProbabilityDensity,
     *,
     max_uncovered_probability: float = 1e-6,
@@ -122,9 +139,10 @@ def average_excitation_rate(
     threshold-to-first-sample interval or material high-energy probability is
     rejected, not filled. Accepted omitted probability does not bound omitted k.
     """
-    energy = np.asarray(process.energy_eV, dtype=np.float64)
-    sigma = np.asarray(process.cross_section_m2, dtype=np.float64)
-    threshold = process.threshold_eV
+    source = _excitation_table(process)
+    energy = np.asarray(source.energy_eV, dtype=np.float64)
+    sigma = np.asarray(source.cross_section_m2, dtype=np.float64)
+    threshold = source.threshold_eV
     if (
         energy.ndim != 1
         or sigma.shape != energy.shape
@@ -134,6 +152,7 @@ def average_excitation_rate(
         or np.any(energy < 0)
         or np.any(np.diff(energy) <= 0)
         or np.any(sigma < 0)
+        or threshold is None
         or not np.isfinite(threshold)
         or threshold < 0
         or energy[0] > threshold

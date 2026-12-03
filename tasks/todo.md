@@ -294,3 +294,36 @@
    - 真实数据只在本机可用；新克隆仍需按清单重新获取，且不得把 raw 文件提交入库。
 6. **下一步建议**
    - 用户决定是否提交/推送 L1 分支；随后按计划进入高级模型审查。
+
+## 2026-12-03 D1：L1 EEDF 泛化与温度速率工作流补强
+
+执行环境：WorkBuddy 接管 Qoder 仓库；时间 2026-12-03 15:10:19 +08:00。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/kinetics/electron_average.py`、
+     `src/arspectwin/kinetics/temperature_rate_bundle.py`。
+   - 修改 `workflows/build_m2_temperature_rates.py`、
+     `tests/test_temperature_rates_workflow.py`；新增 `tests/test_eedf_rate_bundle.py`。
+   - 更新 `TASKS.md` 与本记录；未修改 L2 默认、物理公式、容差、真实数据或历史报告。
+2. **已实现的功能**
+   - EEDF 积分器接受基态截面表或逐级/混合包装对象，保留阈值、未覆盖概率和失败拒绝。
+   - 新增 `rate_from_eedf` 类型化入口；独立 `scipy.integrate.quad` 交叉核对 14/34/6 通道。
+   - 测试夹具显式归一化合成 PDF，并插入阈值点后按 `zero_onset` 制零阈值下样本。
+   - 温度速率工作流可直接读取 v0.2.0 清单与基态参考目录，不再强制依赖旧 mixing baseline。
+   - 缺基态参考时返回 `blocked/ground_reference_missing`，不创建输出、不补造历史产物。
+3. **执行的命令与真实结果**
+   - D1 定向回归：`27 passed`。
+   - 温度节点下游回归：`11 passed`。
+   - `ruff check .`：通过；`mypy src`：393 个源文件无问题；`git diff --check`：通过。
+   - `test_local_nodes_recovery.py`：`2 failed, 6 errors`，均为缺失历史
+     `reports/m2_local_temperature_nodes_20261026_v0.1.0` 产物，未发现本轮代码回归。
+4. **对科学计算的影响**
+   - 未改速率积分公式、默认阈值策略、L2 物理默认或数值容差；仅扩展输入类型与工作流接线。
+   - 合成 EEDF 和独立积分只验证软件一致性，不是真实 EEDF、设备标定或实验验证。
+5. **已知问题与未运行项**
+   - 未运行全库 pytest、Linux、历史冻结报告逐位复现或高级模型审查。
+   - 旧基态参考绑定旧版 `electron_average.py`，代码变更后不能继续通过历史身份检查；
+     测试改为从真实 raw/atomic 在当前代码下重建临时参考，不改写历史报告。
+   - 真实 τ、设备标定和实验协方差继续显式 blocked。
+6. **下一步建议**
+   - 提交 D1 并快进集成到 `feat/software-closure`；随后按 D2 显式双契约生产接线推进。

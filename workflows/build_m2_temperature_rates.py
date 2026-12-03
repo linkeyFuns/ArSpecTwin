@@ -35,6 +35,14 @@ WORKSPACE = Path(__file__).resolve().parents[1]
 MANIFEST = "temperature-rates.manifest.json"
 
 
+class BlockedInputError(ValueError):
+    """A required historical input is absent; no substitute may be fabricated."""
+
+    def __init__(self, reason_code: str, message: str) -> None:
+        super().__init__(message)
+        self.reason_code = reason_code
+
+
 def _bound(path: Path, parent: dict[str, Any]) -> None:
     no_links(path.absolute())
     matches = [r for r in parent["source_bindings"] if Path(r["path"]).resolve() == path.resolve()]
@@ -42,45 +50,79 @@ def _bound(path: Path, parent: dict[str, Any]) -> None:
         raise ValueError("input identity not bound to the frozen baseline")
 
 
-def prepare_inputs(
-    baseline: Path, atomic_path: Path, stepwise_manifest: Path, mixing_manifest: Path
-) -> dict[str, Any]:
-    """Verify actual source bytes before exposing mapped numerical inputs."""
-    parent = prior.inspect(baseline)
+def _ground_reference(baseline: Path) -> tuple[dict[str, Any], Path, dict[str, Any]]:
+    """Accept a ground-reference directory directly, or locate it in a legacy baseline."""
+
+    if (baseline / ground_reference.MANIFEST).is_file():
+        manifest = ground_reference.inspect(baseline)
+        if manifest["status"] != "completed":
+            raise BlockedInputError(
+                "ground_reference_incomplete", "completed ground reference required"
+            )
+        return manifest, baseline / "reference-rates.json", manifest
+    try:
+        parent = prior.inspect(baseline)
+    except FileNotFoundError as error:
+        raise BlockedInputError(
+            "ground_reference_missing",
+            "completed ground-reference directory or legacy mixing baseline required",
+        ) from error
     if parent["status"] != "completed":
-        raise ValueError("completed frozen4s mixing baseline required")
-    metadata = read_json(baseline / "mixing-reference.json")
-    if metadata["mixing_pairs"] != 6:
-        raise ValueError("six-pair reference required")
-    for p in (atomic_path, stepwise_manifest, mixing_manifest):
-        _bound(p, parent)
-    atomic = load_atomic_snapshot(atomic_path).snapshot
+        raise BlockedInputError("legacy_baseline_incomplete", "completed legacy baseline required")
     ground_paths = [
         Path(r["path"])
         for r in parent["source_bindings"]
         if Path(r["path"]).name == "reference-rates.json"
     ]
     if len(ground_paths) != 1:
-        raise ValueError("unique saved ground reference required")
-    gm = ground_reference.inspect(ground_paths[0].parent)
-    if gm["status"] != "completed":
-        raise ValueError("completed ground reference required")
-    _bound(atomic_path, gm)
+        raise BlockedInputError(
+            "ground_reference_missing", "unique saved ground reference required"
+        )
+    try:
+        manifest = ground_reference.inspect(ground_paths[0].parent)
+    except FileNotFoundError as error:
+        raise BlockedInputError(
+            "ground_reference_missing", "saved ground reference is unavailable"
+        ) from error
+    if manifest["status"] != "completed":
+        raise BlockedInputError(
+            "ground_reference_incomplete", "completed ground reference required"
+        )
+    return manifest, ground_paths[0], parent
+
+
+def prepare_inputs(
+    baseline: Path, atomic_path: Path, stepwise_manifest: Path, mixing_manifest: Path
+) -> dict[str, Any]:
+    """Verify actual source bytes before exposing mapped numerical inputs.
+
+    ``baseline`` may be the saved ground-reference directory. The legacy mixing
+    report is only a compatibility locator and is never required when the ground
+    reference is supplied directly.
+    """
+
+    ground_manifest, ground_path, parent = _ground_reference(baseline)
+    atomic = load_atomic_snapshot(atomic_path).snapshot
+    _bound(atomic_path, ground_manifest)
+    ground = read_json(ground_path)
     result: dict[str, Any] = dict(
         parent=parent,
+        ground_manifest=ground_manifest,
         atomic=atomic,
-        ground=read_json(ground_paths[0]),
-        ground_directory=ground_paths[0].parent,
+        ground=ground,
+        ground_directory=ground_path.parent,
         raw_paths=[],
         conflicts=[],
         coverage=[],
         process_sources=[],
-        rights=metadata["rights"],
+        rights=ground["rights"],
     )
     for family, manifest_path in (("stepwise", stepwise_manifest), ("mixing", mixing_manifest)):
+        no_links(manifest_path.absolute())
         source = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
         if (
-            source["schema_version"] != "1.0.0"
+            not isinstance(source, dict)
+            or source["schema_version"] != "1.0.0"
             or source["database"] != "NGFSRDW database"
             or source["review_status"] != "unreviewed"
             or any(
@@ -97,7 +139,9 @@ def prepare_inputs(
         processes: list[LXCatCrossSectionProcess] = []
         for r in source["files"]:
             path = (WORKSPACE / r["path"]).resolve()
-            _bound(path, parent)
+            no_links(path.absolute())
+            if not path.is_relative_to(WORKSPACE):
+                raise ValueError("raw source path escapes the project workspace")
             if pin(path)["sha256"] != r["sha256"]:
                 raise ValueError("raw source hash mismatch")
             raw = path.read_text(encoding="utf-8")
@@ -177,7 +221,24 @@ def build(
         or tuple(sorted(set(temperatures_eV))) != temperatures_eV
     ):
         raise ValueError("ordered unique exactTe2/4 extension temperatures required")
-    x = prepare_inputs(baseline, atomic_path, stepwise_manifest, mixing_manifest)
+    try:
+        x = prepare_inputs(baseline, atomic_path, stepwise_manifest, mixing_manifest)
+    except BlockedInputError as error:
+        return dict(
+            status="blocked",
+            reason_code=error.reason_code,
+            error=dict(type=type(error).__name__, message=str(error)),
+            directory=str(root),
+            duration_s=perf_counter() - started,
+            source_bindings=[],
+            new_rate_averages=0,
+            reused_ground_coefficients=0,
+            population_solves=0,
+            source_forwards=0,
+            instrument_forwards=0,
+            fits=0,
+            random_noise_draws=0,
+        )
     atomic = x["atomic"]
     # Validate exact old rows before creating output or attempting new integration.
     ground = [r for temp in temperatures_eV for r in reuse_ground_rates(x["ground"], atomic, temp)]
@@ -367,21 +428,47 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--temperatures", type=float, nargs="+", default=[2.0, 4.0])
+    parser.add_argument(
+        "--ground-reference",
+        type=Path,
+        default=WORKSPACE / "reports/m2_electron_reference_20261021_v0.1.0",
+    )
+    parser.add_argument(
+        "--atomic",
+        type=Path,
+        default=WORKSPACE / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml",
+    )
+    parser.add_argument(
+        "--stepwise-manifest",
+        type=Path,
+        default=WORKSPACE / "data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml",
+    )
+    parser.add_argument(
+        "--mixing-manifest",
+        type=Path,
+        default=WORKSPACE / "data/manifests/ar_i_4s_mixing_stage158_v0.2.0.yaml",
+    )
     args = parser.parse_args()
     m = build(
-        WORKSPACE / "reports/m2_4s_mixing_20261022_v0.1.0",
-        WORKSPACE / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml",
-        WORKSPACE / "data/manifests/ar_i_ngfsrdw_stage157_v0.1.0.yaml",
-        WORKSPACE / "data/manifests/ar_i_4s_mixing_stage158_v0.1.0.yaml",
+        args.ground_reference,
+        args.atomic,
+        args.stepwise_manifest,
+        args.mixing_manifest,
         args.output,
         temperatures_eV=tuple(args.temperatures),
     )
     print(
         json.dumps(
-            {k: m[k] for k in ("status", "duration_s", "new_rate_averages", "error")},
+            {
+                k: m[k]
+                for k in ("status", "reason_code", "duration_s", "new_rate_averages", "error")
+                if k in m
+            },
             ensure_ascii=False,
         )
     )
+    if m["status"] == "blocked":
+        raise SystemExit(2)
     if m["status"] != "completed":
         raise SystemExit(1)
 

@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "reports/m2_4s_mixing_20261022_v0.1.0"
+BASE = ROOT / "reports/m2_electron_reference_20261021_v0.1.0"
 ATOMIC = ROOT / "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml"
-STEP = ROOT / "data/manifests/ar_i_ngfsrdw_stage157_v0.1.0.yaml"
-MIX = ROOT / "data/manifests/ar_i_4s_mixing_stage158_v0.1.0.yaml"
+STEP = ROOT / "data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml"
+MIX = ROOT / "data/manifests/ar_i_4s_mixing_stage158_v0.2.0.yaml"
 
 
 def api():
@@ -22,9 +23,25 @@ def api():
     return build_m2_temperature_rates
 
 
+@pytest.fixture(scope="module")
+def ground_baseline(tmp_path_factory):
+    from workflows import build_m2_electron_reference
+
+    output = tmp_path_factory.mktemp("d1-ground-reference") / "reference"
+    result = build_m2_electron_reference.build(
+        ROOT / "data/raw/lxcat_puech_ar_complete_20260911.txt",
+        ATOMIC,
+        ROOT / "data/manifests/lxcat_puech_ar_complete_20260911.yaml",
+        output,
+    )
+    assert result["status"] == "completed", result.get("error")
+    return output
+
+
 @pytest.mark.local_reports
-def test_frozen_source_inputs_have34_stepwise6_mixing_and_saved_ground_rates():
-    x = api().prepare_inputs(BASE, ATOMIC, STEP, MIX)
+@pytest.mark.local_raw_data
+def test_frozen_source_inputs_have34_stepwise6_mixing_and_saved_ground_rates(ground_baseline):
+    x = api().prepare_inputs(ground_baseline, ATOMIC, STEP, MIX)
     assert len(x["stepwise"]) == 34 and len(x["mixing"]) == 6
     assert len(x["coverage"]) == 46
     assert len(x["ground"]["rows"]) == 17 * 14
@@ -33,18 +50,37 @@ def test_frozen_source_inputs_have34_stepwise6_mixing_and_saved_ground_rates():
 
 
 @pytest.mark.local_reports
-def test_source_not_bound_to_baseline_rejected(tmp_path):
+@pytest.mark.local_raw_data
+def test_source_manifest_hash_mismatch_rejected(tmp_path, ground_baseline):
     other = tmp_path / "changed-source.yaml"
-    other.write_text(STEP.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="bound"):
-        api().prepare_inputs(BASE, ATOMIC, other, MIX)
+    payload = yaml.safe_load(STEP.read_text(encoding="utf-8"))
+    payload["files"][0]["sha256"] = "sha256:" + "0" * 64
+    other.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="raw source hash mismatch"):
+        api().prepare_inputs(ground_baseline, ATOMIC, other, MIX)
+
+
+def test_missing_ground_reference_is_explicitly_blocked(tmp_path):
+    missing = tmp_path / "missing-ground-reference"
+    with pytest.raises(api().BlockedInputError) as captured:
+        api().prepare_inputs(missing, ATOMIC, STEP, MIX)
+    assert captured.value.reason_code == "ground_reference_missing"
+    result = api().build(
+        missing, ATOMIC, STEP, MIX, tmp_path / "blocked-output", temperatures_eV=(2.0,)
+    )
+    assert result["status"] == "blocked"
+    assert result["reason_code"] == "ground_reference_missing"
+    assert not (tmp_path / "blocked-output").exists()
 
 
 @pytest.mark.local_reports
-def test_one_temperature_artifact_and_loader_reuse_ground_without_any_cr(tmp_path):
+@pytest.mark.local_raw_data
+def test_one_temperature_artifact_and_loader_reuse_ground_without_any_cr(
+    tmp_path, ground_baseline
+):
     out = tmp_path / "rates"
     a = api()
-    m = a.build(BASE, ATOMIC, STEP, MIX, out, temperatures_eV=(2.0,))
+    m = a.build(ground_baseline, ATOMIC, STEP, MIX, out, temperatures_eV=(2.0,))
     assert m["status"] == "completed", m.get("error")
     assert m["new_rate_averages"] == 80 and m["reused_ground_coefficients"] == 14
     assert m["population_solves"] == m["source_forwards"] == m["instrument_forwards"] == 0
