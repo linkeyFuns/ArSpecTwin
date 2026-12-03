@@ -117,6 +117,12 @@ README.md → docs/project_status.zh.md → docs/ARCHITECTURE.md → docs/PHYSIC
 1. **各自分支，不直接推 main**。推送前先 `git pull --rebase origin main`。
 2. **不同时改同一批文件**。按包分工（`kinetics` / `platform` / `infer` …），不要按"前端后端"分。
 3. **改动必须能在一台机器上完整验证**。跨机器的结论（"在我这边能过"）不算证据。
+4. **切换前完成交接闸门**：提交并推送代码分支，确认 `git status` 干净，追加任务六项记录，
+   单独备份 `reports/`、`data/raw/`、`data/processed/` 并记录来源、版本、SHA-256 和恢复位置。
+5. **记录实际模型身份**：Step5 是开发策略名；PR 和任务记录必须写平台、实际模型 ID/版本，
+   宿主未暴露时明确写“未暴露”，不得猜测。
+6. **接收端先核对再开发**：commit SHA、模型 ID、测试基线、产物备份和未决审查必须齐全；
+   不得只传递对话摘要，不得把计算节点作为唯一副本。
 
 ## 6. 若要做常驻计算节点
 
