@@ -496,6 +496,31 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 6. **下一步建议**
    - 按分支逐一开 PR，由用户选择高级模型审查；合并与推送仍由用户决定。
 
+## 2026-12-03 软件闭环阶段 0：L2–L6 与 docs 按层集成
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 17:25:54 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `docs/software_closure_sha_map.md`；更新 `TASKS.md` 与本记录。
+   - 源码与测试改动全部来自既有分支的 12 个提交，使用 `git cherry-pick -x` 逐提交引入。
+   - 未修改物理公式、默认参数、数据文件或历史报告。
+2. **已实现的功能**
+   - 在 `feat/software-closure` 上按 L2 → L3 → L4/L5 → L6 → docs 顺序引入全部既有成果。
+   - 建立 `backup/pre-closure-20261203` → `7a03e5b` 回退指针。
+   - 记录每个原提交 SHA 到新提交 SHA 的映射；各层原分支保持不变。
+3. **执行的命令与真实结果**
+   - 阶段 0 起点全量基线：`3073 passed, 36 skipped, 334 deselected, 0 failed`。
+   - L2 定向：`37 passed`；L3：`30 passed`；L4/L5：`55 passed`；L6：`39 passed, 1 skipped`。
+   - 集成后 14 个相关测试文件交叉回归：`161 passed, 1 skipped`。
+   - `git diff --check` 通过；未推送。
+4. **对科学计算的影响**
+   - 无新增物理变化；仅把已有分层契约接入连续开发分支。
+5. **已知问题与未运行项**
+   - 全量基线耗时约 15m38s；最终全量门禁安排在 D6 完成后执行。
+   - 真实 τ、设备标定和实验协方差继续保持显式 blocked。
+6. **下一步建议**
+   - 提交阶段 0 记录，建立 `feat/d2-spectral-contract-v2`，开始 `spectrum_v2` 双契约生产接线。
+
 独立审查补充（固定提交 `881da9a`）：补齐 `migrations/`、`outputs/`、`data/calibration/`
 备份边界，PR 模板新增全新只读会话、审查范围、实际命令输出和合并闸门检查项。
 `git diff --check` 与工程配置测试 `4 passed` 通过；高级模型实际审查仍未执行。
