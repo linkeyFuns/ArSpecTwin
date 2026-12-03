@@ -430,3 +430,28 @@
 已补 snapshot ID、来源 ID/版本/哈希、metadata/NPZ/method 哈希和批准状态，并增加静态 provider
 summary→artifact 全链路测试。M3 验收现为 `55 passed`，`ruff check .`、`mypy src`、
 `git diff --check` 通过。
+
+## 2026-12-03 L6 报告根参数化（首个平台入口）
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/platform/m2_retrieval_jobs.py`、
+     `tests/test_m2_retrieval_jobs.py`、`TASKS.md` 与本记录。
+   - 未修改检索算法、仪器/物理模型、历史清单、桌面层或科研数据。
+2. **已实现的功能**
+   - `M2RetrievalJobs` 新增 `reports_root`，用于重定位默认 saved demo、library 和 apertures。
+   - 显式 `saved/library/apertures` 仍优先；省略时保持旧默认路径。
+   - 显式 reports root 缺必要产物时抛出包含缺失路径的 ValueError，不静默替换数据。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_m2_retrieval_jobs.py tests/test_m2_simulation_jobs.py tests/test_test_isolation.py -q`：`22 passed`。
+   - 新增 reports root 重定位、完整检索和缺产物明确拒绝测试。
+   - `ruff check .`、`mypy src`（393 文件）、`git diff --check` 通过。
+4. **对科学计算的影响**
+   - 无数值变化；只改平台输入根路径与缺产物错误口径。
+5. **已知问题与未运行项**
+   - 尚未清理 platform/infer 其余硬编码 reports 路径；未运行全库 pytest、Linux 或高级模型审查。
+   - 历史清单绝对路径兼容策略仍需人工决策。
+6. **下一步建议**
+   - 对固定提交做独立审查；用户决定是否开 PR 或推送。
+   - 后续按入口逐个参数化 reports_root，不一次性重写平台层。
