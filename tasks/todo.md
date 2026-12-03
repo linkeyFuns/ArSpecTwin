@@ -135,3 +135,33 @@
 6. **下一步建议**
    - 审查并本地提交本分支；阶段4 需要实际单色仪/PMT/SR430 资料与标定数据。
    - B5 若要根治，先写 ADR 决定“校验逻辑放宽”还是“新位置重算产物”。
+
+## 2026-12-03 桌面 MVP：M1 参数化预览
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/desktop/{__init__,m1_job,app}.py`。
+   - 新增 `tests/test_desktop_m1_job.py`、`tests/test_desktop_app.py`、
+     `docs/desktop_m1.zh.md`。
+   - 更新 `pyproject.toml`（`desktop` extra、`arspec-desktop` 入口）、`README.md`、
+     `TASKS.md`、`docs/environment_takeover_20261202.md`。
+   - 未改物理公式、默认正演或历史产物。
+2. **已实现的功能**
+   - PySide6 桌面窗口：路径选择、模板载入、参数占位、后台线程运行、状态/日志/结果图。
+   - 统一 `M1DesktopRequest`：激发温度、柱密度、Gaussian σ 未配置时拒绝运行；
+     可选 Lorentz HWHM；作业目录独立且不覆盖。
+   - 运行器复用 `build_m1_simulation_preview` + `write_m1_simulation_preview`，
+     保存 request/state/config/output。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_desktop_m1_job.py`：3 passed（含真实 M1 预览端到端）。
+   - `pytest tests/test_desktop_app.py`：1 passed（离屏 Qt 表单映射）。
+   - `QT_QPA_PLATFORM=offscreen python -m arspectwin.desktop.app --smoke-test`：exit 0。
+   - Windows 原生平台窗口截图人工检查：中文与布局正常。
+   - `ruff check src tests`、`mypy src`（391 文件）通过。
+4. **对科学计算的影响**
+   - 无；桌面层只调用现有 M1 预览 API，参数来自表单/模板。
+5. **已知问题与未运行项**
+   - 未打包安装包；未做真实鼠标交互全流程（仅离屏表单测试与截图）。
+   - 仅 M1 预览；M2/通用模型、作业历史、真实仪器参数尚未接入。
+   - 真实参数与数据仍需后期提供；界面中的占位不会被当作有效配置。
+6. **下一步建议**
+   - 先做打包与作业历史，再增加 M2 参数切片；保持参数契约与计算层解耦。

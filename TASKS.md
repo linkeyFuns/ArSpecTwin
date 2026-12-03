@@ -26,6 +26,7 @@
 | A8 | `README.md` 瘦身：历史进展迁至 `docs/progress_log.md` | 待执行 |
 | A9 | CI 调整：矩阵与触发条件（私有仓库 Actions 额度有限） | 已完成（2026-12-02：默认 marker 过滤 + `workflow_dispatch` 手动全量） |
 | A10 | Windows 原子替换文件锁 | 已完成（2026-12-02：有界 `PermissionError` 重试，接入 10 处裸 `os.replace` 状态写入点并补单测；8 处 `Path.replace` 未统一） |
+| A11 | 桌面应用 MVP：M1 参数化预览 | 已完成（PySide6 表单、参数占位、后台运行、结果图；3 核心测试 + 1 UI 测试 + 离屏冒烟） |
 
 ## B. 科研主线（承接 `tasks/todo.md`）
 

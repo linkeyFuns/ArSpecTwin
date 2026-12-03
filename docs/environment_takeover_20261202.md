@@ -28,6 +28,7 @@ Windows 上另按 `docs/BASELINE_20261202.md` §5.4 建立了被 Git 忽略的�
 | matplotlib | 3.11.2 |
 | typer | 0.29.3 |
 | PyYAML | 6.0.4 |
+| PySide6（desktop extra） | 6.12.1 |
 | ruff | 0.17.6 |
 | mypy | 1.20.2 |
 | hypothesis | 6.170.27 |

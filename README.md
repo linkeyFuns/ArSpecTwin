@@ -101,6 +101,18 @@ python -m venv .venv
 上面是有意过滤的 CI 等价命令。干净克隆没有 `reports/` 与 `data/`，直接 `pytest`
 会跳过大批本地产物用例并保留历史失败；全量复现需在具备科研数据的开发机执行。
 
+## 桌面应用（MVP）
+
+```powershell
+python -m pip install -e ".[dev,desktop]"
+arspec-desktop
+# 或：python -m arspectwin.desktop.app
+```
+
+首版只接 M1 参数化预览：激发温度、柱密度、Gaussian σ 为“未配置”占位，运行前必须填写；
+路径和模板可浏览选择，“从模板载入默认值”只填充表单、不写死参数。详见
+[docs/desktop_m1.zh.md](./docs/desktop_m1.zh.md)。
+
 ## 最小命令
 
 ```powershell
