@@ -24,6 +24,10 @@ from workflows.retrieve_m2_simulation_demo import APERTURES, LIBRARY, ROOT, chec
 SAVED_DEMO = (
     ROOT / "reports/m2_platform_ui_20261024_v0.1.1/m2-simulation/job-5591806c90634336/result"
 )
+REPORTS_ROOT = ROOT / "reports"
+SAVED_DEMO_RELATIVE = SAVED_DEMO.relative_to(REPORTS_ROOT)
+LIBRARY_RELATIVE = LIBRARY.relative_to(REPORTS_ROOT)
+APERTURES_RELATIVE = APERTURES.relative_to(REPORTS_ROOT)
 ARTIFACTS = (
     "retrieval.png",
     "retrieval.svg",
@@ -97,14 +101,29 @@ class M2RetrievalJobs:
         output: Path,
         simulations: M2SimulationJobs | None = None,
         *,
-        saved: tuple[Path, ...] = (SAVED_DEMO,),
-        library: Path = LIBRARY,
-        apertures: Path = APERTURES,
+        reports_root: Path | None = None,
+        saved: tuple[Path, ...] | None = None,
+        library: Path | None = None,
+        apertures: Path | None = None,
         runner: Callable[[Path, Path, Path, Path], None] = run_retrieval,
     ):
-        for path in (output, library, apertures, *saved):
+        root = None if reports_root is None else reports_root.resolve()
+        library_path = library or (LIBRARY if root is None else root / LIBRARY_RELATIVE)
+        apertures_path = apertures or (APERTURES if root is None else root / APERTURES_RELATIVE)
+        saved_paths = saved if saved is not None else (
+            (SAVED_DEMO,) if root is None else (root / SAVED_DEMO_RELATIVE,)
+        )
+        if root is not None:
+            missing = [
+                str(path)
+                for path in (library_path, apertures_path, *saved_paths)
+                if not path.exists()
+            ]
+            if missing:
+                raise ValueError("reports_root missing required artifacts: " + ", ".join(missing))
+        for path in (output, library_path, apertures_path, *saved_paths):
             no_links(path.absolute())
-        self.library, self.apertures = library.resolve(), apertures.resolve()
+        self.library, self.apertures = library_path.resolve(), apertures_path.resolve()
         lm, sources = checked_library(self.library)
         if not any(r["path"] == str(self.apertures) for r in sources):
             raise ValueError("apertures must be bound by library")
@@ -112,7 +131,7 @@ class M2RetrievalJobs:
         self.spectrum_contract = read_json(self.library / "request.snapshot.json")[
             "spectrum_request"
         ]
-        self.saved = {f"saved-{i}": path.resolve() for i, path in enumerate(saved, 1)}
+        self.saved = {f"saved-{i}": path.resolve() for i, path in enumerate(saved_paths, 1)}
         for path in self.saved.values():
             demo = verified_demo(path)
             sources = merge_sources(

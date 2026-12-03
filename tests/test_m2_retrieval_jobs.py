@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from arspectwin.learn.m1_frozen_predictor import digest, pin, read_json
+from arspectwin.platform import m2_retrieval_jobs
 from arspectwin.platform.m1_native_jobs import atomic_json
 from arspectwin.platform.m2_retrieval_jobs import ARTIFACTS, M2RetrievalJobs
 from tests.test_m2_demo_observations import miniature_library
@@ -83,6 +84,28 @@ def make_app(tmp_path, inputs, runner=result_fixture, simulations=None):
         apertures=apertures,
         runner=runner,
     )
+
+
+def test_reports_root_rebases_default_artifact_paths(tmp_path, inputs, monkeypatch):
+    source, library, apertures = inputs
+    monkeypatch.setattr(m2_retrieval_jobs, "SAVED_DEMO_RELATIVE", source.relative_to(tmp_path))
+    monkeypatch.setattr(m2_retrieval_jobs, "LIBRARY_RELATIVE", library.relative_to(tmp_path))
+    monkeypatch.setattr(m2_retrieval_jobs, "APERTURES_RELATIVE", apertures.relative_to(tmp_path))
+    app = M2RetrievalJobs(tmp_path / "jobs", reports_root=tmp_path, runner=result_fixture)
+    try:
+        assert app.saved == {"saved-1": source.resolve()}
+        assert app.library == library.resolve()
+        assert app.apertures == apertures.resolve()
+        job = app.submit(dict(source_id="saved-1"))
+        app.future.result(timeout=5)
+        assert app.view(job["job_id"])["status"] == "completed"
+    finally:
+        app.close()
+
+
+def test_reports_root_missing_artifacts_has_explicit_reason(tmp_path):
+    with pytest.raises(ValueError, match="reports_root missing required artifacts"):
+        M2RetrievalJobs(tmp_path / "jobs", reports_root=tmp_path / "missing-reports")
 
 
 @pytest.mark.parametrize(
