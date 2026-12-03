@@ -97,6 +97,27 @@ def test_grid_contract_requires_explicit_depth_and_valid_axis() -> None:
         propagate_uniform_slab_on_grid(axis, [1, 1, 1], 0.0, wavelength_medium="unknown")
 
 
+def test_grid_contract_rejects_invalid_depth_and_incident_shapes() -> None:
+    axis = np.array([500e-9, 501e-9, 502e-9])
+    for depth in (-1.0, np.nan, np.inf):
+        with pytest.raises(ValueError, match="optical_depth"):
+            propagate_uniform_slab_on_grid(
+                axis, [1, 1, 1], depth, wavelength_medium="vacuum"
+            )
+    with pytest.raises(ValueError, match="broadcast-compatible"):
+        propagate_uniform_slab_on_grid(
+            axis, [1, 1, 1], [0.1, 0.2], wavelength_medium="vacuum"
+        )
+    with pytest.raises(ValueError, match="same shape"):
+        propagate_uniform_slab_on_grid(
+            axis,
+            [1, 1, 1],
+            0.1,
+            wavelength_medium="vacuum",
+            incident_spectral_radiance=[1.0, 2.0],
+        )
+
+
 def test_zero_depth_grid_transfer_is_identity_with_metadata() -> None:
     axis = np.linspace(500e-9, 502e-9, 5)
     result = propagate_uniform_slab_on_grid(

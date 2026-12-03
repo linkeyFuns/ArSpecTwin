@@ -70,6 +70,7 @@ def propagate_uniform_slab_on_grid(
 ) -> GridUniformSlabTransfer:
     """Apply the slab operator on an explicitly declared wavelength coordinate."""
 
+    medium = WavelengthMedium(wavelength_medium)
     wavelength = np.asarray(wavelength_m, dtype=np.float64)
     if (
         wavelength.ndim != 1
@@ -97,7 +98,7 @@ def propagate_uniform_slab_on_grid(
     )
     return GridUniformSlabTransfer(
         wavelength_m=wavelength,
-        wavelength_medium=WavelengthMedium(wavelength_medium),
+        wavelength_medium=medium,
         optical_depth=np.asarray(depth, dtype=np.float64),
         emergent_spectral_radiance=emerged,
     )
