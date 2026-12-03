@@ -193,3 +193,35 @@
    - P0：L0 最小 fixtures + `expected_sha256` + manifest loader；
      再把 4s/mixing 最小 fixtures 入库，补 L1 `coverage_mode/missing_pairs`；
      最后显式化 L2 air/真空策略。
+
+## 2026-12-03 L0 数据、单位与来源契约
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/atomic/manifest.py`、`tests/test_source_manifest.py`、
+     `docs/l0_contract_20261203.md`。
+   - 修改 `atomic/io.py`、`atomic/nist.py`、`atomic/lxcat.py`、`atomic/selection.py`、
+     `schemas.py`、`cli.py` 及对应测试。
+   - 未修改 L1/L2 公式、默认物理路径、数据文件或历史报告。
+2. **已实现的功能**
+   - 原子快照/截面的单次字节读取、期望 SHA-256 对账、`verified/unchecked` 状态。
+   - 严格 YAML（重复键拒绝）、有限数值、跨物种引用、介质选择、NIST 分段表头。
+   - 来源清单：raw/processed 与 files 布局、路径逃逸拒绝、来源名称/日期必填、
+     文件大小/哈希、快照来源/版本/日期/物种/计数绑定。
+   - 发布门：许可、人审、来源绑定分开检查；默认 CLI `--for-release` 也强制 processed 对账。
+   - CLI：`data validate --expected-sha256`、`data validate-source-manifest`。
+3. **执行的命令与真实结果**
+   - L0 契约：Windows `259 passed, 1 skipped`；Linux `260 passed`。
+   - L0 直接下游：`352 passed, 1 skipped`。跳过项是 Windows 无符号链接权限。
+   - `ruff check .`、`mypy src`（393 文件）通过。
+   - 真实数据：NIST 重建快照与既有文件逐字节一致（`5a1c04be…`）；Puech 42 过程
+     `verified`；NGFSRDW 清单可解析但本机 raw 缺失，明确报 missing artifact。
+   - 独立审查发现发布模式未强制 processed 对账、files 清单缺来源身份可被接受；
+     已补默认 CLI 发布测试与 files-only 拒绝测试。
+4. **对科学计算的影响**
+   - 无物理公式或默认数值变化；补的是输入身份、单位/介质和来源链护栏。
+5. **已知问题与未运行项**
+   - 未做 NIST 行选择物理正确性、历史报告复现或全库测试。
+   - NGFSRDW raw 缺失，L1 高级链仍不能完整回归。
+   - 哈希一致不等于来源许可或科学批准；NIST 仍 unknown，LXCat 禁止再分发。
+6. **下一步建议**
+   - 进入 L2 本征谱/量纲一致性；再补 4s/mixing 合规 fixtures 进入 L1。

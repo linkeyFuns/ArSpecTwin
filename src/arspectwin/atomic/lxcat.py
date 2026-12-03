@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -60,8 +61,11 @@ def parse_lxcat_cross_sections(text: str) -> LXCatCrossSectionDataset:
     if len(database_lines) != 1:
         raise ValueError("expected exactly one LXCat DATABASE header")
     database_name = database_lines[0].split(":", 1)[1].strip()
+    if not database_name:
+        raise ValueError("LXCat database name must not be empty")
     keywords = {member.value: member for member in LXCatCollisionType}
     processes: list[LXCatCrossSectionProcess] = []
+    process_ids: set[str] = set()
     index = 0
     while index < len(lines):
         keyword = lines[index].strip()
@@ -72,6 +76,8 @@ def parse_lxcat_cross_sections(text: str) -> LXCatCrossSectionDataset:
         if index + 2 >= len(lines):
             raise ValueError("truncated LXCat process header")
         target = lines[index + 1].strip()
+        if not target:
+            raise ValueError("LXCat process target must not be empty")
         threshold: float | None = None
         cursor = index + 2
         if collision_type is not LXCatCollisionType.ATTACHMENT:
@@ -79,12 +85,24 @@ def parse_lxcat_cross_sections(text: str) -> LXCatCrossSectionDataset:
                 threshold = float(lines[cursor].split()[0])
             except (IndexError, ValueError) as error:
                 raise ValueError("invalid LXCat process threshold/mass ratio") from error
+            if not np.isfinite(threshold) or threshold < 0.0:
+                raise ValueError(
+                    "LXCat process threshold/mass ratio must be finite and non-negative"
+                )
             cursor += 1
         metadata: dict[str, str] = {}
         while cursor < len(lines) and not _is_separator(lines[cursor]):
             line = lines[cursor]
             if ":" in line:
                 key, value = line.split(":", 1)
+                if (
+                    key.strip().upper() == "COLUMNS"
+                    and re.fullmatch(
+                        r"Energy\s*\(eV\)\s*\|\s*Cross\s+section\s*\(m2\)", value.strip()
+                    )
+                    is None
+                ):
+                    raise ValueError("LXCat COLUMNS must declare Energy (eV) | Cross section (m2)")
                 metadata[key.strip()] = value.strip()
             cursor += 1
         if cursor >= len(lines):
@@ -93,20 +111,29 @@ def parse_lxcat_cross_sections(text: str) -> LXCatCrossSectionDataset:
         energy: list[float] = []
         cross_section: list[float] = []
         while cursor < len(lines) and not _is_separator(lines[cursor]):
+            if lines[cursor].strip() in keywords:
+                raise ValueError("LXCat process is missing the closing table separator")
             fields = lines[cursor].split()
             if len(fields) != 2:
                 raise ValueError("LXCat cross-section row must contain two numbers")
             energy.append(float(fields[0]))
             cross_section.append(float(fields[1]))
             cursor += 1
+        if cursor >= len(lines):
+            raise ValueError("LXCat process is missing the closing table separator")
         energy_array = np.asarray(energy, dtype=np.float64)
         sigma_array = np.asarray(cross_section, dtype=np.float64)
+        if not np.all(np.isfinite(energy_array)) or not np.all(np.isfinite(sigma_array)):
+            raise ValueError("LXCat energies and cross sections must be finite")
         if energy_array.size < 2 or np.any(np.diff(energy_array) <= 0.0):
             raise ValueError("LXCat energy grid must be strictly increasing")
         if np.any(energy_array < 0.0) or np.any(sigma_array < 0.0):
             raise ValueError("LXCat energies and cross sections must be non-negative")
         identity = f"{keyword}|{target}|{threshold}".encode()
         process_id = f"lxcat-{hashlib.sha256(identity).hexdigest()[:16]}"
+        if process_id in process_ids:
+            raise ValueError(f"duplicate LXCat process_id: {process_id}")
+        process_ids.add(process_id)
         processes.append(
             LXCatCrossSectionProcess(
                 process_id=process_id,
@@ -156,6 +183,13 @@ def map_ground_excitation_to_atomic_levels(
         if not ranked or energy_difference(ranked[0], level.energy_eV) > tolerance_eV:
             raise ValueError(f"no unique LXCat excitation match for atomic level {level.level_id}")
         selected = ranked[0]
+        if len(ranked) > 1 and energy_difference(selected, level.energy_eV) == energy_difference(
+            ranked[1], level.energy_eV
+        ):
+            raise ValueError(
+                f"no unique LXCat excitation match for atomic level {level.level_id}: "
+                "equally near thresholds"
+            )
         if selected.process_id in used_process_ids:
             raise ValueError(f"no unique LXCat excitation match for atomic level {level.level_id}")
         used_process_ids.add(selected.process_id)

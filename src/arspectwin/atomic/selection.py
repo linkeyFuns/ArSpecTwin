@@ -7,18 +7,22 @@ from typing import Any, cast
 
 import numpy as np
 import yaml
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
-from arspectwin.schemas import AtomicSnapshot, StrictModel, Transition
+from arspectwin.schemas import AtomicSnapshot, StrictModel, Transition, WavelengthMedium
 
 
 class LineSelectionEntry(StrictModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     observed_wavelength_nm: float = Field(gt=0.0)
     role: str = Field(min_length=1)
     rationale: str = Field(min_length=1)
 
 
 class LineSelectionConfig(StrictModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     schema_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     selection_id: str = Field(min_length=1)
     source_snapshot_id: str = Field(min_length=1)
@@ -55,18 +59,24 @@ def match_line_selection(
     selection: LineSelectionConfig,
     *,
     tolerance_nm: float = 0.01,
+    wavelength_medium: WavelengthMedium | None = None,
 ) -> tuple[Transition, ...]:
-    """Resolve configured observed wavelengths to unique transitions in a source snapshot."""
+    """Match observed wavelengths without implicit air/vacuum conversion."""
 
     if snapshot.snapshot_id != selection.source_snapshot_id:
         raise ValueError("line selection references a different atomic snapshot")
-    if tolerance_nm <= 0.0:
-        raise ValueError("wavelength tolerance must be positive")
+    if not np.isfinite(tolerance_nm) or tolerance_nm <= 0.0:
+        raise ValueError("wavelength tolerance must be positive and finite")
     observed = [
         transition
         for transition in snapshot.transitions
         if transition.observed_wavelength_nm is not None
     ]
+    if wavelength_medium is not None:
+        medium = WavelengthMedium(wavelength_medium)
+        observed = [transition for transition in observed if transition.wavelength_medium == medium]
+    elif len({transition.wavelength_medium for transition in observed}) > 1:
+        raise ValueError("mixed wavelength media require an explicit wavelength_medium")
     selected: list[Transition] = []
     used_ids: set[str] = set()
     for entry in selection.lines:

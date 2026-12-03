@@ -64,6 +64,50 @@ def _snapshot() -> AtomicSnapshot:
     )
 
 
+@pytest.mark.parametrize("tolerance", [float("inf"), float("nan"), 0.0, -1.0])
+def test_invalid_matching_tolerance_rejected(tolerance: float) -> None:
+    selection = LineSelectionConfig(
+        schema_version="1.0.0",
+        selection_id="synthetic",
+        source_snapshot_id="synthetic-snapshot",
+        review_status="test-only",
+        nominal_ilsf_fwhm_nm=0.5,
+        minimum_separation_fwhm=2.0,
+        lines=(
+            LineSelectionEntry(observed_wavelength_nm=700.0, role="test", rationale="synthetic"),
+        ),
+    )
+    with pytest.raises(ValueError, match="positive and finite"):
+        match_line_selection(_snapshot(), selection, tolerance_nm=tolerance)
+
+
+def test_mixed_medium_requires_explicit_choice_without_conversion() -> None:
+    snapshot = _snapshot()
+    air = snapshot.transitions[0]
+    vacuum = air.model_copy(
+        update={"transition_id": "vacuum", "wavelength_medium": WavelengthMedium.VACUUM}
+    )
+    mixed = snapshot.model_copy(update={"transitions": (air, vacuum)})
+    selection = LineSelectionConfig(
+        schema_version="1.0.0",
+        selection_id="synthetic",
+        source_snapshot_id="synthetic-snapshot",
+        review_status="test-only",
+        nominal_ilsf_fwhm_nm=0.5,
+        minimum_separation_fwhm=2.0,
+        lines=(
+            LineSelectionEntry(observed_wavelength_nm=700.0, role="test", rationale="synthetic"),
+        ),
+    )
+    with pytest.raises(ValueError, match="mixed wavelength"):
+        match_line_selection(mixed, selection)
+    assert match_line_selection(mixed, selection, wavelength_medium=WavelengthMedium.AIR) == (air,)
+    assert match_line_selection(mixed, selection, wavelength_medium=WavelengthMedium.VACUUM) == (
+        vacuum,
+    )
+    assert air.observed_wavelength_nm == vacuum.observed_wavelength_nm == 700.0
+
+
 def test_line_selection_resolves_unique_observed_line() -> None:
     selection = LineSelectionConfig(
         schema_version="1.0.0",
@@ -102,4 +146,3 @@ def test_line_selection_rejects_wrong_snapshot() -> None:
     )
     with pytest.raises(ValueError, match="different atomic snapshot"):
         match_line_selection(_snapshot(), selection)
-

@@ -49,6 +49,8 @@ class SourceRecord(StrictModel):
 
 
 class AtomicLevel(StrictModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     level_id: str = Field(min_length=1)
     species: str = Field(min_length=1)
     display_name: str = Field(min_length=1)
@@ -61,6 +63,8 @@ class AtomicLevel(StrictModel):
 
 
 class Transition(StrictModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     transition_id: str = Field(min_length=1)
     upper_level_id: str = Field(min_length=1)
     lower_level_id: str = Field(min_length=1)
@@ -88,8 +92,8 @@ class Transition(StrictModel):
 class AtomicSnapshot(StrictModel):
     schema_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     snapshot_id: str = Field(min_length=1)
-    sources: tuple[SourceRecord, ...]
-    levels: tuple[AtomicLevel, ...]
+    sources: tuple[SourceRecord, ...] = Field(min_length=1)
+    levels: tuple[AtomicLevel, ...] = Field(min_length=1)
     transitions: tuple[Transition, ...]
 
     @model_validator(mode="after")
@@ -121,6 +125,10 @@ class AtomicSnapshot(StrictModel):
                 raise ValueError(f"unknown lower level for transition {transition.transition_id}")
             upper = levels_by_id[transition.upper_level_id]
             lower = levels_by_id[transition.lower_level_id]
+            if upper.species != lower.species:
+                raise ValueError(
+                    f"transition levels must share species: {transition.transition_id}"
+                )
             if upper.energy_eV <= lower.energy_eV:
                 message = f"upper level energy must exceed lower for {transition.transition_id}"
                 raise ValueError(message)

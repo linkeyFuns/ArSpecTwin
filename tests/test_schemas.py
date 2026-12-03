@@ -17,6 +17,78 @@ from arspectwin.schemas import (
 TEST_HASH = "sha256:" + "0" * 64
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+@pytest.mark.parametrize(
+    "field",
+    [
+        "wavelength_nm",
+        "observed_wavelength_nm",
+        "ritz_wavelength_nm",
+        "einstein_a_s",
+        "einstein_a_relative_uncertainty",
+        "relative_intensity",
+    ],
+)
+def test_transition_rejects_nonfinite_values(field: str, value: float) -> None:
+    payload = synthetic_transition().model_dump()
+    payload[field] = value
+    with pytest.raises(ValidationError):
+        Transition.model_validate(payload)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_level_rejects_nonfinite_energy(value: float) -> None:
+    payload = synthetic_levels()[0].model_dump()
+    payload["energy_eV"] = value
+    with pytest.raises(ValidationError):
+        AtomicLevel.model_validate(payload)
+
+
+def test_atomic_snapshot_requires_sources_and_levels() -> None:
+    with pytest.raises(ValidationError):
+        AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id="synthetic",
+            sources=(),
+            levels=synthetic_levels(),
+            transitions=(),
+        )
+    with pytest.raises(ValidationError):
+        AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id="synthetic",
+            sources=(synthetic_source(),),
+            levels=(),
+            transitions=(),
+        )
+
+
+def test_cross_species_transition_is_rejected() -> None:
+    lower, upper = synthetic_levels()
+    with pytest.raises(ValidationError, match="species"):
+        AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id="synthetic",
+            sources=(synthetic_source(),),
+            levels=(lower, upper.model_copy(update={"species": "different"})),
+            transitions=(synthetic_transition(),),
+        )
+
+
+@pytest.mark.parametrize("field", ["sources", "levels", "transitions"])
+def test_duplicate_ids_are_rejected(field: str) -> None:
+    payload = dict(
+        schema_version="1.0.0",
+        snapshot_id="synthetic",
+        sources=[synthetic_source()],
+        levels=list(synthetic_levels()),
+        transitions=[synthetic_transition()],
+    )
+    payload[field] = payload[field] + [payload[field][0]]
+    with pytest.raises(ValidationError, match="duplicate"):
+        AtomicSnapshot.model_validate(payload)
+
+
 def synthetic_source() -> SourceRecord:
     return SourceRecord(
         source_id="synthetic-test-source",

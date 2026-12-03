@@ -8,13 +8,16 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
+import math
 import re
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
 
-from arspectwin.atomic.io import file_sha256
+from arspectwin.atomic.io import read_verified_bytes
 from arspectwin.schemas import (
     AtomicLevel,
     AtomicSnapshot,
@@ -25,12 +28,62 @@ from arspectwin.schemas import (
     WavelengthMedium,
 )
 
-_NUMBER = re.compile(r"^[\s=\[\(]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)")
+_NUMBER = re.compile(
+    r"^[\s=\[\(]*([+-]?(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?"
+    r"|(?i:inf(?:inity)?|nan)))"
+)
 
 
 def _number(value: str) -> float | None:
     match = _NUMBER.match(value)
-    return float(match.group(1)) if match else None
+    if match is None:
+        return None
+    number = float(match.group(1))
+    if not math.isfinite(number):
+        raise ValueError(f"NIST ASD number must be finite: {value!r}")
+    return number
+
+
+def _degeneracy(value: str, column: str) -> int:
+    # Check the original token: float rounding must not hide a fractional weight.
+    match = _NUMBER.match(value)
+    assert match is not None  # Missing values have already been filtered by _number.
+    number = Decimal(match.group(1))
+    if not number.is_finite() or number <= 0 or number != number.to_integral_value():
+        raise ValueError(f"{column} must be a finite positive integer")
+    return int(number)
+
+
+def _header_medium(header: list[str]) -> WavelengthMedium:
+    if len(header) != len(set(header)):
+        raise ValueError("duplicate column in NIST ASD header")
+    observed_key = header[0]
+    if observed_key == "obs_wl_air(nm)":
+        medium = WavelengthMedium.AIR
+    elif observed_key == "obs_wl_vac(nm)":
+        medium = WavelengthMedium.VACUUM
+    else:
+        raise ValueError(f"unsupported NIST ASD wavelength header: {observed_key!r}")
+    ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
+    for prefix, expected in (
+        ("obs_wl", observed_key),
+        ("ritz_wl", ritz_key),
+        ("Ei", "Ei(eV)"),
+        ("Ek", "Ek(eV)"),
+        ("Aki", "Aki(s^-1)"),
+    ):
+        if [column for column in header if column.startswith(prefix)] != [expected]:
+            raise ValueError(f"unsupported NIST ASD {prefix} header; expected {expected}")
+    return medium
+
+
+def _add_level(levels: dict[str, AtomicLevel], level: AtomicLevel) -> None:
+    previous = levels.get(level.level_id)
+    if previous is not None:
+        for attribute in ("degeneracy", "configuration", "term", "j_value"):
+            if getattr(previous, attribute) != getattr(level, attribute):
+                raise ValueError(f"conflicting {attribute} for NIST ASD level ID {level.level_id}")
+    levels.setdefault(level.level_id, level)
 
 
 def _relative_intensity(value: str) -> tuple[float | None, str | None]:
@@ -68,18 +121,25 @@ def snapshot_from_nist_asd_tsv(
     source_version: str = "5.12",
     only_4p_to_4s: bool = False,
     require_observed_wavelength: bool = False,
+    expected_sha256: str | None = None,
 ) -> AtomicSnapshot:
-    """Build a validated Ar I snapshot from an official NIST ASD TSV export."""
+    """Build an Ar I snapshot, parsing and verifying the same raw TSV bytes."""
 
-    if wavelength_min_nm <= 0.0 or wavelength_max_nm <= wavelength_min_nm:
-        raise ValueError("wavelength limits must be positive and increasing")
+    if (
+        not math.isfinite(wavelength_min_nm)
+        or not math.isfinite(wavelength_max_nm)
+        or wavelength_min_nm <= 0.0
+        or wavelength_max_nm <= wavelength_min_nm
+    ):
+        raise ValueError("wavelength limits must be finite, positive and increasing")
     file_path = Path(path).resolve()
+    content, source_hash = read_verified_bytes(file_path, expected_sha256)
     source_id = f"nist-asd-{source_version}-Ar-I-{access_date.isoformat()}"
     source = SourceRecord(
         source_id=source_id,
         source_version=source_version,
         access_date=access_date,
-        source_hash=file_sha256(file_path),
+        source_hash=source_hash,
         license_status=LicenseStatus.UNKNOWN,
     )
     levels: dict[str, AtomicLevel] = {}
@@ -87,24 +147,21 @@ def snapshot_from_nist_asd_tsv(
     header: list[str] | None = None
     medium: WavelengthMedium | None = None
 
-    with file_path.open("r", encoding="utf-8-sig", newline="") as stream:
+    with io.StringIO(content.decode("utf-8-sig"), newline="") as stream:
         for row in csv.reader(stream, delimiter="\t"):
             if not row or not any(field.strip() for field in row):
                 continue
             first = row[0].strip()
-            if first.startswith("obs_wl_"):
-                header = [field.strip() for field in row]
-                medium = (
-                    WavelengthMedium.VACUUM if "_vac(" in first else WavelengthMedium.AIR
-                )
+            if first.startswith("obs_wl"):
+                new_header = [field.strip() for field in row]
+                new_medium = _header_medium(new_header)
+                header, medium = new_header, new_medium
                 continue
             if header is None or medium is None or len(row) < len(header):
                 continue
-            record = dict(
-                zip(header, (field.strip() for field in row[: len(header)]), strict=True)
-            )
-            observed_key = f"obs_wl_{medium.value}(nm)"
-            ritz_key = f"ritz_wl_{medium.value}(nm)"
+            record = dict(zip(header, (field.strip() for field in row[: len(header)]), strict=True))
+            observed_key = header[0]
+            ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
             observed = _number(record.get(observed_key, ""))
             ritz = _number(record.get(ritz_key, ""))
             if require_observed_wavelength and observed is None:
@@ -144,6 +201,9 @@ def snapshot_from_nist_asd_tsv(
             ):
                 continue
 
+            lower_degeneracy = _degeneracy(record["g_i"], "g_i")
+            upper_degeneracy = _degeneracy(record["g_k"], "g_k")
+
             lower_id = _stable_level_id(
                 lower_configuration,
                 lower_term,
@@ -156,28 +216,28 @@ def snapshot_from_nist_asd_tsv(
                 upper_j,
                 upper_energy,
             )
-            levels.setdefault(
-                lower_id,
+            _add_level(
+                levels,
                 AtomicLevel(
                     level_id=lower_id,
                     species="Ar I",
                     display_name=f"{lower_configuration} {lower_term} J={lower_j}",
                     energy_eV=lower_energy,
-                    degeneracy=int(lower_g),
+                    degeneracy=lower_degeneracy,
                     source_id=source_id,
                     configuration=lower_configuration,
                     term=lower_term,
                     j_value=lower_j,
                 ),
             )
-            levels.setdefault(
-                upper_id,
+            _add_level(
+                levels,
                 AtomicLevel(
                     level_id=upper_id,
                     species="Ar I",
                     display_name=f"{upper_configuration} {upper_term} J={upper_j}",
                     energy_eV=upper_energy,
-                    degeneracy=int(upper_g),
+                    degeneracy=upper_degeneracy,
                     source_id=source_id,
                     configuration=upper_configuration,
                     term=upper_term,

@@ -593,11 +593,14 @@ def audit_context_identity(
 
 
 @data_app.command("validate")
-def validate_data(path: Path) -> None:
+def validate_data(
+    path: Path,
+    expected_sha256: Annotated[str | None, typer.Option("--expected-sha256")] = None,
+) -> None:
     """Validate an atomic-data YAML snapshot and print its identity."""
 
     try:
-        loaded = load_atomic_snapshot(path)
+        loaded = load_atomic_snapshot(path, expected_sha256=expected_sha256)
     except (OSError, ValueError, ValidationError) as error:
         typer.echo(f"invalid: {error}", err=True)
         raise typer.Exit(code=1) from error
@@ -605,6 +608,51 @@ def validate_data(path: Path) -> None:
     typer.echo(f"levels: {len(loaded.snapshot.levels)}")
     typer.echo(f"transitions: {len(loaded.snapshot.transitions)}")
     typer.echo(f"file hash: {loaded.file_hash}")
+    typer.echo(f"integrity: {loaded.integrity_status}; not scientific or redistribution approval")
+
+
+@data_app.command("validate-source-manifest")
+def validate_source_data(
+    path: Path,
+    data_root: Annotated[Path, typer.Option("--data-root")],
+    expected_sha256: Annotated[str | None, typer.Option("--expected-sha256")] = None,
+    atomic: Annotated[bool, typer.Option("--atomic/--no-atomic")] = False,
+    for_release: Annotated[bool, typer.Option("--for-release/--local-use")] = False,
+) -> None:
+    """Check source artifact bytes without rewriting manifests or approving physics."""
+    from arspectwin.atomic.manifest import (
+        load_atomic_snapshot_from_manifest,
+        validate_source_manifest,
+    )
+
+    try:
+        checked = validate_source_manifest(
+            path, data_root=data_root, expected_sha256=expected_sha256, for_release=for_release
+        )
+        snapshot = None
+        if atomic:
+            snapshot = load_atomic_snapshot_from_manifest(
+                path, data_root=data_root, expected_sha256=checked.manifest.file_hash,
+                for_release=for_release,
+            )
+        record = {
+            "manifest_id": checked.manifest.manifest_id,
+            "manifest_sha256": checked.manifest.file_hash,
+            "manifest_integrity": checked.manifest.integrity_status,
+            "artifact_integrity": "verified",
+            "checked_artifact_count": len(checked.checked_paths),
+            "snapshot_id": None if snapshot is None else snapshot.snapshot.snapshot_id,
+            "review_status": checked.manifest.review_status,
+            "redistribution_allowed": checked.manifest.redistribution_allowed,
+            "commercial_use_allowed": checked.manifest.commercial_use_allowed,
+            "human_review_granted": checked.manifest.human_review_granted,
+            "unverified_references": checked.manifest.unverified_references,
+            "scientific_validation_performed": False,
+        }
+    except (OSError, ValueError) as error:
+        typer.echo(f"invalid source manifest: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(json.dumps(record, ensure_ascii=False, indent=2))
 
 
 @data_app.command("photon-energy-audit")

@@ -1,6 +1,12 @@
 """Atomic-data loading and validation."""
 
-from arspectwin.atomic.io import LoadedAtomicSnapshot, file_sha256, load_atomic_snapshot
+from arspectwin.atomic.io import (
+    LoadedAtomicSnapshot,
+    LoadedCrossSectionSnapshot,
+    file_sha256,
+    load_atomic_snapshot,
+    load_cross_section_snapshot,
+)
 from arspectwin.atomic.lxcat import (
     LXCatCollisionType,
     LXCatCrossSectionDataset,
@@ -8,6 +14,14 @@ from arspectwin.atomic.lxcat import (
     MappedGroundExcitation,
     map_ground_excitation_to_atomic_levels,
     parse_lxcat_cross_sections,
+)
+from arspectwin.atomic.manifest import (
+    SourceArtifact,
+    SourceManifest,
+    ValidatedSourceManifest,
+    load_atomic_snapshot_from_manifest,
+    load_source_manifest,
+    validate_source_manifest,
 )
 from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv, write_atomic_snapshot_yaml
 from arspectwin.atomic.selection import (
@@ -19,6 +33,14 @@ from arspectwin.atomic.selection import (
 
 __all__ = [
     "LoadedAtomicSnapshot",
+    "LoadedCrossSectionSnapshot",
+    "SourceArtifact",
+    "SourceManifest",
+    "ValidatedSourceManifest",
+    "load_cross_section_snapshot",
+    "load_atomic_snapshot_from_manifest",
+    "load_source_manifest",
+    "validate_source_manifest",
     "LXCatCollisionType",
     "LXCatCrossSectionDataset",
     "LXCatCrossSectionProcess",
