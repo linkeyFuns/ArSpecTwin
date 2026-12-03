@@ -521,6 +521,35 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 6. **下一步建议**
    - 提交阶段 0 记录，建立 `feat/d2-spectral-contract-v2`，开始 `spectrum_v2` 双契约生产接线。
 
+## 2026-12-03 D2：L2 双契约生产接线
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 17:33:52 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/spectra/contract_v2.py`、`tests/test_spectral_contract_v2.py`、
+     `workflows/generate_spectral_v2_golden.py`、`tests/fixtures/spectral_v2_golden.json`。
+   - 修改 `src/arspectwin/spectra/__init__.py`、`TASKS.md` 与本记录。
+   - 未修改 `atomic.py`、`cr.py`、`coordinates.py`、旧 CLI 或既有谱函数签名。
+2. **已实现的功能**
+   - 新增 `SpectralGridDeclaration`，强制声明波长介质、光子能量约定和谱密度单位。
+   - 新增 `spectrum_v2`：复用坐标转换与谱密度 Jacobian；约定不一致、非法网格、负值和非真空频率坐标均拒绝。
+   - 守恒硬门禁使用解析往返数组误差（默认容差 `1e-9`）；积分差保留为审计字段，避免把非线性坐标的离散求积误判为物理不守恒。
+   - 新增 `compare_legacy_and_v2`，在 v2 网格上比较未转换旧路径与转换后新路径，输出峰位偏移、积分比和相对 L1 差异。
+   - 入库 401 点合成金样本，绑定三个源码文件 SHA-256、配置 SHA-256、数组与容差，明确 `synthetic_test_only`。
+3. **执行的命令与真实结果**
+   - D2 新测试：`13 passed`。
+   - D2 验收（v2、photon energy、coordinates、spectra、atomic CR）：`50 passed`。
+   - `mypy src`：394 个源文件无问题；`ruff check .` 与 `git diff --check` 在提交前复核。
+   - 开发中捕获并修正密度 Jacobian 倒数错误；最终空气→真空往返相对误差约 `5.4e-17`。
+4. **对科学计算的影响**
+   - 旧谱函数和默认数值路径不变；新边界只做显式坐标/单位转换与审计。
+   - 合成金样本只验证软件契约，不是原子数据、设备标定或实验验证。
+5. **已知问题与未运行项**
+   - 空气→真空离散积分差约 `5.6e-6`，已如实写入金样本审计字段；硬门禁使用往返数组误差，未放宽容差。
+   - 未运行全量 pytest；最终总门禁安排在 D6 完成后。
+6. **下一步建议**
+   - 提交 D2 并快进集成分支，进入 D3 版本化 forward 管线。
+
 独立审查补充（固定提交 `881da9a`）：补齐 `migrations/`、`outputs/`、`data/calibration/`
 备份边界，PR 模板新增全新只读会话、审查范围、实际命令输出和合并闸门检查项。
 `git diff --check` 与工程配置测试 `4 passed` 通过；高级模型实际审查仍未执行。

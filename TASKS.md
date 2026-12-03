@@ -48,6 +48,7 @@
 | B10 | L6 报告根参数化（核心平台入口） | 已完成（2026-12-03，`feat/l6-reports-root`；模拟、检索、温度对比、历史归档均支持 reports_root） |
 | B11 | 多平台模型协作与防丢失交接制度 | 已完成（2026-12-03，`docs/model-collaboration`；Step5 开发、实际模型 ID 留痕、每 PR 高级模型独立审查） |
 | B12 | 软件闭环阶段 0：L2–L6 与 docs 按层集成 | 已完成（2026-12-03，`feat/software-closure`；12 个提交 cherry-pick，SHA 映射见 `docs/software_closure_sha_map.md`，交叉回归 161 passed / 1 skipped） |
+| B13 | D2：L2 双契约生产接线 | 已完成（2026-12-03，`feat/d2-spectral-contract-v2`；显式谱网格声明、介质/单位 Jacobian、往返守恒门禁、合成金样本与差异报告，50 个验收测试通过） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
 
