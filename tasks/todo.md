@@ -550,6 +550,35 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 6. **下一步建议**
    - 提交 D2 并快进集成分支，进入 D3 版本化 forward 管线。
 
+## 2026-12-03 D3：L3 版本化 forward 管线
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 17:38:09 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/spectra/tau.py`、`src/arspectwin/spectra/forward.py`、
+     `tests/test_forward_pipeline.py`。
+   - 修改 `src/arspectwin/spectra/__init__.py`、`TASKS.md` 与本记录。
+   - 未修改 `transfer.py`、仪器模型、薄光学默认或历史报告。
+2. **已实现的功能**
+   - 新增 `TauSource`/`OpticalDepth`：τ 必须声明 synthetic、外部文件或 derived 来源；外部/derived 必须带 SHA-256。
+   - 新增 JSON τ 加载器，读取前核对文件字节哈希；缺输入、哈希篡改、非法值均明确拒绝。
+   - 新增 `synthetic_test_optical_depth`，必须显式 `confirm_test_only=True`。
+   - 真实 τ 推导固定返回 `blocked/tau_derivation_requires_calibrated_density`。
+   - 新增 `forward_spectrum`：复用 `propagate_uniform_slab_on_grid`，可显式接仪器，记录 transfer 与计数守恒审计。
+   - 为避免 `instrument.general → spectra → forward` 循环导入，forward 保持子模块入口，不在 `spectra/__init__` 顶层导出。
+3. **执行的命令与真实结果**
+   - D3 验收（uniform slab + forward pipeline）：`29 passed`。
+   - `ruff check .`：通过；`mypy src`：396 个源文件无问题；`git diff --check` 在提交前复核。
+   - 分段等价测试在 `1e-316` 尾部使用 `1e-300` 绝对容差，避免把次正规数舍入误判为物理差异。
+4. **对科学计算的影响**
+   - 旧薄光学路径不变；新管线显式选择，缺 τ 不默认零。
+   - synthetic τ 只用于软件验收，不构成真实标定或实验验证。
+5. **已知问题与未运行项**
+   - 真实 τ 推导仍 blocked；外部 τ 只验证字节身份，不替代科学审查。
+   - 未运行全量 pytest；最终总门禁安排在 D6 完成后。
+6. **下一步建议**
+   - 提交 D3 并快进集成分支，进入 D4 通用扫描采集与回放。
+
 独立审查补充（固定提交 `881da9a`）：补齐 `migrations/`、`outputs/`、`data/calibration/`
 备份边界，PR 模板新增全新只读会话、审查范围、实际命令输出和合并闸门检查项。
 `git diff --check` 与工程配置测试 `4 passed` 通过；高级模型实际审查仍未执行。
