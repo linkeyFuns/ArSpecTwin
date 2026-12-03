@@ -21,11 +21,11 @@ from arspectwin.platform.m2_simulation_jobs import M2SimulationJobs, verified_de
 from arspectwin.simulate.m1_planned_exposure_job import safe_output
 from workflows.retrieve_m2_simulation_demo import APERTURES, LIBRARY, ROOT, checked_library
 
-SAVED_DEMO = (
-    ROOT / "reports/m2_platform_ui_20261024_v0.1.1/m2-simulation/job-5591806c90634336/result"
-)
 REPORTS_ROOT = ROOT / "reports"
-SAVED_DEMO_RELATIVE = SAVED_DEMO.relative_to(REPORTS_ROOT)
+SAVED_DEMO_RELATIVE = Path(
+    "m2_platform_ui_20261024_v0.1.1/m2-simulation/job-5591806c90634336/result"
+)
+SAVED_DEMO = REPORTS_ROOT / SAVED_DEMO_RELATIVE
 LIBRARY_RELATIVE = LIBRARY.relative_to(REPORTS_ROOT)
 APERTURES_RELATIVE = APERTURES.relative_to(REPORTS_ROOT)
 ARTIFACTS = (

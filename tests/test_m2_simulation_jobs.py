@@ -6,6 +6,7 @@ from threading import Event
 import pytest
 
 from arspectwin.learn.m1_frozen_predictor import digest, pin
+from arspectwin.platform import m2_simulation_jobs
 from arspectwin.platform.m2_simulation_jobs import M2SimulationJobs
 
 
@@ -33,6 +34,23 @@ def reference(tmp_path):
     manifest["content_sha256"] = digest(manifest)
     (root / "demo.manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return root, config
+
+
+def test_reports_root_rebases_simulation_reference(tmp_path, monkeypatch):
+    base, config = reference(tmp_path)
+    monkeypatch.setattr(m2_simulation_jobs, "DEFAULT_REFERENCE_RELATIVE", base.name)
+    app = M2SimulationJobs(
+        tmp_path / "jobs", reports_root=tmp_path, runner=lambda *args: None
+    )
+    try:
+        assert app.catalog()["defaults"] == config
+    finally:
+        app.close()
+
+
+def test_reports_root_missing_simulation_reference_is_explicit(tmp_path):
+    with pytest.raises(ValueError, match="reports_root missing required simulation reference"):
+        M2SimulationJobs(tmp_path / "jobs", reports_root=tmp_path / "missing-reports")
 
 
 def test_catalog_does_not_execute_and_invalid_request_creates_no_job(tmp_path):

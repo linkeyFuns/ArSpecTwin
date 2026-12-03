@@ -60,6 +60,21 @@ def comparison(tmp_path, monkeypatch):
     return saved.SavedTemperatureComparison(root, display), root, display
 
 
+def test_reports_root_rebases_comparison_paths(comparison, tmp_path, monkeypatch):
+    _, root, display = comparison
+    monkeypatch.setattr(saved, "COMPARISON_RELATIVE", root.name)
+    monkeypatch.setattr(saved, "DISPLAY_RELATIVE", display.name)
+    app = saved.SavedTemperatureComparison(reports_root=tmp_path)
+    assert app.root == root
+    assert app.display == display
+    assert app.metadata()["scientific_execution_requested"] is False
+
+
+def test_reports_root_missing_comparison_paths_is_explicit(tmp_path):
+    with pytest.raises(ValueError, match="reports_root missing required comparison artifacts"):
+        saved.SavedTemperatureComparison(reports_root=tmp_path / "missing-reports")
+
+
 def test_metadata_and_fixed_artifact_allowlist(comparison):
     app, root, _ = comparison
     info = app.metadata()

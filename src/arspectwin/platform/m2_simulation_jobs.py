@@ -21,6 +21,7 @@ from arspectwin.simulate.m1_planned_exposure_job import safe_output
 from arspectwin.simulate.m2_simulation_demo import SimulationDemoConfig
 
 ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_REFERENCE_RELATIVE = Path("m2_simulation_demo_20261024_v0.1.0")
 ARTIFACTS = (
     "simulation.png",
     "simulation.svg",
@@ -85,9 +86,17 @@ class M2SimulationJobs:
         output: Path,
         *,
         reference: Path | None = None,
+        reports_root: Path | None = None,
         runner: Callable[[Path, Path], None] = run_forward,
     ):
-        base = reference or ROOT / "reports/m2_simulation_demo_20261024_v0.1.0"
+        if reports_root is not None:
+            no_links(reports_root.absolute())
+        reports = ROOT / "reports" if reports_root is None else reports_root.resolve()
+        base = reference or reports / DEFAULT_REFERENCE_RELATIVE
+        if reports_root is not None and not base.exists():
+            raise ValueError(
+                "reports_root missing required simulation reference: " + str(base)
+            )
         manifest = verified_demo(base)
         self.defaults = SimulationDemoConfig.model_validate(
             read_json(base / "request.snapshot.json")["demo_config"]

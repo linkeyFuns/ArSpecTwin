@@ -14,8 +14,8 @@ from arspectwin.platform.m1_session_archive import safe_path
 from arspectwin.simulate.m1_planned_exposure_job import safe_output
 
 ROOT = Path(__file__).resolve().parents[3]
-DIAGNOSTICS = Path("reports/m1_joint_diagnostics_20261005_v0.1.0")
-SNAPSHOT = Path("reports/m2_archive_provenance_audit_20261024_v0.1.0/cli.historical.py")
+DIAGNOSTICS = Path("m1_joint_diagnostics_20261005_v0.1.0")
+SNAPSHOT = Path("m2_archive_provenance_audit_20261024_v0.1.0/cli.historical.py")
 LEGACY_SHA = "sha256:af35a8796690f141aecad6e31e3a92b04236f22f878c2e79cd20e8accf2e560a"
 DIAGNOSTIC_SHA = "sha256:0270892b07ec3861231b0f3e2d6607d643f2928fe839d6745cefaecf41addb06"
 MANIFEST = "compatibility.manifest.json"
@@ -37,11 +37,14 @@ CONFIGS = (
 )
 
 
-def _plan(root: Path) -> tuple[dict[str, bytes], list[dict[str, Any]]]:
+def _plan(
+    root: Path, *, reports_root: Path | None = None
+) -> tuple[dict[str, bytes], list[dict[str, Any]]]:
     """Reconstruct the exact permitted derivative from original, checked bytes."""
-    original = safe_path(ROOT / DIAGNOSTICS)
+    reports = ROOT / "reports" if reports_root is None else reports_root
+    original = safe_path(reports / DIAGNOSTICS)
     manifest = original / "joint-diagnostics.manifest.json"
-    snapshot = safe_path(ROOT / SNAPSHOT)
+    snapshot = safe_path(reports / SNAPSHOT)
     if pin(manifest)["sha256"] != DIAGNOSTIC_SHA or pin(snapshot)["sha256"] != LEGACY_SHA:
         raise ValueError("approved historical manifest/snapshot hash mismatch")
     payload = read_json(manifest)
@@ -117,10 +120,11 @@ def _receipt(files: dict[str, bytes], sources: list[dict[str, Any]]) -> dict[str
     return dict(value, content_sha256=digest(value))
 
 
-def build(directory: str | Path) -> dict[str, Any]:
+def build(directory: str | Path, *, reports_root: Path | None = None) -> dict[str, Any]:
     root = safe_path(Path(directory))
-    safe_output(root, [(ROOT / DIAGNOSTICS).resolve(), (ROOT / SNAPSHOT).parent.resolve()])
-    files, sources = _plan(root)
+    reports = ROOT / "reports" if reports_root is None else reports_root
+    safe_output(root, [(reports / DIAGNOSTICS).resolve(), (reports / SNAPSHOT).parent.resolve()])
+    files, sources = _plan(root, reports_root=reports)
     root.mkdir(parents=True, exist_ok=False)
     for name, data in files.items():
         path = root / name
@@ -132,9 +136,9 @@ def build(directory: str | Path) -> dict[str, Any]:
     return inspect(root)
 
 
-def inspect(directory: str | Path) -> dict[str, Any]:
+def inspect(directory: str | Path, *, reports_root: Path | None = None) -> dict[str, Any]:
     root = safe_path(Path(directory))
-    files, sources = _plan(root)
+    files, sources = _plan(root, reports_root=reports_root)
     receipt = _receipt(files, sources)
     if read_json(root / MANIFEST) != receipt:
         raise ValueError("compatibility receipt differs from the permitted derivative")

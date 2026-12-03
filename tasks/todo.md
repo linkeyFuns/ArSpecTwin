@@ -460,3 +460,10 @@ summary→artifact 全链路测试。M3 验收现为 `55 passed`，`ruff check .
 可能绕过约束。已改为先 `absolute()` + `no_links()` 再 `resolve()`，并补链接根拒绝测试。
 Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 passed, 1 skipped`，
 `ruff check .`、`mypy src`、`git diff --check` 通过。
+
+扩展收尾（2026-12-03）：继续完成 `M2SimulationJobs`、`SavedTemperatureComparison` 与
+`m2_archive_compatibility` 的 `reports_root` 参数化；归档相对常量改为报告根内路径，
+避免重复拼接 `reports/`。核心 L6 回归 `44 passed, 1 skipped`；扩大平台回归
+`50 passed, 27 errors`，error 均为本机缺失 `reports/m2_residual_attribution_*` 等历史
+产物，不是代码回归。`ruff check .`、`mypy src`、`arspec --help`、`git diff --check` 通过。
+其余保存报告类已有 `project_root`，其 `reports/...` 注册项是相对路径，不再新增第二套根参数。

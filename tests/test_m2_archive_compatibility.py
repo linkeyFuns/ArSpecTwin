@@ -26,12 +26,13 @@ def historical(tmp_path, monkeypatch):
     cli = root / "src/arspectwin/cli.py"
     cli.parent.mkdir(parents=True)
     cli.write_text("# current runtime\n", encoding="utf-8")
-    snapshot = root / compat.SNAPSHOT
+    reports = root / "reports"
+    snapshot = reports / compat.SNAPSHOT
     snapshot.parent.mkdir(parents=True)
     snapshot.write_bytes(b"# historical source\n")
     other = root / "unchanged.txt"
     other.write_bytes(b"unchanged")
-    directory = root / compat.DIAGNOSTICS
+    directory = reports / compat.DIAGNOSTICS
     directory.mkdir(parents=True)
     artifact = directory / "saved.txt"
     artifact.write_bytes(b"saved physical results")
@@ -69,6 +70,14 @@ def test_build_preserves_history_and_admits_only_exact_snapshot(historical, tmp_
     assert any(r["path"] == str(root / "src/arspectwin/cli.py") for r in info["sources"])
     with pytest.raises(FileExistsError):
         compat.build(output)
+
+
+def test_reports_root_rebases_historical_inputs(historical, tmp_path):
+    root, _, _, _, _ = historical
+    output = tmp_path / "compat"
+    compat.build(output, reports_root=root / "reports")
+    info = compat.inspect(output, reports_root=root / "reports")
+    assert info["status"] == "verified_historical_source_location_compatibility"
 
 
 @pytest.mark.parametrize(

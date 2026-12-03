@@ -10,6 +10,8 @@ from arspectwin.platform.m1_session_archive import safe_path
 from arspectwin.platform.m2_parallel_runtime import parallel_check
 
 ROOT = Path(__file__).resolve().parents[3]
+COMPARISON_RELATIVE = Path("m2_temperature_demo_comparison_20261024_v0.1.0")
+DISPLAY_RELATIVE = Path("m2_temperature_demo_check_20261024_v0.1.0")
 COMPARISON_SHA = "sha256:6075193e7331c2eb2bc2a0403c390c4b67d5cd6beb75259ae4d4d6d36708f4a2"
 DISPLAY_SHA = "sha256:b8d8e2b9fa6f5aa103650dea489f901547cf21a835b469ea564f444c605c71de"
 FIGURES = (
@@ -29,13 +31,24 @@ DOWNLOADS = (
 
 
 class SavedTemperatureComparison:
-    def __init__(self, directory: Path | None = None, display: Path | None = None):
-        self.root = safe_path(
-            directory or ROOT / "reports/m2_temperature_demo_comparison_20261024_v0.1.0"
-        )
-        self.display = safe_path(
-            display or ROOT / "reports/m2_temperature_demo_check_20261024_v0.1.0"
-        )
+    def __init__(
+        self,
+        directory: Path | None = None,
+        display: Path | None = None,
+        *,
+        reports_root: Path | None = None,
+    ):
+        reports = ROOT / "reports" if reports_root is None else reports_root
+        root_path = directory or reports / COMPARISON_RELATIVE
+        display_path = display or reports / DISPLAY_RELATIVE
+        if reports_root is not None:
+            missing = [str(path) for path in (root_path, display_path) if not path.exists()]
+            if missing:
+                raise ValueError(
+                    "reports_root missing required comparison artifacts: " + ", ".join(missing)
+                )
+        self.root = safe_path(root_path)
+        self.display = safe_path(display_path)
         manifest = self.root / "comparison.manifest.json"
         parent = read_json(manifest)
         if (
