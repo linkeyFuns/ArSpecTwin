@@ -786,3 +786,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 阶段 2：光谱/扫描/拟合可视化增强（扫描计数热力图、时间/触发轴、拟合界面）。
    - 阶段 3：M1/M2 门户整合到统一工作台。
+
+## 2026-12-04 全栈阶段 2：扫描可视化与谱线拟合
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 07:58:51 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：`backend/schemas.py`（RunResultResponse 增时间轴/期望计数；新增 LineFit 模型）、
+     `backend/runs.py`（返回 scan_time_bins_s/scan_trigger_times_s/scan_expected_counts）、
+     `backend/routers/fit.py`（新增）、`backend/main.py`（挂载 fit 路由）。
+   - 前端：`src/types.ts`、`src/components/{ScanHeatmap,LineFit}.tsx`（新增）、
+     `SyntheticRun.tsx`（热力图 + 时间轴）、`App.tsx`（新增「谱线拟合」tab）。
+2. **已实现的功能**
+   - 合成运行页新增：触发时刻/时间箱中心展示 + 累计计数热力图（对 trigger 求和，time-bin × 中心）。
+   - 新增「谱线拟合」页：合成含噪光谱 → fit_bounded_wls 恢复谱线中心/线宽，展示观测 vs 拟合曲线与尝试记录。
+3. **执行的命令与真实结果**
+   - 拟合：真值 750nm/150pm → 拟合 750.001nm/148.974pm，55 次评估，1 条 attempt。
+   - 时间轴：scan_time_bins_s [0.125..0.875]、scan_trigger_times_s [0,1,2]。
+   - HTTP（经前端代理）fit/line 返回 fitted；前端 `npm run build` 通过；`ruff check backend/` 通过。
+   - 提交 `ff6fee3`。
+4. **对科学计算的影响**
+   - 无。仅新增可视化与薄包装；拟合复用 D5 有界 WLS，未改数值算法。
+5. **已知问题与未运行项**
+   - 热力图为单色深浅映射（未用期刊色阶）；扫描为合成数据，非真实实验拟合。
+   - 未做：后端 mypy、前端单元测试、生产托管、多起点拟合界面。
+6. **下一步建议**
+   - 阶段 3：M1/M2 门户整合到统一工作台；或先补生产托管（FastAPI 托管 dist）与一键启动脚本。
