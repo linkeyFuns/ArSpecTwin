@@ -50,6 +50,7 @@
 | B12 | 软件闭环阶段 0：L2–L6 与 docs 按层集成 | 已完成（2026-12-03，`feat/software-closure`；12 个提交 cherry-pick，SHA 映射见 `docs/software_closure_sha_map.md`，交叉回归 161 passed / 1 skipped） |
 | B13 | D2：L2 双契约生产接线 | 已完成（2026-12-03，`feat/d2-spectral-contract-v2`；显式谱网格声明、介质/单位 Jacobian、往返守恒门禁、合成金样本与差异报告，50 个验收测试通过） |
 | B14 | D3：L3 版本化 forward 管线 | 已完成（2026-12-03，`feat/d3-forward-pipeline`；来源/哈希绑定的 τ、synthetic 标记、transfer→instrument 计数守恒，真实 τ 推导 blocked，29 个验收测试通过） |
+| B15 | D4：L4 通用扫描采集与回放 | 已完成（2026-12-03，`feat/d4-scan-acquisition`；scan/time-bin/trigger/repeat 契约、合成回放、channel/sample 兼容层，真实硬件缺标定 blocked，25 个验收测试通过） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
 

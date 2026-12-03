@@ -579,6 +579,36 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 6. **下一步建议**
    - 提交 D3 并快进集成分支，进入 D4 通用扫描采集与回放。
 
+## 2026-12-03 D4：L4 通用扫描采集与回放
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 17:41:40 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/instrument/acquisition.py`、`tests/test_scan_acquisition.py`。
+   - 修改 `src/arspectwin/experiment/observation.py`、`src/arspectwin/experiment/preprocess.py`、
+     `TASKS.md` 与本记录。
+   - 未修改旧像素数组、预处理数值路径、仪器参数或历史报告。
+2. **已实现的功能**
+   - 新增 `ScanAxis`、`TimeBinSpec`、`RepeatAccumulation`、`ScanAcquisitionSpec` 与结果结构，
+     覆盖中心波长、时间零点、time-bin、trigger 和重复累积。
+   - 新增合成扫描回放：在每个中心构造窄带探针，复用 `simulate_general_spectrometer`，
+     按 trigger/time-bin/repeat 生成 Poisson 计数；相同 seed 可复现。
+   - 非 synthetic 请求缺单色仪/PMT/SR430 标定身份时返回 `scan_calibration_missing`；
+     即使提供身份，本轮仍返回 `scan_real_hardware_not_authorized`。
+   - observation/preprocess 新增 `pixel_channel_sample_labels` 兼容层，旧像素路径不变。
+3. **执行的命令与真实结果**
+   - D4 新测试：`8 passed`。
+   - D4 验收（scan、observation adapter、preprocessing、instrument）：`25 passed`。
+   - `ruff check .`：通过；`mypy src`：397 个源文件无问题；`git diff --check` 在提交前复核。
+4. **对科学计算的影响**
+   - 新回放只验证软件扫描合同，不是真实单色仪、PMT、SR430 标定或实验数据。
+   - 旧 observation/preprocess 接口和数值路径未改变。
+5. **已知问题与未运行项**
+   - 真实硬件采集未授权；合成探针模型不代表真实扫描谱响应。
+   - 未运行全量 pytest；最终总门禁安排在 D6 完成后。
+6. **下一步建议**
+   - 提交 D4 并快进集成分支，进入 D5 有界拟合与 multistart 适配。
+
 独立审查补充（固定提交 `881da9a`）：补齐 `migrations/`、`outputs/`、`data/calibration/`
 备份边界，PR 模板新增全新只读会话、审查范围、实际命令输出和合并闸门检查项。
 `git diff --check` 与工程配置测试 `4 passed` 通过；高级模型实际审查仍未执行。

@@ -15,6 +15,7 @@ from arspectwin.atomic.io import file_sha256
 from arspectwin.experiment.observation import (
     ExperimentalObservation,
     ExperimentalObservationAssembly,
+    pixel_channel_sample_labels,
 )
 from arspectwin.schemas import StrictModel
 
@@ -127,6 +128,21 @@ class ExperimentalPreprocessingAssembly:
             record.prepared is not None and record.prepared.ready_for_weighted_inference
             for record in self.records
         )
+
+
+def preprocessed_channel_sample_labels(
+    prepared: PreparedExperimentalObservation,
+    *,
+    channel_ids: tuple[str, ...] | None = None,
+    sample_ids: tuple[str, ...] | None = None,
+) -> tuple[tuple[str, str], ...]:
+    """Expose the same channel/sample compatibility labels after preprocessing."""
+
+    return pixel_channel_sample_labels(
+        prepared.input_observation.pixel_index,
+        channel_ids=channel_ids,
+        sample_ids=sample_ids,
+    )
 
 
 class _PreprocessingError(ValueError):

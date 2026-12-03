@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import csv
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -125,6 +125,28 @@ class ExperimentalObservationAssembly:
             and record.observation.approved_for_scientific_use
             for record in self.records
         )
+
+
+def pixel_channel_sample_labels(
+    pixel_index: IntArray,
+    *,
+    channel_ids: Sequence[str] | None = None,
+    sample_ids: Sequence[str] | None = None,
+) -> tuple[tuple[str, str], ...]:
+    """Attach explicit channel/sample labels without changing legacy pixel arrays."""
+
+    pixels = np.asarray(pixel_index, dtype=np.int64)
+    if pixels.ndim != 1:
+        raise ValueError("pixel_index must be one-dimensional")
+    channels = tuple(channel_ids) if channel_ids is not None else tuple(
+        f"pixel-{int(pixel)}" for pixel in pixels
+    )
+    samples = tuple(sample_ids) if sample_ids is not None else ("sample",) * pixels.size
+    if len(channels) != pixels.size or len(samples) != pixels.size:
+        raise ValueError("channel and sample labels must match the pixel count")
+    if any(not label.strip() for label in (*channels, *samples)):
+        raise ValueError("channel and sample labels must be non-empty")
+    return tuple(zip(channels, samples, strict=True))
 
 
 class _ObservationAdapterError(ValueError):
