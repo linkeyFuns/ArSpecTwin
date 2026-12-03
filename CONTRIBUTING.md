@@ -26,11 +26,14 @@
   commit、diff、测试输出和任务记录，不继承实现者对话，不直接改代码。
 - 优先选择不同供应商的审查模型以降低共同盲区，但以实际工具链和测试能力为准。
 - 切换机器或模型前必须完成：代码已提交并推送独立分支；`git status` 干净；任务六项
-  记录完整；`reports/`、`data/raw/`、`data/processed/` 已单独备份并记录 SHA-256 与恢复位置。
+  记录完整；`reports/`、`migrations/`、`outputs/`、`data/raw/`、`data/processed/`、
+  `data/calibration/` 已单独备份并记录 SHA-256 与恢复位置。
 - 接收端先核对 commit、平台/模型 ID、测试基线和备份位置，再开始开发。不得只传递
   对话摘要，不得把计算节点或未入库产物作为唯一副本。
 - 开发模型与审查模型都必须通过仓库工具链冒烟：Git、项目 `.venv`、pytest、ruff、mypy。
   哈希、文件清单和测试计数由确定性工具生成，模型只负责解释。
+- **合并闸门**：PR 必须记录固定审查 commit、全新只读审查会话确认、审查范围、实际命令
+  输出和 Critical/Required/Suggestion 结论；存在未闭环 Critical/Required 时不得合并。
 
 ## 分支与合并
 
