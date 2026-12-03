@@ -612,3 +612,29 @@ Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 p
 独立审查补充（固定提交 `881da9a`）：补齐 `migrations/`、`outputs/`、`data/calibration/`
 备份边界，PR 模板新增全新只读会话、审查范围、实际命令输出和合并闸门检查项。
 `git diff --check` 与工程配置测试 `4 passed` 通过；高级模型实际审查仍未执行。
+
+## 2026-12-03 D5：L5 有界拟合与 multistart 适配
+
+执行环境：WorkBuddy 接管；时间 2026-12-03 17:47:09 +08:00。
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/infer/bounded_fit.py`、`tests/test_bounded_fit.py`。
+   - 修改 `TASKS.md` 与本记录；未修改旧 WLS/MAP、multistart、实验记录器或历史报告。
+2. **已实现的功能**
+   - 新增 `BoundedParameter`/`BoundedFitSpec`：参数边界、初始点、额外起点、缩放和硬评估预算。
+   - 新增 `fit_bounded_wls`、`fit_bounded_wls_multistart` 与 `fit_bounded_experimental`。
+   - 单起点与 multistart 均保留每次尝试的成功、优化失败或异常状态；预算耗尽不返回部分解。
+   - 实验拟合依次检查 debug、数据/仪器审批、计数方差 provider、动态校准协方差 provider、静态协方差禁用和预算。
+3. **执行的命令与真实结果**
+   - D5 新测试：`12 passed`。
+   - D5 相关回归（bounded fit、multistart、experimental likelihood、instrument context）：`67 passed`。
+   - `ruff check .`：通过；`mypy src`：398 个源文件无问题；`git diff --check`：通过。
+   - 开发中修正三个 WLS 测试夹具的标量/数组形状不匹配；生产拟合实现未为该测试问题放宽容差。
+4. **对科学计算的影响**
+   - 旧拟合入口与默认数值路径不变；新入口只在显式配置下施加边界、预算和实验门禁。
+   - debug/synthetic 测试不构成真实实验协方差、设备标定或科学授权。
+5. **已知问题与未运行项**
+   - 未运行全库 pytest；最终总门禁安排在 D6 完成后。
+   - 真实实验拟合仍受审批、协方差 provider 和预算边界约束，不自动获得科学有效性。
+6. **下一步建议**
+   - 提交 D5 并快进集成分支，进入 D6 统一 RunSpec、便携恢复与总门禁。
