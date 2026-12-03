@@ -32,6 +32,7 @@ from arspectwin.spectra.photon_energy import (
     air_to_vacuum_wavelength,
     standard_air_refractive_index,
     transition_photon_energy_J,
+    vacuum_to_air_wavelength,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -179,6 +180,105 @@ def test_cr_spectrum_convention_option() -> None:
     np.testing.assert_allclose(level.integrated_line_radiance_W_m2_sr, expected, rtol=1e-14)
     assert legacy.photon_energy_convention is PhotonEnergyConvention.TABULATED_WAVELENGTH
     assert level.photon_energy_convention is LEVEL
+
+
+def test_m1_legacy_grid_is_bit_identical_to_explicit_air() -> None:
+    snapshot = _snapshot()
+    kwargs = dict(
+        total_upper_column_density_m2=1e16,
+        excitation_temperature_eV=1.0,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+    )
+    wavelength = np.linspace(760e-9, 1010e-9, 20_001)
+    legacy = atomic_m1_spectrum(snapshot, snapshot.transitions, wavelength, **kwargs)
+    explicit_air = atomic_m1_spectrum(
+        snapshot, snapshot.transitions, wavelength, wavelength_medium="air", **kwargs
+    )
+    np.testing.assert_array_equal(
+        legacy.spectral_density_W_m2_sr_m, explicit_air.spectral_density_W_m2_sr_m
+    )
+    assert explicit_air.wavelength_medium is WavelengthMedium.AIR
+
+
+def test_m1_explicit_vacuum_grid_converts_air_centres() -> None:
+    snapshot = _snapshot()
+    vacuum_centers = air_to_vacuum_wavelength(
+        np.array([transition.wavelength_nm * 1e-9 for transition in snapshot.transitions])
+    )
+    wavelength = np.unique(
+        np.concatenate((np.linspace(750e-9, 910e-9, 80_001), vacuum_centers))
+    )
+    result = atomic_m1_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        total_upper_column_density_m2=1e16,
+        excitation_temperature_eV=1.0,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    assert result.wavelength_medium is WavelengthMedium.VACUUM
+    for center in vacuum_centers:
+        index = int(np.argmin(np.abs(wavelength - center)))
+        assert wavelength[index] == pytest.approx(center, rel=0.0, abs=0.0)
+        assert result.spectral_density_W_m2_sr_m[index] > 0.0
+        if index > 0:
+            assert result.spectral_density_W_m2_sr_m[index] >= (
+                result.spectral_density_W_m2_sr_m[index - 1]
+            )
+        if index + 1 < wavelength.size:
+            assert result.spectral_density_W_m2_sr_m[index] >= (
+                result.spectral_density_W_m2_sr_m[index + 1]
+            )
+
+
+def test_cr_explicit_vacuum_grid_converts_air_centres() -> None:
+    snapshot = _snapshot()
+    wavelength = np.linspace(750e-9, 910e-9, 40_001)
+    legacy = atomic_cr_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        population_by_level_m3={"up": 2e15},
+        line_of_sight_m=0.05,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+    )
+    explicit_air = atomic_cr_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        population_by_level_m3={"up": 2e15},
+        line_of_sight_m=0.05,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
+    )
+    np.testing.assert_array_equal(
+        legacy.spectral_density_W_m2_sr_m, explicit_air.spectral_density_W_m2_sr_m
+    )
+    vacuum = atomic_cr_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        population_by_level_m3={"up": 2e15},
+        line_of_sight_m=0.05,
+        gaussian_sigma_m=0.02e-9,
+        lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    assert vacuum.wavelength_medium is WavelengthMedium.VACUUM
+    assert not np.array_equal(vacuum.spectral_density_W_m2_sr_m, legacy.spectral_density_W_m2_sr_m)
+
+
+def test_vacuum_to_air_wavelength_round_trip_and_range_guard() -> None:
+    vacuum = np.array([300e-9, 811.7542e-9, 1600e-9])
+    air = vacuum_to_air_wavelength(vacuum)
+    np.testing.assert_allclose(air_to_vacuum_wavelength(air), vacuum, rtol=1e-14, atol=0.0)
+    with pytest.raises(ValueError, match="185-1700"):
+        vacuum_to_air_wavelength(2000e-9)
 
 
 def test_audit_separates_air_refractivity_from_level_consistency() -> None:

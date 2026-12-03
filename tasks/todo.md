@@ -327,3 +327,38 @@
    - 真实 τ、设备标定和实验协方差继续显式 blocked。
 6. **下一步建议**
    - 提交 D1 并快进集成到 `feat/software-closure`；随后按 D2 显式双契约生产接线推进。
+
+## 2026-12-03 L2 本征谱介质与量纲契约
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/spectra/{atomic,cr,lines,coordinates,photon_energy}.py`。
+   - 修改 `tests/test_photon_energy_convention.py`、`tests/test_spectral_coordinates.py`、
+     `tests/test_spectra.py`。
+   - 更新 `docs/PHYSICS_MODELS.md`、`TASKS.md` 与本记录。
+   - 未修改桌面层、L1 公式、默认物理调用参数、数据文件或历史报告。
+2. **已实现的功能**
+   - `atomic_m1_spectrum` 与 `atomic_cr_spectrum` 新增 `wavelength_medium` 关键字；
+     显式 `air`/`vacuum` 请求按 Peck–Reeder 标准空气色散转换谱线中心。
+   - 线宽参数在显式模式下按所选网格坐标解释；真空/空气往返转换拒绝 185–1700 nm 外外推。
+   - 省略新参数时保留旧路径，表列中心直接放到数值网格；M1/CR 旧默认与显式 air 逐字节等价。
+   - 增加 Gaussian/Lorentz 有限窗解析面积验收，以及空气中心在真空网格上的转换验收。
+3. **执行的命令与真实结果**
+   - L2 目标测试：`35 passed`。
+   - L2 直接下游（预览、仪器预测、M1/M2 布居谱与后端审计）：`52 passed, 18 skipped`；
+     跳过项均为本机 source-bound 数据/模型未分发。
+   - `ruff check .`：通过；`mypy src`：393 个源文件无问题。
+   - 首次新增 Lorentz 验收因测试公式系数写错而失败，修正为 `Δatan/π` 后通过；
+     生产线型实现未改动。
+4. **对科学计算的影响**
+   - 默认物理路径与冻结产物数值不变；新增的是可显式选择的网格介质和单位边界。
+   - 标准空气色散模型只用于坐标转换，不构成 NIST 行选择、吸收系数或实验标定验证。
+5. **已知问题与未运行项**
+   - 未运行全库 pytest；未验证 Linux；未做历史冻结报告逐位复现。
+   - 现有生产调用仍省略 `wavelength_medium`，因此默认路径继续保留旧空气中心约定；
+     迁移到真空网格需要逐入口显式传参并做冻结基准对照。
+   - 未新增 L1 4s/mixing 入库 fixtures，NGFSRDW raw 缺失状态不变。
+6. **下一步建议**
+   - 审查并提交 `feat/l2-spectral-contracts`，由用户决定是否开 PR 或推送。
+   - 下一批补 L1 合规小 fixtures 与 `coverage_mode/missing_pairs`；不接桌面层。

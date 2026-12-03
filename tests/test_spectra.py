@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from math import atan, erf, pi, sqrt
+
 import numpy as np
 import pytest
 from scipy.constants import c, h
@@ -66,4 +68,22 @@ def test_intrinsic_spectrum_integrates_to_line_radiance() -> None:
         lorentz_hwhms_m=[0.0],
     )
     assert np.trapezoid(spectrum, wavelength) == pytest.approx(2.5, rel=1e-12)
+
+
+def test_gaussian_finite_window_matches_analytic_area() -> None:
+    sigma = 0.7
+    bound = 8.0 * sigma
+    wavelength = np.linspace(-bound, bound, 160_001)
+    profile = voigt_profile(wavelength, 0.0, sigma, 0.0)
+    expected = erf(bound / (sqrt(2.0) * sigma))
+    assert np.trapezoid(profile, wavelength) == pytest.approx(expected, rel=1e-12)
+
+
+def test_lorentzian_finite_window_matches_analytic_area() -> None:
+    gamma = 2.0
+    bound = 10.0 * gamma
+    wavelength = np.linspace(-bound, bound, 400_001)
+    profile = voigt_profile(wavelength, 0.0, 0.0, gamma)
+    expected = (atan(bound / gamma) - atan(-bound / gamma)) / pi
+    assert np.trapezoid(profile, wavelength) == pytest.approx(expected, rel=1e-9)
 

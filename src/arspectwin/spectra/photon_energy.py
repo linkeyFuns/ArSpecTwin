@@ -89,6 +89,13 @@ def air_to_vacuum_wavelength(
     raise ValueError("air-to-vacuum wavelength iteration did not converge")
 
 
+def vacuum_to_air_wavelength(vacuum_wavelength_m: ArrayLike) -> FloatArray:
+    """Convert vacuum wavelengths to standard-air wavelengths without extrapolation."""
+
+    vacuum = np.asarray(vacuum_wavelength_m, dtype=np.float64)
+    return np.asarray(vacuum / standard_air_refractive_index(vacuum), dtype=np.float64)
+
+
 def _level_gap_eV(snapshot: AtomicSnapshot, transition: Transition) -> float:
     levels = {level.level_id: level for level in snapshot.levels}
     try:
