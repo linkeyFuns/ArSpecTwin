@@ -8,7 +8,7 @@ import pytest
 from arspectwin.kinetics.temperature_node import assemble_temperature_node
 from arspectwin.kinetics.temperature_population_grid import assemble_temperature_network
 from arspectwin.kinetics.temperature_rate_bundle import select_rate_records
-from tests.test_temperature_population_grid import physical_inputs as physical_inputs
+from tests.test_l1_real_data import physical_inputs as physical_inputs
 
 pytestmark = pytest.mark.local_reports
 

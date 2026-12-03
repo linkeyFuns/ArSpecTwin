@@ -1,0 +1,40 @@
+schema_version: 1.0.0
+database: NGFSRDW database
+source_type: theoretical_RDW_electron_excitation_cross_sections
+permalink: https://www.lxcat.net/NGFSRDW
+local_retrieval_date: '2026-12-03'
+export_header_date: '2026-12-03'
+date_note: Current LXCat export; supersedes the expired 2026-10-21 cache URLs without claiming byte identity.
+policy_url: https://nl.lxcat.net/instructions/how_reference.php
+redistribution_allowed: false
+commercial_use_allowed: false
+human_review_granted: false
+review_status: unreviewed
+threshold_model_physically_validated: false
+metastable_reference: R. Srivastava, A. D. Stauffer and L. Sharma, Phys. Rev. A 74, 012715 (2006).
+resonance_reference: R. K. Gangwar, L. Sharma, R. Srivastava and A. D. Stauffer, J. Appl. Phys. 111, 053307 (2012).
+files:
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s5_20261203.txt
+    sha256: sha256:a605f191985f45d98326386db9f196573210be6693a3e03727bd4199f19f90cb
+    initial_state: 1s5
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12296
+    export_url: https://nl.lxcat.net/cache/6b110623c805a/Cross%20section.txt
+    selected_process_ids: [2526, 2533, 2532, 2529, 2531, 2525, 2528, 2530, 2527, 2524]
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s4_20261203.txt
+    sha256: sha256:640de87214a6f483b4e15aeec01f5feba655a18423cda0acdc8e3dce14ac3a37
+    initial_state: 1s4
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12297
+    export_url: https://nl.lxcat.net/cache/6b1106bc56adf/Cross%20section.txt
+    selected_process_ids: [2514, 2521, 2520, 2517, 2519, 2513, 2516, 2518, 2515, 2512]
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s2_20261203.txt
+    sha256: sha256:90178be4da21319bfa787f2811192680d8efe3ebf478d33bc5d3de9531fb8ff6
+    initial_state: 1s2
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12298
+    export_url: https://nl.lxcat.net/cache/6b1106e41d4b7/Cross%20section.txt
+    selected_process_ids: [2505, 2511, 2510, 2508, 9712, 2504, 2507, 2509, 2506, 2503]
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s3_20261203.txt
+    sha256: sha256:53c4921b1d89733486b480968e8b9a6fcabf08a6ed389eea1d2d61c3aa577c60
+    initial_state: 1s3
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12299
+    export_url: https://nl.lxcat.net/cache/6b1106ed7559f/Cross%20section.txt
+    selected_process_ids: [2486, 2492, 2489, 2491, 2485, 2488, 2490, 2487, 2484]

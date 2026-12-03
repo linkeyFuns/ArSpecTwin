@@ -11,6 +11,12 @@
 | 线型与积分 | Iλ = ∑ Iᵤₗ φλ，φλ 面积为 1，单位 m⁻¹。Gaussian FWHM = 2√(2 ln 2) σ，Lorentz FWHM = 2γ。 | σ 是标准差，γ 是 HWHM；Voigt 是两者的卷积。峰高随宽度变化，有限窗口的面积可能丢失。本征线型在仪器响应之前。 |
 | 通用仪器 | 相对响应乘源谱后做仪器线型作用，像素对谱密度积分，再乘曝光与有效转换系数，叠加暗计数。 | 当前是通用阵列假设。源谱密度、像素积分、期望计数、噪声实现及 ADC 数值分别保存。未来绝对光子计数需要收光通量及逐波长效率。 |
 
+2026-12-03 L1 闭合：本机按 NGFSRDW v0.2.0 清单重新导出并校验 4 组逐级截面和 3 组 4s
+混合截面，结合 Puech 基态参考速率，在 Te=2/4 eV、两种 onset policy 下重建
+14 ground + 34 stepwise + 6 mixing 配对，并装配 139 过程节点。真实数据测试检查来源哈希、
+严格覆盖、详细平衡和矩阵列守恒；原始 LXCat 数据仍禁止再分发/商用且未入库，哈希一致不代表
+科学审批或实验验证。历史温度报告逐位复现仍未执行。
+
 真空波长坐标满足 λ=c/ν，ω=2πν，波数 σ̃=1/λ，单位 m⁻¹。谱密度按绝对导数变换。Iν=Iλ λ²/c，Iω=Iν/(2π)，Iσ̃=Iλ λ²；若报告每 cm⁻¹，密度再乘 100。积分需同时变换坐标顺序和边界。分箱积分代表同一物理量，不能再乘一次密度 Jacobian。空气/真空转换涉及折射率及其色散，不能直接套用真空波长的密度导数。这些是后续统一转换的物理契约；真空坐标与谱密度因子的可执行契约与守恒测试见 [coordinates.py](../src/arspectwin/spectra/coordinates.py) 与 [test_spectral_coordinates.py](../tests/test_spectral_coordinates.py)，能量辐亮度与光子辐亮度换算也在同一实现中。默认正演路径尚未切换。 [NIST 光谱坐标](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0) · [NIST 谱线与分支](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy)
 
 ## 均匀介质传输

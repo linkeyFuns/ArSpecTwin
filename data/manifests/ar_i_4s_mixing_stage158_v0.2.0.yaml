@@ -1,0 +1,33 @@
+schema_version: 1.0.0
+database: NGFSRDW database
+source_type: theoretical_RDW_electron_4s_fine_structure_excitation
+permalink: https://www.lxcat.net/NGFSRDW
+local_retrieval_date: '2026-12-03'
+export_header_date: '2026-12-03'
+source_reference: R. K. Gangwar, L. Sharma, R. Srivastava and A. D. Stauffer, J. Appl. Phys. 111, 053307 (2012); as identified by NGFSRDW Ar group.
+policy_url: https://nl.lxcat.net/instructions/how_reference.php
+redistribution_allowed: false
+commercial_use_allowed: false
+human_review_granted: false
+review_status: unreviewed
+threshold_model_physically_validated: false
+duplicate_conflict_policy: explicit_keep_first_and_keep_last_sensitivity_not_source_correction
+files:
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s5_20261203.txt
+    sha256: sha256:2f519719f48a2de49b49d138738cf6a1b4730098a3a26cedab53c06a7beef10f
+    initial_state: 1s5
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12296
+    export_url: https://nl.lxcat.net/cache/6b11070a134af/Cross%20section.txt
+    selected_process_ids: [2536, 2534, 2535]
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s4_20261203.txt
+    sha256: sha256:dab0a0a49e62cb68b1607071c1ca28f689809ebb00e22c77fae270060a93de94
+    initial_state: 1s4
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12297
+    export_url: https://nl.lxcat.net/cache/6b11073413c47/Cross%20section.txt
+    selected_process_ids: [2522, 2523]
+  - path: data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s3_20261203.txt
+    sha256: sha256:e9d5f614c7af2bc5f6eba449b8021856ab19b7fe4d06627f90ba66f2c8227cd8
+    initial_state: 1s3
+    selection_url: https://nl.lxcat.net/data/preselect.php?t=cs&d=17&a=1&b=12299
+    export_url: https://nl.lxcat.net/cache/6b11074318202/Cross%20section.txt
+    selected_process_ids: [2493]

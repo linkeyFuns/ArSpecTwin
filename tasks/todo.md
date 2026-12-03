@@ -264,3 +264,33 @@
 伪造空 `missing_pairs` 后装配不完整网络。已新增 `coverage_basis` 与期望逐级清单，
 节点装配按原子清单重算并核对缺失对；strict 明确拒绝 `expected_stepwise_pairs`。
 新增伪造报告拒绝测试后，无产物依赖 L1 回归为 `46 passed`，全库 Ruff/mypy 通过。
+
+## 2026-12-03 L1 真实数据闭合
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 新增 `data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml`、
+     `data/manifests/ar_i_4s_mixing_stage158_v0.2.0.yaml`。
+   - 新增 `tests/test_l1_real_data.py`；修改 `tests/test_temperature_node.py`、
+     `docs/PHYSICS_MODELS.md`、`TASKS.md` 与本记录。
+   - NGFSRDW 原始文件仅恢复到本机 `data/raw/ngfsrdw_20261203/`，不入库。
+2. **已实现的功能**
+   - 通过当前 LXCat 会话重新导出 4 组逐级截面和 3 组 4s 混合截面，记录新 SHA-256；
+     旧 v0.1.0 清单保留，不伪称字节身份不变。
+   - 真实数据 fixture 校验清单/文件哈希、权利限制、34/6 支持通道、Te=2/4 详细平衡，
+     并装配 139 过程节点、检查矩阵列守恒。
+   - 温度节点测试改用当前真实数据 fixture，不再依赖缺失的历史 `rates.json`。
+3. **执行的命令与真实结果**
+   - L1 闭合回归（real data、temperature node、4s mixing、NGFSRDW stepwise、source audit、
+     temperature bundle、coverage）：`80 passed`。
+   - `ruff check .`、`mypy src`（393 文件）、`git diff --check` 通过。
+   - 本机重建 `candidate-atomic.yaml` 与 Puech `reference-rates.json` 成功；均为忽略的科研产物。
+4. **对科学计算的影响**
+   - 当前约化 CR 的 14/34/6→139 过程速率链已用真实截面闭合；未改公式、积分器或默认阈值。
+   - LXCat 仍禁止再分发/商用且未人审；通过测试不等于物理精度或实验验证。
+5. **已知问题与未运行项**
+   - 未运行 Linux、全库 pytest、历史冻结温度报告逐位复现或高级模型审查。
+   - 真实数据只在本机可用；新克隆仍需按清单重新获取，且不得把 raw 文件提交入库。
+6. **下一步建议**
+   - 用户决定是否提交/推送 L1 分支；随后按计划进入高级模型审查。

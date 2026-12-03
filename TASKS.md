@@ -40,7 +40,7 @@
 | B3 | 隔离依赖本地 `reports/`、`data/raw/`、`data/processed/` 与准备环境的测试 | 已完成（2026-12-02 本机验证） | 新增 5 个 marker 与 `tests/conftest.py`，45 个测试文件按需标记；最终过滤全量 2788 passed / 2 failed / 39 skipped / 330 deselected。2 个 Windows 并发偶发项单独复跑通过，详见 `tasks/todo.md` |
 | B4 | 候选 BSR 截面的物理兼容性（C751） | 阻塞 | 能量差异已追溯，适用性未解决，不得强行接入 |
 | B5 | 科研产物清单内嵌绝对路径（1,713 个文件），导致换机器后约 6 个用例失败 | 待决策（2026-12-02 新产物仍确认路径绑定） | 修复涉及证据身份语义，两条路径见 `docs/BASELINE_20261202.md` §5.2，需批准 |
-| B6 | L1 合规合成 fixtures 与覆盖契约 | 已完成（2026-12-03，`feat/l1-coverage-contract`；strict 保持 14/34/6，report_missing 显式返回缺失对） |
+| B6 | L1 速率/布居闭合 | 已完成（2026-12-03，`feat/l1-coverage-contract`；NGFSRDW v0.2.0 真实数据本机对账，14/34/6→139 过程节点验收通过） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
 
