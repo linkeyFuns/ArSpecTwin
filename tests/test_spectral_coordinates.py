@@ -4,9 +4,11 @@ import numpy as np
 import pytest
 from scipy.constants import c, h
 
+from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra.coordinates import (
     SpectralDensityUnit,
     convert_spectral_density,
+    convert_wavelength_medium,
     energy_radiance_to_photon_radiance,
     integrate_spectral_density,
     photon_radiance_to_energy_radiance,
@@ -98,6 +100,22 @@ def test_descending_axis_is_sorted_for_integration() -> None:
     assert integrate_spectral_density(wavelength, density) == pytest.approx(3.0 * 200e-9)
     with pytest.raises(ValueError, match="two samples"):
         integrate_spectral_density(wavelength[:1], density[:1])
+
+
+def test_wavelength_medium_conversion_is_explicit_and_reversible() -> None:
+    vacuum = np.array([300e-9, 800e-9, 1600e-9])
+    air = convert_wavelength_medium(
+        vacuum, source=WavelengthMedium.VACUUM, target=WavelengthMedium.AIR
+    )
+    recovered = convert_wavelength_medium(
+        air, source=WavelengthMedium.AIR, target=WavelengthMedium.VACUUM
+    )
+    np.testing.assert_allclose(recovered, vacuum, rtol=1e-14, atol=0.0)
+    np.testing.assert_array_equal(
+        convert_wavelength_medium(vacuum, source="vacuum", target="vacuum"), vacuum
+    )
+    with pytest.raises(ValueError):
+        convert_wavelength_medium(vacuum, source="unknown", target="vacuum")
 
 
 def test_invalid_inputs_are_rejected() -> None:

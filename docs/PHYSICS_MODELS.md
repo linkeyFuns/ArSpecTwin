@@ -13,6 +13,8 @@
 
 真空波长坐标满足 λ=c/ν，ω=2πν，波数 σ̃=1/λ，单位 m⁻¹。谱密度按绝对导数变换。Iν=Iλ λ²/c，Iω=Iν/(2π)，Iσ̃=Iλ λ²；若报告每 cm⁻¹，密度再乘 100。积分需同时变换坐标顺序和边界。分箱积分代表同一物理量，不能再乘一次密度 Jacobian。空气/真空转换涉及折射率及其色散，不能直接套用真空波长的密度导数。这些是后续统一转换的物理契约；真空坐标与谱密度因子的可执行契约与守恒测试见 [coordinates.py](../src/arspectwin/spectra/coordinates.py) 与 [test_spectral_coordinates.py](../tests/test_spectral_coordinates.py)，能量辐亮度与光子辐亮度换算也在同一实现中。默认正演路径尚未切换。 [NIST 光谱坐标](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0) · [NIST 谱线与分支](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy)
 
+2026-12-03 L2 契约：`atomic_m1_spectrum` 与 `atomic_cr_spectrum` 新增 `wavelength_medium` 关键字。显式传入 `air` 或 `vacuum` 时，谱线中心按 Peck–Reeder 标准空气色散转换到该网格，线宽参数也按该网格坐标解释；转换仅在 185–1700 nm 范围内进行，不外推。省略该参数仍保留旧路径：表列中心直接放到数值网格上，用于冻结产物复现。新的真空坐标代码应显式传入 `wavelength_medium="vacuum"`，不得把省略参数产生的空气中心谱密度直接交给真空密度 Jacobian。光子能量约定与网格介质仍是两个独立选择。
+
 ## 均匀介质传输
 
 沿一条视线、在每个固定光谱坐标上，dI/ds = j − κI。λ 坐标下 jλ 的单位为 W m⁻³ sr⁻¹ m⁻¹，κλ 为 m⁻¹。令 Iₜₕᵢₙ = jL、τ=κL，解析解为 Iₒᵤₜ = Iᵢₙ exp(−τ) + Iₜₕᵢₙ [−expm1(−τ)/τ]，方括号在 τ=0 时取 1。输出可直接接现有仪器模拟输入。当前算子适用于发射及非负吸收、沿路径均匀、无散射和频率重分布。τ 需要由外部物理或受控假设给出；程序还没有从 Ar 布居和吸收线参数统一生成 τ。CR 外给逃逸因子表示过程速率修正，不能代作这里的 τ。 [实现](../src/arspectwin/spectra/transfer.py) · [传输解析解](https://crossfield.ku.edu/8901_2019A/readings/RybickiLightman_chap1.pdf#page=7)

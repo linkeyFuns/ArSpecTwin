@@ -9,7 +9,11 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from arspectwin.schemas import AtomicSnapshot, Transition, WavelengthMedium
-from arspectwin.spectra.lines import intrinsic_spectrum, line_radiance
+from arspectwin.spectra.lines import (
+    intrinsic_spectrum,
+    line_centers_for_medium,
+    line_radiance,
+)
 from arspectwin.spectra.photon_energy import (
     LEGACY_PHOTON_ENERGY_CONVENTION,
     PhotonEnergyConvention,
@@ -41,11 +45,14 @@ def atomic_cr_spectrum(
     gaussian_sigma_m: ArrayLike | float,
     lorentz_hwhm_m: ArrayLike | float,
     photon_energy_convention: PhotonEnergyConvention | str = LEGACY_PHOTON_ENERGY_CONVENTION,
+    wavelength_medium: WavelengthMedium | str | None = None,
 ) -> AtomicCRSpectrum:
     """Convert level volume densities to an optically thin line-of-sight spectrum.
 
     ``photon_energy_convention`` defaults to the legacy ``h c / lambda`` of the tabulated
     centre; ``level_energy_difference`` uses the upper-minus-lower level energy.
+    ``wavelength_medium`` declares the grid and width coordinate. ``None`` preserves the
+    legacy tabulated-centre path; explicit air/vacuum requests convert line centres.
     """
 
     convention = PhotonEnergyConvention(photon_energy_convention)
@@ -73,7 +80,7 @@ def atomic_cr_spectrum(
     line_population_m3 = np.array(
         [population_lookup[transition.upper_level_id] for transition in transitions]
     )
-    centers = np.array([transition.wavelength_nm * 1e-9 for transition in transitions])
+    centers, grid_medium = line_centers_for_medium(transitions, wavelength_medium)
     a_values = np.array([transition.einstein_a_s for transition in transitions])
     if convention is PhotonEnergyConvention.TABULATED_WAVELENGTH:
         radiance = line_radiance(
@@ -98,6 +105,6 @@ def atomic_cr_spectrum(
         upper_population_m3=upper_population,
         transition_ids=tuple(transition.transition_id for transition in transitions),
         integrated_line_radiance_W_m2_sr=radiance,
-        wavelength_medium=next(iter(media)),
+        wavelength_medium=grid_medium,
         photon_energy_convention=convention,
     )

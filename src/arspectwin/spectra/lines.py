@@ -7,10 +7,15 @@ temperature.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.constants import c, h
 from scipy.special import wofz
+
+from arspectwin.schemas import Transition, WavelengthMedium
+from arspectwin.spectra.coordinates import convert_wavelength_medium
 
 FloatArray = NDArray[np.float64]
 
@@ -20,6 +25,26 @@ def _as_float_array(value: ArrayLike, *, name: str) -> FloatArray:
     if not np.all(np.isfinite(array)):
         raise ValueError(f"{name} must contain only finite values")
     return array
+
+
+def line_centers_for_medium(
+    transitions: Sequence[Transition],
+    wavelength_medium: WavelengthMedium | str | None = None,
+) -> tuple[FloatArray, WavelengthMedium]:
+    """Return line centres on the requested grid; ``None`` preserves legacy tabulation."""
+
+    if not transitions:
+        raise ValueError("at least one transition is required")
+    media = {transition.wavelength_medium for transition in transitions}
+    if len(media) != 1:
+        raise ValueError("selected transitions must use one wavelength-medium convention")
+    source_medium = next(iter(media))
+    centers = np.array([transition.wavelength_nm * 1e-9 for transition in transitions])
+    if wavelength_medium is None:
+        return np.asarray(centers, dtype=np.float64), source_medium
+    target_medium = WavelengthMedium(wavelength_medium)
+    converted = convert_wavelength_medium(centers, source=source_medium, target=target_medium)
+    return converted, target_medium
 
 
 def line_radiance(

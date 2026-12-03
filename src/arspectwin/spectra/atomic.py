@@ -9,7 +9,12 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from arspectwin.schemas import AtomicSnapshot, Transition, WavelengthMedium
-from arspectwin.spectra.lines import boltzmann_population, intrinsic_spectrum, line_radiance
+from arspectwin.spectra.lines import (
+    boltzmann_population,
+    intrinsic_spectrum,
+    line_centers_for_medium,
+    line_radiance,
+)
 from arspectwin.spectra.photon_energy import (
     LEGACY_PHOTON_ENERGY_CONVENTION,
     PhotonEnergyConvention,
@@ -164,8 +169,14 @@ def atomic_m1_spectrum(
     gaussian_sigma_m: ArrayLike | float,
     lorentz_hwhm_m: ArrayLike | float,
     photon_energy_convention: PhotonEnergyConvention | str = LEGACY_PHOTON_ENERGY_CONVENTION,
+    wavelength_medium: WavelengthMedium | str | None = None,
 ) -> AtomicM1Spectrum:
-    """Build an effective Boltzmann spectrum without double-counting shared upper levels."""
+    """Build an effective Boltzmann spectrum without double-counting shared upper levels.
+
+    ``wavelength_medium`` declares the coordinate of ``wavelength_m`` and the supplied line
+    widths. ``None`` preserves the legacy path that places tabulated centres directly on the
+    grid; explicit air/vacuum requests convert centres with standard-air dispersion.
+    """
 
     lines = atomic_m1_line_radiance(
         snapshot,
@@ -174,7 +185,7 @@ def atomic_m1_spectrum(
         excitation_temperature_eV=excitation_temperature_eV,
         photon_energy_convention=photon_energy_convention,
     )
-    centers = np.array([transition.wavelength_nm * 1e-9 for transition in transitions])
+    centers, grid_medium = line_centers_for_medium(transitions, wavelength_medium)
     sigma = np.broadcast_to(np.asarray(gaussian_sigma_m, dtype=np.float64), centers.shape)
     gamma = np.broadcast_to(np.asarray(lorentz_hwhm_m, dtype=np.float64), centers.shape)
     wavelength = np.asarray(wavelength_m, dtype=np.float64)
@@ -192,6 +203,6 @@ def atomic_m1_spectrum(
         upper_relative_population=lines.upper_relative_population,
         transition_ids=lines.transition_ids,
         integrated_line_radiance_W_m2_sr=lines.integrated_line_radiance_W_m2_sr,
-        wavelength_medium=lines.wavelength_medium,
+        wavelength_medium=grid_medium,
         photon_energy_convention=lines.photon_energy_convention,
     )

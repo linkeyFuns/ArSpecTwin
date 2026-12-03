@@ -12,6 +12,12 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.constants import c, h
 
+from arspectwin.schemas import WavelengthMedium
+from arspectwin.spectra.photon_energy import (
+    air_to_vacuum_wavelength,
+    vacuum_to_air_wavelength,
+)
+
 FloatArray = NDArray[np.float64]
 _C = float(c)
 _H = float(h)
@@ -75,6 +81,26 @@ def _coordinate(wavelength_m: FloatArray, unit: SpectralDensityUnit) -> FloatArr
     if unit is SpectralDensityUnit.PER_CENTIMETRE_WAVENUMBER:
         return 1e-2 / wavelength
     raise ValueError(f"unsupported coordinate unit: {unit}")
+
+
+def convert_wavelength_medium(
+    wavelength_m: ArrayLike,
+    *,
+    source: WavelengthMedium | str,
+    target: WavelengthMedium | str,
+) -> FloatArray:
+    """Convert wavelength coordinates with the standard-air dispersion model."""
+
+    source_medium = WavelengthMedium(source)
+    target_medium = WavelengthMedium(target)
+    wavelength = np.asarray(wavelength_m, dtype=np.float64)
+    if not np.all(np.isfinite(wavelength)) or np.any(wavelength <= 0.0):
+        raise ValueError("wavelengths must be finite and positive")
+    if source_medium is target_medium:
+        return np.asarray(wavelength, dtype=np.float64)
+    if source_medium is WavelengthMedium.AIR:
+        return air_to_vacuum_wavelength(wavelength)
+    return vacuum_to_air_wavelength(wavelength)
 
 
 def convert_spectral_density(
