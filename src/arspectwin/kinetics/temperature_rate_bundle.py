@@ -7,6 +7,7 @@ source bytes and atomic bindings before calling these helpers.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
@@ -26,6 +27,7 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
 )
 from arspectwin.kinetics.stepwise_4s4p import (
     StepwiseExcitationCoefficient,
+    stepwise_pair_inventory,
     validate_stepwise_coefficients,
 )
 from arspectwin.schemas import AtomicSnapshot, StrictModel
@@ -48,6 +50,16 @@ class PairedRate(StrictModel):
     excitation_m3_s: Positive
     deexcitation_m3_s: Positive
     origin: Literal["saved_fine", "direct_average"]
+
+
+CoverageMode = Literal["strict", "report_missing"]
+
+
+@dataclass(frozen=True)
+class MissingPair:
+    family: Literal["ground", "stepwise", "mixing"]
+    lower_level_id: str
+    upper_level_id: str
 
 
 def _temperature(value: float) -> None:
@@ -175,6 +187,8 @@ class TemperatureRateSelection:
     ground: tuple[GroundExcitationCoefficient, ...]
     stepwise: tuple[StepwiseExcitationCoefficient, ...]
     mixing: tuple[MixingCoefficient, ...]
+    coverage_mode: CoverageMode = "strict"
+    missing_pairs: tuple[MissingPair, ...] = ()
 
 
 def select_rate_records(
@@ -183,31 +197,45 @@ def select_rate_records(
     temperature_eV: float,
     *,
     onset_policy: OnsetPolicy,
+    coverage_mode: CoverageMode = "strict",
+    expected_stepwise_pairs: Sequence[tuple[str, str]] | None = None,
 ) -> TemperatureRateSelection:
-    """Select exact Te/onset and validate all54 paired coefficients; no ne scaling.
+    """Select exact Te/onset and validate paired coefficients; no ne scaling.
 
-    Source identity must also be checked by the artifact loader. The numerical
-    contract is14 ground +34 declared stepwise +6 complete4s mixing pairs.
+    ``strict`` preserves the frozen 14 ground + 34 declared stepwise + 6 mixing
+    contract. ``report_missing`` accepts declared subsets and reports absent
+    physical pairs without filling them. Stepwise coverage defaults to the full
+    4s/4p inventory unless an explicit declared inventory is supplied.
     """
     _temperature(temperature_eV)
     if onset_policy not in ("zero_onset", "clipped_table"):
         raise ValueError("explicit supported onset required")
+    if coverage_mode not in ("strict", "report_missing"):
+        raise ValueError("coverage_mode must be strict or report_missing")
     selected = [
         PairedRate.model_validate(r.model_dump())
         for r in records
         if r.electron_temperature_eV == temperature_eV
         and r.onset_policy in ("shared_ground", onset_policy)
     ]
+    process_ids = [r.process_id for r in selected]
+    pair_keys = [(r.family, r.lower_level_id, r.upper_level_id) for r in selected]
+    if len(process_ids) != len(set(process_ids)) or len(pair_keys) != len(set(pair_keys)):
+        raise ValueError("duplicate process identifier or state pair")
     by_family = {
         family: [r for r in selected if r.family == family]
         for family in ("ground", "stepwise", "mixing")
     }
-    if [len(by_family[f]) for f in by_family] != [14, 34, 6] or len(
-        {r.process_id for r in selected}
-    ) != 54:
+    if coverage_mode == "strict" and (
+        [len(by_family[f]) for f in by_family] != [14, 34, 6]
+        or len(selected) != 54
+    ):
         raise ValueError("exact temperature/onset and unique14/34/6 pair inventory required")
     levels = {level.level_id: level for level in atomic.levels}
-    if {r.upper_level_id for r in by_family["ground"]} != set(levels):
+    ground_targets = {r.upper_level_id for r in by_family["ground"]}
+    if not ground_targets <= set(levels):
+        raise ValueError("unknown upper level")
+    if coverage_mode == "strict" and ground_targets != set(levels):
         raise ValueError("complete ground target inventory required")
     for r in selected:
         if r.upper_level_id not in levels:
@@ -259,7 +287,12 @@ def select_rate_records(
         )
         for r in by_family["stepwise"]
     )
-    validate_stepwise_coefficients(atomic, stepwise, coverage_mode="declared_subset")
+    if stepwise:
+        validate_stepwise_coefficients(atomic, stepwise, coverage_mode="declared_subset")
+    elif coverage_mode == "report_missing":
+        stepwise_pair_inventory(atomic)
+    else:
+        raise ValueError("nonempty explicitly subset/complete stepwise input required")
     mixing = tuple(
         MixingCoefficient(
             r.process_id, r.lower_level_id, r.upper_level_id, r.atomic_gap_eV, r.excitation_m3_s
@@ -267,9 +300,49 @@ def select_rate_records(
         for r in by_family["mixing"]
     )
     fours = [level for level in atomic.levels if ".4s" in (level.configuration or "")]
-    expected_pairs = {
+    expected_mixing = {
         (lo.level_id, hi.level_id) for lo in fours for hi in fours if lo.energy_eV < hi.energy_eV
     }
-    if len(fours) != 4 or {(r.lower_level_id, r.upper_level_id) for r in mixing} != expected_pairs:
+    mixing_pairs = {(r.lower_level_id, r.upper_level_id) for r in mixing}
+    if len(fours) != 4 or not mixing_pairs <= expected_mixing:
         raise ValueError("complete six4s mixing pairs required")
-    return TemperatureRateSelection(temperature_eV, onset_policy, ground, stepwise, mixing)
+    if coverage_mode == "strict" and mixing_pairs != expected_mixing:
+        raise ValueError("complete six4s mixing pairs required")
+    if coverage_mode == "strict":
+        missing_pairs: tuple[MissingPair, ...] = ()
+    else:
+        if expected_stepwise_pairs is None:
+            expected_stepwise = tuple(stepwise_pair_inventory(atomic))
+        else:
+            expected_stepwise = tuple(expected_stepwise_pairs)
+            if len(expected_stepwise) != len(set(expected_stepwise)):
+                raise ValueError("declared stepwise inventory contains duplicate state pairs")
+            inventory = set(stepwise_pair_inventory(atomic))
+            if not set(expected_stepwise) <= inventory:
+                raise ValueError("declared stepwise inventory contains unknown state pairs")
+        selected_stepwise = {(r.lower_level_id, r.upper_level_id) for r in stepwise}
+        missing: list[MissingPair] = [
+            MissingPair("ground", "ar-i-ground", level_id)
+            for level_id in levels
+            if level_id not in ground_targets
+        ]
+        missing.extend(
+            MissingPair("stepwise", lower, upper)
+            for lower, upper in expected_stepwise
+            if (lower, upper) not in selected_stepwise
+        )
+        missing.extend(
+            MissingPair("mixing", lower, upper)
+            for lower, upper in sorted(expected_mixing)
+            if (lower, upper) not in mixing_pairs
+        )
+        missing_pairs = tuple(missing)
+    return TemperatureRateSelection(
+        temperature_eV,
+        onset_policy,
+        ground,
+        stepwise,
+        mixing,
+        coverage_mode,
+        missing_pairs,
+    )

@@ -225,3 +225,37 @@
    - 哈希一致不等于来源许可或科学批准；NIST 仍 unknown，LXCat 禁止再分发。
 6. **下一步建议**
    - 进入 L2 本征谱/量纲一致性；再补 4s/mixing 合规 fixtures 进入 L1。
+
+## 2026-12-03 L1 合规合成 fixtures 与覆盖契约
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/kinetics/temperature_rate_bundle.py`、
+     `src/arspectwin/kinetics/temperature_node.py`。
+   - 新增 `tests/test_l1_coverage.py`；更新 `TASKS.md` 与本记录。
+   - 未修改物理公式、速率积分、真实数据、默认严格入口、桌面层或历史报告。
+2. **已实现的功能**
+   - `select_rate_records` 新增 `coverage_mode`：默认 `strict` 保持 14/34/6 冻结契约；
+     `report_missing` 接受声明子集并返回 `MissingPair`，不补零、不外推。
+   - `expected_stepwise_pairs` 可显式声明 34 通道清单；省略时按完整 4s/4p 物理清单报告缺失。
+   - 新增 `assemble_temperature_node_with_coverage`，保留网络、覆盖模式和缺失对；
+     旧 `assemble_temperature_node` 仍只接受 strict 139 过程选择。
+   - 合成夹具覆盖 14 个激发态、29 条辐射支路、2 条共振支路、34 条逐级和 6 条混合配对。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_l1_coverage.py -q`：`10 passed`。
+   - 无本机产物依赖的 L1 回归（kinetics、stepwise、新覆盖测试）：`44 passed`。
+   - 扩大回归（4s/mixing、source audit、temperature bundle/node）：`45 passed, 39 failed, 9 errors`；
+     失败/error 均为缺失 `reports/m2_radiative_coverage_*`、`reference-rates.json` 或 NGFSRDW raw，
+     未发现 AssertionError/ValidationError 代码回归。
+   - `ruff check .`、`mypy src`（393 文件）、`git diff --check` 通过。
+4. **对科学计算的影响**
+   - 默认 strict 路径、139 过程护栏、详细平衡和速率数值不变；新增的是覆盖报告与显式子集装配。
+   - 合成 fixtures 只验证软件契约，不是真实氩数据、来源验证或物理闭合证据。
+5. **已知问题与未运行项**
+   - 真实 4s/mixing fixtures 仍受来源与许可阻塞；NGFSRDW raw 缺失状态不变。
+   - 未运行全库 pytest、Linux、历史冻结报告复现或高级模型审查。
+   - `report_missing` 模式下 ground 缺失仍拒绝装配网络，但选择层会明确报告缺失 ground 对。
+6. **下一步建议**
+   - 对固定提交做独立审查；用户决定是否开 PR 或推送。
+   - 后续进入 L3 显式 τ 契约，不接桌面层，不把测试原型提升为生产传输。
