@@ -732,3 +732,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未运行真实硬件、真实实验拟合、Linux 全量或正式高级模型复审。
 6. **下一步建议**
    - 提交 F01–F04 修复，交由独立复审再次确认，通过后快进集成。
+
+## 2026-12-04 全栈阶段 0：FastAPI+React 骨架与最小闭环
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 04:40:20 +08:00。分支 `feat/software-closure`（F01–F04 已快进集成并推送）。
+
+1. **实际修改的文件**
+   - `AGENTS.md`（放宽 Web 约束 + 新增 §12 全栈层）、`pyproject.toml`（新增 `web` 可选依赖组）。
+   - 新增 `backend/`（FastAPI：`main.py`、`schemas.py`、`routers/spectrum.py`）。
+   - 新增 `frontend/`（React 19 + TS + Vite 8 + Tailwind 4：`src/App.tsx` 等）。
+2. **已实现的功能**
+   - 后端 FastAPI：`/api/health` 健康检查 + `/api/spectrum/preview` 合成单线正演（薄包装 `src/arspectwin`）。
+   - 前端：ArSpecTwin 工作台页面，参数表单 + 原生 SVG 光谱图（源 vs 出射），Vite 代理 `/api` 到 8000。
+   - 核心计算库 `src/arspectwin` 未改动，物理/哈希/身份体系不变。
+3. **执行的命令与真实结果**
+   - 后端 `preview` 逻辑：τ=0.2 时透射保留率 0.906346，synthetic_test_only=True。
+   - `curl /api/health` 与 `/api/spectrum/preview`（直接 + 经前端代理）均返回正确 JSON。
+   - 前端 `npm run build`（tsc + vite）通过；`ruff check backend/` 通过。
+   - 提交 `907b229`。
+4. **对科学计算的影响**
+   - 无。仅新增 REST 薄包装与前端展示层，未改任何数值算法。
+5. **已知问题与未运行项**
+   - React 实际为 19（脚手架最新），非最初表述的 18；如需降级再处理。
+   - 未做：后端 mypy 纳入、前端单元测试、生产托管（FastAPI 托管 dist）、D6 能力 Web 化。
+6. **下一步建议**
+   - 阶段 1：D6 能力 Web 化（RunSpec 运行/验证/便携备份恢复的 REST + 前端界面）。
+   - 阶段 2：光谱/扫描/拟合可视化；阶段 3：M1/M2 门户整合。
