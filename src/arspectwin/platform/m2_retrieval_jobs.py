@@ -107,6 +107,8 @@ class M2RetrievalJobs:
         apertures: Path | None = None,
         runner: Callable[[Path, Path, Path, Path], None] = run_retrieval,
     ):
+        if reports_root is not None:
+            no_links(reports_root.absolute())
         root = None if reports_root is None else reports_root.resolve()
         library_path = library or (LIBRARY if root is None else root / LIBRARY_RELATIVE)
         apertures_path = apertures or (APERTURES if root is None else root / APERTURES_RELATIVE)

@@ -108,6 +108,18 @@ def test_reports_root_missing_artifacts_has_explicit_reason(tmp_path):
         M2RetrievalJobs(tmp_path / "jobs", reports_root=tmp_path / "missing-reports")
 
 
+def test_reports_root_rejects_symlink_or_junction(tmp_path):
+    target = tmp_path / "target"
+    target.mkdir()
+    link = tmp_path / "linked-reports"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError:
+        pytest.skip("current account cannot create symbolic links")
+    with pytest.raises(ValueError, match="symlink/junction"):
+        M2RetrievalJobs(tmp_path / "jobs", reports_root=link)
+
+
 @pytest.mark.parametrize(
     "values",
     [

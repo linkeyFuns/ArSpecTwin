@@ -455,3 +455,8 @@ summary→artifact 全链路测试。M3 验收现为 `55 passed`，`ruff check .
 6. **下一步建议**
    - 对固定提交做独立审查；用户决定是否开 PR 或推送。
    - 后续按入口逐个参数化 reports_root，不一次性重写平台层。
+
+独立审查补充（固定提交 `3f46cf0`）：发现 reports root 在非链接检查前被 resolve，符号链接/junction
+可能绕过约束。已改为先 `absolute()` + `no_links()` 再 `resolve()`，并补链接根拒绝测试。
+Windows 当前账户无符号链接权限，该用例跳过；L6 回归为 `22 passed, 1 skipped`，
+`ruff check .`、`mypy src`、`git diff --check` 通过。
