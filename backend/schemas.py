@@ -62,7 +62,10 @@ class RunResultResponse(BaseModel):
     emergent_spectral_radiance: list[float]
     optical_depth: list[float]
     scan_center_nm: list[float]
+    scan_time_bins_s: list[float]
+    scan_trigger_times_s: list[float]
     scan_counts: list[list[list[list[float]]]]
+    scan_expected_counts: list[list[list[list[float]]]]
     scan_accumulated_counts: list[list[list[float]]]
     forward_audit: dict[str, float | None]
 
@@ -94,3 +97,44 @@ class RunRestoreResult(BaseModel):
     status: str
     reason_code: str | None
     restored: str | None
+
+
+class LineFitRequest(BaseModel):
+    """Fit line centre and width against a synthetic observed spectrum."""
+
+    line_center_nm: float = Field(default=750.0, gt=100.0, lt=2000.0)
+    line_sigma_pm: float = Field(default=150.0, gt=0.0)
+    amplitude: float = Field(default=1e-3, gt=0.0)
+    tau_scale: float = Field(default=0.2, ge=0.0)
+    noise_scale: float = Field(default=0.05, ge=0.0, le=1.0)
+    initial_center_nm: float = Field(default=752.0, gt=100.0, lt=2000.0)
+    initial_sigma_pm: float = Field(default=180.0, gt=0.0)
+    max_evaluations: int = Field(default=200, ge=1, le=10000)
+    sample_count: int = Field(default=201, ge=51, le=10001)
+
+
+class LineFitAttempt(BaseModel):
+    """One bounded-fit start attempt."""
+
+    start_index: int
+    status: str
+    evaluations: int | None
+    objective: float | None
+    message: str
+
+
+class LineFitResponse(BaseModel):
+    """Fit outcome plus observed and fitted curves for plotting."""
+
+    status: str
+    reason_code: str | None
+    true_center_nm: float
+    true_sigma_pm: float
+    fitted_center_nm: float | None
+    fitted_sigma_pm: float | None
+    objective: float | None
+    evaluations: int
+    attempts: list[LineFitAttempt]
+    wavelength_nm: list[float]
+    observed: list[float]
+    fitted: list[float]

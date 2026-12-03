@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { SpectrumPreview } from './components/SpectrumPreview'
 import { SyntheticRun } from './components/SyntheticRun'
+import { LineFit } from './components/LineFit'
 
-type Tab = 'preview' | 'run'
+type Tab = 'preview' | 'run' | 'fit'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -43,12 +44,15 @@ function App() {
             <button type="button" className={tabClass(tab === 'run')} onClick={() => setTab('run')}>
               合成运行
             </button>
+            <button type="button" className={tabClass(tab === 'fit')} onClick={() => setTab('fit')}>
+              谱线拟合
+            </button>
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl px-6 py-6">
-        {tab === 'preview' ? <SpectrumPreview /> : <SyntheticRun />}
+        {tab === 'preview' ? <SpectrumPreview /> : tab === 'run' ? <SyntheticRun /> : <LineFit />}
       </main>
     </div>
   )

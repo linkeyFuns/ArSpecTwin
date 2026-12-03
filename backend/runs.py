@@ -114,7 +114,10 @@ def execute(request: SyntheticRunRequest) -> RunResultResponse:
             emergent_spectral_radiance=arrays["emergent_spectral_radiance"].tolist(),
             optical_depth=arrays["optical_depth"].tolist(),
             scan_center_nm=(arrays["scan_centers_m"] * 1e9).tolist(),
+            scan_time_bins_s=arrays["scan_time_bins_s"].tolist(),
+            scan_trigger_times_s=arrays["scan_trigger_times_s"].tolist(),
             scan_counts=arrays["scan_counts"].tolist(),
+            scan_expected_counts=arrays["scan_expected_counts"].tolist(),
             scan_accumulated_counts=arrays["scan_accumulated_counts"].tolist(),
             forward_audit=result.get("forward", {}),
         )
@@ -132,7 +135,10 @@ def execute(request: SyntheticRunRequest) -> RunResultResponse:
             emergent_spectral_radiance=[],
             optical_depth=[],
             scan_center_nm=[],
+            scan_time_bins_s=[],
+            scan_trigger_times_s=[],
             scan_counts=[],
+            scan_expected_counts=[],
             scan_accumulated_counts=[],
             forward_audit={},
         )

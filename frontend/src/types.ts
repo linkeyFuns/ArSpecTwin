@@ -38,7 +38,10 @@ export interface RunResultResponse {
   emergent_spectral_radiance: number[]
   optical_depth: number[]
   scan_center_nm: number[]
+  scan_time_bins_s: number[]
+  scan_trigger_times_s: number[]
   scan_counts: number[][][][]
+  scan_expected_counts: number[][][][]
   scan_accumulated_counts: number[][][]
   forward_audit: Record<string, number | null>
 }
@@ -64,4 +67,39 @@ export interface RunRestoreResult {
   status: string
   reason_code: string | null
   restored: string | null
+}
+
+export interface LineFitRequest {
+  line_center_nm: number
+  line_sigma_pm: number
+  amplitude: number
+  tau_scale: number
+  noise_scale: number
+  initial_center_nm: number
+  initial_sigma_pm: number
+  max_evaluations: number
+  sample_count: number
+}
+
+export interface LineFitAttempt {
+  start_index: number
+  status: string
+  evaluations: number | null
+  objective: number | null
+  message: string
+}
+
+export interface LineFitResponse {
+  status: string
+  reason_code: string | null
+  true_center_nm: number
+  true_sigma_pm: number
+  fitted_center_nm: number | null
+  fitted_sigma_pm: number | null
+  objective: number | null
+  evaluations: number
+  attempts: LineFitAttempt[]
+  wavelength_nm: number[]
+  observed: number[]
+  fitted: number[]
 }

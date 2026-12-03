@@ -7,6 +7,7 @@ import type {
   SyntheticRunRequest,
 } from '../types'
 import { SpectrumChart } from './SpectrumChart'
+import { ScanHeatmap } from './ScanHeatmap'
 
 const DEFAULTS: SyntheticRunRequest = {
   seed: 0,
@@ -99,6 +100,16 @@ export function SyntheticRun() {
     ? [form.repeat_count, form.trigger_count, form.time_bin_count, form.scan_center_count].join(' × ')
     : ''
 
+  const timeBinLabels = result ? result.scan_time_bins_s.map((t) => `${(t * 1000).toFixed(1)} ms`) : []
+  const triggerLabels = result ? result.scan_trigger_times_s.map((t) => `${t.toFixed(2)} s`) : []
+  const accumulatedMatrix = result?.scan_time_bins_s.length
+    ? result.scan_time_bins_s.map((_, ti) =>
+        result.scan_center_nm.map((_, ci) =>
+          result.scan_accumulated_counts.reduce((sum, trig) => sum + trig[ti][ci], 0),
+        ),
+      )
+    : []
+
   return (
     <div className="space-y-6">
       <section className="rounded border border-slate-200 bg-white p-5">
@@ -172,6 +183,28 @@ export function SyntheticRun() {
                 红线 = 出射辐射，蓝线 = 光学厚度（run_id {result.run_id}）
               </p>
             </>
+          )}
+
+          {accumulatedMatrix.length > 0 && (
+            <div className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
+                <div className="rounded bg-slate-50 p-3">
+                  <div className="mb-1 text-xs text-slate-500">触发时刻（trigger times）</div>
+                  <div className="font-mono text-xs">{triggerLabels.join(' · ')}</div>
+                </div>
+                <div className="rounded bg-slate-50 p-3">
+                  <div className="mb-1 text-xs text-slate-500">时间箱中心（time-bin centers）</div>
+                  <div className="font-mono text-xs">{timeBinLabels.join(' · ')}</div>
+                </div>
+              </div>
+              <ScanHeatmap
+                x={result.scan_center_nm}
+                y={timeBinLabels}
+                matrix={accumulatedMatrix}
+                title="累计计数（对 trigger 求和）· time-bin × 扫描中心"
+                xLabel="中心波长 / nm"
+              />
+            </div>
           )}
 
           <div className="mt-4 flex flex-wrap gap-2">
