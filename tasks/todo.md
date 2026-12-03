@@ -225,3 +225,31 @@
    - 哈希一致不等于来源许可或科学批准；NIST 仍 unknown，LXCat 禁止再分发。
 6. **下一步建议**
    - 进入 L2 本征谱/量纲一致性；再补 4s/mixing 合规 fixtures 进入 L1。
+
+## 2026-12-03 L4/L5 实验 provider 身份与加权门禁
+
+执行环境：Qoder Desktop，Step5 开发策略；宿主未暴露底层模型 ID，本记录不猜测厂商或版本。
+
+1. **实际修改的文件**
+   - 修改 `src/arspectwin/infer/experimental_trials.py`、
+     `tests/test_experimental_instrument_context.py`、`TASKS.md` 与本记录。
+   - 未修改物理公式、仪器参数、实验数据、授权策略、桌面层或历史报告。
+2. **已实现的功能**
+   - 试验汇总与产物记录计数方差 provider ID，以及完整校准协方差 provider 的 ID、
+     版本、实现哈希、覆盖声明、审查者和审查时间。
+   - 新增 M2 加权调试目标端到端测试：默认科学模式仍阻断，显式 debug 模式可计算 NLL，
+     产物保留 provider 身份。
+   - 保留既有静态协方差快照“单参考预测”限制；未从文件配置动态执行 provider 代码。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_experimental_likelihood.py tests/test_experimental_instrument_context.py tests/test_multistart.py -q`：`54 passed`。
+   - 覆盖无 provider/未审批阻断、协方差矩阵校验、M2 加权成功与默认未授权阻断。
+   - `ruff check .`、`mypy src`（393 文件）、`git diff --check` 通过。
+4. **对科学计算的影响**
+   - 无默认数值或授权变化；只补可追溯身份和软件回归，不宣称实验验证或科学授权。
+5. **已知问题与未运行项**
+   - 未运行全库 pytest、Linux、真实实验数据或高级模型审查。
+   - 文件式 rehearsal 仍未加载协方差 provider，默认 weighted=0；动态 provider 资产加载
+     需要单独安全设计与批准，本轮不实现。
+6. **下一步建议**
+   - 对固定提交做独立审查；用户决定是否开 PR 或推送。
+   - 后续进入 L6 `reports_root` 参数化，先做一个平台入口。
