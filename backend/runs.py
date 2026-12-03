@@ -1,0 +1,202 @@
+"""Run service: bridge HTTP requests to the D6 run/portable machinery.
+
+The service owns a ``runs/`` directory under the repository root and writes each run's
+``config.json`` + ``run.json`` there before invoking ``arspectwin.run``. It never reimplements
+validation, hashing or the scientific computation itself.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from arspectwin.atomic.io import file_sha256
+from arspectwin.portable import backup_run, restore_run
+from arspectwin.run import (
+    RunBlockedError,
+    execute_synthetic_run,
+    validate_run_artifact,
+)
+from backend.schemas import (
+    RunArtifactResult,
+    RunBackupResult,
+    RunRestoreResult,
+    RunResultResponse,
+    SyntheticRunRequest,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+RUNS_ROOT = PROJECT_ROOT / "runs"
+REPORTS_ROOT = PROJECT_ROOT / "reports"
+
+
+def _run_dir(run_id: str) -> Path:
+    return RUNS_ROOT / run_id
+
+
+def _write_config(run_id: str, request: SyntheticRunRequest) -> Path:
+    config = {
+        "schema_version": "1.0.0",
+        "synthetic_test_only": True,
+        "seed": request.seed,
+        "wavelength_min_m": request.wavelength_min_nm * 1e-9,
+        "wavelength_max_m": request.wavelength_max_nm * 1e-9,
+        "sample_count": request.sample_count,
+        "line_center_m": request.line_center_nm * 1e-9,
+        "line_sigma_m": request.line_sigma_pm * 1e-12,
+        "tau_scale": request.tau_scale,
+        "scan_center_count": request.scan_center_count,
+        "trigger_count": request.trigger_count,
+        "repeat_count": request.repeat_count,
+        "time_bin_count": request.time_bin_count,
+        "time_bin_width_s": request.time_bin_width_s,
+        "trigger_interval_s": request.trigger_interval_s,
+    }
+    path = _run_dir(run_id) / "config.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(config, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _write_spec(run_id: str, config: Path) -> Path:
+    spec = {
+        "schema_version": "1.0.0",
+        "config": str(config),
+        "output": str(_run_dir(run_id) / "output"),
+        "reports_root": str(REPORTS_ROOT),
+        "expected_sha256": file_sha256(config),
+    }
+    path = _run_dir(run_id) / "run.json"
+    path.write_text(
+        json.dumps(spec, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _read_arrays(run_id: str) -> dict[str, Any]:
+    output = _run_dir(run_id) / "output"
+    with np.load(output / "result.npz", allow_pickle=False) as arrays:
+        return {name: arrays[name] for name in arrays.files}
+
+
+def execute(request: SyntheticRunRequest) -> RunResultResponse:
+    """Write config + spec and run one synthetic pipeline."""
+
+    run_id = uuid.uuid4().hex[:12]
+    RUNS_ROOT.mkdir(parents=True, exist_ok=True)
+    REPORTS_ROOT.mkdir(parents=True, exist_ok=True)
+    try:
+        config = _write_config(run_id, request)
+        spec = _write_spec(run_id, config)
+        validated = execute_synthetic_run(spec)
+        arrays = _read_arrays(run_id)
+        result = json.loads(
+            (_run_dir(run_id) / "output" / "result.json").read_text(encoding="utf-8")
+        )
+        return RunResultResponse(
+            run_id=run_id,
+            status=validated["status"],
+            reason_code=None,
+            message=None,
+            synthetic_test_only=True,
+            artifact_count=validated["artifact_count"],
+            manifest_sha256=validated["manifest_sha256"],
+            receipt_sha256=validated["receipt_sha256"],
+            wavelength_nm=(arrays["wavelength_m"] * 1e9).tolist(),
+            emergent_spectral_radiance=arrays["emergent_spectral_radiance"].tolist(),
+            optical_depth=arrays["optical_depth"].tolist(),
+            scan_center_nm=(arrays["scan_centers_m"] * 1e9).tolist(),
+            scan_counts=arrays["scan_counts"].tolist(),
+            scan_accumulated_counts=arrays["scan_accumulated_counts"].tolist(),
+            forward_audit=result.get("forward", {}),
+        )
+    except RunBlockedError as error:
+        return RunResultResponse(
+            run_id=run_id,
+            status="blocked",
+            reason_code=error.reason_code,
+            message=str(error),
+            synthetic_test_only=True,
+            artifact_count=None,
+            manifest_sha256=None,
+            receipt_sha256=None,
+            wavelength_nm=[],
+            emergent_spectral_radiance=[],
+            optical_depth=[],
+            scan_center_nm=[],
+            scan_counts=[],
+            scan_accumulated_counts=[],
+            forward_audit={},
+        )
+
+
+def validate_artifact(run_id: str) -> RunArtifactResult:
+    """Revalidate a completed run directory."""
+
+    try:
+        validated = validate_run_artifact(_run_dir(run_id) / "output")
+        return RunArtifactResult(
+            run_id=run_id,
+            status=validated["status"],
+            reason_code=None,
+            message=None,
+            artifact_count=validated["artifact_count"],
+        )
+    except RunBlockedError as error:
+        return RunArtifactResult(
+            run_id=run_id,
+            status="blocked",
+            reason_code=error.reason_code,
+            message=str(error),
+            artifact_count=None,
+        )
+
+
+def backup(run_id: str) -> RunBackupResult:
+    """Create a portable ZIP backup of a completed run."""
+
+    archive = _run_dir(run_id) / "run.zip"
+    try:
+        outcome = backup_run(_run_dir(run_id) / "output", archive)
+        return RunBackupResult(
+            run_id=run_id,
+            status="completed",
+            reason_code=None,
+            archive=str(outcome["archive"]),
+            receipt=str(outcome["receipt"]),
+        )
+    except RunBlockedError as error:
+        return RunBackupResult(
+            run_id=run_id,
+            status="blocked",
+            reason_code=error.reason_code,
+            archive=None,
+            receipt=None,
+        )
+
+
+def restore(run_id: str) -> RunRestoreResult:
+    """Restore a completed run from its portable archive."""
+
+    archive = _run_dir(run_id) / "run.zip"
+    target = _run_dir(run_id) / "restored"
+    try:
+        outcome = restore_run(archive, target)
+        return RunRestoreResult(
+            run_id=run_id,
+            status="completed",
+            reason_code=None,
+            restored=str(outcome["restored"]),
+        )
+    except RunBlockedError as error:
+        return RunRestoreResult(
+            run_id=run_id, status="blocked", reason_code=error.reason_code, restored=None
+        )

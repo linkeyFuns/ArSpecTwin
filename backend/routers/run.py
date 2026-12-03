@@ -1,0 +1,49 @@
+"""REST routes for the D6 synthetic-run and portable-artifact machinery."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from backend import runs
+from backend.schemas import (
+    RunArtifactResult,
+    RunBackupResult,
+    RunRestoreResult,
+    RunResultResponse,
+    SyntheticRunRequest,
+)
+
+router = APIRouter(prefix="/api/run", tags=["run"])
+
+
+class _RunId(BaseModel):
+    run_id: str
+
+
+@router.post("/execute", response_model=RunResultResponse)
+def execute(request: SyntheticRunRequest) -> RunResultResponse:
+    """Run one synthetic pipeline and return its arrays plus identity summary."""
+
+    return runs.execute(request)
+
+
+@router.post("/validate-artifact", response_model=RunArtifactResult)
+def validate_artifact(body: _RunId) -> RunArtifactResult:
+    """Revalidate a completed run's identity and inventory."""
+
+    return runs.validate_artifact(body.run_id)
+
+
+@router.post("/backup", response_model=RunBackupResult)
+def backup(body: _RunId) -> RunBackupResult:
+    """Create a portable ZIP backup plus sidecar receipt."""
+
+    return runs.backup(body.run_id)
+
+
+@router.post("/restore", response_model=RunRestoreResult)
+def restore(body: _RunId) -> RunRestoreResult:
+    """Restore a completed run from its portable archive."""
+
+    return runs.restore(body.run_id)

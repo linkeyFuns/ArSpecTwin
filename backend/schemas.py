@@ -27,3 +27,70 @@ class SpectrumPreviewResponse(BaseModel):
     emergent_integral: float
     transfer_retained_fraction: float | None
     synthetic_test_only: bool
+
+
+class SyntheticRunRequest(BaseModel):
+    """Synthetic run parameters in human-friendly units (converted to metres in the router)."""
+
+    seed: int = Field(default=0, ge=0)
+    wavelength_min_nm: float = Field(default=730.0, gt=0.0)
+    wavelength_max_nm: float = Field(default=770.0, gt=0.0)
+    sample_count: int = Field(default=401, ge=3, le=10001)
+    line_center_nm: float = Field(default=750.0, gt=0.0)
+    line_sigma_pm: float = Field(default=150.0, gt=0.0)
+    tau_scale: float = Field(default=0.2, ge=0.0)
+    scan_center_count: int = Field(default=9, ge=1)
+    trigger_count: int = Field(default=3, ge=1)
+    repeat_count: int = Field(default=2, ge=1)
+    time_bin_count: int = Field(default=4, ge=1)
+    time_bin_width_s: float = Field(default=0.25, gt=0.0)
+    trigger_interval_s: float = Field(default=1.0, gt=0.0)
+
+
+class RunResultResponse(BaseModel):
+    """Summary of one synthetic run plus arrays for plotting."""
+
+    run_id: str
+    status: str
+    reason_code: str | None
+    message: str | None
+    synthetic_test_only: bool
+    artifact_count: int | None
+    manifest_sha256: str | None
+    receipt_sha256: str | None
+    wavelength_nm: list[float]
+    emergent_spectral_radiance: list[float]
+    optical_depth: list[float]
+    scan_center_nm: list[float]
+    scan_counts: list[list[list[list[float]]]]
+    scan_accumulated_counts: list[list[list[float]]]
+    forward_audit: dict[str, float | None]
+
+
+class RunArtifactResult(BaseModel):
+    """Validation summary for an existing run directory."""
+
+    run_id: str
+    status: str
+    reason_code: str | None
+    message: str | None
+    artifact_count: int | None
+
+
+class RunBackupResult(BaseModel):
+    """Portable backup outcome."""
+
+    run_id: str
+    status: str
+    reason_code: str | None
+    archive: str | None
+    receipt: str | None
+
+
+class RunRestoreResult(BaseModel):
+    """Portable restore outcome."""
+
+    run_id: str
+    status: str
+    reason_code: str | None
+    restored: str | None

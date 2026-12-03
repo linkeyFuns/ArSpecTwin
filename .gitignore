@@ -33,6 +33,7 @@ node_modules/
 /reports/
 /migrations/
 /outputs/
+/runs/
 
 # 若某个小型结论性证据确需入库，用例外规则逐条放行，例如：
 # !/reports/<specific-run>/<file>.json

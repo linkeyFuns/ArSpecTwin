@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routers import spectrum
+from backend.routers import run, spectrum
 
 app = FastAPI(
     title="ArSpecTwin API",
@@ -23,6 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(spectrum.router)
+app.include_router(run.router)
 
 
 @app.get("/api/health")
