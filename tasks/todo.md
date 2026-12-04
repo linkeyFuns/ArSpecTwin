@@ -812,3 +812,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做：后端 mypy、前端单元测试、生产托管、多起点拟合界面。
 6. **下一步建议**
    - 阶段 3：M1/M2 门户整合到统一工作台；或先补生产托管（FastAPI 托管 dist）与一键启动脚本。
+
+## 2026-12-04 全栈阶段 3：M1/M2 门户索引页
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 08:30:38 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：`backend/routers/portals.py`（新增，扫描 `workflows/serve_*.py` 的 docstring）、
+     `backend/schemas.py`（PortalInfo/PortalListResponse）、`backend/main.py`（挂载）。
+   - 前端：`src/components/Portals.tsx`（新增）、`src/types.ts`、`src/App.tsx`（新增「M1/M2 门户」tab）。
+2. **已实现的功能**
+   - 新增 `/api/portals`：扫描 31 个 `serve_*.py`，返回名称/描述/脚本/分类（M1 17、M2 14）。
+   - 前端「M1/M2 门户」页：按 M1/M2 分组展示所有遗留门户的名称、用途描述与启动脚本路径。
+3. **执行的命令与真实结果**
+   - HTTP（经前端代理）`/api/portals` 返回 31 个门户；前端 `npm run build` 通过；`ruff check backend/` 通过。
+   - 提交 `232677e`。
+4. **对科学计算的影响**
+   - 无。仅新增门户索引/导航，未启动任何门户，未改数值算法。
+5. **已知问题与未运行项**
+   - 门户索引仅为导航，未真正整合门户的功能到 React；逐个门户的运行时重写仍是后续工作。
+   - 未做：后端 mypy、前端单元测试、生产托管、一键启动脚本。
+6. **下一步建议**
+   - 补生产托管（FastAPI 托管 dist）+ 一键启动脚本；随后按需逐个把门户能力迁入 React。
