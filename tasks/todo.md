@@ -1158,3 +1158,26 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未跑全库 3000+ 测试；未做真实科研数据实跑。
 6. **下一步建议**
    - 数据补齐后逐页验证；再决定剩余交互门户迁移或部署加固。
+
+## 2026-12-04 全栈改动全量回归（CI 等价）
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 23:49:09 +08:00。分支 `feat/software-closure`，HEAD `200b457`，工作树干净。
+
+1. **实际修改的文件**
+   - 本次只做验证，未改动代码；仅追加本记录。
+2. **已实现的功能**
+   - 无新增功能；确认全栈阶段（FastAPI 后端、React 前端、31 门户接入、生产托管）未对计算库与身份体系造成回归。
+3. **执行的命令与真实结果**
+   - `pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"`：
+     **3243 passed / 37 skipped / 334 deselected / 0 failed**，1402.01s（23m22s）。
+   - 对比基线：`491834e` 时为 3211→3219 passed；本次 +24，来自新增 12 个 `test_backend_*.py`（21 项）及启动器/托管相关用例。
+   - `ruff check .`：All checks passed。
+   - `mypy src backend`：432 个源文件无问题。
+   - 前端 `npm run lint`：0 error / 15 warning（React Compiler 建议）；`npm run build`：成功（dist 301.64 kB JS，gzip 83.75 kB）。
+4. **对科学计算的影响**
+   - 无。全量测试覆盖含 hash/身份、τ 绑定、采集契约与 portable 恢复，均通过。
+5. **已知问题与未运行项**
+   - 37 skipped 全部为本地科研产物（M1 源绑定数据、模型、报告）未分发导致，属数据边界。
+   - 13 个 React 页面仍未做真实数据实跑。
+6. **下一步建议**
+   - 补齐本地科研产物后逐页实测；再执行第二轮 Qoder 复审确认 F01–F04 闭合。
