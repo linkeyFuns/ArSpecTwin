@@ -58,6 +58,8 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 - M2 机制诊断已迁入 React（`frontend/src/components/Mechanism.tsx`），后端
   `backend/m2_mechanism.py` 懒封装旧 `SavedMechanismDiagnostics`；3 个机制报告缺失时
   明确 blocked，不重算、不伪造贡献值。
+- M2 混合扰动已迁入 React（`frontend/src/components/Mixing.tsx`），后端
+  `backend/m2_mixing.py` 懒封装旧 `SavedMixingDiagnostics`；报告/验证文件缺失时明确 blocked。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

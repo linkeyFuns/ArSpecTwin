@@ -275,3 +275,18 @@ export interface MechanismLine {
   dominant_link: MechanismRow[]
   link_changes: MechanismRow[]
 }
+
+export interface MixingMetadata {
+  identities: Record<string, string>
+  artifacts: string[]
+  scientific_execution_requested: boolean
+  source_review_status: string
+  figures: string[]
+}
+
+export interface MixingView {
+  policy: string
+  responses: MechanismRow[]
+  secants: MechanismRow[]
+  ordering: MechanismRow[]
+}

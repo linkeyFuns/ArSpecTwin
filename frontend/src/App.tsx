@@ -6,8 +6,9 @@ import { Portals } from './components/Portals'
 import { M2Retrieval } from './components/M2Retrieval'
 import { DemoHub } from './components/DemoHub'
 import { Mechanism } from './components/Mechanism'
+import { Mixing } from './components/Mixing'
 
-type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo' | 'mechanism'
+type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo' | 'mechanism' | 'mixing'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -63,6 +64,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'mechanism')} onClick={() => setTab('mechanism')}>
               M2 机制
             </button>
+            <button type="button" className={tabClass(tab === 'mixing')} onClick={() => setTab('mixing')}>
+              M2 混合
+            </button>
           </nav>
         </div>
       </header>
@@ -80,8 +84,10 @@ function App() {
           <M2Retrieval />
         ) : tab === 'demo' ? (
           <DemoHub />
-        ) : (
+        ) : tab === 'mechanism' ? (
           <Mechanism />
+        ) : (
+          <Mixing />
         )}
       </main>
     </div>
