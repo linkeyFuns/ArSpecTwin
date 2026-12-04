@@ -1132,3 +1132,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 场景浏览器等其余门户尚未 React 化。
 6. **下一步建议**
    - 数据补齐后按接入总览逐页验证；再按需迁移剩余 M1 交互门户。
+
+## 2026-12-04 质量与可运维性收口
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 22:46:08 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 前端：`src/App.tsx`（两级分组导航：合成与分析 / M1 / M2 / 接入与运维）。
+   - 质量：`pyproject.toml`（backend mypy override、`arspec-verify`）、`backend/*`（类型收口）、
+     `.github/workflows/ci.yml`（mypy src backend、后端专项测试、frontend lint/build）、
+     `tests/test_engineering_configuration.py`。
+   - 新增：`src/arspectwin/verify.py`、`Verify-ArSpecTwin-Fullstack.cmd/.ps1`。
+2. **已实现的功能**
+   - 导航不再 15 个标签平铺，改为分组 + 子标签，窄屏可换行。
+   - `mypy src backend` 通过；backend 仅对懒封装关闭 `warn_return_any`。
+   - CI 新增 frontend job（npm ci/lint/build）与后端专项测试步骤。
+   - 一键验证：`arspec-verify` 或 `.cmd`（避开 PowerShell 执行策略）。
+3. **执行的命令与真实结果**
+   - `python -m arspectwin.verify`：ruff、mypy src backend、后端测试、前端 lint/build 全部通过。
+   - `pytest tests/test_engineering_configuration.py tests/test_backend_*.py`：25 passed。
+4. **对科学计算的影响**
+   - 无。仅工程结构、类型与 CI/导航改动。
+5. **已知问题与未运行项**
+   - 前端 lint 有 15 条 React Compiler 建议性 warning，0 error。
+   - 未跑全库 3000+ 测试；未做真实科研数据实跑。
+6. **下一步建议**
+   - 数据补齐后逐页验证；再决定剩余交互门户迁移或部署加固。

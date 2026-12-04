@@ -32,6 +32,48 @@ type Tab =
   | 'prediction'
   | 'm1recovery'
 
+const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: string }> }> = [
+  {
+    key: 'core',
+    label: '合成与分析',
+    tabs: [
+      { key: 'preview', label: '光谱预览' },
+      { key: 'run', label: '合成运行' },
+      { key: 'fit', label: '谱线拟合' },
+    ],
+  },
+  {
+    key: 'm1',
+    label: 'M1',
+    tabs: [
+      { key: 'demo', label: 'Demo Hub' },
+      { key: 'm1research', label: '研究总览' },
+      { key: 'exposure', label: '曝光' },
+      { key: 'prediction', label: '冻结预测' },
+      { key: 'm1recovery', label: '恢复结果' },
+    ],
+  },
+  {
+    key: 'm2',
+    label: 'M2',
+    tabs: [
+      { key: 'retrieval', label: '检索' },
+      { key: 'mechanism', label: '机制' },
+      { key: 'mixing', label: '混合' },
+      { key: 'nodes', label: '节点' },
+      { key: 'm2reports', label: '报告' },
+    ],
+  },
+  {
+    key: 'ops',
+    label: '接入与运维',
+    tabs: [
+      { key: 'portals', label: '门户启动' },
+      { key: 'm2matrix', label: '接入总览' },
+    ],
+  },
+]
+
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
   const [tab, setTab] = useState<Tab>('preview')
@@ -42,18 +84,60 @@ function App() {
       .catch(() => setHealth('down'))
   }, [])
 
+  const group = NAV.find((item) => item.tabs.some((entry) => entry.key === tab)) ?? NAV[0]
+  const groupClass = (active: boolean) =>
+    `rounded px-3 py-1.5 text-sm font-semibold ${
+      active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+    }`
   const tabClass = (active: boolean) =>
-    `rounded px-4 py-1.5 text-sm font-medium ${
+    `rounded px-3 py-1 text-sm ${
       active ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
     }`
 
+  const content = () => {
+    switch (tab) {
+      case 'preview':
+        return <SpectrumPreview />
+      case 'run':
+        return <SyntheticRun />
+      case 'fit':
+        return <LineFit />
+      case 'portals':
+        return <Portals />
+      case 'retrieval':
+        return <M2Retrieval />
+      case 'demo':
+        return <DemoHub />
+      case 'mechanism':
+        return <Mechanism />
+      case 'mixing':
+        return <Mixing />
+      case 'nodes':
+        return <Nodes />
+      case 'm1research':
+        return <M1Research />
+      case 'exposure':
+        return <Exposure />
+      case 'prediction':
+        return <Prediction />
+      case 'm1recovery':
+        return <M1Recovery />
+      case 'm2reports':
+        return <M2Reports />
+      case 'm2matrix':
+        return <M2Matrix />
+      default:
+        return null
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <div>
             <h1 className="text-lg font-semibold">ArSpecTwin 全栈工作台</h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500">
               后端：
               {health === 'ok' ? (
                 <span className="text-emerald-600">已连接</span>
@@ -64,89 +148,34 @@ function App() {
               )}
             </p>
           </div>
-          <nav className="flex gap-2">
-            <button type="button" className={tabClass(tab === 'preview')} onClick={() => setTab('preview')}>
-              光谱预览
-            </button>
-            <button type="button" className={tabClass(tab === 'run')} onClick={() => setTab('run')}>
-              合成运行
-            </button>
-            <button type="button" className={tabClass(tab === 'fit')} onClick={() => setTab('fit')}>
-              谱线拟合
-            </button>
-            <button type="button" className={tabClass(tab === 'portals')} onClick={() => setTab('portals')}>
-              M1/M2 门户
-            </button>
-            <button type="button" className={tabClass(tab === 'retrieval')} onClick={() => setTab('retrieval')}>
-              M2 检索
-            </button>
-            <button type="button" className={tabClass(tab === 'demo')} onClick={() => setTab('demo')}>
-              M1 Demo
-            </button>
-            <button type="button" className={tabClass(tab === 'm1research')} onClick={() => setTab('m1research')}>
-              M1 研究
-            </button>
-            <button type="button" className={tabClass(tab === 'exposure')} onClick={() => setTab('exposure')}>
-              M1 曝光
-            </button>
-            <button type="button" className={tabClass(tab === 'prediction')} onClick={() => setTab('prediction')}>
-              M1 预测
-            </button>
-            <button type="button" className={tabClass(tab === 'm1recovery')} onClick={() => setTab('m1recovery')}>
-              M1 恢复
-            </button>
-            <button type="button" className={tabClass(tab === 'mechanism')} onClick={() => setTab('mechanism')}>
-              M2 机制
-            </button>
-            <button type="button" className={tabClass(tab === 'mixing')} onClick={() => setTab('mixing')}>
-              M2 混合
-            </button>
-            <button type="button" className={tabClass(tab === 'nodes')} onClick={() => setTab('nodes')}>
-              M2 节点
-            </button>
-            <button type="button" className={tabClass(tab === 'm2reports')} onClick={() => setTab('m2reports')}>
-              M2 报告
-            </button>
-            <button type="button" className={tabClass(tab === 'm2matrix')} onClick={() => setTab('m2matrix')}>
-              接入总览
-            </button>
+          <nav className="flex flex-wrap gap-1">
+            {NAV.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={groupClass(item.key === group.key)}
+                onClick={() => setTab(item.tabs[0].key)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-1 border-t border-slate-100 px-6 py-2">
+          {group.tabs.map((entry) => (
+            <button
+              key={entry.key}
+              type="button"
+              className={tabClass(entry.key === tab)}
+              onClick={() => setTab(entry.key)}
+            >
+              {entry.label}
+            </button>
+          ))}
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-6">
-        {tab === 'preview' ? (
-          <SpectrumPreview />
-        ) : tab === 'run' ? (
-          <SyntheticRun />
-        ) : tab === 'fit' ? (
-          <LineFit />
-        ) : tab === 'portals' ? (
-          <Portals />
-        ) : tab === 'retrieval' ? (
-          <M2Retrieval />
-        ) : tab === 'demo' ? (
-          <DemoHub />
-        ) : tab === 'mechanism' ? (
-          <Mechanism />
-        ) : tab === 'mixing' ? (
-          <Mixing />
-        ) : tab === 'nodes' ? (
-          <Nodes />
-        ) : tab === 'm1research' ? (
-          <M1Research />
-        ) : tab === 'exposure' ? (
-          <Exposure />
-        ) : tab === 'prediction' ? (
-          <Prediction />
-        ) : tab === 'm1recovery' ? (
-          <M1Recovery />
-        ) : tab === 'm2reports' ? (
-          <M2Reports />
-        ) : (
-          <M2Matrix />
-        )}
-      </main>
+      <main className="mx-auto max-w-6xl px-6 py-6">{content()}</main>
     </div>
   )
 }

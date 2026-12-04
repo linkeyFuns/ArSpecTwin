@@ -77,6 +77,9 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
   `backend/m1_recovery.py` 懒封装旧 `ResultsBrowser`；恢复结果缺失时明确 blocked。
 - 2026-12-04 全栈阶段完成：13 个 React 页面（M1 5 + M2 8），其余门户统一启动/iframe；
   所有数据依赖缺失的页面一律 blocked + 409，不伪造可用性。
+- 2026-12-04 质量收口：前端导航按「合成与分析 / M1 / M2 / 接入与运维」分组；
+  mypy 覆盖 `src backend`；CI 增加前端 lint/build 与后端专项测试；
+  一键验证入口 `arspec-verify`、`Verify-ArSpecTwin-Fullstack.cmd/.ps1`。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

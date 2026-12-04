@@ -5,12 +5,12 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from backend.m2_saved import SERVICES
+from backend.m2_saved import SERVICES, SavedM2Service
 
 router = APIRouter(prefix="/api/m2/saved", tags=["m2-saved"])
 
 
-def _service(kind: str):
+def _service(kind: str) -> SavedM2Service:
     service = SERVICES.get(kind)
     if service is None:
         raise HTTPException(status_code=404, detail=f"unknown saved M2 report: {kind}")

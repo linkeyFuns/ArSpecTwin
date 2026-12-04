@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from types import SimpleNamespace
 
 import numpy as np
@@ -29,7 +30,9 @@ _GRID = SpectralGridDeclaration(
 )
 
 
-def _model(wavelength: np.ndarray, amplitude: float, tau_scale: float):
+def _model(
+    wavelength: np.ndarray, amplitude: float, tau_scale: float
+) -> Callable[[np.ndarray], np.ndarray]:
     def predict(params: np.ndarray) -> np.ndarray:
         center, sigma = params
         density = intrinsic_spectrum(
@@ -45,7 +48,7 @@ def _model(wavelength: np.ndarray, amplitude: float, tau_scale: float):
             wavelength_medium=WavelengthMedium.VACUUM,
             photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
         )
-        spectrum = spectrum_v2(source, grid=_GRID)  # type: ignore[arg-type]
+        spectrum = spectrum_v2(source, grid=_GRID)
         tau = synthetic_test_optical_depth(
             wavelength,
             wavelength_medium=WavelengthMedium.VACUUM,

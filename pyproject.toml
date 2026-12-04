@@ -41,6 +41,7 @@ dev = [
 arspec = "arspectwin.cli:app"
 arspec-desktop = "arspectwin.desktop.app:main"
 arspec-web = "arspectwin.web:main"
+arspec-verify = "arspectwin.verify:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -100,3 +101,8 @@ packages = ["arspectwin"]
 [[tool.mypy.overrides]]
 module = ["scipy.*", "yaml"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The full-stack backend is a thin adapter over legacy dynamic report readers.
+module = ["backend.*"]
+warn_return_any = false

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -103,13 +103,13 @@ def execute(request: SyntheticRunRequest) -> RunResultResponse:
         )
         return RunResultResponse(
             run_id=run_id,
-            status=validated["status"],
+            status=cast(str, validated["status"]),
             reason_code=None,
             message=None,
             synthetic_test_only=True,
-            artifact_count=validated["artifact_count"],
-            manifest_sha256=validated["manifest_sha256"],
-            receipt_sha256=validated["receipt_sha256"],
+            artifact_count=cast(int, validated["artifact_count"]),
+            manifest_sha256=cast(str, validated["manifest_sha256"]),
+            receipt_sha256=cast(str, validated["receipt_sha256"]),
             wavelength_nm=(arrays["wavelength_m"] * 1e9).tolist(),
             emergent_spectral_radiance=arrays["emergent_spectral_radiance"].tolist(),
             optical_depth=arrays["optical_depth"].tolist(),
@@ -151,10 +151,10 @@ def validate_artifact(run_id: str) -> RunArtifactResult:
         validated = validate_run_artifact(_run_dir(run_id) / "output")
         return RunArtifactResult(
             run_id=run_id,
-            status=validated["status"],
+            status=cast(str, validated["status"]),
             reason_code=None,
             message=None,
-            artifact_count=validated["artifact_count"],
+            artifact_count=cast(int, validated["artifact_count"]),
         )
     except RunBlockedError as error:
         return RunArtifactResult(

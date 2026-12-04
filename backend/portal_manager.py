@@ -47,7 +47,12 @@ def _arguments(path: Path) -> list[PortalArgument]:
         name = flag if positional else flag.lstrip("-").replace("-", "_")
         action = _literal(keywords.get("action"))
         nargs = _literal(keywords.get("nargs"))
-        choices = _literal(keywords.get("choices"))
+        raw_choices = _literal(keywords.get("choices"))
+        choices = (
+            [str(value) for value in raw_choices]
+            if isinstance(raw_choices, (list, tuple, set))
+            else None
+        )
         default = _literal(keywords.get("default"))
         type_node = keywords.get("type")
         type_name = type_node.id if isinstance(type_node, ast.Name) else _literal(type_node)
@@ -71,7 +76,7 @@ def _arguments(path: Path) -> list[PortalArgument]:
                 required=required,
                 kind=kind,
                 default=default,
-                choices=[str(value) for value in choices] if choices is not None else None,
+                choices=choices,
                 help=str(help_text or ""),
                 positional=positional,
             )
@@ -130,7 +135,7 @@ class PortalManager:
                 raise ValueError(f"invalid choice for {argument.name}: {value}")
             if argument.kind == "int":
                 try:
-                    value = int(value)
+                    value = int(str(value))
                 except (TypeError, ValueError) as error:
                     raise ValueError(f"{argument.name} must be an integer") from error
             elif argument.kind == "json":

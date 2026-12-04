@@ -49,7 +49,7 @@ def preview(request: SpectrumPreviewRequest) -> SpectrumPreviewResponse:
         photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
     )
     spectrum = spectrum_v2(
-        source,  # type: ignore[arg-type]
+        source,
         grid=SpectralGridDeclaration(
             wavelength_medium=WavelengthMedium.VACUUM,
             photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
