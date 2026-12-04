@@ -383,3 +383,30 @@ export interface ExposureView extends ExposureRow {
   focus_bounds_m: number[] | null
   wavelength_medium: string | null
 }
+
+export interface PredictionCatalog {
+  observations: Array<Record<string, unknown>>
+  partitions: string[]
+  profiles: string[]
+  models: Array<{ model_id: string; available: boolean; alpha: number | null }>
+  labels_used: boolean
+  target_names: string[]
+  target_units: string[]
+}
+
+export interface PredictionSpectrum {
+  pixel_centers_m: Array<number | null>
+  observed_counts: Array<number | null>
+  sigma_counts: Array<number | null>
+  usable_mask: Array<boolean | null>
+  exposure_s: number
+  wavelength_medium: string
+}
+
+export interface PredictionView {
+  observation: Record<string, unknown>
+  saved_result: Record<string, unknown>
+  spectrum: PredictionSpectrum
+  contract: Record<string, unknown>
+  model_available: boolean
+}

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.m1_demo_hub import service as m1_demo_hub_service
 from backend.m1_exposure import service as m1_exposure_service
+from backend.m1_prediction import service as m1_prediction_service
 from backend.m1_research import service as m1_research_service
 from backend.m2_mechanism import service as m2_mechanism_service
 from backend.m2_mixing import service as m2_mixing_service
@@ -23,6 +24,7 @@ from backend.routers import (
     fit,
     m1_demo_hub,
     m1_exposure,
+    m1_prediction,
     m1_research,
     m2_mechanism,
     m2_mixing,
@@ -45,6 +47,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     m1_demo_hub_service.close()
     m1_research_service.close()
     m1_exposure_service.close()
+    m1_prediction_service.close()
     m2_mechanism_service.close()
     m2_mixing_service.close()
     m2_nodes_service.close()
@@ -79,6 +82,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(m1_demo_hub.router)
     application.include_router(m1_research.router)
     application.include_router(m1_exposure.router)
+    application.include_router(m1_prediction.router)
     application.include_router(m2_mechanism.router)
     application.include_router(m2_mixing.router)
     application.include_router(m2_nodes.router)

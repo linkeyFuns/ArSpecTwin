@@ -1082,3 +1082,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 其余 M1 门户尚未逐页 React 化。
 6. **下一步建议**
    - 继续迁移 M1 冻结预测/场景浏览器页。
+
+## 2026-12-04 M1 冻结预测浏览器 React 迁移
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 22:14:45 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_prediction.py`、`backend/routers/m1_prediction.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/Prediction.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`；
+     `M2Matrix` 增加预测页 React 标记。
+   - 测试：新增 `tests/test_backend_m1_prediction.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m1/prediction/{status,catalog,views/{index}/{model},spectra/{index}}`。
+   - React「M1 预测」页：模型选择、观测表、原生光谱轨迹、已保存预测参数。
+   - 缺冻结训练目录时明确 blocked，catalog/views 返回 409；不提供单行推理。
+3. **执行的命令与真实结果**
+   - 状态端点实测 available=false，缺失 `m1_intake_ridge_20261005_v0.1.0/feature-comparison.manifest.json`。
+   - 测试：预测 + 曝光 + M1 研究 + M2 全套 + 生产托管 + 门户 + 启动器共 23 passed；
+     前端 build 通过；Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 `PredictionBrowser`，未训练、未重算、未推理。
+5. **已知问题与未运行项**
+   - 当前机器缺冻结训练目录，未做真实预测数据实跑。
+   - 其余 M1 门户尚未逐页 React 化。
+6. **下一步建议**
+   - 继续迁移 M1 场景浏览器/恢复结果页。

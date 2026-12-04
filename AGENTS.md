@@ -70,6 +70,9 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
   `M2Matrix` 已升级为全量 31 门户「接入总览」。
 - M1 曝光浏览器已迁入 React（`frontend/src/components/Exposure.tsx`），后端
   `backend/m1_exposure.py` 懒封装旧 `ExposureBrowser`；bundle manifest 缺失时明确 blocked。
+- M1 冻结预测浏览器已迁入 React（`frontend/src/components/Prediction.tsx`），后端
+  `backend/m1_prediction.py` 懒封装旧 `PredictionBrowser`；冻结训练目录缺失时明确 blocked；
+  页面只读，不提供单行推理入口。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。
