@@ -3,8 +3,9 @@ import { SpectrumPreview } from './components/SpectrumPreview'
 import { SyntheticRun } from './components/SyntheticRun'
 import { LineFit } from './components/LineFit'
 import { Portals } from './components/Portals'
+import { M2Retrieval } from './components/M2Retrieval'
 
-type Tab = 'preview' | 'run' | 'fit' | 'portals'
+type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -51,6 +52,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'portals')} onClick={() => setTab('portals')}>
               M1/M2 门户
             </button>
+            <button type="button" className={tabClass(tab === 'retrieval')} onClick={() => setTab('retrieval')}>
+              M2 检索
+            </button>
           </nav>
         </div>
       </header>
@@ -62,8 +66,10 @@ function App() {
           <SyntheticRun />
         ) : tab === 'fit' ? (
           <LineFit />
-        ) : (
+        ) : tab === 'portals' ? (
           <Portals />
+        ) : (
+          <M2Retrieval />
         )}
       </main>
     </div>

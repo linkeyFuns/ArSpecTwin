@@ -50,6 +50,9 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
   保持离线可运行；不得引入 CDN（第三方脚本/样式/字体一律本地化）。
 - 2026-12-04 起，生产模式由 FastAPI 同源托管 `frontend/dist`；一键入口为
   `arspec-web` 或 `Start-ArSpecTwin-Fullstack.ps1`（默认 127.0.0.1:8000）。
+- M2 检索页已迁入 React（`frontend/src/components/M2Retrieval.tsx`），后端
+  `backend/m2_retrieval.py` 懒封装旧 `M2RetrievalJobs`；本地候选库缺失时明确 blocked，
+  不得伪造 available 或检索结果。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

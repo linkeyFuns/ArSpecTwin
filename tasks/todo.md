@@ -888,3 +888,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未跑全库测试；未做 HTTPS/反向代理/公网部署；Node/npm 为一键构建前置条件。
 6. **下一步建议**
    - 推送到远端；按实际使用频率逐页把门户迁移为 React，保留 iframe 回退。
+
+## 2026-12-04 M2 检索平台 React 迁移（第一页）
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 17:12:36 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m2_retrieval.py`、`backend/routers/m2_retrieval.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/M2Retrieval.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`。
+   - 测试：新增 `tests/test_backend_m2_retrieval.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m2/retrieval/{status,catalog,jobs,jobs/{id},jobs/{id}/artifacts/{name}}`，
+     懒封装旧 `M2RetrievalJobs`，保留来源/哈希/候选库边界。
+   - React「M2 检索」页：来源选择、任务提交/轮询、参数与温度 SSE 表、结果图与下载。
+   - 缺本地候选库/保存模拟时显示 blocked 原因，catalog 返回 409，不伪造可运行。
+3. **执行的命令与真实结果**
+   - 状态端点实测 available=false，列出 3 个缺失 reports 产物；catalog 返回 409。
+   - 测试：M2 检索 + 生产托管 + 门户 + 启动器共 12 passed；前端 build 通过；
+     Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧检索实现，未改候选库、评分或科学算法。
+5. **已知问题与未运行项**
+   - 当前机器缺 1080 点候选库、retrieval-inputs.npz 和保存模拟，未做真实检索实跑。
+   - 未做其余 30 个门户页面 React 化。
+6. **下一步建议**
+   - 数据补齐后验证 M2 检索全链路；继续迁移下一个高频门户（M1 Demo Hub 或 M2 机制/混合页）。
