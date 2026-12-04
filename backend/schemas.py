@@ -138,3 +138,18 @@ class LineFitResponse(BaseModel):
     wavelength_nm: list[float]
     observed: list[float]
     fitted: list[float]
+
+
+class PortalInfo(BaseModel):
+    """One legacy M1/M2 web portal discovered from its serve workflow."""
+
+    name: str
+    description: str
+    script: str
+    category: str
+
+
+class PortalListResponse(BaseModel):
+    """All legacy portals available to start from the unified workbench."""
+
+    portals: list[PortalInfo]

@@ -103,3 +103,14 @@ export interface LineFitResponse {
   observed: number[]
   fitted: number[]
 }
+
+export interface PortalInfo {
+  name: string
+  description: string
+  script: string
+  category: string
+}
+
+export interface PortalListResponse {
+  portals: PortalInfo[]
+}
