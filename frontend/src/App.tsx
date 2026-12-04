@@ -8,6 +8,8 @@ import { DemoHub } from './components/DemoHub'
 import { Mechanism } from './components/Mechanism'
 import { Mixing } from './components/Mixing'
 import { Nodes } from './components/Nodes'
+import { M2Reports } from './components/M2Reports'
+import { M2Matrix } from './components/M2Matrix'
 
 type Tab =
   | 'preview'
@@ -19,6 +21,8 @@ type Tab =
   | 'mechanism'
   | 'mixing'
   | 'nodes'
+  | 'm2reports'
+  | 'm2matrix'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -80,6 +84,12 @@ function App() {
             <button type="button" className={tabClass(tab === 'nodes')} onClick={() => setTab('nodes')}>
               M2 节点
             </button>
+            <button type="button" className={tabClass(tab === 'm2reports')} onClick={() => setTab('m2reports')}>
+              M2 报告
+            </button>
+            <button type="button" className={tabClass(tab === 'm2matrix')} onClick={() => setTab('m2matrix')}>
+              M2 矩阵
+            </button>
           </nav>
         </div>
       </header>
@@ -101,8 +111,12 @@ function App() {
           <Mechanism />
         ) : tab === 'mixing' ? (
           <Mixing />
-        ) : (
+        ) : tab === 'nodes' ? (
           <Nodes />
+        ) : tab === 'm2reports' ? (
+          <M2Reports />
+        ) : (
+          <M2Matrix />
         )}
       </main>
     </div>

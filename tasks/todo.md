@@ -1009,3 +1009,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做其余 26 个门户页面 React 化。
 6. **下一步建议**
    - 继续迁移 M2 节点对比/像素残差页；数据补齐后验证五页全链路。
+
+## 2026-12-04 M2 接入完成（8 页面 React + 6 平台 iframe）
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 18:26:19 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m2_saved.py`、`backend/routers/m2_saved.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/{M2Saved,M2Reports,M2Matrix}.tsx`；扩展 `src/App.tsx`。
+   - 测试：新增 `tests/test_backend_m2_saved.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - 通用保存报告接入：五温度比较、反演诊断、节点对比、像素残差（status/metadata/views/download）。
+   - React「M2 报告」页：四项切换，元数据表/策略视图/图表与原始文件下载。
+   - React「M2 矩阵」页：14 个 M2 门户接入状态与运行状态；8 个 React、6 个统一启动/iframe。
+3. **执行的命令与真实结果**
+   - 四个保存报告状态端点均 available=false，分别列出缺失报告路径；metadata 409。
+   - 测试：M2 全套 + 生产托管 + 门户 + 启动器共 20 passed；前端 build 通过；
+     Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。全部复用旧只读保存报告类，未求解、拟合、重算或伪造。
+5. **已知问题与未运行项**
+   - 当前机器缺全部 M2 保存报告，页面均 blocked，未做真实数据实跑。
+   - 6 个交互平台未 React 化，仍通过统一启动/iframe 使用。
+6. **下一步建议**
+   - 数据补齐后按矩阵逐页验证；再决定是否把 6 个交互平台迁入 React。
