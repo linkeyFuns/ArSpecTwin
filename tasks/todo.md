@@ -834,3 +834,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做：后端 mypy、前端单元测试、生产托管、一键启动脚本。
 6. **下一步建议**
    - 补生产托管（FastAPI 托管 dist）+ 一键启动脚本；随后按需逐个把门户能力迁入 React。
+
+## 2026-12-04 全栈阶段 3 全量接入：31 门户统一启动与嵌入
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 16:35:39 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/portal_manager.py`；修改 `backend/routers/portals.py`、`backend/schemas.py`、
+     `backend/main.py`、`pyproject.toml`（dev 增加 httpx）。
+   - 前端：`src/components/Portals.tsx`、`src/types.ts`。
+   - 旧门户 CSP：`m1_{demo_hub,exposure_browser,factorial_overview,portal,recovery_results_browser,
+     research_overview,scenario_browser}.py` 允许 loopback iframe。
+   - 测试：新增 `tests/test_backend_portals.py`；文档：`AGENTS.md`。
+2. **已实现的功能**
+   - `PortalManager` 扫描 31 个 `serve_*.py`，AST 提取参数（必填/类型/选项/默认值），
+     白名单启动子进程（无 shell）、日志诊断、URL 检测、停止与关停清理。
+   - REST：`GET /api/portals`、`POST /api/portals/{name}/launch|stop`、`GET /api/portals/{name}/logs`。
+   - 前端「M1/M2 门户工作台」：动态参数表单、启动/停止、运行状态、日志错误、iframe 嵌入/新标签打开。
+3. **执行的命令与真实结果**
+   - 门户发现：31 个（M1 17 / M2 14），全部提取到参数；未知门户与缺必填参数返回 400。
+   - 无本地报告的门户启动失败返回 422 + 完整 traceback（保留旧数据边界，不伪造可运行）。
+   - 测试：`test_backend_portals.py` 6 passed；受影响旧门户组 14 + 81 + 11 passed。
+   - 前端 `npm run build` 通过；`ruff check backend/ src/arspectwin/platform/` 通过。
+   - 提交 `9edff92`。
+4. **对科学计算的影响**
+   - 无数值算法变化；仅放宽 7 个旧门户的 frame-ancestors 到 loopback，其他 CSP 指令不变。
+5. **已知问题与未运行项**
+   - 这是“统一启动 + 嵌入”接入层，不是 31 个门户业务页面的 React 重写；旧页面仍 iframe/新标签运行。
+   - 多数门户依赖本地 reports/data，当前机器启动会按原边界拒绝；未做真实数据全部门户实跑。
+   - 未做：后端 mypy、前端单元测试、生产托管、一键启动脚本。
+6. **下一步建议**
+   - 补生产托管与一键启动；按实际使用频率逐个把门户页面迁入 React，保留 iframe 回退。
