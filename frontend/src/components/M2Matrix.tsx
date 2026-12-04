@@ -4,6 +4,7 @@ import type { PortalListResponse } from '../types'
 const migrated: Record<string, string> = {
   m1_demo_hub: 'React · M1 Demo Hub',
   m1_research_overview: 'React · M1 研究总览',
+  exposure_browser: 'React · M1 曝光浏览器',
   m2_retrieval_platform: 'React · M2 检索',
   m2_mechanism_platform: 'React · M2 机制',
   m2_mixing_platform: 'React · M2 混合',
