@@ -73,6 +73,10 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 - M1 冻结预测浏览器已迁入 React（`frontend/src/components/Prediction.tsx`），后端
   `backend/m1_prediction.py` 懒封装旧 `PredictionBrowser`；冻结训练目录缺失时明确 blocked；
   页面只读，不提供单行推理入口。
+- M1 恢复结果已迁入 React（`frontend/src/components/M1Recovery.tsx`），后端
+  `backend/m1_recovery.py` 懒封装旧 `ResultsBrowser`；恢复结果缺失时明确 blocked。
+- 2026-12-04 全栈阶段完成：13 个 React 页面（M1 5 + M2 8），其余门户统一启动/iframe；
+  所有数据依赖缺失的页面一律 blocked + 409，不伪造可用性。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

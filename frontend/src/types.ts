@@ -410,3 +410,31 @@ export interface PredictionView {
   contract: Record<string, unknown>
   model_available: boolean
 }
+
+export interface RecoveryCatalogM1 {
+  browser_id: string
+  status: string
+  read_only: boolean
+  scientific_evaluations: number
+  observations: Array<Record<string, unknown> & { observation_key: string }>
+  branch_status_counts: Record<string, number>
+  CPU_passing_records: number
+  downloads: string[]
+  confidence_interval_computed: boolean
+  source_binding_count: number
+}
+
+export interface RecoveryViewM1 {
+  observation: Record<string, unknown> & { observation_key: string }
+  branches: Array<{
+    model?: string
+    status?: string
+    fitted_counts: number[]
+    weighted_residuals: number[]
+  }>
+  wavelength_m: number[]
+  observed_counts: number[]
+  usable_pixels: number
+  paired_cost: Record<string, unknown>
+  confidence_interval_computed: boolean
+}

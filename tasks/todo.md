@@ -1107,3 +1107,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 其余 M1 门户尚未逐页 React 化。
 6. **下一步建议**
    - 继续迁移 M1 场景浏览器/恢复结果页。
+
+## 2026-12-04 M1 恢复结果迁移与全栈阶段完成
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 22:25:21 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_recovery.py`、`backend/routers/m1_recovery.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/M1Recovery.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`；
+     `M2Matrix` 增加恢复页 React 标记。
+   - 测试：新增 `tests/test_backend_m1_recovery.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m1/recovery/{status,catalog,views/{key},download/{name}}`。
+   - React「M1 恢复」页：观测选择、双模型拟合曲线、可用像素、下载。
+   - 阶段完成：13 个 React 页面（M1 5 + M2 8）；其余门户统一启动/iframe。
+3. **执行的命令与真实结果**
+   - 恢复状态端点实测 available=false，缺失 `m1_planned_exposure_atlas_20261007_v0.1.0/planned-atlas.manifest.json`。
+   - 测试：`tests/test_backend_*.py` 共 21 passed；此前定向 24 passed；前端 build 通过；
+     Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 `ResultsBrowser`，未拟合、未重算、未伪造。
+5. **已知问题与未运行项**
+   - 本机缺全部本地科研产物，13 个 React 页面均按数据边界 blocked；未做真实数据实跑。
+   - 场景浏览器等其余门户尚未 React 化。
+6. **下一步建议**
+   - 数据补齐后按接入总览逐页验证；再按需迁移剩余 M1 交互门户。
