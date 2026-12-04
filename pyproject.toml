@@ -40,6 +40,7 @@ dev = [
 [project.scripts]
 arspec = "arspectwin.cli:app"
 arspec-desktop = "arspectwin.desktop.app:main"
+arspec-web = "arspectwin.web:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

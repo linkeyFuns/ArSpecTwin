@@ -865,3 +865,26 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做：后端 mypy、前端单元测试、生产托管、一键启动脚本。
 6. **下一步建议**
    - 补生产托管与一键启动；按实际使用频率逐个把门户页面迁入 React，保留 iframe 回退。
+
+## 2026-12-04 全栈生产托管与一键启动
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 16:55:35 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - `backend/main.py`（`create_app(frontend_dist)` + 同源静态托管）、新增 `src/arspectwin/web.py`、
+     `Start-ArSpecTwin-Fullstack.ps1`、`pyproject.toml`（`arspec-web` 入口）。
+   - 新增 `tests/test_backend_static.py`、`tests/test_web_launcher.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - 生产模式 FastAPI 同源托管 `frontend/dist`（`/`、`/assets/*`、favicon）；缺 bundle 返回 503 提示。
+   - `arspec-web`：按需 `npm install` / `npm run build`，启动 uvicorn，自动打开浏览器；
+     PowerShell 一键脚本默认 127.0.0.1:8000。
+3. **执行的命令与真实结果**
+   - 生产模式 8001 实测：`/` 返回 HTML、JS 资产 200、`/api/health` 与 preview 正常。
+   - 测试：生产托管 + 启动器 + 门户接入共 11 passed；Ruff 通过；mypy 401 文件无问题。
+   - PowerShell 启动脚本语法解析通过。
+4. **对科学计算的影响**
+   - 无。仅新增静态托管与启动入口。
+5. **已知问题与未运行项**
+   - 未跑全库测试；未做 HTTPS/反向代理/公网部署；Node/npm 为一键构建前置条件。
+6. **下一步建议**
+   - 推送到远端；按实际使用频率逐页把门户迁移为 React，保留 iframe 回退。

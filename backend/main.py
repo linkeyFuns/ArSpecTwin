@@ -4,11 +4,16 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.routers import fit, portals, run, spectrum
+
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -17,30 +22,67 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     portals.manager.stop_all()
 
 
-app = FastAPI(
-    title="ArSpecTwin API",
-    description="Thin REST adapter over the ArSpecTwin traceable forward/inference library.",
-    version="0.1.0",
-    lifespan=lifespan,
-)
+def create_app(frontend_dist: Path | None = None) -> FastAPI:
+    """Create the API app, optionally serving a built frontend from ``frontend_dist``."""
 
-# Development only: the Vite dev server runs on a different origin. Production serves the
-# built frontend from the same origin, so CORS is harmless there.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    dist = FRONTEND_DIST if frontend_dist is None else frontend_dist
+    application = FastAPI(
+        title="ArSpecTwin API",
+        description="Thin REST adapter over the ArSpecTwin traceable forward/inference library.",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
 
-app.include_router(spectrum.router)
-app.include_router(run.router)
-app.include_router(fit.router)
-app.include_router(portals.router)
+    # Development only: the Vite dev server runs on a different origin. Production serves the
+    # built frontend from the same origin, so CORS is harmless there.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    application.include_router(spectrum.router)
+    application.include_router(run.router)
+    application.include_router(fit.router)
+    application.include_router(portals.router)
+
+    @application.get("/api/health")
+    def health() -> dict[str, str]:
+        """Liveness probe used by the frontend to confirm the backend is reachable."""
+
+        return {"status": "ok"}
+
+    # Production single-origin hosting. In development the Vite server proxies /api here; in
+    # production the same FastAPI process serves both the API and the built React assets.
+    if (dist / "index.html").is_file():
+        application.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @application.get("/", include_in_schema=False)
+        def frontend_index() -> FileResponse:
+            return FileResponse(dist / "index.html")
+
+        @application.get("/index.html", include_in_schema=False)
+        def frontend_index_alias() -> FileResponse:
+            return FileResponse(dist / "index.html")
+
+        @application.get("/favicon.svg", include_in_schema=False)
+        def frontend_favicon() -> FileResponse:
+            return FileResponse(dist / "favicon.svg")
+
+    else:
+
+        @application.get("/", include_in_schema=False)
+        def frontend_missing() -> JSONResponse:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "status": "frontend_not_built",
+                    "message": "run `npm run build` in frontend/ or start `arspec-web`",
+                },
+            )
+
+    return application
 
 
-@app.get("/api/health")
-def health() -> dict[str, str]:
-    """Liveness probe used by the frontend to confirm the backend is reachable."""
-
-    return {"status": "ok"}
+app = create_app()
