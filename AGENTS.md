@@ -53,6 +53,8 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 - M2 检索页已迁入 React（`frontend/src/components/M2Retrieval.tsx`），后端
   `backend/m2_retrieval.py` 懒封装旧 `M2RetrievalJobs`；本地候选库缺失时明确 blocked，
   不得伪造 available 或检索结果。
+- M1 Demo Hub 已迁入 React（`frontend/src/components/DemoHub.tsx`），后端
+  `backend/m1_demo_hub.py` 懒封装旧只读 `DemoHub`；保存曝光/恢复产物缺失时明确 blocked。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

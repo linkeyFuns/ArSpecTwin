@@ -174,3 +174,80 @@ export interface RetrievalJobView {
   usable_measurements?: number
   unique_usable_pixels?: number
 }
+
+export interface DemoHubStatus {
+  available: boolean
+  message: string | null
+  config: string
+}
+
+export interface DemoHubOverview {
+  hub_id: string
+  read_only: boolean
+  new_scientific_calls: number
+  exposure_rows: Array<{
+    job_key: string
+    point_index: number
+    policy_id: string
+    status: string
+    plan?: { selected_exposure_s?: number | null }
+    error?: { message?: string } | null
+  }>
+  ideal_observations: Array<{
+    observation_key: string
+    job_key: string
+    status: string
+  }>
+  counts: {
+    observations: number
+    branches: number
+    completed_tasks: number
+    retained_plan_blocks: number
+  }
+}
+
+export interface DemoSimulation {
+  observation: {
+    job_key: string
+    observation_key: string
+    exposure_s?: number | null
+    status: string
+  }
+  wavelength_m: number[]
+  pixel_edges_m: number[]
+  observed_counts: number[]
+  focus_wavelength_bounds_m: number[]
+  wavelength_medium: string
+}
+
+export interface RecoveryCatalog {
+  observations: Array<{
+    observation_key: string
+    job_key: string
+    status: string
+    noise_mode: string
+  }>
+  downloads: string[]
+  confidence_interval_computed: boolean
+}
+
+export interface RecoveryView {
+  observation: {
+    observation_key: string
+    job_key: string
+    status: string
+    noise_mode: string
+  }
+  branches: Array<{
+    model?: string
+    status?: string
+    fitted_counts: number[]
+    weighted_residuals: number[]
+  }>
+  wavelength_m: number[]
+  observed_counts: number[]
+  usable_mask: boolean[]
+  usable_pixels: number
+  paired_cost: Record<string, unknown>
+  confidence_interval_computed: boolean
+}

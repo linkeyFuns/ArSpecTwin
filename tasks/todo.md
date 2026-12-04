@@ -913,3 +913,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做其余 30 个门户页面 React 化。
 6. **下一步建议**
    - 数据补齐后验证 M2 检索全链路；继续迁移下一个高频门户（M1 Demo Hub 或 M2 机制/混合页）。
+
+## 2026-12-04 M1 Demo Hub React 迁移（第二页）
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 17:20:30 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_demo_hub.py`、`backend/routers/m1_demo_hub.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/{DemoHub,StepSpectrum}.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`。
+   - 测试：新增 `tests/test_backend_m1_demo_hub.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m1/demo/{status,overview,simulation,recovery/catalog,recovery/observations,recovery/download}`。
+   - React「M1 Demo」页：总览指标/曝光表、保存模拟谱原生像素阶梯图、恢复观测/拟合曲线/下载。
+   - 缺保存曝光/恢复产物时明确 blocked，overview/catalog 返回 409。
+3. **执行的命令与真实结果**
+   - 状态端点实测 available=false，缺失 `reports/m1_exposure_jobs_20261007_v0.1.0/exposure-jobs.manifest.json`。
+   - 测试：Demo Hub + M2 检索 + 生产托管 + 门户 + 启动器共 13 passed；前端 build 通过；
+     Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 DemoHub/ResultsBrowser，未执行新科学计算。
+5. **已知问题与未运行项**
+   - 当前机器缺保存曝光/恢复产物，未做真实 Demo Hub 数据实跑。
+   - 未做其余 29 个门户页面 React 化。
+6. **下一步建议**
+   - 继续迁移 M2 机制/混合页；数据补齐后分别验证 Demo Hub 与 M2 检索全链路。

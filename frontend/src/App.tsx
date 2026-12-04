@@ -4,8 +4,9 @@ import { SyntheticRun } from './components/SyntheticRun'
 import { LineFit } from './components/LineFit'
 import { Portals } from './components/Portals'
 import { M2Retrieval } from './components/M2Retrieval'
+import { DemoHub } from './components/DemoHub'
 
-type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval'
+type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -55,6 +56,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'retrieval')} onClick={() => setTab('retrieval')}>
               M2 检索
             </button>
+            <button type="button" className={tabClass(tab === 'demo')} onClick={() => setTab('demo')}>
+              M1 Demo
+            </button>
           </nav>
         </div>
       </header>
@@ -68,8 +72,10 @@ function App() {
           <LineFit />
         ) : tab === 'portals' ? (
           <Portals />
-        ) : (
+        ) : tab === 'retrieval' ? (
           <M2Retrieval />
+        ) : (
+          <DemoHub />
         )}
       </main>
     </div>
