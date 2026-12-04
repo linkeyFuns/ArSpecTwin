@@ -5,8 +5,9 @@ import { LineFit } from './components/LineFit'
 import { Portals } from './components/Portals'
 import { M2Retrieval } from './components/M2Retrieval'
 import { DemoHub } from './components/DemoHub'
+import { Mechanism } from './components/Mechanism'
 
-type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo'
+type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo' | 'mechanism'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -59,6 +60,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'demo')} onClick={() => setTab('demo')}>
               M1 Demo
             </button>
+            <button type="button" className={tabClass(tab === 'mechanism')} onClick={() => setTab('mechanism')}>
+              M2 机制
+            </button>
           </nav>
         </div>
       </header>
@@ -74,8 +78,10 @@ function App() {
           <Portals />
         ) : tab === 'retrieval' ? (
           <M2Retrieval />
-        ) : (
+        ) : tab === 'demo' ? (
           <DemoHub />
+        ) : (
+          <Mechanism />
         )}
       </main>
     </div>

@@ -937,3 +937,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未做其余 29 个门户页面 React 化。
 6. **下一步建议**
    - 继续迁移 M2 机制/混合页；数据补齐后分别验证 Demo Hub 与 M2 检索全链路。
+
+## 2026-12-04 M2 机制诊断 React 迁移（第三页）
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 18:06:28 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m2_mechanism.py`、`backend/routers/m2_mechanism.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/Mechanism.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`。
+   - 测试：新增 `tests/test_backend_m2_mechanism.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m2/mechanism/{status,metadata,lines/{nm},download/{name}}`。
+   - React「M2 机制」页：三条谱线切换、残差/上能级/供体/主链路/流量变化表、保存图表与原始文件下载。
+   - 缺 3 个机制报告时明确 blocked，metadata/lines 返回 409。
+3. **执行的命令与真实结果**
+   - 状态端点实测 available=false，缺失 `m2_residual_attribution_20261026_v0.1.0/...manifest.json`。
+   - 测试：机制 + Demo Hub + M2 检索 + 生产托管 + 门户 + 启动器共 14 passed；
+     前端 build 通过；Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 `SavedMechanismDiagnostics`，未重算贡献或机制。
+5. **已知问题与未运行项**
+   - 当前机器缺 3 个机制诊断报告，未做真实机制数据实跑。
+   - 未做其余 28 个门户页面 React 化。
+6. **下一步建议**
+   - 继续迁移 M2 混合扰动页；数据补齐后验证机制/混合全链路。

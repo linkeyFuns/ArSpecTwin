@@ -251,3 +251,27 @@ export interface RecoveryView {
   paired_cost: Record<string, unknown>
   confidence_interval_computed: boolean
 }
+
+export type MechanismRow = Record<string, string | number | null>
+
+export interface MechanismMetadata {
+  scientific_execution_requested: boolean
+  wavelengths_nm: number[]
+  identities: Record<string, string>
+  figures: Record<string, string[]>
+  artifacts: string[]
+  source_review_status: string
+  donor_scope: string
+}
+
+export interface MechanismLine {
+  wavelength_nm: number
+  transition_id: string
+  upper_level: string
+  residual: MechanismRow[]
+  upper: MechanismRow[]
+  donor_available: boolean
+  donor: MechanismRow[]
+  dominant_link: MechanismRow[]
+  link_changes: MechanismRow[]
+}

@@ -12,8 +12,17 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.m1_demo_hub import service as m1_demo_hub_service
+from backend.m2_mechanism import service as m2_mechanism_service
 from backend.m2_retrieval import service as m2_retrieval_service
-from backend.routers import fit, m1_demo_hub, m2_retrieval, portals, run, spectrum
+from backend.routers import (
+    fit,
+    m1_demo_hub,
+    m2_mechanism,
+    m2_retrieval,
+    portals,
+    run,
+    spectrum,
+)
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
@@ -24,6 +33,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     portals.manager.stop_all()
     m2_retrieval_service.close()
     m1_demo_hub_service.close()
+    m2_mechanism_service.close()
 
 
 def create_app(frontend_dist: Path | None = None) -> FastAPI:
@@ -52,6 +62,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(portals.router)
     application.include_router(m2_retrieval.router)
     application.include_router(m1_demo_hub.router)
+    application.include_router(m2_mechanism.router)
 
     @application.get("/api/health")
     def health() -> dict[str, str]:
