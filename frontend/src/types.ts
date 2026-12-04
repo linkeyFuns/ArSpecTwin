@@ -350,3 +350,36 @@ export interface ResearchCatalog {
   array_decodes: number
   report_regenerations: number
 }
+
+export interface ExposureRow {
+  job_key: string
+  plan_row_index: number
+  point_index: number
+  policy_id: string
+  preparation_status: string
+  status: string
+  can_run: boolean
+  error?: { message?: string } | null
+  counters?: Record<string, unknown> | null
+}
+
+export interface ExposureCatalog {
+  browser_id: string
+  rows: ExposureRow[]
+  busy: boolean
+  automatic_execution: boolean
+}
+
+export interface ExposureTrace {
+  slot?: string
+  counts: Array<number | null>
+}
+
+export interface ExposureView extends ExposureRow {
+  wavelength_m: number[]
+  traces: ExposureTrace[]
+  downloads: string[]
+  plot_bounds_m: number[] | null
+  focus_bounds_m: number[] | null
+  wavelength_medium: string | null
+}

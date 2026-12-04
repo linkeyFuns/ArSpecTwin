@@ -1058,3 +1058,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 其余 M1 门户尚未逐页 React 化。
 6. **下一步建议**
    - 继续迁移 M1 曝光/预测/场景页；数据补齐后验证 M1 研究总览全链路。
+
+## 2026-12-04 M1 曝光浏览器 React 迁移
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 21:39:27 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_exposure.py`、`backend/routers/m1_exposure.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/{Exposure,TraceChart}.tsx`、扩展 `src/types.ts` 与 `src/App.tsx`。
+   - 测试：新增 `tests/test_backend_m1_exposure.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m1/exposure/{status,catalog,views/{key},downloads/{key}/{name}}`。
+   - React「M1 曝光」页：任务表选择、原生像素多轨迹图（支持空值断线）、错误与下载。
+   - 缺 exposure bundle manifest 时明确 blocked，catalog/views 返回 409。
+3. **执行的命令与真实结果**
+   - 状态端点实测 available=false，缺失 `m1_exposure_jobs_20261007_v0.1.0/exposure-jobs.manifest.json`。
+   - 测试：曝光 + M1 研究 + M2 全套 + 生产托管 + 门户 + 启动器共 22 passed；
+     前端 build 通过；Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 `ExposureBrowser`，未自动执行、未重算。
+5. **已知问题与未运行项**
+   - 当前机器缺曝光 bundle，未做真实曝光数据实跑。
+   - 其余 M1 门户尚未逐页 React 化。
+6. **下一步建议**
+   - 继续迁移 M1 冻结预测/场景浏览器页。
