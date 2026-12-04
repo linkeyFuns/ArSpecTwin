@@ -290,3 +290,21 @@ export interface MixingView {
   secants: MechanismRow[]
   ordering: MechanismRow[]
 }
+
+export interface NodeMetadata {
+  identities: Record<string, string>
+  artifacts: string[]
+  scientific_execution_requested: boolean
+  source_review_status: string
+}
+
+export interface NodeView {
+  temperature_eV: number
+  policy: string
+  report: string
+  request: Record<string, unknown>
+  summary: Record<string, string | number>
+  lines: MechanismRow[]
+  wavelength_nm: number[]
+  counts: number[]
+}

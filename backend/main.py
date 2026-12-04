@@ -14,12 +14,14 @@ from fastapi.staticfiles import StaticFiles
 from backend.m1_demo_hub import service as m1_demo_hub_service
 from backend.m2_mechanism import service as m2_mechanism_service
 from backend.m2_mixing import service as m2_mixing_service
+from backend.m2_nodes import service as m2_nodes_service
 from backend.m2_retrieval import service as m2_retrieval_service
 from backend.routers import (
     fit,
     m1_demo_hub,
     m2_mechanism,
     m2_mixing,
+    m2_nodes,
     m2_retrieval,
     portals,
     run,
@@ -37,6 +39,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     m1_demo_hub_service.close()
     m2_mechanism_service.close()
     m2_mixing_service.close()
+    m2_nodes_service.close()
 
 
 def create_app(frontend_dist: Path | None = None) -> FastAPI:
@@ -67,6 +70,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(m1_demo_hub.router)
     application.include_router(m2_mechanism.router)
     application.include_router(m2_mixing.router)
+    application.include_router(m2_nodes.router)
 
     @application.get("/api/health")
     def health() -> dict[str, str]:

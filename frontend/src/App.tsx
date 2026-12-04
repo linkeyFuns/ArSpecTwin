@@ -7,8 +7,18 @@ import { M2Retrieval } from './components/M2Retrieval'
 import { DemoHub } from './components/DemoHub'
 import { Mechanism } from './components/Mechanism'
 import { Mixing } from './components/Mixing'
+import { Nodes } from './components/Nodes'
 
-type Tab = 'preview' | 'run' | 'fit' | 'portals' | 'retrieval' | 'demo' | 'mechanism' | 'mixing'
+type Tab =
+  | 'preview'
+  | 'run'
+  | 'fit'
+  | 'portals'
+  | 'retrieval'
+  | 'demo'
+  | 'mechanism'
+  | 'mixing'
+  | 'nodes'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -67,6 +77,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'mixing')} onClick={() => setTab('mixing')}>
               M2 混合
             </button>
+            <button type="button" className={tabClass(tab === 'nodes')} onClick={() => setTab('nodes')}>
+              M2 节点
+            </button>
           </nav>
         </div>
       </header>
@@ -86,8 +99,10 @@ function App() {
           <DemoHub />
         ) : tab === 'mechanism' ? (
           <Mechanism />
-        ) : (
+        ) : tab === 'mixing' ? (
           <Mixing />
+        ) : (
+          <Nodes />
         )}
       </main>
     </div>
