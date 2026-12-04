@@ -1033,3 +1033,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 6 个交互平台未 React 化，仍通过统一启动/iframe 使用。
 6. **下一步建议**
    - 数据补齐后按矩阵逐页验证；再决定是否把 6 个交互平台迁入 React。
+
+## 2026-12-04 M1 研究总览 React 迁移与全量接入总览
+
+执行环境：WorkBuddy 接管；时间 2026-12-04 19:20:16 +08:00。分支 `feat/software-closure`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_research.py`、`backend/routers/m1_research.py`；修改 `backend/main.py`。
+   - 前端：新增 `src/components/M1Research.tsx`；`M2Matrix.tsx` 升级为全量 31 门户接入总览；
+     扩展 `src/types.ts`、`src/App.tsx`（新增「M1 研究」tab、矩阵改名「接入总览」）。
+   - 测试：新增 `tests/test_backend_m1_research.py`；更新 `AGENTS.md`。
+2. **已实现的功能**
+   - REST：`/api/m1/research/{status,catalog,artifacts/{snapshot}/{key}/{name}}`。
+   - React「M1 研究」页：五个报告卡片、保存标量表、图表、文档与原始文件下载。
+   - 「接入总览」：31 个门户（M1 17 / M2 14）的接入方式与运行状态，10 个 React 页面。
+3. **执行的命令与真实结果**
+   - 研究总览状态实测 available=false（source/report verification failed），catalog 返回 409。
+   - 测试：M1 研究 + M2 全套 + 生产托管 + 门户 + 启动器共 21 passed；前端 build 通过；
+     Ruff 通过；mypy 401 文件无问题。
+4. **对科学计算的影响**
+   - 无。复用旧只读 `ResearchOverview` 快照，未拟合、重算或生成科学调用。
+5. **已知问题与未运行项**
+   - 当前机器缺 5 个 M1 研究总览报告，页面 blocked；未做真实数据实跑。
+   - 其余 M1 门户尚未逐页 React 化。
+6. **下一步建议**
+   - 继续迁移 M1 曝光/预测/场景页；数据补齐后验证 M1 研究总览全链路。

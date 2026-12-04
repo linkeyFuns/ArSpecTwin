@@ -1,0 +1,39 @@
+"""REST API for the React M1 research-overview page."""
+
+from __future__ import annotations
+
+import mimetypes
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
+
+from backend.m1_research import service
+
+router = APIRouter(prefix="/api/m1/research", tags=["m1-research"])
+
+
+@router.get("/status")
+def status() -> dict[str, object]:
+    return service.status()
+
+
+@router.get("/catalog")
+def catalog() -> dict[str, object]:
+    try:
+        return service.catalog()
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.get("/artifacts/{snapshot}/{key}/{name}")
+def artifact(snapshot: str, key: str, name: str) -> Response:
+    try:
+        body = service.artifact(snapshot, key, name)
+    except (RuntimeError, ValueError, KeyError) as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    media_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return Response(
+        content=body,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )

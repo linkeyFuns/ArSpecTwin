@@ -10,6 +10,7 @@ import { Mixing } from './components/Mixing'
 import { Nodes } from './components/Nodes'
 import { M2Reports } from './components/M2Reports'
 import { M2Matrix } from './components/M2Matrix'
+import { M1Research } from './components/M1Research'
 
 type Tab =
   | 'preview'
@@ -23,6 +24,7 @@ type Tab =
   | 'nodes'
   | 'm2reports'
   | 'm2matrix'
+  | 'm1research'
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
@@ -75,6 +77,9 @@ function App() {
             <button type="button" className={tabClass(tab === 'demo')} onClick={() => setTab('demo')}>
               M1 Demo
             </button>
+            <button type="button" className={tabClass(tab === 'm1research')} onClick={() => setTab('m1research')}>
+              M1 研究
+            </button>
             <button type="button" className={tabClass(tab === 'mechanism')} onClick={() => setTab('mechanism')}>
               M2 机制
             </button>
@@ -88,7 +93,7 @@ function App() {
               M2 报告
             </button>
             <button type="button" className={tabClass(tab === 'm2matrix')} onClick={() => setTab('m2matrix')}>
-              M2 矩阵
+              接入总览
             </button>
           </nav>
         </div>
@@ -113,6 +118,8 @@ function App() {
           <Mixing />
         ) : tab === 'nodes' ? (
           <Nodes />
+        ) : tab === 'm1research' ? (
+          <M1Research />
         ) : tab === 'm2reports' ? (
           <M2Reports />
         ) : (

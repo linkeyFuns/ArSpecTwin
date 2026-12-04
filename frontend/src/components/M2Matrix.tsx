@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { PortalListResponse } from '../types'
 
 const migrated: Record<string, string> = {
+  m1_demo_hub: 'React · M1 Demo Hub',
+  m1_research_overview: 'React · M1 研究总览',
   m2_retrieval_platform: 'React · M2 检索',
   m2_mechanism_platform: 'React · M2 机制',
   m2_mixing_platform: 'React · M2 混合',
@@ -19,18 +21,21 @@ export function M2Matrix() {
   useEffect(() => {
     void fetch('/api/portals')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`后端返回 ${res.status}`))))
-      .then((value: PortalListResponse) => setPortals(value.portals.filter((portal) => portal.category === 'M2')))
+      .then((value: PortalListResponse) => setPortals(value.portals))
       .catch((err) => setError(err instanceof Error ? err.message : String(err)))
   }, [])
 
   const reactCount = portals.filter((portal) => migrated[portal.name]).length
+  const m1Count = portals.filter((portal) => portal.category === 'M1').length
+  const m2Count = portals.filter((portal) => portal.category === 'M2').length
 
   return (
     <div className="space-y-6">
       <section className="rounded border border-slate-200 bg-white p-5">
-        <h2 className="mb-1 text-base font-medium">M2 接入矩阵</h2>
+        <h2 className="mb-1 text-base font-medium">门户接入总览</h2>
         <p className="text-xs text-slate-500">
-          14 个 M2 门户：{reactCount} 个已迁入 React，其余保留统一启动/iframe 回退；不伪造数据可用性。
+          共 {portals.length} 个门户（M1 {m1Count} / M2 {m2Count}）：{reactCount} 个已迁入 React，
+          其余保留统一启动/iframe 回退；不伪造数据可用性。
         </p>
         {error && <p className="mt-3 text-sm text-red-600">错误：{error}</p>}
       </section>

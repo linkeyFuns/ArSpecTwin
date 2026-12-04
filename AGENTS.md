@@ -65,6 +65,9 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 - 2026-12-04 M2 接入完成：8 个 M2 页面 React 化（检索/机制/混合/节点/五温度比较/
   反演/节点对比/像素残差），其余 6 个交互平台（platform/configured/configured_integrated/
   history/parallel/window）保留统一启动与 iframe 回退；`M2Matrix` 页展示 14 个门户接入状态。
+- 2026-12-04 M1 研究总览已迁入 React（`frontend/src/components/M1Research.tsx`），后端
+  `backend/m1_research.py` 懒封装旧 `ResearchOverview`；5 个报告缺失时明确 blocked。
+  `M2Matrix` 已升级为全量 31 门户「接入总览」。
 - 使用项目内 `.venv`，**不得污染全局 Python 环境**。
 - 优先局部、可验证、可回滚的修改；不做未经批准的大规模架构重写。
 - 不得泄露实验数据、API Key 或未公开资料。

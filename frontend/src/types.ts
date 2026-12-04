@@ -308,3 +308,45 @@ export interface NodeView {
   wavelength_nm: number[]
   counts: number[]
 }
+
+export interface ResearchFigure {
+  name: string
+  png: string
+  svg: string
+}
+
+export interface ResearchDownload {
+  name: string
+  url: string
+  sha256: string
+  bytes: number
+}
+
+export interface ResearchReport {
+  key: string
+  family: string
+  step: number
+  study_id: string
+  study_status: string
+  creation_status: string
+  manifest_sha256: string
+  source_bindings: number
+  file_count: number
+  historical_new_fits: number
+  table: Record<string, unknown>
+  figures: ResearchFigure[]
+  documents: Record<string, string>
+  downloads: ResearchDownload[]
+}
+
+export interface ResearchCatalog {
+  schema_version: string
+  overview_id: string
+  snapshot_id: string
+  unique_source_files: number
+  config_sha256: string
+  reports: ResearchReport[]
+  scientific_calls: number
+  array_decodes: number
+  report_regenerations: number
+}
