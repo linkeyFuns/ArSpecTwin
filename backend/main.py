@@ -2,15 +2,26 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.routers import fit, portals, run, spectrum
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    portals.manager.stop_all()
+
+
 app = FastAPI(
     title="ArSpecTwin API",
     description="Thin REST adapter over the ArSpecTwin traceable forward/inference library.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # Development only: the Vite dev server runs on a different origin. Production serves the

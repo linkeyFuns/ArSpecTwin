@@ -391,7 +391,8 @@ def create_server(app: ResearchOverview, port: int = 0) -> ThreadingHTTPServer:
                 "Content-Security-Policy",
                 "default-src 'none'; script-src 'self'; "
                 "style-src 'self'; img-src 'self'; connect-src 'self'; "
-                "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+                "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; "
+                "base-uri 'none'; form-action 'none'",
             )
             if filename:
                 self.send_header("X-ArSpec-Content-SHA256", byte_hash(body))

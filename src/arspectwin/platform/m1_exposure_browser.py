@@ -417,7 +417,8 @@ def create_server(app: ExposureBrowser, *, port: int = 0) -> ThreadingHTTPServer
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'self'; script-src 'self'; style-src 'self'; "
-                "img-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+                "img-src 'self'; connect-src 'self'; "
+                "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; "
                 "base-uri 'none'; form-action 'none'",
             )
             self.end_headers()

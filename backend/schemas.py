@@ -140,6 +140,18 @@ class LineFitResponse(BaseModel):
     fitted: list[float]
 
 
+class PortalArgument(BaseModel):
+    """One CLI argument accepted by a legacy portal script."""
+
+    name: str
+    required: bool
+    kind: str
+    default: object | None = None
+    choices: list[str] | None = None
+    help: str = ""
+    positional: bool = False
+
+
 class PortalInfo(BaseModel):
     """One legacy M1/M2 web portal discovered from its serve workflow."""
 
@@ -147,9 +159,30 @@ class PortalInfo(BaseModel):
     description: str
     script: str
     category: str
+    arguments: list[PortalArgument]
+    running: bool = False
+    url: str | None = None
+    pid: int | None = None
+    last_error: str | None = None
 
 
 class PortalListResponse(BaseModel):
     """All legacy portals available to start from the unified workbench."""
 
     portals: list[PortalInfo]
+
+
+class PortalLaunchRequest(BaseModel):
+    """Values for a portal script's declared CLI arguments."""
+
+    values: dict[str, object] = {}
+
+
+class PortalLaunchResult(BaseModel):
+    """Result of starting or stopping one portal service."""
+
+    name: str
+    status: str
+    url: str | None = None
+    pid: int | None = None
+    message: str | None = None

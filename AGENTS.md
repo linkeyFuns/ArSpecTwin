@@ -188,5 +188,9 @@ python3.13 -m venv .venv
 - 组织：ArSpecTwin 单仓，新增 `backend/`（FastAPI）与 `frontend/`（React）。
 - 核心计算库 `src/arspectwin` 与既有哈希/身份/receipt 体系保持不变。
 - 旧 M1/M2 门户（标准库 `http.server`）保留并逐步替换，不一次性拆除。
+- 2026-12-04 起，`backend/portal_manager.py` 统一发现并启动 31 个 `serve_*.py`；启动参数由
+  脚本 AST 声明提取，进程仅允许白名单脚本、无 shell。旧门户 CSP 的 `frame-ancestors`
+  允许 `'self'` 与 loopback（`localhost:*` / `127.0.0.1:*`），供工作台 iframe 嵌入；
+  其他 CSP 指令不变。
 - 桌面 GUI（`desktop/`，PySide6）暂保留，后续按需取舍。
 - 前端仍保持离线可运行，禁止 CDN；构建产物由 FastAPI 托管。

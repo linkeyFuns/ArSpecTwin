@@ -281,7 +281,9 @@ def create_hub_server(
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+                "default-src 'self'; img-src 'self'; "
+                "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; "
+                "base-uri 'none'",
             )
             self.end_headers()
             self.wfile.write(data)

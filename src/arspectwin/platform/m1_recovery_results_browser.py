@@ -225,7 +225,8 @@ def create_server(app: ResultsBrowser, *, port: int = 0) -> ThreadingHTTPServer:
                 (
                     "Content-Security-Policy",
                     "default-src 'self'; script-src 'self'; style-src 'self'; "
-                    "img-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+                    "img-src 'self'; connect-src 'self'; "
+                    "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; "
                     "base-uri 'none'; form-action 'none'",
                 ),
             ):

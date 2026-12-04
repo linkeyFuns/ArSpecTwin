@@ -615,7 +615,8 @@ def create_server(app: ScenarioBrowser, *, port: int = 0) -> ThreadingHTTPServer
                 "Referrer-Policy": "no-referrer",
                 "Content-Security-Policy": "default-src 'self'; script-src 'self'; "
                 + ("style-src 'self' 'unsafe-inline'; " if report else "style-src 'self'; ")
-                + "img-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+                + "img-src 'self'; connect-src 'self'; "
+                + "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; "
                 "base-uri 'none'; form-action 'none'",
             }.items():
                 self.send_header(key, value)
