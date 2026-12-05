@@ -1,8 +1,16 @@
+import re
 from types import SimpleNamespace
 
 from typer.testing import CliRunner
 
 from arspectwin import cli
+
+
+def _plain(result) -> str:
+    """Flatten a CLI result into searchable text (streams and rich wrapping both vary)."""
+
+    text = result.output + (getattr(result, "stderr", "") or "")
+    return " ".join(re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text).split())
 
 
 def test_instrument_commands_dispatch(monkeypatch):
@@ -40,4 +48,4 @@ def test_instrument_window_requires_pixels():
         ["simulate", "instrument-window", "input", "result", "--min-nm", "700", "--max-nm", "900"],
     )
     assert result.exit_code != 0
-    assert "--pixels" in result.output
+    assert "--pixels" in _plain(result)

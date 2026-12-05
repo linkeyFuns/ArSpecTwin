@@ -47,16 +47,19 @@ def test_declared_wheel_data_files_are_in_build_inventory() -> None:
     root = Path(__file__).resolve().parents[1]
     data_files = _script().wheel_data_files(root)
 
-    assert set(data_files) == {
-        "arspectwin-0.1.0.data/data/lib/src/arspectwin/simulate/m1_exposure_job_bundle.py",
-        "arspectwin-0.1.0.data/data/lib/workflows/planned_exposure_jobs.py",
-        "arspectwin-0.1.0.data/data/lib/workflows/serve_exposure_browser.py",
-        "arspectwin-0.1.0.data/data/lib/python3.12/src/arspectwin/simulate/m1_exposure_job_bundle.py",
-        "arspectwin-0.1.0.data/data/lib/python3.12/workflows/planned_exposure_jobs.py",
-        "arspectwin-0.1.0.data/data/lib/python3.12/workflows/serve_exposure_browser.py",
-        "arspectwin-0.1.0.data/data/lib/python3.13/src/arspectwin/simulate/m1_exposure_job_bundle.py",
-        "arspectwin-0.1.0.data/data/lib/python3.13/workflows/planned_exposure_jobs.py",
-        "arspectwin-0.1.0.data/data/lib/python3.13/workflows/serve_exposure_browser.py",
+    # The wheel prefix carries the package version, so compare the inventory tails rather
+    # than pinning a version here (a version bump is not an inventory change).
+    assert all(name.startswith("arspectwin-") and ".data/data/" in name for name in data_files)
+    assert {name.split(".data/data/", 1)[1] for name in data_files} == {
+        "lib/src/arspectwin/simulate/m1_exposure_job_bundle.py",
+        "lib/workflows/planned_exposure_jobs.py",
+        "lib/workflows/serve_exposure_browser.py",
+        "lib/python3.12/src/arspectwin/simulate/m1_exposure_job_bundle.py",
+        "lib/python3.12/workflows/planned_exposure_jobs.py",
+        "lib/python3.12/workflows/serve_exposure_browser.py",
+        "lib/python3.13/src/arspectwin/simulate/m1_exposure_job_bundle.py",
+        "lib/python3.13/workflows/planned_exposure_jobs.py",
+        "lib/python3.13/workflows/serve_exposure_browser.py",
     }
     assert all(path.is_file() for path in data_files.values())
 
