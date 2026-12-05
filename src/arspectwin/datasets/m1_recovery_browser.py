@@ -419,7 +419,13 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", browser.CSP)
+        # The unified workbench embeds this read-only portal from a loopback origin; only the
+        # frame-ancestors directive is widened, the rest of ``browser.CSP`` is emitted verbatim.
+        csp = browser.CSP.replace(
+            "frame-ancestors 'none'",
+            "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*",
+        )
+        self.send_header("Content-Security-Policy", csp)
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()

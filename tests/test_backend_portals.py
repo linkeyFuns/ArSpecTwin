@@ -117,22 +117,26 @@ def _portal_runtime_modules(script: Path) -> list[Path]:
 def test_legacy_portal_csp_allows_only_loopback_workbench_embedding() -> None:
     """Every portal the workbench offers to embed must accept a loopback parent frame.
 
-    The file list is derived from the portal catalog rather than hardcoded, so a new
-    portal whose served CSP forbids framing fails here instead of silently rendering a
-    blank iframe in the workbench.
+    The check is derived from the portal catalog and keys on the **emission point**
+    (``Content-Security-Policy``) rather than on a ``frame-ancestors`` literal. Portals that
+    build their policy from a shared constant (``m1_browser.CSP``) contain no such literal,
+    so keying on the literal silently skipped them.
     """
 
-    checked: list[str] = []
+    emitters: dict[str, str] = {}
     for portal in PortalManager().list():
         for module in _portal_runtime_modules(ROOT / portal.script):
             source = module.read_text(encoding="utf-8")
-            if "frame-ancestors" not in source:
+            if "Content-Security-Policy" not in source:
                 continue
-            checked.append(module.name)
+            emitters[module.name] = portal.name
             assert LOOPBACK_FRAME_ANCESTORS in source, (
-                f"{portal.name} is offered as embeddable but {module.name} still restricts "
-                "frame-ancestors to 'none' or 'self'"
+                f"{portal.name} is offered as embeddable but {module.name} sends a "
+                "Content-Security-Policy without the loopback frame-ancestors exception"
             )
-    # The catalog currently has 10 portals whose runtime module carries a CSP; guard the
-    # derivation itself so an empty discovery cannot make this test vacuous.
-    assert len(checked) >= 10
+    # Guard the derivation itself: 12 catalog portals currently emit a CSP. A tighter count
+    # would fail on legitimate refactors, but an empty/partial scan must never look green.
+    assert len(emitters) >= 12
+    # These two emit through the shared constant, so they are the regression anchors for the
+    # "literal-only" blind spot found in the third review.
+    assert {"m1_analysis_browser.py", "m1_recovery_browser.py"} <= set(emitters)

@@ -7,11 +7,15 @@ tests pin both layers: the HTTP boundary (422) and the service guard (blocked).
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from arspectwin.run import RunBlockedError
 from backend import runs
 from backend.main import app
 from backend.schemas import SyntheticRunRequest
@@ -41,6 +45,56 @@ def test_http_rejects_non_canonical_run_ids_before_touching_disk(run_id: str) ->
         for route in ("validate-artifact", "backup", "restore"):
             response = client.post(f"/api/run/{route}", json={"run_id": run_id})
             assert response.status_code == 422, (route, run_id, response.text)
+
+
+def test_invalid_ids_leave_no_directory_behind() -> None:
+    """Rejection must happen before ``mkdir``: a bad id may not create anything under runs/."""
+
+    root = runs.RUNS_ROOT
+    before = {child.name for child in root.iterdir()} if root.is_dir() else set()
+    for run_id in ESCAPES:
+        runs.validate_artifact(run_id)
+        runs.backup(run_id)
+        runs.restore(run_id)
+    after = {child.name for child in root.iterdir()} if root.is_dir() else set()
+    assert after - before == set()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="directory junctions are Windows-only")
+def test_directory_junction_escape_is_rejected(tmp_path: Path) -> None:
+    """A reparse point inside ``runs/`` must not redirect validation or writes outside it.
+
+    Symlinks need elevation on this host, but junctions do not, and ``Path.resolve()``
+    follows them the same way — so this is the reachable variant of the escape.
+    """
+
+    root = runs.RUNS_ROOT
+    root.mkdir(parents=True, exist_ok=True)
+    link = root / "0123456789ab"
+    canary = tmp_path / "canary"
+    canary.mkdir()
+    created = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(link), str(canary)],
+        capture_output=True,
+        check=False,
+    )
+    if created.returncode != 0:
+        detail = (created.stderr or created.stdout or b"").decode("utf-8", "replace").strip()
+        pytest.skip(f"junction creation unavailable: {detail}")
+    try:
+        assert link.resolve() == canary.resolve()
+        with pytest.raises(RunBlockedError):
+            runs._run_dir(link.name)
+        for operation in (runs.validate_artifact, runs.backup, runs.restore):
+            outcome = operation(link.name)
+            assert outcome.status == "blocked"
+            assert outcome.reason_code == "run_id_invalid"
+        assert not (canary / "run.zip").exists()
+    finally:
+        try:
+            os.rmdir(link)
+        except OSError:
+            subprocess.run(["cmd", "/c", "rmdir", str(link)], capture_output=True, check=False)
 
 
 def test_valid_run_id_cannot_be_redirected_outside_runs_root(tmp_path: Path) -> None:

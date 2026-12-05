@@ -1216,3 +1216,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 13 个 React 页面仍未做真实数据实跑。
 6. **下一步建议**
    - 等修复后全量回归通过 → 推送 → 用新 SHA 做第三轮复审（仅核 R01–R04 与误伤）。
+
+## 2026-12-05 第三轮复审（`32bbc0b`）残留修复：R02-残留 + N01/N02
+
+执行环境：WorkBuddy 接管；时间 2026-12-05 22:15:33 +08:00。分支 `feat/software-closure`。
+
+第三轮结论：**不通过，Critical 0 / Required 1 / Minor 3**；R01、R03、R04 已闭合，R02 部分闭合。
+报告：`C:\Users\15418\WorkBuddy\Arspectwin\outputs\qoder_review_recheck3_20261205.md`。
+
+1. **实际修改的文件**
+   - `src/arspectwin/datasets/m1_analysis_browser.py`、`m1_recovery_browser.py`：`_send` 改为
+     `browser.CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*")`，
+     与 `analysis_queue_browser.py` 同写法；共享常量 `m1_browser.CSP` 不动（避免连带影响非门户消费者）。
+   - `tests/test_backend_portals.py`：派生判据从"文件含 `frame-ancestors` 字面量"改为"文件含
+     `Content-Security-Policy` 发射点"，并要求 ≥12 个发射模块 + 两个共享常量门户作为回归锚点。
+   - `tests/test_backend_run_paths.py`：新增"非法 id 不落盘"与"目录联接（junction）逃逸被拒"两项（N02）。
+2. **已实现的功能**
+   - 12/12 个 CSP 发射门户均放行 loopback；`analysis_browser`、`native_recovery` 的工作台 iframe
+     不再必然空白。
+   - CSP 测试不再结构性失明：经共享常量发射的门户也会被断言，且计数下限防止静默跳过。
+3. **执行的命令与真实结果**
+   - 发射清单核对：12 个 emitter，全部 `loopback=True`（含两个新增）。
+   - `pytest tests/test_backend_portals.py tests/test_backend_run_paths.py`：26 passed（无 skip，
+     junction 用例实际执行）。
+   - `ruff check .` 通过；`mypy src backend` 432 文件无问题；`git diff --check` 通过。
+   - 全量回归：见提交前实测记录。
+4. **对科学计算的影响**
+   - 无。仅 CSP 头与测试；计算库、哈希体系未改。
+5. **已知问题与未运行项**
+   - N03（13 个页面端点无 `response_model`）按 Minor 保留；M01、M06–M11、O1–O9 未处理。
+6. **下一步建议**
+   - 全量通过后推送，用新 SHA 做第四轮复审（只核 R02 全覆盖与测试敏感度）。
