@@ -54,7 +54,7 @@ rg -l "光学厚度" docs/*.zh.md
 |---|---|---|
 | `../src/arspectwin/` | 计算库与门户实现 | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | `../backend/` · `../frontend/` | 全栈工作台 | [../README.md](../README.md) |
-| `../workflows/` | 启动入口与一次性工作流（`serve_*.py` 为 31 个遗留门户） | [launch_scripts.zh.md](./launch_scripts.zh.md) |
+| `../workflows/` | 启动入口与一次性工作流（`serve_*.py` 为 31 个遗留门户） | [workflows/README.md](../workflows/README.md) · [launch_scripts.zh.md](./launch_scripts.zh.md) |
 | `../tasks/` | 阶段计划与逐轮任务记录 | [../TASKS.md](../TASKS.md) |
 | `../tests/` | 契约、物理与端到端测试 | `python -m arspectwin.verify` |
 
