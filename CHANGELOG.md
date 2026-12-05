@@ -6,6 +6,31 @@
 
 ### Added
 
+- 全栈工作台（2026-12-04/05）：`backend/`（FastAPI 薄适配）+ `frontend/`（React 19 + TS + Vite +
+  Tailwind 4），单端口同源托管、离线可运行、无 CDN；一键启动 `arspec-web` /
+  `Start-ArSpecTwin-Fullstack.ps1`、一键验证 `arspec-verify` / `Verify-ArSpecTwin-Fullstack.cmd`。
+- 13 个只读页面迁入 React（M1 Demo / 研究总览 / 曝光 / 冻结预测 / 恢复结果；M2 检索 / 机制 /
+  混合 / 节点 / 五温度比较 / 反演 / 节点对比 / 像素残差）；31 个遗留门户统一启动、参数表单与
+  iframe 回退；缺本地产物时统一 blocked + 409，不伪造可用性。
+- 合成运行页新增扫描时间/触发轴与累计计数热力图（单 trigger 切片，直接取后端权威数组）；
+  新增谱线拟合页（`fit_bounded_wls`）。
+
+### Changed
+
+- `AGENTS.md` 放宽"后端仅标准库 / 前端无框架"，改为 FastAPI + React 单仓，并要求核心计算库
+  与哈希/身份体系保持不变。
+- 可嵌入工作台的 13 个门户统一将 `frame-ancestors` 放开为 `'self'` + loopback
+  （`localhost:*` / `127.0.0.1:*`），其余 CSP 指令逐字不变。
+- `mypy` 覆盖 `backend`（`strict`，不再整包关闭 `warn_return_any`）；CI 增加前端 lint/build 与
+  后端专项测试；`--basetemp` 改为按进程隔离，并发不再互毁。
+
+### Fixed
+
+- 第二轮/第三轮/第四轮独立复审问题（Critical 0 / Required 0）：`run_id` 路径逃逸（HTTP 422 +
+  服务层 `runs/` 包含断言，含目录联接逃逸）、共享常量门户 CSP 未放开、前端对
+  `scan_accumulated_counts` 的二次聚合、类型门禁整包关闭。
+- `OpticalDepth` 数值身份只能由 synthetic 来源自动绑定；D6 产物验证器重算累计/时间轴/触发轴
+  与计数契约，拒绝"数组 + 自述声明 + 重签身份"联动篡改。
 - 显式光子能量约定（旧 `hc/λ` 表列线心与能级差）及只读审计 CLI `arspec data photon-energy-audit`，
   含 Peck & Reeder 标准空气色散换算。旧 M1/CR 入口新增可选参数，默认仍为旧约定且逐位不变；
   NIST 24 线实测旧约定偏高 2.742×10⁻⁴–2.760×10⁻⁴，分支比变化 ≤1.02×10⁻⁶。

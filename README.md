@@ -19,11 +19,39 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 编程智能体统一规约 | [AGENTS.md](./AGENTS.md) |
 | 协作流程（分支 / PR / 并行） | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | 接入第二台开发机 | [docs/ADD_A_HOST.md](./docs/ADD_A_HOST.md) |
+| 全栈后端与前端 | [backend/](./backend/) · [frontend/](./frontend/) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
 | 早期实施规划（2026-09-11，历史） | [ArSpecTwin_Codex编程实施规划.md](./ArSpecTwin_Codex编程实施规划.md) |
 
 本仓库只跟踪源码、测试、文档与配置。`reports/`、`migrations/`、`outputs/` 属于本地科研产物，
 不进入版本库；因此部分文档中的产物链接在 GitHub 上不可用，需以正文描述为准。
+
+## 全栈工作台 / Unified workbench（2026-12-05）
+
+统一入口的离线 Web 工作台：FastAPI 后端 + React/TypeScript 前端，单端口同源托管，无 CDN。
+核心计算库 `src/arspectwin` 与哈希/身份/receipt 体系未改，`backend/` 只做薄适配，不重算科学量。
+
+| 能力 | 位置 |
+|---|---|
+| 光谱正演预览、合成运行（D6）、扫描热力图、谱线拟合 | 工作台「合成与分析」组 |
+| 13 个已迁移页面：M1 Demo / 研究总览 / 曝光 / 冻结预测 / 恢复结果，M2 检索 / 机制 / 混合 / 节点 / 报告 | 工作台「M1」「M2」组 |
+| 31 个遗留门户的统一启动与 iframe 回退、接入矩阵 | 工作台「接入与运维」组 |
+| 产物验证、便携备份与恢复、门户运行状态与日志 | 同上 |
+
+启动（任选其一）：
+
+```powershell
+.\Start-ArSpecTwin-Fullstack.ps1                                 # 缺 node_modules/dist 时自动安装与构建
+.venv\Scripts\python.exe -m arspectwin.web --port 8000           # 等价入口，默认 8000
+```
+
+一键验证：`.venv\Scripts\python.exe -m arspectwin.verify` 或 `Verify-ArSpecTwin-Fullstack.cmd`。
+
+数据边界：缺本地科研产物时，`GET /status` 返回 200 且 `available=false` 并给出原因，
+`catalog/metadata/views/download` 返回 409；页面显示 blocked，**不**返回零数组或空曲线冒充数据。
+
+质量门槛：`ruff`、`mypy`（`strict`，覆盖 `src` 与 `backend`）、前端 `tsc + vite build`；
+CI 按 marker 排除依赖本地科研产物的用例。
 
 保存光谱与留出检索 / Saved spectra and holdout retrieval
 
@@ -452,3 +480,7 @@ count² 协方差快照的来源、人工评审、文件哈希、像素轴和正
 - 不在仓库中附带来源、版本或权利状态不明的数据。
 - 原始数据只读，处理结果使用新文件和内容哈希。
 - 任何结果都必须绑定软件、物理模型、数据快照和校准版本。
+
+## 许可 / License
+
+MIT，见 [LICENSE](./LICENSE)。仓库内 `docs/` 中引用的第三方数据与图表分别遵循其原始来源的条款。

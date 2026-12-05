@@ -134,6 +134,13 @@ def test_legacy_portal_csp_allows_only_loopback_workbench_embedding() -> None:
                 f"{portal.name} is offered as embeddable but {module.name} sends a "
                 "Content-Security-Policy without the loopback frame-ancestors exception"
             )
+            # The literal above only proves the allowance exists somewhere in the file; a
+            # portal could keep the string (dead branch, unused variable, comment) and still
+            # emit the untouched shared constant. Pin the emission itself.
+            assert 'send_header("Content-Security-Policy", browser.CSP)' not in source, (
+                f"{module.name} emits the unrestricted browser.CSP verbatim; it must send the "
+                "loopback-widened policy instead"
+            )
     # Guard the derivation itself: 12 catalog portals currently emit a CSP. A tighter count
     # would fail on legitimate refactors, but an empty/partial scan must never look green.
     assert len(emitters) >= 12
