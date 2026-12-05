@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from backend.main import app
 from backend.portal_manager import PortalManager
 
 ROOT = Path(__file__).resolve().parents[1]
+LOOPBACK_FRAME_ANCESTORS = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
 
 
 def test_all_legacy_portals_are_discovered_with_arguments() -> None:
@@ -91,17 +93,46 @@ def test_portal_api_lists_live_schema_and_rejects_bad_launches() -> None:
         )
 
 
+def _portal_runtime_modules(script: Path) -> list[Path]:
+    """Return the ``arspectwin`` modules a ``serve_*.py`` entry point imports directly."""
+
+    tree = ast.parse(script.read_text(encoding="utf-8"))
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module
+            and node.module.startswith("arspectwin")
+        ):
+            modules.add(node.module)
+    files: list[Path] = []
+    for module in sorted(modules):
+        relative = module.removeprefix("arspectwin.").replace(".", "/")
+        candidate = ROOT / "src/arspectwin" / f"{relative}.py"
+        if candidate.is_file():
+            files.append(candidate)
+    return files
+
+
 def test_legacy_portal_csp_allows_only_loopback_workbench_embedding() -> None:
-    files = [
-        "m1_demo_hub.py",
-        "m1_exposure_browser.py",
-        "m1_factorial_overview.py",
-        "m1_portal.py",
-        "m1_recovery_results_browser.py",
-        "m1_research_overview.py",
-        "m1_scenario_browser.py",
-    ]
-    for name in files:
-        source = (ROOT / "src/arspectwin/platform" / name).read_text(encoding="utf-8")
-        assert "frame-ancestors 'none'" not in source
-        assert "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" in source
+    """Every portal the workbench offers to embed must accept a loopback parent frame.
+
+    The file list is derived from the portal catalog rather than hardcoded, so a new
+    portal whose served CSP forbids framing fails here instead of silently rendering a
+    blank iframe in the workbench.
+    """
+
+    checked: list[str] = []
+    for portal in PortalManager().list():
+        for module in _portal_runtime_modules(ROOT / portal.script):
+            source = module.read_text(encoding="utf-8")
+            if "frame-ancestors" not in source:
+                continue
+            checked.append(module.name)
+            assert LOOPBACK_FRAME_ANCESTORS in source, (
+                f"{portal.name} is offered as embeddable but {module.name} still restricts "
+                "frame-ancestors to 'none' or 'self'"
+            )
+    # The catalog currently has 10 portals whose runtime module carries a CSP; guard the
+    # derivation itself so an empty discovery cannot make this test vacuous.
+    assert len(checked) >= 10

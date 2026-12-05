@@ -46,7 +46,7 @@ DOWNLOADS = {
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'self'; object-src 'none'; base-uri 'none'; "
-    "frame-ancestors 'none'; form-action 'self'"
+    "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*; form-action 'self'"
 )
 
 

@@ -37,6 +37,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function SyntheticRun() {
   const [form, setForm] = useState<SyntheticRunRequest>(DEFAULTS)
   const [result, setResult] = useState<RunResultResponse | null>(null)
+  const [triggerIndex, setTriggerIndex] = useState(0)
   const [artifact, setArtifact] = useState<RunArtifactResult | null>(null)
   const [backup, setBackup] = useState<RunBackupResult | null>(null)
   const [restore, setRestore] = useState<RunRestoreResult | null>(null)
@@ -74,6 +75,7 @@ export function SyntheticRun() {
     setRestore(null)
     try {
       setResult(await post<RunResultResponse>('/api/run/execute', form))
+      setTriggerIndex(0)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -96,19 +98,26 @@ export function SyntheticRun() {
     setRestore(await post<RunRestoreResult>('/api/run/restore', { run_id: runId }))
   }
 
-  const scanShape = result
-    ? [form.repeat_count, form.trigger_count, form.time_bin_count, form.scan_center_count].join(' × ')
-    : ''
+  // Shape is read back from the artifact, not from the form: the form may have been edited
+  // after the run, and the displayed shape must describe what was actually written.
+  const scanShape =
+    result && result.scan_counts.length > 0
+      ? [
+          result.scan_counts.length,
+          result.scan_counts[0]?.length ?? 0,
+          result.scan_counts[0]?.[0]?.length ?? 0,
+          result.scan_counts[0]?.[0]?.[0]?.length ?? 0,
+        ].join(' × ')
+      : '—'
 
   const timeBinLabels = result ? result.scan_time_bins_s.map((t) => `${(t * 1000).toFixed(1)} ms`) : []
   const triggerLabels = result ? result.scan_trigger_times_s.map((t) => `${t.toFixed(2)} s`) : []
-  const accumulatedMatrix = result?.scan_time_bins_s.length
-    ? result.scan_time_bins_s.map((_, ti) =>
-        result.scan_center_nm.map((_, ci) =>
-          result.scan_accumulated_counts.reduce((sum, trig) => sum + trig[ti][ci], 0),
-        ),
-      )
-    : []
+  // ``scan_accumulated_counts`` is authoritative (sum over repeats only). Show one trigger
+  // slice as-is; never re-aggregate in the browser, or the chart would show a quantity the
+  // receipt does not bind.
+  const triggerCount = result?.scan_accumulated_counts.length ?? 0
+  const selectedTrigger = triggerCount > 0 ? Math.min(triggerIndex, triggerCount - 1) : 0
+  const accumulatedSlice = triggerCount > 0 ? result!.scan_accumulated_counts[selectedTrigger] : []
 
   return (
     <div className="space-y-6">
@@ -185,7 +194,7 @@ export function SyntheticRun() {
             </>
           )}
 
-          {accumulatedMatrix.length > 0 && (
+          {accumulatedSlice.length > 0 && (
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
                 <div className="rounded bg-slate-50 p-3">
@@ -197,11 +206,27 @@ export function SyntheticRun() {
                   <div className="font-mono text-xs">{timeBinLabels.join(' · ')}</div>
                 </div>
               </div>
+              {triggerCount > 1 && (
+                <label className="flex items-center gap-2 text-xs text-slate-600">
+                  <span>显示触发</span>
+                  <select
+                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono"
+                    value={selectedTrigger}
+                    onChange={(event) => setTriggerIndex(Number(event.target.value))}
+                  >
+                    {Array.from({ length: triggerCount }, (_, index) => (
+                      <option key={index} value={index}>
+                        #{index} · {triggerLabels[index] ?? ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <ScanHeatmap
                 x={result.scan_center_nm}
                 y={timeBinLabels}
-                matrix={accumulatedMatrix}
-                title="累计计数（对 trigger 求和）· time-bin × 扫描中心"
+                matrix={accumulatedSlice}
+                title={`累计计数（trigger #${selectedTrigger}，对 repeat 求和）· time-bin × 扫描中心`}
                 xLabel="中心波长 / nm"
               />
             </div>

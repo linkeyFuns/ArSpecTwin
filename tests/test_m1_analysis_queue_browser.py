@@ -193,9 +193,12 @@ def test_http_read_only_origin_and_frame_policy(tmp_path, monkeypatch):
     with _server(app) as server:
         root = _call(server, "/index.zh.html")
         assert root[0] == 200 and "frame-src 'self'" in root[2]["Content-Security-Policy"]
-        assert "frame-ancestors 'none'" in root[2]["Content-Security-Policy"]
-        scoped = _call(server, "/groups/group-a/index.en.html")
-        assert "frame-ancestors 'self'" in scoped[2]["Content-Security-Policy"]
+        # The workbench embeds this portal from a loopback origin, so both the landing page and
+        # the group pages accept exactly 'self' plus loopback parents (no wider frame-ancestors).
+        for route in ("/index.zh.html", "/groups/group-a/index.en.html"):
+            policy = _call(server, route)[2]["Content-Security-Policy"]
+            assert "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" in policy
+            assert "frame-ancestors 'none'" not in policy
         assert _call(server, "/api/meta", headers={"Origin": "https://invalid.example"})[0] == 403
         assert _call(server, "/api/meta", headers={"Host": "invalid.example"})[0] == 403
         for method in ("POST", "PUT", "PATCH", "DELETE"):

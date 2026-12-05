@@ -162,7 +162,11 @@ def test_http_same_origin_framing_and_allowlists(tmp_path, monkeypatch):
     try:
         code, body, headers = request("GET", "/index.zh.html")
         assert code == 200 and app.token.encode() in body
-        assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
+        # Frame embedding is limited to 'self' plus loopback (unified workbench); every other
+        # directive stays as restrictive as before.
+        policy = headers["Content-Security-Policy"]
+        assert "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" in policy
+        assert "default-src 'self'" in policy and "object-src 'none'" in policy
         assert request("GET", "/api/meta", headers={"Host": "evil.example"})[0] == 403
         assert request("GET", "/api/meta", headers={"Origin": "https://evil.example"})[0] == 403
         assert request("GET", "/api/meta?path=../")[0] == 404

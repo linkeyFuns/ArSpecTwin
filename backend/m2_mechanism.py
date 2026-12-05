@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT
 
@@ -40,13 +40,13 @@ class M2MechanismService:
         return {"available": True, "message": None}
 
     def metadata(self) -> dict[str, Any]:
-        return self._ensure().metadata()
+        return cast(dict[str, Any], self._ensure().metadata())
 
     def line(self, wavelength_nm: float) -> dict[str, Any]:
-        return self._ensure().line_details(wavelength_nm)
+        return cast(dict[str, Any], self._ensure().line_details(wavelength_nm))
 
     def artifact(self, name: str) -> Path:
-        return self._ensure().artifact(name)
+        return cast(Path, self._ensure().artifact(name))
 
     def close(self) -> None:
         with self._lock:

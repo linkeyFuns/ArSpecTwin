@@ -8,6 +8,7 @@ validation, hashing or the scientific computation itself.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from pathlib import Path
 from typing import Any, cast
@@ -33,9 +34,35 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RUNS_ROOT = PROJECT_ROOT / "runs"
 REPORTS_ROOT = PROJECT_ROOT / "reports"
 
+# ``execute`` mints ``uuid4().hex[:12]``; every later route addresses a run by that id only.
+RUN_ID_PATTERN = re.compile(r"^[0-9a-f]{12}$")
+
 
 def _run_dir(run_id: str) -> Path:
-    return RUNS_ROOT / run_id
+    """Resolve one run directory inside ``runs/`` or fail closed.
+
+    ``Path`` treats an absolute component as a reset and ``..`` as a parent hop, so an
+    unvalidated id can address any directory on disk. Reject non-canonical ids first, then
+    assert the resolved path is still contained by ``runs/``.
+    """
+
+    if not RUN_ID_PATTERN.fullmatch(run_id):
+        raise RunBlockedError(
+            "run_id_invalid", "run_id must be the 12-character hexadecimal id issued by execute"
+        )
+    resolved = (RUNS_ROOT / run_id).resolve()
+    if not resolved.is_relative_to(RUNS_ROOT.resolve()):
+        raise RunBlockedError("run_id_invalid", "run_id resolves outside the runs directory")
+    return resolved
+
+
+def _contained(path: Path) -> Path:
+    """Assert a path stays inside ``runs/`` after resolution."""
+
+    resolved = path.resolve()
+    if not resolved.is_relative_to(RUNS_ROOT.resolve()):
+        raise RunBlockedError("run_path_invalid", "resolved run path escapes the runs directory")
+    return resolved
 
 
 def _write_config(run_id: str, request: SyntheticRunRequest) -> Path:
@@ -169,8 +196,8 @@ def validate_artifact(run_id: str) -> RunArtifactResult:
 def backup(run_id: str) -> RunBackupResult:
     """Create a portable ZIP backup of a completed run."""
 
-    archive = _run_dir(run_id) / "run.zip"
     try:
+        archive = _contained(_run_dir(run_id) / "run.zip")
         outcome = backup_run(_run_dir(run_id) / "output", archive)
         return RunBackupResult(
             run_id=run_id,
@@ -192,9 +219,9 @@ def backup(run_id: str) -> RunBackupResult:
 def restore(run_id: str) -> RunRestoreResult:
     """Restore a completed run from its portable archive."""
 
-    archive = _run_dir(run_id) / "run.zip"
-    target = _run_dir(run_id) / "restored"
     try:
+        archive = _contained(_run_dir(run_id) / "run.zip")
+        target = _contained(_run_dir(run_id) / "restored")
         outcome = restore_run(archive, target)
         return RunRestoreResult(
             run_id=run_id,

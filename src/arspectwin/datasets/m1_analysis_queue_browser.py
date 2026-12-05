@@ -282,10 +282,9 @@ class _Handler(saved._Handler):
             ("Referrer-Policy", "no-referrer"),
         ):
             self.send_header(name, value)
-        scoped = self.path.startswith("/groups/")
         csp = browser.CSP.replace(
             "frame-ancestors 'none'",
-            "frame-ancestors 'self'" if scoped else "frame-ancestors 'none'",
+            "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*",
         )
         self.send_header("Content-Security-Policy", csp + "; frame-src 'self'")
         if filename:

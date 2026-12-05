@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT
 
@@ -39,13 +39,13 @@ class M1RecoveryService:
         return {"available": True, "message": None, "config": str(CONFIG)}
 
     def catalog(self) -> dict[str, Any]:
-        return self._ensure().catalog()
+        return cast(dict[str, Any], self._ensure().catalog())
 
     def view(self, key: str) -> dict[str, Any]:
-        return self._ensure().view(key)
+        return cast(dict[str, Any], self._ensure().view(key))
 
     def artifact(self, name: str) -> bytes:
-        return self._ensure().artifact_bytes(name)
+        return cast(bytes, self._ensure().artifact_bytes(name))
 
     def close(self) -> None:
         with self._lock:

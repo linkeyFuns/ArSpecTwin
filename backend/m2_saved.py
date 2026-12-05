@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT, REPORTS_ROOT
 
@@ -57,10 +57,10 @@ class SavedM2Service:
     def view(self, policy: str) -> dict[str, Any]:
         if not self._supports_views:
             raise ValueError("this saved report family has no policy views")
-        return self._ensure().view(policy)
+        return cast(dict[str, Any], self._ensure().view(policy))
 
     def artifact(self, token: str) -> Path:
-        return self._ensure().artifact(token)
+        return cast(Path, self._ensure().artifact(token))
 
     def close(self) -> None:
         with self._lock:

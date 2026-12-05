@@ -273,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "connect-src 'self'; frame-ancestors 'none'",
+            "connect-src 'self'; frame-ancestors 'self' http://localhost:* http://127.0.0.1:*",
         )
         self.end_headers()
         self.wfile.write(body)

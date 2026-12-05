@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from backend.runs import PROJECT_ROOT, RUNS_ROOT
@@ -43,13 +43,13 @@ class M1PredictionService:
         return {"available": True, "message": None, "config": str(CONFIG)}
 
     def catalog(self) -> dict[str, Any]:
-        return self._ensure().catalog()
+        return cast(dict[str, Any], self._ensure().catalog())
 
     def view(self, index: int, model_id: str) -> dict[str, Any]:
-        return self._ensure().view(index, model_id)
+        return cast(dict[str, Any], self._ensure().view(index, model_id))
 
     def spectrum(self, index: int) -> dict[str, Any]:
-        return self._ensure().spectrum(index)
+        return cast(dict[str, Any], self._ensure().spectrum(index))
 
     def close(self) -> None:
         with self._lock:

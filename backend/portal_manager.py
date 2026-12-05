@@ -10,6 +10,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 from backend.schemas import PortalArgument, PortalInfo
 
@@ -23,7 +24,7 @@ def _literal(node: ast.AST | None) -> object | None:
     if node is None:
         return None
     try:
-        return ast.literal_eval(node)
+        return cast("object | None", ast.literal_eval(node))
     except (ValueError, TypeError):
         return None
 

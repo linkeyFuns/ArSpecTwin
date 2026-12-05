@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT
 
@@ -39,10 +39,10 @@ class M1ResearchService:
         return {"available": True, "message": None, "config": str(CONFIG)}
 
     def catalog(self) -> dict[str, Any]:
-        return self._ensure().refresh()
+        return cast(dict[str, Any], self._ensure().refresh())
 
     def artifact(self, snapshot: str, key: str, name: str) -> bytes:
-        return self._ensure().artifact(snapshot, key, name)
+        return cast(bytes, self._ensure().artifact(snapshot, key, name))
 
     def close(self) -> None:
         with self._lock:

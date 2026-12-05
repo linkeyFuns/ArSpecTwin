@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from backend.runs import REPORTS_ROOT, RUNS_ROOT
@@ -51,16 +51,16 @@ class M2RetrievalService:
         }
 
     def catalog(self) -> dict[str, Any]:
-        return self._ensure().catalog()
+        return cast(dict[str, Any], self._ensure().catalog())
 
     def submit(self, source_id: str) -> dict[str, Any]:
-        return self._ensure().submit({"source_id": source_id})
+        return cast(dict[str, Any], self._ensure().submit({"source_id": source_id}))
 
     def view(self, job_id: str) -> dict[str, Any]:
-        return self._ensure().view(job_id)
+        return cast(dict[str, Any], self._ensure().view(job_id))
 
     def artifact(self, job_id: str, name: str) -> Path:
-        return self._ensure().artifact(job_id, name)
+        return cast(Path, self._ensure().artifact(job_id, name))
 
     def close(self) -> None:
         with self._lock:

@@ -76,7 +76,8 @@ OpenCode、GitHub Copilot 及国内同类工具）。各工具专属的入口文
 - M1 恢复结果已迁入 React（`frontend/src/components/M1Recovery.tsx`），后端
   `backend/m1_recovery.py` 懒封装旧 `ResultsBrowser`；恢复结果缺失时明确 blocked。
 - 2026-12-04 全栈阶段完成：13 个 React 页面（M1 5 + M2 8），其余门户统一启动/iframe；
-  所有数据依赖缺失的页面一律 blocked + 409，不伪造可用性。
+  数据依赖缺失时 `GET /status` 返回 200 且 `available=false`（含原因），
+  `catalog/metadata/views/download` 返回 409；任何路径都不返回零数组或空曲线冒充数据。
 - 2026-12-04 质量收口：前端导航按「合成与分析 / M1 / M2 / 接入与运维」分组；
   mypy 覆盖 `src backend`；CI 增加前端 lint/build 与后端专项测试；
   一键验证入口 `arspec-verify`、`Verify-ArSpecTwin-Fullstack.cmd/.ps1`。
@@ -224,5 +225,12 @@ python3.13 -m venv .venv
   脚本 AST 声明提取，进程仅允许白名单脚本、无 shell。旧门户 CSP 的 `frame-ancestors`
   允许 `'self'` 与 loopback（`localhost:*` / `127.0.0.1:*`），供工作台 iframe 嵌入；
   其他 CSP 指令不变。
+- 2026-12-05 第二轮复审修复（R01–R04）后的硬约束：
+  - `run_id` 只接受 `execute` 签发的 12 位十六进制；服务层另行断言解析路径落在 `runs/` 内。
+  - 所有可嵌入门户的 CSP 必须含 loopback 例外；`tests/test_backend_portals.py` 从门户目录
+    动态派生检查清单，新增门户若禁止被嵌入会直接失败。
+  - 前端不得对后端已给出的数组再聚合或重算科学量；需要新聚合量时由后端新增字段并纳入
+    产物校验。
+  - `backend.*` 不得关闭 `warn_return_any`；委托旧读取器的返回逐处 `cast` 到声明类型。
 - 桌面 GUI（`desktop/`，PySide6）暂保留，后续按需取舍。
 - 前端仍保持离线可运行，禁止 CDN；构建产物由 FastAPI 托管。

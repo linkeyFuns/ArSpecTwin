@@ -68,13 +68,13 @@ where = ["src"]
 ]
 
 [tool.pytest.ini_options]
-# 临时目录策略（2026-12-02）
+# 临时目录策略（2026-12-02，2026-12-05 修订）
 # 本机系统临时目录中的 pytest-of-15418 已损坏（WinError 5：拒绝访问，chmod 无效），
 # 而把 --basetemp 放在项目内会触发沙箱 shim 的 rmtree 缺陷（OSError Errno 123），
-# 导致大量用例在 setup 阶段失败。因此统一指向项目外的同级目录。
-# 注意：相对路径基于调用目录，**必须在项目根目录执行 pytest**。
-# CI 当前沿用该项目外相对路径；如需 runner 临时目录，可用命令行参数覆盖。
-addopts = "--strict-config --strict-markers -ra --basetemp=../pytest-tmp-arspectwin"
+# 导致大量用例在 setup 阶段失败。因此仍指向项目外的同级目录，但**每个进程一个目录**
+# （由 tests/conftest.py 注入 PID 后缀），避免两个 pytest 并发时互相删除 tmp_path。
+# 若需显式指定，命令行 --basetemp 优先于该钩子。
+addopts = "--strict-config --strict-markers -ra"
 testpaths = ["tests"]
 markers = [
   "local_reports: requires reports/ artifacts that are excluded from version control",
@@ -102,7 +102,6 @@ packages = ["arspectwin"]
 module = ["scipy.*", "yaml"]
 ignore_missing_imports = true
 
-[[tool.mypy.overrides]]
-# The full-stack backend is a thin adapter over legacy dynamic report readers.
-module = ["backend.*"]
-warn_return_any = false
+# ``backend.*`` is held to the same ``warn_return_any`` rule as the library. The thin
+# adapters hand values back from legacy readers typed as ``Any``; each such return is
+# annotated with an explicit ``cast`` at the call site instead of disabling the check here.

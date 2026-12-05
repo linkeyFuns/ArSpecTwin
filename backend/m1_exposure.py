@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT
 
@@ -40,13 +40,13 @@ class M1ExposureService:
         return {"available": True, "message": None, "config": str(CONFIG)}
 
     def catalog(self) -> dict[str, Any]:
-        return self._ensure().catalog()
+        return cast(dict[str, Any], self._ensure().catalog())
 
     def view(self, key: str) -> dict[str, Any]:
-        return self._ensure().view(key)
+        return cast(dict[str, Any], self._ensure().view(key))
 
     def artifact(self, key: str, name: str) -> Path:
-        return self._ensure().artifact(key, name)
+        return cast(Path, self._ensure().artifact(key, name))
 
     def close(self) -> None:
         with self._lock:

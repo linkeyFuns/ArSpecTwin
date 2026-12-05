@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import Any, cast
 
 from backend.runs import PROJECT_ROOT
 
@@ -40,13 +40,13 @@ class M2NodeService:
         return {"available": True, "message": None}
 
     def metadata(self) -> dict[str, Any]:
-        return self._ensure().metadata()
+        return cast(dict[str, Any], self._ensure().metadata())
 
     def view(self, temperature: str, policy: str) -> dict[str, Any]:
-        return self._ensure().view(temperature, policy)
+        return cast(dict[str, Any], self._ensure().view(temperature, policy))
 
     def artifact(self, token: str) -> Path:
-        return self._ensure().artifact(token)
+        return cast(Path, self._ensure().artifact(token))
 
     def close(self) -> None:
         with self._lock:

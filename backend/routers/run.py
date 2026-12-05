@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend import runs
 from backend.schemas import (
@@ -18,7 +18,13 @@ router = APIRouter(prefix="/api/run", tags=["run"])
 
 
 class _RunId(BaseModel):
-    run_id: str
+    """A run id is always the 12-character hexadecimal token issued by ``execute``.
+
+    The pattern stops absolute paths and ``..`` from reaching the filesystem at the HTTP
+    boundary; ``backend.runs._run_dir`` repeats the check plus a containment assertion.
+    """
+
+    run_id: str = Field(pattern=r"^[0-9a-f]{12}$")
 
 
 @router.post("/execute", response_model=RunResultResponse)

@@ -5,6 +5,7 @@ fresh clone cannot run tests that read them. These markers let CI and other
 machines distinguish "local artifact missing" from a real code regression.
 """
 
+import os
 import shutil
 from pathlib import Path
 
@@ -15,6 +16,22 @@ REPORTS = REPO_ROOT / "reports"
 RAW = REPO_ROOT / "data" / "raw"
 PROCESSED = REPO_ROOT / "data" / "processed"
 PREPARED_VENV = REPO_ROOT / ".venv-engineering-20261023"
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Give every pytest process its own ``basetemp``.
+
+    The system temp root is unusable on this machine (WinError 5) and project-internal
+    temp dirs hit a sandbox rmtree defect, so the run must stay in a repo-sibling
+    directory. A single shared sibling directory made two concurrent runs delete each
+    other's ``tmp_path`` (one full-suite run ended in FileExistsError); a per-process
+    suffix keeps the machine workaround while making concurrent runs independent.
+    An explicit ``--basetemp`` on the command line still wins.
+    """
+
+    if config.option.basetemp:
+        return
+    config.option.basetemp = str(REPO_ROOT.parent / f"pytest-tmp-arspectwin-{os.getpid()}")
 
 
 def _has_payload(path: Path) -> bool:

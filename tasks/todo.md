@@ -1181,3 +1181,38 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 13 个 React 页面仍未做真实数据实跑。
 6. **下一步建议**
    - 补齐本地科研产物后逐页实测；再执行第二轮 Qoder 复审确认 F01–F04 闭合。
+
+## 2026-12-05 第二轮复审（`4888d92`）修复 R01–R04
+
+执行环境：WorkBuddy 接管；时间 2026-12-05 16:27:00 +08:00。分支 `feat/software-closure`。
+
+复审结论：**不通过，Critical 0 / Required 4 / Minor 11**；任务 A（F01–F04）全部已闭合。
+报告：`C:\Users\15418\WorkBuddy\Arspectwin\outputs\qoder_review_recheck2_20261205.md`。
+
+1. **实际修改的文件**
+   - `backend/runs.py`、`backend/routers/run.py`：`run_id` 格式约束 + `runs/` 包含断言（R01）。
+   - `src/arspectwin/datasets/m1_analysis_queue_browser.py`、`learn/m1_prediction_browser.py`、
+     `infer/m1_observation_workbench.py`：CSP 补 loopback（R02）。
+   - `frontend/src/components/SyntheticRun.tsx`：取消前端二次聚合，改显示 trigger 切片（R03）。
+   - `pyproject.toml` + 10 个 `backend/*.py`：恢复 `warn_return_any`，32 处逐点 `cast`（R04）。
+   - `tests/conftest.py` + `pyproject.toml`：basetemp 按进程 PID 隔离（M02）。
+   - `tests/test_backend_portals.py`、`tests/test_backend_run_paths.py`、两处门户 CSP 断言、
+     `AGENTS.md`（blocked 语义与 R01–R04 硬约束）。
+2. **已实现的功能**
+   - 越权路径被双重拒绝：HTTP 层 422、服务层 `run_id_invalid`；合法 id 仍可验证/备份/恢复。
+   - 31 门户中 10 个可嵌入门户的 CSP 全部允许 loopback；CSP 测试改为从目录动态发现。
+   - 前端不再生成后端未绑定的聚合量；扫描形状改读产物实际维度。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_backend_*.py tests/test_engineering_configuration.py`：43 passed。
+   - `pytest tests/test_backend_run_paths.py`：18 passed。
+   - `pytest tests/test_m1_analysis_queue_browser.py tests/test_m1_observation_workbench.py
+     tests/test_m1_prediction_browser.py`：38 passed。
+   - 两个 pytest 进程并发：8 passed + 63 passed（basetemp 隔离生效）。
+   - `ruff check .` 通过；`mypy src backend` 432 文件无问题；前端 build/lint 通过。
+4. **对科学计算的影响**
+   - 无。仅访问控制、CSP、前端呈现与类型收口；计算库、哈希/身份体系未改。
+5. **已知问题与未运行项**
+   - M01（后端测试以 monkeypatch 伪造失败）、M06–M11 未处理；M03 socket 偶发属环境问题。
+   - 13 个 React 页面仍未做真实数据实跑。
+6. **下一步建议**
+   - 等修复后全量回归通过 → 推送 → 用新 SHA 做第三轮复审（仅核 R01–R04 与误伤）。
