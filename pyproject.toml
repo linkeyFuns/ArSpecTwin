@@ -115,8 +115,6 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # Without the Qt stubs, ``QThread``/``QMainWindow`` resolve to ``Any``; subclassing a stub-less
-# base is expected for this optional module only. The ``cast`` on ``app.exec()`` is needed when
-# Qt is absent but redundant when its stubs are installed, so the redundancy warning is off.
+# base is expected for this optional module only.
 module = ["arspectwin.desktop.*"]
 disallow_subclassing_any = false
-warn_redundant_casts = false
