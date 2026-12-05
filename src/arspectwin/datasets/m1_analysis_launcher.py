@@ -310,7 +310,11 @@ def _spawn(context: _Context, directory: Path) -> subprocess.Popen[bytes]:
         close_fds=True,
     )
     if os.name == "nt":
-        options["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+        # ``CREATE_NO_WINDOW`` / ``CREATE_NEW_PROCESS_GROUP`` only exist on Windows; resolve
+        # them defensively so the module stays importable and type-checkable elsewhere.
+        options["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+        )
     else:
         options["start_new_session"] = True
     with (directory / "stdout.log").open("xb") as out, (directory / "stderr.log").open("xb") as err:
