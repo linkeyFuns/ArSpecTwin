@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-pytest.importorskip("PySide6")
+# Import the Qt binding itself: the ``PySide6`` package can be installed while a system
+# library it needs (e.g. libEGL.so.1) is not, in which case only the submodule import fails.
+pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 

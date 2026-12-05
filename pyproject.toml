@@ -105,3 +105,18 @@ ignore_missing_imports = true
 # ``backend.*`` is held to the same ``warn_return_any`` rule as the library. The thin
 # adapters hand values back from legacy readers typed as ``Any``; each such return is
 # annotated with an explicit ``cast`` at the call site instead of disabling the check here.
+
+[[tool.mypy.overrides]]
+# The desktop GUI ships as the optional ``.[desktop]`` extra. Headless CI (and any machine
+# without Qt) must still type-check the rest of the package, so the binding is treated as an
+# untyped third-party import there. Installs that do have PySide6 get real Qt types.
+module = ["PySide6.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Without the Qt stubs, ``QThread``/``QMainWindow`` resolve to ``Any``; subclassing a stub-less
+# base is expected for this optional module only. The ``cast`` on ``app.exec()`` is needed when
+# Qt is absent but redundant when its stubs are installed, so the redundancy warning is off.
+module = ["arspectwin.desktop.*"]
+disallow_subclassing_any = false
+warn_redundant_casts = false

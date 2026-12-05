@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import Any
+from typing import Any, cast
 
 import yaml
 from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
@@ -329,7 +329,9 @@ def main(argv: list[str] | None = None) -> int:
     window.show()
     if smoke:
         QTimer.singleShot(250, app.quit)
-    return app.exec()
+    # Qt's event loop returns the process exit code; annotate it explicitly because the
+    # optional binding may be absent when type-checking (see the PySide6 mypy override).
+    return cast(int, app.exec())
 
 
 __all__ = ["MainWindow", "main"]
