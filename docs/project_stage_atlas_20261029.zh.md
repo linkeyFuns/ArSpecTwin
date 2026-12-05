@@ -93,7 +93,7 @@ flowchart TB
 
 **关键实现或说明.** [src/arspectwin/schemas.py](../src/arspectwin/schemas.py)
 
-**证据入口.** [ArSpecTwin_Codex编程实施规划.md](../ArSpecTwin_Codex编程实施规划.md) · [pyproject.toml](../pyproject.toml) · [src/arspectwin/schemas.py](../src/arspectwin/schemas.py) · [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+**证据入口.** [ArSpecTwin_Codex编程实施规划.md](./history/ArSpecTwin_Codex编程实施规划.md) · [pyproject.toml](../pyproject.toml) · [src/arspectwin/schemas.py](../src/arspectwin/schemas.py) · [.github/workflows/ci.yml](../.github/workflows/ci.yml)
 
 这些入口指向实际实现/历史记录；本版未逐项重跑该阶段科学与测试。
 

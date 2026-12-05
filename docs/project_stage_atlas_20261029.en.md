@@ -93,7 +93,7 @@ Stage Figure R01：The package, schemas, configuration and decision records supp
 
 **Implementation or guide.** [src/arspectwin/schemas.py](../src/arspectwin/schemas.py)
 
-**Evidence entries.** [ArSpecTwin_Codex编程实施规划.md](../ArSpecTwin_Codex编程实施规划.md) · [pyproject.toml](../pyproject.toml) · [src/arspectwin/schemas.py](../src/arspectwin/schemas.py) · [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+**Evidence entries.** [ArSpecTwin_Codex编程实施规划.md](./history/ArSpecTwin_Codex编程实施规划.md) · [pyproject.toml](../pyproject.toml) · [src/arspectwin/schemas.py](../src/arspectwin/schemas.py) · [.github/workflows/ci.yml](../.github/workflows/ci.yml)
 
 These point to implementations/historical records; their science/tests were not individually rerun here.
 

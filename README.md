@@ -20,8 +20,30 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 协作流程（分支 / PR / 并行） | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | 接入第二台开发机 | [docs/ADD_A_HOST.md](./docs/ADD_A_HOST.md) |
 | 全栈后端与前端 | [backend/](./backend/) · [frontend/](./frontend/) |
+| 全部入口脚本（21 个） | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) |
+| 文档总索引（613 份说明） | [docs/README.md](./docs/README.md) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
-| 早期实施规划（2026-09-11，历史） | [ArSpecTwin_Codex编程实施规划.md](./ArSpecTwin_Codex编程实施规划.md) |
+| 早期实施规划（2026-09-11，历史） | [docs/history/ArSpecTwin_Codex编程实施规划.md](./docs/history/ArSpecTwin_Codex编程实施规划.md) |
+
+## 仓库结构 / Repository layout
+
+```text
+ArSpecTwin/
+├─ src/arspectwin/      计算库：物理契约、正演、反演、采集、D1–D6 闭环、平台页面实现
+├─ backend/             FastAPI 薄适配：14 组路由，只读旧报告，不重算科学量
+├─ frontend/            React 19 + TS + Vite + Tailwind：13 个页面 + 门户工作台
+├─ workflows/           启动入口与一次性工作流；serve_*.py = 31 个遗留门户
+├─ tests/               契约、物理、端到端与后端接入测试（本机 3260+ 用例）
+├─ configs/             仪器/模型/实验/平台配置（含哈希绑定的快照）
+├─ data/                可分发的小型夹具（raw/processed 中的科研数据不入库）
+├─ docs/                说明与记录：PROJECT / ARCHITECTURE / PHYSICS / 状态 / 逐页设计
+│  ├─ decisions/        ADR：不可逆的架构与边界选择
+│  ├─ provenance/       第三方数据来源、许可与适配策略
+│  ├─ history/          早期规划与已冻结的阶段材料
+│  └─ assets/           文档插图
+├─ tasks/               阶段计划与逐轮任务记录（todo.md 只追加）
+└─ *.ps1               人工启动/验证入口，索引见 docs/launch_scripts.zh.md
+```
 
 本仓库只跟踪源码、测试、文档与配置。`reports/`、`migrations/`、`outputs/` 属于本地科研产物，
 不进入版本库；因此部分文档中的产物链接在 GitHub 上不可用，需以正文描述为准。
@@ -96,20 +118,20 @@ CI 按 marker 排除依赖本地科研产物的用例。
 
 ## 启动入口 / Launch scripts
 
-根目录有 19 个脚本，都是历史阶段的运行入口，全部保留以复现旧会话。
+根目录有 21 个入口脚本（20 个 `Start-*.ps1` / `1 个 Run-*.ps1` + 1 个 `Verify-*`），
+完整清单、目标模块、默认端口与所需环境见 **[docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md)**。
+
 新工作从这里开始：
 
-| 脚本 | 用途 | 备注 |
-|---|---|---|
-| `Start-ArSpecTwin-M2-Window.ps1 -WithHoldouts` | 700–900 nm 光谱与留出检索页 | 上方示例，最新 |
-| `Start-ArSpecTwin-Configured.ps1` | 三服务平台，先加 `-CheckOnly` 预检 | [启动与边界](./docs/configured_startup.zh.md) |
-| `Start-ArSpecTwin-Research-Demo.ps1` | 复用已保存结果的演示运行时 | [操作说明](./docs/research_demo.zh.md) |
-| `Start-ArSpecTwin.ps1` | 仅用现有环境，不下载不安装 | 支持 `-CheckOnly` |
-| `Run-ArSpecTwin.ps1` | 默认 `check` 只读模式 | `-Action check/execute/status` |
+| 脚本 | 用途 |
+|---|---|
+| `Start-ArSpecTwin-Fullstack.ps1` | 全栈工作台（单端口 8000，托管 React + API） |
+| `Verify-ArSpecTwin-Fullstack.cmd` | 一键质量门：ruff + mypy + 后端测试 + 前端 lint/build |
+| `Start-ArSpecTwin-M2-Window.ps1 -WithHoldouts` | 700–900 nm 光谱与留出检索页（需工程环境） |
+| `Start-ArSpecTwin-Configured.ps1 -CheckOnly` | 三服务平台，先预检再启动（需工程环境） |
 
-其余 `Start-ArSpecTwin-*.ps1`（Analysis / Demo / Migrated / Native / Platform /
-Predictions / Recovery / Scenarios 等）是早期阶段入口，保留用于复现当时结果，
-**不作为新开发的起点**。多数依赖 `reports/` 下的本地产物，新机器克隆后无法直接运行。
+其余 `Start-ArSpecTwin-*.ps1` 是历史阶段入口，保留用于复现当时结果，**不作为新开发起点**；
+多数依赖 `reports/` 下的本地产物，新机器克隆后无法直接运行。
 
 ## 历史开发记录 / Historical development records
 
@@ -379,7 +401,7 @@ M2 物理输入待审包见
 哈希；当前没有批准文件，也没有把这一步描述为速率、标定或实验验证。
 
 研究与编程路线见
-[`ArSpecTwin_Codex编程实施规划.md`](./ArSpecTwin_Codex编程实施规划.md)。
+[`ArSpecTwin_Codex编程实施规划.md`](./docs/history/ArSpecTwin_Codex编程实施规划.md)。
 完整 CPU 联合扰动现可对照局部雅可比与单参数有限扰动相加的谱形预测，区分局部曲率与参数交互；见
 [`中文说明`](./docs/m1_joint_shape_linearity.zh.md) / [`English guide`](./docs/m1_joint_shape_linearity.en.md)。
 同一联合场景还可审计反演快速计数后端相对完整 CPU 的数值一致性；见
