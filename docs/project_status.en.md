@@ -1,8 +1,30 @@
 # ArSpecTwin current project description and progress
 
-Updated2026-10-28,Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
+Updated 2026-12-05, Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
 
-This is the current entry point, superseding old next-step statements in README. Frozen outputs and historical reports are preserved. Status comes from inspected directories/plans/completion records plus this step's new evidence, not a full-repository revalidation. Package0.1.0 remains a research prototype; report versions are not acceptance grades.
+## 2026-12-05 unified workbench (0.2.0)
+
+The core library, hash/provenance and receipt machinery are unchanged; this stage adds a unified web
+workbench and engineering gates:
+
+- 13 read-only pages migrated to React (M1 demo/research/exposure/prediction/recovery; M2 retrieval/
+  mechanism/mixing/nodes/five-temperature comparison/inversion/node comparison/pixel residuals).
+  31 legacy portals launch from one catalog with generated argument forms and iframe fallback. When
+  local research artifacts are absent, `/status` returns 200 with `available=false` while
+  `catalog/metadata/views` return 409 — never zero arrays or empty curves standing in for data.
+- FastAPI serves `frontend/dist` from a single origin; offline-capable, no CDN. Entries: `arspec-web` /
+  `Start-ArSpecTwin-Fullstack.ps1`; verification: `arspec-verify`.
+- Quality: `mypy strict` covers `src` and `backend` (`warn_return_any` no longer disabled package-wide);
+  CI adds frontend lint/build and backend-specific tests. CI-equivalent suite:
+  **3263 passed / 37 skipped / 334 deselected / 0 failed** (all 37 skips are undistributed local
+  research artifacts, not defects).
+- Four independent reviews converged to **Critical 0 / Required 0**, fixing `run_id` path escape,
+  shared-constant portal CSP, client-side re-aggregation of `scan_accumulated_counts`, and the
+  package-wide type-gate disable.
+- Limits unchanged: no local research artifacts on this host, so the 13 pages have not been exercised
+  on real data; physical closure, parameter uniqueness and measured accuracy remain unproven.
+
+This is the current entry point, superseding old next-step statements in README. Frozen outputs and historical reports are preserved. Status comes from inspected directories/plans/completion records plus this step's new evidence, not a full-repository revalidation. Package 0.2.0 remains a research prototype; report versions are not acceptance grades.
 
 Latest update: JC1–JC3 complete: one new Te2.5,ne2e16,beta(0.02,0.2),zero_onset joint condition; entire phase oneCR/one forward/zero new averaging. Signal/reference1.999587693,normalized-shape difference .00687450%,peak1588.324840. Independent single-factor line-ratio product differs from joint CR by .764229% relative L2 across29 branches,max1.937898%;finite-contrast description only. Relative to saved ne+beta1s4,only1s2 resonance return doubles; exact139-process matrix reconstruction and15 population rows match.24 tests passed in5.41s; final three-file Ruff/format,two-implementation mypy passed.426sources/20outputs,29 scalar formulas,69 historical records verified. Initial command did not stop on a Ruff long line; after fixing this step new script,the original outer provenance became stale and was retained. Finalv0.1.1 reuses the valid child bytewise with zero repeat solves/forwards,no old-manifest re-signing. No new gates/commit/push;other policy/new temperatures,web/full suite/CI/installed wheel not run. Next match this joint condition underclipped_table to check policy dependence of compensation/nonmultiplicativity;Sol high. [Guide](joint_condition.en.md)。
 

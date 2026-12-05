@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 
 - 全栈工作台（2026-12-04/05）：`backend/`（FastAPI 薄适配）+ `frontend/`（React 19 + TS + Vite +
