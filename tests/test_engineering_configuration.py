@@ -19,7 +19,7 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
     job = workflow["jobs"]["quality"]
     assert job["strategy"]["matrix"]["python-version"] == ["3.12", "3.13"]
     assert [s["run"] for s in job["steps"] if "run" in s] == [
-        'python -m pip install -e ".[dev]"',
+        'python -m pip install -e ".[dev,web]"',
         "python -m ruff check .",
         "python -m mypy src backend",
         "python -m pytest tests/test_backend_*.py -q",
@@ -37,7 +37,7 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
     full = workflow["jobs"]["full"]
     assert full["if"] == "github.event_name == 'workflow_dispatch'"
     assert [s["run"] for s in full["steps"] if "run" in s] == [
-        'python -m pip install -e ".[dev]"',
+        'python -m pip install -e ".[dev,web]"',
         "python -m pytest -ra",
     ]
 
