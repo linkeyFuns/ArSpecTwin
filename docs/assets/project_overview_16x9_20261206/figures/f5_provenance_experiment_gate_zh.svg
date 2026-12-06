@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin 可追溯性、数据契约与实验隔离门禁</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F5 · 可追溯与门禁</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">防静默错误三道闸门</text>
+  <text x="594" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#A75425" data-style-role="section-orange">真实实验隔离区（EXP-AR）</text>
+  <rect x="32" y="88" width="530" height="112" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="48" y="116" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">闸门 1 · 原始数据与行尾哈希绑定</text>
+  <text x="48" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">原始文件与清单 SHA-256 强校验 · 冻结行尾（* -text）</text>
+  <text x="48" y="174" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">缺失或哈希失配 → 计算启动前拒绝</text>
+  <path d="M 297 200 L 297 214" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="32" y="218" width="530" height="112" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="48" y="246" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">闸门 2 · 产物复验与路径防护</text>
+  <text x="48" y="276" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">独立 /validate 逐文件重算哈希 · 单字节篡改即拒</text>
+  <text x="48" y="304" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">受限运行目录 · API 仅返回脱敏相对路径</text>
+  <path d="M 297 330 L 297 344" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="32" y="348" width="530" height="112" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="48" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">闸门 3 · 缺失即阻断，零伪造契约</text>
+  <text x="48" y="406" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">缺数据明确标为不可用并附相对路径缺失清单（409）</text>
+  <text x="48" y="434" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">硬红线：绝不返回零数组或空曲线冒充结果</text>
+  <path d="M 578 88 L 578 466" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="594" y="88" width="334" height="372" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="610" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">EXP-AR 标定与观测契约</text>
+  <rect x="610" y="132" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="158" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">1. 六类 SI 标定表</text>
+  <text x="622" y="184" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">波长 · 响应 · ILSF · 暗场 · 线性度 · 杂散光</text>
+  <rect x="610" y="212" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="238" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">2. 只读接收校验</text>
+  <text x="622" y="264" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">限定相对路径干跑核查，不写回源文件</text>
+  <rect x="610" y="292" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="318" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">3. 人机分离审批</text>
+  <text x="622" y="344" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">机器出核查包 · 人工签署物理批准</text>
+  <rect x="610" y="372" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="398" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">4. 模拟 / 实测隔离</text>
+  <text x="622" y="424" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">模拟反演永不自动标为实测验证</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">确定性哈希校验链</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">模拟与实测接口隔离</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">完整状态码契约见 docs/backend_error_codes.zh.md</text>
+</svg>

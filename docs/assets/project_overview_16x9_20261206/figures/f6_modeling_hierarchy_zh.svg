@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin 多层次物理建模体系与方法论边界</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F6 · 建模层次</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">由简到繁的五层光谱物理与实验闭环体系</text>
+  <path d="M 56 108 L 574 108" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 574 108 L 904 108" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <circle cx="116" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="32" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="44" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">层次 1 · 窄波段</text>
+  <text x="44" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">M1 玻尔兹曼</text>
+  <path d="M 44 178 L 188 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="44" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">650–950 nm · 12 线</text>
+  <text x="44" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">解析 ILSF 与反演</text>
+  <text x="44" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">基准与消融对照</text>
+  <circle cx="298" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="214" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="226" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">层次 2 · 宽波段</text>
+  <text x="226" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Ar I 全波段谱</text>
+  <path d="M 226 178 L 370 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="226" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">200–1100 nm · 332 线</text>
+  <text x="226" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">截断配分 · 热多普勒</text>
+  <text x="226" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">自适应非均匀网格</text>
+  <circle cx="480" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="396" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="408" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">层次 3 · 动力学</text>
+  <text x="408" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">15 态约化 CR</text>
+  <path d="M 408 178 L 552 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="408" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">截面麦克斯韦平均</text>
+  <text x="408" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">详细平衡与稳态解</text>
+  <text x="408" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">供体与机制归账</text>
+  <circle cx="662" cy="108" r="5.5" fill="#A75425" data-style-role="secondary-arrowhead" />
+  <rect x="578" y="124" width="168" height="152" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="590" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">层次 4 · 扩展物理</text>
+  <text x="590" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">多物种与输运</text>
+  <path d="M 590 178 L 734 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="590" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Ar II 离子线与电离</text>
+  <text x="590" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">压致 / 斯塔克展宽</text>
+  <text x="590" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">连续谱与自吸收 </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+  </text>
+  <circle cx="844" cy="108" r="5.5" fill="#A75425" data-style-role="secondary-arrowhead" />
+  <rect x="760" y="124" width="168" height="152" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="772" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">层次 5 · 实验闭环</text>
+  <text x="772" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">实测标定对账</text>
+  <path d="M 772 178 L 916 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="772" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">真实光谱仪标定</text>
+  <text x="772" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">六类 SI 标定表</text>
+  <text x="772" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">独立实测精度评价</text>
+  <rect x="32" y="302" width="438" height="170" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="48" y="328" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">跨层统一科研工程原则</text>
+  <path d="M 48 340 L 454 340" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="48" y="366" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 来源可追溯：原子、截面与仪器配置全部哈希绑定</text>
+  <text x="48" y="394" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 数值不妥协：不放宽容差、不跳过校验、不伪造数据</text>
+  <text x="48" y="422" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 公式显式化：每层明示来源、SI 单位与适用条件</text>
+  <text x="48" y="450" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 分层独立评：模型、仪器与反演结果分别验证</text>
+  <rect x="490" y="302" width="438" height="170" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="506" y="328" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#A75425" data-style-role="section-orange">显式物理假设与适用边界</text>
+  <path d="M 506 340 L 912 340" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="506" y="366" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 玻尔兹曼布居仅为有效激发尺度，不证明 LTE / Saha</text>
+  <text x="506" y="394" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 约化 CR 限于中性 Ar I，不含完整电离与壁面输运</text>
+  <text x="506" y="422" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 局部 Fisher 揭示参数耦合，不保证全局唯一解</text>
+  <text x="506" y="450" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• 候选外部截面须经兼容性人工审查方可接入</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">核心中性 Ar I 模拟与诊断层次</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">扩展物理与实验闭环层次</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">各层共享统一数据契约、仪器模型与哈希校验</text>
+</svg>

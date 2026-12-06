@@ -39,7 +39,7 @@ rg -l "光学厚度" docs/*.zh.md
 | 来源与许可 | [provenance/](./provenance/) | 第三方数据来源、许可、LXCat 适配策略 |
 | 模型快照 | [models/](./models/) | 模型/拓扑的一次性说明 |
 | 智能体使用记录 | [ai_usage/](./ai_usage/) | 与编码智能体协作的约定与记录 |
-| 图片资源 | [assets/](./assets/) | 文档引用的图（717 个文件） |
+| 图片资源 | [assets/](./assets/) | 文档引用的图（750+ 个文件；含 [16:9 项目说明图集 2026-12-06](./assets/project_overview_16x9_20261206/README.md)） |
 | 历史归档 | [history/](./history/) | 早期规划与已冻结的阶段材料；正文不随现状改写 |
 
 ## 3. 命名与写作约定

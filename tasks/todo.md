@@ -1487,3 +1487,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 在本机启动 `.\Start-ArSpecTwin-Fullstack.ps1` 体验「Ar I 全光谱模拟」页面并核对您关注的等离子体工况与波段。
    - 若准备将 `feat/broadband-ar-i-spectrum` 推送合并至 `main`，先确认是否补跑全量 pytest 或直接开 PR 由 GitHub Actions Linux CI 全量验收。
    - 若需推进到层次 2（含 Ar II 离子线、物理展宽与连续谱），请明确目标放电工况（如 CCP/ICP/HiPIMS）与电离度/连续谱模型口径。
+
+
+## 2026-12-06 16:9 项目可视化说明图集（中英文对照，F1–F6）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv` + Inkscape）；时间 2026-12-06 22:49:00 +08:00。分支 `feat/project-overview-16x9-figures`（基于 `main` `6c9bf33`）。
+
+1. **实际修改的文件**
+   - 新增 `docs/assets/project_overview_16x9_20261206/`：`profile_16x9.json`、`build_figures.py`、`README.md` 及 `figures/` 下 F1–F6 中英文对照 12 组图件（共 12 个可编辑文字 SVG + 12 个 PDF + 12 个 `1920×1080` PNG）。
+   - 更新 `docs/README.md`（登记 16:9 图集入口）与 `tasks/todo.md`。
+   - 未修改 `src/arspectwin/`、`backend/`、`frontend/`、测试、配置、`.gitattributes` 或任何历史图件。
+2. **已实现的功能**
+   - 按 `docs/scientific_figure_style_20261030.zh.md`（科研图稿规范 v2）与 `profile.json` 语义排印体系建立 16:9 演示适配版 `profile_16x9.json`（`338.67 mm × 190.5 mm` / `960 pt × 540 pt`，70% 真缩小上下标、NIST 量符号斜正体、白底 + 科研蓝/科研橙虚线配色、保留可编辑文字）。
+   - 完成 6 组中英文对照 16:9 永久说明图（不含日期、commit hash、阶段进度或临时页面/测试计数）：F1 项目定位与三域能力全景、F2 软件架构与模块边界、F3 物理正演多路径与仪器数字孪生、F4 含噪反演与 Fisher 可辨识性闭环、F5 可追溯性与 `EXP-AR` 实验隔离门禁、F6 多层次物理建模体系与方法论边界（`f6_modeling_hierarchy_{zh,en}`）。
+   - 全部 12 张 `1920×1080` PNG 完成逐张目视核查，并同步修正版式细节与去过程化内容。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe docs\assets\project_overview_16x9_20261206\build_figures.py`：退出码 0，输出 12 SVG + 12 PDF + 12 PNG。
+   - Python PNG 尺寸校验：全部 12 张 PNG 精确为 `1920×1080`。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 442 文件 0 问题、`pytest tests/test_backend_*.py` `77 passed, 1 warning in 9.30s`、`npm run lint` 0 error / 15 既有 warnings、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。纯文档可视化资产新增，未修改任何物理模型、数值算法、容差、数据或既有历史图。
+5. **已知问题与未运行项**
+   - 本分支尚未提交或推送远端；未将新图直接嵌入 `README.md`（仅在 `docs/README.md` 与 `docs/assets/project_overview_16x9_20261206/README.md` 登记，待用户确认是否需嵌入首页 `README.md`）。
+   - 未运行 CI 等价全量 pytest（本轮未触碰代码）。
+6. **下一步建议**
+   - 审阅 12 张图件；如需把其中 1–2 张（如 F1 或 F2）直接嵌入根目录 `README.md`，可随即挂入。
+   - 确认无误后在分支 `feat/project-overview-16x9-figures` 提交并按需开 PR 合并至 `main`。

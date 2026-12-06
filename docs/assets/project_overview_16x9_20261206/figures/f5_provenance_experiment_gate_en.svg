@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin Provenance, Data Contracts &amp; Experiment Gate</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F5 · Provenance &amp; Gate</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Three Anti-Silent-Failure Gates</text>
+  <text x="594" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#A75425" data-style-role="section-orange">Isolated Lab Interface (EXP-AR)</text>
+  <rect x="32" y="88" width="530" height="112" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="48" y="116" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Gate 1 · Raw Data &amp; Hash Binding</text>
+  <text x="48" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Raw files &amp; manifests SHA-256 checked · Frozen line endings</text>
+  <text x="48" y="174" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Missing or mismatch → Rejected before compute</text>
+  <path d="M 297 200 L 297 214" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="32" y="218" width="530" height="112" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="48" y="246" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Gate 2 · Artifact Audit &amp; Path Safety</text>
+  <text x="48" y="276" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Independent /validate hash audit · 1-byte tamper rejected</text>
+  <text x="48" y="304" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Confined runs/ root · Sanitized relative paths only</text>
+  <path d="M 297 330 L 297 344" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="32" y="348" width="530" height="112" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="48" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Gate 3 · Explicit Blocked / Zero Fakes</text>
+  <text x="48" y="406" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Missing data returns unavailable + missing list (409)</text>
+  <text x="48" y="434" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Hard rule: never return zero arrays or empty curves</text>
+  <path d="M 578 88 L 578 466" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="594" y="88" width="334" height="372" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="610" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">EXP-AR Calibration Contract</text>
+  <rect x="610" y="132" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="158" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">1. Six SI Calibration Tables</text>
+  <text x="622" y="184" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Wavelength · Response · ILSF · Dark · Lin. · Stray</text>
+  <rect x="610" y="212" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="238" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">2. Read-Only Intake Audit</text>
+  <text x="622" y="264" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Repo-relative dry-run check; never mutates raw</text>
+  <rect x="610" y="292" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="318" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">3. Human–Machine Sign-Off</text>
+  <text x="622" y="344" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Machine packet · Human physical sign-off</text>
+  <rect x="610" y="372" width="302" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="622" y="398" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">4. Sim / Lab Isolation</text>
+  <text x="622" y="424" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Simulations never auto-labeled as lab validation</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Deterministic hash chain</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Simulation / lab isolation</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Status contract: docs/backend_error_codes.zh.md</text>
+</svg>

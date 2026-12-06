@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin Multi-Tier Modeling Hierarchy &amp; Methodological Scope</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F6 · Modeling Hierarchy</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Five-Tier Spectral Physics &amp; Validation Architecture</text>
+  <path d="M 56 108 L 574 108" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 574 108 L 904 108" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <circle cx="116" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="32" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="44" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Tier 1 · Reference</text>
+  <text x="44" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">M1 Boltzmann</text>
+  <path d="M 44 178 L 188 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="44" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">650–950 nm · 12 lines</text>
+  <text x="44" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Analytic ILSF &amp; fit</text>
+  <text x="44" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Benchmarks &amp; ablation</text>
+  <circle cx="298" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="214" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="226" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Tier 2 · Broadband</text>
+  <text x="226" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Broadband Ar I</text>
+  <path d="M 226 178 L 370 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="226" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">200–1100 nm · 332 lines</text>
+  <text x="226" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Partition · Doppler</text>
+  <text x="226" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Adaptive source grid</text>
+  <circle cx="480" cy="108" r="5.5" fill="#275D7F" data-style-role="arrowhead" />
+  <rect x="396" y="124" width="168" height="152" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="408" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Tier 3 · Reduced CR</text>
+  <text x="408" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">15-State CR</text>
+  <path d="M 408 178 L 552 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="408" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Maxwell rate average</text>
+  <text x="408" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Detailed balance</text>
+  <text x="408" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Donor budget audit</text>
+  <circle cx="662" cy="108" r="5.5" fill="#A75425" data-style-role="secondary-arrowhead" />
+  <rect x="578" y="124" width="168" height="152" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="590" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">Tier 4 · Extended</text>
+  <text x="590" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Ions &amp; Transfer</text>
+  <path d="M 590 178 L 734 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="590" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Ar II &amp; ionization</text>
+  <text x="590" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Pressure / Stark</text>
+  <text x="590" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Continuum &amp; </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+  </text>
+  <circle cx="844" cy="108" r="5.5" fill="#A75425" data-style-role="secondary-arrowhead" />
+  <rect x="760" y="124" width="168" height="152" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="772" y="146" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">Tier 5 · Lab Closure</text>
+  <text x="772" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Calibrated Lab</text>
+  <path d="M 772 178 L 916 178" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="772" y="202" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Real instrument cal.</text>
+  <text x="772" y="228" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Six SI cal. tables</text>
+  <text x="772" y="254" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Independent audit</text>
+  <rect x="32" y="302" width="438" height="170" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="48" y="328" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Cross-Tier Engineering Principles</text>
+  <path d="M 48 340 L 454 340" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="48" y="366" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Traceable inputs: atomic, section &amp; instrument files hashed</text>
+  <text x="48" y="394" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Numerical rigor: never relax tolerances or fake data</text>
+  <text x="48" y="422" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Explicit physics: declare source, SI units &amp; scope</text>
+  <text x="48" y="450" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Independent audits: separate model, instrument &amp; fit</text>
+  <rect x="490" y="302" width="438" height="170" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="506" y="328" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#A75425" data-style-role="section-orange">Explicit Physical Scope Boundaries</text>
+  <path d="M 506 340 L 912 340" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="506" y="366" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Boltzmann weights do not prove LTE or Saha balance</text>
+  <text x="506" y="394" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Reduced CR covers neutral Ar I without wall transport</text>
+  <text x="506" y="422" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Local Fisher exposes coupling, not global uniqueness</text>
+  <text x="506" y="450" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">• Candidate cross-sections require human review first</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Core neutral Ar I tiers</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Extended physics &amp; lab tiers</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Unified contracts, instrument model &amp; hash audits</text>
+</svg>

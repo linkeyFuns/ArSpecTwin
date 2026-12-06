@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin Forward Physics Chains &amp; Spectrometer Digital Twin</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F3 · Forward Physics</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Public Inputs</text>
+  <text x="248" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Population &amp; Thin-Limit Source Spectrum</text>
+  <text x="594" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#A75425" data-style-role="section-orange">Transfer &amp; Medium</text>
+  <text x="754" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Spectrometer Twin</text>
+  <rect x="32" y="88" width="190" height="114" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="44" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">1. M1 Snapshot</text>
+  <text x="44" y="140" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">NIST ASD · 4p → 4s</text>
+  <text x="44" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">N</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">upper</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">σ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">G</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">γ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">L</tspan>
+    <tspan dy="-3.2" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <path d="M 222 145.0 L 244 145.0" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="248" y="88" width="314" height="114" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="262" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">M1 Boltzmann Thin-Limit (12 Lines)</text>
+  <text x="262" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">N</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">u</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> ∝ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">g</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">u</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> exp(−</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">u</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> / </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">k</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">B</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+  </text>
+  <text x="262" y="176" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">I</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">ul</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">N</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">u</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">A</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">ul</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">Δ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> / (4π)  [W m</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">−2</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> sr</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">−1</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">]</tspan>
+  </text>
+  <rect x="32" y="216" width="190" height="118" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="44" y="242" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">2. Broadband Ar I</text>
+  <text x="44" y="268" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">200–1100 nm · 332 lines</text>
+  <text x="44" y="296" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">n</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">Ar</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">L</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">g</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">γ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">L</tspan>
+    <tspan dy="-3.2" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <path d="M 222 275.0 L 244 275.0" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="248" y="216" width="314" height="118" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="262" y="242" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Truncated Partition &amp; Thermal Doppler</text>
+  <text x="262" y="272" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">Z</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">trunc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) = </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">g</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">0</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> + Σ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">g</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">i</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> exp(−</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">i</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> / </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">k</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">B</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+  </text>
+  <text x="262" y="304" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">σ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">D</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">λ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">0</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) = </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">λ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">0</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> [ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">k</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">B</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">g</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> / (</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">m</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">Ar</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">c</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">2</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) ]</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">1/2</tspan>
+    <tspan dy="5.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <rect x="32" y="348" width="190" height="124" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="44" y="374" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">3. M2 Cross-Sections</text>
+  <text x="44" y="400" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">NIST + Puech + NGFSRDW</text>
+  <text x="44" y="426" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">e</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">n</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">e</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">n</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">Ar</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">L</tspan>
+  </text>
+  <text x="44" y="452" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">β</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">1s4</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">β</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">1s2</tspan>
+    <tspan dy="-3.2" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <path d="M 222 410.0 L 244 410.0" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="248" y="348" width="314" height="124" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="262" y="374" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">15-State, 139-Process CR (29 Lines)</text>
+  <text x="262" y="406" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">k</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">ij</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">e</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) = ∫ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">σ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">ij</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">v</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">f</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">e</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">) d</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">E</tspan>
+  </text>
+  <text x="262" y="440" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">M</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">f</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = 0,   Σ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">f</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">i</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = 1</tspan>
+  </text>
+  <path d="M 562 145.0 L 578 145.0" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 562 275.0 L 578 275.0" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 562 410.0 L 578 410.0" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 578 145.0 L 578 410.0" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 578 168 L 594 168" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 578 354 L 594 354" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="594" y="88" width="134" height="166" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="604" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Spectrum Contract</text>
+  <text x="604" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">I</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">λ</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">λ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+  </text>
+  <text x="604" y="172" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Vacuum / air medium</text>
+  <text x="604" y="198" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Energy / photon conv.</text>
+  <text x="604" y="226" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Thin </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = 0</tspan>
+  </text>
+  <rect x="594" y="270" width="134" height="202" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="604" y="296" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">L3 Uniform Slab</text>
+  <text x="604" y="318" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Explicit primitive</text>
+  <text x="604" y="350" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">I</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">out</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">I</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">in</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> e</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">−τ</tspan>
+    <tspan dy="5.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <text x="604" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">+ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">I</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">thin</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(1−e</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">−τ</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)/</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+  </text>
+  <text x="604" y="412" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Explicit </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body"> input</tspan>
+  </text>
+  <text x="604" y="442" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Escape </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">β</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> ≠ </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+  </text>
+  <path d="M 728 168 L 750 168" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 728 354 L 739 354 L 739 198 L 750 198" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="754" y="88" width="174" height="384" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <rect x="766" y="102" width="150" height="66" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="776" y="127" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">1. Spectral Response</text>
+  <text x="776" y="152" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">R</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">λ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body"> scaling</tspan>
+  </text>
+  <path d="M 841 168 L 841 184" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="766" y="186" width="150" height="66" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="776" y="211" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">2. ILSF Convolution</text>
+  <text x="776" y="236" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Gaussian / Voigt</text>
+  <path d="M 841 252 L 841 268" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="766" y="270" width="150" height="66" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="776" y="295" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">3. Pixel Binning</text>
+  <text x="776" y="320" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Expected </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">μ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">p</tspan>
+    <tspan dy="-3.2" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <path d="M 841 336 L 841 352" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="766" y="354" width="150" height="66" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="776" y="379" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">4. Exposure &amp; Noise</text>
+  <text x="776" y="404" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Dark · Noise · ADC</text>
+  <path d="M 766 434 L 916 434" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="841" y="456" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">CSV · NPZ · SHA-256</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Thin-limit forward path</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Explicit transfer / boundary</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Source radiance, pixel integrals, expected &amp; noisy counts saved separately</text>
+</svg>
