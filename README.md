@@ -21,7 +21,7 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 接入第二台开发机 | [docs/ADD_A_HOST.md](./docs/ADD_A_HOST.md) |
 | 全栈后端与前端 | [backend/](./backend/) · [frontend/](./frontend/) |
 | 全部入口脚本（21 个） | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) |
-| 文档总索引（613 份说明） | [docs/README.md](./docs/README.md) |
+| 文档总索引（600+ 份说明） | [docs/README.md](./docs/README.md) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
 | 早期实施规划（2026-09-11，历史） | [docs/history/ArSpecTwin_Codex编程实施规划.md](./docs/history/ArSpecTwin_Codex编程实施规划.md) |
 
