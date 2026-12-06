@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SpectrumPreview } from './components/SpectrumPreview'
+import { M1Simulator } from './components/M1Simulator'
 import { SyntheticRun } from './components/SyntheticRun'
 import { LineFit } from './components/LineFit'
 import { Portals } from './components/Portals'
@@ -16,6 +17,7 @@ import { Prediction } from './components/Prediction'
 import { M1Recovery } from './components/M1Recovery'
 
 type Tab =
+  | 'm1sim'
   | 'preview'
   | 'run'
   | 'fit'
@@ -37,6 +39,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
     key: 'core',
     label: '合成与分析',
     tabs: [
+      { key: 'm1sim', label: 'M1 公开库模拟' },
       { key: 'preview', label: '光谱预览' },
       { key: 'run', label: '合成运行' },
       { key: 'fit', label: '谱线拟合' },
@@ -76,7 +79,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
-  const [tab, setTab] = useState<Tab>('preview')
+  const [tab, setTab] = useState<Tab>('m1sim')
 
   useEffect(() => {
     fetch('/api/health')
@@ -96,6 +99,8 @@ function App() {
 
   const content = () => {
     switch (tab) {
+      case 'm1sim':
+        return <M1Simulator />
       case 'preview':
         return <SpectrumPreview />
       case 'run':

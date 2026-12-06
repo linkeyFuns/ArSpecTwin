@@ -1278,3 +1278,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - O1–O9 观察项仍未处理（其中 O6 已在前轮修掉）。
 6. **下一步建议**
    - 推送后由 CI 复核；后续如需，可做一次仅核 Minor 的轻量复审。
+
+
+## 2026-12-06 阶段 A：M1 公开原子库与可配置仪器正演模拟器
+
+执行环境：Antigravity 本机；时间 2026-12-06 15:50:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_simulator.py`、`backend/routers/m1_simulator.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M1Simulator.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」组首位接入「M1 公开库模拟」）。
+   - 测试：新增 `tests/test_backend_m1_simulator.py`（4 项用例，含 3 项 CI 无本地数据可跑用例与 1 项 `@pytest.mark.local_processed_data` 本机 NIST 快照端到端用例）。
+   - 未修改 `src/arspectwin/` 物理公式、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - REST：`GET /api/m1/simulator/{status,catalog}`、`POST /api/m1/simulator/run`、`POST /api/m1/simulator/runs/{run_id}/validate`、`GET /api/m1/simulator/runs/{run_id}/artifacts/{name}`，全部声明严格 Pydantic `response_model`。
+   - 自动发现 `configs/instruments/*.yaml` 中 `simulation_assumption_only=true` 且介质匹配的阵列仪器预设（默认 `generic_silicon_oes_v1`），支持界面覆盖全部仪器参数并在 `runs/m1-sim/<run_id>/` 留存版本化 `instrument-config.yaml` 与 `preview-config.yaml`。
+   - 薄复用 `build_m1_simulation_preview`、`write_m1_simulation_preview` 与 `validate_m1_simulation_preview_artifact`，返回权威逐线辐亮度、上能级布居、本征谱切片、探测器像素阶梯谱、网格收敛与通量审计、SHA-256 哈希及产物下载；前端不重算科学量。
+   - 缺本地公开原子快照时 `/status` 返回 200（`available=false` + 相对路径 `missing` 清单，无绝对主机路径），`/catalog` 与 `/run` 返回 409；显式标注 `simulation_assumption_only=true` 与 `EXP-AR-v1.0.0` 实验接口保留隔离。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 434 文件 0 问题、`tests/test_backend_*.py` 58 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 324.26 kB）。
+   - 定向回归（`test_engineering_configuration` / `test_web_launcher` / `test_unified_run` / `test_forward_pipeline` / `test_spectral_contract_v2` / `test_scan_acquisition`）：`109 passed in 5.92s`。
+   - CI 过滤验证（`tests/test_backend_m1_simulator.py -m "not local_processed_data"`）：`3 passed, 1 deselected in 2.69s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理模型、单位、容差或哈希体系变化；所有计算均委托既有 `build_m1_simulation_preview`，并继续强制 `simulation_assumption_only=true` 与 `T_exc ≠ T_e` 声明；真实实验接口 `EXP-AR-v1.0.0` 未被触动。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest（推送前需补跑）；未启动实时浏览器做页面视觉交互验收。
+   - 当前仅接入通用阵列光谱仪模板与 M1（NIST 玻尔兹曼模型）；M2（LXCat 碰撞–辐射模型）与用户真实仪器 YAML 尚未接入。
+   - 既有 13 个历史报告只读页的 `status.message` 仍透传底层异常中的绝对路径（未在本提交范围内改动）。
+6. **下一步建议**
+   - 启动 `arspec-web` 实看「M1 公开库模拟」页面渲染与交互；或录入您的真实仪器参数生成独立 `configs/instruments/<instrument>.yaml`。
+   - 推进阶段 B：基于本机已有的 LXCat Puech + NGFSRDW 公开截面接入 M2 约化 CR 模拟器。
+   - 推送本分支前跑一次 CI 等价全量测试。
