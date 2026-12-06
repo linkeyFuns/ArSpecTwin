@@ -6,6 +6,7 @@
 
 ### Added
 
+- 层次 1 Ar I 宽波段全光谱模拟器（`backend/broadband_ar_i.py`、`backend/routers/broadband_ar_i.py`、`frontend/src/components/BroadbandArISimulator.tsx`）：基于本地 NIST ASD v5.12 原始导出（SHA-256 校验，200–1100 nm 全部 332 条 Ar I 跃迁谱线 / 123 个能级），支持 $T_\mathrm{exc}$ / $n_\mathrm{Ar}$ / $L$（截断配分函数）或 $N_\mathrm{upper}$ 双布居模式、气体温度 $T_g$ 逐线热多普勒展宽、自适应源网格、可选探测器噪声、壳层族贡献表、`pixel-spectrum.csv` / `line-ledger.csv` / NPZ 导出与独立 SHA-256 `/validate` 复验。
 - M1 公开原子库与可配置通用仪器正演模拟器（`backend/m1_simulator.py`、`frontend/src/components/M1Simulator.tsx`）：接入本地 NIST ASD Ar I 快照与 `configs/instruments/*.yaml` 预设，支持参数覆盖、产物落盘（`runs/m1-sim/<run_id>/`）与独立复验。
 - M2 约化碰撞–辐射（CR）公开库正演模拟器（`backend/m2_simulator.py`、`frontend/src/components/M2Simulator.tsx`）：接入本地 NIST + LXCat Puech + NGFSRDW v0.2.0 公开截面，逐文件校验 SHA-256 并委托核心 15 态 139 过程稳态求解器与通用光谱仪模型，支持 `zero_onset`/`clipped_table` 与参数落盘复验。
 - M1 含噪模拟反演与 Fisher 可辨识性页面（`backend/m1_recovery_sim.py`、`frontend/src/components/M1RecoverySim.tsx`）：复用 `simulate_general_spectrometer`、`GaussianLineInstrumentOperator`、`fit_bounded_wls` 与 `fisher_diagnostics`，提供 3 参数反演、固定本征线宽 2 参数消融、Fisher 秩/条件数/相关矩阵与不可用像素断线对比图。

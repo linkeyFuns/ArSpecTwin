@@ -6,7 +6,7 @@
 
 本阶段保持 `src/arspectwin/` 物理公式、容差、哈希契约与 `EXP-AR-v1.0.0` 真实实验接口不变，先基于公开数据库与通用可配置仪器模板补齐模拟工作台并完成 P2 可观测性收口：
 
-- **公开库正演与含噪模拟反演（3 个新页面）**：接入 M1 公开库模拟（NIST ASD Ar I 12 线 + 可配置通用仪器）、M2 约化 CR 公开库模拟（NIST + LXCat Puech + NGFSRDW v0.2.0，逐文件 SHA-256 校验，15 态 139 过程稳态求解 + `zero_onset`/`clipped_table`）以及 M1 含噪模拟反演与 Fisher 可辨识性诊断（3 参数/固定本征线宽 2 参数消融、Fisher 秩/条件数/相关矩阵、不可用像素断线）。
+- **公开库正演与含噪模拟反演（4 个新页面）**：接入 Ar I 宽波段全光谱模拟（层次 1：NIST ASD v5.12 原始导出 200–1100 nm 全部 332 线 / 123 能级，支持 $T_\mathrm{exc}, n_\mathrm{Ar}, L, T_g$ 热多普勒展宽与截断配分函数、自适应非均匀源网格及像素/谱线 CSV 与 NPZ 独立 `/validate`）、M1 公开库模拟（12 线）、M2 约化 CR 公开库模拟（NIST + LXCat Puech + NGFSRDW v0.2.0，15 态 139 过程）以及 M1 含噪模拟反演与 Fisher 可辨识性诊断。
 - **真实实验接口保留（1 个只读页面）**：新增「实验数据接口」面板（`GET /api/experiment/status`、`POST /api/experiment/inspect-intake`），只读呈现 `EXP-AR-v1.0.0` 标定/预处理契约与 `data/calibration/` 就绪态；当前按计划暂不接入真实仪器参数与实测数据，保留接口（`awaiting_experimental_data`）。
 - **P2 可观测性收口**：13 个历史只读 `/status` 端点与 `/api/runs/{backup,restore}` 全部脱敏宿主机绝对路径并返回仓库内相对路径 `missing` 清单；新增 [backend_error_codes.zh.md](backend_error_codes.zh.md) 统一说明错误码与校验边界。
 - **验证证据**：`arspectwin.verify` 通过（`ruff` 0 错、`mypy src backend` 440 文件 0 问题、`pytest tests/test_backend_*.py` `72 passed`、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）；本机 CI 等价全量测试首跑 3229 passed（61 条回环 HTTP 用例受宿主机 `HTTP_PROXY` 返回 400），清空代理并设 `NO_PROXY` 后 22 个回环测试文件 `263 passed / 0 failed`；浏览器端到端检查 4 个新页面与 1 个历史 blocked 页均 0 控制台错误。
