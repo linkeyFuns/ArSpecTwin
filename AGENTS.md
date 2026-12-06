@@ -232,5 +232,11 @@ python3.13 -m venv .venv
   - 前端不得对后端已给出的数组再聚合或重算科学量；需要新聚合量时由后端新增字段并纳入
     产物校验。
   - `backend.*` 不得关闭 `warn_return_any`；委托旧读取器的返回逐处 `cast` 到声明类型。
+- 2026-12-06 Minor 收口后的硬约束：
+  - 门户启动参数值不得以 `-` 开头（否则变成子进程的额外 flag），负整数同样拒绝。
+  - 门户 URL 只有"端口可连接 + 子进程存活"才算就绪，不采信日志里打印的地址。
+  - API 载荷只回仓库相对路径（`display_path`），不得回显绝对主机路径。
+  - 前端依赖安装优先 `npm ci`（存在 lockfile 时），仅无 lockfile 才 `npm install`。
+  - 所有返回 `dict[str, object]` 的页面端点必须声明 `response_model`。
 - 桌面 GUI（`desktop/`，PySide6）暂保留，后续按需取舍。
 - 前端仍保持离线可运行，禁止 CDN；构建产物由 FastAPI 托管。

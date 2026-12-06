@@ -34,6 +34,21 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RUNS_ROOT = PROJECT_ROOT / "runs"
 REPORTS_ROOT = PROJECT_ROOT / "reports"
 
+
+def display_path(path: Path) -> str:
+    """Repo-relative POSIX form for API payloads.
+
+    Status endpoints used to echo absolute host paths (``C:\\Users\\...``); that leaks the local
+    layout and is meaningless to another machine. Outside the repository only the file name is
+    kept.
+    """
+
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return path.name
+
+
 # ``execute`` mints ``uuid4().hex[:12]``; every later route addresses a run by that id only.
 RUN_ID_PATTERN = re.compile(r"^[0-9a-f]{12}$")
 

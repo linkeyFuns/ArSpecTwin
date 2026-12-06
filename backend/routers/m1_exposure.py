@@ -10,12 +10,12 @@ from backend.m1_exposure import service
 router = APIRouter(prefix="/api/m1/exposure", tags=["m1-exposure"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/catalog")
+@router.get("/catalog", response_model=dict[str, object])
 def catalog() -> dict[str, object]:
     try:
         return service.catalog()
@@ -23,7 +23,7 @@ def catalog() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/views/{key}")
+@router.get("/views/{key}", response_model=dict[str, object])
 def view(key: str) -> dict[str, object]:
     try:
         return service.view(key)

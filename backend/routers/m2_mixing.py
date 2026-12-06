@@ -10,12 +10,12 @@ from backend.m2_mixing import service
 router = APIRouter(prefix="/api/m2/mixing", tags=["m2-mixing"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/metadata")
+@router.get("/metadata", response_model=dict[str, object])
 def metadata() -> dict[str, object]:
     try:
         return service.metadata()
@@ -23,7 +23,7 @@ def metadata() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/views/{policy}")
+@router.get("/views/{policy}", response_model=dict[str, object])
 def view(policy: str) -> dict[str, object]:
     try:
         return service.view(policy)

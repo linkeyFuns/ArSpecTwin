@@ -29,7 +29,12 @@ def ensure_frontend(*, force_build: bool = False) -> None:
         raise RuntimeError(f"frontend package.json not found: {FRONTEND}")
     npm = _npm()
     if not (FRONTEND / "node_modules").is_dir():
-        subprocess.run([npm, "install"], cwd=FRONTEND, check=True)
+        # ``npm ci`` installs exactly the lockfile; the looser ``install`` is only a fallback
+        # for a tree without a lockfile (then it may resolve newer minors).
+        lock = FRONTEND / "package-lock.json"
+        subprocess.run(
+            [npm, "ci"] if lock.is_file() else [npm, "install"], cwd=FRONTEND, check=True
+        )
     if force_build or not (FRONTEND / "dist" / "index.html").is_file():
         subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=True)
 

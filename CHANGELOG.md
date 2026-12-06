@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 门户启动参数拒绝以 `-` 开头的值（原先会成为子进程的额外 flag），负整数同样拒绝。
+- 门户 URL 就绪判定加入"端口可连接 + 子进程存活"，不再采信日志里打印的地址。
+- `dist/index.html` 存在但 `dist/assets` 缺失（半成品构建）时返回 503 而非启动期异常；
+  `favicon.svg` 缺失不再导致 500。
+- API 状态载荷改为仓库相对路径，不再回显绝对主机路径；缺配置的错误信息附带配置相对路径。
+- 33 个返回 `dict[str, object]` 的页面端点补 `response_model`；OpenAPI 的版本号改为读包版本。
+- `ensure_frontend` 在存在 lockfile 时改用 `npm ci`。
+- 前端 `SpectrumChart` 支持 `null` 断线，不再把缺失样本画成直线。
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

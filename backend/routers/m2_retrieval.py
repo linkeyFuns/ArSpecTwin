@@ -10,12 +10,12 @@ from backend.m2_retrieval import service
 router = APIRouter(prefix="/api/m2/retrieval", tags=["m2-retrieval"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/catalog")
+@router.get("/catalog", response_model=dict[str, object])
 def catalog() -> dict[str, object]:
     try:
         return service.catalog()
@@ -23,7 +23,7 @@ def catalog() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.post("/jobs")
+@router.post("/jobs", response_model=dict[str, object])
 def submit(source_id: str) -> dict[str, object]:
     try:
         return service.submit(source_id)
@@ -31,7 +31,7 @@ def submit(source_id: str) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/jobs/{job_id}")
+@router.get("/jobs/{job_id}", response_model=dict[str, object])
 def view(job_id: str) -> dict[str, object]:
     try:
         return service.view(job_id)

@@ -17,12 +17,12 @@ def _service(kind: str) -> SavedM2Service:
     return service
 
 
-@router.get("/{kind}/status")
+@router.get("/{kind}/status", response_model=dict[str, object])
 def status(kind: str) -> dict[str, object]:
     return _service(kind).status()
 
 
-@router.get("/{kind}/metadata")
+@router.get("/{kind}/metadata", response_model=dict[str, object])
 def metadata(kind: str) -> dict[str, object]:
     try:
         return _service(kind).metadata()
@@ -30,7 +30,7 @@ def metadata(kind: str) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/{kind}/views/{policy}")
+@router.get("/{kind}/views/{policy}", response_model=dict[str, object])
 def view(kind: str, policy: str) -> dict[str, object]:
     try:
         return _service(kind).view(policy)

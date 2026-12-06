@@ -7,7 +7,7 @@ from threading import RLock
 from typing import Any, cast
 from uuid import uuid4
 
-from backend.runs import REPORTS_ROOT, RUNS_ROOT
+from backend.runs import REPORTS_ROOT, RUNS_ROOT, display_path
 
 
 class M2RetrievalService:
@@ -42,12 +42,12 @@ class M2RetrievalService:
             return {
                 "available": False,
                 "message": str(error),
-                "reports_root": str(REPORTS_ROOT),
+                "reports_root": display_path(REPORTS_ROOT),
             }
         return {
             "available": True,
             "message": None,
-            "reports_root": str(REPORTS_ROOT),
+            "reports_root": display_path(REPORTS_ROOT),
         }
 
     def catalog(self) -> dict[str, Any]:

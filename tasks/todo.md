@@ -1247,3 +1247,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - N03（13 个页面端点无 `response_model`）按 Minor 保留；M01、M06–M11、O1–O9 未处理。
 6. **下一步建议**
    - 全量通过后推送，用新 SHA 做第四轮复审（只核 R02 全覆盖与测试敏感度）。
+
+## 2026-12-06 剩余 Minor 收口（M01/M06–M11、N03）
+
+执行环境：WorkBuddy 接管；时间 2026-12-06 07:53:17 +08:00。分支 `main`。
+
+1. **实际修改的文件**
+   - `backend/portal_manager.py`：新增 `_reject_flag_like`、`_port_open`；`_argv` 拒绝 `-` 开头与负整数；
+     `launch` 只接受"端口可连接 + 进程存活"的 URL。
+   - `backend/runs.py`：新增 `display_path`（仓库相对路径）。
+   - `backend/m1_{demo_hub,exposure,prediction,recovery,research}.py`、`backend/m2_retrieval.py`：
+     `/status` 改用 `display_path`；缺配置的错误信息附带配置相对路径。
+   - `backend/main.py`：`assets` 缺失时走 503；`favicon.svg` 缺失不注册路由；OpenAPI 版本读包版本。
+   - `backend/routers/*`：33 个 `dict[str, object]` 端点补 `response_model`（N03）。
+   - `src/arspectwin/web.py`：有 lockfile 时 `npm ci`。
+   - `frontend/src/components/SpectrumChart.tsx`：`null` 断线 + 有限值过滤（M11）。
+   - 测试：新增 `tests/test_backend_hardening.py`（12 项）；`tests/test_backend_portals.py` 增
+     "打印 URL 但端口未监听"用例并注入 `_port_open`。
+2. **已实现的功能**
+   - 门户参数无法被注入为额外 flag；URL 就绪判定不再误判。
+   - 半成品前端构建返回 503；状态载荷不含绝对路径；页面端点进入 OpenAPI schema。
+3. **执行的命令与真实结果**
+   - `pytest tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_web_launcher.py`：61 passed。
+   - `ruff check` 通过；`mypy src backend` 432 文件无问题；前端 build 成功、lint 0 error。
+   - 全量回归：见提交前实测记录。
+4. **对科学计算的影响**
+   - 无。仅启动控制、路径呈现、响应模型与前端绘图；计算库与哈希体系未改。
+5. **已知问题与未运行项**
+   - M03（socket 偶发）未改代码，属整库高负载下的传输层偶发。
+   - O1–O9 观察项仍未处理（其中 O6 已在前轮修掉）。
+6. **下一步建议**
+   - 推送后由 CI 复核；后续如需，可做一次仅核 Minor 的轻量复审。

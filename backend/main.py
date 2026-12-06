@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from arspectwin import __version__
 from backend.m1_demo_hub import service as m1_demo_hub_service
 from backend.m1_exposure import service as m1_exposure_service
 from backend.m1_prediction import service as m1_prediction_service
@@ -64,7 +65,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application = FastAPI(
         title="ArSpecTwin API",
         description="Thin REST adapter over the ArSpecTwin traceable forward/inference library.",
-        version="0.1.0",
+        version=__version__,
         lifespan=lifespan,
     )
 
@@ -100,7 +101,9 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
 
     # Production single-origin hosting. In development the Vite server proxies /api here; in
     # production the same FastAPI process serves both the API and the built React assets.
-    if (dist / "index.html").is_file():
+    # ``index.html`` without ``assets/`` is a half-built tree (e.g. an interrupted build):
+    # mounting StaticFiles would raise at startup, so treat it as "not built" and answer 503.
+    if (dist / "index.html").is_file() and (dist / "assets").is_dir():
         application.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
         @application.get("/", include_in_schema=False)
@@ -111,9 +114,11 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
         def frontend_index_alias() -> FileResponse:
             return FileResponse(dist / "index.html")
 
-        @application.get("/favicon.svg", include_in_schema=False)
-        def frontend_favicon() -> FileResponse:
-            return FileResponse(dist / "favicon.svg")
+        if (dist / "favicon.svg").is_file():
+
+            @application.get("/favicon.svg", include_in_schema=False)
+            def frontend_favicon() -> FileResponse:
+                return FileResponse(dist / "favicon.svg")
 
     else:
 

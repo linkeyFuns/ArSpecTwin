@@ -10,12 +10,12 @@ from backend.m2_mechanism import service
 router = APIRouter(prefix="/api/m2/mechanism", tags=["m2-mechanism"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/metadata")
+@router.get("/metadata", response_model=dict[str, object])
 def metadata() -> dict[str, object]:
     try:
         return service.metadata()
@@ -23,7 +23,7 @@ def metadata() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/lines/{wavelength_nm}")
+@router.get("/lines/{wavelength_nm}", response_model=dict[str, object])
 def line(wavelength_nm: float) -> dict[str, object]:
     try:
         return service.line(wavelength_nm)

@@ -1,6 +1,7 @@
 interface Series {
   name: string
-  data: number[]
+  /** ``null`` means "no sample here" (e.g. a blocked or gap pixel): break the line, never interpolate. */
+  data: Array<number | null>
   color: string
 }
 
@@ -16,9 +17,28 @@ export function SpectrumChart({ x, series, xLabel = '波长 / nm' }: SpectrumCha
   const pad = { l: 56, r: 16, t: 20, b: 44 }
   const n = x.length
   const px = (i: number) => pad.l + (i / (n - 1)) * (width - pad.l - pad.r)
-  const yMax = Math.max(...series.flatMap((s) => s.data), 1e-30)
+  const finite = series.flatMap((s) =>
+    s.data.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)),
+  )
+  const yMax = Math.max(...finite, 1e-30)
   const py = (v: number) => pad.t + (1 - v / yMax) * (height - pad.t - pad.b)
-  const toPoints = (arr: number[]) => arr.map((v, i) => `${px(i)},${py(v)}`).join(' ')
+  // Missing samples split the polyline instead of drawing a straight jump across the gap.
+  const toSegments = (arr: Array<number | null>) => {
+    const segments: string[] = []
+    let current: string[] = []
+    arr.forEach((value, index) => {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        current.push(`${px(index)},${py(value)}`)
+        return
+      }
+      if (current.length > 0) {
+        segments.push(current.join(' '))
+        current = []
+      }
+    })
+    if (current.length > 0) segments.push(current.join(' '))
+    return segments
+  }
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full border border-slate-200 bg-white">
@@ -36,9 +56,17 @@ export function SpectrumChart({ x, series, xLabel = '波长 / nm' }: SpectrumCha
       <text x={width - pad.r} y={height - pad.b + 20} textAnchor="end" fontSize="11" fill="#64748b">
         {x[n - 1]?.toFixed(1)} {xLabel}
       </text>
-      {series.map((s) => (
-        <polyline key={s.name} points={toPoints(s.data)} fill="none" stroke={s.color} strokeWidth="1.5" />
-      ))}
+      {series.map((s) =>
+        toSegments(s.data).map((points, index) => (
+          <polyline
+            key={`${s.name}-${index}`}
+            points={points}
+            fill="none"
+            stroke={s.color}
+            strokeWidth="1.5"
+          />
+        )),
+      )}
     </svg>
   )
 }

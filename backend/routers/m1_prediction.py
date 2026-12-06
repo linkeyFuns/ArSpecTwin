@@ -9,12 +9,12 @@ from backend.m1_prediction import service
 router = APIRouter(prefix="/api/m1/prediction", tags=["m1-prediction"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/catalog")
+@router.get("/catalog", response_model=dict[str, object])
 def catalog() -> dict[str, object]:
     try:
         return service.catalog()
@@ -22,7 +22,7 @@ def catalog() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/views/{index}/{model_id}")
+@router.get("/views/{index}/{model_id}", response_model=dict[str, object])
 def view(index: int, model_id: str) -> dict[str, object]:
     try:
         return service.view(index, model_id)
@@ -30,7 +30,7 @@ def view(index: int, model_id: str) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/spectra/{index}")
+@router.get("/spectra/{index}", response_model=dict[str, object])
 def spectrum(index: int) -> dict[str, object]:
     try:
         return service.spectrum(index)

@@ -12,12 +12,12 @@ from backend.m1_demo_hub import service
 router = APIRouter(prefix="/api/m1/demo", tags=["m1-demo"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/overview")
+@router.get("/overview", response_model=dict[str, object])
 def overview() -> dict[str, object]:
     try:
         return service.overview()
@@ -25,7 +25,7 @@ def overview() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/simulation/{key}")
+@router.get("/simulation/{key}", response_model=dict[str, object])
 def simulation(key: str) -> dict[str, object]:
     try:
         return service.simulation(key)
@@ -33,7 +33,7 @@ def simulation(key: str) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/recovery/catalog")
+@router.get("/recovery/catalog", response_model=dict[str, object])
 def recovery_catalog() -> dict[str, object]:
     try:
         return service.recovery_catalog()
@@ -41,7 +41,7 @@ def recovery_catalog() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/recovery/observations/{key}")
+@router.get("/recovery/observations/{key}", response_model=dict[str, object])
 def recovery_view(key: str) -> dict[str, object]:
     try:
         return service.recovery_view(key)

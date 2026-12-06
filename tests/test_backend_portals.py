@@ -66,6 +66,11 @@ def test_launch_detects_loopback_url_and_stop_is_idempotent(
             return 0
 
     monkeypatch.setattr("backend.portal_manager.subprocess.Popen", FakeProcess)
+    # The fake child only prints a URL; M07 requires the port to accept connections too.
+    monkeypatch.setattr(
+        "backend.portal_manager._port_open",
+        lambda url, timeout=0.5: url == "http://127.0.0.1:43123/index.zh.html",
+    )
     manager = PortalManager()
     running = manager.launch("research_overview", {"port": 0})
     assert running.url == "http://127.0.0.1:43123/index.zh.html"
@@ -73,6 +78,37 @@ def test_launch_detects_loopback_url_and_stop_is_idempotent(
     manager.stop("research_overview")
     manager.stop("research_overview")
     assert not next(p for p in manager.list() if p.name == "research_overview").running
+
+
+def test_launch_does_not_trust_a_printed_url_before_the_port_listens(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M07: printing ``http://...`` is not proof of readiness; the socket must accept."""
+
+    class FakeProcess:
+        pid = 4243
+        returncode: int | None = None
+
+        def __init__(self, argv: list[str], **kwargs: object) -> None:
+            kwargs["stdout"].write(b"http://127.0.0.1:43124/index.zh.html\n")  # type: ignore[union-attr]
+
+        def poll(self) -> int | None:
+            return self.returncode
+
+        def terminate(self) -> None:
+            self.returncode = 0
+
+        def wait(self, timeout: float | None = None) -> int:
+            return 0
+
+    monkeypatch.setattr("backend.portal_manager.subprocess.Popen", FakeProcess)
+    monkeypatch.setattr("backend.portal_manager._port_open", lambda url, timeout=0.5: False)
+    ticks = iter([0.0, 0.0, 1e9])
+    monkeypatch.setattr("backend.portal_manager.time.monotonic", lambda: next(ticks))
+    manager = PortalManager()
+    running = manager.launch("research_overview", {"port": 0})
+    assert running.url is None
+    manager.stop("research_overview")
 
 
 def test_portal_api_lists_live_schema_and_rejects_bad_launches() -> None:

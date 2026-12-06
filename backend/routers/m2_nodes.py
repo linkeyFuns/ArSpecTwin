@@ -10,12 +10,12 @@ from backend.m2_nodes import service
 router = APIRouter(prefix="/api/m2/nodes", tags=["m2-nodes"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/metadata")
+@router.get("/metadata", response_model=dict[str, object])
 def metadata() -> dict[str, object]:
     try:
         return service.metadata()
@@ -23,7 +23,7 @@ def metadata() -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.get("/views/{temperature}/{policy}")
+@router.get("/views/{temperature}/{policy}", response_model=dict[str, object])
 def view(temperature: str, policy: str) -> dict[str, object]:
     try:
         return service.view(temperature, policy)

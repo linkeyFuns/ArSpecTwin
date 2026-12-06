@@ -5,12 +5,14 @@ from __future__ import annotations
 import ast
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
+from urllib.parse import urlsplit
 
 from backend.schemas import PortalArgument, PortalInfo
 
@@ -18,6 +20,32 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = PROJECT_ROOT / "workflows"
 LOG_ROOT = PROJECT_ROOT / "runs" / "portal-logs"
 _URL = re.compile(r"https?://(?:127\.0\.0\.1|localhost):\d+[^\s\"'<>]*")
+
+
+def _reject_flag_like(name: str, value: object) -> str:
+    """Values are passed as separate argv tokens, so a leading ``-`` becomes a new option.
+
+    Without this guard a request value like ``--language=en`` (or a JSON list element) turns
+    into an extra flag for the child process instead of a value.
+    """
+
+    text = str(value)
+    if text.startswith("-"):
+        raise ValueError(f"{name} must not start with '-': {text}")
+    return text
+
+
+def _port_open(url: str, timeout: float = 0.5) -> bool:
+    """True when something accepts TCP connections at the URL's host/port."""
+
+    parts = urlsplit(url)
+    if not parts.hostname or not parts.port:
+        return False
+    try:
+        with socket.create_connection((parts.hostname, parts.port), timeout=timeout):
+            return True
+    except OSError:
+        return False
 
 
 def _literal(node: ast.AST | None) -> object | None:
@@ -139,6 +167,9 @@ class PortalManager:
                     value = int(str(value))
                 except (TypeError, ValueError) as error:
                     raise ValueError(f"{argument.name} must be an integer") from error
+                if value < 0:
+                    # A leading '-' would be parsed as an option by the child argparse.
+                    raise ValueError(f"{argument.name} must not be negative: {value}")
             elif argument.kind == "json":
                 import json
 
@@ -152,10 +183,10 @@ class PortalManager:
                 for item in value:
                     if not argument.positional:
                         argv.append("--" + argument.name.replace("_", "-"))
-                    argv.append(str(item))
+                    argv.append(_reject_flag_like(argument.name, item))
                 continue
             else:
-                value = str(value)
+                value = _reject_flag_like(argument.name, value)
             if not argument.positional:
                 argv.append("--" + argument.name.replace("_", "-"))
             argv.append(str(value))
@@ -207,8 +238,13 @@ class PortalManager:
             text = log_path.read_text(encoding="utf-8", errors="replace")
             match = _URL.search(text)
             if match:
-                running.url = match.group(0)
-                return running
+                url = match.group(0)
+                # A portal typically prints its planned URL before the socket is bound, and a
+                # crashed child can leave the line behind. Only accept the URL once the port
+                # actually accepts connections and the child is still alive.
+                if process.poll() is None and _port_open(url):
+                    running.url = url
+                    return running
             if process.poll() is not None:
                 running.last_error = text[-2000:] or f"portal exited with code {process.returncode}"
                 self._running.pop(name, None)

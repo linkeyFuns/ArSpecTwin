@@ -12,12 +12,12 @@ from backend.m1_research import service
 router = APIRouter(prefix="/api/m1/research", tags=["m1-research"])
 
 
-@router.get("/status")
+@router.get("/status", response_model=dict[str, object])
 def status() -> dict[str, object]:
     return service.status()
 
 
-@router.get("/catalog")
+@router.get("/catalog", response_model=dict[str, object])
 def catalog() -> dict[str, object]:
     try:
         return service.catalog()
