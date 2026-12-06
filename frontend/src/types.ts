@@ -882,3 +882,186 @@ export interface ExperimentIntakeInspectResponse {
   files: ExperimentFileAuditSummary[]
   measurements: ExperimentMeasurementAuditSummary[]
 }
+
+export type BroadbandPopulationMode = 'boltzmann_neutral_gas' | 'boltzmann_upper_column'
+export type BroadbandBroadeningMode = 'doppler_gas_temperature' | 'manual'
+export type BroadbandPhotonEnergyMode = 'hc_over_tabulated_wavelength' | 'level_energy_difference'
+
+export interface BroadbandBandPreset {
+  preset_id: string
+  label: string
+  wavelength_min_nm: number
+  wavelength_max_nm: number
+  description: string
+}
+
+export interface BroadbandFamilyCount {
+  family: string
+  line_count: number
+  wavelength_min_nm: number
+  wavelength_max_nm: number
+}
+
+export interface BroadbandFamilyRadiance {
+  family: string
+  line_count: number
+  in_band_line_count: number
+  wavelength_min_nm: number
+  wavelength_max_nm: number
+  integrated_radiance_W_m2_sr: number
+  radiance_fraction: number
+}
+
+export interface BroadbandDefaultAssumptions {
+  population_mode: BroadbandPopulationMode
+  excitation_temperature_eV: number
+  neutral_argon_density_m3: number
+  line_of_sight_m: number
+  total_upper_column_density_m2: number
+  broadening_mode: BroadbandBroadeningMode
+  gas_temperature_K: number
+  intrinsic_gaussian_sigma_pm: number
+  intrinsic_lorentz_hwhm_pm: number
+  wavelength_min_nm: number
+  wavelength_max_nm: number
+  require_observed_wavelength: boolean
+  photon_energy_convention: BroadbandPhotonEnergyMode
+  include_detector_noise: boolean
+  random_seed: number
+}
+
+export interface BroadbandArIStatus {
+  available: boolean
+  simulation_assumption_only: boolean
+  message: string
+  missing: string[]
+  nist_raw_path: string
+  nist_manifest_path: string
+  nist_raw_sha256: string | null
+  total_transition_count_200_1100: number
+  observed_transition_count_200_1100: number
+  level_count_200_1100: number
+  preset_count: number
+}
+
+export interface BroadbandArICatalog {
+  simulation_assumption_only: boolean
+  experimental_interface_preserved: boolean
+  source_name: string
+  source_version: string
+  access_date: string
+  review_status: string
+  rights_status: string
+  nist_raw_path: string
+  nist_raw_sha256: string
+  nist_manifest_path: string
+  wavelength_medium: string
+  total_transition_count: number
+  observed_transition_count: number
+  ritz_only_transition_count: number
+  level_count: number
+  actual_wavelength_min_nm: number
+  actual_wavelength_max_nm: number
+  families: BroadbandFamilyCount[]
+  band_presets: BroadbandBandPreset[]
+  defaults: BroadbandDefaultAssumptions
+  default_preset: string
+  instrument_presets: InstrumentPresetSummary[]
+  scientific_boundaries: string[]
+}
+
+export interface BroadbandLineRow {
+  transition_id: string
+  wavelength_nm: number
+  wavelength_kind: string
+  family: string
+  upper_level_id: string
+  upper_configuration: string
+  upper_term: string
+  upper_j: string
+  lower_configuration: string
+  lower_term: string
+  lower_j: string
+  upper_energy_eV: number
+  upper_degeneracy: number
+  einstein_a_s: number
+  gaussian_sigma_pm: number
+  lorentz_hwhm_pm: number
+  integrated_radiance_W_m2_sr: number
+  radiance_fraction: number
+  within_detector_band: boolean
+}
+
+export interface BroadbandArIRunResponse {
+  run_id: string
+  status: string
+  simulation_assumption_only: boolean
+  experimental_validation: boolean
+  species: string
+  population_mode: BroadbandPopulationMode
+  broadening_mode: BroadbandBroadeningMode
+  photon_energy_convention: BroadbandPhotonEnergyMode
+  wavelength_medium: string
+  include_detector_noise: boolean
+  random_seed: number | null
+  excitation_temperature_eV: number
+  gas_temperature_K: number | null
+  neutral_argon_density_m3: number | null
+  line_of_sight_m: number | null
+  equivalent_ideal_gas_pressure_Pa: number | null
+  truncated_partition_function: number | null
+  effective_total_upper_column_density_m2: number
+  doppler_sigma_min_pm: number
+  doppler_sigma_max_pm: number
+  lorentz_hwhm_pm: number
+  nist_raw_path: string
+  nist_raw_sha256: string
+  instrument_model_id: string
+  instrument_preset: string
+  instrument_config_sha256: string
+  manifest_sha256: string
+  arrays_sha256: string
+  pixel_csv_sha256: string
+  line_ledger_csv_sha256: string
+  wavelength_min_nm: number
+  wavelength_max_nm: number
+  source_grid_points: number
+  pixel_count: number
+  total_line_count: number
+  in_band_line_count: number
+  observed_line_count: number
+  ritz_only_line_count: number
+  level_count: number
+  saturated_pixel_count: number
+  bad_pixel_count: number
+  peak_detector_counts: number
+  peak_expected_linear_counts: number
+  full_well_counts: number
+  total_integrated_line_radiance_W_m2_sr: number
+  source_quadrature_relative_error: number
+  spectral_throughput_audit: M1ThroughputAuditSummary
+  families: BroadbandFamilyRadiance[]
+  lines: BroadbandLineRow[]
+  intrinsic_wavelength_nm: number[]
+  intrinsic_spectral_density_W_m2_sr_nm: number[]
+  pixel_centers_nm: number[]
+  expected_linear_counts: number[]
+  detector_counts: number[]
+  saturated_mask: boolean[]
+  artifacts: string[]
+  scientific_boundaries: string[]
+}
+
+export interface BroadbandArIValidateResponse {
+  run_id: string
+  status: string
+  source_grid_points: number
+  pixel_count: number
+  total_line_count: number
+  manifest_sha256: string
+  arrays_sha256: string
+  pixel_csv_sha256: string
+  line_ledger_csv_sha256: string
+  instrument_config_sha256: string
+  nist_raw_sha256: string
+}

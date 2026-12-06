@@ -1451,3 +1451,39 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 关注 GitHub Actions 对本次 `main` 推送的 Linux CI 结果（`quality` 3.12/3.13 + `frontend`）。
    - 后续按需录入真实光谱仪参数至 `configs/instruments/<instrument>.yaml`，并在实测与标定文件就绪后通过既有 `EXP-AR-v1.0.0` 接口接入。
+
+
+## 2026-12-06 层次 1：Ar I 宽波段全光谱模拟器（200–1100 nm，332 线）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv` + 内置浏览器）；时间 2026-12-06 20:14:00 +08:00。分支 `feat/broadband-ar-i-spectrum`（基于 `main` `d3f4392`）。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/broadband_ar_i.py`、`backend/routers/broadband_ar_i.py`；修改 `backend/main.py` 挂载 `/api/broadband/ar-i` 路由。
+   - 前端：新增 `frontend/src/components/BroadbandArISimulator.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」组首位新增「Ar I 全光谱模拟」标签页）。
+   - 测试：新增 `tests/test_backend_broadband_ar_i.py`（5 项用例：4 项 CI 无本地数据可跑合成 NIST TSV 用例 + 1 项 `@pytest.mark.local_raw_data` 本机 332 线全波段与蓝紫子波段实跑用例）。
+   - 文档：更新 `docs/PHYSICS_MODELS.md`（按 `AGENTS.md` §3 补充热多普勒展宽公式与基态参考截断配分函数的来源、单位与适用条件）、`docs/backend_error_codes.zh.md`（登记 `/api/broadband/ar-i/*` 状态码与 `/status` 契约）及 `tasks/todo.md`。
+   - 未修改 `src/arspectwin/` 既有物理公式、容差、哈希契约、`.gitattributes` 或 `EXP-AR-v1.0.0` 真实实验数据接口。
+2. **已实现的功能**
+   - REST 接口：`GET /api/broadband/ar-i/{status,catalog}`、`POST /api/broadband/ar-i/run`、`POST /api/broadband/ar-i/runs/{run_id}/validate`、`GET /api/broadband/ar-i/runs/{run_id}/artifacts/{name}`，全部声明严格 Pydantic `response_model`；缺本地原始 NIST 文件或 SHA-256 不匹配时 `/status` 返回 200（`available=false` + 脱敏说明 + 仓库相对路径 `missing`），`/catalog` 与 `/run` 返回 409。
+   - 对接本地 NIST ASD v5.12 原始导出 `data/raw/nist_asd_ArI_nist_export_20260911.txt`（经 `data/manifests/ar_i_4p4s_650_950_v0.1.0.yaml` SHA-256 强校验），通过既有 `snapshot_from_nist_asd_tsv(..., only_4p_to_4s=False)` 提取 200–1100 nm 全部 332 条 Ar I 跃迁谱线 / 123 个能级（134 条实测波长 + 198 条 Ritz 波长，覆盖 340.6–1095.1 nm）。
+   - 支持等离子体参数输入：`boltzmann_neutral_gas`（$T_\mathrm{exc}, n_\mathrm{Ar}, L$ 经截断配分函数 $Z_\mathrm{trunc}$ 推导 $N_\mathrm{upper,tot}$ 与等效理想气体压强 $P_\mathrm{eq}$）与 `boltzmann_upper_column` 双布居模式；`doppler_gas_temperature`（$T_g$ 逐线热多普勒展宽 $\sigma_\mathrm{D}(\lambda)$ + 可选 Lorentz $\gamma_L$）与 `manual` 双展宽模式；波段快速预设（200–1100 / 340–480 / 650–950 / 900–1100 nm）、仅实测波长筛选、光子能量约定切换、可选探测器散粒+读出噪声（固定 seed 可复现）及可配置通用光谱仪模板覆盖。
+   - 自适应非均匀源网格（同时解析窄多普勒核心、Lorentz 翼与 ILSF）委托既有 `atomic_m1_spectrum` 与 `simulate_general_spectrometer`；后端生成 2048 等间距显示桶峰值包络供前端 SVG 展示、后端聚合跃迁壳层族贡献表与 332 线账本，并将完整自适应数组、像素 CSV、谱线 CSV、仪器 YAML、请求 JSON 与 SHA-256 清单落盘至 `runs/broadband-ar-i/<run_id>/` 供独立 `/validate` 与下载。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`（修正前端行限初始值 `30 → 20` 后重跑）：退出码 0（`ruff check .` 通过、`mypy src backend` 442 个源文件 0 问题、`pytest tests/test_backend_*.py` `77 passed, 1 warning`、`npm run lint` 0 error / 15 既有 warning on 29 files、`npm run build` 成功）。
+   - CI 过滤验证（`pytest tests/test_backend_broadband_ar_i.py -m "not local_raw_data" -q`）：`4 passed, 1 deselected`。
+   - 工程配置守卫测试（`pytest tests/test_engineering_configuration.py -q`）：`4 passed`。
+   - 浏览器端到端实跑（`http://127.0.0.1:8000`，0 条控制台错误，0 条失败请求，0 横向溢出，测试服务已关闭）：
+     - 200–1100 nm 默认工况（`run_id: 521baa9e6185`）：332 线 / 118 上能级、自适应 31612 点、网格积分相对误差 `2.21e-5`、ILSF 保留 `1.00035`、两张 SVG 图与 6 族贡献表及 6 个产物下载链接均正常渲染；点击 `/validate` 返回绿条 `validated`。
+     - 340–480 nm 蓝紫区含噪工况（`run_id: ec9cf733c438`，seed `20261206`）：56 线 / 33 上能级、自适应 6297 点、峰值 `1976.0 / 65535`（0 饱和）、网格积分相对误差 `7.34e-6`。
+     - 浏览器审查发现谱线账本行数下拉初始值（`30`）未落在 `20/50/100/500` 选项中导致界面显示“前 20 条”却渲染 30 行；已修正为 `20` 并重建 `frontend/dist`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 未修改 `src/arspectwin/` 既有物理公式、容差或哈希校验；新增的热多普勒展宽与截断配分函数映射仅用于层次 1 宽波段模拟服务，并在 `docs/PHYSICS_MODELS.md`、API 响应与界面显式标注 `simulation_assumption_only`、玻尔兹曼近似、仅中性 Ar I（不含 Ar II、连续谱与自吸收 $\tau$）；真实实验接口 `EXP-AR-v1.0.0` 保持隔离。
+5. **已知问题与未运行项**
+   - 尚未执行 15–25 分钟 CI 等价全量 pytest，也尚未推送远端或在 Linux CI runner 验证。
+   - 修正 `lineLimit`（`30 → 20`）后已重跑 `arspectwin.verify` 与重建 `frontend/dist`，未二次重启浏览器重拍截图。
+   - 层次 2（Ar II 离子线、电离度/Saha 约定、压致/斯塔克展宽与连续谱）尚未开始。
+6. **下一步建议**
+   - 在本机启动 `.\Start-ArSpecTwin-Fullstack.ps1` 体验「Ar I 全光谱模拟」页面并核对您关注的等离子体工况与波段。
+   - 若准备将 `feat/broadband-ar-i-spectrum` 推送合并至 `main`，先确认是否补跑全量 pytest 或直接开 PR 由 GitHub Actions Linux CI 全量验收。
+   - 若需推进到层次 2（含 Ar II 离子线、物理展宽与连续谱），请明确目标放电工况（如 CCP/ICP/HiPIMS）与电离度/连续谱模型口径。

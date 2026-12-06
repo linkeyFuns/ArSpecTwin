@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SpectrumPreview } from './components/SpectrumPreview'
+import { BroadbandArISimulator } from './components/BroadbandArISimulator'
 import { M1Simulator } from './components/M1Simulator'
 import { M2Simulator } from './components/M2Simulator'
 import { M1RecoverySim } from './components/M1RecoverySim'
@@ -20,6 +21,7 @@ import { Prediction } from './components/Prediction'
 import { M1Recovery } from './components/M1Recovery'
 
 type Tab =
+  | 'broadband'
   | 'm1sim'
   | 'm2sim'
   | 'm1recovsim'
@@ -45,6 +47,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
     key: 'core',
     label: '合成与分析',
     tabs: [
+      { key: 'broadband', label: 'Ar I 全光谱模拟' },
       { key: 'm1sim', label: 'M1 公开库模拟' },
       { key: 'm2sim', label: 'M2 CR 公开库模拟' },
       { key: 'm1recovsim', label: '模拟反演与可辨识性' },
@@ -108,6 +111,8 @@ function App() {
 
   const content = () => {
     switch (tab) {
+      case 'broadband':
+        return <BroadbandArISimulator />
       case 'm1sim':
         return <M1Simulator />
       case 'm2sim':
