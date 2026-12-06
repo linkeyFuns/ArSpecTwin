@@ -49,6 +49,62 @@ def display_path(path: Path) -> str:
         return path.name
 
 
+_REL_PATH_TOKEN = re.compile(
+    r"(?:reports|data|configs|runs|workflows)/[A-Za-z0-9._/\-]+"
+)
+
+
+def sanitize_paths(text: str) -> str:
+    """Replace absolute repository prefixes in diagnostic text with repo-relative POSIX paths."""
+
+    root_resolved = PROJECT_ROOT.resolve()
+    raw_root = str(root_resolved)
+    escaped_root = raw_root.replace("\\", "\\\\")
+    posix_root = root_resolved.as_posix()
+    cleaned = text
+    for prefix in (
+        escaped_root + "\\\\",
+        raw_root + "\\",
+        raw_root + "/",
+        posix_root + "/",
+        escaped_root,
+        raw_root,
+        posix_root,
+    ):
+        if prefix in cleaned:
+            cleaned = cleaned.replace(prefix, "")
+    # Normalize Windows path separators inside repo-relative segments (including repr-escaped \\).
+    cleaned = re.sub(
+        r"\b(reports|data|configs|runs|workflows)(?:\\\\|\\)([A-Za-z0-9._\-\\]+)",
+        lambda match: match.group(1)
+        + "/"
+        + match.group(2).replace("\\\\", "/").replace("\\", "/"),
+        cleaned,
+    )
+    return cleaned
+
+
+def format_service_error(
+    error: Exception, *, config: Path | None = None
+) -> tuple[str, list[str]]:
+    """Format a sanitized diagnostic message and extract repo-relative missing artifact paths."""
+
+    body = sanitize_paths(str(error))
+    missing: list[str] = []
+    if isinstance(error, FileNotFoundError) and error.filename:
+        candidate = display_path(Path(str(error.filename)))
+        if candidate not in missing:
+            missing.append(candidate)
+    for token in _REL_PATH_TOKEN.findall(body):
+        trimmed = token.rstrip(".,;:'\")")
+        if trimmed and trimmed not in missing:
+            missing.append(trimmed)
+    message = f"{type(error).__name__}: {body}"
+    if config is not None:
+        message = f"{message} (config={display_path(config)})"
+    return message, missing
+
+
 # ``execute`` mints ``uuid4().hex[:12]``; every later route addresses a run by that id only.
 RUN_ID_PATTERN = re.compile(r"^[0-9a-f]{12}$")
 
@@ -168,7 +224,7 @@ def execute(request: SyntheticRunRequest) -> RunResultResponse:
             run_id=run_id,
             status="blocked",
             reason_code=error.reason_code,
-            message=str(error),
+            message=sanitize_paths(str(error)),
             synthetic_test_only=True,
             artifact_count=None,
             manifest_sha256=None,
@@ -203,7 +259,7 @@ def validate_artifact(run_id: str) -> RunArtifactResult:
             run_id=run_id,
             status="blocked",
             reason_code=error.reason_code,
-            message=str(error),
+            message=sanitize_paths(str(error)),
             artifact_count=None,
         )
 
@@ -218,8 +274,8 @@ def backup(run_id: str) -> RunBackupResult:
             run_id=run_id,
             status="completed",
             reason_code=None,
-            archive=str(outcome["archive"]),
-            receipt=str(outcome["receipt"]),
+            archive=display_path(Path(str(outcome["archive"]))),
+            receipt=display_path(Path(str(outcome["receipt"]))),
         )
     except RunBlockedError as error:
         return RunBackupResult(
@@ -242,7 +298,7 @@ def restore(run_id: str) -> RunRestoreResult:
             run_id=run_id,
             status="completed",
             reason_code=None,
-            restored=str(outcome["restored"]),
+            restored=display_path(Path(str(outcome["restored"]))),
         )
     except RunBlockedError as error:
         return RunRestoreResult(

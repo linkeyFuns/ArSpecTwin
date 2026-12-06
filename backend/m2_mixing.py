@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, cast
 
-from backend.runs import PROJECT_ROOT
+from backend.runs import PROJECT_ROOT, format_service_error
 
 
 class M2MixingService:
@@ -15,6 +15,7 @@ class M2MixingService:
     def __init__(self) -> None:
         self._app: Any | None = None
         self._error: str | None = None
+        self._missing: list[str] = []
         self._lock = RLock()
 
     def _ensure(self) -> Any:
@@ -29,15 +30,15 @@ class M2MixingService:
                 self._app = SavedMixingDiagnostics(PROJECT_ROOT)
                 return self._app
             except Exception as error:
-                self._error = f"{type(error).__name__}: {error}"
+                self._error, self._missing = format_service_error(error)
                 raise RuntimeError(self._error) from error
 
     def status(self) -> dict[str, Any]:
         try:
             self._ensure()
         except RuntimeError as error:
-            return {"available": False, "message": str(error)}
-        return {"available": True, "message": None}
+            return {"available": False, "message": str(error), "missing": list(self._missing)}
+        return {"available": True, "message": None, "missing": []}
 
     def metadata(self) -> dict[str, Any]:
         return cast(dict[str, Any], self._ensure().metadata())

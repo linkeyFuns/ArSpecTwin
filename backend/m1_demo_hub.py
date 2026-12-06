@@ -5,7 +5,7 @@ from __future__ import annotations
 from threading import RLock
 from typing import Any, cast
 
-from backend.runs import PROJECT_ROOT, display_path
+from backend.runs import PROJECT_ROOT, display_path, format_service_error
 
 CONFIG = PROJECT_ROOT / "configs" / "platform" / "ar_i_m1_demo_hub_v0.1.0.yaml"
 
@@ -16,6 +16,7 @@ class M1DemoHubService:
     def __init__(self) -> None:
         self._app: Any | None = None
         self._error: str | None = None
+        self._missing: list[str] = []
         self._lock = RLock()
 
     def _ensure(self) -> Any:
@@ -30,15 +31,25 @@ class M1DemoHubService:
                 self._app = DemoHub(CONFIG)
                 return self._app
             except Exception as error:
-                self._error = f"{type(error).__name__}: {error} (config={display_path(CONFIG)})"
+                self._error, self._missing = format_service_error(error, config=CONFIG)
                 raise RuntimeError(self._error) from error
 
     def status(self) -> dict[str, Any]:
         try:
             self._ensure()
         except RuntimeError as error:
-            return {"available": False, "message": str(error), "config": display_path(CONFIG)}
-        return {"available": True, "message": None, "config": display_path(CONFIG)}
+            return {
+                "available": False,
+                "message": str(error),
+                "missing": list(self._missing),
+                "config": display_path(CONFIG),
+            }
+        return {
+            "available": True,
+            "message": None,
+            "missing": [],
+            "config": display_path(CONFIG),
+        }
 
     def overview(self) -> dict[str, Any]:
         return cast(dict[str, Any], self._ensure().metadata())
