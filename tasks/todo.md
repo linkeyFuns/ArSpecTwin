@@ -1395,3 +1395,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 录入您的实际仪器参数表生成版本化 `configs/instruments/<instrument>.yaml`。
    - 若准备推送或合并 `feat/m1-public-db-simulator`，先跑一次 CI 等价全量 pytest。
+
+
+## 2026-12-06 P2 可观测性收口与 CI 等价全量测试回归
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-06 18:26:00 +08:00。分支 `feat/m1-public-db-simulator`（P2 代码提交 `0ac5214`）。
+
+1. **实际修改的文件**
+   - 后端：`backend/runs.py`（新增 `sanitize_paths`、`format_service_error`，并将 `backup_runs` / `restore_runs` 返回的 `backup_file` / `target_dir` 统一转为仓库内 POSIX 相对路径）；同步更新覆盖 13 个历史只读 `/status` 端点的 10 个服务模块（`backend/m1_{demo_hub,research,exposure,prediction,recovery}.py`、`backend/m2_{retrieval,mechanism,mixing,nodes,saved}.py`）。
+   - 文档：新增 `docs/backend_error_codes.zh.md`（统一 HTTP 200/400/404/409/422/503 错误码表、`/status` 契约、`reason_code` 枚举及 O1 D6 自洽信任边界说明），并在 `docs/README.md` 登记。
+   - 测试：`tests/test_backend_hardening.py` 新增 2 项回归用例（校验全部 13 个历史 `/status` 端点无宿主机绝对路径泄露且提供 `missing` 清单；校验 `/api/runs/backup` 与 `/api/runs/restore` 仅返回仓库内相对路径）。
+   - 本记录：`tasks/todo.md`。
+   - 未修改 `src/arspectwin/` 计算内核、物理模型、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - 全部 13 个历史只读页 `/status` 端点在缺本地报告进入 blocked 态时，不再向前端透传宿主机绝对路径（`C:\...` 等），统一改为脱敏后的摘要与结构化 `missing` 仓库内相对路径清单。
+   - `/api/runs/backup` 与 `/api/runs/restore` 返回路径改为仓库内相对 POSIX 路径，消除宿主机绝对路径泄露。
+   - 补齐后端统一错误码与诊断字段契约文档 `docs/backend_error_codes.zh.md`。
+3. **执行的命令与真实结果**
+   - 工程门禁 `.venv\Scripts\python.exe -m arspectwin.verify`（针对 `0ac5214`）：退出码 0（`ruff check .` 通过；`mypy src backend` 440 个源文件 0 问题；`pytest tests/test_backend_*.py` `72 passed, 1 warning in 10.56s`，含新增 2 项 P2 用例及本机数据模拟用例；`npm run lint` 0 error / 15 warnings across 28 files；`npm run build` 成功，dist JS `370.61 kB` / gzip `93.91 kB`）。
+   - CI 等价全量 pytest（首跑，终端继承了宿主机 `HTTP_PROXY=http://127.0.0.1:53259` 且未设 `NO_PROXY`）：`pytest -q -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"` → `61 failed, 3229 passed, 37 skipped, 338 deselected, 6 warnings in 1331.47s (0:22:11)`。61 项失败全部集中在 22 个访问 `http://127.0.0.1:<port>` 的 `urllib` 本地回环 HTTP 测试（被宿主机代理返回 `HTTP 400 Bad Request`），其余 3229 项全部通过。
+   - 清空代理环境变量（`HTTP_PROXY=""`、`HTTPS_PROXY=""`、`NO_PROXY="127.0.0.1,localhost"`）后重跑全部 22 个受影响的回环 HTTP 测试文件（`test_configured_{integration,web}.py`、`test_m1_{demo_hub,exposure_browser,factorial_overview,native_job_browser,native_status_runtime,platform,prediction_browser,recovery_platform,recovery_results_browser,research_overview,scenario_browser,session_archive}.py`、`test_m2_{node_comparison,parallel_runtime,pixel_residuals,platform,retrieval_history,retrieval_runtime,saved_comparison,saved_inversion}.py`）：`263 passed in 102.87s (0:01:42)`，原 61 项失败全部通过（0 failed，未复现 `WinError 10053`）。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无。仅收敛后端 `/status` 与备份恢复响应的路径脱敏、结构化缺失清单与错误码文档；物理计算、数值容差、哈希校验及 `EXP-AR-v1.0.0` 真实实验接口未变动。
+5. **已知问题与未运行项**
+   - CI 等价全量 3327 条选中测试在本机分两步完成（首跑 3229 条非回环用例通过 + 清空 `HTTP_PROXY` 后 22 个回环测试文件 263/263 全通过），尚未在无代理环境下一次性重跑整套 22 分钟单次全绿，也未在 Linux / GitHub Actions runner 实测。
+   - 37 条 `skipped` 为未分发 source-bound 本地数据集/模型或非提权 Windows 无法建符号链接；338 条 `deselected` 为 marker 过滤的本地数据 / `requires_pwsh` / `requires_prepared_venv` 用例。
+   - 尚未录入用户真实仪器参数生成独立 `configs/instruments/<instrument>.yaml`；尚未将分支 `feat/m1-public-db-simulator` 推送远端或合并至 `main`。
+6. **下一步建议**
+   - 由用户确认是否合并/推送 `feat/m1-public-db-simulator`（当前 6 个本地提交，未推送）或在 Linux CI 跑一次完整工作流。
+   - 录入您的真实仪器参数表（波段、像素数、色散、ILSF、读出噪声、满井、量子效率与响应曲线）生成版本化 `configs/instruments/<instrument>.yaml`，用于 M1/M2 正演与模拟反演。
+   - 待后续真实 Ar 实验光谱与标定文件就绪后，按 `EXP-AR-v1.0.0` 放入 `data/calibration/` 并通过「实验数据接口」面板校验接入。
