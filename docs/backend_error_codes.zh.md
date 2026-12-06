@@ -10,14 +10,14 @@
 |---|---|---|---|
 | `200 OK` | 正常返回、健康检查、以及**资源可用性探针** | `GET /api/health`、全部 `GET /api/.../status`、正常计算/查询端点 | 缺本地科研产物或公开数据库时，`/status` **必须返回 200** 且 `available=false`，绝不伪造 `available=true` |
 | `400 Bad Request` | 门户启动请求的未知门户名或缺少必填 CLI 参数 | `POST /api/portals/{name}/launch` | 仅用于白名单外门户名或 CLI 参数构造失败（如以 `-` 开头的 flag 注入、负整数） |
-| `404 Not Found` | 未知路由、未知已保存报告种类、未知产物文件名或不存在的 `run_id` 目录 | `GET /api/m2/saved/{kind}/*`、`GET /api/m{1,2}/simulator/runs/{run_id}/artifacts/{name}`、`POST /api/m{1,2}/simulator/runs/{run_id}/validate` | 仅白名单内的产物文件名可下载，目录外或未登记名称一律 404 |
-| `409 Conflict` | **本地数据/产物边界阻塞**或产物哈希校验失败 | 全部 13 个历史只读页的 `catalog/metadata/views/download`、`/api/m{1,2}/simulator/{catalog,run}`、`/api/m1/recovery-sim/run`、`/api/experiment/inspect-intake`（清单或数据根缺失）、篡改后 `/validate` | 表示当前机器缺少必需本地产物、或产物自检失败；绝不返回零数组或空曲线冒充数据 |
-| `422 Unprocessable Entity` | 请求体 Pydantic 校验失败、参数越界、非法 `run_id`、路径穿越、模型前提不满足、门户子进程启动失败 | `POST /api/run/*`、`POST /api/m{1,2}/simulator/*`、`POST /api/m1/recovery-sim/run`、`POST /api/experiment/inspect-intake`、`POST /api/portals/{name}/launch` | 例如 `run_id` 非 12 位十六进制、`../` 路径穿越、显示波段超出仪器覆盖、非纯 Gaussian ILSF 传入解析算子 |
+| `404 Not Found` | 未知路由、未知已保存报告种类、未知产物文件名或不存在的 `run_id` 目录 | `GET /api/m2/saved/{kind}/*`、`GET /api/m{1,2}/simulator/runs/{run_id}/artifacts/{name}`、`GET /api/broadband/ar-i/runs/{run_id}/artifacts/{name}`、`POST /api/broadband/ar-i/runs/{run_id}/validate` | 仅白名单内的产物文件名可下载，目录外或未登记名称一律 404 |
+| `409 Conflict` | **本地数据/产物边界阻塞**或产物哈希校验失败 | 全部 13 个历史只读页的 `catalog/metadata/views/download`、`/api/m{1,2}/simulator/{catalog,run}`、`/api/broadband/ar-i/{catalog,run}`、`/api/m1/recovery-sim/run`、`/api/experiment/inspect-intake`（清单或数据根缺失）、篡改后 `/validate` | 表示当前机器缺少必需本地产物、或产物自检失败；绝不返回零数组或空曲线冒充数据 |
+| `422 Unprocessable Entity` | 请求体 Pydantic 校验失败、参数越界、非法 `run_id`、路径穿越、模型前提不满足、门户子进程启动失败 | `POST /api/run/*`、`POST /api/m{1,2}/simulator/*`、`POST /api/broadband/ar-i/*`、`POST /api/m1/recovery-sim/run`、`POST /api/experiment/inspect-intake`、`POST /api/portals/{name}/launch` | 例如 `run_id` 非 12 位十六进制、`../` 路径穿越、显示波段超出仪器覆盖、非纯 Gaussian ILSF 传入解析算子 |
 | `503 Service Unavailable` | 前端静态构建缺失或半成品（缺 `frontend/dist/index.html` 或 `assets/`） | `GET /`（生产托管模式） | 不在启动时崩溃，返回 `{"status": "frontend_not_built", "message": ...}` |
 
 ## 2. `/status` 可观测性载荷约定
 
-全部 13 个历史报告只读页及新增公开库模拟器（`m1/simulator`、`m2/simulator`、`m1/recovery-sim`）的 `GET .../status` 统一遵守以下规则：
+全部 13 个历史报告只读页及新增公开库模拟器（`broadband/ar-i`、`m1/simulator`、`m2/simulator`、`m1/recovery-sim`）的 `GET .../status` 统一遵守以下规则：
 
 - `available: bool`：仅当必需本地产物或公开数据库全部存在且校验通过时为 `true`。
 - `message: str | None`：可用时为 `null`；阻塞时给出脱敏后的错误说明。
