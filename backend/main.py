@@ -23,11 +23,13 @@ from backend.m2_nodes import service as m2_nodes_service
 from backend.m2_retrieval import service as m2_retrieval_service
 from backend.m2_saved import close_all as close_saved_m2
 from backend.routers import (
+    experiment,
     fit,
     m1_demo_hub,
     m1_exposure,
     m1_prediction,
     m1_recovery,
+    m1_recovery_sim,
     m1_research,
     m1_simulator,
     m2_mechanism,
@@ -90,7 +92,9 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(m1_exposure.router)
     application.include_router(m1_prediction.router)
     application.include_router(m1_recovery.router)
+    application.include_router(m1_recovery_sim.router)
     application.include_router(m1_simulator.router)
+    application.include_router(experiment.router)
     application.include_router(m2_mechanism.router)
     application.include_router(m2_mixing.router)
     application.include_router(m2_nodes.router)

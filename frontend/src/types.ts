@@ -760,3 +760,125 @@ export interface M2SimulationValidateResponse {
   arrays_sha256: string
   instrument_config_sha256: string
 }
+
+export interface M1RecoveredParameterRow {
+  name: string
+  unit: string
+  true_value: number
+  initial_value: number
+  recovered_value: number | null
+  relative_error_pct: number | null
+  fisher_log_std: number | null
+  hit_bound: boolean
+}
+
+export interface M1FisherSummary {
+  parameter_names: string[]
+  numerical_rank: number
+  parameter_count: number
+  full_rank: boolean
+  condition_number: number | null
+  sigma_ln_T_exc: number | null
+  warning_rule_passed: boolean
+  warning_rule_note: string
+  correlation_matrix: number[][] | null
+}
+
+export interface M1RecoverySimResponse {
+  simulation_assumption_only: boolean
+  experimental_validation: boolean
+  scientific_scope_note: string
+  atomic_snapshot_id: string
+  atomic_snapshot_sha256: string
+  line_selection_id: string
+  instrument_model_id: string
+  instrument_preset: string
+  seed: number
+  fix_intrinsic_width: boolean
+  pixel_count: number
+  usable_pixel_count: number
+  saturated_pixel_count: number
+  bad_pixel_count: number
+  peak_observed_counts: number
+  full_well_counts: number
+  fit_status: string
+  reason_code: string | null
+  message: string
+  objective: number | null
+  evaluations: number
+  attempts: LineFitAttempt[]
+  parameters: M1RecoveredParameterRow[]
+  fisher: M1FisherSummary
+  plot_wavelength_min_nm: number
+  plot_wavelength_max_nm: number
+  wavelength_nm: number[]
+  observed_counts: Array<number | null>
+  expected_true_counts: Array<number | null>
+  fitted_counts: Array<number | null>
+  weighted_residuals: Array<number | null>
+}
+
+export interface RoleSchemaRequirement {
+  role: string
+  required_columns: string[]
+  units: Record<string, string>
+}
+
+export interface ExperimentInterfaceStatus {
+  protocol_id: string
+  interface_preserved: boolean
+  experimental_data_present: boolean
+  readiness_status: string
+  calibration_dir: string
+  calibration_file_count: number
+  calibration_request_id: string
+  calibration_request_path: string
+  calibration_request_sha256: string
+  calibration_review_status: string
+  required_calibration_roles: string[]
+  preprocessing_id: string
+  preprocessing_path: string
+  preprocessing_sha256: string
+  preprocessing_review_status: string
+  dark_subtraction_enabled: boolean
+  negative_corrected_counts_policy: string
+  uncertainty_mode: string
+  role_schemas: RoleSchemaRequirement[]
+  human_review_gates: string[]
+}
+
+export interface ExperimentFileAuditSummary {
+  file_id: string
+  role: string
+  relative_path: string
+  status: string
+  reasons: string[]
+}
+
+export interface ExperimentMeasurementAuditSummary {
+  measurement_id: string
+  condition_id: string
+  replicate_id: string
+  dataset_role: string
+  status: string
+  blocking_file_ids: string[]
+}
+
+export interface ExperimentIntakeInspectResponse {
+  intake_id: string
+  experiment_protocol_id: string
+  instrument_id: string
+  manifest_path: string
+  manifest_file_sha256: string
+  data_root: string
+  status: string
+  human_review_status: string
+  file_count: number
+  verified_file_count: number
+  failed_file_count: number
+  measurement_count: number
+  machine_valid_measurement_count: number
+  blocked_measurement_count: number
+  files: ExperimentFileAuditSummary[]
+  measurements: ExperimentMeasurementAuditSummary[]
+}

@@ -1339,3 +1339,31 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 推进阶段 C：在工作台补齐「真实实验接口就绪与接收检查（`EXP-AR-v1.0.0`）」只读面板，以及基于选定仪器参数的含噪模拟反演/曝光权衡。
    - 启动 `arspec-web` 实测 M1 + M2 CR 两个公开库模拟器页面。
    - 待您的真实仪器参数就绪后生成版本化 `configs/instruments/<instrument>.yaml`；推送前跑一次 CI 等价全量测试。
+
+
+## 2026-12-06 阶段 C：M1 含噪模拟反演/Fisher 可辨识性与真实实验接口（EXP-AR-v1.0.0）只读面板
+
+执行环境：Antigravity 本机；时间 2026-12-06 17:43:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_recovery_sim.py`、`backend/routers/m1_recovery_sim.py`、`backend/experiment_interface.py`、`backend/routers/experiment.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M1RecoverySim.tsx`、`frontend/src/components/ExperimentInterface.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」新增「模拟反演与可辨识性」，在「接入与运维」新增「实验数据接口」）。
+   - 测试：新增 `tests/test_backend_m1_recovery_sim.py`（4 项用例，含 1 项 `@pytest.mark.local_processed_data` 本机 NIST 12 线实跑）与 `tests/test_backend_experiment_interface.py`（3 项用例）。
+   - 未修改 `src/arspectwin/` 物理公式、优化器、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - M1 含噪模拟反演与可辨识性（`GET /api/m1/recovery-sim/status`、`POST /api/m1/recovery-sim/run`）：复用 `simulate_general_spectrometer`（随机散粒/读出/ADC/饱和掩膜）、`GaussianLineInstrumentOperator`、`detector_count_fit_mask`、`detector_count_standard_deviation_counts`、`make_m1_log_expected_count_forward`、`fit_bounded_wls` 与 `fisher_diagnostics`；支持 3 参数反演或固定本征线宽 2 参数消融，返回恢复对照、Fisher 秩/条件数/$\sigma[\ln T_\mathrm{exc}]$、相关矩阵及不可用像素断线的观测/拟合曲线；非纯 Gaussian ILSF 输入直接 422 拒绝。
+   - 真实实验接口只读面板（`GET /api/experiment/status`、`POST /api/experiment/inspect-intake`）：只读展示 `EXP-AR-v1.0.0` 标定采集与预处理契约、`data/calibration/` 就绪态（当前无实测文件明确标为 `awaiting_experimental_data`）、6 类 SI 表结构及人机分离门禁，并提供限定仓库内相对路径的只读 `inspect_experiment_intake` 干跑校验。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 440 文件 0 问题、`tests/test_backend_*.py` 70 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 370.47 kB）。
+   - CI 过滤验证（`test_backend_m1_recovery_sim.py` + `test_backend_experiment_interface.py -m "not local_processed_data"`）：`6 passed, 1 deselected in 2.35s`。
+   - 实验似然/仪器上下文/工程配置回归（`test_experimental_likelihood` / `test_experimental_instrument_context` / `test_engineering_configuration`）：`54 passed in 3.77s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理公式、噪声模型、优化容差或实验门禁变化；含噪反演与 Fisher 警告明确标为 `simulation_assumption_only` 仿真设计工具，不构成实测标定或实验验证；`EXP-AR-v1.0.0` 接口保持只读与隔离。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest；尚未在实时浏览器中逐页检查阶段 A/B/C 新增的 4 个页面布局与交互。
+   - 用户实际仪器参数配置文件（`configs/instruments/<instrument>.yaml`）待提供；既有 13 个历史报告页 `status.message` 仍含异常绝对路径（P2 待收口）。
+6. **下一步建议**
+   - 启动 `arspec-web` 实测并浏览阶段 A/B/C 全部 4 个新页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、实验数据接口）。
+   - 录入您的实际仪器参数生成独立 `configs/instruments/<instrument>.yaml` 并验证。
+   - 若准备推送或合并分支，先执行一次 CI 等价全量 pytest。
