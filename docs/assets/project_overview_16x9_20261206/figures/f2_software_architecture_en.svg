@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin Software Architecture &amp; Module Boundaries</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F2 · Software Architecture</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Core Library src/arspectwin</text>
+  <text x="604" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Full-Stack Thin Adapters &amp; Gates</text>
+  <rect x="32" y="88" width="542" height="386" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <rect x="46" y="102" width="250" height="74" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="58" y="125" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L0 Data &amp; Manifests</text>
+  <text x="284" y="125" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Leaf</text>
+  <text x="58" y="152" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">atomic · schemas · SHA-256</text>
+  <rect x="310" y="102" width="250" height="74" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="322" y="125" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L2 / L3 Spectra &amp; Transfer</text>
+  <text x="548" y="125" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Leaf</text>
+  <text x="322" y="152" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">spectra · medium · explicit </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">τ</tspan>
+  </text>
+  <rect x="46" y="190" width="514" height="200" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="58" y="214" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L1 / L4 / L5 / L6 Scientific Pipelines</text>
+  <text x="548" y="214" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Acyclic Files</text>
+  <rect x="58" y="228" width="236" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="70" y="255" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L1 Kinetics · kinetics</text>
+  <text x="70" y="280" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">CR topology · Rates · Steady solve</text>
+  <rect x="312" y="228" width="236" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="324" y="255" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L4 Instrument · experiment</text>
+  <text x="324" y="280" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Spectrometer · Scan · EXP-AR</text>
+  <rect x="58" y="310" width="236" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="70" y="337" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L5 Inversion · identifiability</text>
+  <text x="70" y="362" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Bounded WLS · Fisher · ML</text>
+  <rect x="312" y="310" width="236" height="68" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="324" y="337" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">L6 Workflows · platform</text>
+  <text x="324" y="362" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">RunSpec · datasets · CLI</text>
+  <rect x="46" y="404" width="514" height="56" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="58" y="428" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">One-Way Gates · gates · review</text>
+  <text x="58" y="448" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Downward deps only · Human sign-off · No auto-promotion</text>
+  <path d="M 574 152 L 600 152" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 574 286 L 600 286" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 574 380 L 600 380" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="604" y="88" width="324" height="108" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="618" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">backend/ · FastAPI Adapter</text>
+  <text x="618" y="140" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Typed REST · Sanitized paths · Hosting</text>
+  <text x="618" y="168" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Hard rule: delegates to core; zero recompute</text>
+  <path d="M 766 196 L 766 212" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="604" y="214" width="324" height="104" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="618" y="240" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">frontend/ · React + TS + Vite</text>
+  <text x="618" y="266" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Offline workbench · Zero CDN · Grouped UI</text>
+  <text x="618" y="294" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">Hard rule: no client-side scientific agg.</text>
+  <rect x="604" y="332" width="324" height="68" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="618" y="356" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">workflows/ · Legacy Portals</text>
+  <text x="618" y="382" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Allowlisted launch · loopback CSP iframe</text>
+  <rect x="604" y="412" width="324" height="62" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="618" y="436" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Quality Gate · arspec-verify</text>
+  <text x="618" y="460" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">ruff · mypy strict · pytest · build</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Production delegation &amp; hosting</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Gates &amp; legacy fallback</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Numerics strictly decoupled from UI</text>
+</svg>

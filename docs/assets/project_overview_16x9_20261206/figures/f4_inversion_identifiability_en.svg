@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="338.6667mm" height="190.5mm" viewBox="0 0 960 540" data-style-profile="arspectwin-overview-16x9-20261206">
+  <rect x="0" y="0" width="960.0" height="540.0" fill="#FFFFFF" data-style-role="canvas" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#275D7F" data-style-role="arrowhead" />
+    </marker>
+    <marker id="secondary-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#A75425" data-style-role="secondary-arrowhead" />
+    </marker>
+  </defs>
+  <text x="32" y="38" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="17" font-style="normal" font-weight="700" fill="#202020" data-style-role="title">ArSpecTwin Noisy Parameter Inversion &amp; Identifiability Loop</text>
+  <text x="928" y="38" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="tag-blue">F4 · Inversion &amp; Identifiability</text>
+  <path d="M 32 50 L 928 50" stroke="#55606A" stroke-width="0.9" fill="none" data-style-role="axis" />
+  <text x="32" y="74" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Count-Domain Bounded Inversion Pipeline</text>
+  <rect x="32" y="88" width="206" height="102" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="46" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">1. Noisy Counts</text>
+  <text x="46" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Shot &amp; read noise</text>
+  <text x="46" y="170" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">ADC saturation</text>
+  <path d="M 238 139 L 258 139" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="262" y="88" width="206" height="102" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="276" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">2. Valid Fit Mask</text>
+  <text x="276" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Mask saturated</text>
+  <text x="276" y="170" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Per-pixel weights</text>
+  <path d="M 468 139 L 488 139" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="492" y="88" width="206" height="102" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="506" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">3. Forward Operator</text>
+  <text x="506" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Analytic Gaussian</text>
+  <text x="506" y="170" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Full fit / ablation</text>
+  <path d="M 698 139 L 718 139" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="722" y="88" width="206" height="102" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="736" y="114" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">4. Bounded WLS</text>
+  <text x="736" y="144" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Bounds &amp; budget</text>
+  <text x="736" y="170" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Failed attempts log</text>
+  <path d="M 825 190 L 825 216 L 248 216 L 248 238" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <path d="M 825 190 L 825 238" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <rect x="32" y="242" width="436" height="194" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="48" y="268" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Wing A · Residual &amp; Mechanism Audit</text>
+  <path d="M 48 280 L 452 280" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <rect x="48" y="294" width="194" height="126" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="60" y="318" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Recovery &amp; Residuals</text>
+  <text x="60" y="348" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">,  </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">N</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">upper</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">,  </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">σ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">G</tspan>
+    <tspan dy="-3.2" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body" />
+  </text>
+  <text x="60" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Obs. vs. fitted curve</text>
+  <text x="60" y="402" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Signed pixel residuals</text>
+  <rect x="258" y="294" width="194" height="126" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#F3F6F8" data-style-role="node" />
+  <text x="270" y="318" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Window &amp; Donor Audit</text>
+  <text x="270" y="348" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">750 / 811 nm windows</text>
+  <text x="270" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Line → Level → Donor</text>
+  <text x="270" y="402" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">Fixed vs. free scale</text>
+  <rect x="492" y="242" width="436" height="194" rx="4" ry="4" stroke="#275D7F" stroke-width="1.15" fill="#EFF4F8" data-style-role="node-blue" />
+  <text x="508" y="268" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" font-style="normal" font-weight="700" fill="#275D7F" data-style-role="section">Wing B · Fisher Identifiability</text>
+  <path d="M 508 280 L 912 280" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <text x="508" y="306" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Fisher matrix: </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">F</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> = </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">J</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">T</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">Σ</tspan>
+    <tspan dy="-5.0" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">−1</tspan>
+    <tspan dy="5.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman"> </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">J</tspan>
+  </text>
+  <rect x="508" y="322" width="128" height="98" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="518" y="344" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Rank &amp; Cond.</text>
+  <text x="518" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">rank(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">F</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">), </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">κ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">F</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+  </text>
+  <text x="518" y="404" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Ill-posedness</text>
+  <rect x="646" y="322" width="128" height="98" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="656" y="344" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Temp. Bound</text>
+  <text x="656" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">σ</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">[ln </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">T</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman-script">exc</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">]</tspan>
+  </text>
+  <text x="656" y="404" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Cramér–Rao</text>
+  <rect x="784" y="322" width="128" height="98" rx="4" ry="4" stroke="#55606A" stroke-width="0.95" fill="#FFFFFF" data-style-role="node-white" />
+  <text x="794" y="344" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="12" font-style="normal" font-weight="700" fill="#202020" data-style-role="body-bold">Correlation</text>
+  <text x="794" y="376" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="body">
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">corr(</tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">θ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">i</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">, </tspan>
+    <tspan dy="0.0" font-family="Times New Roman, serif" font-size="13" font-style="italic" font-weight="400" fill="#202020" data-style-role="math">θ</tspan>
+    <tspan dy="3.2" font-family="Times New Roman, serif" font-size="9.1" font-style="italic" font-weight="400" fill="#202020" data-style-role="math-script">j</tspan>
+    <tspan dy="-3.2" font-family="Times New Roman, serif" font-size="13" font-style="normal" font-weight="400" fill="#202020" data-style-role="roman">)</tspan>
+  </text>
+  <text x="794" y="404" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Coupling</text>
+  <path d="M 710 436 L 710 464 L 18 464 L 18 139 L 30 139" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <rect x="322" y="449" width="316" height="30" rx="4" ry="4" stroke="#A75425" stroke-width="1.15" stroke-dasharray="5.5 3.5" fill="#FAF3EE" data-style-role="node-orange" />
+  <text x="480" y="469" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11" font-style="normal" font-weight="700" fill="#A75425" data-style-role="tag-orange">Feeds back to band, resolution &amp; exposure</text>
+  <path d="M 32 492 L 928 492" stroke="#C8D0D6" stroke-width="0.85" fill="none" data-style-role="rule" />
+  <path d="M 34 515 L 70 515" marker-end="url(#arrow)" stroke="#275D7F" stroke-width="1.35" fill="none" data-style-role="edge" />
+  <text x="78" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Inversion &amp; diagnostics path</text>
+  <path d="M 276 515 L 312 515" marker-end="url(#secondary-arrow)" stroke="#A75425" stroke-width="1.35" stroke-dasharray="5.5 3.5" fill="none" data-style-role="secondary-edge" />
+  <text x="320" y="519" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Design feedback loop</text>
+  <text x="928" y="519" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="10.5" font-style="normal" font-weight="400" fill="#202020" data-style-role="note">Local Fisher analysis does not prove global uniqueness</text>
+</svg>

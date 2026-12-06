@@ -1,0 +1,177 @@
+{
+  "id": "arspectwin-overview-16x9-20261206",
+  "version": "2.1-presentation-16x9-high-contrast",
+  "parent_profile": "arspectwin-physics-20261030",
+  "basis": "16:9 high-contrast presentation adaptation of ArSpecTwin scientific figure style v2 (no gray text; hierarchy via weight, font family, size, container tint, and blue/orange stroke semantics)",
+  "layout": {
+    "aspect_ratio": "16:9",
+    "width_mm": 338.6667,
+    "height_mm": 190.5,
+    "viewbox_width_pt": 960,
+    "viewbox_height_pt": 540,
+    "png_width_px": 1920,
+    "png_height_px": 1080
+  },
+  "fonts": {
+    "body": "Arial, Microsoft YaHei, sans-serif",
+    "math": "Times New Roman, serif"
+  },
+  "sizes_pt": {
+    "title": 17,
+    "section": 13,
+    "body_bold": 12,
+    "body": 11.5,
+    "note": 10.5,
+    "equation": 13,
+    "script": 9.1
+  },
+  "script_ratio": 0.7,
+  "colors": {
+    "text": "#202020",
+    "blue": "#275D7F",
+    "blue_tint": "#EFF4F8",
+    "orange": "#A75425",
+    "orange_tint": "#FAF3EE",
+    "stroke_neutral": "#55606A",
+    "rule": "#C8D0D6",
+    "paper": "#FFFFFF",
+    "light": "#F3F6F8"
+  },
+  "roles": {
+    "title": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 17,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#202020"
+    },
+    "section": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 13,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#275D7F"
+    },
+    "section-orange": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 13,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#A75425"
+    },
+    "body-bold": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 12,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#202020"
+    },
+    "body": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 11.5,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "note": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 10.5,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "tag-blue": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 11,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#275D7F"
+    },
+    "tag-orange": {
+      "font-family": "Arial, Microsoft YaHei, sans-serif",
+      "font-size": 11,
+      "font-style": "normal",
+      "font-weight": 700,
+      "fill": "#A75425"
+    },
+    "math": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 13,
+      "font-style": "italic",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "roman": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 13,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "math-script": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 9.1,
+      "font-style": "italic",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "roman-script": {
+      "font-family": "Times New Roman, serif",
+      "font-size": 9.1,
+      "font-style": "normal",
+      "font-weight": 400,
+      "fill": "#202020"
+    },
+    "edge": {
+      "stroke": "#275D7F",
+      "stroke-width": 1.35,
+      "fill": "none"
+    },
+    "secondary-edge": {
+      "stroke": "#A75425",
+      "stroke-width": 1.35,
+      "stroke-dasharray": "5.5 3.5",
+      "fill": "none"
+    },
+    "axis": {
+      "stroke": "#55606A",
+      "stroke-width": 0.9,
+      "fill": "none"
+    },
+    "rule": {
+      "stroke": "#C8D0D6",
+      "stroke-width": 0.85,
+      "fill": "none"
+    },
+    "node": {
+      "stroke": "#55606A",
+      "stroke-width": 0.95,
+      "fill": "#F3F6F8"
+    },
+    "node-white": {
+      "stroke": "#55606A",
+      "stroke-width": 0.95,
+      "fill": "#FFFFFF"
+    },
+    "node-blue": {
+      "stroke": "#275D7F",
+      "stroke-width": 1.15,
+      "fill": "#EFF4F8"
+    },
+    "node-orange": {
+      "stroke": "#A75425",
+      "stroke-width": 1.15,
+      "stroke-dasharray": "5.5 3.5",
+      "fill": "#FAF3EE"
+    },
+    "canvas": {
+      "fill": "#FFFFFF"
+    },
+    "arrowhead": {
+      "fill": "#275D7F"
+    },
+    "secondary-arrowhead": {
+      "fill": "#A75425"
+    }
+  }
+}
