@@ -1426,3 +1426,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 由用户确认是否合并/推送 `feat/m1-public-db-simulator`（当前 6 个本地提交，未推送）或在 Linux CI 跑一次完整工作流。
    - 录入您的真实仪器参数表（波段、像素数、色散、ILSF、读出噪声、满井、量子效率与响应曲线）生成版本化 `configs/instruments/<instrument>.yaml`，用于 M1/M2 正演与模拟反演。
    - 待后续真实 Ar 实验光谱与标定文件就绪后，按 `EXP-AR-v1.0.0` 放入 `data/calibration/` 并通过「实验数据接口」面板校验接入。
+
+
+## 2026-12-06 GitHub 仓库规范整理与推送合并准备
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-06 18:57:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 文档与治理入口：`README.md`、`CHANGELOG.md`、`TASKS.md`、`AGENTS.md`、`docs/project_status.zh.md`、`docs/project_status.en.md`、`tasks/todo.md`。
+   - 未修改 `.gitattributes`、`.gitignore`、`.github/workflows/ci.yml`、`src/arspectwin/`、`backend/`、`frontend/`、`configs/` 或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - 按仓库规范对齐 GitHub 门面文档与治理记录：`README.md` 更新 18 组后端路由、4 个新工作台页面（公开库 M1/M2 模拟、含噪模拟反演/Fisher、`EXP-AR-v1.0.0` 实验接口只读面板）及错误码索引链接；`CHANGELOG.md` 的 `[Unreleased]` 补齐本批 Added/Fixed；`docs/project_status.{zh,en}.md` 中英成对追加 2026-12-06 状态；`TASKS.md` 追加 B18/B19；`AGENTS.md` §12 补充公开库模拟与 P2 可观测性约束；明确保持真实仪器配置与实测数据暂不接入、保留 `EXP-AR-v1.0.0` 接口。
+   - 保持全部既有行尾策略不漂移（`README.md` 与 `docs/project_status.{zh,en}.md` 维持纯 CRLF，其余 4 份维持纯 LF）。
+3. **执行的命令与真实结果**
+   - 行尾字节与 Markdown 相对链接核查：6 份修改文件 CRLF/LF 零混杂；`docs/README.md` 0 缺链；`README.md` 与 `docs/project_status.{zh,en}.md` 仅余已文档化的本地 `reports/` 历史产物链接，无新增死链。
+   - `git -c core.whitespace=cr-at-eol diff --check`：退出码 0。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 440 文件 0 问题、`pytest tests/test_backend_*.py` `72 passed, 1 warning in 7.64s`、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）。
+   - `.venv\Scripts\python.exe -m pytest tests/test_engineering_configuration.py -q`：`4 passed in 0.39s`。
+4. **对科学计算的影响**
+   - 无。仅整理文档与仓库入口说明；物理公式、数值算法、容差、哈希契约及 `EXP-AR-v1.0.0` 真实实验接口未变动。
+5. **已知问题与未运行项**
+   - 即将按用户指令推送 `feat/m1-public-db-simulator`、创建 PR 并合并至 `main`（本批未另开独立第二智能体只读审查会话，PR 正文如实标注）。
+   - Linux GitHub Actions CI 将在 PR 与 `main` 推送后自动执行，合并瞬间尚未等待其 15–20 分钟远端跑完。
+6. **下一步建议**
+   - 关注 GitHub Actions 对本次 `main` 推送的 Linux CI 结果（`quality` 3.12/3.13 + `frontend`）。
+   - 后续按需录入真实光谱仪参数至 `configs/instruments/<instrument>.yaml`，并在实测与标定文件就绪后通过既有 `EXP-AR-v1.0.0` 接口接入。

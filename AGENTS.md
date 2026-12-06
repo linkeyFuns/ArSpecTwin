@@ -248,6 +248,10 @@ python3.13 -m venv .venv
   - 门户启动参数值不得以 `-` 开头（否则变成子进程的额外 flag），负整数同样拒绝。
   - 门户 URL 只有"端口可连接 + 子进程存活"才算就绪，不采信日志里打印的地址。
   - API 载荷只回仓库相对路径（`display_path`），不得回显绝对主机路径。
+- 2026-12-06 公开库模拟系统与 P2 可观测性收口后的边界：
+  - 工作台新增 4 个页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、`EXP-AR-v1.0.0` 实验数据接口只读面板），全部委托既有核心计算库与实验契约，不改写 `src/arspectwin/` 物理公式或实验门禁。
+  - 当前阶段优先使用公开数据库（NIST ASD / LXCat Puech / NGFSRDW）与通用仪器模板，暂不接入真实仪器参数或实测数据，`EXP-AR-v1.0.0` 保持只读隔离（`awaiting_experimental_data`）。
+  - 全部 13 个历史只读 `/status` 端点及 `/api/runs/{backup,restore}` 均脱敏宿主机绝对路径并返回仓库内相对路径 `missing` 清单；错误码契约以 `docs/backend_error_codes.zh.md` 为准。
   - 前端依赖安装优先 `npm ci`（存在 lockfile 时），仅无 lockfile 才 `npm install`。
   - 所有返回 `dict[str, object]` 的页面端点必须声明 `response_model`。
 - 桌面 GUI（`desktop/`，PySide6）暂保留，后续按需取舍。

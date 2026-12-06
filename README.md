@@ -20,6 +20,7 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 | 协作流程（分支 / PR / 并行） | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | 接入第二台开发机 | [docs/ADD_A_HOST.md](./docs/ADD_A_HOST.md) |
 | 全栈后端与前端 | [backend/](./backend/) · [frontend/](./frontend/) |
+| 后端错误码与 `/status` 契约 | [docs/backend_error_codes.zh.md](./docs/backend_error_codes.zh.md) |
 | 全部入口脚本（21 个） | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) |
 | 文档总索引（600+ 份说明） | [docs/README.md](./docs/README.md) |
 | 历史开发记录（2026-12-02 迁出） | [docs/progress_log.md](./docs/progress_log.md) |
@@ -30,10 +31,10 @@ Ar I 多谱线、本征谱、仪器数字孪生、最小碰撞–辐射模型、
 ```text
 ArSpecTwin/
 ├─ src/arspectwin/      计算库：物理契约、正演、反演、采集、D1–D6 闭环、平台页面实现
-├─ backend/             FastAPI 薄适配：14 组路由，只读旧报告，不重算科学量
-├─ frontend/            React 19 + TS + Vite + Tailwind：13 个页面 + 门户工作台
+├─ backend/             FastAPI 薄适配：18 组路由（公开库模拟/反演/实验接口 + 历史只读页），不重算科学量
+├─ frontend/            React 19 + TS + Vite + Tailwind：13 个历史只读页 + 4 个模拟/接口页 + 门户工作台
 ├─ workflows/           启动入口与一次性工作流；serve_*.py = 31 个遗留门户
-├─ tests/               契约、物理、端到端与后端接入测试（本机 3260+ 用例）
+├─ tests/               契约、物理、端到端与后端接入测试（380+ 文件，CI 等价 3290+ 用例）
 ├─ configs/             仪器/模型/实验/平台配置（含哈希绑定的快照）
 ├─ data/                可分发的小型夹具（raw/processed 中的科研数据不入库）
 ├─ docs/                说明与记录：PROJECT / ARCHITECTURE / PHYSICS / 状态 / 逐页设计
@@ -48,7 +49,7 @@ ArSpecTwin/
 本仓库只跟踪源码、测试、文档与配置。`reports/`、`migrations/`、`outputs/` 属于本地科研产物，
 不进入版本库；因此部分文档中的产物链接在 GitHub 上不可用，需以正文描述为准。
 
-## 全栈工作台 / Unified workbench（2026-12-05）
+## 全栈工作台 / Unified workbench（2026-12-06）
 
 统一入口的离线 Web 工作台：FastAPI 后端 + React/TypeScript 前端，单端口同源托管，无 CDN。
 核心计算库 `src/arspectwin` 与哈希/身份/receipt 体系未改，`backend/` 只做薄适配，不重算科学量。
@@ -56,9 +57,9 @@ ArSpecTwin/
 | 能力 | 位置 |
 |---|---|
 | 光谱正演预览、合成运行（D6）、扫描热力图、谱线拟合 | 工作台「合成与分析」组 |
-| 13 个已迁移页面：M1 Demo / 研究总览 / 曝光 / 冻结预测 / 恢复结果，M2 检索 / 机制 / 混合 / 节点 / 报告 | 工作台「M1」「M2」组 |
-| 31 个遗留门户的统一启动与 iframe 回退、接入矩阵 | 工作台「接入与运维」组 |
-| 产物验证、便携备份与恢复、门户运行状态与日志 | 同上 |
+| M1 公开库模拟（NIST 玻尔兹曼 + 可配置通用仪器）、M2 CR 公开库模拟（NIST + LXCat Puech + NGFSRDW 15 态 139 过程）、含噪模拟反演与 Fisher 可辨识性 | 工作台「合成与分析」组 |
+| 13 个已迁移历史只读页面：M1 Demo / 研究总览 / 曝光 / 冻结预测 / 恢复结果，M2 检索 / 机制 / 混合 / 节点 / 五温度比较 / 反演 / 节点对比 / 像素残差 | 工作台「M1」「M2」组 |
+| 真实实验数据接口只读面板（`EXP-AR-v1.0.0` 契约与 `data/calibration/` 接收检查；当前暂不接入实测数据，保留接口）、31 个遗留门户启动与 iframe 回退、接入矩阵、产物验证与便携备份 | 工作台「接入与运维」组 |
 
 启动（任选其一）：
 
@@ -69,8 +70,8 @@ ArSpecTwin/
 
 一键验证：`.venv\Scripts\python.exe -m arspectwin.verify` 或 `Verify-ArSpecTwin-Fullstack.cmd`。
 
-数据边界：缺本地科研产物时，`GET /status` 返回 200 且 `available=false` 并给出原因，
-`catalog/metadata/views/download` 返回 409；页面显示 blocked，**不**返回零数组或空曲线冒充数据。
+数据与错误码边界：缺本地科研产物或未放入公开原子/截面文件时，`GET /status` 返回 200 且 `available=false` 并附脱敏摘要与仓库相对路径 `missing` 清单，
+`catalog/metadata/views/run/download` 返回 409；页面显示 blocked，**不**返回零数组或空曲线冒充数据。详见 [docs/backend_error_codes.zh.md](./docs/backend_error_codes.zh.md)。
 
 质量门槛：`ruff`、`mypy`（`strict`，覆盖 `src` 与 `backend`）、前端 `tsc + vite build`；
 CI 按 marker 排除依赖本地科研产物的用例。

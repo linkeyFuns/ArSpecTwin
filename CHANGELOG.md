@@ -4,8 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- M1 公开原子库与可配置通用仪器正演模拟器（`backend/m1_simulator.py`、`frontend/src/components/M1Simulator.tsx`）：接入本地 NIST ASD Ar I 快照与 `configs/instruments/*.yaml` 预设，支持参数覆盖、产物落盘（`runs/m1-sim/<run_id>/`）与独立复验。
+- M2 约化碰撞–辐射（CR）公开库正演模拟器（`backend/m2_simulator.py`、`frontend/src/components/M2Simulator.tsx`）：接入本地 NIST + LXCat Puech + NGFSRDW v0.2.0 公开截面，逐文件校验 SHA-256 并委托核心 15 态 139 过程稳态求解器与通用光谱仪模型，支持 `zero_onset`/`clipped_table` 与参数落盘复验。
+- M1 含噪模拟反演与 Fisher 可辨识性页面（`backend/m1_recovery_sim.py`、`frontend/src/components/M1RecoverySim.tsx`）：复用 `simulate_general_spectrometer`、`GaussianLineInstrumentOperator`、`fit_bounded_wls` 与 `fisher_diagnostics`，提供 3 参数反演、固定本征线宽 2 参数消融、Fisher 秩/条件数/相关矩阵与不可用像素断线对比图。
+- 真实实验数据接口只读面板（`backend/experiment_interface.py`、`frontend/src/components/ExperimentInterface.tsx`）：只读展示 `EXP-AR-v1.0.0` 标定/预处理契约、`data/calibration/` 就绪态（无实测文件时明确标为 `awaiting_experimental_data`）与仓库内只读干跑校验，保留真实实验数据接口而不提前接入实测数据。
+- 后端统一错误码与 `/status` 诊断契约文档（`docs/backend_error_codes.zh.md`），并登记至 `docs/README.md`。
+
 ### Fixed
 
+- P2 可观测性收口：覆盖全部 13 个历史只读 `/status` 端点的 10 个服务模块在 blocked 态脱敏宿主机绝对路径并补充仓库内相对路径 `missing` 清单；`/api/runs/backup` 与 `/api/runs/restore` 返回仓库内相对 POSIX 路径。
+- 修正 M1/M2 模拟页长审查标识符与 Fisher 相关矩阵列头的横向溢出。
 - 门户启动参数拒绝以 `-` 开头的值（原先会成为子进程的额外 flag），负整数同样拒绝。
 - 门户 URL 就绪判定加入"端口可连接 + 子进程存活"，不再采信日志里打印的地址。
 - `dist/index.html` 存在但 `dist/assets` 缺失（半成品构建）时返回 503 而非启动期异常；
