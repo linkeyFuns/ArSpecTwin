@@ -35,6 +35,7 @@ from backend.routers import (
     m2_nodes,
     m2_retrieval,
     m2_saved,
+    m2_simulator,
     portals,
     run,
     spectrum,
@@ -94,6 +95,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(m2_mixing.router)
     application.include_router(m2_nodes.router)
     application.include_router(m2_saved.router)
+    application.include_router(m2_simulator.router)
 
     @application.get("/api/health")
     def health() -> dict[str, str]:

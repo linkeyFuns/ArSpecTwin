@@ -380,6 +380,132 @@ def _preset_summary(
     )
 
 
+def discover_instrument_presets(
+    instruments_dir: Path = DEFAULT_INSTRUMENTS_DIR,
+    medium: str | None = None,
+) -> dict[str, LoadedGeneralSpectrometerModel]:
+    """Discover simulation-assumption-only spectrometer presets in deterministic order."""
+
+    presets: dict[str, LoadedGeneralSpectrometerModel] = {}
+    if not instruments_dir.is_dir():
+        return presets
+    paths = sorted(instruments_dir.glob("*.yaml"))
+    paths.sort(key=lambda p: (0 if p.stem == "generic_silicon_oes_v1" else 1, p.stem))
+    for path in paths:
+        try:
+            loaded = load_general_spectrometer_config(path)
+        except Exception:
+            continue
+        if not loaded.config.simulation_assumption_only:
+            continue
+        if medium is not None and loaded.config.wavelength_medium.value != medium:
+            continue
+        presets[path.stem] = loaded
+    return presets
+
+
+def build_instrument_config(
+    preset: LoadedGeneralSpectrometerModel,
+    overrides: InstrumentParametersOverride | None,
+) -> GeneralSpectrometerConfig:
+    """Apply validated optional instrument overrides on top of a preset without mutating it."""
+
+    base = preset.config.model_dump(mode="python")
+    base["simulation_assumption_only"] = True
+    if overrides is None:
+        return GeneralSpectrometerConfig.model_validate(base)
+
+    if overrides.model_id is not None:
+        base["model_id"] = overrides.model_id
+    if overrides.wavelength_min_nm is not None:
+        base["wavelength_min_nm"] = overrides.wavelength_min_nm
+    if overrides.wavelength_max_nm is not None:
+        base["wavelength_max_nm"] = overrides.wavelength_max_nm
+    if overrides.pixel_count is not None:
+        base["pixel_count"] = overrides.pixel_count
+    if overrides.exposure_s is not None:
+        base["exposure_s"] = overrides.exposure_s
+    if overrides.conversion_counts_m2_sr_per_joule is not None:
+        base["conversion_counts_m2_sr_per_joule"] = overrides.conversion_counts_m2_sr_per_joule
+    if overrides.dark_rate_counts_s is not None:
+        base["dark_rate_counts_s"] = overrides.dark_rate_counts_s
+    if overrides.read_noise_std_counts is not None:
+        base["read_noise_std_counts"] = overrides.read_noise_std_counts
+    if overrides.full_well_counts is not None:
+        base["full_well_counts"] = overrides.full_well_counts
+    if overrides.adc_bits is not None:
+        base["adc_bits"] = overrides.adc_bits
+    if overrides.nonlinearity_curvature is not None:
+        base["nonlinearity_curvature"] = overrides.nonlinearity_curvature
+
+    w_min = float(base["wavelength_min_nm"])
+    w_max = float(base["wavelength_max_nm"])
+    w_mid = 0.5 * (w_min + w_max)
+
+    if (
+        overrides.ilsf_wavelength_nm is not None
+        or overrides.ilsf_fwhm_curve_nm is not None
+        or overrides.ilsf_lorentz_curve is not None
+    ):
+        if (
+            overrides.ilsf_wavelength_nm is None
+            or overrides.ilsf_fwhm_curve_nm is None
+            or overrides.ilsf_lorentz_curve is None
+        ):
+            raise SimulatorInvalidRequestError(
+                "custom ILSF curves require ilsf_wavelength_nm, ilsf_fwhm_curve_nm, "
+                "and ilsf_lorentz_curve together"
+            )
+        base["ilsf_wavelength_nm"] = tuple(overrides.ilsf_wavelength_nm)
+        base["ilsf_fwhm_nm"] = tuple(overrides.ilsf_fwhm_curve_nm)
+        base["ilsf_lorentz_fraction"] = tuple(overrides.ilsf_lorentz_curve)
+    elif (
+        overrides.ilsf_fwhm_nm is not None
+        or overrides.ilsf_lorentz_fraction is not None
+        or overrides.wavelength_min_nm is not None
+        or overrides.wavelength_max_nm is not None
+    ):
+        fwhm = (
+            overrides.ilsf_fwhm_nm
+            if overrides.ilsf_fwhm_nm is not None
+            else float(preset.config.ilsf_fwhm_nm[0])
+        )
+        lorentz = (
+            overrides.ilsf_lorentz_fraction
+            if overrides.ilsf_lorentz_fraction is not None
+            else float(preset.config.ilsf_lorentz_fraction[0])
+        )
+        base["ilsf_wavelength_nm"] = (w_min, w_mid, w_max)
+        base["ilsf_fwhm_nm"] = (fwhm, fwhm, fwhm)
+        base["ilsf_lorentz_fraction"] = (lorentz, lorentz, lorentz)
+
+    if overrides.response_wavelength_nm is not None or overrides.relative_response is not None:
+        if overrides.response_wavelength_nm is None or overrides.relative_response is None:
+            raise SimulatorInvalidRequestError(
+                "custom response curve requires response_wavelength_nm and relative_response"
+            )
+        base["response_wavelength_nm"] = tuple(overrides.response_wavelength_nm)
+        base["relative_response"] = tuple(overrides.relative_response)
+    elif overrides.wavelength_min_nm is not None or overrides.wavelength_max_nm is not None:
+        unique_response = set(preset.config.relative_response)
+        if len(unique_response) == 1:
+            flat = float(preset.config.relative_response[0])
+            base["response_wavelength_nm"] = (w_min, w_max)
+            base["relative_response"] = (flat, flat)
+
+    pixel_count = int(base["pixel_count"])
+    base["bad_pixel_indices"] = tuple(
+        idx for idx in preset.config.bad_pixel_indices if 0 <= idx < pixel_count
+    )
+    base["assumption_notes"] = tuple(preset.config.assumption_notes) + (
+        "Web workbench simulation override; not an experimental spectrometer calibration.",
+    )
+    try:
+        return GeneralSpectrometerConfig.model_validate(base)
+    except Exception as error:
+        raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+
+
 class M1SimulatorService:
     """Traceable M1 public-DB + configurable-instrument simulator service."""
 
@@ -401,23 +527,7 @@ class M1SimulatorService:
     def _discover_presets(
         self, medium: str | None = None
     ) -> dict[str, LoadedGeneralSpectrometerModel]:
-        presets: dict[str, LoadedGeneralSpectrometerModel] = {}
-        if not self._instruments_dir.is_dir():
-            return presets
-        paths = sorted(self._instruments_dir.glob("*.yaml"))
-        # Put generic_silicon_oes_v1 first so it is always the default UI choice.
-        paths.sort(key=lambda p: (0 if p.stem == "generic_silicon_oes_v1" else 1, p.stem))
-        for path in paths:
-            try:
-                loaded = load_general_spectrometer_config(path)
-            except Exception:
-                continue
-            if not loaded.config.simulation_assumption_only:
-                continue
-            if medium is not None and loaded.config.wavelength_medium.value != medium:
-                continue
-            presets[path.stem] = loaded
-        return presets
+        return discover_instrument_presets(self._instruments_dir, medium=medium)
 
     def _missing_paths(self) -> list[str]:
         missing: list[str] = []
@@ -559,107 +669,7 @@ class M1SimulatorService:
         preset: LoadedGeneralSpectrometerModel,
         overrides: InstrumentParametersOverride | None,
     ) -> GeneralSpectrometerConfig:
-        base = preset.config.model_dump(mode="python")
-        # Always preserve simulation-assumption boundary and matching wavelength medium.
-        base["simulation_assumption_only"] = True
-        if overrides is None:
-            return GeneralSpectrometerConfig.model_validate(base)
-
-        if overrides.model_id is not None:
-            base["model_id"] = overrides.model_id
-        if overrides.wavelength_min_nm is not None:
-            base["wavelength_min_nm"] = overrides.wavelength_min_nm
-        if overrides.wavelength_max_nm is not None:
-            base["wavelength_max_nm"] = overrides.wavelength_max_nm
-        if overrides.pixel_count is not None:
-            base["pixel_count"] = overrides.pixel_count
-        if overrides.exposure_s is not None:
-            base["exposure_s"] = overrides.exposure_s
-        if overrides.conversion_counts_m2_sr_per_joule is not None:
-            base["conversion_counts_m2_sr_per_joule"] = (
-                overrides.conversion_counts_m2_sr_per_joule
-            )
-        if overrides.dark_rate_counts_s is not None:
-            base["dark_rate_counts_s"] = overrides.dark_rate_counts_s
-        if overrides.read_noise_std_counts is not None:
-            base["read_noise_std_counts"] = overrides.read_noise_std_counts
-        if overrides.full_well_counts is not None:
-            base["full_well_counts"] = overrides.full_well_counts
-        if overrides.adc_bits is not None:
-            base["adc_bits"] = overrides.adc_bits
-        if overrides.nonlinearity_curvature is not None:
-            base["nonlinearity_curvature"] = overrides.nonlinearity_curvature
-
-        w_min = float(base["wavelength_min_nm"])
-        w_max = float(base["wavelength_max_nm"])
-        w_mid = 0.5 * (w_min + w_max)
-
-        # Custom multi-point ILSF curves take precedence; otherwise apply scalar FWHM/Lorentz
-        # overrides across the instrument domain without silently extrapolating custom curves.
-        if (
-            overrides.ilsf_wavelength_nm is not None
-            or overrides.ilsf_fwhm_curve_nm is not None
-            or overrides.ilsf_lorentz_curve is not None
-        ):
-            if (
-                overrides.ilsf_wavelength_nm is None
-                or overrides.ilsf_fwhm_curve_nm is None
-                or overrides.ilsf_lorentz_curve is None
-            ):
-                raise SimulatorInvalidRequestError(
-                    "custom ILSF curves require ilsf_wavelength_nm, ilsf_fwhm_curve_nm, "
-                    "and ilsf_lorentz_curve together"
-                )
-            base["ilsf_wavelength_nm"] = tuple(overrides.ilsf_wavelength_nm)
-            base["ilsf_fwhm_nm"] = tuple(overrides.ilsf_fwhm_curve_nm)
-            base["ilsf_lorentz_fraction"] = tuple(overrides.ilsf_lorentz_curve)
-        elif (
-            overrides.ilsf_fwhm_nm is not None
-            or overrides.ilsf_lorentz_fraction is not None
-            or overrides.wavelength_min_nm is not None
-            or overrides.wavelength_max_nm is not None
-        ):
-            fwhm = (
-                overrides.ilsf_fwhm_nm
-                if overrides.ilsf_fwhm_nm is not None
-                else float(preset.config.ilsf_fwhm_nm[0])
-            )
-            lorentz = (
-                overrides.ilsf_lorentz_fraction
-                if overrides.ilsf_lorentz_fraction is not None
-                else float(preset.config.ilsf_lorentz_fraction[0])
-            )
-            base["ilsf_wavelength_nm"] = (w_min, w_mid, w_max)
-            base["ilsf_fwhm_nm"] = (fwhm, fwhm, fwhm)
-            base["ilsf_lorentz_fraction"] = (lorentz, lorentz, lorentz)
-
-        if overrides.response_wavelength_nm is not None or overrides.relative_response is not None:
-            if overrides.response_wavelength_nm is None or overrides.relative_response is None:
-                raise SimulatorInvalidRequestError(
-                    "custom response curve requires response_wavelength_nm and relative_response"
-                )
-            base["response_wavelength_nm"] = tuple(overrides.response_wavelength_nm)
-            base["relative_response"] = tuple(overrides.relative_response)
-        elif overrides.wavelength_min_nm is not None or overrides.wavelength_max_nm is not None:
-            # Only resize flat preset response endpoints when the user changed the wavelength span.
-            unique_response = set(preset.config.relative_response)
-            if len(unique_response) == 1:
-                flat = float(preset.config.relative_response[0])
-                base["response_wavelength_nm"] = (w_min, w_max)
-                base["relative_response"] = (flat, flat)
-
-        # Drop bad pixel indices outside the new pixel_count if pixel_count was shrunk.
-        pixel_count = int(base["pixel_count"])
-        base["bad_pixel_indices"] = tuple(
-            idx for idx in preset.config.bad_pixel_indices if 0 <= idx < pixel_count
-        )
-        base["assumption_notes"] = tuple(preset.config.assumption_notes) + (
-            "Web workbench simulation override; not an experimental spectrometer calibration.",
-        )
-        try:
-            return GeneralSpectrometerConfig.model_validate(base)
-        except Exception as error:
-            raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+        return build_instrument_config(preset, overrides)
 
     def run(self, request: M1SimulationRunRequest) -> M1SimulationRunResponse:
         missing = self._missing_paths()

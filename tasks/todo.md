@@ -1309,3 +1309,33 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 启动 `arspec-web` 实看「M1 公开库模拟」页面渲染与交互；或录入您的真实仪器参数生成独立 `configs/instruments/<instrument>.yaml`。
    - 推进阶段 B：基于本机已有的 LXCat Puech + NGFSRDW 公开截面接入 M2 约化 CR 模拟器。
    - 推送本分支前跑一次 CI 等价全量测试。
+
+
+## 2026-12-06 阶段 B：M2 约化 CR（NIST + LXCat）与可配置仪器正演模拟器
+
+执行环境：Antigravity 本机；时间 2026-12-06 16:18:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：提取 `backend/m1_simulator.py` 的仪器预设发现与覆盖函数供共用；新增 `backend/m2_simulator.py`、`backend/routers/m2_simulator.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M2Simulator.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」组新增「M2 CR 公开库模拟」）。
+   - 测试：新增 `tests/test_backend_m2_simulator.py`（5 项用例：3 项 CI 无本地数据可跑用例 + 2 项 `@pytest.mark.local_reports`/`@pytest.mark.local_raw_data` 本机 `zero_onset`/`clipped_table` 双策略端到端用例）。
+   - 未修改 `src/arspectwin/` 物理公式、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - REST：`GET /api/m2/simulator/{status,catalog}`、`POST /api/m2/simulator/run`、`POST /api/m2/simulator/runs/{run_id}/validate`、`GET /api/m2/simulator/runs/{run_id}/artifacts/{name}`，全部声明严格 Pydantic `response_model`。
+   - 对接本机公开数据库：`reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml`（29 条 4p→4s 光学线）、`data/raw/nist_asd_ArI_nist_export_20260911.txt`（2 条 VUV 共振线）、`data/raw/lxcat_puech_ar_complete_20260911.txt`（14 基态激发）、`data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml`（34 逐级）与 `ar_i_4s_mixing_stage158_v0.2.0.yaml`（6 混合），加载前逐文件校验 SHA-256。
+   - 委托核心库 `maxwellian_reference` + `average_excitation_rate` + `average_excited_rate` + `assemble_temperature_node`（15 态 139 过程）+ `solve_population` + `atomic_cr_spectrum` + `simulate_general_spectrometer`，支持任意 $T_e \in [0.3, 15.0]\,\text{eV}$、$n_e$、$n_\mathrm{Ar}$、光程 $L$、$\beta_{1s4}$/$\beta_{1s2}$、`zero_onset`/`clipped_table` 与可配置仪器参数；未改写冻结 `select_rate_records`，不伪造 `origin="saved_fine"`。
+   - 每次运行落盘 `runs/m2-sim/<run_id>/` 并独立校验 manifest/NPZ/仪器配置哈希；缺文件或哈希不匹配时 `/status` 返回 200（`available=false` + 相对路径 `missing`），`/catalog` 与 `/run` 返回 409。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 436 文件 0 问题、`tests/test_backend_*.py` 63 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 346.45 kB）。
+   - CI 过滤验证（`tests/test_backend_m2_simulator.py -m "not local_reports and not local_raw_data"`）：`3 passed, 2 deselected in 1.89s`。
+   - L1 与工程配置回归（`test_l1_real_data` / `test_l1_coverage` / `test_engineering_configuration`）：`18 passed in 1.21s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理模型、单位、容差或哈希体系变化；全部积分、矩阵装配、稳态求解与仪器卷积均调用既有核，显式标注 Maxwellian $T_e$ 假设、34/40 逐级覆盖、光学薄近似与未人审 LXCat 限制；真实实验接口 `EXP-AR-v1.0.0` 保持隔离。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest；尚未启动实时浏览器人工检查 M1/M2 模拟页视觉渲染。
+   - 阶段 C（基于仪器参数的含噪模拟反演/曝光权衡 + 真实实验数据接口 `EXP-AR-v1.0.0` 只读就绪面板）尚未实施；用户真实仪器参数配置文件待提供。
+6. **下一步建议**
+   - 推进阶段 C：在工作台补齐「真实实验接口就绪与接收检查（`EXP-AR-v1.0.0`）」只读面板，以及基于选定仪器参数的含噪模拟反演/曝光权衡。
+   - 启动 `arspec-web` 实测 M1 + M2 CR 两个公开库模拟器页面。
+   - 待您的真实仪器参数就绪后生成版本化 `configs/instruments/<instrument>.yaml`；推送前跑一次 CI 等价全量测试。
