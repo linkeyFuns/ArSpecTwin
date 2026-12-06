@@ -1367,3 +1367,31 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 启动 `arspec-web` 实测并浏览阶段 A/B/C 全部 4 个新页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、实验数据接口）。
    - 录入您的实际仪器参数生成独立 `configs/instruments/<instrument>.yaml` 并验证。
    - 若准备推送或合并分支，先执行一次 CI 等价全量 pytest。
+
+
+## 2026-12-06 阶段 A–C 浏览器实跑验收与长文本溢出修正
+
+执行环境：Antigravity 本机 + 内置浏览器（`http://127.0.0.1:8000`）；时间 2026-12-06 17:51:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 前端：`frontend/src/components/M1Simulator.tsx`、`M2Simulator.tsx`、`M1RecoverySim.tsx`（仅增补 `min-w-0`、`break-all` 与 `w-full table-fixed` 防止长标识符与相关矩阵表头横向溢出）。
+   - 未改动后端、计算库、测试或配置文件。
+2. **已实现的功能**
+   - 启动 `arspectwin.web --port 8000 --no-browser`，在浏览器中完成 4 个新页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、实验数据接口）与 1 个历史 blocked 页面（M1 Demo Hub）的端到端点击与渲染核查，结束后关闭测试服务进程。
+   - 修正浏览器验收发现的两处横向文本溢出（长审查状态名 `provisional_machine_parsed_pending_human_review` 与 Fisher 相关矩阵参数列头）。
+3. **执行的命令与真实结果**
+   - 浏览器端到端实跑（`http://127.0.0.1:8000`，0 条控制台错误，0 条非预期网络错误）：
+     - M1 公开库模拟：`POST /api/m1/simulator/run` 200（`validated`、`converged`、90001 源网格点、峰值 `9174.0 / 65535`、0 饱和、总辐亮度 `4.410e-3`、12 线 + 10 上能级表、2 张 SVG 图、5 个产物下载链接），重验 `/validate` 200 通过。
+     - M2 CR 公开库模拟：`POST /api/m2/simulator/run` 200（139 过程、rank 15、相对残差 `3.35e-24`、峰值 `65535.0 / 65535` 含 20 饱和像素、15 态布居 + 29 线表、`1148.8109 nm` 标为波段外、2 张 SVG 图、4 个产物下载链接），重验 `/validate` 200 通过。
+     - 模拟反演与可辨识性：`POST /api/m1/recovery-sim/run` 200（`fitted`、20 次评估、rank 3/3、`σ[ln T_exc]=0.0530`、3 参数对照表与 3×3 相关矩阵、观测 vs 拟合 SVG 图）。
+     - 实验数据接口：`GET /api/experiment/status` 200（`EXP-AR-v1.0.0`、`awaiting_experimental_data`、0 个标定文件、6 类 SI 表与 4 条门禁）；干跑缺清单返回预期 409 且页面正常提示。
+     - 历史页 M1 Demo Hub：`GET /api/m1/demo/status` 200，blocked 面板布局正常。
+   - 修正溢出后 `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff` 通过、`mypy src backend` 440 文件 0 问题、`tests/test_backend_*.py` 70 passed、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。仅前端卡片与表格换行样式调整。
+5. **已知问题与未运行项**
+   - 修正后的两处 CSS 换行已通过重新构建与静态校验，未二次重启浏览器重拍截图。
+   - 推送本分支前仍需执行一次 15–25 分钟的 CI 等价全量 pytest。
+6. **下一步建议**
+   - 录入您的实际仪器参数表生成版本化 `configs/instruments/<instrument>.yaml`。
+   - 若准备推送或合并 `feat/m1-public-db-simulator`，先跑一次 CI 等价全量 pytest。

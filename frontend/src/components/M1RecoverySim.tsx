@@ -528,12 +528,12 @@ export function M1RecoverySim() {
             <div>
               <h4 className="mb-2 text-sm font-medium text-slate-800">局部 Fisher 参数相关矩阵</h4>
               <div className="overflow-x-auto">
-                <table className="border-collapse text-left font-mono text-xs">
+                <table className="w-full table-fixed border-collapse text-left font-mono text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                      <th className="px-2 py-1">参数</th>
+                      <th className="break-all px-2 py-1">参数</th>
                       {result.fisher.parameter_names.map((name) => (
-                        <th key={name} className="px-2 py-1">
+                        <th key={name} className="break-all px-2 py-1">
                           {name}
                         </th>
                       ))}
@@ -542,7 +542,7 @@ export function M1RecoverySim() {
                   <tbody className="divide-y divide-slate-100">
                     {result.fisher.correlation_matrix.map((row, rIdx) => (
                       <tr key={result.fisher.parameter_names[rIdx]}>
-                        <td className="px-2 py-1 text-slate-600">
+                        <td className="break-all px-2 py-1 text-slate-600">
                           {result.fisher.parameter_names[rIdx]}
                         </td>
                         {row.map((val, cIdx) => (

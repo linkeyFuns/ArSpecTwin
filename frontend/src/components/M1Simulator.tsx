@@ -222,9 +222,9 @@ export function M1Simulator() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">公开原子快照（{catalog.species}）</div>
-              <div className="mt-1 font-mono font-medium">{catalog.atomic_snapshot_id}</div>
+              <div className="mt-1 break-all font-mono font-medium">{catalog.atomic_snapshot_id}</div>
               <div className="mt-1 text-slate-500">
                 {catalog.level_count} 能级 · {catalog.transition_count} 跃迁 · 介质{' '}
                 {catalog.wavelength_medium}
@@ -234,10 +234,10 @@ export function M1Simulator() {
               </div>
             </div>
 
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">谱线选择清单</div>
-              <div className="mt-1 font-mono font-medium">{catalog.line_selection_id}</div>
-              <div className="mt-1 text-slate-500">
+              <div className="mt-1 break-all font-mono font-medium">{catalog.line_selection_id}</div>
+              <div className="mt-1 break-all text-slate-500">
                 {catalog.selected_line_count} 条谱线 · 审查状态：{catalog.line_selection_review_status}
               </div>
               <div className="mt-1 truncate font-mono text-[11px] text-slate-400">
@@ -245,7 +245,7 @@ export function M1Simulator() {
               </div>
             </div>
 
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">科学边界提示</div>
               <div className="mt-1 text-slate-700">
                 当前未接入真实实验数据；<code className="font-mono">T_exc</code>{' '}

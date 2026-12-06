@@ -233,9 +233,9 @@ export function M2Simulator() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">原子与辐射覆盖（NIST）</div>
-              <div className="mt-1 font-mono font-medium">{catalog.atomic_snapshot_id}</div>
+              <div className="mt-1 break-all font-mono font-medium">{catalog.atomic_snapshot_id}</div>
               <div className="mt-1 text-slate-500">
                 {catalog.state_count} 态 · {catalog.optical_transition_count} 条 4p→4s 光学线 ·{' '}
                 {catalog.resonance_branch_count} 条 VUV 共振线
@@ -245,7 +245,7 @@ export function M2Simulator() {
               </div>
             </div>
 
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">电子碰撞截面（LXCat Puech + NGFSRDW）</div>
               <div className="mt-1 font-mono font-medium">
                 {catalog.ground_channel_count} 基态 · {catalog.stepwise_channel_count} 逐级 ·{' '}
@@ -256,7 +256,7 @@ export function M2Simulator() {
               </div>
             </div>
 
-            <div className="rounded bg-slate-50 p-3">
+            <div className="min-w-0 rounded bg-slate-50 p-3">
               <div className="text-slate-500">物理适用边界</div>
               <div className="mt-1 text-slate-700">{catalog.scientific_scope_note}</div>
             </div>
