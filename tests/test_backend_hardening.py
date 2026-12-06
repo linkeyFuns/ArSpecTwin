@@ -156,3 +156,58 @@ def test_ensure_frontend_falls_back_without_lockfile(
     monkeypatch.setattr(web.subprocess, "run", lambda argv, **_: calls.append(argv))
     web.ensure_frontend()
     assert calls[0] == ["npm", "install"]
+
+
+def test_all_legacy_status_endpoints_sanitize_paths_and_expose_missing() -> None:
+    """P2: status payloads never leak host absolute paths and always include ``missing``."""
+
+    status_paths = [
+        "/api/m1/demo/status",
+        "/api/m1/research/status",
+        "/api/m1/exposure/status",
+        "/api/m1/prediction/status",
+        "/api/m1/recovery/status",
+        "/api/m2/retrieval/status",
+        "/api/m2/mechanism/status",
+        "/api/m2/mixing/status",
+        "/api/m2/nodes/status",
+        "/api/m2/saved/comparison/status",
+        "/api/m2/saved/inversion/status",
+        "/api/m2/saved/node_comparison/status",
+        "/api/m2/saved/pixel_residuals/status",
+    ]
+    repo_root_str = str(runs.PROJECT_ROOT.resolve())
+    with TestClient(create_app()) as client:
+        for path in status_paths:
+            response = client.get(path)
+            assert response.status_code == 200, path
+            payload = response.json()
+            assert "available" in payload, path
+            assert isinstance(payload.get("missing"), list), (path, payload)
+            serialized = str(payload)
+            assert repo_root_str not in serialized, (path, payload)
+            assert ":\\" not in serialized, (path, payload)
+            assert ":/" not in serialized, (path, payload)
+            for item in payload["missing"]:
+                assert isinstance(item, str)
+                assert not Path(item).is_absolute(), (path, item)
+                assert "\\" not in item, (path, item)
+
+
+def test_run_backup_and_restore_return_repo_relative_paths() -> None:
+    """P2: D6 backup/restore payloads keep repo-relative POSIX paths."""
+
+    executed = runs.execute(SyntheticRunRequest(sample_count=101, scan_center_count=3))
+    assert executed.status == "valid"
+    backed_up = runs.backup(executed.run_id)
+    assert backed_up.status == "completed"
+    assert backed_up.archive is not None
+    assert backed_up.receipt is not None
+    assert not Path(backed_up.archive).is_absolute()
+    assert not Path(backed_up.receipt).is_absolute()
+    assert "\\" not in backed_up.archive
+    restored = runs.restore(executed.run_id)
+    assert restored.status == "completed"
+    assert restored.restored is not None
+    assert not Path(restored.restored).is_absolute()
+    assert "\\" not in restored.restored

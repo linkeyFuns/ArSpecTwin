@@ -1,0 +1,218 @@
+"""Tests for the M2 reduced-CR (NIST + LXCat) + configurable-instrument simulator backend."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+
+from arspectwin.atomic import file_sha256
+from backend import m2_simulator
+from backend.main import create_app
+from backend.routers import m2_simulator as m2_simulator_router
+
+
+def _bind_service(
+    monkeypatch: pytest.MonkeyPatch, svc: m2_simulator.M2SimulatorService
+) -> TestClient:
+    monkeypatch.setattr(m2_simulator, "service", svc)
+    monkeypatch.setattr(m2_simulator_router, "service", svc)
+    return TestClient(create_app())
+
+
+def test_m2_simulator_blocked_when_public_db_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    missing_atomic = m2_simulator.PROJECT_ROOT / "reports" / "absent-m2-atomic.yaml"
+    missing_puech = m2_simulator.PROJECT_ROOT / "data" / "raw" / "absent-puech.txt"
+    svc = m2_simulator.M2SimulatorService(
+        atomic_snapshot=missing_atomic,
+        puech_raw=missing_puech,
+        runs_root=tmp_path / "runs",
+    )
+    client = _bind_service(monkeypatch, svc)
+
+    status = client.get("/api/m2/simulator/status")
+    assert status.status_code == 200
+    payload = status.json()
+    assert payload["available"] is False
+    assert payload["experimental_interface_preserved"] is True
+    assert payload["experimental_intake_contract"] == "EXP-AR-v1.0.0"
+    assert "reports/absent-m2-atomic.yaml" in payload["missing"]
+    assert "data/raw/absent-puech.txt" in payload["missing"]
+    message = payload["message"] or ""
+    assert str(m2_simulator.PROJECT_ROOT) not in message
+    assert ":\\" not in message
+    assert ":/" not in message
+
+    assert client.get("/api/m2/simulator/catalog").status_code == 409
+    assert client.post("/api/m2/simulator/run", json={}).status_code == 409
+
+
+def test_m2_simulator_rejects_invalid_run_id_and_unknown_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc = m2_simulator.M2SimulatorService(runs_root=tmp_path / "runs")
+    client = _bind_service(monkeypatch, svc)
+
+    assert client.post("/api/m2/simulator/runs/not-valid-id/validate").status_code == 422
+    assert (
+        client.get(
+            "/api/m2/simulator/runs/not-valid-id/artifacts/m2-cr-simulation.manifest.json"
+        ).status_code
+        == 422
+    )
+    assert client.post("/api/m2/simulator/runs/0123456789ab/validate").status_code == 404
+    assert client.get("/api/m2/simulator/runs/0123456789ab/artifacts/secret.txt").status_code == 404
+
+
+def test_m2_simulator_validate_detects_tampered_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs_root = tmp_path / "runs"
+    run_id = "abcdef012345"
+    run_dir = runs_root / run_id
+    output_dir = run_dir / "output"
+    output_dir.mkdir(parents=True)
+
+    instrument_path = run_dir / "instrument-config.yaml"
+    instrument_path.write_text("model_id: synthetic-check\n", encoding="utf-8")
+    arrays_path = output_dir / "m2-cr-simulation.npz"
+    np.savez_compressed(
+        arrays_path,
+        source_wavelength_m=np.linspace(700e-9, 800e-9, 11),
+        intrinsic_spectral_density_W_m2_sr_m=np.ones(11),
+        line_wavelength_m=np.array([750e-9, 811e-9]),
+        integrated_line_radiance_W_m2_sr=np.array([1.0, 2.0]),
+        state_population_m3=np.ones(15),
+        pixel_centers_m=np.linspace(700e-9, 800e-9, 5),
+        expected_linear_counts=np.ones(5),
+        detector_counts=np.ones(5),
+        saturated_mask=np.zeros(5, dtype=bool),
+        bad_pixel_mask=np.zeros(5, dtype=bool),
+        cosmic_ray_mask=np.zeros(5, dtype=bool),
+    )
+    manifest_path = output_dir / "m2-cr-simulation.manifest.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "run_id": run_id,
+                "status": "simulation_assumptions_only",
+                "experimental_validation": False,
+                "atomic_snapshot_file_sha256": "sha256:" + "a" * 64,
+                "instrument_config_file_sha256": file_sha256(instrument_path),
+                "arrays_file_sha256": file_sha256(arrays_path),
+                "state_count": 15,
+                "optical_line_count": 2,
+                "pixel_count": 5,
+                "solver": {"active_process_count": 139},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    svc = m2_simulator.M2SimulatorService(runs_root=runs_root)
+    client = _bind_service(monkeypatch, svc)
+
+    ok = client.post(f"/api/m2/simulator/runs/{run_id}/validate")
+    assert ok.status_code == 200
+    assert ok.json()["status"] == "valid"
+    assert ok.json()["active_process_count"] == 139
+
+    arrays_path.write_bytes(arrays_path.read_bytes() + b"corrupt")
+    tampered = client.post(f"/api/m2/simulator/runs/{run_id}/validate")
+    assert tampered.status_code == 409
+
+
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize("onset_policy", ["zero_onset", "clipped_table"])
+def test_m2_simulator_runs_on_local_public_nist_and_lxcat_databases(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, onset_policy: str
+) -> None:
+    svc = m2_simulator.M2SimulatorService(runs_root=tmp_path / "runs")
+    client = _bind_service(monkeypatch, svc)
+
+    status = client.get("/api/m2/simulator/status")
+    assert status.status_code == 200
+    assert status.json()["available"] is True
+
+    catalog = client.get("/api/m2/simulator/catalog")
+    assert catalog.status_code == 200
+    cat = catalog.json()
+    assert cat["state_count"] == 15
+    assert cat["optical_transition_count"] == 29
+    assert cat["ground_channel_count"] == 14
+    assert cat["stepwise_channel_count"] == 34
+    assert cat["mixing_channel_count"] == 6
+    assert cat["expected_active_process_count"] == 139
+
+    run_res = client.post(
+        "/api/m2/simulator/run",
+        json={
+            "instrument_preset": "generic_silicon_oes_v1",
+            "instrument_overrides": {
+                "model_id": "m2-local-check-array",
+                "pixel_count": 1024,
+                "ilsf_fwhm_nm": 0.25,
+                "exposure_s": 0.1,
+            },
+            "electron_temperature_eV": 2.5,
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "line_of_sight_m": 0.05,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+            "onset_policy": onset_policy,
+            "intrinsic_gaussian_sigma_pm": 20.0,
+            "intrinsic_lorentz_hwhm_pm": 0.0,
+            "plot_wavelength_min_nm": 650.0,
+            "plot_wavelength_max_nm": 950.0,
+            "source_grid_points": 12001,
+        },
+    )
+    assert run_res.status_code == 200, run_res.text
+    body = run_res.json()
+    run_id = body["run_id"]
+    assert re.fullmatch(r"[0-9a-f]{12}", run_id)
+    assert body["status"] == "validated"
+    assert body["simulation_assumption_only"] is True
+    assert body["experimental_validation"] is False
+    assert body["solver"]["active_process_count"] == 139
+    assert body["solver"]["disabled_process_count"] == 0
+    assert body["solver"]["relative_residual"] < 1e-10
+    assert len(body["states"]) == 15
+    assert sum(st["density_m3"] for st in body["states"]) == pytest.approx(1.0e21, rel=1e-9)
+    assert len(body["lines"]) == 29
+    assert sum(line["relative_radiance_fraction"] for line in body["lines"]) == pytest.approx(1.0)
+    # 1148.8109 nm lies outside the 200-1100 nm generic silicon detector range.
+    out_of_band = [line for line in body["lines"] if not line["in_detector_band"]]
+    assert len(out_of_band) == 1
+    assert out_of_band[0]["wavelength_nm"] > 1100.0
+    assert body["peak_detector_counts"] > 0.0
+
+    # Artifact validation and downloads succeed.
+    val_res = client.post(f"/api/m2/simulator/runs/{run_id}/validate")
+    assert val_res.status_code == 200
+    assert val_res.json()["status"] == "valid"
+
+    inst_dl = client.get(f"/api/m2/simulator/runs/{run_id}/artifacts/instrument-config.yaml")
+    assert inst_dl.status_code == 200
+    assert yaml.safe_load(inst_dl.text)["simulation_assumption_only"] is True
+
+    # Out-of-instrument plot range is rejected with 422.
+    bad_plot = client.post(
+        "/api/m2/simulator/run",
+        json={
+            "instrument_preset": "generic_silicon_oes_v1",
+            "plot_wavelength_min_nm": 150.0,
+            "plot_wavelength_max_nm": 950.0,
+        },
+    )
+    assert bad_plot.status_code == 422

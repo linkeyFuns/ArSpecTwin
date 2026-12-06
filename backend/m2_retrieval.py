@@ -7,7 +7,7 @@ from threading import RLock
 from typing import Any, cast
 from uuid import uuid4
 
-from backend.runs import REPORTS_ROOT, RUNS_ROOT, display_path
+from backend.runs import REPORTS_ROOT, RUNS_ROOT, display_path, format_service_error
 
 
 class M2RetrievalService:
@@ -16,6 +16,7 @@ class M2RetrievalService:
     def __init__(self) -> None:
         self._app: Any | None = None
         self._error: str | None = None
+        self._missing: list[str] = []
         self._lock = RLock()
 
     def _ensure(self) -> Any:
@@ -32,7 +33,7 @@ class M2RetrievalService:
                 self._app = M2RetrievalJobs(output, reports_root=REPORTS_ROOT)
                 return self._app
             except Exception as error:
-                self._error = f"{type(error).__name__}: {error}"
+                self._error, self._missing = format_service_error(error)
                 raise RuntimeError(self._error) from error
 
     def status(self) -> dict[str, Any]:
@@ -42,11 +43,13 @@ class M2RetrievalService:
             return {
                 "available": False,
                 "message": str(error),
+                "missing": list(self._missing),
                 "reports_root": display_path(REPORTS_ROOT),
             }
         return {
             "available": True,
             "message": None,
+            "missing": [],
             "reports_root": display_path(REPORTS_ROOT),
         }
 

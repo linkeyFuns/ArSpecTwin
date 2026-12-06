@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, cast
 
-from backend.runs import PROJECT_ROOT, REPORTS_ROOT
+from backend.runs import PROJECT_ROOT, REPORTS_ROOT, format_service_error
 
 POLICIES = ("zero_onset", "clipped_table")
 
@@ -21,6 +21,7 @@ class SavedM2Service:
         self._supports_views = supports_views
         self._app: Any | None = None
         self._error: str | None = None
+        self._missing: list[str] = []
         self._lock = RLock()
 
     def _ensure(self) -> Any:
@@ -33,15 +34,20 @@ class SavedM2Service:
                 self._app = self._factory()
                 return self._app
             except Exception as error:
-                self._error = f"{type(error).__name__}: {error}"
+                self._error, self._missing = format_service_error(error)
                 raise RuntimeError(self._error) from error
 
     def status(self) -> dict[str, Any]:
         try:
             self._ensure()
         except RuntimeError as error:
-            return {"available": False, "message": str(error)}
-        return {"available": True, "message": None, "supports_views": self._supports_views}
+            return {"available": False, "message": str(error), "missing": list(self._missing)}
+        return {
+            "available": True,
+            "message": None,
+            "missing": [],
+            "supports_views": self._supports_views,
+        }
 
     def metadata(self) -> dict[str, Any]:
         app = self._ensure()

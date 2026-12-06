@@ -1278,3 +1278,176 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - O1–O9 观察项仍未处理（其中 O6 已在前轮修掉）。
 6. **下一步建议**
    - 推送后由 CI 复核；后续如需，可做一次仅核 Minor 的轻量复审。
+
+
+## 2026-12-06 阶段 A：M1 公开原子库与可配置仪器正演模拟器
+
+执行环境：Antigravity 本机；时间 2026-12-06 15:50:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_simulator.py`、`backend/routers/m1_simulator.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M1Simulator.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」组首位接入「M1 公开库模拟」）。
+   - 测试：新增 `tests/test_backend_m1_simulator.py`（4 项用例，含 3 项 CI 无本地数据可跑用例与 1 项 `@pytest.mark.local_processed_data` 本机 NIST 快照端到端用例）。
+   - 未修改 `src/arspectwin/` 物理公式、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - REST：`GET /api/m1/simulator/{status,catalog}`、`POST /api/m1/simulator/run`、`POST /api/m1/simulator/runs/{run_id}/validate`、`GET /api/m1/simulator/runs/{run_id}/artifacts/{name}`，全部声明严格 Pydantic `response_model`。
+   - 自动发现 `configs/instruments/*.yaml` 中 `simulation_assumption_only=true` 且介质匹配的阵列仪器预设（默认 `generic_silicon_oes_v1`），支持界面覆盖全部仪器参数并在 `runs/m1-sim/<run_id>/` 留存版本化 `instrument-config.yaml` 与 `preview-config.yaml`。
+   - 薄复用 `build_m1_simulation_preview`、`write_m1_simulation_preview` 与 `validate_m1_simulation_preview_artifact`，返回权威逐线辐亮度、上能级布居、本征谱切片、探测器像素阶梯谱、网格收敛与通量审计、SHA-256 哈希及产物下载；前端不重算科学量。
+   - 缺本地公开原子快照时 `/status` 返回 200（`available=false` + 相对路径 `missing` 清单，无绝对主机路径），`/catalog` 与 `/run` 返回 409；显式标注 `simulation_assumption_only=true` 与 `EXP-AR-v1.0.0` 实验接口保留隔离。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 434 文件 0 问题、`tests/test_backend_*.py` 58 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 324.26 kB）。
+   - 定向回归（`test_engineering_configuration` / `test_web_launcher` / `test_unified_run` / `test_forward_pipeline` / `test_spectral_contract_v2` / `test_scan_acquisition`）：`109 passed in 5.92s`。
+   - CI 过滤验证（`tests/test_backend_m1_simulator.py -m "not local_processed_data"`）：`3 passed, 1 deselected in 2.69s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理模型、单位、容差或哈希体系变化；所有计算均委托既有 `build_m1_simulation_preview`，并继续强制 `simulation_assumption_only=true` 与 `T_exc ≠ T_e` 声明；真实实验接口 `EXP-AR-v1.0.0` 未被触动。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest（推送前需补跑）；未启动实时浏览器做页面视觉交互验收。
+   - 当前仅接入通用阵列光谱仪模板与 M1（NIST 玻尔兹曼模型）；M2（LXCat 碰撞–辐射模型）与用户真实仪器 YAML 尚未接入。
+   - 既有 13 个历史报告只读页的 `status.message` 仍透传底层异常中的绝对路径（未在本提交范围内改动）。
+6. **下一步建议**
+   - 启动 `arspec-web` 实看「M1 公开库模拟」页面渲染与交互；或录入您的真实仪器参数生成独立 `configs/instruments/<instrument>.yaml`。
+   - 推进阶段 B：基于本机已有的 LXCat Puech + NGFSRDW 公开截面接入 M2 约化 CR 模拟器。
+   - 推送本分支前跑一次 CI 等价全量测试。
+
+
+## 2026-12-06 阶段 B：M2 约化 CR（NIST + LXCat）与可配置仪器正演模拟器
+
+执行环境：Antigravity 本机；时间 2026-12-06 16:18:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：提取 `backend/m1_simulator.py` 的仪器预设发现与覆盖函数供共用；新增 `backend/m2_simulator.py`、`backend/routers/m2_simulator.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M2Simulator.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」组新增「M2 CR 公开库模拟」）。
+   - 测试：新增 `tests/test_backend_m2_simulator.py`（5 项用例：3 项 CI 无本地数据可跑用例 + 2 项 `@pytest.mark.local_reports`/`@pytest.mark.local_raw_data` 本机 `zero_onset`/`clipped_table` 双策略端到端用例）。
+   - 未修改 `src/arspectwin/` 物理公式、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - REST：`GET /api/m2/simulator/{status,catalog}`、`POST /api/m2/simulator/run`、`POST /api/m2/simulator/runs/{run_id}/validate`、`GET /api/m2/simulator/runs/{run_id}/artifacts/{name}`，全部声明严格 Pydantic `response_model`。
+   - 对接本机公开数据库：`reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml`（29 条 4p→4s 光学线）、`data/raw/nist_asd_ArI_nist_export_20260911.txt`（2 条 VUV 共振线）、`data/raw/lxcat_puech_ar_complete_20260911.txt`（14 基态激发）、`data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml`（34 逐级）与 `ar_i_4s_mixing_stage158_v0.2.0.yaml`（6 混合），加载前逐文件校验 SHA-256。
+   - 委托核心库 `maxwellian_reference` + `average_excitation_rate` + `average_excited_rate` + `assemble_temperature_node`（15 态 139 过程）+ `solve_population` + `atomic_cr_spectrum` + `simulate_general_spectrometer`，支持任意 $T_e \in [0.3, 15.0]\,\text{eV}$、$n_e$、$n_\mathrm{Ar}$、光程 $L$、$\beta_{1s4}$/$\beta_{1s2}$、`zero_onset`/`clipped_table` 与可配置仪器参数；未改写冻结 `select_rate_records`，不伪造 `origin="saved_fine"`。
+   - 每次运行落盘 `runs/m2-sim/<run_id>/` 并独立校验 manifest/NPZ/仪器配置哈希；缺文件或哈希不匹配时 `/status` 返回 200（`available=false` + 相对路径 `missing`），`/catalog` 与 `/run` 返回 409。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 436 文件 0 问题、`tests/test_backend_*.py` 63 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 346.45 kB）。
+   - CI 过滤验证（`tests/test_backend_m2_simulator.py -m "not local_reports and not local_raw_data"`）：`3 passed, 2 deselected in 1.89s`。
+   - L1 与工程配置回归（`test_l1_real_data` / `test_l1_coverage` / `test_engineering_configuration`）：`18 passed in 1.21s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理模型、单位、容差或哈希体系变化；全部积分、矩阵装配、稳态求解与仪器卷积均调用既有核，显式标注 Maxwellian $T_e$ 假设、34/40 逐级覆盖、光学薄近似与未人审 LXCat 限制；真实实验接口 `EXP-AR-v1.0.0` 保持隔离。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest；尚未启动实时浏览器人工检查 M1/M2 模拟页视觉渲染。
+   - 阶段 C（基于仪器参数的含噪模拟反演/曝光权衡 + 真实实验数据接口 `EXP-AR-v1.0.0` 只读就绪面板）尚未实施；用户真实仪器参数配置文件待提供。
+6. **下一步建议**
+   - 推进阶段 C：在工作台补齐「真实实验接口就绪与接收检查（`EXP-AR-v1.0.0`）」只读面板，以及基于选定仪器参数的含噪模拟反演/曝光权衡。
+   - 启动 `arspec-web` 实测 M1 + M2 CR 两个公开库模拟器页面。
+   - 待您的真实仪器参数就绪后生成版本化 `configs/instruments/<instrument>.yaml`；推送前跑一次 CI 等价全量测试。
+
+
+## 2026-12-06 阶段 C：M1 含噪模拟反演/Fisher 可辨识性与真实实验接口（EXP-AR-v1.0.0）只读面板
+
+执行环境：Antigravity 本机；时间 2026-12-06 17:43:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 后端：新增 `backend/m1_recovery_sim.py`、`backend/routers/m1_recovery_sim.py`、`backend/experiment_interface.py`、`backend/routers/experiment.py`；修改 `backend/main.py` 挂载路由。
+   - 前端：新增 `frontend/src/components/M1RecoverySim.tsx`、`frontend/src/components/ExperimentInterface.tsx`；更新 `frontend/src/types.ts`、`frontend/src/App.tsx`（在「合成与分析」新增「模拟反演与可辨识性」，在「接入与运维」新增「实验数据接口」）。
+   - 测试：新增 `tests/test_backend_m1_recovery_sim.py`（4 项用例，含 1 项 `@pytest.mark.local_processed_data` 本机 NIST 12 线实跑）与 `tests/test_backend_experiment_interface.py`（3 项用例）。
+   - 未修改 `src/arspectwin/` 物理公式、优化器、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - M1 含噪模拟反演与可辨识性（`GET /api/m1/recovery-sim/status`、`POST /api/m1/recovery-sim/run`）：复用 `simulate_general_spectrometer`（随机散粒/读出/ADC/饱和掩膜）、`GaussianLineInstrumentOperator`、`detector_count_fit_mask`、`detector_count_standard_deviation_counts`、`make_m1_log_expected_count_forward`、`fit_bounded_wls` 与 `fisher_diagnostics`；支持 3 参数反演或固定本征线宽 2 参数消融，返回恢复对照、Fisher 秩/条件数/$\sigma[\ln T_\mathrm{exc}]$、相关矩阵及不可用像素断线的观测/拟合曲线；非纯 Gaussian ILSF 输入直接 422 拒绝。
+   - 真实实验接口只读面板（`GET /api/experiment/status`、`POST /api/experiment/inspect-intake`）：只读展示 `EXP-AR-v1.0.0` 标定采集与预处理契约、`data/calibration/` 就绪态（当前无实测文件明确标为 `awaiting_experimental_data`）、6 类 SI 表结构及人机分离门禁，并提供限定仓库内相对路径的只读 `inspect_experiment_intake` 干跑校验。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 440 文件 0 问题、`tests/test_backend_*.py` 70 passed、`npm run lint` 0 error / 15 warnings 无新增、`npm run build` 成功，dist JS 370.47 kB）。
+   - CI 过滤验证（`test_backend_m1_recovery_sim.py` + `test_backend_experiment_interface.py -m "not local_processed_data"`）：`6 passed, 1 deselected in 2.35s`。
+   - 实验似然/仪器上下文/工程配置回归（`test_experimental_likelihood` / `test_experimental_instrument_context` / `test_engineering_configuration`）：`54 passed in 3.77s`。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无物理公式、噪声模型、优化容差或实验门禁变化；含噪反演与 Fisher 警告明确标为 `simulation_assumption_only` 仿真设计工具，不构成实测标定或实验验证；`EXP-AR-v1.0.0` 接口保持只读与隔离。
+5. **已知问题与未运行项**
+   - 尚未跑 15–25 分钟 CI 等价全量 pytest；尚未在实时浏览器中逐页检查阶段 A/B/C 新增的 4 个页面布局与交互。
+   - 用户实际仪器参数配置文件（`configs/instruments/<instrument>.yaml`）待提供；既有 13 个历史报告页 `status.message` 仍含异常绝对路径（P2 待收口）。
+6. **下一步建议**
+   - 启动 `arspec-web` 实测并浏览阶段 A/B/C 全部 4 个新页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、实验数据接口）。
+   - 录入您的实际仪器参数生成独立 `configs/instruments/<instrument>.yaml` 并验证。
+   - 若准备推送或合并分支，先执行一次 CI 等价全量 pytest。
+
+
+## 2026-12-06 阶段 A–C 浏览器实跑验收与长文本溢出修正
+
+执行环境：Antigravity 本机 + 内置浏览器（`http://127.0.0.1:8000`）；时间 2026-12-06 17:51:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 前端：`frontend/src/components/M1Simulator.tsx`、`M2Simulator.tsx`、`M1RecoverySim.tsx`（仅增补 `min-w-0`、`break-all` 与 `w-full table-fixed` 防止长标识符与相关矩阵表头横向溢出）。
+   - 未改动后端、计算库、测试或配置文件。
+2. **已实现的功能**
+   - 启动 `arspectwin.web --port 8000 --no-browser`，在浏览器中完成 4 个新页面（M1 公开库模拟、M2 CR 公开库模拟、模拟反演与可辨识性、实验数据接口）与 1 个历史 blocked 页面（M1 Demo Hub）的端到端点击与渲染核查，结束后关闭测试服务进程。
+   - 修正浏览器验收发现的两处横向文本溢出（长审查状态名 `provisional_machine_parsed_pending_human_review` 与 Fisher 相关矩阵参数列头）。
+3. **执行的命令与真实结果**
+   - 浏览器端到端实跑（`http://127.0.0.1:8000`，0 条控制台错误，0 条非预期网络错误）：
+     - M1 公开库模拟：`POST /api/m1/simulator/run` 200（`validated`、`converged`、90001 源网格点、峰值 `9174.0 / 65535`、0 饱和、总辐亮度 `4.410e-3`、12 线 + 10 上能级表、2 张 SVG 图、5 个产物下载链接），重验 `/validate` 200 通过。
+     - M2 CR 公开库模拟：`POST /api/m2/simulator/run` 200（139 过程、rank 15、相对残差 `3.35e-24`、峰值 `65535.0 / 65535` 含 20 饱和像素、15 态布居 + 29 线表、`1148.8109 nm` 标为波段外、2 张 SVG 图、4 个产物下载链接），重验 `/validate` 200 通过。
+     - 模拟反演与可辨识性：`POST /api/m1/recovery-sim/run` 200（`fitted`、20 次评估、rank 3/3、`σ[ln T_exc]=0.0530`、3 参数对照表与 3×3 相关矩阵、观测 vs 拟合 SVG 图）。
+     - 实验数据接口：`GET /api/experiment/status` 200（`EXP-AR-v1.0.0`、`awaiting_experimental_data`、0 个标定文件、6 类 SI 表与 4 条门禁）；干跑缺清单返回预期 409 且页面正常提示。
+     - 历史页 M1 Demo Hub：`GET /api/m1/demo/status` 200，blocked 面板布局正常。
+   - 修正溢出后 `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff` 通过、`mypy src backend` 440 文件 0 问题、`tests/test_backend_*.py` 70 passed、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。仅前端卡片与表格换行样式调整。
+5. **已知问题与未运行项**
+   - 修正后的两处 CSS 换行已通过重新构建与静态校验，未二次重启浏览器重拍截图。
+   - 推送本分支前仍需执行一次 15–25 分钟的 CI 等价全量 pytest。
+6. **下一步建议**
+   - 录入您的实际仪器参数表生成版本化 `configs/instruments/<instrument>.yaml`。
+   - 若准备推送或合并 `feat/m1-public-db-simulator`，先跑一次 CI 等价全量 pytest。
+
+
+## 2026-12-06 P2 可观测性收口与 CI 等价全量测试回归
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-06 18:26:00 +08:00。分支 `feat/m1-public-db-simulator`（P2 代码提交 `0ac5214`）。
+
+1. **实际修改的文件**
+   - 后端：`backend/runs.py`（新增 `sanitize_paths`、`format_service_error`，并将 `backup_runs` / `restore_runs` 返回的 `backup_file` / `target_dir` 统一转为仓库内 POSIX 相对路径）；同步更新覆盖 13 个历史只读 `/status` 端点的 10 个服务模块（`backend/m1_{demo_hub,research,exposure,prediction,recovery}.py`、`backend/m2_{retrieval,mechanism,mixing,nodes,saved}.py`）。
+   - 文档：新增 `docs/backend_error_codes.zh.md`（统一 HTTP 200/400/404/409/422/503 错误码表、`/status` 契约、`reason_code` 枚举及 O1 D6 自洽信任边界说明），并在 `docs/README.md` 登记。
+   - 测试：`tests/test_backend_hardening.py` 新增 2 项回归用例（校验全部 13 个历史 `/status` 端点无宿主机绝对路径泄露且提供 `missing` 清单；校验 `/api/runs/backup` 与 `/api/runs/restore` 仅返回仓库内相对路径）。
+   - 本记录：`tasks/todo.md`。
+   - 未修改 `src/arspectwin/` 计算内核、物理模型、容差、哈希契约或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - 全部 13 个历史只读页 `/status` 端点在缺本地报告进入 blocked 态时，不再向前端透传宿主机绝对路径（`C:\...` 等），统一改为脱敏后的摘要与结构化 `missing` 仓库内相对路径清单。
+   - `/api/runs/backup` 与 `/api/runs/restore` 返回路径改为仓库内相对 POSIX 路径，消除宿主机绝对路径泄露。
+   - 补齐后端统一错误码与诊断字段契约文档 `docs/backend_error_codes.zh.md`。
+3. **执行的命令与真实结果**
+   - 工程门禁 `.venv\Scripts\python.exe -m arspectwin.verify`（针对 `0ac5214`）：退出码 0（`ruff check .` 通过；`mypy src backend` 440 个源文件 0 问题；`pytest tests/test_backend_*.py` `72 passed, 1 warning in 10.56s`，含新增 2 项 P2 用例及本机数据模拟用例；`npm run lint` 0 error / 15 warnings across 28 files；`npm run build` 成功，dist JS `370.61 kB` / gzip `93.91 kB`）。
+   - CI 等价全量 pytest（首跑，终端继承了宿主机 `HTTP_PROXY=http://127.0.0.1:53259` 且未设 `NO_PROXY`）：`pytest -q -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"` → `61 failed, 3229 passed, 37 skipped, 338 deselected, 6 warnings in 1331.47s (0:22:11)`。61 项失败全部集中在 22 个访问 `http://127.0.0.1:<port>` 的 `urllib` 本地回环 HTTP 测试（被宿主机代理返回 `HTTP 400 Bad Request`），其余 3229 项全部通过。
+   - 清空代理环境变量（`HTTP_PROXY=""`、`HTTPS_PROXY=""`、`NO_PROXY="127.0.0.1,localhost"`）后重跑全部 22 个受影响的回环 HTTP 测试文件（`test_configured_{integration,web}.py`、`test_m1_{demo_hub,exposure_browser,factorial_overview,native_job_browser,native_status_runtime,platform,prediction_browser,recovery_platform,recovery_results_browser,research_overview,scenario_browser,session_archive}.py`、`test_m2_{node_comparison,parallel_runtime,pixel_residuals,platform,retrieval_history,retrieval_runtime,saved_comparison,saved_inversion}.py`）：`263 passed in 102.87s (0:01:42)`，原 61 项失败全部通过（0 failed，未复现 `WinError 10053`）。
+   - `git diff --check`：退出码 0。
+4. **对科学计算的影响**
+   - 无。仅收敛后端 `/status` 与备份恢复响应的路径脱敏、结构化缺失清单与错误码文档；物理计算、数值容差、哈希校验及 `EXP-AR-v1.0.0` 真实实验接口未变动。
+5. **已知问题与未运行项**
+   - CI 等价全量 3327 条选中测试在本机分两步完成（首跑 3229 条非回环用例通过 + 清空 `HTTP_PROXY` 后 22 个回环测试文件 263/263 全通过），尚未在无代理环境下一次性重跑整套 22 分钟单次全绿，也未在 Linux / GitHub Actions runner 实测。
+   - 37 条 `skipped` 为未分发 source-bound 本地数据集/模型或非提权 Windows 无法建符号链接；338 条 `deselected` 为 marker 过滤的本地数据 / `requires_pwsh` / `requires_prepared_venv` 用例。
+   - 尚未录入用户真实仪器参数生成独立 `configs/instruments/<instrument>.yaml`；尚未将分支 `feat/m1-public-db-simulator` 推送远端或合并至 `main`。
+6. **下一步建议**
+   - 由用户确认是否合并/推送 `feat/m1-public-db-simulator`（当前 6 个本地提交，未推送）或在 Linux CI 跑一次完整工作流。
+   - 录入您的真实仪器参数表（波段、像素数、色散、ILSF、读出噪声、满井、量子效率与响应曲线）生成版本化 `configs/instruments/<instrument>.yaml`，用于 M1/M2 正演与模拟反演。
+   - 待后续真实 Ar 实验光谱与标定文件就绪后，按 `EXP-AR-v1.0.0` 放入 `data/calibration/` 并通过「实验数据接口」面板校验接入。
+
+
+## 2026-12-06 GitHub 仓库规范整理与推送合并准备
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-06 18:57:00 +08:00。分支 `feat/m1-public-db-simulator`。
+
+1. **实际修改的文件**
+   - 文档与治理入口：`README.md`、`CHANGELOG.md`、`TASKS.md`、`AGENTS.md`、`docs/project_status.zh.md`、`docs/project_status.en.md`、`tasks/todo.md`。
+   - 未修改 `.gitattributes`、`.gitignore`、`.github/workflows/ci.yml`、`src/arspectwin/`、`backend/`、`frontend/`、`configs/` 或 `experiment/` 真实实验数据接口。
+2. **已实现的功能**
+   - 按仓库规范对齐 GitHub 门面文档与治理记录：`README.md` 更新 18 组后端路由、4 个新工作台页面（公开库 M1/M2 模拟、含噪模拟反演/Fisher、`EXP-AR-v1.0.0` 实验接口只读面板）及错误码索引链接；`CHANGELOG.md` 的 `[Unreleased]` 补齐本批 Added/Fixed；`docs/project_status.{zh,en}.md` 中英成对追加 2026-12-06 状态；`TASKS.md` 追加 B18/B19；`AGENTS.md` §12 补充公开库模拟与 P2 可观测性约束；明确保持真实仪器配置与实测数据暂不接入、保留 `EXP-AR-v1.0.0` 接口。
+   - 保持全部既有行尾策略不漂移（`README.md` 与 `docs/project_status.{zh,en}.md` 维持纯 CRLF，其余 4 份维持纯 LF）。
+3. **执行的命令与真实结果**
+   - 行尾字节与 Markdown 相对链接核查：6 份修改文件 CRLF/LF 零混杂；`docs/README.md` 0 缺链；`README.md` 与 `docs/project_status.{zh,en}.md` 仅余已文档化的本地 `reports/` 历史产物链接，无新增死链。
+   - `git -c core.whitespace=cr-at-eol diff --check`：退出码 0。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 440 文件 0 问题、`pytest tests/test_backend_*.py` `72 passed, 1 warning in 7.64s`、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）。
+   - `.venv\Scripts\python.exe -m pytest tests/test_engineering_configuration.py -q`：`4 passed in 0.39s`。
+4. **对科学计算的影响**
+   - 无。仅整理文档与仓库入口说明；物理公式、数值算法、容差、哈希契约及 `EXP-AR-v1.0.0` 真实实验接口未变动。
+5. **已知问题与未运行项**
+   - 即将按用户指令推送 `feat/m1-public-db-simulator`、创建 PR 并合并至 `main`（本批未另开独立第二智能体只读审查会话，PR 正文如实标注）。
+   - Linux GitHub Actions CI 将在 PR 与 `main` 推送后自动执行，合并瞬间尚未等待其 15–20 分钟远端跑完。
+6. **下一步建议**
+   - 关注 GitHub Actions 对本次 `main` 推送的 Linux CI 结果（`quality` 3.12/3.13 + `frontend`）。
+   - 后续按需录入真实光谱仪参数至 `configs/instruments/<instrument>.yaml`，并在实测与标定文件就绪后通过既有 `EXP-AR-v1.0.0` 接口接入。

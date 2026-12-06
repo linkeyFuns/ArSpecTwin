@@ -22,6 +22,7 @@ rg -l "光学厚度" docs/*.zh.md
 | 4 | [PHYSICS_MODELS.md](./PHYSICS_MODELS.md) | 物理模型、公式与适用条件 |
 | 5 | [ROADMAP.md](./ROADMAP.md) · [VALIDATION.md](./VALIDATION.md) | 路线与验证口径 |
 | 6 | [ADD_A_HOST.md](./ADD_A_HOST.md) | 换一台机器接管开发 |
+| 7 | [backend_error_codes.zh.md](./backend_error_codes.zh.md) | 全栈后端 HTTP 状态码、`/status` 缺失清单与校验边界 |
 
 角色相关：
 

@@ -1,0 +1,36 @@
+# 全栈后端状态码与可观测性约定
+
+更新：2026-12-06（暂无对应 `.en.md` 版本）
+
+本说明统一记录 ArSpecTwin 全栈后端（`backend/`）的 HTTP 状态码语义、`/status` 缺失清单字段、路径脱敏规则与产物校验边界。
+
+## 1. HTTP 状态码语义表
+
+| HTTP 状态码 | 适用场景 | 典型端点 | 约定 |
+|---|---|---|---|
+| `200 OK` | 正常返回、健康检查、以及**资源可用性探针** | `GET /api/health`、全部 `GET /api/.../status`、正常计算/查询端点 | 缺本地科研产物或公开数据库时，`/status` **必须返回 200** 且 `available=false`，绝不伪造 `available=true` |
+| `400 Bad Request` | 门户启动请求的未知门户名或缺少必填 CLI 参数 | `POST /api/portals/{name}/launch` | 仅用于白名单外门户名或 CLI 参数构造失败（如以 `-` 开头的 flag 注入、负整数） |
+| `404 Not Found` | 未知路由、未知已保存报告种类、未知产物文件名或不存在的 `run_id` 目录 | `GET /api/m2/saved/{kind}/*`、`GET /api/m{1,2}/simulator/runs/{run_id}/artifacts/{name}`、`POST /api/m{1,2}/simulator/runs/{run_id}/validate` | 仅白名单内的产物文件名可下载，目录外或未登记名称一律 404 |
+| `409 Conflict` | **本地数据/产物边界阻塞**或产物哈希校验失败 | 全部 13 个历史只读页的 `catalog/metadata/views/download`、`/api/m{1,2}/simulator/{catalog,run}`、`/api/m1/recovery-sim/run`、`/api/experiment/inspect-intake`（清单或数据根缺失）、篡改后 `/validate` | 表示当前机器缺少必需本地产物、或产物自检失败；绝不返回零数组或空曲线冒充数据 |
+| `422 Unprocessable Entity` | 请求体 Pydantic 校验失败、参数越界、非法 `run_id`、路径穿越、模型前提不满足、门户子进程启动失败 | `POST /api/run/*`、`POST /api/m{1,2}/simulator/*`、`POST /api/m1/recovery-sim/run`、`POST /api/experiment/inspect-intake`、`POST /api/portals/{name}/launch` | 例如 `run_id` 非 12 位十六进制、`../` 路径穿越、显示波段超出仪器覆盖、非纯 Gaussian ILSF 传入解析算子 |
+| `503 Service Unavailable` | 前端静态构建缺失或半成品（缺 `frontend/dist/index.html` 或 `assets/`） | `GET /`（生产托管模式） | 不在启动时崩溃，返回 `{"status": "frontend_not_built", "message": ...}` |
+
+## 2. `/status` 可观测性载荷约定
+
+全部 13 个历史报告只读页及新增公开库模拟器（`m1/simulator`、`m2/simulator`、`m1/recovery-sim`）的 `GET .../status` 统一遵守以下规则：
+
+- `available: bool`：仅当必需本地产物或公开数据库全部存在且校验通过时为 `true`。
+- `message: str | None`：可用时为 `null`；阻塞时给出脱敏后的错误说明。
+- `missing: list[str]`：可用时为 `[]`；因缺失本地文件/目录阻塞时，以**仓库相对 POSIX 路径**列出缺失项（例如 `reports/m1_exposure_jobs_20261007_v0.1.0/exposure-jobs.manifest.json`），便于跨机排查。
+- **相对路径硬约束**：`config`、`reports_root`、`missing`、`message` 以及 `run` 服务的 `archive`/`receipt`/`restored` 均只输出仓库相对路径（经 `backend.runs.display_path` / `sanitize_paths` 处理），**不得回显本机绝对路径**（如 `C:\Users\...`）。
+
+## 3. 常见 `reason_code` 与边界说明
+
+- `run_id_invalid` / `run_path_invalid`：`run_id` 非 `execute` 签发的 12 位小写十六进制，或解析路径逃逸 `runs/`（含 Windows 目录联接 junction）。
+- `run_config_hash_mismatch` / `run_result_invalid`：D6 合成运行配置哈希不匹配或输出数组未通过语义契约重算。
+- `reports_root_missing`：运行规格指定的 `reports_root` 不存在。
+- `tau_derivation_requires_calibrated_density`：真实光学厚度 $\tau$ 推导保持显式阻塞，直到提供经审核的标定数密度与截面。
+
+### D6 产物校验的信任边界（O1）
+
+`validate_run_artifact`（以及 M1/M2 模拟产物的独立 `/validate`）校验包内 `manifest`、`receipt`、配置快照与 NPZ 数值数组的**内部自洽性与意外损坏/单文件篡改**；该机制不包含外部非对称密码签名，因此**不抗有意同时全量重写整包 manifest、receipt 与数组文件的恶意伪造**。科研发布或跨机构交接仍须依赖独立留存的顶层哈希与人工复核。

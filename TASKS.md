@@ -53,6 +53,8 @@
 | B15 | D4：L4 通用扫描采集与回放 | 已完成（2026-12-03，`feat/d4-scan-acquisition`；scan/time-bin/trigger/repeat 契约、合成回放、channel/sample 兼容层，真实硬件缺标定 blocked，25 个验收测试通过） |
 | B16 | D5：L5 有界拟合与 multistart 适配 | 已完成（2026-12-03，`feat/d5-bounded-fit`；参数边界/评估预算/失败尝试保留、WLS 与 multistart 适配、实验 debug/审批/协方差/预算门禁，67 个验收测试通过） |
 | B17 | D6：统一 RunSpec、便携恢复与总门禁 | 已完成（2026-12-03，`feat/d6-unified-run`；23 个定向测试、Ruff、400 文件 mypy、CLI 冒烟通过；CI 等价全量 3169 passed / 37 skipped / 334 deselected / 0 failed） |
+| B18 | 全栈工作台 0.2.0 与复审收口 | 已完成（2026-12-05/06，`main`；FastAPI + React 19 单端口离线工作台，13 个历史只读页 + 31 遗留门户统一管理，四轮复审 Critical 0 / Required 0） |
+| B19 | 公开库模拟系统（阶段 A–C）与 P2 可观测性收口 | 已完成（2026-12-06；新增 M1 公开库模拟、M2 CR 公开库模拟、M1 含噪反演/Fisher 诊断、`EXP-AR-v1.0.0` 实验接口只读面板、13 个历史 `/status` 与备份路径脱敏及 `docs/backend_error_codes.zh.md`；真实仪器 YAML 与实测数据按计划暂不接入，保留接口） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）
 

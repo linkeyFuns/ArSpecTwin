@@ -1,6 +1,16 @@
 # ArSpecTwin current project description and progress
 
-Updated 2026-12-05, Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
+Updated 2026-12-06, Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
+
+## 2026-12-06 public-database simulator, preserved experimental interface & observability closure
+
+Keeping `src/arspectwin/` physics formulas, tolerances, hash contracts, and the `EXP-AR-v1.0.0` experimental interface unchanged, this stage builds out the public-database simulation workbench on configurable generic instrument templates and completes P2 observability hardening:
+
+- **Public-database forward & noisy recovery pages (3 new tabs)**: M1 public-DB simulator (local NIST ASD Ar I 12-line snapshot + configurable generic spectrometer presets), M2 reduced-CR public-DB simulator (local NIST + LXCat Puech + NGFSRDW v0.2.0 with per-file SHA-256 verification, 15-state / 139-process solver, `zero_onset`/`clipped_table`), and M1 noisy recovery & Fisher identifiability diagnostics (3-parameter fit, fixed-width 2-parameter ablation, Fisher rank/condition number/correlation matrix, null-broken curves on masked pixels).
+- **Preserved experimental interface (1 read-only tab)**: read-only `EXP-AR-v1.0.0` panel (`GET /api/experiment/status`, `POST /api/experiment/inspect-intake`) showing calibration/preprocessing contracts and `data/calibration/` readiness. Real instrument parameters and measured spectra are intentionally deferred for now; interfaces stay isolated (`awaiting_experimental_data`).
+- **P2 observability closure**: all 13 legacy read-only `/status` endpoints and `/api/runs/{backup,restore}` sanitize host absolute paths and return repo-relative POSIX `missing` lists; unified error codes are documented in [backend_error_codes.zh.md](backend_error_codes.zh.md).
+- **Verification**: `arspectwin.verify` passed (`ruff`, `mypy src backend` 440 files, `pytest tests/test_backend_*.py` `72 passed`, `npm run lint` 0 errors / 15 warnings, `npm run build`); local CI-equivalent suite passed `3229` non-loopback tests on the initial run (61 loopback `urllib` HTTP tests hit host `HTTP_PROXY` returning HTTP 400) and `263 passed / 0 failed` across all 22 loopback HTTP test files after clearing `HTTP_PROXY` and setting `NO_PROXY`; browser E2E check across all 4 new tabs and 1 legacy blocked tab reported 0 console errors.
+- **Limits unchanged**: all simulator outputs carry `simulation_assumption_only` provenance and do not constitute spectrometer calibration or experimental validation.
 
 ## 2026-12-05 unified workbench (0.2.0)
 
