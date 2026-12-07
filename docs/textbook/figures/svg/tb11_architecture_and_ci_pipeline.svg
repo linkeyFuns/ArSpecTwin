@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="343.927559pt" height="197.352pt" viewBox="0 0 343.927559 197.352" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-08T04:29:26.852382</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 197.352 
+L 343.927559 197.352 
+L 343.927559 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15.438189 62.0856 
+L 150.544488 62.0856 
+Q 155.487402 62.0856 155.487402 59.34132 
+L 155.487402 30.069 
+Q 155.487402 27.32472 150.544488 27.32472 
+L 15.438189 27.32472 
+Q 10.495276 27.32472 10.495276 30.069 
+L 10.495276 59.34132 
+Q 10.495276 62.0856 15.438189 62.0856 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 15.438189 111.48264 
+L 150.544488 111.48264 
+Q 155.487402 111.48264 155.487402 108.73836 
+L 155.487402 77.63652 
+Q 155.487402 74.89224 150.544488 74.89224 
+L 15.438189 74.89224 
+Q 10.495276 74.89224 10.495276 77.63652 
+L 10.495276 108.73836 
+Q 10.495276 111.48264 15.438189 111.48264 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 15.438189 173.68632 
+L 150.544488 173.68632 
+Q 155.487402 173.68632 155.487402 170.94204 
+L 155.487402 128.86308 
+Q 155.487402 126.1188 150.544488 126.1188 
+L 15.438189 126.1188 
+Q 10.495276 126.1188 10.495276 128.86308 
+L 10.495276 170.94204 
+Q 10.495276 173.68632 15.438189 173.68632 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #fbf6f3; stroke: #a75425; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 173.611417 58.42656 
+L 328.48937 58.42656 
+Q 333.432283 58.42656 333.432283 55.68228 
+L 333.432283 30.069 
+Q 333.432283 27.32472 328.48937 27.32472 
+L 173.611417 27.32472 
+Q 168.668504 27.32472 168.668504 30.069 
+L 168.668504 55.68228 
+Q 168.668504 58.42656 173.611417 58.42656 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #f3f6f8; stroke: #686868; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 173.611417 115.14168 
+L 246.10748 115.14168 
+Q 251.050394 115.14168 251.050394 112.3974 
+L 251.050394 72.14796 
+Q 251.050394 69.40368 246.10748 69.40368 
+L 173.611417 69.40368 
+Q 168.668504 69.40368 168.668504 72.14796 
+L 168.668504 112.3974 
+Q 168.668504 115.14168 173.611417 115.14168 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 255.993307 115.14168 
+L 328.48937 115.14168 
+Q 333.432283 115.14168 333.432283 112.3974 
+L 333.432283 72.14796 
+Q 333.432283 69.40368 328.48937 69.40368 
+L 255.993307 69.40368 
+Q 251.050394 69.40368 251.050394 72.14796 
+L 251.050394 112.3974 
+Q 251.050394 115.14168 255.993307 115.14168 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 173.611417 173.68632 
+L 328.48937 173.68632 
+Q 333.432283 173.68632 333.432283 170.94204 
+L 333.432283 132.52212 
+Q 333.432283 129.77784 328.48937 129.77784 
+L 173.611417 129.77784 
+Q 168.668504 129.77784 168.668504 132.52212 
+L 168.668504 170.94204 
+Q 168.668504 173.68632 173.611417 173.68632 
+z
+" clip-path="url(#p96814c7f90)" style="fill: #fbf6f3; stroke-dasharray: 2.775,1.2; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8.6px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #275d7f" x="82.991339" y="18.17712" transform="rotate(-0 82.991339 18.17712)">离线全栈薄适配架构</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(44.816714 42.183613)">前端 React + TS + Vite</text>
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(42.051464 52.274582)">离线零 CDN · 禁二次聚合</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(46.700526 90.645081)">后端 FastAPI 薄适配层</text>
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(38.855901 100.736049)">显式 cast · 缺数据 200/409</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(43.321753 142.304173)">核心数值库 (&lt;40 核模块)</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(27.726714 151.899435)">atomic / kinetics / spectra / infer</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(31.529651 161.957306)">Pydantic 磁盘 + Dataclass 内存</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 82.991339 64.083511 
+Q 82.991339 68.489071 82.991339 71.870064 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 84.971339 67.820064 
+L 82.991339 71.870064 
+L 81.011339 67.820064 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 82.991339 113.480104 
+Q 82.991339 118.798169 82.991339 123.091667 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 84.971339 119.041667 
+L 82.991339 123.091667 
+L 81.011339 119.041667 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.6px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #a75425" x="251.050394" y="18.17712" transform="rotate(-0 251.050394 18.17712)">GitHub Actions 洁净室 CI 门禁</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(186.861402 39.963115)">触发：PR 全量 / push main (忽略 docs)</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(210.507175 50.361009)">并发取消 + 手动 full 清单</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(190.784449 79.413325)">Job: quality</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(187.262574 89.165473)">Py 3.12 / 3.13</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(190.050543 99.143481)">ruff + mypy</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(191.54023 109.049301)">过滤 pytest</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(269.97751 80.300356)">Job: frontend</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(277.805479 90.10391)">Node 22</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(266.902979 99.1227)">npm ci + oxlint</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(276.682745 109.793051)">vite build</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(214.631831 144.23631)">CI 配置自守护单元测试</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(201.013698 154.224846)">BaseLoader 防 YAML 'on' 陷阱</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(204.287464 163.78017)">本地等价门禁：arspec-verify</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 209.859449 60.428491 
+Q 209.859449 63.914703 209.859449 66.376349 
+" style="fill: none; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 211.839449 62.326349 
+L 209.859449 66.376349 
+L 207.879449 62.326349 
+z
+" style="fill: #a75425; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 292.241339 60.428491 
+Q 292.241339 63.914703 292.241339 66.376349 
+" style="fill: none; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 294.221339 62.326349 
+L 292.241339 66.376349 
+L 290.261339 62.326349 
+z
+" style="fill: #a75425; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 211.095579 116.71035 
+Q 215.624546 122.457685 219.519371 127.400283 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 218.567851 122.993753 
+L 219.519371 127.400283 
+L 215.457505 125.444742 
+z
+" style="fill: #a75425; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 291.005208 116.71035 
+Q 286.476241 122.457685 282.581417 127.400283 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 286.643283 125.444742 
+L 282.581417 127.400283 
+L 283.532937 122.993753 
+z
+" style="fill: #a75425; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p96814c7f90">
+   <rect x="7.2" y="7.2" width="329.527559" height="182.952"/>
+  </clipPath>
+ </defs>
+</svg>
