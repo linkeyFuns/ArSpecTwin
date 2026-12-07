@@ -65,10 +65,17 @@ export function Nodes() {
 
   useEffect(() => {
     if (!available) return
-    setView(null)
+    let cancelled = false
     void read<NodeView>(`/api/m2/nodes/views/${temperature}/${policy}`)
-      .then(setView)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setView(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [available, policy, read, temperature])
 
   if (available === false) {

@@ -49,18 +49,32 @@ export function Prediction() {
 
   useEffect(() => {
     if (!available || !modelId) return
-    setView(null)
+    let cancelled = false
     void read<PredictionView>(`/api/m1/prediction/views/${index}/${encodeURIComponent(modelId)}`)
-      .then(setView)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setView(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [available, index, modelId, read])
 
   useEffect(() => {
     if (!available) return
-    setSpectrum(null)
+    let cancelled = false
     void read<PredictionSpectrum>(`/api/m1/prediction/spectra/${index}`)
-      .then(setSpectrum)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setSpectrum(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [available, index, read])
 
   if (available === false) {

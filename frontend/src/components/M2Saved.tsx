@@ -81,27 +81,43 @@ export function M2Saved({ kind, title }: { kind: string; title: string }) {
   }, [])
 
   useEffect(() => {
-    setAvailable(null)
-    setMetadata(null)
-    setView(null)
-    setError(null)
+    let cancelled = false
     void (async () => {
       const state = await read<{ available: boolean; message: string | null }>(
         `/api/m2/saved/${kind}/status`,
       )
+      if (cancelled) return
       setAvailable(state.available)
       setMessage(state.message)
-      if (!state.available) return
-      setMetadata(await read<Metadata>(`/api/m2/saved/${kind}/metadata`))
-    })().catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      setError(null)
+      if (!state.available) {
+        setMetadata(null)
+        setView(null)
+        return
+      }
+      const meta = await read<Metadata>(`/api/m2/saved/${kind}/metadata`)
+      if (!cancelled) setMetadata(meta)
+    })().catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [kind, read])
 
   useEffect(() => {
     if (!metadata?.supports_views) return
-    setView(null)
+    let cancelled = false
     void read<Record<string, unknown>>(`/api/m2/saved/${kind}/views/${policy}`)
-      .then(setView)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setView(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [kind, metadata?.supports_views, policy, read])
 
   if (available === false) {

@@ -31,10 +31,17 @@ export function M1Recovery() {
 
   useEffect(() => {
     if (!key || !available) return
-    setView(null)
+    let cancelled = false
     void read<RecoveryViewM1>(`/api/m1/recovery/views/${encodeURIComponent(key)}`)
-      .then(setView)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setView(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [available, key, read])
 
   if (available === false) {
