@@ -8,12 +8,13 @@
 
 | 顺序 | 文档 | 说明 |
 |---|---|---|
-| 1 | [MANUAL.zh.md](./MANUAL.zh.md) · [English](./MANUAL.en.md) | **项目完整说明书**（以 F1–F6 六幅 16:9 图为骨架，推荐首选） |
-| 2 | [16:9 项目说明图集](./assets/project_overview_16x9_20261206/README.md) | F1–F6 中英文对照高清 PNG / 可编辑 SVG / PDF |
-| 3 | [PROJECT.md](./PROJECT.md) | 项目目标与边界 |
-| 4 | [PHYSICS_MODELS.md](./PHYSICS_MODELS.md) · [PHYSICS_AUDIT.md](./PHYSICS_AUDIT.md) | 物理方程、单位、适用条件与 L0–L6 物理审查 |
-| 5 | [launch_scripts.zh.md](./launch_scripts.zh.md) | 全部启动入口与环境前置清单 |
-| 6 | [ADD_A_HOST.md](./ADD_A_HOST.md) | 换一台机器接管开发 |
+| 1 | [MANUAL.zh.md](./MANUAL.zh.md) · [English](./MANUAL.en.md) | **项目说明书（速览版）**（以 F1–F6 六幅 16:9 图为骨架，20–30 分钟看懂全貌） |
+| 2 | [guide/README.md](./guide/README.md) | **系统实践指南（4 篇 10 章 + 2 附录）**（物理推导、仪器孪生、反演/Fisher、工作台与二次开发权威参考） |
+| 3 | [16:9 项目说明图集](./assets/project_overview_16x9_20261206/README.md) | F1–F6 中英文对照高清 PNG / 可编辑 SVG / PDF |
+| 4 | [PROJECT.md](./PROJECT.md) | 项目目标与边界 |
+| 5 | [PHYSICS_MODELS.md](./PHYSICS_MODELS.md) · [PHYSICS_AUDIT.md](./PHYSICS_AUDIT.md) | 物理方程、单位、适用条件与 L0–L6 物理审查 |
+| 6 | [launch_scripts.zh.md](./launch_scripts.zh.md) | 全部启动入口与环境前置清单 |
+| 7 | [ADD_A_HOST.md](./ADD_A_HOST.md) | 换一台机器接管开发 |
 
 ## 2. 给 Agent 看（接管与协作必读）
 
@@ -32,6 +33,7 @@
 | 分区 | 位置 | 内容 |
 |---|---|---|
 | 核心顶层文档 | `docs/*.md`（仅 23 份核心常青文档） | `MANUAL.*`、`ARCHITECTURE.*`、`PHYSICS_*`、`project_status.*` 等 |
+| 系统实践指南 | [guide/](./guide/README.md)（13 份分章文档） | 4 篇 10 章 + 2 附录的完整技术指南与参考专著 |
 | M1 专题说明 | `docs/m1/`（287 份 `m1_*`） | M1 窄波段正演、曝光、反演、消融与演示专题 |
 | M2 专题说明 | `docs/m2/`（222 份 `m2_*`） | M2 约化 CR、截面、温度库、残差与机制诊断专题 |
 | 阶段笔记与审计 | `docs/notes/`（86 份） | 历史说明书、基线报告、配置/迁移/环境专题说明 |
