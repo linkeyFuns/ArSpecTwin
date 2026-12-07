@@ -1584,3 +1584,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 即将提交、推送并合并至 `main`，由 GitHub Actions `frontend` job 复验。
 6. **下一步建议**
    - 后续按需推进科研主线开发。
+
+
+## 2026-12-07 扩展编写《ArSpecTwin 实践指南》（4 篇 10 章 + 2 附录）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-07 17:58:00 +08:00。分支 `docs/user-guide`（基于 `main` `df96ef0`）。
+
+1. **实际修改的文件**
+   - 新增 `docs/guide/`（共 13 份中文分章文档）：`README.md`、`ch01_introduction.md`–`ch10_architecture_and_extension.md`、`appendix_a_formulas_and_units.md`、`appendix_b_troubleshooting_and_glossary.md`。
+   - 更新：`README.md`（维持 CRLF）、`docs/README.md`、`docs/MANUAL.zh.md`、`tasks/todo.md`。
+   - 未修改 `src/arspectwin/`、`backend/`、`frontend/`、测试或物理公式。
+2. **已实现的功能**
+   - 在 `docs/MANUAL.zh.md` 速览说明书之上，扩展完成方案 A 全套 4 篇 10 章 + 2 附录的中文系统实践指南：覆盖物理基础与三条正演链、通用光谱仪数字孪生、计数域有界反演与 Fisher 可辨识性、离线工作台与 CLI/Python API 实用参考、可追溯防静默错误工程实践与二次开发准入规范（减少教学/实验课占比，聚焦原理、边界与工程实践，无虚构算例或文献）。
+   - 复用 F1–F6 永久 16:9 架构图并严格对齐仓库真实源码路径与 `docs/PHYSICS_MODELS.md`。
+3. **执行的命令与真实结果**
+   - 链接与行尾审计：覆盖 16 个文件共 120+ 条本地相对链接，0 死链、行尾零混杂。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff` 0 错、`mypy src backend` 442 文件 0 问题、`pytest tests/test_backend_*.py` 77 passed、`npm run lint` 0 error / 0 warning、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。纯文档扩展；物理模型、数值容差与哈希契约不变。
+5. **已知问题与未运行项**
+   - 即将提交、推送并开 PR 合并至 `main`；本次仅提供中文完整版（术语附英文）。
+6. **下一步建议**
+   - 可随时按需增补英文版指南或随层次 2（Ar II / 压致与斯塔克展宽 / 连续谱）进展同步扩写第 3 章与附录 A。

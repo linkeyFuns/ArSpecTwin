@@ -1,0 +1,44 @@
+# 第 7 章｜离线全栈工作台功能参考
+
+> [← 上一章：Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) · [返回总目录](./README.md) · [下一章：CLI 与 Python API 自动化指南 →](./ch08_cli_and_python_api.md)
+
+## 7.1 启动与离线运行架构
+
+ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 + React/TypeScript/Vite 前端，零外部 CDN）：
+
+```powershell
+# 一键启动（缺 node_modules 或 frontend/dist 时自动安装并构建）
+.\Start-ArSpecTwin-Fullstack.ps1
+
+# 等价模块入口（默认监听 127.0.0.1:8000）
+.venv\Scripts\python.exe -m arspectwin.web --port 8000
+```
+
+所有页面均采用**状态先检**模式：缺本地原始数据库或历史报告产物时，`/status` 返回 `200` 与 `available = false`（附脱敏相对路径缺失清单），页面明确显示 blocked 提示，不返回零数组或空曲线。
+
+## 7.2 工作台四分组功能速查
+
+| 导航分组 | 页面名称 | 后端路由前缀 | 依赖与核心功能 |
+|---|---|---|---|
+| **合成与分析** | Ar I 全光谱模拟 | `/api/broadband/ar-i/*` | 依赖 `data/raw` NIST 导出；200–1100 nm 332 线，支持 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L, T_{\mathrm{g}}, \gamma_{\mathrm{L}}$、波段预设、含噪模拟、像素/谱线 CSV 导出与独立 `/validate` |
+| | M1 公开库模拟 | `/api/m1/simulator/*` | 依赖 `data/processed` 原子快照；12 线玻尔兹曼正演、通用光谱仪参数覆盖、产物下载与 `/validate` |
+| | M2 CR 公开库模拟 | `/api/m2/simulator/*` | 依赖 `data/raw` NIST + Puech + NGFSRDW；15 态 139 过程 CR 正演、两类阈值政策、29 线与 15 态表及 `/validate` |
+| | 模拟反演与可辨识性 | `/api/m1/recovery-sim/*` | 依赖 `data/processed` 原子快照；含噪计数模拟 → 有界 WLS 3 参数/固定线宽 2 参数反演 → Fisher 秩/条件数/$\sigma[\ln T_{\mathrm{exc}}]$ 与相关矩阵 |
+| | 正演预览 / 合成运行 / 谱线拟合 | `/api/forward/*`, `/api/runs/*`, `/api/fit/*` | 无外部数据依赖；D6 合成运行、扫描热力图与单线有界拟合 |
+| **M1** | Demo Hub / 研究总览 / 曝光 / 冻结预测 / 恢复结果 | `/api/m1/{demo,research,exposure,prediction,recovery}/*` | 依赖 `reports/` 对应历史 M1 产物；纯只读诊断浏览，不提供重算或单行推理 |
+| **M2** | 检索 / 机制 / 混合 / 节点 / 五温度比较 / 反演 / 节点对比 / 像素残差 | `/api/m2/{retrieval,mechanism,mixing,nodes,saved}/*` | 依赖 `reports/` 对应历史 M2 产物；只读浏览残差、供体账本、4s 混合干预与留出检索 |
+| **接入与运维** | 实验数据接口（`EXP-AR`） | `/api/experiment/*` | 展示 `EXP-AR-v1.0.0` 六类 SI 标定契约、`data/calibration/` 就绪态与只读干跑校验 `inspect-intake` |
+| | 接入总览与遗留门户 | `/api/portals/*` | 统一发现并白名单无 shell 启动 `workflows/serve_*.py` 遗留门户，支持 loopback iframe 嵌入 |
+| | 产物验证与便携备份 | `/api/runs/{validate,backup,restore}` | 校验运行产物哈希，导出/恢复便携备份包（仅返回仓库相对路径） |
+
+## 7.3 公开库模拟器的关键参数与产物说明
+
+使用「Ar I 全光谱模拟」「M1 公开库模拟」「M2 CR 公开库模拟」时，需重点关注三类控制项：
+
+1. **物理输入模式**：宽波段支持 `boltzmann_neutral_gas`（给定 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L$ 经 $Z_{\mathrm{trunc}}$ 推导柱密度）与 `boltzmann_upper_column` 双模式；展宽支持 `doppler_gas_temperature`（按 $T_{\mathrm{g}}$ 逐线计算 $\sigma_{\mathrm{D}}$，叠加可选 $\gamma_{\mathrm{L}}$）与 `manual` 双模式。
+2. **仪器模板覆盖**：可在通用硅基 OES 模板之上临时覆盖波段起止、像素数、ILSF 宽度、曝光时间、暗计数、读出噪声与满阱上限；若启用随机噪声，建议固定 `seed` 保证结果可复现。
+3. **落盘产物与独立 `/validate`**：每次运行签发 12 位十六进制 `run_id`，落盘至 `runs/<service>/<run_id>/`，包含完整数组 NPZ、像素 CSV、谱线 CSV、仪器 YAML、请求 JSON 与 SHA-256 清单；点击页面「校验产物」即调用独立 `/validate` 端点逐文件重算哈希，验证产物未被篡改。
+
+---
+
+> [← 上一章：Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) · [返回总目录](./README.md) · [下一章：CLI 与 Python API 自动化指南 →](./ch08_cli_and_python_api.md)

@@ -1,6 +1,6 @@
 # ArSpecTwin 项目说明书
 
-> [English Manual](./MANUAL.en.md) · [快速首页](../README.md) · [文档总索引](./README.md) · [16:9 图集目录](./assets/project_overview_16x9_20261206/README.md)
+> [English Manual](./MANUAL.en.md) · [系统实践指南（10 章全书）](./guide/README.md) · [快速首页](../README.md) · [文档总索引](./README.md) · [16:9 图集目录](./assets/project_overview_16x9_20261206/README.md)
 >
 > 本说明书面向**科研人员、实验合作者与新加入开发者**，以六幅 16:9 核心架构图（F1–F6）为骨架，系统说明 ArSpecTwin 的科学定位、软件边界、物理正演、参数反演、可追溯契约与使用方法。历史阶段记录见 [project_status.zh.md](./project_status.zh.md) 与 [progress_log.md](./progress_log.md)；编程智能体协作规约见 [AGENTS.md](../AGENTS.md)。
 
