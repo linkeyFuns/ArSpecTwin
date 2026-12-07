@@ -53,23 +53,46 @@ export function DemoHub() {
   }, [read, recoveryKey, simulationKey])
 
   useEffect(() => {
-    void load().catch((err) => setError(err instanceof Error ? err.message : String(err)))
+    let cancelled = false
+    void (async () => {
+      if (cancelled) return
+      await load()
+    })().catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   useEffect(() => {
     if (!simulationKey || !status?.available) return
-    setSimulation(null)
+    let cancelled = false
     void read<DemoSimulation>(`/api/m1/demo/simulation/${encodeURIComponent(simulationKey)}`)
-      .then(setSimulation)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setSimulation(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [read, simulationKey, status?.available])
 
   useEffect(() => {
     if (!recoveryKey || !status?.available) return
-    setRecoveryView(null)
+    let cancelled = false
     void read<RecoveryView>(`/api/m1/demo/recovery/observations/${encodeURIComponent(recoveryKey)}`)
-      .then(setRecoveryView)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setRecoveryView(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [read, recoveryKey, status?.available])
 
   if (status && !status.available) {

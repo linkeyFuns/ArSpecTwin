@@ -82,7 +82,13 @@ export function Portals() {
   }, [])
 
   useEffect(() => {
-    void refresh()
+    let cancelled = false
+    void (async () => {
+      if (!cancelled) await refresh()
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [refresh])
 
   const openForm = (portal: PortalInfo) => {

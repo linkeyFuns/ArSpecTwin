@@ -47,14 +47,29 @@ export function M2Retrieval() {
   }, [])
 
   useEffect(() => {
-    void loadStatus()
-      .then((value) => (value.available ? loadCatalog() : undefined))
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+    let cancelled = false
+    void (async () => {
+      const value = await loadStatus()
+      if (!cancelled && value.available) await loadCatalog()
+    })().catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [loadCatalog, loadStatus])
 
   useEffect(() => {
     if (!jobId) return
-    void loadJob(jobId).catch((err) => setError(err instanceof Error ? err.message : String(err)))
+    let cancelled = false
+    void (async () => {
+      if (!cancelled) await loadJob(jobId)
+    })().catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [jobId, loadJob])
 
   useEffect(() => {

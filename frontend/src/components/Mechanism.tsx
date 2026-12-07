@@ -74,10 +74,17 @@ export function Mechanism() {
 
   useEffect(() => {
     if (!available) return
-    setLine(null)
+    let cancelled = false
     void read<MechanismLine>(`/api/m2/mechanism/lines/${wavelength}`)
-      .then(setLine)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .then((value) => {
+        if (!cancelled) setLine(value)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [available, read, wavelength])
 
   if (available === false) {

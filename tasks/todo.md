@@ -1562,3 +1562,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - `workflows/`（223 个模块）与 `configs/`（哈希绑定配置）保持原路径以保护 import 与清单校验；未运行 15–25 分钟 CI 等价全量 pytest（将随 PR/main 推送由 GitHub Actions Linux CI 自动执行）。
 6. **下一步建议**
    - 关注 GitHub Actions 对本次 PR 与 `main` 的 Linux CI 验收结果。
+
+
+## 2026-12-07 清理前端 15 条 `react(set-state-in-effect)` oxlint 告警
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-07 14:32:00 +08:00。分支 `fix/frontend-oxlint-warnings`（基于 `main` `5fdc8ed`）。
+
+1. **实际修改的文件**
+   - 前端 10 个组件：`frontend/src/components/{DemoHub,Exposure,M1Recovery,M2Retrieval,M2Saved,Mechanism,Mixing,Nodes,Portals,Prediction}.tsx`。
+   - 记录：`tasks/todo.md`。
+   - 未修改 `src/arspectwin/`、`backend/`、测试、配置或物理计算逻辑。
+2. **已实现的功能**
+   - 移除 `useEffect` 顶层同步 `setState` 调用，统一改为带 `cancelled` 清理守卫的异步更新，消除全部 15 条 `react(set-state-in-effect)` warning 并防止快速切换选项时的异步竞态覆盖。
+3. **执行的命令与真实结果**
+   - `frontend`: `npm run lint` → **`Found 0 warnings and 0 errors.`**（29 files, 116 rules）。
+   - `frontend`: `npm run build`（`tsc -b && vite build`）→ 通过（`dist/assets/index-C9UMnf7p.js 399.44 kB`）。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` → 退出码 0（`ruff` 0 错、`mypy src backend` 442 文件 0 问题、`pytest tests/test_backend_*.py` 77 passed、`npm run lint` 0 warning / 0 error、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。仅前端 React effect 生命周期清理。
+5. **已知问题与未运行项**
+   - 即将提交、推送并合并至 `main`，由 GitHub Actions `frontend` job 复验。
+6. **下一步建议**
+   - 后续按需推进科研主线开发。
