@@ -1513,3 +1513,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 审阅 12 张图件；如需把其中 1–2 张（如 F1 或 F2）直接嵌入根目录 `README.md`，可随即挂入。
    - 确认无误后在分支 `feat/project-overview-16x9-figures` 提交并按需开 PR 合并至 `main`。
+
+
+## 2026-12-07 README 瘦身与展示嵌入（A8）、以 F1–F6 为框架的双语说明书与仓库导航整理
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-07 13:13:00 +08:00。分支 `docs/manual-and-repo-streamline`（基于 `main` `6a1bc44`）。
+
+1. **实际修改的文件**
+   - 新增：`docs/MANUAL.zh.md`、`docs/MANUAL.en.md`（以 F1–F6 六幅 16:9 永久图为骨架的面向人类读者完整说明书）。
+   - 修改：`README.md`（完成 A8 瘦身：509 行精简至 94 行，顶部与架构节分别嵌入 F1/F2 展示图，区分人类读者与 Agent 双入口，维持原 CRLF 行尾）、`docs/progress_log.md`（无损归档原 `README.md` 中 330+ 行早期阶段进展并修正相对路径）、`docs/README.md`（升级为人/Agent 双视角总索引）、`TASKS.md`（A8 标为已完成）、`tasks/todo.md`。
+   - 未移动根目录 22 个 `.ps1`/`.cmd` 脚本（审计确认其中 14 个被 `src/`、`tests/` 或 `workflows/` 硬引用），也未修改 `src/arspectwin/`、`backend/`、`frontend/`、测试或 `.gitattributes`。
+2. **已实现的功能**
+   - 根目录 `README.md` 直接展示 F1（系统全景）与 F2（软件架构），并提供人类/Agent 双通道入口。
+   - 新增中英文成对说明书 `docs/MANUAL.{zh,en}.md`，按 F1–F6 六大主题串联系统定位、软件边界、三条物理正演链、含噪反演与 Fisher 可辨识性、防静默错误三道闸门与 `EXP-AR` 隔离区、五层建模体系，以及 5 分钟快速上手与术语速查。
+   - 全量盘点根目录脚本与 `docs/` 引用，在不破坏既有测试与文档链接的前提下完成面向人与 Agent 的结构化整理。
+3. **执行的命令与真实结果**
+   - 相对链接与行尾字节校验：覆盖 `README.md`（94 行 CRLF / 25 链）、`docs/MANUAL.zh.md`（190 行 LF / 17 链）、`docs/MANUAL.en.md`（144 行 LF / 14 链）、`docs/README.md`（56 行 LF / 24 链）、`docs/progress_log.md`（1295 行 LF / 386 链），修正迁出段落 1 处 `./tasks/` 相对路径后 0 死链、行尾零混杂。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（全栈 ruff / mypy strict 442 文件 / 后端 77 passed / 前端 lint & build 通过）。
+4. **对科学计算的影响**
+   - 无。纯文档与导航整理；物理模型、数值算法、容差、哈希契约与历史产物零改动。
+5. **已知问题与未运行项**
+   - 根目录保留的 18 个历史 `Start-ArSpecTwin-*.ps1` 脚本与 `docs/` 顶层 509 份历史 `m1_*`/`m2_*` 专题文档因被代码/测试/互相链接引用而未强行搬移；若后续决定做彻底路径迁移，需立专项同步更新全部引用。
+   - 分支 `docs/manual-and-repo-streamline` 尚未提交、推送或合并。
+6. **下一步建议**
+   - 审阅新版 `README.md` 与 `docs/MANUAL.zh.md`；确认满意后提交并开 PR 合并至 `main`。

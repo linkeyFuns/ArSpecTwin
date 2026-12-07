@@ -23,7 +23,7 @@
 | A5 | 建立 GitHub 私有仓库并推送，配置 SSH 远程 | 已完成（`linkeyFuns/ArSpecTwin`，private，2688 文件） |
 | A6 | 全库测试基线记录（当前状态写实，不修饰） | 已完成（2026-12-02 本机 CI 等价基线，见 `tasks/todo.md` 与 `docs/environment_takeover_20261202.md`） |
 | A7 | 统一规约：`AGENTS.md` 重写、`CLAUDE.md` 指针、`docs/PROJECT.md` | 已完成 |
-| A8 | `README.md` 瘦身：历史进展迁至 `docs/progress_log.md` | 待执行 |
+| A8 | `README.md` 瘦身：历史进展迁至 `docs/progress_log.md` | 已完成（2026-12-07：330+ 行历史流水账无损迁入 `docs/progress_log.md`，首页精简至 ~100 行并嵌入 F1/F2 与人/Agent 双入口，新增以 F1–F6 为骨架的双语说明书 `docs/MANUAL.{zh,en}.md`） |
 | A9 | CI 调整：矩阵与触发条件（私有仓库 Actions 额度有限） | 已完成（2026-12-02：默认 marker 过滤 + `workflow_dispatch` 手动全量） |
 | A10 | Windows 原子替换文件锁 | 已完成（2026-12-02：有界 `PermissionError` 重试，接入 10 处裸 `os.replace` 状态写入点并补单测；8 处 `Path.replace` 未统一） |
 | A11 | 桌面应用 MVP：M1 参数化预览 | 已完成（PySide6 表单、参数占位、后台运行、结果图；3 核心测试 + 1 UI 测试 + 离屏冒烟） |
