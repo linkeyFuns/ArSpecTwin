@@ -231,7 +231,7 @@ class ScenarioBrowser:
                 workspace / "src/arspectwin/simulate/m1_scenario_pipeline_report.py",
                 workspace / "workflows/run_scenario_pipeline.py",
                 workspace / "workflows/serve_scenario_browser.py",
-                workspace / "Start-ArSpecTwin-Scenarios.ps1",
+                workspace / "scripts/legacy/Start-ArSpecTwin-Scenarios.ps1",
             )
         )
         self.sources = merge_sources(bindings)

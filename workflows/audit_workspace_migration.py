@@ -159,7 +159,7 @@ def main() -> None:
                     "powershell.exe",
                     "-NoProfile",
                     "-File",
-                    str(ROOT / "Start-ArSpecTwin-Migrated.ps1"),
+                    str(ROOT / "scripts/legacy/Start-ArSpecTwin-Migrated.ps1"),
                     "-Mode",
                     mode,
                     "-CheckOnly",

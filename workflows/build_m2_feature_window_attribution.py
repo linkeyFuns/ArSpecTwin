@@ -255,8 +255,8 @@ def build(output: Path) -> dict[str, Any]:
             (root / f"results.{lang}.md").write_text(
                 f"# Feature-window SSE / 局部窗口SSE\n\n{text}\n\n{table}\n"
                 "![Shares](feature-shares.png)\n\n![Ranking](ranking-contributions.png)\n\n"
-                f"[Mechanisms](../../docs/m2_mechanism_platform.{lang}.md) · "
-                f"[Earlier25nm/line results](../../docs/m2_residual_attribution.{lang}.md)\n",
+                f"[Mechanisms](../../docs/m2/m2_mechanism_platform.{lang}.md) · "
+                f"[Earlier25nm/line results](../../docs/m2/m2_residual_attribution.{lang}.md)\n",
                 encoding="utf-8",
             )
         parallel_check(sources)

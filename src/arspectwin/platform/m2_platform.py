@@ -161,7 +161,7 @@ class M2PlatformRuntime(ArchivePlatformRuntime):
                     pin(Path(__file__)),
                     pin(Path(assets.__file__)),
                     pin(workspace / "workflows/serve_m2_platform.py"),
-                    pin(workspace / "Start-ArSpecTwin-M2-Platform.ps1"),
+                    pin(workspace / "scripts/legacy/Start-ArSpecTwin-M2-Platform.ps1"),
                 ]
             )
         except Exception:

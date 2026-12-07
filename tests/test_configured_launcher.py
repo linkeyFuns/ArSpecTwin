@@ -25,7 +25,7 @@ def invoke(cwd, *arguments):
             shell,
             "-NoProfile",
             "-File",
-            str(ROOT / "Start-ArSpecTwin-Configured.ps1"),
+            str(ROOT / "scripts" / "legacy" / "Start-ArSpecTwin-Configured.ps1"),
             "-CheckOnly",
             *arguments,
         ],

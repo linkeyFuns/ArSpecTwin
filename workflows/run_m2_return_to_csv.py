@@ -21,7 +21,7 @@ def run_and_export(config: Path, result_dir: Path, csv_dir: Path) -> None:
     print(
         "Model scope: 34 of 40 candidate stepwise channels included; "
         "NGFSRDW near-threshold accuracy is limited. "
-        "See docs/m2_ngfsrdw_threshold_note_20261119.zh.md / .en.md"
+        "See docs/m2/m2_ngfsrdw_threshold_note_20261119.zh.md / .en.md"
     )
     run(config, result)
     try:

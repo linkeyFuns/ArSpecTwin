@@ -26,7 +26,7 @@ This is a migration/compatibility plan, not a scientific validation or retrospec
 | Old physical context | Three manifests store `sha256:d9370074…03814af`; four bound source hashes agree across manifests | Current recomputation yields `sha256:72a01a38…8515b5d8`; cause unresolved; old exact-match rejection remains valid |
 | Retained implementation snapshots | Current source, wheel-source-v2, installed-prefix-v2..v5 contain six identical `m1_instrument.py` hashes, equal to the old manifest implementation binding | No retained version reproduces the old ID; an earlier missing implementation or later input correction cannot be ruled out |
 
-Full paths, hashes, and command evidence are in steps 171–173 of the [engineering environment report](../docs/engineering_environment_20261023.en.md) and the execution receipt. Hashes above are abbreviated for readability; the machine receipt retains full values.
+Full paths, hashes, and command evidence are in steps 171–173 of the [engineering environment report](../docs/notes/engineering_environment_20261023.en.md) and the execution receipt. Hashes above are abbreviated for readability; the machine receipt retains full values.
 
 ## 3. Goals and non-goals
 

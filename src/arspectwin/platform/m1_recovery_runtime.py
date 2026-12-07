@@ -57,7 +57,7 @@ class RecoveryPlatformRuntime(NativeStatusPlatformRuntime):
                 pin(Path(__file__)),
                 pin(Path(assets.__file__)),
                 pin(workspace / "workflows/serve_recovery_platform.py"),
-                pin(workspace / "Start-ArSpecTwin-Recovery-Platform.ps1"),
+                pin(workspace / "scripts/legacy/Start-ArSpecTwin-Recovery-Platform.ps1"),
             ]
         )
 

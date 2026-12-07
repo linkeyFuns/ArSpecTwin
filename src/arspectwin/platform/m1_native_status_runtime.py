@@ -22,7 +22,7 @@ class NativeStatusPlatformRuntime(NativePlatformRuntime):
                 pin(Path(__file__)),
                 pin(Path(__file__).with_name("m1_native_status_assets.py")),
                 pin(workspace / "workflows/serve_native_status_platform.py"),
-                pin(workspace / "Start-ArSpecTwin-Native-Platform-v0.1.1.ps1"),
+                pin(workspace / "scripts/legacy/Start-ArSpecTwin-Native-Platform-v0.1.1.ps1"),
             ]
         )
 

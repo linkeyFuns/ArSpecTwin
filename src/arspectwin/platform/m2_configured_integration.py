@@ -73,7 +73,7 @@ class IntegratedConfiguredRuntime(M2ConfiguredRuntime):
                     *self.sources,
                     pin(Path(__file__)),
                     pin(ROOT / "workflows/serve_m2_configured_integrated.py"),
-                    pin(ROOT / "Start-ArSpecTwin-Configured.ps1"),
+                    pin(ROOT / "scripts/legacy/Start-ArSpecTwin-Configured.ps1"),
                 ]
             )
             parallel_check(self.sources)

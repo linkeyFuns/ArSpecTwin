@@ -179,7 +179,7 @@ class PlatformRuntime:
                 [
                     *self.sources,
                     pin(workspace / "workflows/serve_platform.py"),
-                    pin(workspace / "Start-ArSpecTwin-Platform.ps1"),
+                    pin(workspace / "scripts/legacy/Start-ArSpecTwin-Platform.ps1"),
                 ]
             )
             check_sources(self.sources)

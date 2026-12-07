@@ -19,7 +19,7 @@
 项目Ruff863条诊断且有访问受限；先前全库pytest仍运行且有多项M1失败/error，
 其收集不含本轮T3新测试，不可声称全库通过。旧M1只读复现见T2凭据，不改历史文件。
 打包和CI未运行；无新门槛、无commit/push。T5/D整体未完成，下一步T4，不重算物理。
-[T3双语说明与证据入口](../docs/m2_temperature_population_grid.zh.md)。
+[T3双语说明与证据入口](../docs/m2/m2_temperature_population_grid.zh.md)。
 
 ## 2026-12-02 跨机器接管与 B3 测试隔离（本机）
 
@@ -1537,3 +1537,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 分支 `docs/manual-and-repo-streamline` 尚未提交、推送或合并。
 6. **下一步建议**
    - 审阅新版 `README.md` 与 `docs/MANUAL.zh.md`；确认满意后提交并开 PR 合并至 `main`。
+
+
+## 2026-12-07 仓库目录结构全量精简整理（根目录脚本归档 + `docs/` 分层归类）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-07 13:46:00 +08:00。分支 `refactor/repo-directory-structure`（基于 `main` `fcd2d90`）。
+
+1. **实际修改的文件**
+   - 根目录与脚本：将 18 个早期历史 `.ps1` 脚本迁入 `scripts/legacy/` 并新增 `scripts/legacy/README.md`，根目录仅保留 4 个主线入口（`Start-ArSpecTwin-Fullstack.ps1`、`Verify-ArSpecTwin-Fullstack.{ps1,cmd}`、`Start-ArSpecTwin.ps1`）；同步更新 `src/`、`workflows/`、`tests/` 共 16 个文件的脚本路径引用。
+   - 文档目录整理：`docs/` 顶层 618 份 `.md` 精简为 23 份核心常青文档，其余 595 份按专题迁入 `docs/m1/`（287 份）、`docs/m2/`（222 份）、`docs/notes/`（86 份）；自动重写全仓库 609 份 Markdown 中 5,087 条相对链接与 10 条历史脚本链接，并同步更新 `src/`、`workflows/`、`tests/` 中 4 处 `docs/` 路径引用。
+   - 入口更新：同步 `README.md`（维持 CRLF）、`docs/README.md`、`docs/launch_scripts.zh.md`、`tasks/todo.md`。
+   - 未修改物理公式、数值算法、容差、`.gitattributes`、哈希绑定配置或 `workflows/`/`configs/` 模块路径。
+2. **已实现的功能**
+   - 根目录顶层文件从 32 个精简至 14 个；`docs/` 顶层 `.md` 从 618 份精简至 23 份，人和 Agent 均能一眼定位核心入口。
+   - 全部 18 个历史脚本在 `scripts/legacy/` 中通过 `$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path` 保持原工作目录语义。
+3. **执行的命令与真实结果**
+   - PowerShell AST 语法校验：18 个迁移脚本 `syntax_errors=0`。
+   - 全量链接与行尾审计：688 份 Markdown 迁移前后断链数持平且后续修复 10 条脚本链接，0 新增断链；6 份核心入口文档 0 死链、行尾零混杂。
+   - 定向测试（`test_engineering_configuration.py`、`test_web_launcher.py`、`test_m1_demo_portal.py`、`test_m1_expanded_portal.py`）：`11 passed, 5 skipped in 2.51s`。
+   - `.venv\Scripts\python.exe -m arspectwin.verify`：退出码 0（`ruff check .` 通过、`mypy src backend` 442 文件 0 问题、`pytest tests/test_backend_*.py` `77 passed, 1 warning in 14.22s`、`npm run lint` 0 error / 15 warnings、`npm run build` 成功）。
+4. **对科学计算的影响**
+   - 无。仅整理脚本与文档目录位置并同步相对路径引用；物理模型、数值结果与哈希校验契约不变。
+5. **已知问题与未运行项**
+   - `workflows/`（223 个模块）与 `configs/`（哈希绑定配置）保持原路径以保护 import 与清单校验；未运行 15–25 分钟 CI 等价全量 pytest（将随 PR/main 推送由 GitHub Actions Linux CI 自动执行）。
+6. **下一步建议**
+   - 关注 GitHub Actions 对本次 PR 与 `main` 的 Linux CI 验收结果。

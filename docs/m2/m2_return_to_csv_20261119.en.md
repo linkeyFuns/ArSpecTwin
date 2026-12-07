@@ -1,0 +1,15 @@
+# One command for a wall-return simulation and pixel CSV
+
+`workflows.run_m2_return_to_csv` joins the self-describing wall-return simulation and pixel export. It checks that both output directories are new, disjoint and do not overlap sources, and checks baseline conditions before computing. If export fails, the exception identifies the saved simulation directory; retry `workflows.export_m2_described_pixels` on it with a new output directory, without solving again. If simulation fails, inspect its manifest and do not overwrite the directory.
+
+From the project root in its environment, run `python -B -X utf8 -m workflows.run_m2_return_to_csv configs/m2_excited_return_4pct_20261119.json reports/m2_return_self_describing_4pct_20261119_v0.1.0 reports/m2_described_pixels_4pct_20261119_v0.1.0`. This 4% excited-return example is synthetic, not a measurement. [Simulation manifest](../../reports/m2_return_self_describing_4pct_20261119_v0.1.0/manifest.json) and [pixel CSV](../../reports/m2_described_pixels_4pct_20261119_v0.1.0/expected_pixels.csv). Relative expected-pixel L2 differences versus 0% are 3.34780% / 2.67984%, including dark counts. Two population solves and two forwards were run, with no new rate averages. CSV hash and 8192-row axes/counts for both policies matched the saved arrays. Four tests passed in 5.08 s, including path conflict and existing export metadata tests; Ruff passed. Export failure messaging was not fault-injection tested, and different instruments/baselines are not automatically constructed.
+
+Follow-up verification: a stub simulation creates a placeholder result and an injected `OSError` in export confirms the saved path and original error are reported, the result is retained and the exception cause preserved. An invalid return fraction is rejected before simulation. This does not simulate a real filesystem failure or perform a physical solve in the test. Six focused tests passed in 4.24 s; Ruff passed.
+
+## Standard command entry
+
+From the project root and its environment, use `arspec simulate wall-return-csv <config> <simulation-output-directory> <csv-output-directory>`; on Windows the project executable is `.\.venv-engineering-20261023\Scripts\arspec.exe`. This command depends on the checkout `workflows` and saved research artifacts; it is not guaranteed to work in a standalone installed package. Actual CLI help and refusal of existing output directories were checked; dispatch was tested using a stub, and no real simulation was rerun through this entry in this step.
+
+## Model scope
+
+Before simulation the one-command entry reports that 34 of 40 candidate 4s→4p stepwise channels are included and that NGFSRDW has a database-level near-threshold accuracy limitation. An omitted process contributes nothing to the current matrix; this does not mean its real cross section is zero, nor quantify simulation error. See the [gap mapping](m2_stepwise_gap_lines_20261119.en.md) and [method note](m2_ngfsrdw_threshold_note_20261119.en.md). This notice does not change the solver or existing quality controls and does not rewrite historic results.

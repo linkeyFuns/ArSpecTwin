@@ -81,7 +81,7 @@ def audit(origin: str, output: Path, workspace: Path) -> dict[str, Any]:
         raise ValueError("saved reports changed during delivery")
     code_paths = [
         config,
-        workspace / "Start-ArSpecTwin-Research-Complete.ps1",
+        workspace / "scripts/legacy/Start-ArSpecTwin-Research-Complete.ps1",
         workspace / "src/arspectwin/platform/m1_factorial_overview.py",
         workspace / "src/arspectwin/platform/m1_factorial_overview_assets.py",
         workspace / "workflows/serve_factorial_overview.py",

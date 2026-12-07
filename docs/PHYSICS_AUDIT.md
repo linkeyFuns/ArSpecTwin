@@ -27,7 +27,7 @@
 ## 整改顺序
 
 1. 本轮先补 L3 的可测试均匀介质算子。它接收已有等单位的薄极限谱辐亮度与显式光学厚度，保留既有冻结入口与默认工作流，验收使用零厚度、纯吸收、薄极限和厚极限。
-2. 下一片对仍用空气中心计算能量的旧入口做逐分支量化和版本化迁移。沿用新布居接口的能级差约定之前，先检查低精度或不一致能级，明确与实测/真空 Ritz 波长的取舍，保留旧基准。**2026-12-02 已完成量化与可选迁移**（默认未切换），见 [光子能量约定审计](photon_energy_convention_20261202.zh.md)。
+2. 下一片对仍用空气中心计算能量的旧入口做逐分支量化和版本化迁移。沿用新布居接口的能级差约定之前，先检查低精度或不一致能级，明确与实测/真空 Ritz 波长的取舍，保留旧基准。**2026-12-02 已完成量化与可选迁移**（默认未切换），见 [光子能量约定审计](notes/photon_energy_convention_20261202.zh.md)。
 3. 并行准备设备资料和权限清单。以实际单色仪、PMT 和 SR430 的观测方式建立数据契约及物理接口，再开始 P1 实验闭环。 [模型和公式](PHYSICS_MODELS.md) · [架构](ARCHITECTURE.md) · [验证](VALIDATION.md) · [路线与验收](ROADMAP.md) · [数据许可](provenance/DATA_LICENSES.md)
 
 Ochkin 2009 的版本与第 2 章主题已核对。当前可访问的出版社页面不足以逐式核对（2.65）及（2.66）–（2.68）的页码、记号和归一化，公式的实现依据分别采用可核对的 NIST 辐亮度关系与均匀介质传输解析解。 [Ochkin 出版信息](https://www.wiley-vch.de/de/fachgebiete/naturwissenschaften/physik-11ph/atom-u-molekuelphysik-11ph9/spectroscopy-of-low-temperature-plasma-978-3-527-40778-1) · [NIST 辐射强度](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy) · [Rybicki & Lightman，第 1 章](https://crossfield.ku.edu/8901_2019A/readings/RybickiLightman_chap1.pdf#page=7)

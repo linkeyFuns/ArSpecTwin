@@ -31,24 +31,26 @@
 
 | 分区 | 位置 | 内容 |
 |---|---|---|
-| 核心顶层文档 | `docs/MANUAL.*`、`ARCHITECTURE.*`、`PHYSICS_*`、`project_status.*` 等 | 项目核心入口文档（中英成对） |
-| 历史专题说明 | `docs/m1_*`（287 份）、`docs/m2_*`（222 份）等 | 按主题前缀 + 语言后缀（`.zh.md` / `.en.md`）组织，可用 `rg` 按关键词检索 |
+| 核心顶层文档 | `docs/*.md`（仅 23 份核心常青文档） | `MANUAL.*`、`ARCHITECTURE.*`、`PHYSICS_*`、`project_status.*` 等 |
+| M1 专题说明 | `docs/m1/`（287 份 `m1_*`） | M1 窄波段正演、曝光、反演、消融与演示专题 |
+| M2 专题说明 | `docs/m2/`（222 份 `m2_*`） | M2 约化 CR、截面、温度库、残差与机制诊断专题 |
+| 阶段笔记与审计 | `docs/notes/`（86 份） | 历史说明书、基线报告、配置/迁移/环境专题说明 |
 | 架构决策 | [decisions/](./decisions/) | ADR-0001…0004 等不可逆选择 |
 | 来源与许可 | [provenance/](./provenance/) | 第三方数据来源、许可、LXCat 适配策略 |
 | 模型快照 | [models/](./models/) | 模型/拓扑的一次性说明 |
 | 智能体使用记录 | [ai_usage/](./ai_usage/) | 与编码智能体协作的约定与记录 |
 | 图片资源 | [assets/](./assets/) | 规范图集与文档插图（含 [16:9 项目说明图集](./assets/project_overview_16x9_20261206/README.md) 与 [科研图稿规范 v2](./scientific_figure_style_20261030.zh.md)） |
-| 历史归档 | [history/](./history/) · [progress_log.md](./progress_log.md) | 早期规划、历史说明书（`ArSpecTwin_软件说明书.zh.md`）与迁出的阶段日志 |
+| 历史归档 | [history/](./history/) · [progress_log.md](./progress_log.md) | 早期规划、历史阶段日志（历史说明书已归入 `notes/`） |
 
 ---
 
 ## 4. 检索示例与维护规则
 
 ```bash
-# 按主题前缀找专题说明
-ls docs/m1_*zh.md
+# 按专题目录检索
+ls docs/m1/*zh.md
 # 按关键词全文检索
-rg -l "光学厚度" docs/*.zh.md
+rg -l "光学厚度" docs/
 ```
 
 - **命名约定**：核心文档中英成对（`.zh.md` / `.en.md`）；阶段文档带日期且只追加不覆盖旧结论。
