@@ -41,3 +41,21 @@
   $$\sigma_\mathrm{D}(\lambda_0) = \lambda_0 \sqrt{\frac{k_B T_g}{m_\mathrm{Ar} c^2}}$$
   其中 $k_B$、$c$ 与原子质量单位取自 `scipy.constants`，自然氩原子量 $m_\mathrm{Ar} = 39.948\,\mathrm{u}$（IUPAC 标准值），对应 $\mathrm{FWHM}_\mathrm{D} = 2\sqrt{2\ln 2}\,\sigma_\mathrm{D}$。来源：Kunze (2009) *Introduction to Plasma Spectroscopy* / NIST 标准公式。适用条件：麦克斯韦速度分布的中性 Ar I 原子；不包含压力/范德瓦尔斯/斯塔克展宽的自动推导（附加 Lorentz HWHM $\gamma_L$ 须由用户显式输入）。
 - **基态参考的截断玻尔兹曼配分函数（`boltzmann_neutral_gas` 模式）**：给定中性 Ar 体密度 $n_\mathrm{Ar}$（$\mathrm{m}^{-3}$）、光程 $L$（m）与有效激发温度 $T_\mathrm{exc}$（eV），以 Ar I 基态 $3p^6\,^1S_0$（$g_0=1, E_0=0\,\mathrm{eV}$）及选定波段内 NIST Ar I 能级构成截断配分函数 $Z_\mathrm{trunc}(T_\mathrm{exc}) = g_0 + \sum_i g_i \exp(-E_i/T_\mathrm{exc})$，推导上能级总柱密度 $N_\mathrm{upper,tot} = n_\mathrm{Ar} L \sum_{u} g_u \exp(-E_u/T_\mathrm{exc}) / Z_\mathrm{trunc}(T_\mathrm{exc})$ 后直接交给 `atomic_m1_spectrum`。适用条件与边界：仅为有效玻尔兹曼模拟参数化（`simulation_assumption_only`），不构成局域热平衡（LTE）、Saha 电离平衡或完整碰撞–辐射（CR）求解证明；当前仅含中性 Ar I 线谱，不含 Ar II 离子线、连续谱或自吸收光学厚度 $\tau$。
+
+## 层次 2：磁控溅射放电（DCMS / HiPIMS）宽波段物理展宽、自吸收、Ar II 与连续谱（2026-12-07）
+
+面向磁控溅射放电（DCMS 与 HiPIMS 峰值脉冲工况）在层次 1 之上新增三组增量纯数值模块（不改写既有 M1/M2 薄极限默认、`spectra/transfer.py` 或 `spectra/tau.py` 的标定门禁），全部结果标记为 `simulation_assumption_only`：
+
+- **A1 物理线型展宽**（[broadening.py](../src/arspectwin/spectra/broadening.py)）：
+  - **热多普勒展宽**：$\sigma_\mathrm{D}(\lambda_0, T_g) = \lambda_0 \sqrt{k_B T_g / (m_\mathrm{Ar} c^2)}$（m；Kunze 2009 §9.2，$m_\mathrm{Ar}=39.948\,\mathrm{u}$）。
+  - **自然（辐射）展宽**：$\gamma_\mathrm{nat} = \lambda_0^2 A_{ul} / (4\pi c)$（m，单跃迁自发辐射 HWHM 下界；Kunze 2009 §9.1）。
+  - **压致范德瓦尔斯展宽（Ar–Ar 中性冲击近似）**：按 Lindholm–Foley 理论（Kunze 2009 Eq. 9.57 / Konjević 1999 *Phys. Rep.* 316, 339），以有效主量子数 $n^*_k = Z_c\sqrt{E_\mathrm{H}/(E_\mathrm{ion}-E_k)}$、氢类平均方半径 $\overline{R_k^2}$ 及中性氩静态偶极极化率 $\alpha_\mathrm{Ar}=1.6411\times 10^{-30}\,\mathrm{m}^3$（NIST CCCBDB）构造 $\Delta C_6 = \frac{e^2}{4\pi\varepsilon_0}\alpha_\mathrm{Ar}|\overline{R_u^2}-\overline{R_l^2}|$，得到 Lorentz HWHM $\gamma_\mathrm{vdW} = \frac{\lambda_0^2}{4\pi c}\cdot 8.18(\Delta C_6/\hbar)^{2/5}\bar{v}^{3/5} n_\mathrm{Ar}$（m），其中 $\bar{v}=\sqrt{8 k_B T_g / (\pi \mu)}, \mu=m_\mathrm{Ar}/2$。适用条件：中性 Ar 为主扰动体的冲击近似。
+  - **电子碰撞斯塔克展宽（半经验量级标度）**：$\gamma_\mathrm{Stark} = w_0 \cdot \mathrm{clip}((n^*_u/n^*_\mathrm{ref})^4, 0.1, 100)\cdot (n_e / 10^{22}\,\mathrm{m}^{-3})\cdot (T_e / 1\,\mathrm{eV})^{\alpha_S}$（m；遵循 Griem 1974 / Konjević et al. 2002 线性 $n_e$ 标度与弱 $T_e$ 幂律，Ar I $\alpha_S=0.25$、Ar II $\alpha_S=-0.25$）。显式标注为 `semi_empirical_scaling`，不替代逐线实验斯塔克表。总 Lorentz HWHM 为 $\gamma_\mathrm{tot}=\gamma_\mathrm{nat}+\gamma_\mathrm{vdW}+\gamma_\mathrm{Stark}+\gamma_\mathrm{manual}$。
+- **A2 均匀平板自吸收与光学厚度 $\tau(\lambda)$**（[self_absorption.py](../src/arspectwin/spectra/self_absorption.py)）：
+  - 逐线波长吸收系数 $\kappa_{ul}(\lambda) = \frac{\lambda_0^4}{8\pi c}\frac{g_u}{g_l} A_{ul} n_l\left(1 - \frac{g_l n_u}{g_u n_l}\right)\phi_\lambda(\lambda)$（$\mathrm{m}^{-1}$；Kunze 2009 §3.3 / Thorne 1988），$\tau(\lambda) = L\sum_{ul}\max(\kappa_{ul}(\lambda), 0)$ 直接委托既有 `propagate_uniform_slab_on_grid` 计算出射谱。
+  - 支持 `boltzmann_lower_levels` 与磁控溅射专用的 `explicit_4s_metastable_override`（按统计权重 $g_l$ 将显式输入的 4s 亚稳态总密度 $n_{4s}$ 覆盖到 Ar I 4s 下能级）。不含散射、空间非均匀或激光增益（反转跃迁按 0 截断并计数）。
+- **A3 NIST Ar II 离子线与电子–离子连续谱**（[nist.py](../src/arspectwin/atomic/nist.py)、[continuum.py](../src/arspectwin/spectra/continuum.py)）：
+  - Ar II 数据来自 NIST ASD v5.12 原始导出（清单 [ar_ii_broadband_200_1100_v0.1.0.yaml](../data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml)，200–1100 nm 共 296 条完整跃迁线，含 434.8/454.5/476.5/480.6/488.0 nm 强线）；以 Ar II 基态双重态 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0)$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ 及选定能级构造截断配分函数，离子占比 $f_{\mathrm{Ar}^+}$ 与 $T_\mathrm{exc,II}$ 为独立受控输入（不宣称 Saha 平衡）。
+  - 自由–自由轫致辐射与 Biberman 自由–束缚复合连续谱（单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$；Rybicki & Lightman 1979 Eq. 5.14b / Kunze 2009 §6.2）：
+    $$I_\lambda^\mathrm{cont}(\lambda) = L \cdot \frac{8 e^6}{3 m_e c^2 (4\pi\varepsilon_0)^3}\sqrt{\frac{2\pi}{3 k_B m_e T_e}} \frac{Z_\mathrm{eff}^2 n_e n_i}{\lambda^2}\left[\bar{g}_\mathrm{ff} e^{-x} + \xi_\mathrm{fb}(1 - e^{-x})\right],\quad x = \frac{hc}{\lambda k_B T_e}$$
+    全部常数由 `scipy.constants` 推导；$\bar{g}_\mathrm{ff}$ 与 $\xi_\mathrm{fb}$ 为可配置有效常量近似（不含精细子壳层光致电离阶跃）。

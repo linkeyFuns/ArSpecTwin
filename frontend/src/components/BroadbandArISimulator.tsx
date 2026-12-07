@@ -7,8 +7,10 @@ import type {
   BroadbandBandPreset,
   BroadbandBroadeningMode,
   BroadbandDefaultAssumptions,
+  BroadbandDischargePreset,
   BroadbandPhotonEnergyMode,
   BroadbandPopulationMode,
+  BroadbandSelfAbsorptionMode,
   InstrumentPresetSummary,
 } from '../types'
 import { SpectrumChart } from './SpectrumChart'
@@ -58,11 +60,13 @@ export function BroadbandArISimulator() {
   const [status, setStatus] = useState<BroadbandArIStatus | null>(null)
   const [catalog, setCatalog] = useState<BroadbandArICatalog | null>(null)
   const [plasma, setPlasma] = useState<BroadbandDefaultAssumptions | null>(null)
+  const [activeDischargePreset, setActiveDischargePreset] = useState<string>('layer1_ar_i_default')
   const [presetId, setPresetId] = useState<string>('generic_silicon_oes_v1')
   const [instrument, setInstrument] = useState<InstrumentForm | null>(null)
   const [showInstrumentEditor, setShowInstrumentEditor] = useState(false)
   const [result, setResult] = useState<BroadbandArIRunResponse | null>(null)
   const [validation, setValidation] = useState<BroadbandArIValidateResponse | null>(null)
+  const [speciesFilter, setSpeciesFilter] = useState<string>('ALL')
   const [familyFilter, setFamilyFilter] = useState<string>('ALL')
   const [lineLimit, setLineLimit] = useState<number>(20)
   const [running, setRunning] = useState(false)
@@ -85,7 +89,14 @@ export function BroadbandArISimulator() {
         const cat = (await catRes.json()) as BroadbandArICatalog
         if (!active) return
         setCatalog(cat)
-        setPlasma(cat.defaults)
+        const dcms = cat.discharge_presets.find((p) => p.preset_id === 'dcms_typical')
+        if (dcms) {
+          setPlasma(dcms.assumptions)
+          setActiveDischargePreset(dcms.preset_id)
+        } else {
+          setPlasma(cat.defaults)
+          setActiveDischargePreset('layer1_ar_i_default')
+        }
         const chosen =
           cat.instrument_presets.find((p) => p.preset_id === cat.default_preset) ??
           cat.instrument_presets[0]
@@ -115,6 +126,11 @@ export function BroadbandArISimulator() {
       wavelength_min_nm: preset.wavelength_min_nm,
       wavelength_max_nm: preset.wavelength_max_nm,
     })
+  }
+
+  function applyDischargePreset(preset: BroadbandDischargePreset) {
+    setPlasma({ ...preset.assumptions })
+    setActiveDischargePreset(preset.preset_id)
   }
 
   async function runSimulation() {
@@ -149,6 +165,7 @@ export function BroadbandArISimulator() {
       if (!res.ok) throw new Error(await readError(res))
       const data = (await res.json()) as BroadbandArIRunResponse
       setResult(data)
+      setSpeciesFilter('ALL')
       setFamilyFilter('ALL')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -180,7 +197,7 @@ export function BroadbandArISimulator() {
     return (
       <div className="space-y-4">
         <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <div className="font-semibold">Ar I 宽波段全光谱模拟器当前不可用（blocked）</div>
+          <div className="font-semibold">Ar I / Ar II 宽波段全光谱模拟器当前不可用（blocked）</div>
           <p className="mt-1">{status.message}</p>
           {status.missing.length > 0 && (
             <ul className="mt-2 list-disc pl-5 font-mono text-xs">
@@ -197,13 +214,17 @@ export function BroadbandArISimulator() {
   if (!status || !catalog || !plasma || !instrument) {
     return (
       <div className="rounded border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        {error ? `加载失败：${error}` : '正在校验本地 NIST Ar I 公开数据与仪器模板…'}
+        {error ? `加载失败：${error}` : '正在校验本地 NIST Ar I / Ar II 公开数据与仪器模板…'}
       </div>
     )
   }
 
   const filteredLines = result
-    ? result.lines.filter((row) => familyFilter === 'ALL' || row.family === familyFilter)
+    ? result.lines.filter(
+        (row) =>
+          (speciesFilter === 'ALL' || row.species === speciesFilter) &&
+          (familyFilter === 'ALL' || row.family === familyFilter),
+      )
     : []
   const shownLines = filteredLines.slice(0, lineLimit)
 
@@ -214,33 +235,49 @@ export function BroadbandArISimulator() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
-              Ar I 宽波段全光谱模拟器（层次 1 · 200–1100 nm）
+              Ar I / Ar II 宽波段全光谱模拟器（层次 1 &amp; 层次 2 · 磁控溅射 · 200–1100 nm）
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              输入等离子体参数（激发温度、中性 Ar 密度/柱密度、气体温度多普勒展宽与光程），基于已校验
-              SHA-256 的本地 NIST ASD v{catalog.source_version} 全部{' '}
+              基于已校验 SHA-256 的本地 NIST ASD v{catalog.source_version}（Ar I{' '}
               <span className="font-semibold text-slate-800">
-                {catalog.total_transition_count} 条 Ar I 跃迁谱线 / {catalog.level_count} 个能级
+                {catalog.total_transition_count} 线 / {catalog.level_count} 能级
               </span>
-              （实测波长 {catalog.observed_transition_count} 条，Ritz 仅理论波长{' '}
-              {catalog.ritz_only_transition_count} 条，覆盖{' '}
-              {catalog.actual_wavelength_min_nm.toFixed(1)}–
-              {catalog.actual_wavelength_max_nm.toFixed(1)} nm）生成本征谱与通用光谱仪像素谱。
+              {catalog.ar_ii_available ? (
+                <>
+                  {' '}
+                  + Ar II{' '}
+                  <span className="font-semibold text-slate-800">
+                    {catalog.ar_ii_transition_count} 线 / {catalog.ar_ii_level_count} 能级
+                  </span>
+                </>
+              ) : (
+                ' · 本地未检出 Ar II 原始导出'
+              )}
+              ），支持 A1 物理展宽（多普勒 / 自然 / 范德瓦尔斯 / 半经验斯塔克）、A2
+              均匀平板自吸收（含 4s 亚稳态覆盖）与 A3 Ar II 离子线 + 电子–离子连续谱。
             </p>
           </div>
           <span className="shrink-0 rounded bg-amber-100 px-2.5 py-1 font-mono text-xs text-amber-900">
-            simulation_assumption_only · Ar I only
+            simulation_assumption_only · Layer 1/2
           </span>
         </div>
 
         <div className="mt-3 grid gap-2 text-xs text-slate-600 md:grid-cols-3">
           <div className="min-w-0 rounded bg-slate-50 p-2">
-            <div className="text-slate-500">公开原始文件</div>
+            <div className="text-slate-500">Ar I 原始导出 / SHA-256</div>
             <div className="break-all font-mono text-slate-800">{catalog.nist_raw_path}</div>
+            <div className="break-all font-mono text-[11px] text-slate-500">
+              {catalog.nist_raw_sha256.slice(0, 24)}…
+            </div>
           </div>
           <div className="min-w-0 rounded bg-slate-50 p-2">
-            <div className="text-slate-500">SHA-256（清单强校验）</div>
-            <div className="break-all font-mono text-slate-800">{catalog.nist_raw_sha256}</div>
+            <div className="text-slate-500">Ar II 原始导出 / 状态</div>
+            <div className="break-all font-mono text-slate-800">
+              {catalog.ar_ii_available ? catalog.ar_ii_raw_path : '未检出（blocked）'}
+            </div>
+            <div className="break-all font-mono text-[11px] text-slate-500">
+              {catalog.ar_ii_raw_sha256 ? `${catalog.ar_ii_raw_sha256.slice(0, 24)}…` : '—'}
+            </div>
           </div>
           <div className="min-w-0 rounded bg-slate-50 p-2">
             <div className="text-slate-500">审查状态 / 实验接口</div>
@@ -251,11 +288,38 @@ export function BroadbandArISimulator() {
         </div>
       </div>
 
+      {/* Discharge Presets Banner */}
+      <div className="rounded border border-slate-200 bg-white p-4">
+        <div className="mb-2 text-xs font-semibold text-slate-800">
+          磁控溅射放电工况预设（一键填充 A1/A2/A3 参数）
+        </div>
+        <div className="grid gap-2 md:grid-cols-3">
+          {catalog.discharge_presets.map((dp) => {
+            const active = activeDischargePreset === dp.preset_id
+            return (
+              <button
+                key={dp.preset_id}
+                type="button"
+                onClick={() => applyDischargePreset(dp)}
+                className={`rounded border p-2.5 text-left text-xs transition ${
+                  active
+                    ? 'border-blue-600 bg-blue-50 text-blue-950'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <div className="font-semibold">{dp.label}</div>
+                <div className="mt-1 text-[11px] text-slate-600">{dp.description}</div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       {/* Parameter Form */}
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Plasma Parameters Card */}
-        <div className="rounded border border-slate-200 bg-white p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">1. 等离子体参数输入</h3>
+        {/* Plasma & Layer-2 Physics Card */}
+        <div className="space-y-3 rounded border border-slate-200 bg-white p-4">
+          <h3 className="text-sm font-semibold text-slate-900">1. 等离子体与层次 2 物理参数</h3>
 
           {/* Band Presets */}
           <div>
@@ -315,7 +379,7 @@ export function BroadbandArISimulator() {
             </label>
 
             <label className="block">
-              <span className="text-slate-600">有效激发温度 T_exc / eV</span>
+              <span className="text-slate-600">Ar I 有效激发温度 T_exc / eV</span>
               <input
                 type="number"
                 step="0.05"
@@ -392,8 +456,9 @@ export function BroadbandArISimulator() {
               </label>
             )}
 
+            {/* Stage A1 Broadening */}
             <label className="block">
-              <span className="text-slate-600">本征展宽模式</span>
+              <span className="text-slate-600">A1 本征展宽模式</span>
               <select
                 value={plasma.broadening_mode}
                 onChange={(e) =>
@@ -404,12 +469,15 @@ export function BroadbandArISimulator() {
                 }
                 className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
               >
-                <option value="doppler_gas_temperature">气体温度 T_g 热多普勒展宽</option>
+                <option value="physical_plasma">
+                  A1 物理展宽（多普勒 + 自然 + vdW + 斯塔克）
+                </option>
+                <option value="doppler_gas_temperature">仅气体温度 T_g 热多普勒展宽</option>
                 <option value="manual">手动统一 Gaussian σ / Lorentz γ</option>
               </select>
             </label>
 
-            {plasma.broadening_mode === 'doppler_gas_temperature' ? (
+            {plasma.broadening_mode !== 'manual' ? (
               <label className="block">
                 <span className="text-slate-600">气体温度 T_g / K</span>
                 <input
@@ -444,21 +512,187 @@ export function BroadbandArISimulator() {
               </label>
             )}
 
+            {(plasma.broadening_mode === 'physical_plasma' || plasma.include_continuum) && (
+              <>
+                <label className="block">
+                  <span className="text-slate-600">电子密度 n_e / m⁻³</span>
+                  <input
+                    type="number"
+                    step="1e17"
+                    min={0}
+                    value={plasma.electron_density_m3}
+                    onChange={(e) =>
+                      setPlasma({ ...plasma, electron_density_m3: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-slate-600">电子温度 T_e / eV</span>
+                  <input
+                    type="number"
+                    step="0.2"
+                    min={0.2}
+                    max={25}
+                    value={plasma.electron_temperature_eV}
+                    onChange={(e) =>
+                      setPlasma({ ...plasma, electron_temperature_eV: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                  />
+                </label>
+              </>
+            )}
+
+            {/* Stage A2 Self-Absorption */}
             <label className="block">
-              <span className="text-slate-600">附加 Lorentz HWHM γ / pm</span>
-              <input
-                type="number"
-                step="1"
-                min={0}
-                max={500}
-                value={plasma.intrinsic_lorentz_hwhm_pm}
+              <span className="text-slate-600">A2 均匀平板自吸收 τ(λ)</span>
+              <select
+                value={plasma.self_absorption_mode}
                 onChange={(e) =>
-                  setPlasma({ ...plasma, intrinsic_lorentz_hwhm_pm: Number(e.target.value) })
+                  setPlasma({
+                    ...plasma,
+                    self_absorption_mode: e.target.value as BroadbandSelfAbsorptionMode,
+                  })
                 }
                 className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
-              />
+              >
+                <option value="none">关闭（光学薄极限）</option>
+                <option value="explicit_4s_metastable_override">
+                  磁控溅射 4s 亚稳态密度覆盖（推荐）
+                </option>
+                <option value="boltzmann_lower_levels">玻尔兹曼下能级密度</option>
+              </select>
             </label>
 
+            {plasma.self_absorption_mode === 'explicit_4s_metastable_override' ? (
+              <label className="block">
+                <span className="text-slate-600">Ar I 4s 亚稳态总密度 n_4s / m⁻³</span>
+                <input
+                  type="number"
+                  step="1e16"
+                  min={0}
+                  value={plasma.metastable_4s_density_m3}
+                  onChange={(e) =>
+                    setPlasma({ ...plasma, metastable_4s_density_m3: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                />
+              </label>
+            ) : (
+              <label className="block">
+                <span className="text-slate-600">附加 Lorentz HWHM γ / pm</span>
+                <input
+                  type="number"
+                  step="1"
+                  min={0}
+                  max={500}
+                  value={plasma.intrinsic_lorentz_hwhm_pm}
+                  onChange={(e) =>
+                    setPlasma({ ...plasma, intrinsic_lorentz_hwhm_pm: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                />
+              </label>
+            )}
+          </div>
+
+          {/* Stage A3 Ar II & Continuum Controls */}
+          <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3 text-xs">
+            <div className="font-semibold text-slate-800">A3 Ar II 离子线与电子–离子连续谱</div>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  disabled={!catalog.ar_ii_available}
+                  checked={plasma.include_ar_ii}
+                  onChange={(e) => setPlasma({ ...plasma, include_ar_ii: e.target.checked })}
+                />
+                <span>
+                  包含 NIST Ar II 离子线（
+                  {catalog.ar_ii_available ? `${catalog.ar_ii_transition_count} 条` : '缺原始文件'}
+                  ）
+                </span>
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={plasma.include_continuum}
+                  onChange={(e) => setPlasma({ ...plasma, include_continuum: e.target.checked })}
+                />
+                <span>包含自由–自由 + 自由–束缚连续谱</span>
+              </label>
+            </div>
+            {plasma.include_ar_ii && (
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <label className="block">
+                  <span className="text-slate-600">Ar⁺ 离子占比 n_Ar⁺ / n_Ar</span>
+                  <input
+                    type="number"
+                    step="0.005"
+                    min={1e-6}
+                    max={10}
+                    value={plasma.ar_ii_ion_fraction}
+                    onChange={(e) =>
+                      setPlasma({ ...plasma, ar_ii_ion_fraction: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-slate-600">Ar II 有效激发温度 T_exc,II / eV</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={0.3}
+                    max={15}
+                    value={plasma.ar_ii_excitation_temperature_eV}
+                    onChange={(e) =>
+                      setPlasma({
+                        ...plasma,
+                        ar_ii_excitation_temperature_eV: Number(e.target.value),
+                      })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                  />
+                </label>
+              </div>
+            )}
+            {plasma.include_continuum && (
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <label className="block">
+                  <span className="text-slate-600">自由–自由 Gaunt 因子 g_ff</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={0}
+                    max={10}
+                    value={plasma.continuum_gaunt_ff}
+                    onChange={(e) =>
+                      setPlasma({ ...plasma, continuum_gaunt_ff: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-slate-600">自由–束缚 Biberman ξ_fb</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={0}
+                    max={10}
+                    value={plasma.continuum_biberman_xi_fb}
+                    onChange={(e) =>
+                      setPlasma({ ...plasma, continuum_biberman_xi_fb: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                  />
+                </label>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
             <label className="block">
               <span className="text-slate-600">光子能量约定</span>
               <select
@@ -475,49 +709,37 @@ export function BroadbandArISimulator() {
                 <option value="level_energy_difference">上下能级差 ΔE = E_k − E_i</option>
               </select>
             </label>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2 text-xs text-slate-700">
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={plasma.require_observed_wavelength}
-                onChange={(e) =>
-                  setPlasma({ ...plasma, require_observed_wavelength: e.target.checked })
-                }
-              />
-              仅使用 NIST 实测波长线（{catalog.observed_transition_count} 条）
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={plasma.include_detector_noise}
-                onChange={(e) =>
-                  setPlasma({ ...plasma, include_detector_noise: e.target.checked })
-                }
-              />
-              叠加探测器散粒+读出噪声
-            </label>
-            {plasma.include_detector_noise && (
+            <div className="flex flex-col justify-end gap-1.5 text-slate-700">
               <label className="flex items-center gap-1.5">
-                <span>Seed:</span>
                 <input
-                  type="number"
-                  value={plasma.random_seed}
+                  type="checkbox"
+                  checked={plasma.require_observed_wavelength}
                   onChange={(e) =>
-                    setPlasma({ ...plasma, random_seed: Number(e.target.value) })
+                    setPlasma({ ...plasma, require_observed_wavelength: e.target.checked })
                   }
-                  className="w-28 rounded border border-slate-300 px-2 py-0.5"
                 />
+                仅使用 NIST 实测波长线
               </label>
-            )}
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={plasma.include_detector_noise}
+                  onChange={(e) =>
+                    setPlasma({ ...plasma, include_detector_noise: e.target.checked })
+                  }
+                />
+                叠加探测器散粒+读出噪声
+              </label>
+            </div>
           </div>
         </div>
 
         {/* Instrument Parameters Card */}
-        <div className="rounded border border-slate-200 bg-white p-4 space-y-3">
+        <div className="space-y-3 rounded border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">2. 通用光谱仪参数（可配置假设）</h3>
+            <h3 className="text-sm font-semibold text-slate-900">
+              2. 通用光谱仪参数（可配置假设）
+            </h3>
             <button
               type="button"
               onClick={() => setShowInstrumentEditor((v) => !v)}
@@ -706,7 +928,7 @@ export function BroadbandArISimulator() {
               onClick={() => void runSimulation()}
               className="rounded bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {running ? '正在计算全光谱…' : '生成 Ar I 全光谱'}
+              {running ? '正在计算全光谱…' : '生成宽波段全光谱'}
             </button>
             {result && (
               <button
@@ -742,52 +964,51 @@ export function BroadbandArISimulator() {
           {/* KPI Summary */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
-              <div className="text-xs text-slate-500">谱线 / 能级 / 网格</div>
-              <div className="mt-1 text-lg font-semibold text-slate-900">
-                {result.total_line_count} 线 · {result.level_count} 上能级
+              <div className="text-xs text-slate-500">物种 / 谱线 / 自适应网格</div>
+              <div className="mt-1 text-base font-semibold text-slate-900">
+                {result.species} · {result.total_line_count} 线
               </div>
               <div className="mt-0.5 text-xs text-slate-600">
-                实测 {result.observed_line_count} / Ritz {result.ritz_only_line_count} · 自适应{' '}
+                Ar I {result.ar_i_line_count} / Ar II {result.ar_ii_line_count} ·{' '}
                 {result.source_grid_points} 点
               </div>
             </div>
 
             <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
-              <div className="text-xs text-slate-500">探测器峰值 / 饱和像素</div>
-              <div className="mt-1 text-lg font-semibold text-slate-900">
-                {result.peak_detector_counts.toFixed(1)} / {result.full_well_counts.toFixed(0)}
-              </div>
-              <div className="mt-0.5 text-xs text-slate-600">
-                饱和 {result.saturated_pixel_count} px · 线性峰值{' '}
-                {result.peak_expected_linear_counts.toExponential(2)}
-              </div>
-            </div>
-
-            <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
-              <div className="text-xs text-slate-500">布居推导量 / 多普勒 σ</div>
+              <div className="text-xs text-slate-500">A1 物理展宽（pm）</div>
               <div className="mt-1 text-sm font-semibold text-slate-900">
-                N_upper = {result.effective_total_upper_column_density_m2.toExponential(3)} m⁻²
-              </div>
-              <div className="mt-0.5 text-xs text-slate-600">
-                σ = {result.doppler_sigma_min_pm.toFixed(3)}–
+                σ_D = {result.doppler_sigma_min_pm.toFixed(3)}–
                 {result.doppler_sigma_max_pm.toFixed(3)} pm
-                {result.equivalent_ideal_gas_pressure_Pa !== null
-                  ? ` · P_eq = ${result.equivalent_ideal_gas_pressure_Pa.toExponential(2)} Pa`
-                  : ''}
+              </div>
+              <div className="mt-0.5 text-xs text-slate-600">
+                γ_max = {result.total_lorentz_hwhm_max_pm.toExponential(2)} (nat{' '}
+                {result.natural_hwhm_max_pm.toExponential(1)} / vdW{' '}
+                {result.vdw_hwhm_max_pm.toExponential(1)} / Stark{' '}
+                {result.stark_hwhm_max_pm.toExponential(1)})
               </div>
             </div>
 
             <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
-              <div className="text-xs text-slate-500">总辐亮度与数值守恒审计</div>
-              <div className="mt-1 text-sm font-semibold text-slate-900">
-                ΣI = {result.total_integrated_line_radiance_W_m2_sr.toExponential(3)} W m⁻² sr⁻¹
+              <div className="text-xs text-slate-500">A2 均匀平板自吸收</div>
+              <div className="mt-1 text-base font-semibold text-slate-900">
+                τ₀,max = {result.max_line_center_optical_depth.toFixed(3)}
               </div>
               <div className="mt-0.5 text-xs text-slate-600">
-                网格积分相对误差 {result.source_quadrature_relative_error.toExponential(2)} · ILSF
-                保留{' '}
-                {result.spectral_throughput_audit.ilsf_retained_fraction !== null
-                  ? result.spectral_throughput_audit.ilsf_retained_fraction.toFixed(5)
-                  : '—'}
+                总透射比 {(result.self_absorption_transmission_ratio * 100).toFixed(2)}% · 厚线(τ₀
+                &gt; 0.1) {result.optically_thick_line_count} 条
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
+              <div className="text-xs text-slate-500">A3 辐亮度构成 / 探测器峰值</div>
+              <div className="mt-1 text-sm font-semibold text-slate-900">
+                峰值 {result.peak_detector_counts.toFixed(1)} /{' '}
+                {result.full_well_counts.toFixed(0)} ({result.saturated_pixel_count} sat)
+              </div>
+              <div className="mt-0.5 text-xs text-slate-600">
+                Ar I {result.ar_i_integrated_radiance_W_m2_sr.toExponential(2)} · Ar II{' '}
+                {result.ar_ii_integrated_radiance_W_m2_sr.toExponential(2)} · 连续谱{' '}
+                {result.continuum_integrated_radiance_W_m2_sr.toExponential(2)}
               </div>
             </div>
           </div>
@@ -831,17 +1052,18 @@ export function BroadbandArISimulator() {
           <div className="rounded border border-slate-200 bg-white p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
-                本征发射谱密度峰值包络（W m⁻² sr⁻¹ nm⁻¹，2048 等间距显示桶）
+                出射源谱密度峰值包络（W m⁻² sr⁻¹ nm⁻¹，含自吸收与连续谱，2048 显示桶）
               </h3>
               <span className="text-xs text-slate-500">
-                完整 {result.source_grid_points} 点自适应高精度源谱已存入 broadband-ar-i.npz
+                完整 {result.source_grid_points} 点自适应源谱（薄极限 + 出射）已存入
+                broadband-ar-i.npz
               </span>
             </div>
             <SpectrumChart
               x={result.intrinsic_wavelength_nm}
               series={[
                 {
-                  name: 'intrinsic',
+                  name: 'emergent',
                   data: result.intrinsic_spectral_density_W_m2_sr_nm,
                   color: '#0f766e',
                 },
@@ -892,9 +1114,20 @@ export function BroadbandArISimulator() {
           <div className="rounded border border-slate-200 bg-white p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
-                Ar I 谱线账本（按积分辐亮度降序，共 {filteredLines.length} 条）
+                Ar I / Ar II 谱线账本（按薄极限辐亮度降序，共 {filteredLines.length} 条）
               </h3>
               <div className="flex flex-wrap items-center gap-2 text-xs">
+                <select
+                  value={speciesFilter}
+                  onChange={(e) => setSpeciesFilter(e.target.value)}
+                  className="rounded border border-slate-300 px-2 py-1"
+                >
+                  <option value="ALL">全部物种 ({result.lines.length})</option>
+                  <option value="Ar I">Ar I ({result.ar_i_line_count})</option>
+                  {result.ar_ii_line_count > 0 && (
+                    <option value="Ar II">Ar II ({result.ar_ii_line_count})</option>
+                  )}
+                </select>
                 <select
                   value={familyFilter}
                   onChange={(e) => setFamilyFilter(e.target.value)}
@@ -915,7 +1148,7 @@ export function BroadbandArISimulator() {
                   <option value={20}>前 20 条</option>
                   <option value={50}>前 50 条</option>
                   <option value={100}>前 100 条</option>
-                  <option value={500}>全部显示</option>
+                  <option value={700}>全部显示</option>
                 </select>
               </div>
             </div>
@@ -923,13 +1156,13 @@ export function BroadbandArISimulator() {
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-1.5 pr-2">物种</th>
                     <th className="py-1.5 pr-2">波长 / nm</th>
-                    <th className="py-1.5 pr-2">来源</th>
                     <th className="py-1.5 pr-2">族</th>
                     <th className="py-1.5 pr-2">上能级 → 下能级</th>
-                    <th className="py-1.5 pr-2">E_k / eV</th>
-                    <th className="py-1.5 pr-2">A_ki / s⁻¹</th>
                     <th className="py-1.5 pr-2">σ / pm</th>
+                    <th className="py-1.5 pr-2">γ / pm</th>
+                    <th className="py-1.5 pr-2">τ₀</th>
                     <th className="py-1.5 pr-2">辐亮度 / W m⁻² sr⁻¹</th>
                     <th className="py-1.5">占比</th>
                   </tr>
@@ -937,27 +1170,31 @@ export function BroadbandArISimulator() {
                 <tbody>
                   {shownLines.map((row) => (
                     <tr key={row.transition_id} className="border-b border-slate-100">
-                      <td className="py-1.5 pr-2 font-mono font-medium text-slate-900">
-                        {row.wavelength_nm.toFixed(4)}
-                      </td>
                       <td className="py-1.5 pr-2">
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[11px] ${
-                            row.wavelength_kind === 'observed'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-600'
+                          className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                            row.species === 'Ar II'
+                              ? 'bg-indigo-50 text-indigo-700'
+                              : 'bg-sky-50 text-sky-700'
                           }`}
                         >
-                          {row.wavelength_kind}
+                          {row.species}
                         </span>
+                      </td>
+                      <td className="py-1.5 pr-2 font-mono font-medium text-slate-900">
+                        {row.wavelength_nm.toFixed(4)}
                       </td>
                       <td className="py-1.5 pr-2 font-mono">{row.family}</td>
                       <td className="py-1.5 pr-2 font-mono text-[11px] text-slate-700">
                         {row.upper_term}(J={row.upper_j}) → {row.lower_term}(J={row.lower_j})
                       </td>
-                      <td className="py-1.5 pr-2 font-mono">{row.upper_energy_eV.toFixed(3)}</td>
-                      <td className="py-1.5 pr-2 font-mono">{row.einstein_a_s.toExponential(2)}</td>
                       <td className="py-1.5 pr-2 font-mono">{row.gaussian_sigma_pm.toFixed(3)}</td>
+                      <td className="py-1.5 pr-2 font-mono">{row.lorentz_hwhm_pm.toExponential(2)}</td>
+                      <td className="py-1.5 pr-2 font-mono">
+                        {row.line_center_optical_depth > 0.0
+                          ? row.line_center_optical_depth.toFixed(3)
+                          : '0'}
+                      </td>
                       <td className="py-1.5 pr-2 font-mono">
                         {row.integrated_radiance_W_m2_sr.toExponential(3)}
                       </td>
@@ -972,7 +1209,7 @@ export function BroadbandArISimulator() {
           </div>
 
           {/* Traceable Artifact Downloads & Boundaries */}
-          <div className="rounded border border-slate-200 bg-white p-4 space-y-3">
+          <div className="space-y-3 rounded border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
                 可追溯产物下载（run_id: <span className="font-mono">{result.run_id}</span>）

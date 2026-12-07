@@ -1,6 +1,15 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-06（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-07（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-07 路线 A（磁控溅射放电）：层次 2 宽波段物理展宽、自吸收、Ar II 与连续谱
+
+面向磁控溅射放电（DCMS / HiPIMS 峰值脉冲工况）完成路线 A 全部三阶段，既有 M1/M2 默认薄极限、哈希契约与 `EXP-AR-v1.0.0` 实验接口零改动：
+
+- **A1 物理线型展宽**（`src/arspectwin/spectra/broadening.py`）：实现热多普勒、自然辐射、Lindholm–Foley 压致范德瓦尔斯（Ar–Ar 冲击近似）及半经验电子碰撞斯塔克展宽（`semi_empirical_scaling`）。
+- **A2 均匀平板自吸收**（`src/arspectwin/spectra/self_absorption.py`）：实现含受激发射修正的逐线光学厚度 $\tau(\lambda)$，委托既有 `propagate_uniform_slab_on_grid`，支持玻尔兹曼下能级与磁控溅射 Ar I 4s 亚稳态密度覆盖（`explicit_4s_metastable_override`）。
+- **A3 Ar II 离子线与连续谱**（`src/arspectwin/atomic/nist.py`、`src/arspectwin/spectra/continuum.py`）：NIST 解析器扩展 `species` 参数并接入本地 SHA-256 强校验的 NIST ASD v5.12 Ar II 导出（清单 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml`，200–1100 nm 共 296 条完整跃迁线）；新增全 SI 推导的自由–自由轫致辐射与 Biberman 自由–束缚复合连续谱。
+- **全栈集成与验证**：宽波段工作台新增 DCMS / HiPIMS / 层次 1 工况预设、A1/A2/A3 控制面板、Ar I / Ar II 分物种账本筛选与 $\tau_0$ 诊断；`ruff check .` 0 错、`mypy src backend` 445 文件 0 问题、前端 `oxlint` 0 warning / 0 error、`vite build` 通过；后端与新物理测试 98 passed / 1 skipped（CI 无本地 raw 过滤 20 passed）；浏览器端到端实跑 HiPIMS 峰值工况（628 线、56,794 网格点、$\tau_{0,\max}=2.244$、独立 SHA-256 复验通过）0 控制台错误。
 
 ## 2026-12-06 公开库模拟系统、实验接口保留与可观测性收口
 

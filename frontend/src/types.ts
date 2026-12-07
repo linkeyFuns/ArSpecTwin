@@ -884,7 +884,11 @@ export interface ExperimentIntakeInspectResponse {
 }
 
 export type BroadbandPopulationMode = 'boltzmann_neutral_gas' | 'boltzmann_upper_column'
-export type BroadbandBroadeningMode = 'doppler_gas_temperature' | 'manual'
+export type BroadbandBroadeningMode = 'doppler_gas_temperature' | 'physical_plasma' | 'manual'
+export type BroadbandSelfAbsorptionMode =
+  | 'none'
+  | 'boltzmann_lower_levels'
+  | 'explicit_4s_metastable_override'
 export type BroadbandPhotonEnergyMode = 'hc_over_tabulated_wavelength' | 'level_energy_difference'
 
 export interface BroadbandBandPreset {
@@ -920,8 +924,23 @@ export interface BroadbandDefaultAssumptions {
   total_upper_column_density_m2: number
   broadening_mode: BroadbandBroadeningMode
   gas_temperature_K: number
+  electron_density_m3: number
+  electron_temperature_eV: number
+  include_natural_broadening: boolean
+  include_vdw_broadening: boolean
+  include_stark_broadening: boolean
   intrinsic_gaussian_sigma_pm: number
   intrinsic_lorentz_hwhm_pm: number
+  self_absorption_mode: BroadbandSelfAbsorptionMode
+  metastable_4s_density_m3: number
+  include_ar_ii: boolean
+  ar_ii_ion_fraction: number
+  ar_ii_excitation_temperature_eV: number
+  include_continuum: boolean
+  include_free_free: boolean
+  include_free_bound: boolean
+  continuum_gaunt_ff: number
+  continuum_biberman_xi_fb: number
   wavelength_min_nm: number
   wavelength_max_nm: number
   require_observed_wavelength: boolean
@@ -930,17 +949,30 @@ export interface BroadbandDefaultAssumptions {
   random_seed: number
 }
 
+export interface BroadbandDischargePreset {
+  preset_id: string
+  label: string
+  description: string
+  assumptions: BroadbandDefaultAssumptions
+}
+
 export interface BroadbandArIStatus {
   available: boolean
+  ar_ii_available: boolean
   simulation_assumption_only: boolean
   message: string
   missing: string[]
   nist_raw_path: string
   nist_manifest_path: string
   nist_raw_sha256: string | null
+  ar_ii_raw_path: string
+  ar_ii_manifest_path: string
+  ar_ii_raw_sha256: string | null
   total_transition_count_200_1100: number
   observed_transition_count_200_1100: number
   level_count_200_1100: number
+  ar_ii_transition_count_200_1100: number
+  ar_ii_level_count_200_1100: number
   preset_count: number
 }
 
@@ -955,6 +987,12 @@ export interface BroadbandArICatalog {
   nist_raw_path: string
   nist_raw_sha256: string
   nist_manifest_path: string
+  ar_ii_available: boolean
+  ar_ii_raw_path: string
+  ar_ii_raw_sha256: string | null
+  ar_ii_manifest_path: string
+  ar_ii_transition_count: number
+  ar_ii_level_count: number
   wavelength_medium: string
   total_transition_count: number
   observed_transition_count: number
@@ -964,6 +1002,7 @@ export interface BroadbandArICatalog {
   actual_wavelength_max_nm: number
   families: BroadbandFamilyCount[]
   band_presets: BroadbandBandPreset[]
+  discharge_presets: BroadbandDischargePreset[]
   defaults: BroadbandDefaultAssumptions
   default_preset: string
   instrument_presets: InstrumentPresetSummary[]
@@ -972,6 +1011,7 @@ export interface BroadbandArICatalog {
 
 export interface BroadbandLineRow {
   transition_id: string
+  species: string
   wavelength_nm: number
   wavelength_kind: string
   family: string
@@ -989,6 +1029,8 @@ export interface BroadbandLineRow {
   lorentz_hwhm_pm: number
   integrated_radiance_W_m2_sr: number
   radiance_fraction: number
+  line_center_optical_depth: number
+  line_center_transmission: number
   within_detector_band: boolean
 }
 
@@ -1000,6 +1042,7 @@ export interface BroadbandArIRunResponse {
   species: string
   population_mode: BroadbandPopulationMode
   broadening_mode: BroadbandBroadeningMode
+  self_absorption_mode: BroadbandSelfAbsorptionMode
   photon_energy_convention: BroadbandPhotonEnergyMode
   wavelength_medium: string
   include_detector_noise: boolean
@@ -1008,14 +1051,40 @@ export interface BroadbandArIRunResponse {
   gas_temperature_K: number | null
   neutral_argon_density_m3: number | null
   line_of_sight_m: number | null
+  electron_density_m3: number | null
+  electron_temperature_eV: number | null
   equivalent_ideal_gas_pressure_Pa: number | null
   truncated_partition_function: number | null
   effective_total_upper_column_density_m2: number
   doppler_sigma_min_pm: number
   doppler_sigma_max_pm: number
   lorentz_hwhm_pm: number
+  natural_hwhm_max_pm: number
+  vdw_hwhm_max_pm: number
+  stark_hwhm_max_pm: number
+  total_lorentz_hwhm_max_pm: number
+  stark_model_tag: string | null
+  max_line_center_optical_depth: number
+  optically_thick_line_count: number
+  inverted_line_count: number
+  thin_total_radiance_W_m2_sr: number
+  emergent_total_radiance_W_m2_sr: number
+  self_absorption_transmission_ratio: number
+  include_ar_ii: boolean
+  ar_ii_ion_fraction: number | null
+  ar_ii_excitation_temperature_eV: number | null
+  ar_i_line_count: number
+  ar_ii_line_count: number
+  ar_i_integrated_radiance_W_m2_sr: number
+  ar_ii_integrated_radiance_W_m2_sr: number
+  include_continuum: boolean
+  continuum_free_free_radiance_W_m2_sr: number
+  continuum_free_bound_radiance_W_m2_sr: number
+  continuum_integrated_radiance_W_m2_sr: number
   nist_raw_path: string
   nist_raw_sha256: string
+  ar_ii_raw_path: string | null
+  ar_ii_raw_sha256: string | null
   instrument_model_id: string
   instrument_preset: string
   instrument_config_sha256: string
