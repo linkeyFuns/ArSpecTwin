@@ -22,4 +22,4 @@ ProjectRuff retains863diagnostics/access limits;the earlier whole-suitepytest is
 with multiple M1failures/error. Collection precededT3 tests;no whole-project pass claim.
 The read-only old-M1 reproduction is recorded inT2 evidence;historical artifacts are not rewritten.
 Packaging/CI unrun;no new gates or commit/push. T5/D remain incomplete;nextT4 reuses this library.
-[T3 bilingual documentation/evidence entry](../docs/m2_temperature_population_grid.en.md).
+[T3 bilingual documentation/evidence entry](../docs/m2/m2_temperature_population_grid.en.md).

@@ -25,7 +25,7 @@ def invoke(cwd, *args):
             shell,
             "-NoProfile",
             "-File",
-            str(ROOT / "Start-ArSpecTwin-Research-Demo.ps1"),
+            str(ROOT / "scripts" / "legacy" / "Start-ArSpecTwin-Research-Demo.ps1"),
             "-CheckOnly",
             *args,
         ],

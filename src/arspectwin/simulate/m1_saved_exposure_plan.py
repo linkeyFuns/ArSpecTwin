@@ -99,7 +99,7 @@ def _write_reports(root: Path, result: dict[str, Any]) -> None:
                 "\n无解和失败行不会删除。`infeasible_interval`表示目标与余量冲突；"
                 "`no_supported_candidate`表示连续区间可行但候选列表没有合格值。\n"
                 "全部候选及原因码见[候选表](exposure-candidates.csv)，完整输入哈希和结果见"
-                "[清单](exposure-plan.manifest.json)。[接口说明](../../docs/m1_exposure_plan.zh.md)。\n"
+                "[清单](exposure-plan.manifest.json)。[接口说明](../../docs/m1/m1_exposure_plan.zh.md)。\n"
             )
         else:
             heading = "# Exposure plans from saved simulation means\n\n"
@@ -120,7 +120,7 @@ def _write_reports(root: Path, result: dict[str, Any]) -> None:
                 "listed candidate qualifies.\nAll candidates/reasons: "
                 "[CSV](exposure-candidates.csv); input hashes/results: "
                 "[manifest](exposure-plan.manifest.json); "
-                "[interface guide](../../docs/m1_exposure_plan.en.md).\n"
+                "[interface guide](../../docs/m1/m1_exposure_plan.en.md).\n"
             )
         table = [header, "|---|---:|---|---:|---:|---:|---:|\n"]
         for row in result["rows"]:

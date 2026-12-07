@@ -99,7 +99,7 @@ def _plan(
             Path(__file__),
             Path(__file__).with_name("m2_compatible_runtime.py"),
             Path(__file__).resolve().parents[3] / "workflows/m2_archive_compatibility.py",
-            Path(__file__).resolve().parents[3] / "Start-ArSpecTwin-M2-Unified.ps1",
+            Path(__file__).resolve().parents[3] / "scripts/legacy/Start-ArSpecTwin-M2-Unified.ps1",
         )
     )
     return files, merge_sources(sources)

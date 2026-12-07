@@ -110,7 +110,7 @@ def test_actual_portal_local_links_and_rehashed_page_tamper(tmp_path):
     # Relocate live documentation links explicitly so a moved root cannot make
     # the tamper test pass spuriously through an unrelated metadata mismatch.
     for lang in ("zh", "en"):
-        link = Path(os.path.relpath(REPO / f"docs/execution_log.{lang}.md", root)).as_posix()
+        link = Path(os.path.relpath(REPO / f"docs/notes/execution_log.{lang}.md", root)).as_posix()
         path = root / f"index.{lang}.html"
         text = path.read_text(encoding="utf-8").replace(
             html.escape(p["documentation_links"][lang], quote=True), html.escape(link, quote=True)

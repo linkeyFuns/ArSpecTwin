@@ -77,7 +77,7 @@ class DemoHub:
                     pin(Path(__file__)),
                     pin(Path(assets.__file__)),
                     pin(workspace / "workflows/serve_demo_hub.py"),
-                    pin(workspace / "Start-ArSpecTwin-Demo.ps1"),
+                    pin(workspace / "scripts/legacy/Start-ArSpecTwin-Demo.ps1"),
                 ]
             )
             self.check()

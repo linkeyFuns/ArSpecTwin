@@ -37,12 +37,13 @@ ArSpecTwin/
 ├─ workflows/        遗留门户（serve_*.py）与专项工作流脚本
 ├─ configs/          版本化仪器、模型、实验与门禁配置（YAML）
 ├─ data/             来源清单（manifests/）与小型夹具（raw/processed/calibration 本地不入库）
+├─ scripts/legacy/   早期历史阶段启动脚本归档（根目录仅保留 4 个当前主线脚本）
 ├─ tests/            物理、契约、端到端与后端专项测试（本地产物依赖经 marker 隔离）
-├─ docs/             说明书、物理模型、架构、图集与专题文档（索引见 docs/README.md）
+├─ docs/             23 份核心文档 + m1/、m2/、notes/ 专题子目录与 16:9 图集（索引见 docs/README.md）
 └─ tasks/            阶段计划与逐轮留痕（todo.md 只追加）
 ```
 
-> 本仓库只跟踪源码、测试、文档与配置；`reports/`、`migrations/`、`outputs/` 与 `data/{raw,processed,calibration}/` 仅保留在本地，不进入版本库。根目录保留的历史 `Start-ArSpecTwin-*.ps1` 脚本为历史复现入口（被既有测试与文档引用，不随代码移动），日常开发仅需下方三个主线入口。
+> 本仓库只跟踪源码、测试、文档与配置；`reports/`、`migrations/`、`outputs/` 与 `data/{raw,processed,calibration}/` 仅保留在本地，不进入版本库。根目录仅保留 4 个主线脚本，其余 18 个历史脚本归档于 [`scripts/legacy/`](./scripts/legacy/README.md)。
 
 ---
 

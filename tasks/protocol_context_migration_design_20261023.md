@@ -26,7 +26,7 @@
 | 旧物理上下文 | 三份 manifest 保存 ID `sha256:d9370074…03814af`；四项来源绑定跨 manifest 一致 | 当前规则重算为 `sha256:72a01a38…8515b5d8`，原因未决；原 exact-match 拒绝仍有效 |
 | 实现快照 | 当前源码、wheel-source-v2、installed-prefix-v2..v5 六份 `m1_instrument.py` 哈希相同，且等于旧 manifest 的实现绑定 | 未发现可重现旧 ID 的留存版本；不能排除更早未留存版本或输入更正 |
 
-完整路径、哈希及命令证据见[工程环境报告](../docs/engineering_environment_20261023.zh.md)第171–173步和执行凭据。上述缩略 SHA 只用于阅读，机器凭据保留完整值。
+完整路径、哈希及命令证据见[工程环境报告](../docs/notes/engineering_environment_20261023.zh.md)第171–173步和执行凭据。上述缩略 SHA 只用于阅读，机器凭据保留完整值。
 
 ## 3. 目标与非目标
 

@@ -2,7 +2,7 @@
 
 日期：2026-10-22。当前状态：T1/T2/T3及检查点A/B/C完成；T4未执行。
 T2完成160新平均、28基态复用，T3完成432新CR＋648旧点精确合并；详见
-[T3结果与验证边界](../docs/m2_temperature_population_grid.zh.md)。以下保留原分片与验收安排。
+[T3结果与验证边界](../docs/m2/m2_temperature_population_grid.zh.md)。以下保留原分片与验收安排。
 [English](plan.en.md) · [任务追踪](todo.md) ·
 [只读核对记录](../reports/m2_temperature_extension_plan_20261022_v0.1.0/source-audit.json)。
 

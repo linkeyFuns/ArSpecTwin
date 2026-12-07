@@ -1,0 +1,7 @@
+# Excited return: steady-state process balances
+
+For saved ground-return and hypothetical 5% excited-return populations, signed process contributions (inflow positive, outflow negative) were compared in m⁻³ s⁻¹. Both reconstructed process matrices equal the saved matrices elementwise; per-state sums agree with matrix balance differences within numerical tolerance. No rates, populations or spectra were recomputed.
+
+For the upper level of 811.5311 nm, increased stepwise electron excitation from the return-target 4s state is +9.97886e17 (zero onset) and +7.17202e17 (clipped). The change in radiative outflow to that state is −1.00045e18 and −7.20940e17, respectively. Other processes balance the remainder. This is a comparison of modeled steady-state fluxes, not an independent causal intervention or validation of real wall physics.
+
+[Full ledger](../../reports/m2_excited_balance_20261119_v0.1.1/process_balance.csv) and [provenance](../../reports/m2_excited_balance_20261119_v0.1.1/manifest.json). Run `python -B -X utf8 -m workflows.analyze_m2_excited_balance` from the project root using its virtual environment; output must not already exist. Seven focused tests passed in 3.53 s and Ruff passed after an import-order correction. The preserved v0.1.0 pins the pre-correction script; use v0.1.1 with the current script. Collision data, instrument propagation and experimental physics were not independently recomputed.

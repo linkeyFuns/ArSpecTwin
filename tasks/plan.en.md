@@ -2,7 +2,7 @@
 
 Date:2026-10-22. Current status:T1/T2/T3 and checkpointsA/B/C complete;T4 unrun.
 T2 delivered160new averages/28ground reuses;T3 delivered432newCR+648exact old reuses;see
-[T3 results and verification limits](../docs/m2_temperature_population_grid.en.md).
+[T3 results and verification limits](../docs/m2/m2_temperature_population_grid.en.md).
 The original slicing/acceptance plan is retained below.
 [中文](plan.md) · [Tasks](todo.en.md) ·
 [Read-only evidence](../reports/m2_temperature_extension_plan_20261022_v0.1.0/source-audit.json).

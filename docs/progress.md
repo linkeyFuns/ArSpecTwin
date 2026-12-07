@@ -1,186 +1,186 @@
 # 2026-12-02 光子能量约定审计 / Photon-energy convention audit
 
-旧M1/CR入口新增可选能级差约定，默认旧约定逐位不变；NIST 24线旧约定偏高2.742–2.760×10⁻⁴，换算真空后残差≤2.2×10⁻⁷，分支比变化≤1.02×10⁻⁶。12项测试、Ruff/mypy通过；未切换默认、未重算历史产物。[中文](photon_energy_convention_20261202.zh.md) / [English](photon_energy_convention_20261202.en.md)
+旧M1/CR入口新增可选能级差约定，默认旧约定逐位不变；NIST 24线旧约定偏高2.742–2.760×10⁻⁴，换算真空后残差≤2.2×10⁻⁷，分支比变化≤1.02×10⁻⁶。12项测试、Ruff/mypy通过；未切换默认、未重算历史产物。[中文](notes/photon_energy_convention_20261202.zh.md) / [English](notes/photon_energy_convention_20261202.en.md)
 
 Opt-in level-gap photon energy for legacy M1/CR entries; legacy default unchanged bit-for-bit. NIST 24 lines: legacy excess 2.742–2.760e-4, vacuum residual ≤2.2e-7, branch-ratio change ≤1.02e-6. Twelve tests, Ruff/mypy pass; default not switched, no historical recomputation.
 
 # 2026-11-20 仪器窗口CLI流程 / Instrument-window CLI flow
 
-新增窗口正演与像素导出命令，与波段报告形成标准入口；实际CLI导出CSV哈希与原输出一致，5测试和Ruff通过，未从新入口重做正演。[中文](m2_instrument_window_20261119.zh.md) / [English](m2_instrument_window_20261119.en.md)
+新增窗口正演与像素导出命令，与波段报告形成标准入口；实际CLI导出CSV哈希与原输出一致，5测试和Ruff通过，未从新入口重做正演。[中文](m2/m2_instrument_window_20261119.zh.md) / [English](m2/m2_instrument_window_20261119.en.md)
 
 Added window-forward and pixel-export CLI entries alongside band reporting; actual CLI export hash matches prior CSV, five tests and Ruff pass; no new forward run via the CLI.
 
 # 2026-11-20 波段报告CLI / Detector-band CLI
 
-`arspec simulate detector-band` 实际生成报告，与旧结果一致，547来源/输出核验；已有输出拒绝覆盖，7项测试及Ruff通过，无新正演。[中文](m2_detector_band_20261120.zh.md) / [English](m2_detector_band_20261120.en.md)
+`arspec simulate detector-band` 实际生成报告，与旧结果一致，547来源/输出核验；已有输出拒绝覆盖，7项测试及Ruff通过，无新正演。[中文](m2/m2_detector_band_20261120.zh.md) / [English](m2/m2_detector_band_20261120.en.md)
 
 `arspec simulate detector-band` generated a report matching the prior result; 547 sources/outputs verified, existing output rejected, seven tests and Ruff passed; no new forward.
 
 # 2026-11-20 仪器窗口波段报告 / Detector-window band report
 
-保存仪器结果可指定波段计算几何积分界；811.1311–811.9311 nm两政策与旧结果完全一致。5项相关测试、Ruff通过，无新物理计算；不等于置信区间。[中文](m2_detector_band_20261120.zh.md) / [English](m2_detector_band_20261120.en.md)
+保存仪器结果可指定波段计算几何积分界；811.1311–811.9311 nm两政策与旧结果完全一致。5项相关测试、Ruff通过，无新物理计算；不等于置信区间。[中文](m2/m2_detector_band_20261120.zh.md) / [English](m2/m2_detector_band_20261120.en.md)
 
 Saved detector windows now support user-selected geometric band bounds; both policies match prior results for 811.1311–811.9311 nm. Five related tests and Ruff pass; no new physical computation or confidence-interval claim.
 
 # 2026-11-19 期望波段积分界接口 / Expected band bounds API
 
-新增支持逐像素背景的非对齐波段积分界接口，要求调用者显式确认连续净信号非负；5测试、Ruff/mypy通过，8组保存结果逐值一致，无新物理计算。[中文](m2_band_bounds_api_20261119.zh.md) / [English](m2_band_bounds_api_20261119.en.md)
+新增支持逐像素背景的非对齐波段积分界接口，要求调用者显式确认连续净信号非负；5测试、Ruff/mypy通过，8组保存结果逐值一致，无新物理计算。[中文](m2/m2_band_bounds_api_20261119.zh.md) / [English](m2/m2_band_bounds_api_20261119.en.md)
 
 Added geometric band-bound API with per-pixel background and explicit continuous nonnegative-density assumption; five tests, Ruff/mypy pass; eight saved cases matched exactly, no new physical calculation.
 
 # 2026-11-19 相位对照局部积分界 / Phase comparison band bounds
 
-用完整落入/相交像素求固定波段扣暗积分界；811.5311 nm±0.4 nm两相位界近乎重合，限无噪声模型非置信区间。3测试及Ruff通过，无新物理计算。[中文](m2_phase_line_bands_20261119.zh.md) / [English](m2_phase_line_bands_20261119.en.md)
+用完整落入/相交像素求固定波段扣暗积分界；811.5311 nm±0.4 nm两相位界近乎重合，限无噪声模型非置信区间。3测试及Ruff通过，无新物理计算。[中文](m2/m2_phase_line_bands_20261119.zh.md) / [English](m2/m2_phase_line_bands_20261119.en.md)
 
 Used contained/intersecting pixels for fixed-band signal bounds; at 811.5311 nm ±0.4 nm phase bounds nearly coincide in this noiseless model, not confidence intervals. Three tests and Ruff pass; no new physics computation.
 
 # 2026-11-19 固定宽度像素相位对照 / Fixed-width pixel phase
 
-固定0.09765625 nm像素宽，平移半像素；811.5311 nm采样半高宽由0.18581变0.12542 nm。2次仪器正演，3测试、Ruff通过；不代表真实线宽。[中文](m2_pixel_phase_20261119.zh.md) / [English](m2_pixel_phase_20261119.en.md)
+固定0.09765625 nm像素宽，平移半像素；811.5311 nm采样半高宽由0.18581变0.12542 nm。2次仪器正演，3测试、Ruff通过；不代表真实线宽。[中文](m2/m2_pixel_phase_20261119.zh.md) / [English](m2/m2_pixel_phase_20261119.en.md)
 
 At fixed 0.09765625 nm width, half-pixel shift changes sampled 811.5311 nm FWHM from 0.18581 to 0.12542 nm. Two instrument forwards, three tests and Ruff pass; not a true line width.
 
 # 2026-11-19 像素采样线形对照 / Pixel-sampling line shapes
 
-同一源谱四线两政策比较原/新像素，811.5311 nm采样半高宽0.12001/0.18581 nm，含像素相位影响；4测试、Ruff通过，无新物理计算。[中文](m2_pixel_line_shapes_20261119.zh.md) / [English](m2_pixel_line_shapes_20261119.en.md)
+同一源谱四线两政策比较原/新像素，811.5311 nm采样半高宽0.12001/0.18581 nm，含像素相位影响；4测试、Ruff通过，无新物理计算。[中文](m2/m2_pixel_line_shapes_20261119.zh.md) / [English](m2/m2_pixel_line_shapes_20261119.en.md)
 
 Compared four lines under both policies for the same source: sampled 811.5311 nm widths 0.12001/0.18581 nm include pixel phase effects. Four tests and Ruff pass; no new physics computation.
 
 # 2026-11-19 仪器共同波段比较 / Aligned detector bands
 
-两种像素划分在700.09765625–899.609375 nm共同边界上比较扣暗信号，两政策相对差0/1.76×10⁻¹⁶；3测试及Ruff通过，无新物理计算，不代表谱形或实验精度一致。[中文](m2_aligned_bands_20261119.zh.md) / [English](m2_aligned_bands_20261119.en.md)
+两种像素划分在700.09765625–899.609375 nm共同边界上比较扣暗信号，两政策相对差0/1.76×10⁻¹⁶；3测试及Ruff通过，无新物理计算，不代表谱形或实验精度一致。[中文](m2/m2_aligned_bands_20261119.zh.md) / [English](m2/m2_aligned_bands_20261119.en.md)
 
 Dark-subtracted common-band sums agree at relative differences 0/1.76e-16 across two pixelizations. Three tests and Ruff pass; no new physics computation; line shape and experimental accuracy not implied.
 
 # 2026-11-19 仪器窗口正演 / Instrument-window forward
 
-复用3%保存布居，以700–900 nm/2048像素重做两政策仪器正演并导出CSV；543来源/输出、29线与2048像素核验，3项测试和Ruff通过；零新平均/布居求解。[中文](m2_instrument_window_20261119.zh.md) / [English](m2_instrument_window_20261119.en.md)
+复用3%保存布居，以700–900 nm/2048像素重做两政策仪器正演并导出CSV；543来源/输出、29线与2048像素核验，3项测试和Ruff通过；零新平均/布居求解。[中文](m2/m2_instrument_window_20261119.zh.md) / [English](m2/m2_instrument_window_20261119.en.md)
 
 Reused saved 3% populations for two forwards at 700–900 nm/2048 pixels and CSV export; 543 sources/outputs, 29 lines and 2048 pixels checked, three tests and Ruff pass; zero new rate averages/population solves.
 
 # 2026-11-19 模拟入口物理范围提示 / Simulation model-scope notice
 
-一键入口在模拟前说明34/40逐级覆盖及NGFSRDW近阈值限制；不改模型和历史结果。7项测试、Ruff通过；未重新正演。[中文](m2_return_to_csv_20261119.zh.md) / [English](m2_return_to_csv_20261119.en.md)
+一键入口在模拟前说明34/40逐级覆盖及NGFSRDW近阈值限制；不改模型和历史结果。7项测试、Ruff通过；未重新正演。[中文](m2/m2_return_to_csv_20261119.zh.md) / [English](m2/m2_return_to_csv_20261119.en.md)
 
 One-command entry reports 34/40 stepwise coverage and NGFSRDW near-threshold limitations before simulation. No model or historical-result changes. Seven tests and Ruff pass; no new forward run.
 
 # 2026-11-19 NGFSRDW近阈值方法边界 / NGFSRDW near-threshold method
 
-LXCat平台论文说明该库近阈值准确性受限；属数据库层面判断，不提供1s2→2p10截面上界或误差百分比，无新数据/计算。[中文](m2_ngfsrdw_threshold_note_20261119.zh.md) / [English](m2_ngfsrdw_threshold_note_20261119.en.md)
+LXCat平台论文说明该库近阈值准确性受限；属数据库层面判断，不提供1s2→2p10截面上界或误差百分比，无新数据/计算。[中文](m2/m2_ngfsrdw_threshold_note_20261119.zh.md) / [English](m2/m2_ngfsrdw_threshold_note_20261119.en.md)
 
 LXCat platform paper notes NGFSRDW near-threshold accuracy limitations; database-level statement supplies no process-specific cap or percentage. No new data/computation.
 
 # 2026-11-19 已采样速率贡献 / Sampled interval contribution
 
-1s2→2p10原表1.100–1000 eV条件积分及等贡献假想缺口上界已计算，不能作完整速率或真实误差；13项测试、Ruff及mypy通过，无CR/正演。[中文](m2_sampled_gap_reference_20261119.zh.md) / [English](m2_sampled_gap_reference_20261119.en.md)
+1s2→2p10原表1.100–1000 eV条件积分及等贡献假想缺口上界已计算，不能作完整速率或真实误差；13项测试、Ruff及mypy通过，无CR/正演。[中文](m2/m2_sampled_gap_reference_20261119.zh.md) / [English](m2/m2_sampled_gap_reference_20261119.en.md)
 
 Calculated 1s2→2p10 sampled 1.100–1000 eV contribution and hypothetical equal-contribution gap caps; neither is full rate or actual error. Thirteen tests, Ruff and mypy pass; no CR/forward.
 
 # 2026-11-19 缺失区间条件速率上界 / Conditional missing-interval rate bound
 
-增加由调用者提供截面上界的Maxwell速度加权区间上界计算，不推断真实截面或更改模型；8测试、Ruff及mypy通过。示例上界纯属假设。[中文](m2_maxwell_gap_bound_20261119.zh.md) / [English](m2_maxwell_gap_bound_20261119.en.md)
+增加由调用者提供截面上界的Maxwell速度加权区间上界计算，不推断真实截面或更改模型；8测试、Ruff及mypy通过。示例上界纯属假设。[中文](m2/m2_maxwell_gap_bound_20261119.zh.md) / [English](m2/m2_maxwell_gap_bound_20261119.en.md)
 
 Added Maxwell velocity-weighted interval bound with an externally supplied cross-section cap; does not infer real cross sections or alter the model. Eight tests, Ruff and mypy pass. Example cap is hypothetical.
 
 # 2026-11-19 J=1共振态理论出处补充 / J=1 resonance source follow-up
 
-原始导出公共说明另引Gangwar 2012，论文明确讨论1s2/1s4到十个2p；允许跃迁解析拟合仅50 eV以上，不能填1.079–1.100 eV缺口。逐过程逐点出处及能量定义仍未确认，无新计算。[中文](m2_1s2_2p10_primary_source_20261119.zh.md) / [English](m2_1s2_2p10_primary_source_20261119.en.md)
+原始导出公共说明另引Gangwar 2012，论文明确讨论1s2/1s4到十个2p；允许跃迁解析拟合仅50 eV以上，不能填1.079–1.100 eV缺口。逐过程逐点出处及能量定义仍未确认，无新计算。[中文](m2/m2_1s2_2p10_primary_source_20261119.zh.md) / [English](m2/m2_1s2_2p10_primary_source_20261119.en.md)
 
 Shared export comment cites Gangwar 2012, explicitly covering 1s2/1s4 to ten 2p states. Allowed-transition fit is valid only above 50 eV, not the 1.079–1.100 eV gap. Process-level identity and energy convention remain unconfirmed; no new computation.
 
 # 2026-11-19 两条优先缺口来源核查 / Priority stepwise gaps
 
-1s2→2p10 原表首点1.100 eV，J=1通道不能仅由所列J=0/2论文确认来源；1998实验1s3→2p9为低于实验不确定度的标记，不是零或绝对上限。两条仍无合格原表，无新计算。[中文](m2_priority_gap_source_check_20261119.zh.md) / [English](m2_priority_gap_source_check_20261119.en.md)
+1s2→2p10 原表首点1.100 eV，J=1通道不能仅由所列J=0/2论文确认来源；1998实验1s3→2p9为低于实验不确定度的标记，不是零或绝对上限。两条仍无合格原表，无新计算。[中文](m2/m2_priority_gap_source_check_20261119.zh.md) / [English](m2/m2_priority_gap_source_check_20261119.en.md)
 
 1s2→2p10 begins at 1.100 eV and its J=1 source is not established by a cited J=0/2 paper. 1998 experimental 1s3→2p9 is marked below measurement uncertainty, not zero or an absolute bound. Neither gap has an accepted complete table; no new computation.
 
 # 2026-11-19 逐级阈值缺口区间 / Stepwise threshold gaps
 
-五条原表缺口中四条为0.001 eV、一条0.021 eV；第六条未列出。Te2.5 eV区间电子概率已列，非速率误差；1测试、Ruff通过，无新平均/求解/正演。[中文](m2_gap_intervals_20261119.zh.md) / [English](m2_gap_intervals_20261119.en.md)
+五条原表缺口中四条为0.001 eV、一条0.021 eV；第六条未列出。Te2.5 eV区间电子概率已列，非速率误差；1测试、Ruff通过，无新平均/求解/正演。[中文](m2/m2_gap_intervals_20261119.zh.md) / [English](m2/m2_gap_intervals_20261119.en.md)
 
 Four existing tables have 0.001 eV gaps, one has 0.021 eV; the sixth channel is absent. Maxwell interval probabilities are not rate errors. One test and Ruff passed; no new averages, solves or forwards.
 
 # 2026-11-19 候选截面覆盖与级联核查 / Candidate coverage and cascades
 
-1s3→2p4实验表为表观截面，原文请求401未目视表格；给出Maxwell能量概率而非速率误差。找到J=0、2 R矩阵论文，另一论文摘要与索引正文J范围冲突且有勘误；纠正先前J=1覆盖肯定表述。[中文](m2_stepwise_candidate_coverage_20261119.zh.md) / [English](m2_stepwise_candidate_coverage_20261119.en.md)
+1s3→2p4实验表为表观截面，原文请求401未目视表格；给出Maxwell能量概率而非速率误差。找到J=0、2 R矩阵论文，另一论文摘要与索引正文J范围冲突且有勘误；纠正先前J=1覆盖肯定表述。[中文](m2/m2_stepwise_candidate_coverage_20261119.zh.md) / [English](m2/m2_stepwise_candidate_coverage_20261119.en.md)
 
 1s3→2p4 experimental data are apparent; full-text request returned 401 and table was not visually checked. Maxwell energy probabilities are not rate errors. J=0,2 R-matrix candidate found; another paper has conflicting indexed J descriptions and an erratum; earlier J=1 coverage claim corrected.
 
 # 2026-11-19 逐级数据候选文献 / Stepwise data source candidates
 
-Boffard 1999 的1s3→2p4与本地794.8176 nm上下态对应，但其低能表为含级联的表观截面，不可直接作为碰撞速率；6个本地能差已核对，BSR六通道页面未确认，无新平均/求解。[中文](m2_stepwise_gap_sources_20261119.zh.md) / [English](m2_stepwise_gap_sources_20261119.en.md)
+Boffard 1999 的1s3→2p4与本地794.8176 nm上下态对应，但其低能表为含级联的表观截面，不可直接作为碰撞速率；6个本地能差已核对，BSR六通道页面未确认，无新平均/求解。[中文](m2/m2_stepwise_gap_sources_20261119.zh.md) / [English](m2/m2_stepwise_gap_sources_20261119.en.md)
 
 Boffard 1999 1s3→2p4 matches the local 794.8176 nm state pair, but low-energy data are apparent cross sections including cascades, not directly adoptable. Six local energy differences checked; BSR channel coverage not confirmed; no new averages or solves.
 
 # 2026-11-19 逐级激发缺口映射 / Stepwise gap mapping
 
-6条未纳入通道映射5个上能级、13条谱线、17通道—谱线对；含811.5311、763.5106和912.2967 nm，1148.8109 nm超出当前仪器波段。1测试、Ruff通过，无新物理计算；不定量推断缺项误差。[中文](m2_stepwise_gap_lines_20261119.zh.md) / [English](m2_stepwise_gap_lines_20261119.en.md)
+6条未纳入通道映射5个上能级、13条谱线、17通道—谱线对；含811.5311、763.5106和912.2967 nm，1148.8109 nm超出当前仪器波段。1测试、Ruff通过，无新物理计算；不定量推断缺项误差。[中文](m2/m2_stepwise_gap_lines_20261119.zh.md) / [English](m2/m2_stepwise_gap_lines_20261119.en.md)
 
 Six omitted channels map to five upper levels, 13 lines and 17 channel–line pairs; 1148.8109 nm lies outside the detector range. One test and Ruff pass, no new physical computation; no quantified missing-channel error.
 
 # 2026-11-19 自选壁面算例结果页 / Selected wall-case page
 
-支持选择自描述算例，标签取保存的返回比例，拒绝重复比例；3%/4%各8192行核对一致，4测试和Ruff通过；浏览器交互仍未验证。[中文](m2_selected_wall_page_20261119.zh.md) / [English](m2_selected_wall_page_20261119.en.md)
+支持选择自描述算例，标签取保存的返回比例，拒绝重复比例；3%/4%各8192行核对一致，4测试和Ruff通过；浏览器交互仍未验证。[中文](m2/m2_selected_wall_page_20261119.zh.md) / [English](m2/m2_selected_wall_page_20261119.en.md)
 
 Selected self-describing cases use saved fraction labels; duplicates rejected. Both 8192-row data sets match; four tests and Ruff passed. Browser interaction remains unverified.
 
 # 2026-11-19 壁面结果只读页面 / Wall results page
 
-生成3%/4%离线只读页面，两个8192行内嵌数据与源CSV一致，Ruff通过；浏览器安全策略拒绝本地文件并禁止绕过，交互/下载未验证。[中文](m2_wall_results_page_20261119.zh.md) / [English](m2_wall_results_page_20261119.en.md)
+生成3%/4%离线只读页面，两个8192行内嵌数据与源CSV一致，Ruff通过；浏览器安全策略拒绝本地文件并禁止绕过，交互/下载未验证。[中文](m2/m2_wall_results_page_20261119.zh.md) / [English](m2/m2_wall_results_page_20261119.en.md)
 
 Built read-only 3%/4% page; both 8192-row datasets match source CSVs, Ruff passes. Browser security policy rejected local files and prohibited circumvention; interaction/download unverified.
 
 # 2026-11-19 壁面返回标准命令入口 / Wall-return CLI entry
 
-`arspec simulate wall-return-csv` 接入仓库工作流，Windows实际帮助和已有输出拒绝行为已检查；6项测试、Ruff通过。本步未从该入口重新正演，独立安装包不保证可用。[中文](m2_return_to_csv_20261119.zh.md) / [English](m2_return_to_csv_20261119.en.md)
+`arspec simulate wall-return-csv` 接入仓库工作流，Windows实际帮助和已有输出拒绝行为已检查；6项测试、Ruff通过。本步未从该入口重新正演，独立安装包不保证可用。[中文](m2/m2_return_to_csv_20261119.zh.md) / [English](m2/m2_return_to_csv_20261119.en.md)
 
 Added repository-based `arspec simulate wall-return-csv`; actual Windows help and existing-output refusal checked; six tests and Ruff pass. No new forward run through this entry; standalone installed package is not guaranteed.
 
 # 2026-11-19 一键入口异常恢复验证 / Entry-point recovery checks
 
-注入导出异常确认结果保留、错误含路径及异常链；无效比例在模拟前拒绝。替身测试6项及Ruff通过，不是实际磁盘故障测试。[中文](m2_return_to_csv_20261119.zh.md) / [English](m2_return_to_csv_20261119.en.md)
+注入导出异常确认结果保留、错误含路径及异常链；无效比例在模拟前拒绝。替身测试6项及Ruff通过，不是实际磁盘故障测试。[中文](m2/m2_return_to_csv_20261119.zh.md) / [English](m2/m2_return_to_csv_20261119.en.md)
 
 Injected export failure confirms retained result, path and exception cause; invalid fraction rejected before simulation. Six tests and Ruff pass; not a real disk failure test.
 
 # 2026-11-19 模拟到CSV入口 / Simulation-to-CSV entry
 
-一条命令完成4%合成算例两政策模拟和8192像素CSV导出；哈希及两组波长/计数回读一致，4测试和Ruff通过；导出故障提示未故障注入。[中文](m2_return_to_csv_20261119.zh.md) / [English](m2_return_to_csv_20261119.en.md)
+一条命令完成4%合成算例两政策模拟和8192像素CSV导出；哈希及两组波长/计数回读一致，4测试和Ruff通过；导出故障提示未故障注入。[中文](m2/m2_return_to_csv_20261119.zh.md) / [English](m2/m2_return_to_csv_20261119.en.md)
 
 One command completed both policies for a 4% synthetic case and exported 8192 pixels; hash and axes/counts matched, four tests and Ruff passed; export-error handling not fault-injection tested.
 
 # 2026-11-19 自描述结果像素导出 / Self-describing pixel export
 
-新入口读取并检查保存波长轴及来源，3%算例8192点两政策CSV回读一致；7项测试与Ruff通过，无新物理计算。[中文](m2_described_pixel_export_20261119.zh.md) / [English](m2_described_pixel_export_20261119.en.md)
+新入口读取并检查保存波长轴及来源，3%算例8192点两政策CSV回读一致；7项测试与Ruff通过，无新物理计算。[中文](m2/m2_described_pixel_export_20261119.zh.md) / [English](m2/m2_described_pixel_export_20261119.en.md)
 
 New entry checks and exports saved pixel axes; 8192-point 3% case matched both policy arrays on CSV readback; seven tests and Ruff passed; no new physical computation.
 
 # 2026-11-19 自描述壁面返回算例 / Self-describing return case
 
-新工作流保存直接生产者、仪器请求和实际像素波长；3%假想算例两政策完成，538绑定/输出与两条8192点波长轴核验，已有5项测试和Ruff通过；未新增元数据自动测试。[中文](m2_self_describing_return_20261119.zh.md) / [English](m2_self_describing_return_20261119.en.md)
+新工作流保存直接生产者、仪器请求和实际像素波长；3%假想算例两政策完成，538绑定/输出与两条8192点波长轴核验，已有5项测试和Ruff通过；未新增元数据自动测试。[中文](m2/m2_self_describing_return_20261119.zh.md) / [English](m2/m2_self_describing_return_20261119.en.md)
 
 New workflow saves direct producer, instrument request and actual pixel wavelengths; 3% hypothetical case completed, 538 bindings/outputs and two 8192-point axes checked; five existing tests and Ruff passed; no dedicated metadata test.
 
 # 2026-11-19 已知壁面结果安全导出 / Identified wall-case export
 
-以已核对历史清单内容摘要识别三类算例，拒绝未知清单；10% CSV与旧输出哈希一致，7项测试及Ruff通过。新结果的直接生产者协议尚待设计。[中文](m2_known_wall_pixels_20261119.zh.md) / [English](m2_known_wall_pixels_20261119.en.md)
+以已核对历史清单内容摘要识别三类算例，拒绝未知清单；10% CSV与旧输出哈希一致，7项测试及Ruff通过。新结果的直接生产者协议尚待设计。[中文](m2/m2_known_wall_pixels_20261119.zh.md) / [English](m2/m2_known_wall_pixels_20261119.en.md)
 
 Three historical manifest fingerprints identify examined cases; unknown manifests are rejected. The 10% CSV hash matches the prior output; seven tests and Ruff passed. Direct-producer records for future results remain open.
 
 # 2026-11-19 壁面算例像素通用导出 / Wall-case pixel export
 
-新增兼容同一仪器快照的壁面算例导出入口，5%实例8192行、两列与保存数组逐元素一致；6项测试和Ruff通过，无新求解/正演。支持范围和来源限制见说明。[中文](m2_wall_pixel_export_20261119.zh.md) / [English](m2_wall_pixel_export_20261119.en.md)
+新增兼容同一仪器快照的壁面算例导出入口，5%实例8192行、两列与保存数组逐元素一致；6项测试和Ruff通过，无新求解/正演。支持范围和来源限制见说明。[中文](m2/m2_wall_pixel_export_20261119.zh.md) / [English](m2/m2_wall_pixel_export_20261119.en.md)
 
 Added export for wall cases compatible with the same instrument snapshot; 8192 rows from the 5% case match saved arrays. Six tests and Ruff pass; no new solve or forward. Scope and provenance limitations are documented.
 
 # 2026-11-19 光谱图补充检查 / Spectrum figure follow-up
 
-中英文图均目视查看；SVG审计器补入缺失math后两版PASS WITH WARNINGS（150 mm宽度提示），项目配色对白底对比度已计算；全局工作站与项目profile格式不兼容，完整样式审计未完成。[中文](m2_10pct_spectrum_figure_20261119.zh.md) / [English](m2_10pct_spectrum_figure_20261119.en.md)
+中英文图均目视查看；SVG审计器补入缺失math后两版PASS WITH WARNINGS（150 mm宽度提示），项目配色对白底对比度已计算；全局工作站与项目profile格式不兼容，完整样式审计未完成。[中文](m2/m2_10pct_spectrum_figure_20261119.zh.md) / [English](m2/m2_10pct_spectrum_figure_20261119.en.md)
 
 Both figures visually inspected; SVG auditor with missing math supplied returns PASS WITH WARNINGS (150 mm). Project palette contrast calculated; full style audit remains blocked by workstation/profile schema mismatch.
 
 # 2026-11-19 光谱图修订草稿 / Revised spectrum draft
 
-修订150 mm与SVG元数据；两版PDF碰撞通过。工作站profile格式不兼容，独立SVG检查器缺少math导入，完整审计与英文新版目视未完成，仍为草稿。[中文](m2_10pct_spectrum_figure_20261119.zh.md) / [English](m2_10pct_spectrum_figure_20261119.en.md)
+修订150 mm与SVG元数据；两版PDF碰撞通过。工作站profile格式不兼容，独立SVG检查器缺少math导入，完整审计与英文新版目视未完成，仍为草稿。[中文](m2/m2_10pct_spectrum_figure_20261119.zh.md) / [English](m2/m2_10pct_spectrum_figure_20261119.en.md)
 
 Revised 150 mm layout and SVG metadata; both PDF collision checks pass. Workstation profile schema incompatibility and missing math import in SVG auditor prevent complete audit; revised English visual check pending. Draft only.
 
@@ -192,133 +192,133 @@ Bilingual draft spectra rendered and inspected. Chinese PDF text/collision check
 
 # 2026-11-19 10%算例像素光谱导出 / 10% case pixel export
 
-导出8192个空气波长中心及两政策期望计数；CSV往返逐元素核对、5项测试和Ruff通过。无新求解或正演，未验证图形显示。[中文](m2_10pct_pixel_export_20261119.zh.md) / [English](m2_10pct_pixel_export_20261119.en.md)
+导出8192个空气波长中心及两政策期望计数；CSV往返逐元素核对、5项测试和Ruff通过。无新求解或正演，未验证图形显示。[中文](m2/m2_10pct_pixel_export_20261119.zh.md) / [English](m2/m2_10pct_pixel_export_20261119.en.md)
 
 Exported 8192 air-wavelength centers and both expected-count arrays; CSV roundtrip, five tests and Ruff passed. No new solves/forwards; graphical display not checked.
 
 # 2026-11-19 假想10%壁面激发态返回 / Hypothetical 10% excited return
 
-受检入口生成两政策光谱，811.5311 nm 相对基线增加10.786%/9.191%；0%、5%、10%保存结果的像素中点差约2.17×10⁻⁷/1.25×10⁻⁷。三产物来源及输出哈希通过，2求解/2正演/0平均，未运行自动化测试。[中文](m2_excited_return_10pct_20261119.zh.md) / [English](m2_excited_return_10pct_20261119.en.md)
+受检入口生成两政策光谱，811.5311 nm 相对基线增加10.786%/9.191%；0%、5%、10%保存结果的像素中点差约2.17×10⁻⁷/1.25×10⁻⁷。三产物来源及输出哈希通过，2求解/2正演/0平均，未运行自动化测试。[中文](m2/m2_excited_return_10pct_20261119.zh.md) / [English](m2/m2_excited_return_10pct_20261119.en.md)
 
 Checked entry generated both spectra; 811.5311 nm increases 10.786%/9.191% relative to baseline. Pixel midpoint differences across 0%, 5%, 10% are ~2.17e-7/1.25e-7. Three artifacts verified; two solves, two forwards, no averages or automated tests.
 
 # 2026-11-19 返回比例受检入口 / Checked return comparison
 
-新增入口核验八项条件匹配，避免混合变化误读为返回比例效果；原5%配置端到端完成，两组布居/线辐亮度/像素与旧结果逐元素一致。5测试、Ruff通过，其他比例未端到端运行。[中文](m2_checked_return_20261119.zh.md) / [English](m2_checked_return_20261119.en.md)
+新增入口核验八项条件匹配，避免混合变化误读为返回比例效果；原5%配置端到端完成，两组布居/线辐亮度/像素与旧结果逐元素一致。5测试、Ruff通过，其他比例未端到端运行。[中文](m2/m2_checked_return_20261119.zh.md) / [English](m2/m2_checked_return_20261119.en.md)
 
 New entry checks eight baseline conditions; original 5% configuration ran end to end and matched saved populations, line radiances and pixels elementwise. Five tests and Ruff passed; other fractions not run end to end.
 
 # 2026-11-19 主要谱线直接过程 / Direct processes for prominent lines
 
-复用保存账本和跃迁数据，三条主要谱线均为返回目标4s态与不同4p上能级之间的辐射跃迁，且各有对应逐级激发过程；核对6个关联和2个哈希，不新增求解。[中文](m2_excited_direct_paths_20261119.zh.md) / [English](m2_excited_direct_paths_20261119.en.md)
+复用保存账本和跃迁数据，三条主要谱线均为返回目标4s态与不同4p上能级之间的辐射跃迁，且各有对应逐级激发过程；核对6个关联和2个哈希，不新增求解。[中文](m2/m2_excited_direct_paths_20261119.zh.md) / [English](m2/m2_excited_direct_paths_20261119.en.md)
 
 Three prominent lines connect distinct upper levels to the return-target 4s state and have corresponding stepwise excitation processes; six joins and two hashes checked; no new solve.
 
 # 2026-11-19 激发态返回过程收支 / Excited-return process balance
 
-保存布居的逐过程账本重建矩阵，811.5311 nm 上能级的逐级激发增加与辐射损失增加为主要变化；7项测试、Ruff通过，无新平均/求解/正演。仅为模型内稳态对照。[中文](m2_excited_balance_20261119.zh.md) / [English](m2_excited_balance_20261119.en.md)
+保存布居的逐过程账本重建矩阵，811.5311 nm 上能级的逐级激发增加与辐射损失增加为主要变化；7项测试、Ruff通过，无新平均/求解/正演。仅为模型内稳态对照。[中文](m2/m2_excited_balance_20261119.zh.md) / [English](m2/m2_excited_balance_20261119.en.md)
 
 Saved-state process ledger reconstructs matrices; stepwise excitation and radiative outflow dominate changes for the 811.5311 nm upper level. Seven tests and Ruff pass; no new averages, solves or forwards. Model-internal steady-state comparison only.
 
 # 2026-11-19 激发态返回逐线分析 / Excited-return line analysis
 
-复用保存结果比较两政策共58条记录；811.5311 nm 的积分辐亮度绝对变化最大，分别增加5.393%/4.596%。6项测试、Ruff通过；0新平均/求解/正演。逐线排序不是像素误差贡献分解；5%为假设。[中文](m2_excited_line_analysis_20261119.zh.md) / [English](m2_excited_line_analysis_20261119.en.md)
+复用保存结果比较两政策共58条记录；811.5311 nm 的积分辐亮度绝对变化最大，分别增加5.393%/4.596%。6项测试、Ruff通过；0新平均/求解/正演。逐线排序不是像素误差贡献分解；5%为假设。[中文](m2/m2_excited_line_analysis_20261119.zh.md) / [English](m2/m2_excited_line_analysis_20261119.en.md)
 
 Saved cases compared across 58 rows; 811.5311 nm has the largest absolute radiance change (+5.393%/+4.596%). Six tests and Ruff passed; no new averages, solves or forwards. Line ranking is not a pixel-error decomposition; 5% is hypothetical.
 
 # 2026-11-16 激发态返回合成干预 / Synthetic excited-state return
 
-固定多表面条件，假设5%返回Ar I 4s J=2、95%返回基态；两政策各1次布居求解/光谱正演、0平均。像素期望相对L2差4.18475%/3.34980%，不是单线变化或实验误差；离子总密度变化很小。9测试4.30秒、Ruff/格式/mypy通过，532来源/4输出、保存距离/总密度核验；比例未经物理验证，不能解释为真实壁面过程。下一步分析29条线及上能级变化，推荐Sol高推理。[中文](m2_excited_return_20261116.zh.md) / [English](m2_excited_return_20261116.en.md)
+固定多表面条件，假设5%返回Ar I 4s J=2、95%返回基态；两政策各1次布居求解/光谱正演、0平均。像素期望相对L2差4.18475%/3.34980%，不是单线变化或实验误差；离子总密度变化很小。9测试4.30秒、Ruff/格式/mypy通过，532来源/4输出、保存距离/总密度核验；比例未经物理验证，不能解释为真实壁面过程。下一步分析29条线及上能级变化，推荐Sol高推理。[中文](m2/m2_excited_return_20261116.zh.md) / [English](m2/m2_excited_return_20261116.en.md)
 
 Fixed multipatch conditions;hypothetical5% return to Ar I 4s J=2 and95% ground.Two policies,2 solves/2 forwards/0 averages.Pixel expected-count relative L2 differences4.18475%/3.34980%,not single-line changes or experimental error;total ion density changes little.9 tests4.30s,Ruff/format/mypy pass;532 sources/4 outputs,stored distances/density sums checked.Fraction is not physically validated.Next analyze29 lines and upper-state changes;recommend Sol high.
 
 # 2026-11-16 多表面16态光谱 / Multipatch sixteen-state spectra
 
-侧壁/端面独立边缘参数接入可选16态；合成频率5500对6000 s⁻¹旧基准，两政策各1次布居求解与光谱正演，0新平均。离子密度分别约1.922/1.926×10¹⁶ m⁻³，像素期望相对L2差约1.60×10⁻⁵；地态电离/全回收假设下归一化中性布居基本不变。17测试5.67秒、Ruff/格式/mypy通过，525来源/4输出与保存像素距离核验；无实验、自洽电荷或其他返回支路验证。下一步研究激发态返回支路对布居和光谱的影响，推荐Sol高推理。[中文](m2_multipatch_20261116.zh.md) / [English](m2_multipatch_20261116.en.md)
+侧壁/端面独立边缘参数接入可选16态；合成频率5500对6000 s⁻¹旧基准，两政策各1次布居求解与光谱正演，0新平均。离子密度分别约1.922/1.926×10¹⁶ m⁻³，像素期望相对L2差约1.60×10⁻⁵；地态电离/全回收假设下归一化中性布居基本不变。17测试5.67秒、Ruff/格式/mypy通过，525来源/4输出与保存像素距离核验；无实验、自洽电荷或其他返回支路验证。下一步研究激发态返回支路对布居和光谱的影响，推荐Sol高推理。[中文](m2/m2_multipatch_20261116.zh.md) / [English](m2/m2_multipatch_20261116.en.md)
 
 Separate sidewall/endcap inputs connected to optional16-state solver. Synthetic wall frequency5500 versus saved6000 s⁻¹;two policies,2 population solves/2 spectral forwards/0 new averages. Ion densities ~1.922/1.926×10¹⁶ m⁻³;pixel-mean relative L2 ~1.60×10⁻⁵, neutral fractions nearly unchanged under ground-only/full-return assumptions.17 tests5.67s,Ruff/format/mypy passed;525 sources/4 outputs and stored pixel distances checked. No experimental,self-consistent charge or alternative-return validation. Next investigate excited-state return branches;recommend Sol high.
 
 # 2026-11-16 多表面边缘参数 / Multiple edge patches
 
-新增多patch壁面过程接口：侧壁、端面可分别指定边缘/体平均密度比、速度、面积和回收，统一参考离子密度。合成圆柱面积加权频率4500 s⁻¹；23项测试2.28秒与Ruff/格式/mypy通过。未接入正式16态配置，无新科研光谱/实验；下一步将多表面条件与16态保存过程对接，推荐Sol高推理。[中文](m2_wall_edge_patches_20261116.zh.md) / [English](m2_wall_edge_patches_20261116.en.md)
+新增多patch壁面过程接口：侧壁、端面可分别指定边缘/体平均密度比、速度、面积和回收，统一参考离子密度。合成圆柱面积加权频率4500 s⁻¹；23项测试2.28秒与Ruff/格式/mypy通过。未接入正式16态配置，无新科研光谱/实验；下一步将多表面条件与16态保存过程对接，推荐Sol高推理。[中文](m2/m2_wall_edge_patches_20261116.zh.md) / [English](m2/m2_wall_edge_patches_20261116.en.md)
 
 Added multipatch wall processes with explicit sidewall/endcap edge-to-volume ratios, speeds, areas and recycling under a shared reference density. Synthetic cylinder area-weighted frequency4500 s⁻¹;23 tests2.28s,Ruff/format/mypy pass. Not yet connected to the production16-state configuration;no new scientific spectrum or experiment. Next connect multipatch conditions to saved16-state processes;recommend Sol high.
 
 # 2026-11-16 Bohm 条件参考换算 / Conditional Bohm reference
 
-新增显式温度/离子质量的冷离子Bohm速度计算；Te2.5 eV、39.948 u示例得2457.271 m/s，按旧合成通量反推边缘/体平均比0.0813911/0.0406955，非实测或推荐值。28测试2.09秒、Ruff/格式/mypy通过；无新CR/光谱/实验，旧默认不变。后续需依据具体装置判断假设和径向/轴向密度比，推荐Sol高推理。[中文](m2_bohm_reference_20261116.zh.md) / [English](m2_bohm_reference_20261116.en.md)
+新增显式温度/离子质量的冷离子Bohm速度计算；Te2.5 eV、39.948 u示例得2457.271 m/s，按旧合成通量反推边缘/体平均比0.0813911/0.0406955，非实测或推荐值。28测试2.09秒、Ruff/格式/mypy通过；无新CR/光谱/实验，旧默认不变。后续需依据具体装置判断假设和径向/轴向密度比，推荐Sol高推理。[中文](m2/m2_bohm_reference_20261116.zh.md) / [English](m2/m2_bohm_reference_20261116.en.md)
 
 Added opt-in cold-ion Bohm speed with explicit temperature and ion mass. Te2.5eV/39.948u gives2457.271m/s;back-calculated edge-to-volume ratios0.0813911/0.0406955 reproduce old synthetic fluxes,not measured or recommended.28 tests2.09s,Ruff/format/mypy pass;no CR/spectra/experiment,old defaults unchanged. Next assess assumptions and surface-specific ratios for a defined device;recommend Sol high.
 
 # 2026-11-16 十六态边缘参数对照 / Sixteen-state edge-parameter comparison
 
-新工作流把显式边缘/体平均比及法向速度接到旧16态边界求解；两政策×三合成条件的矩阵与布居逐元素复现旧结果。最终37测试6.33秒、Ruff/格式/mypy通过，523来源及结果摘要核验；四版本共24次布居求解、0平均/光谱，三版开发记录保留。未验证真实边界/实验/新光谱；推荐Sol高推理进一步核查边缘参数物理来源。[中文](m2_edge_boundary_comparison_20261116.zh.md) / [English](m2_edge_boundary_comparison_20261116.en.md)
+新工作流把显式边缘/体平均比及法向速度接到旧16态边界求解；两政策×三合成条件的矩阵与布居逐元素复现旧结果。最终37测试6.33秒、Ruff/格式/mypy通过，523来源及结果摘要核验；四版本共24次布居求解、0平均/光谱，三版开发记录保留。未验证真实边界/实验/新光谱；推荐Sol高推理进一步核查边缘参数物理来源。[中文](m2/m2_edge_boundary_comparison_20261116.zh.md) / [English](m2/m2_edge_boundary_comparison_20261116.en.md)
 
 Explicit edge-to-volume ratio and speed connected to the existing16-state solver; matrices/populations match six saved synthetic cases elementwise.37 tests6.33s,Ruff/format/mypy pass;523 sources and report digest checked.24 solves over four preserved versions,zero rate averages/spectral forwards. Real boundary/experiment/new spectra unverified;recommend Sol high for physical parameter sourcing.
 
 # 2026-11-16 边缘通量与冻结壁面过程 / Edge flux and frozen wall processes
 
-新增组合接口确保通量和冻结频率使用同一体平均离子密度，固定边缘比/速度条件下频率与参考密度无关；零参考密度拒绝。47相关测试5.82秒，Ruff/格式/mypy通过；仅合成解析验证，尚未接入16态工作流或运行新科研光谱。下一步将显式配置接入可选16态并复用旧算例比较；推荐Sol高推理。[中文](m2_wall_edge_processes_20261116.zh.md) / [English](m2_wall_edge_processes_20261116.en.md)
+新增组合接口确保通量和冻结频率使用同一体平均离子密度，固定边缘比/速度条件下频率与参考密度无关；零参考密度拒绝。47相关测试5.82秒，Ruff/格式/mypy通过；仅合成解析验证，尚未接入16态工作流或运行新科研光谱。下一步将显式配置接入可选16态并复用旧算例比较；推荐Sol高推理。[中文](m2/m2_wall_edge_processes_20261116.zh.md) / [English](m2/m2_wall_edge_processes_20261116.en.md)
 
 The new composition uses one volume-mean reference density for edge flux and frozen wall frequency; under fixed ratio/speed the frequency is reference-density independent. Zero reference density rejected.47 focused tests in5.82s,Ruff/format/mypy pass. Synthetic analytic validation only;not yet connected to the16-state workflow or new scientific spectra. Next connect explicit configuration to the optional16-state branch and compare with saved cases;recommend Sol high.
 
 # 2026-11-16 壁面边缘通量接口 / Wall-edge flux adapter
 
-新增显式体平均离子密度、边缘/体平均密度比与法向速度到壁面通量的可选接口；无默认Bohm速度或密度比。解析例与现有壁面频率一致，30相关测试8.60秒，Ruff通过；无新CR/光谱/实验，全库与CI未运行。下一步面向具体放电条件核查密度比和速度来源；推荐Sol高推理。[中文](m2_wall_edge_flux_20261116.zh.md) / [English](m2_wall_edge_flux_20261116.en.md)
+新增显式体平均离子密度、边缘/体平均密度比与法向速度到壁面通量的可选接口；无默认Bohm速度或密度比。解析例与现有壁面频率一致，30相关测试8.60秒，Ruff通过；无新CR/光谱/实验，全库与CI未运行。下一步面向具体放电条件核查密度比和速度来源；推荐Sol高推理。[中文](m2/m2_wall_edge_flux_20261116.zh.md) / [English](m2/m2_wall_edge_flux_20261116.en.md)
 
 Added an explicit volume-mean density, edge-to-volume ratio and normal-speed adapter to wall flux, without default Bohm speed or density ratio. Analytic fixture agrees with existing wall frequency;30 focused tests in8.60s,Ruff passed;no new CR/spectra/experiment,full suite and CI not run. Next examine ratio and speed sources for a selected discharge;recommend Sol high.
 
 # 2026-11-03 十六态壁面闭合与光谱 / Sixteen-state wall closures and spectra
 
-WB1–WB3完成：显式配置与可选工作流连接已有电离/壁面/求解/中性光谱，区分全回收总核密度闭合与部分回收外部补给；中性分数投影保留绝对中性密度。两政策×3合成条件完成6布居求解/6光谱正演/0新平均，输出各16态142过程/29线/8192像素，38个文件冻结保存。全回收壁面频率6000→3000s⁻¹时离子池近翻倍，中性像素信号比0.99982384/0.99982347；仅基态返回/补给使归一化谱形保持解析零响应，最大像素形状差1.12636e-11。约0.1的原参考亮度比主要来自总密度设定，非壁面降亮90%。59相关测试6.13秒（12新增），新增文件Ruff/format与工作流mypy通过；初次长行、MYPYPATH未设问题已修正。521来源/清单/输出记录核对，6矩阵精确重建、174标量线公式通过，解析离子密度最大相对差2.4e-15。ne仍外给，ni/ne0.5–1.765，不是自洽准中性预测；原15态默认/历史不变，无ADAS表使用、新门槛或commit/push；全库/CI/网页/安装态/实验未验。下一优先离子输运边界来源及有效壁面速度/边缘密度约定；Sol高推理。[中文](m2_wall_boundary_20261103.zh.md) / [English](m2_wall_boundary_20261103.en.md)
+WB1–WB3完成：显式配置与可选工作流连接已有电离/壁面/求解/中性光谱，区分全回收总核密度闭合与部分回收外部补给；中性分数投影保留绝对中性密度。两政策×3合成条件完成6布居求解/6光谱正演/0新平均，输出各16态142过程/29线/8192像素，38个文件冻结保存。全回收壁面频率6000→3000s⁻¹时离子池近翻倍，中性像素信号比0.99982384/0.99982347；仅基态返回/补给使归一化谱形保持解析零响应，最大像素形状差1.12636e-11。约0.1的原参考亮度比主要来自总密度设定，非壁面降亮90%。59相关测试6.13秒（12新增），新增文件Ruff/format与工作流mypy通过；初次长行、MYPYPATH未设问题已修正。521来源/清单/输出记录核对，6矩阵精确重建、174标量线公式通过，解析离子密度最大相对差2.4e-15。ne仍外给，ni/ne0.5–1.765，不是自洽准中性预测；原15态默认/历史不变，无ADAS表使用、新门槛或commit/push；全库/CI/网页/安装态/实验未验。下一优先离子输运边界来源及有效壁面速度/边缘密度约定；Sol高推理。[中文](m2/m2_wall_boundary_20261103.zh.md) / [English](m2/m2_wall_boundary_20261103.en.md)
 
 WB1–WB3 complete: explicit configuration/optional workflow joins ionization,wall closure,solver and neutral spectra. Full-return total-nuclei and partial-return supply closures are distinct; conditional neutral projection retains absolute density. Two policies×three synthetic cases complete six population solves/six spectral forwards/zero new averages,each16states/142processes/29lines/8192pixels,38saved outputs. Halving full-return wall frequency6000→3000s⁻¹ nearly doubles ions;neutral signal ratios.99982384/.99982347. Ground-only return/supply gives an analytic null-shape control,max pixel-shape difference1.12636e-11. Roughly.1reference brightness mainly reflects chosen density,not90%wall-induced loss.59related tests in6.13s(12new),new-file Ruff/format and workflow mypy pass;initial long-line/source-path issues resolved.521source/manifest/output records,six exact matrices and174scalar line formulas checked;max analytic ion discrepancy2.4e-15. Prescribedne andni/ne.5–1.765 are not self-consistent quasineutral predictions. Original15-state default/history unchanged,noADAS tables,new gates or commit/push;full suite/CI/web/installed-wheel/experiment unrun. Next ion-boundary sources,effective wall velocity and edge-density convention;Sol high.
 
 # 2026-11-03 壁面通量与中性回收接口 / Wall flux and neutral recycling
 
-WR1–WR3完成：新增`WallPatchFlux`、绝对通量账本及冻结Γ/nion参考比值的线性过程适配器；明确面积/体积、外向数通量、返回控制体比例和中性分支，无默认壁面速度/回收率。回收与未返回两部分合计一次离子损失，可接既有电离/矩阵/求解器/粒子账本。圆柱A/V=30 m⁻¹及开放两态稳态解析测试通过；最终47相关测试2.18秒（15新增），两文件Ruff/format及内核mypy通过。首轮集成测试误用网络字段导致46通过/1失败，已修正，失败XML保留。双语6节/5组相同公式、16个本地链接检查，8文件哈希绑定。0科研平均/稳态/光谱，原15态正演不变，无受限ADAS依赖、新质量门槛或commit/push。空间输运、真实边界参数及自洽电荷/能量未完成；全库/CI/平台/安装态/实验未验证。下一将显式壁面配置接入可选16态分支，作有限合成边界对照；Sol高推理。[中文](m2_wall_recycling_20261103.zh.md) / [English](m2_wall_recycling_20261103.en.md)
+WR1–WR3完成：新增`WallPatchFlux`、绝对通量账本及冻结Γ/nion参考比值的线性过程适配器；明确面积/体积、外向数通量、返回控制体比例和中性分支，无默认壁面速度/回收率。回收与未返回两部分合计一次离子损失，可接既有电离/矩阵/求解器/粒子账本。圆柱A/V=30 m⁻¹及开放两态稳态解析测试通过；最终47相关测试2.18秒（15新增），两文件Ruff/format及内核mypy通过。首轮集成测试误用网络字段导致46通过/1失败，已修正，失败XML保留。双语6节/5组相同公式、16个本地链接检查，8文件哈希绑定。0科研平均/稳态/光谱，原15态正演不变，无受限ADAS依赖、新质量门槛或commit/push。空间输运、真实边界参数及自洽电荷/能量未完成；全库/CI/平台/安装态/实验未验证。下一将显式壁面配置接入可选16态分支，作有限合成边界对照；Sol高推理。[中文](m2/m2_wall_recycling_20261103.zh.md) / [English](m2/m2_wall_recycling_20261103.en.md)
 
 WR1–WR3 complete: added explicit wall patch records, absolute flux accounts and linear processes freezing Γ/nion at a reference density. Geometry, outward number flux, return-to-volume fraction and neutral branches are explicit; no default wall velocity/recycling. Returned and nonreturned fractions count ion loss once and integrate with existing ionization/matrix/solver/particle accounts. Cylinder A/V=30 m⁻¹ and analytic open two-state tests pass. Final47 related tests in2.18s(15new),two-file Ruff/format and kernel mypy pass. Initial integration test used an incorrect network field:46passes/one failure,corrected with failedXML retained. Bilingual six sections/five matching display equations,16local links checked,eight files hash-bound. Zero scientific averaging/steady solves/spectra; original15-state forward unchanged;no restrictedADAS dependency,new gates or commit/push. Spatial transport,physical boundary inputs and self-consistent charge/energy remain unfinished;full suite/CI/platform/installed-wheel/experiment unchecked. Next explicit wall configuration in the optional16-state branch with a bounded synthetic contrast;Sol high.
 
 # 2026-11-03 ADAS个人离线核查 / ADAS personal offline review
 
-OA1–OA3完成：用户明确接受仅个人科研离线下载条款；ACD89/SCD89各232661字节，本地忽略目录保存哈希/授权。两表18块×48Te×26ne，核查首块方向、温度外/密度内顺序、log10和cm³/s→SI；44928网格节点、合成拒绝/插值检查及12条件19电荷态平衡完成。部分条件高于Ar⁺的贡献明显，首块两态截断不采用为完整闭合。数值/脚本仅留个人忽略目录，未进入src/平台/发行包，需书面许可才能进一步集成；无项目pytest、CI、光谱或实验验证，无质量门槛/commit/push。下一优先不依赖受限表的壁面输运/回收输入合同，显式几何/通量/回收率；Sol高推理。[中文](openadas_personal_review_20261103.zh.md) / [English](openadas_personal_review_20261103.en.md)
+OA1–OA3完成：用户明确接受仅个人科研离线下载条款；ACD89/SCD89各232661字节，本地忽略目录保存哈希/授权。两表18块×48Te×26ne，核查首块方向、温度外/密度内顺序、log10和cm³/s→SI；44928网格节点、合成拒绝/插值检查及12条件19电荷态平衡完成。部分条件高于Ar⁺的贡献明显，首块两态截断不采用为完整闭合。数值/脚本仅留个人忽略目录，未进入src/平台/发行包，需书面许可才能进一步集成；无项目pytest、CI、光谱或实验验证，无质量门槛/commit/push。下一优先不依赖受限表的壁面输运/回收输入合同，显式几何/通量/回收率；Sol高推理。[中文](notes/openadas_personal_review_20261103.zh.md) / [English](notes/openadas_personal_review_20261103.en.md)
 
 OA1–OA3 complete:user explicitly accepted personal-offline-download terms. ACD89/SCD89 each232661bytes,hashes/authorization retained in ignored directories.18blocks×48Te×26ne;charge direction,axis order,log10 and SI conversion checked.44928node checks,synthetic validation and12conditions/19-stage equilibrium comparisons complete. Higher charges matter in part of range;first-pair truncation is not adopted as full closure. Numerical data/scripts remain private/ignored,not in source/platform/distribution;further integration requires written permission. No projectpytest,CI,spectra or experiment,new gates or commit/push. Next unrestricted wall-transport/recycling input contract with explicit geometry/flux/recycling;Sol high.
 
 # 2026-11-03 返回机制来源与三体详细平衡 / Return sources and three-body balance
 
-RB1–RB3完成：阅读1998氩CR与1993流体原文，区分三体/辐射复合与壁面边界；核查OpenADAS ADF11/48及acd89_ar元数据（1–50000eV、1e16–1e21m⁻³），数表未取用。新增显式k/Te/χ/统计权重的Maxwellian三体逆系数内核，39相关测试4.34秒、2文件Ruff及模块mypy通过；没有把Saha平衡强加给CR，也不自动给聚合离子选权重/分支。0真实返回率生成/科研CR/正演，返回仍空；MDPI429、ScienceDirect403保留。下一核查配套ACD/SCD首电荷块与有效系数约定作隔离对照，尚未采用；Sol高推理。[中文](m2_return_physics_20261103.zh.md) / [English](m2_return_physics_20261103.en.md)
+RB1–RB3完成：阅读1998氩CR与1993流体原文，区分三体/辐射复合与壁面边界；核查OpenADAS ADF11/48及acd89_ar元数据（1–50000eV、1e16–1e21m⁻³），数表未取用。新增显式k/Te/χ/统计权重的Maxwellian三体逆系数内核，39相关测试4.34秒、2文件Ruff及模块mypy通过；没有把Saha平衡强加给CR，也不自动给聚合离子选权重/分支。0真实返回率生成/科研CR/正演，返回仍空；MDPI429、ScienceDirect403保留。下一核查配套ACD/SCD首电荷块与有效系数约定作隔离对照，尚未采用；Sol高推理。[中文](m2/m2_return_physics_20261103.zh.md) / [English](m2/m2_return_physics_20261103.en.md)
 
 RB1–RB3 complete:read original1998CR/1993fluid papers;distinguish three-body/radiative recombination and wall boundaries. InspectedOpenADAS ADF11/48 andacd89_ar metadata(1–50000eV,1e16–1e21m⁻³),no numerical tables adopted. New explicit-input Maxwellian three-body inverse kernel;39related tests pass in4.34s,two-file Ruff/module mypy pass. NoSaha equilibrium imposed onCR,no automatic aggregate-ion weights/branches. Zero physical return-rate generation/scientificCR/forwards;returns remain absent. MDPI429/ScienceDirect403 recorded. Next matchedACD/SCD first-charge-block/definition checks for isolated comparison,not adopted;Sol high.
 
 # 2026-11-03 中性—离子成对装配 / Neutral–ion paired assembly
 
-NI1–NI3完成：可选离子库与显式电离/返回通道API，ne外给、缺返回不补造；32定向测试17.97秒通过，包含核守恒、纯离子吸收态及测试返回解析(3,6,1)。两政策Te2.5/ne2e16/β(.02,.2)复用原139过程，仅加一条基态电离成为16态140过程，各ν1.057345533/1.059605635s⁻¹；474来源/3输出、278原过程、2新增转移、fsum矩阵独立核验通过，最大相对列残差1.11e-16。3文件Ruff/format、2实现mypy及核验脚本Ruff通过；初期静态类型/长行问题在产物前修复。0新平均/科研稳态/正演；原15态正演不变，电荷/能量/真实返回/实验及全库/CI/网页/安装态/跨平台未验，无新门槛/commit/push。下一核查Ar⁺返回/复合与壁面中和的来源/适用条件，Sol高推理。[中文](m2_neutral_ion_20261103.zh.md) / [English](m2_neutral_ion_20261103.en.md)
+NI1–NI3完成：可选离子库与显式电离/返回通道API，ne外给、缺返回不补造；32定向测试17.97秒通过，包含核守恒、纯离子吸收态及测试返回解析(3,6,1)。两政策Te2.5/ne2e16/β(.02,.2)复用原139过程，仅加一条基态电离成为16态140过程，各ν1.057345533/1.059605635s⁻¹；474来源/3输出、278原过程、2新增转移、fsum矩阵独立核验通过，最大相对列残差1.11e-16。3文件Ruff/format、2实现mypy及核验脚本Ruff通过；初期静态类型/长行问题在产物前修复。0新平均/科研稳态/正演；原15态正演不变，电荷/能量/真实返回/实验及全库/CI/网页/安装态/跨平台未验，无新门槛/commit/push。下一核查Ar⁺返回/复合与壁面中和的来源/适用条件，Sol高推理。[中文](m2/m2_neutral_ion_20261103.zh.md) / [English](m2/m2_neutral_ion_20261103.en.md)
 
 NI1–NI3 complete: optional ion pool and explicit ionization/return APIs,prescribedne,no invented returns.32 focused tests pass in17.97s,nucleus conservation,absorbing pure-ion state and test-return analytic(3,6,1) covered. Two saved joint cases retain139processes plus ground ionization:16states/140processes,ν1.057345533/1.059605635s⁻¹.474sources/3outputs,278retained processes,two transfers and fsum matrices checked;max relative column residual1.11e-16. Three-file Ruff/format,two-implementation mypy and verifier Ruff pass;initial static issues fixed before artifacts. Zero new averages/scientific steady solves/forwards;original15-state forward unchanged. Charge/energy/real returns/experiment and full suite/CI/web/installed wheel/cross-platform unverified;no gates changed or commit/push. Next source/applicability checks for Ar⁺return/recombination versus wall neutralization;Sol high.
 
 # 2026-10-31 基态电离参考速率 / Ground-ionization reference rates
 
-GI1–GI3完成：复用本地Puech原表（哈希一致，唯一电离过程58点/15–200eV），保留贡献者15.8eV与NIST15.7596119eV区别；新增电离专用Maxwellian平均，6温度×2起始政策=12平均，0CR/正演。Te2.5时k约5.29e-17m³/s，ne2e16时ν约1.06s⁻¹，仅为每基态原子频率。45测试6.39秒、3文件Ruff/format及2实现mypy通过；6来源/2输出核验，12分段解析矩最大相对差3.997e-15。首轮Ruff循环捕获已在平均前修复。原数据未复制/移轴，未批准/提升默认或改门槛/commit/push；全库/CI/网页/安装态/跨平台/实验未验。下一可选中性—离子成对装配/核数守恒接口，须明确单向电离吸收态与返回/补给边界；Sol高推理。[中文](m2_ground_ionization_20261031.zh.md) / [English](m2_ground_ionization_20261031.en.md)
+GI1–GI3完成：复用本地Puech原表（哈希一致，唯一电离过程58点/15–200eV），保留贡献者15.8eV与NIST15.7596119eV区别；新增电离专用Maxwellian平均，6温度×2起始政策=12平均，0CR/正演。Te2.5时k约5.29e-17m³/s，ne2e16时ν约1.06s⁻¹，仅为每基态原子频率。45测试6.39秒、3文件Ruff/format及2实现mypy通过；6来源/2输出核验，12分段解析矩最大相对差3.997e-15。首轮Ruff循环捕获已在平均前修复。原数据未复制/移轴，未批准/提升默认或改门槛/commit/push；全库/CI/网页/安装态/跨平台/实验未验。下一可选中性—离子成对装配/核数守恒接口，须明确单向电离吸收态与返回/补给边界；Sol高推理。[中文](m2/m2_ground_ionization_20261031.zh.md) / [English](m2/m2_ground_ionization_20261031.en.md)
 
 GI1–GI3 complete:reuse hash-matched local Puech source,one ionization process/58samples/15–200eV;retain contributor15.8eV separately from NIST15.7596119eV. Dedicated Maxwellian ionization average:6temperatures×2onset policies=12averages,zeroCR/forwards. AtTe2.5,k≈5.29e-17m³/s andν≈1.06s⁻¹ atne2e16,per-ground-atom frequency only.45tests pass in6.39s;3-file Ruff/format and2-implementation mypy pass.6sources/2outputs checked;12analytic moments max relative difference3.997e-15. Initial loop-capture lint fixed before averaging. No raw-array copies/energy shifts,approval/default promotion,new gates or commit/push. Full suite/CI/web/installed wheel/cross-platform/experiment unrun. Next optional neutral-ion paired assembly/nucleus conservation with explicit absorbing-state/return boundaries;Sol high.
 
 # 2026-10-30 粒子闭合与绝对源损失收支 / Particle closure and absolute source/loss accounts
 
-PB1–PB3完成：确认两政策联合139过程均为15中性态内部转移、外损失0；新增绝对m⁻³布居/外部m⁻³s⁻¹源/显式s⁻¹损失的逐态及总粒子收支API，复用既有装配与求解器，不混用布居分数和体密度。解析开放两态测试及相关31测试3.82秒通过，新模块/测试Ruff/format、模块mypy及审计Ruff通过；两保存工况审计绑定468来源。0新科研求解/平均/正演，未加入真实电离/复合率；无全库/CI/网页/安装态/跨平台/实验验证或新门槛/commit/push。已阅读作者机构原始氩CR论文，明确中性损失与离子库边界。下一核查有来源基态电离输入及闭合方案，Sol高推理。[中文](m2_particle_closure_20261030.zh.md) / [English](m2_particle_closure_20261030.en.md)
+PB1–PB3完成：确认两政策联合139过程均为15中性态内部转移、外损失0；新增绝对m⁻³布居/外部m⁻³s⁻¹源/显式s⁻¹损失的逐态及总粒子收支API，复用既有装配与求解器，不混用布居分数和体密度。解析开放两态测试及相关31测试3.82秒通过，新模块/测试Ruff/format、模块mypy及审计Ruff通过；两保存工况审计绑定468来源。0新科研求解/平均/正演，未加入真实电离/复合率；无全库/CI/网页/安装态/跨平台/实验验证或新门槛/commit/push。已阅读作者机构原始氩CR论文，明确中性损失与离子库边界。下一核查有来源基态电离输入及闭合方案，Sol高推理。[中文](m2/m2_particle_closure_20261030.zh.md) / [English](m2/m2_particle_closure_20261030.en.md)
 
 PB1–PB3 complete:both joint139-process cases contain15 neutral states/internal transfers with zero explicit external losses. New absolute-density/source/loss accounting API retains state/total budgets,reusing existing assembly/solver and distinguishing fractions from volume density.31 related tests pass in3.82s;module/test Ruff/format,module mypy and audit Ruff pass;two-case audit binds468sources. Zero new scientific solves/averaging/forwards;no actual ionization/recombination rates added. Full suite/CI/web/installed-wheel/cross-platform/experiment unrun,no new gates or commit/push. Read author-hosted original argon CR paper to distinguish neutral losses from ion-reservoir closure. Next source-grounded ground-ionization input/closure design;Sol high.
 
 # 2026-10-30 单对4s混合干预 / Single-pair4s intervention
 
-SP1–SP3完成：固定Te2.5/ne2e16/β(.02,.2)，仅低能4s J2↔J1正逆同时乘0.8/1.25；两政策4新CR/4正演/0平均，2基线精确复用。811线变化约+6.66/+6.93%或−6.52/−6.45%，本政策形状变化2.92%–3.08%；相同α跨政策形状差7.304779/7.478009/7.487805%，单路径干预未消除差异。48测试8.22秒通过，新增2文件Ruff/format、工作流mypy及核验脚本Ruff通过；467来源/17输出、每例仅2变率/4矩阵/116线倍率/7谱形指标核验通过。初次临时目录错误已用项目内basetemp解决；无饱和/随机噪声/拟合/新门槛/commit/push。全库/CI/网页/安装态/独立卷积/实验未验。下一检查物理闭合缺项的适用条件与已有接口，不继续无问题驱动扫描；Sol高推理。[中文](m2_single_pair_intervention_20261030.zh.md) / [English](m2_single_pair_intervention_20261030.en.md)
+SP1–SP3完成：固定Te2.5/ne2e16/β(.02,.2)，仅低能4s J2↔J1正逆同时乘0.8/1.25；两政策4新CR/4正演/0平均，2基线精确复用。811线变化约+6.66/+6.93%或−6.52/−6.45%，本政策形状变化2.92%–3.08%；相同α跨政策形状差7.304779/7.478009/7.487805%，单路径干预未消除差异。48测试8.22秒通过，新增2文件Ruff/format、工作流mypy及核验脚本Ruff通过；467来源/17输出、每例仅2变率/4矩阵/116线倍率/7谱形指标核验通过。初次临时目录错误已用项目内basetemp解决；无饱和/随机噪声/拟合/新门槛/commit/push。全库/CI/网页/安装态/独立卷积/实验未验。下一检查物理闭合缺项的适用条件与已有接口，不继续无问题驱动扫描；Sol高推理。[中文](m2/m2_single_pair_intervention_20261030.zh.md) / [English](m2/m2_single_pair_intervention_20261030.en.md)
 
 SP1–SP3 complete: fixedTe2.5/ne2e16/β(.02,.2),single lower4s J2↔J1 reversible pair×0.8/1.25;4CR/4forwards/zero averages,2 saved baselines reused.811 changes approximately+6.66/+6.93% or−6.52/−6.45%;within-policy shape2.92%–3.08%;matchedα cross-policy shape7.304779/7.478009/7.487805%,not eliminated by this intervention.48 tests passed in8.22s;two-file Ruff/format,workflow mypy and verifier Ruff pass.467sources/17outputs,exactly2 changed rates/case,4matrices/116line ratios/7shape metrics verified. Initial temp-directory errors resolved with project-local basetemp. No saturation,noise,fits,new gates or commit/push. Full suite/CI/web/installed wheel/independent convolution/experiment unverified. Next assess closure gaps/applicability and existing interfaces rather than unrestricted scans;Sol high.
 
 # 2026-10-30 物理内核：两端点过程收支分解 / Physical kernel: endpoint balance changes
 
-BC1–BC3完成：新增同拓扑逐过程速率/供体布居对称分解接口；复用两政策各基线与联合结果4案例、3对照，417过程变化/45状态收支/45布居倍率，0平均/CR/正演。四个4s供体接近原值、十个4p上态约翻倍；跨政策4p倍率0.8456353–0.9990619，不能视为统一幅度变化。33定向测试7.48秒；3文件Ruff/format、2实现mypy通过；4矩阵逐元素重建一致，469来源/4输出核验，最大分解差1.54e-16 s⁻¹。首次mypy循环变量类型问题已修正；未作因果归因、全库/CI/网页/安装态/实验验证，无新门槛或commit/push。下一优先设计小规模4s混合受控干预，尚未运行；Sol高推理。[中文](m2_balance_changes_20261030.zh.md) / [English](m2_balance_changes_20261030.en.md)
+BC1–BC3完成：新增同拓扑逐过程速率/供体布居对称分解接口；复用两政策各基线与联合结果4案例、3对照，417过程变化/45状态收支/45布居倍率，0平均/CR/正演。四个4s供体接近原值、十个4p上态约翻倍；跨政策4p倍率0.8456353–0.9990619，不能视为统一幅度变化。33定向测试7.48秒；3文件Ruff/format、2实现mypy通过；4矩阵逐元素重建一致，469来源/4输出核验，最大分解差1.54e-16 s⁻¹。首次mypy循环变量类型问题已修正；未作因果归因、全库/CI/网页/安装态/实验验证，无新门槛或commit/push。下一优先设计小规模4s混合受控干预，尚未运行；Sol高推理。[中文](m2/m2_balance_changes_20261030.zh.md) / [English](m2/m2_balance_changes_20261030.en.md)
 
 BC1–BC3 complete: same-topology symmetric process rate/donor-population decomposition; reuse4 baseline/joint cases under2 policies for3 contrasts,417 process changes/45 state balances/45 population ratios; zero averaging/CR/forwards. Four4s donors stay nearly unchanged and ten4p states nearly double; cross-policy4p ratios0.8456353–0.9990619 exclude one common amplitude factor.33 focused tests passed in7.48s;3-file Ruff/format and2-implementation mypy pass;4 matrices reconstruct exactly,469sources/4outputs checked,max decomposition discrepancy1.54e-16 s⁻¹. Initial mypy loop-variable issue fixed. No causal attribution,full suite/CI/web/installed-wheel/experimental validation,new gates or commit/push. Next design a small controlled4s-mixing intervention; not executed;Sol high.
 
@@ -326,11 +326,11 @@ BC1–BC3 complete: same-topology symmetric process rate/donor-population decomp
 
 ## 2026-10-30 图稿规范v2与重绘
 
-按用户反馈检索并阅读IOP、Nature官方图稿指南及NIST符号排印规则，明确期刊差异；先固定项目本地profile，再重绘双语8图。标签9pt、公式10pt、脚本7pt；量斜体、单位/数值/描述性下标正体、运行索引斜体。Arial/微软雅黑标签、Times数学字体均实测嵌入PDF。删除大蓝标题与统一长竖框，按过程/能级/两态平衡/响应几何分别排版。48成品与新版双语图版说明书交付；183旧文件不变，37组正文公式未改。16图的SVG角色、PDF字号/嵌入及文字检查通过；既有碰撞工具仍对7幅横排图报告联合包围框误报，原报告保留，人工核对，不声称自动检查全过。无科研重算、业务模块修改或全局工作站修改，无commit/push。规范和后续入口见[图稿规范](scientific_figure_style_20261030.zh.md)、[新版说明书](scientific_principles_revised_figures_20261030.zh.md)。
+按用户反馈检索并阅读IOP、Nature官方图稿指南及NIST符号排印规则，明确期刊差异；先固定项目本地profile，再重绘双语8图。标签9pt、公式10pt、脚本7pt；量斜体、单位/数值/描述性下标正体、运行索引斜体。Arial/微软雅黑标签、Times数学字体均实测嵌入PDF。删除大蓝标题与统一长竖框，按过程/能级/两态平衡/响应几何分别排版。48成品与新版双语图版说明书交付；183旧文件不变，37组正文公式未改。16图的SVG角色、PDF字号/嵌入及文字检查通过；既有碰撞工具仍对7幅横排图报告联合包围框误报，原报告保留，人工核对，不声称自动检查全过。无科研重算、业务模块修改或全局工作站修改，无commit/push。规范和后续入口见[图稿规范](scientific_figure_style_20261030.zh.md)、[新版说明书](notes/scientific_principles_revised_figures_20261030.zh.md)。
 
 ## 2026-10-30 figure standard v2 and revised artwork
 
-Read official IOP/Nature figure guides and NIST notation guidance, distinguish publisher rules from project choices, and fix the local profile before redrawing eight figures in each language.9pt labels,10pt math and7pt scripts; italic quantities/indices and upright units/numbers/descriptive scripts. Actual PDFs embed Arial/Microsoft YaHei/Times. Use process,level,balance and geometric layouts instead of large blue headings and repeated vertical boxes.48 products and revised bilingual manuals delivered;183 earlier files unchanged and37 display equations preserved.16 SVG-role/PDF-font/text checks pass. Existing collision tools still report merged-bounding-box false positives in seven horizontal figures; rawFAIL reports retained with manual review,not called automatic passes. No science rerun,business/global-workstation edits or commit/push. See [standard](scientific_figure_style_20261030.en.md) and [revised manual](scientific_principles_revised_figures_20261030.en.md).
+Read official IOP/Nature figure guides and NIST notation guidance, distinguish publisher rules from project choices, and fix the local profile before redrawing eight figures in each language.9pt labels,10pt math and7pt scripts; italic quantities/indices and upright units/numbers/descriptive scripts. Actual PDFs embed Arial/Microsoft YaHei/Times. Use process,level,balance and geometric layouts instead of large blue headings and repeated vertical boxes.48 products and revised bilingual manuals delivered;183 earlier files unchanged and37 display equations preserved.16 SVG-role/PDF-font/text checks pass. Existing collision tools still report merged-bounding-box false positives in seven horizontal figures; rawFAIL reports retained with manual review,not called automatic passes. No science rerun,business/global-workstation edits or commit/push. See [standard](scientific_figure_style_20261030.en.md) and [revised manual](notes/scientific_principles_revised_figures_20261030.en.md).
 
 ---
 
@@ -340,7 +340,7 @@ Read official IOP/Nature figure guides and NIST notation guidance, distinguish p
 
 2026-10-30: D1–D3 expanded scientific manuals and JCP1–JCP3 matched-policy joint contrast complete. Each language has16 chapters/37 equations/eight figures;16 figures exported as SVG/PDF/300dpi PNG.112 initial local links checked,then same-day report cross-links added. Initial real figure collisions repaired; raw findings and negative control retained. One new clipped_table joint condition atTe2.5/ne2e16/beta(.02,.2),oneCR/one forward/zero averages. Own-baseline zero/clipped signal ratios1.999587693/1.999522014,shape differences.00687450%/.00982989%. Matched-joint cross-policy signal ratio.921364657,shape difference7.478009%. Multiplicative discrepancies.764229%/.959926%,finite contrasts rather than physical error bounds.24 tests passed in17.77s; final two-script Ruff passed; each139-process exact matrix,29 scalar radiances,and449sources/15outputs verified. No business-module edit,new gates or commit/push. Full suite/CI/platform/installed-wheel unrun. Suggested next: attribute saved populations/flows without new solves;Sol high. Not executed as extra scope.
 
-[科学原理中文版](scientific_principles_expanded_20261030.zh.md) · [English principles](scientific_principles_expanded_20261030.en.md) · [政策对照](joint_policy_comparison_20261030.zh.md) · [Policy contrast](joint_policy_comparison_20261030.en.md) · [图中文字约定](figure_text_conventions.zh.md)
+[科学原理中文版](notes/scientific_principles_expanded_20261030.zh.md) · [English principles](notes/scientific_principles_expanded_20261030.en.md) · [政策对照](notes/joint_policy_comparison_20261030.zh.md) · [Policy contrast](notes/joint_policy_comparison_20261030.en.md) · [图中文字约定](notes/figure_text_conventions.zh.md)
 
 ---
 
@@ -448,83 +448,83 @@ Previous checkpoint:
 
 Latest: C7511–3 complete: the bounded provider/paper/INPTDAT check yielded no new compatible onset data or transformation. Close this check without blocking the current 34-channel platform. A 17-page LXCat overview was acquired; BSR/NGFSRDW sections inspected. INPTDAT retrieval failed; the full inventory remains unverified, with no claim of raw-data absence. Two candidate decisions, six independent exact differences and 16 hashes passed; script Ruff/format passed. Questions prepared but not sent. No new physics/product behavior/gates/pytest/mypy/full suite/CI or commit/push. Next inspect the existing simulation contract and expose saved 2.25/2.5/2.75 eV forwards without recomputation; Sol high.
 
-[本步中文](m2_751_compatibility.zh.md) · [English](m2_751_compatibility.en.md)。
+[本步中文](m2/m2_751_compatibility.zh.md) · [English](m2/m2_751_compatibility.en.md)。
 
 最新：EBSR1–3完成：官方2016组地态62274/62282的11.624/13.396eV之差精确复现62339的1.772eV，12可比激发均在显示精度下闭合。与本地差0.12255462eV仍在；论文表I理论差1.532eV亦非导出差，处理历史/转换规则未知。新12行比较/14来源绑定、独立HTMLParser+Fraction核验及两脚本最终Ruff/format通过，PNG已查。直接论文全文401，表值来自出版方索引，未视觉核验PDF。更新双语当前项目说明与README；无新产品行为/物理计算/门槛/pytest/mypy/全库/CI/commit/push。
 
 Latest: EBSR1–3 complete: official 2016 ground energies 11.624/13.396 eV reproduce the 62339 loss of 1.772 eV; all 12 comparable excitation cycles close at displayed precision. The local discrepancy of 0.12255462 eV persists; the paper theory gap is 1.532 eV, with export preprocessing/transformation unresolved. Twelve comparison rows, 14 source bindings, independent HTMLParser/Fraction checks and final two-script Ruff/format passed; PNG inspected. Direct paper PDF access returned 401; table values are publisher-indexed, not visually verified. Bilingual current project notes and README updated. No product behavior, physical calculation, gate change, pytest/mypy/full suite/CI or commit/push.
 
-[当前项目说明](project_status.zh.md) · [Current project notes](project_status.en.md) · [本步诊断](m2_bsr_energy_alignment.zh.md) · [Energy audit](m2_bsr_energy_alignment.en.md)。以下为历史执行记录，旧“下一步”由最新记录承接。
+[当前项目说明](project_status.zh.md) · [Current project notes](project_status.en.md) · [本步诊断](m2/m2_bsr_energy_alignment.zh.md) · [Energy audit](m2/m2_bsr_energy_alignment.en.md)。以下为历史执行记录，旧“下一步”由最新记录承接。
 
 最新BSR1–3获取/软件核对完成：已按科研用途授权接受条款，实际下载62339原始TXT：11783字节/211点，1.771330–288.377eV，eV/m²。原文件标称损失1.772eV，与本地差0.12255462eV；首点高于本地阈值0.12188462eV，能量对应原因未知，保留隔离候选。211行独立解析、两拒绝场景和三原输入哈希核对通过；3测试1.87秒、Ruff/format通过。零新平均/CR/正演/生产晋级/门槛/commit/push。下一对照BSR原论文及元数据解释能量定义，Sol高推理。
 
 Latest BSR1–3 acquisition/software audit complete: Research-only consent applied; original62339TXT acquired:11783bytes/211samples,1.771330–288.377eV,eV/m². Nominal loss1.772eV differs from local gap by0.12255462eV; first sample is0.12188462eV above local onset. Energy alignment unresolved,candidate isolated. Independent211-row extraction/two rejection cases/three protected hashes passed;3tests in1.87s,Ruff/format passed. Zero new averaging/CR/forwards/production promotion/gate changes/commit/push. Next reconcile source energy definitions;Sol high.
 
-[中文](m2_bsr_acquisition.zh.md) · [English](m2_bsr_acquisition.en.md) · [Audit](../reports/m2_bsr_acquisition_20261027_v0.1.0/acquisition-audit.json)。旧待同意状态已由本记录替代 / Prior pending-consent status superseded.
+[中文](m2/m2_bsr_acquisition.zh.md) · [English](m2/m2_bsr_acquisition.en.md) · [Audit](../reports/m2_bsr_acquisition_20261027_v0.1.0/acquisition-audit.json)。旧待同意状态已由本记录替代 / Prior pending-consent status superseded.
 
-最新S751-1–3完成：原阈值/首点/原子差的三精确差值由Decimal与Fraction核对，0.001eV不是浮点误差，舍入规则仍未证实。六来源记录、13直接绑定/一输出及脚本静态通过，两原刊表页已查。找到Stankov2022表2的BSR2014替代出处；未取得新原截面样本，INPTDAT率表为Boltzmann平均能量变量，不直接接入Maxwell Te库，公开获取超时已存。0新平均/CR/正演/pytest/mypy/CI/生产变更/门槛/commit/push。下一BSR原表隔离获取与状态/能量映射，不重复旧积分；Sol高推理。[中文](m2_751_threshold_sources.zh.md) · [English](m2_751_threshold_sources.en.md) · [核验](../reports/m2_751_threshold_sources_20261027_v0.1.0/verification.json)。下方R751来源核实建议已执行，原始数据仍待获取。
+最新S751-1–3完成：原阈值/首点/原子差的三精确差值由Decimal与Fraction核对，0.001eV不是浮点误差，舍入规则仍未证实。六来源记录、13直接绑定/一输出及脚本静态通过，两原刊表页已查。找到Stankov2022表2的BSR2014替代出处；未取得新原截面样本，INPTDAT率表为Boltzmann平均能量变量，不直接接入Maxwell Te库，公开获取超时已存。0新平均/CR/正演/pytest/mypy/CI/生产变更/门槛/commit/push。下一BSR原表隔离获取与状态/能量映射，不重复旧积分；Sol高推理。[中文](m2/m2_751_threshold_sources.zh.md) · [English](m2/m2_751_threshold_sources.en.md) · [核验](../reports/m2_751_threshold_sources_20261027_v0.1.0/verification.json)。下方R751来源核实建议已执行，原始数据仍待获取。
 
-Latest S751-1–3 complete:Decimal/Fraction confirm three exact differences;0.001eV is not floating-point noise,rounding unconfirmed.Six source records/13direct bindings/one output/report static pass,two original pages inspected.Stankov2022 Table2 supplies alternative BSR2014 provenance;new raw samples unacquired.INPTDAT Boltzmann/mean-energy rates are not direct Maxwell Te inputs;public fetch timeout retained.Zero averages/CR/forwards/pytest/mypy/CI/production/gate changes/commit/push.Next isolated BSR raw-data acquisition/state-energy mapping,no old-integral replay;Sol high.[Guide](m2_751_threshold_sources.en.md) · [Checks](../reports/m2_751_threshold_sources_20261027_v0.1.0/verification.json).R751 source check executed,raw acquisition pending.
+Latest S751-1–3 complete:Decimal/Fraction confirm three exact differences;0.001eV is not floating-point noise,rounding unconfirmed.Six source records/13direct bindings/one output/report static pass,two original pages inspected.Stankov2022 Table2 supplies alternative BSR2014 provenance;new raw samples unacquired.INPTDAT Boltzmann/mean-energy rates are not direct Maxwell Te inputs;public fetch timeout retained.Zero averages/CR/forwards/pytest/mypy/CI/production/gate changes/commit/push.Next isolated BSR raw-data acquisition/state-energy mapping,no old-integral replay;Sol high.[Guide](m2/m2_751_threshold_sources.en.md) · [Checks](../reports/m2_751_threshold_sources_20261027_v0.1.0/verification.json).R751 source check executed,raw acquisition pending.
 
-最新R751-1–3完成：原1s4→2p5表1.650–1000eV三覆盖贡献积分/六保存尺度比较2.48秒，1.310–1.428e-13 m³/s，对应固定布居现有逐级0.82–1.36倍/全部供给1.09%–1.19%。17测试4.89秒/三文件静态/一实现mypy、354来源8输出与三独立解析积分/六拒绝/六比较通过，最大积分差1.47e-15，图已查。原两种总平均仍拒绝阈值缺口，总率/缺口/尾部null；无补零/外推/生产PairedRate/门槛改动。0CR/光谱/反向率/拟合/全库/CI/晋级/commit/push。下一优先核实阈值网格舍入/未导出样本/物理起始资料，新起始模型如需先出待审草案，尚未检索或实施；Sol高推理。[中文](m2_751_covered_rate.zh.md) · [English](m2_751_covered_rate.en.md) · [核验](../reports/m2_751_covered_verification_20261027_v0.1.0/verification.json)。下方D751速率量级建议已承接，总系数仍未知。
+最新R751-1–3完成：原1s4→2p5表1.650–1000eV三覆盖贡献积分/六保存尺度比较2.48秒，1.310–1.428e-13 m³/s，对应固定布居现有逐级0.82–1.36倍/全部供给1.09%–1.19%。17测试4.89秒/三文件静态/一实现mypy、354来源8输出与三独立解析积分/六拒绝/六比较通过，最大积分差1.47e-15，图已查。原两种总平均仍拒绝阈值缺口，总率/缺口/尾部null；无补零/外推/生产PairedRate/门槛改动。0CR/光谱/反向率/拟合/全库/CI/晋级/commit/push。下一优先核实阈值网格舍入/未导出样本/物理起始资料，新起始模型如需先出待审草案，尚未检索或实施；Sol高推理。[中文](m2/m2_751_covered_rate.zh.md) · [English](m2/m2_751_covered_rate.en.md) · [核验](../reports/m2_751_covered_verification_20261027_v0.1.0/verification.json)。下方D751速率量级建议已承接，总系数仍未知。
 
-Latest R751-1–3 complete:three original1s4->2p5 covered1.650–1000eV integrals/six saved-scale comparisons2.48s,1.310–1.428e-13m³/s;fixed-population supply0.82–1.36times included stepwise/1.09–1.19%all modeled supply.17tests4.89s,three-file static/one-workflow mypy,354sources8outputs/three independent analytic integrals/six rejections/six comparisons pass,max integral difference1.47e-15,PNG inspected.Original two total averages still reject gap,total/gap/tail rates null;no fill/extrapolation/production PairedRate/gate change.ZeroCR/forwards/reverse rates/fits/full suite/CI/promotion/commit/push.Next provider grid/threshold/onset verification;any new model needs a review draft,not started.Sol high.[Guide](m2_751_covered_rate.en.md) · [Checks](../reports/m2_751_covered_verification_20261027_v0.1.0/verification.json).D751 scale proposal is covered,total coefficient remains unknown.
+Latest R751-1–3 complete:three original1s4->2p5 covered1.650–1000eV integrals/six saved-scale comparisons2.48s,1.310–1.428e-13m³/s;fixed-population supply0.82–1.36times included stepwise/1.09–1.19%all modeled supply.17tests4.89s,three-file static/one-workflow mypy,354sources8outputs/three independent analytic integrals/six rejections/six comparisons pass,max integral difference1.47e-15,PNG inspected.Original two total averages still reject gap,total/gap/tail rates null;no fill/extrapolation/production PairedRate/gate change.ZeroCR/forwards/reverse rates/fits/full suite/CI/promotion/commit/push.Next provider grid/threshold/onset verification;any new model needs a review draft,not started.Sol high.[Guide](m2/m2_751_covered_rate.en.md) · [Checks](../reports/m2_751_covered_verification_20261027_v0.1.0/verification.json).D751 scale proposal is covered,total coefficient remains unknown.
 
-最新D751-1–3完成：保存后处理2.69秒，751四供体24行/六组/12条件k比较量/六811复用；当前模型地态98.63%–99.14%、已纳入逐级0.86%–1.37%，逐级内1s5占91.01%–92.44%。1s4→2p5未知字段保留，固定布居等逐级k尺度9.65e-14–1.75e-13 m³/s非估计/门槛。20最终测试5.20秒/三文件静态/一实现mypy、342来源8输出及24行/12比较量独立核验通过，PNG已查。0新平均/CR/光谱/拟合/全库/CI/生产晋级/门槛/commit/push。下一建议隔离评估缺项原表速率量级、显式阈值缺口和两起始假设，再决定CR，尚未实施；Sol高推理。[中文](m2_751_donor_budget.zh.md) · [English](m2_751_donor_budget.en.md) · [核验](../reports/m2_751_donor_verification_20261027_v0.1.0/verification.json)。下方W下一建议已完成。
+最新D751-1–3完成：保存后处理2.69秒，751四供体24行/六组/12条件k比较量/六811复用；当前模型地态98.63%–99.14%、已纳入逐级0.86%–1.37%，逐级内1s5占91.01%–92.44%。1s4→2p5未知字段保留，固定布居等逐级k尺度9.65e-14–1.75e-13 m³/s非估计/门槛。20最终测试5.20秒/三文件静态/一实现mypy、342来源8输出及24行/12比较量独立核验通过，PNG已查。0新平均/CR/光谱/拟合/全库/CI/生产晋级/门槛/commit/push。下一建议隔离评估缺项原表速率量级、显式阈值缺口和两起始假设，再决定CR，尚未实施；Sol高推理。[中文](m2/m2_751_donor_budget.zh.md) · [English](m2/m2_751_donor_budget.en.md) · [核验](../reports/m2_751_donor_verification_20261027_v0.1.0/verification.json)。下方W下一建议已完成。
 
-Latest D751-1–3 complete:saved-only2.69s,24donor rows/sixcases/12conditional k scales/six reused811 rows.Current751ground98.63–99.14%,included stepwise0.86–1.37%;1s5contributes91.01–92.44%of included stepwise.Missing1s4->2p5 stays unknown;fixed-population comparator9.65e-14–1.75e-13m³/s is not an estimate/gate.Final20tests5.20s,three-file static/one-workflow mypy,342sources8outputs and independent24row/12scale checks pass,PNG inspected.Zero new averaging/CR/spectra/fits/full suite/CI/production promotion/gates/commit/push.Next isolated missing-table rate evaluation with explicit threshold gap/two onset assumptions,not started;Sol high.[Guide](m2_751_donor_budget.en.md) · [Checks](../reports/m2_751_donor_verification_20261027_v0.1.0/verification.json).W proposal below is complete.
+Latest D751-1–3 complete:saved-only2.69s,24donor rows/sixcases/12conditional k scales/six reused811 rows.Current751ground98.63–99.14%,included stepwise0.86–1.37%;1s5contributes91.01–92.44%of included stepwise.Missing1s4->2p5 stays unknown;fixed-population comparator9.65e-14–1.75e-13m³/s is not an estimate/gate.Final20tests5.20s,three-file static/one-workflow mypy,342sources8outputs and independent24row/12scale checks pass,PNG inspected.Zero new averaging/CR/spectra/fits/full suite/CI/production promotion/gates/commit/push.Next isolated missing-table rate evaluation with explicit threshold gap/two onset assumptions,not started;Sol high.[Guide](m2/m2_751_donor_budget.en.md) · [Checks](../reports/m2_751_donor_verification_20261027_v0.1.0/verification.json).W proposal below is complete.
 
-最新W1–W3完成：候选2p5→1s2、A1000 s⁻¹的隔离研究对照实际六CR/六正演20.37秒，复用六基线；751约−0.00250%，811/750绝对变化≤0.000003946%/0.000001081%。15相关测试6.54秒/两源码静态/一实现mypy、374来源19输出及六矩阵/174逐线/840流量独立核验通过，图已查。原139过程不变，条件研究140过程，原29谱线输出，新增弱线未合成；A未批准，生产未晋级。0新平均/拟合/噪声/全库/CI/门槛/commit/push。下一建议751供体细分/1s4→2p5补数优先级，仅保存后处理，尚未实施；Sol高推理。[中文](m2_weak_radiative_branch.zh.md) · [English](m2_weak_radiative_branch.en.md) · [核验](../reports/m2_weak_branch_verification_20261027_v0.1.0/verification.json)。下方SRC下一建议已完成。
+最新W1–W3完成：候选2p5→1s2、A1000 s⁻¹的隔离研究对照实际六CR/六正演20.37秒，复用六基线；751约−0.00250%，811/750绝对变化≤0.000003946%/0.000001081%。15相关测试6.54秒/两源码静态/一实现mypy、374来源19输出及六矩阵/174逐线/840流量独立核验通过，图已查。原139过程不变，条件研究140过程，原29谱线输出，新增弱线未合成；A未批准，生产未晋级。0新平均/拟合/噪声/全库/CI/门槛/commit/push。下一建议751供体细分/1s4→2p5补数优先级，仅保存后处理，尚未实施；Sol高推理。[中文](m2/m2_weak_radiative_branch.zh.md) · [English](m2/m2_weak_radiative_branch.en.md) · [核验](../reports/m2_weak_branch_verification_20261027_v0.1.0/verification.json)。下方SRC下一建议已完成。
 
-Latest W1–W3 complete:conditional2p5->1s2,A1000s^-1,sixCR/sixforwards20.37s,six reused baselines.751~−0.00250%,811/750absolute<=0.000003946%/0.000001081%.15tests6.54s,two-source static/one-workflow mypy,374sources19outputs/sixmatrices174lines840fluxes independently pass,PNG inspected.Original139processes unchanged,conditional research140;29existing optical lines,new weak line not synthesized,A unapproved,no production promotion.Zero new averaging/fits/noise/full suite/CI/gates/commit/push.Next saved-only751 donor breakdown/1s4->2p5 data priority,not started;Sol high.[Guide](m2_weak_radiative_branch.en.md) · [Checks](../reports/m2_weak_branch_verification_20261027_v0.1.0/verification.json).SRC's next proposal below is complete.
+Latest W1–W3 complete:conditional2p5->1s2,A1000s^-1,sixCR/sixforwards20.37s,six reused baselines.751~−0.00250%,811/750absolute<=0.000003946%/0.000001081%.15tests6.54s,two-source static/one-workflow mypy,374sources19outputs/sixmatrices174lines840fluxes independently pass,PNG inspected.Original139processes unchanged,conditional research140;29existing optical lines,new weak line not synthesized,A unapproved,no production promotion.Zero new averaging/fits/noise/full suite/CI/gates/commit/push.Next saved-only751 donor breakdown/1s4->2p5 data priority,not started;Sol high.[Guide](m2/m2_weak_radiative_branch.en.md) · [Checks](../reports/m2_weak_branch_verification_20261027_v0.1.0/verification.json).SRC's next proposal below is complete.
 
-最新SRC1–SRC3完成：六逐级缺项+一辐射候选已形成七项机器可读包/八来源记录，16文件哈希、39原始标签和七物理来源不变独立核验通过；两脚本Ruff/format通过，目标表/引用图已查。2p5→1s2找到Stankov2022二次表A候选1000 s⁻¹，原始数值/不确定度未核实，模型A/波长仍null；三共振高能拟合E≥50 eV不能补阈值，1s3→2p9弱通道证据不能填零。0输入晋级/生产改动/新物理/pytest/mypy/全库/CI/门槛/commit/push。下一建议751弱支路隔离研究副本条件敏感性对照，明确二次表假设，尚未实施；Sol高推理。[中文](m2_source_candidates_20261027.zh.md) · [English](m2_source_candidates_20261027.en.md) · [实际核验](../reports/m2_source_candidates_20261027_v0.1.0/verification.json)。下方J下一建议已由本轮完成。
+最新SRC1–SRC3完成：六逐级缺项+一辐射候选已形成七项机器可读包/八来源记录，16文件哈希、39原始标签和七物理来源不变独立核验通过；两脚本Ruff/format通过，目标表/引用图已查。2p5→1s2找到Stankov2022二次表A候选1000 s⁻¹，原始数值/不确定度未核实，模型A/波长仍null；三共振高能拟合E≥50 eV不能补阈值，1s3→2p9弱通道证据不能填零。0输入晋级/生产改动/新物理/pytest/mypy/全库/CI/门槛/commit/push。下一建议751弱支路隔离研究副本条件敏感性对照，明确二次表假设，尚未实施；Sol高推理。[中文](m2/m2_source_candidates_20261027.zh.md) · [English](m2/m2_source_candidates_20261027.en.md) · [实际核验](../reports/m2_source_candidates_20261027_v0.1.0/verification.json)。下方J下一建议已由本轮完成。
 
-Latest SRC1–SRC3 complete: seven candidates/eight source records;16-file hashes/39 raw labels/seven unchanged physical sources independently checked,both-script Ruff/format pass and table/reference images inspected.2p5->1s2 secondary A candidate1000 s^-1 located in Stankov2022,primary numeric entry/uncertainty unverified;model A/wavelength null.Three resonance fits require E>=50eV,not threshold fills;weak 1s3->2p9 evidence is not exact zero.Zero input promotion/production changes/science/pytest/mypy/full suite/CI/gates/commit/push.Next proposal:isolated research-copy conditional751 weak-branch sensitivity,explicit secondary-table assumption,not implemented;Sol high.[Report](m2_source_candidates_20261027.en.md) · [Checks](../reports/m2_source_candidates_20261027_v0.1.0/verification.json).J's next proposal below is complete.
+Latest SRC1–SRC3 complete: seven candidates/eight source records;16-file hashes/39 raw labels/seven unchanged physical sources independently checked,both-script Ruff/format pass and table/reference images inspected.2p5->1s2 secondary A candidate1000 s^-1 located in Stankov2022,primary numeric entry/uncertainty unverified;model A/wavelength null.Three resonance fits require E>=50eV,not threshold fills;weak 1s3->2p9 evidence is not exact zero.Zero input promotion/production changes/science/pytest/mypy/full suite/CI/gates/commit/push.Next proposal:isolated research-copy conditional751 weak-branch sensitivity,explicit secondary-table assumption,not implemented;Sol high.[Report](m2/m2_source_candidates_20261027.en.md) · [Checks](../reports/m2_source_candidates_20261027_v0.1.0/verification.json).J's next proposal below is complete.
 
-最新J1–J3完成：新增物理覆盖增量双语报告及两图，458来源/9输出/两政策139过程/24扰动拓扑核对；40逐级组合34纳入、5阈值缺口、1导出缺失，811/751各缺一供给对。40辐射组合另2p5→1s2仅J必要条件候选，A未知，不称确认遗漏。独立复核及两脚本Ruff/format通过；NIST注记解析失败记录保留并交叉检查34非目标行。0新物理/生产变更/pytest/mypy/全库/CI/门槛/commit/push。下一建议六缺对与辐射候选来源核实包，不晋级输入；Sol高推理。[中文](m2_physical_scope_20261027.zh.md) · [English](m2_physical_scope_20261027.en.md) · [核验](../reports/m2_physical_scope_verification_20261027_v0.1.0/verification.json)。下方I建议由本轮完成。
+最新J1–J3完成：新增物理覆盖增量双语报告及两图，458来源/9输出/两政策139过程/24扰动拓扑核对；40逐级组合34纳入、5阈值缺口、1导出缺失，811/751各缺一供给对。40辐射组合另2p5→1s2仅J必要条件候选，A未知，不称确认遗漏。独立复核及两脚本Ruff/format通过；NIST注记解析失败记录保留并交叉检查34非目标行。0新物理/生产变更/pytest/mypy/全库/CI/门槛/commit/push。下一建议六缺对与辐射候选来源核实包，不晋级输入；Sol高推理。[中文](m2/m2_physical_scope_20261027.zh.md) · [English](m2/m2_physical_scope_20261027.en.md) · [核验](../reports/m2_physical_scope_verification_20261027_v0.1.0/verification.json)。下方I建议由本轮完成。
 
-Latest J1–J3 complete: bilingual incremental coverage/two figures,458 sources/nine outputs,both139-process policies/24intervention topologies checked.Stepwise34included/five threshold gaps/one absent;811/751 each miss one feed pair.Radiative2p5→1s2 remains only a J-compatible candidate with unknown A.Independent verifier and both-script Ruff/format pass.NIST parse failure retained/repaired with34non-target-row checks.Zero new science/production changes/pytest/mypy/full suite/CI/gates/commit/push.Next proposal:source-verification candidate package for six gaps and radiative candidate,no input promotion;Sol high reasoning.[Report](m2_physical_scope_20261027.en.md).I-stage consolidation proposal below is now complete.
+Latest J1–J3 complete: bilingual incremental coverage/two figures,458 sources/nine outputs,both139-process policies/24intervention topologies checked.Stepwise34included/five threshold gaps/one absent;811/751 each miss one feed pair.Radiative2p5→1s2 remains only a J-compatible candidate with unknown A.Independent verifier and both-script Ruff/format pass.NIST parse failure retained/repaired with34non-target-row checks.Zero new science/production changes/pytest/mypy/full suite/CI/gates/commit/push.Next proposal:source-verification candidate package for six gaps and radiative candidate,no input promotion;Sol high reasoning.[Report](m2/m2_physical_scope_20261027.en.md).I-stage consolidation proposal below is now complete.
 
-最新I1–I3完成：H2/H3保存扰动光谱、响应与同α温度排序已接入双语只读页，原机制页增加入口，两政策/语言保留选择，20登记下载。460来源核对，11测试11.87秒/五文件静态/四实现类型通过；真实13页面20逐字节下载10拒绝、零新增任务及浏览器政策/图/目录检查通过。隐藏浏览器附着问题以同浏览器可见面板恢复，截图/AX已存。新会话预留至就绪137.75秒，保留本机8770运行；无新科学计算/门槛/commit/push。下一建议回科研主线整理已知覆盖与适用范围，未新增该工作或扫描，Sol高推理。[中文页面](http://127.0.0.1:8770/mixing/index.zh.html) · [English](http://127.0.0.1:8770/mixing/index.en.html) · [交付](m2_mixing_platform.zh.md) · [English report](m2_mixing_platform.en.md)。下列H结果未接入为历史状态。
+最新I1–I3完成：H2/H3保存扰动光谱、响应与同α温度排序已接入双语只读页，原机制页增加入口，两政策/语言保留选择，20登记下载。460来源核对，11测试11.87秒/五文件静态/四实现类型通过；真实13页面20逐字节下载10拒绝、零新增任务及浏览器政策/图/目录检查通过。隐藏浏览器附着问题以同浏览器可见面板恢复，截图/AX已存。新会话预留至就绪137.75秒，保留本机8770运行；无新科学计算/门槛/commit/push。下一建议回科研主线整理已知覆盖与适用范围，未新增该工作或扫描，Sol高推理。[中文页面](http://127.0.0.1:8770/mixing/index.zh.html) · [English](http://127.0.0.1:8770/mixing/index.en.html) · [交付](m2/m2_mixing_platform.zh.md) · [English report](m2/m2_mixing_platform.en.md)。下列H结果未接入为历史状态。
 
-LatestI1–I3complete:H2/H3saved perturbation spectra/responses/same-alpha ordering available in bilingual read-only views,mechanism-page entry,policy/language preservation,20exports.460sources/11tests11.87s/five-file static/four-source types pass.Actual13pages20byte-downloads10rejections/zerojobs and browser policy/figure/directory checks pass.Hidden-browser attach recovered with visible same-browser panel,screenshots/AXsaved.New local8770session left running,reservation-to-ready137.75s.Zero new science/gates/commit/push.Next proposal:research coverage/applicability consolidation,not started,no new scans;Solhigh.[Guide](m2_mixing_platform.en.md).Earlier H UI-pending statements are historical.
+LatestI1–I3complete:H2/H3saved perturbation spectra/responses/same-alpha ordering available in bilingual read-only views,mechanism-page entry,policy/language preservation,20exports.460sources/11tests11.87s/five-file static/four-source types pass.Actual13pages20byte-downloads10rejections/zerojobs and browser policy/figure/directory checks pass.Hidden-browser attach recovered with visible same-browser panel,screenshots/AXsaved.New local8770session left running,reservation-to-ready137.75s.Zero new science/gates/commit/push.Next proposal:research coverage/applicability consolidation,not started,no new scans;Solhigh.[Guide](m2/m2_mixing_platform.en.md).Earlier H UI-pending statements are historical.
 
-最新H1–H3完成：H2实际24CR/24完整正演67.6205秒、复用六基线，78输出359来源；H3保存后处理7.0682秒，1080响应/540斜率/80评分/40排序。两组最终测试11项5.95秒、23项5.18秒及静态通过；独立3336过程696线积分与H3全部评分/残差核验通过。Te2.5的811对0.8/1.25混合响应约+10.4%–12.0%/−8.6%–10.0%，750/751≤0.277%；32扰动排序0翻转，固定亮度偏2.25、补偿偏2.75，非准确率。无新平均/噪声/物理拟合/门槛/commit/push，H3不重算；核验JSON数组误读保留修复，谱图与另存补偿专图已检查。下一建议保存结果接入只读页面，尚未实施，Sol高推理。[中文报告](m2_mixing_perturbation_results.zh.md) · [English](m2_mixing_perturbation_results.en.md)。以下H1待计算为历史状态。
+最新H1–H3完成：H2实际24CR/24完整正演67.6205秒、复用六基线，78输出359来源；H3保存后处理7.0682秒，1080响应/540斜率/80评分/40排序。两组最终测试11项5.95秒、23项5.18秒及静态通过；独立3336过程696线积分与H3全部评分/残差核验通过。Te2.5的811对0.8/1.25混合响应约+10.4%–12.0%/−8.6%–10.0%，750/751≤0.277%；32扰动排序0翻转，固定亮度偏2.25、补偿偏2.75，非准确率。无新平均/噪声/物理拟合/门槛/commit/push，H3不重算；核验JSON数组误读保留修复，谱图与另存补偿专图已检查。下一建议保存结果接入只读页面，尚未实施，Sol高推理。[中文报告](m2/m2_mixing_perturbation_results.zh.md) · [English](m2/m2_mixing_perturbation_results.en.md)。以下H1待计算为历史状态。
 
-LatestH1–H3complete:H2actual24CR/24full forwards67.6205s,six baselines reused,78outputs359sources.H3saved-only7.0682s,1080responses/540secants/80scores/40orderings.Final11tests5.95s and23tests5.18s/static pass;independent3336process/696line and all H3 score/residual checks pass.Te2.5line811 responds+10.4–12.0%/−8.6–10.0%to0.8/1.25mixing;750/751<=0.277%.No32intervention ordering reversals:fixed2.25/profiled2.75,not accuracy.Zero averages/noise/physical fits/new gates/commit/push.H2verifier list-reader error retained/fixed;actual spectra and separate profiled plot inspected.Next proposal:read-only saved-result UI integration,not implemented;Solhigh.[Report](m2_mixing_perturbation_results.en.md).Earlier H1 pending-work status is historical.
+LatestH1–H3complete:H2actual24CR/24full forwards67.6205s,six baselines reused,78outputs359sources.H3saved-only7.0682s,1080responses/540secants/80scores/40orderings.Final11tests5.95s and23tests5.18s/static pass;independent3336process/696line and all H3 score/residual checks pass.Te2.5line811 responds+10.4–12.0%/−8.6–10.0%to0.8/1.25mixing;750/751<=0.277%.No32intervention ordering reversals:fixed2.25/profiled2.75,not accuracy.Zero averages/noise/physical fits/new gates/commit/push.H2verifier list-reader error retained/fixed;actual spectra and separate profiled plot inspected.Next proposal:read-only saved-result UI integration,not implemented;Solhigh.[Report](m2/m2_mixing_perturbation_results.en.md).Earlier H1 pending-work status is historical.
 
-最新H1完成：已核对旧Te1/3/5移除实验，新增成对缩放接口，正反速率同乘0.8/1.25，研究全六对与供体三对。35相关测试3.36秒/Ruff/format/mypy通过；实际355来源/六基线139过程矩阵和保存布居核验通过，24扰动配置已装配与独立守恒核对，0新求解/正演/平均。H2预计复用六基线并完成24CR+24正演，H3分析同alpha查询的相邻温度排序，均未运行。倍率不是置信范围或新门槛，不重复旧消融；下一H2，Sol高推理，无commit/push。[中文方案](m2_mixing_perturbation.zh.md) · [English](m2_mixing_perturbation.en.md) · [H1证据](../reports/m2_mixing_perturbation_preparation_20261026_v0.1.0/preparation.json)。
+最新H1完成：已核对旧Te1/3/5移除实验，新增成对缩放接口，正反速率同乘0.8/1.25，研究全六对与供体三对。35相关测试3.36秒/Ruff/format/mypy通过；实际355来源/六基线139过程矩阵和保存布居核验通过，24扰动配置已装配与独立守恒核对，0新求解/正演/平均。H2预计复用六基线并完成24CR+24正演，H3分析同alpha查询的相邻温度排序，均未运行。倍率不是置信范围或新门槛，不重复旧消融；下一H2，Sol高推理，无commit/push。[中文方案](m2/m2_mixing_perturbation.zh.md) · [English](m2/m2_mixing_perturbation.en.md) · [H1证据](../reports/m2_mixing_perturbation_preparation_20261026_v0.1.0/preparation.json)。
 
-LatestH1complete:historical Te1/3/5 removals identified,paired0.8/1.25 scaling implemented for all-six/donor-three scopes.35related tests3.36s/Ruff/format/mypy pass.355sources/six139-process saved baselines and populations verified;24perturbation matrices assembled/independently checked,zero new solves/forwards/averages.H2six reused baselines+24CR/24forwards and H3same-alpha-query temperature ordering remain unrun.Multipliers are not confidence ranges/gates.NextH2,Solhigh,no commit/push.[Plan](m2_mixing_perturbation.en.md).
+LatestH1complete:historical Te1/3/5 removals identified,paired0.8/1.25 scaling implemented for all-six/donor-three scopes.35related tests3.36s/Ruff/format/mypy pass.355sources/six139-process saved baselines and populations verified;24perturbation matrices assembled/independently checked,zero new solves/forwards/averages.H2six reused baselines+24CR/24forwards and H3same-alpha-query temperature ordering remain unrun.Multipliers are not confidence ranges/gates.NextH2,Solhigh,no commit/push.[Plan](m2/m2_mixing_perturbation.en.md).
 
-最新G1–G3完成：三线双语保存机制诊断页面实际可用，串联残差/上能级/811供体，39登记文件可下载，751/750明确供体未研究。16测试19.57秒及Ruff/format/mypy通过；真实13页面/39逐字节下载/10拒绝完成后，首次脚本因元数据结构误读退出，保留原错并以补充核验完成，不重跑下载、不补造逐请求记录。浏览器实际切换/提示/下载目录检查通过，352保护来源+3新源码不变，0新计算/任务。新会话保留本机8770服务，预留至就绪250.97秒为已知启动限制；无门槛调整/commit/push。下一建议拟定4s混合受控扰动，回物理主线，Sol高推理。[中文交付](m2_mechanism_platform.zh.md) · [English](m2_mechanism_platform.en.md) · [中文页面](http://127.0.0.1:8770/mechanisms/index.zh.html) · [HTTP证据](../reports/m2_mechanism_platform_evidence_20261026_v0.1.0/http.json)。下列G1页面未实施为历史状态。
+最新G1–G3完成：三线双语保存机制诊断页面实际可用，串联残差/上能级/811供体，39登记文件可下载，751/750明确供体未研究。16测试19.57秒及Ruff/format/mypy通过；真实13页面/39逐字节下载/10拒绝完成后，首次脚本因元数据结构误读退出，保留原错并以补充核验完成，不重跑下载、不补造逐请求记录。浏览器实际切换/提示/下载目录检查通过，352保护来源+3新源码不变，0新计算/任务。新会话保留本机8770服务，预留至就绪250.97秒为已知启动限制；无门槛调整/commit/push。下一建议拟定4s混合受控扰动，回物理主线，Sol高推理。[中文交付](m2/m2_mechanism_platform.zh.md) · [English](m2/m2_mechanism_platform.en.md) · [中文页面](http://127.0.0.1:8770/mechanisms/index.zh.html) · [HTTP证据](../reports/m2_mechanism_platform_evidence_20261026_v0.1.0/http.json)。下列G1页面未实施为历史状态。
 
-LatestG1–G3complete:bilingual three-line saved mechanism pages work,with residual/upper-state/811donor accounts,39downloads and explicit unstudied notices for751/750.16tests19.57s/Ruff/format/mypy pass.Actual13page/39byte-download/10rejection assertions completed before initial metadata-envelope error;retained failure and supplemental verification finish acceptance without replay or fabricated per-request records.Browser interactions pass,352protected+3new-source pins unchanged,zero science/jobs.New local8770service left running;reservation-to-ready250.97s remains a limitation.No changed gates/commit/push.Next proposal:bounded4s-mixing perturbation specification,returning to physics;Solhigh.[Report](m2_mechanism_platform.en.md) · [English page](http://127.0.0.1:8770/mechanisms/index.en.html).Earlier G1-awaiting-UI entry is historical.
+LatestG1–G3complete:bilingual three-line saved mechanism pages work,with residual/upper-state/811donor accounts,39downloads and explicit unstudied notices for751/750.16tests19.57s/Ruff/format/mypy pass.Actual13page/39byte-download/10rejection assertions completed before initial metadata-envelope error;retained failure and supplemental verification finish acceptance without replay or fabricated per-request records.Browser interactions pass,352protected+3new-source pins unchanged,zero science/jobs.New local8770service left running;reservation-to-ready250.97s remains a limitation.No changed gates/commit/push.Next proposal:bounded4s-mixing perturbation specification,returning to physics;Solhigh.[Report](m2/m2_mechanism_platform.en.md) · [English page](http://127.0.0.1:8770/mechanisms/index.en.html).Earlier G1-awaiting-UI entry is historical.
 
-最新G1完成：新增D/E/F只读数据读取模块，352来源/39登记文件实际准入，三线各4残差6上能级，仅811有供体6/分解7。8测试8.51秒、两文件Ruff/format和一模块mypy通过，拒绝源/输出/manifest漂移及身份错配；0新计算/拟合，冻结旧模块/服务未改。G2页面/路由、G3HTTP/浏览器未实施，不能声称界面已可用；起始额度85%先交付数据片。下一页面接入及真实验收，推荐Sol高推理，无新门槛/commit/push。[中文](m2_saved_mechanisms.zh.md) · [English](m2_saved_mechanisms.en.md) · [真实准入](../reports/m2_saved_mechanisms_admission_20261026_v0.1.0/admission.json)。
+最新G1完成：新增D/E/F只读数据读取模块，352来源/39登记文件实际准入，三线各4残差6上能级，仅811有供体6/分解7。8测试8.51秒、两文件Ruff/format和一模块mypy通过，拒绝源/输出/manifest漂移及身份错配；0新计算/拟合，冻结旧模块/服务未改。G2页面/路由、G3HTTP/浏览器未实施，不能声称界面已可用；起始额度85%先交付数据片。下一页面接入及真实验收，推荐Sol高推理，无新门槛/commit/push。[中文](m2/m2_saved_mechanisms.zh.md) · [English](m2/m2_saved_mechanisms.en.md) · [真实准入](../reports/m2_saved_mechanisms_admission_20261026_v0.1.0/admission.json)。
 
-LatestG1complete:new D/E/F read-only reader,352sources/39registeredfiles/threechains admitted.Each line4residual6upper rows,only811donor6/change7.8tests8.51s,two-file Ruff/format,one-module mypy pass;drift/identity mismatches rejected.Zero calculations/fits,old code/services intact.G2pages/routes,G3HTTP/browser unimplemented;do not claim working UI.Initial85%quota use motivated data slice.Next UI/real acceptance,Solhigh.No gates/commit/push.[Guide](m2_saved_mechanisms.en.md).
+LatestG1complete:new D/E/F read-only reader,352sources/39registeredfiles/threechains admitted.Each line4residual6upper rows,only811donor6/change7.8tests8.51s,two-file Ruff/format,one-module mypy pass;drift/identity mismatches rejected.Zero calculations/fits,old code/services intact.G2pages/routes,G3HTTP/browser unimplemented;do not claim working UI.Initial85%quota use motivated data slice.Next UI/real acceptance,Solhigh.No gates/commit/push.[Guide](m2/m2_saved_mechanisms.en.md).
 
-最新F1–F3完成：从三源码哈希一致的停止检查点续接，实际后处理3.703秒，216过程/42组/6供体账本/7分解，12输出338来源独立核验通过。供体流入基态与光学级联共同主导，流出主要4s混合（64.57%–79.15%）；2.5eV政策对照主通道率+0.244%、供体−28.282%、流量−28.108%，分解保留相反分量，不作因果结论。旧24测试/静态通过源码哈希承接，本轮未重复；新核验与两PNG检查完成，0新积分/CR/传播/拟合。A/C/D/E未改，F完成。下一建议D/E/F只读页面接入，尚未实施，推荐Sol中高推理，无新门槛/commit/push。[中文](m2_donor_budget.zh.md) · [English](m2_donor_budget.en.md) · [核验](../reports/m2_donor_budget_verification_20261026_v0.1.0/verification.json)。以下F暂停记录为历史。
+最新F1–F3完成：从三源码哈希一致的停止检查点续接，实际后处理3.703秒，216过程/42组/6供体账本/7分解，12输出338来源独立核验通过。供体流入基态与光学级联共同主导，流出主要4s混合（64.57%–79.15%）；2.5eV政策对照主通道率+0.244%、供体−28.282%、流量−28.108%，分解保留相反分量，不作因果结论。旧24测试/静态通过源码哈希承接，本轮未重复；新核验与两PNG检查完成，0新积分/CR/传播/拟合。A/C/D/E未改，F完成。下一建议D/E/F只读页面接入，尚未实施，推荐Sol中高推理，无新门槛/commit/push。[中文](m2/m2_donor_budget.zh.md) · [English](m2/m2_donor_budget.en.md) · [核验](../reports/m2_donor_budget_verification_20261026_v0.1.0/verification.json)。以下F暂停记录为历史。
 
-LatestF1–F3complete: resumed after three matching checkpoint hashes;formal postprocess3.703s,216processes/42groups/sixbudgets/sevenchanges,12outputs338sources independently pass.Ground/cascade feeding and4s mixing outflow64.57–79.15%;at2.5eV policy change linkrate+0.244%,donor−28.282%,flux−28.108%,opposing components retained without causal claims.Prior24tests/static carried by hashes,not rerun;new verification/twoPNG inspection complete,zero newintegrals/CR/forwards/fits.A/C/D/Eintact,Fcomplete.Next proposal:D/E/F read-only UI,not implemented;Solmedium-high.No gates/commit/push.[Guide](m2_donor_budget.en.md).Earlier Fstop below is historical.
+LatestF1–F3complete: resumed after three matching checkpoint hashes;formal postprocess3.703s,216processes/42groups/sixbudgets/sevenchanges,12outputs338sources independently pass.Ground/cascade feeding and4s mixing outflow64.57–79.15%;at2.5eV policy change linkrate+0.244%,donor−28.282%,flux−28.108%,opposing components retained without causal claims.Prior24tests/static carried by hashes,not rerun;new verification/twoPNG inspection complete,zero newintegrals/CR/forwards/fits.A/C/D/Eintact,Fcomplete.Next proposal:D/E/F read-only UI,not implemented;Solmedium-high.No gates/commit/push.[Guide](m2/m2_donor_budget.en.md).Earlier Fstop below is historical.
 
 最新F检查点：F1对称速率×布居分解及供体后处理代码已实现，24测试3.25秒/Ruff与format三文件/mypy两模块通过。正式运行前额度接口无法读取，按既有规则保存停止，无重试；余额未知而非耗尽。F2六组实际供体账本/F3七分解独立核验、图文尚未运行，0新物理计算，旧E保持。源码哈希/最后已知刷新/恢复命令见[检查点](../reports/m2_donor_budget_checkpoint_20261026_v0.1.0/checkpoint.json)。恢复先查额度再运行既有新入口，不重做E，推荐Sol高推理，无新门槛/commit/push。
 
 LatestFcheckpoint:F1symmetric rate*population split/donor workflow implemented,24tests3.25s,three-file Ruff/format,two-module mypy pass.Pre-run quota endpoint unavailable,save/stop without retry;unknown is not exhausted.F2formal sixdonor cases/F3seven-change verification and figures/guides unrun,zero newphysical calculations,Eintact.[Code-hash/reset/resume checkpoint](../reports/m2_donor_budget_checkpoint_20261026_v0.1.0/checkpoint.json).Resume quota then existing new entry,no Ereplay;Solhigh.No gates/commit/push.
 
-最新E1–E3完成：18组三4p上能级通量账本4.082秒，180过程/90分组/6矩阵，0新积分/CR/传播/拟合。811.5311nm的逐级补给约46%–56%，751.4652/750.3869nm约99%来自基态；辐射占流出≥99.9619%，限已纳入网络。物理通量未乘亮度，谱形比例单独用原a对照，与D符号一致。22测试4.06秒、静态及322来源12输出独立核验通过；原图长标签裁切另存排版修正版，未改原产物。A/C/D保持。下一建议追踪811最主要4s供体布居的来源/损失，分开供体和过程率变化，本轮未做；Sol高推理。无新门槛/commit/push。[中文](m2_upper_state_budgets.zh.md) · [English](m2_upper_state_budgets.en.md) · [核验](../reports/m2_upper_state_budgets_verification_20261026_v0.1.0/verification.json)。
+最新E1–E3完成：18组三4p上能级通量账本4.082秒，180过程/90分组/6矩阵，0新积分/CR/传播/拟合。811.5311nm的逐级补给约46%–56%，751.4652/750.3869nm约99%来自基态；辐射占流出≥99.9619%，限已纳入网络。物理通量未乘亮度，谱形比例单独用原a对照，与D符号一致。22测试4.06秒、静态及322来源12输出独立核验通过；原图长标签裁切另存排版修正版，未改原产物。A/C/D保持。下一建议追踪811最主要4s供体布居的来源/损失，分开供体和过程率变化，本轮未做；Sol高推理。无新门槛/commit/push。[中文](m2/m2_upper_state_budgets.zh.md) · [English](m2/m2_upper_state_budgets.en.md) · [核验](../reports/m2_upper_state_budgets_verification_20261026_v0.1.0/verification.json)。
 
-LatestE1–E3complete:18upper-state budgets4.082s,180process/90group/sixmatrix accounts,zero newintegrals/CR/forwards/fits.811.5311nm stepwise feeding46–56%,751.4652/750.3869nm about99%ground;included radiative outflow>=99.9619%. Flux unscaled bybrightness;separate saved-a shape ratios match D.22tests4.06s/static/independent322source12output checks pass.Original long-label clipping retained,separate readable figures saved.A/C/Dunchanged.Next proposal:dominant4s donor sources/losses and donor/rate changes,not executed;Solhigh.No gates/commit/push.[Guide](m2_upper_state_budgets.en.md).
+LatestE1–E3complete:18upper-state budgets4.082s,180process/90group/sixmatrix accounts,zero newintegrals/CR/forwards/fits.811.5311nm stepwise feeding46–56%,751.4652/750.3869nm about99%ground;included radiative outflow>=99.9619%. Flux unscaled bybrightness;separate saved-a shape ratios match D.22tests4.06s/static/independent322source12output checks pass.Original long-label clipping retained,separate readable figures saved.A/C/Dunchanged.Next proposal:dominant4s donor sources/losses and donor/rate changes,not executed;Solhigh.No gates/commit/push.[Guide](m2/m2_upper_state_budgets.en.md).
 
-最新D1–D3完成：保存谱残差后处理6.909秒，0新积分/CR/传播/噪声/物理或亮度拟合。116谱线/32768像素/72波段/94对照/8汇总，12输出306来源；38测试8.24秒、静态/独立加和与覆盖检查通过，两PNG检查。811.5311/751.4652/750.3869nm三线占线域SSE约81%–84%；750–775和800–825nm占像素域约91%–92%，两波段对相邻排序方向相反，不能据此断言物理因果或唯一恢复。C保持不变。下一建议三主导上能级的保存通量账本，无需新积分/CR，本轮未做；Sol高推理。无新门槛/commit/push。[中文](m2_residual_attribution.zh.md) · [English](m2_residual_attribution.en.md) · [核验](../reports/m2_residual_attribution_verification_20261026_v0.1.0/verification.json)。
+最新D1–D3完成：保存谱残差后处理6.909秒，0新积分/CR/传播/噪声/物理或亮度拟合。116谱线/32768像素/72波段/94对照/8汇总，12输出306来源；38测试8.24秒、静态/独立加和与覆盖检查通过，两PNG检查。811.5311/751.4652/750.3869nm三线占线域SSE约81%–84%；750–775和800–825nm占像素域约91%–92%，两波段对相邻排序方向相反，不能据此断言物理因果或唯一恢复。C保持不变。下一建议三主导上能级的保存通量账本，无需新积分/CR，本轮未做；Sol高推理。无新门槛/commit/push。[中文](m2/m2_residual_attribution.zh.md) · [English](m2/m2_residual_attribution.en.md) · [核验](../reports/m2_residual_attribution_verification_20261026_v0.1.0/verification.json)。
 
-LatestD1–D3complete:saved residual accounting6.909s,zero newintegrals/CR/forwards/noise/physical or brightnessfits.116line/32768pixel/72band/94contrast/eightsummary rows,12outputs/306sources;38tests8.24s/static/independent accounting/coverage pass,twoPNGs inspected. Three lines811.5311/751.4652/750.3869nm contribute81–84%of lineSSE;750–775/800–825nm contribute91–92%of pixelSSE but favor opposite adjacentnodes.No physical-causality/unique-recovery claim,Cunchanged.Next proposal:saved upper-state flux budgets,no newintegrals/CR,not performed;Solhigh.No gates/commit/push.[Guide](m2_residual_attribution.en.md).
+LatestD1–D3complete:saved residual accounting6.909s,zero newintegrals/CR/forwards/noise/physical or brightnessfits.116line/32768pixel/72band/94contrast/eightsummary rows,12outputs/306sources;38tests8.24s/static/independent accounting/coverage pass,twoPNGs inspected. Three lines811.5311/751.4652/750.3869nm contribute81–84%of lineSSE;750–775/800–825nm contribute91–92%of pixelSSE but favor opposite adjacentnodes.No physical-causality/unique-recovery claim,Cunchanged.Next proposal:saved upper-state flux budgets,no newintegrals/CR,not performed;Solhigh.No gates/commit/push.[Guide](m2/m2_residual_attribution.en.md).
 
-最新：C1–C3完成，已承接下列失败检查点。2.25/2.75两政策直接正演与2.5留出比较成功37.287秒；增量80平均/80激发复用/28基态复用/4CR/4传播/28解析投影，保存188系数/160诊断/56分数8排名。两次合计240平均/6CR/6传播，失败现场不改。42测试14.11秒、五文件Ruff/format、三模块mypy、25输出277来源及四组方程/56分数独立核验通过。固定亮度首位2.25，补偿首位2.75；像素残差4.1130%/4.5344%，邻近2.25仍接近，不宣称唯一恢复。双语图文及总体进度已交付；默认五Te/1080库/A/B保持。下一建议复用保存谱分解4%–5%残差的谱线/波段来源，本轮未执行；Sol高推理。无新门槛/commit/push。[中文](m2_local_temperature_nodes.zh.md) · [English](m2_local_temperature_nodes.en.md) · [核验](../reports/m2_local_nodes_verification_20261026_v0.1.0/verification.json)。
+最新：C1–C3完成，已承接下列失败检查点。2.25/2.75两政策直接正演与2.5留出比较成功37.287秒；增量80平均/80激发复用/28基态复用/4CR/4传播/28解析投影，保存188系数/160诊断/56分数8排名。两次合计240平均/6CR/6传播，失败现场不改。42测试14.11秒、五文件Ruff/format、三模块mypy、25输出277来源及四组方程/56分数独立核验通过。固定亮度首位2.25，补偿首位2.75；像素残差4.1130%/4.5344%，邻近2.25仍接近，不宣称唯一恢复。双语图文及总体进度已交付；默认五Te/1080库/A/B保持。下一建议复用保存谱分解4%–5%残差的谱线/波段来源，本轮未执行；Sol高推理。无新门槛/commit/push。[中文](m2/m2_local_temperature_nodes.zh.md) · [English](m2/m2_local_temperature_nodes.en.md) · [核验](../reports/m2_local_nodes_verification_20261026_v0.1.0/verification.json)。
 
-Latest:C1–C3complete,superseding the failure checkpoint below. Direct2.25/2.75two-policy forwards and2.5holdout completed37.287s; incremental80averages/80excitedreuses/28groundreuses/fourCR/fourforwards/28analyticprojections,188rates/160diagnostics/56scores/eight rankings. Historical total240averages/sixCR/sixforwards; failure preserved.42tests14.11s,five-file Ruff/format,three-module mypy,independent25output/277source/four-case equations/56score checks pass.Fixed first2.25,profiled2.75,pixel residual4.1130%/4.5344%; adjacent2.25remains close,no unique recovery. Bilingual figures/overall report delivered,default fiveTe/1080/A/B unchanged.Next proposal:saved branch/band residual attribution,no newscience this turn;Solhigh.No newgates/commit/push.[Guide](m2_local_temperature_nodes.en.md).
+Latest:C1–C3complete,superseding the failure checkpoint below. Direct2.25/2.75two-policy forwards and2.5holdout completed37.287s; incremental80averages/80excitedreuses/28groundreuses/fourCR/fourforwards/28analyticprojections,188rates/160diagnostics/56scores/eight rankings. Historical total240averages/sixCR/sixforwards; failure preserved.42tests14.11s,five-file Ruff/format,three-module mypy,independent25output/277source/four-case equations/56score checks pass.Fixed first2.25,profiled2.75,pixel residual4.1130%/4.5344%; adjacent2.25remains close,no unique recovery. Bilingual figures/overall report delivered,default fiveTe/1080/A/B unchanged.Next proposal:saved branch/band residual attribution,no newscience this turn;Solhigh.No newgates/commit/push.[Guide](m2/m2_local_temperature_nodes.en.md).
 
 以下C2失败等记录为历史，实际完成状态以上述最新交付及成功manifest为准。
 
@@ -532,13 +532,13 @@ C1完成/C2失败/C3未运行：新增两节点工作流与请求通过34测试/
 
 C1complete/C2failed/C3notrun:34tests/12.77s/static pass;formalv0.1.0 failed on second exclusive diagnostic CSV write.Actual160averages/28ground reuses/twoCR/twofullforwards;188rates/first80diagnostics saved.Final four-case arrays/C3 missing,no scientific acceptance.Quota93%stop,failed/source checkpoint retained.No replay.Next:fix writes/checkpoints,regression test,inspect reuse before filling missing results;Solhigh.[Checkpoint](../reports/m2_local_nodes_failure_20261026_v0.1.0/checkpoint.json).A/Bintact,no commit/push.
 
-本轮完成局部节点就绪核对与总体报告：2.25/2.75各14条精确基态fine值已保存，34逐级/6混合截面可复用；267来源通过。两节点完整库存尚未计算，默认五Te入口实际拒绝。下一C1–C3计划160新平均/4CR/4完整正演，固定ne/β，不扩默认或全参数库；本轮0科学计算、无pytest/生产改动/门槛调整/commit/push。脚本首次根路径导入失败保留，PYTHONPATH后通过。软件主链已接通，A2.5/B留出完成，当前重心为温度覆盖、数据/闭合与可辨识性；项目整体仍在推进。下一步C薄工作流和一次正式计算，推荐Sol高推理。[中文总体进度与方案](m2_local_nodes_plan_20261026.zh.md) · [English](m2_local_nodes_plan_20261026.en.md) · [审计](../reports/m2_local_nodes_readiness_20261026_v0.1.0/audit.json)。
+本轮完成局部节点就绪核对与总体报告：2.25/2.75各14条精确基态fine值已保存，34逐级/6混合截面可复用；267来源通过。两节点完整库存尚未计算，默认五Te入口实际拒绝。下一C1–C3计划160新平均/4CR/4完整正演，固定ne/β，不扩默认或全参数库；本轮0科学计算、无pytest/生产改动/门槛调整/commit/push。脚本首次根路径导入失败保留，PYTHONPATH后通过。软件主链已接通，A2.5/B留出完成，当前重心为温度覆盖、数据/闭合与可辨识性；项目整体仍在推进。下一步C薄工作流和一次正式计算，推荐Sol高推理。[中文总体进度与方案](m2/m2_local_nodes_plan_20261026.zh.md) · [English](m2/m2_local_nodes_plan_20261026.en.md) · [审计](../reports/m2_local_nodes_readiness_20261026_v0.1.0/audit.json)。
 
-Local-node readiness/overall report complete:14exact groundfine rows per2.25/2.75,34stepwise/sixmixing sources reusable,267bindings pass.Complete new nodes not calculated/default rejects.NextC1–C3:160new averages/fourCR/fourfullforwards,fixedne/betas,no default/fullgrid expansion.This slice:zeroscience,no pytest/production/gate/git changes.Initial root-import failure retained,resolved with PYTHONPATH.Software chain/A2.5/Bholdout complete;whole project continues through coverage,closure/data and recoverability.Next:thin workflow/formal nodes,Solhigh.[Plan/status](m2_local_nodes_plan_20261026.en.md).
+Local-node readiness/overall report complete:14exact groundfine rows per2.25/2.75,34stepwise/sixmixing sources reusable,267bindings pass.Complete new nodes not calculated/default rejects.NextC1–C3:160new averages/fourCR/fourfullforwards,fixedne/betas,no default/fullgrid expansion.This slice:zeroscience,no pytest/production/gate/git changes.Initial root-import failure retained,resolved with PYTHONPATH.Software chain/A2.5/Bholdout complete;whole project continues through coverage,closure/data and recoverability.Next:thin workflow/formal nodes,Solhigh.[Plan/status](m2/m2_local_nodes_plan_20261026.en.md).
 
-B1–B3完成：Te2.5保存期望对旧五节点、同ne=1e16/β=.01/.1/同政策的确定性留出比较。40分数/8排名/20解析亮度投影，4.057秒，0新平均/CR/传播/噪声/物理参数优化。固定幅度首位均2eV，补偿后均3eV；像素相对L2 zero_onset .7754→.07984、clipped_table .7738→.08834。补偿2eV仍近（.08520/.09257），不宣称唯一温度或恢复库外2.5。17测试/19.01秒、4文件Ruff/format、2源文件mypy及40分数/8排名/255来源/9输出独立核验通过，PNG已检查。旧输入/服务不改、无新门槛/commit/push。下一建议2–3eV局部直接节点扩展草案，先核对2.25/2.75来源与工作量，不自动开算；Sol高推理。[中文](m2_te2p5_holdout.zh.md) · [English](m2_te2p5_holdout.en.md) · [核验](../reports/m2_te2p5_holdout_check_20261026_v0.1.0/verification.json)。
+B1–B3完成：Te2.5保存期望对旧五节点、同ne=1e16/β=.01/.1/同政策的确定性留出比较。40分数/8排名/20解析亮度投影，4.057秒，0新平均/CR/传播/噪声/物理参数优化。固定幅度首位均2eV，补偿后均3eV；像素相对L2 zero_onset .7754→.07984、clipped_table .7738→.08834。补偿2eV仍近（.08520/.09257），不宣称唯一温度或恢复库外2.5。17测试/19.01秒、4文件Ruff/format、2源文件mypy及40分数/8排名/255来源/9输出独立核验通过，PNG已检查。旧输入/服务不改、无新门槛/commit/push。下一建议2–3eV局部直接节点扩展草案，先核对2.25/2.75来源与工作量，不自动开算；Sol高推理。[中文](m2/m2_te2p5_holdout.zh.md) · [English](m2/m2_te2p5_holdout.en.md) · [核验](../reports/m2_te2p5_holdout_check_20261026_v0.1.0/verification.json)。
 
-B1–B3 complete:deterministic savedTe2.5 holdout against five nodes at fixedne/betas/samepolicy.40scores/eight rankings/20analytic projections,4.057s,zero newrates/CR/forwards/noise/physical optimization.Fixed first2eV changes to profiled3eV,pixel relativeL2 .7754→.07984/.7738→.08834;profiled2eV remains close(.08520/.09257).No unique/recovered2.5 claim.17tests/19.01s,static checks and independent40score/eight-ranking/255source/nine-output verification passed;PNGs inspected.Frozen inputs/services intact,no newgate/commit/push.Next proposal:direct local-node extension draft between2and3eV,first inspect2.25/2.75sources/work;not started,Solhigh.[Guide](m2_te2p5_holdout.en.md).
+B1–B3 complete:deterministic savedTe2.5 holdout against five nodes at fixedne/betas/samepolicy.40scores/eight rankings/20analytic projections,4.057s,zero newrates/CR/forwards/noise/physical optimization.Fixed first2eV changes to profiled3eV,pixel relativeL2 .7754→.07984/.7738→.08834;profiled2eV remains close(.08520/.09257).No unique/recovered2.5 claim.17tests/19.01s,static checks and independent40score/eight-ranking/255source/nine-output verification passed;PNGs inspected.Frozen inputs/services intact,no newgate/commit/push.Next proposal:direct local-node extension draft between2and3eV,first inspect2.25/2.75sources/work;not started,Solhigh.[Guide](m2/m2_te2p5_holdout.en.md).
 
 以下为上轮检查点，已由上述B交付承接：
 
@@ -546,69 +546,69 @@ B1–B3已获“下一步”授权，计划为保存Te2.5谱对旧五节点的�
 
 B1–B3 authorized by the next-step request: deterministic saved Te2.5 versus five-node comparison at fixed ne/betas, separating fixed brightness and dark-subtracted brightness projection. Quota could not be read; checkpoint saved and stopped without retry. No implementation/tests/scientific calculations; A unchanged, reset time unknown. Resume with quota and matching-source/API inspection, not an A replay or new threshold. Recommend Sol high; details in the bilingual engineering audit plan.
 
-A1–A3完成：用户所选Te＝2.5 eV单节点直接正演交付，14基态精确复用、80新平均、两政策各139过程/1CR/1完整源谱及仪器，0随机噪声/拟合。成功v0.1.1耗时35.934秒；初版重复onset诊断字段失败保留，合计81平均。9测试/5.47秒、4文件Ruff/format、2源文件mypy通过；15输出/169来源及矩阵/布居/辐亮度/积分核验通过，源谱积分误差约2.22e-16，PNG查看。无新门槛/默认提升/连续Te反演；未独立重积分80条或全库/CI，34/40逐级、外给β/unreviewed边界保留。授权A已完成，下一建议2.5对旧五节点确定性留出谱形比较，未启动，推荐Sol高推理。[中文说明](m2_te2p5_forward.zh.md) · [English](m2_te2p5_forward.en.md) · [核验](../reports/m2_te2p5_verification_20261025_v0.1.0/verification.json)。不commit/push。
+A1–A3完成：用户所选Te＝2.5 eV单节点直接正演交付，14基态精确复用、80新平均、两政策各139过程/1CR/1完整源谱及仪器，0随机噪声/拟合。成功v0.1.1耗时35.934秒；初版重复onset诊断字段失败保留，合计81平均。9测试/5.47秒、4文件Ruff/format、2源文件mypy通过；15输出/169来源及矩阵/布居/辐亮度/积分核验通过，源谱积分误差约2.22e-16，PNG查看。无新门槛/默认提升/连续Te反演；未独立重积分80条或全库/CI，34/40逐级、外给β/unreviewed边界保留。授权A已完成，下一建议2.5对旧五节点确定性留出谱形比较，未启动，推荐Sol高推理。[中文说明](m2/m2_te2p5_forward.zh.md) · [English](m2/m2_te2p5_forward.en.md) · [核验](../reports/m2_te2p5_verification_20261025_v0.1.0/verification.json)。不commit/push。
 
 A1–A3 complete: human-selected direct Te2.5 forward,14 exact ground reuses/80 new averages/two139-process CR and full forwards/zero noise or fits. Successfulv0.1.1:35.934s; initial duplicate-onset serialization failure retained,total81averages. Nine tests/5.47s,four-file Ruff/format,two-source mypy passed;15outputs/169sources and saved matrix/population/radiance/integral checks passed,source integral error~2.22e-16,PNG inspected.No new gates/default promotion/continuousTe inversion.No independent80-rate reintegration/fullsuite/CI;34of40stepwise,externalbetas/unreviewed limits remain.Aauthorized scopecomplete; proposed deterministic2.5 holdout comparison notstarted,Solhigh.No commit/push.
 
-U1–U3完成：当前物理覆盖/边界与扩展草案已中英交付，含机制图/覆盖矩阵。7研究manifest/输出/298来源只读核验通过，28文档链接、22实现指纹记录，原T4/T5正式计数和31/40贴边确认。当前15态/139过程/29线，完整Te仅1/2/3/4/5；34/40逐级、指定β及闭合缺项保留。推荐A先做2.5eV单节点直接正演；14基态已有精确值，计划80逐级/混合新平均，但尚未执行。B数据/C闭合作为备选已提问待用户优先选择，不自行开算。0新物理/拟合，无pytest/全库/CI或新门槛/commit/push。[中文](m2_physics_coverage_20261025.zh.md) · [English](m2_physics_coverage_20261025.en.md) · [证据](../reports/m2_physics_coverage_20261025_v0.1.0/audit.json)。推荐Sol高推理。
+U1–U3完成：当前物理覆盖/边界与扩展草案已中英交付，含机制图/覆盖矩阵。7研究manifest/输出/298来源只读核验通过，28文档链接、22实现指纹记录，原T4/T5正式计数和31/40贴边确认。当前15态/139过程/29线，完整Te仅1/2/3/4/5；34/40逐级、指定β及闭合缺项保留。推荐A先做2.5eV单节点直接正演；14基态已有精确值，计划80逐级/混合新平均，但尚未执行。B数据/C闭合作为备选已提问待用户优先选择，不自行开算。0新物理/拟合，无pytest/全库/CI或新门槛/commit/push。[中文](m2/m2_physics_coverage_20261025.zh.md) · [English](m2/m2_physics_coverage_20261025.en.md) · [证据](../reports/m2_physics_coverage_20261025_v0.1.0/audit.json)。推荐Sol高推理。
 
 U1–U3complete:bilingual physics coverage/limits/extension draft,mechanism diagram/matrix.7saved reports/outputs/298sources pass,28links/22implementation identities recorded;originalT4/T5counts and31of40boundary cases confirmed.Current15states/139processes/29lines,onlyfivecompleteTe nodes,34/40stepwise/externalbeta/closure gaps retained.PreferredA2.5eVdirect single-node forward:14ground rows exist,planned80newexcited averages,not executed.Bdata/Cclosure pending human preference.Zero newphysics/fits,no pytest/fullsuite/CI/gates/commit/push.Sol high.
 
-T1–T3完成：新API/CLI可核验保存结果并生成新历史配置，拒绝覆盖/越界/来源漂移。10测试/22.06秒及静态通过，真实生成2行配置由原消费者读回；313旧记录/live配置不变，0新拟合/物理/重启。现有history服务保留。[中文](m2_history_registration.zh.md) · [English](m2_history_registration.en.md) · [新配置](../configs/m2_retrieval_history_generated_20261025_v0.1.0.json) · [证据](../reports/m2_history_registration_evidence_20261025_v0.1.0/verification.json)。S阶段因额度审批未执行的文档已补齐，原浏览器增量快照误记保留并完整补证。原研究T4/T5已有正式交付，不能按旧勾选重算。下一只读物理覆盖/缺口盘点与扩展草案，推荐Sol高推理。无新门槛/commit/push；全库/CI/安装/跨平台未测。
+T1–T3完成：新API/CLI可核验保存结果并生成新历史配置，拒绝覆盖/越界/来源漂移。10测试/22.06秒及静态通过，真实生成2行配置由原消费者读回；313旧记录/live配置不变，0新拟合/物理/重启。现有history服务保留。[中文](m2/m2_history_registration.zh.md) · [English](m2/m2_history_registration.en.md) · [新配置](../configs/m2_retrieval_history_generated_20261025_v0.1.0.json) · [证据](../reports/m2_history_registration_evidence_20261025_v0.1.0/verification.json)。S阶段因额度审批未执行的文档已补齐，原浏览器增量快照误记保留并完整补证。原研究T4/T5已有正式交付，不能按旧勾选重算。下一只读物理覆盖/缺口盘点与扩展草案，推荐Sol高推理。无新门槛/commit/push；全库/CI/安装/跨平台未测。
 
-T1–T3complete:fresh verified history-config API/CLI,10tests/22.06s/static,actual2entry consumer readback,313oldrecords/liveconfig unchanged,zero fits/physics/restarts.[English](m2_history_registration.en.md).Quota-blocked Sdocs closed;incremental snapshot flag retained/corrected.OriginalresearchT4/T5 already delivered,no stale-checkbox replay.Nextread-only physics coverage/gap review/extension proposal,Sol high.No gates/commit/push/fullsuite/CI/installed/crossplatform.
+T1–T3complete:fresh verified history-config API/CLI,10tests/22.06s/static,actual2entry consumer readback,313oldrecords/liveconfig unchanged,zero fits/physics/restarts.[English](m2/m2_history_registration.en.md).Quota-blocked Sdocs closed;incremental snapshot flag retained/corrected.OriginalresearchT4/T5 already delivered,no stale-checkbox replay.Nextread-only physics coverage/gap review/extension proposal,Sol high.No gates/commit/push/fullsuite/CI/installed/crossplatform.
 
-S1–S3交付：保存检索只读历史可在新进程重开两份旧结果，0新增模拟/检索/拟合。10测试/23.35秒、静态、7页面/20下载/403/405/409、313保护记录通过。旧R正常停止，history exec31335保留。[中文历史](http://127.0.0.1:8770/history/index.zh.html) · [中英说明](m2_retrieval_history.zh.md) · [HTTP](../reports/m2_history_platform_evidence_20261025_v0.1.0/http.json)。原浏览器中文字段从增量快照误记false，完整快照已补证；旧记录保留。上轮文档写入额度审批失败未执行，本轮恢复后收尾。启动193.380秒/加载延迟保留，全库/CI/安装/移动端/控制台未测。下一T登记配置生成命令；推荐Sol中等推理，无新门槛/commit/push。
+S1–S3交付：保存检索只读历史可在新进程重开两份旧结果，0新增模拟/检索/拟合。10测试/23.35秒、静态、7页面/20下载/403/405/409、313保护记录通过。旧R正常停止，history exec31335保留。[中文历史](http://127.0.0.1:8770/history/index.zh.html) · [中英说明](m2/m2_retrieval_history.zh.md) · [HTTP](../reports/m2_history_platform_evidence_20261025_v0.1.0/http.json)。原浏览器中文字段从增量快照误记false，完整快照已补证；旧记录保留。上轮文档写入额度审批失败未执行，本轮恢复后收尾。启动193.380秒/加载延迟保留，全库/CI/安装/移动端/控制台未测。下一T登记配置生成命令；推荐Sol中等推理，无新门槛/commit/push。
 
 S1–S3delivered:two saved results reopened/zero newjobs orfits.10tests/23.35s/static/7pages20downloads403405409/313records pass.OldRnormalstop,history exec31335retained.Chinese incremental-snapshot flag corrected with full evidence,original retained.Prior quota review prevented documentation write;now closed.Startup193.380s/latency remains,fullsuite/CI/installed/mobile/console notrun.NextTfresh registry generator,Sol medium,no gates/commit/push.
 
-R1–R3完成：已完成模拟→页面异步检索→温度/参数/残差/下载的应用闭环可用。真实验收发现并以两行JS修正任务标签停留排队，旧源码和首结果保留；修正版v0.1.1/exec11684运行。[中文页面](http://127.0.0.1:8770/retrieval/index.zh.html)。首/修正版各1检索6.247/5.457秒，共2160拟合，0新正演/CR/噪声；Te3eV/SSE252.2343112，ne/β非唯一恢复。修正后13测试/20.41秒和静态通过（此前45测试不重复累计）；真实中英/图/自动标签、10HTTP下载、403/405/409与299保护记录核验通过。旧H/首R正常停止，当前服务保留；启动约141秒，全库/CI/安装/移动端/控制台未测。[中文说明](m2_retrieval_platform.zh.md) · [English](m2_retrieval_platform.en.md) · [HTTP](../reports/m2_retrieval_platform_evidence_20261025_v0.1.0/http.corrected.json)。下一S1–S3保存检索只读历史浏览，避免重启后为查看旧结果重新拟合；推荐Sol高推理，无新门槛/commit/push。
+R1–R3完成：已完成模拟→页面异步检索→温度/参数/残差/下载的应用闭环可用。真实验收发现并以两行JS修正任务标签停留排队，旧源码和首结果保留；修正版v0.1.1/exec11684运行。[中文页面](http://127.0.0.1:8770/retrieval/index.zh.html)。首/修正版各1检索6.247/5.457秒，共2160拟合，0新正演/CR/噪声；Te3eV/SSE252.2343112，ne/β非唯一恢复。修正后13测试/20.41秒和静态通过（此前45测试不重复累计）；真实中英/图/自动标签、10HTTP下载、403/405/409与299保护记录核验通过。旧H/首R正常停止，当前服务保留；启动约141秒，全库/CI/安装/移动端/控制台未测。[中文说明](m2/m2_retrieval_platform.zh.md) · [English](m2/m2_retrieval_platform.en.md) · [HTTP](../reports/m2_retrieval_platform_evidence_20261025_v0.1.0/http.corrected.json)。下一S1–S3保存检索只读历史浏览，避免重启后为查看旧结果重新拟合；推荐Sol高推理，无新门槛/commit/push。
 
 R1–R3complete:simulation→async page retrieval→parameters/residuals/downloads.Browser-found stale task option corrected in2JS lines,original source/firstresult retained.Currentv0.1.1/exec11684running.Two versions eachone1080fit retrieval6.247/5.457s,zero newphysics/noise.TopTe3eV/SSE252.2343112,nuisance parameters not uniquely recovered.Postfix13tests/static and realbilingual/plots/autolabel,10downloads,403/405/409,299protectedrecords pass.OldH/firstRnormally stopped,currentretained.Startup~141s,fullsuite/CI/installed/mobile/console notrun.NextS1–S3read-only saved retrieval history,no fitting to reopen;recommendSol high,no newgates/commit/push.
 
-R1/R2代码与夹具HTTP完成，R3真实平台/浏览器待验：新增单任务队列、来源ID选择、中英页面/参数SSE残差下载与保护。45定向测试通过/73.03秒、mypy4模块、Ruff7文件通过并格式化；初始来源夹具布局和旧Windows提前拒绝正文问题已修正，不改生产规则。随后额度查询无法读取，按用户规则保存停止，未重试、未新算/换服务；旧H完整身份/空闲已确认仍运行。下一步先查额度后接R3，不重做Q/R1/R2。[中文](m2_retrieval_platform.zh.md) · [English](m2_retrieval_platform.en.md)。推荐Sol高推理，无新门槛/commit/push。
+R1/R2代码与夹具HTTP完成，R3真实平台/浏览器待验：新增单任务队列、来源ID选择、中英页面/参数SSE残差下载与保护。45定向测试通过/73.03秒、mypy4模块、Ruff7文件通过并格式化；初始来源夹具布局和旧Windows提前拒绝正文问题已修正，不改生产规则。随后额度查询无法读取，按用户规则保存停止，未重试、未新算/换服务；旧H完整身份/空闲已确认仍运行。下一步先查额度后接R3，不重做Q/R1/R2。[中文](m2/m2_retrieval_platform.zh.md) · [English](m2/m2_retrieval_platform.en.md)。推荐Sol高推理，无新门槛/commit/push。
 
 R1/R2implementation+fixtureHTTP complete,R3realplatform/browser pending.45tests/73.03s,mypy4modules,Ruff7files/formatting.Fixture source overlap and oldWindows pre-body rejection corrected without production changes.Quota query then unavailable;checkpoint/stop,no retry/newscience/session replacement.OldHidentity+idle confirmed,stillrunning.Nextquota then R3,noQ/R1/R2repeat.RecommendSol high,no gates/commit/push.
 
-Q1–Q3完成：保存模拟→原多曝光检索→参数/残差闭环。一次1080候选/6.231秒、366有效测量，Te首位3eV/SSE252.2343112；ne1e16/β0.01/1未恢复合成ne2e16/β0.01/0.1，明确补偿限制。18测试/11.36秒、静态、1080分数独立复算与279来源/9输出hash通过，PNG已查看；零新正演/CR/噪声，H服务未改。[中文说明](m2_demo_retrieval.zh.md) · [结果图](../reports/m2_demo_retrieval_20261025_v0.1.0/retrieval.png) · [核验](../reports/m2_demo_retrieval_evidence_20261025_v0.1.0/verification.json)。未全库/CI/安装/新页面测试。下一R1–R3接入现有模拟任务页面的异步检索与结果展示，不重跑Q；推荐Sol高推理，无新门槛/commit/push。
+Q1–Q3完成：保存模拟→原多曝光检索→参数/残差闭环。一次1080候选/6.231秒、366有效测量，Te首位3eV/SSE252.2343112；ne1e16/β0.01/1未恢复合成ne2e16/β0.01/0.1，明确补偿限制。18测试/11.36秒、静态、1080分数独立复算与279来源/9输出hash通过，PNG已查看；零新正演/CR/噪声，H服务未改。[中文说明](m2/m2_demo_retrieval.zh.md) · [结果图](../reports/m2_demo_retrieval_20261025_v0.1.0/retrieval.png) · [核验](../reports/m2_demo_retrieval_evidence_20261025_v0.1.0/verification.json)。未全库/CI/安装/新页面测试。下一R1–R3接入现有模拟任务页面的异步检索与结果展示，不重跑Q；推荐Sol高推理，无新门槛/commit/push。
 
-Q1–Q3 delivered:saved simulation→original multiexposure retrieval→parameters/residuals.1080templates/6.231s,366measurements,topTe3eV/SSE252.2343112;selectedne1e16/betas0.01/1 differ from syntheticne2e16/betas0.01/0.1.18tests/11.36s/static/exact independent1080scores and279source/9output hashes pass;PNG inspected,zero newphysics/noise,Hserver unchanged.[English guide](m2_demo_retrieval.en.md).Fullsuite/CI/installed/newUI not run.NextR1–R3:existing simulation page async retrieval/results,no repeatQ;recommendSol high,no newgates/commit/push.
+Q1–Q3 delivered:saved simulation→original multiexposure retrieval→parameters/residuals.1080templates/6.231s,366measurements,topTe3eV/SSE252.2343112;selectedne1e16/betas0.01/1 differ from syntheticne2e16/betas0.01/0.1.18tests/11.36s/static/exact independent1080scores and279source/9output hashes pass;PNG inspected,zero newphysics/noise,Hserver unchanged.[English guide](m2/m2_demo_retrieval.en.md).Fullsuite/CI/installed/newUI not run.NextR1–R3:existing simulation page async retrieval/results,no repeatQ;recommendSol high,no newgates/commit/push.
 
-当前交付H1–H3：M2保存温度排序、原始SSE/补偿剖面、已知β理想对照已接入统一页，7原图、39下载，中英同版式。298来源核验；P/K8案例与C80子集身份一致；26测试/29.86秒、静态及实际HTTP/浏览器通过，6代表下载字节一致、9原文件哈希不变、405/409/403、0新计算。隐藏webview初次挂载失败后可见视图验证成功。原G会话正常关闭，H新会话保留：[中文诊断](http://127.0.0.1:8770/inversion/index.zh.html) · [中英说明](m2_saved_inversion.zh.md) · [HTTP](../reports/m2_inversion_platform_evidence_20261025_v0.1.0/http.json)。后续Q1–Q3接入已有模拟任务→多曝光检索，先核对观测合同，再最小适配和一次保存任务闭环，不训练/重跑物理/新增门槛；按已授权主线连续推进。推荐Sol高推理，无commit/push。
+当前交付H1–H3：M2保存温度排序、原始SSE/补偿剖面、已知β理想对照已接入统一页，7原图、39下载，中英同版式。298来源核验；P/K8案例与C80子集身份一致；26测试/29.86秒、静态及实际HTTP/浏览器通过，6代表下载字节一致、9原文件哈希不变、405/409/403、0新计算。隐藏webview初次挂载失败后可见视图验证成功。原G会话正常关闭，H新会话保留：[中文诊断](http://127.0.0.1:8770/inversion/index.zh.html) · [中英说明](m2/m2_saved_inversion.zh.md) · [HTTP](../reports/m2_inversion_platform_evidence_20261025_v0.1.0/http.json)。后续Q1–Q3接入已有模拟任务→多曝光检索，先核对观测合同，再最小适配和一次保存任务闭环，不训练/重跑物理/新增门槛；按已授权主线连续推进。推荐Sol高推理，无commit/push。
 
-H1–H3delivered:savedM2rankings/rawSSE/compensation/idealbeta control integrated,bilingual7figures/39downloads.298sources,8P/KexactC80subset,26tests/29.86s/static/realHTTP/browser pass,sixdownloads byte-identical,ninefiles unchanged,405/409/403,zeroscience.Hiddenview attachment failure recovered visibly.OldGsession normally stopped,Hretained.[English guide](m2_saved_inversion.en.md).NextQ1–Q3:savedM2job→existing multiexposure retrieval,contractcheck/minimaladapter/one savedjob loop,no training/newphysicalreplay/newgate;continuous authorized mainline.RecommendSol high,no commit/push.
+H1–H3delivered:savedM2rankings/rawSSE/compensation/idealbeta control integrated,bilingual7figures/39downloads.298sources,8P/KexactC80subset,26tests/29.86s/static/realHTTP/browser pass,sixdownloads byte-identical,ninefiles unchanged,405/409/403,zeroscience.Hiddenview attachment failure recovered visibly.OldGsession normally stopped,Hretained.[English guide](m2/m2_saved_inversion.en.md).NextQ1–Q3:savedM2job→existing multiexposure retrieval,contractcheck/minimaladapter/one savedjob loop,no training/newphysicalreplay/newgate;continuous authorized mainline.RecommendSol high,no commit/push.
 
-当前交付G1–G3：五温度保存谱已接入统一平台，两幅校正图、五行数值、中英解释与11下载；原计算/图文件不改、零新正演。20测试/14.86秒、静态通过；实际HTTP/浏览器通过，两PNG/CSV/NPZ字节一致，405/409/403拒绝，6原文件哈希不变，0任务。服务保留运行：[中文对比](http://127.0.0.1:8770/comparison/index.zh.html) · [说明](m2_saved_comparison.zh.md) · [HTTP](../reports/m2_comparison_platform_evidence_20261025_v0.1.0/http.json)。夜间automation-4已去掉片段级等待，原时段/线程/ACTIVE保留；已知23:03唤醒因旧规则退出，完整历史不可读，未来触发待验证，不推断休眠。[排查](night_automation_20261025.zh.md)。下步H1–H3核对并只读展示已有M2温度排序/参数补偿诊断，继续既定主线，不待每片再授权；不新增门槛/重算/扩大旧来源兼容，推荐Sol高推理。无commit/push。
+当前交付G1–G3：五温度保存谱已接入统一平台，两幅校正图、五行数值、中英解释与11下载；原计算/图文件不改、零新正演。20测试/14.86秒、静态通过；实际HTTP/浏览器通过，两PNG/CSV/NPZ字节一致，405/409/403拒绝，6原文件哈希不变，0任务。服务保留运行：[中文对比](http://127.0.0.1:8770/comparison/index.zh.html) · [说明](m2/m2_saved_comparison.zh.md) · [HTTP](../reports/m2_comparison_platform_evidence_20261025_v0.1.0/http.json)。夜间automation-4已去掉片段级等待，原时段/线程/ACTIVE保留；已知23:03唤醒因旧规则退出，完整历史不可读，未来触发待验证，不推断休眠。[排查](notes/night_automation_20261025.zh.md)。下步H1–H3核对并只读展示已有M2温度排序/参数补偿诊断，继续既定主线，不待每片再授权；不新增门槛/重算/扩大旧来源兼容，推荐Sol高推理。无commit/push。
 
-G1–G3 delivered:saved five-temperature comparison integrated,two corrected figures,five-row table,bilingual explanations/11downloads.No frozen edits/newforwards.20tests/14.86s/static/actualHTTP/browser pass,twoPNG/CSV/NPZbyte identity,405/409/403,six historical hashes unchanged,zerojobs.Service retained.[English guide](m2_saved_comparison.en.md).Automation-4 slice-wait removed,night schedule/thread/ACTIVE retained.Known23:03wake stopped under old rule,full history unreadable/futuretrigger unverified,no sleep inference.[Review](night_automation_20261025.en.md).NextH1–H3:check/present savedM2rankings/compensation diagnoses,continue agreed mainline without per-slice reauthorization.No new gates/recomputation/legacy expansion;recommendSol high.No commit/push.
+G1–G3 delivered:saved five-temperature comparison integrated,two corrected figures,five-row table,bilingual explanations/11downloads.No frozen edits/newforwards.20tests/14.86s/static/actualHTTP/browser pass,twoPNG/CSV/NPZbyte identity,405/409/403,six historical hashes unchanged,zerojobs.Service retained.[English guide](m2/m2_saved_comparison.en.md).Automation-4 slice-wait removed,night schedule/thread/ACTIVE retained.Known23:03wake stopped under old rule,full history unreadable/futuretrigger unverified,no sleep inference.[Review](notes/night_automation_20261025.en.md).NextH1–H3:check/present savedM2rankings/compensation diagnoses,continue agreed mainline without per-slice reauthorization.No new gates/recomputation/legacy expansion;recommendSol high.No commit/push.
 
-最新切片PERF1–PERF3完成：新并行核验入口保留原逐记录完整检查，无缓存，旧冻结代码/清单不改。957来源函数计时5.83→2.11秒；实际HTTP状态18.47→11.07、归档6.07→4.37、诊断下载12.02→9.91秒，M2目录13.73→14.67秒未改善。单轮缓存/负载未控制，不宣称全面加速。23测试/25.96秒及静态通过，实际三端口运行、403/409/下载一致、正常停止退出0/端口释放、0新任务。4旧条目仍blocked。下一步建议把已有五温度对比接入统一页面，不重算，未开始；推荐Sol中高推理。[中英说明](m2_parallel_source_checks.zh.md) · [HTTP](../reports/m2_parallel_platform_evidence_20261024_v0.1.0/http.json) · [停止](../reports/m2_parallel_platform_evidence_20261024_v0.1.0/shutdown.json)。无commit/push。
+最新切片PERF1–PERF3完成：新并行核验入口保留原逐记录完整检查，无缓存，旧冻结代码/清单不改。957来源函数计时5.83→2.11秒；实际HTTP状态18.47→11.07、归档6.07→4.37、诊断下载12.02→9.91秒，M2目录13.73→14.67秒未改善。单轮缓存/负载未控制，不宣称全面加速。23测试/25.96秒及静态通过，实际三端口运行、403/409/下载一致、正常停止退出0/端口释放、0新任务。4旧条目仍blocked。下一步建议把已有五温度对比接入统一页面，不重算，未开始；推荐Sol中高推理。[中英说明](m2/m2_parallel_source_checks.zh.md) · [HTTP](../reports/m2_parallel_platform_evidence_20261024_v0.1.0/http.json) · [停止](../reports/m2_parallel_platform_evidence_20261024_v0.1.0/shutdown.json)。无commit/push。
 
-Latest PERF1–PERF3 complete:new parallel entry retains original full per-record checks,no cache/frozen edits.Checker5.83→2.11s;HTTP metadata18.47→11.07,archive6.07→4.37,download12.02→9.91s;M2catalog13.73→14.67s,no improvement.Single-run uncontrolled cache/load,no universal speedup.23tests/25.96s/static passed.Real3ports,403/409/byte-identical download,normalstop/exit0/portsreleased,zeroscience.4legacy entries remain blocked.Next proposal:saved five-temperature comparison in unified page,not started;recommendSol medium-high.[English](m2_parallel_source_checks.en.md).No commit/push.
+Latest PERF1–PERF3 complete:new parallel entry retains original full per-record checks,no cache/frozen edits.Checker5.83→2.11s;HTTP metadata18.47→11.07,archive6.07→4.37,download12.02→9.91s;M2catalog13.73→14.67s,no improvement.Single-run uncontrolled cache/load,no universal speedup.23tests/25.96s/static passed.Real3ports,403/409/byte-identical download,normalstop/exit0/portsreleased,zeroscience.4legacy entries remain blocked.Next proposal:saved five-temperature comparison in unified page,not started;recommendSol medium-high.[English](m2/m2_parallel_source_checks.en.md).No commit/push.
 
-当前交付：F2b及F1–F3统一平台接入完成。用户在草案后要求继续，已落地限定F2b-G1；新脚本Start-ArSpecTwin-M2-Unified.ps1使用独立兼容清单，原CLI SHA及旧清单保持。23测试/34.74秒，Ruff/格式、mypy3模块、启动器语法通过；实际三端口启动，浏览器首页/M2中英就绪，历史CSV字节一致；错误来源403/非法Te409，0新任务，975绑定独立核验。停止200、退出0、stopped及三端口释放。首HTTP验证脚本字段误读已保留失败并由接续脚本完成剩余检查。归档14项：10登记通过、4保持blocked；接口约6–18秒，性能未优化。未运行全库/CI/安装/新物理任务/所有M1写流程，无commit/push。[中文说明](m2_archive_compatibility.zh.md) · [English](m2_archive_compatibility.en.md) · [HTTP](../reports/m2_unified_platform_evidence_20261024_v0.1.0/http.json) · [停止](../reports/m2_unified_platform_evidence_20261024_v0.1.0/shutdown.json)。下一步建议缩短重复核验开销，保留内容校验；未扩大4旧条目兼容范围，推荐Sol高推理。
+当前交付：F2b及F1–F3统一平台接入完成。用户在草案后要求继续，已落地限定F2b-G1；新脚本Start-ArSpecTwin-M2-Unified.ps1使用独立兼容清单，原CLI SHA及旧清单保持。23测试/34.74秒，Ruff/格式、mypy3模块、启动器语法通过；实际三端口启动，浏览器首页/M2中英就绪，历史CSV字节一致；错误来源403/非法Te409，0新任务，975绑定独立核验。停止200、退出0、stopped及三端口释放。首HTTP验证脚本字段误读已保留失败并由接续脚本完成剩余检查。归档14项：10登记通过、4保持blocked；接口约6–18秒，性能未优化。未运行全库/CI/安装/新物理任务/所有M1写流程，无commit/push。[中文说明](m2/m2_archive_compatibility.zh.md) · [English](m2/m2_archive_compatibility.en.md) · [HTTP](../reports/m2_unified_platform_evidence_20261024_v0.1.0/http.json) · [停止](../reports/m2_unified_platform_evidence_20261024_v0.1.0/shutdown.json)。下一步建议缩短重复核验开销，保留内容校验；未扩大4旧条目兼容范围，推荐Sol高推理。
 
-Current delivery:F2b and F1–F3 unified entry complete under approved continuation of scopedF2b-G1.New Start-ArSpecTwin-M2-Unified.ps1 uses independent inventory with originalCLI SHA/old manifests retained.23tests/34.74s,Ruff/format,mypy3modules,launcher syntax passed.Real3ports,bilingual home/M2-ready browser,byte-identical historicalCSV,badOrigin403/invalidTe409,zerojobs,975bindings independently verified.Normalstop200,exit0,stopped/ports released.Initial HTTP script field error retained;continuation completed remaining checks.Archive14:10registered/4blocked;endpoints6–18s,performance not optimized.No fullsuite/CI/install/newscience/allM1writes,no commit/push.Next proposal:reduce repeated-check overhead while preserving content checks;no expanded legacy compatibility.RecommendSol high.[Guide](m2_archive_compatibility.en.md).
+Current delivery:F2b and F1–F3 unified entry complete under approved continuation of scopedF2b-G1.New Start-ArSpecTwin-M2-Unified.ps1 uses independent inventory with originalCLI SHA/old manifests retained.23tests/34.74s,Ruff/format,mypy3modules,launcher syntax passed.Real3ports,bilingual home/M2-ready browser,byte-identical historicalCSV,badOrigin403/invalidTe409,zerojobs,975bindings independently verified.Normalstop200,exit0,stopped/ports released.Initial HTTP script field error retained;continuation completed remaining checks.Archive14:10registered/4blocked;endpoints6–18s,performance not optimized.No fullsuite/CI/install/newscience/allM1writes,no commit/push.Next proposal:reduce repeated-check overhead while preserving content checks;no expanded legacy compatibility.RecommendSol high.[Guide](m2/m2_archive_compatibility.en.md).
 
-最新F2b来源核验：额度恢复后完成两前置清单1307条来源记录、33输出核验，唯一漂移为历史CLI；找到原SHA逐字节一致的旧版并保存独立快照。审计脚本、独立重核、原入口拒绝漂移及重复运行拒绝覆盖均完成；未改运行代码/旧清单/校验，未重算或启动统一平台。F2b仍未完成；[来源位置兼容准入草案F2b-G1](m2_archive_compatibility_draft.zh.md)待用户确认后实施。下一步兼容清单/定向测试/统一接入；推荐Sol高推理。[证据](../reports/m2_archive_provenance_audit_20261024_v0.1.0/verification.json)。
+最新F2b来源核验：额度恢复后完成两前置清单1307条来源记录、33输出核验，唯一漂移为历史CLI；找到原SHA逐字节一致的旧版并保存独立快照。审计脚本、独立重核、原入口拒绝漂移及重复运行拒绝覆盖均完成；未改运行代码/旧清单/校验，未重算或启动统一平台。F2b仍未完成；[来源位置兼容准入草案F2b-G1](m2/m2_archive_compatibility_draft.zh.md)待用户确认后实施。下一步兼容清单/定向测试/统一接入；推荐Sol高推理。[证据](../reports/m2_archive_provenance_audit_20261024_v0.1.0/verification.json)。
 
-Latest F2b audit:quota restored;1307source occurrences and33outputs checked in two prerequisites.Only historicalCLI drift;an exact old-SHA copy is retained independently.Audit,independent checks,original admission rejection and no-overwrite rejection completed.No runtime/old-manifest/gate changes,science or unified startup.F2b incomplete;[source-location admission draftF2b-G1](m2_archive_compatibility_draft.en.md) awaits approval.Next:compatibility manifest/focused tests/unified integration;recommendSol high.[Evidence](../reports/m2_archive_provenance_audit_20261024_v0.1.0/verification.json).
+Latest F2b audit:quota restored;1307source occurrences and33outputs checked in two prerequisites.Only historicalCLI drift;an exact old-SHA copy is retained independently.Audit,independent checks,original admission rejection and no-overwrite rejection completed.No runtime/old-manifest/gate changes,science or unified startup.F2b incomplete;[source-location admission draftF2b-G1](m2/m2_archive_compatibility_draft.en.md) awaits approval.Next:compatibility manifest/focused tests/unified integration;recommendSol high.[Evidence](../reports/m2_archive_provenance_audit_20261024_v0.1.0/verification.json).
 
 续接检查点：本轮5小时额度已用95%，完成来源迁移入口的只读核对后停止；F2b仍未完成，代码及旧清单不改，未运行迁移/模拟/新测试。现有context identity仍声明旧新关系not_proven，不能直接用于替换旧CLI绑定。预计2026-10-24北京时间17:16:01额度刷新；自动续跑仍遵守23:00–08:00窗口。下一步核对历史CLI快照及全部漂移项，再确定兼容方案；推荐Sol高推理。[检查点](../tasks/engineering_audit_20261023.md)。
 
 Continuation checkpoint:5h quota95%used; stopped after read-only migration-entry inspection.F2b incomplete,no code/old-manifest edits or migration/simulation/new tests.Context identity still says legacy relation not_proven.Reset expected2026-10-24 17:16:01Asia/Shanghai;automatic continuation remains23:00–08:00.Next:historicalCLI snapshot/all-drift inspection before compatibility implementation;recommendSol high.[Checkpoint](../tasks/engineering_audit_20261023.en.md).
 
-M2页面F1/F2a/F3完成：新增严格参数表单、单任务子进程队列、状态、实际谱图及11文件下载，独立8780入口已启动。浏览器实际提交Te3 eV、ne2e16、0.02/0.2 s，9.264秒完成1 CR/完整传播、2噪声帧，峰值834/8343且无饱和。27测试、Ruff/格式、mypy4新增模块、PowerShell语法与实际282来源/11下载核验通过。原统一归档模式F2b受历史cli.py来源hash绑定阻断；未改旧清单或放宽校验，当前不能宣称统一联动可用。[中文启动说明](m2_platform.zh.md) · [English](m2_platform.en.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步限定核对历史CLI绑定及版本化迁移再完成F2b，不重算旧科研结果；推荐Sol高推理。未commit/push。
+M2页面F1/F2a/F3完成：新增严格参数表单、单任务子进程队列、状态、实际谱图及11文件下载，独立8780入口已启动。浏览器实际提交Te3 eV、ne2e16、0.02/0.2 s，9.264秒完成1 CR/完整传播、2噪声帧，峰值834/8343且无饱和。27测试、Ruff/格式、mypy4新增模块、PowerShell语法与实际282来源/11下载核验通过。原统一归档模式F2b受历史cli.py来源hash绑定阻断；未改旧清单或放宽校验，当前不能宣称统一联动可用。[中文启动说明](m2/m2_platform.zh.md) · [English](m2/m2_platform.en.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步限定核对历史CLI绑定及版本化迁移再完成F2b，不重算旧科研结果；推荐Sol高推理。未commit/push。
 
-M2 page F1/F2a/F3 complete: strict form,single-job subprocess queue,status,actual figure and11downloads; standalone8780active. Browser-submittedTe3eV,ne2e16,0.02/0.2s completed9.264s,1CR/full forward,2noisy frames,peaks834/8343,no saturation.27tests,Ruff/format,mypy4new modules,PowerShell syntax and actual282source/11download checks pass. Unified archive F2b remains blocked by historical cli.py source hash; no old-manifest edits or relaxed checks. [Guide](m2_platform.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md).Next:narrow historical-binding/versioned migration inspection to finishF2b without old scientific recomputation;recommendSol high.No commit/push.
+M2 page F1/F2a/F3 complete: strict form,single-job subprocess queue,status,actual figure and11downloads; standalone8780active. Browser-submittedTe3eV,ne2e16,0.02/0.2s completed9.264s,1CR/full forward,2noisy frames,peaks834/8343,no saturation.27tests,Ruff/format,mypy4new modules,PowerShell syntax and actual282source/11download checks pass. Unified archive F2b remains blocked by historical cli.py source hash; no old-manifest edits or relaxed checks. [Guide](m2/m2_platform.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md).Next:narrow historical-binding/versioned migration inspection to finishF2b without old scientific recomputation;recommendSol high.No commit/push.
 
-固定ne/β的Te=1–5 eV谱形演示E1–E3完成：48.652秒，4新CR/完整正演/噪声帧，复用原3 eV、0.1 s帧。五温度峰值0.127/137.82/2056.05/9127.59/23554.59 counts，均无饱和；811.5311/750.3869 nm线强比1.055→3.071，归一化后仍有相对线强变化。41测试、Ruff/格式、mypy323源及279来源/56输出独立核验通过。原log自动显示范围过宽，冻结原图保留，另导出明确上下界展示及29线占比热图，无正演重算。[中文说明与图](m2_temperature_demo_comparison.zh.md) · [英文](m2_temperature_demo_comparison.en.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步检查现有模拟页面/任务接口并接入M2配置、状态及预览；推荐Sol中高推理，无新门槛或commit/push。
+固定ne/β的Te=1–5 eV谱形演示E1–E3完成：48.652秒，4新CR/完整正演/噪声帧，复用原3 eV、0.1 s帧。五温度峰值0.127/137.82/2056.05/9127.59/23554.59 counts，均无饱和；811.5311/750.3869 nm线强比1.055→3.071，归一化后仍有相对线强变化。41测试、Ruff/格式、mypy323源及279来源/56输出独立核验通过。原log自动显示范围过宽，冻结原图保留，另导出明确上下界展示及29线占比热图，无正演重算。[中文说明与图](m2/m2_temperature_demo_comparison.zh.md) · [英文](m2/m2_temperature_demo_comparison.en.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步检查现有模拟页面/任务接口并接入M2配置、状态及预览；推荐Sol中高推理，无新门槛或commit/push。
 
-Fixed-ne/beta Te1–5eV demonstration E1–E3 completed:48.652s,4newCR/full forwards/noisy frames, existing3eV0.1s frame reused. Peaks0.127/137.82/2056.05/9127.59/23554.59counts, no saturation;811.5311/750.3869nm ratio1.055→3.071 shows relative-line changes after normalization.41tests,Ruff/format,mypy323sources and independent279source/56output checks pass. Original automatic log range too broad; preserve frozen figure and derive explicit-limit display/line-fraction heatmap without rerunning forwards. [Guide/figures](m2_temperature_demo_comparison.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md). Next: inspect platform simulation page/job interfaces and connect M2 config/status/preview;recommendSol medium-high.No new gates or commit/push.
+Fixed-ne/beta Te1–5eV demonstration E1–E3 completed:48.652s,4newCR/full forwards/noisy frames, existing3eV0.1s frame reused. Peaks0.127/137.82/2056.05/9127.59/23554.59counts, no saturation;811.5311/750.3869nm ratio1.055→3.071 shows relative-line changes after normalization.41tests,Ruff/format,mypy323sources and independent279source/56output checks pass. Original automatic log range too broad; preserve frozen figure and derive explicit-limit display/line-fraction heatmap without rerunning forwards. [Guide/figures](m2/m2_temperature_demo_comparison.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md). Next: inspect platform simulation page/job interfaces and connect M2 config/status/preview;recommendSol medium-high.No new gates or commit/push.
 
-可配置模拟演示D1–D3已完成：JSON可设置已有Te节点、连续ne/β、曝光和种子，独立命令保存15态、29线、本征谱及8192像素全部期望/ADC帧。默认3 eV运行9.472秒，1次CR/完整正演及3噪声帧；0.01/0.1/1 s峰值约206/2056/20560 counts，均无饱和。23测试、Ruff/格式、mypy323源和独立266来源/10输出核验通过；图已目视核对，未重复剖面或完整正演。[中文说明](m2_simulation_demo.zh.md) · [图与结果](../reports/m2_simulation_demo_20261024_v0.1.0/results.zh.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步同一入口的Te=1–5 eV固定ne/β并列谱形演示；推荐Sol中高推理。未新增门槛、未commit/push。
+可配置模拟演示D1–D3已完成：JSON可设置已有Te节点、连续ne/β、曝光和种子，独立命令保存15态、29线、本征谱及8192像素全部期望/ADC帧。默认3 eV运行9.472秒，1次CR/完整正演及3噪声帧；0.01/0.1/1 s峰值约206/2056/20560 counts，均无饱和。23测试、Ruff/格式、mypy323源和独立266来源/10输出核验通过；图已目视核对，未重复剖面或完整正演。[中文说明](m2/m2_simulation_demo.zh.md) · [图与结果](../reports/m2_simulation_demo_20261024_v0.1.0/results.zh.md) · [证据](../tasks/engineering_audit_20261023.md)。下一步同一入口的Te=1–5 eV固定ne/β并列谱形演示；推荐Sol中高推理。未新增门槛、未commit/push。
 
-Configurable simulation demo D1–D3 completed: JSON controls existing Te nodes, continuous ne/beta, exposures and seed; independent command saves15states/29lines/intrinsic spectra/all8192pixel mean/ADC frames. Default3eV run9.472s,1CR/1full forward/3noisy frames;0.01/0.1/1s peaks206/2056/20560counts, no saturation.23tests,Ruff/format,mypy323sources and independent266source/10output verification pass; PNG inspected without repeating profiles/full forward. [English guide](m2_simulation_demo.en.md) · [results](../reports/m2_simulation_demo_20261024_v0.1.0/results.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md). Next: fixed-ne/beta Te1–5eV spectrum comparison through the same entry; recommend Sol medium-high. No new gates or commit/push.
+Configurable simulation demo D1–D3 completed: JSON controls existing Te nodes, continuous ne/beta, exposures and seed; independent command saves15states/29lines/intrinsic spectra/all8192pixel mean/ADC frames. Default3eV run9.472s,1CR/1full forward/3noisy frames;0.01/0.1/1s peaks206/2056/20560counts, no saturation.23tests,Ruff/format,mypy323sources and independent266source/10output verification pass; PNG inspected without repeating profiles/full forward. [English guide](m2/m2_simulation_demo.en.md) · [results](../reports/m2_simulation_demo_20261024_v0.1.0/results.en.md) · [evidence](../tasks/engineering_audit_20261023.en.md). Next: fixed-ne/beta Te1–5eV spectrum comparison through the same entry; recommend Sol medium-high. No new gates or commit/push.
 
 低Te曝光设计L1–L3已完成，本轮补齐上轮被额度审批阻止的日志：12设计/18期望帧/456评分，7.356秒，无新CR或噪声。弱谱1.01→101 s名义峰值SNR0.319→8.927且无饱和；亮谱单帧窗口179→134，短帧联合保留183，但信息不随曝光单调增。22测试、静态及300来源/15输出独立核验通过。[中文](../reports/m2_density_exposure_design_20261024_v0.1.1/results.zh.md) · [English](../reports/m2_density_exposure_design_20261024_v0.1.1/results.en.md)。当前转入JSON配置驱动的独立模拟演示D1–D3；不重跑曝光/剖面分析，不改默认入口。
 
@@ -678,8 +678,8 @@ pixel/summary/branch sidecar 绑定
 source pin及重签输出哈希后的数值篡改拒绝，父目录指纹不变。R2保存产物重放和当前wheel安装态定向回归
 均完成；全库和跨平台仍未验证。T4/T5、G1–G3不变。
 第171–173步完成只读差异定位：protocol来源绑定当前匹配，历史字节副本未找到；旧计划证明此前cross-batch计划通过，
-安装快照的实现版本均一致，但无创建时四项来源快照，context ID漂移根因仍未闭合。未改冻结数据。详情见[执行日志第173步](execution_log.zh.md)及
-[报告](engineering_environment_20261023.zh.md)。
+安装快照的实现版本均一致，但无创建时四项来源快照，context ID漂移根因仍未闭合。未改冻结数据。详情见[执行日志第173步](notes/execution_log.zh.md)及
+[报告](notes/engineering_environment_20261023.zh.md)。
 
 ## Isolated development environment / 隔离开发环境与安装边界
 
@@ -694,8 +694,8 @@ wheel构建及mypy313源通过。原数值库不升级，无生产Python源码�
 分开保存，不用editable通过替代安装版验收。313个wheel/最初安装源码字节匹配，
 355历史保护及T3六个交付哈希不变；旧环境的pip check仍失败，未伪称原环境修复。
 
-[中文说明](engineering_environment_20261023.zh.md) /
-[English](engineering_environment_20261023.en.md) /
+[中文说明](notes/engineering_environment_20261023.zh.md) /
+[English](notes/engineering_environment_20261023.en.md) /
 [机器证据](../reports/engineering_environment_20261023_v0.1.0/execution-receipt.json)。
 
 R1环境/构建子项完成，安装运行子项未完成，R2重放未实现；下一片先版本化修复
@@ -724,8 +724,8 @@ Git仍0提交/0跟踪文件；没有安装、删除、自动commit/push或远程
 进度仍为T1/T2/T3完成、T4/T5未执行，不以本次维护计作新增模拟成果。G1 lint/
 档案分层、G2测试分层、G3运行指纹均仅草案，待确认，未调整既有门槛。
 
-[中文审计](engineering_audit_20261023.zh.md) /
-[English audit](engineering_audit_20261023.en.md) /
+[中文审计](notes/engineering_audit_20261023.zh.md) /
+[English audit](notes/engineering_audit_20261023.en.md) /
 [独立整改计划](../tasks/engineering_audit_20261023.md) /
 [执行凭据](../reports/engineering_audit_20261023_v0.1.0/execution-receipt.json)。
 
@@ -753,8 +753,8 @@ ne1e16/β1/zero_onset参考中，Te2/4的750/811线比为0.664473/0.360828；固
 不包含后加入的T3新测试；Ruff863诊断/受限目录限制保留，不降低门槛、不修无关项。
 打包和CI未运行；无commit/push。T5/D整体质量验收未完成。
 
-[中文说明与参考切片](m2_temperature_population_grid.zh.md) /
-[English](m2_temperature_population_grid.en.md) /
+[中文说明与参考切片](m2/m2_temperature_population_grid.zh.md) /
+[English](m2/m2_temperature_population_grid.en.md) /
 [线积分表](../reports/m2_temperature_populations_20261022_v0.1.0/line-integrals.csv) /
 [执行凭据](../reports/m2_temperature_populations_evidence_20261022_v0.1.0/execution-receipt.json)。
 
@@ -778,7 +778,7 @@ mismatch`，不擅改冻结来源，不用定向通过代替项目级验收；�
 
 Te2的1s2→2p2向上k两策略相差115.49%，说明保留近阈值模型对照是必要的；
 这不是实际物理误差界。所有源仍unreviewed，权利与物理缺项、既有门槛均未变。
-[中文说明](m2_temperature_rate_bundle.zh.md) / [English](m2_temperature_rate_bundle.en.md) /
+[中文说明](m2/m2_temperature_rate_bundle.zh.md) / [English](m2/m2_temperature_rate_bundle.en.md) /
 [执行凭据](../reports/m2_temperature_rates_evidence_20261022_v0.1.0/execution-receipt.json)。
 
 总体：T1/T2完成，T3/T4未执行；下一步432新CR＋29线积分，与648旧点精确合并，
@@ -810,7 +810,7 @@ Ruff/格式4文件、严格类型2源通过。一次独立审查无剩余问题�
 clipped_table/β(1e-4,1e-2)，d0.173017837。两线极近对314/520均ne1e17但Te5/3，
 β(0.1,1e-4)/(1e-4,0.1)，阈值臂不同。样本坐标与亮度log尺度全部留档，非仅汇总。
 
-[中文方法与结果](m2_multiline_confusion.zh.md) / [English](m2_multiline_confusion.en.md) /
+[中文方法与结果](m2/m2_multiline_confusion.zh.md) / [English](m2/m2_multiline_confusion.en.md) /
 [主图](../reports/m2_multiline_confusion_20261022_v0.1.0/multiline-confusion.png) /
 [执行凭据](../reports/m2_multiline_confusion_evidence_20261022_v0.1.0/execution-receipt.json)。
 
@@ -847,7 +847,7 @@ Te3/ne1e16/zero_onset，两β1→1e-6时亚稳总7.54e-5→0.0110，总线辐亮
 而非封顶虚构有限界。一次独立审查无剩余问题，显式循环重算90小网格评分一致。
 图已查看；中英说明与简明日志同步，整库第152步历史未归因失败限制不变、不重扫。
 
-[中文说明与实际结果](m2_escape_scan.zh.md) / [English](m2_escape_scan.en.md) /
+[中文说明与实际结果](m2/m2_escape_scan.zh.md) / [English](m2/m2_escape_scan.en.md) /
 [扫描图](../reports/m2_escape_scan_20261022_v0.1.0/escape-map.png) /
 [执行凭据](../reports/m2_escape_scan_evidence_20261022_v0.1.0/execution-receipt.json)。
 
@@ -887,7 +887,7 @@ ne1e16、Te3eV、zero_onset：亚稳态总份额0.000610006→0.0000753793，总
 两臂既有逐级与新混合同时采用对应阈值策略，跨臂差异不能全归因混合。近阈值
 物理准确度仍未认证。18谱累计11饱和实例/最大期望265032.72，未截断积分用于线比。
 
-[中文说明](m2_4s_mixing.zh.md) / [English](m2_4s_mixing.en.md) /
+[中文说明](m2/m2_4s_mixing.zh.md) / [English](m2/m2_4s_mixing.en.md) /
 [保存结果](../reports/m2_4s_mixing_20261022_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m2_4s_mixing_evidence_20261022_v0.1.0/execution-receipt.json)。
 
@@ -926,7 +926,7 @@ Te3eV/ne1e16下，zero_onset基态份额0.8230→0.99939，亚稳态合计0.1769
 β=1/光学薄仍施加而未验证，6未接入对/态间混合/壁面淬灭/离化复合/辐射输运仍缺，
 非完整4s闭合。历史整库失败限制保留，不重扫或宣称整库通过。原代码/结果保留。
 
-[中文说明](m2_ngfsrdw_stepwise.zh.md) / [English](m2_ngfsrdw_stepwise.en.md) /
+[中文说明](m2/m2_ngfsrdw_stepwise.zh.md) / [English](m2/m2_ngfsrdw_stepwise.en.md) /
 [正式图与结果](../reports/m2_ngfsrdw_comparison_20261022_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m2_ngfsrdw_evidence_20261022_v0.1.0/execution-receipt.json)。
 
@@ -960,8 +960,8 @@ populations,not an actualAr prediction.101scoped tests(47new)passed12.73s,Ruff/f
 共振4s→4p；INPTDAT261过程数据是Boltzmann平均电子能量轴，不能改名为Te。
 未取得已验证逐通道数值，未下载原始数据或突破访问限制，没有生成新的物理谱。
 
-[中文接口与来源](m2_stepwise_interface.zh.md) /
-[English interface and evidence](m2_stepwise_interface.en.md) /
+[中文接口与来源](m2/m2_stepwise_interface.zh.md) /
+[English interface and evidence](m2/m2_stepwise_interface.en.md) /
 [保存清单](../reports/m2_stepwise_input_audit_20261021_v0.2.0/results.zh.md) /
 [执行凭据](../reports/m2_stepwise_input_evidence_20261021_v0.1.0/execution-receipt.json)。
 
@@ -996,8 +996,8 @@ Te5eV亚稳态合计仍约0.586，完整4s闭合继续false，旧E/N/有效回�
 重建9矩阵逐元素相同、135份额/261线行一致、PNG已看；182前置保护旧哈希不变。
 整库历史两处未归因失败限制保留，不重扫整库或宣称整库通过。
 
-[中文机制与读图](m2_resonance_losses.zh.md) /
-[English mechanism and figure](m2_resonance_losses.en.md) /
+[中文机制与读图](m2/m2_resonance_losses.zh.md) /
+[English mechanism and figure](m2/m2_resonance_losses.en.md) /
 [保存结果](../reports/m2_resonance_comparison_20261021_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m2_resonance_comparison_evidence_20261021_v0.1.0/execution-receipt.json)。
 
@@ -1027,8 +1027,8 @@ All15NPZ fields identical. Max summed/individual branch-area relative difference
 73728像素行及独立解析公式已核查、PNG已看；149项旧保护文件哈希不变。第152步
 整库两处未归因失败限制继续保留，本步未重跑或宣称整库通过。
 
-[中文模型、读图与运行](m2_population_spectra.zh.md) /
-[English model, figure and usage](m2_population_spectra.en.md) /
+[中文模型、读图与运行](m2/m2_population_spectra.zh.md) /
+[English model, figure and usage](m2/m2_population_spectra.en.md) /
 [实际谱图](../reports/m2_population_spectra_20261021_v0.2.0/spectra.png) /
 [执行凭据](../reports/m2_population_spectra_evidence_20261021_v0.1.0/execution-receipt.json)。
 
@@ -1057,8 +1057,8 @@ Fractions use total-density basis1 only,not real absolute densities or device pr
 PNG已查看。126项前置绑定旧文件哈希保持不变。第152步整库两处未归因失败限制
 保留，不重跑整库、不声称整库通过；不改既有失败相关模块。
 
-[中文物理与实现](m2_maxwellian_network.zh.md) /
-[English physics and implementation](m2_maxwellian_network.en.md) /
+[中文物理与实现](m2/m2_maxwellian_network.zh.md) /
+[English physics and implementation](m2/m2_maxwellian_network.en.md) /
 [执行凭据](../reports/m2_maxwellian_network_evidence_20261021_v0.1.0/execution-receipt.json)。
 
 总体：M1代码准备链保持，M2从k推进到可开关过程网络与受限稳态份额。本步明确
@@ -1087,8 +1087,8 @@ Puech database显示名差异，未建目录；先失败回归后仅兼容末尾
 没有完整回溯/失败节点身份，不能断言整库通过或失败归因；按进度位置选取的9项
 队列/候选筛选单独通过，不排除顺序依赖；未修改这些模块，不继续全库验证循环。
 
-[中文模型与结果](m2_electron_reference.zh.md) /
-[English model and results](m2_electron_reference.en.md) /
+[中文模型与结果](m2/m2_electron_reference.zh.md) /
+[English model and results](m2/m2_electron_reference.en.md) /
 [执行凭据](../reports/m2_electron_reference_evidence_20261021_v0.1.0/execution-receipt.json)。
 
 总体：M1代码准备版已交付，M2已有更宽辐射库及真实截面支撑的Maxwellian参考k，
@@ -1112,8 +1112,8 @@ No CR solve,new collision rate,fit,noise draw or M1 replay.
 只读检查9文件、7来源、14能级、24原跃迁与10行CSV；PNG已查看。95项运行前
 绑定旧文件运行后哈希保持不变；无独立同行评审或数据发布批准。
 
-[中文物理与结果](m2_radiative_coverage.zh.md) /
-[English methods and results](m2_radiative_coverage.en.md) /
+[中文物理与结果](m2/m2_radiative_coverage.zh.md) /
+[English methods and results](m2/m2_radiative_coverage.en.md) /
 [执行凭据](../reports/m2_radiative_coverage_evidence_20261021_v0.1.0/execution-receipt.json)。
 
 总体：M1代码准备版已收尾，M2已有合成链，本步落实真实辐射分支输入，但还未
@@ -1145,7 +1145,7 @@ objectives consistent and off-mask NaNs retained;3NPZ opens,no science replay.3P
 no redraw.51protected historical files unchanged;old sources/configs/science/migration index
 not edited. No new installer/ZIP/data publication or dependency installation.
 
-[中文交付清单](code_ready_handoff.zh.md) / [English handoff](code_ready_handoff.en.md) /
+[中文交付清单](notes/code_ready_handoff.zh.md) / [English handoff](notes/code_ready_handoff.en.md) /
 [交付索引](../reports/code_ready_handoff_20261020_v0.1.0/delivery-inventory.json) /
 [实际光谱与报告](../reports/m1_code_ready_light_20261020_v0.1.0/review/index.zh.html)。
 
@@ -1172,7 +1172,7 @@ Existing assets need not exist for new execution; configured example paths remai
 拒绝检查不写入，详细记录及历史保护清单见交付凭据。测试使用微型软件夹具，不能
 当成新物理算例。本步0科学运行/0科学图重绘/0训练/0安装，不是全库回归或发行认证。
 
-[中文操作手册](code_ready_guide.zh.md) / [English operating guide](code_ready_guide.en.md) /
+[中文操作手册](notes/code_ready_guide.zh.md) / [English operating guide](notes/code_ready_guide.en.md) /
 [执行凭据](../reports/code_ready_evidence_20261020_v0.1.0/execution-receipt.json)。
 
 总体：M1模拟与受控恢复链已具备，本步收拢常用入口和双语操作说明；仍是科研原型。
@@ -1202,8 +1202,8 @@ exactly inherited,600 nonnegative fitted radiances,150 saved starts, objectives 
 Three PNGs directly reviewed; no redraw/replay, web registration or defaults change.
 Runtime Python3.13.15/NumPy2.5.3/SciPy1.18.1/Pydantic2.13.5; old frozen outputs untouched.
 
-[中文方法与结果](m1_dual_width_recovery.zh.md) /
-[English methods and results](m1_dual_width_recovery.en.md) /
+[中文方法与结果](m1/m1_dual_width_recovery.zh.md) /
+[English methods and results](m1/m1_dual_width_recovery.en.md) /
 [执行凭据](../reports/m1_dual_width_evidence_20261020_v0.1.0/execution-receipt.json)。
 
 总体：M1模型内模拟和受控恢复链已经贯通，不是全年研究完成。下一步按路线第二项
@@ -1242,7 +1242,7 @@ Raw tails retained,not clipped.Four-phase bands are design envelopes,not confide
 及CPU数组与父阶段逐元素相同；检查打开新/父归档各1次。3PNG直接查看，未重绘。
 未登记网页、未做浏览器检查；旧源代码/科学/报告/平台入口/迁移索引不改。
 
-[中文说明](m1_pixel_sampling_scan.zh.md) / [English guide](m1_pixel_sampling_scan.en.md) /
+[中文说明](m1/m1_pixel_sampling_scan.zh.md) / [English guide](m1/m1_pixel_sampling_scan.en.md) /
 [结果与图](../reports/m1_pixel_sampling_scan_20261008_v0.1.0/results.zh.md) /
 [执行交付凭据](../reports/m1_pixel_sampling_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1279,7 +1279,7 @@ velocity sensitivity;rank2 is not evidence of precise two-width recovery.No defa
 全步工作流及这项定位总526解析/7CPU/3backend（不含小规模单元合同），不是只有
 成功运行的378/6/1；失败和未执行准备记录均保留，不在原目录重跑。
 
-[中文说明](m1_velocity_instrument_scan.zh.md) / [English guide](m1_velocity_instrument_scan.en.md) /
+[中文说明](m1/m1_velocity_instrument_scan.zh.md) / [English guide](m1/m1_velocity_instrument_scan.en.md) /
 [实际结果](../reports/m1_velocity_instrument_scan_20261008_v0.1.2/results.zh.md) /
 [交付凭据](../reports/m1_velocity_instrument_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1322,7 +1322,7 @@ all93 artifact delivery is separate HTTP evidence,not a browser-save claim.
 Start-ArSpecTwin-Research-Complete.ps1，旧五类入口保持不变。封存pending_visual_review
 创建状态不重写，后续看图凭据分开保存。默认约束和科学结论均未改变。
 
-[中文说明](m1_factorial_overview.zh.md) / [English guide](m1_factorial_overview.en.md) /
+[中文说明](m1/m1_factorial_overview.zh.md) / [English guide](m1/m1_factorial_overview.en.md) /
 [HTTP交付凭据](../reports/m1_factorial_overview_evidence_20261008_v0.1.0/execution-receipt.json) /
 [浏览器/软件记录](../reports/m1_factorial_overview_evidence_20261008_v0.1.0/browser-review.json)。
 
@@ -1366,7 +1366,7 @@ subsequent review stored separately. No browser review or platform registration 
 6代码/测试通过，初类型注解/导入在报告生成前修正；无整套测试/旧科学重跑，软件
 夹具不证明等离子体准确性。原Python位置警告保留成功退出，无安装或环境修改。
 
-[中文说明](m1_response_factorial_completion.zh.md) / [English guide](m1_response_factorial_completion.en.md) /
+[中文说明](m1/m1_response_factorial_completion.zh.md) / [English guide](m1/m1_response_factorial_completion.en.md) /
 [七组结果](../reports/m1_response_factorial_report_20261008_v0.1.0/results.zh.md) /
 [执行与看图凭据](../reports/m1_response_factorial_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1400,7 +1400,7 @@ and separate browser-review record do not claim a full visual re-review of old s
 状态pending_visual_review原样展示，后续审阅凭据分开保存。服务仅127.0.0.1、独占
 端口、同源GET，拒绝运行/写入接口。新研究总览已登记五类成果，旧任务首页未改写。
 
-[中文说明](m1_research_overview.zh.md) / [English guide](m1_research_overview.en.md) /
+[中文说明](m1/m1_research_overview.zh.md) / [English guide](m1/m1_research_overview.en.md) /
 [HTTP凭据](../reports/m1_research_overview_evidence_20261008_v0.1.0/execution-receipt.json) /
 [浏览器凭据](../reports/m1_research_overview_evidence_20261008_v0.1.0/browser-review.json)。
 
@@ -1450,7 +1450,7 @@ regeneration. Sealed creation manifest unchanged; separate review receipt. Not y
 类型注解/导入修正在报告生成前完成。Python位置警告保留成功退出，未安装、改系统、
 改冻结内核/支持域/科学门限；软件夹具不是等离子体准确性证据。
 
-[中文说明](m1_response_precision_sweep.zh.md) / [English guide](m1_response_precision_sweep.en.md) /
+[中文说明](m1/m1_response_precision_sweep.zh.md) / [English guide](m1/m1_response_precision_sweep.en.md) /
 [六组结果](../reports/m1_response_precision_report_20261008_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m1_response_precision_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1501,7 +1501,7 @@ registered on the platform homepage.
 严格检查/Ruff通过，未重复整套验证；夹具不是物理准确性证据。Python位置警告保留但
 成功退出，未安装、改系统、改冻结内核/支持域/门限。
 
-[中文说明](m1_response_center_sweep.zh.md) / [English guide](m1_response_center_sweep.en.md) /
+[中文说明](m1/m1_response_center_sweep.zh.md) / [English guide](m1/m1_response_center_sweep.en.md) /
 [四组中文结果](../reports/m1_response_center_report_20261008_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m1_response_center_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1550,7 +1550,7 @@ New report not yet registered on the platform homepage; direct offline links pro
 及Ruff通过；布局调整后报告模块单独严格检查通过。无全套重跑，夹具不作物理证据。
 旧Python位置警告保留且成功退出，无安装、系统策略调整或源内核/科学门限改写。
 
-[中文说明](m1_response_constraint_recovery.zh.md) / [English guide](m1_response_constraint_recovery.en.md) /
+[中文说明](m1/m1_response_constraint_recovery.zh.md) / [English guide](m1/m1_response_constraint_recovery.en.md) /
 [本步中文结果](../reports/m1_response_constraint_report_20261008_v0.1.1/results.zh.md) /
 [执行凭据](../reports/m1_response_constraint_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1589,7 +1589,7 @@ repaired;thatcase plus saved-onlyreport checks passes29.92s. No science/toleranc
 Strict4newcodefiles/Ruffpassed;afterlayout change reportmodule separately strictpassed.
 Tiny32pixel stubs are software-only evidence,not accuracy;no installs or systempolicy changes.
 
-[中文诊断说明](m1_source_point_diagnostics.zh.md) / [English guide](m1_source_point_diagnostics.en.md) /
+[中文诊断说明](m1/m1_source_point_diagnostics.zh.md) / [English guide](m1/m1_source_point_diagnostics.en.md) /
 [本步中文成果](../reports/m1_source_point_diagnostics_report_20261008_v0.1.1/results.zh.md) /
 [执行凭据](../reports/m1_source_point_diagnostics_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1627,7 +1627,7 @@ After strengthening full scientific-output bindings,one saved-only report contra
 not another science run. Strict4newcodefiles/Ruff passed. Tiny32pixel stubs test software contracts,
 not physical accuracy. Existing Python-location warning retained withsuccessful exits,no installs.
 
-[中文说明](m1_saved_mean_robustness.zh.md) / [English guide](m1_saved_mean_robustness.en.md) /
+[中文说明](m1/m1_saved_mean_robustness.zh.md) / [English guide](m1/m1_saved_mean_robustness.en.md) /
 [本轮中文结果](../reports/m1_saved_mean_robustness_report_20261008_v0.1.0/results.zh.md) /
 [执行凭据](../reports/m1_saved_mean_robustness_evidence_20261008_v0.1.0/execution-receipt.json)。
 
@@ -1659,7 +1659,7 @@ Finite actual GET delivery24original-byte transferspassed (18comparisonfiles+6bi
 index/oldv1.1 configprevioushashes unchanged,old58784serviceclosed without deletingfiles.
 [只读交付凭据](../reports/m1_batch_platform_evidence_20261008_v0.1.0/delivery-receipt.json)。
 
-[中文平台说明](m1_batch_platform_integration.zh.md) / [English guide](m1_batch_platform_integration.en.md)。
+[中文平台说明](m1/m1_batch_platform_integration.zh.md) / [English guide](m1/m1_batch_platform_integration.en.md)。
 总体主线：本地独立 → 单景闭环 → 有限批量实际执行 → 对照报告 → 统一平台展示已连通。
 下一步固定源点/仪器建立明确新预算的有限含噪恢复稳健性任务，报告偏差/离散度和
 模型代价差变号频率，不重跑现有三任务，不把两次噪声样本解释成置信区间。
@@ -1693,7 +1693,7 @@ fixtures;fixture repaired without changing science. Final10passed in235.34s,stri
 passed. Old2archive statepins andpreparation receipt remain unchanged;not a repeated50-file audit.
 Local Python location warning retained withsuccessful exits;no dependencies/system policy changed.
 
-[中文执行说明](m1_scenario_batch_execution.zh.md) / [English execution report](m1_scenario_batch_execution.en.md) /
+[中文执行说明](m1/m1_scenario_batch_execution.zh.md) / [English execution report](m1/m1_scenario_batch_execution.en.md) /
 [中文比较成果](../reports/m1_local_batch_comparison_20261008_v0.1.1/index.zh.html) /
 [执行凭据](../reports/m1_local_batch_execution_evidence_20261008_v0.1.0/execution-receipt.json)。
 总体：本地独立运行、单景闭环、有限扫描科学执行与对照报告已完成；不是全部研究计划
@@ -1718,7 +1718,7 @@ not establish new physical accuracy. Local Python-location warning retained;succ
 不加载NPZ或重算光谱。计数无法核对时保留null与不完整标记，不以已知计数之和冒充总量。
 准备失败留痕；运行中写入或硬杀导致的清单差异拒绝读取，不自动修复/重跑。
 
-[中文批量说明](m1_scenario_batch.zh.md) / [English batch guide](m1_scenario_batch.en.md) /
+[中文批量说明](m1/m1_scenario_batch.zh.md) / [English batch guide](m1/m1_scenario_batch.en.md) /
 [准备凭据](../reports/m1_local_batch_evidence_20261008_v0.1.0/preparation-receipt.json)。
 总体：本地独立运行、单景科学闭环、成果场景库已完成；有限参数扫描的计划及执行接口
 已具备，本批尚未科学执行，也未新增批量对照图或平台比较页。下一步（第136步）显式
@@ -1743,7 +1743,7 @@ receipt;demo remains900bindings. New science0,preparations in actual UI0,no NPZ 
 临时目录与沙箱10013限制分别以新本地临时目录、获准回环检查解决；未改系统安全设置。
 本机服务127.0.0.1:58784保留供用户查看；已封存原报告渲染凭据不改写。
 
-[中文接入说明](m1_local_scenario_catalogue.zh.md) / [English guide](m1_local_scenario_catalogue.en.md) /
+[中文接入说明](m1/m1_local_scenario_catalogue.zh.md) / [English guide](m1/m1_local_scenario_catalogue.en.md) /
 [接入凭据](../reports/m1_local_catalogue_evidence_20261008_v0.1.0/catalogue-receipt.json)。
 中英说明、README与简明日志同步。总体：独立运行、新模拟闭环、成果平台接入均完成。
 下一步（第135步）实施多配方批量计划与总预算预览，准备有限温度/展宽组合和跨场景
@@ -1772,7 +1772,7 @@ Runner checked source bindings before/after and terminal inventory. Historical c
 Receipt sits outside sealed task directory;original render receipt not rewritten. Python location
 warning retained,successful exit;no dependency installation/system policy change/old-root deletion.
 
-[中文执行说明](m1_local_scenario_execution.zh.md) / [English execution report](m1_local_scenario_execution.en.md)。
+[中文执行说明](m1/m1_local_scenario_execution.zh.md) / [English execution report](m1/m1_local_scenario_execution.en.md)。
 [新保存结果](../reports/m1_local_prepared_20261008_v0.1.0/review/index.zh.html) /
 [执行凭据](../reports/m1_local_scenario_execution_evidence_20261008_v0.1.0/execution-receipt.json)。
 中英说明和简明日志同步。总体：新目录已完成新场景端到端科学执行，非整个研究计划完成。
@@ -1806,7 +1806,7 @@ failure retained;corrected metadata graph imported in v0.1.1. Current default en
 index/configurations,not legacy-links. This is accepted local independence,not proof of every
 historical audit script or portability to arbitrary machines. No original directory deletion.
 
-[中文完整迁移](workspace_self_contained.zh.md) / [English guide](workspace_self_contained.en.md)。
+[中文完整迁移](notes/workspace_self_contained.zh.md) / [English guide](notes/workspace_self_contained.en.md)。
 [隔离凭据](../migrations/20261008_full_v0.1.1/standalone-check.json)。中英说明与日志同步。
 
 总体：当前平台及已验收的科研运行路径已不要求保留原目录；原始证据和版本历史在本目录
@@ -1843,8 +1843,8 @@ Legacy Windows PowerShell refused the wrapper before Python startup; no policy b
 Direct Python entry is the supported route; its focused final result is recorded separately,
 without rebuilding recipes or replaying science. No new browser visual review/full-suite replay.
 
-[中文迁移说明](workspace_migration.zh.md) / [English migration guide](workspace_migration.en.md)。
-[中文配方说明](m1_scenario_recipe_builder.zh.md) / [English recipe guide](m1_scenario_recipe_builder.en.md)。
+[中文迁移说明](notes/workspace_migration.zh.md) / [English migration guide](notes/workspace_migration.en.md)。
+[中文配方说明](m1/m1_scenario_recipe_builder.zh.md) / [English recipe guide](m1/m1_scenario_recipe_builder.en.md)。
 [交接凭据](../migrations/20261007_v0.1.0/handoff-receipt.json)。中英简明日志同步。
 
 总体：M1已从固定场景任务入口推进到“明确参数请求→版本配方→独立prepared任务”。
@@ -1878,7 +1878,7 @@ CPU通过是保存历史结果，不是本步新算例或对所有含噪终点�
 
 总体：M1“新配置→模拟→规划→观测→双模型恢复→报告”已有命令行完整执行与本地任务入口；
 本步完成平台接线，不代表整个一年期研究计划完成。中英说明和简明执行日志同步。
-[中文任务入口](m1_scenario_browser.zh.md) / [English task entry](m1_scenario_browser.en.md)。
+[中文任务入口](m1/m1_scenario_browser.zh.md) / [English task entry](m1/m1_scenario_browser.en.md)。
 下一步：受约束场景配方生成与版本登记，在既有支持域内修改源参数并自动保存参数/来源/
 预算，为新的参数扫描提供输入；不重复验证旧算例。
 
@@ -1912,7 +1912,7 @@ pending-manual-review receipt retained;manual review recorded separately. No new
 full-suite replay,CI/global-optimum/experimental-accuracy claim. Bilingual guides/log synchronized.
 
 总体：M1主线已由旧三点只读演示推进到新场景的配置化完整执行；输出和预算独立。
-[中文流程说明](m1_scenario_pipeline.zh.md) / [English workflow](m1_scenario_pipeline.en.md)。
+[中文流程说明](m1/m1_scenario_pipeline.zh.md) / [English workflow](m1/m1_scenario_pipeline.en.md)。
 下一步接入平台“新流程任务”入口，提供预算预览、显式运行、状态与新报告导航；
 不为页面接线重复运行本次算例。
 
@@ -1942,7 +1942,7 @@ No full-suite/science replay,new physics/data,CI/global-minimum/model-probabilit
 
 总体：名义仪器M1的“正演→曝光规划→三任务→观测→双模型恢复→三点图谱”已贯通，
 现在也有一键只读演示入口；这不是整个一年期研究计划完成。
-[中文入口说明](m1_demo_hub.zh.md) / [English guide](m1_demo_hub.en.md)。中英说明与简明日志同步。
+[中文入口说明](m1/m1_demo_hub.zh.md) / [English guide](m1/m1_demo_hub.en.md)。中英说明与简明日志同步。
 下一步推进新场景的配置驱动成套模拟—反演流程及结果导航，减少手动连接多个脚本；
 旧三点保留为只读基准，新场景使用独立输出、显式执行与明确计算预算。
 
@@ -1970,8 +1970,8 @@ English refresh completed. Preliminary and final owned review services stopped, 
 No new physical process/data, CI/global-optimum/model-probability/experimental-accuracy claim.
 
 总体：名义仪器M1模拟闭环“正演→曝光规划→三任务→观测→双模型恢复→三点图谱→结果页”贯通。
-[中文结果页说明](m1_recovery_results_browser.zh.md) /
-[English results browser](m1_recovery_results_browser.en.md)。中英说明与简明日志同步。
+[中文结果页说明](m1/m1_recovery_results_browser.zh.md) /
+[English results browser](m1/m1_recovery_results_browser.en.md)。中英说明与简明日志同步。
 下一步整理统一本地演示启动入口与结果导航，连接现有模拟、任务状态与反演页面，
 减少分散脚本操作；不为入口整理重跑已保存的三点研究。
 
@@ -2003,8 +2003,8 @@ Nofullsuite/globalminimum/CI/experimentalaccuracy claim.New nominal physics/proc
 Historical queued snapshots/receipts unchanged;current child taskAPI shows3completed.
 
 总体：“正演 → 曝光规划 → 三任务 → 原生观测 → 双模型反演 → 统一三点图谱”闭环完成。
-[中文三点说明](m1_planned_exposure_atlas.zh.md) /
-[English three-point atlas](m1_planned_exposure_atlas.en.md)。双语说明与日志同步。
+[中文三点说明](m1/m1_planned_exposure_atlas.zh.md) /
+[English three-point atlas](m1/m1_planned_exposure_atlas.en.md)。双语说明与日志同步。
 下一步增加独立只读反演结果页，集中显示三点光谱、参数、残差、状态和下载，不打开即计算。
 
 ## M1 planned exposure paired recovery / M1 规划曝光双展宽反演
@@ -2035,8 +2035,8 @@ No full-suite/global-optimum/CI/experimental-precision claim. Frozen code and br
 independent packageAPI/CLI plus results, no browser recovery button. No new physical data/process.
 
 总体主线：“CPU正演 → 曝光规划 → 任务执行 → 原生观测 → 双模型反演 → 参数/残差报告”已贯通。
-[中文反演说明](m1_planned_exposure_recovery.zh.md) /
-[English planned-exposure recovery](m1_planned_exposure_recovery.en.md)。说明与简明日志双语同步。
+[中文反演说明](m1/m1_planned_exposure_recovery.zh.md) /
+[English planned-exposure recovery](m1/m1_planned_exposure_recovery.en.md)。说明与简明日志双语同步。
 下一步：显式完成第三个速度点0.4 s任务，只反演新增观测，再只读合并三点图谱；不重跑本步。
 
 ## M1 independent exposure-task browser / M1 独立曝光任务页面
@@ -2069,7 +2069,7 @@ connections, not new high-resolution profiles. Count targets/headroom do not val
 
 总体：保存CPU正演 → 曝光规划 → 冻结任务 → 显式模拟 → 观测/光谱 → 浏览器展示下载已贯通。
 说明与简明日志双语同步；没有新增物理过程或外部物理数据。激发温度不等于电子温度。
-[中文页面说明](m1_exposure_browser.zh.md) / [English exposure browser](m1_exposure_browser.en.md)。
+[中文页面说明](m1/m1_exposure_browser.zh.md) / [English exposure browser](m1/m1_exposure_browser.en.md)。
 Evidence/screenshots: `reports/m1_exposure_browser_evidence_20261007_v0.1.0`;
 session: `reports/m1_exposure_browser_session_20261007_v0.1.0`.
 Next: connect planned-exposure observations to same-observation paired width-law recovery with
@@ -2114,7 +2114,7 @@ sampling SD; actually executed shot_read matches the existing variance approxima
 Output: `reports/m1_exposure_jobs_20261007_v0.1.0`;
 readable figure: `reports/m1_exposure_job_figures_20261007_v0.1.1`;
 evidence: `reports/m1_exposure_jobs_evidence_20261007_v0.1.0`.
-[中文规划曝光任务](m1_exposure_jobs.zh.md) / [English planned exposure tasks](m1_exposure_jobs.en.md)。
+[中文规划曝光任务](m1/m1_exposure_jobs.zh.md) / [English planned exposure tasks](m1/m1_exposure_jobs.en.md)。
 Next: add an independent exposure-task page for planning reasons, live child status and spectrum
 previews using these APIs; opening/browsing must not execute tasks or mutate frozen workbenches.
 下一步增加独立曝光任务页面，展示规划原因、实时任务状态和光谱预览，打开页面不自动计算。
@@ -2148,7 +2148,7 @@ inference-precision, exact saturation-probability or universal exposure recommen
 平台配置和任务未自动修改；原子来源与许可/人工复核边界不变。
 Output: `reports/m1_exposure_plan_20261007_v0.1.0`;
 evidence: `reports/m1_exposure_plan_evidence_20261007_v0.1.0`.
-[中文曝光规划接口](m1_exposure_plan.zh.md) / [English exposure planner](m1_exposure_plan.en.md)。
+[中文曝光规划接口](m1/m1_exposure_plan.zh.md) / [English exposure planner](m1/m1_exposure_plan.en.md)。
 Next: convert eligible plans into source-bound pending simulation configurations and connect
 the existing simulation task entry; infeasible policies must not create executable tasks.
 下一步将合格规划转成带输入绑定的待执行模拟配置，先供查看，再显式运行；无解策略不得建任务。
@@ -2193,7 +2193,7 @@ No fullsuite/GUItest/experimentalaccuracy/domainwidebackendadmission/CIclaim.
 不变。原子来源、待人工复核和许可边界不变。
 Output `reports/m1_velocity_exposure_20261005_v0.1.0`;
 evidence `reports/m1_velocity_exposure_evidence_20261005_v0.1.0`.
-[中文曝光量对照](m1_velocity_exposure.zh.md) / [English exposure design](m1_velocity_exposure.en.md)。
+[中文曝光量对照](m1/m1_velocity_exposure.zh.md) / [English exposure design](m1/m1_velocity_exposure.en.md)。
 Next: implement a modular exposure-planning interface that uses expectedcountlevels and fullwell
 headroom to return candidateexposure intervals/reasoncodesfor simulationconfiguration; do not
 reuseonearbitrary0.5svalueas auniversalinstrumentrecommendation. 下一步将本步结论转成曝光
@@ -2237,7 +2237,7 @@ accuracy,globalminimum,thermalvelocityinterpretation or universalbackendCPUadmis
 双模型反演—事后评分的模块链连通，平台主入口保持原样。Atomicprovenance/licenseboundaryunchanged.
 Output `reports/m1_velocity_noise_20261005_v0.1.0`;
 evidence `reports/m1_velocity_noise_evidence_20261005_v0.1.0`.
-[中文含噪声配对恢复](m1_velocity_noise.zh.md) / [English paired noisy closure](m1_velocity_noise.en.md)。
+[中文含噪声配对恢复](m1/m1_velocity_noise.zh.md) / [English paired noisy closure](m1/m1_velocity_noise.en.md)。
 Next: predeclare a small exposure comparison using the same savedCPUmeans and linear instrument,
 evaluatewhetherincreasedcountsreducevelocity/temperature scatter,nuisanceboundaryhitsandunstable
 lawcostranking;no further repetitionsofthesame0.1sseedmatrix. 下一步做小规模曝光量对照，复用
@@ -2277,7 +2277,7 @@ tolerancechange. Scientific296.737s includesfullCPU/persistence/figures,notbench
 主链不变。Atomic5.12/2026-09-11 provenance and pendinghumanreview/unknownlicense retained.
 Output `reports/m1_velocity_closure_20261005_v0.1.0`;
 evidence `reports/m1_velocity_closure_evidence_20261005_v0.1.0`.
-[中文速度闭环](m1_velocity_closure.zh.md) / [English velocity closure](m1_velocity_closure.en.md)。
+[中文速度闭环](m1/m1_velocity_closure.zh.md) / [English velocity closure](m1/m1_velocity_closure.en.md)。
 Next: smallfixed-seed pairednoise repeats using savedCPUexpectations; matched/mismatchedlaws share
 draws;retainalloutcomes andreportbias/scatter/mismatchvisibility. 下一步加入固定种子的少量含噪
 配对重复，评价速度恢复稳定性与失配可见性，复用保存CPU期望谱而非重复无噪声拟合。
@@ -2316,7 +2316,7 @@ Atomic5.12/2026-09-11provenance and pendinghumanreview/unknownlicense retained.
 总体：展宽正演、独立恢复、拟合终点CPU核对与可视化比较已连通；现有平台主链不变。
 Output `reports/m1_width_law_recovery_20261005_v0.1.0`;
 evidence `reports/m1_width_law_recovery_evidence_20261005_v0.1.0`.
-[中文宽度规律恢复](m1_width_law_recovery.zh.md) / [English recovery study](m1_width_law_recovery.en.md)。
+[中文宽度规律恢复](m1/m1_width_law_recovery.zh.md) / [English recovery study](m1/m1_width_law_recovery.en.md)。
 Next: small controlled known-velocity CPU-generated synthetic loop with matched/mismatched laws,
 truth only for post-fit scoring; deterministic matrix first, then noise/sampling. 下一步做已知速度
 生成模型的受控恢复闭环，评价正确／失配假设下偏差，不继续重复旧观测拟合。
@@ -2352,8 +2352,8 @@ Atomic5.12/2026-09-11provenance and unknownlicense/humanreview status retained;i
 总体：平台主链保持不变，正演新增可切换物理宽度规律与本次CPU入场证据。下一步将速度
 宽度接口接入独立参数恢复，声明m/s支持域与初值，在固定ILSF下比较两种宽度假设的
 恢复／残差／参数偏移；不沿用单位不匹配的旧边界，不放开双宽度，不自动重拟合旧任务。
-Chinese/English guides: [m1_velocity_width.zh.md](m1_velocity_width.zh.md) /
-[m1_velocity_width.en.md](m1_velocity_width.en.md).
+Chinese/English guides: [m1_velocity_width.zh.md](m1/m1_velocity_width.zh.md) /
+[m1_velocity_width.en.md](m1/m1_velocity_width.en.md).
 
 ## M1 conditional intrinsic-width profiles / M1 本征宽度剖面与同参考形状补偿
 
@@ -2389,7 +2389,7 @@ tasks, widened bounds or source accuracy scoring. Near-zero signed baseline diff
 总体进度：主平台链路已接通，本步新增研究解释能力；有效剖面和阻断槽均可追溯。
 Output `reports/m1_width_profile_20261005_v0.1.0`;
 evidence `reports/m1_width_profile_evidence_20261005_v0.1.0`.
-[中文宽度剖面与三类图](m1_width_profile.zh.md) / [English width-profile study](m1_width_profile.en.md)。
+[中文宽度剖面与三类图](m1/m1_width_profile.zh.md) / [English width-profile study](m1/m1_width_profile.en.md)。
 
 Next: inspect existing broadening and implement a switchable wavelength-dependent intrinsic
 Gaussian/velocity-domain interface, with physical tests and constant-width ablation; no invented
@@ -2431,7 +2431,7 @@ regression-first fix delivered to newv0.1.1 output. Old failure is not reclassif
 Output `reports/m1_session_archive_20261005_v0.1.1` and
 `reports/m1_archive_platform_20261005_v0.1.1`;
 evidence `reports/m1_session_archive_evidence_20261005_v0.1.1`.
-[中文归档与找回说明](m1_session_archive.zh.md) / [English session archive guide](m1_session_archive.en.md)。
+[中文归档与找回说明](m1/m1_session_archive.zh.md) / [English session archive guide](m1/m1_session_archive.en.md)。
 
 Next: return to physics/identifiability work, focusing on the saved intrinsic-width boundary result,
 resolution limits and response/background coupling; separate budgeted diagnostic and comparison
@@ -2474,7 +2474,7 @@ Earlier GUI confirmation limitations remain historically unchanged; this new inl
 模拟开发版可运行，仍不宣称六参数可靠或电子温度恢复。此步完成操作能力，不增加反复拟合。
 Output `reports/m1_recovery_platform_20261005_v0.1.0`;
 evidence `reports/m1_recovery_platform_evidence_20261005_v0.1.0`.
-[中文恢复平台说明](m1_recovery_platform.zh.md) / [English recovery platform guide](m1_recovery_platform.en.md)。
+[中文恢复平台说明](m1/m1_recovery_platform.zh.md) / [English recovery platform guide](m1/m1_recovery_platform.en.md)。
 
 Next: traceable session archive/registration so a fresh session can recover saved simulation,
 learning and physical result lists without recomputation; reduce avoidable polling/hash-read cost.
@@ -2521,8 +2521,8 @@ receipt. Successful run uses separate v0.1.1 output, no overwriting or sample de
 
 Output `reports/m1_native_recovery_bridge_20261005_v0.1.1`;
 evidence `reports/m1_native_recovery_bridge_evidence_20261005_v0.1.0`.
-[中文同任务恢复与结果](m1_native_recovery_bridge.zh.md) /
-[English same-native-job recovery](m1_native_recovery_bridge.en.md)。
+[中文同任务恢复与结果](m1/m1_native_recovery_bridge.zh.md) /
+[English same-native-job recovery](m1/m1_native_recovery_bridge.en.md)。
 
 Next: integrate explicit physical prepare/run, same-observation SI/status selection and native
 residual views into the platform, reusing saved learning results; no new training/sample expansion.
@@ -2570,8 +2570,8 @@ threads closed, process exit0, no forced termination.377.422s includes GUI, not 
 
 Session `reports/m1_native_platform_20261005_v0.1.0`;
 evidence `reports/m1_native_platform_evidence_20261005_v0.1.0`.
-[中文任务预测平台与截图](m1_native_platform.zh.md) /
-[English native-job prediction platform](m1_native_platform.en.md)。
+[中文任务预测平台与截图](m1/m1_native_platform.zh.md) /
+[English native-job prediction platform](m1/m1_native_platform.en.md)。
 
 Next: adapt the same native job observations to existing no-truth physical recovery tasks, with
 exact observation identity and separately explicit execution; first tidy the recorded status notice.
@@ -2615,8 +2615,8 @@ consistency checks, not a speed benchmark. Numerical agreement is not physical a
 
 Run package `reports/m1_native_job_bridge_20261005_v0.1.0`;
 evidence `reports/m1_native_job_bridge_evidence_20261005_v0.1.0`.
-[中文原生任务—最新模型桥接](m1_native_job_bridge.zh.md) /
-[English native-job feature-model bridge](m1_native_job_bridge.en.md)。
+[中文原生任务—最新模型桥接](m1/m1_native_job_bridge.zh.md) /
+[English native-job feature-model bridge](m1/m1_native_job_bridge.en.md)。
 
 Next: versioned explicit platform action and read-only result browser for this bridge, displaying
 SI parameters, training-range warnings, exclusions and downloads. 下一步新增平台按钮与结果页，
@@ -2656,7 +2656,7 @@ Stage109 historical shutdown/guard limitations remain separately recorded, not r
 
 Actual session `reports/m1_platform_20261005_v0.1.0`;
 evidence `reports/m1_platform_evidence_20261005_v0.1.0`.
-[中文统一平台说明](m1_platform.zh.md) / [English unified platform guide](m1_platform.en.md)。
+[中文统一平台说明](m1/m1_platform.zh.md) / [English unified platform guide](m1/m1_platform.en.md)。
 
 Next: label-free native saved-simulation observation adapter to the exact stage107 ordered feature
 contract, followed by explicit frozen-model prediction. 不重训、不自动扩充库存；先接保存模拟
@@ -2692,8 +2692,8 @@ and forbidden NPZ labels/expectations. One excluded request evaluated no model.
 
 Session artifacts `reports/m1_prediction_browser_20261005_v0.1.0`;
 evidence `reports/m1_prediction_browser_evidence_20261005_v0.1.0`.
-[中文预测入口与使用说明](m1_prediction_browser.zh.md) /
-[English latest-model browser](m1_prediction_browser.en.md)。
+[中文预测入口与使用说明](m1/m1_prediction_browser.zh.md) /
+[English latest-model browser](m1/m1_prediction_browser.en.md)。
 
 Next: unified navigation connecting the simulation workbench, latest prediction browser and
 same-observation diagnostics, with model-version/provenance labels. 下一步统一平台导航与入口
@@ -2745,8 +2745,8 @@ was visually inspected, with the fixed arm's last two cells masked as fixed assu
 
 Run package `reports/m1_joint_diagnostics_20261005_v0.1.0`;
 receipt `reports/m1_joint_diagnostics_evidence_20261005_v0.1.0/execution-and-verification-receipt.json`.
-[中文同观测联合诊断](m1_joint_diagnostics.zh.md) /
-[English same-observation joint diagnostics](m1_joint_diagnostics.en.md)。
+[中文同观测联合诊断](m1/m1_joint_diagnostics.zh.md) /
+[English same-observation joint diagnostics](m1/m1_joint_diagnostics.en.md)。
 
 Next: expose the latest frozen models and saved-result loading contracts through an independent
 prediction/browser entry point: choose a model, inspect a saved spectrum's six parameter outputs
@@ -2798,8 +2798,8 @@ prepare/run/one saved check 9.989603499998339 s, excluding development and docum
 
 Run package `reports/m1_intake_ridge_20261005_v0.1.0`;
 receipt `reports/m1_intake_ridge_evidence_20261005_v0.1.0/execution-and-verification-receipt.json`.
-[中文六基线训练与参数对照](m1_intake_ridge.zh.md) /
-[English trained six-baseline comparison](m1_intake_ridge.en.md)。
+[中文六基线训练与参数对照](m1/m1_intake_ridge.zh.md) /
+[English trained six-baseline comparison](m1/m1_intake_ridge.en.md)。
 
 Next: identity-join frozen learning predictions and stage-105 saved physical-recovery analysis.
 Compare explicitly matched observations/targets, preserve unmatched/failure records, diagnose
@@ -2839,8 +2839,8 @@ during final join/verification. New CPU/noise/inverse optimizer/model fits zero.
 最初两个脚本启动形式在冻结／计算前失败，实际使用工作区 runpy.run_path 启动一次；
 未重复科学任务。旧审计覆盖限制保留。包 `reports/m1_learning_intake_20261005_v0.1.0`；
 证据 `reports/m1_learning_intake_evidence_20261005_v0.1.0/execution-and-verification-receipt.json`。
-[中文学习接入说明](m1_learning_intake.zh.md) /
-[English learning intake](m1_learning_intake.en.md)。
+[中文学习接入说明](m1/m1_learning_intake.zh.md) /
+[English learning intake](m1/m1_learning_intake.en.md)。
 
 Next: actually train six ridge baselines (three feature views × two instrument metadata modes),
 train-only transformations, predeclared validation alpha selection, freeze before test evaluation,
@@ -2879,8 +2879,8 @@ scientific calls and truth-array accesses zero in both phases. New CPU/optimizer
 采用统一纵轴、蓝圆联合／紫三角固定、橙圈触边，注明不是准确率排名。
 包 `reports/m1_saved_analysis_export_20261005_v0.1.0`；实际证据
 `reports/m1_saved_analysis_export_evidence_20261005_v0.1.0/execution-and-verification-receipt.json`。
-[中文统一导出说明](m1_saved_analysis_export.zh.md) /
-[English unified saved-analysis export](m1_saved_analysis_export.en.md)。
+[中文统一导出说明](m1/m1_saved_analysis_export.zh.md) /
+[English unified saved-analysis export](m1/m1_saved_analysis_export.en.md)。
 
 Next: a separately frozen learning-data intake for the two latest simulation batches, retaining
 physical grouping, original train/validation/test splits and fixed-reference duplication. Labels
@@ -2932,8 +2932,8 @@ sensitivity 344, paths 354 and saved registration 656, not additive physical-gro
 
 入口 `.venv/Scripts/python -m workflows.run_validation_followup`（prepare/run/status）；
 实际目录 `reports/m1_validation_followup_20261005_v0.1.0`。
-[中文新批次全流程说明](m1_validation_followup.zh.md) /
-[English validation follow-up](m1_validation_followup.en.md)。
+[中文新批次全流程说明](m1/m1_validation_followup.zh.md) /
+[English validation follow-up](m1/m1_validation_followup.en.md)。
 证据 `reports/m1_validation_followup_evidence_20261005_v0.1.0/saved-result-verification-receipt.json`；
 审计限制单独保存，不把 completed 科学状态当成全通过的运行审计。
 
@@ -2977,8 +2977,8 @@ figure has independent layout; frozen source plots and all scientific outputs un
 旧网页、旧启动配置和端口服务未切换或终止；本次直接提供中英报告。
 
 总体进度：新增模拟组贯通“CPU 光谱→无真值输入→实际拟合→参数补偿／有限变化→分组登记”。
-[中文新批次分析说明](m1_native_batch_analysis.zh.md) /
-[English native batch analysis](m1_native_batch_analysis.en.md)。
+[中文新批次分析说明](m1/m1_native_batch_analysis.zh.md) /
+[English native batch analysis](m1/m1_native_batch_analysis.en.md)。
 实际账本 `reports/m1_native_batch_analysis_20261005_v0.1.0/analysis.state.json`；
 证据 `reports/m1_native_batch_analysis_evidence_20261005_v0.1.0/verification-receipt.json`。
 
@@ -3025,8 +3025,8 @@ are nonphysical software contracts, not physical validation. No frozen scientifi
 原任务当前状态已由各自一次性执行机制更新；旧批次、旧拟合和原观测不覆盖。
 
 总体进度：新增模拟组已贯通“光谱→无真值输入→实际拟合→保存结果比较”。
-[中文反演与比较说明](m1_native_batch_recovery.zh.md) /
-[English native recovery and comparison](m1_native_batch_recovery.en.md)。
+[中文反演与比较说明](m1/m1_native_batch_recovery.zh.md) /
+[English native recovery and comparison](m1/m1_native_batch_recovery.en.md)。
 简明执行日志中英同步；没有重训旧学习模型，也没有新的泛化准确率或电子温度结论。
 
 Next: bounded finite-parameter prediction/residual checks from these six saved endpoints to examine
@@ -3069,8 +3069,8 @@ Nonphysical software fixtures are not physical validation. Existing CPU numerica
 由各自验证器读取。冻结计划/准备产物与未来可变任务输出分开管理，不覆盖旧数据或旧证据。
 
 总体进度：模拟主线本步有新增计算结果；原生模拟数据到反演输入的接口已打通。
-[中文批次说明与实际光谱图](m1_predeclared_batch.zh.md) /
-[English batch guide and actual spectra](m1_predeclared_batch.en.md)。
+[中文批次说明与实际光谱图](m1/m1_predeclared_batch.zh.md) /
+[English batch guide and actual spectra](m1/m1_predeclared_batch.en.md)。
 简明日志中英同步；没有新增物理过程、外部数据、旧模型训练或新批次的完整分析结论。
 
 Next: execute the three prepared tasks through existing backend admission and two-arm fitting,
@@ -3108,7 +3108,7 @@ Port availability is not a lasting reservation, startup handshake is not perpetu
 and loopback hashes are workflow consistency checks, not hostile-local-service authentication.
 
 总体进度：模拟、反演、有限分析、批次管理与查看/导出已贯通，本步补齐统一只读启动入口。
-[中文启动说明](m1_analysis_launcher.zh.md) / [English launcher guide](m1_analysis_launcher.en.md)。
+[中文启动说明](m1/m1_analysis_launcher.zh.md) / [English launcher guide](m1/m1_analysis_launcher.en.md)。
 简明日志中英同步，旧启动器、科学代码、冻结结果与既有证据不改写。
 
 Next: expand a predeclared multi-condition simulation batch, freeze conditions/budget first,
@@ -3150,8 +3150,8 @@ All-request full hashes and 15-second health checks retain a detection window/re
 not an instantaneous filesystem lock or an accuracy guarantee.
 
 总体进度：模拟、反演、局部／有限分析、编排与批次查看已贯通，本步补齐批次状态管理和
-完整导出。[中文筛选导出说明](m1_analysis_usability.zh.md) /
-[English usability/export guide](m1_analysis_usability.en.md)。简明执行日志双语同步。
+完整导出。[中文筛选导出说明](m1/m1_analysis_usability.zh.md) /
+[English usability/export guide](m1/m1_analysis_usability.en.md)。简明执行日志双语同步。
 
 Next: one read-only analysis launcher checking sources/service identity before reusing or
 starting the correct page, without automatic computation.
@@ -3190,8 +3190,8 @@ Final actual browser reload/capture passed; both prior and final evidence retain
 Complete source hashing has visible read/audit overhead; no weakened source-check cache added.
 
 总体进度：模拟、反演、局部／有限分析、单组编排、多组预算管理与批次交互查看已贯通。
-[中文导航说明与实际截图](m1_analysis_queue_browser.zh.md) /
-[English navigation guide and actual screenshots](m1_analysis_queue_browser.en.md)。简明日志双语同步。
+[中文导航说明与实际截图](m1/m1_analysis_queue_browser.zh.md) /
+[English navigation guide and actual screenshots](m1/m1_analysis_queue_browser.en.md)。简明日志双语同步。
 
 Next: batch anomaly filtering and usability export joining group processing/source eligibility
 with saved fit/path statuses, retaining all original slots without refitting.
@@ -3229,8 +3229,8 @@ Queue manifest sha256:96981cf12a97d1c53a4e3cbcea1213e4c124ebd5aaf40b67074ddc710e
 No new physical process, truth-based selection, initialization or scoring.
 
 总体进度：模拟、单组反演／分析、自动编排与多组预算化管理已接通；本步交付批次能力，
-不新增物理精度结论。[中文队列说明与实际结果](m1_analysis_queue.zh.md) /
-[English queue guide and actual results](m1_analysis_queue.en.md)。说明与简明日志双语同步。
+不新增物理精度结论。[中文队列说明与实际结果](m1/m1_analysis_queue.zh.md) /
+[English queue guide and actual results](m1/m1_analysis_queue.en.md)。说明与简明日志双语同步。
 
 Next: batch-results navigation connecting group/instrument/arm/step to existing native-spectrum
 panels and exports; do not refit to build the interface.
@@ -3271,8 +3271,8 @@ Evidence: `reports/m1_analysis_pipeline_evidence_20261005_v0.1.0/verification-re
 
 总体进度：模拟到反演、灵敏度、有限路径和交互查看已有单次自动分析包入口；
 本步属于工作流能力交付，不是新物理过程、实验准确度或完整物种 OES 验收。
-[中文编排说明、实际结果和图](m1_analysis_pipeline.zh.md) /
-[English orchestration guide, actual results and figures](m1_analysis_pipeline.en.md).
+[中文编排说明、实际结果和图](m1/m1_analysis_pipeline.zh.md) /
+[English orchestration guide, actual results and figures](m1/m1_analysis_pipeline.en.md).
 中英文说明及简明日志同步，旧冻结计算不改动。
 
 Next: predeclared multi-physical-group queue with isolated bundles, coverage/failure summary
@@ -3307,8 +3307,8 @@ No new physical process, forward evaluation, full-CPU propagation, optimization 
 
 总体进度：模拟、冻结原生数据、多仪器拟合、局部可辨识性、有限谱形变化与交互查看
 已贯通。本步新增可操作分析能力，非实验精度、置信区间或仪器准确度验收。
-[中文分析面板说明与截图](m1_analysis_browser.zh.md) /
-[English panel guide and screenshots](m1_analysis_browser.en.md).
+[中文分析面板说明与截图](m1/m1_analysis_browser.zh.md) /
+[English panel guide and screenshots](m1/m1_analysis_browser.en.md).
 Evidence: `reports/m1_analysis_browser_evidence_20261004_v0.1.0/display-export-audit.json` and
 `verification-receipt.json`. Both language versions and concise logs synchronized.
 
@@ -3355,8 +3355,8 @@ inspected. No old package kernels, tasks, pages or frozen sensitivity files edit
 总体进度：模拟、冻结原生数据、多仪器任务、局部可辨识性与有限谱形变化解释已接通。
 本步是新增有限幅度计算与可行性结果，不重复拟合、不扩边界、不作实验精度验收。
 Evidence: `reports/m1_weak_direction_paths_evidence_20261004_v0.1.0/verification-receipt.json`;
-[中文有限路径、原生图与 SI 改变量](m1_weak_direction_paths.zh.md) /
-[English finite paths, native figures and SI changes](m1_weak_direction_paths.en.md).
+[中文有限路径、原生图与 SI 改变量](m1/m1_weak_direction_paths.zh.md) /
+[English finite paths, native figures and SI changes](m1/m1_weak_direction_paths.en.md).
 
 Next: independent read-only analysis panel linking instrument, arm and declared step to saved
 SI changes, native spectral signatures, linear errors and bound status. No old workbench
@@ -3403,8 +3403,8 @@ No whole-suite, new CPU derivative or experimental-accuracy validation is claime
 总体进度：模拟与通用仪器、数据冻结、多仪器无真值任务、原生结果对照已贯通，本步
 新增拟合点附近的参数混淆解释。新的分析模块不改变旧平台或任何冻结科学内核。
 Evidence: `reports/m1_observation_sensitivity_evidence_20261004_v0.1.0/verification-receipt.json`;
-[中文局部灵敏度、原生图与边界解释](m1_observation_sensitivity.zh.md) /
-[English local sensitivity, native figures and bound interpretation](m1_observation_sensitivity.en.md).
+[中文局部灵敏度、原生图与边界解释](m1/m1_observation_sensitivity.zh.md) /
+[English local sensitivity, native figures and bound interpretation](m1/m1_observation_sensitivity.en.md).
 
 Next: predeclared finite perturbations along saved weak directions; compare native spectral
 changes with local linear predictions and retain infeasible/one-sided points. Saved basis only,
@@ -3456,8 +3456,8 @@ Each new task freezes 200 sources; comparison manifest binds 269 inputs and repo
 总体进度：模拟与仪器链路、冻结数据、研究反演、独立无真值观测任务、页面操作和三仪器
 结果对照已连通；本步完成多仪器适配，不新增物理机制或作诊断精度验收。
 Evidence: `reports/m1_multi_observation_evidence_20261004_v0.1.0/platform-integrity-audit.json`;
-[中文多仪器任务、原生图和数值对照](m1_multi_observation_workbench.zh.md) /
-[English multi-instrument tasks, native figures and numerical comparison](m1_multi_observation_workbench.en.md).
+[中文多仪器任务、原生图和数值对照](m1/m1_multi_observation_workbench.zh.md) /
+[English multi-instrument tasks, native figures and numerical comparison](m1/m1_multi_observation_workbench.en.md).
 
 Next: read-only local sensitivity / identifiability analysis from saved fast-forward bases, including
 the bounded response-tilt direction; no new CPU study, no repeated optimizer and no truth tuning.
@@ -3496,8 +3496,8 @@ pins 223 files with identity sha256:28542dc35923f4347acfd83a1817d2bcbb71643d4431
 独占 lease、原子检查点、原生阶梯图和带掩码残差。总体进度：模拟、数据保全、研究反演、
 结果浏览与独立观测任务页面已连通；本步是平台操作闭环，不作新的诊断精度验收。
 Evidence: `reports/m1_observation_workbench_evidence_20261004_v0.1.0/platform-integrity-audit.json`;
-[中文观测任务工作台及实际页面](m1_observation_workbench.zh.md) /
-[English observation workbench and actual page](m1_observation_workbench.en.md).
+[中文观测任务工作台及实际页面](m1/m1_observation_workbench.zh.md) /
+[English observation workbench and actual page](m1/m1_observation_workbench.en.md).
 
 Next: register multi-instrument observation packets and matching presets for the existing
 4096-pixel/full-band and 8192-pixel/narrow-band models, sharing the same task/result workflow.
@@ -3534,8 +3534,8 @@ No whole-repository, release-wheel, continuous-domain or parameter-accuracy acce
 任务，接通观测包→冻结请求→CPU 入场→拟合→结果。手段：严格六数组契约、SI 参数、
 来源哈希、先入场后优化、逐槽位检查点、全状态保存；图和说明已同步中英文。
 Evidence: `reports/m1_observation_task_20261004_v0.1.0`;
-[中文观测任务说明与实际拟合](m1_observation_task.zh.md) /
-[English observation-task guide and actual fit](m1_observation_task.en.md).
+[中文观测任务说明与实际拟合](m1/m1_observation_task.zh.md) /
+[English observation-task guide and actual fit](m1/m1_observation_task.en.md).
 
 Next: connect registration, frozen submission, state inspection and new-task native fit/quality
 records to a separate platform page, without editing the frozen legacy result browser.
@@ -3569,8 +3569,8 @@ CSV 下载。下载文件与服务输出字节一致，页面检查无 console e
 沿用上一阶段，不把展示完成解释成六目标诊断可靠性改善。
 
 Evidence: `reports/m1_native_recovery_browser_20261004_v0.1.0/display-export-audit.json`;
-[中文结果浏览／导出说明](m1_native_recovery_browser.zh.md) /
-[English browser/export guide](m1_native_recovery_browser.en.md).
+[中文结果浏览／导出说明](m1/m1_native_recovery_browser.zh.md) /
+[English browser/export guide](m1/m1_native_recovery_browser.en.md).
 
 Next: a truth-independent native-observation recovery task interface. Accept counts, stored sigma,
 mask, exposure and instrument configuration; keep simulated targets in an independent evaluation
@@ -3615,8 +3615,8 @@ passed without CPU propagation or optimization. Two figures generated and inspec
 source bindings unchanged, including the old six models and feature/native artifacts.
 No whole-repository, release-wheel, new third-party rights or posterior coverage claim.
 Evidence: `reports/m1_native_recovery_20261004_v0.1.0`;
-[中文有界物理恢复与图表](m1_native_recovery.zh.md) /
-[English bounded native recovery](m1_native_recovery.en.md).
+[中文有界物理恢复与图表](m1/m1_native_recovery.zh.md) /
+[English bounded native recovery](m1/m1_native_recovery.en.md).
 
 已完成原生计数物理恢复接入和实际小批执行，不新增物理机制、不改旧观测；9 条观测的
 两臂与 54 次初值优化均保存，触边与分歧独立显示。目的：把谱线比值、仪器分辨率和
@@ -3661,8 +3661,8 @@ protection rejected concurrent editing; code fixed before actual execution. Actu
 status/metric replay passed without fitting. Three figures generated and inspected; 212 source
 bindings unchanged. No full-repository, release-wheel or third-party rights approval claim.
 Evidence: `reports/m1_feature_comparison_20261004_v0.1.0`;
-[中文三输入对照与误差图](m1_feature_comparison.zh.md) /
-[English paired input comparison](m1_feature_comparison.en.md).
+[中文三输入对照与误差图](m1/m1_feature_comparison.zh.md) /
+[English paired input comparison](m1/m1_feature_comparison.en.md).
 
 三种观察输入现已接入相同训练／验证／测试机制，六模型已实际冻结运行，不是继续只做接口。
 组合输入综合误差略胜训练均值，局部信息改善部分线宽预测，温度和响应倾斜仍明显不足。
@@ -3707,8 +3707,8 @@ workflow/switch, two display, 15 existing grouped-module regressions); scoped Ru
 pass. No whole-repository test, release-wheel or new external physical-source claim.
 Evidence: `reports/m1_native_local_lines_20261004_v0.1.0` and
 `reports/m1_native_local_line_figures_20261004_v0.1.0`;
-[中文局部特征与图表](m1_native_local_lines.zh.md) /
-[English local features and figures](m1_native_local_lines.en.md).
+[中文局部特征与图表](m1/m1_native_local_lines.zh.md) /
+[English local features and figures](m1/m1_native_local_lines.en.md).
 
 新增原生局部积分、线核与像素中心形状特征，窗口与侧带只依赖已绑定谱线、名义仪器和原像素，
 主模式使用完整像素，比例拆分仅作消融。实际保留全部 132 行、60 项特征与两类协方差块，
@@ -3753,8 +3753,8 @@ regressions, three compatibility). Scoped Ruff and strict Mypy passed; no whole-
 release-wheel claim. Bilingual guides and concise logs synchronized.
 Evidence: `reports/m1_common_band_baseline_20261004_v0.1.0` and
 `reports/m1_common_band_baseline_replay_20261004_v0.1.0`;
-[中文分组基线与误差图](m1_common_band_baseline.zh.md) /
-[English grouped baseline and figures](m1_common_band_baseline.en.md).
+[中文分组基线与误差图](m1/m1_common_band_baseline.zh.md) /
+[English grouped baseline and figures](m1/m1_common_band_baseline.en.md).
 
 新旧共同特征现已接入分组回归，保留全部槽位及重复关系；统计只从训练组学习，
 两模式各六候选由验证组选参，冻结后评价测试，不回并验证组训练。
@@ -3801,8 +3801,8 @@ Evidence: `reports/pre_experiment_ar_i_m1_shared_instrument_expansion_v0.1.0`,
 `reports/m1_shared_expansion_admission_20261004_v0.1.0`,
 `reports/m1_common_band_expansion_20261004_v0.1.0` and
 `reports/m1_shared_expansion_20261004_v0.1.0`;
-[中文扩充说明与图表](m1_shared_expansion.zh.md) /
-[English expansion guide and figures](m1_shared_expansion.en.md).
+[中文扩充说明与图表](m1/m1_shared_expansion.zh.md) /
+[English expansion guide and figures](m1/m1_shared_expansion.en.md).
 
 在既定范围内新增 16 个不重复联合工况并保留参考，计算前冻结真值、物理分组和划分，
 三仪器分别运行原有 CPU 正演；全部计划槽位保留，旧数据不覆盖。
@@ -3844,8 +3844,8 @@ training, physical data, original source changes or release-wheel claim. Bilingu
 logs updated; all rows remain development with a separate inherited frozen split map.
 Evidence: `reports/m1_common_band_dataset_20261004_v0.1.0` and
 `reports/m1_common_band_features_20261004_v0.1.0`;
-[中文接口与图表](m1_common_band_features.zh.md) /
-[English interface and figures](m1_common_band_features.en.md).
+[中文接口与图表](m1/m1_common_band_features.zh.md) /
+[English interface and figures](m1/m1_common_band_features.en.md).
 
 新增原生像素到共同波段的计数率与协方差接口，显式记录像素内近似、掩码和支持区间，
 另存完整像素消融。观测、真值与分组继承原批次，不覆盖原始像素谱。
@@ -3886,8 +3886,8 @@ use labelled algebraic fixtures, separately from the actual CPU batch; no full-r
 release-wheel claim. Bilingual logs/guides updated.
 Evidence: `reports/pre_experiment_ar_i_m1_shared_instrument_design_v0.1.0` and
 `reports/m1_shared_instrument_design_20261004_v0.1.0`;
-[中文说明与图表](m1_shared_instrument_design.zh.md) /
-[English guide and figures](m1_shared_instrument_design.en.md).
+[中文说明与图表](m1/m1_shared_instrument_design.zh.md) /
+[English guide and figures](m1/m1_shared_instrument_design.en.md).
 
 新增先冻结共享真值再运行多仪器的批次接口，物理组与划分不依赖计算结果，噪声根种子
 按仪器区分。全部计划槽位保留，旧模型、旧数据和物理核不修改。
@@ -3927,7 +3927,7 @@ failure/null slots, path/Origin/write guards, source/config/output drift and exa
 are covered by software fixtures, not physical calibration evidence. New resources are in
 package-data and explicit package inventory, but no wheel rebuilt or full-repository claim.
 Evidence: `reports/m1_instrument_browser_20261004_v0.1.0`;
-[中文说明](m1_instrument_browser.zh.md) / [English guide](m1_instrument_browser.en.md).
+[中文说明](m1/m1_instrument_browser.zh.md) / [English guide](m1/m1_instrument_browser.en.md).
 
 新增独立的多仪器数据集只读浏览与下载入口，将保存光谱、SI 配置真值、曝光、资格、重复关系
 和来源同页展示；保留原生像素，读取时发现文件变化即明确拒绝，不调用旧模型或重新模拟。
@@ -3966,7 +3966,7 @@ values and NaN positions; source mutation and rehashed output tampering are reje
 instrument assumption and unknown-license/pending-human-review atomic states remain explicit.
 No whole-repository validation, package rebuild or new model accuracy claim.
 Evidence: `reports/m1_instrument_dataset_20261004_v0.1.0`;
-[中文说明](m1_instrument_dataset.zh.md) / [English guide](m1_instrument_dataset.en.md).
+[中文说明](m1/m1_instrument_dataset.zh.md) / [English guide](m1/m1_instrument_dataset.en.md).
 
 新增原生网格数据合同与保存任务导出，保留 SI 配置真值、曝光、掩码、完整状态、来源与跨仪器
 物理组；不同仪器独立保存，重复观测标记而不删除，失败任务保留计划槽位及 NaN 计数。
@@ -4013,7 +4013,7 @@ replays and one CLI replay executed read-only; synthetic fixtures are not physic
 instruments still do not borrow old models or invoke unadapted component/linewidth diagnostics.
 The historical step-77 wheel was not rebuilt. No whole-repository or experimental-accuracy claim.
 Evidence: `reports/m1_instrument_scans_20261004_v0.1.0`;
-[中文说明](m1_instrument_scans.zh.md) / [English guide](m1_instrument_scans.en.md).
+[中文说明](m1/m1_instrument_scans.zh.md) / [English guide](m1/m1_instrument_scans.en.md).
 
 新增多仪器四轴预设扫描与独立原生像素窗口统计，复用既有正演和求和函数，保留实际像素边界、
 同仪器基准比值、失败状态与来源，解决不同采样密度的窗口比较歧义。
@@ -4058,7 +4058,7 @@ and JavaScript syntax checks passed. Software fixtures are explicitly synthetic,
 evidence; actual three-profile runs supply the new physical/numerical evidence. Failed rows,
 source drift, no-rerun claims, incompatible models and corrupt snapshots are tested separately.
 Evidence: `reports/m1_instrument_profiles_20261004_v0.1.0`; bilingual guide:
-[m1_instrument_profiles](m1_instrument_profiles.zh.md).
+[m1_instrument_profiles](m1/m1_instrument_profiles.zh.md).
 
 新增模拟仪器配置选择与独立任务接口，复用既有 CPU 正演，按仪器隔离请求与结果，
 保持原模型、旧结果库和历史科学快照不变。三种新仪器已通过页面实际运行，保留 6 个工况、
@@ -4100,7 +4100,7 @@ quickstart covers startup, outputs, explicit future reproduction, failure manage
 experimental interfaces; example generation/intake commands were not executed. Final evidence
 under reports/m1_preparation_delivery_20261003_v0.1.2; earlier snapshots/installations retained.
 Not a whole-suite, pristine-machine installation, physical-accuracy or public-service audit.
-See [中文手册](m1_preparation.zh.md) / [English guide](m1_preparation.en.md).
+See [中文手册](m1/m1_preparation.zh.md) / [English guide](m1/m1_preparation.en.md).
 
 新增本机模拟准备版交付入口，整合一条命令启动、只读准备检查、结果清单及中英手册，
 补齐安装包的四轴页面资源，不重复正演、抽样或训练。
@@ -4136,7 +4136,7 @@ Read-only workbench endpoint and manifest-bounded files do not admit client path
 Actual workbench-link navigation, two line selections, counts/rates, detail/overview, bilingual
 loading, lower-card tables and sampling warnings checked. Screenshots/scientific plot reviewed;
 browser warning/error logs empty. Not a whole-suite, security or physical-accuracy audit.
-See [中文说明](m1_scan_comparison.zh.md) / [English guide](m1_scan_comparison.en.md).
+See [中文说明](m1/m1_scan_comparison.zh.md) / [English guide](m1/m1_scan_comparison.en.md).
 
 新增四轴保存扫描对照入口，共用原生像素控制并区分总窗口、谱线分量和峰值，
 不重复正演、抽样或拟合；原任务、来源、失败与 QC 独立保留。
@@ -4184,7 +4184,7 @@ review states retained. 102 targeted tests passed (14 new + 88 related), scoped 
 and JS syntax checks passed. Chinese execution, two line-center switches, bilingual result
 loading, warning/download visibility and new-table layout checked; screenshots and scientific
 plot reviewed, browser warning/error logs empty. Not a whole-suite, security or accuracy audit.
-See [中文说明](m1_width_response.zh.md) / [English guide](m1_width_response.en.md).
+See [中文说明](m1/m1_width_response.zh.md) / [English guide](m1/m1_width_response.en.md).
 
 新增本征线宽／仪器分辨对照，分开显示源积分、原生峰值／窗口计数率与名义高斯宽度，
 并给出仪器与像素采样告警；报告复用保存分量，不重复传播、抽样、拟合或反演。
@@ -4233,7 +4233,7 @@ New column core/scan hashes 4dabc390… / c70ef888…; temperature/column compon
 88 targeted tests passed (11 new + 77 related), scoped Ruff and Mypy passed. Actual Chinese
 admission, bilingual component loading, case/detail/rate/background zoom checked; screenshots
 and two scientific figures reviewed, browser warning/error logs empty. Not a whole-suite or
-security audit. See [中文说明](m1_job_components.zh.md) / [English guide](m1_job_components.en.md).
+security audit. See [中文说明](m1/m1_job_components.zh.md) / [English guide](m1/m1_job_components.en.md).
 
 新增源谱线／背景／暗计数贡献分解，复用既有 CPU 链路，独立保存完整像素分量、窗口、QC 与图。
 实际完成温度与柱密度两组分解：6 工况、72 分量窗口全部通过；新柱密度扫描另保存
@@ -4281,7 +4281,7 @@ learning merges or model selection. Old CPU/model/summary implementations unchan
 and Mypy passed. Actual bilingual submission and window/scale/line switching checked;
 screenshots and static figures reviewed, browser warning/error logs empty. Numerical/export
 fixtures are software-only; not whole-suite, security or experimental-accuracy validation.
-See [中文说明](m1_parameter_scan.zh.md) / [English guide](m1_parameter_scan.en.md).
+See [中文说明](m1/m1_parameter_scan.zh.md) / [English guide](m1/m1_parameter_scan.en.md).
 
 新增四类纯单参数预设、全工况理想光谱叠加及含背景的谱线窗口计数／计数率对照，
 复用既有 CPU 正演并独立保存来源、QC、CSV、图和双语报告。
@@ -4322,7 +4322,7 @@ workbench/summary Mypy and CLI help passed. Actual duplicate-draft rejection, or
 CPU/prediction summary transition, case/model/target and bilingual table switching were checked;
 screenshots retained. Structural error/failed-slot tests use clearly labeled software fixtures;
 not a whole-suite, security audit or experimental-accuracy claim. Source/model APIs remained
-unchanged. See [`中文说明`](m1_workbench_batch.zh.md) / [`English guide`](m1_workbench_batch.en.md).
+unchanged. See [`中文说明`](m1/m1_workbench_batch.zh.md) / [`English guide`](m1/m1_workbench_batch.en.md).
 
 新增受限批量工况入口与独立汇总，固定基准加最多 6 个请求工况，复用既有 CPU 正演、
 完整光谱和保存模型接口；逐工况记录质量、槽位、告警和 SI 参数偏差。
@@ -4360,7 +4360,7 @@ The requested noisy row, fixed old_branch display, estimates excitation temperat
 These are retained errors, not evidence that the new task selects or promotes that model.
 The UI default is fixed; new_branch remains its saved base arm, equivalent to new_summary.
 Hard-stop recovery/retry/version selection remains outside the page's scope. See
-[`中文说明`](m1_job_prediction.zh.md) / [`English guide`](m1_job_prediction.en.md).
+[`中文说明`](m1/m1_job_prediction.zh.md) / [`English guide`](m1/m1_job_prediction.en.md).
 
 新增独立预测适配器与工作台按钮，复用完整像素计数、曝光和掩码，连接六个保存模型；
 配置真值仅在预测后作 SI 对照，模拟任务与预测状态分开保存。
@@ -4390,7 +4390,7 @@ Fixed bounded rejected-body draining for Windows connection resets; no new CPU r
 Source manifest download allowlisted; repository documentation navigation remains outside
 HTTP scope. UI screenshot retained as evidence, not physical data. Prior exposure/joint/library
 manifest hashes unchanged. No training or learning-set merge. See
-[`中文说明`](m1_workbench.zh.md) / [`English guide`](m1_workbench.en.md).
+[`中文说明`](m1/m1_workbench.zh.md) / [`English guide`](m1/m1_workbench.en.md).
 
 新增中英文本机工作台，支持受限参数提交、后台执行、真实状态查询、已保存完整像素
 谱图与报告，并接入旧结果库。已通过页面实际运行温度／曝光联合任务，保留 4 条光谱，
@@ -4417,7 +4417,7 @@ running inspection and terminal replay passed. Thirteen structural job tests plu
 operating tests passed, including concurrent claims, interruption and failure preservation.
 Scoped Ruff and new-module Mypy passed; not a whole-suite or browser-submission check.
 Earlier joint/merged manifest hashes unchanged. See
-[`中文说明`](m1_simulation_job.zh.md) / [`English guide`](m1_simulation_job.en.md).
+[`中文说明`](m1/m1_simulation_job.zh.md) / [`English guide`](m1/m1_simulation_job.en.md).
 
 新增提交、执行、状态查询与验收接口，复用既有 CPU 正演；冻结配置和来源，独占执行，
 持久保留排队／运行／完成／失败状态、错误及部分产物。已实际运行曝光对照任务，
@@ -4448,7 +4448,7 @@ inspection. Screenshot saved as UI evidence, not physical data. Preview is loopb
 serves only this report directory. Live repository log links lie outside that HTTP root; offline
 workspace navigation works and documentation changes do not invalidate this numerical snapshot.
 Not a whole-suite rerun or new scientific accuracy claim. See
-[`中文说明`](m1_expanded_portal.zh.md) / [`English guide`](m1_expanded_portal.en.md).
+[`中文说明`](m1/m1_expanded_portal.zh.md) / [`English guide`](m1/m1_expanded_portal.en.md).
 
 新增独立离线平台入口，统一浏览 200 条观测、49 个物理组、6 个新旧模型版本。
 可按批次、工况和观测切换实际保存谱图及六参数对照；理想谱保留但预测为空，掩码、
@@ -4481,8 +4481,8 @@ paired directions can reverse. New base equals new summary, not independent impr
 These six test groups include viewed old groups: development diagnosis, not fresh blind
 evidence. No default promotion or old artifact overwrite. Sixty targeted tests and scoped
 Ruff/three-module Mypy passed; not the whole suite. Bilingual notes and simple logs are
-updated. See [`中文说明`](m1_development_expansion.zh.md) /
-[`English guide`](m1_development_expansion.en.md).
+updated. See [`中文说明`](m1/m1_development_expansion.zh.md) /
+[`English guide`](m1/m1_development_expansion.en.md).
 
 本步实际新增 16 个同域开发组合，复用原 CPU 正演生成 68 条观测；合并后保留 200 条、
 49 个物理组，训练可用含噪谱从 75 增至 114 条。没有更换正演或学习算法，也没有把
@@ -4509,7 +4509,7 @@ pixel on this composite score through all deletions, not statistical significanc
 No default model change. All 108 prediction slots, source/QC coverage, metrics, paired deletion
 scores, PNG/SVG and bilingual reports retained. Eighteen targeted tests, Ruff, two-module
 Mypy, actual generation/evaluation and read-only replay passed; not the whole suite. See
-[`中文说明`](m1_frozen_evaluation.zh.md) / [`English guide`](m1_frozen_evaluation.en.md).
+[`中文说明`](m1/m1_frozen_evaluation.zh.md) / [`English guide`](m1/m1_frozen_evaluation.en.md).
 
 本次新增生成前固定协议的新工况评价：8 个新参数组合加重复参考，实际生成 36 条观测，
 其中 24 条新工况含噪谱参与三类冻结模型评价，12 条明确排除并保留。所有 CPU 网格检查
@@ -4531,7 +4531,7 @@ additional bilingual notes are indexed, not misrepresented as completed executio
 dates are not inferred. Original files retained. Twenty-six related tests, Ruff and one-module
 Mypy passed; old scientific steps and the whole suite were not rerun. Sources/output hashes
 and content replay detect rehashed page tampering. See
-[`中文说明`](m1_demo_portal.zh.md) / [`English guide`](m1_demo_portal.en.md).
+[`中文说明`](m1/m1_demo_portal.zh.md) / [`English guide`](m1/m1_demo_portal.en.md).
 
 新增离线演示入口，集中复用模拟谱图、三类模型质量统计和逐条参数报告；来源身份匹配，
 复制文件保持原字节，没有新训练、模拟或噪声。历次说明按历史步骤整理为简明日志，
@@ -4554,7 +4554,7 @@ historical prediction difference 6.10e-15, tolerance 1e-10. Recorded internal ru
 not a benchmark. Saved CSV, NPZ, full source/QC manifest and separate bilingual HTML/MD.
 Eleven new tests; 45 targeted tests, Ruff, one-module Mypy, actual run and read-only validation
 passed, not the whole suite. Existing source modules/models/data remain unchanged. See
-[`中文说明`](m1_saved_prediction.zh.md) / [`English guide`](m1_saved_prediction.en.md).
+[`中文说明`](m1/m1_saved_prediction.zh.md) / [`English guide`](m1/m1_saved_prediction.en.md).
 
 统一入口已连接三类保存模型，待预测观测不需要标签。波长、曝光、计数定义与来源身份
 明确检查，失败、排除和非物理解均保留，不裁剪。实际保存 132×3×6 预测位置，
@@ -4582,7 +4582,7 @@ not stable/significant superiority on four holdout groups. Background test RMSE 
 excluded references, no finite nonphysical prediction. Thirty-four targeted tests, Ruff,
 two-module Mypy, actual ablation and read-only replay passed; no whole suite.
 Prior modules and artifacts unchanged. See
-[`中文说明`](m1_branch_ablation.zh.md) / [`English guide`](m1_branch_ablation.en.md).
+[`中文说明`](m1/m1_branch_ablation.zh.md) / [`English guide`](m1/m1_branch_ablation.en.md).
 
 主线新增两组来源明确的同上能级支线与条件背景描述，三组消融已实际执行。
 原摘要模型复用，新增两组共十个候选训练。联合组测试归一化误差 0.395869，
@@ -4611,7 +4611,7 @@ holdout. Models, feature QC, all-row predictions, comparison PNG/SVG and bilingu
 Twenty-nine targeted tests (including local saved-artifact tamper replay), Ruff, two-module Mypy,
 actual training and read-only validation passed. No whole suite, new spectra/noise or inverse
 recovery. Previous model and artifacts unchanged. See
-[`中文说明`](m1_summary_ridge.zh.md) / [`English guide`](m1_summary_ridge.en.md).
+[`中文说明`](m1/m1_summary_ridge.zh.md) / [`English guide`](m1/m1_summary_ridge.en.md).
 
 完成固定窗口低维特征提取和实际训练：40 个摘要加 40 个有效性通道，验证选 alpha=10。
 总体进度：模拟、联合数据、学习接口、首次训练、低维摘要模型比较均已接通。
@@ -4636,7 +4636,7 @@ CSV statuses, PNG/SVG parity plot, bilingual run reports and hash-bound manifest
 Read-only validation replays train statistics, normal-equation stationarity, predictions and
 metrics, without refitting. Twenty-two targeted tests, Ruff, Mypy and actual run passed.
 No new spectra, noise, external data or inverse recovery. See
-[`中文说明`](m1_ridge_baseline.zh.md) / [`English guide`](m1_ridge_baseline.en.md).
+[`中文说明`](m1/m1_ridge_baseline.zh.md) / [`English guide`](m1/m1_ridge_baseline.en.md).
 
 已完成首个多目标学习基线的实际训练与模型保存。训练专属缩放，验证选 alpha=1，
 冻结后评价测试；75/12/12 条观测分别来自 25/4/4 个物理组。
@@ -4661,7 +4661,7 @@ fits or truth-filled predictions. File validation reassembles source arrays with
 generation or optimization. Thirty-nine targeted tests, dataset-module Mypy, Ruff, actual
 export/views and the old bundle's compatibility check passed. Zero new spectra/noise/fits,
 normalization or learned training. See
-[`中文说明`](m1_joint_learning_dataset.zh.md) / [`English guide`](m1_joint_learning_dataset.en.md).
+[`中文说明`](m1/m1_joint_learning_dataset.zh.md) / [`English guide`](m1/m1_joint_learning_dataset.en.md).
 
 已解除学习导出对逐条反演的依赖，直接继承联合工况分区与上游候选像素，格式为 1.1；
 原 1.0 反演对照路径保留。实际导出 132×804 计数与掩码、六列 SI 真值和曝光。
@@ -4684,7 +4684,7 @@ Thirty-six targeted tests, Ruff, numerical-module Mypy, old artifact compatibili
 artifact/figure checks passed. Zero optimizer attempts or learned training. A non-overwriting
 figure revision reuses the same arrays, with explicit zero-new-computation lineage; its
 inherited draw counters must not be added to the original. See
-[`中文说明`](m1_joint_design.zh.md) / [`English guide`](m1_joint_design.en.md).
+[`中文说明`](m1/m1_joint_design.zh.md) / [`English guide`](m1/m1_joint_design.en.md).
 
 新增六目标与曝光的 SI Sobol/LHS 联合设计及 CLI，复用 CPU 正演。实际完成 32 联合点
 加一个固定参考：33 工况全部可用，保存 132 条 8192 像素观测，其中 99 条为新含噪谱；
@@ -4709,7 +4709,7 @@ Seven new tests and a 29-test targeted run passed; actual export and views, Ruff
 Mypy checks passed. Three target columns remain constant, so this is an interface bundle,
 not a six-parameter learned-accuracy benchmark. Next: expand joint parameter-domain sampling,
 then train a first learned baseline. See
-[`中文说明`](m1_learning_dataset.zh.md) / [`English guide`](m1_learning_dataset.en.md).
+[`中文说明`](m1/m1_learning_dataset.zh.md) / [`English guide`](m1/m1_learning_dataset.en.md).
 
 已将已有 30 条工况观测导出为学习接口，含 804 个候选像素、SI 真值标签、曝光与掩码；
 数值反演估计独立保存，不作为标签。同六参数物理组的曝光和噪声变体整体隔离。
@@ -4731,7 +4731,7 @@ are 3.35%/3.58%; sample 23 still has +23.26%/+25.09% errors despite convergence.
 This completes the new-scenario simulation/recovery/reporting chain, not uniform accuracy.
 Next: a standard dataset adapter with case-separated training/test splits for intelligent
 inversion, retaining numerical recovery as a baseline. See
-[`中文说明`](m1_operating_recovery.zh.md) / [`English guide`](m1_operating_recovery.en.md).
+[`中文说明`](m1/m1_operating_recovery.zh.md) / [`English guide`](m1/m1_operating_recovery.en.md).
 
 全部 30 条新观测已完成无先验/弱响应先验六参数配对反演，保留 60 条拟合与 180 次
 成功尝试，无触边或初值不一致；没有重新生成谱或噪声。十项 CPU 对照通过，过曝
@@ -4750,7 +4750,7 @@ declared 1e-3 coarse/fine relative-L2 tolerance (maximum 0.000427608). Separate 
 offline pages, four-panel overview/detail figures, complete input/status CSV, NPZ and source
 manifest are generated. Output validation reads stored records without regeneration.
 Next: batch recovery on these new observations, retaining no-prior and saturation exclusions.
-See [`中文说明`](m1_operating_sweep.zh.md) / [`English guide`](m1_operating_sweep.en.md).
+See [`中文说明`](m1/m1_operating_sweep.zh.md) / [`English guide`](m1/m1_operating_sweep.en.md).
 
 已执行十个预设 CPU 工况，分别改变激发温度、上能级柱密度、本征高斯线宽和曝光；
 共保留 30 条样本、20 条新含噪谱，零优化。九项常规工况可用，0.8 s 过曝项的三条
@@ -4768,7 +4768,7 @@ Saved-parameter forward replay agrees with all 804 original fit pixels at record
 rtol 1e-12 / atol 1e-9 counts. No new optimization or noise generation was performed.
 This is selected-line M1 simulation, not complete plasma OES or validated electron-temperature
 inference. Next: configuration-driven new scenario generation feeding this output format.
-See [`中文说明`](m1_simulation_demo.zh.md) / [`English guide`](m1_simulation_demo.en.md).
+See [`中文说明`](m1/m1_simulation_demo.zh.md) / [`English guide`](m1/m1_simulation_demo.en.md).
 
 已完成 M1 可浏览结果层：独立中英文离线页面、三组固定案例谱图、两张原消融图、
 完整六参数/状态 CSV，以及保留全部九条观测和 27 条全探测器拟合曲线的 NPZ
@@ -4787,7 +4787,7 @@ Stronger constraints increase response/background errors, and produce −7.23%/
 penalizes response only and records data/prior/total objectives separately.
 Priors are simulation assumptions, not calibration. Next: a unified simulation
 demo entry with spectra and fit/ablation outputs. See
-[`中文说明`](m1_response_prior.zh.md) / [`English guide`](m1_response_prior.en.md).
+[`中文说明`](m1/m1_response_prior.zh.md) / [`English guide`](m1/m1_response_prior.en.md).
 
 相同九条 804 像素谱复用无先验解，两个预设平坦响应先验新增 18 条拟合、
 保留 54 次优化尝试。含噪两臂各六条均不再温度触边；无/弱/较强约束的
@@ -4807,8 +4807,8 @@ The disabled-switch ablation was executed with zero new optimization attempts.
 Subset/full-pixel predictions and selected-pixel CPU comparisons pass recorded
 tolerances. This does not establish improved noisy identifiability. Next:
 configurable independent-response prior interface with explicit simulated-prior
-ablations. See [`中文说明`](m1_background_pixels.zh.md) /
-[`English guide`](m1_background_pixels.en.md).
+ablations. See [`中文说明`](m1/m1_background_pixels.zh.md) /
+[`English guide`](m1/m1_background_pixels.en.md).
 
 复用九条原谱与旧拟合，在 292 个谱线像素上增加 512 个固定几何背景像素，
 仅新增九条拟合、保留 27 次优化尝试。六条含噪配对温度中位绝对相对误差
@@ -4829,8 +4829,8 @@ coarse/fine grid and exact bilinear-continuum comparisons pass recorded toleranc
 This completes the finite-amplitude interface, not stable noisy identifiability.
 Next: use background-region pixels from these same spectra, with the current
 line-window fit retained as the ablation. See
-[`中文说明`](m1_joint_response_background.zh.md) /
-[`English guide`](m1_joint_response_background.en.md).
+[`中文说明`](m1/m1_joint_response_background.zh.md) /
+[`English guide`](m1/m1_joint_response_background.en.md).
 
 已执行三个预设响应/背景真值，每个含一条无噪声谱与两条含噪谱；两臂共享
 同一观测，保留 18 条拟合行和全部 54 次初值优化。三个无噪声联合拟合接近
@@ -4848,8 +4848,8 @@ background amplitude, and 49.14° after removing the four-parameter fit tangent.
 Only 23.98% of the weighted response direction and 39.09% of the background
 direction survive that last projection. These are conditional local-geometry
 results, not a joint nonlinear or experimental identifiability claim. See
-[`中文说明`](m1_response_background_directions.zh.md) /
-[`English guide`](m1_response_background_directions.en.md).
+[`中文说明`](m1/m1_response_background_directions.zh.md) /
+[`English guide`](m1/m1_response_background_directions.en.md).
 
 在同一 M1 模拟真值的 292 个拟合像素上，使用相同的期望计数噪声权重，
 比较响应倾斜 ±0.05 与背景斜率 0.0/0.4 的中心差分方向。两方向锐角从
@@ -4866,8 +4866,8 @@ and 15.74%. Boundary-limited fits occur only at the two tested ±20% levels
 (3/8 at each). The +5% point's lower temperature error is a conditional,
 non-monotonic result, not evidence that the wrong response is preferable.
 The merger rechecks saved-fit topology and hashes without rerunning optimization.
-See [`中文说明`](m1_response_tilt_sweep.zh.md) /
-[`English guide`](m1_response_tilt_sweep.en.md).
+See [`中文说明`](m1/m1_response_tilt_sweep.zh.md) /
+[`English guide`](m1/m1_response_tilt_sweep.en.md).
 
 相同八条已保存曝光现形成来源绑定的七档拟合索引，响应倾斜测试点为
 −20%、−10%、−5%、0、+5%、+10%、+20%。激发温度中位绝对相对误差依次为
@@ -4885,8 +4885,8 @@ rows and 48 new optimizer attempts were preserved. The matched/short-wave-high/
 long-wave-high median absolute excitation-temperature errors are 6.45%/18.13%/
 15.74%; each tilted arm has 3/8 boundary-limited fits. This is a synthetic
 sensitivity result, not a measured calibration error. See
-[`中文说明`](m1_response_tilt_mismatch.zh.md) /
-[`English guide`](m1_response_tilt_mismatch.en.md).
+[`中文说明`](m1/m1_response_tilt_mismatch.zh.md) /
+[`English guide`](m1/m1_response_tilt_mismatch.en.md).
 
 新加入响应先于 ILSF 的仿射响应—高斯谱线解析算子，并以相对 L2 容差 `5e-4`
 对照通用 CPU 正演。在相同的八条标称线宽曝光上，用预设的 ±0.2 响应端点倾斜
@@ -4903,8 +4903,8 @@ line physics, instrument, masks, bounds, starts, and noise draws stay fixed. All
 fit rows are retained and recovered. Median absolute excitation-temperature errors
 are 6.45%/6.55%/6.00%; median background-amplitude errors are 3.06%/2.49%/8.14%.
 The wrong steeper template's smaller temperature error does not establish a better
-physical model. See [`中文说明`](m1_background_shape_mismatch.zh.md) /
-[`English guide`](m1_background_shape_mismatch.en.md).
+physical model. See [`中文说明`](m1/m1_background_shape_mismatch.zh.md) /
+[`English guide`](m1/m1_background_shape_mismatch.en.md).
 
 在 0.10 nm ILSF 档的相同 8 条已保存含噪曝光上，仅将拟合源连续谱斜率从匹配的
 0.2 切换至 0.0 或 0.4，背景幅度仍自由拟合，其余物理、仪器、像素、边界、
@@ -4921,8 +4921,8 @@ replayable known-truth error inventory. Fixed-ILSF states remain 8/8 boundary-li
 excitation-temperature errors are 2.14%/6.45%/2.95%; the 25% intrinsic-width
 errors in both mismatch branches are boundary effects. The no-constraint arm has
 24/24 unestimated, not-identifiable rows. See
-[`中文说明`](m1_width_batch_diagnostics.zh.md) /
-[`English guide`](m1_width_batch_diagnostics.en.md).
+[`中文说明`](m1/m1_width_batch_diagnostics.zh.md) /
+[`English guide`](m1/m1_width_batch_diagnostics.en.md).
 
 同一批 96 条带背景曝光现选定每档前 8 条拟合，形成 48 条臂状态、72 条优化尝试，
 并新增带来源重放校验的模拟真值误差索引。0.09/0.10/0.11 nm 固定 ILSF 状态分别
@@ -4939,8 +4939,8 @@ All 96 sampled exposure arrays match the previous run elementwise. Fixed-nominal
 ILSF states are 4/4 boundary-limited at 0.09 nm, 4/4 recovered at 0.10 nm, and
 4/4 boundary-limited at 0.11 nm; no-constraint states are 12/12 not-identifiable
 by model design. This is an exploratory small batch, not a recovery-rate estimate.
-See [`中文说明`](m1_width_background_batch_fit.zh.md) /
-[`English guide`](m1_width_background_batch_fit.en.md).
+See [`中文说明`](m1/m1_width_background_batch_fit.zh.md) /
+[`English guide`](m1/m1_width_background_batch_fit.en.md).
 
 带背景曝光组现支持显式指定多个拟合重复序号，同时保持旧单序号产物可校验。
 三档各拟合序号 0–3，得到 24 条臂状态、36 条优化尝试；全部 96 条采样数组
@@ -4956,8 +4956,8 @@ ensemble. All three reconstructed totals match its arrays elementwise. The local
 replicate 0 per width was fitted: fixed-nominal-ILSF states were boundary-limited,
 recovered, boundary-limited; no-independent-constraint states were all
 not-identifiable. Noise-off draws equal the expected totals elementwise. This is
-not a 32-replicate recovery rate. See [`中文说明`](m1_width_background_exposures.zh.md) /
-[`English guide`](m1_width_background_exposures.en.md).
+not a 32-replicate recovery rate. See [`中文说明`](m1/m1_width_background_exposures.zh.md) /
+[`English guide`](m1/m1_width_background_exposures.en.md).
 
 现有 CPU 线宽报告已接入共同幅度的源端连续背景曝光组；三档重建总谱与报告数组
 逐元素相同。本地每档 32 次、合计 96/96 次抽样完成，无饱和或失败。每档只拟合
@@ -4972,8 +4972,8 @@ per-width ensemble completed 96/96 samples without saturation or failure; each s
 and array slot is retained. A noise-off ablation reproduces the deterministic means
 elementwise. The figure separates expected spectra, single sampled exposures, and
 their own noise residuals. This is illustrative, not width detectability. See
-[`中文说明`](m1_ilsf_noisy_ensemble.zh.md) /
-[`English guide`](m1_ilsf_noisy_ensemble.en.md).
+[`中文说明`](m1/m1_ilsf_noisy_ensemble.zh.md) /
+[`English guide`](m1/m1_ilsf_noisy_ensemble.en.md).
 
 三档已保存的 ILSF 宽度预览现接入原有泊松/读出/ADC 采样器，以独立且可重放的
 宽度—重复序号随机流各抽样 32 次。本地 96/96 样本完成，无饱和或失败；状态和数组
@@ -4988,8 +4988,8 @@ noise-scale ratios, and a local figure near 811.531 nm. Matched intrinsic spectr
 and all non-width instrument settings are checked before comparison. The largest
 per-pixel ratios are 6.76 and 7.29 for the narrow/broad branches, respectively;
 these are descriptive simulation scales, not detection limits. See
-[`中文说明`](m1_ilsf_pixel_contrast.zh.md) /
-[`English guide`](m1_ilsf_pixel_contrast.en.md).
+[`中文说明`](m1/m1_ilsf_pixel_contrast.zh.md) /
+[`English guide`](m1/m1_ilsf_pixel_contrast.en.md).
 
 0.09/0.10/0.11 nm 三条高斯 ILSF 预览现有带来源重放校验的逐像素差异产物：
 期望计数、计数差、相对标称探测器噪声的比值及 811.531 nm 附近图示。
@@ -5002,7 +5002,7 @@ The completed detector pipeline, rebuilt two-branch width-truth run, and rebuilt
 handoff are now bound into a replayable five-artifact index. The three-run chain and
 five-role index passed their validators; hashes reject mixing older and new branches.
 Pilot failures, saturation, boundary hits, and non-identifiability remain explicit.
-See [`中文说明`](m1_pipeline_index.zh.md) / [`English guide`](m1_pipeline_index.en.md).
+See [`中文说明`](m1/m1_pipeline_index.zh.md) / [`English guide`](m1/m1_pipeline_index.en.md).
 
 已完成的探测器管线、两分支线宽真值重建和线宽交接现组成可重放的五产物索引。
 三段运行来源链和五模块索引均通过校验；哈希约束拒绝新旧分支误混。
@@ -5017,8 +5017,8 @@ element-for-element. A new width handoff binds only these rebuilt truth sources 
 the new detector pipeline's nominal/reference sources; its 2/2 stages completed.
 Rows, fit attempts, arrays, and figures match the prior same-condition handoff,
 while distinct provenance hashes remain recorded. See
-[`中文说明`](m1_width_truth_source_recipe.zh.md) /
-[`English guide`](m1_width_truth_source_recipe.en.md).
+[`中文说明`](m1/m1_width_truth_source_recipe.zh.md) /
+[`English guide`](m1/m1_width_truth_source_recipe.en.md).
 
 源端配方的向后兼容 `1.1.0` 拓扑现可从本地原子/配置输入重建 0.09 和 0.11 nm 两条
 ILSF 真值分支。两分支 10/10 阶段完成、校验通过，全部源端数组与旧同条件结果逐元素
@@ -5033,8 +5033,8 @@ truth sources were explicit, hash-bound older simulation branches, not outputs o
 new six-branch run. That local report/figure handoff completed 2/2
 steps. Its 18 rows, attempts, four arrays, and two PNG hashes match the earlier
 same-condition results. No independent ILSF calibration arm was run. See
-[`中文说明`](m1_width_pipeline_handoff.zh.md) /
-[`English guide`](m1_width_pipeline_handoff.en.md).
+[`中文说明`](m1/m1_width_pipeline_handoff.zh.md) /
+[`English guide`](m1/m1_width_pipeline_handoff.en.md).
 
 新管线的 8192 像素标称源和 2048 像素辐亮度参考源已接入两状态线宽报告及图示。
 初版交接的 0.09/0.11 nm 真值来自两条显式、哈希绑定的旧模拟分支，
@@ -5049,7 +5049,7 @@ one command. The local downstream run completed 8/8 steps and its top-level vali
 passed. All six noise arrays match the earlier run element-for-element, and pixel/
 electronics physical and numerical row fields agree. Provenance hashes differ because
 the source artifact paths are new; they are deliberately not normalized away. See
-[`中文说明`](m1_detector_pipeline.zh.md) / [`English guide`](m1_detector_pipeline.en.md).
+[`中文说明`](m1/m1_detector_pipeline.zh.md) / [`English guide`](m1/m1_detector_pipeline.en.md).
 
 现可用一条命令把已完成的六源端运行自动交给新生成的哈希绑定试筛配方。本地下游
 8/8 步完成，顶层校验通过。六档噪声数组与旧运行逐元素相同，像素/电子学的物理和
@@ -5064,8 +5064,8 @@ run completed all 30 stages; every array in the six final source artifacts is
 element-for-element equal to its earlier individually generated counterpart. This
 is software replay consistency, not physical validation. The downstream detector
 pilot recipe can now be connected through the automatic handoff above. See
-[`中文说明`](m1_detector_source_recipe.zh.md) /
-[`English guide`](m1_detector_source_recipe.en.md).
+[`中文说明`](m1/m1_detector_source_recipe.zh.md) /
+[`English guide`](m1/m1_detector_source_recipe.en.md).
 
 新配方现可从本地原子快照和配置，独立重建六条探测器试筛上游分支：预览、CPU 场景、
 CPU/快速后端审计、背景消融、源端传输。本地 30/30 阶段完成；六个终点产物中的
@@ -5082,7 +5082,7 @@ at the 4096 baseline, `pilot_fail` for 30-count read noise, `saturated` for the
 10000-count full well, and `pilot_pass` for half conversion. These are deterministic
 simulation-screen statuses, not calibrated performance. Earlier failed runs `v0.1.0`–
 `v0.1.2` remain as explicit diagnostic artifacts. See
-[`中文说明`](m1_detector_pilot_recipe.zh.md) / [`English guide`](m1_detector_pilot_recipe.en.md).
+[`中文说明`](m1/m1_detector_pilot_recipe.zh.md) / [`English guide`](m1/m1_detector_pilot_recipe.en.md).
 
 第二阶段现可从六个有哈希约束、已验证的源端连续谱产物，重跑固定辐亮度噪声反演并
 重新汇总像素与电子学两项试筛。本地 `v0.1.3` 八步均完成。2048/4096/8192 像素
@@ -5099,7 +5099,7 @@ without prior report directories. The local run completed both steps and all thr
 scenarios. Its 2048-pixel preview exactly matches the earlier saved expected-count array;
 this is replay consistency, not physical validation. A missing or changed local atomic
 snapshot blocks before output, and failed stages remain explicit. See
-[`中文说明`](m1_forward_recipe.zh.md) / [`English guide`](m1_forward_recipe.en.md).
+[`中文说明`](m1/m1_forward_recipe.zh.md) / [`English guide`](m1/m1_forward_recipe.en.md).
 
 五输入文件哈希绑定配方现可不依赖旧报告目录，重新生成 M1 预览和三场景 CPU 谱。
 本地两步完成，三个场景均成功；2048 像素预览的期望计数与先前同条件产物逐像素一致，
@@ -5112,8 +5112,8 @@ forward spectrum, pixel sampling, electronics, width inversion, and figures. Ato
 line-selection identities and pilot/inversion scenarios agree. The index retains pilot
 failures, saturation, boundary fits, and non-identifiability without a pooled accuracy
 claim. The forward preview has a different instrument configuration; line selection and
-source rights remain unreviewed. See [`中文说明`](m1_pre_experiment_index.zh.md) /
-[`English guide`](m1_pre_experiment_index.en.md).
+source rights remain unreviewed. See [`中文说明`](m1/m1_pre_experiment_index.zh.md) /
+[`English guide`](m1/m1_pre_experiment_index.en.md).
 
 五类已验证产物现通过带哈希的中英双语索引关联：正演谱、像素采样、电子学、线宽反演和图表。
 原子/谱线来源与试筛/反演场景一致；索引保留试筛失败、饱和、触边及不可辨识状态，
@@ -5125,8 +5125,8 @@ The saved 8192-pixel report now has replayable CPU spectrum and fixed-fit parame
 figures. Three truth widths and three scenarios are displayed; all nine no-constraint
 states remain without estimates, while six width-mismatch fixed fits are marked as
 boundary-limited. The two PNGs and their manifest are source-hash-bound. See
-[`中文说明`](m1_width_ablation_figures.zh.md) /
-[`English guide`](m1_width_ablation_figures.en.md).
+[`中文说明`](m1/m1_width_ablation_figures.zh.md) /
+[`English guide`](m1/m1_width_ablation_figures.en.md).
 
 已从 8192 像素报告导出可复算的 CPU 谱图和固定宽度拟合误差图，覆盖三个真值线宽与三个
 场景。九条无约束状态没有估计值，六条宽度失配的固定拟合标为触边。两张 PNG 与源报告
@@ -5158,8 +5158,8 @@ all starts, and failures are retained and replayed.
 共 18 行，其中九条无约束行均为 `not_identifiable`。固定宽度控制组三项为内点，
 六项宽度失配均触边。固定组状态、线宽误差与保存的加权残差逐项吻合上一步独立失配
 报告（九项残差最大差 0）。输入哈希、CPU 真值谱、所有初值尝试与失败状态均可追溯重算。
-[`中文说明`](m1_width_ablation_report.zh.md) /
-[`English guide`](m1_width_ablation_report.en.md)。
+[`中文说明`](m1/m1_width_ablation_report.zh.md) /
+[`English guide`](m1/m1_width_ablation_report.en.md)。
 
 ## M1 constrained line–continuum–width inverse / M1 谱线—连续谱—线宽联合反演
 
@@ -5179,8 +5179,8 @@ scenario runner is now integrated with the admissibility gate.
 CPU 计算的 ILSF 两端模板于拟合掩膜上相对 L2 差不超过 `1e-8` 时才可使用，否则拒绝。
 测试专用双线场景五项参数在合成真值 `0.1%` 内恢复，拟合像素的 CPU/快速计数满足已有
 `1e-3` 容差。文件制、可重放的逐场景运行器现已接入准入检查。
-[`中文说明`](m1_constrained_width.zh.md) /
-[`English guide`](m1_constrained_width.en.md)。
+[`中文说明`](m1/m1_constrained_width.zh.md) /
+[`English guide`](m1/m1_constrained_width.en.md)。
 
 ## Gaussian width-decomposition kernel / 高斯双宽度数值内核
 
@@ -5199,8 +5199,8 @@ meets the recorded `1e-3` relative-L2 CPU-backend tolerance in the tested config
 多初值尝试。仅在合成单线软件测试中，两项宽度于 0.01% 内恢复；这是算法测试，不是
 完整 M1 联合参数或实验精度验证。同一测试线的快速/CPU 正演对照满足已有 `1e-3`
 相对 L2 容差，仅适用于本测试配置。
-[`中文说明`](gaussian_width_decomposition.zh.md) /
-[`English guide`](gaussian_width_decomposition.en.md)。
+[`中文说明`](notes/gaussian_width_decomposition.zh.md) /
+[`English guide`](notes/gaussian_width_decomposition.en.md)。
 
 ## M1 independent ILSF constraint gate / M1 独立 ILSF 约束门禁
 
@@ -5215,8 +5215,8 @@ no calibration values and runs no two-width fit.
 宽度快照。加载时核对来源/版本/日期/哈希、权利与审核状态、仪器身份、波长介质与谱线覆盖、
 SI 宽度及正的不确定度、恒定高斯模型约束。缺失或待审输入明确报告不可独立辨识。
 本步没有加入标定数值，也没有执行双宽度拟合。
-[`中文说明`](m1_ilsf_width_constraint.zh.md) /
-[`English guide`](m1_ilsf_width_constraint.en.md)。
+[`中文说明`](m1/m1_ilsf_width_constraint.zh.md) /
+[`English guide`](m1/m1_ilsf_width_constraint.en.md)。
 
 ## M1 Gaussian-width identifiability / M1 高斯线宽可辨识性
 
@@ -5235,8 +5235,8 @@ ILSF 0.09/0.11 nm 的三个场景映射到标称 0.10 nm ILSF 后，0.09 nm 档�
 本征线宽低于 15 pm 下界、另一项无实数解；0.11 nm 档三项均高于 25 pm 上界。
 六项解析触边预测与保存的六项反演状态一致。没有额外信息时，当前受限谱线模型不能独立
 识别同时放开的两项线宽。
-[`中文说明`](m1_ilsf_width_identifiability.zh.md) /
-[`English guide`](m1_ilsf_width_identifiability.en.md)。
+[`中文说明`](m1/m1_ilsf_width_identifiability.zh.md) /
+[`English guide`](m1/m1_ilsf_width_identifiability.en.md)。
 
 ## M1 noiseless systematic mismatch / M1 无噪声系统失配
 
@@ -5255,8 +5255,8 @@ failure statuses, and source hashes are retained; no experimental accuracy is in
 平方和约 3.7–4.2。若真实 ILSF 为 0.09 或 0.11 nm、反演固定 0.10 nm，6 条标称
 反演全部触边，其线宽误差不可作为无约束偏差估计。CPU 正演输入、多初值尝试、失败状态
 与来源哈希均保留；不推断实验精度。
-[`中文说明`](m1_systematic_mismatch.zh.md) /
-[`English guide`](m1_systematic_mismatch.en.md)。
+[`中文说明`](m1/m1_systematic_mismatch.zh.md) /
+[`English guide`](m1/m1_systematic_mismatch.en.md)。
 
 ## M1 second-seed and ordered stress points / M1 第二种子与有序压力点
 
@@ -5275,8 +5275,8 @@ or real detector threshold, and 8192 is only a candidate simulation grid.
 4096 像素单因素点已分别重跑 CPU、源背景和噪声链路，12 组同种子配对物理检查全部通过；
 满阱 10000 counts 的两个种子分别保留 3 次和 1 次采样饱和。两种种子不足以估计通过
 概率或真实探测器阈值，8192 目前只是后续模拟的候选网格。
-[`中文说明`](m1_electronics_seed_sweep.zh.md) /
-[`English guide`](m1_electronics_seed_sweep.en.md)。
+[`中文说明`](m1/m1_electronics_seed_sweep.zh.md) /
+[`English guide`](m1/m1_electronics_seed_sweep.en.md)。
 
 ## M1 one-factor electronics stress / M1 电子学单因素压力测试
 
@@ -5292,8 +5292,8 @@ draws and fails, while half conversion remains 34/33 and passes this single-seed
 每档均重新执行 CPU、源背景与含噪反演。带哈希的汇总检查共同物理源及 CPU 计数缩放律。
 基线内点/线宽准确内点为 `34/33`（共 36 次）；较高读噪为 `31/27` 且不通过，较低
 满阱保留 3 次饱和样本且不通过，转换减半仍为 `34/33` 并在本次固定种子试运行中通过。
-[`中文说明`](m1_electronics_sensitivity.zh.md) /
-[`English guide`](m1_electronics_sensitivity.en.md)。
+[`中文说明`](m1/m1_electronics_sensitivity.zh.md) /
+[`English guide`](m1/m1_electronics_sensitivity.en.md)。
 
 ## M1 fixed-radiance pixel sampling / M1 固定辐亮度像素采样
 
@@ -5317,8 +5317,8 @@ second seed first passes at 8192 pixels.
 新增带哈希的汇总器，独立核对仪器与场景不变量、CPU 谱线总计数守恒（最大相对差
 `4.95×10⁻¹⁶`）及双重 90% 规则；首个通过档为 4096 像素仅是种子 40812 的结果，
 第二种子下首个通过档为 8192 像素。
-[`中文说明`](m1_pixel_sampling_fixed_source.zh.md) /
-[`English guide`](m1_pixel_sampling_fixed_source.en.md)。
+[`中文说明`](m1/m1_pixel_sampling_fixed_source.zh.md) /
+[`English guide`](m1/m1_pixel_sampling_fixed_source.en.md)。
 
 ## M1 fixed-pixel resolution comparison / M1 固定像素分辨率对照
 
@@ -5335,7 +5335,7 @@ interior fits improve from 6/36 to 25/36 to 34/36; fits that are both interior a
 `90,001→180,001` 点后通过；两档新增 CPU/快速后端三场景审计均通过。已建模内点数
 依次为 `6/36、25/36、34/36`，同时为内点且线宽误差不超过 10% 的数量为
 `2/36、11/36、25/36`；均未达到双重 90% 筛选线。忽略背景的 108 次拟合全部触边。
-[`中文说明`](m1_resolution_comparison.zh.md) / [`English guide`](m1_resolution_comparison.en.md)。
+[`中文说明`](m1/m1_resolution_comparison.zh.md) / [`English guide`](m1/m1_resolution_comparison.en.md)。
 
 ## M1 noisy exposure screen / M1 含噪曝光筛选
 
@@ -5352,8 +5352,8 @@ in this grid, and the pilot is not uncertainty coverage.
 已建模组在 0.60 s 达到 25/36 内点，但仍未满足明确的 90% 试运行筛选线；0.80 s 在
 固定拟合窗口内期望饱和。忽略背景组在所有未饱和点均无内点解。本扫描未找到稳定且未
 饱和的曝光点，也不能作为不确定度覆盖率评定。
-[`中文说明`](m1_source_background_exposure_sweep.zh.md) /
-[`English guide`](m1_source_background_exposure_sweep.en.md)。
+[`中文说明`](m1/m1_source_background_exposure_sweep.zh.md) /
+[`English guide`](m1/m1_source_background_exposure_sweep.en.md)。
 
 ## M1 paired stochastic inverse / M1 配对随机反演
 
@@ -5368,8 +5368,8 @@ exposure and bounds; 12 draws/scenario are not coverage calibration.
 三档消融。本地三场景试运行中，每个含噪档各 36 次采样、72 次拟合；全部有解，但 66 次
 触边：已建模 30/36，忽略背景 36/36。无噪声档已建模 3 个内点、忽略背景 3 个触边。
 这暴露了当前曝光和边界下的含噪线宽恢复困难；每场景 12 次不构成覆盖率标定。
-[`中文说明`](m1_source_background_noise.zh.md) /
-[`English guide`](m1_source_background_noise.en.md)。
+[`中文说明`](m1/m1_source_background_noise.zh.md) /
+[`English guide`](m1/m1_source_background_noise.en.md)。
 
 ## M1 source-background paired inverse / M1 源端背景配对反演
 
@@ -5383,8 +5383,8 @@ boundary-limited ignored arm. This is a same-assumption shape comparison, not ex
 建模组 9 个为内点，忽略组 9 个触边。相对计数空间模板同臂结果，三参数最大绝对相对
 位移分别为 `5.3e-10%` 和 `5.1e-4%`；后者触边，不应当作稳定估计。这里只比较同一
 数值假设下的背景路径，不是实验验证。
-[`中文说明`](m1_source_background_recovery.zh.md) /
-[`English guide`](m1_source_background_recovery.en.md)。
+[`中文说明`](m1/m1_source_background_recovery.zh.md) /
+[`English guide`](m1/m1_source_background_recovery.en.md)。
 
 ## M1 source-side smooth continuum transport / M1 源端平滑连续谱传输
 
@@ -5400,7 +5400,7 @@ This is transport of an assumed smooth source, not identification of a plasma-co
 九个联合场景与既有计数模板比较：拟合像素相对 L2 差 `7.14e-5`，最大像素差小于
 `0.0083 count`，无新增饱和。这里只研究假设平滑源谱的仪器传输，不识别具体等离子体
 连续辐射机制。
-[`中文说明`](m1_source_continuum.zh.md) / [`English guide`](m1_source_continuum.en.md)。
+[`中文说明`](m1/m1_source_continuum.zh.md) / [`English guide`](m1/m1_source_continuum.en.md)。
 
 ## M1 smooth detector-background ablation / M1 平滑计数背景消融
 
@@ -5416,7 +5416,7 @@ numerical assumption, not a plasma continuum model or measured background.
 已建模背景引起的线宽相对位移至多 `2.96e-7`。忽略背景臂的九个解全部触边，
 `χ²≈3586–3622`，另两臂约 `2.2e-10`。模板只是计数空间数值假设，非等离子体
 连续辐射模型或实测背景。
-[`中文说明`](m1_background_ablation.zh.md) / [`English guide`](m1_background_ablation.en.md)。
+[`中文说明`](m1/m1_background_ablation.zh.md) / [`English guide`](m1/m1_background_ablation.en.md)。
 
 ## M1 paired joint recovery / M1 联合场景配对反演
 
@@ -5433,7 +5433,7 @@ CPU 权重、边界和三个起点。9/9 配对场景恢复，54/54 起点成功
 无边界解或跨起点不一致。快速自洽对照在数值精度内恢复真值；完整 CPU 输入带来的
 激发温度与柱密度相对位移分别小于 `3.21e-8`、`6.18e-10`，本征线宽为
 `0.429%–0.641%`。这是确定性后端反演位移，不是实验不确定度。
-[`中文说明`](m1_joint_recovery_bias.zh.md) / [`English guide`](m1_joint_recovery_bias.en.md)。
+[`中文说明`](m1/m1_joint_recovery_bias.zh.md) / [`English guide`](m1/m1_joint_recovery_bias.en.md)。
 
 ## M1 joint backend CPU-golden audit / M1 联合场景后端一致性审计
 
@@ -5448,7 +5448,7 @@ restricted generic-instrument assumptions, not experimental validation.
 联合扰动完整 CPU 谱审核解析高斯快速计数后端：9/9 行满足预设相对 L2 `1e-3`、有效像素
 最大相对差 `7e-3` 容差；实得范围分别为 `3.376e-5–3.386e-5`、
 `4.312e-4–4.342e-4`。这是受限通用仪器假设下的软件数值一致性，不是实验验证。
-[`中文说明`](m1_joint_backend_audit.zh.md) / [`English guide`](m1_joint_backend_audit.en.md)。
+[`中文说明`](m1/m1_joint_backend_audit.zh.md) / [`English guide`](m1/m1_joint_backend_audit.en.md)。
 
 ## M1 joint full-forward shape comparison / M1 联合扰动完整正演对照
 
@@ -5465,7 +5465,7 @@ These are simulation-only shape diagnostics, not an experimental breakdown thres
 `0.1 s` 假设下 8/8 角点完成对照。线性近似相对误差在 5% 档为 `4.68%–5.16%`、
 10% 档为 `9.60%–10.07%`；有限扰动相加后的交互误差分别为 `0.043%–0.045%`、
 `0.083%–0.092%`。这是模拟谱形诊断，不是实验失效阈值。
-[`中文说明`](m1_joint_shape_linearity.zh.md) / [`English guide`](m1_joint_shape_linearity.en.md)。
+[`中文说明`](m1/m1_joint_shape_linearity.zh.md) / [`English guide`](m1/m1_joint_shape_linearity.en.md)。
 
 ## M1 local shape step-size audit / M1 局部谱形步长审计
 
@@ -6001,28 +6001,28 @@ bundled. The generic instrument parameters are explicit simulation assumptions, 
 
 - 2026-11-24：已保存窗口可展开核对算例与仪器条件，两窗口中英文HTTP验证通过。
 
-- 2026-11-24：完成两自定义仪器窗口的确定性留出比较。固定亮度首位 2 eV，补偿后首位 3 eV，原五候选排序保留。详见 [中文说明](m2_window_holdout_20261124.zh.md) 和 [English](m2_window_holdout_20261124.en.md)。
+- 2026-11-24：完成两自定义仪器窗口的确定性留出比较。固定亮度首位 2 eV，补偿后首位 3 eV，原五候选排序保留。详见 [中文说明](m2/m2_window_holdout_20261124.zh.md) 和 [English](m2/m2_window_holdout_20261124.en.md)。
 
-- 2026-11-24：两个自定义窗口候选库与评分覆盖完成。700–900 nm完整覆盖原两线定义，两个窗口原十线覆盖均不完整。见 [中文说明](m2_window_library_20261124.zh.md) 和 [English](m2_window_library_20261124.en.md)。
+- 2026-11-24：两个自定义窗口候选库与评分覆盖完成。700–900 nm完整覆盖原两线定义，两个窗口原十线覆盖均不完整。见 [中文说明](m2/m2_window_library_20261124.zh.md) 和 [English](m2/m2_window_library_20261124.en.md)。
 
-- 2026-11-24：700–900 nm 同窗完整两线有限库对照完成。亮度补偿下固定密度与β首位3 eV，仅放开β首位1 eV。详见 [中文](m2_window_two_line_mean_20261124.zh.md) 和 [English](m2_window_two_line_mean_20261124.en.md)。
+- 2026-11-24：700–900 nm 同窗完整两线有限库对照完成。亮度补偿下固定密度与β首位3 eV，仅放开β首位1 eV。详见 [中文](m2/m2_window_two_line_mean_20261124.zh.md) 和 [English](m2/m2_window_two_line_mean_20261124.en.md)。
 
-- 2026-11-24：完成 700–900 nm 九线确定性检索。自由组两政策首位3 eV，1 eV温度第三。见 [中文](m2_window_nine_line_mean_20261124.zh.md) 和 [English](m2_window_nine_line_mean_20261124.en.md)。
+- 2026-11-24：完成 700–900 nm 九线确定性检索。自由组两政策首位3 eV，1 eV温度第三。见 [中文](m2/m2_window_nine_line_mean_20261124.zh.md) 和 [English](m2/m2_window_nine_line_mean_20261124.en.md)。
 
-- 2026-11-24：执行 700–900 nm 留出谱线增补，原两线加 810.3693 nm 后两政策四组均由3 eV排首位。见 [中文](m2_window_line_additions_20261124.zh.md) 和 [English](m2_window_line_additions_20261124.en.md)。
+- 2026-11-24：执行 700–900 nm 留出谱线增补，原两线加 810.3693 nm 后两政策四组均由3 eV排首位。见 [中文](m2/m2_window_line_additions_20261124.zh.md) 和 [English](m2/m2_window_line_additions_20261124.en.md)。
 
-- 2026-11-28：700–900 nm 离散库留出覆盖 2.25、2.5、2.75 eV。新完成的两端查询中，三线组合将最近库温度排在首位，2.25 eV 截断表算例的分差仍小。见 [中文](m2_window_local_holdouts_20261128.zh.md) 和 [English](m2_window_local_holdouts_20261128.en.md)。
+- 2026-11-28：700–900 nm 离散库留出覆盖 2.25、2.5、2.75 eV。新完成的两端查询中，三线组合将最近库温度排在首位，2.25 eV 截断表算例的分差仍小。见 [中文](m2/m2_window_local_holdouts_20261128.zh.md) 和 [English](m2/m2_window_local_holdouts_20261128.en.md)。
 
-- 2026-11-28：20 组留出分差可追溯至各谱线窗口及所选候选。2.25 eV 截断表的三线小分差来自共享窗口分差减少与新增窗口的抵消。见 [中文](m2_window_local_gap_20261128.zh.md) 和 [English](m2_window_local_gap_20261128.en.md)。
+- 2026-11-28：20 组留出分差可追溯至各谱线窗口及所选候选。2.25 eV 截断表的三线小分差来自共享窗口分差减少与新增窗口的抵消。见 [中文](m2/m2_window_local_gap_20261128.zh.md) 和 [English](m2/m2_window_local_gap_20261128.en.md)。
 
-- 2026-11-28：M2 匹配仪器窗口已可只读查看留出检索与逐窗分差，并下载三份 CSV 和两份来源清单。两窗口中英文 HTTP 验收通过，访问产生零任务。见 [中文](m2_instrument_window_20261119.zh.md) 和 [English](m2_instrument_window_20261119.en.md)。
+- 2026-11-28：M2 匹配仪器窗口已可只读查看留出检索与逐窗分差，并下载三份 CSV 和两份来源清单。两窗口中英文 HTTP 验收通过，访问产生零任务。见 [中文](m2/m2_instrument_window_20261119.zh.md) 和 [English](m2/m2_instrument_window_20261119.en.md)。
 
-- 2026-11-28：保存窗口可通过 `Start-ArSpecTwin-M2-Window.ps1` 启动，使用 `-WithHoldouts` 同时打开留出结果入口。两种模式实启通过，Windows 控制信号停机复测已写入 `stopped`。见 [中文](m2_instrument_window_20261119.zh.md) 和 [English](m2_instrument_window_20261119.en.md)。
+- 2026-11-28：保存窗口可通过 `Start-ArSpecTwin-M2-Window.ps1` 启动，使用 `-WithHoldouts` 同时打开留出结果入口。两种模式实启通过，Windows 控制信号停机复测已写入 `stopped`。见 [中文](m2/m2_instrument_window_20261119.zh.md) 和 [English](m2/m2_instrument_window_20261119.en.md)。
 
-- 2026-11-28：窗口正演目录可直接进入同窗候选检索。4% 壁面返回算例新传播两组计数，实跑 1,080 个候选，两政策的温度排序均由 3 eV 居首。见 [中文](m2_window_forward_retrieval_20261128.zh.md) 和 [English](m2_window_forward_retrieval_20261128.en.md)。
+- 2026-11-28：窗口正演目录可直接进入同窗候选检索。4% 壁面返回算例新传播两组计数，实跑 1,080 个候选，两政策的温度排序均由 3 eV 居首。见 [中文](m2/m2_window_forward_retrieval_20261128.zh.md) 和 [English](m2/m2_window_forward_retrieval_20261128.en.md)。
 
-- 2026-11-28：窗口正演与排序已有单命令入口，由库给出窗口设置，故障注入确认检索失败后可单独重试。750–850 nm 实跑 1,080 拟合，两政策排序与同像素间距的宽窗一致。见 [中文](m2_window_forward_retrieval_20261128.zh.md) 和 [English](m2_window_forward_retrieval_20261128.en.md)。
+- 2026-11-28：窗口正演与排序已有单命令入口，由库给出窗口设置，故障注入确认检索失败后可单独重试。750–850 nm 实跑 1,080 拟合，两政策排序与同像素间距的宽窗一致。见 [中文](m2/m2_window_forward_retrieval_20261128.zh.md) 和 [English](m2/m2_window_forward_retrieval_20261128.en.md)。
 
-- 2026-11-28：固定 700–900 nm 与光学响应，对照 1024、2048、4096 像素。两政策均保持 3／2 eV 前两位，4096 像素下领先分差缩小约 6%。见 [中文](m2_window_sampling_20261128.zh.md) 和 [English](m2_window_sampling_20261128.en.md)。
+- 2026-11-28：固定 700–900 nm 与光学响应，对照 1024、2048、4096 像素。两政策均保持 3／2 eV 前两位，4096 像素下领先分差缩小约 6%。见 [中文](m2/m2_window_sampling_20261128.zh.md) 和 [English](m2/m2_window_sampling_20261128.en.md)。
 
 - 2026-12-01：完成 L0–L6 物理审查与 P0 均匀介质传输算子，110 项定向测试通过。历史 Ridge 报告重放失败已定位至分组渲染顺序。见 [中文](PHYSICS_AUDIT.md) 和 [English](PHYSICS_AUDIT.en.md)。

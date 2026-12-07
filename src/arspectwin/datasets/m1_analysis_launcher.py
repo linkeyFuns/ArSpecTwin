@@ -74,7 +74,7 @@ def _context(config_path: str | Path, *, port: int | None = None) -> _Context:
         origin,
         Path(__file__),
         checkout / "workflows/launch_analysis.py",
-        checkout / "Start-ArSpecTwin-Analysis.ps1",
+        checkout / "scripts/legacy/Start-ArSpecTwin-Analysis.ps1",
         checkout / "tests/test_m1_analysis_launcher.py",
     ):
         if any(p.is_symlink() for p in (path, *path.parents)):

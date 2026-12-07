@@ -87,7 +87,7 @@ class ArchivePlatformRuntime(RecoveryPlatformRuntime):
                 pin(Path(__file__)),
                 pin(Path(assets.__file__)),
                 pin(workspace / "workflows/session_archive.py"),
-                pin(workspace / "Start-ArSpecTwin-Archive-Platform.ps1"),
+                pin(workspace / "scripts/legacy/Start-ArSpecTwin-Archive-Platform.ps1"),
             ]
         )
         self.sources = merge_sources([*self.sources, *self.archive_sources])

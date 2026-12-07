@@ -125,7 +125,7 @@ class NativePlatformRuntime(PlatformRuntime):
                         )
                     ),
                     pin(workspace / "workflows/serve_native_platform.py"),
-                    pin(workspace / "Start-ArSpecTwin-Native-Platform.ps1"),
+                    pin(workspace / "scripts/legacy/Start-ArSpecTwin-Native-Platform.ps1"),
                 ]
             )
             check_sources(self.sources)

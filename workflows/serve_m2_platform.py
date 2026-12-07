@@ -31,7 +31,7 @@ def serve_m2_only(output: Path, port: int) -> None:
                 pin(Path(__file__)),
                 pin(Path(m2_simulation_assets.__file__)),
                 pin(workspace / "src/arspectwin/platform/m2_platform.py"),
-                pin(workspace / "Start-ArSpecTwin-M2-Platform.ps1"),
+                pin(workspace / "scripts/legacy/Start-ArSpecTwin-M2-Platform.ps1"),
             ]
         ),
         busy=lambda: app.busy,
