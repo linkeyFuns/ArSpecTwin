@@ -1732,11 +1732,11 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 3. **执行的命令与真实结果**
    - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：通过，23 份核心 Markdown、18 个实验元数据；未执行实验。
    - `git diff --check`：退出码 0。
-   - 本轮未运行 pytest、Ruff、mypy、前端 lint/build 或浏览器运行验收。
+   - GitHub Actions CI #32（提交 c15d497）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按工作流配置 skipped。
 4. **对科学计算的影响**
    - 仅补充覆盖说明；未修改计算代码、数据、物理公式或数值算法。
 5. **已知问题与未运行项**
-   - 说明已提交在本机 `feat/m2-eedf-rates` 工作树；当前远端 PR head/CI 尚不包含本次说明，待推送。
+   - 提交 c15d497 已推送至 `feat/m2-eedf-rates`；PR #11 当前 head 与该提交一致，状态为 open、Ready for review、未合并。
    - 覆盖说明依赖本机忽略审计产物；来源物理清单仍待人工审查。
 6. **下一步建议**
-   - 推送本提交更新 PR #11 后复核 CI 与审查状态；按既有指示不合并。
+   - c15d497 的 UI/文档增量尚未纳入原独立审查范围；合并前需独立复核。逆向速率继续等待来源物理审阅；按既有指示不合并。
