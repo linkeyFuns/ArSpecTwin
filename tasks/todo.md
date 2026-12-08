@@ -1748,5 +1748,14 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 2. **已实现与已验证**：文档明确五个阈值区间缺口的差值范围为 0.001–0.021 eV，其中 `1s2→2p10` 为 0.021 eV，其余四对各为 0.001 eV；`1s3→2p9` 来源过程缺项；六对均不外推、不补零。独立审查确认审计汇总 `mapped_supported=40` 为 34 个 stepwise 加 6 个 mixing，统计自洽。
 3. **命令与结果**：EEDF 工作树 `git diff --check` 退出码 0；该工作树的 `docs/textbook/verify_textbook.py` 通过，23 份核心 Markdown、18 个实验元数据，0 断链、0 缺失仓库锚点。未运行 pytest、Ruff、mypy、前端 lint/build。
 4. **科学计算影响**：仅纠正文档数值；未修改计算代码、原始数据、公式或算法。
-5. **已知问题与未运行项**：PR #11 在本次修正前的 head `aac1fec` 上 CI #33 success；本次修正尚未推送/未触发新 CI。GitHub 正式 review 列表仍为空。
-6. **下一步建议**：将修正推送至 PR #11 并检查新 CI；保持 PR 未合并，等待 GitHub 正式 review 与用户既有合并指示。逆向速率实现仍等待来源物理审议。
+5. **已知问题与未运行项**：文档修正提交 `839ae59` 已推送；其 CI #34 因随后同步 main 而在过滤全量测试完成前取消。同步后的当前 head 为 `ab84d8d`，CI #35 的前端、Python 3.12/3.13 作业均 success，`full` 按工作流配置 skipped。GitHub 正式 review 列表仍为空。
+6. **下一步建议**：保持 PR #11 open、未合并，等待 GitHub 正式 review 和用户既有合并指示；逆向速率实现继续等待来源物理审议。
+
+## 2026-12-08 EEDF 正向分支同步当前 main
+
+1. **实际修改的文件**：merge commit `ab84d8d` 将当前 `origin/main@814002c` 同步到 `feat/m2-eedf-rates`，引入 24 个上游文档/校验文件；本记录追加于 `tasks/todo.md`。没有改动 EEDF 运行时代码或物理模型。
+2. **已实现与已验证**：EEDF 分支现以 `814002c` 为祖先；远端比较为 ahead 7、behind 0。阈值差值文档已更正并经独立只读复核；PR #11 仍 open、Ready for review、未合并。
+3. **命令与结果**：`git fetch origin main`、`git merge --no-edit origin/main` 无冲突；`git diff --check origin/main...HEAD` 退出码 0；当前分支 `docs/textbook/verify_textbook.py` 通过（23 份核心 Markdown、18 个实验元数据、0 断链/缺失锚点）。CI #35（head `ab84d8d`）前端、Python 3.12、Python 3.13 均 success；`full` job 按配置 skipped。未本地运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无。仅同步主干文档/Markdown 校验和修正文档事实；未改公式、算法、数据或计算代码。
+5. **已知问题与未运行项**：GitHub 正式 review 列表为空；CI #34 在新 head 推送后取消，完整过滤套件结果由 #35 提供。逆过程阈值物理口径仍未获人工审议，逆率未实现。
+6. **下一步建议**：维持 PR 未合并，等待正式审查；按用户既有指示不擅自合并。逆过程继续停在来源/物理证据审查门。
