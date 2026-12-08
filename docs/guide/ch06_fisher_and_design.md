@@ -8,7 +8,9 @@
 
 设有效像素上的期望计数向量为 $\mu(\theta)$ ，对数参数向量 $\theta$ 的局部 Jacobian 矩阵为 $J_{pk} = \partial \mu_p / \partial \theta_k$ ，观测计数方差协方差矩阵为 $\Sigma$ （独立像素噪声下为对角阵 $\mathrm{diag}(\sigma_p^2)$ ），则局部 **Fisher 信息矩阵（Fisher Information Matrix, FIM）** 定义为：
 
-$$F(\theta) = J^{\mathrm{T}} \Sigma^{-1} J$$
+$$
+F(\theta) = J^{\mathrm{T}} \Sigma^{-1} J
+$$
 
 其逆矩阵 $C = F^{-1}$ 给出无偏估计量协方差矩阵的 **Cramér–Rao 下界（CRLB）**。核心实现位于 `src/arspectwin/identifiability/local.py`（并被 `backend/m1_recovery_sim.py` 直接调用）。
 

@@ -71,33 +71,33 @@ $$
 1. **第一重：非平衡碰撞–辐射动力学算子 $\mathcal{K}$ （Plasma Kinetics）**
    在准稳态假设下，各能级粒子数体密度向量 $\mathbf{n} = (n_0, n_1, \dots, n_{N-1})^{\mathsf{T}}$ （单位 $\mathrm{m^{-3}}$ ）由线性速率方程组决定（详见第 4、5 章）：
 
-   ```math
-   \frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(\boldsymbol{\theta}_{\mathrm{p}})\,\mathbf{n} = \mathbf{0}, \qquad \sum_{i} n_i = n_{\mathrm{tot}}
-   ```
+$$
+\frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(\boldsymbol{\theta}_{\mathrm{p}})\,\mathbf{n} = \mathbf{0}, \qquad \sum_{i} n_i = n_{\mathrm{tot}}
+$$
 
    其中速率矩阵 $\mathbf{M}$ （单位 $\mathrm{s^{-1}}$ ）的非对角元 $M_{ij}$ 汇总了所有从态 $j$ 到态 $i$ 的电子碰撞激发/退激（ $n_{\mathrm{e}} k_{j\to i}(f_{\mathrm{e}})$ ，电子速率系数 $k$ 单位 $\mathrm{m^3\,s^{-1}}$ ）、自发辐射跃迁（ $A_{ji}\beta_{ji}$ ， $\beta_{ji}$ 为共振逃逸因子）以及重粒子淬灭/壁扩散弛豫过程。**适用条件**：闭合中性系统无净粒子源汇，且放电变化时间尺度远大于 4p/4s 能级有效弛豫时间。
 
 2. **第二重：视线辐射传输算子 $\mathcal{T}$ （Line-of-Sight Radiative Transfer）**
    沿一条视线（Line of Sight, LOS）路径 $s \in [0, L]$ ，在固定光谱坐标 $\lambda$ （单位 $\mathrm{m}$ ）上，光谱辐亮度 $I_{\lambda}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）满足稳态无散射辐射传输方程（Rybicki & Lightman 1979 Ch. 1；实现见 `src/arspectwin/spectra/transfer.py`）：
 
-   ```math
-   \frac{\mathrm{d}I_{\lambda}}{\mathrm{d}s} = j_{\lambda}(s) - \kappa_{\lambda}(s)\,I_{\lambda}(s)
-   ```
+$$
+\frac{\mathrm{d}I_{\lambda}}{\mathrm{d}s} = j_{\lambda}(s) - \kappa_{\lambda}(s)\,I_{\lambda}(s)
+$$
 
    其中体发射系数 $j_{\lambda}$ （单位 $\mathrm{W\,m^{-3}\,sr^{-1}\,m^{-1}}$ ）由各跃迁的自发辐射速率与归一化的本征线型 $\phi_{\lambda}(\lambda)$ （ $\int \phi_{\lambda}\,\mathrm{d}\lambda = 1$ ，单位 $\mathrm{m^{-1}}$ ）叠加而成；吸收系数 $\kappa_{\lambda}$ （单位 $\mathrm{m^{-1}}$ ）则正比于下能级布居密度 $n_l$ 与受激发射修正因子。在均匀介质平板假设下，令光学薄谱辐亮度 $I_{\lambda,\mathrm{thin}} = j_{\lambda}L$ 、光学厚度 $\tau(\lambda) = \kappa_{\lambda} L$ （无量纲），无入射背景时的解析出射谱为：
 
-   ```math
-   I_{\lambda,\mathrm{out}}(\lambda) = I_{\lambda,\mathrm{thin}}(\lambda)\,\frac{1 - \mathrm{e}^{-\tau(\lambda)}}{\tau(\lambda)}
-   ```
+$$
+I_{\lambda,\mathrm{out}}(\lambda) = I_{\lambda,\mathrm{thin}}(\lambda)\,\frac{1 - \mathrm{e}^{-\tau(\lambda)}}{\tau(\lambda)}
+$$
 
    - **适用条件与边界**：各向同性发射、沿视线均匀、无散射、无频率再分布（complete frequency redistribution 未改变吸收与发射线型形状）、非负吸收（ $\tau \ge 0$ ）。当且仅当 $\tau(\lambda) \ll 1$ 时， $\frac{1-\mathrm{e}^{-\tau}}{\tau} \to 1$ ，退化为光学薄（optically thin）极限。
 
 3. **第三重：光谱仪观测算子 $\mathcal{O} _ j$ （Instrument Observation Operator）**
    出射源谱 $I_{\lambda,\mathrm{out}}(\lambda)$ 进入光谱仪后，依次经受相对光学–量子响应 $R(\lambda)$ （无量纲）、波长依赖的仪器线型函数 $\mathrm{ILSF}(\lambda; \lambda')$ （单位 $\mathrm{m^{-1}}$ ）卷积、像素有限宽度 $[\lambda_{j-1/2}, \lambda_{j+1/2}]$ 积分、曝光时间 $t_{\mathrm{exp}}$ （ $\mathrm{s}$ ）与有效转换系数 $C_{\mathrm{eff}}$ （ $\mathrm{counts\,m^2\,sr\,J^{-1}}$ ）缩放，并叠加暗计数率 $r_{\mathrm{dark}} t_{\mathrm{exp}}$ （见 `src/arspectwin/instrument/general.py`）：
 
-   ```math
-   \mu_j = t_{\mathrm{exp}}\,C_{\mathrm{eff}} \int_{\lambda_{j-1/2}}^{\lambda_{j+1/2}} \left[\int R(\lambda')\,I_{\lambda,\mathrm{out}}(\lambda')\,\mathrm{ILSF}(\lambda; \lambda')\,\mathrm{d}\lambda'\right]\mathrm{d}\lambda + r_{\mathrm{dark}}\,t_{\mathrm{exp}}
-   ```
+$$
+\mu_j = t_{\mathrm{exp}}\,C_{\mathrm{eff}} \int_{\lambda_{j-1/2}}^{\lambda_{j+1/2}} \left[\int R(\lambda')\,I_{\lambda,\mathrm{out}}(\lambda')\,\mathrm{ILSF}(\lambda; \lambda')\,\mathrm{d}\lambda'\right]\mathrm{d}\lambda + r_{\mathrm{dark}}\,t_{\mathrm{exp}}
+$$
 
    实测读数 $y_j$ 还进一步受到光子散粒噪声（Poisson shot noise）、探测器读出噪声（Gaussian read noise）、像素非线性、满阱饱和截断（full-well saturation）与模数转换（ADC）量化（见第 9 章）。
 

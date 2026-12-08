@@ -137,11 +137,11 @@ $$
    - **麦克斯韦参考路径**（`src/arspectwin/kinetics/electron_average.py` 与 `maxwellian_network.py`）：明确标注 `assumed_Maxwellian_reference_not_BOLSIG`，强制要求 `reduced_field_Td is None`（见 `temperature_rate_bundle.py` 第 85 行），把 $T_{\mathrm{e}}$ 严格界定为“假设麦克斯韦分布的能量尺度”（`simulation_assumption_only`）。
    - **外部玻尔兹曼 $E/N$ 路径**（`src/arspectwin/kinetics/rates.py` 与 `config.py`）：`RateTable` 以严格递增的正数组 `reduced_field_Td` 和 `rate_coefficient_m3_s` 为契约，调用 `interpolate_rate_table` 在对数–对数空间执行插值：
 
-     ```math
-     k(E/N) = \exp\!\Big(\mathrm{interp}\big(\ln(E/N),\;\ln(E/N)_{\mathrm{tab}},\;\ln k_{\mathrm{tab}}\big)\Big)
-     ```
+$$
+k(E/N) = \exp\!\Big(\mathrm{interp}\big(\ln(E/N),\;\ln(E/N)_{\mathrm{tab}},\;\ln k_{\mathrm{tab}}\big)\Big)
+$$
 
-     且当查询点超出表列 $[ (E/N) _ {\min}, (E/N) _ {\max} ]$ 区间时**直接抛出 `ValueError` 拒绝外推**，并要求 `RateCoefficientSnapshot` 显式记录外部玻尔兹曼求解器名称、版本、输入/输出 SHA-256 哈希与气体组分。
+且当查询点超出表列 $[ (E/N) _ {\min}, (E/N) _ {\max} ]$ 区间时**直接抛出 `ValueError` 拒绝外推**，并要求 `RateCoefficientSnapshot` 显式记录外部玻尔兹曼求解器名称、版本、输入/输出 SHA-256 哈希与气体组分。
 
 ---
 
@@ -159,9 +159,9 @@ $$
 
 1. **`zero_onset`（零起始政策）**：强制丢弃所有 $E \le E_{\mathrm{th}}$ 的采样点，并在阈值处插入 $\sigma_{\mathrm{start}} = 0$ ，于是第一段 $[E_{\mathrm{th}}, E_1]$ 上截面从 $0$ 线性上升到 $\sigma(E_1)$ ：
 
-   ```math
-   \sigma_{\mathrm{zero}}(E) = \frac{E - E_{\mathrm{th}}}{E_1 - E_{\mathrm{th}}}\,\sigma(E_1), \qquad E \in [E_{\mathrm{th}}, E_1]
-   ```
+$$
+\sigma_{\mathrm{zero}}(E) = \frac{E - E_{\mathrm{th}}}{E_1 - E_{\mathrm{th}}}\,\sigma(E_1), \qquad E \in [E_{\mathrm{th}}, E_1]
+$$
 
 2. **`clipped_table`（截断原表插值政策）**：保留原分段线性插值表在阈值处的连续截断值 $\sigma_{\mathrm{start}} = \mathrm{interp}(E_{\mathrm{th}}, E_{\mathrm{tab}}, \sigma_{\mathrm{tab}})$ ，随后在 $[E_{\mathrm{th}}, E_1]$ 上从 $\sigma_{\mathrm{start}}$ 线性过渡到 $\sigma(E_1)$ 。当原表在阈值两侧夹逼出非零插值时，`clipped_table` 在首区间 $[E_{\mathrm{th}}, E_1]$ 的积分面积大于 `zero_onset`。
 
@@ -205,9 +205,9 @@ ArSpecTwin 在真实科研迭代中专门构造了一套**单因素响应对照�
 2. 要求调用方显式声明网格上界 $E_{\max}$ 之外的截断尾概率 `omitted_probability` $\in [0, 1)$ 与非空文字说明 `description`；
 3. 计算网格内梯形积分质量 `mass = float(np.trapezoid(pdf, energy))`，校验：
 
-   ```math
-   \left|\int_{0}^{E_{\max}} P_{\mathrm{tab}}(E)\,\mathrm{d}E + p_{\mathrm{omitted}} - 1\right| \le \varepsilon_{\mathrm{norm}} = 10^{-6}
-   ```
+$$
+\left|\int_{0}^{E_{\max}} P_{\mathrm{tab}}(E)\,\mathrm{d}E + p_{\mathrm{omitted}} - 1\right| \le \varepsilon_{\mathrm{norm}} = 10^{-6}
+$$
 
    其中 `_NORMALIZATION_TOLERANCE = 1e-6`。一旦超差，立即抛出 `ValueError("energy PDF normalization mismatch; no automatic renormalization")`。
 
@@ -268,35 +268,35 @@ $$
 1. 因为合并后的断点集 `breaks` 包含了区间 $(E_{\mathrm{th}}, E_{\mathrm{up}})$ 内 $\sigma(E)$ 与 $P(E)$ 的全部原始节点，所以在任意单个子区间 $E \in [x_m, x_{m+1}]$ 内部不存在任何折点。
 2. 因此， $\sigma(E)$ 与 $P(E)$ 在 $[x_m, x_{m+1}]$ 上分别是关于 $E$ 的一次多项式：
 
-   ```math
-   \sigma(E) = a_m E + b_m, \qquad P(E) = c_m E + d_m
-   ```
+$$
+\sigma(E) = a_m E + b_m, \qquad P(E) = c_m E + d_m
+$$
 
 3. 代入 $E = u^2$ ，得关于 $u$ 的表达式：
 
-   ```math
-   \sigma(u^2) = a_m u^2 + b_m \in \mathbb{P}_2(u), \qquad P(u^2) = c_m u^2 + d_m \in \mathbb{P}_2(u)
-   ```
+$$
+\sigma(u^2) = a_m u^2 + b_m \in \mathbb{P}_2(u), \qquad P(u^2) = c_m u^2 + d_m \in \mathbb{P}_2(u)
+$$
 
    两者皆为次数不超过 $2$ 的多项式。
 4. 于是子区间内的完整被积函数为：
 
-   ```math
-   G_m(u) \equiv 2 u^2\,\sigma(u^2)\,P(u^2) = 2 u^2 (a_m u^2 + b_m)(c_m u^2 + d_m) = 2 a_m c_m u^6 + 2(a_m d_m + b_m c_m) u^4 + 2 b_m d_m u^2
-   ```
+$$
+G_m(u) \equiv 2 u^2\,\sigma(u^2)\,P(u^2) = 2 u^2 (a_m u^2 + b_m)(c_m u^2 + d_m) = 2 a_m c_m u^6 + 2(a_m d_m + b_m c_m) u^4 + 2 b_m d_m u^2
+$$
 
    这是一个次数**严格不超过 6** 的纯偶次多项式，即 $\deg(G_m) \le 6$ 。
 5. 由高斯求积基本定理，具有 $n$ 个勒让德正交节点的 Gauss–Legendre 求积公式的代数精度（Degree of Exactness）为 $2n - 1$ 。取 $n = 4$ ，其代数精度为：
 
-   ```math
-   2 \times 4 - 1 = 7 \ge 6 = \deg(G_m)
-   ```
+$$
+2 \times 4 - 1 = 7 \ge 6 = \deg(G_m)
+$$
 
    将区间 $[u_m, u_{m+1}]$ 仿射映射至标准区间 $[-1, 1]$ ： $u(\xi) = \frac{u_{m+1} + u_m}{2} + \frac{u_{m+1} - u_m}{2}\xi$ （仿射变换不改变多项式次数），则对 4 个标准节点 $\{\xi_q\} _ {q=1}^4$ 与权重 $\{w_q\} _ {q=1}^4$ ：
 
-   ```math
-   \frac{u_{m+1} - u_m}{2} \sum_{q=1}^{4} w_q\,G_m\!\big(u(\xi_q)\big) = \int_{u_m}^{u_{m+1}} G_m(u)\,\mathrm{d}u = I_m
-   ```
+$$
+\frac{u_{m+1} - u_m}{2} \sum_{q=1}^{4} w_q\,G_m\!\big(u(\xi_q)\big) = \int_{u_m}^{u_{m+1}} G_m(u)\,\mathrm{d}u = I_m
+$$
 
    等式**解析成立，截断误差恒为零**。 $\blacksquare$
 

@@ -174,11 +174,11 @@ $$
   1. **严格保正与自然无约束化**：对任意有限实数 $\eta_0, \eta_1, \eta_2, \eta_3 \in \mathbb{R}$ ，解码后的前四个物理参数 $\mathrm{e}^{\eta_i}$ 严格为正，彻底杜绝优化器试探出负温度、负密度或负线宽；
   2. **量纲消除与相对步长对齐**：由链式法则，前四列导数满足
 
-     ```math
-     \frac{\partial \boldsymbol{\mu}}{\partial \eta_i} = \frac{\partial \boldsymbol{\mu}}{\partial (\ln \theta_i)} = \theta_i \frac{\partial \boldsymbol{\mu}}{\partial \theta_i}, \qquad i \in \{0, 1, 2, 3\}
-     ```
+$$
+\frac{\partial \boldsymbol{\mu}}{\partial \eta_i} = \frac{\partial \boldsymbol{\mu}}{\partial (\ln \theta_i)} = \theta_i \frac{\partial \boldsymbol{\mu}}{\partial \theta_i}, \qquad i \in \{0, 1, 2, 3\}
+$$
 
-     其量纲与 $\boldsymbol{\mu}$ 完全一致（均为 $\mathrm{counts}$ ），不再依赖 $\theta_i$ 的国际单位制数量级！同时，在 $\eta$ 空间移动一步 $\Delta \eta_i = 0.01$ ，对四个正参数均统一对应约 $1\%$ 的相对物理变化，使多维等值面从极度扁平的“针状椭球”恢复为接近各向同性的良态几何；
+其量纲与 $\boldsymbol{\mu}$ 完全一致（均为 $\mathrm{counts}$ ），不再依赖 $\theta_i$ 的国际单位制数量级！同时，在 $\eta$ 空间移动一步 $\Delta \eta_i = 0.01$ ，对四个正参数均统一对应约 $1\%$ 的相对物理变化，使多维等值面从极度扁平的“针状椭球”恢复为接近各向同性的良态几何；
   3. **有符号斜率保持线性的必然性**： $s_R$ 与 $s_B$ 本身已经是量级为 $O(1)$ 的无量纲有符号分数，且物理基准态恰恰位于 $s_R = 0, s_B = 0$ （平坦响应、水平背景）。对一个跨越零点且允许正负对称取值的参数取对数既无数学定义，也会人为撕裂零点两侧的连通性。因此，后两个参数保持线性编码，并在多起点分离度度量中使用其箱式区间宽度 `upper[4:] - lower[4:]` 作为特征尺度（见源码第 178 行 `parameter_scales=np.concatenate((np.ones(4), upper[4:] - lower[4:]))[:dimension]`），与前四维取 `1.0`（对应 $e^1$ 倍相对尺度）自然对齐。
 
 ### 11.3.3 为什么 `PARAMETER_ORDER` 改动会导致全链断裂？
