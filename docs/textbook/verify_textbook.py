@@ -95,6 +95,27 @@ def check_markdown_file(path: Path, *, min_chapter_chars: int) -> list[str]:
     if display_math_count % 2 != 0:
         errors.append(f"{path.name}: odd number of display-math '$$' delimiters")
 
+    cjk_punct = "（），。、：；！？“”‘’【】《》—…·"
+    gfm_punct_re = re.compile(
+        rf"([{re.escape(cjk_punct)}]\$(?!\$)(?![\s$]))"
+        rf"|((?<![\s\\\$])\$[{re.escape(cjk_punct)}])"
+    )
+    for ln_no, ln in enumerate(without_inline_code.splitlines(), 1):
+        ln_no_disp = ln.replace("$$", "")
+        if gfm_punct_re.search(ln_no_disp):
+            errors.append(
+                f"{path.name}:{ln_no}: inline math '$' touches CJK punctuation (breaks GitHub GFM)"
+            )
+            break
+        if ln.lstrip().startswith("|"):
+            for m in re.finditer(r"(?<!\\)\$([^$\n]+?)(?<!\\)\$", ln_no_disp):
+                if "|" in m.group(1):
+                    errors.append(
+                        f"{path.name}:{ln_no}: raw '|' inside table inline math "
+                        "(use \\lvert/\\rvert/\\lVert/\\rVert)"
+                    )
+                    break
+
     for match in _LINK_RE.finditer(outside_code):
         target = match.group(1).strip()
         if not target or target.startswith(("#", "http://", "https://", "mailto:")):

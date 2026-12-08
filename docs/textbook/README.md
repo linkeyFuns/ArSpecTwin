@@ -11,7 +11,7 @@
 在高校课程与科研训练中，构建一套现代科学模拟与诊断平台所需的知识往往被切割在七个互不对话的孤岛里：
 
 - **等离子体物理**课讲麦克斯韦分布与碰撞–辐射（Collisional–Radiative, CR）方程，但很少告诉你“当截面表只在离散能量点上给出、且 15 阶稳态速率矩阵奇异且条件数跨 10 个数量级时，程序怎么算出不发散、不出现负布居的解”；
-- **原子与发射光谱学**课讲爱因斯坦 $A_{ul}$ 系数、Voigt 线型与光学厚度 $\tau$，但很少演示“空气波长与真空波长在 200–1100 nm 差出 $2.7\times 10^{-4}$ 怎么破坏谱密度守恒”，或者“在 900 nm 宽波段里分辨 $10^{-3}\,\mathrm{nm}$ 的热多普勒线芯为何会击穿均匀网格”；
+- **原子与发射光谱学**课讲爱因斯坦 $A_{ul}$ 系数、Voigt 线型与光学厚度 $\tau$ ，但很少演示“空气波长与真空波长在 200–1100 nm 差出 $2.7\times 10^{-4}$ 怎么破坏谱密度守恒”，或者“在 900 nm 宽波段里分辨 $10^{-3}\,\mathrm{nm}$ 的热多普勒线芯为何会击穿均匀网格”；
 - **仪器科学**课讲光栅色散与探测器噪声，但很少落到“波长依赖的伪 Voigt 仪器线型函数（ILSF）在截断边缘丢掉的能量为什么严禁静默重归一化”；
 - **实验物理与诊断**课讲最小二乘拟合，但很少揭示“拟合残差很小为何依然可能得出完全错误的参数（参数补偿与弱方向）”，更少讲如何用预注册评估计划和人机分离门禁防止研究者无意间“看结果调阈值”；
 - **科学计算**课讲 Gauss–Legendre 求积与 QR 分解，但学生很少在真实的物理场景里看到 $u=\sqrt{E}$ 变量代换或 `-np.expm1(-tau)/tau` 如何拯救浮点精度；
@@ -76,13 +76,13 @@
 - **[第 2 章｜原子光谱数据、SI 单位制与光谱坐标变换](./ch02_atomic_data_and_coordinates.md)** — Paschen/Racah 能级、NIST/LXCat、Peck–Reeder 色散、谱密度 Jacobian、双光子能量约定与 SHA-256 清单
 
 ### 第二篇｜等离子体物理与碰撞–辐射动力学内核
-- **[第 3 章｜电子能量分布函数（EEDF）与碰撞速率系数数值积分](./ch03_eedf_and_rate_integration.md)** — Maxwell 与非 Maxwell 分布、阈值政策、$u=\sqrt{E}$ 与 4 点 Gauss–Legendre 精确求积、详细平衡
-- **[第 4 章｜从玻尔兹曼近似到 15 态 139 过程约化碰撞–辐射模型](./ch04_boltzmann_to_reduced_cr.md)** — LTE/Corona/CR 适用域、截断配分函数、4s 亚稳/共振态与逃逸因子 $\beta$、751 nm 缺项与 `coverage_mode`
+- **[第 3 章｜电子能量分布函数（EEDF）与碰撞速率系数数值积分](./ch03_eedf_and_rate_integration.md)** — Maxwell 与非 Maxwell 分布、阈值政策、 $u=\sqrt{E}$ 与 4 点 Gauss–Legendre 精确求积、详细平衡
+- **[第 4 章｜从玻尔兹曼近似到 15 态 139 过程约化碰撞–辐射模型](./ch04_boltzmann_to_reduced_cr.md)** — LTE/Corona/CR 适用域、截断配分函数、4s 亚稳/共振态与逃逸因子 $\beta$ 、751 nm 缺项与 `coverage_mode`
 - **[第 5 章｜奇异速率矩阵的数值求解与物理机制归账](./ch05_rate_matrix_and_flux_budget.md)** — 列守恒奇异性、列主元 QR 替换相关行、行范数平衡缩放、供体通量账本与 4s 混合因果干预
 
 ### 第三篇｜发射光谱学、辐射传输与多尺度科学计算
 - **[第 6 章｜自发辐射、光学薄光谱与五大物理线型展宽](./ch06_emission_and_line_broadening.md)** — 爱因斯坦系数、热多普勒/自然/Lindholm–Foley 范德瓦尔斯/半经验斯塔克/Voigt `wofz` 实现
-- **[第 7 章｜自吸收、均匀平板辐射传输与电子–离子连续谱](./ch07_self_absorption_and_continuum.md)** — 受激发射修正 $\kappa_{ul}$、4s 亚稳态自吸收、`-expm1(-τ)/τ`、显式 $\tau$ 契约、Ar II 与轫致/Biberman 连续谱
+- **[第 7 章｜自吸收、均匀平板辐射传输与电子–离子连续谱](./ch07_self_absorption_and_continuum.md)** — 受激发射修正 $\kappa_{ul}$ 、4s 亚稳态自吸收、`-expm1(-τ)/τ`、显式 $\tau$ 契约、Ar II 与轫致/Biberman 连续谱
 - **[第 8 章｜宽波段多尺度合成中的科学计算工程](./ch08_multiscale_scientific_computing.md)** — $10^{-3}\,\mathrm{nm}$ 线芯与 900 nm 宽波段冲突、自适应非均匀源网格、`searchsorted` 像素积分、`spectrum_v2` 金样本
 
 ### 第四篇｜仪器科学：光谱仪数字孪生与实验采集建模
@@ -123,6 +123,6 @@
 
 ## 排版与符号总约定
 
-- **物理量与单位**：全书采用国际单位制（SI）。行内与独立公式遵守 NIST SP 811 排印规范：物理量符号与运行索引斜体（如 $T_{\mathrm{e}}, n_{\mathrm{e}}, k_{ij}$），描述性下标、化学物种、运算符与单位正体（如 $\mathrm{Ar\ I}, \mathrm{e}, \mathrm{d}, \mathrm{W\,m^{-2}\,sr^{-1}}$）；
+- **物理量与单位**：全书采用国际单位制（SI）。行内与独立公式遵守 NIST SP 811 排印规范：物理量符号与运行索引斜体（如 $T_{\mathrm{e}}, n_{\mathrm{e}}, k_{ij}$ ），描述性下标、化学物种、运算符与单位正体（如 $\mathrm{Ar\ I}, \mathrm{e}, \mathrm{d}, \mathrm{W\,m^{-2}\,sr^{-1}}$ ）；
 - **代码标识符**：所有文件路径、模块名、函数名、字段名使用等宽字体（如 `src/arspectwin/kinetics/system.py::solve_population`），并在正文中与真实仓库一一锚定；
 - **数学格式兼容性**：全部文档使用标准 Markdown + KaTeX/LaTeX 语法编写，不依赖专有扩展，既可在 GitHub / IDE 直接阅读，也兼容 Quarto / Pandoc 导出 PDF 与电子书。

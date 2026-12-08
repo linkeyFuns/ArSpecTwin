@@ -20,17 +20,17 @@
 
 第 9 章构建了基于线阵或面阵硅探测器（CCD/CMOS）的阵列光谱仪数字孪生模型。此类仪器依托光栅将 $200\text{–}1100\,\mathrm{nm}$ 的宽波段一次性色散投影到数千个像元上，能在单次曝光内同步捕获多条谱线与连续谱背景，在稳态直流磁控溅射（Direct Current Magnetron Sputtering, DCMS）或射频容性耦合等离子体（CCP）的稳态诊断中具备显著的多通道并行优势（Multiplex Advantage）。
 
-然而，一旦面对现代低温等离子体工业与前沿研究中的强瞬态脉冲放电——例如脉冲宽度 $20\text{–}200\,\mu\mathrm{s}$、峰值功率密度高达数 $\mathrm{kW\,cm^{-2}}$ 的高功率脉冲磁控溅射（High-Power Impulse Magnetron Sputtering, HiPIMS），或上升沿仅数纳秒至数十纳秒的纳秒脉冲介质阻挡放电（Nanosecond-Pulsed DBD）——传统阵列光谱仪立刻面临三重物理瓶颈：
+然而，一旦面对现代低温等离子体工业与前沿研究中的强瞬态脉冲放电——例如脉冲宽度 $20\text{–}200\,\mu\mathrm{s}$ 、峰值功率密度高达数 $\mathrm{kW\,cm^{-2}}$ 的高功率脉冲磁控溅射（High-Power Impulse Magnetron Sputtering, HiPIMS），或上升沿仅数纳秒至数十纳秒的纳秒脉冲介质阻挡放电（Nanosecond-Pulsed DBD）——传统阵列光谱仪立刻面临三重物理瓶颈：
 
 1. **曝光时间与读出死区的毫秒级门槛**：普通背照式 CCD 或线阵 CMOS 的最短机械/电子快门时间通常在微秒至毫秒量级，且全帧读出与模数转换耗时往往达数毫秒，无法在单次微秒级脉冲内部按 $5\text{–}100\,\mathrm{ns}$ 步长连续切片追踪激发态布居的上升、自溅射转折与余辉（Afterglow）衰减动力学；
 2. **弱信号信噪比受读出噪声压制**：即便借助微通道板像增强器构成门控增强型 CCD（Intensified CCD, ICCD）将光学快门压缩至纳秒量级，超短门宽下单次脉冲落入单个像元的光子数可能不足 10 个，若直接单帧读出极易被读出噪声、像增强器暗计数与荧光屏余辉淹没，且每次改变延迟时间都需重新触发与读出整幅帧图像，硬件成本与标定复杂度极高；
-3. **有限的满阱动态范围**：如第 9 章所示，阵列探测器的单帧线性动态范围受限于满阱容量（典型 $10^4\text{–}10^5\,\mathrm{e^-}$）与 ADC 位宽（12–16 bit）。在脉冲放电中，主脉冲峰值与余辉晚期的线强可跨越 $4\text{–}6$ 个数量级，单次固定曝光极易在峰值处饱和溢出而在余辉处跌入本底噪声。
+3. **有限的满阱动态范围**：如第 9 章所示，阵列探测器的单帧线性动态范围受限于满阱容量（典型 $10^4\text{–}10^5\,\mathrm{e^-}$ ）与 ADC 位宽（12–16 bit）。在脉冲放电中，主脉冲峰值与余辉晚期的线强可跨越 $4\text{–}6$ 个数量级，单次固定曝光极易在峰值处饱和溢出而在余辉处跌入本底噪声。
 
 为突破上述局限，实验等离子体光谱学广泛采用**时间分辨单光子计数扫描系统（Time-Resolved Single-Photon Counting Scanning System）**，其经典硬件链路由三部分串联构成：
 
 - **步进扫描单色仪（Scanning Monochromator）**：通常采用 Czerny–Turner 光路，由高精度步进电机或正弦杆机构驱动衍射光栅旋转，依次将选定的中心波长 $\lambda_c$ 成像至出射狭缝（Exit Slit）。与阵列光谱仪不同，单色仪在任一时刻仅允许中心波长附近一个窄通带（Bandpass，由线色散率与出入射狭缝宽度共同决定）的光通量通过。
 - **光电倍增管（Photomultiplier Tube, PMT）**：紧接出射狭缝后方。入射单光子击中光电阴极（Photocathode）激发出光电子，经 8–12 级高电压打拿极（Dynode）串联二次电子发射，产生高达 $10^5\text{–}10^7$ 倍的雪崩电荷增益。阳极输出的纳秒级电流脉冲进入高速前置放大器与恒比/固定阈值脉冲甄别器（Discriminator），将单个有效光子事件转化为幅度和脉宽高度规整的逻辑脉冲（TTL/NIM）。由于每个光子在数字化前已完成高倍无噪声倍增，系统几乎消除了传统阵列探测器的高斯读出噪声，实现了真正的单光子计数灵敏度。
-- **多通道光子计数器（Multichannel Scaler, MCS）**：以工业与科研界经典的 Stanford Research Systems **SR430** 为代表。计数器接收来自脉冲电源的同步触发信号（External Trigger），在触发到达后经过设定的时间零点偏移 $t_0$，将后续时间窗口均匀划分为 $N_t$ 个连续的时间箱（Time Bins），每个时间箱宽度为 $\Delta t$（SR430 支持从 $5\,\mathrm{ns}$ 直至 $10.486\,\mathrm{ms}$ 的多档箱宽，单条记录最多可达 $16384$ 个时间箱）。每当逻辑脉冲到达时，计数器依据脉冲相对触发的延迟时间将其精准累加到对应时间箱的硬件寄存器中。固定光栅停留在波长 $\lambda_j$ 处，对周期性重复的等离子体脉冲累加 $N_{\mathrm{trig}}$ 次触发并可执行 $N_r$ 轮重复扫描（Repeat Scans），即可在单波长上以纳秒级分辨率测得完整的时间演化波形；随后光栅步进至下一波长 $\lambda_{j+1}$，循环往复，最终拼出高动态范围的时空–波长三维或四维光谱数据立方体。
+- **多通道光子计数器（Multichannel Scaler, MCS）**：以工业与科研界经典的 Stanford Research Systems **SR430** 为代表。计数器接收来自脉冲电源的同步触发信号（External Trigger），在触发到达后经过设定的时间零点偏移 $t_0$ ，将后续时间窗口均匀划分为 $N_t$ 个连续的时间箱（Time Bins），每个时间箱宽度为 $\Delta t$ （SR430 支持从 $5\,\mathrm{ns}$ 直至 $10.486\,\mathrm{ms}$ 的多档箱宽，单条记录最多可达 $16384$ 个时间箱）。每当逻辑脉冲到达时，计数器依据脉冲相对触发的延迟时间将其精准累加到对应时间箱的硬件寄存器中。固定光栅停留在波长 $\lambda_j$ 处，对周期性重复的等离子体脉冲累加 $N_{\mathrm{trig}}$ 次触发并可执行 $N_r$ 轮重复扫描（Repeat Scans），即可在单波长上以纳秒级分辨率测得完整的时间演化波形；随后光栅步进至下一波长 $\lambda_{j+1}$ ，循环往复，最终拼出高动态范围的时空–波长三维或四维光谱数据立方体。
 
 下表系统对比了第 9 章阵列光谱仪与本章时间分辨扫描系统在核心仪器指标与物理建模边界上的差异：
 
@@ -56,31 +56,31 @@
 为了防止扫描轴、时间箱宽度、波长介质或累加方式在代码传递过程中发生隐式篡改，`src/arspectwin/instrument/acquisition.py` 采用 5 个冻结数据类（`@dataclass(frozen=True)`）将一次扫描采集的几何与统计参数拆解为互不混淆的原子契约：
 
 1. **扫描波长轴 `ScanAxis`**：
-   包含一维浮点数组 `center_wavelengths_m`（单位 $\mathrm{m}$）与强制显式声明的 `wavelength_medium`（`WavelengthMedium.AIR` 或 `WavelengthMedium.VACUUM`，定义于 `src/arspectwin/schemas.py`）。构造校验（`__post_init__`）强制要求波长数组非空、全为有限正数且**严格单调递增**（$\lambda_{j+1} > \lambda_j$），杜绝重复波长点或乱序扫描列表混入插值与积分算子。
+   包含一维浮点数组 `center_wavelengths_m`（单位 $\mathrm{m}$ ）与强制显式声明的 `wavelength_medium`（`WavelengthMedium.AIR` 或 `WavelengthMedium.VACUUM`，定义于 `src/arspectwin/schemas.py`）。构造校验（`__post_init__`）强制要求波长数组非空、全为有限正数且**严格单调递增**（ $\lambda_{j+1} > \lambda_j$ ），杜绝重复波长点或乱序扫描列表混入插值与积分算子。
 2. **时间分箱规格 `TimeBinSpec`**：
-   由箱宽 `bin_width_s`（$\Delta t > 0$，单位 $\mathrm{s}$）、箱数 `bin_count`（$N_t \ge 1$，无量纲整数）与时间零点偏移 `time_zero_s`（$t_0 \in \mathbb{R}$，默认 $0.0\,\mathrm{s}$）构成。
-   根据该规格，第 $k$ 个时间箱（$k \in \{0, 1, \dots, N_t - 1\}$）覆盖半开时间区间 $[t_0 + k\Delta t,\; t_0 + (k+1)\Delta t)$，其在 `ScanAcquisition.time_bins_s` 中定义的箱中心时刻为：
+   由箱宽 `bin_width_s`（ $\Delta t > 0$ ，单位 $\mathrm{s}$ ）、箱数 `bin_count`（ $N_t \ge 1$ ，无量纲整数）与时间零点偏移 `time_zero_s`（ $t_0 \in \mathbb{R}$ ，默认 $0.0\,\mathrm{s}$ ）构成。
+   根据该规格，第 $k$ 个时间箱（ $k \in \{0, 1, \dots, N_t - 1\}$ ）覆盖半开时间区间 $[t_0 + k\Delta t,\; t_0 + (k+1)\Delta t)$ ，其在 `ScanAcquisition.time_bins_s` 中定义的箱中心时刻为：
 
 $$
 t_k = t_0 + \left(k + \frac{1}{2}\right)\Delta t, \qquad k = 0, 1, \dots, N_t - 1
 $$
 
    - **公式来源**：离散均匀直方图分箱的区间中点约定，源码见 `src/arspectwin/instrument/acquisition.py::ScanAcquisition.time_bins_s`；
-   - **SI 单位**：$t_k, t_0, \Delta t$ 均为 $\mathrm{s}$，$k$ 无量纲；
+   - **SI 单位**： $t_k, t_0, \Delta t$ 均为 $\mathrm{s}$ ， $k$ 无量纲；
    - **物理意义**：引入 $+0.5\,\Delta t$ 偏移可保证当信号随时间线性变化时，箱内积分均值精确对应箱中心时刻的瞬时值，避免将区间左端点误当采样时刻而引入 $\Delta t / 2$ 的系统相位超前误差。
 3. **重复累积规格 `RepeatAccumulation`**：
-   包含重复扫描轮次 `repeat_count`（$N_r \ge 1$）与累积模式 `mode` $\in \{\texttt{"sum"}, \texttt{"mean"}\}$。
+   包含重复扫描轮次 `repeat_count`（ $N_r \ge 1$ ）与累积模式 `mode` $\in \{\texttt{"sum"}, \texttt{"mean"}\}$ 。
 4. **扫描标定身份 `ScanCalibrationIdentity`**：
    面向真实硬件扫描的溯源契约，强制要求非空的 `monochromator_id`、`pmt_id`、`counter_id` 以及严格满足 `sha256:<64位小写十六进制>`（总长 71 字符）格式的 `calibration_file_sha256`。
 5. **顶层采集规格 `ScanAcquisitionSpec`**：
-   组合 `scan_id`、`axis: ScanAxis`、`time_bins: TimeBinSpec`、`trigger_count`（$N_{\mathrm{trig}} \ge 1$）、`trigger_interval_s`（$T_{\mathrm{trig}} > 0$，单位 $\mathrm{s}$）、`repeats: RepeatAccumulation` 以及最关键的安全布尔开关 `synthetic_test_only: bool = False`。
-   第 $m$ 次触发（$m \in \{0, 1, \dots, N_{\mathrm{trig}} - 1\}$）的离散触发时刻由 `ScanAcquisition.trigger_times_s` 给出：
+   组合 `scan_id`、`axis: ScanAxis`、`time_bins: TimeBinSpec`、`trigger_count`（ $N_{\mathrm{trig}} \ge 1$ ）、`trigger_interval_s`（ $T_{\mathrm{trig}} > 0$ ，单位 $\mathrm{s}$ ）、`repeats: RepeatAccumulation` 以及最关键的安全布尔开关 `synthetic_test_only: bool = False`。
+   第 $m$ 次触发（ $m \in \{0, 1, \dots, N_{\mathrm{trig}} - 1\}$ ）的离散触发时刻由 `ScanAcquisition.trigger_times_s` 给出：
 
 $$
 t_{\mathrm{trig}, m} = t_0 + m T_{\mathrm{trig}}, \qquad m = 0, 1, \dots, N_{\mathrm{trig}} - 1
 $$
 
-   此处触发序列假设相邻接受触发之间具有恒定名义周期 $T_{\mathrm{trig}}$（例如重复频率 $f_{\mathrm{rep}} = 1/T_{\mathrm{trig}} = 1\,\mathrm{kHz}$ 对应 $T_{\mathrm{trig}} = 10^{-3}\,\mathrm{s}$）。
+   此处触发序列假设相邻接受触发之间具有恒定名义周期 $T_{\mathrm{trig}}$ （例如重复频率 $f_{\mathrm{rep}} = 1/T_{\mathrm{trig}} = 1\,\mathrm{kHz}$ 对应 $T_{\mathrm{trig}} = 10^{-3}\,\mathrm{s}$ ）。
 
 基于上述规格，采集结果容器 `ScanAcquisition` 严格封装三个多维数组，并在构造时执行自洽性硬校验：
 
@@ -90,9 +90,9 @@ $$
 \mathrm{shape}(C) = (N_r,\; N_{\mathrm{trig}},\; N_t,\; N_\lambda)
 $$
 
-  其中四条轴依次对应重复扫描索引 $r$、触发索引 $m$、时间箱索引 $k$ 和扫描中心波长索引 $j$。保留未坍缩的四维结构，使后续诊断既能检查脉冲间抖动（沿 $m$ 轴），也能检验长时程扫描漂移（沿 $r$ 轴）。
+  其中四条轴依次对应重复扫描索引 $r$ 、触发索引 $m$ 、时间箱索引 $k$ 和扫描中心波长索引 $j$ 。保留未坍缩的四维结构，使后续诊断既能检查脉冲间抖动（沿 $m$ 轴），也能检验长时程扫描漂移（沿 $r$ 轴）。
 - **期望计数张量 `expected_counts`**：浮点类型（`np.float64`），与 `counts` 形状完全一致，有限且非负。
-- **沿重复轴累积后的计数张量 `accumulated_counts`**：浮点类型（`np.float64`），形状为 $(N_{\mathrm{trig}}, N_t, N_\lambda)$。`ScanAcquisition.__post_init__` 会实时重算 `np.sum(counts, axis=0)` 或 `np.mean(counts, axis=0)`，并用 `np.array_equal` 断言两者逐比特相等——这意味着任何外部脚本都不能在保留原始 `counts` 的同时悄悄对 `accumulated_counts` 做平滑、去尖峰或扣底而逃过校验。
+- **沿重复轴累积后的计数张量 `accumulated_counts`**：浮点类型（`np.float64`），形状为 $(N_{\mathrm{trig}}, N_t, N_\lambda)$ 。`ScanAcquisition.__post_init__` 会实时重算 `np.sum(counts, axis=0)` 或 `np.mean(counts, axis=0)`，并用 `np.array_equal` 断言两者逐比特相等——这意味着任何外部脚本都不能在保留原始 `counts` 的同时悄悄对 `accumulated_counts` 做平滑、去尖峰或扣底而逃过校验。
 
 ### 10.2.2 合成扫描回放的期望计数、泊松抽样与累积统计
 
@@ -105,22 +105,22 @@ $$
 \lambda_{\mathrm{src},\min} \le \lambda_0 < \lambda_1 < \dots < \lambda_{N_\lambda - 1} \le \lambda_{\mathrm{src},\max}
 $$
 2. **统一谱密度坐标**：
-   调用 `convert_spectral_density` 将源光谱统一换算至每米波长单位（`SpectralDensityUnit.PER_METRE`），记为 $L_\lambda(\lambda)$，单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$。
+   调用 `convert_spectral_density` 将源光谱统一换算至每米波长单位（`SpectralDensityUnit.PER_METRE`），记为 $L_\lambda(\lambda)$ ，单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ 。
 3. **窄高斯探针与通量审计复用**：
-   代码并未另起炉灶重写一套新的单色仪光学卷积引擎，而是复用第 9 章经过四套后端等价性审计的通用光谱仪模型 `GeneralSpectrometerModel` 与 `simulate_general_spectrometer`（`src/arspectwin/instrument/general.py`）。对每一个扫描中心波长 $\lambda_j$，程序先构造探针高斯标准差：
+   代码并未另起炉灶重写一套新的单色仪光学卷积引擎，而是复用第 9 章经过四套后端等价性审计的通用光谱仪模型 `GeneralSpectrometerModel` 与 `simulate_general_spectrometer`（`src/arspectwin/instrument/general.py`）。对每一个扫描中心波长 $\lambda_j$ ，程序先构造探针高斯标准差：
 
 $$
 \sigma_{\mathrm{probe}} = \min\!\left(0.05\,\mathrm{nm},\; \max\!\left(0.25\,\Delta\lambda_{\mathrm{scan},\min},\; 2\,\Delta\lambda_{\mathrm{grid}}\right)\right)
 $$
 
-   其中 $\Delta\lambda_{\mathrm{grid}} = \lambda_{\mathrm{src},1} - \lambda_{\mathrm{src},0}$ 为源网格间距，$\Delta\lambda_{\mathrm{scan},\min} = \min_j(\lambda_{j+1} - \lambda_j)$ 为最小扫描步距（单点扫描时默认取 $0.2\,\mathrm{nm}$）。随后在源网格上构造归一化的局域窄高斯探针谱密度：
+   其中 $\Delta\lambda_{\mathrm{grid}} = \lambda_{\mathrm{src},1} - \lambda_{\mathrm{src},0}$ 为源网格间距， $\Delta\lambda_{\mathrm{scan},\min} = \min_j(\lambda_{j+1} - \lambda_j)$ 为最小扫描步距（单点扫描时默认取 $0.2\,\mathrm{nm}$ ）。随后在源网格上构造归一化的局域窄高斯探针谱密度：
 
 $$
 P_j(\lambda) = \frac{L_\lambda(\lambda_j)}{\sqrt{2\pi}\,\sigma_{\mathrm{probe}}} \exp\!\left[-\frac{(\lambda - \lambda_j)^2}{2\sigma_{\mathrm{probe}}^2}\right]
 $$
 
    - **公式来源**：源码 `src/arspectwin/instrument/acquisition.py` 第 226–242 行；
-   - **SI 单位与数值语义**：源谱密度 $L_\lambda(\lambda_j)$ 单位为 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$，$\sigma_{\mathrm{probe}}$ 单位为 $\mathrm{m}$；高斯核 $(\sqrt{2\pi}\,\sigma_{\mathrm{probe}})^{-1}\exp[-(\lambda - \lambda_j)^2 / (2\sigma_{\mathrm{probe}}^2)]$ 满足单位波长积分归一化 $\int G_\sigma(\lambda - \lambda_j)\,\mathrm{d}\lambda = 1$。代码中直接将该窄带探针数组传入 `simulate_general_spectrometer`，并提取确定性通量审计结构体 `SpectralThroughputAudit`（`src/arspectwin/instrument/throughput.py`）中的预期信号计数总和：
+   - **SI 单位与数值语义**：源谱密度 $L_\lambda(\lambda_j)$ 单位为 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ， $\sigma_{\mathrm{probe}}$ 单位为 $\mathrm{m}$ ；高斯核 $(\sqrt{2\pi}\,\sigma_{\mathrm{probe}})^{-1}\exp[-(\lambda - \lambda_j)^2 / (2\sigma_{\mathrm{probe}}^2)]$ 满足单位波长积分归一化 $\int G_\sigma(\lambda - \lambda_j)\,\mathrm{d}\lambda = 1$ 。代码中直接将该窄带探针数组传入 `simulate_general_spectrometer`，并提取确定性通量审计结构体 `SpectralThroughputAudit`（`src/arspectwin/instrument/throughput.py`）中的预期信号计数总和：
 
 $$
 \mu_{\mathrm{sig}}(\lambda_j) = \texttt{observation.spectral\_throughput\_audit.expected\_signal\_counts\_sum}
@@ -143,41 +143,41 @@ $$
 S_{m,k,j} = \sum_{r=0}^{N_r - 1} C_{r,m,k,j} \sim \mathrm{Poisson}\!\left(N_r \mu_{0,m,k,j}\right)
 $$
 
-     求和结果仍严格服从泊松分布，均值与方差均为 $N_r \mu$，信噪比 $\mathrm{SNR} = \sqrt{N_r \mu}$ 随 $\sqrt{N_r}$ 提升；
+     求和结果仍严格服从泊松分布，均值与方差均为 $N_r \mu$ ，信噪比 $\mathrm{SNR} = \sqrt{N_r \mu}$ 随 $\sqrt{N_r}$ 提升；
    - 在 **`mean` 模式**下：
 
 $$
 \bar{C}_{m,k,j} = \frac{1}{N_r}\sum_{r=0}^{N_r - 1} C_{r,m,k,j}, \qquad \mathbb{E}[\bar{C}] = \mu, \qquad \mathrm{Var}(\bar{C}) = \frac{\mu}{N_r}
 $$
 
-     虽然信噪比同样为 $\mu / \sqrt{\mu / N_r} = \sqrt{N_r \mu}$，但此时 $\bar{C}$ **不再满足泊松分布的“方差等于均值”恒等式**，其真实方差缩小了 $N_r$ 倍。在工程实践中，如果下游反演程序忽略了累积模式而直接套用 $\sigma^2 = \bar{C}$ 作为加权最小二乘权重，将把参数不确定度人为放大 $\sqrt{N_r}$ 倍并扭曲卡方检验自由度统计量。
+     虽然信噪比同样为 $\mu / \sqrt{\mu / N_r} = \sqrt{N_r \mu}$ ，但此时 $\bar{C}$ **不再满足泊松分布的“方差等于均值”恒等式**，其真实方差缩小了 $N_r$ 倍。在工程实践中，如果下游反演程序忽略了累积模式而直接套用 $\sigma^2 = \bar{C}$ 作为加权最小二乘权重，将把参数不确定度人为放大 $\sqrt{N_r}$ 倍并扭曲卡方检验自由度统计量。
 
 ### 10.2.3 真实 PMT/SR430 硬件非理想性物理边界与未标定硬阻断
 
 读者可能会问：既然有了泊松计数模型，为什么不在 `src/arspectwin/instrument/acquisition.py` 里顺手加上 SR430 或典型 PMT 的死时间修正公式，让软件直接模拟或反演真实扫描数据？答案根植于单光子计数硬件的三类强非线性物理边界（公式来源：Knoll, *Radiation Detection and Measurement* 第 4 章）：
 
-1. **死时间（Dead Time, $\tau_{\mathrm{d}}$）引起的非线性压缩与双值坍塌**：
-   单光子脉冲经过 PMT 阳极电路、放大器与甄别器处理需要有限的最小分辨时间 $\tau_{\mathrm{d}}$（单位 $\mathrm{s}$，典型值在数纳秒至数十纳秒之间）。按后续到达光子是否会延长死区，物理上分为两类理想极限模型：
-   - **非瘫痪型（Non-paralyzable）模型**：处于死区期间到达的光子直接丢失，不延长当前死区。设真实光子到达率为 $R_{\mathrm{true}}$（单位 $\mathrm{s^{-1}}$），观测计数率为 $R_{\mathrm{obs}}$（单位 $\mathrm{s^{-1}}$），单位时间内系统处于死区的时间占比为 $R_{\mathrm{obs}}\tau_{\mathrm{d}}$，由此解得：
+1. **死时间（Dead Time, $\tau_{\mathrm{d}}$ ）引起的非线性压缩与双值坍塌**：
+   单光子脉冲经过 PMT 阳极电路、放大器与甄别器处理需要有限的最小分辨时间 $\tau_{\mathrm{d}}$ （单位 $\mathrm{s}$ ，典型值在数纳秒至数十纳秒之间）。按后续到达光子是否会延长死区，物理上分为两类理想极限模型：
+   - **非瘫痪型（Non-paralyzable）模型**：处于死区期间到达的光子直接丢失，不延长当前死区。设真实光子到达率为 $R_{\mathrm{true}}$ （单位 $\mathrm{s^{-1}}$ ），观测计数率为 $R_{\mathrm{obs}}$ （单位 $\mathrm{s^{-1}}$ ），单位时间内系统处于死区的时间占比为 $R_{\mathrm{obs}}\tau_{\mathrm{d}}$ ，由此解得：
 
 $$
 R_{\mathrm{obs}} = \frac{R_{\mathrm{true}}}{1 + R_{\mathrm{true}}\tau_{\mathrm{d}}}
 $$
 
-     当 $R_{\mathrm{true}} \ll 1/\tau_{\mathrm{d}}$ 时退化为线性响应 $R_{\mathrm{obs}} \approx R_{\mathrm{true}}$；当 $R_{\mathrm{true}} \to \infty$ 时趋于渐近饱和上限 $R_{\max} = 1/\tau_{\mathrm{d}}$。
-   - **瘫痪型（Paralyzable / Extendable）模型**：在死区尚未结束时到达的新光子虽然不被单独计数，却会重新触发电路并把死区再向后延长 $\tau_{\mathrm{d}}$。由于泊松过程中相邻两事件间隔大于 $\tau_{\mathrm{d}}$ 的概率为 $\exp(-R_{\mathrm{true}}\tau_{\mathrm{d}})$，观测计数率为：
+     当 $R_{\mathrm{true}} \ll 1/\tau_{\mathrm{d}}$ 时退化为线性响应 $R_{\mathrm{obs}} \approx R_{\mathrm{true}}$ ；当 $R_{\mathrm{true}} \to \infty$ 时趋于渐近饱和上限 $R_{\max} = 1/\tau_{\mathrm{d}}$ 。
+   - **瘫痪型（Paralyzable / Extendable）模型**：在死区尚未结束时到达的新光子虽然不被单独计数，却会重新触发电路并把死区再向后延长 $\tau_{\mathrm{d}}$ 。由于泊松过程中相邻两事件间隔大于 $\tau_{\mathrm{d}}$ 的概率为 $\exp(-R_{\mathrm{true}}\tau_{\mathrm{d}})$ ，观测计数率为：
 
 $$
 R_{\mathrm{obs}} = R_{\mathrm{true}} \exp\!\left(-R_{\mathrm{true}}\tau_{\mathrm{d}}\right)
 $$
 
-     该模型在 $R_{\mathrm{true}} = 1/\tau_{\mathrm{d}}$ 处达到极大值 $R_{\mathrm{obs},\max} = (e\,\tau_{\mathrm{d}})^{-1}$；若真实光强继续升高，观测计数率反而**单调下降**。对于扫描光谱诊断而言，这会产生极其隐蔽的物理灾难：一条极强 $\mathrm{Ar\ I}$ 共振线的线芯处因光通量过高反而计数暴跌，在记录光谱上形成“双峰凹陷”形态，极易被缺乏硬件标定的研究者误判为第 7 章讨论的光学厚自吸收反转（Self-Reversal）！
+     该模型在 $R_{\mathrm{true}} = 1/\tau_{\mathrm{d}}$ 处达到极大值 $R_{\mathrm{obs},\max} = (e\,\tau_{\mathrm{d}})^{-1}$ ；若真实光强继续升高，观测计数率反而**单调下降**。对于扫描光谱诊断而言，这会产生极其隐蔽的物理灾难：一条极强 $\mathrm{Ar\ I}$ 共振线的线芯处因光通量过高反而计数暴跌，在记录光谱上形成“双峰凹陷”形态，极易被缺乏硬件标定的研究者误判为第 7 章讨论的光学厚自吸收反转（Self-Reversal）！
 2. **脉冲重叠 / 脉冲堆积（Pulse Pile-up）**：
    真实 PMT 阳极输出脉冲具有有限的上升/下降时间与随机幅值分布（单光电子峰谱，Single Electron Response）。在 HiPIMS 等强瞬态脉冲峰值阶段，若两个或多个光子在数纳秒内同时到达，其模拟电流脉冲发生叠加：一方面，双光子重叠被甄别器合并计为 1 个脉冲导致高计数漏计；另一方面，原本低于甄别阈值的微弱噪声脉冲或后脉冲（Afterpulsing）可能因叠加越过阈值而引发误计。死时间模型仅是脉冲堆积的一阶几何抽象，无法脱离实际甄别阈值与高压偏置标定单独成立。
 3. **多通道计数器的忙时（Busy Time）、触发丢弃与寄存器溢出**：
-   对于 SR430 这类多通道光子计数器，每次完成 $N_t$ 个时间箱的扫描记录后，硬件还需要一段不可忽略的记录重置与内存累加忙时 $T_{\mathrm{busy}}$（典型在数十微秒至数毫秒，取决于箱数与读取模式）。当等离子体脉冲重复频率满足 $T_{\mathrm{trig}} < N_t \Delta t + T_{\mathrm{busy}}$ 时，落在忙时内的外部触发将被硬件丢弃，导致“发出触发总数”与“实际接受触发数”不一致。此外，若某强线单箱累加计数超过硬件寄存器位宽上限（如 SR430 单箱 $2^{15} - 1$ 或 $2^{24}$ 级限制，视累积模式而定），将发生静默截断或回绕。
+   对于 SR430 这类多通道光子计数器，每次完成 $N_t$ 个时间箱的扫描记录后，硬件还需要一段不可忽略的记录重置与内存累加忙时 $T_{\mathrm{busy}}$ （典型在数十微秒至数毫秒，取决于箱数与读取模式）。当等离子体脉冲重复频率满足 $T_{\mathrm{trig}} < N_t \Delta t + T_{\mathrm{busy}}$ 时，落在忙时内的外部触发将被硬件丢弃，导致“发出触发总数”与“实际接受触发数”不一致。此外，若某强线单箱累加计数超过硬件寄存器位宽上限（如 SR430 单箱 $2^{15} - 1$ 或 $2^{24}$ 级限制，视累积模式而定），将发生静默截断或回绕。
 
-正因不同型号 PMT、不同高压电源、不同甄别阈值及不同计数器固件组合下的 $\tau_{\mathrm{d}}$、脉冲堆积曲线与忙时阈值存在量级差异，**任何在纯软件中凭空写死一个“典型死时间 $\tau_{\mathrm{d}} = 10\,\mathrm{ns}$”的做法，本质上都是在编造未经实测的仪器常数**，违反科研软件的科学诚实底线（参见 `AGENTS.md` §3）。
+正因不同型号 PMT、不同高压电源、不同甄别阈值及不同计数器固件组合下的 $\tau_{\mathrm{d}}$ 、脉冲堆积曲线与忙时阈值存在量级差异，**任何在纯软件中凭空写死一个“典型死时间 $\tau_{\mathrm{d}} = 10\,\mathrm{ns}$ ”的做法，本质上都是在编造未经实测的仪器常数**，违反科研软件的科学诚实底线（参见 `AGENTS.md` §3）。
 
 因此，`src/arspectwin/instrument/acquisition.py::validate_scan_request` 设立了两道不可绕过的硬阻断闸门（抛出 `ScanAcquisitionBlockedError`）：
 
@@ -217,25 +217,25 @@ def validate_scan_request(
 
 | `ExperimentFileRole` 枚举值 | 中文角色名 | 必备列（精确表头） | 强制单位（`_CANONICAL_UNITS`） | 数值物理域与单调性校验 |
 |---|---|---|---|---|
-| `sample_spectrum` | 样本谱 | `counts` 及（`pixel_index` 或 `wavelength_m`） | `counts: count`；`pixel_index: dimensionless` / `wavelength_m: m` | 计数 $\ge 0$；索引为严格递增非负整数，或波长 $>0$ 且严格递增 |
+| `sample_spectrum` | 样本谱 | `counts` 及（`pixel_index` 或 `wavelength_m`） | `counts: count`；`pixel_index: dimensionless` / `wavelength_m: m` | 计数 $\ge 0$ ；索引为严格递增非负整数，或波长 $>0$ 且严格递增 |
 | `dark_spectrum` | 暗谱 | `counts` 及（`pixel_index` 或 `wavelength_m`） | 同上 | 同上；且必须与样本谱同曝光、同增益、同探测器温度采集 |
 | `detector_mask` | 探测器掩膜 | `pixel_index`, `saturated`, `bad_pixel`, `cosmic_ray` | 全部 `dimensionless` | `pixel_index` 严格递增非负整数；三类掩膜仅允许严格二值 $\{0, 1\}$ |
-| `wavelength_calibration` | 波长标定 | `pixel_index`, `wavelength_m`, `wavelength_standard_uncertainty_m` | `dimensionless`, `m`, `m` | `pixel_index`、`wavelength_m` 严格递增；$\lambda > 0$；$u(\lambda) \ge 0$ |
-| `ilsf_calibration` | ILSF 标定 | `wavelength_m`, `ilsf_fwhm_m`, `ilsf_lorentz_fraction` | `m`, `m`, `dimensionless` | $\lambda > 0$ 严格递增；$\mathrm{FWHM} > 0$；$\eta \in [0, 1]$ |
-| `relative_response_calibration` | 相对响应标定 | `wavelength_m`, `relative_response`, `relative_standard_uncertainty` | `m`, `dimensionless`, `dimensionless` | $\lambda > 0$ 严格递增；$R_{\mathrm{rel}} \ge 0$；$u_{\mathrm{rel}} \ge 0$ |
+| `wavelength_calibration` | 波长标定 | `pixel_index`, `wavelength_m`, `wavelength_standard_uncertainty_m` | `dimensionless`, `m`, `m` | `pixel_index`、`wavelength_m` 严格递增； $\lambda > 0$ ； $u(\lambda) \ge 0$ |
+| `ilsf_calibration` | ILSF 标定 | `wavelength_m`, `ilsf_fwhm_m`, `ilsf_lorentz_fraction` | `m`, `m`, `dimensionless` | $\lambda > 0$ 严格递增； $\mathrm{FWHM} > 0$ ； $\eta \in [0, 1]$ |
+| `relative_response_calibration` | 相对响应标定 | `wavelength_m`, `relative_response`, `relative_standard_uncertainty` | `m`, `dimensionless`, `dimensionless` | $\lambda > 0$ 严格递增； $R_{\mathrm{rel}} \ge 0$ ； $u_{\mathrm{rel}} \ge 0$ |
 
 下面逐项说明六大标定基本功背后的实验物理含义及其对后续反演精度的定量制约：
 
 1. **样本谱（`sample_spectrum`）与暗谱（`dark_spectrum`）**：
-   样本谱记录等离子体发光在曝光时间 $t_{\mathrm{exp}}$（`exposure_s`）内产生的总计数；暗谱在完全遮蔽入射光、但**保持曝光时间、探测器温度、读出增益与平均次数完全一致**的条件下采集，用于捕获 ADC 直流偏置与热暗电流基底。二者分离存储而非由仪器软件自动扣除后覆写，确保原始测量值永久可追溯，并允许后续做“扣暗底 vs. 不扣暗底”的消融验证。
+   样本谱记录等离子体发光在曝光时间 $t_{\mathrm{exp}}$ （`exposure_s`）内产生的总计数；暗谱在完全遮蔽入射光、但**保持曝光时间、探测器温度、读出增益与平均次数完全一致**的条件下采集，用于捕获 ADC 直流偏置与热暗电流基底。二者分离存储而非由仪器软件自动扣除后覆写，确保原始测量值永久可追溯，并允许后续做“扣暗底 vs. 不扣暗底”的消融验证。
 2. **探测器掩膜（`detector_mask`）**：
    显式区分三类物理成因迥异的失效像元：满阱或 ADC 削顶引起的饱和（`saturated`）、传感器制造缺陷或热漏电引起的热/坏像元（`bad_pixel`），以及高能背景粒子击中硅衬底造成的瞬态单像元/邻域尖峰（`cosmic_ray`）。协议明确要求“标记而非删除行或插值修补”，因为相邻像元插值会破坏噪声独立性并在拟合中伪造虚假信息量。
 3. **波长标定（`wavelength_calibration`）**：
-   实验室通常使用低压汞–氩（Hg–Ar）、氖（Ne）或氪（Kr）铅笔灯的已知窄发射线，通过 2–4 阶多项式回归将像元索引 $i$ 映射到物理波长 $\lambda_i$，并依据残差分布与参考线不确定度合成每个像元的标准不确定度 $u(\lambda_i)$（`wavelength_standard_uncertainty_m`，单位 $\mathrm{m}$）。关联的 `CalibrationBundleRecord` 还必须明确标注 `wavelength_medium`（`air` 或 `vacuum`），以防在 $750\,\mathrm{nm}$ 附近因空气–真空折射率差造成约 $0.20\,\mathrm{nm}$ 的系统波长错位（详见第 2 章 Peck–Reeder 色散公式）。
+   实验室通常使用低压汞–氩（Hg–Ar）、氖（Ne）或氪（Kr）铅笔灯的已知窄发射线，通过 2–4 阶多项式回归将像元索引 $i$ 映射到物理波长 $\lambda_i$ ，并依据残差分布与参考线不确定度合成每个像元的标准不确定度 $u(\lambda_i)$ （`wavelength_standard_uncertainty_m`，单位 $\mathrm{m}$ ）。关联的 `CalibrationBundleRecord` 还必须明确标注 `wavelength_medium`（`air` 或 `vacuum`），以防在 $750\,\mathrm{nm}$ 附近因空气–真空折射率差造成约 $0.20\,\mathrm{nm}$ 的系统波长错位（详见第 2 章 Peck–Reeder 色散公式）。
 4. **仪器线型函数标定（`ilsf_calibration`）**：
-   通过观测多条分布于整个波段内的窄发射线（要求其自然线宽与多普勒线宽远小于光谱仪分辨本领），用伪 Voigt 函数拟合提取随波长变化的半高全宽 $\mathrm{FWHM}(\lambda)$（`ilsf_fwhm_m`）与洛伦兹翼部权重 $\eta(\lambda)$（`ilsf_lorentz_fraction`）。在宽波段 Czerny–Turner 光谱仪中，由于慧差（Coma）与像散（Astigmatism）随焦面位置变化，边缘像元的 $\mathrm{FWHM}$ 往往比中心像元宽 $20\%\text{–}50\%$，若按常数狭缝宽度处理会直接污染斯塔克展宽或线翼重叠分解。
+   通过观测多条分布于整个波段内的窄发射线（要求其自然线宽与多普勒线宽远小于光谱仪分辨本领），用伪 Voigt 函数拟合提取随波长变化的半高全宽 $\mathrm{FWHM}(\lambda)$ （`ilsf_fwhm_m`）与洛伦兹翼部权重 $\eta(\lambda)$ （`ilsf_lorentz_fraction`）。在宽波段 Czerny–Turner 光谱仪中，由于慧差（Coma）与像散（Astigmatism）随焦面位置变化，边缘像元的 $\mathrm{FWHM}$ 往往比中心像元宽 $20\%\text{–}50\%$ ，若按常数狭缝宽度处理会直接污染斯塔克展宽或线翼重叠分解。
 5. **相对光谱响应标定（`relative_response_calibration`）**：
-   光栅闪耀效率（Blaze Efficiency）、石英光纤衰减、收集透镜色差与硅探测器的量子效率均随波长剧烈变化——例如在 $400\text{–}900\,\mathrm{nm}$ 区间，普通硅 CCD + 300 线/mm 光栅的综合相对响应可起伏 5–10 倍以上。实验室必须使用经国家计量基准（如 NIST 或中国计量科学研究院 NIM）溯源的标准钨带灯（覆盖可见–近红外）与标准氘灯（覆盖紫外），在**与等离子体诊断完全一致的收集光路几何下**测量标准灯谱，除以证书给出的标准光谱辐亮度，得到无量纲相对响应曲线 $R_{\mathrm{rel}}(\lambda)$ 及其相对标准不确定度 $u_{\mathrm{rel}}(R)$（`relative_standard_uncertainty`）。
+   光栅闪耀效率（Blaze Efficiency）、石英光纤衰减、收集透镜色差与硅探测器的量子效率均随波长剧烈变化——例如在 $400\text{–}900\,\mathrm{nm}$ 区间，普通硅 CCD + 300 线/mm 光栅的综合相对响应可起伏 5–10 倍以上。实验室必须使用经国家计量基准（如 NIST 或中国计量科学研究院 NIM）溯源的标准钨带灯（覆盖可见–近红外）与标准氘灯（覆盖紫外），在**与等离子体诊断完全一致的收集光路几何下**测量标准灯谱，除以证书给出的标准光谱辐亮度，得到无量纲相对响应曲线 $R_{\mathrm{rel}}(\lambda)$ 及其相对标准不确定度 $u_{\mathrm{rel}}(R)$ （`relative_standard_uncertainty`）。
 
 > **为什么相对响应标定对电子温度诊断具有“一票否决”权？**
 > 考虑最简化的光学薄双线玻尔兹曼测温模型（第 4、6 章），两条 $\mathrm{Ar\ I}$ 谱线 1、2 的观测积分计数比与上能级能量差 $\Delta E = E_2 - E_1$ 满足：
@@ -244,13 +244,13 @@ def validate_scan_request(
 > \frac{C_2}{C_1} = \frac{R_{\mathrm{rel}}(\lambda_2)}{R_{\mathrm{rel}}(\lambda_1)} \cdot \frac{\lambda_1 A_2 g_2}{\lambda_2 A_1 g_1} \exp\!\left(-\frac{E_2 - E_1}{k_{\mathrm{B}} T_{\mathrm{e}}}\right)
 > $$
 >
-> 设标定或未标定引入的相对响应比系统偏差因子为 $\delta_R \equiv \left[\hat{R}_{\mathrm{rel}}(\lambda_2)/\hat{R}_{\mathrm{rel}}(\lambda_1)\right] / \left[R_{\mathrm{rel}}(\lambda_2)/R_{\mathrm{rel}}(\lambda_1)\right]$（单位无量纲，无偏差时 $\delta_R = 1$）。两边取对数后可得表观反演电子温度 $T_{\mathrm{e}}^{\mathrm{app}}$ 与真实温度 $T_{\mathrm{e}}^{\mathrm{true}}$ 的精确偏差关系：
+> 设标定或未标定引入的相对响应比系统偏差因子为 $\delta_R \equiv \left[\hat{R}_{\mathrm{rel}}(\lambda_2)/\hat{R}_{\mathrm{rel}}(\lambda_1)\right] / \left[R_{\mathrm{rel}}(\lambda_2)/R_{\mathrm{rel}}(\lambda_1)\right]$ （单位无量纲，无偏差时 $\delta_R = 1$ ）。两边取对数后可得表观反演电子温度 $T_{\mathrm{e}}^{\mathrm{app}}$ 与真实温度 $T_{\mathrm{e}}^{\mathrm{true}}$ 的精确偏差关系：
 >
 > $$
 > \frac{1}{k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}}} - \frac{1}{k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}}} = \frac{\ln \delta_R}{E_2 - E_1}
 > $$
 >
-> **数值算例**：若真实 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}} = 2.0\,\mathrm{eV}$，两条诊断谱线的上能级差 $E_2 - E_1 = 1.0\,\mathrm{eV}$（低温氩 $4\mathrm{p}\text{–}5\mathrm{p}$ 诊断线的典型跨度），哪怕相对响应比仅存在 $20\%$ 的未标定倾斜（$\delta_R = 1.20$，对应 $\ln \delta_R \approx 0.1823$），代入上式得 $(k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}})^{-1} \approx 0.500 + 0.1823 = 0.6823\,\mathrm{eV}^{-1}$，即 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}} \approx 1.47\,\mathrm{eV}$——相对误差高达 **$-26.7\%$**！在碰撞–辐射（CR）多线全谱反演中，相对响应误差不仅扭曲电子温度，还会通过布居耦合被伪装成亚稳态逃逸因子或压强的虚假变化。
+> **数值算例**：若真实 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}} = 2.0\,\mathrm{eV}$ ，两条诊断谱线的上能级差 $E_2 - E_1 = 1.0\,\mathrm{eV}$ （低温氩 $4\mathrm{p}\text{–}5\mathrm{p}$ 诊断线的典型跨度），哪怕相对响应比仅存在 $20\%$ 的未标定倾斜（ $\delta_R = 1.20$ ，对应 $\ln \delta_R \approx 0.1823$ ），代入上式得 $(k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}})^{-1} \approx 0.500 + 0.1823 = 0.6823\,\mathrm{eV}^{-1}$ ，即 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}} \approx 1.47\,\mathrm{eV}$ ——相对误差高达 **$-26.7\%$**！在碰撞–辐射（CR）多线全谱反演中，相对响应误差不仅扭曲电子温度，还会通过布居耦合被伪装成亚稳态逃逸因子或压强的虚假变化。
 
 ### 10.3.2 路径安全、SHA-256 哈希核对与人机分离门禁
 
@@ -300,7 +300,7 @@ def validate_scan_request(
    在 `_load_measurement` 读取 6 个关联 CSV 文件前，`_read_numeric_csv` 会**再次计算并比对每个文件的 SHA-256**，防止文件在完成接收审计后至观测组装前的空窗期内被意外修改（触发 `source_file_changed`）。同时检查 `calibration.wavelength_medium` 非空且测量已绑定 `detector_mask_file_id`（否则分别报 `missing_wavelength_medium`、`missing_detector_mask`）。
    随后，函数执行两项关键数值对齐守卫：
    - **逐像元完全一致**：断言 `dark_spectrum`、`detector_mask` 与 `wavelength_calibration` 的 `pixel_index` 数组与 `sample_spectrum` 逐元素相等（`np.array_equal`），拒绝任何错位或子集裁剪导致的静默广播错误（`pixel_alignment_error`）；
-   - **标定波长全覆盖**：断言 `ilsf_calibration` 与 `relative_response_calibration` 的波长网格首尾完全包络实测光谱的波长区间 $[\lambda_{\min}, \lambda_{\max}]$（`grid[0] <= wavelength[0]` 且 `grid[-1] >= wavelength[-1]`），**严禁对仪器线型或相对响应进行区间外推**（`calibration_coverage_error`）。
+   - **标定波长全覆盖**：断言 `ilsf_calibration` 与 `relative_response_calibration` 的波长网格首尾完全包络实测光谱的波长区间 $[\lambda_{\min}, \lambda_{\max}]$ （`grid[0] <= wavelength[0]` 且 `grid[-1] >= wavelength[-1]`），**严禁对仪器线型或相对响应进行区间外推**（`calibration_coverage_error`）。
 4. **三源掩膜逻辑合并与只读内存保护**：
    将三类独立布尔掩膜合并为像元级可用掩膜：
 
@@ -322,7 +322,7 @@ C_{\mathrm{corr}}[i] = C_{\mathrm{sample}}[i] - C_{\mathrm{dark}}[i]
 $$
 
    一个极易被初学实验物理者犯错的细节是：**当某些无谱线基底像元出现 $C_{\mathrm{corr}}[i] < 0$ 时，是否应当将其截断为 0（`np.maximum(C_corr, 0)`）或直接掩膜剔除？**
-   答案是**绝不截断归零**。假设某无信号背景像元上，样本谱与暗谱具有相同的真实期望背景 $\mu_{\mathrm{bg}}$ 与独立零均值对称读出噪声（标准差 $\sigma_{\mathrm{r}}$），则差值 $C_{\mathrm{corr}} = C_{\mathrm{sample}} - C_{\mathrm{dark}}$ 服从均值为 $0$、方差为 $2\sigma_{\mathrm{r}}^2$ 的对称分布，约有 $50\%$ 的像元自然落入负半轴。若将其强行截断为 $0$，则截断后的随机变量 $C_{\mathrm{clip}} = \max(C_{\mathrm{corr}}, 0)$ 具有严格为正的数学期望（半正态分布均值）：
+   答案是**绝不截断归零**。假设某无信号背景像元上，样本谱与暗谱具有相同的真实期望背景 $\mu_{\mathrm{bg}}$ 与独立零均值对称读出噪声（标准差 $\sigma_{\mathrm{r}}$ ），则差值 $C_{\mathrm{corr}} = C_{\mathrm{sample}} - C_{\mathrm{dark}}$ 服从均值为 $0$ 、方差为 $2\sigma_{\mathrm{r}}^2$ 的对称分布，约有 $50\%$ 的像元自然落入负半轴。若将其强行截断为 $0$ ，则截断后的随机变量 $C_{\mathrm{clip}} = \max(C_{\mathrm{corr}}, 0)$ 具有严格为正的数学期望（半正态分布均值）：
 
 $$
 \mathbb{E}\!\left[C_{\mathrm{clip}}\right] = \frac{\sqrt{2}\,\sigma_{\mathrm{r}}}{\sqrt{2\pi}} = \frac{\sigma_{\mathrm{r}}}{\sqrt{\pi}} \approx 0.564\,\sigma_{\mathrm{r}} > 0
@@ -330,13 +330,13 @@ $$
 
    这种**截断偏置（Truncation Bias）**会在后续全局拟合中系统抬高估计出的连续谱基底，进而系统低估弱发射线强度并扭曲残差正态性诊断。因此，默认配置强制设定 `negative_corrected_counts_policy: retain`——保留真实负值，仅在 `negative_corrected_counts_mask` 中显式标记其位置；只有当用户刻意进行敏感性对比时才允许切换为 `"mask"` 模式（把负值像元从 `usable_mask` 中剔除），且数据结构固定携带 `ablation_override={"dark_subtraction_enabled": False}`，方便标准消融评估。
 2. **不确定度合成与 `CountVarianceProvider` 插件边界**：
-   在计数域加权最小二乘或最大后验反演（第 11 章）中，每个可用像元都需要物理可信的净计数方差 $\sigma_{C,\mathrm{corr}}^2[i]$（单位 $\mathrm{count}^2$）。在两帧独立采集的误差传播框架下，若样本谱与暗谱无帧间相关性，其方差满足可加性：
+   在计数域加权最小二乘或最大后验反演（第 11 章）中，每个可用像元都需要物理可信的净计数方差 $\sigma_{C,\mathrm{corr}}^2[i]$ （单位 $\mathrm{count}^2$ ）。在两帧独立采集的误差传播框架下，若样本谱与暗谱无帧间相关性，其方差满足可加性：
 
 $$
 \sigma_{C,\mathrm{corr}}^2[i] = \sigma_{C,\mathrm{sample}}^2[i] + \sigma_{C,\mathrm{dark}}^2[i]
 $$
 
-   对于理想线性硅探测器，单帧方差常近似写作 $\sigma_C^2 \approx G^{-1}\mu + \sigma_{\mathrm{read}}^2$（$G$ 为系统增益，单位 $\mathrm{count / e^-}$），但真实实验系统往往还叠加了光子转移曲线（PTC）非线性、固定模式噪声（FPN）及多帧平均相关项。在尚未获取并审查具体探测器的真实噪声模型前，如果软件自作主张地填入一个拍脑袋的 $\sigma^2 = \max(C_{\mathrm{corr}}, 1)$，就会让下游的卡方值 $\chi^2/\nu$ 与 Cramér–Rao 不确定度区间彻底失去统计含义。
+   对于理想线性硅探测器，单帧方差常近似写作 $\sigma_C^2 \approx G^{-1}\mu + \sigma_{\mathrm{read}}^2$ （ $G$ 为系统增益，单位 $\mathrm{count / e^-}$ ），但真实实验系统往往还叠加了光子转移曲线（PTC）非线性、固定模式噪声（FPN）及多帧平均相关项。在尚未获取并审查具体探测器的真实噪声模型前，如果软件自作主张地填入一个拍脑袋的 $\sigma^2 = \max(C_{\mathrm{corr}}, 1)$ ，就会让下游的卡方值 $\chi^2/\nu$ 与 Cramér–Rao 不确定度区间彻底失去统计含义。
 
    为此，`src/arspectwin/experiment/preprocess.py` 设立了 `CountVarianceProvider` 协议接口，并配合 `uncertainty_mode` 形成严格的双态隔离：
    - 当配置为 `uncertainty_mode: unavailable`（仓库当前默认状态）时，严禁传入任何方差提供器（否则立刻阻断为 `unexpected_uncertainty_provider`，绝不静默丢弃），输出 `variance_counts2 = None`；
@@ -423,7 +423,7 @@ ArSpecTwin 通过**契约先行（Contract-First）**架构，在零实测数据
 本实验串联本章三大代码模块，引导你亲手验证以下四个关键现象：
 
 1. **时间分箱合成扫描回放与重复累积统计检验**：
-   构造包含 5 个扫描中心波长、4 个时间箱（$t_0 = 2\,\mu\mathrm{s}$、$\Delta t = 1\,\mathrm{ms}$）、3 次触发与 2 轮重复的 `ScanAcquisitionSpec(synthetic_test_only=True)`，调用 `synthesize_scan_acquisition` 生成四维张量 `(2, 3, 4, 5)`；验证 `time_bins_s` 的 $+0.5\,\Delta t$ 中心偏移，对比 `mode="sum"` 与 `mode="mean"` 的累积结果及同随机种子下的比特级确定性复现。
+   构造包含 5 个扫描中心波长、4 个时间箱（ $t_0 = 2\,\mu\mathrm{s}$ 、 $\Delta t = 1\,\mathrm{ms}$ ）、3 次触发与 2 轮重复的 `ScanAcquisitionSpec(synthetic_test_only=True)`，调用 `synthesize_scan_acquisition` 生成四维张量 `(2, 3, 4, 5)`；验证 `time_bins_s` 的 $+0.5\,\Delta t$ 中心偏移，对比 `mode="sum"` 与 `mode="mean"` 的累积结果及同随机种子下的比特级确定性复现。
 2. **未标定与未授权硬件扫描的双重阻断实验**：
    将 `synthetic_test_only` 切换为 `False`，首先在不传入 `ScanCalibrationIdentity` 时调用 `validate_scan_request`，观察捕获到的 `ScanAcquisitionBlockedError` 及其原因码 `scan_calibration_missing`；随后补齐格式合法的 `ScanCalibrationIdentity` 再次调用，验证第二道闸门精准抛出 `scan_real_hardware_not_authorized`。
 3. **微型 `EXP-AR-v1.0.0` 六角色演练包全链路通关**：
@@ -439,31 +439,31 @@ ArSpecTwin 通过**契约先行（Contract-First）**架构，在零实测数据
 ## 10.7 习题与思考题
 
 1. **【物理推导：瘫痪型死时间与伪自吸收凹陷】**
-   假设某单色仪–PMT–计数器扫描系统遵循瘫痪型死时间模型 $R_{\mathrm{obs}} = R_{\mathrm{true}}\exp(-R_{\mathrm{true}}\tau_{\mathrm{d}})$，实测死时间 $\tau_{\mathrm{d}} = 25\,\mathrm{ns}$。
-   - （a）求系统可观测到的最大计数率 $R_{\mathrm{obs},\max}$ 及对应的临界真实光子到达率 $R_{\mathrm{crit}}$；
-   - （b）设某条光学薄 $\mathrm{Ar\ I}$ 高斯发射线的真实光子到达率剖面为 $R_{\mathrm{true}}(\lambda) = R_0 \exp[-(\lambda - \lambda_0)^2 / (2\sigma^2)]$。证明当线芯峰值满足 $R_0 > 1/\tau_{\mathrm{d}}$ 时，观测谱线 $R_{\mathrm{obs}}(\lambda)$ 在 $\lambda = \lambda_0$ 处变为**局部极小值**，并求出两侧对称伪双峰的位置偏移 $|\lambda_{\mathrm{peak}} - \lambda_0|$（用 $\sigma, R_0, \tau_{\mathrm{d}}$ 表示）。说明实验上应如何通过中性密度滤光片区分死时间坍塌与真实光学厚自吸收。
+   假设某单色仪–PMT–计数器扫描系统遵循瘫痪型死时间模型 $R_{\mathrm{obs}} = R_{\mathrm{true}}\exp(-R_{\mathrm{true}}\tau_{\mathrm{d}})$ ，实测死时间 $\tau_{\mathrm{d}} = 25\,\mathrm{ns}$ 。
+   - （a）求系统可观测到的最大计数率 $R_{\mathrm{obs},\max}$ 及对应的临界真实光子到达率 $R_{\mathrm{crit}}$ ；
+   - （b）设某条光学薄 $\mathrm{Ar\ I}$ 高斯发射线的真实光子到达率剖面为 $R_{\mathrm{true}}(\lambda) = R_0 \exp[-(\lambda - \lambda_0)^2 / (2\sigma^2)]$ 。证明当线芯峰值满足 $R_0 > 1/\tau_{\mathrm{d}}$ 时，观测谱线 $R_{\mathrm{obs}}(\lambda)$ 在 $\lambda = \lambda_0$ 处变为**局部极小值**，并求出两侧对称伪双峰的位置偏移 $|\lambda_{\mathrm{peak}} - \lambda_0|$ （用 $\sigma, R_0, \tau_{\mathrm{d}}$ 表示）。说明实验上应如何通过中性密度滤光片区分死时间坍塌与真实光学厚自吸收。
 
 2. **【定量诊断：相对响应定标误差的测温传递】**
-   某课题组在缺乏标准钨灯相对响应标定的情况下，直接用 `generic_silicon_oes_v1.yaml` 的平直假设（$R_{\mathrm{rel}} \equiv 1$）对 $\mathrm{Ar\ I}$ 的 $415.86\,\mathrm{nm}$（上能级 $E_2 = 14.529\,\mathrm{eV}$）与 $763.51\,\mathrm{nm}$（上能级 $E_1 = 13.172\,\mathrm{eV}$）谱线做双线玻尔兹曼测温。若真实光学系统在 $415.86\,\mathrm{nm}$ 处的相对响应仅为 $763.51\,\mathrm{nm}$ 处的 $0.55$ 倍（即忽略标定时相当于引入 $\delta_R = 1 / 0.55$），且真实电子温度 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}} = 1.50\,\mathrm{eV}$：
+   某课题组在缺乏标准钨灯相对响应标定的情况下，直接用 `generic_silicon_oes_v1.yaml` 的平直假设（ $R_{\mathrm{rel}} \equiv 1$ ）对 $\mathrm{Ar\ I}$ 的 $415.86\,\mathrm{nm}$ （上能级 $E_2 = 14.529\,\mathrm{eV}$ ）与 $763.51\,\mathrm{nm}$ （上能级 $E_1 = 13.172\,\mathrm{eV}$ ）谱线做双线玻尔兹曼测温。若真实光学系统在 $415.86\,\mathrm{nm}$ 处的相对响应仅为 $763.51\,\mathrm{nm}$ 处的 $0.55$ 倍（即忽略标定时相当于引入 $\delta_R = 1 / 0.55$ ），且真实电子温度 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}} = 1.50\,\mathrm{eV}$ ：
    - （a）计算由此得到的表观电子温度 $k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}}$ 及其相对误差；
-   - （b）若要求相对响应不确定度贡献的温度相对误差不超过 $5\%$，在 $k_{\mathrm{B}} T_{\mathrm{e}} = 1.50\,\mathrm{eV}$ 下，两条谱线相对响应比的相对标准不确定度 $u_{\mathrm{rel}}(R_2/R_1)$ 需控制在多少以内？
+   - （b）若要求相对响应不确定度贡献的温度相对误差不超过 $5\%$ ，在 $k_{\mathrm{B}} T_{\mathrm{e}} = 1.50\,\mathrm{eV}$ 下，两条谱线相对响应比的相对标准不确定度 $u_{\mathrm{rel}}(R_2/R_1)$ 需控制在多少以内？
 
 3. **【统计分析：`sum` 与 `mean` 重复累积的方差陷阱】**
-   在 `src/arspectwin/instrument/acquisition.py` 中，对同一稳定泊松过程独立重复采集 $N_r = 25$ 轮，每轮单箱期望计数 $\mu = 40$。
+   在 `src/arspectwin/instrument/acquisition.py` 中，对同一稳定泊松过程独立重复采集 $N_r = 25$ 轮，每轮单箱期望计数 $\mu = 40$ 。
    - （a）分别写出 `mode="sum"` 与 `mode="mean"` 下累积计数的数学期望、方差与信噪比；
-   - （b）若下游最小二乘反演代码直接拿 `mode="mean"` 的输出 $\bar{C}$ 按 $\sigma_i^2 = \bar{C}_i$ 构造权重并计算约化卡方 $\chi_\nu^2 = \frac{1}{\nu}\sum (r_i^2 / \sigma_i^2)$，当物理模型完全正确时，$\mathbb{E}[\chi_\nu^2]$ 会趋近于什么数值？这会如何误导研究者对模型拟合优度的判断？
+   - （b）若下游最小二乘反演代码直接拿 `mode="mean"` 的输出 $\bar{C}$ 按 $\sigma_i^2 = \bar{C}_i$ 构造权重并计算约化卡方 $\chi_\nu^2 = \frac{1}{\nu}\sum (r_i^2 / \sigma_i^2)$ ，当物理模型完全正确时， $\mathbb{E}[\chi_\nu^2]$ 会趋近于什么数值？这会如何误导研究者对模型拟合优度的判断？
 
 4. **【数值推导：暗底扣除后负计数截断归零的偏置】**
-   设背景区域有 $N = 1000$ 个独立像元，每个像元上样本谱与同曝光暗谱的读出噪声独立服从 $\mathcal{N}(0, \sigma_{\mathrm{r}}^2)$（忽略极小暗电流散粒噪声，取 $\sigma_{\mathrm{r}} = 3.0\,\mathrm{count}$）。
+   设背景区域有 $N = 1000$ 个独立像元，每个像元上样本谱与同曝光暗谱的读出噪声独立服从 $\mathcal{N}(0, \sigma_{\mathrm{r}}^2)$ （忽略极小暗电流散粒噪声，取 $\sigma_{\mathrm{r}} = 3.0\,\mathrm{count}$ ）。
    - （a）求暗底扣除后单个像元 $C_{\mathrm{corr}} = C_{\mathrm{sample}} - C_{\mathrm{dark}}$ 的方差；
-   - （b）证明若将负净计数强行截断归零 $C_{\mathrm{clip}} = \max(C_{\mathrm{corr}}, 0)$，背景均值将产生 $\sigma_{\mathrm{r}} / \sqrt{\pi}$ 的系统正偏置，并计算该算例下的偏置具体数值与 $N = 1000$ 个像元累加后的虚假总信号计数；
+   - （b）证明若将负净计数强行截断归零 $C_{\mathrm{clip}} = \max(C_{\mathrm{corr}}, 0)$ ，背景均值将产生 $\sigma_{\mathrm{r}} / \sqrt{\pi}$ 的系统正偏置，并计算该算例下的偏置具体数值与 $N = 1000$ 个像元累加后的虚假总信号计数；
    - （c）结合 `src/arspectwin/experiment/preprocess.py` 讨论为什么 `negative_corrected_counts_policy="retain"` 是无偏统计推断的必要条件，同时指出在何种特殊可视化场景（如对数坐标绘图）下才需仅在显示层处理负值而不改动数值数组。
 
 5. **【架构审计：`EXP-AR-v1.0.0` 防御链路的对抗性思考】**
    精读 `src/arspectwin/experiment/intake.py` 与 `src/arspectwin/experiment/observation.py`，分析以下三种异常或恶意操作会在管线的哪一个具体函数、以何种异常或 `reason_code` 被拦截：
    - （a）实验员通过机器校验并获得 `approved` 报告后，发现 `dark_spectrum.csv` 中有一个坏点计数过高，于是手动打开 CSV 把该数值改小并保存，再直接调用 `assemble_experimental_observations`；
    - （b）某份清单中将一份未查明版权来源（`license_status: unknown`）的第三方标定表列入文件列表，同时把 `human_review.status` 设为 `approved` 且四项核查全勾选 `true`；
-   - （c）标定报告中的 `relative_response_calibration` 波长范围为 $350\text{–}950\,\mathrm{nm}$，而实测 `wavelength_calibration` 覆盖 $300\text{–}1000\,\mathrm{nm}$。
+   - （c）标定报告中的 `relative_response_calibration` 波长范围为 $350\text{–}950\,\mathrm{nm}$ ，而实测 `wavelength_calibration` 覆盖 $300\text{–}1000\,\mathrm{nm}$ 。
 
 6. **【开放工程设计：为时间分辨扫描设计 `CountVarianceProvider` 与瞬态扩展】**
    当前 `synthesize_scan_acquisition` 将信号均匀分摊至 $N_t$ 个时间箱。如果未来实验台接入已标定的单色仪–PMT–SR430 硬件数据，请设计一份符合 ArSpecTwin 科学约束（不编造硬件常数、保持哈希追溯与非破坏性）的扩展方案：

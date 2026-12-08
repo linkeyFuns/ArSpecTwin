@@ -36,7 +36,7 @@ $$q_j=\frac{\ln(p_j/p_{j,lo})}{\ln(p_{j,hi}/p_{j,lo})}\quad(j=0,1,2,3),
 \qquad q_j=\frac{p_j-p_{j,lo}}{p_{j,hi}-p_{j,lo}}\quad(j=4,5).$$
 
 在保存掩膜选中的像素上，固定原sigma，构造
-$J_{ij}=(1/\sigma_i)\,\partial\mu_i/\partial q_j$。这与既有拟合的残差权重保持一致；
+$J_{ij}=(1/\sigma_i)\,\partial\mu_i/\partial q_j$ 。这与既有拟合的残差权重保持一致；
 没有随扰动重新估计权重，也没有加入依赖参数的方差导数。因此这里讨论的是固定权重
 最小二乘的局部几何，不是Poisson完整似然的全部Fisher信息。
 
