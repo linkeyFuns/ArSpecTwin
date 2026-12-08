@@ -1733,10 +1733,20 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：通过，23 份核心 Markdown、18 个实验元数据；未执行实验。
    - `git diff --check`：退出码 0。
    - GitHub Actions CI #32（提交 c15d497）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按工作流配置 skipped。
+   - GitHub Actions CI #33（head aac1fec）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按配置 skipped。
 4. **对科学计算的影响**
    - 仅补充覆盖说明；未修改计算代码、数据、物理公式或数值算法。
 5. **已知问题与未运行项**
-   - 提交 c15d497 已推送至 `feat/m2-eedf-rates`；PR #11 当前 head 与该提交一致，状态为 open、Ready for review、未合并。
+   - c15d497 推送后的当时状态为 PR #11 open、Ready for review；随后 aac1fec 更新收口记录。复核时远端 PR head 为 `aac1fec7650799517c26eaf83a1b23646d039b8f`、CI #33 success，仍 open、未合并。
    - 覆盖说明依赖本机忽略审计产物；来源物理清单仍待人工审查。
 6. **下一步建议**
-   - c15d497 的 UI/文档增量尚未纳入原独立审查范围；合并前需独立复核。逆向速率继续等待来源物理审阅；按既有指示不合并。
+   - c15d497 与 aac1fec 的文档/UI 增量不在原审查范围；独立审查发现的阈值差值错误已修正并复核通过。逆向速率继续等待来源物理审阅；按既有指示不合并。
+
+## 2026-12-08 EEDF 覆盖文档独立审查修正
+
+1. **实际修改的文件**：`docs/m2/m2_eedf_rates.zh.md` 更正五处首采样点差值；`tasks/todo.md` 更新 PR/CI 状态并追加本次收尾记录。
+2. **已实现与已验证**：文档明确五个阈值区间缺口的差值范围为 0.001–0.021 eV，其中 `1s2→2p10` 为 0.021 eV，其余四对各为 0.001 eV；`1s3→2p9` 来源过程缺项；六对均不外推、不补零。独立审查确认审计汇总 `mapped_supported=40` 为 34 个 stepwise 加 6 个 mixing，统计自洽。
+3. **命令与结果**：EEDF 工作树 `git diff --check` 退出码 0；该工作树的 `docs/textbook/verify_textbook.py` 通过，23 份核心 Markdown、18 个实验元数据，0 断链、0 缺失仓库锚点。未运行 pytest、Ruff、mypy、前端 lint/build。
+4. **科学计算影响**：仅纠正文档数值；未修改计算代码、原始数据、公式或算法。
+5. **已知问题与未运行项**：PR #11 在本次修正前的 head `aac1fec` 上 CI #33 success；本次修正尚未推送/未触发新 CI。GitHub 正式 review 列表仍为空。
+6. **下一步建议**：将修正推送至 PR #11 并检查新 CI；保持 PR 未合并，等待 GitHub 正式 review 与用户既有合并指示。逆向速率实现仍等待来源物理审议。
