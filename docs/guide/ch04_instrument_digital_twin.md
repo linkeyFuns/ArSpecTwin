@@ -8,22 +8,37 @@
 
 1. **相对光谱响应调制（Relative Spectral Response）**：
    将源谱密度乘以逐波长无量纲相对效率曲线 $R(\lambda)$ （涵盖光栅衍射效率、光纤/透镜透过率与探测器相对量子效率），得响应调制谱：
-   $$I_{\mathrm{resp}}(\lambda) = R(\lambda)\,I_\lambda(\lambda)$$
+
+$$
+I_{\mathrm{resp}}(\lambda) = R(\lambda)\,I_\lambda(\lambda)
+$$
+
    在标定接口中严禁对 $R(\lambda)$ 做标定域外的物理外推。
 
 2. **仪器线型函数卷积（ILSF Convolution）**：
    受入射狭缝宽度、像差与衍射极限影响，响应调制谱与归一化仪器线型核 $K_{\mathrm{ILSF}}(\Delta\lambda)$ （支持 Gaussian 或 Voigt）卷积：
-   $$I_{\mathrm{inst}}(\lambda) = \left(I_{\mathrm{resp}} * K_{\mathrm{ILSF}}\right)(\lambda)$$
+
+$$
+I_{\mathrm{inst}}(\lambda) = \left(I_{\mathrm{resp}} * K_{\mathrm{ILSF}}\right)(\lambda)
+$$
+
    在大多数低温氩 OES 阵列光谱仪中，ILSF 宽度（典型 $0.05\text{–}0.5\,\mathrm{nm}$ ）远大于热多普勒本征宽度（约 $10^{-3}\,\mathrm{nm}$ ），因此卷积后单线峰高和线宽主要由 ILSF 决定，但**总面积在无窗口截断时守恒**。
 
 3. **探测器像素分箱积分（Pixel Binning）**：
    阵列探测器的第 $p$ 个像素覆盖波长区间 $[\lambda_{p,\mathrm{lo}}, \lambda_{p,\mathrm{hi}}]$ ，其积分物理信号为：
-   $$S_p = \int_{\lambda_{p,\mathrm{lo}}}^{\lambda_{p,\mathrm{hi}}} I_{\mathrm{inst}}(\lambda)\,\mathrm{d}\lambda$$
+
+$$
+S_p = \int_{\lambda_{p,\mathrm{lo}}}^{\lambda_{p,\mathrm{hi}}} I_{\mathrm{inst}}(\lambda)\,\mathrm{d}\lambda
+$$
+
    像素分箱是积分量而非单点采样值；像素间距过粗会导致欠采样并扭曲窄线峰形。
 
 4. **曝光、有效转换与暗计数（Exposure, Conversion & Dark Counts）**：
    乘以曝光时间 $t_{\mathrm{exp}}$ 与有效响应转换系数 $C_{\mathrm{eff}}$ ，并叠加暗计数 $D_p$ （暗电流速率 $\times t_{\mathrm{exp}}$ + 电子学基线偏置），得到无噪声确定性期望计数：
-   $$\mu_p = C_{\mathrm{eff}}\,t_{\mathrm{exp}}\,S_p + D_p$$
+
+$$
+\mu_p = C_{\mathrm{eff}}\,t_{\mathrm{exp}}\,S_p + D_p
+$$
 
 5. **随机噪声、满阱饱和与 ADC 量化（Noise, Saturation & ADC）**：
    在随机观测模式下，由期望计数按固定随机种子（`seed`）生成泊松散粒噪声（Shot Noise）与高斯读出噪声（Read Noise），再施加满阱上限（如 16-bit 65,535 counts）与 ADC 量化，同时输出逐像素的**饱和掩膜**、**坏点掩膜**与**宇宙射线掩膜**。

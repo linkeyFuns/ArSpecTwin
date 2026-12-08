@@ -23,7 +23,7 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 | **合成与分析** | Ar I 全光谱模拟 | `/api/broadband/ar-i/*` | 依赖 `data/raw` NIST 导出；200–1100 nm 332 线，支持 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L, T_{\mathrm{g}}, \gamma_{\mathrm{L}}$ 、波段预设、含噪模拟、像素/谱线 CSV 导出与独立 `/validate` |
 | | M1 公开库模拟 | `/api/m1/simulator/*` | 依赖 `data/processed` 原子快照；12 线玻尔兹曼正演、通用光谱仪参数覆盖、产物下载与 `/validate` |
 | | M2 CR 公开库模拟 | `/api/m2/simulator/*` | 依赖 `data/raw` NIST + Puech + NGFSRDW；15 态 139 过程 CR 正演、两类阈值政策、29 线与 15 态表及 `/validate` |
-| | 模拟反演与可辨识性 | `/api/m1/recovery-sim/*` | 依赖 `data/processed` 原子快照；含噪计数模拟 → 有界 WLS 3 参数/固定线宽 2 参数反演 → Fisher 秩/条件数/$\sigma[\ln T_{\mathrm{exc}}]$ 与相关矩阵 |
+| | 模拟反演与可辨识性 | `/api/m1/recovery-sim/*` | 依赖 `data/processed` 原子快照；含噪计数模拟 → 有界 WLS 3 参数/固定线宽 2 参数反演 → Fisher 秩/条件数/ $\sigma[\ln T_{\mathrm{exc}}]$ 与相关矩阵 |
 | | 正演预览 / 合成运行 / 谱线拟合 | `/api/forward/*`, `/api/runs/*`, `/api/fit/*` | 无外部数据依赖；D6 合成运行、扫描热力图与单线有界拟合 |
 | **M1** | Demo Hub / 研究总览 / 曝光 / 冻结预测 / 恢复结果 | `/api/m1/{demo,research,exposure,prediction,recovery}/*` | 依赖 `reports/` 对应历史 M1 产物；纯只读诊断浏览，不提供重算或单行推理 |
 | **M2** | 检索 / 机制 / 混合 / 节点 / 五温度比较 / 反演 / 节点对比 / 像素残差 | `/api/m2/{retrieval,mechanism,mixing,nodes,saved}/*` | 依赖 `reports/` 对应历史 M2 产物；只读浏览残差、供体账本、4s 混合干预与留出检索 |

@@ -28,9 +28,9 @@
 
 1. **局域热平衡（Local Thermodynamic Equilibrium, LTE）**：当电子密度极高时，几乎所有能级之间的电子碰撞激发与超弹性退激发速率都远大于自发辐射衰变速率（ $n_{\mathrm{e}} k_{ul} \gg A_{ul}$ ）。辐射逃逸造成的细致平衡破缺可忽略不计，所有束缚能级严格服从以单一温度 $T = T_{\mathrm{e}}$ 为参数的**玻尔兹曼分布（Boltzmann Distribution）**，且相邻电离态服从萨哈（Saha）电离平衡：
 
-   ```math
-   \frac{n_u}{n_l} = \frac{g_u}{g_l} \exp\!\left(-\frac{E_u - E_l}{k_{\mathrm{B}} T_{\mathrm{e}}}\right)
-   ```
+$$
+\frac{n_u}{n_l} = \frac{g_u}{g_l} \exp\!\left(-\frac{E_u - E_l}{k_{\mathrm{B}} T_{\mathrm{e}}}\right)
+$$
 
    典型环境：大气压电弧、高能激光诱导击穿光谱（LIBS）早期等离子体（ $n_{\mathrm{e}} \gtrsim 10^{23}\,\mathrm{m^{-3}}$ ）。
 
@@ -38,17 +38,17 @@
 
 3. **日冕平衡（Corona Equilibrium）**：在极低电子密度极限下（ $n_{\mathrm{e}} \to 0$ ，典型如太阳日冕或极稀薄低气压辉光），激发态一旦通过基态直接电子碰撞产生，还来不及经历第二次碰撞（既无超弹性退激发，也无经由亚稳态的逐级激发）便瞬间自发辐射回落：
 
-   ```math
-   n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})\,n_0 = n_u \sum_{l < u} A_{ul} \quad \Longrightarrow \quad n_u = \frac{n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})}{\sum_{l < u} A_{ul}}\,n_0
-   ```
+$$
+n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})\,n_0 = n_u \sum_{l < u} A_{ul} \quad \Longrightarrow \quad n_u = \frac{n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})}{\sum_{l < u} A_{ul}}\,n_0
+$$
 
    在此极限下，发射谱线强度严格线性正比于 $n_{\mathrm{e}}$ ，且不同谱线之比仅取决于 $T_{\mathrm{e}}$ （这也是经典无亚稳态影响的纯日冕线比法测温的理论前提）。
 
 4. **碰撞–辐射模型（Collisional–Radiative, CR Model）**：当电子密度处于中间宽广区间，电子碰撞激发、超弹性退激发、亚稳态累积与逐级激发、态间混合、自发辐射以及共振辐射囚禁等过程处于同一数量级时，既不能套用 LTE 玻尔兹曼公式，也不能简化为纯日冕公式，必须联立各能级的粒子数平衡方程组：
 
-   ```math
-   \frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(T_{\mathrm{e}}, n_{\mathrm{e}}, \boldsymbol{\beta}, \dots)\,\mathbf{n} + \mathbf{s}
-   ```
+$$
+\frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(T_{\mathrm{e}}, n_{\mathrm{e}}, \boldsymbol{\beta}, \dots)\,\mathbf{n} + \mathbf{s}
+$$
 
    在准稳态（Quasi-Steady-State, QSS）下求解 $\mathbf{M}\mathbf{n} = \mathbf{0}$ 配合守恒约束。
 

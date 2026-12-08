@@ -16,7 +16,11 @@ ArSpecTwin 的反演主链（`src/arspectwin/infer/`）直接工作在**探测�
 - **显式剔除**：满阱饱和像素、标记坏点、宇宙射线污染像素以及选定拟合窗口外的像素均置为无效；
 - **断线可视化**：前端绘图在被掩膜排除的像素位置以 `null` 断线，不插值、不补零；
 - **计数标准差权重**：对有效像素，由预期或估计计数与读出噪声给出逐像素标准差 $\sigma_p$ （`detector_count_standard_deviation_counts`），加权最小二乘（Weighted Least Squares, **WLS**）目标函数为：
-  $$\chi^2(\theta) = \sum_{p \in \mathcal{M}} \left(\frac{y_p - \mu_p(\theta)}{\sigma_p}\right)^2$$
+
+$$
+\chi^2(\theta) = \sum_{p \in \mathcal{M}} \left(\frac{y_p - \mu_p(\theta)}{\sigma_p}\right)^2
+$$
+
   其中 $\mathcal{M}$ 为有效像素集合。在真实实验反演接口中，若缺少经来源审核的增益、读出噪声或完整标定协方差快照，加权似然保持显式阻断，**绝不用合成权重或零标定误差顶替**。
 
 ## 5.3 解析前向算子、有界优化与消融对照

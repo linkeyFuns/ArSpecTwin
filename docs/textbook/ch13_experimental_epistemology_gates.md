@@ -88,26 +88,26 @@ $$
 
 1. **斯皮尔曼秩相关系数（`SPEARMAN_CORRELATION`）**：
 
-   ```math
-   \rho_s = \frac{\operatorname{cov}(R(\mathbf{y}), R(\hat{\mathbf{y}}))}{\sigma_{R(\mathbf{y})}\,\sigma_{R(\hat{\mathbf{y}})}} \in [-1, 1]
-   ```
+$$
+\rho_s = \frac{\operatorname{cov}(R(\mathbf{y}), R(\hat{\mathbf{y}}))}{\sigma_{R(\mathbf{y})}\,\sigma_{R(\hat{\mathbf{y}})}} \in [-1, 1]
+$$
 
    其中 $R(\cdot)$ 表示样本秩次（无量纲）。它对单调非线性畸变不敏感，专门检验模型能否正确复现观测量的单调增减顺序。由于相关性越大越好，**验收方向必须为 `MINIMUM`**，阈值必须落在闭区间 $[-1, 1]$ 。
 
 2. **归一化均方根误差（`NORMALIZED_RMSE`）**：
 
-   ```math
-   \mathrm{NRMSE} = \frac{1}{S_{\mathrm{norm}}}\sqrt{\frac{1}{K}\sum_{k=1}^{K}\left(\hat{y}_k - y_k\right)^2} \ge 0
-   ```
+$$
+\mathrm{NRMSE} = \frac{1}{S_{\mathrm{norm}}}\sqrt{\frac{1}{K}\sum_{k=1}^{K}\left(\hat{y}_k - y_k\right)^2} \ge 0
+$$
 
    其中 $S_{\mathrm{norm}} > 0$ 为预注册协议声明的归一化尺度（与 $y_k$ 同单位，从而使 $\mathrm{NRMSE}$ 无量纲）。它直接惩罚定量幅值偏离。由于误差越小越好，**验收方向必须为 `MAXIMUM`**，阈值必须满足非负性 $\ge 0$ 。
 
 3. **有符号斜率一致率（`SIGNED_SLOPE_AGREEMENT`）**：
    设相邻或配对工况对集合 $\mathcal{P}$ 中，实验增量 $\Delta y_{ij} = y_j - y_i$ 与模型增量 $\Delta \hat{y} _ {ij} = \hat{y} _ j - \hat{y} _ i$ 符号一致的比例定义为：
 
-   ```math
-   S_{\mathrm{slope}} = \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}} \mathbb{I}\!\left[\operatorname{sgn}(\Delta \hat{y}_{ij}) = \operatorname{sgn}(\Delta y_{ij})\right] \in [0, 1]
-   ```
+$$
+S_{\mathrm{slope}} = \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}} \mathbb{I}\!\left[\operatorname{sgn}(\Delta \hat{y}_{ij}) = \operatorname{sgn}(\Delta y_{ij})\right] \in [0, 1]
+$$
 
    该指标刻画模型对局部响应导数（微分趋势）方向的捕捉能力。由于一致率越高越好，**验收方向必须为 `MINIMUM`**，阈值必须落在 $[0, 1]$ 。
 
@@ -279,23 +279,23 @@ status: Literal["pending_human_review"] = "pending_human_review"
 
 1. 计算可用像素的计数率（单位 $\mathrm{counts\,s^{-1}}$ ），掩膜外置零：
 
-   ```math
-   r_{ij} = \begin{cases} c_{ij} / t_{\mathrm{exp}, i}, & M_{ij} = 1 \\ 0, & M_{ij} = 0 \end{cases}
-   ```
+$$
+r_{ij} = \begin{cases} c_{ij} / t_{\mathrm{exp}, i}, & M_{ij} = 1 \\ 0, & M_{ij} = 0 \end{cases}
+$$
 
 2. 仅在训练集上对每个像素 $j$ 计算均方根（RMS）速率尺度 $s_j = \sqrt{\frac{1}{\max(\sum_i M_{ij}, 1)}\sum_{i} r_{ij}^2}$ （若 $s_j = 0$ 则取 $1.0$ ），做**反双曲正弦变换（arcsinh transform）**：
 
-   ```math
-   z_{ij} = \operatorname{arsinh}\!\left(\frac{r_{ij}}{s_j}\right) = \ln\!\left(\frac{r_{ij}}{s_j} + \sqrt{\left(\frac{r_{ij}}{s_j}\right)^2 + 1}\right)
-   ```
+$$
+z_{ij} = \operatorname{arsinh}\!\left(\frac{r_{ij}}{s_j}\right) = \ln\!\left(\frac{r_{ij}}{s_j} + \sqrt{\left(\frac{r_{ij}}{s_j}\right)^2 + 1}\right)
+$$
 
    选择 $\operatorname{arsinh}$ 而非 $\ln$ 的科学计算考量十分精巧：当 $|r_{ij}| \ll s_j$ 时， $\operatorname{arsinh}(u) \approx u$ 保持线性且在 $r_{ij} \le 0$ （暗扣除后可能出现的微小负计数）处处处光滑有限；当 $r_{ij} \gg s_j$ 时， $\operatorname{arsinh}(u) \approx \ln(2u)$ 实现对数级压缩，避免强谱线淹没弱谱线。
 3. 对不可用像素（如饱和或坏像元， $M_{ij}=0$ ）用训练集该像素的均值 $\bar{z} _ j^{\mathrm{train}}$ 填补，并将填补后的特征、二值掩膜 $M_{ij}$ 以及对数曝光时间 $\ln(t_{\mathrm{exp},i} / 1\,\mathrm{s})$ 按列拼接，得到原始特征行向量 $\mathbf{u} _ i \in \mathbb{R}^{2d+1}$ 。保留掩膜列使线性模型能够感知“某像素是由于饱和被掩蔽还是本来就没有信号”。
 4. 使用训练集均值 $\boldsymbol{\mu} _ u$ 与标准差 $\boldsymbol{\sigma} _ u$ （若 $\sigma_{u,k} \le 10^{-12}$ 则回退为 $1.0$ 防除零）做 Z-score 标准化：
 
-   ```math
-   \mathbf{x}_i = (\mathbf{u}_i - \boldsymbol{\mu}_u) \oslash \boldsymbol{\sigma}_u
-   ```
+$$
+\mathbf{x}_i = (\mathbf{u}_i - \boldsymbol{\mu}_u) \oslash \boldsymbol{\sigma}_u
+$$
 
 **第二步：多目标岭回归与对偶线性求解**（`fit_ridge`，第 181–204 行）。
 
@@ -342,9 +342,9 @@ ArSpecTwin 在三处建立了结构化防泄露协议：
    `select_ridge` 在函数签名上根本**没有 `test` 参数**！所有特征缩放器（`rate_scale`、`imputation_mean`、`feature_mean`、`feature_scale`）和目标归一化尺度（`target_scale_SI`）均严格仅由 `train` 估计，超参数 $\alpha$ 严格仅由 `validation` 上的等物理组加权指标选出。
 3. **等物理组加权指标（`group_metrics`）**：设验证或测试集中共有 $G$ 个互异的物理组，样本 $i$ 所属物理组 $g(i)$ 含 $n_{g(i)}$ 条样本，则赋予样本 $i$ 的权重为：
 
-   ```math
-   w_i = \frac{1}{G \cdot n_{g(i)}}, \qquad \sum_{i=1}^{n} w_i = 1
-   ```
+$$
+w_i = \frac{1}{G \cdot n_{g(i)}}, \qquad \sum_{i=1}^{n} w_i = 1
+$$
 
    据此计算各目标的加权均方根误差，并除以**训练集**尺度 $\sigma_{y,m}^{\mathrm{train}}$ ，取 6 维均值作为综合得分。这样无论某物理工况重复采样了 2 次还是 20 次，其在评估总分中占有完全平等的话语权。
 4. **严禁剪裁非物理输出**：`RidgeModel.predict` 的 docstring 明确警示：“`Return un-clipped SI predictions; caller must retain physical-status flags.`”因为线性外推完全可能预测出负温度或 $|\text{tilt}| \ge 1$ ，`_physical_status`（第 261–266 行）会如实将其标记为 `"predicted_nonphysical"` 而绝不用 `np.clip` 掩盖——在科研评估中，把非物理外推偷偷截断回合法边界是一种严重的美化数据行为。

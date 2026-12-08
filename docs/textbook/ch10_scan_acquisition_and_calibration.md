@@ -144,14 +144,14 @@ $$
 S_{m,k,j} = \sum_{r=0}^{N_r - 1} C_{r,m,k,j} \sim \mathrm{Poisson}\!\left(N_r \mu_{0,m,k,j}\right)
 $$
 
-     求和结果仍严格服从泊松分布，均值与方差均为 $N_r \mu$ ，信噪比 $\mathrm{SNR} = \sqrt{N_r \mu}$ 随 $\sqrt{N_r}$ 提升；
+求和结果仍严格服从泊松分布，均值与方差均为 $N_r \mu$ ，信噪比 $\mathrm{SNR} = \sqrt{N_r \mu}$ 随 $\sqrt{N_r}$ 提升；
    - 在 **`mean` 模式**下：
 
 $$
 \bar{C}_{m,k,j} = \frac{1}{N_r}\sum_{r=0}^{N_r - 1} C_{r,m,k,j}, \qquad \mathbb{E}[\bar{C}] = \mu, \qquad \mathrm{Var}(\bar{C}) = \frac{\mu}{N_r}
 $$
 
-     虽然信噪比同样为 $\mu / \sqrt{\mu / N_r} = \sqrt{N_r \mu}$ ，但此时 $\bar{C}$ **不再满足泊松分布的“方差等于均值”恒等式**，其真实方差缩小了 $N_r$ 倍。在工程实践中，如果下游反演程序忽略了累积模式而直接套用 $\sigma^2 = \bar{C}$ 作为加权最小二乘权重，将把参数不确定度人为放大 $\sqrt{N_r}$ 倍并扭曲卡方检验自由度统计量。
+虽然信噪比同样为 $\mu / \sqrt{\mu / N_r} = \sqrt{N_r \mu}$ ，但此时 $\bar{C}$ **不再满足泊松分布的“方差等于均值”恒等式**，其真实方差缩小了 $N_r$ 倍。在工程实践中，如果下游反演程序忽略了累积模式而直接套用 $\sigma^2 = \bar{C}$ 作为加权最小二乘权重，将把参数不确定度人为放大 $\sqrt{N_r}$ 倍并扭曲卡方检验自由度统计量。
 
 ### 10.2.3 真实 PMT/SR430 硬件非理想性物理边界与未标定硬阻断
 
@@ -165,14 +165,14 @@ $$
 R_{\mathrm{obs}} = \frac{R_{\mathrm{true}}}{1 + R_{\mathrm{true}}\tau_{\mathrm{d}}}
 $$
 
-     当 $R_{\mathrm{true}} \ll 1/\tau_{\mathrm{d}}$ 时退化为线性响应 $R_{\mathrm{obs}} \approx R_{\mathrm{true}}$ ；当 $R_{\mathrm{true}} \to \infty$ 时趋于渐近饱和上限 $R_{\max} = 1/\tau_{\mathrm{d}}$ 。
+当 $R_{\mathrm{true}} \ll 1/\tau_{\mathrm{d}}$ 时退化为线性响应 $R_{\mathrm{obs}} \approx R_{\mathrm{true}}$ ；当 $R_{\mathrm{true}} \to \infty$ 时趋于渐近饱和上限 $R_{\max} = 1/\tau_{\mathrm{d}}$ 。
    - **瘫痪型（Paralyzable / Extendable）模型**：在死区尚未结束时到达的新光子虽然不被单独计数，却会重新触发电路并把死区再向后延长 $\tau_{\mathrm{d}}$ 。由于泊松过程中相邻两事件间隔大于 $\tau_{\mathrm{d}}$ 的概率为 $\exp(-R_{\mathrm{true}}\tau_{\mathrm{d}})$ ，观测计数率为：
 
 $$
 R_{\mathrm{obs}} = R_{\mathrm{true}} \exp\!\left(-R_{\mathrm{true}}\tau_{\mathrm{d}}\right)
 $$
 
-     该模型在 $R_{\mathrm{true}} = 1/\tau_{\mathrm{d}}$ 处达到极大值 $R_{\mathrm{obs},\max} = (e\,\tau_{\mathrm{d}})^{-1}$ ；若真实光强继续升高，观测计数率反而**单调下降**。对于扫描光谱诊断而言，这会产生极其隐蔽的物理灾难：一条极强 $\mathrm{Ar\ I}$ 共振线的线芯处因光通量过高反而计数暴跌，在记录光谱上形成“双峰凹陷”形态，极易被缺乏硬件标定的研究者误判为第 7 章讨论的光学厚自吸收反转（Self-Reversal）！
+该模型在 $R_{\mathrm{true}} = 1/\tau_{\mathrm{d}}$ 处达到极大值 $R_{\mathrm{obs},\max} = (e\,\tau_{\mathrm{d}})^{-1}$ ；若真实光强继续升高，观测计数率反而**单调下降**。对于扫描光谱诊断而言，这会产生极其隐蔽的物理灾难：一条极强 $\mathrm{Ar\ I}$ 共振线的线芯处因光通量过高反而计数暴跌，在记录光谱上形成“双峰凹陷”形态，极易被缺乏硬件标定的研究者误判为第 7 章讨论的光学厚自吸收反转（Self-Reversal）！
 2. **脉冲重叠 / 脉冲堆积（Pulse Pile-up）**：
    真实 PMT 阳极输出脉冲具有有限的上升/下降时间与随机幅值分布（单光电子峰谱，Single Electron Response）。在 HiPIMS 等强瞬态脉冲峰值阶段，若两个或多个光子在数纳秒内同时到达，其模拟电流脉冲发生叠加：一方面，双光子重叠被甄别器合并计为 1 个脉冲导致高计数漏计；另一方面，原本低于甄别阈值的微弱噪声脉冲或后脉冲（Afterpulsing）可能因叠加越过阈值而引发误计。死时间模型仅是脉冲堆积的一阶几何抽象，无法脱离实际甄别阈值与高压偏置标定单独成立。
 3. **多通道计数器的忙时（Busy Time）、触发丢弃与寄存器溢出**：
