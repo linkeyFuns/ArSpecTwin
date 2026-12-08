@@ -2,7 +2,7 @@
 
 面向低温氩等离子体发射光谱（OES）的可追溯正演、仪器数字孪生、参数反演与可辨识性诊断科研软件。
 
-> **给人看（人类读者）**：直接阅读 **[项目完整说明书（速览）](./docs/MANUAL.zh.md)** · **[系统实践指南（10 章全书）](./docs/guide/README.md)** · **[User Manual (EN)](./docs/MANUAL.en.md)** · **[6 组 16:9 高清图集](./docs/assets/project_overview_16x9_20261206/README.md)**
+> **给人看（人类读者）**：直接阅读 **[项目完整说明书（速览）](./docs/MANUAL.zh.md)** · **[系统实践指南（10 章操作参考）](./docs/guide/README.md)** · **[跨学科教材（7 篇 18 章 + 18 实验）](./docs/textbook/README.md)** · **[User Manual (EN)](./docs/MANUAL.en.md)** · **[6 组 16:9 高清图集](./docs/assets/project_overview_16x9_20261206/README.md)**
 >
 > **给 Agent 看（编程智能体）**：首次进入仓库请先读 **[AGENTS.md](./AGENTS.md)** → **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** → **[docs/project_status.zh.md](./docs/project_status.zh.md)** → **[TASKS.md](./TASKS.md)**
 
