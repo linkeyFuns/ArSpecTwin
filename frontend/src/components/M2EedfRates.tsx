@@ -72,7 +72,7 @@ export function M2EedfRates({ readError }: { readError: (response: Response) => 
     <section className="rounded border border-slate-200 bg-white p-5" aria-labelledby="m2-eedf-title">
       <h2 id="m2-eedf-title" className="text-base font-semibold">M2 电子能量分布（EEDF）速率诊断</h2>
       <p className="mt-2 text-sm text-slate-600">
-        输入从零开始的能量网格（eV）、概率密度（eV⁻¹）和网格外概率。诊断仅计算前向碰撞速率，逐级激发和 4s 混合采用零起始假设。
+        输入从零开始的能量网格（eV）、概率密度（eV⁻¹）和网格外概率。诊断仅计算前向碰撞速率，逐级激发和 4s 混合采用零起始假设。当前逐级通道覆盖 40 对候选 4s→4p 跃迁中的 34 对；阈值区间无数据的过程不外推，也不补零。
       </p>
       <form className="mt-4 space-y-3" onSubmit={(event) => {
         event.preventDefault()
