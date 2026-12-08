@@ -20,7 +20,7 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 
 | 导航分组 | 页面名称 | 后端路由前缀 | 依赖与核心功能 |
 |---|---|---|---|
-| **合成与分析** | Ar I 全光谱模拟 | `/api/broadband/ar-i/*` | 依赖 `data/raw` NIST 导出；200–1100 nm 332 线，支持 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L, T_{\mathrm{g}}, \gamma_{\mathrm{L}}$、波段预设、含噪模拟、像素/谱线 CSV 导出与独立 `/validate` |
+| **合成与分析** | Ar I 全光谱模拟 | `/api/broadband/ar-i/*` | 依赖 `data/raw` NIST 导出；200–1100 nm 332 线，支持 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L, T_{\mathrm{g}}, \gamma_{\mathrm{L}}$ 、波段预设、含噪模拟、像素/谱线 CSV 导出与独立 `/validate` |
 | | M1 公开库模拟 | `/api/m1/simulator/*` | 依赖 `data/processed` 原子快照；12 线玻尔兹曼正演、通用光谱仪参数覆盖、产物下载与 `/validate` |
 | | M2 CR 公开库模拟 | `/api/m2/simulator/*` | 依赖 `data/raw` NIST + Puech + NGFSRDW；15 态 139 过程 CR 正演、两类阈值政策、29 线与 15 态表及 `/validate` |
 | | 模拟反演与可辨识性 | `/api/m1/recovery-sim/*` | 依赖 `data/processed` 原子快照；含噪计数模拟 → 有界 WLS 3 参数/固定线宽 2 参数反演 → Fisher 秩/条件数/$\sigma[\ln T_{\mathrm{exc}}]$ 与相关矩阵 |
@@ -35,7 +35,7 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 
 使用「Ar I 全光谱模拟」「M1 公开库模拟」「M2 CR 公开库模拟」时，需重点关注三类控制项：
 
-1. **物理输入模式**：宽波段支持 `boltzmann_neutral_gas`（给定 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L$ 经 $Z_{\mathrm{trunc}}$ 推导柱密度）与 `boltzmann_upper_column` 双模式；展宽支持 `doppler_gas_temperature`（按 $T_{\mathrm{g}}$ 逐线计算 $\sigma_{\mathrm{D}}$，叠加可选 $\gamma_{\mathrm{L}}$）与 `manual` 双模式。
+1. **物理输入模式**：宽波段支持 `boltzmann_neutral_gas`（给定 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L$ 经 $Z_{\mathrm{trunc}}$ 推导柱密度）与 `boltzmann_upper_column` 双模式；展宽支持 `doppler_gas_temperature`（按 $T_{\mathrm{g}}$ 逐线计算 $\sigma_{\mathrm{D}}$ ，叠加可选 $\gamma_{\mathrm{L}}$ ）与 `manual` 双模式。
 2. **仪器模板覆盖**：可在通用硅基 OES 模板之上临时覆盖波段起止、像素数、ILSF 宽度、曝光时间、暗计数、读出噪声与满阱上限；若启用随机噪声，建议固定 `seed` 保证结果可复现。
 3. **落盘产物与独立 `/validate`**：每次运行签发 12 位十六进制 `run_id`，落盘至 `runs/<service>/<run_id>/`，包含完整数组 NPZ、像素 CSV、谱线 CSV、仪器 YAML、请求 JSON 与 SHA-256 清单；点击页面「校验产物」即调用独立 `/validate` 端点逐文件重算哈希，验证产物未被篡改。
 

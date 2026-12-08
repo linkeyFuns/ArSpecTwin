@@ -24,7 +24,7 @@
 |---|---|---|
 | $T_{\mathrm{exc}}$ | 有效激发温度 | 仅描述上能级相对布居，不等同于 $T_{\mathrm{e}}$ 或 LTE 温度 |
 | $T_{\mathrm{e}}$ | 电子温度 | 指定麦克斯韦电子能量分布的能量尺度，不自动由 $E/N$ 推导 |
-| $T_{\mathrm{g}}$ | 气体温度（平动温度） | 控制热多普勒展宽 $\sigma_{\mathrm{D}}$，与 $T_{\mathrm{e}}$ 独立 |
+| $T_{\mathrm{g}}$ | 气体温度（平动温度） | 控制热多普勒展宽 $\sigma_{\mathrm{D}}$ ，与 $T_{\mathrm{e}}$ 独立 |
 | $\sigma_{\mathrm{G}}, \sigma_{\mathrm{D}}$ | Gaussian 标准差 | 与半高全宽的关系为 $\mathrm{FWHM}_{\mathrm{G}} = 2\sqrt{2\ln 2}\,\sigma$ |
 | $\gamma_{\mathrm{L}}$ | Lorentz 半高半宽（HWHM） | 与半高全宽的关系为 $\mathrm{FWHM}_{\mathrm{L}} = 2\gamma_{\mathrm{L}}$ |
 | $\beta_{\mathrm{1s4}}, \beta_{\mathrm{1s2}}$ | 共振逃逸因子 | 仅用于约化 CR 速率矩阵回落修正，不可代作传输光学厚度 $\tau$ |

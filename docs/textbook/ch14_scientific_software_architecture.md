@@ -8,7 +8,7 @@
 
 学完本章后，读者应当能够：
 
-1. 读懂真实科研代码库的体量结构，理解为何 ArSpecTwin 呈现“不到 40 个数值计算模块（约 $9\%$）+ 340 余个脚手架模块（约 $91\%$）”的分布，并能辩证评估可追溯性成本与过度工程的界限；
+1. 读懂真实科研代码库的体量结构，理解为何 ArSpecTwin 呈现“不到 40 个数值计算模块（约 $9\%$ ）+ 340 余个脚手架模块（约 $91\%$ ）”的分布，并能辩证评估可追溯性成本与过度工程的界限；
 2. 准确区分架构文档中的**理想分层（L0–L6）**与代码实测的**真实依赖拓扑**（干净叶子、向下顶层与 9 包强连通环），掌握剖析层级违规与制定渐进解耦路线的工程方法；
 3. 掌握科研 Python 项目的**双契约类型工程**：何时用 Pydantic `StrictModel(extra="forbid", frozen=True)` 守卫外部边界，何时用 `@dataclass(frozen=True)` 承载内存热循环数值数组，并识破 Python 浅不可变性的隐患；
 4. 掌握防止科研静默错误（Silent Error）的三大工程护栏——不可覆盖产物目录、跨平台有界重试原子写入（`src/arspectwin/atomic_io.py`）与诚实划界的独立产物复验（`validate_*` 与 `/api/run/validate-artifact`）；
@@ -39,7 +39,7 @@
 
 这个质疑非常值得正面回答。如果我们只关心“在作者自己的笔记本电脑上跑出三张能放进论文初稿的图”，两千行一次性脚本（throwaway script）确实足够。然而，只要科研工作进入**长期演进、跨人接管、审稿人复现、多工况消融对照与实验盲测**五个真实场景，另外 91% 的代码就不再是装饰，而是支撑科学结论可信度的承重结构：
 
-1. **输入溯源与单位防错成本**：原子能级、跃迁概率、LXCat 截面各有版本、访问日期、版权许可、波长介质（空气 vs. 真空）与量纲单位（$\mathrm{eV}$、$\mathrm{nm}$、$\mathrm{m}$、$\mathrm{m^{-2}}$、$\mathrm{m^{-3}}$）。把这些约束写进 `StrictModel` 与 SHA-256 清单，代码量往往是核心公式本身的 $3\text{–}5$ 倍；
+1. **输入溯源与单位防错成本**：原子能级、跃迁概率、LXCat 截面各有版本、访问日期、版权许可、波长介质（空气 vs. 真空）与量纲单位（ $\mathrm{eV}$ 、 $\mathrm{nm}$ 、 $\mathrm{m}$ 、 $\mathrm{m^{-2}}$ 、 $\mathrm{m^{-3}}$ ）。把这些约束写进 `StrictModel` 与 SHA-256 清单，代码量往往是核心公式本身的 $3\text{–}5$ 倍；
 2. **数值审计与可辨识性诊断成本**：算出一组参数估计值只需几十行优化器调用，但验证网格收敛性、比对四套仪器后端精度、计算 Fisher 信息矩阵与奇异值分解弱方向、做多起点解一致性诊断，需要完整的实验编排与落盘账本；
 3. **防静默回归与历史产物留痕成本**：当科研从 M1 玻尔兹曼薄谱推进到 M2 约化 CR、再推进到五温度有限库对比与旁路岭回归时，旧阶段产出的冻结结论不能被新改动悄悄破坏，因而累积了大量只读浏览器、导出器、迁移校验器与版本化配置加载器；
 4. **不可否认的历史演化债**：必须同样坦诚地承认，这 91% 中也夹杂了一部分**真实的演进技术债**——例如 `src/arspectwin/cli.py` 膨胀至 4550 行、`simulate` 命令组吸纳了 152 个原本应归属反演/可辨识性/学习包的入口、以及各阶段一次性研究流水线未及时抽象复用的重复模板。
@@ -142,7 +142,7 @@ PARAMETER_ORDER = (
    作为 L1 动力学层的阶跃激发 CSV 读取器，它需要“把文件路径绑定 SHA-256（`pin`）”以及“拒绝符号链接与 Windows 目录联接（`no_links`）”。这两个操作本质上完全与机器学习或 Web 浏览器无关，但因为当时仓库没有专门的公共基础设施包，作者就近从已经写好这两个函数的高层模块顺手 `import` 了过来。
 
 3. **违规三：物理前向算子住在反演包（L5）**
-   打开 `src/arspectwin/infer/m1_response_tilt_mismatch.py` 第 104 行，那里定义了 `response_tilt_model(model, tilt_fraction)`，用于对平直仪器响应曲线施加线性倾斜 $1 \pm \text{tilt}$。这个函数在物理语义上属于 L4 仪器扰动模型，却因为最初是在做反演失配实验时写下的而留在了 `infer/` 中，导致 `simulate` 不得不反向依赖 `infer` 来复用它。
+   打开 `src/arspectwin/infer/m1_response_tilt_mismatch.py` 第 104 行，那里定义了 `response_tilt_model(model, tilt_fraction)`，用于对平直仪器响应曲线施加线性倾斜 $1 \pm \text{tilt}$ 。这个函数在物理语义上属于 L4 仪器扰动模型，却因为最初是在做反演失配实验时写下的而留在了 `infer/` 中，导致 `simulate` 不得不反向依赖 `infer` 来复用它。
 
 4. **违规四：“工具引力（Utility Gravity）”——通用底座住进最高层**
    查看 `src/arspectwin/platform/m1_native_jobs.py` 第 42–49 行的 `atomic_json` / `now`，以及 `src/arspectwin/learn/m1_frozen_predictor.py` 第 52–67 行的 `read_json` / `canonical` / `digest` / `pin`。这些规范 JSON 序列化、SHA-256 摘要、原子落盘与 UTC 时间戳函数本应属于最底层的通用基础设施，却诞生在后期开发的 L5/L6 模块里。于是它们像黑洞一样产生**工具引力**：越往后开发，越多底层新模块为了不重复造轮子而向上依赖 `learn` 与 `platform`，最终把 9 个包全部拉进强连通分量。
@@ -273,7 +273,7 @@ def replace_with_retry(
 ```
 
 请细品这段代码的四重工程美感：
-1. **默认参数精准贴合瞬态锁窗口**：最多重试 $50$ 次、每次退避 $20\,\mathrm{ms}$，总有界重试预算约 $1.0\,\mathrm{s}$，足以覆盖绝大多数并发 JSON 读取器的短暂持锁时间；
+1. **默认参数精准贴合瞬态锁窗口**：最多重试 $50$ 次、每次退避 $20\,\mathrm{ms}$ ，总有界重试预算约 $1.0\,\mathrm{s}$ ，足以覆盖绝大多数并发 JSON 读取器的短暂持锁时间；
 2. **绝不吞掉持久性故障**：在 `attempt == attempts - 1` 耗尽重试预算时，直接用裸 `raise` 原样抛出最初的 `PermissionError`（保留完整 traceback 与 WinError 码），不会掩盖真正的目录只读或权限配置错误；
 3. **不捕获无关异常**：只拦截 `PermissionError`，遇到 `FileNotFoundError`、`IsADirectoryError` 或跨分区 `OSError` 立即快速失败；
 4. **入口防错**：`attempts < 1` 显式抛出 `ValueError`，防止调用方误传 `0` 导致循环体完全跳过、静默返回“假成功”！
@@ -305,10 +305,10 @@ def no_links(path: Path) -> None:
 | 序号 | 新接管者的常见误解 | 仓库真实代码事实 | 源码锚点 | 踩坑后果与避坑法则 |
 |---:|---|---|---|---|
 | **1** | 以为 `M1`/`M2` 是软件版本号（v1/v2），或看到 `m1_` 前缀就以为一定是玻尔兹曼模型 | **M1 与 M2 是两套物理模型**：M1 = 有效激发温度的玻尔兹曼光学薄极限；M2 = 约化碰撞–辐射（CR）模型。但 `m1_` 前缀在 `infer/`、`learn/`、`datasets/`、`simulate/` 中表示**任务族名称**，不必然等价于物理假设 | `docs/ARCHITECTURE.md` §7；`src/arspectwin/infer/` | 切勿凭文件名前缀推断物理假设，必须核查实际调用的前向算子与清单 `method` 字段 |
-| **2** | 以为全库“温度”只有一种单位（全 eV 或全 K） | **“温度”有三套命名与两种单位**：`excitation_temperature_eV`（$\mathrm{eV}$）、`excitation_temperature_K`（$\mathrm{K}$）、`electron_temperature_eV`（$\mathrm{eV}$） | `src/arspectwin/datasets/m1_learning.py::EV_TO_K`；`src/arspectwin/infer/m1_native_forward.py` | 混用 eV 与 K 会直接差出 $11604.52$ 倍！切记 $T_{\mathrm{exc}} \ne T_{\mathrm{e}}$，换算必须显式通过 `EV_TO_K = elementary_charge / Boltzmann` |
-| **3** | 把粒子数柱密度与体密度混为一谈 | **柱密度（$\mathrm{m^{-2}}$）与体密度（$\mathrm{m^{-3}}$）不可互换**：`spectra/lines.py` 与 M1 接口接收上能级柱密度；`spectra/cr.py` 接收体密度并显式乘以视线光程 $L$（$\mathrm{m}$） | `src/arspectwin/spectra/lines.py`；`src/arspectwin/spectra/cr.py` | 错把体密度传给柱密度接口会让辐亮度整体偏离 $L^{-1}$（典型腔室 $L \sim 0.1\,\mathrm{m}$ 时差一个数量级） |
-| **4** | 在核心数值函数里直接传 `nm` 波长，或在 YAML 里写 `m` | **外部 YAML 用 $\mathrm{nm}$，核心计算全用 SI $\mathrm{m}$**：转换集中在边界 `to_model()` 与预览加载器中，`spectra` 全部内部函数严格约定“所有波长参数用米” | `src/arspectwin/instrument/config.py::GeneralSpectrometerConfig.to_model`；`src/arspectwin/simulate/preview.py` | 传错 $10^{-9}$ 因子会导致谱线完全落出网格或线宽暴增 $10^9$ 倍；严格遵守字段后缀 `_nm` vs. `_m` |
-| **5** | 看到旧 M1/CR 用 $hc/\lambda_{\mathrm{air}}$ 算光子能量，以为是漏修的 bug 而顺手改成 $\Delta E \cdot e$ | **双光子能量约定故意保留旧默认**：`PhotonEnergyConvention.TABULATED_WAVELENGTH`（$hc/\lambda$）是默认分支，在空气波长下比 `LEVEL_ENERGY_DIFFERENCE` 高约 $+2.74\times 10^{-4}$（$+0.0274\%\text{–}+0.0276\%$）。保留旧默认是为了**维持历史冻结金样本的可复现性** | `src/arspectwin/spectra/photon_energy.py`；`src/arspectwin/spectra/atomic.py` | 擅自切换默认分支会瞬间击穿大量冻结产物哈希与回归基准；新路径须显式传参切换，并记录审计日志 |
+| **2** | 以为全库“温度”只有一种单位（全 eV 或全 K） | **“温度”有三套命名与两种单位**：`excitation_temperature_eV`（ $\mathrm{eV}$ ）、`excitation_temperature_K`（ $\mathrm{K}$ ）、`electron_temperature_eV`（ $\mathrm{eV}$ ） | `src/arspectwin/datasets/m1_learning.py::EV_TO_K`；`src/arspectwin/infer/m1_native_forward.py` | 混用 eV 与 K 会直接差出 $11604.52$ 倍！切记 $T_{\mathrm{exc}} \ne T_{\mathrm{e}}$ ，换算必须显式通过 `EV_TO_K = elementary_charge / Boltzmann` |
+| **3** | 把粒子数柱密度与体密度混为一谈 | **柱密度（ $\mathrm{m^{-2}}$ ）与体密度（ $\mathrm{m^{-3}}$ ）不可互换**：`spectra/lines.py` 与 M1 接口接收上能级柱密度；`spectra/cr.py` 接收体密度并显式乘以视线光程 $L$ （ $\mathrm{m}$ ） | `src/arspectwin/spectra/lines.py`；`src/arspectwin/spectra/cr.py` | 错把体密度传给柱密度接口会让辐亮度整体偏离 $L^{-1}$ （典型腔室 $L \sim 0.1\,\mathrm{m}$ 时差一个数量级） |
+| **4** | 在核心数值函数里直接传 `nm` 波长，或在 YAML 里写 `m` | **外部 YAML 用 $\mathrm{nm}$ ，核心计算全用 SI $\mathrm{m}$**：转换集中在边界 `to_model()` 与预览加载器中，`spectra` 全部内部函数严格约定“所有波长参数用米” | `src/arspectwin/instrument/config.py::GeneralSpectrometerConfig.to_model`；`src/arspectwin/simulate/preview.py` | 传错 $10^{-9}$ 因子会导致谱线完全落出网格或线宽暴增 $10^9$ 倍；严格遵守字段后缀 `_nm` vs. `_m` |
+| **5** | 看到旧 M1/CR 用 $hc/\lambda_{\mathrm{air}}$ 算光子能量，以为是漏修的 bug 而顺手改成 $\Delta E \cdot e$ | **双光子能量约定故意保留旧默认**：`PhotonEnergyConvention.TABULATED_WAVELENGTH`（ $hc/\lambda$ ）是默认分支，在空气波长下比 `LEVEL_ENERGY_DIFFERENCE` 高约 $+2.74\times 10^{-4}$ （ $+0.0274\%\text{–}+0.0276\%$ ）。保留旧默认是为了**维持历史冻结金样本的可复现性** | `src/arspectwin/spectra/photon_energy.py`；`src/arspectwin/spectra/atomic.py` | 擅自切换默认分支会瞬间击穿大量冻结产物哈希与回归基准；新路径须显式传参切换，并记录审计日志 |
 | **6** | 以为四套仪器正演后端在数学上完全等价、可以随意互换 | **四套后端并不严格等价**：全链数值卷积 / 均匀网格高斯 / 解析高斯 / 仿射响应高斯各自有适用假设，一致性靠 `infer/m1_joint_backend_audit.py` 的显式容差门限判定，无自动等价保证 | `src/arspectwin/infer/m1_joint_backend_audit.py`；`src/arspectwin/instrument/line_tail_comparison.py` | 更换快速解析后端前必须过后端一致性审计，尤其当 ILSF 含洛伦兹翼或响应曲线非线性时 |
 | **7** | 看到 `validate_*` 返回成功对象，就宣称“物理结果已验证” | **`validate_*` 只证明 L2 字节与形状未受损，不证明物理或实验正确**：`ValidatedM1SimulationPreviewArtifact` 明确声明 `not physical or experimental validation` | `src/arspectwin/simulate/preview.py:133-134`；`backend/routers/run.py` | 永远按第 13 章四层验证矩阵如实表述证据等级 |
 | **8** | 以为重跑命令会自动覆写旧目录里的结果 | **`saved` / `frozen` / `sealed` / `run-once` 是硬不可覆盖约束**：大量模块遇已存在目标直接抛 `FileExistsError` | `src/arspectwin/gates/m2_g2.py`；`src/arspectwin/review/physical_inputs.py`；`src/arspectwin/simulate/preview.py` | 重跑实验或调试脚本必须分配新目录或新 `run_id`，切勿删除他人已冻结的历史产物目录 |

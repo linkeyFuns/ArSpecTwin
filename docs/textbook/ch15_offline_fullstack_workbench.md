@@ -44,7 +44,7 @@ ArSpecTwin 在 `backend/main.py` 与 `frontend/vite.config.ts` 中设计了一�
 
 | 运行模式 | 入口方式 | 请求拓扑 | 同源保障机制 | 适用场景 |
 |---|---|---|---|---|
-| **开发模式（Dev）** | 后端 `uvicorn`（`:8000`）+ 前端 `npm run dev`（`:5173`） | 浏览器 $\to$ Vite（`:5173`）$\xrightarrow{\text{proxy } /api}$ FastAPI（`:8000`） | `frontend/vite.config.ts` 配置 `/api` 代理转发，同时 `backend/main.py` 仅对 `http://localhost:5173` 与 `http://127.0.0.1:5173` 开放 `CORSMiddleware` | 前端热更新（HMR）迭代调试 |
+| **开发模式（Dev）** | 后端 `uvicorn`（`:8000`）+ 前端 `npm run dev`（`:5173`） | 浏览器 $\to$ Vite（`:5173`） $\xrightarrow{\text{proxy } /api}$ FastAPI（`:8000`） | `frontend/vite.config.ts` 配置 `/api` 代理转发，同时 `backend/main.py` 仅对 `http://localhost:5173` 与 `http://127.0.0.1:5173` 开放 `CORSMiddleware` | 前端热更新（HMR）迭代调试 |
 | **生产模式（Prod）** | 一键启动 `arspec-web` 或 `Start-ArSpecTwin-Fullstack.ps1` | 浏览器 $\to$ FastAPI 单进程单端口（`127.0.0.1:8000`） | `backend/main.py::create_app` 直接托管 `frontend/dist` 静态文件，页面与 `/api/*` 天然同源 | 实验室日常使用、离线交付与端到端回归 |
 
 精读 `backend/main.py` 第 116–143 行，还能发现一处极为精致的工程容错细节（历史审查编号 **M08**）：
@@ -117,7 +117,7 @@ ArSpecTwin 在 `AGENTS.md` §12 中为 `backend/` 与 `frontend/` 确立了不�
 
 以最直观的 `backend/routers/spectrum.py` 为例，观察一个合格的**科研薄适配层（Thin Adapter）**应该做什么、又不该做什么：
 
-1. **只做边界单位换算与契约构造**：研究者习惯输入纳米（$\mathrm{nm}$）与皮米（$\mathrm{pm}$），于是 `SpectrumPreviewRequest`（定义于 `backend/schemas.py`）以 `center_wavelength_nm`、`gaussian_sigma_pm`、`lorentz_hwhm_pm` 接收并执行严格区间校验（例如 `gt=100.0, lt=2000.0`、`sample_count` 限定在 `[101, 200001]` 防止内存耗尽）。进入路由函数后，代码仅做确定性 SI 换算：
+1. **只做边界单位换算与契约构造**：研究者习惯输入纳米（ $\mathrm{nm}$ ）与皮米（ $\mathrm{pm}$ ），于是 `SpectrumPreviewRequest`（定义于 `backend/schemas.py`）以 `center_wavelength_nm`、`gaussian_sigma_pm`、`lorentz_hwhm_pm` 接收并执行严格区间校验（例如 `gt=100.0, lt=2000.0`、`sample_count` 限定在 `[101, 200001]` 防止内存耗尽）。进入路由函数后，代码仅做确定性 SI 换算：
    $$
    \lambda_0 = \lambda_{0,\mathrm{nm}} \times 10^{-9}\,\mathrm{m}, \qquad \sigma = \sigma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}, \qquad \gamma = \gamma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}
    $$
@@ -193,7 +193,7 @@ const accumulatedSlice = triggerCount > 0 ? result!.scan_accumulated_counts[sele
 
 在普通商业管理后台里，当数据库暂时没有记录时，接口返回一个空列表 `[]` 或全零折线图 `[0, 0, ..., 0]` 是司空见惯的“优雅降级”。但在光谱模拟与等离子体诊断软件中，**“缺数据返回零值”是一种极具误导性的科学伪造**：
 
-- 在光谱图上，一条全零曲线在物理上意味着“无辐射发射”或“光学厚度 $\tau \equiv 0$”；
+- 在光谱图上，一条全零曲线在物理上意味着“无辐射发射”或“光学厚度 $\tau \equiv 0$ ”；
 - 在拟合残差图上，全零残差意味着“理论模型与实测完美重合”；
 - 在机制通量账本中，全零贡献意味着“该激发通道物理上完全关闭”。
 
@@ -365,7 +365,7 @@ frame-ancestors 'self' http://localhost:* http://127.0.0.1:*
    - (a) 请从物理断网可用性、科研可复现性与实验室信息安全三个维度，分析该方案为何违反第 15.1 节的工程约束；
    - (b) 查阅 `backend/main.py` 与 `frontend/vite.config.ts`，说明为何开发模式下需要 `CORSMiddleware` 与 Vite `/api` 代理，而在生产模式下 FastAPI 同源托管 `frontend/dist` 后浏览器请求天然无需跨源预检。
 
-2. **（科学计算与前端可视化边界）** 某合作者提议：“`POST /api/broadband/ar-i/run` 返回的谱线表里已经包含每条线的中心波长、上能级能量和理论辐亮度，前端顺手在 TypeScript 里写个最小二乘斜率拟合，就能实时显示玻尔兹曼表观激发温度 $T_{\mathrm{exc}}$，这样不用改后端。”
+2. **（科学计算与前端可视化边界）** 某合作者提议：“`POST /api/broadband/ar-i/run` 返回的谱线表里已经包含每条线的中心波长、上能级能量和理论辐亮度，前端顺手在 TypeScript 里写个最小二乘斜率拟合，就能实时显示玻尔兹曼表观激发温度 $T_{\mathrm{exc}}$ ，这样不用改后端。”
    - (a) 请依据 15.2.3 节的“严禁前端二次聚合/重算科学量”铁律，指出该提议在数值一致性、哈希可追溯性与物理假设审查上会引发哪三类风险；
    - (b) 如果确有展示该诊断量的需求，请设计符合 ArSpecTwin 薄适配层规范的改动路径（涉及 `src/arspectwin/`、`backend/schemas.py`、产物校验与前端组件）。
 

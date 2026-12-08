@@ -21,7 +21,7 @@
 | 图 1.1 | `tb01_triple_coupling_pipeline` | 第 1 章 | 低温氩 OES 三重耦合（等离子体 × 传输 × 仪器）与正演–反演闭环 |
 | 图 2.1 | `tb02_air_vacuum_dispersion_jacobian` | 第 2 章 | Peck–Reeder 标准空气色散偏移 $\lambda_{\mathrm{vac}}-\lambda_{\mathrm{air}}$ 与谱密度 Jacobian |
 | 图 3.1 | `tb03_eedf_and_quadrature` | 第 3 章 | Maxwellian EEDF 与 $u=\sqrt{E}$ 代换下 4 点 Gauss–Legendre 精度对比 |
-| 图 4.1 | `tb04_ar_4s4p_cr_topology` | 第 4 章 | Ar I 15 态（基态 + 4 个 $4s$ + 10 个 $4p$）139 过程约化 CR 能级拓扑 |
+| 图 4.1 | `tb04_ar_4s4p_cr_topology` | 第 4 章 | Ar I 15 态（基态 + 4 个 $4s$ + 10 个 $4p$ ）139 过程约化 CR 能级拓扑 |
 | 图 5.1 | `tb05_rate_matrix_equilibration` | 第 5 章 | 奇异速率矩阵未缩放 vs. QR+行平衡缩放的条件数与残差及 15 态稳态布居 |
 | 图 6.1 | `tb06_broadening_regimes` | 第 6 章 | Ar I 811.5 nm 在 DCMS 与 HiPIMS 工况下的五大物理展宽分解与 Voigt 线型 |
 | 图 7.1 | `tb07_self_absorption_continuum` | 第 7 章 | 均匀平板传输因子、4s 自吸收线芯饱和与电子–离子连续谱 |
