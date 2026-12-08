@@ -57,7 +57,7 @@
 | SI 复合单位 | $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$, $\mathrm{m^3\,s^{-1}}$ | `W/m^2/sr/m`, $W m^{-2}$ | 单位一律正体，指数为真实小上标，因子间留窄空格 |
 | 科学计数法与数值 | $2\times 10^{16}\ \mathrm{m^{-3}}$ | `2e16 m^-3`, `2*10^16` | 数值正体，乘号使用 $\times$ ，数值与单位间留空格 |
 | 数学运算符与微分 | $\exp$, $\ln$, $\mathrm{d}\lambda$ | $exp$, $d\lambda$ | 函数名与微分算子 $\mathrm{d}$ 正体；自变量 $\lambda$ 斜体 |
-| 原子光谱项与物种 | $\mathrm{Ar\ I}$, $\mathrm{Ar\ II}$, $3p^6\,{}^1\mathrm{S}_0$ | *Ar I*, `Ar_I` | 物种符号正体；绝不把机器字段名、Python `**` 或裸 LaTeX 命令放进图内 |
+| 原子光谱项与物种 | $\mathrm{Ar\ I}$, $\mathrm{Ar\ II}$, $3p^6\,{}^1\mathrm{S} _ 0$ | *Ar I*, `Ar_I` | 物种符号正体；绝不把机器字段名、Python `**` 或裸 LaTeX 命令放进图内 |
 
 ---
 
@@ -102,7 +102,7 @@
 | TB-01 | `tb01_triple_coupling_pipeline` | [第 1 章](./ch01_oes_and_digital_twin.md) | 机理架构图 | 展示“等离子体动力学 → 辐射传输 → 阵列光谱仪”三重耦合正演链与反演/门禁闭环 | [SVG](./figures/svg/tb01_triple_coupling_pipeline.svg) · [PDF](./figures/pdf/tb01_triple_coupling_pipeline.pdf) · [PNG](./figures/png/tb01_triple_coupling_pipeline.png) |
 | TB-02 | `tb02_air_vacuum_dispersion_jacobian` | [第 2 章](./ch02_atomic_data_and_coordinates.md) | 双面板科研曲线 | 展示 $185\text{–}1700\ \mathrm{nm}$ 内 Peck–Reeder 空气折射率 $(n-1)$ 、 $\lambda_{\mathrm{vac}}-\lambda_{\mathrm{air}}$ 及色散导数对谱密度 Jacobian 的修正量 | [SVG](./figures/svg/tb02_air_vacuum_dispersion_jacobian.svg) · [PDF](./figures/pdf/tb02_air_vacuum_dispersion_jacobian.pdf) · [PNG](./figures/png/tb02_air_vacuum_dispersion_jacobian.png) |
 | TB-03 | `tb03_eedf_and_quadrature` | [第 3 章](./ch03_eedf_and_rate_integration.md) | 双面板数值对比 | 展示不同 $T_{\mathrm{e}}$ 的麦克斯韦 EEDF 与阈值截面重叠区间，及 $u=\sqrt{E}$ 4 点 Gauss–Legendre 相对梯形法的收敛优势 | [SVG](./figures/svg/tb03_eedf_and_quadrature.svg) · [PDF](./figures/pdf/tb03_eedf_and_quadrature.pdf) · [PNG](./figures/png/tb03_eedf_and_quadrature.png) |
-| TB-04 | `tb04_ar_4s4p_cr_topology` | [第 4 章](./ch04_boltzmann_to_reduced_cr.md) | 能级拓扑示意 | 展示 Ar I 基态、4s 亚稳态（ $1\mathrm{s}_5, 1\mathrm{s}_3$ ）/ 共振态（ $1\mathrm{s}_4, 1\mathrm{s}_2$ ）与 4p 能级群之间的激发、混合、逐级与辐射逃逸通道 | [SVG](./figures/svg/tb04_ar_4s4p_cr_topology.svg) · [PDF](./figures/pdf/tb04_ar_4s4p_cr_topology.pdf) · [PNG](./figures/png/tb04_ar_4s4p_cr_topology.png) |
+| TB-04 | `tb04_ar_4s4p_cr_topology` | [第 4 章](./ch04_boltzmann_to_reduced_cr.md) | 能级拓扑示意 | 展示 Ar I 基态、4s 亚稳态（ $1\mathrm{s} _ 5, 1\mathrm{s} _ 3$ ）/ 共振态（ $1\mathrm{s} _ 4, 1\mathrm{s} _ 2$ ）与 4p 能级群之间的激发、混合、逐级与辐射逃逸通道 | [SVG](./figures/svg/tb04_ar_4s4p_cr_topology.svg) · [PDF](./figures/pdf/tb04_ar_4s4p_cr_topology.pdf) · [PNG](./figures/png/tb04_ar_4s4p_cr_topology.png) |
 | TB-05 | `tb05_rate_matrix_equilibration` | [第 5 章](./ch05_rate_matrix_and_flux_budget.md) | 数值诊断对比 | 展示 15 态 CR 速率矩阵跨数量级元素分布及行范数平衡前后的条件数压缩与稳态残差收敛对比 | [SVG](./figures/svg/tb05_rate_matrix_equilibration.svg) · [PDF](./figures/pdf/tb05_rate_matrix_equilibration.pdf) · [PNG](./figures/png/tb05_rate_matrix_equilibration.png) |
 | TB-06 | `tb06_broadening_regimes` | [第 6 章](./ch06_emission_and_line_broadening.md) | 参数区间标度图 | 展示 DCMS 与 HiPIMS 参数域下多普勒、自然、范德瓦尔斯与半经验斯塔克线宽贡献的交叉与主导区间 | [SVG](./figures/svg/tb06_broadening_regimes.svg) · [PDF](./figures/pdf/tb06_broadening_regimes.pdf) · [PNG](./figures/png/tb06_broadening_regimes.png) |
 | TB-07 | `tb07_self_absorption_continuum` | [第 7 章](./ch07_self_absorption_and_continuum.md) | 双面板物理谱图 | 左 panel 展示 4s 亚稳态自吸收随 $\tau_0$ 增大引起的线芯压低与线型扁平化；右 panel 展示自由–自由与 Biberman 自由–束缚连续谱分工 | [SVG](./figures/svg/tb07_self_absorption_continuum.svg) · [PDF](./figures/pdf/tb07_self_absorption_continuum.pdf) · [PNG](./figures/png/tb07_self_absorption_continuum.png) |

@@ -107,14 +107,20 @@ def check_markdown_file(path: Path, *, min_chapter_chars: int) -> list[str]:
                 f"{path.name}:{ln_no}: inline math '$' touches CJK punctuation (breaks GitHub GFM)"
             )
             break
-        if ln.lstrip().startswith("|"):
-            for m in re.finditer(r"(?<!\\)\$([^$\n]+?)(?<!\\)\$", ln_no_disp):
-                if "|" in m.group(1):
-                    errors.append(
-                        f"{path.name}:{ln_no}: raw '|' inside table inline math "
-                        "(use \\lvert/\\rvert/\\lVert/\\rVert)"
-                    )
-                    break
+        for m in re.finditer(r"(?<!\\)\$([^$\n]+?)(?<!\\)\$", ln_no_disp):
+            inner = m.group(1)
+            if ln.lstrip().startswith("|") and "|" in inner:
+                errors.append(
+                    f"{path.name}:{ln_no}: raw '|' inside table inline math "
+                    "(use \\lvert/\\rvert/\\lVert/\\rVert)"
+                )
+                break
+            if re.search(r"[^\w\s\\]_\S", inner) or re.search(r"(?<!\\)\*", inner):
+                errors.append(
+                    f"{path.name}:{ln_no}: CommonMark '_' or '*' inside inline math "
+                    "(use ' _ ' or '\\ast')"
+                )
+                break
 
     for match in _LINK_RE.finditer(outside_code):
         target = match.group(1).strip()

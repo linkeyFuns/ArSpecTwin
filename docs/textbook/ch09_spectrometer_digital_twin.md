@@ -97,7 +97,7 @@ if outside and policy == "error":
 
 ### 9.3.1 为什么 ILSF 是随波长变化的积分算子？
 
-教科书入门例题常把光谱仪分辨率写成常数卷积 $(I * K)(\lambda) = \int I(\lambda') K(\lambda - \lambda')\,\mathrm{d}\lambda'$ 。但在真实光栅光谱仪中，光栅方程 $d(\sin\alpha + \sin\beta) = m\lambda$ 的线色散 $\mathrm{d}\lambda/\mathrm{d}x$ 随衍射角 $\beta(\lambda)$ 变化，且聚焦镜在不同像场位置存在球差与慧差，导致仪器线型宽度 $w(\lambda)$ （FWHM）与洛伦兹翼占比 $\eta(\lambda) \in [0, 1]$ 都是源波长 $\lambda'$ 的函数。
+教科书入门例题常把光谱仪分辨率写成常数卷积 $(I \ast K)(\lambda) = \int I(\lambda') K(\lambda - \lambda')\,\mathrm{d}\lambda'$ 。但在真实光栅光谱仪中，光栅方程 $d(\sin\alpha + \sin\beta) = m\lambda$ 的线色散 $\mathrm{d}\lambda/\mathrm{d}x$ 随衍射角 $\beta(\lambda)$ 变化，且聚焦镜在不同像场位置存在球差与慧差，导致仪器线型宽度 $w(\lambda)$ （FWHM）与洛伦兹翼占比 $\eta(\lambda) \in [0, 1]$ 都是源波长 $\lambda'$ 的函数。
 
 因此，严格的仪器展宽不是平移不变卷积，而是 **Fredholm 第一类积分算子**：
 
@@ -119,15 +119,18 @@ $$
 
 `variable_pseudo_voigt_ilsf` 采用了物理直观且兼容任意递增非均匀网格的**源点散射（Source-point Scatter）梯形求积**方案：
 1. 先计算非均匀网格的梯形求积权重向量（`_trapezoid_weights`）：
-   $$
+
+   ```math
    \Delta_0 = \frac{\lambda_1 - \lambda_0}{2}, \qquad
    \Delta_j = \frac{\lambda_{j+1} - \lambda_{j-1}}{2}\quad (1 \le j \le M-2), \qquad
    \Delta_{M-1} = \frac{\lambda_{M-1} - \lambda_{M-2}}{2}
-   $$
+   ```
+
 2. 遍历每个非零源点 $j$ ，取出当地的 $w_j = w(\lambda_j)$ 与 $\eta_j = \eta(\lambda_j)$ ，用 `np.searchsorted` 在截断支撑窗 $[\lambda_j - S w_j,\, \lambda_j + S w_j]$ （默认 $S = \text{support\_fwhm} = 12.0$ ）内切出受影响的接收网格切片 `[left:right]`，然后累加贡献：
-   $$
+
+   ```math
    I_{\lambda}^{(\mathrm{ILSF})}(\lambda_k) \mathrel{+}= I_{\lambda}^{(R)}(\lambda_j)\,\Delta_j\, K(\lambda_k - \lambda_j;\, w_j, \eta_j), \qquad k \in [\text{left}, \text{right})
-   $$
+   ```
 
 ### 9.3.3 洛伦兹长翼截断误差的解析界（`ilsf_accuracy.py`）
 
@@ -150,9 +153,11 @@ $$
 
 这正是 `src/arspectwin/instrument/ilsf_accuracy.py` 存在的价值：
 - `pseudo_voigt_ilsf_truncated_mass_fraction(support_fwhm, lorentz_fraction)` 精确计算合并截断尾分数：
-  $$
+
+  ```math
   \varepsilon_{\mathrm{pV}}(S, \eta) = (1 - \eta)\,\mathrm{erfc}\!\left(2 S \sqrt{\ln 2}\right) + \eta\,\frac{2}{\pi}\arctan\!\left(\frac{1}{2 S}\right)
-  $$
+  ```
+
 - 当调用方传入 `max_ilsf_truncated_mass_fraction`（如 $10^{-3}$ ）时，`support_for_pseudo_voigt_mass_limit` 通过倍增区间 + 60 步二分法自动扩张支撑半径 $S$ ，直到满足解析误差上界。例如当 $\eta = 0.25$ 、要求截断损失 $\le 10^{-3}$ 时，支撑半径必须自动扩张至 $S \approx 79.6\,\mathrm{FWHM}$ ！
 
 ### 9.3.4 严禁静默重归一化与 `SpectralThroughputAudit`
@@ -213,14 +218,16 @@ $$
 从图 9.1(b) 可清晰看到真实光电探测器的**三个工作区**：
 1. **读噪主导区**（ $\mu_p \ll \sigma_{\mathrm{read}}^2$ ）： $\mathrm{SNR} \approx \mu_p / \sigma_{\mathrm{read}} \propto t_{\mathrm{exp}}$ ，此时曝光翻倍可使信噪比翻倍；
 2. **散粒噪声主导区**（ $\sigma_{\mathrm{read}}^2 \ll \mu_p < C_{\mathrm{FW}}$ ）： $\mathrm{SNR} \approx \sqrt{\mu_p} \propto \sqrt{t_{\mathrm{exp}}}$ ，达到光子统计量子极限；
-3. **满阱饱和区**（ $\tilde{y}_p \ge C_{\mathrm{FW}}$ ）：电荷势阱溢满，信号被硬裁剪在满阱容量 $C_{\mathrm{FW}}$ （`full_well_counts`），谱线顶部被“削平”，强度信息彻底丢失。
+3. **满阱饱和区**（ $\tilde{y} _ p \ge C_{\mathrm{FW}}$ ）：电荷势阱溢满，信号被硬裁剪在满阱容量 $C_{\mathrm{FW}}$ （`full_well_counts`），谱线顶部被“削平”，强度信息彻底丢失。
 
 此外，`simulate_general_spectrometer` 还支持可选宇宙射线尖峰注入（以概率 `cosmic_ray_probability` 叠加指数分布高脉冲，记录在 `cosmic_ray_mask` 中），随后按真实硬件信号链顺序执行：
 1. **非负裁剪与满阱饱和**（`apply_saturation`）：生成布尔 `saturated_mask = (values >= full_well_counts)` 并裁剪至 $C_{\mathrm{FW}}$ ；
 2. **弱非线性响应**（`_apply_nonlinearity`）：对 $|\alpha_{\mathrm{nl}}| < 1$ ，按二次曲率映射
-   $$
+
+   ```math
    \check{y}_p = y_{\mathrm{sat},p} + \alpha_{\mathrm{nl}}\, y_{\mathrm{sat},p}\left(1 - \frac{y_{\mathrm{sat},p}}{C_{\mathrm{FW}}}\right)
-   $$
+   ```
+
    该形式在 $0$ 和 $C_{\mathrm{FW}}$ 两端点不动，在中段引入平滑弯曲；
 3. **ADC 位数离散量化**（`_quantize`）：对 $b = \text{adc\_bits} \in [1, 32]$ ，最大码字 $Q_{\max} = 2^b - 1$ ，将归一化信号四舍五入至整数码字后再缩放回等效计数域；
 4. **坏像元置零与掩膜标记**（`bad_pixel_mask`）：把坏像元置零并显式写入布尔掩膜，供下游反演器（第 11 章）屏蔽。
@@ -245,7 +252,7 @@ $$
 ### 9.5.1 解析高斯快速后端的数学推导（`fast_lines.py`）
 
 为什么后端 ③ 能比全链数值卷积快上百倍？利用两个高斯函数的卷积仍是高斯函数这一解析恒等式！
-若一条光学薄谱线的本征线型为标准差 $\sigma_{\mathrm{int}}$ 的高斯函数，而仪器 ILSF 为常宽标准差 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}_{\mathrm{ILSF}} / (2\sqrt{2\ln 2})$ 的纯高斯核，且相对响应 $R(\lambda) \equiv R_0$ 为常数，则卷积后的谱线严格是标准差为
+若一条光学薄谱线的本征线型为标准差 $\sigma_{\mathrm{int}}$ 的高斯函数，而仪器 ILSF 为常宽标准差 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM} _ {\mathrm{ILSF}} / (2\sqrt{2\ln 2})$ 的纯高斯核，且相对响应 $R(\lambda) \equiv R_0$ 为常数，则卷积后的谱线严格是标准差为
 
 $$
 \sigma_{\mathrm{eff}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}
@@ -286,7 +293,7 @@ ArSpecTwin 用两道防线彻底锁死这一风险：
 
 ## 9.7 习题与思考题
 
-1. **概念辨析**：为什么实验室常见光栅阵列光谱仪（ $\mathrm{FWHM}_{\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$ ）测出的低温氩 811.5 nm 谱线半宽，无法直接用来通过热多普勒公式反推气体温度 $T_{\mathrm{g}}$ ？如果想要从 OES 线宽反推 $T_{\mathrm{g}} \approx 500\,\mathrm{K}$ ，仪器分辨率至少需要达到什么数量级？
+1. **概念辨析**：为什么实验室常见光栅阵列光谱仪（ $\mathrm{FWHM} _ {\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$ ）测出的低温氩 811.5 nm 谱线半宽，无法直接用来通过热多普勒公式反推气体温度 $T_{\mathrm{g}}$ ？如果想要从 OES 线宽反推 $T_{\mathrm{g}} \approx 500\,\mathrm{K}$ ，仪器分辨率至少需要达到什么数量级？
 2. **解析推导**：由洛伦兹线型 $L(x; \gamma) = \frac{\gamma}{\pi(x^2 + \gamma^2)}$ 严格推导 `ilsf_accuracy.py` 中的公式 $\varepsilon_{\mathrm{L}}(S) = \frac{2}{\pi}\arctan\!\left(\frac{1}{2 S}\right)$ ，并计算当 $\eta = 0.5$ 、要求截断能量损失不超过 $10^{-4}$ 时，支撑半径 $S$ 至少需要多少个 FWHM？
 3. **误差分析**：解释为什么 `variable_pseudo_voigt_ilsf` 拒绝在源谱网格边缘对卷积核做重归一化，而 `SpectralThroughputAudit` 却把 `ilsf_retained_fraction` 写入清单。如果在边缘强行重归一化，会对靠近探测器边界的谱线强度和激发温度拟合引入什么方向的系统误差？
 4. **探测统计**：一台 16 bit 探测器满阱容量 $C_{\mathrm{FW}} = 65535\,\mathrm{counts}$ ，读出噪声 $\sigma_{\mathrm{read}} = 10\,\mathrm{counts}$ 。计算其从读噪主导过渡到散粒噪声主导的临界计数 $\mu_{\mathrm{cross}}$ ，以及在单个像素不饱和前提下所能达到的理论最高单次曝光 SNR。

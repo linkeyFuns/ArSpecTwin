@@ -30,7 +30,7 @@
 |---|---|---|---|---|---|
 | **L1：软件可运行性** | Execution & Smoke Verification | 代码能否无报错运行、函数接口是否符合类型与边界契约 | `pytest` 单元测试、`mypy --strict`、`ruff`、端到端冒烟脚本 | 语法、类型、数组形状、异常分支与数值稳定性符合工程预期 | 物理公式正确、原子数据无误、产物未经篡改、模型符合实验 |
 | **L2：字节与哈希完整性** | Byte & Cryptographic Integrity | 已保存配置、数据快照与输出产物是否完整、未被静默篡改或截断 | SHA-256 内容哈希校验、`validate_*` 清单核对、不可覆盖目录 | “今天读到的文件”与“当时生成并登记的文件”逐字节一致，内部聚合账目自洽 | 生成这些文件的物理模型或实验标定是正确的 |
-| **L3：合成自洽性** | Synthetic Self-Consistency & Recovery | 在已知真值 $\boldsymbol{\theta}_{\mathrm{true}}$ 的受控模拟中，反演/学习能否恢复参数并识别弱方向 | 合成噪声注入、多起点 WLS/MAP 反演、Fisher/SVD 可辨识性、分组留出岭回归 | 在给定正演假设与噪声模型下，算法可辨识、无数值偏置、误差界与 Cramér–Rao 下界一致 | 真实等离子体满足该正演假设，或真实光谱仪满足通用仪器模板 |
+| **L3：合成自洽性** | Synthetic Self-Consistency & Recovery | 在已知真值 $\boldsymbol{\theta} _ {\mathrm{true}}$ 的受控模拟中，反演/学习能否恢复参数并识别弱方向 | 合成噪声注入、多起点 WLS/MAP 反演、Fisher/SVD 可辨识性、分组留出岭回归 | 在给定正演假设与噪声模型下，算法可辨识、无数值偏置、误差界与 Cramér–Rao 下界一致 | 真实等离子体满足该正演假设，或真实光谱仪满足通用仪器模板 |
 | **L4：真实实验外部效度** | Real Experimental External Validity | 冻结的模型与标定链面对独立真实实验测量与盲测工况时，趋势与定量预测是否吻合 | 真实仪器六类 SI 标定（`EXP-AR-v1.0.0`）、预注册评估计划、盲测对比、跨诊断交叉验证（如探针/LIF） | 模型在明确声明的工况范围与不确定度内具备物理预测与诊断能力 | 任意工况外推（如从低压 CCP 外推至高电离 HiPIMS 峰值）仍然成立 |
 
 从逻辑蕴含关系上看，这四个层次构成一条**单向必要条件链**，而非充分条件链：
@@ -84,25 +84,31 @@ $$
 
 对于 M2 约化碰撞–辐射模型的第二阶段验证门（G2，关注随实验工况变化的趋势一致性），`m2_g2.py` 在 `TrendStatistic` 枚举中严格限定了三类统计量，并在 `AcceptanceDirection` 中限定了两种验收方向（`MINIMUM` 表示越大越好、须不低于阈值；`MAXIMUM` 表示越小越好、须不高于阈值）。
 
-设沿 $K$ 个实验工况控制变量（如气压、放电功率或延迟时间）排列的观测序列为 $\mathbf{y} = (y_1, \dots, y_K)$ ，模型预测序列为 $\hat{\mathbf{y}} = (\hat{y}_1, \dots, \hat{y}_K)$ ，三类统计量的数学含义与值域边界如下：
+设沿 $K$ 个实验工况控制变量（如气压、放电功率或延迟时间）排列的观测序列为 $\mathbf{y} = (y_1, \dots, y_K)$ ，模型预测序列为 $\hat{\mathbf{y}} = (\hat{y} _ 1, \dots, \hat{y} _ K)$ ，三类统计量的数学含义与值域边界如下：
 
 1. **斯皮尔曼秩相关系数（`SPEARMAN_CORRELATION`）**：
-   $$
+
+   ```math
    \rho_s = \frac{\operatorname{cov}(R(\mathbf{y}), R(\hat{\mathbf{y}}))}{\sigma_{R(\mathbf{y})}\,\sigma_{R(\hat{\mathbf{y}})}} \in [-1, 1]
-   $$
+   ```
+
    其中 $R(\cdot)$ 表示样本秩次（无量纲）。它对单调非线性畸变不敏感，专门检验模型能否正确复现观测量的单调增减顺序。由于相关性越大越好，**验收方向必须为 `MINIMUM`**，阈值必须落在闭区间 $[-1, 1]$ 。
 
 2. **归一化均方根误差（`NORMALIZED_RMSE`）**：
-   $$
+
+   ```math
    \mathrm{NRMSE} = \frac{1}{S_{\mathrm{norm}}}\sqrt{\frac{1}{K}\sum_{k=1}^{K}\left(\hat{y}_k - y_k\right)^2} \ge 0
-   $$
+   ```
+
    其中 $S_{\mathrm{norm}} > 0$ 为预注册协议声明的归一化尺度（与 $y_k$ 同单位，从而使 $\mathrm{NRMSE}$ 无量纲）。它直接惩罚定量幅值偏离。由于误差越小越好，**验收方向必须为 `MAXIMUM`**，阈值必须满足非负性 $\ge 0$ 。
 
 3. **有符号斜率一致率（`SIGNED_SLOPE_AGREEMENT`）**：
-   设相邻或配对工况对集合 $\mathcal{P}$ 中，实验增量 $\Delta y_{ij} = y_j - y_i$ 与模型增量 $\Delta \hat{y}_{ij} = \hat{y}_j - \hat{y}_i$ 符号一致的比例定义为：
-   $$
+   设相邻或配对工况对集合 $\mathcal{P}$ 中，实验增量 $\Delta y_{ij} = y_j - y_i$ 与模型增量 $\Delta \hat{y} _ {ij} = \hat{y} _ j - \hat{y} _ i$ 符号一致的比例定义为：
+
+   ```math
    S_{\mathrm{slope}} = \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}} \mathbb{I}\!\left[\operatorname{sgn}(\Delta \hat{y}_{ij}) = \operatorname{sgn}(\Delta y_{ij})\right] \in [0, 1]
-   $$
+   ```
+
    该指标刻画模型对局部响应导数（微分趋势）方向的捕捉能力。由于一致率越高越好，**验收方向必须为 `MINIMUM`**，阈值必须落在 $[0, 1]$ 。
 
 在 `G2TrendMetric`（`src/arspectwin/gates/m2_g2.py` 第 49–86 行）中，代码通过 `finite_threshold` 拒绝 `NaN`/`Inf`，并通过模型级校验器 `statistic_matches_threshold_and_direction` 强制锁死统计量、方向与值域的三元对应关系：
@@ -265,38 +271,43 @@ status: Literal["pending_human_review"] = "pending_human_review"
 
 ### 13.4.1 变换岭回归（Transformed Ridge Baseline）的数学形式与对偶求解
 
-在 `src/arspectwin/learn/m1_ridge.py` 中，基准学习器面对的是经仪器掩膜过滤后的二维像素计数矩阵 $\mathbf{C} \in \mathbb{R}^{n \times d}$ 、布尔可用掩膜 $\mathbf{M} \in \{0, 1\}^{n \times d}$ 、正曝光时间向量 $\mathbf{t}_{\mathrm{exp}} \in \mathbb{R}_{>0}^{n}$ 以及 6 维国际单位制（SI）目标参数矩阵 $\mathbf{T}_{\mathrm{SI}} \in \mathbb{R}^{n \times 6}$ （见 `datasets/m1_learning.py`：`TARGET_NAMES` 为开尔文激发温度 `excitation_temperature_K` 及后五个联合反演参数，对应单位 `K`, `m^-2`, `m`, `W m^-2 sr^-1 m^-1`, `1`, `1`）。
+在 `src/arspectwin/learn/m1_ridge.py` 中，基准学习器面对的是经仪器掩膜过滤后的二维像素计数矩阵 $\mathbf{C} \in \mathbb{R}^{n \times d}$ 、布尔可用掩膜 $\mathbf{M} \in \{0, 1\}^{n \times d}$ 、正曝光时间向量 $\mathbf{t} _ {\mathrm{exp}} \in \mathbb{R} _ {>0}^{n}$ 以及 6 维国际单位制（SI）目标参数矩阵 $\mathbf{T} _ {\mathrm{SI}} \in \mathbb{R}^{n \times 6}$ （见 `datasets/m1_learning.py`：`TARGET_NAMES` 为开尔文激发温度 `excitation_temperature_K` 及后五个联合反演参数，对应单位 `K`, `m^-2`, `m`, `W m^-2 sr^-1 m^-1`, `1`, `1`）。
 
 **第一步：仅依赖训练集的非线性动态范围压缩与特征构造**（`_training_transform` 与 `RidgeModel.features`，第 70–178 行）。
 
 由于氩发射光谱中强线（如 811.5 nm）与弱线或背景翼的计数率常常相差 $3\text{–}5$ 个数量级，直接把原始计数率送入线性岭回归会被极少数强线像素完全主导。代码按以下四步构造 $(2d+1)$ 维标准化特征矩阵 $\mathbf{X} \in \mathbb{R}^{n \times (2d+1)}$ ：
 
 1. 计算可用像素的计数率（单位 $\mathrm{counts\,s^{-1}}$ ），掩膜外置零：
-   $$
+
+   ```math
    r_{ij} = \begin{cases} c_{ij} / t_{\mathrm{exp}, i}, & M_{ij} = 1 \\ 0, & M_{ij} = 0 \end{cases}
-   $$
+   ```
+
 2. 仅在训练集上对每个像素 $j$ 计算均方根（RMS）速率尺度 $s_j = \sqrt{\frac{1}{\max(\sum_i M_{ij}, 1)}\sum_{i} r_{ij}^2}$ （若 $s_j = 0$ 则取 $1.0$ ），做**反双曲正弦变换（arcsinh transform）**：
-   $$
+
+   ```math
    z_{ij} = \operatorname{arsinh}\!\left(\frac{r_{ij}}{s_j}\right) = \ln\!\left(\frac{r_{ij}}{s_j} + \sqrt{\left(\frac{r_{ij}}{s_j}\right)^2 + 1}\right)
-   $$
+   ```
+
    选择 $\operatorname{arsinh}$ 而非 $\ln$ 的科学计算考量十分精巧：当 $|r_{ij}| \ll s_j$ 时， $\operatorname{arsinh}(u) \approx u$ 保持线性且在 $r_{ij} \le 0$ （暗扣除后可能出现的微小负计数）处处处光滑有限；当 $r_{ij} \gg s_j$ 时， $\operatorname{arsinh}(u) \approx \ln(2u)$ 实现对数级压缩，避免强谱线淹没弱谱线。
-3. 对不可用像素（如饱和或坏像元， $M_{ij}=0$ ）用训练集该像素的均值 $\bar{z}_j^{\mathrm{train}}$ 填补，并将填补后的特征、二值掩膜 $M_{ij}$ 以及对数曝光时间 $\ln(t_{\mathrm{exp},i} / 1\,\mathrm{s})$ 按列拼接，得到原始特征行向量 $\mathbf{u}_i \in \mathbb{R}^{2d+1}$ 。保留掩膜列使线性模型能够感知“某像素是由于饱和被掩蔽还是本来就没有信号”。
-4. 使用训练集均值 $\boldsymbol{\mu}_u$ 与标准差 $\boldsymbol{\sigma}_u$ （若 $\sigma_{u,k} \le 10^{-12}$ 则回退为 $1.0$ 防除零）做 Z-score 标准化：
-   $$
+3. 对不可用像素（如饱和或坏像元， $M_{ij}=0$ ）用训练集该像素的均值 $\bar{z} _ j^{\mathrm{train}}$ 填补，并将填补后的特征、二值掩膜 $M_{ij}$ 以及对数曝光时间 $\ln(t_{\mathrm{exp},i} / 1\,\mathrm{s})$ 按列拼接，得到原始特征行向量 $\mathbf{u} _ i \in \mathbb{R}^{2d+1}$ 。保留掩膜列使线性模型能够感知“某像素是由于饱和被掩蔽还是本来就没有信号”。
+4. 使用训练集均值 $\boldsymbol{\mu} _ u$ 与标准差 $\boldsymbol{\sigma} _ u$ （若 $\sigma_{u,k} \le 10^{-12}$ 则回退为 $1.0$ 防除零）做 Z-score 标准化：
+
+   ```math
    \mathbf{x}_i = (\mathbf{u}_i - \boldsymbol{\mu}_u) \oslash \boldsymbol{\sigma}_u
-   $$
+   ```
 
 **第二步：多目标岭回归与对偶线性求解**（`fit_ridge`，第 181–204 行）。
 
-将训练集 6 维 SI 目标同样按训练集均值 $\boldsymbol{\mu}_y$ 与标准差 $\boldsymbol{\sigma}_y$ 标准化为 $\mathbf{Y} = (\mathbf{T}_{\mathrm{SI}} - \mathbf{1}\boldsymbol{\mu}_y^{\mathsf{T}})\operatorname{diag}(\boldsymbol{\sigma}_y)^{-1} \in \mathbb{R}^{n \times 6}$ （注意若任意目标在训练集中方差为零即常数目标，`_training_transform` 直接抛出 `ValueError` 拒绝拟合）。多目标岭回归最小化如下 Frobenius 范数正则化目标函数：
+将训练集 6 维 SI 目标同样按训练集均值 $\boldsymbol{\mu} _ y$ 与标准差 $\boldsymbol{\sigma} _ y$ 标准化为 $\mathbf{Y} = (\mathbf{T} _ {\mathrm{SI}} - \mathbf{1}\boldsymbol{\mu} _ y^{\mathsf{T}})\operatorname{diag}(\boldsymbol{\sigma} _ y)^{-1} \in \mathbb{R}^{n \times 6}$ （注意若任意目标在训练集中方差为零即常数目标，`_training_transform` 直接抛出 `ValueError` 拒绝拟合）。多目标岭回归最小化如下 Frobenius 范数正则化目标函数：
 
 $$
 \min_{\mathbf{W} \in \mathbb{R}^{p \times 6}} \; \|\mathbf{X}\mathbf{W} - \mathbf{Y}\|_{\mathrm{F}}^2 + \alpha \|\mathbf{W}\|_{\mathrm{F}}^2, \qquad \alpha > 0
 $$
 
-由于 $\mathbf{X}$ 与 $\mathbf{Y}$ 均已关于训练集中心化，等效截距项隐含在 $\boldsymbol{\mu}_y$ 中且不受 $\ell_2$ 惩罚。其关于第 $m$ 个目标列 $\mathbf{w}_m$ 的解等价于经典单目标岭回归 $\min_{\mathbf{w}_m} \|\mathbf{X}\mathbf{w}_m - \mathbf{y}_m\|_2^2 + \alpha \|\mathbf{w}_m\|_2^2$ 。
+由于 $\mathbf{X}$ 与 $\mathbf{Y}$ 均已关于训练集中心化，等效截距项隐含在 $\boldsymbol{\mu} _ y$ 中且不受 $\ell_2$ 惩罚。其关于第 $m$ 个目标列 $\mathbf{w} _ m$ 的解等价于经典单目标岭回归 $\min_{\mathbf{w} _ m} \|\mathbf{X}\mathbf{w} _ m - \mathbf{y} _ m\| _ 2^2 + \alpha \|\mathbf{w} _ m\| _ 2^2$ 。
 
-原问题（primal）正规方程需要求解 $p \times p$ 线性系统 $(\mathbf{X}^{\mathsf{T}}\mathbf{X} + \alpha \mathbf{I}_p)\hat{\mathbf{W}} = \mathbf{X}^{\mathsf{T}}\mathbf{Y}$ 。但在光谱像素空间中， $d \approx 804$ 时特征维度 $p = 2d + 1 \approx 1609$ ，而小规模科研训练批样本数往往满足 $n \ll p$ 。利用矩阵推入恒等式（Push-through Identity）：
+原问题（primal）正规方程需要求解 $p \times p$ 线性系统 $(\mathbf{X}^{\mathsf{T}}\mathbf{X} + \alpha \mathbf{I} _ p)\hat{\mathbf{W}} = \mathbf{X}^{\mathsf{T}}\mathbf{Y}$ 。但在光谱像素空间中， $d \approx 804$ 时特征维度 $p = 2d + 1 \approx 1609$ ，而小规模科研训练批样本数往往满足 $n \ll p$ 。利用矩阵推入恒等式（Push-through Identity）：
 
 $$
 (\mathbf{X}^{\mathsf{T}}\mathbf{X} + \alpha \mathbf{I}_p)^{-1}\mathbf{X}^{\mathsf{T}} = \mathbf{X}^{\mathsf{T}}(\mathbf{X}\mathbf{X}^{\mathsf{T}} + \alpha \mathbf{I}_n)^{-1}
@@ -309,11 +320,11 @@ $$
 coefficients = x.T @ np.linalg.solve(x @ x.T + alpha * np.eye(x.shape[0]), y)
 ```
 
-该对偶公式在数学上与原问题严格等价（并在后验检查中对照正规方程残差容差 `NORMAL_EQUATION_RTOL = 1e-10`），却把矩阵分解维度从 $p \times p$ 降至 $n \times n$ ，既显著降低计算量，又避免了显式求逆带来的数值误差。预测时再按 $\hat{\mathbf{T}}_{\mathrm{SI}} = (\mathbf{X}_{\mathrm{new}}\hat{\mathbf{W}})\operatorname{diag}(\boldsymbol{\sigma}_y) + \mathbf{1}\boldsymbol{\mu}_y^{\mathsf{T}}$ 还原到 SI 物理单位。
+该对偶公式在数学上与原问题严格等价（并在后验检查中对照正规方程残差容差 `NORMAL_EQUATION_RTOL = 1e-10`），却把矩阵分解维度从 $p \times p$ 降至 $n \times n$ ，既显著降低计算量，又避免了显式求逆带来的数值误差。预测时再按 $\hat{\mathbf{T}} _ {\mathrm{SI}} = (\mathbf{X} _ {\mathrm{new}}\hat{\mathbf{W}})\operatorname{diag}(\boldsymbol{\sigma} _ y) + \mathbf{1}\boldsymbol{\mu} _ y^{\mathsf{T}}$ 还原到 SI 物理单位。
 
 ### 13.4.2 物理分组防泄露与“绝不剪裁非物理输出”
 
-光谱数据集的每一组真实物理状态 $\boldsymbol{\theta}_{\mathrm{p}}$ 通常会产生多个不同曝光时间或随机噪声实现的观测副本。如果像普通机器学习教程那样做“按行随机切分（random row split）”，同一物理状态的噪声副本就会同时出现在训练集和测试集里，模型只需记住谱形指纹即可获得惊人的假低误差——这是典型的**跨划分信息泄露（Split Leakage）**。
+光谱数据集的每一组真实物理状态 $\boldsymbol{\theta} _ {\mathrm{p}}$ 通常会产生多个不同曝光时间或随机噪声实现的观测副本。如果像普通机器学习教程那样做“按行随机切分（random row split）”，同一物理状态的噪声副本就会同时出现在训练集和测试集里，模型只需记住谱形指纹即可获得惊人的假低误差——这是典型的**跨划分信息泄露（Split Leakage）**。
 
 ArSpecTwin 在三处建立了结构化防泄露协议：
 
@@ -330,9 +341,11 @@ ArSpecTwin 在三处建立了结构化防泄露协议：
    ```
    `select_ridge` 在函数签名上根本**没有 `test` 参数**！所有特征缩放器（`rate_scale`、`imputation_mean`、`feature_mean`、`feature_scale`）和目标归一化尺度（`target_scale_SI`）均严格仅由 `train` 估计，超参数 $\alpha$ 严格仅由 `validation` 上的等物理组加权指标选出。
 3. **等物理组加权指标（`group_metrics`）**：设验证或测试集中共有 $G$ 个互异的物理组，样本 $i$ 所属物理组 $g(i)$ 含 $n_{g(i)}$ 条样本，则赋予样本 $i$ 的权重为：
-   $$
+
+   ```math
    w_i = \frac{1}{G \cdot n_{g(i)}}, \qquad \sum_{i=1}^{n} w_i = 1
-   $$
+   ```
+
    据此计算各目标的加权均方根误差，并除以**训练集**尺度 $\sigma_{y,m}^{\mathrm{train}}$ ，取 6 维均值作为综合得分。这样无论某物理工况重复采样了 2 次还是 20 次，其在评估总分中占有完全平等的话语权。
 4. **严禁剪裁非物理输出**：`RidgeModel.predict` 的 docstring 明确警示：“`Return un-clipped SI predictions; caller must retain physical-status flags.`”因为线性外推完全可能预测出负温度或 $|\text{tilt}| \ge 1$ ，`_physical_status`（第 261–266 行）会如实将其标记为 `"predicted_nonphysical"` 而绝不用 `np.clip` 掩盖——在科研评估中，把非物理外推偷偷截断回合法边界是一种严重的美化数据行为。
 
@@ -409,7 +422,7 @@ class ObservationPacketManifest(StrictModel):
 1. **概念辨析（四层验证矩阵）**：某研究团队发表了一篇关于 Ar I OES 诊断的论文，其验证章节展示了：（a）代码库 CI 的 500 条测试全绿；（b）在 1000 组含 Poisson 噪声的合成 CR 光谱上，电子温度反演平均相对误差为 $0.8\%$ ；（c）生成的输出清单全部通过 SHA-256 复验。请对照本章表 13.1，逐项指出这些证据分别落入哪一层验证，并具体列举至少三种会导致该模型在真实磁控溅射腔室中给出超过 $30\%$ 系统误差的未验证因素。
 2. **契约分析（防 HARKing 状态机）**：阅读 `src/arspectwin/gates/m2_g2.py` 中的 `G2EvaluationPlan.validate_review_and_protocol`。如果一位研究者企图绕过预注册规则——在看完实验数据后把一个新编写的 JSON 手工改成 `review_status: "approved"` 与 `frozen_before_evaluation: true`——仅靠本地 Pydantic 模型本身能否识破这种事后伪造？还需要结合哪些外部工程机制（例如 Git 提交历史、CI 产物签名、独立时间戳或与实验采集时间戳 `acquired_at` 的偏序比对）才能构成完整的防篡改证据链？
 3. **数学推导（岭回归对偶恒等式与复杂度）**：
-   (a) 证明对任意矩阵 $\mathbf{X} \in \mathbb{R}^{n \times p}$ 与标量 $\alpha > 0$ ，都有 $(\mathbf{X}^{\mathsf{T}}\mathbf{X} + \alpha \mathbf{I}_p)^{-1}\mathbf{X}^{\mathsf{T}} = \mathbf{X}^{\mathsf{T}}(\mathbf{X}\mathbf{X}^{\mathsf{T}} + \alpha \mathbf{I}_n)^{-1}$ ；
+   (a) 证明对任意矩阵 $\mathbf{X} \in \mathbb{R}^{n \times p}$ 与标量 $\alpha > 0$ ，都有 $(\mathbf{X}^{\mathsf{T}}\mathbf{X} + \alpha \mathbf{I} _ p)^{-1}\mathbf{X}^{\mathsf{T}} = \mathbf{X}^{\mathsf{T}}(\mathbf{X}\mathbf{X}^{\mathsf{T}} + \alpha \mathbf{I} _ n)^{-1}$ ；
    (b) 结合 `src/arspectwin/learn/m1_ridge.py` 中 $d = 804$ （ $p = 2d + 1 = 1609$ ）的场景，分别估算 $n = 120$ 与 $n = 5000$ 时原问题 Cholesky 分解与对偶 Cholesky 分解的浮点运算量（FLOPs）之比，说明何时应当切回原问题求解。
 4. **统计设计（分组留出与加权指标）**：假设合成学习数据集中包含 5 个物理工况组，其中 4 个常规工况各有 10 条重复曝光样本，1 个极端低温工况有 100 条重复样本。请分别计算普通等样本权重（ $w_i = 1/n$ ）与 `group_metrics` 所用的等物理组权重（ $w_i = \frac{1}{G \cdot n_{g(i)}}$ ）下，该极端工况对总 MSE 的贡献占比，并讨论这两种加权策略在诊断仪器异常工况时的优劣。
 5. **制度与代码设计（人机分离审查扩展）**：参照 `src/arspectwin/review/physical_inputs.py`，假设团队现在获得了真实实验的 `EXP-AR-v1.0.0` 六类标定表（波长、ILSF、相对响应、暗谱、掩膜与样品谱），请设计一套面向仪器标定的人机分离审查包 Schema：明确列出至少 4 项应由机器自动核验的确定性指标，以及至少 4 项必须留给人类实验物理学家签字背书的物理判断清单。

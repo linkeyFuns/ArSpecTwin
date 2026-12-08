@@ -27,23 +27,29 @@
 ### 4.1.1 四大物理域的控制方程
 
 1. **局域热平衡（Local Thermodynamic Equilibrium, LTE）**：当电子密度极高时，几乎所有能级之间的电子碰撞激发与超弹性退激发速率都远大于自发辐射衰变速率（ $n_{\mathrm{e}} k_{ul} \gg A_{ul}$ ）。辐射逃逸造成的细致平衡破缺可忽略不计，所有束缚能级严格服从以单一温度 $T = T_{\mathrm{e}}$ 为参数的**玻尔兹曼分布（Boltzmann Distribution）**，且相邻电离态服从萨哈（Saha）电离平衡：
-   $$
+
+   ```math
    \frac{n_u}{n_l} = \frac{g_u}{g_l} \exp\!\left(-\frac{E_u - E_l}{k_{\mathrm{B}} T_{\mathrm{e}}}\right)
-   $$
+   ```
+
    典型环境：大气压电弧、高能激光诱导击穿光谱（LIBS）早期等离子体（ $n_{\mathrm{e}} \gtrsim 10^{23}\,\mathrm{m^{-3}}$ ）。
 
-2. **部分局域热平衡（Partial LTE, pLTE）**：在中等偏高电子密度下（如电感耦合大气压等离子体或高功率脉冲峰值区），靠近电离连续谱的高激发里德伯态（相邻能级间距 $\Delta E \ll T_{\mathrm{e}}$ ，碰撞截面随有效主量子数 $n^{*4}$ 剧增，而辐射寿命按 $n^{*3}$ 增长）满足碰撞主导，呈现相对电离连续谱的萨哈–玻尔兹曼平衡；但低激发态与基态之间能隙巨大（如氩基态到 $4s$ 达 $11.55\,\mathrm{eV}$ ），依然远离玻尔兹曼分布。
+2. **部分局域热平衡（Partial LTE, pLTE）**：在中等偏高电子密度下（如电感耦合大气压等离子体或高功率脉冲峰值区），靠近电离连续谱的高激发里德伯态（相邻能级间距 $\Delta E \ll T_{\mathrm{e}}$ ，碰撞截面随有效主量子数 $n^{\ast 4}$ 剧增，而辐射寿命按 $n^{\ast 3}$ 增长）满足碰撞主导，呈现相对电离连续谱的萨哈–玻尔兹曼平衡；但低激发态与基态之间能隙巨大（如氩基态到 $4s$ 达 $11.55\,\mathrm{eV}$ ），依然远离玻尔兹曼分布。
 
 3. **日冕平衡（Corona Equilibrium）**：在极低电子密度极限下（ $n_{\mathrm{e}} \to 0$ ，典型如太阳日冕或极稀薄低气压辉光），激发态一旦通过基态直接电子碰撞产生，还来不及经历第二次碰撞（既无超弹性退激发，也无经由亚稳态的逐级激发）便瞬间自发辐射回落：
-   $$
+
+   ```math
    n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})\,n_0 = n_u \sum_{l < u} A_{ul} \quad \Longrightarrow \quad n_u = \frac{n_{\mathrm{e}}\,k_{0u}(T_{\mathrm{e}})}{\sum_{l < u} A_{ul}}\,n_0
-   $$
+   ```
+
    在此极限下，发射谱线强度严格线性正比于 $n_{\mathrm{e}}$ ，且不同谱线之比仅取决于 $T_{\mathrm{e}}$ （这也是经典无亚稳态影响的纯日冕线比法测温的理论前提）。
 
 4. **碰撞–辐射模型（Collisional–Radiative, CR Model）**：当电子密度处于中间宽广区间，电子碰撞激发、超弹性退激发、亚稳态累积与逐级激发、态间混合、自发辐射以及共振辐射囚禁等过程处于同一数量级时，既不能套用 LTE 玻尔兹曼公式，也不能简化为纯日冕公式，必须联立各能级的粒子数平衡方程组：
-   $$
+
+   ```math
    \frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(T_{\mathrm{e}}, n_{\mathrm{e}}, \boldsymbol{\beta}, \dots)\,\mathbf{n} + \mathbf{s}
-   $$
+   ```
+
    在准稳态（Quasi-Steady-State, QSS）下求解 $\mathbf{M}\mathbf{n} = \mathbf{0}$ 配合守恒约束。
 
 ### 4.1.2 McWhirter 判据与低温氩放电的量级定量检验
@@ -65,7 +71,7 @@ $$
 | 基态 $3p^6 \leftrightarrow 4s$ | $11.55$ | $1540.8$ | $\approx 4.2 \times 10^{23}$ | 远高于 DCMS（ $10^{16}\text{–}10^{17}$ ）与 HiPIMS 峰值（ $10^{19}$ ） |
 | $4s \leftrightarrow 4p$ 光学跃迁 | $1.55$ | $3.724$ | $\approx 1.0 \times 10^{21}$ | 仍高出 DCMS 4–5 个数量级、高出 HiPIMS 2 个数量级 |
 
-结论一目了然：**在 $n_{\mathrm{e}} \sim 10^{16}\text{–}10^{19}\,\mathrm{m^{-3}}$ 的典型低温氩放电（辉光、容性/感性耦合射频放电、直流磁控溅射 DCMS 及高功率脉冲磁控溅射 HiPIMS）中，基态–$4s$ 与 $4s$–$4p$ 均完全不满足 LTE 条件。** 与此同时，由于氩 $4s$ 壳层包含两个电偶极禁戒的**长寿命亚稳态**（`1s5`、`1s3`）以及因真空紫外自吸收而被大幅延长表观寿命的两个**共振态**（`1s4`、`1s2`）， $4s$ 态布居很容易累积到 $10^{-5}\text{–}10^{-3}\,n_{\mathrm{Ar}}$ 量级，使得两步逐级激发迅速破坏纯日冕平衡。因此，低温氩 OES 物理建模天然需要从工程上简便的“有效玻尔兹曼参数化（M1）”跃升到“约化碰撞–辐射动力学网络（M2）”。
+结论一目了然：**在 $n_{\mathrm{e}} \sim 10^{16}\text{–}10^{19}\,\mathrm{m^{-3}}$ 的典型低温氩放电（辉光、容性/感性耦合射频放电、直流磁控溅射 DCMS 及高功率脉冲磁控溅射 HiPIMS）中，基态– $4s$ 与 $4s$ – $4p$ 均完全不满足 LTE 条件。** 与此同时，由于氩 $4s$ 壳层包含两个电偶极禁戒的**长寿命亚稳态**（`1s5`、`1s3`）以及因真空紫外自吸收而被大幅延长表观寿命的两个**共振态**（`1s4`、`1s2`）， $4s$ 态布居很容易累积到 $10^{-5}\text{–}10^{-3}\,n_{\mathrm{Ar}}$ 量级，使得两步逐级激发迅速破坏纯日冕平衡。因此，低温氩 OES 物理建模天然需要从工程上简便的“有效玻尔兹曼参数化（M1）”跃升到“约化碰撞–辐射动力学网络（M2）”。
 
 ---
 
@@ -308,7 +314,7 @@ if actual_missing != selection.missing_pairs:
 科学建模的严谨性不仅体现在“模型包含了什么”，更体现在**清清楚楚地划定“模型没有包含什么”**。对照 `docs/project_status.zh.md` 与 `src/arspectwin/kinetics/reduced.py`，当前 15 态 139 过程约化 CR 模型的物理适用边界明确如下：
 
 1. **不联立电离–复合平衡与离子态**：模型仅闭合在中性 Ar I 的 15 个态内（ $\sum_{i=0}^{14} f_i = 1$ ），不包含电离损失（ $n_e k_{\mathrm{ion}}$ ）、三体/辐射复合回填，也不包含 Ar II 激发态动力学。虽然 `configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml` 预留了 `ionization_open_loss` 开关，但闭合求解器在无显式离子源汇闭合模型时强制拒绝开启它。因此，在强电离工况（如 HiPIMS 峰值脉冲，电离度达 $5\%\text{–}30\%$ ）下，必须明确区分层次 2 宽波段参数化模拟（`simulation_assumption_only`）与本 15 态中性 CR 模型。
-2. **不自洽求解壁面扩散与重粒子猝灭**：在低气压小腔室中，亚稳态 `1s5`、`1s3` 向腔室壁面的扩散去激发以及高气压下的 Ar–Ar 两体/三体缔合猝灭（形成 $\mathrm{Ar}_2^*$ 准分子）可能成为亚稳态的重要损失通道。在当前 139 过程麦克斯韦节点中未隐式注入壁面损失率；而在通用 `reduced.py` 入口中，已通过 `effective_relaxation_snapshot` 预留了显式定向回落至 `ar-i-ground` 的契约接口，供后续接入腔室几何模型时显式提供。
+2. **不自洽求解壁面扩散与重粒子猝灭**：在低气压小腔室中，亚稳态 `1s5`、`1s3` 向腔室壁面的扩散去激发以及高气压下的 Ar–Ar 两体/三体缔合猝灭（形成 $\mathrm{Ar} _ 2^\ast$ 准分子）可能成为亚稳态的重要损失通道。在当前 139 过程麦克斯韦节点中未隐式注入壁面损失率；而在通用 `reduced.py` 入口中，已通过 `effective_relaxation_snapshot` 预留了显式定向回落至 `ar-i-ground` 的契约接口，供后续接入腔室几何模型时显式提供。
 3. **不含更高激发态的辐射级联（ $5p, 3d, 5s \to 4p$ ）**：15 态网络在 $4p$ 壳层处截断，未纳入来自 $3d/5s/5p$ 等更高能级的向下自发辐射级联贡献。在高 $T_{\mathrm{e}}$ （如 $T_{\mathrm{e}} > 4\,\mathrm{eV}$ ）下，高能级级联对部分 $4p$ 态（尤其是 `2p10` 等低能 $4p$ 态）的贡献可能变得不可忽略。
 4. **不含自洽多线辐射输运**：如 §4.4.2 所述，共振态仅使用外给标量逃逸因子 $\beta_{1\mathrm{s}4}, \beta_{1\mathrm{s}2}$ ，且 $4p \to 4s$ 跃迁在 CR 矩阵内部默认光学薄（自吸收在观测视线端另行显式建模，详见第 7 章）。
 
@@ -328,7 +334,7 @@ if actual_missing != selection.missing_pairs:
 
 **实验任务与观察要点**：
 
-1. **McWhirter 判据量级表生成**：在 $T_{\mathrm{e}} \in [0.5, 5.0]\,\mathrm{eV}$ 范围内计算 Ar I 基态–$4s$ 、 $4s$–$4p$ 与高里德伯相邻态的 LTE 临界电子密度，直观定位 DCMS、ICP 与 HiPIMS 各自所处的物理域；
+1. **McWhirter 判据量级表生成**：在 $T_{\mathrm{e}} \in [0.5, 5.0]\,\mathrm{eV}$ 范围内计算 Ar I 基态– $4s$ 、 $4s$ – $4p$ 与高里德伯相邻态的 LTE 临界电子密度，直观定位 DCMS、ICP 与 HiPIMS 各自所处的物理域；
 2. **M1 截断配分函数与上能级布居敏感性**：在 $T_{\mathrm{exc}} \in [0.4, 3.0]\,\mathrm{eV}$ 区间计算 Ar I 与 Ar II 的截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ 及其对高能级纳入范围的依赖，验证 `boltzmann_population` 在极低 $T_{\mathrm{exc}} = 0.02\,\mathrm{eV}$ 下依然无下溢；
 3. **15 态拓扑加载与守恒防线测试**：读取真实配置文件 `configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml`，打印 15 个态的角色与 8 组 `process_controls` 默认开关状态，并触发 `ionization_open_loss` 开启时的开放损失拦截异常；
 4. **`recompute_missing_pairs` 防绕过演练**：构造一个刻意伪造 `missing_pairs=()` 的不完整 `TemperatureRateSelection`，传入 `assemble_temperature_node_with_coverage`，亲眼验证二次独立重算闸门如何当场抛出 `ValueError` 并拒绝构造有缺陷的 CR 矩阵。
@@ -339,7 +345,7 @@ if actual_missing != selection.missing_pairs:
 
 1. **McWhirter 判据边界计算**：对于氩原子高激发态（例如主量子数 $n = 6 \to 7$ ，能隙 $\Delta E \approx 0.18\,\mathrm{eV}$ ），计算在 $T_{\mathrm{e}} = 1.5\,\mathrm{eV}$ 下满足 McWhirter 判据所需的最小电子密度 $n_{\mathrm{e,min}}$ 。结合 §4.1.2 的计算结果，解释为什么在 $n_{\mathrm{e}} = 10^{19}\,\mathrm{m^{-3}}$ 的 HiPIMS 峰值脉冲中，Ar I 往往处于**部分局域热平衡（pLTE）**而非完全 LTE？
 2. **分支比与共享上能级检验**：在 M1 模型下，假设选定两条共享上能级 `2p6`（ $E_u = 13.17177770\,\mathrm{eV}$ ）的跃迁线： $\lambda_1 = 763.5106\,\mathrm{nm}$ （ $A_1 = 2.45\times 10^7\,\mathrm{s^{-1}}$ ）与 $\lambda_2 = 800.6157\,\mathrm{nm}$ （ $A_2 = 4.90\times 10^6\,\mathrm{s^{-1}}$ ）。证明无论 $T_{\mathrm{exc}}$ 取何值、也无论采用 M1 玻尔兹曼模型还是 M2 完整 CR 模型，只要处于光学薄极限，这两条谱线的能量辐亮度之比 $I_1 / I_2$ 恒为常数，并计算该常数（精确至三位有效数字）。如果实验上测得该比值明显偏离理论分支比，最可能指向什么物理机制？
-3. **两步逐级激发的临界亚稳态密度**：设在 $T_{\mathrm{e}} = 2.0\,\mathrm{eV}$ 下，基态激发到 `2p9` 的速率系数为 $k_{0\to 2\mathrm{p}9} \approx 2.0\times 10^{-18}\,\mathrm{m^3\,s^{-1}}$ ，而 `1s5` 到 `2p9` 的逐级速率系数为 $k_{1\mathrm{s}5 \to 2\mathrm{p}9} \approx 4.0\times 10^{-13}\,\mathrm{m^3\,s^{-1}}$ 。计算使逐级通量恰好等于基态直接通量所需的临界亚稳态分数 $f_{1\mathrm{s}5}^*$ 。若中性气体密度 $n_{\mathrm{Ar}} = 1.0\times 10^{20}\,\mathrm{m^{-3}}$ ，对应的亚稳态绝对密度 $n_{1\mathrm{s}5}^*$ 是多少？
+3. **两步逐级激发的临界亚稳态密度**：设在 $T_{\mathrm{e}} = 2.0\,\mathrm{eV}$ 下，基态激发到 `2p9` 的速率系数为 $k_{0\to 2\mathrm{p}9} \approx 2.0\times 10^{-18}\,\mathrm{m^3\,s^{-1}}$ ，而 `1s5` 到 `2p9` 的逐级速率系数为 $k_{1\mathrm{s}5 \to 2\mathrm{p}9} \approx 4.0\times 10^{-13}\,\mathrm{m^3\,s^{-1}}$ 。计算使逐级通量恰好等于基态直接通量所需的临界亚稳态分数 $f_{1\mathrm{s}5}^\ast$ 。若中性气体密度 $n_{\mathrm{Ar}} = 1.0\times 10^{20}\,\mathrm{m^{-3}}$ ，对应的亚稳态绝对密度 $n_{1\mathrm{s}5}^\ast$ 是多少？
 4. **共振辐射囚禁量级估算**：在 $T_{\mathrm{g}} = 400\,\mathrm{K}$ 、 $n_{\mathrm{Ar}} = 1.0\times 10^{20}\,\mathrm{m^{-3}}$ 、特征腔室半径 $R = 0.05\,\mathrm{m}$ 条件下，已知 Ar I 共振线 $104.822\,\mathrm{nm}$ （`1s2 → ground`, $g_u = 3, g_l = 1, A_{ul} \approx 5.1\times 10^8\,\mathrm{s^{-1}}$ ）的纯多普勒线心吸收系数为 $k_0 = \frac{\lambda_0^3}{8\pi} \frac{g_u}{g_l} A_{ul} n_0 \sqrt{\frac{m_{\mathrm{Ar}}}{2\pi k_{\mathrm{B}} T_{\mathrm{g}}}}$ 。试计算无量纲光学厚度 $k_0 R$ 与 Holstein 多普勒逃逸因子 $\beta_{\mathrm{D}}$ 的量级，并求共振态 `1s2` 被囚禁后的等效辐射寿命 $\tau_{\mathrm{eff}} = (\beta_{\mathrm{D}} A_{ul})^{-1}$ 。
 5. **751 nm 缺项的非线性反馈分析**：在 §4.5.2 中，固定保存布居下的覆盖区间诊断表明 `1s4 → 2p5` 的流量约占 `2p5` 全部已建模供给的 $1.1\%$ 。为什么 `docs/m2/m2_751_covered_rate.zh.md` 反复警告“不能直接宣称加入该通道后 751 nm 谱线强度一定精确增加 $1.1\%$ ”？请从 15 态速率方程的耦合结构出发，列举至少两条会改变这一线性外推的反馈机制（例如 `1s4` 消耗、超弹性逆过程 `2p5 → 1s4` 以及近阈值缺口贡献）。
 6. **契约安全编程题**：阅读 `src/arspectwin/kinetics/temperature_node.py` 第 74–86 行，试分析：如果某研究者希望在 `report_missing` 模式下测试“移除全部 6 对 $4s$ 态间混合碰撞（`mixing = ()`），仅保留 14 基态 + 34 逐级”对 811 nm 谱线的影响，当前代码是否允许这样做？此时 `actual_missing` 将返回多少个 `MissingPair` 对象？如果改作移除 1 条基态激发通道，代码又会如何响应？

@@ -10,7 +10,7 @@
 
 1. 读懂中性氩原子（ $\mathrm{Ar\ I}$ ）与一价氩离子（ $\mathrm{Ar\ II}$ ）的电子组态、Racah / $jK$ 耦合记号与 Paschen 记号（`1s2`–`1s5`、`2p1`–`2p10`），从角动量与宇称选择定则解释亚稳态与共振态的物理成因；
 2. 理解 NIST ASD TSV 与 LXCat 截面文件的工程格式特点，掌握 `src/arspectwin/atomic/nist.py` 的分段表头解析、本地权威过滤、`species` 参数扩展与数据许可状态管理；
-3. 掌握 ArSpecTwin 的国际单位制（SI）硬契约（磁盘 YAML 使用 $\mathrm{nm}$/$\mathrm{eV}$ 便于人读，计算内核一律使用 $\mathrm{m}$/$\mathrm{J}$ ）与 Pydantic `StrictModel` 静态防御设计；
+3. 掌握 ArSpecTwin 的国际单位制（SI）硬契约（磁盘 YAML 使用 $\mathrm{nm}$ / $\mathrm{eV}$ 便于人读，计算内核一律使用 $\mathrm{m}$ / $\mathrm{J}$ ）与 Pydantic `StrictModel` 静态防御设计；
 4. 熟练推导真空光谱坐标（ $\lambda_{\mathrm{vac}}, \nu, \omega, \tilde{\sigma}$ ）及 Peck–Reeder（1972）标准空气色散关系 $n(\lambda_{\mathrm{vac}})$ 下的谱密度 Jacobian 变换，严格证明“为何像素分箱积分不可重复乘密度 Jacobian”；
 5. 透彻理解双光子能量约定（`TABULATED_WAVELENGTH` vs. `LEVEL_ENERGY_DIFFERENCE`）的 $+2.7\times 10^{-4}$ 差异来源、冻结产物兼容性权衡，并复盘 L2 审查中捕获的 `cr.py` 跨层耦合经典缺陷；
 6. 掌握单次字节读取 + SHA-256 绑定、`verified`/`unchecked` 完整性语义以及 `.gitattributes` 首行 `* -text` 保护跨平台内容哈希的底层机制。
@@ -40,8 +40,8 @@ $$
 
 在轻原子（如 $\mathrm{He}, \mathrm{C}, \mathrm{O}$ ）中，电子间静电排斥远强于自旋–轨道相互作用，适用 Russell–Saunders 耦合（ $LS$ 耦合）。但在较重的稀有气体（ $\mathrm{Ne}, \mathrm{Ar}, \mathrm{Kr}, \mathrm{Xe}$ ）的 $p^5 nl$ 激发态中，内层 $3p^5$ 原子实的自旋–轨道耦合强于激发电子 $nl$ 与原子实之间的残余静电耦合，而激发电子自身的自旋–轨道相互作用最弱。此时必须采用 **Racah 耦合**（又称 **$jK$ 耦合**或 $j_1 l$ 耦合）：
 
-1. 原子实的轨道角动量与自旋先耦合为原子实总角动量 $\mathbf{j}_c$ （取值 $3/2$ 或 $1/2$ ）；
-2. $\mathbf{j}_c$ 再与激发电子的轨道角动量 $\mathbf{l}$ 耦合，生成中间量子数 $\mathbf{K} = \mathbf{j}_c + \mathbf{l}$ ；
+1. 原子实的轨道角动量与自旋先耦合为原子实总角动量 $\mathbf{j} _ c$ （取值 $3/2$ 或 $1/2$ ）；
+2. $\mathbf{j} _ c$ 再与激发电子的轨道角动量 $\mathbf{l}$ 耦合，生成中间量子数 $\mathbf{K} = \mathbf{j} _ c + \mathbf{l}$ ；
 3. 最后 $\mathbf{K}$ 与激发电子的自旋 $\mathbf{s}$ （ $s=1/2$ ）耦合，得到原子总角动量 $\mathbf{J} = \mathbf{K} + \mathbf{s}$ ，故每个 $K$ 通常劈裂成一对紧密的能级（ $J = K \pm 1/2$ ）。
 
 在 NIST ASD 标准写法中，Racah 耦合项记作 $(^2P^\circ_{j_c})\,nl\;^2[K]^\circ_J$ （其中上标 `2` 代表 $2s+1=2$ ，上标 `°` 或文本中的 `*` 表示奇宇称，无上标表示偶宇称）。由于 Racah 记号较长，低温等离子体光谱学界在文献与日常交流中普遍沿用历史悠久的 **Paschen 记号**：将 $3p^5 4s$ 的 4 个能级按能量**从高到低**编为 `1s2`、`1s3`、`1s4`、`1s5`（注意数字越大能量越低！），将 $3p^5 4p$ 的 10 个能级按能量从高到低编为 `2p1` 至 `2p10`。
@@ -50,7 +50,7 @@ $$
 
 表 2.1 汇总了 ArSpecTwin 本地权威快照 `data/processed/ar_i_4p4s_650_950_nist_asd_5.12_20260911.yaml` 中的全部 14 个激发能级（NIST ASD v5.12 实测数据），并列出其 Paschen 记号、Racah 组态、能量、统计权重 $g = 2J + 1$ 、物理角色及代表强线：
 
-| Paschen | NIST 组态与 Racah 项（含 $J$ ） | 能量 $E_i$ ($\mathrm{eV}$) | $g_i$ | 物理角色 / 特征说明 | 典型关联跃迁（空气波长, $\mathrm{nm}$ ） |
+| Paschen | NIST 组态与 Racah 项（含 $J$ ） | 能量 $E_i$ ( $\mathrm{eV}$ ) | $g_i$ | 物理角色 / 特征说明 | 典型关联跃迁（空气波长, $\mathrm{nm}$ ） |
 |---|---|---:|---:|---|---|
 | `1s5` | $3p^5(^2P^\circ_{3/2})4s\;^2[3/2]^\circ,\; J=2$ | `11.54835442` | 5 | **亚稳态（Metastable）**： $\Delta J=2$ 禁戒电偶极（E1）回基态 | 811.5311, 763.5106, 696.5431, 912.2967 下态 |
 | `1s4` | $3p^5(^2P^\circ_{3/2})4s\;^2[3/2]^\circ,\; J=1$ | `11.62359272` | 3 | **共振态（Resonant）**：E1 允许回基态（106.67 nm VUV） | 751.4652, 810.3693, 738.3980 下态 |
@@ -109,9 +109,10 @@ ArSpecTwin 在全库推行一条不可妥协的**双层单位边界契约**：
 
 - **外层配置与原子台账层（YAML / Pydantic）**：为了与 NIST ASD 及光谱仪工程习惯保持零心算误差，允许在磁盘配置和 `AtomicLevel` / `Transition` / `GeneralSpectrometerConfig` 中使用显式带单位后缀的工程单位，如 `wavelength_nm`、`energy_eV`、`ilsf_fwhm_nm`；
 - **内层纯数值计算核（`spectra/`、`kinetics/`、`instrument/general.py`）**：**一切长度与波长参数强制使用国际单位制米（ $\mathrm{m}$ ）**，能量使用焦耳（ $\mathrm{J}$ ），体密度使用 $\mathrm{m^{-3}}$ ，柱密度使用 $\mathrm{m^{-2}}$ ，时间使用秒（ $\mathrm{s}$ ），立体角使用球面度（ $\mathrm{sr}$ ）。凡例外（如温度以 $\mathrm{eV}$ 表示时），函数参数名必须显式带有 `_eV` 后缀（如 `excitation_temperature_eV`、`electron_temperature_eV`），并借助 `scipy.constants` 中的 CODATA 精确常量（ $e = 1.602176634\times 10^{-19}\,\mathrm{C}$ ， $h = 6.62607015\times 10^{-34}\,\mathrm{J\,s}$ ， $c = 299792458\,\mathrm{m\,s^{-1}}$ ）完成转换：
-  $$
+
+  ```math
   \Delta E_{\mathrm{J}} = e \cdot \Delta E_{\mathrm{eV}}, \qquad \lambda_{\mathrm{m}} = 10^{-9}\,\lambda_{\mathrm{nm}}
-  $$
+  ```
 
 ### 2.3.1 唯一转换关口与 `StrictModel` 静态防线
 
@@ -187,12 +188,12 @@ $$
 
 | 目标谱密度单位（`SpectralDensityUnit`） | 目标坐标 $y(\lambda)$ | Jacobian $J_y = \left\lvert\dfrac{\mathrm{d}\lambda}{\mathrm{d}y}\right\rvert$ | 谱密度变换式 $I_y = I_{\lambda} \cdot J_y$ |
 |---|---|---|---|
-| `PER_METRE` ($\mathrm{m^{-1}}$) | $\lambda$ | $1$ | $I_{\lambda}$ |
-| `PER_NANOMETRE` ($\mathrm{nm^{-1}}$) | $10^9\lambda$ | $10^{-9}$ | $10^{-9} I_{\lambda}$ |
-| `PER_HERTZ` ($\mathrm{Hz^{-1}}$) | $c / \lambda$ | $\lambda^2 / c$ | $I_{\nu} = I_{\lambda}\,\dfrac{\lambda^2}{c}$ |
-| `PER_RADIAN_PER_SECOND` ($(\mathrm{rad\,s^{-1}})^{-1}$) | $2\pi c / \lambda$ | $\lambda^2 / (2\pi c)$ | $I_{\omega} = \dfrac{I_{\nu}}{2\pi} = I_{\lambda}\,\dfrac{\lambda^2}{2\pi c}$ |
-| `PER_METRE_WAVENUMBER` ($(\mathrm{m^{-1}})^{-1}$) | $1 / \lambda$ | $\lambda^2$ | $I_{\tilde{\sigma},\mathrm{m}} = I_{\lambda}\,\lambda^2$ |
-| `PER_CENTIMETRE_WAVENUMBER` ($(\mathrm{cm^{-1}})^{-1}$) | $10^{-2}/\lambda$ | $100\,\lambda^2$ | $I_{\tilde{\sigma},\mathrm{cm}} = 100\,I_{\lambda}\,\lambda^2$ |
+| `PER_METRE` ( $\mathrm{m^{-1}}$ ) | $\lambda$ | $1$ | $I_{\lambda}$ |
+| `PER_NANOMETRE` ( $\mathrm{nm^{-1}}$ ) | $10^9\lambda$ | $10^{-9}$ | $10^{-9} I_{\lambda}$ |
+| `PER_HERTZ` ( $\mathrm{Hz^{-1}}$ ) | $c / \lambda$ | $\lambda^2 / c$ | $I_{\nu} = I_{\lambda}\,\dfrac{\lambda^2}{c}$ |
+| `PER_RADIAN_PER_SECOND` ( $(\mathrm{rad\,s^{-1}})^{-1}$ ) | $2\pi c / \lambda$ | $\lambda^2 / (2\pi c)$ | $I_{\omega} = \dfrac{I_{\nu}}{2\pi} = I_{\lambda}\,\dfrac{\lambda^2}{2\pi c}$ |
+| `PER_METRE_WAVENUMBER` ( $(\mathrm{m^{-1}})^{-1}$ ) | $1 / \lambda$ | $\lambda^2$ | $I_{\tilde{\sigma},\mathrm{m}} = I_{\lambda}\,\lambda^2$ |
+| `PER_CENTIMETRE_WAVENUMBER` ( $(\mathrm{cm^{-1}})^{-1}$ ) | $10^{-2}/\lambda$ | $100\,\lambda^2$ | $I_{\tilde{\sigma},\mathrm{cm}} = 100\,I_{\lambda}\,\lambda^2$ |
 
 在任意两个真空单位 $u \to v$ 之间变换时，代码利用链式法则写成极其干净的比值形式：
 
@@ -231,17 +232,21 @@ $$
 ### 2.5.3 能量辐亮度 vs. 光子辐亮度，以及“像素分箱不可重复乘 Jacobian”铁律
 
 1. **能量辐亮度与光子辐亮度的换算**：单个真空波长为 $\lambda_{\mathrm{vac}}$ 的光子携带能量 $E_{\mathrm{ph}} = hc / \lambda_{\mathrm{vac}}$ （ $\mathrm{J}$ ）。因此，能量辐亮度 $I_{\mathrm{E}}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}}$ 或谱密度 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）与光子辐亮度 $I_{\mathrm{ph}}$ （单位 $\mathrm{photons\,s^{-1}\,m^{-2}\,sr^{-1}}$ 或谱密度 $\mathrm{photons\,s^{-1}\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）严格满足（见 `coordinates.py::energy_radiance_to_photon_radiance`）：
-   $$
+
+   ```math
    I_{\mathrm{ph}} = \frac{I_{\mathrm{E}}}{hc / \lambda_{\mathrm{vac}}} = I_{\mathrm{E}}\,\frac{\lambda_{\mathrm{vac}}}{hc}, \qquad
    I_{\mathrm{E}} = I_{\mathrm{ph}}\,\frac{hc}{\lambda_{\mathrm{vac}}}
-   $$
+   ```
+
    同一上能级 $u$ 的两条分支跃迁，**能量分支比**为 $A_1 \nu_1 / (A_2 \nu_2)$ ，而**光子分支比**为 $A_1 / A_2$ ；二者在宽波段（如 696.54 nm vs. 826.45 nm）相差约 $18.6\%$ ，在光电计数探测器（CCD/CMOS/PMT，响应直接正比于光子数而非能量）与能量辐射度计标定之间切换时务必分清。
 
 2. **为何像素分箱积分（binned integral）绝对不能再乘一次密度 Jacobian？**
    假设某像素覆盖真空波长区间 $[\lambda_1, \lambda_2]$ ，其对应的频率区间为 $[\nu_2, \nu_1] = [c/\lambda_2, c/\lambda_1]$ 。该像素收集到的积分辐亮度为：
-   $$
+
+   ```math
    E_{\mathrm{bin}} = \int_{\lambda_1}^{\lambda_2} I_{\lambda}(\lambda)\,\mathrm{d}\lambda = \int_{\nu_2}^{\nu_1} I_{\nu}(\nu)\,\mathrm{d}\nu
-   $$
+   ```
+
    其物理量纲已经是 $\mathrm{W\,m^{-2}\,sr^{-1}}$ （积分量，不再带有“每单位波长”或“每单位频率”的分母！）。如果一个程序先调用 `integrate_pixels` 对像素完成了分箱积分，接着又把像素积分数组当成谱密度送进 `convert_spectral_density` 乘上 $\lambda^2/c$ ，就会造成**重复乘 Jacobian**的灾难性量纲错误。正因如此，ArSpecTwin 在 `docs/PHYSICS_MODELS.md` 与 `src/arspectwin/spectra/contract_v2.py` 中明确把带分母的谱密度数组（`spectral_density_W_m2_sr_m`）与不带分母的积分量数组（`integrated_line_radiance_W_m2_sr`、像素积分数组）在类型和字段命名上彻底隔离，并通过 `SpectralConservationAudit` 对每一次坐标系变换自动检验前后总积分相对误差与往返误差。
 
 ---
@@ -262,9 +267,11 @@ $$
 
 问题出在如何求 $\Delta E_{ul}$ ：
 - **旧约定（`PhotonEnergyConvention.TABULATED_WAVELENGTH`）**：早期 M1（`spectra/atomic.py`）和约化 CR（`spectra/cr.py`）为了接口简洁，直接用原子表中的谱线波长计算 $\Delta E_{\mathrm{legacy}} = hc / \lambda_{\mathrm{tab}}$ 。然而，NIST 650–950 nm 快照中表列的是**标准空气波长** $\lambda_{\mathrm{air}}$ ！由于 $\lambda_{\mathrm{air}} = \lambda_{\mathrm{vac}} / n < \lambda_{\mathrm{vac}}$ ，由此算出的光子能量系统性偏高一个空气折射率超额量：
-  $$
+
+  ```math
   \frac{\Delta E_{\mathrm{legacy}}}{\Delta E_{\mathrm{gap}}} - 1 = \frac{hc / \lambda_{\mathrm{air}}}{(E_u - E_l)\,e} - 1 \approx n(\lambda_{\mathrm{vac}}) - 1 \approx +2.75\times 10^{-4}
-  $$
+  ```
+
 - **新约定（`PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE`）**：直接由原子快照中已校验的上、下能级能量差计算 $\Delta E_{\mathrm{gap}} = (E_u - E_l)\,e$ ，天然不依赖空气/真空波长介质。
 
 ### 2.6.2 只读审计数据与“为何故意不切换默认值”
@@ -381,7 +388,7 @@ $$
 ## 2.10 参考文献
 
 1. Kramida, A., Ralchenko, Yu., Reader, J., & NIST ASD Team (2024). *NIST Atomic Spectra Database (ver. 5.12)* [Online]. National Institute of Standards and Technology, Gaithersburg, MD. https://physics.nist.gov/asd .
-2. Martin, W. C., & Wiese, W. L. (2006). *Atomic Spectroscopy: A Compendium of Basic Ideas, Notation, Data, and Formulas*. NIST. https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0 .（权威阐释 Racah/$jK$ 耦合、光谱坐标、谱密度 Jacobian 与爱因斯坦分支比公式。）
+2. Martin, W. C., & Wiese, W. L. (2006). *Atomic Spectroscopy: A Compendium of Basic Ideas, Notation, Data, and Formulas*. NIST. https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0 .（权威阐释 Racah / $jK$ 耦合、光谱坐标、谱密度 Jacobian 与爱因斯坦分支比公式。）
 3. Peck, E. R., & Reeder, K. (1972). Dispersion of air. *Journal of the Optical Society of America*, 62(8), 958–962.（NIST ASD 官方采用的标准空气折射率色散方程原论文。）
 4. Pitchford, L. C., Alves, L. L., Bartschat, K., et al. (2017). LXCat: An open-access, web-based platform for data needed for modeling low temperature plasmas. *Plasma Processes and Polymers*, 14(1–2), 1600098.（LXCat 碰撞截面数据库架构、文件格式与数据归属规范。）
 5. Minnhagen, L. (1973). Spectrum and the energy levels of neutral argon, Ar I. *Journal of the Optical Society of America*, 63(10), 1185–1198.（中性氩 Ar I 能级与 Paschen/Racah 标识的经典光谱学文献。）
