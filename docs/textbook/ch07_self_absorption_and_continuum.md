@@ -98,14 +98,14 @@ if not np.isfinite(emerged).all():
 
 均匀平板辐射传输算子 $\mathcal{T}(I_{\mathrm{in}}; I_{\mathrm{thin}}, \tau)$ 满足严格的物理自洽律——**半群拼接不变性（Semigroup Composition Invariance）**。将总长为 $L = L_1 + L_2$ 的同一均匀介质（共享同一源函数 $S_\lambda = j_\lambda / \kappa_\lambda$ ）拆分为前后两段，各段参数为 $I_{\mathrm{thin},1} = j_\lambda L_1, \tau_1 = \kappa_\lambda L_1$ 与 $I_{\mathrm{thin},2} = j_\lambda L_2, \tau_2 = \kappa_\lambda L_2$ 。令第一段出射 $I_1$ 作为第二段入射 $I_{\mathrm{in},2} = I_1$ ：
 
-$$
+```math
 \begin{aligned}
 I_2 &= I_1 e^{-\tau_2} + S_\lambda(1 - e^{-\tau_2}) \\
     &= \left[I_{\mathrm{in}} e^{-\tau_1} + S_\lambda(1 - e^{-\tau_1})\right] e^{-\tau_2} + S_\lambda(1 - e^{-\tau_2}) \\
     &= I_{\mathrm{in}} e^{-(\tau_1 + \tau_2)} + S_\lambda\left[e^{-\tau_2} - e^{-(\tau_1 + \tau_2)} + 1 - e^{-\tau_2}\right] \\
     &= I_{\mathrm{in}} e^{-(\tau_1 + \tau_2)} + (I_{\mathrm{thin},1} + I_{\mathrm{thin},2})\frac{1 - e^{-(\tau_1 + \tau_2)}}{\tau_1 + \tau_2}
 \end{aligned}
-$$
+```
 
 两段顺序调用 `propagate_uniform_slab` 的结果在代数上严格恒等于一次性穿过总光程 $L_1 + L_2$ 的结果！这一解析等价性被写入了回归测试 `tests/test_uniform_slab_transfer.py`，同时也是读者在扩展分段非均匀等离子体（多层洋葱模型或 Abel 变换层析）时验证多段串联算子的黄金基准。
 
@@ -239,9 +239,11 @@ ArSpecTwin 通过来源清单 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.ya
 
 > **为什么明确声明“独立受控输入，不宣称 Saha 平衡”**（`docs/PHYSICS_MODELS.md`；`backend/broadband_ar_i.py`）：
 > 在热力学平衡下，萨哈电离方程（Saha Equation）给出：
+>
 > $$
 > \frac{n_e n_{\mathrm{Ar}^+}}{n_{\mathrm{Ar}}} = \frac{2 Z_{\mathrm{II}}(T)}{Z_{\mathrm{I}}(T)}\left(\frac{2\pi m_e k_B T}{h^2}\right)^{3/2}\exp\!\left(-\frac{E_{\mathrm{ion,I}}}{k_B T}\right)
 > $$
+>
 > 将磁控溅射的典型电子温度 $T_e = 2.5\,\mathrm{eV}$ （ $\approx 2.9\times 10^4\,\mathrm{K}$ ）和 $n_e = 5\times 10^{16}\,\mathrm{m}^{-3}$ 代入 Saha 方程，右端因子 $\sim 10^{25}\,\mathrm{m}^{-3}$ ，由此推算出的“Saha 平衡电离比” $n_{\mathrm{Ar}^+}/n_{\mathrm{Ar}} \sim 10^8$ ——这完全违背事实！原因在于低气压磁控溅射中，电子碰撞电离是由**壁面双极扩散损失**而非**三体复合**来平衡的，体系远离 Saha 平衡达十个数量级以上。同理，离子激发能级通常由高能非麦克斯韦电子尾或经由基态离子分步激发驱动，其有效激发温度 $T_{\mathrm{exc,II}}$ 与中性 Ar I 的 $T_{\mathrm{exc,I}}$ 并不相同。因此，将 $f_{\mathrm{Ar}^+}$ 与 $T_{\mathrm{exc,II}}$ 暴露为透明、独立的受控模拟参数（`simulation_assumption_only`），既是物理诚实，也为未来接入离子 CR 速率方程预留了清晰的接口边界。
 
 ---
@@ -285,9 +287,11 @@ $$
 3. 分母 $[m_e c^2] = \mathrm{J}$ （电子静止能量），因此 $\left[\frac{\alpha_C^3}{m_e c^2}\right] = \mathrm{J^2\,m^3}$ ；
 4. 根号内 $[k_B m_e] = (\mathrm{J\,K^{-1}})\cdot\mathrm{kg} = (\mathrm{kg\,m^2\,s^{-2}\,K^{-1}})\cdot\mathrm{kg} = \mathrm{kg^2\,m^2\,s^{-2}\,K^{-1}}$ ，开平方得 $[(k_B m_e)^{-1/2}] = \mathrm{kg^{-1}\,m^{-1}\,s\,K^{1/2}}$ ；
 5. 利用 $\mathrm{J} = \mathrm{kg\,m^2\,s^{-2}}$ ，二者相乘：
-   $$
+
+   ```math
    [C_{\mathrm{ff},\lambda}] = (\mathrm{J^2\,m^3})\cdot(\mathrm{kg^{-1}\,m^{-1}\,s\,K^{1/2}}) = \mathrm{J\cdot(kg\,m^2\,s^{-2})\cdot m^3 \cdot kg^{-1}\,m^{-1}\,s\,K^{1/2}} = \mathrm{J\,s^{-1}\,m^4\,K^{1/2}} = \mathrm{W\,m^4\,K^{1/2}}
-   $$
+   ```
+
    （附上无量纲立体角因子的 $\mathrm{sr}^{-1}$ ，即 $\mathrm{W\,m^4\,K^{1/2}\,sr^{-1}}$ ）；
 6. 乘以光程与粒子数因子 $\left[L \cdot \frac{n_e n_i}{\lambda^2 \sqrt{T_e}}\right] = \mathrm{m} \cdot \frac{\mathrm{m^{-3}\cdot m^{-3}}}{\mathrm{m^2 \cdot K^{1/2}}} = \mathrm{m^{-7}\,K^{-1/2}}$ ；
 7. 最终乘积单位为 $(\mathrm{W\,m^4\,K^{1/2}\,sr^{-1}})\cdot(\mathrm{m^{-7}\,K^{-1/2}}) = \mathrm{W\,m^{-3}\,sr^{-1}} = \mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ，与本征谱辐亮度密度 $I_\lambda$ 丝毫不差！
@@ -309,10 +313,10 @@ $$
 - **物理直觉（为什么 $e^{-x}$ 与 $1 - e^{-x}$ 互补？）**：
   - 在**短波高能光子端（ $x = h\nu/(k_B T_e) \gg 1$ ）**：只有麦克斯韦高能尾的极少数电子能量超过 $h\nu$ 能发出韧致辐射，故 $e^{-x}$ 指数衰减；而低能自由电子只要被俘获到足够深的束缚态即可释放大于 $k_B T_e$ 的复合光子，故 $1 - e^{-x} \to 1$ ，**短波紫外–蓝光连续谱由自由–束缚复合主导**；
   - 在**长波低能光子端（ $x \ll 1$ ）**：韧致辐射的指数因子 $e^{-x} \to 1$ ，而复合连续谱因子 $1 - e^{-x} \approx x \to 0$ ，**长波近红外连续谱由自由–自由轫致辐射主导**；
-  - 二者相等的**交叉无量纲光子能量**满足 $\bar{g}_{\mathrm{ff}} e^{-x_*} = \xi_{\mathrm{fb}}(1 - e^{-x_*})$ ，解得 $x_* = \ln\left(1 + \bar{g}_{\mathrm{ff}}/\xi_{\mathrm{fb}}\right)$ 。取代码默认 $\bar{g}_{\mathrm{ff}} = 1.2$ 、 $\xi_{\mathrm{fb}} = 1.5$ 时， $x_* = \ln(1.8) \approx 0.5878$ ；在 HiPIMS $T_e = 3.5\,\mathrm{eV}$ 下对应交叉波长 $\lambda_* = hc / (x_* k_B T_e) \approx 603\,\mathrm{nm}$ ——短于 603 nm 复合占优，长于 603 nm 韧致占优（如图 7.1 右栏所示）。
+  - 二者相等的**交叉无量纲光子能量**满足 $\bar{g} _ {\mathrm{ff}} e^{-x_\ast} = \xi_{\mathrm{fb}}(1 - e^{-x_\ast})$ ，解得 $x_\ast = \ln\left(1 + \bar{g} _ {\mathrm{ff}}/\xi_{\mathrm{fb}}\right)$ 。取代码默认 $\bar{g} _ {\mathrm{ff}} = 1.2$ 、 $\xi_{\mathrm{fb}} = 1.5$ 时， $x_\ast = \ln(1.8) \approx 0.5878$ ；在 HiPIMS $T_e = 3.5\,\mathrm{eV}$ 下对应交叉波长 $\lambda_\ast = hc / (x_\ast k_B T_e) \approx 603\,\mathrm{nm}$ ——短于 603 nm 复合占优，长于 603 nm 韧致占优（如图 7.1 右栏所示）。
 - **近似假设与科学边界**：
   1. 假设自由电子服从单一温度 $T_e$ 的麦克斯韦分布；
-  2. $\bar{g}_{\mathrm{ff}}$ （默认 `1.2`）与 $\xi_{\mathrm{fb}}$ （默认 `1.5`，适用于 Ar I 可见–近红外区典型量级）为可配置有效常量，**不含**特定低激发子壳层（如 4s、4p 阈值）处的光致电离/复合吸收边阶跃，亦不含电子–中性原子韧致辐射（仅在极低电离度 $f < 10^{-4}$ 时相对电子–离子项才变得重要）；
+  2. $\bar{g} _ {\mathrm{ff}}$ （默认 `1.2`）与 $\xi_{\mathrm{fb}}$ （默认 `1.5`，适用于 Ar I 可见–近红外区典型量级）为可配置有效常量，**不含**特定低激发子壳层（如 4s、4p 阈值）处的光致电离/复合吸收边阶跃，亦不含电子–中性原子韧致辐射（仅在极低电离度 $f < 10^{-4}$ 时相对电子–离子项才变得重要）；
   3. 仅计算光学薄连续谱（若随后开启 A2 自吸收，连续谱叠加在线谱之后统一经均匀平板传输，但当前 $\tau(\lambda)$ 仅含束缚–束缚线吸收、不含连续自由–自由逆韧致吸收）；所有结果标记 `simulation_assumption_only = True`。
 
 ### 7.6.3 源码数值保护与 DCMS / HiPIMS 连续谱量级对比
@@ -338,7 +342,7 @@ one_minus_exp = -np.expm1(-np.clip(x, 0.0, 700.0))
 | DCMS 典型 | $2.50\times 10^{33}$ | $0.292$ / $0.858$ | $0.145$ / $0.155$ | $6.95\times 10^{-7}$ |
 | HiPIMS 峰值 | $2.25\times 10^{38}$ | $2.82\times 10^{4}$ / $5.02\times 10^{4}$ | $1.10\times 10^{4}$ / $7.64\times 10^{3}$ | $5.16\times 10^{-2}$ |
 
-结果一目了然：因为连续谱正比于 $n_e n_i \propto n_e^2$ ，从 DCMS 跃迁到 HiPIMS 峰值时电子密度增长 300 倍，连续谱总能量暴涨近 **74,000 倍**！在 DCMS 中连续谱微弱到几乎被探测暗电流掩盖；而在 HiPIMS 峰值期，400 nm 处的蓝紫连续谱底座高达 $7.84\times 10^4\,\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ （即 $7.84\times 10^{-5}\,\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$ ），清晰抬升整个紫外–可见基线，且在 400 nm 处自由–束缚主导（ $64\%$ ）、800 nm 处自由–自由反超（ $59\%$ ），与前文的交叉波长 $\lambda_* \approx 603\,\mathrm{nm}$ 解析预测完全吻合。
+结果一目了然：因为连续谱正比于 $n_e n_i \propto n_e^2$ ，从 DCMS 跃迁到 HiPIMS 峰值时电子密度增长 300 倍，连续谱总能量暴涨近 **74,000 倍**！在 DCMS 中连续谱微弱到几乎被探测暗电流掩盖；而在 HiPIMS 峰值期，400 nm 处的蓝紫连续谱底座高达 $7.84\times 10^4\,\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ （即 $7.84\times 10^{-5}\,\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$ ），清晰抬升整个紫外–可见基线，且在 400 nm 处自由–束缚主导（ $64\%$ ）、800 nm 处自由–自由反超（ $59\%$ ），与前文的交叉波长 $\lambda_\ast \approx 603\,\mathrm{nm}$ 解析预测完全吻合。
 
 ---
 
@@ -354,7 +358,7 @@ one_minus_exp = -np.expm1(-np.clip(x, 0.0, 700.0))
 1. **传输因子数值稳定性对比**：在 $\tau \in [10^{-16}, 10^2]$ 对数网格上对比朴素公式 `(1 - np.exp(-tau)) / tau` 与 `src/arspectwin/spectra/transfer.py::propagate_uniform_slab` 的精度，复现 $\tau \le 10^{-15}$ 处的灾难性抵消，并验证两段均匀平板拼接的机器精度等价性。
 2. **4s 亚稳态自吸收与玻尔兹曼测温偏差**：调用 `src/arspectwin/spectra/self_absorption.py::compute_uniform_slab_self_absorption`，在 DCMS 与 HiPIMS 两组 $n_{4s}$ 下计算 811.5/763.5/750.4 nm 的线芯光学厚度 $\tau_0$ 、平顶轮廓与出射积分辐亮度，并对出射谱直接执行光学薄玻尔兹曼直线拟合，定量测算自吸收导致的表观 $T_{\mathrm{exc}}$ 高估幅度。
 3. **显式 $\tau$ 契约红线验证**：调用 `src/arspectwin/spectra/tau.py::derive_optical_depth` 与 `synthetic_test_optical_depth(..., confirm_test_only=False)`，实测捕获 `TauBlockedError` 阻断码，并验证 `propagate_uniform_slab_on_grid(..., optical_depth=None)` 拒绝零假设。
-4. **电子–离子连续谱交叉波长与量纲核验**：调用 `src/arspectwin/spectra/continuum.py::electron_ion_continuum_spectrum`，核对 `CONTINUUM_SI_PREFACTOR` 数值、验证 200–1100 nm 间自由–自由与自由–束缚曲线在理论点 $\lambda_* = hc / (k_B T_e \ln(1 + \bar{g}_{\mathrm{ff}}/\xi_{\mathrm{fb}}))$ 处精确相交。
+4. **电子–离子连续谱交叉波长与量纲核验**：调用 `src/arspectwin/spectra/continuum.py::electron_ion_continuum_spectrum`，核对 `CONTINUUM_SI_PREFACTOR` 数值、验证 200–1100 nm 间自由–自由与自由–束缚曲线在理论点 $\lambda_\ast = hc / (k_B T_e \ln(1 + \bar{g} _ {\mathrm{ff}}/\xi_{\mathrm{fb}}))$ 处精确相交。
 
 ---
 
@@ -364,7 +368,7 @@ one_minus_exp = -np.expm1(-np.clip(x, 0.0, 700.0))
 2. **（数值分析题：灾难性抵消误差界）** 证明在 IEEE 754 `float64` 算术下，对极小正数 $\tau \ll 1$ ，使用朴素公式 $\tilde{T}(\tau) = (1 - \mathrm{fl}(e^{-\tau}))/\tau$ 计算平板传输因子时，其最坏情况相对误差满足 $|\tilde{T}(\tau) - T_{\mathrm{slab}}(\tau)| / T_{\mathrm{slab}}(\tau) \approx \frac{\epsilon_{\mathrm{mach}}}{2\tau}$ 。据此估算若要求相对误差优于 $10^{-12}$ ，朴素公式在 $\tau$ 小于何值时即告失效？而 `-np.expm1(-tau) / tau` 为何不受此限制？
 3. **（物理诊断题：用分支比反推自吸收光学厚度）** 考虑 Ar I 同一上能级 $2p_2$ 向下跃迁的两条线：696.5431 nm（终态为亚稳态 $1s_5$ ，假设 $\tau_{0,1} > 0$ ）与 826.4522 nm（终态为共振态 $1s_2$ ，假设近似光学薄 $\tau_{0,2} \approx 0$ ）。若仪器相对响应已标定，实测整线能量辐亮度比 $I_{826}/I_{696}$ 从光学薄理论值 $2.015$ 上升到了 $2.85$ ，试估算 696.5 nm 谱线的等效整线透射率（逃逸比），并定性说明为何仅用线芯透射率 $T_{\mathrm{slab}}(\tau_0)$ 估算会低估整线实际透射率（提示：比较线芯与两翼的 $\tau(\lambda)$ ）。
 4. **（物理辨析题：平顶 vs. 自反转）** 证明对于均匀平板解析解 $I_{\mathrm{out}}(\lambda) = I_{\mathrm{thin}}(\lambda)\frac{1 - e^{-\tau(\lambda)}}{\tau(\lambda)}$ （令 $I_{\mathrm{in}} = 0$ ，且单条孤立线的发射与吸收共享同一单峰对称线型 $\varphi_\lambda(\lambda)$ ），出射谱 $I_{\mathrm{out}}(\lambda)$ 在线中心 $\lambda_0$ 处永远取极大值（最多趋于平坦），**不可能出现中心下凹的双峰“自反转（Self-Reversal）”**。并构造一个“两段均匀平板串联”模型（高温高发射内芯 + 低温高 4s 吸收外壳），说明自反转产生的必要物理条件。
-5. **（连续谱计算题：双波长比测电子温度 $T_e$ ）** 在光学薄、且 $\bar{g}_{\mathrm{ff}} = \xi_{\mathrm{fb}}$ 的简化情形下，自由–自由与自由–束缚总连续谱中括号项 $[\bar{g}_{\mathrm{ff}} e^{-x} + \xi_{\mathrm{fb}}(1-e^{-x})]$ 会发生什么惊人的化简？由此回答：若 $\bar{g}_{\mathrm{ff}} \approx \xi_{\mathrm{fb}}$ 为常数，能否仅靠两个波长的总连续谱强度比准确反演 $T_e$ ？若改为纯自由–自由轫致辐射主导的长波/X 射线区（或已知精细 $\xi_{\mathrm{fb}}(\lambda)$ ），双波长比灵敏度又如何变化？
+5. **（连续谱计算题：双波长比测电子温度 $T_e$ ）** 在光学薄、且 $\bar{g} _ {\mathrm{ff}} = \xi_{\mathrm{fb}}$ 的简化情形下，自由–自由与自由–束缚总连续谱中括号项 $[\bar{g} _ {\mathrm{ff}} e^{-x} + \xi_{\mathrm{fb}}(1-e^{-x})]$ 会发生什么惊人的化简？由此回答：若 $\bar{g} _ {\mathrm{ff}} \approx \xi_{\mathrm{fb}}$ 为常数，能否仅靠两个波长的总连续谱强度比准确反演 $T_e$ ？若改为纯自由–自由轫致辐射主导的长波/X 射线区（或已知精细 $\xi_{\mathrm{fb}}(\lambda)$ ），双波长比灵敏度又如何变化？
 6. **（编程作业：检验反转粒子数保护与 $\tau$ 阻断契约）** 编写验证脚本调用 `src/arspectwin/spectra/self_absorption.py::compute_uniform_slab_self_absorption`，人为构造一组 $n_u / g_u > n_l / g_l$ 的反转布居输入，验证：(a) `inverted_line_count` 精确等于反转跃迁数；(b) 传给 `transfer` 的 `optical_depth` 处处非负；(c) 再尝试以 `TauSourceKind.DERIVED` 构造 `OpticalDepth` 并传入 `src/arspectwin/spectra/forward.py::forward_spectrum`，验证其被 `validate_optical_depth_binding` 阻断并抛出 `TauBlockedError`。
 
 ---

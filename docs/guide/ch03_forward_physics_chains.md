@@ -19,8 +19,8 @@ $$I_{ul} = \frac{N_u A_{ul} \Delta E_{ul}}{4\pi} \qquad [\mathrm{W\,m^{-2}\,sr^{
 $$I_\lambda(\lambda) = \sum_{u,l} I_{ul}\,\varphi_\lambda(\lambda - \lambda_{ul})$$
 
 ArSpecTwin 支持三种本征线型（位于 `src/arspectwin/spectra/lines.py`）：
-- **Gaussian**：标准差为 $\sigma$ ，半高全宽 $\mathrm{FWHM}_{\mathrm{G}} = 2\sqrt{2\ln 2}\,\sigma$ ；
-- **Lorentz**：半高半宽（HWHM）为 $\gamma$ ，半高全宽 $\mathrm{FWHM}_{\mathrm{L}} = 2\gamma$ ；
+- **Gaussian**：标准差为 $\sigma$ ，半高全宽 $\mathrm{FWHM} _ {\mathrm{G}} = 2\sqrt{2\ln 2}\,\sigma$ ；
+- **Lorentz**：半高半宽（HWHM）为 $\gamma$ ，半高全宽 $\mathrm{FWHM} _ {\mathrm{L}} = 2\gamma$ ；
 - **Voigt**：Gaussian 与 Lorentz 的精确卷积。
 
 ## 3.2 路径一：M1 窄波段玻尔兹曼模型（4p → 4s，12 线）

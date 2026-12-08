@@ -9,7 +9,7 @@ This comparison asks whether the preceding nearly unchanged normalized neutral p
 | zero_onset | 1.922020752×10¹⁶ | 1.922015758×10¹⁶ | 3.65256×10⁻⁶ | 0.0418475 |
 | clipped_table | 1.926143740×10¹⁶ | 1.926140145×10¹⁶ | 2.62142×10⁻⁶ | 0.0334980 |
 
-Pixel difference is $\|y_{new}-y_{base}\|_2/\|y_{base}\|_2$, over8192 expected-count pixels including dark counts. About4.18% and3.35% are not a single-line change, experimental error or general uncertainty bound. Ground population dominates the absolute neutral-fraction L2, so this value alone does not show whether excited states changed materially. The earlier near-invariance depends on the assumed return branches; this does not prove actual metastable wall production or self-consistent charge/energy balance.
+Pixel difference is $\|y_{new}-y_{base}\| _ 2/\|y_{base}\| _ 2$, over8192 expected-count pixels including dark counts. About4.18% and3.35% are not a single-line change, experimental error or general uncertainty bound. Ground population dominates the absolute neutral-fraction L2, so this value alone does not show whether excited states changed materially. The earlier near-invariance depends on the assumed return branches; this does not prove actual metastable wall production or self-consistent charge/energy balance.
 
 Project root, fresh output directory:
 

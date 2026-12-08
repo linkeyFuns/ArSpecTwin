@@ -25,7 +25,7 @@
 
 ### 1. 结构可辨识性（Structural Identifiability）
 
-假设我们拥有**完全无噪、连续无限采样、且物理与仪器正演模型精确无误**的理想观测 $\boldsymbol{\mu}(\boldsymbol{\theta}) = \mathcal{F}(\boldsymbol{\theta})$ 。如果对参数空间 $\Omega$ 内任意两个不同的参数向量 $\boldsymbol{\theta}_1 \neq \boldsymbol{\theta}_2$ ，都有
+假设我们拥有**完全无噪、连续无限采样、且物理与仪器正演模型精确无误**的理想观测 $\boldsymbol{\mu}(\boldsymbol{\theta}) = \mathcal{F}(\boldsymbol{\theta})$ 。如果对参数空间 $\Omega$ 内任意两个不同的参数向量 $\boldsymbol{\theta} _ 1 \neq \boldsymbol{\theta} _ 2$ ，都有
 
 $$
 \mathcal{F}(\boldsymbol{\theta}_1) \neq \mathcal{F}(\boldsymbol{\theta}_2)
@@ -77,7 +77,7 @@ $$
 \hat{J}_{pi} = \frac{\mu_p(\boldsymbol{\theta} + h_i \mathbf{e}_i) - \mu_p(\boldsymbol{\theta} - h_i \mathbf{e}_i)}{2 h_i}
 $$
 
-其中 $\mathbf{e}_i$ 为第 $i$ 个标准基向量。为什么不选计算量减半的一阶前向差分 $[\mu_p(\boldsymbol{\theta}+h_i\mathbf{e}_i) - \mu_p(\boldsymbol{\theta})]/h_i$ ？为什么步长 $h_i$ 既不能太大也不能太小？我们对 $\mu_p(\boldsymbol{\theta} \pm h_i \mathbf{e}_i)$ 做三阶泰勒展开并相减：
+其中 $\mathbf{e} _ i$ 为第 $i$ 个标准基向量。为什么不选计算量减半的一阶前向差分 $[\mu_p(\boldsymbol{\theta}+h_i\mathbf{e} _ i) - \mu_p(\boldsymbol{\theta})]/h_i$ ？为什么步长 $h_i$ 既不能太大也不能太小？我们对 $\mu_p(\boldsymbol{\theta} \pm h_i \mathbf{e} _ i)$ 做三阶泰勒展开并相减：
 
 $$
 \mu_p(\boldsymbol{\theta} + h_i \mathbf{e}_i) - \mu_p(\boldsymbol{\theta} - h_i \mathbf{e}_i) = 2 h_i \frac{\partial \mu_p}{\partial \theta_i} + \frac{1}{3} h_i^3 \frac{\partial^3 \mu_p}{\partial \theta_i^3} + O(h_i^5)
@@ -89,7 +89,7 @@ $$
 E_{\mathrm{trunc}}(h_i) \approx \frac{1}{6}\left|\frac{\partial^3 \mu_p}{\partial \theta_i^3}\right| h_i^2
 $$
 
-然而，在 IEEE 754 双精度浮点数（`float64`，机器精度 $\epsilon_{\mathrm{mach}} = 2^{-52} \approx 2.22 \times 10^{-16}$ ）运算中，每一次正演求值 $\tilde{\mu}_p$ 都伴随绝对量级约为 $\epsilon_{\mathrm{mach}} |\mu_p|$ 的舍入噪声。当 $h_i$ 过小时，分子发生严重的大数相减有效数字抵消（Catastrophic Cancellation），除以极小的 $2h_i$ 后产生**浮点舍入误差（Round-off Error）**：
+然而，在 IEEE 754 双精度浮点数（`float64`，机器精度 $\epsilon_{\mathrm{mach}} = 2^{-52} \approx 2.22 \times 10^{-16}$ ）运算中，每一次正演求值 $\tilde{\mu} _ p$ 都伴随绝对量级约为 $\epsilon_{\mathrm{mach}} |\mu_p|$ 的舍入噪声。当 $h_i$ 过小时，分子发生严重的大数相减有效数字抵消（Catastrophic Cancellation），除以极小的 $2h_i$ 后产生**浮点舍入误差（Round-off Error）**：
 
 $$
 E_{\mathrm{round}}(h_i) \approx \frac{\epsilon_{\mathrm{mach}}\,|\mu_p|}{h_i}
@@ -126,7 +126,7 @@ $$
 
 - **公式来源**：`src/arspectwin/identifiability/local.py::standardized_sensitivity`（第 72–88 行）；
 - **SI 单位**： $\theta_{i,\mathrm{scale}} > 0$ 与 $\theta_i$ 同量纲， $\sigma_p > 0$ （`observation_scales`）与 $\mu_p$ 同量纲，故 $S_{pi}$ 严格**无量纲**；
-- **物理与统计直观**： $|S_{pi}|$ 表示“当第 $i$ 个参数变动一个特征尺度 $\theta_{i,\mathrm{scale}}$ 时，在第 $p$ 个像元上引起的期望计数变化相当于该像元噪声标准差 $\sigma_p$ 的多少倍”。显然，若某列所有元素都远小于 $1$ （ $\|S_{:,i}\|_2 \ll 1$ ），说明即使参数大幅波动一个特征尺度，所产生的光谱信号仍完全淹没在随机噪声之下。
+- **物理与统计直观**： $|S_{pi}|$ 表示“当第 $i$ 个参数变动一个特征尺度 $\theta_{i,\mathrm{scale}}$ 时，在第 $p$ 个像元上引起的期望计数变化相当于该像元噪声标准差 $\sigma_p$ 的多少倍”。显然，若某列所有元素都远小于 $1$ （ $\|S_{:,i}\| _ 2 \ll 1$ ），说明即使参数大幅波动一个特征尺度，所产生的光谱信号仍完全淹没在随机噪声之下。
 
 在后续计算 Fisher 信息矩阵时，我们特别使用**行噪声加权 Jacobian（Noise-Weighted Jacobian）** $\tilde{J}$ ：
 
@@ -148,27 +148,27 @@ $$
 
 - **公式来源**：Golub & Van Loan, *Matrix Computations*；源码见 `src/arspectwin/identifiability/local.py::svd_diagnostics`（第 91–117 行，调用 `np.linalg.svd(matrix, full_matrices=False)`）；
 - **矩阵结构与性质**：
-  - $U = [\mathbf{u}_1, \dots, \mathbf{u}_m] \in \mathbb{R}^{N \times m}$ 列正交（ $U^\mathrm{T} U = I_m$ ），每一列 $\mathbf{u}_k$ 代表数据空间（像元波长轴）上的单位正交光谱响应模态；
+  - $U = [\mathbf{u} _ 1, \dots, \mathbf{u} _ m] \in \mathbb{R}^{N \times m}$ 列正交（ $U^\mathrm{T} U = I_m$ ），每一列 $\mathbf{u} _ k$ 代表数据空间（像元波长轴）上的单位正交光谱响应模态；
   - $\Sigma = \mathrm{diag}(s_1, s_2, \dots, s_m)$ 为非负降序奇异值对角阵， $s_1 \ge s_2 \ge \dots \ge s_m \ge 0$ ；
-  - $V = [\mathbf{v}_1, \dots, \mathbf{v}_m] \in \mathbb{R}^{m \times m}$ 为正交矩阵（ $V^\mathrm{T} V = V V^\mathrm{T} = I_m$ ），在 NumPy 返回值 `right = V.T`（即 `SvdDiagnostics.right_singular_vectors`）中，**第 $k$ 行 `right[k, :]`** 即为第 $k$ 个单位右奇异向量 $\mathbf{v}_k^\mathrm{T}$ 。
+  - $V = [\mathbf{v} _ 1, \dots, \mathbf{v} _ m] \in \mathbb{R}^{m \times m}$ 为正交矩阵（ $V^\mathrm{T} V = V V^\mathrm{T} = I_m$ ），在 NumPy 返回值 `right = V.T`（即 `SvdDiagnostics.right_singular_vectors`）中，**第 $k$ 行 `right[k, :]`** 即为第 $k$ 个单位右奇异向量 $\mathbf{v} _ k^\mathrm{T}$ 。
 
 ### 12.3.1 右奇异向量如何直接揭示参数补偿？
 
-考虑在参考点 $\boldsymbol{\theta}^\star$ 处沿任意单位方向 $\mathbf{d} \in \mathbb{R}^m$ （ $\|\mathbf{d}\|_2 = 1$ ）施加微小参数扰动 $\Delta \boldsymbol{\theta} = \delta\,\mathbf{d}$ 。在一阶线性化近似下，观测数据空间中的加权卡方增量（信噪比平方增量）为：
+考虑在参考点 $\boldsymbol{\theta}^\star$ 处沿任意单位方向 $\mathbf{d} \in \mathbb{R}^m$ （ $\|\mathbf{d}\| _ 2 = 1$ ）施加微小参数扰动 $\Delta \boldsymbol{\theta} = \delta\,\mathbf{d}$ 。在一阶线性化近似下，观测数据空间中的加权卡方增量（信噪比平方增量）为：
 
 $$
 \Delta \chi^2(\Delta \boldsymbol{\theta}) \approx \left\|\tilde{J}\Delta \boldsymbol{\theta}\right\|_2^2 = \delta^2 \left\|U \Sigma V^\mathrm{T} \mathbf{d}\right\|_2^2 = \delta^2 \sum_{k=1}^{m} s_k^2 \left(\mathbf{v}_k^\mathrm{T} \mathbf{d}\right)^2
 $$
 
-若恰好取 $\mathbf{d} = \mathbf{v}_k$ （第 $k$ 个右奇异方向），正交性立即给出极其简洁的几何恒等式：
+若恰好取 $\mathbf{d} = \mathbf{v} _ k$ （第 $k$ 个右奇异方向），正交性立即给出极其简洁的几何恒等式：
 
 $$
 \Delta \chi^2(\delta\,\mathbf{v}_k) \approx s_k^2 \delta^2
 $$
 
 这揭示了奇异值谱与右奇异向量的深刻物理图景：
-- **强方向（Stiff Directions，大奇异值 $s_1, s_2$ ）**：即使 $\delta$ 极小， $\Delta \chi^2 = s_k^2 \delta^2$ 也会急剧飙升。对应的 $\mathbf{v}_1, \mathbf{v}_2$ 通常是那些显著改变全谱总计数幅值或主谱线峰值的参数组合，被观测数据死死锁住；
-- **弱方向（Sloppy Directions，末位极小奇异值 $s_m$ ）**：即使沿着 $\mathbf{v}_m$ 做大幅度参数联合移动， $\Delta \chi^2 = s_m^2 \delta^2$ 依然微乎其微，完全淹没在 $\Delta \chi^2 \sim 1$ 的统计涨落之内！查看向量 $\mathbf{v}_m$ 中绝对值显著非零的分量及其正负号，就能直接读出**参数补偿的精确配方**。
+- **强方向（Stiff Directions，大奇异值 $s_1, s_2$ ）**：即使 $\delta$ 极小， $\Delta \chi^2 = s_k^2 \delta^2$ 也会急剧飙升。对应的 $\mathbf{v} _ 1, \mathbf{v} _ 2$ 通常是那些显著改变全谱总计数幅值或主谱线峰值的参数组合，被观测数据死死锁住；
+- **弱方向（Sloppy Directions，末位极小奇异值 $s_m$ ）**：即使沿着 $\mathbf{v} _ m$ 做大幅度参数联合移动， $\Delta \chi^2 = s_m^2 \delta^2$ 依然微乎其微，完全淹没在 $\Delta \chi^2 \sim 1$ 的统计涨落之内！查看向量 $\mathbf{v} _ m$ 中绝对值显著非零的分量及其正负号，就能直接读出**参数补偿的精确配方**。
 
 以 ArSpecTwin 的六参数 M1 模型为例（参见 `src/arspectwin/identifiability/m1_response_background_directions.py` 中的局部切空间方向余弦诊断）：
 1. 在 $650\text{–}950\,\mathrm{nm}$ 波段中，若将 $\ln T_{\mathrm{exc}}$ 调高（短波/高 $E_u$ 谱线相对增强）的同时将 $s_R$ 调正（长波端相对响应抬高、短波端相对响应压低），两者的斜率效应在谱线相对比值上近乎抵消；再配合微调 $\ln N_{\mathrm{tot}}$ 补平整体幅度，三者共同构成典型的低奇异值补偿模态；
@@ -199,7 +199,7 @@ SVD 给出了切空间的几何形态，而要进一步回答实验物理学家�
 
 ### 12.4.1 从似然函数到 FIM、协方差与相关矩阵的严格推导
 
-延续 11.4.1 节的独立高斯（或大计数泊松高斯近似）计数似然模型，记 $\ell(\boldsymbol{\theta}) = \ln p(\mathbf{y}_{\mathcal{M}} \mid \boldsymbol{\theta}) = -\frac{1}{2}\sum_{p \in \mathcal{M}} \ln(2\pi\sigma_p^2) - \frac{1}{2}\sum_{p \in \mathcal{M}} \left(\frac{y_p - \mu_p(\boldsymbol{\theta})}{\sigma_p}\right)^2$ 。假设方差 $\sigma_p^2$ 为常数权重，对参数求一阶与二阶偏导：
+延续 11.4.1 节的独立高斯（或大计数泊松高斯近似）计数似然模型，记 $\ell(\boldsymbol{\theta}) = \ln p(\mathbf{y} _ {\mathcal{M}} \mid \boldsymbol{\theta}) = -\frac{1}{2}\sum_{p \in \mathcal{M}} \ln(2\pi\sigma_p^2) - \frac{1}{2}\sum_{p \in \mathcal{M}} \left(\frac{y_p - \mu_p(\boldsymbol{\theta})}{\sigma_p}\right)^2$ 。假设方差 $\sigma_p^2$ 为常数权重，对参数求一阶与二阶偏导：
 
 $$
 \frac{\partial \ell}{\partial \theta_i} = \sum_{p \in \mathcal{M}} \frac{y_p - \mu_p(\boldsymbol{\theta})}{\sigma_p^2} \frac{\partial \mu_p}{\partial \theta_i}
@@ -225,7 +225,7 @@ $$
 - **SI 单位**： $F_{ij}$ 单位为 $[\theta_i]^{-1}[\theta_j]^{-1}$ （对数参数空间中无量纲）；
 - **适用条件与近似假设**：噪声独立且近似正态分布，方差 $\sigma_p^2$ 已知（或忽略泊松方差对 $\boldsymbol{\theta}$ 的弱依赖项 $\frac{1}{2}\sum_p \frac{1}{\sigma_p^4}\frac{\partial \sigma_p^2}{\partial \theta_i}\frac{\partial \sigma_p^2}{\partial \theta_j}$ ，在大计数区该项相对主项小一个量级 $\sim O(1/\mu_p)$ ）；模型无结构失配；局部线性化在误差椭球尺度内成立。
 
-**Cramér–Rao 下界（CRLB）定理**指出：在正则条件下，任何无偏估计量 $\hat{\boldsymbol{\theta}}$ 的协方差矩阵满足半正定矩阵不等式 $\mathrm{Cov}(\hat{\boldsymbol{\theta}}) \succeq F^{-1}$ ，即对于每个分量 $i$ ，估计方差不可能低于 $(F^{-1})_{ii}$ 。当 $F$ 满秩（ $r_{\mathrm{num}} = m$ ）时，最大似然 / WLS 估计的局部渐近协方差矩阵直接通过 SVD 谱分解求得：
+**Cramér–Rao 下界（CRLB）定理**指出：在正则条件下，任何无偏估计量 $\hat{\boldsymbol{\theta}}$ 的协方差矩阵满足半正定矩阵不等式 $\mathrm{Cov}(\hat{\boldsymbol{\theta}}) \succeq F^{-1}$ ，即对于每个分量 $i$ ，估计方差不可能低于 $(F^{-1}) _ {ii}$ 。当 $F$ 满秩（ $r_{\mathrm{num}} = m$ ）时，最大似然 / WLS 估计的局部渐近协方差矩阵直接通过 SVD 谱分解求得：
 
 $$
 \mathrm{Cov}(\hat{\boldsymbol{\theta}}) = F^{-1} = V \Sigma^{-2} V^\mathrm{T} = \sum_{k=1}^{m} \frac{1}{s_k^2} \mathbf{v}_k \mathbf{v}_k^\mathrm{T}
@@ -236,18 +236,24 @@ $$
 由满秩协方差矩阵 $C = \mathrm{Cov}(\hat{\boldsymbol{\theta}})$ 立即派生两个最核心的诊断量：
 
 1. **边缘标准差（Marginal Standard Deviation）**：
-   $$
+
+   ```math
    \sigma_i = \sqrt{C_{ii}} = \sqrt{\sum_{k=1}^{m} \frac{v_{ik}^2}{s_k^2}}
-   $$
+   ```
+
    注意对数空间中的优美解释：当 $\theta_0 = \ln T_{\mathrm{exc}}$ 时，由一阶误差传递 $\sigma(\ln T_{\mathrm{exc}}) \approx \sigma(T_{\mathrm{exc}}) / T_{\mathrm{exc}}$ ，因此 `sigma_ln_T_exc` 直接给出激发温度的**渐近相对标准差下界**！例如在 `backend/m1_recovery_sim.py` 第 429–455 行中，工作台设置了一项模拟设计辅助提示规则（满秩、`sigma_ln_T_exc <= 0.1` 即局部相对下界不超过 $10\%$ 、内点解且拟合成功），并明确注明：*“advisory only for simulation design, not an experimental gate”*（仅作模拟实验设计参考，绝非真实实验验收门禁）。
 2. **参数相关矩阵（Parameter Correlation Matrix）**：
-   $$
+
+   ```math
    R_{ij} = \frac{C_{ij}}{\sigma_i \sigma_j} \in [-1, 1]
-   $$
-   当 $|R_{ij}|$ 趋近于 $1$ （例如 $|R_{ij}| > 0.9$ ）时，说明参数 $\theta_i$ 与 $\theta_j$ 在二维边缘投影上形成极度拉长且倾斜的**置信椭圆（Confidence Ellipse）**。此时，如果只固定其他参数单独估计 $\theta_i$ ，其**条件标准差** $\sigma_{i,\mathrm{cond}} = 1/\sqrt{F_{ii}}$ 可能显得非常小；但一旦放开所有参数联合拟合，真实**边缘标准差** $\sigma_i = \sqrt{(F^{-1})_{ii}}$ 会按**方差膨胀因子（Variance Inflation Factor, VIF）**急剧放大：
-   $$
+   ```
+
+   当 $|R_{ij}|$ 趋近于 $1$ （例如 $|R_{ij}| > 0.9$ ）时，说明参数 $\theta_i$ 与 $\theta_j$ 在二维边缘投影上形成极度拉长且倾斜的**置信椭圆（Confidence Ellipse）**。此时，如果只固定其他参数单独估计 $\theta_i$ ，其**条件标准差** $\sigma_{i,\mathrm{cond}} = 1/\sqrt{F_{ii}}$ 可能显得非常小；但一旦放开所有参数联合拟合，真实**边缘标准差** $\sigma_i = \sqrt{(F^{-1}) _ {ii}}$ 会按**方差膨胀因子（Variance Inflation Factor, VIF）**急剧放大：
+
+   ```math
    \mathrm{VIF}_i = \frac{\sigma_i^2}{\sigma_{i,\mathrm{cond}}^2} = F_{ii}(F^{-1})_{ii} \ge 1
-   $$
+   ```
+
    从公式 $\sigma_i^2 = \sum_k v_{ik}^2 / s_k^2$ 也能一眼看出：只要参数 $i$ 在某个极小奇异值 $s_m$ 的弱方向上存在非零投影（ $v_{im} \neq 0$ ）， $1/s_m^2$ 就会像放大器一样引爆 $\sigma_i$ ！
 
 ### 12.4.2 关键工程克制：为什么秩亏时必须返回 `covariance=None` 而拒绝伪逆？
@@ -276,7 +282,7 @@ $$
 F^+ = \sum_{k=1}^{r} \frac{1}{s_k^2} \mathbf{v}_k \mathbf{v}_k^\mathrm{T} + \sum_{k=r+1}^{m} 0 \cdot \mathbf{v}_k \mathbf{v}_k^\mathrm{T}
 $$
 
-看到了吗？在零空间（不可辨识方向 $\mathbf{v}_{r+1}, \dots, \mathbf{v}_m$ ）上，真实的统计方差应当是**正无穷大**（ $1/0^2 = +\infty$ ，数据对该方向一无所知），而 Moore–Penrose 伪逆却把 $1/0^2$ 人为硬生生替换成了 **$0$**！结果就是：一个**完全不可辨识**的参数（例如从未影响观测光谱的孤立参数，或严格共线的参数组合），用 `pinv` 算出来的标准差竟然会变成 **$0$ 或一个极小的有限数**，向研究者发出“该参数测得极其精确”的完全相反的伪结论！
+看到了吗？在零空间（不可辨识方向 $\mathbf{v} _ {r+1}, \dots, \mathbf{v} _ m$ ）上，真实的统计方差应当是**正无穷大**（ $1/0^2 = +\infty$ ，数据对该方向一无所知），而 Moore–Penrose 伪逆却把 $1/0^2$ 人为硬生生替换成了 **$0$**！结果就是：一个**完全不可辨识**的参数（例如从未影响观测光谱的孤立参数，或严格共线的参数组合），用 `pinv` 算出来的标准差竟然会变成 **$0$ 或一个极小的有限数**，向研究者发出“该参数测得极其精确”的完全相反的伪结论！
 
 因此，`fisher_diagnostics` 坚守铁律：只要 `svd.numerical_rank < parameter_count`，就只返回原始 `information_matrix`、完整的 `singular_values`、`numerical_rank` 与 `condition_number = inf` 供用户排查秩亏根源，而将 `covariance`、`parameter_standard_deviations` 与 `correlation_matrix` 统统显式置为 `None`，绝不制造虚假的有限误差棒。
 
@@ -295,7 +301,7 @@ $$
 
 ### 12.5.1 有限振幅剖面似然：`profile_wls`
 
-为了跨越局部线性化局限，`src/arspectwin/identifiability/profile.py::profile_wls` 实现了经典的**剖面加权最小二乘 / 剖面似然（Profile Likelihood）**算法。其核心思想非常朴素却极为强大：要评估第 $k$ 个目标参数 $\theta_k$ 的真实可辨识性与非线性置信区间，就在一维预设网格 $\{g_1, g_2, \dots, g_L\}$ 上依次**锁死** $\theta_k = g_\ell$ ，然后让其余全部 $m-1$ 个参数 $\boldsymbol{\theta}_{-k}$ 在箱式约束 $\mathcal{B}_{-k}$ 内充分自由重新优化，以尽可能“补偿”锁定 $\theta_k$ 所造成的偏差：
+为了跨越局部线性化局限，`src/arspectwin/identifiability/profile.py::profile_wls` 实现了经典的**剖面加权最小二乘 / 剖面似然（Profile Likelihood）**算法。其核心思想非常朴素却极为强大：要评估第 $k$ 个目标参数 $\theta_k$ 的真实可辨识性与非线性置信区间，就在一维预设网格 $\{g_1, g_2, \dots, g_L\}$ 上依次**锁死** $\theta_k = g_\ell$ ，然后让其余全部 $m-1$ 个参数 $\boldsymbol{\theta} _ {-k}$ 在箱式约束 $\mathcal{B} _ {-k}$ 内充分自由重新优化，以尽可能“补偿”锁定 $\theta_k$ 所造成的偏差：
 
 $$
 \chi^2_{\mathrm{prof}}(g_\ell) = \min_{\boldsymbol{\theta}_{-k} \in \mathcal{B}_{-k}} \; \chi^2\!\left(\theta_k = g_\ell,\; \boldsymbol{\theta}_{-k}\right)
@@ -317,33 +323,36 @@ $$
 
 从 M1 玻尔兹曼基准模型迈向更贴近真实低温氩非平衡等离子体的 M2 约化碰撞–辐射（CR）模型（15 态 139 过程）时，可辨识性诊断展现出丰富的等离子体物理内涵。根据仓库里程碑文档 `docs/project_status.zh.md` §3 记录的五温度库研究（ $T_{\mathrm{e}} \in \{1, 2, 3, 4, 5\}\,\mathrm{eV}$ ，跨电子密度与共振逃逸因子共 1080 组线积分条件）：
 
-- **10 线联合观测显著优于经典 2 线比值法**：传统低温氩诊断常依赖少数两三条谱线（如 $750.4\,\mathrm{nm}$ 与 $811.5\,\mathrm{nm}$ 的比值）推算电子温度。但在 1080 组跨 $n_{\mathrm{e}}$ 与逃逸因子 $(\beta_{1\mathrm{s}_4}, \beta_{1\mathrm{s}_2})$ 的有限库混淆测试中，仅用 2 条谱线极易在相邻温度节点间发生跨条件混淆（因为不同 $n_{\mathrm{e}}$ 或 $\beta$ 会显著改变经由 $4\mathrm{s}$ 亚稳态逐级激发的 $811.5\,\mathrm{nm}$ 线强，从而伪装成 $T_{\mathrm{e}}$ 变化）；而联合使用 10 条涵盖不同上能级激发路径（直激主导 vs. 逐级主导）的谱线后，相邻温度节点的区分能力明显提升；
+- **10 线联合观测显著优于经典 2 线比值法**：传统低温氩诊断常依赖少数两三条谱线（如 $750.4\,\mathrm{nm}$ 与 $811.5\,\mathrm{nm}$ 的比值）推算电子温度。但在 1080 组跨 $n_{\mathrm{e}}$ 与逃逸因子 $(\beta_{1\mathrm{s} _ 4}, \beta_{1\mathrm{s} _ 2})$ 的有限库混淆测试中，仅用 2 条谱线极易在相邻温度节点间发生跨条件混淆（因为不同 $n_{\mathrm{e}}$ 或 $\beta$ 会显著改变经由 $4\mathrm{s}$ 亚稳态逐级激发的 $811.5\,\mathrm{nm}$ 线强，从而伪装成 $T_{\mathrm{e}}$ 变化）；而联合使用 10 条涵盖不同上能级激发路径（直激主导 vs. 逐级主导）的谱线后，相邻温度节点的区分能力明显提升；
 - **固定 $\beta$ 对照与科学诚实边界**：项目还开展了复用 8 组观测的 $\beta$ 已知 vs. $\beta$ 自由对照实验，结果显示“理想已知逃逸因子 $\beta$ ”可以大幅改善电子密度 $n_{\mathrm{e}}$ 的剖面区分度。但文档明确划出两条认识论红线：(1) **绝不能把已知真值 $\beta$ 条件下的受控对照当成盲反演成绩**；(2) **有限离散库上的模板排序命中（包括既有 $5\% / 10\%$ 模板规则）绝不证明连续温度测量精度**。
 
 ### 12.5.3 真实物理案例二：留出真值 $T_{\mathrm{e}} = 2.5\,\mathrm{eV}$ 的“亮度补偿翻转”
 
 为什么“光谱的绝对亮度信息”与“光谱的相对谱形信息”对温度反演可能给出完全相反的指引？ArSpecTwin 在 2026-10-26 完成的非整数温度留出比较实验（详载于 `docs/m2/m2_te2p5_holdout.zh.md`，纯函数实现于 `src/arspectwin/identifiability/deterministic_spectrum_distance.py`）提供了一个教科书级的定量范例。
 
-**实验设定**：固定电子密度 $n_{\mathrm{e}} = 10^{16}\,\mathrm{m}^{-3}$ 、共振逃逸因子 $\beta_{1\mathrm{s}_4} = 0.01, \beta_{1\mathrm{s}_2} = 0.1$ ，仪器采用空气波长 $650\text{–}1100\,\mathrm{nm}$ 、 $8192$ 像素、曝光 $0.1\,\mathrm{s}$ 、已知暗计数 $d = 0.2\,\mathrm{counts/s} \times 0.1\,\mathrm{s} = 0.02\,\mathrm{counts/pixel}$ 。用直接正演（而非插值！）生成不在旧五节点库中的留出真值查询谱 $T_{\mathrm{e}} = 2.5\,\mathrm{eV}$ ，在两种截面近阈值起始政策（`zero_onset` 与 `clipped_table`）下分别与五节点候选库 $\{1, 2, 3, 4, 5\}\,\mathrm{eV}$ 比对。
+**实验设定**：固定电子密度 $n_{\mathrm{e}} = 10^{16}\,\mathrm{m}^{-3}$ 、共振逃逸因子 $\beta_{1\mathrm{s} _ 4} = 0.01, \beta_{1\mathrm{s} _ 2} = 0.1$ ，仪器采用空气波长 $650\text{–}1100\,\mathrm{nm}$ 、 $8192$ 像素、曝光 $0.1\,\mathrm{s}$ 、已知暗计数 $d = 0.2\,\mathrm{counts/s} \times 0.1\,\mathrm{s} = 0.02\,\mathrm{counts/pixel}$ 。用直接正演（而非插值！）生成不在旧五节点库中的留出真值查询谱 $T_{\mathrm{e}} = 2.5\,\mathrm{eV}$ ，在两种截面近阈值起始政策（`zero_onset` 与 `clipped_table`）下分别与五节点候选库 $\{1, 2, 3, 4, 5\}\,\mathrm{eV}$ 比对。
 
 设去暗计数后的查询信号为 $\mathbf{y} = \mathbf{q} - d$ ，候选信号为 $\mathbf{x} = \mathbf{c} - d$ （支线辐亮度域 $d = 0$ ）。`deterministic_spectrum_distance.py::compare_saved_spectra` 定义了两种严格无权重、解析闭式的确定性距离：
 
 1. **固定亮度平方和与相对 $L_2$ 距离**（同时利用幅度与谱形信息）：
-   $$
+
+   ```math
    \mathrm{SSE}_{\mathrm{fixed}} = \sum_i (y_i - x_i)^2, \qquad d_{\mathrm{fixed}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{fixed}}}{\sum_i y_i^2}}
-   $$
+   ```
+
 2. **亮度补偿（剖析整体幅度）后的平方和与相对 $L_2$ 距离**（仅比较归一化谱形信息）：
-   求最优非负标量缩放因子 $a$ 极小化 $\|\mathbf{y} - a\mathbf{x}\|_2^2$ ，求导立得唯一闭式解析解：
-   $$
+   求最优非负标量缩放因子 $a$ 极小化 $\|\mathbf{y} - a\mathbf{x}\| _ 2^2$ ，求导立得唯一闭式解析解：
+
+   ```math
    a = \max\!\left(0,\; \frac{\mathbf{x}^\mathrm{T}\mathbf{y}}{\mathbf{x}^\mathrm{T}\mathbf{x}}\right), \qquad \mathrm{SSE}_{\mathrm{profiled}} = \sum_i (y_i - a x_i)^2, \qquad d_{\mathrm{profiled}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{profiled}}}{\sum_i y_i^2}}
-   $$
+   ```
 
 - **公式来源**：`src/arspectwin/identifiability/deterministic_spectrum_distance.py::compare_saved_spectra`；
-- **关键仪器细节**：像素预测重建为 $d + a(\mathbf{c} - d)$ ——**已知暗计数 $d$ 绝不乘以亮度缩放因子 $a$**！同时，两种模式的归一化分母均统一固定为查询信号能量 $\|\mathbf{y}\|_2^2$ （绝不按候选强度改分母），且明确拒绝零信号、负信号及非有限输入。
+- **关键仪器细节**：像素预测重建为 $d + a(\mathbf{c} - d)$ ——**已知暗计数 $d$ 绝不乘以亮度缩放因子 $a$**！同时，两种模式的归一化分母均统一固定为查询信号能量 $\|\mathbf{y}\| _ 2^2$ （绝不按候选强度改分母），且明确拒绝零信号、负信号及非有限输入。
 
 实际计算结果揭示了一个令人拍案叫绝的**排序翻转现象**（数值取自 `docs/m2/m2_te2p5_holdout.zh.md` 已独立核验的真实保存产物）：
 
-| 截面阈值政策 | 固定亮度首位节点 | 固定亮度像素相对 $L_2$ | 亮度补偿首位节点 | 最优亮度缩放因子 $a$ | 补偿后首位相对 $L_2$ | 补偿后次席 ($2\,\mathrm{eV}$) 相对 $L_2$ |
+| 截面阈值政策 | 固定亮度首位节点 | 固定亮度像素相对 $L_2$ | 亮度补偿首位节点 | 最优亮度缩放因子 $a$ | 补偿后首位相对 $L_2$ | 补偿后次席 ( $2\,\mathrm{eV}$ ) 相对 $L_2$ |
 |---|---:|---:|---:|---:|---:|---:|
 | `zero_onset` | **$2\,\mathrm{eV}$** | $0.775436$ | **$3\,\mathrm{eV}$** | $0.351581$ | $0.079840$ | $0.085204$ |
 | `clipped_table` | **$2\,\mathrm{eV}$** | $0.773789$ | **$3\,\mathrm{eV}$** | $0.353369$ | $0.088336$ | $0.092565$ |
@@ -373,7 +382,7 @@ $$
 2. **互斥波段窗口像素聚合**（`partition_wavelength_bands`，第 60–92 行）：
    给定严格单调递增的波段边界数组 `edges_nm`，通过 `np.searchsorted(edges, axis, side="right") - 1` 与末尾截断将每一个像素中心唯一、不重不漏地划归左闭右开区间 $[e_b, e_{b+1})$ （最后一个窗口闭区间包含右端点），再用 `np.bincount` 对 $r_p^2$ 精确加权求和。函数注释同样展现了极高的科学清醒：*“This is a disjoint detector-coordinate accounting, not a physical assignment to individual transitions.”*——波段像素归账仅是探测器坐标的严格会计划分，不等同于自动解卷积后的单跃迁物理归属。
 
-将这一归账链条接入 ArSpecTwin 保存的机制诊断平台（参见 `docs/m2/m2_mechanism_platform.zh.md` 与 `docs/m2/m2_751_donor_budget.zh.md`，固定 $n_{\mathrm{e}} = 10^{16}\,\mathrm{m}^{-3}, \beta_{1\mathrm{s}_4}=0.01, \beta_{1\mathrm{s}_2}=0.1$ ，候选 $2.25/2.5/2.75\,\mathrm{eV}$ ），整条从宏观像元到微观碰撞的因果追溯链路豁然开朗：
+将这一归账链条接入 ArSpecTwin 保存的机制诊断平台（参见 `docs/m2/m2_mechanism_platform.zh.md` 与 `docs/m2/m2_751_donor_budget.zh.md`，固定 $n_{\mathrm{e}} = 10^{16}\,\mathrm{m}^{-3}, \beta_{1\mathrm{s} _ 4}=0.01, \beta_{1\mathrm{s} _ 2}=0.1$ ，候选 $2.25/2.5/2.75\,\mathrm{eV}$ ），整条从宏观像元到微观碰撞的因果追溯链路豁然开朗：
 
 ```mermaid
 flowchart LR
@@ -400,7 +409,7 @@ flowchart LR
 ### 实验内容与观察引导
 
 1. **中心差分步长敏感性验证**：调用 `finite_difference_jacobian` 在不同相对步长（如 $10^{-2}, 10^{-5}, 10^{-9}, 10^{-13}$ ）下计算 M1 计数域正演的 Jacobian，观察步长过大时的截断误差偏移与步长过小时的浮点舍入崩溃，亲眼印证 $h^\star \sim \epsilon_{\mathrm{mach}}^{1/3}$ 最优区间；
-2. **SVD 奇异值谱与补偿弱方向解剖**：对固定线宽（2 参数）、自由线宽（3 参数）及含响应倾斜/连续谱斜率的联合模型调用 `svd_diagnostics` 与 `fisher_diagnostics`，打印奇异值、条件数、末位右奇异向量 $\mathbf{v}_m$ 以及完整相关矩阵 $R$ ，识别哪几个参数联手形成最强补偿通道；
+2. **SVD 奇异值谱与补偿弱方向解剖**：对固定线宽（2 参数）、自由线宽（3 参数）及含响应倾斜/连续谱斜率的联合模型调用 `svd_diagnostics` 与 `fisher_diagnostics`，打印奇异值、条件数、末位右奇异向量 $\mathbf{v} _ m$ 以及完整相关矩阵 $R$ ，识别哪几个参数联手形成最强补偿通道；
 3. **秩亏防伪逆测试**：构造一个存在严格结构简并的人工正演模型（例如令观测谱仅依赖于两个参数的乘积或之和），调用 `fisher_diagnostics` 验证其返回 `numerical_rank < parameter_count`、`condition_number = inf` 且 `covariance is None`，对比若错误使用 `np.linalg.pinv` 会给出怎样的虚假有限标准差；
 4. **单参数剖面似然与亮度投影对比**：运行 `profile_wls` 沿 $\ln T_{\mathrm{exc}}$ 扫描 $\Delta \chi^2_{\mathrm{prof}}$ 曲线并与 Fisher 局部抛物线 $\Delta \chi^2_{\mathrm{FIM}} = (\Delta \theta_k / \sigma_k)^2$ 叠加对比，直观检验局部二次近似在多大偏离范围内依然可信。
 
@@ -411,19 +420,25 @@ flowchart LR
 1. **概念辨析（结构 vs. 实践可辨识性）**：给出低温氩 OES 诊断中各两个“结构不可辨识”与“实践不可辨识”的具体物理例子。对于你列举的实践不可辨识例子，提出切实可行的实验改进方案（例如更换光栅分辨率、扩展观测波段、增加标定灯或改变曝光策略），并说明其如何改变噪声加权 Jacobian 的奇异值谱。
 2. **数值分析推导（中心差分最优步长）**：设光滑函数 $f(\theta)$ 的三阶导数满足 $|f'''(\theta)| \sim M$ ，浮点求值误差上界为 $\delta_f = \epsilon_{\mathrm{mach}}|f(\theta)|$ 。试严格推导中心差分近似 $\hat{f}'(\theta) = [f(\theta+h)-f(\theta-h)]/(2h)$ 的总误差上界 $E(h)$ ，求使 $E(h)$ 最小的精确最优步长 $h^\star$ 及其对应的最小可达导数误差量级 $E(h^\star)$ ，并与一阶前向差分的最优步长 $h_{\mathrm{fwd}}^\star \sim \epsilon_{\mathrm{mach}}^{1/2}$ 及精度量级作定量比较。
 3. **线性代数与统计推导（方差膨胀因子与置信椭圆）**：对于二维满秩 Fisher 信息矩阵
-   $$
+
+   ```math
    F = \begin{pmatrix} F_{11} & F_{12} \\ F_{12} & F_{22} \end{pmatrix}
-   $$
+   ```
+
    显式求出逆矩阵 $C = F^{-1}$ 、边缘标准差 $\sigma_1, \sigma_2$ 以及相关系数 $R_{12}$ 。证明方差膨胀因子满足
-   $$
+
+   ```math
    \mathrm{VIF}_1 = \mathrm{VIF}_2 = \frac{1}{1 - R_{12}^2}
-   $$
+   ```
+
    计算当参数相关系数 $|R_{12}| = 0.99$ 时，联合反演的边缘标准差相比固定另一参数时的条件标准差膨胀了多少倍？若要通过增加曝光时间（假设散粒噪声主导，所有像元 $\sigma_p \propto t_{\mathrm{exp}}^{1/2}$ 而信号 $\mu_p \propto t_{\mathrm{exp}}$ ）把联合误差压回未相关时的水平，曝光时间需要延长多少倍？
-4. **反例构造（Moore–Penrose 伪逆的误导性）**：考虑双参数模型 $\mu_p(\theta_1, \theta_2) = (\theta_1 + \theta_2) \phi_p$ （其中 $\sum_p \phi_p^2 / \sigma_p^2 = 100$ ）。写出其 $2 \times 2$ 奇异 Fisher 信息矩阵 $F$ 及其特征分解。分别计算：(a) $\theta_1$ 与 $\theta_2$ 各自真实的边缘不确定度；(b) 若盲目对 $F$ 取 Moore–Penrose 伪逆 $F^+$ 得到的对角元开方值 $\sqrt{(F^+)_{11}}$ 与 $\sqrt{(F^+)_{22}}$ ；(c) 可辨识组合量 $\theta_+ = \theta_1 + \theta_2$ 的精确方差。借此阐明为何 `fisher_diagnostics` 拒绝在秩亏时返回伪逆协方差。
-5. **物理与几何分析（亮度补偿投影的几何意义）**：证明 12.5.3 节中 `compare_saved_spectra` 的亮度补偿平方和 $\mathrm{SSE}_{\mathrm{profiled}}$ 在 $a > 0$ 时满足
-   $$
+4. **反例构造（Moore–Penrose 伪逆的误导性）**：考虑双参数模型 $\mu_p(\theta_1, \theta_2) = (\theta_1 + \theta_2) \phi_p$ （其中 $\sum_p \phi_p^2 / \sigma_p^2 = 100$ ）。写出其 $2 \times 2$ 奇异 Fisher 信息矩阵 $F$ 及其特征分解。分别计算：(a) $\theta_1$ 与 $\theta_2$ 各自真实的边缘不确定度；(b) 若盲目对 $F$ 取 Moore–Penrose 伪逆 $F^+$ 得到的对角元开方值 $\sqrt{(F^+) _ {11}}$ 与 $\sqrt{(F^+) _ {22}}$ ；(c) 可辨识组合量 $\theta_+ = \theta_1 + \theta_2$ 的精确方差。借此阐明为何 `fisher_diagnostics` 拒绝在秩亏时返回伪逆协方差。
+5. **物理与几何分析（亮度补偿投影的几何意义）**：证明 12.5.3 节中 `compare_saved_spectra` 的亮度补偿平方和 $\mathrm{SSE} _ {\mathrm{profiled}}$ 在 $a > 0$ 时满足
+
+   ```math
    \frac{\mathrm{SSE}_{\mathrm{profiled}}}{\|\mathbf{y}\|_2^2} = 1 - \cos^2\angle(\mathbf{x}, \mathbf{y}) = \sin^2\angle(\mathbf{x}, \mathbf{y})
-   $$
+   ```
+
    即亮度补偿相对 $L_2$ 距离精确等于去暗计数后查询谱向量 $\mathbf{y}$ 与候选谱向量 $\mathbf{x}$ 之间夹角的正弦值 $\sin\angle(\mathbf{x}, \mathbf{y})$ ！并结合 12.5.3 节 $T_{\mathrm{e}} = 2.5\,\mathrm{eV}$ 留出实验数据（`zero_onset` 下 $3\,\mathrm{eV}$ 相对 $L_2 = 0.07984$ 、 $2\,\mathrm{eV}$ 相对 $L_2 = 0.08520$ ），计算 $2.5\,\mathrm{eV}$ 光谱向量与 $3\,\mathrm{eV}$ 、 $2\,\mathrm{eV}$ 光谱向量在高维像素空间中的夹角（以度为单位）。
 6. **编程诊断作业（响应倾斜与背景斜率的耦合消融）**：参考 `src/arspectwin/identifiability/local.py` 与 `src/arspectwin/identifiability/profile.py`，搭建一个小型六参数合成实验：分别在“纯连续谱无发射线”和“连续谱 + 12 条 Ar I 发射线”两种条件下，计算 $(s_R, s_B)$ 二维子空间的 Fisher 信息矩阵与奇异值比 $\kappa$ 。定量展示离散发射谱线如何打破响应倾斜 $s_R$ 与连续谱斜率 $s_B$ 之间的共线简并，并检查引入 `ResponseTiltGaussianPrior`（ $\sigma_{\mathrm{prior}} = 0.05$ ）前后 $\sigma[\ln T_{\mathrm{exc}}]$ 的压缩幅度。
 
