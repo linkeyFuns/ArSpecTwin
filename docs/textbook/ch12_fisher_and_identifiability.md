@@ -237,22 +237,22 @@ $$
 
 1. **边缘标准差（Marginal Standard Deviation）**：
 
-   ```math
-   \sigma_i = \sqrt{C_{ii}} = \sqrt{\sum_{k=1}^{m} \frac{v_{ik}^2}{s_k^2}}
-   ```
+$$
+\sigma_i = \sqrt{C_{ii}} = \sqrt{\sum_{k=1}^{m} \frac{v_{ik}^2}{s_k^2}}
+$$
 
    注意对数空间中的优美解释：当 $\theta_0 = \ln T_{\mathrm{exc}}$ 时，由一阶误差传递 $\sigma(\ln T_{\mathrm{exc}}) \approx \sigma(T_{\mathrm{exc}}) / T_{\mathrm{exc}}$ ，因此 `sigma_ln_T_exc` 直接给出激发温度的**渐近相对标准差下界**！例如在 `backend/m1_recovery_sim.py` 第 429–455 行中，工作台设置了一项模拟设计辅助提示规则（满秩、`sigma_ln_T_exc <= 0.1` 即局部相对下界不超过 $10\%$ 、内点解且拟合成功），并明确注明：*“advisory only for simulation design, not an experimental gate”*（仅作模拟实验设计参考，绝非真实实验验收门禁）。
 2. **参数相关矩阵（Parameter Correlation Matrix）**：
 
-   ```math
-   R_{ij} = \frac{C_{ij}}{\sigma_i \sigma_j} \in [-1, 1]
-   ```
+$$
+R_{ij} = \frac{C_{ij}}{\sigma_i \sigma_j} \in [-1, 1]
+$$
 
    当 $|R_{ij}|$ 趋近于 $1$ （例如 $|R_{ij}| > 0.9$ ）时，说明参数 $\theta_i$ 与 $\theta_j$ 在二维边缘投影上形成极度拉长且倾斜的**置信椭圆（Confidence Ellipse）**。此时，如果只固定其他参数单独估计 $\theta_i$ ，其**条件标准差** $\sigma_{i,\mathrm{cond}} = 1/\sqrt{F_{ii}}$ 可能显得非常小；但一旦放开所有参数联合拟合，真实**边缘标准差** $\sigma_i = \sqrt{(F^{-1}) _ {ii}}$ 会按**方差膨胀因子（Variance Inflation Factor, VIF）**急剧放大：
 
-   ```math
-   \mathrm{VIF}_i = \frac{\sigma_i^2}{\sigma_{i,\mathrm{cond}}^2} = F_{ii}(F^{-1})_{ii} \ge 1
-   ```
+$$
+\mathrm{VIF}_i = \frac{\sigma_i^2}{\sigma_{i,\mathrm{cond}}^2} = F_{ii}(F^{-1})_{ii} \ge 1
+$$
 
    从公式 $\sigma_i^2 = \sum_k v_{ik}^2 / s_k^2$ 也能一眼看出：只要参数 $i$ 在某个极小奇异值 $s_m$ 的弱方向上存在非零投影（ $v_{im} \neq 0$ ）， $1/s_m^2$ 就会像放大器一样引爆 $\sigma_i$ ！
 
@@ -336,16 +336,16 @@ $$
 
 1. **固定亮度平方和与相对 $L_2$ 距离**（同时利用幅度与谱形信息）：
 
-   ```math
-   \mathrm{SSE}_{\mathrm{fixed}} = \sum_i (y_i - x_i)^2, \qquad d_{\mathrm{fixed}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{fixed}}}{\sum_i y_i^2}}
-   ```
+$$
+\mathrm{SSE}_{\mathrm{fixed}} = \sum_i (y_i - x_i)^2, \qquad d_{\mathrm{fixed}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{fixed}}}{\sum_i y_i^2}}
+$$
 
 2. **亮度补偿（剖析整体幅度）后的平方和与相对 $L_2$ 距离**（仅比较归一化谱形信息）：
    求最优非负标量缩放因子 $a$ 极小化 $\|\mathbf{y} - a\mathbf{x}\| _ 2^2$ ，求导立得唯一闭式解析解：
 
-   ```math
-   a = \max\!\left(0,\; \frac{\mathbf{x}^\mathrm{T}\mathbf{y}}{\mathbf{x}^\mathrm{T}\mathbf{x}}\right), \qquad \mathrm{SSE}_{\mathrm{profiled}} = \sum_i (y_i - a x_i)^2, \qquad d_{\mathrm{profiled}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{profiled}}}{\sum_i y_i^2}}
-   ```
+$$
+a = \max\!\left(0,\; \frac{\mathbf{x}^\mathrm{T}\mathbf{y}}{\mathbf{x}^\mathrm{T}\mathbf{x}}\right), \qquad \mathrm{SSE}_{\mathrm{profiled}} = \sum_i (y_i - a x_i)^2, \qquad d_{\mathrm{profiled}} = \sqrt{\frac{\mathrm{SSE}_{\mathrm{profiled}}}{\sum_i y_i^2}}
+$$
 
 - **公式来源**：`src/arspectwin/identifiability/deterministic_spectrum_distance.py::compare_saved_spectra`；
 - **关键仪器细节**：像素预测重建为 $d + a(\mathbf{c} - d)$ ——**已知暗计数 $d$ 绝不乘以亮度缩放因子 $a$**！同时，两种模式的归一化分母均统一固定为查询信号能量 $\|\mathbf{y}\| _ 2^2$ （绝不按候选强度改分母），且明确拒绝零信号、负信号及非有限输入。
@@ -421,23 +421,23 @@ flowchart LR
 2. **数值分析推导（中心差分最优步长）**：设光滑函数 $f(\theta)$ 的三阶导数满足 $|f'''(\theta)| \sim M$ ，浮点求值误差上界为 $\delta_f = \epsilon_{\mathrm{mach}}|f(\theta)|$ 。试严格推导中心差分近似 $\hat{f}'(\theta) = [f(\theta+h)-f(\theta-h)]/(2h)$ 的总误差上界 $E(h)$ ，求使 $E(h)$ 最小的精确最优步长 $h^\star$ 及其对应的最小可达导数误差量级 $E(h^\star)$ ，并与一阶前向差分的最优步长 $h_{\mathrm{fwd}}^\star \sim \epsilon_{\mathrm{mach}}^{1/2}$ 及精度量级作定量比较。
 3. **线性代数与统计推导（方差膨胀因子与置信椭圆）**：对于二维满秩 Fisher 信息矩阵
 
-   ```math
-   F = \begin{pmatrix} F_{11} & F_{12} \\ F_{12} & F_{22} \end{pmatrix}
-   ```
+$$
+F = \begin{pmatrix} F_{11} & F_{12} \\ F_{12} & F_{22} \end{pmatrix}
+$$
 
    显式求出逆矩阵 $C = F^{-1}$ 、边缘标准差 $\sigma_1, \sigma_2$ 以及相关系数 $R_{12}$ 。证明方差膨胀因子满足
 
-   ```math
-   \mathrm{VIF}_1 = \mathrm{VIF}_2 = \frac{1}{1 - R_{12}^2}
-   ```
+$$
+\mathrm{VIF}_1 = \mathrm{VIF}_2 = \frac{1}{1 - R_{12}^2}
+$$
 
    计算当参数相关系数 $|R_{12}| = 0.99$ 时，联合反演的边缘标准差相比固定另一参数时的条件标准差膨胀了多少倍？若要通过增加曝光时间（假设散粒噪声主导，所有像元 $\sigma_p \propto t_{\mathrm{exp}}^{1/2}$ 而信号 $\mu_p \propto t_{\mathrm{exp}}$ ）把联合误差压回未相关时的水平，曝光时间需要延长多少倍？
 4. **反例构造（Moore–Penrose 伪逆的误导性）**：考虑双参数模型 $\mu_p(\theta_1, \theta_2) = (\theta_1 + \theta_2) \phi_p$ （其中 $\sum_p \phi_p^2 / \sigma_p^2 = 100$ ）。写出其 $2 \times 2$ 奇异 Fisher 信息矩阵 $F$ 及其特征分解。分别计算：(a) $\theta_1$ 与 $\theta_2$ 各自真实的边缘不确定度；(b) 若盲目对 $F$ 取 Moore–Penrose 伪逆 $F^+$ 得到的对角元开方值 $\sqrt{(F^+) _ {11}}$ 与 $\sqrt{(F^+) _ {22}}$ ；(c) 可辨识组合量 $\theta_+ = \theta_1 + \theta_2$ 的精确方差。借此阐明为何 `fisher_diagnostics` 拒绝在秩亏时返回伪逆协方差。
 5. **物理与几何分析（亮度补偿投影的几何意义）**：证明 12.5.3 节中 `compare_saved_spectra` 的亮度补偿平方和 $\mathrm{SSE} _ {\mathrm{profiled}}$ 在 $a > 0$ 时满足
 
-   ```math
-   \frac{\mathrm{SSE}_{\mathrm{profiled}}}{\|\mathbf{y}\|_2^2} = 1 - \cos^2\angle(\mathbf{x}, \mathbf{y}) = \sin^2\angle(\mathbf{x}, \mathbf{y})
-   ```
+$$
+\frac{\mathrm{SSE}_{\mathrm{profiled}}}{\|\mathbf{y}\|_2^2} = 1 - \cos^2\angle(\mathbf{x}, \mathbf{y}) = \sin^2\angle(\mathbf{x}, \mathbf{y})
+$$
 
    即亮度补偿相对 $L_2$ 距离精确等于去暗计数后查询谱向量 $\mathbf{y}$ 与候选谱向量 $\mathbf{x}$ 之间夹角的正弦值 $\sin\angle(\mathbf{x}, \mathbf{y})$ ！并结合 12.5.3 节 $T_{\mathrm{e}} = 2.5\,\mathrm{eV}$ 留出实验数据（`zero_onset` 下 $3\,\mathrm{eV}$ 相对 $L_2 = 0.07984$ 、 $2\,\mathrm{eV}$ 相对 $L_2 = 0.08520$ ），计算 $2.5\,\mathrm{eV}$ 光谱向量与 $3\,\mathrm{eV}$ 、 $2\,\mathrm{eV}$ 光谱向量在高维像素空间中的夹角（以度为单位）。
 6. **编程诊断作业（响应倾斜与背景斜率的耦合消融）**：参考 `src/arspectwin/identifiability/local.py` 与 `src/arspectwin/identifiability/profile.py`，搭建一个小型六参数合成实验：分别在“纯连续谱无发射线”和“连续谱 + 12 条 Ar I 发射线”两种条件下，计算 $(s_R, s_B)$ 二维子空间的 Fisher 信息矩阵与奇异值比 $\kappa$ 。定量展示离散发射谱线如何打破响应倾斜 $s_R$ 与连续谱斜率 $s_B$ 之间的共线简并，并检查引入 `ResponseTiltGaussianPrior`（ $\sigma_{\mathrm{prior}} = 0.05$ ）前后 $\sigma[\ln T_{\mathrm{exc}}]$ 的压缩幅度。

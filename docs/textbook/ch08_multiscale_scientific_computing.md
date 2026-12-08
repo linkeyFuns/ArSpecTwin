@@ -114,16 +114,16 @@ $$
 这一设计背后有两个严密的数值分析计算：
 1. **核心步长 $h = 0.5\,\sigma_k$ 与梯形求积精度**：高斯函数 $g(x) = \frac{1}{\sqrt{2\pi}\sigma}\exp(-x^2/(2\sigma^2))$ 在全实轴上的复合梯形求积是一个著名的超收敛特例（由泊松求和公式 Poisson summation formula 给出，参见 Trefethen & Weideman 2014）：其相对积分误差为 $\epsilon_{\mathrm{trap}} \approx 2\exp(-2\pi^2 \sigma^2 / h^2)$ 。当 $h = 0.5\,\sigma$ 时：
 
-   ```math
-   \epsilon_{\mathrm{trap}} \approx 2\exp(-8\pi^2) \approx 2\exp(-78.96) \approx 1.0\times 10^{-34} \ll \varepsilon_{\mathrm{mach}}
-   ```
+$$
+\epsilon_{\mathrm{trap}} \approx 2\exp(-8\pi^2) \approx 2\exp(-78.96) \approx 1.0\times 10^{-34} \ll \varepsilon_{\mathrm{mach}}
+$$
 
    也就是说，仅仅每 $0.5\sigma$ 放一个点，高斯线芯的梯形求积离散误差就已远低于 IEEE-754 双精度浮点数的机器极限（ $2.22\times 10^{-16}$ ）！
 2. **截断半径 $\pm 8\sigma_k$ 的质量尾**：位于 $[-8\sigma_k, +8\sigma_k]$ 之外的高斯面积份额为：
 
-   ```math
-   \mathrm{erfc}\!\left(\frac{8}{\sqrt{2}}\right) = \mathrm{erfc}(4\sqrt{2}) \approx 1.24\times 10^{-15}
-   ```
+$$
+\mathrm{erfc}\!\left(\frac{8}{\sqrt{2}}\right) = \mathrm{erfc}(4\sqrt{2}) \approx 1.24\times 10^{-15}
+$$
 
    这同样压低到了双精度舍入噪声量级！同时在 $m=0$ 处恰好命中峰值中心 $\lambda_k$ ，杜绝了任何“错峰丢面积”的相位误差。
 
@@ -174,9 +174,9 @@ else:
 - **相比均匀网格的压缩比**：相对于满足 $200\,\mathrm{nm}$ 紫外多普勒线芯所需的 $1.5\times 10^7$ 均匀网格点，节点数压缩了 **约 260 倍**；相对于 $10^{-3}\,\mathrm{nm}$ 标称线芯对应的 $4.5\times 10^6$ 点也压缩了 **约 80 倍**，使包含 628 线 Voigt 发射、逐线自吸收与变宽 ILSF 卷积的完整正演在普通 CPU 上实现**秒级响应**；
 - **实时能量守恒自检**：`backend/broadband_ar_i.py` 在构造完光学薄线谱 `thin_density` 后，立即计算自适应网格上的数值积分与解析总辐亮度之差：
 
-  ```math
-  \epsilon_{\mathrm{quad}} = \frac{\left|\int_{\lambda_{\min}}^{\lambda_{\max}} I_{\lambda,\mathrm{thin}}(\lambda)\,\mathrm{d}\lambda - \sum_{k=1}^{M} R_k\right|}{\sum_{k=1}^{M} R_k}
-  ```
+$$
+\epsilon_{\mathrm{quad}} = \frac{\left|\int_{\lambda_{\min}}^{\lambda_{\max}} I_{\lambda,\mathrm{thin}}(\lambda)\,\mathrm{d}\lambda - \sum_{k=1}^{M} R_k\right|}{\sum_{k=1}^{M} R_k}
+$$
 
   并将 `source_quadrature_relative_error` 显式写入运行清单与 API 响应，使网格离散精度始终处于可审计的透明状态，而不是“盲信网格够密”。
 
@@ -245,9 +245,9 @@ return result
 3. **代数级严格分段能量守恒定理**：
    记 $\tilde{I}(\lambda)$ 为由离散样本 $\{(\lambda_i, I_i)\} _ {i=0}^{N-1}$ 唯一确定的连续分段线性插值函数。由于在每个像素 $[e_p, e_{p+1}]$ 上，我们在两个端点注入了 $\tilde{I}(e_p)$ 与 $\tilde{I}(e_{p+1})$ ，并完整保留了开区间 $(e_p, e_{p+1})$ 内 $\tilde{I}$ 的全部折点 $\lambda_{\mathrm{start}}, \dots, \lambda_{\mathrm{stop}-1}$ ，因此在每段子区间上 $\tilde{I}$ 都是精确的仿射线性函数，复合梯形公式对其**无任何截断误差**！从而满足恒等式：
 
-   ```math
-   \sum_{p=0}^{P-1} E_p = \sum_{p=0}^{P-1} \int_{e_p}^{e_{p+1}} \tilde{I}(\lambda)\,\mathrm{d}\lambda = \int_{e_0}^{e_P} \tilde{I}(\lambda)\,\mathrm{d}\lambda
-   ```
+$$
+\sum_{p=0}^{P-1} E_p = \sum_{p=0}^{P-1} \int_{e_p}^{e_{p+1}} \tilde{I}(\lambda)\,\mathrm{d}\lambda = \int_{e_0}^{e_P} \tilde{I}(\lambda)\,\mathrm{d}\lambda
+$$
 
    特别地，当探测器波段与源网格首尾对齐（ $e_0 = \lambda_0,\, e_P = \lambda_{N-1}$ ）时，所有像素积分之和与全源网格梯形积分 `np.trapezoid(density, wavelength)` 在精确算术下**完全恒等**（双精度浮点下相对误差仅在 $10^{-15}\text{–}10^{-16}$ 机器舍入量级），完全不受源网格非均匀程度或像素划分方式的影响！
 
@@ -333,9 +333,9 @@ ArSpecTwin 的开发演进史与当前实测数字生动印证了这一现象：
 因此，`src/arspectwin/spectra/contract_v2.py::spectrum_v2` 确立了一项极为清醒的双轨审计架构：
 1. **硬守恒门禁（Hard Gate）**：检验正逆解析变换的逐样本往返最大相对误差：
 
-   ```math
-   \epsilon_{\mathrm{rt}} = \max\!\left(\max_i \frac{|\lambda_i^{\mathrm{back}} - \lambda_i|}{\lambda_i},\;\; \frac{\max_i |S_i^{\mathrm{back}} - S_i|}{\max_i S_i}\right) \le \mathrm{tol}_{\mathrm{rel}} \quad (\text{默认 } 10^{-9})
-   ```
+$$
+\epsilon_{\mathrm{rt}} = \max\!\left(\max_i \frac{|\lambda_i^{\mathrm{back}} - \lambda_i|}{\lambda_i},\;\; \frac{\max_i |S_i^{\mathrm{back}} - S_i|}{\max_i S_i}\right) \le \mathrm{tol}_{\mathrm{rel}} \quad (\text{默认 } 10^{-9})
+$$
 
    任何雅可比公式错误、符号颠倒或反演不一致都会在此被以 $10^{-9}$ 乃至 $10^{-15}$ 精度瞬间捕获；
 2. **离散求积审计字段（Audit Field）**：`integral_relative_error` 不作为强行否决的硬门禁，也**绝不静默丢弃**，而是连同 `source_integral`、`target_integral` 一并固化在 `SpectralConservationAudit` 数据类中供上游审查网格分辨率是否充分。与此同时，`compare_legacy_and_v2` 负责在 v2 网格上对照未转换旧路径与转换后新路径，显式量化旧路径未做空气–真空修正时产生的真实峰位偏移（`peak_shift_m`）与相对 $L_1$ 差异。

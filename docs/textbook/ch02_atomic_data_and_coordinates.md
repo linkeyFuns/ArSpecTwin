@@ -110,9 +110,9 @@ ArSpecTwin 在全库推行一条不可妥协的**双层单位边界契约**：
 - **外层配置与原子台账层（YAML / Pydantic）**：为了与 NIST ASD 及光谱仪工程习惯保持零心算误差，允许在磁盘配置和 `AtomicLevel` / `Transition` / `GeneralSpectrometerConfig` 中使用显式带单位后缀的工程单位，如 `wavelength_nm`、`energy_eV`、`ilsf_fwhm_nm`；
 - **内层纯数值计算核（`spectra/`、`kinetics/`、`instrument/general.py`）**：**一切长度与波长参数强制使用国际单位制米（ $\mathrm{m}$ ）**，能量使用焦耳（ $\mathrm{J}$ ），体密度使用 $\mathrm{m^{-3}}$ ，柱密度使用 $\mathrm{m^{-2}}$ ，时间使用秒（ $\mathrm{s}$ ），立体角使用球面度（ $\mathrm{sr}$ ）。凡例外（如温度以 $\mathrm{eV}$ 表示时），函数参数名必须显式带有 `_eV` 后缀（如 `excitation_temperature_eV`、`electron_temperature_eV`），并借助 `scipy.constants` 中的 CODATA 精确常量（ $e = 1.602176634\times 10^{-19}\,\mathrm{C}$ ， $h = 6.62607015\times 10^{-34}\,\mathrm{J\,s}$ ， $c = 299792458\,\mathrm{m\,s^{-1}}$ ）完成转换：
 
-  ```math
-  \Delta E_{\mathrm{J}} = e \cdot \Delta E_{\mathrm{eV}}, \qquad \lambda_{\mathrm{m}} = 10^{-9}\,\lambda_{\mathrm{nm}}
-  ```
+$$
+\Delta E_{\mathrm{J}} = e \cdot \Delta E_{\mathrm{eV}}, \qquad \lambda_{\mathrm{m}} = 10^{-9}\,\lambda_{\mathrm{nm}}
+$$
 
 ### 2.3.1 唯一转换关口与 `StrictModel` 静态防线
 
@@ -233,19 +233,19 @@ $$
 
 1. **能量辐亮度与光子辐亮度的换算**：单个真空波长为 $\lambda_{\mathrm{vac}}$ 的光子携带能量 $E_{\mathrm{ph}} = hc / \lambda_{\mathrm{vac}}$ （ $\mathrm{J}$ ）。因此，能量辐亮度 $I_{\mathrm{E}}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}}$ 或谱密度 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）与光子辐亮度 $I_{\mathrm{ph}}$ （单位 $\mathrm{photons\,s^{-1}\,m^{-2}\,sr^{-1}}$ 或谱密度 $\mathrm{photons\,s^{-1}\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）严格满足（见 `coordinates.py::energy_radiance_to_photon_radiance`）：
 
-   ```math
-   I_{\mathrm{ph}} = \frac{I_{\mathrm{E}}}{hc / \lambda_{\mathrm{vac}}} = I_{\mathrm{E}}\,\frac{\lambda_{\mathrm{vac}}}{hc}, \qquad
-   I_{\mathrm{E}} = I_{\mathrm{ph}}\,\frac{hc}{\lambda_{\mathrm{vac}}}
-   ```
+$$
+I_{\mathrm{ph}} = \frac{I_{\mathrm{E}}}{hc / \lambda_{\mathrm{vac}}} = I_{\mathrm{E}}\,\frac{\lambda_{\mathrm{vac}}}{hc}, \qquad
+I_{\mathrm{E}} = I_{\mathrm{ph}}\,\frac{hc}{\lambda_{\mathrm{vac}}}
+$$
 
    同一上能级 $u$ 的两条分支跃迁，**能量分支比**为 $A_1 \nu_1 / (A_2 \nu_2)$ ，而**光子分支比**为 $A_1 / A_2$ ；二者在宽波段（如 696.54 nm vs. 826.45 nm）相差约 $18.6\%$ ，在光电计数探测器（CCD/CMOS/PMT，响应直接正比于光子数而非能量）与能量辐射度计标定之间切换时务必分清。
 
 2. **为何像素分箱积分（binned integral）绝对不能再乘一次密度 Jacobian？**
    假设某像素覆盖真空波长区间 $[\lambda_1, \lambda_2]$ ，其对应的频率区间为 $[\nu_2, \nu_1] = [c/\lambda_2, c/\lambda_1]$ 。该像素收集到的积分辐亮度为：
 
-   ```math
-   E_{\mathrm{bin}} = \int_{\lambda_1}^{\lambda_2} I_{\lambda}(\lambda)\,\mathrm{d}\lambda = \int_{\nu_2}^{\nu_1} I_{\nu}(\nu)\,\mathrm{d}\nu
-   ```
+$$
+E_{\mathrm{bin}} = \int_{\lambda_1}^{\lambda_2} I_{\lambda}(\lambda)\,\mathrm{d}\lambda = \int_{\nu_2}^{\nu_1} I_{\nu}(\nu)\,\mathrm{d}\nu
+$$
 
    其物理量纲已经是 $\mathrm{W\,m^{-2}\,sr^{-1}}$ （积分量，不再带有“每单位波长”或“每单位频率”的分母！）。如果一个程序先调用 `integrate_pixels` 对像素完成了分箱积分，接着又把像素积分数组当成谱密度送进 `convert_spectral_density` 乘上 $\lambda^2/c$ ，就会造成**重复乘 Jacobian**的灾难性量纲错误。正因如此，ArSpecTwin 在 `docs/PHYSICS_MODELS.md` 与 `src/arspectwin/spectra/contract_v2.py` 中明确把带分母的谱密度数组（`spectral_density_W_m2_sr_m`）与不带分母的积分量数组（`integrated_line_radiance_W_m2_sr`、像素积分数组）在类型和字段命名上彻底隔离，并通过 `SpectralConservationAudit` 对每一次坐标系变换自动检验前后总积分相对误差与往返误差。
 
@@ -268,9 +268,9 @@ $$
 问题出在如何求 $\Delta E_{ul}$ ：
 - **旧约定（`PhotonEnergyConvention.TABULATED_WAVELENGTH`）**：早期 M1（`spectra/atomic.py`）和约化 CR（`spectra/cr.py`）为了接口简洁，直接用原子表中的谱线波长计算 $\Delta E_{\mathrm{legacy}} = hc / \lambda_{\mathrm{tab}}$ 。然而，NIST 650–950 nm 快照中表列的是**标准空气波长** $\lambda_{\mathrm{air}}$ ！由于 $\lambda_{\mathrm{air}} = \lambda_{\mathrm{vac}} / n < \lambda_{\mathrm{vac}}$ ，由此算出的光子能量系统性偏高一个空气折射率超额量：
 
-  ```math
-  \frac{\Delta E_{\mathrm{legacy}}}{\Delta E_{\mathrm{gap}}} - 1 = \frac{hc / \lambda_{\mathrm{air}}}{(E_u - E_l)\,e} - 1 \approx n(\lambda_{\mathrm{vac}}) - 1 \approx +2.75\times 10^{-4}
-  ```
+$$
+\frac{\Delta E_{\mathrm{legacy}}}{\Delta E_{\mathrm{gap}}} - 1 = \frac{hc / \lambda_{\mathrm{air}}}{(E_u - E_l)\,e} - 1 \approx n(\lambda_{\mathrm{vac}}) - 1 \approx +2.75\times 10^{-4}
+$$
 
 - **新约定（`PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE`）**：直接由原子快照中已校验的上、下能级能量差计算 $\Delta E_{\mathrm{gap}} = (E_u - E_l)\,e$ ，天然不依赖空气/真空波长介质。
 

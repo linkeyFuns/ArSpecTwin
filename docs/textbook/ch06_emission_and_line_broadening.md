@@ -191,33 +191,33 @@ $$
 1. **有效主量子数（Effective Principal Quantum Number）**（`effective_principal_quantum_number`）：
    由于多电子氩原子的实心屏蔽效应，将束缚态能量 $E_k$ 按类氢里德伯公式映射为有效主量子数：
 
-   ```math
-   n_k^* = Z_c \sqrt{\frac{E_{\mathrm{H}}}{\max(E_{\mathrm{ion}} - E_k,\, 0.05\,\mathrm{eV})}}
-   ```
+$$
+n_k^* = Z_c \sqrt{\frac{E_{\mathrm{H}}}{\max(E_{\mathrm{ion}} - E_k,\, 0.05\,\mathrm{eV})}}
+$$
 
    其中氢原子电离能 `HYDROGEN_IONIZATION_EV = 13.59843449` eV；对 Ar I 取核实电荷 $Z_c = 1$ 、电离能 `AR_I_IONIZATION_EV = 15.7596119` eV；对 Ar II 取 $Z_c = 2$ 、电离能 `AR_II_IONIZATION_EV = 27.62967` eV。结合能下限 `0.05 eV` 是防止极高里德伯能级或数据舍入导致分母趋零的显式数值护栏。
 2. **类氢平均方半径 $\overline{R_k^2}$**（`mean_square_radius_m2` 与 `parse_outer_orbital_l`，Kunze 2009 Eq. 9.58）：
 
-   ```math
-   \overline{R_k^2} = \frac{a_0^2}{2 Z_c^2}\,(n_k^*)^2\,\max\!\left(5(n_k^*)^2 + 1 - 3 l_k(l_k + 1),\, 1\right)
-   ```
+$$
+\overline{R_k^2} = \frac{a_0^2}{2 Z_c^2}\,(n_k^*)^2\,\max\!\left(5(n_k^*)^2 + 1 - 3 l_k(l_k + 1),\, 1\right)
+$$
 
    其中玻尔半径 $a_0$ 取自 `scipy.constants.physical_constants["Bohr radius"]`（`BOHR_RADIUS_M`），外层活性电子轨道角动量量子数 $l_k \in \{0,1,2,3,4,5\}$ 由 `parse_outer_orbital_l` 从 NIST 组态字符串的末端亚壳层（如 `3s2.3p5.(2P*<3/2>).4p` 抽出 `4p` $\to l=1$ ）正则提取，无法解析时回退为 $l=1$ 。
 3. **中性氩偶极极化率与 $\Delta C_6$**：
    在 Unsöld 平均能量近似下，相互作用常数差取：
 
-   ```math
-   \Delta C_6 = \frac{e^2}{4\pi\varepsilon_0}\,\alpha_{\mathrm{Ar}}\left|\overline{R_u^2} - \overline{R_l^2}\right|
-   ```
+$$
+\Delta C_6 = \frac{e^2}{4\pi\varepsilon_0}\,\alpha_{\mathrm{Ar}}\left|\overline{R_u^2} - \overline{R_l^2}\right|
+$$
 
    其中中性氩静态偶极极化率（SI 体积单位）取自 NIST CCCBDB 与 Schwerdtfeger & Nagle (2019)：`AR_STATIC_POLARIZABILITY_M3 = 1.6411e-30` $\mathrm{m}^3$ （即 $1.6411\,\text{\AA}^3$ ）。
    **SI 量纲核验**： $[\frac{e^2}{4\pi\varepsilon_0}] = \mathrm{J\cdot m}$ ， $[\alpha_{\mathrm{Ar}}] = \mathrm{m^3}$ ， $[\overline{R^2}] = \mathrm{m^2}$ ，故 $[\Delta C_6] = \mathrm{J\cdot m^6}$ ，进而 $[\Delta C_6/\hbar] = \mathrm{m^6\,s^{-1}}$ ，于是 $[(\Delta C_6/\hbar)^{2/5} \bar{v}^{3/5} n_{\mathrm{Ar}}] = (\mathrm{m^{12/5} s^{-2/5}})(\mathrm{m^{3/5} s^{-3/5}})(\mathrm{m^{-3}}) = \mathrm{s^{-1}} = [\Delta\omega_{\mathrm{vdW}}]$ ，完全闭合！
 4. **平均相对热速度 $\bar{v}$**：
    对 Ar–Ar 同核碰撞，约化质量 $\mu = m_{\mathrm{Ar}}/2$ （`reduced_mass = 0.5 * ARGON_MASS_KG`），麦克斯韦平均相对速度为：
 
-   ```math
-   \bar{v} = \sqrt{\frac{8 k_B T_g}{\pi \mu}}
-   ```
+$$
+\bar{v} = \sqrt{\frac{8 k_B T_g}{\pi \mu}}
+$$
 
 - **适用条件与边界**：假设中性氩原子是主导中性扰动体（纯氩放电或氩主背景气体），满足冲击近似，且忽略了共振展宽（Resonance Broadening，仅当跃迁上下能级之一通过强偶极跃迁直接耦合到基态 $3p^6$ 时才显著，如终态为 $1s_2/1s_4$ 在高气压下的偶极–偶极自展宽）。此外，代码仅计算了对称展宽半宽 $\gamma_{\mathrm{vdW}}$ ，未引入范德瓦尔斯红移（在冲击理论中红移约为 $\Delta\omega_{\mathrm{shift}} \approx -0.36\,\Delta\omega_{\mathrm{vdW}}$ ）。
 

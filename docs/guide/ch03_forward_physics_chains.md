@@ -58,7 +58,7 @@ $$N_u = N_{\mathrm{upper,tot}} \frac{g_u \exp\left(-E_u / k_{\mathrm{B}} T_{\mat
   逆向速率由微观可逆性（详细平衡）严格推导。速率矩阵 $M$ 中一阶电子过程率为 $n_{\mathrm{e}} k_{ij}$ （通量为 $n_{\mathrm{e}} k_{ij} f_i$ ，不重复乘 $n_{\mathrm{e}}$ ），求解闭合稳态方程：
   $$M f = 0, \qquad \sum_{i=1}^{15} f_i = 1$$
   随后由 `src/arspectwin/spectra/cr.py::atomic_cr_spectrum` 结合 $n_{\mathrm{Ar}}$ 与 $L$ 输出 29 条 $4p \to 4s$ 谱线的薄极限源谱。
-- **阈值政策与适用边界**：支持 `zero_onset` 与 `clipped_table` 两类近阈值截面处理政策；当前 34 个逐级通道未覆盖全部 40 对 $4s$–$4p$ 跃迁（如 751 nm 缺项候选 BSR 数据因能量对齐未决而保持隔离）；模型不联立求解电离/复合平衡、壁面输运与重粒子碰撞。
+- **阈值政策与适用边界**：支持 `zero_onset` 与 `clipped_table` 两类近阈值截面处理政策；当前 34 个逐级通道未覆盖全部 40 对 $4s$– $4p$ 跃迁（如 751 nm 缺项候选 BSR 数据因能量对齐未决而保持隔离）；模型不联立求解电离/复合平衡、壁面输运与重粒子碰撞。
 
 ## 3.5 L3 均匀平板传输原语
 

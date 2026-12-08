@@ -6,7 +6,7 @@
 
 在 ArSpecTwin 中，任何原子能级、跃迁概率 $A_{ul}$ 与电子碰撞截面 $\sigma_{ij}(E)$ 都不得硬编码为来历不明的魔术数字，必须满足**原始导出 → 清单登记（SHA-256）→ 版本化解析/快照**的追溯链：
 
-- **原始数据层（`data/raw/`，本地只读、不入库）**：存放第三方原始导出文件，例如 NIST ASD 导出的中性 Ar I 跃迁表、LXCat Puech 基态截面集与 NGFSRDW 逐级/$4s$ 混合截面文件。
+- **原始数据层（`data/raw/`，本地只读、不入库）**：存放第三方原始导出文件，例如 NIST ASD 导出的中性 Ar I 跃迁表、LXCat Puech 基态截面集与 NGFSRDW 逐级/ $4s$ 混合截面文件。
 - **来源清单层（`data/manifests/*.yaml`，入库受控）**：记录每个外部文件的来源名称、版本号、获取日期、许可/权利状态以及精确的 `sha256` 校验值。计算或加载入口在执行前先通过 `src/arspectwin/atomic/manifest.py` 校验本地原始文件哈希，失配即拒绝运行。
 - **处理快照层（`data/processed/`）**：通过 `src/arspectwin/atomic/io.py` 解析为结构化的 `LoadedAtomicSnapshot`（包含稳定能级 ID、组态/项、统计权重 $g_i$ 、能级能量 $E_i$ 、跃迁爱因斯坦系数 $A_{ul}$ 与表列波长），并在配置配方中绑定快照的内容哈希。
 - **谱线选择层（`src/arspectwin/atomic/selection.py`）**：将版本化线表配置（如 `configs/models/ar_i_m0_line_selection_v0.1.0.yaml`）匹配为不可变的 `tuple[Transition, ...]`，避免因模糊波长匹配引入错误跃迁。

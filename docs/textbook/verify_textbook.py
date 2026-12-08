@@ -122,6 +122,33 @@ def check_markdown_file(path: Path, *, min_chapter_chars: int) -> list[str]:
                 )
                 break
 
+    in_code = False
+    for ln_no, ln in enumerate(text.splitlines(), 1):
+        stripped = ln.lstrip()
+        if stripped.startswith("```"):
+            if not in_code:
+                if stripped.startswith("```math") and ln != stripped:
+                    errors.append(
+                        f"{path.name}:{ln_no}: indented '```math' fails in GitHub GFM lists; "
+                        "use top-level '$$' block"
+                    )
+                in_code = True
+            else:
+                in_code = False
+            continue
+        if in_code:
+            continue
+        if re.match(r"^[ \t]+\$\$", ln):
+            errors.append(
+                f"{path.name}:{ln_no}: indented '$$' fails in GitHub GFM lists; "
+                "use top-level '$$' block"
+            )
+        elif re.match(r"^\$\$.+\$\$$", stripped):
+            errors.append(
+                f"{path.name}:{ln_no}: single-line '$$...$$' fails in GitHub GFM; "
+                "split across 3 lines"
+            )
+
     for match in _LINK_RE.finditer(outside_code):
         target = match.group(1).strip()
         if not target or target.startswith(("#", "http://", "https://", "mailto:")):

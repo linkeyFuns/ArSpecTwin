@@ -119,9 +119,9 @@ ArSpecTwin 在 `AGENTS.md` §12 中为 `backend/` 与 `frontend/` 确立了不�
 
 1. **只做边界单位换算与契约构造**：研究者习惯输入纳米（ $\mathrm{nm}$ ）与皮米（ $\mathrm{pm}$ ），于是 `SpectrumPreviewRequest`（定义于 `backend/schemas.py`）以 `center_wavelength_nm`、`gaussian_sigma_pm`、`lorentz_hwhm_pm` 接收并执行严格区间校验（例如 `gt=100.0, lt=2000.0`、`sample_count` 限定在 `[101, 200001]` 防止内存耗尽）。进入路由函数后，代码仅做确定性 SI 换算：
 
-   ```math
-   \lambda_0 = \lambda_{0,\mathrm{nm}} \times 10^{-9}\,\mathrm{m}, \qquad \sigma = \sigma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}, \qquad \gamma = \gamma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}
-   ```
+$$
+\lambda_0 = \lambda_{0,\mathrm{nm}} \times 10^{-9}\,\mathrm{m}, \qquad \sigma = \sigma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}, \qquad \gamma = \gamma_{\mathrm{pm}} \times 10^{-12}\,\mathrm{m}
+$$
 
 2. **完全委托核心物理内核**：波长网格与 Voigt 本征谱、真空波长坐标契约、合成测试光学厚度与均匀平板辐射传输全部原样调用 `arspectwin.spectra` 的 `intrinsic_spectrum`、`spectrum_v2`、`synthetic_test_optical_depth(..., confirm_test_only=True)` 与 `forward_spectrum`；
 3. **原样透传守恒审计量与语义标签**：返回值 `SpectrumPreviewResponse` 直接回传核心库计算好的 `source_integral`、`emergent_integral`、`transfer_retained_fraction` 与 `synthetic_test_only=True`，后端既不重复数值积分，也不擦除“仅限软件测试”的安全水印。

@@ -56,6 +56,8 @@
   - 支持 `boltzmann_lower_levels` 与磁控溅射专用的 `explicit_4s_metastable_override`（按统计权重 $g_l$ 将显式输入的 4s 亚稳态总密度 $n_{4s}$ 覆盖到 Ar I 4s 下能级）。不含散射、空间非均匀或激光增益（反转跃迁按 0 截断并计数）。
 - **A3 NIST Ar II 离子线与电子–离子连续谱**（[nist.py](../src/arspectwin/atomic/nist.py)、[continuum.py](../src/arspectwin/spectra/continuum.py)）：
   - Ar II 数据来自 NIST ASD v5.12 原始导出（清单 [ar_ii_broadband_200_1100_v0.1.0.yaml](../data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml)，200–1100 nm 共 296 条完整跃迁线，含 434.8/454.5/476.5/480.6/488.0 nm 强线）；以 Ar II 基态双重态 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0)$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ 及选定能级构造截断配分函数，离子占比 $f_{\mathrm{Ar}^+}$ 与 $T_\mathrm{exc,II}$ 为独立受控输入（不宣称 Saha 平衡）。
-  - 自由–自由轫致辐射与 Biberman 自由–束缚复合连续谱（单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ；Rybicki & Lightman 1979 Eq. 5.14b / Kunze 2009 §6.2）：
-    $$I_\lambda^\mathrm{cont}(\lambda) = L \cdot \frac{8 e^6}{3 m_e c^2 (4\pi\varepsilon_0)^3}\sqrt{\frac{2\pi}{3 k_B m_e T_e}} \frac{Z_\mathrm{eff}^2 n_e n_i}{\lambda^2}\left[\bar{g}_\mathrm{ff} e^{-x} + \xi_\mathrm{fb}(1 - e^{-x})\right],\quad x = \frac{hc}{\lambda k_B T_e}$$
-    全部常数由 `scipy.constants` 推导； $\bar{g} _ \mathrm{ff}$ 与 $\xi_\mathrm{fb}$ 为可配置有效常量近似（不含精细子壳层光致电离阶跃）。
+  - 自由–自由轫致辐射与 Biberman 自由–束缚复合连续谱（单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ；Rybicki & Lightman 1979 Eq. 5.14b / Kunze 2009 §6.2；全部常数由 `scipy.constants` 推导， $\bar{g} _ \mathrm{ff}$ 与 $\xi_\mathrm{fb}$ 为可配置有效常量近似，不含精细子壳层光致电离阶跃）：
+
+$$
+I_\lambda^\mathrm{cont}(\lambda) = L \cdot \frac{8 e^6}{3 m_e c^2 (4\pi\varepsilon_0)^3}\sqrt{\frac{2\pi}{3 k_B m_e T_e}} \frac{Z_\mathrm{eff}^2 n_e n_i}{\lambda^2}\left[\bar{g}_\mathrm{ff} e^{-x} + \xi_\mathrm{fb}(1 - e^{-x})\right],\quad x = \frac{hc}{\lambda k_B T_e}
+$$

@@ -120,17 +120,17 @@ $$
 `variable_pseudo_voigt_ilsf` 采用了物理直观且兼容任意递增非均匀网格的**源点散射（Source-point Scatter）梯形求积**方案：
 1. 先计算非均匀网格的梯形求积权重向量（`_trapezoid_weights`）：
 
-   ```math
-   \Delta_0 = \frac{\lambda_1 - \lambda_0}{2}, \qquad
-   \Delta_j = \frac{\lambda_{j+1} - \lambda_{j-1}}{2}\quad (1 \le j \le M-2), \qquad
-   \Delta_{M-1} = \frac{\lambda_{M-1} - \lambda_{M-2}}{2}
-   ```
+$$
+\Delta_0 = \frac{\lambda_1 - \lambda_0}{2}, \qquad
+\Delta_j = \frac{\lambda_{j+1} - \lambda_{j-1}}{2}\quad (1 \le j \le M-2), \qquad
+\Delta_{M-1} = \frac{\lambda_{M-1} - \lambda_{M-2}}{2}
+$$
 
 2. 遍历每个非零源点 $j$ ，取出当地的 $w_j = w(\lambda_j)$ 与 $\eta_j = \eta(\lambda_j)$ ，用 `np.searchsorted` 在截断支撑窗 $[\lambda_j - S w_j,\, \lambda_j + S w_j]$ （默认 $S = \text{support\_fwhm} = 12.0$ ）内切出受影响的接收网格切片 `[left:right]`，然后累加贡献：
 
-   ```math
-   I_{\lambda}^{(\mathrm{ILSF})}(\lambda_k) \mathrel{+}= I_{\lambda}^{(R)}(\lambda_j)\,\Delta_j\, K(\lambda_k - \lambda_j;\, w_j, \eta_j), \qquad k \in [\text{left}, \text{right})
-   ```
+$$
+I_{\lambda}^{(\mathrm{ILSF})}(\lambda_k) \mathrel{+}= I_{\lambda}^{(R)}(\lambda_j)\,\Delta_j\, K(\lambda_k - \lambda_j;\, w_j, \eta_j), \qquad k \in [\text{left}, \text{right})
+$$
 
 ### 9.3.3 洛伦兹长翼截断误差的解析界（`ilsf_accuracy.py`）
 
@@ -154,9 +154,9 @@ $$
 这正是 `src/arspectwin/instrument/ilsf_accuracy.py` 存在的价值：
 - `pseudo_voigt_ilsf_truncated_mass_fraction(support_fwhm, lorentz_fraction)` 精确计算合并截断尾分数：
 
-  ```math
-  \varepsilon_{\mathrm{pV}}(S, \eta) = (1 - \eta)\,\mathrm{erfc}\!\left(2 S \sqrt{\ln 2}\right) + \eta\,\frac{2}{\pi}\arctan\!\left(\frac{1}{2 S}\right)
-  ```
+$$
+\varepsilon_{\mathrm{pV}}(S, \eta) = (1 - \eta)\,\mathrm{erfc}\!\left(2 S \sqrt{\ln 2}\right) + \eta\,\frac{2}{\pi}\arctan\!\left(\frac{1}{2 S}\right)
+$$
 
 - 当调用方传入 `max_ilsf_truncated_mass_fraction`（如 $10^{-3}$ ）时，`support_for_pseudo_voigt_mass_limit` 通过倍增区间 + 60 步二分法自动扩张支撑半径 $S$ ，直到满足解析误差上界。例如当 $\eta = 0.25$ 、要求截断损失 $\le 10^{-3}$ 时，支撑半径必须自动扩张至 $S \approx 79.6\,\mathrm{FWHM}$ ！
 
@@ -224,9 +224,9 @@ $$
 1. **非负裁剪与满阱饱和**（`apply_saturation`）：生成布尔 `saturated_mask = (values >= full_well_counts)` 并裁剪至 $C_{\mathrm{FW}}$ ；
 2. **弱非线性响应**（`_apply_nonlinearity`）：对 $|\alpha_{\mathrm{nl}}| < 1$ ，按二次曲率映射
 
-   ```math
-   \check{y}_p = y_{\mathrm{sat},p} + \alpha_{\mathrm{nl}}\, y_{\mathrm{sat},p}\left(1 - \frac{y_{\mathrm{sat},p}}{C_{\mathrm{FW}}}\right)
-   ```
+$$
+\check{y}_p = y_{\mathrm{sat},p} + \alpha_{\mathrm{nl}}\, y_{\mathrm{sat},p}\left(1 - \frac{y_{\mathrm{sat},p}}{C_{\mathrm{FW}}}\right)
+$$
 
    该形式在 $0$ 和 $C_{\mathrm{FW}}$ 两端点不动，在中段引入平滑弯曲；
 3. **ADC 位数离散量化**（`_quantize`）：对 $b = \text{adc\_bits} \in [1, 32]$ ，最大码字 $Q_{\max} = 2^b - 1$ ，将归一化信号四舍五入至整数码字后再缩放回等效计数域；

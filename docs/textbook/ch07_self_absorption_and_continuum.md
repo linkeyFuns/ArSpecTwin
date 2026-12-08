@@ -288,9 +288,9 @@ $$
 4. 根号内 $[k_B m_e] = (\mathrm{J\,K^{-1}})\cdot\mathrm{kg} = (\mathrm{kg\,m^2\,s^{-2}\,K^{-1}})\cdot\mathrm{kg} = \mathrm{kg^2\,m^2\,s^{-2}\,K^{-1}}$ ，开平方得 $[(k_B m_e)^{-1/2}] = \mathrm{kg^{-1}\,m^{-1}\,s\,K^{1/2}}$ ；
 5. 利用 $\mathrm{J} = \mathrm{kg\,m^2\,s^{-2}}$ ，二者相乘：
 
-   ```math
-   [C_{\mathrm{ff},\lambda}] = (\mathrm{J^2\,m^3})\cdot(\mathrm{kg^{-1}\,m^{-1}\,s\,K^{1/2}}) = \mathrm{J\cdot(kg\,m^2\,s^{-2})\cdot m^3 \cdot kg^{-1}\,m^{-1}\,s\,K^{1/2}} = \mathrm{J\,s^{-1}\,m^4\,K^{1/2}} = \mathrm{W\,m^4\,K^{1/2}}
-   ```
+$$
+[C_{\mathrm{ff},\lambda}] = (\mathrm{J^2\,m^3})\cdot(\mathrm{kg^{-1}\,m^{-1}\,s\,K^{1/2}}) = \mathrm{J\cdot(kg\,m^2\,s^{-2})\cdot m^3 \cdot kg^{-1}\,m^{-1}\,s\,K^{1/2}} = \mathrm{J\,s^{-1}\,m^4\,K^{1/2}} = \mathrm{W\,m^4\,K^{1/2}}
+$$
 
    （附上无量纲立体角因子的 $\mathrm{sr}^{-1}$ ，即 $\mathrm{W\,m^4\,K^{1/2}\,sr^{-1}}$ ）；
 6. 乘以光程与粒子数因子 $\left[L \cdot \frac{n_e n_i}{\lambda^2 \sqrt{T_e}}\right] = \mathrm{m} \cdot \frac{\mathrm{m^{-3}\cdot m^{-3}}}{\mathrm{m^2 \cdot K^{1/2}}} = \mathrm{m^{-7}\,K^{-1/2}}$ ；
