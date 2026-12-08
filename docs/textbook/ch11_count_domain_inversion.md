@@ -19,7 +19,7 @@
 
 ## 11.1 正演良态与反演病态：从 Hadamard 适定性看 OES 光谱反演
 
-在第 1 章至第 9 章中，我们完成了低温氩等离子体发射光谱数字孪生的**正演问题（Forward Problem）**：给定一组等离子体微观或有效宏观参数 $\boldsymbol{\theta}$ （例如有效激发温度 $T_{\mathrm{exc}}$ 、上能级总柱密度 $N_{\mathrm{tot}}$ 、本征高斯展宽 $\sigma_{\mathrm{int}}$ ，或在碰撞–辐射框架下的电子温度 $T_{\mathrm{e}}$ 、电子密度 $n_{\mathrm{e}}$ 与逃逸因子 $\beta_{1\mathrm{s}_4}, \beta_{1\mathrm{s}_2}$ ），经由原子跃迁数据、线型展宽、辐射传输与光谱仪光学–光电传递算子 $\mathcal{F}$ ，计算出每个探测器像元 $p$ 上的确定性期望计数向量：
+在第 1 章至第 9 章中，我们完成了低温氩等离子体发射光谱数字孪生的**正演问题（Forward Problem）**：给定一组等离子体微观或有效宏观参数 $\boldsymbol{\theta}$ （例如有效激发温度 $T_{\mathrm{exc}}$ 、上能级总柱密度 $N_{\mathrm{tot}}$ 、本征高斯展宽 $\sigma_{\mathrm{int}}$ ，或在碰撞–辐射框架下的电子温度 $T_{\mathrm{e}}$ 、电子密度 $n_{\mathrm{e}}$ 与逃逸因子 $\beta_{1\mathrm{s} _ 4}, \beta_{1\mathrm{s} _ 2}$ ），经由原子跃迁数据、线型展宽、辐射传输与光谱仪光学–光电传递算子 $\mathcal{F}$ ，计算出每个探测器像元 $p$ 上的确定性期望计数向量：
 
 $$
 \boldsymbol{\mu}(\boldsymbol{\theta}) = \mathcal{F}(\boldsymbol{\theta}) \in \mathbb{R}^{N_{\mathrm{pix}}}
@@ -39,7 +39,7 @@ $$
 
 - **存在性破缺（模型失配与观测噪声）**：真实观测 $\mathbf{y}$ 包含随机光子散粒噪声（Shot Noise）、探测器读出噪声（Readout Noise）、模数转换量化误差（ADC Quantization Error），以及物理模型尚未闭合的偏差（如相对光谱响应标定残留倾斜、未知连续谱本底、未建模的碰撞通道或自吸收效应）。因此，观测点 $\mathbf{y}$ 通常根本不落在正演流形 $\{\mathcal{F}(\boldsymbol{\theta}) : \boldsymbol{\theta} \in \Omega\}$ 上，严格满足 $\mathcal{F}(\boldsymbol{\theta}) = \mathbf{y}$ 的精确解并不存在，我们只能退而求其次寻找统计意义下的最优近似解（如极小化负对数似然或加权残差平方和）。
 - **唯一性破缺（非线性补偿与多峰地形）**：激发温度 $T_{\mathrm{exc}}$ 通过玻尔兹曼指数因子 $\exp(-E_u / k_{\mathrm{B}} T_{\mathrm{exc}})$ 调控不同上能级谱线的相对强度，而仪器相对光谱响应的波长倾斜（Response Tilt）与连续谱背景斜率（Background Slope）同样会系统性地改变短波与长波端谱线的表观比值。当多条谱线的上能级能量 $E_u$ 与波长 $\lambda_{ul}$ 存在统计相关性时，两组截然不同的参数可能生成在噪声水平内几乎无法区分的期望谱；此外，非线性目标函数 $\chi^2(\boldsymbol{\theta})$ 在高维参数空间中常常呈现非凸、弯曲峡谷（Curved Valley）甚至多个局部极小（Local Minima）的地形，单起点局部优化器的收敛点无法保证全局唯一。
-- **稳定性破缺（卷积平滑算子的紧性与高频信息衰减）**：仪器线型函数 $\mathrm{ILSF}(\lambda)$ 对本征发射谱的卷积本质上是一个第一类 Fredholm 积分算子。卷积属于平滑算子，会剧烈衰减高于仪器带宽的光谱频率分量。例如，当通用硅阵列光谱仪的仪器半高全宽 $\mathrm{FWHM}_{\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$ （对应高斯标准差 $\sigma_{\mathrm{ILSF}} \approx 42.5\,\mathrm{pm}$ ），而低温氩热多普勒本征线宽仅为 $\sigma_{\mathrm{int}} \approx 20\,\mathrm{pm}$ 时，观测合成宽度 $\sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}$ 的主导项已被仪器展宽锁死。试图从带噪观测中反卷积提取 $\sigma_{\mathrm{int}}$ 时，像元计数上的微小噪声起伏会被放大数倍乃至数十倍，导致反演参数剧烈震荡或直接撞向人为设定的搜索边界。
+- **稳定性破缺（卷积平滑算子的紧性与高频信息衰减）**：仪器线型函数 $\mathrm{ILSF}(\lambda)$ 对本征发射谱的卷积本质上是一个第一类 Fredholm 积分算子。卷积属于平滑算子，会剧烈衰减高于仪器带宽的光谱频率分量。例如，当通用硅阵列光谱仪的仪器半高全宽 $\mathrm{FWHM} _ {\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$ （对应高斯标准差 $\sigma_{\mathrm{ILSF}} \approx 42.5\,\mathrm{pm}$ ），而低温氩热多普勒本征线宽仅为 $\sigma_{\mathrm{int}} \approx 20\,\mathrm{pm}$ 时，观测合成宽度 $\sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}$ 的主导项已被仪器展宽锁死。试图从带噪观测中反卷积提取 $\sigma_{\mathrm{int}}$ 时，像元计数上的微小噪声起伏会被放大数倍乃至数十倍，导致反演参数剧烈震荡或直接撞向人为设定的搜索边界。
 
 ### 为什么坚持计数域直接反演，而不是传统“两步法”？
 
@@ -99,7 +99,7 @@ $$
   2. **坏像元与宇宙线剔除**：若传入 `bad_pixel_mask` 则以其为准，否则自动回退到仪器模型中登记的静态坏像元索引列表 `model.bad_pixel_indices`；宇宙线掩膜 `cosmic_ray_mask` 若存在亦同步剔除；
   3. **自由度守门**：在 `make_m1_log_expected_count_forward` 中，掩膜 `fit_mask` 必须至少选中 1 个有效像元；而在六参数拟合 `fit_joint_shape_observation` 中，进一步要求有效像元数严格大于参数维数（`observed.size > 6`），以保证统计自由度 $\nu = |\mathcal{M}| - N_{\mathrm{param}} \ge 1$ 。
 
-此外，在实际物理诊断中还需审慎权衡**低信噪比（Low-SNR）像元**的取舍。对于宽波段阵列光谱仪（例如 2048 或 8192 个像元），发射谱线往往仅占据几十到几百个像元，其余绝大多数像元均落在纯背景或暗电流区域。若背景模型正确，保留这些低信噪比基线像元反而有助于精确锁定连续谱振幅 $A_{\mathrm{bg}}$ 与背景斜率 $s_B$ ；但若观测计数极低（ $y_p \to 0$ ）甚至在实测扣暗场后出现负值，则泊松分布严重偏离高斯对称近似，此时直接套用代入方差 $\hat{\sigma}_p^2 \approx y_p + \sigma_{\mathrm{read}}^2$ 会系统性低估低计数像元的真实方差（使其获得过高权重），或者在总像元数庞大时稀释核心谱线区域对总 $\chi^2_\nu$ 的贡献——这正是为何既要监控全谱 $\chi^2_\nu$ ，也要单独审视谱线窗口内的加权残差分布。
+此外，在实际物理诊断中还需审慎权衡**低信噪比（Low-SNR）像元**的取舍。对于宽波段阵列光谱仪（例如 2048 或 8192 个像元），发射谱线往往仅占据几十到几百个像元，其余绝大多数像元均落在纯背景或暗电流区域。若背景模型正确，保留这些低信噪比基线像元反而有助于精确锁定连续谱振幅 $A_{\mathrm{bg}}$ 与背景斜率 $s_B$ ；但若观测计数极低（ $y_p \to 0$ ）甚至在实测扣暗场后出现负值，则泊松分布严重偏离高斯对称近似，此时直接套用代入方差 $\hat{\sigma} _ p^2 \approx y_p + \sigma_{\mathrm{read}}^2$ 会系统性低估低计数像元的真实方差（使其获得过高权重），或者在总像元数庞大时稀释核心谱线区域对总 $\chi^2_\nu$ 的贡献——这正是为何既要监控全谱 $\chi^2_\nu$ ，也要单独审视谱线窗口内的加权残差分布。
 
 ---
 
@@ -158,7 +158,7 @@ $$
 
 观察上表中的“典型量级”一栏，你会立刻发现一个触目惊心的数值鸿沟：上能级总柱密度 $N_{\mathrm{tot}} \sim 10^{10}\,\mathrm{m}^{-2}$ ，而本征高斯线宽 $\sigma_{\mathrm{int}} \sim 2\times 10^{-11}\,\mathrm{m}$ ——两者在同一物理参数向量中的数值跨度高达 **$21$ 个数量级**！
 
-如果直接在原始物理坐标 $\boldsymbol{\theta}_{\mathrm{phys}} = (T_{\mathrm{exc}}, N_{\mathrm{tot}}, \sigma_{\mathrm{int}}, A_{\mathrm{bg}}, s_R, s_B)^\mathrm{T}$ 上调用基于欧氏球面信赖域的非线性最小二乘求解器，会发生三重数值灾难：
+如果直接在原始物理坐标 $\boldsymbol{\theta} _ {\mathrm{phys}} = (T_{\mathrm{exc}}, N_{\mathrm{tot}}, \sigma_{\mathrm{int}}, A_{\mathrm{bg}}, s_R, s_B)^\mathrm{T}$ 上调用基于欧氏球面信赖域的非线性最小二乘求解器，会发生三重数值灾难：
 - **灾难一：Jacobian 列范数极端失衡**。 $\partial \boldsymbol{\mu} / \partial \sigma_{\mathrm{int}}$ 的数值比 $\partial \boldsymbol{\mu} / \partial N_{\mathrm{tot}}$ 大出约 $10^{21}$ 倍，正规方程矩阵 $J^\mathrm{T} J$ 的条件数直接冲破双精度浮点数的表示极限（ $\kappa \gg 10^{16}$ ），导致线性子问题数值奇异，步长计算完全失灵；
 - **灾难二：正定性约束频繁越界**。信赖域试探步在物理线性空间中极易跨过 $0$ 点，产生 $T_{\mathrm{exc}} \le 0$ （导致玻尔兹曼因子溢出或无意义）或 $\sigma_{\mathrm{int}} \le 0$ （导致高斯线型除零）等非法物理态；
 - **灾难三：有限差分步长失配**。统一绝对步长对 $\sigma_{\mathrm{int}}$ 而言大如山岳、对 $N_{\mathrm{tot}}$ 而言却小于机器舍入精度。
@@ -173,9 +173,11 @@ $$
 - **数学与数值分析优势**：
   1. **严格保正与自然无约束化**：对任意有限实数 $\eta_0, \eta_1, \eta_2, \eta_3 \in \mathbb{R}$ ，解码后的前四个物理参数 $\mathrm{e}^{\eta_i}$ 严格为正，彻底杜绝优化器试探出负温度、负密度或负线宽；
   2. **量纲消除与相对步长对齐**：由链式法则，前四列导数满足
-     $$
+
+     ```math
      \frac{\partial \boldsymbol{\mu}}{\partial \eta_i} = \frac{\partial \boldsymbol{\mu}}{\partial (\ln \theta_i)} = \theta_i \frac{\partial \boldsymbol{\mu}}{\partial \theta_i}, \qquad i \in \{0, 1, 2, 3\}
-     $$
+     ```
+
      其量纲与 $\boldsymbol{\mu}$ 完全一致（均为 $\mathrm{counts}$ ），不再依赖 $\theta_i$ 的国际单位制数量级！同时，在 $\eta$ 空间移动一步 $\Delta \eta_i = 0.01$ ，对四个正参数均统一对应约 $1\%$ 的相对物理变化，使多维等值面从极度扁平的“针状椭球”恢复为接近各向同性的良态几何；
   3. **有符号斜率保持线性的必然性**： $s_R$ 与 $s_B$ 本身已经是量级为 $O(1)$ 的无量纲有符号分数，且物理基准态恰恰位于 $s_R = 0, s_B = 0$ （平坦响应、水平背景）。对一个跨越零点且允许正负对称取值的参数取对数既无数学定义，也会人为撕裂零点两侧的连通性。因此，后两个参数保持线性编码，并在多起点分离度度量中使用其箱式区间宽度 `upper[4:] - lower[4:]` 作为特征尺度（见源码第 178 行 `parameter_scales=np.concatenate((np.ones(4), upper[4:] - lower[4:]))[:dimension]`），与前四维取 `1.0`（对应 $e^1$ 倍相对尺度）自然对齐。
 
@@ -205,7 +207,7 @@ $$
 
 如第 9 章所推导，在阵列光谱仪的线性未饱和区，第 $p$ 个像元上观测到的总计数 $y_p$ 叠加了三项近似相互独立的随机噪声机制：
 
-1. **光子与暗电流散粒噪声（Poisson Shot Noise）**：服从泊松分布 $\mathrm{Poisson}(\mu_p)$ ，其理论方差等于期望计数本身 $\mathrm{Var}_{\mathrm{shot}}(y_p) = \max(\mu_p, 0)$ （其中 $\mu_p \ge 0$ 已包含曝光时间内的暗计数期望 $r_{\mathrm{dark}} t_{\mathrm{exp}}$ ）；
+1. **光子与暗电流散粒噪声（Poisson Shot Noise）**：服从泊松分布 $\mathrm{Poisson}(\mu_p)$ ，其理论方差等于期望计数本身 $\mathrm{Var} _ {\mathrm{shot}}(y_p) = \max(\mu_p, 0)$ （其中 $\mu_p \ge 0$ 已包含曝光时间内的暗计数期望 $r_{\mathrm{dark}} t_{\mathrm{exp}}$ ）；
 2. **探测器电子学读出噪声（Gaussian Readout Noise）**：零均值高斯分布，方差为 $\sigma_{\mathrm{read}}^2$ （单位 $\mathrm{counts}^2$ ）；
 3. **模数转换量化噪声（ADC Quantization Noise）**：对于位宽为 $b$ bit（`adc_bits`）、满阱对应满量程 $C_{\mathrm{FW}}$ 的均匀线性量化器，单个量化台阶宽度为 $\Delta_q = C_{\mathrm{FW}} / (2^b - 1)$ ，在细量化假设下量化误差近似服从 $[-\Delta_q/2, +\Delta_q/2]$ 均匀分布，方差为 $\Delta_q^2 / 12$ 。
 
@@ -225,9 +227,9 @@ $$
 \hat{\sigma}_p^2 = y_p + \sigma_{\mathrm{read}}^2 + \frac{\Delta_q^2}{12}
 $$
 
-（对应 `detector_count_standard_deviation_counts` 第 71–77 行），则权重 $\hat{\sigma}_p$ 在整个优化迭代过程中保持为正实常数（代码强制校验 `np.all(y >= 0)` 且 `sigma > 0`），避免权重随参数 $\boldsymbol{\theta}$ 变化而改变似然归一常数。需注意：在极低计数且无读出噪声的纯单光子极限下（例如 $y_p \in \{0, 1, 2\}$ 且 $\sigma_{\mathrm{read}} \approx 0$ ），高斯近似与 Neyman 代入方差都会失效，此时应改用精确泊松对数似然（Cash 统计量）；但在典型的 CCD/CMOS 阵列光谱仪场景中（ $\sigma_{\mathrm{read}} \ge 1\text{–}5\,\mathrm{counts}$ ）， $\hat{\sigma}_p$ 处处严格有正下界，高斯近似与 WLS 具有良好的数值鲁棒性。
+（对应 `detector_count_standard_deviation_counts` 第 71–77 行），则权重 $\hat{\sigma} _ p$ 在整个优化迭代过程中保持为正实常数（代码强制校验 `np.all(y >= 0)` 且 `sigma > 0`），避免权重随参数 $\boldsymbol{\theta}$ 变化而改变似然归一常数。需注意：在极低计数且无读出噪声的纯单光子极限下（例如 $y_p \in \{0, 1, 2\}$ 且 $\sigma_{\mathrm{read}} \approx 0$ ），高斯近似与 Neyman 代入方差都会失效，此时应改用精确泊松对数似然（Cash 统计量）；但在典型的 CCD/CMOS 阵列光谱仪场景中（ $\sigma_{\mathrm{read}} \ge 1\text{–}5\,\mathrm{counts}$ ）， $\hat{\sigma} _ p$ 处处严格有正下界，高斯近似与 WLS 具有良好的数值鲁棒性。
 
-在独立高斯近似下，观测向量 $\mathbf{y}_{\mathcal{M}}$ 的对数似然函数（Log-Likelihood）为：
+在独立高斯近似下，观测向量 $\mathbf{y} _ {\mathcal{M}}$ 的对数似然函数（Log-Likelihood）为：
 
 $$
 \ln p(\mathbf{y}_{\mathcal{M}} \mid \boldsymbol{\theta}) = -\frac{1}{2}\sum_{p \in \mathcal{M}} \ln\left(2\pi \sigma_p^2\right) - \frac{1}{2}\sum_{p \in \mathcal{M}} \left(\frac{y_p - \mu_p(\boldsymbol{\theta})}{\sigma_p}\right)^2
@@ -270,7 +272,7 @@ $$
 p(\boldsymbol{\theta}) = \prod_{i} \frac{1}{\sqrt{2\pi}\,\sigma_{\mathrm{prior}, i}} \exp\!\left[-\frac{1}{2}\left(\frac{\theta_i - \mu_{\mathrm{prior}, i}}{\sigma_{\mathrm{prior}, i}}\right)^2\right]
 $$
 
-根据贝叶斯定理 $p(\boldsymbol{\theta} \mid \mathbf{y}_{\mathcal{M}}) \propto p(\mathbf{y}_{\mathcal{M}} \mid \boldsymbol{\theta})\,p(\boldsymbol{\theta})$ ，两边取负自然对数，**最大后验（Maximum A Posteriori, MAP）**估计等价于极小化去掉常数项后的负对数后验：
+根据贝叶斯定理 $p(\boldsymbol{\theta} \mid \mathbf{y} _ {\mathcal{M}}) \propto p(\mathbf{y} _ {\mathcal{M}} \mid \boldsymbol{\theta})\,p(\boldsymbol{\theta})$ ，两边取负自然对数，**最大后验（Maximum A Posteriori, MAP）**估计等价于极小化去掉常数项后的负对数后验：
 
 $$
 -\ln p(\boldsymbol{\theta} \mid \mathbf{y}_{\mathcal{M}}) = \frac{1}{2}\underbrace{\sum_{p \in \mathcal{M}} \left(\frac{\mu_p(\boldsymbol{\theta}) - y_p}{\sigma_p}\right)^2}_{\chi^2_{\mathrm{data}}(\boldsymbol{\theta})} + \frac{1}{2}\underbrace{\sum_{i} \left(\frac{\theta_i - \mu_{\mathrm{prior}, i}}{\sigma_{\mathrm{prior}, i}}\right)^2}_{\chi^2_{\mathrm{prior}}(\boldsymbol{\theta})} + \mathrm{const}
@@ -287,7 +289,7 @@ prior_residual = (parameters - prior.mean) / prior.standard_deviation
 return np.asarray(np.concatenate((data_residual, prior_residual)), dtype=np.float64)
 ```
 
-这样做的数学威力在于：增广残差向量 $\mathbf{r}_{\mathrm{aug}}(\boldsymbol{\theta}) = [\mathbf{r}_{\mathrm{data}}(\boldsymbol{\theta});\; \mathbf{r}_{\mathrm{prior}}(\boldsymbol{\theta})]^\mathrm{T}$ 的二范数平方恰好等于 $\chi^2_{\mathrm{data}} + \chi^2_{\mathrm{prior}}$ ，因而可以直接复用高精度 Gauss–Newton / TRF 求解器 `scipy.optimize.least_squares`！更妙的是，增广 Jacobian $J_{\mathrm{aug}} = [J_{\mathrm{data}};\; \Sigma_{\mathrm{prior}}^{-1/2}]$ 的法矩阵自动满足：
+这样做的数学威力在于：增广残差向量 $\mathbf{r} _ {\mathrm{aug}}(\boldsymbol{\theta}) = [\mathbf{r} _ {\mathrm{data}}(\boldsymbol{\theta});\; \mathbf{r} _ {\mathrm{prior}}(\boldsymbol{\theta})]^\mathrm{T}$ 的二范数平方恰好等于 $\chi^2_{\mathrm{data}} + \chi^2_{\mathrm{prior}}$ ，因而可以直接复用高精度 Gauss–Newton / TRF 求解器 `scipy.optimize.least_squares`！更妙的是，增广 Jacobian $J_{\mathrm{aug}} = [J_{\mathrm{data}};\; \Sigma_{\mathrm{prior}}^{-1/2}]$ 的法矩阵自动满足：
 
 $$
 J_{\mathrm{aug}}^\mathrm{T} J_{\mathrm{aug}} = J_{\mathrm{data}}^\mathrm{T} J_{\mathrm{data}} + \Sigma_{\mathrm{prior}}^{-1}
@@ -364,7 +366,7 @@ $$
 - **对照臂 A（固定线宽，`fix_intrinsic_width=True`）**：仅反演 2 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}})$ ，本征高斯线宽 $\sigma_{\mathrm{int}}$ 锁定在已知真值（例如默认配置中的 $20\,\mathrm{pm} = 2\times 10^{-11}\,\mathrm{m}$ ）；
 - **对照臂 B（自由线宽，`fix_intrinsic_width=False`）**：联合反演 3 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}}, \ln \sigma_{\mathrm{int}})$ ，让优化器从含噪计数谱中同时提取温度、柱密度与本征线宽。
 
-让我们从第一性原理计算一下为何这两条分支在通用硅阵列光谱仪预设（`generic_silicon_oes_v1`，仪器分辨率典型 $\mathrm{FWHM}_{\mathrm{ILSF}} \sim 0.1\text{–}0.3\,\mathrm{nm}$ ）下会呈现出截然不同的数值行为。对于高斯型本征轮廓与高斯型仪器线型的卷积，观测到的谱线总高斯标准差为：
+让我们从第一性原理计算一下为何这两条分支在通用硅阵列光谱仪预设（`generic_silicon_oes_v1`，仪器分辨率典型 $\mathrm{FWHM} _ {\mathrm{ILSF}} \sim 0.1\text{–}0.3\,\mathrm{nm}$ ）下会呈现出截然不同的数值行为。对于高斯型本征轮廓与高斯型仪器线型的卷积，观测到的谱线总高斯标准差为：
 
 $$
 \sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}
@@ -378,7 +380,7 @@ $$
 
 - **公式来源**：双高斯卷积方差可加性的一阶对数微分推导；
 - **SI 单位**： $\sigma_{\mathrm{tot}}, \sigma_{\mathrm{int}}, \sigma_{\mathrm{ILSF}}$ 均为 $\mathrm{m}$ （常用皮米 $\mathrm{pm} = 10^{-12}\,\mathrm{m}$ 表达），对数灵敏度无量纲；
-- **定量震撼**：代入 $\sigma_{\mathrm{int}} = 20\,\mathrm{pm}$ 与 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.2\,\mathrm{nm}$ （对应 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}/(2\sqrt{2\ln 2}) \approx 84.9\,\mathrm{pm}$ ），上式分母高达 $1 + (84.9/20)^2 \approx 19.0$ ！也就是说，本征线宽 $\sigma_{\mathrm{int}}$ 剧烈变化 **$50\%$**，在探测器像元上引发的总谱线宽度变化还不到 **$2.6\%$**！如果再叠加有限像素采样与光子散粒噪声，自由线宽分支呈现三大典型现象：
+- **定量震撼**：代入 $\sigma_{\mathrm{int}} = 20\,\mathrm{pm}$ 与 $\mathrm{FWHM} _ {\mathrm{ILSF}} = 0.2\,\mathrm{nm}$ （对应 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}/(2\sqrt{2\ln 2}) \approx 84.9\,\mathrm{pm}$ ），上式分母高达 $1 + (84.9/20)^2 \approx 19.0$ ！也就是说，本征线宽 $\sigma_{\mathrm{int}}$ 剧烈变化 **$50\%$**，在探测器像元上引发的总谱线宽度变化还不到 **$2.6\%$**！如果再叠加有限像素采样与光子散粒噪声，自由线宽分支呈现三大典型现象：
   1. **线宽恢复误差大幅放大或触碰箱式边界**： $\ln \sigma_{\mathrm{int}}$ 的相对误差与 Fisher 对数标准差 `fisher_log_std` 远高于 $\ln T_{\mathrm{exc}}$ 和 $\ln N_{\mathrm{tot}}$ ，在低信噪比或粗分辨率下极易触发 `hit_bound = True`（`backend/m1_recovery_sim.py` 第 363–367 行按距边界不超过区间跨度 $10^{-4}$ 判定）；
   2. **优化求值次数上升**：原本光滑迅速收敛的二维碗状地形，在引入弱约束的第三维 $\ln \sigma_{\mathrm{int}}$ 后变为狭长浅谷，需要更多次前向求值（`evaluations`）；
   3. **对温度与柱密度的间接泄漏**：当 $\sigma_{\mathrm{int}}$ 在噪声驱使下偏离真值时，线芯峰值高度与线翼面积的微小再分配会略微牵动 $\ln N_{\mathrm{tot}}$ 乃至 $\ln T_{\mathrm{exc}}$ 的估计，并在多参数相关矩阵中显现非零非对角项。
@@ -412,9 +414,9 @@ $$
 ## 11.7 习题与思考题
 
 1. **概念辨析（Hadamard 适定性与两步法）**：结合 11.1 节的推导，说明为什么传统“先除相对响应、扣连续谱本底、单线高斯积分，再做玻尔兹曼线性回归”的两步法在存在相近谱线重叠、弱线低信噪比或强线线芯饱和时会系统性劣于计数域直接联合反演。在什么理想极限下，两种方法会给出统计等价的激发温度估计？
-2. **数学推导（对数–线性混合重参数化的 Jacobian 变换）**：设正演模型 $\boldsymbol{\mu}(\boldsymbol{\theta}_{\mathrm{phys}})$ 对物理参数 $\boldsymbol{\theta}_{\mathrm{phys}}$ 的 Jacobian 为 $J_{\mathrm{phys}}$ 。求经 `encode_joint_parameters` 变换后的编码空间 Jacobian $J_{\eta}$ 与 $J_{\mathrm{phys}}$ 之间的显式矩阵关系，并证明：对于任意全正对角矩阵 $D$ ，若仅做参数列线性缩放而不引入先验，无约束 WLS 的最优物理参数解 $\hat{\boldsymbol{\theta}}_{\mathrm{phys}}$ 保持不变，但信赖域步长轨迹与信息矩阵条件数会发生显著改变。
-3. **统计分析（Neyman vs. Pearson $\chi^2$ 与量化噪声）**：比较计数域中代入观测方差 $\hat{\sigma}_p^2 = y_p + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Neyman 权重）与模型期望方差 $\sigma_p^2(\boldsymbol{\theta}) = \mu_p(\boldsymbol{\theta}) + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Pearson 权重）在低计数区（如 $y_p \sim 5$ 、 $\sigma_{\mathrm{read}} = 0.5$ ）对拟合幅度的系统偏置方向（提示：考虑向下涨落 $y_p < \mu_p$ 的像元在 Neyman 权重中获得了更大还是更小的权重？）。对于 16-bit ADC、满阱 $C_{\mathrm{FW}} = 65535\,\mathrm{counts}$ 、读出噪声 $\sigma_{\mathrm{read}} = 3\,\mathrm{counts}$ 的探测器，计算量化噪声项 $\Delta_q^2/12$ 占读出噪声方差的百分比。
-4. **贝叶斯推导（MAP 增广残差与后验协方差）**：从高斯似然与独立高斯先验出发，证明 `src/arspectwin/infer/map.py::fit_map` 通过拼接残差向量 $\mathbf{r}_{\mathrm{aug}} = [\mathbf{r}_{\mathrm{data}};\; \mathbf{r}_{\mathrm{prior}}]$ 所极小化的二范数平方严格等于 $2\times(-\ln p(\boldsymbol{\theta}\mid \mathbf{y}) - \mathrm{const})$ 。进一步分析：如果强行像 `fit_wls` 那样把 `fit_map` 的协方差乘以数据约化卡方 $\chi^2_\nu$ ，会在模型失配（ $\chi^2_\nu = 10$ ）时对先验约束产生何种荒谬的扭曲？
+2. **数学推导（对数–线性混合重参数化的 Jacobian 变换）**：设正演模型 $\boldsymbol{\mu}(\boldsymbol{\theta} _ {\mathrm{phys}})$ 对物理参数 $\boldsymbol{\theta} _ {\mathrm{phys}}$ 的 Jacobian 为 $J_{\mathrm{phys}}$ 。求经 `encode_joint_parameters` 变换后的编码空间 Jacobian $J_{\eta}$ 与 $J_{\mathrm{phys}}$ 之间的显式矩阵关系，并证明：对于任意全正对角矩阵 $D$ ，若仅做参数列线性缩放而不引入先验，无约束 WLS 的最优物理参数解 $\hat{\boldsymbol{\theta}} _ {\mathrm{phys}}$ 保持不变，但信赖域步长轨迹与信息矩阵条件数会发生显著改变。
+3. **统计分析（Neyman vs. Pearson $\chi^2$ 与量化噪声）**：比较计数域中代入观测方差 $\hat{\sigma} _ p^2 = y_p + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Neyman 权重）与模型期望方差 $\sigma_p^2(\boldsymbol{\theta}) = \mu_p(\boldsymbol{\theta}) + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Pearson 权重）在低计数区（如 $y_p \sim 5$ 、 $\sigma_{\mathrm{read}} = 0.5$ ）对拟合幅度的系统偏置方向（提示：考虑向下涨落 $y_p < \mu_p$ 的像元在 Neyman 权重中获得了更大还是更小的权重？）。对于 16-bit ADC、满阱 $C_{\mathrm{FW}} = 65535\,\mathrm{counts}$ 、读出噪声 $\sigma_{\mathrm{read}} = 3\,\mathrm{counts}$ 的探测器，计算量化噪声项 $\Delta_q^2/12$ 占读出噪声方差的百分比。
+4. **贝叶斯推导（MAP 增广残差与后验协方差）**：从高斯似然与独立高斯先验出发，证明 `src/arspectwin/infer/map.py::fit_map` 通过拼接残差向量 $\mathbf{r} _ {\mathrm{aug}} = [\mathbf{r} _ {\mathrm{data}};\; \mathbf{r} _ {\mathrm{prior}}]$ 所极小化的二范数平方严格等于 $2\times(-\ln p(\boldsymbol{\theta}\mid \mathbf{y}) - \mathrm{const})$ 。进一步分析：如果强行像 `fit_wls` 那样把 `fit_map` 的协方差乘以数据约化卡方 $\chi^2_\nu$ ，会在模型失配（ $\chi^2_\nu = 10$ ）时对先验约束产生何种荒谬的扭曲？
 5. **数值诊断（多起点分离度与边界激活）**：在一次六参数 `fit_joint_shape_observation` 运行中，8 个起点全部返回 `OptimizationAttemptStatus.SUCCESS`，目标 $\chi^2$ 均落在 $[4120.1, 4120.4]$ 之间（自由度 $\nu = 4090$ ），但 `maximum_scaled_solution_separation = 0.42` 超过容差 `0.1`，且 `best_solution_on_boundary = False`。请解释为什么会出现“目标卡方几乎完全一致，但参数解明显不一致”的现象，并给出至少两种下一步的物理或数值诊断手段。
 6. **编程实践（选择性先验消融）**：基于 `src/arspectwin/infer/wls.py`、`src/arspectwin/infer/map.py` 与 `src/arspectwin/infer/response_prior.py`，编写一个独立测试脚本：构造一条带未知响应倾斜 $s_R^\star = +0.15$ 的合成 M1 计数谱，对比 (a) 固定 $s_R = 0$ （模型失配）、(b) 自由估计 $s_R$ 无先验、(c) 对 $s_R$ 施加均值 $0.12$ 、标准差 $0.05$ 的 `ResponseTiltGaussianPrior` 三种情况下， $T_{\mathrm{exc}}$ 的恢复偏差与 `data_chi_square` / `prior_chi_square` 的变化规律。
 

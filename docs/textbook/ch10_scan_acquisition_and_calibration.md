@@ -104,6 +104,7 @@ $$
 $$
 \lambda_{\mathrm{src},\min} \le \lambda_0 < \lambda_1 < \dots < \lambda_{N_\lambda - 1} \le \lambda_{\mathrm{src},\max}
 $$
+
 2. **统一谱密度坐标**：
    调用 `convert_spectral_density` 将源光谱统一换算至每米波长单位（`SpectralDensityUnit.PER_METRE`），记为 $L_\lambda(\lambda)$ ，单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ 。
 3. **窄高斯探针与通量审计复用**：
@@ -244,7 +245,7 @@ def validate_scan_request(
 > \frac{C_2}{C_1} = \frac{R_{\mathrm{rel}}(\lambda_2)}{R_{\mathrm{rel}}(\lambda_1)} \cdot \frac{\lambda_1 A_2 g_2}{\lambda_2 A_1 g_1} \exp\!\left(-\frac{E_2 - E_1}{k_{\mathrm{B}} T_{\mathrm{e}}}\right)
 > $$
 >
-> 设标定或未标定引入的相对响应比系统偏差因子为 $\delta_R \equiv \left[\hat{R}_{\mathrm{rel}}(\lambda_2)/\hat{R}_{\mathrm{rel}}(\lambda_1)\right] / \left[R_{\mathrm{rel}}(\lambda_2)/R_{\mathrm{rel}}(\lambda_1)\right]$ （单位无量纲，无偏差时 $\delta_R = 1$ ）。两边取对数后可得表观反演电子温度 $T_{\mathrm{e}}^{\mathrm{app}}$ 与真实温度 $T_{\mathrm{e}}^{\mathrm{true}}$ 的精确偏差关系：
+> 设标定或未标定引入的相对响应比系统偏差因子为 $\delta_R \equiv \left[\hat{R} _ {\mathrm{rel}}(\lambda_2)/\hat{R} _ {\mathrm{rel}}(\lambda_1)\right] / \left[R_{\mathrm{rel}}(\lambda_2)/R_{\mathrm{rel}}(\lambda_1)\right]$ （单位无量纲，无偏差时 $\delta_R = 1$ ）。两边取对数后可得表观反演电子温度 $T_{\mathrm{e}}^{\mathrm{app}}$ 与真实温度 $T_{\mathrm{e}}^{\mathrm{true}}$ 的精确偏差关系：
 >
 > $$
 > \frac{1}{k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{app}}} - \frac{1}{k_{\mathrm{B}} T_{\mathrm{e}}^{\mathrm{true}}} = \frac{\ln \delta_R}{E_2 - E_1}
@@ -451,7 +452,7 @@ ArSpecTwin 通过**契约先行（Contract-First）**架构，在零实测数据
 3. **【统计分析：`sum` 与 `mean` 重复累积的方差陷阱】**
    在 `src/arspectwin/instrument/acquisition.py` 中，对同一稳定泊松过程独立重复采集 $N_r = 25$ 轮，每轮单箱期望计数 $\mu = 40$ 。
    - （a）分别写出 `mode="sum"` 与 `mode="mean"` 下累积计数的数学期望、方差与信噪比；
-   - （b）若下游最小二乘反演代码直接拿 `mode="mean"` 的输出 $\bar{C}$ 按 $\sigma_i^2 = \bar{C}_i$ 构造权重并计算约化卡方 $\chi_\nu^2 = \frac{1}{\nu}\sum (r_i^2 / \sigma_i^2)$ ，当物理模型完全正确时， $\mathbb{E}[\chi_\nu^2]$ 会趋近于什么数值？这会如何误导研究者对模型拟合优度的判断？
+   - （b）若下游最小二乘反演代码直接拿 `mode="mean"` 的输出 $\bar{C}$ 按 $\sigma_i^2 = \bar{C} _ i$ 构造权重并计算约化卡方 $\chi_\nu^2 = \frac{1}{\nu}\sum (r_i^2 / \sigma_i^2)$ ，当物理模型完全正确时， $\mathbb{E}[\chi_\nu^2]$ 会趋近于什么数值？这会如何误导研究者对模型拟合优度的判断？
 
 4. **【数值推导：暗底扣除后负计数截断归零的偏置】**
    设背景区域有 $N = 1000$ 个独立像元，每个像元上样本谱与同曝光暗谱的读出噪声独立服从 $\mathcal{N}(0, \sigma_{\mathrm{r}}^2)$ （忽略极小暗电流散粒噪声，取 $\sigma_{\mathrm{r}} = 3.0\,\mathrm{count}$ ）。

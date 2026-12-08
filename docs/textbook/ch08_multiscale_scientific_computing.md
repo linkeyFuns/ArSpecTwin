@@ -69,7 +69,7 @@ $$
 若要同时精确分辨紫外 $200\,\mathrm{nm}$ 处 $\sigma_{\mathrm{D}} \approx 0.25\,\mathrm{pm}$ 的线芯（ $\Delta\lambda \le 5\times 10^{-5}\,\mathrm{nm}$ ），所需点数将进一步飙升至 $1.8\times 10^7$ 点。此时叠加 $M = 628$ 条谱线的计算代价是什么？
 
 1. **Voigt 线型求值代价**：`src/arspectwin/spectra/lines.py::voigt_profile` 对每条混合展宽谱线调用 `scipy.special.wofz(z)`（复变 Faddeeva 函数）。对 $N_{\mathrm{unif}} = 4.5\times 10^6$ 点、 $M = 628$ 条线，需执行 $2.83\times 10^9$ 次复误差函数计算；即使每百万次 `wofz` 耗时 $30\,\mathrm{ms}$ ，仅光学薄发射合成一项就需耗时约 $85\,\mathrm{s}$ ，若同时开启阶段 A2 逐线吸收系数 $\kappa(\lambda)$ 计算（需再次遍历全部 628 条线），耗时翻倍至接近 3 分钟。
-2. **内存与下游卷积灾难**：单个 `float64` 一维数组在 $1.8\times 10^7$ 点上占用 $144\,\mathrm{MB}$ ，而 `wofz` 需构造 `complex128` 中间数组（单次分配 $288\,\mathrm{MB}$ ），加之仪器卷积阶段 `variable_pseudo_voigt_ilsf`（见第 9 章）在 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.5\,\mathrm{nm}$ 、支撑窗 $\pm 12\,\mathrm{FWHM} = \pm 6\,\mathrm{nm}$ 范围内对每个非零源点散射更新：在 $2\times 10^{-4}\,\mathrm{nm}$ 均匀步长下，单次支撑窗覆盖高达 $6\times 10^4$ 个目标网格点，全波段直接散射循环将达到 $O(10^{11})$ 次浮点运算——单次运行足以让普通科研工作站耗尽数十分钟！
+2. **内存与下游卷积灾难**：单个 `float64` 一维数组在 $1.8\times 10^7$ 点上占用 $144\,\mathrm{MB}$ ，而 `wofz` 需构造 `complex128` 中间数组（单次分配 $288\,\mathrm{MB}$ ），加之仪器卷积阶段 `variable_pseudo_voigt_ilsf`（见第 9 章）在 $\mathrm{FWHM} _ {\mathrm{ILSF}} = 0.5\,\mathrm{nm}$ 、支撑窗 $\pm 12\,\mathrm{FWHM} = \pm 6\,\mathrm{nm}$ 范围内对每个非零源点散射更新：在 $2\times 10^{-4}\,\mathrm{nm}$ 均匀步长下，单次支撑窗覆盖高达 $6\times 10^4$ 个目标网格点，全波段直接散射循环将达到 $O(10^{11})$ 次浮点运算——单次运行足以让普通科研工作站耗尽数十分钟！
 
 更重要的是，在这 $4.5\times 10^6$ 至 $1.8\times 10^7$ 个均匀节点中，**超过 99% 的节点位于远离任何谱线中心的平坦连续谱或零值空白区**，它们对谱线形态与积分精度毫无贡献，纯粹是在空烧 CPU 与内存带宽。这一洞察直接引出了宽波段多尺度科学计算的核心武器：**自适应非均匀源网格（Adaptive Non-Uniform Source Grid）**。
 
@@ -97,7 +97,7 @@ chunks: list[FloatArray] = [np.linspace(wavelength_min_m, wavelength_max_m, bg_c
 这三行代码同时守住了三个物理与工程边界：
 1. **ILSF 解析下限**：步长不超过 `min_ilsf_fwhm_m / 6.0`，确保在最窄仪器线型的单个 FWHM 内至少存在 6 个基底采样点，避免后续非均匀网格卷积 `variable_pseudo_voigt_ilsf` 时因目标节点过稀而出现卷积核失真或锯齿；
 2. **连续谱与响应曲线平滑度上限**：步长同时封顶于 $0.05\,\mathrm{nm}$ （`0.05e-9`），即便仪器 FWHM 宽至 $1\text{–}2\,\mathrm{nm}$ ，在电子–离子轫致辐射/复合连续谱与仪器相对响应插值上仍具备充分精度；
-3. **点数安全钳位 $[4001,\,30001]$**：对 $900\,\mathrm{nm}$ 宽波段、 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.5\,\mathrm{nm}$ 的通用硅基模板， $\mathrm{bg\_step} = \min(0.0833\,\mathrm{nm}, 0.05\,\mathrm{nm}) = 0.05\,\mathrm{nm}$ ，给出 $\mathrm{bg\_count} = 18001$ 点；若换用超高分辨仪器（例如 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.05\,\mathrm{nm}$ ），上限 `30001` 防止基底网格在全波段无节制膨胀，而窄窗（如 $50\,\mathrm{nm}$ ）下的下限 `4001` 保证窗口内始终有足够平滑的基底。
+3. **点数安全钳位 $[4001,\,30001]$**：对 $900\,\mathrm{nm}$ 宽波段、 $\mathrm{FWHM} _ {\mathrm{ILSF}} = 0.5\,\mathrm{nm}$ 的通用硅基模板， $\mathrm{bg\_step} = \min(0.0833\,\mathrm{nm}, 0.05\,\mathrm{nm}) = 0.05\,\mathrm{nm}$ ，给出 $\mathrm{bg\_count} = 18001$ 点；若换用超高分辨仪器（例如 $\mathrm{FWHM} _ {\mathrm{ILSF}} = 0.05\,\mathrm{nm}$ ），上限 `30001` 防止基底网格在全波段无节制膨胀，而窄窗（如 $50\,\mathrm{nm}$ ）下的下限 `4001` 保证窗口内始终有足够平滑的基底。
 
 **第二层：逐线高斯线芯加密（Per-Line Gaussian Core Refinement）**
 
@@ -113,14 +113,18 @@ $$
 
 这一设计背后有两个严密的数值分析计算：
 1. **核心步长 $h = 0.5\,\sigma_k$ 与梯形求积精度**：高斯函数 $g(x) = \frac{1}{\sqrt{2\pi}\sigma}\exp(-x^2/(2\sigma^2))$ 在全实轴上的复合梯形求积是一个著名的超收敛特例（由泊松求和公式 Poisson summation formula 给出，参见 Trefethen & Weideman 2014）：其相对积分误差为 $\epsilon_{\mathrm{trap}} \approx 2\exp(-2\pi^2 \sigma^2 / h^2)$ 。当 $h = 0.5\,\sigma$ 时：
-   $$
+
+   ```math
    \epsilon_{\mathrm{trap}} \approx 2\exp(-8\pi^2) \approx 2\exp(-78.96) \approx 1.0\times 10^{-34} \ll \varepsilon_{\mathrm{mach}}
-   $$
+   ```
+
    也就是说，仅仅每 $0.5\sigma$ 放一个点，高斯线芯的梯形求积离散误差就已远低于 IEEE-754 双精度浮点数的机器极限（ $2.22\times 10^{-16}$ ）！
 2. **截断半径 $\pm 8\sigma_k$ 的质量尾**：位于 $[-8\sigma_k, +8\sigma_k]$ 之外的高斯面积份额为：
-   $$
+
+   ```math
    \mathrm{erfc}\!\left(\frac{8}{\sqrt{2}}\right) = \mathrm{erfc}(4\sqrt{2}) \approx 1.24\times 10^{-15}
-   $$
+   ```
+
    这同样压低到了双精度舍入噪声量级！同时在 $m=0$ 处恰好命中峰值中心 $\lambda_k$ ，杜绝了任何“错峰丢面积”的相位误差。
 
 **第三层：条件触发的洛伦兹核心与几何远翼加密（Conditional Lorentzian Core & Geometric Wings）**
@@ -169,9 +173,11 @@ else:
 - **自适应源网格实测点数**：**56,794** 点（约 5.7 万点），其中基底约 18,001 点，628 条线的局部多普勒与洛伦兹加密净增约 38,793 点；
 - **相比均匀网格的压缩比**：相对于满足 $200\,\mathrm{nm}$ 紫外多普勒线芯所需的 $1.5\times 10^7$ 均匀网格点，节点数压缩了 **约 260 倍**；相对于 $10^{-3}\,\mathrm{nm}$ 标称线芯对应的 $4.5\times 10^6$ 点也压缩了 **约 80 倍**，使包含 628 线 Voigt 发射、逐线自吸收与变宽 ILSF 卷积的完整正演在普通 CPU 上实现**秒级响应**；
 - **实时能量守恒自检**：`backend/broadband_ar_i.py` 在构造完光学薄线谱 `thin_density` 后，立即计算自适应网格上的数值积分与解析总辐亮度之差：
-  $$
+
+  ```math
   \epsilon_{\mathrm{quad}} = \frac{\left|\int_{\lambda_{\min}}^{\lambda_{\max}} I_{\lambda,\mathrm{thin}}(\lambda)\,\mathrm{d}\lambda - \sum_{k=1}^{M} R_k\right|}{\sum_{k=1}^{M} R_k}
-  $$
+  ```
+
   并将 `source_quadrature_relative_error` 显式写入运行清单与 API 响应，使网格离散精度始终处于可审计的透明状态，而不是“盲信网格够密”。
 
 ![图 8.1 宽波段自适应非均匀源网格与均匀网格的采样密度及面积积分误差对比](./figures/png/tb08_adaptive_vs_uniform_grid.png)
@@ -183,7 +189,7 @@ else:
 
 ## 8.3 高效像素分箱积分算法
 
-自适应非均匀网格解决了本征源谱合成的尺度冲突，却立刻把一个新挑战抛给了下一环——**探测器像素分箱（Pixel Binning）**。经过相对响应加权与仪器线型函数卷积后的光谱辐亮度 $I_{\lambda,\mathrm{ILSF}}(\lambda)$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）依然定义在非均匀源网格 $\{\lambda_i\}_{i=0}^{N-1}$ 上，而阵列探测器由 $P$ 个相邻像素构成，第 $p$ 个像素覆盖波长区间 $[e_p, e_{p+1}]$ （由严格递增的像素边缘数组 `pixel_edges_m` 给出， $p = 0, 1, \dots, P-1$ ）。
+自适应非均匀网格解决了本征源谱合成的尺度冲突，却立刻把一个新挑战抛给了下一环——**探测器像素分箱（Pixel Binning）**。经过相对响应加权与仪器线型函数卷积后的光谱辐亮度 $I_{\lambda,\mathrm{ILSF}}(\lambda)$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）依然定义在非均匀源网格 $\{\lambda_i\} _ {i=0}^{N-1}$ 上，而阵列探测器由 $P$ 个相邻像素构成，第 $p$ 个像素覆盖波长区间 $[e_p, e_{p+1}]$ （由严格递增的像素边缘数组 `pixel_edges_m` 给出， $p = 0, 1, \dots, P-1$ ）。
 
 ### 8.3.1 为什么“像素内离散采样点取平均”在物理上是错误的？
 
@@ -237,10 +243,12 @@ return result
    - 对右像素边界 $e_{p+1}$ ，调用 `np.searchsorted(wavelength, e_{p+1}, side="left")` 返回满足 $\lambda_k \ge e_{p+1}$ 的**第一个**索引 `stop`。
    - 由此切片 `wavelength[start:stop]` 精确收集了开区间 $(e_p, e_{p+1})$ 内的**全部严格内部源网格节点**！如果某个源网格节点恰好与像素边缘重合（ $\lambda_k = e_p$ 或 $\lambda_k = e_{p+1}$ ），它不会混入内部切片，而是统一由左右端点 `left` / `right` 及其 `np.interp` 值承载。这就保证了拼接数组 `x = [left, wavelength[start:stop], right]` 永远严格递增、绝无重复端点，并且当像素内部不含任何源节点（`start == stop`，即单个源网格区间横跨整个像素）时，切片为空，`x = [left, right]`，自动优雅地退化为该像素上的精确线性插值梯形 $\frac{1}{2}(I_{\mathrm{lin}}(e_p) + I_{\mathrm{lin}}(e_{p+1}))(e_{p+1}-e_p)$ ！
 3. **代数级严格分段能量守恒定理**：
-   记 $\tilde{I}(\lambda)$ 为由离散样本 $\{(\lambda_i, I_i)\}_{i=0}^{N-1}$ 唯一确定的连续分段线性插值函数。由于在每个像素 $[e_p, e_{p+1}]$ 上，我们在两个端点注入了 $\tilde{I}(e_p)$ 与 $\tilde{I}(e_{p+1})$ ，并完整保留了开区间 $(e_p, e_{p+1})$ 内 $\tilde{I}$ 的全部折点 $\lambda_{\mathrm{start}}, \dots, \lambda_{\mathrm{stop}-1}$ ，因此在每段子区间上 $\tilde{I}$ 都是精确的仿射线性函数，复合梯形公式对其**无任何截断误差**！从而满足恒等式：
-   $$
+   记 $\tilde{I}(\lambda)$ 为由离散样本 $\{(\lambda_i, I_i)\} _ {i=0}^{N-1}$ 唯一确定的连续分段线性插值函数。由于在每个像素 $[e_p, e_{p+1}]$ 上，我们在两个端点注入了 $\tilde{I}(e_p)$ 与 $\tilde{I}(e_{p+1})$ ，并完整保留了开区间 $(e_p, e_{p+1})$ 内 $\tilde{I}$ 的全部折点 $\lambda_{\mathrm{start}}, \dots, \lambda_{\mathrm{stop}-1}$ ，因此在每段子区间上 $\tilde{I}$ 都是精确的仿射线性函数，复合梯形公式对其**无任何截断误差**！从而满足恒等式：
+
+   ```math
    \sum_{p=0}^{P-1} E_p = \sum_{p=0}^{P-1} \int_{e_p}^{e_{p+1}} \tilde{I}(\lambda)\,\mathrm{d}\lambda = \int_{e_0}^{e_P} \tilde{I}(\lambda)\,\mathrm{d}\lambda
-   $$
+   ```
+
    特别地，当探测器波段与源网格首尾对齐（ $e_0 = \lambda_0,\, e_P = \lambda_{N-1}$ ）时，所有像素积分之和与全源网格梯形积分 `np.trapezoid(density, wavelength)` 在精确算术下**完全恒等**（双精度浮点下相对误差仅在 $10^{-15}\text{–}10^{-16}$ 机器舍入量级），完全不受源网格非均匀程度或像素划分方式的影响！
 
 ### 8.3.3 时间复杂度分析与数量级对比
@@ -324,9 +332,11 @@ ArSpecTwin 的开发演进史与当前实测数字生动印证了这一现象：
 
 因此，`src/arspectwin/spectra/contract_v2.py::spectrum_v2` 确立了一项极为清醒的双轨审计架构：
 1. **硬守恒门禁（Hard Gate）**：检验正逆解析变换的逐样本往返最大相对误差：
-   $$
+
+   ```math
    \epsilon_{\mathrm{rt}} = \max\!\left(\max_i \frac{|\lambda_i^{\mathrm{back}} - \lambda_i|}{\lambda_i},\;\; \frac{\max_i |S_i^{\mathrm{back}} - S_i|}{\max_i S_i}\right) \le \mathrm{tol}_{\mathrm{rel}} \quad (\text{默认 } 10^{-9})
-   $$
+   ```
+
    任何雅可比公式错误、符号颠倒或反演不一致都会在此被以 $10^{-9}$ 乃至 $10^{-15}$ 精度瞬间捕获；
 2. **离散求积审计字段（Audit Field）**：`integral_relative_error` 不作为强行否决的硬门禁，也**绝不静默丢弃**，而是连同 `source_integral`、`target_integral` 一并固化在 `SpectralConservationAudit` 数据类中供上游审查网格分辨率是否充分。与此同时，`compare_legacy_and_v2` 负责在 v2 网格上对照未转换旧路径与转换后新路径，显式量化旧路径未做空气–真空修正时产生的真实峰位偏移（`peak_shift_m`）与相对 $L_1$ 差异。
 
@@ -430,7 +440,7 @@ SUBNORMAL_NEGATIVE_LIMIT_COUNTS = float(1024 * np.finfo(float).tiny)
 
 ## 8.7 习题与思考题
 
-1. **【尺度计算】** 设低温氩等离子体气体温度 $T_{\mathrm{g}} = 350\,\mathrm{K}$ ，电子密度极低（可忽略斯塔克与压致展宽）。试计算 Ar I $4p\to 4s$ 典型谱线 $696.543\,\mathrm{nm}$ 与 $912.297\,\mathrm{nm}$ 以及紫外 Ar II 谱线 $358.844\,\mathrm{nm}$ 的热多普勒标准差 $\sigma_{\mathrm{D}}$ 与半高全宽 $\mathrm{FWHM}_{\mathrm{D}} = 2\sqrt{2\ln 2}\,\sigma_{\mathrm{D}}$ 。若要求在 $200\text{–}1100\,\mathrm{nm}$ 上用全局均匀网格满足每条线至少 $\Delta\lambda \le \sigma_{\mathrm{D}}/5$ ，总共需要多少个节点？单条 `complex128` 数组占多少内存？
+1. **【尺度计算】** 设低温氩等离子体气体温度 $T_{\mathrm{g}} = 350\,\mathrm{K}$ ，电子密度极低（可忽略斯塔克与压致展宽）。试计算 Ar I $4p\to 4s$ 典型谱线 $696.543\,\mathrm{nm}$ 与 $912.297\,\mathrm{nm}$ 以及紫外 Ar II 谱线 $358.844\,\mathrm{nm}$ 的热多普勒标准差 $\sigma_{\mathrm{D}}$ 与半高全宽 $\mathrm{FWHM} _ {\mathrm{D}} = 2\sqrt{2\ln 2}\,\sigma_{\mathrm{D}}$ 。若要求在 $200\text{–}1100\,\mathrm{nm}$ 上用全局均匀网格满足每条线至少 $\Delta\lambda \le \sigma_{\mathrm{D}}/5$ ，总共需要多少个节点？单条 `complex128` 数组占多少内存？
 2. **【超收敛与截断误差推导】** 利用泊松求和公式证明：在步长为 $h$ 的无限均匀网格上，对归一化高斯函数 $G(x;\sigma)$ 施加复合梯形求积的相对误差约为 $2\exp(-2\pi^2 \sigma^2 / h^2)$ 。比较 $h = 2\sigma$ 、 $h = \sigma$ 与 $h = 0.5\sigma$ 三个步长下的求积误差；进一步推导洛伦兹函数 $L(x;\gamma)$ 在 $[-s\gamma, +s\gamma]$ 处截断的精确剩余尾质量，并计算在 `build_broadband_source_grid` 的最远加密点 $s = 130$ 处残余质量为多少。
 3. **【边界索引反例构造】** 在 `src/arspectwin/spectra/lines.py::integrate_pixels` 中，如果把 `first_inside = np.searchsorted(wavelength, edges[:-1], side="right")` 错误地改成 `side="left"`，同时保持 `after_inside` 为 `side="left"`，试构造一个具体的 5 点源网格与 2 像素示例，展示在什么情况下数组 `x` 会出现重复端点？这种重复端点对 `np.trapezoid(y, x)` 的结果是否必然致命，还是会破坏后续哪些依赖严格递增网格的算子？
 4. **【算法复杂度与内存局部性】** 设源网格点数 $N_{\mathrm{grid}} = 6\times 10^4$ 、像素数 $N_{\mathrm{pix}} = 8192$ 。试从理论上分析：能否将 `integrate_pixels` 中逐像素循环进一步改写为完全向量化的前缀和（cumulative trapezoid integral）算法？若采用全局前缀和 $F_i = \int_{\lambda_0}^{\lambda_i} \tilde{I}(\lambda)\,\mathrm{d}\lambda$ ，再用 $E_p = F(e_{p+1}) - F(e_p)$ 求像素积分，当一条极弱谱线位于极强谱线的右侧长波区时，前缀和相减可能引发什么浮点精度风险（提示：大数吃小数 / 灾难性相消）？为什么 `integrate_pixels` 宁愿保留局部 `np.trapezoid` 而不使用全局前缀和相减？

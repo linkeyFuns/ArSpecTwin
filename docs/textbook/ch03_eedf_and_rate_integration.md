@@ -136,16 +136,18 @@ $$
 3. **ArSpecTwin 的双路径架构隔离**：正因如此，ArSpecTwin 在源码层面刻意将两条路线彻底隔离，拒绝任何隐式的 $T_{\mathrm{e}} \leftrightarrow E/N$ 换算：
    - **麦克斯韦参考路径**（`src/arspectwin/kinetics/electron_average.py` 与 `maxwellian_network.py`）：明确标注 `assumed_Maxwellian_reference_not_BOLSIG`，强制要求 `reduced_field_Td is None`（见 `temperature_rate_bundle.py` 第 85 行），把 $T_{\mathrm{e}}$ 严格界定为“假设麦克斯韦分布的能量尺度”（`simulation_assumption_only`）。
    - **外部玻尔兹曼 $E/N$ 路径**（`src/arspectwin/kinetics/rates.py` 与 `config.py`）：`RateTable` 以严格递增的正数组 `reduced_field_Td` 和 `rate_coefficient_m3_s` 为契约，调用 `interpolate_rate_table` 在对数–对数空间执行插值：
-     $$
+
+     ```math
      k(E/N) = \exp\!\Big(\mathrm{interp}\big(\ln(E/N),\;\ln(E/N)_{\mathrm{tab}},\;\ln k_{\mathrm{tab}}\big)\Big)
-     $$
-     且当查询点超出表列 $[ (E/N)_{\min}, (E/N)_{\max} ]$ 区间时**直接抛出 `ValueError` 拒绝外推**，并要求 `RateCoefficientSnapshot` 显式记录外部玻尔兹曼求解器名称、版本、输入/输出 SHA-256 哈希与气体组分。
+     ```
+
+     且当查询点超出表列 $[ (E/N) _ {\min}, (E/N) _ {\max} ]$ 区间时**直接抛出 `ValueError` 拒绝外推**，并要求 `RateCoefficientSnapshot` 显式记录外部玻尔兹曼求解器名称、版本、输入/输出 SHA-256 哈希与气体组分。
 
 ---
 
 ## 3.3 截面阈值与近阈值政策：`zero_onset` 与 `clipped_table` 的敏感性解剖
 
-理论或实验给出的 LXCat 截面表并不是连续解析函数，而是离散的能量–截面数据对 $\{(E_m, \sigma_m)\}_{m=0}^{M-1}$ 外加一个表头声明的名义阈值 $E_{\mathrm{th}}$ （`threshold_eV`）。在处理 NGFSRDW（相对论扭曲波近似，Relativistic Distorted-Wave）给出的 Ar I $4s \to 4p$ 逐级激发与 $4s$ 态间混合截面表时，研究团队遭遇了一个极具代表性的真实科研难题：**原始截面表在名义阈值 $E_{\mathrm{th}}$ 处的采样并不总是恰好等于零，有时存在 $E_m \le E_{\mathrm{th}}$ 的亚阈值点，有时首个高于阈值的采样点 $E_+$ 处的截面值 $\sigma(E_+)$ 已经很大**。
+理论或实验给出的 LXCat 截面表并不是连续解析函数，而是离散的能量–截面数据对 $\{(E_m, \sigma_m)\} _ {m=0}^{M-1}$ 外加一个表头声明的名义阈值 $E_{\mathrm{th}}$ （`threshold_eV`）。在处理 NGFSRDW（相对论扭曲波近似，Relativistic Distorted-Wave）给出的 Ar I $4s \to 4p$ 逐级激发与 $4s$ 态间混合截面表时，研究团队遭遇了一个极具代表性的真实科研难题：**原始截面表在名义阈值 $E_{\mathrm{th}}$ 处的采样并不总是恰好等于零，有时存在 $E_m \le E_{\mathrm{th}}$ 的亚阈值点，有时首个高于阈值的采样点 $E_+$ 处的截面值 $\sigma(E_+)$ 已经很大**。
 
 ### 3.3.1 两种近阈值政策的数学定义与源码实现
 
@@ -156,9 +158,11 @@ $$
 当 `energy[0] <= threshold` 满足时，设原表中所有严格高于阈值的能量采样点构成有序子集 $E_1 < E_2 < \dots < E_r$ （即 `above = energy > threshold`），积分网格统一构造为 `grid = [threshold, E_1, E_2, ..., E_r]`。两种政策的唯一差异落在首节点 $E = E_{\mathrm{th}}$ 处的截面取值 $\sigma_{\mathrm{start}}$ （第 197–198 行）：
 
 1. **`zero_onset`（零起始政策）**：强制丢弃所有 $E \le E_{\mathrm{th}}$ 的采样点，并在阈值处插入 $\sigma_{\mathrm{start}} = 0$ ，于是第一段 $[E_{\mathrm{th}}, E_1]$ 上截面从 $0$ 线性上升到 $\sigma(E_1)$ ：
-   $$
+
+   ```math
    \sigma_{\mathrm{zero}}(E) = \frac{E - E_{\mathrm{th}}}{E_1 - E_{\mathrm{th}}}\,\sigma(E_1), \qquad E \in [E_{\mathrm{th}}, E_1]
-   $$
+   ```
+
 2. **`clipped_table`（截断原表插值政策）**：保留原分段线性插值表在阈值处的连续截断值 $\sigma_{\mathrm{start}} = \mathrm{interp}(E_{\mathrm{th}}, E_{\mathrm{tab}}, \sigma_{\mathrm{tab}})$ ，随后在 $[E_{\mathrm{th}}, E_1]$ 上从 $\sigma_{\mathrm{start}}$ 线性过渡到 $\sigma(E_1)$ 。当原表在阈值两侧夹逼出非零插值时，`clipped_table` 在首区间 $[E_{\mathrm{th}}, E_1]$ 的积分面积大于 `zero_onset`。
 
 在积分器数值实现上，`average_ngfsrdw_maxwellian` 还包含一处极易被忽视的浮点稳定性细节（第 199–229 行）：原子碰撞截面通常处于 $10^{-21}\text{–}10^{-18}\,\mathrm{m^2}$ 量级；若直接把 $\sigma(E) \sim 10^{-20}$ 送入 `scipy.integrate.quad(..., epsabs=1e-12)`，绝对容差 $10^{-12}$ 会比被积函数本身大出 8 个数量级，导致自适应求积器在粗略步长下“误以为已收敛”而给出惨重误差！因此代码首先提取 `scale = float(np.max(values))`，将被积函数按无量纲化截面 $s(E) = \sigma(E)/\mathrm{scale} \in [0, 1]$ 缩放后再做逐段自适应求积，最后统一乘回前缀因子：
@@ -200,9 +204,11 @@ ArSpecTwin 在真实科研迭代中专门构造了一套**单因素响应对照�
 1. 强制检查网格一维、长度 $\ge 2$ 、全有限、严格递增、非负，且**起点必须精确为零**（`energy[0] != 0` 立即报错），确保从零能量出发无隐式截断；
 2. 要求调用方显式声明网格上界 $E_{\max}$ 之外的截断尾概率 `omitted_probability` $\in [0, 1)$ 与非空文字说明 `description`；
 3. 计算网格内梯形积分质量 `mass = float(np.trapezoid(pdf, energy))`，校验：
-   $$
+
+   ```math
    \left|\int_{0}^{E_{\max}} P_{\mathrm{tab}}(E)\,\mathrm{d}E + p_{\mathrm{omitted}} - 1\right| \le \varepsilon_{\mathrm{norm}} = 10^{-6}
-   $$
+   ```
+
    其中 `_NORMALIZATION_TOLERANCE = 1e-6`。一旦超差，立即抛出 `ValueError("energy PDF normalization mismatch; no automatic renormalization")`。
 
 为什么要如此严苛？试想三种常见科研失误：
@@ -233,10 +239,10 @@ energy = np.linspace(0, np.sqrt(max_energy_eV), points) ** 2
 ### 3.4.3 神来之笔： $u = \sqrt{E}$ 变量代换与 4 点 Gauss–Legendre 精确求积的代数证明
 
 现在来到全章最精彩的数值分析核心。假设我们手头有两张均定义为**分段线性插值**的离散表：
-- 截面表 $\sigma(E)$ ，断点集为 $\{E^{\sigma}_a\}$ ；
-- 能量概率密度表 $P(E)$ ，断点集为 $\{E^{P}_b\}$ 。
+- 截面表 $\sigma(E)$ ，断点集为 $\{E^{\sigma} _ a\}$ ；
+- 能量概率密度表 $P(E)$ ，断点集为 $\{E^{P} _ b\}$ 。
 
-我们要计算覆盖区间 $[E_{\mathrm{th}}, E_{\mathrm{up}}]$ （其中 $E_{\mathrm{up}} = \min(E^{\sigma}_{\max}, E^{P}_{\max})$ ）上的精确速率积分：
+我们要计算覆盖区间 $[E_{\mathrm{th}}, E_{\mathrm{up}}]$ （其中 $E_{\mathrm{up}} = \min(E^{\sigma} _ {\max}, E^{P} _ {\max})$ ）上的精确速率积分：
 
 $$
 k_{\mathrm{cov}} = \sqrt{\frac{2 e}{m_{\mathrm{e}}}} \int_{E_{\mathrm{th}}}^{E_{\mathrm{up}}} \sigma(E)\,\sqrt{E}\,P(E)\,\mathrm{d}E
@@ -261,27 +267,37 @@ $$
 **证明**：
 1. 因为合并后的断点集 `breaks` 包含了区间 $(E_{\mathrm{th}}, E_{\mathrm{up}})$ 内 $\sigma(E)$ 与 $P(E)$ 的全部原始节点，所以在任意单个子区间 $E \in [x_m, x_{m+1}]$ 内部不存在任何折点。
 2. 因此， $\sigma(E)$ 与 $P(E)$ 在 $[x_m, x_{m+1}]$ 上分别是关于 $E$ 的一次多项式：
-   $$
+
+   ```math
    \sigma(E) = a_m E + b_m, \qquad P(E) = c_m E + d_m
-   $$
+   ```
+
 3. 代入 $E = u^2$ ，得关于 $u$ 的表达式：
-   $$
+
+   ```math
    \sigma(u^2) = a_m u^2 + b_m \in \mathbb{P}_2(u), \qquad P(u^2) = c_m u^2 + d_m \in \mathbb{P}_2(u)
-   $$
+   ```
+
    两者皆为次数不超过 $2$ 的多项式。
 4. 于是子区间内的完整被积函数为：
-   $$
+
+   ```math
    G_m(u) \equiv 2 u^2\,\sigma(u^2)\,P(u^2) = 2 u^2 (a_m u^2 + b_m)(c_m u^2 + d_m) = 2 a_m c_m u^6 + 2(a_m d_m + b_m c_m) u^4 + 2 b_m d_m u^2
-   $$
+   ```
+
    这是一个次数**严格不超过 6** 的纯偶次多项式，即 $\deg(G_m) \le 6$ 。
 5. 由高斯求积基本定理，具有 $n$ 个勒让德正交节点的 Gauss–Legendre 求积公式的代数精度（Degree of Exactness）为 $2n - 1$ 。取 $n = 4$ ，其代数精度为：
-   $$
+
+   ```math
    2 \times 4 - 1 = 7 \ge 6 = \deg(G_m)
-   $$
-   将区间 $[u_m, u_{m+1}]$ 仿射映射至标准区间 $[-1, 1]$ ： $u(\xi) = \frac{u_{m+1} + u_m}{2} + \frac{u_{m+1} - u_m}{2}\xi$ （仿射变换不改变多项式次数），则对 4 个标准节点 $\{\xi_q\}_{q=1}^4$ 与权重 $\{w_q\}_{q=1}^4$ ：
-   $$
+   ```
+
+   将区间 $[u_m, u_{m+1}]$ 仿射映射至标准区间 $[-1, 1]$ ： $u(\xi) = \frac{u_{m+1} + u_m}{2} + \frac{u_{m+1} - u_m}{2}\xi$ （仿射变换不改变多项式次数），则对 4 个标准节点 $\{\xi_q\} _ {q=1}^4$ 与权重 $\{w_q\} _ {q=1}^4$ ：
+
+   ```math
    \frac{u_{m+1} - u_m}{2} \sum_{q=1}^{4} w_q\,G_m\!\big(u(\xi_q)\big) = \int_{u_m}^{u_{m+1}} G_m(u)\,\mathrm{d}u = I_m
-   $$
+   ```
+
    等式**解析成立，截断误差恒为零**。 $\blacksquare$
 
 > **思考**：为什么不用 3 点 Gauss–Legendre？因为 $2\times 3 - 1 = 5 < 6$ ，无法精确积分 $u^6$ 项！因此 $n = 4$ 正好是使该分段线性物理积分达到解析精确的**最小节点数**。
@@ -309,7 +325,7 @@ $$
 p_{\mathrm{tail}}(E_{\max}; T_{\mathrm{e}}) = \int_{E_{\max}}^{\infty} \frac{2}{\sqrt{\pi}} \frac{\sqrt{E}}{T_{\mathrm{e}}^{3/2}} e^{-E/T_{\mathrm{e}}}\,\mathrm{d}E = \frac{1}{\Gamma(3/2)} \int_{x}^{\infty} t^{3/2 - 1} e^{-t}\,\mathrm{d}t = Q\!\left(\frac{3}{2},\,\frac{E_{\max}}{T_{\mathrm{e}}}\right)
 $$
 
-在 SciPy 中，这精确对应 `scipy.special.gammaincc(1.5, max_energy_eV / temperature_eV)`（`electron_average.py` 第 130 行与 `ngfsrdw_stepwise.py` 第 192 行）。当截面表上界 $E^{\sigma}_{\max}$ 低于 EEDF 上界 $E^{P}_{\max}$ 时，`average_excitation_rate` 第 177–179 行还会额外累加 $[E^{\sigma}_{\max}, E^{P}_{\max}]$ 上的梯形概率质量，汇总为 `uncovered_probability`，并在其超过 `max_uncovered_probability`（默认 $10^{-6}$ ）时拒绝积分。
+在 SciPy 中，这精确对应 `scipy.special.gammaincc(1.5, max_energy_eV / temperature_eV)`（`electron_average.py` 第 130 行与 `ngfsrdw_stepwise.py` 第 192 行）。当截面表上界 $E^{\sigma} _ {\max}$ 低于 EEDF 上界 $E^{P} _ {\max}$ 时，`average_excitation_rate` 第 177–179 行还会额外累加 $[E^{\sigma} _ {\max}, E^{P} _ {\max}]$ 上的梯形概率质量，汇总为 `uncovered_probability`，并在其超过 `max_uncovered_probability`（默认 $10^{-6}$ ）时拒绝积分。
 
 然而，请特别注意 `ElectronRateAverage` 与 `NGFSRDWRateAverage` 两个返回结构体中一个看似不起眼、却始终硬编码为 `False` 的布尔字段：
 
@@ -324,7 +340,7 @@ $$
 $$
 
 设已知 $\int_{E_{\mathrm{up}}}^{\infty} P(E)\,\mathrm{d}E = \varepsilon \le 10^{-6}$ 。要想把 $\Delta k_{\mathrm{tail}}$ 控制在 $\varepsilon$ 的常数倍以内，需要满足两个额外条件：
-1. 在未知区域 $E > E_{\mathrm{up}}$ 上，截面 $\sigma(E)$ 存在已知上界 $\sigma_{\max}$ （但原始离散表在 $E > E^{\sigma}_{\max}$ 处未提供任何数据，从数学上无法排除未知的宽共振峰或电离耦合结构）；
+1. 在未知区域 $E > E_{\mathrm{up}}$ 上，截面 $\sigma(E)$ 存在已知上界 $\sigma_{\max}$ （但原始离散表在 $E > E^{\sigma} _ {\max}$ 处未提供任何数据，从数学上无法排除未知的宽共振峰或电离耦合结构）；
 2. 更关键的是，速率积分核还包含无界递增的速度因子 $v(E) \propto \sqrt{E}$ ！即便 $\sigma(E)$ 有界，对于高阈值过程（例如 $E_{\mathrm{th}} = 13.5\,\mathrm{eV}$ 且 $T_{\mathrm{e}} = 0.8\,\mathrm{eV}$ ），整条覆盖区间 $[E_{\mathrm{th}}, E_{\mathrm{up}}]$ 上的总有效概率本身就可能只有 $10^{-7}$ 量级！此时哪怕全局尾概率 $\varepsilon = 10^{-7}$ 远小于 $10^{-6}$ ，这 $10^{-7}$ 的高能尾却可能占据了**超过阈值电子总数的 $50\%$ 甚至 $99\%$**，导致相对速率误差高达 $O(1)$ ！
 
 因此，ArSpecTwin 在类型契约中永远将 `tail_rate_error_bounded` 保持为 `False`，以此提醒使用者：概率尾容差只是对分布截断的必要卫生检查，绝不是反应速率截断误差的严格数学上界。
@@ -427,7 +443,7 @@ result = math.exp(logarithm)
 
 ## 3.7 习题与思考题
 
-1. **量纲与单位换算**：在部分早期等离子体文献中，反应速率系数 $k$ 以 $\mathrm{cm^3\,s^{-1}}$ 报告，碰撞截面 $\sigma$ 以 $10^{-16}\,\mathrm{cm^2}$ 报告。推导 $\mathrm{m^3\,s^{-1}}$ 与 $\mathrm{cm^3\,s^{-1}}$ 的换算关系，并计算当 $E = 2.5\,\mathrm{eV}$ 时自由电子的速率 $v(E)$ （ $\mathrm{m\,s^{-1}}$ ）与氩原子在 $T_{\mathrm{g}} = 400\,\mathrm{K}$ 下的平均热速率 $\bar{v}_{\mathrm{Ar}} = \sqrt{8 k_{\mathrm{B}} T_{\mathrm{g}} / (\pi m_{\mathrm{Ar}})}$ ，定量评估“靶原子静止近似”的相对误差。
+1. **量纲与单位换算**：在部分早期等离子体文献中，反应速率系数 $k$ 以 $\mathrm{cm^3\,s^{-1}}$ 报告，碰撞截面 $\sigma$ 以 $10^{-16}\,\mathrm{cm^2}$ 报告。推导 $\mathrm{m^3\,s^{-1}}$ 与 $\mathrm{cm^3\,s^{-1}}$ 的换算关系，并计算当 $E = 2.5\,\mathrm{eV}$ 时自由电子的速率 $v(E)$ （ $\mathrm{m\,s^{-1}}$ ）与氩原子在 $T_{\mathrm{g}} = 400\,\mathrm{K}$ 下的平均热速率 $\bar{v} _ {\mathrm{Ar}} = \sqrt{8 k_{\mathrm{B}} T_{\mathrm{g}} / (\pi m_{\mathrm{Ar}})}$ ，定量评估“靶原子静止近似”的相对误差。
 2. **EEPF 误用诊断**：设某实验团队将温度为 $T_{\mathrm{e}} = 2.0\,\mathrm{eV}$ 的麦克斯韦 EEPF $F_{0,\mathrm{M}}(E)$ 直接当作 EEDF 传入 `EnergyProbabilityDensity`。请解析计算其错误积分 $\int_0^\infty F_{0,\mathrm{M}}(E)\,\mathrm{d}E$ 的数值，并说明如果一个没有归一化守卫的程序对其做了自动重归一化，最终得到的“伪分布”的平均能量 $\langle E \rangle_{\mathrm{fake}}$ 是真实值 $\frac{3}{2} T_{\mathrm{e}}$ 的多少倍？
 3. **代数精度边界证明**：证明在 $u = \sqrt{E}$ 代换下，若 $\sigma(E)$ 改用分段**二次**样条插值而 $P(E)$ 仍保持分段线性插值，则在每个合并子区间内被积函数 $2 u^2 \sigma(u^2) P(u^2)$ 的最高次数是多少？此时至少需要多少点的 Gauss–Legendre 求积才能保持解析精确？
 4. **反例构造（概率尾 $\not\Rightarrow$ 速率误差界）**：设麦克斯韦电子温度 $T_{\mathrm{e}} = 1.0\,\mathrm{eV}$ ，某高阈值激发通道的阈能 $E_{\mathrm{th}} = 15.0\,\mathrm{eV}$ ，截面为阶跃函数 $\sigma(E) = \sigma_0$ （ $E \ge E_{\mathrm{th}}$ ）。若将数值积分截断在 $E_{\max} = 17.0\,\mathrm{eV}$ ，请利用 `scipy.special.gammaincc` 计算全局未覆盖尾概率 $p_{\mathrm{tail}} = Q(3/2, 17)$ 是否小于 $10^{-6}$ ，并进一步解析计算被截断掉的尾部速率占总速率的相对百分比 $\Delta k_{\mathrm{tail}} / k_{\mathrm{tot}}$ 。

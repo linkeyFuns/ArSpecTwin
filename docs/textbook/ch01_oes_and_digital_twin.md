@@ -37,7 +37,7 @@ $$
 
 表 1.1 汇总了工业与科研中最常见的四类低压低温氩放电的典型数量级特征，包括电感耦合等离子体（Inductively Coupled Plasma, ICP）、容性耦合等离子体（Capacitively Coupled Plasma, CCP）、直流磁控溅射（Direct Current Magnetron Sputtering, DCMS）以及高功率脉冲磁控溅射（High Power Impulse Magnetron Sputtering, HiPIMS）的脉冲峰值工况。
 
-| 放电类型 | 典型气压 $p$ ($\mathrm{Pa}$) | 中性密度 $n_{\mathrm{Ar}}$ ($\mathrm{m^{-3}}$) | 电子密度 $n_{\mathrm{e}}$ ($\mathrm{m^{-3}}$) | 电子温度 $T_{\mathrm{e}}$ ($\mathrm{eV}$) | 气体温度 $T_{\mathrm{g}}$ ($\mathrm{K}$) | 电离度 $\alpha_{\mathrm{ion}} = n_{\mathrm{e}}/(n_{\mathrm{Ar}}+n_{\mathrm{e}})$ | 典型发射光谱特征 |
+| 放电类型 | 典型气压 $p$ ( $\mathrm{Pa}$ ) | 中性密度 $n_{\mathrm{Ar}}$ ( $\mathrm{m^{-3}}$ ) | 电子密度 $n_{\mathrm{e}}$ ( $\mathrm{m^{-3}}$ ) | 电子温度 $T_{\mathrm{e}}$ ( $\mathrm{eV}$ ) | 气体温度 $T_{\mathrm{g}}$ ( $\mathrm{K}$ ) | 电离度 $\alpha_{\mathrm{ion}} = n_{\mathrm{e}}/(n_{\mathrm{Ar}}+n_{\mathrm{e}})$ | 典型发射光谱特征 |
 |---|---|---|---|---|---|---|---|
 | **CCP**（容性耦合） | $1\text{–}100$ | $2\times 10^{20}\text{–}2\times 10^{22}$ | $10^{15}\text{–}10^{17}$ | $1.5\text{–}5$ | $300\text{–}500$ | $10^{-6}\text{–}10^{-4}$ | Ar I $4p\to 4s$ 红–近红外线为主，Ar II 极弱，通常接近光学薄 |
 | **ICP**（电感耦合） | $0.5\text{–}20$ | $10^{20}\text{–}4\times 10^{21}$ | $10^{16}\text{–}10^{18}$ | $2\text{–}4$ | $400\text{–}900$ | $10^{-4}\text{–}10^{-2}$ | Ar I 强线突出，4s 亚稳态阶跃激发与 811.5 nm 自吸收开始显现 |
@@ -60,7 +60,7 @@ $$
 
 ### 1.2.1 前向物理–观测链的统一算子表述
 
-记等离子体内部微观与宏观状态向量为 $\boldsymbol{\theta}_{\mathrm{p}} = (T_{\mathrm{e}}, n_{\mathrm{e}}, n_{\mathrm{Ar}}, T_{\mathrm{g}}, f_{\mathrm{e}}(E), \dots)$ ，辐射传输几何与光学深度参数为 $\boldsymbol{\theta}_{\mathrm{t}} = (L, \tau(\lambda), \dots)$ ，光谱仪与探测器标定参数为 $\boldsymbol{\theta}_{\mathrm{ins}} = (R(\lambda), \mathrm{ILSF}(\lambda), t_{\mathrm{exp}}, C_{\mathrm{eff}}, \dots)$ 。一台光谱仪在第 $j$ 个像素（覆盖波长区间 $[\lambda_{j-1/2}, \lambda_{j+1/2}]$ ）上输出的期望计数 $\mu_j$ ，可以严格写作三重算子的复合作用：
+记等离子体内部微观与宏观状态向量为 $\boldsymbol{\theta} _ {\mathrm{p}} = (T_{\mathrm{e}}, n_{\mathrm{e}}, n_{\mathrm{Ar}}, T_{\mathrm{g}}, f_{\mathrm{e}}(E), \dots)$ ，辐射传输几何与光学深度参数为 $\boldsymbol{\theta} _ {\mathrm{t}} = (L, \tau(\lambda), \dots)$ ，光谱仪与探测器标定参数为 $\boldsymbol{\theta} _ {\mathrm{ins}} = (R(\lambda), \mathrm{ILSF}(\lambda), t_{\mathrm{exp}}, C_{\mathrm{eff}}, \dots)$ 。一台光谱仪在第 $j$ 个像素（覆盖波长区间 $[\lambda_{j-1/2}, \lambda_{j+1/2}]$ ）上输出的期望计数 $\mu_j$ ，可以严格写作三重算子的复合作用：
 
 $$
 \mu_j(\boldsymbol{\theta}) = \mathcal{O}_j\!\left[\,\mathcal{T}\!\left(\,\mathcal{K}(\boldsymbol{\theta}_{\mathrm{p}});\,\boldsymbol{\theta}_{\mathrm{t}}\,\right);\,\boldsymbol{\theta}_{\mathrm{ins}}\,\right]
@@ -70,27 +70,35 @@ $$
 
 1. **第一重：非平衡碰撞–辐射动力学算子 $\mathcal{K}$ （Plasma Kinetics）**
    在准稳态假设下，各能级粒子数体密度向量 $\mathbf{n} = (n_0, n_1, \dots, n_{N-1})^{\mathsf{T}}$ （单位 $\mathrm{m^{-3}}$ ）由线性速率方程组决定（详见第 4、5 章）：
-   $$
+
+   ```math
    \frac{\mathrm{d}\mathbf{n}}{\mathrm{d}t} = \mathbf{M}(\boldsymbol{\theta}_{\mathrm{p}})\,\mathbf{n} = \mathbf{0}, \qquad \sum_{i} n_i = n_{\mathrm{tot}}
-   $$
+   ```
+
    其中速率矩阵 $\mathbf{M}$ （单位 $\mathrm{s^{-1}}$ ）的非对角元 $M_{ij}$ 汇总了所有从态 $j$ 到态 $i$ 的电子碰撞激发/退激（ $n_{\mathrm{e}} k_{j\to i}(f_{\mathrm{e}})$ ，电子速率系数 $k$ 单位 $\mathrm{m^3\,s^{-1}}$ ）、自发辐射跃迁（ $A_{ji}\beta_{ji}$ ， $\beta_{ji}$ 为共振逃逸因子）以及重粒子淬灭/壁扩散弛豫过程。**适用条件**：闭合中性系统无净粒子源汇，且放电变化时间尺度远大于 4p/4s 能级有效弛豫时间。
 
 2. **第二重：视线辐射传输算子 $\mathcal{T}$ （Line-of-Sight Radiative Transfer）**
    沿一条视线（Line of Sight, LOS）路径 $s \in [0, L]$ ，在固定光谱坐标 $\lambda$ （单位 $\mathrm{m}$ ）上，光谱辐亮度 $I_{\lambda}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）满足稳态无散射辐射传输方程（Rybicki & Lightman 1979 Ch. 1；实现见 `src/arspectwin/spectra/transfer.py`）：
-   $$
+
+   ```math
    \frac{\mathrm{d}I_{\lambda}}{\mathrm{d}s} = j_{\lambda}(s) - \kappa_{\lambda}(s)\,I_{\lambda}(s)
-   $$
+   ```
+
    其中体发射系数 $j_{\lambda}$ （单位 $\mathrm{W\,m^{-3}\,sr^{-1}\,m^{-1}}$ ）由各跃迁的自发辐射速率与归一化的本征线型 $\phi_{\lambda}(\lambda)$ （ $\int \phi_{\lambda}\,\mathrm{d}\lambda = 1$ ，单位 $\mathrm{m^{-1}}$ ）叠加而成；吸收系数 $\kappa_{\lambda}$ （单位 $\mathrm{m^{-1}}$ ）则正比于下能级布居密度 $n_l$ 与受激发射修正因子。在均匀介质平板假设下，令光学薄谱辐亮度 $I_{\lambda,\mathrm{thin}} = j_{\lambda}L$ 、光学厚度 $\tau(\lambda) = \kappa_{\lambda} L$ （无量纲），无入射背景时的解析出射谱为：
-   $$
+
+   ```math
    I_{\lambda,\mathrm{out}}(\lambda) = I_{\lambda,\mathrm{thin}}(\lambda)\,\frac{1 - \mathrm{e}^{-\tau(\lambda)}}{\tau(\lambda)}
-   $$
+   ```
+
    - **适用条件与边界**：各向同性发射、沿视线均匀、无散射、无频率再分布（complete frequency redistribution 未改变吸收与发射线型形状）、非负吸收（ $\tau \ge 0$ ）。当且仅当 $\tau(\lambda) \ll 1$ 时， $\frac{1-\mathrm{e}^{-\tau}}{\tau} \to 1$ ，退化为光学薄（optically thin）极限。
 
-3. **第三重：光谱仪观测算子 $\mathcal{O}_j$ （Instrument Observation Operator）**
+3. **第三重：光谱仪观测算子 $\mathcal{O} _ j$ （Instrument Observation Operator）**
    出射源谱 $I_{\lambda,\mathrm{out}}(\lambda)$ 进入光谱仪后，依次经受相对光学–量子响应 $R(\lambda)$ （无量纲）、波长依赖的仪器线型函数 $\mathrm{ILSF}(\lambda; \lambda')$ （单位 $\mathrm{m^{-1}}$ ）卷积、像素有限宽度 $[\lambda_{j-1/2}, \lambda_{j+1/2}]$ 积分、曝光时间 $t_{\mathrm{exp}}$ （ $\mathrm{s}$ ）与有效转换系数 $C_{\mathrm{eff}}$ （ $\mathrm{counts\,m^2\,sr\,J^{-1}}$ ）缩放，并叠加暗计数率 $r_{\mathrm{dark}} t_{\mathrm{exp}}$ （见 `src/arspectwin/instrument/general.py`）：
-   $$
+
+   ```math
    \mu_j = t_{\mathrm{exp}}\,C_{\mathrm{eff}} \int_{\lambda_{j-1/2}}^{\lambda_{j+1/2}} \left[\int R(\lambda')\,I_{\lambda,\mathrm{out}}(\lambda')\,\mathrm{ILSF}(\lambda; \lambda')\,\mathrm{d}\lambda'\right]\mathrm{d}\lambda + r_{\mathrm{dark}}\,t_{\mathrm{exp}}
-   $$
+   ```
+
    实测读数 $y_j$ 还进一步受到光子散粒噪声（Poisson shot noise）、探测器读出噪声（Gaussian read noise）、像素非线性、满阱饱和截断（full-well saturation）与模数转换（ADC）量化（见第 9 章）。
 
 ![图 1.1 低温氩 OES 诊断三重耦合与数字孪生正演–反演闭环](./figures/png/tb01_triple_coupling_pipeline.png)
@@ -234,7 +242,7 @@ assumption_notes:
 1. **构建带来源哈希的最小原子快照**：通过 `AtomicSnapshot` 定义典型 Ar I `4p → 4s` 强线（如 696.54 nm、750.39 nm、763.51 nm、811.53 nm、826.45 nm）及其 NIST 能级与爱因斯坦 $A_{ul}$ 系数，观察 `StrictModel` 如何强制校验 `source_hash` 格式与 `upper.energy_eV > lower.energy_eV` 物理约束；
 2. **执行 M1 光学薄本征谱正演**：调用 `src/arspectwin/spectra/atomic.py::atomic_m1_spectrum`，在给定有效激发温度 $T_{\mathrm{exc}} = 1.0\,\mathrm{eV}$ 与总上能级柱密度下计算各线积分辐亮度 $I_{ul}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}}$ ）与本征谱密度 $I_{\lambda}$ （单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ）；
 3. **叠加通用光谱仪观测算子**：利用 `configs/instruments/generic_silicon_oes_v1.yaml` 对应的 SI 模型，先后对比“平坦相对响应 $R(\lambda) \equiv 1$ ”与“施加 25% 线性倾斜响应 $R(\lambda)$ ”两种情形下的像素期望计数；
-4. **量化“三重耦合”带来的表观温度漂移**：直接对模拟得到的像素峰面积做朴素玻尔兹曼斜率回归，对比其反推的表观 $\hat{T}_{\mathrm{exc}}$ 与真值 $T_{\mathrm{exc}} = 1.0\,\mathrm{eV}$ 的偏差，直观验证：
+4. **量化“三重耦合”带来的表观温度漂移**：直接对模拟得到的像素峰面积做朴素玻尔兹曼斜率回归，对比其反推的表观 $\hat{T} _ {\mathrm{exc}}$ 与真值 $T_{\mathrm{exc}} = 1.0\,\mathrm{eV}$ 的偏差，直观验证：
    - 仅仅引入 25% 的未标定仪器响应倾斜（完全不改变任何等离子体物理！），就足以让共享上能级分支比（696.54 nm / 826.45 nm）显著偏离理论值 $A_1 \lambda_2 / (A_2 \lambda_1)$ ，并导致未修正响应的玻尔兹曼拟合温度发生大幅系统偏移；
    - 输出明确标注 `simulation_assumption_only`，严禁将此演示结果解读为真实放电诊断。
 
@@ -258,7 +266,7 @@ assumption_notes:
    - (a) 查找 `StrictModel` 的 `model_config` 设置，说明 `extra="forbid"` 与 `frozen=True` 在科研计算中分别防范哪两类静默错误；
    - (b) 为什么 `configs/instruments/generic_silicon_oes_v1.yaml` 将 `curve_out_of_bounds_policy` 设为 `"error"` 而不是默认的线性外推？如果在反演迭代中不慎请求了越界波长，静音外推会造成什么后果？
 
-6. **（编程扩展）** 修改 [lab01_first_spectrum.py](./labs/lab01_first_spectrum.py)，在平坦响应条件下，将 811.53 nm 谱线的出射强度人为乘以均匀平板自吸收衰减因子 $(1 - \mathrm{e}^{-\tau})/\tau$ （分别取 $\tau = 0, 0.5, 1.0, 2.0, 4.0$ ），其余谱线保持光学薄（ $\tau = 0$ ）。绘制“811.53 nm 光学厚度 $\tau$ — 朴素玻尔兹曼拟合表观温度 $\hat{T}_{\mathrm{exc}}$ ”变化曲线，定量报告在 $\tau = 2.0$ 时的温度估计相对误差。
+6. **（编程扩展）** 修改 [lab01_first_spectrum.py](./labs/lab01_first_spectrum.py)，在平坦响应条件下，将 811.53 nm 谱线的出射强度人为乘以均匀平板自吸收衰减因子 $(1 - \mathrm{e}^{-\tau})/\tau$ （分别取 $\tau = 0, 0.5, 1.0, 2.0, 4.0$ ），其余谱线保持光学薄（ $\tau = 0$ ）。绘制“811.53 nm 光学厚度 $\tau$ — 朴素玻尔兹曼拟合表观温度 $\hat{T} _ {\mathrm{exc}}$ ”变化曲线，定量报告在 $\tau = 2.0$ 时的温度估计相对误差。
 
 ---
 
