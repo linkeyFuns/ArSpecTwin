@@ -1606,3 +1606,75 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 即将提交、推送并开 PR 合并至 `main`；本次仅提供中文完整版（术语附英文）。
 6. **下一步建议**
    - 可随时按需增补英文版指南或随层次 2（Ar II / 压致与斯塔克展宽 / 连续谱）进展同步扩写第 3 章与附录 A。
+
+
+## 2026-12-07 路线 A（磁控溅射放电）：层次 2 宽波段物理展宽（A1）、均匀平板自吸收（A2）、Ar II 与连续谱（A3）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv` + 内置浏览器）；时间 2026-12-07 23:54:00 +08:00。分支 `feat/stage-a-magnetron-broadband-l2`（基于 `main` `b447c88`）。
+
+1. **实际修改的文件**
+   - 核心计算库：新增 `src/arspectwin/spectra/broadening.py`（A1）、`src/arspectwin/spectra/self_absorption.py`（A2）、`src/arspectwin/spectra/continuum.py`（A3）；修改 `src/arspectwin/atomic/nist.py`（增补向后兼容的 `species` 可选参数）与 `src/arspectwin/spectra/__init__.py`。
+   - 数据清单：新增 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml`（绑定本机从 NIST ASD 获取的 `data/raw/nist_asd_ArII_nist_export_20261207.txt`，SHA-256 `2d911f494d8edaba7de4f03ac4eeaac5a0fc50295d8b4eeb4c6abd9764f8b9af`，原始文件留在被忽略的 `data/raw/`，不入库）。
+   - 后端与前端：升级 `backend/broadband_ar_i.py`、`frontend/src/types.ts`、`frontend/src/components/BroadbandArISimulator.tsx`（完全保持旧请求字段默认向后兼容，新增 DCMS / HiPIMS / 层次 1 工况预设与 A1/A2/A3 控制与诊断展示）。
+   - 测试：新增 `tests/test_spectra_broadening.py`、`tests/test_spectra_self_absorption.py`、`tests/test_spectra_continuum.py`；扩展 `tests/test_backend_broadband_ar_i.py`（新增合成与真实 628 线 HiPIMS 磁控溅射用例及缺 Ar II 原始文件返回 409 用例）。
+   - 文档：`docs/PHYSICS_MODELS.md`、`docs/backend_error_codes.zh.md`、`docs/project_status.zh.md`、`TASKS.md`、`tasks/todo.md`。
+   - 未修改既有 `atomic_m1_spectrum` / `atomic_cr_spectrum` / `transfer.py` / `tau.py` 公式与默认薄极限路径、`.gitattributes` 或 `EXP-AR-v1.0.0` 实验接口。
+2. **已实现的功能**
+   - **A1 物理线型展宽**：全 SI 实现热多普勒、自然辐射、Lindholm–Foley 压致范德瓦尔斯（Ar–Ar 冲击近似）及半经验电子碰撞斯塔克展宽（`semi_empirical_scaling`）。
+   - **A2 均匀平板自吸收**：实现含受激发射修正的逐线光学厚度 $\tau(\lambda)$ 并直接委托 `propagate_uniform_slab_on_grid`，支持玻尔兹曼下能级与磁控溅射 Ar I 4s 亚稳态总密度覆盖（`explicit_4s_metastable_override`），在响应、NPZ 与 CSV 账本记录逐线 $\tau_0$、中心透射率与总透射比。
+   - **A3 Ar II 离子线与连续谱**：支持 NIST ASD v5.12 Ar II（200–1100 nm 共 296 条完整跃迁，含 434.8/454.5/476.5/480.6/488.0 nm 强线）与全 SI 推导的电子–离子自由–自由轫致辐射 + Biberman 自由–束缚复合连续谱；缺本地 Ar II 导出时 `/status` 报 `ar_ii_available=false` 且开启 Ar II 请求返回 409，不伪造谱线。
+   - **全栈磁控溅射工作台**：一键切换 DCMS / HiPIMS / 层次 1 预设，支持物种（Ar I / Ar II）与跃迁族双筛选，全产物落盘独立 SHA-256 `/validate`。
+3. **执行的命令与真实结果**
+   - `ruff check .`：All checks passed!
+   - `mypy src backend`：Success: no issues found in 445 source files。
+   - 前端 `npm run lint`：`Found 0 warnings and 0 errors.`（29 files, 116 rules）；`npm run build`：通过（`dist/assets/index-C7zhv7OF.js 405.70 kB`）。
+   - 核心与后端测试（`test_backend_*.py` + `test_spectra_{broadening,self_absorption,continuum}.py` + `test_engineering_configuration.py`）：`98 passed, 1 skipped, 1 warning in 16.48s`（1 skipped 为沙箱内 Windows junction 权限限制）。
+   - CI 无本地 raw 过滤测试（`-m "not local_raw_data"`）：`20 passed, 3 deselected in 4.58s`。
+   - 浏览器端到端实跑（`http://127.0.0.1:8009`，0 控制台错误，0 失败请求，0 横向溢出，验收服务已关闭）：HiPIMS 峰值工况（`run_id: ca79ca5da66a`）628 线（Ar I 332 + Ar II 296）、56,794 自适应网格点、$\sigma_D=0.295\text{–}1.394\,\mathrm{pm}$、$\gamma_\max=10.3\,\mathrm{pm}$、$\tau_{0,\max}=2.244$、总透射比 $89.47\%$、Ar II 434.8064 / 487.9863 nm 清晰呈现、点击 `/validate` 返回绿条 `validated`。
+4. **对科学计算的影响**
+   - 既有 M1/M2 默认薄极限、容差、哈希契约与 `EXP-AR-v1.0.0` 实验接口均未改变。
+   - 新增层次 2 模型全部显式标注 `simulation_assumption_only`、半经验斯塔克标度（非逐线实验表）、均匀无散射平板近似及受控非平衡离子占比（不构成 Saha/LTE 或实测验证）。
+5. **已知问题与未运行项**
+   - 尚未执行 15–25 分钟 CI 等价全量 pytest；当前更改保留在本地 `feat/stage-a-magnetron-broadband-l2` 分支，尚未 commit/push。
+   - 本机 `data/raw/nist_asd_ArII_nist_export_20261207.txt` 按产物边界留在本地不入库；其他机器需按清单 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml` 重新获取，否则 Ar II 选项自动 blocked（Ar I 仍可用）。
+6. **下一步建议**
+   - 审阅并提交 `feat/stage-a-magnetron-broadband-l2` 分支（如需推送开 PR 由 GitHub Actions Linux CI 全量验收，请确认）。
+   - 若需针对特定靶材金属（如 Ti / Cu / Al）在磁控溅射中叠加溅射金属原子/离子谱线，可在当前 NIST 多物种框架下直接扩展靶材清单。
+   - 若需把 M2 约化 CR 与广义非麦克斯韦 EEDF / 含噪反演接入工作台，可接着推进路线 B。
+
+
+## 2026-12-08 跨学科系统教材全本编著（7 篇 18 章 + 4 附录 + 18 可运行实验 + 12 规范图）
+
+执行环境：Antigravity 本机（Windows 11 / Python 3.13 `.venv`）；时间 2026-12-08 04:32:00 +08:00。独立分支 `docs/textbook`（基于 `feat/stage-a-magnetron-broadband-l2` 提交 `a089211`）。
+
+1. **实际修改的文件**
+   - 新增全书主目录 `docs/textbook/`（共 82 个新增文件）：
+     - 23 份核心 Markdown 文档：`README.md`、`ch01_oes_and_digital_twin.md` 至 `ch18_multi_agent_review_and_case_study.md`、`appendix_a_formula_and_code_index.md` 至 `appendix_d_glossary_and_references.md`（合计 7,835 行、546,078 非空白字符、165,011 中文字）；
+     - 自动化核验脚本：`docs/textbook/verify_textbook.py`；
+     - 18 个零私有数据依赖的可运行教学实验：`docs/textbook/labs/README.md` 及 `lab01_first_spectrum.py` 至 `lab18_review_audit_simulation.py`；
+     - 12 幅遵循 `scientific_figure_style_20261030` v2 规范的可复现教材图稿：`docs/textbook/figures/README.md`、`generate_textbook_figures.py` 及 `svg/`、`pdf/`、`png/` 共 36 个导出文件。
+   - 最小导航更新：`README.md`（顶部读者导航新增教材链接）、`docs/README.md`（总索引与目录分区登记 `docs/textbook/`）、`tasks/todo.md`（本节追加留痕）。
+   - 核心计算库 `src/arspectwin/`、后端 `backend/`、前端 `frontend/`、`.github/workflows/ci.yml` 与 `.gitattributes` 均零改动。
+2. **已实现的功能**
+   - **全本 7 篇 18 章 + 4 附录完整成书**：以低温氩 OES 光谱模拟平台构建为主线，系统贯通等离子体物理、光谱学、仪器科学、实验物理与诊断、科学计算、科研软件工程（含第 16 章 CI/CD 逐行深度拆解）与编程智能体协作工程（含第 17–18 章治理与五大真实独立审查排错案例复盘）。
+   - **可运行教学实验体系（18/18）**：全部实验直接调用 `arspectwin` / `backend` 真实生产 API，自带数值守恒或契约拒绝断言，不依赖本地未入库的 `reports/` 或 `data/raw/`。
+   - **v2 规范可复现插图体系（12/12）**：全部由真实物理内核现场计算绘图，150 mm 成品宽、可编辑矢量 SVG/PDF + 300 dpi PNG，全部完成目视排版与上下标复核。
+   - **独立只读审查闭环**：引入全新只读审查代理（零共享上下文）抽检全书与 `appendix_a`，审查结论 `Critical 0 / Required 3`；三项 Required（`tb06(b)` 对数纵轴与表 6.2 参数对齐、`tb10` 升级三面板 6 参数含置信椭圆、`lab01/06/09/12/18` 与章末描述 100% 对齐、附录 A F8.3/F9.2/F9.3/F13.1 公式代码对齐及 Ch 14 符号锚点）均已全部修复并重验闭环。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe docs\textbook\figures\generate_textbook_figures.py`：退出码 0（12 幅 SVG/PDF/PNG 全部生成，目视复核通过）。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py --run-labs`：退出码 0（`Textbook verification PASSED: 23 core markdown files, 18 labs (executed=True), 0 broken links, 0 missing repo anchors.`）。
+   - `.venv\Scripts\python.exe -m ruff check .`：退出码 0（`All checks passed!`）。
+   - `.venv\Scripts\python.exe -m mypy src backend`：退出码 0（`Success: no issues found in 445 source files`）。
+   - `.venv\Scripts\python.exe -m pytest tests/test_engineering_configuration.py -q`：退出码 0（`4 passed in 0.58s`）。
+4. **对科学计算的影响**
+   - 无运行时代码变更；既有物理模型、公式、数值容差、哈希契约与 `EXP-AR-v1.0.0` 实验门禁保持零修改。
+   - 全书严格贯彻 `simulation_assumption_only` 标注，未将任何模拟或合成反演结果表述为真实实验验证。
+5. **已知问题与未运行项**
+   - 未运行 15–25 分钟 CI 等价全量 `pytest` 与前端 `npm run build`（本轮未修改 `src/`、`backend/`、`frontend/` 与 `tests/`）。
+   - 教材尚未配置 Quarto / Typst 一键排版导出 PDF 封面脚本（当前标准 Markdown + KaTeX + SVG/PDF 图稿已兼容直接导出）。
+   - `docs/assets/project_overview_16x9_20261206/screenshots/` 为切分支前工作区遗留未跟踪文件，本轮未纳入 `docs/textbook` 提交。
+   - 分支仅本地提交，尚未推送远端或创建 PR（待用户确认后决定是否推送）。
+6. **下一步建议**
+   - 审阅 `docs/textbook/` 成书与 `walkthrough.md` 总结；确认无误后可推送 `docs/textbook` 开 PR 由 GitHub Actions Linux CI 复验。
+   - 如需出版级单册电子书/PDF，可基于当前标准 Markdown + `figures/pdf/` 矢量图直接补一份 `_quarto.yml` 或 Typst 封面配置一键编排成册。
+   - 若后续在 `verify_textbook.py` 中接入 AST 级 `::Class.method` 符号校验，可进一步自动化防止未来源码重构导致的文档符号漂移。

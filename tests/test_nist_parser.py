@@ -429,7 +429,14 @@ def test_same_level_id_with_conflicting_identity_attributes_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, column: str, attribute: str
 ) -> None:
     # Force a stable-ID collision without changing the production identity algorithm.
-    def colliding_id(configuration: str, term: str, j_value: str, energy_eV: float) -> str:
+    def colliding_id(
+        configuration: str,
+        term: str,
+        j_value: str,
+        energy_eV: float,
+        *,
+        species_slug: str = "ar_i",
+    ) -> str:
         return f"synthetic-level-{energy_eV:g}"
 
     monkeypatch.setattr(nist, "_stable_level_id", colliding_id)

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="343.927559pt" height="189.036pt" viewBox="0 0 343.927559 189.036" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-08T04:29:27.308660</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 189.036 
+L 343.927559 189.036 
+L 343.927559 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15.438189 75.30804 
+L 104.41063 75.30804 
+Q 109.353543 75.30804 109.353543 72.6885 
+L 109.353543 25.53678 
+Q 109.353543 22.91724 104.41063 22.91724 
+L 15.438189 22.91724 
+Q 10.495276 22.91724 10.495276 25.53678 
+L 10.495276 72.6885 
+Q 10.495276 75.30804 15.438189 75.30804 
+z
+" clip-path="url(#p14883aadad)" style="fill: #f3f6f8; stroke: #686868; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 127.477559 75.30804 
+L 216.45 75.30804 
+Q 221.392913 75.30804 221.392913 72.6885 
+L 221.392913 25.53678 
+Q 221.392913 22.91724 216.45 22.91724 
+L 127.477559 22.91724 
+Q 122.534646 22.91724 122.534646 25.53678 
+L 122.534646 72.6885 
+Q 122.534646 75.30804 127.477559 75.30804 
+z
+" clip-path="url(#p14883aadad)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 239.516929 75.30804 
+L 328.48937 75.30804 
+Q 333.432283 75.30804 333.432283 72.6885 
+L 333.432283 25.53678 
+Q 333.432283 22.91724 328.48937 22.91724 
+L 239.516929 22.91724 
+Q 234.574016 22.91724 234.574016 25.53678 
+L 234.574016 72.6885 
+Q 234.574016 75.30804 239.516929 75.30804 
+z
+" clip-path="url(#p14883aadad)" style="fill: #fbf6f3; stroke: #a75425; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 35.209843 169.61148 
+L 150.544488 169.61148 
+Q 155.487402 169.61148 155.487402 166.99194 
+L 155.487402 119.84022 
+Q 155.487402 117.22068 150.544488 117.22068 
+L 35.209843 117.22068 
+Q 30.266929 117.22068 30.266929 119.84022 
+L 30.266929 166.99194 
+Q 30.266929 169.61148 35.209843 169.61148 
+z
+" clip-path="url(#p14883aadad)" style="fill: #f3f6f8; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 186.79252 169.61148 
+L 315.308268 169.61148 
+Q 320.251181 169.61148 320.251181 166.99194 
+L 320.251181 119.84022 
+Q 320.251181 117.22068 315.308268 117.22068 
+L 186.79252 117.22068 
+Q 181.849606 117.22068 181.849606 119.84022 
+L 181.849606 166.99194 
+Q 181.849606 169.61148 186.79252 169.61148 
+z
+" clip-path="url(#p14883aadad)" style="fill: #fbf6f3; stroke: #a75425; stroke-width: 1.05; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(31.087316 41.619644)">1. 统一规约事实源</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(20.528839 51.580999)">AGENTS.md + 协作规范</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(28.56848 61.590613)">科学红线 · 行尾冻结</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(136.026686 41.510925)">2. 实现者（独立分支）</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(140.60785 51.594867)">改代码 · 确定性验算</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(138.940459 61.074199)">ruff / mypy / pytest</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(255.166056 41.634066)">3. 全新只读审查者</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(245.54722 51.598195)">零共享上下文 · 固定提交</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(262.70315 61.576745)">分级阻断结论</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(56.940072 135.905889)">4. 实证留痕与交接闸门</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(55.996548 145.870572)">todo.md 六项收尾留痕</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(47.321236 155.886842)">五项实证汇报 · 产物独立备份</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(211.5633 135.930295)">5. 人类科学家最终签署权</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(202.453667 145.894978)">批准 PR 合并 · 判定物理适用性</text>
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(204.900394 155.866318)">严禁机器自动将实验标为通过</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 111.351948 49.11264 
+Q 115.942696 49.11264 119.508879 49.11264 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 115.458879 47.13264 
+L 119.508879 49.11264 
+L 115.458879 51.09264 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 223.391318 49.11264 
+Q 227.982066 49.11264 231.548249 49.11264 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 227.498249 47.13264 
+L 231.548249 49.11264 
+L 227.498249 51.09264 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 268.983338 76.10095 
+Q 224.686426 94.814773 181.333303 76.498208 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 184.293406 79.898309 
+L 181.333303 76.498208 
+L 185.834586 76.25052 
+z
+" style="fill: #a75425; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 286.334018 77.060369 
+Q 275.765036 96.264224 265.690057 114.570473 
+" style="fill: none; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 269.377447 111.977009 
+L 265.690057 114.570473 
+L 265.908156 110.067659 
+z
+" style="fill: #a75425; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 179.851202 143.41608 
+Q 168.670085 143.41608 158.513535 143.41608 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 162.563535 145.39608 
+L 158.513535 143.41608 
+L 162.563535 141.43608 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 85.223051 115.529746 
+Q 73.105675 96.264619 61.533798 77.866768 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #686868; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 62.014064 82.349206 
+L 61.533798 77.866768 
+L 65.366128 80.240825 
+z
+" style="fill: #686868; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #686868; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #a75425" x="218.097638" y="99.75708" transform="rotate(-0 218.097638 99.75708)">存在 Critical / Required → 打回修复</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p14883aadad">
+   <rect x="7.2" y="7.2" width="329.527559" height="174.636"/>
+  </clipPath>
+ </defs>
+</svg>

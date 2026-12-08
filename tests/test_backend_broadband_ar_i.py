@@ -415,3 +415,182 @@ def test_broadband_real_nist_200_1100_332_lines_and_blue_subband(
     assert blue_body["total_line_count"] > 0
     assert all(340.0 <= row["wavelength_nm"] <= 480.0 for row in blue_body["lines"])
     assert all(row["wavelength_kind"] == "observed" for row in blue_body["lines"])
+
+
+SYNTHETIC_AR_II_TSV = "\n".join(
+    [
+        "\t".join(
+            [
+                "obs_wl_air(nm)",
+                "ritz_wl_air(nm)",
+                "Aki(s^-1)",
+                "Ei(eV)",
+                "Ek(eV)",
+                "conf_i",
+                "term_i",
+                "J_i",
+                "conf_k",
+                "term_k",
+                "J_k",
+                "g_i",
+                "g_k",
+            ]
+        ),
+        "\t".join(
+            [
+                "434.80635",
+                "434.80639",
+                "1.171e+08",
+                "16.64385439",
+                "19.49453389",
+                "3s2.3p4.(3P).4s",
+                "4P",
+                "5/2",
+                "3s2.3p4.(3P).4p",
+                "4D*",
+                "7/2",
+                "6",
+                "8",
+            ]
+        ),
+    ]
+)
+
+
+def test_broadband_stage_a_magnetron_layer2_synthetic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw_i = tmp_path / "nist_ar_i.txt"
+    raw_i.write_text(SYNTHETIC_NIST_TSV + "\n", encoding="utf-8", newline="\n")
+    raw_ii = tmp_path / "nist_ar_ii.txt"
+    raw_ii.write_text(SYNTHETIC_AR_II_TSV + "\n", encoding="utf-8", newline="\n")
+
+    svc = BroadbandArISimulatorService(
+        nist_raw_path=raw_i,
+        nist_manifest_path=tmp_path / "none_i.yaml",
+        ar_ii_raw_path=raw_ii,
+        ar_ii_manifest_path=tmp_path / "none_ii.yaml",
+        runs_root=tmp_path / "runs",
+        expected_raw_sha256=file_sha256(raw_i),
+        expected_ar_ii_sha256=file_sha256(raw_ii),
+    )
+    client = _client_with_service(monkeypatch, svc)
+
+    st = client.get("/api/broadband/ar-i/status")
+    assert st.status_code == 200
+    assert st.json()["ar_ii_available"] is True
+    assert st.json()["ar_ii_transition_count_200_1100"] == 1
+
+    run_res = client.post(
+        "/api/broadband/ar-i/run",
+        json={
+            "population_mode": "boltzmann_neutral_gas",
+            "excitation_temperature_eV": 1.35,
+            "neutral_argon_density_m3": 5.0e19,
+            "line_of_sight_m": 0.05,
+            "broadening_mode": "physical_plasma",
+            "gas_temperature_K": 700.0,
+            "electron_density_m3": 1.5e19,
+            "electron_temperature_eV": 3.5,
+            "self_absorption_mode": "explicit_4s_metastable_override",
+            "metastable_4s_density_m3": 1.5e17,
+            "include_ar_ii": True,
+            "ar_ii_ion_fraction": 0.10,
+            "ar_ii_excitation_temperature_eV": 2.2,
+            "include_continuum": True,
+            "wavelength_min_nm": 200.0,
+            "wavelength_max_nm": 1100.0,
+        },
+    )
+    assert run_res.status_code == 200
+    body = run_res.json()
+    assert body["species"] == "Ar I + Ar II"
+    assert body["ar_i_line_count"] == 4
+    assert body["ar_ii_line_count"] == 1
+    assert body["total_line_count"] == 5
+    assert body["stark_model_tag"] == "semi_empirical_scaling"
+    assert body["natural_hwhm_max_pm"] > 0.0
+    assert body["vdw_hwhm_max_pm"] > 0.0
+    assert body["stark_hwhm_max_pm"] > 0.0
+    assert body["max_line_center_optical_depth"] > 0.5
+    assert body["self_absorption_transmission_ratio"] < 1.0
+    assert body["continuum_integrated_radiance_W_m2_sr"] > 0.0
+    assert body["ar_ii_integrated_radiance_W_m2_sr"] > 0.0
+    assert (
+        client.post(f"/api/broadband/ar-i/runs/{body['run_id']}/validate").status_code == 200
+    )
+
+
+def test_broadband_ar_ii_missing_returns_409_without_faking(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw_i = tmp_path / "nist_ar_i.txt"
+    raw_i.write_text(SYNTHETIC_NIST_TSV + "\n", encoding="utf-8", newline="\n")
+    svc = BroadbandArISimulatorService(
+        nist_raw_path=raw_i,
+        nist_manifest_path=tmp_path / "none_i.yaml",
+        ar_ii_raw_path=tmp_path / "missing_ar_ii.txt",
+        ar_ii_manifest_path=tmp_path / "none_ii.yaml",
+        runs_root=tmp_path / "runs",
+        expected_raw_sha256=file_sha256(raw_i),
+    )
+    client = _client_with_service(monkeypatch, svc)
+
+    st = client.get("/api/broadband/ar-i/status")
+    assert st.status_code == 200
+    assert st.json()["available"] is True
+    assert st.json()["ar_ii_available"] is False
+
+    res = client.post(
+        "/api/broadband/ar-i/run",
+        json={"include_ar_ii": True},
+    )
+    assert res.status_code == 409
+
+
+@pytest.mark.local_raw_data
+def test_broadband_real_magnetron_hipims_ar_i_and_ar_ii(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc = BroadbandArISimulatorService(runs_root=tmp_path / "runs")
+    client = _client_with_service(monkeypatch, svc)
+
+    st = client.get("/api/broadband/ar-i/status").json()
+    assert st["available"] is True
+    assert st["ar_ii_available"] is True
+    assert st["ar_ii_transition_count_200_1100"] == 296
+
+    res = client.post(
+        "/api/broadband/ar-i/run",
+        json={
+            "population_mode": "boltzmann_neutral_gas",
+            "excitation_temperature_eV": 1.35,
+            "neutral_argon_density_m3": 5.0e19,
+            "line_of_sight_m": 0.05,
+            "broadening_mode": "physical_plasma",
+            "gas_temperature_K": 700.0,
+            "electron_density_m3": 1.5e19,
+            "electron_temperature_eV": 3.5,
+            "self_absorption_mode": "explicit_4s_metastable_override",
+            "metastable_4s_density_m3": 1.5e17,
+            "include_ar_ii": True,
+            "ar_ii_ion_fraction": 0.10,
+            "ar_ii_excitation_temperature_eV": 2.2,
+            "include_continuum": True,
+            "wavelength_min_nm": 200.0,
+            "wavelength_max_nm": 1100.0,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ar_i_line_count"] == 332
+    assert body["ar_ii_line_count"] == 296
+    assert body["total_line_count"] == 628
+    assert body["max_line_center_optical_depth"] > 1.0
+    assert body["self_absorption_transmission_ratio"] < 1.0
+    assert body["continuum_integrated_radiance_W_m2_sr"] > 0.0
+    assert any(
+        r["species"] == "Ar II" and abs(r["wavelength_nm"] - 434.80635) < 1e-3
+        for r in body["lines"]
+    )
+    assert client.post(f"/api/broadband/ar-i/runs/{body['run_id']}/validate").status_code == 200

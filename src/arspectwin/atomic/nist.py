@@ -96,20 +96,36 @@ def _relative_intensity(value: str) -> tuple[float | None, str | None]:
     return intensity, note
 
 
-def _stable_level_id(configuration: str, term: str, j_value: str, energy_eV: float) -> str:
+def _species_slug(species: str) -> str:
+    tokens = [part for part in re.split(r"[^A-Za-z0-9]+", species.strip().lower()) if part]
+    if not tokens:
+        raise ValueError("species must be non-empty")
+    return "-".join(tokens)
+
+
+def _stable_level_id(
+    configuration: str,
+    term: str,
+    j_value: str,
+    energy_eV: float,
+    *,
+    species_slug: str = "ar-i",
+) -> str:
     identity = f"{configuration}|{term}|{j_value}|{energy_eV:.12g}"
     suffix = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
-    return f"ar-i-level-{suffix}"
+    return f"{species_slug}-level-{suffix}"
 
 
 def _stable_transition_id(
     upper_level_id: str,
     lower_level_id: str,
     wavelength_nm: float,
+    *,
+    species_slug: str = "ar-i",
 ) -> str:
     identity = f"{upper_level_id}|{lower_level_id}|{wavelength_nm:.12g}"
     suffix = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
-    return f"ar-i-transition-{suffix}"
+    return f"{species_slug}-transition-{suffix}"
 
 
 def snapshot_from_nist_asd_tsv(
@@ -122,8 +138,9 @@ def snapshot_from_nist_asd_tsv(
     only_4p_to_4s: bool = False,
     require_observed_wavelength: bool = False,
     expected_sha256: str | None = None,
+    species: str = "Ar I",
 ) -> AtomicSnapshot:
-    """Build an Ar I snapshot, parsing and verifying the same raw TSV bytes."""
+    """Build an atomic snapshot (default Ar I), parsing and verifying the same raw TSV bytes."""
 
     if (
         not math.isfinite(wavelength_min_nm)
@@ -132,9 +149,14 @@ def snapshot_from_nist_asd_tsv(
         or wavelength_max_nm <= wavelength_min_nm
     ):
         raise ValueError("wavelength limits must be finite, positive and increasing")
+    species_clean = species.strip()
+    if not species_clean:
+        raise ValueError("species must be non-empty")
+    species_slug = _species_slug(species_clean)
+    species_tag = "-".join(species_clean.split())
     file_path = Path(path).resolve()
     content, source_hash = read_verified_bytes(file_path, expected_sha256)
-    source_id = f"nist-asd-{source_version}-Ar-I-{access_date.isoformat()}"
+    source_id = f"nist-asd-{source_version}-{species_tag}-{access_date.isoformat()}"
     source = SourceRecord(
         source_id=source_id,
         source_version=source_version,
@@ -209,18 +231,20 @@ def snapshot_from_nist_asd_tsv(
                 lower_term,
                 lower_j,
                 lower_energy,
+                species_slug=species_slug,
             )
             upper_id = _stable_level_id(
                 upper_configuration,
                 upper_term,
                 upper_j,
                 upper_energy,
+                species_slug=species_slug,
             )
             _add_level(
                 levels,
                 AtomicLevel(
                     level_id=lower_id,
-                    species="Ar I",
+                    species=species_clean,
                     display_name=f"{lower_configuration} {lower_term} J={lower_j}",
                     energy_eV=lower_energy,
                     degeneracy=lower_degeneracy,
@@ -234,7 +258,7 @@ def snapshot_from_nist_asd_tsv(
                 levels,
                 AtomicLevel(
                     level_id=upper_id,
-                    species="Ar I",
+                    species=species_clean,
                     display_name=f"{upper_configuration} {upper_term} J={upper_j}",
                     energy_eV=upper_energy,
                     degeneracy=upper_degeneracy,
@@ -247,7 +271,9 @@ def snapshot_from_nist_asd_tsv(
             intensity, intensity_note = _relative_intensity(record.get("intens", ""))
             transitions.append(
                 Transition(
-                    transition_id=_stable_transition_id(upper_id, lower_id, selected),
+                    transition_id=_stable_transition_id(
+                        upper_id, lower_id, selected, species_slug=species_slug
+                    ),
                     upper_level_id=upper_id,
                     lower_level_id=lower_id,
                     wavelength_nm=selected,
@@ -271,7 +297,7 @@ def snapshot_from_nist_asd_tsv(
     return AtomicSnapshot(
         schema_version="1.0.0",
         snapshot_id=(
-            f"Ar-I-{wavelength_min_nm:g}-{wavelength_max_nm:g}nm-"
+            f"{species_tag}-{wavelength_min_nm:g}-{wavelength_max_nm:g}nm-"
             f"nist-asd-{source_version}-{access_date.isoformat()}"
         ),
         sources=(source,),

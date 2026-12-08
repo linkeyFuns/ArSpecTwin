@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="343.927559pt" height="194.58pt" viewBox="0 0 343.927559 194.58" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-08T04:29:19.284158</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 194.58 
+L 343.927559 194.58 
+L 343.927559 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 18.733465 178.371 
+L 104.41063 178.371 
+Q 109.353543 178.371 109.353543 175.6683 
+L 109.353543 143.2359 
+Q 109.353543 140.5332 104.41063 140.5332 
+L 18.733465 140.5332 
+Q 13.790551 140.5332 13.790551 143.2359 
+L 13.790551 175.6683 
+Q 13.790551 178.371 18.733465 178.371 
+z
+" clip-path="url(#p3a9c04a2cd)" style="fill: #f3f6f8; stroke: #686868; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 18.733465 109.9026 
+L 137.363386 109.9026 
+Q 142.306299 109.9026 142.306299 107.1999 
+L 142.306299 72.9657 
+Q 142.306299 70.263 137.363386 70.263 
+L 18.733465 70.263 
+Q 13.790551 70.263 13.790551 72.9657 
+L 13.790551 107.1999 
+Q 13.790551 109.9026 18.733465 109.9026 
+z
+" clip-path="url(#p3a9c04a2cd)" style="fill: #edf3f7; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 186.79252 109.9026 
+L 318.603543 109.9026 
+Q 323.546457 109.9026 323.546457 107.1999 
+L 323.546457 72.9657 
+Q 323.546457 70.263 318.603543 70.263 
+L 186.79252 70.263 
+Q 181.849606 70.263 181.849606 72.9657 
+L 181.849606 107.1999 
+Q 181.849606 109.9026 186.79252 109.9026 
+z
+" clip-path="url(#p3a9c04a2cd)" style="fill: #fbf6f3; stroke: #a75425; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 61.572047 45.0378 
+L 282.355512 45.0378 
+Q 287.298425 45.0378 287.298425 42.3351 
+L 287.298425 15.3081 
+Q 287.298425 12.6054 282.355512 12.6054 
+L 61.572047 12.6054 
+Q 56.629134 12.6054 56.629134 15.3081 
+L 56.629134 42.3351 
+Q 56.629134 45.0378 61.572047 45.0378 
+z
+" clip-path="url(#p3a9c04a2cd)" style="fill: #edf3f7; stroke: #275d7f; stroke-width: 0.75; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 236.221654 180.1728 
+L 325.194094 180.1728 
+Q 330.137008 180.1728 330.137008 177.4701 
+L 330.137008 145.0377 
+Q 330.137008 142.335 325.194094 142.335 
+L 236.221654 142.335 
+Q 231.27874 142.335 231.27874 145.0377 
+L 231.27874 177.4701 
+Q 231.27874 180.1728 236.221654 180.1728 
+z
+" clip-path="url(#p3a9c04a2cd)" style="fill: #ffffff; stroke: #686868; stroke-width: 0.65; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <!-- 基态 $3p^6\ ^1\mathrm{S}_0$ -->
+    <g style="fill: #202020" transform="translate(40.786047 156.729905)">
+     <text>
+      <tspan x="0" y="-0.22995" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">基</tspan>
+      <tspan x="7.59375" y="-0.22995" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">态</tspan>
+      <tspan x="15.1875" y="-0.22995" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="17.434479" y="-0.22995" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">3</tspan>
+      <tspan x="34.173822" y="-0.22995" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">S</tspan>
+      <tspan x="21.231293" y="-0.22995" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">p</tspan>
+      <tspan x="25.521274" y="-3.36875" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">6</tspan>
+      <tspan x="31.174052" y="-3.36875" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="38.515583" y="0.91005" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">0</tspan>
+     </text>
+    </g>
+    <!-- $E = 0\ \mathrm{eV},\ g=1$ -->
+    <g style="fill: #202020" transform="translate(36.606047 166.582295)">
+     <text>
+      <tspan x="0" y="-0.859375" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">E</tspan>
+      <tspan x="34.017363" y="-0.859375" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">g</tspan>
+      <tspan x="6.159709" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">=</tspan>
+      <tspan x="12.881354" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">0</tspan>
+      <tspan x="19.211476" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">e</tspan>
+      <tspan x="22.583043" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">V</tspan>
+      <tspan x="28.065648" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">,</tspan>
+      <tspan x="39.334177" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">=</tspan>
+      <tspan x="46.055822" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_2">
+    <!-- $4s$ 亚稳态（$\mathrm{1s}_5, \mathrm{1s}_3$） -->
+    <g style="fill: #202020" transform="translate(43.860425 87.321241)">
+     <text>
+      <tspan x="0" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">4</tspan>
+      <tspan x="38.319748" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="42.015121" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="47.926433" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">,</tspan>
+      <tspan x="51.25412" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="54.949493" y="-0.796875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="3.695374" y="-0.796875" style="font-style: italic; font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="6.570374" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="8.757248" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">亚</tspan>
+      <tspan x="16.147873" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">稳</tspan>
+      <tspan x="23.538498" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">态</tspan>
+      <tspan x="30.929123" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">（</tspan>
+      <tspan x="60.860805" y="-0.796875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">）</tspan>
+      <tspan x="45.006671" y="0.313125" style="font-size: 5.18px; font-family: 'STIXGeneral'; fill: #202020">5</tspan>
+      <tspan x="57.941043" y="0.313125" style="font-size: 5.18px; font-family: 'STIXGeneral'; fill: #202020">3</tspan>
+     </text>
+    </g>
+    <!-- $11.55\text{–}11.72\ \mathrm{eV}$ · 辐射禁戒 -->
+    <g style="fill: #202020" transform="translate(36.090425 97.876359)">
+     <text>
+      <tspan x="0" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="3.695374" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="7.390747" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="9.238434" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">5</tspan>
+      <tspan x="12.933807" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">5</tspan>
+      <tspan x="16.629181" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">–</tspan>
+      <tspan x="20.324554" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="24.019928" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="27.715302" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="29.562988" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">7</tspan>
+      <tspan x="33.258362" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+      <tspan x="39.420377" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">e</tspan>
+      <tspan x="42.701871" y="-0.8125" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">V</tspan>
+      <tspan x="48.037977" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="50.224851" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">·</tspan>
+      <tspan x="52.00395" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="54.190824" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">辐</tspan>
+      <tspan x="61.581449" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">射</tspan>
+      <tspan x="68.972074" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">禁</tspan>
+      <tspan x="76.362699" y="-0.8125" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">戒</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_3">
+    <!-- $4s$ 共振态（$\mathrm{1s}_4, \mathrm{1s}_2$） -->
+    <g style="fill: #202020" transform="translate(218.510031 87.321241)">
+     <text>
+      <tspan x="0" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">4</tspan>
+      <tspan x="38.319748" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="42.015121" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="47.926433" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">,</tspan>
+      <tspan x="51.25412" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="54.949493" y="-0.84375" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="3.695374" y="-0.84375" style="font-style: italic; font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">s</tspan>
+      <tspan x="6.570374" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="8.757248" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">共</tspan>
+      <tspan x="16.147873" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">振</tspan>
+      <tspan x="23.538498" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">态</tspan>
+      <tspan x="30.929123" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">（</tspan>
+      <tspan x="60.860805" y="-0.84375" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">）</tspan>
+      <tspan x="45.006671" y="0.26625" style="font-size: 5.18px; font-family: 'STIXGeneral'; fill: #202020">4</tspan>
+      <tspan x="57.941043" y="0.26625" style="font-size: 5.18px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+     </text>
+    </g>
+    <!-- $11.62\text{–}11.83\ \mathrm{eV}$ · VUV 囚禁 -->
+    <g style="fill: #202020" transform="translate(209.297031 97.876359)">
+     <text>
+      <tspan x="0" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="3.695374" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="7.390747" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="9.238434" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">6</tspan>
+      <tspan x="12.933807" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+      <tspan x="16.629181" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">–</tspan>
+      <tspan x="20.324554" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="24.019928" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="27.715302" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="29.562988" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">8</tspan>
+      <tspan x="33.258362" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">3</tspan>
+      <tspan x="39.420377" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">e</tspan>
+      <tspan x="42.701871" y="-0.875" style="font-size: 7.4px; font-family: 'STIXGeneral'; fill: #202020">V</tspan>
+      <tspan x="48.037977" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="50.224851" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">·</tspan>
+      <tspan x="52.00395" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="54.190824" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">V</tspan>
+      <tspan x="59.188886" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">U</tspan>
+      <tspan x="64.706602" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">V</tspan>
+      <tspan x="69.704664" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="71.891538" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">囚</tspan>
+      <tspan x="79.282163" y="-0.875" style="font-size: 7.4px; font-family: 'Microsoft YaHei'; fill: #202020">禁</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_4">
+    <!-- $4p$ 激发态群（10 态：$\mathrm{2p}_1\text{–}\mathrm{2p}_{10}$，$12.91\text{–}13.48\ \mathrm{eV}$） -->
+    <g style="fill: #202020" transform="translate(88.59178 31.1776)">
+     <text>
+      <tspan x="0" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">4</tspan>
+      <tspan x="74.180557" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+      <tspan x="77.977371" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">p</tspan>
+      <tspan x="84.893655" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">–</tspan>
+      <tspan x="88.690469" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+      <tspan x="92.487283" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">p</tspan>
+      <tspan x="109.655086" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="113.4519" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">2</tspan>
+      <tspan x="117.248714" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="119.147121" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">9</tspan>
+      <tspan x="122.943935" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="126.740749" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">–</tspan>
+      <tspan x="130.537563" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="134.334377" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">3</tspan>
+      <tspan x="138.131191" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">.</tspan>
+      <tspan x="140.029598" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">4</tspan>
+      <tspan x="143.826412" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">8</tspan>
+      <tspan x="150.156534" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">e</tspan>
+      <tspan x="153.528101" y="-0.640625" style="font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">V</tspan>
+      <tspan x="3.796814" y="-0.640625" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'; fill: #202020">p</tspan>
+      <tspan x="7.624008" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="9.870987" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">激</tspan>
+      <tspan x="17.464737" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">发</tspan>
+      <tspan x="25.058487" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">态</tspan>
+      <tspan x="32.652237" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">群</tspan>
+      <tspan x="40.245987" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">（</tspan>
+      <tspan x="47.839737" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">1</tspan>
+      <tspan x="52.292908" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">0</tspan>
+      <tspan x="56.746078" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020"> </tspan>
+      <tspan x="58.993057" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">态</tspan>
+      <tspan x="66.586807" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">：</tspan>
+      <tspan x="102.061336" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">，</tspan>
+      <tspan x="159.010706" y="-0.640625" style="font-size: 7.6px; font-family: 'Microsoft YaHei'; fill: #202020">）</tspan>
+      <tspan x="81.893885" y="0.499375" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="96.403797" y="0.499375" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">1</tspan>
+      <tspan x="99.061567" y="0.499375" style="font-size: 5.32px; font-family: 'STIXGeneral'; fill: #202020">0</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="patch_7">
+    <path d="M 53.333858 138.532789 
+Q 53.333858 125.218982 53.333858 112.929742 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 51.353858 116.979742 
+L 53.333858 112.929742 
+L 55.313858 116.979742 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 101.399548 140.005054 
+Q 155.487255 125.21794 208.586665 110.701018 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 204.157878 109.859148 
+L 208.586665 110.701018 
+L 205.202184 113.678968 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 80.71065 138.80897 
+Q 110.402178 88.575715 150.097486 47.214692 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #686868; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 145.864605 48.765699 
+L 150.097486 47.214692 
+L 148.721688 51.507719 
+z
+" style="fill: #686868; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #686868; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 81.140964 68.880418 
+Q 92.877221 57.650347 103.873212 47.128614 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 99.57814 48.498016 
+L 103.873212 47.128614 
+L 102.315902 51.35918 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 216.652737 68.880418 
+Q 204.91648 57.650347 193.920489 47.128614 
+" style="fill: none; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 195.477799 51.35918 
+L 193.920489 47.128614 
+L 198.21556 48.498016 
+z
+" style="fill: #275d7f; stroke: #275d7f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 137.486878 46.334163 
+Q 124.180896 57.65158 111.655359 68.305188 
+" style="fill: none; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 116.023201 67.189455 
+L 111.655359 68.305188 
+L 113.457548 64.172996 
+z
+" style="fill: #a75425; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 247.755118 47.036232 
+Q 247.755118 57.650173 247.755118 67.239548 
+" style="fill: none; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 249.735118 63.189548 
+L 247.755118 67.239548 
+L 245.775118 63.189548 
+z
+" style="fill: #a75425; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 144.309531 86.4792 
+Q 162.078286 86.4792 178.822475 86.4792 
+" style="fill: none; stroke: #2e7d6b; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 174.772475 84.4992 
+L 178.822475 86.4792 
+L 174.772475 88.4592 
+z
+" style="fill: #2e7d6b; stroke: #2e7d6b; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 179.846375 93.6864 
+Q 162.07762 93.6864 145.333431 93.6864 
+" style="fill: none; stroke: #2e7d6b; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 149.383431 95.6664 
+L 145.333431 93.6864 
+L 149.383431 91.7064 
+z
+" style="fill: #2e7d6b; stroke: #2e7d6b; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 242.735186 110.909696 
+Q 181.464298 146.471709 112.344719 156.328176 
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 116.63368 157.7166 
+L 112.344719 156.328176 
+L 116.074638 153.796259 
+z
+" style="fill: #a75425; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #a75425; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #275d7f" transform="translate(17.085827 118.296675)">基态正/逆</text>
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #275d7f" transform="translate(17.085827 126.1188)">(28 过程)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #2e7d6b" transform="translate(150.369359 73.58503)">4s 混合</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #2e7d6b" transform="translate(155.634672 81.0738)">(12)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #275d7f" transform="translate(43.448031 49.828275)">逐级正/逆</text>
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #275d7f" transform="translate(43.448031 57.6504)">(68 过程)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #a75425" transform="translate(257.640945 49.772025)">4p→4s 光学</text>
+    <text style="font-size: 7.2px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #a75425" transform="translate(257.640945 57.6504)">(29 谱线)</text>
+   </g>
+   <g id="text_9">
+    <!-- 共振净回落 $\beta_{\mathrm{1s4}}A, \beta_{\mathrm{1s2}}A$ (2) -->
+    <g style="fill: #a75425" transform="translate(143.492882 144.1368)">
+     <text>
+      <tspan x="0" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">共</tspan>
+      <tspan x="7.1875" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">振</tspan>
+      <tspan x="14.375" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">净</tspan>
+      <tspan x="21.5625" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">回</tspan>
+      <tspan x="28.75" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">落</tspan>
+      <tspan x="35.9375" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425"> </tspan>
+      <tspan x="71.983297" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425"> </tspan>
+      <tspan x="74.110067" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">(</tspan>
+      <tspan x="76.51058" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">2</tspan>
+      <tspan x="80.725515" y="-0.984375" style="font-size: 7.2px; font-family: 'Microsoft YaHei'; fill: #a75425">)</tspan>
+      <tspan x="38.06427" y="-0.984375" style="font-style: italic; font-size: 7.2px; font-family: 'STIXGeneral'; fill: #a75425">β</tspan>
+      <tspan x="49.013699" y="-0.984375" style="font-style: italic; font-size: 7.2px; font-family: 'STIXGeneral'; fill: #a75425">A</tspan>
+      <tspan x="56.642236" y="-0.984375" style="font-style: italic; font-size: 7.2px; font-family: 'STIXGeneral'; fill: #a75425">β</tspan>
+      <tspan x="67.591665" y="-0.984375" style="font-style: italic; font-size: 7.2px; font-family: 'STIXGeneral'; fill: #a75425">A</tspan>
+      <tspan x="41.701202" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">1</tspan>
+      <tspan x="44.216859" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">s</tspan>
+      <tspan x="46.174042" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">4</tspan>
+      <tspan x="60.279169" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">1</tspan>
+      <tspan x="62.794826" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">s</tspan>
+      <tspan x="64.752008" y="0.095625" style="font-size: 5.04px; font-family: 'STIXGeneral'; fill: #a75425">2</tspan>
+      <tspan x="53.405331" y="-0.984375" style="font-size: 7.2px; font-family: 'STIXGeneral'; fill: #a75425">,</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(254.307483 153.863158)">15 态 / 139 过程</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(255.967249 163.725228)">34/40 逐级通道</text>
+    <text style="font-size: 7px; font-family: 'Microsoft YaHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #202020" transform="translate(251.977796 173.552845)">751 BSR 候选隔离</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3a9c04a2cd">
+   <rect x="7.2" y="7.2" width="329.527559" height="180.18"/>
+  </clipPath>
+ </defs>
+</svg>

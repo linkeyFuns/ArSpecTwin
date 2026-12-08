@@ -1,0 +1,26 @@
+schema_version: "1.0.0"
+manifest_id: ar-ii-broadband-200-1100-v0.1.0
+review_status: machine_parsed_pending_human_review
+source:
+  name: NIST Atomic Spectra Database
+  database_version: "5.12"
+  species: Ar II
+  url: https://physics.nist.gov/cgi-bin/ASD/lines1.pl
+  access_date: 2026-12-07
+  rights_status: review_required_before_redistribution_or_commercial_use
+raw_artifact:
+  path: data/raw/nist_asd_ArII_nist_export_20261207.txt
+  sha256: 2d911f494d8edaba7de4f03ac4eeaac5a0fc50295d8b4eeb4c6abd9764f8b9af
+  tracked_in_release: false
+  note: >
+    Official NIST ASD Ar II air-wavelength TSV export covering 200-1100 nm
+    (1934 data rows; 296 transitions with complete Aki, Ei, Ek, g_i, g_k, and configurations).
+    Local filtering in snapshot_from_nist_asd_tsv is authoritative.
+local_filters:
+  wavelength_min_nm: 200.0
+  wavelength_max_nm: 1100.0
+  wavelength_medium: air
+  require_observed_wavelength: false
+  require_complete_level_and_Aki_fields: true
+counts:
+  complete_transitions_200_1100: 296
