@@ -6,7 +6,7 @@
 
 在决定一套光谱仪配置（波段、分辨率、像素数、曝光时间）或一组谱线能否可靠反演目标参数之前，必须量化**局部参数可辨识性（Local Identifiability）**。
 
-设有效像素上的期望计数向量为 $\mu(\theta)$，对数参数向量 $\theta$ 的局部 Jacobian 矩阵为 $J_{pk} = \partial \mu_p / \partial \theta_k$，观测计数方差协方差矩阵为 $\Sigma$（独立像素噪声下为对角阵 $\mathrm{diag}(\sigma_p^2)$），则局部 **Fisher 信息矩阵（Fisher Information Matrix, FIM）** 定义为：
+设有效像素上的期望计数向量为 $\mu(\theta)$ ，对数参数向量 $\theta$ 的局部 Jacobian 矩阵为 $J_{pk} = \partial \mu_p / \partial \theta_k$ ，观测计数方差协方差矩阵为 $\Sigma$ （独立像素噪声下为对角阵 $\mathrm{diag}(\sigma_p^2)$ ），则局部 **Fisher 信息矩阵（Fisher Information Matrix, FIM）** 定义为：
 
 $$F(\theta) = J^{\mathrm{T}} \Sigma^{-1} J$$
 

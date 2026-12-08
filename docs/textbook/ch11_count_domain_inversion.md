@@ -19,14 +19,14 @@
 
 ## 11.1 正演良态与反演病态：从 Hadamard 适定性看 OES 光谱反演
 
-在第 1 章至第 9 章中，我们完成了低温氩等离子体发射光谱数字孪生的**正演问题（Forward Problem）**：给定一组等离子体微观或有效宏观参数 $\boldsymbol{\theta}$（例如有效激发温度 $T_{\mathrm{exc}}$、上能级总柱密度 $N_{\mathrm{tot}}$、本征高斯展宽 $\sigma_{\mathrm{int}}$，或在碰撞–辐射框架下的电子温度 $T_{\mathrm{e}}$、电子密度 $n_{\mathrm{e}}$ 与逃逸因子 $\beta_{1\mathrm{s}_4}, \beta_{1\mathrm{s}_2}$），经由原子跃迁数据、线型展宽、辐射传输与光谱仪光学–光电传递算子 $\mathcal{F}$，计算出每个探测器像元 $p$ 上的确定性期望计数向量：
+在第 1 章至第 9 章中，我们完成了低温氩等离子体发射光谱数字孪生的**正演问题（Forward Problem）**：给定一组等离子体微观或有效宏观参数 $\boldsymbol{\theta}$ （例如有效激发温度 $T_{\mathrm{exc}}$ 、上能级总柱密度 $N_{\mathrm{tot}}$ 、本征高斯展宽 $\sigma_{\mathrm{int}}$ ，或在碰撞–辐射框架下的电子温度 $T_{\mathrm{e}}$ 、电子密度 $n_{\mathrm{e}}$ 与逃逸因子 $\beta_{1\mathrm{s}_4}, \beta_{1\mathrm{s}_2}$ ），经由原子跃迁数据、线型展宽、辐射传输与光谱仪光学–光电传递算子 $\mathcal{F}$ ，计算出每个探测器像元 $p$ 上的确定性期望计数向量：
 
 $$
 \boldsymbol{\mu}(\boldsymbol{\theta}) = \mathcal{F}(\boldsymbol{\theta}) \in \mathbb{R}^{N_{\mathrm{pix}}}
 $$
 
 - **公式来源**：ArSpecTwin 计数域正演抽象接口，源码见 `src/arspectwin/infer/wls.py::ForwardModel` 与 `src/arspectwin/infer/m1_counts.py::make_m1_log_expected_count_forward`；
-- **SI 单位**：$\mu_p$ 单位为无量纲探测器计数 $\mathrm{counts}$（对应光电子或数字量化后的等效计数）；$\boldsymbol{\theta}$ 各分量单位依模型而定；
+- **SI 单位**： $\mu_p$ 单位为无量纲探测器计数 $\mathrm{counts}$ （对应光电子或数字量化后的等效计数）； $\boldsymbol{\theta}$ 各分量单位依模型而定；
 - **适用条件与近似假设**：线性探测器响应区（未达到满阱饱和）、已知固定波长定标与仪器线型函数（Instrument Line Shape Function, ILSF）、观测时间窗口内等离子体处于稳态或时间平均等效状态。
 
 在数学物理意义上，只要物理参数落在合法定义域内，上述正演映射 $\boldsymbol{\theta} \mapsto \boldsymbol{\mu}(\boldsymbol{\theta})$ 是**良态的（Well-Posed）**。法国数学家 Jacques Hadamard 于 1902 年给出了数学物理问题适定性（Hadamard Well-Posedness）的三项经典准则：
@@ -35,15 +35,15 @@ $$
 2. **唯一性（Uniqueness）**：该解是唯一的；
 3. **稳定性（Stability）**：解连续依赖于输入数据，输入的微小扰动仅引起解的微小变化。
 
-然而，光谱诊断真正面对的是与正演方向相反的**反演问题（Inverse Problem）**：从被随机噪声 $\boldsymbol{\varepsilon}$ 污染且受限于离散采样、有限动态范围与未知系统偏差的观测计数向量 $\mathbf{y} = \boldsymbol{\mu}(\boldsymbol{\theta}^\star) + \boldsymbol{\varepsilon}$ 中，反推隐藏的物理参数 $\boldsymbol{\theta}$。与正演截然不同，OES 计数域反演在物理与数学上几乎同时违背 Hadamard 适定性的全部三条准则：
+然而，光谱诊断真正面对的是与正演方向相反的**反演问题（Inverse Problem）**：从被随机噪声 $\boldsymbol{\varepsilon}$ 污染且受限于离散采样、有限动态范围与未知系统偏差的观测计数向量 $\mathbf{y} = \boldsymbol{\mu}(\boldsymbol{\theta}^\star) + \boldsymbol{\varepsilon}$ 中，反推隐藏的物理参数 $\boldsymbol{\theta}$ 。与正演截然不同，OES 计数域反演在物理与数学上几乎同时违背 Hadamard 适定性的全部三条准则：
 
 - **存在性破缺（模型失配与观测噪声）**：真实观测 $\mathbf{y}$ 包含随机光子散粒噪声（Shot Noise）、探测器读出噪声（Readout Noise）、模数转换量化误差（ADC Quantization Error），以及物理模型尚未闭合的偏差（如相对光谱响应标定残留倾斜、未知连续谱本底、未建模的碰撞通道或自吸收效应）。因此，观测点 $\mathbf{y}$ 通常根本不落在正演流形 $\{\mathcal{F}(\boldsymbol{\theta}) : \boldsymbol{\theta} \in \Omega\}$ 上，严格满足 $\mathcal{F}(\boldsymbol{\theta}) = \mathbf{y}$ 的精确解并不存在，我们只能退而求其次寻找统计意义下的最优近似解（如极小化负对数似然或加权残差平方和）。
 - **唯一性破缺（非线性补偿与多峰地形）**：激发温度 $T_{\mathrm{exc}}$ 通过玻尔兹曼指数因子 $\exp(-E_u / k_{\mathrm{B}} T_{\mathrm{exc}})$ 调控不同上能级谱线的相对强度，而仪器相对光谱响应的波长倾斜（Response Tilt）与连续谱背景斜率（Background Slope）同样会系统性地改变短波与长波端谱线的表观比值。当多条谱线的上能级能量 $E_u$ 与波长 $\lambda_{ul}$ 存在统计相关性时，两组截然不同的参数可能生成在噪声水平内几乎无法区分的期望谱；此外，非线性目标函数 $\chi^2(\boldsymbol{\theta})$ 在高维参数空间中常常呈现非凸、弯曲峡谷（Curved Valley）甚至多个局部极小（Local Minima）的地形，单起点局部优化器的收敛点无法保证全局唯一。
-- **稳定性破缺（卷积平滑算子的紧性与高频信息衰减）**：仪器线型函数 $\mathrm{ILSF}(\lambda)$ 对本征发射谱的卷积本质上是一个第一类 Fredholm 积分算子。卷积属于平滑算子，会剧烈衰减高于仪器带宽的光谱频率分量。例如，当通用硅阵列光谱仪的仪器半高全宽 $\mathrm{FWHM}_{\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$（对应高斯标准差 $\sigma_{\mathrm{ILSF}} \approx 42.5\,\mathrm{pm}$），而低温氩热多普勒本征线宽仅为 $\sigma_{\mathrm{int}} \approx 20\,\mathrm{pm}$ 时，观测合成宽度 $\sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}$ 的主导项已被仪器展宽锁死。试图从带噪观测中反卷积提取 $\sigma_{\mathrm{int}}$ 时，像元计数上的微小噪声起伏会被放大数倍乃至数十倍，导致反演参数剧烈震荡或直接撞向人为设定的搜索边界。
+- **稳定性破缺（卷积平滑算子的紧性与高频信息衰减）**：仪器线型函数 $\mathrm{ILSF}(\lambda)$ 对本征发射谱的卷积本质上是一个第一类 Fredholm 积分算子。卷积属于平滑算子，会剧烈衰减高于仪器带宽的光谱频率分量。例如，当通用硅阵列光谱仪的仪器半高全宽 $\mathrm{FWHM}_{\mathrm{ILSF}} \approx 0.1\,\mathrm{nm}$ （对应高斯标准差 $\sigma_{\mathrm{ILSF}} \approx 42.5\,\mathrm{pm}$ ），而低温氩热多普勒本征线宽仅为 $\sigma_{\mathrm{int}} \approx 20\,\mathrm{pm}$ 时，观测合成宽度 $\sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}$ 的主导项已被仪器展宽锁死。试图从带噪观测中反卷积提取 $\sigma_{\mathrm{int}}$ 时，像元计数上的微小噪声起伏会被放大数倍乃至数十倍，导致反演参数剧烈震荡或直接撞向人为设定的搜索边界。
 
 ### 为什么坚持计数域直接反演，而不是传统“两步法”？
 
-在许多传统实验光谱分析流程中，研究者习惯采用“两步法”处理光谱：第一步，先对原始谱图做多项式扣底、除以标定响应曲线、逐条谱线拟合独立高斯轮廓以提取积分面积 $I_{ul}$；第二步，将提取的线强取对数画成玻尔兹曼图 $\ln(I_{ul}\lambda_{ul}/g_u A_{ul})$ 对 $E_u$ 的散点图，再用线性回归求斜率 $-1/(k_{\mathrm{B}} T_{\mathrm{exc}})$。
+在许多传统实验光谱分析流程中，研究者习惯采用“两步法”处理光谱：第一步，先对原始谱图做多项式扣底、除以标定响应曲线、逐条谱线拟合独立高斯轮廓以提取积分面积 $I_{ul}$ ；第二步，将提取的线强取对数画成玻尔兹曼图 $\ln(I_{ul}\lambda_{ul}/g_u A_{ul})$ 对 $E_u$ 的散点图，再用线性回归求斜率 $-1/(k_{\mathrm{B}} T_{\mathrm{exc}})$ 。
 
 从统计推断与仪器科学的角度审视，传统两步法存在四项难以修补的缺陷：
 
@@ -59,7 +59,7 @@ $$
 
 ## 11.2 计数域观测包、防真值泄露与拟合掩膜
 
-在科研软件工程中，反演模块最容易在不知不觉中犯下的一类“方法论污染”错误，就是把正演模拟阶段生成的全部中间数组（包括真值参数 $\boldsymbol{\theta}^\star$、无噪期望谱 $\boldsymbol{\mu}(\boldsymbol{\theta}^\star)$、甚至参考拟合初值）一股脑装进同一个字典或文件传给反演函数。哪怕反演核心逻辑没有故意作弊，只要输入容器里躺着真值，后续的预处理、尺度归一化、自适应初值构造或掩膜生成就极易在无意中依赖真值信息（Information Leakage），导致在模拟测试中表现出虚高的恢复精度，而一旦接入真实实验数据便立刻崩溃。
+在科研软件工程中，反演模块最容易在不知不觉中犯下的一类“方法论污染”错误，就是把正演模拟阶段生成的全部中间数组（包括真值参数 $\boldsymbol{\theta}^\star$ 、无噪期望谱 $\boldsymbol{\mu}(\boldsymbol{\theta}^\star)$ 、甚至参考拟合初值）一股脑装进同一个字典或文件传给反演函数。哪怕反演核心逻辑没有故意作弊，只要输入容器里躺着真值，后续的预处理、尺度归一化、自适应初值构造或掩膜生成就极易在无意中依赖真值信息（Information Leakage），导致在模拟测试中表现出虚高的恢复精度，而一旦接入真实实验数据便立刻崩溃。
 
 ### 11.2.1 极简不可变观测包与 `truth_policy` 硬契约
 
@@ -69,12 +69,12 @@ ArSpecTwin 在 `src/arspectwin/infer/m1_observation_inputs.py` 中从数据结�
 
 1. **白名单数组键集合 `ARRAY_KEYS`**：
    仅精确允许且必须包含以下 6 个数组键，多一个或少一个都会在 `_check_arrays` 与 `load_observation_packet` 中直接抛出 `ValueError`：
-   - `pixel_centers_m`（`float64`，形状 $(N_{\mathrm{pix}},)$，单位 $\mathrm{m}$）：像元中心波长，且代码用 `np.array_equal(x, 0.5 * (edges[:-1] + edges[1:]))` 断言它逐比特等于相邻像元边界的精确中点；
-   - `pixel_edges_m`（`float64`，形状 $(N_{\mathrm{pix}}+1,)$，单位 $\mathrm{m}$）：像元边界波长，强制有限、正值、严格递增，且 $N_{\mathrm{pix}} \ge 7$（确保观测维度至少大于六参数反演的待估自由度）；
-   - `observed_counts`（`float64`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$，单位 $\mathrm{counts}$）：原始含噪观测计数；
-   - `sigma_counts`（`float64`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$，单位 $\mathrm{counts}$）：每个像元的计数标准差估计；
-   - `usable_mask`（`bool`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$）：显式布尔拟合掩膜；
-   - `exposure_s`（`float64`，形状 $(N_{\mathrm{obs}},)$，单位 $\mathrm{s}$）：各条观测对应的曝光时间。
+   - `pixel_centers_m`（`float64`，形状 $(N_{\mathrm{pix}},)$ ，单位 $\mathrm{m}$ ）：像元中心波长，且代码用 `np.array_equal(x, 0.5 * (edges[:-1] + edges[1:]))` 断言它逐比特等于相邻像元边界的精确中点；
+   - `pixel_edges_m`（`float64`，形状 $(N_{\mathrm{pix}}+1,)$ ，单位 $\mathrm{m}$ ）：像元边界波长，强制有限、正值、严格递增，且 $N_{\mathrm{pix}} \ge 7$ （确保观测维度至少大于六参数反演的待估自由度）；
+   - `observed_counts`（`float64`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$ ，单位 $\mathrm{counts}$ ）：原始含噪观测计数；
+   - `sigma_counts`（`float64`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$ ，单位 $\mathrm{counts}$ ）：每个像元的计数标准差估计；
+   - `usable_mask`（`bool`，形状 $(N_{\mathrm{obs}}, N_{\mathrm{pix}})$ ）：显式布尔拟合掩膜；
+   - `exposure_s`（`float64`，形状 $(N_{\mathrm{obs}},)$ ，单位 $\mathrm{s}$ ）：各条观测对应的曝光时间。
 2. **防真值声明 `truth_policy`**：
    `ObservationPacketManifest` 强制要求字段 `truth_policy` 的字面取值必须精确等于 `"no_targets_expected_spectra_or_estimates_in_packet"`。配合 `ARRAY_KEYS` 的精确集合比对，任何试图塞入 `true_parameters`、`expected_counts` 或 `baseline_estimate` 的输入都会在加载阶段被拒之门外。
 3. **溯源哈希与内存只读锁**：
@@ -86,20 +86,20 @@ ArSpecTwin 在 `src/arspectwin/infer/m1_observation_inputs.py` 中从数据结�
 
 并非光谱仪阵列上的每一个像元都能安全地进入加权最小二乘目标函数。一旦饱和削顶像元、死像元（Dead Pixels）、热像元（Hot Pixels）或宇宙线单帧尖峰（Cosmic Ray Spikes）混入 $\chi^2$ 求和，由于这些像元严重违背“线性期望计数 + 独立泊松–高斯噪声”的似然假设，其产生的巨大离群残差会把整条非线性拟合曲线拽离真实的物理极小值。
 
-ArSpecTwin 在 `src/arspectwin/infer/m1_counts.py::detector_count_fit_mask` 中定义了确定性的逐像元掩膜筛选规则。记所有探测器像元集合为 $\mathcal{P} = \{0, 1, \dots, N_{\mathrm{pix}} - 1\}$，有效拟合掩膜集合 $\mathcal{M} \subseteq \mathcal{P}$ 由以下五重逻辑交集决定：
+ArSpecTwin 在 `src/arspectwin/infer/m1_counts.py::detector_count_fit_mask` 中定义了确定性的逐像元掩膜筛选规则。记所有探测器像元集合为 $\mathcal{P} = \{0, 1, \dots, N_{\mathrm{pix}} - 1\}$ ，有效拟合掩膜集合 $\mathcal{M} \subseteq \mathcal{P}$ 由以下五重逻辑交集决定：
 
 $$
 p \in \mathcal{M} \iff \mathrm{isfinite}(y_p) \;\land\; \neg M_{\mathrm{sat}}(p) \;\land\; \neg M_{\mathrm{bad}}(p) \;\land\; \neg M_{\mathrm{cr}}(p)
 $$
 
 - **公式来源**：`src/arspectwin/infer/m1_counts.py::detector_count_fit_mask`；
-- **符号与单位**：$y_p$ 为第 $p$ 个像元的观测计数（$\mathrm{counts}$）；$M_{\mathrm{sat}}, M_{\mathrm{bad}}, M_{\mathrm{cr}}$ 分别为饱和、坏像元与宇宙线布尔标志；
+- **符号与单位**： $y_p$ 为第 $p$ 个像元的观测计数（ $\mathrm{counts}$ ）； $M_{\mathrm{sat}}, M_{\mathrm{bad}}, M_{\mathrm{cr}}$ 分别为饱和、坏像元与宇宙线布尔标志；
 - **工程细节与边界校验**：
   1. **饱和判据**：若调用方提供了显式 `saturated_mask`（例如来自 `simulate_general_spectrometer` 输出的 `obs.saturated_mask`），则直接剔除标记为 `True` 的像元；若未提供，则按阈值条件 $y_p < C_{\mathrm{FW}} - \Delta C_{\mathrm{margin}}$ 筛选，其中 $C_{\mathrm{FW}}$ 为探测器满阱容量 `model.full_well_counts`，安全余量 `saturation_margin_counts` 强制落在 $[0, C_{\mathrm{FW}})$ 区间内。在六参数联合反演入口 `src/arspectwin/infer/m1_joint_response_background.py::fit_joint_shape_observation` 中，更设有一道终极防线：若传入拟合窗口的观测数组中仍有任意像元满足 `observed >= full_well_counts`，则直接拒绝优化并返回 `status="saturated_fit_pixel"`，绝不拿截断数据硬凑拟合结果；
   2. **坏像元与宇宙线剔除**：若传入 `bad_pixel_mask` 则以其为准，否则自动回退到仪器模型中登记的静态坏像元索引列表 `model.bad_pixel_indices`；宇宙线掩膜 `cosmic_ray_mask` 若存在亦同步剔除；
-  3. **自由度守门**：在 `make_m1_log_expected_count_forward` 中，掩膜 `fit_mask` 必须至少选中 1 个有效像元；而在六参数拟合 `fit_joint_shape_observation` 中，进一步要求有效像元数严格大于参数维数（`observed.size > 6`），以保证统计自由度 $\nu = |\mathcal{M}| - N_{\mathrm{param}} \ge 1$。
+  3. **自由度守门**：在 `make_m1_log_expected_count_forward` 中，掩膜 `fit_mask` 必须至少选中 1 个有效像元；而在六参数拟合 `fit_joint_shape_observation` 中，进一步要求有效像元数严格大于参数维数（`observed.size > 6`），以保证统计自由度 $\nu = |\mathcal{M}| - N_{\mathrm{param}} \ge 1$ 。
 
-此外，在实际物理诊断中还需审慎权衡**低信噪比（Low-SNR）像元**的取舍。对于宽波段阵列光谱仪（例如 2048 或 8192 个像元），发射谱线往往仅占据几十到几百个像元，其余绝大多数像元均落在纯背景或暗电流区域。若背景模型正确，保留这些低信噪比基线像元反而有助于精确锁定连续谱振幅 $A_{\mathrm{bg}}$ 与背景斜率 $s_B$；但若观测计数极低（$y_p \to 0$）甚至在实测扣暗场后出现负值，则泊松分布严重偏离高斯对称近似，此时直接套用代入方差 $\hat{\sigma}_p^2 \approx y_p + \sigma_{\mathrm{read}}^2$ 会系统性低估低计数像元的真实方差（使其获得过高权重），或者在总像元数庞大时稀释核心谱线区域对总 $\chi^2_\nu$ 的贡献——这正是为何既要监控全谱 $\chi^2_\nu$，也要单独审视谱线窗口内的加权残差分布。
+此外，在实际物理诊断中还需审慎权衡**低信噪比（Low-SNR）像元**的取舍。对于宽波段阵列光谱仪（例如 2048 或 8192 个像元），发射谱线往往仅占据几十到几百个像元，其余绝大多数像元均落在纯背景或暗电流区域。若背景模型正确，保留这些低信噪比基线像元反而有助于精确锁定连续谱振幅 $A_{\mathrm{bg}}$ 与背景斜率 $s_B$ ；但若观测计数极低（ $y_p \to 0$ ）甚至在实测扣暗场后出现负值，则泊松分布严重偏离高斯对称近似，此时直接套用代入方差 $\hat{\sigma}_p^2 \approx y_p + \sigma_{\mathrm{read}}^2$ 会系统性低估低计数像元的真实方差（使其获得过高权重），或者在总像元数庞大时稀释核心谱线区域对总 $\chi^2_\nu$ 的贡献——这正是为何既要监控全谱 $\chi^2_\nu$ ，也要单独审视谱线窗口内的加权残差分布。
 
 ---
 
@@ -126,12 +126,12 @@ PARAMETER_ORDER = (
 
 | 索引 | 冻结字段名 | 物理符号 | SI 单位 | 数学定义域 | 典型量级 | 编码方式 | 物理/仪器角色 |
 |:---:|---|---:|---|---|---:|---|---|
-| 0 | `excitation_temperature_eV` | $T_{\mathrm{exc}}$ | $\mathrm{eV}$ | $(0, +\infty)$ | $0.5\text{–}5\,\mathrm{eV}$ | $\ln T_{\mathrm{exc}}$ | 有效激发温度（非 $T_{\mathrm{e}}$），决定玻尔兹曼上能级相对布居 |
+| 0 | `excitation_temperature_eV` | $T_{\mathrm{exc}}$ | $\mathrm{eV}$ | $(0, +\infty)$ | $0.5\text{–}5\,\mathrm{eV}$ | $\ln T_{\mathrm{exc}}$ | 有效激发温度（非 $T_{\mathrm{e}}$ ），决定玻尔兹曼上能级相对布居 |
 | 1 | `total_upper_column_density_m2` | $N_{\mathrm{tot}}$ | $\mathrm{m}^{-2}$ | $(0, +\infty)$ | $10^{9}\text{–}10^{12}\,\mathrm{m}^{-2}$ | $\ln N_{\mathrm{tot}}$ | 选定上能级集合的总视线柱密度，控制谱线整体绝对幅值 |
 | 2 | `intrinsic_gaussian_sigma_m` | $\sigma_{\mathrm{int}}$ | $\mathrm{m}$ | $(0, +\infty)$ | $10^{-11}\text{–}10^{-10}\,\mathrm{m}$ | $\ln \sigma_{\mathrm{int}}$ | 发射线本征高斯标准差（表征热多普勒等本征高斯展宽） |
 | 3 | `source_background_amplitude_W_m2_sr_m` | $A_{\mathrm{bg}}$ | $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ | $(0, +\infty)$ | $10^{3}\text{–}10^{7}$ | $\ln A_{\mathrm{bg}}$ | 源谱中点波长处的连续谱背景光谱辐亮度幅值 |
-| 4 | `response_tilt_fraction` | $s_R$ | $1$（无量纲） | $(-1, 1)$ | $-0.3\text{–}+0.3$ | 线性 $s_R$ | ILSF 卷积前的仿射相对响应倾斜分数 |
-| 5 | `background_slope_fraction` | $s_B$ | $1$（无量纲） | $(-1, 1)$ | $-0.5\text{–}+0.5$ | 线性 $s_B$ | 源谱连续谱背景的仿射线性斜率分数 |
+| 4 | `response_tilt_fraction` | $s_R$ | $1$ （无量纲） | $(-1, 1)$ | $-0.3\text{–}+0.3$ | 线性 $s_R$ | ILSF 卷积前的仿射相对响应倾斜分数 |
+| 5 | `background_slope_fraction` | $s_B$ | $1$ （无量纲） | $(-1, 1)$ | $-0.5\text{–}+0.5$ | 线性 $s_B$ | 源谱连续谱背景的仿射线性斜率分数 |
 
 其中，后两个无量纲有符号形状参数的精确数学定义分别锚定于仓库中的两个正演辅助函数：
 
@@ -142,25 +142,25 @@ $$
 R(\lambda; s_R) = 1 + s_R\,\xi(\lambda), \qquad \xi(\lambda) = \frac{2\left(\lambda - \bar{\lambda}\right)}{\lambda_{\max} - \lambda_{\min}} \in [-1, 1], \qquad |s_R| < 1
 $$
 
-   其中 $\bar{\lambda} = \frac{1}{2}(\lambda_{\min} + \lambda_{\max})$ 为网格中点波长。在网格两端点 $\xi = \mp 1$ 处，相对灵敏度精确等于 $1 \mp s_R$。限制 $|s_R| < 1$ 保证了相对光谱响应在整个工作波段严格为正，且中点处归一化为 $1$，从而将响应的“整体增益标尺”与“波段倾斜形状”在几何上解耦。
+   其中 $\bar{\lambda} = \frac{1}{2}(\lambda_{\min} + \lambda_{\max})$ 为网格中点波长。在网格两端点 $\xi = \mp 1$ 处，相对灵敏度精确等于 $1 \mp s_R$ 。限制 $|s_R| < 1$ 保证了相对光谱响应在整个工作波段严格为正，且中点处归一化为 $1$ ，从而将响应的“整体增益标尺”与“波段倾斜形状”在几何上解耦。
 2. **源谱连续谱背景形状**（`src/arspectwin/simulate/m1_source_continuum.py::_source_continuum_shape`）：
-   采用完全同构的中点归一化无量纲线性坐标 $\xi(\lambda) \in [-1, 1]$，源端连续谱光谱辐亮度密度写作：
+   采用完全同构的中点归一化无量纲线性坐标 $\xi(\lambda) \in [-1, 1]$ ，源端连续谱光谱辐亮度密度写作：
 
 $$
 L_{\lambda, \mathrm{bg}}(\lambda; A_{\mathrm{bg}}, s_B) = A_{\mathrm{bg}} \left[1 + s_B\,\xi(\lambda)\right], \qquad A_{\mathrm{bg}} > 0,\quad |s_B| < 1
 $$
 
    - **公式来源**：`src/arspectwin/simulate/m1_source_continuum.py::_source_continuum_shape`；
-   - **SI 单位**：$L_{\lambda, \mathrm{bg}}$ 与 $A_{\mathrm{bg}}$ 均为 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$；$\xi(\lambda)$ 与 $s_B$ 无量纲；
+   - **SI 单位**： $L_{\lambda, \mathrm{bg}}$ 与 $A_{\mathrm{bg}}$ 均为 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ； $\xi(\lambda)$ 与 $s_B$ 无量纲；
    - **物理意义与适用假设**：该公式代表 ILSF 卷积之前在光源端叠加的一阶线性背景近似，在窄至中等波段内用于捕捉缓慢变化的连续谱或杂散光趋势；它不是物理轫致/复合连续谱公式（后者的完整第一性原理推导见第 7 章），在宽波段强非线性连续谱场景下仅作受控基准近似。
 
 ### 11.3.2 为什么前四个参数取自然对数、后两个保持线性？
 
-观察上表中的“典型量级”一栏，你会立刻发现一个触目惊心的数值鸿沟：上能级总柱密度 $N_{\mathrm{tot}} \sim 10^{10}\,\mathrm{m}^{-2}$，而本征高斯线宽 $\sigma_{\mathrm{int}} \sim 2\times 10^{-11}\,\mathrm{m}$——两者在同一物理参数向量中的数值跨度高达 **$21$ 个数量级**！
+观察上表中的“典型量级”一栏，你会立刻发现一个触目惊心的数值鸿沟：上能级总柱密度 $N_{\mathrm{tot}} \sim 10^{10}\,\mathrm{m}^{-2}$ ，而本征高斯线宽 $\sigma_{\mathrm{int}} \sim 2\times 10^{-11}\,\mathrm{m}$ ——两者在同一物理参数向量中的数值跨度高达 **$21$ 个数量级**！
 
 如果直接在原始物理坐标 $\boldsymbol{\theta}_{\mathrm{phys}} = (T_{\mathrm{exc}}, N_{\mathrm{tot}}, \sigma_{\mathrm{int}}, A_{\mathrm{bg}}, s_R, s_B)^\mathrm{T}$ 上调用基于欧氏球面信赖域的非线性最小二乘求解器，会发生三重数值灾难：
-- **灾难一：Jacobian 列范数极端失衡**。$\partial \boldsymbol{\mu} / \partial \sigma_{\mathrm{int}}$ 的数值比 $\partial \boldsymbol{\mu} / \partial N_{\mathrm{tot}}$ 大出约 $10^{21}$ 倍，正规方程矩阵 $J^\mathrm{T} J$ 的条件数直接冲破双精度浮点数的表示极限（$\kappa \gg 10^{16}$），导致线性子问题数值奇异，步长计算完全失灵；
-- **灾难二：正定性约束频繁越界**。信赖域试探步在物理线性空间中极易跨过 $0$ 点，产生 $T_{\mathrm{exc}} \le 0$（导致玻尔兹曼因子溢出或无意义）或 $\sigma_{\mathrm{int}} \le 0$（导致高斯线型除零）等非法物理态；
+- **灾难一：Jacobian 列范数极端失衡**。 $\partial \boldsymbol{\mu} / \partial \sigma_{\mathrm{int}}$ 的数值比 $\partial \boldsymbol{\mu} / \partial N_{\mathrm{tot}}$ 大出约 $10^{21}$ 倍，正规方程矩阵 $J^\mathrm{T} J$ 的条件数直接冲破双精度浮点数的表示极限（ $\kappa \gg 10^{16}$ ），导致线性子问题数值奇异，步长计算完全失灵；
+- **灾难二：正定性约束频繁越界**。信赖域试探步在物理线性空间中极易跨过 $0$ 点，产生 $T_{\mathrm{exc}} \le 0$ （导致玻尔兹曼因子溢出或无意义）或 $\sigma_{\mathrm{int}} \le 0$ （导致高斯线型除零）等非法物理态；
 - **灾难三：有限差分步长失配**。统一绝对步长对 $\sigma_{\mathrm{int}}$ 而言大如山岳、对 $N_{\mathrm{tot}}$ 而言却小于机器舍入精度。
 
 为此，`src/arspectwin/infer/m1_joint_response_background.py` 定义了严格可逆的混合重参数化映射 `encode_joint_parameters` 与 `decode_joint_parameters`：
@@ -171,13 +171,13 @@ $$
 
 - **公式来源**：`src/arspectwin/infer/m1_joint_response_background.py::encode_joint_parameters` 与 `decode_joint_parameters`；
 - **数学与数值分析优势**：
-  1. **严格保正与自然无约束化**：对任意有限实数 $\eta_0, \eta_1, \eta_2, \eta_3 \in \mathbb{R}$，解码后的前四个物理参数 $\mathrm{e}^{\eta_i}$ 严格为正，彻底杜绝优化器试探出负温度、负密度或负线宽；
+  1. **严格保正与自然无约束化**：对任意有限实数 $\eta_0, \eta_1, \eta_2, \eta_3 \in \mathbb{R}$ ，解码后的前四个物理参数 $\mathrm{e}^{\eta_i}$ 严格为正，彻底杜绝优化器试探出负温度、负密度或负线宽；
   2. **量纲消除与相对步长对齐**：由链式法则，前四列导数满足
      $$
      \frac{\partial \boldsymbol{\mu}}{\partial \eta_i} = \frac{\partial \boldsymbol{\mu}}{\partial (\ln \theta_i)} = \theta_i \frac{\partial \boldsymbol{\mu}}{\partial \theta_i}, \qquad i \in \{0, 1, 2, 3\}
      $$
-     其量纲与 $\boldsymbol{\mu}$ 完全一致（均为 $\mathrm{counts}$），不再依赖 $\theta_i$ 的国际单位制数量级！同时，在 $\eta$ 空间移动一步 $\Delta \eta_i = 0.01$，对四个正参数均统一对应约 $1\%$ 的相对物理变化，使多维等值面从极度扁平的“针状椭球”恢复为接近各向同性的良态几何；
-  3. **有符号斜率保持线性的必然性**：$s_R$ 与 $s_B$ 本身已经是量级为 $O(1)$ 的无量纲有符号分数，且物理基准态恰恰位于 $s_R = 0, s_B = 0$（平坦响应、水平背景）。对一个跨越零点且允许正负对称取值的参数取对数既无数学定义，也会人为撕裂零点两侧的连通性。因此，后两个参数保持线性编码，并在多起点分离度度量中使用其箱式区间宽度 `upper[4:] - lower[4:]` 作为特征尺度（见源码第 178 行 `parameter_scales=np.concatenate((np.ones(4), upper[4:] - lower[4:]))[:dimension]`），与前四维取 `1.0`（对应 $e^1$ 倍相对尺度）自然对齐。
+     其量纲与 $\boldsymbol{\mu}$ 完全一致（均为 $\mathrm{counts}$ ），不再依赖 $\theta_i$ 的国际单位制数量级！同时，在 $\eta$ 空间移动一步 $\Delta \eta_i = 0.01$ ，对四个正参数均统一对应约 $1\%$ 的相对物理变化，使多维等值面从极度扁平的“针状椭球”恢复为接近各向同性的良态几何；
+  3. **有符号斜率保持线性的必然性**： $s_R$ 与 $s_B$ 本身已经是量级为 $O(1)$ 的无量纲有符号分数，且物理基准态恰恰位于 $s_R = 0, s_B = 0$ （平坦响应、水平背景）。对一个跨越零点且允许正负对称取值的参数取对数既无数学定义，也会人为撕裂零点两侧的连通性。因此，后两个参数保持线性编码，并在多起点分离度度量中使用其箱式区间宽度 `upper[4:] - lower[4:]` 作为特征尺度（见源码第 178 行 `parameter_scales=np.concatenate((np.ones(4), upper[4:] - lower[4:]))[:dimension]`），与前四维取 `1.0`（对应 $e^1$ 倍相对尺度）自然对齐。
 
 ### 11.3.3 为什么 `PARAMETER_ORDER` 改动会导致全链断裂？
 
@@ -199,15 +199,15 @@ $$
 
 ## 11.4 计数域加权最小二乘（WLS）与高斯先验最大后验（MAP）推导
 
-确立了合法观测掩膜 $\mathcal{M}$ 与良态重参数化坐标 $\boldsymbol{\theta}$（为书写简洁，本节以 $\boldsymbol{\theta}$ 泛指优化空间中的待估参数向量，例如对数–线性编码向量 $\boldsymbol{\eta}$）之后，我们需要构建统计意义严谨的目标函数，并选择兼顾精度、收敛性与箱式约束的数值优化器。
+确立了合法观测掩膜 $\mathcal{M}$ 与良态重参数化坐标 $\boldsymbol{\theta}$ （为书写简洁，本节以 $\boldsymbol{\theta}$ 泛指优化空间中的待估参数向量，例如对数–线性编码向量 $\boldsymbol{\eta}$ ）之后，我们需要构建统计意义严谨的目标函数，并选择兼顾精度、收敛性与箱式约束的数值优化器。
 
 ### 11.4.1 逐像素噪声方差权重与加权卡方目标函数
 
 如第 9 章所推导，在阵列光谱仪的线性未饱和区，第 $p$ 个像元上观测到的总计数 $y_p$ 叠加了三项近似相互独立的随机噪声机制：
 
-1. **光子与暗电流散粒噪声（Poisson Shot Noise）**：服从泊松分布 $\mathrm{Poisson}(\mu_p)$，其理论方差等于期望计数本身 $\mathrm{Var}_{\mathrm{shot}}(y_p) = \max(\mu_p, 0)$（其中 $\mu_p \ge 0$ 已包含曝光时间内的暗计数期望 $r_{\mathrm{dark}} t_{\mathrm{exp}}$）；
-2. **探测器电子学读出噪声（Gaussian Readout Noise）**：零均值高斯分布，方差为 $\sigma_{\mathrm{read}}^2$（单位 $\mathrm{counts}^2$）；
-3. **模数转换量化噪声（ADC Quantization Noise）**：对于位宽为 $b$ bit（`adc_bits`）、满阱对应满量程 $C_{\mathrm{FW}}$ 的均匀线性量化器，单个量化台阶宽度为 $\Delta_q = C_{\mathrm{FW}} / (2^b - 1)$，在细量化假设下量化误差近似服从 $[-\Delta_q/2, +\Delta_q/2]$ 均匀分布，方差为 $\Delta_q^2 / 12$。
+1. **光子与暗电流散粒噪声（Poisson Shot Noise）**：服从泊松分布 $\mathrm{Poisson}(\mu_p)$ ，其理论方差等于期望计数本身 $\mathrm{Var}_{\mathrm{shot}}(y_p) = \max(\mu_p, 0)$ （其中 $\mu_p \ge 0$ 已包含曝光时间内的暗计数期望 $r_{\mathrm{dark}} t_{\mathrm{exp}}$ ）；
+2. **探测器电子学读出噪声（Gaussian Readout Noise）**：零均值高斯分布，方差为 $\sigma_{\mathrm{read}}^2$ （单位 $\mathrm{counts}^2$ ）；
+3. **模数转换量化噪声（ADC Quantization Noise）**：对于位宽为 $b$ bit（`adc_bits`）、满阱对应满量程 $C_{\mathrm{FW}}$ 的均匀线性量化器，单个量化台阶宽度为 $\Delta_q = C_{\mathrm{FW}} / (2^b - 1)$ ，在细量化假设下量化误差近似服从 $[-\Delta_q/2, +\Delta_q/2]$ 均匀分布，方差为 $\Delta_q^2 / 12$ 。
 
 由此得到第 $p$ 个像元计数的理论总方差：
 
@@ -216,8 +216,8 @@ $$
 $$
 
 - **公式来源**：标准光电探测器泊松–高斯–均匀量化三源独立噪声合成公式；代码实现见 `src/arspectwin/infer/m1_counts.py::detector_count_standard_deviation_counts`；
-- **SI 单位**：$\sigma_p^2, \mu_p, \sigma_{\mathrm{read}}^2, \Delta_q^2$ 均以无量纲计数（或其平方 $\mathrm{counts}^2$）计量；$b$ 为正整数位宽；
-- **适用条件与近似假设**：像元间噪声统计独立（忽略相邻像元电荷串扰与相关双采样之外的相关低频漂移）；各增益转换因子已统一折算至光电子/等效计数域；在高计数极限（$\mu_p \gg 1$）或读出噪声不可忽略时，泊松–高斯混合分布可良好地由正态分布 $\mathcal{N}(\mu_p(\boldsymbol{\theta}), \sigma_p^2)$ 近似。
+- **SI 单位**： $\sigma_p^2, \mu_p, \sigma_{\mathrm{read}}^2, \Delta_q^2$ 均以无量纲计数（或其平方 $\mathrm{counts}^2$ ）计量； $b$ 为正整数位宽；
+- **适用条件与近似假设**：像元间噪声统计独立（忽略相邻像元电荷串扰与相关双采样之外的相关低频漂移）；各增益转换因子已统一折算至光电子/等效计数域；在高计数极限（ $\mu_p \gg 1$ ）或读出噪声不可忽略时，泊松–高斯混合分布可良好地由正态分布 $\mathcal{N}(\mu_p(\boldsymbol{\theta}), \sigma_p^2)$ 近似。
 
 在实际计算中，若方差权重采用观测值代入估计（Plug-in Variance，即 Neyman 形式）：
 
@@ -225,7 +225,7 @@ $$
 \hat{\sigma}_p^2 = y_p + \sigma_{\mathrm{read}}^2 + \frac{\Delta_q^2}{12}
 $$
 
-（对应 `detector_count_standard_deviation_counts` 第 71–77 行），则权重 $\hat{\sigma}_p$ 在整个优化迭代过程中保持为正实常数（代码强制校验 `np.all(y >= 0)` 且 `sigma > 0`），避免权重随参数 $\boldsymbol{\theta}$ 变化而改变似然归一常数。需注意：在极低计数且无读出噪声的纯单光子极限下（例如 $y_p \in \{0, 1, 2\}$ 且 $\sigma_{\mathrm{read}} \approx 0$），高斯近似与 Neyman 代入方差都会失效，此时应改用精确泊松对数似然（Cash 统计量）；但在典型的 CCD/CMOS 阵列光谱仪场景中（$\sigma_{\mathrm{read}} \ge 1\text{–}5\,\mathrm{counts}$），$\hat{\sigma}_p$ 处处严格有正下界，高斯近似与 WLS 具有良好的数值鲁棒性。
+（对应 `detector_count_standard_deviation_counts` 第 71–77 行），则权重 $\hat{\sigma}_p$ 在整个优化迭代过程中保持为正实常数（代码强制校验 `np.all(y >= 0)` 且 `sigma > 0`），避免权重随参数 $\boldsymbol{\theta}$ 变化而改变似然归一常数。需注意：在极低计数且无读出噪声的纯单光子极限下（例如 $y_p \in \{0, 1, 2\}$ 且 $\sigma_{\mathrm{read}} \approx 0$ ），高斯近似与 Neyman 代入方差都会失效，此时应改用精确泊松对数似然（Cash 统计量）；但在典型的 CCD/CMOS 阵列光谱仪场景中（ $\sigma_{\mathrm{read}} \ge 1\text{–}5\,\mathrm{counts}$ ）， $\hat{\sigma}_p$ 处处严格有正下界，高斯近似与 WLS 具有良好的数值鲁棒性。
 
 在独立高斯近似下，观测向量 $\mathbf{y}_{\mathcal{M}}$ 的对数似然函数（Log-Likelihood）为：
 
@@ -245,7 +245,7 @@ $$
 r_p(\boldsymbol{\theta}) = \frac{\mu_p(\boldsymbol{\theta}) - y_p}{\sigma_p}, \qquad p \in \mathcal{M}
 $$
 
-对应的**约化卡方（Reduced Chi-Square）**定义为 $\chi^2_\nu = \chi^2(\hat{\boldsymbol{\theta}}) / \nu$，其中自由度 $\nu = |\mathcal{M}| - N_{\mathrm{param}}$。当且仅当正演模型完全正确且方差权重 $\sigma_p^2$ 准确无偏时，在真值处 $\chi^2$ 近似服从自由度为 $\nu$ 的卡方分布，其期望满足 $\mathbb{E}[\chi^2_\nu] \approx 1$、标准差为 $\sqrt{2/\nu}$。若 $\chi^2_\nu \gg 1$，提示存在未建模的物理或仪器系统偏差，或者噪声标准差被低估；若 $\chi^2_\nu \ll 1$，则往往意味着噪声被高估或模型过度参数化。
+对应的**约化卡方（Reduced Chi-Square）**定义为 $\chi^2_\nu = \chi^2(\hat{\boldsymbol{\theta}}) / \nu$ ，其中自由度 $\nu = |\mathcal{M}| - N_{\mathrm{param}}$ 。当且仅当正演模型完全正确且方差权重 $\sigma_p^2$ 准确无偏时，在真值处 $\chi^2$ 近似服从自由度为 $\nu$ 的卡方分布，其期望满足 $\mathbb{E}[\chi^2_\nu] \approx 1$ 、标准差为 $\sqrt{2/\nu}$ 。若 $\chi^2_\nu \gg 1$ ，提示存在未建模的物理或仪器系统偏差，或者噪声标准差被低估；若 $\chi^2_\nu \ll 1$ ，则往往意味着噪声被高估或模型过度参数化。
 
 ### 11.4.2 源码解剖：`fit_wls` 与有界信赖域反射法（TRF）
 
@@ -259,25 +259,25 @@ $$
 $$
 
    - **公式来源**：Branch, Coleman & Li (1999) 信赖域反射子问题，对应 `scipy.optimize.least_squares(..., method="trf")`；
-   - **核心机理**：对角仿射缩放矩阵 $D_k$ 依据当前迭代点距箱式边界的距离自适应构造（越接近某边界且负梯度指向该边界时，对应缩放权重越小，防止试探步直接撞死在边界上）；若二维子空间试探步越过可行域边界，算法沿边界做一次分段“反射（Reflection）”搜索，从而能够沿着复杂高维箱式边界平稳滑动；随后计算实际下降量与二次模型预测下降量之比 $\rho_k = \frac{\chi^2(\boldsymbol{\theta}^{(k)}) - \chi^2(\boldsymbol{\theta}^{(k)} + \mathbf{p})}{m_k(\mathbf{0}) - m_k(\mathbf{p})}$，动态放大或收缩信赖域半径 $\Delta_k$。
-3. **局部协方差与边界激活记录**：收敛后，`fit_wls` 构造信息矩阵 $I = J^\mathrm{T} J$，仅当观测数不少于参数数且 `np.linalg.matrix_rank(information) == information.shape[0]`（严格满秩）时才求逆计算协方差，并在 $\nu > 0$ 时乘以 $\chi^2_\nu$（`covariance *= reduced`，即经典频数派按经验残差方差重标定误差棒的做法）；若信息矩阵秩亏，则直接返回 `covariance=None` 拒绝伪造误差棒。同时，`FitResult.active_bounds` 完整保存 `optimized.active_mask`（每个分量取 `-1` 表示触下界、`0` 表示严格内点、`+1` 表示触上界）。
+   - **核心机理**：对角仿射缩放矩阵 $D_k$ 依据当前迭代点距箱式边界的距离自适应构造（越接近某边界且负梯度指向该边界时，对应缩放权重越小，防止试探步直接撞死在边界上）；若二维子空间试探步越过可行域边界，算法沿边界做一次分段“反射（Reflection）”搜索，从而能够沿着复杂高维箱式边界平稳滑动；随后计算实际下降量与二次模型预测下降量之比 $\rho_k = \frac{\chi^2(\boldsymbol{\theta}^{(k)}) - \chi^2(\boldsymbol{\theta}^{(k)} + \mathbf{p})}{m_k(\mathbf{0}) - m_k(\mathbf{p})}$ ，动态放大或收缩信赖域半径 $\Delta_k$ 。
+3. **局部协方差与边界激活记录**：收敛后，`fit_wls` 构造信息矩阵 $I = J^\mathrm{T} J$ ，仅当观测数不少于参数数且 `np.linalg.matrix_rank(information) == information.shape[0]`（严格满秩）时才求逆计算协方差，并在 $\nu > 0$ 时乘以 $\chi^2_\nu$ （`covariance *= reduced`，即经典频数派按经验残差方差重标定误差棒的做法）；若信息矩阵秩亏，则直接返回 `covariance=None` 拒绝伪造误差棒。同时，`FitResult.active_bounds` 完整保存 `optimized.active_mask`（每个分量取 `-1` 表示触下界、`0` 表示严格内点、`+1` 表示触上界）。
 
 ### 11.4.3 高斯先验最大后验（MAP）估计与增广残差技巧
 
-在许多实际反演任务中，单纯的数据似然函数 $\chi^2_{\mathrm{data}}(\boldsymbol{\theta})$ 可能在某些参数方向上极其平坦（例如仅凭几条氩线难以同时独立区分激发温度 $T_{\mathrm{exc}}$ 与相对响应倾斜 $s_R$）。如果在物理或独立实验标定层面存在关于部分或全部参数的先验统计知识，即可在贝叶斯框架下引入独立高斯先验分布：
+在许多实际反演任务中，单纯的数据似然函数 $\chi^2_{\mathrm{data}}(\boldsymbol{\theta})$ 可能在某些参数方向上极其平坦（例如仅凭几条氩线难以同时独立区分激发温度 $T_{\mathrm{exc}}$ 与相对响应倾斜 $s_R$ ）。如果在物理或独立实验标定层面存在关于部分或全部参数的先验统计知识，即可在贝叶斯框架下引入独立高斯先验分布：
 
 $$
 p(\boldsymbol{\theta}) = \prod_{i} \frac{1}{\sqrt{2\pi}\,\sigma_{\mathrm{prior}, i}} \exp\!\left[-\frac{1}{2}\left(\frac{\theta_i - \mu_{\mathrm{prior}, i}}{\sigma_{\mathrm{prior}, i}}\right)^2\right]
 $$
 
-根据贝叶斯定理 $p(\boldsymbol{\theta} \mid \mathbf{y}_{\mathcal{M}}) \propto p(\mathbf{y}_{\mathcal{M}} \mid \boldsymbol{\theta})\,p(\boldsymbol{\theta})$，两边取负自然对数，**最大后验（Maximum A Posteriori, MAP）**估计等价于极小化去掉常数项后的负对数后验：
+根据贝叶斯定理 $p(\boldsymbol{\theta} \mid \mathbf{y}_{\mathcal{M}}) \propto p(\mathbf{y}_{\mathcal{M}} \mid \boldsymbol{\theta})\,p(\boldsymbol{\theta})$ ，两边取负自然对数，**最大后验（Maximum A Posteriori, MAP）**估计等价于极小化去掉常数项后的负对数后验：
 
 $$
 -\ln p(\boldsymbol{\theta} \mid \mathbf{y}_{\mathcal{M}}) = \frac{1}{2}\underbrace{\sum_{p \in \mathcal{M}} \left(\frac{\mu_p(\boldsymbol{\theta}) - y_p}{\sigma_p}\right)^2}_{\chi^2_{\mathrm{data}}(\boldsymbol{\theta})} + \frac{1}{2}\underbrace{\sum_{i} \left(\frac{\theta_i - \mu_{\mathrm{prior}, i}}{\sigma_{\mathrm{prior}, i}}\right)^2}_{\chi^2_{\mathrm{prior}}(\boldsymbol{\theta})} + \mathrm{const}
 $$
 
 - **公式来源**：独立高斯似然与独立高斯先验共轭正则化推导；代码实现见 `src/arspectwin/infer/map.py::fit_map`；
-- **统计与正则化意义**：从优化视角看，$\chi^2_{\mathrm{prior}}(\boldsymbol{\theta})$ 正是带物理量纲与不确定度权重的广义 Tikhonov 正则项（Ridge Penalty）。当某个参数方向的数据信息充裕（$J_{\mathrm{data}}^\mathrm{T} J_{\mathrm{data}}$ 对应特征值远大于 $\sigma_{\mathrm{prior}, i}^{-2}$）时，数据主导后验峰值；当数据几乎不含该方向信息时，先验项平滑地将估计拉回先验均值 $\mu_{\mathrm{prior}, i}$，并把原本奇异的黑塞矩阵（Hessian）抬升为严格正定。
+- **统计与正则化意义**：从优化视角看， $\chi^2_{\mathrm{prior}}(\boldsymbol{\theta})$ 正是带物理量纲与不确定度权重的广义 Tikhonov 正则项（Ridge Penalty）。当某个参数方向的数据信息充裕（ $J_{\mathrm{data}}^\mathrm{T} J_{\mathrm{data}}$ 对应特征值远大于 $\sigma_{\mathrm{prior}, i}^{-2}$ ）时，数据主导后验峰值；当数据几乎不含该方向信息时，先验项平滑地将估计拉回先验均值 $\mu_{\mathrm{prior}, i}$ ，并把原本奇异的黑塞矩阵（Hessian）抬升为严格正定。
 
 精读 `src/arspectwin/infer/map.py::fit_map`（第 45–94 行），可以学到一个极为精妙的数值工程技巧——**增广残差拼接（Augmented Residual Stacking）**。代码并没有改用一般无结构拟牛顿法去最小化标量目标，而是直接把数据加权残差与先验加权残差沿一维拼接：
 
@@ -287,15 +287,15 @@ prior_residual = (parameters - prior.mean) / prior.standard_deviation
 return np.asarray(np.concatenate((data_residual, prior_residual)), dtype=np.float64)
 ```
 
-这样做的数学威力在于：增广残差向量 $\mathbf{r}_{\mathrm{aug}}(\boldsymbol{\theta}) = [\mathbf{r}_{\mathrm{data}}(\boldsymbol{\theta});\; \mathbf{r}_{\mathrm{prior}}(\boldsymbol{\theta})]^\mathrm{T}$ 的二范数平方恰好等于 $\chi^2_{\mathrm{data}} + \chi^2_{\mathrm{prior}}$，因而可以直接复用高精度 Gauss–Newton / TRF 求解器 `scipy.optimize.least_squares`！更妙的是，增广 Jacobian $J_{\mathrm{aug}} = [J_{\mathrm{data}};\; \Sigma_{\mathrm{prior}}^{-1/2}]$ 的法矩阵自动满足：
+这样做的数学威力在于：增广残差向量 $\mathbf{r}_{\mathrm{aug}}(\boldsymbol{\theta}) = [\mathbf{r}_{\mathrm{data}}(\boldsymbol{\theta});\; \mathbf{r}_{\mathrm{prior}}(\boldsymbol{\theta})]^\mathrm{T}$ 的二范数平方恰好等于 $\chi^2_{\mathrm{data}} + \chi^2_{\mathrm{prior}}$ ，因而可以直接复用高精度 Gauss–Newton / TRF 求解器 `scipy.optimize.least_squares`！更妙的是，增广 Jacobian $J_{\mathrm{aug}} = [J_{\mathrm{data}};\; \Sigma_{\mathrm{prior}}^{-1/2}]$ 的法矩阵自动满足：
 
 $$
 J_{\mathrm{aug}}^\mathrm{T} J_{\mathrm{aug}} = J_{\mathrm{data}}^\mathrm{T} J_{\mathrm{data}} + \Sigma_{\mathrm{prior}}^{-1}
 $$
 
-它正是拉普拉斯近似（Laplace Approximation）下的**后验精度矩阵（Posterior Precision Matrix）**！请注意 `fit_map` 与 `fit_wls` 在协方差计算上的一个极易被初学者忽略的本质差别：`fit_map` 第 78–83 行计算 `covariance = np.linalg.inv(information)` 后，**绝不**乘以约化卡方 $\chi^2_\nu$。原因在于贝叶斯后验方差是由已知数据似然精度与先验精度之和绝对定标的；乘以经验 $\chi^2_\nu$ 会混淆先验罚项与观测噪声，破坏贝叶斯后验的统计一致性。同时，`MapResult` 显式拆分记录了 `data_chi_square`、`prior_chi_square` 和 `negative_log_posterior_up_to_constant = 0.5 * (data_chi_square + prior_chi_square)`，方便研究者检查“拟合改善究竟是靠数据驱动，还是被过强先验强行拖拽”。
+它正是拉普拉斯近似（Laplace Approximation）下的**后验精度矩阵（Posterior Precision Matrix）**！请注意 `fit_map` 与 `fit_wls` 在协方差计算上的一个极易被初学者忽略的本质差别：`fit_map` 第 78–83 行计算 `covariance = np.linalg.inv(information)` 后，**绝不**乘以约化卡方 $\chi^2_\nu$ 。原因在于贝叶斯后验方差是由已知数据似然精度与先验精度之和绝对定标的；乘以经验 $\chi^2_\nu$ 会混淆先验罚项与观测噪声，破坏贝叶斯后验的统计一致性。同时，`MapResult` 显式拆分记录了 `data_chi_square`、`prior_chi_square` 和 `negative_log_posterior_up_to_constant = 0.5 * (data_chi_square + prior_chi_square)`，方便研究者检查“拟合改善究竟是靠数据驱动，还是被过强先验强行拖拽”。
 
-在六参数联合反演中，ArSpecTwin 还进一步展示了**选择性单参数先验**的科学克制设计：`src/arspectwin/infer/response_prior.py::ResponseTiltGaussianPrior` 仅对第 5 个参数 `response_tilt_fraction`（$s_R$）施加高斯惩罚，明确声明不对温度、柱密度、线宽、背景幅值或背景斜率施加任何先验，并在文档字符串中写明：*“Constructing this object does not certify any calibration source. Pass None to the fit API to disable the penalty exactly.”* 在 `fit_joint_shape_observation` 中，当传入 `response_prior` 时，代码只需在正演输出末尾追加一个元素 `[values[4]]`、在观测与标准差数组末尾分别追加 `mean_fraction` 与 `standard_deviation_fraction`，即可在零侵入修改底层多起点优化器的前提下精确实现局部 MAP 约束。
+在六参数联合反演中，ArSpecTwin 还进一步展示了**选择性单参数先验**的科学克制设计：`src/arspectwin/infer/response_prior.py::ResponseTiltGaussianPrior` 仅对第 5 个参数 `response_tilt_fraction`（ $s_R$ ）施加高斯惩罚，明确声明不对温度、柱密度、线宽、背景幅值或背景斜率施加任何先验，并在文档字符串中写明：*“Constructing this object does not certify any calibration source. Pass None to the fit API to disable the penalty exactly.”* 在 `fit_joint_shape_observation` 中，当传入 `response_prior` 时，代码只需在正演输出末尾追加一个元素 `[values[4]]`、在观测与标准差数组末尾分别追加 `mean_fraction` 与 `standard_deviation_fraction`，即可在零侵入修改底层多起点优化器的前提下精确实现局部 MAP 约束。
 
 ### 11.4.4 硬计算预算与配置驱动有界拟合：`bounded_fit.py`
 
@@ -341,15 +341,15 @@ $$
 
 #### 铁律三：多解最大尺度分离度（`maximum_scaled_solution_separation`）
 
-当存在多个 `SUCCESS` 尝试（记其收敛解集合为 $\{\hat{\boldsymbol{\theta}}^{(1)}, \dots, \hat{\boldsymbol{\theta}}^{(K)}\}$）时，`_run_multistart` 计算任意两个成功解之间在给定特征尺度 $\mathbf{s} = (s_0, \dots, s_{N_{\mathrm{param}}-1})^\mathrm{T}$ 下的无穷范数最大分离度：
+当存在多个 `SUCCESS` 尝试（记其收敛解集合为 $\{\hat{\boldsymbol{\theta}}^{(1)}, \dots, \hat{\boldsymbol{\theta}}^{(K)}\}$ ）时，`_run_multistart` 计算任意两个成功解之间在给定特征尺度 $\mathbf{s} = (s_0, \dots, s_{N_{\mathrm{param}}-1})^\mathrm{T}$ 下的无穷范数最大分离度：
 
 $$
 D_{\max} = \max_{1 \le a < b \le K} \; \max_{0 \le i < N_{\mathrm{param}}} \frac{\left|\hat{\theta}_i^{(a)} - \hat{\theta}_i^{(b)}\right|}{s_i}
 $$
 
 - **公式来源**：`src/arspectwin/infer/multistart.py::_run_multistart`（第 149–155 行）；
-- **无量纲含义**：$D_{\max}$ 无量纲；对于对数编码参数（$s_i = 1.0$），$D_{\max} = 0.1$ 对应不同起点收敛解的绝对对数差达 $0.1$（约 $10\%$ 的物理相对分歧）；
-- **不一致判决**：若 $D_{\max} > \epsilon_{\mathrm{tol}}$（`relative_solution_tolerance`，默认 `1e-4`，在六参数噪声研究中按需设为 `0.1`），则触发 `inconsistent_solutions = True`，在 `m1_joint_response_background.py` 中对应将样本状态降级为 `"inconsistent_solutions"`。
+- **无量纲含义**： $D_{\max}$ 无量纲；对于对数编码参数（ $s_i = 1.0$ ）， $D_{\max} = 0.1$ 对应不同起点收敛解的绝对对数差达 $0.1$ （约 $10\%$ 的物理相对分歧）；
+- **不一致判决**：若 $D_{\max} > \epsilon_{\mathrm{tol}}$ （`relative_solution_tolerance`，默认 `1e-4`，在六参数噪声研究中按需设为 `0.1`），则触发 `inconsistent_solutions = True`，在 `m1_joint_response_background.py` 中对应将样本状态降级为 `"inconsistent_solutions"`。
 
 需要特别提醒读者的是 `fit_joint_shape_observation` 文档字符串里的一句科学格言：
 
@@ -361,10 +361,10 @@ $$
 
 在全栈工作台的模拟反演服务 `backend/m1_recovery_sim.py` 中，封装了一个极具教学价值的对照开关：`fix_intrinsic_width: bool`（默认 `False`）。它直接对应 `src/arspectwin/infer/m1_counts.py::make_m1_log_expected_count_forward` 中的分支设计：
 
-- **对照臂 A（固定线宽，`fix_intrinsic_width=True`）**：仅反演 2 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}})$，本征高斯线宽 $\sigma_{\mathrm{int}}$ 锁定在已知真值（例如默认配置中的 $20\,\mathrm{pm} = 2\times 10^{-11}\,\mathrm{m}$）；
-- **对照臂 B（自由线宽，`fix_intrinsic_width=False`）**：联合反演 3 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}}, \ln \sigma_{\mathrm{int}})$，让优化器从含噪计数谱中同时提取温度、柱密度与本征线宽。
+- **对照臂 A（固定线宽，`fix_intrinsic_width=True`）**：仅反演 2 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}})$ ，本征高斯线宽 $\sigma_{\mathrm{int}}$ 锁定在已知真值（例如默认配置中的 $20\,\mathrm{pm} = 2\times 10^{-11}\,\mathrm{m}$ ）；
+- **对照臂 B（自由线宽，`fix_intrinsic_width=False`）**：联合反演 3 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}}, \ln \sigma_{\mathrm{int}})$ ，让优化器从含噪计数谱中同时提取温度、柱密度与本征线宽。
 
-让我们从第一性原理计算一下为何这两条分支在通用硅阵列光谱仪预设（`generic_silicon_oes_v1`，仪器分辨率典型 $\mathrm{FWHM}_{\mathrm{ILSF}} \sim 0.1\text{–}0.3\,\mathrm{nm}$）下会呈现出截然不同的数值行为。对于高斯型本征轮廓与高斯型仪器线型的卷积，观测到的谱线总高斯标准差为：
+让我们从第一性原理计算一下为何这两条分支在通用硅阵列光谱仪预设（`generic_silicon_oes_v1`，仪器分辨率典型 $\mathrm{FWHM}_{\mathrm{ILSF}} \sim 0.1\text{–}0.3\,\mathrm{nm}$ ）下会呈现出截然不同的数值行为。对于高斯型本征轮廓与高斯型仪器线型的卷积，观测到的谱线总高斯标准差为：
 
 $$
 \sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{int}}^2 + \sigma_{\mathrm{ILSF}}^2}
@@ -377,9 +377,9 @@ $$
 $$
 
 - **公式来源**：双高斯卷积方差可加性的一阶对数微分推导；
-- **SI 单位**：$\sigma_{\mathrm{tot}}, \sigma_{\mathrm{int}}, \sigma_{\mathrm{ILSF}}$ 均为 $\mathrm{m}$（常用皮米 $\mathrm{pm} = 10^{-12}\,\mathrm{m}$ 表达），对数灵敏度无量纲；
-- **定量震撼**：代入 $\sigma_{\mathrm{int}} = 20\,\mathrm{pm}$ 与 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.2\,\mathrm{nm}$（对应 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}/(2\sqrt{2\ln 2}) \approx 84.9\,\mathrm{pm}$），上式分母高达 $1 + (84.9/20)^2 \approx 19.0$！也就是说，本征线宽 $\sigma_{\mathrm{int}}$ 剧烈变化 **$50\%$**，在探测器像元上引发的总谱线宽度变化还不到 **$2.6\%$**！如果再叠加有限像素采样与光子散粒噪声，自由线宽分支呈现三大典型现象：
-  1. **线宽恢复误差大幅放大或触碰箱式边界**：$\ln \sigma_{\mathrm{int}}$ 的相对误差与 Fisher 对数标准差 `fisher_log_std` 远高于 $\ln T_{\mathrm{exc}}$ 和 $\ln N_{\mathrm{tot}}$，在低信噪比或粗分辨率下极易触发 `hit_bound = True`（`backend/m1_recovery_sim.py` 第 363–367 行按距边界不超过区间跨度 $10^{-4}$ 判定）；
+- **SI 单位**： $\sigma_{\mathrm{tot}}, \sigma_{\mathrm{int}}, \sigma_{\mathrm{ILSF}}$ 均为 $\mathrm{m}$ （常用皮米 $\mathrm{pm} = 10^{-12}\,\mathrm{m}$ 表达），对数灵敏度无量纲；
+- **定量震撼**：代入 $\sigma_{\mathrm{int}} = 20\,\mathrm{pm}$ 与 $\mathrm{FWHM}_{\mathrm{ILSF}} = 0.2\,\mathrm{nm}$ （对应 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}/(2\sqrt{2\ln 2}) \approx 84.9\,\mathrm{pm}$ ），上式分母高达 $1 + (84.9/20)^2 \approx 19.0$ ！也就是说，本征线宽 $\sigma_{\mathrm{int}}$ 剧烈变化 **$50\%$**，在探测器像元上引发的总谱线宽度变化还不到 **$2.6\%$**！如果再叠加有限像素采样与光子散粒噪声，自由线宽分支呈现三大典型现象：
+  1. **线宽恢复误差大幅放大或触碰箱式边界**： $\ln \sigma_{\mathrm{int}}$ 的相对误差与 Fisher 对数标准差 `fisher_log_std` 远高于 $\ln T_{\mathrm{exc}}$ 和 $\ln N_{\mathrm{tot}}$ ，在低信噪比或粗分辨率下极易触发 `hit_bound = True`（`backend/m1_recovery_sim.py` 第 363–367 行按距边界不超过区间跨度 $10^{-4}$ 判定）；
   2. **优化求值次数上升**：原本光滑迅速收敛的二维碗状地形，在引入弱约束的第三维 $\ln \sigma_{\mathrm{int}}$ 后变为狭长浅谷，需要更多次前向求值（`evaluations`）；
   3. **对温度与柱密度的间接泄漏**：当 $\sigma_{\mathrm{int}}$ 在噪声驱使下偏离真值时，线芯峰值高度与线翼面积的微小再分配会略微牵动 $\ln N_{\mathrm{tot}}$ 乃至 $\ln T_{\mathrm{exc}}$ 的估计，并在多参数相关矩阵中显现非零非对角项。
 
@@ -412,11 +412,11 @@ $$
 ## 11.7 习题与思考题
 
 1. **概念辨析（Hadamard 适定性与两步法）**：结合 11.1 节的推导，说明为什么传统“先除相对响应、扣连续谱本底、单线高斯积分，再做玻尔兹曼线性回归”的两步法在存在相近谱线重叠、弱线低信噪比或强线线芯饱和时会系统性劣于计数域直接联合反演。在什么理想极限下，两种方法会给出统计等价的激发温度估计？
-2. **数学推导（对数–线性混合重参数化的 Jacobian 变换）**：设正演模型 $\boldsymbol{\mu}(\boldsymbol{\theta}_{\mathrm{phys}})$ 对物理参数 $\boldsymbol{\theta}_{\mathrm{phys}}$ 的 Jacobian 为 $J_{\mathrm{phys}}$。求经 `encode_joint_parameters` 变换后的编码空间 Jacobian $J_{\eta}$ 与 $J_{\mathrm{phys}}$ 之间的显式矩阵关系，并证明：对于任意全正对角矩阵 $D$，若仅做参数列线性缩放而不引入先验，无约束 WLS 的最优物理参数解 $\hat{\boldsymbol{\theta}}_{\mathrm{phys}}$ 保持不变，但信赖域步长轨迹与信息矩阵条件数会发生显著改变。
-3. **统计分析（Neyman vs. Pearson $\chi^2$ 与量化噪声）**：比较计数域中代入观测方差 $\hat{\sigma}_p^2 = y_p + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$（Neyman 权重）与模型期望方差 $\sigma_p^2(\boldsymbol{\theta}) = \mu_p(\boldsymbol{\theta}) + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$（Pearson 权重）在低计数区（如 $y_p \sim 5$、$\sigma_{\mathrm{read}} = 0.5$）对拟合幅度的系统偏置方向（提示：考虑向下涨落 $y_p < \mu_p$ 的像元在 Neyman 权重中获得了更大还是更小的权重？）。对于 16-bit ADC、满阱 $C_{\mathrm{FW}} = 65535\,\mathrm{counts}$、读出噪声 $\sigma_{\mathrm{read}} = 3\,\mathrm{counts}$ 的探测器，计算量化噪声项 $\Delta_q^2/12$ 占读出噪声方差的百分比。
-4. **贝叶斯推导（MAP 增广残差与后验协方差）**：从高斯似然与独立高斯先验出发，证明 `src/arspectwin/infer/map.py::fit_map` 通过拼接残差向量 $\mathbf{r}_{\mathrm{aug}} = [\mathbf{r}_{\mathrm{data}};\; \mathbf{r}_{\mathrm{prior}}]$ 所极小化的二范数平方严格等于 $2\times(-\ln p(\boldsymbol{\theta}\mid \mathbf{y}) - \mathrm{const})$。进一步分析：如果强行像 `fit_wls` 那样把 `fit_map` 的协方差乘以数据约化卡方 $\chi^2_\nu$，会在模型失配（$\chi^2_\nu = 10$）时对先验约束产生何种荒谬的扭曲？
-5. **数值诊断（多起点分离度与边界激活）**：在一次六参数 `fit_joint_shape_observation` 运行中，8 个起点全部返回 `OptimizationAttemptStatus.SUCCESS`，目标 $\chi^2$ 均落在 $[4120.1, 4120.4]$ 之间（自由度 $\nu = 4090$），但 `maximum_scaled_solution_separation = 0.42` 超过容差 `0.1`，且 `best_solution_on_boundary = False`。请解释为什么会出现“目标卡方几乎完全一致，但参数解明显不一致”的现象，并给出至少两种下一步的物理或数值诊断手段。
-6. **编程实践（选择性先验消融）**：基于 `src/arspectwin/infer/wls.py`、`src/arspectwin/infer/map.py` 与 `src/arspectwin/infer/response_prior.py`，编写一个独立测试脚本：构造一条带未知响应倾斜 $s_R^\star = +0.15$ 的合成 M1 计数谱，对比 (a) 固定 $s_R = 0$（模型失配）、(b) 自由估计 $s_R$ 无先验、(c) 对 $s_R$ 施加均值 $0.12$、标准差 $0.05$ 的 `ResponseTiltGaussianPrior` 三种情况下，$T_{\mathrm{exc}}$ 的恢复偏差与 `data_chi_square` / `prior_chi_square` 的变化规律。
+2. **数学推导（对数–线性混合重参数化的 Jacobian 变换）**：设正演模型 $\boldsymbol{\mu}(\boldsymbol{\theta}_{\mathrm{phys}})$ 对物理参数 $\boldsymbol{\theta}_{\mathrm{phys}}$ 的 Jacobian 为 $J_{\mathrm{phys}}$ 。求经 `encode_joint_parameters` 变换后的编码空间 Jacobian $J_{\eta}$ 与 $J_{\mathrm{phys}}$ 之间的显式矩阵关系，并证明：对于任意全正对角矩阵 $D$ ，若仅做参数列线性缩放而不引入先验，无约束 WLS 的最优物理参数解 $\hat{\boldsymbol{\theta}}_{\mathrm{phys}}$ 保持不变，但信赖域步长轨迹与信息矩阵条件数会发生显著改变。
+3. **统计分析（Neyman vs. Pearson $\chi^2$ 与量化噪声）**：比较计数域中代入观测方差 $\hat{\sigma}_p^2 = y_p + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Neyman 权重）与模型期望方差 $\sigma_p^2(\boldsymbol{\theta}) = \mu_p(\boldsymbol{\theta}) + \sigma_{\mathrm{read}}^2 + \Delta_q^2/12$ （Pearson 权重）在低计数区（如 $y_p \sim 5$ 、 $\sigma_{\mathrm{read}} = 0.5$ ）对拟合幅度的系统偏置方向（提示：考虑向下涨落 $y_p < \mu_p$ 的像元在 Neyman 权重中获得了更大还是更小的权重？）。对于 16-bit ADC、满阱 $C_{\mathrm{FW}} = 65535\,\mathrm{counts}$ 、读出噪声 $\sigma_{\mathrm{read}} = 3\,\mathrm{counts}$ 的探测器，计算量化噪声项 $\Delta_q^2/12$ 占读出噪声方差的百分比。
+4. **贝叶斯推导（MAP 增广残差与后验协方差）**：从高斯似然与独立高斯先验出发，证明 `src/arspectwin/infer/map.py::fit_map` 通过拼接残差向量 $\mathbf{r}_{\mathrm{aug}} = [\mathbf{r}_{\mathrm{data}};\; \mathbf{r}_{\mathrm{prior}}]$ 所极小化的二范数平方严格等于 $2\times(-\ln p(\boldsymbol{\theta}\mid \mathbf{y}) - \mathrm{const})$ 。进一步分析：如果强行像 `fit_wls` 那样把 `fit_map` 的协方差乘以数据约化卡方 $\chi^2_\nu$ ，会在模型失配（ $\chi^2_\nu = 10$ ）时对先验约束产生何种荒谬的扭曲？
+5. **数值诊断（多起点分离度与边界激活）**：在一次六参数 `fit_joint_shape_observation` 运行中，8 个起点全部返回 `OptimizationAttemptStatus.SUCCESS`，目标 $\chi^2$ 均落在 $[4120.1, 4120.4]$ 之间（自由度 $\nu = 4090$ ），但 `maximum_scaled_solution_separation = 0.42` 超过容差 `0.1`，且 `best_solution_on_boundary = False`。请解释为什么会出现“目标卡方几乎完全一致，但参数解明显不一致”的现象，并给出至少两种下一步的物理或数值诊断手段。
+6. **编程实践（选择性先验消融）**：基于 `src/arspectwin/infer/wls.py`、`src/arspectwin/infer/map.py` 与 `src/arspectwin/infer/response_prior.py`，编写一个独立测试脚本：构造一条带未知响应倾斜 $s_R^\star = +0.15$ 的合成 M1 计数谱，对比 (a) 固定 $s_R = 0$ （模型失配）、(b) 自由估计 $s_R$ 无先验、(c) 对 $s_R$ 施加均值 $0.12$ 、标准差 $0.05$ 的 `ResponseTiltGaussianPrior` 三种情况下， $T_{\mathrm{exc}}$ 的恢复偏差与 `data_chi_square` / `prior_chi_square` 的变化规律。
 
 ---
 

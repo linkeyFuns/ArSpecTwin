@@ -55,7 +55,7 @@
 | B17 | D6：统一 RunSpec、便携恢复与总门禁 | 已完成（2026-12-03，`feat/d6-unified-run`；23 个定向测试、Ruff、400 文件 mypy、CLI 冒烟通过；CI 等价全量 3169 passed / 37 skipped / 334 deselected / 0 failed） |
 | B18 | 全栈工作台 0.2.0 与复审收口 | 已完成（2026-12-05/06，`main`；FastAPI + React 19 单端口离线工作台，13 个历史只读页 + 31 遗留门户统一管理，四轮复审 Critical 0 / Required 0） |
 | B19 | 公开库模拟系统（阶段 A–C）与 P2 可观测性收口 | 已完成（2026-12-06；新增 M1 公开库模拟、M2 CR 公开库模拟、M1 含噪反演/Fisher 诊断、`EXP-AR-v1.0.0` 实验接口只读面板、13 个历史 `/status` 与备份路径脱敏及 `docs/backend_error_codes.zh.md`；真实仪器 YAML 与实测数据按计划暂不接入，保留接口） |
-| B20 | 层次 1：Ar I 宽波段全光谱模拟器（200–1100 nm，332 线） | 已完成（2026-12-06，`feat/broadband-ar-i-spectrum`；对接本地 NIST ASD v5.12 原始导出 332 线 / 123 能级，支持 $T_\mathrm{exc}, n_\mathrm{Ar}, L, T_g$ 热多普勒展宽与截断配分函数、自适应源网格、像素/谱线 CSV 与 NPZ 落盘独立 `/validate`；仅中性 Ar I 玻尔兹曼假设，不含 Ar II/连续谱/$\tau$） |
+| B20 | 层次 1：Ar I 宽波段全光谱模拟器（200–1100 nm，332 线） | 已完成（2026-12-06，`feat/broadband-ar-i-spectrum`；对接本地 NIST ASD v5.12 原始导出 332 线 / 123 能级，支持 $T_\mathrm{exc}, n_\mathrm{Ar}, L, T_g$ 热多普勒展宽与截断配分函数、自适应源网格、像素/谱线 CSV 与 NPZ 落盘独立 `/validate`；仅中性 Ar I 玻尔兹曼假设，不含 Ar II/连续谱/$\tau$ ） |
 | B21 | 路线 A（磁控溅射放电）：层次 2 物理展宽、均匀平板自吸收、Ar II 与连续谱 | 已完成（2026-12-07，`feat/stage-a-magnetron-broadband-l2`；新增 `spectra/{broadening,self_absorption,continuum}.py`、`nist.py` Ar II 支持与清单 `ar_ii_broadband_200_1100_v0.1.0.yaml`（296 条线）、后端与前端 DCMS/HiPIMS 预设与 A1/A2/A3 全链路集成；98 后端+物理测试通过，浏览器 HiPIMS 628 线实跑 0 错） |
 
 ## C. 后续方向（未排期，仅记录顺序意图）

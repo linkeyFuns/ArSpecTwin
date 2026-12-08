@@ -65,18 +65,18 @@
 ArSpecTwin 提供**三条并行物理正演路径**，分别服务不同物理复杂度与波段需求，右侧统一汇聚到源谱介质契约、可选传输原语与通用光谱仪数字孪生：
 
 1. **M1 窄波段玻尔兹曼路径（650–950 nm，12 线）**
-   - 基于 NIST ASD 中性 Ar I $4p \to 4s$ 静态快照，以上能级玻尔兹曼分布 $N_u \propto g_u \exp(-E_u / k_{\mathrm{B}} T_{\mathrm{exc}})$ 计算薄极限整线辐亮度 $I_{ul} = N_u A_{ul} \Delta E / (4\pi)$。
+   - 基于 NIST ASD 中性 Ar I $4p \to 4s$ 静态快照，以上能级玻尔兹曼分布 $N_u \propto g_u \exp(-E_u / k_{\mathrm{B}} T_{\mathrm{exc}})$ 计算薄极限整线辐亮度 $I_{ul} = N_u A_{ul} \Delta E / (4\pi)$ 。
    - 适合快速预览、基准对照与含噪反演消融实验。
 2. **宽波段 Ar I 全光谱路径（200–1100 nm，332 线 / 123 能级）**
-   - 直接解析经 SHA-256 校验的 NIST ASD 原始导出，通过基态参考截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ 将中性密度 $n_{\mathrm{Ar}}$ 与光程 $L$ 映射为上能级柱密度，并按气体温度 $T_{\mathrm{g}}$ 计算逐线热多普勒展宽 $\sigma_{\mathrm{D}}(\lambda_0) = \lambda_0 \sqrt{k_{\mathrm{B}} T_{\mathrm{g}} / (m_{\mathrm{Ar}} c^2)}$（可叠加 Lorentz 翼 $\gamma_{\mathrm{L}}$）。
+   - 直接解析经 SHA-256 校验的 NIST ASD 原始导出，通过基态参考截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ 将中性密度 $n_{\mathrm{Ar}}$ 与光程 $L$ 映射为上能级柱密度，并按气体温度 $T_{\mathrm{g}}$ 计算逐线热多普勒展宽 $\sigma_{\mathrm{D}}(\lambda_0) = \lambda_0 \sqrt{k_{\mathrm{B}} T_{\mathrm{g}} / (m_{\mathrm{Ar}} c^2)}$ （可叠加 Lorentz 翼 $\gamma_{\mathrm{L}}$ ）。
    - 采用自适应非均匀源网格，同时解析窄多普勒核心与宽翼部。
 3. **M2 约化碰撞–辐射（CR）路径（15 态，139 过程，29 线）**
-   - 结合 NIST 能级与 LXCat Puech / NGFSRDW 电子碰撞截面，在指定电子温度 $T_{\mathrm{e}}$ 下对麦克斯韦电子能量分布求速率系数 $k_{ij}(T_{\mathrm{e}}) = \int \sigma_{ij}(E) v(E) f_{\mathrm{e}}(E)\,\mathrm{d}E$，并按详细平衡构造逆过程。
-   - 求解闭合稳态方程 $M f = 0, \sum f_i = 1$（覆盖基态、4 个 $4s$ 态与 10 个 $4p$ 态，含共振逃逸因子 $\beta_{\mathrm{1s4}}, \beta_{\mathrm{1s2}}$ 与两类阈值政策）。
+   - 结合 NIST 能级与 LXCat Puech / NGFSRDW 电子碰撞截面，在指定电子温度 $T_{\mathrm{e}}$ 下对麦克斯韦电子能量分布求速率系数 $k_{ij}(T_{\mathrm{e}}) = \int \sigma_{ij}(E) v(E) f_{\mathrm{e}}(E)\,\mathrm{d}E$ ，并按详细平衡构造逆过程。
+   - 求解闭合稳态方程 $M f = 0, \sum f_i = 1$ （覆盖基态、4 个 $4s$ 态与 10 个 $4p$ 态，含共振逃逸因子 $\beta_{\mathrm{1s4}}, \beta_{\mathrm{1s2}}$ 与两类阈值政策）。
 
 **传输与通用光谱仪数字孪生（L3–L4）**：
-- 默认薄极限直通（$\tau = 0$），同时显式声明真空/空气介质（Peck–Reeder 色散）与能量/光子约定；L3 均匀平板传输原语要求外部显式传入光学厚度 $\tau$，**拒绝缺省值，且不把逃逸因子 $\beta$ 冒充为 $\tau$**。
-- 源谱依次经过相对光谱响应 $R(\lambda)$、Gaussian/Voigt ILSF 卷积、探测器像素分箱积分 $\mu_p$，以及曝光时间、暗计数、散粒/读出噪声与 ADC 满阱饱和；源谱、像素积分、期望计数与含噪样本分别落盘并附 SHA-256 清单。
+- 默认薄极限直通（ $\tau = 0$ ），同时显式声明真空/空气介质（Peck–Reeder 色散）与能量/光子约定；L3 均匀平板传输原语要求外部显式传入光学厚度 $\tau$ ，**拒绝缺省值，且不把逃逸因子 $\beta$ 冒充为 $\tau$**。
+- 源谱依次经过相对光谱响应 $R(\lambda)$ 、Gaussian/Voigt ILSF 卷积、探测器像素分箱积分 $\mu_p$ ，以及曝光时间、暗计数、散粒/读出噪声与 ADC 满阱饱和；源谱、像素积分、期望计数与含噪样本分别落盘并附 SHA-256 清单。
 
 详细方程、单位与近似假设见 [docs/PHYSICS_MODELS.md](./PHYSICS_MODELS.md)。
 
@@ -95,8 +95,8 @@ ArSpecTwin 提供**三条并行物理正演路径**，分别服务不同物理�
    - 输出真值/恢复参数对照与逐像素有符号残差；
    - 在 M2 路径中进一步按特征窗口（如 750 / 811 nm）将谱形残差逐级归账至具体谱线、上能级与供体通道，区分通量占比与因果干预效应。
 3. **诊断翼 B · Fisher 局部可辨识性与参数补偿**：
-   - 计算局部 Fisher 信息矩阵 $F = J^{\mathrm{T}} \Sigma^{-1} J$，报告数值秩 $\mathrm{rank}(F)$、条件数 $\kappa(F)$、激发温度不确定度下界 $\sigma[\ln T_{\mathrm{exc}}]$（Cramér–Rao 下界）与参数相关矩阵 $\mathrm{corr}(\theta_i, \theta_j)$；
-   - 显式暴露亮度–温度、$n_{\mathrm{e}}$–$\beta$ 等补偿耦合方向，并将结论反馈回波段、分辨率、线集与曝光时间设计。
+   - 计算局部 Fisher 信息矩阵 $F = J^{\mathrm{T}} \Sigma^{-1} J$ ，报告数值秩 $\mathrm{rank}(F)$ 、条件数 $\kappa(F)$ 、激发温度不确定度下界 $\sigma[\ln T_{\mathrm{exc}}]$ （Cramér–Rao 下界）与参数相关矩阵 $\mathrm{corr}(\theta_i, \theta_j)$ ；
+   - 显式暴露亮度–温度、 $n_{\mathrm{e}}$–$\beta$ 等补偿耦合方向，并将结论反馈回波段、分辨率、线集与曝光时间设计。
 
 > 局部 Fisher 分析是仿真与实验设计工具，**满秩不等于测得准**，局部可辨识性也不构成全局唯一解的证明。
 
@@ -124,7 +124,7 @@ ArSpecTwin 将低温氩光谱建模划分为**由简到繁的五个层次**，�
 1. **层次 1 · 窄波段基准（M1 玻尔兹曼 4p–4s）**：650–950 nm 12 条主线，用于解析算子、基准对照与反演消融。
 2. **层次 2 · 宽波段全谱（中性 Ar I 多谱线）**：200–1100 nm 332 线，截断配分函数、热多普勒展宽与自适应非均匀网格。
 3. **层次 3 · 约化动力学（M2 15 态 139 过程 CR）**：电子截面麦克斯韦平均、详细平衡稳态求解与供体机制归账。
-4. **层次 4 · 扩展物理（多物种与辐射输运）**：Ar II 离子线与电离度、压致/斯塔克展宽、连续谱及自吸收光学厚度 $\tau$。
+4. **层次 4 · 扩展物理（多物种与辐射输运）**：Ar II 离子线与电离度、压致/斯塔克展宽、连续谱及自吸收光学厚度 $\tau$ 。
 5. **层次 5 · 实验闭环（实测标定与独立评价）**：真实光谱仪 6 类 SI 标定表接入、`EXP-AR` 只读审核与模型–实测独立对账。
 
 每层均显式遵守四项工程原则（来源可追溯、数值不妥协、公式显式化、分层独立评价）与四项物理边界（玻尔兹曼权重不证明 LTE/Saha、约化 CR 不含完整电离/壁面输运、局部 Fisher 不保证全局唯一解、候选外部截面须人工兼容审查后方可晋级）。
@@ -184,7 +184,7 @@ python -m venv .venv
 | **ILSF** | Instrument Line Shape Function | 仪器线型函数（狭缝/光栅决定的仪器展宽核） |
 | $T_{\mathrm{exc}}$ / $T_{\mathrm{e}}$ / $T_{\mathrm{g}}$ | Excitation / Electron / Gas Temperature | 激发温度 / 电子温度 / 气体温度（三者物理含义不同，不可混用） |
 | $\sigma_{\mathrm{D}}$ / $\gamma_{\mathrm{L}}$ | Doppler std. dev. / Lorentz HWHM | 热多普勒高斯标准差 / 洛伦兹半高半宽 |
-| $\beta_{\mathrm{1s4}}, \beta_{\mathrm{1s2}}$ | Resonance Escape Factors | 共振辐射有效逃逸因子（不可直接替代均匀平板光学厚度 $\tau$） |
+| $\beta_{\mathrm{1s4}}, \beta_{\mathrm{1s2}}$ | Resonance Escape Factors | 共振辐射有效逃逸因子（不可直接替代均匀平板光学厚度 $\tau$ ） |
 | **Fisher 矩阵** $F$ | Fisher Information Matrix | 局部参数敏感度与观测方差加权矩阵，用于评估 Cramér–Rao 不确定度下界 |
 | **RunSpec** | Unified Run Specification | D6 统一运行规格与哈希可重放契约 |
 | **EXP-AR** | Experimental Argon Intake Contract | 真实氩光谱与六类 SI 标定表的只读接收与人机分离审批契约 |

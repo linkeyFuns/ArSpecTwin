@@ -22,9 +22,9 @@
 
 | 章节 | 标题 | 核心内容 |
 |---|---|---|
-| **第 4 章** | [通用光谱仪数字孪生模型](./ch04_instrument_digital_twin.md) | 相对响应 $R(\lambda)$、Gaussian/Voigt ILSF 卷积、像素分箱积分 $\mu_p$、曝光/暗计数/散粒与读出噪声/ADC 饱和、分层产物契约 |
+| **第 4 章** | [通用光谱仪数字孪生模型](./ch04_instrument_digital_twin.md) | 相对响应 $R(\lambda)$ 、Gaussian/Voigt ILSF 卷积、像素分箱积分 $\mu_p$ 、曝光/暗计数/散粒与读出噪声/ADC 饱和、分层产物契约 |
 | **第 5 章** | [计数域有界反演与机制归账](./ch05_inversion_and_accounting.md) | 有效拟合掩膜、逐像素方差权重、有界 WLS / 多起点优化、固定线宽消融、有符号残差与 M2 750/811 nm 窗口/供体归账（配图 F4） |
-| **第 6 章** | [Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) | 局部 Jacobian 与 $F = J^{\mathrm{T}} \Sigma^{-1} J$、数值秩与条件数 $\kappa(F)$、Cramér–Rao 下界 $\sigma[\ln T_{\mathrm{exc}}]$、参数相关性与补偿耦合方向 |
+| **第 6 章** | [Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) | 局部 Jacobian 与 $F = J^{\mathrm{T}} \Sigma^{-1} J$ 、数值秩与条件数 $\kappa(F)$ 、Cramér–Rao 下界 $\sigma[\ln T_{\mathrm{exc}}]$ 、参数相关性与补偿耦合方向 |
 
 ### 第三篇｜工作台操作与自动化参考
 
