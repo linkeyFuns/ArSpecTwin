@@ -38,7 +38,11 @@
 面向 200–1100 nm 宽波段 Ar I 模拟（实现位于 `backend/broadband_ar_i.py`，委托核心 `snapshot_from_nist_asd_tsv`、`atomic_m1_spectrum` 与 `simulate_general_spectrometer`），在既有 M1 玻尔兹曼薄谱公式之上显式声明两项参数映射，不改写任何既有核函数：
 
 - **热多普勒展宽（Thermal Doppler broadening）**：对中心波长 $\lambda_0$ （m）与气体温度 $T_g$ （K），Gaussian 标准差为
-  $$\sigma_\mathrm{D}(\lambda_0) = \lambda_0 \sqrt{\frac{k_B T_g}{m_\mathrm{Ar} c^2}}$$
+
+$$
+\sigma_\mathrm{D}(\lambda_0) = \lambda_0 \sqrt{\frac{k_B T_g}{m_\mathrm{Ar} c^2}}
+$$
+
   其中 $k_B$ 、 $c$ 与原子质量单位取自 `scipy.constants`，自然氩原子量 $m_\mathrm{Ar} = 39.948\,\mathrm{u}$ （IUPAC 标准值），对应 $\mathrm{FWHM} _ \mathrm{D} = 2\sqrt{2\ln 2}\,\sigma_\mathrm{D}$ 。来源：Kunze (2009) *Introduction to Plasma Spectroscopy* / NIST 标准公式。适用条件：麦克斯韦速度分布的中性 Ar I 原子；不包含压力/范德瓦尔斯/斯塔克展宽的自动推导（附加 Lorentz HWHM $\gamma_L$ 须由用户显式输入）。
 - **基态参考的截断玻尔兹曼配分函数（`boltzmann_neutral_gas` 模式）**：给定中性 Ar 体密度 $n_\mathrm{Ar}$ （ $\mathrm{m}^{-3}$ ）、光程 $L$ （m）与有效激发温度 $T_\mathrm{exc}$ （eV），以 Ar I 基态 $3p^6\,^1S_0$ （ $g_0=1, E_0=0\,\mathrm{eV}$ ）及选定波段内 NIST Ar I 能级构成截断配分函数 $Z_\mathrm{trunc}(T_\mathrm{exc}) = g_0 + \sum_i g_i \exp(-E_i/T_\mathrm{exc})$ ，推导上能级总柱密度 $N_\mathrm{upper,tot} = n_\mathrm{Ar} L \sum_{u} g_u \exp(-E_u/T_\mathrm{exc}) / Z_\mathrm{trunc}(T_\mathrm{exc})$ 后直接交给 `atomic_m1_spectrum`。适用条件与边界：仅为有效玻尔兹曼模拟参数化（`simulation_assumption_only`），不构成局域热平衡（LTE）、Saha 电离平衡或完整碰撞–辐射（CR）求解证明；当前仅含中性 Ar I 线谱，不含 Ar II 离子线、连续谱或自吸收光学厚度 $\tau$ 。
 

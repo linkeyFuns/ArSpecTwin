@@ -30,7 +30,9 @@
 
 光谱密度是微分量，在不同谱坐标间转换时必须乘以坐标导数的绝对值（Jacobian），保证物理总积分守恒：
 
-$$I_\nu = I_\lambda \frac{\lambda^2}{c}, \qquad I_\omega = \frac{I_\nu}{2\pi}, \qquad I_{\tilde{\sigma}} = I_\lambda \lambda^2$$
+$$
+I_\nu = I_\lambda \frac{\lambda^2}{c}, \qquad I_\omega = \frac{I_\nu}{2\pi}, \qquad I_{\tilde{\sigma}} = I_\lambda \lambda^2
+$$
 
 若波数以 $\mathrm{cm^{-1}}$ 报告，则谱密度再乘 $100$ 。需要注意两条极易出错的工程边界：
 

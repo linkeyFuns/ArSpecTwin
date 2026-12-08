@@ -122,32 +122,64 @@ def check_markdown_file(path: Path, *, min_chapter_chars: int) -> list[str]:
                 )
                 break
 
-    in_code = False
+    fence_prefix: str | None = None
+    in_math_fence = False
+    in_dollar_block = False
+    after_top_math = False
     for ln_no, ln in enumerate(text.splitlines(), 1):
-        stripped = ln.lstrip()
-        if stripped.startswith("```"):
-            if not in_code:
-                if stripped.startswith("```math") and ln != stripped:
+        stripped = ln.strip()
+        fence_match = re.match(r"^(`{3,}|~{3,})(.*)$", stripped)
+        if fence_match:
+            marker, info = fence_match.group(1), fence_match.group(2).strip()
+            if fence_prefix is None:
+                if info == "math" and ln.lstrip() != ln:
                     errors.append(
                         f"{path.name}:{ln_no}: indented '```math' fails in GitHub GFM lists; "
                         "use top-level '$$' block"
                     )
-                in_code = True
-            else:
-                in_code = False
+                fence_prefix = marker[0] * len(marker)
+                in_math_fence = info == "math"
+                after_top_math = False
+            elif (
+                marker.startswith(fence_prefix[0])
+                and len(marker) >= len(fence_prefix)
+                and not info
+            ):
+                fence_prefix = None
+                after_top_math = in_math_fence
+                in_math_fence = False
             continue
-        if in_code:
+        if fence_prefix is not None:
             continue
-        if re.match(r"^[ \t]+\$\$", ln):
+
+        if after_top_math:
+            if stripped == "":
+                continue
+            if re.match(r"^ {4,}(?!(?:[-*]|\d+\.)\s)", ln):
+                errors.append(
+                    f"{path.name}:{ln_no}: >=4-space indented continuation after top-level "
+                    "math block renders as a code block in GitHub GFM"
+                )
+            after_top_math = False
+
+        unquoted = re.sub(r"^(?:>\s*)+", "", ln)
+        unquoted_stripped = unquoted.strip()
+        if re.match(r"^[ \t]+\$\$", unquoted):
             errors.append(
                 f"{path.name}:{ln_no}: indented '$$' fails in GitHub GFM lists; "
                 "use top-level '$$' block"
             )
-        elif re.match(r"^\$\$.+\$\$$", stripped):
+        elif re.match(r"^\$\$.+\$\$$", unquoted_stripped):
             errors.append(
                 f"{path.name}:{ln_no}: single-line '$$...$$' fails in GitHub GFM; "
                 "split across 3 lines"
             )
+        elif unquoted_stripped == "$$":
+            if in_dollar_block:
+                in_dollar_block = False
+                after_top_math = not ln.lstrip().startswith(">")
+            else:
+                in_dollar_block = True
 
     for match in _LINK_RE.finditer(outside_code):
         target = match.group(1).strip()
