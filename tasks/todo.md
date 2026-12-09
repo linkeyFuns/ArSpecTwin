@@ -1921,3 +1921,84 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 按仓库 `AGENTS.md` 第 3 节，不能未经用户明确批准改变已验证公式；C1-9 不计入已验证实施片，C1 整体保持执行中。
 6. **下一步建议**
    - 决定采用“真空公式计算后映射到目标坐标”，或保留现有公式并明确其表列波长近似及结果介质；收到决定前保持代码不变。
+
+## 2026-12-08 Codex 接管与本周首个开发切片
+
+1. **实际修改的文件**
+   - 追加本节。接管基线为 `codex/Arspec` / `088659f`，与本地 `main` 和 `origin/main` 的记录一致。宽波段层次 2 与教材均已合入，见 GitHub PR #8、#9。接管前已有 3 张未跟踪的项目演示截图。
+2. **已实现与已验证**
+   - 当前平台通过生产同源 HTTP 冒烟。首页、前端 JS、健康检查、宽波段及 M1/M2 公开库状态均返回 200。本机 Ar II 可用，清点为 296 条线。实验接口返回 `awaiting_experimental_data`。
+   - 后端回归包含本地 NIST 导出的 HiPIMS 模拟测试，验证 Ar I / Ar II 共 628 条线、正连续谱、谱线衰减及产物独立校验入口。验收服务已关闭。
+3. **执行的命令与结果**
+   - `.venv/Scripts/python.exe -m arspectwin.verify`：退出码 0。Ruff 通过，mypy 445 个源文件无问题，后端 80 passed / 1 warning（Starlette TestClient 的 httpx 弃用提示），前端 lint 与 build 均通过。
+   - `.venv/Scripts/python.exe -m pytest tests/test_nist_parser.py tests/test_spectra_broadening.py tests/test_spectra_self_absorption.py tests/test_spectra_continuum.py tests/test_engineering_configuration.py -q -rs`：132 passed。
+   - `.venv/Scripts/python.exe -m pytest tests/test_eedf_rate_bundle.py tests/test_temperature_rate_bundle.py tests/test_maxwellian_network.py -q -rs`：53 passed。
+   - `.venv/Scripts/python.exe -X utf8 docs/textbook/verify_textbook.py --run-labs`：23 份正文检查通过，18 个实验全部执行通过。
+   - [GitHub Actions CI #25](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/47966753561)：Ubuntu 的 Python 3.12 / 3.13 质量作业及前端作业均通过，手动触发的未过滤全集作业按配置跳过。
+4. **对科学计算的影响**
+   - 本轮为接管和验证。HiPIMS 为模拟证据，真实实验接口仍等待数据。
+5. **已知问题与未运行项**
+   - 受限终端内 Python 在 `asyncio` 的 `socketpair` 初始化阻塞，工作台和教材第 15 个实验已在普通 Windows 环境复验通过。本轮未运行本机未过滤全库、浏览器交互或历史报告逐位复现。
+   - C751 候选截面兼容性及 B5 产物身份语义仍按既有边界处理。
+6. **本周下一步**
+   - 首片为 M2 电子能量分布（EEDF）速率诊断。先核对 `EnergyProbabilityDensity` 与 `rate_from_eedf` 的可复用接口，整理 14 个基态、34 个逐级、6 个 4s 混合前向通道及其来源、单位和覆盖检查。验收包括有效分布的独立积分对账，以及非法归一化或能量覆盖不足的显式拒绝。
+   - M2 工作台当前仍按麦克斯韦分布计算。广义分布要接入完整碰撞–辐射（CR）求解前，单独验证逆过程数据与装配契约，再评估含噪反演。
+
+## 2026-12-08 M2 电子能量分布速率诊断
+
+1. **实际修改的文件**
+   - 后端 `backend/m2_eedf_rates.py`、`backend/m2_simulator.py`、`backend/routers/m2_simulator.py`。前端 `frontend/src/components/{M2EedfRates,M2Simulator}.tsx`。测试 `tests/test_backend_m2_simulator.py`。文档 `docs/m2/m2_eedf_rates.zh.md`、`docs/backend_error_codes.zh.md`、`tasks/plan.md`、本记录。
+2. **已实现的功能**
+   - 公开库工作台和 `POST /api/m2/simulator/eedf-rates` 支持用户输入的表格能量分布，逐通道返回 14 基态、34 逐级与 6 个 4s 混合前向速率及覆盖区间。响应携带截面清单的校验哈希、原子快照 ID 与分布哈希。
+   - 缺输入来源、截面哈希漂移或通道不全返回 409。输入结构、归一化或覆盖不合格返回 422。具有完整覆盖但低于阈值的分布返回有来源的零激发率。
+3. **执行的命令与结果**
+   - 新增 API 测试在改动前因端点缺失返回 404。最终 `.venv/Scripts/python.exe -m arspectwin.verify` 通过，mypy 检查 446 个源文件，后端 88 passed / 1 条既有 TestClient 弃用提示，前端 lint 和构建通过。
+   - `.venv/Scripts/python.exe -m pytest tests/test_eedf_rate_bundle.py tests/test_temperature_rate_bundle.py tests/test_maxwellian_network.py tests/test_l1_real_data.py -q -rs`：55 passed。后端对账用同一个 0–40 eV 合成分布独立积分全部 54 个通道，沿用已有数值容差。
+   - 浏览器从 M2 工作台提交示例观察到 54 行，来源清单可展开。无效归一化显示拒绝原因并移除旧账本。临时服务已关闭。
+   - 独立工作树 feat/m2-eedf-rates 复验。M2 后端和 EEDF 测试在无本地数据时 12 passed / 5 deselected，加入清单指定的本机来源后 17 passed。
+4. **对科学计算的影响**
+   - 诊断复用既有积分器和零起始约定。现有麦克斯韦求解通过原回归，模拟结果仍按模拟假设标记。
+5. **已知问题与未运行项**
+   - 现有网络的逆系数由麦克斯韦公式生成，广义分布逆数据和显式正逆装配待审议。本机未跑未过滤全库，此改动未触发远端 CI。
+6. **下一步建议**
+   - 若进入广义分布的完整 CR 求解，先确定各通道的逆截面来源或经审阅的推导，并以麦克斯韦极限和矩阵守恒做独立回归。前向诊断方法见 [使用说明](../docs/m2/m2_eedf_rates.zh.md)。
+
+
+## 2026-12-08 EEDF 前向诊断覆盖说明
+
+1. **实际修改的文件**
+   - `frontend/src/components/M2EedfRates.tsx`
+   - `docs/m2/m2_eedf_rates.zh.md`
+   - `tasks/todo.md`（本记录）
+2. **已实现与已验证**
+   - 页面与说明明确当前逐级速率为 40 对 4s→4p 候选中的 34 对；另 5 对来源表不覆盖名义阈值，1s3→2p9 在导出中缺项，均不外推、不补零。依据本机忽略审计 `reports/m2_eedf_source_coverage_20261208.json`，其 SHA-256 为 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`。
+3. **执行的命令与真实结果**
+   - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：通过，23 份核心 Markdown、18 个实验元数据；未执行实验。
+   - `git diff --check`：退出码 0。
+   - GitHub Actions CI #32（提交 c15d497）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按工作流配置 skipped。
+   - GitHub Actions CI #33（head aac1fec）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按配置 skipped。
+4. **对科学计算的影响**
+   - 仅补充覆盖说明；未修改计算代码、数据、物理公式或数值算法。
+5. **已知问题与未运行项**
+   - c15d497 推送后的当时状态为 PR #11 open、Ready for review；随后 aac1fec 更新收口记录。复核时远端 PR head 为 `aac1fec7650799517c26eaf83a1b23646d039b8f`、CI #33 success，仍 open、未合并。
+   - 覆盖说明依赖本机忽略审计产物；来源物理清单仍待人工审查。
+6. **下一步建议**
+   - c15d497 与 aac1fec 的文档/UI 增量不在原审查范围；独立审查发现的阈值差值错误已修正并复核通过。逆向速率继续等待来源物理审阅；按既有指示不合并。
+
+## 2026-12-08 EEDF 覆盖文档独立审查修正
+
+1. **实际修改的文件**：`docs/m2/m2_eedf_rates.zh.md` 更正五处首采样点差值；`tasks/todo.md` 更新 PR/CI 状态并追加本次收尾记录。
+2. **已实现与已验证**：文档明确五个阈值区间缺口的差值范围为 0.001–0.021 eV，其中 `1s2→2p10` 为 0.021 eV，其余四对各为 0.001 eV；`1s3→2p9` 来源过程缺项；六对均不外推、不补零。独立审查确认审计汇总 `mapped_supported=40` 为 34 个 stepwise 加 6 个 mixing，统计自洽。
+3. **命令与结果**：EEDF 工作树 `git diff --check` 退出码 0；该工作树的 `docs/textbook/verify_textbook.py` 通过，23 份核心 Markdown、18 个实验元数据，0 断链、0 缺失仓库锚点。未运行 pytest、Ruff、mypy、前端 lint/build。
+4. **科学计算影响**：仅纠正文档数值；未修改计算代码、原始数据、公式或算法。
+5. **已知问题与未运行项**：文档修正提交 `839ae59` 已推送；其 CI #34 因随后同步 main 而在过滤全量测试完成前取消。同步后的当前 head 为 `ab84d8d`，CI #35 的前端、Python 3.12/3.13 作业均 success，`full` 按工作流配置 skipped。GitHub 正式 review 列表仍为空。
+6. **下一步建议**：保持 PR #11 open、未合并，等待 GitHub 正式 review 和用户既有合并指示；逆向速率实现继续等待来源物理审议。
+
+## 2026-12-08 EEDF 正向分支同步当前 main
+
+1. **实际修改的文件**：merge commit `ab84d8d` 将当前 `origin/main@814002c` 同步到 `feat/m2-eedf-rates`，引入 24 个上游文档/校验文件；本记录追加于 `tasks/todo.md`。没有改动 EEDF 运行时代码或物理模型。
+2. **已实现与已验证**：EEDF 分支现以 `814002c` 为祖先；远端比较为 ahead 7、behind 0。阈值差值文档已更正并经独立只读复核；PR #11 仍 open、Ready for review、未合并。
+3. **命令与结果**：`git fetch origin main`、`git merge --no-edit origin/main` 无冲突；`git diff --check origin/main...HEAD` 退出码 0；当前分支 `docs/textbook/verify_textbook.py` 通过（23 份核心 Markdown、18 个实验元数据、0 断链/缺失锚点）。CI #35（head `ab84d8d`）前端、Python 3.12、Python 3.13 均 success；`full` job 按配置 skipped。未本地运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无。仅同步主干文档/Markdown 校验和修正文档事实；未改公式、算法、数据或计算代码。
+5. **已知问题与未运行项**：GitHub 正式 review 列表为空；CI #34 在新 head 推送后取消，完整过滤套件结果由 #35 提供。逆过程阈值物理口径仍未获人工审议，逆率未实现。
+6. **下一步建议**：维持 PR 未合并，等待正式审查；按用户既有指示不擅自合并。逆过程继续停在来源/物理证据审查门。
