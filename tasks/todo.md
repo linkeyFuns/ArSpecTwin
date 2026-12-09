@@ -1922,6 +1922,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 6. **下一步建议**
    - 决定采用“真空公式计算后映射到目标坐标”，或保留现有公式并明确其表列波长近似及结果介质；收到决定前保持代码不变。
 
+## 2026-12-09 C1-9 实施：物理展宽显式介质门禁（方案 2）
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/broadening.py`：`PhysicalBroadeningBreakdown` 新增 `wavelength_medium` 字段；`compute_physical_broadening` 要求显式传入 `wavelength_medium` 并校验所选跃迁统一使用该介质（混用或不一致抛出 `ValueError`）。
+   - `backend/broadband_ar_i.py`、`docs/textbook/labs/lab06_broadening_regimes.py`：显式传入 `WavelengthMedium.AIR`。
+   - `tests/test_spectra_broadening.py`：更新调用并新增缺参（`TypeError`）、混用介质及介质不匹配（`ValueError`）回归测试。
+   - `docs/PHYSICS_MODELS.md`、`TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：记录介质契约与表列波长近似边界。
+   - `workflows/generate_spectral_v2_golden.py`、`tests/fixtures/spectral_v2_golden.json`：补齐 `build_legacy()` 漏传的 `wavelength_medium=WavelengthMedium.AIR`，核对数值与配置完全不变后同步 `atomic.py` 代码哈希。
+2. **已实现的功能**
+   - 保持既有物理公式与数值结果不变；消除 `compute_physical_broadening` 隐式无介质契约，确保结果与跃迁表列介质一致。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_broadening.py tests/test_backend_broadband_ar_i.py -q`：`15 passed, 1 warning in 12.44s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_broadening.py tests/test_spectra_self_absorption.py tests/test_spectra_continuum.py tests/test_spectral_contract_v2.py tests/test_spectral_coordinates.py tests/test_atomic_m1.py tests/test_atomic_cr_spectrum.py tests/test_general_instrument.py tests/test_photon_energy_convention.py tests/test_unified_run.py tests/test_forward_pipeline.py -q`：`163 passed in 6.46s`。
+   - `.venv\Scripts\python.exe -B -X utf8 docs\textbook\labs\lab06_broadening_regimes.py`：`Lab 06 PASSED.`。
+   - `.venv\Scripts\python.exe -B -X utf8 docs\textbook\verify_textbook.py`：`Textbook verification PASSED`（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` 与 `git diff --check`：通过（见最终合并前全栈验证）。
+4. **对科学计算的影响**
+   - 未改写展宽物理公式、数值算法或容差；同介质计算结果与先前逐元素一致，跨介质/混用介质输入被明确拒绝。
+5. **已知问题与未运行项**
+   - 若未来需要“真空公式 + Peck–Reeder 导数映射至 AIR”，需先为 Stark 半经验 `w0` 明确参考坐标并获批准后再新增版本化开关。
+6. **下一步建议**
+   - 完成全栈验证与独立审查后，将 `feat/spectral-unit-contracts` 合并入 `main`。
+
 ## 2026-12-08 Codex 接管与本周首个开发切片
 
 1. **实际修改的文件**

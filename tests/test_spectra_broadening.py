@@ -131,6 +131,7 @@ def test_compute_physical_broadening_sums_all_lorentz_components() -> None:
     bd = compute_physical_broadening(
         (tr,),
         levels,
+        wavelength_medium=WavelengthMedium.AIR,
         species="Ar I",
         gas_temperature_K=600.0,
         neutral_argon_density_m3=5.0e19,
@@ -142,8 +143,51 @@ def test_compute_physical_broadening_sums_all_lorentz_components() -> None:
         bd.natural_hwhm_m + bd.van_der_waals_hwhm_m + bd.stark_hwhm_m + bd.manual_lorentz_hwhm_m
     )
     assert np.allclose(bd.total_lorentz_hwhm_m, expected_total, rtol=1e-12)
+    assert bd.wavelength_medium is WavelengthMedium.AIR
     assert bd.stark_model_tag == "semi_empirical_scaling"
     assert parse_outer_orbital_l("3s2.3p5.(2P*<3/2>).4d") == 2
+
+
+def test_compute_physical_broadening_requires_matching_wavelength_medium() -> None:
+    tr_air, levels = _sample_ar_i_transition()
+    tr_vac = tr_air.model_copy(
+        update={
+            "transition_id": "ar-i-811-vac",
+            "wavelength_medium": WavelengthMedium.VACUUM,
+        }
+    )
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        compute_physical_broadening(  # type: ignore[call-arg]
+            (tr_air,),
+            levels,
+            species="Ar I",
+            gas_temperature_K=600.0,
+            neutral_argon_density_m3=5.0e19,
+            electron_density_m3=1.0e19,
+            electron_temperature_eV=2.0,
+        )
+    with pytest.raises(ValueError, match="one wavelength-medium convention"):
+        compute_physical_broadening(
+            (tr_air, tr_vac),
+            levels,
+            wavelength_medium=WavelengthMedium.AIR,
+            species="Ar I",
+            gas_temperature_K=600.0,
+            neutral_argon_density_m3=5.0e19,
+            electron_density_m3=1.0e19,
+            electron_temperature_eV=2.0,
+        )
+    with pytest.raises(ValueError, match="wavelength media differ"):
+        compute_physical_broadening(
+            (tr_air,),
+            levels,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            species="Ar I",
+            gas_temperature_K=600.0,
+            neutral_argon_density_m3=5.0e19,
+            electron_density_m3=1.0e19,
+            electron_temperature_eV=2.0,
+        )
 
 
 def test_broadening_rejects_invalid_inputs() -> None:

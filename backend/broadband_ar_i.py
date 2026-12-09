@@ -1213,6 +1213,7 @@ class BroadbandArISimulatorService:
                     bd = compute_physical_broadening(
                         sp_trs,
                         levels_by_id,
+                        wavelength_medium=WavelengthMedium.AIR,
                         species=sp_name,
                         gas_temperature_K=request.gas_temperature_K,
                         neutral_argon_density_m3=request.neutral_argon_density_m3,
