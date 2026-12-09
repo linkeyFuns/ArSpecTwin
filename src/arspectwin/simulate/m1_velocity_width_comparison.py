@@ -276,6 +276,7 @@ def execute_comparison(
                     tilted,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=tilted.wavelength_medium,
                 ).expected_linear_counts
                 arrays["cpu_coarse_line_counts" if gi == 0 else "cpu_fine_line_counts"][ri] = (
                     expected

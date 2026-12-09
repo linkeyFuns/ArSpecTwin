@@ -70,6 +70,12 @@ class SpectrumV2:
     source_wavelength_medium: WavelengthMedium
     conservation: SpectralConservationAudit
 
+    def __post_init__(self) -> None:
+        for name in ("wavelength_m", "spectral_density", "density_coordinate"):
+            snapshot = np.array(getattr(self, name), dtype=np.float64, copy=True)
+            snapshot.flags.writeable = False
+            object.__setattr__(self, name, snapshot)
+
 
 class _SpectrumSource(Protocol):
     wavelength_m: FloatArray
@@ -142,6 +148,7 @@ def spectrum_v2(
     coordinate, target_density = convert_spectral_density(
         target_wavelength,
         converted_density,
+        wavelength_medium=grid.wavelength_medium,
         source=SpectralDensityUnit.PER_METRE,
         target=grid.spectral_density_unit,
     )
@@ -163,6 +170,7 @@ def spectrum_v2(
     _, back_density = convert_spectral_density(
         target_wavelength,
         target_density,
+        wavelength_medium=grid.wavelength_medium,
         source=grid.spectral_density_unit,
         target=SpectralDensityUnit.PER_METRE,
     )
@@ -216,6 +224,7 @@ def compare_legacy_and_v2(
     _, legacy_in_v2_units = convert_spectral_density(
         v2.wavelength_m,
         legacy_on_v2_grid,
+        wavelength_medium=v2.grid.wavelength_medium,
         source=SpectralDensityUnit.PER_METRE,
         target=v2.grid.spectral_density_unit,
     )

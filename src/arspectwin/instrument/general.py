@@ -173,6 +173,7 @@ class GeneralSpectrometerModel:
         response = _finite_1d(self.response, name="response")
         if not self.model_id:
             raise ValueError("model_id is required")
+        object.__setattr__(self, "wavelength_medium", WavelengthMedium(self.wavelength_medium))
         if edges.size < 2 or np.any(np.diff(edges) <= 0.0):
             raise ValueError("pixel edges must be strictly increasing")
         if (
@@ -311,12 +312,16 @@ def simulate_general_spectrometer(
     source_spectral_density: ArrayLike,
     model: GeneralSpectrometerModel,
     *,
+    wavelength_medium: WavelengthMedium | str,
     rng: np.random.Generator | None = None,
     cosmic_ray_probability: float = 0.0,
     cosmic_ray_mean_counts: float = 0.0,
     max_ilsf_truncated_mass_fraction: float | None = None,
 ) -> GeneralSpectrometerObservation:
-    """Propagate a source spectrum through response, ILSF, pixels, and detector electronics."""
+    """Propagate a source spectrum whose declared medium matches the instrument model."""
+
+    if WavelengthMedium(wavelength_medium) is not model.wavelength_medium:
+        raise ValueError("source spectrum and instrument wavelength media differ")
 
     wavelength = _finite_1d(source_wavelength_m, name="source_wavelength_m")
     source = _finite_1d(source_spectral_density, name="source_spectral_density")

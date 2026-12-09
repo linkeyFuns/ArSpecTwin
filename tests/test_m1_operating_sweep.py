@@ -120,7 +120,9 @@ def test_cpu_exposure_scales_signal_and_dark_but_density_does_not_scale_backgrou
     background = np.full(grid.size, 0.2)
 
     def cpu(source, current):
-        return simulate_general_spectrometer(grid, source, current, rng=None).expected_linear_counts
+        return simulate_general_spectrometer(
+            grid, source, current, rng=None, wavelength_medium=current.wavelength_medium
+        ).expected_linear_counts
 
     first = cpu(line + background, model)
     np.testing.assert_allclose(

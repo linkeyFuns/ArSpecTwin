@@ -11,6 +11,7 @@ import pytest
 from scipy.constants import c as speed_of_light
 
 from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
+from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra.continuum import (
     CONTINUUM_SI_PREFACTOR,
     electron_ion_continuum_spectrum,
@@ -27,6 +28,7 @@ def test_continuum_scales_with_ne_ni_and_length() -> None:
     wl = np.linspace(300e-9, 1000e-9, 501)
     c1 = electron_ion_continuum_spectrum(
         wl,
+        wavelength_medium=WavelengthMedium.VACUUM,
         electron_density_m3=1e18,
         ion_density_m3=1e18,
         electron_temperature_eV=2.0,
@@ -34,6 +36,7 @@ def test_continuum_scales_with_ne_ni_and_length() -> None:
     )
     c2 = electron_ion_continuum_spectrum(
         wl,
+        wavelength_medium=WavelengthMedium.VACUUM,
         electron_density_m3=2e18,
         ion_density_m3=3e18,
         electron_temperature_eV=2.0,
@@ -53,6 +56,7 @@ def test_continuum_toggles_and_validation() -> None:
     wl = np.linspace(400e-9, 800e-9, 101)
     only_ff = electron_ion_continuum_spectrum(
         wl,
+        wavelength_medium=WavelengthMedium.VACUUM,
         electron_density_m3=1e19,
         ion_density_m3=1e19,
         electron_temperature_eV=2.0,
@@ -64,11 +68,85 @@ def test_continuum_toggles_and_validation() -> None:
     with pytest.raises(ValueError, match="electron_temperature_eV"):
         electron_ion_continuum_spectrum(
             wl,
+            wavelength_medium=WavelengthMedium.VACUUM,
             electron_density_m3=1e18,
             ion_density_m3=1e18,
             electron_temperature_eV=0.0,
             line_of_sight_m=0.05,
         )
+
+
+def test_air_continuum_uses_vacuum_formula_and_air_density_jacobian() -> None:
+    from arspectwin.spectra.coordinates import (
+        convert_wavelength_medium,
+        wavelength_medium_jacobian,
+    )
+    from arspectwin.spectra.photon_energy import vacuum_to_air_wavelength
+
+    vacuum_wl = np.linspace(250e-9, 1000e-9, 301)
+    air_wl = vacuum_to_air_wavelength(vacuum_wl)
+    kwargs = {
+        "electron_density_m3": 1e19,
+        "ion_density_m3": 1e19,
+        "electron_temperature_eV": 3.0,
+        "line_of_sight_m": 0.1,
+    }
+    vacuum_result = electron_ion_continuum_spectrum(
+        vacuum_wl, wavelength_medium=WavelengthMedium.VACUUM, **kwargs
+    )
+    air_result = electron_ion_continuum_spectrum(
+        air_wl, wavelength_medium=WavelengthMedium.AIR, **kwargs
+    )
+    recovered_vacuum = convert_wavelength_medium(
+        air_wl, source=WavelengthMedium.AIR, target=WavelengthMedium.VACUUM
+    )
+    jacobian = wavelength_medium_jacobian(
+        recovered_vacuum, source=WavelengthMedium.VACUUM, target=WavelengthMedium.AIR
+    )
+
+    assert air_result.wavelength_medium is WavelengthMedium.AIR
+    assert np.allclose(air_result.wavelength_m, air_wl, rtol=0.0, atol=0.0)
+    assert np.allclose(air_result.total_W_m2_sr_m, vacuum_result.total_W_m2_sr_m * jacobian)
+    assert np.array_equal(vacuum_result.wavelength_m, vacuum_wl)
+
+
+def test_air_continuum_rejects_wavelengths_outside_dispersion_range() -> None:
+    with pytest.raises(ValueError, match="185-1700 nm"):
+        electron_ion_continuum_spectrum(
+            np.linspace(180e-9, 200e-9, 3),
+            wavelength_medium=WavelengthMedium.AIR,
+            electron_density_m3=1e18,
+            ion_density_m3=1e18,
+            electron_temperature_eV=2.0,
+            line_of_sight_m=0.05,
+        )
+
+
+def test_air_continuum_integral_error_converges_under_grid_refinement() -> None:
+    from arspectwin.spectra.photon_energy import vacuum_to_air_wavelength
+
+    kwargs = {
+        "electron_density_m3": 1e19,
+        "ion_density_m3": 1e19,
+        "electron_temperature_eV": 3.0,
+        "line_of_sight_m": 0.1,
+    }
+    reference_wl = np.linspace(250e-9, 1000e-9, 20001)
+    reference = electron_ion_continuum_spectrum(
+        reference_wl, wavelength_medium=WavelengthMedium.VACUUM, **kwargs
+    ).integrated_total_W_m2_sr
+
+    errors: list[float] = []
+    for points in (51, 101, 201, 401):
+        vacuum_wl = np.linspace(250e-9, 1000e-9, points)
+        air_result = electron_ion_continuum_spectrum(
+            vacuum_to_air_wavelength(vacuum_wl),
+            wavelength_medium=WavelengthMedium.AIR,
+            **kwargs,
+        )
+        errors.append(abs(air_result.integrated_total_W_m2_sr - reference))
+
+    assert all(coarse / fine > 3.5 for coarse, fine in zip(errors, errors[1:], strict=False))
 
 
 def test_nist_parser_supports_ar_ii_species(tmp_path: Path) -> None:

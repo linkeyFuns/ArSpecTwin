@@ -421,6 +421,7 @@ def build_m1_joint_response_background(config_path: str | Path) -> BuiltM1JointR
             total_upper_column_density_m2=truth_first[1],
             gaussian_sigma_m=truth_first[2],
             lorentz_hwhm_m=0.0,
+            wavelength_medium=source.model.wavelength_medium,
         ).spectral_density_W_m2_sr_m
         for grid in grids
     ]
@@ -460,6 +461,7 @@ def build_m1_joint_response_background(config_path: str | Path) -> BuiltM1JointR
                     truth_model,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=truth_model.wavelength_medium,
                 ).expected_linear_counts
                 key = "coarse_expected_counts" if gi == 0 else "cpu_expected_counts"
                 arrays[key][ci] = expected
@@ -475,6 +477,7 @@ def build_m1_joint_response_background(config_path: str | Path) -> BuiltM1JointR
                     truth_model,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=truth_model.wavelength_medium,
                 ).expected_linear_counts
                 - dark
             )

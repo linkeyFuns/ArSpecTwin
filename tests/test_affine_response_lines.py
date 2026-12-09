@@ -37,6 +37,7 @@ def test_affine_response_line_backend_matches_general_cpu(tilt_fraction: float) 
     cpu = simulate_general_spectrometer(
         wavelength, density, model, rng=None,
         max_ilsf_truncated_mass_fraction=1e-6,
+        wavelength_medium=model.wavelength_medium,
     ).expected_linear_counts
     fast = AffineResponseGaussianLineOperator.from_model(
         model, [center]

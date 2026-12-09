@@ -320,6 +320,7 @@ def _cpu_probe_counts(
         total_upper_column_density_m2=float(n),
         gaussian_sigma_m=float(width),
         lorentz_hwhm_m=0,
+        wavelength_medium=model.wavelength_medium,
     ).spectral_density_W_m2_sr_m
     native = replace(response_tilt_model(model, float(r)), exposure_s=exposure_s)
     return simulate_general_spectrometer(
@@ -328,6 +329,7 @@ def _cpu_probe_counts(
         native,
         rng=None,
         max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+        wavelength_medium=native.wavelength_medium,
     ).expected_linear_counts
 
 

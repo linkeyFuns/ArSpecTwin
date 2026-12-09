@@ -260,10 +260,12 @@ def _cpu_expected_counts(
         total_upper_column_density_m2=float(physical[1]),
         gaussian_sigma_m=float(physical[2]),
         lorentz_hwhm_m=0.0,
+        wavelength_medium=model.wavelength_medium,
     )
     detector = simulate_general_spectrometer(
         intrinsic.wavelength_m, intrinsic.spectral_density_W_m2_sr_m,
         model, rng=None, cosmic_ray_probability=0.0,
+        wavelength_medium=model.wavelength_medium,
     )
     return np.asarray(detector.expected_linear_counts, dtype=np.float64)
 

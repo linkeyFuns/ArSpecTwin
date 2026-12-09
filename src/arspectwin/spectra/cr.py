@@ -45,14 +45,14 @@ def atomic_cr_spectrum(
     gaussian_sigma_m: ArrayLike | float,
     lorentz_hwhm_m: ArrayLike | float,
     photon_energy_convention: PhotonEnergyConvention | str = LEGACY_PHOTON_ENERGY_CONVENTION,
-    wavelength_medium: WavelengthMedium | str | None = None,
+    wavelength_medium: WavelengthMedium | str,
 ) -> AtomicCRSpectrum:
     """Convert level volume densities to an optically thin line-of-sight spectrum.
 
     ``photon_energy_convention`` defaults to the legacy ``h c / lambda`` of the tabulated
     centre; ``level_energy_difference`` uses the upper-minus-lower level energy.
-    ``wavelength_medium`` declares the grid and width coordinate. ``None`` preserves the
-    legacy tabulated-centre path; explicit air/vacuum requests convert line centres.
+    ``wavelength_medium`` is required and declares the grid and width coordinate; explicit
+    air/vacuum requests convert line centres from the transition's tabulated medium.
     """
 
     convention = PhotonEnergyConvention(photon_energy_convention)

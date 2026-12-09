@@ -58,7 +58,12 @@ def build_line_response_basis(
         if not np.isfinite(error) or error > request.max_relative_line_integral_error:
             raise ValueError(f"branch integral mismatch for {transition.transition_id}")
         rows.append(
-            simulate_general_spectrometer(wavelength, profile, unit_model).expected_linear_counts
+            simulate_general_spectrometer(
+                wavelength,
+                profile,
+                unit_model,
+                wavelength_medium=unit_model.wavelength_medium,
+            ).expected_linear_counts
         )
         errors.append(error)
     rates = np.stack(rows)

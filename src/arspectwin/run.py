@@ -13,6 +13,7 @@ import zipfile
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
 from typing import Any, Literal
 
 import numpy as np
@@ -30,9 +31,9 @@ from arspectwin.instrument.acquisition import (
 from arspectwin.instrument.general import GeneralSpectrometerModel
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.spectra.contract_v2 import (
-    SpectralConservationAudit,
     SpectralGridDeclaration,
     SpectrumV2,
+    spectrum_v2,
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.forward import forward_spectrum
@@ -202,23 +203,18 @@ def _build_spectrum(config: SyntheticRunConfig) -> SpectrumV2:
     wavelength = np.linspace(config.wavelength_min_m, config.wavelength_max_m, config.sample_count)
     density = np.exp(-0.5 * ((wavelength - config.line_center_m) / config.line_sigma_m) ** 2)
     density /= config.line_sigma_m * np.sqrt(2.0 * np.pi)
-    return SpectrumV2(
+    source = SimpleNamespace(
         wavelength_m=wavelength,
-        spectral_density=density,
-        density_coordinate=wavelength.copy(),
+        spectral_density_W_m2_sr_m=density,
+        wavelength_medium=WavelengthMedium.VACUUM,
+        photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
+    )
+    return spectrum_v2(
+        source,
         grid=SpectralGridDeclaration(
             wavelength_medium=WavelengthMedium.VACUUM,
             photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
             spectral_density_unit=SpectralDensityUnit.PER_METRE,
-        ),
-        source_wavelength_medium=WavelengthMedium.VACUUM,
-        conservation=SpectralConservationAudit(
-            source_integral=float(np.trapezoid(density, wavelength)),
-            target_integral=float(np.trapezoid(density, wavelength)),
-            integral_relative_error=0.0,
-            roundtrip_max_relative_error=0.0,
-            relative_tolerance=0.0,
-            conserved=True,
         ),
     )
 

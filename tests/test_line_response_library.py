@@ -39,7 +39,9 @@ def test_two_lines_match_full_numerical_forward_and_dark_added_once():
         np.zeros(2),
     )
     model = replace(request.instrument.to_model(), exposure_s=0.7, dark_rate_counts_s=0.2)
-    full = simulate_general_spectrometer(x, source, model).expected_linear_counts
+    full = simulate_general_spectrometer(
+        x, source, model, wavelength_medium=model.wavelength_medium
+    ).expected_linear_counts
     np.testing.assert_allclose(rates[0] * 0.7 + 0.14, full, rtol=1e-12)
     assert np.all(rates[1] == 0)
     assert basis.transition_ids == (first.transition_id, "second")

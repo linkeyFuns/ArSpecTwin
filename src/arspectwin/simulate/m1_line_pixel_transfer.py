@@ -124,6 +124,7 @@ def build_m1_line_pixel_transfer(
             rng=None,
             cosmic_ray_probability=0.0,
             max_ilsf_truncated_mass_fraction=config.max_ilsf_truncated_mass_fraction,
+            wavelength_medium=model.wavelength_medium,
         )
         columns.append(observation.expected_linear_counts)
     response = np.column_stack(columns)

@@ -48,7 +48,9 @@ def test_resolved_synthetic_gaussian_peak_changes_but_total_is_conserved():
     for sigma in [1.5e-11, 2e-11, 3e-11]:
         # Normalized synthetic source, not a transition or calibration datum.
         density = np.exp(-0.5 * ((grid - 651e-9) / sigma) ** 2) / (sigma * np.sqrt(2 * np.pi))
-        counts = simulate_general_spectrometer(grid, density, model).expected_linear_counts
+        counts = simulate_general_spectrometer(
+            grid, density, model, wavelength_medium=model.wavelength_medium
+        ).expected_linear_counts
         rows.append(
             widths.native_line_metrics(
                 model.pixel_centers_m,

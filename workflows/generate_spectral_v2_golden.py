@@ -113,6 +113,7 @@ def build_legacy() -> AtomicM1Spectrum:
         excitation_temperature_eV=CONFIG["excitation_temperature_eV"],
         gaussian_sigma_m=CONFIG["gaussian_sigma_m"],
         lorentz_hwhm_m=CONFIG["lorentz_hwhm_m"],
+        wavelength_medium=WavelengthMedium.AIR,
     )
 
 

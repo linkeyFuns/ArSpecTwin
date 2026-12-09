@@ -1,4 +1,4 @@
-"""Analytic checks for vacuum spectral-coordinate conversions."""
+"""Analytic checks for wavelength-medium and spectral-coordinate conversions."""
 
 import numpy as np
 import pytest
@@ -21,10 +21,18 @@ def test_round_trip_between_all_units_preserves_density() -> None:
     units = list(SpectralDensityUnit)
     for source in units:
         axis, values = convert_spectral_density(
-            wavelength, density, source=SpectralDensityUnit.PER_METRE, target=source
+            wavelength,
+            density,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source=SpectralDensityUnit.PER_METRE,
+            target=source,
         )
         back_axis, back_values = convert_spectral_density(
-            wavelength, values, source=source, target=SpectralDensityUnit.PER_METRE
+            wavelength,
+            values,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source=source,
+            target=SpectralDensityUnit.PER_METRE,
         )
         np.testing.assert_allclose(back_axis, wavelength, rtol=0, atol=0)
         np.testing.assert_allclose(back_values, density, rtol=1e-15, atol=0)
@@ -37,7 +45,11 @@ def test_constant_wavelength_density_conserves_integral_in_every_coordinate() ->
     expected = 3.0 * (wavelength[-1] - wavelength[0])
     for unit in SpectralDensityUnit:
         axis, values = convert_spectral_density(
-            wavelength, density, source=SpectralDensityUnit.PER_METRE, target=unit
+            wavelength,
+            density,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source=SpectralDensityUnit.PER_METRE,
+            target=unit,
         )
         assert integrate_spectral_density(axis, values) == pytest.approx(expected, rel=2e-9)
 
@@ -48,12 +60,14 @@ def test_unit_factors_match_the_declared_densities() -> None:
     _, per_nm = convert_spectral_density(
         wavelength,
         density,
+        wavelength_medium=WavelengthMedium.VACUUM,
         source=SpectralDensityUnit.PER_METRE,
         target=SpectralDensityUnit.PER_NANOMETRE,
     )
     _, per_cm = convert_spectral_density(
         wavelength,
         density,
+        wavelength_medium=WavelengthMedium.VACUUM,
         source=SpectralDensityUnit.PER_METRE_WAVENUMBER,
         target=SpectralDensityUnit.PER_CENTIMETRE_WAVENUMBER,
     )
@@ -66,6 +80,7 @@ def test_frequency_axis_descends_when_wavelength_ascends() -> None:
     axis, _ = convert_spectral_density(
         wavelength,
         np.ones_like(wavelength),
+        wavelength_medium=WavelengthMedium.VACUUM,
         source=SpectralDensityUnit.PER_METRE,
         target=SpectralDensityUnit.PER_HERTZ,
     )
@@ -87,6 +102,7 @@ def test_single_sample_uses_the_analytic_frequency_factor() -> None:
     axis, values = convert_spectral_density(
         wavelength,
         np.array([2.0]),
+        wavelength_medium=WavelengthMedium.VACUUM,
         source=SpectralDensityUnit.PER_METRE,
         target=SpectralDensityUnit.PER_HERTZ,
     )
@@ -130,18 +146,56 @@ def test_invalid_inputs_are_rejected() -> None:
     good = np.linspace(400e-9, 500e-9, 4)
     with pytest.raises(ValueError, match="positive"):
         convert_spectral_density(
-            [0.0, 1.0], [1.0, 1.0], source=SpectralDensityUnit.PER_METRE,
+            [0.0, 1.0], [1.0, 1.0], wavelength_medium=WavelengthMedium.VACUUM,
+            source=SpectralDensityUnit.PER_METRE,
             target=SpectralDensityUnit.PER_HERTZ,
         )
     with pytest.raises(ValueError, match="finite"):
         convert_spectral_density(
             good, np.array([1.0, np.nan, 1.0, 1.0]),
+            wavelength_medium=WavelengthMedium.VACUUM,
             source=SpectralDensityUnit.PER_METRE, target=SpectralDensityUnit.PER_HERTZ,
         )
     with pytest.raises(ValueError, match="one-dimensional"):
         convert_spectral_density(
-            good, np.ones((4, 1)), source=SpectralDensityUnit.PER_METRE,
+            good, np.ones((4, 1)), wavelength_medium=WavelengthMedium.VACUUM,
+            source=SpectralDensityUnit.PER_METRE,
             target=SpectralDensityUnit.PER_HERTZ,
         )
     with pytest.raises(ValueError, match="one-dimensional"):
         integrate_spectral_density(np.ones((2, 2)), np.ones((2, 2)))
+
+
+def test_air_density_conversion_requires_wavelength_coordinates() -> None:
+    wavelength_air = np.array([500e-9, 600e-9])
+    density = np.ones_like(wavelength_air)
+    axis, per_nm = convert_spectral_density(
+        wavelength_air,
+        density,
+        wavelength_medium=WavelengthMedium.AIR,
+        source=SpectralDensityUnit.PER_METRE,
+        target=SpectralDensityUnit.PER_NANOMETRE,
+    )
+    np.testing.assert_array_equal(axis, wavelength_air * 1e9)
+    np.testing.assert_array_equal(per_nm, density * 1e-9)
+
+    for source_unit, target_unit in (
+        (SpectralDensityUnit.PER_METRE, SpectralDensityUnit.PER_HERTZ),
+        (SpectralDensityUnit.PER_HERTZ, SpectralDensityUnit.PER_METRE),
+    ):
+        with pytest.raises(ValueError, match="require vacuum"):
+            convert_spectral_density(
+                wavelength_air,
+                density,
+                wavelength_medium=WavelengthMedium.AIR,
+                source=source_unit,
+                target=target_unit,
+            )
+
+
+def test_spectral_density_conversion_requires_medium_declaration() -> None:
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        convert_spectral_density(
+            [500e-9], [1.0], source=SpectralDensityUnit.PER_METRE,
+            target=SpectralDensityUnit.PER_NANOMETRE,
+        )  # type: ignore[call-arg]

@@ -72,6 +72,7 @@ def test_atomic_cr_spectrum_uses_volume_population_and_line_of_sight() -> None:
         line_of_sight_m=0.1,
         gaussian_sigma_m=0.02e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     expected = 2e10 * 0.1 * 2.0 * h * c / (4.0 * np.pi * 1000e-9)
     assert result.integrated_line_radiance_W_m2_sr[0] == pytest.approx(expected)
@@ -89,6 +90,21 @@ def test_atomic_cr_spectrum_rejects_missing_upper_population() -> None:
             snapshot.transitions,
             np.linspace(998e-9, 1002e-9, 1001),
             population_by_level_m3={"4s": 1.0},
+            line_of_sight_m=0.1,
+            gaussian_sigma_m=0.02e-9,
+            lorentz_hwhm_m=0.0,
+            wavelength_medium=WavelengthMedium.AIR,
+        )
+
+
+def test_atomic_cr_spectrum_requires_explicit_wavelength_medium() -> None:
+    snapshot = _snapshot()
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        atomic_cr_spectrum(
+            snapshot,
+            snapshot.transitions,
+            np.linspace(998e-9, 1002e-9, 1001),
+            population_by_level_m3={"4s": 3e10, "4p": 2e10},
             line_of_sight_m=0.1,
             gaussian_sigma_m=0.02e-9,
             lorentz_hwhm_m=0.0,

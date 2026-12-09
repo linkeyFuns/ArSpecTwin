@@ -943,6 +943,7 @@ class M2SimulatorService:
                 line_of_sight_m=request.line_of_sight_m,
                 gaussian_sigma_m=request.intrinsic_gaussian_sigma_pm * 1e-12,
                 lorentz_hwhm_m=request.intrinsic_lorentz_hwhm_pm * 1e-12,
+                wavelength_medium=instrument_cfg.wavelength_medium,
             )
             instrument_model = instrument_cfg.to_model()
             detector = simulate_general_spectrometer(
@@ -952,6 +953,7 @@ class M2SimulatorService:
                 rng=None,
                 cosmic_ray_probability=0.0,
                 max_ilsf_truncated_mass_fraction=1.0e-3,
+                wavelength_medium=instrument_model.wavelength_medium,
             )
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error

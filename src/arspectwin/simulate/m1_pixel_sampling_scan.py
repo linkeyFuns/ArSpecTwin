@@ -337,9 +337,16 @@ def run(directory: str | Path) -> Path:
                     if state["CPU_propagations"] > spec["budget"]["CPU_propagations_upper_bound"]:
                         raise ValueError("CPU propagation budget exhausted")
                     density = intrinsic_spectrum(grid, centers, radiance, intrinsic, np.zeros(12))
-                    cpu = simulate_general_spectrometer(grid, density, model, rng=None,
+                    cpu = simulate_general_spectrometer(
+                        grid,
+                        density,
+                        model,
+                        rng=None,
                         max_ilsf_truncated_mass_fraction=spec["context"][
-                            "max_ilsf_truncated_mass_fraction"]).expected_linear_counts
+                            "max_ilsf_truncated_mass_fraction"
+                        ],
+                        wavelength_medium=model.wavelength_medium,
+                    ).expected_linear_counts
                     origin = "new_within_tolerance"
                 arrays[prefix + "CPU_counts"] = cpu
                 l2, maximum = compare_line_signals(cpu, counts)

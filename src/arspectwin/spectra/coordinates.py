@@ -1,7 +1,7 @@
-"""Vacuum spectral-coordinate and spectral-density conversions.
+"""Wavelength-medium and spectral-density coordinate conversions.
 
-Only vacuum coordinates are handled here: ``lambda = c / nu``. Standard-air
-wavelengths require a refractive-index model and must not use these factors.
+Frequency and wavenumber density coordinates use vacuum ``lambda = c / nu``. Standard-air
+wavelengths use the explicit dispersion conversion and Jacobian instead.
 """
 
 from __future__ import annotations
@@ -139,17 +139,29 @@ def convert_spectral_density(
     wavelength_m: ArrayLike,
     density: ArrayLike,
     *,
-    source: SpectralDensityUnit,
-    target: SpectralDensityUnit,
+    wavelength_medium: WavelengthMedium | str,
+    source: SpectralDensityUnit | str,
+    target: SpectralDensityUnit | str,
 ) -> tuple[FloatArray, FloatArray]:
     """Return the target coordinate and density, preserving input order.
 
-    Only vacuum spectral densities are accepted. Air wavelengths cannot be identified
-    from numeric values alone: convert them with ``air_to_vacuum_wavelength`` first.
+    The wavelength medium is required because frequency and wavenumber coordinates use
+    vacuum wavelength. For air data, convert to vacuum with its density Jacobian first.
     """
+    medium = WavelengthMedium(wavelength_medium)
+    source_unit = SpectralDensityUnit(source)
+    target_unit = SpectralDensityUnit(target)
+    wavelength_only_units = {
+        SpectralDensityUnit.PER_METRE,
+        SpectralDensityUnit.PER_NANOMETRE,
+    }
+    if medium is WavelengthMedium.AIR and (
+        source_unit not in wavelength_only_units or target_unit not in wavelength_only_units
+    ):
+        raise ValueError("frequency and wavenumber density coordinates require vacuum wavelengths")
     wavelength, values = _validated(wavelength_m, density)
-    converted = values * (_jacobian(wavelength, target) / _jacobian(wavelength, source))
-    return _coordinate(wavelength, target), converted
+    converted = values * (_jacobian(wavelength, target_unit) / _jacobian(wavelength, source_unit))
+    return _coordinate(wavelength, target_unit), converted
 
 
 def integrate_spectral_density(coordinate: ArrayLike, density: ArrayLike) -> float:

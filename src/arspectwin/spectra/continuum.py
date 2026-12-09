@@ -25,6 +25,9 @@ from scipy.constants import e as elementary_charge
 from scipy.constants import epsilon_0, h, m_e
 from scipy.constants import k as boltzmann_k
 
+from arspectwin.schemas import WavelengthMedium
+from arspectwin.spectra.coordinates import convert_wavelength_medium, wavelength_medium_jacobian
+
 FloatArray = NDArray[np.float64]
 
 # SI prefactor for per-steradian per-metre continuum emissivity:
@@ -49,12 +52,14 @@ class ContinuumSpectrum:
     integrated_free_free_W_m2_sr: float
     integrated_free_bound_W_m2_sr: float
     integrated_total_W_m2_sr: float
+    wavelength_medium: WavelengthMedium
     simulation_assumption_only: bool = True
 
 
 def electron_ion_continuum_spectrum(
     wavelength_m: ArrayLike,
     *,
+    wavelength_medium: WavelengthMedium | str,
     electron_density_m3: float,
     ion_density_m3: float,
     electron_temperature_eV: float,
@@ -65,7 +70,7 @@ def electron_ion_continuum_spectrum(
     include_free_free: bool = True,
     include_free_bound: bool = True,
 ) -> ContinuumSpectrum:
-    """Evaluate thin-limit electron-ion free-free and free-bound continuum spectral radiance."""
+    """Evaluate thin-limit continuum on the declared wavelength-medium coordinate."""
 
     wl = np.asarray(wavelength_m, dtype=np.float64)
     if wl.ndim != 1 or wl.size < 2 or not np.all(np.isfinite(wl)) or np.any(wl <= 0.0):
@@ -87,9 +92,21 @@ def electron_ion_continuum_spectrum(
     if not math.isfinite(biberman_xi_fb) or biberman_xi_fb < 0.0:
         raise ValueError("biberman_xi_fb must be finite and non-negative")
 
+    medium = WavelengthMedium(wavelength_medium)
+    if medium is WavelengthMedium.AIR:
+        formula_wl = convert_wavelength_medium(
+            wl, source=WavelengthMedium.AIR, target=WavelengthMedium.VACUUM
+        )
+        density_jacobian = wavelength_medium_jacobian(
+            formula_wl, source=WavelengthMedium.VACUUM, target=WavelengthMedium.AIR
+        )
+    else:
+        formula_wl = wl
+        density_jacobian = np.ones_like(wl)
+
     te_k = electron_temperature_eV * EV_TO_KELVIN
     # Dimensionless photon energy x = h*c / (lambda * k_B * T_e)
-    x = (float(h) * float(speed_of_light)) / (wl * float(boltzmann_k) * te_k)
+    x = (float(h) * float(speed_of_light)) / (formula_wl * float(boltzmann_k) * te_k)
     exp_neg_x = np.exp(-np.clip(x, 0.0, 700.0))
     one_minus_exp = -np.expm1(-np.clip(x, 0.0, 700.0))
 
@@ -99,16 +116,16 @@ def electron_ion_continuum_spectrum(
         * electron_density_m3
         * ion_density_m3
         * line_of_sight_m
-        / (wl * wl * math.sqrt(te_k))
+        / (formula_wl * formula_wl * math.sqrt(te_k))
     )
 
     ff = (
-        np.asarray(base * gaunt_ff * exp_neg_x, dtype=np.float64)
+        np.asarray(base * gaunt_ff * exp_neg_x * density_jacobian, dtype=np.float64)
         if include_free_free
         else np.zeros_like(wl)
     )
     fb = (
-        np.asarray(base * biberman_xi_fb * one_minus_exp, dtype=np.float64)
+        np.asarray(base * biberman_xi_fb * one_minus_exp * density_jacobian, dtype=np.float64)
         if include_free_bound
         else np.zeros_like(wl)
     )
@@ -122,4 +139,5 @@ def electron_ion_continuum_spectrum(
         integrated_free_free_W_m2_sr=float(np.trapezoid(ff, wl)),
         integrated_free_bound_W_m2_sr=float(np.trapezoid(fb, wl)),
         integrated_total_W_m2_sr=float(np.trapezoid(total, wl)),
+        wavelength_medium=medium,
     )

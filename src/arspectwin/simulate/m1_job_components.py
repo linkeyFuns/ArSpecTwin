@@ -84,6 +84,7 @@ def propagate_source(
         rng=None,
         cosmic_ray_probability=0.0,
         max_ilsf_truncated_mass_fraction=max_ilsf_truncated_mass_fraction,
+        wavelength_medium=current.wavelength_medium,
     ).expected_linear_counts
 
 
@@ -294,6 +295,7 @@ def build_job_components(job: Path) -> tuple[dict[str, Any], dict[str, np.ndarra
                     total_upper_column_density_m2=physical_SI[1],
                     gaussian_sigma_m=physical_SI[2],
                     lorentz_hwhm_m=0.0,
+                    wavelength_medium=model.wavelength_medium,
                 ).spectral_density_W_m2_sr_m
                 line_pair.append(
                     propagate_source(
