@@ -2109,3 +2109,24 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**：名义损失与精确能隙的裁决、近阈值截面的适用性仍未通过人工物理审议；未计算逆截面、逆速率、CR 或光谱。
 6. **下一步建议**：保持逆率实现暂停；需要来源方给出可逆能量差定义，或取得适用于阈值区间的高精度原始数据并完成物理审查。
 来源：[Pitchford 等，LXCat 平台综述（2017），第 4.16 节](https://doi.org/10.1002/ppap.201600098)。
+
+## 2026-12-09 EEDF 逆碰撞截面与速率积分第 1–2 阶段实现（双口径显式参数化）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_reverse.py`：实现 `klein_rosseland_cross_section`、`reverse_rate_from_eedf`、`parse_energy_gap_convention` 及 `EEDFReverseCrossSection`、`ElectronReverseRateAverage`。
+   - 新增 `tests/test_eedf_reverse_rates.py`：覆盖三类通道点值公式、显式 `energy_gap_convention` 必填及边界拒绝、独立 $u=\sqrt{E}$ 高密梯形积分对账、Maxwellian 极限（精确与偏移阈值）详细平衡对账、非 Maxwellian 分布与 Maxwellian 详细平衡差异。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 依用户批准采用显式双口径参数化（`"atomic_gap"` 或 `"nominal_threshold"`，无默认值），不平移、不外推原始截面表；保留 `formula_version="klein_rosseland_v1"`、`source_cross_section_sha256`、`review_status="unreviewed"` 与 `simulation_assumption_only=True`。
+   - 速率积分采用 $u=\sqrt{E}$ 变量代换与 4 点 Gauss–Legendre 分段求积，精确消去 $1/E$ 阈值奇异性并覆盖未覆盖高能尾部拒绝。
+3. **执行的命令与真实结果**
+   - `pytest -o addopts= --basetemp=D:\Dev\Projects\pytest-tmp-arspectwin-reverse tests/test_eedf_reverse_rates.py tests/test_electron_rate_average.py -q`：`35 passed in 1.20s`。
+   - `ruff check src/arspectwin/kinetics/eedf_reverse.py tests/test_eedf_reverse_rates.py`：`All checks passed!`。
+   - `mypy src/arspectwin/kinetics/eedf_reverse.py`：`Success: no issues found in 1 source file`。
+   - `docs/textbook/verify_textbook.py` 与 `git diff --check`：见提交前检查。未运行全库 pytest 与 CR 网络装配（第 3 阶段）。
+4. **对科学计算的影响**
+   - 新增纯函数路径，未修改既有 `maxwellian_deexcitation_coefficient`、麦克斯韦网络或默认物理路径；全部输出标为 `unreviewed` / `simulation_assumption_only`。
+5. **已知问题与未运行项**
+   - 第 3 阶段（显式正逆 15 态 CR 网络装配）与第 4 阶段（工作台接入）尚未实现；本机若缺少 `data/raw/` 公开源文件，仍需挂接合法公开数据集或夹具进行全通道对账。
+6. **下一步建议**
+   - 进入第 3 阶段：在 `kinetics/` 新增显式接收 EEDF 正逆系数对的 15 态 CR 网络装配入口，检查列守恒、非负归一化与 Maxwellian 极限闭合。
