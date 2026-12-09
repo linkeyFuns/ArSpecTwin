@@ -1299,6 +1299,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 定向回归（`test_engineering_configuration` / `test_web_launcher` / `test_unified_run` / `test_forward_pipeline` / `test_spectral_contract_v2` / `test_scan_acquisition`）：`109 passed in 5.92s`。
    - CI 过滤验证（`tests/test_backend_m1_simulator.py -m "not local_processed_data"`）：`3 passed, 1 deselected in 2.69s`。
    - `git diff --check`：退出码 0。
+   - PowerShell here-string 经 .venv/Scripts/python.exe -B -X utf8 - 执行只读审计：退出码 0，写出 65,282 字节、54 行 JSON，12 个来源绑定；报告 SHA-256 为 sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c。git check-ignore -v 确认为 .gitignore:33:/reports/。
 4. **对科学计算的影响**
    - 无物理模型、单位、容差或哈希体系变化；所有计算均委托既有 `build_m1_simulation_preview`，并继续强制 `simulation_assumption_only=true` 与 `T_exc ≠ T_e` 声明；真实实验接口 `EXP-AR-v1.0.0` 未被触动。
 5. **已知问题与未运行项**
@@ -2025,3 +2026,133 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学计算影响**：无。仅同步主干文档/Markdown 校验和修正文档事实；未改公式、算法、数据或计算代码。
 5. **已知问题与未运行项**：GitHub 正式 review 列表为空；CI #34 在新 head 推送后取消，完整过滤套件结果由 #35 提供。逆过程阈值物理口径仍未获人工审议，逆率未实现。
 6. **下一步建议**：维持 PR 未合并，等待正式审查；按用户既有指示不擅自合并。逆过程继续停在来源/物理证据审查门。
+
+## 2026-12-08 下一科研构建准备：M2 广义 EEDF 逆过程门
+
+1. **实际修改的文件**
+   - 本准备分支仅追加 `tasks/plan.md` 与本记录；新分支 `feat/m2-eedf-reverse-rates` 从 EEDF 分支 `486e55c` 创建。父分支 PR #11 保持草稿且未合并。
+2. **已完成与待执行**
+   - 已形成逆截面/速率、Maxwellian 极限校验、显式 EEDF CR 网络三阶段计划。公式候选为 Klein–Rosseland 微观可逆关系，并记录 DOI、单位、统计权重与状态分辨适用条件。
+   - 当前待执行第一门是逐通道审计来源名义阈值和精确原子能隙；在该门通过前，不实现反向数值算法或网络装配。
+3. **实际检查与结果**
+   - 在 EEDF 父工作树只读调用 `M2SimulatorService._load_public_inputs()`，装载并核对清单来源哈希，确认通道数 14/34/6。
+   - 名义阈值与原子能隙最大绝对差：ground `0.001143870 eV`，stepwise `0.000497370 eV`，mixing `0.000521560 eV`。
+   - Ground 14/14 个来源阈值低于原子能隙，且截面在能隙处为正；stepwise 为 22/34 个阈值高于能隙、12 个能隙处截面为正；mixing 为 5/6 个阈值高于能隙、1 个能隙处截面为正。
+   - 这些是当前本地原始文件支持的模拟输入盘点，不是实测数据或新的速率计算。新准备分支没有本机 raw/report 文件；未在该分支运行测试。
+4. **对科学计算的影响**
+   - 无。本准备提交只增加计划和门槛，不修改 `src/arspectwin`、backend 运行代码、前端、公式或产物。
+5. **已知问题与未运行项**
+   - 来源阈值比精确能隙略高或略低，导致 Klein–Rosseland 逆截面低能端需确定一致的能量约定；不允许静默平移、外推或降低映射门槛。
+   - EEDF 分支在同步当前 `main` 后的 PR CI 正在运行；未合并父分支。新分支缺失本机忽略的原始数据/报告，后续复验需以本机合法来源挂载或恢复，不得提交数据文件。
+6. **下一步建议**
+   - 先完成 54 通道能隙/来源阈值敏感性审计；给出逐通道支撑范围、E→0 行为及 Maxwellian 极限的独立数值对账方法，再开始反向率代码。不得提前接入完整 CR 或反演。
+
+
+**收口复验（2026-12-08）**：EEDF 分支 GitHub Actions CI #29（head `486e55ce532615c56f4d11ddd22d6afe3c20bca1`）完成且 `success`：前端、Python 3.12 与 3.13 质量作业均通过，未过滤 `full` 作业按工作流配置跳过。PR #11 当前 Ready for review、open、`mergeable=true`、未合并；GitHub 正式 review 列表为空，独立只读审查结果记于 PR 描述。远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 相对 head 分支分叉 3/3。此前暂不合并指示仍有效。
+
+## 2026-12-08 EEDF PR 收尾状态与阈值来源语义审计
+
+1. **实际修改的文件**
+   - `tasks/plan.md`：修正 PR #11 状态并记录 LXCat 字段语义和 54 通道阈值/能隙审计结果。
+   - `tasks/todo.md`：追加本轮六项留痕与 54 通道审计结论。
+   - 忽略产物 `reports/m2_eedf_threshold_audit_20261208.json`：54 行逐通道结果；SHA-256 `sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c`。
+   - 忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 对候选的覆盖集合、45 个原始过程与来源哈希；34 个 stepwise + 6 个 mixing 受支持、5 个阈值区间不受支持、1 个导出缺项；SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`。
+2. **已实现与已验证**
+   - PR #11 已为 Ready for review、open、未合并；GitHub API 显示 `mergeable=true`。
+   - 当前远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 与 EEDF head `486e55ce532615c56f4d11ddd22d6afe3c20bca1` 分叉：head ahead 3、behind 3。CI #29 在 EEDF head 成功，未过滤 `full` job 按工作流配置跳过。
+   - 独立只读审查记录于 PR 描述（Critical/Important/Minor 均 0）；GitHub 正式 review 列表为空。
+   - 原始表在精确能隙处覆盖且插值为正：ground 14/14、stepwise 30/34、mixing 4/6；其余 6 个通道无能隙处数据，未外推。当前 EEDF 零起始约定在能隙处为正：14/14、12/34、1/6。21 个原始正值因零起始约定被置零；27 个正值按候选 Klein–Rosseland 关系产生 E→0 的 1/E 渐近项。
+   - 六个未覆盖通道均为 `threshold > gap` 且原始网格首点等于名义阈值；文件位于上述本机忽略产物，所有来源文件哈希与 12 项来源绑定已复核。
+   - 本地 NGFSRDW 日期化导出 COMMENT 指向 Gangwar 等（2012）RDW 数据。按 SHA-256 绑定的 `20261203` 文件比对实际映射的 40 个通道：31 个 PARAM 与论文表 I 三位小数能级差一致，9 个相差 0.001 eV（stepwise 25/34、mixing 6/6 一致）。40 对候选中 34 对映射且阈值区间受支持；5 个来源过程首采样点高于阈值 0.001 eV，按代码规则过滤，另 1s3→2p9 在导出中缺失。该结果与既有 34/40 覆盖一致；40/40 个 stepwise/mixing 已映射通道统计权重均与论文表 I 一致，Paschen/J/壳层标签一一对应。论文能级表只支持来源报告精度解释，不能验证未舍入阈值或近阈值截面。来源 [论文 DOI](https://doi.org/10.1063/1.3693043)。
+3. **执行的命令与真实结果**
+   - `git status --short --branch`：位于 `feat/m2-eedf-reverse-rates`；仅 `tasks/plan.md`、`tasks/todo.md` 为修改。
+   - `git diff --check`：退出码 0。
+   - GitHub PR 状态、PR reviews、workflow runs 与 `main...feat/m2-eedf-rates` 对比分别读得 Ready/open/未合并、无正式 review、CI #29 success、分叉 3/3。
+   - PowerShell 调用项目 `.venv` Python 对本地日期化 NGFSRDW 导出和论文表 I 做只读逐通道比对：以审计报告绑定的 7 个 `20261203` 原始文件按哈希复核；40 个已映射通道中 31 个精确匹配、9 个相差 0.001 eV；5 个 stepwise 过程首采样点比阈值高 0.001 eV，按代码规则过滤；第六个缺口 1s3→2p9 不在导出中；未计算速率。
+   - 生成忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 个候选、45 个来源过程，状态数 40/5/1；7 个原始文件哈希匹配 threshold audit 绑定；文件 28,118 字节、SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`，`git check-ignore -v` 确认为 `/reports/` 忽略。
+   - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：退出码 0，23 份核心 Markdown、18 个实验元数据通过，未执行实验；本轮未运行 pytest、Ruff 或 mypy。
+4. **对科学计算的影响**
+   - 来源格式与论文能级表已做只读对照；结果支持 PARAM 采用来源能级差且报告到约 0.001 eV，但未验证未舍入阈值或近阈值物理。未改动运行时代码、截面数据、物理公式、容差或数值算法；未生成逆截面或新速率。
+5. **已知问题与未运行项**
+   - PR #11 仍未合并；此前“暂不合并”约束仍在，等待用户是否授权同步/合并。
+   - EEDF PR 分支落后当前 `main` 三个提交，虽当前 GitHub 报告可合并，仍需在集成前复核同步后的 CI。
+   - NGFSRDW 与 mixing 清单仍为 `threshold_model_physically_validated: false`；尚无人工物理审查。本轮未计算逆截面/速率或 CR；零起始约定的 E→0 项仍需审查。
+6. **下一步建议**
+   - 在用户授权集成后同步 EEDF 分支至当前 `main` 并重跑 PR CI；未获授权前保留 Ready for review 状态。
+   - 阈值数据与元数据审计已完成，首门状态更新为“物理判定待审议”；保持反向率实现暂停。待人工审查确认采用 NGFSRDW 名义损失或本地精确能隙作为可逆能量差，并量化影响；若无法验证未舍入阈值/近阈值截面则保留缺口，不平移或外推。
+
+## 2026-12-08 EEDF 逆过程来源文献交叉核对
+
+1. **实际修改的文件**：`tasks/plan.md`（增加来源语义与解析敏感性说明）；`tasks/todo.md`（记录本轮六项收尾）。未改运行时代码、公式、原始数据或清单。
+2. **已实现的功能**：完成只读文献语义交叉核对；物理阈值判定未完成，逆过程实现保持暂停。
+3. **命令与验证**：追加后执行 `git diff --check` 与 `docs/textbook/verify_textbook.py`；文档校验通过：23 份核心 Markdown、18 个实验元数据，0 个断链、0 个缺失仓库锚点，未执行实验；git diff --check 退出码 0。未运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无代码/数据影响。0.2 eV 下指数因子变化 0.574%、0.249%、0.261% 仅为解析敏感性诊断，不代表速率误差或上界。
+5. **已知问题与未运行项**：公开来源只能确认阈值字段为名义能量损失及论文报告精度，不能决定未舍入阈值或近阈值截面物理；未计算逆截面、速率或 CR。EEDF 正向 PR #11 当前 head 为 `d61a6ff`，已同步当前 main；CI #35 success，CI #36（任务日志更新）success，前端、Python 3.12、Python 3.13 质量作业均通过，`full` 按配置 skipped；PR Ready for review、未合并，GitHub 正式 review 列表为空。
+6. **下一步建议**：EEDF 正向 PR 保持未合并，后续文档增量需补独立审查；由来源/物理审查确认可逆能量差定义，或取得更高精度的来源能级/截面证据；审议闭合前不平移、不外推、不实现逆率。
+
+## 2026-12-08 EEDF 逆过程原始论文阈值范围补充
+
+1. **实际修改的文件**：仅追加 tasks/plan.md 与 tasks/todo.md；保留此前两文件已有未提交修改。
+2. **已实现与已验证**：依据 Gangwar 等（2012）论文补记其激发积分阈值、Maxwellian 详细平衡去激发语境、作者对阈值范围补算的说明，以及 1s2/1s4→2p 高能拟合只适用于 ≥50 eV 的范围限制。该证据没有关闭未舍入能隙/近阈值物理审议门。
+3. **执行命令与结果**：反向工作树没有本地 .venv，使用主工作树解释器执行反向分支脚本：.venv/Scripts/python.exe -B -X utf8 C:/Users/15418/.codex/worktrees/m2-eedf-reverse/ArSpecTwin/docs/textbook/verify_textbook.py，退出码 0（23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失仓库锚点，未执行实验）；反向 worktree 的 git diff --check 退出码 0。论文原文交叉核对见 DOI 10.1063/1.3693043。
+4. **科学计算影响**：无代码、数据、公式、数值算法或来源清单变化；未计算逆截面、逆速率或 CR。
+5. **已知问题与未运行项**：论文近阈值信息仍不足以判断来源 PARAM 与本地精确原子能隙应如何作为非 Maxwellian 微观可逆能量差；人工物理审议未完成。
+6. **下一步建议**：先完成文档检查；继续保持逆率实现暂停，待人工确认能量差口径或取得更高精度原始阈值/近阈值数据后再进入数值实现。
+
+
+## 2026-12-08 NGFSRDW 近阈值适用性文献补充
+
+1. **实际修改的文件**：tasks/plan.md、tasks/todo.md，仅追加证据边界与本轮留痕。
+2. **已实现与已验证**：核对 LXCat 平台综述第 4.16 节，原文说明 NGFSRDW 截面总体合理准确，但阈值附近除外；这加强了近阈值形状不可直接视为已验证的结论。
+3. **执行命令与结果**：reverse 工作树 `git diff --check` 退出码 0；使用主工作树解释器执行 `docs/textbook/verify_textbook.py`，通过：23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失锚点，未执行实验。未运行 pytest、Ruff 或 mypy。
+4. **科学计算影响**：没有改代码、数据、公式、清单或数值结果；不据该综述推定能隙口径、阈值修正或逆截面。
+5. **已知问题与未运行项**：名义损失与精确能隙的裁决、近阈值截面的适用性仍未通过人工物理审议；未计算逆截面、逆速率、CR 或光谱。
+6. **下一步建议**：保持逆率实现暂停；需要来源方给出可逆能量差定义，或取得适用于阈值区间的高精度原始数据并完成物理审查。
+来源：[Pitchford 等，LXCat 平台综述（2017），第 4.16 节](https://doi.org/10.1002/ppap.201600098)。
+
+## 2026-12-09 EEDF 逆碰撞截面与速率积分第 1–2 阶段实现（双口径显式参数化）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_reverse.py`：实现 `klein_rosseland_cross_section`、`reverse_rate_from_eedf`、`parse_energy_gap_convention` 及 `EEDFReverseCrossSection`、`ElectronReverseRateAverage`。
+   - 新增 `tests/test_eedf_reverse_rates.py`：覆盖三类通道点值公式、显式 `energy_gap_convention` 必填及边界拒绝、独立 $u=\sqrt{E}$ 高密梯形积分对账、Maxwellian 极限（精确与偏移阈值）详细平衡对账、非 Maxwellian 分布与 Maxwellian 详细平衡差异。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 依用户批准采用显式双口径参数化（`"atomic_gap"` 或 `"nominal_threshold"`，无默认值），不平移、不外推原始截面表；保留 `formula_version="klein_rosseland_v1"`、`source_cross_section_sha256`、`review_status="unreviewed"` 与 `simulation_assumption_only=True`。
+   - 速率积分采用 $u=\sqrt{E}$ 变量代换与 4 点 Gauss–Legendre 分段求积，精确消去 $1/E$ 阈值奇异性并覆盖未覆盖高能尾部拒绝。
+3. **执行的命令与真实结果**
+   - `pytest -o addopts= --basetemp=D:\Dev\Projects\pytest-tmp-arspectwin-reverse tests/test_eedf_reverse_rates.py tests/test_electron_rate_average.py -q`：`35 passed in 1.20s`。
+   - `ruff check src/arspectwin/kinetics/eedf_reverse.py tests/test_eedf_reverse_rates.py`：`All checks passed!`。
+   - `mypy src/arspectwin/kinetics/eedf_reverse.py`：`Success: no issues found in 1 source file`。
+   - `docs/textbook/verify_textbook.py` 与 `git diff --check`：见提交前检查。未运行全库 pytest 与 CR 网络装配（第 3 阶段）。
+4. **对科学计算的影响**
+   - 新增纯函数路径，未修改既有 `maxwellian_deexcitation_coefficient`、麦克斯韦网络或默认物理路径；全部输出标为 `unreviewed` / `simulation_assumption_only`。
+5. **已知问题与未运行项**
+   - 第 3 阶段（显式正逆 15 态 CR 网络装配）与第 4 阶段（工作台接入）尚未实现；本机若缺少 `data/raw/` 公开源文件，仍需挂接合法公开数据集或夹具进行全通道对账。
+6. **下一步建议**
+   - 进入第 3 阶段：在 `kinetics/` 新增显式接收 EEDF 正逆系数对的 15 态 CR 网络装配入口，检查列守恒、非负归一化与 Maxwellian 极限闭合。
+
+## 2026-12-09 EEDF 正逆 CR 网络装配与工作台接入（第 3–4 阶段收尾）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_network.py`、`tests/test_eedf_network.py`：实现 `build_eedf_collision_pairs`、`assemble_eedf_cr_network` 与 `solve_eedf_cr_network`，构造 15 态 139 过程闭式 CR 矩阵并校验列守恒（`<= 1e-14`）、非负归一化（`<= 1e-10`）与稳态相对残差（`<= 1e-10`）。
+   - 修改 `src/arspectwin/kinetics/eedf_reverse.py`：`_resolve_process` 兼容不含基态的 14 激发态 `AtomicSnapshot`（回退至 `ar-i-ground` 储库）。
+   - 修改 `backend/m2_eedf_rates.py`、`backend/m2_simulator.py`、`backend/routers/m2_simulator.py`：新增 `POST /api/m2/simulator/eedf-cr` 端点、`M2EEDFCRRequest` / `M2EEDFCRResponse` 及 `solve_eedf_cr_channels` 服务。
+   - 修改 `frontend/src/components/M2EedfRates.tsx`：在保留前向速率诊断的基础上新增显式 `energy_gap_convention`（`atomic_gap` / `nominal_threshold`）与等离子体参数表单、正逆速率账本及 15 态布居只读展示。
+   - 修改 `tests/test_backend_m2_simulator.py`：新增 `eedf-cr` 缺参/缺源拒绝测试与公开库求解测试（`local_raw_data` 标记）。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 第 3 阶段（15 态 139 过程显式正逆 CR 网络）与第 4 阶段（后端 API + React 工作台只读接入）全部完成；全部结果保持 `review_status="unreviewed"`、`simulation_assumption_only=True`、`experimental_validation=False`。
+3. **执行的命令与真实结果**
+   - `ruff check .`：`All checks passed!`。
+   - `mypy src backend`：`Success: no issues found in 448 source files`。
+   - `pytest`（`test_eedf_reverse_rates.py`、`test_eedf_network.py`、`test_electron_rate_average.py`、`test_backend_m2_simulator.py`）：`47 passed, 6 skipped, 1 warning in 3.60s`（6 skipped 为 worktree 无本地 `data/raw` 的 `local_raw_data` 用例）。
+   - `pytest`（全部 `tests/test_backend_*.py` 19 个文件）：`81 passed, 10 skipped, 1 warning in 12.81s`。
+   - 前端 `npm run lint`（`oxlint`）：`0 warnings, 0 errors`（30 文件）；`npm run build`（`tsc -b && vite build`）：`42 modules` 构建成功（211ms）。
+   - `docs/textbook/verify_textbook.py`：`PASSED`（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）；`git diff --check` 退出码 0。
+4. **对科学计算的影响**
+   - 保留既有 Maxwellian 参考网络与温度节点入口不变；新增的 EEDF CR 网络在合成 15 态 139 过程与 Maxwellian 分布极限下与独立 Maxwellian 详细平衡参考解逐态一致（`rtol=1e-5`）。
+5. **已知问题与未运行项**
+   - 本 worktree 无 `data/raw/`，故 6 条 `local_raw_data` 用例（含 `test_eedf_cr_solves_15_state_139_process_on_public_sources`）在 worktree 内跳过；待合并至主仓或挂载 `data/raw/` 后复跑实数校验。
+   - 本分支尚未合并至 `main` 或推送远端。
+6. **下一步建议**
+   - 由用户决定是否将 `feat/m2-eedf-reverse-rates` 合并入 `main` 并在主仓（含本地 `data/raw/`）复跑 `arspectwin.verify` 与 `local_raw_data` 专项测试。
