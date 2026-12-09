@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from arspectwin import __version__
 from arspectwin.atomic import LoadedAtomicSnapshot, file_sha256, load_atomic_snapshot
+from arspectwin.atomic.io import normalize_sha256, parse_yaml_mapping, read_verified_bytes
 from arspectwin.atomic.lxcat import (
     LXCatCrossSectionProcess,
     MappedGroundExcitation,
@@ -72,6 +73,14 @@ from backend.m1_simulator import (
     build_instrument_config,
     discover_instrument_presets,
 )
+from backend.m2_eedf_rates import (
+    MAX_UNCOVERED_PROBABILITY,
+    M2EEDFDistributionSummary,
+    M2EEDFRateRequest,
+    M2EEDFRateRow,
+    diagnose_forward_rates,
+    summarize_distribution,
+)
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
 
 DEFAULT_M2_ATOMIC_SNAPSHOT = (
@@ -79,6 +88,7 @@ DEFAULT_M2_ATOMIC_SNAPSHOT = (
 )
 DEFAULT_NIST_RAW = PROJECT_ROOT / "data" / "raw" / "nist_asd_ArI_nist_export_20260911.txt"
 DEFAULT_PUECH_RAW = PROJECT_ROOT / "data" / "raw" / "lxcat_puech_ar_complete_20260911.txt"
+PUECH_MANIFEST = PROJECT_ROOT / "data" / "manifests" / "lxcat_puech_ar_complete_20260911.yaml"
 DEFAULT_STEPWISE_MANIFEST = (
     PROJECT_ROOT / "data" / "manifests" / "ar_i_ngfsrdw_stage157_v0.2.0.yaml"
 )
@@ -103,6 +113,18 @@ class M2SourceBindingSummary(BaseModel):
     role: str
     path: str
     sha256: str
+
+
+class M2EEDFRateResponse(BaseModel):
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+    reverse_rate_status: Literal["not_computed"] = "not_computed"
+    excited_onset_policy: Literal["zero_onset"] = "zero_onset"
+    max_uncovered_probability: float = MAX_UNCOVERED_PROBABILITY
+    atomic_snapshot_id: str
+    distribution: M2EEDFDistributionSummary
+    source_bindings: list[M2SourceBindingSummary]
+    rows: list[M2EEDFRateRow]
 
 
 class M2DefaultConditions(BaseModel):
@@ -317,9 +339,13 @@ class _LoadedM2PublicInputs:
     source_bindings: tuple[M2SourceBindingSummary, ...]
 
 
-def _parse_manifest_files(manifest_path: Path, root: Path) -> list[tuple[Path, str, int]]:
-    payload: Any = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("files"), list):
+def _parse_manifest_files(
+    manifest_path: Path, root: Path, *, content: bytes | None = None
+) -> list[tuple[Path, str, int]]:
+    payload = parse_yaml_mapping(
+        manifest_path.read_bytes() if content is None else content, display_path(manifest_path)
+    )
+    if not isinstance(payload.get("files"), list):
         raise ValueError(f"invalid LXCat manifest structure: {display_path(manifest_path)}")
     entries: list[tuple[Path, str, int]] = []
     for record in payload["files"]:
@@ -541,14 +567,22 @@ class M2SimulatorService:
             raise SimulatorUnavailableError(
                 "missing required M2 public database files: " + ", ".join(missing)
             )
-        stepwise_entries = _parse_manifest_files(self._stepwise_manifest, self._project_root)
-        mixing_entries = _parse_manifest_files(self._mixing_manifest, self._project_root)
+        stepwise_bytes, stepwise_hash = read_verified_bytes(self._stepwise_manifest, None)
+        mixing_bytes, mixing_hash = read_verified_bytes(self._mixing_manifest, None)
+        puech_bytes, puech_hash = read_verified_bytes(self._puech_raw, None)
+        stepwise_entries = _parse_manifest_files(
+            self._stepwise_manifest, self._project_root, content=stepwise_bytes
+        )
+        mixing_entries = _parse_manifest_files(
+            self._mixing_manifest, self._project_root, content=mixing_bytes
+        )
+        atomic_hash = file_sha256(self._atomic_snapshot)
 
         bindings: list[M2SourceBindingSummary] = [
             M2SourceBindingSummary(
                 role="atomic_29line_snapshot",
                 path=display_path(self._atomic_snapshot),
-                sha256=file_sha256(self._atomic_snapshot),
+                sha256=atomic_hash,
             ),
             M2SourceBindingSummary(
                 role="nist_raw_resonance",
@@ -558,29 +592,31 @@ class M2SimulatorService:
             M2SourceBindingSummary(
                 role="lxcat_puech_ground",
                 path=display_path(self._puech_raw),
-                sha256=file_sha256(self._puech_raw),
+                sha256=puech_hash,
             ),
             M2SourceBindingSummary(
                 role="lxcat_ngfsrdw_stepwise_manifest",
                 path=display_path(self._stepwise_manifest),
-                sha256=file_sha256(self._stepwise_manifest),
+                sha256=stepwise_hash,
             ),
             M2SourceBindingSummary(
                 role="lxcat_ngfsrdw_mixing_manifest",
                 path=display_path(self._mixing_manifest),
-                sha256=file_sha256(self._mixing_manifest),
+                sha256=mixing_hash,
             ),
         ]
+        cross_sections: dict[Path, bytes] = {}
         for role, entries in (
             ("lxcat_ngfsrdw_stepwise_raw", stepwise_entries),
             ("lxcat_ngfsrdw_mixing_raw", mixing_entries),
         ):
             for raw_path, expected_sha, _ in entries:
-                actual_sha = file_sha256(raw_path)
+                content, actual_sha = read_verified_bytes(raw_path, None)
                 if actual_sha != expected_sha:
                     raise SimulatorUnavailableError(
                         f"SHA-256 mismatch for {display_path(raw_path)}: manifest binding failed"
                     )
+                cross_sections[raw_path] = content
                 bindings.append(
                     M2SourceBindingSummary(
                         role=role, path=display_path(raw_path), sha256=actual_sha
@@ -592,7 +628,7 @@ class M2SimulatorService:
             if self._cache is not None and self._cache.fingerprint == fingerprint:
                 return self._cache
 
-            atomic_loaded = load_atomic_snapshot(self._atomic_snapshot)
+            atomic_loaded = load_atomic_snapshot(self._atomic_snapshot, expected_sha256=atomic_hash)
             atomic = atomic_loaded.snapshot
             resonance = extract_resonance_snapshot(self._nist_raw, atomic)
 
@@ -606,7 +642,7 @@ class M2SimulatorService:
                 raise SimulatorUnavailableError("expected exactly 2 resonance 4s states (1s4, 1s2)")
             resonance_1s4_id, resonance_1s2_id = res_upper_ids
 
-            puech_dataset = parse_lxcat_cross_sections(self._puech_raw.read_text(encoding="utf-8"))
+            puech_dataset = parse_lxcat_cross_sections(puech_bytes.decode("utf-8"))
             ground_mapped = map_ground_excitation_to_atomic_levels(
                 puech_dataset, atomic, tolerance_eV=0.01
             )
@@ -617,7 +653,7 @@ class M2SimulatorService:
 
             stepwise_processes: list[LXCatCrossSectionProcess] = []
             for raw_path, _, expected_count in stepwise_entries:
-                ds = parse_lxcat_cross_sections(raw_path.read_text(encoding="utf-8"))
+                ds = parse_lxcat_cross_sections(cross_sections[raw_path].decode("utf-8"))
                 if expected_count and len(ds.processes) != expected_count:
                     raise SimulatorUnavailableError(
                         f"unexpected process count in {display_path(raw_path)}"
@@ -632,7 +668,7 @@ class M2SimulatorService:
             mixing_processes: list[LXCatCrossSectionProcess] = []
             for raw_path, _, expected_count in mixing_entries:
                 ds = read_mixing_export(
-                    raw_path.read_text(encoding="utf-8"), duplicate_policy="keep_first"
+                    cross_sections[raw_path].decode("utf-8"), duplicate_policy="keep_first"
                 ).dataset
                 if expected_count and len(ds.processes) != expected_count:
                     raise SimulatorUnavailableError(
@@ -658,6 +694,39 @@ class M2SimulatorService:
             )
             self._cache = loaded
             return loaded
+
+    def diagnose_eedf(self, request: M2EEDFRateRequest) -> M2EEDFRateResponse:
+        distribution = request.distribution()
+        try:
+            inputs = self._load_public_inputs()
+            manifest_bytes, manifest_hash = read_verified_bytes(PUECH_MANIFEST, None)
+            manifest = parse_yaml_mapping(manifest_bytes, "Puech source manifest")
+            expected_digest = normalize_sha256(manifest["raw_artifact"]["sha256"])
+        except SimulatorUnavailableError:
+            raise
+        except Exception as error:
+            raise SimulatorUnavailableError(_sanitize_error(error)) from error
+
+        ground_binding = next(
+            binding for binding in inputs.source_bindings if binding.role == "lxcat_puech_ground"
+        )
+        if ground_binding.sha256 != expected_digest:
+            raise SimulatorUnavailableError(
+                f"SHA-256 mismatch for {ground_binding.path}: manifest binding failed"
+            )
+        manifest_binding = M2SourceBindingSummary(
+            role="lxcat_puech_ground_manifest",
+            path=display_path(PUECH_MANIFEST),
+            sha256=manifest_hash,
+        )
+        return M2EEDFRateResponse(
+            atomic_snapshot_id=inputs.atomic_loaded.snapshot.snapshot_id,
+            distribution=summarize_distribution(distribution),
+            source_bindings=[*inputs.source_bindings, manifest_binding],
+            rows=diagnose_forward_rates(
+                distribution, inputs.ground_mapped, inputs.stepwise_mapped, inputs.mixing_mapped
+            ),
+        )
 
     def status(self) -> M2SimulatorStatusResponse:
         missing = self._missing_paths()
