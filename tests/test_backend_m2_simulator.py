@@ -335,3 +335,83 @@ def test_m2_simulator_runs_on_local_public_nist_and_lxcat_databases(
         },
     )
     assert bad_plot.status_code == 422
+
+
+def test_eedf_cr_rejects_missing_convention_and_missing_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc = m2_simulator.M2SimulatorService(
+        runs_root=tmp_path / "runs",
+        puech_raw=tmp_path / "missing_puech.txt",
+        stepwise_manifest=tmp_path / "missing_stepwise.yaml",
+        mixing_manifest=tmp_path / "missing_mixing.yaml",
+    )
+    client = _bind_service(monkeypatch, svc)
+
+    missing_conv = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "triangle",
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert missing_conv.status_code == 422
+
+    missing_src = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "triangle",
+            "energy_gap_convention": "atomic_gap",
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert missing_src.status_code == 409
+
+
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize("convention", ["atomic_gap", "nominal_threshold"])
+def test_eedf_cr_solves_15_state_139_process_on_public_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, convention: str
+) -> None:
+    svc = m2_simulator.M2SimulatorService(runs_root=tmp_path / "runs")
+    client = _bind_service(monkeypatch, svc)
+
+    res = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "synthetic triangle",
+            "energy_gap_convention": convention,
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["simulation_assumption_only"] is True
+    assert body["experimental_validation"] is False
+    assert body["review_status"] == "unreviewed"
+    assert body["energy_gap_convention"] == convention
+    assert body["solver"]["state_count"] == 15
+    assert body["solver"]["active_process_count"] == 139
+    assert body["solver"]["col_conservation_error"] <= 1e-14
+    assert body["solver"]["relative_residual"] <= 1e-10
+    assert len(body["rows"]) == 54
+    assert len(body["states"]) == 15
+    assert sum(st["density_m3"] for st in body["states"]) == pytest.approx(1.0e21, rel=1e-9)

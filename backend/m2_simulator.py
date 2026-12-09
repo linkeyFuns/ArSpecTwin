@@ -30,6 +30,7 @@ from arspectwin.atomic.lxcat import (
     parse_lxcat_cross_sections,
 )
 from arspectwin.instrument import load_general_spectrometer_config, simulate_general_spectrometer
+from arspectwin.kinetics.eedf_reverse import KLEIN_ROSSELAND_FORMULA_VERSION, EnergyGapConvention
 from arspectwin.kinetics.electron_average import average_excitation_rate, maxwellian_reference
 from arspectwin.kinetics.maxwellian_network import (
     GroundExcitationCoefficient,
@@ -75,10 +76,14 @@ from backend.m1_simulator import (
 )
 from backend.m2_eedf_rates import (
     MAX_UNCOVERED_PROBABILITY,
+    M2EEDFCRPairRow,
+    M2EEDFCRRequest,
+    M2EEDFCRSolverSummary,
     M2EEDFDistributionSummary,
     M2EEDFRateRequest,
     M2EEDFRateRow,
     diagnose_forward_rates,
+    solve_eedf_cr_channels,
     summarize_distribution,
 )
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
@@ -125,6 +130,26 @@ class M2EEDFRateResponse(BaseModel):
     distribution: M2EEDFDistributionSummary
     source_bindings: list[M2SourceBindingSummary]
     rows: list[M2EEDFRateRow]
+
+
+class M2EEDFCRResponse(BaseModel):
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+    review_status: Literal["unreviewed"] = "unreviewed"
+    excited_onset_policy: Literal["zero_onset"] = "zero_onset"
+    energy_gap_convention: EnergyGapConvention
+    formula_version: str = KLEIN_ROSSELAND_FORMULA_VERSION
+    scientific_scope_note: str
+    atomic_snapshot_id: str
+    electron_density_m3: float
+    neutral_argon_density_m3: float
+    beta_1s4: float
+    beta_1s2: float
+    distribution: M2EEDFDistributionSummary
+    source_bindings: list[M2SourceBindingSummary]
+    solver: M2EEDFCRSolverSummary
+    rows: list[M2EEDFCRPairRow]
+    states: list[M2StatePopulationRow]
 
 
 class M2DefaultConditions(BaseModel):
@@ -695,8 +720,9 @@ class M2SimulatorService:
             self._cache = loaded
             return loaded
 
-    def diagnose_eedf(self, request: M2EEDFRateRequest) -> M2EEDFRateResponse:
-        distribution = request.distribution()
+    def _load_verified_eedf_inputs(
+        self,
+    ) -> tuple[_LoadedM2PublicInputs, M2SourceBindingSummary]:
         try:
             inputs = self._load_public_inputs()
             manifest_bytes, manifest_hash = read_verified_bytes(PUECH_MANIFEST, None)
@@ -719,6 +745,11 @@ class M2SimulatorService:
             path=display_path(PUECH_MANIFEST),
             sha256=manifest_hash,
         )
+        return inputs, manifest_binding
+
+    def diagnose_eedf(self, request: M2EEDFRateRequest) -> M2EEDFRateResponse:
+        distribution = request.distribution()
+        inputs, manifest_binding = self._load_verified_eedf_inputs()
         return M2EEDFRateResponse(
             atomic_snapshot_id=inputs.atomic_loaded.snapshot.snapshot_id,
             distribution=summarize_distribution(distribution),
@@ -726,6 +757,87 @@ class M2SimulatorService:
             rows=diagnose_forward_rates(
                 distribution, inputs.ground_mapped, inputs.stepwise_mapped, inputs.mixing_mapped
             ),
+        )
+
+    def solve_eedf_cr(self, request: M2EEDFCRRequest) -> M2EEDFCRResponse:
+        distribution = request.distribution()
+        inputs, manifest_binding = self._load_verified_eedf_inputs()
+        atomic = inputs.atomic_loaded.snapshot
+        solution, rows, solver = solve_eedf_cr_channels(
+            distribution,
+            atomic,
+            inputs.resonance,
+            inputs.ground_mapped,
+            inputs.stepwise_mapped,
+            inputs.mixing_mapped,
+            energy_gap_convention=request.energy_gap_convention,
+            electron_density_m3=request.electron_density_m3,
+            neutral_argon_density_m3=request.neutral_argon_density_m3,
+            escape_factors={
+                inputs.resonance_1s4_id: request.beta_1s4,
+                inputs.resonance_1s2_id: request.beta_1s2,
+            },
+        )
+        levels_by_id = {lvl.level_id: lvl for lvl in atomic.levels}
+        roles_4s = classify_4s_levels(atomic)
+        total_pop = float(np.sum(solution.population.population_m3))
+        states: list[M2StatePopulationRow] = []
+        for state_id, pop_val in zip(
+            solution.network.system.state_ids, solution.population.population_m3, strict=True
+        ):
+            density = float(pop_val)
+            fraction = density / total_pop if total_pop > 0.0 else 0.0
+            if state_id == "ar-i-ground":
+                states.append(
+                    M2StatePopulationRow(
+                        state_id=state_id,
+                        display_name="3p6 1S0 (ground)",
+                        role="ground",
+                        energy_eV=0.0,
+                        degeneracy=1,
+                        density_m3=density,
+                        fraction=fraction,
+                    )
+                )
+            else:
+                lvl = levels_by_id[state_id]
+                role_4s = roles_4s.get(state_id)
+                role: Literal["ground", "4s_metastable", "4s_resonance", "4p"] = (
+                    "4s_resonance"
+                    if role_4s == "resonance"
+                    else "4s_metastable"
+                    if role_4s == "metastable"
+                    else "4p"
+                )
+                states.append(
+                    M2StatePopulationRow(
+                        state_id=state_id,
+                        display_name=lvl.display_name,
+                        role=role,
+                        energy_eV=lvl.energy_eV,
+                        degeneracy=lvl.degeneracy,
+                        density_m3=density,
+                        fraction=fraction,
+                    )
+                )
+        scope_note = (
+            "simulation_assumption_only; unreviewed Klein-Rosseland EEDF inverse rates "
+            "and 15-state / 139-process reduced-CR steady-state solution (public DB, "
+            "no experimental validation)"
+        )
+        return M2EEDFCRResponse(
+            energy_gap_convention=request.energy_gap_convention,
+            scientific_scope_note=scope_note,
+            atomic_snapshot_id=atomic.snapshot_id,
+            electron_density_m3=request.electron_density_m3,
+            neutral_argon_density_m3=request.neutral_argon_density_m3,
+            beta_1s4=request.beta_1s4,
+            beta_1s2=request.beta_1s2,
+            distribution=summarize_distribution(distribution),
+            source_bindings=[*inputs.source_bindings, manifest_binding],
+            solver=solver,
+            rows=rows,
+            states=states,
         )
 
     def status(self) -> M2SimulatorStatusResponse:

@@ -151,16 +151,26 @@ def _validate_forward_table(table: ExcitationTable) -> tuple[FloatArray, FloatAr
 def _resolve_process(
     mapped: MappedGroundExcitation | MappedStepwiseCrossSection | Mapped4sMixing,
     atomic: AtomicSnapshot,
+    *,
+    ground_state_id: str = "ar-i-ground",
+    ground_degeneracy: int = 1,
 ) -> _ResolvedProcess:
     levels = {level.level_id: level for level in atomic.levels}
     if isinstance(mapped, MappedGroundExcitation):
         ground = next((lvl for lvl in atomic.levels if lvl.energy_eV == 0.0), None)
-        if ground is None:
-            raise ValueError("atomic snapshot missing ground level (energy_eV == 0.0)")
         if mapped.atomic_level_id not in levels:
             raise ValueError(f"unknown upper level id: {mapped.atomic_level_id!r}")
-        lo = ground
         hi = levels[mapped.atomic_level_id]
+        if ground is not None:
+            lo_id = ground.level_id
+            lo_deg = int(ground.degeneracy)
+            lo_energy = float(ground.energy_eV)
+        else:
+            if not ground_state_id.strip() or ground_state_id in levels or ground_degeneracy <= 0:
+                raise ValueError("valid ground reservoir id and positive degeneracy required")
+            lo_id = ground_state_id
+            lo_deg = int(ground_degeneracy)
+            lo_energy = 0.0
         family: ProcessFamily = "ground"
         process_id = mapped.process_id
         table: ExcitationTable = mapped
@@ -169,6 +179,7 @@ def _resolve_process(
             raise ValueError("mapped stepwise levels missing from atomic snapshot")
         lo = levels[mapped.lower_level_id]
         hi = levels[mapped.upper_level_id]
+        lo_id, lo_deg, lo_energy = lo.level_id, int(lo.degeneracy), float(lo.energy_eV)
         family = "stepwise"
         process_id = mapped.process.process_id
         table = mapped.process
@@ -177,29 +188,30 @@ def _resolve_process(
             raise ValueError("mapped mixing levels missing from atomic snapshot")
         lo = levels[mapped.lower_level_id]
         hi = levels[mapped.upper_level_id]
+        lo_id, lo_deg, lo_energy = lo.level_id, int(lo.degeneracy), float(lo.energy_eV)
         family = "mixing"
         process_id = mapped.process.process_id
         table = mapped.process
     else:
         raise TypeError("unsupported mapped cross-section type")
 
-    atomic_gap = float(hi.energy_eV - lo.energy_eV)
+    atomic_gap = float(hi.energy_eV - lo_energy)
     if not math.isfinite(atomic_gap) or atomic_gap <= 0.0:
         raise ValueError("atomic energy gap must be finite and positive")
     if not isinstance(mapped, MappedGroundExcitation) and not math.isclose(
         atomic_gap, mapped.atomic_gap_eV, rel_tol=1e-12, abs_tol=1e-12
     ):
         raise ValueError("mapped atomic_gap_eV does not match atomic snapshot levels")
-    if lo.degeneracy <= 0 or hi.degeneracy <= 0:
+    if lo_deg <= 0 or hi.degeneracy <= 0:
         raise ValueError("positive integer level degeneracies required")
 
     energy, sigma, threshold = _validate_forward_table(table)
     return _ResolvedProcess(
         process_id=process_id,
         family=family,
-        lower_level_id=lo.level_id,
+        lower_level_id=lo_id,
         upper_level_id=hi.level_id,
-        lower_degeneracy=int(lo.degeneracy),
+        lower_degeneracy=lo_deg,
         upper_degeneracy=int(hi.degeneracy),
         atomic_gap_eV=atomic_gap,
         nominal_threshold_eV=threshold,

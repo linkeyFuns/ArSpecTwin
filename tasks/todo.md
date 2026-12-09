@@ -2130,3 +2130,29 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 第 3 阶段（显式正逆 15 态 CR 网络装配）与第 4 阶段（工作台接入）尚未实现；本机若缺少 `data/raw/` 公开源文件，仍需挂接合法公开数据集或夹具进行全通道对账。
 6. **下一步建议**
    - 进入第 3 阶段：在 `kinetics/` 新增显式接收 EEDF 正逆系数对的 15 态 CR 网络装配入口，检查列守恒、非负归一化与 Maxwellian 极限闭合。
+
+## 2026-12-09 EEDF 正逆 CR 网络装配与工作台接入（第 3–4 阶段收尾）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_network.py`、`tests/test_eedf_network.py`：实现 `build_eedf_collision_pairs`、`assemble_eedf_cr_network` 与 `solve_eedf_cr_network`，构造 15 态 139 过程闭式 CR 矩阵并校验列守恒（`<= 1e-14`）、非负归一化（`<= 1e-10`）与稳态相对残差（`<= 1e-10`）。
+   - 修改 `src/arspectwin/kinetics/eedf_reverse.py`：`_resolve_process` 兼容不含基态的 14 激发态 `AtomicSnapshot`（回退至 `ar-i-ground` 储库）。
+   - 修改 `backend/m2_eedf_rates.py`、`backend/m2_simulator.py`、`backend/routers/m2_simulator.py`：新增 `POST /api/m2/simulator/eedf-cr` 端点、`M2EEDFCRRequest` / `M2EEDFCRResponse` 及 `solve_eedf_cr_channels` 服务。
+   - 修改 `frontend/src/components/M2EedfRates.tsx`：在保留前向速率诊断的基础上新增显式 `energy_gap_convention`（`atomic_gap` / `nominal_threshold`）与等离子体参数表单、正逆速率账本及 15 态布居只读展示。
+   - 修改 `tests/test_backend_m2_simulator.py`：新增 `eedf-cr` 缺参/缺源拒绝测试与公开库求解测试（`local_raw_data` 标记）。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 第 3 阶段（15 态 139 过程显式正逆 CR 网络）与第 4 阶段（后端 API + React 工作台只读接入）全部完成；全部结果保持 `review_status="unreviewed"`、`simulation_assumption_only=True`、`experimental_validation=False`。
+3. **执行的命令与真实结果**
+   - `ruff check .`：`All checks passed!`。
+   - `mypy src backend`：`Success: no issues found in 448 source files`。
+   - `pytest`（`test_eedf_reverse_rates.py`、`test_eedf_network.py`、`test_electron_rate_average.py`、`test_backend_m2_simulator.py`）：`47 passed, 6 skipped, 1 warning in 3.60s`（6 skipped 为 worktree 无本地 `data/raw` 的 `local_raw_data` 用例）。
+   - `pytest`（全部 `tests/test_backend_*.py` 19 个文件）：`81 passed, 10 skipped, 1 warning in 12.81s`。
+   - 前端 `npm run lint`（`oxlint`）：`0 warnings, 0 errors`（30 文件）；`npm run build`（`tsc -b && vite build`）：`42 modules` 构建成功（211ms）。
+   - `docs/textbook/verify_textbook.py`：`PASSED`（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）；`git diff --check` 退出码 0。
+4. **对科学计算的影响**
+   - 保留既有 Maxwellian 参考网络与温度节点入口不变；新增的 EEDF CR 网络在合成 15 态 139 过程与 Maxwellian 分布极限下与独立 Maxwellian 详细平衡参考解逐态一致（`rtol=1e-5`）。
+5. **已知问题与未运行项**
+   - 本 worktree 无 `data/raw/`，故 6 条 `local_raw_data` 用例（含 `test_eedf_cr_solves_15_state_139_process_on_public_sources`）在 worktree 内跳过；待合并至主仓或挂载 `data/raw/` 后复跑实数校验。
+   - 本分支尚未合并至 `main` 或推送远端。
+6. **下一步建议**
+   - 由用户决定是否将 `feat/m2-eedf-reverse-rates` 合并入 `main` 并在主仓（含本地 `data/raw/`）复跑 `arspectwin.verify` 与 `local_raw_data` 专项测试。

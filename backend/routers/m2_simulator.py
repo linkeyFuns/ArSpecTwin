@@ -10,8 +10,9 @@ from backend.m1_simulator import (
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.m2_eedf_rates import M2EEDFRateRequest
+from backend.m2_eedf_rates import M2EEDFCRRequest, M2EEDFRateRequest
 from backend.m2_simulator import (
+    M2EEDFCRResponse,
     M2EEDFRateResponse,
     M2SimulationRunRequest,
     M2SimulationRunResponse,
@@ -41,6 +42,16 @@ def catalog() -> M2SimulatorCatalogResponse:
 def eedf_rates(request: M2EEDFRateRequest) -> M2EEDFRateResponse:
     try:
         return service.diagnose_eedf(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/eedf-cr", response_model=M2EEDFCRResponse)
+def eedf_cr(request: M2EEDFCRRequest) -> M2EEDFCRResponse:
+    try:
+        return service.solve_eedf_cr(request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:
