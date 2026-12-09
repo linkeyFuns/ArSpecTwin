@@ -1299,6 +1299,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 定向回归（`test_engineering_configuration` / `test_web_launcher` / `test_unified_run` / `test_forward_pipeline` / `test_spectral_contract_v2` / `test_scan_acquisition`）：`109 passed in 5.92s`。
    - CI 过滤验证（`tests/test_backend_m1_simulator.py -m "not local_processed_data"`）：`3 passed, 1 deselected in 2.69s`。
    - `git diff --check`：退出码 0。
+   - PowerShell here-string 经 .venv/Scripts/python.exe -B -X utf8 - 执行只读审计：退出码 0，写出 65,282 字节、54 行 JSON，12 个来源绑定；报告 SHA-256 为 sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c。git check-ignore -v 确认为 .gitignore:33:/reports/。
 4. **对科学计算的影响**
    - 无物理模型、单位、容差或哈希体系变化；所有计算均委托既有 `build_m1_simulation_preview`，并继续强制 `simulation_assumption_only=true` 与 `T_exc ≠ T_e` 声明；真实实验接口 `EXP-AR-v1.0.0` 未被触动。
 5. **已知问题与未运行项**
@@ -2047,4 +2048,64 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 先完成 54 通道能隙/来源阈值敏感性审计；给出逐通道支撑范围、E→0 行为及 Maxwellian 极限的独立数值对账方法，再开始反向率代码。不得提前接入完整 CR 或反演。
 
 
-**收口复验（2026-12-08）**：EEDF 分支同步后的 GitHub Actions CI #29（提交 `486e55ce532615c56f4d11ddd22d6afe3c20bca1`）完成且 `success`：前端、Python 3.12 与 3.13 质量作业均通过，未过滤 `full` 作业按工作流配置跳过。PR #11 仍 `open/draft`、`mergeable=true`，没有合并。PR 描述已同步该基线、审查范围和 CI 结果。
+**收口复验（2026-12-08）**：EEDF 分支 GitHub Actions CI #29（head `486e55ce532615c56f4d11ddd22d6afe3c20bca1`）完成且 `success`：前端、Python 3.12 与 3.13 质量作业均通过，未过滤 `full` 作业按工作流配置跳过。PR #11 当前 Ready for review、open、`mergeable=true`、未合并；GitHub 正式 review 列表为空，独立只读审查结果记于 PR 描述。远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 相对 head 分支分叉 3/3。此前暂不合并指示仍有效。
+
+## 2026-12-08 EEDF PR 收尾状态与阈值来源语义审计
+
+1. **实际修改的文件**
+   - `tasks/plan.md`：修正 PR #11 状态并记录 LXCat 字段语义和 54 通道阈值/能隙审计结果。
+   - `tasks/todo.md`：追加本轮六项留痕与 54 通道审计结论。
+   - 忽略产物 `reports/m2_eedf_threshold_audit_20261208.json`：54 行逐通道结果；SHA-256 `sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c`。
+   - 忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 对候选的覆盖集合、45 个原始过程与来源哈希；34 个 stepwise + 6 个 mixing 受支持、5 个阈值区间不受支持、1 个导出缺项；SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`。
+2. **已实现与已验证**
+   - PR #11 已为 Ready for review、open、未合并；GitHub API 显示 `mergeable=true`。
+   - 当前远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 与 EEDF head `486e55ce532615c56f4d11ddd22d6afe3c20bca1` 分叉：head ahead 3、behind 3。CI #29 在 EEDF head 成功，未过滤 `full` job 按工作流配置跳过。
+   - 独立只读审查记录于 PR 描述（Critical/Important/Minor 均 0）；GitHub 正式 review 列表为空。
+   - 原始表在精确能隙处覆盖且插值为正：ground 14/14、stepwise 30/34、mixing 4/6；其余 6 个通道无能隙处数据，未外推。当前 EEDF 零起始约定在能隙处为正：14/14、12/34、1/6。21 个原始正值因零起始约定被置零；27 个正值按候选 Klein–Rosseland 关系产生 E→0 的 1/E 渐近项。
+   - 六个未覆盖通道均为 `threshold > gap` 且原始网格首点等于名义阈值；文件位于上述本机忽略产物，所有来源文件哈希与 12 项来源绑定已复核。
+   - 本地 NGFSRDW 日期化导出 COMMENT 指向 Gangwar 等（2012）RDW 数据。按 SHA-256 绑定的 `20261203` 文件比对实际映射的 40 个通道：31 个 PARAM 与论文表 I 三位小数能级差一致，9 个相差 0.001 eV（stepwise 25/34、mixing 6/6 一致）。40 对候选中 34 对映射且阈值区间受支持；5 个来源过程首采样点高于阈值 0.001 eV，按代码规则过滤，另 1s3→2p9 在导出中缺失。该结果与既有 34/40 覆盖一致；40/40 个 stepwise/mixing 已映射通道统计权重均与论文表 I 一致，Paschen/J/壳层标签一一对应。论文能级表只支持来源报告精度解释，不能验证未舍入阈值或近阈值截面。来源 [论文 DOI](https://doi.org/10.1063/1.3693043)。
+3. **执行的命令与真实结果**
+   - `git status --short --branch`：位于 `feat/m2-eedf-reverse-rates`；仅 `tasks/plan.md`、`tasks/todo.md` 为修改。
+   - `git diff --check`：退出码 0。
+   - GitHub PR 状态、PR reviews、workflow runs 与 `main...feat/m2-eedf-rates` 对比分别读得 Ready/open/未合并、无正式 review、CI #29 success、分叉 3/3。
+   - PowerShell 调用项目 `.venv` Python 对本地日期化 NGFSRDW 导出和论文表 I 做只读逐通道比对：以审计报告绑定的 7 个 `20261203` 原始文件按哈希复核；40 个已映射通道中 31 个精确匹配、9 个相差 0.001 eV；5 个 stepwise 过程首采样点比阈值高 0.001 eV，按代码规则过滤；第六个缺口 1s3→2p9 不在导出中；未计算速率。
+   - 生成忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 个候选、45 个来源过程，状态数 40/5/1；7 个原始文件哈希匹配 threshold audit 绑定；文件 28,118 字节、SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`，`git check-ignore -v` 确认为 `/reports/` 忽略。
+   - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：退出码 0，23 份核心 Markdown、18 个实验元数据通过，未执行实验；本轮未运行 pytest、Ruff 或 mypy。
+4. **对科学计算的影响**
+   - 来源格式与论文能级表已做只读对照；结果支持 PARAM 采用来源能级差且报告到约 0.001 eV，但未验证未舍入阈值或近阈值物理。未改动运行时代码、截面数据、物理公式、容差或数值算法；未生成逆截面或新速率。
+5. **已知问题与未运行项**
+   - PR #11 仍未合并；此前“暂不合并”约束仍在，等待用户是否授权同步/合并。
+   - EEDF PR 分支落后当前 `main` 三个提交，虽当前 GitHub 报告可合并，仍需在集成前复核同步后的 CI。
+   - NGFSRDW 与 mixing 清单仍为 `threshold_model_physically_validated: false`；尚无人工物理审查。本轮未计算逆截面/速率或 CR；零起始约定的 E→0 项仍需审查。
+6. **下一步建议**
+   - 在用户授权集成后同步 EEDF 分支至当前 `main` 并重跑 PR CI；未获授权前保留 Ready for review 状态。
+   - 阈值数据与元数据审计已完成，首门状态更新为“物理判定待审议”；保持反向率实现暂停。待人工审查确认采用 NGFSRDW 名义损失或本地精确能隙作为可逆能量差，并量化影响；若无法验证未舍入阈值/近阈值截面则保留缺口，不平移或外推。
+
+## 2026-12-08 EEDF 逆过程来源文献交叉核对
+
+1. **实际修改的文件**：`tasks/plan.md`（增加来源语义与解析敏感性说明）；`tasks/todo.md`（记录本轮六项收尾）。未改运行时代码、公式、原始数据或清单。
+2. **已实现的功能**：完成只读文献语义交叉核对；物理阈值判定未完成，逆过程实现保持暂停。
+3. **命令与验证**：追加后执行 `git diff --check` 与 `docs/textbook/verify_textbook.py`；文档校验通过：23 份核心 Markdown、18 个实验元数据，0 个断链、0 个缺失仓库锚点，未执行实验；git diff --check 退出码 0。未运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无代码/数据影响。0.2 eV 下指数因子变化 0.574%、0.249%、0.261% 仅为解析敏感性诊断，不代表速率误差或上界。
+5. **已知问题与未运行项**：公开来源只能确认阈值字段为名义能量损失及论文报告精度，不能决定未舍入阈值或近阈值截面物理；未计算逆截面、速率或 CR。EEDF 正向 PR #11 当前 head 为 `d61a6ff`，已同步当前 main；CI #35 success，CI #36（任务日志更新）success，前端、Python 3.12、Python 3.13 质量作业均通过，`full` 按配置 skipped；PR Ready for review、未合并，GitHub 正式 review 列表为空。
+6. **下一步建议**：EEDF 正向 PR 保持未合并，后续文档增量需补独立审查；由来源/物理审查确认可逆能量差定义，或取得更高精度的来源能级/截面证据；审议闭合前不平移、不外推、不实现逆率。
+
+## 2026-12-08 EEDF 逆过程原始论文阈值范围补充
+
+1. **实际修改的文件**：仅追加 tasks/plan.md 与 tasks/todo.md；保留此前两文件已有未提交修改。
+2. **已实现与已验证**：依据 Gangwar 等（2012）论文补记其激发积分阈值、Maxwellian 详细平衡去激发语境、作者对阈值范围补算的说明，以及 1s2/1s4→2p 高能拟合只适用于 ≥50 eV 的范围限制。该证据没有关闭未舍入能隙/近阈值物理审议门。
+3. **执行命令与结果**：反向工作树没有本地 .venv，使用主工作树解释器执行反向分支脚本：.venv/Scripts/python.exe -B -X utf8 C:/Users/15418/.codex/worktrees/m2-eedf-reverse/ArSpecTwin/docs/textbook/verify_textbook.py，退出码 0（23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失仓库锚点，未执行实验）；反向 worktree 的 git diff --check 退出码 0。论文原文交叉核对见 DOI 10.1063/1.3693043。
+4. **科学计算影响**：无代码、数据、公式、数值算法或来源清单变化；未计算逆截面、逆速率或 CR。
+5. **已知问题与未运行项**：论文近阈值信息仍不足以判断来源 PARAM 与本地精确原子能隙应如何作为非 Maxwellian 微观可逆能量差；人工物理审议未完成。
+6. **下一步建议**：先完成文档检查；继续保持逆率实现暂停，待人工确认能量差口径或取得更高精度原始阈值/近阈值数据后再进入数值实现。
+
+
+## 2026-12-08 NGFSRDW 近阈值适用性文献补充
+
+1. **实际修改的文件**：tasks/plan.md、tasks/todo.md，仅追加证据边界与本轮留痕。
+2. **已实现与已验证**：核对 LXCat 平台综述第 4.16 节，原文说明 NGFSRDW 截面总体合理准确，但阈值附近除外；这加强了近阈值形状不可直接视为已验证的结论。
+3. **执行命令与结果**：reverse 工作树 `git diff --check` 退出码 0；使用主工作树解释器执行 `docs/textbook/verify_textbook.py`，通过：23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失锚点，未执行实验。未运行 pytest、Ruff 或 mypy。
+4. **科学计算影响**：没有改代码、数据、公式、清单或数值结果；不据该综述推定能隙口径、阈值修正或逆截面。
+5. **已知问题与未运行项**：名义损失与精确能隙的裁决、近阈值截面的适用性仍未通过人工物理审议；未计算逆截面、逆速率、CR 或光谱。
+6. **下一步建议**：保持逆率实现暂停；需要来源方给出可逆能量差定义，或取得适用于阈值区间的高精度原始数据并完成物理审查。
+来源：[Pitchford 等，LXCat 平台综述（2017），第 4.16 节](https://doi.org/10.1002/ppap.201600098)。
