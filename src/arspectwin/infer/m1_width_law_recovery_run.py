@@ -431,14 +431,16 @@ def execute_recovery(
                     grid, backend.line_centers_m, radiance, widths, np.zeros(lines)
                 )
                 state["endpoint_cpu_propagations"] += 1
+                current = response_tilt_model(
+                    replace(model, exposure_s=exposure), source_state.response_tilt_fraction
+                )
                 cpu_line = simulate_general_spectrometer(
                     grid,
                     density,
-                    response_tilt_model(
-                        replace(model, exposure_s=exposure), source_state.response_tilt_fraction
-                    ),
+                    current,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=current.wavelength_medium,
                 ).expected_linear_counts
                 arrays["endpoint_CPU_line_counts"][si] = cpu_line
                 dark = model.dark_rate_counts_s * exposure

@@ -17,10 +17,14 @@ from arspectwin.portable import (
 )
 from arspectwin.run import (
     RunBlockedError,
+    SyntheticRunConfig,
+    _build_spectrum,
     execute_synthetic_run,
     validate_run_artifact,
     validate_run_spec,
 )
+from arspectwin.spectra import SpectralDensityUnit
+from arspectwin.spectra.coordinates import integrate_spectral_density
 
 
 def _write_inputs(root: Path, *, reports: bool = True) -> tuple[Path, Path, Path]:
@@ -58,6 +62,37 @@ def _write_inputs(root: Path, *, reports: bool = True) -> tuple[Path, Path, Path
         encoding="utf-8",
     )
     return spec, config, reports_root
+
+
+def test_synthetic_run_spectrum_uses_explicit_v2_grid_and_computed_audit() -> None:
+    config = SyntheticRunConfig(synthetic_test_only=True)
+    spectrum = _build_spectrum(config)
+
+    expected_wavelength = np.linspace(
+        config.wavelength_min_m, config.wavelength_max_m, config.sample_count
+    )
+    expected_density = np.exp(
+        -0.5 * ((expected_wavelength - config.line_center_m) / config.line_sigma_m) ** 2
+    )
+    expected_density /= config.line_sigma_m * np.sqrt(2.0 * np.pi)
+    np.testing.assert_array_equal(spectrum.wavelength_m, expected_wavelength)
+    np.testing.assert_array_equal(spectrum.spectral_density, expected_density)
+
+    assert spectrum.grid.spectral_density_unit is SpectralDensityUnit.PER_METRE
+    assert spectrum.source_wavelength_medium is spectrum.grid.wavelength_medium
+    assert spectrum.conservation.conserved
+    assert spectrum.conservation.relative_tolerance > 0.0
+    assert spectrum.conservation.source_integral == pytest.approx(
+        integrate_spectral_density(spectrum.wavelength_m, spectrum.spectral_density), rel=1e-14
+    )
+    assert spectrum.conservation.target_integral == pytest.approx(
+        integrate_spectral_density(
+            spectrum.density_coordinate, spectrum.spectral_density
+        ),
+        rel=1e-14,
+    )
+    assert spectrum.conservation.integral_relative_error == 0.0
+    assert spectrum.conservation.roundtrip_max_relative_error == 0.0
 
 
 def _seal_json(payload: dict[str, object]) -> bytes:

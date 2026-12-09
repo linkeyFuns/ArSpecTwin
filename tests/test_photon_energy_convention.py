@@ -149,6 +149,7 @@ def test_m1_legacy_default_is_bit_identical_and_level_option_uses_gap() -> None:
         gaussian_sigma_m=0.02e-9,
         lorentz_hwhm_m=0.0,
         photon_energy_convention=LEVEL,
+        wavelength_medium=WavelengthMedium.AIR,
         **kwargs,
     )
     assert spectrum.photon_energy_convention is LEVEL
@@ -164,6 +165,7 @@ def test_cr_spectrum_convention_option() -> None:
         line_of_sight_m=0.05,
         gaussian_sigma_m=0.02e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     wavelength = np.linspace(760e-9, 1010e-9, 2001)
     legacy = atomic_cr_spectrum(snapshot, snapshot.transitions, wavelength, **common)
@@ -182,7 +184,7 @@ def test_cr_spectrum_convention_option() -> None:
     assert level.photon_energy_convention is LEVEL
 
 
-def test_m1_legacy_grid_is_bit_identical_to_explicit_air() -> None:
+def test_m1_explicit_air_grid_accepts_string_and_enum_medium() -> None:
     snapshot = _snapshot()
     kwargs = dict(
         total_upper_column_density_m2=1e16,
@@ -191,14 +193,34 @@ def test_m1_legacy_grid_is_bit_identical_to_explicit_air() -> None:
         lorentz_hwhm_m=0.0,
     )
     wavelength = np.linspace(760e-9, 1010e-9, 20_001)
-    legacy = atomic_m1_spectrum(snapshot, snapshot.transitions, wavelength, **kwargs)
-    explicit_air = atomic_m1_spectrum(
+    explicit_string = atomic_m1_spectrum(
         snapshot, snapshot.transitions, wavelength, wavelength_medium="air", **kwargs
     )
+    explicit_air = atomic_m1_spectrum(
+        snapshot,
+        snapshot.transitions,
+        wavelength,
+        wavelength_medium=WavelengthMedium.AIR,
+        **kwargs,
+    )
     np.testing.assert_array_equal(
-        legacy.spectral_density_W_m2_sr_m, explicit_air.spectral_density_W_m2_sr_m
+        explicit_string.spectral_density_W_m2_sr_m, explicit_air.spectral_density_W_m2_sr_m
     )
     assert explicit_air.wavelength_medium is WavelengthMedium.AIR
+
+
+def test_m1_spectrum_requires_explicit_wavelength_medium() -> None:
+    snapshot = _snapshot()
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        atomic_m1_spectrum(
+            snapshot,
+            snapshot.transitions,
+            np.linspace(760e-9, 1010e-9, 20_001),
+            total_upper_column_density_m2=1e16,
+            excitation_temperature_eV=1.0,
+            gaussian_sigma_m=0.02e-9,
+            lorentz_hwhm_m=0.0,
+        )
 
 
 def test_m1_legacy_spectrum_matches_independent_tabulated_formula() -> None:
@@ -213,6 +235,7 @@ def test_m1_legacy_spectrum_matches_independent_tabulated_formula() -> None:
         excitation_temperature_eV=1.0,
         gaussian_sigma_m=sigma,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     centers = np.array([transition.wavelength_nm * 1e-9 for transition in snapshot.transitions])
     a_values = np.array([transition.einstein_a_s for transition in snapshot.transitions])
@@ -244,7 +267,9 @@ def test_cr_grid_conversion_preserves_tabulated_photon_energy(
         gaussian_sigma_m=0.02e-9,
         lorentz_hwhm_m=0.0,
     )
-    legacy = atomic_cr_spectrum(snapshot, snapshot.transitions, wavelength, **kwargs)
+    legacy = atomic_cr_spectrum(
+        snapshot, snapshot.transitions, wavelength, wavelength_medium=source_medium, **kwargs
+    )
     converted = atomic_cr_spectrum(
         snapshot,
         snapshot.transitions,
@@ -305,6 +330,7 @@ def test_cr_explicit_vacuum_grid_converts_air_centres() -> None:
         line_of_sight_m=0.05,
         gaussian_sigma_m=0.02e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     explicit_air = atomic_cr_spectrum(
         snapshot,
@@ -405,6 +431,7 @@ def test_m1_spectrum_rejects_mixed_wavelength_media() -> None:
             excitation_temperature_eV=1.0,
             gaussian_sigma_m=0.02e-9,
             lorentz_hwhm_m=0.0,
+            wavelength_medium=WavelengthMedium.AIR,
         )
 
 

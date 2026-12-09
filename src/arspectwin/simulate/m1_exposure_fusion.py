@@ -130,6 +130,7 @@ def build_m1_exposure_fusion(
                 max_ilsf_truncated_mass_fraction=(
                     preview.config.config.max_ilsf_truncated_mass_fraction
                 ),
+                wavelength_medium=exposure_model.wavelength_medium,
             )
             if (
                 not np.all(np.isfinite(observation.expected_linear_counts))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
 from arspectwin.spectra.lines import voigt_profile
 from arspectwin.spectra.transfer import propagate_uniform_slab, propagate_uniform_slab_on_grid
@@ -42,6 +43,7 @@ def main() -> int:
     wl_cont = np.linspace(250e-9, 1000e-9, 300)
     cont = electron_ion_continuum_spectrum(
         wl_cont,
+        wavelength_medium=WavelengthMedium.VACUUM,
         electron_density_m3=1.0e19,
         ion_density_m3=1.0e19,
         electron_temperature_eV=3.0,

@@ -173,6 +173,7 @@ def build_m1_source_continuum(background_directory: str | Path) -> M1SourceConti
                 rng=None,
                 cosmic_ray_probability=0.0,
                 max_ilsf_truncated_mass_fraction=(preview.config.max_ilsf_truncated_mass_fraction),
+                wavelength_medium=model.wavelength_medium,
             )
             signal = np.asarray(observation.expected_linear_counts - dark, dtype=np.float64)
             if not np.all(np.isfinite(signal)) or np.any(signal < 0.0):

@@ -187,6 +187,7 @@ def main() -> int:
         total_upper_column_density_m2=1.0e14,
         gaussian_sigma_m=0.015e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
 
     flat_model = build_generic_silicon_oes_model(

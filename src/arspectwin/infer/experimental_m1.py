@@ -269,6 +269,7 @@ def make_experimental_m1_log_evaluator(
                 total_upper_column_density_m2=physical["total_upper_column_density_m2"],
                 gaussian_sigma_m=physical["intrinsic_gaussian_sigma_m"],
                 lorentz_hwhm_m=context.intrinsic_lorentz_hwhm_m,
+                wavelength_medium=context.likelihood.instrument_context.model.wavelength_medium,
             )
         except Exception as error:
             return _blocked(

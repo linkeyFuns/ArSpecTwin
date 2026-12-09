@@ -37,6 +37,7 @@ def test_exposure_sweep_changes_line_status_and_matches_cpu_forward(tmp_path: Pa
         preview.intrinsic.wavelength_m,
         preview.intrinsic.spectral_density_W_m2_sr_m,
         replace(model, exposure_s=mid_exposure_s),
+        wavelength_medium=replace(model, exposure_s=mid_exposure_s).wavelength_medium,
     )
     np.testing.assert_allclose(
         tradeoff.expected_linear_counts[1], direct.expected_linear_counts,

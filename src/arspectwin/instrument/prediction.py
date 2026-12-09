@@ -175,11 +175,13 @@ def predict_calibrated_detector_counts(
         wavelength,
         density,
         acquisition_model,
+        wavelength_medium=acquisition_model.wavelength_medium,
     )
     dark = simulate_general_spectrometer(
         wavelength,
         np.zeros_like(wavelength),
         acquisition_model,
+        wavelength_medium=acquisition_model.wavelength_medium,
     )
     dark_subtraction_applied = not instrument.dark_current_enabled
     if dark_subtraction_applied:

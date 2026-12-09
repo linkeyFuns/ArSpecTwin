@@ -53,6 +53,7 @@ def test_joint_continuum_basis_matches_cpu_with_interaction() -> None:
             response_tilt_model(model, tilt),
             rng=None,
             max_ilsf_truncated_mass_fraction=1e-6,
+            wavelength_medium=response_tilt_model(model, tilt).wavelength_medium,
         ).expected_linear_counts
         - model.dark_rate_counts_s * model.exposure_s
     )

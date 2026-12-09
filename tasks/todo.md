@@ -1678,3 +1678,246 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 审阅 `docs/textbook/` 成书与 `walkthrough.md` 总结；确认无误后可推送 `docs/textbook` 开 PR 由 GitHub Actions Linux CI 复验。
    - 如需出版级单册电子书/PDF，可基于当前标准 Markdown + `figures/pdf/` 矢量图直接补一份 `_quarto.yml` 或 Typst 封面配置一键编排成册。
    - 若后续在 `verify_textbook.py` 中接入 AST 级 `::Class.method` 符号校验，可进一步自动化防止未来源码重构导致的文档符号漂移。
+
+## 2026-12-09 C1-1：统一运行入口接入 Spectrum v2 工厂
+
+1. **实际修改的文件**
+   - `src/arspectwin/run.py`：`_build_spectrum` 改由 `spectrum_v2` 构造结果；移除手工填写 `SpectrumV2` 与守恒审计字段。
+   - `tests/test_unified_run.py`：新增真空、每米谱密度声明及积分/往返审计检查。
+   - `tasks/plan.md`：新增 C1-1 范围、验收条件与回滚说明。
+   - `tasks/todo.md`：本轮留痕。
+2. **已实现的功能**
+   - 合成统一运行入口现在声明真空介质、既有光子能量约定和每米谱密度，并通过 `spectrum_v2` 完成校验与守恒审计。
+   - 输出仍是同一真空波长网格及每米谱密度；未修改 M1/CR 默认约定或谱线计算公式。
+3. **执行的命令与真实结果**
+   - 初始目标测试默认临时目录运行：`17 passed, 44 errors`；44 个错误均为 `D:\Dev\Projects\pytest-tmp-arspectwin-*` 创建权限拒绝。
+   - 基线改用专用可写临时目录运行 `tests/test_unified_run.py`：`45 passed in 7.89s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_contract_v2.py tests/test_unified_run.py tests/test_forward_pipeline.py -q --basetemp <专用临时目录>`：`90 passed in 8.16s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - `git diff --check`：通过。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 没有改变物理公式、数值算法、默认路径、输入数据或容差；仅让合成运行入口复用现有 v2 声明与审计工厂。
+   - 合成结果仍明确为 `synthetic_test_only`，不构成实验验证。
+5. **已知问题与未运行项**
+   - 全库测试与前端构建未运行；默认 pytest 临时目录当前无写入权限，本轮使用可写的专用临时目录完成定向测试。
+   - 本地分支尚未提交或推送；切分支前遗留的截图仍未跟踪且未改动。
+6. **下一步建议**
+   - 继续按 C1 路线盘点 L0–L6 尚未接入统一谱轴/单位声明的生产边界，先写验收口径，避免重复 D2 已完成部分。
+   - 完成下一片后进行独立审查；如需开 PR，通过 GitHub Actions 验收。
+
+## 2026-12-09 C1-2：冻结 Spectrum v2 数组快照
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/contract_v2.py`：`SpectrumV2` 构造时复制三个数组并设为只读。
+   - `tests/test_spectral_contract_v2.py`：覆盖源数组隔离与结果数组只读。
+   - `tests/fixtures/spectral_v2_golden.json`：仅更新 `contract_v2.py` 的 SHA-256；生成器比较确认其余配置和数值字段不变。
+   - `tasks/plan.md`：新增 C1-2 范围、验收及金样本保护条件。
+   - `TASKS.md`：标记 C1 整体执行中、C1-1 与 C1-2 已验证。
+   - `tasks/todo.md`：本轮留痕。
+2. **已实现的功能**
+   - `SpectrumV2.wavelength_m`、`spectral_density`、`density_coordinate` 是输入源数据的独立只读快照，避免构造后修改源或结果数组导致数据与守恒审计不一致。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_contract_v2.py tests/test_unified_run.py tests/test_forward_pipeline.py tests/test_scan_acquisition.py -q --basetemp <专用临时目录>`：`104 passed in 8.72s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - 金样本生成器差异核对：排除 `generated_at` 与代码身份哈希后，其余配置及数值载荷完全相等；唯一变更代码哈希为 `src/arspectwin/spectra/contract_v2.py`。
+   - `git diff --check`：通过。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改公式、数值算法、容差或计算数组；只复制并保护谱契约快照，金样本的科学数值保持原样。
+5. **已知问题与未运行项**
+   - 全库测试、前端构建与 CI 未运行；本轮四个相关测试模块全部通过。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；切分支前遗留截图仍未跟踪、未改动。
+6. **下一步建议**
+   - 继续盘点 L0–L6 其他实际生产边界的介质、波长单位、谱密度单位和 photon-energy convention 传递情况；在 `tasks/plan.md` 先定义下一片验收范围。
+   - C1 整体仍是执行中；完成剩余边界后再独立审查并决定是否提交/开 PR。
+
+## 2026-12-09 C1-3：谱密度转换显式声明波长介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/coordinates.py`：`convert_spectral_density` 新增必填 `wavelength_medium`；AIR 下拒绝频率/波数源或目标单位。
+   - `src/arspectwin/spectra/contract_v2.py`、`src/arspectwin/spectra/forward.py`、`src/arspectwin/instrument/acquisition.py`：所有生产调用传递已声明介质。
+   - `tests/test_spectral_coordinates.py`、`tests/test_forward_pipeline.py`：更新真空调用并新增空气单位边界和缺省介质拒绝测试。
+   - `tests/fixtures/spectral_v2_golden.json`：只更新 `contract_v2.py` 与 `coordinates.py` 的 SHA-256；生成器核对数值/配置/容差未变。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录范围、状态与本轮结果。
+2. **已实现的功能**
+   - 谱密度转换现在要求显式标注空气/真空介质；空气波长可做每米与每纳米换算，含频率或波数密度的空气坐标会明确拒绝，必须先转换到真空并带上密度 Jacobian。
+   - 真空下既有转换数值保持不变；物理默认路径与公式未切换。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_coordinates.py tests/test_spectral_contract_v2.py tests/test_forward_pipeline.py tests/test_unified_run.py tests/test_scan_acquisition.py -q --basetemp <专用临时目录>`：`115 passed in 6.93s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - 金样本生成器核对：所有配置、数值载荷和容差与原文件相等；仅更新两个实现文件的代码哈希。`git diff --check` 通过。
+   - 未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改变真空换算因子、空气色散公式、光子能量约定、容差或物理默认路径；新增介质门禁只防止把空气波长误代入真空频率/波数关系。
+5. **已知问题与未运行项**
+   - 这是低层 API 签名调整；仓库内调用点已全部传递 `wavelength_medium`，仓库外直接调用者需补传该参数。
+   - 全库测试、前端构建与 CI 未运行；`feat/spectral-unit-contracts` 尚未提交或推送，原有未跟踪截图未改动。
+6. **下一步建议**
+   - 继续盘点 L0–L6 的其他谱线中心、线宽、强度/辐亮度、像素边界及观测数组接口，找出尚未携带单位或介质声明的真实生产边界。
+   - 每个下一片先补验收口径，再新增不改变既有默认结果的契约门禁与回归测试。
+
+## 2026-12-09 C1-4：连续谱真空公式与 AIR 输出轴对齐
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/continuum.py`：要求显式介质；AIR 输入先转换为真空坐标求值，再以介质 Jacobian 转成每单位 AIR 波长的谱密度；结果记录介质。
+   - `backend/broadband_ar_i.py`：连续谱调用显式传入其 AIR 网格声明。
+   - `docs/textbook/labs/lab07_self_absorption_and_continuum.py`、`docs/textbook/figures/generate_textbook_figures.py`：教材连续谱示例显式声明真空介质。
+   - `tests/test_spectra_continuum.py`：更新现有调用，新增 AIR 逐点/Jacobian、适用范围拒绝和积分网格收敛测试。
+   - `docs/PHYSICS_MODELS.md`：记载真空公式、AIR 密度坐标转换与 185–1700 nm 色散适用范围。
+   - `TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：记录范围、验收边界与本轮状态。
+2. **已实现的功能**
+   - 连续谱函数必须接收 `VACUUM` 或 `AIR`。VACUUM 保持原公式；AIR 轴上按真空波长计算并乘既有介质密度 Jacobian，积分仍使用输入轴。
+   - AIR 转换复用既有 Peck & Reeder 模型；超出 185–1700 nm 有效真空波长范围明确拒绝。
+   - C1-4 实现与验收已完成：逐点 Jacobian、超范围拒绝、网格收敛和宽波段后端合成链路均通过。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_continuum.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-4-final`：`8 passed in 1.22s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests backend docs\textbook\labs\lab07_self_absorption_and_continuum.py docs\textbook\figures\generate_textbook_figures.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - `.venv\Scripts\python.exe -m pytest tests/test_backend_broadband_ar_i.py::test_broadband_stage_a_magnetron_layer2_synthetic -vv --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-4-elevated`：`1 passed, 1 warning in 2.45s`。本机受限运行的先前尝试由定时堆栈定位为卡在 Windows asyncio 本地 socket pair 初始化；允许本机回环通信后同一用例完成。
+   - `git diff --check`：通过。
+   - 手动网格收敛核对：AIR 轴 51、101、201、401 点相对 20,001 点真空积分参考的绝对差依次为 `3.0816e-05`、`7.7081e-06`、`1.9272e-06`、`4.8166e-07`、`1.2027e-07`；逐级约降至四分之一。
+   - `.venv\Scripts\python.exe -m pytest tests/test_backend_broadband_ar_i.py::test_broadband_stage_a_magnetron_layer2_synthetic -vv --basetemp <专用目录>`：运行约 4 分钟仍无测试结果，人工中断，退出码 1；不计为通过。
+4. **对科学计算的影响**
+   - 未修改自由–自由或自由–束缚公式、有效系数、算法、容差与默认光子能量约定。真空输入保持原逐点结果；AIR 输入的连续谱逐点值按介质密度坐标转换发生预期变化，避免把 AIR 数值直接代入真空波长公式。
+   - AIR/VACUUM 离散积分差只按实际梯形求积收敛数据报告，不宣称零误差或实验验证；所有结果仍为 `simulation_assumption_only`。
+5. **已知问题与未运行项**
+   - 全库 pytest、前端构建和 CI 未运行；宽波段集成测试输出了一条 Starlette/httpx 弃用警告，不影响本用例通过。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；既有未跟踪截图未修改。
+6. **下一步建议**
+   - 继续盘点 L0–L6 剩余生产边界，逐片定义验收并闭合。
+   - C1-4 已验证；C1 整体继续保持执行中，待其余边界与独立审查完成再考虑整体收口。
+
+## 2026-12-09 C1-5：M1 原子谱入口要求显式目标介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/atomic.py`：`atomic_m1_spectrum` 的 `wavelength_medium` 改为必填。
+   - 生产调用点：`src/arspectwin/identifiability/instrument_robustness.py`、`src/arspectwin/infer/experimental_m1.py`、`src/arspectwin/infer/m1_joint_response_background.py`、`src/arspectwin/infer/m1_observation_task.py`、`src/arspectwin/simulate/m1_batch.py`、`src/arspectwin/simulate/m1_instrument_job.py`、`src/arspectwin/simulate/m1_job_components.py`、`src/arspectwin/simulate/m1_operating_sweep.py`、`src/arspectwin/simulate/m1_scenario_sweep.py`、`src/arspectwin/simulate/preview.py`、`backend/m1_recovery_sim.py`：传递各自仪器模型或冻结上下文的介质声明。
+   - `docs/textbook/labs/lab01_first_spectrum.py`：示例显式声明 AIR 轴。
+   - `tests/test_atomic_m1.py`、`tests/test_m1_candidate_screen.py`、`tests/test_photon_energy_convention.py`：更新调用，覆盖必填参数及 AIR 字符串/枚举声明。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录现状、验收与本轮结果。
+2. **已实现的功能**
+   - 所有 M1 原子谱结果都由调用方明确声明目标 AIR/VACUUM 坐标；入口按已有色散转换线中心，结果介质标签取目标坐标。
+   - AST 静态盘点共找到 24 个调用点；生产调用均显式传参，唯一缺参点是断言 API 拒绝缺参的负向测试。
+   - C1-5 验收已完成，任务表将 C1-1 至 C1-5 标记为已验证；C1 整体仍执行中。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_atomic_m1.py tests/test_photon_energy_convention.py tests/test_m1_candidate_screen.py tests/test_unified_run.py tests/test_forward_pipeline.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-5`：`105 passed in 11.92s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_experimental_instrument_context.py tests/test_m1_batch.py tests/test_m1_joint_response_background.py tests/test_m1_job_components.py tests/test_m1_instrument_robustness.py tests/test_m1_operating_sweep.py tests/test_m1_observation_task.py tests/test_m1_scenario_sweep.py tests/test_simulation_preview.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-5-prod-callers`：受限环境中 `105 passed, 7 failed`；7 项均为 `test_m1_job_components.py` 本机 HTTP 回环连接 `WinError 10013`，不是计算断言。
+   - 同一组 9 个测试模块在允许本机回环通信的环境重跑：`112 passed in 45.77s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests backend docs\textbook\labs\lab01_first_spectrum.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - `.venv\Scripts\python.exe docs\textbook\labs\lab01_first_spectrum.py`：`Lab 01 PASSED`，仍标为 `simulation_assumption_only`。
+   - AST 调用点审计：24 处调用，生产调用均传介质；唯一缺参测试为预期的 `TypeError` 负向断言。`git diff --check`：通过。
+4. **对科学计算的影响**
+   - 未改谱线辐射公式、线型、积分算法、容差或默认光子能量约定。受影响调用此前均通过上下文校验要求谱线与仪器介质相同，因此显式传参后数值保持不变；若外部直接调用者过去省略介质，现需补传目标网格介质。
+5. **已知问题与未运行项**
+   - 全库 pytest、前端构建和 CI 未运行；测试输出含一条 Starlette/httpx 弃用警告。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；切换分支前遗留的未跟踪截图未修改。
+6. **下一步建议**
+   - 继续审查 `simulate_general_spectrometer` 等直接接受裸波长/谱密度数组的生产入口，确认目标仪器介质声明是否足以阻止错误轴输入。
+   - 按审计证据定义下一片 C1 验收；C1 整体保持执行中。
+
+## 2026-12-09 C1-6：通用光谱仪入口要求显式输入介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/instrument/general.py`：`simulate_general_spectrometer` 新增必填 `wavelength_medium`，检查输入谱声明与仪器模型介质一致；`GeneralSpectrometerModel` 构造时规范化介质枚举/字符串。
+   - 32 个生产调用点已更新，分布在 `backend/` 与 `src/arspectwin/{identifiability,infer,instrument,simulate}/`；包含 `m1_width_law_recovery_run.py`、像素采样/速度扫描、M2 线响应库与种群谱等调用。
+   - 32 个既有测试调用已更新，覆盖 `tests/test_general_instrument.py`、实验仪器上下文、M1/M2 仪器传播、连续背景、速度/宽度响应及均匀平板传输等模块；新增缺参和跨介质拒绝测试。
+   - `TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：同步验收状态与本轮结果。保留原有未跟踪截图目录，不作修改。
+2. **已实现的功能**
+   - 裸波长和谱密度数组进入通用光谱仪模拟时必须声明来源介质；缺参由 Python 签名拒绝，声明与模型介质不一致时抛出 `ValueError`。
+   - 模型介质在构造时规范化为枚举，避免字符串形式 `"air"` 与 `WavelengthMedium.AIR` 因对象身份比较造成误拒绝。
+   - AST 审计 66 处调用：65 处显式声明介质；唯一缺参处是专门验证缺参拒绝的负向测试。32 处生产调用及 32 处既有测试调用均已补齐。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - 定向回归：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_general_instrument.py tests/test_affine_response_lines.py tests/test_experimental_instrument_context.py tests/test_fast_line_instrument.py tests/test_gaussian_width_decomposition.py tests/test_line_response_library.py tests/test_linewise_gaussian.py tests/test_m1_candidate_screen.py tests/test_m1_constrained_width.py tests/test_m1_exposure_tradeoff.py tests/test_m1_joint_response_background.py tests/test_m1_operating_sweep.py tests/test_m1_source_continuum.py tests/test_m1_velocity_exposure.py tests/test_m1_width_response.py tests/test_uniform_slab_transfer.py -q`：`160 passed in 40.57s`。测试需要本机回环权限；普通受限运行曾出现 WinError 10013，授权本机回环后完整通过。
+   - `git diff --check`：通过。首轮 pytest 默认临时路径创建遇 WinError 5；切换专用许可临时目录后测试正常启动。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改物理公式、光谱转换、线型、仪器响应、谱密度数值、像素积分算法、容差或计算数组；模型介质规范化只统一字符串与枚举表示。同介质路径继续调用既有数值链路，跨介质数组现在明确拒绝，不做隐式转换。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-6 已验证，但 C1 整体未收口；L0–L6 其他生产边界仍待盘点。
+   - 全库 pytest、前端构建、CI、独立审查和提交/推送未进行。
+   - 工作分支仍为 `feat/spectral-unit-contracts`，本轮尚未提交；既有未跟踪截图目录保持原样。
+6. **下一步建议**
+   - 按 `docs/PHYSICS_AUDIT.md` 盘点剩余 L0–L6 生产接口的波长介质、波长单位和谱密度单位边界，形成下一片有明确验收的 C1 任务。
+   - C1 全部边界闭合后再安排独立审查；此时不要把 C1-6 的通过等同于 C1 整体完成。
+
+## 2026-12-09 C1-7：CR 原子谱入口要求显式目标介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/cr.py`：`atomic_cr_spectrum` 的 `wavelength_medium` 改为必填。
+   - 4 个生产调用点：`backend/m2_simulator.py`、`src/arspectwin/simulate/m2.py`、`src/arspectwin/simulate/m2_forward_stress.py`、`src/arspectwin/infer/experimental_m2.py`；分别从仪器配置、模型或冻结实验上下文传介质。
+   - `tests/test_atomic_cr_spectrum.py`、`tests/test_photon_energy_convention.py`：更新正常调用并新增缺参拒绝覆盖。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md)：记录验收口径与结果。Lab 18 原 AIR/VACUUM 调用本已显式声明，本轮未修改该文件。
+2. **已实现的功能**
+   - CR 谱生成要求明确指定输入网格与线宽介质；原先默认跟随原子表介质的隐式路径已移除。
+   - 所有生产调用显式从目标仪器/实验上下文传介质。AST 检出 16 个调用：4 个生产、10 个测试、2 个教材；测试中的两处 `**common` 调用由公共参数字典显式携带介质，唯一有意缺参的是 TypeError 负向测试。
+   - 显式 AIR/VACUUM 仍通过既有 `line_centers_for_medium` 做线中心转换；接口变化不改谱线辐射计算。
+3. **执行的命令与真实结果**
+   - 修改前基线：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_atomic_cr_spectrum.py tests/test_photon_energy_convention.py -q`：`23 passed in 4.59s`。
+   - 修改后定向及 M2/实验调用链：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_m2_population_spectrum.py tests/test_m2_population_spectrum_checked.py tests/test_backend_m2_simulator.py tests/test_experimental_instrument_context.py tests/test_atomic_cr_spectrum.py tests/test_photon_energy_convention.py -q`：`90 passed, 1 warning in 4.76s`；警告为 Starlette/httpx 测试客户端弃用提示。
+   - `.venv\Scripts\python.exe -m ruff check src backend tests docs\textbook\labs\lab18_review_audit_simulation.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - 教材校验与 `git diff --check`：通过；全库 pytest、前端构建和 CI 未运行。
+4. **对科学计算的影响**
+   - 不改变 CR 速率、稳态布居、光子能量约定、辐射公式、线型、线宽数值、积分算法或容差。显式传入相同介质时保留旧的表格中心路径；不同介质继续执行原有坐标换算，不做隐式谱密度转换。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-7 已验证，但 C1 尚未整体收口；审计文档中的 L0–L6 其他生产边界仍需按实际接口继续盘点。
+   - 全库 pytest、前端构建、CI、独立审查、提交和推送未进行。
+   - 工作树包含本轮前已经存在的 C1-1 至 C1-6 未提交改动，以及未跟踪截图目录；未清理或覆盖它们。
+6. **下一步建议**
+   - 继续检查其他裸数组/波长单位入口，先确定其对介质、波长单位、谱密度单位和 photon-energy convention 的真实数据契约，再划定 C1-8 验收范围。
+   - C1 全部生产边界闭合后做独立审查，再决定提交与 PR；当前分支尚未提交。
+
+## 2026-12-09 C1-8：均匀平板自吸收入口显式声明介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/self_absorption.py`：移除介质默认值，并校验所选跃迁统一使用输入网格介质。
+   - `tests/test_spectra_self_absorption.py`：既有数值测试显式传 AIR，新增缺参拒绝与跃迁/网格介质不匹配拒绝测试。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录本片范围、执行状态和验收证据。宽波段后端原本已显式传 AIR，本轮无需修改调用点。
+2. **已实现的功能**
+   - 调用者必须声明 AIR/VACUUM；接口拒绝所选跃迁混用介质，或与输入光谱网格声明不一致。
+   - 后端宽波段 AIR 主链已有明确介质参数，同介质计算保持原路径。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_spectra_self_absorption.py tests/test_backend_broadband_ar_i.py -q`：`14 passed, 1 warning in 9.75s`。警告为 Starlette/httpx 测试客户端弃用提示。
+   - `.venv\Scripts\python.exe -m ruff check src backend tests docs\textbook\labs\lab18_review_audit_simulation.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点；`git diff --check` 通过。
+   - 未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 不改自吸收系数公式、Voigt 线型、传输算子、容差或积分算法；本片只拒绝未声明介质或与跃迁数据介质不一致的输入，不进行新的跨介质换算。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-8 已通过各自定向验收；C1 整体仍未收口，L0–L6 其他生产边界尚待盘点。
+   - 全库测试、前端构建、CI、独立审查和提交/推送未运行/执行。
+   - 工作树仍包含前序 C1 改动及既有未跟踪截图目录。
+6. **下一步建议**
+   - 下一片重点盘点 `compute_physical_broadening`：其从跃迁表读取中心计算线宽，后续若目标光谱介质可不同，需要先明确线宽坐标变换依据与适用条件；不在本片擅改展宽公式。
+   - 同时盘点其他原始光谱数组 API 的介质/单位入口；逐项判断后再给出 C1 整体剩余工期，闭合后安排独立审查。
+
+## 2026-12-09 C1-9：物理展宽的 AIR/VACUUM 坐标审计（待物理决策）
+
+1. **实际修改的文件**
+   - `docs/PHYSICS_MODELS.md`：修正已过期的 M1/CR 介质签名说明，移除“可以省略 wavelength_medium”的旧契约。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录展宽介质坐标审计证据与待决范围。
+2. **已实现的功能**
+   - 文档确认 `compute_physical_broadening` 当前从跃迁表列波长直接计算宽度，结果数组没有介质标签；生产使用点为宽波段 AIR 仿真。
+   - 新增坐标差异估算和两种候选处理方案。未修改展宽代码、物理公式或数值结果。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe` 内计算 Peck–Reeder AIR/VACUUM 导数下的宽度比：200、811.5311、1100 nm 处，Doppler 直接代 AIR 的结果相对真空计算后映射至 AIR 分别低 0.04977%、0.05449%、0.05450%；`lambda^2` 宽度项分别低 0.08215%、0.08197%、0.08186%。
+   - 源码/文档调用点核对：生产端只有 `backend/broadband_ar_i.py` 调用复合 `compute_physical_broadening`；直接宽度函数调用主要位于该模块与 `tests/test_spectra_broadening.py`。
+   - 教材校验与 `git diff --check`：最终结果待本轮结束前运行。未运行测试、全库 pytest、前端构建或 CI，因为本轮仅做静态审计与文档修正。
+4. **对科学计算的影响**
+   - 无代码数值影响。所列差异是坐标映射的理论估算，不是实测误差或模型精度验证。
+5. **已知问题与未运行项**
+   - 精确 AIR 宽度映射还需为 Stark 半经验参考宽度 `w0` 明确基准波长和介质。
+   - 按仓库 `AGENTS.md` 第 3 节，不能未经用户明确批准改变已验证公式；C1-9 不计入已验证实施片，C1 整体保持执行中。
+6. **下一步建议**
+   - 决定采用“真空公式计算后映射到目标坐标”，或保留现有公式并明确其表列波长近似及结果介质；收到决定前保持代码不变。

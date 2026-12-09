@@ -412,6 +412,7 @@ def test_per_nanometre_spectrum_is_converted_before_transfer() -> None:
     _, recovered = convert_spectral_density(
         axis,
         per_nm.spectral_density,
+        wavelength_medium=per_nm.grid.wavelength_medium,
         source=SpectralDensityUnit.PER_NANOMETRE,
         target=SpectralDensityUnit.PER_METRE,
     )

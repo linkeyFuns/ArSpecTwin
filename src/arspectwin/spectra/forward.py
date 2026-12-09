@@ -78,6 +78,7 @@ def forward_spectrum(
     _, thin = convert_spectral_density(
         spectrum.wavelength_m,
         spectrum.spectral_density,
+        wavelength_medium=spectrum.grid.wavelength_medium,
         source=spectrum.grid.spectral_density_unit,
         target=SpectralDensityUnit.PER_METRE,
     )
@@ -105,6 +106,7 @@ def forward_spectrum(
             transferred.emergent_spectral_radiance,
             instrument_model,
             rng=rng,
+            wavelength_medium=instrument_model.wavelength_medium,
         )
         audit = observation.spectral_throughput_audit
         signal_counts = audit.expected_signal_counts_sum

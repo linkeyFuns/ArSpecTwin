@@ -46,7 +46,8 @@ def test_fixed_constrained_and_missing_constraint_ablation(tmp_path: Path) -> No
         / (intrinsic_m * np.sqrt(2.0 * np.pi))
     )
     cpu = simulate_general_spectrometer(
-        source_grid_m, source_spectral_density, true_model
+        source_grid_m, source_spectral_density, true_model,
+        wavelength_medium=true_model.wavelength_medium,
     ).expected_linear_counts
     dark = true_model.dark_rate_counts_s * true_model.exposure_s
     relative_l2 = np.linalg.norm(cpu - observed) / np.linalg.norm(observed - dark)

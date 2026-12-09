@@ -169,13 +169,13 @@ def atomic_m1_spectrum(
     gaussian_sigma_m: ArrayLike | float,
     lorentz_hwhm_m: ArrayLike | float,
     photon_energy_convention: PhotonEnergyConvention | str = LEGACY_PHOTON_ENERGY_CONVENTION,
-    wavelength_medium: WavelengthMedium | str | None = None,
+    wavelength_medium: WavelengthMedium | str,
 ) -> AtomicM1Spectrum:
     """Build an effective Boltzmann spectrum without double-counting shared upper levels.
 
-    ``wavelength_medium`` declares the coordinate of ``wavelength_m`` and the supplied line
-    widths. ``None`` preserves the legacy path that places tabulated centres directly on the
-    grid; explicit air/vacuum requests convert centres with standard-air dispersion.
+    ``wavelength_medium`` is required and declares the coordinate of ``wavelength_m`` and the
+    supplied line widths. Line centres are converted from their source medium to this target
+    coordinate with standard-air dispersion when needed.
     """
 
     lines = atomic_m1_line_radiance(

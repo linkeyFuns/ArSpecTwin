@@ -138,6 +138,7 @@ def make_m1_batch_forward(context: M1BatchContext) -> BatchForward:
             excitation_temperature_eV=parameters["excitation_temperature_eV"],
             gaussian_sigma_m=parameters["intrinsic_gaussian_sigma_m"],
             lorentz_hwhm_m=context.intrinsic_lorentz_hwhm_m,
+            wavelength_medium=context.instrument.wavelength_medium,
         )
         observation = simulate_general_spectrometer(
             intrinsic.wavelength_m,
@@ -146,6 +147,7 @@ def make_m1_batch_forward(context: M1BatchContext) -> BatchForward:
             rng=rng if context.stochastic_detector else None,
             cosmic_ray_probability=context.cosmic_ray_probability,
             cosmic_ray_mean_counts=context.cosmic_ray_mean_counts,
+            wavelength_medium=context.instrument.wavelength_medium,
         )
         return BatchForwardOutput(
             values=observation.counts,

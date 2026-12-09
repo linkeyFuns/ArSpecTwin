@@ -253,6 +253,7 @@ def run_m2_forward_stress_audit(
                 line_of_sight_m=line_of_sight_m,
                 gaussian_sigma_m=gaussian_sigma_m,
                 lorentz_hwhm_m=lorentz_hwhm_m,
+                wavelength_medium=instrument.wavelength_medium,
             )
             line_radiance = float(np.sum(intrinsic.integrated_line_radiance_W_m2_sr))
             intrinsic_integral = float(
@@ -268,6 +269,7 @@ def run_m2_forward_stress_audit(
                 instrument,
                 rng=None,
                 cosmic_ray_probability=0.0,
+                wavelength_medium=instrument.wavelength_medium,
             )
             throughput = observation.spectral_throughput_audit
             signal_counts = throughput.expected_signal_counts_sum

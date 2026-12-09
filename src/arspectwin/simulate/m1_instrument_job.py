@@ -310,6 +310,7 @@ def build_instrument_sweep(root: Path) -> cpu.BuiltM1OperatingSweep:
                 total_upper_column_density_m2=physical[1],
                 gaussian_sigma_m=physical[2],
                 lorentz_hwhm_m=0.0,
+                wavelength_medium=current.wavelength_medium,
             )
             density = np.add(
                 intrinsic.spectral_density_W_m2_sr_m,
@@ -322,6 +323,7 @@ def build_instrument_sweep(root: Path) -> cpu.BuiltM1OperatingSweep:
                     current,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=current.wavelength_medium,
                 ).expected_linear_counts
             )
         return results[0], results[1]

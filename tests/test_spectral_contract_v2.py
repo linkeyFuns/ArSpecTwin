@@ -73,6 +73,32 @@ def test_same_medium_per_metre_is_identity() -> None:
     assert result.conservation.integral_relative_error == 0.0
 
 
+def test_v2_arrays_are_immutable_copies_of_the_source() -> None:
+    wavelength = np.array([500e-9, 501e-9], dtype=np.float64)
+    density = np.array([2.0, 3.0], dtype=np.float64)
+    source = SimpleNamespace(
+        wavelength_m=wavelength,
+        spectral_density_W_m2_sr_m=density,
+        wavelength_medium=WavelengthMedium.VACUUM,
+        photon_energy_convention=PhotonEnergyConvention.TABULATED_WAVELENGTH,
+    )
+
+    result = spectrum_v2(source, grid=_grid(medium=WavelengthMedium.VACUUM))
+    original_wavelength = result.wavelength_m.copy()
+    original_density = result.spectral_density.copy()
+    original_coordinate = result.density_coordinate.copy()
+
+    wavelength[0] = 600e-9
+    density[0] = 99.0
+    np.testing.assert_array_equal(result.wavelength_m, original_wavelength)
+    np.testing.assert_array_equal(result.spectral_density, original_density)
+    np.testing.assert_array_equal(result.density_coordinate, original_coordinate)
+    for array in (result.wavelength_m, result.spectral_density, result.density_coordinate):
+        assert array.flags.writeable is False
+    with pytest.raises(ValueError, match="read-only"):
+        result.spectral_density[0] = 0.0
+
+
 def test_per_nanometre_unit_conversion_conserves_integral() -> None:
     legacy = build_legacy()
     result = spectrum_v2(

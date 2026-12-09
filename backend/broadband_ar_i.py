@@ -1320,6 +1320,7 @@ class BroadbandArISimulatorService:
                 )
                 cont_spec = electron_ion_continuum_spectrum(
                     source_grid_m,
+                    wavelength_medium=WavelengthMedium.AIR,
                     electron_density_m3=request.electron_density_m3,
                     ion_density_m3=ion_density_for_cont,
                     electron_temperature_eV=request.electron_temperature_eV,
@@ -1405,6 +1406,7 @@ class BroadbandArISimulatorService:
                 rng=rng,
                 cosmic_ray_probability=0.0,
                 max_ilsf_truncated_mass_fraction=1.0e-3,
+                wavelength_medium=instrument_model.wavelength_medium,
             )
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error

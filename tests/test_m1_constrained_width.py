@@ -73,7 +73,8 @@ def test_m1_joint_width_source_ablation(tmp_path: Path) -> None:
 
     def unit(model):  # type: ignore[no-untyped-def]
         return simulate_general_spectrometer(
-            source_grid_m, flat_source, model
+            source_grid_m, flat_source, model,
+            wavelength_medium=model.wavelength_medium,
         ).expected_linear_counts
 
     nominal_unit = unit(nominal)
@@ -95,7 +96,8 @@ def test_m1_joint_width_source_ablation(tmp_path: Path) -> None:
             / (truth_intrinsic_m * np.sqrt(2.0 * np.pi))
         )
     cpu_counts = simulate_general_spectrometer(
-        source_grid_m, full_cpu_source, truth
+        source_grid_m, full_cpu_source, truth,
+        wavelength_medium=truth.wavelength_medium,
     ).expected_linear_counts
     relative_l2 = np.linalg.norm((cpu_counts - observed)[mask]) / np.linalg.norm(
         line_counts[mask]

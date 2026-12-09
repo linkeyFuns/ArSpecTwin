@@ -65,6 +65,7 @@ def cpu_total_counts(
             model,
             rng=None,
             max_ilsf_truncated_mass_fraction=max_ilsf_truncated_mass_fraction,
+            wavelength_medium=model.wavelength_medium,
         ).expected_linear_counts,
         dtype=np.float64,
     )

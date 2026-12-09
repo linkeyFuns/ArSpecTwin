@@ -71,6 +71,7 @@ def test_self_absorption_optically_thin_limit_preserves_spectrum() -> None:
         gaussian_sigma_m=np.array([sigma_m]),
         lorentz_hwhm_m=np.array([0.0]),
         line_of_sight_m=0.05,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     assert res.max_line_center_optical_depth == 0.0
     assert res.optically_thick_line_count == 0
@@ -96,6 +97,7 @@ def test_self_absorption_magnetron_4s_metastable_attenuates_811_line() -> None:
         gaussian_sigma_m=np.array([sigma_m]),
         lorentz_hwhm_m=np.array([0.0]),
         line_of_sight_m=0.05,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     assert 5.0 < res.max_line_center_optical_depth < 9.0
     assert res.optically_thick_line_count == 1
@@ -122,10 +124,54 @@ def test_self_absorption_clamps_inverted_transition_with_counter() -> None:
         gaussian_sigma_m=np.array([sigma_m]),
         lorentz_hwhm_m=np.array([0.0]),
         line_of_sight_m=0.05,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     assert res.inverted_line_count == 1
     assert res.max_line_center_optical_depth == 0.0
     assert np.allclose(res.transfer.emergent_spectral_radiance, thin, rtol=1e-12)
+
+
+def test_self_absorption_rejects_transition_medium_mismatch() -> None:
+    tr, levels = _sample_811_setup()
+    center_m = tr.wavelength_nm * 1e-9
+    sigma_m = 1.0e-12
+    wl = np.linspace(center_m - 10.0 * sigma_m, center_m + 10.0 * sigma_m, 101)
+    thin = 1.0e-3 * voigt_profile(wl, center_m, sigma_m, 0.0)
+
+    with pytest.raises(ValueError, match="transition and self-absorption wavelength media differ"):
+        compute_uniform_slab_self_absorption(
+            wl,
+            thin,
+            (tr,),
+            levels,
+            lower_level_densities_m3={"ar-i-1s5": 1.0e14},
+            upper_level_densities_m3={"ar-i-2p9": 1.0e12},
+            gaussian_sigma_m=np.array([sigma_m]),
+            lorentz_hwhm_m=np.array([0.0]),
+            line_of_sight_m=0.05,
+            wavelength_medium=WavelengthMedium.VACUUM,
+        )
+
+
+def test_self_absorption_requires_explicit_wavelength_medium() -> None:
+    tr, levels = _sample_811_setup()
+    center_m = tr.wavelength_nm * 1e-9
+    sigma_m = 1.0e-12
+    wl = np.linspace(center_m - 10.0 * sigma_m, center_m + 10.0 * sigma_m, 101)
+    thin = 1.0e-3 * voigt_profile(wl, center_m, sigma_m, 0.0)
+
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        compute_uniform_slab_self_absorption(
+            wl,
+            thin,
+            (tr,),
+            levels,
+            lower_level_densities_m3={"ar-i-1s5": 0.0},
+            upper_level_densities_m3={"ar-i-2p9": 1.0e12},
+            gaussian_sigma_m=np.array([sigma_m]),
+            lorentz_hwhm_m=np.array([0.0]),
+            line_of_sight_m=0.05,
+        )
 
 
 def test_boltzmann_and_4s_override_helpers() -> None:

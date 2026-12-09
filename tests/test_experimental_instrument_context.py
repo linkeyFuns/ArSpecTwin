@@ -345,11 +345,13 @@ def test_calibrated_prediction_replays_matched_dark_subtraction_deterministicall
         intrinsic.wavelength_m,
         intrinsic.spectral_density_W_m2_sr_m,
         acquisition_model,
+        wavelength_medium=acquisition_model.wavelength_medium,
     )
     dark = simulate_general_spectrometer(
         intrinsic.wavelength_m,
         np.zeros_like(intrinsic.wavelength_m),
         acquisition_model,
+        wavelength_medium=acquisition_model.wavelength_medium,
     )
     np.testing.assert_allclose(
         prediction.expected_observed_linear_counts,
@@ -395,6 +397,7 @@ def test_calibrated_prediction_without_preprocessing_dark_subtraction_returns_ra
         intrinsic.wavelength_m,
         intrinsic.spectral_density_W_m2_sr_m,
         context.model,
+        wavelength_medium=context.model.wavelength_medium,
     )
 
     np.testing.assert_allclose(prediction.predicted_observed_counts, expected.counts)
