@@ -1,6 +1,6 @@
 # 当前任务
 
-V0.3 架构改动已固化为本地基线，当前推进单仪器实测重放。验收条件见 [计划](tasks/plan.md)，执行记录见 [逐轮记录](tasks/todo.md)，接管实测见 [基线](docs/V03_BASELINE.zh.md)。
+V0.3 架构改动已固化为本地基线。[Ar II 谱线项目](docs/AR_II_PROJECT.zh.md) 已启动，单仪器实测重放待配套实验输入。验收条件见 [计划](tasks/plan.md)，执行记录见 [逐轮记录](tasks/todo.md)，接管实测见 [基线](docs/V03_BASELINE.zh.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
 
 | 编号 | 工作包 | 状态 | 验收依据 |
@@ -20,6 +20,9 @@ V0.3 架构改动已固化为本地基线，当前推进单仪器实测重放。
 | EXP-AR-SR430-A | 扫描数据来源核查 | VERIFIED | 811.531 nm 灯谱计数与峰位已重算，波长表匹配，历史暗谱止于 700 nm |
 | EXP-AR-SR430-B | 扫描导入与逐点原始计数对账 | VERIFIED | 三份实采 CSV 共 183 点通过导入；来源校验与残差方向通过合成闭环 |
 | EXP-AR-SR430 | 首个扫描型仪器离线重放 | BLOCKED | 待同域标定、匹配暗测、独立观测及据此生成的计数预测 |
+| ARII-SRC | Ar II 源表与谱坐标基线 | VERIFIED | NIST ASD 本地导出哈希匹配，80 个能级、296 条跃迁通过逐线能量核对 |
+| ARII-REF | Ar II 同上能级薄谱参考 | VERIFIED | `9e3c398` 固定计算；逐线积分和分支关系对账，JSON 与 NPZ 字节可复现 |
+| ARII-REVIEW | Ar II 线表与混线适用域 | PENDING | 复核跃迁概率来源、邻线影响及目标仪器分辨率 |
 | C1 | 光谱单位与介质 | IN_PROGRESS | C1-1 至 C1-9 已有历史验收，更多生产边界待审核 |
 | B4 / C751 | 候选 BSR 阈值与通道适用性 | BLOCKED | 独立数据及人工物理审查 |
 | B5 | 冻结产物绝对路径迁移 | BLOCKED | 证据身份迁移方案与人工确认 |

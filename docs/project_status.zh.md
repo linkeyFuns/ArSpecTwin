@@ -1,6 +1,12 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-10（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-11（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-11 Ar II 离子谱线项目启动
+
+本地 Ar II 源表通过哈希核验。以 413.17232 nm 和 447.47591 nm 的同上能级跃迁，
+完成首个独立薄谱参考和可复现积分对照。项目下一项工作是复核跃迁概率来源、邻线
+及仪器分辨率下的混线。 [启动基线与重放](AR_II_PROJECT.zh.md)
 
 ## 2026-12-10 V0.3 接管
 
