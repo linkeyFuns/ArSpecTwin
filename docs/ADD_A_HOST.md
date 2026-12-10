@@ -39,6 +39,8 @@ cd ArSpecTwin
 ### Windows
 
 ```powershell
+# 确认 python 指向 3.12 或 3.13，再创建项目环境。
+python --version
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
@@ -75,8 +77,8 @@ python3.13 -m venv .venv
 | 读代码、改代码、跑单元测试 | ✅ | 不依赖产物的测试全部可跑 |
 | 独立计算、生成新产物 | ✅ | 但产物只在那台机器上，不入库 |
 | 与历史结果逐位比对 | ❌ | 缺 `reports/`，且清单内嵌 Windows 绝对路径 |
-| 启动 PowerShell 服务 | ❌（新机器） | `pwsh` 本身可安装；阻塞项是 `reports/` 兼容性清单与准备环境 `.venv-engineering-20261023` |
-| 跑 CI 等价测试 | ✅（过滤后） | 已用 marker 排除缺本地产物的用例；通过不代表历史产物已复现，见 `TASKS.md` B3 |
+| 启动工作台 | 可启动 | 安装项目与前端依赖后可启动 FastAPI，缺数据的页面会报 blocked。特定旧门户需要历史报告与准备环境 |
+| 跑 CI 等价测试 | ✅（过滤后） | 已用 marker 排除缺本地产物的用例；通过不代表历史产物已复现，见 [B3 历史记录](../tasks/todo.md) |
 
 **关键**：把 `reports/`（1.1 GB）复制过去也**解决不了**问题。清单里存的是
 `C:\Users\15418\OneDrive\...` 这样的绝对路径，换了机器路径不匹配，校验仍然失败。
@@ -96,13 +98,13 @@ python3.13 -m venv .venv
 这是持续开发的科研软件，不是新项目。
 
 先读根目录 AGENTS.md，按 §1 执行接管流程：
-README.md → docs/project_status.zh.md → docs/ARCHITECTURE.md → docs/PHYSICS_MODELS.md → tasks/todo.md，
+README.md → docs/project_status.zh.md → docs/PHYSICS_MODELS.md → docs/ARCHITECTURE.md → tasks/todo.md，
 然后检查 git log --oneline -10 与 git status。
 
 本轮只做接管审计，不改代码。输出：
 1. 当前分支与最近改动
 2. 四条主干数据流在本机的可用性
-3. 本机跑不了的测试及原因（对照 AGENTS.md §7 的跨机差异表）
+3. 本机跑不了的测试及原因（对照 AGENTS.md §7 和历史 B3 记录）
 4. 你打算接手的任务（从 TASKS.md 选），以及为什么选它
 
 注意：本机没有 reports/ 与 data/raw/，相关用例会被 marker 跳过；仍可能有少量历史失败。

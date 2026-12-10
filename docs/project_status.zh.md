@@ -1,6 +1,16 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-07（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-10（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-10 V0.3 接管
+
+[当前基线](V03_BASELINE.zh.md) 覆盖实际依赖、现有 M1/M2/宽波段入口、环境和验证起点。
+[开发交付与实测记录](V03_DELIVERY.zh.md) 记录本轮结果，[任务视图](../TASKS.md) 跟踪状态，[科研路线](ROADMAP.md) 跟踪阶段方向。
+代码基准含 15 态正逆 EEDF CR 诊断和显式谱线介质门禁。EEDF 仍是未审查的模拟，
+EXP-AR 需要真实校准与实测，软件包版本仍为 0.2.0。
+
+V0.3 统一正演调用和布居视图见 [架构 §4.5](ARCHITECTURE.md#45-v03-应用正演)，
+标定和外部数据边界见 [实验交接](V03_EXPERIMENT_HANDOFF.zh.md)。
 
 ## 2026-12-07 路线 A（磁控溅射放电）：层次 2 宽波段物理展宽、自吸收、Ar II 与连续谱
 

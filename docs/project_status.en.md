@@ -1,6 +1,13 @@
 # ArSpecTwin current project description and progress
 
-Updated 2026-12-06, Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
+Updated 2026-12-10, Asia/Shanghai · [中文](project_status.zh.md) · [Execution history](progress.md)
+
+## 2026-12-10 V0.3 architecture work
+
+The existing M1, M2 and broadband workbench APIs now call the same application
+entry point with model-specific inputs. See the [delivery and validation record](V03_DELIVERY.zh.md)
+and the [instrument and observation handoff](V03_EXPERIMENT_HANDOFF.zh.md).
+The package version is 0.2.0.
 
 ## 2026-12-06 public-database simulator, preserved experimental interface & observability closure
 

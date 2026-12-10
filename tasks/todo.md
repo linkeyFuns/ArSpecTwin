@@ -2156,3 +2156,53 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 本分支尚未合并至 `main` 或推送远端。
 6. **下一步建议**
    - 由用户决定是否将 `feat/m2-eedf-reverse-rates` 合并入 `main` 并在主仓（含本地 `data/raw/`）复跑 `arspectwin.verify` 与 `local_raw_data` 专项测试。
+
+
+## 2026-12-10 V0.3 A–B 接管与依赖治理
+
+1. 更新 AGENTS、现行状态、架构与任务入口，新增 V0.3 基线、领域标准、静态依赖与正演对照脚本。改动涉及动力学步进输入、仪器尾部比较、历史反演审计的兼容常量和公共路径校验。
+2. 断开动力学到学习/门户、仪器到反演的工具依赖。基准的十包 SCC 分为六包和三包，显式包边 115 → 113，六个文件级分量仍在。兼容常量导入和冻结角色、路径、哈希格式保持一致。
+3. `pytest --collect-only -q` 收集 3721 项。修改前定向 `pytest -q --tb=short --basetemp=<独占系统临时目录>` 314 passed、1 skipped（junction 创建权限）、1 warning。B 阶段 `pytest tests/test_stepwise_input.py tests/test_line_tail_comparison.py tests/test_m1_joint_backend_audit.py tests/test_m1_frozen_predictor.py tests/test_atomic_io.py -q` 58 passed。Ruff、教材检查和 `git -c core.whitespace=cr-at-eol diff --check` 通过。
+4. 本轮保持计算公式、默认假设、算法、容差和冻结产物。保留两份本地 M2 历史报告绑定的 `atomic/io.py` 源码字节。预先建立五个公开输入重放对照。
+5. 全库执行、源码身份跨机迁移、许可裁决及实测仍待验证。GitHub 仓库元数据为公开，当前 HEAD 的 push CI 查询为空。
+6. 接续 C–D，先整合正演调用再迁移宽波段编排，用已捕获的数组、CSV 与校验结果复核。
+
+
+## 2026-12-10 V0.3 C–G 正演、布居与实验边界
+
+1. 新增 `simulate/{forward,m2_forward,broadband_forward,population}.py`，更新三条后端服务和宽波段测试。同步架构、ADR-0028、V0.3 实验交接、状态与任务入口。
+2. 工作台三条正演经统一应用入口运行。M2 与宽波段计算段脱离后端，保留模型与落盘契约。布居读取接口区分选中上态相对分数及柱密度尺度、CR 体密度、吸收侧截断或 4s 覆盖。标定及外部接口准备已登记。
+3. `python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 完全匹配五个公开输入案例（58 个数组和宽波段 4 份 CSV）。后端 90 passed / 1 skipped；新增布居测试单独 1 passed / 8 deselected。OpenAPI JSON 基准与当前 SHA-256 一致。46 个旧运行通过独立校验，原 M1 半成品目录两版均拒绝读取。
+4. 科学公式、默认假设、容差与数据字节继续沿用。布居视图属于结果解释。宽波段保持现有非自洽离子输入、吸收侧 4s 覆盖、截断配分函数和其他模拟条件。
+5. 确认本机仅有标定占位文件。只读检查同级 `spectra-platform` 的 `2385b5b` 对象契约；交换字段及夹具验收已列明，双仓适配与实测仍待开展。
+6. 接续 H，完成合并层验证、回环运行及较宽回归；科学审查和发布授权继续按单独任务登记。
+
+
+## 2026-12-10 V0.3 H 阶段验收
+
+1. 新增 [V0.3 交付](../docs/V03_DELIVERY.zh.md)，更新任务状态、文档索引、换机入口和依赖检查脚本。源码范围以本轮 A–G 记录和 `git status` 为准。
+2. A–H 阶段工作包均达到本轮验收。依赖守卫确认三条已移除反向边，且正演计算包不导入 HTTP 后端。保留本地五案例重放摘要。
+3. `python -m ruff check .`、`python -m mypy src backend`（454 文件）、`python -m pip check` 均通过。 `python -m arspectwin.verify`：后端 91 passed / 1 skipped，前端 lint/build 通过。定向 pytest 394 passed / 1 skipped / 0 failed / 0 error。实际启动 `arspec-web`，首页与四个状态接口返回 200，CLI 输出 0.2.0。文档检查和保留 CRLF 的 diff 检查通过。
+4. 五个输入算例的 58 个数组逐字节一致。两份宽波段线账本和两份像素 CSV 相同。核对 46 个旧运行继续可验证。校准、盲测和物理门禁维持原有证据等级。
+5. 一键验证第一次因环境变量分词损坏 Windows 临时路径出现 40 个 setup error，修正路径语法后通过。扩展过滤测试发现宿主长路径问题，四条旧门户 409 在基准复现；缩短临时路径后两文件 26 passed。较宽过滤复跑已越过失败区段，未执行至形成全组统计，未运行未过滤全库、覆盖率及远端 CI。当前接手分支 `codex/renew` / `620757d`，保留本轮未提交修改。
+6. 优先推进谱与仪器边界、真实标定与共享光谱夹具、宽波段与 EEDF 物理假设审核。许可证与包元数据先请项目负责人裁决，再统一发布材料。
+
+
+## 2026-12-10 V03-FWD 光谱与仪器依赖拆分
+
+1. **改动**。新增应用模块 `src/arspectwin/forward.py`，在原 `spectra.forward` 留下延迟兼容导出。D6 运行、光谱预览和拟合调用新入口。更新依赖守卫、兼容测试、架构与任务记录。
+2. **能力**。旧路径仍导出同一个 `forward_spectrum`、`ForwardResult` 和 `ForwardConservationAudit`。仅导入兼容模块时不会加载仪器或应用正演。静态审计分开报告兼容边。光谱退出原三包强连通分量，余实验与仪器双包环。
+3. **验证**。`python -m pytest -q --basetemp=<独占目录> tests/test_forward_pipeline.py tests/test_unified_run.py tests/test_scan_acquisition.py tests/test_backend_run_paths.py tests/test_backend_hardening.py` 从 121 passed 到 122 passed，两次均无失败或跳过，均有一条 Starlette/httpx 弃用告警。同一固定种子的 `run.input.json`、`result.json`、`result.npz`、`manifest.json` 字节一致，旧 ZIP 可恢复同字节的四份产物及原回执。147 个本轮前已有的 D6 输出或恢复目录仍全部有效。预览及拟合各一次 HTTP 200，迁移前后响应体字节相同。`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 五组完全匹配。Ruff、mypy（455 个文件）、依赖守卫和文档检查通过。
+4. **科学影响**。计算代码仅迁移位置，除模块说明外抽象语法树与基准相同。公式、数值默认值、执行次序、科学声明和产物模式继续沿用。新运行时间戳与其回执摘要按原规则生成。
+5. **范围和状态**。未运行全库或远端 CI，实验与仪器之间还有双包环。本轮为 `codex/renew` / `620757d` 工作树改动，较本地 `origin/main` 引用领先 19 个提交。已清理独立探针临时目录和本轮生成的六个合成测试运行，复验 147 个既有 D6 目录。
+6. **接续**。新调用优先从 `arspectwin.forward` 导入。后续可按架构记录评估实验预处理与仪器校准契约的边界。
+
+
+## 2026-12-10 V03-CAL 实验预处理与仪器校准边界
+
+1. **改动**。在 `experiment/calibration_request.py` 和 `instrument/experimental.py` 定义接收方的只读输入契约。在依赖审计中检查两条反向边，在定向测试中验证双方独立导入。更新架构、实验交接和任务状态。
+2. **边界与兼容**。校准请求读取通用仪器的几何字段和精确配置哈希。仪器编译读取已对齐的实测校准、测量与预处理身份、坏像素和明确的暗扣状态。原 Python 函数、包级导入、CLI 与 EXP-AR API 继续走原业务入口。
+3. **验证**。`python -m pytest -q --basetemp=<独占目录> tests/test_backend_experiment_interface.py tests/test_experiment_intake.py tests/test_experimental_observation_adapter.py tests/test_experimental_preprocessing.py tests/test_calibration.py tests/test_calibration_acquisition_request.py tests/test_experimental_instrument_context.py tests/test_experimental_likelihood.py tests/test_experimental_rehearsal_files.py tests/test_general_instrument.py` 由 103 项通过增至 105 项通过，零失败、零跳过，均有一条 Starlette/httpx 弃用告警。历史标定请求目录通过 CLI 复验，合成基线的三份请求文件、一份 EXP-AR 入库报告、三组正演试验及清单共 10 份文件逐字节一致。旧合成产物再次通过原验证器。`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 五组完全匹配。Ruff、mypy、依赖守卫与教材检查均通过。
+4. **科学影响**。两处业务函数体的抽象语法树与基准一致，沿用原数值算法、文件身份与人工复核门禁。包级依赖边由 117 降至 115，实验与仪器双包环解除，另有六包强连通分量。
+5. **范围与状态**。实际标定和实验验证仍待观测证据，全库与远端 CI 未运行。当前 `codex/renew` / `620757d`，工作树保留本轮变更，较本地 `origin/main` 引用领先 19 个提交。
+6. **接续**。实验适配和校准编译仍使用现有入口。拟接入真实仪器时，按实验交接记录核对来源、误差与验收。

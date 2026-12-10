@@ -1,6 +1,6 @@
 # 软件架构与模块边界
 
-> 中文版 2026-12-02 重写，依据实际代码核对，不再只描述目标分层。
+> 2026-12-10 接管时更新现行依赖与正演路径，实测基准见 [V0.3 基线](V03_BASELINE.zh.md)。
 > 英文版 [ARCHITECTURE.en.md](ARCHITECTURE.en.md) 尚未同步，阅读时以中文版为准。
 > 物理模型与公式见 [PHYSICS_MODELS.md](PHYSICS_MODELS.md)；
 > 项目目标与边界见 [PROJECT.md](PROJECT.md)。
@@ -31,32 +31,23 @@ LAS/LIF/CRDS 等诊断复用状态与仪器，保持各自的源项、吸收和�
 
 ### 1.2 实测：这个分层在包级并不成立
 
-上表是**目标状态**，不是当前状态。按实际 import 核对：
+上表描述目标分层。接管时包级静态图按显式 import 计有 115 条边。历史九包分量
+加入 `spectra`，扩大为十包。文件级也存在六个显式环，含延时导入；完整位置和
+复测命令见 [V0.3 基线](V03_BASELINE.zh.md)。工具迁移后为 113 条边，包级分为
+`datasets / identifiability / infer / learn / platform / simulate` 和
+`experiment / instrument / spectra` 两个分量。文件级仍为六个显式分量。
+`python scripts/audit_package_imports.py --check` 验证移除的三条反向依赖、正演计算包
+到 HTTP 后端的边界，并打印完整包图。D6 编排迁移后为 117 条包边，新增边由应用模块
+承担。光谱包率先退出三包分量。拆分实验预处理与仪器校准之后，实验与仪器之间的
+两条边也已移除，包边回到 115 条，包级还剩一个六包强连通分量。
+依赖审计单列 `spectra.forward` 的兼容导出，并检查光谱、实验与仪器的依赖边界。
 
-- `atomic`、`spectra` 是干净叶子，只依赖 `schemas`；
-- 其余 9 个包（`datasets`、`experiment`、`identifiability`、`infer`、`instrument`、
-  `kinetics`、`learn`、`platform`、`simulate`）构成一个**强连通组**，任意两包可互通；
-- `gates`、`review` 只向下依赖，无反向引用。
+## 2. 代码规模
 
-这不是"设计失败"，而是历史演进的结果：每个阶段新增的分析、导出、页面能力都直接
-挂在已有的物理模块旁边，而不是抽新层。接管时按**实际依赖**理解，不要按 IAU 式的分层图理解。
+2026-12-10 接管时，包内 407 个 Python 文件，后端 41 个，测试文件 393 个并收集
+3721 项。大量历史科研脚本承担编排、归档与校验职责，定位更改时先区分算子与工作流。
 
-模块级（单文件 import）无环，因此顶层 import 是安全的；问题只在包级。
-
-## 2. 代码规模的实际构成
-
-| 项目 | 实测 |
-|---|---|
-| `src/arspectwin` 子包 | **13 个**（另有根级 `cli.py` 4550 行、`schemas.py`） |
-| `.py` 文件 | 386 |
-| 真正做数值计算的模块 | **不到 40 个**（约 9%） |
-| 其余 | 一次性科研流水线、产物校验、只读展示、CLI 编排 |
-| 测试 | 353 个 `test_*.py`，收集 **3151** 个用例 |
-
-结论：**这是一个"小计算核 + 大脚手架"的结构**。改物理只涉及少数文件，
-改流程会牵动大量清单与页面。
-
-## 3. 十三个子包的职责
+## 3. 包职责
 
 | 子包 | 文件 | 职责 |
 |---|---|---|
@@ -135,9 +126,61 @@ source_background_amplitude_W_m2_sr_m, response_tilt_fraction, background_slope_
   → learn/m1_frozen_predictor.py → 预测回执 → 只读浏览器
 ```
 
+### 4.5 V0.3 应用正演
+
+```mermaid
+flowchart LR
+    API["FastAPI / 模型适配"] --> F["simulate.forward.execute_forward"]
+    F --> M1["M1 原预览配置与网格审核"]
+    F --> M2["M2 映射速率、15 态稳态与薄谱"]
+    F --> BB["Ar I/II 选线、布居、展宽、连续谱与可选传输"]
+    M1 --> I["GeneralSpectrometer：响应、线型、像素和计数"]
+    M2 --> I
+    BB --> I
+    I --> RES["原生结果：本征谱、权威像素或模型诊断"]
+    RES --> ART["API 序列化与原产物清单"]
+```
+
+`execute_forward` 根据带类型的输入选择模型，返回各模型的原生结果。
+已准备 M1 配置、线选择、原子数据和仪器 YAML 时可直接调用：
+
+```python
+from pathlib import Path
+
+from arspectwin.simulate.forward import M1ForwardInput, execute_forward, population_states
+
+preview = execute_forward(M1ForwardInput(
+    Path("preview-config.yaml"),
+    Path("atomic-snapshot.yaml"),
+    Path("line-selection.yaml"),
+    Path("instrument-config.yaml"),
+))
+expected_counts = preview.detector.expected_linear_counts
+states = population_states(preview)
+```
+
+M2 使用 `simulate.m2_forward.M2ForwardInput`，宽波段使用
+`simulate.broadband_forward.BroadbandForwardInput`。实例分别接收已映射的速率源和
+已绑定的原子数据，工作台继续负责输入源的哈希核对和运行落盘。
+D6 `RunSpec`、光谱预览和拟合直接调用 `arspectwin.forward.forward_spectrum`。
+该应用模块依次校验谱轴与光学厚度、执行传输并按需调用仪器响应和计数守恒检查。
+原 `arspectwin.spectra.forward` 延迟导出同一函数和结果类型。D6
+输入快照、数组、结果和清单兼容，用相同种子逐字节对照；旧便携归档仍可原样恢复。
+[本轮验证记录](../tasks/todo.md#2026-12-10-v03-fwd-光谱与仪器依赖拆分)
+
+`PopulationState` 可表达选中上态相对布居及柱密度尺度、CR 约化态体密度和吸收侧的
+截断或 4s 覆盖体密度。M1 与宽波段发射侧只返回所选上态。M2 的 15 态完整性只对应
+已声明网络。当前三个入口均为稳态。时间分辨模型未来需带时间轴和采样语义。
+
+宽波段中性气体模式按中性密度乘相对比值估计 Ar II 体密度，另给离子激发温度。指定上态
+柱密度模式按比值缩放离子上态柱密度，连续谱使用声明的电子密度。4s 覆盖按统计权重调整吸收侧符合条件的表列 Ar I 4s 态，含匹配的共振态。
+发射侧继续采用原有上态布居。截断配分函数仅覆盖现有表列能级和既有基态约定。电荷与粒子守恒、放电
+闭合和替代展宽模型需要独立证据与科学审批。后续新物种应先实现有来源的最小状态和跃迁，
+复用谱坐标及通用观测层，再按物种和工况单独验证。
+
 ## 5. 契约约定
 
-全库 403 个 `frozen dataclass`、260 个 pydantic 模型、0 个 TypedDict、3 个 Protocol。
+核心契约优先复用带验证的模型与带单位的数值数据包。
 
 **约定：pydantic = 磁盘/清单契约；dataclass = 内存中的数值包。**
 
@@ -151,18 +194,15 @@ source_background_amplitude_W_m2_sr_m, response_tilt_fraction, background_slope_
 | `RateSystem` / `PopulationSolution` | `dn/dt = M n + source` 的装配与解（含残差、条件数、秩） |
 | `ObservationPacket` | 无真值、无预测的观测包（`truth_policy` 强制） |
 
-## 6. 已知的层级违规（供重构参考，非当前任务）
+## 6. 层级债务
 
-| 违规 | 位置 | 说明 |
-|---|---|---|
-| 仪器层依赖反演层 | `instrument/line_tail_comparison.py:7` | 只为借用一个常数 |
-| 动力学层依赖学习层与平台层 | `kinetics/stepwise_input.py:27-28` | 借用 `pin` 与 `no_links` |
-| 物理前向函数住在反演包 | `infer/m1_response_tilt_mismatch.py:104` | 导致 `simulate → infer` 无法切断 |
-| 通用工具住在最高层 | `platform.m1_native_jobs.atomic_json/now`、`learn.m1_frozen_predictor.pin/digest` | 缺 `common` 层，造成"工具引力"反向依赖 |
-| 同层双向 | `experiment/calibration_request.py` ↔ `instrument/config.py` | L4 内部互环 |
-
-重构建议（未执行、需审批）：先抽 `arspectwin.common`（canonical/digest/pin/no_links），
-再切断 `instrument → infer` 与 `kinetics → learn/platform`，最后处理 `simulate ↔ infer`。
+接管时已定位 `instrument/line_tail_comparison.py` 的反演阈值依赖和
+`kinetics/stepwise_input.py` 的学习及门户工具依赖。 `simulate`、`infer` 共享
+多个历史拟合流程。参照 [接管基线](V03_BASELINE.zh.md) 逐边迁移，源码路径与哈希
+参与科研身份时须保留原证据。实验校准请求和仪器编译各自定义只读输入契约，由现有
+实验与仪器对象直接满足。暗谱扣除、校正计数与方差属于实验预处理，仪器侧依据
+显式暗扣状态设置正演暗电流，并核对校准覆盖、电子学来源与人工复核身份。
+[实验交接](V03_EXPERIMENT_HANDOFF.zh.md)
 
 ## 7. 接管时最容易误解的八件事
 
@@ -188,14 +228,13 @@ source_background_amplitude_W_m2_sr_m, response_tilt_fraction, background_slope_
 
 补充两条事实（影响能力宣称）：
 
-- `spectra/transfer.py::propagate_uniform_slab` **没有任何生产路径调用**，仅测试使用。
-  正演链全部是光学薄、无自吸收。
+- D6 和宽波段可用平板传输。M1 公开库预览及 M2 Maxwellian 公开库模拟采用薄极限。
 - `simulate/m1.py::simulate_m1_observation` 是遗留参考实现，只被 `__init__.py` 再导出，
   无生产调用者。生产路径是 `atomic_m1_spectrum + simulate_general_spectrometer`。
 
 ## 8. CLI 结构
 
-`cli.py` 单文件 4550 行、185 个命令，9 个分组：`data`(8)、`instrument`(5)、`model`(9)、
+2026-12-02 历史基线的 `cli.py` 为 4550 行、185 个命令，9 个分组：`data`(8)、`instrument`(5)、`model`(9)、
 `simulate`(**152**)、`experiment`(6)、`gate`(1)、`review`(1)、`audit`(2)、根命令 `info`(1)。
 
 **CLI 不是薄封装，是主要编排层**：直接 import 12 个子包（`platform` 除外）。
@@ -217,5 +256,5 @@ source_background_amplitude_W_m2_sr_m, response_tilt_fraction, background_slope_
   单独复跑均通过；如实保留，不称全绿，也不代表历史科研产物已复现。
 - 4 个文件仍用 `Path("reports/...")` 相对路径，依赖 cwd，比 `ROOT / ...` 更脆弱。
 
-隔离方案见 [TASKS.md](../TASKS.md) B3。以上计数是 2026-12-02 的本机记录，换机器或
+隔离历史见 [tasks/todo.md](../tasks/todo.md) 的 2026-12-02 B3 记录。以上计数是 2026-12-02 的本机记录，换机器或
 增减用例后须重新实测。

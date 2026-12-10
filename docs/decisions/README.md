@@ -18,3 +18,4 @@ recorded here as `ADR-NNNN-short-title.md` before a released version is changed.
   preserving the boundary between request preparation and actual rate generation.
 - `ADR-0009-effective-relaxation-evidence-request.md`: collects condition-specific four-state
   closure evidence without supplying universal or fabricated relaxation rates.
+- `ADR-0028-argon-forward-application-boundary.md`: common forward application entry with native model contracts and replay validation.
