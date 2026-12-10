@@ -28,6 +28,30 @@
 首个核查样本的灯谱及候选暗谱均已有本地快照，811.531 nm 的同域校准与独立观测
 待补充。实测核查结果和数据缺口见 [逐轮记录](../tasks/todo.md)。
 
+常规九列波长扫描可从项目根目录只读检查，并在取得预测后逐点对账。将示例输入路径
+替换为实际文件。输出路径须为新文件。
+
+```powershell
+$scan = 'D:\Data\sr430\scan.csv'
+$prediction = 'D:\Data\sr430\prediction.json'
+.\.venv\Scripts\arspec.exe experiment inspect-sr430-scan $scan --output reports/sr430-observation.json
+.\.venv\Scripts\arspec.exe experiment compare-sr430-counts $scan $prediction --output reports/sr430-residual.json
+```
+
+预测 JSON 采用 [SR430Prediction](../src/arspectwin/experiment/sr430.py) 契约，
+`schema_version` 为 `sr430-raw-count-prediction/1`。`observation_sha256`、
+`grating` 和逐点 `setpoint_nm`、`live_time_s` 使用检查结果中的源文件哈希、
+记录光栅和逐点值。预测方声明 `model_commit`、`wavelength_medium`，
+以及 `raw_total_including_dark` 计数口径，并将每个点的 `expected_counts`
+写入 `points`。`sources` 供应模型输入、采集配置、波长、线型、光谱响应、
+计数链、暗谱和标定评审文件，每个角色提供相对于预测 JSON 目录的 `path`
+与 `sha256`。
+
+入口回查原始 CSV 和全部来源字节。在扫描设置坐标上精确匹配逐点活时间，不重采样。
+饱和记录阻止比较，采集端的品质标记随报告保留。残差为预测累计计数减实测原始累计
+计数，观测端的泊松标准差由原始计数平方根给出。报告还登记预测文件与比较代码的
+哈希。标定适用域、评审结论、留出资格及模型不确定度需根据绑定的证据人工判断。
+
 | 项目 | 已有实现 | 所需实物记录 | 验收方式 |
 |---|---|---|---|
 | 设备型号与配置 | 仪器资产、采集会话和扫描设备 ID | 阵列或单色仪型号及序列、CCD/CMOS 或 PMT 型号、计数器版本和连接图 | 采集与标定 ID 可互查，软硬件和配置可复核 |
