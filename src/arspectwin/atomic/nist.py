@@ -11,9 +11,12 @@ import hashlib
 import io
 import math
 import re
+from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import TextIO
 
 import yaml
 
@@ -75,6 +78,79 @@ def _header_medium(header: list[str]) -> WavelengthMedium:
         if [column for column in header if column.startswith(prefix)] != [expected]:
             raise ValueError(f"unsupported NIST ASD {prefix} header; expected {expected}")
     return medium
+
+
+def _line_rows(
+    stream: TextIO,
+) -> Iterator[tuple[int, str, WavelengthMedium, dict[str, str]]]:
+    reader = csv.reader(stream, delimiter="\t")
+    header: list[str] | None = None
+    medium: WavelengthMedium | None = None
+    for row in reader:
+        if not row or not any(field.strip() for field in row):
+            continue
+        if row[0].strip().startswith("obs_wl"):
+            header = [field.strip() for field in row]
+            medium = _header_medium(header)
+            continue
+        if header is None or medium is None or len(row) < len(header):
+            continue
+        record = dict(zip(header, (field.strip() for field in row[: len(header)]), strict=True))
+        yield reader.line_num, header[0], medium, record
+
+
+@dataclass(frozen=True)
+class NistAsdWavelengthRecord:
+    """A source line position, including rows with incomplete transition parameters."""
+
+    source_row: int
+    wavelength_medium: WavelengthMedium
+    observed_wavelength_nm: float | None
+    ritz_wavelength_nm: float | None
+    wavelength_nm: float
+    wavelength_kind: WavelengthKind
+    observed_uncertainty_nm: float | None
+    ritz_uncertainty_nm: float | None
+    einstein_a_s: float | None
+    accuracy_code: str | None
+    probability_reference: str | None
+    wavelength_reference: str | None
+
+
+def read_nist_asd_wavelength_catalog(
+    path: str | Path, *, expected_sha256: str | None = None,
+) -> tuple[NistAsdWavelengthRecord, ...]:
+    """Read positions and source annotations without requiring complete emission data."""
+    content, _ = read_verified_bytes(Path(path), expected_sha256)
+    records = []
+    with io.StringIO(content.decode("utf-8-sig"), newline="") as stream:
+        for number, observed_key, medium, record in _line_rows(stream):
+            ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
+            observed = _number(record.get(observed_key, ""))
+            ritz = _number(record.get(ritz_key, ""))
+            position = observed if observed is not None else ritz
+            if position is None:
+                continue
+            if position <= 0:
+                raise ValueError(f"NIST ASD row {number} requires a positive line position")
+            kind = WavelengthKind.OBSERVED if observed is not None else WavelengthKind.RITZ
+            records.append(NistAsdWavelengthRecord(
+                source_row=number,
+                wavelength_medium=medium,
+                observed_wavelength_nm=observed,
+                ritz_wavelength_nm=ritz,
+                wavelength_nm=position,
+                wavelength_kind=kind,
+                observed_uncertainty_nm=_number(record.get("unc_obs_wl", "")),
+                ritz_uncertainty_nm=_number(record.get("unc_ritz_wl", "")),
+                einstein_a_s=_number(record.get("Aki(s^-1)", "")),
+                accuracy_code=record.get("Acc") or None,
+                probability_reference=record.get("tp_ref") or None,
+                wavelength_reference=record.get("line_ref") or None,
+            ))
+    if not records:
+        raise ValueError("no NIST ASD catalog positions found")
+    return tuple(records)
 
 
 def _add_level(levels: dict[str, AtomicLevel], level: AtomicLevel) -> None:
@@ -166,23 +242,9 @@ def snapshot_from_nist_asd_tsv(
     )
     levels: dict[str, AtomicLevel] = {}
     transitions: list[Transition] = []
-    header: list[str] | None = None
-    medium: WavelengthMedium | None = None
 
     with io.StringIO(content.decode("utf-8-sig"), newline="") as stream:
-        for row in csv.reader(stream, delimiter="\t"):
-            if not row or not any(field.strip() for field in row):
-                continue
-            first = row[0].strip()
-            if first.startswith("obs_wl"):
-                new_header = [field.strip() for field in row]
-                new_medium = _header_medium(new_header)
-                header, medium = new_header, new_medium
-                continue
-            if header is None or medium is None or len(row) < len(header):
-                continue
-            record = dict(zip(header, (field.strip() for field in row[: len(header)]), strict=True))
-            observed_key = header[0]
+        for _, observed_key, medium, record in _line_rows(stream):
             ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
             observed = _number(record.get(observed_key, ""))
             ritz = _number(record.get(ritz_key, ""))

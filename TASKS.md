@@ -22,7 +22,9 @@ V0.3 架构改动已固化为本地基线。[Ar II 谱线项目](docs/AR_II_PROJ
 | EXP-AR-SR430 | 首个扫描型仪器离线重放 | BLOCKED | 待同域标定、匹配暗测、独立观测及据此生成的计数预测 |
 | ARII-SRC | Ar II 源表与谱坐标基线 | VERIFIED | NIST ASD 本地导出哈希匹配，80 个能级、296 条跃迁通过逐线能量核对 |
 | ARII-REF | Ar II 同上能级薄谱参考 | VERIFIED | `9e3c398` 固定计算；逐线积分和分支关系对账，JSON 与 NPZ 字节可复现 |
-| ARII-REVIEW | Ar II 线表与混线适用域 | PENDING | 复核跃迁概率来源、邻线影响及目标仪器分辨率 |
+| ARII-REVIEW | Ar II 源表与混线敏感性 | VERIFIED | T926/L11520 与原文表 3 对账，检出 412.96820 nm 未定线强的邻线 |
+| ARII-POP | Ar II 离子布居与阵列计数 | IN_PROGRESS | 给定布居闭环已验证，真实态分辨布居与速率对应待审查 |
+| ARII-EXP | Ar II 独立放电实测验收 | BLOCKED | 两线附近的合格同配置标定、计数链与独立放电观测待取得 |
 | C1 | 光谱单位与介质 | IN_PROGRESS | C1-1 至 C1-9 已有历史验收，更多生产边界待审核 |
 | B4 / C751 | 候选 BSR 阈值与通道适用性 | BLOCKED | 独立数据及人工物理审查 |
 | B5 | 冻结产物绝对路径迁移 | BLOCKED | 证据身份迁移方案与人工确认 |
