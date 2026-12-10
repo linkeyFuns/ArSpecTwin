@@ -18,6 +18,12 @@ from arspectwin.atomic import (
     match_line_selection,
 )
 from arspectwin.instrument import GaussianLineInstrumentOperator, load_general_spectrometer_config
+from arspectwin.instrument.line_tail_comparison import (
+    ACTIVE_FLOOR_COUNTS as ACTIVE_FLOOR_COUNTS,
+)
+from arspectwin.instrument.line_tail_comparison import (
+    ACTIVE_FLOOR_FRACTION as ACTIVE_FLOOR_FRACTION,
+)
 from arspectwin.simulate.m1_scenario_sweep import (
     M1ScenarioSpec,
     validate_m1_scenario_sweep_artifact,
@@ -34,8 +40,6 @@ BackendStatus = Literal[
 ]
 RELATIVE_L2_TOLERANCE = 1e-3
 ACTIVE_MAX_RELATIVE_TOLERANCE = 7e-3
-ACTIVE_FLOOR_FRACTION = 1e-3
-ACTIVE_FLOOR_COUNTS = 1.0
 
 
 @dataclass(frozen=True)

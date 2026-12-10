@@ -29,16 +29,10 @@ from arspectwin.atomic.lxcat import (
     map_ground_excitation_to_atomic_levels,
     parse_lxcat_cross_sections,
 )
-from arspectwin.instrument import load_general_spectrometer_config, simulate_general_spectrometer
+from arspectwin.instrument import load_general_spectrometer_config
 from arspectwin.kinetics.eedf_reverse import KLEIN_ROSSELAND_FORMULA_VERSION, EnergyGapConvention
-from arspectwin.kinetics.electron_average import average_excitation_rate, maxwellian_reference
-from arspectwin.kinetics.maxwellian_network import (
-    GroundExcitationCoefficient,
-    maxwellian_deexcitation_coefficient,
-)
 from arspectwin.kinetics.mixing_4s import (
     Mapped4sMixing,
-    MixingCoefficient,
     map_4s_mixing,
     read_mixing_export,
 )
@@ -48,19 +42,9 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
     map_ngfsrdw_processes,
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
-from arspectwin.kinetics.stepwise_4s4p import (
-    StepwiseExcitationCoefficient,
-    validate_stepwise_coefficients,
-)
-from arspectwin.kinetics.system import PopulationConstraint, solve_population
-from arspectwin.kinetics.temperature_node import assemble_temperature_node
-from arspectwin.kinetics.temperature_rate_bundle import (
-    PairedRate,
-    TemperatureRateSelection,
-    average_excited_rate,
-)
 from arspectwin.schemas import AtomicSnapshot
-from arspectwin.spectra.cr import atomic_cr_spectrum
+from arspectwin.simulate.forward import execute_forward
+from arspectwin.simulate.m2_forward import M2ForwardInput
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -384,50 +368,6 @@ def _parse_manifest_files(
             raise ValueError(f"manifest file escapes repository root: {rel_path}")
         entries.append((resolved, expected_sha, expected_count))
     return entries
-
-
-def _ground_rates_at_temperature(
-    mapped: tuple[MappedGroundExcitation, ...],
-    atomic: AtomicSnapshot,
-    temperature_eV: float,
-) -> tuple[PairedRate, ...]:
-    """Compute exact Maxwellian ground excitation/deexcitation pairs from LXCat Puech tables."""
-
-    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
-    distribution = maxwellian_reference(
-        temperature_eV, max_energy_eV=max_energy_eV, points=4001
-    )
-    levels = {level.level_id: level for level in atomic.levels}
-    rates: list[PairedRate] = []
-    for process in mapped:
-        level = levels[process.atomic_level_id]
-        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
-        forward = averaged.rate_coefficient_m3_s
-        reverse = maxwellian_deexcitation_coefficient(
-            forward,
-            gap_eV=level.energy_eV,
-            temperature_eV=temperature_eV,
-            lower_degeneracy=1,
-            upper_degeneracy=level.degeneracy,
-        )
-        rates.append(
-            PairedRate(
-                family="ground",
-                process_id=process.process_id,
-                lower_level_id="ar-i-ground",
-                upper_level_id=level.level_id,
-                electron_temperature_eV=temperature_eV,
-                onset_policy="shared_ground",
-                atomic_gap_eV=level.energy_eV,
-                nominal_threshold_eV=process.threshold_eV,
-                lower_degeneracy=1,
-                upper_degeneracy=level.degeneracy,
-                excitation_m3_s=forward,
-                deexcitation_m3_s=reverse,
-                origin="direct_average",
-            )
-        )
-    return tuple(rates)
 
 
 def validate_m2_simulation_artifact(run_dir: Path) -> M2SimulationValidateResponse:
@@ -961,114 +901,37 @@ class M2SimulatorService:
             )
 
         try:
-            te = request.electron_temperature_eV
-            ground_rows = _ground_rates_at_temperature(inputs.ground_mapped, atomic, te)
-            stepwise_rows: list[PairedRate] = []
-            for stepwise_item in inputs.stepwise_mapped:
-                rate_row, _ = average_excited_rate(
-                    stepwise_item, atomic, te, onset_policy=request.onset_policy
+            forward = execute_forward(
+                M2ForwardInput(
+                    atomic=atomic,
+                    resonance=inputs.resonance,
+                    resonance_1s4_id=inputs.resonance_1s4_id,
+                    resonance_1s2_id=inputs.resonance_1s2_id,
+                    ground_mapped=inputs.ground_mapped,
+                    stepwise_mapped=inputs.stepwise_mapped,
+                    mixing_mapped=inputs.mixing_mapped,
+                    instrument=instrument_cfg,
+                    electron_temperature_eV=request.electron_temperature_eV,
+                    electron_density_m3=request.electron_density_m3,
+                    neutral_argon_density_m3=request.neutral_argon_density_m3,
+                    line_of_sight_m=request.line_of_sight_m,
+                    beta_1s4=request.beta_1s4,
+                    beta_1s2=request.beta_1s2,
+                    onset_policy=request.onset_policy,
+                    intrinsic_gaussian_sigma_pm=request.intrinsic_gaussian_sigma_pm,
+                    intrinsic_lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
+                    source_grid_points=request.source_grid_points,
                 )
-                stepwise_rows.append(rate_row)
-            mixing_rows: list[PairedRate] = []
-            for mixing_item in inputs.mixing_mapped:
-                rate_row, _ = average_excited_rate(
-                    mixing_item, atomic, te, onset_policy=request.onset_policy
-                )
-                mixing_rows.append(rate_row)
-
-            ground_coeffs = tuple(
-                GroundExcitationCoefficient(
-                    r.process_id, r.upper_level_id, r.nominal_threshold_eV, r.excitation_m3_s
-                )
-                for r in ground_rows
-            )
-            stepwise_coeffs = tuple(
-                StepwiseExcitationCoefficient(
-                    r.process_id,
-                    r.lower_level_id,
-                    r.upper_level_id,
-                    r.atomic_gap_eV,
-                    r.excitation_m3_s,
-                )
-                for r in stepwise_rows
-            )
-            validate_stepwise_coefficients(
-                atomic, stepwise_coeffs, coverage_mode="declared_subset"
-            )
-            mixing_coeffs = tuple(
-                MixingCoefficient(
-                    r.process_id,
-                    r.lower_level_id,
-                    r.upper_level_id,
-                    r.atomic_gap_eV,
-                    r.excitation_m3_s,
-                )
-                for r in mixing_rows
-            )
-            selected = TemperatureRateSelection(
-                electron_temperature_eV=te,
-                onset_policy=request.onset_policy,
-                ground=ground_coeffs,
-                stepwise=stepwise_coeffs,
-                mixing=mixing_coeffs,
-                coverage_mode="strict",
-                missing_pairs=(),
-                coverage_basis="frozen_14_34_6",
-                expected_stepwise_pairs=tuple(
-                    (c.lower_level_id, c.upper_level_id) for c in stepwise_coeffs
-                ),
-            )
-            network = assemble_temperature_node(
-                atomic,
-                inputs.resonance,
-                selected,
-                electron_density_m3=request.electron_density_m3,
-                escape_factors={
-                    inputs.resonance_1s4_id: request.beta_1s4,
-                    inputs.resonance_1s2_id: request.beta_1s2,
-                },
-            )
-            matrix = network.system.matrix_s
-            col_conservation_error = float(np.max(np.abs(matrix.sum(axis=0))))
-            solution = solve_population(
-                network.system,
-                PopulationConstraint(total_density_m3=request.neutral_argon_density_m3),
-            )
-            pop_by_state = {
-                state_id: float(density)
-                for state_id, density in zip(
-                    network.system.state_ids, solution.population_m3, strict=True
-                )
-            }
-
-            source_grid_m = np.linspace(
-                source_min_nm * 1e-9,
-                source_max_nm * 1e-9,
-                request.source_grid_points,
-                dtype=np.float64,
-            )
-            intrinsic = atomic_cr_spectrum(
-                atomic,
-                atomic.transitions,
-                source_grid_m,
-                population_by_level_m3=pop_by_state,
-                line_of_sight_m=request.line_of_sight_m,
-                gaussian_sigma_m=request.intrinsic_gaussian_sigma_pm * 1e-12,
-                lorentz_hwhm_m=request.intrinsic_lorentz_hwhm_pm * 1e-12,
-                wavelength_medium=instrument_cfg.wavelength_medium,
-            )
-            instrument_model = instrument_cfg.to_model()
-            detector = simulate_general_spectrometer(
-                intrinsic.wavelength_m,
-                intrinsic.spectral_density_W_m2_sr_m,
-                instrument_model,
-                rng=None,
-                cosmic_ray_probability=0.0,
-                max_ilsf_truncated_mass_fraction=1.0e-3,
-                wavelength_medium=instrument_model.wavelength_medium,
             )
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+
+        network = forward.network
+        selected = forward.selection
+        solution = forward.solution
+        intrinsic = forward.intrinsic
+        detector = forward.detector
+        col_conservation_error = forward.max_column_conservation_error
 
         # Persist traceable run artifacts inside runs/m2-sim/<run_id>/ and independently validate.
         run_id = uuid.uuid4().hex[:12]

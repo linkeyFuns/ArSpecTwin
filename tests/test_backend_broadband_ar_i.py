@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,10 @@ from scipy.constants import c as speed_of_light
 from scipy.constants import k as boltzmann_k
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
+from arspectwin.instrument import load_general_spectrometer_config
+from arspectwin.simulate.broadband_forward import BroadbandForwardInput, BroadbandForwardParameters
+from arspectwin.simulate.forward import execute_forward, population_states
 from backend import broadband_ar_i
 from backend.broadband_ar_i import (
     ARGON_ATOMIC_MASS_U,
@@ -519,6 +524,41 @@ def test_broadband_stage_a_magnetron_layer2_synthetic(
     assert (
         client.post(f"/api/broadband/ar-i/runs/{body['run_id']}/validate").status_code == 200
     )
+
+
+def test_forward_population_views_distinguish_emission_and_4s_absorption(tmp_path: Path) -> None:
+    raw = tmp_path / "nist_ar_i.txt"
+    raw.write_text(SYNTHETIC_NIST_TSV + "\n", encoding="utf-8")
+    snapshot = snapshot_from_nist_asd_tsv(
+        raw, wavelength_min_nm=200.0, wavelength_max_nm=1100.0, access_date=date(2026, 12, 10)
+    )
+    instrument = load_general_spectrometer_config(
+        PROJECT_ROOT / "configs" / "instruments" / "generic_silicon_oes_v1.yaml"
+    ).model
+    result = execute_forward(BroadbandForwardInput(
+        BroadbandForwardParameters(
+            population_mode="boltzmann_upper_column",
+            total_upper_column_density_m2=2e12,
+            self_absorption_mode="explicit_4s_metastable_override",
+            metastable_4s_density_m3=3e16,
+        ),
+        snapshot,
+        instrument,
+    ))
+    emission, absorption = population_states(result)
+    assert emission.species == absorption.species == "Ar I"
+    assert emission.role == "emission"
+    assert emission.scope == "selected_upper_levels"
+    assert emission.quantity == "relative_fraction"
+    assert emission.selected_upper_column_density_m2 == 2e12
+    assert sum(emission.values) == pytest.approx(1.0)
+    assert absorption.role == "absorption"
+    assert absorption.scope == "explicit_4s_only"
+    assert absorption.quantity == "number_density_m3"
+    assert absorption.selected_upper_column_density_m2 is None
+    assert len(absorption.level_ids) == len(absorption.values) == 2
+    assert sum(absorption.values) == pytest.approx(3e16)
+    assert not set(absorption.level_ids) & set(emission.level_ids)
 
 
 def test_broadband_ar_ii_missing_returns_409_without_faking(

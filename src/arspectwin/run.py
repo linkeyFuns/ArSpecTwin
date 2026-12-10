@@ -21,6 +21,7 @@ from numpy.typing import NDArray
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256, normalize_sha256
+from arspectwin.forward import forward_spectrum
 from arspectwin.instrument.acquisition import (
     RepeatAccumulation,
     ScanAcquisitionSpec,
@@ -36,7 +37,6 @@ from arspectwin.spectra.contract_v2 import (
     spectrum_v2,
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
-from arspectwin.spectra.forward import forward_spectrum
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from arspectwin.spectra.tau import synthetic_test_optical_depth
 

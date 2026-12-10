@@ -4,8 +4,8 @@ from typing import Any
 
 import numpy as np
 
-from arspectwin.infer.m1_joint_backend_audit import ACTIVE_FLOOR_COUNTS, ACTIVE_FLOOR_FRACTION
-
+ACTIVE_FLOOR_FRACTION = 1e-3
+ACTIVE_FLOOR_COUNTS = 1.0
 SUBNORMAL_NEGATIVE_LIMIT_COUNTS = float(1024 * np.finfo(float).tiny)
 
 

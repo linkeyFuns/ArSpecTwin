@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +12,7 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
+from arspectwin.forward import forward_spectrum
 from arspectwin.instrument.general import build_generic_silicon_oes_model
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra import (
@@ -26,13 +29,38 @@ from arspectwin.spectra import (
     synthetic_test_optical_depth,
 )
 from arspectwin.spectra.coordinates import convert_spectral_density
-from arspectwin.spectra.forward import forward_spectrum
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from arspectwin.spectra.tau import _numerical_sha256 as _numerical_binding
 
 
 def _axis() -> np.ndarray:
     return np.linspace(500e-9, 502e-9, 2001)
+
+
+def test_legacy_forward_exports_load_the_application_only_on_access() -> None:
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import sys
+
+import arspectwin.spectra.forward as legacy
+
+assert "arspectwin.forward" not in sys.modules
+assert "arspectwin.instrument" not in sys.modules
+assert "forward_spectrum" in dir(legacy)
+
+from arspectwin.spectra.forward import ForwardConservationAudit, ForwardResult, forward_spectrum
+from arspectwin import forward as application
+
+assert ForwardConservationAudit is application.ForwardConservationAudit
+assert ForwardResult is application.ForwardResult
+assert forward_spectrum is application.forward_spectrum
+""",
+        ],
+        check=True,
+    )
 
 
 def _spectrum(density: np.ndarray | None = None) -> object:
@@ -348,7 +376,7 @@ def test_forward_rejects_nonfinite_counts_and_audit(field: str, value: float) ->
         )
     with (
         patch(
-            "arspectwin.spectra.forward.simulate_general_spectrometer",
+            "arspectwin.forward.simulate_general_spectrometer",
             return_value=observation,
         ),
         pytest.raises(ValueError, match="finite"),

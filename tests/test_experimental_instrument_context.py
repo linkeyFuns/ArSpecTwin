@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
@@ -64,6 +66,38 @@ from arspectwin.schemas import (
     WavelengthMedium,
 )
 from tests.test_experimental_likelihood import _static_covariance_snapshot
+
+
+@pytest.mark.parametrize(
+    ("package", "entry", "independent_package"),
+    [
+        ("experiment", "build_calibration_acquisition_request", "instrument"),
+        ("instrument", "compile_calibrated_instrument_context", "experiment"),
+    ],
+)
+def test_calibration_entry_points_load_without_the_other_package(
+    package: str, entry: str, independent_package: str
+) -> None:
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import sys
+from importlib import import_module
+
+package, entry, independent_package = sys.argv[1:]
+module = import_module(f"arspectwin.{package}")
+assert callable(getattr(module, entry))
+other = f"arspectwin.{independent_package}"
+assert not any(name == other or name.startswith(other + ".") for name in sys.modules)
+""",
+            package,
+            entry,
+            independent_package,
+        ],
+        check=True,
+    )
 
 
 def _sha256(path: Path) -> str:

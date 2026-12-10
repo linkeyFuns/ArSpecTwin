@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import numpy as np
 import yaml
@@ -15,12 +15,101 @@ from numpy.typing import ArrayLike, NDArray
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256
-from arspectwin.experiment.preprocess import PreparedExperimentalObservation
 from arspectwin.instrument.general import GeneralSpectrometerModel
-from arspectwin.schemas import LicenseStatus, StrictModel
+from arspectwin.schemas import LicenseStatus, StrictModel, WavelengthMedium
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
+BoolArray = NDArray[np.bool_]
+
+
+class _ObservationCalibration(Protocol):
+    """Aligned measured calibration, detector mask, and observation provenance."""
+
+    @property
+    def intake_id(self) -> str: ...
+
+    @property
+    def instrument_id(self) -> str: ...
+
+    @property
+    def measurement_id(self) -> str: ...
+
+    @property
+    def condition_id(self) -> str: ...
+
+    @property
+    def replicate_id(self) -> str: ...
+
+    @property
+    def calibration_id(self) -> str: ...
+
+    @property
+    def manifest_file_sha256(self) -> str: ...
+
+    @property
+    def intake_report_file_sha256(self) -> str: ...
+
+    @property
+    def intake_report_content_sha256(self) -> str: ...
+
+    @property
+    def file_sha256_by_role(self) -> Mapping[str, str]: ...
+
+    @property
+    def approved_for_scientific_use(self) -> bool: ...
+
+    @property
+    def wavelength_medium(self) -> WavelengthMedium: ...
+
+    @property
+    def exposure_s(self) -> float: ...
+
+    @property
+    def pixel_index(self) -> IntArray: ...
+
+    @property
+    def wavelength_m(self) -> FloatArray: ...
+
+    @property
+    def wavelength_standard_uncertainty_m(self) -> FloatArray: ...
+
+    @property
+    def ilsf_wavelength_m(self) -> FloatArray: ...
+
+    @property
+    def ilsf_fwhm_m(self) -> FloatArray: ...
+
+    @property
+    def ilsf_lorentz_fraction(self) -> FloatArray: ...
+
+    @property
+    def response_wavelength_m(self) -> FloatArray: ...
+
+    @property
+    def relative_response(self) -> FloatArray: ...
+
+    @property
+    def relative_response_standard_uncertainty(self) -> FloatArray: ...
+
+    @property
+    def bad_pixel_mask(self) -> BoolArray: ...
+
+
+class PreparedCalibrationInput(Protocol):
+    """Calibration view of a prepared observation, including the matched-dark policy."""
+
+    @property
+    def input_observation(self) -> _ObservationCalibration: ...
+
+    @property
+    def preprocessing_id(self) -> str: ...
+
+    @property
+    def preprocessing_config_file_sha256(self) -> str: ...
+
+    @property
+    def dark_subtraction_applied(self) -> bool: ...
 
 
 class DetectorElectronicsSnapshot(StrictModel):
@@ -204,7 +293,7 @@ def _validate_hash(value: str, *, label: str) -> None:
 
 
 def compile_calibrated_instrument_context(
-    prepared: PreparedExperimentalObservation,
+    prepared: PreparedCalibrationInput,
     *,
     config: CalibratedInstrumentCompileConfig,
     config_file_sha256: str,
