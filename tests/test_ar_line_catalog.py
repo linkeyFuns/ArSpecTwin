@@ -15,6 +15,9 @@ from scipy.constants import elementary_charge
 
 from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic.nist import inspect_nist_asd_tsv, snapshot_from_nist_asd_tsv
+from arspectwin.instrument.general import build_generic_silicon_oes_model
+from arspectwin.schemas import WavelengthMedium
+from arspectwin.simulate.vacuum_line_forward import predict_vacuum_line_spectrum
 from scripts.run_ar_line_catalog import run_line_catalog
 
 _HEADER = (
@@ -104,6 +107,22 @@ def test_export_keeps_missing_intensity_blank_and_shares_partition_across_media(
     assert rows[2][field] == rows[3][field] == ""
 
 
+def test_catalog_exports_species_with_only_incomplete_transition_rows(tmp_path: Path) -> None:
+    _, ar_i = _write_source(tmp_path, "Ar I", _HEADER + _INCOMPLETE_ROW)
+    _, ar_ii = _write_source(tmp_path, "Ar II", _TSV)
+    summary = run_line_catalog(
+        tmp_path / "catalog", excitation_temperature_eV=1.0,
+        neutral_argon_density_m3=1e18, ar_ii_density_m3=2e18,
+        line_of_sight_m=0.01, ar_i_manifest=ar_i, ar_ii_manifest=ar_ii,
+        source_root=tmp_path,
+    )
+    coverage = summary["coverage"]
+    assert isinstance(coverage, dict)
+    assert coverage["Ar I"]["calculated_lines"] == 0
+    assert coverage["Ar I"]["incomplete_transition_rows"] == 1
+    assert coverage["Ar I"]["missing_field_counts"] == {"Aki(s^-1)": 1}
+
+
 def _write_instrument(tmp_path: Path, medium: str) -> Path:
     model = tmp_path / "segment.yaml"
     model.write_text(yaml.safe_dump({
@@ -168,6 +187,24 @@ def test_vacuum_export_predicts_mixed_counts_outside_old_band(tmp_path: Path) ->
         assert arrays["pixel_centers_m"][arrays["expected_linear_counts"].argmax()] == (
             pytest.approx(1240e-9, abs=0.05e-9)
         )
+
+
+def test_vuv_narrow_line_is_resolved_and_checked_before_pixel_prediction() -> None:
+    instrument = build_generic_silicon_oes_model(
+        exposure_s=0.03, conversion_counts_m2_sr_per_joule=1.0,
+        ilsf_fwhm_m=0.01e-9, dark_rate_counts_s=0.0,
+        read_noise_std_counts=0.0, full_well_counts=1e30,
+        wavelength_min_m=45e-9, wavelength_max_m=47e-9, pixel_count=256,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    result = predict_vacuum_line_spectrum(
+        np.asarray([46.1234567e-9]), np.asarray([1.0]),
+        gas_temperature_K=0.03, instrument=instrument,
+    )
+    assert result.analytic_in_band_radiance_W_m2_sr == pytest.approx(1.0)
+    assert result.source_quadrature_relative_error is not None
+    assert result.source_quadrature_relative_error < 1e-3
+    assert np.max(result.detector.expected_linear_counts) > 0.0
 
 
 @pytest.mark.parametrize(

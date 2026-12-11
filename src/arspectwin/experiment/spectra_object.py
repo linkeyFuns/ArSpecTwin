@@ -67,6 +67,7 @@ class _SpectraObject(_ObjectField):
     quality: _Quality
     relations: tuple[dict[str, JsonValue], ...]
     extensions: dict[str, JsonValue]
+    semantic_tags: tuple[str, ...] = ()
 
 
 class _ExchangeFields(StrictModel):
@@ -124,6 +125,7 @@ class ImportedSpectraObject(StrictModel):
     relations: tuple[dict[str, JsonValue], ...]
     processing_history: tuple[dict[str, JsonValue], ...]
     upstream_recipe: dict[str, JsonValue]
+    semantic_tags: tuple[str, ...] = ()
 
 
 def _verify_sources(
@@ -253,4 +255,5 @@ def import_spectra_object(
         "relations": obj.relations,
         "processing_history": fields.processing_history,
         "upstream_recipe": obj.provenance.recipe,
+        "semantic_tags": obj.semantic_tags,
     })

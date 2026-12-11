@@ -250,7 +250,7 @@ def snapshot_from_nist_asd_tsv(
         or wavelength_max_nm <= wavelength_min_nm
     ):
         raise ValueError("wavelength limits must be finite, positive and increasing")
-    return _snapshot_from_nist_asd_tsv(
+    snapshot = _snapshot_from_nist_asd_tsv(
         path,
         wavelength_range_nm=(wavelength_min_nm, wavelength_max_nm),
         access_date=access_date,
@@ -260,6 +260,8 @@ def snapshot_from_nist_asd_tsv(
         expected_sha256=expected_sha256,
         species=species,
     )
+    assert snapshot is not None
+    return snapshot
 
 
 def inspect_nist_asd_tsv(
@@ -269,7 +271,7 @@ def inspect_nist_asd_tsv(
     source_version: str,
     expected_sha256: str,
     species: str,
-) -> tuple[AtomicSnapshot, tuple[NistAsdCoverageRow, ...]]:
+) -> tuple[AtomicSnapshot | None, tuple[NistAsdCoverageRow, ...]]:
     """Verify an export and classify its data rows without applying a wavelength filter."""
     coverage: list[NistAsdCoverageRow] = []
     snapshot = _snapshot_from_nist_asd_tsv(
@@ -294,7 +296,7 @@ def _snapshot_from_nist_asd_tsv(
     expected_sha256: str | None,
     species: str,
     coverage: list[NistAsdCoverageRow] | None = None,
-) -> AtomicSnapshot:
+) -> AtomicSnapshot | None:
     species_clean = species.strip()
     if not species_clean:
         raise ValueError("species must be non-empty")
@@ -449,8 +451,10 @@ def _snapshot_from_nist_asd_tsv(
                 coverage.append(NistAsdCoverageRow(number, medium, position, transition_id, ()))
 
     transitions.sort(key=lambda transition: transition.wavelength_nm)
-    if not transitions:
+    if not transitions and coverage is None:
         raise ValueError("no complete NIST ASD transitions matched the requested filters")
+    if not transitions:
+        return None
     band = "all-wavelengths"
     if wavelength_range_nm is not None:
         lo, hi = wavelength_range_nm

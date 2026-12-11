@@ -472,5 +472,17 @@ def test_eedf_spectrum_matches_line_emission_and_changes_with_distribution(
     assert np.linalg.norm(lines / lines.sum() - changed / changed.sum()) > 0.01
     assert not (tmp_path / "runs").exists()
 
+    # The caller's coarse mesh must not miss narrow EEDF-emission line cores.
+    narrow_request = {
+        **request, "intrinsic_gaussian_sigma_pm": 1.0, "source_grid_points": 2001,
+    }
+    coarse = client.post(route, json=narrow_request)
+    fine = client.post(route, json={**narrow_request, "source_grid_points": 25001})
+    assert coarse.status_code == fine.status_code == 200
+    coarse_counts = np.asarray(coarse.json()["expected_counts"])
+    assert np.max(coarse_counts) > 100.0 * np.median(coarse_counts)
+    assert coarse.json()["resolved_source_grid_points"] > 2001
+    assert np.max(np.asarray(fine.json()["expected_counts"])) > 100.0 * np.median(coarse_counts)
+
     invalid = client.post(route, json={**request, "instrument_preset": "not-an-instrument"})
     assert invalid.status_code == 422

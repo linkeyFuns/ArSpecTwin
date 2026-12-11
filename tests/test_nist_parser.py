@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from arspectwin.atomic import nist, snapshot_from_nist_asd_tsv, write_atomic_snapshot_yaml
+from arspectwin.atomic.nist import inspect_nist_asd_tsv
 from arspectwin.schemas import AtomicSnapshot, LicenseStatus, WavelengthKind, WavelengthMedium
 
 SYNTHETIC_NIST_LIKE_TSV = """\
@@ -313,6 +314,25 @@ def test_identical_repeated_header_is_allowed(tmp_path: Path) -> None:
     header, first, second = SYNTHETIC_NIST_LIKE_TSV.splitlines()
     raw = _write_tsv(tmp_path, "\n".join([header, first, "", header, second]) + "\n")
     assert [item.wavelength_nm for item in _parse(raw).transitions] == [700.0, 710.0]
+
+
+def test_inspection_returns_coverage_when_no_complete_transitions(tmp_path: Path) -> None:
+    incomplete = _cell(SYNTHETIC_NIST_LIKE_TSV, "Aki(s^-1)", "", row=1)
+    raw = _write_tsv(
+        tmp_path, incomplete.splitlines()[0] + "\n" + incomplete.splitlines()[1] + "\n",
+    )
+    snapshot, coverage = inspect_nist_asd_tsv(
+        raw, species="Ar I", source_version="5.12", access_date=date(2026, 12, 11),
+        expected_sha256="sha256:" + hashlib.sha256(raw.read_bytes()).hexdigest(),
+    )
+    assert snapshot is None
+    assert len(coverage) == 1
+    assert coverage[0].position is not None
+    assert coverage[0].position.wavelength_nm == 700.0
+    assert coverage[0].transition_id is None
+    assert "Aki(s^-1)" in coverage[0].missing_fields
+    with pytest.raises(ValueError, match="no complete NIST ASD transitions"):
+        _parse(raw)
 
 
 @pytest.mark.parametrize("column", ["g_i", "g_k"])

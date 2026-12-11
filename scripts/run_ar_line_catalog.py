@@ -131,7 +131,7 @@ def _build_ledger(
         data_path, species=species, source_version=version,
         access_date=date.fromisoformat(str(access_date)), expected_sha256=expected_sha,
     )
-    radiances = _compute_radiances(
+    radiances = {} if snapshot is None else _compute_radiances(
         snapshot, species, density_m3=density_m3,
         excitation_temperature_eV=excitation_temperature_eV, line_of_sight_m=line_of_sight_m,
     )
@@ -146,12 +146,21 @@ def _build_ledger(
                 "position_rows": len(positions),
                 "position_span_nm": [min(positions), max(positions)],
                 "calculated_lines": sum(
-                    t.wavelength_medium == medium for t in snapshot.transitions
+                    row.wavelength_medium == medium and row.transition_id is not None
+                    for row in coverage
                 ),
             }
     summary = {
-        "snapshot_id": snapshot.snapshot_id,
-        "source": snapshot.sources[0].model_dump(mode="json"),
+        "snapshot_id": snapshot.snapshot_id if snapshot is not None else None,
+        "source": (
+            snapshot.sources[0].model_dump(mode="json") if snapshot is not None else {
+                "source_id": f"nist-asd-{version}-{species}-{access_date}",
+                "source_version": version,
+                "access_date": str(access_date),
+                "source_hash": file_sha256(data_path),
+                "license_status": "unknown",
+            }
+        ),
         "manifest_id": manifest.get("manifest_id"),
         "manifest_sha256": "sha256:" + hashlib.sha256(manifest_bytes).hexdigest(),
         "manifest_source_url": source.get("url"),

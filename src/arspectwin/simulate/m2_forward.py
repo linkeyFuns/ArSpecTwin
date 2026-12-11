@@ -33,6 +33,7 @@ from arspectwin.kinetics.temperature_rate_bundle import (
     average_excited_rate,
 )
 from arspectwin.schemas import AtomicSnapshot
+from arspectwin.simulate.broadband_forward import build_broadband_source_grid
 from arspectwin.simulate.population import PopulationState
 from arspectwin.spectra.cr import AtomicCRSpectrum, atomic_cr_spectrum
 
@@ -83,12 +84,27 @@ def calculate_m2_population_spectrum(
     source_grid_points: int,
 ) -> tuple[AtomicCRSpectrum, GeneralSpectrometerObservation]:
     """Propagate supplied M2 volume populations on the instrument wavelength axis."""
-    wavelength_m = np.linspace(
-        instrument.wavelength_min_nm * 1e-9,
-        instrument.wavelength_max_nm * 1e-9,
-        source_grid_points,
-        dtype=np.float64,
+    lower_m = instrument.wavelength_min_nm * 1e-9
+    upper_m = instrument.wavelength_max_nm * 1e-9
+    model = instrument.to_model()
+    line_padding_m = max(8.0 * gaussian_sigma_m, 130.0 * lorentz_hwhm_m)
+    selected = tuple(
+        line for line in atomic.transitions
+        if lower_m - line_padding_m <= line.wavelength_nm * 1e-9 <= upper_m + line_padding_m
     )
+    centers = np.asarray([line.wavelength_nm * 1e-9 for line in selected], dtype=np.float64)
+    adaptive = build_broadband_source_grid(
+        lower_m, upper_m, centers,
+        np.full(centers.shape, gaussian_sigma_m, dtype=np.float64),
+        np.full(centers.shape, lorentz_hwhm_m, dtype=np.float64),
+        min_ilsf_fwhm_m=float(np.min(model.ilsf_fwhm_m)),
+        gaussian_core_samples=129,
+        minimum_spacing_m=0.0,
+        background_ilsf_divisions=24,
+    )
+    wavelength_m = np.unique(np.concatenate((
+        np.linspace(lower_m, upper_m, source_grid_points, dtype=np.float64), adaptive,
+    )))
     spectrum = atomic_cr_spectrum(
         atomic, atomic.transitions, wavelength_m,
         population_by_level_m3=population_by_level_m3,
@@ -97,7 +113,6 @@ def calculate_m2_population_spectrum(
         lorentz_hwhm_m=lorentz_hwhm_m,
         wavelength_medium=instrument.wavelength_medium,
     )
-    model = instrument.to_model()
     detector = simulate_general_spectrometer(
         spectrum.wavelength_m,
         spectrum.spectral_density_W_m2_sr_m,

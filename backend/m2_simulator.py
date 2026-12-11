@@ -154,6 +154,7 @@ class M2EEDFOpticalResponse(BaseModel):
     intrinsic_gaussian_sigma_pm: float
     intrinsic_lorentz_hwhm_pm: float
     source_grid_points: int
+    resolved_source_grid_points: int
     transition_ids: list[str]
     line_radiances_W_m2_sr: list[float]
     pixel_wavelength_nm: list[float]
@@ -842,6 +843,7 @@ class M2SimulatorService:
             intrinsic_gaussian_sigma_pm=request.intrinsic_gaussian_sigma_pm,
             intrinsic_lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
             source_grid_points=request.source_grid_points,
+            resolved_source_grid_points=len(intrinsic.wavelength_m),
             transition_ids=list(intrinsic.transition_ids),
             line_radiances_W_m2_sr=list(map(float, intrinsic.integrated_line_radiance_W_m2_sr)),
             pixel_wavelength_nm=list(map(float, detector.pixel_centers_m * 1e9)),

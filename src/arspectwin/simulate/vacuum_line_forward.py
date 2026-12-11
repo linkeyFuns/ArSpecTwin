@@ -69,6 +69,7 @@ def predict_vacuum_line_spectrum(
     wavelength_m = build_broadband_source_grid(
         lower_m, upper_m, line_centres_m, sigma_m, gamma_m,
         min_ilsf_fwhm_m=min_fwhm_m, gaussian_core_samples=129,
+        minimum_spacing_m=0.0,
     )
     # The shared grid builder caps the background. Check its nominal ILSF sampling after capping.
     if np.max(np.diff(wavelength_m)) > min_fwhm_m / 6 + 32 * np.finfo(np.float64).eps * upper_m:
@@ -85,6 +86,11 @@ def predict_vacuum_line_spectrum(
         abs(sampled_radiance - analytic_radiance) / analytic_radiance
         if analytic_radiance > 0 else None
     )
+    if quadrature_error is not None and quadrature_error > 1.0e-3:
+        raise ValueError(
+            "vacuum source quadrature did not resolve the in-band line radiance "
+            f"(relative error {quadrature_error:.6g} exceeds 0.001)"
+        )
     detector = simulate_general_spectrometer(
         wavelength_m, spectral_density, instrument, wavelength_medium=WavelengthMedium.VACUUM,
         max_ilsf_truncated_mass_fraction=1e-3,

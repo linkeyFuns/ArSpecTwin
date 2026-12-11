@@ -29,6 +29,7 @@ def test_profile_preserves_raw_processed_and_provenance(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     payload = json.loads(out.read_text(encoding="utf-8"))
     assert payload["scientific_approval"] == "not_evaluated"
+    assert payload["semantic_tags"] == ["synthetic_test_only"]
     assert payload["upstream_object_file_sha256"] == digest
     assert payload["wavelength_m"] == pytest.approx([811e-9, 811.1e-9, 811.2e-9])
     assert payload["wavelength_medium"] == "air"

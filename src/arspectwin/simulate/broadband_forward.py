@@ -237,11 +237,15 @@ def build_broadband_source_grid(
     *,
     min_ilsf_fwhm_m: float,
     gaussian_core_samples: int = 33,
+    minimum_spacing_m: float = 1.0e-16,
+    background_ilsf_divisions: int = 6,
 ) -> FloatArray:
     """Build a strictly increasing adaptive non-uniform grid resolving narrow cores and ILSF."""
 
     span = wavelength_max_m - wavelength_min_m
-    bg_step = min(min_ilsf_fwhm_m / 6.0, 0.05e-9)
+    if minimum_spacing_m < 0.0 or background_ilsf_divisions < 1:
+        raise ValueError("grid spacing and ILSF sampling controls must be non-negative")
+    bg_step = min(min_ilsf_fwhm_m / background_ilsf_divisions, 0.05e-9)
     bg_count = int(min(max(math.ceil(span / bg_step) + 1, 4001), 30001))
     chunks: list[FloatArray] = [np.linspace(wavelength_min_m, wavelength_max_m, bg_count)]
 
@@ -263,8 +267,10 @@ def build_broadband_source_grid(
                 chunks.append(pts)
 
     merged = np.unique(np.concatenate(chunks))
-    keep = np.concatenate(([True], np.diff(merged) > 1.0e-16))
-    result = np.asarray(merged[keep], dtype=np.float64)
+    if minimum_spacing_m > 0.0:
+        keep = np.concatenate(([True], np.diff(merged) > minimum_spacing_m))
+        merged = merged[keep]
+    result = np.asarray(merged, dtype=np.float64)
     if result[0] > wavelength_min_m:
         result = np.concatenate(([wavelength_min_m], result))
     else:
