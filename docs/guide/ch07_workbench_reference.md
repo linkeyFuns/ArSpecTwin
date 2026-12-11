@@ -58,6 +58,34 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 计算基于给定工况下的有效布居和视线光谱正演。HiPIMS 峰值工况表示一个给定状态的快照。
 真实数据可继续通过「接入与运维」中的「实验数据接口」接入。
 
+## 7.5 导出 Ar I / Ar II 源表与薄谱线积分
+
+本地命令读取来源清单登记的两份 NIST ASD 导出，先核对原始字节的 SHA-256，再处理导出内的全部数据行。
+命令保留观测与 Ritz 波长，优先使用观测值，并保留每行的空气或真空介质。缺波长或跃迁字段时，
+账本记录原因，积分辐亮度留空。有足够字段的跃迁复用截断玻尔兹曼布居（truncated Boltzmann
+population），按能级差计算光子能量，输出光学薄（optically thin）线积分辐亮度。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-line-catalog --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05
+```
+
+| 本地文件 | 用途 |
+|---|---|
+| `line-catalog.csv` | 用物种、源表行号与 JSON 中的源文件哈希回查原始记录。逐线给出介质、状态、缺失字段、跃迁 ID 和线积分辐亮度，单位为 W m⁻² sr⁻¹ |
+| `line-catalog.json` | 记录来源版本、清单及原始文件哈希、分物种和介质的覆盖、合成输入及 CSV 哈希 |
+
+现有 Ar I 导出含 461 个线位，其中 428 条可计算，96 条处于原工作台 200–1100 nm 数值范围之外。
+空气线位范围为 320.037–1842.776 nm，真空线位范围为 80.2859–2397.306 nm。
+现有 Ar II 导出含 1934 个空气线位，范围为 200.3325–1098.2383 nm，其中 296 条可计算。
+此算例提供给定激发温度和粒子密度下的线积分，展宽、传输及仪器像素计数仍通过各自的正演入口使用。
+
+扩展时在 NIST ASD 中分别查询 Ar I、Ar II。选择全部线、真空波长、nm、制表符分隔输出，
+同时选中观测及 Ritz 波长、Einstein A 系数、能级能量（eV）、组态、项值、J、统计权重及参考来源。
+将新导出留在本地，参照仓库数据清单登记 `source` 与 `raw_artifact`、查询条件及实际 SHA-256。
+通过 `--ar-i-manifest`、`--ar-ii-manifest` 传入相应新清单；`--source-root` 指定清单中
+`raw_artifact.path` 的本地相对路径根。全真空导出可在同一坐标下检查两端覆盖。
+[NIST ASD 谱线导出表单](https://physics.nist.gov/PhysRefData/ASD/lines_form.html)
+
 ---
 
 > [← 上一章：Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) · [返回总目录](./README.md) · [下一章：CLI 与 Python API 自动化指南 →](./ch08_cli_and_python_api.md)

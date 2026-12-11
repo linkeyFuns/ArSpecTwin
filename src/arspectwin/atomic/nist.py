@@ -81,7 +81,7 @@ def _header_medium(header: list[str]) -> WavelengthMedium:
 
 
 def _line_rows(
-    stream: TextIO,
+    stream: TextIO, *, strict_rows: bool = False,
 ) -> Iterator[tuple[int, str, WavelengthMedium, dict[str, str]]]:
     reader = csv.reader(stream, delimiter="\t")
     header: list[str] | None = None
@@ -93,10 +93,13 @@ def _line_rows(
             header = [field.strip() for field in row]
             medium = _header_medium(header)
             continue
-        if header is None or medium is None or len(row) < len(header):
-            continue
-        record = dict(zip(header, (field.strip() for field in row[: len(header)]), strict=True))
-        yield reader.line_num, header[0], medium, record
+        if header is not None and medium is not None and len(row) >= len(header):
+            if strict_rows and any(field.strip() for field in row[len(header) :]):
+                raise ValueError(f"unexpected extra fields in NIST ASD row {reader.line_num}")
+            record = dict(zip(header, (field.strip() for field in row[: len(header)]), strict=True))
+            yield reader.line_num, header[0], medium, record
+        elif strict_rows:
+            raise ValueError(f"malformed NIST ASD data row {reader.line_num}")
 
 
 @dataclass(frozen=True)
@@ -117,6 +120,45 @@ class NistAsdWavelengthRecord:
     wavelength_reference: str | None
 
 
+@dataclass(frozen=True)
+class NistAsdCoverageRow:
+    """A data row in a recognized ASD table, linked to its accepted transition when complete."""
+
+    source_row: int
+    wavelength_medium: WavelengthMedium
+    position: NistAsdWavelengthRecord | None
+    transition_id: str | None
+    missing_fields: tuple[str, ...]
+
+
+def _wavelength_record(
+    number: int,
+    medium: WavelengthMedium,
+    record: dict[str, str],
+    observed: float | None,
+    ritz: float | None,
+) -> NistAsdWavelengthRecord | None:
+    position = observed if observed is not None else ritz
+    if position is None:
+        return None
+    if position <= 0:
+        raise ValueError(f"NIST ASD row {number} requires a positive line position")
+    return NistAsdWavelengthRecord(
+        source_row=number,
+        wavelength_medium=medium,
+        observed_wavelength_nm=observed,
+        ritz_wavelength_nm=ritz,
+        wavelength_nm=position,
+        wavelength_kind=WavelengthKind.OBSERVED if observed is not None else WavelengthKind.RITZ,
+        observed_uncertainty_nm=_number(record.get("unc_obs_wl", "")),
+        ritz_uncertainty_nm=_number(record.get("unc_ritz_wl", "")),
+        einstein_a_s=_number(record.get("Aki(s^-1)", "")),
+        accuracy_code=record.get("Acc") or None,
+        probability_reference=record.get("tp_ref") or None,
+        wavelength_reference=record.get("line_ref") or None,
+    )
+
+
 def read_nist_asd_wavelength_catalog(
     path: str | Path, *, expected_sha256: str | None = None,
 ) -> tuple[NistAsdWavelengthRecord, ...]:
@@ -128,26 +170,9 @@ def read_nist_asd_wavelength_catalog(
             ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
             observed = _number(record.get(observed_key, ""))
             ritz = _number(record.get(ritz_key, ""))
-            position = observed if observed is not None else ritz
-            if position is None:
-                continue
-            if position <= 0:
-                raise ValueError(f"NIST ASD row {number} requires a positive line position")
-            kind = WavelengthKind.OBSERVED if observed is not None else WavelengthKind.RITZ
-            records.append(NistAsdWavelengthRecord(
-                source_row=number,
-                wavelength_medium=medium,
-                observed_wavelength_nm=observed,
-                ritz_wavelength_nm=ritz,
-                wavelength_nm=position,
-                wavelength_kind=kind,
-                observed_uncertainty_nm=_number(record.get("unc_obs_wl", "")),
-                ritz_uncertainty_nm=_number(record.get("unc_ritz_wl", "")),
-                einstein_a_s=_number(record.get("Aki(s^-1)", "")),
-                accuracy_code=record.get("Acc") or None,
-                probability_reference=record.get("tp_ref") or None,
-                wavelength_reference=record.get("line_ref") or None,
-            ))
+            position = _wavelength_record(number, medium, record, observed, ritz)
+            if position is not None:
+                records.append(position)
     if not records:
         raise ValueError("no NIST ASD catalog positions found")
     return tuple(records)
@@ -225,6 +250,51 @@ def snapshot_from_nist_asd_tsv(
         or wavelength_max_nm <= wavelength_min_nm
     ):
         raise ValueError("wavelength limits must be finite, positive and increasing")
+    return _snapshot_from_nist_asd_tsv(
+        path,
+        wavelength_range_nm=(wavelength_min_nm, wavelength_max_nm),
+        access_date=access_date,
+        source_version=source_version,
+        only_4p_to_4s=only_4p_to_4s,
+        require_observed_wavelength=require_observed_wavelength,
+        expected_sha256=expected_sha256,
+        species=species,
+    )
+
+
+def inspect_nist_asd_tsv(
+    path: str | Path,
+    *,
+    access_date: date,
+    source_version: str,
+    expected_sha256: str,
+    species: str,
+) -> tuple[AtomicSnapshot, tuple[NistAsdCoverageRow, ...]]:
+    """Verify an export and classify its data rows without applying a wavelength filter."""
+    coverage: list[NistAsdCoverageRow] = []
+    snapshot = _snapshot_from_nist_asd_tsv(
+        path,
+        access_date=access_date,
+        source_version=source_version,
+        expected_sha256=expected_sha256,
+        species=species,
+        coverage=coverage,
+    )
+    return snapshot, tuple(coverage)
+
+
+def _snapshot_from_nist_asd_tsv(
+    path: str | Path,
+    *,
+    wavelength_range_nm: tuple[float, float] | None = None,
+    access_date: date,
+    source_version: str,
+    only_4p_to_4s: bool = False,
+    require_observed_wavelength: bool = False,
+    expected_sha256: str | None,
+    species: str,
+    coverage: list[NistAsdCoverageRow] | None = None,
+) -> AtomicSnapshot:
     species_clean = species.strip()
     if not species_clean:
         raise ValueError("species must be non-empty")
@@ -244,7 +314,9 @@ def snapshot_from_nist_asd_tsv(
     transitions: list[Transition] = []
 
     with io.StringIO(content.decode("utf-8-sig"), newline="") as stream:
-        for _, observed_key, medium, record in _line_rows(stream):
+        for number, observed_key, medium, record in _line_rows(
+            stream, strict_rows=coverage is not None
+        ):
             ritz_key = observed_key.replace("obs_wl_", "ritz_wl_", 1)
             observed = _number(record.get(observed_key, ""))
             ritz = _number(record.get(ritz_key, ""))
@@ -252,21 +324,26 @@ def snapshot_from_nist_asd_tsv(
                 continue
             selected = observed if observed is not None else ritz
             kind = WavelengthKind.OBSERVED if observed is not None else WavelengthKind.RITZ
-            if selected is None or not wavelength_min_nm <= selected <= wavelength_max_nm:
+            position = None
+            if coverage is not None:
+                position = _wavelength_record(number, medium, record, observed, ritz)
+            if selected is None and coverage is not None:
+                coverage.append(NistAsdCoverageRow(number, medium, None, None, ("wavelength",)))
+            if selected is None or (
+                wavelength_range_nm is not None
+                and not wavelength_range_nm[0] <= selected <= wavelength_range_nm[1]
+            ):
                 continue
 
-            a_value = _number(record.get("Aki(s^-1)", ""))
-            lower_energy = _number(record.get("Ei(eV)", ""))
-            upper_energy = _number(record.get("Ek(eV)", ""))
-            lower_g = _number(record.get("g_i", ""))
-            upper_g = _number(record.get("g_k", ""))
+            numeric_columns = ("Aki(s^-1)", "Ei(eV)", "Ek(eV)", "g_i", "g_k")
+            required_values = tuple(_number(record.get(column, "")) for column in numeric_columns)
+            a_value, lower_energy, upper_energy, lower_g, upper_g = required_values
             lower_configuration = record.get("conf_i", "")
             upper_configuration = record.get("conf_k", "")
             lower_term = record.get("term_i", "")
             upper_term = record.get("term_k", "")
             lower_j = record.get("J_i", "")
             upper_j = record.get("J_k", "")
-            required_values = (a_value, lower_energy, upper_energy, lower_g, upper_g)
             required_text = (
                 lower_configuration,
                 upper_configuration,
@@ -276,6 +353,21 @@ def snapshot_from_nist_asd_tsv(
                 upper_j,
             )
             if any(value is None for value in required_values) or not all(required_text):
+                if coverage is not None:
+                    missing = tuple(
+                        column
+                        for column, value in zip(numeric_columns, required_values, strict=True)
+                        if value is None
+                    ) + tuple(
+                        column
+                        for column, value in zip(
+                            ("conf_i", "conf_k", "term_i", "term_k", "J_i", "J_k"),
+                            required_text,
+                            strict=True,
+                        )
+                        if not value
+                    )
+                    coverage.append(NistAsdCoverageRow(number, medium, position, None, missing))
                 continue
             assert a_value is not None
             assert lower_energy is not None and upper_energy is not None
@@ -331,11 +423,12 @@ def snapshot_from_nist_asd_tsv(
                 ),
             )
             intensity, intensity_note = _relative_intensity(record.get("intens", ""))
+            transition_id = _stable_transition_id(
+                upper_id, lower_id, selected, species_slug=species_slug
+            )
             transitions.append(
                 Transition(
-                    transition_id=_stable_transition_id(
-                        upper_id, lower_id, selected, species_slug=species_slug
-                    ),
+                    transition_id=transition_id,
                     upper_level_id=upper_id,
                     lower_level_id=lower_id,
                     wavelength_nm=selected,
@@ -352,14 +445,20 @@ def snapshot_from_nist_asd_tsv(
                     source_id=source_id,
                 )
             )
+            if coverage is not None:
+                coverage.append(NistAsdCoverageRow(number, medium, position, transition_id, ()))
 
     transitions.sort(key=lambda transition: transition.wavelength_nm)
     if not transitions:
         raise ValueError("no complete NIST ASD transitions matched the requested filters")
+    band = "all-wavelengths"
+    if wavelength_range_nm is not None:
+        lo, hi = wavelength_range_nm
+        band = f"{lo:g}-{hi:g}nm"
     return AtomicSnapshot(
         schema_version="1.0.0",
         snapshot_id=(
-            f"{species_tag}-{wavelength_min_nm:g}-{wavelength_max_nm:g}nm-"
+            f"{species_tag}-{band}-"
             f"nist-asd-{source_version}-{access_date.isoformat()}"
         ),
         sources=(source,),

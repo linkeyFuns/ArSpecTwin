@@ -2323,3 +2323,24 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。历史默认正演及证据继续使用原口径。新增合成能力为相应假设下的 E1–E3 验证。
 5. **范围**。GitHub PR #15 和主线 `0427d3b` 常规 CI 通过，手动全量跳过。V0.4 本地分支没有远端 CI，未运行未过滤全库。实测标定、独立实验、Ar II 动力学与 EEDF 科学签署按任务表保留。环境策略拦截递归清理，本轮独占测试目录保留在系统临时目录和项目同级目录。
 6. **接续**。入口、适用域、科学阻塞和审核顺序见 [V0.4 交接](../docs/V04_DELIVERY.zh.md)。
+
+## 2026-12-11 Ar I / Ar II 波段扩展首轮
+
+1. **改动**。Codex 桌面，宿主未暴露实际模型 ID。以 `1018e8f` 建立 `codex/ar-full-spectrum`，
+   新增与 NIST 快照共用的源行分类、`scripts.run_ar_line_catalog`、定向测试及工作台操作指南。
+2. **能力**。本地报告 `reports/ar-full-spectrum-20261211-02/` 逐行登记 2395 个线位。Ar I
+   461 行中 428 条可计算，原波段外有 80 条空气线、16 条真空线；Ar II 1934 行中 296 条可计算。
+   全部原波段 628 个跃迁 ID 与工作台一致。CSV 的 SHA-256 为
+   `8e2dfb199e9f87c366043e78327745d8e25178d0b029aaabb80545fe462a6771`。
+3. **命令与结果**。`ruff check .` 通过；`mypy src backend scripts/run_ar_line_catalog.py`
+   通过，覆盖 461 文件；`pytest tests/test_ar_line_catalog.py tests/test_nist_parser.py tests/test_photon_energy_convention.py tests/test_backend_broadband_ar_i.py -q`
+   147 通过，1 条 Starlette 既有警告；`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`
+   五组精确匹配；`python docs/textbook/verify_textbook.py` 通过。
+4. **科学影响**。给定 0.9 eV 激发温度、Ar I 和 Ar II 数密度及视线长度的光学薄线积分算例。
+   复用截断玻尔兹曼归一化与能级差光子能。空气与真空逐行声明，缺跃迁概率留空。原 200–1100 nm
+   工作台、冻结数据和真实实验门禁保持原有契约。
+5. **已知问题与未运行项**。NIST 两个官方域名的导出端点均返回 HTTP 403，本轮 Ar II 仍只有原波段。
+   未建立两种物种的全真空导出覆盖结论，未验收扩展仪器配置、标定与真实观测；未运行全库 pytest。
+6. **接续计划**。用两份独立、可核验的全真空 ASD 导出重跑逐线摘要，分开核对短波和长波的覆盖与
+   无概率跃迁，再按探测器及光学系统的有效波段接入展宽和响应。可撤销本轮提交回滚，原始数据及本地
+   计算报告保留在版本库之外。
