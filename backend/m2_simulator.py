@@ -30,6 +30,7 @@ from arspectwin.atomic.lxcat import (
     parse_lxcat_cross_sections,
 )
 from arspectwin.instrument import load_general_spectrometer_config
+from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.kinetics.eedf_reverse import KLEIN_ROSSELAND_FORMULA_VERSION, EnergyGapConvention
 from arspectwin.kinetics.mixing_4s import (
     Mapped4sMixing,
@@ -44,7 +45,7 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
 from arspectwin.schemas import AtomicSnapshot
 from arspectwin.simulate.forward import execute_forward
-from arspectwin.simulate.m2_forward import M2ForwardInput
+from arspectwin.simulate.m2_forward import M2ForwardInput, calculate_m2_population_spectrum
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -134,6 +135,30 @@ class M2EEDFCRResponse(BaseModel):
     solver: M2EEDFCRSolverSummary
     rows: list[M2EEDFCRPairRow]
     states: list[M2StatePopulationRow]
+
+
+class M2EEDFOpticalRequest(M2EEDFCRRequest):
+    instrument_preset: str = Field(default="generic_silicon_oes_v1", min_length=1, max_length=128)
+    instrument_overrides: InstrumentParametersOverride | None = None
+    line_of_sight_m: float = Field(default=0.05, gt=0.0, allow_inf_nan=False)
+    intrinsic_gaussian_sigma_pm: float = Field(default=20.0, gt=0.0, le=1e5)
+    intrinsic_lorentz_hwhm_pm: float = Field(default=0.0, ge=0.0, le=1e5)
+    source_grid_points: int = Field(default=25001, ge=2001, le=200001)
+
+
+class M2EEDFOpticalResponse(BaseModel):
+    cr: M2EEDFCRResponse
+    instrument_config: GeneralSpectrometerConfig
+    photon_energy_convention: str
+    line_of_sight_m: float
+    intrinsic_gaussian_sigma_pm: float
+    intrinsic_lorentz_hwhm_pm: float
+    source_grid_points: int
+    transition_ids: list[str]
+    line_radiances_W_m2_sr: list[float]
+    pixel_wavelength_nm: list[float]
+    expected_counts: list[float]
+    saturated_mask: list[bool]
 
 
 class M2DefaultConditions(BaseModel):
@@ -700,6 +725,12 @@ class M2SimulatorService:
         )
 
     def solve_eedf_cr(self, request: M2EEDFCRRequest) -> M2EEDFCRResponse:
+        _, response = self._compute_eedf_cr(request)
+        return response
+
+    def _compute_eedf_cr(
+        self, request: M2EEDFCRRequest,
+    ) -> tuple[AtomicSnapshot, M2EEDFCRResponse]:
         distribution = request.distribution()
         inputs, manifest_binding = self._load_verified_eedf_inputs()
         atomic = inputs.atomic_loaded.snapshot
@@ -765,7 +796,7 @@ class M2SimulatorService:
             "and 15-state / 139-process reduced-CR steady-state solution (public DB, "
             "no experimental validation)"
         )
-        return M2EEDFCRResponse(
+        return atomic, M2EEDFCRResponse(
             energy_gap_convention=request.energy_gap_convention,
             scientific_scope_note=scope_note,
             atomic_snapshot_id=atomic.snapshot_id,
@@ -778,6 +809,44 @@ class M2SimulatorService:
             solver=solver,
             rows=rows,
             states=states,
+        )
+
+    def simulate_eedf_spectrum(self, request: M2EEDFOpticalRequest) -> M2EEDFOpticalResponse:
+        atomic, cr = self._compute_eedf_cr(request)
+        medium = atomic.transitions[0].wavelength_medium.value
+        preset = discover_instrument_presets(self._instruments_dir, medium=medium).get(
+            request.instrument_preset
+        )
+        if preset is None:
+            raise SimulatorInvalidRequestError(
+                f"unknown or incompatible instrument preset: {request.instrument_preset}"
+            )
+        try:
+            instrument = build_instrument_config(preset, request.instrument_overrides)
+            intrinsic, detector = calculate_m2_population_spectrum(
+                atomic,
+                {state.state_id: state.density_m3 for state in cr.states},
+                instrument,
+                line_of_sight_m=request.line_of_sight_m,
+                gaussian_sigma_m=request.intrinsic_gaussian_sigma_pm * 1e-12,
+                lorentz_hwhm_m=request.intrinsic_lorentz_hwhm_pm * 1e-12,
+                source_grid_points=request.source_grid_points,
+            )
+        except (ValueError, OSError) as error:
+            raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+        return M2EEDFOpticalResponse(
+            cr=cr,
+            instrument_config=instrument,
+            photon_energy_convention=intrinsic.photon_energy_convention.value,
+            line_of_sight_m=request.line_of_sight_m,
+            intrinsic_gaussian_sigma_pm=request.intrinsic_gaussian_sigma_pm,
+            intrinsic_lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
+            source_grid_points=request.source_grid_points,
+            transition_ids=list(intrinsic.transition_ids),
+            line_radiances_W_m2_sr=list(map(float, intrinsic.integrated_line_radiance_W_m2_sr)),
+            pixel_wavelength_nm=list(map(float, detector.pixel_centers_m * 1e9)),
+            expected_counts=list(map(float, detector.expected_linear_counts)),
+            saturated_mask=list(map(bool, detector.saturated_mask)),
         )
 
     def status(self) -> M2SimulatorStatusResponse:

@@ -1,10 +1,19 @@
 from __future__ import annotations
 
+import json
+from datetime import date
 from math import log, sqrt
+from pathlib import Path
 
 import numpy as np
 import pytest
 
+from arspectwin.atomic.io import file_sha256
+from arspectwin.schemas import AtomicLevel, AtomicSnapshot, LicenseStatus, SourceRecord
+from arspectwin.simulate.ar_ii_population import (
+    ar_ii_atomic_snapshot_sha256,
+    load_ar_ii_external_population,
+)
 from arspectwin.spectra.lines import voigt_profile
 from scripts.audit_ar_ii_lines import gaussian_window_fraction
 from scripts.run_ar_ii_prescribed_state import PrescribedState
@@ -46,3 +55,100 @@ def test_prescribed_inventory_preserves_residuals_and_checks_partial_sum() -> No
     overdrawn = state.model_copy(update={"population_by_level_m3": {"upper": 20.0}})
     with pytest.raises(ValueError, match="exceed the supplied ion density"):
         overdrawn.inventory()
+
+
+@pytest.fixture
+def external_input() -> tuple[AtomicSnapshot, dict]:
+    atomic = AtomicSnapshot(
+        schema_version="1.0.0",
+        snapshot_id="synthetic-ar-ii",
+        sources=(SourceRecord(
+            source_id="fixture", source_version="1", access_date=date(2026, 12, 11),
+            source_hash="sha256:" + "a" * 64, license_status=LicenseStatus.REVIEWED,
+        ),),
+        levels=(AtomicLevel(
+            level_id="upper", display_name="upper", species="Ar II", energy_eV=15.0,
+            degeneracy=2, source_id="fixture",
+        ),),
+        transitions=(),
+    )
+    return atomic, {
+        "schema_version": "ar-ii-external-population/1",
+        "case_id": "synthetic",
+        "origin": "synthetic_assumption_only",
+        "source_reference": "arithmetic test fixture",
+        "atomic_snapshot_id": atomic.snapshot_id,
+        "atomic_snapshot_sha256": ar_ii_atomic_snapshot_sha256(atomic),
+        "total_argon_density_m3": 100.0,
+        "neutral_density_m3": 80.0,
+        "ion_density_m3": 20.0,
+        "electron_density_m3": 20.0,
+        "line_of_sight_m": 0.5,
+        "levels": [{
+            "source_state_id": "test-upper",
+            "atomic_level_id": "upper",
+            "mapping_evidence": "fixture explicit state identity",
+            "number_density_m3": 5.0,
+        }],
+    }
+
+
+def test_external_partial_population_and_charge_inventory(tmp_path, external_input) -> None:
+    atomic, payload = external_input
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    digest = file_sha256(path)
+    result = load_ar_ii_external_population(path, atomic, expected_sha256=digest)
+    assert result.file_sha256 == digest
+    assert result.population.column_populations_m2() == {"upper": 2.5}
+    assert result.inventory.unallocated_ion_density_m3 == 15.0
+    assert result.inventory.argon_nuclei_residual_m3 == 0
+    assert result.inventory.charge_number_residual_m3 == 0
+    path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256 hash mismatch"):
+        load_ar_ii_external_population(path, atomic, expected_sha256=digest)
+
+
+@pytest.mark.parametrize(("key", "value", "message"), [
+    ("atomic_snapshot_sha256", "sha256:" + "b" * 64, "different atomic snapshot"),
+    ("total_argon_density_m3", 101.0, "total argon density"),
+    ("electron_density_m3", 21.0, "charge balance"),
+    ("origin", "external_prescribed", "upstream artifact"),
+    ("levels", [{
+        "source_state_id": "unknown",
+        "atomic_level_id": "unknown",
+        "mapping_evidence": "fixture",
+        "number_density_m3": 5.0,
+    }], "unknown or non-Ar II"),
+])
+def test_external_population_rejects_invalid_bindings(
+    tmp_path: Path, external_input, key, value, message,
+) -> None:
+    atomic, payload = external_input
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps({**payload, key: value}), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        load_ar_ii_external_population(path, atomic, expected_sha256=file_sha256(path))
+
+
+def test_external_input_binds_reviewed_upstream_bytes(tmp_path: Path, external_input) -> None:
+    atomic, payload = external_input
+    upstream = tmp_path / "upstream.json"
+    upstream.write_text('{"test-upper": 5}', encoding="utf-8")
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps({
+        **payload, "origin": "external_prescribed",
+        "source_artifact": {
+            "relative_path": upstream.name,
+            "sha256": file_sha256(upstream),
+            "version": "fixture-1",
+            "rights": "restricted",
+            "state_mapping_review_reference": "test fixture correspondence",
+        },
+    }), encoding="utf-8")
+    digest = file_sha256(path)
+    result = load_ar_ii_external_population(path, atomic, expected_sha256=digest)
+    assert result.population.model == "external_prescribed"
+    upstream.write_text('{"test-upper": 6}', encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256 hash mismatch"):
+        load_ar_ii_external_population(path, atomic, expected_sha256=digest)

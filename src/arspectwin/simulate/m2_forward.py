@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -32,6 +33,7 @@ from arspectwin.kinetics.temperature_rate_bundle import (
     average_excited_rate,
 )
 from arspectwin.schemas import AtomicSnapshot
+from arspectwin.simulate.population import PopulationState
 from arspectwin.spectra.cr import AtomicCRSpectrum, atomic_cr_spectrum
 
 
@@ -67,6 +69,45 @@ class M2ForwardResult:
     intrinsic: AtomicCRSpectrum
     detector: GeneralSpectrometerObservation
     max_column_conservation_error: float
+    population: PopulationState | None = None
+
+
+def calculate_m2_population_spectrum(
+    atomic: AtomicSnapshot,
+    population_by_level_m3: Mapping[str, float],
+    instrument: GeneralSpectrometerConfig,
+    *,
+    line_of_sight_m: float,
+    gaussian_sigma_m: float,
+    lorentz_hwhm_m: float,
+    source_grid_points: int,
+) -> tuple[AtomicCRSpectrum, GeneralSpectrometerObservation]:
+    """Propagate supplied M2 volume populations on the instrument wavelength axis."""
+    wavelength_m = np.linspace(
+        instrument.wavelength_min_nm * 1e-9,
+        instrument.wavelength_max_nm * 1e-9,
+        source_grid_points,
+        dtype=np.float64,
+    )
+    spectrum = atomic_cr_spectrum(
+        atomic, atomic.transitions, wavelength_m,
+        population_by_level_m3=population_by_level_m3,
+        line_of_sight_m=line_of_sight_m,
+        gaussian_sigma_m=gaussian_sigma_m,
+        lorentz_hwhm_m=lorentz_hwhm_m,
+        wavelength_medium=instrument.wavelength_medium,
+    )
+    model = instrument.to_model()
+    detector = simulate_general_spectrometer(
+        spectrum.wavelength_m,
+        spectrum.spectral_density_W_m2_sr_m,
+        model,
+        rng=None,
+        cosmic_ray_probability=0.0,
+        max_ilsf_truncated_mass_fraction=1.0e-3,
+        wavelength_medium=spectrum.wavelength_medium,
+    )
+    return spectrum, detector
 
 
 def _ground_rates_at_temperature(
@@ -115,8 +156,6 @@ def calculate_m2_forward(inputs: M2ForwardInput) -> M2ForwardResult:
     """Average the mapped channels, solve populations, then form thin radiance and counts."""
     atomic = inputs.atomic
     instrument_cfg = inputs.instrument
-    source_min_nm = instrument_cfg.wavelength_min_nm
-    source_max_nm = instrument_cfg.wavelength_max_nm
     te = inputs.electron_temperature_eV
     ground_rows = _ground_rates_at_temperature(inputs.ground_mapped, atomic, te)
     stepwise_rows: list[PairedRate] = []
@@ -193,30 +232,25 @@ def calculate_m2_forward(inputs: M2ForwardInput) -> M2ForwardResult:
         for state_id, density in zip(network.system.state_ids, solution.population_m3, strict=True)
     }
 
-    source_grid_m = np.linspace(
-        source_min_nm * 1e-9,
-        source_max_nm * 1e-9,
-        inputs.source_grid_points,
-        dtype=np.float64,
-    )
-    intrinsic = atomic_cr_spectrum(
-        atomic,
-        atomic.transitions,
-        source_grid_m,
-        population_by_level_m3=pop_by_state,
+    intrinsic, detector = calculate_m2_population_spectrum(
+        atomic, pop_by_state, instrument_cfg,
         line_of_sight_m=inputs.line_of_sight_m,
         gaussian_sigma_m=inputs.intrinsic_gaussian_sigma_pm * 1e-12,
         lorentz_hwhm_m=inputs.intrinsic_lorentz_hwhm_pm * 1e-12,
-        wavelength_medium=instrument_cfg.wavelength_medium,
+        source_grid_points=inputs.source_grid_points,
     )
-    instrument_model = instrument_cfg.to_model()
-    detector = simulate_general_spectrometer(
-        intrinsic.wavelength_m,
-        intrinsic.spectral_density_W_m2_sr_m,
-        instrument_model,
-        rng=None,
-        cosmic_ray_probability=0.0,
-        max_ilsf_truncated_mass_fraction=1.0e-3,
-        wavelength_medium=instrument_model.wavelength_medium,
+    population = PopulationState(
+        species="Ar I",
+        role="kinetics",
+        scope="reduced_network",
+        quantity="number_density_m3",
+        level_ids=network.system.state_ids,
+        values=tuple(map(float, solution.population_m3)),
+        model="maxwellian_cr_15_state",
+        state_space_id=atomic.snapshot_id,
+        total_number_density_m3=inputs.neutral_argon_density_m3,
+        line_of_sight_m=inputs.line_of_sight_m,
     )
-    return M2ForwardResult(network, selected, solution, intrinsic, detector, col_conservation_error)
+    return M2ForwardResult(
+        network, selected, solution, intrinsic, detector, col_conservation_error, population
+    )

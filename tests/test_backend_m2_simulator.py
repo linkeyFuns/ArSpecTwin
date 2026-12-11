@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 import yaml
 from fastapi.testclient import TestClient
+from scipy.constants import c, h
 
 from arspectwin.atomic import file_sha256
 from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
@@ -415,3 +416,61 @@ def test_eedf_cr_solves_15_state_139_process_on_public_sources(
     assert len(body["rows"]) == 54
     assert len(body["states"]) == 15
     assert sum(st["density_m3"] for st in body["states"]) == pytest.approx(1.0e21, rel=1e-9)
+
+
+@pytest.mark.local_raw_data
+def test_eedf_spectrum_matches_line_emission_and_changes_with_distribution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    svc = m2_simulator.M2SimulatorService(runs_root=tmp_path / "runs")
+    client = _bind_service(monkeypatch, svc)
+    request = {
+        **EEDF_REQUEST,
+        "energy_gap_convention": "atomic_gap",
+        "electron_density_m3": 1.0e16,
+        "neutral_argon_density_m3": 1.0e21,
+        "beta_1s4": 0.01,
+        "beta_1s2": 0.1,
+        "line_of_sight_m": 0.05,
+    }
+    route = "/api/m2/simulator/eedf-spectrum"
+    result = client.post(route, json=request)
+    assert result.status_code == 200, result.text
+    body = result.json()
+    assert body["cr"]["simulation_assumption_only"] is True
+    assert body["cr"]["experimental_validation"] is False
+    assert body["cr"]["review_status"] == "unreviewed"
+    assert len(body["transition_ids"]) == 29
+    assert np.all(np.asarray(body["expected_counts"]) >= 0)
+    assert np.all(np.isfinite(body["expected_counts"]))
+    assert len(body["expected_counts"]) == len(body["pixel_wavelength_nm"])
+    assert len(body["saturated_mask"]) == len(body["expected_counts"])
+    legacy = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={key: value for key, value in request.items() if key != "line_of_sight_m"},
+    )
+    assert legacy.status_code == 200, legacy.text
+    assert body["cr"] == legacy.json()
+
+    states = {row["state_id"]: row["density_m3"] for row in body["cr"]["states"]}
+    atomic = svc._load_public_inputs().atomic_loaded.snapshot
+    radiances = [
+        states[line.upper_level_id] * 0.05 * line.einstein_a_s * h * c
+        / (4 * np.pi * line.wavelength_nm * 1e-9)
+        for line in atomic.transitions
+    ]
+    assert body["transition_ids"] == [line.transition_id for line in atomic.transitions]
+    np.testing.assert_allclose(body["line_radiances_W_m2_sr"], radiances, rtol=1e-12, atol=0)
+
+    other = client.post(route, json={
+        **request, "energy_eV": [0.0, 10.0, 20.0, 40.0],
+        "probability_per_eV": [0.0, 0.1, 0.0, 0.0],
+    })
+    assert other.status_code == 200, other.text
+    lines = np.array(body["line_radiances_W_m2_sr"])
+    changed = np.array(other.json()["line_radiances_W_m2_sr"])
+    assert np.linalg.norm(lines / lines.sum() - changed / changed.sum()) > 0.01
+    assert not (tmp_path / "runs").exists()
+
+    invalid = client.post(route, json={**request, "instrument_preset": "not-an-instrument"})
+    assert invalid.status_code == 422

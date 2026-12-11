@@ -84,3 +84,41 @@ Einstein A 之比为 2.93103。两个结果均涉及同一上能级，分支比�
 归档中覆盖两线的 250–550 nm、0.2 nm 步长记录有 1,501 点，采集端诊断报告将其列为
 汞灯全谱。其余几份细步长覆盖记录涉及自动切栅或采集失败。独立放电数据齐备后，经
 [SR430 实验接入与对账](V03_EXPERIMENT_HANDOFF.zh.md) 验证逐点计数。
+
+## V0.4 外部布居与候选态映射
+
+NIST ASD 5.12 给出辐射能级、线位置和跃迁概率。当前本地 Ar II 清单覆盖 200–1100 nm，
+并绑定原始导出。机器解析和一致性核对已完成，数据权利按本地清单审核。
+OPEN-ADAS 的两份候选 ADF04 在网页列有自发辐射和电子碰撞激发。其温度表范围仅用于筛选，
+且与态覆盖、母项和所需过程分别核对。公开目录可以查阅。原文件再分发、商用或随软件发布
+需要权利方许可。 [NIST ASD](https://www.nist.gov/pml/atomic-spectra-database) ·
+[ADF04 说明](https://open.adas.ac.uk/adf04) · [OPEN-ADAS 使用条款](https://open.adas.ac.uk/terms-and-conditions)
+
+| NIST 本地水平与依据 | ADF04 候选与温度范围 | 对应状态 |
+|---|---|---|
+| `ar-ii-level-97b5a494e4b4`。两参考线共享上态，4p，¹D 母项，²P°，J=1/2，172816.293 cm⁻¹。 | `cllike_dcg07#ar1.dat`，0.345–68.93 eV。有同母项 4p 双重 P 项，列值 172415 cm⁻¹。 | 不可拆分。项级状态包含多个 J，不能把整项速率各自当成单态速率。 |
+| 同一共享上态。 | `ssh42_cs_ic#ar1.dat`，0.034–689 eV。有多组 4p 双重 P 的 J=1/2 条目。 | 未唯一确认。公开标签未注明可用于识别目标态的母项，表列能量不等于目标值。 |
+| `ar-ii-level-fe0ff3e4d9b3`。413.17232 nm 的下态，4s，¹D 母项，²D，J=3/2，148620.141 cm⁻¹。 | 细结构候选中存在相同 J 的 4s 双重 D。 | 待确认母项和谱线连通关系。 |
+| `ar-ii-level-97466efaf98d`。447.47591 nm 的下态，3d，³P 母项，²D，J=3/2，150474.990 cm⁻¹。 | 细结构候选中存在多组相同 J 的 3d 双重 D。 | 不唯一，需以母项、能量、不确定度与跃迁组合交叉核对。 |
+
+[项级态表](https://open.adas.ac.uk/element/detail/adf04/cllike/cllike_dcg07%5D%5Bar1.dat) ·
+[细结构态表](https://open.adas.ac.uk/element/detail/adf04/copssh%5D%5B18/ssh42_cs_ic%5D%5Bar1.dat)
+
+运行时使用原始 [清单](../data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml) 加载规范
+NIST 快照，并在新输入 `ar-ii-external-population/1` 中绑定快照 ID 和完整摘要。
+每行记录来源态 ID、已审核对应的 NIST 态 ID、映射依据和 m⁻³ 布居。外部来源另记录
+本地文件、版本、SHA-256、使用权状态及映射审查引用。入口验证材料身份和显式映射，
+来源内容如何转换为输入仍以随附审查为准。
+
+新接口的均匀体系限于 Ar I、Ar II 和电子三类粒子。同时检查总氩、电荷与所列部分布居，
+记录未分配的离子密度。无态布居声明的谱线不列入选择。模型继续复用能级差光子能量、
+高斯本征谱与既有阵列仪器。双层输入设计为未来带来源的电离、复合或输运模块保留外部提供
+态布居和粒子清单的接口，当前不计算这些过程。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_ii_external_population --show-snapshot
+.\.venv\Scripts\python.exe -m scripts.run_ar_ii_external_population '<布居.json>' '<新本地目录>' --sha256 'sha256:<64位摘要>' --gaussian-sigma-nm 0.020
+```
+
+合成参考以新接口重放，5 个数组和 6 条线积分与旧参考完全相同。新报告携带独立模式与源码
+身份。尚无用于目标态的可靠完整映射与受审速率包，Ar II CR 按阻塞登记。

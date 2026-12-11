@@ -4439,7 +4439,7 @@ def validate_experimental_forward_trials(output_directory: Path) -> None:
     typer.echo("scientific approval: not evaluated by this command")
 
 
-def _emit_sr430_json(content: str, output: Path | None) -> None:
+def _emit_experiment_json(content: str, output: Path | None) -> None:
     if output is None:
         typer.echo(content)
         return
@@ -4455,9 +4455,29 @@ def inspect_sr430_scan_command(
     """Verify an SR430 wavelength-scan export and report setpoints, live times and counts."""
     try:
         observation = load_sr430_wavelength_scan(scan_csv)
-        _emit_sr430_json(observation.model_dump_json(indent=2), output)
+        _emit_experiment_json(observation.model_dump_json(indent=2), output)
     except (OSError, ValueError) as error:
         typer.echo(f"SR430 scan blocked: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+
+@experiment_app.command("predict-sr430-counts")
+def predict_sr430_counts_command(
+    scan_csv: Path,
+    request_json: Path,
+    output: Annotated[Path, typer.Option(help="New prediction JSON in the request directory.")],
+) -> None:
+    """Generate a raw-count prediction for a hash-bound synthetic SR430 scan."""
+    from arspectwin.instrument.acquisition import ScanAcquisitionBlockedError
+    from arspectwin.sr430_forward import generate_sr430_raw_prediction
+
+    try:
+        if output.resolve().parent != request_json.resolve().parent:
+            raise ValueError("SR430 prediction output must share the request bundle directory")
+        prediction = generate_sr430_raw_prediction(scan_csv, request_json)
+        _emit_experiment_json(prediction.model_dump_json(indent=2), output)
+    except (OSError, ValueError, ScanAcquisitionBlockedError) as error:
+        typer.echo(f"SR430 prediction blocked: {error}", err=True)
         raise typer.Exit(code=1) from error
 
 
@@ -4470,9 +4490,27 @@ def compare_sr430_counts_command(
     """Compare source-bound predictions and raw SR430 counts on identical scan setpoints."""
     try:
         comparison = compare_sr430_raw_counts(scan_csv, prediction_json)
-        _emit_sr430_json(comparison.model_dump_json(indent=2), output)
+        _emit_experiment_json(comparison.model_dump_json(indent=2), output)
     except (OSError, ValueError) as error:
         typer.echo(f"SR430 comparison blocked: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+
+@experiment_app.command("import-spectra-object")
+def import_spectra_object_command(
+    object_json: Path,
+    data_root: Path,
+    sha256: Annotated[str, typer.Option(help="Expected SHA-256 of the upstream object file.")],
+    output: Annotated[Path | None, typer.Option(help="Write a new local import JSON.")] = None,
+) -> None:
+    """Read the exchange profile without changing the upstream object or EXP-AR approval."""
+    from arspectwin.experiment.spectra_object import import_spectra_object
+
+    try:
+        result = import_spectra_object(object_json, expected_sha256=sha256, data_root=data_root)
+        _emit_experiment_json(result.model_dump_json(indent=2), output)
+    except (ValueError, OSError) as error:
+        typer.echo(f"spectra-object import blocked: {error}", err=True)
         raise typer.Exit(code=1) from error
 
 

@@ -3,7 +3,7 @@ name: CI
 # 触发策略说明（2026-12-02）
 # - push 仅在 main 触发，控制私有仓库 Actions 额度；PR 一律触发。
 # - 事件键与 run 步骤受 tests/test_engineering_configuration.py 守护，
-#   修改前请先读该测试，不要删除 pull_request 或增删 run 步骤。
+#   修改时同步更新该测试，保留现有触发规则和质量检查。
 # - 已知：依赖本地 reports/、data/raw/、data/processed/ 与准备环境的用例已用 marker 隔离
 #   （TASKS.md B3）；CI 默认只运行不依赖本地产物的用例。
 # - workflow_dispatch 的 full 任务运行未过滤全集，用于查看缺失产物的跳过清单；
@@ -42,6 +42,7 @@ jobs:
     - run: python -m pip install -e ".[dev,web]"
     - run: python -m ruff check .
     - run: python -m mypy src backend
+    - run: python -m scripts.audit_package_imports --check
     - run: python -m pytest tests/test_backend_*.py -q
     - run: python -m pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv" --cov=arspectwin --cov-report=term-missing
 

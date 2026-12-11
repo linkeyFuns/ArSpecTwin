@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
+from scipy.constants import c, h
 from typer.testing import CliRunner
 
 from arspectwin.atomic.io import file_sha256
@@ -15,6 +18,16 @@ from arspectwin.experiment.sr430 import (
     compare_sr430_raw_counts,
     load_sr430_wavelength_scan,
 )
+from arspectwin.forward import forward_spectrum
+from arspectwin.schemas import WavelengthMedium
+from arspectwin.spectra import (
+    SpectralDensityUnit,
+    SpectralGridDeclaration,
+    spectrum_v2,
+    synthetic_test_optical_depth,
+)
+from arspectwin.spectra.photon_energy import PhotonEnergyConvention
+from arspectwin.sr430_forward import SR430SpectrumInput
 
 _SCAN = """\
 # 波长扫描（光谱）  grating=2
@@ -156,3 +169,122 @@ def test_comparison_preserves_acquisition_qc_status(
     payload["observation_sha256"] = file_sha256(scan_csv)
     prediction_json.write_text(json.dumps(payload), encoding="utf-8")
     assert compare_sr430_raw_counts(scan_csv, prediction_json).qc_flags_reported
+
+
+@pytest.fixture
+def synthetic_replay_request(tmp_path: Path, scan_csv: Path) -> Path:
+    configuration = {
+        "chain_id": "synthetic-sr430",
+        "grating": 2,
+        "entrance_slit_m": 40e-6,
+        "exit_slit_m": 40e-6,
+        "counting_settings_id": "synthetic-threshold",
+    }
+    grid = [810e-9, 811e-9, 812e-9]
+    coordinates = np.array(grid)
+    medium = WavelengthMedium.VACUUM
+    convention = PhotonEnergyConvention.TABULATED_WAVELENGTH
+    legacy = SimpleNamespace(
+        wavelength_medium=medium,
+        wavelength_m=coordinates,
+        spectral_density_W_m2_sr_m=np.full(3, 30.0),
+        photon_energy_convention=convention,
+    )
+    initial = spectrum_v2(legacy, grid=SpectralGridDeclaration(
+        wavelength_medium=medium,
+        photon_energy_convention=convention,
+        spectral_density_unit=SpectralDensityUnit.PER_METRE,
+    ))
+    tau = synthetic_test_optical_depth(
+        coordinates, wavelength_medium=medium, scale=0.0, confirm_test_only=True,
+    )
+    spectrum = SR430SpectrumInput.from_forward_result(forward_spectrum(initial, tau))
+    payloads = {
+        "model_input": spectrum.model_dump(mode="json"),
+        "acquisition_configuration": {
+            **configuration,
+            "observation_sha256": file_sha256(scan_csv),
+            "wavelength_medium": "vacuum",
+            "bin_count": 1024,
+            "bin_width_s": 0.00032768,
+        },
+        "wavelength": {
+            "wavelength_medium": "vacuum",
+            "minimum_setpoint_nm": 810.9,
+            "maximum_setpoint_nm": 811.1,
+            "offset_m": 0.0,
+        },
+        "line_shape": {
+            "collection_etendue_m2_sr": 1e-8,
+            "monochromator_passband_m": 0.2e-9,
+            "monochromator_transmission": 0.25,
+        },
+        "spectral_response": {
+            "wavelength_medium": "vacuum",
+            "wavelength_m": grid,
+            "quantum_efficiency": [0.5, 0.5, 0.5],
+        },
+        "count_chain": {"maximum_linear_rate_counts_s": 1e6},
+        "dark": {"dark_rate_counts_s": 10.0},
+    }
+    sources = {}
+    for role, payload in payloads.items():
+        path = tmp_path / f"{role}.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        sources[role] = {"path": path.name, "sha256": file_sha256(path)}
+    review = tmp_path / "calibration_review.json"
+    review.write_text(json.dumps({
+        "review_status": "synthetic_test_only",
+        "configuration": configuration,
+        "approved_fixture_hashes": {
+            role: reference["sha256"] for role, reference in sources.items()
+            if role != "model_input"
+        },
+    }), encoding="utf-8")
+    sources["calibration_review"] = {"path": review.name, "sha256": file_sha256(review)}
+    request = tmp_path / "request.json"
+    request.write_text(json.dumps({
+        "schema_version": "sr430-synthetic-replay-request/1",
+        "model_commit": "a" * 40,
+        "sources": sources,
+    }), encoding="utf-8")
+    return request
+
+
+def test_generated_prediction_round_trips_through_raw_comparison(
+    tmp_path: Path, scan_csv: Path, synthetic_replay_request: Path,
+) -> None:
+    path = tmp_path / "prediction.json"
+    command = [
+        "experiment", "predict-sr430-counts", str(scan_csv), str(synthetic_replay_request),
+        "--output", str(path),
+    ]
+    runner = CliRunner()
+    result = runner.invoke(app, command)
+    assert result.exit_code == 0, result.output
+    comparison = compare_sr430_raw_counts(scan_csv, path)
+    assert comparison.scientific_review == "not_evaluated"
+    rate = 30.0 * np.array([811e-9, 811.02e-9]) * 0.2e-9 * 0.5 * 0.25 * 1e-8 / (h * c)
+    expected = (rate + 10.0) * np.array([0.33554432, 0.67108864])
+    np.testing.assert_allclose([point.expected_counts for point in comparison.points], expected)
+    np.testing.assert_allclose(
+        [point.predicted_minus_observed_counts for point in comparison.points],
+        expected - [1024, 2048],
+    )
+    digest = file_sha256(path)
+    assert runner.invoke(app, command).exit_code == 1
+    assert file_sha256(path) == digest
+
+
+def test_hash_valid_dark_replacement_requires_new_review(
+    tmp_path: Path, scan_csv: Path, synthetic_replay_request: Path,
+) -> None:
+    from arspectwin.sr430_forward import generate_sr430_raw_prediction
+
+    dark = tmp_path / "dark.json"
+    dark.write_text('{"dark_rate_counts_s":20}', encoding="utf-8")
+    request = json.loads(synthetic_replay_request.read_text(encoding="utf-8"))
+    request["sources"]["dark"]["sha256"] = file_sha256(dark)
+    synthetic_replay_request.write_text(json.dumps(request), encoding="utf-8")
+    with pytest.raises(ValueError, match="review does not bind"):
+        generate_sr430_raw_prediction(scan_csv, synthetic_replay_request)

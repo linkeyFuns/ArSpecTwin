@@ -1,0 +1,143 @@
+{
+  "id": "obj-6c40080f9cd9014a",
+  "version": 1,
+  "created_at": "2026-12-11 08:00:00",
+  "content_sha256": "6f869eaa7df5760e02acb16f61cf2b3a112d0ce2a731204ee73601815b223261",
+  "raw_bytes": 56,
+  "semantic_tags": [
+    "synthetic_test_only"
+  ],
+  "axes": [
+    {
+      "name": "Scan setpoint",
+      "quantity": "wavelength",
+      "unit": "nm",
+      "values": [
+        811.0,
+        811.1,
+        811.2
+      ],
+      "resolution": null,
+      "monotonic": true,
+      "missing_intervals": [],
+      "interpolated": false
+    }
+  ],
+  "measures": [
+    {
+      "name": "Original SR430 cumulative counts",
+      "quantity": "raw_counts",
+      "unit": "count",
+      "values": [
+        10,
+        7,
+        0
+      ],
+      "sigma": null,
+      "sigma_origin": "none",
+      "missing_semantics": {}
+    },
+    {
+      "name": "Dark corrected rate",
+      "quantity": "processed_intensity",
+      "unit": "count/s",
+      "values": [
+        4.5,
+        3.0,
+        null
+      ],
+      "sigma": [
+        0.6,
+        0.5,
+        null
+      ],
+      "sigma_origin": "empirical",
+      "missing_semantics": {
+        "2": "masked"
+      }
+    }
+  ],
+  "provenance": {
+    "source_paths": [
+      "raw.csv",
+      "calibration.json"
+    ],
+    "source_sha256": {
+      "raw.csv": "6f869eaa7df5760e02acb16f61cf2b3a112d0ce2a731204ee73601815b223261",
+      "calibration.json": "a184022f6578eb8d675a57705b79b27023a95d99a4f6514ee6bc83e62f9fdafd"
+    },
+    "software": {
+      "producer": "spectra-platform interchange fixture"
+    },
+    "importer": {},
+    "recipe": {
+      "operation": "subtract fixture dark then divide by live time"
+    },
+    "operator": null,
+    "config_hashes": {}
+  },
+  "quality": {
+    "fidelity": "F2",
+    "state": "complete",
+    "capabilities": [],
+    "forbidden": [],
+    "comparability": [],
+    "missing_intervals": [],
+    "warnings": [],
+    "sigma_origin": "none"
+  },
+  "capabilities": [],
+  "relations": [
+    {
+      "type": "derived_from",
+      "target": "obj-b90ae1b9709738c0"
+    }
+  ],
+  "extensions": {
+    "arspectwin_oes_exchange": {
+      "schema_version": "arspectwin-oes-exchange/1",
+      "fields": {
+        "acquisition_id": "synthetic-scan-1",
+        "acquired_at": "2026-12-11T08:00:00+08:00",
+        "exposure_s": [
+          2.0,
+          2.0,
+          3.0
+        ],
+        "instrument_id": "synthetic-sr430",
+        "calibration_id": "synthetic-calibration",
+        "calibration_path": "calibration.json",
+        "wavelength_medium": "air",
+        "primary_raw_path": "raw.csv",
+        "raw_measure": "Original SR430 cumulative counts",
+        "processed_measure": "Dark corrected rate",
+        "usable_mask": [
+          true,
+          true,
+          false
+        ],
+        "mask_reasons": [
+          [],
+          [],
+          [
+            "synthetic_bad_point"
+          ]
+        ],
+        "parent_source_paths": {
+          "obj-b90ae1b9709738c0": "raw.csv"
+        },
+        "processing_history": [
+          {
+            "operation": "subtract_dark_count",
+            "counts": 1
+          },
+          {
+            "operation": "divide_by_live_time_s"
+          }
+        ]
+      }
+    }
+  },
+  "diagnostics": [],
+  "schema_version": "spectra-object/1"
+}

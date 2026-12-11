@@ -153,6 +153,9 @@ class BroadbandAssumptions:
     maximum_vdw_hwhm_pm: float
     maximum_stark_hwhm_pm: float
     stark_model: str | None
+    input_electron_density_m3: float | None = None
+    line_ion_density_m3: float | None = None
+    continuum_ion_density_m3: float | None = None
 
 
 @dataclass(frozen=True)
@@ -470,6 +473,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                 level_ids=ar_i_spec.upper_level_ids,
                 values=tuple(map(float, ar_i_spec.upper_relative_population)),
                 selected_upper_column_density_m2=effective_upper_col,
+                model=request.population_mode,
+                state_space_id=full_snapshot.snapshot_id,
+                line_of_sight_m=los_out,
             )
         )
 
@@ -496,6 +502,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                 level_ids=ar_ii_spec.upper_level_ids,
                 values=tuple(map(float, ar_ii_spec.upper_relative_population)),
                 selected_upper_column_density_m2=ar_ii_upper_col,
+                model=request.population_mode,
+                state_space_id=ar_ii_snapshot.snapshot_id,
+                line_of_sight_m=los_out,
             )
         )
 
@@ -516,6 +525,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
     cont_ff_rad = 0.0
     cont_fb_rad = 0.0
     cont_total_rad = 0.0
+    ion_density_for_cont: float | None = None
     if request.include_continuum and request.electron_density_m3 > 0.0:
         ion_density_for_cont = (
             ar_ii_ion_density_m3
@@ -596,6 +606,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                     quantity="number_density_m3",
                     level_ids=neutral_ids,
                     values=tuple(level_densities[level_id] for level_id in neutral_ids),
+                    model=request.self_absorption_mode,
+                    state_space_id=full_snapshot.snapshot_id,
+                    line_of_sight_m=request.line_of_sight_m,
                 )
             )
         if ar_ii_snapshot is not None:
@@ -613,6 +626,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                         quantity="number_density_m3",
                         level_ids=ion_ids,
                         values=tuple(level_densities[level_id] for level_id in ion_ids),
+                        model="truncated_boltzmann",
+                        state_space_id=ar_ii_snapshot.snapshot_id,
+                        line_of_sight_m=request.line_of_sight_m,
                     )
                 )
 
@@ -691,6 +707,13 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             maximum_vdw_hwhm_pm=vdw_max_pm,
             maximum_stark_hwhm_pm=stark_max_pm,
             stark_model=stark_tag,
+            input_electron_density_m3=request.electron_density_m3,
+            line_ion_density_m3=(
+                ar_ii_ion_density_m3
+                if selected_ar_ii and request.population_mode == "boltzmann_neutral_gas"
+                else None
+            ),
+            continuum_ion_density_m3=ion_density_for_cont,
         ),
         detector=detector,
         populations=tuple(populations),
