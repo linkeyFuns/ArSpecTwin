@@ -17,6 +17,13 @@ from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic.nist import inspect_nist_asd_tsv, snapshot_from_nist_asd_tsv
 from arspectwin.instrument.general import build_generic_silicon_oes_model
 from arspectwin.schemas import WavelengthMedium
+from arspectwin.simulate.broadband_forward import (
+    BroadbandForwardInput,
+    BroadbandForwardParameters,
+    calculate_broadband_forward,
+    calculate_native_vacuum_broadband_forward,
+)
+from arspectwin.simulate.scene import SceneSource, SceneSpec, execute_scene
 from arspectwin.simulate.vacuum_line_forward import predict_vacuum_line_spectrum
 from scripts.run_ar_line_catalog import run_line_catalog
 
@@ -205,6 +212,73 @@ def test_vuv_narrow_line_is_resolved_and_checked_before_pixel_prediction() -> No
     assert result.source_quadrature_relative_error is not None
     assert result.source_quadrature_relative_error < 1e-3
     assert np.max(result.detector.expected_linear_counts) > 0.0
+    with pytest.raises(ValueError, match="vacuum source quadrature did not resolve"):
+        predict_vacuum_line_spectrum(
+            np.asarray([46.1234567e-9]), np.asarray([1.0]),
+            gas_temperature_K=1e-20, instrument=instrument,
+        )
+
+
+def test_vacuum_line_scene_rejects_an_excessive_ilsf_workload() -> None:
+    instrument = build_generic_silicon_oes_model(
+        exposure_s=0.03, conversion_counts_m2_sr_per_joule=1.0,
+        ilsf_fwhm_m=10e-9, dark_rate_counts_s=0.0,
+        read_noise_std_counts=0.0, full_well_counts=1e30,
+        wavelength_min_m=400e-9, wavelength_max_m=500e-9, pixel_count=256,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    with pytest.raises(ValueError, match="1500 line grid budget"):
+        predict_vacuum_line_spectrum(
+            np.full(1501, 450e-9), np.ones(1501), gas_temperature_K=300,
+            instrument=instrument, enforce_work_budget=True,
+        )
+
+
+def test_vacuum_plasma_uses_native_broadening_continuum_and_transfer(tmp_path: Path) -> None:
+    raw, _ = _write_source(tmp_path, "Ar I", _HEADER.replace("_air", "_vac") + _AIR_ROW)
+    atomic = snapshot_from_nist_asd_tsv(
+        raw, wavelength_min_nm=600, wavelength_max_nm=640, access_date=_DATE,
+        expected_sha256=file_sha256(raw),
+    )
+    instrument = build_generic_silicon_oes_model(
+        exposure_s=0.01, conversion_counts_m2_sr_per_joule=1.0,
+        ilsf_fwhm_m=0.1e-9, dark_rate_counts_s=0.0, read_noise_std_counts=0.0,
+        full_well_counts=1e30, wavelength_min_m=619e-9, wavelength_max_m=621e-9,
+        pixel_count=96, wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    params = BroadbandForwardParameters(
+        wavelength_min_nm=619, wavelength_max_nm=621, excitation_temperature_eV=1.0,
+        photon_energy_convention="level_energy_difference", broadening_mode="physical_plasma",
+        include_vdw_broadening=False, include_stark_broadening=False,
+        self_absorption_mode="boltzmann_lower_levels", include_continuum=True,
+    )
+    inputs = BroadbandForwardInput(
+        parameters=params, instrument=instrument, neutral_snapshot=atomic,
+    )
+    spec = SceneSpec(
+        run_id="a11f17a00002",
+        sources=(SceneSource(role="atomic_export", sha256=file_sha256(raw)),),
+        wavelength_medium=WavelengthMedium.VACUUM, transfer="uniform_slab",
+        observation="array_expected_counts", evidence="simulation_assumption_only",
+    )
+    scene = execute_scene(spec, inputs)
+    result = scene.native
+    assert scene.capabilities.supports_absorption
+    assert scene.emergent is not scene.intrinsic
+    assert result.lines.neutral_count == 1
+    assert result.assumptions.maximum_natural_hwhm_pm > 0
+    assert result.radiance.continuum_total_W_m2_sr > 0
+    assert 0 < result.radiance.emergent_total_W_m2_sr < result.radiance.thin_total_W_m2_sr
+    assert result.lines.inverted_count == 0
+    assert {p.role for p in result.populations} == {"emission", "absorption"}
+    assert np.sum(result.detector.expected_linear_counts) > 0
+    with pytest.raises(ValueError, match="requires an air-medium"):
+        calculate_broadband_forward(inputs)
+    with pytest.raises(ValueError, match="no reviewed 4s override"):
+        calculate_native_vacuum_broadband_forward(BroadbandForwardInput(
+            params.model_copy(update={"self_absorption_mode": "explicit_4s_metastable_override"}),
+            atomic, instrument,
+        ))
 
 
 @pytest.mark.parametrize(

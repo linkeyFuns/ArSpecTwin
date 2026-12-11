@@ -1,6 +1,14 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-11（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-12（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-12 V0.5 统一正演
+
+V0.5 从 PR #16 合并提交 `005ce27` 开始。M2、外部 Ar II 布居与全真空批处理共享场景编排，
+另可组合真空等离子体的物理展宽、连续谱和平板传输。旧五组正演基准精确匹配，真实标定和
+独立实验继续按原科学门禁验收。工作包状态详见 [任务表](../TASKS.md)。
+[统一正演交付](V05_FORWARD_ENGINE.zh.md) · [网格收敛结果](V05_GRID_BENCHMARK.zh.md) ·
+[PR #16 合并后的主线 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48798476427)
 
 ## 2026-12-11 Ar I / Ar II 波段扩展
 

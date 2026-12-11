@@ -6,6 +6,7 @@ import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
@@ -15,6 +16,7 @@ from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
 from arspectwin.instrument.config import load_general_spectrometer_config
 from arspectwin.schemas import AtomicSnapshot
 from arspectwin.simulate import ar_ii_population as core
+from arspectwin.simulate.scene import ArIISceneInput, SceneSource, SceneSpec, execute_scene
 
 _ROOT = Path(__file__).resolve().parents[1]
 _ATOMIC_MANIFEST = _ROOT / "data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml"
@@ -48,10 +50,21 @@ def run(case: Path, expected_sha256: str, output: Path, gaussian_sigma_nm: float
     instrument = load_general_spectrometer_config(_INSTRUMENT_CONFIG)
     edges = instrument.model.pixel_edges_m
     grid_size = int(np.ceil((edges[-1] - edges[0]) / 0.005e-9)) + 1
-    result = core.predict_ar_ii_emission(
-        atomic, state, instrument.model, np.linspace(edges[0], edges[-1], grid_size),
-        gaussian_sigma_m=gaussian_sigma_nm * 1e-9,
+    scene = SceneSpec(
+        run_id=uuid4().hex[:12], wavelength_medium=instrument.model.wavelength_medium,
+        transfer="optically_thin", observation="array_expected_counts",
+        evidence="simulation_assumption_only",
+        sources=(
+            SceneSource(role="atomic_manifest", sha256=file_sha256(_ATOMIC_MANIFEST)),
+            SceneSource(role="population", sha256=state.file_sha256),
+            SceneSource(role="instrument", sha256=instrument.file_hash),
+        ),
     )
+    result = execute_scene(scene, ArIISceneInput(
+        atomic=atomic, state=state, instrument=instrument.config,
+        wavelength_m=np.linspace(edges[0], edges[-1], grid_size),
+        gaussian_sigma_m=gaussian_sigma_nm * 1e-9,
+    )).native
     output.mkdir(parents=True, exist_ok=False)
     arrays = output / "arrays.npz"
     np.savez_compressed(
