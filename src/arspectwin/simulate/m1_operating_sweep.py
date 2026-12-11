@@ -356,6 +356,7 @@ def build_m1_operating_sweep_from_config(
                 total_upper_column_density_m2=physical[1],
                 gaussian_sigma_m=physical[2],
                 lorentz_hwhm_m=0.0,
+                wavelength_medium=current.wavelength_medium,
             )
             density = intrinsic.spectral_density_W_m2_sr_m + physical[3] * _source_continuum_shape(
                 grid, physical[5]
@@ -367,6 +368,7 @@ def build_m1_operating_sweep_from_config(
                     current,
                     rng=None,
                     max_ilsf_truncated_mass_fraction=preview.max_ilsf_truncated_mass_fraction,
+                    wavelength_medium=current.wavelength_medium,
                 ).expected_linear_counts
             )
         return results[0], results[1]

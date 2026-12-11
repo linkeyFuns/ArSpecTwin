@@ -44,10 +44,15 @@ def test_expected_counts_are_linear_in_source_continuum_before_saturation(tmp_pa
     first = np.ones_like(wavelength)
     second = _source_continuum_shape(wavelength, 0.2)
     dark = instrument.dark_rate_counts_s * instrument.exposure_s
-    a = simulate_general_spectrometer(wavelength, first, instrument).expected_linear_counts
-    b = simulate_general_spectrometer(wavelength, second, instrument).expected_linear_counts
+    a = simulate_general_spectrometer(
+        wavelength, first, instrument, wavelength_medium=instrument.wavelength_medium
+    ).expected_linear_counts
+    b = simulate_general_spectrometer(
+        wavelength, second, instrument, wavelength_medium=instrument.wavelength_medium
+    ).expected_linear_counts
     combined = simulate_general_spectrometer(
-        wavelength, first + second, instrument
+        wavelength, first + second, instrument,
+        wavelength_medium=instrument.wavelength_medium,
     ).expected_linear_counts
     np.testing.assert_allclose(combined - dark, (a - dark) + (b - dark), rtol=1e-11, atol=1e-10)
 

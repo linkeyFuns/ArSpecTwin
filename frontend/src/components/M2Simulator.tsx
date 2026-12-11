@@ -7,6 +7,7 @@ import type {
   M2SimulatorCatalog,
   M2SimulatorStatus,
 } from '../types'
+import { M2EedfRates } from './M2EedfRates'
 import { SpectrumChart } from './SpectrumChart'
 import { StepSpectrum } from './StepSpectrum'
 
@@ -209,6 +210,7 @@ export function M2Simulator() {
 
   return (
     <div className="space-y-6">
+      <M2EedfRates readError={readError} />
       {catalog && (
         <section className="rounded border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">

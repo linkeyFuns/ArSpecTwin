@@ -132,6 +132,7 @@ def main() -> int:
         br = compute_physical_broadening(
             (transitions[2],),
             levels_by_id,
+            wavelength_medium=WavelengthMedium.AIR,
             gas_temperature_K=tg_k,
             neutral_argon_density_m3=n_ar,
             electron_density_m3=ne,

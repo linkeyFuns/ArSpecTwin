@@ -74,9 +74,12 @@ def test_transfer_composes_with_intrinsic_spectrum_and_detector() -> None:
     )
     assert transferred.wavelength_medium is WavelengthMedium.AIR
     obs = simulate_general_spectrometer(
-        axis, transferred.emergent_spectral_radiance, model
+        axis, transferred.emergent_spectral_radiance, model,
+        wavelength_medium=model.wavelength_medium,
     ).expected_linear_counts
-    reference = simulate_general_spectrometer(axis, thin, model).expected_linear_counts
+    reference = simulate_general_spectrometer(
+        axis, thin, model, wavelength_medium=model.wavelength_medium
+    ).expected_linear_counts
     dark = model.dark_rate_counts_s * model.exposure_s
     np.testing.assert_allclose(obs, dark + (reference - dark) * 0.5 / np.log(2), rtol=1e-12)
 

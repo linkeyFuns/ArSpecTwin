@@ -116,9 +116,16 @@ def compute_uniform_slab_self_absorption(
     gaussian_sigma_m: ArrayLike,
     lorentz_hwhm_m: ArrayLike,
     line_of_sight_m: float,
-    wavelength_medium: WavelengthMedium | str = WavelengthMedium.AIR,
+    wavelength_medium: WavelengthMedium | str,
 ) -> SelfAbsorptionResult:
     """Compute per-line optical depth tau(lambda) and propagate through a uniform slab."""
+
+    medium = WavelengthMedium(wavelength_medium)
+    transition_media = {transition.wavelength_medium for transition in transitions}
+    if len(transition_media) > 1:
+        raise ValueError("selected transitions must use one wavelength-medium convention")
+    if transition_media and next(iter(transition_media)) is not medium:
+        raise ValueError("transition and self-absorption wavelength media differ")
 
     wl = np.asarray(wavelength_m, dtype=np.float64)
     thin = np.asarray(thin_spectral_density_W_m2_sr_m, dtype=np.float64)
@@ -176,7 +183,7 @@ def compute_uniform_slab_self_absorption(
         wl,
         thin,
         tau_grid,
-        wavelength_medium=wavelength_medium,
+        wavelength_medium=medium,
     )
     thin_integral = float(np.trapezoid(thin, wl))
     emergent_integral = float(np.trapezoid(transfer.emergent_spectral_radiance, wl))

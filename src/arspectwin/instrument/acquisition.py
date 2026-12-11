@@ -219,6 +219,7 @@ def synthesize_scan_acquisition(
     _, density_per_m = convert_spectral_density(
         spectrum.wavelength_m,
         spectrum.spectral_density,
+        wavelength_medium=spectrum.grid.wavelength_medium,
         source=spectrum.grid.spectral_density_unit,
         target=SpectralDensityUnit.PER_METRE,
     )
@@ -238,6 +239,7 @@ def synthesize_scan_acquisition(
             probe,
             model,
             rng=generator,
+            wavelength_medium=model.wavelength_medium,
         )
         expected_by_center[index] = observation.spectral_throughput_audit.expected_signal_counts_sum
 

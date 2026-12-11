@@ -22,21 +22,17 @@ from pydantic import BaseModel, Field, model_validator
 
 from arspectwin import __version__
 from arspectwin.atomic import LoadedAtomicSnapshot, file_sha256, load_atomic_snapshot
+from arspectwin.atomic.io import normalize_sha256, parse_yaml_mapping, read_verified_bytes
 from arspectwin.atomic.lxcat import (
     LXCatCrossSectionProcess,
     MappedGroundExcitation,
     map_ground_excitation_to_atomic_levels,
     parse_lxcat_cross_sections,
 )
-from arspectwin.instrument import load_general_spectrometer_config, simulate_general_spectrometer
-from arspectwin.kinetics.electron_average import average_excitation_rate, maxwellian_reference
-from arspectwin.kinetics.maxwellian_network import (
-    GroundExcitationCoefficient,
-    maxwellian_deexcitation_coefficient,
-)
+from arspectwin.instrument import load_general_spectrometer_config
+from arspectwin.kinetics.eedf_reverse import KLEIN_ROSSELAND_FORMULA_VERSION, EnergyGapConvention
 from arspectwin.kinetics.mixing_4s import (
     Mapped4sMixing,
-    MixingCoefficient,
     map_4s_mixing,
     read_mixing_export,
 )
@@ -46,19 +42,9 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
     map_ngfsrdw_processes,
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
-from arspectwin.kinetics.stepwise_4s4p import (
-    StepwiseExcitationCoefficient,
-    validate_stepwise_coefficients,
-)
-from arspectwin.kinetics.system import PopulationConstraint, solve_population
-from arspectwin.kinetics.temperature_node import assemble_temperature_node
-from arspectwin.kinetics.temperature_rate_bundle import (
-    PairedRate,
-    TemperatureRateSelection,
-    average_excited_rate,
-)
 from arspectwin.schemas import AtomicSnapshot
-from arspectwin.spectra.cr import atomic_cr_spectrum
+from arspectwin.simulate.forward import execute_forward
+from arspectwin.simulate.m2_forward import M2ForwardInput
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -72,6 +58,18 @@ from backend.m1_simulator import (
     build_instrument_config,
     discover_instrument_presets,
 )
+from backend.m2_eedf_rates import (
+    MAX_UNCOVERED_PROBABILITY,
+    M2EEDFCRPairRow,
+    M2EEDFCRRequest,
+    M2EEDFCRSolverSummary,
+    M2EEDFDistributionSummary,
+    M2EEDFRateRequest,
+    M2EEDFRateRow,
+    diagnose_forward_rates,
+    solve_eedf_cr_channels,
+    summarize_distribution,
+)
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
 
 DEFAULT_M2_ATOMIC_SNAPSHOT = (
@@ -79,6 +77,7 @@ DEFAULT_M2_ATOMIC_SNAPSHOT = (
 )
 DEFAULT_NIST_RAW = PROJECT_ROOT / "data" / "raw" / "nist_asd_ArI_nist_export_20260911.txt"
 DEFAULT_PUECH_RAW = PROJECT_ROOT / "data" / "raw" / "lxcat_puech_ar_complete_20260911.txt"
+PUECH_MANIFEST = PROJECT_ROOT / "data" / "manifests" / "lxcat_puech_ar_complete_20260911.yaml"
 DEFAULT_STEPWISE_MANIFEST = (
     PROJECT_ROOT / "data" / "manifests" / "ar_i_ngfsrdw_stage157_v0.2.0.yaml"
 )
@@ -103,6 +102,38 @@ class M2SourceBindingSummary(BaseModel):
     role: str
     path: str
     sha256: str
+
+
+class M2EEDFRateResponse(BaseModel):
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+    reverse_rate_status: Literal["not_computed"] = "not_computed"
+    excited_onset_policy: Literal["zero_onset"] = "zero_onset"
+    max_uncovered_probability: float = MAX_UNCOVERED_PROBABILITY
+    atomic_snapshot_id: str
+    distribution: M2EEDFDistributionSummary
+    source_bindings: list[M2SourceBindingSummary]
+    rows: list[M2EEDFRateRow]
+
+
+class M2EEDFCRResponse(BaseModel):
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+    review_status: Literal["unreviewed"] = "unreviewed"
+    excited_onset_policy: Literal["zero_onset"] = "zero_onset"
+    energy_gap_convention: EnergyGapConvention
+    formula_version: str = KLEIN_ROSSELAND_FORMULA_VERSION
+    scientific_scope_note: str
+    atomic_snapshot_id: str
+    electron_density_m3: float
+    neutral_argon_density_m3: float
+    beta_1s4: float
+    beta_1s2: float
+    distribution: M2EEDFDistributionSummary
+    source_bindings: list[M2SourceBindingSummary]
+    solver: M2EEDFCRSolverSummary
+    rows: list[M2EEDFCRPairRow]
+    states: list[M2StatePopulationRow]
 
 
 class M2DefaultConditions(BaseModel):
@@ -317,9 +348,13 @@ class _LoadedM2PublicInputs:
     source_bindings: tuple[M2SourceBindingSummary, ...]
 
 
-def _parse_manifest_files(manifest_path: Path, root: Path) -> list[tuple[Path, str, int]]:
-    payload: Any = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("files"), list):
+def _parse_manifest_files(
+    manifest_path: Path, root: Path, *, content: bytes | None = None
+) -> list[tuple[Path, str, int]]:
+    payload = parse_yaml_mapping(
+        manifest_path.read_bytes() if content is None else content, display_path(manifest_path)
+    )
+    if not isinstance(payload.get("files"), list):
         raise ValueError(f"invalid LXCat manifest structure: {display_path(manifest_path)}")
     entries: list[tuple[Path, str, int]] = []
     for record in payload["files"]:
@@ -333,50 +368,6 @@ def _parse_manifest_files(manifest_path: Path, root: Path) -> list[tuple[Path, s
             raise ValueError(f"manifest file escapes repository root: {rel_path}")
         entries.append((resolved, expected_sha, expected_count))
     return entries
-
-
-def _ground_rates_at_temperature(
-    mapped: tuple[MappedGroundExcitation, ...],
-    atomic: AtomicSnapshot,
-    temperature_eV: float,
-) -> tuple[PairedRate, ...]:
-    """Compute exact Maxwellian ground excitation/deexcitation pairs from LXCat Puech tables."""
-
-    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
-    distribution = maxwellian_reference(
-        temperature_eV, max_energy_eV=max_energy_eV, points=4001
-    )
-    levels = {level.level_id: level for level in atomic.levels}
-    rates: list[PairedRate] = []
-    for process in mapped:
-        level = levels[process.atomic_level_id]
-        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
-        forward = averaged.rate_coefficient_m3_s
-        reverse = maxwellian_deexcitation_coefficient(
-            forward,
-            gap_eV=level.energy_eV,
-            temperature_eV=temperature_eV,
-            lower_degeneracy=1,
-            upper_degeneracy=level.degeneracy,
-        )
-        rates.append(
-            PairedRate(
-                family="ground",
-                process_id=process.process_id,
-                lower_level_id="ar-i-ground",
-                upper_level_id=level.level_id,
-                electron_temperature_eV=temperature_eV,
-                onset_policy="shared_ground",
-                atomic_gap_eV=level.energy_eV,
-                nominal_threshold_eV=process.threshold_eV,
-                lower_degeneracy=1,
-                upper_degeneracy=level.degeneracy,
-                excitation_m3_s=forward,
-                deexcitation_m3_s=reverse,
-                origin="direct_average",
-            )
-        )
-    return tuple(rates)
 
 
 def validate_m2_simulation_artifact(run_dir: Path) -> M2SimulationValidateResponse:
@@ -541,14 +532,22 @@ class M2SimulatorService:
             raise SimulatorUnavailableError(
                 "missing required M2 public database files: " + ", ".join(missing)
             )
-        stepwise_entries = _parse_manifest_files(self._stepwise_manifest, self._project_root)
-        mixing_entries = _parse_manifest_files(self._mixing_manifest, self._project_root)
+        stepwise_bytes, stepwise_hash = read_verified_bytes(self._stepwise_manifest, None)
+        mixing_bytes, mixing_hash = read_verified_bytes(self._mixing_manifest, None)
+        puech_bytes, puech_hash = read_verified_bytes(self._puech_raw, None)
+        stepwise_entries = _parse_manifest_files(
+            self._stepwise_manifest, self._project_root, content=stepwise_bytes
+        )
+        mixing_entries = _parse_manifest_files(
+            self._mixing_manifest, self._project_root, content=mixing_bytes
+        )
+        atomic_hash = file_sha256(self._atomic_snapshot)
 
         bindings: list[M2SourceBindingSummary] = [
             M2SourceBindingSummary(
                 role="atomic_29line_snapshot",
                 path=display_path(self._atomic_snapshot),
-                sha256=file_sha256(self._atomic_snapshot),
+                sha256=atomic_hash,
             ),
             M2SourceBindingSummary(
                 role="nist_raw_resonance",
@@ -558,29 +557,31 @@ class M2SimulatorService:
             M2SourceBindingSummary(
                 role="lxcat_puech_ground",
                 path=display_path(self._puech_raw),
-                sha256=file_sha256(self._puech_raw),
+                sha256=puech_hash,
             ),
             M2SourceBindingSummary(
                 role="lxcat_ngfsrdw_stepwise_manifest",
                 path=display_path(self._stepwise_manifest),
-                sha256=file_sha256(self._stepwise_manifest),
+                sha256=stepwise_hash,
             ),
             M2SourceBindingSummary(
                 role="lxcat_ngfsrdw_mixing_manifest",
                 path=display_path(self._mixing_manifest),
-                sha256=file_sha256(self._mixing_manifest),
+                sha256=mixing_hash,
             ),
         ]
+        cross_sections: dict[Path, bytes] = {}
         for role, entries in (
             ("lxcat_ngfsrdw_stepwise_raw", stepwise_entries),
             ("lxcat_ngfsrdw_mixing_raw", mixing_entries),
         ):
             for raw_path, expected_sha, _ in entries:
-                actual_sha = file_sha256(raw_path)
+                content, actual_sha = read_verified_bytes(raw_path, None)
                 if actual_sha != expected_sha:
                     raise SimulatorUnavailableError(
                         f"SHA-256 mismatch for {display_path(raw_path)}: manifest binding failed"
                     )
+                cross_sections[raw_path] = content
                 bindings.append(
                     M2SourceBindingSummary(
                         role=role, path=display_path(raw_path), sha256=actual_sha
@@ -592,7 +593,7 @@ class M2SimulatorService:
             if self._cache is not None and self._cache.fingerprint == fingerprint:
                 return self._cache
 
-            atomic_loaded = load_atomic_snapshot(self._atomic_snapshot)
+            atomic_loaded = load_atomic_snapshot(self._atomic_snapshot, expected_sha256=atomic_hash)
             atomic = atomic_loaded.snapshot
             resonance = extract_resonance_snapshot(self._nist_raw, atomic)
 
@@ -606,7 +607,7 @@ class M2SimulatorService:
                 raise SimulatorUnavailableError("expected exactly 2 resonance 4s states (1s4, 1s2)")
             resonance_1s4_id, resonance_1s2_id = res_upper_ids
 
-            puech_dataset = parse_lxcat_cross_sections(self._puech_raw.read_text(encoding="utf-8"))
+            puech_dataset = parse_lxcat_cross_sections(puech_bytes.decode("utf-8"))
             ground_mapped = map_ground_excitation_to_atomic_levels(
                 puech_dataset, atomic, tolerance_eV=0.01
             )
@@ -617,7 +618,7 @@ class M2SimulatorService:
 
             stepwise_processes: list[LXCatCrossSectionProcess] = []
             for raw_path, _, expected_count in stepwise_entries:
-                ds = parse_lxcat_cross_sections(raw_path.read_text(encoding="utf-8"))
+                ds = parse_lxcat_cross_sections(cross_sections[raw_path].decode("utf-8"))
                 if expected_count and len(ds.processes) != expected_count:
                     raise SimulatorUnavailableError(
                         f"unexpected process count in {display_path(raw_path)}"
@@ -632,7 +633,7 @@ class M2SimulatorService:
             mixing_processes: list[LXCatCrossSectionProcess] = []
             for raw_path, _, expected_count in mixing_entries:
                 ds = read_mixing_export(
-                    raw_path.read_text(encoding="utf-8"), duplicate_policy="keep_first"
+                    cross_sections[raw_path].decode("utf-8"), duplicate_policy="keep_first"
                 ).dataset
                 if expected_count and len(ds.processes) != expected_count:
                     raise SimulatorUnavailableError(
@@ -658,6 +659,126 @@ class M2SimulatorService:
             )
             self._cache = loaded
             return loaded
+
+    def _load_verified_eedf_inputs(
+        self,
+    ) -> tuple[_LoadedM2PublicInputs, M2SourceBindingSummary]:
+        try:
+            inputs = self._load_public_inputs()
+            manifest_bytes, manifest_hash = read_verified_bytes(PUECH_MANIFEST, None)
+            manifest = parse_yaml_mapping(manifest_bytes, "Puech source manifest")
+            expected_digest = normalize_sha256(manifest["raw_artifact"]["sha256"])
+        except SimulatorUnavailableError:
+            raise
+        except Exception as error:
+            raise SimulatorUnavailableError(_sanitize_error(error)) from error
+
+        ground_binding = next(
+            binding for binding in inputs.source_bindings if binding.role == "lxcat_puech_ground"
+        )
+        if ground_binding.sha256 != expected_digest:
+            raise SimulatorUnavailableError(
+                f"SHA-256 mismatch for {ground_binding.path}: manifest binding failed"
+            )
+        manifest_binding = M2SourceBindingSummary(
+            role="lxcat_puech_ground_manifest",
+            path=display_path(PUECH_MANIFEST),
+            sha256=manifest_hash,
+        )
+        return inputs, manifest_binding
+
+    def diagnose_eedf(self, request: M2EEDFRateRequest) -> M2EEDFRateResponse:
+        distribution = request.distribution()
+        inputs, manifest_binding = self._load_verified_eedf_inputs()
+        return M2EEDFRateResponse(
+            atomic_snapshot_id=inputs.atomic_loaded.snapshot.snapshot_id,
+            distribution=summarize_distribution(distribution),
+            source_bindings=[*inputs.source_bindings, manifest_binding],
+            rows=diagnose_forward_rates(
+                distribution, inputs.ground_mapped, inputs.stepwise_mapped, inputs.mixing_mapped
+            ),
+        )
+
+    def solve_eedf_cr(self, request: M2EEDFCRRequest) -> M2EEDFCRResponse:
+        distribution = request.distribution()
+        inputs, manifest_binding = self._load_verified_eedf_inputs()
+        atomic = inputs.atomic_loaded.snapshot
+        solution, rows, solver = solve_eedf_cr_channels(
+            distribution,
+            atomic,
+            inputs.resonance,
+            inputs.ground_mapped,
+            inputs.stepwise_mapped,
+            inputs.mixing_mapped,
+            energy_gap_convention=request.energy_gap_convention,
+            electron_density_m3=request.electron_density_m3,
+            neutral_argon_density_m3=request.neutral_argon_density_m3,
+            escape_factors={
+                inputs.resonance_1s4_id: request.beta_1s4,
+                inputs.resonance_1s2_id: request.beta_1s2,
+            },
+        )
+        levels_by_id = {lvl.level_id: lvl for lvl in atomic.levels}
+        roles_4s = classify_4s_levels(atomic)
+        total_pop = float(np.sum(solution.population.population_m3))
+        states: list[M2StatePopulationRow] = []
+        for state_id, pop_val in zip(
+            solution.network.system.state_ids, solution.population.population_m3, strict=True
+        ):
+            density = float(pop_val)
+            fraction = density / total_pop if total_pop > 0.0 else 0.0
+            if state_id == "ar-i-ground":
+                states.append(
+                    M2StatePopulationRow(
+                        state_id=state_id,
+                        display_name="3p6 1S0 (ground)",
+                        role="ground",
+                        energy_eV=0.0,
+                        degeneracy=1,
+                        density_m3=density,
+                        fraction=fraction,
+                    )
+                )
+            else:
+                lvl = levels_by_id[state_id]
+                role_4s = roles_4s.get(state_id)
+                role: Literal["ground", "4s_metastable", "4s_resonance", "4p"] = (
+                    "4s_resonance"
+                    if role_4s == "resonance"
+                    else "4s_metastable"
+                    if role_4s == "metastable"
+                    else "4p"
+                )
+                states.append(
+                    M2StatePopulationRow(
+                        state_id=state_id,
+                        display_name=lvl.display_name,
+                        role=role,
+                        energy_eV=lvl.energy_eV,
+                        degeneracy=lvl.degeneracy,
+                        density_m3=density,
+                        fraction=fraction,
+                    )
+                )
+        scope_note = (
+            "simulation_assumption_only; unreviewed Klein-Rosseland EEDF inverse rates "
+            "and 15-state / 139-process reduced-CR steady-state solution (public DB, "
+            "no experimental validation)"
+        )
+        return M2EEDFCRResponse(
+            energy_gap_convention=request.energy_gap_convention,
+            scientific_scope_note=scope_note,
+            atomic_snapshot_id=atomic.snapshot_id,
+            electron_density_m3=request.electron_density_m3,
+            neutral_argon_density_m3=request.neutral_argon_density_m3,
+            beta_1s4=request.beta_1s4,
+            beta_1s2=request.beta_1s2,
+            distribution=summarize_distribution(distribution),
+            source_bindings=[*inputs.source_bindings, manifest_binding],
+            solver=solver,
+            rows=rows,
+            states=states,
+        )
 
     def status(self) -> M2SimulatorStatusResponse:
         missing = self._missing_paths()
@@ -780,112 +901,37 @@ class M2SimulatorService:
             )
 
         try:
-            te = request.electron_temperature_eV
-            ground_rows = _ground_rates_at_temperature(inputs.ground_mapped, atomic, te)
-            stepwise_rows: list[PairedRate] = []
-            for stepwise_item in inputs.stepwise_mapped:
-                rate_row, _ = average_excited_rate(
-                    stepwise_item, atomic, te, onset_policy=request.onset_policy
+            forward = execute_forward(
+                M2ForwardInput(
+                    atomic=atomic,
+                    resonance=inputs.resonance,
+                    resonance_1s4_id=inputs.resonance_1s4_id,
+                    resonance_1s2_id=inputs.resonance_1s2_id,
+                    ground_mapped=inputs.ground_mapped,
+                    stepwise_mapped=inputs.stepwise_mapped,
+                    mixing_mapped=inputs.mixing_mapped,
+                    instrument=instrument_cfg,
+                    electron_temperature_eV=request.electron_temperature_eV,
+                    electron_density_m3=request.electron_density_m3,
+                    neutral_argon_density_m3=request.neutral_argon_density_m3,
+                    line_of_sight_m=request.line_of_sight_m,
+                    beta_1s4=request.beta_1s4,
+                    beta_1s2=request.beta_1s2,
+                    onset_policy=request.onset_policy,
+                    intrinsic_gaussian_sigma_pm=request.intrinsic_gaussian_sigma_pm,
+                    intrinsic_lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
+                    source_grid_points=request.source_grid_points,
                 )
-                stepwise_rows.append(rate_row)
-            mixing_rows: list[PairedRate] = []
-            for mixing_item in inputs.mixing_mapped:
-                rate_row, _ = average_excited_rate(
-                    mixing_item, atomic, te, onset_policy=request.onset_policy
-                )
-                mixing_rows.append(rate_row)
-
-            ground_coeffs = tuple(
-                GroundExcitationCoefficient(
-                    r.process_id, r.upper_level_id, r.nominal_threshold_eV, r.excitation_m3_s
-                )
-                for r in ground_rows
-            )
-            stepwise_coeffs = tuple(
-                StepwiseExcitationCoefficient(
-                    r.process_id,
-                    r.lower_level_id,
-                    r.upper_level_id,
-                    r.atomic_gap_eV,
-                    r.excitation_m3_s,
-                )
-                for r in stepwise_rows
-            )
-            validate_stepwise_coefficients(
-                atomic, stepwise_coeffs, coverage_mode="declared_subset"
-            )
-            mixing_coeffs = tuple(
-                MixingCoefficient(
-                    r.process_id,
-                    r.lower_level_id,
-                    r.upper_level_id,
-                    r.atomic_gap_eV,
-                    r.excitation_m3_s,
-                )
-                for r in mixing_rows
-            )
-            selected = TemperatureRateSelection(
-                electron_temperature_eV=te,
-                onset_policy=request.onset_policy,
-                ground=ground_coeffs,
-                stepwise=stepwise_coeffs,
-                mixing=mixing_coeffs,
-                coverage_mode="strict",
-                missing_pairs=(),
-                coverage_basis="frozen_14_34_6",
-                expected_stepwise_pairs=tuple(
-                    (c.lower_level_id, c.upper_level_id) for c in stepwise_coeffs
-                ),
-            )
-            network = assemble_temperature_node(
-                atomic,
-                inputs.resonance,
-                selected,
-                electron_density_m3=request.electron_density_m3,
-                escape_factors={
-                    inputs.resonance_1s4_id: request.beta_1s4,
-                    inputs.resonance_1s2_id: request.beta_1s2,
-                },
-            )
-            matrix = network.system.matrix_s
-            col_conservation_error = float(np.max(np.abs(matrix.sum(axis=0))))
-            solution = solve_population(
-                network.system,
-                PopulationConstraint(total_density_m3=request.neutral_argon_density_m3),
-            )
-            pop_by_state = {
-                state_id: float(density)
-                for state_id, density in zip(
-                    network.system.state_ids, solution.population_m3, strict=True
-                )
-            }
-
-            source_grid_m = np.linspace(
-                source_min_nm * 1e-9,
-                source_max_nm * 1e-9,
-                request.source_grid_points,
-                dtype=np.float64,
-            )
-            intrinsic = atomic_cr_spectrum(
-                atomic,
-                atomic.transitions,
-                source_grid_m,
-                population_by_level_m3=pop_by_state,
-                line_of_sight_m=request.line_of_sight_m,
-                gaussian_sigma_m=request.intrinsic_gaussian_sigma_pm * 1e-12,
-                lorentz_hwhm_m=request.intrinsic_lorentz_hwhm_pm * 1e-12,
-            )
-            instrument_model = instrument_cfg.to_model()
-            detector = simulate_general_spectrometer(
-                intrinsic.wavelength_m,
-                intrinsic.spectral_density_W_m2_sr_m,
-                instrument_model,
-                rng=None,
-                cosmic_ray_probability=0.0,
-                max_ilsf_truncated_mass_fraction=1.0e-3,
             )
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+
+        network = forward.network
+        selected = forward.selection
+        solution = forward.solution
+        intrinsic = forward.intrinsic
+        detector = forward.detector
+        col_conservation_error = forward.max_column_conservation_error
 
         # Persist traceable run artifacts inside runs/m2-sim/<run_id>/ and independently validate.
         run_id = uuid.uuid4().hex[:12]

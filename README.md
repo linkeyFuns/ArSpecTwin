@@ -4,7 +4,7 @@
 
 > **给人看（人类读者）**：直接阅读 **[项目完整说明书（速览）](./docs/MANUAL.zh.md)** · **[系统实践指南（10 章操作参考）](./docs/guide/README.md)** · **[跨学科教材（7 篇 18 章 + 18 实验）](./docs/textbook/README.md)** · **[User Manual (EN)](./docs/MANUAL.en.md)** · **[6 组 16:9 高清图集](./docs/assets/project_overview_16x9_20261206/README.md)**
 >
-> **给 Agent 看（编程智能体）**：首次进入仓库请先读 **[AGENTS.md](./AGENTS.md)** → **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** → **[docs/project_status.zh.md](./docs/project_status.zh.md)** → **[TASKS.md](./TASKS.md)**
+> **给 Agent 看（编程智能体）**：首次进入仓库请先读 **[AGENTS.md](./AGENTS.md)** → **[项目状态](./docs/project_status.zh.md)** → **[物理模型](./docs/PHYSICS_MODELS.md)** → **[架构](./docs/ARCHITECTURE.md)** → **[任务记录](./tasks/todo.md)**
 
 ![ArSpecTwin 系统全景（F1）](./docs/assets/project_overview_16x9_20261206/figures/f1_system_overview_zh.png)
 
@@ -32,14 +32,14 @@
 ```text
 ArSpecTwin/
 ├─ src/arspectwin/   核心计算库：原子/动力学/谱线/传输/仪器/反演/可辨识性/门禁（L0–L6）
-├─ backend/          FastAPI 薄适配层：REST 路由 + 生产同源托管（不重算科学量）
+├─ backend/          FastAPI 工作台：REST、同源托管与现有模拟服务适配
 ├─ frontend/         React + TypeScript + Vite 离线工作台（无 CDN，不二次聚合）
 ├─ workflows/        遗留门户（serve_*.py）与专项工作流脚本
 ├─ configs/          版本化仪器、模型、实验与门禁配置（YAML）
 ├─ data/             来源清单（manifests/）与小型夹具（raw/processed/calibration 本地不入库）
 ├─ scripts/legacy/   早期历史阶段启动脚本归档（根目录仅保留 4 个当前主线脚本）
 ├─ tests/            物理、契约、端到端与后端专项测试（本地产物依赖经 marker 隔离）
-├─ docs/             23 份核心文档 + m1/、m2/、notes/ 专题子目录与 16:9 图集（索引见 docs/README.md）
+├─ docs/             核心文档 + m1/、m2/、notes/ 专题子目录与 16:9 图集（索引见 docs/README.md）
 └─ tasks/            阶段计划与逐轮留痕（todo.md 只追加）
 ```
 
@@ -50,6 +50,10 @@ ArSpecTwin/
 ## 离线全栈工作台与快速开始 / Quick Start
 
 ### 1. 安装项目内虚拟环境
+
+项目支持 Python 3.12 和 3.13。已有 `.venv` 可先运行
+`.venv\Scripts\python.exe --version` 检查。新建时先用 `python --version` 核对解释器。
+若 PATH 指向其他版本，用已安装的 3.12 或 3.13 解释器的完整路径执行 `-m venv`。
 
 ```powershell
 python -m venv .venv
@@ -64,7 +68,7 @@ python -m venv .venv
 ```
 
 工作台按四个分组提供能力：
-- **合成与分析**：Ar I 宽波段全光谱模拟（200–1100 nm / 332 线）、M1 公开库模拟（12 线）、M2 CR 公开库模拟（15 态 139 过程）、含噪模拟反演与 Fisher 可辨识性、正演预览 / D6 合成运行 / 扫描热力图 / 谱线拟合。
+- **合成与分析**：Ar I / Ar II 宽波段模拟（200–1100 nm，公开线表分别为 332 / 296 线，Ar II 可选）、M1 公开库模拟（12 线）、M2 CR 公开库模拟（15 态 139 过程）、含噪模拟反演与 Fisher 可辨识性、正演预览 / D6 合成运行 / 扫描热力图 / 谱线拟合。
 - **M1 / M2**：已迁移的历史只读诊断与机制浏览器（缺本地科研产物时明确返回 blocked / 409，不伪造空曲线）。
 - **接入与运维**：`EXP-AR` 真实实验数据接口只读面板、遗留门户统一启动、产物独立 `/validate` 与便携备份。
 
@@ -92,4 +96,4 @@ python -m venv .venv
 
 ## 许可 / License
 
-MIT，见 [LICENSE](./LICENSE)。仓库内 `docs/` 引用的第三方数据与图表分别遵循其原始来源条款。
+根目录 [LICENSE](./LICENSE) 记录 MIT，当前 [打包元数据](./pyproject.toml) 记录专有科研原型，授权与发布元数据待负责人核对。仓库内 `docs/` 引用的第三方数据与图表分别遵循其原始来源条款。

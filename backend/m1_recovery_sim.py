@@ -251,6 +251,7 @@ class M1RecoverySimService:
                 total_upper_column_density_m2=request.true_total_upper_column_density_m2,
                 gaussian_sigma_m=true_sigma_m,
                 lorentz_hwhm_m=0.0,
+                wavelength_medium=model.wavelength_medium,
             )
             obs = simulate_general_spectrometer(
                 intrinsic.wavelength_m,
@@ -259,6 +260,7 @@ class M1RecoverySimService:
                 rng=np.random.default_rng(request.seed),
                 cosmic_ray_probability=0.0,
                 max_ilsf_truncated_mass_fraction=1.0e-3,
+                wavelength_medium=model.wavelength_medium,
             )
             fit_mask = detector_count_fit_mask(
                 obs.counts,

@@ -145,7 +145,13 @@ def simulate_population_spectrum(
     error = abs(sampled / expected - 1) if expected > 0 else (0.0 if sampled == 0 else float("inf"))
     if not np.isfinite(error) or error > request.max_relative_line_integral_error:
         raise ValueError("line integral mismatch: finite source grid loss or underresolution")
-    observation = simulate_general_spectrometer(wavelength, spectrum, request.instrument.to_model())
+    instrument_model = request.instrument.to_model()
+    observation = simulate_general_spectrometer(
+        wavelength,
+        spectrum,
+        instrument_model,
+        wavelength_medium=request.instrument.wavelength_medium,
+    )
     diagnostics = dict(
         photon_energy_convention="atomic_upper_minus_lower_energy_eV_times_elementary_charge",
         profile_coordinate_medium=request.instrument.wavelength_medium.value,

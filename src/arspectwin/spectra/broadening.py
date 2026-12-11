@@ -30,7 +30,7 @@ from scipy.constants import atomic_mass, e, epsilon_0, hbar, physical_constants
 from scipy.constants import c as speed_of_light
 from scipy.constants import k as boltzmann_k
 
-from arspectwin.schemas import AtomicLevel, Transition
+from arspectwin.schemas import AtomicLevel, Transition, WavelengthMedium
 
 FloatArray = NDArray[np.float64]
 
@@ -249,6 +249,7 @@ class PhysicalBroadeningBreakdown:
     stark_hwhm_m: FloatArray
     manual_lorentz_hwhm_m: FloatArray
     total_lorentz_hwhm_m: FloatArray
+    wavelength_medium: WavelengthMedium
     stark_model_tag: str = "semi_empirical_scaling"
 
 
@@ -256,6 +257,7 @@ def compute_physical_broadening(
     transitions: Sequence[Transition],
     levels_by_id: dict[str, AtomicLevel],
     *,
+    wavelength_medium: WavelengthMedium | str,
     species: str,
     gas_temperature_K: float,
     neutral_argon_density_m3: float,
@@ -266,10 +268,20 @@ def compute_physical_broadening(
     include_stark: bool = True,
     extra_lorentz_hwhm_m: float = 0.0,
 ) -> PhysicalBroadeningBreakdown:
-    """Compute per-line Gaussian and Lorentzian broadening components for argon transitions."""
+    """Compute per-line Gaussian and Lorentzian broadening components for argon transitions.
 
+    Requires an explicit ``wavelength_medium`` matching the selected transitions and
+    evaluates the broadening formulas directly at ``tr.wavelength_nm`` in that medium.
+    """
+
+    medium = WavelengthMedium(wavelength_medium)
     if not transitions:
         raise ValueError("at least one transition is required")
+    transition_media = {tr.wavelength_medium for tr in transitions}
+    if len(transition_media) > 1:
+        raise ValueError("selected transitions must use one wavelength-medium convention")
+    if next(iter(transition_media)) is not medium:
+        raise ValueError("transition and broadening wavelength media differ")
     if not math.isfinite(extra_lorentz_hwhm_m) or extra_lorentz_hwhm_m < 0.0:
         raise ValueError("extra_lorentz_hwhm_m must be finite and non-negative")
 
@@ -335,4 +347,5 @@ def compute_physical_broadening(
         stark_hwhm_m=gamma_stark,
         manual_lorentz_hwhm_m=gamma_manual,
         total_lorentz_hwhm_m=gamma_total,
+        wavelength_medium=medium,
     )

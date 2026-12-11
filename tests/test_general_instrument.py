@@ -118,9 +118,12 @@ def test_general_detector_pipeline_passes_through_lorentz_tail_control() -> None
         full_well_counts=1e6,
         adc_bits=24,
     )
-    legacy = simulate_general_spectrometer(wavelength, source, model)
+    legacy = simulate_general_spectrometer(
+        wavelength, source, model, wavelength_medium=model.wavelength_medium
+    )
     controlled = simulate_general_spectrometer(
         wavelength, source, model, max_ilsf_truncated_mass_fraction=1e-3,
+        wavelength_medium=model.wavelength_medium,
     )
     assert legacy.expected_linear_counts.sum() < 0.975
     assert controlled.expected_linear_counts.sum() > 0.998
@@ -150,7 +153,9 @@ def test_general_detector_records_deterministic_spectral_throughput_stages() -> 
         full_well_counts=1e6,
         adc_bits=24,
     )
-    observation = simulate_general_spectrometer(wavelength, source, model)
+    observation = simulate_general_spectrometer(
+        wavelength, source, model, wavelength_medium=model.wavelength_medium
+    )
     audit = observation.spectral_throughput_audit
     assert audit.source_spectral_integral_W_m2_sr == pytest.approx(1.0, rel=1e-10)
     assert audit.response_weighted_spectral_integral_W_m2_sr == pytest.approx(
@@ -194,6 +199,7 @@ def test_spectral_throughput_audit_exposes_finite_band_edge_loss() -> None:
             adc_bits=24,
         ),
         max_ilsf_truncated_mass_fraction=1e-3,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     audit = observation.spectral_throughput_audit
     assert 0.80 < audit.ilsf_retained_fraction < 0.90
@@ -231,7 +237,9 @@ def test_general_pipeline_rejects_implicit_curve_endpoint_extrapolation() -> Non
         curve_out_of_bounds_policy="error",
     )
     with pytest.raises(ValueError, match="response curve does not cover the source grid"):
-        simulate_general_spectrometer(wavelength, source, model)
+        simulate_general_spectrometer(
+            wavelength, source, model, wavelength_medium=model.wavelength_medium
+        )
 
 
 def test_constant_endpoint_curve_extrapolation_is_an_explicit_ablation() -> None:
@@ -243,7 +251,9 @@ def test_constant_endpoint_curve_extrapolation_is_an_explicit_ablation() -> None
         response_wavelength_m=np.array([500e-9, 510e-9]),
         curve_out_of_bounds_policy="constant_endpoint",
     )
-    result = simulate_general_spectrometer(wavelength, source, model)
+    result = simulate_general_spectrometer(
+        wavelength, source, model, wavelength_medium=model.wavelength_medium
+    )
     assert result.expected_linear_counts.shape == (10,)
     assert result.spectral_throughput_audit.source_spectral_integral_W_m2_sr == 0.0
 
@@ -258,6 +268,7 @@ def test_general_pipeline_returns_all_detector_masks() -> None:
         wavelength,
         source,
         _small_model(bad_pixels=(2,)),
+        wavelength_medium=_small_model(bad_pixels=(2,)).wavelength_medium,
     )
     assert result.counts.shape == (10,)
     assert result.bad_pixel_mask[2]
@@ -265,6 +276,23 @@ def test_general_pipeline_returns_all_detector_masks() -> None:
     assert not np.any(result.saturated_mask)
     assert not np.any(result.cosmic_ray_mask)
     assert np.all(result.expected_linear_counts >= 0.0)
+
+
+def test_general_pipeline_requires_explicit_source_medium() -> None:
+    wavelength = np.linspace(499e-9, 511e-9, 2001)
+    with pytest.raises(TypeError, match="wavelength_medium"):
+        simulate_general_spectrometer(wavelength, np.zeros_like(wavelength), _small_model())
+
+
+def test_general_pipeline_rejects_source_medium_mismatch() -> None:
+    wavelength = np.linspace(499e-9, 511e-9, 2001)
+    with pytest.raises(ValueError, match="source spectrum and instrument wavelength media differ"):
+        simulate_general_spectrometer(
+            wavelength,
+            np.zeros_like(wavelength),
+            _small_model(),
+            wavelength_medium=WavelengthMedium.VACUUM,
+        )
 
 
 def test_cosmic_ray_simulation_requires_rng_and_is_reproducible() -> None:
@@ -277,6 +305,7 @@ def test_cosmic_ray_simulation_requires_rng_and_is_reproducible() -> None:
             _small_model(),
             cosmic_ray_probability=0.5,
             cosmic_ray_mean_counts=100.0,
+            wavelength_medium=_small_model().wavelength_medium,
         )
 
     first = simulate_general_spectrometer(
@@ -286,6 +315,7 @@ def test_cosmic_ray_simulation_requires_rng_and_is_reproducible() -> None:
         rng=np.random.default_rng(11),
         cosmic_ray_probability=0.5,
         cosmic_ray_mean_counts=100.0,
+        wavelength_medium=_small_model().wavelength_medium,
     )
     second = simulate_general_spectrometer(
         wavelength,
@@ -294,6 +324,7 @@ def test_cosmic_ray_simulation_requires_rng_and_is_reproducible() -> None:
         rng=np.random.default_rng(11),
         cosmic_ray_probability=0.5,
         cosmic_ray_mean_counts=100.0,
+        wavelength_medium=_small_model().wavelength_medium,
     )
     np.testing.assert_array_equal(first.counts, second.counts)
     np.testing.assert_array_equal(first.cosmic_ray_mask, second.cosmic_ray_mask)

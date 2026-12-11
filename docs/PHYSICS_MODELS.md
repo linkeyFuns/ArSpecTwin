@@ -19,7 +19,7 @@
 
 真空波长坐标满足 λ=c/ν，ω=2πν，波数 σ̃=1/λ，单位 m⁻¹。谱密度按绝对导数变换。Iν=Iλ λ²/c，Iω=Iν/(2π)，Iσ̃=Iλ λ²；若报告每 cm⁻¹，密度再乘 100。积分需同时变换坐标顺序和边界。分箱积分代表同一物理量，不能再乘一次密度 Jacobian。空气/真空转换涉及折射率及其色散，不能直接套用真空波长的密度导数。这些是后续统一转换的物理契约；真空坐标与谱密度因子的可执行契约与守恒测试见 [coordinates.py](../src/arspectwin/spectra/coordinates.py) 与 [test_spectral_coordinates.py](../tests/test_spectral_coordinates.py)，能量辐亮度与光子辐亮度换算也在同一实现中。默认正演路径尚未切换。 [NIST 光谱坐标](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-0) · [NIST 谱线与分支](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy)
 
-2026-12-03 L2 契约：`atomic_m1_spectrum` 与 `atomic_cr_spectrum` 新增 `wavelength_medium` 关键字。显式传入 `air` 或 `vacuum` 时，谱线中心按 Peck–Reeder 标准空气色散转换到该网格，线宽参数也按该网格坐标解释；转换仅在 185–1700 nm 范围内进行，不外推。省略该参数仍保留旧路径：表列中心直接放到数值网格上，用于冻结产物复现。新的真空坐标代码应显式传入 `wavelength_medium="vacuum"`，不得把省略参数产生的空气中心谱密度直接交给真空密度 Jacobian。光子能量约定与网格介质仍是两个独立选择。
+2026-12-09 L2 介质契约：`atomic_m1_spectrum` 与 `atomic_cr_spectrum` 均要求必填 `wavelength_medium`；显式传入 `air` 或 `vacuum` 时，谱线中心按 Peck–Reeder 标准空气色散转换到目标网格，线宽参数按目标网格坐标解释；转换仅在 185–1700 nm 范围内进行，不外推。调用者现在必须声明目标网格，省略参数不再用于冻结产物复现。新的真空坐标代码应显式传入 `wavelength_medium="vacuum"`，不得把 AIR 中心谱密度直接交给真空密度 Jacobian。光子能量约定与网格介质仍是两个独立选择。
 
 ## 均匀介质传输
 
@@ -55,6 +55,7 @@ $$
   - **自然（辐射）展宽**： $\gamma_\mathrm{nat} = \lambda_0^2 A_{ul} / (4\pi c)$ （m，单跃迁自发辐射 HWHM 下界；Kunze 2009 §9.1）。
   - **压致范德瓦尔斯展宽（Ar–Ar 中性冲击近似）**：按 Lindholm–Foley 理论（Kunze 2009 Eq. 9.57 / Konjević 1999 *Phys. Rep.* 316, 339），以有效主量子数 $n^\ast _ k = Z_c\sqrt{E_\mathrm{H}/(E_\mathrm{ion}-E_k)}$ 、氢类平均方半径 $\overline{R_k^2}$ 及中性氩静态偶极极化率 $\alpha_\mathrm{Ar}=1.6411\times 10^{-30}\,\mathrm{m}^3$ （NIST CCCBDB）构造 $\Delta C_6 = \frac{e^2}{4\pi\varepsilon_0}\alpha_\mathrm{Ar}|\overline{R_u^2}-\overline{R_l^2}|$ ，得到 Lorentz HWHM $\gamma_\mathrm{vdW} = \frac{\lambda_0^2}{4\pi c}\cdot 8.18(\Delta C_6/\hbar)^{2/5}\bar{v}^{3/5} n_\mathrm{Ar}$ （m），其中 $\bar{v}=\sqrt{8 k_B T_g / (\pi \mu)}, \mu=m_\mathrm{Ar}/2$ 。适用条件：中性 Ar 为主扰动体的冲击近似。
   - **电子碰撞斯塔克展宽（半经验量级标度）**： $\gamma_\mathrm{Stark} = w_0 \cdot \mathrm{clip}((n^\ast _ u/n^\ast _ \mathrm{ref})^4, 0.1, 100)\cdot (n_e / 10^{22}\,\mathrm{m}^{-3})\cdot (T_e / 1\,\mathrm{eV})^{\alpha_S}$ （m；遵循 Griem 1974 / Konjević et al. 2002 线性 $n_e$ 标度与弱 $T_e$ 幂律，Ar I $\alpha_S=0.25$ 、Ar II $\alpha_S=-0.25$ ）。显式标注为 `semi_empirical_scaling`，不替代逐线实验斯塔克表。总 Lorentz HWHM 为 $\gamma_\mathrm{tot}=\gamma_\mathrm{nat}+\gamma_\mathrm{vdW}+\gamma_\mathrm{Stark}+\gamma_\mathrm{manual}$ 。
+  - **波长介质契约（C1-9）**： `compute_physical_broadening` 要求显式传入 `wavelength_medium` 且与所选 `Transition` 介质一致，并在 `PhysicalBroadeningBreakdown` 记录该介质；当前保持表列波长直接代入上述公式的近似边界（不作 Peck–Reeder 导数跨介质线宽变换，200–1100 nm 空气/真空线宽导数差异约 0.05%–0.08%）。
 - **A2 均匀平板自吸收与光学厚度 $\tau(\lambda)$**（[self_absorption.py](../src/arspectwin/spectra/self_absorption.py)）：
   - 逐线波长吸收系数 $\kappa_{ul}(\lambda) = \frac{\lambda_0^4}{8\pi c}\frac{g_u}{g_l} A_{ul} n_l\left(1 - \frac{g_l n_u}{g_u n_l}\right)\phi_\lambda(\lambda)$ （ $\mathrm{m}^{-1}$ ；Kunze 2009 §3.3 / Thorne 1988）， $\tau(\lambda) = L\sum_{ul}\max(\kappa_{ul}(\lambda), 0)$ 直接委托既有 `propagate_uniform_slab_on_grid` 计算出射谱。
   - 支持 `boltzmann_lower_levels` 与磁控溅射专用的 `explicit_4s_metastable_override`（按统计权重 $g_l$ 将显式输入的 4s 亚稳态总密度 $n_{4s}$ 覆盖到 Ar I 4s 下能级）。不含散射、空间非均匀或激光增益（反转跃迁按 0 截断并计数）。
@@ -62,6 +63,8 @@ $$
   - Ar II 数据来自 NIST ASD v5.12 原始导出（清单 [ar_ii_broadband_200_1100_v0.1.0.yaml](../data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml)，200–1100 nm 共 296 条完整跃迁线，含 434.8/454.5/476.5/480.6/488.0 nm 强线）；以 Ar II 基态双重态 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0)$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ 及选定能级构造截断配分函数，离子占比 $f_{\mathrm{Ar}^+}$ 与 $T_\mathrm{exc,II}$ 为独立受控输入（不宣称 Saha 平衡）。
   - 自由–自由轫致辐射与 Biberman 自由–束缚复合连续谱（单位 $\mathrm{W\,m^{-2}\,sr^{-1}\,m^{-1}}$ ；Rybicki & Lightman 1979 Eq. 5.14b / Kunze 2009 §6.2；全部常数由 `scipy.constants` 推导， $\bar{g} _ \mathrm{ff}$ 与 $\xi_\mathrm{fb}$ 为可配置有效常量近似，不含精细子壳层光致电离阶跃）：
 
-$$
-I_\lambda^\mathrm{cont}(\lambda) = L \cdot \frac{8 e^6}{3 m_e c^2 (4\pi\varepsilon_0)^3}\sqrt{\frac{2\pi}{3 k_B m_e T_e}} \frac{Z_\mathrm{eff}^2 n_e n_i}{\lambda^2}\left[\bar{g}_\mathrm{ff} e^{-x} + \xi_\mathrm{fb}(1 - e^{-x})\right],\quad x = \frac{hc}{\lambda k_B T_e}
-$$
+  $$
+  I_\lambda^\mathrm{cont}(\lambda) = L \cdot \frac{8 e^6}{3 m_e c^2 (4\pi\varepsilon_0)^3}\sqrt{\frac{2\pi}{3 k_B m_e T_e}} \frac{Z_\mathrm{eff}^2 n_e n_i}{\lambda^2}\left[\bar{g}_\mathrm{ff} e^{-x} + \xi_\mathrm{fb}(1 - e^{-x})\right],\quad x = \frac{hc}{\lambda k_B T_e}
+  $$
+
+    坐标约定：公式中的 $\lambda$ 按真空波长求值。若输入和输出轴声明为 `AIR`，实现先将空气波长转为真空波长计算原公式，再乘 $\lvert d\lambda _ {\mathrm{vac}}/d\lambda _ {\mathrm{air}}\rvert$ ，将谱密度表达为每单位空气波长；积分仍在声明的输出轴上进行。真空输入保持原公式逐点数值。空气转换仅适用于 Peck & Reeder 色散模型规定的 185–1700 nm 真空范围，超出范围会拒绝，不作外推。

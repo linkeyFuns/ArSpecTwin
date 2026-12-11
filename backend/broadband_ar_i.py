@@ -24,38 +24,46 @@ from __future__ import annotations
 import csv
 import io
 import json
-import math
 import uuid
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from threading import RLock
-from typing import Any, Literal, cast
+from typing import Any, cast
 
 import numpy as np
 import yaml
 from numpy.typing import NDArray
-from pydantic import BaseModel, Field, model_validator
-from scipy.constants import atomic_mass
-from scipy.constants import k as boltzmann_k
+from pydantic import BaseModel, Field
 
 from arspectwin import __version__
 from arspectwin.atomic import file_sha256
 from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
-from arspectwin.instrument import load_general_spectrometer_config, simulate_general_spectrometer
-from arspectwin.schemas import AtomicLevel, AtomicSnapshot, Transition, WavelengthMedium
-from arspectwin.spectra.atomic import atomic_m1_spectrum
-from arspectwin.spectra.broadening import (
-    compute_physical_broadening,
-    thermal_doppler_sigma_m,
+from arspectwin.instrument import load_general_spectrometer_config
+from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
+from arspectwin.simulate.broadband_forward import (
+    AR_II_GROUND_LEVELS as AR_II_GROUND_LEVELS,
 )
-from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
-from arspectwin.spectra.photon_energy import PhotonEnergyConvention
-from arspectwin.spectra.self_absorption import (
-    apply_ar_i_4s_density_override,
-    boltzmann_level_densities,
-    compute_uniform_slab_self_absorption,
+from arspectwin.simulate.broadband_forward import (
+    BroadbandForwardInput,
+    BroadbandForwardParameters,
+    BroadeningMode,
+    PhotonEnergyMode,
+    PopulationMode,
+    SelfAbsorptionMode,
 )
+from arspectwin.simulate.broadband_forward import (
+    build_broadband_source_grid as build_broadband_source_grid,
+)
+from arspectwin.simulate.broadband_forward import (
+    doppler_gaussian_sigma_m as doppler_gaussian_sigma_m,
+)
+from arspectwin.simulate.broadband_forward import (
+    truncated_boltzmann_upper_column_density as truncated_boltzmann_upper_column_density,
+)
+from arspectwin.simulate.forward import execute_forward
+from arspectwin.spectra.broadening import ARGON_ATOMIC_MASS_U as ARGON_ATOMIC_MASS_U
+from arspectwin.spectra.broadening import ARGON_MASS_KG as ARGON_MASS_KG
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -78,16 +86,6 @@ from backend.runs import (
 
 FloatArray = NDArray[np.float64]
 
-# Standard atomic weight of natural argon (IUPAC): 39.948 u.
-ARGON_ATOMIC_MASS_U = 39.948
-ARGON_MASS_KG = ARGON_ATOMIC_MASS_U * float(atomic_mass)
-
-# NIST ASD ground-state doublet of Ar II (3p^5 2P*_{3/2} and 2P*_{1/2}).
-AR_II_GROUND_LEVELS: tuple[tuple[int, float], ...] = (
-    (4, 0.0),
-    (2, 0.177493),
-)
-
 DEFAULT_NIST_MANIFEST = PROJECT_ROOT / "data" / "manifests" / "ar_i_4p4s_650_950_v0.1.0.yaml"
 DEFAULT_NIST_RAW = PROJECT_ROOT / "data" / "raw" / "nist_asd_ArI_nist_export_20260911.txt"
 DEFAULT_AR_II_MANIFEST = (
@@ -95,11 +93,6 @@ DEFAULT_AR_II_MANIFEST = (
 )
 DEFAULT_AR_II_RAW = PROJECT_ROOT / "data" / "raw" / "nist_asd_ArII_nist_export_20261207.txt"
 DEFAULT_BROADBAND_RUNS_ROOT = RUNS_ROOT / "broadband-ar-i"
-
-PopulationMode = Literal["boltzmann_neutral_gas", "boltzmann_upper_column"]
-BroadeningMode = Literal["doppler_gas_temperature", "physical_plasma", "manual"]
-SelfAbsorptionMode = Literal["none", "boltzmann_lower_levels", "explicit_4s_metastable_override"]
-PhotonEnergyMode = Literal["hc_over_tabulated_wavelength", "level_energy_difference"]
 
 BROADBAND_ARTIFACT_RELATIVE_PATHS: dict[str, tuple[str, ...]] = {
     "broadband-ar-i.manifest.json": ("output", "broadband-ar-i.manifest.json"),
@@ -217,6 +210,7 @@ class BroadbandDischargePreset(BaseModel):
     preset_id: str
     label: str
     description: str
+    requires_ar_ii: bool = False
     assumptions: BroadbandDefaultAssumptions
 
 
@@ -227,6 +221,7 @@ def default_discharge_presets(*, ar_ii_available: bool) -> list[BroadbandDischar
         BroadbandDischargePreset(
             preset_id="dcms_typical",
             label="DCMS 直流磁控溅射（典型 0.55 Pa）",
+            requires_ar_ii=True,
             description=(
                 "典型直流磁控溅射参数：p≈0.55 Pa，n_e=5×10¹⁶ m⁻³，开启 A1 物理展宽、"
                 "A2 4s 亚稳态自吸收（n_4s=5×10¹⁶ m⁻³）与 A3 弱 Ar II + 连续谱。"
@@ -253,6 +248,7 @@ def default_discharge_presets(*, ar_ii_available: bool) -> list[BroadbandDischar
         BroadbandDischargePreset(
             preset_id="hipims_peak",
             label="HiPIMS 高功率脉冲峰值（强电离）",
+            requires_ar_ii=True,
             description=(
                 "高功率脉冲磁控溅射峰值工况：含气体稀疏化（T_g=700 K）、高电子密度 "
                 "n_e=1.5×10¹⁹ m⁻³（显著斯塔克展宽与连续谱）、强 4s 自吸收与 10% Ar⁺ 离子线。"
@@ -342,64 +338,11 @@ class BroadbandArICatalogResponse(BaseModel):
     scientific_boundaries: list[str]
 
 
-class BroadbandArIRunRequest(BaseModel):
+class BroadbandArIRunRequest(BroadbandForwardParameters):
     """Plasma and instrument parameters for one Layer-1/Layer-2 broadband Ar I + Ar II run."""
 
-    population_mode: PopulationMode = "boltzmann_neutral_gas"
-    excitation_temperature_eV: float = Field(default=0.70, gt=0.1, le=10.0)
-    neutral_argon_density_m3: float = Field(default=1.0e20, gt=0.0, le=1.0e26)
-    line_of_sight_m: float = Field(default=0.05, gt=0.0, le=100.0)
-    total_upper_column_density_m2: float = Field(default=1.0e12, gt=0.0, le=1.0e26)
-    broadening_mode: BroadeningMode = "doppler_gas_temperature"
-    gas_temperature_K: float = Field(default=400.0, ge=100.0, le=20000.0)
-    electron_density_m3: float = Field(default=5.0e16, ge=0.0, le=1.0e24)
-    electron_temperature_eV: float = Field(default=2.5, gt=0.1, le=25.0)
-    include_natural_broadening: bool = True
-    include_vdw_broadening: bool = True
-    include_stark_broadening: bool = True
-    intrinsic_gaussian_sigma_pm: float = Field(default=20.0, ge=0.0, le=500.0)
-    intrinsic_lorentz_hwhm_pm: float = Field(default=0.0, ge=0.0, le=500.0)
-    self_absorption_mode: SelfAbsorptionMode = "none"
-    metastable_4s_density_m3: float = Field(default=5.0e16, ge=0.0, le=1.0e22)
-    include_ar_ii: bool = False
-    ar_ii_ion_fraction: float = Field(default=0.01, gt=0.0, le=10.0)
-    ar_ii_excitation_temperature_eV: float = Field(default=1.8, gt=0.2, le=15.0)
-    include_continuum: bool = False
-    include_free_free: bool = True
-    include_free_bound: bool = True
-    continuum_gaunt_ff: float = Field(default=1.2, ge=0.0, le=10.0)
-    continuum_biberman_xi_fb: float = Field(default=1.5, ge=0.0, le=10.0)
-    wavelength_min_nm: float = Field(default=200.0, ge=190.0, lt=1100.0)
-    wavelength_max_nm: float = Field(default=1100.0, gt=200.0, le=1150.0)
-    require_observed_wavelength: bool = False
-    photon_energy_convention: PhotonEnergyMode = "hc_over_tabulated_wavelength"
-    include_detector_noise: bool = False
-    random_seed: int = Field(default=20261206, ge=0, le=2**31 - 1)
     instrument_preset: str = "generic_silicon_oes_v1"
     instrument_overrides: InstrumentParametersOverride | None = None
-
-    @model_validator(mode="after")
-    def _validate_parameters(self) -> BroadbandArIRunRequest:
-        if self.wavelength_max_nm <= self.wavelength_min_nm:
-            raise ValueError("wavelength_max_nm must exceed wavelength_min_nm")
-        if (
-            self.broadening_mode == "manual"
-            and self.intrinsic_gaussian_sigma_pm == 0.0
-            and self.intrinsic_lorentz_hwhm_pm == 0.0
-        ):
-            raise ValueError(
-                "manual broadening requires intrinsic_gaussian_sigma_pm > 0 or "
-                "intrinsic_lorentz_hwhm_pm > 0"
-            )
-        if (
-            self.self_absorption_mode == "boltzmann_lower_levels"
-            and self.population_mode != "boltzmann_neutral_gas"
-        ):
-            raise ValueError(
-                "boltzmann_lower_levels self-absorption requires population_mode="
-                "'boltzmann_neutral_gas' so neutral density and line_of_sight_m are defined"
-            )
-        return self
 
 
 class BroadbandLineRow(BaseModel):
@@ -573,111 +516,6 @@ def classify_transition_family(
         if upper.endswith("s"):
             return f"{prefix}ns -> 4p"
     return f"{prefix}{upper} -> {lower}"
-
-
-def doppler_gaussian_sigma_m(wavelength_m: FloatArray, gas_temperature_K: float) -> FloatArray:
-    """Thermal Doppler Gaussian standard deviation in metres for Ar I / Ar II."""
-
-    return thermal_doppler_sigma_m(wavelength_m, gas_temperature_K)
-
-
-def truncated_boltzmann_upper_column_density(
-    snapshot: AtomicSnapshot,
-    transitions: tuple[Transition, ...],
-    *,
-    excitation_temperature_eV: float,
-    neutral_argon_density_m3: float,
-    line_of_sight_m: float,
-    species: str = "Ar I",
-) -> tuple[float, float]:
-    """Derive total upper-level column density from species density via truncated Z(T_exc).
-
-    For Ar I, includes ground state 3p6 1S0 (g=1, E=0). For Ar II, includes ground doublet
-    3p5 2P*3/2 (g=4, E=0) and 2P*1/2 (g=2, E=0.177493 eV) when not already in snapshot.
-    """
-
-    if not math.isfinite(excitation_temperature_eV) or excitation_temperature_eV <= 0.0:
-        raise ValueError("excitation_temperature_eV must be positive and finite")
-    if not math.isfinite(neutral_argon_density_m3) or neutral_argon_density_m3 <= 0.0:
-        raise ValueError("neutral_argon_density_m3 must be positive and finite")
-    if not math.isfinite(line_of_sight_m) or line_of_sight_m <= 0.0:
-        raise ValueError("line_of_sight_m must be positive and finite")
-
-    levels_by_id = {level.level_id: level for level in snapshot.levels}
-    has_ground = any(level.energy_eV == 0.0 for level in snapshot.levels)
-    if has_ground:
-        z_trunc = 0.0
-    elif species.strip().upper() == "AR II":
-        z_trunc = sum(
-            float(g_val) * math.exp(-e_val / excitation_temperature_eV)
-            for g_val, e_val in AR_II_GROUND_LEVELS
-        )
-    else:
-        z_trunc = 1.0
-
-    for level in snapshot.levels:
-        z_trunc += float(level.degeneracy) * math.exp(-level.energy_eV / excitation_temperature_eV)
-
-    upper_ids = sorted({transition.upper_level_id for transition in transitions})
-    upper_sum = 0.0
-    for level_id in upper_ids:
-        lvl = levels_by_id[level_id]
-        upper_sum += float(lvl.degeneracy) * math.exp(-lvl.energy_eV / excitation_temperature_eV)
-
-    total_upper_col = neutral_argon_density_m3 * line_of_sight_m * (upper_sum / z_trunc)
-    if not math.isfinite(total_upper_col) or total_upper_col <= 0.0:
-        raise ValueError(
-            f"derived upper-level column density for {species} underflowed or is non-positive; "
-            "increase excitation_temperature_eV"
-        )
-    return float(total_upper_col), float(z_trunc)
-
-
-def build_broadband_source_grid(
-    wavelength_min_m: float,
-    wavelength_max_m: float,
-    centers_m: FloatArray,
-    sigmas_m: FloatArray,
-    gammas_m: FloatArray,
-    *,
-    min_ilsf_fwhm_m: float,
-) -> FloatArray:
-    """Build a strictly increasing adaptive non-uniform grid resolving narrow cores and ILSF."""
-
-    span = wavelength_max_m - wavelength_min_m
-    bg_step = min(min_ilsf_fwhm_m / 6.0, 0.05e-9)
-    bg_count = int(min(max(math.ceil(span / bg_step) + 1, 4001), 30001))
-    chunks: list[FloatArray] = [np.linspace(wavelength_min_m, wavelength_max_m, bg_count)]
-
-    gauss_offsets = np.linspace(-8.0, 8.0, 33, dtype=np.float64)
-    lorentz_core = np.linspace(-8.0, 8.0, 25, dtype=np.float64)
-    lorentz_wing_pos = np.array([10.0, 15.0, 24.0, 40.0, 70.0, 130.0], dtype=np.float64)
-    lorentz_offsets = np.concatenate((-lorentz_wing_pos[::-1], lorentz_core, lorentz_wing_pos))
-
-    for center, sigma, gamma in zip(centers_m, sigmas_m, gammas_m, strict=True):
-        if sigma > 0.0:
-            pts = center + gauss_offsets * sigma
-            pts = pts[(pts > wavelength_min_m) & (pts < wavelength_max_m)]
-            if pts.size:
-                chunks.append(pts)
-        if gamma > 0.0 and gamma >= 0.05 * max(sigma, 1.0e-15):
-            pts = center + lorentz_offsets * gamma
-            pts = pts[(pts > wavelength_min_m) & (pts < wavelength_max_m)]
-            if pts.size:
-                chunks.append(pts)
-
-    merged = np.unique(np.concatenate(chunks))
-    keep = np.concatenate(([True], np.diff(merged) > 1.0e-16))
-    result = np.asarray(merged[keep], dtype=np.float64)
-    if result[0] > wavelength_min_m:
-        result = np.concatenate(([wavelength_min_m], result))
-    else:
-        result[0] = wavelength_min_m
-    if result[-1] < wavelength_max_m:
-        result = np.concatenate((result, [wavelength_max_m]))
-    else:
-        result[-1] = wavelength_max_m
-    return result
 
 
 def build_uniform_peak_envelope(
@@ -1086,328 +924,13 @@ class BroadbandArISimulatorService:
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
 
-        if instrument_model.wavelength_medium is not WavelengthMedium.AIR:
-            raise SimulatorInvalidRequestError(
-                "broadband Ar I/II (200-1100 nm) requires an air-medium spectrometer configuration"
-            )
-
-        det_min_nm = float(instrument_model.pixel_edges_m[0]) * 1.0e9
-        det_max_nm = float(instrument_model.pixel_edges_m[-1]) * 1.0e9
-        win_min_nm = min(request.wavelength_min_nm, det_min_nm)
-        win_max_nm = max(request.wavelength_max_nm, det_max_nm)
-
-        selected_ar_i = tuple(
-            tr
-            for tr in full_snapshot.transitions
-            if win_min_nm <= tr.wavelength_nm <= win_max_nm
-            and (
-                not request.require_observed_wavelength
-                or tr.wavelength_kind.value == "observed"
-            )
-        )
-        selected_ar_ii: tuple[Transition, ...] = ()
-        if ar_ii_snapshot is not None:
-            selected_ar_ii = tuple(
-                tr
-                for tr in ar_ii_snapshot.transitions
-                if win_min_nm <= tr.wavelength_nm <= win_max_nm
-                and (
-                    not request.require_observed_wavelength
-                    or tr.wavelength_kind.value == "observed"
-                )
-            )
-        if not selected_ar_i and not selected_ar_ii:
-            raise SimulatorInvalidRequestError(
-                f"在波段 [{win_min_nm:.2f}, {win_max_nm:.2f}] nm 内没有符合条件的 NIST 谱线。"
-            )
-
-        levels_by_id: dict[str, AtomicLevel] = {
-            lvl.level_id: lvl for lvl in full_snapshot.levels
-        }
-        if ar_ii_snapshot is not None:
-            for lvl in ar_ii_snapshot.levels:
-                levels_by_id[lvl.level_id] = lvl
-
         try:
-            # --- Population assumptions for Ar I and optional Ar II ---
-            if request.population_mode == "boltzmann_neutral_gas":
-                effective_upper_col, z_trunc = (
-                    truncated_boltzmann_upper_column_density(
-                        full_snapshot,
-                        selected_ar_i,
-                        excitation_temperature_eV=request.excitation_temperature_eV,
-                        neutral_argon_density_m3=request.neutral_argon_density_m3,
-                        line_of_sight_m=request.line_of_sight_m,
-                        species="Ar I",
-                    )
-                    if selected_ar_i
-                    else (0.0, 1.0)
-                )
-                neutral_density_out: float | None = request.neutral_argon_density_m3
-                los_out: float | None = request.line_of_sight_m
-                z_trunc_out: float | None = z_trunc
-                pressure_pa: float | None = (
-                    float(
-                        request.neutral_argon_density_m3
-                        * float(boltzmann_k)
-                        * request.gas_temperature_K
-                    )
-                    if request.broadening_mode != "manual"
-                    else None
-                )
-                ar_ii_ion_density_m3 = request.neutral_argon_density_m3 * request.ar_ii_ion_fraction
-                if ar_ii_snapshot is not None and selected_ar_ii:
-                    ar_ii_upper_col, z_trunc_ar_ii = truncated_boltzmann_upper_column_density(
-                        ar_ii_snapshot,
-                        selected_ar_ii,
-                        excitation_temperature_eV=request.ar_ii_excitation_temperature_eV,
-                        neutral_argon_density_m3=ar_ii_ion_density_m3,
-                        line_of_sight_m=request.line_of_sight_m,
-                        species="Ar II",
-                    )
-                else:
-                    ar_ii_upper_col, z_trunc_ar_ii = 0.0, 6.0
-            else:
-                effective_upper_col = request.total_upper_column_density_m2
-                neutral_density_out = None
-                los_out = None
-                z_trunc_out = None
-                pressure_pa = None
-                ar_ii_ion_density_m3 = request.electron_density_m3
-                ar_ii_upper_col = (
-                    request.total_upper_column_density_m2 * request.ar_ii_ion_fraction
-                    if selected_ar_ii
-                    else 0.0
-                )
-                z_trunc_ar_ii = 6.0
-
-            # --- Stage A1: Per-line Gaussian and Lorentzian broadening ---
-            all_transitions = selected_ar_i + selected_ar_ii
-            all_species = (["Ar I"] * len(selected_ar_i)) + (["Ar II"] * len(selected_ar_ii))
-            centers_m = np.array(
-                [tr.wavelength_nm * 1.0e-9 for tr in all_transitions], dtype=np.float64
-            )
-            nat_max_pm = 0.0
-            vdw_max_pm = 0.0
-            stark_max_pm = 0.0
-            stark_tag: str | None = None
-
-            if request.broadening_mode == "doppler_gas_temperature":
-                sigmas_m = doppler_gaussian_sigma_m(centers_m, request.gas_temperature_K)
-                gammas_m = np.full(
-                    centers_m.shape,
-                    request.intrinsic_lorentz_hwhm_pm * 1.0e-12,
-                    dtype=np.float64,
-                )
-                gas_temp_out: float | None = request.gas_temperature_K
-            elif request.broadening_mode == "physical_plasma":
-                gas_temp_out = request.gas_temperature_K
-                sig_chunks: list[FloatArray] = []
-                gam_chunks: list[FloatArray] = []
-                nat_chunks: list[FloatArray] = []
-                vdw_chunks: list[FloatArray] = []
-                stark_chunks: list[FloatArray] = []
-                for sp_name, sp_trs in (("Ar I", selected_ar_i), ("Ar II", selected_ar_ii)):
-                    if not sp_trs:
-                        continue
-                    bd = compute_physical_broadening(
-                        sp_trs,
-                        levels_by_id,
-                        species=sp_name,
-                        gas_temperature_K=request.gas_temperature_K,
-                        neutral_argon_density_m3=request.neutral_argon_density_m3,
-                        electron_density_m3=request.electron_density_m3,
-                        electron_temperature_eV=request.electron_temperature_eV,
-                        include_natural=request.include_natural_broadening,
-                        include_van_der_waals=request.include_vdw_broadening,
-                        include_stark=request.include_stark_broadening,
-                        extra_lorentz_hwhm_m=request.intrinsic_lorentz_hwhm_pm * 1.0e-12,
-                    )
-                    sig_chunks.append(bd.gaussian_sigma_m)
-                    gam_chunks.append(bd.total_lorentz_hwhm_m)
-                    nat_chunks.append(bd.natural_hwhm_m)
-                    vdw_chunks.append(bd.van_der_waals_hwhm_m)
-                    stark_chunks.append(bd.stark_hwhm_m)
-                    if request.include_stark_broadening:
-                        stark_tag = bd.stark_model_tag
-                sigmas_m = np.concatenate(sig_chunks)
-                gammas_m = np.concatenate(gam_chunks)
-                nat_max_pm = float(np.max(np.concatenate(nat_chunks)) * 1.0e12)
-                vdw_max_pm = float(np.max(np.concatenate(vdw_chunks)) * 1.0e12)
-                stark_max_pm = float(np.max(np.concatenate(stark_chunks)) * 1.0e12)
-            else:
-                sigmas_m = np.full(
-                    centers_m.shape,
-                    request.intrinsic_gaussian_sigma_pm * 1.0e-12,
-                    dtype=np.float64,
-                )
-                gammas_m = np.full(
-                    centers_m.shape,
-                    request.intrinsic_lorentz_hwhm_pm * 1.0e-12,
-                    dtype=np.float64,
-                )
-                gas_temp_out = None
-
-            min_ilsf_fwhm_m = float(np.min(instrument_model.ilsf_fwhm_m))
-            source_grid_m = build_broadband_source_grid(
-                float(instrument_model.pixel_edges_m[0]),
-                float(instrument_model.pixel_edges_m[-1]),
-                centers_m,
-                sigmas_m,
-                gammas_m,
-                min_ilsf_fwhm_m=min_ilsf_fwhm_m,
-            )
-
-            # --- Synthesize thin intrinsic line spectra via core atomic_m1_spectrum ---
-            n_ar_i = len(selected_ar_i)
-            thin_density = np.zeros_like(source_grid_m, dtype=np.float64)
-            ar_i_line_rads = np.zeros(n_ar_i, dtype=np.float64)
-            ar_ii_line_rads = np.zeros(len(selected_ar_ii), dtype=np.float64)
-            photon_conv = PhotonEnergyConvention(request.photon_energy_convention)
-
-            if selected_ar_i:
-                ar_i_spec = atomic_m1_spectrum(
-                    full_snapshot,
-                    selected_ar_i,
-                    source_grid_m,
-                    total_upper_column_density_m2=effective_upper_col,
-                    excitation_temperature_eV=request.excitation_temperature_eV,
-                    gaussian_sigma_m=sigmas_m[:n_ar_i],
-                    lorentz_hwhm_m=gammas_m[:n_ar_i],
-                    photon_energy_convention=photon_conv,
-                    wavelength_medium=WavelengthMedium.AIR,
-                )
-                thin_density += ar_i_spec.spectral_density_W_m2_sr_m
-                ar_i_line_rads = ar_i_spec.integrated_line_radiance_W_m2_sr
-
-            if ar_ii_snapshot is not None and selected_ar_ii:
-                ar_ii_spec = atomic_m1_spectrum(
-                    ar_ii_snapshot,
-                    selected_ar_ii,
-                    source_grid_m,
-                    total_upper_column_density_m2=ar_ii_upper_col,
-                    excitation_temperature_eV=request.ar_ii_excitation_temperature_eV,
-                    gaussian_sigma_m=sigmas_m[n_ar_i:],
-                    lorentz_hwhm_m=gammas_m[n_ar_i:],
-                    photon_energy_convention=photon_conv,
-                    wavelength_medium=WavelengthMedium.AIR,
-                )
-                thin_density += ar_ii_spec.spectral_density_W_m2_sr_m
-                ar_ii_line_rads = ar_ii_spec.integrated_line_radiance_W_m2_sr
-
-            all_line_rads = np.concatenate((ar_i_line_rads, ar_ii_line_rads))
-            ar_i_total_rad = float(np.sum(ar_i_line_rads))
-            ar_ii_total_rad = float(np.sum(ar_ii_line_rads))
-            total_line_radiance = ar_i_total_rad + ar_ii_total_rad
-
-            # Exact quadrature audit on thin line spectrum before continuum / transfer.
-            line_grid_integral = float(np.trapezoid(thin_density, source_grid_m))
-            quad_rel_err = (
-                abs(line_grid_integral - total_line_radiance) / total_line_radiance
-                if total_line_radiance > 0.0
-                else 0.0
-            )
-
-            # --- Stage A3: Optional electron-ion continuum ---
-            cont_ff_rad = 0.0
-            cont_fb_rad = 0.0
-            cont_total_rad = 0.0
-            if request.include_continuum and request.electron_density_m3 > 0.0:
-                ion_density_for_cont = (
-                    ar_ii_ion_density_m3
-                    if request.include_ar_ii and request.population_mode == "boltzmann_neutral_gas"
-                    else request.electron_density_m3
-                )
-                cont_spec = electron_ion_continuum_spectrum(
-                    source_grid_m,
-                    electron_density_m3=request.electron_density_m3,
-                    ion_density_m3=ion_density_for_cont,
-                    electron_temperature_eV=request.electron_temperature_eV,
-                    line_of_sight_m=request.line_of_sight_m,
-                    gaunt_ff=request.continuum_gaunt_ff,
-                    biberman_xi_fb=request.continuum_biberman_xi_fb,
-                    include_free_free=request.include_free_free,
-                    include_free_bound=request.include_free_bound,
-                )
-                thin_density += cont_spec.total_W_m2_sr_m
-                cont_ff_rad = cont_spec.integrated_free_free_W_m2_sr
-                cont_fb_rad = cont_spec.integrated_free_bound_W_m2_sr
-                cont_total_rad = cont_spec.integrated_total_W_m2_sr
-
-            # --- Stage A2: Optional uniform-slab self-absorption ---
-            thin_total_integral = float(np.trapezoid(thin_density, source_grid_m))
-            line_tau0 = np.zeros(len(all_transitions), dtype=np.float64)
-            line_trans = np.ones(len(all_transitions), dtype=np.float64)
-            max_tau0 = 0.0
-            thick_count = 0
-            inverted_count = 0
-            emergent_density = thin_density
-            emergent_total_integral = thin_total_integral
-            sa_ratio = 1.0
-
-            if request.self_absorption_mode != "none":
-                level_densities: dict[str, float] = {}
-                if request.population_mode == "boltzmann_neutral_gas":
-                    level_densities.update(
-                        boltzmann_level_densities(
-                            full_snapshot.levels,
-                            species_density_m3=request.neutral_argon_density_m3,
-                            excitation_temperature_eV=request.excitation_temperature_eV,
-                            partition_function=z_trunc_out or 1.0,
-                        )
-                    )
-                    if ar_ii_snapshot is not None and selected_ar_ii:
-                        level_densities.update(
-                            boltzmann_level_densities(
-                                ar_ii_snapshot.levels,
-                                species_density_m3=ar_ii_ion_density_m3,
-                                excitation_temperature_eV=request.ar_ii_excitation_temperature_eV,
-                                partition_function=z_trunc_ar_ii,
-                            )
-                        )
-                if request.self_absorption_mode == "explicit_4s_metastable_override":
-                    level_densities = apply_ar_i_4s_density_override(
-                        level_densities,
-                        levels_by_id,
-                        total_4s_density_m3=request.metastable_4s_density_m3,
-                    )
-
-                sa_result = compute_uniform_slab_self_absorption(
-                    source_grid_m,
-                    thin_density,
-                    all_transitions,
-                    levels_by_id,
-                    lower_level_densities_m3=level_densities,
-                    upper_level_densities_m3=level_densities,
-                    gaussian_sigma_m=sigmas_m,
-                    lorentz_hwhm_m=gammas_m,
-                    line_of_sight_m=request.line_of_sight_m,
-                    wavelength_medium=WavelengthMedium.AIR,
-                )
-                emergent_density = sa_result.transfer.emergent_spectral_radiance
-                line_tau0 = sa_result.line_center_optical_depth
-                line_trans = sa_result.line_center_transmission
-                max_tau0 = sa_result.max_line_center_optical_depth
-                thick_count = sa_result.optically_thick_line_count
-                inverted_count = sa_result.inverted_line_count
-                emergent_total_integral = sa_result.emergent_integrated_radiance_W_m2_sr
-                sa_ratio = sa_result.total_transmission_ratio
-
-            rng = (
-                np.random.default_rng(request.random_seed)
-                if request.include_detector_noise
-                else None
-            )
-            detector = simulate_general_spectrometer(
-                source_grid_m,
-                emergent_density,
-                instrument_model,
-                rng=rng,
-                cosmic_ray_probability=0.0,
-                max_ilsf_truncated_mass_fraction=1.0e-3,
+            computed = execute_forward(
+                BroadbandForwardInput(request, full_snapshot, instrument_model, ar_ii_snapshot)
             )
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+        detector = computed.detector
 
         # Build backend-computed line rows & family aggregation (frontend never re-aggregates).
         line_rows: list[BroadbandLineRow] = []
@@ -1415,21 +938,22 @@ class BroadbandArISimulatorService:
         observed_count = 0
         in_band_count = 0
         for tr, sp_name, rad_val, sig_m, gam_m, t0_val, tr_val in zip(
-            all_transitions,
-            all_species,
-            all_line_rads,
-            sigmas_m,
-            gammas_m,
-            line_tau0,
-            line_trans,
+            computed.lines.transitions,
+            computed.lines.species,
+            computed.lines.radiance_W_m2_sr,
+            computed.lines.gaussian_sigma_m,
+            computed.lines.lorentz_hwhm_m,
+            computed.lines.center_optical_depth,
+            computed.lines.center_transmission,
             strict=True,
         ):
             rad = float(rad_val)
-            frac = rad / total_line_radiance if total_line_radiance > 0.0 else 0.0
-            up = levels_by_id[tr.upper_level_id]
-            lo = levels_by_id[tr.lower_level_id]
+            line_total = computed.radiance.line_total_W_m2_sr
+            frac = rad / line_total if line_total > 0.0 else 0.0
+            up = computed.lines.levels_by_id[tr.upper_level_id]
+            lo = computed.lines.levels_by_id[tr.lower_level_id]
             fam = classify_transition_family(up.configuration, lo.configuration, species=sp_name)
-            in_band = det_min_nm <= tr.wavelength_nm <= det_max_nm
+            in_band = computed.detector_min_nm <= tr.wavelength_nm <= computed.detector_max_nm
             if in_band:
                 in_band_count += 1
             if tr.wavelength_kind.value == "observed":
@@ -1488,8 +1012,8 @@ class BroadbandArISimulatorService:
                     wavelength_max_nm=float(info["wl_max"]),
                     integrated_radiance_W_m2_sr=float(info["radiance"]),
                     radiance_fraction=(
-                        float(info["radiance"]) / total_line_radiance
-                        if total_line_radiance > 0.0
+                        float(info["radiance"]) / computed.radiance.line_total_W_m2_sr
+                        if computed.radiance.line_total_W_m2_sr > 0.0
                         else 0.0
                     ),
                 )
@@ -1527,9 +1051,9 @@ class BroadbandArISimulatorService:
         arrays_path = output_dir / "broadband-ar-i.npz"
         np.savez_compressed(
             arrays_path,
-            source_wavelength_m=source_grid_m,
-            intrinsic_spectral_density_W_m2_sr_m=emergent_density,
-            thin_spectral_density_W_m2_sr_m=thin_density,
+            source_wavelength_m=computed.source_wavelength_m,
+            intrinsic_spectral_density_W_m2_sr_m=computed.radiance.emergent_density_W_m2_sr_m,
+            thin_spectral_density_W_m2_sr_m=computed.radiance.thin_density_W_m2_sr_m,
             line_wavelength_nm=np.array([r.wavelength_nm for r in line_rows], dtype=np.float64),
             line_integrated_radiance_W_m2_sr=np.array(
                 [r.integrated_radiance_W_m2_sr for r in line_rows], dtype=np.float64
@@ -1664,7 +1188,7 @@ class BroadbandArISimulatorService:
             expected_total_counts_sum=throughput.expected_total_counts_sum,
         )
 
-        species_label = "Ar I + Ar II" if selected_ar_ii else "Ar I"
+        species_label = "Ar I + Ar II" if computed.lines.ion_count else "Ar I"
         is_layer2 = (
             request.broadening_mode == "physical_plasma"
             or request.self_absorption_mode != "none"
@@ -1705,8 +1229,8 @@ class BroadbandArISimulatorService:
                 "config_sha256": instrument_loaded.file_hash,
                 "wavelength_medium": instrument_model.wavelength_medium.value,
                 "pixel_count": int(pixel_centers_nm.size),
-                "wavelength_min_nm": det_min_nm,
-                "wavelength_max_nm": det_max_nm,
+                "wavelength_min_nm": computed.detector_min_nm,
+                "wavelength_max_nm": computed.detector_max_nm,
             },
             "plasma_assumptions": {
                 "population_mode": request.population_mode,
@@ -1714,38 +1238,42 @@ class BroadbandArISimulatorService:
                 "self_absorption_mode": request.self_absorption_mode,
                 "photon_energy_convention": request.photon_energy_convention,
                 "excitation_temperature_eV": request.excitation_temperature_eV,
-                "neutral_argon_density_m3": neutral_density_out,
-                "line_of_sight_m": los_out,
-                "gas_temperature_K": gas_temp_out,
+                "neutral_argon_density_m3": computed.assumptions.neutral_density_m3,
+                "line_of_sight_m": computed.assumptions.line_of_sight_m,
+                "gas_temperature_K": computed.assumptions.gas_temperature_K,
                 "electron_density_m3": request.electron_density_m3,
                 "electron_temperature_eV": request.electron_temperature_eV,
-                "equivalent_ideal_gas_pressure_Pa": pressure_pa,
-                "truncated_partition_function": z_trunc_out,
-                "effective_total_upper_column_density_m2": effective_upper_col,
+                "equivalent_ideal_gas_pressure_Pa": computed.assumptions.pressure_Pa,
+                "truncated_partition_function": computed.assumptions.neutral_partition_function,
+                "effective_total_upper_column_density_m2": (
+                    computed.assumptions.effective_neutral_upper_column_m2
+                ),
                 "lorentz_hwhm_pm": request.intrinsic_lorentz_hwhm_pm,
-                "stark_model_tag": stark_tag,
-                "max_line_center_optical_depth": max_tau0,
-                "self_absorption_transmission_ratio": sa_ratio,
+                "stark_model_tag": computed.assumptions.stark_model,
+                "max_line_center_optical_depth": computed.lines.maximum_center_optical_depth,
+                "self_absorption_transmission_ratio": computed.radiance.transmission_ratio,
                 "include_ar_ii": request.include_ar_ii,
                 "ar_ii_ion_fraction": request.ar_ii_ion_fraction if request.include_ar_ii else None,
                 "ar_ii_excitation_temperature_eV": (
                     request.ar_ii_excitation_temperature_eV if request.include_ar_ii else None
                 ),
                 "include_continuum": request.include_continuum,
-                "continuum_integrated_radiance_W_m2_sr": cont_total_rad,
+                "continuum_integrated_radiance_W_m2_sr": computed.radiance.continuum_total_W_m2_sr,
                 "include_detector_noise": request.include_detector_noise,
                 "random_seed": request.random_seed if request.include_detector_noise else None,
             },
             "counts": {
-                "source_grid_points": int(source_grid_m.size),
+                "source_grid_points": int(computed.source_wavelength_m.size),
                 "pixel_count": int(pixel_centers_nm.size),
                 "total_line_count": len(line_rows),
-                "ar_i_line_count": len(selected_ar_i),
-                "ar_ii_line_count": len(selected_ar_ii),
+                "ar_i_line_count": computed.lines.neutral_count,
+                "ar_ii_line_count": computed.lines.ion_count,
                 "in_band_line_count": in_band_count,
                 "observed_line_count": observed_count,
                 "level_count": len({r.upper_level_id for r in line_rows}),
-                "source_quadrature_relative_error": quad_rel_err,
+                "source_quadrature_relative_error": (
+                    computed.radiance.line_quadrature_relative_error
+                ),
             },
             "artifacts": {
                 "request_json_sha256": request_sha,
@@ -1768,10 +1296,10 @@ class BroadbandArISimulatorService:
         self.validate(run_id)
 
         preview_wl, preview_density = build_uniform_peak_envelope(
-            source_grid_m * 1.0e9,
-            emergent_density * 1.0e-9,
-            det_min_nm,
-            det_max_nm,
+            computed.source_wavelength_m * 1.0e9,
+            computed.radiance.emergent_density_W_m2_sr_m * 1.0e-9,
+            computed.detector_min_nm,
+            computed.detector_max_nm,
         )
 
         return BroadbandArIRunResponse(
@@ -1786,9 +1314,9 @@ class BroadbandArISimulatorService:
             include_detector_noise=request.include_detector_noise,
             random_seed=request.random_seed if request.include_detector_noise else None,
             excitation_temperature_eV=request.excitation_temperature_eV,
-            gas_temperature_K=gas_temp_out,
-            neutral_argon_density_m3=neutral_density_out,
-            line_of_sight_m=los_out,
+            gas_temperature_K=computed.assumptions.gas_temperature_K,
+            neutral_argon_density_m3=computed.assumptions.neutral_density_m3,
+            line_of_sight_m=computed.assumptions.line_of_sight_m,
             electron_density_m3=(
                 request.electron_density_m3
                 if (request.broadening_mode == "physical_plasma" or request.include_continuum)
@@ -1799,36 +1327,36 @@ class BroadbandArISimulatorService:
                 if (request.broadening_mode == "physical_plasma" or request.include_continuum)
                 else None
             ),
-            equivalent_ideal_gas_pressure_Pa=pressure_pa,
-            truncated_partition_function=z_trunc_out,
-            effective_total_upper_column_density_m2=effective_upper_col,
-            doppler_sigma_min_pm=float(np.min(sigmas_m) * 1.0e12),
-            doppler_sigma_max_pm=float(np.max(sigmas_m) * 1.0e12),
+            equivalent_ideal_gas_pressure_Pa=computed.assumptions.pressure_Pa,
+            truncated_partition_function=computed.assumptions.neutral_partition_function,
+            effective_total_upper_column_density_m2=computed.assumptions.effective_neutral_upper_column_m2,
+            doppler_sigma_min_pm=float(np.min(computed.lines.gaussian_sigma_m) * 1.0e12),
+            doppler_sigma_max_pm=float(np.max(computed.lines.gaussian_sigma_m) * 1.0e12),
             lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
-            natural_hwhm_max_pm=nat_max_pm,
-            vdw_hwhm_max_pm=vdw_max_pm,
-            stark_hwhm_max_pm=stark_max_pm,
-            total_lorentz_hwhm_max_pm=float(np.max(gammas_m) * 1.0e12),
-            stark_model_tag=stark_tag,
-            max_line_center_optical_depth=max_tau0,
-            optically_thick_line_count=thick_count,
-            inverted_line_count=inverted_count,
-            thin_total_radiance_W_m2_sr=thin_total_integral,
-            emergent_total_radiance_W_m2_sr=emergent_total_integral,
-            self_absorption_transmission_ratio=sa_ratio,
+            natural_hwhm_max_pm=computed.assumptions.maximum_natural_hwhm_pm,
+            vdw_hwhm_max_pm=computed.assumptions.maximum_vdw_hwhm_pm,
+            stark_hwhm_max_pm=computed.assumptions.maximum_stark_hwhm_pm,
+            total_lorentz_hwhm_max_pm=float(np.max(computed.lines.lorentz_hwhm_m) * 1.0e12),
+            stark_model_tag=computed.assumptions.stark_model,
+            max_line_center_optical_depth=computed.lines.maximum_center_optical_depth,
+            optically_thick_line_count=computed.lines.optically_thick_count,
+            inverted_line_count=computed.lines.inverted_count,
+            thin_total_radiance_W_m2_sr=computed.radiance.thin_total_W_m2_sr,
+            emergent_total_radiance_W_m2_sr=computed.radiance.emergent_total_W_m2_sr,
+            self_absorption_transmission_ratio=computed.radiance.transmission_ratio,
             include_ar_ii=request.include_ar_ii,
             ar_ii_ion_fraction=request.ar_ii_ion_fraction if request.include_ar_ii else None,
             ar_ii_excitation_temperature_eV=(
                 request.ar_ii_excitation_temperature_eV if request.include_ar_ii else None
             ),
-            ar_i_line_count=len(selected_ar_i),
-            ar_ii_line_count=len(selected_ar_ii),
-            ar_i_integrated_radiance_W_m2_sr=ar_i_total_rad,
-            ar_ii_integrated_radiance_W_m2_sr=ar_ii_total_rad,
+            ar_i_line_count=computed.lines.neutral_count,
+            ar_ii_line_count=computed.lines.ion_count,
+            ar_i_integrated_radiance_W_m2_sr=computed.radiance.neutral_line_total_W_m2_sr,
+            ar_ii_integrated_radiance_W_m2_sr=computed.radiance.ion_line_total_W_m2_sr,
             include_continuum=request.include_continuum,
-            continuum_free_free_radiance_W_m2_sr=cont_ff_rad,
-            continuum_free_bound_radiance_W_m2_sr=cont_fb_rad,
-            continuum_integrated_radiance_W_m2_sr=cont_total_rad,
+            continuum_free_free_radiance_W_m2_sr=computed.radiance.free_free_W_m2_sr,
+            continuum_free_bound_radiance_W_m2_sr=computed.radiance.free_bound_W_m2_sr,
+            continuum_integrated_radiance_W_m2_sr=computed.radiance.continuum_total_W_m2_sr,
             nist_raw_path=display_path(self._nist_raw_path),
             nist_raw_sha256=raw_sha,
             ar_ii_raw_path=(
@@ -1842,9 +1370,9 @@ class BroadbandArISimulatorService:
             arrays_sha256=arrays_sha,
             pixel_csv_sha256=pixel_csv_sha,
             line_ledger_csv_sha256=ledger_csv_sha,
-            wavelength_min_nm=det_min_nm,
-            wavelength_max_nm=det_max_nm,
-            source_grid_points=int(source_grid_m.size),
+            wavelength_min_nm=computed.detector_min_nm,
+            wavelength_max_nm=computed.detector_max_nm,
+            source_grid_points=int(computed.source_wavelength_m.size),
             pixel_count=int(pixel_centers_nm.size),
             total_line_count=len(line_rows),
             in_band_line_count=in_band_count,
@@ -1856,8 +1384,8 @@ class BroadbandArISimulatorService:
             peak_detector_counts=float(np.max(detector.counts)),
             peak_expected_linear_counts=float(np.max(detector.expected_linear_counts)),
             full_well_counts=instrument_model.full_well_counts,
-            total_integrated_line_radiance_W_m2_sr=total_line_radiance,
-            source_quadrature_relative_error=quad_rel_err,
+            total_integrated_line_radiance_W_m2_sr=computed.radiance.line_total_W_m2_sr,
+            source_quadrature_relative_error=computed.radiance.line_quadrature_relative_error,
             spectral_throughput_audit=throughput_summary,
             families=families,
             lines=line_rows,

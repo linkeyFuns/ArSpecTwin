@@ -1,4 +1,8 @@
-# P0 验证记录
+# 验证入口与历史 P0 记录
+
+现行验证命令见 [AGENTS.md](../AGENTS.md) §7。V0.3 修改前结果见 [接管基线](V03_BASELINE.zh.md)，按轮执行结果见 [tasks/todo.md](../tasks/todo.md)。
+
+## 历史 P0 验证
 
 [审查](PHYSICS_AUDIT.md) · [English](VALIDATION.en.md)
 

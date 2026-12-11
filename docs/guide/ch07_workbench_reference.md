@@ -20,7 +20,7 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 
 | 导航分组 | 页面名称 | 后端路由前缀 | 依赖与核心功能 |
 |---|---|---|---|
-| **合成与分析** | Ar I 全光谱模拟 | `/api/broadband/ar-i/*` | 依赖 `data/raw` NIST 导出；200–1100 nm 332 线，支持 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L, T_{\mathrm{g}}, \gamma_{\mathrm{L}}$ 、波段预设、含噪模拟、像素/谱线 CSV 导出与独立 `/validate` |
+| **合成与分析** | Ar 放电光谱模拟 | `/api/broadband/ar-i/*` | 依赖本地 NIST 导出；DCMS 和 HiPIMS 峰值混合工况覆盖 200–1100 nm 的 332 条 Ar I 线和 296 条 Ar II 线，支持波段选择、含噪模拟、像素与谱线导出及独立 `/validate` |
 | | M1 公开库模拟 | `/api/m1/simulator/*` | 依赖 `data/processed` 原子快照；12 线玻尔兹曼正演、通用光谱仪参数覆盖、产物下载与 `/validate` |
 | | M2 CR 公开库模拟 | `/api/m2/simulator/*` | 依赖 `data/raw` NIST + Puech + NGFSRDW；15 态 139 过程 CR 正演、两类阈值政策、29 线与 15 态表及 `/validate` |
 | | 模拟反演与可辨识性 | `/api/m1/recovery-sim/*` | 依赖 `data/processed` 原子快照；含噪计数模拟 → 有界 WLS 3 参数/固定线宽 2 参数反演 → Fisher 秩/条件数/ $\sigma[\ln T_{\mathrm{exc}}]$ 与相关矩阵 |
@@ -33,11 +33,30 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 
 ## 7.3 公开库模拟器的关键参数与产物说明
 
-使用「Ar I 全光谱模拟」「M1 公开库模拟」「M2 CR 公开库模拟」时，需重点关注三类控制项：
+使用「Ar 放电光谱模拟」「M1 公开库模拟」「M2 CR 公开库模拟」时，需重点关注三类控制项：
 
 1. **物理输入模式**：宽波段支持 `boltzmann_neutral_gas`（给定 $T_{\mathrm{exc}}, n_{\mathrm{Ar}}, L$ 经 $Z_{\mathrm{trunc}}$ 推导柱密度）与 `boltzmann_upper_column` 双模式；展宽支持 `doppler_gas_temperature`（按 $T_{\mathrm{g}}$ 逐线计算 $\sigma_{\mathrm{D}}$ ，叠加可选 $\gamma_{\mathrm{L}}$ ）与 `manual` 双模式。
 2. **仪器模板覆盖**：可在通用硅基 OES 模板之上临时覆盖波段起止、像素数、ILSF 宽度、曝光时间、暗计数、读出噪声与满阱上限；若启用随机噪声，建议固定 `seed` 保证结果可复现。
 3. **落盘产物与独立 `/validate`**：每次运行签发 12 位十六进制 `run_id`，落盘至 `runs/<service>/<run_id>/`，包含完整数组 NPZ、像素 CSV、谱线 CSV、仪器 YAML、请求 JSON 与 SHA-256 清单；点击页面「校验产物」即调用独立 `/validate` 端点逐文件重算哈希，验证产物未被篡改。
+
+## 7.4 批量重放 Ar 放电混合谱
+
+在工作台选择「Ar 放电光谱模拟」，选中 DCMS 或 HiPIMS 峰值工况后点击「生成宽波段全光谱」。
+线账本可按 Ar I 和 Ar II 筛选。当 Ar II 源表未就绪时，两个混合工况会提示数据依赖。
+
+也可从项目根目录运行下列命令。每次使用新输出目录。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_discharge dcms_typical reports/dcms-mixed --exposure-s 0.000217
+.\.venv\Scripts\python.exe -m scripts.run_ar_discharge hipims_peak reports/hipims-mixed --exposure-s 0.00000177
+```
+
+这两个短曝光设置用于通用探测器的无饱和合成算例。省略 `--exposure-s` 即用仪器预设
+曝光。入口复用工作台的放电参数，并校验 NPZ、像素 CSV、按物种标记的谱线账本、输入与
+配置。查看输出目录中的 `argon-discharge.json` 可定位每个产物。
+
+计算基于给定工况下的有效布居和视线光谱正演。HiPIMS 峰值工况表示一个给定状态的快照。
+真实数据可继续通过「接入与运维」中的「实验数据接口」接入。
 
 ---
 

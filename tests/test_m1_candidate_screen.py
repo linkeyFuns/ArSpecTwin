@@ -135,10 +135,12 @@ def test_alternate_set_fast_count_backend_agrees_with_cpu_golden_tolerance() -> 
         excitation_temperature_eV=1.5,
         gaussian_sigma_m=0.08e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=instrument.wavelength_medium,
     )
     cpu = simulate_general_spectrometer(
         intrinsic.wavelength_m, intrinsic.spectral_density_W_m2_sr_m,
         instrument, rng=None, cosmic_ray_probability=0.0,
+        wavelength_medium=instrument.wavelength_medium,
     ).expected_linear_counts
     operator = GaussianLineInstrumentOperator.from_model(
         instrument, [line.wavelength_nm * 1e-9 for line in candidate]

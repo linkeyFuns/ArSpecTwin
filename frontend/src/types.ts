@@ -953,6 +953,7 @@ export interface BroadbandDischargePreset {
   preset_id: string
   label: string
   description: string
+  requires_ar_ii: boolean
   assumptions: BroadbandDefaultAssumptions
 }
 

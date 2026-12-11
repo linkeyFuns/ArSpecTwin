@@ -26,9 +26,9 @@ from arspectwin.instrument.config import (
     LoadedGeneralSpectrometerModel,
     load_general_spectrometer_config,
 )
+from arspectwin.simulate.forward import M1ForwardInput, execute_forward
 from arspectwin.simulate.grid_convergence import M1GridConvergenceError
 from arspectwin.simulate.preview import (
-    build_m1_simulation_preview,
     load_m1_simulation_preview_config,
     validate_m1_simulation_preview_artifact,
     write_m1_simulation_preview,
@@ -745,11 +745,13 @@ class M1SimulatorService:
         )
 
         try:
-            preview = build_m1_simulation_preview(
-                preview_config_path,
-                self._atomic_snapshot,
-                self._line_selection,
-                instrument_path,
+            preview = execute_forward(
+                M1ForwardInput(
+                    preview_config_path,
+                    self._atomic_snapshot,
+                    self._line_selection,
+                    instrument_path,
+                )
             )
             written = write_m1_simulation_preview(preview, run_dir / "output")
             validated = validate_m1_simulation_preview_artifact(written.output_directory)

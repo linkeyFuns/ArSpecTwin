@@ -1299,6 +1299,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 定向回归（`test_engineering_configuration` / `test_web_launcher` / `test_unified_run` / `test_forward_pipeline` / `test_spectral_contract_v2` / `test_scan_acquisition`）：`109 passed in 5.92s`。
    - CI 过滤验证（`tests/test_backend_m1_simulator.py -m "not local_processed_data"`）：`3 passed, 1 deselected in 2.69s`。
    - `git diff --check`：退出码 0。
+   - PowerShell here-string 经 .venv/Scripts/python.exe -B -X utf8 - 执行只读审计：退出码 0，写出 65,282 字节、54 行 JSON，12 个来源绑定；报告 SHA-256 为 sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c。git check-ignore -v 确认为 .gitignore:33:/reports/。
 4. **对科学计算的影响**
    - 无物理模型、单位、容差或哈希体系变化；所有计算均委托既有 `build_m1_simulation_preview`，并继续强制 `simulation_assumption_only=true` 与 `T_exc ≠ T_e` 声明；真实实验接口 `EXP-AR-v1.0.0` 未被触动。
 5. **已知问题与未运行项**
@@ -1678,3 +1679,575 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 审阅 `docs/textbook/` 成书与 `walkthrough.md` 总结；确认无误后可推送 `docs/textbook` 开 PR 由 GitHub Actions Linux CI 复验。
    - 如需出版级单册电子书/PDF，可基于当前标准 Markdown + `figures/pdf/` 矢量图直接补一份 `_quarto.yml` 或 Typst 封面配置一键编排成册。
    - 若后续在 `verify_textbook.py` 中接入 AST 级 `::Class.method` 符号校验，可进一步自动化防止未来源码重构导致的文档符号漂移。
+
+## 2026-12-09 C1-1：统一运行入口接入 Spectrum v2 工厂
+
+1. **实际修改的文件**
+   - `src/arspectwin/run.py`：`_build_spectrum` 改由 `spectrum_v2` 构造结果；移除手工填写 `SpectrumV2` 与守恒审计字段。
+   - `tests/test_unified_run.py`：新增真空、每米谱密度声明及积分/往返审计检查。
+   - `tasks/plan.md`：新增 C1-1 范围、验收条件与回滚说明。
+   - `tasks/todo.md`：本轮留痕。
+2. **已实现的功能**
+   - 合成统一运行入口现在声明真空介质、既有光子能量约定和每米谱密度，并通过 `spectrum_v2` 完成校验与守恒审计。
+   - 输出仍是同一真空波长网格及每米谱密度；未修改 M1/CR 默认约定或谱线计算公式。
+3. **执行的命令与真实结果**
+   - 初始目标测试默认临时目录运行：`17 passed, 44 errors`；44 个错误均为 `D:\Dev\Projects\pytest-tmp-arspectwin-*` 创建权限拒绝。
+   - 基线改用专用可写临时目录运行 `tests/test_unified_run.py`：`45 passed in 7.89s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_contract_v2.py tests/test_unified_run.py tests/test_forward_pipeline.py -q --basetemp <专用临时目录>`：`90 passed in 8.16s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - `git diff --check`：通过。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 没有改变物理公式、数值算法、默认路径、输入数据或容差；仅让合成运行入口复用现有 v2 声明与审计工厂。
+   - 合成结果仍明确为 `synthetic_test_only`，不构成实验验证。
+5. **已知问题与未运行项**
+   - 全库测试与前端构建未运行；默认 pytest 临时目录当前无写入权限，本轮使用可写的专用临时目录完成定向测试。
+   - 本地分支尚未提交或推送；切分支前遗留的截图仍未跟踪且未改动。
+6. **下一步建议**
+   - 继续按 C1 路线盘点 L0–L6 尚未接入统一谱轴/单位声明的生产边界，先写验收口径，避免重复 D2 已完成部分。
+   - 完成下一片后进行独立审查；如需开 PR，通过 GitHub Actions 验收。
+
+## 2026-12-09 C1-2：冻结 Spectrum v2 数组快照
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/contract_v2.py`：`SpectrumV2` 构造时复制三个数组并设为只读。
+   - `tests/test_spectral_contract_v2.py`：覆盖源数组隔离与结果数组只读。
+   - `tests/fixtures/spectral_v2_golden.json`：仅更新 `contract_v2.py` 的 SHA-256；生成器比较确认其余配置和数值字段不变。
+   - `tasks/plan.md`：新增 C1-2 范围、验收及金样本保护条件。
+   - `TASKS.md`：标记 C1 整体执行中、C1-1 与 C1-2 已验证。
+   - `tasks/todo.md`：本轮留痕。
+2. **已实现的功能**
+   - `SpectrumV2.wavelength_m`、`spectral_density`、`density_coordinate` 是输入源数据的独立只读快照，避免构造后修改源或结果数组导致数据与守恒审计不一致。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_contract_v2.py tests/test_unified_run.py tests/test_forward_pipeline.py tests/test_scan_acquisition.py -q --basetemp <专用临时目录>`：`104 passed in 8.72s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - 金样本生成器差异核对：排除 `generated_at` 与代码身份哈希后，其余配置及数值载荷完全相等；唯一变更代码哈希为 `src/arspectwin/spectra/contract_v2.py`。
+   - `git diff --check`：通过。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改公式、数值算法、容差或计算数组；只复制并保护谱契约快照，金样本的科学数值保持原样。
+5. **已知问题与未运行项**
+   - 全库测试、前端构建与 CI 未运行；本轮四个相关测试模块全部通过。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；切分支前遗留截图仍未跟踪、未改动。
+6. **下一步建议**
+   - 继续盘点 L0–L6 其他实际生产边界的介质、波长单位、谱密度单位和 photon-energy convention 传递情况；在 `tasks/plan.md` 先定义下一片验收范围。
+   - C1 整体仍是执行中；完成剩余边界后再独立审查并决定是否提交/开 PR。
+
+## 2026-12-09 C1-3：谱密度转换显式声明波长介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/coordinates.py`：`convert_spectral_density` 新增必填 `wavelength_medium`；AIR 下拒绝频率/波数源或目标单位。
+   - `src/arspectwin/spectra/contract_v2.py`、`src/arspectwin/spectra/forward.py`、`src/arspectwin/instrument/acquisition.py`：所有生产调用传递已声明介质。
+   - `tests/test_spectral_coordinates.py`、`tests/test_forward_pipeline.py`：更新真空调用并新增空气单位边界和缺省介质拒绝测试。
+   - `tests/fixtures/spectral_v2_golden.json`：只更新 `contract_v2.py` 与 `coordinates.py` 的 SHA-256；生成器核对数值/配置/容差未变。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录范围、状态与本轮结果。
+2. **已实现的功能**
+   - 谱密度转换现在要求显式标注空气/真空介质；空气波长可做每米与每纳米换算，含频率或波数密度的空气坐标会明确拒绝，必须先转换到真空并带上密度 Jacobian。
+   - 真空下既有转换数值保持不变；物理默认路径与公式未切换。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectral_coordinates.py tests/test_spectral_contract_v2.py tests/test_forward_pipeline.py tests/test_unified_run.py tests/test_scan_acquisition.py -q --basetemp <专用临时目录>`：`115 passed in 6.93s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - 金样本生成器核对：所有配置、数值载荷和容差与原文件相等；仅更新两个实现文件的代码哈希。`git diff --check` 通过。
+   - 未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改变真空换算因子、空气色散公式、光子能量约定、容差或物理默认路径；新增介质门禁只防止把空气波长误代入真空频率/波数关系。
+5. **已知问题与未运行项**
+   - 这是低层 API 签名调整；仓库内调用点已全部传递 `wavelength_medium`，仓库外直接调用者需补传该参数。
+   - 全库测试、前端构建与 CI 未运行；`feat/spectral-unit-contracts` 尚未提交或推送，原有未跟踪截图未改动。
+6. **下一步建议**
+   - 继续盘点 L0–L6 的其他谱线中心、线宽、强度/辐亮度、像素边界及观测数组接口，找出尚未携带单位或介质声明的真实生产边界。
+   - 每个下一片先补验收口径，再新增不改变既有默认结果的契约门禁与回归测试。
+
+## 2026-12-09 C1-4：连续谱真空公式与 AIR 输出轴对齐
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/continuum.py`：要求显式介质；AIR 输入先转换为真空坐标求值，再以介质 Jacobian 转成每单位 AIR 波长的谱密度；结果记录介质。
+   - `backend/broadband_ar_i.py`：连续谱调用显式传入其 AIR 网格声明。
+   - `docs/textbook/labs/lab07_self_absorption_and_continuum.py`、`docs/textbook/figures/generate_textbook_figures.py`：教材连续谱示例显式声明真空介质。
+   - `tests/test_spectra_continuum.py`：更新现有调用，新增 AIR 逐点/Jacobian、适用范围拒绝和积分网格收敛测试。
+   - `docs/PHYSICS_MODELS.md`：记载真空公式、AIR 密度坐标转换与 185–1700 nm 色散适用范围。
+   - `TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：记录范围、验收边界与本轮状态。
+2. **已实现的功能**
+   - 连续谱函数必须接收 `VACUUM` 或 `AIR`。VACUUM 保持原公式；AIR 轴上按真空波长计算并乘既有介质密度 Jacobian，积分仍使用输入轴。
+   - AIR 转换复用既有 Peck & Reeder 模型；超出 185–1700 nm 有效真空波长范围明确拒绝。
+   - C1-4 实现与验收已完成：逐点 Jacobian、超范围拒绝、网格收敛和宽波段后端合成链路均通过。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_continuum.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-4-final`：`8 passed in 1.22s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests backend docs\textbook\labs\lab07_self_absorption_and_continuum.py docs\textbook\figures\generate_textbook_figures.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - `.venv\Scripts\python.exe -m pytest tests/test_backend_broadband_ar_i.py::test_broadband_stage_a_magnetron_layer2_synthetic -vv --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-4-elevated`：`1 passed, 1 warning in 2.45s`。本机受限运行的先前尝试由定时堆栈定位为卡在 Windows asyncio 本地 socket pair 初始化；允许本机回环通信后同一用例完成。
+   - `git diff --check`：通过。
+   - 手动网格收敛核对：AIR 轴 51、101、201、401 点相对 20,001 点真空积分参考的绝对差依次为 `3.0816e-05`、`7.7081e-06`、`1.9272e-06`、`4.8166e-07`、`1.2027e-07`；逐级约降至四分之一。
+   - `.venv\Scripts\python.exe -m pytest tests/test_backend_broadband_ar_i.py::test_broadband_stage_a_magnetron_layer2_synthetic -vv --basetemp <专用目录>`：运行约 4 分钟仍无测试结果，人工中断，退出码 1；不计为通过。
+4. **对科学计算的影响**
+   - 未修改自由–自由或自由–束缚公式、有效系数、算法、容差与默认光子能量约定。真空输入保持原逐点结果；AIR 输入的连续谱逐点值按介质密度坐标转换发生预期变化，避免把 AIR 数值直接代入真空波长公式。
+   - AIR/VACUUM 离散积分差只按实际梯形求积收敛数据报告，不宣称零误差或实验验证；所有结果仍为 `simulation_assumption_only`。
+5. **已知问题与未运行项**
+   - 全库 pytest、前端构建和 CI 未运行；宽波段集成测试输出了一条 Starlette/httpx 弃用警告，不影响本用例通过。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；既有未跟踪截图未修改。
+6. **下一步建议**
+   - 继续盘点 L0–L6 剩余生产边界，逐片定义验收并闭合。
+   - C1-4 已验证；C1 整体继续保持执行中，待其余边界与独立审查完成再考虑整体收口。
+
+## 2026-12-09 C1-5：M1 原子谱入口要求显式目标介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/atomic.py`：`atomic_m1_spectrum` 的 `wavelength_medium` 改为必填。
+   - 生产调用点：`src/arspectwin/identifiability/instrument_robustness.py`、`src/arspectwin/infer/experimental_m1.py`、`src/arspectwin/infer/m1_joint_response_background.py`、`src/arspectwin/infer/m1_observation_task.py`、`src/arspectwin/simulate/m1_batch.py`、`src/arspectwin/simulate/m1_instrument_job.py`、`src/arspectwin/simulate/m1_job_components.py`、`src/arspectwin/simulate/m1_operating_sweep.py`、`src/arspectwin/simulate/m1_scenario_sweep.py`、`src/arspectwin/simulate/preview.py`、`backend/m1_recovery_sim.py`：传递各自仪器模型或冻结上下文的介质声明。
+   - `docs/textbook/labs/lab01_first_spectrum.py`：示例显式声明 AIR 轴。
+   - `tests/test_atomic_m1.py`、`tests/test_m1_candidate_screen.py`、`tests/test_photon_energy_convention.py`：更新调用，覆盖必填参数及 AIR 字符串/枚举声明。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录现状、验收与本轮结果。
+2. **已实现的功能**
+   - 所有 M1 原子谱结果都由调用方明确声明目标 AIR/VACUUM 坐标；入口按已有色散转换线中心，结果介质标签取目标坐标。
+   - AST 静态盘点共找到 24 个调用点；生产调用均显式传参，唯一缺参点是断言 API 拒绝缺参的负向测试。
+   - C1-5 验收已完成，任务表将 C1-1 至 C1-5 标记为已验证；C1 整体仍执行中。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_atomic_m1.py tests/test_photon_energy_convention.py tests/test_m1_candidate_screen.py tests/test_unified_run.py tests/test_forward_pipeline.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-5`：`105 passed in 11.92s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_experimental_instrument_context.py tests/test_m1_batch.py tests/test_m1_joint_response_background.py tests/test_m1_job_components.py tests/test_m1_instrument_robustness.py tests/test_m1_operating_sweep.py tests/test_m1_observation_task.py tests/test_m1_scenario_sweep.py tests/test_simulation_preview.py -q --basetemp C:\Users\15418\.codex\visualizations\2026\12\08\01a2536d-a549-75f3-9514-f0d0a4feba89\pytest-c1-5-prod-callers`：受限环境中 `105 passed, 7 failed`；7 项均为 `test_m1_job_components.py` 本机 HTTP 回环连接 `WinError 10013`，不是计算断言。
+   - 同一组 9 个测试模块在允许本机回环通信的环境重跑：`112 passed in 45.77s`。
+   - `.venv\Scripts\python.exe -m ruff check src tests backend docs\textbook\labs\lab01_first_spectrum.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - `.venv\Scripts\python.exe docs\textbook\labs\lab01_first_spectrum.py`：`Lab 01 PASSED`，仍标为 `simulation_assumption_only`。
+   - AST 调用点审计：24 处调用，生产调用均传介质；唯一缺参测试为预期的 `TypeError` 负向断言。`git diff --check`：通过。
+4. **对科学计算的影响**
+   - 未改谱线辐射公式、线型、积分算法、容差或默认光子能量约定。受影响调用此前均通过上下文校验要求谱线与仪器介质相同，因此显式传参后数值保持不变；若外部直接调用者过去省略介质，现需补传目标网格介质。
+5. **已知问题与未运行项**
+   - 全库 pytest、前端构建和 CI 未运行；测试输出含一条 Starlette/httpx 弃用警告。
+   - `feat/spectral-unit-contracts` 尚未提交或推送；切换分支前遗留的未跟踪截图未修改。
+6. **下一步建议**
+   - 继续审查 `simulate_general_spectrometer` 等直接接受裸波长/谱密度数组的生产入口，确认目标仪器介质声明是否足以阻止错误轴输入。
+   - 按审计证据定义下一片 C1 验收；C1 整体保持执行中。
+
+## 2026-12-09 C1-6：通用光谱仪入口要求显式输入介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/instrument/general.py`：`simulate_general_spectrometer` 新增必填 `wavelength_medium`，检查输入谱声明与仪器模型介质一致；`GeneralSpectrometerModel` 构造时规范化介质枚举/字符串。
+   - 32 个生产调用点已更新，分布在 `backend/` 与 `src/arspectwin/{identifiability,infer,instrument,simulate}/`；包含 `m1_width_law_recovery_run.py`、像素采样/速度扫描、M2 线响应库与种群谱等调用。
+   - 32 个既有测试调用已更新，覆盖 `tests/test_general_instrument.py`、实验仪器上下文、M1/M2 仪器传播、连续背景、速度/宽度响应及均匀平板传输等模块；新增缺参和跨介质拒绝测试。
+   - `TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：同步验收状态与本轮结果。保留原有未跟踪截图目录，不作修改。
+2. **已实现的功能**
+   - 裸波长和谱密度数组进入通用光谱仪模拟时必须声明来源介质；缺参由 Python 签名拒绝，声明与模型介质不一致时抛出 `ValueError`。
+   - 模型介质在构造时规范化为枚举，避免字符串形式 `"air"` 与 `WavelengthMedium.AIR` 因对象身份比较造成误拒绝。
+   - AST 审计 66 处调用：65 处显式声明介质；唯一缺参处是专门验证缺参拒绝的负向测试。32 处生产调用及 32 处既有测试调用均已补齐。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m ruff check src tests`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点。
+   - 定向回归：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_general_instrument.py tests/test_affine_response_lines.py tests/test_experimental_instrument_context.py tests/test_fast_line_instrument.py tests/test_gaussian_width_decomposition.py tests/test_line_response_library.py tests/test_linewise_gaussian.py tests/test_m1_candidate_screen.py tests/test_m1_constrained_width.py tests/test_m1_exposure_tradeoff.py tests/test_m1_joint_response_background.py tests/test_m1_operating_sweep.py tests/test_m1_source_continuum.py tests/test_m1_velocity_exposure.py tests/test_m1_width_response.py tests/test_uniform_slab_transfer.py -q`：`160 passed in 40.57s`。测试需要本机回环权限；普通受限运行曾出现 WinError 10013，授权本机回环后完整通过。
+   - `git diff --check`：通过。首轮 pytest 默认临时路径创建遇 WinError 5；切换专用许可临时目录后测试正常启动。未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 未改物理公式、光谱转换、线型、仪器响应、谱密度数值、像素积分算法、容差或计算数组；模型介质规范化只统一字符串与枚举表示。同介质路径继续调用既有数值链路，跨介质数组现在明确拒绝，不做隐式转换。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-6 已验证，但 C1 整体未收口；L0–L6 其他生产边界仍待盘点。
+   - 全库 pytest、前端构建、CI、独立审查和提交/推送未进行。
+   - 工作分支仍为 `feat/spectral-unit-contracts`，本轮尚未提交；既有未跟踪截图目录保持原样。
+6. **下一步建议**
+   - 按 `docs/PHYSICS_AUDIT.md` 盘点剩余 L0–L6 生产接口的波长介质、波长单位和谱密度单位边界，形成下一片有明确验收的 C1 任务。
+   - C1 全部边界闭合后再安排独立审查；此时不要把 C1-6 的通过等同于 C1 整体完成。
+
+## 2026-12-09 C1-7：CR 原子谱入口要求显式目标介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/cr.py`：`atomic_cr_spectrum` 的 `wavelength_medium` 改为必填。
+   - 4 个生产调用点：`backend/m2_simulator.py`、`src/arspectwin/simulate/m2.py`、`src/arspectwin/simulate/m2_forward_stress.py`、`src/arspectwin/infer/experimental_m2.py`；分别从仪器配置、模型或冻结实验上下文传介质。
+   - `tests/test_atomic_cr_spectrum.py`、`tests/test_photon_energy_convention.py`：更新正常调用并新增缺参拒绝覆盖。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md)：记录验收口径与结果。Lab 18 原 AIR/VACUUM 调用本已显式声明，本轮未修改该文件。
+2. **已实现的功能**
+   - CR 谱生成要求明确指定输入网格与线宽介质；原先默认跟随原子表介质的隐式路径已移除。
+   - 所有生产调用显式从目标仪器/实验上下文传介质。AST 检出 16 个调用：4 个生产、10 个测试、2 个教材；测试中的两处 `**common` 调用由公共参数字典显式携带介质，唯一有意缺参的是 TypeError 负向测试。
+   - 显式 AIR/VACUUM 仍通过既有 `line_centers_for_medium` 做线中心转换；接口变化不改谱线辐射计算。
+3. **执行的命令与真实结果**
+   - 修改前基线：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_atomic_cr_spectrum.py tests/test_photon_energy_convention.py -q`：`23 passed in 4.59s`。
+   - 修改后定向及 M2/实验调用链：`.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_m2_population_spectrum.py tests/test_m2_population_spectrum_checked.py tests/test_backend_m2_simulator.py tests/test_experimental_instrument_context.py tests/test_atomic_cr_spectrum.py tests/test_photon_energy_convention.py -q`：`90 passed, 1 warning in 4.76s`；警告为 Starlette/httpx 测试客户端弃用提示。
+   - `.venv\Scripts\python.exe -m ruff check src backend tests docs\textbook\labs\lab18_review_audit_simulation.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - 教材校验与 `git diff --check`：通过；全库 pytest、前端构建和 CI 未运行。
+4. **对科学计算的影响**
+   - 不改变 CR 速率、稳态布居、光子能量约定、辐射公式、线型、线宽数值、积分算法或容差。显式传入相同介质时保留旧的表格中心路径；不同介质继续执行原有坐标换算，不做隐式谱密度转换。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-7 已验证，但 C1 尚未整体收口；审计文档中的 L0–L6 其他生产边界仍需按实际接口继续盘点。
+   - 全库 pytest、前端构建、CI、独立审查、提交和推送未进行。
+   - 工作树包含本轮前已经存在的 C1-1 至 C1-6 未提交改动，以及未跟踪截图目录；未清理或覆盖它们。
+6. **下一步建议**
+   - 继续检查其他裸数组/波长单位入口，先确定其对介质、波长单位、谱密度单位和 photon-energy convention 的真实数据契约，再划定 C1-8 验收范围。
+   - C1 全部生产边界闭合后做独立审查，再决定提交与 PR；当前分支尚未提交。
+
+## 2026-12-09 C1-8：均匀平板自吸收入口显式声明介质
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/self_absorption.py`：移除介质默认值，并校验所选跃迁统一使用输入网格介质。
+   - `tests/test_spectra_self_absorption.py`：既有数值测试显式传 AIR，新增缺参拒绝与跃迁/网格介质不匹配拒绝测试。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录本片范围、执行状态和验收证据。宽波段后端原本已显式传 AIR，本轮无需修改调用点。
+2. **已实现的功能**
+   - 调用者必须声明 AIR/VACUUM；接口拒绝所选跃迁混用介质，或与输入光谱网格声明不一致。
+   - 后端宽波段 AIR 主链已有明确介质参数，同介质计算保持原路径。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest -o addopts= --basetemp=<专用许可临时目录> tests/test_spectra_self_absorption.py tests/test_backend_broadband_ar_i.py -q`：`14 passed, 1 warning in 9.75s`。警告为 Starlette/httpx 测试客户端弃用提示。
+   - `.venv\Scripts\python.exe -m ruff check src backend tests docs\textbook\labs\lab18_review_audit_simulation.py`：`All checks passed!`。
+   - `.venv\Scripts\python.exe -m mypy src backend`：`Success: no issues found in 445 source files`。
+   - `.venv\Scripts\python.exe docs\textbook\verify_textbook.py`：通过，23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点；`git diff --check` 通过。
+   - 未运行全库 pytest、前端构建或 CI。
+4. **对科学计算的影响**
+   - 不改自吸收系数公式、Voigt 线型、传输算子、容差或积分算法；本片只拒绝未声明介质或与跃迁数据介质不一致的输入，不进行新的跨介质换算。
+5. **已知问题与未运行项**
+   - C1-1 至 C1-8 已通过各自定向验收；C1 整体仍未收口，L0–L6 其他生产边界尚待盘点。
+   - 全库测试、前端构建、CI、独立审查和提交/推送未运行/执行。
+   - 工作树仍包含前序 C1 改动及既有未跟踪截图目录。
+6. **下一步建议**
+   - 下一片重点盘点 `compute_physical_broadening`：其从跃迁表读取中心计算线宽，后续若目标光谱介质可不同，需要先明确线宽坐标变换依据与适用条件；不在本片擅改展宽公式。
+   - 同时盘点其他原始光谱数组 API 的介质/单位入口；逐项判断后再给出 C1 整体剩余工期，闭合后安排独立审查。
+
+## 2026-12-09 C1-9：物理展宽的 AIR/VACUUM 坐标审计（待物理决策）
+
+1. **实际修改的文件**
+   - `docs/PHYSICS_MODELS.md`：修正已过期的 M1/CR 介质签名说明，移除“可以省略 wavelength_medium”的旧契约。
+   - `tasks/plan.md`、`TASKS.md`、`tasks/todo.md`：记录展宽介质坐标审计证据与待决范围。
+2. **已实现的功能**
+   - 文档确认 `compute_physical_broadening` 当前从跃迁表列波长直接计算宽度，结果数组没有介质标签；生产使用点为宽波段 AIR 仿真。
+   - 新增坐标差异估算和两种候选处理方案。未修改展宽代码、物理公式或数值结果。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe` 内计算 Peck–Reeder AIR/VACUUM 导数下的宽度比：200、811.5311、1100 nm 处，Doppler 直接代 AIR 的结果相对真空计算后映射至 AIR 分别低 0.04977%、0.05449%、0.05450%；`lambda^2` 宽度项分别低 0.08215%、0.08197%、0.08186%。
+   - 源码/文档调用点核对：生产端只有 `backend/broadband_ar_i.py` 调用复合 `compute_physical_broadening`；直接宽度函数调用主要位于该模块与 `tests/test_spectra_broadening.py`。
+   - 教材校验与 `git diff --check`：最终结果待本轮结束前运行。未运行测试、全库 pytest、前端构建或 CI，因为本轮仅做静态审计与文档修正。
+4. **对科学计算的影响**
+   - 无代码数值影响。所列差异是坐标映射的理论估算，不是实测误差或模型精度验证。
+5. **已知问题与未运行项**
+   - 精确 AIR 宽度映射还需为 Stark 半经验参考宽度 `w0` 明确基准波长和介质。
+   - 按仓库 `AGENTS.md` 第 3 节，不能未经用户明确批准改变已验证公式；C1-9 不计入已验证实施片，C1 整体保持执行中。
+6. **下一步建议**
+   - 决定采用“真空公式计算后映射到目标坐标”，或保留现有公式并明确其表列波长近似及结果介质；收到决定前保持代码不变。
+
+## 2026-12-09 C1-9 实施：物理展宽显式介质门禁（方案 2）
+
+1. **实际修改的文件**
+   - `src/arspectwin/spectra/broadening.py`：`PhysicalBroadeningBreakdown` 新增 `wavelength_medium` 字段；`compute_physical_broadening` 要求显式传入 `wavelength_medium` 并校验所选跃迁统一使用该介质（混用或不一致抛出 `ValueError`）。
+   - `backend/broadband_ar_i.py`、`docs/textbook/labs/lab06_broadening_regimes.py`：显式传入 `WavelengthMedium.AIR`。
+   - `tests/test_spectra_broadening.py`：更新调用并新增缺参（`TypeError`）、混用介质及介质不匹配（`ValueError`）回归测试。
+   - `docs/PHYSICS_MODELS.md`、`TASKS.md`、`tasks/plan.md`、`tasks/todo.md`：记录介质契约与表列波长近似边界。
+   - `workflows/generate_spectral_v2_golden.py`、`tests/fixtures/spectral_v2_golden.json`：补齐 `build_legacy()` 漏传的 `wavelength_medium=WavelengthMedium.AIR`，核对数值与配置完全不变后同步 `atomic.py` 代码哈希。
+2. **已实现的功能**
+   - 保持既有物理公式与数值结果不变；消除 `compute_physical_broadening` 隐式无介质契约，确保结果与跃迁表列介质一致。
+3. **执行的命令与真实结果**
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_broadening.py tests/test_backend_broadband_ar_i.py -q`：`15 passed, 1 warning in 12.44s`。
+   - `.venv\Scripts\python.exe -m pytest tests/test_spectra_broadening.py tests/test_spectra_self_absorption.py tests/test_spectra_continuum.py tests/test_spectral_contract_v2.py tests/test_spectral_coordinates.py tests/test_atomic_m1.py tests/test_atomic_cr_spectrum.py tests/test_general_instrument.py tests/test_photon_energy_convention.py tests/test_unified_run.py tests/test_forward_pipeline.py -q`：`163 passed in 6.46s`。
+   - `.venv\Scripts\python.exe -B -X utf8 docs\textbook\labs\lab06_broadening_regimes.py`：`Lab 06 PASSED.`。
+   - `.venv\Scripts\python.exe -B -X utf8 docs\textbook\verify_textbook.py`：`Textbook verification PASSED`（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` 与 `git diff --check`：通过（见最终合并前全栈验证）。
+4. **对科学计算的影响**
+   - 未改写展宽物理公式、数值算法或容差；同介质计算结果与先前逐元素一致，跨介质/混用介质输入被明确拒绝。
+5. **已知问题与未运行项**
+   - 若未来需要“真空公式 + Peck–Reeder 导数映射至 AIR”，需先为 Stark 半经验 `w0` 明确参考坐标并获批准后再新增版本化开关。
+6. **下一步建议**
+   - 完成全栈验证与独立审查后，将 `feat/spectral-unit-contracts` 合并入 `main`。
+
+## 2026-12-08 Codex 接管与本周首个开发切片
+
+1. **实际修改的文件**
+   - 追加本节。接管基线为 `codex/Arspec` / `088659f`，与本地 `main` 和 `origin/main` 的记录一致。宽波段层次 2 与教材均已合入，见 GitHub PR #8、#9。接管前已有 3 张未跟踪的项目演示截图。
+2. **已实现与已验证**
+   - 当前平台通过生产同源 HTTP 冒烟。首页、前端 JS、健康检查、宽波段及 M1/M2 公开库状态均返回 200。本机 Ar II 可用，清点为 296 条线。实验接口返回 `awaiting_experimental_data`。
+   - 后端回归包含本地 NIST 导出的 HiPIMS 模拟测试，验证 Ar I / Ar II 共 628 条线、正连续谱、谱线衰减及产物独立校验入口。验收服务已关闭。
+3. **执行的命令与结果**
+   - `.venv/Scripts/python.exe -m arspectwin.verify`：退出码 0。Ruff 通过，mypy 445 个源文件无问题，后端 80 passed / 1 warning（Starlette TestClient 的 httpx 弃用提示），前端 lint 与 build 均通过。
+   - `.venv/Scripts/python.exe -m pytest tests/test_nist_parser.py tests/test_spectra_broadening.py tests/test_spectra_self_absorption.py tests/test_spectra_continuum.py tests/test_engineering_configuration.py -q -rs`：132 passed。
+   - `.venv/Scripts/python.exe -m pytest tests/test_eedf_rate_bundle.py tests/test_temperature_rate_bundle.py tests/test_maxwellian_network.py -q -rs`：53 passed。
+   - `.venv/Scripts/python.exe -X utf8 docs/textbook/verify_textbook.py --run-labs`：23 份正文检查通过，18 个实验全部执行通过。
+   - [GitHub Actions CI #25](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/47966753561)：Ubuntu 的 Python 3.12 / 3.13 质量作业及前端作业均通过，手动触发的未过滤全集作业按配置跳过。
+4. **对科学计算的影响**
+   - 本轮为接管和验证。HiPIMS 为模拟证据，真实实验接口仍等待数据。
+5. **已知问题与未运行项**
+   - 受限终端内 Python 在 `asyncio` 的 `socketpair` 初始化阻塞，工作台和教材第 15 个实验已在普通 Windows 环境复验通过。本轮未运行本机未过滤全库、浏览器交互或历史报告逐位复现。
+   - C751 候选截面兼容性及 B5 产物身份语义仍按既有边界处理。
+6. **本周下一步**
+   - 首片为 M2 电子能量分布（EEDF）速率诊断。先核对 `EnergyProbabilityDensity` 与 `rate_from_eedf` 的可复用接口，整理 14 个基态、34 个逐级、6 个 4s 混合前向通道及其来源、单位和覆盖检查。验收包括有效分布的独立积分对账，以及非法归一化或能量覆盖不足的显式拒绝。
+   - M2 工作台当前仍按麦克斯韦分布计算。广义分布要接入完整碰撞–辐射（CR）求解前，单独验证逆过程数据与装配契约，再评估含噪反演。
+
+## 2026-12-08 M2 电子能量分布速率诊断
+
+1. **实际修改的文件**
+   - 后端 `backend/m2_eedf_rates.py`、`backend/m2_simulator.py`、`backend/routers/m2_simulator.py`。前端 `frontend/src/components/{M2EedfRates,M2Simulator}.tsx`。测试 `tests/test_backend_m2_simulator.py`。文档 `docs/m2/m2_eedf_rates.zh.md`、`docs/backend_error_codes.zh.md`、`tasks/plan.md`、本记录。
+2. **已实现的功能**
+   - 公开库工作台和 `POST /api/m2/simulator/eedf-rates` 支持用户输入的表格能量分布，逐通道返回 14 基态、34 逐级与 6 个 4s 混合前向速率及覆盖区间。响应携带截面清单的校验哈希、原子快照 ID 与分布哈希。
+   - 缺输入来源、截面哈希漂移或通道不全返回 409。输入结构、归一化或覆盖不合格返回 422。具有完整覆盖但低于阈值的分布返回有来源的零激发率。
+3. **执行的命令与结果**
+   - 新增 API 测试在改动前因端点缺失返回 404。最终 `.venv/Scripts/python.exe -m arspectwin.verify` 通过，mypy 检查 446 个源文件，后端 88 passed / 1 条既有 TestClient 弃用提示，前端 lint 和构建通过。
+   - `.venv/Scripts/python.exe -m pytest tests/test_eedf_rate_bundle.py tests/test_temperature_rate_bundle.py tests/test_maxwellian_network.py tests/test_l1_real_data.py -q -rs`：55 passed。后端对账用同一个 0–40 eV 合成分布独立积分全部 54 个通道，沿用已有数值容差。
+   - 浏览器从 M2 工作台提交示例观察到 54 行，来源清单可展开。无效归一化显示拒绝原因并移除旧账本。临时服务已关闭。
+   - 独立工作树 feat/m2-eedf-rates 复验。M2 后端和 EEDF 测试在无本地数据时 12 passed / 5 deselected，加入清单指定的本机来源后 17 passed。
+4. **对科学计算的影响**
+   - 诊断复用既有积分器和零起始约定。现有麦克斯韦求解通过原回归，模拟结果仍按模拟假设标记。
+5. **已知问题与未运行项**
+   - 现有网络的逆系数由麦克斯韦公式生成，广义分布逆数据和显式正逆装配待审议。本机未跑未过滤全库，此改动未触发远端 CI。
+6. **下一步建议**
+   - 若进入广义分布的完整 CR 求解，先确定各通道的逆截面来源或经审阅的推导，并以麦克斯韦极限和矩阵守恒做独立回归。前向诊断方法见 [使用说明](../docs/m2/m2_eedf_rates.zh.md)。
+
+
+## 2026-12-08 EEDF 前向诊断覆盖说明
+
+1. **实际修改的文件**
+   - `frontend/src/components/M2EedfRates.tsx`
+   - `docs/m2/m2_eedf_rates.zh.md`
+   - `tasks/todo.md`（本记录）
+2. **已实现与已验证**
+   - 页面与说明明确当前逐级速率为 40 对 4s→4p 候选中的 34 对；另 5 对来源表不覆盖名义阈值，1s3→2p9 在导出中缺项，均不外推、不补零。依据本机忽略审计 `reports/m2_eedf_source_coverage_20261208.json`，其 SHA-256 为 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`。
+3. **执行的命令与真实结果**
+   - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：通过，23 份核心 Markdown、18 个实验元数据；未执行实验。
+   - `git diff --check`：退出码 0。
+   - GitHub Actions CI #32（提交 c15d497）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按工作流配置 skipped。
+   - GitHub Actions CI #33（head aac1fec）：前端、Python 3.12、Python 3.13 均 success；两个 Python 作业各 3311 passed、41 skipped、343 deselected、16 warnings；`full` job 按配置 skipped。
+4. **对科学计算的影响**
+   - 仅补充覆盖说明；未修改计算代码、数据、物理公式或数值算法。
+5. **已知问题与未运行项**
+   - c15d497 推送后的当时状态为 PR #11 open、Ready for review；随后 aac1fec 更新收口记录。复核时远端 PR head 为 `aac1fec7650799517c26eaf83a1b23646d039b8f`、CI #33 success，仍 open、未合并。
+   - 覆盖说明依赖本机忽略审计产物；来源物理清单仍待人工审查。
+6. **下一步建议**
+   - c15d497 与 aac1fec 的文档/UI 增量不在原审查范围；独立审查发现的阈值差值错误已修正并复核通过。逆向速率继续等待来源物理审阅；按既有指示不合并。
+
+## 2026-12-08 EEDF 覆盖文档独立审查修正
+
+1. **实际修改的文件**：`docs/m2/m2_eedf_rates.zh.md` 更正五处首采样点差值；`tasks/todo.md` 更新 PR/CI 状态并追加本次收尾记录。
+2. **已实现与已验证**：文档明确五个阈值区间缺口的差值范围为 0.001–0.021 eV，其中 `1s2→2p10` 为 0.021 eV，其余四对各为 0.001 eV；`1s3→2p9` 来源过程缺项；六对均不外推、不补零。独立审查确认审计汇总 `mapped_supported=40` 为 34 个 stepwise 加 6 个 mixing，统计自洽。
+3. **命令与结果**：EEDF 工作树 `git diff --check` 退出码 0；该工作树的 `docs/textbook/verify_textbook.py` 通过，23 份核心 Markdown、18 个实验元数据，0 断链、0 缺失仓库锚点。未运行 pytest、Ruff、mypy、前端 lint/build。
+4. **科学计算影响**：仅纠正文档数值；未修改计算代码、原始数据、公式或算法。
+5. **已知问题与未运行项**：文档修正提交 `839ae59` 已推送；其 CI #34 因随后同步 main 而在过滤全量测试完成前取消。同步后的当前 head 为 `ab84d8d`，CI #35 的前端、Python 3.12/3.13 作业均 success，`full` 按工作流配置 skipped。GitHub 正式 review 列表仍为空。
+6. **下一步建议**：保持 PR #11 open、未合并，等待 GitHub 正式 review 和用户既有合并指示；逆向速率实现继续等待来源物理审议。
+
+## 2026-12-08 EEDF 正向分支同步当前 main
+
+1. **实际修改的文件**：merge commit `ab84d8d` 将当前 `origin/main@814002c` 同步到 `feat/m2-eedf-rates`，引入 24 个上游文档/校验文件；本记录追加于 `tasks/todo.md`。没有改动 EEDF 运行时代码或物理模型。
+2. **已实现与已验证**：EEDF 分支现以 `814002c` 为祖先；远端比较为 ahead 7、behind 0。阈值差值文档已更正并经独立只读复核；PR #11 仍 open、Ready for review、未合并。
+3. **命令与结果**：`git fetch origin main`、`git merge --no-edit origin/main` 无冲突；`git diff --check origin/main...HEAD` 退出码 0；当前分支 `docs/textbook/verify_textbook.py` 通过（23 份核心 Markdown、18 个实验元数据、0 断链/缺失锚点）。CI #35（head `ab84d8d`）前端、Python 3.12、Python 3.13 均 success；`full` job 按配置 skipped。未本地运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无。仅同步主干文档/Markdown 校验和修正文档事实；未改公式、算法、数据或计算代码。
+5. **已知问题与未运行项**：GitHub 正式 review 列表为空；CI #34 在新 head 推送后取消，完整过滤套件结果由 #35 提供。逆过程阈值物理口径仍未获人工审议，逆率未实现。
+6. **下一步建议**：维持 PR 未合并，等待正式审查；按用户既有指示不擅自合并。逆过程继续停在来源/物理证据审查门。
+
+## 2026-12-08 下一科研构建准备：M2 广义 EEDF 逆过程门
+
+1. **实际修改的文件**
+   - 本准备分支仅追加 `tasks/plan.md` 与本记录；新分支 `feat/m2-eedf-reverse-rates` 从 EEDF 分支 `486e55c` 创建。父分支 PR #11 保持草稿且未合并。
+2. **已完成与待执行**
+   - 已形成逆截面/速率、Maxwellian 极限校验、显式 EEDF CR 网络三阶段计划。公式候选为 Klein–Rosseland 微观可逆关系，并记录 DOI、单位、统计权重与状态分辨适用条件。
+   - 当前待执行第一门是逐通道审计来源名义阈值和精确原子能隙；在该门通过前，不实现反向数值算法或网络装配。
+3. **实际检查与结果**
+   - 在 EEDF 父工作树只读调用 `M2SimulatorService._load_public_inputs()`，装载并核对清单来源哈希，确认通道数 14/34/6。
+   - 名义阈值与原子能隙最大绝对差：ground `0.001143870 eV`，stepwise `0.000497370 eV`，mixing `0.000521560 eV`。
+   - Ground 14/14 个来源阈值低于原子能隙，且截面在能隙处为正；stepwise 为 22/34 个阈值高于能隙、12 个能隙处截面为正；mixing 为 5/6 个阈值高于能隙、1 个能隙处截面为正。
+   - 这些是当前本地原始文件支持的模拟输入盘点，不是实测数据或新的速率计算。新准备分支没有本机 raw/report 文件；未在该分支运行测试。
+4. **对科学计算的影响**
+   - 无。本准备提交只增加计划和门槛，不修改 `src/arspectwin`、backend 运行代码、前端、公式或产物。
+5. **已知问题与未运行项**
+   - 来源阈值比精确能隙略高或略低，导致 Klein–Rosseland 逆截面低能端需确定一致的能量约定；不允许静默平移、外推或降低映射门槛。
+   - EEDF 分支在同步当前 `main` 后的 PR CI 正在运行；未合并父分支。新分支缺失本机忽略的原始数据/报告，后续复验需以本机合法来源挂载或恢复，不得提交数据文件。
+6. **下一步建议**
+   - 先完成 54 通道能隙/来源阈值敏感性审计；给出逐通道支撑范围、E→0 行为及 Maxwellian 极限的独立数值对账方法，再开始反向率代码。不得提前接入完整 CR 或反演。
+
+
+**收口复验（2026-12-08）**：EEDF 分支 GitHub Actions CI #29（head `486e55ce532615c56f4d11ddd22d6afe3c20bca1`）完成且 `success`：前端、Python 3.12 与 3.13 质量作业均通过，未过滤 `full` 作业按工作流配置跳过。PR #11 当前 Ready for review、open、`mergeable=true`、未合并；GitHub 正式 review 列表为空，独立只读审查结果记于 PR 描述。远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 相对 head 分支分叉 3/3。此前暂不合并指示仍有效。
+
+## 2026-12-08 EEDF PR 收尾状态与阈值来源语义审计
+
+1. **实际修改的文件**
+   - `tasks/plan.md`：修正 PR #11 状态并记录 LXCat 字段语义和 54 通道阈值/能隙审计结果。
+   - `tasks/todo.md`：追加本轮六项留痕与 54 通道审计结论。
+   - 忽略产物 `reports/m2_eedf_threshold_audit_20261208.json`：54 行逐通道结果；SHA-256 `sha256:4f65f53370a1e49798d54c5849a1b4a7b8d84c7dba8dc1420cebecc5eab8095c`。
+   - 忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 对候选的覆盖集合、45 个原始过程与来源哈希；34 个 stepwise + 6 个 mixing 受支持、5 个阈值区间不受支持、1 个导出缺项；SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`。
+2. **已实现与已验证**
+   - PR #11 已为 Ready for review、open、未合并；GitHub API 显示 `mergeable=true`。
+   - 当前远端 `main@814002cc5f57b4498f2c9214b22e94d07b5c560b` 与 EEDF head `486e55ce532615c56f4d11ddd22d6afe3c20bca1` 分叉：head ahead 3、behind 3。CI #29 在 EEDF head 成功，未过滤 `full` job 按工作流配置跳过。
+   - 独立只读审查记录于 PR 描述（Critical/Important/Minor 均 0）；GitHub 正式 review 列表为空。
+   - 原始表在精确能隙处覆盖且插值为正：ground 14/14、stepwise 30/34、mixing 4/6；其余 6 个通道无能隙处数据，未外推。当前 EEDF 零起始约定在能隙处为正：14/14、12/34、1/6。21 个原始正值因零起始约定被置零；27 个正值按候选 Klein–Rosseland 关系产生 E→0 的 1/E 渐近项。
+   - 六个未覆盖通道均为 `threshold > gap` 且原始网格首点等于名义阈值；文件位于上述本机忽略产物，所有来源文件哈希与 12 项来源绑定已复核。
+   - 本地 NGFSRDW 日期化导出 COMMENT 指向 Gangwar 等（2012）RDW 数据。按 SHA-256 绑定的 `20261203` 文件比对实际映射的 40 个通道：31 个 PARAM 与论文表 I 三位小数能级差一致，9 个相差 0.001 eV（stepwise 25/34、mixing 6/6 一致）。40 对候选中 34 对映射且阈值区间受支持；5 个来源过程首采样点高于阈值 0.001 eV，按代码规则过滤，另 1s3→2p9 在导出中缺失。该结果与既有 34/40 覆盖一致；40/40 个 stepwise/mixing 已映射通道统计权重均与论文表 I 一致，Paschen/J/壳层标签一一对应。论文能级表只支持来源报告精度解释，不能验证未舍入阈值或近阈值截面。来源 [论文 DOI](https://doi.org/10.1063/1.3693043)。
+3. **执行的命令与真实结果**
+   - `git status --short --branch`：位于 `feat/m2-eedf-reverse-rates`；仅 `tasks/plan.md`、`tasks/todo.md` 为修改。
+   - `git diff --check`：退出码 0。
+   - GitHub PR 状态、PR reviews、workflow runs 与 `main...feat/m2-eedf-rates` 对比分别读得 Ready/open/未合并、无正式 review、CI #29 success、分叉 3/3。
+   - PowerShell 调用项目 `.venv` Python 对本地日期化 NGFSRDW 导出和论文表 I 做只读逐通道比对：以审计报告绑定的 7 个 `20261203` 原始文件按哈希复核；40 个已映射通道中 31 个精确匹配、9 个相差 0.001 eV；5 个 stepwise 过程首采样点比阈值高 0.001 eV，按代码规则过滤；第六个缺口 1s3→2p9 不在导出中；未计算速率。
+   - 生成忽略产物 `reports/m2_eedf_source_coverage_20261208.json`：46 个候选、45 个来源过程，状态数 40/5/1；7 个原始文件哈希匹配 threshold audit 绑定；文件 28,118 字节、SHA-256 `sha256:5c99a8c8a85462158f917b53089e05956358443a5705c3a0e7b896bc17cd5d09`，`git check-ignore -v` 确认为 `/reports/` 忽略。
+   - `.venv/Scripts/python.exe -B -X utf8 docs/textbook/verify_textbook.py`：退出码 0，23 份核心 Markdown、18 个实验元数据通过，未执行实验；本轮未运行 pytest、Ruff 或 mypy。
+4. **对科学计算的影响**
+   - 来源格式与论文能级表已做只读对照；结果支持 PARAM 采用来源能级差且报告到约 0.001 eV，但未验证未舍入阈值或近阈值物理。未改动运行时代码、截面数据、物理公式、容差或数值算法；未生成逆截面或新速率。
+5. **已知问题与未运行项**
+   - PR #11 仍未合并；此前“暂不合并”约束仍在，等待用户是否授权同步/合并。
+   - EEDF PR 分支落后当前 `main` 三个提交，虽当前 GitHub 报告可合并，仍需在集成前复核同步后的 CI。
+   - NGFSRDW 与 mixing 清单仍为 `threshold_model_physically_validated: false`；尚无人工物理审查。本轮未计算逆截面/速率或 CR；零起始约定的 E→0 项仍需审查。
+6. **下一步建议**
+   - 在用户授权集成后同步 EEDF 分支至当前 `main` 并重跑 PR CI；未获授权前保留 Ready for review 状态。
+   - 阈值数据与元数据审计已完成，首门状态更新为“物理判定待审议”；保持反向率实现暂停。待人工审查确认采用 NGFSRDW 名义损失或本地精确能隙作为可逆能量差，并量化影响；若无法验证未舍入阈值/近阈值截面则保留缺口，不平移或外推。
+
+## 2026-12-08 EEDF 逆过程来源文献交叉核对
+
+1. **实际修改的文件**：`tasks/plan.md`（增加来源语义与解析敏感性说明）；`tasks/todo.md`（记录本轮六项收尾）。未改运行时代码、公式、原始数据或清单。
+2. **已实现的功能**：完成只读文献语义交叉核对；物理阈值判定未完成，逆过程实现保持暂停。
+3. **命令与验证**：追加后执行 `git diff --check` 与 `docs/textbook/verify_textbook.py`；文档校验通过：23 份核心 Markdown、18 个实验元数据，0 个断链、0 个缺失仓库锚点，未执行实验；git diff --check 退出码 0。未运行 pytest、Ruff、mypy。
+4. **科学计算影响**：无代码/数据影响。0.2 eV 下指数因子变化 0.574%、0.249%、0.261% 仅为解析敏感性诊断，不代表速率误差或上界。
+5. **已知问题与未运行项**：公开来源只能确认阈值字段为名义能量损失及论文报告精度，不能决定未舍入阈值或近阈值截面物理；未计算逆截面、速率或 CR。EEDF 正向 PR #11 当前 head 为 `d61a6ff`，已同步当前 main；CI #35 success，CI #36（任务日志更新）success，前端、Python 3.12、Python 3.13 质量作业均通过，`full` 按配置 skipped；PR Ready for review、未合并，GitHub 正式 review 列表为空。
+6. **下一步建议**：EEDF 正向 PR 保持未合并，后续文档增量需补独立审查；由来源/物理审查确认可逆能量差定义，或取得更高精度的来源能级/截面证据；审议闭合前不平移、不外推、不实现逆率。
+
+## 2026-12-08 EEDF 逆过程原始论文阈值范围补充
+
+1. **实际修改的文件**：仅追加 tasks/plan.md 与 tasks/todo.md；保留此前两文件已有未提交修改。
+2. **已实现与已验证**：依据 Gangwar 等（2012）论文补记其激发积分阈值、Maxwellian 详细平衡去激发语境、作者对阈值范围补算的说明，以及 1s2/1s4→2p 高能拟合只适用于 ≥50 eV 的范围限制。该证据没有关闭未舍入能隙/近阈值物理审议门。
+3. **执行命令与结果**：反向工作树没有本地 .venv，使用主工作树解释器执行反向分支脚本：.venv/Scripts/python.exe -B -X utf8 C:/Users/15418/.codex/worktrees/m2-eedf-reverse/ArSpecTwin/docs/textbook/verify_textbook.py，退出码 0（23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失仓库锚点，未执行实验）；反向 worktree 的 git diff --check 退出码 0。论文原文交叉核对见 DOI 10.1063/1.3693043。
+4. **科学计算影响**：无代码、数据、公式、数值算法或来源清单变化；未计算逆截面、逆速率或 CR。
+5. **已知问题与未运行项**：论文近阈值信息仍不足以判断来源 PARAM 与本地精确原子能隙应如何作为非 Maxwellian 微观可逆能量差；人工物理审议未完成。
+6. **下一步建议**：先完成文档检查；继续保持逆率实现暂停，待人工确认能量差口径或取得更高精度原始阈值/近阈值数据后再进入数值实现。
+
+
+## 2026-12-08 NGFSRDW 近阈值适用性文献补充
+
+1. **实际修改的文件**：tasks/plan.md、tasks/todo.md，仅追加证据边界与本轮留痕。
+2. **已实现与已验证**：核对 LXCat 平台综述第 4.16 节，原文说明 NGFSRDW 截面总体合理准确，但阈值附近除外；这加强了近阈值形状不可直接视为已验证的结论。
+3. **执行命令与结果**：reverse 工作树 `git diff --check` 退出码 0；使用主工作树解释器执行 `docs/textbook/verify_textbook.py`，通过：23 份核心 Markdown、18 个实验元数据、0 断链、0 缺失锚点，未执行实验。未运行 pytest、Ruff 或 mypy。
+4. **科学计算影响**：没有改代码、数据、公式、清单或数值结果；不据该综述推定能隙口径、阈值修正或逆截面。
+5. **已知问题与未运行项**：名义损失与精确能隙的裁决、近阈值截面的适用性仍未通过人工物理审议；未计算逆截面、逆速率、CR 或光谱。
+6. **下一步建议**：保持逆率实现暂停；需要来源方给出可逆能量差定义，或取得适用于阈值区间的高精度原始数据并完成物理审查。
+来源：[Pitchford 等，LXCat 平台综述（2017），第 4.16 节](https://doi.org/10.1002/ppap.201600098)。
+
+## 2026-12-09 EEDF 逆碰撞截面与速率积分第 1–2 阶段实现（双口径显式参数化）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_reverse.py`：实现 `klein_rosseland_cross_section`、`reverse_rate_from_eedf`、`parse_energy_gap_convention` 及 `EEDFReverseCrossSection`、`ElectronReverseRateAverage`。
+   - 新增 `tests/test_eedf_reverse_rates.py`：覆盖三类通道点值公式、显式 `energy_gap_convention` 必填及边界拒绝、独立 $u=\sqrt{E}$ 高密梯形积分对账、Maxwellian 极限（精确与偏移阈值）详细平衡对账、非 Maxwellian 分布与 Maxwellian 详细平衡差异。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 依用户批准采用显式双口径参数化（`"atomic_gap"` 或 `"nominal_threshold"`，无默认值），不平移、不外推原始截面表；保留 `formula_version="klein_rosseland_v1"`、`source_cross_section_sha256`、`review_status="unreviewed"` 与 `simulation_assumption_only=True`。
+   - 速率积分采用 $u=\sqrt{E}$ 变量代换与 4 点 Gauss–Legendre 分段求积，精确消去 $1/E$ 阈值奇异性并覆盖未覆盖高能尾部拒绝。
+3. **执行的命令与真实结果**
+   - `pytest -o addopts= --basetemp=D:\Dev\Projects\pytest-tmp-arspectwin-reverse tests/test_eedf_reverse_rates.py tests/test_electron_rate_average.py -q`：`35 passed in 1.20s`。
+   - `ruff check src/arspectwin/kinetics/eedf_reverse.py tests/test_eedf_reverse_rates.py`：`All checks passed!`。
+   - `mypy src/arspectwin/kinetics/eedf_reverse.py`：`Success: no issues found in 1 source file`。
+   - `docs/textbook/verify_textbook.py` 与 `git diff --check`：见提交前检查。未运行全库 pytest 与 CR 网络装配（第 3 阶段）。
+4. **对科学计算的影响**
+   - 新增纯函数路径，未修改既有 `maxwellian_deexcitation_coefficient`、麦克斯韦网络或默认物理路径；全部输出标为 `unreviewed` / `simulation_assumption_only`。
+5. **已知问题与未运行项**
+   - 第 3 阶段（显式正逆 15 态 CR 网络装配）与第 4 阶段（工作台接入）尚未实现；本机若缺少 `data/raw/` 公开源文件，仍需挂接合法公开数据集或夹具进行全通道对账。
+6. **下一步建议**
+   - 进入第 3 阶段：在 `kinetics/` 新增显式接收 EEDF 正逆系数对的 15 态 CR 网络装配入口，检查列守恒、非负归一化与 Maxwellian 极限闭合。
+
+## 2026-12-09 EEDF 正逆 CR 网络装配与工作台接入（第 3–4 阶段收尾）
+
+1. **实际修改的文件**
+   - 新增 `src/arspectwin/kinetics/eedf_network.py`、`tests/test_eedf_network.py`：实现 `build_eedf_collision_pairs`、`assemble_eedf_cr_network` 与 `solve_eedf_cr_network`，构造 15 态 139 过程闭式 CR 矩阵并校验列守恒（`<= 1e-14`）、非负归一化（`<= 1e-10`）与稳态相对残差（`<= 1e-10`）。
+   - 修改 `src/arspectwin/kinetics/eedf_reverse.py`：`_resolve_process` 兼容不含基态的 14 激发态 `AtomicSnapshot`（回退至 `ar-i-ground` 储库）。
+   - 修改 `backend/m2_eedf_rates.py`、`backend/m2_simulator.py`、`backend/routers/m2_simulator.py`：新增 `POST /api/m2/simulator/eedf-cr` 端点、`M2EEDFCRRequest` / `M2EEDFCRResponse` 及 `solve_eedf_cr_channels` 服务。
+   - 修改 `frontend/src/components/M2EedfRates.tsx`：在保留前向速率诊断的基础上新增显式 `energy_gap_convention`（`atomic_gap` / `nominal_threshold`）与等离子体参数表单、正逆速率账本及 15 态布居只读展示。
+   - 修改 `tests/test_backend_m2_simulator.py`：新增 `eedf-cr` 缺参/缺源拒绝测试与公开库求解测试（`local_raw_data` 标记）。
+   - `tasks/todo.md`：追加本轮六项留痕。
+2. **已实现的功能**
+   - 第 3 阶段（15 态 139 过程显式正逆 CR 网络）与第 4 阶段（后端 API + React 工作台只读接入）全部完成；全部结果保持 `review_status="unreviewed"`、`simulation_assumption_only=True`、`experimental_validation=False`。
+3. **执行的命令与真实结果**
+   - `ruff check .`：`All checks passed!`。
+   - `mypy src backend`：`Success: no issues found in 448 source files`。
+   - `pytest`（`test_eedf_reverse_rates.py`、`test_eedf_network.py`、`test_electron_rate_average.py`、`test_backend_m2_simulator.py`）：`47 passed, 6 skipped, 1 warning in 3.60s`（6 skipped 为 worktree 无本地 `data/raw` 的 `local_raw_data` 用例）。
+   - `pytest`（全部 `tests/test_backend_*.py` 19 个文件）：`81 passed, 10 skipped, 1 warning in 12.81s`。
+   - 前端 `npm run lint`（`oxlint`）：`0 warnings, 0 errors`（30 文件）；`npm run build`（`tsc -b && vite build`）：`42 modules` 构建成功（211ms）。
+   - `docs/textbook/verify_textbook.py`：`PASSED`（23 份核心 Markdown、18 个实验未执行、0 断链、0 缺失仓库锚点）；`git diff --check` 退出码 0。
+4. **对科学计算的影响**
+   - 保留既有 Maxwellian 参考网络与温度节点入口不变；新增的 EEDF CR 网络在合成 15 态 139 过程与 Maxwellian 分布极限下与独立 Maxwellian 详细平衡参考解逐态一致（`rtol=1e-5`）。
+5. **已知问题与未运行项**
+   - 本 worktree 无 `data/raw/`，故 6 条 `local_raw_data` 用例（含 `test_eedf_cr_solves_15_state_139_process_on_public_sources`）在 worktree 内跳过；待合并至主仓或挂载 `data/raw/` 后复跑实数校验。
+   - 本分支尚未合并至 `main` 或推送远端。
+6. **下一步建议**
+   - 由用户决定是否将 `feat/m2-eedf-reverse-rates` 合并入 `main` 并在主仓（含本地 `data/raw/`）复跑 `arspectwin.verify` 与 `local_raw_data` 专项测试。
+
+
+## 2026-12-10 V0.3 A–B 接管与依赖治理
+
+1. 更新 AGENTS、现行状态、架构与任务入口，新增 V0.3 基线、领域标准、静态依赖与正演对照脚本。改动涉及动力学步进输入、仪器尾部比较、历史反演审计的兼容常量和公共路径校验。
+2. 断开动力学到学习/门户、仪器到反演的工具依赖。基准的十包 SCC 分为六包和三包，显式包边 115 → 113，六个文件级分量仍在。兼容常量导入和冻结角色、路径、哈希格式保持一致。
+3. `pytest --collect-only -q` 收集 3721 项。修改前定向 `pytest -q --tb=short --basetemp=<独占系统临时目录>` 314 passed、1 skipped（junction 创建权限）、1 warning。B 阶段 `pytest tests/test_stepwise_input.py tests/test_line_tail_comparison.py tests/test_m1_joint_backend_audit.py tests/test_m1_frozen_predictor.py tests/test_atomic_io.py -q` 58 passed。Ruff、教材检查和 `git -c core.whitespace=cr-at-eol diff --check` 通过。
+4. 本轮保持计算公式、默认假设、算法、容差和冻结产物。保留两份本地 M2 历史报告绑定的 `atomic/io.py` 源码字节。预先建立五个公开输入重放对照。
+5. 全库执行、源码身份跨机迁移、许可裁决及实测仍待验证。GitHub 仓库元数据为公开，当前 HEAD 的 push CI 查询为空。
+6. 接续 C–D，先整合正演调用再迁移宽波段编排，用已捕获的数组、CSV 与校验结果复核。
+
+
+## 2026-12-10 V0.3 C–G 正演、布居与实验边界
+
+1. 新增 `simulate/{forward,m2_forward,broadband_forward,population}.py`，更新三条后端服务和宽波段测试。同步架构、ADR-0028、V0.3 实验交接、状态与任务入口。
+2. 工作台三条正演经统一应用入口运行。M2 与宽波段计算段脱离后端，保留模型与落盘契约。布居读取接口区分选中上态相对分数及柱密度尺度、CR 体密度、吸收侧截断或 4s 覆盖。标定及外部接口准备已登记。
+3. `python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 完全匹配五个公开输入案例（58 个数组和宽波段 4 份 CSV）。后端 90 passed / 1 skipped；新增布居测试单独 1 passed / 8 deselected。OpenAPI JSON 基准与当前 SHA-256 一致。46 个旧运行通过独立校验，原 M1 半成品目录两版均拒绝读取。
+4. 科学公式、默认假设、容差与数据字节继续沿用。布居视图属于结果解释。宽波段保持现有非自洽离子输入、吸收侧 4s 覆盖、截断配分函数和其他模拟条件。
+5. 确认本机仅有标定占位文件。只读检查同级 `spectra-platform` 的 `2385b5b` 对象契约；交换字段及夹具验收已列明，双仓适配与实测仍待开展。
+6. 接续 H，完成合并层验证、回环运行及较宽回归；科学审查和发布授权继续按单独任务登记。
+
+
+## 2026-12-10 V0.3 H 阶段验收
+
+1. 新增 [V0.3 交付](../docs/V03_DELIVERY.zh.md)，更新任务状态、文档索引、换机入口和依赖检查脚本。源码范围以本轮 A–G 记录和 `git status` 为准。
+2. A–H 阶段工作包均达到本轮验收。依赖守卫确认三条已移除反向边，且正演计算包不导入 HTTP 后端。保留本地五案例重放摘要。
+3. `python -m ruff check .`、`python -m mypy src backend`（454 文件）、`python -m pip check` 均通过。 `python -m arspectwin.verify`：后端 91 passed / 1 skipped，前端 lint/build 通过。定向 pytest 394 passed / 1 skipped / 0 failed / 0 error。实际启动 `arspec-web`，首页与四个状态接口返回 200，CLI 输出 0.2.0。文档检查和保留 CRLF 的 diff 检查通过。
+4. 五个输入算例的 58 个数组逐字节一致。两份宽波段线账本和两份像素 CSV 相同。核对 46 个旧运行继续可验证。校准、盲测和物理门禁维持原有证据等级。
+5. 一键验证第一次因环境变量分词损坏 Windows 临时路径出现 40 个 setup error，修正路径语法后通过。扩展过滤测试发现宿主长路径问题，四条旧门户 409 在基准复现；缩短临时路径后两文件 26 passed。较宽过滤复跑已越过失败区段，未执行至形成全组统计，未运行未过滤全库、覆盖率及远端 CI。当前接手分支 `codex/renew` / `620757d`，保留本轮未提交修改。
+6. 优先推进谱与仪器边界、真实标定与共享光谱夹具、宽波段与 EEDF 物理假设审核。许可证与包元数据先请项目负责人裁决，再统一发布材料。
+
+
+## 2026-12-10 V03-FWD 光谱与仪器依赖拆分
+
+1. **改动**。新增应用模块 `src/arspectwin/forward.py`，在原 `spectra.forward` 留下延迟兼容导出。D6 运行、光谱预览和拟合调用新入口。更新依赖守卫、兼容测试、架构与任务记录。
+2. **能力**。旧路径仍导出同一个 `forward_spectrum`、`ForwardResult` 和 `ForwardConservationAudit`。仅导入兼容模块时不会加载仪器或应用正演。静态审计分开报告兼容边。光谱退出原三包强连通分量，余实验与仪器双包环。
+3. **验证**。`python -m pytest -q --basetemp=<独占目录> tests/test_forward_pipeline.py tests/test_unified_run.py tests/test_scan_acquisition.py tests/test_backend_run_paths.py tests/test_backend_hardening.py` 从 121 passed 到 122 passed，两次均无失败或跳过，均有一条 Starlette/httpx 弃用告警。同一固定种子的 `run.input.json`、`result.json`、`result.npz`、`manifest.json` 字节一致，旧 ZIP 可恢复同字节的四份产物及原回执。147 个本轮前已有的 D6 输出或恢复目录仍全部有效。预览及拟合各一次 HTTP 200，迁移前后响应体字节相同。`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 五组完全匹配。Ruff、mypy（455 个文件）、依赖守卫和文档检查通过。
+4. **科学影响**。计算代码仅迁移位置，除模块说明外抽象语法树与基准相同。公式、数值默认值、执行次序、科学声明和产物模式继续沿用。新运行时间戳与其回执摘要按原规则生成。
+5. **范围和状态**。未运行全库或远端 CI，实验与仪器之间还有双包环。本轮为 `codex/renew` / `620757d` 工作树改动，较本地 `origin/main` 引用领先 19 个提交。已清理独立探针临时目录和本轮生成的六个合成测试运行，复验 147 个既有 D6 目录。
+6. **接续**。新调用优先从 `arspectwin.forward` 导入。后续可按架构记录评估实验预处理与仪器校准契约的边界。
+
+
+## 2026-12-10 V03-CAL 实验预处理与仪器校准边界
+
+1. **改动**。在 `experiment/calibration_request.py` 和 `instrument/experimental.py` 定义接收方的只读输入契约。在依赖审计中检查两条反向边，在定向测试中验证双方独立导入。更新架构、实验交接和任务状态。
+2. **边界与兼容**。校准请求读取通用仪器的几何字段和精确配置哈希。仪器编译读取已对齐的实测校准、测量与预处理身份、坏像素和明确的暗扣状态。原 Python 函数、包级导入、CLI 与 EXP-AR API 继续走原业务入口。
+3. **验证**。`python -m pytest -q --basetemp=<独占目录> tests/test_backend_experiment_interface.py tests/test_experiment_intake.py tests/test_experimental_observation_adapter.py tests/test_experimental_preprocessing.py tests/test_calibration.py tests/test_calibration_acquisition_request.py tests/test_experimental_instrument_context.py tests/test_experimental_likelihood.py tests/test_experimental_rehearsal_files.py tests/test_general_instrument.py` 由 103 项通过增至 105 项通过，零失败、零跳过，均有一条 Starlette/httpx 弃用告警。历史标定请求目录通过 CLI 复验，合成基线的三份请求文件、一份 EXP-AR 入库报告、三组正演试验及清单共 10 份文件逐字节一致。旧合成产物再次通过原验证器。`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 五组完全匹配。Ruff、mypy、依赖守卫与教材检查均通过。
+4. **科学影响**。两处业务函数体的抽象语法树与基准一致，沿用原数值算法、文件身份与人工复核门禁。包级依赖边由 117 降至 115，实验与仪器双包环解除，另有六包强连通分量。
+5. **范围与状态**。实际标定和实验验证仍待观测证据，全库与远端 CI 未运行。当前 `codex/renew` / `620757d`，工作树保留本轮变更，较本地 `origin/main` 引用领先 19 个提交。
+6. **接续**。实验适配和校准编译仍使用现有入口。拟接入真实仪器时，按实验交接记录核对来源、误差与验收。
+
+## 2026-12-10 V0.3 固化与 SR430 实测重放准备
+
+1. **改动**。在 `codex/renew` 固化代码 `5409604` 与文档 `f43c3d3`，登记单仪器重放验收。只读核查同级采集项目的 811.531 nm Ar I 灯谱、快检、波长标定和两份暗测来源。原始输入及派生报告留在本地。
+2. **实测证据**。61 个波长点合计 150,693 个计数。每点按 8 窗与 0.33554432 s 窗长回算，导出计数率与整数舍入一致。复得峰位 811.133 nm、峰位偏差 −0.398 nm、半高全宽 0.170 nm。波长表匹配采集指纹；快检当时登记的暗谱只覆盖 200–700 nm。稍晚的 700–900 nm 暗测有相同的光栅、狭缝和计数窗元数据，须单独审核其适用性。可复查散列、数据与重算口径见 `reports/v03-sr430-811-readiness/report.json` 和同目录的 `recheck.py`。
+3. **验证**。`python -m arspectwin.verify` 通过，含 Ruff、mypy 455 个源文件、后端 92 项、前端 lint/build。依赖守卫通过，五组公开正演重放精确匹配。EXP-AR 接入与标定定向 105 项通过，自吸收与扫描定向 19 项通过。用相同源文件产生的两份核查 JSON 字节相同。
+4. **科学影响**。灯谱重算复用采集项目的离线峰位算法，快检背景由谱翼估计。固定既有 811 nm 自吸收测试夹具的 400 K、0.05 m 和上能级布居，三档 4s 下能级密度对应积分出射比 0.978、0.799、0.253。该结果登记为假设敏感性，数据见 `reports/v03-sr430-811-readiness/v04-fixture-sensitivity.json`；实测报告中的模型计数残差待生成。
+5. **范围和状态**。本机 Python 3.13 按 CI 标记的回归为 3342 通过、37 跳过、1 失败、345 过滤。失败用例 `test_capabilities_cannot_cross_namespaces[m2-configured]` 的回环连接收到 `WinError 10053`。覆盖率模式复跑两个相关门户测试文件，26 项全部通过。失败用例与相关门户模块在本轮基线提交间没有差异。远端 CI 与未过滤全量未运行。G2 的 811 nm 波长仍落在已验证域外，候选旧扫描的出口狭缝或计数判别阈值与灯扫不同。扫描观测尚需对应的只读引入路径、同域仪器线型和光谱响应、匹配暗测与独立等离子体观测。执行环境拦截本轮测试临时目录的递归清理，独占测试目录留在本地。
+6. **接续**。先确定一个光栅与窄波段，冻结同一采集设置下的暗测、波长与线型标定、响应、样本和留出数据。按 [验收计划](plan.md#exp-ar-首次单仪器实测重放2026-12-10) 对齐扫描坐标、活时间与计数，写出可溯源的观测、预测和有符号残差。
+
+## 2026-12-10 SR430 常规扫描导入与计数对账
+
+1. **改动**。在实验层新增 SR430 只读加载器和原始计数比较，在 `arspec experiment` 增加检查与对账入口。按采集源码确认的九列格式和完整性尾注读取，逐点用实采窗口数复算活时间。
+2. **能力**。核对扫描设置轴、光栅、逐点活时间和原始累计计数，验证预测及模型输入、采集配置、标定和评审文件的精确哈希。报告记录比较代码的文件摘要、预测声明的提交、逐点观测和预测以及有符号残差。合成用例覆盖错坐标、错活时间、计数率不符、饱和和来源变更。采集端品质标记随结果保留。
+3. **验证**。实采 694–698、760–766、806–814 nm 三份常规扫描分别导入 41、61、81 点，累计分别为 19708、28402、181876 计数，原始 CSV 哈希由独立命令复核。报告留在 `reports/sr430-scan-intake-20261210/`。811.531 nm 快检入口因缺逐点实采窗口列明确阻塞。定向 pytest 90 项通过。一键验证的后端 92 项通过，前端 lint/build、Ruff、mypy（456 个源文件）、依赖守卫、五组正演字节对照和教材检查通过。
+4. **科学影响**。比较使用包含暗计数的原始累计口径，残差为预测减观测；观测计数的泊松标准差取原始计数平方根。校准与模型预测由有来源的输入提供，现有正演、拟合和科学审批照常沿用。
+5. **范围和状态**。实际预测残差待同域波长、仪器线型、响应、计数链、匹配暗测及独立放电观测。真实 CSV 已通过导入验证，残差闭环用合成输入验证。未执行远端 CI 或未过滤全量。当前任务从 `codex/renew` 的 `c7e5af2` 基线推进，正式报告仍待输入。
+6. **接续**。锁定一种采集设置及一段波长，收齐并审查配套文件。实测比较沿用 [实验交接的两个入口](../docs/V03_EXPERIMENT_HANDOFF.zh.md#sr430-离线重放的输入约定)，由实际预测和留出观测生成可复核残差。
+
+## 2026-12-11 Ar II 离子谱线项目启动
+
+1. **改动**。在 `codex/renew` 固化 SR430 接入提交 `31a99fe`，新增 `scripts/run_ar_ii_reference.py` 并以 `9e3c398` 固定首个 Ar II 独立正演。登记 [项目启动基线](../docs/AR_II_PROJECT.zh.md) 和验收任务。
+2. **能力**。只读核验 Ar II 原表的物种、版本、哈希与波长介质。针对 413.17232 nm 和 447.47591 nm 同上能级谱线，输出采样谱与逐线积分，保留源表、代码、假设及报告身份。
+3. **验证**。`python -m scripts.run_ar_ii_reference reports/ar-ii-reference-20261211` 生成 JSON 和 NPZ，独立复跑两文件字节完全一致。复读谱数组积分与解析行积分一致，源表 80 个能级、296 条线，292 条观测位置和 4 条仅有 Ritz 位置。光子能量、自吸收及宽波段定向 pytest 36 项通过，Ruff 和 mypy（456 个源文件）通过。
+4. **科学影响**。固定上能级柱密度、指定合成线宽和能级差光子能量约定，用数值和解析关系核对了光学薄谱线分支。短波线除以长波线的能量辐亮度比为 3.17437867，光子数比为 2.93103448。既有模块的物理默认值未改。
+5. **范围和状态**。原子数据的人工审查与分发许可待确认；离子布居、输运、仪器和真实实验的验证尚待开展。SR430 实测计数残差仍待合格的标定与独立观测。本轮未运行远端 CI 或未过滤全量，生成的数值产物保留本地。
+6. **接续**。下一工作包复核候选 Ar II 跃迁概率来源、能级指认和混线，再建立有来源的离子布居与电荷输入。实测沿用同配置标定与独立观测的验收路径。
+
+## 2026-12-11 Ar II 原子数据复核与合成计数闭环
+
+1. **改动**。在 `codex/renew` 的 `4dc7799` 基线上扩展 NIST 波长目录，保留缺失跃迁参数的记录。新增线表审查、给定 Ar II 布居与阵列传播脚本，配套合成输入和定向用例。
+2. **能力**。两条参考线核对到 ASD 的 T926 与 L11520，跃迁概率与 1992 年汇编表 3 一致。混线审查保留 412.96820 nm 无 Einstein A 的邻线，统一空气介质后计算单位邻线积分串入。给定布居路径核对氩核与电荷账目，并将六条已收录分支送入阵列仪器。
+3. **验证**。定向 pytest 160 项通过，含新目录对缺参行及哈希漂移的检查。五组旧正演逐字节对照通过。Ruff、mypy（456 个源文件）通过。源表审查 JSON、合成计数 JSON 与 NPZ 复跑逐字节一致，使用独立积分与计数换算复得预期总计数 77,738.49。产物位于 `reports/ar-ii-review-20261211/`。
+4. **科学影响**。0.25 nm 高斯情景下，412.96820 nm 邻线约 22.7% 的积分串入 413.17232 nm 的一个 FWHM 宽窗口，实际串入仍需邻线辐亮度与标定线型。给定布居的收支和计数验证属于合成闭环，既有模型默认值照常使用。
+5. **范围与状态**。已查阅 OPEN-ADAS 候选态列表，目标上能级尚不能唯一对应。通过导入并覆盖两线的旧宽扫为汞灯全谱，配套标定、计数链和独立放电数据仍待取得。远端 CI 与未过滤全量未运行。
+6. **接续**。用有来源的态分辨布居或已审查速率完成真实工况预测，待匹配的标定与独立 Ar II 扫描齐备后完成 SR430 计数残差验收。证据要求及重放见 [Ar II 项目](../docs/AR_II_PROJECT.zh.md)。
+
+## 2026-12-11 Ar I 与 Ar II 放电光谱模拟交付
+
+1. **改动**。工作台入口更新为「Ar 放电光谱模拟」，在工况目录标明所需物种。新增 `scripts/run_ar_discharge.py`，复用现有宽波段服务和两套放电工况，按独立运行目录落盘。同步更新使用指南与任务状态。
+2. **能力**。两份源表就绪后运行 200–1100 nm 混合谱，导出谱数组、逐线账本、探测器像素、请求、仪器配置和清单。批处理生成含产物验证结果的 `argon-discharge.json`。缺少 Ar II 时工作台显示依赖，批处理在创建目录前暂停。
+3. **验证**。默认曝光工况 `93f31a2c2c26` 与 `7819f313157d`，短曝光工况 `6ed47c1eb766` 与 `a13eba903d9c` 各通过独立产物验证。每组 332 条 Ar I 和 296 条 Ar II。DCMS 在 217 µs、HiPIMS 峰值在 1.77 µs 时均无饱和。曝光前后光学数组完全相同，探测器线性期望计数按曝光成比例。结果在 `reports/ar-discharge-20261211/`。 `python -m arspectwin.verify` 的 Ruff、mypy（456 个源文件）、93 项后端测试、前端 lint 和构建通过。三个定向文件共 27 项通过，其中包含一键检查覆盖的用例。五组正演基准完全匹配。通过 HTTP 检查首页、构建资产、混合工况目录和 EXP-AR 状态。教材检查和差异检查通过。
+4. **科学影响**。沿用给定工况的有效布居和视线正演。HiPIMS 工况是峰值快照。两套短曝光由给定探测器的线性期望峰值选择，物理及仪器默认值沿用原设定。四份产物都标为模拟，实验验证标记为 false。
+5. **范围和状态**。本轮从 `codex/renew` 的 `660b20b` 推进。实测接口保留，真实放电实验尚无验收结果。远端 CI 和未过滤全量未运行。现有 Starlette/httpx 弃用提示仍出现。
+6. **接续**。日常运行通过工作台或 [放电混合谱批处理](../docs/guide/ch07_workbench_reference.md#74-批量重放-ar-放电混合谱)。如开展独立实测，再使用原 EXP-AR 接口及对应配置下的标定和观测。

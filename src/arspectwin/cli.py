@@ -45,6 +45,7 @@ from arspectwin.experiment import (
     write_calibration_acquisition_request_bundle,
     write_experiment_intake_report,
 )
+from arspectwin.experiment.sr430 import compare_sr430_raw_counts, load_sr430_wavelength_scan
 from arspectwin.gates import (
     audit_m2_g2_readiness,
     load_m2_g2_readiness_config,
@@ -4436,6 +4437,43 @@ def validate_experimental_forward_trials(output_directory: Path) -> None:
     )
     typer.echo(f"weighted likelihoods: {validated.weighted_likelihood_trials}")
     typer.echo("scientific approval: not evaluated by this command")
+
+
+def _emit_sr430_json(content: str, output: Path | None) -> None:
+    if output is None:
+        typer.echo(content)
+        return
+    with output.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(content + "\n")
+
+
+@experiment_app.command("inspect-sr430-scan")
+def inspect_sr430_scan_command(
+    scan_csv: Path,
+    output: Annotated[Path | None, typer.Option(help="Write a new JSON report.")] = None,
+) -> None:
+    """Verify an SR430 wavelength-scan export and report setpoints, live times and counts."""
+    try:
+        observation = load_sr430_wavelength_scan(scan_csv)
+        _emit_sr430_json(observation.model_dump_json(indent=2), output)
+    except (OSError, ValueError) as error:
+        typer.echo(f"SR430 scan blocked: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+
+@experiment_app.command("compare-sr430-counts")
+def compare_sr430_counts_command(
+    scan_csv: Path,
+    prediction_json: Path,
+    output: Annotated[Path | None, typer.Option(help="Write a new JSON report.")] = None,
+) -> None:
+    """Compare source-bound predictions and raw SR430 counts on identical scan setpoints."""
+    try:
+        comparison = compare_sr430_raw_counts(scan_csv, prediction_json)
+        _emit_sr430_json(comparison.model_dump_json(indent=2), output)
+    except (OSError, ValueError) as error:
+        typer.echo(f"SR430 comparison blocked: {error}", err=True)
+        raise typer.Exit(code=1) from error
 
 
 @experiment_app.command("run-m1-rehearsal")

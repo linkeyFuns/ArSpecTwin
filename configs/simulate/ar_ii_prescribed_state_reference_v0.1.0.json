@@ -1,0 +1,15 @@
+{
+  "schema_version": "ar-ii-prescribed-state/1",
+  "case_id": "ar-ii-radiance-to-array-reference-1",
+  "population_origin": "synthetic_assumption_only",
+  "source_reference": "Ar II project numerical reference, not a plasma measurement",
+  "total_argon_density_m3": 1.0001e20,
+  "neutral_density_m3": 1.0e20,
+  "ion_density_m3": 1.0e16,
+  "electron_density_m3": 1.0e16,
+  "line_of_sight_m": 0.1,
+  "gaussian_sigma_nm": 0.020,
+  "population_by_level_m3": {
+    "ar-ii-level-97b5a494e4b4": 1.0e10
+  }
+}

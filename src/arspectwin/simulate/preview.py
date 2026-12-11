@@ -215,6 +215,7 @@ def build_m1_simulation_preview(
             total_upper_column_density_m2=config.total_upper_column_density_m2,
             gaussian_sigma_m=config.intrinsic_gaussian_sigma_m,
             lorentz_hwhm_m=config.intrinsic_lorentz_hwhm_m,
+            wavelength_medium=model.wavelength_medium,
         )
         counts = simulate_general_spectrometer(
             source.wavelength_m,
@@ -223,6 +224,7 @@ def build_m1_simulation_preview(
             rng=None,
             cosmic_ray_probability=0.0,
             max_ilsf_truncated_mass_fraction=config.max_ilsf_truncated_mass_fraction,
+            wavelength_medium=model.wavelength_medium,
         )
         return source, counts
 

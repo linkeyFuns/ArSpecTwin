@@ -26,6 +26,8 @@
 | 3 | [project_status.zh.md](./project_status.zh.md) · [en](./project_status.en.md) | 当前阶段实测状态与未闭合边界 |
 | 4 | [backend_error_codes.zh.md](./backend_error_codes.zh.md) | 全栈后端 HTTP 状态码、`/status` 缺失清单与校验边界 |
 | 5 | [../TASKS.md](../TASKS.md) · [../tasks/todo.md](../tasks/todo.md) | 任务总览与逐轮留痕 |
+| 6 | [开发与科研标准](standards/README.md) | 工程、科学、数据、架构、测试、协作、汇报和发布 |
+| 7 | [V0.3 基线](V03_BASELINE.zh.md) · [开发交付](V03_DELIVERY.zh.md) · [实验交接](V03_EXPERIMENT_HANDOFF.zh.md) | 接管实测、正演变更、标定和交换边界 |
 
 ---
 
@@ -33,13 +35,13 @@
 
 | 分区 | 位置 | 内容 |
 |---|---|---|
-| 核心顶层文档 | `docs/*.md`（仅 23 份核心常青文档） | `MANUAL.*`、`ARCHITECTURE.*`、`PHYSICS_*`、`project_status.*` 等 |
+| 核心顶层文档 | `docs/*.md` | `MANUAL.*`、`ARCHITECTURE.*`、`PHYSICS_*`、`project_status.*` 等 |
 | 系统实践指南 | [guide/](./guide/README.md)（13 份分章文档） | 4 篇 10 章 + 2 附录的完整技术指南与操作参考 |
 | 跨学科系统教材 | [textbook/](./textbook/README.md)（23 份正文 + 18 实验 + 12 规范图） | 7 篇 18 章 + 4 附录：以光谱平台构建为主线讲透七大学科与 CI/Agent 实战 |
 | M1 专题说明 | `docs/m1/`（287 份 `m1_*`） | M1 窄波段正演、曝光、反演、消融与演示专题 |
 | M2 专题说明 | `docs/m2/`（222 份 `m2_*`） | M2 约化 CR、截面、温度库、残差与机制诊断专题 |
 | 阶段笔记与审计 | `docs/notes/`（86 份） | 历史说明书、基线报告、配置/迁移/环境专题说明 |
-| 架构决策 | [decisions/](./decisions/) | ADR-0001…0004 等不可逆选择 |
+| 架构决策 | [decisions/](./decisions/) | 重要技术决策及兼容验证 |
 | 来源与许可 | [provenance/](./provenance/) | 第三方数据来源、许可、LXCat 适配策略 |
 | 模型快照 | [models/](./models/) | 模型/拓扑的一次性说明 |
 | 智能体使用记录 | [ai_usage/](./ai_usage/) | 与编码智能体协作的约定与记录 |

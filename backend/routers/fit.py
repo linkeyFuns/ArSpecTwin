@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 from fastapi import APIRouter
 
+from arspectwin.forward import forward_spectrum
 from arspectwin.infer.bounded_fit import BoundedFitSpec, BoundedParameter, fit_bounded_wls
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.spectra import (
@@ -17,7 +18,6 @@ from arspectwin.spectra import (
     spectrum_v2,
     synthetic_test_optical_depth,
 )
-from arspectwin.spectra.forward import forward_spectrum
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from backend.schemas import LineFitAttempt, LineFitRequest, LineFitResponse
 

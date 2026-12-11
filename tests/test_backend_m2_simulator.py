@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -12,9 +13,19 @@ import yaml
 from fastapi.testclient import TestClient
 
 from arspectwin.atomic import file_sha256
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
 from backend import m2_simulator
 from backend.main import create_app
 from backend.routers import m2_simulator as m2_simulator_router
+from tests.test_eedf_rate_bundle import _quad_rate, _zero_onset_table
+
+EEDF_ROUTE = "/api/m2/simulator/eedf-rates"
+EEDF_REQUEST = {
+    "energy_eV": [0.0, 20.0, 40.0],
+    "probability_per_eV": [0.0, 0.05, 0.0],
+    "omitted_probability": 0.0,
+    "description": "synthetic triangular EEDF",
+}
 
 
 def _bind_service(
@@ -52,6 +63,114 @@ def test_m2_simulator_blocked_when_public_db_missing(
 
     assert client.get("/api/m2/simulator/catalog").status_code == 409
     assert client.post("/api/m2/simulator/run", json={}).status_code == 409
+    blocked = client.post(EEDF_ROUTE, json=EEDF_REQUEST)
+    assert blocked.status_code == 409
+    assert "reports/absent-m2-atomic.yaml" in blocked.json()["detail"]
+    assert str(m2_simulator.PROJECT_ROOT) not in blocked.text
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"probability_per_eV": [0, 0.1, 0]}, "normalization"),
+        ({"energy_eV": [0, 0, 40]}, "increasing"),
+        ({"energy_eV": [0, 40]}, "increasing"),
+        ({"description": "  "}, "description"),
+        ({"probability_per_eV": [True, 0.05, 0]}, "float_type"),
+        ({"probability_per_eV": [0, 0.0495, 0], "omitted_probability": 0.01}, "uncovered"),
+    ],
+)
+def test_m2_eedf_rejects_invalid_distributions_before_loading_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: dict, message: str
+) -> None:
+    svc = m2_simulator.M2SimulatorService(atomic_snapshot=tmp_path / "missing.yaml")
+    response = _bind_service(monkeypatch, svc).post(EEDF_ROUTE, json={**EEDF_REQUEST, **change})
+    assert response.status_code == 422
+    assert message in response.text
+
+
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
+def test_m2_eedf_returns_all_forward_rates_and_matches_independent_integrals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs_root = tmp_path / "runs"
+    svc = m2_simulator.M2SimulatorService(runs_root=runs_root)
+    client = _bind_service(monkeypatch, svc)
+    response = client.post(EEDF_ROUTE, json=EEDF_REQUEST)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["simulation_assumption_only"] is True
+    assert result["experimental_validation"] is False
+    assert result["reverse_rate_status"] == "not_computed"
+    assert result["excited_onset_policy"] == "zero_onset"
+    assert result["distribution"]["represented_probability"] == 1.0
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", result["distribution"]["sha256"])
+    assert result["distribution"]["sha256"] == client.post(
+        EEDF_ROUTE, json=EEDF_REQUEST
+    ).json()["distribution"]["sha256"]
+    assert {record["role"] for record in result["source_bindings"]} >= {
+        "atomic_29line_snapshot", "lxcat_puech_ground", "lxcat_puech_ground_manifest",
+        "lxcat_ngfsrdw_stepwise_raw", "lxcat_ngfsrdw_mixing_raw",
+    }
+    for record in result["source_bindings"]:
+        assert record["sha256"] == file_sha256(m2_simulator.PROJECT_ROOT / record["path"])
+    rows = result["rows"]
+    assert Counter(row["family"] for row in rows) == {"ground": 14, "stepwise": 34, "mixing": 6}
+
+    inputs = svc._load_public_inputs()
+    expected = {
+        ("ground", item.process_id): item for item in inputs.ground_mapped
+    }
+    excited = (("stepwise", inputs.stepwise_mapped), ("mixing", inputs.mixing_mapped))
+    expected.update(
+        ((family, item.process.process_id), _zero_onset_table(item.process))
+        for family, items in excited
+        for item in items
+    )
+    assert {(row["family"], row["process_id"]) for row in rows} == expected.keys()
+    distribution = EnergyProbabilityDensity((0.0, 20.0, 40.0), (0.0, 0.05, 0.0), 0.0, "test")
+    for row in rows:
+        source = expected[row["family"], row["process_id"]]
+        assert row["rate_coefficient_m3_s"] == pytest.approx(
+            _quad_rate(source, distribution), rel=2e-10, abs=0.0
+        )
+        assert row["rate_coefficient_m3_s"] > 0
+        assert row["integration_min_eV"] == source.threshold_eV
+        assert row["integration_max_eV"] == 40.0
+        assert row["uncovered_probability"] == 0.0
+        assert row["tail_rate_error_bounded"] is False
+    assert not runs_root.exists()
+
+    # A covered distribution entirely below all thresholds has physical zero excitation rates.
+    upper = min(row["threshold_eV"] for row in rows) / 2
+    low_energy = {**EEDF_REQUEST, "energy_eV": [0, upper], "probability_per_eV": [1 / upper] * 2}
+    low_response = client.post(EEDF_ROUTE, json=low_energy)
+    assert low_response.status_code == 200, low_response.text
+    low_result = low_response.json()
+    assert low_result["distribution"]["sha256"] != result["distribution"]["sha256"]
+    assert len(low_result["rows"]) == 54
+    assert all(row["rate_coefficient_m3_s"] == 0 for row in low_result["rows"])
+
+    # Normalized PDF with probability beyond at least one contributing cross-section grid.
+    uncovered = client.post(EEDF_ROUTE, json={
+        **EEDF_REQUEST, "energy_eV": [0, 2000, 4000], "probability_per_eV": [0, 0.0005, 0],
+    })
+    assert uncovered.status_code == 422
+    assert "uncovered probability" in uncovered.text
+    assert "rows" not in uncovered.json()
+
+
+@pytest.mark.local_raw_data
+@pytest.mark.local_reports
+def test_m2_eedf_blocks_puech_source_drift(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    changed_source = tmp_path / m2_simulator.DEFAULT_PUECH_RAW.name
+    changed_source.write_bytes(m2_simulator.DEFAULT_PUECH_RAW.read_bytes() + b"\n")
+    svc = m2_simulator.M2SimulatorService(puech_raw=changed_source)
+    response = _bind_service(monkeypatch, svc).post(EEDF_ROUTE, json=EEDF_REQUEST)
+    assert response.status_code == 409
+    assert "SHA-256 mismatch" in response.text
+    assert str(tmp_path) not in response.text
 
 
 def test_m2_simulator_rejects_invalid_run_id_and_unknown_artifact(
@@ -216,3 +335,83 @@ def test_m2_simulator_runs_on_local_public_nist_and_lxcat_databases(
         },
     )
     assert bad_plot.status_code == 422
+
+
+def test_eedf_cr_rejects_missing_convention_and_missing_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc = m2_simulator.M2SimulatorService(
+        runs_root=tmp_path / "runs",
+        puech_raw=tmp_path / "missing_puech.txt",
+        stepwise_manifest=tmp_path / "missing_stepwise.yaml",
+        mixing_manifest=tmp_path / "missing_mixing.yaml",
+    )
+    client = _bind_service(monkeypatch, svc)
+
+    missing_conv = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "triangle",
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert missing_conv.status_code == 422
+
+    missing_src = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "triangle",
+            "energy_gap_convention": "atomic_gap",
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert missing_src.status_code == 409
+
+
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize("convention", ["atomic_gap", "nominal_threshold"])
+def test_eedf_cr_solves_15_state_139_process_on_public_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, convention: str
+) -> None:
+    svc = m2_simulator.M2SimulatorService(runs_root=tmp_path / "runs")
+    client = _bind_service(monkeypatch, svc)
+
+    res = client.post(
+        "/api/m2/simulator/eedf-cr",
+        json={
+            "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0],
+            "omitted_probability": 0.0,
+            "description": "synthetic triangle",
+            "energy_gap_convention": convention,
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "beta_1s4": 0.01,
+            "beta_1s2": 0.1,
+        },
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["simulation_assumption_only"] is True
+    assert body["experimental_validation"] is False
+    assert body["review_status"] == "unreviewed"
+    assert body["energy_gap_convention"] == convention
+    assert body["solver"]["state_count"] == 15
+    assert body["solver"]["active_process_count"] == 139
+    assert body["solver"]["col_conservation_error"] <= 1e-14
+    assert body["solver"]["relative_residual"] <= 1e-10
+    assert len(body["rows"]) == 54
+    assert len(body["states"]) == 15
+    assert sum(st["density_m3"] for st in body["states"]) == pytest.approx(1.0e21, rel=1e-9)

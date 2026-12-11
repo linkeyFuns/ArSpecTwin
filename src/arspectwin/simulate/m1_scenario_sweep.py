@@ -200,6 +200,7 @@ def run_m1_scenario_sweep(
                 total_upper_column_density_m2=current.total_upper_column_density_m2,
                 gaussian_sigma_m=current.intrinsic_gaussian_sigma_m,
                 lorentz_hwhm_m=current.intrinsic_lorentz_hwhm_m,
+                wavelength_medium=model.wavelength_medium,
             )
             detector = simulate_general_spectrometer(
                 intrinsic.wavelength_m,
@@ -210,6 +211,7 @@ def run_m1_scenario_sweep(
                 max_ilsf_truncated_mass_fraction=(
                     preview.config.config.max_ilsf_truncated_mass_fraction
                 ),
+                wavelength_medium=model.wavelength_medium,
             )
             return intrinsic, detector
 

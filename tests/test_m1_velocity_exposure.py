@@ -84,10 +84,13 @@ def test_scaling_matches_cpu_linear_transport_analytic_software_fixture():
     m = model()
     grid = np.linspace(650e-9, 950e-9, 1001)
     density = np.full(grid.size, 2.0)
-    base = simulate_general_spectrometer(grid, density, m, rng=None).expected_linear_counts
+    base = simulate_general_spectrometer(
+        grid, density, m, rng=None, wavelength_medium=m.wavelength_medium
+    ).expected_linear_counts
     for t in (0.2, 0.5, 1.0):
         cpu = simulate_general_spectrometer(
-            grid, density, replace(m, exposure_s=t), rng=None
+            grid, density, replace(m, exposure_s=t), rng=None,
+            wavelength_medium=replace(m, exposure_s=t).wavelength_medium,
         ).expected_linear_counts
         scaled, _ = runner.scale_cpu_mean_and_sigma_counts(base, m, 0.1, t)
         np.testing.assert_allclose(scaled, cpu, rtol=3e-14, atol=1e-14)

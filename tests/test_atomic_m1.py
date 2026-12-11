@@ -86,6 +86,7 @@ def test_shared_upper_level_population_is_not_counted_twice() -> None:
         excitation_temperature_eV=1.0,
         gaussian_sigma_m=0.05e-9,
         lorentz_hwhm_m=0.0,
+        wavelength_medium=WavelengthMedium.AIR,
     )
     assert result.upper_level_ids == ("upper",)
     np.testing.assert_allclose(result.upper_relative_population, [1.0])

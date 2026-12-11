@@ -6,13 +6,12 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, TypeAlias
+from typing import Any, Literal, Protocol, TypeAlias
 
 import yaml
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256
-from arspectwin.instrument.config import LoadedGeneralSpectrometerModel
 from arspectwin.schemas import StrictModel, WavelengthMedium
 
 CalibrationRole: TypeAlias = Literal[
@@ -117,6 +116,38 @@ _HUMAN_CHECKS: tuple[tuple[str, str, str], ...] = (
         "Dark exports, detector checks, and mask rationale",
     ),
 )
+
+
+class _InstrumentAssumptionGeometry(Protocol):
+    """Geometry and scope from a generic instrument configuration."""
+
+    @property
+    def model_id(self) -> str: ...
+
+    @property
+    def simulation_assumption_only(self) -> bool: ...
+
+    @property
+    def wavelength_medium(self) -> WavelengthMedium: ...
+
+    @property
+    def wavelength_min_nm(self) -> float: ...
+
+    @property
+    def wavelength_max_nm(self) -> float: ...
+
+    @property
+    def pixel_count(self) -> int: ...
+
+
+class CalibrationRequestInstrument(Protocol):
+    """Generic instrument geometry and exact configuration file identity."""
+
+    @property
+    def config(self) -> _InstrumentAssumptionGeometry: ...
+
+    @property
+    def file_hash(self) -> str: ...
 
 
 class CalibrationAcquisitionRequestConfig(StrictModel):
@@ -238,7 +269,7 @@ def build_calibration_acquisition_request(
     *,
     config: CalibrationAcquisitionRequestConfig,
     config_file_sha256: str,
-    instrument: LoadedGeneralSpectrometerModel,
+    instrument: CalibrationRequestInstrument,
 ) -> CalibrationAcquisitionRequest:
     """Bind the empty acquisition contract to one exact instrument assumption file."""
 

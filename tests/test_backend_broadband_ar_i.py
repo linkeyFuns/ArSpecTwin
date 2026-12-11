@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import math
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -15,14 +17,20 @@ from scipy.constants import c as speed_of_light
 from scipy.constants import k as boltzmann_k
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
+from arspectwin.instrument import load_general_spectrometer_config
+from arspectwin.simulate.broadband_forward import BroadbandForwardInput, BroadbandForwardParameters
+from arspectwin.simulate.forward import execute_forward, population_states
 from backend import broadband_ar_i
 from backend.broadband_ar_i import (
     ARGON_ATOMIC_MASS_U,
     BroadbandArISimulatorService,
     doppler_gaussian_sigma_m,
 )
+from backend.m1_simulator import SimulatorUnavailableError
 from backend.main import create_app
 from backend.runs import PROJECT_ROOT
+from scripts import run_ar_discharge
 
 SYNTHETIC_NIST_TSV = "\n".join(
     [
@@ -457,6 +465,51 @@ SYNTHETIC_AR_II_TSV = "\n".join(
 )
 
 
+def test_discharge_entry_requires_both_sources_and_records_validated_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw_i = tmp_path / "ar-i.tsv"
+    raw_ii = tmp_path / "ar-ii.tsv"
+    raw_i.write_text(SYNTHETIC_NIST_TSV, encoding="utf-8")
+    output = tmp_path / "discharge"
+
+    def local_service(*, runs_root: Path) -> BroadbandArISimulatorService:
+        return BroadbandArISimulatorService(
+            nist_raw_path=raw_i,
+            nist_manifest_path=tmp_path / "ar-i.yaml",
+            ar_ii_raw_path=raw_ii,
+            ar_ii_manifest_path=tmp_path / "ar-ii.yaml",
+            runs_root=runs_root,
+        )
+
+    monkeypatch.setattr(run_ar_discharge, "BroadbandArISimulatorService", local_service)
+    catalog = local_service(runs_root=output).catalog()
+    assert [preset.preset_id for preset in catalog.discharge_presets if preset.requires_ar_ii] == [
+        "dcms_typical", "hipims_peak",
+    ]
+    with pytest.raises(SimulatorUnavailableError, match="Ar II"):
+        run_ar_discharge.run_discharge("dcms_typical", output)
+    assert not output.exists()
+
+    raw_ii.write_text(SYNTHETIC_AR_II_TSV, encoding="utf-8")
+    run_ar_discharge.run_discharge("dcms_typical", output, exposure_s=0.001)
+    summary_path = output / "argon-discharge.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["artifact_validation"] == "validated"
+    assert summary["line_counts"]["Ar I"] > 0
+    assert summary["line_counts"]["Ar II"] == 1
+    assert summary["experimental_validation"] is False
+    request_path = output / summary["artifacts"]["request.json"]
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    assert request["include_ar_ii"] is True
+    assert request["electron_density_m3"] == 5.0e16
+    assert request["instrument_overrides"]["exposure_s"] == 0.001
+    original_summary = summary_path.read_bytes()
+    with pytest.raises(FileExistsError):
+        run_ar_discharge.run_discharge("hipims_peak", output)
+    assert summary_path.read_bytes() == original_summary
+
+
 def test_broadband_stage_a_magnetron_layer2_synthetic(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -519,6 +572,41 @@ def test_broadband_stage_a_magnetron_layer2_synthetic(
     assert (
         client.post(f"/api/broadband/ar-i/runs/{body['run_id']}/validate").status_code == 200
     )
+
+
+def test_forward_population_views_distinguish_emission_and_4s_absorption(tmp_path: Path) -> None:
+    raw = tmp_path / "nist_ar_i.txt"
+    raw.write_text(SYNTHETIC_NIST_TSV + "\n", encoding="utf-8")
+    snapshot = snapshot_from_nist_asd_tsv(
+        raw, wavelength_min_nm=200.0, wavelength_max_nm=1100.0, access_date=date(2026, 12, 10)
+    )
+    instrument = load_general_spectrometer_config(
+        PROJECT_ROOT / "configs" / "instruments" / "generic_silicon_oes_v1.yaml"
+    ).model
+    result = execute_forward(BroadbandForwardInput(
+        BroadbandForwardParameters(
+            population_mode="boltzmann_upper_column",
+            total_upper_column_density_m2=2e12,
+            self_absorption_mode="explicit_4s_metastable_override",
+            metastable_4s_density_m3=3e16,
+        ),
+        snapshot,
+        instrument,
+    ))
+    emission, absorption = population_states(result)
+    assert emission.species == absorption.species == "Ar I"
+    assert emission.role == "emission"
+    assert emission.scope == "selected_upper_levels"
+    assert emission.quantity == "relative_fraction"
+    assert emission.selected_upper_column_density_m2 == 2e12
+    assert sum(emission.values) == pytest.approx(1.0)
+    assert absorption.role == "absorption"
+    assert absorption.scope == "explicit_4s_only"
+    assert absorption.quantity == "number_density_m3"
+    assert absorption.selected_upper_column_density_m2 is None
+    assert len(absorption.level_ids) == len(absorption.values) == 2
+    assert sum(absorption.values) == pytest.approx(3e16)
+    assert not set(absorption.level_ids) & set(emission.level_ids)
 
 
 def test_broadband_ar_ii_missing_returns_409_without_faking(

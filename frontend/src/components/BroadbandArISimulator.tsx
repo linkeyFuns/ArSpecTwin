@@ -235,7 +235,7 @@ export function BroadbandArISimulator() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
-              Ar I / Ar II 宽波段全光谱模拟器（层次 1 &amp; 层次 2 · 磁控溅射 · 200–1100 nm）
+              Ar 放电光谱模拟 · Ar I / Ar II · 200–1100 nm
             </h2>
             <p className="mt-1 text-xs text-slate-600">
               基于已校验 SHA-256 的本地 NIST ASD v{catalog.source_version}（Ar I{' '}
@@ -291,24 +291,28 @@ export function BroadbandArISimulator() {
       {/* Discharge Presets Banner */}
       <div className="rounded border border-slate-200 bg-white p-4">
         <div className="mb-2 text-xs font-semibold text-slate-800">
-          磁控溅射放电工况预设（一键填充 A1/A2/A3 参数）
+          放电工况预设
         </div>
         <div className="grid gap-2 md:grid-cols-3">
           {catalog.discharge_presets.map((dp) => {
             const active = activeDischargePreset === dp.preset_id
+            const missingIonSource = dp.requires_ar_ii && !catalog.ar_ii_available
             return (
               <button
                 key={dp.preset_id}
                 type="button"
+                disabled={missingIonSource}
                 onClick={() => applyDischargePreset(dp)}
-                className={`rounded border p-2.5 text-left text-xs transition ${
+                className={`rounded border p-2.5 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   active
                     ? 'border-blue-600 bg-blue-50 text-blue-950'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <div className="font-semibold">{dp.label}</div>
-                <div className="mt-1 text-[11px] text-slate-600">{dp.description}</div>
+                <div className="mt-1 text-[11px] text-slate-600">
+                  {missingIonSource ? '混合谱模拟需要 Ar II 源表' : dp.description}
+                </div>
               </button>
             )
           })}

@@ -17,6 +17,7 @@ from pydantic import Field
 
 from arspectwin.atomic import load_atomic_snapshot
 from arspectwin.atomic.io import file_sha256
+from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.kinetics.maxwellian_network import MaxwellianReferenceNetwork
 from arspectwin.kinetics.stepwise_4s4p import (
     StepwiseAssembly,
@@ -24,8 +25,6 @@ from arspectwin.kinetics.stepwise_4s4p import (
     add_stepwise_pairs,
     validate_stepwise_coefficients,
 )
-from arspectwin.learn.m1_frozen_predictor import pin
-from arspectwin.platform.m1_exposure_browser import no_links
 from arspectwin.schemas import AtomicSnapshot, StrictModel
 
 CSV_COLUMNS = (
@@ -84,7 +83,7 @@ def load_stepwise_rate_selection(
     ):
         raise ValueError("positive finite explicit temperature and boolean review policy required")
     for path in (coefficient_path, manifest_path, atomic_path):
-        no_links(path.absolute())
+        reject_linked_path(path.absolute())
     manifest = StepwiseRateManifest.model_validate(
         yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     )
@@ -136,7 +135,14 @@ def load_stepwise_rate_selection(
         atomic,
         manifest,
         review,
-        tuple(pin(p) for p in (coefficient_path, manifest_path, atomic_path)),
+        tuple(
+            {
+                "role": "frozen_prediction_source",
+                "path": str(path.resolve()),
+                "sha256": file_sha256(path),
+            }
+            for path in (coefficient_path, manifest_path, atomic_path)
+        ),
     )
 
 

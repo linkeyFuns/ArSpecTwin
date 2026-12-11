@@ -103,6 +103,7 @@ def build_bilinear_continuum_basis(
                 rng=None,
                 cosmic_ray_probability=0.0,
                 max_ilsf_truncated_mass_fraction=max_truncated_mass_fraction,
+                wavelength_medium=tilted.wavelength_medium,
             ).expected_linear_counts
             corners.append(expected - model.dark_rate_counts_s * model.exposure_s)
     return BilinearContinuumBasis(

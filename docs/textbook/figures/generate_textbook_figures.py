@@ -722,6 +722,7 @@ def fig07_self_absorption_continuum() -> None:
     ):
         cont = electron_ion_continuum_spectrum(
             wl_m,
+            wavelength_medium="vacuum",
             electron_density_m3=1.0e19,
             ion_density_m3=1.0e19,
             electron_temperature_eV=te,

@@ -48,7 +48,8 @@ def test_variable_widths_agree_with_independent_cpu_golden(tilt: float) -> None:
     grid = np.linspace(550e-9, 560e-9, 20001)
     density = intrinsic_spectrum(grid, centers, radiance, sigmas, [0, 0])
     cpu = simulate_general_spectrometer(
-        grid, density, instrument, rng=None, max_ilsf_truncated_mass_fraction=1e-6
+        grid, density, instrument, rng=None, max_ilsf_truncated_mass_fraction=1e-6,
+        wavelength_medium=instrument.wavelength_medium,
     ).expected_linear_counts
     fast = LinewiseGaussianOperator.from_model(instrument, centers).expected_linear_counts(
         radiance, sigmas

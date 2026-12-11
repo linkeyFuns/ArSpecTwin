@@ -85,6 +85,23 @@ def _cell(text: str, column: str, value: str, row: int = 1) -> str:
     return "\n".join(lines) + "\n"
 
 
+def test_wavelength_catalog_keeps_rows_without_emission_parameters(tmp_path: Path) -> None:
+    incomplete = _cell(SYNTHETIC_NIST_LIKE_TSV, "Aki(s^-1)", "", row=1)
+    incomplete = _cell(incomplete, "obs_wl_air(nm)", "", row=1)
+    raw = _write_tsv(tmp_path, incomplete)
+    digest = hashlib.sha256(raw.read_bytes()).hexdigest()
+    fallback, observed = nist.read_nist_asd_wavelength_catalog(raw, expected_sha256=digest)
+    assert [fallback.source_row, observed.source_row] == [2, 3]
+    assert fallback.wavelength_nm == 700.1
+    assert fallback.wavelength_kind is WavelengthKind.RITZ
+    assert fallback.einstein_a_s is None
+    assert observed.wavelength_nm == 710.0
+    assert observed.probability_reference == "T-test"
+    assert len(_parse(raw).transitions) == 1
+    with pytest.raises(ValueError, match="SHA-256 hash mismatch"):
+        nist.read_nist_asd_wavelength_catalog(raw, expected_sha256="a" * 64)
+
+
 @pytest.mark.parametrize("medium", [WavelengthMedium.AIR, WavelengthMedium.VACUUM])
 def test_observed_preferred_and_wavelengths_not_converted(
     tmp_path: Path, medium: WavelengthMedium

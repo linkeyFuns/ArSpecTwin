@@ -81,6 +81,7 @@ def simulate_m2_observation(
         line_of_sight_m=line_of_sight_m,
         gaussian_sigma_m=gaussian_sigma_m,
         lorentz_hwhm_m=lorentz_hwhm_m,
+        wavelength_medium=instrument.wavelength_medium,
     )
     observation = simulate_general_spectrometer(
         intrinsic.wavelength_m,
@@ -89,6 +90,7 @@ def simulate_m2_observation(
         rng=rng,
         cosmic_ray_probability=cosmic_ray_probability,
         cosmic_ray_mean_counts=cosmic_ray_mean_counts,
+        wavelength_medium=instrument.wavelength_medium,
     )
     return M2SimulationResult(
         kinetics=kinetics,

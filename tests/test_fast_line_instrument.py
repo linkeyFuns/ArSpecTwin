@@ -46,7 +46,9 @@ def test_gaussian_line_operator_agrees_with_cpu_golden_within_tolerance() -> Non
         np.full(centers.shape, intrinsic_sigma_m),
         np.zeros(centers.shape),
     )
-    golden = simulate_general_spectrometer(wavelength, source, model).expected_linear_counts
+    golden = simulate_general_spectrometer(
+        wavelength, source, model, wavelength_medium=model.wavelength_medium
+    ).expected_linear_counts
     fast = GaussianLineInstrumentOperator.from_model(model, centers).expected_linear_counts(
         radiances,
         intrinsic_sigma_m,
