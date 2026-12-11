@@ -193,6 +193,8 @@ def select_vacuum_catalog(
     wavelength_min_nm: float, wavelength_max_nm: float, native_only: bool,
 ) -> VacuumCatalogSelection:
     """Select calculated native vacuum lines by centre within the instrument band."""
+    if not ledgers or len({ledger.species for ledger in ledgers}) != len(ledgers):
+        raise ValueError("vacuum selection requires one ledger per represented species")
     by_species: dict[str, object] = {}
     centres_nm: list[float] = []
     intensities: list[float] = []

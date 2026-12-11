@@ -1,4 +1,4 @@
-"""Compose the steady, optically thin argon models with array observation."""
+"""Compose steady argon source and transfer models with array observation."""
 
 from __future__ import annotations
 
@@ -169,6 +169,12 @@ def execute_scene(
     if inputs.instrument.wavelength_medium is not spec.wavelength_medium:
         raise ValueError("scene wavelength medium differs from the instrument")
     if isinstance(inputs, BroadbandForwardInput):
+        atomic = [inputs.neutral_snapshot]
+        if inputs.parameters.include_ar_ii and inputs.ion_snapshot is not None:
+            atomic.append(inputs.ion_snapshot)
+        _require_scene_sources(spec, {
+            source.source_hash for snapshot in atomic for source in snapshot.sources
+        })
         return _vacuum_plasma_scene(spec, inputs)
     if spec.transfer != "optically_thin":
         raise ValueError("this population model supports only optically thin transfer")
@@ -177,10 +183,15 @@ def execute_scene(
     if isinstance(inputs, VacuumCatalogSceneInput):
         return _catalog_scene(spec, inputs)
     if isinstance(inputs, M2ForwardInput):
+        _require_scene_sources(spec, {
+            source.source_hash
+            for snapshot in (inputs.atomic, inputs.resonance) for source in snapshot.sources
+        })
         m2 = execute_forward(inputs)
         return _scene_result(
             spec, SceneCapabilities("maxwellian_cr", "reduced_network"), population_states(m2), m2,
         )
+    _require_scene_sources(spec, {inputs.state.file_sha256})
     ar_ii = predict_ar_ii_emission(
         inputs.atomic, inputs.state, inputs.instrument.to_model(), inputs.wavelength_m,
         gaussian_sigma_m=inputs.gaussian_sigma_m,
@@ -214,9 +225,7 @@ def _catalog_scene(
 ) -> SceneResult[VacuumCatalogPrediction]:
     if spec.wavelength_medium is not WavelengthMedium.VACUUM:
         raise ValueError("a vacuum-medium spectrometer is required for vacuum line synthesis")
-    source_digests = {source.sha256 for source in spec.sources}
-    if any(ledger.manifest_sha256 not in source_digests for ledger in inputs.ledgers):
-        raise ValueError("vacuum catalogue manifests must be declared in the scene")
+    _require_scene_sources(spec, {ledger.manifest_sha256 for ledger in inputs.ledgers})
     instrument = inputs.instrument
     selection = select_vacuum_catalog(
         inputs.ledgers, wavelength_min_nm=instrument.wavelength_min_nm,
@@ -238,6 +247,11 @@ def _catalog_scene(
         populations, intrinsic, intrinsic, result.detector,
         VacuumCatalogPrediction(result, selection.by_species),
     )
+
+
+def _require_scene_sources(spec: SceneSpec, expected: set[str]) -> None:
+    if not expected.issubset(source.sha256 for source in spec.sources):
+        raise ValueError("scene sources do not cover the bound model inputs")
 
 
 def _vacuum_density(wavelength_m: NDArray[np.float64], density: NDArray[np.float64]) -> SpectrumV2:

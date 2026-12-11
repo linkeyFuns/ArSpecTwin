@@ -270,6 +270,8 @@ def test_vacuum_plasma_uses_native_broadening_continuum_and_transfer(tmp_path: P
     assert result.radiance.continuum_total_W_m2_sr > 0
     assert 0 < result.radiance.emergent_total_W_m2_sr < result.radiance.thin_total_W_m2_sr
     assert result.lines.inverted_count == 0
+    assert result.radiance.finite_window_line_radiance_W_m2_sr is not None
+    assert result.radiance.line_quadrature_relative_error < 1e-3
     assert {p.role for p in result.populations} == {"emission", "absorption"}
     assert np.sum(result.detector.expected_linear_counts) > 0
     with pytest.raises(ValueError, match="requires an air-medium"):
@@ -278,6 +280,24 @@ def test_vacuum_plasma_uses_native_broadening_continuum_and_transfer(tmp_path: P
         calculate_native_vacuum_broadband_forward(BroadbandForwardInput(
             params.model_copy(update={"self_absorption_mode": "explicit_4s_metastable_override"}),
             atomic, instrument,
+        ))
+    ar_ii = snapshot_from_nist_asd_tsv(
+        raw, wavelength_min_nm=600, wavelength_max_nm=640, access_date=_DATE,
+        expected_sha256=file_sha256(raw), species="Ar II",
+    )
+    with pytest.raises(ValueError, match="requires a pure Ar I snapshot"):
+        calculate_native_vacuum_broadband_forward(BroadbandForwardInput(
+            params, ar_ii, instrument,
+        ))
+    with pytest.raises(ValueError, match="window must cover"):
+        calculate_native_vacuum_broadband_forward(BroadbandForwardInput(
+            params.model_copy(update={"wavelength_min_nm": 619.5}), atomic, instrument,
+        ))
+    with pytest.raises(ValueError, match="vacuum plasma source quadrature did not resolve"):
+        calculate_native_vacuum_broadband_forward(BroadbandForwardInput(
+            params.model_copy(update={
+                "broadening_mode": "manual", "intrinsic_gaussian_sigma_pm": 1e-11,
+            }), atomic, instrument,
         ))
 
 

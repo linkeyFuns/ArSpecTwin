@@ -65,6 +65,14 @@ class Benchmark(StrictModel):
     max_grid_points: int = Field(ge=3, le=300_000)
     max_pair_evaluations: int = Field(ge=1)
 
+    @model_validator(mode="after")
+    def _unique_names(self) -> Self:
+        if len({case.name for case in self.cases}) != len(self.cases):
+            raise ValueError("benchmark case names must be unique")
+        if len({mesh.name for mesh in self.meshes}) != len(self.meshes):
+            raise ValueError("benchmark mesh names must be unique")
+        return self
+
 
 @dataclass(frozen=True)
 class _Reference:
@@ -225,13 +233,13 @@ def run_benchmark(config: Benchmark) -> dict[str, object]:
         restricted = _reference(case, sigma, case.band_nm, only_centers_in_band=True)
         wings = _reference(case, sigma, case.band_nm, only_centers_in_band=False)
         pad = 6 * case.fwhm_nm
-        padded = _reference(case, sigma, (lo - pad, hi + pad), only_centers_in_band=False)
-        mid = (lo + hi) / 2
-        left = _reference(case, sigma, (lo, mid), only_centers_in_band=True)
-        right = _reference(case, sigma, (mid, hi), only_centers_in_band=True)
-        detector_left = np.linspace(lo, hi, case.pixels + 1)[1:] <= mid
+        padded = _reference(case, sigma, (max(0.0, lo - pad), hi + pad), only_centers_in_band=False)
+        split_pixel = case.pixels // 2
+        split_nm = float(np.linspace(lo, hi, case.pixels + 1)[split_pixel])
+        left = _reference(case, sigma, (lo, split_nm), only_centers_in_band=True)
+        right = _reference(case, sigma, (split_nm, hi), only_centers_in_band=True)
         omitted_at_seam = float(
-            left.pixels[~detector_left].sum() + right.pixels[detector_left].sum()
+            left.pixels[split_pixel:].sum() + right.pixels[:split_pixel].sum()
         )
         results[case.name] = {
             "reference_quadrature_error_bound_estimate": restricted.quad_error_estimate,
@@ -239,6 +247,7 @@ def run_benchmark(config: Benchmark) -> dict[str, object]:
             "reference_total_counts": float(restricted.pixels.sum()),
             "window_outer_center_wing_counts": float(wings.pixels.sum() - restricted.pixels.sum()),
             "window_lsf_inflow_counts": float(padded.pixels.sum() - wings.pixels.sum()),
+            "split_pixel_edge_nm": split_nm,
             "partition_recombination_max_pixel_difference": float(
                 np.max(np.abs(left.pixels + right.pixels - restricted.pixels))
             ),

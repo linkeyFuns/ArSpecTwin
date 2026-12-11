@@ -173,6 +173,9 @@ def test_scene_preserves_prescribed_ar_ii_spectrum_and_rejects_other_domains(
         )
     with pytest.raises(ValueError, match="observation"):
         SceneSpec.model_validate({**spec.model_dump(), "observation": "sr430"})
+    mismatched_sources = (SceneSource(role="population", sha256="b" * 64),)
+    with pytest.raises(ValueError, match="scene sources do not cover"):
+        execute_scene(spec.model_copy(update={"sources": mismatched_sources}), inputs)
 
 
 @pytest.mark.parametrize(("key", "value", "message"), [
