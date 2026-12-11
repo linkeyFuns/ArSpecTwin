@@ -236,6 +236,7 @@ def build_broadband_source_grid(
     gammas_m: FloatArray,
     *,
     min_ilsf_fwhm_m: float,
+    gaussian_core_samples: int = 33,
 ) -> FloatArray:
     """Build a strictly increasing adaptive non-uniform grid resolving narrow cores and ILSF."""
 
@@ -244,7 +245,7 @@ def build_broadband_source_grid(
     bg_count = int(min(max(math.ceil(span / bg_step) + 1, 4001), 30001))
     chunks: list[FloatArray] = [np.linspace(wavelength_min_m, wavelength_max_m, bg_count)]
 
-    gauss_offsets = np.linspace(-8.0, 8.0, 33, dtype=np.float64)
+    gauss_offsets = np.linspace(-8.0, 8.0, gaussian_core_samples, dtype=np.float64)
     lorentz_core = np.linspace(-8.0, 8.0, 25, dtype=np.float64)
     lorentz_wing_pos = np.array([10.0, 15.0, 24.0, 40.0, 70.0, 130.0], dtype=np.float64)
     lorentz_offsets = np.concatenate((-lorentz_wing_pos[::-1], lorentz_core, lorentz_wing_pos))

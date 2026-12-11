@@ -86,6 +86,26 @@ population），按能级差计算光子能量，输出光学薄（optically thi
 `raw_artifact.path` 的本地相对路径根。全真空导出可在同一坐标下检查两端覆盖。
 [NIST ASD 谱线导出表单](https://physics.nist.gov/PhysRefData/ASD/lines_form.html)
 
+## 7.6 预测扩展波段的真空谱与像素计数
+
+同一命令可追加 `--vacuum-instrument` 和 `--gas-temperature-k`，以显式真空仪器 YAML
+指定探测器波段、仪器线型（ILSF）和响应。模型选择中心位于仪器波段内的线，采用热多普勒
+展宽（thermal Doppler broadening）和确定性像素计数。窗口边缘保留谱翼损失，过宽而不能
+解析仪器线型的配置需拆为多个窗口。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-vacuum-demo --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05 --gas-temperature-k 300 --vacuum-instrument reports/ar-full-spectrum-20261211-vacuum-short/vuv.yaml --native-vacuum-only
+```
+
+预测默认要求两份真空介质的源表。使用当前混合介质导出时，上例的 `--native-vacuum-only`
+只选取源表原生真空行，并按物种记录排除的空气行。当前 Ar II 导出在该路径中无可选真空线。
+完整验收还要对照馆藏统计，Ar I 共 461 行、428 行有跃迁概率，Ar II 共 2858 行、307 行有跃迁概率。
+[NIST 氩谱线馆藏统计](https://physics.nist.gov/cgi-bin/ASD/lines_hold.pl?el=Ar)
+
+运行追加 `vacuum-spectrum.npz` 和原字节的 `instrument.yaml`。NPZ 包含本征谱密度、像素中心、
+期望线性计数、经探测器读出模型得到的计数、饱和及坏点标记。JSON 记录高斯线型的解析入窗积分、
+谱网格积分误差、仪器各阶段积分及两份新增产物的 SHA-256。配置及响应均为合成算例。
+
 ---
 
 > [← 上一章：Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) · [返回总目录](./README.md) · [下一章：CLI 与 Python API 自动化指南 →](./ch08_cli_and_python_api.md)

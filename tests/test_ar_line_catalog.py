@@ -5,6 +5,7 @@ import math
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 from scipy.constants import elementary_charge
@@ -27,10 +28,10 @@ _TSV = _HEADER + _AIR_ROW + _HEADER.replace("_air", "_vac") + (
 _DATE = date(2026, 12, 11)
 
 
-def _write_source(tmp_path: Path, species: str) -> tuple[Path, Path]:
+def _write_source(tmp_path: Path, species: str, tsv: str = _TSV) -> tuple[Path, Path]:
     slug = species.replace(" ", "-")
     raw = tmp_path / f"{slug}.tsv"
-    raw.write_bytes(_TSV.encode("utf-8"))
+    raw.write_bytes(tsv.encode("utf-8"))
     manifest = tmp_path / f"{slug}.yaml"
     manifest.write_text(yaml.safe_dump({
         "source": {"species": species, "access_date": _DATE, "database_version": "5.12"},
@@ -97,3 +98,88 @@ def test_export_keeps_missing_intensity_blank_and_shares_partition_across_media(
     assert float(rows[1][field]) == pytest.approx(expected, rel=1e-13, abs=0.0)
     assert float(rows[4][field]) == pytest.approx(2 * expected, rel=1e-13, abs=0.0)
     assert rows[2][field] == rows[3][field] == ""
+
+
+def _write_instrument(tmp_path: Path, medium: str) -> Path:
+    model = tmp_path / "segment.yaml"
+    model.write_text(yaml.safe_dump({
+        "schema_version": "1.0.0",
+        "model_id": "synthetic-test-infrared",
+        "simulation_assumption_only": True,
+        "wavelength_medium": medium,
+        "wavelength_min_nm": 1235.0,
+        "wavelength_max_nm": 1245.0,
+        "ilsf_wavelength_nm": [1235.0, 1245.0],
+        "ilsf_fwhm_nm": [0.25, 0.25],
+        "ilsf_lorentz_fraction": [0.0, 0.0],
+        "response_wavelength_nm": [1235.0, 1245.0],
+        "relative_response": [0.5, 0.5],
+        "pixel_count": 120,
+        "exposure_s": 0.1,
+        "conversion_counts_m2_sr_per_joule": 1e2,
+        "dark_rate_counts_s": 2.0,
+        "read_noise_std_counts": 0.0,
+        "full_well_counts": 65535.0,
+        "adc_bits": 16,
+        "nonlinearity_curvature": 0.0,
+    }), encoding="utf-8")
+    return model
+
+
+def test_vacuum_export_predicts_mixed_counts_outside_old_band(tmp_path: Path) -> None:
+    _, ar_i = _write_source(tmp_path, "Ar I", _TSV.replace("_air", "_vac"))
+    _, ar_ii = _write_source(tmp_path, "Ar II", _TSV.replace("_air", "_vac"))
+    model = _write_instrument(tmp_path, "vacuum")
+    output = tmp_path / "vacuum"
+    summary = run_line_catalog(
+        output, excitation_temperature_eV=1.0, neutral_argon_density_m3=1e18,
+        ar_ii_density_m3=2e18, line_of_sight_m=0.01, ar_i_manifest=ar_i,
+        ar_ii_manifest=ar_ii, source_root=tmp_path,
+        vacuum_instrument=model, gas_temperature_K=300.0,
+    )
+    prediction = summary["vacuum_prediction"]
+    assert isinstance(prediction, dict)
+    assert prediction["source_policy"] == "vacuum_only_exports"
+    assert prediction["by_species"]["Ar I"]["selected_lines"] == 1
+    assert prediction["by_species"]["Ar II"]["selected_lines"] == 1
+    radiance = sum(
+        species["selected_line_radiance_W_m2_sr"] for species in prediction["by_species"].values()
+    )
+    assert prediction["analytic_in_band_radiance_W_m2_sr"] == pytest.approx(radiance)
+    assert prediction["source_quadrature_relative_error"] < 2e-4
+    for key, artifact in prediction["artifacts"].items():
+        assert file_sha256(output / key) == artifact["sha256"]
+    assert (output / "instrument.yaml").read_bytes() == model.read_bytes()
+    with np.load(output / "vacuum-spectrum.npz") as arrays:
+        assert arrays["expected_linear_counts"].shape == (120,)
+        assert not arrays["saturated_mask"].any()
+        assert arrays["expected_linear_counts"].sum() == pytest.approx(
+            radiance * 0.5 * 0.1 * 1e2 + 120 * 0.2, rel=2e-4,
+        )
+        assert arrays["pixel_centers_m"][arrays["expected_linear_counts"].argmax()] == (
+            pytest.approx(1240e-9, abs=0.05e-9)
+        )
+
+
+@pytest.mark.parametrize(
+    ("medium", "message"),
+    [
+        ("air", "vacuum-medium spectrometer"),
+        ("vacuum", "Ar I requires a vacuum-only source export"),
+    ],
+)
+def test_vacuum_export_rejects_mismatched_media(
+    tmp_path: Path, medium: str, message: str,
+) -> None:
+    _, ar_i = _write_source(tmp_path, "Ar I")
+    _, ar_ii = _write_source(tmp_path, "Ar II")
+    model = _write_instrument(tmp_path, medium)
+    output = tmp_path / "rejected"
+    with pytest.raises(ValueError, match=message):
+        run_line_catalog(
+            output, excitation_temperature_eV=1.0, neutral_argon_density_m3=1e18,
+            ar_ii_density_m3=2e18, line_of_sight_m=0.01, ar_i_manifest=ar_i,
+            ar_ii_manifest=ar_ii, source_root=tmp_path,
+            vacuum_instrument=model, gas_temperature_K=300.0,
+        )
+    assert not output.exists()

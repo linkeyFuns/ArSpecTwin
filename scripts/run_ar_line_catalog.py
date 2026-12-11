@@ -12,11 +12,18 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
+import numpy as np
+
 from arspectwin.atomic.io import file_sha256, parse_yaml_mapping
 from arspectwin.atomic.nist import NistAsdCoverageRow, inspect_nist_asd_tsv
 from arspectwin.atomic_io import replace_with_retry
+from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
 from arspectwin.simulate.broadband_forward import truncated_boltzmann_upper_column_density
+from arspectwin.simulate.vacuum_line_forward import (
+    VacuumLineForwardResult,
+    predict_vacuum_line_spectrum,
+)
 from arspectwin.spectra.atomic import atomic_m1_line_radiance
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 
@@ -38,6 +45,13 @@ class _SpeciesLedger:
     species: str
     coverage: tuple[NistAsdCoverageRow, ...]
     radiance_by_id: dict[str, float]
+    summary: dict[str, object]
+
+
+@dataclass(frozen=True)
+class _VacuumPrediction:
+    result: VacuumLineForwardResult
+    instrument_bytes: bytes
     summary: dict[str, object]
 
 
@@ -134,6 +148,96 @@ def _build_ledger(
     return _SpeciesLedger(species, coverage, radiances, summary)
 
 
+def _predict_vacuum(
+    ledgers: tuple[_SpeciesLedger, ...],
+    instrument_path: Path,
+    gas_temperature_K: float,
+    native_only: bool,
+) -> _VacuumPrediction:
+    raw = instrument_path.read_bytes()
+    instrument = GeneralSpectrometerConfig.model_validate(parse_yaml_mapping(raw, "instrument"))
+    if instrument.wavelength_medium is not WavelengthMedium.VACUUM:
+        raise ValueError("a vacuum-medium spectrometer is required for vacuum line synthesis")
+    if not instrument.simulation_assumption_only:
+        raise ValueError("line catalog prediction requires a synthetic spectrometer configuration")
+    by_species: dict[str, object] = {}
+    centres_nm: list[float] = []
+    intensities: list[float] = []
+    for ledger in ledgers:
+        vacuum_positions = []
+        excluded_air_positions = 0
+        line_radiances = []
+        for row in ledger.coverage:
+            if row.position is None:
+                continue
+            if row.wavelength_medium is WavelengthMedium.AIR:
+                excluded_air_positions += 1
+                continue
+            wavelength_nm = row.position.wavelength_nm
+            vacuum_positions.append(wavelength_nm)
+            if row.transition_id is not None and (
+                instrument.wavelength_min_nm <= wavelength_nm <= instrument.wavelength_max_nm
+            ):
+                radiance = ledger.radiance_by_id[row.transition_id]
+                centres_nm.append(wavelength_nm)
+                intensities.append(radiance)
+                line_radiances.append(radiance)
+        if not native_only and (excluded_air_positions or not vacuum_positions):
+            raise ValueError(f"{ledger.species} requires a vacuum-only source export")
+        by_species[ledger.species] = {
+            "vacuum_position_rows": len(vacuum_positions),
+            "vacuum_position_span_nm": (
+                [min(vacuum_positions), max(vacuum_positions)] if vacuum_positions else None
+            ),
+            "excluded_air_position_rows": excluded_air_positions,
+            "selected_lines": len(line_radiances),
+            "selected_line_radiance_W_m2_sr": math.fsum(line_radiances),
+        }
+    result = predict_vacuum_line_spectrum(
+        np.asarray(centres_nm) * 1e-9, np.asarray(intensities),
+        gas_temperature_K=gas_temperature_K, instrument=instrument.to_model(),
+    )
+    summary = {
+        "band_nm": [instrument.wavelength_min_nm, instrument.wavelength_max_nm],
+        "wavelength_medium": WavelengthMedium.VACUUM.value,
+        "spectral_density_unit": "W m^-2 sr^-1 m^-1",
+        "instrument_model_id": instrument.model_id,
+        "source_policy": "native_vacuum_subset" if native_only else "vacuum_only_exports",
+        "gas_temperature_K": gas_temperature_K,
+        "by_species": by_species,
+        "source_grid_points": len(result.wavelength_m),
+        "analytic_in_band_radiance_W_m2_sr": result.analytic_in_band_radiance_W_m2_sr,
+        "source_quadrature_relative_error": result.source_quadrature_relative_error,
+        "pixel_count": len(result.detector.pixel_centers_m),
+        "saturated_pixel_count": int(np.count_nonzero(result.detector.saturated_mask)),
+        "throughput": result.detector.spectral_throughput_audit.manifest_record(),
+    }
+    return _VacuumPrediction(result, raw, summary)
+
+
+def _write_vacuum_prediction(
+    output_directory: Path, prediction: _VacuumPrediction,
+) -> dict[str, object]:
+    config_path = output_directory / "instrument.yaml"
+    config_path.write_bytes(prediction.instrument_bytes)
+    arrays_path = output_directory / "vacuum-spectrum.npz"
+    result = prediction.result
+    observation = result.detector
+    np.savez_compressed(
+        arrays_path, wavelength_m=result.wavelength_m,
+        spectral_density_W_m2_sr_m=result.spectral_density_W_m2_sr_m,
+        pixel_centers_m=observation.pixel_centers_m,
+        expected_linear_counts=observation.expected_linear_counts, counts=observation.counts,
+        saturated_mask=observation.saturated_mask, bad_pixel_mask=observation.bad_pixel_mask,
+    )
+    return {
+        **prediction.summary,
+        "artifacts": {
+            path.name: {"sha256": file_sha256(path)} for path in (config_path, arrays_path)
+        },
+    }
+
+
 def run_line_catalog(
     output_directory: Path, *,
     excitation_temperature_eV: float,
@@ -143,8 +247,15 @@ def run_line_catalog(
     ar_i_manifest: Path = _DEFAULT_AR_I,
     ar_ii_manifest: Path = _DEFAULT_AR_II,
     source_root: Path = _ROOT,
+    vacuum_instrument: Path | None = None,
+    gas_temperature_K: float | None = None,
+    native_vacuum_only: bool = False,
 ) -> dict[str, object]:
-    """Write a local ledger and checksum for the supplied exports and synthetic densities."""
+    """Write a local line ledger and optionally predict a vacuum spectrum and counts."""
+    if vacuum_instrument is not None and gas_temperature_K is None:
+        raise ValueError("gas temperature is required with a vacuum instrument")
+    if vacuum_instrument is None and (gas_temperature_K is not None or native_vacuum_only):
+        raise ValueError("gas temperature and native-vacuum selection require a vacuum instrument")
     ledgers = tuple(
         _build_ledger(
             manifest, source_root.resolve(), species, density_m3=density,
@@ -155,6 +266,11 @@ def run_line_catalog(
             (ar_ii_manifest, "Ar II", ar_ii_density_m3),
         )
     )
+    prediction = None
+    if vacuum_instrument is not None and gas_temperature_K is not None:
+        prediction = _predict_vacuum(
+            ledgers, vacuum_instrument, gas_temperature_K, native_vacuum_only,
+        )
     output_directory.mkdir(parents=True, exist_ok=False)
     ledger_path = output_directory / "line-catalog.csv"
     with ledger_path.open("x", encoding="utf-8", newline="") as stream:
@@ -190,6 +306,8 @@ def run_line_catalog(
         "coverage": {ledger.species: ledger.summary for ledger in ledgers},
         "artifact": {"path": ledger_path.name, "sha256": file_sha256(ledger_path)},
     }
+    if prediction is not None:
+        summary["vacuum_prediction"] = _write_vacuum_prediction(output_directory, prediction)
     # Publish the checksum only after the ledger has been closed successfully.
     summary_path = output_directory / "line-catalog.json"
     temporary = summary_path.with_suffix(".json.tmp")
@@ -213,6 +331,12 @@ def main() -> None:
     parser.add_argument("--ar-i-manifest", type=Path, default=_DEFAULT_AR_I)
     parser.add_argument("--ar-ii-manifest", type=Path, default=_DEFAULT_AR_II)
     parser.add_argument("--source-root", type=Path, default=_ROOT)
+    parser.add_argument("--vacuum-instrument", type=Path, help="Synthetic vacuum instrument YAML")
+    parser.add_argument("--gas-temperature-k", type=float, help="Doppler gas temperature in kelvin")
+    parser.add_argument(
+        "--native-vacuum-only", action="store_true",
+        help="Predict from native vacuum rows of mixed or partial exports",
+    )
     arguments = parser.parse_args()
     try:
         summary = run_line_catalog(
@@ -222,6 +346,9 @@ def main() -> None:
             ar_ii_density_m3=arguments.ar_ii_density_m3, line_of_sight_m=arguments.line_of_sight_m,
             ar_i_manifest=arguments.ar_i_manifest, ar_ii_manifest=arguments.ar_ii_manifest,
             source_root=arguments.source_root,
+            vacuum_instrument=arguments.vacuum_instrument,
+            gas_temperature_K=arguments.gas_temperature_k,
+            native_vacuum_only=arguments.native_vacuum_only,
         )
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
