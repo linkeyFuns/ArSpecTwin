@@ -607,6 +607,14 @@ def test_forward_population_views_distinguish_emission_and_4s_absorption(tmp_pat
     assert len(absorption.level_ids) == len(absorption.values) == 2
     assert sum(absorption.values) == pytest.approx(3e16)
     assert not set(absorption.level_ids) & set(emission.level_ids)
+    assert emission.state_space_id == absorption.state_space_id == snapshot.snapshot_id
+    assert emission.model == "boltzmann_upper_column"
+    assert absorption.model == "explicit_4s_metastable_override"
+    assert sum(emission.column_populations_m2().values()) == pytest.approx(2e12)
+    assert absorption.line_of_sight_m is not None
+    assert sum(absorption.column_populations_m2().values()) == pytest.approx(
+        3e16 * absorption.line_of_sight_m
+    )
 
 
 def test_broadband_ar_ii_missing_returns_409_without_faking(

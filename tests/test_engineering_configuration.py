@@ -22,6 +22,7 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         'python -m pip install -e ".[dev,web]"',
         "python -m ruff check .",
         "python -m mypy src backend",
+        "python -m scripts.audit_package_imports --check",
         "python -m pytest tests/test_backend_*.py -q",
         'python -m pytest -m "not local_reports and not local_raw_data and not '
         'local_processed_data and not requires_pwsh and not requires_prepared_venv" '

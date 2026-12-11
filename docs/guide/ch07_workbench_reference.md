@@ -58,6 +58,62 @@ ArSpecTwin 提供单端口同源托管的离线 Web 工作台（FastAPI 后端 +
 计算基于给定工况下的有效布居和视线光谱正演。HiPIMS 峰值工况表示一个给定状态的快照。
 真实数据可继续通过「接入与运维」中的「实验数据接口」接入。
 
+## 7.5 导出 Ar I / Ar II 源表与薄谱线积分
+
+本地命令读取来源清单登记的两份 NIST ASD 导出，先核对原始字节的 SHA-256，再处理导出内的全部数据行。
+命令保留观测与 Ritz 波长，优先使用观测值，并保留每行的空气或真空介质。缺波长或跃迁字段时，
+账本记录原因，积分辐亮度留空。有足够字段的跃迁复用截断玻尔兹曼布居（truncated Boltzmann
+population），按能级差计算光子能量，输出光学薄（optically thin）线积分辐亮度。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-line-catalog --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05
+```
+
+| 本地文件 | 用途 |
+|---|---|
+| `line-catalog.csv` | 用物种、源表行号与 JSON 中的源文件哈希回查原始记录。逐线给出介质、状态、缺失字段、跃迁 ID 和线积分辐亮度，单位为 W m⁻² sr⁻¹ |
+| `line-catalog.json` | 记录来源版本、清单及原始文件哈希、分物种和介质的覆盖、合成输入及 CSV 哈希 |
+
+兼容入口默认读取早期工作台源表。原 Ar I 导出含 461 个线位，其中 428 条可计算，96 条处于原
+工作台 200–1100 nm 数值范围之外。
+空气线位范围为 320.037–1842.776 nm，真空线位范围为 80.2859–2397.306 nm。
+原 Ar II 导出含 1934 个空气线位，范围为 200.3325–1098.2383 nm，其中 296 条可计算。
+此算例提供给定激发温度和粒子密度下的线积分，展宽、传输及仪器像素计数仍通过各自的正演入口使用。
+
+使用 `--full-vacuum` 选择锁定的 NIST ASD 5.12 Ar I 和 Ar II 全真空导出。源文件留在
+`data/raw/`。换机时按清单的 `source.url` 取回字节，校验 `raw_artifact.sha256` 后保存到
+清单指定路径。若需要另一版本，使用 `--ar-i-manifest`、`--ar-ii-manifest` 选择新清单，
+并以 `--source-root` 指定本地数据根。
+[Ar I 清单](../../data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml) ·
+[Ar II 清单](../../data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml)
+
+## 7.6 预测扩展波段的真空谱与像素计数
+
+同一命令可追加 `--vacuum-instrument` 和 `--gas-temperature-k`，以显式真空仪器 YAML
+指定探测器波段、仪器线型（ILSF）和响应。模型选择中心位于仪器波段内的线，采用热多普勒
+展宽（thermal Doppler broadening）和确定性像素计数。窗口边缘保留谱翼损失，过宽而不能
+解析仪器线型的配置需拆为多个窗口。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-full-vacuum --full-vacuum --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05 --gas-temperature-k 300 --vacuum-instrument configs/simulate/synthetic_ar_vacuum_45_7000nm_v0.1.0.yaml
+```
+
+两份全真空导出已与馆藏统计对账。波段计数按真空波长比较。
+
+| 物种 | 源表行数 | 线位范围（nm） | 可计算 | < 200 nm | 200–1100 nm | > 1100 nm |
+|---|---:|---:|---:|---:|---:|---:|
+| Ar I | 461 | 80.2859–2397.306 | 428 | 6 | 332 | 90 |
+| Ar II | 2858 | 46.108–6985.274 | 307 | 10 | 296 | 1 |
+
+最后三列统计可计算线。45–7000 nm 合成算例包含全部 735 条线，4096 个像素无饱和。
+6980–6990 nm 的独立窗口复验了 6985.274 nm Ar II 线。仍可用 `--native-vacuum-only`
+运行混合介质的旧源表中的原生真空线，此模式会记录排除的空气线位。
+[NIST 氩谱线馆藏统计](https://physics.nist.gov/cgi-bin/ASD/lines_hold.pl?el=Ar)
+
+运行追加 `vacuum-spectrum.npz` 和原字节的 `instrument.yaml`。NPZ 包含本征谱密度、像素中心、
+期望线性计数、经探测器读出模型得到的计数、饱和及坏点标记。JSON 记录高斯线型的解析入窗积分、
+谱网格积分误差、仪器各阶段积分及两份新增产物的 SHA-256。配置及响应均为合成算例。
+
 ---
 
 > [← 上一章：Fisher 信息矩阵与实验设计](./ch06_fisher_and_design.md) · [返回总目录](./README.md) · [下一章：CLI 与 Python API 自动化指南 →](./ch08_cli_and_python_api.md)

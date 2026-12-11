@@ -72,9 +72,13 @@ def population_states(
                 level_ids=result.intrinsic.upper_level_ids,
                 values=tuple(map(float, result.intrinsic.upper_relative_population)),
                 selected_upper_column_density_m2=result.config.config.total_upper_column_density_m2,
+                model="m1_selected_upper_boltzmann",
+                state_space_id=result.atomic.snapshot.snapshot_id,
             ),
         )
     if isinstance(result, M2ForwardResult):
+        if result.population is not None:
+            return (result.population,)
         return (
             PopulationState(
                 species="Ar I",

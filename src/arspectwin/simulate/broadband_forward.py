@@ -153,6 +153,9 @@ class BroadbandAssumptions:
     maximum_vdw_hwhm_pm: float
     maximum_stark_hwhm_pm: float
     stark_model: str | None
+    input_electron_density_m3: float | None = None
+    line_ion_density_m3: float | None = None
+    continuum_ion_density_m3: float | None = None
 
 
 @dataclass(frozen=True)
@@ -233,15 +236,20 @@ def build_broadband_source_grid(
     gammas_m: FloatArray,
     *,
     min_ilsf_fwhm_m: float,
+    gaussian_core_samples: int = 33,
+    minimum_spacing_m: float = 1.0e-16,
+    background_ilsf_divisions: int = 6,
 ) -> FloatArray:
     """Build a strictly increasing adaptive non-uniform grid resolving narrow cores and ILSF."""
 
     span = wavelength_max_m - wavelength_min_m
-    bg_step = min(min_ilsf_fwhm_m / 6.0, 0.05e-9)
+    if minimum_spacing_m < 0.0 or background_ilsf_divisions < 1:
+        raise ValueError("grid spacing and ILSF sampling controls must be non-negative")
+    bg_step = min(min_ilsf_fwhm_m / background_ilsf_divisions, 0.05e-9)
     bg_count = int(min(max(math.ceil(span / bg_step) + 1, 4001), 30001))
     chunks: list[FloatArray] = [np.linspace(wavelength_min_m, wavelength_max_m, bg_count)]
 
-    gauss_offsets = np.linspace(-8.0, 8.0, 33, dtype=np.float64)
+    gauss_offsets = np.linspace(-8.0, 8.0, gaussian_core_samples, dtype=np.float64)
     lorentz_core = np.linspace(-8.0, 8.0, 25, dtype=np.float64)
     lorentz_wing_pos = np.array([10.0, 15.0, 24.0, 40.0, 70.0, 130.0], dtype=np.float64)
     lorentz_offsets = np.concatenate((-lorentz_wing_pos[::-1], lorentz_core, lorentz_wing_pos))
@@ -259,8 +267,10 @@ def build_broadband_source_grid(
                 chunks.append(pts)
 
     merged = np.unique(np.concatenate(chunks))
-    keep = np.concatenate(([True], np.diff(merged) > 1.0e-16))
-    result = np.asarray(merged[keep], dtype=np.float64)
+    if minimum_spacing_m > 0.0:
+        keep = np.concatenate(([True], np.diff(merged) > minimum_spacing_m))
+        merged = merged[keep]
+    result = np.asarray(merged, dtype=np.float64)
     if result[0] > wavelength_min_m:
         result = np.concatenate(([wavelength_min_m], result))
     else:
@@ -470,6 +480,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                 level_ids=ar_i_spec.upper_level_ids,
                 values=tuple(map(float, ar_i_spec.upper_relative_population)),
                 selected_upper_column_density_m2=effective_upper_col,
+                model=request.population_mode,
+                state_space_id=full_snapshot.snapshot_id,
+                line_of_sight_m=los_out,
             )
         )
 
@@ -496,6 +509,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                 level_ids=ar_ii_spec.upper_level_ids,
                 values=tuple(map(float, ar_ii_spec.upper_relative_population)),
                 selected_upper_column_density_m2=ar_ii_upper_col,
+                model=request.population_mode,
+                state_space_id=ar_ii_snapshot.snapshot_id,
+                line_of_sight_m=los_out,
             )
         )
 
@@ -516,6 +532,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
     cont_ff_rad = 0.0
     cont_fb_rad = 0.0
     cont_total_rad = 0.0
+    ion_density_for_cont: float | None = None
     if request.include_continuum and request.electron_density_m3 > 0.0:
         ion_density_for_cont = (
             ar_ii_ion_density_m3
@@ -596,6 +613,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                     quantity="number_density_m3",
                     level_ids=neutral_ids,
                     values=tuple(level_densities[level_id] for level_id in neutral_ids),
+                    model=request.self_absorption_mode,
+                    state_space_id=full_snapshot.snapshot_id,
+                    line_of_sight_m=request.line_of_sight_m,
                 )
             )
         if ar_ii_snapshot is not None:
@@ -613,6 +633,9 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
                         quantity="number_density_m3",
                         level_ids=ion_ids,
                         values=tuple(level_densities[level_id] for level_id in ion_ids),
+                        model="truncated_boltzmann",
+                        state_space_id=ar_ii_snapshot.snapshot_id,
+                        line_of_sight_m=request.line_of_sight_m,
                     )
                 )
 
@@ -691,6 +714,13 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             maximum_vdw_hwhm_pm=vdw_max_pm,
             maximum_stark_hwhm_pm=stark_max_pm,
             stark_model=stark_tag,
+            input_electron_density_m3=request.electron_density_m3,
+            line_ion_density_m3=(
+                ar_ii_ion_density_m3
+                if selected_ar_ii and request.population_mode == "boltzmann_neutral_gas"
+                else None
+            ),
+            continuum_ion_density_m3=ion_density_for_cont,
         ),
         detector=detector,
         populations=tuple(populations),

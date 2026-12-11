@@ -2251,3 +2251,160 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。沿用给定工况的有效布居和视线正演。HiPIMS 工况是峰值快照。两套短曝光由给定探测器的线性期望峰值选择，物理及仪器默认值沿用原设定。四份产物都标为模拟，实验验证标记为 false。
 5. **范围和状态**。本轮从 `codex/renew` 的 `660b20b` 推进。实测接口保留，真实放电实验尚无验收结果。远端 CI 和未过滤全量未运行。现有 Starlette/httpx 弃用提示仍出现。
 6. **接续**。日常运行通过工作台或 [放电混合谱批处理](../docs/guide/ch07_workbench_reference.md#74-批量重放-ar-放电混合谱)。如开展独立实测，再使用原 EXP-AR 接口及对应配置下的标定和观测。
+
+## 2026-12-11 V04-W0 接管和 V0.3 验收收口
+
+1. **改动**。Codex（gpt-6.2-sol）在 `codex/v04-physics-instrument-diagnostics` 从 `0427d3b` 开发。更新 CI、工程配置测试、AGENTS.md、任务表及计划。对照原规约与现行标准，保留物理审批、资料与产物边界、行尾、质量检查、PR 及独立审查，并补明禁止强推和 main 走 PR。
+2. **能力**。两个 Python 质量作业执行已有模块依赖审查，配置测试核查确切命令。状态统一使用标准中的 `DONE`，科学证据等级独立。
+3. **验证**。`gh pr checks 15` 的两个 Python 质量作业与前端成功，[主线 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48692125732) 同样成功，手动全量作业跳过。`python -m scripts.audit_package_imports --check` 通过，实测 456 模块、115 条包边。`python -m pytest -q tests/test_engineering_configuration.py` 4 通过。设回环 `NO_PROXY` 并用独占临时目录后，`tests/test_configured_integration.py tests/test_configured_web.py` 26 通过。仅针对 `capabilities_cannot_cross_namespaces` 另做四次进程级复跑，每次 2 通过、7 过滤。`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 五组精确匹配，含 58 个数组、四份 CSV 和产物校验。
+4. **科学影响**。V0.3 结果、默认值与冻结证据继续沿用。没有从 CI 推导科研等级。
+5. **范围和未验证项**。历史 WinError 10053 为回环连接中止，出现在应用状态断言之前。本轮无代理复跑未复现，无法确定触发事件与根因。旧 HTTP 400 代理问题另有历史对照。新增依赖守卫只做了本机执行，新分支无远端 CI。标定目录仅有占位文件。
+6. **接续**。依工作包计划推进 W1 与 W3。如果回环故障再现，记录失败的客户端请求阶段、对应服务端事件与代理绕过条件。
+
+## 2026-12-11 V04-W1 布居契约与宽波段收支
+
+1. **改动**。更新 `simulate/{population,forward,m2_forward,broadband_forward}.py`、布居测试及宽波段适配断言，同步架构、物理模型、项目状态和任务表。回滚限于这些文件的本片差异。
+2. **能力**。三条原生正演的布居视图带模型及原子态空间，校验能级身份、非负和有限性、分数与已声明总量。提供逐态柱密度转换。宽波段分别记录电子、线谱及连续谱的离子体密度，不将缺失态视为零。
+3. **验证**。修改前三条后端模块 30 通过。修改后 `python -m pytest -q tests/test_population_state.py tests/test_backend_broadband_ar_i.py tests/test_backend_m2_simulator.py tests/test_backend_m1_simulator.py tests/test_spectra_self_absorption.py tests/test_atomic_m1.py tests/test_atomic_cr_spectrum.py`（加独占 `--basetemp`）48 通过，1 条既有 Starlette/httpx 弃用提示。`python -m ruff check .`、`python -m mypy src backend`（456 个文件）通过。五组历史正演同一命令重放，精确匹配。
+4. **科学影响**。在 `scripts/check_forward_replay.py` 的 Ar I/II 输入上，通过 `execute_forward(BroadbandForwardInput(...))` 对比 `boltzmann_lower_levels` 与 `explicit_4s_metastable_override`。净带电物种数密度差在仅电子和 Ar II 的假设下为 −1.0e19 m⁻³。4s 总量从 1.06329479e17 变为 1.5e17 m⁻³，最大线中心光学厚度从 1.53717 到 2.24360，积分出射辐亮度由 7401.7943 到 7166.8628 W m⁻² sr⁻¹。匹配上态柱密度相对差小于 1.8e−15。现有算法与默认值继续沿用。
+5. **范围和未验证项**。该对照属于受控合成计算。完整物种、电荷闭合与真实粒子数仍需外部证据。全库、前端与新分支 CI 未运行。
+6. **接续**。复用体密度契约审查 Ar II 外部布居。W3 先用可审计合成输入串接光谱、扫描仪器与原始计数对账。
+
+## 2026-12-11 V04-W3 SR430 合成预测
+
+1. **改动**。新增 `instrument/sr430.py`、`sr430_forward.py`、预测命令及测试。实验交接记录输入及使用方法。
+2. **能力**。从传播后谱辐亮度生成 SR430 原始计数期望。合成光路、响应、暗计数、时窗和有效重复数与扫描对齐。配置、波段、来源哈希和合成评审可复验，输出兼容原计数对账。
+3. **验证**。`python -m pytest -q tests/test_sr430_prediction.py tests/test_sr430_replay.py tests/test_scan_acquisition.py tests/test_backend_experiment_interface.py tests/test_engineering_configuration.py` 46 通过，1 条既有 Starlette/httpx 提示。测试包含非零正演到原始计数、零/暗计数、曝光缩放、配置不匹配、超域、哈希和拒绝真实请求。
+4. **科学影响**。矩形通带、稳态源和线性计数泊松过程为合成模型。已有 SR430 比较契约仍输出其历史观测离散量。已知计数期望与额外噪声、死时间或标定不确定度分开处理。
+5. **范围**。真实模式缺少可用标定和审批。未接入仪器控制，当前保留 EXP-AR 既有门禁。
+6. **接续**。以 811 nm 同域标定、配置指纹与独立观测检验真实扫描。按文件撤回新生成器时，旧对账仍可使用既有预测。
+
+## 2026-12-11 V04-W4 811 nm 仪器标定准备
+
+1. **改动**。在实验交接追加标定采集计划、最小重复数建议、留出规则、清单字段与核验命令。
+2. **能力**。对灯谱、历史暗谱与后续候选暗测进行只读来源对照。设计包含波长与线型、PMT、响应、计数链及跨会话漂移。
+3. **验证**。再次调用历史 `reports/v03-sr430-811-readiness/recheck.py` 中的 `audit(Path("../spectro-acq"))`。峰位 811.132708 nm，偏移 −0.398292 nm，半高全宽 0.170210 nm。61 点累计 150,693。六项来源摘要相同，`py32/sp_worker.py` 摘要变化，所有灯谱与暗测统计段相同。后续暗测 201 点及 12 项配置匹配，不是原灯扫记录的激活暗谱。
+4. **科学影响**。本轮证据属于既有观察复算，偏差原因待区分。200–700 nm 历史暗谱不能覆盖 811 nm。
+5. **范围**。同配置真实标定和独立放电观测缺失，E4/E5 阻塞。未重新写入历史报告。
+6. **接续**。负责人确认仪器配置、拟合前验收标准、场次和留出，再以 pending 清单完成入库审查。
+
+## 2026-12-11 V04-W2 Ar II 外部布居与态对应
+
+1. **改动**。增加 `simulate/ar_ii_population.py`、本地调度脚本和输入/收支测试。记录 NIST 与 OPEN-ADAS 的候选态证据。
+2. **能力**。外部输入绑定已核对的原子快照和本地上游数据来源，显式传递一对一状态映射。部分布居与总离子密度、总氩与电荷分别验收，新入口复用薄谱和阵列仪器。
+3. **验证**。`python -m pytest -q tests/test_ar_ii_reference_assays.py tests/test_population_state.py tests/test_atomic_cr_spectrum.py` 19 通过。同一 NIST 源及合成上态输入转换为新格式，5 个数组逐字节相同，6 条线积分相等，总期望计数 77738.48793087319，合成氩核、电荷残差均 0。
+4. **科学影响**。新收支门禁用于声明为均匀且仅含中性 Ar、Ar II 和电子的输入。旧参考重放口径、源码及历史数据继续沿用。
+5. **范围**。查阅两个 OPEN-ADAS ADF04 候选及使用条款。项目参考共享上态的精细结构对应尚无足够证据，缺少受审速率包，Ar II 动力学保持阻塞。未引入原始 ADF04 文件。
+6. **接续**。有合资格数据时核对母项、J、能量和分支，审查速率适用域与电荷态耦合后再引入离子动力学。
+
+## 2026-12-11 V04-W5 EEDF 光谱正演
+
+1. **改动**。提取 M2 公共布居到谱和像素路径，M2 服务和路由新增 `eedf-spectrum`。新增解析线积分及不同分布谱形对照。
+2. **能力**。54 对正逆速率、139 过程、15 态布居通过同一 M2 光学与阵列算子输出 29 线积分、期望计数及饱和掩码。保留原布居响应。
+3. **验证**。`python -m pytest -q tests/test_backend_m2_simulator.py tests/test_eedf_reverse_rates.py tests/test_eedf_network.py tests/test_eedf_rate_bundle.py` 29 通过，1 条既有 Starlette/httpx 弃用提示。五组重放精确匹配。归一化、未覆盖尾、独立逆率积分和 Maxwellian 极限均有定向覆盖。
+4. **科学影响**。固定 `atomic_gap` 的两种三角分布的归一化线谱 L2 差为 0.0733322，固定第一种分布切换两套能隙口径的差为 8.4464e−8。四组合成的布居归一化相对误差最大 2.63e−16，残差最大 6.77e−22，64 或 86 个饱和像素如实登记。
+5. **范围**。仍为 `simulation_assumption_only`，近阈值适用性与具体非 Maxwellian 物理结论待审核。网格外概率门禁不能作为速率误差界。
+6. **接续**。用有来源的 EEDF 和受审阈值再做工况对照。两种默认正演数值计算与既有接口继续沿用。
+
+## 2026-12-11 V04-W6 数据交换
+
+1. **改动**。新增 `experiment/spectra_object.py`、导入命令、三点夹具、跨仓核对脚本和拒绝测试。
+2. **能力**。读取 `spectra-object/1` 和版本化交换剖面，核对并保留计数、处理强度、介质、曝光、时间、仪器、标定、掩码、不确定度、来源、父子身份与历史。
+3. **验证**。`python -m pytest -q tests/test_spectra_object_import.py tests/test_experimental_observation_adapter.py tests/test_experiment_intake.py tests/test_sr430_replay.py` 40 通过。`python -B -m scripts.check_spectra_exchange ../spectra-platform` 3 点、19 字段一致。上游 `b6968d6` 报扩展未登记提醒，仍通过结构校验并保留扩展。
+4. **科学影响**。坐标换成 SI，标准差换成同量方差，不重采样或重算原始计数。外部数据导入与 EXP-AR 审批分开。
+5. **范围**。使用无受限数据的合成夹具，未写采集仓或预处理仓。真实生产端仍需配置同一版本的扩展及来源字段。
+6. **接续**。将该剖面用于有权处理的同域验证资料，并按原实验合同审核。
+
+## 2026-12-11 V04-W7 综合验证与交接
+
+1. **改动**。完成 V0.4 交接报告、项目状态、架构、任务记录与使用入口，保留 Git 分支供独立审查。
+2. **能力**。汇总全栈、科学数值、历史产物和交换逐点证据。依赖审查从 456 模块/115 包边到 460 模块/121 包边，无新增包级强连通分量。
+3. **验证**。`python -m arspectwin.verify` 94 项后端通过，前端 lint/build、Ruff、mypy（460 个源码文件）通过。定向物理和工程检查 181 通过。五组、58 个数组及四份 CSV 精确匹配。使用 `validate_run_artifact` 只读检查 168 个本地完整 D6 目录，四份已登记的 DCMS/HiPIMS 产物由 `BroadbandArISimulatorService.validate` 通过。
+4. **科学影响**。历史默认正演及证据继续使用原口径。新增合成能力为相应假设下的 E1–E3 验证。
+5. **范围**。GitHub PR #15 和主线 `0427d3b` 常规 CI 通过，手动全量跳过。V0.4 本地分支没有远端 CI，未运行未过滤全库。实测标定、独立实验、Ar II 动力学与 EEDF 科学签署按任务表保留。环境策略拦截递归清理，本轮独占测试目录保留在系统临时目录和项目同级目录。
+6. **接续**。入口、适用域、科学阻塞和审核顺序见 [V0.4 交接](../docs/V04_DELIVERY.zh.md)。
+
+## 2026-12-11 Ar I / Ar II 波段扩展首轮
+
+1. **改动**。Codex 桌面，宿主未暴露实际模型 ID。以 `1018e8f` 建立 `codex/ar-full-spectrum`，
+   新增与 NIST 快照共用的源行分类、`scripts.run_ar_line_catalog`、定向测试及工作台操作指南。
+2. **能力**。本地报告 `reports/ar-full-spectrum-20261211-02/` 逐行登记 2395 个线位。Ar I
+   461 行中 428 条可计算，原波段外有 80 条空气线、16 条真空线；Ar II 1934 行中 296 条可计算。
+   全部原波段 628 个跃迁 ID 与工作台一致。CSV 的 SHA-256 为
+   `8e2dfb199e9f87c366043e78327745d8e25178d0b029aaabb80545fe462a6771`。
+3. **命令与结果**。`ruff check .` 通过；`mypy src backend scripts/run_ar_line_catalog.py`
+   通过，覆盖 461 文件；`pytest tests/test_ar_line_catalog.py tests/test_nist_parser.py tests/test_photon_energy_convention.py tests/test_backend_broadband_ar_i.py -q`
+   147 通过，1 条 Starlette 既有警告；`python -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`
+   五组精确匹配；`python docs/textbook/verify_textbook.py` 通过。
+4. **科学影响**。给定 0.9 eV 激发温度、Ar I 和 Ar II 数密度及视线长度的光学薄线积分算例。
+   复用截断玻尔兹曼归一化与能级差光子能。空气与真空逐行声明，缺跃迁概率留空。原 200–1100 nm
+   工作台、冻结数据和真实实验门禁保持原有契约。
+5. **已知问题与未运行项**。NIST 两个官方域名的导出端点均返回 HTTP 403，本轮 Ar II 仍只有原波段。
+   未建立两种物种的全真空导出覆盖结论，未验收扩展仪器配置、标定与真实观测；未运行全库 pytest。
+6. **接续计划**。用两份独立、可核验的全真空 ASD 导出重跑逐线摘要，分开核对短波和长波的覆盖与
+   无概率跃迁，再按探测器及光学系统的有效波段接入展宽和响应。可撤销本轮提交回滚，原始数据及本地
+   计算报告保留在版本库之外。
+
+## 2026-12-11 Ar 全谱线真空谱与像素预测
+
+1. **改动**。Codex 桌面，宿主未暴露实际模型 ID。基于 `99180b3`，增加真空谱正演、薄谱批处理的
+   真空配置输入、带源谱和像素数组的 NPZ 导出，以及双物种与错误介质测试。
+2. **能力**。使用合成真空仪器，80–110 nm 的 6 条 Ar I 线生成 160 像素，2025–2405 nm 的 10 条
+   Ar I 线生成 800 像素。短曝光均无饱和，峰值期望线性计数分别为 800.845 和 16631.698。
+   真空窗口的源积分相对解析高斯误差分别为 1.51e-9 和 7.98e-6。产物在
+   `reports/ar-full-spectrum-20261211-vacuum-short/{vuv,ir}-verified/`，源表、仪器和数组哈希核验通过。
+3. **命令与结果**。`ruff check .` 通过；`mypy src backend scripts/run_ar_line_catalog.py`
+   通过，462 文件；`pytest tests/test_ar_line_catalog.py tests/test_nist_parser.py tests/test_photon_energy_convention.py tests/test_backend_broadband_ar_i.py -q`
+   150 通过，1 条既有 Starlette 警告；五组正演精确匹配；教材检查通过。
+4. **科学影响**。复用热多普勒线型、谱坐标和仪器响应算子。仅新真空入口提高线心采样密度，并对照
+   解析入窗积分。指定范围内按线中心选线，不外推响应，窗口外谱翼保留截断损失。
+   本机两次短曝光使用 1e-8 s、0.01 s，属于数值算例。原工作台空气正演默认网格未变。
+5. **已知问题与未运行项**。NIST 馆藏统计中 Ar I 461 行、428 行有跃迁概率，Ar II 2858 行、307 行
+   有跃迁概率。本机 Ar II 仅 1934 行，按总数相差 924 行。修正真空及概率列查询参数后，官方导出
+   仍返回 HTTP 403。Ar II 的真空紫外和红外数值验证仅有合成用例，未获得扩展源表或真实标定。
+   未运行全库 pytest。
+6. **接续计划**。取得两份可溯源的全真空导出，核验两端各自的线位和跃迁概率覆盖，再按设备有效响应
+   复验整条链。旧提交和本地计算产物独立保留，新功能可撤销本轮提交回滚。
+
+## 2026-12-11 Ar I / Ar II 全真空源表与扩展波段收口
+
+1. **改动**。Codex 桌面，宿主未暴露实际模型 ID。以 `cd9a3f0` 为本轮基线，新增两份锁定清单、
+   `--full-vacuum`、按真空波段的覆盖统计、45–7000 nm 合成模板与本地全谱验收测试。
+2. **能力**。Windows 原生 `curl.exe` 从官方 NIST ASD 取回两份无波段限制的原始 TSV。
+   核对馆藏总数及跃迁概率后，Ar I 为 461 行／428 条可计算，Ar II 为 2858 行／307 条可计算。
+   45–7000 nm 全谱包含全部 735 条可计算线，计数数组长 4096，饱和 0，源谱积分相对解析误差
+   1.67e-8。资产在 `reports/ar-full-spectrum-20261211-official/`。额外设窗在
+   `reports/ar-full-spectrum-20261211-endpoints/`，45–200 nm 预测 6 条 Ar I 和 10 条 Ar II 线，
+   6980–6990 nm 窗口预测 6985.274 nm Ar II 线，像素峰 6985.275 nm。
+3. **命令与结果**。`scripts.run_ar_line_catalog --full-vacuum` 实跑，参数见工作台参考 §7.6；
+   `ruff check .` 通过；`mypy src backend scripts/run_ar_line_catalog.py` 通过，462 文件；
+   `pytest tests/test_ar_line_catalog.py tests/test_nist_parser.py tests/test_photon_energy_convention.py tests/test_backend_broadband_ar_i.py -q`
+   151 通过、1 条既有 Starlette 警告；五组历史正演精确匹配；教材校验通过。全谱在
+   `reports/ar-full-spectrum-20261211-official-replay/` 独立重跑，四份产物字节一致。
+4. **科学影响**。短波与长波合计增加原数值区间外 107 条可计算线；其余 2584 行保留线位，
+   不推测缺失的跃迁概率。输出为截断布居下的光学薄合成算例，模板响应及曝光只是计算设定。
+5. **已知问题与未运行项**。目标设备跨波段光路、效率及实测计数待在独立实验流程验证。未运行全库
+   pytest。原始 TSV 和计算目录留在本地；仓库只登记来源清单、代码、测试、合成模板及说明。
+6. **接续计划**。软件侧可用当前命令复算两种电荷态全谱，后续需要具体设备时用同介质、已定标
+   响应开展实验验收。撤销本轮提交可回退命令及清单，原始文件及本地报告独立保留。
+
+## 2026-12-11 PR #16 独立审查 Required 修复
+
+1. **改动**。以 PR #16 的 `d9bf688` 为基线，修复窄线源网格、真空线积分误差门槛、交换谱对象
+   `semantic_tags` 保留，以及 NIST 全不完整跃迁账本输出。共享网格生成器保留原有默认去重和背景步长，
+   新真空/M2 入口显式启用精细线芯与背景采样。
+2. **能力**。EEDF 2001 点请求和 1 pm 线宽可解析至仪器像素；响应同时返回请求点数与实际解析网格点数。
+   VUV 超窄线积分误差超过 0.1% 时明确拒绝，不生成误导性像素结果。只有线位、无完整跃迁的源表仍导出
+   零计算线与缺失字段覆盖。导入输出保留合成测试标签。
+3. **命令与结果**。定向 `pytest`（NIST、交换导入、Ar 全谱目录、宽波段后端、M2 后端）160 项通过，
+   1 条既有 Starlette 弃用警告；Ruff 通过；mypy 462 个源文件通过；教材校验 23 篇核心文档、18 个实验，
+   0 断链、0 缺锚。新增 46.1234567 nm、0.03 K 窄线回归通过。全库 pytest 未运行。
+4. **科学影响**。修复网格无法解析线宽时仍返回结果的数值失真；仪器/物理公式未改。仅新增真空与 M2
+   入口请求的自适应网格加密；共享生成器默认采样保持不变。合成谱和合成设备响应不构成实验验收。
+5. **已知问题与未运行项**。新 SHA GitHub CI 已通过（Python 3.12/3.13、前端；full 按工作流条件跳过）；
+   独立审查已完成（Critical 0、Required 0、
+   Suggestion 1：建议后续量化粗细网格预测收敛）。未运行全库 pytest。设备跨波段实测标定、人工科学审批
+   及许可证门禁仍独立适用。
+6. **接续计划**。代码修复 `f0baf8d` 与审查记录 `e74f3bc` 已推送到 `codex/ar-full-spectrum`，PR #16
+   已更新完整审查命令、结果和限制。执行已授权合并至 `main` 后删除任务分支。回滚仅需撤销修复提交，保留原始 TSV
+   和本地报告。

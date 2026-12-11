@@ -13,6 +13,8 @@ from backend.m1_simulator import (
 from backend.m2_eedf_rates import M2EEDFCRRequest, M2EEDFRateRequest
 from backend.m2_simulator import (
     M2EEDFCRResponse,
+    M2EEDFOpticalRequest,
+    M2EEDFOpticalResponse,
     M2EEDFRateResponse,
     M2SimulationRunRequest,
     M2SimulationRunResponse,
@@ -52,6 +54,16 @@ def eedf_rates(request: M2EEDFRateRequest) -> M2EEDFRateResponse:
 def eedf_cr(request: M2EEDFCRRequest) -> M2EEDFCRResponse:
     try:
         return service.solve_eedf_cr(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/eedf-spectrum", response_model=M2EEDFOpticalResponse)
+def eedf_spectrum(request: M2EEDFOpticalRequest) -> M2EEDFOpticalResponse:
+    try:
+        return service.simulate_eedf_spectrum(request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:

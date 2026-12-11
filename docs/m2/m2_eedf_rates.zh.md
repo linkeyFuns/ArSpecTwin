@@ -28,3 +28,39 @@ Invoke-RestMethod -Method Post `
 ## 逆过程与模型边界
 
 响应为条件模拟，`reverse_rate_status=not_computed`。核对本机 M2 入口所用的 Puech/NGFSRDW 映射及温度节点装配后，当前的 54 条记录可供前向诊断。完整温度节点的逆系数由 `maxwellian_deexcitation_coefficient` 从对应前向系数和给定温度生成，经配对校验再装配。广义分布的后续求解需要既可追溯又与正向通道、能量阈值及统计权重相容的逆数据或经审阅的逆截面推导，以及能显式接受正逆系数的网络装配与回归验收。当前诊断仍使用现有原子/截面来源，实验状态不受诊断输入改变。
+
+## V0.4 从 EEDF 到本征谱与阵列计数
+
+`POST /api/m2/simulator/eedf-cr` 返回两种能隙口径下可分别求解的 54 对显式正逆速率和
+15 态稳态布居。`POST /api/m2/simulator/eedf-spectrum` 接受相同速率输入和可选
+`instrument_preset`、`instrument_overrides`、光程、线宽和网格点数。输出包含相同
+CR 响应、有效仪器配置、29 条谱线积分、像素波长、线性期望计数及饱和掩码。
+两条 M2 路径共用 `calculate_m2_population_spectrum`。光子能量约定与历史 M2 相同。
+饱和掩码表示像素超出模型线性观测范围，线性期望仍可记录用于诊断。
+
+```powershell
+$body = @{
+    energy_eV = @(0.0, 20.0, 40.0)
+    probability_per_eV = @(0.0, 0.05, 0.0)
+    omitted_probability = 0.0
+    description = 'Synthetic triangle'
+    energy_gap_convention = 'atomic_gap'
+    electron_density_m3 = 1e16
+    neutral_argon_density_m3 = 1e21
+    beta_1s4 = 0.01
+    beta_1s2 = 0.1
+} | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/m2/simulator/eedf-spectrum' -ContentType 'application/json' -Body $body
+```
+
+逆率检查独立对照三类通道的能量积分及 Maxwellian 极限。能级差 `atomic_gap` 和表列阈值
+`nominal_threshold` 分别用于 Klein–Rosseland 映射。两者有偏差时，低能截面边界可能产生
+空段或近零能的反比项。零起始插值、表页覆盖范围、低能适用性及统计权重属于模型约定。
+能量网格外的概率仍按现有门禁检查。概率尾覆盖与速率误差界分开记录。
+
+在相同密度、逃逸因子和默认仪器上比较 0–40 eV 与 0–20 eV 两个合成三角分布。
+固定 `atomic_gap` 时，29 线归一化向量的 L2 距离为 0.0733322。固定 0–40 eV 分布切换
+两种能隙口径时，距离为 8.4464e−8。四组布居归一化相对误差最大 2.63e−16，
+稳态相对残差最大 6.77e−22。在此模拟输入和默认曝光下，饱和像素为 64 或 86 个。
+这些数值属于所列参数的 E3 合成对照。近阈值数据库适用性及非 Maxwellian 实验物理模型
+仍为 `unreviewed`、`simulation_assumption_only`。
