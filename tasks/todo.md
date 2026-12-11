@@ -2365,3 +2365,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    未运行全库 pytest。
 6. **接续计划**。取得两份可溯源的全真空导出，核验两端各自的线位和跃迁概率覆盖，再按设备有效响应
    复验整条链。旧提交和本地计算产物独立保留，新功能可撤销本轮提交回滚。
+
+## 2026-12-11 Ar I / Ar II 全真空源表与扩展波段收口
+
+1. **改动**。Codex 桌面，宿主未暴露实际模型 ID。以 `cd9a3f0` 为本轮基线，新增两份锁定清单、
+   `--full-vacuum`、按真空波段的覆盖统计、45–7000 nm 合成模板与本地全谱验收测试。
+2. **能力**。Windows 原生 `curl.exe` 从官方 NIST ASD 取回两份无波段限制的原始 TSV。
+   核对馆藏总数及跃迁概率后，Ar I 为 461 行／428 条可计算，Ar II 为 2858 行／307 条可计算。
+   45–7000 nm 全谱包含全部 735 条可计算线，计数数组长 4096，饱和 0，源谱积分相对解析误差
+   1.67e-8。资产在 `reports/ar-full-spectrum-20261211-official/`。额外设窗在
+   `reports/ar-full-spectrum-20261211-endpoints/`，45–200 nm 预测 6 条 Ar I 和 10 条 Ar II 线，
+   6980–6990 nm 窗口预测 6985.274 nm Ar II 线，像素峰 6985.275 nm。
+3. **命令与结果**。`scripts.run_ar_line_catalog --full-vacuum` 实跑，参数见工作台参考 §7.6；
+   `ruff check .` 通过；`mypy src backend scripts/run_ar_line_catalog.py` 通过，462 文件；
+   `pytest tests/test_ar_line_catalog.py tests/test_nist_parser.py tests/test_photon_energy_convention.py tests/test_backend_broadband_ar_i.py -q`
+   151 通过、1 条既有 Starlette 警告；五组历史正演精确匹配；教材校验通过。全谱在
+   `reports/ar-full-spectrum-20261211-official-replay/` 独立重跑，四份产物字节一致。
+4. **科学影响**。短波与长波合计增加原数值区间外 107 条可计算线；其余 2584 行保留线位，
+   不推测缺失的跃迁概率。输出为截断布居下的光学薄合成算例，模板响应及曝光只是计算设定。
+5. **已知问题与未运行项**。目标设备跨波段光路、效率及实测计数待在独立实验流程验证。未运行全库
+   pytest。原始 TSV 和计算目录留在本地；仓库只登记来源清单、代码、测试、合成模板及说明。
+6. **接续计划**。软件侧可用当前命令复算两种电荷态全谱，后续需要具体设备时用同介质、已定标
+   响应开展实验验收。撤销本轮提交可回退命令及清单，原始文件及本地报告独立保留。

@@ -1,0 +1,23 @@
+schema_version: "1.0.0"
+model_id: synthetic-ar-vacuum-45-7000nm-v0.1.0
+simulation_assumption_only: true
+assumption_notes:
+  - Flat response over a mathematical coverage window, with no claim about a physical detector.
+  - The exposure is a numerical setting for the supplied Ar I and Ar II example.
+wavelength_medium: vacuum
+wavelength_min_nm: 45.0
+wavelength_max_nm: 7000.0
+pixel_count: 4096
+ilsf_wavelength_nm: [45.0, 7000.0]
+ilsf_fwhm_nm: [2.0, 2.0]
+ilsf_lorentz_fraction: [0.0, 0.0]
+response_wavelength_nm: [45.0, 7000.0]
+relative_response: [1.0, 1.0]
+exposure_s: 1.0e-7
+conversion_counts_m2_sr_per_joule: 1.0e8
+dark_rate_counts_s: 0.1
+read_noise_std_counts: 3.0
+full_well_counts: 65535.0
+adc_bits: 16
+nonlinearity_curvature: 0.0
+curve_out_of_bounds_policy: error

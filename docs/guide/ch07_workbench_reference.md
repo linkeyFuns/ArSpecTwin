@@ -74,17 +74,18 @@ population），按能级差计算光子能量，输出光学薄（optically thi
 | `line-catalog.csv` | 用物种、源表行号与 JSON 中的源文件哈希回查原始记录。逐线给出介质、状态、缺失字段、跃迁 ID 和线积分辐亮度，单位为 W m⁻² sr⁻¹ |
 | `line-catalog.json` | 记录来源版本、清单及原始文件哈希、分物种和介质的覆盖、合成输入及 CSV 哈希 |
 
-现有 Ar I 导出含 461 个线位，其中 428 条可计算，96 条处于原工作台 200–1100 nm 数值范围之外。
+兼容入口默认读取早期工作台源表。原 Ar I 导出含 461 个线位，其中 428 条可计算，96 条处于原
+工作台 200–1100 nm 数值范围之外。
 空气线位范围为 320.037–1842.776 nm，真空线位范围为 80.2859–2397.306 nm。
-现有 Ar II 导出含 1934 个空气线位，范围为 200.3325–1098.2383 nm，其中 296 条可计算。
+原 Ar II 导出含 1934 个空气线位，范围为 200.3325–1098.2383 nm，其中 296 条可计算。
 此算例提供给定激发温度和粒子密度下的线积分，展宽、传输及仪器像素计数仍通过各自的正演入口使用。
 
-扩展时在 NIST ASD 中分别查询 Ar I、Ar II。选择全部线、真空波长、nm、制表符分隔输出，
-同时选中观测及 Ritz 波长、Einstein A 系数、能级能量（eV）、组态、项值、J、统计权重及参考来源。
-将新导出留在本地，参照仓库数据清单登记 `source` 与 `raw_artifact`、查询条件及实际 SHA-256。
-通过 `--ar-i-manifest`、`--ar-ii-manifest` 传入相应新清单；`--source-root` 指定清单中
-`raw_artifact.path` 的本地相对路径根。全真空导出可在同一坐标下检查两端覆盖。
-[NIST ASD 谱线导出表单](https://physics.nist.gov/PhysRefData/ASD/lines_form.html)
+使用 `--full-vacuum` 选择锁定的 NIST ASD 5.12 Ar I 和 Ar II 全真空导出。源文件留在
+`data/raw/`。换机时按清单的 `source.url` 取回字节，校验 `raw_artifact.sha256` 后保存到
+清单指定路径。若需要另一版本，使用 `--ar-i-manifest`、`--ar-ii-manifest` 选择新清单，
+并以 `--source-root` 指定本地数据根。
+[Ar I 清单](../../data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml) ·
+[Ar II 清单](../../data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml)
 
 ## 7.6 预测扩展波段的真空谱与像素计数
 
@@ -94,12 +95,19 @@ population），按能级差计算光子能量，输出光学薄（optically thi
 解析仪器线型的配置需拆为多个窗口。
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-vacuum-demo --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05 --gas-temperature-k 300 --vacuum-instrument reports/ar-full-spectrum-20261211-vacuum-short/vuv.yaml --native-vacuum-only
+.\.venv\Scripts\python.exe -m scripts.run_ar_line_catalog reports/ar-full-vacuum --full-vacuum --excitation-temperature-ev 0.9 --neutral-argon-density-m3 1e20 --ar-ii-density-m3 1e17 --line-of-sight-m 0.05 --gas-temperature-k 300 --vacuum-instrument configs/simulate/synthetic_ar_vacuum_45_7000nm_v0.1.0.yaml
 ```
 
-预测默认要求两份真空介质的源表。使用当前混合介质导出时，上例的 `--native-vacuum-only`
-只选取源表原生真空行，并按物种记录排除的空气行。当前 Ar II 导出在该路径中无可选真空线。
-完整验收还要对照馆藏统计，Ar I 共 461 行、428 行有跃迁概率，Ar II 共 2858 行、307 行有跃迁概率。
+两份全真空导出已与馆藏统计对账。波段计数按真空波长比较。
+
+| 物种 | 源表行数 | 线位范围（nm） | 可计算 | < 200 nm | 200–1100 nm | > 1100 nm |
+|---|---:|---:|---:|---:|---:|---:|
+| Ar I | 461 | 80.2859–2397.306 | 428 | 6 | 332 | 90 |
+| Ar II | 2858 | 46.108–6985.274 | 307 | 10 | 296 | 1 |
+
+最后三列统计可计算线。45–7000 nm 合成算例包含全部 735 条线，4096 个像素无饱和。
+6980–6990 nm 的独立窗口复验了 6985.274 nm Ar II 线。仍可用 `--native-vacuum-only`
+运行混合介质的旧源表中的原生真空线，此模式会记录排除的空气线位。
 [NIST 氩谱线馆藏统计](https://physics.nist.gov/cgi-bin/ASD/lines_hold.pl?el=Ar)
 
 运行追加 `vacuum-spectrum.npz` 和原字节的 `instrument.yaml`。NPZ 包含本征谱密度、像素中心、

@@ -31,6 +31,8 @@ _ROOT = Path(__file__).resolve().parents[1]
 _MANIFESTS = _ROOT / "data" / "manifests"
 _DEFAULT_AR_I = _MANIFESTS / "ar_i_4p4s_650_950_v0.1.0.yaml"
 _DEFAULT_AR_II = _MANIFESTS / "ar_ii_broadband_200_1100_v0.1.0.yaml"
+_FULL_VACUUM_AR_I = _MANIFESTS / "ar_i_nist_asd_5.12_full_vacuum_20261211.yaml"
+_FULL_VACUUM_AR_II = _MANIFESTS / "ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml"
 _COLUMNS = (
     "species", "source_row", "wavelength_medium", "wavelength_nm", "wavelength_kind",
     "observed_wavelength_nm", "ritz_wavelength_nm", "observed_uncertainty_nm",
@@ -81,6 +83,26 @@ def _compute_radiances(
     if any(not math.isfinite(radiance) for radiance in radiances.values()):
         raise ValueError(f"non-finite integrated line radiance for {species}")
     return radiances
+
+
+def _vacuum_band_counts(
+    coverage: tuple[NistAsdCoverageRow, ...],
+) -> dict[str, dict[str, int]]:
+    counts = {
+        label: {"position_rows": 0, "calculated_lines": 0}
+        for label in ("below_200_nm", "200_to_1100_nm", "above_1100_nm")
+    }
+    for row in coverage:
+        if row.position is None or row.wavelength_medium is not WavelengthMedium.VACUUM:
+            continue
+        label = "200_to_1100_nm"
+        if row.position.wavelength_nm < 200.0:
+            label = "below_200_nm"
+        elif row.position.wavelength_nm > 1100.0:
+            label = "above_1100_nm"
+        counts[label]["position_rows"] += 1
+        counts[label]["calculated_lines"] += int(row.transition_id is not None)
+    return counts
 
 
 def _build_ledger(
@@ -135,6 +157,9 @@ def _build_ledger(
         "manifest_source_url": source.get("url"),
         "rights_status": source.get("rights_status"),
         "data_rows": len(coverage),
+        "rows_with_tabulated_probability_and_position": sum(
+            row.position is not None and row.position.einstein_a_s is not None for row in coverage
+        ),
         "calculated_lines": len(radiances),
         "missing_wavelength_rows": sum(row.position is None for row in coverage),
         "incomplete_transition_rows": sum(
@@ -144,6 +169,9 @@ def _build_ledger(
             field for row in coverage for field in row.missing_fields
         )),
         "by_wavelength_medium": by_medium,
+        "by_vacuum_band": (
+            _vacuum_band_counts(coverage) if WavelengthMedium.VACUUM.value in by_medium else {}
+        ),
     }
     return _SpeciesLedger(species, coverage, radiances, summary)
 
@@ -328,8 +356,12 @@ def main() -> None:
     parser.add_argument("--neutral-argon-density-m3", type=float, required=True)
     parser.add_argument("--ar-ii-density-m3", type=float, required=True)
     parser.add_argument("--line-of-sight-m", type=float, required=True)
-    parser.add_argument("--ar-i-manifest", type=Path, default=_DEFAULT_AR_I)
-    parser.add_argument("--ar-ii-manifest", type=Path, default=_DEFAULT_AR_II)
+    parser.add_argument("--ar-i-manifest", type=Path)
+    parser.add_argument("--ar-ii-manifest", type=Path)
+    parser.add_argument(
+        "--full-vacuum", action="store_true",
+        help="Use the pinned, unbounded vacuum exports for both charge states",
+    )
     parser.add_argument("--source-root", type=Path, default=_ROOT)
     parser.add_argument("--vacuum-instrument", type=Path, help="Synthetic vacuum instrument YAML")
     parser.add_argument("--gas-temperature-k", type=float, help="Doppler gas temperature in kelvin")
@@ -338,13 +370,20 @@ def main() -> None:
         help="Predict from native vacuum rows of mixed or partial exports",
     )
     arguments = parser.parse_args()
+    if arguments.full_vacuum and (arguments.ar_i_manifest or arguments.ar_ii_manifest):
+        parser.error("--full-vacuum selects both manifests and cannot be combined with custom ones")
+    default_ar_i, default_ar_ii = (
+        (_FULL_VACUUM_AR_I, _FULL_VACUUM_AR_II) if arguments.full_vacuum
+        else (_DEFAULT_AR_I, _DEFAULT_AR_II)
+    )
     try:
         summary = run_line_catalog(
             arguments.output_directory,
             excitation_temperature_eV=arguments.excitation_temperature_ev,
             neutral_argon_density_m3=arguments.neutral_argon_density_m3,
             ar_ii_density_m3=arguments.ar_ii_density_m3, line_of_sight_m=arguments.line_of_sight_m,
-            ar_i_manifest=arguments.ar_i_manifest, ar_ii_manifest=arguments.ar_ii_manifest,
+            ar_i_manifest=arguments.ar_i_manifest or default_ar_i,
+            ar_ii_manifest=arguments.ar_ii_manifest or default_ar_ii,
             source_root=arguments.source_root,
             vacuum_instrument=arguments.vacuum_instrument,
             gas_temperature_K=arguments.gas_temperature_k,

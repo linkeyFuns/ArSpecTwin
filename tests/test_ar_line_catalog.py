@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import csv
+import json
 import math
+import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -26,6 +29,7 @@ _TSV = _HEADER + _AIR_ROW + _HEADER.replace("_air", "_vac") + (
     _VACUUM_ROW + _INCOMPLETE_ROW + _NO_WAVELENGTH_ROW
 )
 _DATE = date(2026, 12, 11)
+_REPO = Path(__file__).resolve().parents[1]
 
 
 def _write_source(tmp_path: Path, species: str, tsv: str = _TSV) -> tuple[Path, Path]:
@@ -142,6 +146,11 @@ def test_vacuum_export_predicts_mixed_counts_outside_old_band(tmp_path: Path) ->
     assert prediction["source_policy"] == "vacuum_only_exports"
     assert prediction["by_species"]["Ar I"]["selected_lines"] == 1
     assert prediction["by_species"]["Ar II"]["selected_lines"] == 1
+    coverage = summary["coverage"]
+    assert isinstance(coverage, dict)
+    assert coverage["Ar I"]["by_vacuum_band"]["above_1100_nm"] == {
+        "position_rows": 2, "calculated_lines": 1,
+    }
     radiance = sum(
         species["selected_line_radiance_W_m2_sr"] for species in prediction["by_species"].values()
     )
@@ -183,3 +192,65 @@ def test_vacuum_export_rejects_mismatched_media(
             vacuum_instrument=model, gas_temperature_K=300.0,
         )
     assert not output.exists()
+
+
+@pytest.mark.local_raw_data
+def test_full_vacuum_cli_matches_asd_holdings_and_predicts_all_available_lines(
+    tmp_path: Path,
+) -> None:
+    required = tuple(_REPO / "data" / "raw" / f"nist_asd_{ion}_vacuum_20261211.tsv"
+                     for ion in ("ArI", "ArII"))
+    if not all(path.is_file() for path in required):
+        pytest.skip("the pinned full-vacuum ASD exports are local data")
+    output = tmp_path / "full-vacuum"
+    subprocess.run(
+        [
+            sys.executable, "-m", "scripts.run_ar_line_catalog", str(output), "--full-vacuum",
+            "--excitation-temperature-ev", "0.9", "--gas-temperature-k", "300",
+            "--neutral-argon-density-m3", "1e20", "--ar-ii-density-m3", "1e17",
+            "--line-of-sight-m", "0.05", "--vacuum-instrument",
+            "configs/simulate/synthetic_ar_vacuum_45_7000nm_v0.1.0.yaml",
+        ],
+        cwd=_REPO, check=True, capture_output=True, text=True, timeout=120,
+    )
+    summary = json.loads((output / "line-catalog.json").read_text(encoding="utf-8"))
+    prediction = summary["vacuum_prediction"]
+    assert prediction["source_policy"] == "vacuum_only_exports"
+    for species, rows, complete, low, high in (
+        ("Ar I", 461, 428, 6, 90),
+        ("Ar II", 2858, 307, 10, 1),
+    ):
+        result = summary["coverage"][species]
+        assert result["data_rows"] == rows
+        assert result["missing_wavelength_rows"] == 0
+        assert result["rows_with_tabulated_probability_and_position"] == complete
+        assert result["calculated_lines"] == complete
+        assert result["by_vacuum_band"]["below_200_nm"]["calculated_lines"] == low
+        assert result["by_vacuum_band"]["above_1100_nm"]["calculated_lines"] == high
+        assert prediction["by_species"][species]["selected_lines"] == complete
+    artifact = output / summary["artifact"]["path"]
+    assert file_sha256(artifact) == summary["artifact"]["sha256"]
+    with artifact.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 3319
+    assert len({(row["species"], row["source_row"]) for row in rows}) == len(rows)
+    assert {row["wavelength_medium"] for row in rows} == {"vacuum"}
+    assert all(
+        bool(row["integrated_line_radiance_W_m2_sr"]) == (row["status"] == "calculated")
+        for row in rows
+    )
+    calculated = [row for row in rows if row["status"] == "calculated"]
+    ids = {row["transition_id"] for row in calculated}
+    assert len(ids) == len(calculated) == 735
+    ir_line = max(calculated, key=lambda row: float(row["wavelength_nm"]))
+    assert ir_line["species"] == "Ar II"
+    assert float(ir_line["wavelength_nm"]) == 6985.274
+    assert float(ir_line["integrated_line_radiance_W_m2_sr"]) > 0
+    assert prediction["source_quadrature_relative_error"] < 2e-4
+    npz = output / "vacuum-spectrum.npz"
+    assert file_sha256(npz) == prediction["artifacts"][npz.name]["sha256"]
+    with np.load(npz) as arrays:
+        counts = arrays["expected_linear_counts"]
+        assert counts.shape == (4096,)
+        assert not arrays["saturated_mask"].any()
+        assert counts.sum() == pytest.approx(prediction["throughput"]["expected_total_counts_sum"])

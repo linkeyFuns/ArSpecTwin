@@ -1,0 +1,25 @@
+schema_version: "1.0.0"
+manifest_id: ar-i-nist-asd-5.12-full-vacuum-20261211
+review_status: machine_parsed_pending_human_review
+source:
+  name: NIST Atomic Spectra Database
+  database_version: "5.12"
+  species: Ar I
+  access_date: 2026-12-11
+  url: "https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=Ar+I&output_type=0&low_w=&upp_w=&unit=1&de=0&format=3&line_out=0&en_unit=1&output=0&bibrefs=1&show_obs_wl=1&show_calc_wl=1&unc_out=1&order_out=0&show_av=3&A_out=0&intens_out=on&conf_out=on&term_out=on&enrg_out=on&J_out=on&g_out=on&allowed_out=1&forbid_out=1&submit=Retrieve+Data"
+  holdings_url: https://physics.nist.gov/cgi-bin/ASD/lines_hold.pl?el=Ar
+  rights_status: review_required_before_redistribution_or_commercial_use
+raw_artifact:
+  path: data/raw/nist_asd_ArI_vacuum_20261211.tsv
+  sha256: 674aa396435a4c03ce8964c6fb97bf01bb0c526b06a895934eca7bdb4995ee93
+  tracked_in_release: false
+query_scope:
+  wavelength_medium: vacuum
+  wavelength_unit: nm
+  wavelength_range_nm: null
+  energy_unit: eV
+  line_selection: all_listed_lines
+counts:
+  source_rows: 461
+  rows_with_transition_probability: 428
+  complete_transitions: 428
