@@ -210,6 +210,7 @@ class BroadbandDischargePreset(BaseModel):
     preset_id: str
     label: str
     description: str
+    requires_ar_ii: bool = False
     assumptions: BroadbandDefaultAssumptions
 
 
@@ -220,6 +221,7 @@ def default_discharge_presets(*, ar_ii_available: bool) -> list[BroadbandDischar
         BroadbandDischargePreset(
             preset_id="dcms_typical",
             label="DCMS 直流磁控溅射（典型 0.55 Pa）",
+            requires_ar_ii=True,
             description=(
                 "典型直流磁控溅射参数：p≈0.55 Pa，n_e=5×10¹⁶ m⁻³，开启 A1 物理展宽、"
                 "A2 4s 亚稳态自吸收（n_4s=5×10¹⁶ m⁻³）与 A3 弱 Ar II + 连续谱。"
@@ -246,6 +248,7 @@ def default_discharge_presets(*, ar_ii_available: bool) -> list[BroadbandDischar
         BroadbandDischargePreset(
             preset_id="hipims_peak",
             label="HiPIMS 高功率脉冲峰值（强电离）",
+            requires_ar_ii=True,
             description=(
                 "高功率脉冲磁控溅射峰值工况：含气体稀疏化（T_g=700 K）、高电子密度 "
                 "n_e=1.5×10¹⁹ m⁻³（显著斯塔克展宽与连续谱）、强 4s 自吸收与 10% Ar⁺ 离子线。"

@@ -47,7 +47,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
     key: 'core',
     label: '合成与分析',
     tabs: [
-      { key: 'broadband', label: 'Ar I 全光谱模拟' },
+      { key: 'broadband', label: 'Ar 放电光谱模拟' },
       { key: 'm1sim', label: 'M1 公开库模拟' },
       { key: 'm2sim', label: 'M2 CR 公开库模拟' },
       { key: 'm1recovsim', label: '模拟反演与可辨识性' },

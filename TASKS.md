@@ -1,6 +1,6 @@
 # 当前任务
 
-V0.3 架构改动已固化为本地基线。[Ar II 谱线项目](docs/AR_II_PROJECT.zh.md) 已启动，单仪器实测重放待配套实验输入。验收条件见 [计划](tasks/plan.md)，执行记录见 [逐轮记录](tasks/todo.md)，接管实测见 [基线](docs/V03_BASELINE.zh.md)。
+V0.3 架构改动已固化为本地基线。Ar 放电混合谱的两套合成工况已交付，[使用说明](docs/guide/ch07_workbench_reference.md#74-批量重放-ar-放电混合谱)见工作台指南。[Ar II 谱线项目](docs/AR_II_PROJECT.zh.md) 的单仪器实测重放待配套实验输入。验收条件见 [计划](tasks/plan.md)，执行记录见 [逐轮记录](tasks/todo.md)，接管实测见 [基线](docs/V03_BASELINE.zh.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
 
 | 编号 | 工作包 | 状态 | 验收依据 |
@@ -20,6 +20,7 @@ V0.3 架构改动已固化为本地基线。[Ar II 谱线项目](docs/AR_II_PROJ
 | EXP-AR-SR430-A | 扫描数据来源核查 | VERIFIED | 811.531 nm 灯谱计数与峰位已重算，波长表匹配，历史暗谱止于 700 nm |
 | EXP-AR-SR430-B | 扫描导入与逐点原始计数对账 | VERIFIED | 三份实采 CSV 共 183 点通过导入；来源校验与残差方向通过合成闭环 |
 | EXP-AR-SR430 | 首个扫描型仪器离线重放 | BLOCKED | 待同域标定、匹配暗测、独立观测及据此生成的计数预测 |
+| AR-DISCHARGE | Ar I 和 Ar II 放电正演 | DONE | DCMS 与 HiPIMS 峰值各生成 628 条线，两份短曝光运行独立复验且无饱和，实验接口通过 HTTP 核对 |
 | ARII-SRC | Ar II 源表与谱坐标基线 | VERIFIED | NIST ASD 本地导出哈希匹配，80 个能级、296 条跃迁通过逐线能量核对 |
 | ARII-REF | Ar II 同上能级薄谱参考 | VERIFIED | `9e3c398` 固定计算；逐线积分和分支关系对账，JSON 与 NPZ 字节可复现 |
 | ARII-REVIEW | Ar II 源表与混线敏感性 | VERIFIED | T926/L11520 与原文表 3 对账，检出 412.96820 nm 未定线强的邻线 |
