@@ -113,6 +113,7 @@ def predict_synthetic_sr430_counts(
     calibration: SR430SyntheticCalibration | None,
     synthetic_test_only: bool,
     rng: np.random.Generator | None = None,
+    clip_coordinate_roundoff: bool = False,
 ) -> SR430CountExpectation:
     """Integrate passed photon radiance and predict raw gate counts.
 
@@ -120,6 +121,8 @@ def predict_synthetic_sr430_counts(
     model integrates the response inside a rectangular passband. It refuses
     a rate outside the declared linear domain instead of modeling dead time.
     A caller supplying an RNG obtains independent Poisson totals in that domain.
+    With coordinate roundoff clipping enabled, endpoints within numerical precision
+    of the valid domain are snapped inward before interpolation.
     """
     if not synthetic_test_only or calibration is None:
         raise ScanAcquisitionBlockedError(
@@ -148,13 +151,23 @@ def predict_synthetic_sr430_counts(
     half_width = calibration.monochromator_passband_m / 2.0
     centers = setpoints.center_wavelengths_m + calibration.wavelength_offset_m
     lower, upper = centers - half_width, centers + half_width
-    if (lower[0] < max(source[0], response[0])
-            or upper[-1] > min(source[-1], response[-1])):
+    coverage_lo = max(source[0], response[0])
+    coverage_hi = min(source[-1], response[-1])
+    tolerance = (
+        32 * np.finfo(np.float64).eps * max(coverage_lo, coverage_hi)
+        if clip_coordinate_roundoff else 0.0
+    )
+    if lower[0] < coverage_lo - tolerance or upper[-1] > coverage_hi + tolerance:
         raise ValueError("SR430 passband lies outside the source or calibration domain")
+    if clip_coordinate_roundoff:
+        lower = np.maximum(lower, coverage_lo)
+        upper = np.minimum(upper, coverage_hi)
 
     rates = np.empty(centers.size, dtype=np.float64)
     scale = calibration.collection_etendue_m2_sr * calibration.monochromator_transmission
     for index, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
+        if lo >= hi:
+            raise ValueError("SR430 passband is below coordinate precision")
         grid = np.unique(np.concatenate((
             [lo, hi], source[(lo < source) & (source < hi)],
             response[(lo < response) & (response < hi)],

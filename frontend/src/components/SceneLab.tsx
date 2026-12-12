@@ -235,7 +235,7 @@ export function SceneLab() {
         <h2 className="text-xl font-semibold">虚拟光谱实验室</h2>
         <p className="mt-2 text-sm text-slate-600">
           配置真空氩等离子体（190–1150 nm · 截断 Boltzmann），计算本征谱与出射谱，并选择多样化的阵列像素或 SR430 扫描仪器条件。
-          可一键切换典型设备预设，或在下方展开调整完整硬件参数以映射真实仪器；全部结果标注为合成假设（simulation_assumption_only）。
+          可切换典型仪器预设或展开调整合成响应和采集参数。全部结果标注为合成假设。
         </p>
       </header>
       {status && !status.available && <p role="status" className="text-amber-800">{status.reason}</p>}
@@ -304,7 +304,7 @@ export function SceneLab() {
               仪器类型
               <select className={field} value={instrument}
                 onChange={(event) => switchInstrument(event.target.value === 'sr430' ? 'sr430' : 'array')}>
-                <option value="array">通用阵列（CCD / CMOS / ICCD）</option>
+                <option value="array">通用阵列</option>
                 <option value="sr430">SR430 合成扫描（单色仪 + PMT）</option>
               </select>
             </label>
@@ -319,17 +319,19 @@ export function SceneLab() {
                 </select>
               </label>
             )}
-            <NumberInput name="lineMin" label="选线下限 / nm" value={808} min={190} max={1099} />
-            <NumberInput name="lineMax" label="选线上限 / nm" value={816} min={201} max={1150} />
-            <NumberInput name="sourceMin" label="源积分下限 / nm" value={808} min={190} max={1149} />
-            <NumberInput name="sourceMax" label="源积分上限 / nm" value={816} min={191} max={1150} />
-            <NumberInput key={'sampling-' + (activePreset?.preset_id ?? 'default')} name="sampling"
-              label="源谱采样尺度 / nm" value={activePreset?.sampling_fwhm_nm ?? 0.06} min={0.005} max={5} />
-            <NumberInput name="detMin" label="观测下限 / nm" value={810} min={190} max={1149} />
-            <NumberInput name="detMax" label="观测上限 / nm" value={814} min={191} max={1150} />
+            <NumberInput name="lineMin" label="选线下限 / nm" value={808} min={190} max={1150} />
+            <NumberInput name="lineMax" label="选线上限 / nm" value={816} min={190} max={1150} />
+            <NumberInput name="sourceMin" label="源积分下限 / nm" value={808} min={190} max={1150} />
+            <NumberInput name="sourceMax" label="源积分上限 / nm" value={816} min={190} max={1150} />
+            <NumberInput name="sampling" label="源谱采样尺度 / nm"
+              value={0.06} min={0.005} max={5} />
+            <NumberInput name="detMin" label="观测下限 / nm" value={810} min={190} max={1150} />
+            <NumberInput name="detMax" label="观测上限 / nm" value={814} min={190} max={1150} />
           </div>
           {activePreset && (
-            <p className="mt-2 text-xs text-slate-600">当前预设：{activePreset.summary}</p>
+            <p className="mt-2 text-xs text-slate-600">
+              {activePreset.summary} · 建议源谱采样尺度 {activePreset.sampling_fwhm_nm} nm，可手动调整。
+            </p>
           )}
           <div key={instrument + '-' + (activePreset?.preset_id ?? 'default')} className="mt-3 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -354,7 +356,7 @@ export function SceneLab() {
             </div>
             <details className="rounded border border-slate-200 bg-slate-50 p-3">
               <summary className="cursor-pointer text-sm font-medium text-slate-700">
-                高级仪器硬件参数（可按真实设备标定/手册参数微调）
+                高级合成仪器参数
               </summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {instrument === 'array' ? <>
@@ -374,18 +376,18 @@ export function SceneLab() {
                   <TextInput name="instrumentLabel" label="设备标识"
                     value={pStr('instrument_label', 'scene-lab-synthetic-sr430/1')} />
                   <label className="grid gap-1 text-sm text-slate-700">
-                    光栅编号
+                    光栅编号（配置标识）
                     <select className={field} name="grating" defaultValue={String(pNum('grating', 2))}>
                       <option value="1">光栅 1</option>
                       <option value="2">光栅 2</option>
                     </select>
                   </label>
-                  <NumberInput name="entranceSlit" label="入射狭缝 / μm" value={pNum('entrance_slit_um', 50)} min={1} max={5000} />
-                  <NumberInput name="exitSlit" label="出射狭缝 / μm" value={pNum('exit_slit_um', 100)} min={1} max={5000} />
+                  <NumberInput name="entranceSlit" label="入射狭缝 / μm（配置标识）" value={pNum('entrance_slit_um', 50)} min={1} max={5000} />
+                  <NumberInput name="exitSlit" label="出射狭缝 / μm（配置标识）" value={pNum('exit_slit_um', 100)} min={1} max={5000} />
                   <NumberInput name="timeZero" label="时间零点 / s" value={pNum('time_zero_s', 0)} min={-10} max={10} />
                   <NumberInput name="qeStart" label="起点 PMT 量子效率" value={pNum('quantum_efficiency_start', 0.5)} min={0.001} max={1} />
                   <NumberInput name="qeEnd" label="终点 PMT 量子效率" value={pNum('quantum_efficiency_end', 0.5)} min={0.001} max={1} />
-                  <NumberInput name="etendue" label="集光通量 / m²·sr" value={pNum('collection_etendue_m2_sr', 1e-15)} min={1e-24} max={1e-4} />
+                  <NumberInput name="etendue" label="集光展度 / m²·sr" value={pNum('collection_etendue_m2_sr', 1e-15)} min={1e-24} max={1e-4} />
                   <NumberInput name="transmission" label="单色仪透过率" value={pNum('monochromator_transmission', 0.25)} min={0.001} max={1} />
                   <NumberInput name="wavelengthOffset" label="波长偏置 / pm" value={pNum('wavelength_offset_pm', 0)} min={-5000} max={5000} />
                   <NumberInput name="darkRate" label="PMT 暗计数率 / counts·s⁻¹" value={pNum('dark_rate_counts_s', 8)} min={0} max={1e7} />
@@ -393,6 +395,11 @@ export function SceneLab() {
                     value={pNum('maximum_linear_rate_counts_s', 1e6)} min={1} max={1e10} />
                 </>}
               </div>
+              {instrument === 'sr430' && (
+                <p className="mt-3 text-sm text-slate-600">
+                  光栅和狭缝用于标识配置。请按该配置独立填写通带、透过率和响应。
+                </p>
+              )}
             </details>
           </div>
         </fieldset>
@@ -435,6 +442,7 @@ function SceneLabResults({ result }: { result: RunResult }) {
             曝光 {observation.exposure_s} s · 饱和像素 {observation.saturated_mask.filter(Boolean).length} ·
             坏像素 {observation.bad_pixel_mask.filter(Boolean).length}
           </p>
+          <p className="text-sm text-slate-600">期望图显示线性计数，导出结果另含经过非线性和 ADC 量化的计数。</p>
           {observation.stochastic_sample && <>
             <p className="mt-3 text-sm text-slate-600">随机观测（量化后）</p>
             <StepSpectrum centersNm={observation.pixel_centers_nm} edgesNm={observation.pixel_edges_nm}

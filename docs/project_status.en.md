@@ -1,6 +1,6 @@
 # ArSpecTwin Current Project Status and Progress
 
-Updated: 2026-12-12 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
+Updated: 2026-12-13 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
 ## 2026-12-12 V0.5-B Shared Emergent Spectrum & Virtual Spectroscopy Lab
 
@@ -8,7 +8,7 @@ Branched from draft PR #17 (`ce32500`) on `codex/v05-observation-lab`:
 
 - **V05-03B (DONE)**: Decomposed numerical accuracy audit across 7 scenarios × 5 grids against independent single-line, weak-line, line-ratio, peak, FWHM, shape, and pixel-count references; see [Grid Benchmark](V05_GRID_BENCHMARK.zh.md#v05-03b-分项精度).
 - **V05-04A to V05-04C (DONE)**: Decoupled vacuum source synthesis from instrument observation so one emergent spectrum feeds both the generic array spectrometer and synthetic SR430 scanning counters, with explicit checks for line-selection range, source integration domain, response coverage, out-of-window wings, and piecewise pixel summation; see [Shared Observation](V05B_OBSERVATION.zh.md).
-- **V05-05A (DONE)**: Unified Virtual Spectroscopy Lab closed with 7 array/SR430 instrument presets and full hardware parameterization (asymmetric FWHM, Voigt ILSF, tilted response, dark/read noise/full-well/ADC/nonlinearity, SR430 slits/QE/transmission/wavelength offset/time zero) so real instrument parameters can be entered directly; `arspectwin.verify` (98 backend tests + frontend lint/build) and five historical forward replays passed; `V05B-CI` awaits independent review and remote GitHub CI.
+- **V05-05A (DONE)**: The Virtual Spectroscopy Lab provides seven array and synthetic SR430 presets with independently configurable response and acquisition. Browser validation verified an identical emergent spectrum across instrument choices, rejection of a scan outside its passband domain, and access to run artifacts. The array uses a wavelength-dependent pseudo-Voigt response and the scan uses a synthetic rectangular passband. See [the workbench guide](V05B_OBSERVATION.zh.md).
 
 ## 2026-12-12 V0.5 Unified Forward Engine
 

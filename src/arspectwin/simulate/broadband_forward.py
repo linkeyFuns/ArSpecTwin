@@ -349,7 +349,8 @@ def calculate_vacuum_plasma_source(inputs: VacuumPlasmaSourceInput) -> Broadband
     request = inputs.parameters
     _validate_vacuum_plasma(request, inputs.neutral_snapshot, inputs.ion_snapshot)
     lo, hi = inputs.source_bounds_m
-    if not (190e-9 <= lo < hi <= 1150e-9):
+    coordinate_roundoff = 32 * float(np.finfo(np.float64).eps) * 1150e-9
+    if not (190e-9 - coordinate_roundoff <= lo < hi <= 1150e-9 + coordinate_roundoff):
         raise ValueError("vacuum source domain must increase within 190–1150 nm")
     if not math.isfinite(inputs.sampling_fwhm_m) or inputs.sampling_fwhm_m <= 0:
         raise ValueError("vacuum source sampling width must be positive and finite")
@@ -405,10 +406,17 @@ def validate_vacuum_forward_workload(
 
 def _line_fraction_in_window(
     lo: float, hi: float, center: float, sigma: float, gamma: float,
+    *, stable_tails: bool = False,
 ) -> float:
     if gamma == 0.0:
+        if stable_tails and lo > center:
+            return float(ndtr((center - lo) / sigma) - ndtr((center - hi) / sigma))
         return float(ndtr((hi - center) / sigma) - ndtr((lo - center) / sigma))
     if sigma == 0.0:
+        if stable_tails:
+            return math.atan2(
+                gamma * (hi - lo), gamma**2 + (hi - center) * (lo - center),
+            ) / math.pi
         return (math.atan((hi - center) / gamma) - math.atan((lo - center) / gamma)) / math.pi
     # Compress the tails so a narrow line stays visible to the reference integrator.
     width = max(sigma, gamma)
@@ -717,15 +725,18 @@ def _calculate_broadband_source(
     )
     finite_line_sum = None
     if medium is WavelengthMedium.VACUUM:
+        direct_source = instrument_for_budget is None
         lo, hi = map(float, source_grid_m[[0, -1]])
         finite_line_sum = math.fsum(
             float(radiance) * _line_fraction_in_window(
-                lo, hi, float(center), float(sigma), float(gamma),
+                lo, hi, float(center), float(sigma), float(gamma), stable_tails=direct_source,
             )
             for radiance, center, sigma, gamma in zip(
                 all_line_rads, centers_m, sigmas_m, gammas_m, strict=True,
             )
         )
+        if direct_source and finite_line_sum == 0.0 and line_grid_integral > 0.0:
+            raise ValueError("vacuum finite-window reference cannot resolve positive grid area")
         quad_rel_err = (
             abs(line_grid_integral - finite_line_sum) / finite_line_sum if finite_line_sum else 0.0
         )

@@ -275,6 +275,66 @@ def test_scene_lab_shared_exit_spectrum_across_diverse_array_and_sr430_instrumen
     )
 
 
+def test_sr430_grating_and_slits_bind_identity_without_changing_the_passband(
+    lab_client: tuple[TestClient, Path],
+) -> None:
+    client, _ = lab_client
+    base = {"kind": "sr430", "min_nm": 810, "max_nm": 814, "setpoints": 7}
+    original = client.post("/api/scene-lab/run", json=_base_request(base))
+    relabelled = client.post("/api/scene-lab/run", json=_base_request({
+        **base, "grating": 1, "entrance_slit_um": 400, "exit_slit_um": 600,
+    }))
+    assert original.status_code == relabelled.status_code == 200
+    first, second = original.json(), relabelled.json()
+    assert first["spectrum_sha256"] == second["spectrum_sha256"]
+    assert first["instrument_sha256"] != second["instrument_sha256"]
+    assert first["observation"] == second["observation"]
+
+
+@pytest.mark.parametrize("center", [194.2, 1108.1])
+def test_scene_can_select_lines_at_both_ends_of_the_model_band(
+    lab_client: tuple[TestClient, Path], tmp_path: Path, center: float,
+) -> None:
+    client, _ = lab_client
+    row = f"{center}\t{center}\t3.31e7\t0\t1\tground\tS\t0\t1\tupper\tP\t1\t3\n"
+    _write_fixture_source(
+        tmp_path, "Ar I", "ar_i_nist_asd_5.12_full_vacuum_20261211.yaml", _VAC_HEADER + row,
+    )
+    lo, hi = center - 0.4, center + 0.4
+    response = client.post("/api/scene-lab/run", json=_base_request(
+        {"kind": "array", "min_nm": lo, "max_nm": hi},
+        plasma=_base_plasma(wavelength_min_nm=lo, wavelength_max_nm=hi),
+        source_domain={"min_nm": lo, "max_nm": hi},
+    ))
+    assert response.status_code == 200, response.text
+    assert response.json()["line_counts"]["Ar I"] == 1
+
+
+def test_sr430_accepts_touching_passband_and_rejects_undefined_timing(
+    lab_client: tuple[TestClient, Path],
+) -> None:
+    client, _ = lab_client
+    scan = {
+        "kind": "sr430", "min_nm": 808.01, "max_nm": 814, "setpoints": 7,
+        "passband_nm": 0.04, "wavelength_offset_pm": 10,
+    }
+    response = client.post("/api/scene-lab/run", json=_base_request(scan))
+    assert response.status_code == 200, response.text
+    outside = client.post("/api/scene-lab/run", json=_base_request({
+        **scan, "min_nm": 808.01 - 1e-8,
+    }))
+    assert outside.status_code == 422
+    undefined_timing = client.post("/api/scene-lab/run", json=_base_request({
+        **scan, "bin_width_s": 1e-20, "time_zero_s": 10,
+    }))
+    assert undefined_timing.status_code == 422
+    assert "strictly increasing" in undefined_timing.json()["detail"]
+    unnamed = client.post("/api/scene-lab/run", json=_base_request({
+        **scan, "instrument_label": " ",
+    }))
+    assert unnamed.status_code == 422
+
+
 def test_scene_lab_artifact_download_tamper_detection_and_rejections(
     lab_client: tuple[TestClient, Path],
 ) -> None:
@@ -295,6 +355,26 @@ def test_scene_lab_artifact_download_tamper_detection_and_rejections(
     for name in ("result.json", "manifest.json", "receipt.json"):
         dl = client.get(f"/api/scene-lab/runs/{run_id}/artifacts/{name}")
         assert dl.status_code == 200
+
+    output = runs_root / run_id / "output"
+    manifest_json = json.loads((output / "manifest.json").read_bytes())
+    assert manifest_json["source_tree_sha256"].startswith("sha256:")
+
+    receipt = output / "receipt.json"
+    original_receipt = receipt.read_bytes()
+    tampered_receipt = json.loads(original_receipt)
+    tampered_receipt["started_at"] = "2020-01-01T00:00:00+00:00"
+    receipt.write_text(json.dumps(tampered_receipt), encoding="utf-8")
+    invalid_receipt = client.get(f"/api/scene-lab/runs/{run_id}/artifacts/receipt.json")
+    assert invalid_receipt.status_code == 409
+    receipt.write_bytes(original_receipt)
+
+    request = runs_root / run_id / "request.json"
+    original_request = request.read_bytes()
+    request.write_bytes(original_request + b" ")
+    invalid_request = client.get(f"/api/scene-lab/runs/{run_id}/artifacts/manifest.json")
+    assert invalid_request.status_code == 409
+    request.write_bytes(original_request)
 
     assert client.get(f"/api/scene-lab/runs/{run_id}/artifacts/unknown.json").status_code == 404
     assert client.get("/api/scene-lab/runs/bad-id/artifacts/result.json").status_code == 422

@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import date
+from math import erfc, sqrt
 
 import numpy as np
 import pytest
@@ -282,3 +283,20 @@ def test_lorentz_area_and_disjoint_source_segments_on_one_pixel_grid() -> None:
     expected = full.native.expected_linear_counts
     accumulated_rounding = 16 * source.wavelength_m.size * np.finfo(float).eps
     np.testing.assert_allclose(reconstructed, expected, rtol=accumulated_rounding)
+
+
+@pytest.mark.parametrize("z_lo", [7.5, 8.1])
+def test_window_on_far_gaussian_tail_uses_positive_reference(z_lo: float) -> None:
+    center, sigma = 620.0 * 1e-9, 8.0 * 1e-12
+    lo = center + z_lo * sigma
+    hi = center + (z_lo + 0.01) * sigma
+    inputs = replace(source_input(center_nm=620.0), source_bounds_m=(lo, hi))
+    source = synthesize_scene(_spec(inputs), inputs).native
+    fraction = 0.5 * (
+        erfc((lo - center) / (sqrt(2) * sigma)) - erfc((hi - center) / (sqrt(2) * sigma))
+    )
+    reference = fraction * source.lines.radiance_W_m2_sr[0]
+    assert source.radiance.finite_window_line_radiance_W_m2_sr == pytest.approx(
+        reference, rel=1e-12, abs=0,
+    )
+    assert source.radiance.thin_total_W_m2_sr == pytest.approx(reference, rel=1e-8, abs=0)

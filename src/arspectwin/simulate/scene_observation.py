@@ -67,6 +67,7 @@ class ArraySceneObservation:
 @dataclass(frozen=True)
 class SR430SceneObservation:
     acquisition: SR430SceneAcquisition
+    time_bin_edges_s: FloatArray
     native: SR430CountExpectation
     configuration_sha256: str
     configuration_json: str
@@ -120,6 +121,15 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
                          acquisition.setpoints.wavelength_medium)
     setpoints.center_wavelengths_m.setflags(write=False)
     calibration = acquisition.calibration
+    timing = acquisition.time_bins
+    if type(timing.bin_count) is not int or not 1 <= timing.bin_count <= 1_000_000:
+        raise ValueError("SR430 scene time-bin count must be an integer in [1, 1000000]")
+    edges_s = timing.time_zero_s + np.arange(
+        timing.bin_count + 1, dtype=np.float64,
+    ) * timing.bin_width_s
+    if not np.all(np.isfinite(edges_s)) or not np.all(np.diff(edges_s) > 0):
+        raise ValueError("SR430 time-bin edges must be finite and strictly increasing")
+    edges_s.setflags(write=False)
     if calibration is not None and acquisition.synthetic_test_only:
         _resolve_sampling(wavelength, calibration.monochromator_passband_m)
         if wavelength.size * setpoints.center_wavelengths_m.size > 900_000_000:
@@ -130,7 +140,7 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
         setpoints=setpoints, time_bins=acquisition.time_bins,
         acquired_windows=acquisition.acquired_windows,
         configuration=acquisition.configuration, calibration=calibration,
-        synthetic_test_only=acquisition.synthetic_test_only, rng=rng,
+        synthetic_test_only=acquisition.synthetic_test_only, rng=rng, clip_coordinate_roundoff=True,
     )
     assert calibration is not None  # The native predictor rejects a missing calibration.
     calibration_record = asdict(calibration)
@@ -144,6 +154,7 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
         "time_bins": asdict(acquisition.time_bins),
         "acquired_windows": acquisition.acquired_windows, "random_seed": acquisition.random_seed,
         "synthetic_test_only": acquisition.synthetic_test_only,
+        "clip_coordinate_roundoff": True,
     })
     bound_acquisition = replace(acquisition, setpoints=setpoints)
-    return SR430SceneObservation(bound_acquisition, counts_sr430, digest, record)
+    return SR430SceneObservation(bound_acquisition, edges_s, counts_sr430, digest, record)

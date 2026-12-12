@@ -12,14 +12,14 @@ from typing import Annotated, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, StringConstraints, model_validator
 
 from arspectwin.atomic.io import file_sha256
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.instrument.acquisition import ScanAcquisitionBlockedError, ScanAxis, TimeBinSpec
 from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.instrument.sr430 import SR430Configuration, SR430SyntheticCalibration
-from arspectwin.run import RunSpec, _inventory, _write_json
+from arspectwin.run import RunSpec, _digest, _inventory, _write_json
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
@@ -52,6 +52,9 @@ _SOURCE_MANIFESTS = {
     "Ar II": "ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
 }
 _DOWNLOADS = ("result.json", "manifest.json", "receipt.json")
+InstrumentLabel = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
+]
 
 
 class LabPlasma(BroadbandForwardParameters):
@@ -59,6 +62,8 @@ class LabPlasma(BroadbandForwardParameters):
 
     photon_energy_convention: Literal["level_energy_difference"] = "level_energy_difference"
     include_detector_noise: Literal[False] = False
+    wavelength_min_nm: float = Field(default=200.0, ge=190.0, lt=1150.0)
+    wavelength_max_nm: float = Field(default=1100.0, gt=190.0, le=1150.0)
 
 
 class LabBand(StrictModel):
@@ -78,9 +83,7 @@ class LabInstrument(LabBand):
 
 class LabArray(LabInstrument):
     kind: Literal["array"]
-    instrument_label: str = Field(
-        default="scene-lab-vacuum-synthetic-array/1", min_length=1, max_length=64
-    )
+    instrument_label: InstrumentLabel = "scene-lab-vacuum-synthetic-array/1"
     fwhm_nm: float = Field(default=0.1, ge=0.01, le=5.0)
     fwhm_end_nm: float | None = Field(default=None, ge=0.01, le=5.0)
     ilsf_lorentz_fraction: float = Field(default=0.0, ge=0.0, le=1.0)
@@ -98,12 +101,14 @@ class LabArray(LabInstrument):
 
 class LabScan(LabInstrument):
     kind: Literal["sr430"]
-    instrument_label: str = Field(
-        default="scene-lab-synthetic-sr430/1", min_length=1, max_length=64
+    instrument_label: InstrumentLabel = "scene-lab-synthetic-sr430/1"
+    grating: Literal[1, 2] = Field(default=2, description="Synthetic configuration identity.")
+    entrance_slit_um: float = Field(
+        default=50.0, gt=0.0, le=5000.0, description="Identity only. Set the passband separately."
     )
-    grating: Literal[1, 2] = 2
-    entrance_slit_um: float = Field(default=50.0, gt=0.0, le=5000.0)
-    exit_slit_um: float = Field(default=100.0, gt=0.0, le=5000.0)
+    exit_slit_um: float = Field(
+        default=100.0, gt=0.0, le=5000.0, description="Identity only. Set the passband separately."
+    )
     passband_nm: float = Field(default=0.15, ge=0.02, le=5.0)
     setpoints: int = Field(default=81, ge=2, le=512)
     bin_width_s: float = Field(default=0.005, gt=0, le=1.0)
@@ -143,10 +148,14 @@ class SceneLabRequest(StrictModel):
             offset_nm = self.instrument.wavelength_offset_pm * 1e-3
             lo_need = self.instrument.min_nm + offset_nm - half_band
             hi_need = self.instrument.max_nm + offset_nm + half_band
+            roundoff_nm = 32 * float(np.finfo(np.float64).eps) * self.source_domain.max_nm
         else:
             lo_need = self.instrument.min_nm
             hi_need = self.instrument.max_nm
-        if lo_need < self.source_domain.min_nm or hi_need > self.source_domain.max_nm:
+            roundoff_nm = 0.0
+        if lo_need < self.source_domain.min_nm - roundoff_nm or (
+            hi_need > self.source_domain.max_nm + roundoff_nm
+        ):
             raise ValueError("源谱积分域必须覆盖全部像素或完整扫描通带（含波长偏置）")
         return self
 
@@ -235,7 +244,7 @@ _INSTRUMENT_PRESETS: tuple[InstrumentPreset, ...] = (
         preset_id="array-fiber-broadband",
         label="便携光纤光谱仪（宽线型 / 倾斜响应）",
         kind="array",
-        summary="0.80 nm Voigt 线型、响应 1.0→0.55、14-bit、较高读出噪声",
+        summary="0.80 nm 伪 Voigt 线型、响应 1.0→0.55、14-bit、较高读出噪声",
         sampling_fwhm_nm=0.2,
         parameters={
             "instrument_label": "synthetic-fiber-spectrometer/1",
@@ -279,12 +288,12 @@ _INSTRUMENT_PRESETS: tuple[InstrumentPreset, ...] = (
     ),
     InstrumentPreset(
         preset_id="array-highgain-iccd",
-        label="高增益门控 ICCD（强信号 / 非线性）",
+        label="高增益阵列（强信号 / 非线性）",
         kind="array",
-        summary="0.15 nm Voigt 翼、高增益 8e4、40/s 暗计数、0.04 非线性曲率",
+        summary="0.15 nm 伪 Voigt 线翼、高增益 8e4、40/s 暗计数、0.04 非线性曲率",
         sampling_fwhm_nm=0.06,
         parameters={
-            "instrument_label": "synthetic-gated-iccd/1",
+            "instrument_label": "synthetic-highgain-array/1",
             "fwhm_nm": 0.15,
             "fwhm_end_nm": 0.15,
             "ilsf_lorentz_fraction": 0.35,
@@ -468,12 +477,9 @@ def _export_observation(result: ObservedSceneResult) -> LabArrayObservation | La
             conditional_linear_variance_counts2=observation.conditional_linear_variance_counts2.tolist(),
         )
     scan, acquisition = observation.native, observation.acquisition
-    time = acquisition.time_bins
     return LabScanObservation(
         setpoints_nm=(acquisition.setpoints.center_wavelengths_m / _NM).tolist(),
-        time_bin_edges_s=(
-            time.time_zero_s + np.arange(time.bin_count + 1) * time.bin_width_s
-        ).tolist(),
+        time_bin_edges_s=observation.time_bin_edges_s.tolist(),
         acquired_windows=acquisition.acquired_windows,
         live_time_s=scan.live_time_s.tolist(),
         expected_counts_per_bin=scan.expected_counts_per_bin.tolist(),
@@ -542,6 +548,23 @@ def _code_hashes() -> dict[str, str]:
     return {path: file_sha256(PROJECT_ROOT / path) for path in paths}
 
 
+def _source_tree_digest() -> str:
+    """Fingerprint the application source files present at server startup."""
+    paths = [PROJECT_ROOT / "pyproject.toml"]
+    for package in ("backend", "src/arspectwin"):
+        paths.extend((PROJECT_ROOT / package).rglob("*.py"))
+    return _digest({
+        path.relative_to(PROJECT_ROOT).as_posix(): file_sha256(path) for path in paths
+    })
+
+
+_CODE_IDENTITY = {
+    "git_commit": _commit(),
+    "code_sha256": _code_hashes(),
+    "source_tree_sha256": _source_tree_digest(),
+}
+
+
 class SceneLabService:
     def __init__(self, source_root: Path, runs_root: Path) -> None:
         self.source_root = source_root
@@ -597,7 +620,10 @@ class SceneLabService:
         neutral = self._load("Ar I")
         ion = self._load("Ar II") if request.plasma.include_ar_ii else None
         assert neutral.snapshot is not None
-        acquisition = _acquisition(request)
+        try:
+            acquisition = _acquisition(request)
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
         inputs = VacuumPlasmaSourceInput(
             parameters=request.plasma,
             neutral_snapshot=neutral.snapshot,
@@ -664,7 +690,7 @@ class SceneLabService:
             _write_json(
                 run.output / "manifest.json",
                 {
-                    "schema_version": "scene-lab/1",
+                    "schema_version": "scene-lab/2",
                     "run_spec_version": run.schema_version,
                     "run_id": run_id,
                     "scene": spec.model_dump(mode="json"),
@@ -675,24 +701,22 @@ class SceneLabService:
                     "spectrum_sha256": response.spectrum_sha256,
                     "instrument_sha256": response.instrument_sha256,
                     "instrument_configuration": json.loads(result.observation.configuration_json),
-                    "git_commit": _commit(),
+                    **_CODE_IDENTITY,
                     "python": python_version(),
                     "numpy": np.__version__,
-                    "code_sha256": _code_hashes(),
                     "artifacts": _inventory(run.output),
                     "scientific_validation_performed": False,
                 },
             )
-            _write_json(
-                run.output / "receipt.json",
-                {
-                    "run_id": run_id,
-                    "status": "completed",
-                    "started_at": started,
-                    "completed_at": datetime.now(UTC).isoformat(),
-                    "manifest_sha256": file_sha256(run.output / "manifest.json"),
-                },
-            )
+            receipt = {
+                "run_id": run_id,
+                "status": "completed",
+                "started_at": started,
+                "completed_at": datetime.now(UTC).isoformat(),
+                "manifest_sha256": file_sha256(run.output / "manifest.json"),
+            }
+            receipt_record = {**receipt, "content_sha256": _digest(receipt)}
+            _write_json(run.output / "receipt.json", receipt_record)
         except (ValueError, ScanAcquisitionBlockedError, OSError) as error:
             _write_json(
                 run.output / "receipt.json",
@@ -714,22 +738,35 @@ class SceneLabService:
     def artifact(self, run_id: str, name: str) -> Path:
         if name not in _DOWNLOADS:
             raise SimulatorNotFoundError("此文件不在场景导出清单中")
-        output = self._run_dir(run_id) / "output"
+        run_dir = self._run_dir(run_id)
+        output = run_dir / "output"
         path = output / name
         receipt = output / "receipt.json"
         manifest = output / "manifest.json"
+        request = run_dir / "request.json"
         try:
-            for candidate in (path, receipt, manifest):
+            for candidate in (path, receipt, manifest, request):
                 reject_linked_path(candidate)
             status = json.loads(receipt.read_bytes())
             if status.get("status") != "completed" or status.get("run_id") != run_id:
                 raise SimulatorUnavailableError("场景运行结果不可下载")
             if status.get("manifest_sha256") != file_sha256(manifest):
                 raise SimulatorUnavailableError("场景来源清单摘要不符")
+            record = json.loads(manifest.read_bytes())
+            version = record.get("schema_version")
+            if version == "scene-lab/2":
+                content_hash = status.pop("content_sha256", None)
+                if content_hash != _digest(status):
+                    raise SimulatorUnavailableError("场景运行凭据内容摘要不符")
+            elif version != "scene-lab/1":
+                raise SimulatorUnavailableError("场景来源清单版本不受支持")
+            if record.get("request_sha256") != file_sha256(request):
+                raise SimulatorUnavailableError("场景请求快照摘要不符")
             if name == "result.json":
-                inventory = json.loads(manifest.read_bytes())["artifacts"]
+                inventory = record["artifacts"]
+                actual_hash = file_sha256(path)
                 if not any(
-                    item.get("path") == name and item.get("sha256") == file_sha256(path)
+                    item.get("path") == name and item.get("sha256") == actual_hash
                     for item in inventory
                 ):
                     raise SimulatorUnavailableError("场景结果摘要不符")
