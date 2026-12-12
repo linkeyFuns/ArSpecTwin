@@ -2454,3 +2454,26 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    分支 GitHub CI 和远端写入等待授权。
 6. **接续计划**。固定最终提交并补只读复审记录，依据筛选回归输出核对综合状态。基线归档算例
    保存在 `reports/v05-archive-vacuum-20261212-071632/`。
+
+## 2026-12-12 V0.5 本地综合复验与交接
+
+1. **改动**。开发为 Codex，模型 `gpt-6.2-sol`。冻结身份修复后代码经过全新 Codex 只读会话
+   独立复审，固定在 `207ab843fe9abbd7f188a4837019d833e3ea1cef`。宿主未公布审查模型的独立版本。
+2. **能力**。四种场景的摘要错配均被拒绝。真空场景也拒绝错物种、重复能级、窗口不足和极窄线失真。
+   更新交付说明及 V05-04 至 V05-08 的验收路线。
+3. **命令与结果**。复审 56 项定向通过，mypy（466 文件）、Ruff、依赖守卫和教材检查通过，
+   五组历史正演精确匹配，7 场景 × 5 网格的数值字段精确重现。结论为 Critical 0、Required 0、
+   Suggestion 1。恢复后的本机回归命令为
+   `python -m pytest -q -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"`，
+   3409 通过、37 跳过、347 过滤、1 失败，耗时 1164.93 s。日志为
+   `reports/v05-local-filtered-20261212-132719.log`。第一轮发现的冻结绑定用例和回环用例本轮均通过。
+4. **科学影响**。独立复审确认原数据、五组历史正演和三个真空窗口的 12 份产物身份保持一致。
+   整窗积分门槛约束的是总量。逐线、弱线比例及像素各自的验收见下一阶段计划。
+5. **已知问题与未运行项**。覆盖筛选第二轮出现另一项旧 Windows 回环用例
+   `tests/test_m2_platform.py::test_untrusted_mutations_cannot_start_jobs[headers1]` 的
+   `WinError 10053`，相关测试和服务源码与 `005ce27` 无差异。按
+   `python -m pytest -q tests/test_m2_platform.py tests/test_configured_web.py` 单独复跑 25 项均通过。
+   V0.5 分支尚无 GitHub CI，
+   主线历史 CI 仅用作基准。真实标定、实验、动力学及许可继续按原门禁管理。
+6. **接续计划**。本地草稿 PR 说明为 `reports/v05-github-pr-draft.md`。获授权后推送 V0.5 分支并开
+   草稿 PR，核对 Python 3.12、3.13、前端以及实际分支 CI。先结束核心验收，再启动 V05-04。
