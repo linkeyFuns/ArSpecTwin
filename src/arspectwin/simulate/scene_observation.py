@@ -55,6 +55,7 @@ class ArraySceneObservation:
     pixel_edges_m: FloatArray
     native: GeneralSpectrometerObservation
     configuration_sha256: str
+    configuration_json: str
 
     @property
     def conditional_linear_variance_counts2(self) -> FloatArray:
@@ -68,15 +69,16 @@ class SR430SceneObservation:
     acquisition: SR430SceneAcquisition
     native: SR430CountExpectation
     configuration_sha256: str
+    configuration_json: str
 
 
 SceneAcquisition = ArraySceneAcquisition | SR430SceneAcquisition
 SceneObservation = ArraySceneObservation | SR430SceneObservation
 
 
-def _digest(payload: object) -> str:
-    data = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    return f"sha256:{hashlib.sha256(data).hexdigest()}"
+def _bind_configuration(payload: object) -> tuple[str, str]:
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return f"sha256:{hashlib.sha256(data.encode()).hexdigest()}", data
 
 
 def _resolve_sampling(wavelength_m: FloatArray, width_m: float) -> None:
@@ -109,9 +111,10 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
             rng=rng, max_ilsf_truncated_mass_fraction=1e-3,
         )
         model.pixel_edges_m.setflags(write=False)
-        return ArraySceneObservation(acquisition, model.pixel_edges_m, counts, _digest({
+        digest, record = _bind_configuration({
             "instrument": config.model_dump(mode="json"), "random_seed": acquisition.random_seed,
-        }))
+        })
+        return ArraySceneObservation(acquisition, model.pixel_edges_m, counts, digest, record)
     # Snapshot the mutable NumPy setpoints before binding timing and predicting counts.
     setpoints = ScanAxis(acquisition.setpoints.center_wavelengths_m.copy(),
                          acquisition.setpoints.wavelength_medium)
@@ -134,7 +137,7 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
     calibration_record["response_axis"]["center_wavelengths_m"] = (
         calibration.response_axis.center_wavelengths_m.tolist()
     )
-    config_hash = _digest({
+    digest, record = _bind_configuration({
         "calibration": calibration_record,
         "setpoints_m": setpoints.center_wavelengths_m.tolist(),
         "wavelength_medium": setpoints.wavelength_medium,
@@ -143,4 +146,4 @@ def observe_exit_spectrum(spectrum: SpectrumV2, acquisition: SceneAcquisition) -
         "synthetic_test_only": acquisition.synthetic_test_only,
     })
     bound_acquisition = replace(acquisition, setpoints=setpoints)
-    return SR430SceneObservation(bound_acquisition, counts_sr430, config_hash)
+    return SR430SceneObservation(bound_acquisition, counts_sr430, digest, record)

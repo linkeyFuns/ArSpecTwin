@@ -36,10 +36,18 @@ Gaussian 对照的线心为 620.52 nm。探测器覆盖 619.5–620.5 nm。将�
 对同一套像素求信号并加和，暗计数只加一次，与整窗结果在浮点舍入内一致。此证据针对固定源域、
 共享网格和原有仪器算子的线性期望。分段时重新裁剪输出像素会损失从相邻源区串入的信号。
 
+## 虚拟光谱实验室与多样化仪器条件（V05-05A）
+
+同源 Web 工作台已接入「虚拟光谱实验室」（`GET /api/scene-lab/status`、`POST /api/scene-lab/run`、`GET /api/scene-lab/runs/{run_id}/artifacts/{name}`），面向 190–1150 nm 真空氩等离子体（截断 Boltzmann，可选 Ar II 与均匀平板自吸收），支持同一物理出射谱切换多样化仪器条件：
+
+- **典型仪器预设（7 套）**：阵列提供通用中等分辨阵列、便携光纤光谱仪（宽 Voigt 线型 + 倾斜响应 + 14-bit）、高分辨科研 CCD（窄非对称 FWHM + 低噪声）、高增益门控 ICCD（强信号 + 非线性）；SR430 提供标准扫描、高分辨窄缝多窗累积、宽通带含波长偏置扫描。
+- **完整硬件参数映射**：用户可展开高级参数直接调整阵列（设备标识、起止 FWHM、ILSF Lorentz 占比、起止相对响应、灵敏度转换系数、暗计数率、读出噪声、满阱饱和、ADC 位深、非线性曲率、随机种子）或 SR430（设备标识、光栅 1/2、入/出射狭缝、通带、时间箱与时间零点、起止 PMT 量子效率、集光通量、透过率、波长偏置、暗计数率、线性计数率上限），无需改代码即可按真实设备参数模拟；全部结果显式标注 `simulation_assumption_only`，并导出受 SHA-256 保护的 `result.json`、`manifest.json` 与 `receipt.json`。
+
 ## 本地验证
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q tests/test_scene_observation.py
+.venv/Scripts/python.exe -m pytest -q tests/test_scene_observation.py tests/test_backend_scene_lab.py
+.venv/Scripts/python.exe -m arspectwin.verify
 .venv/Scripts/python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json
 ```
 

@@ -2551,3 +2551,65 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。扫描仍限合成稳态和线性域，按原门禁拒绝真实设备请求。
    全窗口字节级复验及工作台验收延后至综合检查。
 6. **接续计划**。接入虚拟实验室、运行产物与来源导出，再做浏览器验证和独立审查。
+
+## 2026-12-12 仓库整理（分支、临时目录与状态文档）
+
+1. **改动**。保留 `main`、`codex/v05-forward-engine`（PR #17 草稿）和当前正在开发的
+   `codex/v05-observation-lab`（不改动 Codex 未提交的 `V05-05A` 源码与前端文件）；
+   归档 `docs/project_status.{zh,en}.md` 中 2026-10-28 旧正文至
+   `docs/history/project_status_20261028.{zh,en}.md`；更新 `docs/project_status.{zh,en}.md`、
+   `docs/ARCHITECTURE.en.md` 与 `docs/README.md`。
+2. **能力**。消除历史分支堆积、根目录 `.coverage` 与过期 `runs/` 堆积，状态页与英文概览同步到
+   2026-12-12（V0.5 / V0.5-B），历史旧状态原文完整归档可追溯。
+3. **命令与结果**。
+   - 分支清理：`git branch -d codex/renew feat/eedf-and-spectral-contracts-rollup` 与
+     `git branch -D codex/v04-physics-instrument-diagnostics`（先以 `git diff 1018e8f main --stat`
+     核实其 36 文件内容已全部合入 `main`）。
+   - 本地临时残留清理：删除根目录 `.coverage`；清理 `runs/` 下 2026-12-12 之前的 182 个历史运行目录，
+     保留当日 11 个运行目录；`reports/`、`data/`、`.venv` 与 `.venv-engineering-20261023` 原样保留。
+   - 校验：`.venv\Scripts\python.exe docs/textbook/verify_textbook.py`（23 篇核心文档、18 实验、0 断链）、
+     `ruff check .`（0 错）、`mypy src backend`（466 文件 0 问题）、
+     `scripts/audit_package_imports.py --check`（466 模块、122 条包边、V0.3 边界通过）全部通过；
+     变更文档内所有仓库相对链接均已核验存在（6 处 `../../reports/...` 为本地科研产物引用）。
+4. **科学影响**。无。仅整理分支、本地过期临时运行目录与状态文档，未修改任何物理公式、数值算法、
+   冻结契约、原始数据或科学门禁。
+5. **已知问题与未运行项**。未修改许可证与版本元数据（`V03-REL`，须负责人决策）；未改动 Codex 正在
+   开发的 `V05-05A` 代码，也未执行 `git commit` 或远端推送，以免混入未完成的 `V05-05A` 工作树；
+   未运行前端构建与全量 `pytest`。
+6. **接续计划**。继续在 `codex/v05-observation-lab` 完成 `V05-05A` 后端测试、全栈验证与浏览器验收，
+   随后进入 `V05B-CI` 综合验收并按负责人确认的节奏合入 PR #17 / `main`。
+
+## 2026-12-12 V05-05A 虚拟光谱实验室收口与多样化仪器参数接入
+
+1. **改动**。扩展 `backend/scene_lab.py` 与 `frontend/src/components/SceneLab.tsx`，将底层
+   `GeneralSpectrometerConfig` 与 `SR430Configuration` / `SR430SyntheticCalibration` 已支持的硬件参数
+   全部参数化暴露，并在 `GET /api/scene-lab/status` 中提供 7 套典型仪器预设。新增便携与本机后端专项
+   测试 `tests/test_backend_scene_lab.py`。更新 `TASKS.md`、`docs/V05B_OBSERVATION.zh.md`、
+   `docs/project_status.{zh,en}.md`。
+2. **能力**。虚拟光谱实验室面向 190–1150 nm 真空氩等离子体（截断 Boltzmann，可选 Ar II 与均匀平板
+   自吸收），同一物理出射谱可一键切换 4 套阵列预设（通用中等分辨、便携光纤宽线型/倾斜响应、高分辨科研
+   CCD、高增益门控 ICCD）和 3 套 SR430 扫描预设（标准扫描、高分辨窄缝多窗、宽通带含波长偏置），并可展开
+   完整硬件参数（阵列：起止 FWHM、ILSF Lorentz 占比、起止相对响应、转换系数、暗计数率、读出噪声、满阱
+   饱和、ADC 位深、非线性曲率、设备标识；SR430：光栅 1/2、入出射狭缝、时间零点、起止 PMT 量子效率、
+   集光通量、透过率、波长偏置、暗计数率、线性计数率上限、设备标识），只需调参数即可映射真实仪器条件。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` 通过：`ruff check .` 0 错、`mypy src backend`
+     466 文件 0 问题、后端专项测试 `98 passed`（1 条既有 Starlette 弃用警告）、前端 `oxlint` 0 warning /
+     0 error（31 文件）、`tsc -b && vite build` 成功。
+   - V0.5-B 核心定向组（`test_scene_observation.py`、`test_spectral_grid_benchmark.py`、
+     `test_ar_line_catalog.py`、`test_sr430_prediction.py`、`test_spectral_contract_v2.py`、
+     `test_backend_scene_lab.py`）：`52 passed`（13.64 s）。
+   - `.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：
+     `5 cases matched exactly`。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` Git blob 保持
+     `7a450905fba892d1a7f920458a69256384c46160`。
+   - `scripts/audit_package_imports.py --check` 通过（466 模块、122 条包边，V0.3 边界通过）。
+   - `docs/textbook/verify_textbook.py` 通过（23 篇核心文档、18 实验，0 断链、0 缺锚）。
+4. **科学影响**。未修改任何底层物理公式、数值算法、容差、原始数据或冻结契约；仅将底层已验证的仪器硬件
+   参数暴露至虚拟实验室并强化 SR430 波长偏置叠加通带的源域覆盖校验。全部输出继续标注
+   `simulation_assumption_only`，不构成真实仪器标定或实验验收。
+5. **已知问题与未运行项**。未运行全库筛选 `pytest`、独立只读审查会话、浏览器交互实测与远端 GitHub CI；
+   本地修改尚未提交或推送（等待负责人确认提交切分与 PR #17 合并节奏）。`EXP-AR`、`V04-W2`、`V03-REL`
+   等既有阻塞项保持独立。
+6. **接续计划**。按负责人确认将本分支改动分批提交（文档整理 + `V05-05A`），完成 `V05B-CI` 独立复审与
+   GitHub CI 验收，随后与 PR #17 一并合入 `main`。
