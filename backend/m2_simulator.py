@@ -44,8 +44,8 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
 from arspectwin.schemas import AtomicSnapshot
-from arspectwin.simulate.forward import execute_forward
 from arspectwin.simulate.m2_forward import M2ForwardInput, calculate_m2_population_spectrum
+from arspectwin.simulate.scene import SceneSource, SceneSpec, execute_scene
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -971,8 +971,19 @@ class M2SimulatorService:
                 f"[{source_min_nm}, {source_max_nm}] nm"
             )
 
+        run_id = uuid.uuid4().hex[:12]
         try:
-            forward = execute_forward(
+            scene = SceneSpec(
+                run_id=run_id, wavelength_medium=instrument_cfg.wavelength_medium,
+                transfer="optically_thin", observation="array_expected_counts",
+                evidence="simulation_assumption_only",
+                sources=(
+                    *(SceneSource(role=b.role, sha256=b.sha256) for b in inputs.source_bindings),
+                    SceneSource(role="instrument_preset", sha256=preset.file_hash),
+                ),
+            )
+            forward = execute_scene(
+                scene,
                 M2ForwardInput(
                     atomic=atomic,
                     resonance=inputs.resonance,
@@ -993,7 +1004,7 @@ class M2SimulatorService:
                     intrinsic_lorentz_hwhm_pm=request.intrinsic_lorentz_hwhm_pm,
                     source_grid_points=request.source_grid_points,
                 )
-            )
+            ).native
         except Exception as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
 
@@ -1005,7 +1016,6 @@ class M2SimulatorService:
         col_conservation_error = forward.max_column_conservation_error
 
         # Persist traceable run artifacts inside runs/m2-sim/<run_id>/ and independently validate.
-        run_id = uuid.uuid4().hex[:12]
         self._runs_root.mkdir(parents=True, exist_ok=True)
         run_dir = self._run_dir(run_id)
         output_dir = run_dir / "output"

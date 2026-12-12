@@ -15,7 +15,10 @@ from arspectwin.instrument.general import (
     simulate_general_spectrometer,
 )
 from arspectwin.schemas import WavelengthMedium
-from arspectwin.simulate.broadband_forward import build_broadband_source_grid
+from arspectwin.simulate.broadband_forward import (
+    build_broadband_source_grid,
+    validate_vacuum_forward_workload,
+)
 from arspectwin.spectra.broadening import thermal_doppler_sigma_m
 from arspectwin.spectra.lines import intrinsic_spectrum
 
@@ -37,6 +40,7 @@ def predict_vacuum_line_spectrum(
     *,
     gas_temperature_K: float,
     instrument: GeneralSpectrometerModel,
+    enforce_work_budget: bool = False,
 ) -> VacuumLineForwardResult:
     """Broaden in-band vacuum line centres thermally and predict deterministic array counts.
 
@@ -63,6 +67,8 @@ def predict_vacuum_line_spectrum(
     ):
         raise ValueError("line radiances must be finite, non-negative and match the line centres")
 
+    if enforce_work_budget and line_centres_m.size > 1500:
+        raise ValueError("vacuum forward exceeds the 1500 line grid budget")
     sigma_m = thermal_doppler_sigma_m(line_centres_m, gas_temperature_K)
     gamma_m = np.zeros_like(sigma_m)
     min_fwhm_m = float(np.min(instrument.ilsf_fwhm_m))
@@ -74,6 +80,8 @@ def predict_vacuum_line_spectrum(
     # The shared grid builder caps the background. Check its nominal ILSF sampling after capping.
     if np.max(np.diff(wavelength_m)) > min_fwhm_m / 6 + 32 * np.finfo(np.float64).eps * upper_m:
         raise ValueError("the vacuum instrument band is too wide to resolve its ILSF on one grid")
+    if enforce_work_budget:
+        validate_vacuum_forward_workload(wavelength_m, line_centres_m.size, instrument)
     spectral_density = intrinsic_spectrum(
         wavelength_m, line_centres_m, line_radiance_W_m2_sr, sigma_m, gamma_m,
     )

@@ -82,29 +82,30 @@ def calculate_m2_population_spectrum(
     gaussian_sigma_m: float,
     lorentz_hwhm_m: float,
     source_grid_points: int,
+    resolve_line_cores: bool = True,
 ) -> tuple[AtomicCRSpectrum, GeneralSpectrometerObservation]:
     """Propagate supplied M2 volume populations on the instrument wavelength axis."""
     lower_m = instrument.wavelength_min_nm * 1e-9
     upper_m = instrument.wavelength_max_nm * 1e-9
     model = instrument.to_model()
-    line_padding_m = max(8.0 * gaussian_sigma_m, 130.0 * lorentz_hwhm_m)
-    selected = tuple(
-        line for line in atomic.transitions
-        if lower_m - line_padding_m <= line.wavelength_nm * 1e-9 <= upper_m + line_padding_m
-    )
-    centers = np.asarray([line.wavelength_nm * 1e-9 for line in selected], dtype=np.float64)
-    adaptive = build_broadband_source_grid(
-        lower_m, upper_m, centers,
-        np.full(centers.shape, gaussian_sigma_m, dtype=np.float64),
-        np.full(centers.shape, lorentz_hwhm_m, dtype=np.float64),
-        min_ilsf_fwhm_m=float(np.min(model.ilsf_fwhm_m)),
-        gaussian_core_samples=129,
-        minimum_spacing_m=0.0,
-        background_ilsf_divisions=24,
-    )
-    wavelength_m = np.unique(np.concatenate((
-        np.linspace(lower_m, upper_m, source_grid_points, dtype=np.float64), adaptive,
-    )))
+    wavelength_m = np.linspace(lower_m, upper_m, source_grid_points, dtype=np.float64)
+    if resolve_line_cores:
+        line_padding_m = max(8.0 * gaussian_sigma_m, 130.0 * lorentz_hwhm_m)
+        selected = tuple(
+            line for line in atomic.transitions
+            if lower_m - line_padding_m <= line.wavelength_nm * 1e-9 <= upper_m + line_padding_m
+        )
+        centers = np.asarray([line.wavelength_nm * 1e-9 for line in selected], dtype=np.float64)
+        adaptive = build_broadband_source_grid(
+            lower_m, upper_m, centers,
+            np.full(centers.shape, gaussian_sigma_m, dtype=np.float64),
+            np.full(centers.shape, lorentz_hwhm_m, dtype=np.float64),
+            min_ilsf_fwhm_m=float(np.min(model.ilsf_fwhm_m)),
+            gaussian_core_samples=129,
+            minimum_spacing_m=0.0,
+            background_ilsf_divisions=24,
+        )
+        wavelength_m = np.unique(np.concatenate((wavelength_m, adaptive)))
     spectrum = atomic_cr_spectrum(
         atomic, atomic.transitions, wavelength_m,
         population_by_level_m3=population_by_level_m3,
@@ -253,6 +254,8 @@ def calculate_m2_forward(inputs: M2ForwardInput) -> M2ForwardResult:
         gaussian_sigma_m=inputs.intrinsic_gaussian_sigma_pm * 1e-12,
         lorentz_hwhm_m=inputs.intrinsic_lorentz_hwhm_pm * 1e-12,
         source_grid_points=inputs.source_grid_points,
+        # The published Maxwellian preview and its artifacts use the uniform grid.
+        resolve_line_cores=False,
     )
     population = PopulationState(
         species="Ar I",

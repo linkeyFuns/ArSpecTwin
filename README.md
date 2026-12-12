@@ -18,6 +18,7 @@
 | 物理公式、单位与适用条件 | [docs/PHYSICS_MODELS.md](./docs/PHYSICS_MODELS.md) · [物理审查](./docs/PHYSICS_AUDIT.md) |
 | 软件分层架构与真实模块边界 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | 当前阶段状态与任务视图 | [docs/project_status.zh.md](./docs/project_status.zh.md) · [TASKS.md](./TASKS.md) · [tasks/todo.md](./tasks/todo.md) |
+| V0.5 统一正演与收敛复现 | [正演交付](./docs/V05_FORWARD_ENGINE.zh.md) · [收敛报告](./docs/V05_GRID_BENCHMARK.zh.md) |
 | 后端状态码与防篡改契约 | [docs/backend_error_codes.zh.md](./docs/backend_error_codes.zh.md) |
 | 编程智能体统一规约与协作流程 | [AGENTS.md](./AGENTS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [换机接管](./docs/ADD_A_HOST.md) |
 | 全部启动脚本与文档总索引 | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) · [docs/README.md](./docs/README.md) |
