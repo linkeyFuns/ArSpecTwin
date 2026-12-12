@@ -2477,3 +2477,22 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    主线历史 CI 仅用作基准。真实标定、实验、动力学及许可继续按原门禁管理。
 6. **接续计划**。本地草稿 PR 说明为 `reports/v05-github-pr-draft.md`。获授权后推送 V0.5 分支并开
    草稿 PR，核对 Python 3.12、3.13、前端以及实际分支 CI。先结束核心验收，再启动 V05-04。
+
+## 2026-12-12 V0.5 本地 Linux 复验
+
+1. **改动**。新增本地 Linux 验收记录。隔离验证使用固定提交 `dc47f19`、Ubuntu 子系统和
+   Python 3.13.18。工作区与受版本管理的配置未参与环境安装。
+2. **能力**。在无本机原始表的 Linux 条件下执行 CI 使用的筛选标记及工程检查，并复跑受
+   Windows 回环异常影响的配置门户和 M2 门户用例。
+3. **命令与结果**。隔离 Git 归档中 `ruff check .`、`mypy src backend`（463 个文件）和
+   `python -m scripts.audit_package_imports --check` 通过。与 CI 相同标记的 pytest 为
+   3402 通过、41 跳过、347 过滤、3 失败（532.79 s）。三项失败均为归档缺少 Git 元数据时
+   无法运行 `git check-ignore`。在带 Git 元数据的同提交浅克隆中执行
+   `python -m pytest -q tests/test_engineering_configuration.py tests/test_m2_platform.py tests/test_configured_web.py`，
+   29 项全部通过（11.11 s）。日志分别为 `reports/v05-linux-local-20261212-135040.log`
+   和 `reports/v05-linux-git-20261212-204646.log`。
+4. **科学影响**。补充平台兼容性验证。科学假设、源表、历史输出与精度门槛沿用原有记录。
+5. **已知问题与未运行项**。Windows 回环连接中止未在两组 Linux 验证中复现。本地 Linux 未
+   执行覆盖率、Python 3.12 或 GitHub Actions。归档筛选结果与浅克隆复验分别记录。
+6. **接续计划**。本地工程测试和相关回环用例已复验，综合验收仍需分支 GitHub CI。待负责人
+   授权后按现有草稿推送、开 PR 并读取对应提交的 CI 结果。
