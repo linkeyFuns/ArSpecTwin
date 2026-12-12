@@ -78,17 +78,10 @@ class SpectrumV2:
 
 
 class _SpectrumSource(Protocol):
-    @property
-    def wavelength_m(self) -> FloatArray: ...
-
-    @property
-    def spectral_density_W_m2_sr_m(self) -> FloatArray: ...
-
-    @property
-    def wavelength_medium(self) -> WavelengthMedium: ...
-
-    @property
-    def photon_energy_convention(self) -> PhotonEnergyConvention: ...
+    wavelength_m: FloatArray
+    spectral_density_W_m2_sr_m: FloatArray
+    wavelength_medium: WavelengthMedium
+    photon_energy_convention: PhotonEnergyConvention
 
 
 def _validated_source(spectrum: _SpectrumSource) -> tuple[FloatArray, FloatArray]:

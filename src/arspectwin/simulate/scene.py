@@ -86,14 +86,14 @@ class VacuumCatalogPrediction:
     by_species: dict[str, object]
 
 
-@dataclass(frozen=True)
+@dataclass
 class _RadianceSource:
+    """Adapt read-only model results to the frozen SpectrumV2 factory interface."""
+
     wavelength_m: NDArray[np.float64]
     spectral_density_W_m2_sr_m: NDArray[np.float64]
-    wavelength_medium: WavelengthMedium = WavelengthMedium.VACUUM
-    photon_energy_convention: PhotonEnergyConvention = (
-        PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE
-    )
+    wavelength_medium: WavelengthMedium
+    photon_energy_convention: PhotonEnergyConvention
 
 
 @dataclass(frozen=True)
@@ -208,7 +208,10 @@ def _scene_result(
 ) -> SceneResult[_AtomicResult]:
     source = native.intrinsic
     intrinsic = spectrum_v2(
-        source,
+        _RadianceSource(
+            source.wavelength_m, source.spectral_density_W_m2_sr_m,
+            source.wavelength_medium, source.photon_energy_convention,
+        ),
         grid=SpectralGridDeclaration(
             source.wavelength_medium,
             source.photon_energy_convention,
@@ -255,7 +258,12 @@ def _require_scene_sources(spec: SceneSpec, expected: set[str]) -> None:
 
 
 def _vacuum_density(wavelength_m: NDArray[np.float64], density: NDArray[np.float64]) -> SpectrumV2:
-    source = _RadianceSource(wavelength_m, density)
+    source = _RadianceSource(
+        wavelength_m,
+        density,
+        WavelengthMedium.VACUUM,
+        PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+    )
     return spectrum_v2(source, grid=SpectralGridDeclaration(
         source.wavelength_medium, source.photon_energy_convention, SpectralDensityUnit.PER_METRE,
     ))
