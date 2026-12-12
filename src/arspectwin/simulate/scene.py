@@ -1,7 +1,9 @@
-"""Compose steady argon source and transfer models with array observation."""
+"""Compose steady argon source and transfer models with native observations."""
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Generic, Literal, TypeVar, overload
 
@@ -21,12 +23,21 @@ from arspectwin.simulate.ar_ii_population import (
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardInput,
     BroadbandForwardResult,
+    BroadbandSourceResult,
+    VacuumPlasmaSourceInput,
     calculate_native_vacuum_broadband_forward,
+    calculate_vacuum_plasma_source,
 )
 from arspectwin.simulate.forward import execute_forward, population_states
 from arspectwin.simulate.line_catalog import SpeciesLineLedger, select_vacuum_catalog
 from arspectwin.simulate.m2_forward import M2ForwardInput, M2ForwardResult
 from arspectwin.simulate.population import PopulationState
+from arspectwin.simulate.scene_observation import (
+    ArraySceneAcquisition,
+    SceneAcquisition,
+    SceneObservation,
+    observe_exit_spectrum,
+)
 from arspectwin.simulate.vacuum_line_forward import (
     VacuumLineForwardResult,
     predict_vacuum_line_spectrum,
@@ -55,9 +66,8 @@ class SceneSpec(StrictModel):
     sources: tuple[SceneSource, ...] = Field(min_length=1)
     wavelength_medium: Literal[WavelengthMedium.AIR, WavelengthMedium.VACUUM]
     transfer: Literal["optically_thin", "uniform_slab"]
-    observation: Literal["array_expected_counts"]
+    observation: Literal["array_expected_counts", "sr430_scan_expected_counts"]
     evidence: Literal["simulation_assumption_only"]
-
 
 @dataclass(frozen=True, kw_only=True)
 class ArIISceneInput:
@@ -126,6 +136,106 @@ class SceneResult(Generic[_Result]):
     native: _Result
 
 
+@dataclass(frozen=True)
+class SceneSpectrum:
+    """Instrument-independent physical result and the identity of its inputs."""
+
+    synthesis_spec: SceneSpec
+    capabilities: SceneCapabilities
+    model_input_json: str
+    intrinsic: SpectrumV2
+    emergent: SpectrumV2
+    emergent_sha256: str
+    native: BroadbandSourceResult
+
+
+@dataclass(frozen=True)
+class ObservedSceneResult:
+    spec: SceneSpec
+    spectrum: SceneSpectrum
+    observation: SceneObservation
+
+
+def vacuum_plasma_sources(inputs: VacuumPlasmaSourceInput) -> tuple[SceneSource, ...]:
+    """Identify atomic source roles by species and source ID."""
+    sources = [("Ar I", inputs.neutral_snapshot)]
+    if inputs.parameters.include_ar_ii and inputs.ion_snapshot is not None:
+        sources.append(("Ar II", inputs.ion_snapshot))
+    return tuple(
+        SceneSource(role=f"atomic:{species}:{source.source_id}", sha256=source.source_hash)
+        for species, snapshot in sources for source in snapshot.sources
+    )
+
+
+def synthesize_scene(spec: SceneSpec, inputs: VacuumPlasmaSourceInput) -> SceneSpectrum:
+    """Compute the physical spectrum once, using a vacuum window independent of detection."""
+    if spec.wavelength_medium is not WavelengthMedium.VACUUM:
+        raise ValueError("this source model requires a vacuum-medium scene")
+    thin = inputs.parameters.self_absorption_mode == "none"
+    if thin != (spec.transfer == "optically_thin"):
+        raise ValueError("scene transfer does not match the vacuum plasma parameters")
+    if inputs.parameters.include_detector_noise:
+        raise ValueError("set the noise seed on the acquisition, not on the plasma source")
+    bound = {source.role: source.sha256 for source in spec.sources}
+    if len(bound) != len(spec.sources):
+        raise ValueError("vacuum plasma scene source roles must be unique")
+    if {source.role: source.sha256 for source in vacuum_plasma_sources(inputs)} != bound:
+        raise ValueError("scene atomic source roles or hashes differ from the bound snapshots")
+    snapshots = (("Ar I", inputs.neutral_snapshot), ("Ar II", inputs.ion_snapshot))
+    model_input_json = json.dumps({
+        "model": "vacuum_boltzmann",
+        "parameters": inputs.parameters.model_dump(mode="json"),
+        "source_bounds_m": inputs.source_bounds_m,
+        "sampling_fwhm_m": inputs.sampling_fwhm_m,
+        "atomic_snapshots": {
+            species: {
+                "id": atomic.snapshot_id,
+                "sha256": f"sha256:{hashlib.sha256(atomic.model_dump_json().encode()).hexdigest()}",
+            }
+            for species, atomic in snapshots
+            if atomic is not None and (species == "Ar I" or inputs.parameters.include_ar_ii)
+        },
+        "sources": dict(sorted(bound.items())),
+    }, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    computed = calculate_vacuum_plasma_source(inputs)
+    intrinsic = _vacuum_density(
+        computed.source_wavelength_m, computed.radiance.thin_density_W_m2_sr_m,
+    )
+    emergent = intrinsic if thin else _vacuum_density(
+        computed.source_wavelength_m, computed.radiance.emergent_density_W_m2_sr_m,
+    )
+    digest = hashlib.sha256(model_input_json.encode())
+    digest.update(np.asarray(emergent.wavelength_m, dtype="<f8").tobytes())
+    digest.update(np.asarray(emergent.spectral_density, dtype="<f8").tobytes())
+    return SceneSpectrum(
+        spec, SceneCapabilities(
+            "truncated_boltzmann", "selected_upper_levels",
+            supports_absorption=True, supports_mixed_species=True,
+        ),
+        model_input_json, intrinsic, emergent, f"sha256:{digest.hexdigest()}", computed,
+    )
+
+
+def observe_scene(
+    spec: SceneSpec, spectrum: SceneSpectrum, acquisition: SceneAcquisition,
+) -> ObservedSceneResult:
+    """Observe an existing scene. Run identity and acquisition may differ from synthesis."""
+    origin = spectrum.synthesis_spec
+    source_roles = {s.role: s.sha256 for s in spec.sources}
+    if (
+        spec.wavelength_medium is not origin.wavelength_medium
+        or spec.transfer != origin.transfer
+        or len(source_roles) != len(spec.sources)
+        or source_roles != {s.role: s.sha256 for s in origin.sources}
+    ):
+        raise ValueError("observation scene does not match the synthesized source")
+    array = isinstance(acquisition, ArraySceneAcquisition)
+    if array != (spec.observation == "array_expected_counts"):
+        raise ValueError("scene observation mode differs from the supplied acquisition")
+    observation = observe_exit_spectrum(spectrum.emergent, acquisition)
+    return ObservedSceneResult(spec, spectrum, observation)
+
+
 @overload
 def execute_scene(spec: SceneSpec, inputs: M2ForwardInput) -> SceneResult[M2ForwardResult]: ...
 
@@ -148,20 +258,38 @@ def execute_scene(
 ) -> SceneResult[BroadbandForwardResult]: ...
 
 
+@overload
+def execute_scene(
+    spec: SceneSpec, inputs: VacuumPlasmaSourceInput, *, acquisition: SceneAcquisition,
+) -> ObservedSceneResult: ...
+
+
 def execute_scene(
     spec: SceneSpec,
-    inputs: M2ForwardInput | ArIISceneInput | VacuumCatalogSceneInput | BroadbandForwardInput,
+    inputs: (
+        M2ForwardInput | ArIISceneInput | VacuumCatalogSceneInput | BroadbandForwardInput
+        | VacuumPlasmaSourceInput
+    ),
+    *,
+    acquisition: SceneAcquisition | None = None,
 ) -> (
     SceneResult[M2ForwardResult]
     | SceneResult[ArIIEmissionPrediction]
     | SceneResult[VacuumCatalogPrediction]
     | SceneResult[BroadbandForwardResult]
+    | ObservedSceneResult
 ):
     """Run a supplied model with its native assumptions and retain its native result.
 
     Native inputs own plasma conditions, line broadening, optical path and instrument
     configuration. Unsupported scene preferences fail during spec validation.
     """
+    if isinstance(inputs, VacuumPlasmaSourceInput):
+        if acquisition is None:
+            raise ValueError("vacuum source scenes require an explicit instrument acquisition")
+        return observe_scene(spec, synthesize_scene(spec, inputs), acquisition)
+    if acquisition is not None or spec.observation != "array_expected_counts":
+        raise ValueError("legacy scene inputs require their native array acquisition")
     if not isinstance(inputs, (
         M2ForwardInput, ArIISceneInput, VacuumCatalogSceneInput, BroadbandForwardInput,
     )):
