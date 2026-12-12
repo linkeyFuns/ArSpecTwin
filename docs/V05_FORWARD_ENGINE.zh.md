@@ -75,7 +75,10 @@ Critical 0、Required 0、Suggestion 1。定向组 56 项通过，Ruff、mypy（
 冻结谱契约的 Git blob 与 `005ce27` 一致，原夹具通过源码哈希校验。五组历史正演精确匹配。
 用独立主线归档比较全、短、长三个真空窗口，12 份输出的 SHA-256 全部匹配。独立复跑收敛矩阵
 得到相同数值字段，时间和内存只作各自机器实测。复审建议给单线、线比及像素增加独立精度门槛。
-本地筛选回归及远端状态见 [逐轮记录](../tasks/todo.md)。
+草稿 [PR #17](https://github.com/linkeyFuns/ArSpecTwin/pull/17) 首次 CI 在
+`7fdd8bca3ac4a597a4e8569db3ffcdd6db18cd0f` 上通过 Python 3.12、3.13 和前端，
+`full` 按手动触发规则跳过。[分支 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48978721863)
+本地筛选回归与 GitHub 筛选结果见 [逐轮记录](../tasks/todo.md)。
 
 ## 后续工作与负责人决策
 
