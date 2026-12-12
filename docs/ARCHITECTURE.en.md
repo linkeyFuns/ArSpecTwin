@@ -1,5 +1,9 @@
 # Physical layers and software boundaries
 
+> Updated: 2026-12-12. For the full dependency graph, measured module counts, and V0.3–V0.5 forward/observation flows, see the authoritative Chinese specification [ARCHITECTURE.md](ARCHITECTURE.md) and [V05_FORWARD_ENGINE.zh.md](V05_FORWARD_ENGINE.zh.md) / [V05B_OBSERVATION.zh.md](V05B_OBSERVATION.zh.md).
+>
+> Measured static import audit (`python scripts/audit_package_imports.py --check`): 466 modules, 122 package edges, V0.3 boundary guards passing (`spectra`, `instrument`, and `experiment` decoupled); one legacy 6-package strongly connected component (`datasets`, `identifiability`, `infer`, `learn`, `platform`, `simulate`) remains tracked.
+
 [Audit](PHYSICS_AUDIT.en.md) · [中文](ARCHITECTURE.md)
 
 | Layer | Current modules | Target boundary |

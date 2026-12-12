@@ -27,7 +27,7 @@
 | 4 | [backend_error_codes.zh.md](./backend_error_codes.zh.md) | 全栈后端 HTTP 状态码、`/status` 缺失清单与校验边界 |
 | 5 | [../TASKS.md](../TASKS.md) · [../tasks/todo.md](../tasks/todo.md) | 任务总览与逐轮留痕 |
 | 6 | [开发与科研标准](standards/README.md) | 工程、科学、数据、架构、测试、协作、汇报和发布 |
-| 7 | [V0.3 基线](V03_BASELINE.zh.md) · [开发交付](V03_DELIVERY.zh.md) · [实验交接](V03_EXPERIMENT_HANDOFF.zh.md) | 接管实测、正演变更、标定和交换边界 |
+| 7 | [V0.3 基线](V03_BASELINE.zh.md) · [V0.4 交接](V04_DELIVERY.zh.md) · [V0.5 正演](V05_FORWARD_ENGINE.zh.md) · [V0.5-B 观测](V05B_OBSERVATION.zh.md) | 阶段实测、统一正演、网格收敛与双仪器观测边界 |
 
 ---
 
@@ -46,7 +46,7 @@
 | 模型快照 | [models/](./models/) | 模型/拓扑的一次性说明 |
 | 智能体使用记录 | [ai_usage/](./ai_usage/) | 与编码智能体协作的约定与记录 |
 | 图片资源 | [assets/](./assets/) | 规范图集与文档插图（含 [16:9 项目说明图集](./assets/project_overview_16x9_20261206/README.md) 与 [科研图稿规范 v2](./scientific_figure_style_20261030.zh.md)） |
-| 历史归档 | [history/](./history/) · [progress_log.md](./progress_log.md) | 早期规划、历史阶段日志（历史说明书已归入 `notes/`） |
+| 历史归档 | [history/](./history/) · [progress_log.md](./progress_log.md) | 早期规划、2026-10-28 旧状态页归档（`project_status_20261028.*.md`）与历史阶段日志（历史说明书已归入 `notes/`） |
 
 ---
 
