@@ -4,6 +4,9 @@
 仍待证据。开发基准为 PR #15 合并提交 `0427d3b`，任务分支为
 `codex/v04-physics-instrument-diagnostics`。
 
+后续 V0.5 从 PR #16 合并后的 `005ce27` 接管。其主线 CI 及独立的本地重放证据见
+[V0.5 统一正演交付](V05_FORWARD_ENGINE.zh.md)。
+
 ## 开发前后与适用范围
 
 | 工作包 | V0.3 能力 | V0.4 验收与证据边界 |

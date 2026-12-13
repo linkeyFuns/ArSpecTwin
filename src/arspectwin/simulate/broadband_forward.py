@@ -10,12 +10,16 @@ import numpy as np
 from numpy.typing import NDArray
 from pydantic import BaseModel, Field, model_validator
 from scipy.constants import k as boltzmann_k
+from scipy.integrate import quad
+from scipy.special import ndtr
+from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.instrument.general import (
     GeneralSpectrometerModel,
     GeneralSpectrometerObservation,
     simulate_general_spectrometer,
 )
+from arspectwin.instrument.ilsf_accuracy import support_for_pseudo_voigt_mass_limit
 from arspectwin.schemas import AtomicLevel, AtomicSnapshot, Transition, WavelengthMedium
 from arspectwin.simulate.population import PopulationState
 from arspectwin.spectra.atomic import atomic_m1_spectrum
@@ -139,6 +143,7 @@ class BroadbandRadiance:
     free_bound_W_m2_sr: float
     line_quadrature_relative_error: float
     transmission_ratio: float
+    finite_window_line_radiance_W_m2_sr: float | None = None
 
 
 @dataclass(frozen=True)
@@ -283,7 +288,86 @@ def build_broadband_source_grid(
 
 
 def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwardResult:
-    """Apply native broadband assumptions through the array instrument model."""
+    """Apply the legacy air broadband assumptions through the array instrument."""
+    if inputs.instrument.wavelength_medium is not WavelengthMedium.AIR:
+        raise ValueError(
+            "broadband Ar I/II (200-1100 nm) requires an air-medium spectrometer configuration"
+        )
+    return _calculate_broadband_forward(inputs)
+
+
+def calculate_native_vacuum_broadband_forward(
+    inputs: BroadbandForwardInput,
+) -> BroadbandForwardResult:
+    """Compose existing exploratory plasma operators using native vacuum coordinates.
+
+    Use energy-level differences for line radiance. The existing centre-selection and
+    truncated Boltzmann assumptions still apply, including the uniform-slab domain.
+    """
+    if inputs.instrument.wavelength_medium is not WavelengthMedium.VACUUM:
+        raise ValueError("native vacuum plasma forward requires a vacuum instrument")
+    snapshots = [(inputs.neutral_snapshot, "Ar I")]
+    if inputs.parameters.include_ar_ii and inputs.ion_snapshot is not None:
+        snapshots.append((inputs.ion_snapshot, "Ar II"))
+    level_ids: set[str] = set()
+    for snapshot, species in snapshots:
+        if any(
+            line.wavelength_medium is not WavelengthMedium.VACUUM for line in snapshot.transitions
+        ):
+            raise ValueError("native vacuum plasma forward requires vacuum atomic snapshots")
+        if any(level.species != species for level in snapshot.levels):
+            raise ValueError(f"native vacuum plasma forward requires a pure {species} snapshot")
+        ids = {level.level_id for level in snapshot.levels}
+        if not ids.isdisjoint(level_ids):
+            raise ValueError("native vacuum plasma snapshots have overlapping level IDs")
+        level_ids.update(ids)
+    if inputs.parameters.photon_energy_convention != "level_energy_difference":
+        raise ValueError("native vacuum plasma forward requires the level-energy convention")
+    if inputs.parameters.self_absorption_mode == "explicit_4s_metastable_override":
+        raise ValueError("native vacuum plasma forward has no reviewed 4s override")
+    if inputs.parameters.include_continuum and inputs.parameters.electron_density_m3 <= 0:
+        raise ValueError("requested vacuum continuum requires positive electron density")
+    return _calculate_broadband_forward(inputs)
+
+
+def validate_vacuum_forward_workload(
+    wavelength_m: FloatArray, profile_count: int, instrument: GeneralSpectrometerModel,
+) -> None:
+    """Bound profile and instrument pair evaluations before evaluating the spectrum."""
+    support = support_for_pseudo_voigt_mass_limit(
+        12.0, float(np.max(instrument.ilsf_lorentz_fraction)), 1e-3,
+    ) * float(np.max(instrument.ilsf_fwhm_m))
+    left = np.searchsorted(wavelength_m, wavelength_m - support, side="left")
+    right = np.searchsorted(wavelength_m, wavelength_m + support, side="right")
+    work = int(np.sum(right - left, dtype=np.int64)) + wavelength_m.size * profile_count
+    # The existing full-vacuum reference needs about 795 million candidate pairs.
+    if work > 900_000_000:
+        raise ValueError("vacuum forward exceeds the profile and ILSF evaluation budget")
+
+
+def _line_fraction_in_window(
+    lo: float, hi: float, center: float, sigma: float, gamma: float,
+) -> float:
+    if gamma == 0.0:
+        return float(ndtr((hi - center) / sigma) - ndtr((lo - center) / sigma))
+    if sigma == 0.0:
+        return (math.atan((hi - center) / gamma) - math.atan((lo - center) / gamma)) / math.pi
+    # Compress the tails so a narrow line stays visible to the reference integrator.
+    width = max(sigma, gamma)
+
+    def density(angle: float) -> float:
+        offset = math.tan(angle)
+        return float(scipy_voigt_profile(offset, sigma / width, gamma / width)) * (1 + offset**2)
+
+    lower = math.atan((lo - center) / width)
+    upper = math.atan((hi - center) / width)
+    fraction, error = quad(density, lower, upper, epsabs=1e-10, epsrel=1e-9)
+    if not math.isfinite(fraction) or error > 1e-8:
+        raise ValueError("vacuum finite-window Voigt integral did not converge")
+    return float(fraction)
+
+
+def _calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwardResult:
     request = inputs.parameters
     full_snapshot = inputs.neutral_snapshot
     ar_ii_snapshot = inputs.ion_snapshot if request.include_ar_ii else None
@@ -291,15 +375,22 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
         raise ValueError("Ar II synthesis requires an Ar II atomic snapshot")
     instrument_model = inputs.instrument
 
-    if instrument_model.wavelength_medium is not WavelengthMedium.AIR:
-        raise ValueError(
-            "broadband Ar I/II (200-1100 nm) requires an air-medium spectrometer configuration"
-        )
+    medium = instrument_model.wavelength_medium
 
     det_min_nm = float(instrument_model.pixel_edges_m[0]) * 1.0e9
     det_max_nm = float(instrument_model.pixel_edges_m[-1]) * 1.0e9
-    win_min_nm = min(request.wavelength_min_nm, det_min_nm)
-    win_max_nm = max(request.wavelength_max_nm, det_max_nm)
+    if medium is WavelengthMedium.VACUUM:
+        roundoff_nm = 32 * float(np.finfo(np.float64).eps) * det_max_nm
+        if (
+            det_min_nm < request.wavelength_min_nm - roundoff_nm
+            or det_max_nm > request.wavelength_max_nm + roundoff_nm
+        ):
+            raise ValueError("vacuum spectrum window must cover the modeled instrument band")
+        win_min_nm = det_min_nm - roundoff_nm
+        win_max_nm = det_max_nm + roundoff_nm
+    else:
+        win_min_nm = min(request.wavelength_min_nm, det_min_nm)
+        win_max_nm = max(request.wavelength_max_nm, det_max_nm)
 
     selected_ar_i = tuple(
         tr
@@ -375,6 +466,8 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
 
     # --- Stage A1: Per-line Gaussian and Lorentzian broadening ---
     all_transitions = selected_ar_i + selected_ar_ii
+    if medium is WavelengthMedium.VACUUM and len(all_transitions) > 1500:
+        raise ValueError("vacuum forward exceeds the 1500 line grid budget")
     all_species = (["Ar I"] * len(selected_ar_i)) + (["Ar II"] * len(selected_ar_ii))
     centers_m = np.array([tr.wavelength_nm * 1.0e-9 for tr in all_transitions], dtype=np.float64)
     nat_max_pm = 0.0
@@ -403,7 +496,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             bd = compute_physical_broadening(
                 sp_trs,
                 levels_by_id,
-                wavelength_medium=WavelengthMedium.AIR,
+                wavelength_medium=medium,
                 species=sp_name,
                 gas_temperature_K=request.gas_temperature_K,
                 neutral_argon_density_m3=request.neutral_argon_density_m3,
@@ -447,7 +540,19 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
         sigmas_m,
         gammas_m,
         min_ilsf_fwhm_m=min_ilsf_fwhm_m,
+        gaussian_core_samples=129 if medium is WavelengthMedium.VACUUM else 33,
+        minimum_spacing_m=0.0 if medium is WavelengthMedium.VACUUM else 1.0e-16,
     )
+    if medium is WavelengthMedium.VACUUM and (
+        np.max(np.diff(source_grid_m))
+        > min_ilsf_fwhm_m / 6 + 32 * np.finfo(np.float64).eps * source_grid_m[-1]
+    ):
+        raise ValueError("the vacuum instrument band is too wide to resolve its ILSF on one grid")
+    if medium is WavelengthMedium.VACUUM:
+        profile_passes = 1 + int(request.self_absorption_mode != "none")
+        validate_vacuum_forward_workload(
+            source_grid_m, profile_passes * len(all_transitions), instrument_model,
+        )
 
     # --- Synthesize thin intrinsic line spectra via core atomic_m1_spectrum ---
     n_ar_i = len(selected_ar_i)
@@ -467,7 +572,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             gaussian_sigma_m=sigmas_m[:n_ar_i],
             lorentz_hwhm_m=gammas_m[:n_ar_i],
             photon_energy_convention=photon_conv,
-            wavelength_medium=WavelengthMedium.AIR,
+            wavelength_medium=medium,
         )
         thin_density += ar_i_spec.spectral_density_W_m2_sr_m
         ar_i_line_rads = ar_i_spec.integrated_line_radiance_W_m2_sr
@@ -496,7 +601,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             gaussian_sigma_m=sigmas_m[n_ar_i:],
             lorentz_hwhm_m=gammas_m[n_ar_i:],
             photon_energy_convention=photon_conv,
-            wavelength_medium=WavelengthMedium.AIR,
+            wavelength_medium=medium,
         )
         thin_density += ar_ii_spec.spectral_density_W_m2_sr_m
         ar_ii_line_rads = ar_ii_spec.integrated_line_radiance_W_m2_sr
@@ -527,6 +632,22 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
         if total_line_radiance > 0.0
         else 0.0
     )
+    finite_line_sum = None
+    if medium is WavelengthMedium.VACUUM:
+        lo, hi = map(float, source_grid_m[[0, -1]])
+        finite_line_sum = math.fsum(
+            float(radiance) * _line_fraction_in_window(
+                lo, hi, float(center), float(sigma), float(gamma),
+            )
+            for radiance, center, sigma, gamma in zip(
+                all_line_rads, centers_m, sigmas_m, gammas_m, strict=True,
+            )
+        )
+        quad_rel_err = (
+            abs(line_grid_integral - finite_line_sum) / finite_line_sum if finite_line_sum else 0.0
+        )
+        if not math.isfinite(quad_rel_err) or quad_rel_err > 1e-3:
+            raise ValueError("vacuum plasma source quadrature did not resolve the in-band radiance")
 
     # --- Stage A3: Optional electron-ion continuum ---
     cont_ff_rad = 0.0
@@ -541,7 +662,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
         )
         cont_spec = electron_ion_continuum_spectrum(
             source_grid_m,
-            wavelength_medium=WavelengthMedium.AIR,
+            wavelength_medium=medium,
             electron_density_m3=request.electron_density_m3,
             ion_density_m3=ion_density_for_cont,
             electron_temperature_eV=request.electron_temperature_eV,
@@ -649,7 +770,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             gaussian_sigma_m=sigmas_m,
             lorentz_hwhm_m=gammas_m,
             line_of_sight_m=request.line_of_sight_m,
-            wavelength_medium=WavelengthMedium.AIR,
+            wavelength_medium=medium,
         )
         emergent_density = sa_result.transfer.emergent_spectral_radiance
         line_tau0 = sa_result.line_center_optical_depth
@@ -702,6 +823,7 @@ def calculate_broadband_forward(inputs: BroadbandForwardInput) -> BroadbandForwa
             free_bound_W_m2_sr=cont_fb_rad,
             line_quadrature_relative_error=quad_rel_err,
             transmission_ratio=sa_ratio,
+            finite_window_line_radiance_W_m2_sr=finite_line_sum,
         ),
         assumptions=BroadbandAssumptions(
             effective_neutral_upper_column_m2=effective_upper_col,

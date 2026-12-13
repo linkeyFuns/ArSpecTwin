@@ -1,0 +1,40 @@
+{
+  "max_grid_points": 30000,
+  "max_pair_evaluations": 900000000,
+  "meshes": [
+    {"name": "uniform_6", "ilsf_divisions": 6, "core_samples": 33, "adaptive": false},
+    {"name": "adaptive_33", "ilsf_divisions": 6, "core_samples": 33, "adaptive": true},
+    {"name": "adaptive_core_129", "ilsf_divisions": 6, "core_samples": 129, "adaptive": true},
+    {"name": "adaptive_background_24", "ilsf_divisions": 24, "core_samples": 33, "adaptive": true},
+    {"name": "adaptive_129", "ilsf_divisions": 24, "core_samples": 129, "adaptive": true}
+  ],
+  "cases": [
+    {"name": "euv_isolated", "band_nm": [12.9, 14.1], "temperature_K": 300,
+     "fwhm_nm": 0.015, "pixels": 60,
+     "lines": [{"center_nm": 13.50731, "radiance_W_m2_sr": 1.0, "gamma_nm": 0.0}]},
+    {"name": "vuv_cold", "band_nm": [45, 47], "temperature_K": 0.03,
+     "fwhm_nm": 0.025, "pixels": 80,
+     "lines": [{"center_nm": 46.1234567, "radiance_W_m2_sr": 1.0, "gamma_nm": 0.0}]},
+    {"name": "visible_blend", "band_nm": [749, 751], "temperature_K": 600,
+     "fwhm_nm": 0.08, "pixels": 160,
+     "lines": [{"center_nm": 749.9989, "radiance_W_m2_sr": 0.7, "gamma_nm": 0.0},
+               {"center_nm": 750.0011, "radiance_W_m2_sr": 1.3, "gamma_nm": 0.0}]},
+    {"name": "nir_hwhm", "band_nm": [1238, 1242], "temperature_K": 1300,
+     "fwhm_nm": 0.12, "pixels": 96,
+     "lines": [{"center_nm": 1238.018, "radiance_W_m2_sr": 1.0, "gamma_nm": 0.09},
+               {"center_nm": 1237.97, "radiance_W_m2_sr": 0.7, "gamma_nm": 0.08}]},
+    {"name": "mir_multiple", "band_nm": [6982, 6988], "temperature_K": 900,
+     "fwhm_nm": 0.3, "pixels": 120,
+     "lines": [{"center_nm": 6982.4, "radiance_W_m2_sr": 0.5, "gamma_nm": 0.0},
+               {"center_nm": 6985.274, "radiance_W_m2_sr": 1.5, "gamma_nm": 0.001},
+               {"center_nm": 6987.99, "radiance_W_m2_sr": 0.8, "gamma_nm": 0.004}]},
+    {"name": "edge_gaussian", "band_nm": [499.5, 500.5], "temperature_K": 4500,
+     "fwhm_nm": 0.018, "pixels": 200,
+     "lines": [{"center_nm": 499.5, "radiance_W_m2_sr": 1.0, "gamma_nm": 0.0},
+               {"center_nm": 499.498, "radiance_W_m2_sr": 0.8, "gamma_nm": 0.0},
+               {"center_nm": 500.5, "radiance_W_m2_sr": 0.9, "gamma_nm": 0.0}]},
+    {"name": "background_control", "band_nm": [800, 816], "temperature_K": 600,
+     "fwhm_nm": 0.025, "pixels": 320,
+     "lines": [{"center_nm": 808.048, "radiance_W_m2_sr": 1.0, "gamma_nm": 0.0}]}
+  ]
+}

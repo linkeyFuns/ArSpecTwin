@@ -9,11 +9,21 @@ import numpy as np
 import pytest
 
 from arspectwin.atomic.io import file_sha256
-from arspectwin.schemas import AtomicLevel, AtomicSnapshot, LicenseStatus, SourceRecord
+from arspectwin.instrument.config import load_general_spectrometer_config
+from arspectwin.schemas import (
+    AtomicLevel,
+    AtomicSnapshot,
+    LicenseStatus,
+    SourceRecord,
+    Transition,
+    WavelengthMedium,
+)
 from arspectwin.simulate.ar_ii_population import (
     ar_ii_atomic_snapshot_sha256,
     load_ar_ii_external_population,
+    predict_ar_ii_emission,
 )
+from arspectwin.simulate.scene import ArIISceneInput, SceneSource, SceneSpec, execute_scene
 from arspectwin.spectra.lines import voigt_profile
 from scripts.audit_ar_ii_lines import gaussian_window_fraction
 from scripts.run_ar_ii_prescribed_state import PrescribedState
@@ -107,6 +117,65 @@ def test_external_partial_population_and_charge_inventory(tmp_path, external_inp
     path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="SHA-256 hash mismatch"):
         load_ar_ii_external_population(path, atomic, expected_sha256=digest)
+
+
+def test_scene_preserves_prescribed_ar_ii_spectrum_and_rejects_other_domains(
+    tmp_path: Path, external_input: tuple[AtomicSnapshot, dict],
+) -> None:
+    template, payload = external_input
+    atomic = AtomicSnapshot(
+        schema_version=template.schema_version, snapshot_id=template.snapshot_id,
+        sources=template.sources,
+        levels=(*template.levels, AtomicLevel(
+            level_id="lower", display_name="lower", species="Ar II", energy_eV=12,
+            degeneracy=1, source_id="fixture",
+        )),
+        transitions=(Transition(
+            transition_id="test-line", upper_level_id="upper", lower_level_id="lower",
+            wavelength_nm=413, wavelength_medium=WavelengthMedium.AIR,
+            einstein_a_s=1e6, source_id="fixture",
+        ),),
+    )
+    path = tmp_path / "population.json"
+    path.write_text(json.dumps({
+        **payload, "atomic_snapshot_sha256": ar_ii_atomic_snapshot_sha256(atomic),
+    }), encoding="utf-8")
+    digest = file_sha256(path)
+    bound = load_ar_ii_external_population(path, atomic, expected_sha256=digest)
+    instrument = load_general_spectrometer_config(
+        Path(__file__).resolve().parents[1]
+        / "configs/instruments/generic_silicon_oes_ilsf_0p25nm_v0.1.0.yaml"
+    )
+    axis = np.linspace(*instrument.model.pixel_edges_m[[0, -1]], 45001)
+    native = predict_ar_ii_emission(atomic, bound, instrument.model, axis, gaussian_sigma_m=2e-11)
+    inputs = ArIISceneInput(
+        atomic=atomic, state=bound, instrument=instrument.config, wavelength_m=axis,
+        gaussian_sigma_m=2e-11,
+    )
+    spec = SceneSpec(
+        run_id="a11f17a00001", sources=(SceneSource(role="population", sha256=digest),),
+        wavelength_medium=WavelengthMedium.AIR, transfer="optically_thin",
+        observation="array_expected_counts", evidence="simulation_assumption_only",
+    )
+    scene = execute_scene(spec, inputs)
+    assert scene.population == (bound.population,)
+    assert scene.capabilities.population_scope == "prescribed_partial"
+    assert scene.emergent is scene.intrinsic
+    np.testing.assert_array_equal(
+        scene.intrinsic.spectral_density, native.intrinsic.spectral_density_W_m2_sr_m,
+    )
+    np.testing.assert_array_equal(
+        scene.observation.expected_linear_counts, native.detector.expected_linear_counts,
+    )
+    with pytest.raises(ValueError, match="scene wavelength medium differs"):
+        execute_scene(
+            spec.model_copy(update={"wavelength_medium": WavelengthMedium.VACUUM}), inputs,
+        )
+    with pytest.raises(ValueError, match="observation"):
+        SceneSpec.model_validate({**spec.model_dump(), "observation": "sr430"})
+    mismatched_sources = (SceneSource(role="population", sha256="b" * 64),)
+    with pytest.raises(ValueError, match="scene sources do not cover"):
+        execute_scene(spec.model_copy(update={"sources": mismatched_sources}), inputs)
 
 
 @pytest.mark.parametrize(("key", "value", "message"), [

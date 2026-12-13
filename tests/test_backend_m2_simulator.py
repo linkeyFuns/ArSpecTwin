@@ -325,6 +325,10 @@ def test_m2_simulator_runs_on_local_public_nist_and_lxcat_databases(
     inst_dl = client.get(f"/api/m2/simulator/runs/{run_id}/artifacts/instrument-config.yaml")
     assert inst_dl.status_code == 200
     assert yaml.safe_load(inst_dl.text)["simulation_assumption_only"] is True
+    with np.load(svc.artifact(run_id, "m2-cr-simulation.npz"), allow_pickle=False) as arrays:
+        np.testing.assert_array_equal(
+            arrays["source_wavelength_m"], np.linspace(200.0 * 1e-9, 1100.0 * 1e-9, 12001)
+        )
 
     # Out-of-instrument plot range is rejected with 422.
     bad_plot = client.post(
@@ -478,11 +482,18 @@ def test_eedf_spectrum_matches_line_emission_and_changes_with_distribution(
     }
     coarse = client.post(route, json=narrow_request)
     fine = client.post(route, json={**narrow_request, "source_grid_points": 25001})
-    assert coarse.status_code == fine.status_code == 200
+    reference = client.post(route, json={**narrow_request, "source_grid_points": 200001})
+    assert coarse.status_code == fine.status_code == reference.status_code == 200
     coarse_counts = np.asarray(coarse.json()["expected_counts"])
+    fine_counts = np.asarray(fine.json()["expected_counts"])
+    reference_counts = np.asarray(reference.json()["expected_counts"])
     assert np.max(coarse_counts) > 100.0 * np.median(coarse_counts)
     assert coarse.json()["resolved_source_grid_points"] > 2001
-    assert np.max(np.asarray(fine.json()["expected_counts"])) > 100.0 * np.median(coarse_counts)
+    # The measured L1 errors for this 1 pm case are 0.1183% and 0.0724%.
+    # Keep 0.2% as a fixture-specific regression bound, not a general accuracy claim.
+    coarse_l1 = np.abs(coarse_counts - reference_counts).sum() / reference_counts.sum()
+    fine_l1 = np.abs(fine_counts - reference_counts).sum() / reference_counts.sum()
+    assert fine_l1 < coarse_l1 < 2e-3
 
     invalid = client.post(route, json={**request, "instrument_preset": "not-an-instrument"})
     assert invalid.status_code == 422
