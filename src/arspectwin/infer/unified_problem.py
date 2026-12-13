@@ -34,6 +34,15 @@ from arspectwin.infer.bounded_fit import (
 from arspectwin.infer.m1_counts import detector_count_fit_mask
 from arspectwin.infer.map import GaussianPrior
 from arspectwin.infer.multistart import OptimizationAttemptStatus, fit_map_multistart
+from arspectwin.infer.validation_gate import (
+    EvidenceLevel,
+    ExperimentalApprovalBinding,
+    ExperimentalValidationGateError,
+    ScientificValidationClaim,
+    VerifiedApprovalAudit,
+    evaluate_validation_claim,
+    verify_experimental_approval_binding,
+)
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.scene import ObservedSceneResult
 from arspectwin.simulate.scene_observation import (
@@ -59,7 +68,6 @@ DataOrigin = Literal[
     "experimental_unapproved",
     "experimental_approved",
 ]
-EvidenceLevel = Literal["E0", "E1", "E2", "E3", "E4", "E5", "E6"]
 
 
 def _readonly_float(values: ArrayLike, *, name: str, ndim: int = 1) -> FloatArray:
@@ -128,6 +136,7 @@ class ForwardModelIdentity(StrictModel):
     review_status: Literal["simulation_assumption_only", "unreviewed", "approved"] = (
         "simulation_assumption_only"
     )
+    code_version: str | None = None
 
 
 class ParameterSpec(StrictModel):
@@ -175,27 +184,6 @@ class ParameterSpec(StrictModel):
 
     def optimizer_initial(self) -> float:
         return transform_to_optimizer(self.value, self.transform)
-
-
-class ScientificValidationClaim(StrictModel):
-    """Explicit separation between synthetic recovery and experimental validation."""
-
-    claim_scope: Literal[
-        "synthetic_recovery_only",
-        "experimental_unapproved_diagnostic",
-        "experimental_validated",
-    ]
-    experimental_validation: bool
-    evidence_level: EvidenceLevel
-    caveats: tuple[str, ...] = ()
-
-    @model_validator(mode="after")
-    def _validate_claim(self) -> ScientificValidationClaim:
-        if self.claim_scope != "experimental_validated" and self.experimental_validation:
-            raise ValueError("experimental_validation=True requires experimental_validated scope")
-        if self.experimental_validation and self.evidence_level not in ("E4", "E5", "E6"):
-            raise ValueError("experimental validation requires evidence level E4, E5, or E6")
-        return self
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -654,6 +642,9 @@ class BoundInferenceProblem:
     problem: InferenceProblem
     observation: DiagnosticObservation
     forward_predictor: Callable[[dict[str, float]], ArrayLike]
+    approval_binding: ExperimentalApprovalBinding | None = None
+    strict_validation_gate: bool = False
+    verified_approval: VerifiedApprovalAudit | None = None
 
     def __post_init__(self) -> None:
         obs = self.observation
@@ -673,6 +664,24 @@ class BoundInferenceProblem:
             "E6",
         ):
             raise ValueError("synthetic observation cannot claim experimental evidence E4-E6")
+        if self.verified_approval is not None:
+            raise ValueError(
+                "verified_approval is computed internally from approval_binding; do not inject it"
+            )
+        if self.approval_binding is not None:
+            audit = verify_experimental_approval_binding(
+                forward_model=self.problem.forward_model,
+                observation=obs,
+                problem_evidence_level=self.problem.evidence_level,
+                binding=self.approval_binding,
+            )
+            object.__setattr__(self, "verified_approval", audit)
+        elif self.strict_validation_gate and obs.data_origin == "experimental_approved":
+            raise ExperimentalValidationGateError(
+                "missing_approval_binding",
+                "strict_validation_gate requires a verified ExperimentalApprovalBinding "
+                "for experimental_approved observations",
+            )
 
     def predict_valid_from_transformed(self, transformed_free: FloatArray) -> FloatArray:
         phys = self.problem.physical_mapping(transformed_free)
@@ -722,38 +731,36 @@ class InferenceResult:
 def _validation_claim_for(
     problem: InferenceProblem,
     observation: DiagnosticObservation,
+    *,
+    verified_approval: VerifiedApprovalAudit | None = None,
 ) -> ScientificValidationClaim:
-    if observation.data_origin == "synthetic_simulation":
-        caveats = (
-            "Synthetic recovery only; does not validate real experimental plasma parameters.",
-            f"Forward model review_status={problem.forward_model.review_status}.",
-        )
-        return ScientificValidationClaim(
-            claim_scope="synthetic_recovery_only",
-            experimental_validation=False,
-            evidence_level=problem.evidence_level,
-            caveats=caveats,
-        )
-    if (
-        observation.data_origin == "experimental_approved"
-        and problem.forward_model.review_status == "approved"
-    ):
-        return ScientificValidationClaim(
-            claim_scope="experimental_validated",
-            experimental_validation=True,
-            evidence_level=observation.evidence_level,
-            caveats=(f"Bound to approval_record_id={observation.approval_record_id}.",),
-        )
-    return ScientificValidationClaim(
-        claim_scope="experimental_unapproved_diagnostic",
-        experimental_validation=False,
-        evidence_level=observation.evidence_level,
-        caveats=(
-            "Not certified for experimental validation: "
-            f"data_origin={observation.data_origin}, "
-            f"forward_model.review_status={problem.forward_model.review_status}.",
-        ),
+    return evaluate_validation_claim(
+        problem,
+        observation,
+        verified_approval=verified_approval,
     )
+
+
+def _prepare_gaussian_whitening(
+    bound: BoundInferenceProblem,
+    y_valid: FloatArray,
+) -> tuple[FloatArray, FloatArray, FloatArray | None, Callable[[FloatArray], FloatArray]]:
+    """Build whitened observation, sigma, Cholesky factor, and forward model callable."""
+    obs = bound.observation
+    cov = obs.valid_covariance()
+    if cov is not None:
+        chol = np.linalg.cholesky(cov)
+        y_target = np.asarray(np.linalg.solve(chol, y_valid), dtype=np.float64)
+        sigma_target = np.ones_like(y_target)
+
+        def _whitened_model(theta: FloatArray) -> FloatArray:
+            pred = bound.predict_valid_from_transformed(theta)
+            return np.asarray(np.linalg.solve(chol, pred), dtype=np.float64)
+
+        return y_target, sigma_target, chol, _whitened_model
+    assert obs.variance is not None
+    sigma_target = np.sqrt(np.asarray(obs.variance[obs.valid_mask], dtype=np.float64))
+    return y_valid, sigma_target, None, bound.predict_valid_from_transformed
 
 
 class _InferenceBudgetExceeded(RuntimeError):
@@ -805,7 +812,7 @@ def solve_inference_problem(bound: BoundInferenceProblem) -> InferenceResult:
     free = problem.free_parameters
     free_names = tuple(p.name for p in free)
     free_units = tuple(p.unit for p in free)
-    claim = _validation_claim_for(problem, obs)
+    claim = _validation_claim_for(problem, obs, verified_approval=bound.verified_approval)
     mask = obs.valid_mask
     y_valid = np.asarray(obs.values[mask], dtype=np.float64)
     dof = int(y_valid.size - len(free))
@@ -859,25 +866,7 @@ def solve_inference_problem(bound: BoundInferenceProblem) -> InferenceResult:
     # - gaussian_map: 0.5 * (data_chi_square + prior_chi_square)
     # - poisson_mle / poisson_map: Poisson deviance (+ prior_chi_square for MAP)
     if problem.likelihood == "gaussian_wls":
-        cov = obs.valid_covariance()
-        chol_wls: FloatArray | None = None
-        model_wls: Callable[[FloatArray], FloatArray]
-        if cov is not None:
-            chol_wls = np.linalg.cholesky(cov)
-            y_target = np.linalg.solve(chol_wls, y_valid)
-            sigma_target = np.ones_like(y_target)
-
-            def _whitened_wls(theta: FloatArray) -> FloatArray:
-                assert chol_wls is not None
-                pred = bound.predict_valid_from_transformed(theta)
-                return np.asarray(np.linalg.solve(chol_wls, pred), dtype=np.float64)
-
-            model_wls = _whitened_wls
-        else:
-            assert obs.variance is not None
-            y_target = y_valid
-            sigma_target = np.sqrt(np.asarray(obs.variance[mask], dtype=np.float64))
-            model_wls = bound.predict_valid_from_transformed
+        y_target, sigma_target, chol_wls, model_wls = _prepare_gaussian_whitening(bound, y_valid)
 
         res = fit_bounded_wls_multistart(y_target, sigma_target, model_wls, fit_spec)
         if res.status != "fitted" or res.parameters is None or res.objective is None:
@@ -943,25 +932,7 @@ def solve_inference_problem(bound: BoundInferenceProblem) -> InferenceResult:
     if problem.likelihood == "gaussian_map":
         prior = problem.gaussian_prior()
         assert prior is not None
-        cov = obs.valid_covariance()
-        chol_map: FloatArray | None = None
-        model_map: Callable[[FloatArray], FloatArray]
-        if cov is not None:
-            chol_map = np.linalg.cholesky(cov)
-            y_target = np.linalg.solve(chol_map, y_valid)
-            sigma_target = np.ones_like(y_target)
-
-            def _whitened_map(theta: FloatArray) -> FloatArray:
-                assert chol_map is not None
-                pred = bound.predict_valid_from_transformed(theta)
-                return np.asarray(np.linalg.solve(chol_map, pred), dtype=np.float64)
-
-            model_map = _whitened_map
-        else:
-            assert obs.variance is not None
-            y_target = y_valid
-            sigma_target = np.sqrt(np.asarray(obs.variance[mask], dtype=np.float64))
-            model_map = bound.predict_valid_from_transformed
+        y_target, sigma_target, chol_map, model_map = _prepare_gaussian_whitening(bound, y_valid)
 
         eval_count = 0
         map_budget_hit = False

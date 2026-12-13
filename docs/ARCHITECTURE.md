@@ -224,6 +224,15 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 - **HiPIMS 刚性瞬态 CR 与门控 SR430（V0.7-B）**：`kinetics.transient_cr` 复用冻结 `assemble_temperature_node` 分解 $\mathbf{M} _ \mathrm{rad} + n_e \mathbf{K}(T_e)$ 并按驱动拐点分段以 `Radau`/`BDF` + 解析 Jacobian 求解瞬态布居（附粒子守恒与非负门禁）；`simulate.transient_sr430` 复用 `atomic_cr_spectrum` 与 `predict_synthetic_sr430_counts` 执行有限门控积分、触发延迟/抖动卷积与瞬时峰值计数率上限拦截。
 - **N₂ 第二正系分子带闭环（V0.7-C）**：`spectra.molecular_n2_sps` 加载版本化公开常数谱表 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`（ $v'=0 \to v'' \in \{0,1,2\}$ ），产出标准不可变 `SpectrumV2` 并直接复用既有 `observe_exit_spectrum`、统一反演与局部 Fisher 诊断。详见 [V0.7-B/C 交付说明](V07_TRANSIENT_AND_N2_SPS.zh.md)。
 
+### 4.10 V0.7-D 科学验证、瞬态精度与多物种系统收敛
+
+在 `main@041e35f` 之上补强实验门禁、瞬态数值可靠性、独立三重态分子参考、受控 Ar I + N₂ 多物种叠加、模型失配拒诊与独立工作台，静态包边维持 `123` 条（`486` 模块，0 新增包边、0 禁止依赖边、0 新增模块环）：
+
+- **实验验证硬门禁（V07-D02）**：`infer.validation_gate` 直接复用 `experiment.intake.HumanReviewRecord` 与 `DatasetRole`，强核验磁盘审批文件 SHA-256、规范内容哈希、代码版本、标定域覆盖与独立留出角色，强制隔离 E4 标定与 E5/E6 独立实验验证。
+- **瞬态连续寻峰与抖动协方差（V07-D03）**：`kinetics.transient_cr` 暴露驱动拐点与 ODE 步点；`simulate.transient_sr430` 引入拐点切分自适应 Gauss–Legendre 细分、有界连续峰值搜索及逐触发随机抖动的全协方差定律额外方差/箱间协方差。
+- **N₂ 独立三重态参考与 Ar/N₂ 叠加（V07-D04 / V07-D05）**：`spectra.molecular_n2_reference` 精确对角化 $^3\Pi$ 转动–自旋轨道哈密顿量并标定 Hund (b) 适用域（ `FWHM >= 0.25 nm` ）；`simulate.multispecies_scene` 实现受控光学薄给定布居 Ar I + N₂ SPS 叠加与混线审计。
+- **模型失配拒诊与瞬态/分子工作台（V07-D06 / V07-D07）**：`infer.mismatch_diagnostics` 对收敛、边界、多初值、局部秩、卡方上尾、残差自相关与局部异常值输出结构化拒诊判定；独立薄后端 `/api/workbench-v07/*` 与 `TransientMolecularWorkbench.tsx` 完成本地浏览器实跑验收。详见 [V0.7-D 科学验证报告](V07D_SCIENTIFIC_VALIDATION.zh.md)。
+
 ## 5. 契约约定
 
 核心契约优先复用带验证的模型与带单位的数值数据包。

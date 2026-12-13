@@ -259,20 +259,23 @@ def detect_spectral_peaks(
         lb = int(left_bases[i])
         rb = int(right_bases[i])
 
-        # Exact 3-point Lagrange parabola vertex for arbitrary (possibly non-uniform) spacing.
+        # Centered 3-point Lagrange parabola vertex (avoids catastrophic cancellation near x1).
         center_nm = float(wl[idx])
         if 0 < idx < wl.size - 1:
             x0, x1, x2 = float(wl[idx - 1]), float(wl[idx]), float(wl[idx + 1])
             y0, y1, y2 = float(y_corr[idx - 1]), float(y_corr[idx]), float(y_corr[idx + 1])
-            c0 = y0 / ((x0 - x1) * (x0 - x2))
-            c1 = y1 / ((x1 - x0) * (x1 - x2))
-            c2 = y2 / ((x2 - x0) * (x2 - x1))
-            quad_a = c0 + c1 + c2
-            if quad_a < 0.0:
-                quad_b = -(c0 * (x1 + x2) + c1 * (x0 + x2) + c2 * (x0 + x1))
-                vertex = -quad_b / (2.0 * quad_a)
-                if x0 < vertex < x2:
-                    center_nm = float(vertex)
+            d0 = x0 - x1
+            d2 = x2 - x1
+            denom = d0 * d2 * (d0 - d2)
+            if denom != 0.0:
+                dy0 = y0 - y1
+                dy2 = y2 - y1
+                quad_a = (dy0 * d2 - dy2 * d0) / denom
+                if quad_a < 0.0:
+                    quad_b = (dy2 * d0 * d0 - dy0 * d2 * d2) / denom
+                    vertex = x1 - quad_b / (2.0 * quad_a)
+                    if x0 < vertex < x2:
+                        center_nm = float(vertex)
 
         # Empirical FWHM via linear interpolation of half-maximum crossings within [lb, rb].
         half_max = 0.5 * height_above

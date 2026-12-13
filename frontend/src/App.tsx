@@ -21,10 +21,12 @@ import { Prediction } from './components/Prediction'
 import { M1Recovery } from './components/M1Recovery'
 import { SceneLab } from './components/SceneLab'
 import { DiagnosticsWorkbench } from './components/DiagnosticsWorkbench'
+import { TransientMolecularWorkbench } from './components/TransientMolecularWorkbench'
 
 type Tab =
   | 'sceneLab'
   | 'diagnostics'
+  | 'transientMolecular'
   | 'broadband'
   | 'm1sim'
   | 'm2sim'
@@ -53,6 +55,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
     tabs: [
       { key: 'sceneLab', label: '虚拟光谱实验室' },
       { key: 'diagnostics', label: '科学诊断引擎' },
+      { key: 'transientMolecular', label: '瞬态与分子工作台' },
       { key: 'broadband', label: 'Ar 放电光谱模拟' },
       { key: 'm1sim', label: 'M1 公开库模拟' },
       { key: 'm2sim', label: 'M2 CR 公开库模拟' },
@@ -121,6 +124,8 @@ function App() {
         return <SceneLab />
       case 'diagnostics':
         return <DiagnosticsWorkbench />
+      case 'transientMolecular':
+        return <TransientMolecularWorkbench />
       case 'broadband':
         return <BroadbandArISimulator />
       case 'm1sim':
