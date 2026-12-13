@@ -30,7 +30,16 @@ from arspectwin.simulate.broadband_forward import (
 )
 from arspectwin.simulate.forward import execute_forward, population_states
 from arspectwin.simulate.line_catalog import SpeciesLineLedger, select_vacuum_catalog
-from arspectwin.simulate.m2_forward import M2ForwardInput, M2ForwardResult
+from arspectwin.simulate.m2_forward import (
+    M2EEDFSourceInput,
+    M2EEDFSourceResult,
+    M2ForwardInput,
+    M2ForwardResult,
+    M2SourceInput,
+    M2SourceResult,
+    calculate_m2_eedf_source,
+    calculate_m2_source,
+)
 from arspectwin.simulate.population import PopulationState
 from arspectwin.simulate.scene_observation import (
     ArraySceneAcquisition,
@@ -108,14 +117,19 @@ class _RadianceSource:
 
 @dataclass(frozen=True)
 class SceneCapabilities:
-    population_model: Literal["maxwellian_cr", "prescribed_partial", "truncated_boltzmann"]
+    population_model: Literal[
+        "maxwellian_cr", "eedf_cr", "prescribed_partial", "truncated_boltzmann"
+    ]
     population_scope: Literal["reduced_network", "prescribed_partial", "selected_upper_levels"]
     supports_absorption: bool = False
-    supports_non_maxwellian_eedf: Literal[False] = False
+    supports_non_maxwellian_eedf: bool = False
     supports_transient: Literal[False] = False
     supports_mixed_species: bool = False
     has_approved_calibration: Literal[False] = False
     supports_calibrated_absolute_counts: Literal[False] = False
+    review_status: Literal["simulation_assumption_only", "unreviewed"] = (
+        "simulation_assumption_only"
+    )
 
 
 _Result = TypeVar(
@@ -123,6 +137,11 @@ _Result = TypeVar(
     BroadbandForwardResult,
 )
 _AtomicResult = TypeVar("_AtomicResult", M2ForwardResult, ArIIEmissionPrediction)
+_SourceResult = TypeVar(
+    "_SourceResult", BroadbandSourceResult, M2SourceResult, M2EEDFSourceResult,
+)
+DecoupledSourceInput = VacuumPlasmaSourceInput | M2SourceInput | M2EEDFSourceInput
+DecoupledSourceResult = BroadbandSourceResult | M2SourceResult | M2EEDFSourceResult
 
 
 @dataclass(frozen=True)
@@ -137,7 +156,7 @@ class SceneResult(Generic[_Result]):
 
 
 @dataclass(frozen=True)
-class SceneSpectrum:
+class SceneSpectrum(Generic[_SourceResult]):
     """Instrument-independent physical result and the identity of its inputs."""
 
     synthesis_spec: SceneSpec
@@ -146,13 +165,20 @@ class SceneSpectrum:
     intrinsic: SpectrumV2
     emergent: SpectrumV2
     emergent_sha256: str
-    native: BroadbandSourceResult
+    native: _SourceResult
+
+    @property
+    def population_states(self) -> tuple[PopulationState, ...]:
+        """Validated population view(s) produced by the physical source model."""
+        if isinstance(self.native, BroadbandSourceResult):
+            return self.native.populations
+        return (self.native.population,)
 
 
 @dataclass(frozen=True)
-class ObservedSceneResult:
+class ObservedSceneResult(Generic[_SourceResult]):
     spec: SceneSpec
-    spectrum: SceneSpectrum
+    spectrum: SceneSpectrum[_SourceResult]
     observation: SceneObservation
 
 
@@ -167,8 +193,278 @@ def vacuum_plasma_sources(inputs: VacuumPlasmaSourceInput) -> tuple[SceneSource,
     )
 
 
-def synthesize_scene(spec: SceneSpec, inputs: VacuumPlasmaSourceInput) -> SceneSpectrum:
-    """Compute the physical spectrum once, using a vacuum window independent of detection."""
+def m2_scene_sources(
+    inputs: M2SourceInput | M2EEDFSourceInput,
+    *,
+    extra_sources: tuple[SceneSource, ...] = (),
+) -> tuple[SceneSource, ...]:
+    """Identify atomic, resonance, and optional cross-section source roles for M2/EEDF scenes."""
+    items: list[SceneSource] = [
+        SceneSource(role=f"atomic:Ar I:{source.source_id}", sha256=source.source_hash)
+        for source in inputs.atomic.sources
+    ]
+    items.extend(
+        SceneSource(role=f"resonance:Ar I:{source.source_id}", sha256=source.source_hash)
+        for source in inputs.resonance.sources
+    )
+    if isinstance(inputs, M2EEDFSourceInput) and inputs.source_sha256_by_family:
+        for family, digest in sorted(inputs.source_sha256_by_family.items()):
+            items.append(SceneSource(role=f"cross_section:{family}", sha256=digest))
+    items.extend(extra_sources)
+    return tuple(items)
+
+
+def _spectrum_v2_from_cr(
+    wavelength_m: NDArray[np.float64],
+    density: NDArray[np.float64],
+    medium: WavelengthMedium,
+    convention: PhotonEnergyConvention,
+) -> SpectrumV2:
+    source = _RadianceSource(wavelength_m, density, medium, convention)
+    return spectrum_v2(
+        source,
+        grid=SpectralGridDeclaration(medium, convention, SpectralDensityUnit.PER_METRE),
+    )
+
+
+def _bind_emergent_digest(model_input_json: str, emergent: SpectrumV2) -> str:
+    digest = hashlib.sha256(model_input_json.encode())
+    digest.update(np.asarray(emergent.wavelength_m, dtype="<f8").tobytes())
+    digest.update(np.asarray(emergent.spectral_density, dtype="<f8").tobytes())
+    return f"sha256:{digest.hexdigest()}"
+
+
+def _validate_m2_scene_sources(
+    spec: SceneSpec,
+    inputs: M2SourceInput | M2EEDFSourceInput,
+) -> dict[str, str]:
+    bound = {source.role: source.sha256 for source in spec.sources}
+    if len(bound) != len(spec.sources):
+        raise ValueError("M2 CR scene source roles must be unique")
+    required = {source.role: source.sha256 for source in m2_scene_sources(inputs)}
+    core_prefixes = ("atomic:", "resonance:")
+    bound_core = {role: sha for role, sha in bound.items() if role.startswith(core_prefixes)}
+    required_core = {role: sha for role, sha in required.items() if role.startswith(core_prefixes)}
+    if bound_core != required_core:
+        raise ValueError("scene atomic or resonance source roles/hashes differ from M2 snapshots")
+    for role, sha in required.items():
+        if bound.get(role) != sha:
+            raise ValueError(f"scene source binding mismatch for required role {role!r}")
+    return bound
+
+
+def _snapshot_digest(snapshot: AtomicSnapshot) -> str:
+    return f"sha256:{hashlib.sha256(snapshot.model_dump_json().encode()).hexdigest()}"
+
+
+def _m2_channels_digest(inputs: M2SourceInput | M2EEDFSourceInput) -> str:
+    payload = {
+        "ground": [
+            (g.process_id, g.atomic_level_id, g.threshold_eV, g.energy_eV, g.cross_section_m2)
+            for g in inputs.ground_mapped
+        ],
+        "stepwise": [
+            (
+                s.process.process_id,
+                s.lower_level_id,
+                s.upper_level_id,
+                s.process.threshold_eV,
+                s.process.energy_eV,
+                s.process.cross_section_m2,
+            )
+            for s in inputs.stepwise_mapped
+        ],
+        "mixing": [
+            (
+                m.process.process_id,
+                m.lower_level_id,
+                m.upper_level_id,
+                m.process.threshold_eV,
+                m.process.energy_eV,
+                m.process.cross_section_m2,
+            )
+            for m in inputs.mixing_mapped
+        ],
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return f"sha256:{hashlib.sha256(raw.encode()).hexdigest()}"
+
+
+def _synthesize_m2_scene(
+    spec: SceneSpec,
+    inputs: M2SourceInput | M2EEDFSourceInput,
+) -> SceneSpectrum[M2SourceResult] | SceneSpectrum[M2EEDFSourceResult]:
+    if spec.transfer != "optically_thin":
+        raise ValueError(
+            "M2 CR source scenes support only optically_thin transfer; "
+            "resonance escape factors are kinetic rate factors, not uniform-slab optical depth"
+        )
+    if spec.wavelength_medium is not inputs.wavelength_medium:
+        raise ValueError("scene wavelength medium differs from the M2 source input")
+    bound = _validate_m2_scene_sources(spec, inputs)
+    channels_sha256 = _m2_channels_digest(inputs)
+    snapshot_meta = {
+        "atomic": {
+            "id": inputs.atomic.snapshot_id,
+            "sha256": _snapshot_digest(inputs.atomic),
+        },
+        "resonance": {
+            "id": inputs.resonance.snapshot_id,
+            "sha256": _snapshot_digest(inputs.resonance),
+        },
+    }
+    if isinstance(inputs, M2SourceInput):
+        model_input_json = json.dumps(
+            {
+                "model": "m2_maxwellian_cr",
+                "resonance_1s4_id": inputs.resonance_1s4_id,
+                "resonance_1s2_id": inputs.resonance_1s2_id,
+                "channels_sha256": channels_sha256,
+                "electron_temperature_eV": inputs.electron_temperature_eV,
+                "electron_density_m3": inputs.electron_density_m3,
+                "neutral_argon_density_m3": inputs.neutral_argon_density_m3,
+                "line_of_sight_m": inputs.line_of_sight_m,
+                "beta_1s4": inputs.beta_1s4,
+                "beta_1s2": inputs.beta_1s2,
+                "onset_policy": inputs.onset_policy,
+                "wavelength_medium": inputs.wavelength_medium.value,
+                "photon_energy_convention": inputs.photon_energy_convention.value,
+                "source_bounds_m": inputs.source_bounds_m,
+                "sampling_fwhm_m": inputs.sampling_fwhm_m,
+                "intrinsic_gaussian_sigma_pm": inputs.intrinsic_gaussian_sigma_pm,
+                "intrinsic_lorentz_hwhm_pm": inputs.intrinsic_lorentz_hwhm_pm,
+                "source_grid_points": inputs.source_grid_points,
+                "snapshots": snapshot_meta,
+                "sources": dict(sorted(bound.items())),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        computed_m2 = calculate_m2_source(inputs)
+        intrinsic = _spectrum_v2_from_cr(
+            computed_m2.intrinsic.wavelength_m,
+            computed_m2.intrinsic.spectral_density_W_m2_sr_m,
+            computed_m2.intrinsic.wavelength_medium,
+            computed_m2.intrinsic.photon_energy_convention,
+        )
+        return SceneSpectrum(
+            spec,
+            SceneCapabilities(
+                "maxwellian_cr",
+                "reduced_network",
+                supports_absorption=False,
+                supports_non_maxwellian_eedf=False,
+                supports_mixed_species=False,
+            ),
+            model_input_json,
+            intrinsic,
+            intrinsic,
+            _bind_emergent_digest(model_input_json, intrinsic),
+            computed_m2,
+        )
+
+    dist_canonical = json.dumps(
+        {
+            "energy_eV": inputs.distribution.energy_eV,
+            "probability_per_eV": inputs.distribution.probability_per_eV,
+            "omitted_probability": inputs.distribution.omitted_probability,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    dist_sha = f"sha256:{hashlib.sha256(dist_canonical.encode()).hexdigest()}"
+    model_input_json = json.dumps(
+        {
+            "model": "m2_eedf_cr",
+            "resonance_1s4_id": inputs.resonance_1s4_id,
+            "resonance_1s2_id": inputs.resonance_1s2_id,
+            "channels_sha256": channels_sha256,
+            "energy_gap_convention": inputs.energy_gap_convention,
+            "excited_onset_policy": inputs.excited_onset_policy,
+            "review_status": "unreviewed",
+            "distribution": {
+                "description": inputs.distribution.description,
+                "point_count": len(inputs.distribution.energy_eV),
+                "max_energy_eV": inputs.distribution.energy_eV[-1],
+                "represented_probability": inputs.distribution.represented_probability,
+                "omitted_probability": inputs.distribution.omitted_probability,
+                "sha256": dist_sha,
+            },
+            "electron_density_m3": inputs.electron_density_m3,
+            "neutral_argon_density_m3": inputs.neutral_argon_density_m3,
+            "line_of_sight_m": inputs.line_of_sight_m,
+            "beta_1s4": inputs.beta_1s4,
+            "beta_1s2": inputs.beta_1s2,
+            "max_uncovered_probability": inputs.max_uncovered_probability,
+            "wavelength_medium": inputs.wavelength_medium.value,
+            "photon_energy_convention": inputs.photon_energy_convention.value,
+            "source_bounds_m": inputs.source_bounds_m,
+            "sampling_fwhm_m": inputs.sampling_fwhm_m,
+            "intrinsic_gaussian_sigma_pm": inputs.intrinsic_gaussian_sigma_pm,
+            "intrinsic_lorentz_hwhm_pm": inputs.intrinsic_lorentz_hwhm_pm,
+            "source_grid_points": inputs.source_grid_points,
+            "snapshots": snapshot_meta,
+            "sources": dict(sorted(bound.items())),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    computed_eedf = calculate_m2_eedf_source(inputs)
+    intrinsic = _spectrum_v2_from_cr(
+        computed_eedf.intrinsic.wavelength_m,
+        computed_eedf.intrinsic.spectral_density_W_m2_sr_m,
+        computed_eedf.intrinsic.wavelength_medium,
+        computed_eedf.intrinsic.photon_energy_convention,
+    )
+    return SceneSpectrum(
+        spec,
+        SceneCapabilities(
+            "eedf_cr",
+            "reduced_network",
+            supports_absorption=False,
+            supports_non_maxwellian_eedf=True,
+            supports_mixed_species=False,
+            review_status="unreviewed",
+        ),
+        model_input_json,
+        intrinsic,
+        intrinsic,
+        _bind_emergent_digest(model_input_json, intrinsic),
+        computed_eedf,
+    )
+
+
+@overload
+def synthesize_scene(
+    spec: SceneSpec, inputs: VacuumPlasmaSourceInput,
+) -> SceneSpectrum[BroadbandSourceResult]: ...
+
+
+@overload
+def synthesize_scene(
+    spec: SceneSpec, inputs: M2SourceInput,
+) -> SceneSpectrum[M2SourceResult]: ...
+
+
+@overload
+def synthesize_scene(
+    spec: SceneSpec, inputs: M2EEDFSourceInput,
+) -> SceneSpectrum[M2EEDFSourceResult]: ...
+
+
+def synthesize_scene(
+    spec: SceneSpec, inputs: DecoupledSourceInput,
+) -> (
+    SceneSpectrum[BroadbandSourceResult]
+    | SceneSpectrum[M2SourceResult]
+    | SceneSpectrum[M2EEDFSourceResult]
+):
+    """Compute the physical spectrum once, independent of instrument detection."""
+    if isinstance(inputs, (M2SourceInput, M2EEDFSourceInput)):
+        return _synthesize_m2_scene(spec, inputs)
     if spec.wavelength_medium is not WavelengthMedium.VACUUM:
         raise ValueError("this source model requires a vacuum-medium scene")
     thin = inputs.parameters.self_absorption_mode == "none"
@@ -204,21 +500,19 @@ def synthesize_scene(spec: SceneSpec, inputs: VacuumPlasmaSourceInput) -> SceneS
     emergent = intrinsic if thin else _vacuum_density(
         computed.source_wavelength_m, computed.radiance.emergent_density_W_m2_sr_m,
     )
-    digest = hashlib.sha256(model_input_json.encode())
-    digest.update(np.asarray(emergent.wavelength_m, dtype="<f8").tobytes())
-    digest.update(np.asarray(emergent.spectral_density, dtype="<f8").tobytes())
     return SceneSpectrum(
         spec, SceneCapabilities(
             "truncated_boltzmann", "selected_upper_levels",
             supports_absorption=True, supports_mixed_species=True,
         ),
-        model_input_json, intrinsic, emergent, f"sha256:{digest.hexdigest()}", computed,
+        model_input_json, intrinsic, emergent,
+        _bind_emergent_digest(model_input_json, emergent), computed,
     )
 
 
 def observe_scene(
-    spec: SceneSpec, spectrum: SceneSpectrum, acquisition: SceneAcquisition,
-) -> ObservedSceneResult:
+    spec: SceneSpec, spectrum: SceneSpectrum[_SourceResult], acquisition: SceneAcquisition,
+) -> ObservedSceneResult[_SourceResult]:
     """Observe an existing scene. Run identity and acquisition may differ from synthesis."""
     origin = spectrum.synthesis_spec
     source_roles = {s.role: s.sha256 for s in spec.sources}
@@ -261,14 +555,26 @@ def execute_scene(
 @overload
 def execute_scene(
     spec: SceneSpec, inputs: VacuumPlasmaSourceInput, *, acquisition: SceneAcquisition,
-) -> ObservedSceneResult: ...
+) -> ObservedSceneResult[BroadbandSourceResult]: ...
+
+
+@overload
+def execute_scene(
+    spec: SceneSpec, inputs: M2SourceInput, *, acquisition: SceneAcquisition,
+) -> ObservedSceneResult[M2SourceResult]: ...
+
+
+@overload
+def execute_scene(
+    spec: SceneSpec, inputs: M2EEDFSourceInput, *, acquisition: SceneAcquisition,
+) -> ObservedSceneResult[M2EEDFSourceResult]: ...
 
 
 def execute_scene(
     spec: SceneSpec,
     inputs: (
         M2ForwardInput | ArIISceneInput | VacuumCatalogSceneInput | BroadbandForwardInput
-        | VacuumPlasmaSourceInput
+        | DecoupledSourceInput
     ),
     *,
     acquisition: SceneAcquisition | None = None,
@@ -277,7 +583,9 @@ def execute_scene(
     | SceneResult[ArIIEmissionPrediction]
     | SceneResult[VacuumCatalogPrediction]
     | SceneResult[BroadbandForwardResult]
-    | ObservedSceneResult
+    | ObservedSceneResult[BroadbandSourceResult]
+    | ObservedSceneResult[M2SourceResult]
+    | ObservedSceneResult[M2EEDFSourceResult]
 ):
     """Run a supplied model with its native assumptions and retain its native result.
 
@@ -286,7 +594,15 @@ def execute_scene(
     """
     if isinstance(inputs, VacuumPlasmaSourceInput):
         if acquisition is None:
-            raise ValueError("vacuum source scenes require an explicit instrument acquisition")
+            raise ValueError("decoupled source scenes require an explicit instrument acquisition")
+        return observe_scene(spec, synthesize_scene(spec, inputs), acquisition)
+    if isinstance(inputs, M2SourceInput):
+        if acquisition is None:
+            raise ValueError("decoupled source scenes require an explicit instrument acquisition")
+        return observe_scene(spec, synthesize_scene(spec, inputs), acquisition)
+    if isinstance(inputs, M2EEDFSourceInput):
+        if acquisition is None:
+            raise ValueError("decoupled source scenes require an explicit instrument acquisition")
         return observe_scene(spec, synthesize_scene(spec, inputs), acquisition)
     if acquisition is not None or spec.observation != "array_expected_counts":
         raise ValueError("legacy scene inputs require their native array acquisition")
