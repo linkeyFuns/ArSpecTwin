@@ -18,7 +18,8 @@
 | 物理公式、单位与适用条件 | [docs/PHYSICS_MODELS.md](./docs/PHYSICS_MODELS.md) · [物理审查](./docs/PHYSICS_AUDIT.md) |
 | 软件分层架构与真实模块边界 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | 当前阶段状态与任务视图 | [docs/project_status.zh.md](./docs/project_status.zh.md) · [TASKS.md](./TASKS.md) · [tasks/todo.md](./tasks/todo.md) |
-| V0.5 统一正演与收敛复现 | [正演交付](./docs/V05_FORWARD_ENGINE.zh.md) · [收敛报告](./docs/V05_GRID_BENCHMARK.zh.md) |
+| V0.5 统一正演与收敛复现 | [正演交付](./docs/V05_FORWARD_ENGINE.zh.md) · [收敛报告](./docs/V05_GRID_BENCHMARK.zh.md) · [V0.5-B 观测](./docs/V05B_OBSERVATION.zh.md) |
+| V0.6 科学诊断引擎与瞬态预研 | [V0.6-A 交付与复现](./docs/V06A_DIAGNOSTICS_ENGINE.zh.md) · [HiPIMS 瞬态预研](./docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md) |
 | 后端状态码与防篡改契约 | [docs/backend_error_codes.zh.md](./docs/backend_error_codes.zh.md) |
 | 编程智能体统一规约与协作流程 | [AGENTS.md](./AGENTS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [换机接管](./docs/ADD_A_HOST.md) |
 | 全部启动脚本与文档总索引 | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) · [docs/README.md](./docs/README.md) |
@@ -69,7 +70,7 @@ python -m venv .venv
 ```
 
 工作台按四个分组提供能力：
-- **合成与分析**：Ar I / Ar II 宽波段模拟（200–1100 nm，公开线表分别为 332 / 296 线，Ar II 可选）、M1 公开库模拟（12 线）、M2 CR 公开库模拟（15 态 139 过程）、含噪模拟反演与 Fisher 可辨识性、正演预览 / D6 合成运行 / 扫描热力图 / 谱线拟合。
+- **合成与分析**：Ar I / Ar II 宽波段模拟（200–1100 nm，公开线表分别为 332 / 296 线，Ar II 可选）、虚拟光谱实验室（双仪器共用出射谱）、科学诊断引擎（谱线识别、合成闭环、Fisher 相关性、六类不确定度与虚拟实验设计）、M1 公开库模拟（12 线）、M2 CR 公开库模拟（15 态 139 过程）、含噪模拟反演与 Fisher 可辨识性、正演预览 / D6 合成运行 / 扫描热力图 / 谱线拟合。
 - **M1 / M2**：已迁移的历史只读诊断与机制浏览器（缺本地科研产物时明确返回 blocked / 409，不伪造空曲线）。
 - **接入与运维**：`EXP-AR` 真实实验数据接口只读面板、遗留门户统一启动、产物独立 `/validate` 与便携备份。
 

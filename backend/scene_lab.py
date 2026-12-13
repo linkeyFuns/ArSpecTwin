@@ -23,6 +23,7 @@ from arspectwin.run import RunSpec, _digest, _inventory, _write_json
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
+    BroadbandSourceResult,
     VacuumPlasmaSourceInput,
 )
 from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_source
@@ -460,7 +461,9 @@ def _acquisition(request: SceneLabRequest) -> SceneAcquisition:
     )
 
 
-def _export_observation(result: ObservedSceneResult) -> LabArrayObservation | LabScanObservation:
+def _export_observation(
+    result: ObservedSceneResult[BroadbandSourceResult],
+) -> LabArrayObservation | LabScanObservation:
     observation = result.observation
     if isinstance(observation, ArraySceneObservation):
         array = observation.native
@@ -492,7 +495,7 @@ def _export_observation(result: ObservedSceneResult) -> LabArrayObservation | La
 
 
 def _export_spectrum(
-    result: ObservedSceneResult,
+    result: ObservedSceneResult[BroadbandSourceResult],
     indices: NDArray[np.intp] | slice,
 ) -> LabSpectrum:
     intrinsic, emergent = result.spectrum.intrinsic, result.spectrum.emergent
@@ -504,7 +507,7 @@ def _export_spectrum(
     )
 
 
-def _preview_indices(result: ObservedSceneResult) -> NDArray[np.intp]:
+def _preview_indices(result: ObservedSceneResult[BroadbandSourceResult]) -> NDArray[np.intp]:
     intrinsic, emergent = result.spectrum.intrinsic, result.spectrum.emergent
     if intrinsic.wavelength_m.size <= 4096:
         return np.arange(intrinsic.wavelength_m.size, dtype=np.intp)

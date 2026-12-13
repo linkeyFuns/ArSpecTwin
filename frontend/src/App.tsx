@@ -20,9 +20,11 @@ import { Exposure } from './components/Exposure'
 import { Prediction } from './components/Prediction'
 import { M1Recovery } from './components/M1Recovery'
 import { SceneLab } from './components/SceneLab'
+import { DiagnosticsWorkbench } from './components/DiagnosticsWorkbench'
 
 type Tab =
   | 'sceneLab'
+  | 'diagnostics'
   | 'broadband'
   | 'm1sim'
   | 'm2sim'
@@ -50,6 +52,7 @@ const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: st
     label: '合成与分析',
     tabs: [
       { key: 'sceneLab', label: '虚拟光谱实验室' },
+      { key: 'diagnostics', label: '科学诊断引擎' },
       { key: 'broadband', label: 'Ar 放电光谱模拟' },
       { key: 'm1sim', label: 'M1 公开库模拟' },
       { key: 'm2sim', label: 'M2 CR 公开库模拟' },
@@ -116,6 +119,8 @@ function App() {
     switch (tab) {
       case 'sceneLab':
         return <SceneLab />
+      case 'diagnostics':
+        return <DiagnosticsWorkbench />
       case 'broadband':
         return <BroadbandArISimulator />
       case 'm1sim':

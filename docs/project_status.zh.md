@@ -2,9 +2,21 @@
 
 更新：2026-12-13（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-13 V0.5-B 已合并至 main 并交付 V0.6 科学诊断引擎全阶段（V06-00 至 V06-11）
+
+PR #17（`84ffde6`，[主线 CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) 通过）与
+PR #18（`0445dad`，[主线 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430) 通过）均已合入 `main`。
+任务分支 `arspectwin_v06_diagnostics_engine` 已完成 **V06-00 至 V06-11**（软件包版本保持 `0.2.0`）：
+
+- **V06-01（DONE）**：Maxwellian M2 与非 Maxwellian EEDF 15 态 CR 源谱与仪器观测解耦接入 `SceneSpectrum` / `observe_scene`，同一出射谱分别流向阵列与 SR430，保留双能隙与 `unreviewed` 状态。
+- **V06-02 至 V06-04（DONE）**：交付统一反演问题契约（复用 WLS/MAP/多初值并补齐原始计数 Poisson MLE/MAP）、3319 源行 / 735 跃迁谱线识别与混叠诊断，以及真空 Ar I（含低计数 SR430 与 $(n_\mathrm{Ar}, L)$ 不可辨识案例）和 M2 CR 合成反演闭环。
+- **V06-05 至 V06-07（DONE）**：交付边界安全局部 Fisher/SVD 可辨识性（分离数据专用秩与 MAP 先验精度）、六类可分离不确定度账本（含相关协方差 GLS 线性传播与播种 Monte Carlo 对照）以及双仪器虚拟实验设计对比。
+- **V06-08 至 V06-09（DONE）**：交付多条件参数扫描与版本化合成数据集（`datasets/synthetic_sweep.py`，按物理条件组单次合成、保留原生阵列/SR430 坐标与规范字节哈希防篡改）及独立数据泄漏与外推留出审计（`datasets/leakage_audit.py`）。
+- **V06-10 至 V06-11（DONE）**：交付统一科学诊断引擎后端 REST 与 React 工作台（`backend/diagnostics_engine.py`、`DiagnosticsWorkbench.tsx`，支持谱线识别、合成闭环、Fisher 相关性矩阵、六类不确定度、虚拟实验设计及防篡改产物下载）与 HiPIMS 瞬态动力学弛豫时间尺度/刚性比预研（`kinetics/relaxation_timescales.py`）。详见 [V0.6-A 交付说明](V06A_DIAGNOSTICS_ENGINE.zh.md)、[HiPIMS 瞬态预研](V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)、[任务表](../TASKS.md) 与 [计划](../tasks/plan.md)。
+
 ## 2026-12-12 V0.5-B 共用出射谱与虚拟光谱实验室
 
-从草稿 PR #17 的 `ce32500` 分出 `codex/v05-observation-lab` 推进 V0.5-B：
+历史开发从 PR #17 的 `ce32500` 分出 `codex/v05-observation-lab` 推进 V0.5-B（现已由 PR #18 合并至 `main`）：
 
 - **V05-03B（DONE）**：在 7 场景 × 5 网格上补齐独立逐线、弱线、线比、峰位、FWHM、谱形与像素计数分项精度治理，见 [网格收敛报告](V05_GRID_BENCHMARK.zh.md#v05-03b-分项精度)。
 - **V05-04A 至 V05-04C（DONE）**：源谱与仪器观测解耦，同一出射谱可接入通用阵列与合成 SR430，并验证选线范围、源积分域、响应有效域、窗外线翼及统一像素分段加和，见 [共用出射谱与观测](V05B_OBSERVATION.zh.md)。
