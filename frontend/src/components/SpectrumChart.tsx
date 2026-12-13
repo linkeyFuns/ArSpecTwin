@@ -9,14 +9,22 @@ interface SpectrumChartProps {
   x: number[]
   series: Series[]
   xLabel?: string
+  physicalXAxis?: boolean
 }
 
-export function SpectrumChart({ x, series, xLabel = '波长 / nm' }: SpectrumChartProps) {
+export function SpectrumChart({
+  x, series, xLabel = '波长 / nm', physicalXAxis = false,
+}: SpectrumChartProps) {
   const width = 760
   const height = 360
   const pad = { l: 56, r: 16, t: 20, b: 44 }
   const n = x.length
-  const px = (i: number) => pad.l + (i / (n - 1)) * (width - pad.l - pad.r)
+  const span = x[n - 1] - x[0]
+  const px = (i: number) => {
+    const position = physicalXAxis && span > 0 ? (x[i] - x[0]) / span : i / Math.max(1, n - 1)
+    return pad.l + position * (width - pad.l - pad.r)
+  }
+  const decimals = physicalXAxis && span < 1 ? 3 : 1
   const finite = series.flatMap((s) =>
     s.data.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)),
   )
@@ -51,10 +59,10 @@ export function SpectrumChart({ x, series, xLabel = '波长 / nm' }: SpectrumCha
         0
       </text>
       <text x={pad.l} y={height - pad.b + 20} fontSize="11" fill="#64748b">
-        {x[0]?.toFixed(1)}
+        {x[0]?.toFixed(decimals)}
       </text>
       <text x={width - pad.r} y={height - pad.b + 20} textAnchor="end" fontSize="11" fill="#64748b">
-        {x[n - 1]?.toFixed(1)} {xLabel}
+        {x[n - 1]?.toFixed(decimals)} {xLabel}
       </text>
       {series.map((s) =>
         toSegments(s.data).map((points, index) => (

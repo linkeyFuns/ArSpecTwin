@@ -33,6 +33,21 @@ class SpeciesLineLedger:
     vacuum_population: PopulationState | None
 
 
+@dataclass(frozen=True)
+class NistLineSource:
+    """Verified table and coverage with the manifest identity used at load time."""
+
+    snapshot: AtomicSnapshot | None
+    coverage: tuple[NistAsdCoverageRow, ...]
+    manifest_sha256: str
+    manifest_id: object
+    raw_sha256: str
+    version: str
+    access_date: date
+    url: object
+    rights_status: object
+
+
 def _compute_radiances(
     snapshot: AtomicSnapshot, species: str, *,
     density_m3: float, excitation_temperature_eV: float, line_of_sight_m: float,
@@ -90,15 +105,8 @@ def _vacuum_band_counts(
     return counts
 
 
-def build_species_line_ledger(
-    manifest_path: Path, source_root: Path, species: str, *,
-    density_m3: float, excitation_temperature_eV: float, line_of_sight_m: float,
-) -> SpeciesLineLedger:
-    """Verify a source and preserve incomplete rows alongside computed thin line radiance.
-
-    Density and sight path use SI, excitation temperature uses eV, and line radiance
-    is in W m^-2 sr^-1. Invalid bindings raise ValueError before computation.
-    """
+def load_nist_line_source(manifest_path: Path, source_root: Path, species: str) -> NistLineSource:
+    """Verify the manifest-directed NIST bytes and parse the declared species and version."""
     source_root = source_root.resolve()
     manifest_bytes = manifest_path.read_bytes()
     manifest = parse_yaml_mapping(manifest_bytes, "NIST source manifest")
@@ -118,10 +126,29 @@ def build_species_line_ledger(
     data_path = (source_root / raw_path).resolve()
     if not data_path.is_relative_to(source_root):
         raise ValueError(f"source path for {species} must stay inside the source root")
+    as_of = date.fromisoformat(str(access_date))
     snapshot, coverage = inspect_nist_asd_tsv(
         data_path, species=species, source_version=version,
-        access_date=date.fromisoformat(str(access_date)), expected_sha256=expected_sha,
+        access_date=as_of, expected_sha256=expected_sha,
     )
+    return NistLineSource(
+        snapshot, coverage, "sha256:" + hashlib.sha256(manifest_bytes).hexdigest(),
+        manifest.get("manifest_id"), normalize_sha256(expected_sha), version, as_of,
+        source.get("url"), source.get("rights_status"),
+    )
+
+
+def build_species_line_ledger(
+    manifest_path: Path, source_root: Path, species: str, *,
+    density_m3: float, excitation_temperature_eV: float, line_of_sight_m: float,
+) -> SpeciesLineLedger:
+    """Verify a source and preserve incomplete rows alongside computed thin line radiance.
+
+    Density and sight path use SI, excitation temperature uses eV, and line radiance
+    is in W m^-2 sr^-1. Invalid bindings raise ValueError before computation.
+    """
+    source = load_nist_line_source(manifest_path, source_root, species)
+    snapshot, coverage = source.snapshot, source.coverage
     radiances, vacuum_population = ({}, None) if snapshot is None else _compute_radiances(
         snapshot, species, density_m3=density_m3,
         excitation_temperature_eV=excitation_temperature_eV, line_of_sight_m=line_of_sight_m,
@@ -141,22 +168,22 @@ def build_species_line_ledger(
                     for row in coverage
                 ),
             }
-    manifest_sha256 = "sha256:" + hashlib.sha256(manifest_bytes).hexdigest()
+    manifest_sha256 = source.manifest_sha256
     summary = {
         "snapshot_id": snapshot.snapshot_id if snapshot is not None else None,
         "source": (
             snapshot.sources[0].model_dump(mode="json") if snapshot is not None else {
-                "source_id": f"nist-asd-{version}-{species}-{access_date}",
-                "source_version": version,
-                "access_date": str(access_date),
-                "source_hash": normalize_sha256(expected_sha),
+                "source_id": f"nist-asd-{source.version}-{species}-{source.access_date}",
+                "source_version": source.version,
+                "access_date": str(source.access_date),
+                "source_hash": source.raw_sha256,
                 "license_status": "unknown",
             }
         ),
-        "manifest_id": manifest.get("manifest_id"),
+        "manifest_id": source.manifest_id,
         "manifest_sha256": manifest_sha256,
-        "manifest_source_url": source.get("url"),
-        "rights_status": source.get("rights_status"),
+        "manifest_source_url": source.url,
+        "rights_status": source.rights_status,
         "data_rows": len(coverage),
         "rows_with_tabulated_probability_and_position": sum(
             row.position is not None and row.position.einstein_a_s is not None for row in coverage

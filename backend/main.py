@@ -41,6 +41,7 @@ from backend.routers import (
     m2_simulator,
     portals,
     run,
+    scene_lab,
     spectrum,
 )
 
@@ -96,6 +97,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(m1_recovery_sim.router)
     application.include_router(m1_simulator.router)
     application.include_router(broadband_ar_i.router)
+    application.include_router(scene_lab.router)
     application.include_router(experiment.router)
     application.include_router(m2_mechanism.router)
     application.include_router(m2_mixing.router)

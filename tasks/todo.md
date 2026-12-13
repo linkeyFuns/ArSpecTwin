@@ -2517,3 +2517,171 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    产物迁移和许可证继续登记。PR 保持草稿，等待负责人决定合并时机。
 6. **接续计划**。V05-04 先对齐阵列像素与 SR430 扫描时间箱的观测契约，按既有合成回放
    核对各自坐标、单位和有效采集窗口。后续 PR 检查见草稿页。
+
+## 2026-12-12 V0.5-B 接管与 V05-03B 分项精度
+
+1. **改动**。V0.5-B 本地分支 `codex/v05-observation-lab` 从 `ce32500` 建立。PR #17
+   草稿与主线 `005ce27` 均已核对。更新任务表、验收计划及网格基准。
+2. **能力**。基准在同一 7 场景和 5 网格上给出独立逐线、弱线、线比、峰、FWHM、形状和计数
+   证据。亚计数偏差保留绝对量，零分母及截断宽度用空值表达。
+3. **命令与结果**。`gh pr view 17` 和 `gh run list` 确认基线 CI 通过。两份 NIST 真空源表的
+   `Get-FileHash` 结果与清单一致。`pytest -q tests/test_spectral_grid_benchmark.py` 6 项通过，
+   Ruff 和 `mypy src backend scripts/benchmark_spectral_grid.py`（464 文件）通过。执行原配置
+   生成 [35 组数值报告](../docs/V05_GRID_BENCHMARK.zh.md#v05-03b-分项精度)。最细档可判定
+   的 FWHM 相对差为 1.59e-4 至 5.48e-4。
+4. **科学影响**。复用 Gaussian/Voigt 和阵列算子，分开表达合成采样误差与积分器参考误差估计。
+   较 V0.5 的旧数值指标变化在 4.45e-16 内。整窗验收门槛及生产默认值沿用原口径。
+5. **已知问题与未运行项**。主峰被窗口剪断的两例没有 FWHM。此次证据限于已配置合成场景。
+   工作包定向测试已运行，V0.5-B 的综合回归、独立审查和对应 GitHub CI 待完成。
+6. **接续计划**。V05-04A/04B 复用现有阵列和 SR430 采集契约，先拆出仪器独立的源谱阶段，
+   再在同一出射谱上验证两类观测。可按工作包撤销提交。
+
+## 2026-12-12 V05-04A 至 V05-04C 共用出射谱与有限窗口
+
+1. **改动**。从原宽波段计算拆出可单独运行的真空源谱。增加两个原生观测适配、场景来源角色
+   绑定及数值对照，交付说明见 [V0.5-B 观测](../docs/V05B_OBSERVATION.zh.md)。
+2. **能力**。源谱和采集分别建模。数组保留各像素及质量掩码，扫描保留设定波长、时间箱和
+   窗数。选线范围、源积分域、响应有效域及观测窗口可分别核对。
+3. **命令与结果**。场景测试 5 通过。旧接口定向组 63 通过、1 既有弃用警告。
+   `scripts.check_forward_replay` 五组精确匹配。冻结 `contract_v2.py` 的 Git blob 保持
+   `7a450905fba892d1a7f920458a69256384c46160`。同一出射谱的合成扫描期望为
+   1.4000146、21938.9534，信号率以独立分段解析积分核对。Ruff、mypy 与依赖守卫通过。
+4. **科学影响**。保留原默认窗口选择和公式。新路径扩大源积分域时可观测窗外谱线贡献。
+   Lorentz 面积与 Gaussian 边界例作解析对照，源节点分组在统一像素上验证线性加和。
+5. **已知问题与未运行项**。扫描仍限合成稳态和线性域，按原门禁拒绝真实设备请求。
+   全窗口字节级复验及工作台验收延后至综合检查。
+6. **接续计划**。接入虚拟实验室、运行产物与来源导出，再做浏览器验证和独立审查。
+
+## 2026-12-12 仓库整理（分支、临时目录与状态文档）
+
+1. **改动**。保留 `main`、`codex/v05-forward-engine`（PR #17 草稿）和当前正在开发的
+   `codex/v05-observation-lab`（不改动 Codex 未提交的 `V05-05A` 源码与前端文件）；
+   归档 `docs/project_status.{zh,en}.md` 中 2026-10-28 旧正文至
+   `docs/history/project_status_20261028.{zh,en}.md`；更新 `docs/project_status.{zh,en}.md`、
+   `docs/ARCHITECTURE.en.md` 与 `docs/README.md`。
+2. **能力**。消除历史分支堆积、根目录 `.coverage` 与过期 `runs/` 堆积，状态页与英文概览同步到
+   2026-12-12（V0.5 / V0.5-B），历史旧状态原文完整归档可追溯。
+3. **命令与结果**。
+   - 分支清理：`git branch -d codex/renew feat/eedf-and-spectral-contracts-rollup` 与
+     `git branch -D codex/v04-physics-instrument-diagnostics`（先以 `git diff 1018e8f main --stat`
+     核实其 36 文件内容已全部合入 `main`）。
+   - 本地临时残留清理：删除根目录 `.coverage`；清理 `runs/` 下 2026-12-12 之前的 182 个历史运行目录，
+     保留当日 11 个运行目录；`reports/`、`data/`、`.venv` 与 `.venv-engineering-20261023` 原样保留。
+   - 校验：`.venv\Scripts\python.exe docs/textbook/verify_textbook.py`（23 篇核心文档、18 实验、0 断链）、
+     `ruff check .`（0 错）、`mypy src backend`（466 文件 0 问题）、
+     `scripts/audit_package_imports.py --check`（466 模块、122 条包边、V0.3 边界通过）全部通过；
+     变更文档内所有仓库相对链接均已核验存在（6 处 `../../reports/...` 为本地科研产物引用）。
+4. **科学影响**。无。仅整理分支、本地过期临时运行目录与状态文档，未修改任何物理公式、数值算法、
+   冻结契约、原始数据或科学门禁。
+5. **已知问题与未运行项**。未修改许可证与版本元数据（`V03-REL`，须负责人决策）；未改动 Codex 正在
+   开发的 `V05-05A` 代码，也未执行 `git commit` 或远端推送，以免混入未完成的 `V05-05A` 工作树；
+   未运行前端构建与全量 `pytest`。
+6. **接续计划**。继续在 `codex/v05-observation-lab` 完成 `V05-05A` 后端测试、全栈验证与浏览器验收，
+   随后进入 `V05B-CI` 综合验收并按负责人确认的节奏合入 PR #17 / `main`。
+
+## 2026-12-12 V05-05A 虚拟光谱实验室收口与多样化仪器参数接入
+
+1. **改动**。扩展 `backend/scene_lab.py` 与 `frontend/src/components/SceneLab.tsx`，将底层
+   `GeneralSpectrometerConfig` 与 `SR430Configuration` / `SR430SyntheticCalibration` 已支持的硬件参数
+   全部参数化暴露，并在 `GET /api/scene-lab/status` 中提供 7 套典型仪器预设。新增便携与本机后端专项
+   测试 `tests/test_backend_scene_lab.py`。更新 `TASKS.md`、`docs/V05B_OBSERVATION.zh.md`、
+   `docs/project_status.{zh,en}.md`。
+2. **能力**。虚拟光谱实验室面向 190–1150 nm 真空氩等离子体（截断 Boltzmann，可选 Ar II 与均匀平板
+   自吸收），同一物理出射谱可一键切换 4 套阵列预设（通用中等分辨、便携光纤宽线型/倾斜响应、高分辨科研
+   CCD、高增益门控 ICCD）和 3 套 SR430 扫描预设（标准扫描、高分辨窄缝多窗、宽通带含波长偏置），并可展开
+   完整硬件参数（阵列：起止 FWHM、ILSF Lorentz 占比、起止相对响应、转换系数、暗计数率、读出噪声、满阱
+   饱和、ADC 位深、非线性曲率、设备标识；SR430：光栅 1/2、入出射狭缝、时间零点、起止 PMT 量子效率、
+   集光通量、透过率、波长偏置、暗计数率、线性计数率上限、设备标识），只需调参数即可映射真实仪器条件。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` 通过：`ruff check .` 0 错、`mypy src backend`
+     466 文件 0 问题、后端专项测试 `98 passed`（1 条既有 Starlette 弃用警告）、前端 `oxlint` 0 warning /
+     0 error（31 文件）、`tsc -b && vite build` 成功。
+   - V0.5-B 核心定向组（`test_scene_observation.py`、`test_spectral_grid_benchmark.py`、
+     `test_ar_line_catalog.py`、`test_sr430_prediction.py`、`test_spectral_contract_v2.py`、
+     `test_backend_scene_lab.py`）：`52 passed`（13.64 s）。
+   - `.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：
+     `5 cases matched exactly`。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` Git blob 保持
+     `7a450905fba892d1a7f920458a69256384c46160`。
+   - `scripts/audit_package_imports.py --check` 通过（466 模块、122 条包边，V0.3 边界通过）。
+   - `docs/textbook/verify_textbook.py` 通过（23 篇核心文档、18 实验，0 断链、0 缺锚）。
+4. **科学影响**。未修改任何底层物理公式、数值算法、容差、原始数据或冻结契约；仅将底层已验证的仪器硬件
+   参数暴露至虚拟实验室并强化 SR430 波长偏置叠加通带的源域覆盖校验。全部输出继续标注
+   `simulation_assumption_only`，不构成真实仪器标定或实验验收。
+5. **已知问题与未运行项**。未运行全库筛选 `pytest`、独立只读审查会话、浏览器交互实测与远端 GitHub CI；
+   本地修改尚未提交或推送（等待负责人确认提交切分与 PR #17 合并节奏）。`EXP-AR`、`V04-W2`、`V03-REL`
+   等既有阻塞项保持独立。
+6. **接续计划**。按负责人确认将本分支改动分批提交（文档整理 + `V05-05A`），完成 `V05B-CI` 独立复审与
+   GitHub CI 验收，随后与 PR #17 一并合入 `main`。
+
+## 2026-12-13 V0.5-B 独立审查整改与完整兼容性重放
+
+1. **改动**。Codex 开发，本会话宿主未公开实际模型版本。由全新只读 Codex 会话审查
+   `adaabc182e754b743e31997f3f4489d5e2705402`，审查模型 ID 同样未公开。保留独立仪器
+   参数和源采样，修正选线域、边界参考、SR430 时间坐标和端点舍入、空白配置及产物校验。
+2. **能力**。切换预设保留源参数。真空选线覆盖输入域两端。扫描拒绝无法表示的时间箱，
+   在浮点舍入内接纳相切通带。导出链接验证请求、清单和结果；新运行凭据有内容摘要。
+   既有 `scene-lab/1` 保存其原清单与格式。
+3. **命令与结果**。`pytest -q` 定向组（`scene_observation`、`spectral_grid_benchmark`、
+   `ar_line_catalog`、`sr430_prediction`、`sr430_replay`、`spectral_contract_v2` 和
+   `backend_scene_lab`）74 通过、1 条既有 Starlette 弃用警告。Ruff、mypy（含基准 467 文件）、
+   教材、依赖守卫和前端 lint/build 通过。此前一键验证 98 项后端测试通过。
+   浏览器阵列和 SR430 窄通带运行 `f2addf75c30c`、`9164faa479e4`，各 4388 点，共用
+   出射谱摘要 `sha256:f2dfc0286786e1d3b382cf1a676c18457048639a8daad1620eba6620bdbd2aaf`。
+   下载返回 200、越界通带返回 422。五组重放全匹配。复算
+   `reports/v05b-vacuum-20261213-043337/` 的三个窗口，12 份产物匹配旧记录 SHA-256。
+   冻结谱契约 Git blob 为 `7a450905fba892d1a7f920458a69256384c46160`。
+4. **科学影响**。SR430 的光栅/狭缝用于标识，通带、传输和 QE 单独声明。新增稳定尾部参考
+   用互补误差函数对照 7.50–7.51 及 8.10–8.11 个 Gaussian 标准差处的有限窗面积。
+   旧仪器入口使用原有限窗口和积分习惯。模拟器输出属于合成预测。
+5. **已知问题与未运行项**。首次独立审查 0 Critical、8 Required、1 Suggestion。必改项涉及
+   预设重置、仪器语义、选线两端、空白配置、时间箱重合、Gaussian 深尾、SR430 相切和产物校验。
+   建议项为提示线性期望与量化计数的区别，已补说明。固定整改提交复核和 GitHub CI 待完成。
+6. **接续计划**。在干净提交复核整改结果与前端实跑，按负责人授权开草稿 PR 并核对对应 CI。
+   PR #17 保持草稿。实验标定、实测、动力学和许可仍独立管理。
+
+## 2026-12-13 V0.5-B 固定提交复核与浏览器实跑
+
+1. **改动**。代码修复固定于 `3ec2c031e61122e7a95d8ef003dfbd2e55da41a2`。独立复审沿用
+   全新只读 Codex 会话，宿主未暴露独立实际模型版本。修正报告中最细网格与全矩阵最大像素
+   偏差的适用范围。
+2. **能力**。入口验收含气体密度与均匀平板、Ar I + Ar II、阵列和扫描、正式的导出摘要链。
+   预设切换保留源样本和摘要。曾生成的 `scene-lab/1` 导出仍可读取。
+3. **命令与结果**。`python -m arspectwin.verify` 的 102 项后端用例通过，1 条既有
+   Starlette 弃用警告，前端 lint、TypeScript 和 Vite 通过。74 项综合定向组通过。
+   独立复审的 58 项定向、Ruff、mypy（467 文件）、依赖守卫、教材和独立前端构建均通过。
+   五组历史重放精确匹配；三个真空窗口的 12 份产物哈希一致；冻结源码 Git blob
+   `7a450905fba892d1a7f920458a69256384c46160`。实谱 1108.19 nm 计算返回 200。
+   浏览器混合场景运行 `dc8f8a674c1f`（SR430，121 点）和 `08b5ae4dddfc`（阵列，256 像素），
+   两次均输出 7483 源点、9 条 Ar I 与 18 条 Ar II，共同出射谱摘要为
+   `sha256:0bed0c89c223f373b9eeda4775baa0da4bb9cc28cacf716692deebd14e8fc3fd`。
+   实测两个运行的三份下载均返回 200，非法通带返回 422，浏览器无控制台错误。
+4. **科学影响**。独立审查确认 8 项原必改和 1 项文档勘误均闭环。最终 Critical 0、Required 0、
+   Suggestion 0。已验收工况不改动旧冻结源码、旧计算习惯以及科学结论等级。
+5. **已知问题与未运行项**。当前 V0.5-B 分支的 GitHub PR 和工作流尚待负责人授权触发。
+   PR #17 的 `ce32500` CI 仅证明上一阶段基线。远端全量 workflow_dispatch 与需真实实验
+   产物的用例本轮尚未运行。
+6. **接续计划**。取得授权后推送整改及记录，按堆叠草稿 PR 流程运行并核对实际 CI。原数据、
+   基准报告及运行实例留在本机路径。
+
+## 2026-12-13 V0.5-B PR 与 GitHub CI 收口
+
+1. **改动**。在 `codex/v05-observation-lab` 推送固定复审及 CI 修复提交，开 PR #18。首轮 CI 发现
+   场景状态缺失源诊断泄露临时绝对路径；提交 `2f22e67414e44bf8237553c982a58ff8b74b4deb`
+   改为稳定仓库相对路径提示，并扩充对应断言。PR #17 已按原审查和 CI 证据先合入 `main`。
+2. **能力**。数据缺失或校验失败时，`/api/scene-lab/status` 不返回宿主临时路径，继续说明可检查的
+   仓库相对清单位置；阵列与 SR430 合成工作台契约保持不变。
+3. **命令与结果**。定向缺失源测试 1 passed；后端专项 102 passed、1 条既有 Starlette 弃用警告；
+   Ruff 变更文件通过；mypy 466 文件 0 问题。PR #18 CI 首轮因上述脱敏断言失败；修复头的
+   [CI #49](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354) 通过：Python 3.12
+   `3423 passed, 41 skipped, 348 deselected, 16 warnings`；Python 3.13 同计数；前端 lint/build
+   通过；`full` 作业按触发配置跳过。PR #17 合并提交 `84ffde66059c58a23ba894a90124bce79aed40eb`
+   的[主线 CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) 通过：
+   Python 3.12/3.13 各 `3405 passed, 41 skipped, 347 deselected, 16 warnings`，前端通过。
+4. **科学影响**。只收紧诊断文本的主机路径脱敏；公式、数值算法、科学门槛、冻结源码和模拟假设均未改变。
+   真实标定、独立实验与数据许可门禁仍独立。
+5. **已知问题与未运行项**。独立复审固定头 `2f22e67` 为 Critical 0、Required 0、Suggestion 1；
+   建议一般读盘错误与校验失败分开用词，当前安全诊断保持简洁。未运行全量 `workflow_dispatch`，
+   以及需本地科研产物的用例。PR #18 的 GitHub CI 和主线 PR #17 合并后 CI 均已通过。
+6. **接续计划**。合并 PR #18，核对合并后的 `main` 与主线 CI；ArSpecTwin V0.5-B 交付完成后，
+   按 `TASKS.md` 进入后续延迟工作包。原始科研数据和 reports 保持本机独立存放。

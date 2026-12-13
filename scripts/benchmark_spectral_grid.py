@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import tracemalloc
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import ceil, log, sqrt
 from pathlib import Path
@@ -15,6 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 from pydantic import Field, model_validator
 from scipy.integrate import quad_vec
+from scipy.optimize import brentq, minimize_scalar
 from scipy.special import ndtr, voigt_profile
 
 from arspectwin.instrument.general import (
@@ -79,6 +81,7 @@ class _Reference:
     line_area: FloatArray
     pixels: FloatArray
     quad_error_estimate: float
+    line_error_estimates: FloatArray
 
 
 def _reference(
@@ -90,7 +93,7 @@ def _reference(
     ilsf_sigma = case.fwhm_nm / (2 * sqrt(2 * log(2)))
     contributions = np.zeros((len(case.lines), case.pixels))
     line_area = np.zeros(len(case.lines))
-    total_error = 0.0
+    errors = np.zeros(len(case.lines))
     for index, (line, sigma) in enumerate(zip(case.lines, sigmas_nm, strict=True)):
         center = line.center_nm
         if only_centers_in_band and not edges[0] <= center <= edges[-1]:
@@ -101,24 +104,101 @@ def _reference(
 
         def integrand(
             u: float, center: float = center, width: float = width, sigma_nm: float = float(sigma),
-            gamma_nm: float = line.gamma_nm, radiance: float = line.radiance_W_m2_sr,
+            gamma_nm: float = line.gamma_nm,
         ) -> FloatArray:
             wl = center + width * u
             density = float(voigt_profile(width * u, sigma_nm, gamma_nm))
-            probability = np.diff(ndtr((edges - wl) / ilsf_sigma))
-            return np.concatenate(([1.0], probability)) * (radiance * width * density)
+            z = (edges - wl) / ilsf_sigma
+            # In the positive tail, use survival probabilities to retain small counts.
+            probability = np.where(z[:-1] > 0, -np.diff(ndtr(-z)), np.diff(ndtr(z)))
+            return np.concatenate(([1.0], probability)) * (width * density)
 
         result, error = quad_vec(
             integrand, lo, hi, points=points, epsabs=1e-12, epsrel=1e-10, limit=1000,
         )
-        resolved = np.asarray(result, dtype=np.float64)
+        resolved = np.asarray(result, dtype=np.float64) * line.radiance_W_m2_sr
         line_area[index], contributions[index] = resolved[0], resolved[1:]
-        total_error += float(error)
-    return _Reference(line_area, contributions.sum(axis=0), total_error)
+        errors[index] = float(error) * line.radiance_W_m2_sr
+    return _Reference(line_area, contributions.sum(axis=0), float(errors.sum()), errors)
 
 
 def _rel(value: float, reference: float) -> float | None:
     return abs(value / reference - 1.0) if reference else None
+
+
+def _comparison(value: float, reference: float, reference_floor: float = 0.0) -> dict[str, object]:
+    return {
+        "actual": value,
+        "reference": reference,
+        "absolute_error": abs(value - reference),
+        "relative_error": _rel(value, reference) if abs(reference) > reference_floor else None,
+    }
+
+
+def _peak_shape(
+    wavelength_nm: FloatArray, density: FloatArray,
+    analytic: Callable[[float], float] | None = None,
+) -> tuple[float | None, float, float | None]:
+    """Peak and width of the half-height component containing the dominant peak."""
+    i = int(density.argmax())
+    height = float(density[i])
+    if not height:
+        return None, height, None
+    center = float(wavelength_nm[i])
+    if analytic is not None and 0 < i < density.size - 1:
+        left, right = map(float, wavelength_nm[[i - 1, i + 1]])
+        fitted = minimize_scalar(
+            lambda u: -analytic(left + float(u) * (right - left)),
+            bounds=(0.0, 1.0), method="bounded",
+        )
+        candidate = left + float(fitted.x) * (right - left)
+        candidate_height = analytic(candidate)
+        if candidate_height >= height:
+            center, height = candidate, candidate_height
+    half = height / 2
+    left_indices = np.flatnonzero(density[:i] <= half)
+    right_indices = np.flatnonzero(density[i + 1:] <= half)
+    if not left_indices.size or not right_indices.size:
+        return center, height, None
+    left_i, right_i = int(left_indices[-1]), i + 1 + int(right_indices[0])
+    lo, hi = float(wavelength_nm[left_i]), float(wavelength_nm[right_i])
+    if analytic is not None:
+        lower = brentq(lambda x: analytic(x) - half, lo, center)
+        upper = brentq(lambda x: analytic(x) - half, center, hi)
+    else:
+        lower = float(np.interp(half, density[left_i:left_i + 2], wavelength_nm[left_i:left_i + 2]))
+        upper = float(np.interp(half, density[right_i - 1:right_i + 1][::-1],
+                                wavelength_nm[right_i - 1:right_i + 1][::-1]))
+    return center, height, upper - lower
+
+
+def _count_quality(counts: FloatArray, reference: _Reference) -> dict[str, object]:
+    delta = counts - reference.pixels
+    absolute = np.abs(delta)
+    worst = int(absolute.argmax())
+    ref_total = float(reference.pixels.sum())
+    local = reference.pixels >= 1.0
+    return {
+        "pixel_l1_absolute_counts": float(absolute.sum()),
+        "pixel_l1_relative": (
+            float(absolute.sum()) / ref_total if ref_total > reference.quad_error_estimate else None
+        ),
+        "largest_absolute_pixel_error": {
+            "pixel_index": worst,
+            "signed_error_counts": float(delta[worst]),
+            **_comparison(float(counts[worst]), float(reference.pixels[worst]),
+                          reference.quad_error_estimate),
+        },
+        "pixel_signed_errors_counts": delta.tolist(),
+        "max_relative_error_for_pixels_with_at_least_one_expected_count": (
+            float(np.max(absolute[local] / reference.pixels[local])) if local.any() else None
+        ),
+        "sum_absolute_error_below_one_expected_count": float(absolute[~local].sum()),
+        "pixels_below_one_expected_count": int(np.count_nonzero(~local)),
+        "total_expected_counts": _comparison(
+            float(counts.sum()), ref_total, reference.quad_error_estimate,
+        ),
+    }
 
 
 def _grid(
@@ -155,7 +235,8 @@ def _measure(case: Case, mesh: Mesh, sigma: FloatArray, cfg: Benchmark) -> dict[
         pixel_count=case.pixels, wavelength_medium=WavelengthMedium.VACUUM,
     )
     reference = _reference(case, sigma, case.band_nm, only_centers_in_band=True)
-    mask = reference.line_area > 0
+    lo, hi = case.band_nm
+    mask = np.array([lo <= line.center_nm <= hi for line in case.lines])
     centers_nm = np.array([line.center_nm for line in case.lines])[mask]
     gammas_nm = np.array([line.gamma_nm for line in case.lines])[mask]
     amplitude = np.array([line.radiance_W_m2_sr for line in case.lines])[mask]
@@ -185,18 +266,58 @@ def _measure(case: Case, mesh: Mesh, sigma: FloatArray, cfg: Benchmark) -> dict[
     ]
     dense = np.unique(np.concatenate((np.linspace(*case.band_nm, 4001), *local)))
     dense = dense[(dense >= case.band_nm[0]) & (dense <= case.band_nm[1])]
-    exact = sum(
-        (a * voigt_profile(dense - c, s, g) for a, c, s, g in zip(
-            amplitude, centers_nm, sigma_nm, gammas_nm, strict=True,
-        )),
-        start=np.zeros_like(dense),
-    )
+    def exact_density(wavelength_nm: FloatArray) -> FloatArray:
+        return sum(
+            (a * voigt_profile(wavelength_nm - c, s, g) for a, c, s, g in zip(
+                amplitude, centers_nm, sigma_nm, gammas_nm, strict=True,
+            )),
+            start=np.zeros_like(wavelength_nm),
+        )
+
+    exact = exact_density(dense)
     interpolated = np.interp(dense * _NM, grid, source) * _NM
     area_ref = reference.line_area[mask]
+    source_scale = float(exact.max())
+    l2_error = None
+    if source_scale:
+        scaled_exact = exact / source_scale
+        l2_error = float(np.sqrt(
+            np.trapezoid((interpolated / source_scale - scaled_exact)**2, dense)
+            / np.trapezoid(scaled_exact**2, dense)
+        ))
+    peak_nm, height, fwhm = _peak_shape(grid / _NM, source * _NM)
+    ref_peak_nm, ref_height, ref_fwhm = _peak_shape(
+        dense, exact, lambda nm: float(exact_density(np.array([nm]))[0]),
+    )
+    area_full = np.zeros_like(reference.line_area)
+    area_full[mask] = line_areas
+    strength_order = np.argsort(-amplitude, kind="stable")
+    selected_indices = np.flatnonzero(mask)
+    strongest = int(selected_indices[strength_order[0]])
+    ref_denominator = float(reference.line_area[strongest])
+    ratios: dict[str, object] = {}
+    for index in selected_indices[strength_order[1:]]:
+        if ref_denominator <= reference.line_error_estimates[strongest]:
+            ratios[str(index)] = None
+            continue
+        ref_ratio = float(reference.line_area[index] / ref_denominator)
+        if area_full[strongest] <= 0:
+            ratios[str(index)] = {"actual": None, "reference": ref_ratio, "absolute_error": None,
+                                  "relative_error": None}
+            continue
+        # First-order error propagation for the independent integrals in this ratio.
+        uncertainty = (
+            reference.line_error_estimates[index]
+            + ref_ratio * reference.line_error_estimates[strongest]
+        ) / ref_denominator
+        ratios[str(index)] = _comparison(
+            float(area_full[index] / area_full[strongest]), ref_ratio, float(uncertainty),
+        )
     ratio_error = (
         _rel(float(line_areas[1] / line_areas[0]), float(area_ref[1] / area_ref[0]))
         if line_areas.size > 1 and line_areas[0] > 0 else None
     )
+    count_quality = _count_quality(counts, reference)
     return {
         "mesh": mesh.name,
         "points": int(grid.size),
@@ -205,16 +326,34 @@ def _measure(case: Case, mesh: Mesh, sigma: FloatArray, cfg: Benchmark) -> dict[
             _rel(float(v), float(ref)) for v, ref in zip(line_areas, area_ref, strict=True)
         ],
         "source_total_relative_error": _rel(float(line_areas.sum()), float(area_ref.sum())),
-        "source_l2_relative_error": float(np.sqrt(
-            np.trapezoid((interpolated - exact)**2, dense) / np.trapezoid(exact**2, dense)
-        )),
+        "source_l2_relative_error": l2_error,
         "source_peak_relative_error": _rel(float(interpolated.max()), float(exact.max())),
         "source_peak_shift_nm": float(dense[interpolated.argmax()] - dense[exact.argmax()]),
         "line_2_to_1_relative_error": ratio_error,
-        "pixel_l1_relative_error": float(
-            np.sum(np.abs(counts - reference.pixels)) / reference.pixels.sum()
-        ),
+        "pixel_l1_relative_error": count_quality["pixel_l1_relative"],
         "total_count_relative_error": _rel(float(counts.sum()), float(reference.pixels.sum())),
+        "quality": {
+            "line_integrals_W_m2_sr": [
+                {"source_index": i, "included_by_center_selection": bool(mask[i]),
+                 "reference_quadrature_error_estimate": float(err),
+                 **_comparison(float(a), float(r), float(err))}
+                for i, (a, r, err) in enumerate(zip(
+                    area_full, reference.line_area, reference.line_error_estimates, strict=True,
+                ))
+            ],
+            "ratio_denominator_source_index": strongest,
+            "line_ratios": ratios,
+            "peak_nm": {
+                "actual": peak_nm, "reference": ref_peak_nm,
+                "signed_error": (peak_nm - ref_peak_nm
+                                 if peak_nm is not None and ref_peak_nm is not None else None),
+            },
+            "peak_density_W_m2_sr_per_nm": _comparison(height, ref_height),
+            "dominant_peak_fwhm_nm": (_comparison(fwhm, ref_fwhm)
+                                      if fwhm is not None and ref_fwhm is not None else None),
+            "fwhm_reference_nm": ref_fwhm,
+            "observation": count_quality,
+        },
         "seconds_with_allocation_tracing": seconds,
         "peak_traced_bytes": peak_bytes,
     }
