@@ -2663,3 +2663,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    产物的用例本轮尚未运行。
 6. **接续计划**。取得授权后推送整改及记录，按堆叠草稿 PR 流程运行并核对实际 CI。原数据、
    基准报告及运行实例留在本机路径。
+
+## 2026-12-13 V0.5-B PR 与 GitHub CI 收口
+
+1. **改动**。在 `codex/v05-observation-lab` 推送固定复审及 CI 修复提交，开 PR #18。首轮 CI 发现
+   场景状态缺失源诊断泄露临时绝对路径；提交 `2f22e67414e44bf8237553c982a58ff8b74b4deb`
+   改为稳定仓库相对路径提示，并扩充对应断言。PR #17 已按原审查和 CI 证据先合入 `main`。
+2. **能力**。数据缺失或校验失败时，`/api/scene-lab/status` 不返回宿主临时路径，继续说明可检查的
+   仓库相对清单位置；阵列与 SR430 合成工作台契约保持不变。
+3. **命令与结果**。定向缺失源测试 1 passed；后端专项 102 passed、1 条既有 Starlette 弃用警告；
+   Ruff 变更文件通过；mypy 466 文件 0 问题。PR #18 CI 首轮因上述脱敏断言失败；修复头的
+   [CI #49](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354) 通过：Python 3.12
+   `3423 passed, 41 skipped, 348 deselected, 16 warnings`；Python 3.13 同计数；前端 lint/build
+   通过；`full` 作业按触发配置跳过。PR #17 合并提交 `84ffde66059c58a23ba894a90124bce79aed40eb`
+   的[主线 CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) 通过：
+   Python 3.12/3.13 各 `3405 passed, 41 skipped, 347 deselected, 16 warnings`，前端通过。
+4. **科学影响**。只收紧诊断文本的主机路径脱敏；公式、数值算法、科学门槛、冻结源码和模拟假设均未改变。
+   真实标定、独立实验与数据许可门禁仍独立。
+5. **已知问题与未运行项**。独立复审固定头 `2f22e67` 为 Critical 0、Required 0、Suggestion 1；
+   建议一般读盘错误与校验失败分开用词，当前安全诊断保持简洁。未运行全量 `workflow_dispatch`，
+   以及需本地科研产物的用例。PR #18 的 GitHub CI 和主线 PR #17 合并后 CI 均已通过。
+6. **接续计划**。合并 PR #18，核对合并后的 `main` 与主线 CI；ArSpecTwin V0.5-B 交付完成后，
+   按 `TASKS.md` 进入后续延迟工作包。原始科研数据和 reports 保持本机独立存放。

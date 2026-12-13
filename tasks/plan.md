@@ -1,8 +1,8 @@
 # V0.5-B 统一观测与虚拟光谱实验室
 
-开发基线为草稿 PR #17 的 `ce32500`，该提交的常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48980901408)。
-主线仍为 `005ce27`。本地 `codex/v05-observation-lab` 从草稿头分出，
-PR #17 保持草稿。
+开发基线为 PR #17 的 `ce32500`，该提交的常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48980901408)。
+PR #17 已以 `84ffde6` 合并到 `main`，合并后主线 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794)。
+V0.5-B 分支为 `codex/v05-observation-lab`，当前 PR #18 固定头 `2f22e67`；[对应 CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354)，待合并。
 
 | 工作包 | 可验收交付 |
 |---|---|
