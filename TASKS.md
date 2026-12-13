@@ -1,9 +1,27 @@
 # 当前任务
 
-V0.5 从 PR #16 合并提交 `005ce27` 开始。见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md) 与
-[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
+V0.6-A 从 PR #18 合并提交 `0445dad` 开始，最新 `main` 常规 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430)。
+V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与
+[共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
+V0.6 为研发阶段，软件包正式版本元数据保持 `0.2.0`。
+
+## V0.6 工作包（统一动力学正演与科学诊断引擎）
+
+| 编号 | 工作包 | 状态 | 验收依据与映射 |
+|---|---|---|---|
+| V06-00 | 主线验收与任务收口 | DONE | 已核验 PR #17 (`84ffde6`)、PR #18 (`0445dad`) 与最新 `main` CI (`49069580430`)、冻结契约、五组历史正演与门禁；已同步状态文档并映射 V05-06/V05-07 |
+| V06-01 | M2 与 EEDF 统一源谱接入 | DONE | Maxwellian M2 与非 Maxwellian EEDF 15 态 CR 源谱与仪器解耦接入 `SceneSpectrum`，同一出射谱分别进入阵列与 SR430；保留双能隙与 `unreviewed`；19 项定向与五组历史正演通过 |
+| V06-02 | 统一反演问题契约 | DONE | 已交付 `unified_problem.py`，区分正演身份、原生阵列/SR430 观测、参数变换、似然语义门禁与验证声明；复用 WLS/MAP/多初值，4 项定向通过且 0 新增包边 |
+| V06-03 | 谱线识别与光谱特征 | DONE | 已交付 `line_identification.py`，核对 3319 源行与 735 条可计算跃迁，支持峰检、跨介质/Observed-Ritz 匹配、缺 A 线识别候选、混叠与分支比；3 项定向通过 |
+| V06-04 | 合成参数反演闭环 | DONE | 已交付 `scene_recovery.py`，覆盖光学薄 Ar I 无噪/含噪掩码反演、低计数 SR430 Poisson MLE、$(n_\mathrm{Ar}, L)$ 不可辨识案例与 M2 CR 反演；4 项定向通过 |
+| V06-05 | 灵敏度与可辨识性 | DONE | 已交付 `scene_identifiability.py`，复用 Fisher/SVD 诊断 $(n_\mathrm{Ar}, L)$ 秩亏方向及精细/粗糙分辨率与单线/三线波段对比，附局部性警示 |
+| V06-06 | 不确定度分析 | DONE | 已交付 `uncertainty.py`，实现六类可分离不确定度账本、线性误差传播与播种 Monte Carlo 交叉核对，缺失项严标 `unknown`；3 项定向通过 |
+| V06-07 | 虚拟实验设计 | DONE | 已交付 `experiment_design.py`，在同一合成 Ar I 状态下比较波段、分辨率、饱和、混线与 SR430 扫描的 Fisher D-最优性与相对不确定度，明确标示非真实仪器操作建议；1 项定向通过 |
+| V06-08 至 V06-11 | 扫描数据集、泄漏检查、诊断工作台与 HiPIMS 瞬态预研 | DEFERRED | 映射自 V05-07 及后续阶段；核心反演闭环验收后接续，不建空壳模块 |
+
+## 历史与长期门禁工作包
 
 | 编号 | 工作包 | 状态 | 验收依据 |
 |---|---|---|---|
@@ -16,14 +34,16 @@ V0.5 从 PR #16 合并提交 `005ce27` 开始。见 [统一正演交付](docs/V0
 | V05-01 | 统一正演场景 | DONE | M2、给定 Ar II 布居和全真空入口已接入。五组重放精确匹配，独立复审 0 Critical、0 Required。 |
 | V05-02 | 全真空谱正演整合 | DONE | 735 条线、旧 628 个 ID、三个窗口的 12 份产物已核，平板路径本地通过。 |
 | V05-03 | 数值网格和收敛 | DONE | 7 个合成算例、5 种网格、独立像素参考、EEDF 回归和资源预算已验证。 |
-| V05-CI | 分支综合验收 | DONE | 草稿 PR #17 首次 CI 为提交 `7fdd8bc`。Python 3.12、3.13 和前端通过，手动全量作业按配置跳过。[GitHub CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48978721863) |
+| V05-CI | 分支综合验收 | DONE | PR #17 已以 `84ffde6` 合并至 `main`，合并后主线 [CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) 通过（Python 3.12/3.13、前端通过；历史首轮 CI 见 [48978721863](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48978721863)）。 |
 | V05-03B | 数值精度分项治理 | DONE | 7 场景 × 5 网格，独立峰宽与弱线参考，零值及低计数测试 |
 | V05-04A | 统一阵列与扫描观测契约 | DONE | 共用出射谱与独立观测配置，各自保留原坐标、计数和统计契约 |
 | V05-04B | SR430 共用场景接入 | DONE | 同一谱双算子，与独立分段积分核对并覆盖参数和标定拒绝 |
 | V05-04C | 源谱窗口与仪器边界 | DONE | 有限窗口、窗外线翼、串入及统一像素上的分段加和对照 |
 | V05-05A | 虚拟光谱实验室 | DONE | 真空场景配置、7 套典型仪器预设、完整阵列/SR430 硬件参数、导出防篡改与全栈验证 |
-| V05B-CI | V0.5-B 综合验收 | DONE | 代码头 `2f22e67` 独立复审 0 Critical、0 Required、1 非阻断建议，CI #49 通过；文档收口头 `8d5bf1f` 的 PR CI #50 也通过（Python 3.12/3.13 各 3423 passed、41 skipped、348 deselected；前端通过）。 |
-| V05-06 至 V05-08 | 诊断、数据集与分子光谱 | DEFERRED | 统一实验室验收后接续 |
+| V05B-CI | V0.5-B 综合验收 | DONE | PR #18 已以 `0445dad` 合并至 `main`，合并后主线 [CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430) 通过（代码头 `2f22e67` 独立复审 0 Critical、0 Required；PR CI #49/#50 通过）。 |
+| V05-06 | 合成诊断、可辨识性与不确定度 | MAPPED | 已映射为 V06-02 至 V06-07（见上表） |
+| V05-07 | 版本化合成数据集与分组留出 | MAPPED | 已映射为 V06-08 至 V06-09（见上表） |
+| V05-08 | N₂ 第二正系分子光谱 | DEFERRED | 待核心诊断闭环与分子数据来源审核后接续 |
 | V03-A | 实测依赖、能力与开发标准 | DONE | 基线、静态图、规约、文档和路线同步 |
 | V03-B | 公共工具和反向依赖治理 | DONE | 字节、路径、锁行为及兼容导入对照 |
 | V03-C | 三条链共享正演调用入口 | DONE | 模型分别运行，经现有业务入口调用 |

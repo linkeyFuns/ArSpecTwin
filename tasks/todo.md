@@ -2685,3 +2685,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    以及需本地科研产物的用例。PR #18 的 GitHub CI 和主线 PR #17 合并后 CI 均已通过。
 6. **接续计划**。合并 PR #18，核对合并后的 `main` 与主线 CI；ArSpecTwin V0.5-B 交付完成后，
    按 `TASKS.md` 进入后续延迟工作包。原始科研数据和 reports 保持本机独立存放。
+
+
+## 2026-12-13 V0.6-A 统一动力学正演与科学诊断引擎（V06-00 至 V06-07）
+
+1. **改动**。在任务分支 `arspectwin_v06_diagnostics_engine`（基线 `0445dad`）交付 V06-00 至 V06-07：
+   - 修改 `src/arspectwin/simulate/m2_forward.py`、`src/arspectwin/simulate/scene.py`、`backend/scene_lab.py`（仅 4 行泛型收窄）；
+   - 新增核心诊断模块 `src/arspectwin/infer/unified_problem.py`、`src/arspectwin/infer/line_identification.py`、`src/arspectwin/infer/scene_recovery.py`、`src/arspectwin/identifiability/scene_identifiability.py`、`src/arspectwin/infer/uncertainty.py`、`src/arspectwin/identifiability/experiment_design.py`；
+   - 新增 6 份测试 `tests/test_v06_{m2_eedf_scenes,unified_inference_contract,line_identification,synthetic_recovery,identifiability_uncertainty,experiment_design}.py`；
+   - 新增 [V06A_DIAGNOSTICS_ENGINE.zh.md](../docs/V06A_DIAGNOSTICS_ENGINE.zh.md)，更新 `TASKS.md`、`tasks/plan.md`、`README.md`、`docs/ARCHITECTURE.md`、`docs/project_status.{zh,en}.md`、`docs/V05_FORWARD_ENGINE.zh.md` 与 `docs/V05B_OBSERVATION.zh.md`。
+2. **能力**。
+   - **V06-01**：Maxwellian M2 与非 Maxwellian EEDF 15 态 CR 源谱与仪器观测真正解耦并接入 `SceneSpectrum` / `observe_scene`，同一不可变出射谱分别流向阵列与 SR430，保留双能隙口径、`unreviewed` 状态与旧 `M2ForwardInput` 兼容；拒绝平板吸收与多物种。
+   - **V06-02 / V06-03**：统一反演契约区分正演身份、原生观测（保留 SR430 时间箱语义）、问题定义、求解结果与科学验证声明，复用 WLS/MAP/多初值并补齐原始计数 Poisson MLE/MAP；谱线识别复用 3319 源行 / 735 跃迁真空目录，支持非均匀网格峰检、跨介质/Observed-Ritz 匹配、缺 A 线识别候选、混叠与分支比。
+   - **V06-04 至 V06-07**：打通光学薄 Ar I（阵列无噪/含噪掩码、低计数 SR430 Poisson MLE、$(n_\mathrm{Ar}, L)$ 不可辨识案例）与 M2 CR 合成反演闭环；边界安全局部 Fisher/SVD 诊断分离数据专用秩与 MAP 先验精度；六类可分离不确定度账本提供相关协方差 GLS 线性传播与播种 Monte Carlo 对照且缺失项严标 `unknown`；虚拟实验设计在同一合成状态下对比波段、分辨率、饱和、混线与 SR430 扫描信息量。
+3. **命令与结果**。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` Git blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
+   - `.venv/Scripts/python.exe -m ruff check .`：All checks passed。
+   - `.venv/Scripts/python.exe -m mypy src backend`：Success: no issues found in 472 source files。
+   - `.venv/Scripts/python.exe scripts/audit_package_imports.py --check`：`modules=472 package_edges=122`，V0.3 dependency boundaries passed（0 新增包边与包环）。
+   - `.venv/Scripts/python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：`5 cases matched exactly.`。
+   - `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：PASSED（23 core markdown files, 18 labs, 0 broken links, 0 missing repo anchors）。
+   - 14 份定向回归（6 份 V0.6 专项 + `scene_observation`、`backend_scene_lab`、`eedf_network`、`eedf_reverse_rates`、`bounded_fit`、`sr430_prediction`、`spectral_contract_v2`、`ar_line_catalog`）：**`95 passed, 0 failed, 1 warning`**（1 条既有 Starlette 弃用警告；含真实 NIST 3319/735 源表与真实 NIST/LXCat M2+EEDF 场景测试）。
+   - 独立只读代码审查（只读研究子智能体）：首轮 3 Critical / 11 Required 全部整改并补写回归测试，复审收敛至 **Critical 0、Required 0、Suggestion 3**。
+4. **科学影响**。未修改任何已验证物理公式、默认网格、容差、冻结谱契约或实验门禁；软件正式版本保持 `0.2.0`。所有新增诊断、可辨识性、不确定度与虚拟实验设计均标明合成假设与局部性边界，不宣称真实仪器标定或实测参数验证；`experimental_validation=True` 严格要求观测与正演模型双侧已审。
+5. **已知问题与未运行项**。未运行全库筛选 `pytest`（本轮验证覆盖 14 份核心定向回归共 95 项）、前端 `lint/build`（本轮未改动 `frontend/`）及远端 GitHub CI（尚未提交/推送，待负责人授权）；3 项独立复审非阻断建议（非均匀网格拉格朗日顶点相对中心平移防舍入、Gaussian 协方差白化辅助抽离、三项便携单元测试补充）留待后续迭代。既有科学阻塞项（Ar II 态分辨速率、自洽电离复合、EEDF 近阈值物理、真实 SR430 标定与 PMT 计数链、独立放电实测、HiPIMS 瞬态、B5 路径迁移、V03-REL 许可证）保持独立。
+6. **接续计划**。待负责人审查工作树并授权提交/推送 PR、运行 GitHub CI 后，按 `TASKS.md` 与 `tasks/plan.md` 推进 V06-08 至 V06-11（多条件参数扫描与版本化合成数据集、分组留出与数据泄漏检查、统一诊断工作台及 HiPIMS 瞬态动力学预研）。

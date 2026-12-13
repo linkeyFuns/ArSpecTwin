@@ -2,9 +2,13 @@
 
 Updated: 2026-12-13 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## 2026-12-13 V0.5-B Merged to main; V0.6-A Diagnostics Engine Core Delivered
+
+Both PR #17 (`84ffde6`, [main CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) passed) and PR #18 (`0445dad`, [main CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430) passed) have been merged into `main`. On `arspectwin_v06_diagnostics_engine`, work packages **V06-00 through V06-07** are delivered (package metadata remains `0.2.0`): decoupled Maxwellian M2 and non-Maxwellian EEDF `SceneSpectrum` synthesis feeding both array and SR430 observations; unified inference problem/observation/solver contracts (WLS, MAP, raw-count Poisson MLE/MAP); peak detection and 3,319-row / 735-transition line identification with blending and branching ratios; synthetic Ar I and M2 closed-loop recovery; data-only vs MAP local Fisher/SVD identifiability; six-category separable uncertainty budgets with GLS linear and Monte Carlo propagation; and virtual experiment design comparisons. Independent read-only review closed with 0 Critical / 0 Required; see [V0.6-A Delivery (ZH)](V06A_DIAGNOSTICS_ENGINE.zh.md), [TASKS.md](../TASKS.md), and [tasks/plan.md](../tasks/plan.md).
+
 ## 2026-12-12 V0.5-B Shared Emergent Spectrum & Virtual Spectroscopy Lab
 
-Branched from draft PR #17 (`ce32500`) on `codex/v05-observation-lab`:
+Originally branched from PR #17 (`ce32500`) on `codex/v05-observation-lab` and now merged to `main` via PR #18 (`0445dad`):
 
 - **V05-03B (DONE)**: Decomposed numerical accuracy audit across 7 scenarios × 5 grids against independent single-line, weak-line, line-ratio, peak, FWHM, shape, and pixel-count references; see [Grid Benchmark](V05_GRID_BENCHMARK.zh.md#v05-03b-分项精度).
 - **V05-04A to V05-04C (DONE)**: Decoupled vacuum source synthesis from instrument observation so one emergent spectrum feeds both the generic array spectrometer and synthetic SR430 scanning counters, with explicit checks for line-selection range, source integration domain, response coverage, out-of-window wings, and piecewise pixel summation; see [Shared Observation](V05B_OBSERVATION.zh.md).
@@ -12,7 +16,7 @@ Branched from draft PR #17 (`ce32500`) on `codex/v05-observation-lab`:
 
 ## 2026-12-12 V0.5 Unified Forward Engine
 
-Started from PR #16 merge commit `005ce27` on `codex/v05-forward-engine` (draft PR #17). M2 CR, prescribed Ar II populations, and full-vacuum catalogs share scene orchestration (`SceneSpec` / `execute_scene`) and compose physical broadening, continuum, and uniform-slab radiative transfer. All five historical forward baselines match exactly; frozen `contract_v2.py` source identity is preserved; independent read-only review closed with 0 Critical / 0 Required; GitHub CI passed on Python 3.12, 3.13, and frontend. See [Forward Engine Delivery](V05_FORWARD_ENGINE.zh.md), [Grid Benchmark](V05_GRID_BENCHMARK.zh.md), and [TASKS.md](../TASKS.md).
+Started from PR #16 merge commit `005ce27` on `codex/v05-forward-engine` (merged via PR #17 at `84ffde6`). M2 CR, prescribed Ar II populations, and full-vacuum catalogs share scene orchestration (`SceneSpec` / `execute_scene`) and compose physical broadening, continuum, and uniform-slab radiative transfer. All five historical forward baselines match exactly; frozen `contract_v2.py` source identity is preserved; independent read-only review closed with 0 Critical / 0 Required; GitHub CI passed on Python 3.12, 3.13, and frontend. See [Forward Engine Delivery](V05_FORWARD_ENGINE.zh.md), [Grid Benchmark](V05_GRID_BENCHMARK.zh.md), and [TASKS.md](../TASKS.md).
 
 ## 2026-12-11 Ar I / Ar II Full-Vacuum Expansion & V0.4 Handover
 

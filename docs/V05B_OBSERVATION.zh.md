@@ -1,6 +1,7 @@
 # V0.5-B 共用源谱与仪器观测
 
-开发从草稿 PR #17 的 `ce32500` 分出。V05-03B 分项结果、复现命令与参考精度见
+开发从 PR #17 的 `ce32500` 分出；PR #17（`84ffde6`）与 PR #18（`0445dad`）均已合并至 `main`，
+最新主线常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430)。V05-03B 分项结果、复现命令与参考精度见
 [网格报告](V05_GRID_BENCHMARK.zh.md)。科研验证级别按具体合成证据登记。
 
 ## 数据流与适用域

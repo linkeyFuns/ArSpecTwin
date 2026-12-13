@@ -1,8 +1,30 @@
+# V0.6-A 统一动力学正演与科学诊断引擎（2026-12-13）
+
+开发基线为 PR #18 合并提交 `0445dad3ec1367939f1c5bbc7fd784c808c664b7`（`main`），PR #17（`84ffde6`）与
+PR #18（`0445dad`）均已合并，合并后 `main` 常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430)。
+软件包版本元数据保持 `0.2.0`，V0.6 仅代表研发阶段。历史 V05-06 映射为 V06-02 至 V06-07，V05-07 映射为 V06-08 至 V06-09。
+
+| 工作包 | 可验收交付 |
+|---|---|
+| V06-00 | 核验 PR #17/#18 合并及最新 `main` CI、冻结 `contract_v2.py` blob、五组历史正演与工程门禁；清理过时草稿 PR 引用并登记 V0.6 路线。 |
+| V06-01 | 将 Maxwellian M2 与非 Maxwellian EEDF 15 态 CR 源谱与仪器观测解耦接入 `SceneSpectrum`；同一出射谱可分别进入阵列与 SR430；保留双能隙与 `unreviewed` 语义；旧 M2 与五组历史正演精确重放；拒绝不支持的吸收/瞬态/多物种组合。 |
+| V06-02 | 在核心层建立最小统一反演契约（区分正演模型、Observation、InferenceProblem、InferenceResult 与科学验证），复用 WLS/MAP/多初值与有界拟合，保留扫描时间箱与阵列像素原语义，禁止模拟伪装实测。 |
+| V06-03 | 复用 3319 源行 / 735 可计算跃迁真空源表与介质转换，支持谱峰检测、波长匹配、候选物种/跃迁、积分/FWHM/分支比、混叠检测及缺 Einstein A 识别候选，拒绝编造线强或强制唯一归属。 |
+| V06-04 | 建立统一场景驱动的光学薄 Ar I 及 M2 合成参数反演闭环，涵盖真值→物理正演→观测/噪声→独立初值→多初值/边界→Poisson 与 Gaussian 统计语义→坏点/饱和掩码→不可辨识案例与错数拒绝。 |
+| V06-05 | 复用 Fisher/SVD 诊断 Jacobian、有效秩、条件数、参数相关性与尺度变换，构造显著耦合反演案例并对比不同分辨率/波段对局部可辨识性的影响，严禁将局部满秩解释为全局唯一。 |
+| V06-06 | 建立六类可分离不确定度来源记录（观测统计、标定、原子数据、数值离散、模型近似、参数相关），提供线性传播/局部协方差/Monte Carlo 对照；缺可靠误差模型显式标 `unknown`，不编造百分比。 |
+| V06-07 | 复用统一双仪器观测，在同一合成等离子体下比较波段、分辨率、曝光、饱和与混线对目标参数信息量的影响，明确标为合成实验设计而非真实仪器操作建议。 |
+| V06-08 至 V06-11 | 多条件扫描与版本化合成数据集、物理条件分组与泄漏检查、诊断工作台与 HiPIMS 瞬态动力学预研（明确稳态 SR430 时间分箱与真实时间分辨光谱之差异）；核心闭环后接续，不建空壳。 |
+
+优先级：`V06-00 → V06-01 → V06-02 → V06-04 → V06-05`，按依赖与容量推进 `V06-03`、`V06-06`、`V06-07`。回滚按工作包在当前任务分支撤销，原始数据、冻结契约、历史正演与实验门禁不变。
+
+---
+
 # V0.5-B 统一观测与虚拟光谱实验室
 
 开发基线为 PR #17 的 `ce32500`，该提交的常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48980901408)。
 PR #17 已以 `84ffde6` 合并到 `main`，合并后主线 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794)。
-V0.5-B 代码审查固定头为 `2f22e67`，[对应 CI #49 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354)。文档收口头 `8d5bf1f` 的 [CI #50 也已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49066117015)；PR #18 当前检查状态以 GitHub PR 页面为准。
+V0.5-B 代码审查固定头为 `2f22e67`，[对应 CI #49 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354)。文档收口头 `8d5bf1f` 的 [CI #50 也已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49066117015)；PR #18 已以 `0445dad` 合并到 `main`，合并后主线 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430)。
 
 | 工作包 | 可验收交付 |
 |---|---|

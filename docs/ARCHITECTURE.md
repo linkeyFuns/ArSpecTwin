@@ -205,6 +205,15 @@ D6 `RunSpec`、光谱预览和拟合直接调用 `arspectwin.forward.forward_spe
 现有运行清单记录科学输入和各自的来源、出射谱与仪器配置摘要。实验设备和真实标定继续由
 独立实验接口管理。[V0.5-B 交付与运行方法](V05B_OBSERVATION.zh.md)
 
+### 4.8 V0.6-A 统一动力学正演与科学诊断引擎
+
+V0.6-A 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 → 局部可辨识性 → 可分离不确定度 → 虚拟实验设计」闭环，
+未向 `backend/` 堆入计算逻辑，静态包边维持 `122` 条（`472` 模块，无新增包环）：
+
+- **M2 / EEDF 源谱解耦**：`simulate.m2_forward` 提供仪器无关的 `M2SourceInput` 与 `M2EEDFSourceInput`，经 `simulate.scene.synthesize_scene` 产出不可变 `SceneSpectrum`，并由 `observe_scene` 接入通用阵列或 SR430 扫描观测；旧 `M2ForwardInput` 与五组历史正演保持兼容。
+- **统一反演与识别契约**：`infer.unified_problem` 区分 `ForwardModelIdentity`、`DiagnosticObservation`（保留阵列像素与 SR430 时间箱原生语义）、`InferenceProblem`、`InferenceResult` 与 `ScientificValidationClaim`，复用 `bounded_fit`、`multistart`、`map` 并补充原始计数 Poisson MLE/MAP；`infer.line_identification` 复用 3319 源行 / 735 可计算跃迁真空目录执行峰检、跨介质匹配、混叠与分支比分析；`infer.scene_recovery` 驱动统一场景合成反演闭环。
+- **可辨识性、不确定度与实验设计**：`identifiability.scene_identifiability` 复用 `identifiability.local` 分离数据专用 Fisher 秩与 MAP 先验精度；`infer.uncertainty` 维护六类可分离不确定度账本并提供 GLS 线性传播与播种 Monte Carlo 交叉核对；`identifiability.experiment_design` 在同一合成状态下比较波段、分辨率、饱和、混线与 SR430 扫描信息量。详见 [V0.6-A 交付说明](V06A_DIAGNOSTICS_ENGINE.zh.md)。
+
 ## 5. 契约约定
 
 核心契约优先复用带验证的模型与带单位的数值数据包。
