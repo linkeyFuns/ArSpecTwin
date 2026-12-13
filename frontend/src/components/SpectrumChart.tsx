@@ -10,10 +10,15 @@ interface SpectrumChartProps {
   series: Series[]
   xLabel?: string
   physicalXAxis?: boolean
+  allowNegativeY?: boolean
 }
 
 export function SpectrumChart({
-  x, series, xLabel = '波长 / nm', physicalXAxis = false,
+  x,
+  series,
+  xLabel = '波长 / nm',
+  physicalXAxis = false,
+  allowNegativeY = false,
 }: SpectrumChartProps) {
   const width = 760
   const height = 360
@@ -28,8 +33,15 @@ export function SpectrumChart({
   const finite = series.flatMap((s) =>
     s.data.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)),
   )
-  const yMax = Math.max(...finite, 1e-30)
-  const py = (v: number) => pad.t + (1 - v / yMax) * (height - pad.t - pad.b)
+  let yMin = 0
+  let yMax = Math.max(...finite, 1e-30)
+  if (allowNegativeY) {
+    const maxAbs = Math.max(...finite.map((v) => Math.abs(v)), 1e-12)
+    yMin = -maxAbs
+    yMax = maxAbs
+  }
+  const ySpan = Math.max(yMax - yMin, 1e-30)
+  const py = (v: number) => pad.t + ((yMax - v) / ySpan) * (height - pad.t - pad.b)
   // Missing samples split the polyline instead of drawing a straight jump across the gap.
   const toSegments = (arr: Array<number | null>) => {
     const segments: string[] = []
@@ -52,11 +64,26 @@ export function SpectrumChart({
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full border border-slate-200 bg-white">
       <line x1={pad.l} y1={pad.t} x2={pad.l} y2={height - pad.b} stroke="#cbd5e1" />
       <line x1={pad.l} y1={height - pad.b} x2={width - pad.r} y2={height - pad.b} stroke="#cbd5e1" />
+      {allowNegativeY && (
+        <line
+          x1={pad.l}
+          y1={py(0)}
+          x2={width - pad.r}
+          y2={py(0)}
+          stroke="#94a3b8"
+          strokeDasharray="4 3"
+        />
+      )}
       <text x={pad.l - 8} y={pad.t + 4} textAnchor="end" fontSize="11" fill="#64748b">
         {yMax.toExponential(2)}
       </text>
+      {allowNegativeY && (
+        <text x={pad.l - 8} y={py(0) + 4} textAnchor="end" fontSize="11" fill="#64748b">
+          0
+        </text>
+      )}
       <text x={pad.l - 8} y={height - pad.b + 4} textAnchor="end" fontSize="11" fill="#64748b">
-        0
+        {allowNegativeY ? yMin.toExponential(2) : '0'}
       </text>
       <text x={pad.l} y={height - pad.b + 20} fontSize="11" fill="#64748b">
         {x[0]?.toFixed(decimals)}
