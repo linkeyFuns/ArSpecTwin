@@ -205,14 +205,17 @@ D6 `RunSpec`、光谱预览和拟合直接调用 `arspectwin.forward.forward_spe
 现有运行清单记录科学输入和各自的来源、出射谱与仪器配置摘要。实验设备和真实标定继续由
 独立实验接口管理。[V0.5-B 交付与运行方法](V05B_OBSERVATION.zh.md)
 
-### 4.8 V0.6-A 统一动力学正演与科学诊断引擎
+### 4.8 V0.6 统一动力学正演、科学诊断引擎与数据/工作台闭环
 
-V0.6-A 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 → 局部可辨识性 → 可分离不确定度 → 虚拟实验设计」闭环，
-未向 `backend/` 堆入计算逻辑，静态包边维持 `122` 条（`472` 模块，无新增包环）：
+V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 → 局部可辨识性 → 可分离不确定度 → 虚拟实验设计 → 版本化扫描数据集与泄漏审计 → HiPIMS 弛豫时间尺度预研」闭环，
+并以薄适配层接入统一工作台，静态包边实测为 `123` 条（`477` 模块，0 禁止依赖边，无新增包环）：
 
-- **M2 / EEDF 源谱解耦**：`simulate.m2_forward` 提供仪器无关的 `M2SourceInput` 与 `M2EEDFSourceInput`，经 `simulate.scene.synthesize_scene` 产出不可变 `SceneSpectrum`，并由 `observe_scene` 接入通用阵列或 SR430 扫描观测；旧 `M2ForwardInput` 与五组历史正演保持兼容。
-- **统一反演与识别契约**：`infer.unified_problem` 区分 `ForwardModelIdentity`、`DiagnosticObservation`（保留阵列像素与 SR430 时间箱原生语义）、`InferenceProblem`、`InferenceResult` 与 `ScientificValidationClaim`，复用 `bounded_fit`、`multistart`、`map` 并补充原始计数 Poisson MLE/MAP；`infer.line_identification` 复用 3319 源行 / 735 可计算跃迁真空目录执行峰检、跨介质匹配、混叠与分支比分析；`infer.scene_recovery` 驱动统一场景合成反演闭环。
-- **可辨识性、不确定度与实验设计**：`identifiability.scene_identifiability` 复用 `identifiability.local` 分离数据专用 Fisher 秩与 MAP 先验精度；`infer.uncertainty` 维护六类可分离不确定度账本并提供 GLS 线性传播与播种 Monte Carlo 交叉核对；`identifiability.experiment_design` 在同一合成状态下比较波段、分辨率、饱和、混线与 SR430 扫描信息量。详见 [V0.6-A 交付说明](V06A_DIAGNOSTICS_ENGINE.zh.md)。
+- **M2 / EEDF 源谱解耦（V06-01）**：`simulate.m2_forward` 提供仪器无关的 `M2SourceInput` 与 `M2EEDFSourceInput`，经 `simulate.scene.synthesize_scene` 产出不可变 `SceneSpectrum`，并由 `observe_scene` 接入通用阵列或 SR430 扫描观测；旧 `M2ForwardInput` 与五组历史正演保持兼容。
+- **统一反演与识别契约（V06-02 至 V06-04）**：`infer.unified_problem` 区分 `ForwardModelIdentity`、`DiagnosticObservation`（保留阵列像素与 SR430 时间箱原生语义）、`InferenceProblem`、`InferenceResult` 与 `ScientificValidationClaim`，复用 `bounded_fit`、`multistart`、`map` 并补充原始计数 Poisson MLE/MAP；`infer.line_identification` 复用 3319 源行 / 735 可计算跃迁真空目录执行峰检、跨介质匹配、混叠与分支比分析；`infer.scene_recovery` 驱动统一场景合成反演闭环。
+- **可辨识性、不确定度与实验设计（V06-05 至 V06-07）**：`identifiability.scene_identifiability` 复用 `identifiability.local` 分离数据专用 Fisher 秩与 MAP 先验精度；`infer.uncertainty` 维护六类可分离不确定度账本并提供 GLS 线性传播与播种 Monte Carlo 交叉核对；`identifiability.experiment_design` 在同一合成状态下比较波段、分辨率、饱和、混线与 SR430 扫描信息量。详见 [V0.6-A 交付说明](V06A_DIAGNOSTICS_ENGINE.zh.md)。
+- **版本化合成数据集与泄漏审计（V06-08 / V06-09）**：`datasets.synthetic_sweep` 按唯一 `physical_group_id` 单次合成共享出射谱并原样保留阵列像素或 SR430 扫描时间箱与 `acquired_windows`，以规范小端字节哈希绑定 `manifest.json` + `dataset.npz`；`datasets.leakage_audit` 独立审计跨切分组重叠、出射谱重叠、近重复参数、观测数组内容重叠及留出外推范围。
+- **统一诊断工作台（V06-10）**：`backend/diagnostics_engine.py` 与 `backend/routers/diagnostics.py` 暴露 `/api/diagnostics/{status,identify-lines,synthetic-study,runs/{run_id}/artifacts/{name}}`（绑定 `receipt.json` + `manifest.json` + 符号链接拒绝），React 面板 `frontend/src/components/DiagnosticsWorkbench.tsx` 仅展示后端权威结果、残差、Fisher 相关性矩阵、不确定度账本、实验设计排序与谱线识别结果，不重算科学量。
+- **HiPIMS 瞬态动力学预研（V06-11）**：`kinetics.relaxation_timescales` 对既有闭合齐次 Metzler 约化 CR 速率矩阵执行图连通性、列守恒、特征值弛豫谱、刚性比与 SR430 门控展宽 / 准稳态（QSS）适用性判定，详见 [HiPIMS 瞬态预研](V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)。
 
 ## 5. 契约约定
 

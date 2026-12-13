@@ -73,10 +73,10 @@ flowchart LR
 .\.venv\Scripts\python.exe scripts/audit_package_imports.py --check
 ```
 
-## 6. 后续路线（V06-08 至 V06-11）
+## 6. V0.6-B 扩展交付（V06-08 至 V06-11）
 
-核心反演与诊断闭环稳定后，按 `TASKS.md` 与 `tasks/plan.md` 接续：
+核心反演与诊断闭环完成后，同分支已接续交付 V06-08 至 V06-11：
 
-- **V06-08 / V06-09**：多条件参数扫描、版本化合成数据集、物理条件分组留出与数据泄漏检查（映射自 V05-07）。
-- **V06-10**：将已验证的诊断闭环、可辨识性与不确定度视图接入统一科研工作台。
-- **V06-11**：HiPIMS 瞬态动力学预研（严格区分稳态 SR430 时间分箱与真实时间分辨等离子体布居、脉冲放电波形、时间积分与触发响应）。
+- **V06-08 / V06-09**：`src/arspectwin/datasets/synthetic_sweep.py`（多条件扫描、按 `physical_group_id` 单次合成、保留原生阵列/SR430 坐标与规范小端字节哈希防篡改）与 `src/arspectwin/datasets/leakage_audit.py`（跨切分组重叠、出射谱重叠、近重复参数、观测数组内容重叠及外推留出审计）。
+- **V06-10**：`backend/diagnostics_engine.py`、`backend/routers/diagnostics.py` 与 `frontend/src/components/DiagnosticsWorkbench.tsx` 将谱线识别、合成反演闭环、局部 Fisher/SVD 相关性矩阵、六类不确定度账本与虚拟实验设计接入统一离线工作台（附 `receipt.json` + `manifest.json` 完整性校验）。
+- **V06-11**：`src/arspectwin/kinetics/relaxation_timescales.py` 与 [HiPIMS 瞬态动力学预研](V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md) 定量区分稳态 SR430 时间分箱与真实时间分辨 HiPIMS 等离子体谱，明确隐式刚性求解器与门控卷积需求。

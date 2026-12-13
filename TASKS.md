@@ -15,11 +15,14 @@ V0.6 为研发阶段，软件包正式版本元数据保持 `0.2.0`。
 | V06-01 | M2 与 EEDF 统一源谱接入 | DONE | Maxwellian M2 与非 Maxwellian EEDF 15 态 CR 源谱与仪器解耦接入 `SceneSpectrum`，同一出射谱分别进入阵列与 SR430；保留双能隙与 `unreviewed`；19 项定向与五组历史正演通过 |
 | V06-02 | 统一反演问题契约 | DONE | 已交付 `unified_problem.py`，区分正演身份、原生阵列/SR430 观测、参数变换、似然语义门禁与验证声明；复用 WLS/MAP/多初值，4 项定向通过且 0 新增包边 |
 | V06-03 | 谱线识别与光谱特征 | DONE | 已交付 `line_identification.py`，核对 3319 源行与 735 条可计算跃迁，支持峰检、跨介质/Observed-Ritz 匹配、缺 A 线识别候选、混叠与分支比；3 项定向通过 |
-| V06-04 | 合成参数反演闭环 | DONE | 已交付 `scene_recovery.py`，覆盖光学薄 Ar I 无噪/含噪掩码反演、低计数 SR430 Poisson MLE、$(n_\mathrm{Ar}, L)$ 不可辨识案例与 M2 CR 反演；4 项定向通过 |
+| V06-04 | 合成参数反演闭环 | DONE | 已交付 `scene_recovery.py`，覆盖光学薄 Ar I 无噪/含噪掩码反演、低计数 SR430 Poisson MLE、 $(n_\mathrm{Ar}, L)$ 不可辨识案例与 M2 CR 反演；4 项定向通过 |
 | V06-05 | 灵敏度与可辨识性 | DONE | 已交付 `scene_identifiability.py`，复用 Fisher/SVD 诊断 $(n_\mathrm{Ar}, L)$ 秩亏方向及精细/粗糙分辨率与单线/三线波段对比，附局部性警示 |
 | V06-06 | 不确定度分析 | DONE | 已交付 `uncertainty.py`，实现六类可分离不确定度账本、线性误差传播与播种 Monte Carlo 交叉核对，缺失项严标 `unknown`；3 项定向通过 |
 | V06-07 | 虚拟实验设计 | DONE | 已交付 `experiment_design.py`，在同一合成 Ar I 状态下比较波段、分辨率、饱和、混线与 SR430 扫描的 Fisher D-最优性与相对不确定度，明确标示非真实仪器操作建议；1 项定向通过 |
-| V06-08 至 V06-11 | 扫描数据集、泄漏检查、诊断工作台与 HiPIMS 瞬态预研 | DEFERRED | 映射自 V05-07 及后续阶段；核心反演闭环验收后接续，不建空壳模块 |
+| V06-08 | 多条件参数扫描与版本化合成数据集 | DONE | 已交付 `datasets/synthetic_sweep.py`，实现单组单合成、原生阵列/SR430 分离、原子写入与防篡改校验重放 |
+| V06-09 | 物理条件分组留出与数据泄漏检查 | DONE | 已交付 `datasets/leakage_audit.py`，独立审计组 ID、出射谱摘要、参数近重复、观测数组内容重叠、空开发集及外推覆盖；3 项定向通过且 0 禁止依赖边 |
+| V06-10 | 诊断结果可视化与统一科研工作台 | DONE | 已交付薄 REST 服务 `/api/diagnostics/*`（含 `receipt.json` 与符号链接拒绝）与 React `DiagnosticsWorkbench` 面板，展示观测/拟合谱、白化残差、Fisher 相关性、六类不确定度、虚拟设计与谱线识别；后端 HTTP/安全测试与前端 lint/build 通过 |
+| V06-11 | HiPIMS 瞬态动力学预研 | DONE | 已交付 `kinetics/relaxation_timescales.py` 与 [HiPIMS 瞬态预研报告](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，定量区分稳态 SR430 分箱与瞬态光谱并实测 15 态刚性尺度与门控展宽，3 项定向通过，不建空壳求解器 |
 
 ## 历史与长期门禁工作包
 
