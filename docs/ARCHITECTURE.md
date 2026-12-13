@@ -217,6 +217,13 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 - **统一诊断工作台（V06-10）**：`backend/diagnostics_engine.py` 与 `backend/routers/diagnostics.py` 暴露 `/api/diagnostics/{status,identify-lines,synthetic-study,runs/{run_id}/artifacts/{name}}`（绑定 `receipt.json` + `manifest.json` + 符号链接拒绝），React 面板 `frontend/src/components/DiagnosticsWorkbench.tsx` 仅展示后端权威结果、残差、Fisher 相关性矩阵、不确定度账本、实验设计排序与谱线识别结果，不重算科学量。
 - **HiPIMS 瞬态动力学预研（V06-11）**：`kinetics.relaxation_timescales` 对既有闭合齐次 Metzler 约化 CR 速率矩阵执行图连通性、列守恒、特征值弛豫谱、刚性比与 SR430 门控展宽 / 准稳态（QSS）适用性判定，详见 [HiPIMS 瞬态预研](V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)。
 
+### 4.9 V0.7-B / V0.7-C 瞬态 CR 动力学与 N₂ 第二正系分子带
+
+在 `main@9adcb7c` 之上扩展时间分辨动力学与首个分子带正演路径，静态包边维持 `123` 条（`480` 模块，0 新增包边、0 禁止依赖边、无新增包环）：
+
+- **HiPIMS 刚性瞬态 CR 与门控 SR430（V0.7-B）**：`kinetics.transient_cr` 复用冻结 `assemble_temperature_node` 分解 $\mathbf{M} _ \mathrm{rad} + n_e \mathbf{K}(T_e)$ 并按驱动拐点分段以 `Radau`/`BDF` + 解析 Jacobian 求解瞬态布居（附粒子守恒与非负门禁）；`simulate.transient_sr430` 复用 `atomic_cr_spectrum` 与 `predict_synthetic_sr430_counts` 执行有限门控积分、触发延迟/抖动卷积与瞬时峰值计数率上限拦截。
+- **N₂ 第二正系分子带闭环（V0.7-C）**：`spectra.molecular_n2_sps` 加载版本化公开常数谱表 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`（ $v'=0 \to v'' \in \{0,1,2\}$ ），产出标准不可变 `SpectrumV2` 并直接复用既有 `observe_exit_spectrum`、统一反演与局部 Fisher 诊断。详见 [V0.7-B/C 交付说明](V07_TRANSIENT_AND_N2_SPS.zh.md)。
+
 ## 5. 契约约定
 
 核心契约优先复用带验证的模型与带单位的数值数据包。
