@@ -2763,7 +2763,8 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ## 2026-12-13 V0.7-D 科学验证、瞬态精度与多物种系统收敛（V07-D01 至 V07-D08）
 
 1. **改动**。在基于 `main@041e35f`（PR #19 `9adcb7c`、PR #20 `041e35f`）的任务分支 `arspectwin_v07d_scientific_convergence` 完成 V07-D01 至 V07-D08：
-   - 新增核心模块 `src/arspectwin/infer/validation_gate.py`、`src/arspectwin/spectra/molecular_n2_reference.py`、`src/arspectwin/simulate/multispecies_scene.py`、`src/arspectwin/infer/mismatch_diagnostics.py`；
+   - 新增核心模块 `src/arspectwin/infer/validation_gate.py`、`src/arspectwin/spectra/molecular_n2_reference.py`、`src/arspectwin/simulate/multispecies_scene.py`、`src/arspectwin/infer/mismatch_diagnostics.py`、`src/arspectwin/experiment/v07a_sr430_protocol.py`（V07-A 可执行协议/分析器）与 `src/arspectwin/datasets/v08_ml_benchmark.py`（V0.8 八轴基准契约）；
+   - 新增 8 份专项测试（6 份 `test_v07d_*.py` + `tests/test_v07a_experiment_readiness.py` + `tests/test_v08_ml_benchmark_prep.py`）；
    - 升级 `src/arspectwin/infer/unified_problem.py`（接入验证门禁、去重 Gaussian 白化）、`src/arspectwin/infer/line_identification.py`（中心化 Lagrange 峰位插值）、`src/arspectwin/kinetics/transient_cr.py`（暴露 `drive_knots_s` 与 `ode_step_times_s`）、`src/arspectwin/simulate/transient_sr430.py`（拐点切分自适应细分、有界连续峰值搜索、抖动尾截断与全协方差定律额外方差/箱间协方差）、`src/arspectwin/spectra/molecular_n2_sps.py` 与 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`（原文献表号/离心畸变审计与 `FWHM >= 0.25 nm` 适用域修正）；
    - 新增薄后端与模块化工作台 `backend/transient_molecular_workbench.py`、`backend/routers/transient_molecular.py`（挂载于 `backend/main.py`）与 `frontend/src/components/TransientMolecularWorkbench.tsx`（接入 `frontend/src/App.tsx`）；
    - 新增 6 份专项测试 `tests/test_v07d_validation_gate.py`、`tests/test_v07d_transient_precision.py`、`tests/test_v07d_n2_validation.py`、`tests/test_v07d_multispecies_ar_n2.py`、`tests/test_v07d_workbench_api.py`、`tests/test_v07d_model_mismatch.py`；

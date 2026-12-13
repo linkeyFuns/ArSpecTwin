@@ -127,7 +127,7 @@ $$
 
 ## 9. V07-A 并行真实实验主线（Andor + PMT + SR430，`BLOCKED`）
 
-本机无同配置实采标定与独立放电观测数据，**保持 `BLOCKED` 状态**。已对齐既有 EXP-AR（`experiment/intake.py`、`experiment/sr430.py`）与 V07-D02（`infer/validation_gate.py`）契约，明确实测接入所需八项可执行清单：
+本机无同配置实采标定与独立放电观测数据，**保持 `BLOCKED` 状态**。已交付可执行方案契约与分析程序 [v07a_sr430_protocol.py](../src/arspectwin/experiment/v07a_sr430_protocol.py)（含 `V07AExperimentProtocolManifest`、`default_blocked_andor_sr430_manifest`、`evaluate_v07a_readiness`、死时间线性计数域分析 `analyze_linear_count_rate_domain` 与光脉冲触发延迟/抖动分析 `analyze_temporal_pulse_response`），并与 EXP-AR 及 V07-D02（`infer/validation_gate.py`）对齐，明确实测接入所需八项可执行清单：
 
 1. **波长标定**：同光栅/狭缝下的低气压 Ar/Hg 标灯细扫描，记录介质（空气/真空）、多项式残差与逐点标准不确定度 $\sigma _ \lambda$ 。
 2. **仪器线型（ILSF）**：孤立窄标灯线实测 Voigt FWHM 与 Lorentz 分数随波长变化，覆盖待测波段两端。
@@ -142,7 +142,7 @@ $$
 
 ## 10. V0.8 物理约束机器学习基准准备（不开展无约束训练）
 
-本轮不训练黑箱大规模反演模型，确立进入 V0.8 必须超越的八项准入基准：
+本轮不训练黑箱大规模反演模型，已交付可执行八项准入基准契约与评估器 [v08_ml_benchmark.py](../src/arspectwin/datasets/v08_ml_benchmark.py)（`V08TrainingProvenance`、`V08SlicePredictionRecord`、`evaluate_v08_ml_benchmark`），确立进入 V0.8 必须超越的八项准入基准：
 
 1. **传统反演参考基线**：以 V0.6/V0.7 `solve_inference_problem`（WLS/MAP/Poisson MLE）为同条件对照基准。
 2. **物理条件严格分组留出**：强制通过 `datasets/leakage_audit.py` 零泄漏审计（组 ID、出射谱摘要、参数近重复、数组内容零重叠）。

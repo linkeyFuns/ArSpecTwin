@@ -21,8 +21,8 @@ V0.6 / V0.7 为研发阶段，软件包正式版本元数据保持 `0.2.0`（不
 | V07-D06 | 瞬态与分子光谱工作台 | DONE | 交付薄后端 `/api/workbench-v07/*` 与独立 React 面板 `TransientMolecularWorkbench.tsx`（N₂ 分子带/ $T _ {\mathrm{rot}}$ 、Ar/N₂ 混合谱、HiPIMS 驱动/4p vs QSS/2-D SR430 热图与 EEDF 拒绝拦截），本地回环浏览器实跑 E2E 零报错通过 |
 | V07-D07 | 诊断鲁棒性与模型失配 | DONE | 交付 `infer/mismatch_diagnostics.py` 可机读拒绝判定器与八轴独立模型失配基准（网格、线型、频移、响应倾斜、未知混线、原子数据扰动、N₂ 精细结构、瞬态误用稳态），量化偏差、覆盖率失效与隐匿型共线偏差 |
 | V07-D08 | 工程复杂度审计与 V07-A/V0.8 准备 | DONE | 抽离 `validation_gate.py`、去重 Gaussian 白化、中心化 Lagrange 峰位插值、独立工作台模块保持 `123` 包边与 0 新增环；交付 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)（含 V07-A `BLOCKED` 方案与 V0.8 八项基准） |
-| V07-A | 真实仪器标定与独立放电观测（并行主线） | BLOCKED | 已交付 Andor 单色仪 + PMT + SR430 八项实测方案与元数据/审批契约（见 V0.7-D 报告第 9 节）；缺真实同域实测保持 `BLOCKED` |
-| V0.8-PREP | 物理约束机器学习基准准备 | DONE | 已登记八项 V0.8 准入基准（传统参考、零泄漏分组留出、OOD、仪器变化、模型失配、覆盖率、主动拒诊、来源可溯）；本轮未开展无约束大规模训练 |
+| V07-A | 真实仪器标定与独立放电观测（并行主线） | BLOCKED | 已交付可执行方案、元数据契约与分析程序 `experiment/v07a_sr430_protocol.py`（八项标定/留出就绪检查、线性计数域与脉冲时间响应分析）；缺真实同域实测保持 `BLOCKED` |
+| V0.8-PREP | 物理约束机器学习基准准备 | DONE | 已交付可执行八项准入基准评估器 `datasets/v08_ml_benchmark.py`（传统参考、零泄漏分组留出、OOD、仪器变化、模型失配、覆盖率、主动拒诊、来源可溯）；本轮未开展无约束大规模训练 |
 
 ## V0.6 工作包（统一动力学正演与科学诊断引擎）
 
