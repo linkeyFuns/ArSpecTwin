@@ -2,7 +2,7 @@
 
 开发基线为 PR #17 的 `ce32500`，该提交的常规 [CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/48980901408)。
 PR #17 已以 `84ffde6` 合并到 `main`，合并后主线 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794)。
-V0.5-B 分支为 `codex/v05-observation-lab`，当前 PR #18 固定头 `2f22e67`；[对应 CI 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354)，待合并。
+V0.5-B 代码审查固定头为 `2f22e67`，[对应 CI #49 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064711354)。文档收口头 `8d5bf1f` 的 [CI #50 也已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49066117015)；PR #18 当前检查状态以 GitHub PR 页面为准。
 
 | 工作包 | 可验收交付 |
 |---|---|
