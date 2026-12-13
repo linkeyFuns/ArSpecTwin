@@ -576,9 +576,15 @@ class SceneLabService:
     def _load(self, species: str) -> NistLineSource:
         try:
             source = load_nist_line_source(self._manifest(species), self.source_root, species)
+        except FileNotFoundError as error:
+            raise SimulatorUnavailableError(
+                f"{species} 数据不可用：缺少清单或原始数据；请检查仓库相对路径 "
+                f"data/manifests/{_SOURCE_MANIFESTS[species]} 及清单引用的原始文件。"
+            ) from error
         except (ValueError, OSError) as error:
             raise SimulatorUnavailableError(
-                f"{species} 数据不可用。{sanitize_paths(str(error))}"
+                f"{species} 数据不可用：源清单或内容校验失败；请检查仓库相对路径 "
+                f"data/manifests/{_SOURCE_MANIFESTS[species]} 及清单引用的原始文件。"
             ) from error
         if source.snapshot is None:
             raise SimulatorUnavailableError(f"{species} 缺少可计算跃迁")

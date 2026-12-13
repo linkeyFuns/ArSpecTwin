@@ -143,6 +143,9 @@ def test_scene_lab_status_reports_presets_and_handles_missing_sources(
     missing_body = missing_res.json()
     assert missing_body["available"] is False
     assert str(empty_root) not in (missing_body["reason"] or "")
+    assert "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml" in (
+        missing_body["reason"] or ""
+    )
 
     run_res = client.post(
         "/api/scene-lab/run",
