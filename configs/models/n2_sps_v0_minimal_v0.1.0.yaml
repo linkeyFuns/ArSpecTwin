@@ -27,9 +27,12 @@ license_and_provenance:
       doi: "10.1063/1.555910"
     - id: "herzberg_1950"
       citation: "G. Herzberg, Molecular Spectra and Molecular Structure I. Spectra of Diatomic Molecules, 2nd ed. (Van Nostrand, 1950), p. 208 (Hund case (b) Delta_Lambda=0 Honl-London factors)."
+    - id: "roux_michaud_vervloet_1993"
+      citation: "F. Roux, F. Michaud, and M. Vervloet, High-resolution Fourier spectrometry of 14N2 violet emission spectrum: Extensive analysis of the C 3Pi_u -> B 3Pi_g system, J. Mol. Spectrosc. 158(2), 270-277 (1993)."
+      doi: "10.1006/jmsp.1993.1071"
 
 applicability_and_limitations:
-  - "Hund's case (b) spin-summed approximation omits spin-orbit triplet splitting (A ~ 39 cm^-1) and Lambda-doubling; predicted P-branch band heads agree with measured P1 air heads within ~0.03 nm and target medium-resolution OES (ILSF FWHM >= 0.1 nm)."
+  - "Hund's case (b) spin-summed approximation omits spin-orbit triplet splitting (A_0 ~ 39.1 / 42.2 cm^-1) and Lambda-doubling; independent 3Pi intermediate-coupling benchmarking at 650 K shows <5% systematic T_rot bias only for ILSF FWHM >= 0.25 nm (+3.95% at 0.25 nm, +1.34% at 0.50 nm), whereas FWHM = 0.10 nm incurs +14% bias and FWHM <= 0.05 nm incurs >25% bias."
   - "For homonuclear 14N2 (I = 1) Pi states, each rotational level N carries both e and f Lambda-doublet parity components (nuclear spin weights 6 and 3), so unresolved Lambda-doublets share a uniform summed weight (6 + 3 = 9) across all N."
   - "Only the directly verified v' = 0 progression bands (0,0), (0,1), (0,2) are registered; vibrational temperature T_vib is NOT constrained until v' >= 1 bands are independently verified from primary tables."
 
@@ -45,6 +48,10 @@ upper_state:
   alpha_e_cm1: 0.01868
   de_cm1: 6.6e-6
   reference_id: "huber_herzberg_1979_nist_webbook"
+  constant_provenance_notes:
+    te_omega_be_alpha: "Huber & Herzberg (1979) / NIST WebBook C7727379 summary table for C 3Pi_u (cm^-1)."
+    de_cm1: "Huber & Herzberg (1979) summary table omits D_e for C 3Pi_u; 6.6e-6 cm^-1 is an effective v=0 literature value (Kratzer 4 B_e^3 / omega_e^2 = 5.80e-6 cm^-1; Roux et al. 1993 FTIR effective D_0 ~ 5.7-6.6e-6 cm^-1 under perturbations). High-N line positions carry centrifugal uncertainty."
+    spin_orbit_omitted: "Spin-orbit constant A_0 ~ 39.1 cm^-1 (Y = A/B ~ 21.5, Lofthus & Krupenie 1977 / Roux et al. 1993) is omitted by the Hund case (b) minimal model; benchmarked separately in molecular_n2_reference.py."
 
 lower_state:
   state_id: "n2-B3Pig"
@@ -58,6 +65,10 @@ lower_state:
   alpha_e_cm1: 0.01791
   de_cm1: 5.9e-6
   reference_id: "huber_herzberg_1979_nist_webbook"
+  constant_provenance_notes:
+    te_omega_be_alpha: "Huber & Herzberg (1979) / NIST WebBook C7727379 summary table for B 3Pi_g (cm^-1)."
+    de_cm1: "Huber & Herzberg (1979) lists bracketed approximate D_e = [5.9]e-6 cm^-1 (Kratzer 4 B_e^3 / omega_e^2 = 5.84e-6 cm^-1)."
+    spin_orbit_omitted: "Spin-orbit constant A_0 ~ 42.2 cm^-1 (Y = A/B ~ 25.9, Lofthus & Krupenie 1977 / Roux et al. 1993) is omitted by the Hund case (b) minimal model; benchmarked separately in molecular_n2_reference.py."
 
 bands:
   - band_id: "n2-sps-0-0"
@@ -66,15 +77,18 @@ bands:
     einstein_a_s: 1.31e7
     reference_air_head_nm: 337.13
     reference_id: "gilmore_laher_espy_1992"
+    table_provenance_note: "Gilmore, Laher & Espy (1992) JPCRD 21(5), p. 1062 Table 9 direct-integration column (3 sig figs, s^-1); air head Lofthus & Krupenie (1977)."
   - band_id: "n2-sps-0-1"
     v_upper: 0
     v_lower: 1
     einstein_a_s: 8.84e6
     reference_air_head_nm: 357.69
     reference_id: "gilmore_laher_espy_1992"
+    table_provenance_note: "Gilmore, Laher & Espy (1992) JPCRD 21(5), p. 1062 Table 9 direct-integration column (3 sig figs, s^-1); air head Lofthus & Krupenie (1977)."
   - band_id: "n2-sps-0-2"
     v_upper: 0
     v_lower: 2
     einstein_a_s: 3.56e6
     reference_air_head_nm: 380.49
     reference_id: "gilmore_laher_espy_1992"
+    table_provenance_note: "Gilmore, Laher & Espy (1992) JPCRD 21(5), p. 1062 Table 9 direct-integration column (3 sig figs, s^-1); air head Lofthus & Krupenie (1977)."

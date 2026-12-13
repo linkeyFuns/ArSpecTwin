@@ -536,6 +536,8 @@ class TransientCRSolution:
     max_conservation_error: float
     min_raw_population_m3: float
     _dense_solution: _PiecewiseDenseSolution
+    drive_knots_s: tuple[float, ...] = ()
+    ode_step_times_s: FloatArray | None = None
     missing_physics: tuple[str, ...] = TRANSIENT_MISSING_PHYSICS
     evidence_level: Literal["E2", "E3"] = "E3"
     simulation_assumption_only: Literal[True] = True
@@ -681,6 +683,7 @@ def solve_transient_cr(
 
     u_curr = y0 / n_total
     seg_solvers: list[Callable[[FloatArray], FloatArray]] = []
+    step_time_chunks: list[FloatArray] = []
     nfev_tot = 0
     njev_tot = 0
     nlu_tot = 0
@@ -712,10 +715,14 @@ def solve_transient_cr(
                 f"-{negativity_tol:.3e} * n_total"
             )
         seg_solvers.append(sol.sol)
+        step_time_chunks.append(np.asarray(sol.t, dtype=np.float64))
         nfev_tot += int(sol.nfev)
         njev_tot += int(sol.njev)
         nlu_tot += int(sol.nlu)
         u_curr = np.asarray(sol.y[:, -1], dtype=np.float64)
+
+    ode_steps = np.unique(np.concatenate(step_time_chunks))
+    ode_steps.setflags(write=False)
 
     piecewise_dense = _PiecewiseDenseSolution(segment_edges, tuple(seg_solvers), n_total)
     raw_pop = piecewise_dense(t_eval)
@@ -760,6 +767,8 @@ def solve_transient_cr(
         max_conservation_error=max_cons_err,
         min_raw_population_m3=min_raw,
         _dense_solution=piecewise_dense,
+        drive_knots_s=segment_edges,
+        ode_step_times_s=ode_steps,
     )
 
 

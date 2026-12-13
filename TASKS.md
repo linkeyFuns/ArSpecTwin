@@ -1,11 +1,28 @@
 # 当前任务
 
-V0.6-A 从 PR #18 合并提交 `0445dad` 开始，最新 `main` 常规 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430)。
-V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与
-[共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
+V0.7-D 从 PR #20 合并提交 `041e35f`（`main`）开始，最新 `main` 常规 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49095240460)；PR #19（`9adcb7c`，V0.6 全部工作包，[CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49091583336)）与 PR #20（`041e35f`，V0.7-B/C，[CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49095240460)）均已合并。
+V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
-V0.6 为研发阶段，软件包正式版本元数据保持 `0.2.0`。
+V0.6 / V0.7 为研发阶段，软件包正式版本元数据保持 `0.2.0`（不得自动修改版本号）。
+
+> **验证层级严格区分**：本表各项 `DONE` 仅指该工作包达到自身软件/数值/合成/审计验收条件，严格区分六类独立状态：
+> (1) 软件实现完成；(2) 数值验证完成（解析/独立数值对照）；(3) 合成反演完成（E3 同/跨模型合成闭环）；(4) 科学模型适用性验证（模型近似边界与失配域）；(5) 真实仪器标定（E4，Andor+PMT+SR430 同域标定）；(6) 独立放电实验验证（E5–E6，独立留出实测）。E4 标定不得自动晋升为 E5 实验验证。
+
+## V0.7-D 工作包（科学验证、瞬态精度与多物种系统收敛）
+
+| 编号 | 工作包 | 状态 | 验收依据与映射 |
+|---|---|---|---|
+| V07-D01 | 综合验收与文档收口 | DONE | 已核验 PR #19（`9adcb7c`，CI `49091583336`）、PR #20（`041e35f`，CI `49095240460`）、冻结 `contract_v2.py` blob `7a450905...` 与五组历史正演；将 V05-08 映射至 V07-C/V07-D04；明确六类验证层级，保持 `0.2.0` |
+| V07-D02 | 实验验证声明门禁 | DONE | 已交付 `infer/validation_gate.py` 并接入 `unified_problem.py`，直接复用 EXP-AR `HumanReviewRecord` 与 `DatasetRole`，强核验实存审批文件/哈希/模型与观测摘要/代码版本/标定域与留出角色，严格隔离 E4 与 E5–E6；0 新增包边/环，定向通过 |
+| V07-D03 | 瞬态 CR 与门控观测精度 | DONE | 升级 `transient_cr.py`（暴露 `drive_knots_s` / `ode_step_times_s`）与 `transient_sr430.py`（拐点切分自适应细分 + 有界连续寻峰 + 抖动尾截断与全协方差定律额外方差/箱间协方差）；`Radau`/`BDF`、节点间窄峰拦截与抖动协方差定向通过 |
+| V07-D04 | N₂ 分子光谱科学验证 | DONE | 补全 `n2_sps_v0_minimal_v0.1.0.yaml` 原文献表号/页码/离心畸变审计；交付 `spectra/molecular_n2_reference.py`（精确 3×3 $^3\Pi$ 中间耦合哈密顿量与 Wigner 3-j 线强），多分辨率跨模型反演将 Hund (b) 适用域修正为 `FWHM >= 0.25 nm` |
+| V07-D05 | Ar/N₂ 多物种场景 | DONE | 交付 `simulate/multispecies_scene.py` 光学薄给定布居 Ar I + N₂ SPS 叠加场景，显式标注非耦合动力学、拒绝自吸收与耦合动力学，验证双仪器线性加和性与 357.66 nm 混线审计 |
+| V07-D06 | 瞬态与分子光谱工作台 | DONE | 交付薄后端 `/api/workbench-v07/*` 与独立 React 面板 `TransientMolecularWorkbench.tsx`（N₂ 分子带/ $T _ {\mathrm{rot}}$ 、Ar/N₂ 混合谱、HiPIMS 驱动/4p vs QSS/2-D SR430 热图与 EEDF 拒绝拦截），本地回环浏览器实跑 E2E 零报错通过 |
+| V07-D07 | 诊断鲁棒性与模型失配 | DONE | 交付 `infer/mismatch_diagnostics.py` 可机读拒绝判定器与八轴独立模型失配基准（网格、线型、频移、响应倾斜、未知混线、原子数据扰动、N₂ 精细结构、瞬态误用稳态），量化偏差、覆盖率失效与隐匿型共线偏差 |
+| V07-D08 | 工程复杂度审计与 V07-A/V0.8 准备 | DONE | 抽离 `validation_gate.py`、去重 Gaussian 白化、中心化 Lagrange 峰位插值、独立工作台模块保持 `123` 包边与 0 新增环；交付 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)（含 V07-A `BLOCKED` 方案与 V0.8 八项基准） |
+| V07-A | 真实仪器标定与独立放电观测（并行主线） | BLOCKED | 已交付可执行方案、元数据契约与分析程序 `experiment/v07a_sr430_protocol.py`（八项标定/留出就绪检查、线性计数域与脉冲时间响应分析）；缺真实同域实测保持 `BLOCKED` |
+| V0.8-PREP | 物理约束机器学习基准准备 | DONE | 已交付可执行八项准入基准评估器 `datasets/v08_ml_benchmark.py`（传统参考、零泄漏分组留出、OOD、仪器变化、模型失配、覆盖率、主动拒诊、来源可溯）；本轮未开展无约束大规模训练 |
 
 ## V0.6 工作包（统一动力学正演与科学诊断引擎）
 
@@ -54,7 +71,7 @@ V0.6 为研发阶段，软件包正式版本元数据保持 `0.2.0`。
 | V05B-CI | V0.5-B 综合验收 | DONE | PR #18 已以 `0445dad` 合并至 `main`，合并后主线 [CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49069580430) 通过（代码头 `2f22e67` 独立复审 0 Critical、0 Required；PR CI #49/#50 通过）。 |
 | V05-06 | 合成诊断、可辨识性与不确定度 | MAPPED | 已映射为 V06-02 至 V06-07（见上表） |
 | V05-07 | 版本化合成数据集与分组留出 | MAPPED | 已映射为 V06-08 至 V06-09（见上表） |
-| V05-08 | N₂ 第二正系分子光谱 | DEFERRED | 待核心诊断闭环与分子数据来源审核后接续 |
+| V05-08 | N₂ 第二正系分子光谱 | MAPPED | 已映射为 V07-C 与 V07-D04 / V07-D05（见上表） |
 | V03-A | 实测依赖、能力与开发标准 | DONE | 基线、静态图、规约、文档和路线同步 |
 | V03-B | 公共工具和反向依赖治理 | DONE | 字节、路径、锁行为及兼容导入对照 |
 | V03-C | 三条链共享正演调用入口 | DONE | 模型分别运行，经现有业务入口调用 |

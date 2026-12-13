@@ -44,6 +44,7 @@ from backend.routers import (
     run,
     scene_lab,
     spectrum,
+    transient_molecular,
 )
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -100,6 +101,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(broadband_ar_i.router)
     application.include_router(scene_lab.router)
     application.include_router(diagnostics.router)
+    application.include_router(transient_molecular.router)
     application.include_router(experiment.router)
     application.include_router(m2_mechanism.router)
     application.include_router(m2_mixing.router)

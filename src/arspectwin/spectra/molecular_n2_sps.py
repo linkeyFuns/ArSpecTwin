@@ -21,9 +21,9 @@ the Hund's case (b) spin-summed approximation:
   ``observe_exit_spectrum`` (both array and SR430).
 
 Limitations explicitly declared on every catalog and spectrum:
-- Omits spin-orbit triplet splitting (F1/F2/F3, A ~ 39 cm^-1) and Lambda-doubling; predicted
-  band heads agree with measured P1 air heads within ~0.03 nm and target medium-resolution
-  OES (FWHM >= 0.1 nm), not resolved triplet fine structure.
+- Omits spin-orbit triplet splitting (F1/F2/F3, A ~ 39.1 / 42.2 cm^-1) and Lambda-doubling;
+  independent 3Pi triplet benchmarking shows <5% T_rot bias only for ILSF FWHM >= 0.25 nm,
+  not resolved triplet fine structure.
 - Only ``v' = 0`` bands are registered in the minimal catalog; vibrational temperature ``T_vib``
   is not constrained until ``v' >= 1`` bands are independently verified from primary tables.
 """
@@ -109,6 +109,7 @@ class MolecularElectronicState(StrictModel):
     alpha_e_cm1: float = Field(ge=0.0)
     de_cm1: float = Field(ge=0.0)
     reference_id: str = Field(min_length=1)
+    constant_provenance_notes: dict[str, str] = Field(default_factory=dict)
 
 
 class MolecularVibrationalBand(StrictModel):
@@ -122,6 +123,7 @@ class MolecularVibrationalBand(StrictModel):
     einstein_a_s: float = Field(gt=0.0)
     reference_air_head_nm: float = Field(gt=0.0)
     reference_id: str = Field(min_length=1)
+    table_provenance_note: str | None = None
 
 
 class MolecularBandSystemCatalog(StrictModel):

@@ -2758,3 +2758,30 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。未改动任何已验证物理公式、默认网格、容差、冻结谱契约或真实实验门禁；软件包版本保持 `0.2.0`。V0.7-B 显式声明 4 项缺失瞬态物理（壁面扩散/淬灭、电离–复合、溅射金属冷却、气体稀薄化），V0.7-C 显式声明 Hund (b) 忽略自旋–轨道三重态分裂与 $v'=0$ 单振动级限制（不约束 $T_\mathrm{vib}$ ）；全部结果标为 `E2`/`E3`、`simulation_assumption_only=true`、`experimental_validation=false`。
 5. **已知问题与未运行项**。V0.7 尚未触发远端 PR CI（即将推送开 PR 运行 Python 3.12 / 3.13 过滤全量套件与前端 CI）；N₂ $v' \ge 1$ 振动带与三重态精细结构留待后续独立核验原始文献后扩展；真实实验标定、独立放电实测与既定科学/许可阻塞项（`EXP-AR`、`V04-W2`、`EEDF-PHYS`、`B4/C751`、`B5`、`V03-REL`）维持独立门禁。
 6. **接续计划**。提交并推送 `arspectwin_v07_transient_and_n2`，创建 PR 运行 GitHub Actions CI，待全绿后按授权合入 `main`；下一阶段等待真实实验标定与独立放电观测接入（V0.7-A）或推进 V0.8 物理约束学习域外评估。
+
+
+## 2026-12-13 V0.7-D 科学验证、瞬态精度与多物种系统收敛（V07-D01 至 V07-D08）
+
+1. **改动**。在基于 `main@041e35f`（PR #19 `9adcb7c`、PR #20 `041e35f`）的任务分支 `arspectwin_v07d_scientific_convergence` 完成 V07-D01 至 V07-D08：
+   - 新增核心模块 `src/arspectwin/infer/validation_gate.py`、`src/arspectwin/spectra/molecular_n2_reference.py`、`src/arspectwin/simulate/multispecies_scene.py`、`src/arspectwin/infer/mismatch_diagnostics.py`、`src/arspectwin/experiment/v07a_sr430_protocol.py`（V07-A 可执行协议/分析器）与 `src/arspectwin/datasets/v08_ml_benchmark.py`（V0.8 八轴基准契约）；
+   - 新增 8 份专项测试（6 份 `test_v07d_*.py` + `tests/test_v07a_experiment_readiness.py` + `tests/test_v08_ml_benchmark_prep.py`）；
+   - 升级 `src/arspectwin/infer/unified_problem.py`（接入验证门禁、去重 Gaussian 白化）、`src/arspectwin/infer/line_identification.py`（中心化 Lagrange 峰位插值）、`src/arspectwin/kinetics/transient_cr.py`（暴露 `drive_knots_s` 与 `ode_step_times_s`）、`src/arspectwin/simulate/transient_sr430.py`（拐点切分自适应细分、有界连续峰值搜索、抖动尾截断与全协方差定律额外方差/箱间协方差）、`src/arspectwin/spectra/molecular_n2_sps.py` 与 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`（原文献表号/离心畸变审计与 `FWHM >= 0.25 nm` 适用域修正）；
+   - 新增薄后端与模块化工作台 `backend/transient_molecular_workbench.py`、`backend/routers/transient_molecular.py`（挂载于 `backend/main.py`）与 `frontend/src/components/TransientMolecularWorkbench.tsx`（接入 `frontend/src/App.tsx`）；
+   - 新增 6 份专项测试 `tests/test_v07d_validation_gate.py`、`tests/test_v07d_transient_precision.py`、`tests/test_v07d_n2_validation.py`、`tests/test_v07d_multispecies_ar_n2.py`、`tests/test_v07d_workbench_api.py`、`tests/test_v07d_model_mismatch.py`；
+   - 新增 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，同步 `TASKS.md`（映射 V05-08 → V07-C/D04/D05 并严格区分六类验证层级）、`tasks/plan.md`、`docs/ARCHITECTURE.md` 与本记录。
+2. **能力**。
+   - **V07-D02**：直接复用 EXP-AR `HumanReviewRecord` 与 `DatasetRole`，拒绝裸字符串审批声明，强校验磁盘审批文件 SHA-256、规范内容哈希、冻结评价协议、模型/代码版本/来源哈希、观测摘要、标定波段/介质/线性计数率域与独立留出角色；严格隔离 E4 标定与 E5/E6 独立实验验证。
+   - **V07-D03**：实现双求解器（`Radau`/`BDF`）多工况瞬态收敛验证、节点间窄峰连续寻峰拦截（消除有限求积节点漏检盲区）与最大误差优先自适应细分，并量化高斯触发抖动尾截断（ $\mathrm{erfc}(x _ {\max})$ ）、逐触发超 Poisson 额外方差与箱间协方差。
+   - **V07-D04 / V07-D05**：实现精确 $3 \times 3$ $^3\Pi _ {\mathrm{u}} \to {}^3\Pi _ {\mathrm{g}}$ 中间耦合三重态参考谱（Wigner 3-j 求和守恒 $< 10^{-12}$ 、 $A=0$ 精确坍缩至 Hund (b) $< 10^{-4}$ ），实测多分辨率跨模型 $T _ {\mathrm{rot}}$ 偏差并将 Hund (b) 适用域修正为 `FWHM >= 0.25 nm`；实现受控光学薄给定布居 Ar I + N₂ SPS 叠加场景、双仪器加和性与 357.66 nm 混线审计，显式拒绝自吸收与耦合动力学。
+   - **V07-D06 / V07-D07 / V07-D08**：交付 `/api/workbench-v07/*` 与「瞬态与分子工作台」并在本地回环完成浏览器实跑 E2E；交付八轴模型失配拒诊判定器与隐匿型共线偏差实证；完成五模块工程复杂度审计，同步交付 V07-A（Andor+PMT+SR430，`BLOCKED`）实测方案契约与 V0.8 八项物理约束学习准入基准。
+3. **命令与结果**。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`；`scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 返回 `5 cases matched exactly.`。
+   - `.venv/Scripts/python.exe -m arspectwin.verify`：`Full-stack verification passed.`（`ruff check .` 0 错、`mypy src backend` 486 文件 0 问题、21 份后端测试 `105 passed`、`oxlint` 33 文件 0 告警/0 错、`tsc -b && vite build` 45 模块通过）。
+   - `.venv/Scripts/python.exe scripts/audit_package_imports.py --check`：`modules=486 package_edges=123`，V0.3 dependency boundaries passed（0 新增包边、0 禁止边、0 新增模块环）。
+   - V0.6 + V0.7 + V0.7-D 全部专项测试：`48 passed in 98.05s`（0 failed、0 skipped）。
+   - 本地回环 `http://127.0.0.1:8017` 浏览器实跑 E2E（宿主机事实核验）：全部 4 项交互流程（N₂ 分子带/$T _ {\mathrm{rot}}$、Ar/N₂ 混合谱、HiPIMS 2-D SR430 热图与时间箱方差、未审核 EEDF 422 拦截）零未捕获控制台/JS 报错通过。
+   - `docs/textbook/verify_textbook.py`：PASSED；全部 5 份新增/改动文档经 `check_markdown_file` 检查返回 0 错。
+   - 独立只读代码审查（只读研究子智能体）：首轮检出 3 Critical（前端 422 数组报错崩溃、`calibration_max_linear_rate_counts_s` 缺原始计数时放行、`assess_diagnostic_reliability` 非有限残差与 `dof <= 0` 漏拦）与 5 Required（验证门禁 TOCTOU/原子写/模式守卫、自适应求积全局停止与工作量预算及抖动采样一致性、`molecular_n2_reference` 输入与分辨率门禁、工作台 422/JSON `inf`/占位哈希），全部整改并补写回归测试后复审收敛至 **Critical 0、Required 0（Approved）**。
+4. **科学影响**。未改写任何已验证物理公式、默认网格、容差、冻结契约或实验审批规则；软件包版本元数据保持 `0.2.0`。实测修正了 N₂ Hund case (b) 最小模型的分辨率适用下界（由 0.10 nm 修正为 0.25 nm，因 0.10 nm 存在 +14.05% 系统正偏）。所有合成模块显式标注 `simulation_assumption_only=true`、`experimental_validation=false` 与缺失物理清单，未编造 $v' \ge 1$ 跃迁概率或真实实验数据。
+5. **已知问题与未运行项**。已本地验收并完成独立只读复审（0 Critical / 0 Required）；因遵循 AGENTS.md §8 远端写入授权约束，尚未执行 `git push`、创建 PR 与触发远端 GitHub Actions CI（待负责人授权推送后即刻触发并盯守 CI）。真实实验标定与独立放电观测（V07-A / `EXP-AR`）因缺乏同配置实采数据继续保持 `BLOCKED`；既定长期科学/许可阻塞项（Ar II 态分辨动力学、EEDF 近阈值物理、`B4/C751`、`B5`、`V03-REL`）维持原门禁。
+6. **接续计划**。待负责人授权推送 `arspectwin_v07d_scientific_convergence` 并开启 PR 运行 GitHub Actions CI；真实仪器标定数据（Andor + PMT + SR430）就绪后按 V07-A 与 V07-D02 审批门禁接入 E4/E5。
