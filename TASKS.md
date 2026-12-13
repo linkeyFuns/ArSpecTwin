@@ -24,6 +24,14 @@ V0.6 为研发阶段，软件包正式版本元数据保持 `0.2.0`。
 | V06-10 | 诊断结果可视化与统一科研工作台 | DONE | 已交付薄 REST 服务 `/api/diagnostics/*`（含 `receipt.json` 与符号链接拒绝）与 React `DiagnosticsWorkbench` 面板，展示观测/拟合谱、白化残差、Fisher 相关性、六类不确定度、虚拟设计与谱线识别；后端 HTTP/安全测试与前端 lint/build 通过 |
 | V06-11 | HiPIMS 瞬态动力学预研 | DONE | 已交付 `kinetics/relaxation_timescales.py` 与 [HiPIMS 瞬态预研报告](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，定量区分稳态 SR430 分箱与瞬态光谱并实测 15 态刚性尺度与门控展宽，3 项定向通过，不建空壳求解器 |
 
+## V0.7 工作包（HiPIMS 刚性瞬态 CR 与 N₂ 第二正系分子带闭环）
+
+| 编号 | 工作包 | 状态 | 验收依据与映射 |
+|---|---|---|---|
+| V07-00 | V0.6 PR #19 CI 与主线合入 | DONE | PR #19 通过 GitHub Actions CI（`frontend`、`quality 3.12`、`quality 3.13`）并以 `9adcb7c` 合入 `main` |
+| V07-B | HiPIMS 刚性瞬态 CR 与有限门控 SR430 | DONE | 已交付 `kinetics/transient_cr.py`（`Radau`/`BDF` + 解析 Jacobian + 守恒/非负门禁）与 `simulate/transient_sr430.py`（有限门控、触发延迟/抖动与瞬时峰值线性上限拦截）；2/15 态 `expm`、稳态极限与脉冲滞后 3 项定向通过 |
+| V07-C | N₂ 第二正系数据核查与最小闭环 | DONE | 已核查 Huber–Herzberg / NIST WebBook 与 Gilmore (1992) 公开常数并登记 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`；交付 `spectra/molecular_n2_sps.py`（`SpectrumV2`、双仪器观测与含噪 $T_\mathrm{rot}$ 反演闭环），3 项定向通过且 0 新增包边 |
+
 ## 历史与长期门禁工作包
 
 | 编号 | 工作包 | 状态 | 验收依据 |

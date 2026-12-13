@@ -2735,3 +2735,26 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。未修改任何已验证物理公式、默认网格、容差、冻结谱契约、历史正演或真实实验门禁；软件包版本元数据保持 `0.2.0`。合成扫描数据集、工作台诊断与 HiPIMS 弛豫诊断均标记 `E3` / `simulation_assumption_only` / `experimental_validation=false`，不宣称真实实验标定、实测参数验证或完整瞬态 CR 求解。
 5. **已知问题与未运行项**。未运行全库筛选 `pytest` 与远端 GitHub CI（V0.6-B 尚未提交/推送，待负责人授权）；浏览器端人工点选未另行启动，前端由 `oxlint`、`tsc -b && vite build` 及 HTTP `TestClient` 覆盖。长期科学/工程阻塞项（Ar II 态分辨速率、Ar I/Ar II 自洽电离复合、EEDF 近阈值物理、真实 SR430 波长/线型标定与 PMT 计数链、独立放电实测、HiPIMS 瞬态实测与完整刚性 ODE 求解器、B5 路径迁移、V03-REL 许可证）维持独立门禁。
 6. **接续计划**。待负责人审核 V0.6-B 工作树并授权本地提交、推送分支与创建 PR 运行 GitHub CI；后续按 V0.7 规划推进经审核的 HiPIMS 刚性 ODE 瞬态求解器与真实实验标定接入。
+
+
+## 2026-12-13 阶段 A/B/C：V0.6 合入 main（PR #19）与 V0.7-B / V0.7-C 交付
+
+1. **改动**。
+   - **阶段 A**：在 `arspectwin_v06_diagnostics_engine` 创建 PR #19，CI #49090061934 全绿后以 `9adcb7c` 合入 `main`；基于 `origin/main` 切出任务分支 `arspectwin_v07_transient_and_n2`。
+   - **阶段 B（V0.7-B）**：新增 `src/arspectwin/kinetics/transient_cr.py`、`src/arspectwin/simulate/transient_sr430.py` 与 `tests/test_v07_transient_cr_and_sr430.py`。
+   - **阶段 C（V0.7-C）**：新增公开常数谱表 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`、`src/arspectwin/spectra/molecular_n2_sps.py` 与 `tests/test_v07_n2_sps_molecular_band.py`。
+   - **文档同步**：新增 `docs/V07_TRANSIENT_AND_N2_SPS.zh.md`，同步 `TASKS.md`、`tasks/plan.md`、`docs/ARCHITECTURE.md`、`docs/project_status.{zh,en}.md`、`README.md` 与本记录。
+2. **能力**。
+   - **V0.7-B**：基于冻结 `assemble_temperature_node` 以显式辐射/电子碰撞过程组白名单无抵消分解 $\mathbf{M} _ \mathrm{rad} + n_e \mathbf{K}(T_e)$ ，采用 $1 / T_e$ Arrhenius 对数线性插值与对角重构保持 Metzler 非负与精确零列和；按驱动波形内部 $C^0$ 拐点分段调用 `Radau` / `BDF`（附精确解析 Jacobian、默认 `atol_rel=1e-16` 与分段致密输出守恒/非负硬门禁）防止跳过延迟短脉冲；`observe_transient_sr430` 复用 `atomic_cr_spectrum` 与 `predict_synthetic_sr430_counts` 执行有限门控 Gauss–Legendre 积分、触发延迟与 Gauss–Hermite 抖动卷积，并校验完整抖动门控边界与逐求积节点瞬时峰值计数率上限。
+   - **V0.7-C**：核查 Huber–Herzberg / NIST WebBook 与 Gilmore et al. (1992) 公开常数并仅纳入直接核验的 $v'=0 \to v'' \in \{0, 1, 2\}$ 三带；实现 Hund (b) 自旋求和 Hönl–London 因子（精确满足 $2N'+1$ 求和规则）、同核 $^{14}\mathrm{N} _ 2$ 未分辨 $\Lambda$ 双重分裂均匀核自旋权重、完整收敛配分函数 $Q_\mathrm{rot}$ 归一化与尾部截断门禁、Voigt FWHM 网格分辨率门禁，产出不可变 `SpectrumV2` 直接接入既有阵列/SR430 观测及 V0.6 含噪 $T_\mathrm{rot}$ 反演与 Fisher 诊断。
+3. **命令与结果**。
+   - PR #19 GitHub Actions [CI #49090061934](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49090061934)：`frontend`（25s）、`quality (3.12)`（15m20s）、`quality (3.13)`（13m21s）全通过，`9adcb7c` 已合入 `main`。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` Git blob 保持 `7a450905fba892d1a7f920458a69256384c46160`；`scripts.check_forward_replay` 五组历史正演 `5 cases matched exactly.`。
+   - `.venv/Scripts/python.exe -m arspectwin.verify`：全栈验证通过（`ruff` 0 错、`mypy src backend` 480 文件 0 问题、21 份后端测试 `105 passed`、前端 `oxlint` 0 告警/0 错误、`tsc -b && vite build` 通过）。
+   - `.venv/Scripts/python.exe scripts/audit_package_imports.py --check`：`modules=480 package_edges=123`，V0.3 dependency boundaries passed（0 新增包边、0 禁止依赖边、0 新增包环）。
+   - `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：PASSED；全部 6 份新增/更新文档经 `check_markdown_file` 检查返回 0 错。
+   - V0.7 专项测试（`test_v07_transient_cr_and_sr430.py`、`test_v07_n2_sps_molecular_band.py`）：`7 passed`（覆盖 2/15 态 `expm`、稳态极限、延迟 10 µs 短脉冲、Arrhenius 中点、门控越界、瞬时峰值超限、Hönl–London 求和规则、三带空气带头、双仪器兼容与含噪 $T_\mathrm{rot}$ 反演）。
+   - 独立只读代码审查：首轮检出 3 Critical（驱动 $C^0$ 拐点跳脉冲、GL 内部节点漏检门控越界、`band_ids` 重复双计）、5 Required 与 4 Suggestion，全部整改并补写回归后复审收敛至 **Critical 0、Required 0（Approved）**。
+4. **科学影响**。未改动任何已验证物理公式、默认网格、容差、冻结谱契约或真实实验门禁；软件包版本保持 `0.2.0`。V0.7-B 显式声明 4 项缺失瞬态物理（壁面扩散/淬灭、电离–复合、溅射金属冷却、气体稀薄化），V0.7-C 显式声明 Hund (b) 忽略自旋–轨道三重态分裂与 $v'=0$ 单振动级限制（不约束 $T_\mathrm{vib}$ ）；全部结果标为 `E2`/`E3`、`simulation_assumption_only=true`、`experimental_validation=false`。
+5. **已知问题与未运行项**。V0.7 尚未触发远端 PR CI（即将推送开 PR 运行 Python 3.12 / 3.13 过滤全量套件与前端 CI）；N₂ $v' \ge 1$ 振动带与三重态精细结构留待后续独立核验原始文献后扩展；真实实验标定、独立放电实测与既定科学/许可阻塞项（`EXP-AR`、`V04-W2`、`EEDF-PHYS`、`B4/C751`、`B5`、`V03-REL`）维持独立门禁。
+6. **接续计划**。提交并推送 `arspectwin_v07_transient_and_n2`，创建 PR 运行 GitHub Actions CI，待全绿后按授权合入 `main`；下一阶段等待真实实验标定与独立放电观测接入（V0.7-A）或推进 V0.8 物理约束学习域外评估。

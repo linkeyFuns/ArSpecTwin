@@ -19,7 +19,7 @@
 | 软件分层架构与真实模块边界 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | 当前阶段状态与任务视图 | [docs/project_status.zh.md](./docs/project_status.zh.md) · [TASKS.md](./TASKS.md) · [tasks/todo.md](./tasks/todo.md) |
 | V0.5 统一正演与收敛复现 | [正演交付](./docs/V05_FORWARD_ENGINE.zh.md) · [收敛报告](./docs/V05_GRID_BENCHMARK.zh.md) · [V0.5-B 观测](./docs/V05B_OBSERVATION.zh.md) |
-| V0.6 科学诊断引擎与瞬态预研 | [V0.6-A 交付与复现](./docs/V06A_DIAGNOSTICS_ENGINE.zh.md) · [HiPIMS 瞬态预研](./docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md) |
+| V0.6 / V0.7 科学诊断、瞬态 CR 与 N₂ 分子带 | [V0.6 诊断引擎](./docs/V06A_DIAGNOSTICS_ENGINE.zh.md) · [HiPIMS 预研](./docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md) · [V0.7 瞬态与 N₂ SPS](./docs/V07_TRANSIENT_AND_N2_SPS.zh.md) |
 | 后端状态码与防篡改契约 | [docs/backend_error_codes.zh.md](./docs/backend_error_codes.zh.md) |
 | 编程智能体统一规约与协作流程 | [AGENTS.md](./AGENTS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [换机接管](./docs/ADD_A_HOST.md) |
 | 全部启动脚本与文档总索引 | [docs/launch_scripts.zh.md](./docs/launch_scripts.zh.md) · [docs/README.md](./docs/README.md) |

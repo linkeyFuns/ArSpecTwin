@@ -1,3 +1,15 @@
+# V0.7-B / V0.7-C 瞬态 CR 动力学与 N₂ 第二正系分子带闭环（2026-12-13）
+
+开发基线为 PR #19 合并提交 `9adcb7c`（`main`），PR #19 常规 [CI #49090061934 已通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49090061934)。软件包正式版本元数据保持 `0.2.0`。
+
+| 工作包 | 可验收交付 |
+|---|---|
+| V07-00 | PR #19 CI 绿灯并合入 `main`（`9adcb7c`），切出 `arspectwin_v07_transient_and_n2` 任务分支。 |
+| V07-B | 交付 `kinetics/transient_cr.py`（`TransientPlasmaDrive`、凸 Metzler 速率分解、`Radau`/`BDF` + 解析 Jacobian、守恒与非负硬门禁及 QSS 滞后对照）与 `simulate/transient_sr430.py`（有限门控积分、触发延迟/抖动卷积与瞬时峰值线性上限拦截）；通过 2/15 态 `expm`、稳态极限与脉冲滞后验证。 |
+| V07-C | 完成 N₂ 第二正系公开常数与许可核查，登记 `configs/models/n2_sps_v0_minimal_v0.1.0.yaml`（仅纳入直接核验的 $v'=0$ 三带），交付 `spectra/molecular_n2_sps.py`（Hund (b) Hönl–London 求和守恒、空气带头核对、`SpectrumV2` 双仪器兼容与含噪 $T_\mathrm{rot}$ 反演闭环）。 |
+
+---
+
 # V0.6-A 统一动力学正演与科学诊断引擎（2026-12-13）
 
 开发基线为 PR #18 合并提交 `0445dad3ec1367939f1c5bbc7fd784c808c664b7`（`main`），PR #17（`84ffde6`）与

@@ -2,6 +2,14 @@
 
 更新：2026-12-13（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-13 V0.6 合入 main（PR #19）并交付 V0.7-B / V0.7-C（瞬态 CR 与 N₂ 第二正系闭环）
+
+PR #19（`9adcb7c`，[CI #49090061934](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49090061934) 全绿）已将 V0.6-A/B（`V06-00` 至 `V06-11`）合入 `main`。
+任务分支 `arspectwin_v07_transient_and_n2` 在 `main@9adcb7c` 之上交付 **V0.7-B** 与 **V0.7-C**（软件包版本保持 `0.2.0`）：
+
+- **V0.7-B（DONE）**：交付 HiPIMS 刚性瞬态 CR 求解器（`kinetics/transient_cr.py`，`Radau`/`BDF` + 解析 Jacobian + 凸 Metzler 温度表分解 + 粒子守恒/非负门禁）与有限门控瞬态 SR430 观测（`simulate/transient_sr430.py`，支持触发延迟、Gauss–Hermite 抖动卷积与瞬时峰值线性上限拦截），通过 2/15 态 `expm`、稳态极限与脉冲 QSS 滞后验证。
+- **V0.7-C（DONE）**：完成 N₂ 第二正系（ $C^3\Pi_u \to B^3\Pi_g$ ）公开常数核查与谱表登记（`configs/models/n2_sps_v0_minimal_v0.1.0.yaml`，Huber–Herzberg / NIST WebBook + Gilmore 1992 $v'=0$ 三带），交付 `spectra/molecular_n2_sps.py`（Hund (b) 自旋求和 Hönl–London 因子、`SpectrumV2`、双仪器观测与含噪 $T_\mathrm{rot}$ 反演闭环）。详见 [V0.7-B/C 交付说明](V07_TRANSIENT_AND_N2_SPS.zh.md)。
+
 ## 2026-12-13 V0.5-B 已合并至 main 并交付 V0.6 科学诊断引擎全阶段（V06-00 至 V06-11）
 
 PR #17（`84ffde6`，[主线 CI #47](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49064291794) 通过）与
