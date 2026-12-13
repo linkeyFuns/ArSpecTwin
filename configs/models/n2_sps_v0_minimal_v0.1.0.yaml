@@ -1,0 +1,80 @@
+schema_version: "1.0.0"
+catalog_id: "n2_sps_c3piu_b3pig_v0_minimal_v0.1.0"
+species: "N2"
+isotopologue: "14N2"
+band_system: "Second Positive System (C 3Pi_u -> B 3Pi_g)"
+coupling_approximation: "hund_case_b_spin_summed"
+nuclear_spin_statistics: "14N2_I1_unresolved_lambda_doublet_uniform_weight"
+evidence_level: "E2"
+simulation_assumption_only: true
+experimental_validation: false
+
+license_and_provenance:
+  status: "public_peer_reviewed_physical_constants"
+  redistribution_note: >
+    Contains only published physical spectroscopic constants and three vibrational
+    band Einstein A values cited directly from peer-reviewed NIST/JPCRD reference
+    compilations; no proprietary or restricted third-party database is redistributed.
+  primary_references:
+    - id: "huber_herzberg_1979_nist_webbook"
+      citation: "K. P. Huber and G. Herzberg, Molecular Spectra and Molecular Structure IV. Constants of Diatomic Molecules (Van Nostrand Reinhold, 1979); curated via NIST Chemistry WebBook (N2, C7727379)."
+      url: "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000"
+    - id: "lofthus_krupenie_1977"
+      citation: "A. Lofthus and P. H. Krupenie, The Spectrum of Molecular Nitrogen, J. Phys. Chem. Ref. Data 6(1), 113-307 (1977)."
+      doi: "10.1063/1.555546"
+    - id: "gilmore_laher_espy_1992"
+      citation: "F. R. Gilmore, R. R. Laher, and P. J. Espy, Franck-Condon Factors, r-Centroids, Electronic Transition Moments, and Einstein Coefficients for Many Nitrogen and Oxygen Band Systems, J. Phys. Chem. Ref. Data 21(5), 1005-1107 (1992)."
+      doi: "10.1063/1.555910"
+    - id: "herzberg_1950"
+      citation: "G. Herzberg, Molecular Spectra and Molecular Structure I. Spectra of Diatomic Molecules, 2nd ed. (Van Nostrand, 1950), p. 208 (Hund case (b) Delta_Lambda=0 Honl-London factors)."
+
+applicability_and_limitations:
+  - "Hund's case (b) spin-summed approximation omits spin-orbit triplet splitting (A ~ 39 cm^-1) and Lambda-doubling; predicted P-branch band heads agree with measured P1 air heads within ~0.03 nm and target medium-resolution OES (ILSF FWHM >= 0.1 nm)."
+  - "For homonuclear 14N2 (I = 1) Pi states, each rotational level N carries both e and f Lambda-doublet parity components (nuclear spin weights 6 and 3), so unresolved Lambda-doublets share a uniform summed weight (6 + 3 = 9) across all N."
+  - "Only the directly verified v' = 0 progression bands (0,0), (0,1), (0,2) are registered; vibrational temperature T_vib is NOT constrained until v' >= 1 bands are independently verified from primary tables."
+
+upper_state:
+  state_id: "n2-C3Piu"
+  label: "C 3Pi_u"
+  lambda_quantum_number: 1
+  spin_multiplicity: 3
+  te_cm1: 89136.88
+  omega_e_cm1: 2047.18
+  omega_e_xe_cm1: 28.445
+  be_cm1: 1.82473
+  alpha_e_cm1: 0.01868
+  de_cm1: 6.6e-6
+  reference_id: "huber_herzberg_1979_nist_webbook"
+
+lower_state:
+  state_id: "n2-B3Pig"
+  label: "B 3Pi_g"
+  lambda_quantum_number: 1
+  spin_multiplicity: 3
+  te_cm1: 59619.35
+  omega_e_cm1: 1733.39
+  omega_e_xe_cm1: 14.122
+  be_cm1: 1.63745
+  alpha_e_cm1: 0.01791
+  de_cm1: 5.9e-6
+  reference_id: "huber_herzberg_1979_nist_webbook"
+
+bands:
+  - band_id: "n2-sps-0-0"
+    v_upper: 0
+    v_lower: 0
+    einstein_a_s: 1.31e7
+    reference_air_head_nm: 337.13
+    reference_id: "gilmore_laher_espy_1992"
+  - band_id: "n2-sps-0-1"
+    v_upper: 0
+    v_lower: 1
+    einstein_a_s: 8.84e6
+    reference_air_head_nm: 357.69
+    reference_id: "gilmore_laher_espy_1992"
+  - band_id: "n2-sps-0-2"
+    v_upper: 0
+    v_lower: 2
+    einstein_a_s: 3.56e6
+    reference_air_head_nm: 380.49
+    reference_id: "gilmore_laher_espy_1992"
