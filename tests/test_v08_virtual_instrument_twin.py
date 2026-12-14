@@ -149,6 +149,13 @@ def test_virtual_instrument_enforces_actual_wavelength_and_time_domains() -> Non
     )
     with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
         observe_steady_spectrum_with_virtual_instrument(src, fallback)
+    narrow = _make_gaussian_line_spectrum(lo_nm=748.998, hi_nm=751.002, n_pts=4005)
+    result = observe_steady_spectrum_with_virtual_instrument(narrow, _contract_array(
+        band_min_nm=749.0, band_max_nm=751.0, valid_wavelength_nm=(749.0, 751.0),
+        wavelength_offset_nm=TrackedParameter(unit="nm", source="unknown"),
+    ))
+    assert result.observation_axis_m.min() >= 749.0 * 1e-9
+    assert result.observation_axis_m.max() <= 751.0 * 1e-9
     with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
         observe_steady_spectrum_with_virtual_instrument(src, _contract_array(
             valid_wavelength_nm=(746.0, 754.0),

@@ -390,7 +390,11 @@ def observe_steady_spectrum_with_virtual_instrument(
         )
         lo_m = config.band_min_nm * 1e-9
         hi_m = config.band_max_nm * 1e-9
-        mask = (wl_m >= lo_m - 1e-12) & (wl_m <= hi_m + 1e-12)
+        rounding_m = 32.0 * np.finfo(np.float64).eps * hi_m
+        mask = (wl_m >= lo_m - rounding_m) & (wl_m <= hi_m + rounding_m)
+        if config.valid_wavelength_nm is not None:
+            valid_lo_nm, valid_hi_nm = config.valid_wavelength_nm
+            mask &= (wl_m >= valid_lo_nm * 1e-9) & (wl_m <= valid_hi_nm * 1e-9)
         if not np.any(mask):
             raise ValueError("ideal observation band has no overlap with source wavelength grid")
         return VirtualObservationResult(

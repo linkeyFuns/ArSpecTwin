@@ -45,6 +45,8 @@ interface SavedConfigSummary {
 interface PresetsResponse {
   ar_i_available: boolean
   ar_ii_available: boolean
+  m2_available: boolean
+  m2_eedf_available: boolean
   n2_sps_available: boolean
   hardware_profile_available: boolean
   builtin_presets: VirtualInstrumentConfig[]
@@ -59,7 +61,19 @@ interface SpectrumCurves {
   full_point_count: number
 }
 
-type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet'
+type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet' | 'm2_cr' | 'm2_eedf'
+
+function parseEedfDistribution(text: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(text)
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return value as Record<string, unknown>
+    }
+  } catch {
+    return null
+  }
+  return null
+}
 
 interface SynthesizeResponse {
   physics_cache_id: string
@@ -143,6 +157,16 @@ export function VirtualInstrumentLab() {
   const [colDensity, setColDensity] = useState(1e15)
   const [n2TrotK, setN2TrotK] = useState(650.0)
   const [n2ColDensity, setN2ColDensity] = useState(2e14)
+  const [crConditions, setCrConditions] = useState({
+    electron_density_m3: 1e16,
+    neutral_argon_density_m3: 1e21,
+    beta_1s4: 0.01,
+    beta_1s2: 0.1,
+  })
+  const [electronTemperatureEv, setElectronTemperatureEv] = useState(2.5)
+  const [eedfText, setEedfText] = useState('')
+  const [energyGapConvention, setEnergyGapConvention] = useState('atomic_gap')
+  const isCrSource = speciesMode === 'm2_cr' || speciesMode === 'm2_eedf'
 
   const [instrumentEnabled, setInstrumentEnabled] = useState(true)
   const [inputTab, setInputTab] = useState<'quick' | 'advanced' | 'json'>('quick')
@@ -244,6 +268,7 @@ export function VirtualInstrumentLab() {
     setInstrumentEnabled(found.kind !== 'ideal_spectrum')
   }
 
+  const eedfDistribution = speciesMode === 'm2_eedf' ? parseEedfDistribution(eedfText) : null
   const physicsPayload = {
     species_mode: speciesMode,
     source_min_nm: sourceMinNm,
@@ -255,6 +280,12 @@ export function VirtualInstrumentLab() {
     total_upper_column_density_m2: colDensity,
     n2_rotational_temperature_K: n2TrotK,
     n2_upper_v0_column_density_m2: n2ColDensity,
+    maxwellian: speciesMode === 'm2_cr'
+      ? { ...crConditions, electron_temperature_eV: electronTemperatureEv }
+      : null,
+    eedf: eedfDistribution
+      ? { ...eedfDistribution, ...crConditions, energy_gap_convention: energyGapConvention }
+      : null,
   }
   const physicsPayloadJson = JSON.stringify(physicsPayload)
   const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
@@ -264,6 +295,9 @@ export function VirtualInstrumentLab() {
     setError(null)
     setMessage(null)
     try {
+      if (speciesMode === 'm2_eedf' && !eedfDistribution) {
+        throw new Error('请粘贴有效的 EEDF JSON 对象。')
+      }
       const res = await fetch(`${API}/synthesize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -290,6 +324,9 @@ export function VirtualInstrumentLab() {
     setError(null)
     setMessage(null)
     try {
+      if (speciesMode === 'm2_eedf' && !eedfDistribution) {
+        throw new Error('请粘贴有效的 EEDF JSON 对象。')
+      }
       let cfgToUse = activeConfig
       if (inputTab === 'json' && instrumentEnabled) {
         cfgToUse = JSON.parse(jsonText) as VirtualInstrumentConfig
@@ -298,6 +335,7 @@ export function VirtualInstrumentLab() {
       const payload = {
         physics_cache_id: reuseCache && physicsResult ? physicsResult.physics_cache_id : null,
         physics: physicsPayload,
+        require_cached: reuseCache,
         instrument_enabled: instrumentEnabled,
         instrument: instrumentEnabled ? cfgToUse : null,
         random_seed: sampleSeedEnabled ? randomSeed : null,
@@ -462,6 +500,10 @@ export function VirtualInstrumentLab() {
                 <option value="ar_i_ar_ii" disabled={!presets?.ar_i_available || !presets?.ar_ii_available}>
                   Ar I + Ar II 全真空混合源谱
                 </option>
+                <option value="m2_cr" disabled={!presets?.m2_available}>Ar I 15 态 Maxwellian CR</option>
+                <option value="m2_eedf" disabled={!presets?.m2_eedf_available}>
+                  Ar I 15 态非 Maxwellian EEDF（未审查）
+                </option>
               </select>
             </label>
             <label className="grid gap-1 text-xs text-slate-700">
@@ -506,6 +548,49 @@ export function VirtualInstrumentLab() {
                     onChange={(e) => setN2ColDensity(Number(e.target.value))}
                   />
                 </label>
+              </>
+            ) : isCrSource ? (
+              <>
+                {([
+                  ['electron_density_m3', '电子密度 / m⁻³'],
+                  ['neutral_argon_density_m3', '中性氩密度 / m⁻³'],
+                  ['beta_1s4', '1s4 逃逸因子'],
+                  ['beta_1s2', '1s2 逃逸因子'],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="grid gap-1 text-xs text-slate-700">
+                    {label}
+                    <input type="number" step="any" className={fieldCls} value={crConditions[key]}
+                      onChange={(e) => setCrConditions({ ...crConditions, [key]: Number(e.target.value) })} />
+                  </label>
+                ))}
+                <label className="grid gap-1 text-xs text-slate-700">
+                  光程 L / m
+                  <input type="number" step="any" className={fieldCls} value={losM}
+                    onChange={(e) => setLosM(Number(e.target.value))} />
+                </label>
+                {speciesMode === 'm2_cr' ? (
+                  <label className="grid gap-1 text-xs text-slate-700">
+                    电子温度 / eV
+                    <input type="number" step="any" className={fieldCls} value={electronTemperatureEv}
+                      onChange={(e) => setElectronTemperatureEv(Number(e.target.value))} />
+                  </label>
+                ) : (
+                  <>
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      逆向速率能隙约定
+                      <select className={fieldCls} value={energyGapConvention}
+                        onChange={(e) => setEnergyGapConvention(e.target.value)}>
+                        <option value="atomic_gap">原子能级差</option>
+                        <option value="nominal_threshold">截面表名义阈值</option>
+                      </select>
+                    </label>
+                    <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
+                      电子能量概率密度 JSON（energy_eV、probability_per_eV、omitted_probability、description）
+                      <textarea className={fieldCls} rows={4} value={eedfText}
+                        onChange={(e) => setEedfText(e.target.value)} />
+                    </label>
+                  </>
+                )}
               </>
             ) : (
               <>
