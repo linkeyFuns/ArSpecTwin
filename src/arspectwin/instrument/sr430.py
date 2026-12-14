@@ -21,6 +21,10 @@ IntArray = NDArray[np.int64]
 _MAX_PREVIEW_PANELS = 20_000_000
 
 
+class RectangularPreviewBudgetExceeded(ValueError):
+    """The full preview would exceed the spectral integration budget."""
+
+
 @dataclass(frozen=True, kw_only=True)
 class SR430Configuration:
     """Device chain and optical settings of the synthetic scan."""
@@ -148,7 +152,9 @@ def integrate_rectangular_passbands(
     if preview_zero_outside_source and int(np.sum(source_end - source_start + 1)) > (
         _MAX_PREVIEW_PANELS
     ):
-        raise ValueError("rectangular passband preview exceeds its integration workload budget")
+        raise RectangularPreviewBudgetExceeded(
+            "rectangular passband preview exceeds its integration workload budget"
+        )
     for index, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
         if lo >= hi:
             raise ValueError("SR430 passband is below coordinate precision")

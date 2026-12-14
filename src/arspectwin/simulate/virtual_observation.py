@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -34,6 +35,7 @@ from arspectwin.instrument.acquisition import ScanAxis, TimeBinSpec
 from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.instrument.general import variable_pseudo_voigt_ilsf
 from arspectwin.instrument.sr430 import (
+    RectangularPreviewBudgetExceeded,
     SR430Configuration,
     SR430SyntheticCalibration,
     integrate_rectangular_passbands,
@@ -59,6 +61,7 @@ from arspectwin.simulate.scene_observation import (
 from arspectwin.simulate.transient_sr430 import (
     TransientSR430Acquisition,
     TransientSR430Observation,
+    integrate_transient_gate,
     observe_transient_sr430,
 )
 from arspectwin.spectra.contract_v2 import (
@@ -163,6 +166,8 @@ class VirtualObservationResult:
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
     degradation_reasons: tuple[str, ...] = ()
+    temporal_quadrature_panel_count: int | None = None
+    temporal_quadrature_relative_error_estimate: float | None = None
 
 
 def _spectrum_sha256(spectrum: SpectrumV2) -> str:
@@ -223,10 +228,8 @@ def _interpolate_curve_on_m(
 ) -> FloatArray:
     c_wl_m = np.asarray(curve_wl_nm, dtype=np.float64) * 1e-9
     c_val = np.asarray(curve_vals, dtype=np.float64)
-    _require_domain(
-        "spectral response/QE curve", (float(c_wl_m[0]), float(c_wl_m[-1])),
-        (float(wavelength_m[0]), float(wavelength_m[-1])),
-    )
+    if wavelength_m[0] < c_wl_m[0] or wavelength_m[-1] > c_wl_m[-1]:
+        raise ValueError("spectral response/QE curve does not cover the full source grid")
     return np.asarray(np.interp(wavelength_m, c_wl_m, c_val), dtype=np.float64)
 
 
@@ -392,8 +395,7 @@ def observe_steady_spectrum_with_virtual_instrument(
     # Select the same optical kernel for preview, shape and counts within each instrument kind.
     duration_s = config.exposure_s.value
     scanning = config.kind == "scanning_monochromator"
-    if scanning and cap.can_output_synthetic_counts:
-        assert config.bin_width_s.value is not None and config.bin_count is not None
+    if scanning and config.bin_width_s.value is not None and config.bin_count is not None:
         duration_s = config.bin_width_s.value * config.bin_count
     _validate_observation_domains(
         config, cap, time_s=(0.0, duration_s) if duration_s is not None else None,
@@ -403,11 +405,23 @@ def observe_steady_spectrum_with_virtual_instrument(
     width_m = config.ilsf_fwhm_nm.value * 1e-9
     if scanning:
         _resolve_sampling(wl_m, width_m)
-        convolved = integrate_rectangular_passbands(
-            wl_m, rad, wl_m, width_m, medium=config.wavelength_medium,
-            response=wl_m[[0, -1]], efficiency=(1.0, 1.0), photon_weighted=False,
-            clip_coordinate_roundoff=True, preview_zero_outside_source=True,
-        ) / width_m
+        # Preview shares the source axis. Leave it unavailable if that entire axis cannot
+        # be shown under the instrument's domain. The separately bound scan still runs.
+        domains = (config.valid_wavelength_nm, config.ilsf_fwhm_nm.valid_wavelength_nm)
+        preview_supported = all(
+            domain is None or domain[0] * 1e-9 <= wl_m[0] - width_m / 2.0
+            and wl_m[-1] + width_m / 2.0 <= domain[1] * 1e-9
+            for domain in domains
+        )
+        convolved = None
+        if preview_supported:
+            # The native scan does not depend on this optional source-axis curve.
+            with suppress(RectangularPreviewBudgetExceeded):
+                convolved = integrate_rectangular_passbands(
+                    wl_m, rad, wl_m, width_m, medium=config.wavelength_medium,
+                    response=wl_m[[0, -1]], efficiency=(1.0, 1.0), photon_weighted=False,
+                    clip_coordinate_roundoff=True, preview_zero_outside_source=True,
+                ) / width_m
     else:
         if config.ilsf_lorentz_fraction.value is None:
             raise ValueError("ilsf_lorentz_fraction is required for pseudo-Voigt evaluation")
@@ -490,6 +504,7 @@ def observe_steady_spectrum_with_virtual_instrument(
         )
     curve = config.relative_response or config.quantum_efficiency
     if scanning:
+        curve = config.quantum_efficiency or config.relative_response
         spectral_shape = integrate_rectangular_passbands(
             wl_m, rad, query_m, width_m, medium=config.wavelength_medium,
             response=np.asarray(curve.wavelength_nm) * 1e-9 if curve else wl_m[[0, -1]],
@@ -511,6 +526,7 @@ def observe_steady_spectrum_with_virtual_instrument(
         )
         spectral_shape = np.asarray(np.interp(query_m, wl_m, weighted), dtype=np.float64)
     else:
+        assert convolved is not None
         spectral_shape = np.asarray(np.interp(query_m, wl_m, convolved), dtype=np.float64)
     if cap.capability_level == "relative_spectral_shape":
         peak = float(np.max(spectral_shape))
@@ -553,7 +569,7 @@ def observe_transient_solution_with_virtual_instrument(
     Explicitly separates transient gated semantics from steady-state exposure:
     - ``pmt_mcs_time_resolved`` delegates directly to ``observe_transient_sr430``;
     - ``gated_intensified_array`` integrates the continuous transient population trajectory
-      over ``[gate_delay_s, gate_delay_s + gate_width_s]`` via Gauss-Legendre quadrature,
+      over ``[gate_delay_s, gate_delay_s + gate_width_s]`` using knot-aware adaptive quadrature,
       synthesizes the gate-integrated emergent ``SpectrumV2`` on an adaptive line-resolving
       grid, and applies photoelectron-stage Poisson sampling prior to ``intensifier_gain``
       amplification.
@@ -672,11 +688,18 @@ def observe_transient_solution_with_virtual_instrument(
             f"ICCD gate [{t_start:.6g}, {t_end:.6g}] s lies outside transient solution "
             f"[{solution.time_s[0]:.6g}, {solution.time_s[-1]:.6g}] s"
         )
-    gl_nodes, gl_weights = np.polynomial.legendre.leggauss(7)
-    t_quad = 0.5 * (t_end - t_start) * gl_nodes + 0.5 * (t_end + t_start)
-    w_quad = 0.5 * (t_end - t_start) * gl_weights
-    pop_quad = solution.evaluate_at(t_quad)  # (7, n_states)
-    mean_pop = (w_quad @ pop_quad) / float(config.gate_width_s.value)
+    gl_nodes, gl_weights = np.polynomial.legendre.leggauss(5)
+    quadrature_rtol = 1e-5
+    integrated_pop, _, panel_count, rel_error = integrate_transient_gate(
+        solution.evaluate_at,
+        t_a=t_start, t_b=t_end, drive_knots=np.asarray(solution.drive_knots_s, dtype=np.float64),
+        gl_fracs=0.5 * (gl_nodes + 1.0), gl_norm_weights=0.5 * gl_weights,
+        output_size=len(solution.state_ids), baseline=0.0,
+        adaptive=True, max_panels=256, rtol=quadrature_rtol,
+    )
+    if rel_error > quadrature_rtol:
+        raise ValueError(f"ICCD gate population quadrature did not converge ({rel_error:.3g})")
+    mean_pop = integrated_pop / float(config.gate_width_s.value)
     pop_dict = {
         lvl: float(max(val, 0.0))
         for lvl, val in zip(solution.state_ids, mean_pop.tolist(), strict=True)
@@ -816,6 +839,8 @@ def observe_transient_solution_with_virtual_instrument(
         expected_observation=expected_intensified,
         sampled_observation=sampled,
         native_array=native_pe,
+        temporal_quadrature_panel_count=panel_count,
+        temporal_quadrature_relative_error_estimate=rel_error,
     )
 
 

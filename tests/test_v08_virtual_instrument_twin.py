@@ -48,6 +48,7 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from arspectwin.simulate.transient_sr430 import integrate_transient_gate
 from arspectwin.simulate.virtual_observation import (
     observe_steady_spectrum_with_virtual_instrument,
     observe_transient_solution_with_virtual_instrument,
@@ -127,6 +128,18 @@ def test_unknown_dark_rate_degrades_counts_instead_of_assuming_zero() -> None:
     assert result.capability.parameter_roles["entrance_slit_um"] == "identity_only"
 
 
+@pytest.mark.parametrize("field,unit", [
+    ("wavelength_offset_nm", "nm"), ("ilsf_lorentz_fraction", "dimensionless"),
+])
+def test_unknown_line_shape_inputs_report_only_ideal_output(field: str, unit: str) -> None:
+    cfg = _contract_array(**{field: TrackedParameter(unit=unit, source="unknown")})
+    result = observe_steady_spectrum_with_virtual_instrument(_make_gaussian_line_spectrum(), cfg)
+    assert field in result.degradation_reasons
+    assert result.output_capability == "ideal_physical_only"
+    assert not result.capability.can_output_broadened_shape
+    assert not result.capability.can_output_synthetic_counts
+
+
 def test_virtual_instrument_enforces_actual_wavelength_and_time_domains() -> None:
     src = _make_gaussian_line_spectrum()
     with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
@@ -148,9 +161,16 @@ def test_virtual_instrument_enforces_actual_wavelength_and_time_domains() -> Non
         value=0.01, unit="s", source="user_defined",
     ))
     assert observe_steady_spectrum_with_virtual_instrument(src, cfg).native_array is not None
+    shifted_in = _contract_array(
+        band_min_nm=745.9, band_max_nm=753.9, valid_wavelength_nm=(746.0, 754.0),
+        wavelength_offset_nm=TrackedParameter(value=0.1, unit="nm", source="user_defined"),
+    )
+    assert observe_steady_spectrum_with_virtual_instrument(src, shifted_in).native_array is not None
 
 
-def test_scanning_passband_reuses_optical_kernel_for_shape_and_counts() -> None:
+def test_scanning_passband_reuses_optical_kernel_for_shape_and_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     center_nm = 749.96
     sigma_nm = 0.006
     area = 10.0
@@ -195,6 +215,25 @@ def test_scanning_passband_reuses_optical_kernel_for_shape_and_counts() -> None:
     edge_source = _make_gaussian_line_spectrum(lo_nm=750.0, hi_nm=756.0)
     with pytest.raises(ValueError, match="passband lies outside"):
         observe_steady_spectrum_with_virtual_instrument(edge_source, unscaled)
+    bounded = cfg.model_copy(update={"valid_wavelength_nm": (749.9, 751.1)})
+    bounded_obs = observe_steady_spectrum_with_virtual_instrument(src, bounded)
+    assert bounded_obs.convolved_spectral_density is None
+    np.testing.assert_array_equal(bounded_obs.expected_observation, full.expected_observation)
+    monkeypatch.setattr("arspectwin.instrument.sr430._MAX_PREVIEW_PANELS", 4)
+    over_budget = observe_steady_spectrum_with_virtual_instrument(src, cfg)
+    assert over_budget.convolved_spectral_density is None
+    np.testing.assert_array_equal(over_budget.expected_observation, full.expected_observation)
+
+    timed = cfg.model_copy(update={
+        "ilsf_fwhm_nm": cfg.ilsf_fwhm_nm.model_copy(update={"valid_time_s": (0, 0.1)}),
+        "dark_rate_counts_s": TrackedParameter(unit="counts/s", source="unknown"),
+        "relative_response": SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.0, 0.1)),
+    })
+    relative_timed = observe_steady_spectrum_with_virtual_instrument(src, timed)
+    assert relative_timed.capability.parameter_roles["relative_response"] == "inactive"
+    np.testing.assert_array_equal(
+        relative_timed.expected_observation, relative.expected_observation,
+    )
 
 
 def test_ideal_no_instrument_dual_observation_and_analytic_ilsf() -> None:
@@ -325,6 +364,9 @@ def test_path_b_grating_derivation_hardware_profile_and_illegal_guards() -> None
     assert hw_cfg.exit_slit_um.source == "unknown"
     assert hw_cfg.exit_slit_um.value is None
     assert hw_cfg.exit_slit_dial_mark == "10"
+    assert hw_cfg.ilsf_fwhm_nm.source == "physics_estimated"
+    assert hw_cfg.ilsf_fwhm_nm.is_assumption
+    assert hw_cfg.dark_rate_counts_s.valid_wavelength_nm == (200.0, 900.0)
     cap = assess_instrument_capabilities(hw_cfg)
     assert cap.capability_level == "broadened_shape_only"
     assert cap.can_claim_calibrated_counts is False
@@ -394,6 +436,35 @@ class _TwoStateRateProvider(TransientRateMatrixProvider):
         a_rad = 2.0e5
         r_ex = electron_density_m3 * k_ex
         return np.array([[-r_ex, a_rad], [r_ex, -a_rad]], dtype=np.float64)
+
+
+def test_shared_iccd_gate_quadrature_catches_narrow_pulse_between_old_nodes() -> None:
+    width_s = 50e-6
+    half_pulse_s = 0.10e-6
+    peak_s = 18.7e-6
+    knots = np.asarray([0.0, peak_s - half_pulse_s, peak_s, peak_s + half_pulse_s, width_s])
+
+    def triangular(t_s: np.ndarray) -> np.ndarray:
+        return np.maximum(1.0 - np.abs((t_s - peak_s) / half_pulse_s), 0.0)[:, None]
+
+    old_nodes, _ = np.polynomial.legendre.leggauss(7)
+    assert not np.any(triangular(0.5 * width_s * (old_nodes + 1.0)))
+    nodes, weights = np.polynomial.legendre.leggauss(5)
+    integral, _, panels, error = integrate_transient_gate(
+        triangular,
+        t_a=0.0, t_b=width_s, drive_knots=knots, gl_fracs=0.5 * (nodes + 1.0),
+        gl_norm_weights=0.5 * weights, output_size=1, baseline=0.0,
+        adaptive=True, max_panels=16, rtol=1e-5,
+    )
+    assert integral[0] == pytest.approx(half_pulse_s, rel=1e-12, abs=0.0)
+    assert panels >= 8 and error < 1e-12
+    with pytest.raises(ValueError, match="panel budget"):
+        integrate_transient_gate(
+            triangular,
+            t_a=0.0, t_b=width_s, drive_knots=knots, gl_fracs=0.5 * (nodes + 1.0),
+            gl_norm_weights=0.5 * weights, output_size=1, baseline=0.0,
+            adaptive=True, max_panels=4, rtol=1e-5,
+        )
 
 
 def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
@@ -492,6 +563,10 @@ def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
     )
     assert obs_iccd.temporal_regime == "transient_gated"
     assert float(np.max(obs_iccd.expected_observation)) > 0.0
+    assert obs_iccd.temporal_quadrature_panel_count is not None
+    assert obs_iccd.temporal_quadrature_panel_count >= 2
+    assert obs_iccd.temporal_quadrature_relative_error_estimate is not None
+    assert obs_iccd.temporal_quadrature_relative_error_estimate <= 1e-5
 
     steady_arr = VirtualInstrumentConfig(
         config_id="steady-only",

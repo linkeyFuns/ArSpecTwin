@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Literal
 
@@ -183,6 +184,114 @@ def _bind_transient_sr430_config(
     return f"sha256:{hashlib.sha256(payload.encode('utf-8')).hexdigest()}"
 
 
+def integrate_transient_gate(
+    evaluate: Callable[[FloatArray], FloatArray],
+    *,
+    t_a: float,
+    t_b: float,
+    drive_knots: FloatArray,
+    gl_fracs: FloatArray,
+    gl_norm_weights: FloatArray,
+    output_size: int,
+    baseline: float,
+    adaptive: bool,
+    max_panels: int,
+    rtol: float,
+    enforce_seed_budget: bool = True,
+) -> tuple[FloatArray, FloatArray, int, float]:
+    """Integrate a vector trajectory over seconds using knot-aware Gauss quadrature.
+
+    Returns the integral, quadrature-node peak, final panel count and estimated
+    maximum relative integration error. Continuous detector peak checks may
+    refine the node peak independently of the quadrature error estimator.
+    """
+    if not math.isfinite(t_a) or not math.isfinite(t_b) or t_b <= t_a:
+        raise ValueError("transient gate endpoints must be finite and strictly increasing")
+
+    def _gl_panel_integral(t_lo: float, t_hi: float) -> tuple[FloatArray, FloatArray]:
+        dt = t_hi - t_lo
+        nodes = t_lo + dt * gl_fracs
+        rates = evaluate(nodes)
+        integral = dt * (gl_norm_weights @ rates)
+        return np.asarray(integral, dtype=np.float64), np.max(rates, axis=0)
+
+    # 1. Split at every interior C^0 drive knot so narrow pulses or corners are never missed.
+    if adaptive and drive_knots.size > 0:
+        inner_knots = drive_knots[(drive_knots > t_a) & (drive_knots < t_b)]
+        edges = [t_a, *inner_knots.tolist(), t_b]
+    else:
+        edges = [t_a, t_b]
+    subintervals: list[tuple[float, float]] = [
+        (edges[i], edges[i + 1]) for i in range(len(edges) - 1) if edges[i + 1] > edges[i]
+    ]
+
+    seed_panel_count = len(subintervals) * (2 if adaptive and max_panels >= 2 else 1)
+    if enforce_seed_budget and seed_panel_count > max_panels:
+        raise ValueError("drive knots exceed the transient gate integration panel budget")
+
+    # 2. Largest-error-first adaptive bisection across subintervals.
+    panel_cache: dict[tuple[float, float], tuple[FloatArray, FloatArray]] = {}
+
+    def _get_panel(lo: float, hi: float) -> tuple[FloatArray, FloatArray]:
+        key = (lo, hi)
+        if key not in panel_cache:
+            panel_cache[key] = _gl_panel_integral(lo, hi)
+        return panel_cache[key]
+
+    max_rel_est = 0.0
+    if adaptive and max_panels >= 2:
+        # Each entry: (lo, hi, fine_integral, err_vec, peak_vec)
+        def _eval_split(
+            lo: float, hi: float
+        ) -> tuple[float, float, FloatArray, FloatArray, FloatArray]:
+            coarse, _ = _get_panel(lo, hi)
+            mid = 0.5 * (lo + hi)
+            if mid <= lo or mid >= hi:
+                return lo, hi, coarse, np.zeros_like(coarse), _get_panel(lo, hi)[1]
+            l_val, l_pk = _get_panel(lo, mid)
+            r_val, r_pk = _get_panel(mid, hi)
+            fine = l_val + r_val
+            err = np.abs(fine - coarse)
+            return lo, hi, fine, err, np.maximum(l_pk, r_pk)
+
+        entries = [_eval_split(lo, hi) for lo, hi in subintervals]
+        while len(entries) * 2 + 2 <= max_panels:
+            tot_est = np.sum([e[2] for e in entries], axis=0)
+            scale = np.maximum(np.abs(tot_est), 1e-30)
+            tot_rel_err = float(np.max(np.sum([e[3] for e in entries], axis=0) / scale))
+            if tot_rel_err <= rtol:
+                break
+            panel_scores = [float(np.max(e[3] / scale)) for e in entries]
+            worst_idx = int(np.argmax(panel_scores))
+            lo, hi, _, _, _ = entries[worst_idx]
+            mid = 0.5 * (lo + hi)
+            if mid <= lo or mid >= hi or panel_scores[worst_idx] == 0.0:
+                break
+            entries.pop(worst_idx)
+            entries.append(_eval_split(lo, mid))
+            entries.append(_eval_split(mid, hi))
+
+        tot_est = np.sum([e[2] for e in entries], axis=0)
+        scale = np.maximum(np.abs(tot_est), 1e-30)
+        tot_err = np.sum([e[3] for e in entries], axis=0)
+        max_rel_est = float(np.max(tot_err / scale))
+        total_counts = np.asarray(tot_est, dtype=np.float64)
+        peak_rate = np.full(output_size, baseline, dtype=np.float64)
+        for _, _, _, _, pk in entries:
+            peak_rate = np.maximum(peak_rate, pk)
+        n_panels_used = len(entries) * 2
+    else:
+        total_counts = np.zeros(output_size, dtype=np.float64)
+        peak_rate = np.full(output_size, baseline, dtype=np.float64)
+        for lo, hi in subintervals:
+            seg_counts, seg_peak = _get_panel(lo, hi)
+            total_counts += seg_counts
+            peak_rate = np.maximum(peak_rate, seg_peak)
+        n_panels_used = len(subintervals)
+
+    return total_counts, peak_rate, n_panels_used, max_rel_est
+
+
 def observe_transient_sr430(
     solution: TransientCRSolution,
     atomic: AtomicSnapshot,
@@ -259,6 +368,9 @@ def observe_transient_sr430(
     )
     probe_cost = max(17, 2 * n_q + 1) + 40 * n_setpoints
     est_workload = n_bins * n_j * (n_setpoints * n_q * effective_sub + probe_cost)
+    if acquisition.adaptive_subintervals:
+        # Across disjoint bins each drive knot can seed at most one split per jitter node.
+        est_workload += n_j * len(solution.drive_knots_s) * (2 * n_setpoints * n_q + 1)
     if est_workload > _MAX_TRANSIENT_EVAL_WORKLOAD:
         raise ValueError(
             "transient SR430 quadrature/peak-search workload exceeds CPU/memory budget "
@@ -398,85 +510,19 @@ def observe_transient_sr430(
             raise ValueError("transient SR430 instantaneous count rates overflowed to non-finite")
         return np.asarray(rates, dtype=np.float64)
 
-    def _gl_panel_integral(t_lo: float, t_hi: float) -> tuple[FloatArray, FloatArray]:
-        dt = t_hi - t_lo
-        nodes = t_lo + dt * gl_fracs
-        rates = _rates_at_times(nodes)  # (Q, S)
-        integral = dt * (gl_norm_weights @ rates)  # (S,)
-        return np.asarray(integral, dtype=np.float64), np.max(rates, axis=0)
-
     def _integrate_and_peak_interval(
         t_a: float, t_b: float
     ) -> tuple[FloatArray, FloatArray, int, float]:
-        # 1. Split at every interior C^0 drive knot so narrow pulses or corners are never missed.
-        if acquisition.adaptive_subintervals and drive_knots.size > 0:
-            inner_knots = drive_knots[(drive_knots > t_a) & (drive_knots < t_b)]
-            edges = [t_a, *inner_knots.tolist(), t_b]
-        else:
-            edges = [t_a, t_b]
-        subintervals: list[tuple[float, float]] = [
-            (edges[i], edges[i + 1]) for i in range(len(edges) - 1) if edges[i + 1] > edges[i]
-        ]
-
-        # 2. Largest-error-first adaptive bisection across subintervals.
-        panel_cache: dict[tuple[float, float], tuple[FloatArray, FloatArray]] = {}
-
-        def _get_panel(lo: float, hi: float) -> tuple[FloatArray, FloatArray]:
-            key = (lo, hi)
-            if key not in panel_cache:
-                panel_cache[key] = _gl_panel_integral(lo, hi)
-            return panel_cache[key]
-
-        max_rel_est = 0.0
-        if acquisition.adaptive_subintervals and acquisition.max_subintervals_per_bin >= 2:
-            # Each entry: (lo, hi, fine_integral, err_vec, peak_vec)
-            def _eval_split(
-                lo: float, hi: float
-            ) -> tuple[float, float, FloatArray, FloatArray, FloatArray]:
-                coarse, _ = _get_panel(lo, hi)
-                mid = 0.5 * (lo + hi)
-                if mid <= lo or mid >= hi:
-                    return lo, hi, coarse, np.zeros_like(coarse), _get_panel(lo, hi)[1]
-                l_val, l_pk = _get_panel(lo, mid)
-                r_val, r_pk = _get_panel(mid, hi)
-                fine = l_val + r_val
-                err = np.abs(fine - coarse)
-                return lo, hi, fine, err, np.maximum(l_pk, r_pk)
-
-            entries = [_eval_split(lo, hi) for lo, hi in subintervals]
-            while len(entries) * 2 + 2 <= acquisition.max_subintervals_per_bin:
-                tot_est = np.sum([e[2] for e in entries], axis=0)
-                scale = np.maximum(np.abs(tot_est), 1e-30)
-                tot_rel_err = float(np.max(np.sum([e[3] for e in entries], axis=0) / scale))
-                if tot_rel_err <= acquisition.quadrature_rtol:
-                    break
-                panel_scores = [float(np.max(e[3] / scale)) for e in entries]
-                worst_idx = int(np.argmax(panel_scores))
-                lo, hi, _, _, _ = entries[worst_idx]
-                mid = 0.5 * (lo + hi)
-                if mid <= lo or mid >= hi or panel_scores[worst_idx] == 0.0:
-                    break
-                entries.pop(worst_idx)
-                entries.append(_eval_split(lo, mid))
-                entries.append(_eval_split(mid, hi))
-
-            tot_est = np.sum([e[2] for e in entries], axis=0)
-            scale = np.maximum(np.abs(tot_est), 1e-30)
-            tot_err = np.sum([e[3] for e in entries], axis=0)
-            max_rel_est = float(np.max(tot_err / scale))
-            total_counts = np.asarray(tot_est, dtype=np.float64)
-            peak_rate = np.full(n_setpoints, dark_rate, dtype=np.float64)
-            for _, _, _, _, pk in entries:
-                peak_rate = np.maximum(peak_rate, pk)
-            n_panels_used = len(entries) * 2
-        else:
-            total_counts = np.zeros(n_setpoints, dtype=np.float64)
-            peak_rate = np.full(n_setpoints, dark_rate, dtype=np.float64)
-            for lo, hi in subintervals:
-                seg_counts, seg_peak = _get_panel(lo, hi)
-                total_counts += seg_counts
-                peak_rate = np.maximum(peak_rate, seg_peak)
-            n_panels_used = len(subintervals)
+        total_counts, peak_rate, n_panels_used, max_rel_est = integrate_transient_gate(
+            _rates_at_times,
+            t_a=t_a, t_b=t_b, drive_knots=drive_knots,
+            gl_fracs=gl_fracs, gl_norm_weights=gl_norm_weights,
+            output_size=n_setpoints, baseline=dark_rate,
+            adaptive=acquisition.adaptive_subintervals,
+            max_panels=effective_sub,
+            rtol=acquisition.quadrature_rtol,
+            enforce_seed_budget=False,  # SR430 keeps mandatory drive knots even with cap=1.
+        )
 
         # 3. Verifiable continuous peak search: union of endpoints, drive knots, ODE step times,
         #    and dense samples, followed by bounded scalar refinement around top discrete peak.
