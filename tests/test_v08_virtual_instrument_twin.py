@@ -1,0 +1,791 @@
+"""Comprehensive portable tests for V0.8 parametric virtual instrument twin (V08-A..G)."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from arspectwin.datasets.v08_ml_benchmark import run_v08_instrument_conditioned_benchmark
+from arspectwin.datasets.virtual_experiment_sweep import (
+    PhysicalSweepCondition,
+    audit_virtual_sweep_leakage,
+    run_two_axis_virtual_sweep,
+)
+from arspectwin.identifiability.virtual_instrument_sensitivity import (
+    analyze_band_information_comparison,
+    analyze_instrument_plasma_parameter_coupling,
+    analyze_noise_level_precision_sensitivity,
+    analyze_resolution_blending_sensitivity,
+    analyze_response_tilt_temperature_bias,
+    analyze_temporal_gate_width_information_loss,
+)
+from arspectwin.instrument.virtual_twin import (
+    GratingOpticsSpec,
+    SpectralCurveSpec,
+    TrackedParameter,
+    VirtualInstrumentConfig,
+    assess_instrument_capabilities,
+    builtin_virtual_instrument_presets,
+    derive_grating_spectrometer_parameters,
+    load_virtual_instrument_from_hardware_profile,
+)
+from arspectwin.kinetics.transient_cr import (
+    TransientPlasmaDrive,
+    TransientRateMatrixProvider,
+    solve_transient_cr,
+)
+from arspectwin.schemas import (
+    AtomicLevel,
+    AtomicSnapshot,
+    DatasetRole,
+    LicenseStatus,
+    SourceRecord,
+    Transition,
+    WavelengthMedium,
+)
+from arspectwin.simulate.virtual_observation import (
+    observe_steady_spectrum_with_virtual_instrument,
+    observe_transient_solution_with_virtual_instrument,
+)
+from arspectwin.spectra.contract_v2 import SpectralGridDeclaration, SpectrumV2, spectrum_v2
+from arspectwin.spectra.coordinates import SpectralDensityUnit
+from arspectwin.spectra.photon_energy import PhotonEnergyConvention
+
+_ROOT = Path(__file__).resolve().parents[1]
+_PROFILE_YAML = _ROOT / "configs" / "experiments" / "sr500i_sr430_r928_profile_v0.1.0.yaml"
+
+
+@dataclass
+class _RawSpec:
+    wavelength_m: np.ndarray
+    spectral_density_W_m2_sr_m: np.ndarray
+    wavelength_medium: WavelengthMedium
+    photon_energy_convention: PhotonEnergyConvention
+
+
+def _make_gaussian_line_spectrum(
+    *,
+    center_nm: float = 750.39,
+    lo_nm: float = 744.0,
+    hi_nm: float = 756.0,
+    n_pts: int = 2401,
+    intrinsic_sigma_nm: float = 0.004,
+    amplitude: float = 10.0,
+) -> SpectrumV2:
+    wl_m = np.linspace(lo_nm, hi_nm, n_pts) * 1e-9
+    sig_m = intrinsic_sigma_nm * 1e-9
+    rad = (
+        amplitude
+        / (sig_m * math.sqrt(2.0 * math.pi))
+        * np.exp(-0.5 * ((wl_m - center_nm * 1e-9) / sig_m) ** 2)
+    )
+    return spectrum_v2(
+        _RawSpec(
+            wavelength_m=wl_m,
+            spectral_density_W_m2_sr_m=rad,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+        ),
+        grid=SpectralGridDeclaration(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+            spectral_density_unit=SpectralDensityUnit.PER_METRE,
+        ),
+    )
+
+
+def test_ideal_no_instrument_dual_observation_and_analytic_ilsf() -> None:
+    src = _make_gaussian_line_spectrum(center_nm=750.39, lo_nm=744.0, hi_nm=756.0)
+
+    # 1. Ideal physical output (no instrument distortion)
+    ideal_cfg = VirtualInstrumentConfig(
+        config_id="ideal-test",
+        label="Ideal",
+        mode="ideal",
+        kind="ideal_spectrum",
+        band_min_nm=746.0,
+        band_max_nm=754.0,
+    )
+    res_ideal = observe_steady_spectrum_with_virtual_instrument(src, ideal_cfg)
+    assert res_ideal.output_capability == "ideal_physical_only"
+    assert res_ideal.calibrated_absolute_counts is False
+    assert np.allclose(res_ideal.convolved_spectral_density, res_ideal.emergent_spectral_density)
+
+    # 2. Analytic ILSF Gaussian width check & same source reused across Array + SR430
+    arr_cfg = VirtualInstrumentConfig(
+        config_id="arr-020",
+        label="Array 0.20 nm",
+        mode="parametric",
+        kind="array_spectrometer",
+        band_min_nm=746.0,
+        band_max_nm=754.0,
+        n_channels=160,
+        ilsf_fwhm_nm=TrackedParameter(value=0.20, unit="nm", source="user_defined"),
+        relative_response=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.0, 1.0)),
+        conversion_counts_m2_sr_per_joule=TrackedParameter(
+            value=1e4, unit="counts m^2 sr / J", source="user_defined"
+        ),
+        exposure_s=TrackedParameter(value=0.05, unit="s", source="user_defined"),
+        dark_rate_counts_s=TrackedParameter(value=5.0, unit="counts/s", source="user_defined"),
+        read_noise_std_counts=TrackedParameter(value=2.0, unit="counts", source="user_defined"),
+        full_well_counts=TrackedParameter(value=1e6, unit="counts", source="user_defined"),
+        adc_bits=16,
+    )
+    sr_cfg = VirtualInstrumentConfig(
+        config_id="sr-020",
+        label="SR430 0.20 nm",
+        mode="parametric",
+        kind="scanning_monochromator",
+        band_min_nm=746.0,
+        band_max_nm=754.0,
+        n_channels=81,
+        ilsf_fwhm_nm=TrackedParameter(value=0.20, unit="nm", source="user_defined"),
+        collection_etendue_m2_sr=TrackedParameter(
+            value=1e-12, unit="m^2 sr", source="user_defined"
+        ),
+        optical_transmission=TrackedParameter(
+            value=0.3, unit="dimensionless", source="user_defined"
+        ),
+        quantum_efficiency=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(0.5, 0.5)),
+        bin_width_s=TrackedParameter(value=0.005, unit="s", source="user_defined"),
+        bin_count=20,
+        acquired_windows=2,
+        dark_rate_counts_s=TrackedParameter(value=5.0, unit="counts/s", source="user_defined"),
+        maximum_linear_rate_counts_s=TrackedParameter(
+            value=1e7, unit="counts/s", source="user_defined"
+        ),
+        grating_index=2,
+        entrance_slit_um=TrackedParameter(value=50.0, unit="um", source="user_defined"),
+        exit_slit_um=TrackedParameter(value=100.0, unit="um", source="user_defined"),
+    )
+    obs_arr = observe_steady_spectrum_with_virtual_instrument(src, arr_cfg, random_seed=42)
+    obs_sr = observe_steady_spectrum_with_virtual_instrument(src, sr_cfg, random_seed=42)
+
+    # Identical source SHA-256 proves zero plasma re-solve across different instruments
+    assert obs_arr.source_spectrum_sha256 == res_ideal.source_spectrum_sha256
+    assert obs_sr.source_spectrum_sha256 == res_ideal.source_spectrum_sha256
+    assert obs_arr.output_capability == "synthetic_absolute_counts"
+    assert obs_sr.output_capability == "synthetic_absolute_counts"
+    assert obs_arr.sampled_observation is not None
+    assert obs_sr.sampled_observation is not None
+
+    # Analytic Gaussian convolution FWHM: sqrt(0.20^2 + (2.3548*0.004)^2) ≈ 0.2002 nm
+    conv = obs_arr.convolved_spectral_density
+    assert conv is not None
+    wl_nm = obs_arr.source_wavelength_m * 1e9
+    half = 0.5 * float(np.max(conv))
+    above = wl_nm[conv >= half]
+    measured_fwhm = float(above[-1] - above[0])
+    assert math.isclose(measured_fwhm, 0.20, rel_tol=0.03)
+    # Radiance conservation through normalized ILSF
+    area_in = float(np.trapezoid(src.spectral_density, src.wavelength_m))
+    area_out = float(np.trapezoid(conv, obs_arr.source_wavelength_m))
+    assert math.isclose(area_out, area_in, rel_tol=1e-2)
+
+    # JSON export/import replay preserves exact config_sha256 and counts
+    reloaded = VirtualInstrumentConfig.model_validate_json(arr_cfg.model_dump_json())
+    assert reloaded.config_sha256 == arr_cfg.config_sha256
+    obs_replay = observe_steady_spectrum_with_virtual_instrument(src, reloaded)
+    np.testing.assert_allclose(obs_replay.expected_observation, obs_arr.expected_observation)
+
+
+def test_path_b_grating_derivation_hardware_profile_and_illegal_guards() -> None:
+    # 1. Path B grating equation analytic verification (Littrow: phi=0, sin(beta)=m*lam/(2*d))
+    optics = GratingOpticsSpec(
+        groove_density_lines_per_mm=1200.0,
+        diffraction_order=1,
+        focal_length_m=0.5,
+        f_number=6.5,
+        reference_wavelength_nm=500.0,
+        included_deviation_deg=0.0,
+        entrance_slit_um=50.0,
+        exit_slit_um=None,
+        slit_height_mm=None,
+    )
+    derived = derive_grating_spectrometer_parameters(optics)
+    d_m = 1e-3 / 1200.0
+    expected_sin = 500e-9 / (2.0 * d_m)
+    expected_beta = math.asin(expected_sin)
+    expected_rld_nm_mm = (d_m * math.cos(expected_beta) / 0.5) * 1e6
+    assert derived.reciprocal_linear_dispersion_nm_per_mm.value == pytest.approx(
+        expected_rld_nm_mm, rel=1e-9
+    )
+    assert derived.estimated_fwhm_nm.source == "physics_estimated"
+    assert derived.estimated_fwhm_nm.is_assumption is True
+    assert derived.geometric_etendue_m2_sr.source == "unknown"
+    assert derived.geometric_etendue_m2_sr.value is None
+
+    # 2. Optional SR-500i + R928 + SR430 profile loads without fabricating exit_slit
+    hw_cfg = load_virtual_instrument_from_hardware_profile(
+        _PROFILE_YAML, grating=2, band_nm=(746.0, 754.0), n_channels=41
+    )
+    assert hw_cfg.exit_slit_um.source == "unknown"
+    assert hw_cfg.exit_slit_um.value is None
+    assert hw_cfg.exit_slit_dial_mark == "10"
+    cap = assess_instrument_capabilities(hw_cfg)
+    assert cap.capability_level == "broadened_shape_only"
+    assert cap.can_claim_calibrated_counts is False
+    assert "exit_slit_um_uncalibrated_dial_mark" in cap.missing_for_absolute_counts
+
+    # Graceful degradation on real spectrum (never fabricates absolute counts)
+    src = _make_gaussian_line_spectrum(center_nm=750.39, lo_nm=744.0, hi_nm=756.0)
+    obs_deg = observe_steady_spectrum_with_virtual_instrument(src, hw_cfg)
+    assert obs_deg.output_capability == "broadened_shape_only"
+    assert obs_deg.calibrated_absolute_counts is False
+
+    # R928 cutoff rejects 912.3 nm
+    with pytest.raises(ValueError, match="exceeds instrument valid_wavelength_nm"):
+        load_virtual_instrument_from_hardware_profile(
+            _PROFILE_YAML, grating=2, band_nm=(750.0, 912.3)
+        )
+
+    # 3. Illegal component combinations & calibrated mode rejection
+    with pytest.raises(ValueError, match="cannot specify CCD array electronics"):
+        VirtualInstrumentConfig(
+            config_id="bad-pmt-ccd",
+            label="Invalid",
+            mode="parametric",
+            kind="scanning_monochromator",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            read_noise_std_counts=TrackedParameter(value=3.0, unit="counts", source="user_defined"),
+        )
+    with pytest.raises(ValueError, match="requires_transient_source=True"):
+        VirtualInstrumentConfig(
+            config_id="bad-iccd",
+            label="Invalid ICCD",
+            mode="parametric",
+            kind="gated_intensified_array",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            requires_transient_source=False,
+            gate_width_s=TrackedParameter(value=10e-6, unit="s", source="user_defined"),
+            intensifier_gain=TrackedParameter(
+                value=10.0, unit="counts/photoelectron", source="user_defined"
+            ),
+        )
+    with pytest.raises(ValueError, match="mode='calibrated' requires"):
+        VirtualInstrumentConfig(
+            config_id="bad-cal",
+            label="Unreviewed Cal",
+            mode="calibrated",
+            kind="array_spectrometer",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            ilsf_fwhm_nm=TrackedParameter(value=0.10, unit="nm", source="user_defined"),
+        )
+
+    presets = builtin_virtual_instrument_presets(hardware_profile_yaml=_PROFILE_YAML)
+    assert len(presets) >= 5
+
+
+class _TwoStateRateProvider(TransientRateMatrixProvider):
+    @property
+    def state_ids(self) -> tuple[str, ...]:
+        return ("g", "u")
+
+    def rate_matrix_s(
+        self, electron_temperature_eV: float, electron_density_m3: float
+    ) -> np.ndarray:
+        k_ex = 1.0e-15 * math.exp(-2.0 / max(electron_temperature_eV, 0.1))
+        a_rad = 2.0e5
+        r_ex = electron_density_m3 * k_ex
+        return np.array([[-r_ex, a_rad], [r_ex, -a_rad]], dtype=np.float64)
+
+
+def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
+    drive = TransientPlasmaDrive(
+        time_s=(0.0, 20e-6, 100e-6, 200e-6),
+        electron_temperature_eV=(1.0, 3.0, 3.0, 0.8),
+        electron_density_m3=(1e16, 2e18, 2e18, 1e16),
+        neutral_argon_density_m3=1.0e20,
+        line_of_sight_m=0.05,
+    )
+    y0 = np.array([1.0e20, 0.0], dtype=np.float64)
+    sol = solve_transient_cr(
+        _TwoStateRateProvider(),
+        drive,
+        initial_populations_m3=y0,
+        eval_times_s=np.linspace(0.0, 200e-6, 41),
+        method="Radau",
+    )
+
+    snap = AtomicSnapshot(
+        schema_version="1.0.0",
+        snapshot_id="synth-2state-v1",
+        sources=(
+            SourceRecord(
+                source_id="synth-2state",
+                source_version="test",
+                access_date=date(2026, 12, 14),
+                source_hash="sha256:" + "1" * 64,
+                license_status=LicenseStatus.REVIEWED,
+            ),
+        ),
+        levels=(
+            AtomicLevel(
+                level_id="g",
+                species="Ar I",
+                display_name="g",
+                energy_eV=0.0,
+                degeneracy=1,
+                source_id="synth-2state",
+            ),
+            AtomicLevel(
+                level_id="u",
+                species="Ar I",
+                display_name="u",
+                energy_eV=13.5,
+                degeneracy=3,
+                source_id="synth-2state",
+            ),
+        ),
+        transitions=(
+            Transition(
+                transition_id="t1",
+                lower_level_id="g",
+                upper_level_id="u",
+                wavelength_nm=750.39,
+                wavelength_medium=WavelengthMedium.VACUUM,
+                einstein_a_s=2.0e5,
+                source_id="synth-2state",
+            ),
+        ),
+    )
+
+    iccd_cfg = VirtualInstrumentConfig(
+        config_id="iccd-gate-50us",
+        label="Gated ICCD 50us",
+        mode="parametric",
+        kind="gated_intensified_array",
+        band_min_nm=748.0,
+        band_max_nm=752.0,
+        n_channels=80,
+        requires_transient_source=True,
+        ilsf_fwhm_nm=TrackedParameter(value=0.15, unit="nm", source="user_defined"),
+        relative_response=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.0, 1.0)),
+        conversion_counts_m2_sr_per_joule=TrackedParameter(
+            value=1e4, unit="counts m^2 sr / J", source="user_defined"
+        ),
+        gate_delay_s=TrackedParameter(value=30e-6, unit="s", source="user_defined"),
+        gate_width_s=TrackedParameter(value=50e-6, unit="s", source="user_defined"),
+        intensifier_gain=TrackedParameter(
+            value=20.0, unit="counts/photoelectron", source="user_defined"
+        ),
+        dark_rate_counts_s=TrackedParameter(value=10.0, unit="counts/s", source="user_defined"),
+        read_noise_std_counts=TrackedParameter(value=3.0, unit="counts", source="user_defined"),
+        full_well_counts=TrackedParameter(value=1e6, unit="counts", source="user_defined"),
+        adc_bits=16,
+    )
+
+    # Steady-state spectrum MUST reject transient-only ICCD config
+    steady_src = _make_gaussian_line_spectrum()
+    with pytest.raises(ValueError, match="requires a transient plasma source"):
+        observe_steady_spectrum_with_virtual_instrument(steady_src, iccd_cfg)
+
+    # Transient solution MUST work on ICCD config and reject steady array config
+    obs_iccd = observe_transient_solution_with_virtual_instrument(
+        sol, snap, line_of_sight_m=0.05, config=iccd_cfg
+    )
+    assert obs_iccd.temporal_regime == "transient_gated"
+    assert float(np.max(obs_iccd.expected_observation)) > 0.0
+
+    steady_arr = VirtualInstrumentConfig(
+        config_id="steady-only",
+        label="Steady",
+        mode="parametric",
+        kind="array_spectrometer",
+        band_min_nm=748.0,
+        band_max_nm=752.0,
+    )
+    with pytest.raises(ValueError, match="transient observation requires kind"):
+        observe_transient_solution_with_virtual_instrument(
+            sol, snap, line_of_sight_m=0.05, config=steady_arr
+        )
+
+
+def test_v08e_two_axis_batch_sweep_reuse_and_leakage_detection() -> None:
+    phys = tuple(
+        PhysicalSweepCondition(physical_group_id=f"pg-{i}", parameters={"amp": 5.0 + i * 2.0})
+        for i in range(5)
+    )
+    insts = (
+        VirtualInstrumentConfig(
+            config_id="inst-narrow",
+            label="Narrow",
+            mode="parametric",
+            kind="array_spectrometer",
+            band_min_nm=746.0,
+            band_max_nm=754.0,
+            n_channels=60,
+            ilsf_fwhm_nm=TrackedParameter(value=0.10, unit="nm", source="user_defined"),
+        ),
+        VirtualInstrumentConfig(
+            config_id="inst-broad",
+            label="Broad",
+            mode="parametric",
+            kind="array_spectrometer",
+            band_min_nm=746.0,
+            band_max_nm=754.0,
+            n_channels=60,
+            ilsf_fwhm_nm=TrackedParameter(value=0.40, unit="nm", source="user_defined"),
+        ),
+    )
+    calls = 0
+
+    def _synth(cond: PhysicalSweepCondition) -> SpectrumV2:
+        nonlocal calls
+        calls += 1
+        return _make_gaussian_line_spectrum(amplitude=cond.parameters["amp"])
+
+    sweep = run_two_axis_virtual_sweep(
+        dataset_id="v08e-test",
+        physical_conditions=phys,
+        instrument_configs=insts,
+        synthesize_physical_spectrum=_synth,
+    )
+    assert calls == 5
+    assert sweep.physical_synthesis_count == 5
+    assert sweep.total_observations == 10
+    assert sweep.leakage_audit.passed is True
+
+    # Tampering one record's split to leak a physical group across splits MUST be caught
+    tampered = list(sweep.records)
+    other_split = (
+        DatasetRole.BLIND_TEST
+        if tampered[0].split is DatasetRole.DEVELOPMENT
+        else DatasetRole.DEVELOPMENT
+    )
+    tampered[0] = tampered[0].model_copy(update={"split": other_split})
+    bad_audit = audit_virtual_sweep_leakage(tuple(tampered))
+    assert bad_audit.passed is False
+    assert len(bad_audit.group_overlap_pairs) >= 1
+    assert len(bad_audit.emergent_hash_overlap_pairs) >= 1
+
+
+def test_v08f_all_six_sensitivity_studies_and_v08g_ml_benchmark() -> None:
+    # V08-F: 6 executable studies
+    c1 = analyze_resolution_blending_sensitivity((0.05, 0.25, 0.60))
+    assert c1[0].lines_resolved is True
+    assert c1[-1].valley_to_peak_ratio > c1[0].valley_to_peak_ratio
+    assert c1[-1].fisher_condition_number > c1[0].fisher_condition_number
+
+    c2 = analyze_response_tilt_temperature_bias((1.0, 0.7, 0.4))
+    assert abs(c2[0].relative_bias) < 0.02
+    assert abs(c2[-1].relative_bias) > abs(c2[1].relative_bias) > abs(c2[0].relative_bias)
+
+    c3 = analyze_temporal_gate_width_information_loss((10e-6, 100e-6, 300e-6))
+    assert c3[0].peak_gate_average_fraction > c3[-1].peak_gate_average_fraction
+    assert c3[0].decay_contrast_ratio > c3[-1].decay_contrast_ratio
+
+    c4 = analyze_noise_level_precision_sensitivity((0.005, 0.10), (2.0, 15.0))
+    low_snr = next(p for p in c4 if p.exposure_s == 0.005 and p.read_noise_std_counts == 15.0)
+    hi_snr = next(p for p in c4 if p.exposure_s == 0.10 and p.read_noise_std_counts == 2.0)
+    assert hi_snr.texc_crlb_rel_std < low_snr.texc_crlb_rel_std
+
+    c5 = analyze_instrument_plasma_parameter_coupling()
+    assert c5.synthetic_experiment_design_only is True
+    assert c5.real_instrument_operating_recommendation is False
+    assert c5.variance_inflation_factor > 1.0
+    assert c5.max_plasma_instrument_abs_corr > 0.5
+
+    c6 = analyze_band_information_comparison()
+    assert c6[0].effective_rank == 1
+    assert c6[-1].effective_rank == 2
+    assert c6[-1].log_det_fisher > c6[1].log_det_fisher
+
+    # V08-G: instrument-conditioned ML vs blind ML vs traditional physics inversion
+    bench = run_v08_instrument_conditioned_benchmark(seed=20261214, n_train=60, n_eval=20)
+    assert bench.conditioned_instrument_shift_rmse < 0.35 * bench.blind_instrument_shift_rmse
+    assert bench.conditioned_mismatch_rejection_rate >= 0.85
+    assert bench.conditioned_report.passed_all_gates is True
+    assert bench.blind_report.passed_all_gates is False
+
+
+def test_v08_review_hardening_c1_c2_c3_r1_to_r7() -> None:
+    from pydantic import ValidationError
+
+    # C1 & R1: ICCD adaptive grid removes +7.5 pm undersampling; pmt_mcs_time_resolved works
+    drive = TransientPlasmaDrive(
+        time_s=(0.0, 20e-6, 100e-6, 200e-6),
+        electron_temperature_eV=(1.0, 3.0, 3.0, 0.8),
+        electron_density_m3=(1e16, 2e18, 2e18, 1e16),
+        neutral_argon_density_m3=1.0e20,
+        line_of_sight_m=0.05,
+    )
+    sol = solve_transient_cr(
+        _TwoStateRateProvider(),
+        drive,
+        initial_populations_m3=np.array([1.0e20, 0.0], dtype=np.float64),
+        eval_times_s=np.linspace(0.0, 200e-6, 41),
+        method="Radau",
+    )
+
+    def _snap_at(wl_nm: float) -> AtomicSnapshot:
+        return AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id=f"s-{wl_nm:.4f}",
+            sources=(
+                SourceRecord(
+                    source_id="src",
+                    source_version="test",
+                    access_date=date(2026, 12, 14),
+                    source_hash="sha256:" + "1" * 64,
+                    license_status=LicenseStatus.REVIEWED,
+                ),
+            ),
+            levels=(
+                AtomicLevel(
+                    level_id="g",
+                    species="Ar I",
+                    display_name="g",
+                    energy_eV=0.0,
+                    degeneracy=1,
+                    source_id="src",
+                ),
+                AtomicLevel(
+                    level_id="u",
+                    species="Ar I",
+                    display_name="u",
+                    energy_eV=13.5,
+                    degeneracy=3,
+                    source_id="src",
+                ),
+            ),
+            transitions=(
+                Transition(
+                    transition_id="t1",
+                    lower_level_id="g",
+                    upper_level_id="u",
+                    wavelength_nm=wl_nm,
+                    wavelength_medium=WavelengthMedium.VACUUM,
+                    einstein_a_s=2.0e5,
+                    source_id="src",
+                ),
+            ),
+        )
+
+    iccd_cfg = VirtualInstrumentConfig(
+        config_id="iccd-c1",
+        label="ICCD C1",
+        mode="parametric",
+        kind="gated_intensified_array",
+        band_min_nm=748.0,
+        band_max_nm=752.0,
+        n_channels=80,
+        requires_transient_source=True,
+        ilsf_fwhm_nm=TrackedParameter(value=0.15, unit="nm", source="user_defined"),
+        relative_response=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.0, 1.0)),
+        conversion_counts_m2_sr_per_joule=TrackedParameter(
+            value=1e4, unit="counts m^2 sr / J", source="user_defined"
+        ),
+        gate_delay_s=TrackedParameter(value=30e-6, unit="s", source="user_defined"),
+        gate_width_s=TrackedParameter(value=50e-6, unit="s", source="user_defined"),
+        intensifier_gain=TrackedParameter(
+            value=20.0, unit="counts/photoelectron", source="user_defined"
+        ),
+        dark_rate_counts_s=TrackedParameter(value=0.0, unit="counts/s", source="user_defined"),
+        read_noise_std_counts=TrackedParameter(value=0.0, unit="counts", source="user_defined"),
+        full_well_counts=TrackedParameter(value=1e7, unit="counts", source="user_defined"),
+        adc_bits=24,
+    )
+    obs_a = observe_transient_solution_with_virtual_instrument(
+        sol, _snap_at(750.3900), line_of_sight_m=0.05, config=iccd_cfg, random_seed=7
+    )
+    obs_b = observe_transient_solution_with_virtual_instrument(
+        sol, _snap_at(750.3975), line_of_sight_m=0.05, config=iccd_cfg
+    )
+    sum_a = float(np.sum(obs_a.expected_observation))
+    sum_b = float(np.sum(obs_b.expected_observation))
+    assert math.isclose(sum_a, sum_b, rel_tol=0.02)
+    assert obs_a.sampled_observation is not None
+    # Gain=20 integer multiples when read_noise=0
+    assert np.all(obs_a.sampled_observation % 20 == 0)
+
+    # pmt_mcs_time_resolved end-to-end on TransientCRSolution (R8)
+    mcs_cfg = VirtualInstrumentConfig(
+        config_id="mcs-tr",
+        label="MCS Transient",
+        mode="parametric",
+        kind="pmt_mcs_time_resolved",
+        band_min_nm=750.0,
+        band_max_nm=750.8,
+        n_channels=5,
+        requires_transient_source=True,
+        ilsf_fwhm_nm=TrackedParameter(value=0.20, unit="nm", source="user_defined"),
+        collection_etendue_m2_sr=TrackedParameter(
+            value=1e-12, unit="m^2 sr", source="user_defined"
+        ),
+        optical_transmission=TrackedParameter(
+            value=0.3, unit="dimensionless", source="user_defined"
+        ),
+        quantum_efficiency=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(0.5, 0.5)),
+        bin_width_s=TrackedParameter(value=40e-6, unit="s", source="user_defined"),
+        bin_count=4,
+        acquired_windows=2,
+        dark_rate_counts_s=TrackedParameter(value=10.0, unit="counts/s", source="user_defined"),
+        maximum_linear_rate_counts_s=TrackedParameter(
+            value=1e9, unit="counts/s", source="user_defined"
+        ),
+        grating_index=2,
+        entrance_slit_um=TrackedParameter(value=50.0, unit="um", source="user_defined"),
+        exit_slit_um=TrackedParameter(value=100.0, unit="um", source="user_defined"),
+    )
+    obs_mcs = observe_transient_solution_with_virtual_instrument(
+        sol, _snap_at(750.3900), line_of_sight_m=0.05, config=mcs_cfg, random_seed=11
+    )
+    assert obs_mcs.temporal_regime == "transient_gated"
+    assert obs_mcs.expected_observation.shape == (5, 4)
+    assert obs_mcs.native_transient_sr430 is not None
+
+    # C2 & C3: mode="calibrated" checks ALL TrackedParameter fields & synthetic executor refuses it
+    cal_p = lambda v, u: TrackedParameter(  # noqa: E731
+        value=v, unit=u, source="calibrated", is_assumption=False, reviewed=True
+    )
+    with pytest.raises(ValidationError, match="ilsf_fwhm_end_nm"):
+        VirtualInstrumentConfig(
+            config_id="cal-bad-end",
+            label="Bad Cal",
+            mode="calibrated",
+            kind="array_spectrometer",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            wavelength_offset_nm=cal_p(0.0, "nm"),
+            ilsf_fwhm_nm=cal_p(0.15, "nm"),
+            ilsf_fwhm_end_nm=TrackedParameter(
+                value=0.25, unit="nm", source="user_defined", is_assumption=True
+            ),
+            ilsf_lorentz_fraction=cal_p(0.0, "dimensionless"),
+            gate_delay_s=cal_p(0.0, "s"),
+            trigger_jitter_sigma_s=cal_p(0.0, "s"),
+            dark_rate_counts_s=cal_p(5.0, "counts/s"),
+        )
+
+    cal_full = VirtualInstrumentConfig(
+        config_id="cal-full",
+        label="Full Cal",
+        mode="calibrated",
+        kind="array_spectrometer",
+        band_min_nm=746.0,
+        band_max_nm=754.0,
+        n_channels=40,
+        wavelength_offset_nm=cal_p(0.0, "nm"),
+        ilsf_fwhm_nm=cal_p(0.15, "nm"),
+        ilsf_lorentz_fraction=cal_p(0.0, "dimensionless"),
+        relative_response=SpectralCurveSpec(
+            wavelength_nm=(740.0, 760.0),
+            values=(1.0, 1.0),
+            source="calibrated",
+            is_assumption=False,
+            reviewed=True,
+        ),
+        conversion_counts_m2_sr_per_joule=cal_p(1e4, "counts m^2 sr / J"),
+        exposure_s=cal_p(0.05, "s"),
+        gate_delay_s=cal_p(0.0, "s"),
+        trigger_jitter_sigma_s=cal_p(0.0, "s"),
+        dark_rate_counts_s=cal_p(5.0, "counts/s"),
+        read_noise_std_counts=cal_p(2.0, "counts"),
+        full_well_counts=cal_p(1e5, "counts"),
+        adc_bits=16,
+    )
+    assert assess_instrument_capabilities(cal_full).can_claim_calibrated_counts is True
+    with pytest.raises(ValueError, match="cannot execute mode='calibrated'"):
+        observe_steady_spectrum_with_virtual_instrument(_make_gaussian_line_spectrum(), cal_full)
+
+    # R3: Path B etendue stays unknown when monochromator exit_slit absent, uses min(w_in, w_out)
+    d_mono_no_exit = derive_grating_spectrometer_parameters(
+        GratingOpticsSpec(
+            groove_density_lines_per_mm=1200.0,
+            focal_length_m=0.5,
+            f_number=6.5,
+            reference_wavelength_nm=500.0,
+            entrance_slit_um=50.0,
+            slit_height_mm=2.0,
+        )
+    )
+    assert d_mono_no_exit.geometric_etendue_m2_sr.source == "unknown"
+    d_mono_both = derive_grating_spectrometer_parameters(
+        GratingOpticsSpec(
+            groove_density_lines_per_mm=1200.0,
+            focal_length_m=0.5,
+            f_number=6.5,
+            reference_wavelength_nm=500.0,
+            entrance_slit_um=100.0,
+            exit_slit_um=25.0,
+            slit_height_mm=2.0,
+        )
+    )
+    assert d_mono_both.geometric_etendue_m2_sr.value == pytest.approx(
+        (25e-6 * 2e-3) * (math.pi / (4.0 * 6.5**2)), rel=1e-9
+    )
+
+    # R4 & R5: reject negative detector params and bool coercion
+    with pytest.raises(ValidationError):
+        TrackedParameter(value=True, unit="nm", source="user_defined")
+    with pytest.raises(ValidationError, match="read_noise_std_counts"):
+        VirtualInstrumentConfig(
+            config_id="neg-rn",
+            label="Neg RN",
+            mode="parametric",
+            kind="array_spectrometer",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            read_noise_std_counts=TrackedParameter(
+                value=-1.0, unit="counts", source="user_defined"
+            ),
+        )
+    with pytest.raises(ValidationError, match="quantum_efficiency"):
+        VirtualInstrumentConfig(
+            config_id="bad-qe",
+            label="Bad QE",
+            mode="parametric",
+            kind="scanning_monochromator",
+            band_min_nm=745.0,
+            band_max_nm=755.0,
+            quantum_efficiency=SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.5, 1.5)),
+        )
+
+    # R7: degraded relative_spectral_shape with flat PMT QE weights by lambda / (hc)
+    wl_m = np.linspace(700.0, 860.0, 3201) * 1e-9
+    sig_m = 0.02e-9
+    # Two equal-energy-radiance lines at 710 nm and 850 nm
+    rad = (
+        np.exp(-0.5 * ((wl_m - 710e-9) / sig_m) ** 2)
+        + np.exp(-0.5 * ((wl_m - 850e-9) / sig_m) ** 2)
+    )
+    two_eq = spectrum_v2(
+        _RawSpec(
+            wavelength_m=wl_m,
+            spectral_density_W_m2_sr_m=rad,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+        ),
+        grid=SpectralGridDeclaration(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+            spectral_density_unit=SpectralDensityUnit.PER_METRE,
+        ),
+    )
+    rel_pmt = VirtualInstrumentConfig(
+        config_id="pmt-rel-qe",
+        label="PMT Relative",
+        mode="parametric",
+        kind="scanning_monochromator",
+        band_min_nm=705.0,
+        band_max_nm=855.0,
+        n_channels=301,
+        ilsf_fwhm_nm=TrackedParameter(value=0.40, unit="nm", source="user_defined"),
+        quantum_efficiency=SpectralCurveSpec(wavelength_nm=(700.0, 860.0), values=(0.2, 0.2)),
+    )
+    obs_rel = observe_steady_spectrum_with_virtual_instrument(two_eq, rel_pmt)
+    assert obs_rel.output_capability == "relative_spectral_shape"
+    ax_nm = obs_rel.observation_axis_m * 1e9
+    p710 = float(obs_rel.expected_observation[np.argmin(np.abs(ax_nm - 710.0))])
+    p850 = float(obs_rel.expected_observation[np.argmin(np.abs(ax_nm - 850.0))])
+    assert p850 / p710 == pytest.approx(850.0 / 710.0, rel=0.02)
+

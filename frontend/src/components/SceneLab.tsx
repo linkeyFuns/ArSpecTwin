@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { SpectrumChart } from './SpectrumChart'
 import { StepSpectrum } from './StepSpectrum'
+import { VirtualInstrumentLab } from './VirtualInstrumentLab'
 
 interface InstrumentPreset {
   preset_id: string
@@ -100,6 +101,7 @@ async function readResult<T>(response: Response): Promise<T> {
 }
 
 export function SceneLab() {
+  const [labMode, setLabMode] = useState<'v08_virtual' | 'v05_archive'>('v08_virtual')
   const [status, setStatus] = useState<LabStatus | null>(null)
   const [population, setPopulation] = useState('boltzmann_neutral_gas')
   const [instrument, setInstrument] = useState<'array' | 'sr430'>('array')
@@ -231,6 +233,35 @@ export function SceneLab() {
 
   return (
     <section className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs">
+        <span className="font-semibold text-slate-700">实验室视图：</span>
+        <button
+          type="button"
+          onClick={() => setLabMode('v08_virtual')}
+          className={`rounded px-3 py-1 ${
+            labMode === 'v08_virtual'
+              ? 'bg-blue-600 font-medium text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          V0.8 参数化虚拟仪器孪生（可关闭仪器/复用源谱）
+        </button>
+        <button
+          type="button"
+          onClick={() => setLabMode('v05_archive')}
+          className={`rounded px-3 py-1 ${
+            labMode === 'v05_archive'
+              ? 'bg-slate-900 font-medium text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          V0.5 完整归档工作台（兼容旧导出）
+        </button>
+      </div>
+      {labMode === 'v08_virtual' ? (
+        <VirtualInstrumentLab />
+      ) : (
+        <div className="space-y-5">
       <header>
         <h2 className="text-xl font-semibold">虚拟光谱实验室</h2>
         <p className="mt-2 text-sm text-slate-600">
@@ -410,6 +441,8 @@ export function SceneLab() {
       </form>
       {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {result && <SceneLabResults result={result} />}
+        </div>
+      )}
     </section>
   )
 }

@@ -1,14 +1,25 @@
-"""Routes for the synthetic scene lab and its read-only run artifacts."""
+"""Routes for the synthetic scene lab, V08-D virtual instrument lab, and run artifacts."""
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+from arspectwin.instrument.virtual_twin import DerivedGratingOptics, GratingOpticsSpec
 from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
 from backend.scene_lab import SceneLabRequest, SceneLabResult, SceneLabStatus, service
+from backend.virtual_lab import (
+    SaveInstrumentConfigRequest,
+    SaveInstrumentConfigResponse,
+    VirtualLabPresetsResponse,
+    VirtualObserveRequest,
+    VirtualObserveResponse,
+    VirtualPhysicsRequest,
+    VirtualSynthesizeResponse,
+    virtual_lab_service,
+)
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
@@ -39,3 +50,58 @@ def artifact(run_id: str, name: str) -> FileResponse:
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return FileResponse(path, filename=path.name)
+
+
+@router.get("/virtual/presets", response_model=VirtualLabPresetsResponse)
+def virtual_presets() -> VirtualLabPresetsResponse:
+    return virtual_lab_service.presets()
+
+
+@router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)
+def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
+    try:
+        return virtual_lab_service.synthesize(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/observe", response_model=VirtualObserveResponse)
+def virtual_observe(request: VirtualObserveRequest) -> VirtualObserveResponse:
+    try:
+        return virtual_lab_service.observe(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/derive-optics", response_model=DerivedGratingOptics)
+def virtual_derive_optics(request: GratingOpticsSpec) -> DerivedGratingOptics:
+    try:
+        return virtual_lab_service.derive_optics(request)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/configs", response_model=SaveInstrumentConfigResponse)
+def virtual_save_config(request: SaveInstrumentConfigRequest) -> SaveInstrumentConfigResponse:
+    try:
+        return virtual_lab_service.save_config(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("/virtual/configs/{config_id}", response_model=SaveInstrumentConfigResponse)
+def virtual_load_config(config_id: str) -> SaveInstrumentConfigResponse:
+    try:
+        return virtual_lab_service.load_config(config_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error

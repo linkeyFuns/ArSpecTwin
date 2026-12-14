@@ -1,3 +1,16 @@
+# V0.8 参数化虚拟仪器孪生（2026-12-14）
+
+开发基线为 PR #22 合并提交 `cdb579e`（`main`，主线 [CI #49230710760 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49230710760)），任务分支 `arspectwin_v08_virtual_instrument_twin`，软件包版本元数据保持 `0.2.0`。战略调整为理论与实验分离、实验参数作为可选项，V07-A Stage 1–3 保留为 `PAUSED / BLOCKED`。
+
+| 工作包 | 可验收交付与科学边界 |
+|---|---|
+| V08-A | 完成物理层与仪器层调用链解耦审计与能力矩阵，保证无仪器独立运行、同源谱跨仪器复用、更换仪器不重算动力学且不触碰冻结 `contract_v2.py`。 |
+| V08-B / V08-C | 交付 `instrument/virtual_twin.py` 与 `simulate/virtual_observation.py`：统一版本化配置（`ideal`/`parametric`/`calibrated`、五类仪器、19 项追踪参数溯源）、缺失参数降级与非法组合拒绝、路径 B 光栅物理推导（`physics_estimated`）、可选 SR-500i 档案加载（不编造出射狭缝）与稳态/瞬态严格隔离。 |
+| V08-D | 交付 `backend/virtual_lab.py`、`/api/scene-lab/virtual/*` 与 `VirtualInstrumentLab.tsx`（集成于 `SceneLab.tsx`）：支持关闭仪器、复用已求物理源谱、快速/光栅推导/JSON 导入保存配置，完成本地回环真实浏览器 E2E。 |
+| V08-E / V08-F / V08-G | 交付双轴批量虚拟实验与防跨仪器泄漏审计（`datasets/virtual_experiment_sweep.py`）、六类虚拟仪器敏感性分析（`identifiability/virtual_instrument_sensitivity.py`）与传统反演 vs 仪器盲/仪器条件化 Ridge 基准（`datasets/v08_ml_benchmark.py`）。 |
+
+---
+
 # V07-A Stage 0：真实 SR-500i + SR430 + R928 离线接入与实采核验（2026-12-14）
 
 开发基线为 PR #21 合并提交 `9294f8e`（`main`，主线 [CI #49119451786 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49119451786)），任务分支 `arspectwin_v07a_stage0_sr430_intake`，软件包版本元数据保持 `0.2.0`。本阶段严格零硬件联机、对本地实验室副本只读核验、不提交受限原始数据。
