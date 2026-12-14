@@ -215,7 +215,7 @@ def integrate_transient_gate(
         integral = dt * (gl_norm_weights @ rates)
         return np.asarray(integral, dtype=np.float64), np.max(rates, axis=0)
 
-    # 1. Split at every interior C^0 drive knot so narrow pulses or corners are never missed.
+    # 1. Split at all supplied interior drive or dense-output knots.
     if adaptive and drive_knots.size > 0:
         inner_knots = drive_knots[(drive_knots > t_a) & (drive_knots < t_b)]
         edges = [t_a, *inner_knots.tolist(), t_b]
@@ -227,7 +227,7 @@ def integrate_transient_gate(
 
     seed_panel_count = len(subintervals) * (2 if adaptive and max_panels >= 2 else 1)
     if enforce_seed_budget and seed_panel_count > max_panels:
-        raise ValueError("drive knots exceed the transient gate integration panel budget")
+        raise ValueError("time knots exceed the transient gate integration panel budget")
 
     # 2. Largest-error-first adaptive bisection across subintervals.
     panel_cache: dict[tuple[float, float], tuple[FloatArray, FloatArray]] = {}

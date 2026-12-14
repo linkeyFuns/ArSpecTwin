@@ -129,6 +129,16 @@ def test_unknown_dark_rate_degrades_counts_instead_of_assuming_zero() -> None:
     assert result.capability.parameter_roles["entrance_slit_um"] == "identity_only"
 
 
+def test_array_shape_only_rejects_sub_picometre_source_overrun() -> None:
+    src = _make_gaussian_line_spectrum(center_nm=744.01)
+    cfg = _contract_array(
+        band_min_nm=743.9995,
+        dark_rate_counts_s=TrackedParameter(unit="counts/s", source="unknown"),
+    )
+    with pytest.raises(ValueError, match="source wavelength domain"):
+        observe_steady_spectrum_with_virtual_instrument(src, cfg)
+
+
 @pytest.mark.parametrize("field,unit", [
     ("wavelength_offset_nm", "nm"), ("ilsf_lorentz_fraction", "dimensionless"),
 ])
@@ -528,23 +538,7 @@ def test_shared_iccd_gate_quadrature_catches_narrow_pulse_between_old_nodes() ->
         )
 
 
-def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
-    drive = TransientPlasmaDrive(
-        time_s=(0.0, 20e-6, 100e-6, 200e-6),
-        electron_temperature_eV=(1.0, 3.0, 3.0, 0.8),
-        electron_density_m3=(1e16, 2e18, 2e18, 1e16),
-        neutral_argon_density_m3=1.0e20,
-        line_of_sight_m=0.05,
-    )
-    y0 = np.array([1.0e20, 0.0], dtype=np.float64)
-    sol = solve_transient_cr(
-        _TwoStateRateProvider(),
-        drive,
-        initial_populations_m3=y0,
-        eval_times_s=np.linspace(0.0, 200e-6, 41),
-        method="Radau",
-    )
-
+def _two_state_iccd_setup() -> tuple[AtomicSnapshot, VirtualInstrumentConfig]:
     snap = AtomicSnapshot(
         schema_version="1.0.0",
         snapshot_id="synth-2state-v1",
@@ -611,6 +605,63 @@ def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
         read_noise_std_counts=TrackedParameter(value=3.0, unit="counts", source="user_defined"),
         full_well_counts=TrackedParameter(value=1e6, unit="counts", source="user_defined"),
         adc_bits=16,
+    )
+    return snap, iccd_cfg
+
+
+@pytest.mark.parametrize("method", ["Radau", "BDF"])
+def test_iccd_resolves_fast_relaxation_under_a_constant_drive(method: str) -> None:
+    class FastRelaxation:
+        state_ids = ("g", "u")
+
+        def rate_matrix_s(self, electron_temperature_eV: float, electron_density_m3: float):
+            return np.array([[-1.0, 1e8], [1.0, -1e8]], dtype=np.float64)
+
+    snap, iccd = _two_state_iccd_setup()
+    gate_s = 1e-3
+    total = 1e20
+    decay_rate = 1e8 + 1.0
+    steady_upper = total / decay_rate
+    initial_upper = 1e18
+    drive = TransientPlasmaDrive(
+        time_s=(0.0, gate_s), electron_temperature_eV=(1.0, 1.0),
+        electron_density_m3=(1e16, 1e16), neutral_argon_density_m3=total, line_of_sight_m=0.05,
+    )
+    cfg = iccd.model_copy(update={
+        "gate_delay_s": TrackedParameter(value=0.0, unit="s", source="user_defined"),
+        "gate_width_s": TrackedParameter(value=gate_s, unit="s", source="user_defined"),
+        "dark_rate_counts_s": TrackedParameter(value=0.0, unit="counts/s", source="ideal"),
+    })
+    signals = []
+    for upper in (initial_upper, steady_upper):
+        solution = solve_transient_cr(
+            FastRelaxation(), drive, initial_populations_m3=(total - upper, upper),
+            eval_times_s=(0.0, gate_s), method=method,
+        )
+        obs = observe_transient_solution_with_virtual_instrument(
+            solution, snap, line_of_sight_m=drive.line_of_sight_m, config=cfg,
+        )
+        signals.append(float(np.sum(obs.expected_observation)))
+        if upper == initial_upper:
+            assert obs.temporal_quadrature_panel_count is not None
+            assert obs.temporal_quadrature_panel_count > 2
+    transient_area = (initial_upper - steady_upper) * -math.expm1(-decay_rate * gate_s) / decay_rate
+    expected_ratio = 1.0 + transient_area / (steady_upper * gate_s)
+    assert signals[0] / signals[1] == pytest.approx(expected_ratio, rel=1e-6)
+
+
+def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
+    snap, iccd_cfg = _two_state_iccd_setup()
+    drive = TransientPlasmaDrive(
+        time_s=(0.0, 20e-6, 100e-6, 200e-6),
+        electron_temperature_eV=(1.0, 3.0, 3.0, 0.8),
+        electron_density_m3=(1e16, 2e18, 2e18, 1e16),
+        neutral_argon_density_m3=1.0e20,
+        line_of_sight_m=0.05,
+    )
+    sol = solve_transient_cr(
+        _TwoStateRateProvider(), drive, initial_populations_m3=(1.0e20, 0.0),
+        eval_times_s=np.linspace(0.0, 200e-6, 41), method="Radau",
     )
 
     # Steady-state spectrum MUST reject transient-only ICCD config

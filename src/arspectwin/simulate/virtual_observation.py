@@ -520,10 +520,12 @@ def observe_steady_spectrum_with_virtual_instrument(
     axis_m = np.linspace(config.band_min_nm, config.band_max_nm, config.n_channels) * 1e-9
     offset_m = (config.wavelength_offset_nm.value or 0.0) * 1e-9
     query_m = axis_m + offset_m
-    if query_m[0] < wl_m[0] - 1e-12 or query_m[-1] > wl_m[-1] + 1e-12:
-        raise ValueError(
-            "observation setpoints (including wavelength offset) exceed source wavelength domain"
-        )
+    source_domain_m = (float(wl_m[0]), float(wl_m[-1]))
+    _require_domain(
+        "source wavelength domain", source_domain_m, (float(query_m[0]), float(query_m[-1])),
+    )
+    if not scanning:
+        query_m = np.clip(query_m, *source_domain_m)
     curve = config.relative_response or config.quantum_efficiency
     if scanning:
         curve = config.quantum_efficiency or config.relative_response
@@ -711,12 +713,16 @@ def observe_transient_solution_with_virtual_instrument(
         )
     gl_nodes, gl_weights = np.polynomial.legendre.leggauss(5)
     quadrature_rtol = 1e-5
+    split_times = np.asarray(solution.drive_knots_s, dtype=np.float64)
+    if solution.ode_step_times_s is not None:
+        # Resolve population relaxation inside constant drives using the dense-output segments.
+        split_times = np.union1d(split_times, solution.ode_step_times_s)
     integrated_pop, _, panel_count, rel_error = integrate_transient_gate(
         solution.evaluate_at,
-        t_a=t_start, t_b=t_end, drive_knots=np.asarray(solution.drive_knots_s, dtype=np.float64),
+        t_a=t_start, t_b=t_end, drive_knots=split_times,
         gl_fracs=0.5 * (gl_nodes + 1.0), gl_norm_weights=0.5 * gl_weights,
         output_size=len(solution.state_ids), baseline=0.0,
-        adaptive=True, max_panels=256, rtol=quadrature_rtol,
+        adaptive=True, max_panels=1024, rtol=quadrature_rtol,
     )
     if rel_error > quadrature_rtol:
         raise ValueError(f"ICCD gate population quadrature did not converge ({rel_error:.3g})")
