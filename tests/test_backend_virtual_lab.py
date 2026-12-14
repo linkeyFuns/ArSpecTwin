@@ -4,11 +4,134 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
 from backend.virtual_lab import VirtualLabService
+
+
+@pytest.mark.parametrize("triplet", [False, True])
+def test_prescribed_ar_n2_components_and_instrument_reuse(
+    triplet: bool, tmp_path: Path, monkeypatch,
+) -> None:
+    svc = VirtualLabService(Path(__file__).resolve().parents[1], tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", svc)
+    client = TestClient(app)
+    url = "/api/scene-lab/virtual"
+    physics = {
+        "species_mode": "ar_n2", "source_min_nm": 352.0, "source_max_nm": 365.0,
+        "ar_n2": {"n2_use_triplet_reference": triplet},
+    }
+    synthesized = client.post(f"{url}/synthesize", json=physics)
+    assert synthesized.status_code == 200, synthesized.text
+    source = synthesized.json()
+    parts = source["spectrum"]["species_W_m2_sr_nm"]
+    assert max(parts["Ar I"]) > 0.0 and max(parts["N₂ SPS"]) > 0.0
+    np.testing.assert_allclose(
+        source["spectrum"]["emergent_W_m2_sr_nm"],
+        np.asarray(parts["Ar I"]) + parts["N₂ SPS"], rtol=5e-16, atol=0.0,
+    )
+    assert set(source["source_sha256_by_role"]) == {"ar_i_snapshot", "n2_sps_catalog"}
+    assert "ar_metastable_to_n2_c3piu_excitation_transfer" in source["missing_physics"]
+    presets = client.get(f"{url}/presets").json()["builtin_presets"]
+    for preset_id in ("array-standard-v08", "scanning-sr430-parametric-v08"):
+        preset = next(p for p in presets if p["config_id"] == preset_id)
+        observed = client.post(f"{url}/observe", json={
+            "physics_cache_id": source["physics_cache_id"], "require_cached": True,
+            "physics": physics,
+            "instrument": {**preset, "band_min_nm": 354.0, "band_max_nm": 363.0},
+        })
+        assert observed.status_code == 200, observed.text
+        data = observed.json()
+        assert data["kinetics_recomputed"] is False
+        assert data["spectrum_sha256"] == source["spectrum_sha256"]
+        assert bool(data["applicability_notes"]) is not triplet
+
+
+_TRANSIENT_PHYSICS = {
+    "species_mode": "transient_ar_i", "source_min_nm": 744.0, "source_max_nm": 756.0,
+    "transient": {"drive": {
+        "time_s": [0.0, 10e-6, 18e-6, 35e-6, 80e-6],
+        "electron_temperature_eV": [1.0, 1.0, 3.8, 1.0, 1.0],
+        "electron_density_m3": [1e14, 1e14, 5e17, 5e14, 1e14],
+        "neutral_argon_density_m3": 1e21, "line_of_sight_m": 0.05,
+    }},
+}
+
+
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
+def test_transient_source_reuse_preserves_native_detector_axes(tmp_path: Path, monkeypatch) -> None:
+    svc = VirtualLabService(Path(__file__).resolve().parents[1], tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", svc)
+    client = TestClient(app)
+    url = "/api/scene-lab/virtual"
+    presets = client.get(f"{url}/presets").json()
+    if not presets["m2_available"]:
+        pytest.skip("local M2 source tables unavailable")
+    synthesized = client.post(f"{url}/synthesize", json=_TRANSIENT_PHYSICS)
+    assert synthesized.status_code == 200, synthesized.text
+    source = synthesized.json()
+    trajectory = source["transient_source"]
+    assert trajectory["spectrum_time_s"] == 18e-6
+    assert len(trajectory["population_by_state_m3"]) == 15
+    assert len(trajectory["time_s"]) == 121
+    np.testing.assert_allclose(sum(map(np.asarray, trajectory["population_by_state_m3"].values())),
+                               1e21, rtol=1e-7)
+    assert source["source_sha256_by_role"]
+    assert max(source["spectrum"]["emergent_W_m2_sr_nm"]) > 0.0
+
+    cache_request = {
+        "physics_cache_id": source["physics_cache_id"], "require_cached": True,
+        "physics": _TRANSIENT_PHYSICS, "random_seed": 42,
+    }
+    configs = {p["config_id"]: p for p in presets["builtin_presets"]}
+
+    def observe(config: dict) -> dict:
+        response = client.post(f"{url}/observe", json={**cache_request, "instrument": config})
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["kinetics_recomputed"] is False
+        assert data["transient_source"]["trajectory_sha256"] == trajectory["trajectory_sha256"]
+        assert data["spectrum_sha256"] == source["spectrum_sha256"]
+        return data
+
+    iccd = observe(configs["iccd-gated-v08"])
+    assert iccd["time_resolved_counts"] is None
+    assert iccd["gate_mean_spectrum"]["convolved_W_m2_sr_nm"]
+    assert max(iccd["expected_observation"]) > 0.0
+    pmt = observe(configs["pmt-mcs-transient-v08"])
+    assert pmt["gate_mean_spectrum"] is None
+    native = pmt["time_resolved_counts"]
+    assert len(native["time_bin_edges_s"]) == 9
+    assert np.asarray(native["expected_counts_by_wavelength_and_bin"]).shape == (17, 8)
+    assert np.asarray(native["bin_live_time_s"]).shape == (17, 8)
+    assert np.asarray(native["peak_instantaneous_rate_counts_s"]).shape == (17, 8)
+    np.testing.assert_allclose(
+        pmt["expected_observation"],
+        np.sum(native["expected_counts_by_wavelength_and_bin"], axis=1),
+    )
+    np.testing.assert_array_equal(
+        pmt["sampled_observation"], np.sum(native["sampled_counts_by_wavelength_and_bin"], axis=1),
+    )
+    np.testing.assert_allclose(
+        native["time_bin_centers_s"], 8e-6 + (np.arange(8) + 0.5) * 6e-6,
+    )
+
+    ideal = client.post(f"{url}/observe", json={**cache_request, "instrument_enabled": False})
+    assert ideal.status_code == 200, ideal.text
+    assert ideal.json()["time_resolved_counts"] is None
+    bad_kind = client.post(f"{url}/observe", json={
+        **cache_request, "instrument": configs["array-standard-v08"],
+    })
+    assert bad_kind.status_code == 422
+    stale = client.post(f"{url}/observe", json={**cache_request, "physics": {
+        **_TRANSIENT_PHYSICS, "transient": {**_TRANSIENT_PHYSICS["transient"], "method": "BDF"},
+    }})
+    assert stale.status_code == 422
+    assert "物理输入与缓存不一致" in stale.json()["detail"]
 
 
 @pytest.mark.local_reports

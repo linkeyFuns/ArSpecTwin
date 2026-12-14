@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import json
 import re
 import uuid
 from collections import OrderedDict
@@ -27,6 +28,7 @@ from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
+from arspectwin.instrument.acquisition import ScanAcquisitionBlockedError
 from arspectwin.instrument.virtual_twin import (
     DerivedGratingOptics,
     GratingOpticsSpec,
@@ -35,6 +37,7 @@ from arspectwin.instrument.virtual_twin import (
     builtin_virtual_instrument_presets,
     derive_grating_spectrometer_parameters,
 )
+from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
@@ -42,8 +45,12 @@ from arspectwin.simulate.broadband_forward import (
     calculate_vacuum_plasma_source,
 )
 from arspectwin.simulate.line_catalog import load_nist_line_source
+from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
 from arspectwin.simulate.virtual_observation import (
+    VirtualObservationResult,
+    _require_domain,
     observe_steady_spectrum_with_virtual_instrument,
+    observe_transient_solution_with_virtual_instrument,
 )
 from arspectwin.spectra.contract_v2 import (
     SpectralGridDeclaration,
@@ -51,6 +58,7 @@ from arspectwin.spectra.contract_v2 import (
     spectrum_v2,
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
+from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_reference import (
     TripletReferenceSpectrum,
     synthesize_n2_sps_triplet_reference,
@@ -60,7 +68,7 @@ from arspectwin.spectra.molecular_n2_sps import (
     load_n2_sps_catalog,
     synthesize_n2_sps_spectrum,
 )
-from arspectwin.spectra.photon_energy import PhotonEnergyConvention
+from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
 from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -78,6 +86,11 @@ from backend.m2_simulator import (
     M2SimulatorService,
 )
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path, sanitize_paths
+from backend.transient_molecular_workbench import (
+    ArN2SourceConditions,
+    TransientArSource,
+    TransientMolecularWorkbenchService,
+)
 
 _NM = 1e-9
 _SAFE_CONFIG_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
@@ -90,7 +103,9 @@ _SOURCE_MANIFESTS = {
     "Ar I": "ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
     "Ar II": "ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
 }
-VirtualPhysicsMode = Literal["ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet", "m2_cr", "m2_eedf"]
+VirtualPhysicsMode = Literal[
+    "ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet", "m2_cr", "m2_eedf", "ar_n2", "transient_ar_i",
+]
 
 
 def _reject_bool_num(value: Any) -> Any:
@@ -122,6 +137,35 @@ class _CachedPhysicsEntry:
     scientific_scope: str
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] | None = None
+    species_spectra: dict[str, SpectrumV2] | None = None
+    missing_physics: tuple[str, ...] = ()
+    transient_source: TransientArSource | None = None
+    transient_preview: VirtualTransientSourcePreview | None = None
+
+
+class VirtualTransientDrive(TransientPlasmaDrive):
+    """Bound the workload for the tabulated transient model at the public workbench entry."""
+
+    time_s: tuple[_NO_BOOL_FLOAT, ...] = Field(min_length=2, max_length=64)
+    electron_temperature_eV: tuple[_NO_BOOL_FLOAT, ...] = Field(min_length=2, max_length=64)
+    electron_density_m3: tuple[_NO_BOOL_FLOAT, ...] = Field(min_length=2, max_length=64)
+    neutral_argon_density_m3: _NO_BOOL_FLOAT = Field(ge=1e18, le=1e23)
+    line_of_sight_m: _NO_BOOL_FLOAT = Field(gt=0.0, le=5.0)
+
+    @model_validator(mode="after")
+    def _validate_workbench_bounds(self) -> VirtualTransientDrive:
+        if self.t_end_s - self.t_start_s > 2e-3:
+            raise ValueError("transient drive duration exceeds the 2 ms workbench budget")
+        if min(self.electron_temperature_eV) < 1.0 or max(self.electron_temperature_eV) > 5.0:
+            raise ValueError("transient electron temperatures must lie within the 1–5 eV rate grid")
+        if max(self.electron_density_m3) > 1e19:
+            raise ValueError("transient electron density exceeds the workbench bound of 1e19 m^-3")
+        return self
+
+
+class VirtualTransientConditions(StrictModel):
+    drive: VirtualTransientDrive
+    method: StiffMethod = "Radau"
 
 
 class VirtualPhysicsRequest(StrictModel):
@@ -145,6 +189,9 @@ class VirtualPhysicsRequest(StrictModel):
     n2_gaussian_sigma_nm: _NO_BOOL_FLOAT = Field(default=0.012, ge=0.002, le=0.5)
     maxwellian: M2MaxwellianSourceConditions | None = None
     eedf: M2EEDFCRRequest | None = None
+    ar_n2: ArN2SourceConditions | None = None
+    transient: VirtualTransientConditions | None = None
+    ar_n2_gaussian_sigma_nm: _NO_BOOL_FLOAT = Field(default=0.012, ge=0.002, le=0.5)
     m2_gaussian_sigma_pm: _NO_BOOL_FLOAT = Field(default=20.0, gt=0.0, le=1e5)
     m2_lorentz_hwhm_pm: _NO_BOOL_FLOAT = Field(default=0.0, ge=0.0, le=1e5)
 
@@ -156,6 +203,10 @@ class VirtualPhysicsRequest(StrictModel):
             raise ValueError("maxwellian conditions must be supplied only for m2_cr")
         if (self.species_mode == "m2_eedf") != (self.eedf is not None):
             raise ValueError("eedf conditions must be supplied only for m2_eedf")
+        if (self.species_mode == "ar_n2") != (self.ar_n2 is not None):
+            raise ValueError("ar_n2 conditions must be supplied only for ar_n2")
+        if (self.species_mode == "transient_ar_i") != (self.transient is not None):
+            raise ValueError("transient conditions must be supplied only for transient_ar_i")
         return self
 
 
@@ -165,6 +216,29 @@ class VirtualSpectrumCurves(StrictModel):
     emergent_W_m2_sr_nm: list[float]
     convolved_W_m2_sr_nm: list[float] | None = None
     full_point_count: int
+    species_W_m2_sr_nm: dict[str, list[float]] = Field(default_factory=dict)
+
+
+class VirtualTransientSourcePreview(StrictModel):
+    trajectory_sha256: str
+    method: StiffMethod
+    spectrum_time_s: float
+    time_s: list[float]
+    electron_temperature_eV: list[float]
+    electron_density_m3: list[float]
+    population_by_state_m3: dict[str, list[float]]
+    state_labels: dict[str, str]
+
+
+class VirtualTimeResolvedCounts(StrictModel):
+    time_bin_edges_s: list[float]
+    time_bin_centers_s: list[float]
+    bin_live_time_s: list[list[float]]
+    expected_counts_by_wavelength_and_bin: list[list[float]]
+    sampled_counts_by_wavelength_and_bin: list[list[int]] | None
+    peak_instantaneous_rate_counts_s: list[list[float]]
+    trigger_delay_s: float
+    trigger_jitter_std_s: float
 
 
 class VirtualSynthesizeResponse(StrictModel):
@@ -176,6 +250,8 @@ class VirtualSynthesizeResponse(StrictModel):
     scientific_scope: str
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
+    missing_physics: tuple[str, ...] = ()
+    transient_source: VirtualTransientSourcePreview | None = None
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
@@ -223,6 +299,10 @@ class VirtualObserveResponse(StrictModel):
     scientific_scope: str
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
+    missing_physics: tuple[str, ...] = ()
+    transient_source: VirtualTransientSourcePreview | None = None
+    time_resolved_counts: VirtualTimeResolvedCounts | None = None
+    gate_mean_spectrum: VirtualSpectrumCurves | None = None
     applicability_notes: tuple[str, ...] = ()
     parameter_roles: dict[str, Literal["operator", "identity_only", "inactive"]] = Field(
         default_factory=dict
@@ -291,13 +371,44 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
     return "sha256:" + h.hexdigest()
 
 
+def _spectrum_curves(
+    wavelength_m: NDArray[np.float64], intrinsic: NDArray[np.float64],
+    emergent: NDArray[np.float64], *, convolved: NDArray[np.float64] | None = None,
+    species: dict[str, SpectrumV2] | None = None,
+) -> VirtualSpectrumCurves:
+    components = {name: spec.spectral_density for name, spec in (species or {}).items()}
+    arrays = [intrinsic, emergent, *components.values()]
+    if convolved is not None:
+        arrays.append(convolved)
+    idx = _preview_indices(int(wavelength_m.size), *arrays)
+    return VirtualSpectrumCurves(
+        wavelength_nm=(wavelength_m[idx] / _NM).tolist(),
+        intrinsic_W_m2_sr_nm=(intrinsic[idx] * _NM).tolist(),
+        emergent_W_m2_sr_nm=(emergent[idx] * _NM).tolist(),
+        convolved_W_m2_sr_nm=(None if convolved is None else (convolved[idx] * _NM).tolist()),
+        full_point_count=int(wavelength_m.size),
+        species_W_m2_sr_nm={
+            name: (values[idx] * _NM).tolist() for name, values in components.items()
+        },
+    )
+
+
+def _bounded_n2_grid(
+    request: VirtualPhysicsRequest, *, sigma_nm: float | None = None,
+) -> NDArray[np.float64]:
+    spacing_nm = min(request.source_sampling_fwhm_nm / 6.0, 0.005)
+    if sigma_nm is not None:
+        spacing_nm = min(spacing_nm, sigma_nm / 3.0)
+    size = max(int(np.ceil((request.source_max_nm - request.source_min_nm) / spacing_nm)) + 1, 200)
+    if size > 80_000:
+        raise SimulatorInvalidRequestError("N₂ 源谱采样点数超过工作台预算（> 80000）")
+    return np.linspace(request.source_min_nm * _NM, request.source_max_nm * _NM, size)
+
+
 def _n2_applicability(
-    model: VirtualPhysicsMode,
     config: VirtualInstrumentConfig,
     capability: InstrumentCapabilityLevel,
 ) -> tuple[str, ...]:
-    if model != "n2_sps":
-        return ()
     omitted = "Hund case (b) 省略三重态精细结构。"
     if capability == "ideal_physical_only":
         return (omitted + "可用三重态参考谱对照理想源谱。",)
@@ -311,7 +422,7 @@ def _n2_applicability(
         return (omitted + "最小仪器 FWHM 小于 0.25 nm，建议用三重态参考谱核对混线及转动温度。",)
     if config.ilsf_lorentz_fraction.value != 0.0 or start != end:
         return (omitted + "0.25 nm 的既有证据限于固定 Gaussian 线型。",)
-    return (omitted + "当前固定 Gaussian FWHM 落在已对照的分辨率范围，适用性仍取决于工况。",)
+    return (omitted + "既有固定 Gaussian 对照限于 650 K 的 (0,0) 带及 0.25、0.50 nm。",)
 
 
 class VirtualLabService:
@@ -333,6 +444,9 @@ class VirtualLabService:
             stepwise_manifest=source_root / DEFAULT_STEPWISE_MANIFEST.relative_to(PROJECT_ROOT),
             mixing_manifest=source_root / DEFAULT_MIXING_MANIFEST.relative_to(PROJECT_ROOT),
             puech_manifest=source_root / PUECH_MANIFEST.relative_to(PROJECT_ROOT),
+        )
+        self._molecular = TransientMolecularWorkbenchService(
+            source_root / _N2_CATALOG_REL, plasma_database=self._m2,
         )
 
     def _manifest_path(self, species: str) -> Path:
@@ -410,6 +524,31 @@ class VirtualLabService:
         )
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
+        if req.species_mode == "ar_n2":
+            assert req.ar_n2 is not None
+            mixed = self._molecular.synthesize_ar_n2_source(
+                req.ar_n2,
+                grid_m=_bounded_n2_grid(req, sigma_nm=min(
+                    req.ar_n2_gaussian_sigma_nm, req.n2_gaussian_sigma_nm,
+                )),
+                medium=WavelengthMedium.VACUUM, line_of_sight_m=req.line_of_sight_m,
+                ar_sigma_m=req.ar_n2_gaussian_sigma_nm * _NM,
+                n2_sigma_m=req.n2_gaussian_sigma_nm * _NM,
+            )
+            return _CachedPhysicsEntry(
+                cache_id=uuid.uuid4().hex[:12], request=req, species_mode=req.species_mode,
+                intrinsic=mixed.combined_spectrum_v2, emergent=mixed.combined_spectrum_v2,
+                spectrum_sha256=_sha256_spectrum(mixed.combined_spectrum_v2), line_counts={},
+                scientific_scope="光学薄 Ar I 与 N₂ SPS 独立布居叠加。Ar I 为两条合成示例线。",
+                review_status="simulation_assumption_only",
+                source_sha256_by_role=mixed.species_provenance,
+                species_spectra={
+                    "Ar I": mixed.ar_i_spectrum_v2, "N₂ SPS": mixed.n2_sps_spectrum_v2,
+                },
+                missing_physics=mixed.missing_physics,
+            )
+        if req.species_mode == "transient_ar_i":
+            return self._synthesize_transient_entry(req)
         if req.species_mode in ("m2_cr", "m2_eedf"):
             conditions = req.maxwellian if req.species_mode == "m2_cr" else req.eedf
             assert conditions is not None
@@ -441,13 +580,10 @@ class VirtualLabService:
                     "缺少 N2 SPS 常数配置 configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
                 )
             catalog, catalog_sha = load_n2_sps_catalog(n2_path)
-            step_nm = min(req.source_sampling_fwhm_nm / 6.0, 0.005)
-            if req.species_mode == "n2_triplet":
-                step_nm = min(step_nm, req.n2_gaussian_sigma_nm / 3.0)
-            n_pts = max(int(np.ceil((req.source_max_nm - req.source_min_nm) / step_nm)) + 1, 200)
-            if n_pts > 80_000:
-                raise SimulatorInvalidRequestError("N2 源谱采样点数超过工作台预算（> 80000）")
-            grid_m = np.linspace(req.source_min_nm * _NM, req.source_max_nm * _NM, n_pts)
+            grid_m = _bounded_n2_grid(
+                req,
+                sigma_nm=req.n2_gaussian_sigma_nm if req.species_mode == "n2_triplet" else None,
+            )
             res: MolecularBandSpectrum | TripletReferenceSpectrum
             if req.species_mode == "n2_triplet":
                 try:
@@ -569,6 +705,83 @@ class VirtualLabService:
             ),
         )
 
+    def _synthesize_transient_entry(self, request: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
+        conditions = request.transient
+        assert conditions is not None
+        drive = conditions.drive
+        sigma_m = request.m2_gaussian_sigma_pm * 1e-12
+        lorentz_m = request.m2_lorentz_hwhm_pm * 1e-12
+        try:
+            transient = self._molecular.solve_transient_source(drive, method=conditions.method)
+            solution = transient.solution
+            snapshot_s = drive.time_s[int(np.argmax(drive.electron_density_m3))]
+            grid = _build_m2_adaptive_source_grid(
+                transient.atomic, wavelength_medium=WavelengthMedium.VACUUM,
+                lower_m=request.source_min_nm * _NM, upper_m=request.source_max_nm * _NM,
+                sampling_fwhm_m=request.source_sampling_fwhm_nm * _NM,
+                gaussian_sigma_m=sigma_m, lorentz_hwhm_m=lorentz_m, source_grid_points=1001,
+            )
+            populations = dict(zip(
+                solution.state_ids, solution.evaluate_at(snapshot_s).tolist(), strict=True,
+            ))
+            transitions = tuple(
+                tr for tr in transient.atomic.transitions if tr.upper_level_id in populations
+            )
+            native = atomic_cr_spectrum(
+                transient.atomic, transitions, grid, population_by_level_m3=populations,
+                line_of_sight_m=solution.line_of_sight_m,
+                gaussian_sigma_m=sigma_m, lorentz_hwhm_m=lorentz_m,
+                photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+                wavelength_medium=WavelengthMedium.VACUUM,
+            )
+            spectrum = spectrum_v2(
+                _RawV2(native.wavelength_m, native.spectral_density_W_m2_sr_m,
+                       native.wavelength_medium, native.photon_energy_convention),
+                grid=SpectralGridDeclaration(
+                    wavelength_medium=WavelengthMedium.VACUUM,
+                    photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+                    spectral_density_unit=SpectralDensityUnit.PER_METRE,
+                ),
+            )
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
+
+        bindings = {f"{b.role}:{b.path}": b.sha256 for b in transient.source_bindings}
+        trajectory_sha = hashlib.sha256(json.dumps({
+            "model": "ar_i_15_state_transient_maxwellian",
+            "conditions": conditions.model_dump(mode="json"), "sources": bindings,
+            "state_ids": solution.state_ids,
+        }, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+        for array in (solution.time_s, solution.populations_m3):
+            trajectory_sha.update(np.ascontiguousarray(array, dtype="<f8").tobytes())
+        times = solution.time_s
+        return _CachedPhysicsEntry(
+            cache_id=uuid.uuid4().hex[:12], request=request, species_mode=request.species_mode,
+            intrinsic=spectrum, emergent=spectrum, spectrum_sha256=_sha256_spectrum(spectrum),
+            line_counts={"Ar I CR": len(transitions)},
+            scientific_scope="15 态 Maxwellian 瞬态 CR，给定驱动和基态初值，真空光学薄源谱。",
+            review_status="simulation_assumption_only", source_sha256_by_role=bindings,
+            missing_physics=solution.missing_physics, transient_source=transient,
+            transient_preview=VirtualTransientSourcePreview(
+                trajectory_sha256=f"sha256:{trajectory_sha.hexdigest()}", method=solution.method,
+                spectrum_time_s=snapshot_s, time_s=times.tolist(),
+                electron_temperature_eV=np.interp(
+                    times, drive.time_s, drive.electron_temperature_eV,
+                ).tolist(),
+                electron_density_m3=np.interp(
+                    times, drive.time_s, drive.electron_density_m3,
+                ).tolist(),
+                population_by_state_m3={
+                    name: solution.populations_m3[:, column].tolist()
+                    for column, name in enumerate(solution.state_ids)
+                },
+                state_labels={
+                    "ar-i-ground": "Ar I 基态",
+                    **{level.level_id: level.display_name for level in transient.atomic.levels},
+                },
+            ),
+        )
+
     def _put_cache(self, entry: _CachedPhysicsEntry) -> None:
         with self._lock:
             self._cache[entry.cache_id] = entry
@@ -588,10 +801,6 @@ class VirtualLabService:
     def synthesize(self, req: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
         entry = self._synthesize_entry(req)
         self._put_cache(entry)
-        wl = entry.emergent.wavelength_m
-        intr = entry.intrinsic.spectral_density
-        emer = entry.emergent.spectral_density
-        idx = _preview_indices(int(wl.size), intr, emer)
         return VirtualSynthesizeResponse(
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
@@ -600,12 +809,10 @@ class VirtualLabService:
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
-            spectrum=VirtualSpectrumCurves(
-                wavelength_nm=(wl[idx] / _NM).tolist(),
-                intrinsic_W_m2_sr_nm=(intr[idx] * _NM).tolist(),
-                emergent_W_m2_sr_nm=(emer[idx] * _NM).tolist(),
-                convolved_W_m2_sr_nm=None,
-                full_point_count=int(wl.size),
+            missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
+            spectrum=_spectrum_curves(
+                entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
+                entry.emergent.spectral_density, species=entry.species_spectra,
             ),
         )
 
@@ -647,29 +854,59 @@ class VirtualLabService:
             enabled = cfg.kind != "ideal_spectrum"
 
         try:
-            obs = observe_steady_spectrum_with_virtual_instrument(
-                entry.emergent, cfg, random_seed=req.random_seed
-            )
-        except ValueError as err:
+            if entry.transient_source is not None and enabled:
+                obs = self._observe_transient(entry, cfg, random_seed=req.random_seed)
+            else:
+                obs = observe_steady_spectrum_with_virtual_instrument(
+                    entry.emergent, cfg, random_seed=req.random_seed
+                )
+        except (ValueError, ScanAcquisitionBlockedError) as err:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
-        intr = entry.intrinsic.spectral_density
-        emer = entry.emergent.spectral_density
-        conv = obs.convolved_spectral_density
-        arrs = (intr, emer, conv) if conv is not None else (intr, emer)
-        idx = _preview_indices(int(wl_src.size), *arrs)
-
-        # Downsample ideal observation axis if larger than 2048 points
         obs_ax = obs.observation_axis_m
         obs_exp = obs.expected_observation
         obs_smp = obs.sampled_observation
-        if obs_ax.size > 2048:
+        unit = obs.observation_unit
+        time_resolved = None
+        gate_mean = None
+        convolved = obs.convolved_spectral_density
+        if (scan := obs.native_transient_sr430) is not None:
+            obs_exp = scan.expected_total_counts
+            obs_smp = None if obs_smp is None else obs_smp.sum(axis=1)
+            unit = "counts (sum over native time bins per setpoint)"
+            time_resolved = VirtualTimeResolvedCounts(
+                time_bin_edges_s=scan.time_bin_edges_s.tolist(),
+                time_bin_centers_s=(
+                    0.5 * (scan.time_bin_edges_s[:-1] + scan.time_bin_edges_s[1:])
+                ).tolist(),
+                bin_live_time_s=scan.bin_live_time_s.tolist(),
+                expected_counts_by_wavelength_and_bin=scan.expected_counts_per_bin.tolist(),
+                sampled_counts_by_wavelength_and_bin=(
+                    None if scan.sampled_counts_per_bin is None
+                    else scan.sampled_counts_per_bin.tolist()
+                ),
+                peak_instantaneous_rate_counts_s=scan.peak_instantaneous_rate_counts_s.tolist(),
+                trigger_delay_s=scan.trigger_delay_s,
+                trigger_jitter_std_s=scan.trigger_jitter_std_s,
+            )
+        elif obs.iccd_readout is not None:
+            gate_mean = _spectrum_curves(
+                obs.source_wavelength_m, obs.emergent_spectral_density,
+                obs.emergent_spectral_density, convolved=convolved,
+            )
+            convolved = None
+
+        # Preview only the dense ideal axis. Instrument channels and time bins are native data.
+        if not enabled and obs_ax.size > 2048:
             o_idx = _preview_indices(int(obs_ax.size), obs_exp)
             obs_ax = obs_ax[o_idx]
             obs_exp = obs_exp[o_idx]
             if obs_smp is not None:
                 obs_smp = obs_smp[o_idx]
 
+        hund_n2 = entry.species_mode == "n2_sps" or (
+            entry.request.ar_n2 is not None and not entry.request.ar_n2.n2_use_triplet_reference
+        )
         return VirtualObserveResponse(
             physics_cache_id=entry.cache_id,
             kinetics_recomputed=kinetics_recomputed,
@@ -690,19 +927,44 @@ class VirtualLabService:
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
-            applicability_notes=_n2_applicability(entry.species_mode, cfg, obs.output_capability),
+            missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
+            time_resolved_counts=time_resolved, gate_mean_spectrum=gate_mean,
+            applicability_notes=_n2_applicability(cfg, obs.output_capability) if hund_n2 else (),
             line_counts=entry.line_counts,
-            spectrum=VirtualSpectrumCurves(
-                wavelength_nm=(wl_src[idx] / _NM).tolist(),
-                intrinsic_W_m2_sr_nm=(intr[idx] * _NM).tolist(),
-                emergent_W_m2_sr_nm=(emer[idx] * _NM).tolist(),
-                convolved_W_m2_sr_nm=(None if conv is None else (conv[idx] * _NM).tolist()),
-                full_point_count=int(wl_src.size),
+            spectrum=_spectrum_curves(
+                wl_src, entry.intrinsic.spectral_density, entry.emergent.spectral_density,
+                convolved=convolved, species=entry.species_spectra,
             ),
             observation_axis_nm=(obs_ax / _NM).tolist(),
-            observation_unit=obs.observation_unit,
+            observation_unit=unit,
             expected_observation=obs_exp.tolist(),
             sampled_observation=(None if obs_smp is None else obs_smp.tolist()),
+        )
+
+    def _observe_transient(
+        self, entry: _CachedPhysicsEntry, config: VirtualInstrumentConfig, *,
+        random_seed: int | None,
+    ) -> VirtualObservationResult:
+        source = entry.transient_source
+        assert source is not None
+        if config.wavelength_medium != WavelengthMedium.VACUUM:
+            raise ValueError("瞬态工作台仪器与源谱必须使用相同的真空波长介质")
+        offset_nm = config.wavelength_offset_nm.value or 0.0
+        half_width_nm = (
+            (config.ilsf_fwhm_nm.value or 0.0) / 2
+            if config.kind == "pmt_mcs_time_resolved" else 0.0
+        )
+        _require_domain(
+            "transient source wavelength domain",
+            (entry.request.source_min_nm, entry.request.source_max_nm),
+            (config.band_min_nm + offset_nm - half_width_nm,
+             config.band_max_nm + offset_nm + half_width_nm),
+        )
+        return observe_transient_solution_with_virtual_instrument(
+            source.solution, source.atomic, line_of_sight_m=source.solution.line_of_sight_m,
+            config=config, intrinsic_gaussian_sigma_m=entry.request.m2_gaussian_sigma_pm * 1e-12,
+            intrinsic_lorentz_hwhm_m=entry.request.m2_lorentz_hwhm_pm * 1e-12,
+            random_seed=random_seed,
         )
 
     def derive_optics(self, optics: GratingOpticsSpec) -> DerivedGratingOptics:

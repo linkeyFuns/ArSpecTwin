@@ -10,12 +10,14 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from threading import RLock
 from typing import Literal
 
 import numpy as np
+from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from arspectwin.infer.unified_problem import (
@@ -32,6 +34,7 @@ from arspectwin.kinetics.transient_cr import (
     TRANSIENT_MISSING_PHYSICS,
     StiffMethod,
     TabulatedMaxwellianRateProvider,
+    TransientCRSolution,
     TransientPlasmaDrive,
     build_maxwellian_transient_provider,
     compare_transient_against_qss,
@@ -48,6 +51,7 @@ from arspectwin.schemas import (
 from arspectwin.simulate.multispecies_scene import (
     MULTI_SPECIES_MISSING_PHYSICS,
     ArN2MixedSceneInput,
+    ArN2MixedSceneResult,
     synthesize_ar_n2_mixed_scene,
 )
 from arspectwin.simulate.transient_sr430 import (
@@ -68,6 +72,7 @@ from backend.m1_simulator import (
     SimulatorUnavailableError,
     _sanitize_error,
 )
+from backend.m2_simulator import M2SimulatorService, M2SourceBindingSummary
 from backend.m2_simulator import service as m2_service
 from backend.runs import PROJECT_ROOT, display_path
 
@@ -137,17 +142,22 @@ class N2SPSResponse(BaseModel):
     experimental_validation: Literal[False] = False
 
 
-class ArN2MixedRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+class ArN2SourceConditions(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True, frozen=True)
 
     n2_rotational_temperature_K: float = Field(default=650.0, ge=150.0, le=3000.0)
     n2_upper_v0_column_density_m2: float = Field(default=1.5e14, ge=1.0e11, le=1.0e21)
     ar_blend_population_m3: float = Field(default=1.0e14, gt=0.0, le=1.0e22)
     ar_isolated_population_m3: float = Field(default=1.2e14, gt=0.0, le=1.0e22)
+    n2_use_triplet_reference: bool = False
+
+
+class ArN2MixedRequest(ArN2SourceConditions):
+    model_config = ConfigDict(strict=False, frozen=False)
+
     line_of_sight_m: float = Field(default=0.05, gt=0.0, le=5.0)
     ilsf_fwhm_nm: float = Field(default=0.15, ge=0.04, le=1.0)
     wavelength_medium: Literal["air", "vacuum"] = "air"
-    n2_use_triplet_reference: bool = False
 
 
 class BlendFeatureRow(BaseModel):
@@ -225,6 +235,14 @@ class TransientHiPIMSResponse(BaseModel):
     evidence_level: Literal["E3"] = "E3"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
+
+
+@dataclass(frozen=True)
+class TransientArSource:
+    atomic: AtomicSnapshot
+    provider: TabulatedMaxwellianRateProvider
+    solution: TransientCRSolution
+    source_bindings: tuple[M2SourceBindingSummary, ...]
 
 
 def _canonical_sha256(payload: object) -> str:
@@ -309,18 +327,26 @@ def _uv_ar_i_reference_snapshot() -> tuple[AtomicSnapshot, str]:
 class TransientMolecularWorkbenchService:
     """Thread-safe thin orchestrator for V07-D06 workbench endpoints."""
 
-    def __init__(self, n2_catalog_path: Path = DEFAULT_N2_CATALOG_PATH) -> None:
+    def __init__(
+        self, n2_catalog_path: Path = DEFAULT_N2_CATALOG_PATH, *,
+        plasma_database: M2SimulatorService | None = None,
+    ) -> None:
         self._n2_path = n2_catalog_path
+        self._plasma_database = plasma_database or m2_service
         self._lock = RLock()
         self._provider_cache: (
             tuple[tuple[tuple[str, str], ...], TabulatedMaxwellianRateProvider] | None
         ) = None
 
-    def _get_transient_provider(self) -> tuple[AtomicSnapshot, TabulatedMaxwellianRateProvider]:
-        inputs = m2_service._load_public_inputs()
+    def _get_transient_provider(self) -> tuple[
+        AtomicSnapshot, TabulatedMaxwellianRateProvider, tuple[M2SourceBindingSummary, ...],
+    ]:
+        inputs = self._plasma_database._load_public_inputs()
         with self._lock:
             if self._provider_cache is not None and self._provider_cache[0] == inputs.fingerprint:
-                return inputs.atomic_loaded.snapshot, self._provider_cache[1]
+                return (
+                    inputs.atomic_loaded.snapshot, self._provider_cache[1], inputs.source_bindings,
+                )
             provider = build_maxwellian_transient_provider(
                 atomic=inputs.atomic_loaded.snapshot,
                 resonance=inputs.resonance,
@@ -335,7 +361,32 @@ class TransientMolecularWorkbenchService:
                 onset_policy="zero_onset",
             )
             self._provider_cache = (inputs.fingerprint, provider)
-            return inputs.atomic_loaded.snapshot, provider
+            return inputs.atomic_loaded.snapshot, provider, inputs.source_bindings
+
+    def solve_transient_source(
+        self, drive: TransientPlasmaDrive, *, method: StiffMethod,
+    ) -> TransientArSource:
+        """Solve the shared ground-initialized 15-state model without an instrument."""
+        try:
+            atomic, provider, bindings = self._get_transient_provider()
+        except SimulatorUnavailableError:
+            raise
+        except Exception as error:
+            raise SimulatorUnavailableError(_sanitize_error(error)) from error
+        y0 = np.zeros(len(provider.state_ids), dtype=np.float64)
+        ground_idx = (
+            provider.state_ids.index("ar-i-ground") if "ar-i-ground" in provider.state_ids else 0
+        )
+        y0[ground_idx] = drive.neutral_argon_density_m3
+        return TransientArSource(
+            atomic, provider,
+            solve_transient_cr(
+                provider, drive, initial_populations_m3=y0,
+                eval_times_s=np.linspace(drive.t_start_s, drive.t_end_s, 121, dtype=np.float64),
+                method=method, rtol=1e-7, atol_rel=1e-15,
+            ),
+            bindings,
+        )
 
     def status(self) -> WorkbenchV07StatusResponse:
         n2_ok = False
@@ -347,7 +398,7 @@ class TransientMolecularWorkbenchService:
             except Exception:
                 n2_ok = False
 
-        m2_status = m2_service.status()
+        m2_status = self._plasma_database.status()
         m2_ok = bool(m2_status.available)
         m2_reason = None if m2_ok else (m2_status.message or "M2 public data unavailable")
         return WorkbenchV07StatusResponse(
@@ -610,40 +661,61 @@ class TransientMolecularWorkbenchService:
         except ValueError as error:
             raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
 
-    def run_ar_n2_mixed(self, request: ArN2MixedRequest) -> ArN2MixedResponse:
+    def synthesize_ar_n2_source(
+        self, conditions: ArN2SourceConditions, *,
+        grid_m: NDArray[np.float64],
+        medium: Literal[WavelengthMedium.AIR, WavelengthMedium.VACUUM],
+        line_of_sight_m: float,
+        ar_sigma_m: float,
+        n2_sigma_m: float,
+        band_ids: tuple[str, ...] | None = None,
+    ) -> ArN2MixedSceneResult:
+        """Synthesize the existing two synthetic Ar lines with the selected N₂ SPS bands."""
         if not self._n2_path.is_file():
             raise SimulatorUnavailableError("N2 SPS catalog file is missing")
         try:
             n2_cat, n2_sha = load_n2_sps_catalog(self._n2_path)
             ar_snap, ar_sha = _uv_ar_i_reference_snapshot()
-            medium = WavelengthMedium(request.wavelength_medium)
-            sigma_m = request.ilsf_fwhm_nm * 1e-9 * _FWHM_TO_SIGMA
-            wl_m = np.linspace(353.5e-9, 362.0e-9, 851, dtype=np.float64)
-            res = synthesize_ar_n2_mixed_scene(
+            return synthesize_ar_n2_mixed_scene(
                 ArN2MixedSceneInput(
                     ar_snapshot=ar_snap,
                     ar_snapshot_sha256=ar_sha,
                     ar_populations_m3={
-                        "ar-i-5p-blend": request.ar_blend_population_m3,
-                        "ar-i-5p-isolated": request.ar_isolated_population_m3,
+                        "ar-i-5p-blend": conditions.ar_blend_population_m3,
+                        "ar-i-5p-isolated": conditions.ar_isolated_population_m3,
                     },
-                    line_of_sight_m=request.line_of_sight_m,
+                    line_of_sight_m=line_of_sight_m,
                     n2_catalog=n2_cat,
                     n2_catalog_sha256=n2_sha,
-                    n2_rotational_temperature_K=request.n2_rotational_temperature_K,
-                    n2_upper_v0_column_density_m2=request.n2_upper_v0_column_density_m2,
-                    wavelength_m=wl_m,
+                    n2_rotational_temperature_K=conditions.n2_rotational_temperature_K,
+                    n2_upper_v0_column_density_m2=conditions.n2_upper_v0_column_density_m2,
+                    wavelength_m=grid_m,
                     wavelength_medium=medium,
-                    ar_gaussian_sigma_m=sigma_m,
-                    n2_gaussian_sigma_m=sigma_m,
-                    n2_band_ids=("n2-sps-0-1",),
+                    ar_gaussian_sigma_m=ar_sigma_m,
+                    n2_gaussian_sigma_m=n2_sigma_m,
+                    n2_band_ids=band_ids,
                     n2_max_rotational_quantum=_max_rotational_quantum_for(
-                        request.n2_rotational_temperature_K
+                        conditions.n2_rotational_temperature_K
                     ),
-                    n2_use_triplet_reference=request.n2_use_triplet_reference,
+                    n2_use_triplet_reference=conditions.n2_use_triplet_reference,
                     blend_window_nm=0.25,
                 )
             )
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
+
+    def run_ar_n2_mixed(self, request: ArN2MixedRequest) -> ArN2MixedResponse:
+        medium = (
+            WavelengthMedium.VACUUM if request.wavelength_medium == "vacuum"
+            else WavelengthMedium.AIR
+        )
+        sigma_m = request.ilsf_fwhm_nm * 1e-9 * _FWHM_TO_SIGMA
+        wl_m = np.linspace(353.5e-9, 362.0e-9, 851, dtype=np.float64)
+        res = self.synthesize_ar_n2_source(
+            request, grid_m=wl_m, medium=medium, line_of_sight_m=request.line_of_sight_m,
+            ar_sigma_m=sigma_m, n2_sigma_m=sigma_m, band_ids=("n2-sps-0-1",),
+        )
+        try:
             return ArN2MixedResponse(
                 coupling_regime=res.coupling_regime,
                 n2_coupling_model=res.n2_coupling_model,
@@ -680,13 +752,6 @@ class TransientMolecularWorkbenchService:
                 "or use the M2 EEDF tab for steady-state non-Maxwellian evaluation"
             )
         try:
-            atomic, provider = self._get_transient_provider()
-        except SimulatorUnavailableError:
-            raise
-        except Exception as error:
-            raise SimulatorUnavailableError(_sanitize_error(error)) from error
-
-        try:
             pw_s = request.pulse_width_us * 1e-6
             gate_w_s = request.gate_width_us * 1e-6
             delay_s = request.trigger_delay_us * 1e-6
@@ -719,23 +784,9 @@ class TransientMolecularWorkbenchService:
                 neutral_argon_density_m3=request.neutral_argon_density_m3,
                 line_of_sight_m=0.05,
             )
-            y0 = np.zeros(len(provider.state_ids), dtype=np.float64)
-            ground_idx = (
-                provider.state_ids.index("ar-i-ground")
-                if "ar-i-ground" in provider.state_ids
-                else 0
-            )
-            y0[ground_idx] = request.neutral_argon_density_m3
-            t_eval = np.linspace(t_start, t_end, 121, dtype=np.float64)
-            sol = solve_transient_cr(
-                provider,
-                drive,
-                initial_populations_m3=y0,
-                eval_times_s=t_eval,
-                method=request.method,
-                rtol=1e-7,
-                atol_rel=1e-15,
-            )
+            source = self.solve_transient_source(drive, method=request.method)
+            atomic, provider, sol = source.atomic, source.provider, source.solution
+            t_eval = sol.time_s
             qss = compare_transient_against_qss(sol, provider, drive)
 
             # Select 5 diagnostic Ar I 4p->4s lines for the 2-D wavelength-time SR430 map.

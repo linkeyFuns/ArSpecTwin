@@ -3,6 +3,7 @@ interface Series {
   /** ``null`` means "no sample here" (e.g. a blocked or gap pixel): break the line, never interpolate. */
   data: Array<number | null>
   color: string
+  dash?: string
 }
 
 interface SpectrumChartProps {
@@ -11,6 +12,7 @@ interface SpectrumChartProps {
   xLabel?: string
   physicalXAxis?: boolean
   allowNegativeY?: boolean
+  showLegend?: boolean
 }
 
 export function SpectrumChart({
@@ -19,6 +21,7 @@ export function SpectrumChart({
   xLabel = '波长 / nm',
   physicalXAxis = false,
   allowNegativeY = false,
+  showLegend = false,
 }: SpectrumChartProps) {
   const width = 760
   const height = 360
@@ -61,6 +64,18 @@ export function SpectrumChart({
   }
 
   return (
+    <>
+    {showLegend && (
+      <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-800">
+        {series.map((s) => (
+          <li key={s.name} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="w-5 border-t-2"
+              style={{ borderColor: s.color, borderTopStyle: s.dash ? 'dashed' : 'solid' }} />
+            {s.name}
+          </li>
+        ))}
+      </ul>
+    )}
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full border border-slate-200 bg-white">
       <line x1={pad.l} y1={pad.t} x2={pad.l} y2={height - pad.b} stroke="#cbd5e1" />
       <line x1={pad.l} y1={height - pad.b} x2={width - pad.r} y2={height - pad.b} stroke="#cbd5e1" />
@@ -99,9 +114,11 @@ export function SpectrumChart({
             fill="none"
             stroke={s.color}
             strokeWidth="1.5"
+            strokeDasharray={s.dash}
           />
         )),
       )}
     </svg>
+    </>
   )
 }
