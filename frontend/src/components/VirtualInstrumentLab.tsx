@@ -164,6 +164,7 @@ export function VirtualInstrumentLab() {
   const [derivedOptics, setDerivedOptics] = useState<DerivedOptics | null>(null)
 
   const [physicsResult, setPhysicsResult] = useState<SynthesizeResponse | null>(null)
+  const [cachedPhysicsPayload, setCachedPhysicsPayload] = useState<string | null>(null)
   const [observeResult, setObserveResult] = useState<ObserveResponse | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -243,7 +244,7 @@ export function VirtualInstrumentLab() {
     setInstrumentEnabled(found.kind !== 'ideal_spectrum')
   }
 
-  const buildPhysicsPayload = () => ({
+  const physicsPayload = {
     species_mode: speciesMode,
     source_min_nm: sourceMinNm,
     source_max_nm: sourceMaxNm,
@@ -254,7 +255,9 @@ export function VirtualInstrumentLab() {
     total_upper_column_density_m2: colDensity,
     n2_rotational_temperature_K: n2TrotK,
     n2_upper_v0_column_density_m2: n2ColDensity,
-  })
+  }
+  const physicsPayloadJson = JSON.stringify(physicsPayload)
+  const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
 
   const runSynthesizeOnly = async () => {
     setPending(true)
@@ -264,10 +267,12 @@ export function VirtualInstrumentLab() {
       const res = await fetch(`${API}/synthesize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildPhysicsPayload()),
+        body: physicsPayloadJson,
       })
       const data = await readJson<SynthesizeResponse>(res)
       setPhysicsResult(data)
+      setCachedPhysicsPayload(physicsPayloadJson)
+      setObserveResult(null)
       setMessage(`已完成无仪器物理源谱计算（缓存 ID: ${data.physics_cache_id}）。`)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
@@ -277,6 +282,10 @@ export function VirtualInstrumentLab() {
   }
 
   const runObserve = async (reuseCache: boolean) => {
+    if (reuseCache && !physicsIsCurrent) {
+      setError('物理参数已修改，请重新合成源谱。')
+      return
+    }
     setPending(true)
     setError(null)
     setMessage(null)
@@ -288,7 +297,7 @@ export function VirtualInstrumentLab() {
       }
       const payload = {
         physics_cache_id: reuseCache && physicsResult ? physicsResult.physics_cache_id : null,
-        physics: reuseCache && physicsResult ? null : buildPhysicsPayload(),
+        physics: physicsPayload,
         instrument_enabled: instrumentEnabled,
         instrument: instrumentEnabled ? cfgToUse : null,
         random_seed: sampleSeedEnabled ? randomSeed : null,
@@ -300,6 +309,7 @@ export function VirtualInstrumentLab() {
       })
       const data = await readJson<ObserveResponse>(res)
       setObserveResult(data)
+      setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
         setPhysicsResult({
           physics_cache_id: data.physics_cache_id,
@@ -561,9 +571,14 @@ export function VirtualInstrumentLab() {
             >
               仅计算物理源谱（关闭仪器）
             </button>
-            {physicsResult && (
+            {physicsIsCurrent && physicsResult && (
               <span className="self-center text-xs text-emerald-700">
                 缓存已就绪：{physicsResult.physics_cache_id}
+              </span>
+            )}
+            {physicsResult && !physicsIsCurrent && (
+              <span className="self-center text-xs text-amber-800">
+                物理参数已修改，旧结果对应上次输入。请重新合成源谱。
               </span>
             )}
           </div>
@@ -854,7 +869,7 @@ export function VirtualInstrumentLab() {
             </button>
             <button
               type="button"
-              disabled={pending || !physicsResult}
+              disabled={pending || !physicsIsCurrent}
               onClick={() => runObserve(true)}
               className="rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
             >
@@ -898,6 +913,9 @@ export function VirtualInstrumentLab() {
             </span>
           </div>
           <p className="text-xs text-slate-600">{observeResult.scientific_scope}</p>
+          {!physicsIsCurrent && (
+            <p className="text-xs text-amber-800">下方观测对应上次物理输入。</p>
+          )}
           {observeResult.applicability_notes.map((message) => (
             <p key={message} className="text-xs text-amber-800">{message}</p>
           ))}

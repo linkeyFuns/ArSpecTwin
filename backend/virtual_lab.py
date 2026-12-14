@@ -102,6 +102,7 @@ class _RawV2:
 @dataclass(frozen=True)
 class _CachedPhysicsEntry:
     cache_id: str
+    request: VirtualPhysicsRequest
     species_mode: VirtualPhysicsMode
     intrinsic: SpectrumV2
     emergent: SpectrumV2
@@ -411,6 +412,7 @@ class VirtualLabService:
             cache_id = uuid.uuid4().hex[:12]
             return _CachedPhysicsEntry(
                 cache_id=cache_id,
+                request=req,
                 species_mode=req.species_mode,
                 intrinsic=res.spectrum_v2,
                 emergent=res.spectrum_v2,
@@ -487,6 +489,7 @@ class VirtualLabService:
             counts["Ar II"] = src_res.lines.ion_count
         return _CachedPhysicsEntry(
             cache_id=uuid.uuid4().hex[:12],
+            request=req,
             species_mode=req.species_mode,
             intrinsic=intr,
             emergent=emer,
@@ -541,6 +544,8 @@ class VirtualLabService:
         kinetics_recomputed = False
         if req.physics_cache_id is not None:
             entry = self._get_cache(req.physics_cache_id)
+            if entry is not None and req.physics is not None and entry.request != req.physics:
+                raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
             if entry is None and req.physics is None:
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 physics 参数"

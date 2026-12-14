@@ -91,6 +91,8 @@ def _require_domain(
         return
     if actual is None:
         raise ValueError(f"{name} has a declared validity domain but no applicable coordinate")
+    if not all(map(math.isfinite, actual)) or actual[1] < actual[0]:
+        raise ValueError(f"{name} evaluation interval must be finite and ordered")
     rounding = 32.0 * np.finfo(np.float64).eps * max(map(abs, (*declared, *actual)))
     if actual[0] < declared[0] - rounding or actual[1] > declared[1] + rounding:
         raise ValueError(f"{name} {declared} does not cover evaluation interval {actual}")
@@ -126,7 +128,7 @@ def _validate_observation_domains(
 
 def _scan_time_bounds(acquisition: TransientSR430Acquisition) -> tuple[float, float]:
     """Time interval sampled by the SR430 model, including the outer GH jitter node."""
-    delay = acquisition.trigger_delay_s
+    delay = acquisition.time_bins.time_zero_s + acquisition.trigger_delay_s
     jitter = 0.0
     if acquisition.trigger_jitter_std_s > 0.0:
         nodes, _ = np.polynomial.hermite.hermgauss(acquisition.jitter_quadrature_order)
@@ -382,6 +384,10 @@ def observe_steady_spectrum_with_virtual_instrument(
 
     # 1. Ideal physical spectrum (no instrumental distortion)
     if config.kind == "ideal_spectrum" or cap.capability_level == "ideal_physical_only":
+        _require_domain(
+            "instrument valid_wavelength_nm", config.valid_wavelength_nm,
+            (config.band_min_nm, config.band_max_nm),
+        )
         lo_m = config.band_min_nm * 1e-9
         hi_m = config.band_max_nm * 1e-9
         mask = (wl_m >= lo_m - 1e-12) & (wl_m <= hi_m + 1e-12)
@@ -631,9 +637,10 @@ def observe_transient_solution_with_virtual_instrument(
         )
         assert config.ilsf_fwhm_nm.value is not None
         pad_m = max(12.0 * config.ilsf_fwhm_nm.value * 1e-9, 1.0e-9)
+        offset_m = tr_acq.calibration.wavelength_offset_m if tr_acq.calibration else 0.0
         src_bounds_m = (
-            max(config.band_min_nm * 1e-9 - pad_m, 1e-9),
-            config.band_max_nm * 1e-9 + pad_m,
+            max(config.band_min_nm * 1e-9 + offset_m - pad_m, 1e-9),
+            config.band_max_nm * 1e-9 + offset_m + pad_m,
         )
         tr_obs = observe_transient_sr430(
             solution,

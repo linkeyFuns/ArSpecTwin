@@ -647,6 +647,10 @@ class VirtualInstrumentConfig(StrictModel):
                     "kind='gated_intensified_array' requires positive gate_width_s and "
                     "intensifier_gain"
                 )
+            if self.trigger_jitter_sigma_s.value not in (None, 0.0):
+                raise ValueError(
+                    "nonzero trigger_jitter_sigma_s is not yet supported for ICCD observation"
+                )
             if (
                 self.bin_width_s.value is not None
                 or self.bin_count is not None

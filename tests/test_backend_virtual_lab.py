@@ -105,6 +105,17 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     assert triplet["applicability_notes"] == []
     assert triplet["experimental_validation"] is False
 
+    changed = client.post("/api/scene-lab/virtual/observe", json={
+        "physics_cache_id": cache_id,
+        "physics": {
+            "species_mode": "n2_sps", "source_min_nm": 333.0, "source_max_nm": 382.0,
+            "source_sampling_fwhm_nm": 0.08, "n2_rotational_temperature_K": 700.0,
+        },
+        "instrument_enabled": False,
+    })
+    assert changed.status_code == 422
+    assert "物理输入与缓存不一致" in changed.json()["detail"]
+
     # 5. Path B optics derivation endpoint
     r_opt = client.post(
         "/api/scene-lab/virtual/derive-optics",

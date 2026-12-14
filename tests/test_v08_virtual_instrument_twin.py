@@ -143,6 +143,12 @@ def test_unknown_line_shape_inputs_report_only_ideal_output(field: str, unit: st
 
 def test_virtual_instrument_enforces_actual_wavelength_and_time_domains() -> None:
     src = _make_gaussian_line_spectrum()
+    fallback = _contract_array(
+        valid_wavelength_nm=(749.0, 751.0),
+        wavelength_offset_nm=TrackedParameter(unit="nm", source="unknown"),
+    )
+    with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
+        observe_steady_spectrum_with_virtual_instrument(src, fallback)
     with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
         observe_steady_spectrum_with_virtual_instrument(src, _contract_array(
             valid_wavelength_nm=(746.0, 754.0),
@@ -650,6 +656,8 @@ def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
         "trigger_jitter_sigma_s": TrackedParameter(value=1e-6, unit="s", source="user_defined"),
     })
     with pytest.raises(ValueError, match="not yet supported"):
+        VirtualInstrumentConfig.model_validate(jittered.model_dump())
+    with pytest.raises(ValueError, match="not yet supported"):
         observe_transient_solution_with_virtual_instrument(
             sol, snap, line_of_sight_m=0.05, config=jittered,
         )
@@ -906,6 +914,14 @@ def test_v08_review_hardening_c1_c2_c3_r1_to_r7() -> None:
     assert obs_mcs.temporal_regime == "transient_gated"
     assert obs_mcs.expected_observation.shape == (5, 4)
     assert obs_mcs.native_transient_sr430 is not None
+    shifted_mcs = mcs_cfg.model_copy(update={
+        "band_min_nm": 747.0, "band_max_nm": 747.8,
+        "wavelength_offset_nm": TrackedParameter(value=3.0, unit="nm", source="preset"),
+    })
+    obs_shifted_mcs = observe_transient_solution_with_virtual_instrument(
+        sol, _snap_at(750.3900), line_of_sight_m=0.05, config=shifted_mcs,
+    )
+    np.testing.assert_allclose(obs_shifted_mcs.expected_observation, obs_mcs.expected_observation)
 
     # C2 & C3: mode="calibrated" checks ALL TrackedParameter fields & synthetic executor refuses it
     cal_p = lambda v, u: TrackedParameter(  # noqa: E731
