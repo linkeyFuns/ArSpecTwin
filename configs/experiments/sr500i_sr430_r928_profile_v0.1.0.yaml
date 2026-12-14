@@ -1,0 +1,82 @@
+# Read-only hardware profile for Shamrock SR-500i-B1-R + SR430 + Hamamatsu R928 (Stage 0)
+# Contains ONLY documented instrument identity, physical reachability limits, and
+# measured laboratory baselines from the 2026-12-07 / 2026-12-14 hardware audit.
+# NOT an approved E4 calibration or E5 experimental validation artifact.
+
+schema_version: "1.0.0"
+profile_id: "sr500i_sr430_r928_sr2357_v0.1.0"
+status: "pending_real_calibration"
+evidence_level: "E1"
+simulation_assumption_only: false
+experimental_validation: false
+
+hardware_chain:
+  monochromator:
+    model: "Andor Shamrock SR-500i-B1-R"
+    serial: "SR-2357"
+    focal_length_m: 0.4965
+    f_number: 6.5
+    gratings:
+      1:
+        grooves_per_mm: 1200
+        blaze_nm: 300.0
+        measured_wavelength_std_uncertainty_nm: 0.06
+        calibration_anchors_nm: [313.155, 404.656, 435.84, 546.07]
+      2:
+        grooves_per_mm: 1200
+        blaze_nm: 850.0
+        measured_wavelength_std_uncertainty_nm: 0.40
+        calibration_anchors_nm: [576.96, 579.066, 706.72]
+        long_wave_anchor_note: "706.72 nm extrapolated; >580 nm unverified pending real Ar discharge anchors."
+    entrance_slit:
+      motorized: true
+      nominal_width_um: 10.0
+      range_um: [10.0, 2500.0]
+    exit_slit:
+      motorized: false
+      dial_mark: "10"
+      micron_width_calibrated: false
+      note: "Manual micrometer dial mark 10; SDK cannot read micron width; blocks absolute etendue."
+    filter_wheel:
+      slots: 6
+      active_slot: 1
+      installed_filters_registered: false
+      order_sorting_required_above_nm: 600.0
+      note: "Must register slot optics and verify >=600 nm long-pass filter before quantitative 700-900 nm OES."
+  detector:
+    model: "Hamamatsu R928 (ACC-SR-ASM-0047 No.18001)"
+    detector_kind: "single_channel_pmt_photon_counting"
+    spectral_sensitivity_range_nm: [185.0, 900.0]
+    max_anode_voltage_V: 1250.0
+    operating_hv_V: -1000.0
+    hv_supply: "SR-ASZ-0053"
+    hv_mode: "local_manual_registration"
+  scaler:
+    model: "Stanford Research Systems SR430"
+    serial: "01108"
+    firmware: "ver111"
+    bin_count: 1024
+    single_bin_register_ceiling: 32767
+    min_hardware_bin_width_s: 5.0e-9
+    trusted_temporal_gate_min_s: 100.0e-6
+    standard_dclv_V: -0.010
+    standard_trlv_V: -0.200
+    approx_saturation_rate_counts_s: 3.2e6
+    linear_rate_ceiling_calibrated: false
+
+measured_station_baselines:
+  measured_ilsf_fwhm_nm: [0.131, 0.145]
+  ilsf_lorentz_fraction_measured: false
+  merged_dark_baseline_range_nm: [200.0, 900.0]
+  merged_dark_baseline_mean_cps: 483.5
+  dark_slit_closed_cps_upper_bound: 1.0
+  single_bin_var_to_mean_observed_range: [1.48, 2.23]
+  recommended_ar_i_window_nm: [700.0, 890.0]
+  unreachable_ar_i_lines_nm: [912.30]
+  recommended_n2_sps_window_nm: [333.0, 382.0]
+
+interface_routing:
+  primary_interface: "interface_b_sr430_native_and_v07a_protocol"
+  secondary_interface: "interface_a_exp_ar_offline_compat"
+  excluded_interface: "interface_c_array_ccd_electronics_snapshot"
+  exclusion_rationale: "Single-channel PMT + SR430 has no CCD full-well capacity, ADC bit depth, or read-out noise; do not fabricate array electronics fields."

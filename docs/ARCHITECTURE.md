@@ -257,7 +257,10 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 参与科研身份时须保留原证据。实验校准请求和仪器编译各自定义只读输入契约，由现有
 实验与仪器对象直接满足。暗谱扣除、校正计数与方差属于实验预处理，仪器侧依据
 显式暗扣状态设置正演暗电流，并核对校准覆盖、电子学来源与人工复核身份。
-[实验交接](V03_EXPERIMENT_HANDOFF.zh.md)
+单通道扫描型光栅单色仪 + PMT + SR430 主通道通过 `experiment/sr430.py`、
+`experiment/sr430_meta.py`、`experiment/sr430_time_resolved.py` 与
+`experiment/v07a_sr430_protocol.py` 接入，不强行复用 CCD 阵列像素电子学契约。
+[实验交接](V03_EXPERIMENT_HANDOFF.zh.md) | [V07-A Stage 0 离线核验](V07A_STAGE0_SR430_INTAKE.zh.md)
 
 ## 7. 接管时最容易误解的八件事
 

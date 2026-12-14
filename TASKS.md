@@ -1,7 +1,7 @@
 # 当前任务
 
-V0.7-D 从 PR #20 合并提交 `041e35f`（`main`）开始，最新 `main` 常规 [CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49095240460)；PR #19（`9adcb7c`，V0.6 全部工作包，[CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49091583336)）与 PR #20（`041e35f`，V0.7-B/C，[CI 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49095240460)）均已合并。
-V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
+V0.7-D（PR #21，`9294f8e`，主线 [CI #49119451786 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49119451786)）与 PR #19（`9adcb7c`）、PR #20（`041e35f`）均已合并至 `main`。当前分支 `arspectwin_v07a_stage0_sr430_intake` 完成 **V07-A Stage 0（真实 SR-500i + SR430 + R928 离线只读接入契约与实采核验）**，交付见 [V07-A Stage 0 离线核验报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)。
+V0.7-D 交付见 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
 V0.6 / V0.7 为研发阶段，软件包正式版本元数据保持 `0.2.0`（不得自动修改版本号）。
@@ -21,7 +21,8 @@ V0.6 / V0.7 为研发阶段，软件包正式版本元数据保持 `0.2.0`（不
 | V07-D06 | 瞬态与分子光谱工作台 | DONE | 交付薄后端 `/api/workbench-v07/*` 与独立 React 面板 `TransientMolecularWorkbench.tsx`（N₂ 分子带/ $T _ {\mathrm{rot}}$ 、Ar/N₂ 混合谱、HiPIMS 驱动/4p vs QSS/2-D SR430 热图与 EEDF 拒绝拦截），本地回环浏览器实跑 E2E 零报错通过 |
 | V07-D07 | 诊断鲁棒性与模型失配 | DONE | 交付 `infer/mismatch_diagnostics.py` 可机读拒绝判定器与八轴独立模型失配基准（网格、线型、频移、响应倾斜、未知混线、原子数据扰动、N₂ 精细结构、瞬态误用稳态），量化偏差、覆盖率失效与隐匿型共线偏差 |
 | V07-D08 | 工程复杂度审计与 V07-A/V0.8 准备 | DONE | 抽离 `validation_gate.py`、去重 Gaussian 白化、中心化 Lagrange 峰位插值、独立工作台模块保持 `123` 包边与 0 新增环；交付 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)（含 V07-A `BLOCKED` 方案与 V0.8 八项基准） |
-| V07-A | 真实仪器标定与独立放电观测（并行主线） | BLOCKED | 已交付可执行方案、元数据契约与分析程序 `experiment/v07a_sr430_protocol.py`（八项标定/留出就绪检查、线性计数域与脉冲时间响应分析）；缺真实同域实测保持 `BLOCKED` |
+| V07-A-S0 | 真实 SR430 离线只读适配与实采核验（Stage 0） | DONE | 已交付 `configs/experiments/sr500i_sr430_r928_profile_v0.1.0.yaml`、`experiment/sr430_meta.py`、R928 截止/二级滤光片门禁、`SR430QCReviewWaiver`、显式相对形状模式 `compare_sr430_relative_shape` 与 1024-bin `experiment/sr430_time_resolved.py`；完成本机实采副本只读全链核验，见 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md) |
+| V07-A | 真实仪器标定与独立放电观测（并行主线） | BLOCKED | Stage 0 软件契约与离线实采核验已就绪；待 Stage 1–3 实验室实采（二级滤光片核验、Ar 放电长波锚点、ND 线性上限、标准灯相对响应、Mode A 触发延迟/抖动与独立留出放电），E4/E5 保持 `BLOCKED` |
 | V0.8-PREP | 物理约束机器学习基准准备 | DONE | 已交付可执行八项准入基准评估器 `datasets/v08_ml_benchmark.py`（传统参考、零泄漏分组留出、OOD、仪器变化、模型失配、覆盖率、主动拒诊、来源可溯）；本轮未开展无约束大规模训练 |
 
 ## V0.6 工作包（统一动力学正演与科学诊断引擎）
