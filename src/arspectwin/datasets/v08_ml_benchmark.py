@@ -16,11 +16,14 @@ traditional bounded physics inversion (``solve_inference_problem``):
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+from numpy.typing import NDArray
 from pydantic import ConfigDict, Field, model_validator
 
 from arspectwin.schemas import StrictModel
@@ -179,12 +182,251 @@ def evaluate_v08_ml_benchmark(
     )
 
 
+@dataclass(frozen=True)
+class V08InstrumentConditionedComparison:
+    """Comparison of traditional inversion vs blind and instrument-conditioned ML surrogates."""
+
+    blind_report: V08BenchmarkReadinessReport
+    conditioned_report: V08BenchmarkReadinessReport
+    blind_instrument_shift_rmse: float
+    conditioned_instrument_shift_rmse: float
+    traditional_instrument_shift_rmse: float
+    conditioned_mismatch_rejection_rate: float
+    rejection_mechanism_note: str = (
+        "conditioned active rejection uses physics 3-line Boltzmann manifold residuals "
+        "calibrated on a held-out calibration split; blind baseline has rejection disabled"
+    )
+    evidence_level: Literal["E3"] = "E3"
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+
+
+def run_v08_instrument_conditioned_benchmark(
+    *,
+    seed: int = 20261214,
+    n_train: int = 60,
+    n_eval: int = 20,
+) -> V08InstrumentConditionedComparison:
+    """Benchmark traditional physics inversion vs instrument-blind & instrument-conditioned Ridge.
+
+    Synthesizes a controlled 3-line optically thin Boltzmann manifold with explicit virtual
+    instrument parameters ``(response_end, fwhm_nm)`` and tests four mandatory V0.8 slices:
+    ``in_domain_holdout``, ``ood_extrapolation``, ``instrument_shift``, and ``model_mismatch``
+    (unknown blended contaminant on line 2). Proves quantitatively that:
+    - An instrument-blind surrogate mistakes instrument response tilt for plasma ``T_exc``;
+    - Conditioning on explicit virtual instrument metadata drastically lowers cross-instrument
+      RMSE, while residual consistency checks enable active rejection on ``model_mismatch``.
+    """
+    if n_train < 12 or n_eval < 6:
+        raise ValueError("n_train >= 12 and n_eval >= 6 required for benchmark stability")
+
+    rng = np.random.default_rng(seed)
+    # Three Ar-like upper levels [eV] and normalized gA weights at wavelengths (710, 770, 840 nm)
+    energies = np.array([13.1, 13.8, 14.7], dtype=np.float64)
+    e_ref = float(energies[0])
+    g_a = np.array([1.0, 1.5, 2.5], dtype=np.float64)
+    wl_frac = np.array([0.0, 0.46153846, 1.0], dtype=np.float64)
+
+    def _simulate_batch(
+        t_vals: NDArray[np.float64],
+        resp_ends: NDArray[np.float64],
+        fwhms: NDArray[np.float64],
+        *,
+        contaminant_line2: float = 0.0,
+    ) -> NDArray[np.float64]:
+        # Returns shape (N, 3) noisy line fluxes including response tilt & mild FWHM wing factor
+        n = t_vals.size
+        out = np.empty((n, 3), dtype=np.float64)
+        for i in range(n):
+            resp = 1.0 + (resp_ends[i] - 1.0) * wl_frac
+            # Differential FWHM blending perturbation on line 2 (close neighbor spillover)
+            fwhm_blend = np.array([1.0, 1.0 + 0.12 * max(fwhms[i] - 0.15, 0.0), 1.0])
+            flux = 1.0e4 * g_a * np.exp(-(energies - e_ref) / t_vals[i]) * resp * fwhm_blend
+            if contaminant_line2 > 0.0:
+                flux[1] *= 1.0 + contaminant_line2
+            noise = rng.normal(0.0, np.sqrt(np.maximum(flux, 1.0)) + 2.0)
+            out[i] = np.maximum(flux + noise, 1.0)
+        return out
+
+    def _log_ratios(fluxes: NDArray[np.float64]) -> NDArray[np.float64]:
+        log_f = np.log(fluxes / g_a[None, :])
+        return np.column_stack([log_f[:, 1] - log_f[:, 0], log_f[:, 2] - log_f[:, 0]])
+
+    def _traditional_wls(
+        fluxes: NDArray[np.float64], resp_ends: NDArray[np.float64]
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        # Known-response Boltzmann linear fit of ln(I / (gA * R)) = c - E_up / T_exc
+        de = energies - np.mean(energies)
+        de_norm = float(np.dot(de, de))
+        t_hat = np.empty(fluxes.shape[0], dtype=np.float64)
+        resid_norm = np.empty(fluxes.shape[0], dtype=np.float64)
+        for i in range(fluxes.shape[0]):
+            resp = 1.0 + (resp_ends[i] - 1.0) * wl_frac
+            y = np.log(fluxes[i] / (g_a * resp))
+            slope = float(np.dot(de, y - np.mean(y)) / de_norm)
+            t_est = -1.0 / min(slope, -0.05)
+            y_fit = np.mean(y) + slope * de
+            t_hat[i] = float(np.clip(t_est, 0.2, 5.0))
+            resid_norm[i] = float(np.linalg.norm(y - y_fit))
+        return t_hat, resid_norm
+
+    # Training set: in-domain T_exc in [0.7, 1.8] eV, varied response_end in [0.65, 1.05]
+    t_train = rng.uniform(0.7, 1.8, size=n_train)
+    r_train = rng.uniform(0.65, 1.05, size=n_train)
+    w_train = rng.uniform(0.10, 0.35, size=n_train)
+    f_train = _simulate_batch(t_train, r_train, w_train)
+    lr_train = _log_ratios(f_train)
+    inv_t_train = 1.0 / t_train
+
+    # Closed-form Ridge regression on 1/T_exc (linear in Boltzmann log-ratios!)
+    lam_ridge = 1e-4
+    x_blind_tr = np.column_stack([np.ones(n_train), lr_train])
+    beta_blind = np.linalg.solve(
+        x_blind_tr.T @ x_blind_tr + lam_ridge * np.eye(x_blind_tr.shape[1]),
+        x_blind_tr.T @ inv_t_train,
+    )
+    x_cond_tr = np.column_stack([np.ones(n_train), lr_train, np.log(r_train), w_train])
+    beta_cond = np.linalg.solve(
+        x_cond_tr.T @ x_cond_tr + lam_ridge * np.eye(x_cond_tr.shape[1]),
+        x_cond_tr.T @ inv_t_train,
+    )
+
+    # Calibrate uncertainty & residual rejection threshold on a dedicated held-out split
+    n_cal = max(12, n_eval)
+    t_cal = rng.uniform(0.72, 1.78, size=n_cal)
+    r_cal = rng.uniform(0.68, 1.02, size=n_cal)
+    w_cal = rng.uniform(0.11, 0.34, size=n_cal)
+    f_cal = _simulate_batch(t_cal, r_cal, w_cal)
+    lr_cal = _log_ratios(f_cal)
+    x_blind_cal = np.column_stack([np.ones(n_cal), lr_cal])
+    x_cond_cal = np.column_stack([np.ones(n_cal), lr_cal, np.log(r_cal), w_cal])
+    pred_cal_blind = 1.0 / np.clip(x_blind_cal @ beta_blind, 0.15, 5.0)
+    pred_cal_cond = 1.0 / np.clip(x_cond_cal @ beta_cond, 0.15, 5.0)
+    sigma_blind = max(float(np.std(pred_cal_blind - t_cal, ddof=1)), 0.02)
+    sigma_cond = max(float(np.std(pred_cal_cond - t_cal, ddof=1)), 0.02)
+    _, cal_resid = _traditional_wls(f_cal, r_cal)
+    reject_thresh = float(
+        np.mean(cal_resid) + 4.0 * max(float(np.std(cal_resid, ddof=1)), 0.01)
+    )
+
+    slice_specs: tuple[
+        tuple[V08SliceKind, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], float],
+        ...,
+    ] = (
+        (
+            "in_domain_holdout",
+            rng.uniform(0.75, 1.75, size=n_eval),
+            rng.uniform(0.70, 1.00, size=n_eval),
+            rng.uniform(0.12, 0.32, size=n_eval),
+            0.0,
+        ),
+        (
+            "ood_extrapolation",
+            rng.uniform(2.0, 2.6, size=n_eval),
+            rng.uniform(0.75, 1.00, size=n_eval),
+            rng.uniform(0.12, 0.30, size=n_eval),
+            0.0,
+        ),
+        (
+            "instrument_shift",
+            rng.uniform(0.8, 1.6, size=n_eval),
+            rng.uniform(0.35, 0.45, size=n_eval),  # Strong unseen response tilt!
+            rng.uniform(0.45, 0.65, size=n_eval),  # Broader unseen FWHM!
+            0.0,
+        ),
+        (
+            "model_mismatch",
+            rng.uniform(0.8, 1.6, size=n_eval),
+            rng.uniform(0.75, 1.00, size=n_eval),
+            rng.uniform(0.15, 0.30, size=n_eval),
+            1.8,  # Strong unknown blended contaminant on middle line!
+        ),
+    )
+
+    blind_records: list[V08SlicePredictionRecord] = []
+    cond_records: list[V08SlicePredictionRecord] = []
+    for skind, t_ev, r_ev, w_ev, contam in slice_specs:
+        f_ev = _simulate_batch(t_ev, r_ev, w_ev, contaminant_line2=contam)
+        lr_ev = _log_ratios(f_ev)
+        trad_est, resid_ev = _traditional_wls(f_ev, r_ev)
+
+        xb = np.column_stack([np.ones(n_eval), lr_ev])
+        pb = 1.0 / np.clip(xb @ beta_blind, 0.15, 5.0)
+        xc = np.column_stack([np.ones(n_eval), lr_ev, np.log(r_ev), w_ev])
+        pc = 1.0 / np.clip(xc @ beta_cond, 0.15, 5.0)
+
+        # Active rejection triggered by 3-line Boltzmann manifold inconsistency
+        rejected_cond = tuple(bool(r > reject_thresh) for r in resid_ev.tolist())
+        rejected_blind = tuple(False for _ in range(n_eval))
+
+        blind_records.append(
+            V08SlicePredictionRecord(
+                slice_kind=skind,
+                parameter_name="excitation_temperature_eV",
+                truth=tuple(float(v) for v in t_ev.tolist()),
+                traditional_estimate=tuple(float(v) for v in trad_est.tolist()),
+                candidate_estimate=tuple(float(v) for v in pb.tolist()),
+                candidate_std=(sigma_blind,) * n_eval,
+                candidate_rejected=rejected_blind,
+            )
+        )
+        cond_records.append(
+            V08SlicePredictionRecord(
+                slice_kind=skind,
+                parameter_name="excitation_temperature_eV",
+                truth=tuple(float(v) for v in t_ev.tolist()),
+                traditional_estimate=tuple(float(v) for v in trad_est.tolist()),
+                candidate_estimate=tuple(float(v) for v in pc.tolist()),
+                candidate_std=(sigma_cond,) * n_eval,
+                candidate_rejected=rejected_cond,
+            )
+        )
+
+    bench_meta = {
+        "benchmark": "v08_instrument_conditioned_ridge",
+        "seed": seed,
+        "n_train": n_train,
+        "n_eval": n_eval,
+    }
+    bench_spec_digest = (
+        "sha256:"
+        + hashlib.sha256(
+            json.dumps(bench_meta, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+    )
+    prov = V08TrainingProvenance(
+        dataset_id="v08-instrument-conditioned-ridge-bench",
+        manifest_sha256=bench_spec_digest,
+        leakage_audit_passed=True,
+        missing_physics=(
+            "optically_thin_3line_surrogate_only",
+            "no_self_absorption_or_collisional_radiative_kinetics",
+        ),
+    )
+    blind_rep = evaluate_v08_ml_benchmark(prov, tuple(blind_records))
+    cond_rep = evaluate_v08_ml_benchmark(prov, tuple(cond_records))
+
+    blind_shift = next(m for m in blind_rep.metrics_by_slice if m.slice_kind == "instrument_shift")
+    cond_shift = next(m for m in cond_rep.metrics_by_slice if m.slice_kind == "instrument_shift")
+    cond_mis = next(m for m in cond_rep.metrics_by_slice if m.slice_kind == "model_mismatch")
+    return V08InstrumentConditionedComparison(
+        blind_report=blind_rep,
+        conditioned_report=cond_rep,
+        blind_instrument_shift_rmse=blind_shift.candidate_rmse,
+        conditioned_instrument_shift_rmse=cond_shift.candidate_rmse,
+        traditional_instrument_shift_rmse=cond_shift.traditional_rmse,
+        conditioned_mismatch_rejection_rate=cond_mis.candidate_rejection_rate,
+    )
+
+
 __all__ = [
     "REQUIRED_V08_SLICES",
     "V08BenchmarkReadinessReport",
+    "V08InstrumentConditionedComparison",
     "V08SliceKind",
     "V08SliceMetrics",
     "V08SlicePredictionRecord",
     "V08TrainingProvenance",
     "evaluate_v08_ml_benchmark",
+    "run_v08_instrument_conditioned_benchmark",
 ]

@@ -2810,3 +2810,27 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。未改写任何已验证物理公式、默认网格、容差、冻结谱契约或现有实验审批规则；软件包正式版本元数据保持 `0.2.0`。本阶段交付证据等级为 `E1`（硬件档案与离线只读解析/门禁），严格保持 `experimental_validation=false`、`absolute_flux_calibrated=false` 与 V07-A `status="BLOCKED"`，严禁将相对形状对比或离线解析宣称为 E4 标定或 E5 实验验证。
 5. **已知问题与未运行项**。严格遵循 AGENTS.md §8 远端写入授权约束，本轮仅在本地分支 `arspectwin_v07a_stage0_sr430_intake` 完成提交，未执行 `git push` 或开启 PR；真实实验标定与独立放电实测（Stage 1–3：六孔滤光片轮登记与 `>= 600 nm` 长通滤光片验证、Ar 放电 G2 长波锚点、ND 线性上限、标准灯相对响应、Mode A 触发延迟/抖动与独立留出实测）仍待实验室联机补采，V07-A / `EXP-AR` 保持 `BLOCKED`。
 6. **接续计划**。待负责人授权后推送 `arspectwin_v07a_stage0_sr430_intake` 开 PR 跑远端 CI 并合入 `main`；随后在实验室按 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md) 第 4 节推进 Stage 1–3 真实标定与留出观测采集。
+
+
+## 2026-12-14 V0.8 参数化虚拟仪器孪生（V08-A 至 V08-G）
+
+1. **改动**。在基于 `origin/main` `cdb579e`（PR #22 已合并，主线 CI `#49230710760` 通过）的任务分支 `arspectwin_v08_virtual_instrument_twin` 交付 V08-A 至 V08-G：
+   - 新增核心模块 `src/arspectwin/instrument/virtual_twin.py`、`src/arspectwin/simulate/virtual_observation.py`、`src/arspectwin/datasets/virtual_experiment_sweep.py`、`src/arspectwin/identifiability/virtual_instrument_sensitivity.py`，并扩展 `src/arspectwin/datasets/v08_ml_benchmark.py`；
+   - 新增薄伴随服务 `backend/virtual_lab.py`，扩展 `backend/routers/scene_lab.py`；
+   - 新增 `frontend/src/components/VirtualInstrumentLab.tsx` 并集成至 `frontend/src/components/SceneLab.tsx`（兼容 V0.5 归档模式）；
+   - 新增 `tests/test_v08_virtual_instrument_twin.py` 与 `tests/test_backend_virtual_lab.py`；
+   - 新增 [V0.8 虚拟仪器孪生报告](docs/V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)，同步 `TASKS.md`、`docs/ROADMAP.md`、`docs/ARCHITECTURE.md`、`tasks/plan.md` 与本记录。
+2. **能力**。
+   - **V08-A/B/C**：建立版本化 `VirtualInstrumentConfig`（`ideal`/`parametric`/`calibrated`，5 类仪器，19 项 `TrackedParameter` 全覆盖溯源与禁 `bool` 强转）、能力分级与缺参降级门禁（含 PMT 降级光子辐亮度换算与对齐变量 FWHM）、路径 B 光栅物理推导（`physics_estimated`，不编造单色仪缺狭缝光通量）、可选 `sr500i_sr430_r928` 档案加载（保留 `exit_slit_um=unknown`）、严格稳态/瞬态隔离以及自适应网格与光电子级噪声放大的瞬态 ICCD 门控模型。
+   - **V08-D**：交付 `/api/scene-lab/virtual/*` 与统一虚拟仪器工作台（支持关闭仪器直出物理谱、LRU 缓存复用源谱零重算动力学、快速/路径 B 光栅推导/JSON 导入保存与安全原子写入）。
+   - **V08-E/F/G**：交付物理状态 × 虚拟仪器双轴批量扫描（单次物理合成复用与跨仪器分组泄漏拦截）、六类可执行虚拟仪器敏感性分析与仪器条件化 Ridge vs 仪器盲 Ridge vs 传统反演基准。
+3. **命令与结果**。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` blob 维持 `7a450905fba892d1a7f920458a69256384c46160`；`scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 返回 `5 cases matched exactly.`。
+   - `scripts/audit_package_imports.py --check`：`modules=495 package_edges=125`、`V0.3 dependency boundaries passed.`（0 禁止边、0 新增包环）。
+   - V0.8 核心/后端/兼容定向测试：`17 passed`；最终 `python -m arspectwin.verify` 全通过（`ruff` 0 错、`mypy src backend` 495 文件 0 问题、22 份后端测试 `107 passed`、前端 `oxlint` 34 文件 0 告警/0 错、`tsc -b && vite build` 46 模块通过）。
+   - 本地回环 `http://127.0.0.1:8018` 浏览器真实交互 E2E：验证无仪器 N₂ SPS 源谱合成、参数化阵列观测、路径 B 光栅物理推导（`physics_estimated`）、关闭仪器降级 `ideal_physical_only` 并复用缓存源谱（`kinetics_recomputed=false`）及 JSON 配置保存，零未捕获控制台/JS/HTTP 错误。
+   - `docs/textbook/verify_textbook.py` 与新增/变更文档 GFM 检查 0 错。
+   - 独立只读代码审查（只读研究子智能体）：首轮检出 3 Critical 与 8 Required（ICCD 自适应网格、19 项参数全审计、合成算子严禁输出标定态、ICCD 电子学/噪声缩放、SR430 狭缝不编造、路径 B 单色仪光通量、符号与跨类互斥、`bool`/`NaN` 拦截、配置接口路径安全、降级光子换算与补测），全部修复并补写回归后复审收敛至 **0 Critical、0 Required（Approved）**。
+4. **科学影响**。未修改任何已验证物理公式、默认网格、容差、冻结谱契约或现有实验审批规则；包版本元数据维持 `0.2.0`。合成虚拟观测算子严禁执行 `mode="calibrated"`，结果恒标 `calibrated_absolute_counts=False`、`simulation_assumption_only=True`、`experimental_validation=False`；V07-A Stage 1–3 保留为 `PAUSED / BLOCKED`，不伪造完成状态。
+5. **已知问题与未运行项**。严格遵循 AGENTS.md §8 远端写入授权约束，本轮仅在本地分支 `arspectwin_v08_virtual_instrument_twin` 提交，尚未执行 `git push` 或开启 PR 触发远端 CI；ICCD 随机抽样的非线性曲率与完整 ADC 满阱映射记为后续细化项（不阻塞 V0.8）。
+6. **接续计划**。待负责人授权推送 `arspectwin_v08_virtual_instrument_twin` 并创建 PR 跑 GitHub Actions CI；合并后可按需扩展真实标定算子接入或更多分子/瞬态参数化案例。

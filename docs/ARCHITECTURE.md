@@ -260,7 +260,10 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 单通道扫描型光栅单色仪 + PMT + SR430 主通道通过 `experiment/sr430.py`、
 `experiment/sr430_meta.py`、`experiment/sr430_time_resolved.py` 与
 `experiment/v07a_sr430_protocol.py` 接入，不强行复用 CCD 阵列像素电子学契约。
-[实验交接](V03_EXPERIMENT_HANDOFF.zh.md) | [V07-A Stage 0 离线核验](V07A_STAGE0_SR430_INTAKE.zh.md)
+V0.8 确立理论与实验分离的参数化虚拟仪器孪生层：`instrument/virtual_twin.py` 与
+`simulate/virtual_observation.py` 使物理源谱可在无仪器条件下独立运行，并通过可选
+`VirtualInstrumentConfig`（`ideal` / `parametric` / `calibrated`、路径 B 光栅推导及可选硬件档案模板）复用同一物理源谱生成多仪器观测，`backend/virtual_lab.py` 提供缓存复用与配置导入导出。
+[实验交接](V03_EXPERIMENT_HANDOFF.zh.md) | [V07-A Stage 0 离线核验](V07A_STAGE0_SR430_INTAKE.zh.md) | [V0.8 虚拟仪器孪生](V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)
 
 ## 7. 接管时最容易误解的八件事
 
