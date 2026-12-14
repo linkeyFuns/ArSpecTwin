@@ -14,7 +14,9 @@ from arspectwin.experiment.sr430 import (
     SR430Prediction,
     SR430PredictionPoint,
     SR430ReplaySources,
+    load_sr430_qc_waiver,
     load_sr430_wavelength_scan,
+    validate_sr430_qc_waiver,
 )
 from arspectwin.forward import ForwardResult
 from arspectwin.instrument.acquisition import ScanAcquisitionBlockedError, ScanAxis, TimeBinSpec
@@ -124,12 +126,17 @@ def _source(
 
 
 def generate_sr430_raw_prediction(
-    scan_csv: Path, request_json: Path,
+    scan_csv: Path,
+    request_json: Path,
+    *,
+    qc_waiver_json: Path | None = None,
 ) -> SR430Prediction:
     """Generate v1 count data only from a hash-bound, explicitly synthetic fixture.
 
     The acquisition sidecar supplies settings absent from legacy CSV exports.
     The fixture review binds those settings and every calibration component.
+    Non-saturation QC flags may be explicitly waived via ``qc_waiver_json``; hardware
+    saturation is always rejected.
     """
     request_bytes, _ = read_verified_bytes(request_json, None)
     payload = json.loads(request_bytes)
@@ -150,7 +157,12 @@ def generate_sr430_raw_prediction(
         raise ValueError("SR430 synthetic review does not bind the configuration and calibration")
     acquisition = _source(_Acquisition, bundle, request, "acquisition_configuration")
     scan = load_sr430_wavelength_scan(scan_csv, expected_sha256=acquisition.observation_sha256)
-    if scan.saturation_reported or scan.qc_flags_reported:
+    if scan.saturation_reported:
+        raise ValueError("SR430 scan requires review of saturation or quality flags")
+    if qc_waiver_json is not None:
+        waiver, _ = load_sr430_qc_waiver(qc_waiver_json)
+        validate_sr430_qc_waiver(scan, waiver)
+    elif scan.qc_flags_reported:
         raise ValueError("SR430 scan requires review of saturation or quality flags")
     if (scan.recorded_grating, scan.bin_count, scan.bin_width_s) != (
         acquisition.grating, acquisition.bin_count, acquisition.bin_width_s,

@@ -2785,3 +2785,28 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。未改写任何已验证物理公式、默认网格、容差、冻结契约或实验审批规则；软件包版本元数据保持 `0.2.0`。实测修正了 N₂ Hund case (b) 最小模型的分辨率适用下界（由 0.10 nm 修正为 0.25 nm，因 0.10 nm 存在 +14.05% 系统正偏）。所有合成模块显式标注 `simulation_assumption_only=true`、`experimental_validation=false` 与缺失物理清单，未编造 $v' \ge 1$ 跃迁概率或真实实验数据。
 5. **已知问题与未运行项**。已本地验收并完成独立只读复审（0 Critical / 0 Required）；因遵循 AGENTS.md §8 远端写入授权约束，尚未执行 `git push`、创建 PR 与触发远端 GitHub Actions CI（待负责人授权推送后即刻触发并盯守 CI）。真实实验标定与独立放电观测（V07-A / `EXP-AR`）因缺乏同配置实采数据继续保持 `BLOCKED`；既定长期科学/许可阻塞项（Ar II 态分辨动力学、EEDF 近阈值物理、`B4/C751`、`B5`、`V03-REL`）维持原门禁。
 6. **接续计划**。待负责人授权推送 `arspectwin_v07d_scientific_convergence` 并开启 PR 运行 GitHub Actions CI；真实仪器标定数据（Andor + PMT + SR430）就绪后按 V07-A 与 V07-D02 审批门禁接入 E4/E5。
+
+
+## 2026-12-14 V07-A Stage 0：真实 SR-500i + SR430 + R928 离线只读接入契约与实采核验
+
+1. **改动**。在基于 `origin/main` `9294f8e`（PR #21 已合并，主线 CI `#49119451786` 通过）的任务分支 `arspectwin_v07a_stage0_sr430_intake` 完成 V07-A Stage 0（零硬件联机，本地实验室副本只读核验，零受限数据入库）：
+   - 新增只读硬件档案 `configs/experiments/sr500i_sr430_r928_profile_v0.1.0.yaml`；
+   - 新增只读适配与契约模块 `src/arspectwin/experiment/sr430_meta.py`、`src/arspectwin/experiment/sr430_time_resolved.py`；
+   - 扩展 `src/arspectwin/experiment/v07a_sr430_protocol.py`、`src/arspectwin/experiment/sr430.py` 与 `src/arspectwin/sr430_forward.py`；
+   - 新增 7 项可移植单元测试 `tests/test_v07a_stage0_sr430_adapters.py`；
+   - 新增 [V07-A Stage 0 离线核验报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)，同步 `TASKS.md`、`tasks/plan.md`、`docs/ARCHITECTURE.md` 与本记录。
+2. **能力**。
+   - **主通道确立与物理约束**：确立接口 B（原生 SR430 9 列扫描 + 1024-bin 矩阵）+ V07-A 协议为主通道，明确排除 CCD 接口 C；登记 `SR-2357` 双光栅、R928 `[185, 900] nm` 硬截止（排除 `912.30 nm`）、出射狭缝机械刻度 `10`（未标定 µm）与滤光片轮 `> 600 nm` 长通二级滤光片槽位一致性核验门禁。
+   - **`spectro-meta/1`、暗底与标定表只读适配**：`sr430_meta.py` 只读解析 `.meta.json`、合并/单光栅暗本底 CSV（禁非有限值与越域外推）及 `波长标定.json`（显式标注 `extrapolated`），`cross_check_scan_and_meta` 交叉核验光栅、窗口、起止波段、`nrec` 与内部 `bwth` 并输出未标定出射狭缝/本地高压/未标定触发抖动/缺腔压溯源告警。
+   - **接口 B QC 豁免与显式相对形状模式**：`sr430.py` 逐点解析 `# qc_flags=wl:bits` 并将 `peak_bin >= 32767` 纳入不可豁免的饱和检测；新增 `SR430QCReviewWaiver`（强绑定 `observation_sha256`、带时区时间与位掩码覆盖，永不豁免饱和）；新增 `compare_sr430_relative_shape`（按 `live_time_s` 缩放速率基底并拟合单标量尺度，强制 `count_basis = "relative_shape_uncalibrated_etendue"`、`absolute_flux_calibrated = False`、`experimental_validation = False`）。
+   - **1024-bin 时间分辨只读契约**：`sr430_time_resolved.py` 支持单波长波形与 2-D `(setpoints x n_bins)` 矩阵，强制单 bin `>= 32767` 饱和不可绕过、提供经验 Fano 因子（ $\mathrm{Var} / \mathrm{Mean}$ ）过离散审计、提供守恒门宽重分箱（默认拒绝 `< 100 µs`），并强制拒绝 Mode B 或未标定 Mode A 的物理 $t = 0$ 寿命声明。
+3. **命令与结果**。
+   - 冻结 `src/arspectwin/spectra/contract_v2.py` Git blob 保持 `7a450905fba892d1a7f920458a69256384c46160`；`scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` 返回 `5 cases matched exactly.`。
+   - `.venv/Scripts/python.exe scripts/audit_package_imports.py --check`：`modules=490 package_edges=123`，`V0.3 dependency boundaries passed.`（0 新增包边、0 禁止依赖边、0 新增模块环）。
+   - 定向与回归测试（`test_v07a_stage0_sr430_adapters.py`、`test_v07a_experiment_readiness.py`、`test_sr430_prediction.py`、`test_sr430_replay.py`）：`35 passed`；全栈 `.venv/Scripts/python.exe -m arspectwin.verify` 通过（`ruff check .` 0 错、`mypy src backend` 490 文件 0 问题、105 项后端测试通过、前端 `oxlint` 0 告警/0 错、`tsc -b && vite build` 通过）。
+   - 本机实采测试副本（`D:\下载\ArSpecTwin接口核查_测试资料_20261214`，严格只读零写入）端到端核验：11-20 实采 51 点 CSV（9 处位 1 翼部低计数，`sat=False`）与 `.meta.json` `consistent=True`；三份暗本底（701 点均值 `483.50 cps`、201 点 G2 `473.56 cps`）与 `波长标定.json`（G2 `811.531 nm` 准确标记 `extrapolated=True`）全部通过；11-20 Hg 365 nm 相对形状闭环无豁免拒诊、加位 1 豁免通过（双峰 `365.12 / 365.60 nm`，FWHM 约 `0.14 nm`）；`02_ArSpecTwin接入包` 通过 `inspect_experiment_intake`（`6/6`）并在 `assemble_experimental_observations(MACHINE_VALID)` 复现缺少 `pixel_index` 阻塞；V07-A 就绪门禁精准拦截 `700–912.3 nm` R928 截止超界与 7 项缺失标定。
+   - `docs/textbook/verify_textbook.py`：PASSED；新增/更新文档 GFM 检查 0 错。
+   - 独立只读代码审查（只读研究子智能体）：首轮检出 1 Critical（时间分辨单 bin 饱和校验与重分箱绕过）与 5 Required（扫描 CSV `peak_bin >= 32767` 与 `SR430Scan` QC 自洽、重分箱模型自校验、`cross_check_scan_and_meta` 波段/`nrec`/`bwth` 核对、暗底非有限波长防外推绕过、滤光片槽位一致性与截止区间校验），全部修复并补写回归后复审收敛至 **Critical 0、Required 0（Approved）**。
+4. **科学影响**。未改写任何已验证物理公式、默认网格、容差、冻结谱契约或现有实验审批规则；软件包正式版本元数据保持 `0.2.0`。本阶段交付证据等级为 `E1`（硬件档案与离线只读解析/门禁），严格保持 `experimental_validation=false`、`absolute_flux_calibrated=false` 与 V07-A `status="BLOCKED"`，严禁将相对形状对比或离线解析宣称为 E4 标定或 E5 实验验证。
+5. **已知问题与未运行项**。严格遵循 AGENTS.md §8 远端写入授权约束，本轮仅在本地分支 `arspectwin_v07a_stage0_sr430_intake` 完成提交，未执行 `git push` 或开启 PR；真实实验标定与独立放电实测（Stage 1–3：六孔滤光片轮登记与 `>= 600 nm` 长通滤光片验证、Ar 放电 G2 长波锚点、ND 线性上限、标准灯相对响应、Mode A 触发延迟/抖动与独立留出实测）仍待实验室联机补采，V07-A / `EXP-AR` 保持 `BLOCKED`。
+6. **接续计划**。待负责人授权后推送 `arspectwin_v07a_stage0_sr430_intake` 开 PR 跑远端 CI 并合入 `main`；随后在实验室按 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md) 第 4 节推进 Stage 1–3 真实标定与留出观测采集。

@@ -1,3 +1,17 @@
+# V07-A Stage 0：真实 SR-500i + SR430 + R928 离线接入与实采核验（2026-12-14）
+
+开发基线为 PR #21 合并提交 `9294f8e`（`main`，主线 [CI #49119451786 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49119451786)），任务分支 `arspectwin_v07a_stage0_sr430_intake`，软件包版本元数据保持 `0.2.0`。本阶段严格零硬件联机、对本地实验室副本只读核验、不提交受限原始数据。
+
+| 子项 | 可验收交付与科学边界 |
+|---|---|
+| S0-01 | 建立只读站点硬件档案 `configs/experiments/sr500i_sr430_r928_profile_v0.1.0.yaml`（`SR-2357`、R928 `[185, 900] nm` 截止、手动出射狭缝刻度 `10`、SR430 `32767` 单 bin 上限与 `100 µs` 可信门宽），明确以接口 B 为主通道并排除 CCD 接口 C。 |
+| S0-02 | 交付 `experiment/sr430_meta.py` 只读解析 `spectro-meta/1`、波长暗本底 CSV 与 `波长标定.json`，实现扫描/sidecar 交叉审计；扩展 `experiment/v07a_sr430_protocol.py` 增加 R928 物理截止与 $> 600\ \mathrm{nm}$ 长通滤光片核验门禁。 |
+| S0-03 | 扩展 `experiment/sr430.py` 与 `sr430_forward.py`：逐点解析 `# qc_flags=wl:bits`、新增 `SR430QCReviewWaiver`（永不豁免硬件饱和）、新增显式相对形状对比入口 `compare_sr430_relative_shape`（`count_basis = "relative_shape_uncalibrated_etendue"`，`absolute_flux_calibrated = False`，`experimental_validation = False`）。 |
+| S0-04 | 交付 `experiment/sr430_time_resolved.py`：1024-bin 单波长与 2-D 矩阵只读读取、单 bin `>= 32767` 饱和拦截、经验 Fano 因子（ $\mathrm{Var} / \mathrm{Mean}$ ）过离散审计、`>= 100 µs` 守恒重分箱及 Mode B / 未标定 Mode A 物理 $t = 0$ 寿命声明拒绝。 |
+| S0-05 | 新增可移植单元测试 `tests/test_v07a_stage0_sr430_adapters.py` 并完成本机实采测试副本只读端到端核验，同步交付 [V07-A Stage 0 报告](../docs/V07A_STAGE0_SR430_INTAKE.zh.md)，保持 E4/E5 `BLOCKED` 与 0 新增包边/环。 |
+
+---
+
 # V0.7-D 科学验证、瞬态精度与多物种系统收敛（2026-12-13）
 
 开发基线为 PR #20 合并提交 `041e35f646b395c0331959ebf97041bd7e8b639e`（`main`），PR #19（`9adcb7c`，[CI #49091583336](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49091583336)）与 PR #20（`041e35f`，[CI #49095240460](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49095240460)）均已合并。软件包正式版本元数据保持 `0.2.0`。任务分支为 `arspectwin_v07d_scientific_convergence`。

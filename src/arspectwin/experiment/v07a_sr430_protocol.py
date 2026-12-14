@@ -70,6 +70,8 @@ class V07AArtifactBinding(StrictModel):
     entrance_slit_um: float | None = Field(default=None, gt=0.0)
     exit_slit_um: float | None = Field(default=None, gt=0.0)
     pmt_voltage_V: float | None = Field(default=None, gt=0.0)
+    filter_wheel_slot: int | None = Field(default=None, ge=1)
+    order_sorting_filter_verified: bool | None = None
     dataset_role: DatasetRole | None = None
     notes: str = ""
 
@@ -100,7 +102,13 @@ class V07AExperimentProtocolManifest(StrictModel):
     target_grating: int = Field(ge=1)
     target_entrance_slit_um: float = Field(gt=0.0)
     target_exit_slit_um: float = Field(gt=0.0)
-    target_pmt_voltage_V: float = Field(gt=0.0)
+    target_pmt_voltage_V: float = Field(
+        gt=0.0,
+        description="PMT high-voltage magnitude in V (e.g. 1000.0 for -1000 V cathode supply).",
+    )
+    detector_cutoff_min_nm: float = Field(default=185.0, gt=0.0)
+    detector_cutoff_max_nm: float = Field(default=900.0, gt=0.0)
+    require_order_sorting_filter_above_nm: float = Field(default=600.0, gt=0.0)
     items: tuple[V07AArtifactBinding, ...] = Field(min_length=1)
     human_review: HumanReviewRecord = HumanReviewRecord()
 
@@ -108,6 +116,8 @@ class V07AExperimentProtocolManifest(StrictModel):
     def _validate_manifest(self) -> V07AExperimentProtocolManifest:
         if self.target_wavelength_min_nm >= self.target_wavelength_max_nm:
             raise ValueError("target_wavelength_min_nm must be < target_wavelength_max_nm")
+        if self.detector_cutoff_min_nm >= self.detector_cutoff_max_nm:
+            raise ValueError("detector_cutoff_min_nm must be < detector_cutoff_max_nm")
         keys = [item.item_key for item in self.items]
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate V07A item_key in protocol manifest")
@@ -251,6 +261,16 @@ def evaluate_v07a_readiness(manifest: V07AExperimentProtocolManifest) -> V07ARea
         "independent_holdout_discharge",
     }
 
+    if (
+        manifest.target_wavelength_min_nm < manifest.detector_cutoff_min_nm
+        or manifest.target_wavelength_max_nm > manifest.detector_cutoff_max_nm
+    ):
+        mismatches.append(
+            f"target wavelength [{manifest.target_wavelength_min_nm}, "
+            f"{manifest.target_wavelength_max_nm}] nm exceeds detector physical sensitivity "
+            f"[{manifest.detector_cutoff_min_nm}, {manifest.detector_cutoff_max_nm}] nm"
+        )
+
     for key in REQUIRED_V07A_ITEMS:
         rec = by_key.get(key)
         if rec is None or not rec.present:
@@ -284,6 +304,15 @@ def evaluate_v07a_readiness(manifest: V07AExperimentProtocolManifest) -> V07ARea
                     f"not span target [{manifest.target_wavelength_min_nm}, "
                     f"{manifest.target_wavelength_max_nm}] nm"
                 )
+            if (
+                manifest.target_wavelength_max_nm > manifest.require_order_sorting_filter_above_nm
+                and key in ("spectral_response", "independent_holdout_discharge")
+                and rec.order_sorting_filter_verified is not True
+            ):
+                mismatches.append(
+                    f"{key}: order-sorting long-pass filter not verified for "
+                    f"wavelength > {manifest.require_order_sorting_filter_above_nm:.0f} nm"
+                )
         if key == "independent_holdout_discharge" and rec.dataset_role not in (
             DatasetRole.VALIDATION,
             DatasetRole.BLIND_TEST,
@@ -291,6 +320,41 @@ def evaluate_v07a_readiness(manifest: V07AExperimentProtocolManifest) -> V07ARea
             mismatches.append(
                 "independent_holdout_discharge: requires dataset_role in (validation, blind_test)"
             )
+
+    cal_optical_slots = {
+        key: by_key[key].filter_wheel_slot
+        for key in ("wavelength_calibration", "ilsf_calibration", "spectral_response")
+        if key in by_key and by_key[key].present and by_key[key].filter_wheel_slot is not None
+    }
+    if len(set(cal_optical_slots.values())) > 1:
+        mismatches.append(
+            f"spectral_response: filter_wheel_slot mismatch across optical calibration items "
+            f"({cal_optical_slots})"
+        )
+
+    if (
+        manifest.target_wavelength_max_nm > manifest.require_order_sorting_filter_above_nm
+    ):
+        resp_rec = by_key.get("spectral_response")
+        hold_rec = by_key.get("independent_holdout_discharge")
+        if (
+            resp_rec is not None
+            and resp_rec.present
+            and hold_rec is not None
+            and hold_rec.present
+        ):
+            if resp_rec.filter_wheel_slot is None or hold_rec.filter_wheel_slot is None:
+                mismatches.append(
+                    "independent_holdout_discharge: filter_wheel_slot must be declared on both "
+                    "spectral_response and independent_holdout_discharge above "
+                    f"{manifest.require_order_sorting_filter_above_nm:.0f} nm"
+                )
+            elif resp_rec.filter_wheel_slot != hold_rec.filter_wheel_slot:
+                mismatches.append(
+                    "independent_holdout_discharge: filter_wheel_slot mismatch "
+                    f"(spectral_response={resp_rec.filter_wheel_slot}, "
+                    f"holdout={hold_rec.filter_wheel_slot})"
+                )
 
     reviewed = manifest.human_review.status is HumanReviewStatus.APPROVED
     cal_keys = set(REQUIRED_V07A_ITEMS) - {"independent_holdout_discharge"}
