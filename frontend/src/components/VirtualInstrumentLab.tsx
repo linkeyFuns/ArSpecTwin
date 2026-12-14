@@ -59,9 +59,11 @@ interface SpectrumCurves {
   full_point_count: number
 }
 
+type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet'
+
 interface SynthesizeResponse {
   physics_cache_id: string
-  species_mode: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps'
+  species_mode: VirtualPhysicsMode
   spectrum_sha256: string
   line_counts: Record<string, number>
   scientific_scope: string
@@ -71,7 +73,7 @@ interface SynthesizeResponse {
 interface ObserveResponse {
   physics_cache_id: string
   kinetics_recomputed: boolean
-  species_mode: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps'
+  species_mode: VirtualPhysicsMode
   spectrum_sha256: string
   instrument_enabled: boolean
   config_id: string
@@ -85,6 +87,8 @@ interface ObserveResponse {
   degradation_reasons: string[]
   assumption_parameters: string[]
   provenance_summary: Record<string, string>
+  parameter_roles: Record<string, 'operator' | 'identity_only' | 'inactive'>
+  applicability_notes: string[]
   scientific_scope: string
   line_counts: Record<string, number>
   spectrum: SpectrumCurves
@@ -129,7 +133,7 @@ async function readJson<T>(res: Response): Promise<T> {
 
 export function VirtualInstrumentLab() {
   const [presets, setPresets] = useState<PresetsResponse | null>(null)
-  const [speciesMode, setSpeciesMode] = useState<'ar_i' | 'ar_i_ar_ii' | 'n2_sps'>('n2_sps')
+  const [speciesMode, setSpeciesMode] = useState<VirtualPhysicsMode>('n2_sps')
   const [sourceMinNm, setSourceMinNm] = useState(332.0)
   const [sourceMaxNm, setSourceMaxNm] = useState(383.0)
   const [samplingFwhmNm, setSamplingFwhmNm] = useState(0.05)
@@ -199,10 +203,11 @@ export function VirtualInstrumentLab() {
     }
   }, [])
 
-  const onSpeciesChange = (next: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps') => {
+  const onSpeciesChange = (next: VirtualPhysicsMode) => {
     setSpeciesMode(next)
     setPhysicsResult(null)
-    if (next === 'n2_sps') {
+    setObserveResult(null)
+    if (next === 'n2_sps' || next === 'n2_triplet') {
       setSourceMinNm(332.0)
       setSourceMaxNm(383.0)
       if (activeConfig) {
@@ -435,9 +440,12 @@ export function VirtualInstrumentLab() {
                 aria-label="物种与物理模型"
                 className={fieldCls}
                 value={speciesMode}
-                onChange={(e) => onSpeciesChange(e.target.value as 'ar_i' | 'ar_i_ar_ii' | 'n2_sps')}
+                onChange={(e) => onSpeciesChange(e.target.value as VirtualPhysicsMode)}
               >
                 <option value="n2_sps">N₂ SPS (v&apos;=0) 光学薄分子带（内置常数，零外部依赖）</option>
+                <option value="n2_triplet" disabled={!presets?.n2_sps_available}>
+                  N₂ SPS 三重态精细结构参考谱
+                </option>
                 <option value="ar_i" disabled={!presets?.ar_i_available}>
                   Ar I 全真空玻尔兹曼源谱
                 </option>
@@ -466,7 +474,7 @@ export function VirtualInstrumentLab() {
                 onChange={(e) => setSourceMaxNm(Number(e.target.value))}
               />
             </label>
-            {speciesMode === 'n2_sps' ? (
+            {speciesMode === 'n2_sps' || speciesMode === 'n2_triplet' ? (
               <>
                 <label className="grid gap-1 text-xs text-slate-700">
                   转动温度 T_rot / K
@@ -890,6 +898,9 @@ export function VirtualInstrumentLab() {
             </span>
           </div>
           <p className="text-xs text-slate-600">{observeResult.scientific_scope}</p>
+          {observeResult.applicability_notes.map((message) => (
+            <p key={message} className="text-xs text-amber-800">{message}</p>
+          ))}
           {observeResult.degradation_reasons.length > 0 && (
             <div className="mt-2 rounded bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
               参数缺失/降级说明：{observeResult.degradation_reasons.join('；')}
@@ -949,6 +960,7 @@ export function VirtualInstrumentLab() {
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="py-1 pr-2">参数</th>
                     <th className="py-1">来源类型</th>
+                    <th className="py-1">本次用途</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -970,6 +982,9 @@ export function VirtualInstrumentLab() {
                           {src}
                         </span>
                       </td>
+                      <td className="py-1">{{
+                        operator: '参与计算', identity_only: '配置身份', inactive: '本次未使用',
+                      }[observeResult.parameter_roles[key]] ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -83,6 +83,27 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     assert arr_data["capability_level"] == "synthetic_absolute_counts"
     assert arr_data["sampled_observation"] is not None
     assert arr_data["spectrum"]["convolved_W_m2_sr_nm"] is not None
+    assert arr_data["parameter_roles"]["entrance_slit_um"] == "identity_only"
+    assert any("小于 0.25 nm" in note for note in arr_data["applicability_notes"])
+
+    # Strongly resolved N2 source uses the existing independent triplet solver.
+    r_triplet = client.post("/api/scene-lab/virtual/observe", json={
+        "physics": {
+            "species_mode": "n2_triplet",
+            "source_min_nm": 333.0,
+            "source_max_nm": 382.0,
+            "n2_rotational_temperature_K": 650.0,
+        },
+        "instrument_enabled": True,
+        "instrument": arr_cfg,
+    })
+    assert r_triplet.status_code == 200, r_triplet.text
+    triplet = r_triplet.json()
+    assert triplet["species_mode"] == "n2_triplet"
+    assert triplet["spectrum_sha256"] != spec_sha
+    assert triplet["line_counts"]["N2 SPS triplet (v'=0)"] > 0
+    assert triplet["applicability_notes"] == []
+    assert triplet["experimental_validation"] is False
 
     # 5. Path B optics derivation endpoint
     r_opt = client.post(

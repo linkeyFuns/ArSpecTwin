@@ -51,7 +51,12 @@ from arspectwin.spectra.contract_v2 import (
     spectrum_v2,
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
+from arspectwin.spectra.molecular_n2_reference import (
+    TripletReferenceSpectrum,
+    synthesize_n2_sps_triplet_reference,
+)
 from arspectwin.spectra.molecular_n2_sps import (
+    MolecularBandSpectrum,
     load_n2_sps_catalog,
     synthesize_n2_sps_spectrum,
 )
@@ -74,6 +79,7 @@ _SOURCE_MANIFESTS = {
     "Ar I": "ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
     "Ar II": "ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
 }
+VirtualPhysicsMode = Literal["ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet"]
 
 
 def _reject_bool_num(value: Any) -> Any:
@@ -96,7 +102,7 @@ class _RawV2:
 @dataclass(frozen=True)
 class _CachedPhysicsEntry:
     cache_id: str
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    species_mode: VirtualPhysicsMode
     intrinsic: SpectrumV2
     emergent: SpectrumV2
     spectrum_sha256: str
@@ -109,7 +115,7 @@ class VirtualPhysicsRequest(StrictModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"] = "ar_i"
+    species_mode: VirtualPhysicsMode = "ar_i"
     source_min_nm: _NO_BOOL_FLOAT = Field(default=740.0, ge=190.0, lt=1150.0)
     source_max_nm: _NO_BOOL_FLOAT = Field(default=820.0, gt=190.0, le=1150.0)
     source_sampling_fwhm_nm: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.005, le=2.0)
@@ -141,7 +147,7 @@ class VirtualSpectrumCurves(StrictModel):
 
 class VirtualSynthesizeResponse(StrictModel):
     physics_cache_id: str
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    species_mode: VirtualPhysicsMode
     wavelength_medium: Literal["vacuum"] = "vacuum"
     spectrum_sha256: str
     line_counts: dict[str, int]
@@ -173,7 +179,7 @@ class VirtualObserveRequest(StrictModel):
 class VirtualObserveResponse(StrictModel):
     physics_cache_id: str
     kinetics_recomputed: bool
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    species_mode: VirtualPhysicsMode
     spectrum_sha256: str
     instrument_enabled: bool
     config_id: str
@@ -188,6 +194,10 @@ class VirtualObserveResponse(StrictModel):
     assumption_parameters: tuple[str, ...]
     provenance_summary: dict[str, str]
     scientific_scope: str
+    applicability_notes: tuple[str, ...] = ()
+    parameter_roles: dict[str, Literal["operator", "identity_only", "inactive"]] = Field(
+        default_factory=dict
+    )
     line_counts: dict[str, int]
     spectrum: VirtualSpectrumCurves
     observation_axis_nm: list[float]
@@ -248,6 +258,29 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
     h.update(np.ascontiguousarray(spec.wavelength_m, dtype="<f8").tobytes())
     h.update(np.ascontiguousarray(spec.spectral_density, dtype="<f8").tobytes())
     return "sha256:" + h.hexdigest()
+
+
+def _n2_applicability(
+    model: VirtualPhysicsMode,
+    config: VirtualInstrumentConfig,
+    capability: InstrumentCapabilityLevel,
+) -> tuple[str, ...]:
+    if model != "n2_sps":
+        return ()
+    omitted = "Hund case (b) 省略三重态精细结构。"
+    if capability == "ideal_physical_only":
+        return (omitted + "可用三重态参考谱对照理想源谱。",)
+    if config.kind == "scanning_monochromator":
+        return (omitted + "矩形通带宽度不可直接套用 Gaussian 0.25 nm 的数值验证边界。",)
+    start = config.ilsf_fwhm_nm.value
+    assert start is not None
+    end = config.ilsf_fwhm_end_nm.value if config.ilsf_fwhm_end_nm is not None else start
+    assert end is not None
+    if min(start, end) < 0.25:
+        return (omitted + "最小仪器 FWHM 小于 0.25 nm，建议用三重态参考谱核对混线及转动温度。",)
+    if config.ilsf_lorentz_fraction.value != 0.0 or start != end:
+        return (omitted + "0.25 nm 的既有证据限于固定 Gaussian 线型。",)
+    return (omitted + "当前固定 Gaussian FWHM 落在已对照的分辨率范围，适用性仍取决于工况。",)
 
 
 class VirtualLabService:
@@ -332,39 +365,58 @@ class VirtualLabService:
         )
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
-        if req.species_mode == "n2_sps":
+        if req.species_mode in ("n2_sps", "n2_triplet"):
             n2_path = self.source_root / _N2_CATALOG_REL
             if not n2_path.is_file():
                 raise SimulatorUnavailableError(
                     "缺少 N2 SPS 常数配置 configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
                 )
-            catalog, _ = load_n2_sps_catalog(n2_path)
+            catalog, catalog_sha = load_n2_sps_catalog(n2_path)
             step_nm = min(req.source_sampling_fwhm_nm / 6.0, 0.005)
+            if req.species_mode == "n2_triplet":
+                step_nm = min(step_nm, req.n2_gaussian_sigma_nm / 3.0)
             n_pts = max(int(np.ceil((req.source_max_nm - req.source_min_nm) / step_nm)) + 1, 200)
             if n_pts > 80_000:
                 raise SimulatorInvalidRequestError("N2 源谱采样点数超过工作台预算（> 80000）")
             grid_m = np.linspace(req.source_min_nm * _NM, req.source_max_nm * _NM, n_pts)
-            res = synthesize_n2_sps_spectrum(
-                catalog,
-                rotational_temperature_K=req.n2_rotational_temperature_K,
-                upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
-                wavelength_m=grid_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
-            )
+            res: MolecularBandSpectrum | TripletReferenceSpectrum
+            if req.species_mode == "n2_triplet":
+                try:
+                    res = synthesize_n2_sps_triplet_reference(
+                        catalog,
+                        rotational_temperature_K=req.n2_rotational_temperature_K,
+                        upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
+                        wavelength_m=grid_m,
+                        wavelength_medium=WavelengthMedium.VACUUM,
+                        gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
+                        max_j_upper=100,
+                    )
+                except ValueError as error:
+                    raise SimulatorInvalidRequestError(f"N₂ 三重态源谱：{error}") from error
+                scope = "N₂ SPS v'=0 中间耦合三重态参考谱，包含精细结构，证据 E2。"
+                line_label = "N2 SPS triplet (v'=0)"
+            else:
+                res = synthesize_n2_sps_spectrum(
+                    catalog,
+                    rotational_temperature_K=req.n2_rotational_temperature_K,
+                    upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
+                    wavelength_m=grid_m,
+                    wavelength_medium=WavelengthMedium.VACUUM,
+                    gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
+                    catalog_sha256=catalog_sha,
+                )
+                scope = "N₂ SPS v'=0 Hund case (b) 光学薄合成谱，使用自旋求和线强。"
+                line_label = "N2 SPS (v'=0)"
             spec_sha = _sha256_spectrum(res.spectrum_v2)
             cache_id = uuid.uuid4().hex[:12]
             return _CachedPhysicsEntry(
                 cache_id=cache_id,
-                species_mode="n2_sps",
+                species_mode=req.species_mode,
                 intrinsic=res.spectrum_v2,
                 emergent=res.spectrum_v2,
                 spectrum_sha256=spec_sha,
-                line_counts={"N2 SPS (v'=0)": len(res.lines)},
-                scientific_scope=(
-                    "N2 C 3Pi_u (v'=0) -> B 3Pi_g Hund (b) 光学薄分子带合成谱（E2/E3，"
-                    "simulation_assumption_only=True，Hund (b) 适用域 FWHM >= 0.25 nm）。"
-                ),
+                line_counts={line_label: len(res.lines)},
+                scientific_scope=scope,
             )
 
         # Ar I or Ar I + Ar II vacuum Boltzmann source
@@ -559,7 +611,9 @@ class VirtualLabService:
             degradation_reasons=obs.degradation_reasons,
             assumption_parameters=obs.capability.assumption_parameters,
             provenance_summary=obs.capability.provenance_summary,
+            parameter_roles=obs.capability.parameter_roles,
             scientific_scope=entry.scientific_scope,
+            applicability_notes=_n2_applicability(entry.species_mode, cfg, obs.output_capability),
             line_counts=entry.line_counts,
             spectrum=VirtualSpectrumCurves(
                 wavelength_nm=(wl_src[idx] / _NM).tolist(),

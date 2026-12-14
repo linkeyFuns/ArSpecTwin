@@ -749,7 +749,6 @@ def _parameter_roles(
             if config.kind == "array_spectrometer":
                 active.add("exposure_s")
             else:
-                active.discard("nonlinearity_curvature")
                 active.update({"gate_width_s", "gate_delay_s", "intensifier_gain"})
     return {
         name: "operator" if name in active else

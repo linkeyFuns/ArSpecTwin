@@ -33,7 +33,8 @@ from numpy.typing import NDArray
 
 from arspectwin.instrument.acquisition import ScanAxis, TimeBinSpec
 from arspectwin.instrument.config import GeneralSpectrometerConfig
-from arspectwin.instrument.general import variable_pseudo_voigt_ilsf
+from arspectwin.instrument.detector import DetectorObservation, sample_detector
+from arspectwin.instrument.general import digitize_array_counts, variable_pseudo_voigt_ilsf
 from arspectwin.instrument.sr430 import (
     RectangularPreviewBudgetExceeded,
     SR430Configuration,
@@ -143,6 +144,16 @@ class _TransientGateSpectrumSource:
 
 
 @dataclass(frozen=True)
+class ICCDReadout:
+    """Primary photoelectron expectation and intensified detector output in separate stages."""
+
+    expected_primary_photoelectrons: FloatArray
+    linear_variance_counts2: FloatArray
+    expected_full_well_mask: NDArray[np.bool_]
+    sampled_readout: DetectorObservation | None
+
+
+@dataclass(frozen=True)
 class VirtualObservationResult:
     """Unified output of observing a physical spectrum through a VirtualInstrumentConfig."""
 
@@ -168,6 +179,7 @@ class VirtualObservationResult:
     degradation_reasons: tuple[str, ...] = ()
     temporal_quadrature_panel_count: int | None = None
     temporal_quadrature_relative_error_estimate: float | None = None
+    iccd_readout: ICCDReadout | None = None
 
 
 def _spectrum_sha256(spectrum: SpectrumV2) -> str:
@@ -667,8 +679,6 @@ def observe_transient_solution_with_virtual_instrument(
             "nonzero trigger_jitter_sigma_s is not yet supported on gated_intensified_array; "
             "use pmt_mcs_time_resolved for jittered transient gating"
         )
-    if config.nonlinearity_curvature != 0.0:
-        raise ValueError("nonzero nonlinearity_curvature is not supported for ICCD observations")
     if config.ilsf_lorentz_fraction.value is None:
         raise ValueError("ilsf_lorentz_fraction is required for pseudo-Voigt evaluation")
     assert config.gate_width_s.value is not None
@@ -789,10 +799,10 @@ def observe_transient_solution_with_virtual_instrument(
         exposure_s=float(config.gate_width_s.value),
         conversion_counts_m2_sr_per_joule=float(config.conversion_counts_m2_sr_per_joule.value),
         dark_rate_counts_s=float(config.dark_rate_counts_s.value),
-        read_noise_std_counts=float(config.read_noise_std_counts.value),
+        read_noise_std_counts=0.0,
         full_well_counts=float(config.full_well_counts.value),
         adc_bits=config.adc_bits,
-        nonlinearity_curvature=config.nonlinearity_curvature,
+        nonlinearity_curvature=0.0,
         simulation_assumption_only=True,
     )
     native_pe = observe_exit_spectrum(
@@ -800,23 +810,25 @@ def observe_transient_solution_with_virtual_instrument(
     )
     assert isinstance(native_pe, ArraySceneObservation)
     expected_pe = np.asarray(native_pe.native.expected_linear_counts, dtype=np.float64)
-    expected_intensified = gain * expected_pe
+    read_noise = config.read_noise_std_counts.value
+    full_well = config.full_well_counts.value
+    with np.errstate(over="ignore", invalid="ignore"):
+        expected_intensified = gain * expected_pe
+        variance = gain * expected_intensified + read_noise * read_noise
+    if not np.all(np.isfinite(variance)) or not np.all(np.isfinite(expected_intensified)):
+        raise ValueError("ICCD linear count expectation or variance is non-finite")
 
-    sampled: FloatArray | None = None
+    sampled: DetectorObservation | None = None
     if random_seed is not None:
         # Sample photoelectron Poisson shot noise BEFORE multiplying by intensifier gain G
         # so intensified shot-noise variance scales physically as G^2 * N_pe (+ read_noise^2).
         rng = np.random.default_rng(random_seed)
-        pe_draw = rng.poisson(np.maximum(expected_pe, 0.0)).astype(np.float64)
-        read_draw = (
-            rng.normal(0.0, float(config.read_noise_std_counts.value), size=pe_draw.shape)
-            if float(config.read_noise_std_counts.value) > 0.0
-            else 0.0
+        pe_draw = sample_detector(expected_pe, 0.0, rng)
+        read_draw = rng.normal(0.0, read_noise, size=pe_draw.shape) if read_noise > 0.0 else 0.0
+        sampled = digitize_array_counts(
+            gain * pe_draw + read_draw, full_well_counts=full_well, adc_bits=config.adc_bits,
+            nonlinearity_curvature=config.nonlinearity_curvature,
         )
-        raw_counts = gain * pe_draw + read_draw
-        fw = float(config.full_well_counts.value)
-        adc_max = float((1 << config.adc_bits) - 1)
-        sampled = np.clip(np.rint(np.clip(raw_counts, 0.0, fw)), 0.0, adc_max)
 
     offset_m = offset_nm * 1e-9
     centers = 0.5 * (native_pe.pixel_edges_m[:-1] + native_pe.pixel_edges_m[1:]) - offset_m
@@ -837,14 +849,16 @@ def observe_transient_solution_with_virtual_instrument(
         observation_axis_m=centers,
         observation_unit="counts (ICCD gate-integrated, gain-amplified)",
         expected_observation=expected_intensified,
-        sampled_observation=sampled,
+        sampled_observation=None if sampled is None else sampled.counts,
         native_array=native_pe,
         temporal_quadrature_panel_count=panel_count,
         temporal_quadrature_relative_error_estimate=rel_error,
+        iccd_readout=ICCDReadout(expected_pe, variance, expected_intensified >= full_well, sampled),
     )
 
 
 __all__ = [
+    "ICCDReadout",
     "VirtualObservationResult",
     "observe_steady_spectrum_with_virtual_instrument",
     "observe_transient_solution_with_virtual_instrument",

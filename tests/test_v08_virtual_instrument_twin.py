@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.special import ndtr
 
 from arspectwin.datasets.v08_ml_benchmark import run_v08_instrument_conditioned_benchmark
 from arspectwin.datasets.virtual_experiment_sweep import (
@@ -331,6 +332,53 @@ def test_ideal_no_instrument_dual_observation_and_analytic_ilsf() -> None:
     np.testing.assert_allclose(obs_replay.expected_observation, obs_arr.expected_observation)
 
 
+def test_array_blend_variable_width_and_tilt_match_independent_pixel_integrals() -> None:
+    wl_m = np.linspace(744.0, 756.0, 4801) * 1e-9
+    line_indices = np.searchsorted(wl_m, np.asarray([749.80, 750.10]) * 1e-9)
+    area = np.asarray([9.0, 4.0])
+    density = np.zeros_like(wl_m)
+    density[line_indices] = area / ((wl_m[line_indices + 1] - wl_m[line_indices - 1]) / 2.0)
+    convention = PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE
+    src = spectrum_v2(
+        _RawSpec(wl_m, density, WavelengthMedium.VACUUM, convention),
+        grid=SpectralGridDeclaration(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            photon_energy_convention=convention,
+            spectral_density_unit=SpectralDensityUnit.PER_METRE,
+        ),
+    )
+    start_nm, end_nm = 0.1, 0.5
+    fraction = 0.3
+    cfg = _contract_array(
+        n_channels=80,
+        ilsf_fwhm_nm=TrackedParameter(value=start_nm, unit="nm", source="user_defined"),
+        ilsf_fwhm_end_nm=TrackedParameter(value=end_nm, unit="nm", source="user_defined"),
+        ilsf_lorentz_fraction=TrackedParameter(
+            value=fraction, unit="dimensionless", source="user_defined",
+        ),
+        relative_response=SpectralCurveSpec(wavelength_nm=(744.0, 756.0), values=(0.3, 1.0)),
+    )
+    result = observe_steady_spectrum_with_virtual_instrument(src, cfg)
+    native = result.native_array
+    assert native is not None and cfg.relative_response is not None
+    center_nm = wl_m[line_indices] * 1e9
+    fwhm_nm = start_nm + (end_nm - start_nm) * (center_nm - 746.0) / 8.0
+    sigma = fwhm_nm / math.sqrt(8.0 * math.log(2.0))
+    gamma = fwhm_nm / 2.0
+    response = 0.3 + 0.7 * (center_nm - 744.0) / 12.0
+    delta_nm = native.pixel_edges_m[:, None] * 1e9 - center_nm[None, :]
+    cdf = (1.0 - fraction) * ndtr(delta_nm / sigma) + fraction * (
+        0.5 + np.arctan(delta_nm / gamma) / math.pi
+    )
+    analytical_pixels = np.diff(cdf, axis=0) @ (area * response)
+    exposure = native.acquisition.instrument.exposure_s
+    scale = native.acquisition.instrument.conversion_counts_m2_sr_per_joule
+    dark = native.acquisition.instrument.dark_rate_counts_s * exposure
+    pixels = (result.expected_observation - dark) / (exposure * scale)
+    np.testing.assert_allclose(pixels, analytical_pixels, rtol=5e-4, atol=0.0)
+    assert np.sum(pixels) == pytest.approx(float(np.sum(analytical_pixels)), rel=2e-7)
+
+
 def test_path_b_grating_derivation_hardware_profile_and_illegal_guards() -> None:
     # 1. Path B grating equation analytic verification (Littrow: phi=0, sin(beta)=m*lam/(2*d))
     optics = GratingOpticsSpec(
@@ -567,6 +615,44 @@ def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
     assert obs_iccd.temporal_quadrature_panel_count >= 2
     assert obs_iccd.temporal_quadrature_relative_error_estimate is not None
     assert obs_iccd.temporal_quadrature_relative_error_estimate <= 1e-5
+    assert obs_iccd.iccd_readout is not None
+    well = float(np.max(obs_iccd.expected_observation)) / 2.0
+    curved = iccd_cfg.model_copy(update={
+        "full_well_counts": TrackedParameter(value=well, unit="counts", source="user_defined"),
+        "adc_bits": 8, "nonlinearity_curvature": 0.25,
+    })
+    measured = observe_transient_solution_with_virtual_instrument(
+        sol, snap, line_of_sight_m=0.05, config=curved, random_seed=41,
+    )
+    readout = measured.iccd_readout
+    assert readout is not None and readout.sampled_readout is not None
+    np.testing.assert_array_equal(
+        readout.expected_full_well_mask, measured.expected_observation >= well,
+    )
+    assert np.any(readout.expected_full_well_mask)
+    rng = np.random.default_rng(41)
+    primary = readout.expected_primary_photoelectrons
+    raw = 20.0 * rng.poisson(primary) + rng.normal(0.0, 3.0, size=primary.shape)
+    clipped = np.clip(raw / well, 0.0, 1.0)
+    codes = np.rint((clipped + 0.25 * clipped * (1.0 - clipped)) * 255.0)
+    np.testing.assert_allclose(measured.sampled_observation, codes * well / 255.0)
+    np.testing.assert_array_equal(readout.sampled_readout.saturated_mask, raw >= well)
+    np.testing.assert_allclose(readout.linear_variance_counts2, 400.0 * primary + 9.0)
+    no_dark = curved.model_copy(update={
+        "dark_rate_counts_s": TrackedParameter(value=0.0, unit="counts/s", source="ideal"),
+    })
+    signal_only = observe_transient_solution_with_virtual_instrument(
+        sol, snap, line_of_sight_m=0.05, config=no_dark,
+    )
+    np.testing.assert_allclose(measured.expected_observation - signal_only.expected_observation,
+                               20.0 * 10.0 * 50e-6, atol=1e-5, rtol=0.0)
+    jittered = curved.model_copy(update={
+        "trigger_jitter_sigma_s": TrackedParameter(value=1e-6, unit="s", source="user_defined"),
+    })
+    with pytest.raises(ValueError, match="not yet supported"):
+        observe_transient_solution_with_virtual_instrument(
+            sol, snap, line_of_sight_m=0.05, config=jittered,
+        )
 
     steady_arr = VirtualInstrumentConfig(
         config_id="steady-only",
@@ -777,8 +863,13 @@ def test_v08_review_hardening_c1_c2_c3_r1_to_r7() -> None:
     sum_b = float(np.sum(obs_b.expected_observation))
     assert math.isclose(sum_a, sum_b, rel_tol=0.02)
     assert obs_a.sampled_observation is not None
-    # Gain=20 integer multiples when read_noise=0
-    assert np.all(obs_a.sampled_observation % 20 == 0)
+    assert obs_a.iccd_readout is not None
+    primary = obs_a.iccd_readout.expected_primary_photoelectrons
+    np.testing.assert_allclose(obs_a.iccd_readout.linear_variance_counts2, 20.0**2 * primary)
+    photoelectrons = np.random.default_rng(7).poisson(primary)
+    adc_levels = (1 << 24) - 1
+    expected_codes = np.rint(np.minimum(20.0 * photoelectrons, 1e7) * adc_levels / 1e7)
+    np.testing.assert_allclose(obs_a.sampled_observation, expected_codes * (1e7 / adc_levels))
 
     # pmt_mcs_time_resolved end-to-end on TransientCRSolution (R8)
     mcs_cfg = VirtualInstrumentConfig(
