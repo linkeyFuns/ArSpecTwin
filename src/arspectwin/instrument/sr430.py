@@ -18,6 +18,7 @@ from arspectwin.spectra.coordinates import (
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
+_MAX_PREVIEW_PANELS = 20_000_000
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -102,6 +103,72 @@ class SR430CountExpectation:
         return self.expected_raw_counts
 
 
+def integrate_rectangular_passbands(
+    source: FloatArray,
+    radiance: FloatArray,
+    centers: FloatArray,
+    width_m: float,
+    *,
+    medium: WavelengthMedium,
+    response: FloatArray,
+    efficiency: tuple[float, ...],
+    photon_weighted: bool,
+    clip_coordinate_roundoff: bool,
+    preview_zero_outside_source: bool = False,
+) -> FloatArray:
+    """Integrate linear tabulated radiance and response over full rectangular windows.
+
+    Coordinates are metres in ``medium``. A photon-weighted result has units
+    photons/(s m² sr). Otherwise the result is energy radiance in W/(m² sr).
+    Inputs are increasing axes, and the response is dimensionless on its axis.
+    The unweighted preview may show partial windows at the stored source edges.
+    """
+    half_width = width_m / 2.0
+    lower, upper = centers - half_width, centers + half_width
+    coverage_lo = max(source[0], response[0])
+    coverage_hi = min(source[-1], response[-1])
+    tolerance = (
+        32 * np.finfo(np.float64).eps * max(coverage_lo, coverage_hi)
+        if clip_coordinate_roundoff else 0.0
+    )
+    if preview_zero_outside_source:
+        if photon_weighted or not np.all(np.asarray(efficiency) == 1.0):
+            raise ValueError("truncated passband preview requires a flat unit response")
+    elif lower[0] < coverage_lo - tolerance or upper[-1] > coverage_hi + tolerance:
+        raise ValueError("SR430 passband lies outside the source or calibration domain")
+    if clip_coordinate_roundoff or preview_zero_outside_source:
+        lower = np.maximum(lower, coverage_lo)
+        upper = np.minimum(upper, coverage_hi)
+
+    integrals = np.empty(centers.size, dtype=np.float64)
+    source_start = np.searchsorted(source, lower, side="right")
+    source_end = np.searchsorted(source, upper, side="left")
+    response_start = np.searchsorted(response, lower, side="right")
+    response_end = np.searchsorted(response, upper, side="left")
+    if preview_zero_outside_source and int(np.sum(source_end - source_start + 1)) > (
+        _MAX_PREVIEW_PANELS
+    ):
+        raise ValueError("rectangular passband preview exceeds its integration workload budget")
+    for index, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
+        if lo >= hi:
+            raise ValueError("SR430 passband is below coordinate precision")
+        grid = np.unique(np.concatenate((
+            [lo, hi], source[source_start[index]:source_end[index]],
+            response[response_start[index]:response_end[index]],
+        )))
+        half_steps = np.diff(grid) / 2.0
+        middle = grid[:-1] + half_steps
+        offset = half_steps / np.sqrt(3.0)
+        nodes = np.concatenate((middle - offset, middle + offset))
+        values = np.interp(nodes, source, radiance)
+        if photon_weighted:
+            vacuum = convert_wavelength_medium(nodes, source=medium, target=WavelengthMedium.VACUUM)
+            values = energy_radiance_to_photon_radiance(vacuum, values)
+        weights = np.interp(nodes, response, efficiency)
+        integrals[index] = np.dot(np.tile(half_steps, 2), values * weights)
+    return integrals
+
+
 def predict_synthetic_sr430_counts(
     *,
     source_axis: ScanAxis,
@@ -147,43 +214,14 @@ def predict_synthetic_sr430_counts(
     radiance = np.asarray(spectral_radiance_W_m2_sr_m, dtype=np.float64)
     if radiance.shape != source.shape or not np.all(np.isfinite(radiance)) or np.any(radiance < 0):
         raise ValueError("SR430 spectral radiance must align with its axis, finite and nonnegative")
-    response = calibration.response_axis.center_wavelengths_m
-    half_width = calibration.monochromator_passband_m / 2.0
     centers = setpoints.center_wavelengths_m + calibration.wavelength_offset_m
-    lower, upper = centers - half_width, centers + half_width
-    coverage_lo = max(source[0], response[0])
-    coverage_hi = min(source[-1], response[-1])
-    tolerance = (
-        32 * np.finfo(np.float64).eps * max(coverage_lo, coverage_hi)
-        if clip_coordinate_roundoff else 0.0
-    )
-    if lower[0] < coverage_lo - tolerance or upper[-1] > coverage_hi + tolerance:
-        raise ValueError("SR430 passband lies outside the source or calibration domain")
-    if clip_coordinate_roundoff:
-        lower = np.maximum(lower, coverage_lo)
-        upper = np.minimum(upper, coverage_hi)
-
-    rates = np.empty(centers.size, dtype=np.float64)
     scale = calibration.collection_etendue_m2_sr * calibration.monochromator_transmission
-    for index, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
-        if lo >= hi:
-            raise ValueError("SR430 passband is below coordinate precision")
-        grid = np.unique(np.concatenate((
-            [lo, hi], source[(lo < source) & (source < hi)],
-            response[(lo < response) & (response < hi)],
-        )))
-        if grid.size < 2:
-            raise ValueError("SR430 passband is below coordinate precision")
-        half_steps = np.diff(grid) / 2.0
-        middle = grid[:-1] + half_steps
-        offset = half_steps / np.sqrt(3.0)
-        # Two-point Gauss quadrature integrates exactly the product of linear
-        # radiance, linear efficiency and vacuum wavelength between knots.
-        nodes = np.concatenate((middle - offset, middle + offset))
-        vacuum = convert_wavelength_medium(nodes, source=medium, target=WavelengthMedium.VACUUM)
-        photons = energy_radiance_to_photon_radiance(vacuum, np.interp(nodes, source, radiance))
-        efficiency = np.interp(nodes, response, calibration.quantum_efficiency)
-        rates[index] = scale * np.dot(np.tile(half_steps, 2), photons * efficiency)
+    rates = scale * integrate_rectangular_passbands(
+        source, radiance, centers, calibration.monochromator_passband_m,
+        medium=medium, response=calibration.response_axis.center_wavelengths_m,
+        efficiency=calibration.quantum_efficiency, photon_weighted=True,
+        clip_coordinate_roundoff=clip_coordinate_roundoff,
+    )
     total_rates = rates + calibration.dark_rate_counts_s
     if not np.all(np.isfinite(total_rates)) or np.any(
         total_rates > calibration.maximum_linear_rate_counts_s

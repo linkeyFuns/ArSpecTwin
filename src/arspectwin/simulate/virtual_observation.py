@@ -33,7 +33,11 @@ from numpy.typing import NDArray
 from arspectwin.instrument.acquisition import ScanAxis, TimeBinSpec
 from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.instrument.general import variable_pseudo_voigt_ilsf
-from arspectwin.instrument.sr430 import SR430Configuration, SR430SyntheticCalibration
+from arspectwin.instrument.sr430 import (
+    SR430Configuration,
+    SR430SyntheticCalibration,
+    integrate_rectangular_passbands,
+)
 from arspectwin.instrument.virtual_twin import (
     InstrumentCapabilityAssessment,
     InstrumentCapabilityLevel,
@@ -64,6 +68,7 @@ from arspectwin.spectra.contract_v2 import (
 )
 from arspectwin.spectra.coordinates import (
     SpectralDensityUnit,
+    convert_wavelength_medium,
     energy_radiance_to_photon_radiance,
 )
 from arspectwin.spectra.cr import atomic_cr_spectrum
@@ -73,6 +78,57 @@ from arspectwin.spectra.photon_energy import (
 )
 
 FloatArray = NDArray[np.float64]
+
+
+def _require_domain(
+    name: str, declared: tuple[float, float] | None, actual: tuple[float, float] | None,
+) -> None:
+    if declared is None:
+        return
+    if actual is None:
+        raise ValueError(f"{name} has a declared validity domain but no applicable coordinate")
+    rounding = 32.0 * np.finfo(np.float64).eps * max(map(abs, (*declared, *actual)))
+    if actual[0] < declared[0] - rounding or actual[1] > declared[1] + rounding:
+        raise ValueError(f"{name} {declared} does not cover evaluation interval {actual}")
+
+
+def _validate_observation_domains(
+    config: VirtualInstrumentConfig,
+    capability: InstrumentCapabilityAssessment,
+    *,
+    time_s: tuple[float, float] | None,
+    source_grid_m: FloatArray | None = None,
+    rectangular_passband: bool = False,
+) -> None:
+    """Bind the declared domains to shifted wavelength and elapsed acquisition time."""
+    if config.wavelength_offset_nm.value is None:
+        raise ValueError("wavelength_offset_nm is required for instrument observation")
+    offset = config.wavelength_offset_nm.value
+    half_width = (config.ilsf_fwhm_nm.value or 0.0) / 2.0 if rectangular_passband else 0.0
+    band = (config.band_min_nm + offset - half_width, config.band_max_nm + offset + half_width)
+    if not all(map(math.isfinite, band)) or not 0.0 < band[0] < band[1]:
+        raise ValueError("shifted instrument wavelength interval must be finite and positive")
+    _require_domain("instrument valid_wavelength_nm", config.valid_wavelength_nm, band)
+    for name, parameter in config.iter_tracked_parameters():
+        if capability.parameter_roles[name] != "operator" or parameter.value is None:
+            continue
+        evaluation_band = band
+        if name.startswith("ilsf_") and source_grid_m is not None:
+            evaluation_band = (float(source_grid_m[0]) * 1e9, float(source_grid_m[-1]) * 1e9)
+        _require_domain(f"{name}.valid_wavelength_nm", parameter.valid_wavelength_nm,
+                        evaluation_band)
+        _require_domain(f"{name}.valid_time_s", parameter.valid_time_s, time_s)
+
+
+def _scan_time_bounds(acquisition: TransientSR430Acquisition) -> tuple[float, float]:
+    """Time interval sampled by the SR430 model, including the outer GH jitter node."""
+    delay = acquisition.trigger_delay_s
+    jitter = 0.0
+    if acquisition.trigger_jitter_std_s > 0.0:
+        nodes, _ = np.polynomial.hermite.hermgauss(acquisition.jitter_quadrature_order)
+        jitter = math.sqrt(2.0) * acquisition.trigger_jitter_std_s * float(np.max(np.abs(nodes)))
+    duration = acquisition.time_bins.bin_width_s * acquisition.time_bins.bin_count
+    return delay - jitter, delay + duration + jitter
 
 
 @dataclass
@@ -167,10 +223,10 @@ def _interpolate_curve_on_m(
 ) -> FloatArray:
     c_wl_m = np.asarray(curve_wl_nm, dtype=np.float64) * 1e-9
     c_val = np.asarray(curve_vals, dtype=np.float64)
-    if wavelength_m[0] < c_wl_m[0] - 1e-12 or wavelength_m[-1] > c_wl_m[-1] + 1e-12:
-        raise ValueError(
-            "spectral response/QE curve does not cover the requested observation band"
-        )
+    _require_domain(
+        "spectral response/QE curve", (float(c_wl_m[0]), float(c_wl_m[-1])),
+        (float(wavelength_m[0]), float(wavelength_m[-1])),
+    )
     return np.asarray(np.interp(wavelength_m, c_wl_m, c_val), dtype=np.float64)
 
 
@@ -333,12 +389,33 @@ def observe_steady_spectrum_with_virtual_instrument(
             degradation_reasons=cap.missing_for_absolute_counts,
         )
 
-    # Verify source grid resolves minimum ILSF width before convolving
-    fwhm_m, lor = _eval_ilsf_arrays(wl_m, config)
-    _resolve_sampling(wl_m, float(np.min(fwhm_m)))
-    convolved = variable_pseudo_voigt_ilsf(
-        wl_m, rad, fwhm_m, lor, max_truncated_mass_fraction=1e-3
+    # Select the same optical kernel for preview, shape and counts within each instrument kind.
+    duration_s = config.exposure_s.value
+    scanning = config.kind == "scanning_monochromator"
+    if scanning and cap.can_output_synthetic_counts:
+        assert config.bin_width_s.value is not None and config.bin_count is not None
+        duration_s = config.bin_width_s.value * config.bin_count
+    _validate_observation_domains(
+        config, cap, time_s=(0.0, duration_s) if duration_s is not None else None,
+        source_grid_m=None if scanning else wl_m, rectangular_passband=scanning,
     )
+    assert config.ilsf_fwhm_nm.value is not None
+    width_m = config.ilsf_fwhm_nm.value * 1e-9
+    if scanning:
+        _resolve_sampling(wl_m, width_m)
+        convolved = integrate_rectangular_passbands(
+            wl_m, rad, wl_m, width_m, medium=config.wavelength_medium,
+            response=wl_m[[0, -1]], efficiency=(1.0, 1.0), photon_weighted=False,
+            clip_coordinate_roundoff=True, preview_zero_outside_source=True,
+        ) / width_m
+    else:
+        if config.ilsf_lorentz_fraction.value is None:
+            raise ValueError("ilsf_lorentz_fraction is required for pseudo-Voigt evaluation")
+        fwhm_m, lor = _eval_ilsf_arrays(wl_m, config)
+        _resolve_sampling(wl_m, float(np.min(fwhm_m)))
+        convolved = variable_pseudo_voigt_ilsf(
+            wl_m, rad, fwhm_m, lor, max_truncated_mass_fraction=1e-3
+        )
 
     # 2. Full synthetic array counts (reuses existing ArraySceneAcquisition + observe_exit_spectrum)
     if config.kind == "array_spectrometer" and cap.can_output_synthetic_counts:
@@ -411,26 +488,36 @@ def observe_steady_spectrum_with_virtual_instrument(
         raise ValueError(
             "observation setpoints (including wavelength offset) exceed source wavelength domain"
         )
-    sampled_shape = np.asarray(np.interp(query_m, wl_m, convolved), dtype=np.float64)
+    curve = config.relative_response or config.quantum_efficiency
+    if scanning:
+        spectral_shape = integrate_rectangular_passbands(
+            wl_m, rad, query_m, width_m, medium=config.wavelength_medium,
+            response=np.asarray(curve.wavelength_nm) * 1e-9 if curve else wl_m[[0, -1]],
+            efficiency=curve.values if curve else (1.0, 1.0),
+            photon_weighted=config.quantum_efficiency is not None,
+            clip_coordinate_roundoff=True,
+        ) / width_m
+    elif curve is not None:
+        weights = _interpolate_curve_on_m(wl_m, curve.wavelength_nm, curve.values)
+        input_density = rad
+        if config.relative_response is None:
+            vac = convert_wavelength_medium(
+                wl_m, source=config.wavelength_medium, target=WavelengthMedium.VACUUM,
+            )
+            input_density = energy_radiance_to_photon_radiance(vac, rad)
+        fwhm_m, lor = _eval_ilsf_arrays(wl_m, config)
+        weighted = variable_pseudo_voigt_ilsf(
+            wl_m, input_density * weights, fwhm_m, lor, max_truncated_mass_fraction=1e-3,
+        )
+        spectral_shape = np.asarray(np.interp(query_m, wl_m, weighted), dtype=np.float64)
+    else:
+        spectral_shape = np.asarray(np.interp(query_m, wl_m, convolved), dtype=np.float64)
     if cap.capability_level == "relative_spectral_shape":
-        if config.relative_response is not None:
-            resp_vals = _interpolate_curve_on_m(
-                query_m, config.relative_response.wavelength_nm, config.relative_response.values
-            )
-            weighted = sampled_shape * resp_vals
-        else:
-            assert config.quantum_efficiency is not None
-            # Convert energy radiance to photon radiance (lambda / h c) before applying PMT QE
-            photon_rad = energy_radiance_to_photon_radiance(query_m, sampled_shape)
-            qe_vals = _interpolate_curve_on_m(
-                query_m, config.quantum_efficiency.wavelength_nm, config.quantum_efficiency.values
-            )
-            weighted = photon_rad * qe_vals
-        peak = float(np.max(weighted))
-        norm_out = weighted / peak if peak > 0.0 else weighted
+        peak = float(np.max(spectral_shape))
+        norm_out = spectral_shape / peak if peak > 0.0 else spectral_shape
         unit_label = "relative_normalized_shape"
     else:
-        norm_out = sampled_shape
+        norm_out = spectral_shape
         unit_label = "W m^-2 sr^-1 m^-1 (ILSF-broadened)"
 
     return VirtualObservationResult(
@@ -511,6 +598,9 @@ def observe_transient_solution_with_virtual_instrument(
             trigger_jitter_std_s=float(config.trigger_jitter_sigma_s.value or 0.0),
             random_seed=random_seed,
         )
+        _validate_observation_domains(
+            config, cap, time_s=_scan_time_bounds(tr_acq), rectangular_passband=True,
+        )
         assert config.ilsf_fwhm_nm.value is not None
         pad_m = max(12.0 * config.ilsf_fwhm_nm.value * 1e-9, 1.0e-9)
         src_bounds_m = (
@@ -561,6 +651,10 @@ def observe_transient_solution_with_virtual_instrument(
             "nonzero trigger_jitter_sigma_s is not yet supported on gated_intensified_array; "
             "use pmt_mcs_time_resolved for jittered transient gating"
         )
+    if config.nonlinearity_curvature != 0.0:
+        raise ValueError("nonzero nonlinearity_curvature is not supported for ICCD observations")
+    if config.ilsf_lorentz_fraction.value is None:
+        raise ValueError("ilsf_lorentz_fraction is required for pseudo-Voigt evaluation")
     assert config.gate_width_s.value is not None
     assert config.intensifier_gain.value is not None
     assert config.ilsf_fwhm_nm.value is not None
@@ -627,6 +721,7 @@ def observe_transient_solution_with_virtual_instrument(
         lorentz_hwhm_m=intrinsic_lorentz_hwhm_m,
         source_grid_points=max(1001, int(math.ceil((grid_hi_m - grid_lo_m) / (min_fwhm_m / 10.0)))),
     )
+    _validate_observation_domains(config, cap, time_s=(t_start, t_end), source_grid_m=grid_m)
 
     cr_spec = atomic_cr_spectrum(
         atomic,

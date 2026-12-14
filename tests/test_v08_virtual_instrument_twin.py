@@ -99,6 +99,104 @@ def _make_gaussian_line_spectrum(
     )
 
 
+def _contract_array(**overrides: object) -> VirtualInstrumentConfig:
+    preset = next(p for p in builtin_virtual_instrument_presets() if p.kind == "array_spectrometer")
+    return VirtualInstrumentConfig.model_validate({
+        **preset.model_dump(), "band_min_nm": 746.0, "band_max_nm": 754.0, **overrides,
+    })
+
+
+def test_virtual_instrument_rejects_wrong_scalar_and_curve_units() -> None:
+    with pytest.raises(ValueError, match="exposure_s requires unit 's'"):
+        _contract_array(exposure_s=TrackedParameter(value=30.0, unit="ms", source="user_defined"))
+    with pytest.raises(ValueError, match="dimensionless"):
+        _contract_array(relative_response={
+            "wavelength_nm": [740.0, 760.0], "values": [30.0, 30.0], "unit": "percent",
+        })
+    with pytest.raises(ValueError, match="known source"):
+        SpectralCurveSpec(wavelength_nm=(740.0, 760.0), values=(1.0, 1.0), source="unknown")
+
+
+def test_unknown_dark_rate_degrades_counts_instead_of_assuming_zero() -> None:
+    cfg = _contract_array(dark_rate_counts_s=TrackedParameter(unit="counts/s", source="unknown"))
+    result = observe_steady_spectrum_with_virtual_instrument(_make_gaussian_line_spectrum(), cfg)
+    assert result.output_capability == "relative_spectral_shape"
+    assert "dark_rate_counts_s" in result.degradation_reasons
+    assert result.native_array is None
+    assert result.capability.parameter_roles["dark_rate_counts_s"] == "inactive"
+    assert result.capability.parameter_roles["entrance_slit_um"] == "identity_only"
+
+
+def test_virtual_instrument_enforces_actual_wavelength_and_time_domains() -> None:
+    src = _make_gaussian_line_spectrum()
+    with pytest.raises(ValueError, match="instrument valid_wavelength_nm"):
+        observe_steady_spectrum_with_virtual_instrument(src, _contract_array(
+            valid_wavelength_nm=(746.0, 754.0),
+            wavelength_offset_nm=TrackedParameter(value=0.01, unit="nm", source="user_defined"),
+        ))
+    with pytest.raises(ValueError, match=r"ilsf_fwhm_nm\.valid_wavelength_nm"):
+        observe_steady_spectrum_with_virtual_instrument(src, _contract_array(
+            ilsf_fwhm_nm=TrackedParameter(value=0.10, unit="nm", source="user_defined",
+                                         valid_wavelength_nm=(746.0, 754.0)),
+        ))
+    dark = TrackedParameter(value=8.0, unit="counts/s", source="preset", valid_time_s=(0, 0.01))
+    with pytest.raises(ValueError, match=r"dark_rate_counts_s\.valid_time_s"):
+        observe_steady_spectrum_with_virtual_instrument(
+            src, _contract_array(dark_rate_counts_s=dark),
+        )
+    cfg = _contract_array(dark_rate_counts_s=dark, exposure_s=TrackedParameter(
+        value=0.01, unit="s", source="user_defined",
+    ))
+    assert observe_steady_spectrum_with_virtual_instrument(src, cfg).native_array is not None
+
+
+def test_scanning_passband_reuses_optical_kernel_for_shape_and_counts() -> None:
+    center_nm = 749.96
+    sigma_nm = 0.006
+    area = 10.0
+    width_nm = 0.16
+    src = _make_gaussian_line_spectrum(
+        center_nm=center_nm, intrinsic_sigma_nm=sigma_nm, amplitude=area, n_pts=12001,
+    )
+    preset = next(p for p in builtin_virtual_instrument_presets() if p.kind ==
+                  "scanning_monochromator")
+    cfg = VirtualInstrumentConfig.model_validate({
+        **preset.model_dump(), "band_min_nm": 750.0, "band_max_nm": 751.0, "n_channels": 41,
+        "ilsf_fwhm_nm": TrackedParameter(value=width_nm, unit="nm", source="user_defined"),
+    })
+    full = observe_steady_spectrum_with_virtual_instrument(src, cfg)
+    assert full.native_sr430 is not None
+    unscaled = cfg.model_copy(update={"collection_etendue_m2_sr": TrackedParameter(
+        unit="m^2 sr", source="unknown",
+    )})
+    relative = observe_steady_spectrum_with_virtual_instrument(src, unscaled)
+    signal = full.native_sr430.native.signal_rate_counts_s
+    np.testing.assert_allclose(relative.expected_observation, signal / signal.max(), atol=2e-14)
+
+    width_m = width_nm * 1e-9
+    optical_only = observe_steady_spectrum_with_virtual_instrument(
+        src, unscaled.model_copy(update={"quantum_efficiency": None}),
+    )
+    normalizer = math.sqrt(2.0) * sigma_nm
+    analytic = [
+        area / (2.0 * width_m) * (
+            math.erf((x + width_nm / 2.0 - center_nm) / normalizer)
+            - math.erf((x - width_nm / 2.0 - center_nm) / normalizer)
+        )
+        for x in optical_only.observation_axis_m * 1e9
+    ]
+    assert optical_only.expected_observation[0] > 0.99 * area / width_m
+    np.testing.assert_allclose(optical_only.expected_observation * width_m,
+                               np.asarray(analytic) * width_m, atol=0.003 * area, rtol=0.0)
+    assert full.convolved_spectral_density is not None
+    assert np.trapezoid(full.convolved_spectral_density, src.wavelength_m) == pytest.approx(
+        area, rel=1e-10,
+    )
+    edge_source = _make_gaussian_line_spectrum(lo_nm=750.0, hi_nm=756.0)
+    with pytest.raises(ValueError, match="passband lies outside"):
+        observe_steady_spectrum_with_virtual_instrument(edge_source, unscaled)
+
+
 def test_ideal_no_instrument_dual_observation_and_analytic_ilsf() -> None:
     src = _make_gaussian_line_spectrum(center_nm=750.39, lo_nm=744.0, hi_nm=756.0)
 

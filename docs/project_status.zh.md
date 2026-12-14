@@ -1,6 +1,13 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-13（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-14（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-14 V0.8-H 参数契约与工作台收敛
+
+参数化虚拟仪器孪生已随 PR #23 合入 `main@7fb676c`，[主线 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49243411387) 通过。
+V0.8-H 在独立分支推进，首批覆盖虚拟仪器单位和适用域检查、未知暗计数降级与稳态扫描矩形通带对账。
+各工作包状态见 [任务表](../TASKS.md#v08-h-科学契约与工作台收敛) 与 [参数契约](V08H_INSTRUMENT_CONTRACT.zh.md)。
+V07-A 真实标定仍暂缓。
 
 ## 2026-12-13 V0.6 合入 main（PR #19）并交付 V0.7-B / V0.7-C（瞬态 CR 与 N₂ 第二正系闭环）
 

@@ -2834,3 +2834,21 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。未修改任何已验证物理公式、默认网格、容差、冻结谱契约或现有实验审批规则；包版本元数据维持 `0.2.0`。合成虚拟观测算子严禁执行 `mode="calibrated"`，结果恒标 `calibrated_absolute_counts=False`、`simulation_assumption_only=True`、`experimental_validation=False`；V07-A Stage 1–3 保留为 `PAUSED / BLOCKED`，不伪造完成状态。
 5. **已知问题与未运行项**。严格遵循 AGENTS.md §8 远端写入授权约束，本轮仅在本地分支 `arspectwin_v08_virtual_instrument_twin` 提交，尚未执行 `git push` 或开启 PR 触发远端 CI；ICCD 随机抽样的非线性曲率与完整 ADC 满阱映射记为后续细化项（不阻塞 V0.8）。
 6. **接续计划**。待负责人授权推送 `arspectwin_v08_virtual_instrument_twin` 并创建 PR 跑 GitHub Actions CI；合并后可按需扩展真实标定算子接入或更多分子/瞬态参数化案例。
+
+## 2026-12-14 V0.8-H 参数域与稳态响应核
+
+1. **改动**。Codex `gpt-6.2-sol`，从 `main@7fb676c` 建立 `codex/v08-h-instrument-contracts`。在
+   `instrument/virtual_twin.py`、`instrument/sr430.py` 和 `simulate/virtual_observation.py`
+   增加单位、适用域及缺参保护，复用矩形通带积分。同步工作台的通带字段和几何推导入口。
+2. **能力**。按输出路径登记参数用途。显式未知暗计数降级或拒绝。越界波段、错误单位和未实现的 ICCD
+   非线性请求被拒绝。扫描相对形状与稳态计数使用同一通带、源网格和量子效率积分顺序。
+3. **命令与结果**。基线 PR #23 合入 `7fb676c`，主线 [CI #62](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49243411387)
+   成功。虚拟观测、后端、SR430 预测/重放、场景观测定向组 45 通过，含 1 条既有 Starlette 弃用警告。
+   Ruff、mypy（495 文件）、依赖守卫（495 模块、125 包边）、教材校验、前端 lint/build 通过。五组历史
+   正演精确匹配，冻结谱契约 Git blob 为 `7a450905fba892d1a7f920458a69256384c46160`。
+4. **科学影响**。虚拟扫描光学预览改用矩形窗平均，相对形状使用完整通带积分。阵列相对响应加权顺序与
+   完整计数的响应顺序一致。窄线光学窗和面积有解析对照，同源谱的相对扫描与扣暗信号率对账。
+5. **已知问题与未运行项**。待独立复审、浏览器、任务分支 GitHub CI、混线及变分辨率专项。ICCD 瞬态
+   门控精度和电子学仍由 H03 验收，硬件标定继续暂缓。
+6. **接续计划**。补齐 H01/H02 审查与过渡工况，抽取可复用的瞬态求积核心，验证 ICCD 节点间窄峰。
+   回滚按任务提交进行。科研运行目录单独保留。

@@ -143,6 +143,8 @@ export function VirtualInstrumentLab() {
   const [instrumentEnabled, setInstrumentEnabled] = useState(true)
   const [inputTab, setInputTab] = useState<'quick' | 'advanced' | 'json'>('quick')
   const [activeConfig, setActiveConfig] = useState<VirtualInstrumentConfig | null>(null)
+  const scanning = activeConfig?.kind === 'scanning_monochromator' ||
+    activeConfig?.kind === 'pmt_mcs_time_resolved'
   const [jsonText, setJsonText] = useState('')
   const [saveId, setSaveId] = useState('custom-virtual-01')
   const [sampleSeedEnabled, setSampleSeedEnabled] = useState(false)
@@ -336,13 +338,14 @@ export function VirtualInstrumentLab() {
       })
       const data = await readJson<DerivedOptics>(res)
       setDerivedOptics(data)
-      if (activeConfig && data.estimated_fwhm_nm.value !== null) {
+      const width = scanning ? data.slit_bandpass_nm : data.estimated_fwhm_nm
+      if (activeConfig && activeConfig.kind !== 'ideal_spectrum' && width.value !== null) {
         updateConfig({
           ...activeConfig,
-          ilsf_fwhm_nm: data.estimated_fwhm_nm,
+          ilsf_fwhm_nm: width,
         })
         setMessage(
-          `路径 B 物理推导完成：估算 FWHM = ${data.estimated_fwhm_nm.value.toFixed(4)} nm（source=physics_estimated，已写入当前仪器配置）。`,
+          `已写入估算${scanning ? '矩形通带宽度' : '仪器线型 FWHM'} ${width.value.toFixed(4)} nm（physics_estimated）。`,
         )
       }
     } catch (e: unknown) {
@@ -646,7 +649,7 @@ export function VirtualInstrumentLab() {
                 />
               </label>
               <label className="grid gap-1 text-xs text-slate-700">
-                仪器线型 FWHM / nm（来源：{activeConfig.ilsf_fwhm_nm.source}）
+                {scanning ? '矩形通带全宽' : '仪器线型 FWHM'} / nm（来源：{activeConfig.ilsf_fwhm_nm.source}）
                 <input
                   type="number"
                   step="any"
@@ -766,7 +769,7 @@ export function VirtualInstrumentLab() {
                   onClick={runDeriveOptics}
                   className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  后端物理推导有效 FWHM（标注 physics_estimated）
+                  估算仪器通带与分辨率
                 </button>
               </div>
               {derivedOptics && (
