@@ -12,7 +12,7 @@ from typing import Literal
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from arspectwin.instrument.detector import apply_saturation, sample_detector
+from arspectwin.instrument.detector import DetectorObservation, apply_saturation, sample_detector
 from arspectwin.instrument.ilsf_accuracy import support_for_pseudo_voigt_mass_limit
 from arspectwin.instrument.throughput import (
     SpectralThroughputAudit,
@@ -307,6 +307,18 @@ def _quantize(counts: FloatArray, full_well_counts: float, adc_bits: int) -> Flo
     return np.asarray(code * full_well_counts / maximum_code, dtype=np.float64)
 
 
+def digitize_array_counts(
+    analog_counts: FloatArray, *, full_well_counts: float, adc_bits: int,
+    nonlinearity_curvature: float,
+) -> DetectorObservation:
+    """Clip analog counts at full well, apply the transfer curve and map ADC codes to counts."""
+    saturated = apply_saturation(np.maximum(analog_counts, 0.0), full_well_counts)
+    nonlinear = _apply_nonlinearity(saturated.counts, full_well_counts, nonlinearity_curvature)
+    return DetectorObservation(
+        _quantize(nonlinear, full_well_counts, adc_bits), saturated.saturated_mask,
+    )
+
+
 def simulate_general_spectrometer(
     source_wavelength_m: ArrayLike,
     source_spectral_density: ArrayLike,
@@ -397,14 +409,11 @@ def simulate_general_spectrometer(
                 cosmic_ray_mean_counts,
                 size=int(np.count_nonzero(cosmic_mask)),
             )
-    sampled = np.maximum(sampled, 0.0)
-    saturated = apply_saturation(sampled, model.full_well_counts)
-    nonlinear = _apply_nonlinearity(
-        saturated.counts,
-        model.full_well_counts,
-        model.nonlinearity_curvature,
+    digitized = digitize_array_counts(
+        sampled, full_well_counts=model.full_well_counts, adc_bits=model.adc_bits,
+        nonlinearity_curvature=model.nonlinearity_curvature,
     )
-    counts = _quantize(nonlinear, model.full_well_counts, model.adc_bits)
+    counts = digitized.counts
     bad_mask = np.zeros(counts.shape, dtype=np.bool_)
     if model.bad_pixel_indices:
         bad_mask[np.asarray(model.bad_pixel_indices, dtype=np.int64)] = True
@@ -413,7 +422,7 @@ def simulate_general_spectrometer(
         pixel_centers_m=model.pixel_centers_m,
         expected_linear_counts=np.asarray(expected, dtype=np.float64),
         counts=counts,
-        saturated_mask=saturated.saturated_mask,
+        saturated_mask=digitized.saturated_mask,
         bad_pixel_mask=bad_mask,
         cosmic_ray_mask=cosmic_mask,
         spectral_throughput_audit=throughput_audit,

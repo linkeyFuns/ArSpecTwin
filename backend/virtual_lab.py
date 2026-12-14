@@ -51,7 +51,12 @@ from arspectwin.spectra.contract_v2 import (
     spectrum_v2,
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
+from arspectwin.spectra.molecular_n2_reference import (
+    TripletReferenceSpectrum,
+    synthesize_n2_sps_triplet_reference,
+)
 from arspectwin.spectra.molecular_n2_sps import (
+    MolecularBandSpectrum,
     load_n2_sps_catalog,
     synthesize_n2_sps_spectrum,
 )
@@ -60,6 +65,17 @@ from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
+)
+from backend.m2_eedf_rates import M2EEDFCRRequest
+from backend.m2_simulator import (
+    DEFAULT_M2_ATOMIC_SNAPSHOT,
+    DEFAULT_MIXING_MANIFEST,
+    DEFAULT_NIST_RAW,
+    DEFAULT_PUECH_RAW,
+    DEFAULT_STEPWISE_MANIFEST,
+    PUECH_MANIFEST,
+    M2MaxwellianSourceConditions,
+    M2SimulatorService,
 )
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path, sanitize_paths
 
@@ -74,6 +90,7 @@ _SOURCE_MANIFESTS = {
     "Ar I": "ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
     "Ar II": "ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
 }
+VirtualPhysicsMode = Literal["ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet", "m2_cr", "m2_eedf"]
 
 
 def _reject_bool_num(value: Any) -> Any:
@@ -96,12 +113,15 @@ class _RawV2:
 @dataclass(frozen=True)
 class _CachedPhysicsEntry:
     cache_id: str
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    request: VirtualPhysicsRequest
+    species_mode: VirtualPhysicsMode
     intrinsic: SpectrumV2
     emergent: SpectrumV2
     spectrum_sha256: str
     line_counts: dict[str, int]
     scientific_scope: str
+    review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
+    source_sha256_by_role: dict[str, str] | None = None
 
 
 class VirtualPhysicsRequest(StrictModel):
@@ -109,7 +129,7 @@ class VirtualPhysicsRequest(StrictModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"] = "ar_i"
+    species_mode: VirtualPhysicsMode = "ar_i"
     source_min_nm: _NO_BOOL_FLOAT = Field(default=740.0, ge=190.0, lt=1150.0)
     source_max_nm: _NO_BOOL_FLOAT = Field(default=820.0, gt=190.0, le=1150.0)
     source_sampling_fwhm_nm: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.005, le=2.0)
@@ -123,11 +143,19 @@ class VirtualPhysicsRequest(StrictModel):
     n2_rotational_temperature_K: _NO_BOOL_FLOAT = Field(default=650.0, ge=150.0, le=3000.0)
     n2_upper_v0_column_density_m2: _NO_BOOL_FLOAT = Field(default=2.0e14, gt=0.0, le=1.0e21)
     n2_gaussian_sigma_nm: _NO_BOOL_FLOAT = Field(default=0.012, ge=0.002, le=0.5)
+    maxwellian: M2MaxwellianSourceConditions | None = None
+    eedf: M2EEDFCRRequest | None = None
+    m2_gaussian_sigma_pm: _NO_BOOL_FLOAT = Field(default=20.0, gt=0.0, le=1e5)
+    m2_lorentz_hwhm_pm: _NO_BOOL_FLOAT = Field(default=0.0, ge=0.0, le=1e5)
 
     @model_validator(mode="after")
     def _validate_bounds(self) -> VirtualPhysicsRequest:
         if self.source_max_nm <= self.source_min_nm:
             raise ValueError("source_max_nm must exceed source_min_nm")
+        if (self.species_mode == "m2_cr") != (self.maxwellian is not None):
+            raise ValueError("maxwellian conditions must be supplied only for m2_cr")
+        if (self.species_mode == "m2_eedf") != (self.eedf is not None):
+            raise ValueError("eedf conditions must be supplied only for m2_eedf")
         return self
 
 
@@ -141,11 +169,13 @@ class VirtualSpectrumCurves(StrictModel):
 
 class VirtualSynthesizeResponse(StrictModel):
     physics_cache_id: str
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    species_mode: VirtualPhysicsMode
     wavelength_medium: Literal["vacuum"] = "vacuum"
     spectrum_sha256: str
     line_counts: dict[str, int]
     scientific_scope: str
+    review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
+    source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
@@ -159,6 +189,7 @@ class VirtualObserveRequest(StrictModel):
 
     physics_cache_id: str | None = None
     physics: VirtualPhysicsRequest | None = None
+    require_cached: bool = Field(default=False, strict=True)
     instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
     random_seed: int | None = Field(strict=True, default=None, ge=0, le=2**31 - 1)
@@ -167,13 +198,15 @@ class VirtualObserveRequest(StrictModel):
     def _require_source(self) -> VirtualObserveRequest:
         if self.physics_cache_id is None and self.physics is None:
             raise ValueError("either physics_cache_id or physics specification must be provided")
+        if self.require_cached and self.physics_cache_id is None:
+            raise ValueError("require_cached requires physics_cache_id")
         return self
 
 
 class VirtualObserveResponse(StrictModel):
     physics_cache_id: str
     kinetics_recomputed: bool
-    species_mode: Literal["ar_i", "ar_i_ar_ii", "n2_sps"]
+    species_mode: VirtualPhysicsMode
     spectrum_sha256: str
     instrument_enabled: bool
     config_id: str
@@ -188,6 +221,12 @@ class VirtualObserveResponse(StrictModel):
     assumption_parameters: tuple[str, ...]
     provenance_summary: dict[str, str]
     scientific_scope: str
+    review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
+    source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
+    applicability_notes: tuple[str, ...] = ()
+    parameter_roles: dict[str, Literal["operator", "identity_only", "inactive"]] = Field(
+        default_factory=dict
+    )
     line_counts: dict[str, int]
     spectrum: VirtualSpectrumCurves
     observation_axis_nm: list[float]
@@ -208,6 +247,8 @@ class SavedInstrumentConfigSummary(StrictModel):
 class VirtualLabPresetsResponse(StrictModel):
     ar_i_available: bool
     ar_ii_available: bool
+    m2_available: bool
+    m2_eedf_available: bool
     n2_sps_available: bool
     hardware_profile_available: bool
     builtin_presets: tuple[VirtualInstrumentConfig, ...]
@@ -250,15 +291,49 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
     return "sha256:" + h.hexdigest()
 
 
+def _n2_applicability(
+    model: VirtualPhysicsMode,
+    config: VirtualInstrumentConfig,
+    capability: InstrumentCapabilityLevel,
+) -> tuple[str, ...]:
+    if model != "n2_sps":
+        return ()
+    omitted = "Hund case (b) 省略三重态精细结构。"
+    if capability == "ideal_physical_only":
+        return (omitted + "可用三重态参考谱对照理想源谱。",)
+    if config.kind == "scanning_monochromator":
+        return (omitted + "矩形通带宽度不可直接套用 Gaussian 0.25 nm 的数值验证边界。",)
+    start = config.ilsf_fwhm_nm.value
+    assert start is not None
+    end = config.ilsf_fwhm_end_nm.value if config.ilsf_fwhm_end_nm is not None else start
+    assert end is not None
+    if min(start, end) < 0.25:
+        return (omitted + "最小仪器 FWHM 小于 0.25 nm，建议用三重态参考谱核对混线及转动温度。",)
+    if config.ilsf_lorentz_fraction.value != 0.0 or start != end:
+        return (omitted + "0.25 nm 的既有证据限于固定 Gaussian 线型。",)
+    return (omitted + "当前固定 Gaussian FWHM 落在已对照的分辨率范围，适用性仍取决于工况。",)
+
+
 class VirtualLabService:
     """Thread-safe companion service for V08-D unified virtual instrument lab."""
 
-    def __init__(self, source_root: Path, runs_root: Path) -> None:
+    def __init__(
+        self, source_root: Path, runs_root: Path, *, m2_service: M2SimulatorService | None = None,
+    ) -> None:
         self.source_root = source_root
         self.runs_root = runs_root
         self.configs_root = runs_root / "virtual_instruments"
         self._lock = RLock()
         self._cache: OrderedDict[str, _CachedPhysicsEntry] = OrderedDict()
+        self._m2 = m2_service or M2SimulatorService(
+            project_root=source_root,
+            atomic_snapshot=source_root / DEFAULT_M2_ATOMIC_SNAPSHOT.relative_to(PROJECT_ROOT),
+            nist_raw=source_root / DEFAULT_NIST_RAW.relative_to(PROJECT_ROOT),
+            puech_raw=source_root / DEFAULT_PUECH_RAW.relative_to(PROJECT_ROOT),
+            stepwise_manifest=source_root / DEFAULT_STEPWISE_MANIFEST.relative_to(PROJECT_ROOT),
+            mixing_manifest=source_root / DEFAULT_MIXING_MANIFEST.relative_to(PROJECT_ROOT),
+            puech_manifest=source_root / PUECH_MANIFEST.relative_to(PROJECT_ROOT),
+        )
 
     def _manifest_path(self, species: str) -> Path:
         return self.source_root / "data" / "manifests" / _SOURCE_MANIFESTS[species]
@@ -322,9 +397,12 @@ class VirtualLabService:
                         continue
             except ValueError:
                 pass
+        m2_available, m2_eedf_available = self._m2.source_availability()
         return VirtualLabPresetsResponse(
             ar_i_available=self._species_available("Ar I"),
             ar_ii_available=self._species_available("Ar II"),
+            m2_available=m2_available,
+            m2_eedf_available=m2_eedf_available,
             n2_sps_available=(self.source_root / _N2_CATALOG_REL).is_file(),
             hardware_profile_available=hw_path is not None,
             builtin_presets=builtins,
@@ -332,39 +410,83 @@ class VirtualLabService:
         )
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
-        if req.species_mode == "n2_sps":
+        if req.species_mode in ("m2_cr", "m2_eedf"):
+            conditions = req.maxwellian if req.species_mode == "m2_cr" else req.eedf
+            assert conditions is not None
+            scene = self._m2.synthesize_cr_source(
+                conditions,
+                source_bounds_m=(req.source_min_nm * _NM, req.source_max_nm * _NM),
+                sampling_fwhm_m=req.source_sampling_fwhm_nm * _NM,
+                line_of_sight_m=req.line_of_sight_m,
+                gaussian_sigma_pm=req.m2_gaussian_sigma_pm,
+                lorentz_hwhm_pm=req.m2_lorentz_hwhm_pm,
+            )
+            return _CachedPhysicsEntry(
+                cache_id=scene.synthesis_spec.run_id, request=req, species_mode=req.species_mode,
+                intrinsic=scene.intrinsic, emergent=scene.emergent,
+                spectrum_sha256=_sha256_spectrum(scene.emergent),
+                line_counts={"Ar I CR": len(scene.native.intrinsic.transition_ids)},
+                scientific_scope=(
+                    "Ar I 15 态光学薄 CR，非 Maxwellian EEDF 逆向速率未审核。"
+                    if req.species_mode == "m2_eedf" else
+                    "Ar I 15 态 Maxwellian 碰撞辐射平衡与光学薄线谱。"
+                ),
+                review_status=scene.capabilities.review_status,
+                source_sha256_by_role={x.role: x.sha256 for x in scene.synthesis_spec.sources},
+            )
+        if req.species_mode in ("n2_sps", "n2_triplet"):
             n2_path = self.source_root / _N2_CATALOG_REL
             if not n2_path.is_file():
                 raise SimulatorUnavailableError(
                     "缺少 N2 SPS 常数配置 configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
                 )
-            catalog, _ = load_n2_sps_catalog(n2_path)
+            catalog, catalog_sha = load_n2_sps_catalog(n2_path)
             step_nm = min(req.source_sampling_fwhm_nm / 6.0, 0.005)
+            if req.species_mode == "n2_triplet":
+                step_nm = min(step_nm, req.n2_gaussian_sigma_nm / 3.0)
             n_pts = max(int(np.ceil((req.source_max_nm - req.source_min_nm) / step_nm)) + 1, 200)
             if n_pts > 80_000:
                 raise SimulatorInvalidRequestError("N2 源谱采样点数超过工作台预算（> 80000）")
             grid_m = np.linspace(req.source_min_nm * _NM, req.source_max_nm * _NM, n_pts)
-            res = synthesize_n2_sps_spectrum(
-                catalog,
-                rotational_temperature_K=req.n2_rotational_temperature_K,
-                upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
-                wavelength_m=grid_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
-            )
+            res: MolecularBandSpectrum | TripletReferenceSpectrum
+            if req.species_mode == "n2_triplet":
+                try:
+                    res = synthesize_n2_sps_triplet_reference(
+                        catalog,
+                        rotational_temperature_K=req.n2_rotational_temperature_K,
+                        upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
+                        wavelength_m=grid_m,
+                        wavelength_medium=WavelengthMedium.VACUUM,
+                        gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
+                        max_j_upper=100,
+                    )
+                except ValueError as error:
+                    raise SimulatorInvalidRequestError(f"N₂ 三重态源谱：{error}") from error
+                scope = "N₂ SPS v'=0 中间耦合三重态参考谱，包含精细结构，证据 E2。"
+                line_label = "N2 SPS triplet (v'=0)"
+            else:
+                res = synthesize_n2_sps_spectrum(
+                    catalog,
+                    rotational_temperature_K=req.n2_rotational_temperature_K,
+                    upper_v0_column_density_m2=req.n2_upper_v0_column_density_m2,
+                    wavelength_m=grid_m,
+                    wavelength_medium=WavelengthMedium.VACUUM,
+                    gaussian_sigma_m=req.n2_gaussian_sigma_nm * _NM,
+                    catalog_sha256=catalog_sha,
+                )
+                scope = "N₂ SPS v'=0 Hund case (b) 光学薄合成谱，使用自旋求和线强。"
+                line_label = "N2 SPS (v'=0)"
             spec_sha = _sha256_spectrum(res.spectrum_v2)
             cache_id = uuid.uuid4().hex[:12]
             return _CachedPhysicsEntry(
                 cache_id=cache_id,
-                species_mode="n2_sps",
+                request=req,
+                species_mode=req.species_mode,
                 intrinsic=res.spectrum_v2,
                 emergent=res.spectrum_v2,
                 spectrum_sha256=spec_sha,
-                line_counts={"N2 SPS (v'=0)": len(res.lines)},
-                scientific_scope=(
-                    "N2 C 3Pi_u (v'=0) -> B 3Pi_g Hund (b) 光学薄分子带合成谱（E2/E3，"
-                    "simulation_assumption_only=True，Hund (b) 适用域 FWHM >= 0.25 nm）。"
-                ),
+                line_counts={line_label: len(res.lines)},
+                scientific_scope=scope,
             )
 
         # Ar I or Ar I + Ar II vacuum Boltzmann source
@@ -435,6 +557,7 @@ class VirtualLabService:
             counts["Ar II"] = src_res.lines.ion_count
         return _CachedPhysicsEntry(
             cache_id=uuid.uuid4().hex[:12],
+            request=req,
             species_mode=req.species_mode,
             intrinsic=intr,
             emergent=emer,
@@ -475,6 +598,8 @@ class VirtualLabService:
             spectrum_sha256=entry.spectrum_sha256,
             line_counts=entry.line_counts,
             scientific_scope=entry.scientific_scope,
+            review_status=entry.review_status,
+            source_sha256_by_role=entry.source_sha256_by_role or {},
             spectrum=VirtualSpectrumCurves(
                 wavelength_nm=(wl[idx] / _NM).tolist(),
                 intrinsic_W_m2_sr_nm=(intr[idx] * _NM).tolist(),
@@ -489,7 +614,9 @@ class VirtualLabService:
         kinetics_recomputed = False
         if req.physics_cache_id is not None:
             entry = self._get_cache(req.physics_cache_id)
-            if entry is None and req.physics is None:
+            if entry is not None and req.physics is not None and entry.request != req.physics:
+                raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
+            if entry is None and (req.require_cached or req.physics is None):
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 physics 参数"
                 )
@@ -559,7 +686,11 @@ class VirtualLabService:
             degradation_reasons=obs.degradation_reasons,
             assumption_parameters=obs.capability.assumption_parameters,
             provenance_summary=obs.capability.provenance_summary,
+            parameter_roles=obs.capability.parameter_roles,
             scientific_scope=entry.scientific_scope,
+            review_status=entry.review_status,
+            source_sha256_by_role=entry.source_sha256_by_role or {},
+            applicability_notes=_n2_applicability(entry.species_mode, cfg, obs.output_capability),
             line_counts=entry.line_counts,
             spectrum=VirtualSpectrumCurves(
                 wavelength_nm=(wl_src[idx] / _NM).tolist(),

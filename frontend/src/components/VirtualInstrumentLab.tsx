@@ -45,6 +45,8 @@ interface SavedConfigSummary {
 interface PresetsResponse {
   ar_i_available: boolean
   ar_ii_available: boolean
+  m2_available: boolean
+  m2_eedf_available: boolean
   n2_sps_available: boolean
   hardware_profile_available: boolean
   builtin_presets: VirtualInstrumentConfig[]
@@ -59,9 +61,23 @@ interface SpectrumCurves {
   full_point_count: number
 }
 
+type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet' | 'm2_cr' | 'm2_eedf'
+
+function parseEedfDistribution(text: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(text)
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return value as Record<string, unknown>
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
 interface SynthesizeResponse {
   physics_cache_id: string
-  species_mode: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps'
+  species_mode: VirtualPhysicsMode
   spectrum_sha256: string
   line_counts: Record<string, number>
   scientific_scope: string
@@ -71,7 +87,7 @@ interface SynthesizeResponse {
 interface ObserveResponse {
   physics_cache_id: string
   kinetics_recomputed: boolean
-  species_mode: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps'
+  species_mode: VirtualPhysicsMode
   spectrum_sha256: string
   instrument_enabled: boolean
   config_id: string
@@ -85,6 +101,8 @@ interface ObserveResponse {
   degradation_reasons: string[]
   assumption_parameters: string[]
   provenance_summary: Record<string, string>
+  parameter_roles: Record<string, 'operator' | 'identity_only' | 'inactive'>
+  applicability_notes: string[]
   scientific_scope: string
   line_counts: Record<string, number>
   spectrum: SpectrumCurves
@@ -129,7 +147,7 @@ async function readJson<T>(res: Response): Promise<T> {
 
 export function VirtualInstrumentLab() {
   const [presets, setPresets] = useState<PresetsResponse | null>(null)
-  const [speciesMode, setSpeciesMode] = useState<'ar_i' | 'ar_i_ar_ii' | 'n2_sps'>('n2_sps')
+  const [speciesMode, setSpeciesMode] = useState<VirtualPhysicsMode>('n2_sps')
   const [sourceMinNm, setSourceMinNm] = useState(332.0)
   const [sourceMaxNm, setSourceMaxNm] = useState(383.0)
   const [samplingFwhmNm, setSamplingFwhmNm] = useState(0.05)
@@ -139,10 +157,22 @@ export function VirtualInstrumentLab() {
   const [colDensity, setColDensity] = useState(1e15)
   const [n2TrotK, setN2TrotK] = useState(650.0)
   const [n2ColDensity, setN2ColDensity] = useState(2e14)
+  const [crConditions, setCrConditions] = useState({
+    electron_density_m3: 1e16,
+    neutral_argon_density_m3: 1e21,
+    beta_1s4: 0.01,
+    beta_1s2: 0.1,
+  })
+  const [electronTemperatureEv, setElectronTemperatureEv] = useState(2.5)
+  const [eedfText, setEedfText] = useState('')
+  const [energyGapConvention, setEnergyGapConvention] = useState('atomic_gap')
+  const isCrSource = speciesMode === 'm2_cr' || speciesMode === 'm2_eedf'
 
   const [instrumentEnabled, setInstrumentEnabled] = useState(true)
   const [inputTab, setInputTab] = useState<'quick' | 'advanced' | 'json'>('quick')
   const [activeConfig, setActiveConfig] = useState<VirtualInstrumentConfig | null>(null)
+  const scanning = activeConfig?.kind === 'scanning_monochromator' ||
+    activeConfig?.kind === 'pmt_mcs_time_resolved'
   const [jsonText, setJsonText] = useState('')
   const [saveId, setSaveId] = useState('custom-virtual-01')
   const [sampleSeedEnabled, setSampleSeedEnabled] = useState(false)
@@ -158,6 +188,7 @@ export function VirtualInstrumentLab() {
   const [derivedOptics, setDerivedOptics] = useState<DerivedOptics | null>(null)
 
   const [physicsResult, setPhysicsResult] = useState<SynthesizeResponse | null>(null)
+  const [cachedPhysicsPayload, setCachedPhysicsPayload] = useState<string | null>(null)
   const [observeResult, setObserveResult] = useState<ObserveResponse | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -197,10 +228,11 @@ export function VirtualInstrumentLab() {
     }
   }, [])
 
-  const onSpeciesChange = (next: 'ar_i' | 'ar_i_ar_ii' | 'n2_sps') => {
+  const onSpeciesChange = (next: VirtualPhysicsMode) => {
     setSpeciesMode(next)
     setPhysicsResult(null)
-    if (next === 'n2_sps') {
+    setObserveResult(null)
+    if (next === 'n2_sps' || next === 'n2_triplet') {
       setSourceMinNm(332.0)
       setSourceMaxNm(383.0)
       if (activeConfig) {
@@ -236,7 +268,8 @@ export function VirtualInstrumentLab() {
     setInstrumentEnabled(found.kind !== 'ideal_spectrum')
   }
 
-  const buildPhysicsPayload = () => ({
+  const eedfDistribution = speciesMode === 'm2_eedf' ? parseEedfDistribution(eedfText) : null
+  const physicsPayload = {
     species_mode: speciesMode,
     source_min_nm: sourceMinNm,
     source_max_nm: sourceMaxNm,
@@ -247,20 +280,33 @@ export function VirtualInstrumentLab() {
     total_upper_column_density_m2: colDensity,
     n2_rotational_temperature_K: n2TrotK,
     n2_upper_v0_column_density_m2: n2ColDensity,
-  })
+    maxwellian: speciesMode === 'm2_cr'
+      ? { ...crConditions, electron_temperature_eV: electronTemperatureEv }
+      : null,
+    eedf: eedfDistribution
+      ? { ...eedfDistribution, ...crConditions, energy_gap_convention: energyGapConvention }
+      : null,
+  }
+  const physicsPayloadJson = JSON.stringify(physicsPayload)
+  const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
 
   const runSynthesizeOnly = async () => {
     setPending(true)
     setError(null)
     setMessage(null)
     try {
+      if (speciesMode === 'm2_eedf' && !eedfDistribution) {
+        throw new Error('请粘贴有效的 EEDF JSON 对象。')
+      }
       const res = await fetch(`${API}/synthesize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildPhysicsPayload()),
+        body: physicsPayloadJson,
       })
       const data = await readJson<SynthesizeResponse>(res)
       setPhysicsResult(data)
+      setCachedPhysicsPayload(physicsPayloadJson)
+      setObserveResult(null)
       setMessage(`已完成无仪器物理源谱计算（缓存 ID: ${data.physics_cache_id}）。`)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
@@ -270,10 +316,17 @@ export function VirtualInstrumentLab() {
   }
 
   const runObserve = async (reuseCache: boolean) => {
+    if (reuseCache && !physicsIsCurrent) {
+      setError('物理参数已修改，请重新合成源谱。')
+      return
+    }
     setPending(true)
     setError(null)
     setMessage(null)
     try {
+      if (speciesMode === 'm2_eedf' && !eedfDistribution) {
+        throw new Error('请粘贴有效的 EEDF JSON 对象。')
+      }
       let cfgToUse = activeConfig
       if (inputTab === 'json' && instrumentEnabled) {
         cfgToUse = JSON.parse(jsonText) as VirtualInstrumentConfig
@@ -281,7 +334,8 @@ export function VirtualInstrumentLab() {
       }
       const payload = {
         physics_cache_id: reuseCache && physicsResult ? physicsResult.physics_cache_id : null,
-        physics: reuseCache && physicsResult ? null : buildPhysicsPayload(),
+        physics: physicsPayload,
+        require_cached: reuseCache,
         instrument_enabled: instrumentEnabled,
         instrument: instrumentEnabled ? cfgToUse : null,
         random_seed: sampleSeedEnabled ? randomSeed : null,
@@ -293,6 +347,7 @@ export function VirtualInstrumentLab() {
       })
       const data = await readJson<ObserveResponse>(res)
       setObserveResult(data)
+      setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
         setPhysicsResult({
           physics_cache_id: data.physics_cache_id,
@@ -336,13 +391,14 @@ export function VirtualInstrumentLab() {
       })
       const data = await readJson<DerivedOptics>(res)
       setDerivedOptics(data)
-      if (activeConfig && data.estimated_fwhm_nm.value !== null) {
+      const width = scanning ? data.slit_bandpass_nm : data.estimated_fwhm_nm
+      if (activeConfig && activeConfig.kind !== 'ideal_spectrum' && width.value !== null) {
         updateConfig({
           ...activeConfig,
-          ilsf_fwhm_nm: data.estimated_fwhm_nm,
+          ilsf_fwhm_nm: width,
         })
         setMessage(
-          `路径 B 物理推导完成：估算 FWHM = ${data.estimated_fwhm_nm.value.toFixed(4)} nm（source=physics_estimated，已写入当前仪器配置）。`,
+          `已写入估算${scanning ? '矩形通带宽度' : '仪器线型 FWHM'} ${width.value.toFixed(4)} nm（physics_estimated）。`,
         )
       }
     } catch (e: unknown) {
@@ -432,14 +488,21 @@ export function VirtualInstrumentLab() {
                 aria-label="物种与物理模型"
                 className={fieldCls}
                 value={speciesMode}
-                onChange={(e) => onSpeciesChange(e.target.value as 'ar_i' | 'ar_i_ar_ii' | 'n2_sps')}
+                onChange={(e) => onSpeciesChange(e.target.value as VirtualPhysicsMode)}
               >
                 <option value="n2_sps">N₂ SPS (v&apos;=0) 光学薄分子带（内置常数，零外部依赖）</option>
+                <option value="n2_triplet" disabled={!presets?.n2_sps_available}>
+                  N₂ SPS 三重态精细结构参考谱
+                </option>
                 <option value="ar_i" disabled={!presets?.ar_i_available}>
                   Ar I 全真空玻尔兹曼源谱
                 </option>
                 <option value="ar_i_ar_ii" disabled={!presets?.ar_i_available || !presets?.ar_ii_available}>
                   Ar I + Ar II 全真空混合源谱
+                </option>
+                <option value="m2_cr" disabled={!presets?.m2_available}>Ar I 15 态 Maxwellian CR</option>
+                <option value="m2_eedf" disabled={!presets?.m2_eedf_available}>
+                  Ar I 15 态非 Maxwellian EEDF（未审查）
                 </option>
               </select>
             </label>
@@ -463,7 +526,7 @@ export function VirtualInstrumentLab() {
                 onChange={(e) => setSourceMaxNm(Number(e.target.value))}
               />
             </label>
-            {speciesMode === 'n2_sps' ? (
+            {speciesMode === 'n2_sps' || speciesMode === 'n2_triplet' ? (
               <>
                 <label className="grid gap-1 text-xs text-slate-700">
                   转动温度 T_rot / K
@@ -485,6 +548,49 @@ export function VirtualInstrumentLab() {
                     onChange={(e) => setN2ColDensity(Number(e.target.value))}
                   />
                 </label>
+              </>
+            ) : isCrSource ? (
+              <>
+                {([
+                  ['electron_density_m3', '电子密度 / m⁻³'],
+                  ['neutral_argon_density_m3', '中性氩密度 / m⁻³'],
+                  ['beta_1s4', '1s4 逃逸因子'],
+                  ['beta_1s2', '1s2 逃逸因子'],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="grid gap-1 text-xs text-slate-700">
+                    {label}
+                    <input type="number" step="any" className={fieldCls} value={crConditions[key]}
+                      onChange={(e) => setCrConditions({ ...crConditions, [key]: Number(e.target.value) })} />
+                  </label>
+                ))}
+                <label className="grid gap-1 text-xs text-slate-700">
+                  光程 L / m
+                  <input type="number" step="any" className={fieldCls} value={losM}
+                    onChange={(e) => setLosM(Number(e.target.value))} />
+                </label>
+                {speciesMode === 'm2_cr' ? (
+                  <label className="grid gap-1 text-xs text-slate-700">
+                    电子温度 / eV
+                    <input type="number" step="any" className={fieldCls} value={electronTemperatureEv}
+                      onChange={(e) => setElectronTemperatureEv(Number(e.target.value))} />
+                  </label>
+                ) : (
+                  <>
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      逆向速率能隙约定
+                      <select className={fieldCls} value={energyGapConvention}
+                        onChange={(e) => setEnergyGapConvention(e.target.value)}>
+                        <option value="atomic_gap">原子能级差</option>
+                        <option value="nominal_threshold">截面表名义阈值</option>
+                      </select>
+                    </label>
+                    <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
+                      电子能量概率密度 JSON（energy_eV、probability_per_eV、omitted_probability、description）
+                      <textarea className={fieldCls} rows={4} value={eedfText}
+                        onChange={(e) => setEedfText(e.target.value)} />
+                    </label>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -550,9 +656,14 @@ export function VirtualInstrumentLab() {
             >
               仅计算物理源谱（关闭仪器）
             </button>
-            {physicsResult && (
+            {physicsIsCurrent && physicsResult && (
               <span className="self-center text-xs text-emerald-700">
                 缓存已就绪：{physicsResult.physics_cache_id}
+              </span>
+            )}
+            {physicsResult && !physicsIsCurrent && (
+              <span className="self-center text-xs text-amber-800">
+                物理参数已修改，旧结果对应上次输入。请重新合成源谱。
               </span>
             )}
           </div>
@@ -646,7 +757,7 @@ export function VirtualInstrumentLab() {
                 />
               </label>
               <label className="grid gap-1 text-xs text-slate-700">
-                仪器线型 FWHM / nm（来源：{activeConfig.ilsf_fwhm_nm.source}）
+                {scanning ? '矩形通带全宽' : '仪器线型 FWHM'} / nm（来源：{activeConfig.ilsf_fwhm_nm.source}）
                 <input
                   type="number"
                   step="any"
@@ -766,7 +877,7 @@ export function VirtualInstrumentLab() {
                   onClick={runDeriveOptics}
                   className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  后端物理推导有效 FWHM（标注 physics_estimated）
+                  估算仪器通带与分辨率
                 </button>
               </div>
               {derivedOptics && (
@@ -843,7 +954,7 @@ export function VirtualInstrumentLab() {
             </button>
             <button
               type="button"
-              disabled={pending || !physicsResult}
+              disabled={pending || !physicsIsCurrent}
               onClick={() => runObserve(true)}
               className="rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
             >
@@ -887,6 +998,12 @@ export function VirtualInstrumentLab() {
             </span>
           </div>
           <p className="text-xs text-slate-600">{observeResult.scientific_scope}</p>
+          {!physicsIsCurrent && (
+            <p className="text-xs text-amber-800">下方观测对应上次物理输入。</p>
+          )}
+          {observeResult.applicability_notes.map((message) => (
+            <p key={message} className="text-xs text-amber-800">{message}</p>
+          ))}
           {observeResult.degradation_reasons.length > 0 && (
             <div className="mt-2 rounded bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
               参数缺失/降级说明：{observeResult.degradation_reasons.join('；')}
@@ -946,6 +1063,7 @@ export function VirtualInstrumentLab() {
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="py-1 pr-2">参数</th>
                     <th className="py-1">来源类型</th>
+                    <th className="py-1">本次用途</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -967,6 +1085,9 @@ export function VirtualInstrumentLab() {
                           {src}
                         </span>
                       </td>
+                      <td className="py-1">{{
+                        operator: '参与计算', identity_only: '配置身份', inactive: '本次未使用',
+                      }[observeResult.parameter_roles[key]] ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

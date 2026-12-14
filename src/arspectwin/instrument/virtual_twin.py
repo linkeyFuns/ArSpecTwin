@@ -60,6 +60,22 @@ InstrumentCapabilityLevel = Literal[
     "synthetic_absolute_counts",
     "calibrated_absolute_counts",
 ]
+_LINE_SHAPE_PARAMETERS = frozenset({
+    "wavelength_offset_nm", "ilsf_fwhm_nm", "ilsf_fwhm_end_nm", "ilsf_lorentz_fraction",
+})
+_ARRAY_COUNT_PARAMETERS = frozenset({
+    "conversion_counts_m2_sr_per_joule", "dark_rate_counts_s", "read_noise_std_counts",
+    "full_well_counts", "adc_bits", "nonlinearity_curvature",
+})
+_SCAN_COUNT_PARAMETERS = frozenset({
+    "collection_etendue_m2_sr", "optical_transmission", "bin_width_s", "bin_count",
+    "acquired_windows", "dark_rate_counts_s", "maximum_linear_rate_counts_s",
+})
+_IDENTITY_PARAMETERS = frozenset({
+    "schema_version", "config_id", "label", "mode", "kind", "requires_transient_source",
+    "grating_index", "entrance_slit_um", "exit_slit_um", "exit_slit_dial_mark",
+    "optics_geometry", "single_bin_register_ceiling", "notes",
+})
 
 
 def _reject_bool_numeric(value: Any) -> Any:
@@ -77,27 +93,27 @@ _NONNEG_FLOAT = Annotated[
 ]
 _ASSUMPTION_SOURCES = frozenset({"ideal", "preset", "user_defined", "physics_estimated"})
 
-_TRACKED_PARAM_FIELDS: tuple[str, ...] = (
-    "wavelength_offset_nm",
-    "ilsf_fwhm_nm",
-    "ilsf_fwhm_end_nm",
-    "ilsf_lorentz_fraction",
-    "collection_etendue_m2_sr",
-    "optical_transmission",
-    "conversion_counts_m2_sr_per_joule",
-    "exposure_s",
-    "bin_width_s",
-    "gate_width_s",
-    "gate_delay_s",
-    "trigger_jitter_sigma_s",
-    "dark_rate_counts_s",
-    "read_noise_std_counts",
-    "intensifier_gain",
-    "full_well_counts",
-    "maximum_linear_rate_counts_s",
-    "entrance_slit_um",
-    "exit_slit_um",
-)
+_TRACKED_PARAMETER_UNITS = {
+    "wavelength_offset_nm": "nm",
+    "ilsf_fwhm_nm": "nm",
+    "ilsf_fwhm_end_nm": "nm",
+    "ilsf_lorentz_fraction": "dimensionless",
+    "collection_etendue_m2_sr": "m^2 sr",
+    "optical_transmission": "dimensionless",
+    "conversion_counts_m2_sr_per_joule": "counts m^2 sr / J",
+    "exposure_s": "s",
+    "bin_width_s": "s",
+    "gate_width_s": "s",
+    "gate_delay_s": "s",
+    "trigger_jitter_sigma_s": "s",
+    "dark_rate_counts_s": "counts/s",
+    "read_noise_std_counts": "counts",
+    "intensifier_gain": "counts/photoelectron",
+    "full_well_counts": "counts",
+    "maximum_linear_rate_counts_s": "counts/s",
+    "entrance_slit_um": "um",
+    "exit_slit_um": "um",
+}
 
 
 class TrackedParameter(StrictModel):
@@ -145,7 +161,7 @@ class SpectralCurveSpec(StrictModel):
 
     wavelength_nm: tuple[_POSITIVE_FLOAT, ...] = Field(min_length=2)
     values: tuple[_NONNEG_FLOAT, ...] = Field(min_length=2)
-    unit: str = Field(default="dimensionless", min_length=1)
+    unit: Literal["dimensionless"] = "dimensionless"
     source: ParameterSource = "preset"
     source_ref: str = ""
     is_assumption: bool = True
@@ -153,6 +169,8 @@ class SpectralCurveSpec(StrictModel):
 
     @model_validator(mode="after")
     def _validate_curve(self) -> SpectralCurveSpec:
+        if self.source == "unknown":
+            raise ValueError("a spectral curve with numeric values requires a known source")
         if len(self.wavelength_nm) != len(self.values):
             raise ValueError("curve wavelength_nm and values must have identical length")
         for idx, wl in enumerate(self.wavelength_nm):
@@ -496,23 +514,35 @@ class VirtualInstrumentConfig(StrictModel):
     def iter_tracked_parameters(self) -> tuple[tuple[str, TrackedParameter], ...]:
         """Return every present TrackedParameter field for uniform auditing."""
         items: list[tuple[str, TrackedParameter]] = []
-        for fname in _TRACKED_PARAM_FIELDS:
+        for fname in _TRACKED_PARAMETER_UNITS:
             param = getattr(self, fname)
             if isinstance(param, TrackedParameter):
                 items.append((fname, param))
         return tuple(items)
 
+    def require_parameter_units(self) -> None:
+        """Verify declared scalar units, including for copies made with model_copy."""
+        for name, parameter in self.iter_tracked_parameters():
+            required_unit = _TRACKED_PARAMETER_UNITS[name]
+            if parameter.unit != required_unit:
+                raise ValueError(f"{name} requires unit {required_unit!r}, got {parameter.unit!r}")
+
     @model_validator(mode="after")
     def _validate_combinations(self) -> VirtualInstrumentConfig:
+        self.require_parameter_units()
         if self.band_max_nm <= self.band_min_nm:
             raise ValueError("band_max_nm must be strictly greater than band_min_nm")
         if self.valid_wavelength_nm is not None:
             v_lo, v_hi = self.valid_wavelength_nm
             if v_lo <= 0.0 or v_hi <= v_lo:
                 raise ValueError("valid_wavelength_nm must satisfy 0 < min < max")
-            if self.band_min_nm < v_lo - 1e-9 or self.band_max_nm > v_hi + 1e-9:
+            offset = 0.0 if self.kind == "ideal_spectrum" else self.wavelength_offset_nm.value
+            if offset is not None and (
+                self.band_min_nm + offset < v_lo - 1e-9 or self.band_max_nm + offset > v_hi + 1e-9
+            ):
                 raise ValueError(
-                    f"requested band [{self.band_min_nm}, {self.band_max_nm}] nm exceeds "
+                    f"requested shifted band [{self.band_min_nm + offset}, "
+                    f"{self.band_max_nm + offset}] nm exceeds "
                     f"instrument valid_wavelength_nm [{v_lo}, {v_hi}] nm"
                 )
         if self.quantum_efficiency is not None and any(
@@ -570,6 +600,14 @@ class VirtualInstrumentConfig(StrictModel):
             )
         if self.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
             if (
+                self.ilsf_fwhm_end_nm is not None
+                or self.ilsf_lorentz_fraction.value not in (0, None)
+            ):
+                raise ValueError(
+                    f"kind={self.kind!r} uses a fixed rectangular passband; "
+                    "variable FWHM and Lorentz fraction apply to array pseudo-Voigt only"
+                )
+            if (
                 self.read_noise_std_counts.value is not None
                 or self.full_well_counts.value is not None
                 or self.adc_bits is not None
@@ -608,6 +646,10 @@ class VirtualInstrumentConfig(StrictModel):
                 raise ValueError(
                     "kind='gated_intensified_array' requires positive gate_width_s and "
                     "intensifier_gain"
+                )
+            if self.trigger_jitter_sigma_s.value not in (None, 0.0):
+                raise ValueError(
+                    "nonzero trigger_jitter_sigma_s is not yet supported for ICCD observation"
                 )
             if (
                 self.bin_width_s.value is not None
@@ -684,12 +726,46 @@ class InstrumentCapabilityAssessment(StrictModel):
     missing_for_absolute_counts: tuple[str, ...]
     assumption_parameters: tuple[str, ...]
     provenance_summary: dict[str, str]
+    parameter_roles: dict[str, Literal["operator", "identity_only", "inactive"]] = Field(
+        default_factory=dict
+    )
+
+
+def _parameter_roles(
+    config: VirtualInstrumentConfig, level: InstrumentCapabilityLevel,
+) -> dict[str, Literal["operator", "identity_only", "inactive"]]:
+    active = {"band_min_nm", "band_max_nm", "wavelength_medium", "valid_wavelength_nm"}
+    if level != "ideal_physical_only":
+        active.update(_LINE_SHAPE_PARAMETERS | {"n_channels"})
+        if config.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
+            active.difference_update({"ilsf_fwhm_end_nm", "ilsf_lorentz_fraction"})
+    if level == "relative_spectral_shape":
+        scan_qe = config.kind == "scanning_monochromator" and config.quantum_efficiency is not None
+        active.add("quantum_efficiency" if scan_qe or config.relative_response is None else
+                   "relative_response")
+    if level in ("synthetic_absolute_counts", "calibrated_absolute_counts"):
+        if config.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
+            active.update(_SCAN_COUNT_PARAMETERS | {"quantum_efficiency"})
+            if config.kind == "pmt_mcs_time_resolved":
+                active.update({"gate_delay_s", "trigger_jitter_sigma_s"})
+        else:
+            active.update(_ARRAY_COUNT_PARAMETERS | {"relative_response"})
+            if config.kind == "array_spectrometer":
+                active.add("exposure_s")
+            else:
+                active.update({"gate_width_s", "gate_delay_s", "intensifier_gain"})
+    return {
+        name: "operator" if name in active else
+        "identity_only" if name in _IDENTITY_PARAMETERS else "inactive"
+        for name in type(config).model_fields
+    }
 
 
 def assess_instrument_capabilities(
     config: VirtualInstrumentConfig,
 ) -> InstrumentCapabilityAssessment:
     """Determine the exact output capability level and missing-parameter boundaries."""
+    config.require_parameter_units()
     missing_abs: list[str] = []
     assumptions: list[str] = []
     provenance: dict[str, str] = {}
@@ -722,9 +798,11 @@ def assess_instrument_capabilities(
             missing_for_absolute_counts=("instrument_disabled_ideal_only",),
             assumption_parameters=tuple(sorted(set(assumptions))),
             provenance_summary=provenance,
+            parameter_roles=_parameter_roles(config, "ideal_physical_only"),
         )
 
     has_ilsf = config.ilsf_fwhm_nm.value is not None
+    has_line_shape = has_ilsf and config.wavelength_offset_nm.value is not None
     has_rel_resp = (
         config.relative_response is not None or config.quantum_efficiency is not None
     )
@@ -787,6 +865,21 @@ def assess_instrument_capabilities(
         if config.adc_bits is None:
             missing_abs.append("adc_bits")
 
+    if config.dark_rate_counts_s.value is None:
+        missing_abs.append("dark_rate_counts_s")
+    if config.wavelength_offset_nm.value is None:
+        missing_abs.append("wavelength_offset_nm")
+    if config.kind in ("array_spectrometer", "gated_intensified_array") and (
+        config.ilsf_lorentz_fraction.value is None
+    ):
+        missing_abs.append("ilsf_lorentz_fraction")
+        has_line_shape = False
+    if config.kind in ("pmt_mcs_time_resolved", "gated_intensified_array"):
+        if config.gate_delay_s.value is None:
+            missing_abs.append("gate_delay_s")
+        if config.trigger_jitter_sigma_s.value is None:
+            missing_abs.append("trigger_jitter_sigma_s")
+
     can_synth_counts = len(missing_abs) == 0
     can_claim_cal = (
         can_synth_counts
@@ -798,9 +891,9 @@ def assess_instrument_capabilities(
         level: InstrumentCapabilityLevel = "calibrated_absolute_counts"
     elif can_synth_counts:
         level = "synthetic_absolute_counts"
-    elif has_ilsf and has_rel_resp:
+    elif has_line_shape and has_rel_resp:
         level = "relative_spectral_shape"
-    elif has_ilsf:
+    elif has_line_shape:
         level = "broadened_shape_only"
     else:
         level = "ideal_physical_only"
@@ -812,13 +905,14 @@ def assess_instrument_capabilities(
         kind=config.kind,
         capability_level=level,
         can_output_ideal_spectrum=True,
-        can_output_broadened_shape=has_ilsf,
-        can_output_relative_spectrum=has_ilsf and has_rel_resp,
+        can_output_broadened_shape=has_line_shape,
+        can_output_relative_spectrum=has_line_shape and has_rel_resp,
         can_output_synthetic_counts=can_synth_counts,
         can_claim_calibrated_counts=can_claim_cal,
         missing_for_absolute_counts=tuple(missing_abs),
         assumption_parameters=tuple(sorted(set(assumptions))),
         provenance_summary=provenance,
+        parameter_roles=_parameter_roles(config, level),
     )
 
 
@@ -870,6 +964,7 @@ def load_virtual_instrument_from_hardware_profile(
     fwhm_mid = 0.5 * (fwhm_lo + fwhm_hi)
     fwhm_unc = 0.5 * abs(fwhm_hi - fwhm_lo)
     dark_cps = float(base["merged_dark_baseline_mean_cps"])
+    dark_lo, dark_hi = map(float, base["merged_dark_baseline_range_nm"])
     profile_ref = str(raw["profile_id"])
 
     qe_curve: SpectralCurveSpec | None = None
@@ -963,11 +1058,11 @@ def load_virtual_instrument_from_hardware_profile(
         ilsf_fwhm_nm=TrackedParameter(
             value=fwhm_mid,
             unit="nm",
-            source="measured",
-            source_ref=profile_ref,
+            source="physics_estimated",
+            source_ref=f"{profile_ref}:measured_ilsf_fwhm_nm_rectangular_proxy",
             uncertainty=fwhm_unc,
             valid_wavelength_nm=(det_lo, det_hi),
-            is_assumption=False,
+            is_assumption=True,
             reviewed=False,
         ),
         collection_etendue_m2_sr=etendue_param,
@@ -987,7 +1082,7 @@ def load_virtual_instrument_from_hardware_profile(
             unit="counts/s",
             source="measured",
             source_ref=profile_ref,
-            valid_wavelength_nm=(det_lo, det_hi),
+            valid_wavelength_nm=(dark_lo, dark_hi),
             is_assumption=False,
             reviewed=False,
         ),
@@ -1012,6 +1107,7 @@ def load_virtual_instrument_from_hardware_profile(
         optics_geometry=optics_geom,
         notes=(
             "Optional parametric configuration seeded from read-only station hardware profile.",
+            "The lamp ILSF FWHM is a proxy for an assumed rectangular passband width.",
             "exit_slit micron width intentionally unknown (dial mark '10'); not fabricated.",
         ),
     )

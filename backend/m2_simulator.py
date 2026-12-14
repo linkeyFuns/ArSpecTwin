@@ -43,9 +43,23 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
     map_ngfsrdw_processes,
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
-from arspectwin.schemas import AtomicSnapshot
-from arspectwin.simulate.m2_forward import M2ForwardInput, calculate_m2_population_spectrum
-from arspectwin.simulate.scene import SceneSource, SceneSpec, execute_scene
+from arspectwin.schemas import AtomicSnapshot, StrictModel, WavelengthMedium
+from arspectwin.simulate.m2_forward import (
+    M2EEDFSourceInput,
+    M2EEDFSourceResult,
+    M2ForwardInput,
+    M2SourceInput,
+    M2SourceResult,
+    calculate_m2_population_spectrum,
+)
+from arspectwin.simulate.scene import (
+    SceneSource,
+    SceneSpec,
+    SceneSpectrum,
+    execute_scene,
+    m2_scene_sources,
+    synthesize_scene,
+)
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,
     InstrumentParametersOverride,
@@ -255,6 +269,17 @@ class M2SimulationRunRequest(BaseModel):
         if self.plot_wavelength_max_nm <= self.plot_wavelength_min_nm:
             raise ValueError("plot_wavelength_max_nm must exceed plot_wavelength_min_nm")
         return self
+
+
+class M2MaxwellianSourceConditions(StrictModel):
+    """Plasma inputs shared by all instruments observing the Maxwellian M2 source."""
+
+    electron_temperature_eV: float = Field(default=2.5, ge=0.3, le=15.0, strict=True)
+    electron_density_m3: float = Field(default=1e16, gt=0.0, strict=True, allow_inf_nan=False)
+    neutral_argon_density_m3: float = Field(default=1e21, gt=0.0, strict=True, allow_inf_nan=False)
+    beta_1s4: float = Field(default=0.01, ge=0.0, le=1.0, strict=True)
+    beta_1s2: float = Field(default=0.1, ge=0.0, le=1.0, strict=True)
+    onset_policy: OnsetPolicy = "zero_onset"
 
 
 class M2StatePopulationRow(BaseModel):
@@ -517,6 +542,7 @@ class M2SimulatorService:
         puech_raw: Path = DEFAULT_PUECH_RAW,
         stepwise_manifest: Path = DEFAULT_STEPWISE_MANIFEST,
         mixing_manifest: Path = DEFAULT_MIXING_MANIFEST,
+        puech_manifest: Path | None = None,
         instruments_dir: Path = DEFAULT_INSTRUMENTS_DIR,
         runs_root: Path = DEFAULT_M2_SIM_RUNS_ROOT,
     ) -> None:
@@ -526,6 +552,7 @@ class M2SimulatorService:
         self._puech_raw = puech_raw
         self._stepwise_manifest = stepwise_manifest
         self._mixing_manifest = mixing_manifest
+        self._puech_manifest = puech_manifest
         self._instruments_dir = instruments_dir
         self._runs_root = runs_root
         self._cache: _LoadedM2PublicInputs | None = None
@@ -689,9 +716,10 @@ class M2SimulatorService:
     def _load_verified_eedf_inputs(
         self,
     ) -> tuple[_LoadedM2PublicInputs, M2SourceBindingSummary]:
+        puech_manifest = self._puech_manifest or PUECH_MANIFEST
         try:
             inputs = self._load_public_inputs()
-            manifest_bytes, manifest_hash = read_verified_bytes(PUECH_MANIFEST, None)
+            manifest_bytes, manifest_hash = read_verified_bytes(puech_manifest, None)
             manifest = parse_yaml_mapping(manifest_bytes, "Puech source manifest")
             expected_digest = normalize_sha256(manifest["raw_artifact"]["sha256"])
         except SimulatorUnavailableError:
@@ -708,10 +736,83 @@ class M2SimulatorService:
             )
         manifest_binding = M2SourceBindingSummary(
             role="lxcat_puech_ground_manifest",
-            path=display_path(PUECH_MANIFEST),
+            path=display_path(puech_manifest),
             sha256=manifest_hash,
         )
         return inputs, manifest_binding
+
+    def source_availability(self) -> tuple[bool, bool]:
+        """Return Maxwellian and EEDF prerequisite presence without solving either model."""
+        available = not self._missing_paths()
+        return available, available and (self._puech_manifest or PUECH_MANIFEST).is_file()
+
+    def synthesize_cr_source(
+        self,
+        conditions: M2MaxwellianSourceConditions | M2EEDFCRRequest,
+        *,
+        source_bounds_m: tuple[float, float],
+        sampling_fwhm_m: float,
+        line_of_sight_m: float,
+        gaussian_sigma_pm: float,
+        lorentz_hwhm_pm: float,
+    ) -> SceneSpectrum[M2SourceResult] | SceneSpectrum[M2EEDFSourceResult]:
+        """Run the bound M2 source in vacuum, independently of any instrument configuration."""
+        extra: tuple[M2SourceBindingSummary, ...] = ()
+        if isinstance(conditions, M2EEDFCRRequest):
+            distribution = conditions.distribution()
+            loaded, manifest = self._load_verified_eedf_inputs()
+            extra = (manifest,)
+        else:
+            distribution = None
+            try:
+                loaded = self._load_public_inputs()
+            except (ValueError, OSError) as error:
+                raise SimulatorUnavailableError(_sanitize_error(error)) from error
+
+        if isinstance(conditions, M2EEDFCRRequest):
+            assert distribution is not None
+            source: M2SourceInput | M2EEDFSourceInput = M2EEDFSourceInput(
+                atomic=loaded.atomic_loaded.snapshot, resonance=loaded.resonance,
+                resonance_1s4_id=loaded.resonance_1s4_id, resonance_1s2_id=loaded.resonance_1s2_id,
+                ground_mapped=loaded.ground_mapped, stepwise_mapped=loaded.stepwise_mapped,
+                mixing_mapped=loaded.mixing_mapped, distribution=distribution,
+                energy_gap_convention=conditions.energy_gap_convention,
+                electron_density_m3=conditions.electron_density_m3,
+                neutral_argon_density_m3=conditions.neutral_argon_density_m3,
+                line_of_sight_m=line_of_sight_m, beta_1s4=conditions.beta_1s4,
+                beta_1s2=conditions.beta_1s2, wavelength_medium=WavelengthMedium.VACUUM,
+                source_bounds_m=source_bounds_m, sampling_fwhm_m=sampling_fwhm_m,
+                intrinsic_gaussian_sigma_pm=gaussian_sigma_pm,
+                intrinsic_lorentz_hwhm_pm=lorentz_hwhm_pm,
+            )
+        else:
+            source = M2SourceInput(
+                atomic=loaded.atomic_loaded.snapshot, resonance=loaded.resonance,
+                resonance_1s4_id=loaded.resonance_1s4_id, resonance_1s2_id=loaded.resonance_1s2_id,
+                ground_mapped=loaded.ground_mapped, stepwise_mapped=loaded.stepwise_mapped,
+                mixing_mapped=loaded.mixing_mapped,
+                electron_temperature_eV=conditions.electron_temperature_eV,
+                electron_density_m3=conditions.electron_density_m3,
+                neutral_argon_density_m3=conditions.neutral_argon_density_m3,
+                line_of_sight_m=line_of_sight_m, beta_1s4=conditions.beta_1s4,
+                beta_1s2=conditions.beta_1s2, onset_policy=conditions.onset_policy,
+                wavelength_medium=WavelengthMedium.VACUUM, source_bounds_m=source_bounds_m,
+                sampling_fwhm_m=sampling_fwhm_m, intrinsic_gaussian_sigma_pm=gaussian_sigma_pm,
+                intrinsic_lorentz_hwhm_pm=lorentz_hwhm_pm,
+            )
+        spec = SceneSpec(
+            run_id=uuid.uuid4().hex[:12], wavelength_medium=WavelengthMedium.VACUUM,
+            transfer="optically_thin", observation="array_expected_counts",
+            evidence="simulation_assumption_only",
+            sources=m2_scene_sources(source, extra_sources=tuple(
+                SceneSource(role=f"{entry.role}:{entry.path}", sha256=entry.sha256)
+                for entry in (*loaded.source_bindings, *extra)
+            )),
+        )
+        try:
+            return synthesize_scene(spec, source)
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(_sanitize_error(error)) from error
 
     def diagnose_eedf(self, request: M2EEDFRateRequest) -> M2EEDFRateResponse:
         distribution = request.distribution()

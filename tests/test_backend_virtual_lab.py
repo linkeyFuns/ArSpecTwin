@@ -4,10 +4,58 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
 from backend.virtual_lab import VirtualLabService
+
+
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize("mode", ["m2_cr", "m2_eedf"])
+def test_cr_source_reused_by_array_and_scanner(mode: str, tmp_path: Path, monkeypatch) -> None:
+    svc = VirtualLabService(Path(__file__).resolve().parents[1], tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", svc)
+    client = TestClient(app)
+    presets = client.get("/api/scene-lab/virtual/presets").json()
+    if not presets["m2_eedf_available" if mode == "m2_eedf" else "m2_available"]:
+        pytest.skip("local M2 source tables unavailable")
+    conditions = {
+        "electron_density_m3": 1e16, "neutral_argon_density_m3": 1e21,
+        "beta_1s4": 0.01, "beta_1s2": 0.1,
+    }
+    physics = {"species_mode": mode, "source_min_nm": 744.0, "source_max_nm": 756.0}
+    if mode == "m2_eedf":
+        physics["eedf"] = {
+            **conditions, "energy_gap_convention": "atomic_gap", "energy_eV": [0.0, 20.0, 40.0],
+            "probability_per_eV": [0.0, 0.05, 0.0], "omitted_probability": 0.0,
+            "description": "synthetic triangular distribution for the integration test",
+        }
+    else:
+        physics["maxwellian"] = conditions
+    synthesized = client.post("/api/scene-lab/virtual/synthesize", json=physics)
+    assert synthesized.status_code == 200, synthesized.text
+    source = synthesized.json()
+    assert source["review_status"] == (
+        "unreviewed" if mode == "m2_eedf" else "simulation_assumption_only"
+    )
+    assert source["source_sha256_by_role"]
+    assert max(source["spectrum"]["emergent_W_m2_sr_nm"]) > 0
+    for preset_id in ("array-standard-v08", "scanning-sr430-parametric-v08"):
+        preset = next(p for p in presets["builtin_presets"] if p["config_id"] == preset_id)
+        response = client.post("/api/scene-lab/virtual/observe", json={
+            "physics_cache_id": source["physics_cache_id"], "physics": physics,
+            "require_cached": True,
+            "instrument": {**preset, "band_min_nm": 747.0, "band_max_nm": 753.0},
+        })
+        assert response.status_code == 200, response.text
+        observed = response.json()
+        assert observed["spectrum_sha256"] == source["spectrum_sha256"]
+        assert observed["review_status"] == source["review_status"]
+        assert observed["source_sha256_by_role"] == source["source_sha256_by_role"]
+        assert observed["kinetics_recomputed"] is False
+        assert max(observed["expected_observation"]) > 0
 
 
 def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
@@ -83,6 +131,38 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     assert arr_data["capability_level"] == "synthetic_absolute_counts"
     assert arr_data["sampled_observation"] is not None
     assert arr_data["spectrum"]["convolved_W_m2_sr_nm"] is not None
+    assert arr_data["parameter_roles"]["entrance_slit_um"] == "identity_only"
+    assert any("小于 0.25 nm" in note for note in arr_data["applicability_notes"])
+
+    # Strongly resolved N2 source uses the existing independent triplet solver.
+    r_triplet = client.post("/api/scene-lab/virtual/observe", json={
+        "physics": {
+            "species_mode": "n2_triplet",
+            "source_min_nm": 333.0,
+            "source_max_nm": 382.0,
+            "n2_rotational_temperature_K": 650.0,
+        },
+        "instrument_enabled": True,
+        "instrument": arr_cfg,
+    })
+    assert r_triplet.status_code == 200, r_triplet.text
+    triplet = r_triplet.json()
+    assert triplet["species_mode"] == "n2_triplet"
+    assert triplet["spectrum_sha256"] != spec_sha
+    assert triplet["line_counts"]["N2 SPS triplet (v'=0)"] > 0
+    assert triplet["applicability_notes"] == []
+    assert triplet["experimental_validation"] is False
+
+    changed = client.post("/api/scene-lab/virtual/observe", json={
+        "physics_cache_id": cache_id,
+        "physics": {
+            "species_mode": "n2_sps", "source_min_nm": 333.0, "source_max_nm": 382.0,
+            "source_sampling_fwhm_nm": 0.08, "n2_rotational_temperature_K": 700.0,
+        },
+        "instrument_enabled": False,
+    })
+    assert changed.status_code == 422
+    assert "物理输入与缓存不一致" in changed.json()["detail"]
 
     # 5. Path B optics derivation endpoint
     r_opt = client.post(
@@ -135,6 +215,19 @@ def test_virtual_lab_security_and_error_guards(tmp_path: Path, monkeypatch) -> N
         json={"physics_cache_id": "a" * 12, "instrument_enabled": False},
     )
     assert r_404.status_code == 404
+
+    cache_miss = {
+        "physics_cache_id": "a" * 12,
+        "physics": {"species_mode": "n2_sps", "source_min_nm": 333.0, "source_max_nm": 382.0},
+        "instrument_enabled": False,
+    }
+    strict = client.post(
+        "/api/scene-lab/virtual/observe", json={**cache_miss, "require_cached": True},
+    )
+    assert strict.status_code == 404
+    fallback = client.post("/api/scene-lab/virtual/observe", json=cache_miss)
+    assert fallback.status_code == 200, fallback.text
+    assert fallback.json()["kinetics_recomputed"] is True
 
     # 3. Bool coercion rejected on numeric physics & random_seed fields (R5)
     r_bool_phys = client.post(
