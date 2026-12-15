@@ -233,6 +233,14 @@ V0.6 在核心层打通「动力学源谱 → 双仪器观测 → 统一反演 �
 - **N₂ 独立三重态参考与 Ar/N₂ 叠加（V07-D04 / V07-D05）**：`spectra.molecular_n2_reference` 精确对角化 $^3\Pi$ 转动–自旋轨道哈密顿量并标定 Hund (b) 适用域（ `FWHM >= 0.25 nm` ）；`simulate.multispecies_scene` 实现受控光学薄给定布居 Ar I + N₂ SPS 叠加与混线审计。
 - **模型失配拒诊与瞬态/分子工作台（V07-D06 / V07-D07）**：`infer.mismatch_diagnostics` 对收敛、边界、多初值、局部秩、卡方上尾、残差自相关与局部异常值输出结构化拒诊判定；独立薄后端 `/api/workbench-v07/*` 与 `TransientMolecularWorkbench.tsx` 完成本地浏览器实跑验收。详见 [V0.7-D 科学验证报告](V07D_SCIENTIFIC_VALIDATION.zh.md)。
 
+### 4.11 V0.8-R 系统架构整顿与 L0–L6 守卫（R0–R7）
+
+在 `main @ 19a5d5b`（PR #24/#25 合入后）冻结功能扩张并完成 R0–R7 整顿，静态包边维持 `127` 条（`503` 模块，0 新增包边、0 新增包/模块环，L0–L4 包级零逆向依赖）：
+
+- **正交分类与物理量字典（R1）**：交付 `simulate/scientific_spec.py` 与 [物理量字典](PHYSICAL_QUANTITY_DICTIONARY.zh.md)，采纳 [ADR-0029](decisions/ADR-0029-scientific-model-taxonomy-and-presets.md) 将 8 种模式降级为科研预设，拆分 Ar II 密度比 $r$ / 单电离比例 $x$ / 上态柱密度比并闭合 A03/A04/A13。
+- **能力注册表与层间契约（R2 / R3）**：交付 `simulate/capability_registry.py` 前置 $\Omega _ {\mathrm{valid}}$ 交集门禁；`simulate/scene.py` 抽离无仪器 `SourceSynthesisSpec`；`simulate/layer_contracts.py` 交付 `FivePartRunIdentity` 与五域 `SpectralDomainLedger` 并显式透出光子能量约定。
+- **权威入口、L0–L6 守卫与纯物理归档（R4 / R5 / R6）**：交付 `simulate/authoritative_entries.py`，升级 `scripts/audit_package_imports.py --check` 强制 L0–L6 边界与历史六包环棘轮；支持无仪器纯物理独立落盘与 `POST /api/scene-lab/virtual/runs/{run_id}/replay` 冷重放；前端按科研任务重组为三大分组并切换默认首页。详见 [V0.8-R 准入报告](V08R_REMEDIATION_ADMISSION_REPORT.zh.md)。
+
 ## 5. 契约约定
 
 核心契约优先复用带验证的模型与带单位的数值数据包。
@@ -297,6 +305,7 @@ V0.8 确立理论与实验分离的参数化虚拟仪器孪生层：`instrument/
 
 2026-12-02 历史基线的 `cli.py` 为 4550 行、185 个命令，9 个分组：`data`(8)、`instrument`(5)、`model`(9)、
 `simulate`(**152**)、`experiment`(6)、`gate`(1)、`review`(1)、`audit`(2)、根命令 `info`(1)。
+2026-12-15 V0.8-R0 实测基线为 **4752 行、196 个命令、10 个分组**（新增 `run` 组 6 命令，`data` 9、`experiment` 10）。
 
 **CLI 不是薄封装，是主要编排层**：直接 import 12 个子包（`platform` 除外）。
 `simulate` 组承担了本该分散到多个包的入口。`model` 组的命令实际多落在

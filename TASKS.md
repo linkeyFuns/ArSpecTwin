@@ -13,14 +13,14 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 
 | 编号 | 阶段主题 | 状态 | 主要问题与验收门禁 |
 |---|---|---|---|
-| V08-R0 | 架构基线对齐与现状审计 | VERIFYING | A01–A14（新增 A13/A14）；交付 [R0 审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)、[ADR-0029](docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md)、6 份机读清单与 A03/A04 单因素复验；待负责人与独立审查者验收 `G-R0` 并裁决 D-R1-01–D-R1-03 |
-| V08-R1 | 科学分类与参数语义 | TODO | A01、A03、A04、A13；待 R0 验收及负责人科学默认值裁决后启动（`G-R1`） |
-| V08-R2 | 科学能力及覆盖范围 | TODO | A05；后端权威能力注册表与前置兼容性门禁（`G-R2`） |
-| V08-R3 | 层间科学数据契约 | TODO | A02、A06、A08、A09、A14；统一 L0–L6 交接契约与五类运行身份（`G-R3`） |
-| V08-R4 | 权威计算入口与依赖守卫 | TODO | A07、A11；统一应用服务、跨入口等价测试与 L0–L6 自动守卫（`G-R4`） |
-| V08-R5 | 科研产物及历史兼容 | TODO | A08、A09；纯物理独立归档、统一结果格式与重放机制（`G-R5`） |
-| V08-R6 | 前端工作台收敛 | TODO | A10、A14；按科研任务重组唯一推荐工作流，历史浏览器独立隔离（`G-R6`） |
-| V08-R7 | 全仓验收与文档收口 | TODO | A01–A14 全闭环回归、文档同步与下一模块开发准入报告（`G-R7`） |
+| V08-R0 | 架构基线对齐与现状审计 | DONE | `7800595` 独立只读审查 `G-R0 PASS`（Critical 0 / Required 0 / Suggestion 3）；交付 [R0 审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md) 与 6 份机读清单（`139,830` 字节 `< 1 MB`） |
+| V08-R1 | 科学分类与参数语义 | DONE | `6cced59` 落实负责人裁决 D-R1-01/02/03，交付 `scientific_spec.py`、[物理量字典](docs/PHYSICAL_QUANTITY_DICTIONARY.zh.md) 与 [ADR-0029](docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md)，闭合 A01/A03/A04/A13（`G-R1`） |
+| V08-R2 | 科学能力及覆盖范围 | DONE | `bed7cab` 交付 `capability_registry.py`、`/api/scene-lab/virtual/{capabilities,check-compatibility}` 与前置 $\Omega _ {\mathrm{valid}}$ 门禁，闭合 A05（`G-R2`） |
+| V08-R3 | 层间科学数据契约 | DONE | `770c734` 交付无仪器 `SourceSynthesisSpec`、`layer_contracts.py`（五类身份与五域波段）并透出光子能量约定，闭合 A02/A06/A08/A09/A14（`G-R3`） |
+| V08-R4 | 权威计算入口与依赖守卫 | DONE | `a9ef7e5` 交付 `authoritative_entries.py` 跨入口逐位等价测试与升级版 L0–L6 依赖守卫（0 新增包边、`127` 包边），闭合 A07/A11（`G-R4`） |
+| V08-R5 | 科研产物及历史兼容 | DONE | `69c1e61` 交付无仪器纯物理独立归档（`save_artifacts=True`）、防篡改 409 校验与 `POST /runs/{run_id}/replay` 冷重放，闭合 A08/A09（`G-R5`） |
+| V08-R6 | 前端工作台收敛 | DONE | `692d93e` 按科研任务重组 `App.tsx` 三大分组（隔离历史浏览器、默认首页切至 `sceneLab`）并同步 `VirtualInstrumentLab.tsx` 参数与归档，闭合 A10/A14（`G-R6`） |
+| V08-R7 | 全仓验收与文档收口 | VERIFYING | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)，完成全栈 `arspectwin.verify`、五组精确重放、文档校验与独立只读终审（`G-R7`） |
 
 ## V0.8-H 科学契约与工作台收敛（已随 PR #24 / #25 合入 `main @ 19a5d5b`）
 
