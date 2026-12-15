@@ -2967,3 +2967,26 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。本次修改更正数据用途标记，保留既有分组样本、数值算子和准入阈值。历史 SR430 默认配置摘要不变。
 5. **已知问题与未运行项**。最终固定提交的审查与 GitHub CI 以 PR #25 记录为准。本基准学习候选未获正式科学准入。
 6. **接续计划**。核对版本 2 实际产物、固定提交及远端验证。报告和数据包继续保存在本地。
+
+
+## 2026-12-15 V0.8-R0 架构基线对齐与现状审计
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `chore/v08-r0-architecture-audit`（基线 `main @ 19a5d5b`）。严格遵循零生产代码改动约束（`src/arspectwin/`、`backend/`、`frontend/`、`configs/`、`data/`、`scripts/audit_package_imports.py` 均零改动）：
+   - 新增总报告 `docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md` 与架构决策草案 `docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md`；
+   - 新增 6 份机读资产清单 `docs/v08_r0/{module_inventory,dependency_baseline,entry_point_map,capability_matrix,frontend_inventory,tech_debt_register}.json`（合计 `139,830` 字节 `< 1 MB`）；
+   - 新增确定性只读审计脚本 `scripts/audit_v08_r0_baseline.py` 与审计/缺陷复现测试 `tests/test_v08_r0_architecture_audit.py`；
+   - 同步更新 `TASKS.md`、`tasks/plan.md` 与本记录。
+2. **能力**。建立 `main @ 19a5d5b` 可机读、可自动校验的架构基线（499 模块、127 包边、26 条 L5/L6 逆向与六包环边、93 REST 路径、196 CLI 命令、23 React Tab、31 遗留门户）；完成 A03 与 A04 的本地真实 NIST ASD 单因素数值复验，并新登记 A13（隐式未暴露 `neutral_argon_density_m3` 与 `ar_ii_excitation_temperature_eV`）与 A14（工作台内混用两套光子能量约定及默认首页滞后）；固化 R0 清单一致性检验、冻结契约保护与 A03/A04 `strict=True` 缺陷 `xfail` 标记。
+3. **命令与结果**。
+   - 冻结契约核验：`git hash-object src/arspectwin/spectra/contract_v2.py` → `7a450905fba892d1a7f920458a69256384c46160`（未改动）；
+   - R0 基线生成与检验：`.venv\Scripts\python.exe scripts\audit_v08_r0_baseline.py --check` → `passed`（6 份清单 `139,830` 字节）；
+   - 依赖守卫：`.venv\Scripts\python.exe scripts\audit_package_imports.py --check` → `modules=499 package_edges=127`，`V0.3 dependency boundaries passed.`（L0–L4 包级零逆向依赖，26 条非合规/环边集中于 L5–L6 六包环）；
+   - A03 单因素实测（NIST 全真空 Ar I，740–820 nm）：经 `VirtualLabService` 将 `total_upper_column_density_m2` 调整为 `1e13 / 1e15 / 1e17 m⁻²`，光谱积分辐亮度恒为 `265.6735773261 W m⁻² sr⁻¹`、`max_abs_diff = 0.0`、`spectrum_sha256` 相同，但 `physical_state_sha256` 三次均变化；而改变 `line_of_sight_m`（`0.05/0.10/0.20 m`）积分严格按 `0.5x / 1x / 2x` 线性变化；
+   - A04 单因素实测（NIST 全真空 Ar I + Ar II，400–500 nm）：`VirtualPhysicsRequest` 放行 `ar_ii_ion_fraction = 0.0` 后在 `ar_i` 与 `ar_i_ar_ii` 两种模式下均于 `BroadbandForwardParameters` 处抛出未捕获 `ValidationError`；`r = 0.05 / 0.50 / 0.95` 在中性气体分支按离子/中性密度比 `n_Ar+ = r * n_Ar`（对应单电离比例 `x = 0.0476 / 0.3333 / 0.4872`），在上态柱密度分支按上态柱密度比 `N_u,II = r * N_u,I`；
+   - 质量门禁：`.venv\Scripts\python.exe -m ruff check .` → `All checks passed!`；`.venv\Scripts\python.exe -m mypy src backend` → `Success: no issues found in 499 source files`；
+   - 新增测试（`PYTHONPATH=""` + 隔离 `--basetemp`）：本地完整口径 `tests/test_v08_r0_architecture_audit.py` → `6 passed, 2 xfailed`；CI 过滤口径 → `4 passed, 3 deselected, 1 xfailed`；
+   - 五组历史正演对账：`.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports\v03-forward-reference-620757d.json` → `5 cases matched exactly.`；
+   - 文档与 GFM 数学公式检查：`.venv\Scripts\python.exe docs\textbook\verify_textbook.py` → `PASSED`（23 core markdown files, 18 labs, 0 broken links, 0 missing repo anchors），且 `docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md`、`docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md` 与 `TASKS.md` 经 `check_markdown_file` 均返回 `[]`（0 错）。
+4. **科学影响**。零生产物理算法、公式、默认值、容差、冻结产物或实验门禁改动；A03/A04/A13 均保持现状并提交负责人裁决（D-R1-01 至 D-R1-03），未擅自修改任何默认物理假设；V07-A Stage 1–3 与 E4–E6 真实实验门禁继续 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。A01–A14 处于已登记状态（其中 A03/A04 已获单因素数值实证），待 R1–R7 逐阶段整顿；本轮未运行全库 3000+ 项 pytest、前端构建或远端 GitHub CI（本轮零改动 `src/`、`backend/`、`frontend/`）；需负责人与独立只读审查者完成 `G-R0` 验收及 D-R1-01–D-R1-03 裁决。
+6. **接续计划**。停止在 R0 交付点等待 `G-R0` 验收；获批并明确 D-R1-01（Ar 默认布居模式）、D-R1-02（Ar II 含量物理量字典与 0 值边界）、D-R1-03（ADR-0029 采纳）后，方切出 R1 分支推进科学分类与参数语义修复。回滚仅需丢弃本审计分支即可回到 `main @ 19a5d5b`。

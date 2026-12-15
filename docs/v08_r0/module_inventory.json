@@ -1,0 +1,1093 @@
+{
+  "schema_version": "v08-r0-module-inventory/1",
+  "baseline_commit": "19a5d5ba75275e27a51eb91dd3d7b7e2b8081774",
+  "repo_file_counts": {
+    "src_arspectwin_py": 449,
+    "src_arspectwin_root_py": [
+      "__init__.py",
+      "atomic_io.py",
+      "cli.py",
+      "forward.py",
+      "portable.py",
+      "run.py",
+      "schemas.py",
+      "sr430_forward.py",
+      "verify.py",
+      "web.py"
+    ],
+    "src_arspectwin_by_subpackage": {
+      "arspectwin.atomic": 6,
+      "arspectwin.common": 2,
+      "arspectwin.datasets": 24,
+      "arspectwin.desktop": 4,
+      "arspectwin.experiment": 10,
+      "arspectwin.gates": 2,
+      "arspectwin.identifiability": 32,
+      "arspectwin.infer": 89,
+      "arspectwin.instrument": 22,
+      "arspectwin.kinetics": 42,
+      "arspectwin.learn": 28,
+      "arspectwin.platform": 69,
+      "arspectwin.review": 2,
+      "arspectwin.simulate": 90,
+      "arspectwin.spectra": 17
+    },
+    "backend_py": 50,
+    "frontend_src_files": 34,
+    "frontend_components": 30,
+    "scripts_py": 13,
+    "configs_files": 268,
+    "data_manifests_files": 29,
+    "tests_py": 428,
+    "workflows_files": 223,
+    "workflows_legacy_portals": 31
+  },
+  "core_modules": [
+    {
+      "module": "arspectwin.schemas",
+      "path": "src/arspectwin/schemas.py",
+      "scientific_role": "Base StrictModel, AtomicSnapshot, AtomicLevel, Transition, WavelengthMedium, SourceRecord, RateSystem, PopulationSolution.",
+      "actual_layer": "L0",
+      "target_layer": "L0",
+      "inputs_outputs": "YAML/JSON/dict -> frozen validated Pydantic contracts",
+      "public_entries": [
+        "StrictModel",
+        "AtomicSnapshot",
+        "Transition",
+        "WavelengthMedium"
+      ],
+      "direct_callers": [
+        "all arspectwin subpackages",
+        "backend"
+      ],
+      "data_model_sources": [
+        "NIST ASD",
+        "LXCat",
+        "versioned YAML manifests"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A06: lacks unified molecular/transient state base semantics"
+      ]
+    },
+    {
+      "module": "arspectwin.atomic",
+      "path": "src/arspectwin/atomic/",
+      "scientific_role": "SHA-256 verified atomic/cross-section I/O, NIST ASD TSV parser (Ar I/Ar II), LXCat parser, line selection.",
+      "actual_layer": "L0",
+      "target_layer": "L0",
+      "inputs_outputs": "manifest YAML + raw NIST/LXCat files -> LoadedAtomicSnapshot / Transition tuples",
+      "public_entries": [
+        "load_atomic_snapshot",
+        "snapshot_from_nist_asd_tsv",
+        "match_line_selection",
+        "file_sha256"
+      ],
+      "direct_callers": [
+        "kinetics",
+        "instrument",
+        "experiment",
+        "simulate",
+        "infer",
+        "backend"
+      ],
+      "data_model_sources": [
+        "data/manifests/*.yaml",
+        "data/raw/* (local read-only)"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Clean L0 boundary; only depends on schemas"
+      ]
+    },
+    {
+      "module": "arspectwin.common",
+      "path": "src/arspectwin/common/",
+      "scientific_role": "Shared filesystem symlink/path safety and serialization helpers.",
+      "actual_layer": "L0",
+      "target_layer": "L0",
+      "inputs_outputs": "Path -> validated local path",
+      "public_entries": [
+        "reject_linked_path"
+      ],
+      "direct_callers": [
+        "kinetics",
+        "datasets",
+        "backend"
+      ],
+      "data_model_sources": [
+        "none"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "None"
+      ]
+    },
+    {
+      "module": "arspectwin.kinetics.reduced",
+      "path": "src/arspectwin/kinetics/reduced.py",
+      "scientific_role": "15-state Ar I Maxwellian reduced CR rate matrix assembly and steady-state population solver.",
+      "actual_layer": "L1",
+      "target_layer": "L1",
+      "inputs_outputs": "ReducedCRTopology + RateCoefficientSnapshot + (Te, ne, n_Ar) -> PopulationSolution",
+      "public_entries": [
+        "simulate_reduced_cr",
+        "assemble_temperature_node"
+      ],
+      "direct_callers": [
+        "simulate.m2",
+        "simulate.m2_forward",
+        "kinetics.transient_cr",
+        "backend.m2_simulator"
+      ],
+      "data_model_sources": [
+        "NIST ASD",
+        "LXCat Puech",
+        "NGFSRDW v0.2.0"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Module-level cycle with kinetics.closure"
+      ]
+    },
+    {
+      "module": "arspectwin.kinetics.eedf",
+      "path": "src/arspectwin/kinetics/eedf.py",
+      "scientific_role": "External non-Maxwellian EEDF cross-section averaging, detailed-balance reverse rates, dual onset policy (unreviewed).",
+      "actual_layer": "L1",
+      "target_layer": "L1",
+      "inputs_outputs": "EEDFDistribution + cross-sections -> forward/reverse rate coefficients",
+      "public_entries": [
+        "EEDFDistribution",
+        "average_cross_section"
+      ],
+      "direct_callers": [
+        "simulate.m2_forward",
+        "backend.m2_eedf_rates",
+        "backend.m2_simulator"
+      ],
+      "data_model_sources": [
+        "LXCat Puech",
+        "NGFSRDW v0.2.0"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "research_candidate",
+      "architecture_issues": [
+        "A05: unreviewed reverse-rate & onset physics must remain gated"
+      ]
+    },
+    {
+      "module": "arspectwin.kinetics.transient_cr",
+      "path": "src/arspectwin/kinetics/transient_cr.py",
+      "scientific_role": "HiPIMS stiff transient 15-state Ar I CR ODE solver (Radau/BDF + analytic Jacobian + convex Metzler interpolation).",
+      "actual_layer": "L1",
+      "target_layer": "L1",
+      "inputs_outputs": "TransientPlasmaDrive + TabulatedMaxwellianRateProvider -> TransientCRSolution",
+      "public_entries": [
+        "solve_transient_cr",
+        "build_maxwellian_transient_provider",
+        "compare_transient_against_qss"
+      ],
+      "direct_callers": [
+        "simulate.transient_sr430",
+        "simulate.virtual_observation",
+        "backend.transient_molecular_workbench"
+      ],
+      "data_model_sources": [
+        "M2 15-state tabulated rates (1-5 eV)"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A06: TransientCRSolution not unified with steady PopulationState / SceneSpectrum"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.contract_v2",
+      "path": "src/arspectwin/spectra/contract_v2.py",
+      "scientific_role": "FROZEN immutable SpectrumV2 contract (wavelength grid, medium, photon energy convention, spectral density unit).",
+      "actual_layer": "L2",
+      "target_layer": "L0/L2",
+      "inputs_outputs": "raw radiance arrays + SpectralGridDeclaration -> immutable SpectrumV2",
+      "public_entries": [
+        "SpectrumV2",
+        "SpectralGridDeclaration",
+        "spectrum_v2"
+      ],
+      "direct_callers": [
+        "spectra.*",
+        "simulate.*",
+        "backend.*"
+      ],
+      "data_model_sources": [
+        "Frozen blob 7a450905fba892d1a7f920458a69256384c46160"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Frozen source identity; do not modify bytes"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.atomic",
+      "path": "src/arspectwin/spectra/atomic.py",
+      "scientific_role": "Optically thin M1 Boltzmann atomic emission spectrum synthesis (explicit wavelength_medium).",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "AtomicSnapshot + transitions + Boltzmann upper column + grid -> AtomicM1Spectrum",
+      "public_entries": [
+        "atomic_m1_spectrum"
+      ],
+      "direct_callers": [
+        "simulate.broadband_forward",
+        "simulate.preview",
+        "infer.m1_native_forward"
+      ],
+      "data_model_sources": [
+        "NIST ASD"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Default photon_energy_convention is legacy hc/lambda for replay compat"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.cr",
+      "path": "src/arspectwin/spectra/cr.py",
+      "scientific_role": "Optically thin CR atomic emission spectrum from level number densities * line-of-sight.",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "AtomicSnapshot + population_by_level_m3 + LOS + grid -> AtomicCRSpectrum",
+      "public_entries": [
+        "atomic_cr_spectrum"
+      ],
+      "direct_callers": [
+        "simulate.m2_forward",
+        "simulate.multispecies_scene",
+        "simulate.transient_sr430",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "NIST ASD",
+        "CR populations"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Called directly from backend/virtual_lab.py bypassing L6 scene service"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.broadening",
+      "path": "src/arspectwin/spectra/broadening.py",
+      "scientific_role": "Thermal Doppler, natural, Lindholm-Foley van der Waals, and semi-empirical Stark broadening.",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "transitions + plasma T_g/n_Ar/n_e/T_e -> per-line Gaussian sigma & Lorentz HWHM",
+      "public_entries": [
+        "compute_physical_broadening",
+        "thermal_doppler_sigma_m"
+      ],
+      "direct_callers": [
+        "simulate.broadband_forward",
+        "backend.broadband_ar_i"
+      ],
+      "data_model_sources": [
+        "Kunze 2009 / Konjevic 1999 / Griem 1974"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "None"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.continuum",
+      "path": "src/arspectwin/spectra/continuum.py",
+      "scientific_role": "Electron-ion free-free bremsstrahlung and Biberman free-bound continuum emission.",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "wavelength grid + T_e/n_e/n_i/LOS -> continuum spectral density",
+      "public_entries": [
+        "electron_ion_continuum_spectrum"
+      ],
+      "direct_callers": [
+        "simulate.broadband_forward"
+      ],
+      "data_model_sources": [
+        "Rybicki & Lightman / Kunze 2009"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "None"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.molecular_n2_sps",
+      "path": "src/arspectwin/spectra/molecular_n2_sps.py",
+      "scientific_role": "N2 Second Positive System (C3Pi_u -> B3Pi_g, v'=0) Hund case (b) spin-summed molecular emission.",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "N2 catalog YAML + T_rot + N_upper_v0 + grid -> MolecularBandSpectrum (SpectrumV2)",
+      "public_entries": [
+        "load_n2_sps_catalog",
+        "synthesize_n2_sps_spectrum"
+      ],
+      "direct_callers": [
+        "simulate.multispecies_scene",
+        "backend.transient_molecular_workbench",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "configs/models/n2_sps_v0_minimal_v0.1.0.yaml (Huber-Herzberg / Gilmore 1992)"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A06: not wrapped in SceneSpectrum; A05: valid for fixed Gaussian FWHM >= 0.25 nm"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.molecular_n2_reference",
+      "path": "src/arspectwin/spectra/molecular_n2_reference.py",
+      "scientific_role": "Exact 3x3 intermediate-coupling 3Pi triplet reference spectrum with Wigner 3-j line strengths.",
+      "actual_layer": "L2",
+      "target_layer": "L2",
+      "inputs_outputs": "N2 catalog + T_rot + N_upper_v0 + grid -> TripletReferenceSpectrum (SpectrumV2)",
+      "public_entries": [
+        "synthesize_n2_sps_triplet_reference"
+      ],
+      "direct_callers": [
+        "simulate.multispecies_scene",
+        "backend.transient_molecular_workbench",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "independent_reference",
+      "architecture_issues": [
+        "A01: exposed as peer species_mode='n2_triplet' instead of molecular fine-structure option"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.transfer",
+      "path": "src/arspectwin/spectra/transfer.py",
+      "scientific_role": "Uniform slab radiative transfer operator I_out = I_in exp(-tau) + I_thin * [-expm1(-tau)/tau].",
+      "actual_layer": "L3",
+      "target_layer": "L3",
+      "inputs_outputs": "thin spectral radiance + explicit optical_depth + grid/medium -> emergent spectral radiance",
+      "public_entries": [
+        "propagate_uniform_slab",
+        "propagate_uniform_slab_on_grid"
+      ],
+      "direct_callers": [
+        "spectra.self_absorption",
+        "forward"
+      ],
+      "data_model_sources": [
+        "Rybicki & Lightman Ch. 1"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Clean L3 primitive"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.self_absorption",
+      "path": "src/arspectwin/spectra/self_absorption.py",
+      "scientific_role": "Line-by-line optical depth tau(lambda) with stimulated emission and 4s metastable override.",
+      "actual_layer": "L3",
+      "target_layer": "L3",
+      "inputs_outputs": "transitions + lower/upper densities + LOS + profiles -> tau(lambda) & emergent radiance",
+      "public_entries": [
+        "compute_uniform_slab_self_absorption",
+        "apply_ar_i_4s_density_override"
+      ],
+      "direct_callers": [
+        "simulate.broadband_forward"
+      ],
+      "data_model_sources": [
+        "Kunze 2009 / Thorne 1988"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "None"
+      ]
+    },
+    {
+      "module": "arspectwin.spectra.forward",
+      "path": "src/arspectwin/spectra/forward.py",
+      "scientific_role": "Legacy compatibility re-export of arspectwin.forward.forward_spectrum.",
+      "actual_layer": "L2/L6-compat",
+      "target_layer": "L6",
+      "inputs_outputs": "re-exports forward_spectrum",
+      "public_entries": [
+        "forward_spectrum"
+      ],
+      "direct_callers": [
+        "legacy scripts/tests"
+      ],
+      "data_model_sources": [
+        "none"
+      ],
+      "is_authoritative": false,
+      "lifecycle_class": "compat_adapter",
+      "architecture_issues": [
+        "Reported separately as legacy_forward_exports in audit_package_imports.py"
+      ]
+    },
+    {
+      "module": "arspectwin.instrument.general",
+      "path": "src/arspectwin/instrument/general.py",
+      "scientific_role": "General array spectrometer twin (response, variable pseudo-Voigt ILSF, pixel integration, noise, ADC).",
+      "actual_layer": "L4",
+      "target_layer": "L4",
+      "inputs_outputs": "emergent spectrum + GeneralSpectrometerModel -> GeneralSpectrometerObservation",
+      "public_entries": [
+        "simulate_general_spectrometer"
+      ],
+      "direct_callers": [
+        "forward",
+        "simulate.broadband_forward",
+        "simulate.scene_observation",
+        "simulate.preview"
+      ],
+      "data_model_sources": [
+        "configs/instruments/*.yaml"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "4 non-equivalent array backends coexist (full/uniform/analytic/affine); verified by tolerance audit"
+      ]
+    },
+    {
+      "module": "arspectwin.instrument.sr430",
+      "path": "src/arspectwin/instrument/sr430.py",
+      "scientific_role": "Synthetic SR430 scanning monochromator + PMT photon counting forward operator.",
+      "actual_layer": "L4",
+      "target_layer": "L4",
+      "inputs_outputs": "emergent spectrum + ScanAxis + TimeBinSpec + SR430 config -> synthetic raw counts",
+      "public_entries": [
+        "predict_synthetic_sr430_counts",
+        "SR430Configuration"
+      ],
+      "direct_callers": [
+        "sr430_forward",
+        "simulate.scene_observation",
+        "simulate.transient_sr430"
+      ],
+      "data_model_sources": [
+        "SR430 manual / synthetic calibration"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Real E4 calibration remains PAUSED/BLOCKED"
+      ]
+    },
+    {
+      "module": "arspectwin.instrument.virtual_twin",
+      "path": "src/arspectwin/instrument/virtual_twin.py",
+      "scientific_role": "V0.8 parameterized virtual instrument config (ideal/parametric/calibrated, 5 kinds, 19 TrackedParameter, Path B grating optics).",
+      "actual_layer": "L4",
+      "target_layer": "L4",
+      "inputs_outputs": "VirtualInstrumentConfig / GratingOpticsSpec -> capability assessment & derived optics",
+      "public_entries": [
+        "VirtualInstrumentConfig",
+        "assess_instrument_capabilities",
+        "derive_grating_optics",
+        "builtin_virtual_instrument_presets"
+      ],
+      "direct_callers": [
+        "simulate.virtual_observation",
+        "backend.virtual_lab",
+        "datasets.virtual_experiment_sweep"
+      ],
+      "data_model_sources": [
+        "configs/experiments/sr500i_sr430_r928_profile_v0.1.0.yaml (optional template)"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "Clean L4 contract; paired with L6 virtual_observation"
+      ]
+    },
+    {
+      "module": "arspectwin.experiment",
+      "path": "src/arspectwin/experiment/",
+      "scientific_role": "EXP-AR-v1.0.0 read-only experimental intake, calibration request, SR430 offline adapter & human approval contracts.",
+      "actual_layer": "L4",
+      "target_layer": "L4",
+      "inputs_outputs": "read-only lab files + calibration manifests -> validated experimental observation/intake",
+      "public_entries": [
+        "HumanReviewRecord",
+        "DatasetRole",
+        "inspect_sr430_scan"
+      ],
+      "direct_callers": [
+        "gates",
+        "infer.validation_gate",
+        "sr430_forward",
+        "backend.experiment_interface"
+      ],
+      "data_model_sources": [
+        "EXP-AR-v1.0.0",
+        "configs/experiments/sr500i_sr430_r928_profile_v0.1.0.yaml"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "V07-A Stage 1-3 PAUSED/BLOCKED; clean isolation from instrument/"
+      ]
+    },
+    {
+      "module": "arspectwin.infer.unified_problem",
+      "path": "src/arspectwin/infer/unified_problem.py",
+      "scientific_role": "Unified inversion contract (ForwardModelIdentity, DiagnosticObservation, InferenceProblem, InferenceResult, Poisson/WLS/MAP).",
+      "actual_layer": "L5",
+      "target_layer": "L5",
+      "inputs_outputs": "InferenceProblem + DiagnosticObservation -> InferenceResult",
+      "public_entries": [
+        "InferenceProblem",
+        "DiagnosticObservation",
+        "solve_inference_problem"
+      ],
+      "direct_callers": [
+        "infer.scene_recovery",
+        "backend.diagnostics_engine",
+        "backend.transient_molecular_workbench"
+      ],
+      "data_model_sources": [
+        "synthetic/experimental observations"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A11: infer package has 30 sites importing platform and 76 importing simulate (6-package SCC)"
+      ]
+    },
+    {
+      "module": "arspectwin.infer.validation_gate",
+      "path": "src/arspectwin/infer/validation_gate.py",
+      "scientific_role": "Scientific evidence gate enforcing E4 calibration vs E5/E6 independent experimental validation separation.",
+      "actual_layer": "L5",
+      "target_layer": "L5",
+      "inputs_outputs": "ScientificValidationClaim + approval files -> verified gate decision",
+      "public_entries": [
+        "validate_experimental_claim"
+      ],
+      "direct_callers": [
+        "infer.unified_problem"
+      ],
+      "data_model_sources": [
+        "EXP-AR HumanReviewRecord"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "None"
+      ]
+    },
+    {
+      "module": "arspectwin.identifiability",
+      "path": "src/arspectwin/identifiability/",
+      "scientific_role": "Local Fisher/SVD identifiability, virtual experiment design, and 6-axis virtual instrument sensitivity.",
+      "actual_layer": "L5",
+      "target_layer": "L5",
+      "inputs_outputs": "forward model + nominal parameters -> Fisher matrix, effective rank, sensitivity diagnostics",
+      "public_entries": [
+        "analyze_scene_identifiability",
+        "compare_virtual_experiments",
+        "run_virtual_instrument_sensitivity_suite"
+      ],
+      "direct_callers": [
+        "backend.diagnostics_engine",
+        "datasets",
+        "cli"
+      ],
+      "data_model_sources": [
+        "forward operators"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A11: member of 6-package SCC (imports platform, simulate, learn)"
+      ]
+    },
+    {
+      "module": "arspectwin.datasets",
+      "path": "src/arspectwin/datasets/",
+      "scientific_role": "Versioned synthetic sweeps, dual-axis virtual experiment datasets, leakage audit, ML diagnostic benchmarks, legacy archive views.",
+      "actual_layer": "L5/L6-mixed",
+      "target_layer": "L5",
+      "inputs_outputs": "physical x instrument grids -> versioned dataset.npz + manifest + leakage report",
+      "public_entries": [
+        "run_synthetic_sweep",
+        "run_virtual_experiment_sweep",
+        "audit_dataset_leakage",
+        "evaluate_v08_ml_benchmark"
+      ],
+      "direct_callers": [
+        "learn",
+        "cli",
+        "scripts"
+      ],
+      "data_model_sources": [
+        "forward operators & saved runs"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A11: member of 6-package SCC; mixes L5 dataset contracts with L6 browser/sweep orchestration"
+      ]
+    },
+    {
+      "module": "arspectwin.learn",
+      "path": "src/arspectwin/learn/",
+      "scientific_role": "Ridge/instrument-conditioned ML baselines, frozen predictors, evaluation protocol (bypass, never replaces physics).",
+      "actual_layer": "L5",
+      "target_layer": "L5",
+      "inputs_outputs": "learning datasets -> Ridge models & evaluation reports",
+      "public_entries": [
+        "fit_ridge_baseline"
+      ],
+      "direct_callers": [
+        "datasets",
+        "platform",
+        "backend.m1_prediction"
+      ],
+      "data_model_sources": [
+        "synthetic recovery datasets"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "research_candidate",
+      "architecture_issues": [
+        "A11: member of 6-package SCC; ML candidates have not passed scientific admission gates"
+      ]
+    },
+    {
+      "module": "arspectwin.simulate.broadband_forward",
+      "path": "src/arspectwin/simulate/broadband_forward.py",
+      "scientific_role": "Ar I / Ar II broadband forward calculation (Boltzmann neutral-gas or upper-column, A1 broadening, A2 self-absorption, A3 continuum).",
+      "actual_layer": "L1/L2/L3/L6-mixed",
+      "target_layer": "L6 (with L1/L2 helpers extracted)",
+      "inputs_outputs": "BroadbandForwardParameters + snapshots -> BroadbandSourceResult / BroadbandForwardResult",
+      "public_entries": [
+        "BroadbandForwardParameters",
+        "calculate_vacuum_plasma_source",
+        "calculate_native_vacuum_broadband_forward",
+        "truncated_boltzmann_upper_column_density"
+      ],
+      "direct_callers": [
+        "simulate.forward",
+        "simulate.scene",
+        "backend.broadband_ar_i",
+        "backend.scene_lab",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "NIST ASD Ar I / Ar II"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A03: default population_mode='boltzmann_neutral_gas' ignores total_upper_column_density_m2",
+        "A04: ar_ii_ion_fraction has dual physical meanings (density ratio vs upper-col ratio) and gt=0.0 bound"
+      ]
+    },
+    {
+      "module": "arspectwin.simulate.scene",
+      "path": "src/arspectwin/simulate/scene.py",
+      "scientific_role": "V0.5/V0.6 decoupled source synthesis (synthesize_scene), execution (execute_scene), and SceneCapabilities/SceneSpectrum.",
+      "actual_layer": "L6",
+      "target_layer": "L3/L6",
+      "inputs_outputs": "SceneSpec + DecoupledSourceInput -> SceneSpectrum / SceneResult",
+      "public_entries": [
+        "SceneSpec",
+        "SceneCapabilities",
+        "SceneSpectrum",
+        "synthesize_scene",
+        "execute_scene",
+        "observe_scene"
+      ],
+      "direct_callers": [
+        "backend.scene_lab",
+        "backend.m2_simulator",
+        "infer.scene_recovery",
+        "datasets.synthetic_sweep"
+      ],
+      "data_model_sources": [
+        "NIST ASD",
+        "M2 CR/EEDF"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A02: SceneSpec requires observation literal even for pure instrument-free synthesis",
+        "A06: SceneCapabilities hardcodes supports_transient=False and omits molecular/mixed/transient models"
+      ]
+    },
+    {
+      "module": "arspectwin.simulate.virtual_observation",
+      "path": "src/arspectwin/simulate/virtual_observation.py",
+      "scientific_role": "V0.8 virtual instrument execution for steady SpectrumV2 and transient TransientCRSolution (5 instrument kinds).",
+      "actual_layer": "L4/L6",
+      "target_layer": "L4/L6",
+      "inputs_outputs": "SpectrumV2 or TransientCRSolution + VirtualInstrumentConfig -> VirtualObservationResult",
+      "public_entries": [
+        "observe_steady_spectrum_with_virtual_instrument",
+        "observe_transient_solution_with_virtual_instrument",
+        "VirtualObservationResult"
+      ],
+      "direct_callers": [
+        "backend.virtual_lab",
+        "datasets.virtual_experiment_sweep",
+        "identifiability.virtual_instrument_sensitivity"
+      ],
+      "data_model_sources": [
+        "Emergent spectra & virtual configs"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A09: transient PMT/ICCD rebuilds padded source grid internally; grid provenance vs reference snapshot needs explicit coupling"
+      ]
+    },
+    {
+      "module": "arspectwin.simulate.multispecies_scene",
+      "path": "src/arspectwin/simulate/multispecies_scene.py",
+      "scientific_role": "Optically thin prescribed-population Ar I + N2 SPS linear superposition with blend auditing.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "ArN2MixedSceneInput -> ArN2MixedSceneResult",
+      "public_entries": [
+        "synthesize_ar_n2_mixed_scene",
+        "ArN2MixedSceneInput"
+      ],
+      "direct_callers": [
+        "backend.transient_molecular_workbench"
+      ],
+      "data_model_sources": [
+        "N2 SPS YAML + caller-supplied Ar snapshot"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A06: separate result type outside SceneSpectrum"
+      ]
+    },
+    {
+      "module": "arspectwin.simulate.forward",
+      "path": "src/arspectwin/simulate/forward.py",
+      "scientific_role": "V0.3 typed dispatcher (execute_forward) across M1, M2, and BroadbandForwardInput.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "M1/M2/BroadbandForwardInput -> native forward result",
+      "public_entries": [
+        "execute_forward",
+        "population_states"
+      ],
+      "direct_callers": [
+        "simulate.scene",
+        "backend.m1_simulator",
+        "backend.m2_simulator",
+        "backend.broadband_ar_i"
+      ],
+      "data_model_sources": [
+        "delegated"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "compat_adapter",
+      "architecture_issues": [
+        "A07: parallel entry alongside forward_spectrum, execute_scene, synthesize_scene, VirtualLabService"
+      ]
+    },
+    {
+      "module": "arspectwin.forward",
+      "path": "src/arspectwin/forward.py",
+      "scientific_role": "D6 RunSpec spectrum transfer + instrument forward helper (forward_spectrum).",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "spectrum + optical depth + spectrometer -> ForwardResult",
+      "public_entries": [
+        "forward_spectrum"
+      ],
+      "direct_callers": [
+        "run",
+        "sr430_forward",
+        "backend.routers.fit",
+        "backend.routers.spectrum"
+      ],
+      "data_model_sources": [
+        "RunSpec configs"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "compat_adapter",
+      "architecture_issues": [
+        "A07: D6 legacy forward path parallel to scene/virtual_observation"
+      ]
+    },
+    {
+      "module": "arspectwin.run",
+      "path": "src/arspectwin/run.py",
+      "scientific_role": "RunSpec schema, canonical JSON digest, artifact inventory, and run-once atomic persistence primitives.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "RunSpec + outputs -> manifest/receipt-bound run directory",
+      "public_entries": [
+        "RunSpec",
+        "RunBlockedError"
+      ],
+      "direct_callers": [
+        "portable",
+        "cli",
+        "backend.runs",
+        "backend.scene_lab",
+        "backend.virtual_lab_runs"
+      ],
+      "data_model_sources": [
+        "none"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A08: multiple custom manifest schemas across broadband/scene_lab/virtual_lab/diagnostics"
+      ]
+    },
+    {
+      "module": "arspectwin.platform",
+      "path": "src/arspectwin/platform/",
+      "scientific_role": "Historical stdlib HTTP portals, M1/M2 archive readers, and local session runtime.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "saved M1/M2 reports -> HTML/JSON read-only portal views",
+      "public_entries": [
+        "m1_*",
+        "m2_* archive readers"
+      ],
+      "direct_callers": [
+        "backend.m1_*",
+        "backend.m2_*",
+        "workflows/serve_*.py",
+        "infer/simulate/identifiability (SCC debt)"
+      ],
+      "data_model_sources": [
+        "local reports/"
+      ],
+      "is_authoritative": false,
+      "lifecycle_class": "legacy_archive",
+      "architecture_issues": [
+        "A11: imported back by L5 infer/identifiability and simulate (6-package SCC)"
+      ]
+    },
+    {
+      "module": "arspectwin.cli",
+      "path": "src/arspectwin/cli.py",
+      "scientific_role": "Typer CLI with 196 commands across 10 groups (4752 lines).",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "CLI flags -> library/workflow execution",
+      "public_entries": [
+        "app (arspec)"
+      ],
+      "direct_callers": [
+        "user shell",
+        "scripts"
+      ],
+      "data_model_sources": [
+        "delegated"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A07/A12: monolithic 4752-line CLI; ARCHITECTURE.md still cites 4550 lines / 185 commands"
+      ]
+    },
+    {
+      "module": "backend.virtual_lab",
+      "path": "backend/virtual_lab.py",
+      "scientific_role": "V0.8-D/H unified virtual instrument lab service orchestrating 8 species_mode values, caching, and artifact export.",
+      "actual_layer": "L6 (contains L2/L6 glue)",
+      "target_layer": "L6",
+      "inputs_outputs": "VirtualPhysicsRequest / VirtualObserveRequest -> cached SpectrumV2 & VirtualObserveResponse",
+      "public_entries": [
+        "VirtualLabService",
+        "VirtualPhysicsRequest",
+        "VirtualObserveRequest"
+      ],
+      "direct_callers": [
+        "backend.routers.scene_lab"
+      ],
+      "data_model_sources": [
+        "NIST full vacuum Ar I/II",
+        "N2 SPS YAML",
+        "M2 CR/EEDF",
+        "SR-500i profile"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A01: flat 8-value VirtualPhysicsMode mixes orthogonal scientific dimensions",
+        "A03: total_upper_column_density_m2 ignored in default boltzmann_neutral_gas branch yet hashed into physical_state_sha256",
+        "A04: ar_ii_ion_fraction allows 0.0 in request but crashes BroadbandForwardParameters (gt=0.0) outside try/except",
+        "A06: wraps heterogeneous models in private _CachedPhysicsEntry",
+        "A08: _PHYSICAL_FIELDS mixes output window bounds with physical state",
+        "A13: implicit hardcoded neutral_argon_density_m3=1e20 & ar_ii_excitation_temperature_eV=1.8",
+        "A14: mixes level_energy_difference (Ar Boltzmann) with LEGACY_PHOTON_ENERGY_CONVENTION (transient Ar I)"
+      ]
+    },
+    {
+      "module": "backend.scene_lab",
+      "path": "backend/scene_lab.py",
+      "scientific_role": "V0.5-B vacuum plasma scene + 7 array/SR430 preset service.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "SceneLabRequest -> SceneLabResult + run artifacts",
+      "public_entries": [
+        "SceneLabService"
+      ],
+      "direct_callers": [
+        "backend.routers.scene_lab"
+      ],
+      "data_model_sources": [
+        "NIST full vacuum Ar I/II"
+      ],
+      "is_authoritative": false,
+      "lifecycle_class": "compat_adapter",
+      "architecture_issues": [
+        "A07/A10: parallel Ar Boltzmann vacuum lab coexisting inside SceneLab.tsx alongside VirtualLabService"
+      ]
+    },
+    {
+      "module": "backend.broadband_ar_i",
+      "path": "backend/broadband_ar_i.py",
+      "scientific_role": "Layer 1 & 2 broadband Ar I / Ar II (200-1100 nm AIR) discharge simulator (DCMS/HiPIMS presets, A1/A2/A3).",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "BroadbandArIRunRequest -> pixel CSV, line ledger CSV, NPZ, manifest",
+      "public_entries": [
+        "BroadbandArISimulatorService"
+      ],
+      "direct_callers": [
+        "backend.routers.broadband_ar_i",
+        "scripts.check_forward_replay"
+      ],
+      "data_model_sources": [
+        "NIST ASD 200-1100 nm AIR Ar I (332) & Ar II (296)"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A07/A10: holds unique A1/A2/A3 (physical broadening, self-absorption, continuum) not exposed in VirtualLabService"
+      ]
+    },
+    {
+      "module": "backend.m1_simulator",
+      "path": "backend/m1_simulator.py",
+      "scientific_role": "M1 12-line public-DB Boltzmann simulator & shared instrument preset/error helpers.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "M1RunRequest -> M1SimulationResponse",
+      "public_entries": [
+        "M1SimulatorService"
+      ],
+      "direct_callers": [
+        "backend.routers.m1_simulator",
+        "backend.broadband_ar_i",
+        "backend.m2_simulator",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "m1_reference_v0.1.0.yaml + 12-line selection"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "compat_adapter",
+      "architecture_issues": [
+        "A07: shared error/preset helpers live inside M1 service module"
+      ]
+    },
+    {
+      "module": "backend.m2_simulator",
+      "path": "backend/m2_simulator.py",
+      "scientific_role": "M2 15-state Maxwellian & EEDF CR public-DB simulator + synthesize_cr_source adapter for VirtualLabService.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "M2RunRequest / M2EEDFCRRequest -> M2SimulationResponse / SceneSpectrum",
+      "public_entries": [
+        "M2SimulatorService"
+      ],
+      "direct_callers": [
+        "backend.routers.m2_simulator",
+        "backend.virtual_lab",
+        "backend.transient_molecular_workbench"
+      ],
+      "data_model_sources": [
+        "NIST + LXCat Puech + NGFSRDW v0.2.0"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A02: synthesize_cr_source hardcodes observation='array_expected_counts' in SceneSpec"
+      ]
+    },
+    {
+      "module": "backend.transient_molecular_workbench",
+      "path": "backend/transient_molecular_workbench.py",
+      "scientific_role": "V07-D06 REST service for N2 SPS (with T_rot diagnostic), Ar/N2 blend (2 synthetic Ar lines), and HiPIMS transient CR.",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "N2SPSRequest / ArN2Request / TransientHiPIMSRequest -> workbench JSON responses",
+      "public_entries": [
+        "TransientMolecularWorkbenchService"
+      ],
+      "direct_callers": [
+        "backend.routers.transient_molecular",
+        "backend.virtual_lab"
+      ],
+      "data_model_sources": [
+        "configs/models/n2_sps_v0_minimal_v0.1.0.yaml",
+        "2 synthetic UV Ar I lines",
+        "M2 15-state rates"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A05: hardcodes 2 synthetic UV Ar I lines (357.66/360.65 nm); A07: directly invoked by VirtualLabService"
+      ]
+    },
+    {
+      "module": "backend.diagnostics_engine",
+      "path": "backend/diagnostics_engine.py",
+      "scientific_role": "V06-10 scientific diagnostics REST service (line ID, synthetic closure, Fisher/SVD, 6-class uncertainty, virtual design).",
+      "actual_layer": "L6",
+      "target_layer": "L6",
+      "inputs_outputs": "LineID / SyntheticStudy requests -> diagnostics JSON + receipt-bound artifacts",
+      "public_entries": [
+        "DiagnosticsEngineService"
+      ],
+      "direct_callers": [
+        "backend.routers.diagnostics"
+      ],
+      "data_model_sources": [
+        "NIST 3319/735 vacuum catalog",
+        "M2 CR"
+      ],
+      "is_authoritative": true,
+      "lifecycle_class": "authoritative",
+      "architecture_issues": [
+        "A10: parallel to legacy M1RecoverySim panel"
+      ]
+    }
+  ]
+}

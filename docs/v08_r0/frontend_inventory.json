@@ -1,0 +1,387 @@
+{
+  "schema_version": "v08-r0-frontend-inventory/1",
+  "baseline_commit": "19a5d5ba75275e27a51eb91dd3d7b7e2b8081774",
+  "default_initial_tab": "m1sim",
+  "react_tab_count": 23,
+  "component_file_count": 30,
+  "component_files": [
+    "BroadbandArISimulator.tsx",
+    "DemoHub.tsx",
+    "DiagnosticsWorkbench.tsx",
+    "ExperimentInterface.tsx",
+    "Exposure.tsx",
+    "LineFit.tsx",
+    "M1Recovery.tsx",
+    "M1RecoverySim.tsx",
+    "M1Research.tsx",
+    "M1Simulator.tsx",
+    "M2EedfRates.tsx",
+    "M2Matrix.tsx",
+    "M2Reports.tsx",
+    "M2Retrieval.tsx",
+    "M2Saved.tsx",
+    "M2Simulator.tsx",
+    "Mechanism.tsx",
+    "Mixing.tsx",
+    "Nodes.tsx",
+    "Portals.tsx",
+    "Prediction.tsx",
+    "ScanHeatmap.tsx",
+    "SceneLab.tsx",
+    "SpectrumChart.tsx",
+    "SpectrumPreview.tsx",
+    "StepSpectrum.tsx",
+    "SyntheticRun.tsx",
+    "TraceChart.tsx",
+    "TransientMolecularWorkbench.tsx",
+    "VirtualInstrumentLab.tsx"
+  ],
+  "legacy_portal_count": 31,
+  "legacy_portals": [
+    "analysis_browser",
+    "analysis_queue_browser",
+    "analysis_usability",
+    "demo_hub",
+    "exposure_browser",
+    "factorial_overview",
+    "frozen_predictions",
+    "m2_comparison_platform",
+    "m2_configured",
+    "m2_configured_integrated",
+    "m2_history_platform",
+    "m2_inversion_platform",
+    "m2_mechanism_platform",
+    "m2_mixing_platform",
+    "m2_node_comparison",
+    "m2_node_platform",
+    "m2_parallel_platform",
+    "m2_pixel_residuals",
+    "m2_platform",
+    "m2_retrieval_platform",
+    "m2_window_platform",
+    "migrated_workspace",
+    "native_platform",
+    "native_recovery",
+    "native_status_platform",
+    "observation_workbench",
+    "platform",
+    "recovery_platform",
+    "recovery_results",
+    "research_overview",
+    "scenario_browser"
+  ],
+  "scientific_task_mapping": {
+    "光谱识别与拟合": [
+      "diagnostics",
+      "fit"
+    ],
+    "参数反演": [
+      "diagnostics",
+      "transientMolecular",
+      "m1recovsim"
+    ],
+    "批量虚拟实验": [
+      "run"
+    ],
+    "模拟仪器观测": [
+      "sceneLab",
+      "broadband",
+      "m1sim"
+    ],
+    "结果管理及重放": [
+      "sceneLab",
+      "diagnostics",
+      "run",
+      "demo",
+      "m1research",
+      "exposure",
+      "prediction",
+      "m1recovery",
+      "retrieval",
+      "mechanism",
+      "mixing",
+      "nodes",
+      "m2reports",
+      "experiment",
+      "portals",
+      "m2matrix"
+    ],
+    "计算物理光谱": [
+      "sceneLab",
+      "transientMolecular",
+      "broadband",
+      "m1sim",
+      "m2sim",
+      "preview"
+    ],
+    "计算粒子布居": [
+      "transientMolecular",
+      "m2sim"
+    ]
+  },
+  "tabs": [
+    {
+      "tab": "sceneLab",
+      "nav_group": "合成与分析",
+      "label": "虚拟光谱实验室",
+      "component": "SceneLab.tsx + VirtualInstrumentLab.tsx",
+      "category": "authoritative_current",
+      "tasks": [
+        "计算物理光谱",
+        "模拟仪器观测",
+        "结果管理及重放"
+      ],
+      "notes": "Embeds BOTH V0.5-B SceneLab and V0.8 VirtualInstrumentLab (dual sub-modes); subject to A01/A03/A04."
+    },
+    {
+      "tab": "diagnostics",
+      "nav_group": "合成与分析",
+      "label": "科学诊断引擎",
+      "component": "DiagnosticsWorkbench.tsx",
+      "category": "authoritative_current",
+      "tasks": [
+        "光谱识别与拟合",
+        "参数反演",
+        "结果管理及重放"
+      ],
+      "notes": "Authoritative V0.6 diagnostics UI (line ID, closure, Fisher, uncertainty, virtual design)."
+    },
+    {
+      "tab": "transientMolecular",
+      "nav_group": "合成与分析",
+      "label": "瞬态与分子工作台",
+      "component": "TransientMolecularWorkbench.tsx",
+      "category": "unique_scientific_capability",
+      "tasks": [
+        "计算粒子布居",
+        "计算物理光谱",
+        "参数反演"
+      ],
+      "notes": "Partially overlaps VirtualInstrumentLab, but holds unique N2 T_rot cross-model bias diagnostic & HiPIMS 4p vs QSS lag analysis."
+    },
+    {
+      "tab": "broadband",
+      "nav_group": "合成与分析",
+      "label": "Ar 放电光谱模拟",
+      "component": "BroadbandArISimulator.tsx",
+      "category": "unique_scientific_capability",
+      "tasks": [
+        "计算物理光谱",
+        "模拟仪器观测"
+      ],
+      "notes": "Overlaps Ar Boltzmann synthesis, but holds unique Layer 2 A1/A2/A3 controls (physical broadening, self-absorption, 4s override, continuum, DCMS/HiPIMS presets)."
+    },
+    {
+      "tab": "m1sim",
+      "nav_group": "合成与分析",
+      "label": "M1 公开库模拟",
+      "component": "M1Simulator.tsx",
+      "category": "compat_entry_keep",
+      "tasks": [
+        "计算物理光谱",
+        "模拟仪器观测"
+      ],
+      "notes": "A14: still hardcoded as App.tsx initial default tab; 12-line M1 AIR reference."
+    },
+    {
+      "tab": "m2sim",
+      "nav_group": "合成与分析",
+      "label": "M2 CR 公开库模拟",
+      "component": "M2Simulator.tsx + M2EedfRates.tsx",
+      "category": "unique_scientific_capability",
+      "tasks": [
+        "计算粒子布居",
+        "计算物理光谱"
+      ],
+      "notes": "Overlaps VirtualLab m2_cr/m2_eedf, but provides unique 15-state rate/population ledger and EEDF forward-rate diagnostics."
+    },
+    {
+      "tab": "m1recovsim",
+      "nav_group": "合成与分析",
+      "label": "模拟反演与可辨识性",
+      "component": "M1RecoverySim.tsx",
+      "category": "duplicate_entry",
+      "tasks": [
+        "参数反演"
+      ],
+      "notes": "Legacy M1-only synthetic inversion; largely superseded by DiagnosticsWorkbench."
+    },
+    {
+      "tab": "preview",
+      "nav_group": "合成与分析",
+      "label": "光谱预览",
+      "component": "SpectrumPreview.tsx",
+      "category": "duplicate_entry",
+      "tasks": [
+        "计算物理光谱"
+      ],
+      "notes": "Legacy D6 RunSpec preview."
+    },
+    {
+      "tab": "run",
+      "nav_group": "合成与分析",
+      "label": "合成运行",
+      "component": "SyntheticRun.tsx",
+      "category": "duplicate_entry",
+      "tasks": [
+        "批量虚拟实验",
+        "结果管理及重放"
+      ],
+      "notes": "Legacy D6 synthetic run & portable backup UI."
+    },
+    {
+      "tab": "fit",
+      "nav_group": "合成与分析",
+      "label": "谱线拟合",
+      "component": "LineFit.tsx",
+      "category": "duplicate_entry",
+      "tasks": [
+        "光谱识别与拟合"
+      ],
+      "notes": "Legacy single/multi-line fit; overlaps DiagnosticsWorkbench."
+    },
+    {
+      "tab": "demo",
+      "nav_group": "M1",
+      "label": "Demo Hub",
+      "component": "DemoHub.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M1 archive browser (409 when local reports missing)."
+    },
+    {
+      "tab": "m1research",
+      "nav_group": "M1",
+      "label": "研究总览",
+      "component": "M1Research.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M1 research archive."
+    },
+    {
+      "tab": "exposure",
+      "nav_group": "M1",
+      "label": "曝光",
+      "component": "Exposure.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M1 exposure atlas."
+    },
+    {
+      "tab": "prediction",
+      "nav_group": "M1",
+      "label": "冻结预测",
+      "component": "Prediction.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M1 frozen Ridge predictor browser."
+    },
+    {
+      "tab": "m1recovery",
+      "nav_group": "M1",
+      "label": "恢复结果",
+      "component": "M1Recovery.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M1 recovery browser."
+    },
+    {
+      "tab": "retrieval",
+      "nav_group": "M2",
+      "label": "检索",
+      "component": "M2Retrieval.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M2 retrieval browser."
+    },
+    {
+      "tab": "mechanism",
+      "nav_group": "M2",
+      "label": "机制",
+      "component": "Mechanism.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M2 mechanism ledger."
+    },
+    {
+      "tab": "mixing",
+      "nav_group": "M2",
+      "label": "混合",
+      "component": "Mixing.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M2 4s mixing archive."
+    },
+    {
+      "tab": "nodes",
+      "nav_group": "M2",
+      "label": "节点",
+      "component": "Nodes.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M2 temperature node browser."
+    },
+    {
+      "tab": "m2reports",
+      "nav_group": "M2",
+      "label": "报告",
+      "component": "M2Reports.tsx + M2Saved.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only historical M2 saved reports."
+    },
+    {
+      "tab": "experiment",
+      "nav_group": "接入与运维",
+      "label": "实验数据接口",
+      "component": "ExperimentInterface.tsx",
+      "category": "compat_entry_keep",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "EXP-AR-v1.0.0 read-only experimental intake & calibration status (awaiting_experimental_data)."
+    },
+    {
+      "tab": "portals",
+      "nav_group": "接入与运维",
+      "label": "门户启动",
+      "component": "Portals.tsx",
+      "category": "compat_entry_keep",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Launcher for 31 legacy stdlib HTTP portals (required by AGENTS.md)."
+    },
+    {
+      "tab": "m2matrix",
+      "nav_group": "接入与运维",
+      "label": "接入总览",
+      "component": "M2Matrix.tsx",
+      "category": "historical_readonly_browser",
+      "tasks": [
+        "结果管理及重放"
+      ],
+      "notes": "Read-only M2 saved artifact status matrix."
+    }
+  ]
+}

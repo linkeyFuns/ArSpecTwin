@@ -1,0 +1,259 @@
+{
+  "schema_version": "v08-r0-tech-debt-register/1",
+  "baseline_commit": "19a5d5ba75275e27a51eb91dd3d7b7e2b8081774",
+  "counts_by_severity": {
+    "P0": 8,
+    "P1": 5,
+    "P2": 1
+  },
+  "counts_by_status": {
+    "architecture_nonconformance": 8,
+    "confirmed_defect": 4,
+    "verified_by_single_factor_numerics": 2
+  },
+  "items": [
+    {
+      "id": "A01",
+      "title": "科学模型分类混乱（species_mode 混杂多维科学概念）",
+      "severity": "P0",
+      "status": "architecture_nonconformance",
+      "standards_basis": "ARCHITECTURE.md §1.1; standards/README.md 工程与架构 MUST",
+      "source_locations": [
+        "backend/virtual_lab.py:115-135",
+        "backend/virtual_lab.py:200-239",
+        "frontend/src/components/VirtualInstrumentLab.tsx"
+      ],
+      "reproduction": "Inspect VirtualPhysicsMode Literal['ar_i','ar_i_ar_ii','n2_sps','n2_triplet','m2_cr','m2_eedf','ar_n2','transient_ar_i'] mixing species, kinetics, EEDF, temporal regime, molecular fine structure, and species coupling.",
+      "impact": "Combinatorial explosion of enum values, backend branches, UI form branches, and tests for every new scientific combination.",
+      "remediation_plan": "Adopt ADR-0029 in R1: decompose into orthogonal layered scientific spec + capability constraints, demoting 8 current modes to Scientific Presets.",
+      "acceptance_criteria": "G-R1: Orthogonal config schema & preset mapping pass unit/contract tests; legacy preset requests map losslessly.",
+      "target_phase": "R1"
+    },
+    {
+      "id": "A02",
+      "title": "仪器无关物理源谱契约仍强制包含仪器观测选择",
+      "severity": "P0",
+      "status": "architecture_nonconformance",
+      "standards_basis": "standards/README.md L0-L6 分层 MUST; V0.8 理论与实验分离原则",
+      "source_locations": [
+        "src/arspectwin/simulate/scene.py:71-79",
+        "backend/m2_simulator.py:803-811"
+      ],
+      "reproduction": "Instantiate SceneSpec for instrument-free synthesize_scene; observation='array_expected_counts' is required and hardcoded in m2_simulator.py:805.",
+      "impact": "Physical source synthesis remains contractually coupled to instrument acquisition mode.",
+      "remediation_plan": "In R3, split SceneSpec into PhysicalStateSpec, SpectralRepresentationSpec, InstrumentObservationSpec, and DiagnosticRequestSpec.",
+      "acceptance_criteria": "G-R3: Instrument-free synthesis executes and persists without any instrument/observation enum field.",
+      "target_phase": "R3"
+    },
+    {
+      "id": "A03",
+      "title": "工作台输入参数 total_upper_column_density_m2 未参与实际布居计算却参与物理身份哈希",
+      "severity": "P0",
+      "status": "verified_by_single_factor_numerics",
+      "standards_basis": "standards/README.md 科学与数据 MUST（科学正确性第一，参数语义可追溯）",
+      "source_locations": [
+        "frontend/src/components/VirtualInstrumentLab.tsx:739-748",
+        "backend/virtual_lab.py:118-121",
+        "backend/virtual_lab.py:213",
+        "backend/virtual_lab.py:715-726",
+        "src/arspectwin/simulate/broadband_forward.py:52",
+        "src/arspectwin/simulate/broadband_forward.py:510-555"
+      ],
+      "reproduction": "Run VirtualLabService._synthesize_entry with species_mode='ar_i' and total_upper_column_density_m2 in (1e13, 1e15, 1e17): spectral integral remains identical (265.673577 W m^-2 sr^-1, max_abs_diff=0.0, spectrum_sha256 identical) while physical_state_sha256 changes on every call.",
+      "impact": "Users believe they control upper-level column density while the backend silently computes truncated Boltzmann with hardcoded neutral_argon_density_m3=1e20 m^-3.",
+      "remediation_plan": "Escalate to owner after R0 to decide default population mode (boltzmann_upper_column vs boltzmann_neutral_gas with explicit n_Ar vs explicit selector); implement & verify parameter sensitivity in R1.",
+      "acceptance_criteria": "G-R1: Every exposed scientific input parameter either demonstrably affects physics computation or is forbidden/removed from that model's schema.",
+      "target_phase": "R1"
+    },
+    {
+      "id": "A04",
+      "title": "ar_ii_ion_fraction 物理语义混淆且 0 值触发未捕获校验异常",
+      "severity": "P0",
+      "status": "verified_by_single_factor_numerics",
+      "standards_basis": "standards/README.md 科学与数据 MUST（体密度、柱密度与无量纲比例严格区分）",
+      "source_locations": [
+        "backend/virtual_lab.py:214",
+        "backend/virtual_lab.py:715-737",
+        "src/arspectwin/simulate/broadband_forward.py:69",
+        "src/arspectwin/simulate/broadband_forward.py:531",
+        "src/arspectwin/simulate/broadband_forward.py:550-554"
+      ],
+      "reproduction": "(1) Submit VirtualPhysicsRequest(species_mode='ar_i' or 'ar_i_ar_ii', ar_ii_ion_fraction=0.0) -> accepted by request, crashes BroadbandForwardParameters (gt=0.0) outside try/except with pydantic.ValidationError. (2) At r=0.5, neutral_gas uses n_Ar+=r*n_Ar (x=0.3333) while upper_column uses N_u,II=r*N_u,I.",
+      "impact": "Systematic misinterpretation between ion-to-neutral ratio r and ionization fraction x=r/(1+r), overloaded semantics across modes, and runtime HTTP 500 at 0.0.",
+      "remediation_plan": "Define authoritative physical quantity dictionary in R1 with owner decision: separate ion_to_neutral_density_ratio vs single_ionization_fraction vs ion_to_neutral_upper_column_ratio and align zero/bounds across layers.",
+      "acceptance_criteria": "G-R1: Unambiguous field names, units/definitions, consistent bounds across UI/REST/core, and unit tests for 0/boundary values.",
+      "target_phase": "R1"
+    },
+    {
+      "id": "A05",
+      "title": "各层科学覆盖范围与适用域缺少统一可计算约束",
+      "severity": "P0",
+      "status": "architecture_nonconformance",
+      "standards_basis": "standards/README.md 科学与数据 MUST（显式记录适用域与边界）",
+      "source_locations": [
+        "backend/virtual_lab.py:477-495",
+        "backend/transient_molecular_workbench.py:260-325",
+        "src/arspectwin/simulate/scene.py:119-133"
+      ],
+      "reproduction": "Compare wavelength/state/physics/data coverage across NIST 3319/735, Broadband 200-1100, M2 15-state, N2 v'=0, and Ar/N2 2-synthetic-line example.",
+      "impact": "Unsupported combinations are discovered via ad-hoc runtime exceptions rather than pre-flight domain intersection.",
+      "remediation_plan": "Build backend-owned authoritative Capability Registry & domain intersection gate in R2.",
+      "acceptance_criteria": "G-R2: Invalid model/instrument/domain combinations are deterministically rejected pre-execution with machine-readable reasons.",
+      "target_phase": "R2"
+    },
+    {
+      "id": "A06",
+      "title": "核心科学结果契约未统一（SceneSpectrum/SceneCapabilities 仅覆盖稳态原子子集）",
+      "severity": "P0",
+      "status": "architecture_nonconformance",
+      "standards_basis": "ARCHITECTURE.md §1.1 & §5; AGENTS.md §4",
+      "source_locations": [
+        "src/arspectwin/simulate/scene.py:118-160",
+        "backend/virtual_lab.py:155-173"
+      ],
+      "reproduction": "Inspect SceneCapabilities.supports_transient: Literal[False] and VirtualLabService._CachedPhysicsEntry wrapping heterogeneous results.",
+      "impact": "Application layer (backend/virtual_lab.py) acts as an ad-hoc union glue layer instead of consuming shared L1-L3 contracts.",
+      "remediation_plan": "In R3, establish typed L1->L2->L3->L4 handoff contracts sharing species, state identity, units, coordinates, time regime, provenance, and validity domain.",
+      "acceptance_criteria": "G-R3: Atomic, molecular, multi-species, and transient paths emit conforming L1-L4 contracts without private backend wrappers.",
+      "target_phase": "R3"
+    },
+    {
+      "id": "A07",
+      "title": "多代计算入口并存且默认值/介质/光子能量约定不一致",
+      "severity": "P0",
+      "status": "confirmed_defect",
+      "standards_basis": "standards/README.md 工程与架构 MUST; AGENTS.md §4",
+      "source_locations": [
+        "src/arspectwin/forward.py",
+        "src/arspectwin/simulate/forward.py",
+        "src/arspectwin/simulate/scene.py",
+        "backend/broadband_ar_i.py",
+        "backend/scene_lab.py",
+        "backend/virtual_lab.py"
+      ],
+      "reproduction": "Compare defaults and media across BroadbandArISimulatorService (AIR, hc/lambda, A1/A2/A3), SceneLabService (VACUUM, level_energy_difference, full LabPlasma), and VirtualLabService (VACUUM, partial fields).",
+      "impact": "Users get silently different physical spectra across entry points for nominally similar Ar tasks.",
+      "remediation_plan": "In R4, converge onto one authoritative orchestration chain per scientific task and add cross-entry equivalence tests, keeping registered historical reference paths.",
+      "acceptance_criteria": "G-R4: Python, CLI, REST, and batch entries invoke the same authoritative chain and pass cross-entry equivalence tests.",
+      "target_phase": "R4"
+    },
+    {
+      "id": "A08",
+      "title": "物理状态身份与数值表示身份边界混合且纯物理产物落盘未统一",
+      "severity": "P1",
+      "status": "architecture_nonconformance",
+      "standards_basis": "standards/README.md 科学与数据 MUST（可追溯与可重放）",
+      "source_locations": [
+        "backend/virtual_lab.py:118-135",
+        "backend/virtual_lab.py:424-440",
+        "backend/virtual_lab_runs.py"
+      ],
+      "reproduction": "Inspect _BOLTZMANN_FIELDS containing source_min_nm/source_max_nm (duplicated in numerical_settings) and VirtualLabService.synthesize() lacking independent run persistence.",
+      "impact": "Changing output window alters physical_state_sha256; pure instrument-free synthesize() calls cannot be independently archived/replayed without calling observe().",
+      "remediation_plan": "Refine 5-part identity (state-space, kinetics, radiation, numerical representation, observation) in R3 and unify pure-physics artifact persistence/replay in R5.",
+      "acceptance_criteria": "G-R3 & G-R5: Distinct hashes reflect actual physical vs numerical changes; instrument-free runs persist and replay independently.",
+      "target_phase": "R3/R5"
+    },
+    {
+      "id": "A09",
+      "title": "瞬态参考物理源谱与仪器观测内部扩展积分域关系未显式绑定",
+      "severity": "P1",
+      "status": "architecture_nonconformance",
+      "standards_basis": "standards/README.md 科学与数据 MUST; PHYSICS_MODELS.md 线型与有限窗约定",
+      "source_locations": [
+        "backend/virtual_lab.py:788-826",
+        "src/arspectwin/simulate/virtual_observation.py:646-660"
+      ],
+      "reproduction": "Compare _synthesize_transient_entry grid [source_min_nm, source_max_nm] at peak n_e snapshot vs observe_transient_solution_with_virtual_instrument padded src_bounds_m (+/- max(12*fwhm, 1 nm)).",
+      "impact": "Exported reference source spectrum and the source spectrum actually convolved inside PMT/ICCD observation differ in wavelength domain without explicit 5-domain ledger.",
+      "remediation_plan": "In R3/R5, explicitly record all 5 wavelength domains (requested output, line selection, physical integration, instrument response, detector coverage) while preserving trajectory reuse.",
+      "acceptance_criteria": "G-R3 & G-R5: Transient artifacts explicitly bind reference grid, padded observation integration domain, and reused trajectory digest.",
+      "target_phase": "R3/R5"
+    },
+    {
+      "id": "A10",
+      "title": "前端按开发历史堆叠 23 个页面，存在多入口重复且默认页滞后",
+      "severity": "P1",
+      "status": "architecture_nonconformance",
+      "standards_basis": "AGENTS.md §4; 用户工作流架构原则",
+      "source_locations": [
+        "frontend/src/App.tsx:26-104",
+        "frontend/src/components/SceneLab.tsx"
+      ],
+      "reproduction": "Inspect App.tsx: 10 active simulation/analysis tabs in '合成与分析' plus 10 M1/M2 archive tabs and 3 ops tabs; default initial tab is still 'm1sim'.",
+      "impact": "Users must know internal project history (M1/M2/V0.5/V0.7/V0.8) to locate unique features like self-absorption or QSS lag.",
+      "remediation_plan": "Defer UI refactor until R6 (after R1-R5 backend contracts stabilize), then reorganize by scientific task while keeping historical browsers & legacy portals cleanly separated.",
+      "acceptance_criteria": "G-R6: One clear primary workflow per scientific task; historical browsers clearly separated.",
+      "target_phase": "R6"
+    },
+    {
+      "id": "A11",
+      "title": "依赖守卫仅检查 V0.3 历史 7 条边，未覆盖完整 L0-L6 分层与 6 包强连通分量",
+      "severity": "P1",
+      "status": "architecture_nonconformance",
+      "standards_basis": "ARCHITECTURE.md §1.2; standards/README.md 工程与架构 MUST",
+      "source_locations": [
+        "scripts/audit_package_imports.py:12-23",
+        "scripts/audit_package_imports.py:115-125"
+      ],
+      "reproduction": "Run python scripts/audit_package_imports.py --check: passes V0.3 check despite 127 package edges, 1 six-package SCC (datasets/identifiability/infer/learn/platform/simulate), and 6 module SCCs.",
+      "impact": "New cross-layer violations outside the 7 historical edges are not blocked by CI.",
+      "remediation_plan": "In R4, upgrade dependency guard to enforce full L0-L6 rules with an explicit shrinking allowlist for registered historical SCC debt.",
+      "acceptance_criteria": "G-R4: CI fails automatically on any new upward L0-L6 edge or new package/module cycle.",
+      "target_phase": "R4"
+    },
+    {
+      "id": "A12",
+      "title": "权威文档与当前主线实现存在多处版本漂移",
+      "severity": "P2",
+      "status": "confirmed_defect",
+      "standards_basis": "AGENTS.md §1 & §9; standards/README.md 协作与汇报 MUST",
+      "source_locations": [
+        "TASKS.md:3-24",
+        "docs/PROJECT.md:3-55",
+        "docs/ROADMAP.md:7-15",
+        "docs/ARCHITECTURE.md:229,298"
+      ],
+      "reproduction": "Compare TASKS.md (V08-H still VERIFYING, header references old branch), ARCHITECTURE.md (486 modules/123 edges, 4550 CLI lines/185 cmds) vs actual main@19a5d5b (499 modules/127 edges, 4752 CLI lines/196 cmds).",
+      "impact": "New contributors or agents receive outdated architecture metrics and stage status.",
+      "remediation_plan": "Establish R0 baseline report now, sync TASKS.md/plan.md/todo.md in R0, and complete full docs convergence in R7 while keeping historical archives intact.",
+      "acceptance_criteria": "G-R0 & G-R7: Current architecture baseline matches measured repository facts; verify_textbook.py passes.",
+      "target_phase": "R0/R7"
+    },
+    {
+      "id": "A13",
+      "title": "VirtualLabService 存在未暴露且未入哈希的隐式默认物理参数（n_Ar 与 T_exc,II）",
+      "severity": "P0",
+      "status": "confirmed_defect",
+      "standards_basis": "standards/README.md 科学与数据 MUST（隐含假设不得隐藏，输入必须可追溯）",
+      "source_locations": [
+        "backend/virtual_lab.py:118-135",
+        "backend/virtual_lab.py:200-226",
+        "backend/virtual_lab.py:715-726",
+        "src/arspectwin/simulate/broadband_forward.py:54,70"
+      ],
+      "reproduction": "Inspect VirtualLabService._synthesize_entry lines 715-726: BroadbandForwardParameters is constructed without neutral_argon_density_m3 (silently 1.0e20 m^-3) or ar_ii_excitation_temperature_eV (silently 1.8 eV), and neither is recorded in _PHYSICAL_FIELDS or VirtualPhysicsRequest.",
+      "impact": "In ar_i_ar_ii mode, Ar I uses user-set T_exc (default 1.0 eV) while Ar II silently uses hidden T_exc,II=1.8 eV and hidden n_Ar=1e20 m^-3, making exported physical parameters incomplete for external reproduction.",
+      "remediation_plan": "Resolve jointly with A03/A04 in R1: expose all active physical parameters explicitly in the layered physical state contract and include them in physical_state_sha256.",
+      "acceptance_criteria": "G-R1: Zero hidden physical defaults in workbench request-to-physics mapping.",
+      "target_phase": "R1"
+    },
+    {
+      "id": "A14",
+      "title": "统一工作台内部不同模式混用两套光子能量约定且前端默认首屏滞后",
+      "severity": "P1",
+      "status": "confirmed_defect",
+      "standards_basis": "PHYSICS_MODELS.md 光子能量约定; ARCHITECTURE.md §7.5",
+      "source_locations": [
+        "backend/virtual_lab.py:724",
+        "backend/virtual_lab.py:814",
+        "frontend/src/App.tsx:103"
+      ],
+      "reproduction": "VirtualLabService uses photon_energy_convention='level_energy_difference' at line 724 (Ar Boltzmann) vs LEGACY_PHOTON_ENERGY_CONVENTION (hc/lambda) at line 814 (transient Ar I) without surfacing the convention in VirtualSynthesizeResponse; App.tsx:103 still opens on 'm1sim'.",
+      "impact": "Cross-mode comparisons inside the same workbench use inconsistent photon-energy conventions (~2.7e-4 difference in air, small rounding difference in vacuum) without explicit user visibility.",
+      "remediation_plan": "Surface photon_energy_convention explicitly in R3 spectrum/identity contracts (preserving legacy default only on registered replay paths) and align default landing tab in R6.",
+      "acceptance_criteria": "G-R3 & G-R6: Photon energy convention is explicit in every SpectrumV2/API metadata response; landing view matches authoritative workflow.",
+      "target_phase": "R3/R6"
+    }
+  ]
+}

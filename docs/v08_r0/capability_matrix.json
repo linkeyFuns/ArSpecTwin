@@ -1,0 +1,151 @@
+{
+  "schema_version": "v08-r0-capability-matrix/1",
+  "baseline_commit": "19a5d5ba75275e27a51eb91dd3d7b7e2b8081774",
+  "models": [
+    {
+      "id": "nist_full_vacuum_catalog",
+      "label": "NIST ASD 5.12 Full-Vacuum Ar I / Ar II Catalog",
+      "database_coverage": "3319 total rows (Ar I + Ar II) across 45-7000 nm vacuum",
+      "computable_transitions": "735 complete transitions with Einstein A (107 outside 200-1100 nm); 45-7000 nm synthetic batch validated",
+      "kinetics_state_space": "Tabulated NIST levels only (no CR kinetics in catalog)",
+      "physics_valid_domain": "Optically thin / prescribed population; vacuum wavelengths",
+      "numerical_integration_domain": "45-7000 nm (vacuum line forward / batch); 1500-line guard",
+      "instrument_valid_domain": "Independent of instrument; synthetic 4096-px batch example tested",
+      "diagnostic_valid_domain": "Line identification (3319 rows / 735 computable, missing-A candidates flagged)",
+      "evidence_level": "E2",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "virtual_lab_ar_i",
+      "label": "VirtualLab species_mode='ar_i' (Boltzmann Ar I)",
+      "database_coverage": "Full-vacuum NIST ASD 5.12 Ar I manifest",
+      "computable_transitions": "Subset inside [source_min_nm, source_max_nm] subset of [190, 1150] nm",
+      "kinetics_state_space": "Truncated Boltzmann (ground 3p6 1S0 + selected upper levels); steady-state",
+      "physics_valid_domain": "T_exc in [0.1, 10.0] eV, T_g in [250, 5000] K, LOS in (0, 5] m; A03 defect: neutral_argon_density_m3 hardcoded 1e20, total_upper_column_density_m2 unused",
+      "numerical_integration_domain": "Adaptive non-uniform vacuum grid, source_sampling_fwhm_nm in [0.005, 2.0] nm",
+      "instrument_valid_domain": "Optional: ideal_spectrum, array_spectrometer, scanning_monochromator",
+      "diagnostic_valid_domain": "Scene recovery / Fisher identifiability via core synthesize_scene",
+      "evidence_level": "E2",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "virtual_lab_ar_i_ar_ii",
+      "label": "VirtualLab species_mode='ar_i_ar_ii' (Boltzmann Ar I + Ar II)",
+      "database_coverage": "Full-vacuum NIST ASD 5.12 Ar I + Ar II manifests",
+      "computable_transitions": "Selected vacuum Ar I + Ar II lines inside [190, 1150] nm",
+      "kinetics_state_space": "Independent truncated Boltzmann for Ar I and Ar II (no Saha / no charge neutrality); A13: T_exc,II hardcoded 1.8 eV",
+      "physics_valid_domain": "A03 & A04 defects: ar_ii_ion_fraction used as density ratio n_Ar+/n_Ar, 0.0 crashes",
+      "numerical_integration_domain": "Adaptive non-uniform vacuum grid",
+      "instrument_valid_domain": "Optional: ideal_spectrum, array_spectrometer, scanning_monochromator",
+      "diagnostic_valid_domain": "Not coupled to unified inversion for ion fraction yet",
+      "evidence_level": "E2",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "broadband_ar_i_ii_layer2",
+      "label": "Broadband Ar I / Ar II Discharge Model (Layer 1 & 2, AIR)",
+      "database_coverage": "NIST ASD v5.12 AIR 200-1100 nm (332 Ar I + 296 Ar II = 628 lines)",
+      "computable_transitions": "628 complete transitions",
+      "kinetics_state_space": "boltzmann_neutral_gas or boltzmann_upper_column + optional explicit_4s_metastable_override",
+      "physics_valid_domain": "A1 Doppler/natural/vdW/semi-empirical Stark; A2 uniform slab self-absorption; A3 ff+fb continuum (no self-consistent charge neutrality)",
+      "numerical_integration_domain": "Adaptive AIR grid 190-1150 nm (Peck-Reeder 185-1700 nm bound)",
+      "instrument_valid_domain": "GeneralSpectrometerModel (AIR); SceneLab exposes vacuum equivalent",
+      "diagnostic_valid_domain": "Forward simulation & optical-depth diagnostics",
+      "evidence_level": "E2",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "m2_cr_maxwellian",
+      "label": "M2 15-State Ar I Maxwellian Reduced CR",
+      "database_coverage": "NIST + LXCat Puech + NGFSRDW v0.2.0 (15 states, 139 processes)",
+      "computable_transitions": "29 Ar I 4p->4s model transitions",
+      "kinetics_state_space": "Closed 15-state neutral Ar I (ground + four 4s + ten 4p); steady-state",
+      "physics_valid_domain": "Discrete/tabulated T_e in [1, 5] eV, optically thin with resonance escape factors beta_1s4, beta_1s2",
+      "numerical_integration_domain": "Adaptive vacuum/air grid; 650-950 nm native band",
+      "instrument_valid_domain": "General array, SR430 scan, VirtualInstrument (ideal/array/scan)",
+      "diagnostic_valid_domain": "Unified inversion (E3), Fisher identifiability, ML diagnostic benchmark",
+      "evidence_level": "E3",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "m2_cr_eedf",
+      "label": "M2 15-State Ar I Non-Maxwellian EEDF CR",
+      "database_coverage": "NIST + LXCat Puech + NGFSRDW v0.2.0 cross sections",
+      "computable_transitions": "29 Ar I 4p->4s model transitions",
+      "kinetics_state_space": "Closed 15-state neutral Ar I; steady-state with external EEDF",
+      "physics_valid_domain": "UNREVIEWED: dual onset_policy (clipped_table / zero_below_onset), reverse-rate/threshold physics not scientifically approved",
+      "numerical_integration_domain": "Adaptive vacuum/air grid",
+      "instrument_valid_domain": "General array, SR430 scan, VirtualInstrument (ideal/array/scan)",
+      "diagnostic_valid_domain": "Forward & rate diagnostics only; scientific approval BLOCKED (EEDF-PHYS)",
+      "evidence_level": "E2",
+      "review_status": "unreviewed"
+    },
+    {
+      "id": "n2_sps_hund_b",
+      "label": "N2 Second Positive System (C3Pi_u -> B3Pi_g, v'=0) Hund case (b)",
+      "database_coverage": "Huber-Herzberg / NIST WebBook + Gilmore (1992) v'=0 three bands: (0,0), (0,1), (0,2)",
+      "computable_transitions": "Spin-summed P/Q/R rotational branches (N_max scaled up to 130)",
+      "kinetics_state_space": "Prescribed rotational Boltzmann (T_rot) & N_upper(v'=0); does NOT constrain T_vib",
+      "physics_valid_domain": "T_rot in [150, 3000] K, optically thin; verified Hund (b) accuracy domain: fixed Gaussian FWHM >= 0.25 nm (650 K (0,0) check)",
+      "numerical_integration_domain": "Uniform grid <= 80,000 points (330-410 nm typical)",
+      "instrument_valid_domain": "Ideal, array, scanning (note: rectangular passband not covered by 0.25 nm Gaussian verification)",
+      "diagnostic_valid_domain": "Synthetic T_rot inversion & cross-model bias check vs triplet reference (E3)",
+      "evidence_level": "E3",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "n2_sps_triplet_reference",
+      "label": "N2 SPS v'=0 Exact 3x3 3Pi Intermediate-Coupling Triplet Reference",
+      "database_coverage": "Same v'=0 catalog + Budo/Kovacs 3x3 3Pi Hamiltonian constants",
+      "computable_transitions": "Fine-structure F1/F2/F3 branches with Wigner 3-j line strengths",
+      "kinetics_state_space": "Prescribed rotational Boltzmann (T_rot) & N_upper(v'=0)",
+      "physics_valid_domain": "Resolves triplet splitting down to high resolution (FWHM < 0.25 nm); v'=0 only",
+      "numerical_integration_domain": "Uniform grid <= 80,000 points, sigma-aware spacing",
+      "instrument_valid_domain": "Ideal, array, scanning",
+      "diagnostic_valid_domain": "Reference truth for Hund (b) model-mismatch T_rot bias audit",
+      "evidence_level": "E2",
+      "review_status": "simulation_assumption_only"
+    },
+    {
+      "id": "ar_n2_independent_superposition",
+      "label": "Ar I + N2 SPS Multi-Species Superposition",
+      "database_coverage": "N2 SPS v'=0 YAML + TWO SYNTHETIC ILLUSTRATION Ar I UV LINES (357.66 nm, 360.65 nm; LicenseStatus.UNKNOWN)",
+      "computable_transitions": "2 synthetic Ar I example lines + N2 SPS v'=0 bands (NOT full NIST Ar I catalog)",
+      "kinetics_state_space": "independent_prescribed_populations_superposition (NO Ar-N2 collisional transfer or Penning kinetics)",
+      "physics_valid_domain": "Optically thin linear superposition only; self-absorption & coupled kinetics explicitly rejected",
+      "numerical_integration_domain": "Shared uniform grid <= 80,000 points (350-385 nm typical)",
+      "instrument_valid_domain": "Ideal, array, scanning",
+      "diagnostic_valid_domain": "357.66 nm blend & additivity audit only",
+      "evidence_level": "E3",
+      "review_status": "simulation_assumption_only",
+      "special_warnings": [
+        "Ar I component uses 2 synthetic illustration lines (357.66 nm & 360.65 nm), NOT NIST database lines.",
+        "No Ar*-N2 excitation transfer or self-consistent Ar-N2 electron kinetics."
+      ]
+    },
+    {
+      "id": "transient_ar_i_hipims",
+      "label": "Transient 15-State Ar I Maxwellian CR (HiPIMS)",
+      "database_coverage": "M2 15-state tabulated Maxwellian rates (1-5 eV)",
+      "computable_transitions": "29 Ar I 4p->4s transitions",
+      "kinetics_state_space": "Closed 15-state stiff ODE (Radau/BDF + analytic Jacobian); omits ionization/recombination, wall diffusion, metal cooling, gas rarefaction",
+      "physics_valid_domain": "T_e(t) in [1, 5] eV, n_e(t) <= 1e19 m^-3, duration <= 2 ms (workbench budget), optically thin",
+      "numerical_integration_domain": "Reference snapshot grid on [source_min_nm, source_max_nm]; PMT/ICCD rebuilds padded grid internally (A09)",
+      "instrument_valid_domain": "Transient-only: pmt_mcs_time_resolved, gated_intensified_array (plus ideal preview snapshot)",
+      "diagnostic_valid_domain": "QSS lag & gate-width information-loss analysis (E2/E3)",
+      "evidence_level": "E3",
+      "review_status": "simulation_assumption_only"
+    }
+  ],
+  "not_implemented_do_not_claim": [
+    "Ar II state-resolved collisional-radiative kinetics (V04-W2 / ARII-POP BLOCKED)",
+    "Self-consistent ionization equilibrium (Saha) or quasi-neutrality enforcement",
+    "Ar-N2 coupled collisional energy transfer / Penning kinetics",
+    "N2 SPS v' >= 1 vibrational bands or T_vib diagnostic",
+    "N2 First Positive / First Negative molecular systems",
+    "Transient non-Maxwellian EEDF CR solver",
+    "Real instrument calibration E4 (V07-A Stage 1-3 PAUSED/BLOCKED)",
+    "Independent discharge experimental validation E5-E6 (EXP-AR BLOCKED)",
+    "Scientifically admitted ML inverse model (all 3 V08-H08 candidates failed admission gates)"
+  ]
+}
