@@ -21,6 +21,59 @@ REMOVED_IMPORTS = {
 FORWARD_PACKAGES = ("atomic", "common", "instrument", "kinetics", "simulate", "spectra")
 LEGACY_FORWARD_IMPORT = ("arspectwin.spectra.forward", "arspectwin.forward")
 
+# Authoritative L0-L6 layer ranks (V0.8-R4, A11).
+PACKAGE_LAYER_RANK: dict[str, int] = {
+    "arspectwin": 0,
+    "arspectwin.schemas": 0,
+    "arspectwin.atomic": 0,
+    "arspectwin.common": 0,
+    "arspectwin.atomic_io": 0,
+    "arspectwin.kinetics": 1,
+    "arspectwin.spectra": 2,
+    "arspectwin.instrument": 4,
+    "arspectwin.experiment": 4,
+    "arspectwin.infer": 5,
+    "arspectwin.identifiability": 5,
+    "arspectwin.learn": 5,
+    "arspectwin.datasets": 5,
+    "arspectwin.gates": 5,
+    "arspectwin.review": 5,
+    "arspectwin.forward": 6,
+    "arspectwin.sr430_forward": 6,
+    "arspectwin.simulate": 6,
+    "arspectwin.run": 6,
+    "arspectwin.portable": 6,
+    "arspectwin.platform": 6,
+    "arspectwin.desktop": 6,
+    "arspectwin.cli": 6,
+    "arspectwin.web": 6,
+    "arspectwin.verify": 6,
+    "backend": 6,
+}
+
+# Frozen historical L5 -> L6 upward debt allowlist (ratchet ceiling; may only shrink!).
+REGISTERED_HISTORICAL_L5_TO_L6_ALLOWLIST: set[tuple[str, str]] = {
+    ("arspectwin.datasets", "arspectwin.simulate"),
+    ("arspectwin.identifiability", "arspectwin.platform"),
+    ("arspectwin.identifiability", "arspectwin.simulate"),
+    ("arspectwin.infer", "arspectwin.platform"),
+    ("arspectwin.infer", "arspectwin.simulate"),
+    ("arspectwin.learn", "arspectwin.simulate"),
+}
+
+# Frozen historical package SCC ceiling (may only shrink!).
+REGISTERED_HISTORICAL_PACKAGE_CYCLES: tuple[tuple[str, ...], ...] = (
+    (
+        "arspectwin.datasets",
+        "arspectwin.identifiability",
+        "arspectwin.infer",
+        "arspectwin.learn",
+        "arspectwin.platform",
+        "arspectwin.simulate",
+    ),
+)
+REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING = 6
+
 
 def import_targets(node: ast.AST, package: str) -> list[str]:
     if isinstance(node, ast.Import):
@@ -121,7 +174,45 @@ def main() -> None:
         violations = sorted(forbidden & locations.keys())
         if violations:
             parser.exit(1, f"Forbidden dependency edges: {violations}\n")
+
+        # V0.8-R4 L0-L6 architecture boundary enforcement (A11):
+        # 1. Core packages must never import backend.
+        backend_leaks = sorted(
+            edge for edge in locations if edge[0].startswith("arspectwin") and edge[1] == "backend"
+        )
+        if backend_leaks:
+            parser.exit(1, f"Forbidden arspectwin -> backend edges: {backend_leaks}\n")
+
+        # 2. L0-L4 must have ZERO upward dependencies; L5->L6 may not grow beyond allowlist.
+        upward_violations: list[tuple[str, str]] = []
+        for src_pkg, dst_pkg in sorted(locations):
+            src_rank = PACKAGE_LAYER_RANK.get(src_pkg)
+            dst_rank = PACKAGE_LAYER_RANK.get(dst_pkg)
+            if src_rank is None or dst_rank is None:
+                continue
+            if src_rank < dst_rank and (
+                src_pkg,
+                dst_pkg,
+            ) not in REGISTERED_HISTORICAL_L5_TO_L6_ALLOWLIST:
+                upward_violations.append((src_pkg, dst_pkg))
+        if upward_violations:
+            parser.exit(1, f"L0-L6 upward dependency violations: {upward_violations}\n")
+
+        # 3. Package/module cycle ratchet: zero new cycles or SCC expansion permitted.
+        pkg_cycle_tuples = tuple(tuple(comp) for comp in cycles(package_edges))
+        for comp in pkg_cycle_tuples:
+            if comp not in REGISTERED_HISTORICAL_PACKAGE_CYCLES:
+                parser.exit(1, f"Unregistered package cycle detected: {list(comp)}\n")
+        mod_cycle_list = cycles(module_edges)
+        if len(mod_cycle_list) > REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING:
+            parser.exit(
+                1,
+                f"Module cycle count grew ({len(mod_cycle_list)} > "
+                f"{REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING}): {mod_cycle_list}\n",
+            )
+
         print("V0.3 dependency boundaries passed.")
+        print("L0-L6 architecture boundaries passed.")
 
 
 if __name__ == "__main__":
