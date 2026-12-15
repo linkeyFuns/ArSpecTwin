@@ -112,6 +112,9 @@ interface SynthesizeResponse {
   missing_physics: string[]
   transient_source: TransientSourcePreview | null
   n2_coupling_model: string | null
+  photon_energy_convention?: string | null
+  run_id?: string | null
+  artifacts?: Record<string, string>
   spectrum: SpectrumCurves
 }
 
@@ -194,8 +197,18 @@ export function VirtualInstrumentLab() {
   const [samplingFwhmNm, setSamplingFwhmNm] = useState(0.05)
   const [texcEv, setTexcEv] = useState(1.0)
   const [tgasK, setTgasK] = useState(600.0)
+  const [populationMode, setPopulationMode] = useState<
+    'boltzmann_upper_column' | 'boltzmann_neutral_gas'
+  >('boltzmann_upper_column')
+  const [neutralArDensity, setNeutralArDensity] = useState(1e20)
   const [losM, setLosM] = useState(0.1)
   const [colDensity, setColDensity] = useState(1e15)
+  const [arIiTexcEv, setArIiTexcEv] = useState(1.8)
+  const [arIiAbundanceKind, setArIiAbundanceKind] = useState<
+    'density_ratio' | 'ionization_fraction'
+  >('density_ratio')
+  const [arIiAbundanceVal, setArIiAbundanceVal] = useState(0.05)
+  const [savePhysicsArtifacts, setSavePhysicsArtifacts] = useState(false)
   const [n2TrotK, setN2TrotK] = useState(650.0)
   const [n2ColDensity, setN2ColDensity] = useState(2e14)
   const [arPopulations, setArPopulations] = useState({
@@ -288,7 +301,14 @@ export function VirtualInstrumentLab() {
     setObserveResult(null)
     const transient = next === 'transient_ar_i'
     const uv = next === 'n2_sps' || next === 'n2_triplet' || next === 'ar_n2'
-    const [lo, hi] = transient ? [744.0, 756.0] : uv ? [332.0, 383.0] : [740.0, 820.0]
+    const arIon = next === 'ar_i_ar_ii'
+    const [lo, hi] = transient
+      ? [744.0, 756.0]
+      : uv
+        ? [332.0, 383.0]
+        : arIon
+          ? [400.0, 500.0]
+          : [740.0, 820.0]
     setSourceMinNm(lo)
     setSourceMaxNm(hi)
     const defaultId = transient ? transientArrayPreset : steadyArrayPreset
@@ -297,13 +317,19 @@ export function VirtualInstrumentLab() {
       if (preset) {
         setInputTab('quick')
         setInstrumentEnabled(true)
-        updateConfig(uv ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 } : preset)
+        updateConfig(
+          uv
+            ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 }
+            : arIon
+              ? { ...preset, band_min_nm: 405.0, band_max_nm: 495.0 }
+              : preset,
+        )
       }
     } else if (activeConfig) {
       updateConfig({
         ...activeConfig,
-        band_min_nm: uv ? 334.0 : 745.0,
-        band_max_nm: uv ? 381.0 : 815.0,
+        band_min_nm: uv ? 334.0 : arIon ? 405.0 : 745.0,
+        band_max_nm: uv ? 381.0 : arIon ? 495.0 : 815.0,
       })
     }
   }
@@ -329,13 +355,32 @@ export function VirtualInstrumentLab() {
   const transientDrive = isTransient ? parseJsonObject(driveText) : null
   const physicsPayload = {
     species_mode: speciesMode,
+    population_mode: populationMode,
     source_min_nm: sourceMinNm,
     source_max_nm: sourceMaxNm,
     source_sampling_fwhm_nm: samplingFwhmNm,
     excitation_temperature_eV: texcEv,
     gas_temperature_K: tgasK,
+    neutral_argon_density_m3: neutralArDensity,
     line_of_sight_m: losM,
     total_upper_column_density_m2: colDensity,
+    ar_ii_excitation_temperature_eV: arIiTexcEv,
+    ar_ii_to_ar_i_density_ratio:
+      speciesMode === 'ar_i_ar_ii' &&
+      populationMode === 'boltzmann_neutral_gas' &&
+      arIiAbundanceKind === 'density_ratio'
+        ? arIiAbundanceVal
+        : null,
+    single_ionization_fraction:
+      speciesMode === 'ar_i_ar_ii' &&
+      populationMode === 'boltzmann_neutral_gas' &&
+      arIiAbundanceKind === 'ionization_fraction'
+        ? arIiAbundanceVal
+        : null,
+    ar_ii_to_ar_i_upper_column_ratio:
+      speciesMode === 'ar_i_ar_ii' && populationMode === 'boltzmann_upper_column'
+        ? arIiAbundanceVal
+        : null,
     n2_rotational_temperature_K: n2TrotK,
     n2_upper_v0_column_density_m2: n2ColDensity,
     maxwellian: speciesMode === 'm2_cr'
@@ -367,13 +412,17 @@ export function VirtualInstrumentLab() {
       const res = await fetch(`${API}/synthesize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: physicsPayloadJson,
+        body: JSON.stringify({ ...physicsPayload, save_artifacts: savePhysicsArtifacts }),
       })
       const data = await readJson<SynthesizeResponse>(res)
       setPhysicsResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       setObserveResult(null)
-      setMessage(`已完成无仪器物理源谱计算（缓存 ID: ${data.physics_cache_id}）。`)
+      setMessage(
+        data.run_id
+          ? `已完成无仪器物理源谱计算并独立归档（run_id: ${data.run_id}，缓存 ID: ${data.physics_cache_id}）。`
+          : `已完成无仪器物理源谱计算（缓存 ID: ${data.physics_cache_id}）。`,
+      )
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -417,7 +466,7 @@ export function VirtualInstrumentLab() {
       setObserveResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
-        setPhysicsResult(data)
+        setPhysicsResult({ ...data, run_id: null, artifacts: {} })
       }
       setMessage(
         data.kinetics_recomputed
@@ -706,6 +755,25 @@ export function VirtualInstrumentLab() {
               </>
             ) : (
               <>
+                <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
+                  Ar 玻尔兹曼布居归一化模式（D-R1-01 显式区分）
+                  <select
+                    className={fieldCls}
+                    value={populationMode}
+                    onChange={(e) =>
+                      setPopulationMode(
+                        e.target.value as 'boltzmann_upper_column' | 'boltzmann_neutral_gas',
+                      )
+                    }
+                  >
+                    <option value="boltzmann_upper_column">
+                      给定上态总柱密度（消费 N_upper，不含隐式 n_Ar）
+                    </option>
+                    <option value="boltzmann_neutral_gas">
+                      中性气体截断玻尔兹曼（消费 n_Ar 与光程 L）
+                    </option>
+                  </select>
+                </label>
                 <label className="grid gap-1 text-xs text-slate-700">
                   激发温度 T_exc / eV
                   <input
@@ -726,26 +794,95 @@ export function VirtualInstrumentLab() {
                     onChange={(e) => setTgasK(Number(e.target.value))}
                   />
                 </label>
-                <label className="grid gap-1 text-xs text-slate-700">
-                  光程 L / m
-                  <input
-                    type="number"
-                    step="any"
-                    className={fieldCls}
-                    value={losM}
-                    onChange={(e) => setLosM(Number(e.target.value))}
-                  />
-                </label>
-                <label className="grid gap-1 text-xs text-slate-700">
-                  上态总柱密度 / m⁻²
-                  <input
-                    type="number"
-                    step="any"
-                    className={fieldCls}
-                    value={colDensity}
-                    onChange={(e) => setColDensity(Number(e.target.value))}
-                  />
-                </label>
+                {populationMode === 'boltzmann_upper_column' ? (
+                  <label className="grid gap-1 text-xs text-slate-700">
+                    Ar I 上态总柱密度 N_upper / m⁻²
+                    <input
+                      type="number"
+                      step="any"
+                      className={fieldCls}
+                      value={colDensity}
+                      onChange={(e) => setColDensity(Number(e.target.value))}
+                    />
+                  </label>
+                ) : (
+                  <>
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      中性氩体密度 n_Ar / m⁻³
+                      <input
+                        type="number"
+                        step="any"
+                        className={fieldCls}
+                        value={neutralArDensity}
+                        onChange={(e) => setNeutralArDensity(Number(e.target.value))}
+                      />
+                    </label>
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      光程 L / m
+                      <input
+                        type="number"
+                        step="any"
+                        className={fieldCls}
+                        value={losM}
+                        onChange={(e) => setLosM(Number(e.target.value))}
+                      />
+                    </label>
+                  </>
+                )}
+                {speciesMode === 'ar_i_ar_ii' && (
+                  <>
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      Ar II 激发温度 T_exc,II / eV
+                      <input
+                        type="number"
+                        step="any"
+                        className={fieldCls}
+                        value={arIiTexcEv}
+                        onChange={(e) => setArIiTexcEv(Number(e.target.value))}
+                      />
+                    </label>
+                    {populationMode === 'boltzmann_neutral_gas' && (
+                      <label className="grid gap-1 text-xs text-slate-700">
+                        Ar II 含量物理量口径（D-R1-02）
+                        <select
+                          className={fieldCls}
+                          value={arIiAbundanceKind}
+                          onChange={(e) => {
+                            const nextKind = e.target.value as
+                              | 'density_ratio'
+                              | 'ionization_fraction'
+                            if (nextKind === 'ionization_fraction' && arIiAbundanceVal >= 1.0) {
+                              setArIiAbundanceVal(
+                                Number((arIiAbundanceVal / (1.0 + arIiAbundanceVal)).toFixed(6)),
+                              )
+                            }
+                            setArIiAbundanceKind(nextKind)
+                          }}
+                        >
+                          <option value="density_ratio">离子/中性密度比 r = n_Ar+ / n_Ar</option>
+                          <option value="ionization_fraction">
+                            单电离比例 x = n_Ar+ / (n_Ar + n_Ar+)
+                          </option>
+                        </select>
+                      </label>
+                    )}
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      {populationMode === 'boltzmann_upper_column'
+                        ? 'Ar II / Ar I 上态柱密度比（0 关闭 Ar II）'
+                        : arIiAbundanceKind === 'density_ratio'
+                          ? '离子/中性密度比 r（0 关闭 Ar II）'
+                          : '单电离比例 x ∈ [0, 1)（0 关闭 Ar II）'}
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        className={fieldCls}
+                        value={arIiAbundanceVal}
+                        onChange={(e) => setArIiAbundanceVal(Number(e.target.value))}
+                      />
+                    </label>
+                  </>
+                )}
               </>
             )}
             <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
@@ -759,7 +896,7 @@ export function VirtualInstrumentLab() {
               />
             </label>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="button"
               disabled={pending}
@@ -768,9 +905,34 @@ export function VirtualInstrumentLab() {
             >
               仅计算物理源谱（关闭仪器）
             </button>
+            <label className="flex items-center gap-1.5 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={savePhysicsArtifacts}
+                onChange={(e) => setSavePhysicsArtifacts(e.target.checked)}
+              />
+              纯物理独立归档（含清单/凭据与冷重放）
+            </label>
             {physicsIsCurrent && physicsResult && (
               <span className="self-center text-xs text-emerald-700">
                 缓存已就绪：{physicsResult.physics_cache_id}
+                {physicsResult.photon_energy_convention
+                  ? ` · 光子能量：${physicsResult.photon_energy_convention}`
+                  : ''}
+              </span>
+            )}
+            {physicsResult?.artifacts && Object.keys(physicsResult.artifacts).length > 0 && (
+              <span className="flex flex-wrap gap-2 text-xs">
+                {Object.entries(physicsResult.artifacts).map(([name, uri]) => (
+                  <a
+                    key={name}
+                    href={uri}
+                    download={name}
+                    className="text-blue-700 underline hover:text-blue-900"
+                  >
+                    下载 {name}
+                  </a>
+                ))}
               </span>
             )}
             {physicsResult && !physicsIsCurrent && (

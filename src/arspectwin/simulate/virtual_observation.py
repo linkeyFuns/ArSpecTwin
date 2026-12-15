@@ -179,6 +179,7 @@ class VirtualObservationResult:
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
     degradation_reasons: tuple[str, ...] = ()
+    physical_integration_bounds_m: tuple[float, float] | None = None
     temporal_quadrature_panel_count: int | None = None
     temporal_quadrature_relative_error_estimate: float | None = None
     iccd_readout: ICCDReadout | None = None
@@ -681,6 +682,7 @@ def observe_transient_solution_with_virtual_instrument(
             expected_observation=np.asarray(tr_obs.expected_counts_per_bin, dtype=np.float64),
             sampled_observation=sampled_2d,
             native_transient_sr430=tr_obs,
+            physical_integration_bounds_m=src_bounds_m,
         )
 
     # Gated intensified array (ICCD)
@@ -870,6 +872,7 @@ def observe_transient_solution_with_virtual_instrument(
         expected_observation=expected_intensified,
         sampled_observation=None if sampled is None else sampled.counts,
         native_array=native_pe,
+        physical_integration_bounds_m=(grid_lo_m, grid_hi_m),
         temporal_quadrature_panel_count=panel_count,
         temporal_quadrature_relative_error_estimate=rel_error,
         iccd_readout=ICCDReadout(expected_pe, variance, expected_intensified >= full_well, sampled),

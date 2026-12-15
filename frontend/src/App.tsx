@@ -50,57 +50,51 @@ type Tab =
 
 const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: string }> }> = [
   {
-    key: 'core',
-    label: '合成与分析',
+    key: 'workflow',
+    label: '科研工作台',
     tabs: [
-      { key: 'sceneLab', label: '虚拟光谱实验室' },
-      { key: 'diagnostics', label: '科学诊断引擎' },
-      { key: 'transientMolecular', label: '瞬态与分子工作台' },
-      { key: 'broadband', label: 'Ar 放电光谱模拟' },
-      { key: 'm1sim', label: 'M1 公开库模拟' },
-      { key: 'm2sim', label: 'M2 CR 公开库模拟' },
-      { key: 'm1recovsim', label: '模拟反演与可辨识性' },
-      { key: 'preview', label: '光谱预览' },
-      { key: 'run', label: '合成运行' },
-      { key: 'fit', label: '谱线拟合' },
+      { key: 'sceneLab', label: '物理光谱与虚拟仪器' },
+      { key: 'diagnostics', label: '光谱识别与反演诊断' },
+      { key: 'transientMolecular', label: '瞬态动力学与分子带' },
+      { key: 'broadband', label: 'Ar 放电宽波段（自吸收/连续谱）' },
+      { key: 'm2sim', label: 'M2 速率与 EEDF 核查' },
     ],
   },
   {
-    key: 'm1',
-    label: 'M1',
+    key: 'archives',
+    label: '历史结果浏览器',
     tabs: [
-      { key: 'demo', label: 'Demo Hub' },
-      { key: 'm1research', label: '研究总览' },
-      { key: 'exposure', label: '曝光' },
-      { key: 'prediction', label: '冻结预测' },
-      { key: 'm1recovery', label: '恢复结果' },
-    ],
-  },
-  {
-    key: 'm2',
-    label: 'M2',
-    tabs: [
-      { key: 'retrieval', label: '检索' },
-      { key: 'mechanism', label: '机制' },
-      { key: 'mixing', label: '混合' },
-      { key: 'nodes', label: '节点' },
-      { key: 'm2reports', label: '报告' },
+      { key: 'demo', label: 'M1 Demo Hub' },
+      { key: 'm1research', label: 'M1 研究总览' },
+      { key: 'exposure', label: 'M1 曝光' },
+      { key: 'prediction', label: 'M1 冻结预测' },
+      { key: 'm1recovery', label: 'M1 恢复结果' },
+      { key: 'retrieval', label: 'M2 检索' },
+      { key: 'mechanism', label: 'M2 机制' },
+      { key: 'mixing', label: 'M2 混合' },
+      { key: 'nodes', label: 'M2 节点' },
+      { key: 'm2reports', label: 'M2 报告' },
+      { key: 'm2matrix', label: 'M2 接入总览' },
     ],
   },
   {
     key: 'ops',
-    label: '接入与运维',
+    label: '兼容参考与实验接入',
     tabs: [
       { key: 'experiment', label: '实验数据接口' },
-      { key: 'portals', label: '门户启动' },
-      { key: 'm2matrix', label: '接入总览' },
+      { key: 'portals', label: '遗留门户启动' },
+      { key: 'm1sim', label: 'M1 12 线参考' },
+      { key: 'm1recovsim', label: 'M1 反演兼容' },
+      { key: 'preview', label: 'D6 光谱预览' },
+      { key: 'run', label: 'D6 合成运行' },
+      { key: 'fit', label: '单线拟合兼容' },
     ],
   },
 ]
 
 function App() {
   const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
-  const [tab, setTab] = useState<Tab>('m1sim')
+  const [tab, setTab] = useState<Tab>('sceneLab')
 
   useEffect(() => {
     fetch('/api/health')

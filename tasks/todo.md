@@ -2967,3 +2967,91 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。本次修改更正数据用途标记，保留既有分组样本、数值算子和准入阈值。历史 SR430 默认配置摘要不变。
 5. **已知问题与未运行项**。最终固定提交的审查与 GitHub CI 以 PR #25 记录为准。本基准学习候选未获正式科学准入。
 6. **接续计划**。核对版本 2 实际产物、固定提交及远端验证。报告和数据包继续保存在本地。
+
+
+## 2026-12-15 V0.8-R0 架构基线对齐与现状审计
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `chore/v08-r0-architecture-audit`（基线 `main @ 19a5d5b`）。严格遵循零生产代码改动约束（`src/arspectwin/`、`backend/`、`frontend/`、`configs/`、`data/`、`scripts/audit_package_imports.py` 均零改动）：
+   - 新增总报告 `docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md` 与架构决策草案 `docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md`；
+   - 新增 6 份机读资产清单 `docs/v08_r0/{module_inventory,dependency_baseline,entry_point_map,capability_matrix,frontend_inventory,tech_debt_register}.json`（合计 `139,830` 字节 `< 1 MB`）；
+   - 新增确定性只读审计脚本 `scripts/audit_v08_r0_baseline.py` 与审计/缺陷复现测试 `tests/test_v08_r0_architecture_audit.py`；
+   - 同步更新 `TASKS.md`、`tasks/plan.md` 与本记录。
+2. **能力**。建立 `main @ 19a5d5b` 可机读、可自动校验的架构基线（499 模块、127 包边、26 条 L5/L6 逆向与六包环边、93 REST 路径、196 CLI 命令、23 React Tab、31 遗留门户）；完成 A03 与 A04 的本地真实 NIST ASD 单因素数值复验，并新登记 A13（隐式未暴露 `neutral_argon_density_m3` 与 `ar_ii_excitation_temperature_eV`）与 A14（工作台内混用两套光子能量约定及默认首页滞后）；固化 R0 清单一致性检验、冻结契约保护与 A03/A04 `strict=True` 缺陷 `xfail` 标记。
+3. **命令与结果**。
+   - 冻结契约核验：`git hash-object src/arspectwin/spectra/contract_v2.py` → `7a450905fba892d1a7f920458a69256384c46160`（未改动）；
+   - R0 基线生成与检验：`.venv\Scripts\python.exe scripts\audit_v08_r0_baseline.py --check` → `passed`（6 份清单 `139,830` 字节）；
+   - 依赖守卫：`.venv\Scripts\python.exe scripts\audit_package_imports.py --check` → `modules=499 package_edges=127`，`V0.3 dependency boundaries passed.`（L0–L4 包级零逆向依赖，26 条非合规/环边集中于 L5–L6 六包环）；
+   - A03 单因素实测（NIST 全真空 Ar I，740–820 nm）：经 `VirtualLabService` 将 `total_upper_column_density_m2` 调整为 `1e13 / 1e15 / 1e17 m⁻²`，光谱积分辐亮度恒为 `265.6735773261 W m⁻² sr⁻¹`、`max_abs_diff = 0.0`、`spectrum_sha256` 相同，但 `physical_state_sha256` 三次均变化；而改变 `line_of_sight_m`（`0.05/0.10/0.20 m`）积分严格按 `0.5x / 1x / 2x` 线性变化；
+   - A04 单因素实测（NIST 全真空 Ar I + Ar II，400–500 nm）：`VirtualPhysicsRequest` 放行 `ar_ii_ion_fraction = 0.0` 后在 `ar_i` 与 `ar_i_ar_ii` 两种模式下均于 `BroadbandForwardParameters` 处抛出未捕获 `ValidationError`；`r = 0.05 / 0.50 / 0.95` 在中性气体分支按离子/中性密度比 `n_Ar+ = r * n_Ar`（对应单电离比例 `x = 0.0476 / 0.3333 / 0.4872`），在上态柱密度分支按上态柱密度比 `N_u,II = r * N_u,I`；
+   - 质量门禁：`.venv\Scripts\python.exe -m ruff check .` → `All checks passed!`；`.venv\Scripts\python.exe -m mypy src backend` → `Success: no issues found in 499 source files`；
+   - 新增测试（`PYTHONPATH=""` + 隔离 `--basetemp`）：本地完整口径 `tests/test_v08_r0_architecture_audit.py` → `6 passed, 2 xfailed`；CI 过滤口径 → `4 passed, 3 deselected, 1 xfailed`；
+   - 五组历史正演对账：`.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports\v03-forward-reference-620757d.json` → `5 cases matched exactly.`；
+   - 文档与 GFM 数学公式检查：`.venv\Scripts\python.exe docs\textbook\verify_textbook.py` → `PASSED`（23 core markdown files, 18 labs, 0 broken links, 0 missing repo anchors），且 `docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md`、`docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md` 与 `TASKS.md` 经 `check_markdown_file` 均返回 `[]`（0 错）。
+4. **科学影响**。零生产物理算法、公式、默认值、容差、冻结产物或实验门禁改动；A03/A04/A13 均保持现状并提交负责人裁决（D-R1-01 至 D-R1-03），未擅自修改任何默认物理假设；V07-A Stage 1–3 与 E4–E6 真实实验门禁继续 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。A01–A14 处于已登记状态（其中 A03/A04 已获单因素数值实证），待 R1–R7 逐阶段整顿；本轮未运行全库 3000+ 项 pytest、前端构建或远端 GitHub CI（本轮零改动 `src/`、`backend/`、`frontend/`）；需负责人与独立只读审查者完成 `G-R0` 验收及 D-R1-01–D-R1-03 裁决。
+6. **接续计划**。停止在 R0 交付点等待 `G-R0` 验收；获批并明确 D-R1-01（Ar 默认布居模式）、D-R1-02（Ar II 含量物理量字典与 0 值边界）、D-R1-03（ADR-0029 采纳）后，方切出 R1 分支推进科学分类与参数语义修复。回滚仅需丢弃本审计分支即可回到 `main @ 19a5d5b`。
+
+
+## 2026-12-15 V0.8-R1 至 V0.8-R7 系统架构整顿与下一模块准入
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `refactor/v08-r-architecture-remediation`（切自已获 `G-R0 PASS` 独立复审的 `chore/v08-r0-architecture-audit @ 7800595`，软件版本元数据保持 `0.2.0`）：
+   - **R1（`6cced59`）**：新增 `src/arspectwin/simulate/scientific_spec.py`、`docs/PHYSICAL_QUANTITY_DICTIONARY.zh.md`、`tests/test_v08_r1_scientific_taxonomy_and_params.py`；更新 `src/arspectwin/simulate/broadband_forward.py`、`backend/virtual_lab.py`、`docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md`（已采纳实施）与 `tests/test_v08_r0_architecture_audit.py`；
+   - **R2（`bed7cab`）**：新增 `src/arspectwin/simulate/capability_registry.py` 与 `tests/test_v08_r2_capability_registry.py`；在 `backend/virtual_lab.py` 与 `backend/routers/scene_lab.py` 接入前置 $\Omega _ {\mathrm{valid}}$ 门禁及 `/api/scene-lab/virtual/{capabilities,check-compatibility}`；
+   - **R3（`770c734`）**：新增 `src/arspectwin/simulate/layer_contracts.py` 与 `tests/test_v08_r3_layer_contracts.py`；更新 `src/arspectwin/simulate/scene.py`（无仪器 `SourceSynthesisSpec` 与广义 `SceneCapabilities`）、`backend/m2_simulator.py`（移除硬编码 `observation`）、`src/arspectwin/simulate/virtual_observation.py`（显式记录 `physical_integration_bounds_m`）与 `backend/virtual_lab.py`（透出 `photon_energy_convention`、`five_part_identity`、`domain_ledger`）；
+   - **R4（`a9ef7e5`）**：新增 `src/arspectwin/simulate/authoritative_entries.py` 与 `tests/test_v08_r4_entries_and_dependency_guard.py`；升级 `scripts/audit_package_imports.py --check` 强制校验 L0–L6 架构分层与历史六包环棘轮；
+   - **R5（`69c1e61`）**：更新 `backend/virtual_lab.py`、`backend/routers/scene_lab.py`，新增 `tests/test_v08_r5_pure_physics_artifacts_and_replay.py`，支持无仪器纯物理 `save_artifacts=True` 独立落盘及 `POST /api/scene-lab/virtual/runs/{run_id}/replay` 冷重放与防篡改 409 拦截；
+   - **R6（`692d93e`）**：更新 `frontend/src/App.tsx`（按科研任务重组三大分组、隔离历史浏览器、默认首页切至 `sceneLab`）与 `frontend/src/components/VirtualInstrumentLab.tsx`（同步双布居模式、Ar II 拆分字段与纯物理独立归档）；
+   - **R7（本提交）**：新增 `docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md`，同步 `docs/ARCHITECTURE.md`、`docs/project_status.zh.md`、`TASKS.md` 与本记录。
+2. **能力**。完整闭合 A01–A14 全部十四项架构与科学参数技术债务：落实负责人裁决 D-R1-01/02/03（双布居判别联合、Ar II 三字段拆分与 0 值安全关闭、ADR-0029 正交分层与 8 科研预设）、前置能力注册表与域交集门禁、无仪器 `SourceSynthesisSpec`、五类运行身份与五域波段账本、升级版 L0–L6 依赖守卫、纯物理无仪器独立归档与确定性冷重放，以及按科研任务组织的前端工作台。
+3. **命令与结果**。
+   - 独立 R0 只读审查（`7800595`）：**`G-R0 PASS`（Critical 0 / Required 0 / Suggestion 3）**；
+   - 冻结契约：`git hash-object src/arspectwin/spectra/contract_v2.py` → `7a450905fba892d1a7f920458a69256384c46160`（未改动）；
+   - 五组历史正演：`.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports\v03-forward-reference-620757d.json` → `5 cases matched exactly.`；
+   - 升级版 L0–L6 依赖守卫：`.venv\Scripts\python.exe scripts\audit_package_imports.py --check` → `modules=503 package_edges=127`（0 新增包边，L0–L4 零逆向依赖），`V0.3 dependency boundaries passed.` + `L0-L6 architecture boundaries passed.`；
+   - 全栈一键验证：`.venv\Scripts\python.exe -m arspectwin.verify` → **`Full-stack verification passed.`**（`ruff check .` 0 错、`mypy src backend` 503 文件 0 问题、22 份后端专项测试 `113 passed, 1 warning`、前端 `oxlint` 34 文件 0 错 0 告警、`tsc -b && vite build` 46 模块通过）；
+   - V0.8-R 全套 6 份专项测试（`test_v08_r0`–`test_v08_r5`，隔离 `--basetemp`）：本地完整口径 **`26 passed, 1 warning`**；CI 过滤口径 **`21 passed, 5 deselected, 1 warning`**；
+   - 文档与 GFM 公式：`.venv\Scripts\python.exe docs\textbook\verify_textbook.py` 与全部新增/修改文档 `check_markdown_file` 校验均 0 错。
+4. **科学影响**。修正了统一工作台 A03 参数未消费、A04 双语义混淆与 0 值异常、A13 隐式默认参数和 A14 光子能量约定不透明四项直接影响科研可信度的问题；五组既有历史正演逐字节保持精确匹配，冻结 `SpectrumV2` 零改动；`V07-A` Stage 1–3 与 `EXP-AR` 真实标定/实测继续保持 `PAUSED / BLOCKED`，EEDF 保持 `unreviewed`，Ar/N₂ 的 2 条合成示例线与未实现物理在能力注册表中显式标注。
+5. **已知问题与未运行项**。未运行全库 3000+ 项全量 pytest 与远端 GitHub Actions CI（未推送远端，待负责人授权）；历史 L5–L6 六包强连通分量已纳入 L0–L6 守卫棘轮白名单（只减不增），留待后续专题拆解；R7 终审独立只读复核结论见下轮确认。
+6. **接续计划**。待独立只读终审确认 Critical 0 / Required 0 且负责人核准推送与 PR 后，按常规 CI 合入 `main`，即可正式解除功能扩张冻结并进入下一科研模块开发。各阶段均为独立原子提交，可按阶段精确回滚。
+
+
+## 2026-12-15 V0.8-R 首轮独立只读复审（`722132f`）五项 Required 与五项 Suggestion 闭环修复
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `refactor/v08-r-architecture-remediation`（基于 `722132f`）。针对首轮独立只读复审结论（`HOLD FOR FIXES`：Critical 0 / Required 5 / Suggestion 5），逐项修复并补齐自动化回归测试：
+   - `backend/virtual_lab.py`：
+     - **REQ-1**：`VirtualPhysicsRequest._validate_bounds` 严格 fail-closed 拦截非 `ar_i`/`ar_i_ar_ii` 模式显式传入 `scientific_spec`，以及虚拟实验室不支持的 `uniform_slab`、`wavelength_medium="air"`、手动线宽、`include_continuum=True` 与物种不匹配；Ar II 载入改由 `spec.species_composition.species` 驱动；`_entry_identity` 数值设置与 `SpectrumV2` 光子能量约定同步消费 `spec`；
+     - **REQ-2**：`resolve_scientific_spec()` 为 `ar_n2` 注入 `ar_gaussian_sigma_m`；新增 `_five_part_for_entry()` 在 `synthesize()` 与 `observe()` 统一把 EEDF 分布表写入 `extra_kinetics_payload`，消除 `m2_eedf` 与 `ar_n2` 的 `kinetics_state_sha256` 碰撞；
+     - **REQ-3 & Sug-3**：`replay_run()` 遍历校验 `manifest["artifacts"]` 中全部已登记产物（含 `result.json` 与 `transient-spectra.npz`），任一篡改返回 HTTP 409；校验异常转译为 `SimulatorInvalidRequestError`（HTTP 422）；
+     - **Sug-4**：`ar_i_ar_ii` 零 Ar II 辐射时 `line_counts["Ar II"] = 0`；
+   - `src/arspectwin/simulate/scientific_spec.py`：`PrescribedArN2SuperpositionSpec` 新增可选 `ar_gaussian_sigma_m`；
+   - `src/arspectwin/simulate/capability_registry.py`（**REQ-4**）：`evaluate_scientific_compatibility()` 补充 `instrument.wavelength_medium` 一致性校验与稳态源谱完整覆盖仪器通带（含 `wavelength_offset_nm` 与扫描单色仪半通带）检查；
+   - `scripts/audit_package_imports.py`（**Sug-1**）：新增未登记 `arspectwin.*` 包 fail-closed 退出；
+   - `frontend/src/components/VirtualInstrumentLab.tsx`（**Sug-2**）：切换单电离比例时自动按 $r / (1 + r)$ 换算、为 `ar_i_ar_ii` 默认配置 `400–500 nm` 窗口、`runObserve` 同步 `physicsResult` 时剥离观测 `run_id`/`artifacts` 避免重复展示；
+   - `tests/test_v08_r{1,2,3,5}_*.py`：新增 6 项定向回归用例覆盖 REQ-1 至 REQ-4、Sug-3 与 Sug-4；
+   - `docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md`（**REQ-5**）与 `TASKS.md`（**Sug-5**）：更正分支名，在二轮独立复审通过前诚实维持 `G-R7 = VERIFYING` 与 $G _ {\mathrm{next}} = \mathrm{PENDING}$ 。
+2. **能力**。消除显式 `scientific_spec` 静默忽略、EEDF/`ar_n2` 五类身份碰撞、瞬态 `.npz` 归档篡改漏检、前置兼容检查漏检介质/半覆盖以及前端参数切换越界与链接重复等问题，全部具备确定性自动化回归防护。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m arspectwin.verify` → **`Full-stack verification passed.`**（`ruff check .` 0 错、`mypy src backend` 503 文件 0 问题、22 份后端测试 `113 passed, 1 warning`、前端 `oxlint` 34 文件 0 告警 0 错、`tsc -b && vite build` 46 模块通过）；
+   - `.venv\Scripts\python.exe scripts\audit_package_imports.py --check` → `modules=503 package_edges=127`，`V0.3 dependency boundaries passed.` + `L0-L6 architecture boundaries passed.`；
+   - V0.8-R 专项 6 份测试（`PYTHONPATH=""` + 隔离 `--basetemp`）：本地完整口径 **`32 passed, 1 warning`**；CI 过滤口径 **`25 passed, 7 deselected, 1 warning`**；
+   - 五组历史正演：`.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports\v03-forward-reference-620757d.json` → `5 cases matched exactly.`；
+   - 冻结契约：`git hash-object src/arspectwin/spectra/contract_v2.py` → `7a450905fba892d1a7f920458a69256384c46160`；
+   - 文档校验：`verify_textbook.py` 通过，`TASKS.md` 与 `docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md` 经 `check_markdown_file` 返回 `[]`。
+4. **科学影响**。不改变既有五组历史正演、冻结 `SpectrumV2` 或已裁决默认物理假设；强化了显式科学契约消费、身份抗碰撞、归档完整性与前置适用域拦截的严格性。
+5. **已知问题与未运行项**。尚待二轮独立只读复审对本修复提交给出最终裁决；尚未运行全库 3000+ pytest 与远端 CI（未推送远端）。
+6. **接续计划**。提交本修复后启动全新独立只读复审智能体复核 REQ-1 至 REQ-5 及全仓无新增回归；若达到 `Critical 0 / Required 0`，再行收口 `G-R7 = PASS` 与 `TASKS.md` 终态文档并交付负责人审批。
+
+
+## 2026-12-15 V0.8-R 二轮独立只读终审（`9af26ac`）通过与 `G-R7` 收口
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `refactor/v08-r-architecture-remediation`（纯文档收口，代码固定在经二轮独立只读复审通过的 `9af26ac`）：
+   - 更新 `docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md`、`TASKS.md`、`docs/project_status.zh.md` 与本记录，正式登记 `9af26ac` 二轮独立只读复审结论（`VERDICT: PASS`，Critical 0 / Required 0 / Suggestion 3），将 `V08-R7` 置为 `DONE`、$G _ {\mathrm{R7}}$ 置为 `PASS`、$G _ {\mathrm{next}}$ 置为 `TRUE`。
+2. **能力**。完整闭合 `V0.8-R` 八大硬门禁（ $G _ {\mathrm{R0}}$ 至 $G _ {\mathrm{R7}}$ ）与 A01–A14 十四项架构及参数语义债务，达成下一科研模块开发准入条件。
+3. **命令与结果**。
+   - 二轮独立只读复审（`9af26ac`，覆盖 `722132f..9af26ac` 与 `19a5d5b..9af26ac`）：**`VERDICT: PASS`（Critical: 0 | Required: 0 | Suggestion: 3）**；独立复跑 `audit_package_imports.py --check`（`modules=503 package_edges=127`）、`ruff`、`mypy`（503 文件）、V0.8-R 32 项测试、五组历史正演（`5 cases matched exactly.`）与 `verify_textbook.py` 全通过；
+   - 本纯文档收口提交复检 `docs/textbook/verify_textbook.py` 与 3 份更新文档 `check_markdown_file` 均返回 `[]`（0 错），`git diff --check` 退出码 0；
+   - 冻结契约 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`pyproject.toml` 版本号保持 `0.2.0`。
+4. **科学影响**。纯文档终审收口，零代码、物理公式或数值结果变动；保持 `V07-A` Stage 1–3 与 `EXP-AR` E4–E6 `PAUSED / BLOCKED`、`m2_eedf` `unreviewed` 及未实现物理显式边界不变。
+5. **已知问题与未运行项**。二轮独立复审提出的 2 项低优先级非阻塞代码建议（`scientific_spec` 省略 `gas_temperature_K` 与 `pmt_mcs_time_resolved` 前置半通带/ `preset_id` 交叉核验）已留痕登记于准入报告 §5.2；尚未推送远端或创建 PR（按 `AGENTS.md` §3/§8 等待负责人授权）；尚未运行全库 3000+ 项全量 pytest 与远端 GitHub Actions CI。
+6. **接续计划**。向负责人交付本轮全阶段整顿成果，待负责人核准推送 `chore/v08-r0-architecture-audit` / `refactor/v08-r-architecture-remediation` 并通过 PR 与远端 CI 合并至 `main` 后，即可解除功能扩张冻结并进入下一科研模块开发。

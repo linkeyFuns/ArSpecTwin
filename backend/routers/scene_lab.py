@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from arspectwin.instrument.virtual_twin import DerivedGratingOptics, GratingOpticsSpec
+from arspectwin.simulate.capability_registry import DomainIntersectionResult
 from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -13,10 +14,13 @@ from backend.scene_lab import SceneLabRequest, SceneLabResult, SceneLabStatus, s
 from backend.virtual_lab import (
     SaveInstrumentConfigRequest,
     SaveInstrumentConfigResponse,
+    VirtualCapabilitiesResponse,
+    VirtualCompatibilityCheckRequest,
     VirtualLabPresetsResponse,
     VirtualObserveRequest,
     VirtualObserveResponse,
     VirtualPhysicsRequest,
+    VirtualReplayVerificationResponse,
     VirtualSynthesizeResponse,
     virtual_lab_service,
 )
@@ -55,6 +59,18 @@ def artifact(run_id: str, name: str) -> FileResponse:
 @router.get("/virtual/presets", response_model=VirtualLabPresetsResponse)
 def virtual_presets() -> VirtualLabPresetsResponse:
     return virtual_lab_service.presets()
+
+
+@router.get("/virtual/capabilities", response_model=VirtualCapabilitiesResponse)
+def virtual_capabilities() -> VirtualCapabilitiesResponse:
+    return virtual_lab_service.capabilities()
+
+
+@router.post("/virtual/check-compatibility", response_model=DomainIntersectionResult)
+def virtual_check_compatibility(
+    request: VirtualCompatibilityCheckRequest,
+) -> DomainIntersectionResult:
+    return virtual_lab_service.check_compatibility(request)
 
 
 @router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)
@@ -98,6 +114,18 @@ def virtual_artifact(run_id: str, name: str) -> FileResponse:
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return FileResponse(path, filename=path.name)
+
+
+@router.post("/virtual/runs/{run_id}/replay", response_model=VirtualReplayVerificationResponse)
+def virtual_replay_run(run_id: str) -> VirtualReplayVerificationResponse:
+    try:
+        return virtual_lab_service.replay_run(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @router.post("/virtual/configs", response_model=SaveInstrumentConfigResponse)

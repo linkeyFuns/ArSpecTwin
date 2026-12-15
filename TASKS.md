@@ -1,26 +1,39 @@
 # 当前任务
 
-PR #22（`cdb579e`，V07-A Stage 0，合并后主线 [CI #49230710760 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49230710760)）、PR #21（`9294f8e`，V0.7-D）、PR #20（`041e35f`，V0.7-B/C）与 PR #19（`9adcb7c`，V0.6）均已合并至 `main`。当前分支 `arspectwin_v08_virtual_instrument_twin` 交付 **V0.8 参数化虚拟仪器孪生（V08-A 至 V08-G）**，确立「理论与实验分离、实验参数作为可选项」定位，交付见 [V0.8 虚拟仪器孪生报告](docs/V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)。
-V07-A Stage 0 离线核验见 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)，V0.7-D 交付见 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
+PR #25（`19a5d5b`，V0.8-H 统一源谱与基准，合并后主线 [CI #49482094503 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49482094503)）、PR #24（`728f5e8`，V0.8-H 仪器契约）、PR #23（`7fb676c`，V0.8 虚拟仪器孪生）、PR #22（`cdb579e`，V07-A Stage 0）、PR #21（`9294f8e`，V0.7-D）、PR #20（`041e35f`，V0.7-B/C）与 PR #19（`9adcb7c`，V0.6）均已合并至 `main`。当前起冻结新增科研功能扩张，在分支 `refactor/v08-r-architecture-remediation`（基于独立审计基线 `chore/v08-r0-architecture-audit @ 7800595`）上推进 **V0.8-R 系统架构整顿（R0–R7）**，R0 审计总报告见 [V0.8-R0 架构基线审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)，整顿验收报告见 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)。
+V0.8 交付见 [V0.8 虚拟仪器孪生报告](docs/V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)，V07-A Stage 0 离线核验见 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)，V0.7-D 交付见 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
-V0.6 / V0.7 为研发阶段，软件包正式版本元数据保持 `0.2.0`（不得自动修改版本号）。
+V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据保持 `0.2.0`（不得自动修改版本号）；`V07-A` Stage 1–3 继续 `PAUSED / BLOCKED`。
 
 > **验证层级严格区分**：本表各项 `DONE` 仅指该工作包达到自身软件/数值/合成/审计验收条件，严格区分六类独立状态：
 > (1) 软件实现完成；(2) 数值验证完成（解析/独立数值对照）；(3) 合成反演完成（E3 同/跨模型合成闭环）；(4) 科学模型适用性验证（模型近似边界与失配域）；(5) 真实仪器标定（E4，Andor+PMT+SR430 同域标定）；(6) 独立放电实验验证（E5–E6，独立留出实测）。E4 标定不得自动晋升为 E5 实验验证。
 
-## V0.8-H 科学契约与工作台收敛
+## V0.8-R 系统架构整顿（R0–R7，功能扩张冻结）
+
+| 编号 | 阶段主题 | 状态 | 主要问题与验收门禁 |
+|---|---|---|---|
+| V08-R0 | 架构基线对齐与现状审计 | DONE | `7800595` 独立只读审查 `G-R0 PASS`（Critical 0 / Required 0 / Suggestion 3）；交付 [R0 审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md) 与 6 份机读清单（`139,830` 字节 `< 1 MB`） |
+| V08-R1 | 科学分类与参数语义 | DONE | `6cced59` 落实负责人裁决 D-R1-01/02/03，交付 `scientific_spec.py`、[物理量字典](docs/PHYSICAL_QUANTITY_DICTIONARY.zh.md) 与 [ADR-0029](docs/decisions/ADR-0029-scientific-model-taxonomy-and-presets.md)，闭合 A01/A03/A04/A13（`G-R1`） |
+| V08-R2 | 科学能力及覆盖范围 | DONE | `bed7cab` 交付 `capability_registry.py`、`/api/scene-lab/virtual/{capabilities,check-compatibility}` 与前置 $\Omega _ {\mathrm{valid}}$ 门禁，闭合 A05（`G-R2`） |
+| V08-R3 | 层间科学数据契约 | DONE | `770c734` 交付无仪器 `SourceSynthesisSpec`、`layer_contracts.py`（五类身份与五域波段）并透出光子能量约定，闭合 A02/A06/A08/A09/A14（`G-R3`） |
+| V08-R4 | 权威计算入口与依赖守卫 | DONE | `a9ef7e5` 交付 `authoritative_entries.py` 跨入口逐位等价测试与升级版 L0–L6 依赖守卫（0 新增包边、`127` 包边），闭合 A07/A11（`G-R4`） |
+| V08-R5 | 科研产物及历史兼容 | DONE | `69c1e61` 交付无仪器纯物理独立归档（`save_artifacts=True`）、防篡改 409 校验与 `POST /runs/{run_id}/replay` 冷重放，闭合 A08/A09（`G-R5`） |
+| V08-R6 | 前端工作台收敛 | DONE | `692d93e` 按科研任务重组 `App.tsx` 三大分组（隔离历史浏览器、默认首页切至 `sceneLab`）并同步 `VirtualInstrumentLab.tsx` 参数与归档，闭合 A10/A14（`G-R6`） |
+| V08-R7 | 全仓验收与文档收口 | DONE | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)；首轮独立复审（`722132f`）5 项 Required + 5 项 Suggestion 于 `9af26ac` 全部闭环，二轮独立只读复审（`9af26ac`）判定 **`G-R7 PASS`（Critical 0 / Required 0 / Suggestion 3）**， $G _ {\mathrm{next}} = \mathrm{TRUE}$ |
+
+## V0.8-H 科学契约与工作台收敛（已随 PR #24 / #25 合入 `main @ 19a5d5b`）
 
 | 编号 | 工作包 | 状态 | 当前证据或验收入口 |
 |---|---|---|---|
-| V08-H01 | 仪器参数消费、单位与适用域 | VERIFYING | [参数消费矩阵](docs/V08H_INSTRUMENT_CONTRACT.zh.md)，未知参数、理想降级域与瞬态偏移修订已过定向验证 |
-| V08-H02 | 统一光谱响应核 | VERIFYING | 稳态扫描对账和变宽阵列混线解析像素积分通过，待固定提交复审 |
-| V08-H03 | 瞬态观测精度与探测器链 | VERIFYING | ICCD 和虚拟 PMT/MCS 的快速弛豫积分均通过解析比值检查。已有连续峰值、PMT 抖动及 ICCD 读出测试通过 |
-| V08-H04 | 统一工作台物理模型接入 | VERIFYING | Ar/N₂ 两种 N₂ 线型与瞬态 Ar I 已接入，HTTP 和浏览器验证双仪器复用及原生时间箱。待固定提交复审与任务分支 CI |
-| V08-H05 | 科研身份与缓存失效 | VERIFYING | 物理状态、谱表示、代码、仪器配置和观测分别绑定。网格、物理输入、随机种子变化及空缓存重放已实测 |
-| V08-H06 | 完整科研产物与重放 | VERIFYING | 下载完整谱、原生观测、请求、清单和凭据。瞬态谱保留时间×波长阵列，已实测下载、重放和篡改拒绝 |
-| V08-H07 | 版本化批量实验治理 | VERIFYING | 稳态、瞬态各 6 个物理组与 12 个仪器观测，独立进程重放摘要相同，覆盖近重复和观测载荷检查 |
-| V08-H08 | 正式物理机器学习基准 | VERIFYING | 真实 M2 正演与虚拟仪器的 107 个合成观测，已评估传统物理反演与三个学习候选。三个候选均未达到全部科学准入条件 |
+| V08-H01 | 仪器参数消费、单位与适用域 | VERIFYING | 已合入 `main @ 19a5d5b`（[参数消费矩阵](docs/V08H_INSTRUMENT_CONTRACT.zh.md)）；新审计发现的 A01–A14 统一转入 `V0.8-R` 跟踪 |
+| V08-H02 | 统一光谱响应核 | VERIFYING | 已合入 `main @ 19a5d5b`；稳态扫描对账和变宽阵列混线解析像素积分通过，纳入 `V0.8-R` 回归基线 |
+| V08-H03 | 瞬态观测精度与探测器链 | VERIFYING | 已合入 `main @ 19a5d5b`；ICCD/PMT 门积分通过解析比值检查；五域波段绑定（A09）转入 `V08-R3/R5` |
+| V08-H04 | 统一工作台物理模型接入 | VERIFYING | 已合入 `main @ 19a5d5b`；A01/A03/A04/A06/A13/A14 科学分类与参数消费问题转入 `V08-R1/R3` |
+| V08-H05 | 科研身份与缓存失效 | VERIFYING | 已合入 `main @ 19a5d5b`；五类身份细分与 A03 哈希/计算背离转入 `V08-R1/R3` |
+| V08-H06 | 完整科研产物与重放 | VERIFYING | 已合入 `main @ 19a5d5b`；纯物理无仪器独立落盘与重放（A08）转入 `V08-R5` |
+| V08-H07 | 版本化批量实验治理 | VERIFYING | 已合入 `main @ 19a5d5b`；PR #25 已补齐队列角色身份校验，纳入 `V0.8-R` 基线 |
+| V08-H08 | 正式物理机器学习基准 | VERIFYING | 已合入 `main @ 19a5d5b`；三个学习候选均未通过全部科学准入条件，维持未准入状态 |
 
 ## V0.8 工作包（参数化虚拟仪器孪生：理论与实验分离）
 

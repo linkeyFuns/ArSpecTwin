@@ -56,6 +56,7 @@ from arspectwin.simulate.scene import (
     SceneSource,
     SceneSpec,
     SceneSpectrum,
+    SourceSynthesisSpec,
     execute_scene,
     m2_scene_sources,
     synthesize_scene,
@@ -800,9 +801,9 @@ class M2SimulatorService:
                 sampling_fwhm_m=sampling_fwhm_m, intrinsic_gaussian_sigma_pm=gaussian_sigma_pm,
                 intrinsic_lorentz_hwhm_pm=lorentz_hwhm_pm,
             )
-        spec = SceneSpec(
+        spec = SourceSynthesisSpec(
             run_id=uuid.uuid4().hex[:12], wavelength_medium=WavelengthMedium.VACUUM,
-            transfer="optically_thin", observation="array_expected_counts",
+            transfer="optically_thin",
             evidence="simulation_assumption_only",
             sources=m2_scene_sources(source, extra_sources=tuple(
                 SceneSource(role=f"{entry.role}:{entry.path}", sha256=entry.sha256)

@@ -1,0 +1,1453 @@
+{
+  "schema_version": "v08-r0-dependency-baseline/1",
+  "baseline_commit": "19a5d5ba75275e27a51eb91dd3d7b7e2b8081774",
+  "module_count": 499,
+  "package_edge_count": 127,
+  "v03_check_forbidden_count": 14,
+  "v03_check_violations": [],
+  "legacy_forward_exports": [
+    "src/arspectwin/spectra/forward.py:12",
+    "src/arspectwin/spectra/forward.py:22",
+    "src/arspectwin/spectra/forward.py:6",
+    "src/arspectwin/spectra/forward.py:9"
+  ],
+  "package_cycles": [
+    [
+      "arspectwin.datasets",
+      "arspectwin.identifiability",
+      "arspectwin.infer",
+      "arspectwin.learn",
+      "arspectwin.platform",
+      "arspectwin.simulate"
+    ]
+  ],
+  "module_cycles": [
+    [
+      "arspectwin.datasets.m1_joint_learning",
+      "arspectwin.datasets.m1_learning",
+      "arspectwin.datasets.m1_merged_learning",
+      "arspectwin.infer.m1_operating_recovery",
+      "arspectwin.learn.m1_branch_ablation",
+      "arspectwin.learn.m1_evaluation_protocol",
+      "arspectwin.learn.m1_frozen_evaluation",
+      "arspectwin.learn.m1_ridge",
+      "arspectwin.learn.m1_summary_ridge",
+      "arspectwin.learn.saved_prediction",
+      "arspectwin.simulate.m1_joint_design",
+      "arspectwin.simulate.m1_operating_sweep"
+    ],
+    [
+      "arspectwin.identifiability.m1_width_profile_figures",
+      "arspectwin.identifiability.m1_width_profile_run"
+    ],
+    [
+      "arspectwin.infer.m1_planned_exposure_atlas",
+      "arspectwin.infer.m1_planned_exposure_atlas_figures"
+    ],
+    [
+      "arspectwin.kinetics.closure",
+      "arspectwin.kinetics.reduced"
+    ],
+    [
+      "arspectwin.platform.m1_archive_readers",
+      "arspectwin.platform.m1_session_archive"
+    ],
+    [
+      "arspectwin.platform.m1_saved_comparison",
+      "arspectwin.platform.m1_scenario_browser",
+      "arspectwin.simulate.m1_scenario_batch",
+      "arspectwin.simulate.m1_scenario_batch_report"
+    ]
+  ],
+  "l0_l6_nonconforming_or_scc_edge_count": 26,
+  "l0_l6_nonconforming_or_scc_edges": [
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 7,
+      "example_site": "src/arspectwin/datasets/m1_analysis_queue_browser.py:19",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 10,
+      "example_site": "src/arspectwin/datasets/m1_instrument.py:29",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 9,
+      "example_site": "src/arspectwin/datasets/m1_common_bands.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 27,
+      "example_site": "src/arspectwin/datasets/m1_analysis_browser.py:24",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 42,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:28",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/identifiability/m1_source_point_diagnostics.py:24",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 5,
+      "example_site": "src/arspectwin/identifiability/m1_source_point_diagnostics.py:25",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 17,
+      "example_site": "src/arspectwin/identifiability/experiment_design.py:42",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 6,
+      "example_site": "src/arspectwin/infer/m1_native_batch_comparison.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/infer/m1_velocity_closure_run.py:17",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 33,
+      "example_site": "src/arspectwin/infer/m1_dual_width_run.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 30,
+      "example_site": "src/arspectwin/infer/m1_dual_width_run.py:22",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 76,
+      "example_site": "src/arspectwin/infer/m1_background_ablation.py:32",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 20,
+      "example_site": "src/arspectwin/learn/m1_branch_ablation.py:23",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/learn/m1_frozen_predictor.py:16",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 11,
+      "example_site": "src/arspectwin/learn/m1_common_ridge_replay.py:22",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 1,
+      "example_site": "src/arspectwin/platform/m1_portal.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 2,
+      "example_site": "src/arspectwin/platform/m1_scenario_browser.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 31,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:10",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 47,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:11",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 15,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:15",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 7,
+      "example_site": "src/arspectwin/simulate/m1_job_components.py:29",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 2,
+      "example_site": "src/arspectwin/simulate/m1_scenario_pipeline.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 86,
+      "example_site": "src/arspectwin/simulate/m1_band_ablation.py:15",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 20,
+      "example_site": "src/arspectwin/simulate/m1_code_ready.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 21,
+      "example_site": "src/arspectwin/simulate/m1_code_ready.py:19",
+      "classification": "legacy_package_scc_member"
+    }
+  ],
+  "missing_automated_gates": [
+    "L0 (schemas/atomic/common/atomic_io) -> L1..L6 prohibition",
+    "L1 (kinetics) -> L2..L6 prohibition (currently only learn/platform blocked)",
+    "L2/L3 (spectra) -> L4..L6 prohibition (currently only instrument/forward blocked)",
+    "L4 (instrument/experiment) -> L5..L6 prohibition (currently only instrument->infer blocked)",
+    "L5 (infer/identifiability/learn/datasets) -> L6 (simulate/platform/cli/backend) prohibition",
+    "6-package SCC debt ceiling & ratchet (datasets/identifiability/infer/learn/platform/simulate)",
+    "backend -> non-L6 private helpers guard & zero new module cycles gate"
+  ],
+  "all_package_edges": [
+    {
+      "source": "arspectwin.atomic",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L0",
+      "target_target_layer": "L0",
+      "site_count": 5,
+      "example_site": "src/arspectwin/atomic/io.py:14",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:17",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 2,
+      "example_site": "src/arspectwin/cli.py:18",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 8,
+      "example_site": "src/arspectwin/cli.py:28",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.experiment",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 3,
+      "example_site": "src/arspectwin/cli.py:35",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.gates",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:49",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 2,
+      "example_site": "src/arspectwin/cli.py:54",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 25,
+      "example_site": "src/arspectwin/cli.py:104",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 2,
+      "example_site": "src/arspectwin/cli.py:193",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L6",
+      "target_target_layer": "L1",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:197",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 10,
+      "example_site": "src/arspectwin/cli.py:218",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.portable",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:236",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.review",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:237",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.run",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:242",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 29,
+      "example_site": "src/arspectwin/cli.py:247",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L6",
+      "target_target_layer": "L2/L3",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:749",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.cli",
+      "target": "arspectwin.sr430_forward",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/cli.py:4472",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/datasets/m1_learning.py:23",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 15,
+      "example_site": "src/arspectwin/datasets/m1_analysis_browser.py:21",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 5,
+      "example_site": "src/arspectwin/datasets/m1_common_bands.py:19",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.common",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/datasets/virtual_sweep_dataset.py:15",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 7,
+      "example_site": "src/arspectwin/datasets/m1_analysis_queue_browser.py:19",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 10,
+      "example_site": "src/arspectwin/datasets/m1_instrument.py:29",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 2,
+      "example_site": "src/arspectwin/datasets/virtual_experiment_sweep.py:32",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L5",
+      "target_target_layer": "L1",
+      "site_count": 1,
+      "example_site": "src/arspectwin/datasets/virtual_experiment_sweep.py:33",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 9,
+      "example_site": "src/arspectwin/datasets/m1_common_bands.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 17,
+      "example_site": "src/arspectwin/datasets/leakage_audit.py:29",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 27,
+      "example_site": "src/arspectwin/datasets/m1_analysis_browser.py:24",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.datasets",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L5",
+      "target_target_layer": "L2/L3",
+      "site_count": 1,
+      "example_site": "src/arspectwin/datasets/virtual_experiment_sweep.py:39",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.desktop",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/desktop/m1_job.py:16",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.desktop",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/desktop/m1_job.py:17",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.experiment",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L4",
+      "target_target_layer": "L0",
+      "site_count": 7,
+      "example_site": "src/arspectwin/experiment/calibration_request.py:14",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.experiment",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L4",
+      "target_target_layer": "L0",
+      "site_count": 9,
+      "example_site": "src/arspectwin/experiment/calibration_request.py:15",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.forward",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 1,
+      "example_site": "src/arspectwin/forward.py:10",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.forward",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/forward.py:15",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.forward",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L6",
+      "target_target_layer": "L2/L3",
+      "site_count": 4,
+      "example_site": "src/arspectwin/forward.py:16",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.gates",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/gates/m2_g2.py:17",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.gates",
+      "target": "arspectwin.experiment",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 1,
+      "example_site": "src/arspectwin/gates/m2_g2.py:18",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.gates",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L5",
+      "target_target_layer": "L1",
+      "site_count": 1,
+      "example_site": "src/arspectwin/gates/m2_g2.py:19",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.gates",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/gates/m2_g2.py:24",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 12,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:18",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 42,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:28",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 13,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:29",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/identifiability/m1_source_point_diagnostics.py:24",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 5,
+      "example_site": "src/arspectwin/identifiability/m1_source_point_diagnostics.py:25",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 14,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:31",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 17,
+      "example_site": "src/arspectwin/identifiability/experiment_design.py:42",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.identifiability",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L5",
+      "target_target_layer": "L2/L3",
+      "site_count": 7,
+      "example_site": "src/arspectwin/identifiability/candidate_screen.py:32",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 4,
+      "example_site": "src/arspectwin/infer/experimental_artifacts.py:14",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 38,
+      "example_site": "src/arspectwin/infer/calibration_covariance_snapshot.py:22",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/infer/m1_native_recovery_run.py:20",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 6,
+      "example_site": "src/arspectwin/infer/m1_native_batch_comparison.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.experiment",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 4,
+      "example_site": "src/arspectwin/infer/experimental.py:12",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/infer/m1_velocity_closure_run.py:17",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 49,
+      "example_site": "src/arspectwin/infer/experimental.py:13",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L5",
+      "target_target_layer": "L1",
+      "site_count": 3,
+      "example_site": "src/arspectwin/infer/experimental_m2.py:34",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 33,
+      "example_site": "src/arspectwin/infer/m1_dual_width_run.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 30,
+      "example_site": "src/arspectwin/infer/m1_dual_width_run.py:22",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 46,
+      "example_site": "src/arspectwin/infer/bounded_fit.py:23",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 76,
+      "example_site": "src/arspectwin/infer/m1_background_ablation.py:32",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.infer",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L5",
+      "target_target_layer": "L2/L3",
+      "site_count": 19,
+      "example_site": "src/arspectwin/infer/experimental_m1.py:32",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.instrument",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L4",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "src/arspectwin/instrument/config.py:13",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.instrument",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L4",
+      "target_target_layer": "L0",
+      "site_count": 9,
+      "example_site": "src/arspectwin/instrument/acquisition.py:20",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.instrument",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L4",
+      "target_target_layer": "L2/L3",
+      "site_count": 5,
+      "example_site": "src/arspectwin/instrument/acquisition.py:21",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.kinetics",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L1",
+      "target_target_layer": "L0",
+      "site_count": 17,
+      "example_site": "src/arspectwin/kinetics/bolsig.py:21",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.kinetics",
+      "target": "arspectwin.common",
+      "source_target_layer": "L1",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/kinetics/stepwise_input.py:20",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.kinetics",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L1",
+      "target_target_layer": "L0",
+      "site_count": 21,
+      "example_site": "src/arspectwin/kinetics/bolsig.py:28",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "src/arspectwin/learn/m1_common_ridge_run.py:17",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 15,
+      "example_site": "src/arspectwin/learn/context_identity_v2.py:13",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 2,
+      "example_site": "src/arspectwin/learn/m1_common_ridge_run.py:19",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 20,
+      "example_site": "src/arspectwin/learn/m1_branch_ablation.py:23",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L5",
+      "target_target_layer": "L5",
+      "site_count": 4,
+      "example_site": "src/arspectwin/learn/m1_frozen_predictor.py:16",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L5",
+      "target_target_layer": "L4",
+      "site_count": 1,
+      "example_site": "src/arspectwin/learn/m1_native_job_bridge.py:19",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 15,
+      "example_site": "src/arspectwin/learn/branch_features.py:11",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.learn",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L5",
+      "target_target_layer": "L6",
+      "site_count": 11,
+      "example_site": "src/arspectwin/learn/m1_common_ridge_replay.py:22",
+      "classification": "upward_layer_violation"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/platform/m1_native_jobs.py:20",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 1,
+      "example_site": "src/arspectwin/platform/m1_portal.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 2,
+      "example_site": "src/arspectwin/platform/m1_scenario_browser.py:21",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 31,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:10",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 47,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:11",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 13,
+      "example_site": "src/arspectwin/platform/m1_archive_runtime.py:23",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.platform",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 15,
+      "example_site": "src/arspectwin/platform/m1_archive_readers.py:15",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.portable",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/portable.py:13",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.portable",
+      "target": "arspectwin.run",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/portable.py:14",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.review",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "src/arspectwin/review/physical_inputs.py:13",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.review",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L5",
+      "target_target_layer": "L1",
+      "site_count": 1,
+      "example_site": "src/arspectwin/review/physical_inputs.py:19",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.review",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L5",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/review/physical_inputs.py:23",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.run",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/run.py:23",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.run",
+      "target": "arspectwin.forward",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/run.py:24",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.run",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 2,
+      "example_site": "src/arspectwin/run.py:25",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.run",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/run.py:33",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.run",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L6",
+      "target_target_layer": "L2/L3",
+      "site_count": 4,
+      "example_site": "src/arspectwin/run.py:34",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 7,
+      "example_site": "src/arspectwin/simulate/m1_detector_pipeline.py:14",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 54,
+      "example_site": "src/arspectwin/simulate/ar_ii_population.py:15",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "src/arspectwin/simulate/m1_predeclared_batch.py:21",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.datasets",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 7,
+      "example_site": "src/arspectwin/simulate/m1_job_components.py:29",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 2,
+      "example_site": "src/arspectwin/simulate/m1_scenario_pipeline.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 86,
+      "example_site": "src/arspectwin/simulate/m1_band_ablation.py:15",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 70,
+      "example_site": "src/arspectwin/simulate/ar_ii_population.py:16",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L6",
+      "target_target_layer": "L1",
+      "site_count": 23,
+      "example_site": "src/arspectwin/simulate/m2.py:16",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 20,
+      "example_site": "src/arspectwin/simulate/m1_code_ready.py:18",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 21,
+      "example_site": "src/arspectwin/simulate/m1_code_ready.py:19",
+      "classification": "legacy_package_scc_member"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 52,
+      "example_site": "src/arspectwin/simulate/ar_ii_population.py:21",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.simulate",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L6",
+      "target_target_layer": "L2/L3",
+      "site_count": 56,
+      "example_site": "src/arspectwin/simulate/ar_ii_population.py:23",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.spectra",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L2/L3",
+      "target_target_layer": "L0",
+      "site_count": 15,
+      "example_site": "src/arspectwin/spectra/atomic.py:11",
+      "classification": "allowed_downward"
+    },
+    {
+      "source": "arspectwin.sr430_forward",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/sr430_forward.py:12",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.sr430_forward",
+      "target": "arspectwin.experiment",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 1,
+      "example_site": "src/arspectwin/sr430_forward.py:13",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.sr430_forward",
+      "target": "arspectwin.forward",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "src/arspectwin/sr430_forward.py:21",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "arspectwin.sr430_forward",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 2,
+      "example_site": "src/arspectwin/sr430_forward.py:22",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "arspectwin.sr430_forward",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 1,
+      "example_site": "src/arspectwin/sr430_forward.py:28",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "backend/broadband_ar_i.py:39",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.atomic",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 13,
+      "example_site": "backend/broadband_ar_i.py:40",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.atomic_io",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 3,
+      "example_site": "backend/diagnostics_engine.py:22",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.common",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 4,
+      "example_site": "backend/diagnostics_engine.py:23",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.experiment",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 3,
+      "example_site": "backend/experiment_interface.py:13",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.forward",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 2,
+      "example_site": "backend/routers/fit.py:11",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.identifiability",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 3,
+      "example_site": "backend/diagnostics_engine.py:24",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.infer",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 8,
+      "example_site": "backend/diagnostics_engine.py:30",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.instrument",
+      "source_target_layer": "L6",
+      "target_target_layer": "L4",
+      "site_count": 14,
+      "example_site": "backend/broadband_ar_i.py:42",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.kinetics",
+      "source_target_layer": "L6",
+      "target_target_layer": "L1",
+      "site_count": 13,
+      "example_site": "backend/m2_eedf_rates.py:14",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.learn",
+      "source_target_layer": "L6",
+      "target_target_layer": "L5",
+      "site_count": 1,
+      "example_site": "backend/m1_prediction.py:28",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.platform",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 13,
+      "example_site": "backend/m1_demo_hub.py:29",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.portable",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 1,
+      "example_site": "backend/runs.py:19",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.run",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 4,
+      "example_site": "backend/runs.py:20",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.schemas",
+      "source_target_layer": "L6",
+      "target_target_layer": "L0",
+      "site_count": 10,
+      "example_site": "backend/broadband_ar_i.py:43",
+      "classification": "l6_orchestration_downward"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.simulate",
+      "source_target_layer": "L6",
+      "target_target_layer": "L6",
+      "site_count": 25,
+      "example_site": "backend/broadband_ar_i.py:44",
+      "classification": "same_layer_peer"
+    },
+    {
+      "source": "backend",
+      "target": "arspectwin.spectra",
+      "source_target_layer": "L6",
+      "target_target_layer": "L2/L3",
+      "site_count": 17,
+      "example_site": "backend/broadband_ar_i.py:65",
+      "classification": "l6_orchestration_downward"
+    }
+  ]
+}

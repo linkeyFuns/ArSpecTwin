@@ -41,11 +41,40 @@ from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
+    PopulationMode,
     VacuumPlasmaSourceInput,
     calculate_vacuum_plasma_source,
 )
+from arspectwin.simulate.capability_registry import (
+    CAPABILITY_REGISTRY,
+    UNIMPLEMENTED_CAPABILITIES,
+    DomainIntersectionResult,
+    ModelCapabilityRecord,
+    evaluate_scientific_compatibility,
+)
+from arspectwin.simulate.layer_contracts import (
+    FivePartRunIdentity,
+    SpectralDomainLedger,
+    build_five_part_identity,
+    build_spectral_domain_ledger,
+)
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
+from arspectwin.simulate.scientific_spec import (
+    SCIENTIFIC_PRESETS,
+    BoltzmannNeutralGasPopulationSpec,
+    BoltzmannUpperColumnPopulationSpec,
+    MolecularRotationalBoltzmannSpec,
+    PrescribedArN2SuperpositionSpec,
+    RadiationStructureSpec,
+    ReducedCRSteadyPopulationSpec,
+    ReducedCRTransientPopulationSpec,
+    ScientificModelSpec,
+    ScientificPresetDescriptor,
+    SpeciesCompositionSpec,
+    SpectralRepresentationSpec,
+    TransferModelSpec,
+)
 from arspectwin.simulate.virtual_observation import (
     VirtualObservationResult,
     _require_domain,
@@ -203,15 +232,22 @@ class VirtualPhysicsRequest(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
     species_mode: VirtualPhysicsMode = "ar_i"
+    scientific_spec: ScientificModelSpec | None = None
     source_min_nm: _NO_BOOL_FLOAT = Field(default=740.0, ge=190.0, lt=1150.0)
     source_max_nm: _NO_BOOL_FLOAT = Field(default=820.0, gt=190.0, le=1150.0)
     source_sampling_fwhm_nm: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.005, le=2.0)
-    # Ar parameters
-    excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.0, ge=0.1, le=10.0)
+    # Ar Boltzmann parameters (D-R1-01 / D-R1-02 / A13: explicit mode, no hidden defaults)
+    population_mode: PopulationMode = "boltzmann_upper_column"
+    excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.0, gt=0.1, le=10.0)
     gas_temperature_K: _NO_BOOL_FLOAT = Field(default=600.0, ge=250.0, le=5000.0)
+    neutral_argon_density_m3: _NO_BOOL_FLOAT = Field(default=1.0e20, gt=0.0, le=1.0e26)
     line_of_sight_m: _NO_BOOL_FLOAT = Field(default=0.10, gt=0.0, le=5.0)
     total_upper_column_density_m2: _NO_BOOL_FLOAT = Field(default=1.0e15, gt=0.0, le=1.0e24)
-    ar_ii_ion_fraction: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.0, le=0.95)
+    ar_ii_excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.8, gt=0.2, le=15.0)
+    ar_ii_ion_fraction: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.0, le=10.0)
+    ar_ii_to_ar_i_density_ratio: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, le=10.0)
+    single_ionization_fraction: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, lt=1.0)
+    ar_ii_to_ar_i_upper_column_ratio: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, le=10.0)
     # N2 SPS parameters
     n2_rotational_temperature_K: _NO_BOOL_FLOAT = Field(default=650.0, ge=150.0, le=3000.0)
     n2_upper_v0_column_density_m2: _NO_BOOL_FLOAT = Field(default=2.0e14, gt=0.0, le=1.0e21)
@@ -223,6 +259,7 @@ class VirtualPhysicsRequest(StrictModel):
     ar_n2_gaussian_sigma_nm: _NO_BOOL_FLOAT = Field(default=0.012, ge=0.002, le=0.5)
     m2_gaussian_sigma_pm: _NO_BOOL_FLOAT = Field(default=20.0, gt=0.0, le=1e5)
     m2_lorentz_hwhm_pm: _NO_BOOL_FLOAT = Field(default=0.0, ge=0.0, le=1e5)
+    save_artifacts: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def _validate_bounds(self) -> VirtualPhysicsRequest:
@@ -236,7 +273,285 @@ class VirtualPhysicsRequest(StrictModel):
             raise ValueError("ar_n2 conditions must be supplied only for ar_n2")
         if (self.species_mode == "transient_ar_i") != (self.transient is not None):
             raise ValueError("transient conditions must be supplied only for transient_ar_i")
+        explicit_abundance = [
+            name
+            for name, val in (
+                ("ar_ii_to_ar_i_density_ratio", self.ar_ii_to_ar_i_density_ratio),
+                ("single_ionization_fraction", self.single_ionization_fraction),
+                ("ar_ii_to_ar_i_upper_column_ratio", self.ar_ii_to_ar_i_upper_column_ratio),
+            )
+            if val is not None
+        ]
+        if len(explicit_abundance) > 1:
+            raise ValueError(
+                f"at most one explicit Ar II abundance field may be set: got {explicit_abundance}"
+            )
+        if self.population_mode == "boltzmann_neutral_gas":
+            if self.ar_ii_to_ar_i_upper_column_ratio is not None:
+                raise ValueError(
+                    "ar_ii_to_ar_i_upper_column_ratio requires "
+                    "population_mode='boltzmann_upper_column'"
+                )
+        else:
+            if (
+                self.ar_ii_to_ar_i_density_ratio is not None
+                or self.single_ionization_fraction is not None
+            ):
+                raise ValueError(
+                    "ar_ii_to_ar_i_density_ratio and single_ionization_fraction require "
+                    "population_mode='boltzmann_neutral_gas'"
+                )
+        if self.scientific_spec is not None:
+            if self.species_mode not in ("ar_i", "ar_i_ar_ii"):
+                raise ValueError(
+                    "explicit scientific_spec is currently supported only for "
+                    "species_mode in ('ar_i', 'ar_i_ar_ii')"
+                )
+            spec = self.scientific_spec
+            expected_species = (
+                ("Ar I", "Ar II") if self.species_mode == "ar_i_ar_ii" else ("Ar I",)
+            )
+            if spec.species_composition.species != expected_species:
+                raise ValueError(
+                    f"scientific_spec species {spec.species_composition.species!r} does not "
+                    f"match species_mode={self.species_mode!r}"
+                )
+            if spec.temporal_regime != "steady_state":
+                raise ValueError(
+                    "Ar Boltzmann virtual lab requires temporal_regime='steady_state'"
+                )
+            if not isinstance(
+                spec.population_model,
+                (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
+            ):
+                raise ValueError(
+                    f"unsupported Ar Boltzmann population model: {spec.population_model.kind!r}"
+                )
+            if spec.spectral_representation.wavelength_medium is not WavelengthMedium.VACUUM:
+                raise ValueError(
+                    "virtual lab Ar Boltzmann source requires wavelength_medium='vacuum'"
+                )
+            if spec.transfer_model.mode != "optically_thin":
+                raise ValueError(
+                    "virtual lab Ar Boltzmann source currently supports only "
+                    "transfer_model.mode='optically_thin'"
+                )
+            rad = spec.radiation_structure
+            if rad.broadening_mode != "doppler_gas_temperature":
+                raise ValueError(
+                    "virtual lab Ar Boltzmann source requires "
+                    "broadening_mode='doppler_gas_temperature'"
+                )
+            if rad.include_continuum:
+                raise ValueError(
+                    "virtual lab Ar Boltzmann source does not support include_continuum=True"
+                )
+            if rad.lorentz_hwhm_m != 0.0 or rad.gaussian_sigma_m is not None:
+                raise ValueError(
+                    "virtual lab Ar Boltzmann source does not accept manual "
+                    "gaussian_sigma_m or non-zero lorentz_hwhm_m"
+                )
         return self
+
+    def resolve_scientific_spec(self) -> ScientificModelSpec:
+        """Map preset request or explicit scientific_spec to authoritative ADR-0029 spec."""
+        if self.scientific_spec is not None:
+            return self.scientific_spec
+        rep = SpectralRepresentationSpec(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source_min_nm=self.source_min_nm,
+            source_max_nm=self.source_max_nm,
+            source_sampling_fwhm_nm=self.source_sampling_fwhm_nm,
+        )
+        if self.species_mode in ("ar_i", "ar_i_ar_ii"):
+            include_ar_ii = self.species_mode == "ar_i_ar_ii"
+            comp = SpeciesCompositionSpec(
+                species=("Ar I", "Ar II") if include_ar_ii else ("Ar I",),
+                coupling_regime=(
+                    "independent_superposition" if include_ar_ii else "single_species"
+                ),
+            )
+            pop: BoltzmannUpperColumnPopulationSpec | BoltzmannNeutralGasPopulationSpec
+            if self.population_mode == "boltzmann_neutral_gas":
+                if include_ar_ii:
+                    if self.single_ionization_fraction is not None:
+                        pop = BoltzmannNeutralGasPopulationSpec(
+                            excitation_temperature_eV=self.excitation_temperature_eV,
+                            neutral_argon_density_m3=self.neutral_argon_density_m3,
+                            line_of_sight_m=self.line_of_sight_m,
+                            single_ionization_fraction=self.single_ionization_fraction,
+                            ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                        )
+                    else:
+                        ratio = (
+                            self.ar_ii_to_ar_i_density_ratio
+                            if self.ar_ii_to_ar_i_density_ratio is not None
+                            else self.ar_ii_ion_fraction
+                        )
+                        pop = BoltzmannNeutralGasPopulationSpec(
+                            excitation_temperature_eV=self.excitation_temperature_eV,
+                            neutral_argon_density_m3=self.neutral_argon_density_m3,
+                            line_of_sight_m=self.line_of_sight_m,
+                            ar_ii_to_ar_i_density_ratio=ratio,
+                            ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                        )
+                else:
+                    pop = BoltzmannNeutralGasPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        neutral_argon_density_m3=self.neutral_argon_density_m3,
+                        line_of_sight_m=self.line_of_sight_m,
+                    )
+            else:
+                if include_ar_ii:
+                    uc_ratio = (
+                        self.ar_ii_to_ar_i_upper_column_ratio
+                        if self.ar_ii_to_ar_i_upper_column_ratio is not None
+                        else self.ar_ii_ion_fraction
+                    )
+                    pop = BoltzmannUpperColumnPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        total_upper_column_density_m2=self.total_upper_column_density_m2,
+                        ar_ii_to_ar_i_upper_column_ratio=uc_ratio,
+                        ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                    )
+                else:
+                    pop = BoltzmannUpperColumnPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        total_upper_column_density_m2=self.total_upper_column_density_m2,
+                    )
+            return ScientificModelSpec(
+                preset_id=self.species_mode,
+                temporal_regime="steady_state",
+                species_composition=comp,
+                population_model=pop,
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="doppler_gas_temperature",
+                    gas_temperature_K=self.gas_temperature_K,
+                    photon_energy_convention="level_energy_difference",
+                ),
+                transfer_model=TransferModelSpec(mode="optically_thin"),
+                spectral_representation=rep,
+            )
+        if self.species_mode in ("n2_sps", "n2_triplet"):
+            return ScientificModelSpec(
+                preset_id=self.species_mode,
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("N2",)),
+                population_model=MolecularRotationalBoltzmannSpec(
+                    rotational_temperature_K=self.n2_rotational_temperature_K,
+                    upper_v0_column_density_m2=self.n2_upper_v0_column_density_m2,
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.n2_gaussian_sigma_nm * _NM,
+                    molecular_coupling=(
+                        "exact_3pi_triplet_reference"
+                        if self.species_mode == "n2_triplet"
+                        else "hund_case_b_spin_summed"
+                    ),
+                    photon_energy_convention="level_energy_difference",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "ar_n2":
+            assert self.ar_n2 is not None
+            return ScientificModelSpec(
+                preset_id="ar_n2",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(
+                    species=("Ar I", "N2"), coupling_regime="independent_superposition"
+                ),
+                population_model=PrescribedArN2SuperpositionSpec(
+                    line_of_sight_m=self.line_of_sight_m,
+                    ar_blend_upper_density_m3=self.ar_n2.ar_blend_population_m3,
+                    ar_isolated_upper_density_m3=self.ar_n2.ar_isolated_population_m3,
+                    ar_gaussian_sigma_m=self.ar_n2_gaussian_sigma_nm * _NM,
+                    n2_rotational_temperature_K=self.ar_n2.n2_rotational_temperature_K,
+                    n2_upper_v0_column_density_m2=self.ar_n2.n2_upper_v0_column_density_m2,
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.n2_gaussian_sigma_nm * _NM,
+                    molecular_coupling=(
+                        "exact_3pi_triplet_reference"
+                        if self.ar_n2.n2_use_triplet_reference
+                        else "hund_case_b_spin_summed"
+                    ),
+                    photon_energy_convention="level_energy_difference",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "m2_cr":
+            assert self.maxwellian is not None
+            return ScientificModelSpec(
+                preset_id="m2_cr",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=ReducedCRSteadyPopulationSpec(
+                    eedf_model="maxwellian",
+                    line_of_sight_m=self.line_of_sight_m,
+                    electron_density_m3=self.maxwellian.electron_density_m3,
+                    neutral_argon_density_m3=self.maxwellian.neutral_argon_density_m3,
+                    electron_temperature_eV=self.maxwellian.electron_temperature_eV,
+                    beta_1s4=self.maxwellian.beta_1s4,
+                    beta_1s2=self.maxwellian.beta_1s2,
+                    onset_policy=self.maxwellian.onset_policy,
+                    review_status="simulation_assumption_only",
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                    lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                    photon_energy_convention="hc_over_tabulated_wavelength",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "m2_eedf":
+            assert self.eedf is not None
+            return ScientificModelSpec(
+                preset_id="m2_eedf",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=ReducedCRSteadyPopulationSpec(
+                    eedf_model="tabulated_eedf",
+                    line_of_sight_m=self.line_of_sight_m,
+                    electron_density_m3=self.eedf.electron_density_m3,
+                    neutral_argon_density_m3=self.eedf.neutral_argon_density_m3,
+                    beta_1s4=self.eedf.beta_1s4,
+                    beta_1s2=self.eedf.beta_1s2,
+                    energy_gap_convention=self.eedf.energy_gap_convention,
+                    review_status="unreviewed",
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                    lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                    photon_energy_convention="hc_over_tabulated_wavelength",
+                ),
+                spectral_representation=rep,
+            )
+        assert self.transient is not None
+        drive = self.transient.drive
+        return ScientificModelSpec(
+            preset_id="transient_ar_i",
+            temporal_regime="transient",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=ReducedCRTransientPopulationSpec(
+                time_s=drive.time_s,
+                electron_temperature_eV=drive.electron_temperature_eV,
+                electron_density_m3=drive.electron_density_m3,
+                neutral_argon_density_m3=drive.neutral_argon_density_m3,
+                line_of_sight_m=drive.line_of_sight_m,
+                method=self.transient.method,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                photon_energy_convention="hc_over_tabulated_wavelength",
+            ),
+            spectral_representation=rep,
+        )
 
 
 class VirtualSpectrumCurves(StrictModel):
@@ -296,6 +611,12 @@ class VirtualSynthesizeResponse(StrictModel):
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
+    photon_energy_convention: str | None = None
+    five_part_identity: FivePartRunIdentity | None = None
+    domain_ledger: SpectralDomainLedger | None = None
+    resolved_scientific_spec: dict[str, Any] | None = None
+    run_id: str | None = None
+    artifacts: dict[str, str] = Field(default_factory=dict)
     spectrum: VirtualSpectrumCurves
 
 
@@ -363,6 +684,10 @@ class VirtualObserveResponse(StrictModel):
     sampled_observation: list[float] | None
     run_id: str | None = None
     artifacts: dict[str, str] = Field(default_factory=dict)
+    photon_energy_convention: str | None = None
+    five_part_identity: FivePartRunIdentity | None = None
+    domain_ledger: SpectralDomainLedger | None = None
+    resolved_scientific_spec: dict[str, Any] | None = None
 
 
 class SavedInstrumentConfigSummary(StrictModel):
@@ -383,6 +708,7 @@ class VirtualLabPresetsResponse(StrictModel):
     hardware_profile_available: bool
     builtin_presets: tuple[VirtualInstrumentConfig, ...]
     saved_configs: tuple[SavedInstrumentConfigSummary, ...]
+    scientific_presets: tuple[ScientificPresetDescriptor, ...] = SCIENTIFIC_PRESETS
 
 
 class SaveInstrumentConfigRequest(StrictModel):
@@ -397,6 +723,35 @@ class SaveInstrumentConfigResponse(StrictModel):
     config_sha256: str
     relative_path: str
     config: VirtualInstrumentConfig
+
+
+class VirtualCapabilitiesResponse(StrictModel):
+    """Authoritative backend scientific capability registry & unimplemented boundary list (R2)."""
+
+    capabilities: tuple[ModelCapabilityRecord, ...] = CAPABILITY_REGISTRY
+    unimplemented_do_not_claim: tuple[str, ...] = UNIMPLEMENTED_CAPABILITIES
+
+
+class VirtualCompatibilityCheckRequest(StrictModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    physics: VirtualPhysicsRequest
+    instrument_enabled: bool = False
+    instrument: VirtualInstrumentConfig | None = None
+
+
+class VirtualReplayVerificationResponse(StrictModel):
+    """Deterministic cold-cache replay verification result for saved R5 artifacts."""
+
+    run_id: str
+    run_mode: Literal["pure_physical_source", "virtual_observation"]
+    replay_matched: bool
+    archived_spectrum_sha256: str
+    replayed_spectrum_sha256: str
+    archived_observation_sha256: str | None = None
+    replayed_observation_sha256: str | None = None
+    five_part_identity_matched: bool
+    replayed_physics_cache_id: str
 
 
 def _preview_indices(size: int, *arrays: NDArray[np.float64]) -> NDArray[np.intp]:
@@ -423,10 +778,25 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
 
 def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
     request = entry.request
-    fields = request.model_dump(mode="json", include=_PHYSICAL_FIELDS[entry.species_mode])
-    numerical = request.model_dump(mode="json", include={
-        "source_min_nm", "source_max_nm", "source_sampling_fwhm_nm",
-    })
+    if entry.species_mode in ("ar_i", "ar_i_ar_ii"):
+        spec = request.resolve_scientific_spec()
+        fields: dict[str, Any] = spec.active_physical_state_payload()
+        # In boltzmann_upper_column, line selection window defines the normalized upper-level set.
+        if isinstance(spec.population_model, BoltzmannUpperColumnPopulationSpec):
+            fields["normalization_line_window_nm"] = [
+                spec.spectral_representation.source_min_nm,
+                spec.spectral_representation.source_max_nm,
+            ]
+        numerical: dict[str, Any] = {
+            "source_min_nm": spec.spectral_representation.source_min_nm,
+            "source_max_nm": spec.spectral_representation.source_max_nm,
+            "source_sampling_fwhm_nm": spec.spectral_representation.source_sampling_fwhm_nm,
+        }
+    else:
+        fields = request.model_dump(mode="json", include=_PHYSICAL_FIELDS[entry.species_mode])
+        numerical = request.model_dump(mode="json", include={
+            "source_min_nm", "source_max_nm", "source_sampling_fwhm_nm",
+        })
     if request.eedf is not None:
         fields["eedf"].pop("description")
     if entry.transient_preview is not None:
@@ -437,6 +807,32 @@ def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
         source_sha256=entry.source_sha256_by_role or {}, numerical_settings=numerical,
         spectra={"intrinsic": entry.intrinsic, "emergent": entry.emergent,
                  **(entry.species_spectra or {})},
+    )
+
+
+def _five_part_for_entry(
+    entry: _CachedPhysicsEntry,
+    *,
+    code_sha256: str,
+    observation_sha256: str | None,
+) -> FivePartRunIdentity:
+    spec = entry.request.resolve_scientific_spec()
+    extra_kinetics: dict[str, Any] | None = None
+    if entry.request.eedf is not None:
+        eedf_payload = entry.request.eedf.model_dump(mode="json")
+        eedf_payload.pop("description", None)
+        extra_kinetics = {"eedf_distribution": eedf_payload}
+    return build_five_part_identity(
+        spec,
+        source_sha256_by_role=entry.source_sha256_by_role or {},
+        code_sha256=code_sha256,
+        trajectory_sha256=(
+            entry.transient_preview.trajectory_sha256
+            if entry.transient_preview is not None
+            else None
+        ),
+        observation_sha256=observation_sha256,
+        extra_kinetics_payload=extra_kinetics,
     )
 
 
@@ -593,7 +989,22 @@ class VirtualLabService:
             saved_configs=tuple(saved),
         )
 
+    def capabilities(self) -> VirtualCapabilitiesResponse:
+        """Return authoritative backend scientific capability registry (G-R2)."""
+        return VirtualCapabilitiesResponse()
+
+    def check_compatibility(
+        self, req: VirtualCompatibilityCheckRequest
+    ) -> DomainIntersectionResult:
+        """Pre-flight multi-stage domain intersection and compatibility check (G-R2)."""
+        spec = req.physics.resolve_scientific_spec()
+        instrument = req.instrument if req.instrument_enabled else None
+        return evaluate_scientific_compatibility(spec, instrument)
+
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
+        compat = evaluate_scientific_compatibility(req.resolve_scientific_spec(), None)
+        if not compat.compatible:
+            raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
         if req.species_mode == "ar_n2":
             assert req.ar_n2 is not None
             mixed = self._molecular.synthesize_ar_n2_source(
@@ -698,11 +1109,13 @@ class VirtualLabService:
             )
 
         # Ar I or Ar I + Ar II vacuum Boltzmann source
+        spec = req.resolve_scientific_spec()
+        include_ar_ii = "Ar II" in spec.species_composition.species
         try:
             neutral = load_nist_line_source(self._manifest_path("Ar I"), self.source_root, "Ar I")
             ion = (
                 load_nist_line_source(self._manifest_path("Ar II"), self.source_root, "Ar II")
-                if req.species_mode == "ar_i_ar_ii"
+                if include_ar_ii
                 else None
             )
         except (FileNotFoundError, ValueError, OSError) as err:
@@ -712,33 +1125,73 @@ class VirtualLabService:
         if neutral.snapshot is None or (ion is not None and ion.snapshot is None):
             raise SimulatorUnavailableError("Ar 原子线表缺少可计算跃迁")
 
-        params = BroadbandForwardParameters(
-            wavelength_min_nm=req.source_min_nm,
-            wavelength_max_nm=req.source_max_nm,
-            excitation_temperature_eV=req.excitation_temperature_eV,
-            gas_temperature_K=req.gas_temperature_K,
-            line_of_sight_m=req.line_of_sight_m,
-            total_upper_column_density_m2=req.total_upper_column_density_m2,
-            include_ar_ii=req.species_mode == "ar_i_ar_ii",
-            ar_ii_ion_fraction=req.ar_ii_ion_fraction,
-            photon_energy_convention="level_energy_difference",
-            include_detector_noise=False,
-        )
-        src_in = VacuumPlasmaSourceInput(
-            parameters=params,
-            neutral_snapshot=neutral.snapshot,
-            ion_snapshot=ion.snapshot if ion is not None else None,
-            source_bounds_m=(req.source_min_nm * _NM, req.source_max_nm * _NM),
-            sampling_fwhm_m=req.source_sampling_fwhm_nm * _NM,
+        pop_spec = spec.population_model
+        src_lo_nm = spec.spectral_representation.source_min_nm
+        src_hi_nm = spec.spectral_representation.source_max_nm
+        sampling_nm = spec.spectral_representation.source_sampling_fwhm_nm
+        gas_temp_k = (
+            spec.radiation_structure.gas_temperature_K
+            if spec.radiation_structure.gas_temperature_K is not None
+            else req.gas_temperature_K
         )
         try:
+            if isinstance(pop_spec, BoltzmannNeutralGasPopulationSpec):
+                params = BroadbandForwardParameters(
+                    population_mode="boltzmann_neutral_gas",
+                    wavelength_min_nm=src_lo_nm,
+                    wavelength_max_nm=src_hi_nm,
+                    excitation_temperature_eV=pop_spec.excitation_temperature_eV,
+                    gas_temperature_K=gas_temp_k,
+                    neutral_argon_density_m3=pop_spec.neutral_argon_density_m3,
+                    line_of_sight_m=pop_spec.line_of_sight_m,
+                    include_ar_ii="Ar II" in spec.species_composition.species,
+                    ar_ii_to_ar_i_density_ratio=pop_spec.ar_ii_to_ar_i_density_ratio,
+                    single_ionization_fraction=pop_spec.single_ionization_fraction,
+                    ar_ii_excitation_temperature_eV=(
+                        pop_spec.ar_ii_excitation_temperature_eV
+                        if pop_spec.ar_ii_excitation_temperature_eV is not None
+                        else req.ar_ii_excitation_temperature_eV
+                    ),
+                    photon_energy_convention=spec.radiation_structure.photon_energy_convention,
+                    include_detector_noise=False,
+                )
+            elif isinstance(pop_spec, BoltzmannUpperColumnPopulationSpec):
+                params = BroadbandForwardParameters(
+                    population_mode="boltzmann_upper_column",
+                    wavelength_min_nm=src_lo_nm,
+                    wavelength_max_nm=src_hi_nm,
+                    excitation_temperature_eV=pop_spec.excitation_temperature_eV,
+                    gas_temperature_K=gas_temp_k,
+                    total_upper_column_density_m2=pop_spec.total_upper_column_density_m2,
+                    include_ar_ii="Ar II" in spec.species_composition.species,
+                    ar_ii_to_ar_i_upper_column_ratio=pop_spec.ar_ii_to_ar_i_upper_column_ratio,
+                    ar_ii_excitation_temperature_eV=(
+                        pop_spec.ar_ii_excitation_temperature_eV
+                        if pop_spec.ar_ii_excitation_temperature_eV is not None
+                        else req.ar_ii_excitation_temperature_eV
+                    ),
+                    photon_energy_convention=spec.radiation_structure.photon_energy_convention,
+                    include_detector_noise=False,
+                )
+            else:
+                raise ValueError(
+                    f"unsupported Ar Boltzmann population model: {pop_spec.kind!r}"
+                )
+            src_in = VacuumPlasmaSourceInput(
+                parameters=params,
+                neutral_snapshot=neutral.snapshot,
+                ion_snapshot=ion.snapshot if ion is not None else None,
+                source_bounds_m=(src_lo_nm * _NM, src_hi_nm * _NM),
+                sampling_fwhm_m=sampling_nm * _NM,
+            )
             src_res = calculate_vacuum_plasma_source(src_in)
         except ValueError as err:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
+        pec = PhotonEnergyConvention(spec.radiation_structure.photon_energy_convention)
         grid_decl = SpectralGridDeclaration(
             wavelength_medium=WavelengthMedium.VACUUM,
-            photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+            photon_energy_convention=pec,
             spectral_density_unit=SpectralDensityUnit.PER_METRE,
         )
         intr = spectrum_v2(
@@ -746,7 +1199,7 @@ class VirtualLabService:
                 wavelength_m=src_res.source_wavelength_m,
                 spectral_density_W_m2_sr_m=src_res.radiance.thin_density_W_m2_sr_m,
                 wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+                photon_energy_convention=pec,
             ),
             grid=grid_decl,
         )
@@ -755,14 +1208,16 @@ class VirtualLabService:
                 wavelength_m=src_res.source_wavelength_m,
                 spectral_density_W_m2_sr_m=src_res.radiance.emergent_density_W_m2_sr_m,
                 wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+                photon_energy_convention=pec,
             ),
             grid=grid_decl,
         )
         spec_sha = _sha256_spectrum(emer)
         counts = {"Ar I": src_res.lines.neutral_count}
-        if req.species_mode == "ar_i_ar_ii":
-            counts["Ar II"] = src_res.lines.ion_count
+        if include_ar_ii:
+            counts["Ar II"] = (
+                src_res.lines.ion_count if src_res.radiance.ion_line_total_W_m2_sr > 0.0 else 0
+            )
         sources = {
             f"{species}:{role}": digest
             for species, data in (("Ar I", neutral), ("Ar II", ion)) if data is not None
@@ -881,21 +1336,188 @@ class VirtualLabService:
     def synthesize(self, req: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
         entry = self._synthesize_entry(req)
         self._put_cache(entry)
+        ident = _entry_identity(entry)
+        spec = entry.request.resolve_scientific_spec()
+        five_part = _five_part_for_entry(
+            entry, code_sha256=ident.code_sha256, observation_sha256=None
+        )
+        ledger = build_spectral_domain_ledger(
+            spec,
+            physical_integration_nm=(
+                float(entry.emergent.wavelength_m[0]) / _NM,
+                float(entry.emergent.wavelength_m[-1]) / _NM,
+            ),
+        )
+        run_id: str | None = None
+        artifacts: dict[str, str] = {}
+        if req.save_artifacts:
+            spectra = {
+                "intrinsic": entry.intrinsic,
+                "emergent": entry.emergent,
+                **(entry.species_spectra or {}),
+            }
+            transient_spectra = None
+            source_preview = entry.transient_preview
+            if source_preview is not None and (transient := entry.transient_source) is not None:
+                try:
+                    transient_spectra = transient_spectral_arrays(
+                        transient.solution,
+                        transient.atomic,
+                        entry.emergent,
+                        snapshot_s=source_preview.spectrum_time_s,
+                        gaussian_sigma_m=entry.request.m2_gaussian_sigma_pm * 1e-12,
+                        lorentz_hwhm_m=entry.request.m2_lorentz_hwhm_pm * 1e-12,
+                    )
+                except ValueError as error:
+                    raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
+            submitted_payload: dict[str, object] = {
+                "run_mode": "pure_physical_source",
+                "physics": {
+                    **entry.request.model_dump(mode="json"),
+                    "save_artifacts": False,
+                },
+            }
+            scope = {
+                "scientific_scope": entry.scientific_scope,
+                "missing_physics": entry.missing_physics,
+                "review_status": entry.review_status,
+                "coupling_regime": entry.coupling_regime,
+                "n2_coupling_model": entry.n2_coupling_model,
+                "simulation_assumption_only": True,
+                "experimental_validation": False,
+            }
+            identities = {
+                **ident.model_dump(mode="json"),
+                "five_part_identity": five_part.model_dump(mode="json"),
+                "domain_ledger": ledger.model_dump(mode="json"),
+                "photon_energy_convention": entry.emergent.grid.photon_energy_convention.value,
+                "spectrum_sha256": entry.spectrum_sha256,
+            }
+            run_id, artifacts = self._artifacts.write(
+                submitted=submitted_payload,
+                result={
+                    "run_mode": "pure_physical_source",
+                    "species_mode": entry.species_mode,
+                    "resolved_scientific_spec": spec.model_dump(mode="json"),
+                    "identities": identities,
+                    "scope": scope,
+                    "sources": entry.source_sha256_by_role or {},
+                    "line_counts": entry.line_counts,
+                    "spectra": {name: spectrum_record(s) for name, s in spectra.items()},
+                    "transient_source": (
+                        None
+                        if source_preview is None
+                        else source_preview.model_dump(mode="json")
+                    ),
+                },
+                manifest={
+                    "run_mode": "pure_physical_source",
+                    "species_mode": entry.species_mode,
+                    "identities": identities,
+                    "sources": entry.source_sha256_by_role or {},
+                    "scope": scope,
+                },
+                transient_spectra=transient_spectra,
+            )
         return VirtualSynthesizeResponse(
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
             spectrum_sha256=entry.spectrum_sha256,
-            source_identity=_entry_identity(entry),
+            source_identity=ident,
             line_counts=entry.line_counts,
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
             coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
+            photon_energy_convention=entry.emergent.grid.photon_energy_convention.value,
+            five_part_identity=five_part,
+            domain_ledger=ledger,
+            resolved_scientific_spec=spec.model_dump(mode="json"),
+            run_id=run_id,
+            artifacts=artifacts,
             spectrum=_spectrum_curves(
                 entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
                 entry.emergent.spectral_density, species=entry.species_spectra,
             ),
+        )
+
+    def replay_run(self, run_id: str) -> VirtualReplayVerificationResponse:
+        """Cold-cache deterministic replay and integrity check for saved R5 runs."""
+        request_path = self._artifacts.artifact(run_id, "request.json")
+        manifest_path = self._artifacts.artifact(run_id, "manifest.json")
+        submitted = json.loads(request_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        # Verify every archived artifact registered in manifest (including result.json
+        # and transient-spectra.npz when present) so any tampering fails closed with 409.
+        verified_names = {"result.json"}
+        for item in manifest.get("artifacts", []):
+            if isinstance(item, dict) and isinstance(item.get("path"), str):
+                verified_names.add(item["path"])
+        for artifact_name in sorted(verified_names):
+            if artifact_name in ("manifest.json", "receipt.json"):
+                continue
+            self._artifacts.artifact(run_id, artifact_name)
+        identities = manifest.get("identities", {})
+        archived_spec_sha = str(identities.get("spectrum_sha256", ""))
+        archived_five_part = identities.get("five_part_identity")
+        if submitted.get("run_mode") == "pure_physical_source":
+            try:
+                physics_obj = submitted["physics"]
+                if not isinstance(physics_obj, dict):
+                    raise ValueError("archived physics request must be a JSON object")
+                req = VirtualPhysicsRequest.model_validate(
+                    {**physics_obj, "save_artifacts": False}
+                )
+            except (ValueError, KeyError, TypeError) as err:
+                raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
+            replayed = self.synthesize(req)
+            five_ok = (
+                archived_five_part is None
+                or (
+                    replayed.five_part_identity is not None
+                    and replayed.five_part_identity.model_dump(mode="json") == archived_five_part
+                )
+            )
+            matched = replayed.spectrum_sha256 == archived_spec_sha and five_ok
+            return VirtualReplayVerificationResponse(
+                run_id=run_id,
+                run_mode="pure_physical_source",
+                replay_matched=matched,
+                archived_spectrum_sha256=archived_spec_sha,
+                replayed_spectrum_sha256=replayed.spectrum_sha256,
+                five_part_identity_matched=five_ok,
+                replayed_physics_cache_id=replayed.physics_cache_id,
+            )
+
+        try:
+            obs_req = VirtualObserveRequest.model_validate({**submitted, "save_artifacts": False})
+        except (ValueError, TypeError) as err:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
+        replayed_obs = self.observe(obs_req)
+        archived_obs_sha = str(identities.get("observation_sha256", ""))
+        five_ok = (
+            archived_five_part is None
+            or (
+                replayed_obs.five_part_identity is not None
+                and replayed_obs.five_part_identity.model_dump(mode="json") == archived_five_part
+            )
+        )
+        matched = (
+            replayed_obs.spectrum_sha256 == archived_spec_sha
+            and replayed_obs.observation_sha256 == archived_obs_sha
+            and five_ok
+        )
+        return VirtualReplayVerificationResponse(
+            run_id=run_id,
+            run_mode="virtual_observation",
+            replay_matched=matched,
+            archived_spectrum_sha256=archived_spec_sha,
+            replayed_spectrum_sha256=replayed_obs.spectrum_sha256,
+            archived_observation_sha256=archived_obs_sha,
+            replayed_observation_sha256=replayed_obs.observation_sha256,
+            five_part_identity_matched=five_ok,
+            replayed_physics_cache_id=replayed_obs.physics_cache_id,
         )
 
     def observe(self, req: VirtualObserveRequest) -> VirtualObserveResponse:
@@ -903,8 +1525,11 @@ class VirtualLabService:
         kinetics_recomputed = False
         if req.physics_cache_id is not None:
             entry = self._get_cache(req.physics_cache_id)
-            if entry is not None and req.physics is not None and entry.request != req.physics:
-                raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
+            if entry is not None and req.physics is not None:
+                cached_cmp = entry.request.model_copy(update={"save_artifacts": False})
+                req_cmp = req.physics.model_copy(update={"save_artifacts": False})
+                if cached_cmp != req_cmp:
+                    raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
             if entry is None and (req.require_cached or req.physics is None):
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 physics 参数"
@@ -934,6 +1559,11 @@ class VirtualLabService:
         else:
             cfg = req.instrument
             enabled = cfg.kind != "ideal_spectrum"
+
+        if enabled:
+            compat = evaluate_scientific_compatibility(entry.request.resolve_scientific_spec(), cfg)
+            if not compat.compatible:
+                raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
 
         try:
             if entry.transient_source is not None and enabled:
@@ -1013,6 +1643,30 @@ class VirtualLabService:
             identity, config_sha256=cfg.config_sha256, seed=req.random_seed,
             observation=obs, arrays=full_observation_arrays,
         )
+        spec = entry.request.resolve_scientific_spec()
+        five_part = _five_part_for_entry(
+            entry,
+            code_sha256=identity.code_sha256,
+            observation_sha256=bound_observation if enabled else None,
+        )
+        phys_bounds_nm = (
+            (
+                float(obs.physical_integration_bounds_m[0]) / _NM,
+                float(obs.physical_integration_bounds_m[1]) / _NM,
+            )
+            if obs.physical_integration_bounds_m is not None
+            else (float(wl_src[0]) / _NM, float(wl_src[-1]) / _NM)
+        )
+        ledger = build_spectral_domain_ledger(
+            spec,
+            physical_integration_nm=phys_bounds_nm,
+            instrument=cfg if enabled else None,
+            detector_axis_nm=(
+                (float(obs.observation_axis_m[0]) / _NM, float(obs.observation_axis_m[-1]) / _NM)
+                if enabled and obs.observation_axis_m.size > 0
+                else None
+            ),
+        )
         response = VirtualObserveResponse(
             physics_cache_id=entry.cache_id,
             kinetics_recomputed=kinetics_recomputed,
@@ -1049,6 +1703,10 @@ class VirtualLabService:
             sampled_observation_unit=sampled_unit,
             expected_observation=obs_exp.tolist(),
             sampled_observation=(None if obs_smp is None else obs_smp.tolist()),
+            photon_energy_convention=entry.emergent.grid.photon_energy_convention.value,
+            five_part_identity=five_part,
+            domain_ledger=ledger,
+            resolved_scientific_spec=spec.model_dump(mode="json"),
         )
         if not req.save_artifacts:
             return response
@@ -1075,7 +1733,11 @@ class VirtualLabService:
             "simulation_assumption_only": True, "experimental_validation": False,
         }
         identities = {
-            **identity.model_dump(mode="json"), "observation_sha256": bound_observation,
+            **identity.model_dump(mode="json"),
+            "five_part_identity": five_part.model_dump(mode="json"),
+            "domain_ledger": ledger.model_dump(mode="json"),
+            "photon_energy_convention": entry.emergent.grid.photon_energy_convention.value,
+            "observation_sha256": bound_observation,
             "instrument_config_sha256": cfg.config_sha256, "spectrum_sha256": entry.spectrum_sha256,
         }
         run_id, artifacts = self._artifacts.write(
