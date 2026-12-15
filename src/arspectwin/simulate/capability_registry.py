@@ -19,7 +19,10 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 
-from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
+from arspectwin.instrument.virtual_twin import (
+    VirtualInstrumentConfig,
+    assess_instrument_capabilities,
+)
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.scientific_spec import (
     ScientificModelSpec,
@@ -397,6 +400,26 @@ def evaluate_scientific_compatibility(
         else:
             if instrument.valid_wavelength_nm is not None:
                 stage_domains["instrument_valid_wavelength_nm"] = instrument.valid_wavelength_nm
+            if instrument.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
+                capability = assess_instrument_capabilities(instrument)
+                for name, parameter in instrument.active_tracked_parameters(capability):
+                    if parameter.valid_wavelength_nm is not None:
+                        stage_domains[f"{name}.valid_wavelength_nm"] = parameter.valid_wavelength_nm
+                for name, curve in (
+                    ("quantum_efficiency", instrument.quantum_efficiency),
+                    ("relative_response", instrument.relative_response),
+                ):
+                    if curve is not None and capability.parameter_roles[name] == "operator":
+                        stage_domains[f"{name}.wavelength_nm"] = (
+                            curve.wavelength_nm[0], curve.wavelength_nm[-1]
+                        )
+                if instrument.kind == "pmt_mcs_time_resolved" and (
+                    not capability.can_output_synthetic_counts
+                ):
+                    reasons.append(
+                        "pmt_mcs_time_resolved 缺少计数参数 "
+                        f"{capability.missing_for_absolute_counts}"
+                    )
             for name, (lo, hi) in stage_domains.items():
                 rounding_nm = 32 * ulp(1.0) * max(map(abs, (lo, hi, *inst_band)))
                 if inst_band[0] < lo - rounding_nm or inst_band[1] > hi + rounding_nm:

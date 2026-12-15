@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import nextafter
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,7 @@ from arspectwin.simulate.capability_registry import resolve_capability_record
 from arspectwin.simulate.scientific_spec import ScientificModelSpec
 from backend.main import app
 from backend.virtual_lab import VirtualLabService, VirtualPhysicsRequest, _entry_identity
-from scripts.audit_package_imports import unregistered_cycles
+from scripts.audit_package_imports import cyclic_import_edges
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "/api/scene-lab/virtual"
@@ -29,6 +30,7 @@ URL = "/api/scene-lab/virtual"
         ("density_ratio", 0.0, 0.0), ("density_ratio", 1e-12, 1e-12 / (1 + 1e-12)),
         ("density_ratio", 0.5, 1 / 3), ("density_ratio", 1.0, 0.5),
         ("density_ratio", 10.0, 10 / 11), ("ionization_fraction", 0.99, 99.0),
+        ("ionization_fraction", nextafter(1.0, 0.0), float(2**53 - 1)),
     ],
 )
 def test_abundance_conversion_round_trip(kind: str, value: float, expected: float) -> None:
@@ -51,6 +53,14 @@ def test_abundance_conversion_rejects_invalid_fraction(value: object) -> None:
         f"{URL}/convert-ar-ii-abundance", json={"kind": "ionization_fraction", "value": value},
     )
     assert response.status_code == 422
+
+
+def test_abundance_conversion_rejects_ratio_that_rounds_to_full_ionization() -> None:
+    response = TestClient(app).post(
+        f"{URL}/convert-ar-ii-abundance", json={"kind": "density_ratio", "value": 1e16},
+    )
+    assert response.status_code == 422
+    assert "too large to represent" in response.text
 
 
 def test_observe_rejects_partially_outside_n2_valid_domain(tmp_path: Path, monkeypatch) -> None:
@@ -109,6 +119,12 @@ def test_pmt_preflight_covers_half_band_and_offset() -> None:
     assert exact_edge.json()["compatible"] is True
     assert exact_edge.json()["effective_wavelength_domain_nm"][0] == 744.0
 
+    instrument["ilsf_fwhm_nm"]["valid_wavelength_nm"] = [744.25, 754.0]
+    narrowed = client.post(f"{URL}/check-compatibility", json=request)
+    assert narrowed.status_code == 200, narrowed.text
+    assert narrowed.json()["compatible"] is False
+    assert "ilsf_fwhm_nm.valid_wavelength_nm" in narrowed.text
+
 
 @pytest.mark.parametrize(
     ("mode", "false_preset"),
@@ -161,11 +177,12 @@ def test_doppler_temperature_drives_identity_and_spectrum(tmp_path: Path) -> Non
 
 
 def test_scc_guard_rejects_replacement_and_expansion_but_accepts_shrinkage() -> None:
-    historical = (("a", "b", "c"),)
-    assert unregistered_cycles({"a": {"b"}, "b": {"a"}, "c": set()}, historical) == []
-    assert unregistered_cycles(
-        {"a": {"b"}, "b": {"c"}, "c": {"d"}, "d": {"a"}}, historical,
-    ) == [["a", "b", "c", "d"]]
-    assert unregistered_cycles(
-        {"a": set(), "b": set(), "c": set(), "d": {"e"}, "e": {"d"}}, historical,
-    ) == [["d", "e"]]
+    allowed = cyclic_import_edges({"a": {"b"}, "b": {"a", "c"}, "c": {"b"}})
+    assert not cyclic_import_edges({"a": {"b"}, "b": {"a"}, "c": set()}) - allowed
+    assert cyclic_import_edges(
+        {"a": {"b"}, "b": {"c"}, "c": {"d"}, "d": {"a"}},
+    ) - allowed == {("c", "d"), ("d", "a")}
+    assert cyclic_import_edges({"d": {"e"}, "e": {"d"}}) - allowed == {("d", "e"), ("e", "d")}
+    assert cyclic_import_edges({"a": {"c"}, "b": set(), "c": {"a"}}) - allowed == {
+        ("a", "c"), ("c", "a"),
+    }

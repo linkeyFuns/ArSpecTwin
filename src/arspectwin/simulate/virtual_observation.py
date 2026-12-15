@@ -108,9 +108,7 @@ def _validate_observation_domains(
     """Bind the declared domains to shifted wavelength and elapsed acquisition time."""
     band = config.observation_band_nm()
     _require_domain("instrument valid_wavelength_nm", config.valid_wavelength_nm, band)
-    for name, parameter in config.iter_tracked_parameters():
-        if capability.parameter_roles[name] != "operator" or parameter.value is None:
-            continue
+    for name, parameter in config.active_tracked_parameters(capability):
         evaluation_band = band
         if name.startswith("ilsf_") and source_grid_m is not None:
             evaluation_band = (float(source_grid_m[0]) * 1e9, float(source_grid_m[-1]) * 1e9)

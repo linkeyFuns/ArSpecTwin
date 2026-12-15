@@ -750,7 +750,25 @@ class VirtualReplayVerificationResponse(StrictModel):
     archived_observation_sha256: str | None = None
     replayed_observation_sha256: str | None = None
     five_part_identity_matched: bool
+    legacy_doppler_temperature_recovered: bool = False
     replayed_physics_cache_id: str
+
+
+def _recover_archived_doppler_temperature(submitted: dict[str, Any]) -> bool:
+    """Recover the pre-R8 fallback after archive integrity checks, in memory only."""
+    physics = submitted.get("physics")
+    if not isinstance(physics, dict) or physics.get("species_mode") not in ("ar_i", "ar_i_ar_ii"):
+        return False
+    spec = physics.get("scientific_spec")
+    if not isinstance(spec, dict):
+        return False
+    radiation = spec.get("radiation_structure")
+    if not isinstance(radiation, dict) or radiation.get("gas_temperature_K") is not None:
+        return False
+    if radiation.get("broadening_mode", "doppler_gas_temperature") != "doppler_gas_temperature":
+        return False
+    radiation["gas_temperature_K"] = physics.get("gas_temperature_K", 600.0)
+    return True
 
 
 def _preview_indices(size: int, *arrays: NDArray[np.float64]) -> NDArray[np.intp]:
@@ -1455,6 +1473,7 @@ class VirtualLabService:
             if artifact_name in ("manifest.json", "receipt.json"):
                 continue
             self._artifacts.artifact(run_id, artifact_name)
+        recovered_temperature = _recover_archived_doppler_temperature(submitted)
         identities = manifest.get("identities", {})
         archived_spec_sha = str(identities.get("spectrum_sha256", ""))
         archived_five_part = identities.get("five_part_identity")
@@ -1469,7 +1488,7 @@ class VirtualLabService:
             except (ValueError, KeyError, TypeError) as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
             replayed = self.synthesize(req)
-            five_ok = (
+            five_ok = not recovered_temperature and (
                 archived_five_part is None
                 or (
                     replayed.five_part_identity is not None
@@ -1484,6 +1503,7 @@ class VirtualLabService:
                 archived_spectrum_sha256=archived_spec_sha,
                 replayed_spectrum_sha256=replayed.spectrum_sha256,
                 five_part_identity_matched=five_ok,
+                legacy_doppler_temperature_recovered=recovered_temperature,
                 replayed_physics_cache_id=replayed.physics_cache_id,
             )
 
@@ -1493,7 +1513,7 @@ class VirtualLabService:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
         replayed_obs = self.observe(obs_req)
         archived_obs_sha = str(identities.get("observation_sha256", ""))
-        five_ok = (
+        five_ok = not recovered_temperature and (
             archived_five_part is None
             or (
                 replayed_obs.five_part_identity is not None
@@ -1514,6 +1534,7 @@ class VirtualLabService:
             archived_observation_sha256=archived_obs_sha,
             replayed_observation_sha256=replayed_obs.observation_sha256,
             five_part_identity_matched=five_ok,
+            legacy_doppler_temperature_recovered=recovered_temperature,
             replayed_physics_cache_id=replayed_obs.physics_cache_id,
         )
 

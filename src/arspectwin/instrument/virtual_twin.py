@@ -537,6 +537,16 @@ class VirtualInstrumentConfig(StrictModel):
                 items.append((fname, param))
         return tuple(items)
 
+    def active_tracked_parameters(
+        self, capability: InstrumentCapabilityAssessment,
+    ) -> tuple[tuple[str, TrackedParameter], ...]:
+        """Return populated parameters consumed by the selected observation operator."""
+        return tuple(
+            (name, parameter)
+            for name, parameter in self.iter_tracked_parameters()
+            if capability.parameter_roles[name] == "operator" and parameter.value is not None
+        )
+
     def require_parameter_units(self) -> None:
         """Verify declared scalar units, including for copies made with model_copy."""
         for name, parameter in self.iter_tracked_parameters():

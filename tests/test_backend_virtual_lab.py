@@ -131,6 +131,19 @@ def test_transient_source_reuse_preserves_native_detector_axes(tmp_path: Path, m
     rejected = client.post(f"{url}/observe", json={**cache_request, "instrument": edge_pmt})
     assert rejected.status_code == 422, rejected.text
     assert "requested_source_window_nm" in rejected.text
+    nominal_pmt = configs["pmt-mcs-transient-v08"]
+    restricted_pmt = {**nominal_pmt, "ilsf_fwhm_nm": {
+        **nominal_pmt["ilsf_fwhm_nm"], "valid_wavelength_nm": [748.0, 754.0],
+    }}
+    preflight = client.post(f"{url}/check-compatibility", json={
+        "physics": _TRANSIENT_PHYSICS, "instrument": restricted_pmt,
+    })
+    assert preflight.status_code == 200, preflight.text
+    assert preflight.json()["compatible"] is False
+    rejected = client.post(f"{url}/observe", json={**cache_request, "instrument": restricted_pmt})
+    assert rejected.status_code == 422, rejected.text
+    assert "ilsf_fwhm_nm.valid_wavelength_nm" in preflight.text
+    assert "ilsf_fwhm_nm.valid_wavelength_nm" in rejected.text
     assert pmt["gate_mean_spectrum"] is None
     native = pmt["time_resolved_counts"]
     assert len(native["time_bin_edges_s"]) == 9

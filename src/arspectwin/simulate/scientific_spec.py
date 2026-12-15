@@ -202,10 +202,13 @@ def ion_density_ratio_from_ionization_fraction(single_ionization_fraction: float
 
 
 def ionization_fraction_from_ion_density_ratio(ion_to_neutral_density_ratio: float) -> float:
-    """Convert density ratio r = n_Ar+ / n_Ar to single-ionization fraction x = r / (1 + r)."""
+    """Convert density ratio r to x = r / (1 + r), rejecting ratios that round to x = 1."""
     if not math.isfinite(ion_to_neutral_density_ratio) or ion_to_neutral_density_ratio < 0.0:
         raise ValueError("ar_ii_to_ar_i_density_ratio must be finite and >= 0")
-    return ion_to_neutral_density_ratio / (1.0 + ion_to_neutral_density_ratio)
+    fraction = ion_to_neutral_density_ratio / (1.0 + ion_to_neutral_density_ratio)
+    if fraction >= 1.0:
+        raise ValueError("density ratio is too large to represent as an ionization fraction < 1")
+    return fraction
 
 
 class SpeciesCompositionSpec(StrictModel):
