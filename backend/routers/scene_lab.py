@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from arspectwin.instrument.virtual_twin import DerivedGratingOptics, GratingOpticsSpec
+from arspectwin.simulate.capability_registry import DomainIntersectionResult
 from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -13,6 +14,8 @@ from backend.scene_lab import SceneLabRequest, SceneLabResult, SceneLabStatus, s
 from backend.virtual_lab import (
     SaveInstrumentConfigRequest,
     SaveInstrumentConfigResponse,
+    VirtualCapabilitiesResponse,
+    VirtualCompatibilityCheckRequest,
     VirtualLabPresetsResponse,
     VirtualObserveRequest,
     VirtualObserveResponse,
@@ -55,6 +58,18 @@ def artifact(run_id: str, name: str) -> FileResponse:
 @router.get("/virtual/presets", response_model=VirtualLabPresetsResponse)
 def virtual_presets() -> VirtualLabPresetsResponse:
     return virtual_lab_service.presets()
+
+
+@router.get("/virtual/capabilities", response_model=VirtualCapabilitiesResponse)
+def virtual_capabilities() -> VirtualCapabilitiesResponse:
+    return virtual_lab_service.capabilities()
+
+
+@router.post("/virtual/check-compatibility", response_model=DomainIntersectionResult)
+def virtual_check_compatibility(
+    request: VirtualCompatibilityCheckRequest,
+) -> DomainIntersectionResult:
+    return virtual_lab_service.check_compatibility(request)
 
 
 @router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)

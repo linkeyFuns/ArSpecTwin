@@ -45,6 +45,13 @@ from arspectwin.simulate.broadband_forward import (
     VacuumPlasmaSourceInput,
     calculate_vacuum_plasma_source,
 )
+from arspectwin.simulate.capability_registry import (
+    CAPABILITY_REGISTRY,
+    UNIMPLEMENTED_CAPABILITIES,
+    DomainIntersectionResult,
+    ModelCapabilityRecord,
+    evaluate_scientific_compatibility,
+)
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
 from arspectwin.simulate.scientific_spec import (
@@ -652,6 +659,21 @@ class SaveInstrumentConfigResponse(StrictModel):
     config: VirtualInstrumentConfig
 
 
+class VirtualCapabilitiesResponse(StrictModel):
+    """Authoritative backend scientific capability registry & unimplemented boundary list (R2)."""
+
+    capabilities: tuple[ModelCapabilityRecord, ...] = CAPABILITY_REGISTRY
+    unimplemented_do_not_claim: tuple[str, ...] = UNIMPLEMENTED_CAPABILITIES
+
+
+class VirtualCompatibilityCheckRequest(StrictModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    physics: VirtualPhysicsRequest
+    instrument_enabled: bool = False
+    instrument: VirtualInstrumentConfig | None = None
+
+
 def _preview_indices(size: int, *arrays: NDArray[np.float64]) -> NDArray[np.intp]:
     if size <= 2048:
         return np.arange(size, dtype=np.intp)
@@ -856,7 +878,22 @@ class VirtualLabService:
             saved_configs=tuple(saved),
         )
 
+    def capabilities(self) -> VirtualCapabilitiesResponse:
+        """Return authoritative backend scientific capability registry (G-R2)."""
+        return VirtualCapabilitiesResponse()
+
+    def check_compatibility(
+        self, req: VirtualCompatibilityCheckRequest
+    ) -> DomainIntersectionResult:
+        """Pre-flight multi-stage domain intersection and compatibility check (G-R2)."""
+        spec = req.physics.resolve_scientific_spec()
+        instrument = req.instrument if req.instrument_enabled else None
+        return evaluate_scientific_compatibility(spec, instrument)
+
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
+        compat = evaluate_scientific_compatibility(req.resolve_scientific_spec(), None)
+        if not compat.compatible:
+            raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
         if req.species_mode == "ar_n2":
             assert req.ar_n2 is not None
             mixed = self._molecular.synthesize_ar_n2_source(
@@ -1238,6 +1275,11 @@ class VirtualLabService:
         else:
             cfg = req.instrument
             enabled = cfg.kind != "ideal_spectrum"
+
+        if enabled:
+            compat = evaluate_scientific_compatibility(entry.request.resolve_scientific_spec(), cfg)
+            if not compat.compatible:
+                raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
 
         try:
             if entry.transient_source is not None and enabled:
