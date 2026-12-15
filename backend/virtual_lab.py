@@ -259,6 +259,7 @@ class VirtualPhysicsRequest(StrictModel):
     ar_n2_gaussian_sigma_nm: _NO_BOOL_FLOAT = Field(default=0.012, ge=0.002, le=0.5)
     m2_gaussian_sigma_pm: _NO_BOOL_FLOAT = Field(default=20.0, gt=0.0, le=1e5)
     m2_lorentz_hwhm_pm: _NO_BOOL_FLOAT = Field(default=0.0, ge=0.0, le=1e5)
+    save_artifacts: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def _validate_bounds(self) -> VirtualPhysicsRequest:
@@ -563,6 +564,8 @@ class VirtualSynthesizeResponse(StrictModel):
     five_part_identity: FivePartRunIdentity | None = None
     domain_ledger: SpectralDomainLedger | None = None
     resolved_scientific_spec: dict[str, Any] | None = None
+    run_id: str | None = None
+    artifacts: dict[str, str] = Field(default_factory=dict)
     spectrum: VirtualSpectrumCurves
 
 
@@ -684,6 +687,20 @@ class VirtualCompatibilityCheckRequest(StrictModel):
     physics: VirtualPhysicsRequest
     instrument_enabled: bool = False
     instrument: VirtualInstrumentConfig | None = None
+
+
+class VirtualReplayVerificationResponse(StrictModel):
+    """Deterministic cold-cache replay verification result for saved R5 artifacts."""
+
+    run_id: str
+    run_mode: Literal["pure_physical_source", "virtual_observation"]
+    replay_matched: bool
+    archived_spectrum_sha256: str
+    replayed_spectrum_sha256: str
+    archived_observation_sha256: str | None = None
+    replayed_observation_sha256: str | None = None
+    five_part_identity_matched: bool
+    replayed_physics_cache_id: str
 
 
 def _preview_indices(size: int, *arrays: NDArray[np.float64]) -> NDArray[np.intp]:
@@ -1253,6 +1270,77 @@ class VirtualLabService:
                 float(entry.emergent.wavelength_m[-1]) / _NM,
             ),
         )
+        run_id: str | None = None
+        artifacts: dict[str, str] = {}
+        if req.save_artifacts:
+            spectra = {
+                "intrinsic": entry.intrinsic,
+                "emergent": entry.emergent,
+                **(entry.species_spectra or {}),
+            }
+            transient_spectra = None
+            source_preview = entry.transient_preview
+            if source_preview is not None and (transient := entry.transient_source) is not None:
+                try:
+                    transient_spectra = transient_spectral_arrays(
+                        transient.solution,
+                        transient.atomic,
+                        entry.emergent,
+                        snapshot_s=source_preview.spectrum_time_s,
+                        gaussian_sigma_m=entry.request.m2_gaussian_sigma_pm * 1e-12,
+                        lorentz_hwhm_m=entry.request.m2_lorentz_hwhm_pm * 1e-12,
+                    )
+                except ValueError as error:
+                    raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
+            submitted_payload: dict[str, object] = {
+                "run_mode": "pure_physical_source",
+                "physics": {
+                    **entry.request.model_dump(mode="json"),
+                    "save_artifacts": False,
+                },
+            }
+            scope = {
+                "scientific_scope": entry.scientific_scope,
+                "missing_physics": entry.missing_physics,
+                "review_status": entry.review_status,
+                "coupling_regime": entry.coupling_regime,
+                "n2_coupling_model": entry.n2_coupling_model,
+                "simulation_assumption_only": True,
+                "experimental_validation": False,
+            }
+            identities = {
+                **ident.model_dump(mode="json"),
+                "five_part_identity": five_part.model_dump(mode="json"),
+                "domain_ledger": ledger.model_dump(mode="json"),
+                "photon_energy_convention": entry.emergent.grid.photon_energy_convention.value,
+                "spectrum_sha256": entry.spectrum_sha256,
+            }
+            run_id, artifacts = self._artifacts.write(
+                submitted=submitted_payload,
+                result={
+                    "run_mode": "pure_physical_source",
+                    "species_mode": entry.species_mode,
+                    "resolved_scientific_spec": spec.model_dump(mode="json"),
+                    "identities": identities,
+                    "scope": scope,
+                    "sources": entry.source_sha256_by_role or {},
+                    "line_counts": entry.line_counts,
+                    "spectra": {name: spectrum_record(s) for name, s in spectra.items()},
+                    "transient_source": (
+                        None
+                        if source_preview is None
+                        else source_preview.model_dump(mode="json")
+                    ),
+                },
+                manifest={
+                    "run_mode": "pure_physical_source",
+                    "species_mode": entry.species_mode,
+                    "identities": identities,
+                    "sources": entry.source_sha256_by_role or {},
+                    "scope": scope,
+                },
+                transient_spectra=transient_spectra,
+            )
         return VirtualSynthesizeResponse(
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
@@ -1268,10 +1356,73 @@ class VirtualLabService:
             five_part_identity=five_part,
             domain_ledger=ledger,
             resolved_scientific_spec=spec.model_dump(mode="json"),
+            run_id=run_id,
+            artifacts=artifacts,
             spectrum=_spectrum_curves(
                 entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
                 entry.emergent.spectral_density, species=entry.species_spectra,
             ),
+        )
+
+    def replay_run(self, run_id: str) -> VirtualReplayVerificationResponse:
+        """Cold-cache deterministic replay and integrity check for saved R5 runs."""
+        request_path = self._artifacts.artifact(run_id, "request.json")
+        manifest_path = self._artifacts.artifact(run_id, "manifest.json")
+        # Also verify result.json integrity so tampered archives are rejected with 409.
+        self._artifacts.artifact(run_id, "result.json")
+        submitted = json.loads(request_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        identities = manifest.get("identities", {})
+        archived_spec_sha = str(identities.get("spectrum_sha256", ""))
+        archived_five_part = identities.get("five_part_identity")
+        if submitted.get("run_mode") == "pure_physical_source":
+            req = VirtualPhysicsRequest.model_validate(
+                {**submitted["physics"], "save_artifacts": False}
+            )
+            replayed = self.synthesize(req)
+            five_ok = (
+                archived_five_part is None
+                or (
+                    replayed.five_part_identity is not None
+                    and replayed.five_part_identity.model_dump(mode="json") == archived_five_part
+                )
+            )
+            matched = replayed.spectrum_sha256 == archived_spec_sha and five_ok
+            return VirtualReplayVerificationResponse(
+                run_id=run_id,
+                run_mode="pure_physical_source",
+                replay_matched=matched,
+                archived_spectrum_sha256=archived_spec_sha,
+                replayed_spectrum_sha256=replayed.spectrum_sha256,
+                five_part_identity_matched=five_ok,
+                replayed_physics_cache_id=replayed.physics_cache_id,
+            )
+
+        obs_req = VirtualObserveRequest.model_validate({**submitted, "save_artifacts": False})
+        replayed_obs = self.observe(obs_req)
+        archived_obs_sha = str(identities.get("observation_sha256", ""))
+        five_ok = (
+            archived_five_part is None
+            or (
+                replayed_obs.five_part_identity is not None
+                and replayed_obs.five_part_identity.model_dump(mode="json") == archived_five_part
+            )
+        )
+        matched = (
+            replayed_obs.spectrum_sha256 == archived_spec_sha
+            and replayed_obs.observation_sha256 == archived_obs_sha
+            and five_ok
+        )
+        return VirtualReplayVerificationResponse(
+            run_id=run_id,
+            run_mode="virtual_observation",
+            replay_matched=matched,
+            archived_spectrum_sha256=archived_spec_sha,
+            replayed_spectrum_sha256=replayed_obs.spectrum_sha256,
+            archived_observation_sha256=archived_obs_sha,
+            replayed_observation_sha256=replayed_obs.observation_sha256,
+            five_part_identity_matched=five_ok,
+            replayed_physics_cache_id=replayed_obs.physics_cache_id,
         )
 
     def observe(self, req: VirtualObserveRequest) -> VirtualObserveResponse:
@@ -1279,8 +1430,11 @@ class VirtualLabService:
         kinetics_recomputed = False
         if req.physics_cache_id is not None:
             entry = self._get_cache(req.physics_cache_id)
-            if entry is not None and req.physics is not None and entry.request != req.physics:
-                raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
+            if entry is not None and req.physics is not None:
+                cached_cmp = entry.request.model_copy(update={"save_artifacts": False})
+                req_cmp = req.physics.model_copy(update={"save_artifacts": False})
+                if cached_cmp != req_cmp:
+                    raise SimulatorInvalidRequestError("物理输入与缓存不一致，请重新合成物理源谱")
             if entry is None and (req.require_cached or req.physics is None):
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 physics 参数"

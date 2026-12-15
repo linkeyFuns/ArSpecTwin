@@ -20,6 +20,7 @@ from backend.virtual_lab import (
     VirtualObserveRequest,
     VirtualObserveResponse,
     VirtualPhysicsRequest,
+    VirtualReplayVerificationResponse,
     VirtualSynthesizeResponse,
     virtual_lab_service,
 )
@@ -113,6 +114,18 @@ def virtual_artifact(run_id: str, name: str) -> FileResponse:
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return FileResponse(path, filename=path.name)
+
+
+@router.post("/virtual/runs/{run_id}/replay", response_model=VirtualReplayVerificationResponse)
+def virtual_replay_run(run_id: str) -> VirtualReplayVerificationResponse:
+    try:
+        return virtual_lab_service.replay_run(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @router.post("/virtual/configs", response_model=SaveInstrumentConfigResponse)
