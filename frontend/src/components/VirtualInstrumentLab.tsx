@@ -301,7 +301,14 @@ export function VirtualInstrumentLab() {
     setObserveResult(null)
     const transient = next === 'transient_ar_i'
     const uv = next === 'n2_sps' || next === 'n2_triplet' || next === 'ar_n2'
-    const [lo, hi] = transient ? [744.0, 756.0] : uv ? [332.0, 383.0] : [740.0, 820.0]
+    const arIon = next === 'ar_i_ar_ii'
+    const [lo, hi] = transient
+      ? [744.0, 756.0]
+      : uv
+        ? [332.0, 383.0]
+        : arIon
+          ? [400.0, 500.0]
+          : [740.0, 820.0]
     setSourceMinNm(lo)
     setSourceMaxNm(hi)
     const defaultId = transient ? transientArrayPreset : steadyArrayPreset
@@ -310,13 +317,19 @@ export function VirtualInstrumentLab() {
       if (preset) {
         setInputTab('quick')
         setInstrumentEnabled(true)
-        updateConfig(uv ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 } : preset)
+        updateConfig(
+          uv
+            ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 }
+            : arIon
+              ? { ...preset, band_min_nm: 405.0, band_max_nm: 495.0 }
+              : preset,
+        )
       }
     } else if (activeConfig) {
       updateConfig({
         ...activeConfig,
-        band_min_nm: uv ? 334.0 : 745.0,
-        band_max_nm: uv ? 381.0 : 815.0,
+        band_min_nm: uv ? 334.0 : arIon ? 405.0 : 745.0,
+        band_max_nm: uv ? 381.0 : arIon ? 495.0 : 815.0,
       })
     }
   }
@@ -453,7 +466,7 @@ export function VirtualInstrumentLab() {
       setObserveResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
-        setPhysicsResult(data)
+        setPhysicsResult({ ...data, run_id: null, artifacts: {} })
       }
       setMessage(
         data.kinetics_recomputed
@@ -834,11 +847,17 @@ export function VirtualInstrumentLab() {
                         <select
                           className={fieldCls}
                           value={arIiAbundanceKind}
-                          onChange={(e) =>
-                            setArIiAbundanceKind(
-                              e.target.value as 'density_ratio' | 'ionization_fraction',
-                            )
-                          }
+                          onChange={(e) => {
+                            const nextKind = e.target.value as
+                              | 'density_ratio'
+                              | 'ionization_fraction'
+                            if (nextKind === 'ionization_fraction' && arIiAbundanceVal >= 1.0) {
+                              setArIiAbundanceVal(
+                                Number((arIiAbundanceVal / (1.0 + arIiAbundanceVal)).toFixed(6)),
+                              )
+                            }
+                            setArIiAbundanceKind(nextKind)
+                          }}
                         >
                           <option value="density_ratio">离子/中性密度比 r = n_Ar+ / n_Ar</option>
                           <option value="ionization_fraction">

@@ -18,8 +18,15 @@ from arspectwin.simulate.scene import (
     SceneSpec,
     SourceSynthesisSpec,
 )
+from backend.m2_eedf_rates import M2EEDFCRRequest
 from backend.main import app
-from backend.virtual_lab import VirtualLabService, VirtualPhysicsRequest
+from backend.transient_molecular_workbench import ArN2SourceConditions
+from backend.virtual_lab import (
+    VirtualLabService,
+    VirtualPhysicsRequest,
+    _CachedPhysicsEntry,
+    _five_part_for_entry,
+)
 
 
 def test_r3_source_synthesis_spec_has_no_instrument_observation_field() -> None:
@@ -197,3 +204,92 @@ def test_r3_transient_observation_records_expanded_physical_integration_domain(
     assert ledger["integration_domain_expanded"] is True
     assert ledger["physical_integration_nm"][0] < ledger["requested_output_nm"][0]
     assert ledger["physical_integration_nm"][1] > ledger["requested_output_nm"][1]
+
+
+def test_r3_five_part_identity_distinguishes_ar_n2_sigma_and_eedf_shape() -> None:
+    """REQ-2: FivePartRunIdentity must separate distinct ar_n2 sigmas and EEDF distributions."""
+    ar_n2_cond = ArN2SourceConditions(
+        ar_blend_population_m3=1.0e14,
+        ar_isolated_population_m3=2.0e14,
+        n2_rotational_temperature_K=650.0,
+        n2_upper_v0_column_density_m2=2.0e14,
+    )
+    r_n2_a = VirtualPhysicsRequest(
+        species_mode="ar_n2",
+        source_min_nm=332.0,
+        source_max_nm=383.0,
+        ar_n2=ar_n2_cond,
+        ar_n2_gaussian_sigma_nm=0.010,
+    )
+    r_n2_b = VirtualPhysicsRequest(
+        species_mode="ar_n2",
+        source_min_nm=332.0,
+        source_max_nm=383.0,
+        ar_n2=ar_n2_cond,
+        ar_n2_gaussian_sigma_nm=0.025,
+    )
+    id_a = build_five_part_identity(
+        r_n2_a.resolve_scientific_spec(),
+        source_sha256_by_role={"n2": "sha256:a"},
+        code_sha256="sha256:code",
+    )
+    id_b = build_five_part_identity(
+        r_n2_b.resolve_scientific_spec(),
+        source_sha256_by_role={"n2": "sha256:a"},
+        code_sha256="sha256:code",
+    )
+    assert id_a.kinetics_state_sha256 != id_b.kinetics_state_sha256
+
+    # Two distinct EEDF shapes sharing identical scalar densities & metadata
+    eedf_1 = M2EEDFCRRequest(
+        energy_eV=(0.0, 2.0, 10.0),
+        probability_per_eV=(0.0, 0.2, 0.0),
+        omitted_probability=0.0,
+        description="shape-1",
+        energy_gap_convention="atomic_gap",
+        electron_density_m3=1.0e16,
+        neutral_argon_density_m3=1.0e21,
+        beta_1s4=1.0,
+        beta_1s2=1.0,
+    )
+    eedf_2 = M2EEDFCRRequest(
+        energy_eV=(0.0, 6.0, 10.0),
+        probability_per_eV=(0.0, 0.2, 0.0),
+        omitted_probability=0.0,
+        description="shape-2",
+        energy_gap_convention="atomic_gap",
+        electron_density_m3=1.0e16,
+        neutral_argon_density_m3=1.0e21,
+        beta_1s4=1.0,
+        beta_1s2=1.0,
+    )
+    req_e1 = VirtualPhysicsRequest(
+        species_mode="m2_eedf", source_min_nm=680.0, source_max_nm=920.0, eedf=eedf_1
+    )
+    req_e2 = VirtualPhysicsRequest(
+        species_mode="m2_eedf", source_min_nm=680.0, source_max_nm=920.0, eedf=eedf_2
+    )
+    dummy = object()
+    ent_1 = _CachedPhysicsEntry(
+        cache_id="000000000001",
+        request=req_e1,
+        species_mode="m2_eedf",
+        intrinsic=dummy,  # type: ignore[arg-type]
+        emergent=dummy,  # type: ignore[arg-type]
+        spectrum_sha256="sha256:1",
+        line_counts={},
+        scientific_scope="test",
+    )
+    ent_2 = _CachedPhysicsEntry(
+        cache_id="000000000002",
+        request=req_e2,
+        species_mode="m2_eedf",
+        intrinsic=dummy,  # type: ignore[arg-type]
+        emergent=dummy,  # type: ignore[arg-type]
+        spectrum_sha256="sha256:2",
+        line_counts={},
+        scientific_scope="test",
+    )
+    fp_1 = _five_part_for_entry(ent_1, code_sha256="sha256:code", observation_sha256=None)
+    fp_2 = _five_part_for_entry(ent_2, code_sha256="sha256:code", observation_sha256=None)
+    assert fp_1.kinetics_state_sha256 != fp_2.kinetics_state_sha256

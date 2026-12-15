@@ -1,6 +1,6 @@
 # 当前任务
 
-PR #25（`19a5d5b`，V0.8-H 统一源谱与基准，合并后主线 [CI #49482094503 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49482094503)）、PR #24（`728f5e8`，V0.8-H 仪器契约）、PR #23（`7fb676c`，V0.8 虚拟仪器孪生）、PR #22（`cdb579e`，V07-A Stage 0）、PR #21（`9294f8e`，V0.7-D）、PR #20（`041e35f`，V0.7-B/C）与 PR #19（`9adcb7c`，V0.6）均已合并至 `main`。当前起冻结新增科研功能扩张，在分支 `chore/v08-r0-architecture-audit` 上启动 **V0.8-R 系统架构整顿（R0–R7）**，R0 审计总报告见 [V0.8-R0 架构基线审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)。
+PR #25（`19a5d5b`，V0.8-H 统一源谱与基准，合并后主线 [CI #49482094503 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49482094503)）、PR #24（`728f5e8`，V0.8-H 仪器契约）、PR #23（`7fb676c`，V0.8 虚拟仪器孪生）、PR #22（`cdb579e`，V07-A Stage 0）、PR #21（`9294f8e`，V0.7-D）、PR #20（`041e35f`，V0.7-B/C）与 PR #19（`9adcb7c`，V0.6）均已合并至 `main`。当前起冻结新增科研功能扩张，在分支 `refactor/v08-r-architecture-remediation`（基于独立审计基线 `chore/v08-r0-architecture-audit @ 7800595`）上推进 **V0.8-R 系统架构整顿（R0–R7）**，R0 审计总报告见 [V0.8-R0 架构基线审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)，整顿验收报告见 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)。
 V0.8 交付见 [V0.8 虚拟仪器孪生报告](docs/V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)，V07-A Stage 0 离线核验见 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)，V0.7-D 交付见 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
 历史任务视图可用 `git show 620757d:TASKS.md` 查阅。
@@ -20,7 +20,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 | V08-R4 | 权威计算入口与依赖守卫 | DONE | `a9ef7e5` 交付 `authoritative_entries.py` 跨入口逐位等价测试与升级版 L0–L6 依赖守卫（0 新增包边、`127` 包边），闭合 A07/A11（`G-R4`） |
 | V08-R5 | 科研产物及历史兼容 | DONE | `69c1e61` 交付无仪器纯物理独立归档（`save_artifacts=True`）、防篡改 409 校验与 `POST /runs/{run_id}/replay` 冷重放，闭合 A08/A09（`G-R5`） |
 | V08-R6 | 前端工作台收敛 | DONE | `692d93e` 按科研任务重组 `App.tsx` 三大分组（隔离历史浏览器、默认首页切至 `sceneLab`）并同步 `VirtualInstrumentLab.tsx` 参数与归档，闭合 A10/A14（`G-R6`） |
-| V08-R7 | 全仓验收与文档收口 | VERIFYING | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)，完成全栈 `arspectwin.verify`、五组精确重放、文档校验与独立只读终审（`G-R7`） |
+| V08-R7 | 全仓验收与文档收口 | VERIFYING | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)；首轮独立复审（`722132f`）发现 5 项 Required + 5 项 Suggestion 已逐项修复并补全回归测试，待二轮独立只读复审裁决（`G-R7`） |
 
 ## V0.8-H 科学契约与工作台收敛（已随 PR #24 / #25 合入 `main @ 19a5d5b`）
 

@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.broadband_forward import BroadbandForwardParameters
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_BY_NAME,
@@ -15,10 +16,12 @@ from arspectwin.simulate.scientific_spec import (
     SCIENTIFIC_PRESETS_BY_ID,
     BoltzmannNeutralGasPopulationSpec,
     BoltzmannUpperColumnPopulationSpec,
+    MolecularRotationalBoltzmannSpec,
     RadiationStructureSpec,
     ScientificModelSpec,
     SpeciesCompositionSpec,
     SpectralRepresentationSpec,
+    TransferModelSpec,
     ion_density_ratio_from_ionization_fraction,
     ionization_fraction_from_ion_density_ratio,
 )
@@ -212,3 +215,107 @@ def test_r1_identity_excludes_unconsumed_and_includes_explicit_ar_ii_temp(
     i1 = float(np.trapezoid(t1.emergent.spectral_density, t1.emergent.wavelength_m))
     i2 = float(np.trapezoid(t2.emergent.spectral_density, t2.emergent.wavelength_m))
     assert i2 > i1
+
+
+def test_r1_explicit_scientific_spec_rejects_unsupported_modes_and_options() -> None:
+    """REQ-1: explicit scientific_spec must fail closed when unsupported instead of ignoring."""
+    n2_spec = ScientificModelSpec(
+        preset_id="n2_sps",
+        species_composition=SpeciesCompositionSpec(species=("N2",)),
+        population_model=MolecularRotationalBoltzmannSpec(
+            rotational_temperature_K=650.0, upper_v0_column_density_m2=1.0e14
+        ),
+        radiation_structure=RadiationStructureSpec(
+            broadening_mode="manual",
+            gaussian_sigma_m=1.2e-11,
+            molecular_coupling="hund_case_b_spin_summed",
+        ),
+        spectral_representation=SpectralRepresentationSpec(
+            source_min_nm=332.0, source_max_nm=383.0
+        ),
+    )
+    with pytest.raises(ValidationError, match="ar_i"):
+        VirtualPhysicsRequest(species_mode="n2_sps", scientific_spec=n2_spec)
+
+    ar_base = dict(
+        preset_id="ar_i",
+        species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+        population_model=BoltzmannUpperColumnPopulationSpec(
+            excitation_temperature_eV=1.0, total_upper_column_density_m2=1.0e15
+        ),
+        radiation_structure=RadiationStructureSpec(gas_temperature_K=600.0),
+        spectral_representation=SpectralRepresentationSpec(
+            source_min_nm=740.0, source_max_nm=820.0
+        ),
+    )
+    # Reject uniform_slab on optically-thin virtual lab endpoint
+    with pytest.raises(ValidationError, match="optically_thin"):
+        VirtualPhysicsRequest(
+            species_mode="ar_i",
+            scientific_spec=ScientificModelSpec(
+                **ar_base,  # type: ignore[arg-type]
+                transfer_model=TransferModelSpec(
+                    mode="uniform_slab", self_absorption_mode="boltzmann_lower_levels"
+                ),
+            ),
+        )
+    # Reject air medium on vacuum virtual lab endpoint
+    with pytest.raises(ValidationError, match="vacuum"):
+        VirtualPhysicsRequest(
+            species_mode="ar_i",
+            scientific_spec=ScientificModelSpec(
+                preset_id="ar_i",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=BoltzmannUpperColumnPopulationSpec(
+                    excitation_temperature_eV=1.0, total_upper_column_density_m2=1.0e15
+                ),
+                radiation_structure=RadiationStructureSpec(gas_temperature_K=600.0),
+                spectral_representation=SpectralRepresentationSpec(
+                    wavelength_medium=WavelengthMedium.AIR,
+                    source_min_nm=740.0,
+                    source_max_nm=820.0,
+                ),
+            ),
+        )
+    # Reject include_continuum=True on virtual lab endpoint
+    with pytest.raises(ValidationError, match="include_continuum"):
+        VirtualPhysicsRequest(
+            species_mode="ar_i",
+            scientific_spec=ScientificModelSpec(
+                preset_id="ar_i",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=BoltzmannUpperColumnPopulationSpec(
+                    excitation_temperature_eV=1.0, total_upper_column_density_m2=1.0e15
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    gas_temperature_K=600.0, include_continuum=True
+                ),
+                spectral_representation=SpectralRepresentationSpec(
+                    source_min_nm=740.0, source_max_nm=820.0
+                ),
+            ),
+        )
+    # Reject species mismatch vs species_mode
+    with pytest.raises(ValidationError, match="does not match species_mode"):
+        VirtualPhysicsRequest(
+            species_mode="ar_i_ar_ii",
+            scientific_spec=ScientificModelSpec(**ar_base),  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.local_raw_data
+def test_r1_zero_ar_ii_ratio_reports_zero_ar_ii_line_count(tmp_path: Path) -> None:
+    """Sug-4: disabling Ar II via ratio=0.0 must report 0 active Ar II lines."""
+    svc = VirtualLabService(source_root=ROOT, runs_root=tmp_path)
+    if not (svc._species_available("Ar I") and svc._species_available("Ar II")):
+        pytest.skip("Local NIST ASD Ar I/Ar II tables unavailable")
+    entry = svc._synthesize_entry(
+        VirtualPhysicsRequest(
+            species_mode="ar_i_ar_ii",
+            source_min_nm=400.0,
+            source_max_nm=500.0,
+            population_mode="boltzmann_upper_column",
+            ar_ii_to_ar_i_upper_column_ratio=0.0,
+        )
+    )
+    assert entry.line_counts["Ar II"] == 0

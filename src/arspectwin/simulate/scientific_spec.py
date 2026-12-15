@@ -362,6 +362,7 @@ class PrescribedArN2SuperpositionSpec(StrictModel):
     line_of_sight_m: NoBoolFloat = Field(gt=0.0, le=5.0)
     ar_blend_upper_density_m3: NoBoolFloat = Field(gt=0.0)
     ar_isolated_upper_density_m3: NoBoolFloat = Field(gt=0.0)
+    ar_gaussian_sigma_m: NoBoolFloat | None = Field(default=None, gt=0.0)
     n2_rotational_temperature_K: NoBoolFloat = Field(ge=150.0, le=3000.0)
     n2_upper_v0_column_density_m2: NoBoolFloat = Field(gt=0.0, le=1.0e21)
     ar_source_kind: Literal["synthetic_uv_illustration_2lines"] = (

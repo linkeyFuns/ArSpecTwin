@@ -50,7 +50,7 @@
 | $G _ {\mathrm{R4}}$ | 相同计算是否存在未经说明的平行实现？ | `test_v08_r4_entries_and_dependency_guard.py` 跨入口逐位等价 + `audit_package_imports.py --check` 通过 L0–L6 守卫（`127` 包边） | **PASS** |
 | $G _ {\mathrm{R5}}$ | 科研结果是否完整、可追溯和可重放？ | `test_v08_r5_pure_physics_artifacts_and_replay.py` 验证纯物理与观测双模式归档、空缓存重放摘要一致及 409 防篡改拒绝 | **PASS** |
 | $G _ {\mathrm{R6}}$ | 用户是否有明确且不重复的科研操作入口？ | `App.tsx` 三大任务分组 + `VirtualInstrumentLab.tsx` 参数同步；`oxlint` 34 文件 0 错 0 告警，`tsc -b && vite build` 通过 | **PASS** |
-| $G _ {\mathrm{R7}}$ | 科学回归、架构测试和独立审查是否通过？ | `arspectwin.verify` 全栈通过、五组历史正演 `5 cases matched exactly.`、冻结 `contract_v2.py` 未变、独立只读复审通过（见 `tasks/todo.md`） | **PASS** |
+| $G _ {\mathrm{R7}}$ | 科学回归、架构测试和独立审查是否通过？ | `arspectwin.verify` 全栈通过、五组历史正演 `5 cases matched exactly.`、冻结 `contract_v2.py` 未变；首轮独立只读复审（`722132f`）检出 5 项 Required 与 5 项 Suggestion 已全部修复并新增定向回归测试，待二轮独立只读复审给出 `Critical 0 / Required 0` 结论 | **VERIFYING** |
 
 ---
 
@@ -65,10 +65,23 @@
 
 ---
 
-## 5. 下一科研模块开发准入结论
+## 5. 独立只读复审闭环记录与下一科研模块开发准入状态
+
+### 5.1 首轮独立只读复审（基线 `722132f`）与闭环修复
+
+首轮独立只读复审给出 `HOLD FOR FIXES`（Critical 0 / Required 5 / Suggestion 5），本轮已逐项闭环并补齐自动化回归测试：
+
+1. **REQ-1（显式 `scientific_spec` fail-closed）**：`VirtualPhysicsRequest` 现拒绝非 Ar 玻尔兹曼模式传入显式 `scientific_spec`，并拦截虚拟实验室端不支持的 `uniform_slab`、`wavelength_medium="air"`、手动线宽、`include_continuum=True` 与物种不匹配；Ar II 载入改由 `spec.species_composition.species` 驱动，且 `_entry_identity` 与 `SpectrumV2` 网格声明同步消费 `spec` 的波段与光子能量约定。
+2. **REQ-2（`FivePartRunIdentity` 抗碰撞补全）**：`PrescribedArN2SuperpositionSpec` 新增 `ar_gaussian_sigma_m` 字段；`backend/virtual_lab.py` 新增 `_five_part_for_entry()` 在 `synthesize()` 与 `observe()` 统一将非 Maxwellian EEDF 分布表纳入 `extra_kinetics_payload`，消除 `m2_eedf` 与 `ar_n2` 的 `kinetics_state_sha256` 碰撞。
+3. **REQ-3（瞬态归档防篡改全覆盖）**：`VirtualLabService.replay_run()` 遍历校验 `manifest["artifacts"]` 中登记的全部产物（含 `result.json` 与 `transient-spectra.npz`），任一文件被篡改均以 HTTP 409 fail-closed 拒绝。
+4. **REQ-4（前置兼容门禁介质与稳态全覆盖）**：`evaluate_scientific_compatibility()` 补充 `instrument.wavelength_medium` 与源谱介质一致性校验，以及稳态源谱波段对仪器观测通带（含 `wavelength_offset_nm` 与扫描单色仪半通带）的完整覆盖检查。
+5. **REQ-5（门禁诚实登记）**：本报告在二轮独立只读复审通过前维持 `G-R7 = VERIFYING` 与 $G _ {\mathrm{next}} = \mathrm{PENDING}$ ，仅在终审实证达到 `Critical 0 / Required 0` 后收口。
+6. **五项 Suggestion 同步落地**：`scripts/audit_package_imports.py` 新增未登记 `arspectwin.*` 包 fail-closed 退出；`VirtualInstrumentLab.tsx` 修正切换单电离比例自动换算 $r / (1 + r)$ 、`ar_i_ar_ii` 默认 `400–500 nm` 窗口及观测响应不重复覆盖 Step 1 产物链接；`replay_run` 捕获 schema 校验异常返回 422；`ar_i_ar_ii` 零 Ar II 辐射时 `line_counts["Ar II"] = 0`；`TASKS.md` 同步分支名。
+
+### 5.2 准入公式当前状态
 
 $$
-G _ {\mathrm{next}} = G _ {\mathrm{R0}} \land G _ {\mathrm{R1}} \land G _ {\mathrm{R2}} \land G _ {\mathrm{R3}} \land G _ {\mathrm{R4}} \land G _ {\mathrm{R5}} \land G _ {\mathrm{R6}} \land G _ {\mathrm{R7}} = \mathrm{TRUE}
+G _ {\mathrm{next}} = G _ {\mathrm{R0}} \land G _ {\mathrm{R1}} \land G _ {\mathrm{R2}} \land G _ {\mathrm{R3}} \land G _ {\mathrm{R4}} \land G _ {\mathrm{R5}} \land G _ {\mathrm{R6}} \land G _ {\mathrm{R7}}
 $$
 
-在通过本轮独立只读复审后，ArSpecTwin 满足解除功能扩张冻结并进入下一科研模块开发的工程与架构准入条件。后续新增物理物种、动力学过程或诊断模块须遵循：L0–L6 依赖守卫零新增违例、物理量登记入 `PHYSICAL_QUANTITY_DICTIONARY`、能力登记入 `CAPABILITY_REGISTRY` 并附单因素参数消费测试。
+当前状态：**`PENDING`（等待二轮独立只读复审对本修复提交给出 `Critical 0 / Required 0` 裁决后收口）**。后续新增物理物种、动力学过程或诊断模块须持续遵循：L0–L6 依赖守卫零新增违例、物理量登记入 `PHYSICAL_QUANTITY_DICTIONARY`、能力登记入 `CAPABILITY_REGISTRY` 并附单因素参数消费测试。

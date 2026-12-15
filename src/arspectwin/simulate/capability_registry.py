@@ -397,6 +397,11 @@ def evaluate_scientific_compatibility(
     if instrument is not None and instrument.kind != "ideal_spectrum":
         if instrument.mode == "calibrated":
             reasons.append("合成虚拟观测入口拒绝 mode='calibrated'；真实标定需经 EXP-AR 门禁")
+        if instrument.wavelength_medium is not spec.spectral_representation.wavelength_medium:
+            reasons.append(
+                f"仪器波长介质 {instrument.wavelength_medium.value!r} 与源谱介质 "
+                f"{spec.spectral_representation.wavelength_medium.value!r} 不一致"
+            )
         if instrument.kind not in record.supported_instrument_kinds:
             reasons.append(
                 f"模型 {record.capability_id}（{record.temporal_regime}）不支持仪器类型 "
@@ -413,8 +418,24 @@ def evaluate_scientific_compatibility(
         ):
             reasons.append("瞬态 CR 模型不可接入稳态仪器；请选择 PMT+MCS、ICCD 或关闭仪器")
 
-        inst_band = (instrument.band_min_nm, instrument.band_max_nm)
+        offset_nm = float(instrument.wavelength_offset_nm.value or 0.0)
+        half_passband_nm = (
+            0.5 * float(instrument.ilsf_fwhm_nm.value or 0.0)
+            if instrument.kind == "scanning_monochromator"
+            else 0.0
+        )
+        inst_band = (
+            instrument.band_min_nm + offset_nm - half_passband_nm,
+            instrument.band_max_nm + offset_nm + half_passband_nm,
+        )
         stage_domains["instrument_observation_band_nm"] = inst_band
+        if record.temporal_regime == "steady_state":
+            src_lo, src_hi = stage_domains["requested_source_window_nm"]
+            if inst_band[0] < src_lo - 1e-9 or inst_band[1] > src_hi + 1e-9:
+                reasons.append(
+                    f"稳态源谱波段 {(src_lo, src_hi)} nm 未完整覆盖仪器观测通带 "
+                    f"{(round(inst_band[0], 6), round(inst_band[1], 6))} nm"
+                )
         if effective is not None:
             effective = _intersect(effective, inst_band)
             if effective is None:

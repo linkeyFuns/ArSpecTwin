@@ -149,3 +149,55 @@ def test_r2_rest_capabilities_and_preflight_rejection(tmp_path: Path, monkeypatc
         json={"species_mode": "n2_sps", "source_min_nm": 700.0, "source_max_nm": 800.0},
     )
     assert r_syn.status_code == 422
+
+
+def test_r2_preflight_rejects_medium_mismatch_and_partial_steady_coverage() -> None:
+    """REQ-4: pre-flight check enforces wavelength medium equality and steady full coverage."""
+    spec_n2 = VirtualPhysicsRequest(
+        species_mode="n2_sps", source_min_nm=333.0, source_max_nm=342.0
+    ).resolve_scientific_spec()
+
+    # Air instrument against vacuum source -> rejected
+    air_inst = VirtualInstrumentConfig(
+        config_id="arr-air",
+        label="Air Array",
+        mode="parametric",
+        kind="array_spectrometer",
+        wavelength_medium=WavelengthMedium.AIR,
+        band_min_nm=334.0,
+        band_max_nm=340.0,
+        ilsf_fwhm_nm=TrackedParameter(value=0.1, unit="nm", source="user_defined"),
+    )
+    res_med = evaluate_scientific_compatibility(spec_n2, instrument=air_inst)
+    assert res_med.compatible is False
+    assert any("波长介质" in r for r in res_med.rejection_reasons)
+
+    # Partial overlap (band_min_nm=330 < source_min_nm=333) -> rejected for steady state
+    partial_inst = VirtualInstrumentConfig(
+        config_id="arr-partial",
+        label="Partial Array",
+        mode="parametric",
+        kind="array_spectrometer",
+        wavelength_medium=WavelengthMedium.VACUUM,
+        band_min_nm=330.0,
+        band_max_nm=340.0,
+        ilsf_fwhm_nm=TrackedParameter(value=0.1, unit="nm", source="user_defined"),
+    )
+    res_part = evaluate_scientific_compatibility(spec_n2, instrument=partial_inst)
+    assert res_part.compatible is False
+    assert any("未完整覆盖" in r for r in res_part.rejection_reasons)
+
+    # Scanning monochromator passband half-width extending beyond source edge -> rejected
+    scan_edge = VirtualInstrumentConfig(
+        config_id="scan-edge",
+        label="Edge Scanner",
+        mode="parametric",
+        kind="scanning_monochromator",
+        wavelength_medium=WavelengthMedium.VACUUM,
+        band_min_nm=333.05,
+        band_max_nm=341.0,
+        ilsf_fwhm_nm=TrackedParameter(value=0.2, unit="nm", source="user_defined"),
+    )
+    res_scan = evaluate_scientific_compatibility(spec_n2, instrument=scan_edge)
+    assert res_scan.compatible is False
+    assert any("未完整覆盖" in r for r in res_scan.rejection_reasons)

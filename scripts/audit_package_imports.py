@@ -184,6 +184,14 @@ def main() -> None:
             parser.exit(1, f"Forbidden arspectwin -> backend edges: {backend_leaks}\n")
 
         # 2. L0-L4 must have ZERO upward dependencies; L5->L6 may not grow beyond allowlist.
+        unregistered = sorted(
+            pkg
+            for pkg in package_edges
+            if pkg.startswith("arspectwin") and pkg not in PACKAGE_LAYER_RANK
+        )
+        if unregistered:
+            parser.exit(1, f"Unregistered arspectwin packages in L0-L6 layer map: {unregistered}\n")
+
         upward_violations: list[tuple[str, str]] = []
         for src_pkg, dst_pkg in sorted(locations):
             src_rank = PACKAGE_LAYER_RANK.get(src_pkg)
