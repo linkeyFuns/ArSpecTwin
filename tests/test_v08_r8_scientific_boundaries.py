@@ -55,12 +55,13 @@ def test_abundance_conversion_rejects_invalid_fraction(value: object) -> None:
     assert response.status_code == 422
 
 
-def test_abundance_conversion_rejects_ratio_that_rounds_to_full_ionization() -> None:
+@pytest.mark.parametrize("ratio", [1e12, float(2**53 + 2), 1e16])
+def test_abundance_conversion_rejects_ratio_without_faithful_round_trip(ratio: float) -> None:
     response = TestClient(app).post(
-        f"{URL}/convert-ar-ii-abundance", json={"kind": "density_ratio", "value": 1e16},
+        f"{URL}/convert-ar-ii-abundance", json={"kind": "density_ratio", "value": ratio},
     )
     assert response.status_code == 422
-    assert "too large to represent" in response.text
+    assert "cannot be faithfully represented" in response.text
 
 
 def test_observe_rejects_partially_outside_n2_valid_domain(tmp_path: Path, monkeypatch) -> None:
@@ -93,7 +94,7 @@ def test_pmt_preflight_covers_half_band_and_offset() -> None:
     physics = {
         "species_mode": "transient_ar_i", "source_min_nm": 744.0, "source_max_nm": 756.0,
         "transient": {"drive": {
-            "time_s": [0.0, 10e-6], "electron_temperature_eV": [2.0, 2.0],
+            "time_s": [0.0, 80e-6], "electron_temperature_eV": [2.0, 2.0],
             "electron_density_m3": [1e16, 1e16], "neutral_argon_density_m3": 1e21,
             "line_of_sight_m": 0.1,
         }},
@@ -124,6 +125,14 @@ def test_pmt_preflight_covers_half_band_and_offset() -> None:
     assert narrowed.status_code == 200, narrowed.text
     assert narrowed.json()["compatible"] is False
     assert "ilsf_fwhm_nm.valid_wavelength_nm" in narrowed.text
+    instrument["ilsf_fwhm_nm"]["valid_wavelength_nm"] = None
+    instrument["ilsf_fwhm_nm"]["valid_time_s"] = [8e-6, 56e-6]
+    assert client.post(f"{URL}/check-compatibility", json=request).json()["compatible"] is True
+    instrument["trigger_jitter_sigma_s"]["value"] = 1e-6
+    delayed = client.post(f"{URL}/check-compatibility", json=request)
+    assert delayed.status_code == 200, delayed.text
+    assert delayed.json()["compatible"] is False
+    assert "ilsf_fwhm_nm.valid_time_s" in delayed.text
 
 
 @pytest.mark.parametrize(

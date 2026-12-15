@@ -26,6 +26,7 @@ import math
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
+import numpy as np
 import yaml
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
@@ -34,6 +35,7 @@ from arspectwin.schemas import StrictModel, WavelengthMedium
 VIRTUAL_INSTRUMENT_SCHEMA_VERSION: Literal["virtual-instrument-config/1"] = (
     "virtual-instrument-config/1"
 )
+VIRTUAL_PMT_JITTER_QUADRATURE_ORDER = 5
 
 InstrumentMode = Literal["ideal", "parametric", "calibrated"]
 VirtualInstrumentKind = Literal[
@@ -536,6 +538,19 @@ class VirtualInstrumentConfig(StrictModel):
             if isinstance(param, TrackedParameter):
                 items.append((fname, param))
         return tuple(items)
+
+    def pmt_observation_time_s(self) -> tuple[float, float]:
+        """Return the PMT gate interval, including the outer trigger jitter nodes."""
+        bin_width_s = self.bin_width_s.value
+        if self.kind != "pmt_mcs_time_resolved" or bin_width_s is None or self.bin_count is None:
+            raise ValueError("PMT time bounds require a PMT configuration with time bins")
+        delay = self.gate_delay_s.value or 0.0
+        sigma = self.trigger_jitter_sigma_s.value or 0.0
+        jitter = 0.0
+        if sigma > 0.0:
+            nodes, _ = np.polynomial.hermite.hermgauss(VIRTUAL_PMT_JITTER_QUADRATURE_ORDER)
+            jitter = math.sqrt(2.0) * sigma * float(np.max(np.abs(nodes)))
+        return delay - jitter, delay + bin_width_s * self.bin_count + jitter
 
     def active_tracked_parameters(
         self, capability: InstrumentCapabilityAssessment,

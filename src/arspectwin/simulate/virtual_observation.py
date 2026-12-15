@@ -42,6 +42,7 @@ from arspectwin.instrument.sr430 import (
     integrate_rectangular_passbands,
 )
 from arspectwin.instrument.virtual_twin import (
+    VIRTUAL_PMT_JITTER_QUADRATURE_ORDER,
     InstrumentCapabilityAssessment,
     InstrumentCapabilityLevel,
     VirtualInstrumentConfig,
@@ -115,17 +116,6 @@ def _validate_observation_domains(
         _require_domain(f"{name}.valid_wavelength_nm", parameter.valid_wavelength_nm,
                         evaluation_band)
         _require_domain(f"{name}.valid_time_s", parameter.valid_time_s, time_s)
-
-
-def _scan_time_bounds(acquisition: TransientSR430Acquisition) -> tuple[float, float]:
-    """Time interval sampled by the SR430 model, including the outer GH jitter node."""
-    delay = acquisition.time_bins.time_zero_s + acquisition.trigger_delay_s
-    jitter = 0.0
-    if acquisition.trigger_jitter_std_s > 0.0:
-        nodes, _ = np.polynomial.hermite.hermgauss(acquisition.jitter_quadrature_order)
-        jitter = math.sqrt(2.0) * acquisition.trigger_jitter_std_s * float(np.max(np.abs(nodes)))
-    duration = acquisition.time_bins.bin_width_s * acquisition.time_bins.bin_count
-    return delay - jitter, delay + duration + jitter
 
 
 @dataclass
@@ -628,12 +618,13 @@ def observe_transient_solution_with_virtual_instrument(
             synthetic_test_only=True,
             trigger_delay_s=float(config.gate_delay_s.value or 0.0),
             trigger_jitter_std_s=float(config.trigger_jitter_sigma_s.value or 0.0),
+            jitter_quadrature_order=VIRTUAL_PMT_JITTER_QUADRATURE_ORDER,
             max_subintervals_per_bin=1024,
             resolve_ode_steps=True,
             random_seed=random_seed,
         )
         _validate_observation_domains(
-            config, cap, time_s=_scan_time_bounds(tr_acq),
+            config, cap, time_s=config.pmt_observation_time_s(),
         )
         assert config.ilsf_fwhm_nm.value is not None
         pad_m = max(12.0 * config.ilsf_fwhm_nm.value * 1e-9, 1.0e-9)

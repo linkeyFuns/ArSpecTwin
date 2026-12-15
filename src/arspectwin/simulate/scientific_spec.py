@@ -202,12 +202,18 @@ def ion_density_ratio_from_ionization_fraction(single_ionization_fraction: float
 
 
 def ionization_fraction_from_ion_density_ratio(ion_to_neutral_density_ratio: float) -> float:
-    """Convert density ratio r to x = r / (1 + r), rejecting ratios that round to x = 1."""
-    if not math.isfinite(ion_to_neutral_density_ratio) or ion_to_neutral_density_ratio < 0.0:
+    """Convert dimensionless r to x and reject ratios without a faithful float round trip."""
+    ratio = ion_to_neutral_density_ratio
+    if not math.isfinite(ratio) or ratio < 0.0:
         raise ValueError("ar_ii_to_ar_i_density_ratio must be finite and >= 0")
-    fraction = ion_to_neutral_density_ratio / (1.0 + ion_to_neutral_density_ratio)
-    if fraction >= 1.0:
-        raise ValueError("density ratio is too large to represent as an ionization fraction < 1")
+    denominator = 1.0 + ratio
+    # Evaluate the small quantity directly at either end of the fraction interval.
+    fraction = ratio / denominator if ratio <= 1.0 else 1.0 - 1.0 / denominator
+    max_ratio = ion_density_ratio_from_ionization_fraction(math.nextafter(1.0, 0.0))
+    if ratio > max_ratio or fraction >= 1.0 or not math.isclose(
+        ion_density_ratio_from_ionization_fraction(fraction), ratio, rel_tol=8 * math.ulp(1.0),
+    ):
+        raise ValueError("density ratio cannot be faithfully represented as an ionization fraction")
     return fraction
 
 

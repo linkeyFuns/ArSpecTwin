@@ -25,6 +25,7 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.scientific_spec import (
+    ReducedCRTransientPopulationSpec,
     ScientificModelSpec,
     ScientificPresetId,
     TransferMode,
@@ -315,6 +316,13 @@ def _intersect(
     return (lo, hi)
 
 
+def _contains(
+    domain: tuple[float, float], actual: tuple[float, float], *, scale_floor: float = 0.0,
+) -> bool:
+    rounding = 32 * ulp(1.0) * max(scale_floor, *map(abs, (*domain, *actual)))
+    return actual[0] >= domain[0] - rounding and actual[1] <= domain[1] + rounding
+
+
 def evaluate_scientific_compatibility(
     spec: ScientificModelSpec,
     instrument: VirtualInstrumentConfig | None = None,
@@ -402,7 +410,8 @@ def evaluate_scientific_compatibility(
                 stage_domains["instrument_valid_wavelength_nm"] = instrument.valid_wavelength_nm
             if instrument.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
                 capability = assess_instrument_capabilities(instrument)
-                for name, parameter in instrument.active_tracked_parameters(capability):
+                active_parameters = instrument.active_tracked_parameters(capability)
+                for name, parameter in active_parameters:
                     if parameter.valid_wavelength_nm is not None:
                         stage_domains[f"{name}.valid_wavelength_nm"] = parameter.valid_wavelength_nm
                 for name, curve in (
@@ -413,18 +422,31 @@ def evaluate_scientific_compatibility(
                         stage_domains[f"{name}.wavelength_nm"] = (
                             curve.wavelength_nm[0], curve.wavelength_nm[-1]
                         )
-                if instrument.kind == "pmt_mcs_time_resolved" and (
-                    not capability.can_output_synthetic_counts
-                ):
+                if instrument.kind == "pmt_mcs_time_resolved":
+                    if not capability.can_output_synthetic_counts:
+                        reasons.append(
+                            "pmt_mcs_time_resolved 缺少计数参数 "
+                            f"{capability.missing_for_absolute_counts}"
+                        )
+                    else:
+                        gate = instrument.pmt_observation_time_s()
+                        for name, parameter in active_parameters:
+                            domain = parameter.valid_time_s
+                            if domain is not None and not _contains(domain, gate):
+                                reasons.append(
+                                    f"{name}.valid_time_s {domain} s 未完整覆盖 PMT 门控 {gate} s"
+                                )
+                        population = spec.population_model
+                        if isinstance(population, ReducedCRTransientPopulationSpec):
+                            drive_time = population.time_s[0], population.time_s[-1]
+                            if not _contains(drive_time, gate, scale_floor=1.0):
+                                reasons.append(
+                                    f"瞬态驱动时间域 {drive_time} s 未完整覆盖 PMT 门控 {gate} s"
+                                )
+            for name, domain in stage_domains.items():
+                if not _contains(domain, inst_band):
                     reasons.append(
-                        "pmt_mcs_time_resolved 缺少计数参数 "
-                        f"{capability.missing_for_absolute_counts}"
-                    )
-            for name, (lo, hi) in stage_domains.items():
-                rounding_nm = 32 * ulp(1.0) * max(map(abs, (lo, hi, *inst_band)))
-                if inst_band[0] < lo - rounding_nm or inst_band[1] > hi + rounding_nm:
-                    reasons.append(
-                        f"{name} {(lo, hi)} nm 未完整覆盖仪器观测波段 {inst_band} nm"
+                        f"{name} {domain} nm 未完整覆盖仪器观测波段 {inst_band} nm"
                     )
             stage_domains["instrument_observation_band_nm"] = inst_band
             if effective is not None:

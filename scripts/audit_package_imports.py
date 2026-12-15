@@ -316,9 +316,11 @@ def main() -> None:
             parser.exit(1, f"L0-L6 upward dependency violations: {upward_violations}\n")
 
         # 3. Package/module cycle ratchet: zero new cycles or SCC expansion permitted.
-        new_package_cycles = set(map(tuple, cycles(package_edges))) - set(
-            REGISTERED_HISTORICAL_PACKAGE_CYCLES
-        )
+        historical_packages = tuple(map(frozenset, REGISTERED_HISTORICAL_PACKAGE_CYCLES))
+        new_package_cycles = [
+            component for component in cycles(package_edges)
+            if not any(set(component) <= historical for historical in historical_packages)
+        ]
         if new_package_cycles:
             parser.exit(1, f"Unregistered package cycle detected: {new_package_cycles}\n")
         new_cyclic_edges = cyclic_import_edges(module_edges) - REGISTERED_CYCLIC_MODULE_EDGES
