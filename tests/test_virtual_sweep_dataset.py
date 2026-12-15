@@ -15,6 +15,7 @@ from arspectwin.datasets.virtual_sweep_dataset import (
     write_virtual_sweep_dataset,
 )
 from arspectwin.instrument.virtual_twin import builtin_virtual_instrument_presets
+from arspectwin.schemas import DatasetRole
 from arspectwin.spectra.contract_v2 import SpectrumV2
 
 
@@ -48,6 +49,13 @@ def test_versioned_virtual_dataset_replays_native_coordinates_and_rejects_tamper
     assert not loaded.arrays["0_wavelength_m"].flags.writeable
     assert loaded.arrays["0_expected"].shape != loaded.arrays["1_expected"].shape
     assert verify_virtual_sweep_replay(path, synthesize) == dataset.manifest.dataset_sha256
+    holdout = definition.model_copy(update={"cohort_role": DatasetRole.BLIND_TEST})
+    holdout_data = build_virtual_sweep_dataset(holdout, synthesize)
+    holdout_path = write_virtual_sweep_dataset(holdout_data, tmp_path / "holdout")
+    saved_holdout = load_virtual_sweep_dataset(holdout_path)
+    assert {row.split for row in saved_holdout.manifest.records} == {DatasetRole.BLIND_TEST}
+    assert saved_holdout.manifest.leakage_audit.empty_development
+    assert not saved_holdout.manifest.leakage_audit.requires_development
     with pytest.raises(ValueError, match="replay digest mismatch"):
         verify_virtual_sweep_replay(path, lambda point: _make_gaussian_line_spectrum(
             amplitude=point.parameters["amplitude"] * 1.01,

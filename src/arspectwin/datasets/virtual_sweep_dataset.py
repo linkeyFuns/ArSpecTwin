@@ -27,7 +27,7 @@ from arspectwin.datasets.virtual_experiment_sweep import (
     virtual_observation_payload_sha256,
 )
 from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
-from arspectwin.schemas import StrictModel
+from arspectwin.schemas import DatasetRole, StrictModel
 
 _Digest = Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
 
@@ -41,6 +41,7 @@ class VirtualSweepDefinition(StrictModel):
     physical_conditions: tuple[PhysicalSweepCondition, ...] = Field(min_length=1)
     instrument_configs: tuple[VirtualInstrumentConfig, ...] = Field(min_length=1)
     instrument_groups: dict[str, str] | None = None
+    cohort_role: DatasetRole | None = None
     split_ratios: tuple[float, float, float] = (0.6, 0.2, 0.2)
     split_seed: int = Field(default=20261214, ge=0, strict=True)
     base_noise_seed: int | None = Field(default=None, ge=0, strict=True)
@@ -48,7 +49,9 @@ class VirtualSweepDefinition(StrictModel):
 
 
 class VirtualSweepDatasetManifest(StrictModel):
-    schema_version: Literal["virtual-sweep-dataset/1"] = "virtual-sweep-dataset/1"
+    schema_version: Literal["virtual-sweep-dataset/1", "virtual-sweep-dataset/2"] = (
+        "virtual-sweep-dataset/2"
+    )
     definition: VirtualSweepDefinition
     records: tuple[VirtualSweepRecord, ...] = Field(min_length=1)
     leakage_audit: VirtualSweepLeakageReport
@@ -66,6 +69,12 @@ class VirtualSweepDataset:
 
 def _digest_manifest(manifest: VirtualSweepDatasetManifest) -> str:
     record = manifest.model_dump(mode="json", exclude={"dataset_sha256"})
+    if manifest.schema_version == "virtual-sweep-dataset/1":
+        if (manifest.definition.cohort_role is not None
+                or not manifest.leakage_audit.requires_development):
+            raise ValueError("virtual sweep dataset version 1 cannot declare a standalone cohort")
+        record["definition"].pop("cohort_role")
+        record["leakage_audit"].pop("requires_development")
     encoded = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return f"sha256:{hashlib.sha256(encoded.encode('utf-8')).hexdigest()}"
 
@@ -95,6 +104,7 @@ def build_virtual_sweep_dataset(
         split_ratios=definition.split_ratios, base_noise_seed=definition.base_noise_seed,
         instrument_groups=definition.instrument_groups,
         near_duplicate_rel_tol=definition.near_duplicate_rel_tol,
+        cohort_role=definition.cohort_role,
     )
     arrays = _payload(sweep)
     manifest = VirtualSweepDatasetManifest(
@@ -118,8 +128,10 @@ def _validate_arrays(dataset: VirtualSweepDataset) -> None:
     configs = definition.instrument_configs
     if len(set(groups)) != len(groups) or len({cfg.config_id for cfg in configs}) != len(configs):
         raise ValueError("duplicate virtual sweep group or instrument configuration")
-    splits = assign_physical_group_splits(
-        groups, split_ratios=definition.split_ratios, split_seed=definition.split_seed,
+    splits = (
+        assign_physical_group_splits(
+            groups, split_ratios=definition.split_ratios, split_seed=definition.split_seed,
+        ) if definition.cohort_role is None else dict.fromkeys(groups, definition.cohort_role)
     )
     planned = [(condition, cfg) for condition in definition.physical_conditions for cfg in configs]
     if len(planned) != len(manifest.records):
@@ -181,6 +193,7 @@ def _validate_arrays(dataset: VirtualSweepDataset) -> None:
 
     audit = audit_virtual_sweep_leakage(
         manifest.records, near_duplicate_rel_tol=definition.near_duplicate_rel_tol,
+        require_development=definition.cohort_role in (None, DatasetRole.DEVELOPMENT),
     )
     if audit != manifest.leakage_audit or not audit.passed:
         raise ValueError("virtual sweep dataset failed the independent leakage audit")

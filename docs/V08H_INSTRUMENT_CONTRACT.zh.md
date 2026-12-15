@@ -80,6 +80,8 @@ ICCD 初级期望值包含门内光电子及增益前等效暗事件。抽样顺
 
 报告保留各样本的估计和拒诊标记、相对传统误差、经验区间覆盖、风险—覆盖率以及 15 组数据间的泄漏审计。候选必须通过相对传统误差和受理样本风险检查，全部拒诊不能通过。基准采用合成数据，三类候选本轮均未达到全部科学准入条件。三线教学基准仍保留。
 
+各基准数据包在清单和观测行都登记实际用途。训练为 `development`，校准为 `validation`，四个留出组为 `blind_test`。同为盲测的各组也逐对检查重复物理状态和观测。版本 1 数据包仍可用校验入口读取。
+
 ```powershell
 .venv\Scripts\python.exe -m scripts.physics_diagnostic_reference runs/v08h-diagnostic-reference
 ```

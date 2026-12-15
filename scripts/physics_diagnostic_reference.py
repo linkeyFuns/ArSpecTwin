@@ -58,6 +58,10 @@ _BENCHMARK_TEMPERATURES = {
     "instrument_shift": (2.04, 2.36, 2.68, 2.93, 3.16, 3.45, 3.67, 3.83, 4.14),
     "model_mismatch": (1.79, 1.93, 2.07, 2.21, 2.39, 2.57, 2.73, 2.99),
 }
+_COHORT_ROLES = {
+    "training": DatasetRole.DEVELOPMENT, "calibration": DatasetRole.VALIDATION,
+    **{kind: DatasetRole.BLIND_TEST for kind in REQUIRED_V08_SLICES},
+}
 
 
 @dataclass
@@ -139,7 +143,7 @@ def _generate(
                 physical_group_id=f"{cohort}-{idx:02d}",
                 parameters={"electron_temperature_eV": temp},
             ) for idx, temp in enumerate(temperatures)),
-            instrument_configs=configs, split_ratios=(1.0, 0.0, 0.0),
+            instrument_configs=configs, cohort_role=_COHORT_ROLES[cohort],
             base_noise_seed=20261215 + 100 * cohort_idx,
         )
         dataset = build_virtual_sweep_dataset(
@@ -152,10 +156,16 @@ def _generate(
 
 def _cohort_audits(datasets: dict[str, VirtualSweepDataset]) -> dict[str, object]:
     audits = {}
+    for name, dataset in datasets.items():
+        if {row.split for row in dataset.manifest.records} != {_COHORT_ROLES[name]}:
+            raise ValueError(f"diagnostic cohort declares an incorrect split role: {name}")
     for (name_a, a), (name_b, b) in combinations(datasets.items(), 2):
+        # Treat each pair as two partitions for overlap detection, even if both are blind slices.
+        records_a = tuple(row.model_copy(update={"split": DatasetRole.DEVELOPMENT})
+                          for row in a.manifest.records)
         records_b = tuple(row.model_copy(update={"split": DatasetRole.BLIND_TEST})
                           for row in b.manifest.records)
-        report = audit_virtual_sweep_leakage(a.manifest.records + records_b)
+        report = audit_virtual_sweep_leakage(records_a + records_b)
         audits[f"{name_a}/{name_b}"] = report.model_dump(mode="json")
         if not report.passed:
             raise ValueError(f"diagnostic cohort leakage: {name_a}/{name_b}")

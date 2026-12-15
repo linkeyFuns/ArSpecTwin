@@ -68,8 +68,8 @@ class TransientSR430Acquisition:
     adaptive_subintervals: bool = True
     quadrature_rtol: float = 1e-5
     max_subintervals_per_bin: int = 64
-    resolve_ode_steps: bool = False
     random_seed: int | None = None
+    resolve_ode_steps: bool = False
 
     def __post_init__(self) -> None:
         if not _is_finite_float(self.trigger_delay_s) or self.trigger_delay_s < 0.0:

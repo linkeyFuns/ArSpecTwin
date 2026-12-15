@@ -93,6 +93,7 @@ class VirtualSweepLeakageReport(StrictModel):
     near_duplicate_pairs: tuple[str, ...] = ()
     inconsistent_group_ids: tuple[str, ...] = ()
     empty_development: bool = False
+    requires_development: bool = True
 
 
 @dataclass(frozen=True)
@@ -182,6 +183,7 @@ def assign_physical_group_splits(
 
 def audit_virtual_sweep_leakage(
     records: tuple[VirtualSweepRecord, ...], *, near_duplicate_rel_tol: float = 1e-9,
+    require_development: bool = True,
 ) -> VirtualSweepLeakageReport:
     """Verify source, parameter and observed-array independence across splits."""
     if not math.isfinite(near_duplicate_rel_tol) or near_duplicate_rel_tol < 0:
@@ -232,8 +234,10 @@ def audit_virtual_sweep_leakage(
     )
     empty_development = not counts.get(DatasetRole.DEVELOPMENT.value, 0)
     return VirtualSweepLeakageReport(
-        passed=not any((grp_overlaps, hash_overlaps, observation_overlaps, near_duplicates,
-                        inconsistent, empty_development)),
+        passed=bool(records) and not any((
+            grp_overlaps, hash_overlaps, observation_overlaps, near_duplicates, inconsistent,
+            require_development and empty_development,
+        )),
         group_overlap_pairs=grp_overlaps,
         emergent_hash_overlap_pairs=hash_overlaps,
         counts_by_split=counts,
@@ -241,6 +245,7 @@ def audit_virtual_sweep_leakage(
         near_duplicate_pairs=near_duplicates,
         inconsistent_group_ids=tuple(sorted(inconsistent)),
         empty_development=empty_development,
+        requires_development=require_development,
     )
 
 
@@ -264,6 +269,7 @@ def run_two_axis_virtual_sweep(
     base_noise_seed: int | None = None,
     instrument_groups: Mapping[str, str] | None = None,
     near_duplicate_rel_tol: float = 1e-9,
+    cohort_role: DatasetRole | None = None,
 ) -> VirtualExperimentSweepResult:
     """Execute a two-axis (physics x virtual instruments) sweep with strict source reuse.
 
@@ -285,8 +291,9 @@ def run_two_axis_virtual_sweep(
     if set(groups) != set(cfg_ids) or any(not val.strip() for val in groups.values()):
         raise ValueError("instrument_groups must assign every instrument config to one group")
 
-    splits = assign_physical_group_splits(
-        group_ids, split_ratios=split_ratios, split_seed=split_seed
+    splits = (
+        assign_physical_group_splits(group_ids, split_ratios=split_ratios, split_seed=split_seed)
+        if cohort_role is None else dict.fromkeys(group_ids, cohort_role)
     )
 
     records: list[VirtualSweepRecord] = []
@@ -354,7 +361,10 @@ def run_two_axis_virtual_sweep(
             time_edges.append(edges_s)
 
     rec_tuple = tuple(records)
-    leakage = audit_virtual_sweep_leakage(rec_tuple, near_duplicate_rel_tol=near_duplicate_rel_tol)
+    leakage = audit_virtual_sweep_leakage(
+        rec_tuple, near_duplicate_rel_tol=near_duplicate_rel_tol,
+        require_development=cohort_role in (None, DatasetRole.DEVELOPMENT),
+    )
     return VirtualExperimentSweepResult(
         dataset_id=dataset_id,
         physical_synthesis_count=synthesis_count,
