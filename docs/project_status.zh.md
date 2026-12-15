@@ -4,7 +4,7 @@
 
 ## 2026-12-15 V0.8-R 系统架构整顿（R0–R7）与下一模块准入
 
-基于 `main @ 19a5d5b`（PR #24、#25 合入且主线 CI 通过）冻结功能扩张并完成 **V0.8-R（R0–R7）** 全阶段架构与参数语义整顿（分支 `refactor/v08-r-architecture-remediation`，基于经独立只读审查通过的 R0 分支 `chore/v08-r0-architecture-audit @ 7800595`）：
+基于 `main @ 19a5d5b`（PR #24、#25 合入且主线 CI 通过）冻结功能扩张并完成 **V0.8-R（R0–R7）** 全阶段架构与参数语义整顿（分支 `refactor/v08-r-architecture-remediation`，基于经独立只读审查通过的 R0 分支 `chore/v08-r0-architecture-audit @ 7800595`；最终代码提交 `9af26ac` 经二轮独立只读复审判定 **`G-R7 PASS`，Critical 0 / Required 0 / Suggestion 3**，满足 $G _ {\mathrm{next}} = \mathrm{TRUE}$ 下一模块开发准入条件）：
 
 - 闭合 A01–A14 全部十四项技术债务：落地 [ADR-0029](decisions/ADR-0029-scientific-model-taxonomy-and-presets.md) 正交分层配置与 8 科研预设、[物理量字典](PHYSICAL_QUANTITY_DICTIONARY.zh.md)（Ar II 密度比 $r$ / 单电离比例 $x$ / 上态柱密度比拆分与 `0.0` 安全关闭）、A03 双布居模式隔离与单因素验证、前置 $\Omega _ {\mathrm{valid}}$ 能力注册表、无仪器 `SourceSynthesisSpec`、五类运行身份与五域波段账本、升级后的 L0–L6 依赖守卫、纯物理独立归档与冷重放，以及按科研任务重组的前端工作台。
 - 保持冻结 `contract_v2.py`（`7a450905fba892d1a7f920458a69256384c46160`）、五组历史正演精确匹配、`0.2.0` 正式版本元数据与 `V07-A` Stage 1–3 暂缓边界不变。详见 [V0.8-R 准入报告](V08R_REMEDIATION_ADMISSION_REPORT.zh.md) 与 [V0.8-R0 审计报告](V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)。

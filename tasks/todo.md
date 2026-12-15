@@ -3041,3 +3041,17 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。不改变既有五组历史正演、冻结 `SpectrumV2` 或已裁决默认物理假设；强化了显式科学契约消费、身份抗碰撞、归档完整性与前置适用域拦截的严格性。
 5. **已知问题与未运行项**。尚待二轮独立只读复审对本修复提交给出最终裁决；尚未运行全库 3000+ pytest 与远端 CI（未推送远端）。
 6. **接续计划**。提交本修复后启动全新独立只读复审智能体复核 REQ-1 至 REQ-5 及全仓无新增回归；若达到 `Critical 0 / Required 0`，再行收口 `G-R7 = PASS` 与 `TASKS.md` 终态文档并交付负责人审批。
+
+
+## 2026-12-15 V0.8-R 二轮独立只读终审（`9af26ac`）通过与 `G-R7` 收口
+
+1. **改动**。Antigravity（Gemini 4 Neon）／Windows，分支 `refactor/v08-r-architecture-remediation`（纯文档收口，代码固定在经二轮独立只读复审通过的 `9af26ac`）：
+   - 更新 `docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md`、`TASKS.md`、`docs/project_status.zh.md` 与本记录，正式登记 `9af26ac` 二轮独立只读复审结论（`VERDICT: PASS`，Critical 0 / Required 0 / Suggestion 3），将 `V08-R7` 置为 `DONE`、$G _ {\mathrm{R7}}$ 置为 `PASS`、$G _ {\mathrm{next}}$ 置为 `TRUE`。
+2. **能力**。完整闭合 `V0.8-R` 八大硬门禁（ $G _ {\mathrm{R0}}$ 至 $G _ {\mathrm{R7}}$ ）与 A01–A14 十四项架构及参数语义债务，达成下一科研模块开发准入条件。
+3. **命令与结果**。
+   - 二轮独立只读复审（`9af26ac`，覆盖 `722132f..9af26ac` 与 `19a5d5b..9af26ac`）：**`VERDICT: PASS`（Critical: 0 | Required: 0 | Suggestion: 3）**；独立复跑 `audit_package_imports.py --check`（`modules=503 package_edges=127`）、`ruff`、`mypy`（503 文件）、V0.8-R 32 项测试、五组历史正演（`5 cases matched exactly.`）与 `verify_textbook.py` 全通过；
+   - 本纯文档收口提交复检 `docs/textbook/verify_textbook.py` 与 3 份更新文档 `check_markdown_file` 均返回 `[]`（0 错），`git diff --check` 退出码 0；
+   - 冻结契约 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`pyproject.toml` 版本号保持 `0.2.0`。
+4. **科学影响**。纯文档终审收口，零代码、物理公式或数值结果变动；保持 `V07-A` Stage 1–3 与 `EXP-AR` E4–E6 `PAUSED / BLOCKED`、`m2_eedf` `unreviewed` 及未实现物理显式边界不变。
+5. **已知问题与未运行项**。二轮独立复审提出的 2 项低优先级非阻塞代码建议（`scientific_spec` 省略 `gas_temperature_K` 与 `pmt_mcs_time_resolved` 前置半通带/ `preset_id` 交叉核验）已留痕登记于准入报告 §5.2；尚未推送远端或创建 PR（按 `AGENTS.md` §3/§8 等待负责人授权）；尚未运行全库 3000+ 项全量 pytest 与远端 GitHub Actions CI。
+6. **接续计划**。向负责人交付本轮全阶段整顿成果，待负责人核准推送 `chore/v08-r0-architecture-audit` / `refactor/v08-r-architecture-remediation` 并通过 PR 与远端 CI 合并至 `main` 后，即可解除功能扩张冻结并进入下一科研模块开发。

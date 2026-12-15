@@ -20,7 +20,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 | V08-R4 | 权威计算入口与依赖守卫 | DONE | `a9ef7e5` 交付 `authoritative_entries.py` 跨入口逐位等价测试与升级版 L0–L6 依赖守卫（0 新增包边、`127` 包边），闭合 A07/A11（`G-R4`） |
 | V08-R5 | 科研产物及历史兼容 | DONE | `69c1e61` 交付无仪器纯物理独立归档（`save_artifacts=True`）、防篡改 409 校验与 `POST /runs/{run_id}/replay` 冷重放，闭合 A08/A09（`G-R5`） |
 | V08-R6 | 前端工作台收敛 | DONE | `692d93e` 按科研任务重组 `App.tsx` 三大分组（隔离历史浏览器、默认首页切至 `sceneLab`）并同步 `VirtualInstrumentLab.tsx` 参数与归档，闭合 A10/A14（`G-R6`） |
-| V08-R7 | 全仓验收与文档收口 | VERIFYING | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)；首轮独立复审（`722132f`）发现 5 项 Required + 5 项 Suggestion 已逐项修复并补全回归测试，待二轮独立只读复审裁决（`G-R7`） |
+| V08-R7 | 全仓验收与文档收口 | DONE | 交付 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)；首轮独立复审（`722132f`）5 项 Required + 5 项 Suggestion 于 `9af26ac` 全部闭环，二轮独立只读复审（`9af26ac`）判定 **`G-R7 PASS`（Critical 0 / Required 0 / Suggestion 3）**， $G _ {\mathrm{next}} = \mathrm{TRUE}$ |
 
 ## V0.8-H 科学契约与工作台收敛（已随 PR #24 / #25 合入 `main @ 19a5d5b`）
 

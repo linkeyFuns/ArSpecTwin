@@ -50,7 +50,7 @@
 | $G _ {\mathrm{R4}}$ | 相同计算是否存在未经说明的平行实现？ | `test_v08_r4_entries_and_dependency_guard.py` 跨入口逐位等价 + `audit_package_imports.py --check` 通过 L0–L6 守卫（`127` 包边） | **PASS** |
 | $G _ {\mathrm{R5}}$ | 科研结果是否完整、可追溯和可重放？ | `test_v08_r5_pure_physics_artifacts_and_replay.py` 验证纯物理与观测双模式归档、空缓存重放摘要一致及 409 防篡改拒绝 | **PASS** |
 | $G _ {\mathrm{R6}}$ | 用户是否有明确且不重复的科研操作入口？ | `App.tsx` 三大任务分组 + `VirtualInstrumentLab.tsx` 参数同步；`oxlint` 34 文件 0 错 0 告警，`tsc -b && vite build` 通过 | **PASS** |
-| $G _ {\mathrm{R7}}$ | 科学回归、架构测试和独立审查是否通过？ | `arspectwin.verify` 全栈通过、五组历史正演 `5 cases matched exactly.`、冻结 `contract_v2.py` 未变；首轮独立只读复审（`722132f`）检出 5 项 Required 与 5 项 Suggestion 已全部修复并新增定向回归测试，待二轮独立只读复审给出 `Critical 0 / Required 0` 结论 | **VERIFYING** |
+| $G _ {\mathrm{R7}}$ | 科学回归、架构测试和独立审查是否通过？ | `9af26ac` 通过 `arspectwin.verify` 全栈检查、五组历史正演 `5 cases matched exactly.`、L0–L6 守卫与 V0.8-R 本地 32 项 / CI 过滤 25 项测试，冻结 `contract_v2.py` 未变；二轮独立只读复审（`9af26ac`）判定 **`PASS`（Critical 0 / Required 0 / Suggestion 3）** | **PASS** |
 
 ---
 
@@ -78,10 +78,20 @@
 5. **REQ-5（门禁诚实登记）**：本报告在二轮独立只读复审通过前维持 `G-R7 = VERIFYING` 与 $G _ {\mathrm{next}} = \mathrm{PENDING}$ ，仅在终审实证达到 `Critical 0 / Required 0` 后收口。
 6. **五项 Suggestion 同步落地**：`scripts/audit_package_imports.py` 新增未登记 `arspectwin.*` 包 fail-closed 退出；`VirtualInstrumentLab.tsx` 修正切换单电离比例自动换算 $r / (1 + r)$ 、`ar_i_ar_ii` 默认 `400–500 nm` 窗口及观测响应不重复覆盖 Step 1 产物链接；`replay_run` 捕获 schema 校验异常返回 422；`ar_i_ar_ii` 零 Ar II 辐射时 `line_counts["Ar II"] = 0`；`TASKS.md` 同步分支名。
 
-### 5.2 准入公式当前状态
+### 5.2 二轮独立只读复审结论（固定提交 `9af26ac`）
+
+独立只读复审智能体对 `9af26ac`（覆盖增量 `722132f..9af26ac` 与全量 `19a5d5b..9af26ac`）逐项核验 REQ-1 至 REQ-5、Sug-1 至 Sug-5、冻结 `contract_v2.py`、`0.2.0` 版本号、`V07-A` / `EEDF` 科学边界及本地复跑实测，给出最终裁决：
+
+- **裁决**：**`VERDICT: PASS`（Critical: 0 | Required: 0 | Suggestion: 3）**；
+- **非阻塞后续建议（登记留痕）**：
+  1. `VirtualPhysicsRequest` 显式传入 `scientific_spec` 且 `broadening_mode == "doppler_gas_temperature"` 时，可进一步要求显式设置 `gas_temperature_K`（避免回退外层默认）；
+  2. `evaluate_scientific_compatibility()` 中 `half_passband_nm` 可与瞬态运行态同步涵盖 `pmt_mcs_time_resolved`，并可在 `ScientificModelSpec` 内交叉核验 `preset_id`；
+  3. 终审收口文档 `docs/project_status.zh.md`、`TASKS.md` 与本报告已于本收口提交同步对齐 `9af26ac` 与二轮复审结论。
+
+### 5.3 下一科研模块开发准入结论
 
 $$
-G _ {\mathrm{next}} = G _ {\mathrm{R0}} \land G _ {\mathrm{R1}} \land G _ {\mathrm{R2}} \land G _ {\mathrm{R3}} \land G _ {\mathrm{R4}} \land G _ {\mathrm{R5}} \land G _ {\mathrm{R6}} \land G _ {\mathrm{R7}}
+G _ {\mathrm{next}} = G _ {\mathrm{R0}} \land G _ {\mathrm{R1}} \land G _ {\mathrm{R2}} \land G _ {\mathrm{R3}} \land G _ {\mathrm{R4}} \land G _ {\mathrm{R5}} \land G _ {\mathrm{R6}} \land G _ {\mathrm{R7}} = \mathrm{TRUE}
 $$
 
-当前状态：**`PENDING`（等待二轮独立只读复审对本修复提交给出 `Critical 0 / Required 0` 裁决后收口）**。后续新增物理物种、动力学过程或诊断模块须持续遵循：L0–L6 依赖守卫零新增违例、物理量登记入 `PHYSICAL_QUANTITY_DICTIONARY`、能力登记入 `CAPABILITY_REGISTRY` 并附单因素参数消费测试。
+基于 `9af26ac` 二轮独立只读复审 **`PASS`（Critical 0 / Required 0）**，ArSpecTwin 已满足解除功能扩张冻结并进入下一科研模块开发的工程与架构准入条件（待负责人核准推送远端与 PR 合并）。后续新增物理物种、动力学过程或诊断模块须持续遵循：L0–L6 依赖守卫零新增违例、物理量登记入 `PHYSICAL_QUANTITY_DICTIONARY`、能力登记入 `CAPABILITY_REGISTRY` 并附单因素参数消费测试。
