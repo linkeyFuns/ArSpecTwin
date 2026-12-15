@@ -59,3 +59,16 @@ ICCD 初级期望值包含门内光电子及增益前等效暗事件。抽样顺
 在观测前选中「保存完整科研产物」。运行结果提供 `request.json`、`result.json`、`manifest.json` 和 `receipt.json`。它们保存在 `runs/virtual_lab/<run_id>/`。`result.json` 保存完整本征谱、出射谱、仪器线型作用谱和原生观测。PMT/MCS 使用实际波长×时间箱通带积分输出，ICCD 附门内平均谱、光电子期望及满阱和抽样饱和掩码。瞬态另有 `transient-spectra.npz`，包含完整波长网格、求解输出时间和快照时刻上的光学薄本征及出射谱。
 
 把 `request.json` 原样提交到 `POST /api/scene-lab/virtual/observe`，可在空缓存中重放，核对 `observation_sha256`。存档分别记录物理状态、谱数值表示、运行代码和仪器配置的身份，以及用于抽样的种子。下载校验请求和清单摘要，结果文件还须匹配清单中的自身摘要。时间×波长导出以 1000 万个点为预算，超过预算时明确返回错误。
+
+## 版本化虚拟仪器批量数据
+
+同一物理组只合成一次，随后对仪器组执行观测。数据包保留每个观测的原生波长坐标，瞬态 PMT/MCS 另保留时间箱边界及二维计数。清单登记源文件、执行代码、组划分、仪器配置与种子。独立审计检查跨划分的物理组、物理量近重复、出射谱和观测内容重复，并拒收空开发集及组内不一致。
+
+可用本地 M2 公共表生成稳态和瞬态参考数据。每种数据含 6 个物理组和 12 个观测。用同一源码内容、数据表和解释器环境重放，核对 `dataset_sha256`。
+
+```powershell
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference build steady runs/v08h-reference/steady
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/steady
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference build transient runs/v08h-reference/transient
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/transient
+```

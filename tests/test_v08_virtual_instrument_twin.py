@@ -792,6 +792,17 @@ def test_v08e_two_axis_batch_sweep_reuse_and_leakage_detection() -> None:
     assert len(bad_audit.group_overlap_pairs) >= 1
     assert len(bad_audit.emergent_hash_overlap_pairs) >= 1
 
+    assert not audit_virtual_sweep_leakage(()).passed
+    near = tampered[0].model_copy(update={
+        "physical_group_id": "close-but-different-group",
+        "physical_parameters": {"amp": phys[0].parameters["amp"] * (1.0 + 1e-10)},
+        "emergent_sha256": "sha256:" + "1" * 64,
+    })
+    overlap = audit_virtual_sweep_leakage((near, sweep.records[0]))
+    assert not overlap.passed
+    assert not overlap.group_overlap_pairs and not overlap.emergent_hash_overlap_pairs
+    assert overlap.near_duplicate_pairs and overlap.observation_overlap_pairs
+
 
 def test_v08f_all_six_sensitivity_studies_and_v08g_ml_benchmark() -> None:
     # V08-F: 6 executable studies
