@@ -511,6 +511,23 @@ class VirtualInstrumentConfig(StrictModel):
     optics_geometry: GratingOpticsSpec | None = None
     notes: tuple[str, ...] = ()
 
+    def observation_band_nm(self) -> tuple[float, float]:
+        """Return the shifted detector interval including any rectangular half passband."""
+        if self.kind == "ideal_spectrum":
+            return self.band_min_nm, self.band_max_nm
+        offset = self.wavelength_offset_nm.value
+        if offset is None:
+            raise ValueError("wavelength_offset_nm is required for instrument observation")
+        half_width = (
+            (self.ilsf_fwhm_nm.value or 0.0) / 2.0
+            if self.kind in ("scanning_monochromator", "pmt_mcs_time_resolved")
+            else 0.0
+        )
+        band = (self.band_min_nm + offset - half_width, self.band_max_nm + offset + half_width)
+        if not all(map(math.isfinite, band)) or not 0.0 < band[0] < band[1]:
+            raise ValueError("shifted instrument wavelength interval must be finite and positive")
+        return band
+
     def iter_tracked_parameters(self) -> tuple[tuple[str, TrackedParameter], ...]:
         """Return every present TrackedParameter field for uniform auditing."""
         items: list[tuple[str, TrackedParameter]] = []

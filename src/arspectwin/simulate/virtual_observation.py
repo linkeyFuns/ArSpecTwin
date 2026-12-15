@@ -104,16 +104,9 @@ def _validate_observation_domains(
     *,
     time_s: tuple[float, float] | None,
     source_grid_m: FloatArray | None = None,
-    rectangular_passband: bool = False,
 ) -> None:
     """Bind the declared domains to shifted wavelength and elapsed acquisition time."""
-    if config.wavelength_offset_nm.value is None:
-        raise ValueError("wavelength_offset_nm is required for instrument observation")
-    offset = config.wavelength_offset_nm.value
-    half_width = (config.ilsf_fwhm_nm.value or 0.0) / 2.0 if rectangular_passband else 0.0
-    band = (config.band_min_nm + offset - half_width, config.band_max_nm + offset + half_width)
-    if not all(map(math.isfinite, band)) or not 0.0 < band[0] < band[1]:
-        raise ValueError("shifted instrument wavelength interval must be finite and positive")
+    band = config.observation_band_nm()
     _require_domain("instrument valid_wavelength_nm", config.valid_wavelength_nm, band)
     for name, parameter in config.iter_tracked_parameters():
         if capability.parameter_roles[name] != "operator" or parameter.value is None:
@@ -422,7 +415,7 @@ def observe_steady_spectrum_with_virtual_instrument(
         duration_s = config.bin_width_s.value * config.bin_count
     _validate_observation_domains(
         config, cap, time_s=(0.0, duration_s) if duration_s is not None else None,
-        source_grid_m=None if scanning else wl_m, rectangular_passband=scanning,
+        source_grid_m=None if scanning else wl_m,
     )
     assert config.ilsf_fwhm_nm.value is not None
     width_m = config.ilsf_fwhm_nm.value * 1e-9
@@ -642,7 +635,7 @@ def observe_transient_solution_with_virtual_instrument(
             random_seed=random_seed,
         )
         _validate_observation_domains(
-            config, cap, time_s=_scan_time_bounds(tr_acq), rectangular_passband=True,
+            config, cap, time_s=_scan_time_bounds(tr_acq),
         )
         assert config.ilsf_fwhm_nm.value is not None
         pad_m = max(12.0 * config.ilsf_fwhm_nm.value * 1e-9, 1.0e-9)

@@ -14,6 +14,7 @@ Addresses A05:
 
 from __future__ import annotations
 
+from math import ulp
 from typing import Literal
 
 from pydantic import ConfigDict, Field
@@ -21,12 +22,6 @@ from pydantic import ConfigDict, Field
 from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.scientific_spec import (
-    BoltzmannNeutralGasPopulationSpec,
-    BoltzmannUpperColumnPopulationSpec,
-    MolecularRotationalBoltzmannSpec,
-    PrescribedArN2SuperpositionSpec,
-    ReducedCRSteadyPopulationSpec,
-    ReducedCRTransientPopulationSpec,
     ScientificModelSpec,
     ScientificPresetId,
     TransferMode,
@@ -304,30 +299,7 @@ class DomainIntersectionResult(StrictModel):
 
 def resolve_capability_record(spec: ScientificModelSpec) -> ModelCapabilityRecord:
     """Resolve the authoritative ModelCapabilityRecord from an orthogonal ScientificModelSpec."""
-    if spec.preset_id is not None and spec.preset_id in CAPABILITY_BY_PRESET:
-        return CAPABILITY_BY_PRESET[spec.preset_id]
-    pop = spec.population_model
-    if isinstance(pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)):
-        if "Ar II" in spec.species_composition.species:
-            return CAPABILITY_BY_PRESET["ar_i_ar_ii"]
-        return CAPABILITY_BY_PRESET["ar_i"]
-    if isinstance(pop, ReducedCRSteadyPopulationSpec):
-        return (
-            CAPABILITY_BY_PRESET["m2_eedf"]
-            if pop.eedf_model == "tabulated_eedf"
-            else CAPABILITY_BY_PRESET["m2_cr"]
-        )
-    if isinstance(pop, ReducedCRTransientPopulationSpec):
-        return CAPABILITY_BY_PRESET["transient_ar_i"]
-    if isinstance(pop, MolecularRotationalBoltzmannSpec):
-        return (
-            CAPABILITY_BY_PRESET["n2_triplet"]
-            if spec.radiation_structure.molecular_coupling == "exact_3pi_triplet_reference"
-            else CAPABILITY_BY_PRESET["n2_sps"]
-        )
-    if isinstance(pop, PrescribedArN2SuperpositionSpec):
-        return CAPABILITY_BY_PRESET["ar_n2"]
-    raise ValueError(f"no registered capability record for population model {pop.kind!r}")
+    return CAPABILITY_BY_PRESET[spec.inferred_preset_id()]
 
 
 def _intersect(
@@ -418,30 +390,22 @@ def evaluate_scientific_compatibility(
         ):
             reasons.append("瞬态 CR 模型不可接入稳态仪器；请选择 PMT+MCS、ICCD 或关闭仪器")
 
-        offset_nm = float(instrument.wavelength_offset_nm.value or 0.0)
-        half_passband_nm = (
-            0.5 * float(instrument.ilsf_fwhm_nm.value or 0.0)
-            if instrument.kind == "scanning_monochromator"
-            else 0.0
-        )
-        inst_band = (
-            instrument.band_min_nm + offset_nm - half_passband_nm,
-            instrument.band_max_nm + offset_nm + half_passband_nm,
-        )
-        stage_domains["instrument_observation_band_nm"] = inst_band
-        if record.temporal_regime == "steady_state":
-            src_lo, src_hi = stage_domains["requested_source_window_nm"]
-            if inst_band[0] < src_lo - 1e-9 or inst_band[1] > src_hi + 1e-9:
-                reasons.append(
-                    f"稳态源谱波段 {(src_lo, src_hi)} nm 未完整覆盖仪器观测通带 "
-                    f"{(round(inst_band[0], 6), round(inst_band[1], 6))} nm"
-                )
-        if effective is not None:
-            effective = _intersect(effective, inst_band)
-            if effective is None:
-                reasons.append(
-                    f"仪器观测波段 {inst_band} nm 与有效物理源谱域无交集"
-                )
+        try:
+            inst_band = instrument.observation_band_nm()
+        except ValueError as error:
+            reasons.append(str(error))
+        else:
+            if instrument.valid_wavelength_nm is not None:
+                stage_domains["instrument_valid_wavelength_nm"] = instrument.valid_wavelength_nm
+            for name, (lo, hi) in stage_domains.items():
+                rounding_nm = 32 * ulp(1.0) * max(map(abs, (lo, hi, *inst_band)))
+                if inst_band[0] < lo - rounding_nm or inst_band[1] > hi + rounding_nm:
+                    reasons.append(
+                        f"{name} {(lo, hi)} nm 未完整覆盖仪器观测波段 {inst_band} nm"
+                    )
+            stage_domains["instrument_observation_band_nm"] = inst_band
+            if effective is not None:
+                effective = _intersect(effective, inst_band)
 
         if (
             spec.radiation_structure.molecular_coupling == "hund_case_b_spin_summed"

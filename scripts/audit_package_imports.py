@@ -72,7 +72,39 @@ REGISTERED_HISTORICAL_PACKAGE_CYCLES: tuple[tuple[str, ...], ...] = (
         "arspectwin.simulate",
     ),
 )
-REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING = 6
+# Module SCCs observed on main at 75e91d4. Components may split, shrink or disappear.
+REGISTERED_HISTORICAL_MODULE_CYCLES: tuple[tuple[str, ...], ...] = (
+    (
+        "arspectwin.datasets.m1_joint_learning",
+        "arspectwin.datasets.m1_learning",
+        "arspectwin.datasets.m1_merged_learning",
+        "arspectwin.infer.m1_operating_recovery",
+        "arspectwin.learn.m1_branch_ablation",
+        "arspectwin.learn.m1_evaluation_protocol",
+        "arspectwin.learn.m1_frozen_evaluation",
+        "arspectwin.learn.m1_ridge",
+        "arspectwin.learn.m1_summary_ridge",
+        "arspectwin.learn.saved_prediction",
+        "arspectwin.simulate.m1_joint_design",
+        "arspectwin.simulate.m1_operating_sweep",
+    ),
+    (
+        "arspectwin.identifiability.m1_width_profile_figures",
+        "arspectwin.identifiability.m1_width_profile_run",
+    ),
+    (
+        "arspectwin.infer.m1_planned_exposure_atlas",
+        "arspectwin.infer.m1_planned_exposure_atlas_figures",
+    ),
+    ("arspectwin.kinetics.closure", "arspectwin.kinetics.reduced"),
+    ("arspectwin.platform.m1_archive_readers", "arspectwin.platform.m1_session_archive"),
+    (
+        "arspectwin.platform.m1_saved_comparison",
+        "arspectwin.platform.m1_scenario_browser",
+        "arspectwin.simulate.m1_scenario_batch",
+        "arspectwin.simulate.m1_scenario_batch_report",
+    ),
+)
 
 
 def import_targets(node: ast.AST, package: str) -> list[str]:
@@ -109,9 +141,20 @@ def cycles(graph: dict[str, set[str]]) -> list[list[str]]:
         start = min(remaining)
         component = {node for node in reachable(graph, start) if start in reachable(graph, node)}
         remaining -= component
-        if len(component) > 1:
+        if len(component) > 1 or start in graph[start]:
             result.append(sorted(component))
     return result
+
+
+def unregistered_cycles(
+    graph: dict[str, set[str]], historical: tuple[tuple[str, ...], ...]
+) -> list[list[str]]:
+    """Return SCCs that are new or include modules outside one historical SCC."""
+    allowed = tuple(frozenset(component) for component in historical)
+    return [
+        component for component in cycles(graph)
+        if not any(set(component).issubset(previous) for previous in allowed)
+    ]
 
 
 def main() -> None:
@@ -207,17 +250,14 @@ def main() -> None:
             parser.exit(1, f"L0-L6 upward dependency violations: {upward_violations}\n")
 
         # 3. Package/module cycle ratchet: zero new cycles or SCC expansion permitted.
-        pkg_cycle_tuples = tuple(tuple(comp) for comp in cycles(package_edges))
-        for comp in pkg_cycle_tuples:
-            if comp not in REGISTERED_HISTORICAL_PACKAGE_CYCLES:
-                parser.exit(1, f"Unregistered package cycle detected: {list(comp)}\n")
-        mod_cycle_list = cycles(module_edges)
-        if len(mod_cycle_list) > REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING:
-            parser.exit(
-                1,
-                f"Module cycle count grew ({len(mod_cycle_list)} > "
-                f"{REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING}): {mod_cycle_list}\n",
-            )
+        new_package_cycles = unregistered_cycles(
+            package_edges, REGISTERED_HISTORICAL_PACKAGE_CYCLES
+        )
+        if new_package_cycles:
+            parser.exit(1, f"Unregistered package cycle detected: {new_package_cycles}\n")
+        new_module_cycles = unregistered_cycles(module_edges, REGISTERED_HISTORICAL_MODULE_CYCLES)
+        if new_module_cycles:
+            parser.exit(1, f"Unregistered module cycle detected: {new_module_cycles}\n")
 
         print("V0.3 dependency boundaries passed.")
         print("L0-L6 architecture boundaries passed.")

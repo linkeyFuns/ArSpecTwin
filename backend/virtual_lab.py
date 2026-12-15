@@ -77,7 +77,6 @@ from arspectwin.simulate.scientific_spec import (
 )
 from arspectwin.simulate.virtual_observation import (
     VirtualObservationResult,
-    _require_domain,
     observe_steady_spectrum_with_virtual_instrument,
     observe_transient_solution_with_virtual_instrument,
 )
@@ -736,7 +735,7 @@ class VirtualCompatibilityCheckRequest(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
     physics: VirtualPhysicsRequest
-    instrument_enabled: bool = False
+    instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
 
 
@@ -1129,11 +1128,9 @@ class VirtualLabService:
         src_lo_nm = spec.spectral_representation.source_min_nm
         src_hi_nm = spec.spectral_representation.source_max_nm
         sampling_nm = spec.spectral_representation.source_sampling_fwhm_nm
-        gas_temp_k = (
-            spec.radiation_structure.gas_temperature_K
-            if spec.radiation_structure.gas_temperature_K is not None
-            else req.gas_temperature_K
-        )
+        gas_temp_k = spec.radiation_structure.gas_temperature_K
+        if gas_temp_k is None:
+            raise SimulatorInvalidRequestError("Doppler 展宽需要显式 gas_temperature_K")
         try:
             if isinstance(pop_spec, BoltzmannNeutralGasPopulationSpec):
                 params = BroadbandForwardParameters(
@@ -1796,17 +1793,6 @@ class VirtualLabService:
         assert source is not None
         if config.wavelength_medium != WavelengthMedium.VACUUM:
             raise ValueError("瞬态工作台仪器与源谱必须使用相同的真空波长介质")
-        offset_nm = config.wavelength_offset_nm.value or 0.0
-        half_width_nm = (
-            (config.ilsf_fwhm_nm.value or 0.0) / 2
-            if config.kind == "pmt_mcs_time_resolved" else 0.0
-        )
-        _require_domain(
-            "transient source wavelength domain",
-            (entry.request.source_min_nm, entry.request.source_max_nm),
-            (config.band_min_nm + offset_nm - half_width_nm,
-             config.band_max_nm + offset_nm + half_width_nm),
-        )
         return observe_transient_solution_with_virtual_instrument(
             source.solution, source.atomic, line_of_sight_m=source.solution.line_of_sight_m,
             config=config, intrinsic_gaussian_sigma_m=entry.request.m2_gaussian_sigma_pm * 1e-12,

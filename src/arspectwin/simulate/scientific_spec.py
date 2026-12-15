@@ -394,6 +394,12 @@ class RadiationStructureSpec(StrictModel):
     photon_energy_convention: PhotonEnergyConventionName = "level_energy_difference"
     include_continuum: bool = False
 
+    @model_validator(mode="after")
+    def _require_doppler_temperature(self) -> Self:
+        if self.broadening_mode == "doppler_gas_temperature" and self.gas_temperature_K is None:
+            raise ValueError("doppler_gas_temperature requires explicit gas_temperature_K")
+        return self
+
 
 class TransferModelSpec(StrictModel):
     """L3 radiative transfer assumption."""
@@ -494,7 +500,35 @@ class ScientificModelSpec(StrictModel):
             if self.transfer_model.mode != "optically_thin":
                 raise ValueError("Ar/N2 superposition supports optically_thin transfer only")
 
+        inferred = self.inferred_preset_id()
+        descriptor = SCIENTIFIC_PRESETS_BY_ID[inferred]
+        if species != set(descriptor.species):
+            raise ValueError(f"population model {pop.kind!r} requires species={descriptor.species}")
+        if self.species_composition.coupling_regime != descriptor.coupling_regime:
+            raise ValueError(f"{inferred} requires coupling_regime={descriptor.coupling_regime!r}")
+        if "N2" not in species and self.radiation_structure.molecular_coupling is not None:
+            raise ValueError("molecular_coupling requires N2 composition")
+        if self.preset_id is not None and self.preset_id != inferred:
+            raise ValueError(f"preset_id={self.preset_id!r} does not match science: {inferred!r}")
+
         return self
+
+    def inferred_preset_id(self) -> ScientificPresetId:
+        """Identify the supported preset family from the actual population and radiation."""
+        pop = self.population_model
+        if isinstance(pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)):
+            return "ar_i_ar_ii" if "Ar II" in self.species_composition.species else "ar_i"
+        if isinstance(pop, ReducedCRSteadyPopulationSpec):
+            return "m2_eedf" if pop.eedf_model == "tabulated_eedf" else "m2_cr"
+        if isinstance(pop, ReducedCRTransientPopulationSpec):
+            return "transient_ar_i"
+        if isinstance(pop, MolecularRotationalBoltzmannSpec):
+            return (
+                "n2_triplet"
+                if self.radiation_structure.molecular_coupling == "exact_3pi_triplet_reference"
+                else "n2_sps"
+            )
+        return "ar_n2"
 
     def active_physical_state_payload(self) -> dict[str, Any]:
         """Return ONLY active physical-state fields (excludes numerical sampling/window)."""

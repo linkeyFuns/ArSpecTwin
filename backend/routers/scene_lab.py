@@ -1,10 +1,18 @@
 """Routes for the synthetic scene lab, V08-D virtual instrument lab, and run artifacts."""
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from arspectwin.instrument.virtual_twin import DerivedGratingOptics, GratingOpticsSpec
+from arspectwin.schemas import StrictModel
 from arspectwin.simulate.capability_registry import DomainIntersectionResult
+from arspectwin.simulate.scientific_spec import (
+    NoBoolFloat,
+    ion_density_ratio_from_ionization_fraction,
+    ionization_fraction_from_ion_density_ratio,
+)
 from backend.m1_simulator import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -26,6 +34,28 @@ from backend.virtual_lab import (
 )
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
+
+
+class ArIIAbundance(StrictModel):
+    kind: Literal["density_ratio", "ionization_fraction"]
+    value: NoBoolFloat
+
+
+@router.post("/virtual/convert-ar-ii-abundance", response_model=ArIIAbundance)
+def convert_ar_ii_abundance(request: ArIIAbundance) -> ArIIAbundance:
+    """Convert the entered dimensionless abundance to its other representation."""
+    try:
+        if request.kind == "density_ratio":
+            return ArIIAbundance(
+                kind="ionization_fraction",
+                value=ionization_fraction_from_ion_density_ratio(request.value),
+            )
+        return ArIIAbundance(
+            kind="density_ratio",
+            value=ion_density_ratio_from_ionization_fraction(request.value),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @router.get("/status", response_model=SceneLabStatus)
