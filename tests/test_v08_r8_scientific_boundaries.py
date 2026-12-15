@@ -133,6 +133,16 @@ def test_pmt_preflight_covers_half_band_and_offset() -> None:
     assert delayed.status_code == 200, delayed.text
     assert delayed.json()["compatible"] is False
     assert "ilsf_fwhm_nm.valid_time_s" in delayed.text
+    instrument["bin_width_s"]["value"] = 1e308
+    overflow = client.post(f"{URL}/check-compatibility", json=request)
+    assert overflow.status_code == 200, overflow.text
+    assert overflow.json()["compatible"] is False
+    assert "PMT gate interval must be finite" in overflow.text
+    instrument["bin_width_s"]["value"] = 1e-21
+    collapsed = client.post(f"{URL}/check-compatibility", json=request)
+    assert collapsed.status_code == 200, collapsed.text
+    assert collapsed.json()["compatible"] is False
+    assert "strictly increasing" in collapsed.text
 
 
 @pytest.mark.parametrize(

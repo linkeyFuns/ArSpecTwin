@@ -20,6 +20,7 @@ from typing import Literal
 from pydantic import ConfigDict, Field
 
 from arspectwin.instrument.virtual_twin import (
+    InstrumentCapabilityAssessment,
     VirtualInstrumentConfig,
     assess_instrument_capabilities,
 )
@@ -323,6 +324,32 @@ def _contains(
     return actual[0] >= domain[0] - rounding and actual[1] <= domain[1] + rounding
 
 
+def _pmt_time_domain_reasons(
+    instrument: VirtualInstrumentConfig,
+    spec: ScientificModelSpec,
+    capability: InstrumentCapabilityAssessment,
+) -> list[str]:
+    if not capability.can_output_synthetic_counts:
+        return [
+            f"pmt_mcs_time_resolved 缺少计数参数 {capability.missing_for_absolute_counts}"
+        ]
+    try:
+        gate = instrument.pmt_observation_time_s()
+    except ValueError as error:
+        return [str(error)]
+    reasons = []
+    for name, parameter in instrument.active_tracked_parameters(capability):
+        domain = parameter.valid_time_s
+        if domain is not None and not _contains(domain, gate):
+            reasons.append(f"{name}.valid_time_s {domain} s 未完整覆盖 PMT 门控 {gate} s")
+    population = spec.population_model
+    if isinstance(population, ReducedCRTransientPopulationSpec):
+        drive_time = population.time_s[0], population.time_s[-1]
+        if not _contains(drive_time, gate, scale_floor=1.0):
+            reasons.append(f"瞬态驱动时间域 {drive_time} s 未完整覆盖 PMT 门控 {gate} s")
+    return reasons
+
+
 def evaluate_scientific_compatibility(
     spec: ScientificModelSpec,
     instrument: VirtualInstrumentConfig | None = None,
@@ -423,26 +450,7 @@ def evaluate_scientific_compatibility(
                             curve.wavelength_nm[0], curve.wavelength_nm[-1]
                         )
                 if instrument.kind == "pmt_mcs_time_resolved":
-                    if not capability.can_output_synthetic_counts:
-                        reasons.append(
-                            "pmt_mcs_time_resolved 缺少计数参数 "
-                            f"{capability.missing_for_absolute_counts}"
-                        )
-                    else:
-                        gate = instrument.pmt_observation_time_s()
-                        for name, parameter in active_parameters:
-                            domain = parameter.valid_time_s
-                            if domain is not None and not _contains(domain, gate):
-                                reasons.append(
-                                    f"{name}.valid_time_s {domain} s 未完整覆盖 PMT 门控 {gate} s"
-                                )
-                        population = spec.population_model
-                        if isinstance(population, ReducedCRTransientPopulationSpec):
-                            drive_time = population.time_s[0], population.time_s[-1]
-                            if not _contains(drive_time, gate, scale_floor=1.0):
-                                reasons.append(
-                                    f"瞬态驱动时间域 {drive_time} s 未完整覆盖 PMT 门控 {gate} s"
-                                )
+                    reasons.extend(_pmt_time_domain_reasons(instrument, spec, capability))
             for name, domain in stage_domains.items():
                 if not _contains(domain, inst_band):
                     reasons.append(

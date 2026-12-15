@@ -545,12 +545,19 @@ class VirtualInstrumentConfig(StrictModel):
         if self.kind != "pmt_mcs_time_resolved" or bin_width_s is None or self.bin_count is None:
             raise ValueError("PMT time bounds require a PMT configuration with time bins")
         delay = self.gate_delay_s.value or 0.0
+        with np.errstate(over="ignore", invalid="ignore"):
+            edges = delay + np.arange(self.bin_count + 1, dtype=np.float64) * bin_width_s
+        if not np.all(np.isfinite(edges)) or not np.all(edges[1:] > edges[:-1]):
+            raise ValueError("PMT gate interval must be finite and strictly increasing")
         sigma = self.trigger_jitter_sigma_s.value or 0.0
         jitter = 0.0
         if sigma > 0.0:
             nodes, _ = np.polynomial.hermite.hermgauss(VIRTUAL_PMT_JITTER_QUADRATURE_ORDER)
             jitter = math.sqrt(2.0) * sigma * float(np.max(np.abs(nodes)))
-        return delay - jitter, delay + bin_width_s * self.bin_count + jitter
+        gate = float(edges[0]) - jitter, float(edges[-1]) + jitter
+        if not all(map(math.isfinite, gate)) or gate[1] <= gate[0]:
+            raise ValueError("PMT gate interval must be finite and strictly increasing")
+        return gate
 
     def active_tracked_parameters(
         self, capability: InstrumentCapabilityAssessment,
