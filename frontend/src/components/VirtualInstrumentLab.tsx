@@ -23,6 +23,7 @@ interface VirtualInstrumentConfig {
     | 'pmt_mcs_time_resolved'
     | 'gated_intensified_array'
   wavelength_medium: 'vacuum' | 'air'
+  requires_transient_source: boolean
   band_min_nm: number
   band_max_nm: number
   n_channels: number
@@ -30,6 +31,12 @@ interface VirtualInstrumentConfig {
   ilsf_lorentz_fraction: TrackedParameter
   exposure_s: TrackedParameter
   dark_rate_counts_s: TrackedParameter
+  gate_delay_s?: TrackedParameter
+  gate_width_s?: TrackedParameter
+  bin_width_s?: TrackedParameter
+  trigger_jitter_sigma_s?: TrackedParameter
+  bin_count?: number | null
+  acquired_windows?: number | null
   [key: string]: unknown
 }
 
@@ -59,11 +66,13 @@ interface SpectrumCurves {
   emergent_W_m2_sr_nm: number[]
   convolved_W_m2_sr_nm: number[] | null
   full_point_count: number
+  species_W_m2_sr_nm: Record<string, number[]>
 }
 
-type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet' | 'm2_cr' | 'm2_eedf'
+type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet'
+  | 'm2_cr' | 'm2_eedf' | 'ar_n2' | 'transient_ar_i'
 
-function parseEedfDistribution(text: string): Record<string, unknown> | null {
+function parseJsonObject(text: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(text)
     if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -75,20 +84,39 @@ function parseEedfDistribution(text: string): Record<string, unknown> | null {
   return null
 }
 
+interface TransientSourcePreview {
+  trajectory_sha256: string
+  method: string
+  spectrum_time_s: number
+  time_s: number[]
+  electron_temperature_eV: number[]
+  electron_density_m3: number[]
+  population_by_state_m3: Record<string, number[]>
+  state_labels: Record<string, string>
+}
+
+interface TimeResolvedCounts {
+  time_bin_centers_s: number[]
+  expected_counts_by_wavelength_and_bin: number[][]
+  sampled_counts_by_wavelength_and_bin: number[][] | null
+  trigger_delay_s: number
+  trigger_jitter_std_s: number
+}
+
 interface SynthesizeResponse {
   physics_cache_id: string
   species_mode: VirtualPhysicsMode
   spectrum_sha256: string
   line_counts: Record<string, number>
   scientific_scope: string
+  missing_physics: string[]
+  transient_source: TransientSourcePreview | null
+  n2_coupling_model: string | null
   spectrum: SpectrumCurves
 }
 
-interface ObserveResponse {
-  physics_cache_id: string
+interface ObserveResponse extends SynthesizeResponse {
   kinetics_recomputed: boolean
-  species_mode: VirtualPhysicsMode
-  spectrum_sha256: string
   instrument_enabled: boolean
   config_id: string
   config_sha256: string
@@ -103,13 +131,16 @@ interface ObserveResponse {
   provenance_summary: Record<string, string>
   parameter_roles: Record<string, 'operator' | 'identity_only' | 'inactive'>
   applicability_notes: string[]
-  scientific_scope: string
-  line_counts: Record<string, number>
-  spectrum: SpectrumCurves
+  time_resolved_counts: TimeResolvedCounts | null
+  gate_mean_spectrum: SpectrumCurves | null
   observation_axis_nm: number[]
   observation_unit: string
+  sampled_observation_unit: string | null
   expected_observation: number[]
   sampled_observation: number[] | null
+  iccd_readout: { expected_full_well_mask: boolean[]; sampled_saturated_mask: boolean[] | null } | null
+  run_id: string | null
+  artifacts: Record<string, string>
 }
 
 interface DerivedOptics {
@@ -128,6 +159,16 @@ const API = '/api/scene-lab/virtual'
 const fieldCls =
   'w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900'
 const cardCls = 'rounded-lg border border-slate-200 bg-white p-4'
+const syntheticDrive = JSON.stringify({
+  time_s: [0, 10e-6, 18e-6, 35e-6, 80e-6],
+  electron_temperature_eV: [1, 1, 3.8, 1, 1],
+  electron_density_m3: [1e14, 1e14, 5e17, 5e14, 1e14],
+  neutral_argon_density_m3: 1e21,
+  line_of_sight_m: 0.05,
+}, null, 2)
+
+const transientArrayPreset = 'iccd-gated-v08'
+const steadyArrayPreset = 'array-standard-v08'
 
 async function readJson<T>(res: Response): Promise<T> {
   const body = await res.json()
@@ -157,6 +198,15 @@ export function VirtualInstrumentLab() {
   const [colDensity, setColDensity] = useState(1e15)
   const [n2TrotK, setN2TrotK] = useState(650.0)
   const [n2ColDensity, setN2ColDensity] = useState(2e14)
+  const [arPopulations, setArPopulations] = useState({
+    ar_blend_population_m3: 1e14,
+    ar_isolated_population_m3: 1.2e14,
+  })
+  const [mixedTriplet, setMixedTriplet] = useState(false)
+  const [driveText, setDriveText] = useState(syntheticDrive)
+  const [transientMethod, setTransientMethod] = useState('Radau')
+  const isTransient = speciesMode === 'transient_ar_i'
+  const isMixed = speciesMode === 'ar_n2'
   const [crConditions, setCrConditions] = useState({
     electron_density_m3: 1e16,
     neutral_argon_density_m3: 1e21,
@@ -173,9 +223,13 @@ export function VirtualInstrumentLab() {
   const [activeConfig, setActiveConfig] = useState<VirtualInstrumentConfig | null>(null)
   const scanning = activeConfig?.kind === 'scanning_monochromator' ||
     activeConfig?.kind === 'pmt_mcs_time_resolved'
+  const matchingPresets = presets?.builtin_presets.filter((preset) => (
+    preset.kind === 'ideal_spectrum' || Boolean(preset.requires_transient_source) === isTransient
+  )) ?? []
   const [jsonText, setJsonText] = useState('')
   const [saveId, setSaveId] = useState('custom-virtual-01')
   const [sampleSeedEnabled, setSampleSeedEnabled] = useState(false)
+  const [saveArtifacts, setSaveArtifacts] = useState(false)
   const [randomSeed, setRandomSeed] = useState(20261214)
 
   // Path B optics inputs
@@ -209,7 +263,7 @@ export function VirtualInstrumentLab() {
         setPresets(data)
         if (data.builtin_presets.length > 0) {
           const def =
-            data.builtin_presets.find((p) => p.config_id === 'array-standard-v08') ??
+            data.builtin_presets.find((p) => p.config_id === steadyArrayPreset) ??
             data.builtin_presets[0]
           const adapted: VirtualInstrumentConfig = {
             ...def,
@@ -232,22 +286,25 @@ export function VirtualInstrumentLab() {
     setSpeciesMode(next)
     setPhysicsResult(null)
     setObserveResult(null)
-    if (next === 'n2_sps' || next === 'n2_triplet') {
-      setSourceMinNm(332.0)
-      setSourceMaxNm(383.0)
-      if (activeConfig) {
-        const updated = { ...activeConfig, band_min_nm: 334.0, band_max_nm: 381.0 }
-        setActiveConfig(updated)
-        setJsonText(JSON.stringify(updated, null, 2))
+    const transient = next === 'transient_ar_i'
+    const uv = next === 'n2_sps' || next === 'n2_triplet' || next === 'ar_n2'
+    const [lo, hi] = transient ? [744.0, 756.0] : uv ? [332.0, 383.0] : [740.0, 820.0]
+    setSourceMinNm(lo)
+    setSourceMaxNm(hi)
+    const defaultId = transient ? transientArrayPreset : steadyArrayPreset
+    if (transient !== isTransient) {
+      const preset = presets?.builtin_presets.find((entry) => entry.config_id === defaultId)
+      if (preset) {
+        setInputTab('quick')
+        setInstrumentEnabled(true)
+        updateConfig(uv ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 } : preset)
       }
-    } else {
-      setSourceMinNm(740.0)
-      setSourceMaxNm(820.0)
-      if (activeConfig) {
-        const updated = { ...activeConfig, band_min_nm: 745.0, band_max_nm: 815.0 }
-        setActiveConfig(updated)
-        setJsonText(JSON.stringify(updated, null, 2))
-      }
+    } else if (activeConfig) {
+      updateConfig({
+        ...activeConfig,
+        band_min_nm: uv ? 334.0 : 745.0,
+        band_max_nm: uv ? 381.0 : 815.0,
+      })
     }
   }
 
@@ -268,7 +325,8 @@ export function VirtualInstrumentLab() {
     setInstrumentEnabled(found.kind !== 'ideal_spectrum')
   }
 
-  const eedfDistribution = speciesMode === 'm2_eedf' ? parseEedfDistribution(eedfText) : null
+  const eedfDistribution = speciesMode === 'm2_eedf' ? parseJsonObject(eedfText) : null
+  const transientDrive = isTransient ? parseJsonObject(driveText) : null
   const physicsPayload = {
     species_mode: speciesMode,
     source_min_nm: sourceMinNm,
@@ -286,6 +344,13 @@ export function VirtualInstrumentLab() {
     eedf: eedfDistribution
       ? { ...eedfDistribution, ...crConditions, energy_gap_convention: energyGapConvention }
       : null,
+    ar_n2: isMixed ? {
+      ...arPopulations,
+      n2_rotational_temperature_K: n2TrotK,
+      n2_upper_v0_column_density_m2: n2ColDensity,
+      n2_use_triplet_reference: mixedTriplet,
+    } : null,
+    transient: transientDrive ? { drive: transientDrive, method: transientMethod } : null,
   }
   const physicsPayloadJson = JSON.stringify(physicsPayload)
   const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
@@ -298,6 +363,7 @@ export function VirtualInstrumentLab() {
       if (speciesMode === 'm2_eedf' && !eedfDistribution) {
         throw new Error('请粘贴有效的 EEDF JSON 对象。')
       }
+      if (isTransient && !transientDrive) throw new Error('请输入有效的瞬态驱动 JSON 对象。')
       const res = await fetch(`${API}/synthesize`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -327,6 +393,7 @@ export function VirtualInstrumentLab() {
       if (speciesMode === 'm2_eedf' && !eedfDistribution) {
         throw new Error('请粘贴有效的 EEDF JSON 对象。')
       }
+      if (isTransient && !transientDrive) throw new Error('请输入有效的瞬态驱动 JSON 对象。')
       let cfgToUse = activeConfig
       if (inputTab === 'json' && instrumentEnabled) {
         cfgToUse = JSON.parse(jsonText) as VirtualInstrumentConfig
@@ -339,6 +406,7 @@ export function VirtualInstrumentLab() {
         instrument_enabled: instrumentEnabled,
         instrument: instrumentEnabled ? cfgToUse : null,
         random_seed: sampleSeedEnabled ? randomSeed : null,
+        save_artifacts: saveArtifacts,
       }
       const res = await fetch(`${API}/observe`, {
         method: 'POST',
@@ -349,14 +417,7 @@ export function VirtualInstrumentLab() {
       setObserveResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
-        setPhysicsResult({
-          physics_cache_id: data.physics_cache_id,
-          species_mode: data.species_mode,
-          spectrum_sha256: data.spectrum_sha256,
-          line_counts: data.line_counts,
-          scientific_scope: data.scientific_scope,
-          spectrum: data.spectrum,
-        })
+        setPhysicsResult(data)
       }
       setMessage(
         data.kinetics_recomputed
@@ -446,6 +507,11 @@ export function VirtualInstrumentLab() {
   }
 
   const curves = observeResult?.spectrum ?? physicsResult?.spectrum ?? null
+  const transientResult = physicsResult?.transient_source ?? null
+  const timeResolved = observeResult?.time_resolved_counts ?? null
+  const gateMean = observeResult?.gate_mean_spectrum ?? null
+  const iccdReadout = observeResult?.iccd_readout ?? null
+  const mixedModel = physicsResult?.n2_coupling_model
 
   return (
     <div className="grid gap-4">
@@ -504,6 +570,12 @@ export function VirtualInstrumentLab() {
                 <option value="m2_eedf" disabled={!presets?.m2_eedf_available}>
                   Ar I 15 态非 Maxwellian EEDF（未审查）
                 </option>
+                <option value="ar_n2" disabled={!presets?.n2_sps_available}>
+                  Ar I + N₂ SPS 独立布居（合成 Ar 线）
+                </option>
+                <option value="transient_ar_i" disabled={!presets?.m2_available}>
+                  瞬态 Ar I 15 态 Maxwellian CR
+                </option>
               </select>
             </label>
             <label className="grid gap-1 text-xs text-slate-700">
@@ -526,7 +598,7 @@ export function VirtualInstrumentLab() {
                 onChange={(e) => setSourceMaxNm(Number(e.target.value))}
               />
             </label>
-            {speciesMode === 'n2_sps' || speciesMode === 'n2_triplet' ? (
+            {speciesMode === 'n2_sps' || speciesMode === 'n2_triplet' || isMixed ? (
               <>
                 <label className="grid gap-1 text-xs text-slate-700">
                   转动温度 T_rot / K
@@ -547,6 +619,46 @@ export function VirtualInstrumentLab() {
                     value={n2ColDensity}
                     onChange={(e) => setN2ColDensity(Number(e.target.value))}
                   />
+                </label>
+                {isMixed && (
+                  <>
+                    {([
+                      ['ar_blend_population_m3', 'Ar I 混叠线的上态密度 / m⁻³'],
+                      ['ar_isolated_population_m3', 'Ar I 孤立线的上态密度 / m⁻³'],
+                    ] as const).map(([key, label]) => (
+                      <label key={key} className="grid gap-1 text-xs text-slate-700">
+                        {label}
+                        <input type="number" step="any" className={fieldCls} value={arPopulations[key]}
+                          onChange={(e) => setArPopulations({ ...arPopulations, [key]: Number(e.target.value) })} />
+                      </label>
+                    ))}
+                    <label className="grid gap-1 text-xs text-slate-700">
+                      光程 L / m
+                      <input type="number" step="any" className={fieldCls} value={losM}
+                        onChange={(e) => setLosM(Number(e.target.value))} />
+                    </label>
+                    <label className="flex items-center gap-2 text-xs text-slate-700">
+                      <input type="checkbox" checked={mixedTriplet}
+                        onChange={(e) => setMixedTriplet(e.target.checked)} />
+                      对 N₂ 使用三重态精细结构参考谱
+                    </label>
+                  </>
+                )}
+              </>
+            ) : isTransient ? (
+              <>
+                <label className="grid gap-1 text-xs text-slate-700">
+                  刚性 ODE 求解方法
+                  <select className={fieldCls} value={transientMethod}
+                    onChange={(e) => setTransientMethod(e.target.value)}>
+                    <option value="Radau">Radau</option>
+                    <option value="BDF">BDF</option>
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
+                  瞬态驱动 JSON（节点时间以 s 为单位，节点间线性插值）
+                  <textarea className={`${fieldCls} font-mono`} rows={8} value={driveText}
+                    onChange={(e) => setDriveText(e.target.value)} />
                 </label>
               </>
             ) : isCrSource ? (
@@ -718,12 +830,12 @@ export function VirtualInstrumentLab() {
                   value={activeConfig.config_id}
                   onChange={(e) => selectPreset(e.target.value)}
                 >
-                  {(presets?.builtin_presets ?? []).map((p) => (
+                  {matchingPresets.map((p) => (
                     <option key={p.config_id} value={p.config_id}>
                       {p.label} [{p.kind}]
                     </option>
                   ))}
-                  {!(presets?.builtin_presets ?? []).some(
+                  {!matchingPresets.some(
                     (p) => p.config_id === activeConfig.config_id,
                   ) && (
                     <option value={activeConfig.config_id}>
@@ -791,6 +903,36 @@ export function VirtualInstrumentLab() {
                   }
                 />
               </label>
+              {activeConfig.requires_transient_source && (
+                <>
+                  {(activeConfig.kind === 'gated_intensified_array'
+                    ? [['gate_delay_s', '门起点'], ['gate_width_s', '门宽']] as const
+                    : [['gate_delay_s', '触发延迟'], ['bin_width_s', '时间箱宽'],
+                      ['trigger_jitter_sigma_s', '触发抖动标准差']] as const
+                  ).map(([key, label]) => (
+                    <label key={key} className="grid gap-1 text-xs text-slate-700">
+                      {label} / µs
+                      <input type="number" min="0" step="any" className={fieldCls}
+                        value={(activeConfig[key]?.value ?? 0) * 1e6}
+                        onChange={(e) => updateConfig({
+                          ...activeConfig,
+                          [key]: { value: Number(e.target.value) * 1e-6, unit: 's',
+                            source: 'user_defined', is_assumption: true, reviewed: false },
+                        })} />
+                    </label>
+                  ))}
+                  {activeConfig.kind === 'pmt_mcs_time_resolved' && (
+                    ([['bin_count', '每窗时间箱数'], ['acquired_windows', '采集窗数']] as const).map(([key, label]) => (
+                      <label key={key} className="grid gap-1 text-xs text-slate-700">
+                        {label}
+                        <input type="number" min="1" step="1" className={fieldCls}
+                          value={activeConfig[key] ?? ''}
+                          onChange={(e) => updateConfig({ ...activeConfig, [key]: Number(e.target.value) })} />
+                      </label>
+                    ))
+                  )}
+                </>
+              )}
               <label className="flex items-center gap-2 text-xs text-slate-700 sm:col-span-2">
                 <input
                   type="checkbox"
@@ -943,6 +1085,11 @@ export function VirtualInstrumentLab() {
             </div>
           )}
 
+          <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" checked={saveArtifacts}
+              onChange={(e) => setSaveArtifacts(e.target.checked)} />
+            保存完整科研产物
+          </label>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -1015,14 +1162,25 @@ export function VirtualInstrumentLab() {
       {curves && (
         <section className={cardCls}>
           <h3 className="mb-2 text-sm font-semibold text-slate-900">
-            物理本征谱 / 出射谱 / 仪器卷积后光谱（W m⁻² sr⁻¹ nm⁻¹，完整点数 {curves.full_point_count}）
+            {transientResult ? `源谱快照，t = ${(transientResult.spectrum_time_s * 1e6).toPrecision(4)} µs` : '物理本征谱与出射谱'}
+            {' '}（W m⁻² sr⁻¹ nm⁻¹，完整点数 {curves.full_point_count}）
           </h3>
+          {mixedModel && (
+            <p className="mb-2 text-xs text-slate-700">
+              独立布居叠加 · {mixedModel === 'exact_3pi_intermediate_coupling_matrix'
+                ? 'N₂ 三重态精细结构参考谱' : 'N₂ Hund case (b) 自旋求和'}
+            </p>
+          )}
           <SpectrumChart
             x={curves.wavelength_nm}
             physicalXAxis
+            showLegend
             series={[
               { name: '本征谱', data: curves.intrinsic_W_m2_sr_nm, color: '#94a3b8' },
               { name: '出射谱', data: curves.emergent_W_m2_sr_nm, color: '#2563eb' },
+              ...Object.entries(curves.species_W_m2_sr_nm).map(([name, data], i) => ({
+                name, data, color: i === 0 ? '#A75425' : '#275D7F', dash: i === 0 ? '6 3' : '2 3',
+              })),
               ...(curves.convolved_W_m2_sr_nm
                 ? [{ name: '仪器线型作用后', data: curves.convolved_W_m2_sr_nm, color: '#dc2626' }]
                 : []),
@@ -1031,18 +1189,46 @@ export function VirtualInstrumentLab() {
         </section>
       )}
 
+      {transientResult && <TransientPopulationView source={transientResult} />}
+
+      {gateMean && (
+        <section className={cardCls}>
+          <h3 className="mb-2 text-sm font-semibold text-slate-900">ICCD 门内平均谱（W m⁻² sr⁻¹ nm⁻¹）</h3>
+          <SpectrumChart x={gateMean.wavelength_nm} physicalXAxis showLegend series={[
+            { name: '门内平均出射谱', data: gateMean.emergent_W_m2_sr_nm, color: '#2563eb' },
+            ...(gateMean.convolved_W_m2_sr_nm
+              ? [{ name: '仪器线型作用后', data: gateMean.convolved_W_m2_sr_nm, color: '#A75425', dash: '6 3' }]
+              : []),
+          ]} />
+        </section>
+      )}
+
+      {observeResult && timeResolved && (
+        <TimeBinView key={observeResult.config_sha256} axis={observeResult.observation_axis_nm}
+          totals={observeResult.expected_observation} counts={timeResolved} />
+      )}
+
+      {physicsResult?.missing_physics.length ? (
+        <details className={cardCls}>
+          <summary className="text-sm font-medium text-slate-900">模型未覆盖的物理过程</summary>
+          <ul className="mt-2 list-disc pl-5 text-xs text-slate-700">
+            {physicsResult.missing_physics.map((name) => <li key={name}>{name}</li>)}
+          </ul>
+        </details>
+      ) : null}
+
       {observeResult && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className={cardCls}>
             <h3 className="mb-2 text-sm font-semibold text-slate-900">
-              虚拟观测输出（单位：{observeResult.observation_unit}）
+              {iccdReadout ? 'ICCD 增益后线性期望（计数）' : `虚拟观测输出（${observeResult.observation_unit}）`}
             </h3>
             <SpectrumChart
               x={observeResult.observation_axis_nm}
               physicalXAxis
               series={[
                 { name: '期望观测', data: observeResult.expected_observation, color: '#0f766e' },
-                ...(observeResult.sampled_observation
+                ...(!iccdReadout && observeResult.sampled_observation
                   ? [
                       {
                         name: '随机噪声采样',
@@ -1053,6 +1239,24 @@ export function VirtualInstrumentLab() {
                   : []),
               ]}
             />
+            {iccdReadout && (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs text-slate-700">
+                  达到满阱的期望通道数 {iccdReadout.expected_full_well_mask.filter(Boolean).length}
+                  {iccdReadout.sampled_saturated_mask && (
+                    <>，抽样饱和通道数 {iccdReadout.sampled_saturated_mask.filter(Boolean).length}</>
+                  )}
+                </p>
+                {observeResult.sampled_observation && (
+                  <>
+                    <h4 className="text-sm font-semibold text-slate-900">ICCD ADC 量化读数（按满阱标尺换算为计数）</h4>
+                    <SpectrumChart x={observeResult.observation_axis_nm} physicalXAxis series={[
+                      { name: 'ADC 读数', data: observeResult.sampled_observation, color: '#A75425' },
+                    ]} />
+                  </>
+                )}
+              </div>
+            )}
           </section>
 
           <section className={cardCls}>
@@ -1096,6 +1300,60 @@ export function VirtualInstrumentLab() {
           </section>
         </div>
       )}
+      {observeResult?.run_id && (
+        <section className={cardCls}>
+          <h3 className="text-sm font-semibold text-slate-900">科研产物 · {observeResult.run_id}</h3>
+          <ul className="mt-2 flex flex-wrap gap-4 text-sm">
+            {Object.entries(observeResult.artifacts).map(([name, url]) => (
+              <li key={name}><a href={url} className="text-blue-800 underline" download>{name}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
+  )
+}
+
+function TransientPopulationView({ source }: { source: TransientSourcePreview }) {
+  const states = Object.keys(source.population_by_state_m3)
+  const [selected, setSelected] = useState(states.find((name) => name !== 'ar-i-ground') ?? states[0])
+  const state = source.population_by_state_m3[selected] ? selected : states[0]
+  return (
+    <section className={cardCls}>
+      <h3 className="mb-2 text-sm font-semibold text-slate-900">瞬态 Ar I 能级布居（m⁻³，{source.method}）</h3>
+      <label className="mb-2 block max-w-sm text-xs text-slate-700">
+        能级
+        <select className={fieldCls} value={state} onChange={(e) => setSelected(e.target.value)}>
+          {states.map((name) => <option key={name} value={name}>{source.state_labels[name] ?? name}</option>)}
+        </select>
+      </label>
+      <SpectrumChart x={source.time_s.map((value) => value * 1e6)} xLabel="时间 / µs"
+        physicalXAxis series={[{ name: source.state_labels[state] ?? state,
+          data: source.population_by_state_m3[state], color: '#275D7F' }]} />
+    </section>
+  )
+}
+
+function TimeBinView({ axis, totals, counts }: { axis: number[]; totals: number[]; counts: TimeResolvedCounts }) {
+  const [index, setIndex] = useState(() => totals.reduce((best, value, i) => value > totals[best] ? i : best, 0))
+  const sampled = counts.sampled_counts_by_wavelength_and_bin?.[index]
+  return (
+    <section className={cardCls}>
+      <h3 className="mb-2 text-sm font-semibold text-slate-900">PMT/MCS 原生时间箱计数</h3>
+      <label className="mb-2 block max-w-sm text-xs text-slate-700">
+        扫描设定波长 / nm
+        <select className={fieldCls} value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+          {axis.map((value, i) => <option key={value} value={i}>{value.toPrecision(8)}</option>)}
+        </select>
+      </label>
+      <p className="mb-2 text-xs text-slate-600">
+        触发延迟 {(counts.trigger_delay_s * 1e6).toPrecision(4)} µs，抖动标准差 {(counts.trigger_jitter_std_s * 1e6).toPrecision(4)} µs
+      </p>
+      <SpectrumChart x={counts.time_bin_centers_s.map((value) => value * 1e6)} xLabel="时间箱中心 / µs"
+        physicalXAxis showLegend series={[
+          { name: '期望计数', data: counts.expected_counts_by_wavelength_and_bin[index], color: '#275D7F' },
+          ...(sampled ? [{ name: '随机采样计数', data: sampled, color: '#A75425', dash: '6 3' }] : []),
+        ]} />
+    </section>
   )
 }

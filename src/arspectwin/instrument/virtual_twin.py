@@ -1116,7 +1116,7 @@ def load_virtual_instrument_from_hardware_profile(
 def builtin_virtual_instrument_presets(
     *, hardware_profile_yaml: Path | None = None
 ) -> tuple[VirtualInstrumentConfig, ...]:
-    """Return built-in ideal, array, scanning, and optional hardware-profile virtual configs."""
+    """Return built-in steady and transient virtual configs, with optional station profiles."""
     presets: list[VirtualInstrumentConfig] = [
         VirtualInstrumentConfig(
             config_id="ideal-physical-off",
@@ -1214,6 +1214,56 @@ def builtin_virtual_instrument_presets(
             dark_rate_counts_s=TrackedParameter(value=8.0, unit="counts/s", source="preset"),
             maximum_linear_rate_counts_s=TrackedParameter(
                 value=1.0e6, unit="counts/s", source="preset"
+            ),
+            grating_index=2,
+            entrance_slit_um=TrackedParameter(value=50.0, unit="um", source="preset"),
+            exit_slit_um=TrackedParameter(value=100.0, unit="um", source="preset"),
+        ),
+        VirtualInstrumentConfig(
+            config_id="iccd-gated-v08",
+            label="门控增强阵列 ICCD（合成计数）",
+            mode="parametric", kind="gated_intensified_array", requires_transient_source=True,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            band_min_nm=748.0, band_max_nm=754.0, n_channels=80,
+            ilsf_fwhm_nm=TrackedParameter(value=0.15, unit="nm", source="preset"),
+            relative_response=SpectralCurveSpec(
+                wavelength_nm=(190.0, 1150.0), values=(1.0, 1.0), source="preset",
+            ),
+            conversion_counts_m2_sr_per_joule=TrackedParameter(
+                value=1.0e4, unit="counts m^2 sr / J", source="preset",
+            ),
+            gate_delay_s=TrackedParameter(value=15e-6, unit="s", source="preset"),
+            gate_width_s=TrackedParameter(value=8e-6, unit="s", source="preset"),
+            intensifier_gain=TrackedParameter(
+                value=20.0, unit="counts/photoelectron", source="preset",
+            ),
+            dark_rate_counts_s=TrackedParameter(value=10.0, unit="counts/s", source="preset"),
+            read_noise_std_counts=TrackedParameter(value=2.0, unit="counts", source="preset"),
+            full_well_counts=TrackedParameter(value=1.0e5, unit="counts", source="preset"),
+            adc_bits=16,
+        ),
+        VirtualInstrumentConfig(
+            config_id="pmt-mcs-transient-v08",
+            label="扫描 PMT/MCS（瞬态合成计数）",
+            mode="parametric", kind="pmt_mcs_time_resolved", requires_transient_source=True,
+            wavelength_medium=WavelengthMedium.VACUUM,
+            band_min_nm=748.0, band_max_nm=754.0, n_channels=17,
+            ilsf_fwhm_nm=TrackedParameter(value=0.2, unit="nm", source="preset"),
+            collection_etendue_m2_sr=TrackedParameter(
+                value=1.0e-15, unit="m^2 sr", source="preset",
+            ),
+            optical_transmission=TrackedParameter(
+                value=0.25, unit="dimensionless", source="preset",
+            ),
+            quantum_efficiency=SpectralCurveSpec(
+                wavelength_nm=(190.0, 1150.0), values=(0.5, 0.5), source="preset",
+            ),
+            gate_delay_s=TrackedParameter(value=8e-6, unit="s", source="preset"),
+            bin_width_s=TrackedParameter(value=6e-6, unit="s", source="preset"),
+            bin_count=8, acquired_windows=40,
+            dark_rate_counts_s=TrackedParameter(value=8.0, unit="counts/s", source="preset"),
+            maximum_linear_rate_counts_s=TrackedParameter(
+                value=1.0e6, unit="counts/s", source="preset",
             ),
             grating_index=2,
             entrance_slit_um=TrackedParameter(value=50.0, unit="um", source="preset"),

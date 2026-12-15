@@ -609,14 +609,15 @@ def _two_state_iccd_setup() -> tuple[AtomicSnapshot, VirtualInstrumentConfig]:
     return snap, iccd_cfg
 
 
+class _FastRelaxation:
+    state_ids = ("g", "u")
+
+    def rate_matrix_s(self, electron_temperature_eV: float, electron_density_m3: float):
+        return np.array([[-1.0, 1e8], [1.0, -1e8]], dtype=np.float64)
+
+
 @pytest.mark.parametrize("method", ["Radau", "BDF"])
 def test_iccd_resolves_fast_relaxation_under_a_constant_drive(method: str) -> None:
-    class FastRelaxation:
-        state_ids = ("g", "u")
-
-        def rate_matrix_s(self, electron_temperature_eV: float, electron_density_m3: float):
-            return np.array([[-1.0, 1e8], [1.0, -1e8]], dtype=np.float64)
-
     snap, iccd = _two_state_iccd_setup()
     gate_s = 1e-3
     total = 1e20
@@ -635,7 +636,7 @@ def test_iccd_resolves_fast_relaxation_under_a_constant_drive(method: str) -> No
     signals = []
     for upper in (initial_upper, steady_upper):
         solution = solve_transient_cr(
-            FastRelaxation(), drive, initial_populations_m3=(total - upper, upper),
+            _FastRelaxation(), drive, initial_populations_m3=(total - upper, upper),
             eval_times_s=(0.0, gate_s), method=method,
         )
         obs = observe_transient_solution_with_virtual_instrument(
@@ -648,6 +649,40 @@ def test_iccd_resolves_fast_relaxation_under_a_constant_drive(method: str) -> No
     transient_area = (initial_upper - steady_upper) * -math.expm1(-decay_rate * gate_s) / decay_rate
     expected_ratio = 1.0 + transient_area / (steady_upper * gate_s)
     assert signals[0] / signals[1] == pytest.approx(expected_ratio, rel=1e-6)
+
+
+def test_virtual_pmt_resolves_stiff_relaxation_under_a_constant_drive() -> None:
+    atomic, _ = _two_state_iccd_setup()
+    gate_s, initial_upper, total = 1e-3, 1e18, 1e20
+    decay_rate = 1e8 + 1.0
+    steady_upper = total / decay_rate
+    drive = TransientPlasmaDrive(
+        time_s=(0.0, gate_s), electron_temperature_eV=(1.0, 1.0),
+        electron_density_m3=(1e16, 1e16), neutral_argon_density_m3=total, line_of_sight_m=0.05,
+    )
+    preset = next(cfg for cfg in builtin_virtual_instrument_presets()
+                  if cfg.config_id == "pmt-mcs-transient-v08")
+    config = VirtualInstrumentConfig.model_validate({
+        **preset.model_dump(), "band_min_nm": 750.35, "band_max_nm": 750.43,
+        "n_channels": 2, "acquired_windows": 1, "bin_count": 1,
+        "gate_delay_s": TrackedParameter(value=0.0, unit="s", source="ideal"),
+        "bin_width_s": TrackedParameter(value=gate_s, unit="s", source="user_defined"),
+        "dark_rate_counts_s": TrackedParameter(value=0.0, unit="counts/s", source="ideal"),
+    })
+    counts = []
+    for upper in (initial_upper, steady_upper):
+        solution = solve_transient_cr(
+            _FastRelaxation(), drive, initial_populations_m3=(total - upper, upper),
+            eval_times_s=(0.0, gate_s), method="Radau",
+        )
+        prediction = observe_transient_solution_with_virtual_instrument(
+            solution, atomic, line_of_sight_m=drive.line_of_sight_m, config=config,
+        )
+        assert prediction.native_transient_sr430 is not None
+        counts.append(float(np.sum(prediction.expected_observation)))
+    area = (initial_upper - steady_upper) * -math.expm1(-decay_rate * gate_s) / decay_rate
+    reference_ratio = 1.0 + area / (steady_upper * gate_s)
+    assert counts[0] / counts[1] == pytest.approx(reference_ratio, rel=1e-6)
 
 
 def test_steady_vs_transient_semantic_isolation_and_iccd_gating() -> None:
@@ -791,6 +826,17 @@ def test_v08e_two_axis_batch_sweep_reuse_and_leakage_detection() -> None:
     assert bad_audit.passed is False
     assert len(bad_audit.group_overlap_pairs) >= 1
     assert len(bad_audit.emergent_hash_overlap_pairs) >= 1
+
+    assert not audit_virtual_sweep_leakage(()).passed
+    near = tampered[0].model_copy(update={
+        "physical_group_id": "close-but-different-group",
+        "physical_parameters": {"amp": phys[0].parameters["amp"] * (1.0 + 1e-10)},
+        "emergent_sha256": "sha256:" + "1" * 64,
+    })
+    overlap = audit_virtual_sweep_leakage((near, sweep.records[0]))
+    assert not overlap.passed
+    assert not overlap.group_overlap_pairs and not overlap.emergent_hash_overlap_pairs
+    assert overlap.near_duplicate_pairs and overlap.observation_overlap_pairs
 
 
 def test_v08f_all_six_sensitivity_studies_and_v08g_ml_benchmark() -> None:

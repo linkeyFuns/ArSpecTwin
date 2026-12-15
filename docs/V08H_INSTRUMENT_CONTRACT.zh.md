@@ -47,3 +47,41 @@ ICCD 初级期望值包含门内光电子及增益前等效暗事件。抽样顺
 具备 M2 原子快照、截面表和清单时，可选择 15 态 Maxwellian 碰撞辐射模型（CR）或表格化电子能量分布（EEDF）。EEDF 还需 Puech 源清单，并沿用逆向速率未审查标记。输入 JSON 使用 `energy_eV`、`probability_per_eV`、`omitted_probability` 和 `description`，能隙约定由界面单独选择。参数单位与现有 M2 服务一致，源谱采用真空波长及光学薄模型。后端复用现有正演并返回源文件哈希，阵列与 SR430 扫描可以复用同一源谱。显式复用遇到缓存失效时提示重新合成。
 
 当前模型、近似及后续齐备条件见 [V0.8-H 验收计划](../tasks/plan.md#v08-h-虚拟仪器科学契约与统一工作台2026-12-14)。
+
+## 独立布居混合谱与瞬态 Ar I
+
+- **Ar I + N₂ SPS**。选择独立布居模型，输入两条合成 Ar I 示例线的上态体密度和 N₂ 的转动温度及上态柱密度。可切换 Hund case (b) 与三重态参考谱。界面显示两个物种分量和总出射谱，阵列与扫描复用同一合成结果。物种间能量转移、自洽布居和耦合辐射传输在科学限制中列出。
+- **瞬态 Ar I**。先填写 `time_s`、`electron_temperature_eV`、`electron_density_m3`、`neutral_argon_density_m3`、`line_of_sight_m`，再选 Radau 或 BDF。节点间线性插值，初值为基态。15 态表格化模型的电子温度覆盖 1–5 eV。统一工作台接收 2–64 个节点、最长 2 ms 的波形。源谱快照使用电子密度达到峰值的最早节点，布居曲线附时间坐标。
+- **瞬态虚拟仪器**。ICCD 使用有限门平均谱和增益后期望计数。PMT/MCS 输出逐波长的原生时间箱，并可按设定波长查看期望及抽样曲线。时间箱中心包含名义触发延迟。源谱最小、最大波长约束可选的观测区间，内部仪器算子从同一布居解重建通带及线翼。改变仪器复用布居解，修改驱动后须重新求解。
+- **瞬态积分边界**。虚拟 PMT/MCS 在驱动拐点和 ODE 内部时间步切分门积分，以捕获恒定驱动中的快速弛豫。单箱最多 1024 个积分面板，并保留整体预算与连续峰值门禁。历史 SR430 的直接调用保留默认分段与原配置摘要。
+
+## 科研产物与重放
+
+在观测前选中「保存完整科研产物」。运行结果提供 `request.json`、`result.json`、`manifest.json` 和 `receipt.json`。它们保存在 `runs/virtual_lab/<run_id>/`。`result.json` 保存完整本征谱、出射谱、仪器线型作用谱和原生观测。PMT/MCS 使用实际波长×时间箱通带积分输出，ICCD 附门内平均谱、光电子期望及满阱和抽样饱和掩码。瞬态另有 `transient-spectra.npz`，包含完整波长网格、求解输出时间和快照时刻上的光学薄本征及出射谱。
+
+把 `request.json` 原样提交到 `POST /api/scene-lab/virtual/observe`，可在空缓存中重放，核对 `observation_sha256`。存档分别记录物理状态、谱数值表示、运行代码和仪器配置的身份，以及用于抽样的种子。下载校验请求和清单摘要，结果文件还须匹配清单中的自身摘要。时间×波长导出以 1000 万个点为预算，超过预算时明确返回错误。
+
+## 版本化虚拟仪器批量数据
+
+同一物理组只合成一次，随后对仪器组执行观测。数据包保留每个观测的原生波长坐标，瞬态 PMT/MCS 另保留时间箱边界及二维计数。清单登记源文件、执行代码、组划分、仪器配置与种子。独立审计检查跨划分的物理组、物理量近重复、出射谱和观测内容重复，并拒收空开发集及组内不一致。
+
+可用本地 M2 公共表生成稳态和瞬态参考数据。每种数据含 6 个物理组和 12 个观测。用同一源码内容、数据表和解释器环境重放，核对 `dataset_sha256`。
+
+```powershell
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference build steady runs/v08h-reference/steady
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/steady
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference build transient runs/v08h-reference/transient
+.venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/transient
+```
+
+## 真实正演驱动的合成诊断基准
+
+`scripts.physics_diagnostic_reference` 使用 Ar I 15 态 M2 正演和虚拟阵列算子。六个隔离数据组共 107 个合成观测，分别用于训练、校准、域内、域外、超出训练的仪器响应和两区光学薄失配。训练仪器与留出仪器在响应倾斜和线型宽度上有区别。传统基线在 42 点正演计数曲线上做加权反演，比较仪器盲 Ridge、仪器条件化 Ridge，以及使用条件化估计作为先验的物理约束反演。
+
+报告保留各样本的估计和拒诊标记、相对传统误差、经验区间覆盖、风险—覆盖率以及 15 组数据间的泄漏审计。候选必须通过相对传统误差和受理样本风险检查，全部拒诊不能通过。基准采用合成数据，三类候选本轮均未达到全部科学准入条件。三线教学基准仍保留。
+
+各基准数据包在清单和观测行都登记实际用途。训练为 `development`，校准为 `validation`，四个留出组为 `blind_test`。同为盲测的各组也逐对检查重复物理状态和观测。版本 1 数据包仍可用校验入口读取。
+
+```powershell
+.venv\Scripts\python.exe -m scripts.physics_diagnostic_reference runs/v08h-diagnostic-reference
+```
