@@ -62,7 +62,13 @@ class VirtualLabRunStore:
             _write_json(run.output / "result.json", {**result, "run_id": run_id})
             if transient_spectra is not None:
                 with (run.output / _TRANSIENT_SPECTRA).open("xb") as stream:
-                    np.savez_compressed(stream, allow_pickle=False, **transient_spectra)
+                    np.savez_compressed(
+                        stream, time_s=transient_spectra["time_s"],
+                        wavelength_m=transient_spectra["wavelength_m"],
+                        intrinsic_and_emergent_density_W_m2_sr_m=(
+                            transient_spectra["intrinsic_and_emergent_density_W_m2_sr_m"]
+                        ),
+                    )
             manifest_path = run.output / "manifest.json"
             _write_json(manifest_path, {
                 **manifest, "schema_version": _RUN_SCHEMA, "run_spec_version": run.schema_version,

@@ -53,6 +53,7 @@ ICCD 初级期望值包含门内光电子及增益前等效暗事件。抽样顺
 - **Ar I + N₂ SPS**。选择独立布居模型，输入两条合成 Ar I 示例线的上态体密度和 N₂ 的转动温度及上态柱密度。可切换 Hund case (b) 与三重态参考谱。界面显示两个物种分量和总出射谱，阵列与扫描复用同一合成结果。物种间能量转移、自洽布居和耦合辐射传输在科学限制中列出。
 - **瞬态 Ar I**。先填写 `time_s`、`electron_temperature_eV`、`electron_density_m3`、`neutral_argon_density_m3`、`line_of_sight_m`，再选 Radau 或 BDF。节点间线性插值，初值为基态。15 态表格化模型的电子温度覆盖 1–5 eV。统一工作台接收 2–64 个节点、最长 2 ms 的波形。源谱快照使用电子密度达到峰值的最早节点，布居曲线附时间坐标。
 - **瞬态虚拟仪器**。ICCD 使用有限门平均谱和增益后期望计数。PMT/MCS 输出逐波长的原生时间箱，并可按设定波长查看期望及抽样曲线。时间箱中心包含名义触发延迟。源谱最小、最大波长约束可选的观测区间，内部仪器算子从同一布居解重建通带及线翼。改变仪器复用布居解，修改驱动后须重新求解。
+- **瞬态积分边界**。虚拟 PMT/MCS 在驱动拐点和 ODE 内部时间步切分门积分，以捕获恒定驱动中的快速弛豫。单箱最多 1024 个积分面板，并保留整体预算与连续峰值门禁。历史 SR430 的直接调用保留默认分段与原配置摘要。
 
 ## 科研产物与重放
 
@@ -71,4 +72,14 @@ ICCD 初级期望值包含门内光电子及增益前等效暗事件。抽样顺
 .venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/steady
 .venv\Scripts\python.exe -m scripts.virtual_sweep_reference build transient runs/v08h-reference/transient
 .venv\Scripts\python.exe -m scripts.virtual_sweep_reference replay runs/v08h-reference/transient
+```
+
+## 真实正演驱动的合成诊断基准
+
+`scripts.physics_diagnostic_reference` 使用 Ar I 15 态 M2 正演和虚拟阵列算子。六个隔离数据组共 107 个合成观测，分别用于训练、校准、域内、域外、超出训练的仪器响应和两区光学薄失配。训练仪器与留出仪器在响应倾斜和线型宽度上有区别。传统基线在 42 点正演计数曲线上做加权反演，比较仪器盲 Ridge、仪器条件化 Ridge，以及使用条件化估计作为先验的物理约束反演。
+
+报告保留各样本的估计和拒诊标记、相对传统误差、经验区间覆盖、风险—覆盖率以及 15 组数据间的泄漏审计。候选必须通过相对传统误差和受理样本风险检查，全部拒诊不能通过。基准采用合成数据，三类候选本轮均未达到全部科学准入条件。三线教学基准仍保留。
+
+```powershell
+.venv\Scripts\python.exe -m scripts.physics_diagnostic_reference runs/v08h-diagnostic-reference
 ```

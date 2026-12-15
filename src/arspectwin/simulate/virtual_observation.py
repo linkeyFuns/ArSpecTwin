@@ -636,6 +636,8 @@ def observe_transient_solution_with_virtual_instrument(
             synthetic_test_only=True,
             trigger_delay_s=float(config.gate_delay_s.value or 0.0),
             trigger_jitter_std_s=float(config.trigger_jitter_sigma_s.value or 0.0),
+            max_subintervals_per_bin=1024,
+            resolve_ode_steps=True,
             random_seed=random_seed,
         )
         _validate_observation_domains(

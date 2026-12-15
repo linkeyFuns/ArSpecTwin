@@ -68,6 +68,7 @@ class TransientSR430Acquisition:
     adaptive_subintervals: bool = True
     quadrature_rtol: float = 1e-5
     max_subintervals_per_bin: int = 64
+    resolve_ode_steps: bool = False
     random_seed: int | None = None
 
     def __post_init__(self) -> None:
@@ -84,11 +85,19 @@ class TransientSR430Acquisition:
             raise ValueError("jitter_quadrature_order must be an integer in [3, 11]")
         if not _is_finite_float(self.quadrature_rtol) or self.quadrature_rtol <= 0.0:
             raise ValueError("quadrature_rtol must be finite and positive")
+        if type(self.resolve_ode_steps) is not bool:
+            raise ValueError("resolve_ode_steps must be a boolean")
+        if self.resolve_ode_steps and not self.adaptive_subintervals:
+            raise ValueError("ODE step resolution requires adaptive_subintervals")
+        min_panels = 2 if self.resolve_ode_steps else 1
+        max_panels = 1024 if self.resolve_ode_steps else 256
         if (
             type(self.max_subintervals_per_bin) is not int
-            or not 1 <= self.max_subintervals_per_bin <= 256
+            or not min_panels <= self.max_subintervals_per_bin <= max_panels
         ):
-            raise ValueError("max_subintervals_per_bin must be an integer in [1, 256]")
+            raise ValueError(
+                f"max_subintervals_per_bin must be an integer in [{min_panels}, {max_panels}]"
+            )
         if self.random_seed is not None and (
             type(self.random_seed) is not int or self.random_seed < 0
         ):
@@ -166,6 +175,7 @@ def _bind_transient_sr430_config(
             "adaptive_subintervals": acquisition.adaptive_subintervals,
             "quadrature_rtol": acquisition.quadrature_rtol,
             "max_subintervals_per_bin": acquisition.max_subintervals_per_bin,
+            **({"resolve_ode_steps": True} if acquisition.resolve_ode_steps else {}),
             "random_seed": acquisition.random_seed,
             "synthetic_test_only": acquisition.synthetic_test_only,
             "line_of_sight_m": line_of_sight_m,
@@ -366,11 +376,21 @@ def observe_transient_sr430(
     effective_sub = (
         acquisition.max_subintervals_per_bin if acquisition.adaptive_subintervals else 1
     )
+    drive_knots = np.asarray(solution.drive_knots_s, dtype=np.float64)
+    ode_steps = (
+        solution.ode_step_times_s
+        if solution.ode_step_times_s is not None
+        else np.asarray(solution.time_s, dtype=np.float64)
+    )
+    integration_knots = (
+        np.union1d(drive_knots, ode_steps) if acquisition.resolve_ode_steps else drive_knots
+    )
     probe_cost = max(17, 2 * n_q + 1) + 40 * n_setpoints
-    est_workload = n_bins * n_j * (n_setpoints * n_q * effective_sub + probe_cost)
+    budgeted_sub = min(4, effective_sub) if acquisition.resolve_ode_steps else effective_sub
+    est_workload = n_bins * n_j * (n_setpoints * n_q * budgeted_sub + probe_cost)
     if acquisition.adaptive_subintervals:
-        # Across disjoint bins each drive knot can seed at most one split per jitter node.
-        est_workload += n_j * len(solution.drive_knots_s) * (2 * n_setpoints * n_q + 1)
+        # Across disjoint bins each interior knot can seed at most one split per jitter node.
+        est_workload += n_j * len(integration_knots) * (2 * n_setpoints * n_q + 1)
     if est_workload > _MAX_TRANSIENT_EVAL_WORKLOAD:
         raise ValueError(
             "transient SR430 quadrature/peak-search workload exceeds CPU/memory budget "
@@ -495,12 +515,6 @@ def observe_transient_sr430(
         unit_basis[:, state_index[uid]] = pred_u.signal_rate_counts_s
 
     # Knot-aware adaptive composite Gauss-Legendre integration + verifiable continuous peak search.
-    drive_knots = np.asarray(solution.drive_knots_s, dtype=np.float64)
-    ode_steps = (
-        solution.ode_step_times_s
-        if solution.ode_step_times_s is not None
-        else np.asarray(solution.time_s, dtype=np.float64)
-    )
     dark_rate = float(calibration.dark_rate_counts_s)
 
     def _rates_at_times(t_arr: FloatArray) -> FloatArray:
@@ -515,14 +529,17 @@ def observe_transient_sr430(
     ) -> tuple[FloatArray, FloatArray, int, float]:
         total_counts, peak_rate, n_panels_used, max_rel_est = integrate_transient_gate(
             _rates_at_times,
-            t_a=t_a, t_b=t_b, drive_knots=drive_knots,
+            t_a=t_a, t_b=t_b, drive_knots=integration_knots,
             gl_fracs=gl_fracs, gl_norm_weights=gl_norm_weights,
             output_size=n_setpoints, baseline=dark_rate,
             adaptive=acquisition.adaptive_subintervals,
             max_panels=effective_sub,
             rtol=acquisition.quadrature_rtol,
-            enforce_seed_budget=False,  # SR430 keeps mandatory drive knots even with cap=1.
+            # Preserve legacy drive-knot behavior; the new virtual path uses a strict budget.
+            enforce_seed_budget=acquisition.resolve_ode_steps,
         )
+        if acquisition.resolve_ode_steps and max_rel_est > acquisition.quadrature_rtol:
+            raise ValueError(f"transient PMT gate quadrature did not converge ({max_rel_est:.3g})")
 
         # 3. Verifiable continuous peak search: union of endpoints, drive knots, ODE step times,
         #    and dense samples, followed by bounded scalar refinement around top discrete peak.
@@ -574,6 +591,7 @@ def observe_transient_sr430(
     peak_inst_rate = np.full((n_setpoints, n_bins), dark_rate, dtype=np.float64)
     max_sub_used = 1
     max_quad_rel_err = 0.0
+    work_used = 0
 
     for b_idx in range(n_bins):
         t0_b = float(bin_starts[b_idx])
@@ -587,6 +605,10 @@ def observe_transient_sr430(
             peak_inst_rate[:, b_idx] = np.maximum(peak_inst_rate[:, b_idx], peak_sbj)
             max_sub_used = max(max_sub_used, n_sub)
             max_quad_rel_err = max(max_quad_rel_err, rel_est)
+            if acquisition.resolve_ode_steps:
+                work_used += 2 * n_sub * n_q * n_setpoints + probe_cost
+                if work_used > _MAX_TRANSIENT_EVAL_WORKLOAD:
+                    raise ValueError("transient PMT quadrature exceeded the aggregate work budget")
 
     if float(np.max(peak_inst_rate)) > calibration.maximum_linear_rate_counts_s:
         raise ScanAcquisitionBlockedError(
