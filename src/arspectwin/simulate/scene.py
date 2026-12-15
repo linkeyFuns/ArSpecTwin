@@ -68,15 +68,20 @@ class SceneSource(StrictModel):
         return normalize_sha256(value)
 
 
-class SceneSpec(StrictModel):
-    """Source and run identity plus explicit choices for the reference scene."""
+class SourceSynthesisSpec(StrictModel):
+    """Instrument-free source and run identity for L1-L3 physical synthesis (V0.8-R3, A02)."""
 
     run_id: str = Field(pattern=r"^[0-9a-f]{12}$")
     sources: tuple[SceneSource, ...] = Field(min_length=1)
     wavelength_medium: Literal[WavelengthMedium.AIR, WavelengthMedium.VACUUM]
     transfer: Literal["optically_thin", "uniform_slab"]
-    observation: Literal["array_expected_counts", "sr430_scan_expected_counts"]
     evidence: Literal["simulation_assumption_only"]
+
+
+class SceneSpec(SourceSynthesisSpec):
+    """Observed scene specification pairing a physical source with an explicit acquisition mode."""
+
+    observation: Literal["array_expected_counts", "sr430_scan_expected_counts"]
 
 @dataclass(frozen=True, kw_only=True)
 class ArIISceneInput:
@@ -118,12 +123,21 @@ class _RadianceSource:
 @dataclass(frozen=True)
 class SceneCapabilities:
     population_model: Literal[
-        "maxwellian_cr", "eedf_cr", "prescribed_partial", "truncated_boltzmann"
+        "maxwellian_cr",
+        "eedf_cr",
+        "prescribed_partial",
+        "truncated_boltzmann",
+        "molecular_rotational_boltzmann",
+        "prescribed_ar_n2_superposition",
+        "transient_maxwellian_cr",
     ]
-    population_scope: Literal["reduced_network", "prescribed_partial", "selected_upper_levels"]
+    population_scope: Literal[
+        "reduced_network", "prescribed_partial", "selected_upper_levels", "rotational_manifold"
+    ]
     supports_absorption: bool = False
     supports_non_maxwellian_eedf: bool = False
-    supports_transient: Literal[False] = False
+    supports_transient: bool = False
+    supports_molecular: bool = False
     supports_mixed_species: bool = False
     has_approved_calibration: Literal[False] = False
     supports_calibrated_absolute_counts: Literal[False] = False
@@ -159,7 +173,7 @@ class SceneResult(Generic[_Result]):
 class SceneSpectrum(Generic[_SourceResult]):
     """Instrument-independent physical result and the identity of its inputs."""
 
-    synthesis_spec: SceneSpec
+    synthesis_spec: SourceSynthesisSpec
     capabilities: SceneCapabilities
     model_input_json: str
     intrinsic: SpectrumV2
@@ -235,7 +249,7 @@ def _bind_emergent_digest(model_input_json: str, emergent: SpectrumV2) -> str:
 
 
 def _validate_m2_scene_sources(
-    spec: SceneSpec,
+    spec: SourceSynthesisSpec,
     inputs: M2SourceInput | M2EEDFSourceInput,
 ) -> dict[str, str]:
     bound = {source.role: source.sha256 for source in spec.sources}
@@ -291,7 +305,7 @@ def _m2_channels_digest(inputs: M2SourceInput | M2EEDFSourceInput) -> str:
 
 
 def _synthesize_m2_scene(
-    spec: SceneSpec,
+    spec: SourceSynthesisSpec,
     inputs: M2SourceInput | M2EEDFSourceInput,
 ) -> SceneSpectrum[M2SourceResult] | SceneSpectrum[M2EEDFSourceResult]:
     if spec.transfer != "optically_thin":
@@ -439,24 +453,24 @@ def _synthesize_m2_scene(
 
 @overload
 def synthesize_scene(
-    spec: SceneSpec, inputs: VacuumPlasmaSourceInput,
+    spec: SourceSynthesisSpec, inputs: VacuumPlasmaSourceInput,
 ) -> SceneSpectrum[BroadbandSourceResult]: ...
 
 
 @overload
 def synthesize_scene(
-    spec: SceneSpec, inputs: M2SourceInput,
+    spec: SourceSynthesisSpec, inputs: M2SourceInput,
 ) -> SceneSpectrum[M2SourceResult]: ...
 
 
 @overload
 def synthesize_scene(
-    spec: SceneSpec, inputs: M2EEDFSourceInput,
+    spec: SourceSynthesisSpec, inputs: M2EEDFSourceInput,
 ) -> SceneSpectrum[M2EEDFSourceResult]: ...
 
 
 def synthesize_scene(
-    spec: SceneSpec, inputs: DecoupledSourceInput,
+    spec: SourceSynthesisSpec, inputs: DecoupledSourceInput,
 ) -> (
     SceneSpectrum[BroadbandSourceResult]
     | SceneSpectrum[M2SourceResult]

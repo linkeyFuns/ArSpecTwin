@@ -52,6 +52,12 @@ from arspectwin.simulate.capability_registry import (
     ModelCapabilityRecord,
     evaluate_scientific_compatibility,
 )
+from arspectwin.simulate.layer_contracts import (
+    FivePartRunIdentity,
+    SpectralDomainLedger,
+    build_five_part_identity,
+    build_spectral_domain_ledger,
+)
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
 from arspectwin.simulate.scientific_spec import (
@@ -553,6 +559,9 @@ class VirtualSynthesizeResponse(StrictModel):
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
+    photon_energy_convention: str | None = None
+    five_part_identity: FivePartRunIdentity | None = None
+    domain_ledger: SpectralDomainLedger | None = None
     resolved_scientific_spec: dict[str, Any] | None = None
     spectrum: VirtualSpectrumCurves
 
@@ -621,6 +630,9 @@ class VirtualObserveResponse(StrictModel):
     sampled_observation: list[float] | None
     run_id: str | None = None
     artifacts: dict[str, str] = Field(default_factory=dict)
+    photon_energy_convention: str | None = None
+    five_part_identity: FivePartRunIdentity | None = None
+    domain_ledger: SpectralDomainLedger | None = None
     resolved_scientific_spec: dict[str, Any] | None = None
 
 
@@ -1221,18 +1233,41 @@ class VirtualLabService:
     def synthesize(self, req: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
         entry = self._synthesize_entry(req)
         self._put_cache(entry)
+        ident = _entry_identity(entry)
+        spec = entry.request.resolve_scientific_spec()
+        five_part = build_five_part_identity(
+            spec,
+            source_sha256_by_role=entry.source_sha256_by_role or {},
+            code_sha256=ident.code_sha256,
+            trajectory_sha256=(
+                entry.transient_preview.trajectory_sha256
+                if entry.transient_preview is not None
+                else None
+            ),
+            observation_sha256=None,
+        )
+        ledger = build_spectral_domain_ledger(
+            spec,
+            physical_integration_nm=(
+                float(entry.emergent.wavelength_m[0]) / _NM,
+                float(entry.emergent.wavelength_m[-1]) / _NM,
+            ),
+        )
         return VirtualSynthesizeResponse(
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
             spectrum_sha256=entry.spectrum_sha256,
-            source_identity=_entry_identity(entry),
+            source_identity=ident,
             line_counts=entry.line_counts,
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
             coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
-            resolved_scientific_spec=entry.request.resolve_scientific_spec().model_dump(mode="json"),
+            photon_energy_convention=entry.emergent.grid.photon_energy_convention.value,
+            five_part_identity=five_part,
+            domain_ledger=ledger,
+            resolved_scientific_spec=spec.model_dump(mode="json"),
             spectrum=_spectrum_curves(
                 entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
                 entry.emergent.spectral_density, species=entry.species_spectra,
@@ -1359,6 +1394,36 @@ class VirtualLabService:
             identity, config_sha256=cfg.config_sha256, seed=req.random_seed,
             observation=obs, arrays=full_observation_arrays,
         )
+        spec = entry.request.resolve_scientific_spec()
+        five_part = build_five_part_identity(
+            spec,
+            source_sha256_by_role=entry.source_sha256_by_role or {},
+            code_sha256=identity.code_sha256,
+            trajectory_sha256=(
+                entry.transient_preview.trajectory_sha256
+                if entry.transient_preview is not None
+                else None
+            ),
+            observation_sha256=bound_observation if enabled else None,
+        )
+        phys_bounds_nm = (
+            (
+                float(obs.physical_integration_bounds_m[0]) / _NM,
+                float(obs.physical_integration_bounds_m[1]) / _NM,
+            )
+            if obs.physical_integration_bounds_m is not None
+            else (float(wl_src[0]) / _NM, float(wl_src[-1]) / _NM)
+        )
+        ledger = build_spectral_domain_ledger(
+            spec,
+            physical_integration_nm=phys_bounds_nm,
+            instrument=cfg if enabled else None,
+            detector_axis_nm=(
+                (float(obs.observation_axis_m[0]) / _NM, float(obs.observation_axis_m[-1]) / _NM)
+                if enabled and obs.observation_axis_m.size > 0
+                else None
+            ),
+        )
         response = VirtualObserveResponse(
             physics_cache_id=entry.cache_id,
             kinetics_recomputed=kinetics_recomputed,
@@ -1395,6 +1460,10 @@ class VirtualLabService:
             sampled_observation_unit=sampled_unit,
             expected_observation=obs_exp.tolist(),
             sampled_observation=(None if obs_smp is None else obs_smp.tolist()),
+            photon_energy_convention=entry.emergent.grid.photon_energy_convention.value,
+            five_part_identity=five_part,
+            domain_ledger=ledger,
+            resolved_scientific_spec=spec.model_dump(mode="json"),
         )
         if not req.save_artifacts:
             return response
@@ -1421,7 +1490,11 @@ class VirtualLabService:
             "simulation_assumption_only": True, "experimental_validation": False,
         }
         identities = {
-            **identity.model_dump(mode="json"), "observation_sha256": bound_observation,
+            **identity.model_dump(mode="json"),
+            "five_part_identity": five_part.model_dump(mode="json"),
+            "domain_ledger": ledger.model_dump(mode="json"),
+            "photon_energy_convention": entry.emergent.grid.photon_energy_convention.value,
+            "observation_sha256": bound_observation,
             "instrument_config_sha256": cfg.config_sha256, "spectrum_sha256": entry.spectrum_sha256,
         }
         run_id, artifacts = self._artifacts.write(
