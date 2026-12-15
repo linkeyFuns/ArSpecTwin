@@ -114,4 +114,6 @@ PR #26 已合入 `main@75e91d4`，合并后 [GitHub CI](https://github.com/linke
 
 本地定向回归通过 87 项。全栈验证通过 Ruff、mypy、113 项后端测试、前端检查和构建。复审修订后依赖守卫通过，五组历史正演仍精确匹配。Linux 补充检查有两项 M1 回环测试超时，已在同一环境的 `75e91d4` 基线复现。
 
-**当前准入为待验收。** 独立只读复审与 R8 GitHub CI 均须核对固定提交。真实仪器标定继续暂缓。
+独立只读复审已通过，固定代码提交为 `fa906b8f4e3b818e8ddb9cf720c489c9f572f880`，Critical 0、Required 0。两份由基线代码生成的旧归档均确认谱值一致，历史身份仍独立核验。
+
+R8 开发准入以 [PR #27](https://github.com/linkeyFuns/ArSpecTwin/pull/27) 的合并记录及 [GitHub 检查](https://github.com/linkeyFuns/ArSpecTwin/pull/27/checks) 为准。常规矩阵及手动全量检查通过、审查阻断清零且 PR 已合入 `main`，即达到工程准入。真实仪器标定继续暂缓。
