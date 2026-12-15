@@ -158,6 +158,11 @@ def test_transient_source_reuse_preserves_native_detector_axes(tmp_path: Path, m
     artifact = client.get(artifacts["transient-spectra.npz"])
     assert artifact.status_code == 200
     record = client.get(artifacts["result.json"]).json()
+    assert record["observation"]["observation_unit"] == (
+        "counts_per_gate_bin (2D: setpoints x time_bins)"
+    )
+    assert record["observation"]["sampled_unit"] == record["observation"]["observation_unit"]
+    assert np.asarray(record["observation"]["arrays"]["sampled_observation"]).shape == (17, 8)
     snapshot = record["spectra"]["intrinsic"]
     with np.load(BytesIO(artifact.content), allow_pickle=False) as spectra:
         times = spectra["time_s"]
@@ -232,6 +237,17 @@ def test_virtual_archives_bind_identity_and_replay_without_cache(
     reseeded = send("observe", {**request, "random_seed": 13})
     assert reseeded["source_identity"] == state
     assert reseeded["observation_sha256"] != observed["observation_sha256"]
+
+    ideal_cfg = next(p for p in presets if p["config_id"] == "ideal-physical-off")
+    ideal = send("observe", {
+        "physics": physics, "instrument_enabled": True, "save_artifacts": True,
+        "instrument": {**ideal_cfg, "config_id": "ideal-window",
+                       "band_min_nm": 334.0, "band_max_nm": 338.0},
+    })
+    ideal_request = client.get(ideal["artifacts"]["request.json"]).json()
+    replay_ideal = send("observe", ideal_request)
+    assert replay_ideal["config_id"] == "ideal-window"
+    assert replay_ideal["observation_sha256"] == ideal["observation_sha256"]
 
     result_path = runs / "virtual_lab" / observed["run_id"] / "output" / "result.json"
     result_path.write_text("{}", encoding="utf-8")

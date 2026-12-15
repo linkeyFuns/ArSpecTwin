@@ -1080,7 +1080,8 @@ class VirtualLabService:
         }
         run_id, artifacts = self._artifacts.write(
             submitted={
-                "physics": entry.request.model_dump(mode="json"), "instrument_enabled": enabled,
+                "physics": entry.request.model_dump(mode="json"),
+                "instrument_enabled": req.instrument_enabled and req.instrument is not None,
                 "instrument": cfg.model_dump(mode="json"), "random_seed": req.random_seed,
             },
             result={
@@ -1094,8 +1095,14 @@ class VirtualLabService:
                     "artifact": "transient-spectra.npz",
                 },
                 "observation": {
-                    "observation_unit": obs.observation_unit,
-                    "sampled_unit": response.sampled_observation_unit,
+                    "observation_unit": (
+                        response.observation_unit if scan is None else obs.observation_unit
+                    ),
+                    "sampled_unit": (
+                        obs.observation_unit
+                        if scan is not None and obs.sampled_observation is not None
+                        else response.sampled_observation_unit
+                    ),
                     "temporal_regime": obs.temporal_regime, "capability": obs.output_capability,
                     "wavelength_medium": obs.wavelength_medium,
                     "temporal_quadrature_panel_count": obs.temporal_quadrature_panel_count,
