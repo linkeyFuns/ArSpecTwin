@@ -111,6 +111,7 @@ interface SynthesizeResponse {
   scientific_scope: string
   missing_physics: string[]
   transient_source: TransientSourcePreview | null
+  n2_coupling_model: string | null
   spectrum: SpectrumCurves
 }
 
@@ -134,8 +135,12 @@ interface ObserveResponse extends SynthesizeResponse {
   gate_mean_spectrum: SpectrumCurves | null
   observation_axis_nm: number[]
   observation_unit: string
+  sampled_observation_unit: string | null
   expected_observation: number[]
   sampled_observation: number[] | null
+  iccd_readout: { expected_full_well_mask: boolean[]; sampled_saturated_mask: boolean[] | null } | null
+  run_id: string | null
+  artifacts: Record<string, string>
 }
 
 interface DerivedOptics {
@@ -224,6 +229,7 @@ export function VirtualInstrumentLab() {
   const [jsonText, setJsonText] = useState('')
   const [saveId, setSaveId] = useState('custom-virtual-01')
   const [sampleSeedEnabled, setSampleSeedEnabled] = useState(false)
+  const [saveArtifacts, setSaveArtifacts] = useState(false)
   const [randomSeed, setRandomSeed] = useState(20261214)
 
   // Path B optics inputs
@@ -400,6 +406,7 @@ export function VirtualInstrumentLab() {
         instrument_enabled: instrumentEnabled,
         instrument: instrumentEnabled ? cfgToUse : null,
         random_seed: sampleSeedEnabled ? randomSeed : null,
+        save_artifacts: saveArtifacts,
       }
       const res = await fetch(`${API}/observe`, {
         method: 'POST',
@@ -503,6 +510,8 @@ export function VirtualInstrumentLab() {
   const transientResult = physicsResult?.transient_source ?? null
   const timeResolved = observeResult?.time_resolved_counts ?? null
   const gateMean = observeResult?.gate_mean_spectrum ?? null
+  const iccdReadout = observeResult?.iccd_readout ?? null
+  const mixedModel = physicsResult?.n2_coupling_model
 
   return (
     <div className="grid gap-4">
@@ -1076,6 +1085,11 @@ export function VirtualInstrumentLab() {
             </div>
           )}
 
+          <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" checked={saveArtifacts}
+              onChange={(e) => setSaveArtifacts(e.target.checked)} />
+            保存完整科研产物
+          </label>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -1151,6 +1165,12 @@ export function VirtualInstrumentLab() {
             {transientResult ? `源谱快照，t = ${(transientResult.spectrum_time_s * 1e6).toPrecision(4)} µs` : '物理本征谱与出射谱'}
             {' '}（W m⁻² sr⁻¹ nm⁻¹，完整点数 {curves.full_point_count}）
           </h3>
+          {mixedModel && (
+            <p className="mb-2 text-xs text-slate-700">
+              独立布居叠加 · {mixedModel === 'exact_3pi_intermediate_coupling_matrix'
+                ? 'N₂ 三重态精细结构参考谱' : 'N₂ Hund case (b) 自旋求和'}
+            </p>
+          )}
           <SpectrumChart
             x={curves.wavelength_nm}
             physicalXAxis
@@ -1201,14 +1221,14 @@ export function VirtualInstrumentLab() {
         <div className="grid gap-4 lg:grid-cols-2">
           <section className={cardCls}>
             <h3 className="mb-2 text-sm font-semibold text-slate-900">
-              虚拟观测输出（单位：{observeResult.observation_unit}）
+              {iccdReadout ? 'ICCD 增益后线性期望（计数）' : `虚拟观测输出（${observeResult.observation_unit}）`}
             </h3>
             <SpectrumChart
               x={observeResult.observation_axis_nm}
               physicalXAxis
               series={[
                 { name: '期望观测', data: observeResult.expected_observation, color: '#0f766e' },
-                ...(observeResult.sampled_observation
+                ...(!iccdReadout && observeResult.sampled_observation
                   ? [
                       {
                         name: '随机噪声采样',
@@ -1219,6 +1239,24 @@ export function VirtualInstrumentLab() {
                   : []),
               ]}
             />
+            {iccdReadout && (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs text-slate-700">
+                  达到满阱的期望通道数 {iccdReadout.expected_full_well_mask.filter(Boolean).length}
+                  {iccdReadout.sampled_saturated_mask && (
+                    <>，抽样饱和通道数 {iccdReadout.sampled_saturated_mask.filter(Boolean).length}</>
+                  )}
+                </p>
+                {observeResult.sampled_observation && (
+                  <>
+                    <h4 className="text-sm font-semibold text-slate-900">ICCD ADC 量化读数（按满阱标尺换算为计数）</h4>
+                    <SpectrumChart x={observeResult.observation_axis_nm} physicalXAxis series={[
+                      { name: 'ADC 读数', data: observeResult.sampled_observation, color: '#A75425' },
+                    ]} />
+                  </>
+                )}
+              </div>
+            )}
           </section>
 
           <section className={cardCls}>
@@ -1261,6 +1299,16 @@ export function VirtualInstrumentLab() {
             </div>
           </section>
         </div>
+      )}
+      {observeResult?.run_id && (
+        <section className={cardCls}>
+          <h3 className="text-sm font-semibold text-slate-900">科研产物 · {observeResult.run_id}</h3>
+          <ul className="mt-2 flex flex-wrap gap-4 text-sm">
+            {Object.entries(observeResult.artifacts).map(([name, url]) => (
+              <li key={name}><a href={url} className="text-blue-800 underline" download>{name}</a></li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

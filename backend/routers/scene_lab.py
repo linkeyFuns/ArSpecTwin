@@ -87,6 +87,19 @@ def virtual_derive_optics(request: GratingOpticsSpec) -> DerivedGratingOptics:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+@router.get("/virtual/runs/{run_id}/artifacts/{name}")
+def virtual_artifact(run_id: str, name: str) -> FileResponse:
+    try:
+        path = virtual_lab_service.artifact(run_id, name)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return FileResponse(path, filename=path.name)
+
+
 @router.post("/virtual/configs", response_model=SaveInstrumentConfigResponse)
 def virtual_save_config(request: SaveInstrumentConfigRequest) -> SaveInstrumentConfigResponse:
     try:

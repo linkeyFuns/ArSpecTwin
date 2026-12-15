@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,10 @@ def test_prescribed_ar_n2_components_and_instrument_reuse(
         np.asarray(parts["Ar I"]) + parts["N₂ SPS"], rtol=5e-16, atol=0.0,
     )
     assert set(source["source_sha256_by_role"]) == {"ar_i_snapshot", "n2_sps_catalog"}
+    assert source["coupling_regime"] == "independent_prescribed_populations_superposition"
+    assert source["n2_coupling_model"] == (
+        "exact_3pi_intermediate_coupling_matrix" if triplet else "hund_case_b_spin_summed"
+    )
     assert "ar_metastable_to_n2_c3piu_excitation_transfer" in source["missing_physics"]
     presets = client.get(f"{url}/presets").json()["builtin_presets"]
     for preset_id in ("array-standard-v08", "scanning-sr430-parametric-v08"):
@@ -47,6 +52,7 @@ def test_prescribed_ar_n2_components_and_instrument_reuse(
         data = observed.json()
         assert data["kinetics_recomputed"] is False
         assert data["spectrum_sha256"] == source["spectrum_sha256"]
+        assert data["n2_coupling_model"] == source["n2_coupling_model"]
         assert bool(data["applicability_notes"]) is not triplet
 
 
@@ -102,6 +108,17 @@ def test_transient_source_reuse_preserves_native_detector_axes(tmp_path: Path, m
     assert iccd["time_resolved_counts"] is None
     assert iccd["gate_mean_spectrum"]["convolved_W_m2_sr_nm"]
     assert max(iccd["expected_observation"]) > 0.0
+    saturated = observe({**configs["iccd-gated-v08"], "full_well_counts": {
+        "unit": "counts", "source": "user_defined", "value": 1.0,
+    }})
+    assert "linear" in saturated["observation_unit"]
+    assert "ADC-quantized" in saturated["sampled_observation_unit"]
+    readout = saturated["iccd_readout"]
+    assert readout["expected_full_well_mask"] == [
+        count >= 1.0 for count in saturated["expected_observation"]
+    ]
+    assert any(readout["sampled_saturated_mask"])
+    assert max(saturated["sampled_observation"]) <= 1.0
     pmt = observe(configs["pmt-mcs-transient-v08"])
     assert pmt["gate_mean_spectrum"] is None
     native = pmt["time_resolved_counts"]
@@ -132,6 +149,93 @@ def test_transient_source_reuse_preserves_native_detector_axes(tmp_path: Path, m
     }})
     assert stale.status_code == 422
     assert "物理输入与缓存不一致" in stale.json()["detail"]
+
+    archived = client.post(f"{url}/observe", json={
+        **cache_request, "instrument": configs["pmt-mcs-transient-v08"], "save_artifacts": True,
+    })
+    assert archived.status_code == 200, archived.text
+    artifacts = archived.json()["artifacts"]
+    artifact = client.get(artifacts["transient-spectra.npz"])
+    assert artifact.status_code == 200
+    record = client.get(artifacts["result.json"]).json()
+    snapshot = record["spectra"]["intrinsic"]
+    with np.load(BytesIO(artifact.content), allow_pickle=False) as spectra:
+        times = spectra["time_s"]
+        wave = spectra["wavelength_m"]
+        cube = spectra["intrinsic_and_emergent_density_W_m2_sr_m"]
+        assert cube.shape == (len(times), len(wave))
+        np.testing.assert_array_equal(wave, snapshot["wavelength_m"])
+        row = np.flatnonzero(times == trajectory["spectrum_time_s"]).item()
+        np.testing.assert_allclose(cube[row], snapshot["spectral_density"], rtol=5e-13, atol=1e-250)
+        assert np.max(cube[0]) == 0.0
+    np.testing.assert_allclose(record["observation"]["arrays"]["expected_counts_per_bin"],
+                               native["expected_counts_by_wavelength_and_bin"])
+
+
+def test_virtual_archives_bind_identity_and_replay_without_cache(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    runs = tmp_path / "runs"
+    svc = VirtualLabService(root, runs)
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", svc)
+    client = TestClient(app)
+    url = "/api/scene-lab/virtual"
+    physics = {"species_mode": "n2_sps", "source_min_nm": 330.0, "source_max_nm": 342.0}
+    presets = client.get(f"{url}/presets").json()["builtin_presets"]
+    array = next(p for p in presets if p["config_id"] == "array-standard-v08")
+    instrument = {**array, "band_min_nm": 332.0, "band_max_nm": 340.0}
+
+    def send(path: str, payload: dict) -> dict:
+        response = client.post(f"{url}/{path}", json=payload)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    source = send("synthesize", physics)
+    state = source["source_identity"]
+    assert source["source_sha256_by_role"]["n2_sps_catalog"].startswith("sha256:")
+    refined = send("synthesize", {**physics, "source_sampling_fwhm_nm": 0.01})["source_identity"]
+    assert state["physical_state_sha256"] == refined["physical_state_sha256"]
+    assert state["spectral_representation_sha256"] != refined["spectral_representation_sha256"]
+    heated = send("synthesize", {**physics, "n2_rotational_temperature_K": 700.0})
+    assert state["physical_state_sha256"] != heated["source_identity"]["physical_state_sha256"]
+
+    observed = send("observe", {
+        "physics_cache_id": source["physics_cache_id"], "require_cached": True,
+        "instrument": instrument, "random_seed": 12, "save_artifacts": True,
+    })
+    assert observed["source_identity"] == state
+    artifacts = observed["artifacts"]
+    assert set(artifacts) == {"request.json", "result.json", "manifest.json", "receipt.json"}
+    downloaded = {name: client.get(uri) for name, uri in artifacts.items()}
+    assert all(item.status_code == 200 for item in downloaded.values())
+    request = downloaded["request.json"].json()
+    manifest = downloaded["manifest.json"].json()
+    result = downloaded["result.json"].json()
+    assert manifest["identities"]["observation_sha256"] == observed["observation_sha256"]
+    assert manifest["code"]["source_tree_sha256"] == state["code_sha256"]
+    assert downloaded["receipt.json"].json()["status"] == "completed"
+    intrinsic = result["spectra"]["intrinsic"]
+    assert len(intrinsic["wavelength_m"]) == observed["spectrum"]["full_point_count"]
+    assert len(observed["spectrum"]["wavelength_nm"]) < len(intrinsic["wavelength_m"])
+    arrays = result["observation"]["arrays"]
+    assert len(arrays["convolved_density_W_m2_sr_m"]) == len(intrinsic["wavelength_m"])
+    assert arrays["sampled_observation"] == observed["sampled_observation"]
+
+    monkeypatch.setattr(
+        "backend.routers.scene_lab.virtual_lab_service", VirtualLabService(root, runs),
+    )
+    replay = send("observe", request)
+    assert replay["kinetics_recomputed"] is True
+    assert replay["observation_sha256"] == observed["observation_sha256"]
+    assert replay["sampled_observation"] == arrays["sampled_observation"]
+    reseeded = send("observe", {**request, "random_seed": 13})
+    assert reseeded["source_identity"] == state
+    assert reseeded["observation_sha256"] != observed["observation_sha256"]
+
+    result_path = runs / "virtual_lab" / observed["run_id"] / "output" / "result.json"
+    result_path.write_text("{}", encoding="utf-8")
+    assert client.get(artifacts["result.json"]).status_code == 409
 
 
 @pytest.mark.local_reports

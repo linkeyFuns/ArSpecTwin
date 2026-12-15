@@ -91,6 +91,15 @@ from backend.transient_molecular_workbench import (
     TransientArSource,
     TransientMolecularWorkbenchService,
 )
+from backend.virtual_lab_results import (
+    VirtualSourceIdentity,
+    observation_arrays,
+    observation_identity,
+    source_identity,
+    spectrum_record,
+    transient_spectral_arrays,
+)
+from backend.virtual_lab_runs import VirtualLabRunStore
 
 _NM = 1e-9
 _SAFE_CONFIG_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
@@ -106,6 +115,24 @@ _SOURCE_MANIFESTS = {
 VirtualPhysicsMode = Literal[
     "ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet", "m2_cr", "m2_eedf", "ar_n2", "transient_ar_i",
 ]
+_BOLTZMANN_FIELDS = {
+    "source_min_nm", "source_max_nm", "excitation_temperature_eV", "gas_temperature_K",
+    "line_of_sight_m", "total_upper_column_density_m2",
+}
+_N2_FIELDS = {
+    "n2_rotational_temperature_K", "n2_upper_v0_column_density_m2", "n2_gaussian_sigma_nm",
+}
+_CR_WIDTHS = {"m2_gaussian_sigma_pm", "m2_lorentz_hwhm_pm"}
+_PHYSICAL_FIELDS: dict[VirtualPhysicsMode, set[str]] = {
+    "ar_i": _BOLTZMANN_FIELDS,
+    "ar_i_ar_ii": _BOLTZMANN_FIELDS | {"ar_ii_ion_fraction"},
+    "n2_sps": _N2_FIELDS,
+    "n2_triplet": _N2_FIELDS,
+    "m2_cr": _CR_WIDTHS | {"maxwellian", "line_of_sight_m"},
+    "m2_eedf": _CR_WIDTHS | {"eedf", "line_of_sight_m"},
+    "ar_n2": {"ar_n2", "line_of_sight_m", "ar_n2_gaussian_sigma_nm", "n2_gaussian_sigma_nm"},
+    "transient_ar_i": _CR_WIDTHS | {"transient"},
+}
 
 
 def _reject_bool_num(value: Any) -> Any:
@@ -138,6 +165,8 @@ class _CachedPhysicsEntry:
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] | None = None
     species_spectra: dict[str, SpectrumV2] | None = None
+    coupling_regime: str | None = None
+    n2_coupling_model: str | None = None
     missing_physics: tuple[str, ...] = ()
     transient_source: TransientArSource | None = None
     transient_preview: VirtualTransientSourcePreview | None = None
@@ -241,16 +270,28 @@ class VirtualTimeResolvedCounts(StrictModel):
     trigger_jitter_std_s: float
 
 
+class VirtualICCDReadout(StrictModel):
+    expected_primary_photoelectrons: list[float]
+    linear_variance_counts2: list[float]
+    expected_full_well_mask: list[bool]
+    sampled_saturated_mask: list[bool] | None
+    gate_integration_panels: int
+    gate_integration_relative_error_estimate: float
+
+
 class VirtualSynthesizeResponse(StrictModel):
     physics_cache_id: str
     species_mode: VirtualPhysicsMode
     wavelength_medium: Literal["vacuum"] = "vacuum"
     spectrum_sha256: str
+    source_identity: VirtualSourceIdentity
     line_counts: dict[str, int]
     scientific_scope: str
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
     missing_physics: tuple[str, ...] = ()
+    coupling_regime: str | None = None
+    n2_coupling_model: str | None = None
     transient_source: VirtualTransientSourcePreview | None = None
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
@@ -269,6 +310,7 @@ class VirtualObserveRequest(StrictModel):
     instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
     random_seed: int | None = Field(strict=True, default=None, ge=0, le=2**31 - 1)
+    save_artifacts: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def _require_source(self) -> VirtualObserveRequest:
@@ -284,6 +326,8 @@ class VirtualObserveResponse(StrictModel):
     kinetics_recomputed: bool
     species_mode: VirtualPhysicsMode
     spectrum_sha256: str
+    source_identity: VirtualSourceIdentity
+    observation_sha256: str
     instrument_enabled: bool
     config_id: str
     config_sha256: str
@@ -300,9 +344,12 @@ class VirtualObserveResponse(StrictModel):
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
     source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
     missing_physics: tuple[str, ...] = ()
+    coupling_regime: str | None = None
+    n2_coupling_model: str | None = None
     transient_source: VirtualTransientSourcePreview | None = None
     time_resolved_counts: VirtualTimeResolvedCounts | None = None
     gate_mean_spectrum: VirtualSpectrumCurves | None = None
+    iccd_readout: VirtualICCDReadout | None = None
     applicability_notes: tuple[str, ...] = ()
     parameter_roles: dict[str, Literal["operator", "identity_only", "inactive"]] = Field(
         default_factory=dict
@@ -311,8 +358,11 @@ class VirtualObserveResponse(StrictModel):
     spectrum: VirtualSpectrumCurves
     observation_axis_nm: list[float]
     observation_unit: str
+    sampled_observation_unit: str | None = None
     expected_observation: list[float]
     sampled_observation: list[float] | None
+    run_id: str | None = None
+    artifacts: dict[str, str] = Field(default_factory=dict)
 
 
 class SavedInstrumentConfigSummary(StrictModel):
@@ -369,6 +419,25 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
     h.update(np.ascontiguousarray(spec.wavelength_m, dtype="<f8").tobytes())
     h.update(np.ascontiguousarray(spec.spectral_density, dtype="<f8").tobytes())
     return "sha256:" + h.hexdigest()
+
+
+def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
+    request = entry.request
+    fields = request.model_dump(mode="json", include=_PHYSICAL_FIELDS[entry.species_mode])
+    numerical = request.model_dump(mode="json", include={
+        "source_min_nm", "source_max_nm", "source_sampling_fwhm_nm",
+    })
+    if request.eedf is not None:
+        fields["eedf"].pop("description")
+    if entry.transient_preview is not None:
+        numerical["transient_method"] = fields["transient"].pop("method")
+        numerical["trajectory_sha256"] = entry.transient_preview.trajectory_sha256
+    return source_identity(
+        model=entry.species_mode, physical_parameters=fields,
+        source_sha256=entry.source_sha256_by_role or {}, numerical_settings=numerical,
+        spectra={"intrinsic": entry.intrinsic, "emergent": entry.emergent,
+                 **(entry.species_spectra or {})},
+    )
 
 
 def _spectrum_curves(
@@ -434,6 +503,7 @@ class VirtualLabService:
         self.source_root = source_root
         self.runs_root = runs_root
         self.configs_root = runs_root / "virtual_instruments"
+        self._artifacts = VirtualLabRunStore(runs_root / "virtual_lab")
         self._lock = RLock()
         self._cache: OrderedDict[str, _CachedPhysicsEntry] = OrderedDict()
         self._m2 = m2_service or M2SimulatorService(
@@ -545,6 +615,7 @@ class VirtualLabService:
                 species_spectra={
                     "Ar I": mixed.ar_i_spectrum_v2, "N₂ SPS": mixed.n2_sps_spectrum_v2,
                 },
+                coupling_regime=mixed.coupling_regime, n2_coupling_model=mixed.n2_coupling_model,
                 missing_physics=mixed.missing_physics,
             )
         if req.species_mode == "transient_ar_i":
@@ -623,6 +694,7 @@ class VirtualLabService:
                 spectrum_sha256=spec_sha,
                 line_counts={line_label: len(res.lines)},
                 scientific_scope=scope,
+                source_sha256_by_role={"n2_sps_catalog": catalog_sha},
             )
 
         # Ar I or Ar I + Ar II vacuum Boltzmann source
@@ -691,6 +763,13 @@ class VirtualLabService:
         counts = {"Ar I": src_res.lines.neutral_count}
         if req.species_mode == "ar_i_ar_ii":
             counts["Ar II"] = src_res.lines.ion_count
+        sources = {
+            f"{species}:{role}": digest
+            for species, data in (("Ar I", neutral), ("Ar II", ion)) if data is not None
+            for role, digest in (
+                ("manifest", data.manifest_sha256), ("raw_export", data.raw_sha256),
+            )
+        }
         return _CachedPhysicsEntry(
             cache_id=uuid.uuid4().hex[:12],
             request=req,
@@ -703,6 +782,7 @@ class VirtualLabService:
                 "全真空 Ar I/Ar II 玻尔兹曼光学薄/均匀平板合成物理源谱（E2，"
                 "仪器无关，simulation_assumption_only=True）。"
             ),
+            source_sha256_by_role=sources,
         )
 
     def _synthesize_transient_entry(self, request: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
@@ -805,11 +885,13 @@ class VirtualLabService:
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
             spectrum_sha256=entry.spectrum_sha256,
+            source_identity=_entry_identity(entry),
             line_counts=entry.line_counts,
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
+            coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
             spectrum=_spectrum_curves(
                 entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
                 entry.emergent.spectral_density, species=entry.species_spectra,
@@ -869,11 +951,14 @@ class VirtualLabService:
         unit = obs.observation_unit
         time_resolved = None
         gate_mean = None
+        iccd_readout = None
+        sampled_unit = unit if obs_smp is not None else None
         convolved = obs.convolved_spectral_density
         if (scan := obs.native_transient_sr430) is not None:
             obs_exp = scan.expected_total_counts
             obs_smp = None if obs_smp is None else obs_smp.sum(axis=1)
             unit = "counts (sum over native time bins per setpoint)"
+            sampled_unit = unit if obs_smp is not None else None
             time_resolved = VirtualTimeResolvedCounts(
                 time_bin_edges_s=scan.time_bin_edges_s.tolist(),
                 time_bin_centers_s=(
@@ -889,12 +974,27 @@ class VirtualLabService:
                 trigger_delay_s=scan.trigger_delay_s,
                 trigger_jitter_std_s=scan.trigger_jitter_std_s,
             )
-        elif obs.iccd_readout is not None:
+        elif (iccd := obs.iccd_readout) is not None:
             gate_mean = _spectrum_curves(
                 obs.source_wavelength_m, obs.emergent_spectral_density,
                 obs.emergent_spectral_density, convolved=convolved,
             )
             convolved = None
+            unit = "linear counts (ICCD gain-amplified expectation)"
+            sampled_unit = "ADC-quantized counts (full-well scale)" if obs_smp is not None else None
+            assert obs.temporal_quadrature_panel_count is not None
+            assert obs.temporal_quadrature_relative_error_estimate is not None
+            iccd_readout = VirtualICCDReadout(
+                expected_primary_photoelectrons=iccd.expected_primary_photoelectrons.tolist(),
+                linear_variance_counts2=iccd.linear_variance_counts2.tolist(),
+                expected_full_well_mask=iccd.expected_full_well_mask.tolist(),
+                sampled_saturated_mask=(
+                    None if iccd.sampled_readout is None
+                    else iccd.sampled_readout.saturated_mask.tolist()
+                ),
+                gate_integration_panels=obs.temporal_quadrature_panel_count,
+                gate_integration_relative_error_estimate=obs.temporal_quadrature_relative_error_estimate,
+            )
 
         # Preview only the dense ideal axis. Instrument channels and time bins are native data.
         if not enabled and obs_ax.size > 2048:
@@ -907,11 +1007,18 @@ class VirtualLabService:
         hund_n2 = entry.species_mode == "n2_sps" or (
             entry.request.ar_n2 is not None and not entry.request.ar_n2.n2_use_triplet_reference
         )
-        return VirtualObserveResponse(
+        identity = _entry_identity(entry)
+        full_observation_arrays = observation_arrays(obs)
+        bound_observation = observation_identity(
+            identity, config_sha256=cfg.config_sha256, seed=req.random_seed,
+            observation=obs, arrays=full_observation_arrays,
+        )
+        response = VirtualObserveResponse(
             physics_cache_id=entry.cache_id,
             kinetics_recomputed=kinetics_recomputed,
             species_mode=entry.species_mode,
             spectrum_sha256=entry.spectrum_sha256,
+            source_identity=identity, observation_sha256=bound_observation,
             instrument_enabled=enabled,
             config_id=cfg.config_id,
             config_sha256=cfg.config_sha256,
@@ -928,7 +1035,9 @@ class VirtualLabService:
             review_status=entry.review_status,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
+            coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
             time_resolved_counts=time_resolved, gate_mean_spectrum=gate_mean,
+            iccd_readout=iccd_readout,
             applicability_notes=_n2_applicability(cfg, obs.output_capability) if hund_n2 else (),
             line_counts=entry.line_counts,
             spectrum=_spectrum_curves(
@@ -937,9 +1046,78 @@ class VirtualLabService:
             ),
             observation_axis_nm=(obs_ax / _NM).tolist(),
             observation_unit=unit,
+            sampled_observation_unit=sampled_unit,
             expected_observation=obs_exp.tolist(),
             sampled_observation=(None if obs_smp is None else obs_smp.tolist()),
         )
+        if not req.save_artifacts:
+            return response
+
+        spectra = {"intrinsic": entry.intrinsic, "emergent": entry.emergent,
+                   **(entry.species_spectra or {})}
+        source_preview = entry.transient_preview
+        transient_spectra = None
+        if source_preview is not None and (transient := entry.transient_source) is not None:
+            try:
+                transient_spectra = transient_spectral_arrays(
+                    transient.solution, transient.atomic, entry.emergent,
+                    snapshot_s=source_preview.spectrum_time_s,
+                    gaussian_sigma_m=entry.request.m2_gaussian_sigma_pm * 1e-12,
+                    lorentz_hwhm_m=entry.request.m2_lorentz_hwhm_pm * 1e-12,
+                )
+            except ValueError as error:
+                raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
+        scope = {
+            "scientific_scope": entry.scientific_scope, "missing_physics": entry.missing_physics,
+            "review_status": entry.review_status,
+            "applicability_notes": response.applicability_notes,
+            "coupling_regime": entry.coupling_regime, "n2_coupling_model": entry.n2_coupling_model,
+            "simulation_assumption_only": True, "experimental_validation": False,
+        }
+        identities = {
+            **identity.model_dump(mode="json"), "observation_sha256": bound_observation,
+            "instrument_config_sha256": cfg.config_sha256, "spectrum_sha256": entry.spectrum_sha256,
+        }
+        run_id, artifacts = self._artifacts.write(
+            submitted={
+                "physics": entry.request.model_dump(mode="json"), "instrument_enabled": enabled,
+                "instrument": cfg.model_dump(mode="json"), "random_seed": req.random_seed,
+            },
+            result={
+                "identities": identities,
+                "spectra": {name: spectrum_record(spec) for name, spec in spectra.items()},
+                "transient_source": (
+                    None if source_preview is None else source_preview.model_dump(mode="json")
+                ),
+                "transient_spectra": None if transient_spectra is None else {
+                    "order": ["time_s", "wavelength_m"], "transfer": "optically_thin",
+                    "artifact": "transient-spectra.npz",
+                },
+                "observation": {
+                    "observation_unit": obs.observation_unit,
+                    "sampled_unit": response.sampled_observation_unit,
+                    "temporal_regime": obs.temporal_regime, "capability": obs.output_capability,
+                    "wavelength_medium": obs.wavelength_medium,
+                    "temporal_quadrature_panel_count": obs.temporal_quadrature_panel_count,
+                    "temporal_quadrature_relative_error_estimate": (
+                        obs.temporal_quadrature_relative_error_estimate
+                    ),
+                    "arrays": {
+                        name: array.tolist() for name, array in full_observation_arrays.items()
+                    },
+                },
+                "scientific_scope": scope,
+            },
+            manifest={
+                "identities": identities, "sources": entry.source_sha256_by_role or {},
+                "science": scope, "instrument_configuration": cfg.model_dump(mode="json"),
+            },
+            transient_spectra=transient_spectra,
+        )
+        return response.model_copy(update={"run_id": run_id, "artifacts": artifacts})
+
+    def artifact(self, run_id: str, name: str) -> Path:
+        return self._artifacts.artifact(run_id, name)
 
     def _observe_transient(
         self, entry: _CachedPhysicsEntry, config: VirtualInstrumentConfig, *,
