@@ -1,5 +1,7 @@
 # ArSpecTwin V0.8-R 系统架构整顿与下一科研模块开发准入报告
 
+> 当前开发准入由第 6 节的 R8 验收状态决定。第 5 节保留 R0–R7 当时的审查结论。
+
 - **报告日期**：2026-12-15（Asia/Shanghai）
 - **整顿基线**：`main @ 19a5d5ba75275e27a51eb91dd3d7b7e2b8081774`（PR #24、#25 已合并）
 - **整顿分支**：`refactor/v08-r-architecture-remediation`（基于独立 R0 分支 `chore/v08-r0-architecture-audit @ 7800595`）
@@ -95,3 +97,23 @@ G _ {\mathrm{next}} = G _ {\mathrm{R0}} \land G _ {\mathrm{R1}} \land G _ {\math
 $$
 
 基于 `9af26ac` 二轮独立只读复审 **`PASS`（Critical 0 / Required 0）**，ArSpecTwin 已满足解除功能扩张冻结并进入下一科研模块开发的工程与架构准入条件（待负责人核准推送远端与 PR 合并）。后续新增物理物种、动力学过程或诊断模块须持续遵循：L0–L6 依赖守卫零新增违例、物理量登记入 `PHYSICAL_QUANTITY_DICTIONARY`、能力登记入 `CAPABILITY_REGISTRY` 并附单因素参数消费测试。
+
+## 6. R8 遗留问题验收
+
+PR #26 已合入 `main@75e91d4`，合并后 [GitHub CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49503634792) 通过。复核发现部分越界观测及含量切换条件仍需修复，见 [有效域讨论](https://github.com/linkeyFuns/ArSpecTwin/pull/26#discussion_r4926512839) 与 [Ar II 讨论](https://github.com/linkeyFuns/ArSpecTwin/pull/26#discussion_r4926512849)。
+
+| R8 验收项 | 实现与本地证据 |
+|---|---|
+| Ar II 物理量切换 | 后端双向换算。前端保留用户录入的物理参数与缓存身份。浏览器实测密度比 0.5 显示为电离比例约 1/3，电离比例 0.99 显示为密度比约 99。上态柱密度比单独保存。 |
+| 波长有效域与 PMT 门禁 | 请求源谱、模型、介质和仪器声明的有效域均须覆盖完整观测通带。先应用零点偏移，扫描及 PMT 再加入矩形半通带。预检和执行共用 PMT 门控区间及触发抖动节点。扫描路径另核对响应曲线覆盖。 |
+| 温度及预设 | 显式 Doppler 展宽要求气体温度，温度进入物理身份和谱计算。预设由物种、布居、时间及分子耦合配置校验。历史归档如曾使用外层气体温度，重放在内存恢复该值。结果以 `legacy_doppler_temperature_recovered=true` 标记，原记录可下载，五类身份及整体重放核验均判为不匹配。 |
+| SCC 守卫 | 登记基线模块强连通分量内的实际环路边。允许删除边及缩小或拆分分量，拒绝新增环路边，包括历史分量成员之间的新环。 |
+| 跨入口等价 | Maxwellian M2、非 Maxwellian EEDF、瞬态 Ar I、N₂ 三重态、两种 N₂ 耦合的 Ar/N₂ 混合谱均通过数组精确对照。本地 M2 路径使用已绑定的实际输入。 |
+
+兼容预检接口 `/api/scene-lab/virtual/check-compatibility` 现在默认检查所传仪器，契约与观测接口一致。只需核查物理源谱时，可以省略仪器或设置 `instrument_enabled=false`。
+
+本地定向回归通过 87 项。全栈验证通过 Ruff、mypy、113 项后端测试、前端检查和构建。复审修订后依赖守卫通过，五组历史正演仍精确匹配。Linux 补充检查有两项 M1 回环测试超时，已在同一环境的 `75e91d4` 基线复现。
+
+独立只读复审已通过，固定代码提交为 `fa906b8f4e3b818e8ddb9cf720c489c9f572f880`，Critical 0、Required 0。两份由基线代码生成的旧归档均确认谱值一致，历史身份仍独立核验。
+
+R8 开发准入以 [PR #27](https://github.com/linkeyFuns/ArSpecTwin/pull/27) 的合并记录及 [GitHub 检查](https://github.com/linkeyFuns/ArSpecTwin/pull/27/checks) 为准。常规矩阵及手动全量检查通过、审查阻断清零且 PR 已合入 `main`，即达到工程准入。真实仪器标定继续暂缓。

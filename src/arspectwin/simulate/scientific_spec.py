@@ -202,10 +202,19 @@ def ion_density_ratio_from_ionization_fraction(single_ionization_fraction: float
 
 
 def ionization_fraction_from_ion_density_ratio(ion_to_neutral_density_ratio: float) -> float:
-    """Convert density ratio r = n_Ar+ / n_Ar to single-ionization fraction x = r / (1 + r)."""
-    if not math.isfinite(ion_to_neutral_density_ratio) or ion_to_neutral_density_ratio < 0.0:
+    """Convert dimensionless r to x and reject ratios without a faithful float round trip."""
+    ratio = ion_to_neutral_density_ratio
+    if not math.isfinite(ratio) or ratio < 0.0:
         raise ValueError("ar_ii_to_ar_i_density_ratio must be finite and >= 0")
-    return ion_to_neutral_density_ratio / (1.0 + ion_to_neutral_density_ratio)
+    denominator = 1.0 + ratio
+    # Evaluate the small quantity directly at either end of the fraction interval.
+    fraction = ratio / denominator if ratio <= 1.0 else 1.0 - 1.0 / denominator
+    max_ratio = ion_density_ratio_from_ionization_fraction(math.nextafter(1.0, 0.0))
+    if ratio > max_ratio or fraction >= 1.0 or not math.isclose(
+        ion_density_ratio_from_ionization_fraction(fraction), ratio, rel_tol=8 * math.ulp(1.0),
+    ):
+        raise ValueError("density ratio cannot be faithfully represented as an ionization fraction")
+    return fraction
 
 
 class SpeciesCompositionSpec(StrictModel):
@@ -394,6 +403,12 @@ class RadiationStructureSpec(StrictModel):
     photon_energy_convention: PhotonEnergyConventionName = "level_energy_difference"
     include_continuum: bool = False
 
+    @model_validator(mode="after")
+    def _require_doppler_temperature(self) -> Self:
+        if self.broadening_mode == "doppler_gas_temperature" and self.gas_temperature_K is None:
+            raise ValueError("doppler_gas_temperature requires explicit gas_temperature_K")
+        return self
+
 
 class TransferModelSpec(StrictModel):
     """L3 radiative transfer assumption."""
@@ -494,7 +509,35 @@ class ScientificModelSpec(StrictModel):
             if self.transfer_model.mode != "optically_thin":
                 raise ValueError("Ar/N2 superposition supports optically_thin transfer only")
 
+        inferred = self.inferred_preset_id()
+        descriptor = SCIENTIFIC_PRESETS_BY_ID[inferred]
+        if species != set(descriptor.species):
+            raise ValueError(f"population model {pop.kind!r} requires species={descriptor.species}")
+        if self.species_composition.coupling_regime != descriptor.coupling_regime:
+            raise ValueError(f"{inferred} requires coupling_regime={descriptor.coupling_regime!r}")
+        if "N2" not in species and self.radiation_structure.molecular_coupling is not None:
+            raise ValueError("molecular_coupling requires N2 composition")
+        if self.preset_id is not None and self.preset_id != inferred:
+            raise ValueError(f"preset_id={self.preset_id!r} does not match science: {inferred!r}")
+
         return self
+
+    def inferred_preset_id(self) -> ScientificPresetId:
+        """Identify the supported preset family from the actual population and radiation."""
+        pop = self.population_model
+        if isinstance(pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)):
+            return "ar_i_ar_ii" if "Ar II" in self.species_composition.species else "ar_i"
+        if isinstance(pop, ReducedCRSteadyPopulationSpec):
+            return "m2_eedf" if pop.eedf_model == "tabulated_eedf" else "m2_cr"
+        if isinstance(pop, ReducedCRTransientPopulationSpec):
+            return "transient_ar_i"
+        if isinstance(pop, MolecularRotationalBoltzmannSpec):
+            return (
+                "n2_triplet"
+                if self.radiation_structure.molecular_coupling == "exact_3pi_triplet_reference"
+                else "n2_sps"
+            )
+        return "ar_n2"
 
     def active_physical_state_payload(self) -> dict[str, Any]:
         """Return ONLY active physical-state fields (excludes numerical sampling/window)."""

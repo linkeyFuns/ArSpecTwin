@@ -204,10 +204,11 @@ export function VirtualInstrumentLab() {
   const [losM, setLosM] = useState(0.1)
   const [colDensity, setColDensity] = useState(1e15)
   const [arIiTexcEv, setArIiTexcEv] = useState(1.8)
-  const [arIiAbundanceKind, setArIiAbundanceKind] = useState<
-    'density_ratio' | 'ionization_fraction'
-  >('density_ratio')
-  const [arIiAbundanceVal, setArIiAbundanceVal] = useState(0.05)
+  type ArIIAbundance = { kind: 'density_ratio' | 'ionization_fraction'; value: number }
+  const [arIiAbundance, setArIiAbundance] = useState<ArIIAbundance>({ kind: 'density_ratio', value: 0.05 })
+  const [convertedAbundance, setConvertedAbundance] = useState<ArIIAbundance | null>(null)
+  const displayedAbundance = convertedAbundance ?? arIiAbundance
+  const [arIiUpperColumnRatio, setArIiUpperColumnRatio] = useState(0.05)
   const [savePhysicsArtifacts, setSavePhysicsArtifacts] = useState(false)
   const [n2TrotK, setN2TrotK] = useState(650.0)
   const [n2ColDensity, setN2ColDensity] = useState(2e14)
@@ -368,18 +369,18 @@ export function VirtualInstrumentLab() {
     ar_ii_to_ar_i_density_ratio:
       speciesMode === 'ar_i_ar_ii' &&
       populationMode === 'boltzmann_neutral_gas' &&
-      arIiAbundanceKind === 'density_ratio'
-        ? arIiAbundanceVal
+      arIiAbundance.kind === 'density_ratio'
+        ? arIiAbundance.value
         : null,
     single_ionization_fraction:
       speciesMode === 'ar_i_ar_ii' &&
       populationMode === 'boltzmann_neutral_gas' &&
-      arIiAbundanceKind === 'ionization_fraction'
-        ? arIiAbundanceVal
+      arIiAbundance.kind === 'ionization_fraction'
+        ? arIiAbundance.value
         : null,
     ar_ii_to_ar_i_upper_column_ratio:
       speciesMode === 'ar_i_ar_ii' && populationMode === 'boltzmann_upper_column'
-        ? arIiAbundanceVal
+        ? arIiUpperColumnRatio
         : null,
     n2_rotational_temperature_K: n2TrotK,
     n2_upper_v0_column_density_m2: n2ColDensity,
@@ -399,6 +400,27 @@ export function VirtualInstrumentLab() {
   }
   const physicsPayloadJson = JSON.stringify(physicsPayload)
   const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
+
+  const changeAbundanceKind = async (kind: ArIIAbundance['kind']) => {
+    setError(null)
+    if (kind === arIiAbundance.kind) {
+      setConvertedAbundance(null)
+      return
+    }
+    setPending(true)
+    try {
+      const res = await fetch(`${API}/convert-ar-ii-abundance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(arIiAbundance),
+      })
+      setConvertedAbundance(await readJson<ArIIAbundance>(res))
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setPending(false)
+    }
+  }
 
   const runSynthesizeOnly = async () => {
     setPending(true)
@@ -846,18 +868,9 @@ export function VirtualInstrumentLab() {
                         Ar II 含量物理量口径（D-R1-02）
                         <select
                           className={fieldCls}
-                          value={arIiAbundanceKind}
-                          onChange={(e) => {
-                            const nextKind = e.target.value as
-                              | 'density_ratio'
-                              | 'ionization_fraction'
-                            if (nextKind === 'ionization_fraction' && arIiAbundanceVal >= 1.0) {
-                              setArIiAbundanceVal(
-                                Number((arIiAbundanceVal / (1.0 + arIiAbundanceVal)).toFixed(6)),
-                              )
-                            }
-                            setArIiAbundanceKind(nextKind)
-                          }}
+                          disabled={pending}
+                          value={displayedAbundance.kind}
+                          onChange={(e) => void changeAbundanceKind(e.target.value as ArIIAbundance['kind'])}
                         >
                           <option value="density_ratio">离子/中性密度比 r = n_Ar+ / n_Ar</option>
                           <option value="ionization_fraction">
@@ -869,7 +882,7 @@ export function VirtualInstrumentLab() {
                     <label className="grid gap-1 text-xs text-slate-700">
                       {populationMode === 'boltzmann_upper_column'
                         ? 'Ar II / Ar I 上态柱密度比（0 关闭 Ar II）'
-                        : arIiAbundanceKind === 'density_ratio'
+                        : displayedAbundance.kind === 'density_ratio'
                           ? '离子/中性密度比 r（0 关闭 Ar II）'
                           : '单电离比例 x ∈ [0, 1)（0 关闭 Ar II）'}
                       <input
@@ -877,8 +890,17 @@ export function VirtualInstrumentLab() {
                         step="any"
                         min={0}
                         className={fieldCls}
-                        value={arIiAbundanceVal}
-                        onChange={(e) => setArIiAbundanceVal(Number(e.target.value))}
+                        disabled={pending}
+                        value={populationMode === 'boltzmann_upper_column' ? arIiUpperColumnRatio : displayedAbundance.value}
+                        onChange={(e) => {
+                          const value = Number(e.target.value)
+                          if (populationMode === 'boltzmann_upper_column') {
+                            setArIiUpperColumnRatio(value)
+                          } else if (value !== displayedAbundance.value) {
+                            setArIiAbundance({ kind: displayedAbundance.kind, value })
+                            setConvertedAbundance(null)
+                          }
+                        }}
                       />
                     </label>
                   </>

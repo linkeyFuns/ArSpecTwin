@@ -1,5 +1,16 @@
 # 当前任务
 
+## V0.8-R8 遗留问题收敛
+
+基线 `main@75e91d4`（PR #26 已合并，主线 CI 通过），当前分支 `codex/v08-r8-closure`。
+
+| 工作包 | 状态 |
+|---|---|
+| Ar II 换算、显式温度与身份 | DONE |
+| 有效域完整覆盖、预设校验、PMT 半通带 | DONE |
+| 历史 SCC 守卫及五条跨入口对照 | DONE |
+| CI、独立复审及开发准入 | 独立复审通过，合并与检查以 [PR #27](https://github.com/linkeyFuns/ArSpecTwin/pull/27) 为准 |
+
 PR #25（`19a5d5b`，V0.8-H 统一源谱与基准，合并后主线 [CI #49482094503 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49482094503)）、PR #24（`728f5e8`，V0.8-H 仪器契约）、PR #23（`7fb676c`，V0.8 虚拟仪器孪生）、PR #22（`cdb579e`，V07-A Stage 0）、PR #21（`9294f8e`，V0.7-D）、PR #20（`041e35f`，V0.7-B/C）与 PR #19（`9adcb7c`，V0.6）均已合并至 `main`。当前起冻结新增科研功能扩张，在分支 `refactor/v08-r-architecture-remediation`（基于独立审计基线 `chore/v08-r0-architecture-audit @ 7800595`）上推进 **V0.8-R 系统架构整顿（R0–R7）**，R0 审计总报告见 [V0.8-R0 架构基线审计报告](docs/V08R0_ARCHITECTURE_BASELINE_AUDIT.zh.md)，整顿验收报告见 [V0.8-R 准入报告](docs/V08R_REMEDIATION_ADMISSION_REPORT.zh.md)。
 V0.8 交付见 [V0.8 虚拟仪器孪生报告](docs/V08_VIRTUAL_INSTRUMENT_TWIN.zh.md)，V07-A Stage 0 离线核验见 [Stage 0 报告](docs/V07A_STAGE0_SR430_INTAKE.zh.md)，V0.7-D 交付见 [V0.7-D 科学验证报告](docs/V07D_SCIENTIFIC_VALIDATION.zh.md)，V0.7 交付见 [瞬态 CR 与 N₂ SPS 交付](docs/V07_TRANSIENT_AND_N2_SPS.zh.md)，V0.6 交付见 [V0.6-A 科学诊断引擎](docs/V06A_DIAGNOSTICS_ENGINE.zh.md) 与 [HiPIMS 瞬态预研](docs/V06B_HIPIMS_TRANSIENT_PRESTUDY.zh.md)，V0.5 交付见 [统一正演交付](docs/V05_FORWARD_ENGINE.zh.md)、[数值收敛报告](docs/V05_GRID_BENCHMARK.zh.md) 与 [共用出射谱与观测](docs/V05B_OBSERVATION.zh.md)，历史交付见 [V0.4 交接](docs/V04_DELIVERY.zh.md)。
 验收条件见 [计划](tasks/plan.md)，实测细节见 [逐轮记录](tasks/todo.md)。
@@ -9,7 +20,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 > **验证层级严格区分**：本表各项 `DONE` 仅指该工作包达到自身软件/数值/合成/审计验收条件，严格区分六类独立状态：
 > (1) 软件实现完成；(2) 数值验证完成（解析/独立数值对照）；(3) 合成反演完成（E3 同/跨模型合成闭环）；(4) 科学模型适用性验证（模型近似边界与失配域）；(5) 真实仪器标定（E4，Andor+PMT+SR430 同域标定）；(6) 独立放电实验验证（E5–E6，独立留出实测）。E4 标定不得自动晋升为 E5 实验验证。
 
-## V0.8-R 系统架构整顿（R0–R7，功能扩张冻结）
+## V0.8-R 系统架构整顿（R0–R7，PR #26 已合并）
 
 | 编号 | 阶段主题 | 状态 | 主要问题与验收门禁 |
 |---|---|---|---|

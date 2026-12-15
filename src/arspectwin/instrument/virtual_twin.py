@@ -26,6 +26,7 @@ import math
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
+import numpy as np
 import yaml
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
@@ -34,6 +35,7 @@ from arspectwin.schemas import StrictModel, WavelengthMedium
 VIRTUAL_INSTRUMENT_SCHEMA_VERSION: Literal["virtual-instrument-config/1"] = (
     "virtual-instrument-config/1"
 )
+VIRTUAL_PMT_JITTER_QUADRATURE_ORDER = 5
 
 InstrumentMode = Literal["ideal", "parametric", "calibrated"]
 VirtualInstrumentKind = Literal[
@@ -511,6 +513,23 @@ class VirtualInstrumentConfig(StrictModel):
     optics_geometry: GratingOpticsSpec | None = None
     notes: tuple[str, ...] = ()
 
+    def observation_band_nm(self) -> tuple[float, float]:
+        """Return the shifted detector interval including any rectangular half passband."""
+        if self.kind == "ideal_spectrum":
+            return self.band_min_nm, self.band_max_nm
+        offset = self.wavelength_offset_nm.value
+        if offset is None:
+            raise ValueError("wavelength_offset_nm is required for instrument observation")
+        half_width = (
+            (self.ilsf_fwhm_nm.value or 0.0) / 2.0
+            if self.kind in ("scanning_monochromator", "pmt_mcs_time_resolved")
+            else 0.0
+        )
+        band = (self.band_min_nm + offset - half_width, self.band_max_nm + offset + half_width)
+        if not all(map(math.isfinite, band)) or not 0.0 < band[0] < band[1]:
+            raise ValueError("shifted instrument wavelength interval must be finite and positive")
+        return band
+
     def iter_tracked_parameters(self) -> tuple[tuple[str, TrackedParameter], ...]:
         """Return every present TrackedParameter field for uniform auditing."""
         items: list[tuple[str, TrackedParameter]] = []
@@ -519,6 +538,36 @@ class VirtualInstrumentConfig(StrictModel):
             if isinstance(param, TrackedParameter):
                 items.append((fname, param))
         return tuple(items)
+
+    def pmt_observation_time_s(self) -> tuple[float, float]:
+        """Return the PMT gate interval, including the outer trigger jitter nodes."""
+        bin_width_s = self.bin_width_s.value
+        if self.kind != "pmt_mcs_time_resolved" or bin_width_s is None or self.bin_count is None:
+            raise ValueError("PMT time bounds require a PMT configuration with time bins")
+        delay = self.gate_delay_s.value or 0.0
+        with np.errstate(over="ignore", invalid="ignore"):
+            edges = delay + np.arange(self.bin_count + 1, dtype=np.float64) * bin_width_s
+        if not np.all(np.isfinite(edges)) or not np.all(edges[1:] > edges[:-1]):
+            raise ValueError("PMT gate interval must be finite and strictly increasing")
+        sigma = self.trigger_jitter_sigma_s.value or 0.0
+        jitter = 0.0
+        if sigma > 0.0:
+            nodes, _ = np.polynomial.hermite.hermgauss(VIRTUAL_PMT_JITTER_QUADRATURE_ORDER)
+            jitter = math.sqrt(2.0) * sigma * float(np.max(np.abs(nodes)))
+        gate = float(edges[0]) - jitter, float(edges[-1]) + jitter
+        if not all(map(math.isfinite, gate)) or gate[1] <= gate[0]:
+            raise ValueError("PMT gate interval must be finite and strictly increasing")
+        return gate
+
+    def active_tracked_parameters(
+        self, capability: InstrumentCapabilityAssessment,
+    ) -> tuple[tuple[str, TrackedParameter], ...]:
+        """Return populated parameters consumed by the selected observation operator."""
+        return tuple(
+            (name, parameter)
+            for name, parameter in self.iter_tracked_parameters()
+            if capability.parameter_roles[name] == "operator" and parameter.value is not None
+        )
 
     def require_parameter_units(self) -> None:
         """Verify declared scalar units, including for copies made with model_copy."""

@@ -2,6 +2,10 @@
 
 更新：2026-12-15（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-15 V0.8-R8 遗留问题收敛
+
+PR #26 已合入 `main@75e91d4` 且主线 CI 通过。R8 修复观测适用域、Ar II 含量双向换算、Doppler 温度身份、预设校验及 PMT 通带，并补齐循环依赖守卫和跨入口对照。下一模块开发准入以 R8 独立复审与 CI 为准。详见 [R8 验收](V08R_REMEDIATION_ADMISSION_REPORT.zh.md#6-r8-遗留问题验收)。
+
 ## 2026-12-15 V0.8-R 系统架构整顿（R0–R7）与下一模块准入
 
 基于 `main @ 19a5d5b`（PR #24、#25 合入且主线 CI 通过）冻结功能扩张并完成 **V0.8-R（R0–R7）** 全阶段架构与参数语义整顿（分支 `refactor/v08-r-architecture-remediation`，基于经独立只读审查通过的 R0 分支 `chore/v08-r0-architecture-audit @ 7800595`；最终代码提交 `9af26ac` 经二轮独立只读复审判定 **`G-R7 PASS`，Critical 0 / Required 0 / Suggestion 3**，满足 $G _ {\mathrm{next}} = \mathrm{TRUE}$ 下一模块开发准入条件）：

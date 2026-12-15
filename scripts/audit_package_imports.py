@@ -72,7 +72,106 @@ REGISTERED_HISTORICAL_PACKAGE_CYCLES: tuple[tuple[str, ...], ...] = (
         "arspectwin.simulate",
     ),
 )
-REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING = 6
+# Imports inside the six module SCCs at 75e91d4, relative to the arspectwin package.
+HISTORICAL_CYCLIC_IMPORTS: dict[str, tuple[str, ...]] = {
+    "datasets.m1_joint_learning": (
+        "datasets.m1_learning",
+        "simulate.m1_joint_design",
+        "simulate.m1_operating_sweep",
+    ),
+    "datasets.m1_learning": (
+        "datasets.m1_joint_learning",
+        "datasets.m1_merged_learning",
+        "infer.m1_operating_recovery",
+    ),
+    "datasets.m1_merged_learning": (
+        "datasets.m1_learning",
+        "learn.m1_evaluation_protocol",
+        "learn.m1_frozen_evaluation",
+    ),
+    "identifiability.m1_width_profile_figures": (
+        "identifiability.m1_width_profile_run",
+    ),
+    "identifiability.m1_width_profile_run": (
+        "identifiability.m1_width_profile_figures",
+    ),
+    "infer.m1_operating_recovery": (
+        "simulate.m1_operating_sweep",
+    ),
+    "infer.m1_planned_exposure_atlas": (
+        "infer.m1_planned_exposure_atlas_figures",
+    ),
+    "infer.m1_planned_exposure_atlas_figures": (
+        "infer.m1_planned_exposure_atlas",
+    ),
+    "kinetics.closure": (
+        "kinetics.reduced",
+    ),
+    "kinetics.reduced": (
+        "kinetics.closure",
+    ),
+    "learn.m1_branch_ablation": (
+        "datasets.m1_learning",
+        "learn.m1_ridge",
+        "learn.m1_summary_ridge",
+    ),
+    "learn.m1_evaluation_protocol": (
+        "datasets.m1_learning",
+        "learn.m1_ridge",
+        "learn.saved_prediction",
+        "simulate.m1_joint_design",
+        "simulate.m1_operating_sweep",
+    ),
+    "learn.m1_frozen_evaluation": (
+        "datasets.m1_learning",
+        "learn.m1_evaluation_protocol",
+        "learn.saved_prediction",
+        "simulate.m1_joint_design",
+    ),
+    "learn.m1_ridge": (
+        "datasets.m1_learning",
+    ),
+    "learn.m1_summary_ridge": (
+        "datasets.m1_learning",
+        "learn.m1_ridge",
+    ),
+    "learn.saved_prediction": (
+        "datasets.m1_learning",
+        "learn.m1_branch_ablation",
+        "learn.m1_ridge",
+        "learn.m1_summary_ridge",
+    ),
+    "platform.m1_archive_readers": (
+        "platform.m1_session_archive",
+    ),
+    "platform.m1_saved_comparison": (
+        "simulate.m1_scenario_batch_report",
+    ),
+    "platform.m1_scenario_browser": (
+        "platform.m1_saved_comparison",
+    ),
+    "platform.m1_session_archive": (
+        "platform.m1_archive_readers",
+    ),
+    "simulate.m1_joint_design": (
+        "datasets.m1_learning",
+        "simulate.m1_operating_sweep",
+    ),
+    "simulate.m1_operating_sweep": (
+        "simulate.m1_joint_design",
+    ),
+    "simulate.m1_scenario_batch": (
+        "platform.m1_scenario_browser",
+    ),
+    "simulate.m1_scenario_batch_report": (
+        "simulate.m1_scenario_batch",
+    ),
+}
+REGISTERED_CYCLIC_MODULE_EDGES = frozenset(
+    (f"arspectwin.{source}", f"arspectwin.{target}")
+    for source, targets in HISTORICAL_CYCLIC_IMPORTS.items()
+    for target in targets
+)
 
 
 def import_targets(node: ast.AST, package: str) -> list[str]:
@@ -109,9 +208,19 @@ def cycles(graph: dict[str, set[str]]) -> list[list[str]]:
         start = min(remaining)
         component = {node for node in reachable(graph, start) if start in reachable(graph, node)}
         remaining -= component
-        if len(component) > 1:
+        if len(component) > 1 or start in graph[start]:
             result.append(sorted(component))
     return result
+
+
+def cyclic_import_edges(graph: dict[str, set[str]]) -> frozenset[tuple[str, str]]:
+    """Return directed imports whose endpoints belong to the same cyclic SCC."""
+    return frozenset(
+        (source, target)
+        for component in map(set, cycles(graph))
+        for source in component
+        for target in graph[source] & component
+    )
 
 
 def main() -> None:
@@ -207,17 +316,16 @@ def main() -> None:
             parser.exit(1, f"L0-L6 upward dependency violations: {upward_violations}\n")
 
         # 3. Package/module cycle ratchet: zero new cycles or SCC expansion permitted.
-        pkg_cycle_tuples = tuple(tuple(comp) for comp in cycles(package_edges))
-        for comp in pkg_cycle_tuples:
-            if comp not in REGISTERED_HISTORICAL_PACKAGE_CYCLES:
-                parser.exit(1, f"Unregistered package cycle detected: {list(comp)}\n")
-        mod_cycle_list = cycles(module_edges)
-        if len(mod_cycle_list) > REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING:
-            parser.exit(
-                1,
-                f"Module cycle count grew ({len(mod_cycle_list)} > "
-                f"{REGISTERED_HISTORICAL_MODULE_CYCLE_CEILING}): {mod_cycle_list}\n",
-            )
+        historical_packages = tuple(map(frozenset, REGISTERED_HISTORICAL_PACKAGE_CYCLES))
+        new_package_cycles = [
+            component for component in cycles(package_edges)
+            if not any(set(component) <= historical for historical in historical_packages)
+        ]
+        if new_package_cycles:
+            parser.exit(1, f"Unregistered package cycle detected: {new_package_cycles}\n")
+        new_cyclic_edges = cyclic_import_edges(module_edges) - REGISTERED_CYCLIC_MODULE_EDGES
+        if new_cyclic_edges:
+            parser.exit(1, f"Unregistered cyclic module imports: {sorted(new_cyclic_edges)}\n")
 
         print("V0.3 dependency boundaries passed.")
         print("L0-L6 architecture boundaries passed.")

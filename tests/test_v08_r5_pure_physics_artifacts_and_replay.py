@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 from arspectwin.atomic.io import file_sha256
 from arspectwin.run import _digest
 from backend.main import app
-from backend.virtual_lab import VirtualLabService
+from backend.virtual_lab import VirtualLabService, VirtualPhysicsRequest
+from backend.virtual_lab_runs import VirtualLabRunStore
 
 
 def test_r5_pure_physics_archive_download_cold_replay_and_tamper_rejection(
@@ -108,6 +109,52 @@ def test_r5_observed_run_cold_replay_endpoint(tmp_path: Path, monkeypatch) -> No
     assert rep["replay_matched"] is True
     assert rep["five_part_identity_matched"] is True
     assert rep["replayed_observation_sha256"] == obs["observation_sha256"]
+
+
+@pytest.mark.local_raw_data
+@pytest.mark.parametrize("with_instrument", [False, True])
+def test_pre_r8_archive_recovers_temperature_without_certifying_old_identity(
+    tmp_path: Path, monkeypatch, with_instrument: bool,
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    runs = tmp_path / "runs"
+    service = VirtualLabService(root, runs)
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", service)
+    if not service.presets().ar_i_available:
+        pytest.skip("Ar I archive replay requires local NIST data")
+    physics = VirtualPhysicsRequest(
+        species_mode="ar_i", source_min_nm=744.0, source_max_nm=756.0, gas_temperature_K=1200.0,
+    )
+    stored = physics.model_dump(mode="json")
+    spec = physics.resolve_scientific_spec().model_dump(mode="json")
+    spectrum_sha256 = service.synthesize(physics).spectrum_sha256
+    spec["radiation_structure"]["gas_temperature_K"] = None
+    stored["scientific_spec"] = spec
+    submitted: dict[str, object] = {"physics": stored}
+    if with_instrument:
+        instrument = next(
+            config for config in service.presets().builtin_presets
+            if config.config_id == "array-standard-v08"
+        ).model_dump(mode="json")
+        instrument.update(band_min_nm=747.0, band_max_nm=753.0)
+        submitted["instrument"] = instrument
+    else:
+        submitted["run_mode"] = "pure_physical_source"
+    run_id, artifacts = VirtualLabRunStore(runs / "virtual_lab").write(
+        submitted=submitted, result={}, manifest={
+            "identities": {"spectrum_sha256": spectrum_sha256},
+        }, transient_spectra=None,
+    )
+    client = TestClient(app)
+    before = client.get(artifacts["request.json"]).content
+    response = client.post(f"/api/scene-lab/virtual/runs/{run_id}/replay")
+    assert response.status_code == 200, response.text
+    replay = response.json()
+    assert replay["legacy_doppler_temperature_recovered"] is True
+    assert replay["replayed_spectrum_sha256"] == spectrum_sha256
+    assert replay["five_part_identity_matched"] is False
+    assert replay["replay_matched"] is False
+    assert client.get(artifacts["request.json"]).content == before
 
 
 @pytest.mark.local_reports
