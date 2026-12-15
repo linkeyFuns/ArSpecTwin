@@ -41,11 +41,27 @@ from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
+    PopulationMode,
     VacuumPlasmaSourceInput,
     calculate_vacuum_plasma_source,
 )
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
+from arspectwin.simulate.scientific_spec import (
+    SCIENTIFIC_PRESETS,
+    BoltzmannNeutralGasPopulationSpec,
+    BoltzmannUpperColumnPopulationSpec,
+    MolecularRotationalBoltzmannSpec,
+    PrescribedArN2SuperpositionSpec,
+    RadiationStructureSpec,
+    ReducedCRSteadyPopulationSpec,
+    ReducedCRTransientPopulationSpec,
+    ScientificModelSpec,
+    ScientificPresetDescriptor,
+    SpeciesCompositionSpec,
+    SpectralRepresentationSpec,
+    TransferModelSpec,
+)
 from arspectwin.simulate.virtual_observation import (
     VirtualObservationResult,
     _require_domain,
@@ -203,15 +219,22 @@ class VirtualPhysicsRequest(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
     species_mode: VirtualPhysicsMode = "ar_i"
+    scientific_spec: ScientificModelSpec | None = None
     source_min_nm: _NO_BOOL_FLOAT = Field(default=740.0, ge=190.0, lt=1150.0)
     source_max_nm: _NO_BOOL_FLOAT = Field(default=820.0, gt=190.0, le=1150.0)
     source_sampling_fwhm_nm: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.005, le=2.0)
-    # Ar parameters
-    excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.0, ge=0.1, le=10.0)
+    # Ar Boltzmann parameters (D-R1-01 / D-R1-02 / A13: explicit mode, no hidden defaults)
+    population_mode: PopulationMode = "boltzmann_upper_column"
+    excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.0, gt=0.1, le=10.0)
     gas_temperature_K: _NO_BOOL_FLOAT = Field(default=600.0, ge=250.0, le=5000.0)
+    neutral_argon_density_m3: _NO_BOOL_FLOAT = Field(default=1.0e20, gt=0.0, le=1.0e26)
     line_of_sight_m: _NO_BOOL_FLOAT = Field(default=0.10, gt=0.0, le=5.0)
     total_upper_column_density_m2: _NO_BOOL_FLOAT = Field(default=1.0e15, gt=0.0, le=1.0e24)
-    ar_ii_ion_fraction: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.0, le=0.95)
+    ar_ii_excitation_temperature_eV: _NO_BOOL_FLOAT = Field(default=1.8, gt=0.2, le=15.0)
+    ar_ii_ion_fraction: _NO_BOOL_FLOAT = Field(default=0.05, ge=0.0, le=10.0)
+    ar_ii_to_ar_i_density_ratio: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, le=10.0)
+    single_ionization_fraction: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, lt=1.0)
+    ar_ii_to_ar_i_upper_column_ratio: _NO_BOOL_FLOAT | None = Field(default=None, ge=0.0, le=10.0)
     # N2 SPS parameters
     n2_rotational_temperature_K: _NO_BOOL_FLOAT = Field(default=650.0, ge=150.0, le=3000.0)
     n2_upper_v0_column_density_m2: _NO_BOOL_FLOAT = Field(default=2.0e14, gt=0.0, le=1.0e21)
@@ -236,7 +259,234 @@ class VirtualPhysicsRequest(StrictModel):
             raise ValueError("ar_n2 conditions must be supplied only for ar_n2")
         if (self.species_mode == "transient_ar_i") != (self.transient is not None):
             raise ValueError("transient conditions must be supplied only for transient_ar_i")
+        explicit_abundance = [
+            name
+            for name, val in (
+                ("ar_ii_to_ar_i_density_ratio", self.ar_ii_to_ar_i_density_ratio),
+                ("single_ionization_fraction", self.single_ionization_fraction),
+                ("ar_ii_to_ar_i_upper_column_ratio", self.ar_ii_to_ar_i_upper_column_ratio),
+            )
+            if val is not None
+        ]
+        if len(explicit_abundance) > 1:
+            raise ValueError(
+                f"at most one explicit Ar II abundance field may be set: got {explicit_abundance}"
+            )
+        if self.population_mode == "boltzmann_neutral_gas":
+            if self.ar_ii_to_ar_i_upper_column_ratio is not None:
+                raise ValueError(
+                    "ar_ii_to_ar_i_upper_column_ratio requires "
+                    "population_mode='boltzmann_upper_column'"
+                )
+        else:
+            if (
+                self.ar_ii_to_ar_i_density_ratio is not None
+                or self.single_ionization_fraction is not None
+            ):
+                raise ValueError(
+                    "ar_ii_to_ar_i_density_ratio and single_ionization_fraction require "
+                    "population_mode='boltzmann_neutral_gas'"
+                )
         return self
+
+    def resolve_scientific_spec(self) -> ScientificModelSpec:
+        """Map preset request or explicit scientific_spec to authoritative ADR-0029 spec."""
+        if self.scientific_spec is not None:
+            return self.scientific_spec
+        rep = SpectralRepresentationSpec(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source_min_nm=self.source_min_nm,
+            source_max_nm=self.source_max_nm,
+            source_sampling_fwhm_nm=self.source_sampling_fwhm_nm,
+        )
+        if self.species_mode in ("ar_i", "ar_i_ar_ii"):
+            include_ar_ii = self.species_mode == "ar_i_ar_ii"
+            comp = SpeciesCompositionSpec(
+                species=("Ar I", "Ar II") if include_ar_ii else ("Ar I",),
+                coupling_regime=(
+                    "independent_superposition" if include_ar_ii else "single_species"
+                ),
+            )
+            pop: BoltzmannUpperColumnPopulationSpec | BoltzmannNeutralGasPopulationSpec
+            if self.population_mode == "boltzmann_neutral_gas":
+                if include_ar_ii:
+                    if self.single_ionization_fraction is not None:
+                        pop = BoltzmannNeutralGasPopulationSpec(
+                            excitation_temperature_eV=self.excitation_temperature_eV,
+                            neutral_argon_density_m3=self.neutral_argon_density_m3,
+                            line_of_sight_m=self.line_of_sight_m,
+                            single_ionization_fraction=self.single_ionization_fraction,
+                            ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                        )
+                    else:
+                        ratio = (
+                            self.ar_ii_to_ar_i_density_ratio
+                            if self.ar_ii_to_ar_i_density_ratio is not None
+                            else self.ar_ii_ion_fraction
+                        )
+                        pop = BoltzmannNeutralGasPopulationSpec(
+                            excitation_temperature_eV=self.excitation_temperature_eV,
+                            neutral_argon_density_m3=self.neutral_argon_density_m3,
+                            line_of_sight_m=self.line_of_sight_m,
+                            ar_ii_to_ar_i_density_ratio=ratio,
+                            ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                        )
+                else:
+                    pop = BoltzmannNeutralGasPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        neutral_argon_density_m3=self.neutral_argon_density_m3,
+                        line_of_sight_m=self.line_of_sight_m,
+                    )
+            else:
+                if include_ar_ii:
+                    uc_ratio = (
+                        self.ar_ii_to_ar_i_upper_column_ratio
+                        if self.ar_ii_to_ar_i_upper_column_ratio is not None
+                        else self.ar_ii_ion_fraction
+                    )
+                    pop = BoltzmannUpperColumnPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        total_upper_column_density_m2=self.total_upper_column_density_m2,
+                        ar_ii_to_ar_i_upper_column_ratio=uc_ratio,
+                        ar_ii_excitation_temperature_eV=self.ar_ii_excitation_temperature_eV,
+                    )
+                else:
+                    pop = BoltzmannUpperColumnPopulationSpec(
+                        excitation_temperature_eV=self.excitation_temperature_eV,
+                        total_upper_column_density_m2=self.total_upper_column_density_m2,
+                    )
+            return ScientificModelSpec(
+                preset_id=self.species_mode,
+                temporal_regime="steady_state",
+                species_composition=comp,
+                population_model=pop,
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="doppler_gas_temperature",
+                    gas_temperature_K=self.gas_temperature_K,
+                    photon_energy_convention="level_energy_difference",
+                ),
+                transfer_model=TransferModelSpec(mode="optically_thin"),
+                spectral_representation=rep,
+            )
+        if self.species_mode in ("n2_sps", "n2_triplet"):
+            return ScientificModelSpec(
+                preset_id=self.species_mode,
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("N2",)),
+                population_model=MolecularRotationalBoltzmannSpec(
+                    rotational_temperature_K=self.n2_rotational_temperature_K,
+                    upper_v0_column_density_m2=self.n2_upper_v0_column_density_m2,
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.n2_gaussian_sigma_nm * _NM,
+                    molecular_coupling=(
+                        "exact_3pi_triplet_reference"
+                        if self.species_mode == "n2_triplet"
+                        else "hund_case_b_spin_summed"
+                    ),
+                    photon_energy_convention="level_energy_difference",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "ar_n2":
+            assert self.ar_n2 is not None
+            return ScientificModelSpec(
+                preset_id="ar_n2",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(
+                    species=("Ar I", "N2"), coupling_regime="independent_superposition"
+                ),
+                population_model=PrescribedArN2SuperpositionSpec(
+                    line_of_sight_m=self.line_of_sight_m,
+                    ar_blend_upper_density_m3=self.ar_n2.ar_blend_population_m3,
+                    ar_isolated_upper_density_m3=self.ar_n2.ar_isolated_population_m3,
+                    n2_rotational_temperature_K=self.ar_n2.n2_rotational_temperature_K,
+                    n2_upper_v0_column_density_m2=self.ar_n2.n2_upper_v0_column_density_m2,
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.n2_gaussian_sigma_nm * _NM,
+                    molecular_coupling=(
+                        "exact_3pi_triplet_reference"
+                        if self.ar_n2.n2_use_triplet_reference
+                        else "hund_case_b_spin_summed"
+                    ),
+                    photon_energy_convention="level_energy_difference",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "m2_cr":
+            assert self.maxwellian is not None
+            return ScientificModelSpec(
+                preset_id="m2_cr",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=ReducedCRSteadyPopulationSpec(
+                    eedf_model="maxwellian",
+                    line_of_sight_m=self.line_of_sight_m,
+                    electron_density_m3=self.maxwellian.electron_density_m3,
+                    neutral_argon_density_m3=self.maxwellian.neutral_argon_density_m3,
+                    electron_temperature_eV=self.maxwellian.electron_temperature_eV,
+                    beta_1s4=self.maxwellian.beta_1s4,
+                    beta_1s2=self.maxwellian.beta_1s2,
+                    onset_policy=self.maxwellian.onset_policy,
+                    review_status="simulation_assumption_only",
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                    lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                    photon_energy_convention="hc_over_tabulated_wavelength",
+                ),
+                spectral_representation=rep,
+            )
+        if self.species_mode == "m2_eedf":
+            assert self.eedf is not None
+            return ScientificModelSpec(
+                preset_id="m2_eedf",
+                temporal_regime="steady_state",
+                species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+                population_model=ReducedCRSteadyPopulationSpec(
+                    eedf_model="tabulated_eedf",
+                    line_of_sight_m=self.line_of_sight_m,
+                    electron_density_m3=self.eedf.electron_density_m3,
+                    neutral_argon_density_m3=self.eedf.neutral_argon_density_m3,
+                    beta_1s4=self.eedf.beta_1s4,
+                    beta_1s2=self.eedf.beta_1s2,
+                    energy_gap_convention=self.eedf.energy_gap_convention,
+                    review_status="unreviewed",
+                ),
+                radiation_structure=RadiationStructureSpec(
+                    broadening_mode="manual",
+                    gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                    lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                    photon_energy_convention="hc_over_tabulated_wavelength",
+                ),
+                spectral_representation=rep,
+            )
+        assert self.transient is not None
+        drive = self.transient.drive
+        return ScientificModelSpec(
+            preset_id="transient_ar_i",
+            temporal_regime="transient",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=ReducedCRTransientPopulationSpec(
+                time_s=drive.time_s,
+                electron_temperature_eV=drive.electron_temperature_eV,
+                electron_density_m3=drive.electron_density_m3,
+                neutral_argon_density_m3=drive.neutral_argon_density_m3,
+                line_of_sight_m=drive.line_of_sight_m,
+                method=self.transient.method,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=self.m2_gaussian_sigma_pm * 1e-12,
+                lorentz_hwhm_m=self.m2_lorentz_hwhm_pm * 1e-12,
+                photon_energy_convention="hc_over_tabulated_wavelength",
+            ),
+            spectral_representation=rep,
+        )
 
 
 class VirtualSpectrumCurves(StrictModel):
@@ -296,6 +546,7 @@ class VirtualSynthesizeResponse(StrictModel):
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
+    resolved_scientific_spec: dict[str, Any] | None = None
     spectrum: VirtualSpectrumCurves
 
 
@@ -363,6 +614,7 @@ class VirtualObserveResponse(StrictModel):
     sampled_observation: list[float] | None
     run_id: str | None = None
     artifacts: dict[str, str] = Field(default_factory=dict)
+    resolved_scientific_spec: dict[str, Any] | None = None
 
 
 class SavedInstrumentConfigSummary(StrictModel):
@@ -383,6 +635,7 @@ class VirtualLabPresetsResponse(StrictModel):
     hardware_profile_available: bool
     builtin_presets: tuple[VirtualInstrumentConfig, ...]
     saved_configs: tuple[SavedInstrumentConfigSummary, ...]
+    scientific_presets: tuple[ScientificPresetDescriptor, ...] = SCIENTIFIC_PRESETS
 
 
 class SaveInstrumentConfigRequest(StrictModel):
@@ -423,7 +676,17 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
 
 def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
     request = entry.request
-    fields = request.model_dump(mode="json", include=_PHYSICAL_FIELDS[entry.species_mode])
+    if entry.species_mode in ("ar_i", "ar_i_ar_ii"):
+        spec = request.resolve_scientific_spec()
+        fields: dict[str, Any] = spec.active_physical_state_payload()
+        # In boltzmann_upper_column, line selection window defines the normalized upper-level set.
+        if isinstance(spec.population_model, BoltzmannUpperColumnPopulationSpec):
+            fields["normalization_line_window_nm"] = [
+                spec.spectral_representation.source_min_nm,
+                spec.spectral_representation.source_max_nm,
+            ]
+    else:
+        fields = request.model_dump(mode="json", include=_PHYSICAL_FIELDS[entry.species_mode])
     numerical = request.model_dump(mode="json", include={
         "source_min_nm", "source_max_nm", "source_sampling_fwhm_nm",
     })
@@ -712,26 +975,66 @@ class VirtualLabService:
         if neutral.snapshot is None or (ion is not None and ion.snapshot is None):
             raise SimulatorUnavailableError("Ar 原子线表缺少可计算跃迁")
 
-        params = BroadbandForwardParameters(
-            wavelength_min_nm=req.source_min_nm,
-            wavelength_max_nm=req.source_max_nm,
-            excitation_temperature_eV=req.excitation_temperature_eV,
-            gas_temperature_K=req.gas_temperature_K,
-            line_of_sight_m=req.line_of_sight_m,
-            total_upper_column_density_m2=req.total_upper_column_density_m2,
-            include_ar_ii=req.species_mode == "ar_i_ar_ii",
-            ar_ii_ion_fraction=req.ar_ii_ion_fraction,
-            photon_energy_convention="level_energy_difference",
-            include_detector_noise=False,
-        )
-        src_in = VacuumPlasmaSourceInput(
-            parameters=params,
-            neutral_snapshot=neutral.snapshot,
-            ion_snapshot=ion.snapshot if ion is not None else None,
-            source_bounds_m=(req.source_min_nm * _NM, req.source_max_nm * _NM),
-            sampling_fwhm_m=req.source_sampling_fwhm_nm * _NM,
+        spec = req.resolve_scientific_spec()
+        pop_spec = spec.population_model
+        src_lo_nm = spec.spectral_representation.source_min_nm
+        src_hi_nm = spec.spectral_representation.source_max_nm
+        sampling_nm = spec.spectral_representation.source_sampling_fwhm_nm
+        gas_temp_k = (
+            spec.radiation_structure.gas_temperature_K
+            if spec.radiation_structure.gas_temperature_K is not None
+            else req.gas_temperature_K
         )
         try:
+            if isinstance(pop_spec, BoltzmannNeutralGasPopulationSpec):
+                params = BroadbandForwardParameters(
+                    population_mode="boltzmann_neutral_gas",
+                    wavelength_min_nm=src_lo_nm,
+                    wavelength_max_nm=src_hi_nm,
+                    excitation_temperature_eV=pop_spec.excitation_temperature_eV,
+                    gas_temperature_K=gas_temp_k,
+                    neutral_argon_density_m3=pop_spec.neutral_argon_density_m3,
+                    line_of_sight_m=pop_spec.line_of_sight_m,
+                    include_ar_ii="Ar II" in spec.species_composition.species,
+                    ar_ii_to_ar_i_density_ratio=pop_spec.ar_ii_to_ar_i_density_ratio,
+                    single_ionization_fraction=pop_spec.single_ionization_fraction,
+                    ar_ii_excitation_temperature_eV=(
+                        pop_spec.ar_ii_excitation_temperature_eV
+                        if pop_spec.ar_ii_excitation_temperature_eV is not None
+                        else req.ar_ii_excitation_temperature_eV
+                    ),
+                    photon_energy_convention=spec.radiation_structure.photon_energy_convention,
+                    include_detector_noise=False,
+                )
+            elif isinstance(pop_spec, BoltzmannUpperColumnPopulationSpec):
+                params = BroadbandForwardParameters(
+                    population_mode="boltzmann_upper_column",
+                    wavelength_min_nm=src_lo_nm,
+                    wavelength_max_nm=src_hi_nm,
+                    excitation_temperature_eV=pop_spec.excitation_temperature_eV,
+                    gas_temperature_K=gas_temp_k,
+                    total_upper_column_density_m2=pop_spec.total_upper_column_density_m2,
+                    include_ar_ii="Ar II" in spec.species_composition.species,
+                    ar_ii_to_ar_i_upper_column_ratio=pop_spec.ar_ii_to_ar_i_upper_column_ratio,
+                    ar_ii_excitation_temperature_eV=(
+                        pop_spec.ar_ii_excitation_temperature_eV
+                        if pop_spec.ar_ii_excitation_temperature_eV is not None
+                        else req.ar_ii_excitation_temperature_eV
+                    ),
+                    photon_energy_convention=spec.radiation_structure.photon_energy_convention,
+                    include_detector_noise=False,
+                )
+            else:
+                raise ValueError(
+                    f"unsupported Ar Boltzmann population model: {pop_spec.kind!r}"
+                )
+            src_in = VacuumPlasmaSourceInput(
+                parameters=params,
+                neutral_snapshot=neutral.snapshot,
+                ion_snapshot=ion.snapshot if ion is not None else None,
+                source_bounds_m=(src_lo_nm * _NM, src_hi_nm * _NM),
+                sampling_fwhm_m=sampling_nm * _NM,
+            )
             src_res = calculate_vacuum_plasma_source(src_in)
         except ValueError as err:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
@@ -892,6 +1195,7 @@ class VirtualLabService:
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
             coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
+            resolved_scientific_spec=entry.request.resolve_scientific_spec().model_dump(mode="json"),
             spectrum=_spectrum_curves(
                 entry.emergent.wavelength_m, entry.intrinsic.spectral_density,
                 entry.emergent.spectral_density, species=entry.species_spectra,

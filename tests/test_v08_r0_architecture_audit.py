@@ -1,9 +1,8 @@
-"""V0.8-R0 architecture baseline audit and A03/A04 defect reproduction tests.
+"""V0.8-R0 frozen baseline integrity & live L0-L4 boundary audit tests.
 
-Portable tests verify the frozen ``contract_v2.py`` blob, synchronization and size of
-``docs/v08_r0/*.json`` inventories, L0-L4 package dependency cleanliness, and schema-level
-A04 boundary mismatches. Tests marked ``local_raw_data`` execute full single-factor
-numerical verification of A03 and A04 against local SHA-256 verified NIST ASD tables.
+Preserves the frozen R0 JSON snapshot checks (schema, < 1 MB size, A01-A14 debt register)
+and frozen ``contract_v2.py`` blob check, while verifying live L0-L4 dependency cleanliness
+and post-R1 remediation of registered P0 defects A03 and A04.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from pydantic import ValidationError
 
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
@@ -28,8 +26,17 @@ from scripts.audit_v08_r0_baseline import (
     MAX_INVENTORY_TOTAL_BYTES,
     OUT_DIR,
     ROOT,
-    collect_all_inventories,
     git_blob_sha1,
+    scan_dependencies,
+)
+
+_R0_FILES = (
+    "module_inventory.json",
+    "dependency_baseline.json",
+    "entry_point_map.json",
+    "capability_matrix.json",
+    "frontend_inventory.json",
+    "tech_debt_register.json",
 )
 
 
@@ -37,20 +44,22 @@ def test_frozen_contract_v2_blob_unchanged() -> None:
     assert git_blob_sha1(ROOT / FROZEN_CONTRACT_V2_REL) == EXPECTED_CONTRACT_V2_BLOB
 
 
-def test_v08_r0_inventories_in_sync_and_under_1mb() -> None:
-    expected = collect_all_inventories()
+def test_v08_r0_frozen_inventories_valid_and_under_1mb() -> None:
     total_bytes = 0
-    for filename, payload in expected.items():
+    loaded: dict[str, dict[str, object]] = {}
+    for filename in _R0_FILES:
         path = OUT_DIR / filename
         assert path.is_file(), f"Missing R0 inventory: {path}"
         raw = path.read_bytes()
         total_bytes += len(raw)
-        assert json.loads(raw.decode("utf-8")) == payload, f"Out-of-sync inventory: {filename}"
+        loaded[filename] = json.loads(raw.decode("utf-8"))
 
     assert total_bytes < MAX_INVENTORY_TOTAL_BYTES
 
-    debt = expected["tech_debt_register.json"]
-    ids = [item["id"] for item in debt["items"]]
+    debt = loaded["tech_debt_register.json"]
+    items = debt["items"]
+    assert isinstance(items, list)
+    ids = [item["id"] for item in items]
     for required_id in [f"A{idx:02d}" for idx in range(1, 15)]:
         assert required_id in ids
     required_fields = {
@@ -66,12 +75,12 @@ def test_v08_r0_inventories_in_sync_and_under_1mb() -> None:
         "acceptance_criteria",
         "target_phase",
     }
-    for item in debt["items"]:
+    for item in items:
         assert required_fields.issubset(item.keys())
 
 
 def test_v08_r0_dependency_baseline_l0_to_l4_clean() -> None:
-    dep = collect_all_inventories()["dependency_baseline.json"]
+    dep = scan_dependencies()
     assert dep["v03_check_violations"] == []
     l0_l4_upward = [
         edge
@@ -81,24 +90,10 @@ def test_v08_r0_dependency_baseline_l0_to_l4_clean() -> None:
     assert l0_l4_upward == []
 
 
-def test_a04_zero_boundary_mismatch_characterization() -> None:
-    """Characterize A04 schema boundary mismatch: request allows 0.0, core forbids 0.0."""
+def test_a04_zero_boundary_consistency_after_r1() -> None:
+    """Verify A04 remediation: 0.0 is accepted consistently by request and core parameters."""
     req = VirtualPhysicsRequest(species_mode="ar_i_ar_ii", ar_ii_ion_fraction=0.0)
     assert req.ar_ii_ion_fraction == 0.0
-
-    with pytest.raises(ValidationError, match="greater than 0"):
-        BroadbandForwardParameters(include_ar_ii=True, ar_ii_ion_fraction=0.0)
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "V0.8-R0 registered P0 defect A04: VirtualPhysicsRequest accepts ar_ii_ion_fraction=0.0 "
-        "while BroadbandForwardParameters rejects 0.0; pending R1 owner adjudication."
-    ),
-)
-def test_a04_desired_zero_boundary_consistency() -> None:
-    req = VirtualPhysicsRequest(species_mode="ar_i_ar_ii", ar_ii_ion_fraction=0.0)
     params = BroadbandForwardParameters(
         include_ar_ii=True,
         ar_ii_ion_fraction=req.ar_ii_ion_fraction,
@@ -120,9 +115,11 @@ def _load_local_nist_or_skip() -> tuple[object, object]:
 
 
 @pytest.mark.local_raw_data
-def test_a03_single_factor_characterization_local_nist(tmp_path: Path) -> None:
-    """Single-factor numerical proof of A03 on real local NIST ASD tables."""
-    neutral_snap, _ = _load_local_nist_or_skip()
+def test_a03_remediated_upper_column_and_neutral_gas_sensitivity_local_nist(
+    tmp_path: Path,
+) -> None:
+    """Verify A03 remediation on real local NIST ASD tables across both population modes."""
+    _load_local_nist_or_skip()
     svc = VirtualLabService(source_root=ROOT, runs_root=tmp_path)
     base = {
         "species_mode": "ar_i",
@@ -131,11 +128,9 @@ def test_a03_single_factor_characterization_local_nist(tmp_path: Path) -> None:
         "source_sampling_fwhm_nm": 0.05,
         "excitation_temperature_eV": 1.0,
         "gas_temperature_K": 600.0,
-        "line_of_sight_m": 0.10,
     }
 
-    # 1. Varying total_upper_column_density_m2 by 1e4x changes physical_state_sha256
-    #    but leaves spectral density bit-for-bit unchanged (A03 defect).
+    # 1. Default boltzmann_upper_column scales strictly linearly with total_upper_column_density_m2.
     entries = []
     identities = []
     for col in (1.0e13, 1.0e15, 1.0e17):
@@ -146,114 +141,57 @@ def test_a03_single_factor_characterization_local_nist(tmp_path: Path) -> None:
         identities.append(_entry_identity(entry))
 
     assert len({ident.physical_state_sha256 for ident in identities}) == 3
-    assert len({entry.spectrum_sha256 for entry in entries}) == 1
-    for entry in entries[1:]:
-        diff = float(
-            np.max(np.abs(entry.emergent.spectral_density - entries[0].emergent.spectral_density))
-        )
-        assert diff == 0.0
+    assert len({entry.spectrum_sha256 for entry in entries}) == 3
+    integrals = [
+        float(np.trapezoid(e.emergent.spectral_density, e.emergent.wavelength_m)) for e in entries
+    ]
+    assert np.isclose(integrals[1] / integrals[0], 100.0, rtol=1e-12)
+    assert np.isclose(integrals[2] / integrals[1], 100.0, rtol=1e-12)
 
-    # 2. Varying line_of_sight_m scales radiance strictly linearly (proving neutral_gas branch).
-    e_los_short = svc._synthesize_entry(VirtualPhysicsRequest(**{**base, "line_of_sight_m": 0.05}))
-    e_los_long = svc._synthesize_entry(VirtualPhysicsRequest(**{**base, "line_of_sight_m": 0.20}))
+    # 2. Explicit boltzmann_neutral_gas scales strictly linearly with n_Ar and L.
+    e_short = svc._synthesize_entry(
+        VirtualPhysicsRequest(
+            **{
+                **base,
+                "population_mode": "boltzmann_neutral_gas",
+                "neutral_argon_density_m3": 1.0e20,
+                "line_of_sight_m": 0.05,
+            }
+        )
+    )
+    e_long = svc._synthesize_entry(
+        VirtualPhysicsRequest(
+            **{
+                **base,
+                "population_mode": "boltzmann_neutral_gas",
+                "neutral_argon_density_m3": 1.0e20,
+                "line_of_sight_m": 0.20,
+            }
+        )
+    )
     int_short = float(
-        np.trapezoid(e_los_short.emergent.spectral_density, e_los_short.emergent.wavelength_m)
+        np.trapezoid(e_short.emergent.spectral_density, e_short.emergent.wavelength_m)
     )
     int_long = float(
-        np.trapezoid(e_los_long.emergent.spectral_density, e_los_long.emergent.wavelength_m)
+        np.trapezoid(e_long.emergent.spectral_density, e_long.emergent.wavelength_m)
     )
     assert np.isclose(int_long / int_short, 4.0, rtol=1e-12)
 
-    # 3. Direct boltzmann_upper_column DOES scale linearly with total_upper_column_density_m2.
-    res_lo = calculate_vacuum_plasma_source(
-        VacuumPlasmaSourceInput(
-            parameters=BroadbandForwardParameters(
-                population_mode="boltzmann_upper_column",
-                wavelength_min_nm=740.0,
-                wavelength_max_nm=820.0,
-                excitation_temperature_eV=1.0,
-                gas_temperature_K=600.0,
-                line_of_sight_m=0.10,
-                total_upper_column_density_m2=1.0e13,
-                photon_energy_convention="level_energy_difference",
-                include_detector_noise=False,
-            ),
-            neutral_snapshot=neutral_snap,
-            source_bounds_m=(740e-9, 820e-9),
-            sampling_fwhm_m=0.05e-9,
-        )
-    )
-    res_hi = calculate_vacuum_plasma_source(
-        VacuumPlasmaSourceInput(
-            parameters=BroadbandForwardParameters(
-                population_mode="boltzmann_upper_column",
-                wavelength_min_nm=740.0,
-                wavelength_max_nm=820.0,
-                excitation_temperature_eV=1.0,
-                gas_temperature_K=600.0,
-                line_of_sight_m=0.10,
-                total_upper_column_density_m2=1.0e15,
-                photon_energy_convention="level_energy_difference",
-                include_detector_noise=False,
-            ),
-            neutral_snapshot=neutral_snap,
-            source_bounds_m=(740e-9, 820e-9),
-            sampling_fwhm_m=0.05e-9,
-        )
-    )
-    uc_lo = float(
-        np.trapezoid(res_lo.radiance.emergent_density_W_m2_sr_m, res_lo.source_wavelength_m)
-    )
-    uc_hi = float(
-        np.trapezoid(res_hi.radiance.emergent_density_W_m2_sr_m, res_hi.source_wavelength_m)
-    )
-    assert np.isclose(uc_hi / uc_lo, 100.0, rtol=1e-12)
-
 
 @pytest.mark.local_raw_data
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "V0.8-R0 registered P0 defect A03: VirtualLabService ignores total_upper_column_density_m2 "
-        "in default boltzmann_neutral_gas branch; pending R1 owner adjudication."
-    ),
-)
-def test_a03_desired_upper_column_sensitivity_local_nist(tmp_path: Path) -> None:
-    _load_local_nist_or_skip()
-    svc = VirtualLabService(source_root=ROOT, runs_root=tmp_path)
-    base = {
-        "species_mode": "ar_i",
-        "source_min_nm": 740.0,
-        "source_max_nm": 820.0,
-        "source_sampling_fwhm_nm": 0.05,
-        "excitation_temperature_eV": 1.0,
-        "gas_temperature_K": 600.0,
-        "line_of_sight_m": 0.10,
-    }
-    e1 = svc._synthesize_entry(
-        VirtualPhysicsRequest(**{**base, "total_upper_column_density_m2": 1.0e13})
-    )
-    e2 = svc._synthesize_entry(
-        VirtualPhysicsRequest(**{**base, "total_upper_column_density_m2": 1.0e15})
-    )
-    i1 = float(np.trapezoid(e1.emergent.spectral_density, e1.emergent.wavelength_m))
-    i2 = float(np.trapezoid(e2.emergent.spectral_density, e2.emergent.wavelength_m))
-    assert not np.isclose(i1, i2, rtol=1e-6)
-
-
-@pytest.mark.local_raw_data
-def test_a04_dual_branch_semantic_divergence_local_nist(tmp_path: Path) -> None:
-    """Verify A04 dual physical semantics and uncaught ValidationError at 0.0."""
+def test_a04_remediated_zero_and_split_abundance_local_nist(tmp_path: Path) -> None:
+    """Verify A04 remediation: 0.0 cleanly disables Ar II and split fields match exact physics."""
     neutral_snap, ion_snap = _load_local_nist_or_skip()
     svc = VirtualLabService(source_root=ROOT, runs_root=tmp_path)
 
+    # Zero abundance never crashes in either ar_i or ar_i_ar_ii.
     for mode in ("ar_i", "ar_i_ar_ii"):
         req = VirtualPhysicsRequest(species_mode=mode, ar_ii_ion_fraction=0.0)
-        with pytest.raises(ValidationError, match="greater than 0"):
-            svc._synthesize_entry(req)
+        entry = svc._synthesize_entry(req)
+        assert float(np.max(entry.emergent.spectral_density)) > 0.0
 
-    r_val = 0.5
-    res_ng = calculate_vacuum_plasma_source(
+    # Neutral gas: density ratio r=0.5 equals single ionization fraction x=1/3 bit-for-bit.
+    res_r = calculate_vacuum_plasma_source(
         VacuumPlasmaSourceInput(
             parameters=BroadbandForwardParameters(
                 population_mode="boltzmann_neutral_gas",
@@ -264,7 +202,7 @@ def test_a04_dual_branch_semantic_divergence_local_nist(tmp_path: Path) -> None:
                 neutral_argon_density_m3=1.0e20,
                 line_of_sight_m=0.10,
                 include_ar_ii=True,
-                ar_ii_ion_fraction=r_val,
+                ar_ii_to_ar_i_density_ratio=0.5,
                 photon_energy_convention="level_energy_difference",
                 include_detector_noise=False,
             ),
@@ -274,18 +212,18 @@ def test_a04_dual_branch_semantic_divergence_local_nist(tmp_path: Path) -> None:
             sampling_fwhm_m=0.05e-9,
         )
     )
-    res_uc = calculate_vacuum_plasma_source(
+    res_x = calculate_vacuum_plasma_source(
         VacuumPlasmaSourceInput(
             parameters=BroadbandForwardParameters(
-                population_mode="boltzmann_upper_column",
+                population_mode="boltzmann_neutral_gas",
                 wavelength_min_nm=400.0,
                 wavelength_max_nm=500.0,
                 excitation_temperature_eV=1.0,
                 ar_ii_excitation_temperature_eV=1.8,
-                total_upper_column_density_m2=1.0e15,
+                neutral_argon_density_m3=1.0e20,
                 line_of_sight_m=0.10,
                 include_ar_ii=True,
-                ar_ii_ion_fraction=r_val,
+                single_ionization_fraction=1.0 / 3.0,
                 photon_energy_convention="level_energy_difference",
                 include_detector_noise=False,
             ),
@@ -295,14 +233,10 @@ def test_a04_dual_branch_semantic_divergence_local_nist(tmp_path: Path) -> None:
             sampling_fwhm_m=0.05e-9,
         )
     )
-
-    # Neutral gas branch computes ion density as n_Ar * r (density ratio, NOT x = r/(1+r)).
-    assert res_ng.assumptions.line_ion_density_m3 == pytest.approx(5.0e19, rel=1e-12)
-    # Upper column branch scales Ar II upper column directly as N_upper_ArI * r.
-    assert res_uc.assumptions.line_ion_density_m3 is None
-    uc_cols = {
-        p.species: sum(p.column_populations_m2().values())
-        for p in res_uc.populations
-        if p.column_populations_m2() is not None
-    }
-    assert uc_cols["Ar II"] / uc_cols["Ar I"] == pytest.approx(r_val, rel=1e-12)
+    assert res_r.assumptions.line_ion_density_m3 == pytest.approx(5.0e19, rel=1e-12)
+    np.testing.assert_allclose(
+        res_r.radiance.emergent_density_W_m2_sr_m,
+        res_x.radiance.emergent_density_W_m2_sr_m,
+        rtol=1e-13,
+        atol=0.0,
+    )

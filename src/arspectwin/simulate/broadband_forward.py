@@ -22,6 +22,7 @@ from arspectwin.instrument.general import (
 from arspectwin.instrument.ilsf_accuracy import support_for_pseudo_voigt_mass_limit
 from arspectwin.schemas import AtomicLevel, AtomicSnapshot, Transition, WavelengthMedium
 from arspectwin.simulate.population import PopulationState
+from arspectwin.simulate.scientific_spec import ion_density_ratio_from_ionization_fraction
 from arspectwin.spectra.atomic import atomic_m1_spectrum
 from arspectwin.spectra.broadening import compute_physical_broadening, thermal_doppler_sigma_m
 from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
@@ -66,7 +67,10 @@ class BroadbandForwardParameters(BaseModel):
     self_absorption_mode: SelfAbsorptionMode = "none"
     metastable_4s_density_m3: float = Field(default=5.0e16, ge=0.0, le=1.0e22)
     include_ar_ii: bool = False
-    ar_ii_ion_fraction: float = Field(default=0.01, gt=0.0, le=10.0)
+    ar_ii_ion_fraction: float = Field(default=0.01, ge=0.0, le=10.0)
+    ar_ii_to_ar_i_density_ratio: float | None = Field(default=None, ge=0.0, le=10.0)
+    single_ionization_fraction: float | None = Field(default=None, ge=0.0, lt=1.0)
+    ar_ii_to_ar_i_upper_column_ratio: float | None = Field(default=None, ge=0.0, le=10.0)
     ar_ii_excitation_temperature_eV: float = Field(default=1.8, gt=0.2, le=15.0)
     include_continuum: bool = False
     include_free_free: bool = True
@@ -101,7 +105,52 @@ class BroadbandForwardParameters(BaseModel):
                 "boltzmann_lower_levels self-absorption requires population_mode="
                 "'boltzmann_neutral_gas' so neutral density and line_of_sight_m are defined"
             )
+        explicit_abundance = [
+            name
+            for name, value in (
+                ("ar_ii_to_ar_i_density_ratio", self.ar_ii_to_ar_i_density_ratio),
+                ("single_ionization_fraction", self.single_ionization_fraction),
+                ("ar_ii_to_ar_i_upper_column_ratio", self.ar_ii_to_ar_i_upper_column_ratio),
+            )
+            if value is not None
+        ]
+        if len(explicit_abundance) > 1:
+            raise ValueError(
+                "at most one explicit Ar II abundance field may be set: "
+                f"got {explicit_abundance}"
+            )
+        if self.population_mode == "boltzmann_neutral_gas":
+            if self.ar_ii_to_ar_i_upper_column_ratio is not None:
+                raise ValueError(
+                    "ar_ii_to_ar_i_upper_column_ratio is only valid for "
+                    "population_mode='boltzmann_upper_column'"
+                )
+        else:
+            if (
+                self.ar_ii_to_ar_i_density_ratio is not None
+                or self.single_ionization_fraction is not None
+            ):
+                raise ValueError(
+                    "ar_ii_to_ar_i_density_ratio and single_ionization_fraction are only valid "
+                    "for population_mode='boltzmann_neutral_gas'"
+                )
         return self
+
+    def resolved_ar_ii_density_ratio(self) -> float:
+        """Resolve r = n_Ar+ / n_Ar for boltzmann_neutral_gas (D-R1-02)."""
+        if self.ar_ii_to_ar_i_density_ratio is not None:
+            return float(self.ar_ii_to_ar_i_density_ratio)
+        if self.single_ionization_fraction is not None:
+            return ion_density_ratio_from_ionization_fraction(
+                float(self.single_ionization_fraction)
+            )
+        return float(self.ar_ii_ion_fraction)
+
+    def resolved_ar_ii_upper_column_ratio(self) -> float:
+        """Resolve N_u,II / N_u,I for boltzmann_upper_column (D-R1-02)."""
+        if self.ar_ii_to_ar_i_upper_column_ratio is not None:
+            return float(self.ar_ii_to_ar_i_upper_column_ratio)
+        return float(self.ar_ii_ion_fraction)
 
 
 @dataclass(frozen=True)
@@ -528,8 +577,9 @@ def _calculate_broadband_source(
             if request.broadening_mode != "manual"
             else None
         )
-        ar_ii_ion_density_m3 = request.neutral_argon_density_m3 * request.ar_ii_ion_fraction
-        if ar_ii_snapshot is not None and selected_ar_ii:
+        ar_ii_density_ratio = request.resolved_ar_ii_density_ratio()
+        ar_ii_ion_density_m3 = request.neutral_argon_density_m3 * ar_ii_density_ratio
+        if ar_ii_snapshot is not None and selected_ar_ii and ar_ii_ion_density_m3 > 0.0:
             ar_ii_upper_col, z_trunc_ar_ii = truncated_boltzmann_upper_column_density(
                 ar_ii_snapshot,
                 selected_ar_ii,
@@ -548,7 +598,7 @@ def _calculate_broadband_source(
         pressure_pa = None
         ar_ii_ion_density_m3 = request.electron_density_m3
         ar_ii_upper_col = (
-            request.total_upper_column_density_m2 * request.ar_ii_ion_fraction
+            request.total_upper_column_density_m2 * request.resolved_ar_ii_upper_column_ratio()
             if selected_ar_ii
             else 0.0
         )
@@ -682,7 +732,7 @@ def _calculate_broadband_source(
             )
         )
 
-    if ar_ii_snapshot is not None and selected_ar_ii:
+    if ar_ii_snapshot is not None and selected_ar_ii and ar_ii_upper_col > 0.0:
         ar_ii_spec = atomic_m1_spectrum(
             ar_ii_snapshot,
             selected_ar_ii,
@@ -793,7 +843,7 @@ def _calculate_broadband_source(
                     partition_function=z_trunc_out or 1.0,
                 )
             )
-            if ar_ii_snapshot is not None and selected_ar_ii:
+            if ar_ii_snapshot is not None and selected_ar_ii and ar_ii_ion_density_m3 > 0.0:
                 level_densities.update(
                     boltzmann_level_densities(
                         ar_ii_snapshot.levels,
