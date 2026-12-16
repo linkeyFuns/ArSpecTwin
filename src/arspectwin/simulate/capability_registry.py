@@ -26,6 +26,9 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.scientific_spec import (
+    BoltzmannNeutralGasPopulationSpec,
+    BoltzmannUpperColumnPopulationSpec,
+    ReducedCRSteadyPopulationSpec,
     ReducedCRTransientPopulationSpec,
     ScientificModelSpec,
     ScientificPresetId,
@@ -373,6 +376,41 @@ def evaluate_scientific_compatibility(
         reasons.append(
             f"模型 {record.capability_id} 仅支持传输模式 {record.supported_transfer_modes}，"
             f"不支持 {spec.transfer_model.mode!r}"
+        )
+
+    is_ar_boltzmann = isinstance(
+        spec.population_model,
+        (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
+    )
+    if (
+        spec.transfer_model.mode == "uniform_slab"
+        and spec.transfer_model.self_absorption_mode == "boltzmann_lower_levels"
+        and not isinstance(spec.population_model, BoltzmannNeutralGasPopulationSpec)
+    ):
+        reasons.append(
+            "boltzmann_lower_levels 自吸收要求 boltzmann_neutral_gas 布居模式以定义中性密度与光程"
+        )
+    if (
+        spec.transfer_model.mode == "uniform_slab"
+        and spec.transfer_model.self_absorption_mode == "explicit_4s_metastable_override"
+        and spec.spectral_representation.wavelength_medium is WavelengthMedium.VACUUM
+    ):
+        reasons.append(
+            "explicit_4s_metastable_override 目前仅在空气波长宽波段 NIST 线表下完成审核，"
+            "真空介质暂不开放"
+        )
+    if spec.radiation_structure.include_continuum and not is_ar_boltzmann:
+        reasons.append(f"模型 {record.capability_id} 暂不支持电子–离子连续谱发射")
+    if spec.radiation_structure.broadening_mode == "physical_plasma" and not is_ar_boltzmann:
+        reasons.append(f"模型 {record.capability_id} 暂不支持 physical_plasma 多机制物理展宽")
+    if (
+        isinstance(spec.population_model, ReducedCRSteadyPopulationSpec)
+        and spec.population_model.eedf_model == "maxwellian"
+        and spec.population_model.electron_temperature_eV is not None
+        and not (1.0 <= spec.population_model.electron_temperature_eV <= 5.0)
+    ):
+        warnings.append(
+            "Maxwellian M2 CR 的电子温度超出 1–5 eV 核验参考区间，需谨慎解释高/低温外推结果。"
         )
 
     stage_domains: dict[str, tuple[float, float]] = {
