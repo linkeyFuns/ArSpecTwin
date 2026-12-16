@@ -477,3 +477,70 @@ def select_rate_records(
         coverage_basis=coverage_basis,
         expected_stepwise_pairs=expected_stepwise_stored,
     )
+
+
+def build_maxwellian_temperature_rate_selection(
+    *,
+    atomic: AtomicSnapshot,
+    ground_mapped: tuple[MappedGroundExcitation, ...],
+    stepwise_mapped: tuple[MappedStepwiseCrossSection, ...],
+    mixing_mapped: tuple[Mapped4sMixing, ...],
+    electron_temperature_eV: float,
+    onset_policy: OnsetPolicy,
+) -> TemperatureRateSelection:
+    """Build the authoritative 14+34+6 Maxwellian rate selection at one electron temperature.
+
+    Shared by steady Maxwellian M2 CR (``simulate.m2_forward``) and stiff transient
+    Maxwellian CR provider construction (``kinetics.transient_cr``) so both models use
+    identical electron-impact rate integration and stepwise coverage validation.
+    """
+    te = electron_temperature_eV
+    ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
+    stepwise_rows = [
+        average_excited_rate(item, atomic, te, onset_policy=onset_policy)[0]
+        for item in stepwise_mapped
+    ]
+    mixing_rows = [
+        average_excited_rate(item, atomic, te, onset_policy=onset_policy)[0]
+        for item in mixing_mapped
+    ]
+    ground_coeffs = tuple(
+        GroundExcitationCoefficient(
+            r.process_id, r.upper_level_id, r.nominal_threshold_eV, r.excitation_m3_s
+        )
+        for r in ground_rows
+    )
+    stepwise_coeffs = tuple(
+        StepwiseExcitationCoefficient(
+            r.process_id,
+            r.lower_level_id,
+            r.upper_level_id,
+            r.atomic_gap_eV,
+            r.excitation_m3_s,
+        )
+        for r in stepwise_rows
+    )
+    validate_stepwise_coefficients(atomic, stepwise_coeffs, coverage_mode="declared_subset")
+    mixing_coeffs = tuple(
+        MixingCoefficient(
+            r.process_id,
+            r.lower_level_id,
+            r.upper_level_id,
+            r.atomic_gap_eV,
+            r.excitation_m3_s,
+        )
+        for r in mixing_rows
+    )
+    return TemperatureRateSelection(
+        electron_temperature_eV=te,
+        onset_policy=onset_policy,
+        ground=ground_coeffs,
+        stepwise=stepwise_coeffs,
+        mixing=mixing_coeffs,
+        coverage_mode="strict",
+        missing_pairs=(),
+        coverage_basis="frozen_14_34_6",
+        expected_stepwise_pairs=tuple(
+            (c.lower_level_id, c.upper_level_id) for c in stepwise_coeffs
+        ),
+    )

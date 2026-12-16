@@ -43,6 +43,8 @@ from arspectwin.instrument.virtual_twin import (
     builtin_virtual_instrument_presets,
     derive_grating_spectrometer_parameters,
 )
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
+from arspectwin.kinetics.ngfsrdw_stepwise import OnsetPolicy
 from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import AtomicSnapshot, StrictModel, WavelengthMedium
 from arspectwin.simulate.authoritative_entries import (
@@ -83,6 +85,11 @@ from arspectwin.simulate.m2_forward import (
     M2SourceResult,
     _build_m2_adaptive_source_grid,
 )
+from arspectwin.simulate.m2_public_sources import (
+    M2PublicSourceRepository,
+    M2PublicSourceUnavailableError,
+)
+from arspectwin.simulate.multispecies_scene import synthesize_ar_n2_independent_source
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_DICTIONARY,
     PRESET_TEMPLATE_BY_ID,
@@ -109,6 +116,7 @@ from arspectwin.simulate.scientific_spec import (
     TransferModelSpec,
     build_preset_scientific_spec,
 )
+from arspectwin.simulate.transient_source import TransientArSource, TransientArSourceEngine
 from arspectwin.simulate.virtual_observation import VirtualObservationResult
 from arspectwin.spectra.contract_v2 import (
     SpectralGridDeclaration,
@@ -119,28 +127,13 @@ from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_sps import load_n2_sps_catalog
 from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
 from backend.m2_eedf_rates import M2EEDFCRRequest
-from backend.m2_simulator import (
-    DEFAULT_M2_ATOMIC_SNAPSHOT,
-    DEFAULT_MIXING_MANIFEST,
-    DEFAULT_NIST_RAW,
-    DEFAULT_PUECH_RAW,
-    DEFAULT_STEPWISE_MANIFEST,
-    PUECH_MANIFEST,
-    M2MaxwellianSourceConditions,
-    M2SimulatorService,
-)
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path, sanitize_paths
-from backend.transient_molecular_workbench import (
-    ArN2SourceConditions,
-    TransientArSource,
-    TransientMolecularWorkbenchService,
-)
 from backend.virtual_lab_results import (
     VirtualSourceIdentity,
     observation_arrays,
@@ -270,6 +263,29 @@ class _CachedPhysicsEntry:
             return self.scientific_spec
         assert self.request is not None
         return self.request.resolve_scientific_spec()
+
+
+class M2MaxwellianSourceConditions(StrictModel):
+    """Plasma inputs shared by all instruments observing the Maxwellian M2 source."""
+
+    electron_temperature_eV: float = Field(default=2.5, ge=0.3, le=15.0, strict=True)
+    electron_density_m3: float = Field(default=1e16, gt=0.0, strict=True, allow_inf_nan=False)
+    neutral_argon_density_m3: float = Field(default=1e21, gt=0.0, strict=True, allow_inf_nan=False)
+    beta_1s4: float = Field(default=0.01, ge=0.0, le=1.0, strict=True)
+    beta_1s2: float = Field(default=0.1, ge=0.0, le=1.0, strict=True)
+    onset_policy: OnsetPolicy = "zero_onset"
+
+
+class ArN2SourceConditions(StrictModel):
+    """Independent prescribed-population conditions for the Ar I + N2 SPS superposition."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True, frozen=True)
+
+    n2_rotational_temperature_K: float = Field(default=650.0, ge=150.0, le=3000.0)
+    n2_upper_v0_column_density_m2: float = Field(default=1.5e14, ge=1.0e11, le=1.0e21)
+    ar_blend_population_m3: float = Field(default=1.0e14, gt=0.0, le=1.0e22)
+    ar_isolated_population_m3: float = Field(default=1.2e14, gt=0.0, le=1.0e22)
+    n2_use_triplet_reference: bool = False
 
 
 class VirtualTransientDrive(TransientPlasmaDrive):
@@ -1170,7 +1186,11 @@ class VirtualLabService:
     """Thread-safe companion service for V08-D unified virtual instrument lab."""
 
     def __init__(
-        self, source_root: Path, runs_root: Path, *, m2_service: M2SimulatorService | None = None,
+        self,
+        source_root: Path,
+        runs_root: Path,
+        *,
+        m2_repo: M2PublicSourceRepository | None = None,
     ) -> None:
         self.source_root = source_root
         self.runs_root = runs_root
@@ -1178,18 +1198,8 @@ class VirtualLabService:
         self._artifacts = VirtualLabRunStore(runs_root / "virtual_lab")
         self._lock = RLock()
         self._cache: OrderedDict[str, _CachedPhysicsEntry] = OrderedDict()
-        self._m2 = m2_service or M2SimulatorService(
-            project_root=source_root,
-            atomic_snapshot=source_root / DEFAULT_M2_ATOMIC_SNAPSHOT.relative_to(PROJECT_ROOT),
-            nist_raw=source_root / DEFAULT_NIST_RAW.relative_to(PROJECT_ROOT),
-            puech_raw=source_root / DEFAULT_PUECH_RAW.relative_to(PROJECT_ROOT),
-            stepwise_manifest=source_root / DEFAULT_STEPWISE_MANIFEST.relative_to(PROJECT_ROOT),
-            mixing_manifest=source_root / DEFAULT_MIXING_MANIFEST.relative_to(PROJECT_ROOT),
-            puech_manifest=source_root / PUECH_MANIFEST.relative_to(PROJECT_ROOT),
-        )
-        self._molecular = TransientMolecularWorkbenchService(
-            source_root / _N2_CATALOG_REL, plasma_database=self._m2,
-        )
+        self._m2_repo = m2_repo or M2PublicSourceRepository.for_project_root(source_root)
+        self._transient_engine = TransientArSourceEngine(self._m2_repo)
         self._dispatcher = self._build_dispatcher()
 
     def _build_dispatcher(self) -> ScientificTaskDispatcher[_CachedPhysicsEntry]:
@@ -1269,7 +1279,7 @@ class VirtualLabService:
                         continue
             except ValueError:
                 pass
-        m2_available, m2_eedf_available = self._m2.source_availability()
+        m2_available, m2_eedf_available = self._m2_repo.source_availability()
         ar_i_available = self._species_available("Ar I")
         ar_ii_available = self._species_available("Ar II")
         n2_available = (self.source_root / _N2_CATALOG_REL).is_file()
@@ -1433,26 +1443,30 @@ class VirtualLabService:
         medium = rep.wavelength_medium
         n2_sigma_m = float(rad.gaussian_sigma_m or 0.012e-9)
         ar_sigma_m = float(pop.ar_gaussian_sigma_m or n2_sigma_m)
-        ar_n2_cond = ArN2SourceConditions(
-            n2_rotational_temperature_K=pop.n2_rotational_temperature_K,
-            n2_upper_v0_column_density_m2=pop.n2_upper_v0_column_density_m2,
-            ar_blend_population_m3=pop.ar_blend_upper_density_m3,
-            ar_isolated_population_m3=pop.ar_isolated_upper_density_m3,
-            n2_use_triplet_reference=(
-                rad.molecular_coupling == "exact_3pi_triplet_reference"
-            ),
-        )
-        mixed = self._molecular.synthesize_ar_n2_source(
-            ar_n2_cond,
-            grid_m=_bounded_n2_grid_from_rep(
-                rep, sigma_nm=min(ar_sigma_m, n2_sigma_m) / _NM,
-            ),
-            medium=medium,
-            line_of_sight_m=pop.line_of_sight_m,
-            ar_sigma_m=ar_sigma_m,
-            n2_sigma_m=n2_sigma_m,
-            band_ids=rad.n2_band_ids,
-        )
+        n2_path = self.source_root / _N2_CATALOG_REL
+        if not n2_path.is_file():
+            raise SimulatorUnavailableError("缺少 N2 SPS 常数配置文件")
+        try:
+            mixed = synthesize_ar_n2_independent_source(
+                n2_path,
+                n2_rotational_temperature_K=pop.n2_rotational_temperature_K,
+                n2_upper_v0_column_density_m2=pop.n2_upper_v0_column_density_m2,
+                ar_blend_population_m3=pop.ar_blend_upper_density_m3,
+                ar_isolated_population_m3=pop.ar_isolated_upper_density_m3,
+                grid_m=_bounded_n2_grid_from_rep(
+                    rep, sigma_nm=min(ar_sigma_m, n2_sigma_m) / _NM,
+                ),
+                medium=medium,
+                line_of_sight_m=pop.line_of_sight_m,
+                ar_sigma_m=ar_sigma_m,
+                n2_sigma_m=n2_sigma_m,
+                band_ids=rad.n2_band_ids,
+                n2_use_triplet_reference=(
+                    rad.molecular_coupling == "exact_3pi_triplet_reference"
+                ),
+            )
+        except ValueError as err:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
         return _CachedPhysicsEntry(
             cache_id=uuid.uuid4().hex[:12],
             request=legacy_request,
@@ -1554,14 +1568,45 @@ class VirtualLabService:
         assert isinstance(pop, ReducedCRSteadyPopulationSpec)
         sigma_pm = float((rad.gaussian_sigma_m or 20.0e-12) * 1e12)
         lorentz_pm = float(rad.lorentz_hwhm_m * 1e12)
-        scene = self._m2.synthesize_cr_source(
-            conditions,
-            source_bounds_m=(rep.source_min_nm * _NM, rep.source_max_nm * _NM),
-            sampling_fwhm_m=rep.source_sampling_fwhm_nm * _NM,
-            line_of_sight_m=pop.line_of_sight_m,
-            gaussian_sigma_pm=sigma_pm,
-            lorentz_hwhm_pm=lorentz_pm,
-        )
+        try:
+            if isinstance(conditions, M2EEDFCRRequest):
+                distribution = EnergyProbabilityDensity(
+                    tuple(conditions.energy_eV),
+                    tuple(conditions.probability_per_eV),
+                    conditions.omitted_probability,
+                    conditions.description,
+                )
+                scene: Any = self._m2_repo.synthesize_eedf_source(
+                    distribution=distribution,
+                    energy_gap_convention=conditions.energy_gap_convention,
+                    electron_density_m3=conditions.electron_density_m3,
+                    neutral_argon_density_m3=conditions.neutral_argon_density_m3,
+                    beta_1s4=conditions.beta_1s4,
+                    beta_1s2=conditions.beta_1s2,
+                    source_bounds_m=(rep.source_min_nm * _NM, rep.source_max_nm * _NM),
+                    sampling_fwhm_m=rep.source_sampling_fwhm_nm * _NM,
+                    line_of_sight_m=pop.line_of_sight_m,
+                    gaussian_sigma_pm=sigma_pm,
+                    lorentz_hwhm_pm=lorentz_pm,
+                )
+            else:
+                scene = self._m2_repo.synthesize_maxwellian_source(
+                    electron_temperature_eV=conditions.electron_temperature_eV,
+                    electron_density_m3=conditions.electron_density_m3,
+                    neutral_argon_density_m3=conditions.neutral_argon_density_m3,
+                    beta_1s4=conditions.beta_1s4,
+                    beta_1s2=conditions.beta_1s2,
+                    onset_policy=conditions.onset_policy,
+                    source_bounds_m=(rep.source_min_nm * _NM, rep.source_max_nm * _NM),
+                    sampling_fwhm_m=rep.source_sampling_fwhm_nm * _NM,
+                    line_of_sight_m=pop.line_of_sight_m,
+                    gaussian_sigma_pm=sigma_pm,
+                    lorentz_hwhm_pm=lorentz_pm,
+                )
+        except M2PublicSourceUnavailableError as err:
+            raise SimulatorUnavailableError(sanitize_paths(str(err))) from err
+        except ValueError as err:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
         native = scene.native
         if isinstance(native, M2SourceResult):
             col_err = float(native.max_column_conservation_error)
@@ -1932,7 +1977,15 @@ class VirtualLabService:
                 neutral_argon_density_m3=pop.neutral_argon_density_m3,
                 line_of_sight_m=pop.line_of_sight_m,
             )
-            transient = self._molecular.solve_transient_source(drive, method=pop.method)
+            try:
+                transient = self._transient_engine.solve(
+                    drive,
+                    method=pop.method,
+                    rtol=numerical.transient_rtol,
+                    atol_rel=numerical.transient_atol_rel,
+                )
+            except M2PublicSourceUnavailableError as err:
+                raise SimulatorUnavailableError(sanitize_paths(str(err))) from err
             solution = transient.solution
             snapshot_s = drive.time_s[int(np.argmax(drive.electron_density_m3))]
             grid = _build_m2_adaptive_source_grid(

@@ -76,6 +76,16 @@ def _voigt_fwhm_m(gaussian_sigma_m: float, lorentz_hwhm_m: float) -> float:
     return 0.5346 * fl + math.sqrt(0.2166 * fl * fl + fg * fg)
 
 
+def recommended_n2_rotational_cutoff(rotational_temperature_K: float) -> int:
+    """Scale rotational quantum cutoff N_max / J_max with T_rot so tail_frac stays < 1e-3."""
+    return int(
+        min(
+            130,
+            max(55, math.ceil(2.6 * math.sqrt(max(rotational_temperature_K, 150.0) / 2.6)) + 16),
+        )
+    )
+
+
 class MolecularReferenceEntry(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 

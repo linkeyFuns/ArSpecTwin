@@ -43,7 +43,7 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
     map_ngfsrdw_processes,
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
-from arspectwin.schemas import AtomicSnapshot, StrictModel, WavelengthMedium
+from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
 from arspectwin.simulate.authoritative_entries import execute_scene, synthesize_scene
 from arspectwin.simulate.m2_forward import (
     M2EEDFSourceInput,
@@ -86,6 +86,9 @@ from backend.m2_eedf_rates import (
     summarize_distribution,
 )
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
+from backend.virtual_lab import (
+    M2MaxwellianSourceConditions as M2MaxwellianSourceConditions,
+)
 
 DEFAULT_M2_ATOMIC_SNAPSHOT = (
     PROJECT_ROOT / "reports" / "m2_radiative_coverage_20261021_v0.1.0" / "candidate-atomic.yaml"
@@ -271,15 +274,6 @@ class M2SimulationRunRequest(BaseModel):
         return self
 
 
-class M2MaxwellianSourceConditions(StrictModel):
-    """Plasma inputs shared by all instruments observing the Maxwellian M2 source."""
-
-    electron_temperature_eV: float = Field(default=2.5, ge=0.3, le=15.0, strict=True)
-    electron_density_m3: float = Field(default=1e16, gt=0.0, strict=True, allow_inf_nan=False)
-    neutral_argon_density_m3: float = Field(default=1e21, gt=0.0, strict=True, allow_inf_nan=False)
-    beta_1s4: float = Field(default=0.01, ge=0.0, le=1.0, strict=True)
-    beta_1s2: float = Field(default=0.1, ge=0.0, le=1.0, strict=True)
-    onset_policy: OnsetPolicy = "zero_onset"
 
 
 class M2StatePopulationRow(BaseModel):

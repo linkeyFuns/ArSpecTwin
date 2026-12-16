@@ -5,6 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+from arspectwin.infer.molecular_recovery import N2TrotRecoveryRequest, N2TrotRecoveryResult
+from arspectwin.simulate.synthetic_line_fit import LineFitRequest, LineFitResponse
 from backend.diagnostics_engine import (
     DiagnosticsStatusResponse,
     LineIdentificationRequest,
@@ -13,12 +15,17 @@ from backend.diagnostics_engine import (
     SyntheticDiagnosticStudyResponse,
     service,
 )
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.workbench_operations import IDENTIFY_LINES, SYNTHETIC_STUDY
+from backend.workbench_operations import (
+    FIT_LINE,
+    IDENTIFY_LINES,
+    MOLECULAR_STUDY,
+    SYNTHETIC_STUDY,
+)
 
 router = APIRouter(prefix="/api/diagnostics", tags=["diagnostics"])
 
@@ -47,6 +54,26 @@ def synthetic_study(
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/molecular-study", response_model=N2TrotRecoveryResult)
+def molecular_study(request: N2TrotRecoveryRequest) -> N2TrotRecoveryResult:
+    """Synthetic N2 SPS cross-model T_rot recovery diagnostic (migrated from legacy V0.7)."""
+    try:
+        return MOLECULAR_STUDY(service, request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/fit-line", response_model=LineFitResponse)
+def diagnostics_fit_line(request: LineFitRequest) -> LineFitResponse:
+    """Single-line Voigt/Gaussian synthetic profile fit under the unified diagnostics prefix."""
+    try:
+        return FIT_LINE(request)
+    except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 

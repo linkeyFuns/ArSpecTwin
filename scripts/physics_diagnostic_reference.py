@@ -35,13 +35,14 @@ from arspectwin.instrument.virtual_twin import (
     builtin_virtual_instrument_presets,
 )
 from arspectwin.schemas import DatasetRole, WavelengthMedium
+from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from arspectwin.simulate.virtual_observation import observe_steady_spectrum_with_virtual_instrument
 from arspectwin.spectra.contract_v2 import SpectrumV2, spectrum_v2
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
-from backend.m2_simulator import M2MaxwellianSourceConditions
-from backend.m2_simulator import service as m2_service
 from backend.virtual_lab_results import CODE_SHA256
 from scripts.virtual_sweep_reference import _sources
+
+_M2_REPO = M2PublicSourceRepository.for_project_root(Path(__file__).resolve().parents[1])
 
 _SOURCE_BOUNDS_NM = (744.0, 779.0)
 _PATH_M = 0.05
@@ -73,11 +74,13 @@ class _MixedLight:
 
 
 def _synthesize(te_eV: float) -> SpectrumV2:
-    return m2_service.synthesize_cr_source(
-        M2MaxwellianSourceConditions(
-            electron_temperature_eV=te_eV, electron_density_m3=_NE_M3,
-            neutral_argon_density_m3=_ARGON_M3,
-        ),
+    return _M2_REPO.synthesize_maxwellian_source(
+        electron_temperature_eV=te_eV,
+        electron_density_m3=_NE_M3,
+        neutral_argon_density_m3=_ARGON_M3,
+        beta_1s4=0.01,
+        beta_1s2=0.1,
+        onset_policy="zero_onset",
         source_bounds_m=(_SOURCE_BOUNDS_NM[0] * 1e-9, _SOURCE_BOUNDS_NM[1] * 1e-9),
         sampling_fwhm_m=0.06e-9, line_of_sight_m=_PATH_M, gaussian_sigma_pm=_SIGMA_PM,
         lorentz_hwhm_pm=0.0,

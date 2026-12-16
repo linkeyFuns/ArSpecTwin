@@ -17,6 +17,7 @@ from arspectwin.datasets.virtual_experiment_sweep import run_two_axis_virtual_sw
 from arspectwin.datasets.virtual_sweep_dataset import build_virtual_sweep_dataset
 from arspectwin.infer.bounded_fit import fit_bounded_wls
 from arspectwin.infer.line_identification import identify_spectral_peaks
+from arspectwin.infer.molecular_recovery import run_n2_rotational_temperature_recovery
 from arspectwin.infer.scene_recovery import run_synthetic_recovery_closed_loop
 from arspectwin.infer.unified_problem import solve_inference_problem
 from arspectwin.kinetics.eedf_network import solve_eedf_cr_network, solve_tabulated_eedf_cr
@@ -296,6 +297,7 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         ),
         rest_bindings=(
             "/api/diagnostics/identify-lines",
+            "/api/diagnostics/fit-line",
             "/api/fit/line",
         ),
         cli_bindings=("identify-lines", "fit-line"),
@@ -321,14 +323,18 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         scientific_operators=(
             solve_inference_problem,
             run_synthetic_recovery_closed_loop,
+            run_n2_rotational_temperature_recovery,
         ),
         capability_requirements=(
             "ar_i_boltzmann_broadband",
             "n2_sps_v0_hund_b",
             "n2_sps_v0_triplet_reference",
         ),
-        rest_bindings=("/api/diagnostics/synthetic-study",),
-        cli_bindings=("synthetic-study",),
+        rest_bindings=(
+            "/api/diagnostics/synthetic-study",
+            "/api/diagnostics/molecular-study",
+        ),
+        cli_bindings=("synthetic-study", "molecular-study"),
         persistence_policy="optional_archive",
         validation_tests=(
             "tests/test_v09_authoritative_entries.py",

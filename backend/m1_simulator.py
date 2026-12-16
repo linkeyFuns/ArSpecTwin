@@ -33,6 +33,15 @@ from arspectwin.simulate.preview import (
     validate_m1_simulation_preview_artifact,
     write_m1_simulation_preview,
 )
+from backend.errors import (
+    SimulatorInvalidRequestError as SimulatorInvalidRequestError,
+)
+from backend.errors import (
+    SimulatorNotFoundError as SimulatorNotFoundError,
+)
+from backend.errors import (
+    SimulatorUnavailableError as SimulatorUnavailableError,
+)
 from backend.runs import PROJECT_ROOT, RUN_ID_PATTERN, RUNS_ROOT, display_path
 
 DEFAULT_ATOMIC_SNAPSHOT = (
@@ -59,16 +68,6 @@ ARTIFACT_RELATIVE_PATHS: dict[str, tuple[str, ...]] = {
 }
 
 
-class SimulatorUnavailableError(RuntimeError):
-    """Raised when required local public-database files are absent or invalid."""
-
-
-class SimulatorInvalidRequestError(ValueError):
-    """Raised when simulation or instrument parameters fail contract validation."""
-
-
-class SimulatorNotFoundError(LookupError):
-    """Raised when a requested simulation run or artifact does not exist."""
 
 
 class AtomicSourceSummary(BaseModel):

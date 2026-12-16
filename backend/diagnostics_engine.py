@@ -33,6 +33,11 @@ from arspectwin.infer.line_identification import (
     detect_spectral_peaks,
     summarize_catalog_inventory,
 )
+from arspectwin.infer.molecular_recovery import (
+    N2TrotRecoveryRequest,
+    N2TrotRecoveryResult,
+    run_n2_rotational_temperature_recovery,
+)
 from arspectwin.infer.scene_recovery import (
     generate_synthetic_observation,
     make_vacuum_ar_i_predictor,
@@ -55,7 +60,7 @@ from arspectwin.simulate.broadband_forward import (
 )
 from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_source
 from arspectwin.simulate.scene_observation import ArraySceneAcquisition
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
@@ -883,6 +888,18 @@ class DiagnosticsEngineService:
                 "diagnostics artifact integrity check failed"
             ) from error
         return target
+
+    def run_molecular_study(self, request: N2TrotRecoveryRequest) -> N2TrotRecoveryResult:
+        """Execute synthetic N2 SPS Hund (b) vs. exact 3x3 3Pi triplet T_rot recovery."""
+        n2_path = self._source_root / "configs" / "models" / "n2_sps_v0_minimal_v0.1.0.yaml"
+        if not n2_path.is_file():
+            raise SimulatorUnavailableError(
+                "缺少 N2 SPS 分子常数表 configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
+            )
+        try:
+            return run_n2_rotational_temperature_recovery(n2_path, request)
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
 
 
 service = DiagnosticsEngineService()

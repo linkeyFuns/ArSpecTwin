@@ -10,6 +10,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+from arspectwin.infer.molecular_recovery import N2TrotRecoveryRequest
 from arspectwin.simulate.scientific_spec import ScientificSynthesisRequest
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
 from backend.diagnostics_engine import (
@@ -19,7 +20,7 @@ from backend.diagnostics_engine import (
 from backend.diagnostics_engine import (
     service as diagnostics,
 )
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
@@ -37,6 +38,7 @@ from backend.workbench_operations import (
     EEDF_POPULATIONS,
     FIT_LINE,
     IDENTIFY_LINES,
+    MOLECULAR_STUDY,
     OBSERVE,
     REPLAY,
     SPEC_OBSERVE,
@@ -96,6 +98,9 @@ CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
     FIT_LINE.command: partial(_json_command, FIT_LINE, LineFitRequest),
     SYNTHETIC_STUDY.command: partial(
         _service_command, SYNTHETIC_STUDY, lambda: diagnostics, SyntheticDiagnosticStudyRequest,
+    ),
+    MOLECULAR_STUDY.command: partial(
+        _service_command, MOLECULAR_STUDY, lambda: diagnostics, N2TrotRecoveryRequest,
     ),
     SWEEP.command: partial(
         _service_command, SWEEP, lambda: virtual_lab_service, WorkbenchSweepRequest,

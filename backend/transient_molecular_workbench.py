@@ -75,6 +75,7 @@ from backend.m1_simulator import (
 from backend.m2_simulator import M2SimulatorService, M2SourceBindingSummary
 from backend.m2_simulator import service as m2_service
 from backend.runs import PROJECT_ROOT, display_path
+from backend.virtual_lab import ArN2SourceConditions as ArN2SourceConditions
 
 DEFAULT_N2_CATALOG_PATH = PROJECT_ROOT / "configs" / "models" / "n2_sps_v0_minimal_v0.1.0.yaml"
 _FWHM_TO_SIGMA = 1.0 / (2.0 * math.sqrt(2.0 * math.log(2.0)))
@@ -142,14 +143,6 @@ class N2SPSResponse(BaseModel):
     experimental_validation: Literal[False] = False
 
 
-class ArN2SourceConditions(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True, frozen=True)
-
-    n2_rotational_temperature_K: float = Field(default=650.0, ge=150.0, le=3000.0)
-    n2_upper_v0_column_density_m2: float = Field(default=1.5e14, ge=1.0e11, le=1.0e21)
-    ar_blend_population_m3: float = Field(default=1.0e14, gt=0.0, le=1.0e22)
-    ar_isolated_population_m3: float = Field(default=1.2e14, gt=0.0, le=1.0e22)
-    n2_use_triplet_reference: bool = False
 
 
 class ArN2MixedRequest(ArN2SourceConditions):

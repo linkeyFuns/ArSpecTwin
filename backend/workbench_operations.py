@@ -73,6 +73,10 @@ SYNTHETIC_STUDY = WorkbenchOperation(
     "parameter_inversion", "synthetic-study", "/api/diagnostics/synthetic-study",
     DiagnosticsEngineService.run_synthetic_study,
 )
+MOLECULAR_STUDY = WorkbenchOperation(
+    "parameter_inversion", "molecular-study", "/api/diagnostics/molecular-study",
+    DiagnosticsEngineService.run_molecular_study,
+)
 SWEEP = WorkbenchOperation(
     "batch_virtual_experiments", "sweep", "/api/scene-lab/virtual/sweep", run_workbench_sweep,
 )
@@ -94,6 +98,7 @@ WORKBENCH_OPERATIONS = (
     IDENTIFY_LINES,
     FIT_LINE,
     SYNTHETIC_STUDY,
+    MOLECULAR_STUDY,
     SWEEP,
     REPLAY,
     SWEEP_REPLAY,

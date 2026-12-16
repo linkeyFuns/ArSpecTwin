@@ -23,11 +23,13 @@ from arspectwin.instrument.virtual_twin import (
     builtin_virtual_instrument_presets,
 )
 from arspectwin.kinetics.transient_cr import TransientPlasmaDrive
+from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
+from arspectwin.simulate.transient_source import TransientArSourceEngine
 from arspectwin.spectra.contract_v2 import SpectrumV2
-from backend.m2_simulator import M2MaxwellianSourceConditions
-from backend.m2_simulator import service as m2_service
-from backend.transient_molecular_workbench import TransientMolecularWorkbenchService
 from backend.virtual_lab_results import CODE_SHA256
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_M2_REPO = M2PublicSourceRepository.for_project_root(_PROJECT_ROOT)
 
 _STEADY = "ar_i_maxwellian_m2"
 _TRANSIENT = "ar_i_transient_maxwellian_m2"
@@ -41,19 +43,20 @@ _STEADY_NE_M3 = 2e16
 
 
 def _sources() -> dict[str, str]:
-    sources = m2_service._load_public_inputs().source_bindings
+    sources = _M2_REPO.load_public_inputs().source_bindings
     return {f"{binding.role}:{binding.path}": binding.sha256 for binding in sources}
 
 
 def _factory(model: str) -> VirtualSweepSynthesis:
     if model == _STEADY:
         def steady(point: PhysicalSweepCondition) -> SpectrumV2:
-            return m2_service.synthesize_cr_source(
-                M2MaxwellianSourceConditions(
-                    electron_temperature_eV=point.parameters["electron_temperature_eV"],
-                    electron_density_m3=_STEADY_NE_M3,
-                    neutral_argon_density_m3=_NEUTRAL_DENSITY_M3,
-                ),
+            return _M2_REPO.synthesize_maxwellian_source(
+                electron_temperature_eV=point.parameters["electron_temperature_eV"],
+                electron_density_m3=_STEADY_NE_M3,
+                neutral_argon_density_m3=_NEUTRAL_DENSITY_M3,
+                beta_1s4=0.01,
+                beta_1s2=0.1,
+                onset_policy="zero_onset",
                 source_bounds_m=(_BOUNDS_NM[0] * 1e-9, _BOUNDS_NM[1] * 1e-9),
                 sampling_fwhm_m=0.05e-9, line_of_sight_m=_PATH_M,
                 gaussian_sigma_pm=_SIGMA_PM, lorentz_hwhm_pm=0.0,
@@ -62,12 +65,12 @@ def _factory(model: str) -> VirtualSweepSynthesis:
 
     if model != _TRANSIENT:
         raise ValueError(f"unknown reference model {model!r}")
-    service = TransientMolecularWorkbenchService(plasma_database=m2_service)
+    engine = TransientArSourceEngine(_M2_REPO)
 
     def transient(point: PhysicalSweepCondition) -> TransientSweepSource:
         peak_te = point.parameters["peak_electron_temperature_eV"]
         peak_ne = point.parameters["peak_electron_density_m3"]
-        source = service.solve_transient_source(TransientPlasmaDrive(
+        source = engine.solve(TransientPlasmaDrive(
             time_s=_DRIVE_TIMES_S,
             electron_temperature_eV=(_BASE_TE_EV, _BASE_TE_EV, peak_te, _BASE_TE_EV, _BASE_TE_EV),
             electron_density_m3=(1e14, 1e14, peak_ne, 5e14, 1e14),
