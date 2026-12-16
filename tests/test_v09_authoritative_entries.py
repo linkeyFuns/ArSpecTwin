@@ -178,7 +178,15 @@ def test_common_sweep_matches_api_and_batch(
     invalid_member = BytesIO()
     with ZipFile(invalid_member, "w") as archive_file:
         archive_file.writestr("0_expected", b"not a numerical array")
-    corrupt_payloads = (b"", b"not an archive", single_array.getvalue(), invalid_member.getvalue())
+    encrypted_member = bytearray(invalid_member.getvalue())
+    # Bit zero marks an encrypted member in the local and central ZIP headers.
+    encrypted_member[6] |= 1
+    central_header = encrypted_member.index(b"PK\x01\x02")
+    encrypted_member[central_header + 8] |= 1
+    corrupt_payloads = (
+        b"", b"not an archive", single_array.getvalue(), invalid_member.getvalue(),
+        bytes(encrypted_member),
+    )
     for payload_bytes in corrupt_payloads:
         damaged.write_bytes(payload_bytes)
         assert client.get(saved["artifacts"]["dataset.npz"]).status_code == 409

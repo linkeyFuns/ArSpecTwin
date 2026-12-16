@@ -238,7 +238,7 @@ def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
                 raise ValueError("virtual sweep array payload must be an NPZ archive")
             with data:
                 arrays = {key: data[key] for key in data.files}
-    except (BadZipFile, CompressionError, EOFError, KeyError) as error:
+    except (BadZipFile, CompressionError, EOFError, KeyError, RuntimeError) as error:
         raise ValueError("virtual sweep NPZ archive is unreadable") from error
     if any(
         not isinstance(array, np.ndarray) or array.dtype.kind not in "fiu"
