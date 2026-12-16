@@ -35,3 +35,9 @@
 | 归档与冷重放 | `GET /api/run/workbench-index` 和 `POST /api/scene-lab/virtual/runs/{run_id}/replay` | `replay` 核对已有源谱或观测的归档摘要及五类身份。 |
 
 源谱、仪器、分子诊断和宽波段的有效域沿用各自科学契约。历史脚本如 `scripts.virtual_sweep_reference` 可按其既有版本重放。跨入口测试使用本地产物隔离目录，见 [测试](../tests/test_v09_authoritative_entries.py)。
+
+## 本地验收
+
+Windows Python 3.13.17 上，全栈验证运行的 114 项后端测试通过。一次覆盖定向回归运行 83 项测试并通过，根据实测函数执行记录生成十项架构检查结果。前端由锁文件安装，lint 与生产构建通过。五组历史正演精确匹配，冻结谱契约对应原内容摘要。 [架构一致性报告](reports/architecture-compliance.md)
+
+全量验证与 GitHub 矩阵单独记录。宽波段空气介质沿既有前向适配器运行。虚拟光谱的源谱缓存只用于其能力登记支持的模型和观测。
