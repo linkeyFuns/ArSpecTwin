@@ -8,6 +8,8 @@ from arspectwin.atomic import file_sha256
 from arspectwin.run import _digest
 from backend.runs import PROJECT_ROOT
 
+UNIFIED_RUN_MANIFEST_SCHEMA = "v091_run_manifest/1"
+
 
 def _commit() -> str | None:
     try:

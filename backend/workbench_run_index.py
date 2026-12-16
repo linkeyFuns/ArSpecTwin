@@ -29,6 +29,7 @@ _LEGACY_BROADBAND_ARTIFACTS: tuple[str, ...] = (
 )
 
 RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
+ExecutionStatus = Literal["completed", "failed", "blocked"]
 INDEX_LIMIT = 50
 
 
@@ -37,6 +38,10 @@ class WorkbenchRunSummary(StrictModel):
     kind: RunKind
     archived_at: datetime
     artifacts: dict[str, str]
+    task_id: str | None = None
+    parent_run_id: str | None = None
+    execution_status: ExecutionStatus | None = None
+    manifest_url: str | None = None
 
 
 class WorkbenchRunIndex(StrictModel):
@@ -130,7 +135,19 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
             for item in inventory
         ):
             artifacts += ("transient-spectra.npz",)
+    raw_task_id = document.get("task_id")
+    task_id = raw_task_id if isinstance(raw_task_id, str) and raw_task_id else None
+    raw_parent = document.get("parent_run_id")
+    parent_run_id = raw_parent if isinstance(raw_parent, str) and raw_parent else None
+    raw_status = document.get("execution_status")
+    execution_status: ExecutionStatus | None = (
+        raw_status if raw_status in ("completed", "failed", "blocked") else None
+    )
     return WorkbenchRunSummary(
         run_id=run_id, kind=kind, archived_at=timestamp,
         artifacts={name: f"{_PREFIX[store.kind]}/{run_id}/artifacts/{name}" for name in artifacts},
+        task_id=task_id,
+        parent_run_id=parent_run_id,
+        execution_status=execution_status,
+        manifest_url=f"/api/run/manifests/{kind}/{run_id}",
     )

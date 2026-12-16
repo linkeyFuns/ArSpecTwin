@@ -60,6 +60,7 @@ from arspectwin.simulate.broadband_forward import (
 )
 from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_source
 from arspectwin.simulate.scene_observation import ArraySceneAcquisition
+from backend.code_identity import CODE_IDENTITY, UNIFIED_RUN_MANIFEST_SCHEMA
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -807,10 +808,16 @@ class DiagnosticsEngineService:
             run_dir / "manifest.json",
             {
                 "schema_version": "diagnostics-study/1",
+                "unified_manifest_schema": UNIFIED_RUN_MANIFEST_SCHEMA,
+                "task_id": "DIAGNOSTIC_STUDY",
+                "run_kind": "analysis",
+                "parent_run_id": None,
+                "execution_status": "completed",
                 "run_id": run_id,
                 "request": request.model_dump(mode="json"),
                 "replay_digest": response.replay_digest,
                 "artifacts": {"result.json": result_sha},
+                "code": CODE_IDENTITY,
                 "source_manifest": self._display_source_path(self._manifests["Ar I"]),
                 "source_raw_sha256": ar_i_src.raw_sha256,
                 "evidence_level": "E3",

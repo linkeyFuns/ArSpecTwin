@@ -127,6 +127,7 @@ from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_sps import load_n2_sps_catalog
 from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
+from backend.code_identity import UNIFIED_RUN_MANIFEST_SCHEMA
 from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
@@ -781,6 +782,7 @@ class VirtualObserveResponse(StrictModel):
     expected_observation: list[float]
     sampled_observation: list[float] | None
     run_id: str | None = None
+    parent_run_id: str | None = None
     artifacts: dict[str, str] = Field(default_factory=dict)
     photon_energy_convention: str | None = None
     five_part_identity: FivePartRunIdentity | None = None
@@ -888,6 +890,7 @@ class ScientificObservationRequest(StrictModel):
     instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
     random_seed: int | None = Field(strict=True, default=None, ge=0, le=2**31 - 1)
+    parent_run_id: str | None = None
     persistence_options: PersistenceOptions = Field(default_factory=PersistenceOptions)
 
     @model_validator(mode="after")
@@ -898,6 +901,8 @@ class ScientificObservationRequest(StrictModel):
             )
         if self.require_cached and self.physics_cache_id is None:
             raise ValueError("require_cached requires physics_cache_id")
+        if self.parent_run_id is not None and not RUN_ID_PATTERN.fullmatch(self.parent_run_id):
+            raise ValueError("parent_run_id must be a 12-hex system-issued run ID")
         return self
 
     def effective_spec(self) -> ScientificModelSpec | None:
@@ -1198,6 +1203,7 @@ class VirtualLabService:
         self._artifacts = VirtualLabRunStore(runs_root / "virtual_lab")
         self._lock = RLock()
         self._cache: OrderedDict[str, _CachedPhysicsEntry] = OrderedDict()
+        self._archived_source_runs: dict[str, str] = {}
         self._m2_repo = m2_repo or M2PublicSourceRepository.for_project_root(source_root)
         self._transient_engine = TransientArSourceEngine(self._m2_repo)
         self._dispatcher = self._build_dispatcher()
@@ -2175,6 +2181,11 @@ class VirtualLabService:
                     ),
                 },
                 manifest={
+                    "unified_manifest_schema": UNIFIED_RUN_MANIFEST_SCHEMA,
+                    "task_id": "SPEC_SYNTHESIZE",
+                    "run_kind": "source",
+                    "parent_run_id": None,
+                    "execution_status": "completed",
                     "run_mode": "pure_physical_source",
                     "species_mode": entry.species_mode,
                     "wavelength_medium": entry.emergent.grid.wavelength_medium.value,
@@ -2184,6 +2195,8 @@ class VirtualLabService:
                 },
                 transient_spectra=transient_spectra,
             )
+            with self._lock:
+                self._archived_source_runs[entry.cache_id] = run_id
         return VirtualSynthesizeResponse(
             physics_cache_id=entry.cache_id,
             species_mode=entry.species_mode,
@@ -2371,6 +2384,7 @@ class VirtualLabService:
         random_seed: int | None,
         save_artifacts: bool,
         submitted_payload_builder: Callable[[VirtualInstrumentConfig], dict[str, object]],
+        parent_run_id: str | None = None,
     ) -> VirtualObserveResponse:
         spec = entry.resolved_spec()
         wl_src = entry.emergent.wavelength_m
@@ -2541,8 +2555,10 @@ class VirtualLabService:
             broadband_summary=entry.broadband_summary,
             kinetics_diagnostics=entry.kinetics_diagnostics,
         )
+        with self._lock:
+            resolved_parent_run_id = parent_run_id or self._archived_source_runs.get(entry.cache_id)
         if not save_artifacts:
-            return response
+            return response.model_copy(update={"parent_run_id": resolved_parent_run_id})
 
         spectra = {"intrinsic": entry.intrinsic, "emergent": entry.emergent,
                    **(entry.species_spectra or {})}
@@ -2619,13 +2635,24 @@ class VirtualLabService:
                 "scientific_scope": scope,
             },
             manifest={
+                "unified_manifest_schema": UNIFIED_RUN_MANIFEST_SCHEMA,
+                "task_id": "SPEC_OBSERVE",
+                "run_kind": "observation",
+                "parent_run_id": resolved_parent_run_id,
+                "execution_status": "completed",
                 "identities": identities, "sources": entry.source_sha256_by_role or {},
                 "wavelength_medium": entry.emergent.grid.wavelength_medium.value,
                 "science": scope, "instrument_configuration": cfg.model_dump(mode="json"),
             },
             transient_spectra=transient_spectra,
         )
-        return response.model_copy(update={"run_id": run_id, "artifacts": artifacts})
+        return response.model_copy(
+            update={
+                "run_id": run_id,
+                "parent_run_id": resolved_parent_run_id,
+                "artifacts": artifacts,
+            }
+        )
 
     def observe_spec(self, req: ScientificObservationRequest) -> VirtualObserveResponse:
         """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
@@ -2668,6 +2695,7 @@ class VirtualLabService:
             instrument=req.instrument,
             random_seed=req.random_seed,
             save_artifacts=req.persistence_options.save_artifacts,
+            parent_run_id=req.parent_run_id,
             submitted_payload_builder=lambda cfg: {
                 "schema_version": "v091_scientific_observation_request",
                 "scientific_synthesis_request": normalized_synth.model_dump(mode="json"),
