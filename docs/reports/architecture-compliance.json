@@ -80,7 +80,7 @@
     "任务测试覆盖": {
       "status": "passed",
       "errors": [],
-      "coverage_source": "v09-review-coverage.json",
+      "coverage_source": "v09-recheck-coverage.json",
       "covered_operations": {
         "population_kinetics": [
           "average_maxwellian_ground_rates",

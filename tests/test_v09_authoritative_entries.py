@@ -3,6 +3,7 @@
 import json
 from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 import pytest
@@ -21,6 +22,8 @@ from backend.diagnostics_engine import DiagnosticsEngineService
 from backend.m1_simulator import SimulatorUnavailableError
 from backend.main import app as web
 from backend.virtual_lab import VirtualLabService
+from backend.workbench_operations import WorkbenchOperation
+from scripts.check_architecture_compliance import REQUIRED_BINDINGS
 
 
 def _run_cli(
@@ -46,6 +49,52 @@ def test_research_task_operations_are_executable_and_unambiguous() -> None:
             assert task.operation(operation.__name__) is operation
         with pytest.raises(KeyError, match="Unknown operation"):
             task.operation("nonexistent_scientific_task")
+
+
+def test_workbench_cli_and_rest_dispatch_every_required_binding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = TestClient(web)
+    presets = client.get("/api/scene-lab/virtual/presets").json()["builtin_presets"]
+    instrument = next(entry for entry in presets if entry["config_id"] == "array-standard-v08")
+    physics = {"species_mode": "n2_sps", "source_min_nm": 332.0, "source_max_nm": 383.0}
+    run_id = "0123456789ab"
+    inputs = {
+        "eedf-populations": {
+            "energy_eV": [0, 20, 40], "probability_per_eV": [0, 0.05, 0],
+            "omitted_probability": 0, "description": "dispatch probe",
+            "energy_gap_convention": "atomic_gap", "electron_density_m3": 1e16,
+            "neutral_argon_density_m3": 1e21, "beta_1s4": 0.01, "beta_1s2": 0.1,
+        },
+        "synthesize": physics,
+        "observe": {"physics": physics, "instrument": instrument},
+        "identify-lines": {"wavelength_nm": [749, 750, 751, 752, 753],
+                           "intensity": [0, 2, 10, 2, 0]},
+        "fit-line": {},
+        "synthetic-study": {},
+        "sweep": {"physics": physics, "parameter": "n2_rotational_temperature_K",
+                  "values": [600, 700], "instruments": [instrument]},
+        "replay": None,
+        "sweep-replay": None,
+    }
+    assert inputs.keys() == REQUIRED_BINDINGS.keys()
+
+    class OperationCalled(RuntimeError):
+        pass
+
+    def stop_at_operation(operation: WorkbenchOperation, *_args: object, **_kwargs: object) -> None:
+        raise OperationCalled(operation.command)
+
+    monkeypatch.setattr(WorkbenchOperation, "__call__", stop_at_operation)
+    for command, (_, route) in REQUIRED_BINDINGS.items():
+        payload = inputs[command]
+        with pytest.raises(OperationCalled) as rest_call:
+            client.post(route.format(run_id=run_id), json=payload)
+        assert str(rest_call.value) == command
+        operand = run_id if payload is None else _request_file(tmp_path, payload)
+        with pytest.raises(OperationCalled) as cli_call:
+            workbench_cli.execute(command, operand)
+        assert str(cli_call.value) == command
 
 
 @pytest.mark.parametrize("payload", [{}, {"line_center_nm": 751.52, "max_evaluations": 1}])
@@ -124,8 +173,18 @@ def test_common_sweep_matches_api_and_batch(
     assert _run_cli("sweep-replay", run_id, monkeypatch, capsys) == replay.json()
 
     damaged = service.runs_root / "virtual_sweeps" / run_id / "dataset.npz"
-    damaged.write_bytes(b"not an archive")
-    assert client.get(saved["artifacts"]["dataset.npz"]).status_code == 409
+    single_array = BytesIO()
+    np.save(single_array, np.arange(4.0))
+    invalid_member = BytesIO()
+    with ZipFile(invalid_member, "w") as archive_file:
+        archive_file.writestr("0_expected", b"not a numerical array")
+    corrupt_payloads = (b"", b"not an archive", single_array.getvalue(), invalid_member.getvalue())
+    for payload_bytes in corrupt_payloads:
+        damaged.write_bytes(payload_bytes)
+        assert client.get(saved["artifacts"]["dataset.npz"]).status_code == 409
+        assert client.post(f"{endpoint}/sweeps/{run_id}/replay").status_code == 409
+        with pytest.raises(SimulatorUnavailableError, match="归档完整性"):
+            workbench_cli.execute("sweep-replay", run_id)
 
 
 def test_cli_and_rest_share_source_observation_and_archive_replay(

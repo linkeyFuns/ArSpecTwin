@@ -44,3 +44,5 @@ V09-05 只有在检查 Python 导入、HTTP 路由、CLI、测试、历史报告
 | 扫描只返回观测摘要 | 已补齐受管数组归档、运行索引、下载和冷重放。 | [跨入口与归档测试](../tests/test_v09_authoritative_entries.py) |
 | HiPIMS 观测默认值随界面迁移漂移 | 已恢复既有门控 ICCD 和 748–754 nm 观测范围。 | [工作台验收](V09_WORKBENCH.zh.md#本地验收) |
 | 宽波段空气介质适配 | 保留既有前向实现和采样契约，在科学模拟中提供入口。 | [工作台验收](V09_WORKBENCH.zh.md) |
+| 同一任务下的子入口有漏检 | 守卫独立核对九条命令、任务归属与 REST 路径，测试通过实际 REST 和 CLI 逐条触发共享调用。 | [跨入口测试](../tests/test_v09_authoritative_entries.py) |
+| 错置或含异常成员的数组归档 | 严格校验输入容器和成员类型。文件损坏时，下载和重放返回 409，命令行输出归档完整性错误。 | [跨入口与归档测试](../tests/test_v09_authoritative_entries.py) |

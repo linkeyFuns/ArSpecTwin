@@ -7,8 +7,11 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
+from zipfile import BadZipFile, is_zipfile
+from zlib import error as CompressionError
 
 import numpy as np
+from numpy.lib.npyio import NpzFile
 from pydantic import Field, JsonValue
 
 from arspectwin.atomic_io import replace_with_retry
@@ -225,8 +228,23 @@ def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
     manifest = load_virtual_sweep_manifest(directory)
     npz_path = directory / "dataset.npz"
     reject_linked_path(npz_path)
-    with np.load(npz_path, allow_pickle=False) as data:
-        arrays = {key: data[key] for key in data.files}
+    try:
+        with npz_path.open("rb") as handle:
+            if not is_zipfile(handle):
+                raise ValueError("virtual sweep array payload must be an NPZ archive")
+            handle.seek(0)
+            data = np.load(handle, allow_pickle=False)
+            if not isinstance(data, NpzFile):
+                raise ValueError("virtual sweep array payload must be an NPZ archive")
+            with data:
+                arrays = {key: data[key] for key in data.files}
+    except (BadZipFile, CompressionError, EOFError, KeyError) as error:
+        raise ValueError("virtual sweep NPZ archive is unreadable") from error
+    if any(
+        not isinstance(array, np.ndarray) or array.dtype.kind not in "fiu"
+        for array in arrays.values()
+    ):
+        raise ValueError("virtual sweep NPZ entries must contain real numerical arrays")
     dataset = VirtualSweepDataset(manifest, arrays)
     _validate_arrays(dataset)
     for array in arrays.values():

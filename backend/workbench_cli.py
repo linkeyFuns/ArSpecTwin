@@ -37,55 +37,72 @@ from backend.workbench_operations import (
     SWEEP_REPLAY,
     SYNTHESIZE,
     SYNTHETIC_STUDY,
-    WORKBENCH_OPERATIONS,
 )
 
 _Request = TypeVar("_Request", bound=BaseModel)
+_Service = TypeVar("_Service")
 
 
 def _json_command(
-    data: bytes, model: type[_Request], run: Callable[[_Request], BaseModel],
+    run: Callable[[_Request], BaseModel], model: type[_Request], operand: Path | str,
 ) -> BaseModel:
-    return run(model.model_validate_json(data))
+    return run(model.model_validate_json(Path(operand).read_bytes()))
+
+
+def _service_command(
+    run: Callable[[_Service, _Request], BaseModel],
+    service: Callable[[], _Service],
+    model: type[_Request],
+    operand: Path | str,
+) -> BaseModel:
+    return _json_command(partial(run, service()), model, operand)
+
+
+def _archive_command(
+    run: Callable[[_Service, str], BaseModel],
+    service: Callable[[], _Service],
+    operand: Path | str,
+) -> BaseModel:
+    return run(service(), str(operand))
+
+
+CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
+    EEDF_POPULATIONS.command: partial(
+        _service_command, EEDF_POPULATIONS, lambda: m2, M2EEDFCRRequest,
+    ),
+    SYNTHESIZE.command: partial(
+        _service_command, SYNTHESIZE, lambda: virtual_lab_service, VirtualPhysicsRequest,
+    ),
+    OBSERVE.command: partial(
+        _service_command, OBSERVE, lambda: virtual_lab_service, VirtualObserveRequest,
+    ),
+    IDENTIFY_LINES.command: partial(
+        _service_command, IDENTIFY_LINES, lambda: diagnostics, LineIdentificationRequest,
+    ),
+    FIT_LINE.command: partial(_json_command, FIT_LINE, LineFitRequest),
+    SYNTHETIC_STUDY.command: partial(
+        _service_command, SYNTHETIC_STUDY, lambda: diagnostics, SyntheticDiagnosticStudyRequest,
+    ),
+    SWEEP.command: partial(
+        _service_command, SWEEP, lambda: virtual_lab_service, WorkbenchSweepRequest,
+    ),
+    REPLAY.command: partial(_archive_command, REPLAY, lambda: virtual_lab_service),
+    SWEEP_REPLAY.command: partial(_archive_command, SWEEP_REPLAY, lambda: virtual_lab_service),
+}
 
 
 def execute(command: str, operand: Path | str) -> BaseModel:
     """Run a workbench task using typed JSON, or replay a saved run by ID."""
-    if command == "replay":
-        return REPLAY(virtual_lab_service, str(operand))
-    if command == "sweep-replay":
-        return SWEEP_REPLAY(virtual_lab_service, str(operand))
-    data = Path(operand).read_bytes()
-    match command:
-        case "synthesize":
-            return _json_command(
-                data, VirtualPhysicsRequest, partial(SYNTHESIZE, virtual_lab_service),
-            )
-        case "observe":
-            return _json_command(data, VirtualObserveRequest, partial(OBSERVE, virtual_lab_service))
-        case "eedf-populations":
-            return _json_command(data, M2EEDFCRRequest, partial(EEDF_POPULATIONS, m2))
-        case "identify-lines":
-            return _json_command(
-                data, LineIdentificationRequest, partial(IDENTIFY_LINES, diagnostics),
-            )
-        case "fit-line":
-            return _json_command(data, LineFitRequest, FIT_LINE)
-        case "synthetic-study":
-            return _json_command(
-                data, SyntheticDiagnosticStudyRequest, partial(SYNTHETIC_STUDY, diagnostics),
-            )
-        case "sweep":
-            request = WorkbenchSweepRequest.model_validate_json(data)
-            return SWEEP(virtual_lab_service, request)
-        case _:
-            raise ValueError(f"Unknown workbench command: {command}")
+    handler = CLI_COMMANDS.get(command)
+    if handler is None:
+        raise ValueError(f"Unknown workbench command: {command}")
+    return handler(operand)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=tuple(operation.command for operation in WORKBENCH_OPERATIONS),
+        "command", choices=tuple(CLI_COMMANDS),
     )
     parser.add_argument("operand", help="Path to the API request JSON, or a run ID for replay.")
     args = parser.parse_args()

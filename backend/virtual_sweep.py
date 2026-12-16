@@ -6,7 +6,6 @@ import uuid
 from hashlib import sha256
 from pathlib import Path
 from typing import Literal
-from zipfile import BadZipFile
 
 from pydantic import Field, model_validator
 
@@ -201,7 +200,7 @@ def _load_archive(
             raise ValueError("参数扫描归档与目录的运行身份不一致")
     except FileNotFoundError as error:
         raise SimulatorNotFoundError("未找到参数扫描归档") from error
-    except (OSError, ValueError, BadZipFile) as error:
+    except (OSError, ValueError) as error:
         raise SimulatorUnavailableError("参数扫描归档完整性校验失败") from error
     return directory, manifest
 

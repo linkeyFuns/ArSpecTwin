@@ -12,7 +12,9 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Iterator
+from functools import partial
 from pathlib import Path
+from textwrap import dedent
 from typing import Any
 
 from fastapi.routing import APIRoute, APIRouter
@@ -29,7 +31,7 @@ from arspectwin.simulate.scientific_spec import (
 )
 from backend.main import app
 from backend.virtual_lab import SWEEP_AXIS_BY_MODEL, VirtualCapabilitiesResponse
-from backend.workbench_cli import execute as execute_cli
+from backend.workbench_cli import CLI_COMMANDS
 from backend.workbench_operations import WORKBENCH_OPERATIONS
 from scripts.audit_v09_inventory import cli_leaves, python_inventory, rest_inventory
 from scripts.generate_openapi_types import OUTPUT, generate
@@ -39,10 +41,20 @@ FRONTEND = ROOT / "frontend/src"
 REGISTRY = ROOT / "docs/v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
 WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
-REQUIRED_TASKS = frozenset({
-    "population_kinetics", "physical_spectrum", "virtual_observation", "line_id_and_fit",
-    "parameter_inversion", "batch_virtual_experiments", "artifact_persistence_and_replay",
-})
+REQUIRED_BINDINGS = {
+    "eedf-populations": ("population_kinetics", "/api/m2/simulator/eedf-cr"),
+    "synthesize": ("physical_spectrum", "/api/scene-lab/virtual/synthesize"),
+    "observe": ("virtual_observation", "/api/scene-lab/virtual/observe"),
+    "identify-lines": ("line_id_and_fit", "/api/diagnostics/identify-lines"),
+    "fit-line": ("line_id_and_fit", "/api/fit/line"),
+    "synthetic-study": ("parameter_inversion", "/api/diagnostics/synthetic-study"),
+    "sweep": ("batch_virtual_experiments", "/api/scene-lab/virtual/sweep"),
+    "replay": ("artifact_persistence_and_replay", "/api/scene-lab/virtual/runs/{run_id}/replay"),
+    "sweep-replay": (
+        "artifact_persistence_and_replay", "/api/scene-lab/virtual/sweeps/{run_id}/replay",
+    ),
+}
+REQUIRED_TASKS = frozenset(task for task, _ in REQUIRED_BINDINGS.values())
 
 
 def _git_blob(path: Path) -> str:
@@ -80,9 +92,12 @@ def _coverage_data(path: Path) -> dict[str, set[int]]:
     }
 
 
-def _uses_operation(handler: Callable[..., object], operation: object) -> bool:
+def _calls_operation(handler: Callable[..., object], operation: object) -> bool:
     return any(
-        handler.__globals__.get(name) is operation for name in handler.__code__.co_names
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and handler.__globals__.get(node.func.id) is operation
+        for node in ast.walk(ast.parse(dedent(inspect.getsource(handler))))
     )
 
 
@@ -165,22 +180,30 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         task_ids.add(task.task_id)
     if task_ids != REQUIRED_TASKS:
         task_errors.append("科研算子登记与必需的七类任务不一致")
-    if {operation.task_id for operation in WORKBENCH_OPERATIONS} != REQUIRED_TASKS:
-        task_errors.append("应用入口登记与必需的七类任务不一致")
+    bindings = {
+        entry.command: (entry.task_id, entry.rest_path) for entry in WORKBENCH_OPERATIONS
+    }
+    if bindings != REQUIRED_BINDINGS or len(bindings) != len(WORKBENCH_OPERATIONS):
+        task_errors.append("应用入口登记必须与九条科研任务、命令和 REST 路径逐项一致")
+    if set(CLI_COMMANDS) != REQUIRED_BINDINGS.keys():
+        task_errors.append("可分派命令与九条科研入口不一致")
     handlers = dict(_post_handlers(app.routes))
-    commands = set()
     for operation in WORKBENCH_OPERATIONS:
         endpoint = handlers.get(operation.rest_path)
         if (
             "post" not in paths.get(operation.rest_path, {})
             or endpoint is None
-            or not _uses_operation(endpoint, operation)
+            or not _calls_operation(endpoint, operation)
         ):
             task_errors.append(f"REST {operation.rest_path} 未调用已登记应用用例")
-        if operation.command in commands or not _uses_operation(execute_cli, operation):
+        command_handler = CLI_COMMANDS.get(operation.command)
+        if (
+            not isinstance(command_handler, partial)
+            or not command_handler.args
+            or command_handler.args[0] is not operation
+        ):
             task_errors.append(f"命令行 {operation.command} 未调用唯一已登记应用用例")
-        commands.add(operation.command)
-    check("权威调用入口", task_errors, tasks=sorted(task_ids), commands=sorted(commands))
+    check("权威调用入口", task_errors, tasks=sorted(task_ids), commands=sorted(bindings))
 
     declarations_match = OUTPUT.is_file() and OUTPUT.read_bytes() == generate().encode()
     check("OpenAPI 与 TypeScript", [] if declarations_match else [
@@ -296,7 +319,8 @@ def main() -> None:
             lines.extend(["", f"## {name}", "", *(f"- {error}" for error in result["errors"])])
     lines.extend([
         "",
-        "测试覆盖统计每类科研任务中已执行的权威函数体。跳过记录与执行环境见测试报告。",
+        "测试覆盖统计科学算子和应用函数体，REST 与 CLI 的实际分派由独立调用测试核对。"
+        "跳过记录与执行环境见测试报告。",
         "",
         "指标与已登记循环依赖见 [JSON 报告](architecture-compliance.json)。",
         "",
