@@ -11,7 +11,7 @@ from typing import Any
 from backend.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "frontend" / "src" / "types" / "api.generated.ts"
+OUTPUT = ROOT / "frontend" / "src" / "api" / "generated" / "api.generated.ts"
 METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 _PRIMITIVES = {"string": "string", "integer": "number", "number": "number",
                "boolean": "boolean", "null": "null"}
