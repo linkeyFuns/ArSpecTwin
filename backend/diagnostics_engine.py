@@ -31,13 +31,11 @@ from arspectwin.infer.line_identification import (
     CatalogLineEntry,
     catalog_entries_from_nist_coverage,
     detect_spectral_peaks,
-    identify_spectral_peaks,
     summarize_catalog_inventory,
 )
 from arspectwin.infer.scene_recovery import (
     generate_synthetic_observation,
     make_vacuum_ar_i_predictor,
-    run_synthetic_recovery_closed_loop,
 )
 from arspectwin.infer.uncertainty import build_uncertainty_budget
 from arspectwin.infer.unified_problem import (
@@ -47,6 +45,10 @@ from arspectwin.infer.unified_problem import (
 )
 from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.schemas import WavelengthMedium
+from arspectwin.simulate.authoritative_entries import (
+    identify_spectral_peaks,
+    run_synthetic_recovery_closed_loop,
+)
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     VacuumPlasmaSourceInput,

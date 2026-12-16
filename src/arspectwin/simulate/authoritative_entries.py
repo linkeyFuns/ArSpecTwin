@@ -1,13 +1,48 @@
-"""Authoritative task-to-entry registry and unified L6 Python facade (V0.8-R4, A07).
-
-Maps each scientific research task to its single authoritative core/REST computation entry,
-while explicitly distinguishing registered historical reference implementations.
-"""
+"""Executable L6 research task entries and their compatibility boundaries."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
+
+from arspectwin.datasets.virtual_sweep_dataset import build_virtual_sweep_dataset
+from arspectwin.infer.bounded_fit import fit_bounded_wls
+from arspectwin.infer.line_identification import identify_spectral_peaks
+from arspectwin.infer.scene_recovery import run_synthetic_recovery_closed_loop
+from arspectwin.infer.unified_problem import solve_inference_problem
+from arspectwin.kinetics.eedf_network import solve_eedf_cr_network, solve_tabulated_eedf_cr
+from arspectwin.kinetics.temperature_rate_bundle import average_maxwellian_ground_rates
+from arspectwin.kinetics.transient_cr import solve_transient_cr
+from arspectwin.run import execute_synthetic_run
+from arspectwin.simulate.scene import (
+    execute_scene,
+    synthesize_scene,
+    synthesize_vacuum_plasma_spectra,
+)
+from arspectwin.simulate.synthetic_line_fit import fit_synthetic_line
+from arspectwin.simulate.virtual_observation import (
+    observe_steady_spectrum_with_virtual_instrument,
+    observe_transient_solution_with_virtual_instrument,
+)
+
+__all__ = [
+    "AUTHORITATIVE_TASK_BY_ID",
+    "AUTHORITATIVE_TASK_ENTRIES",
+    "AuthoritativeTaskEntry",
+    "build_virtual_sweep_dataset",
+    "execute_scene",
+    "execute_synthetic_run",
+    "fit_synthetic_line",
+    "identify_spectral_peaks",
+    "observe_steady_spectrum_with_virtual_instrument",
+    "observe_transient_solution_with_virtual_instrument",
+    "run_synthetic_recovery_closed_loop",
+    "solve_transient_cr",
+    "solve_tabulated_eedf_cr",
+    "synthesize_scene",
+    "synthesize_vacuum_plasma_spectra",
+]
 
 EntryRole = Literal["authoritative", "registered_reference", "compat_adapter"]
 
@@ -23,6 +58,15 @@ class AuthoritativeTaskEntry:
     authoritative_frontend_tab: str
     registered_reference_entries: tuple[str, ...]
     notes: str
+    operations: tuple[Callable[..., object], ...]
+    compat_adapters: tuple[str, ...] = ()
+
+    def operation(self, name: str) -> Callable[..., object]:
+        """Resolve an operation in this task without loading arbitrary code or paths."""
+        for operation in self.operations:
+            if operation.__name__ == name:
+                return operation
+        raise KeyError(f"Unknown operation {name!r} in task {self.task_id!r}")
 
 
 AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
@@ -34,6 +78,11 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         authoritative_frontend_tab="sceneLab",
         registered_reference_entries=("arspectwin.kinetics.reduced::simulate_reduced_cr",),
         notes="15-state steady Maxwellian/EEDF CR, HiPIMS stiff transient CR, and Ar Boltzmann.",
+        operations=(
+            average_maxwellian_ground_rates, solve_eedf_cr_network,
+            solve_tabulated_eedf_cr, solve_transient_cr,
+        ),
+        compat_adapters=("backend.m2_eedf_rates::solve_eedf_cr_channels",),
     ),
     AuthoritativeTaskEntry(
         task_id="physical_spectrum",
@@ -47,6 +96,8 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
             "backend.broadband_ar_i::BroadbandArISimulatorService",
         ),
         notes="Decoupled SourceSynthesisSpec + ScientificModelSpec; zero instrument coupling.",
+        operations=(synthesize_scene, synthesize_vacuum_plasma_spectra, execute_scene),
+        compat_adapters=("backend.scene_lab::SceneLabService",),
     ),
     AuthoritativeTaskEntry(
         task_id="virtual_observation",
@@ -62,6 +113,10 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
             "arspectwin.instrument.general::simulate_general_spectrometer",
         ),
         notes="Reuses cached physical spectra across 5 virtual instrument kinds.",
+        operations=(
+            observe_steady_spectrum_with_virtual_instrument,
+            observe_transient_solution_with_virtual_instrument,
+        ),
     ),
     AuthoritativeTaskEntry(
         task_id="line_id_and_fit",
@@ -71,6 +126,8 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         authoritative_frontend_tab="diagnostics",
         registered_reference_entries=("backend.routers.fit",),
         notes="3319-row / 735-transition NIST full-vacuum catalog with blend & missing-A flags.",
+        operations=(identify_spectral_peaks, fit_bounded_wls, fit_synthetic_line),
+        compat_adapters=("backend.routers.fit::fit_line",),
     ),
     AuthoritativeTaskEntry(
         task_id="parameter_inversion",
@@ -83,6 +140,7 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
             "backend.transient_molecular_workbench::TransientMolecularWorkbenchService",
         ),
         notes="Unified WLS/MAP/Poisson MLE + Fisher/SVD + 6-class uncertainty + virtual design.",
+        operations=(solve_inference_problem, run_synthetic_recovery_closed_loop),
     ),
     AuthoritativeTaskEntry(
         task_id="batch_virtual_experiments",
@@ -92,6 +150,8 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         authoritative_frontend_tab="diagnostics",
         registered_reference_entries=("arspectwin.datasets.synthetic_sweep",),
         notes="Dual-axis physical x instrument sweeps with physical_group_id leakage audit.",
+        operations=(build_virtual_sweep_dataset,),
+        compat_adapters=("scripts.virtual_sweep_reference", "scripts.physics_diagnostic_reference"),
     ),
     AuthoritativeTaskEntry(
         task_id="artifact_persistence_and_replay",
@@ -101,6 +161,8 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         authoritative_frontend_tab="sceneLab",
         registered_reference_entries=("backend.runs::RunService", "backend.portal_manager"),
         notes="Receipt + manifest SHA-256 bound archives for both pure-physics and observed runs.",
+        operations=(execute_synthetic_run,),
+        compat_adapters=("backend.virtual_lab_runs::VirtualLabRunStore", "backend.runs::execute"),
     ),
 )
 

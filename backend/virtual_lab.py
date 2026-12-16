@@ -39,6 +39,11 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.authoritative_entries import (
+    observe_steady_spectrum_with_virtual_instrument,
+    observe_transient_solution_with_virtual_instrument,
+    synthesize_vacuum_plasma_spectra,
+)
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     PopulationMode,
@@ -59,7 +64,6 @@ from arspectwin.simulate.layer_contracts import (
 )
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
-from arspectwin.simulate.scene import synthesize_vacuum_plasma_spectra
 from arspectwin.simulate.scientific_spec import (
     SCIENTIFIC_PRESETS,
     BoltzmannNeutralGasPopulationSpec,
@@ -75,11 +79,7 @@ from arspectwin.simulate.scientific_spec import (
     SpectralRepresentationSpec,
     TransferModelSpec,
 )
-from arspectwin.simulate.virtual_observation import (
-    VirtualObservationResult,
-    observe_steady_spectrum_with_virtual_instrument,
-    observe_transient_solution_with_virtual_instrument,
-)
+from arspectwin.simulate.virtual_observation import VirtualObservationResult
 from arspectwin.spectra.contract_v2 import (
     SpectralGridDeclaration,
     SpectrumV2,

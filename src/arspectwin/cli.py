@@ -239,11 +239,7 @@ from arspectwin.review import (
     load_physical_input_review_packet,
     validate_physical_input_review_decision,
 )
-from arspectwin.run import (
-    execute_synthetic_run,
-    validate_run_artifact,
-    validate_run_spec,
-)
+from arspectwin.run import validate_run_artifact, validate_run_spec
 from arspectwin.simulate import (
     build_m1_band_ablation,
     build_m1_band_exposure_comparison,
@@ -292,6 +288,7 @@ from arspectwin.simulate import (
     write_m2_rate_group_ranking,
     write_m2_rate_sensitivity_audit,
 )
+from arspectwin.simulate.authoritative_entries import execute_synthetic_run, fit_synthetic_line
 from arspectwin.simulate.m1_demo_portal import run_demo_portal, validate_demo_portal
 from arspectwin.simulate.m1_detector_pipeline import (
     execute_m1_detector_pipeline,
@@ -364,6 +361,7 @@ from arspectwin.simulate.m1_width_batch_diagnostics import (
     write_m1_width_batch_diagnostics,
 )
 from arspectwin.simulate.m1_workbench import serve_m1_workbench
+from arspectwin.simulate.synthetic_line_fit import LineFitRequest
 
 app = typer.Typer(help="Traceable low-temperature argon OES research workflows.")
 data_app = typer.Typer(help="Validate and inspect versioned data snapshots.")
@@ -399,6 +397,16 @@ def run_validate(spec: Path) -> None:
     typer.echo(json.dumps(result, ensure_ascii=False, sort_keys=True))
     if result["status"] != "valid":
         raise typer.Exit(code=1)
+
+
+@simulate_app.command("fit-synthetic-line")
+def fit_synthetic_line_command(request: Path) -> None:
+    """Run the shared synthetic line fit with a JSON request."""
+    try:
+        result = fit_synthetic_line(LineFitRequest.model_validate_json(request.read_bytes()))
+    except (OSError, ValueError, RuntimeError) as error:
+        _run_error(error)
+    typer.echo(result.model_dump_json())
 
 
 @run_app.command("synthetic")

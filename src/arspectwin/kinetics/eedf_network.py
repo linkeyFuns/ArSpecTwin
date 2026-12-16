@@ -8,7 +8,9 @@ channels; no Maxwellian detailed-balance fallback or missing-pair zero-filling i
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from bisect import bisect_right
+from dataclasses import dataclass, replace
+from typing import TypeVar
 
 import numpy as np
 
@@ -43,6 +45,83 @@ from arspectwin.schemas import AtomicSnapshot
 _COLUMN_CONSERVATION_TOL = 1e-14
 _NORMALIZATION_TOL = 1e-10
 _RESIDUAL_TOL = 1e-10
+_ExcitedChannel = TypeVar("_ExcitedChannel", bound=MappedStepwiseCrossSection | Mapped4sMixing)
+
+
+class EEDFSourceChannelError(ValueError):
+    """A bound excited-state cross-section table cannot support the declared interpolation."""
+
+
+def zero_onset_eedf_channel(channel: _ExcitedChannel) -> _ExcitedChannel:
+    """Prepare the declared NGFSRDW zero-onset interpolation for EEDF integration."""
+    table = channel.process
+    threshold = table.threshold_eV
+    if (
+        threshold is None
+        or isinstance(threshold, (bool, np.bool_))
+        or not math.isfinite(threshold)
+        or threshold <= 0.0
+        or not channel.threshold_interval_supported
+    ):
+        raise EEDFSourceChannelError(
+            "NGFSRDW source lacks its declared positive threshold interval"
+        )
+    energy = np.asarray(table.energy_eV, dtype=np.float64)
+    sigma = np.asarray(table.cross_section_m2, dtype=np.float64)
+    if (
+        energy.ndim != 1
+        or energy.size < 2
+        or sigma.shape != energy.shape
+        or not np.all(np.isfinite(energy))
+        or not np.all(np.isfinite(sigma))
+        or np.any(np.diff(energy) <= 0.0)
+        or np.any(sigma < 0.0)
+    ):
+        raise EEDFSourceChannelError(
+            "NGFSRDW cross section must have finite strictly increasing energy_eV"
+        )
+    first_above = bisect_right(table.energy_eV, threshold)
+    return replace(
+        channel,
+        process=replace(
+            table,
+            energy_eV=(threshold, *table.energy_eV[first_above:]),
+            cross_section_m2=(0.0, *table.cross_section_m2[first_above:]),
+        ),
+    )
+
+
+def solve_tabulated_eedf_cr(
+    distribution: EnergyProbabilityDensity,
+    atomic: AtomicSnapshot,
+    resonance: AtomicSnapshot,
+    ground: tuple[MappedGroundExcitation, ...],
+    stepwise: tuple[MappedStepwiseCrossSection, ...],
+    mixing: tuple[Mapped4sMixing, ...],
+    *,
+    energy_gap_convention: EnergyGapConvention,
+    electron_density_m3: float,
+    neutral_argon_density_m3: float,
+    escape_factors: dict[str, float],
+    max_uncovered_probability: float = 1e-6,
+    source_sha256_by_family: dict[ProcessFamily, str] | None = None,
+) -> EEDFCRSolution:
+    """Construct and solve the fixed 15-state network for an explicit energy PDF."""
+    pairs = build_eedf_collision_pairs(
+        distribution, atomic, ground,
+        tuple(zero_onset_eedf_channel(ch) for ch in stepwise),
+        tuple(zero_onset_eedf_channel(ch) for ch in mixing),
+        energy_gap_convention=energy_gap_convention,
+        max_uncovered_probability=max_uncovered_probability,
+        source_sha256_by_family=source_sha256_by_family,
+    )
+    network = assemble_eedf_cr_network(
+        atomic, resonance, pairs,
+        electron_density_m3=electron_density_m3,
+        escape_factors=escape_factors,
+        energy_gap_convention=energy_gap_convention,
+    )
+    return solve_eedf_cr_network(network, neutral_argon_density_m3=neutral_argon_density_m3)
 
 
 @dataclass(frozen=True)

@@ -21,6 +21,7 @@ from arspectwin.instrument.config import GeneralSpectrometerConfig
 from arspectwin.instrument.sr430 import SR430Configuration, SR430SyntheticCalibration
 from arspectwin.run import RunSpec, _digest, _inventory, _write_json
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.authoritative_entries import execute_scene
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     BroadbandSourceResult,
@@ -30,7 +31,6 @@ from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_sour
 from arspectwin.simulate.scene import (
     ObservedSceneResult,
     SceneSpec,
-    execute_scene,
     vacuum_plasma_sources,
 )
 from arspectwin.simulate.scene_observation import (

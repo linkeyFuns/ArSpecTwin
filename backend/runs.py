@@ -17,11 +17,8 @@ import numpy as np
 
 from arspectwin.atomic.io import file_sha256
 from arspectwin.portable import backup_run, restore_run
-from arspectwin.run import (
-    RunBlockedError,
-    execute_synthetic_run,
-    validate_run_artifact,
-)
+from arspectwin.run import RunBlockedError, validate_run_artifact
+from arspectwin.simulate.authoritative_entries import execute_synthetic_run
 from backend.schemas import (
     RunArtifactResult,
     RunBackupResult,
