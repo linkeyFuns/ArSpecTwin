@@ -28,6 +28,7 @@ from arspectwin.simulate.scene import (
     execute_scene,
     observe_scene,
     synthesize_scene,
+    synthesize_vacuum_plasma_spectra,
     vacuum_plasma_sources,
 )
 from arspectwin.simulate.scene_observation import (
@@ -80,6 +81,25 @@ def _spec(source: VacuumPlasmaSourceInput, *, scan: bool = False) -> SceneSpec:
         observation="sr430_scan_expected_counts" if scan else "array_expected_counts",
         evidence="simulation_assumption_only",
     )
+
+
+def test_shared_vacuum_synthesis_preserves_explicit_level_energy_contract() -> None:
+    inputs = source_input()
+    native, intrinsic, emergent = synthesize_vacuum_plasma_spectra(inputs)
+    historical = synthesize_scene(_spec(inputs), inputs)
+    assert intrinsic.grid.photon_energy_convention.value == "level_energy_difference"
+    assert historical.intrinsic.grid.photon_energy_convention.value == "level_energy_difference"
+    np.testing.assert_array_equal(intrinsic.wavelength_m, historical.intrinsic.wavelength_m)
+    np.testing.assert_array_equal(
+        intrinsic.spectral_density, native.radiance.thin_density_W_m2_sr_m,
+    )
+    np.testing.assert_array_equal(emergent.spectral_density, historical.emergent.spectral_density)
+
+    unsupported = source_input(photon_energy_convention="hc_over_tabulated_wavelength")
+    with pytest.raises(ValueError, match="requires the level-energy convention"):
+        synthesize_vacuum_plasma_spectra(unsupported)
+    with pytest.raises(ValueError, match="requires the level-energy convention"):
+        synthesize_scene(_spec(unsupported), unsupported)
 
 
 def _array() -> ArraySceneAcquisition:

@@ -24,15 +24,10 @@ from arspectwin.kinetics.eedf_network import (
     solve_eedf_cr_network,
 )
 from arspectwin.kinetics.eedf_reverse import EnergyGapConvention, ProcessFamily
-from arspectwin.kinetics.electron_average import (
-    EnergyProbabilityDensity,
-    average_excitation_rate,
-    maxwellian_reference,
-)
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
 from arspectwin.kinetics.maxwellian_network import (
     GroundExcitationCoefficient,
     MaxwellianReferenceNetwork,
-    maxwellian_deexcitation_coefficient,
 )
 from arspectwin.kinetics.mixing_4s import Mapped4sMixing, MixingCoefficient
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection, OnsetPolicy
@@ -46,6 +41,7 @@ from arspectwin.kinetics.temperature_rate_bundle import (
     PairedRate,
     TemperatureRateSelection,
     average_excited_rate,
+    average_maxwellian_ground_rates,
 )
 from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
 from arspectwin.simulate.broadband_forward import build_broadband_source_grid
@@ -240,48 +236,6 @@ def calculate_m2_population_spectrum(
     return spectrum, detector
 
 
-def _ground_rates_at_temperature(
-    mapped: tuple[MappedGroundExcitation, ...],
-    atomic: AtomicSnapshot,
-    temperature_eV: float,
-) -> tuple[PairedRate, ...]:
-    """Compute exact Maxwellian ground excitation/deexcitation pairs from LXCat Puech tables."""
-
-    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
-    distribution = maxwellian_reference(temperature_eV, max_energy_eV=max_energy_eV, points=4001)
-    levels = {level.level_id: level for level in atomic.levels}
-    rates: list[PairedRate] = []
-    for process in mapped:
-        level = levels[process.atomic_level_id]
-        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
-        forward = averaged.rate_coefficient_m3_s
-        reverse = maxwellian_deexcitation_coefficient(
-            forward,
-            gap_eV=level.energy_eV,
-            temperature_eV=temperature_eV,
-            lower_degeneracy=1,
-            upper_degeneracy=level.degeneracy,
-        )
-        rates.append(
-            PairedRate(
-                family="ground",
-                process_id=process.process_id,
-                lower_level_id="ar-i-ground",
-                upper_level_id=level.level_id,
-                electron_temperature_eV=temperature_eV,
-                onset_policy="shared_ground",
-                atomic_gap_eV=level.energy_eV,
-                nominal_threshold_eV=process.threshold_eV,
-                lower_degeneracy=1,
-                upper_degeneracy=level.degeneracy,
-                excitation_m3_s=forward,
-                deexcitation_m3_s=reverse,
-                origin="direct_average",
-            )
-        )
-    return tuple(rates)
-
-
 def _is_finite_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
@@ -424,7 +378,7 @@ def _solve_maxwellian_cr(
     PopulationState,
 ]:
     te = electron_temperature_eV
-    ground_rows = _ground_rates_at_temperature(ground_mapped, atomic, te)
+    ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
     stepwise_rows: list[PairedRate] = []
     for stepwise_item in stepwise_mapped:
         rate_row, _ = average_excited_rate(

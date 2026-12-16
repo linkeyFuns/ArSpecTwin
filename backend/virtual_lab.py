@@ -43,7 +43,6 @@ from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     PopulationMode,
     VacuumPlasmaSourceInput,
-    calculate_vacuum_plasma_source,
 )
 from arspectwin.simulate.capability_registry import (
     CAPABILITY_REGISTRY,
@@ -60,6 +59,7 @@ from arspectwin.simulate.layer_contracts import (
 )
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
+from arspectwin.simulate.scene import synthesize_vacuum_plasma_spectra
 from arspectwin.simulate.scientific_spec import (
     SCIENTIFIC_PRESETS,
     BoltzmannNeutralGasPopulationSpec,
@@ -1199,34 +1199,10 @@ class VirtualLabService:
                 source_bounds_m=(src_lo_nm * _NM, src_hi_nm * _NM),
                 sampling_fwhm_m=sampling_nm * _NM,
             )
-            src_res = calculate_vacuum_plasma_source(src_in)
+            src_res, intr, emer = synthesize_vacuum_plasma_spectra(src_in)
         except ValueError as err:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
-        pec = PhotonEnergyConvention(spec.radiation_structure.photon_energy_convention)
-        grid_decl = SpectralGridDeclaration(
-            wavelength_medium=WavelengthMedium.VACUUM,
-            photon_energy_convention=pec,
-            spectral_density_unit=SpectralDensityUnit.PER_METRE,
-        )
-        intr = spectrum_v2(
-            _RawV2(
-                wavelength_m=src_res.source_wavelength_m,
-                spectral_density_W_m2_sr_m=src_res.radiance.thin_density_W_m2_sr_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=pec,
-            ),
-            grid=grid_decl,
-        )
-        emer = spectrum_v2(
-            _RawV2(
-                wavelength_m=src_res.source_wavelength_m,
-                spectral_density_W_m2_sr_m=src_res.radiance.emergent_density_W_m2_sr_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=pec,
-            ),
-            grid=grid_decl,
-        )
         spec_sha = _sha256_spectrum(emer)
         counts = {"Ar I": src_res.lines.neutral_count}
         if include_ar_ii:

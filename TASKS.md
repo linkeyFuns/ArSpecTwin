@@ -7,7 +7,7 @@
 | 阶段 | 状态 | 证据或验收 |
 |---|---|---|
 | V09-00 全仓审计 | DONE | [全仓审计](docs/V09_ARCHITECTURE_AUDIT.zh.md)、[前端审计](docs/V09_FRONTEND_AUDIT.zh.md)、[重复实现](docs/V09_DUPLICATE_IMPLEMENTATIONS.zh.md) |
-| V09-01 后端入口 | TODO | 逐条迁移到可执行的科研用例，保持旧入口等价 |
+| V09-01 后端入口 | IN_PROGRESS | 逐条迁移到可执行的科研用例，保持旧入口等价 |
 | V09-02 数据契约 | TODO | 由 OpenAPI 生成 TypeScript 契约，分域隔离历史类型 |
 | V09-03 前端信息架构 | TODO | 五个科研工作区和历史归档 |
 | V09-04 组件重构 | TODO | 分离表单、请求、图表及运行管理 |

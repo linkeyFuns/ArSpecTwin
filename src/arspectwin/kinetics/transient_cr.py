@@ -37,11 +37,7 @@ from pydantic import ConfigDict, Field, model_validator
 from scipy.integrate import solve_ivp
 
 from arspectwin.atomic.lxcat import MappedGroundExcitation
-from arspectwin.kinetics.electron_average import average_excitation_rate, maxwellian_reference
-from arspectwin.kinetics.maxwellian_network import (
-    GroundExcitationCoefficient,
-    maxwellian_deexcitation_coefficient,
-)
+from arspectwin.kinetics.maxwellian_network import GroundExcitationCoefficient
 from arspectwin.kinetics.mixing_4s import Mapped4sMixing, MixingCoefficient
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection, OnsetPolicy
 from arspectwin.kinetics.stepwise_4s4p import (
@@ -56,9 +52,9 @@ from arspectwin.kinetics.system import (
 )
 from arspectwin.kinetics.temperature_node import assemble_temperature_node
 from arspectwin.kinetics.temperature_rate_bundle import (
-    PairedRate,
     TemperatureRateSelection,
     average_excited_rate,
+    average_maxwellian_ground_rates,
 )
 from arspectwin.schemas import AtomicSnapshot, StrictModel
 
@@ -312,46 +308,6 @@ class TabulatedMaxwellianRateProvider:
         return np.asarray(self.radiative_matrix_s + electron_density_m3 * k_mat, dtype=np.float64)
 
 
-def _ground_rates_for_temperature(
-    mapped: tuple[MappedGroundExcitation, ...],
-    atomic: AtomicSnapshot,
-    temperature_eV: float,
-) -> tuple[PairedRate, ...]:
-    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
-    distribution = maxwellian_reference(temperature_eV, max_energy_eV=max_energy_eV, points=4001)
-    levels = {level.level_id: level for level in atomic.levels}
-    rates: list[PairedRate] = []
-    for process in mapped:
-        level = levels[process.atomic_level_id]
-        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
-        forward = averaged.rate_coefficient_m3_s
-        reverse = maxwellian_deexcitation_coefficient(
-            forward,
-            gap_eV=level.energy_eV,
-            temperature_eV=temperature_eV,
-            lower_degeneracy=1,
-            upper_degeneracy=level.degeneracy,
-        )
-        rates.append(
-            PairedRate(
-                family="ground",
-                process_id=process.process_id,
-                lower_level_id="ar-i-ground",
-                upper_level_id=level.level_id,
-                electron_temperature_eV=temperature_eV,
-                onset_policy="shared_ground",
-                atomic_gap_eV=level.energy_eV,
-                nominal_threshold_eV=process.threshold_eV,
-                lower_degeneracy=1,
-                upper_degeneracy=level.degeneracy,
-                excitation_m3_s=forward,
-                deexcitation_m3_s=reverse,
-                origin="direct_average",
-            )
-        )
-    return tuple(rates)
-
-
 def build_maxwellian_transient_provider(
     *,
     atomic: AtomicSnapshot,
@@ -381,7 +337,7 @@ def build_maxwellian_transient_provider(
     coeff_mats: list[FloatArray] = []
 
     for te in temps.tolist():
-        ground_rows = _ground_rates_for_temperature(ground_mapped, atomic, te)
+        ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
         stepwise_rows = [
             average_excited_rate(item, atomic, te, onset_policy=onset_policy)[0]
             for item in stepwise_mapped
