@@ -36,18 +36,18 @@ git rev-parse HEAD:src/arspectwin/spectra/contract_v2.py
 | 批量虚拟实验 | `run_two_axis_virtual_sweep` 与[数据集归档](../src/arspectwin/datasets/virtual_sweep_dataset.py) | [CLI 参考驱动](../scripts/virtual_sweep_reference.py) 负责物理组、来源收集和共享观测回调，此路径仍从 Backend 取 M2 装配。 | 分离来源解析与执行接口，保证重放和泄漏审计继续成立。 |
 | 归档与重放 | [RunSpec 与凭据](../src/arspectwin/run.py)、[虚拟运行归档](../backend/virtual_lab_runs.py) | `/api/run`、旧场景、诊断和虚拟实验室分别保有自己的运行根和入口。虚拟实验室已有独立重放。 | 统一发现和读取，按已登记版本适配。保留 ID、检查逻辑与来源身份。 |
 
-[R4 权威登记](../src/arspectwin/simulate/authoritative_entries.py) 当前含七个文字条目。它没有验证实际调用覆盖。五组历史正演和 R8 测试覆盖已冻结路径及部分入口对照。不能以登记或导入边通过替代调用契约验证。
+R4 基线登记含七个文字条目。V0.9 为每类任务绑定实际可调用算子，以同输入核对 REST、CLI 及批处理，并将归档结果与各自运行身份关联。 [可执行登记](../src/arspectwin/simulate/authoritative_entries.py) [跨入口验收](V09_WORKBENCH.zh.md)
 
 ## 技术债务登记
 
 | 编号 | 已查实缺口 | 责任阶段 | 状态 |
 |---|---|---|---|
-| V09-D01 | 共享 Maxwellian 基态速率的逐语句重复 | V09-01 | TODO |
-| V09-D02 | Ar 源谱重复包装、M2 绑定反向依赖 Backend、R4 登记不可执行 | V09-01 | TODO |
-| V09-D03 | OpenAPI 已有权威类型，工作区仍手写同构接口和默认值 | V09-02 | TODO |
-| V09-D04 | 活跃导航、研究归档及兼容工具共用主入口结构 | V09-03 | TODO |
-| V09-D05 | 混合页面、科学请求和绘图状态耦合。数据与重放入口分散。 | V09-04 | TODO |
-| V09-D06 | 历史源码与科研产物绑定，不能由同名文件推断可删除 | V09-05 | TODO |
-| V09-D07 | 现有守卫覆盖显式依赖。调用、类型、入口和兼容范围尚缺自动核验。 | V09-06 | TODO |
+| V09-D01 | 共享 Maxwellian 基态速率的逐语句重复 | V09-01 | 已共享基态速率并对账 |
+| V09-D02 | Ar 源谱包装、M2 参考驱动来源绑定、R4 登记不可执行 | V09-01 | 当前路径共用算子，保留绑定归档的参考驱动 |
+| V09-D03 | 工作区手写 API 类型和科学默认值 | V09-02 | 当前工作区由 OpenAPI 生成并同步校验 |
+| V09-D04 | 活跃导航、研究归档及兼容工具共用主入口结构 | V09-03 | 五项一级导航与独立归档已验证 |
+| V09-D05 | 混合页面、科学请求和绘图状态耦合，数据与重放入口分散 | V09-04 | 页面拆分与持久归档读取已验证 |
+| V09-D06 | 历史源码与科研产物绑定 | V09-05 | 登记档案、接口、命令和冻结身份的兼容边界 |
+| V09-D07 | 调用、类型、入口和兼容范围缺少自动核验 | V09-06 | 本地架构预检通过，完整 CI 验收待核验 |
 
 阶段依据见[前端审计](V09_FRONTEND_AUDIT.zh.md)、[重复实现审计](V09_DUPLICATE_IMPLEMENTATIONS.zh.md)及[开发计划](../tasks/plan.md)。真实仪器的可用性仍由现有实验门禁判定。
