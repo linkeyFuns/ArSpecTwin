@@ -3208,3 +3208,34 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。纯审计与规划阶段，零物理公式、数值算法、常数、契约或历史数据改动；`EXP-AR-v1.0.0`、`m2_eedf` `unreviewed` 与冻结 `contract_v2.py` 保持原状。
 5. **已知问题与未运行项**。本轮未运行全库 3000+ 项全量 pytest 与远端 GitHub Actions CI；尚未推送远端。关键架构 P1 问题已登记：平铺 `VirtualPhysicsRequest` 双轨、`virtual_lab.py` 反向依赖 `TransientMolecularWorkbenchService`、宽波段 A1/A2/A3 被隔离在外挂 `BroadbandArISimulator.tsx`、`useMolecularWorkbench.ts` 仍在正式工作区调用 `/api/workbench-v07/*`、18 个历史页面藏于 `ResearchArchive.tsx`、前端无行为测试框架。
 6. **接续计划**。先交付 Commit 1 审计汇报并确认 D-01（遗留门户前端边界）、D-02（11 个历史 M1/M2 只读路由收口方式）、D-03（前端行为测试运行器方案），随即进入 **V09.1-B（Commit 2）：`ScientificModelSpec` 权威化**。回滚时直接撤销 Commit 1 即可。
+
+
+## 2026-12-16 V09.1-B 至 V09.1-H 全库架构收敛、能力统一与历史退役（Commit 2–9）
+
+1. **改动**。在分支 `refactor/v091-architecture-consolidation`（基线 `main @ b2ea473`）按 Commit 2–9 分阶段落地：
+   - Commit 2（`2b1bf73`）：扩展 `src/arspectwin/simulate/scientific_spec.py`、`capability_registry.py`、`layer_contracts.py` 与 `backend/virtual_lab.py`、`backend/routers/scene_lab.py`，新增 `tests/test_v091_scientific_model_spec.py`。
+   - Commit 3（`b46bed7`）：新增 `src/arspectwin/simulate/task_registry.py`、`dispatcher.py`，派生 `authoritative_entries.py`，对齐 `backend/workbench_operations.py`、`workbench_cli.py`，新增 `tests/test_v091_task_registry_and_dispatch.py`。
+   - Commit 4（`a9b5522`）：新增 `build_maxwellian_temperature_rate_selection`、`recommended_n2_rotational_cutoff`、`m2_public_sources.py`、`transient_source.py`、`multispecies_scene.py`、`infer/molecular_recovery.py`、`backend/errors.py`，迁移 N₂ $T _ {\mathrm{rot}}$ 与单线拟合至 `diagnostics_engine.py`，升级 `virtual_sweep.py` 直接消费 `ScientificModelSpec`，新增 `tests/test_v091_scientific_regressions.py`。
+   - Commit 5–6（`39803fc`、`89c8326`）：新增 `backend/history_reader.py`、`backend/routers/history.py`、`tests/test_v091_history_archives.py`；彻底重构前端至 `frontend/src/{app,workspaces,components,api,hooks,types,utils}` 五大工作区与五层状态，新增 `frontend/tests/workbench.behavior.test.ts`。
+   - Commit 7（`cdb8a3a`）：永久删除 54 个历史前端文件、35 个旧后端路由/服务及 17 个旧 HTTP 测试（单提交净删 22,116 行）；新增 `backend/code_identity.py`，将 `backend/main.py` 收敛至 5 个权威路由；重写 `scripts/check_forward_replay.py` 脱离 `backend.*` 依赖；重构 `scripts/run_ar_discharge.py` 接入 `ScientificModelSpec`。
+   - Commit 8（`84888c2`）：新增 `backend/run_store.py`（`UnifiedRunManifest` / `v091_run_manifest/1`）与 `GET /api/run/manifests/{kind}/{run_id}`，在 `virtual_lab.py`、`diagnostics_engine.py`、`workbench_run_index.py` 建立 `parent_run_id` 血缘与独立仪器身份，新增 `tests/test_v091_run_management.py`。
+   - Commit 9：升级 `scripts/check_architecture_compliance.py` 为 15 项自动化架构守卫并输出 `docs/reports/v091-architecture-compliance.{json,md}`，更新 `.github/workflows/ci.yml`（接入前端 `npm test` 与 V09.1 合规报告上传）、`tests/test_engineering_configuration.py`、15 篇教材路径指针与状态文档。
+2. **能力**。全库建立单一权威科学模型契约（`ScientificModelSpec`）、Preset 与模型分离、单一可执行任务注册表与 7 算子显式分派器、REST/CLI 11 条用例同源执行、统一只读历史归档读取器、严格五大前端工作区与五层缓存隔离、统一运行清单与血缘追踪，以及 15 项覆盖 AST/路由/依赖/OpenAPI/前端/算法/覆盖率的 CI 架构守卫。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m ruff check .`：All checks passed!（0 错）；
+   - `.venv\Scripts\python.exe -m mypy src backend`：Success: no issues found in 483 source files；
+   - `.venv\Scripts\python.exe scripts/audit_package_imports.py --check`：`modules=483 package_edges=127`，V0.3 与 L0–L6 依赖边界通过，0 新增循环依赖；
+   - `.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：`5 cases matched exactly.`；
+   - `git rev-parse HEAD:src/arspectwin/spectra/contract_v2.py`：`7a450905fba892d1a7f920458a69256384c46160`（冻结契约未变）；
+   - 前端（`frontend/`）：`npm run lint`（oxlint 35 files）0 warning / 0 error；`npm run build`（`tsc -b && vite build`）41 modules 通过；`npm test`（Node v26.13.0 `node --test tests/*.test.ts`）`4 passed / 0 failed`；
+   - 本地数据回归套件（`test_v091_*`、`test_v09_*`、`test_v08_r*`、`test_backend_*`、`test_v06_m2_eedf_scenes`、`test_engineering_configuration`）：`153 passed, 0 failed, 0 skipped`（102.35s）；
+   - CI 等价全库带覆盖率套件（`-m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv" --cov=arspectwin --cov=backend`）：`3538 passed, 37 skipped, 359 deselected, 1 failed`（28m06s；唯一失败项为既有 Windows 回环偶发项 `tests/test_m1_recovery_platform.py::test_http_origin_capability_size_read_routes_and_owned_busy_gate` `WinError 10053`，该文件单独复跑 `11 passed in 4.37s`）；
+   - 15 项自动化架构守卫（实测覆盖率模式 `--coverage-json v091-coverage.json`）：`V0.9.1 architecture checks: 15; failed: 0`；
+   - `.venv\Scripts\python.exe docs/textbook/verify_textbook.py`：PASSED（23 篇教材 0 断链、0 缺失仓库路径）。
+4. **科学影响**。全部已验证物理公式、常数、容差、求解器数学内核（Hund (b) vs 精确 3×3 $^3\Pi$ 三重态、Maxwellian CR vs 非 Maxwellian 查表 EEDF Klein–Rosseland、稳态 vs 刚性瞬态 CR、独立叠加 Ar/N₂ vs 耦合动力学、本征源谱 vs 仪器观测）均保持严格物理等价且未错误合并；`EXP-AR-v1.0.0` 保持 `PAUSED / BLOCKED` 只读隔离、`m2_eedf` 保持 `unreviewed`、`pyproject.toml` 保持 `0.2.0`、`data/raw/` 与 `reports/` 零破坏。
+5. **已知问题与未运行项**。
+   - 远端 GitHub Actions Linux（Python 3.12 / 3.13 + Node 22）CI 尚未触发（按规约未获授权前不推送远端/不创建 PR）；
+   - 本地 `local_reports` / `local_processed_data` / `requires_prepared_venv` 359 条历史依赖本地大规模产物的用例在 CI 过滤下未运行（本地 raw 数据相关核心 153 条已全量实测通过）；
+   - `backend/virtual_lab.py` 仍保留 2 个内部兼容平铺端点（`/api/scene-lab/virtual/{synthesize,observe}`）服务既有内部测试与过渡 CLI 别名（新前端已零调用），可于下一阶段完成外部依赖确认后彻底移除；
+   - `src/arspectwin/` 内 6 组历史 M1/kinetics 模块级 SCC 循环依赖仍按基线棘轮锁死（零新增）。
+6. **接续计划**。经负责人审查固定提交并授权后推送 `refactor/v091-architecture-consolidation`、创建 PR 并核验远端 GitHub Actions 全矩阵通过；若需回滚可按 Commit 1–9 任意边界回退至 `main @ b2ea473`。

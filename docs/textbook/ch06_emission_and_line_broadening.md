@@ -5,7 +5,7 @@
 > **学习目标与学科坐标**
 > - **核心工程问题**：如何把第 4–5 章算出的激发态粒子数分布（玻尔兹曼柱密度或碰撞–辐射体密度）严格映射为连续波长坐标上的本征谱辐亮度密度 $I_\lambda(\lambda)$ ，并在低温直流磁控溅射（DCMS）与高功率脉冲磁控溅射（HiPIMS）工况下定量拆解五大物理线型展宽机制。
 > - **学科交叉**：等离子体物理（重粒子速度分布、中性碰撞与电子微场扰动）× 原子与发射光谱学（爱因斯坦系数、分支比、五大展宽物理模型）× 科学计算（复误差函数 `wofz` 稳定求值与退化分支防御）。
-> - **源码主线**：`src/arspectwin/spectra/lines.py`、`src/arspectwin/spectra/atomic.py`、`src/arspectwin/spectra/cr.py`、`src/arspectwin/spectra/broadening.py`、`src/arspectwin/spectra/photon_energy.py`、`backend/broadband_ar_i.py`。
+> - **源码主线**：`src/arspectwin/spectra/lines.py`、`src/arspectwin/spectra/atomic.py`、`src/arspectwin/spectra/cr.py`、`src/arspectwin/spectra/broadening.py`、`src/arspectwin/spectra/photon_energy.py`、`src/arspectwin/simulate/broadband_forward.py`。
 
 前两章我们沿着“电子碰撞与辐射跃迁动力学”主线，完成了从电子能量分布函数（EEDF）到激发态布居数 $n_u$ （或柱密度 $N_u$ ）的求解。然而，光谱仪并不会直接“读出”等离子体中各能级的粒子数密度——它接收的是沿着有限视线（Line of Sight, LOS）射出、并按波长展开的电磁辐射能量流。
 
@@ -67,7 +67,7 @@ $$
    该函数强制校验 `density >= 0`、`a_value > 0`、`wavelength > 0` 且全有限，输入非柱密度会在后续量纲审计中直接暴露。
 2. **M1 有效玻尔兹曼入口 `src/arspectwin/spectra/atomic.py::atomic_m1_line_radiance` 与 `atomic_m1_spectrum`**：
    M1 模型以选定跃迁集合所涉及的**去重上能级集合** $\{u\}$ 为归一化域，调用 `boltzmann_population(upper_energy, upper_degeneracy, excitation_temperature_eV)` 计算相对布居 $p_u = g_u e^{-E_u / T_{\mathrm{exc}}} / \sum_{u'} g_{u'} e^{-E_{u'}/T_{\mathrm{exc}}}$ （采用减去最大对数项 `log_population -= np.max(log_population)` 的 log-sum-exp 技巧防止浮点下溢/上溢），再乘以标量总上能级柱密度 `total_upper_column_density_m2` 得到各上能级柱密度 $N_u = p_u N_{\mathrm{upper,tot}}$ 。关键细节在于：若多个跃迁共享同一上能级 $u$ （如 Ar I $2p_2$ 能级同时向下发射 696.5 nm、727.3 nm、826.5 nm），`upper_level_ids` 先通过集合去重再按 `(energy_eV, level_id)` 排序，**避免同一上能级在归一化中被重复计数**。
-   在宽波段层 `backend/broadband_ar_i.py` 的 `boltzmann_neutral_gas` 模式下，上层服务进一步以基态和选定能级构造截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ ，把中性氩体密度 $n_{\mathrm{Ar}}$ 与光程 $L$ 映射为 $N_{\mathrm{upper,tot}} = n_{\mathrm{Ar}} L \sum_u g_u e^{-E_u/T_{\mathrm{exc}}} / Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ 后委托 `atomic_m1_spectrum`，并明确标记 `simulation_assumption_only`。
+   在宽波段层 `src/arspectwin/simulate/broadband_forward.py` 的 `boltzmann_neutral_gas` 模式下，上层服务进一步以基态和选定能级构造截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ ，把中性氩体密度 $n_{\mathrm{Ar}}$ 与光程 $L$ 映射为 $N_{\mathrm{upper,tot}} = n_{\mathrm{Ar}} L \sum_u g_u e^{-E_u/T_{\mathrm{exc}}} / Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$ 后委托 `atomic_m1_spectrum`，并明确标记 `simulation_assumption_only`。
 3. **M2 约化碰撞–辐射入口 `src/arspectwin/spectra/cr.py::atomic_cr_spectrum`**：
    CR 求解器输出的是各能级的**体密度**字典 `population_by_level_m3`（单位 $\mathrm{m}^{-3}$ ），因此该接口同时强制要求正有限光程参数 `line_of_sight_m`（单位 $\mathrm{m}$ ），在内部显式完成 $N_u = n_u \cdot L$ （`line_population_m3 * line_of_sight_m`）的乘法转换后再调用 `line_radiance` 或能级差公式。
 
@@ -241,7 +241,7 @@ $$
 | Ar II | $1.5\times 10^{-11}$ （ $15\,\mathrm{pm}$ ） | $2.58$ | $-0.25$ | $n_e = 10^{22}\,\mathrm{m}^{-3},\; T_e = 1.0\,\mathrm{eV}$ （4p 典型量级） |
 
 > **科学边界硬声明（`semi_empirical_scaling` 与 `simulation_assumption_only`）**：
-> 为什么 `PhysicalBroadeningBreakdown` 强制携带 `stark_model_tag: str = "semi_empirical_scaling"`，且 `docs/PHYSICS_MODELS.md` 与 `backend/broadband_ar_i.py` 反复强调**该模型绝不可替代逐线实验斯塔克表（如 Griem 1974 / Konjević et al. 2002 逐线表）用于从实测线宽反演 $n_e$**？原因有四：
+> 为什么 `PhysicalBroadeningBreakdown` 强制携带 `stark_model_tag: str = "semi_empirical_scaling"`，且 `docs/PHYSICS_MODELS.md` 与 `src/arspectwin/simulate/broadband_forward.py` 反复强调**该模型绝不可替代逐线实验斯塔克表（如 Griem 1974 / Konjević et al. 2002 逐线表）用于从实测线宽反演 $n_e$**？原因有四：
 > 1. 真实二次斯塔克参数敏感依赖具体能级 $u$ 到最近相反宇称扰动能级 $u'$ 的精确能量间隔 $\Delta E_{u u'}$ ；同为 $4p$ 组态的不同 Ar I 谱线，其真实 $w$ 值可相差 $2\text{–}3$ 倍；
 > 2. 截断区间 $\mathrm{clip}(\cdot, 0.1, 100)$ 是防止极高里德伯线发散的工程护栏，并非精确高 $n^\ast$ 量子计算；
 > 3. 本标度仅给对称电子碰撞 HWHM，未包含准静态离子微场引起的非对称因子 $A$ （通常使 Ar I 线翼略微不对称）与斯塔克频移 $d$ ；
@@ -335,13 +335,13 @@ return np.asarray(result, dtype=np.float64)
 这段不到 25 行的函数体现了三条经典的科学计算工程原则：
 1. **调用工业级复误差函数 `scipy.special.wofz`**：底层链接 Steven G. Johnson 的 MIT Faddeeva 算法（分区采用 Poppe–Wijers、连分式与泰勒展开），在全复平面相对精度达 $\sim 10^{-13}\text{–}10^{-15}$ ，无须手工拼凑粗略的伪 Voigt 近似来替代物理本征线型（伪 Voigt 仅用于第 9 章经验仪器线型 ILSF）。
 2. **显式退化分支消除除零**：当 `gaussian_sigma_m == 0.0` 时， $z$ 的分母为零，必须切入精确纯洛伦兹分支；当 `lorentz_hwhm_m == 0.0` 时，切入纯高斯分支避免无谓复数运算与微小虚部舍入噪声。
-3. **双零狄拉克 $\delta$ 显式拒绝**：当 `gaussian_sigma_m == 0.0 and lorentz_hwhm_m == 0.0` 时，线型退化为广义函数 $\delta(\lambda - \lambda_0)$ ，在任何有限离散波长网格上都不存在可采样的逐点密度值；代码坚决抛出 `ValueError`（同步在 `backend/broadband_ar_i.py` 的 `BroadbandArIRunRequest._validate_parameters` 前端校验），绝不静默返回零数组或给某一个最近网格点硬塞脉冲。
+3. **双零狄拉克 $\delta$ 显式拒绝**：当 `gaussian_sigma_m == 0.0 and lorentz_hwhm_m == 0.0` 时，线型退化为广义函数 $\delta(\lambda - \lambda_0)$ ，在任何有限离散波长网格上都不存在可采样的逐点密度值；代码坚决抛出 `ValueError`（同步在 `src/arspectwin/simulate/broadband_forward.py` 的 `BroadbandArIRunRequest._validate_parameters` 前端校验），绝不静默返回零数组或给某一个最近网格点硬塞脉冲。
 
 ---
 
 ## 6.3 磁控溅射工况量级对比：DCMS vs. HiPIMS 峰值
 
-物理公式的生命力在于代入真实工程参数后能否一眼看穿主导机制。ArSpecTwin 的 `backend/broadband_ar_i.py::default_discharge_presets` 内置了两组典型磁控溅射参数预设：
+物理公式的生命力在于代入真实工程参数后能否一眼看穿主导机制。ArSpecTwin 的 `src/arspectwin/simulate/broadband_forward.py::default_discharge_presets` 内置了两组典型磁控溅射参数预设：
 - **直流磁控溅射（DCMS，`dcms_typical`）**：低气压 $p \approx 0.55\,\mathrm{Pa}$ 、 $n_{\mathrm{Ar}} = 1.0\times 10^{20}\,\mathrm{m}^{-3}$ 、 $T_g = 400\,\mathrm{K}$ 、 $n_e = 5.0\times 10^{16}\,\mathrm{m}^{-3}$ 、 $T_e = 2.5\,\mathrm{eV}$ ；
 - **高功率脉冲磁控溅射峰值（HiPIMS，`hipims_peak`）**：强脉冲引起的气体加热与稀疏化（Gas Rarefaction）使 $T_g = 700\,\mathrm{K}$ 、 $n_{\mathrm{Ar}} = 5.0\times 10^{19}\,\mathrm{m}^{-3}$ ，而靶前高密度等离子体环内电子密度暴涨 300 倍至 $n_e = 1.5\times 10^{19}\,\mathrm{m}^{-3}$ 、 $T_e = 3.5\,\mathrm{eV}$ 。
 

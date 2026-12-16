@@ -361,7 +361,7 @@ $$
 
 ### 11.5.2 案例剖析：固定线宽 vs. 自由线宽消融实验
 
-在全栈工作台的模拟反演服务 `backend/m1_recovery_sim.py` 中，封装了一个极具教学价值的对照开关：`fix_intrinsic_width: bool`（默认 `False`）。它直接对应 `src/arspectwin/infer/m1_counts.py::make_m1_log_expected_count_forward` 中的分支设计：
+在全栈工作台的模拟反演服务 `backend/diagnostics_engine.py` 中，封装了一个极具教学价值的对照开关：`fix_intrinsic_width: bool`（默认 `False`）。它直接对应 `src/arspectwin/infer/m1_counts.py::make_m1_log_expected_count_forward` 中的分支设计：
 
 - **对照臂 A（固定线宽，`fix_intrinsic_width=True`）**：仅反演 2 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}})$ ，本征高斯线宽 $\sigma_{\mathrm{int}}$ 锁定在已知真值（例如默认配置中的 $20\,\mathrm{pm} = 2\times 10^{-11}\,\mathrm{m}$ ）；
 - **对照臂 B（自由线宽，`fix_intrinsic_width=False`）**：联合反演 3 个对数参数 $(\ln T_{\mathrm{exc}}, \ln N_{\mathrm{tot}}, \ln \sigma_{\mathrm{int}})$ ，让优化器从含噪计数谱中同时提取温度、柱密度与本征线宽。
@@ -381,11 +381,11 @@ $$
 - **公式来源**：双高斯卷积方差可加性的一阶对数微分推导；
 - **SI 单位**： $\sigma_{\mathrm{tot}}, \sigma_{\mathrm{int}}, \sigma_{\mathrm{ILSF}}$ 均为 $\mathrm{m}$ （常用皮米 $\mathrm{pm} = 10^{-12}\,\mathrm{m}$ 表达），对数灵敏度无量纲；
 - **定量震撼**：代入 $\sigma_{\mathrm{int}} = 20\,\mathrm{pm}$ 与 $\mathrm{FWHM} _ {\mathrm{ILSF}} = 0.2\,\mathrm{nm}$ （对应 $\sigma_{\mathrm{ILSF}} = \mathrm{FWHM}/(2\sqrt{2\ln 2}) \approx 84.9\,\mathrm{pm}$ ），上式分母高达 $1 + (84.9/20)^2 \approx 19.0$ ！也就是说，本征线宽 $\sigma_{\mathrm{int}}$ 剧烈变化 **$50\%$**，在探测器像元上引发的总谱线宽度变化还不到 **$2.6\%$**！如果再叠加有限像素采样与光子散粒噪声，自由线宽分支呈现三大典型现象：
-  1. **线宽恢复误差大幅放大或触碰箱式边界**： $\ln \sigma_{\mathrm{int}}$ 的相对误差与 Fisher 对数标准差 `fisher_log_std` 远高于 $\ln T_{\mathrm{exc}}$ 和 $\ln N_{\mathrm{tot}}$ ，在低信噪比或粗分辨率下极易触发 `hit_bound = True`（`backend/m1_recovery_sim.py` 第 363–367 行按距边界不超过区间跨度 $10^{-4}$ 判定）；
+  1. **线宽恢复误差大幅放大或触碰箱式边界**： $\ln \sigma_{\mathrm{int}}$ 的相对误差与 Fisher 对数标准差 `fisher_log_std` 远高于 $\ln T_{\mathrm{exc}}$ 和 $\ln N_{\mathrm{tot}}$ ，在低信噪比或粗分辨率下极易触发 `hit_bound = True`（`backend/diagnostics_engine.py` 第 363–367 行按距边界不超过区间跨度 $10^{-4}$ 判定）；
   2. **优化求值次数上升**：原本光滑迅速收敛的二维碗状地形，在引入弱约束的第三维 $\ln \sigma_{\mathrm{int}}$ 后变为狭长浅谷，需要更多次前向求值（`evaluations`）；
   3. **对温度与柱密度的间接泄漏**：当 $\sigma_{\mathrm{int}}$ 在噪声驱使下偏离真值时，线芯峰值高度与线翼面积的微小再分配会略微牵动 $\ln N_{\mathrm{tot}}$ 乃至 $\ln T_{\mathrm{exc}}$ 的估计，并在多参数相关矩阵中显现非零非对角项。
 
-在 `backend/m1_recovery_sim.py` 的返回结构 `M1RecoverySimResponse` 中，除了输出所有逐参数误差表与局部 Fisher 摘要外，还强制携带三个不可关闭的科研声明字段：
+在 `backend/diagnostics_engine.py` 的返回结构 `M1RecoverySimResponse` 中，除了输出所有逐参数误差表与局部 Fisher 摘要外，还强制携带三个不可关闭的科研声明字段：
 - `simulation_assumption_only = True`
 - `experimental_validation = False`
 - `scientific_scope_note = "Synthetic noisy detector benchmark using configured instrument assumptions; T_exc is effective excitation temperature (not T_e); not experimental validation."`

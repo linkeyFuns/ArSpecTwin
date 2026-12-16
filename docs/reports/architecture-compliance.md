@@ -1,20 +1,32 @@
-# V0.9 架构一致性报告
+# ArSpecTwin V0.9.1 自动化架构合规报告
 
-审计基线 `ffd51ccb0e6c32f2e53a627cd7bed6eb4241e89c`。
+基线提交：`b2ea473`；守卫总数：15 项。
 
-| 检查 | 结果 |
-|---|---|
-| 科学模型契约 | passed |
-| 物理量权威定义 | passed |
-| 重复计算候选 | passed |
-| 权威调用入口 | passed |
-| OpenAPI 与 TypeScript | passed |
-| 前端历史入口边界 | passed |
-| 依赖方向 | passed |
-| 循环依赖 | passed |
-| 兼容实现登记 | passed |
-| 任务测试覆盖 | passed |
+| 编号与检查项 | 状态 | 关键摘要 |
+|---|---|---|
+| `01_scientific_model_spec_uniqueness` | passed | ok |
+| `02_physical_quantity_uniqueness` | passed | quantity_count=16 |
+| `03_model_vs_preset_separation` | passed | template_count=10 |
+| `04_capability_registry_completeness` | passed | presets=8 |
+| `05_authoritative_task_execution_binding` | passed | ok |
+| `06_rest_cli_use_case_unity` | passed | ok |
+| `07_python_dependency_direction` | passed | inventory=modules=483 package_edges=127 |
+| `08_circular_dependency_ratchet` | passed | ok |
+| `09_frontend_legacy_entry_boundary` | passed | ok |
+| `10_frontend_no_duplicate_science_or_conversions` | passed | ok |
+| `11_openapi_typescript_consistency` | passed | operations=34 |
+| `12_retired_api_enforcement` | passed | active_route_count=36 |
+| `13_duplicate_scientific_algorithm_guard` | passed | historical_registered_candidate_groups=19 |
+| `14_run_artifact_contract_consistency` | passed | frozen_spectrum_v2=7a450905fba892d1a7f920458a69256384c46160, version=0.2.0 |
+| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=measured, coverage_source=v091-coverage.json |
 
-测试覆盖统计科学算子和应用函数体，REST 与 CLI 的实际分派由独立调用测试核对。跳过记录与执行环境见测试报告。
+## 人工科学审查项（不可仅由静态守卫证明）
 
-指标与已登记循环依赖见 [JSON 报告](architecture-compliance.json)。
+| 编号 | 审查范围 | 人工审查原因 | 关联实测证据 |
+|---|---|---|---|
+| MSR-01 | Ar I / Ar II Boltzmann 与 A1/A2/A3 宽波段展宽自吸收 | 静态守卫无法代替跨温度/压力/光程的物理极值与谱线能量守恒复核 | `scripts.check_forward_replay (v03 5/5 精确复现) + test_v091_scientific_regressions` |
+| MSR-02 | M2 CR (Maxwellian) vs 非 Maxwellian 查表 EEDF (Klein-Rosseland) | 两种 EEDF 求解器数学内核不同；tabulated_eedf 仍保持 unreviewed 审查态 | `arspectwin.kinetics.temperature_rate_bundle + test_v06_m2_eedf_scenes` |
+| MSR-03 | N₂ SPS Hund (b) 近似 vs 精确 3x3 ³Π 三重态参考谱与 T_rot 反演 | 需人工核验高分辨仪器 (< 0.25 nm) 下的三重态分裂与温度反演偏差界限 | `arspectwin.infer.molecular_recovery + test_v08_r4_entries_and_dependency_guard` |
+| MSR-04 | EXP-AR-v1.0.0 实验数据与 G2/标定审批门禁 | 保持只读隔离 (PAUSED / BLOCKED)，不得由自动化重构解除实验标定门禁 | `backend.experiment_interface + /api/experiment/status` |
+
+完整结构化指标见 [v091-architecture-compliance.json](v091-architecture-compliance.json)。

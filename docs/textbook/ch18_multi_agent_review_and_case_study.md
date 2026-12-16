@@ -111,7 +111,7 @@ $$
    git worktree add ../ArSpecTwin-feat-x feat/x
    ```
    特别需要注意工程细节：ArSpecTwin 的 `pytest` 临时目录 `--basetemp` 依赖调用目录的相对路径解析与 PID 隔离（`tests/conftest.py`），因此在独立 worktree 内运行测试时需显式确认或指定绝对 `--basetemp` 路径，避免临时目录错位。
-3. **策略三：高耦合串行排队（Serialized Execution）**：当两项改动共享底层数据结构、核心契约（如 `src/arspectwin/schemas.py`）或全栈公共路由（`backend/main.py`、`frontend/src/App.tsx`）时，老老实实串行推进。**并行不是科研软件的目标，可追溯与低回归率才是。**
+3. **策略三：高耦合串行排队（Serialized Execution）**：当两项改动共享底层数据结构、核心契约（如 `src/arspectwin/schemas.py`）或全栈公共路由（`backend/main.py`、`frontend/src/app/App.tsx`）时，老老实实串行推进。**并行不是科研软件的目标，可追溯与低回归率才是。**
 
 基于上述规律，`CONTRIBUTING.md` 提出了一个极具现实指导意义的“单人最优协作拓扑”结论：在“1 名人类研究者 + 若干编程智能体”的典型课题组配置下，**不要同时开启三个以上写代码的会话**。最高效、最低合并成本的稳定组合是：
 
@@ -154,17 +154,17 @@ $$
    - **缺陷机理**：在 Python `pathlib` 中，执行 `RUNS_ROOT / "/tmp"` 或 `RUNS_ROOT / "C:/Windows"` 会直接重置基路径，而 `RUNS_ROOT / "../../outside"` 会向上逃逸出 `runs/` 目录。在修复前，D6 运行验证、备份与恢复端点若接收未校验的 `run_id`，就可能对磁盘上任意目录执行校验甚至写入 `run.zip`。更隐蔽的是，在 Windows 宿主上普通账户虽无权限创建 POSIX 符号链接（Symlink），却无需管理员提权即可用 `mklink /J` 创建目录联接（Directory Junction），而 `Path.resolve()` 会静默跟随目录联接跳出 `runs/`！
    - **修复与锁定**：`backend/runs.py` 定义了严格正则 `RUN_ID_PATTERN = re.compile(r"^[0-9a-f]{12}$")`（只接受 `execute` 签发的 12 位小写十六进制标识），在 HTTP 入口返回 `422`，在服务层 `_run_dir` 返回 `run_id_invalid` 并在 `resolve()` 后再次断言 `is_relative_to(RUNS_ROOT.resolve())`；`tests/test_backend_run_paths.py`（18 项回归用例）全面锁定了 8 类逃逸载荷、非法 ID 不落盘（拒绝发生在 `mkdir` 之前）以及真实的 Windows `mklink /J` 目录联接逃逸拦截。
 2. **门户参数 `-` 开头 Flag 注入与未监听伪就绪 URL**（2026-12-06 Minor 收口 M06/M07）：
-   - **缺陷机理**：`backend/portal_manager.py` 通过 `subprocess.Popen` 列表形式启动 31 个 `workflows/serve_*.py` 遗留门户脚本。尽管已规避了 `shell=True`，但如果前端传入的参数值以 `-` 开头（例如 `--language=en`、`-o` 或负整数 `-1`），子进程的 `argparse` 会将其解析为新的命令行选项（Option Flag），构成参数注入（Argument Injection）。此外，旧版启动逻辑只要在子进程 stdout 日志中正则匹配到 `http://127.0.0.1:<port>` 就宣告门户就绪，哪怕该端口根本尚未开始监听 TCP 连接或进程随即崩溃。
-   - **修复与锁定**：新增 `_reject_flag_like` 显式拒绝一切以 `-` 开头的字符串与负整数；新增 `_port_open`（真实 TCP 套接字探活），强制满足“子进程存活 + 目标端口可连接”双重条件方才认定就绪。两项防线由 `tests/test_backend_hardening.py` 与 `tests/test_backend_portals.py`（含“打印 URL 但端口未监听”模拟子进程反例）永久锁定。
+   - **缺陷机理**：`workflows/serve_m1_portal.py` 通过 `subprocess.Popen` 列表形式启动 31 个 `workflows/serve_*.py` 遗留门户脚本。尽管已规避了 `shell=True`，但如果前端传入的参数值以 `-` 开头（例如 `--language=en`、`-o` 或负整数 `-1`），子进程的 `argparse` 会将其解析为新的命令行选项（Option Flag），构成参数注入（Argument Injection）。此外，旧版启动逻辑只要在子进程 stdout 日志中正则匹配到 `http://127.0.0.1:<port>` 就宣告门户就绪，哪怕该端口根本尚未开始监听 TCP 连接或进程随即崩溃。
+   - **修复与锁定**：新增 `_reject_flag_like` 显式拒绝一切以 `-` 开头的字符串与负整数；新增 `_port_open`（真实 TCP 套接字探活），强制满足“子进程存活 + 目标端口可连接”双重条件方才认定就绪。两项防线由 `tests/test_backend_hardening.py` 与 `tests/test_backend_hardening.py`（含“打印 URL 但端口未监听”模拟子进程反例）永久锁定。
 3. **`reports_root` 符号链接绕过 `no_links()`**（2026-12-03 L6 独立审查，固定提交 `3f46cf0`）：
    - **缺陷机理**：在 `src/arspectwin/platform/m2_retrieval_jobs.py` 接入可参数化 `reports_root` 时，初版代码先对传入路径调用了 `reports_root.resolve()`，随后才调用 `no_links(...)` 检查路径链上是否存在符号链接。这是一个经典的**检查顺序反转漏洞（TOCTOU / Canonicalization-Before-Check Bug）**：`resolve()` 已经把符号链接展开成了真实目标目录，等 `no_links()` 拿到展开后的路径时，自然检测不到任何链接，防线形同虚设。
    - **修复与锁定**：审查捕获后，代码立即调整为先对未展开绝对路径执行 `no_links(reports_root.absolute())`，校验通过后再调用 `reports_root.resolve()`，并补充了符号链接根拒绝测试。
 
 ### 案例 3（前后端科学分工）：审查拦截前端对 `scan_accumulated_counts` 二次聚合
 
-- **背景与触发点**：2026-12-04 全栈阶段 2 上线「合成运行」页扫描热力图（`frontend/src/components/SyntheticRun.tsx`）时，后端返回了由 D6 产物契约绑定的三维数组 `scan_accumulated_counts`（已对 repeat 轴求和，形状为 `trigger × time-bin × center`）。为了在一张二维热力图上总览数据，初版前端代码在浏览器里顺手把 `scan_accumulated_counts` 沿 `trigger` 轴又做了一次求和。
+- **背景与触发点**：2026-12-04 全栈阶段 2 上线「合成运行」页扫描热力图（`frontend/src/workspaces/results/ResultsWorkspace.tsx`）时，后端返回了由 D6 产物契约绑定的三维数组 `scan_accumulated_counts`（已对 repeat 轴求和，形状为 `trigger × time-bin × center`）。为了在一张二维热力图上总览数据，初版前端代码在浏览器里顺手把 `scan_accumulated_counts` 沿 `trigger` 轴又做了一次求和。
 - **缺陷机理与科学危害**：2026-12-05 第二轮独立复审（`4888d92` R03）将其直接判定为 **Required（必须修复）**。原因并非 JavaScript 加法算错，而是破坏了科研软件的核心溯源不变量：**浏览器端临时二次聚合生成的二维数组，在后端落盘的 NPZ 文件、结果 JSON 与 SHA-256 receipt 中根本不存在！** 一旦科研人员截图或导出该热力图用于组会汇报或论文草稿，却无法从后端产物中查到对应字段，或者前端某次重构改动了聚合口径（例如 `sum` 与 `mean` 混用），就会制造“界面数字与归档数字对不上”的科学事故。此外，审查同时指出，前端显示扫描数组维度时不应读取用户事后可能编辑过的表单输入，而必须回读后端产物实际写出的数组形状。
-- **根因修复与制度化红线**：`frontend/src/components/SyntheticRun.tsx` 彻底移除前端二次聚合，改为展示单个权威 `trigger` 切片（`result.scan_accumulated_counts[selectedTrigger]`）并由产物数组直接派生 `scanShape`。更重要的是，这次审查直接催生了 `AGENTS.md` §12 的长期架构红线：**“前端不得对后端已给出的数组再聚合或重算科学量；需要新聚合量时由后端新增字段并纳入产物校验。”** 此后 2026-12-06 开发 Ar I 宽波段全光谱模拟器（`backend/broadband_ar_i.py`）时，需要把 31,612 个自适应非均匀网格点降采样为 2,048 个等间距显示桶峰值包络以及按跃迁壳层族聚合贡献表，开发团队严格遵循该红线，将两项聚合全部放在后端计算并结构化输出，前端只做忠实渲染。
+- **根因修复与制度化红线**：`frontend/src/workspaces/results/ResultsWorkspace.tsx` 彻底移除前端二次聚合，改为展示单个权威 `trigger` 切片（`result.scan_accumulated_counts[selectedTrigger]`）并由产物数组直接派生 `scanShape`。更重要的是，这次审查直接催生了 `AGENTS.md` §12 的长期架构红线：**“前端不得对后端已给出的数组再聚合或重算科学量；需要新聚合量时由后端新增字段并纳入产物校验。”** 此后 2026-12-06 开发 Ar I 宽波段全光谱模拟器（`src/arspectwin/simulate/broadband_forward.py`）时，需要把 31,612 个自适应非均匀网格点降采样为 2,048 个等间距显示桶峰值包络以及按跃迁壳层族聚合贡献表，开发团队严格遵循该红线，将两项聚合全部放在后端计算并结构化输出，前端只做忠实渲染。
 
 ### 案例 4（静态类型、测试自证与配置防盲）：审查拦截四类“表面全绿、实则失明”隐患
 
@@ -175,7 +175,7 @@ $$
 2. **拦截 L1 公开工厂绕过、可伪造空 `missing_pairs`**（2026-12-03 L1 独立审查，固定提交 `bf51ceb`）：
    L1 新增 `coverage_mode="report_missing"` 覆盖报告机制后，常规工厂函数 `select_rate_records` 会正确计算缺失通道列表 `missing_pairs`。但独立审查发现，数据类 `TemperatureRateSelection` 是公开可构造的：外部调用者可以绕过工厂直接构造一个 `missing_pairs=()`（声称“零缺失”）的不完整速率选择对象并传给节点装配函数，从而在 `strict` 或 `report_missing` 模式下悄然装配出残缺的 CR 速率网络！修复方案在 `src/arspectwin/kinetics/temperature_rate_bundle.py` 新增 `coverage_basis` 与期望逐级清单，并在 `src/arspectwin/kinetics/temperature_node.py::assemble_temperature_node_with_coverage` 中调用 `recompute_missing_pairs(atomic, selection)` 按原子清单强制重算核对，一旦与声明不符立即抛出 `ValueError`，同时补充伪造报告拒绝测试（L1 回归增至 `46 passed`）。
 3. **捕获 CSP 门户测试“结构性失明”**（2026-12-05 第三轮复审 `32bbc0b` R02-残留）：
-   第二轮修复时，为确保所有可嵌入门户的 CSP 都放行 loopback iframe，在 `tests/test_backend_portals.py` 中新增了动态发现测试，通过扫描源码中含 `frame-ancestors` 字面量的模块来核对 CSP。然而第三轮独立审查敏锐地指出该测试存在**结构性失明（Structural Blindness）**：`m1_analysis_browser.py` 与 `m1_recovery_browser.py` 是通过引用共享常量 `browser.CSP` 来发射 `Content-Security-Policy` 响应头的，它们自身源码里并没有 `frame-ancestors` 字面量，因此完美躲过了测试扫描，在工作台 iframe 中加载必然白屏！修复方案同步放行这两个门户的 loopback `frame-ancestors`（保持共享常量本身不动以避免误伤非门户消费者），并将测试派生判据升级为扫描全部 `Content-Security-Policy` 发射点，附加“至少发现 12 个发射模块 + 显式锚定两个共享常量门户”的下限防线，防止未来测试因过滤条件写窄而静默通过。
+   第二轮修复时，为确保所有可嵌入门户的 CSP 都放行 loopback iframe，在 `tests/test_backend_hardening.py` 中新增了动态发现测试，通过扫描源码中含 `frame-ancestors` 字面量的模块来核对 CSP。然而第三轮独立审查敏锐地指出该测试存在**结构性失明（Structural Blindness）**：`m1_analysis_browser.py` 与 `m1_recovery_browser.py` 是通过引用共享常量 `browser.CSP` 来发射 `Content-Security-Policy` 响应头的，它们自身源码里并没有 `frame-ancestors` 字面量，因此完美躲过了测试扫描，在工作台 iframe 中加载必然白屏！修复方案同步放行这两个门户的 loopback `frame-ancestors`（保持共享常量本身不动以避免误伤非门户消费者），并将测试派生判据升级为扫描全部 `Content-Security-Policy` 发射点，附加“至少发现 12 个发射模块 + 显式锚定两个共享常量门户”的下限防线，防止未来测试因过滤条件写窄而静默通过。
 4. **发现 `tests/test_atomic_io.py` 被误覆盖与 `docs/assets` 致 `ruff check .` 必红**（2026-12-02 阶段 1 第 2 轮审查）：
    在实现 Windows 原子替换重试模块 `src/arspectwin/atomic_io.py` 时，实现者无意间将新测试写入了已存在的 `tests/test_atomic_io.py`，覆盖了原本守卫原子快照字节哈希与单次读取的核心测试！独立审查及时拦截了这次“同名撞车”，恢复了原 `tests/test_atomic_io.py`，将新测试独立命名为 `tests/test_replace_with_retry.py`；同时审查发现 CI 命令 `ruff check .` 会扫描历史科研绘图脚本目录 `docs/assets` 而必然报错，促成在 `pyproject.toml` 中显式配置 `extend-exclude = ["docs/assets"]` 并修正两份工作流脚本的导入顺序。
 
@@ -198,7 +198,7 @@ $$
 |---|---|---|---|
 | **案例 1｜物理精度** | `85f5777`（2026-12-03） | 显式介质转换后误用转换波长算 legacy 光子能量，致辐亮度漂移 $\sim 2.75\times 10^{-4}$ | `src/arspectwin/spectra/cr.py` 分离 `tabulated_centers` 与 `centers`；双向辐亮度不变单测 |
 | **案例 2｜安全与输入边界** | `3f46cf0`、`4888d92`、`32bbc0b`（2026-12-03/05/06） | `run_id` 路径穿越与 junction 逃逸；`-` 开头参数注入；`resolve()` 置于 `no_links()` 之前 | 12 位十六进制正则 + `is_relative_to` + `_reject_flag_like` + `_port_open` + 先 `no_links` 后 `resolve` |
-| **案例 3｜前后端科学分工** | `4888d92` R03（2026-12-05） | 前端对 `scan_accumulated_counts` 二次聚合，展示量脱离后端 SHA-256 receipt 绑定 | `frontend/src/components/SyntheticRun.tsx` 仅切片展示；`AGENTS.md` §12 确立前端零科学重算红线 |
+| **案例 3｜前后端科学分工** | `4888d92` R03（2026-12-05） | 前端对 `scan_accumulated_counts` 二次聚合，展示量脱离后端 SHA-256 receipt 绑定 | `frontend/src/workspaces/results/ResultsWorkspace.tsx` 仅切片展示；`AGENTS.md` §12 确立前端零科学重算红线 |
 | **案例 4｜静态类型与测试防盲** | 2026-12-02/03/05（`bf51ceb`、`4888d92`、`32bbc0b`） | 整包关 `warn_return_any`；绕过工厂伪造空 `missing_pairs`；CSP 扫描遗漏共享常量；误覆盖 `test_atomic_io.py` | 32 处逐点 `cast`；装配层重算 `recompute_missing_pairs`；CSP 发射点 $\ge 12$ 下限断言；拆分重试测试 |
 | **案例 5｜环境与实证归因** | `0ac5214`（2026-12-06） | 宿主机 `HTTP_PROXY` 劫持 `urllib` 本地回环请求，造成 61 项 HTTP 400 假回归 | 零改测试代码，清代理设 `NO_PROXY` 后 22 文件 `263 passed / 0 failed`，如实分步留痕 |
 
@@ -235,7 +235,7 @@ ArSpecTwin 在 `CONTRIBUTING.md` 中给出了振聋发聩的两句话：
 | **2. 原子与发射光谱学** | 第 2、6、7、8 章 | 将微观能级布居映射为宏观波段光谱辐亮度 | NIST/LXCat 原子契约、Peck–Reeder 空气–真空 Jacobian、五大物理展宽（Voigt）、自吸收均匀平板传输、Ar II 与连续谱（`src/arspectwin/atomic/`、`src/arspectwin/spectra/`） |
 | **3. 仪器科学** | 第 9、10 章 | 刻画真实光学与光电探测链对本征光谱的畸变与采样 | 波长依赖伪 Voigt ILSF 与截断尾审计、散粒/读出/满阱饱和/ADC、单色仪–PMT–SR430 时间分箱扫描、`EXP-AR-v1.0.0` 六类 SI 标定表（`src/arspectwin/instrument/`、`src/arspectwin/experiment/`） |
 | **4. 实验物理与诊断方法论** | 第 11、12、13、18 章 | 从含噪观测中反推等离子体状态并诚实量化不确定度与盲区 | 计数域对数–线性有界 WLS/MAP、多起点一致解、Fisher 信息矩阵数值秩与参数补偿诊断、预注册冻结计划与人机分离门禁（`src/arspectwin/infer/`、`src/arspectwin/identifiability/`） |
-| **5. 科学计算** | 第 2、3、5、8、11、12 章 | 在有限双精度浮点硬件上守住物理不变量与数值稳定性 | $u=\sqrt{E}$ 与 4 点 Gauss–Legendre 精确求积、列主元 QR 替换奇异速率矩阵、`-expm1(-tau)/tau` 消抵消、自适应多尺度源网格与 `searchsorted` 积分（`src/arspectwin/spectra/transfer.py`、`backend/broadband_ar_i.py`） |
+| **5. 科学计算** | 第 2、3、5、8、11、12 章 | 在有限双精度浮点硬件上守住物理不变量与数值稳定性 | $u=\sqrt{E}$ 与 4 点 Gauss–Legendre 精确求积、列主元 QR 替换奇异速率矩阵、`-expm1(-tau)/tau` 消抵消、自适应多尺度源网格与 `searchsorted` 积分（`src/arspectwin/spectra/transfer.py`、`src/arspectwin/simulate/broadband_forward.py`） |
 | **6. 软件工程与 CI/CD** | 第 14、15、16 章 | 支撑长期演化、跨平台离线可复现与防静默错误 | 小计算核 + Pydantic/Dataclass 双契约、原子写入与 `/validate`、FastAPI + React 离线同源无 CDN 工作台、`200/409` 缺数据契约、GitHub Actions 双版本矩阵与 `arspec-verify`（`backend/`、`frontend/`、`.github/workflows/ci.yml`） |
 | **7. 编程智能体工程** | 第 17、18 章 | 将概率性大模型纳入可审计、低幻觉、可回滚的科研研发体系 | `AGENTS.md` 单一事实源、确定性工具分工、六项留痕与五项事实汇报、实现者与独立只读审查者隔离、跨机交接闸门与人类最终签署权（`AGENTS.md`、`CONTRIBUTING.md`、`tasks/todo.md`） |
 
@@ -256,7 +256,7 @@ ArSpecTwin 在 `CONTRIBUTING.md` 中给出了振聋发聩的两句话：
 ### 实验目标
 
 1. **物理不变量复现（对应案例 1）**：使用合成双态跃迁参数，对比“误用转换后真空波长计算 legacy 光子能量”与“固定用表列波长计算 legacy 光子能量、仅用转换波长定位线型”两种实现下的积分辐亮度差异，定量验证约 $2.75\times 10^{-4}$ 量级的空气–真空坐标漂移被彻底清零；
-2. **安全边界模糊探针（对应案例 2）**：对 `backend/runs.py::_run_dir` 的规则与 `backend/portal_manager.py::_reject_flag_like` 的规则执行典型路径穿越字符串（`../../etc`、`C:/Windows`、非十六进制 ID）及 `-` 开头参数注入向量测试，确认全部被 Fail-Closed 拒绝；
+2. **安全边界模糊探针（对应案例 2）**：对 `backend/runs.py::_run_dir` 的规则与 `workflows/serve_m1_portal.py::_reject_flag_like` 的规则执行典型路径穿越字符串（`../../etc`、`C:/Windows`、非十六进制 ID）及 `-` 开头参数注入向量测试，确认全部被 Fail-Closed 拒绝；
 3. **PR 合并闸门与联合逃逸概率仿真（对应 18.1 节）**：数值计算不同错误相关性 $\rho \in \{0.0, 0.3, 0.7, 0.95\}$ 下的联合漏检概率曲线，并对模拟 PR 审查记录（含 `Critical / Required / Suggestion` 与 11 项模板核查项）执行自动合并放行/阻断裁决。
 
 ### 运行命令

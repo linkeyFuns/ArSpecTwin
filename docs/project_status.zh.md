@@ -2,6 +2,15 @@
 
 更新：2026-12-16（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-16 V0.9.1 全库架构收敛、科研能力统一与历史实现退役
+
+在分支 `refactor/v091-architecture-consolidation`（基线 `main @ b2ea473`）完成 **V09.1-A 至 V09.1-H** 全部 9 阶段收敛提交，未更改任何已验证物理公式、常数、冻结契约（`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`pyproject.toml` `0.2.0`、`EXP-AR-v1.0.0` 只读隔离、`m2_eedf` `unreviewed`）：
+
+- **科学模型与入口权威化**：`ScientificModelSpec` 成为新工作流唯一配置权威（覆盖 A1/A2/A3 宽波段、非 Maxwellian `TabulatedEEDFSpec` 与 10 套预设模板），`ScientificTaskRegistry` + `ScientificTaskDispatcher`（7 类独立物理求解器算子）将 REST 与 CLI 11 条用例统一至同一执行函数。
+- **科研能力下沉与历史实现退役**：L1 速率去重（`build_maxwellian_temperature_rate_selection`），M2 源仓、瞬态 CR、Ar/N₂ 混合及 N₂ $T _ {\mathrm{rot}}$ 反演全部下沉至 `src/arspectwin/`，消除 `backend/virtual_lab.py` 对历史服务的反向依赖；永久删除 54 个历史前端文件、35 个旧后端路由/服务及 17 个旧 HTTP 测试（仅 `cdb8a3a` 单提交净删 22,116 行），后端收敛至 5 个权威业务路由（36 活跃路由）与统一只读版本化历史归档读取器 `/api/history/archives/*`。
+- **前端五大工作区与统一运行血缘**：前端重构为 `app/` + 5 个正式科研工作区（科学模拟、光谱分析、虚拟实验、数据与结果、实验与系统）与五层状态管理（修改仪器不重算源谱，零前端物理换算，零 M1/M2/D5/D6 阶段导航）；交付 `UnifiedRunManifest`（`v091_run_manifest/1`）与 `GET /api/run/manifests/{kind}/{run_id}`，自动建立源谱→观测 `parent_run_id` 血缘且不伪造历史归档缺失字段。
+- **实测验收**：15 项自动化架构守卫在覆盖率实测模式下 `15/15 PASS`（[V0.9.1 合规报告](reports/v091-architecture-compliance.md)）；`ruff check .` 0 错、`mypy src backend` 483 文件 0 错、`audit_package_imports` 通过（483 模块 / 127 包边）、v03 历史正演 `5/5` 精确复现、前端 `oxlint` 0 warning / 0 error + `tsc -b && vite build` 通过 + `npm test` 4/4 通过、`verify_textbook.py` 0 错；本地数据 V09.1/V09/V08/backend 套件 `153 passed`；CI 等价全量套件 `3538 passed, 37 skipped, 359 deselected, 1 failed`（失败项为既有 Windows 回环偶发项 `test_m1_recovery_platform.py`，单独复跑 `11 passed`）。远端 GitHub Actions 矩阵与 PR 合并待负责人授权后执行。
+
 ## 2026-12-16 V0.9 工作台整改与架构验收
 
 本地分支完成五个工作区、权威科研入口、历史归档和运行重放的整合。两轮审查指出的必修项均已修订，包含九条实际分派和损坏归档的回归。112 项定向测试、十项架构检查、五组历史正演和前端构建通过。完整回归、固定提交复审及 GitHub 矩阵仍待闭合。 [工作台与跨入口验收](V09_WORKBENCH.zh.md) [架构一致性报告](reports/architecture-compliance.md)

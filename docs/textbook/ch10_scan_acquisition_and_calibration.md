@@ -390,7 +390,7 @@ ArSpecTwin 通过**契约先行（Contract-First）**架构，在零实测数据
 
 同时，操作指南明确声明“本任务包不提前冻结任何数值验收阈值”，要求人类审稿人在实测标定到来后结合具体物理诊断目标记录验收判据及其物理依据。
 
-### 2. 全栈工作台的只读隔离面板（`backend/experiment_interface.py` 与 `frontend/src/components/ExperimentInterface.tsx`）
+### 2. 全栈工作台的只读隔离面板（`backend/experiment_interface.py` 与 `frontend/src/workspaces/system/SystemWorkspace.tsx`）
 
 在离线全栈工作台中，真实实验接口以专门的只读页面独立隔离，通过 `backend/routers/experiment.py` 暴露两个极简端点：
 

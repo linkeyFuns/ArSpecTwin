@@ -232,9 +232,8 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         registered_reference_entries=(
             "arspectwin.simulate.forward::execute_forward",
             "arspectwin.forward::forward_spectrum",
-            "backend.broadband_ar_i::BroadbandArISimulatorService",
         ),
-        compat_adapters=("backend.scene_lab::SceneLabService",),
+        compat_adapters=(),
         notes="Decoupled ScientificModelSpec + ScientificTaskDispatcher; zero instrument coupling.",
     ),
     ScientificTaskDefinition(
@@ -339,8 +338,7 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         ),
         workspace_id="analysis",
         registered_reference_entries=(
-            "backend.m1_recovery_sim::M1RecoverySimService",
-            "backend.transient_molecular_workbench::TransientMolecularWorkbenchService",
+            "arspectwin.infer.molecular_recovery::run_n2_rotational_temperature_recovery",
         ),
         notes="Unified WLS/MAP/Poisson MLE + Fisher/SVD + 6-class uncertainty + virtual design.",
     ),

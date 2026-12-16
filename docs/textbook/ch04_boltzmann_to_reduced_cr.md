@@ -3,7 +3,7 @@
 # 第 4 章｜从玻尔兹曼近似到 15 态 139 过程约化碰撞–辐射模型
 
 > **学科坐标**：等离子体物理（●） · 发射光谱学（●） · 软件工程（●）  
-> **本章核心源码**：`src/arspectwin/spectra/lines.py` · `src/arspectwin/spectra/atomic.py` · `backend/broadband_ar_i.py` · `configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml` · `src/arspectwin/kinetics/reduced.py` · `src/arspectwin/kinetics/resonance_4s.py` · `src/arspectwin/kinetics/temperature_rate_bundle.py` · `src/arspectwin/kinetics/temperature_node.py`  
+> **本章核心源码**：`src/arspectwin/spectra/lines.py` · `src/arspectwin/spectra/atomic.py` · `src/arspectwin/simulate/broadband_forward.py` · `configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml` · `src/arspectwin/kinetics/reduced.py` · `src/arspectwin/kinetics/resonance_4s.py` · `src/arspectwin/kinetics/temperature_rate_bundle.py` · `src/arspectwin/kinetics/temperature_node.py`  
 > **配套实验**：[lab04_cr_topology_and_coverage.py](./labs/lab04_cr_topology_and_coverage.py)
 
 ---
@@ -106,7 +106,7 @@ return np.asarray(population / np.sum(population), dtype=np.float64)
 
 ### 4.2.2 宽波段 `boltzmann_neutral_gas` 模式与截断配分函数 $Z_{\mathrm{trunc}}(T_{\mathrm{exc}})$
 
-在 200–1100 nm 宽波段模拟器（`backend/broadband_ar_i.py`）中，用户通常更习惯输入中性氩气体密度 $n_{\mathrm{Ar}}$ （ $\mathrm{m^{-3}}$ ）和光学视线长度 $L$ （ $\mathrm{m}$ ），而不是抽象的“上能级总柱密度 $N_{\mathrm{upper,tot}}$ ”。为此，`backend/broadband_ar_i.py::truncated_boltzmann_upper_column_density`（第 584–633 行）定义了基于**截断配分函数（Truncated Partition Function）**的显式映射（`population_mode="boltzmann_neutral_gas"`）：
+在 200–1100 nm 宽波段模拟器（`src/arspectwin/simulate/broadband_forward.py`）中，用户通常更习惯输入中性氩气体密度 $n_{\mathrm{Ar}}$ （ $\mathrm{m^{-3}}$ ）和光学视线长度 $L$ （ $\mathrm{m}$ ），而不是抽象的“上能级总柱密度 $N_{\mathrm{upper,tot}}$ ”。为此，`src/arspectwin/simulate/broadband_forward.py::truncated_boltzmann_upper_column_density`（第 584–633 行）定义了基于**截断配分函数（Truncated Partition Function）**的显式映射（`population_mode="boltzmann_neutral_gas"`）：
 
 $$
 Z_{\mathrm{trunc}}(T_{\mathrm{exc}}) = g_0 + \sum_{i \in \mathcal{L}_{\mathrm{snap}}} g_i \exp\!\left(-\frac{E_i}{T_{\mathrm{exc}}}\right)
@@ -116,7 +116,7 @@ $$
 N_{\mathrm{upper,tot}} = n_{\mathrm{Ar}}\,L\,\frac{\sum_{u \in \mathcal{U}_{\mathrm{band}}} g_u \exp\!\left(-E_u / T_{\mathrm{exc}}\right)}{Z_{\mathrm{trunc}}(T_{\mathrm{exc}})}
 $$
 
-- **公式来源**：基态参考的有限能级截断玻尔兹曼映射（`docs/PHYSICS_MODELS.md` 层次 1；`backend/broadband_ar_i.py` 第 584–633 行）。
+- **公式来源**：基态参考的有限能级截断玻尔兹曼映射（`docs/PHYSICS_MODELS.md` 层次 1；`src/arspectwin/simulate/broadband_forward.py` 第 584–633 行）。
 - **基态统计权重约定**：
   - 对中性 Ar I（基态 $3p^6\,^1S_0$ ， $g_0 = 1, E_0 = 0\,\mathrm{eV}$ ），当 200–1100 nm 光学快照未显式包含基态（因为基态跃迁位于 VUV $\le 106.7\,\mathrm{nm}$ ）时，代码显式置入基态项 $g_0 = 1$ ；
   - 对单电离 Ar II（层次 2 扩展，清单 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml`），其基态构型 $3p^5$ 分裂为两个精细结构双重态 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0\,\mathrm{eV})$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ ，代码通过常量 `AR_II_GROUND_LEVELS` 将二者之和 $4 + 2\exp(-0.177493 / T_{\mathrm{exc,II}})$ 显式计入 $Z_{\mathrm{trunc}}$ 。

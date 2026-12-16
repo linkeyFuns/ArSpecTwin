@@ -270,7 +270,7 @@ ArSpecTwin 在 `pyproject.toml` 注册了 `arspec-verify = "arspectwin.verify:ma
 3. **依赖可复现性**：解释为什么 `.github/workflows/ci.yml` 的 `frontend` 作业使用 `npm ci` 而不是 `npm install`？如果有人手动改了 `frontend/package.json` 却忘了更新 `package-lock.json`，这两条命令的表现有什么不同？
 4. **科研测试隔离设计**：假如你正在接手一个计算流体力学（CFD）科研项目，仓库里有 50 个依赖 10 GB 网格文件的测试和 200 个纯数学单元测试。参照 `tests/conftest.py` 的设计，写出你需要注册的 `pytest` marker、目录载荷判定函数以及 CI 中的 `-m` 过滤命令。
 5. **配置自守护**：如果在 `tests/test_engineering_configuration.py` 中去掉对 `mypy src backend` 的断言，会带来什么风险？反过来，如果把所有命令行参数都写死在测试里，日常维护 CI 时又会带来什么权衡？应该锁定哪些不变量、放开哪些细节？
-6. **排坑诊断**：假设你在实验室 Windows 电脑上跑 `pytest tests/test_backend_portals.py` 时收到 `HTTP 502` 或 `400`，而在同事没开代理的电脑上全绿。请写出排查与隔离环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY`）的 PowerShell 诊断命令。
+6. **排坑诊断**：假设你在实验室 Windows 电脑上跑 `pytest tests/test_backend_hardening.py` 时收到 `HTTP 502` 或 `400`，而在同事没开代理的电脑上全绿。请写出排查与隔离环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY`）的 PowerShell 诊断命令。
 
 ---
 

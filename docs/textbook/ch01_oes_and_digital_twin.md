@@ -138,7 +138,7 @@ $$
 ### 阶段三：层次 1 与层次 2 宽波段全谱物理扩展（200–1100 nm）
 
 - **核心问题**：如何将模型从 650–950 nm 局部窗口扩展到面向 DCMS 与 HiPIMS 工业诊断的 200–1100 nm 宽波段全谱？
-- **层次 1（Ar I 宽波段多谱线全谱，2026-12-06）**：在 `backend/broadband_ar_i.py` 中直接解析 NIST ASD 200–1100 nm 完整 Ar I 跃迁（332 条完整跃迁线），引入热多普勒展宽映射 $\sigma_{\mathrm{D}}(\lambda_0, T_{\mathrm{g}})$ 与基态参考截断玻尔兹曼配分函数，并通过多尺度自适应非均匀源网格克服 900 nm 跨度与 $10^{-3}\,\mathrm{nm}$ 线芯宽度的百万倍尺度冲突（第 8 章）。
+- **层次 1（Ar I 宽波段多谱线全谱，2026-12-06）**：在 `src/arspectwin/simulate/broadband_forward.py` 中直接解析 NIST ASD 200–1100 nm 完整 Ar I 跃迁（332 条完整跃迁线），引入热多普勒展宽映射 $\sigma_{\mathrm{D}}(\lambda_0, T_{\mathrm{g}})$ 与基态参考截断玻尔兹曼配分函数，并通过多尺度自适应非均匀源网格克服 900 nm 跨度与 $10^{-3}\,\mathrm{nm}$ 线芯宽度的百万倍尺度冲突（第 8 章）。
 - **层次 2（磁控溅射宽波段物理增强，2026-12-07）**：以增量纯数值模块（不改写既有 M1/M2 默认路径）补齐四大高密度放电物理机制：
   1. `src/arspectwin/spectra/broadening.py`：热多普勒 + 自然辐射 + Lindholm–Foley 范德瓦尔斯（van der Waals）压致展宽 + 半经验电子碰撞斯塔克展宽的统一 Voigt 展宽合成（第 6 章）；
   2. `src/arspectwin/spectra/self_absorption.py`：逐线受激发射修正吸收系数 $\kappa_{ul}(\lambda)$ 、4s 亚稳态显式密度覆盖与均匀平板辐射传输自吸收（第 7 章）；
@@ -211,7 +211,7 @@ assumption_notes:
 |---|---|---|---|
 | `src/arspectwin/schemas.py`<br>`src/arspectwin/atomic/`<br>`data/manifests/` | 版本化数据契约（`StrictModel`）、NIST ASD / LXCat 解析、SHA-256 来源清单校验、谱线筛选 | 光谱学 · 软件工程 | 第 2 章 |
 | `src/arspectwin/kinetics/`<br>`configs/models/` | EEDF 截面速率积分、详细平衡、15 态 139 过程约化 CR 拓扑、奇异速率矩阵求解、机制通量账本 | 等离子体物理 · 科学计算 | 第 3、4、5 章 |
-| `src/arspectwin/spectra/`<br>`backend/broadband_ar_i.py` | 薄线辐亮度、五大物理展宽、Voigt `wofz`、谱坐标与 Jacobian、双光子能量约定、自吸收平板传输、Ar II 与连续谱、宽波段自适应网格 | 光谱学 · 等离子体物理 · 科学计算 | 第 2、6、7、8 章 |
+| `src/arspectwin/spectra/`<br>`src/arspectwin/simulate/broadband_forward.py` | 薄线辐亮度、五大物理展宽、Voigt `wofz`、谱坐标与 Jacobian、双光子能量约定、自吸收平板传输、Ar II 与连续谱、宽波段自适应网格 | 光谱学 · 等离子体物理 · 科学计算 | 第 2、6、7、8 章 |
 | `src/arspectwin/instrument/`<br>`configs/instruments/` | 阵列光谱仪数字孪生（响应、伪 Voigt ILSF、像素积分、噪声/饱和/ADC）、时间分辨扫描采集契约 | 仪器科学 · 科学计算 | 第 9、10 章 |
 | `src/arspectwin/experiment/`<br>`backend/experiment_interface.py` | 真实 OES 采集清单、`EXP-AR-v1.0.0` 六类 SI 标定表接口、观测预处理与未标定阻断门禁 | 实验物理与诊断 · 仪器科学 | 第 10、13 章 |
 | `src/arspectwin/infer/`<br>`src/arspectwin/identifiability/` | 计数域六参数 WLS/MAP 有界多起点反演、中心差分 Jacobian、SVD 秩与 Fisher/CRLB 可辨识性诊断 | 实验物理与诊断 · 科学计算 | 第 11、12 章 |

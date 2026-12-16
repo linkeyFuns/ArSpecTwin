@@ -5,7 +5,7 @@
 > **学习目标与学科坐标**
 > - **核心工程问题**：当磁控溅射等离子体中 Ar I 4s 亚稳态大量积聚（光学薄假设失效）、或 HiPIMS 高功率脉冲激发大量 $\mathrm{Ar}^+$ 离子线与高电子密度连续谱背景时，如何在不破坏既有光学薄与标定门禁的前提下，构建数值稳定、物理可追溯的均匀平板辐射传输、逐线自吸收、Ar II 离子线与全 SI 连续谱模型。
 > - **学科交叉**：辐射传输与发射光谱学（标量 RTE、受激发射负吸收、4s 自吸收、玻尔兹曼测温偏差、Biberman–Norman 复合连续谱）× 等离子体物理（磁控溅射亚稳态积聚、非 Saha 独立电离参数化）× 科学计算与软件工程（`-expm1(-tau)/tau` 消除灾难性抵消、`np.clip(x, 0, 700)` 下溢保护、显式 $\tau$ 哈希绑定与标定阻断红线）。
-> - **源码主线**：`src/arspectwin/spectra/transfer.py`、`src/arspectwin/spectra/self_absorption.py`、`src/arspectwin/spectra/tau.py`、`src/arspectwin/spectra/forward.py`、`src/arspectwin/spectra/continuum.py`、`backend/broadband_ar_i.py`、`data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml`。
+> - **源码主线**：`src/arspectwin/spectra/transfer.py`、`src/arspectwin/spectra/self_absorption.py`、`src/arspectwin/spectra/tau.py`、`src/arspectwin/spectra/forward.py`、`src/arspectwin/spectra/continuum.py`、`src/arspectwin/simulate/broadband_forward.py`、`data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml`。
 
 第 6 章我们在光学薄极限（ $\tau(\lambda) \ll 1$ ）下把激发态布居映射成了本征发射线谱。在实验室的真实低温氩磁控溅射放电中，这一理想图像很快就会撞上三个坚硬的物理现实：
 
@@ -206,7 +206,7 @@ $$
    - `TauSourceKind.DERIVED`（**真实标定 $\tau$ 推导显式 `blocked`**）：函数 `derive_optical_depth(...)` 在函数体中无条件抛出 `TauBlockedError("tau_derivation_requires_calibrated_density", ...)`；即使有人绕过工厂强行伪造一个 `kind=DERIVED` 的 `OpticalDepth` 实例，在消费边界 `validate_optical_depth_binding(tau)` 也会被二次拦截！
 
 > **双轨分层说明**：读者务必分清两条职责完全不同的路径：
-> - **层次 2 探索与教学模拟路径**（`src/arspectwin/spectra/self_absorption.py` + `backend/broadband_ar_i.py`）：面向公开库宽波段模拟，按受控假设（玻尔兹曼或显式 $n_{4s}$ ）计算 $\tau(\lambda)$ 后直接调用 `propagate_uniform_slab_on_grid`，全部结果强制标记 `simulation_assumption_only = True`；
+> - **层次 2 探索与教学模拟路径**（`src/arspectwin/spectra/self_absorption.py` + `src/arspectwin/simulate/broadband_forward.py`）：面向公开库宽波段模拟，按受控假设（玻尔兹曼或显式 $n_{4s}$ ）计算 $\tau(\lambda)$ 后直接调用 `propagate_uniform_slab_on_grid`，全部结果强制标记 `simulation_assumption_only = True`；
 > - **正式可追溯实验前向路径**（`src/arspectwin/spectra/tau.py` + `src/arspectwin/spectra/forward.py`）：面向未来的真实实验标定与 `EXP-AR-v1.0.0` 反演闭环，在获得经标定的真实下能级绝对体密度与吸收截面清单审查前，`derive_optical_depth` 始终保持 `blocked`，绝不让模拟假设混充实验标定证据。
 
 此外，`forward_spectrum` 在叠加通用光谱仪模拟后还会执行 `ForwardConservationAudit` 计数守恒审计（默认相对容差 `count_balance_tolerance = 1e-12`），验证期望像素总计数与系统通量审计和逐位一致，确保辐射传输到探测器之间不存在静默能量泄露。
@@ -233,11 +233,11 @@ ArSpecTwin 通过来源清单 `data/manifests/ar_ii_broadband_200_1100_v0.1.0.ya
 
 ### 7.5.2 独立控制参数 $f_{\mathrm{Ar}^+}$ 与 $T_{\mathrm{exc,II}}$ ：为何绝不使用 Saha 方程
 
-在 `backend/broadband_ar_i.py` 中，Ar II 的总离子体密度与激发态布居由两个与 Ar I 完全解耦的独立受控参数决定：
+在 `src/arspectwin/simulate/broadband_forward.py` 中，Ar II 的总离子体密度与激发态布居由两个与 Ar I 完全解耦的独立受控参数决定：
 1. **离子相对占比 $f_{\mathrm{Ar}^+}$**（请求字段 `ar_ii_ion_fraction`）：在 `boltzmann_neutral_gas` 模式下定义 $n_{\mathrm{Ar}^+} = f_{\mathrm{Ar}^+}\,n_{\mathrm{Ar}}$ （`dcms_typical` 取 $5\times 10^{-4}$ ，`hipims_peak` 取 $0.10$ ）；
 2. **Ar II 有效激发温度 $T_{\mathrm{exc,II}}$**（请求字段 `ar_ii_excitation_temperature_eV`）：以 Ar II 基态自旋–轨道双重态 `AR_II_GROUND_LEVELS = ((4, 0.0), (2, 0.177493))`（对应 $3p^5\,^2P^\circ_{3/2}, g=4, E=0$ 与 $3p^5\,^2P^\circ_{1/2}, g=2, E=0.177493\,\mathrm{eV}$ ）加上选定波段内的全部 NIST Ar II 能级，构造截断配分函数 $Z_{\mathrm{trunc,II}}(T_{\mathrm{exc,II}}) = 4 + 2 e^{-0.177493 / T_{\mathrm{exc,II}}} + \sum_i g_i e^{-E_i / T_{\mathrm{exc,II}}}$ ，再算出上能级总柱密度并委托核心 `atomic_m1_spectrum` 合成离子线谱。
 
-> **为什么明确声明“独立受控输入，不宣称 Saha 平衡”**（`docs/PHYSICS_MODELS.md`；`backend/broadband_ar_i.py`）：
+> **为什么明确声明“独立受控输入，不宣称 Saha 平衡”**（`docs/PHYSICS_MODELS.md`；`src/arspectwin/simulate/broadband_forward.py`）：
 > 在热力学平衡下，萨哈电离方程（Saha Equation）给出：
 >
 > $$
