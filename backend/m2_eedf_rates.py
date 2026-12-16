@@ -21,7 +21,7 @@ from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection
 from arspectwin.kinetics.temperature_rate_bundle import rate_from_eedf
 from arspectwin.schemas import AtomicSnapshot
 from arspectwin.simulate.authoritative_entries import solve_tabulated_eedf_cr
-from backend.m1_simulator import SimulatorInvalidRequestError, SimulatorUnavailableError
+from backend.errors import SimulatorInvalidRequestError, SimulatorUnavailableError
 
 MAX_UNCOVERED_PROBABILITY = 1e-6
 ChannelFamily = Literal["ground", "stepwise", "mixing"]

@@ -580,10 +580,10 @@ def test_m2_scene_rejects_unsupported_combinations_and_legacy_replay_works() -> 
 @pytest.mark.local_reports
 def test_real_public_m2_and_eedf_unified_source_scene() -> None:
     """Smoke-verify real NIST + LXCat Puech/NGFSRDW inputs through SceneSpectrum -> Array/SR430."""
-    from backend.m2_simulator import M2SimulatorService
+    from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 
-    service = M2SimulatorService()
-    loaded = service._load_public_inputs()
+    repo = M2PublicSourceRepository.for_project_root(Path(__file__).resolve().parents[1])
+    loaded = repo.load_public_inputs()
     atomic = loaded.atomic_loaded.snapshot
     m2_in = M2SourceInput(
         atomic=atomic,

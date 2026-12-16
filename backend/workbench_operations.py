@@ -16,7 +16,6 @@ from pydantic import BaseModel
 from arspectwin.simulate.authoritative_entries import fit_synthetic_line
 from arspectwin.simulate.task_registry import SCIENTIFIC_TASK_REGISTRY
 from backend.diagnostics_engine import DiagnosticsEngineService
-from backend.m2_simulator import M2SimulatorService
 from backend.virtual_lab import VirtualLabService
 from backend.virtual_sweep import replay_workbench_sweep, run_workbench_sweep
 
@@ -42,10 +41,6 @@ class WorkbenchOperation(Generic[_Input, _Result]):
         return self.operator(*args, **kwargs)
 
 
-EEDF_POPULATIONS = WorkbenchOperation(
-    "population_kinetics", "eedf-populations", "/api/m2/simulator/eedf-cr",
-    M2SimulatorService.solve_eedf_cr,
-)
 SPEC_SYNTHESIZE = WorkbenchOperation(
     "physical_spectrum", "synthesize-spec", "/api/scene-lab/virtual/spec/synthesize",
     VirtualLabService.synthesize_spec,
@@ -67,7 +62,7 @@ IDENTIFY_LINES = WorkbenchOperation(
     DiagnosticsEngineService.identify_lines,
 )
 FIT_LINE = WorkbenchOperation(
-    "line_id_and_fit", "fit-line", "/api/fit/line", fit_synthetic_line,
+    "line_id_and_fit", "fit-line", "/api/diagnostics/fit-line", fit_synthetic_line,
 )
 SYNTHETIC_STUDY = WorkbenchOperation(
     "parameter_inversion", "synthetic-study", "/api/diagnostics/synthetic-study",
@@ -90,7 +85,6 @@ SWEEP_REPLAY = WorkbenchOperation(
 )
 
 WORKBENCH_OPERATIONS = (
-    EEDF_POPULATIONS,
     SPEC_SYNTHESIZE,
     SYNTHESIZE,
     SPEC_OBSERVE,

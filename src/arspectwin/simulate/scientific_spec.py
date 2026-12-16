@@ -1111,6 +1111,17 @@ def build_preset_scientific_spec(template_id: PresetTemplateId) -> ScientificMod
             ),
         )
     if template_id == "m2_eedf":
+        energies = tuple(round(0.25 * i, 4) for i in range(121))
+        te_ref = 2.5
+        raw_weights = tuple(
+            math.sqrt(e) * math.exp(-e / te_ref) for e in energies
+        )
+        # Trapezoidal normalization so the tabulated EEDF integrates to 1.0 eV^-1.
+        area = sum(
+            0.5 * (raw_weights[i] + raw_weights[i + 1]) * (energies[i + 1] - energies[i])
+            for i in range(len(energies) - 1)
+        )
+        f_vals = tuple(w / area for w in raw_weights)
         return ScientificModelSpec(
             preset_id="m2_eedf",
             temporal_regime="steady_state",
@@ -1123,6 +1134,12 @@ def build_preset_scientific_spec(template_id: PresetTemplateId) -> ScientificMod
                 beta_1s4=0.01,
                 beta_1s2=0.1,
                 energy_gap_convention="atomic_gap",
+                eedf_distribution=TabulatedEEDFSpec(
+                    energy_eV=energies,
+                    probability_per_eV=f_vals,
+                    omitted_probability=0.0,
+                    description="Reference 2.5 eV Maxwellian tabulated EEDF (unreviewed)",
+                ),
                 review_status="unreviewed",
             ),
             radiation_structure=RadiationStructureSpec(

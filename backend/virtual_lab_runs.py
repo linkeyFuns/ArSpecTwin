@@ -16,13 +16,13 @@ from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.run import RunBlockedError, RunSpec, _digest, _inventory, _write_json
-from backend.m1_simulator import (
+from backend.code_identity import CODE_IDENTITY as _CODE_IDENTITY
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
 from backend.runs import RUN_ID_PATTERN, sanitize_paths
-from backend.scene_lab import _CODE_IDENTITY
 
 _RUN_SCHEMA = "virtual-lab/1"
 _TRANSIENT_SPECTRA = "transient-spectra.npz"

@@ -1,5 +1,5 @@
-import { SpectrumChart } from '../../components/SpectrumChart'
-import type { LineIdentificationResult, SyntheticStudyResult } from '../../types/diagnostics'
+import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
+import type { LineIdentificationResult, SyntheticStudyResult } from '../../types/diagnostics.ts'
 
 const fmt = (value: number | null | undefined, digits = 4): string => {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'

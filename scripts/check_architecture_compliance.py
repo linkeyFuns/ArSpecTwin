@@ -42,12 +42,14 @@ REGISTRY = ROOT / "docs/v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
 WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
 REQUIRED_BINDINGS = {
-    "eedf-populations": ("population_kinetics", "/api/m2/simulator/eedf-cr"),
+    "synthesize-spec": ("physical_spectrum", "/api/scene-lab/virtual/spec/synthesize"),
     "synthesize": ("physical_spectrum", "/api/scene-lab/virtual/synthesize"),
+    "observe-spec": ("virtual_observation", "/api/scene-lab/virtual/spec/observe"),
     "observe": ("virtual_observation", "/api/scene-lab/virtual/observe"),
     "identify-lines": ("line_id_and_fit", "/api/diagnostics/identify-lines"),
-    "fit-line": ("line_id_and_fit", "/api/fit/line"),
+    "fit-line": ("line_id_and_fit", "/api/diagnostics/fit-line"),
     "synthetic-study": ("parameter_inversion", "/api/diagnostics/synthetic-study"),
+    "molecular-study": ("parameter_inversion", "/api/diagnostics/molecular-study"),
     "sweep": ("batch_virtual_experiments", "/api/scene-lab/virtual/sweep"),
     "replay": ("artifact_persistence_and_replay", "/api/scene-lab/virtual/runs/{run_id}/replay"),
     "sweep-replay": (

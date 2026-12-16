@@ -16,10 +16,11 @@ from arspectwin.simulate.authoritative_entries import (
     AUTHORITATIVE_TASK_ENTRIES,
     fit_synthetic_line,
 )
+from arspectwin.simulate.scientific_spec import build_preset_scientific_spec
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
 from backend import workbench_cli
 from backend.diagnostics_engine import DiagnosticsEngineService
-from backend.m1_simulator import SimulatorUnavailableError
+from backend.errors import SimulatorUnavailableError
 from backend.main import app as web
 from backend.virtual_lab import VirtualLabService
 from backend.workbench_operations import WorkbenchOperation
@@ -58,20 +59,18 @@ def test_workbench_cli_and_rest_dispatch_every_required_binding(
     presets = client.get("/api/scene-lab/virtual/presets").json()["builtin_presets"]
     instrument = next(entry for entry in presets if entry["config_id"] == "array-standard-v08")
     physics = {"species_mode": "n2_sps", "source_min_nm": 332.0, "source_max_nm": 383.0}
+    spec_payload = build_preset_scientific_spec("n2_sps").model_dump(mode="json")
     run_id = "0123456789ab"
     inputs = {
-        "eedf-populations": {
-            "energy_eV": [0, 20, 40], "probability_per_eV": [0, 0.05, 0],
-            "omitted_probability": 0, "description": "dispatch probe",
-            "energy_gap_convention": "atomic_gap", "electron_density_m3": 1e16,
-            "neutral_argon_density_m3": 1e21, "beta_1s4": 0.01, "beta_1s2": 0.1,
-        },
+        "synthesize-spec": {"scientific_spec": spec_payload},
         "synthesize": physics,
+        "observe-spec": {"scientific_spec": spec_payload, "instrument": instrument},
         "observe": {"physics": physics, "instrument": instrument},
         "identify-lines": {"wavelength_nm": [749, 750, 751, 752, 753],
                            "intensity": [0, 2, 10, 2, 0]},
         "fit-line": {},
         "synthetic-study": {},
+        "molecular-study": {},
         "sweep": {"physics": physics, "parameter": "n2_rotational_temperature_K",
                   "values": [600, 700], "instruments": [instrument]},
         "replay": None,
@@ -104,7 +103,7 @@ def test_synthetic_fit_rest_and_cli_reuse_same_use_case(
     case = AUTHORITATIVE_TASK_BY_ID["line_id_and_fit"]
     assert case.operation("fit_synthetic_line") is fit_synthetic_line
     expected = fit_synthetic_line(LineFitRequest.model_validate(payload)).model_dump(mode="json")
-    response = TestClient(web).post("/api/fit/line", json=payload)
+    response = TestClient(web).post("/api/diagnostics/fit-line", json=payload)
     assert response.status_code == 200, response.text
     assert response.json() == expected
 
@@ -261,18 +260,16 @@ def test_cli_and_rest_share_source_observation_and_archive_replay(
 def test_cli_and_rest_share_eedf_population_solver(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
-    payload = {
-        "energy_eV": [0.0, 20.0, 40.0], "probability_per_eV": [0.0, 0.05, 0.0],
-        "omitted_probability": 0.0, "description": "synthetic triangle",
-        "energy_gap_convention": "atomic_gap", "electron_density_m3": 1e16,
-        "neutral_argon_density_m3": 1e21, "beta_1s4": 0.01, "beta_1s2": 0.1,
-    }
-    response = TestClient(web).post("/api/m2/simulator/eedf-cr", json=payload)
+    spec = build_preset_scientific_spec("m2_eedf")
+    payload = {"scientific_spec": spec.model_dump(mode="json")}
+    response = TestClient(web).post("/api/scene-lab/virtual/spec/synthesize", json=payload)
     assert response.status_code == 200, response.text
-    assert _run_cli("eedf-populations", _request_file(tmp_path, payload), monkeypatch, capsys) == (
-        response.json()
-    )
-    assert response.json()["review_status"] == "unreviewed"
+    http_data = response.json()
+    cli_data = _run_cli("synthesize-spec", _request_file(tmp_path, payload), monkeypatch, capsys)
+    assert http_data["spectrum_sha256"] == cli_data["spectrum_sha256"]
+    assert http_data["kinetics_diagnostics"] == cli_data["kinetics_diagnostics"]
+    assert http_data["review_status"] == "unreviewed"
+    assert http_data["kinetics_diagnostics"]["state_count"] == 15
 
 
 @pytest.mark.local_raw_data

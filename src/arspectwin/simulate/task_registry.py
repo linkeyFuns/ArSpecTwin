@@ -162,8 +162,8 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         task_id="population_kinetics",
         scientific_domain="kinetics",
         task_label_zh="计算粒子布居与动力学",
-        request_schema="ScientificSynthesisRequest | M2EEDFCRRequest",
-        response_schema="VirtualSynthesizeResponse | M2EEDFCRResponse",
+        request_schema="ScientificSynthesisRequest",
+        response_schema="VirtualSynthesizeResponse",
         authoritative_use_case="arspectwin.kinetics.{reduced,eedf_network,transient_cr}",
         scientific_operators=(
             average_maxwellian_ground_rates,
@@ -176,21 +176,18 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
             "ar_i_15state_cr_eedf",
             "transient_ar_i_15state_cr",
         ),
-        rest_bindings=(
-            "/api/scene-lab/virtual/spec/synthesize",
-            "/api/m2/simulator/eedf-cr",
-        ),
-        cli_bindings=("eedf-populations",),
+        rest_bindings=("/api/scene-lab/virtual/spec/synthesize",),
+        cli_bindings=("synthesize-spec",),
         persistence_policy="optional_archive",
         validation_tests=(
             "tests/test_m2_maxwellian_network.py",
             "tests/test_m2_eedf_network.py",
-            "tests/test_transient_cr.py",
             "tests/test_v091_scientific_model_spec.py",
+            "tests/test_v091_scientific_regressions.py",
         ),
         workspace_id="simulation",
         registered_reference_entries=("arspectwin.kinetics.reduced::simulate_reduced_cr",),
-        compat_adapters=("backend.m2_eedf_rates::solve_eedf_cr_channels",),
+        compat_adapters=(),
         notes="15-state steady Maxwellian/EEDF CR, HiPIMS stiff transient CR, and Ar Boltzmann.",
     ),
     ScientificTaskDefinition(
@@ -298,17 +295,17 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         rest_bindings=(
             "/api/diagnostics/identify-lines",
             "/api/diagnostics/fit-line",
-            "/api/fit/line",
         ),
         cli_bindings=("identify-lines", "fit-line"),
         persistence_policy="stateless",
         validation_tests=(
             "tests/test_v09_authoritative_entries.py",
+            "tests/test_v091_scientific_regressions.py",
             "tests/test_diagnostics_engine.py",
         ),
         workspace_id="analysis",
-        registered_reference_entries=("backend.routers.fit",),
-        compat_adapters=("backend.routers.fit::fit_line",),
+        registered_reference_entries=(),
+        compat_adapters=(),
         notes="3319-row / 735-transition NIST full-vacuum catalog with blend & missing-A flags.",
     ),
     ScientificTaskDefinition(
@@ -406,16 +403,15 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
     ),
 )
 
-# Note: population_kinetics and physical_spectrum intentionally share the spec synthesis endpoint
-# for EEDF/CR source runs; register unique REST paths cleanly by letting population_kinetics own
-# /api/m2/simulator/eedf-cr while physical_spectrum owns /api/scene-lab/virtual/spec/synthesize.
+# population_kinetics executes via physical_spectrum's ScientificModelSpec synthesis endpoint
+# (/api/scene-lab/virtual/spec/synthesize + synthesize-spec); keep primary REST/CLI index unique
+# by assigning /spec/synthesize and synthesize-spec ownership to physical_spectrum.
 _REGISTRY_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = tuple(
     ScientificTaskDefinition(
         **{
             **defn.__dict__,
-            "rest_bindings": tuple(
-                r for r in defn.rest_bindings if r != "/api/scene-lab/virtual/spec/synthesize"
-            ),
+            "rest_bindings": (),
+            "cli_bindings": (),
         }
     )
     if defn.task_id == "population_kinetics"

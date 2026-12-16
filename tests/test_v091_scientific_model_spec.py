@@ -27,10 +27,11 @@ from arspectwin.simulate.scientific_spec import (
     TransferModelSpec,
     build_preset_scientific_spec,
 )
-from backend.m2_simulator import M2EEDFCRRequest, M2MaxwellianSourceConditions
+from backend.m2_eedf_rates import M2EEDFCRRequest
 from backend.main import create_app
-from backend.transient_molecular_workbench import ArN2SourceConditions
 from backend.virtual_lab import (
+    ArN2SourceConditions,
+    M2MaxwellianSourceConditions,
     ScientificObservationRequest,
     VirtualLabService,
     VirtualObserveRequest,

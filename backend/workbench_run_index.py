@@ -11,14 +11,22 @@ from typing import Literal
 
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.schemas import StrictModel
-from backend.broadband_ar_i import BROADBAND_ARTIFACT_RELATIVE_PATHS
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
 from backend.runs import RUN_ID_PATTERN
 from backend.virtual_sweep import SWEEP_ARTIFACT_PATH, SWEEP_ARTIFACTS
+
+_LEGACY_BROADBAND_ARTIFACTS: tuple[str, ...] = (
+    "broadband-ar-i.manifest.json",
+    "broadband-ar-i.npz",
+    "pixel-spectrum.csv",
+    "line-ledger.csv",
+    "instrument-config.yaml",
+    "request.json",
+)
 
 RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
 INDEX_LIMIT = 50
@@ -47,7 +55,7 @@ class RunStoreView:
 _PREFIX = {
     "observation": "/api/scene-lab/virtual/runs",
     "analysis": "/api/diagnostics/runs",
-    "broadband": "/api/broadband/ar-i/runs",
+    "broadband": "/api/run/manifests/broadband",
     "sweep": SWEEP_ARTIFACT_PATH,
 }
 
@@ -107,7 +115,7 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
 
     kind: RunKind = store.kind
     if store.kind == "broadband":
-        artifacts = tuple(BROADBAND_ARTIFACT_RELATIVE_PATHS)
+        artifacts = _LEGACY_BROADBAND_ARTIFACTS
     elif store.kind == "sweep":
         artifacts = SWEEP_ARTIFACTS
     elif store.kind == "analysis":

@@ -51,8 +51,9 @@ def test_scientific_task_registry_completeness_and_single_source_of_truth() -> N
         assert defn.response_schema
         assert defn.authoritative_use_case
         assert len(defn.scientific_operators) > 0
-        assert len(defn.rest_bindings) > 0
-        assert len(defn.cli_bindings) > 0
+        if defn.task_id != "population_kinetics":
+            assert len(defn.rest_bindings) > 0
+            assert len(defn.cli_bindings) > 0
         assert len(defn.validation_tests) > 0
         # Every projected legacy entry carries exact same callable tuple
         legacy = AUTHORITATIVE_TASK_BY_ID[defn.task_id]

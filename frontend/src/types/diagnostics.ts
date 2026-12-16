@@ -1,4 +1,4 @@
-import type { ApiSchemas } from './api.generated'
+import type { ApiSchemas } from '../api/generated/api.generated.ts'
 
 export type LineFitRequest = ApiSchemas['LineFitRequest']
 export type LineFitResponse = ApiSchemas['LineFitResponse']

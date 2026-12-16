@@ -25,8 +25,6 @@ from backend.errors import (
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.m2_eedf_rates import M2EEDFCRRequest
-from backend.m2_simulator import service as m2
 from backend.virtual_lab import (
     ScientificObservationRequest,
     VirtualObserveRequest,
@@ -35,7 +33,6 @@ from backend.virtual_lab import (
 )
 from backend.virtual_sweep import WorkbenchSweepRequest
 from backend.workbench_operations import (
-    EEDF_POPULATIONS,
     FIT_LINE,
     IDENTIFY_LINES,
     MOLECULAR_STUDY,
@@ -77,9 +74,6 @@ def _archive_command(
 
 
 CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
-    EEDF_POPULATIONS.command: partial(
-        _service_command, EEDF_POPULATIONS, lambda: m2, M2EEDFCRRequest,
-    ),
     SPEC_SYNTHESIZE.command: partial(
         _service_command, SPEC_SYNTHESIZE, lambda: virtual_lab_service, ScientificSynthesisRequest,
     ),

@@ -15,9 +15,9 @@ from arspectwin.schemas import AtomicSnapshot, StrictModel
 from arspectwin.simulate.virtual_observation import VirtualObservationResult
 from arspectwin.spectra.contract_v2 import SpectrumV2
 from arspectwin.spectra.cr import atomic_cr_spectrum
-from backend.scene_lab import _CODE_IDENTITY
+from backend.code_identity import CODE_IDENTITY
 
-CODE_SHA256 = str(_CODE_IDENTITY["source_tree_sha256"])
+CODE_SHA256 = str(CODE_IDENTITY["source_tree_sha256"])
 
 
 class VirtualSourceIdentity(StrictModel):
