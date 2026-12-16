@@ -698,6 +698,16 @@ class SavedInstrumentConfigSummary(StrictModel):
     relative_path: str
 
 
+class SourceWorkbenchPreset(StrictModel):
+    """Starting window and local availability for an existing scientific preset."""
+
+    preset_id: VirtualPhysicsMode
+    available: bool
+    source_window_nm: tuple[float, float]
+    instrument_window_nm: tuple[float, float]
+    default_instrument_id: str
+
+
 class VirtualLabPresetsResponse(StrictModel):
     ar_i_available: bool
     ar_ii_available: bool
@@ -708,6 +718,8 @@ class VirtualLabPresetsResponse(StrictModel):
     builtin_presets: tuple[VirtualInstrumentConfig, ...]
     saved_configs: tuple[SavedInstrumentConfigSummary, ...]
     scientific_presets: tuple[ScientificPresetDescriptor, ...] = SCIENTIFIC_PRESETS
+    workbench_presets: tuple[SourceWorkbenchPreset, ...] = ()
+    default_source_preset_id: VirtualPhysicsMode = "n2_sps"
 
 
 class SaveInstrumentConfigRequest(StrictModel):
@@ -995,15 +1007,43 @@ class VirtualLabService:
             except ValueError:
                 pass
         m2_available, m2_eedf_available = self._m2.source_availability()
+        ar_i_available = self._species_available("Ar I")
+        ar_ii_available = self._species_available("Ar II")
+        n2_available = (self.source_root / _N2_CATALOG_REL).is_file()
+        uv_windows = ((332.0, 383.0), (334.0, 381.0))
+        ar_windows = ((740.0, 820.0), (745.0, 815.0))
+        workbench = {
+            "ar_i": (ar_i_available, ar_windows),
+            "ar_i_ar_ii": (ar_i_available and ar_ii_available, ((400.0, 500.0), (405.0, 495.0))),
+            "n2_sps": (n2_available, uv_windows),
+            "n2_triplet": (n2_available, uv_windows),
+            "ar_n2": (n2_available, uv_windows),
+            "m2_cr": (m2_available, ar_windows),
+            "m2_eedf": (m2_eedf_available, ar_windows),
+            "transient_ar_i": (m2_available, ((744.0, 756.0), (745.0, 755.0))),
+        }
         return VirtualLabPresetsResponse(
-            ar_i_available=self._species_available("Ar I"),
-            ar_ii_available=self._species_available("Ar II"),
+            ar_i_available=ar_i_available,
+            ar_ii_available=ar_ii_available,
             m2_available=m2_available,
             m2_eedf_available=m2_eedf_available,
-            n2_sps_available=(self.source_root / _N2_CATALOG_REL).is_file(),
+            n2_sps_available=n2_available,
             hardware_profile_available=hw_path is not None,
             builtin_presets=builtins,
             saved_configs=tuple(saved),
+            workbench_presets=tuple(
+                SourceWorkbenchPreset(
+                    preset_id=descriptor.preset_id,
+                    available=workbench[descriptor.preset_id][0],
+                    source_window_nm=workbench[descriptor.preset_id][1][0],
+                    instrument_window_nm=workbench[descriptor.preset_id][1][1],
+                    default_instrument_id=(
+                        "iccd-gated-v08" if descriptor.temporal_regime == "transient"
+                        else "array-standard-v08"
+                    ),
+                )
+                for descriptor in SCIENTIFIC_PRESETS
+            ),
         )
 
     def capabilities(self) -> VirtualCapabilitiesResponse:

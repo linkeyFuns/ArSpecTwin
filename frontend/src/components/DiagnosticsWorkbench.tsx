@@ -1,126 +1,10 @@
 import { useEffect, useState } from 'react'
+import { requestJson } from '../api/client'
+import { SyntheticDiagnosticStudyRequestDefaults } from '../types/api.generated'
+import type { DiagnosticsStatus, LineIdentificationResult, SyntheticStudyResult } from '../types/diagnostics'
 import { SpectrumChart } from './SpectrumChart'
 
-interface DiagnosticsStatus {
-  available: boolean
-  message: string | null
-  missing: string[]
-  registered_source_rows: number | null
-  computable_transitions: number | null
-  identification_only_rows: number | null
-  capabilities: string[]
-  evidence_level: string
-  simulation_assumption_only: boolean
-  experimental_validation: boolean
-}
-
-interface ParameterRecoveryRow {
-  name: string
-  unit: string
-  truth: number
-  estimate: number
-  absolute_error: number
-  relative_error: number
-  local_fisher_std: number | null
-}
-
-interface UncertaintyCategoryRow {
-  category: string
-  status: 'quantified' | 'unknown' | 'not_applicable'
-  method: string | null
-  parameter_std_physical: Record<string, number> | null
-  summary_note: string
-}
-
-interface VirtualDesignRow {
-  candidate_id: string
-  description: string
-  observation_kind: string
-  nominal_resolution_nm: number
-  valid_channels: number
-  saturated_channels: number
-  peak_snr: number
-  effective_rank: number
-  is_locally_full_rank: boolean
-  condition_number: number | null
-  fisher_logdet: number | null
-  worst_parameter_relative_std: number | null
-  status_note: string
-}
-
-interface SyntheticStudyResult {
-  run_id: string
-  status: 'converged' | 'blocked'
-  reason_code: string | null
-  replay_digest: string
-  evaluation_point_source: 'estimated_physical' | 'truth_fallback'
-  wavelength_nm: number[]
-  observed_counts: number[]
-  predicted_counts: Array<number | null>
-  residuals_counts: Array<number | null>
-  whitened_residuals: Array<number | null>
-  valid_mask: boolean[]
-  parameter_recovery: ParameterRecoveryRow[]
-  unrecoverable_diagnosis: string[]
-  data_effective_rank: number
-  free_parameter_count: number
-  is_data_locally_full_rank: boolean
-  condition_number: number | null
-  singular_values: number[]
-  weakest_direction: Record<string, number>
-  correlation_matrix: number[][] | null
-  locality_caveat: string
-  uncertainty_budget: UncertaintyCategoryRow[]
-  complete_scientific_uncertainty_quantified: boolean
-  experiment_design: VirtualDesignRow[]
-  experiment_design_ranking: string[]
-  experiment_design_caveat: string
-  artifacts: Record<string, string>
-  evidence_level: string
-  simulation_assumption_only: boolean
-  experimental_validation: boolean
-}
-
-interface IdentifiedCandidateRow {
-  species: string
-  source_row: number | null
-  transition_id: string | null
-  catalog_wavelength_nm: number
-  catalog_medium: string
-  wavelength_kind: string
-  matched_wavelength_nm: number
-  delta_wavelength_nm: number
-  einstein_a_s: number | null
-  computable_line_strength: boolean
-  missing_fields: string[]
-}
-
-interface IdentifiedPeakRow {
-  peak_index: number
-  wavelength_nm: number
-  peak_height: number
-  prominence: number
-  integrated_area: number
-  fwhm_nm: number | null
-  assignment_status: 'unique' | 'ambiguous' | 'unmatched'
-  blended: boolean
-  resolution_adequacy: 'resolved' | 'blended_at_instrument_fwhm' | 'unknown_resolution'
-  nearest_candidate_separation_nm: number | null
-  uncertainty_note: string
-  candidates: IdentifiedCandidateRow[]
-  nearby_blend_candidates: IdentifiedCandidateRow[]
-}
-
-interface LineIdentificationResult {
-  wavelength_medium: string
-  registered_source_rows: number
-  computable_transitions: number
-  identification_only_rows: number
-  peak_count: number
-  peaks: IdentifiedPeakRow[]
-  simulation_assumption_only: boolean
-  experimental_validation: boolean
-}
+const defaults = SyntheticDiagnosticStudyRequestDefaults
 
 const fmt = (value: number | null | undefined, digits = 4): string => {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
@@ -132,29 +16,6 @@ const fmt = (value: number | null | undefined, digits = 4): string => {
 const fmtPercent = (value: number | null | undefined): string => {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
   return `${(value * 100).toFixed(2)}%`
-}
-
-const formatApiError = (payload: unknown, fallbackStatus: number): string => {
-  if (typeof payload === 'object' && payload !== null && 'detail' in payload) {
-    const detail = (payload as { detail?: unknown }).detail
-    if (typeof detail === 'string' && detail.trim().length > 0) return detail
-    if (Array.isArray(detail)) {
-      const parts = detail
-        .map((item) => {
-          if (typeof item === 'string') return item
-          if (typeof item === 'object' && item !== null) {
-            const rec = item as { loc?: unknown[]; msg?: unknown }
-            const loc = Array.isArray(rec.loc) ? rec.loc.join('.') : ''
-            const msg = typeof rec.msg === 'string' ? rec.msg : JSON.stringify(item)
-            return loc ? `${loc}: ${msg}` : msg
-          }
-          return String(item)
-        })
-        .filter((s) => s.length > 0)
-      if (parts.length > 0) return parts.join('；')
-    }
-  }
-  return `HTTP ${fallbackStatus}`
 }
 
 const parseFiniteNumber = (raw: string, label: string): number => {
@@ -175,24 +36,23 @@ export function DiagnosticsWorkbench() {
   const [identifyError, setIdentifyError] = useState<string | null>(null)
   const [lineIdResult, setLineIdResult] = useState<LineIdentificationResult | null>(null)
 
-  const [wlMin, setWlMin] = useState('745')
-  const [wlMax, setWlMax] = useState('820')
-  const [pixels, setPixels] = useState('200')
-  const [ilsfFwhm, setIlsfFwhm] = useState('0.1')
-  const [trueTexc, setTrueTexc] = useState('0.85')
-  const [trueCol, setTrueCol] = useState('5e12')
-  const [trueSigma, setTrueSigma] = useState('25')
-  const [initTexc, setInitTexc] = useState('0.65')
-  const [initCol, setInitCol] = useState('2e12')
-  const [initSigma, setInitSigma] = useState('18')
-  const [includeNoise, setIncludeNoise] = useState(true)
-  const [seed, setSeed] = useState('20261213')
-  const [includeDesign, setIncludeDesign] = useState(true)
+  const [wlMin, setWlMin] = useState(String(defaults.wavelength_min_nm))
+  const [wlMax, setWlMax] = useState(String(defaults.wavelength_max_nm))
+  const [pixels, setPixels] = useState(String(defaults.pixel_count))
+  const [ilsfFwhm, setIlsfFwhm] = useState(String(defaults.ilsf_fwhm_nm))
+  const [trueTexc, setTrueTexc] = useState(String(defaults.true_excitation_temperature_eV))
+  const [trueCol, setTrueCol] = useState(String(defaults.true_upper_column_density_m2))
+  const [trueSigma, setTrueSigma] = useState(String(defaults.true_intrinsic_gaussian_sigma_pm))
+  const [initTexc, setInitTexc] = useState(String(defaults.initial_excitation_temperature_eV))
+  const [initCol, setInitCol] = useState(String(defaults.initial_upper_column_density_m2))
+  const [initSigma, setInitSigma] = useState(String(defaults.initial_intrinsic_gaussian_sigma_pm))
+  const [includeNoise, setIncludeNoise] = useState<boolean>(defaults.include_noise)
+  const [seed, setSeed] = useState(String(defaults.random_seed))
+  const [includeDesign, setIncludeDesign] = useState<boolean>(defaults.include_experiment_design)
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/diagnostics/status', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    requestJson('GET /api/diagnostics/status', { signal: controller.signal })
       .then((data: DiagnosticsStatus) => setStatus(data))
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return
@@ -210,7 +70,7 @@ export function DiagnosticsWorkbench() {
       const payload = {
         wavelength_min_nm: parseFiniteNumber(wlMin, '波段起点'),
         wavelength_max_nm: parseFiniteNumber(wlMax, '波段终点'),
-        pixel_count: Math.round(parseFiniteNumber(pixels, '像素数')),
+        pixel_count: parseFiniteNumber(pixels, '像素数'),
         ilsf_fwhm_nm: parseFiniteNumber(ilsfFwhm, 'ILSF FWHM'),
         true_excitation_temperature_eV: parseFiniteNumber(trueTexc, '真值 T_exc'),
         true_upper_column_density_m2: parseFiniteNumber(trueCol, '真值 N_upper'),
@@ -219,19 +79,10 @@ export function DiagnosticsWorkbench() {
         initial_upper_column_density_m2: parseFiniteNumber(initCol, '初值 N_upper'),
         initial_intrinsic_gaussian_sigma_pm: parseFiniteNumber(initSigma, '初值 σ_int'),
         include_noise: includeNoise,
-        random_seed: Math.round(parseFiniteNumber(seed, '随机种子')),
+        random_seed: parseFiniteNumber(seed, '随机种子'),
         include_experiment_design: includeDesign,
       }
-      const response = await fetch('/api/diagnostics/synthetic-study', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!response.ok) {
-        const errPayload: unknown = await response.json().catch(() => ({}))
-        throw new Error(formatApiError(errPayload, response.status))
-      }
-      const data = (await response.json()) as SyntheticStudyResult
+      const data = await requestJson('POST /api/diagnostics/synthetic-study', { body: payload })
       setResult(data)
     } catch (err: unknown) {
       setRunError(err instanceof Error ? err.message : '诊断运行失败')
@@ -246,23 +97,16 @@ export function DiagnosticsWorkbench() {
     setIdentifyError(null)
     try {
       const fwhm = parseFiniteNumber(ilsfFwhm, 'ILSF FWHM')
-      const response = await fetch('/api/diagnostics/identify-lines', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await requestJson('POST /api/diagnostics/identify-lines', {
+        body: {
           wavelength_nm: result.wavelength_nm,
           intensity: result.observed_counts,
           wavelength_medium: 'vacuum',
           min_prominence: 25.0,
-          match_tolerance_nm: Math.max(0.05, fwhm * 0.6),
+          match_tolerance_policy: 'resolution_scaled',
           instrument_fwhm_nm: fwhm,
-        }),
+        },
       })
-      if (!response.ok) {
-        const errPayload: unknown = await response.json().catch(() => ({}))
-        throw new Error(formatApiError(errPayload, response.status))
-      }
-      const data = (await response.json()) as LineIdentificationResult
       setLineIdResult(data)
     } catch (err: unknown) {
       setIdentifyError(err instanceof Error ? err.message : '谱线识别失败')

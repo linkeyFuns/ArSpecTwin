@@ -109,6 +109,15 @@ class LineIdentificationRequest(BaseModel):
     baseline: float | None = Field(default=None)
     match_tolerance_nm: float = Field(default=0.05, gt=0.0, le=5.0)
     instrument_fwhm_nm: float | None = Field(default=0.10, gt=0.0, le=10.0)
+    match_tolerance_policy: Literal["fixed", "resolution_scaled"] = "fixed"
+
+    def effective_match_tolerance_nm(self) -> float:
+        """Return the explicit tolerance or the existing workbench resolution policy."""
+        if self.match_tolerance_policy == "fixed":
+            return self.match_tolerance_nm
+        if self.instrument_fwhm_nm is None:
+            raise ValueError("resolution_scaled matching requires instrument_fwhm_nm")
+        return max(0.05, self.instrument_fwhm_nm * 0.6)
 
     @model_validator(mode="after")
     def _validate_arrays(self) -> LineIdentificationRequest:
@@ -118,6 +127,12 @@ class LineIdentificationRequest(BaseModel):
             not math.isfinite(v) for v in self.intensity
         ):
             raise ValueError("wavelength_nm and intensity must contain only finite numbers")
+        if self.match_tolerance_policy == "resolution_scaled" and (
+            "match_tolerance_nm" in self.model_fields_set
+        ):
+            raise ValueError("provide match_tolerance_nm only with fixed matching")
+        if self.effective_match_tolerance_nm() > 5.0:
+            raise ValueError("effective match tolerance must be <= 5 nm")
         return self
 
 
@@ -429,7 +444,7 @@ class DiagnosticsEngineService:
             identifications = identify_spectral_peaks(
                 peaks,
                 catalog,
-                match_tolerance_nm=request.match_tolerance_nm,
+                match_tolerance_nm=request.effective_match_tolerance_nm(),
                 instrument_fwhm_nm=request.instrument_fwhm_nm,
             )
         except ValueError as error:

@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { ExperimentIntakeInspectResponse, ExperimentInterfaceStatus } from '../types'
-
-async function readError(res: Response): Promise<string> {
-  try {
-    const body = (await res.json()) as { detail?: unknown }
-    if (typeof body.detail === 'string') return body.detail
-    if (body.detail !== undefined) return JSON.stringify(body.detail)
-  } catch {
-    // Fall back to HTTP status.
-  }
-  return `后端返回 ${res.status}`
-}
+import { requestJson } from '../api/client'
+import type { ExperimentIntakeInspectResponse, ExperimentInterfaceStatus } from '../types/experiment'
 
 export function ExperimentInterface() {
   const [status, setStatus] = useState<ExperimentInterfaceStatus | null>(null)
@@ -24,9 +14,7 @@ export function ExperimentInterface() {
     let active = true
     const init = async () => {
       try {
-        const res = await fetch('/api/experiment/status')
-        if (!res.ok) throw new Error(await readError(res))
-        const data = (await res.json()) as ExperimentInterfaceStatus
+        const data = await requestJson('GET /api/experiment/status')
         if (!active) return
         setStatus(data)
       } catch (err) {
@@ -45,13 +33,10 @@ export function ExperimentInterface() {
     setError(null)
     setReport(null)
     try {
-      const res = await fetch('/api/experiment/inspect-intake', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ manifest_path: manifestPath, data_root: dataRoot }),
+      const data = await requestJson('POST /api/experiment/inspect-intake', {
+        body: { manifest_path: manifestPath, data_root: dataRoot },
       })
-      if (!res.ok) throw new Error(await readError(res))
-      setReport((await res.json()) as ExperimentIntakeInspectResponse)
+      setReport(data)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {

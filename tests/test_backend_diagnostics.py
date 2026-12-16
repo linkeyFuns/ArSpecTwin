@@ -81,6 +81,23 @@ def test_diagnostics_http_endpoints_end_to_end_and_security_guards(
     assert id_body["experimental_validation"] is False
     assert any(c["species"] == "Ar I" for c in id_body["peaks"][0]["candidates"])
 
+    payload = {
+        "wavelength_nm": wl.tolist(), "intensity": y.tolist(),
+        "min_prominence": 20.0, "instrument_fwhm_nm": 0.10,
+    }
+    scaled = client.post("/api/diagnostics/identify-lines", json={
+        **payload, "match_tolerance_policy": "resolution_scaled",
+    })
+    fixed = client.post("/api/diagnostics/identify-lines", json={
+        **payload, "match_tolerance_nm": 0.06,
+    })
+    assert scaled.status_code == fixed.status_code == 200
+    assert scaled.json() == fixed.json()
+    invalid = client.post("/api/diagnostics/identify-lines", json={
+        **payload, "match_tolerance_policy": "resolution_scaled", "match_tolerance_nm": 0.06,
+    })
+    assert invalid.status_code == 422
+
     # 3. POST /api/diagnostics/synthetic-study via HTTP (also check fine 0.02 nm boundary, R4).
     study_resp = client.post(
         "/api/diagnostics/synthetic-study",

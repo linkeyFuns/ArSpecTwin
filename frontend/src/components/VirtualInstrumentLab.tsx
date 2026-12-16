@@ -1,76 +1,20 @@
 import { useEffect, useState } from 'react'
+import { requestJson } from '../api/client'
+import {
+  ArN2SourceConditionsDefaults,
+  M2MaxwellianSourceConditionsDefaults,
+  VirtualLabPresetsResponseDefaults,
+  VirtualPhysicsRequestDefaults,
+  VirtualTransientConditionsDefaults,
+} from '../types/api.generated'
+import type {
+  ArIIAbundance, ModelCapability, SourceRequest, SourceResult, SourceMode,
+  TabulatedEEDF, TransientDrive, TransientSource,
+} from '../types/simulation'
+import type {
+  DerivedOptics, ObservationResult, TimeResolvedCounts, VirtualInstrumentConfig, VirtualPresets,
+} from '../types/instrument'
 import { SpectrumChart } from './SpectrumChart'
-
-interface TrackedParameter {
-  value: number | null
-  unit: string
-  source: string
-  source_ref?: string
-  uncertainty?: number | null
-  is_assumption: boolean
-  reviewed: boolean
-}
-
-interface VirtualInstrumentConfig {
-  schema_version: 'virtual-instrument-config/1'
-  config_id: string
-  label: string
-  mode: 'ideal' | 'parametric' | 'calibrated'
-  kind:
-    | 'ideal_spectrum'
-    | 'array_spectrometer'
-    | 'scanning_monochromator'
-    | 'pmt_mcs_time_resolved'
-    | 'gated_intensified_array'
-  wavelength_medium: 'vacuum' | 'air'
-  requires_transient_source: boolean
-  band_min_nm: number
-  band_max_nm: number
-  n_channels: number
-  ilsf_fwhm_nm: TrackedParameter
-  ilsf_lorentz_fraction: TrackedParameter
-  exposure_s: TrackedParameter
-  dark_rate_counts_s: TrackedParameter
-  gate_delay_s?: TrackedParameter
-  gate_width_s?: TrackedParameter
-  bin_width_s?: TrackedParameter
-  trigger_jitter_sigma_s?: TrackedParameter
-  bin_count?: number | null
-  acquired_windows?: number | null
-  [key: string]: unknown
-}
-
-interface SavedConfigSummary {
-  config_id: string
-  label: string
-  mode: string
-  kind: string
-  config_sha256: string
-  relative_path: string
-}
-
-interface PresetsResponse {
-  ar_i_available: boolean
-  ar_ii_available: boolean
-  m2_available: boolean
-  m2_eedf_available: boolean
-  n2_sps_available: boolean
-  hardware_profile_available: boolean
-  builtin_presets: VirtualInstrumentConfig[]
-  saved_configs: SavedConfigSummary[]
-}
-
-interface SpectrumCurves {
-  wavelength_nm: number[]
-  intrinsic_W_m2_sr_nm: number[]
-  emergent_W_m2_sr_nm: number[]
-  convolved_W_m2_sr_nm: number[] | null
-  full_point_count: number
-  species_W_m2_sr_nm: Record<string, number[]>
-}
-
-type VirtualPhysicsMode = 'ar_i' | 'ar_i_ar_ii' | 'n2_sps' | 'n2_triplet'
-  | 'm2_cr' | 'm2_eedf' | 'ar_n2' | 'transient_ar_i'
 
 function parseJsonObject(text: string): Record<string, unknown> | null {
   try {
@@ -84,81 +28,6 @@ function parseJsonObject(text: string): Record<string, unknown> | null {
   return null
 }
 
-interface TransientSourcePreview {
-  trajectory_sha256: string
-  method: string
-  spectrum_time_s: number
-  time_s: number[]
-  electron_temperature_eV: number[]
-  electron_density_m3: number[]
-  population_by_state_m3: Record<string, number[]>
-  state_labels: Record<string, string>
-}
-
-interface TimeResolvedCounts {
-  time_bin_centers_s: number[]
-  expected_counts_by_wavelength_and_bin: number[][]
-  sampled_counts_by_wavelength_and_bin: number[][] | null
-  trigger_delay_s: number
-  trigger_jitter_std_s: number
-}
-
-interface SynthesizeResponse {
-  physics_cache_id: string
-  species_mode: VirtualPhysicsMode
-  spectrum_sha256: string
-  line_counts: Record<string, number>
-  scientific_scope: string
-  missing_physics: string[]
-  transient_source: TransientSourcePreview | null
-  n2_coupling_model: string | null
-  photon_energy_convention?: string | null
-  run_id?: string | null
-  artifacts?: Record<string, string>
-  spectrum: SpectrumCurves
-}
-
-interface ObserveResponse extends SynthesizeResponse {
-  kinetics_recomputed: boolean
-  instrument_enabled: boolean
-  config_id: string
-  config_sha256: string
-  mode: string
-  kind: string
-  capability_level: string
-  calibrated_absolute_counts: boolean
-  simulation_assumption_only: boolean
-  experimental_validation: false
-  degradation_reasons: string[]
-  assumption_parameters: string[]
-  provenance_summary: Record<string, string>
-  parameter_roles: Record<string, 'operator' | 'identity_only' | 'inactive'>
-  applicability_notes: string[]
-  time_resolved_counts: TimeResolvedCounts | null
-  gate_mean_spectrum: SpectrumCurves | null
-  observation_axis_nm: number[]
-  observation_unit: string
-  sampled_observation_unit: string | null
-  expected_observation: number[]
-  sampled_observation: number[] | null
-  iccd_readout: { expected_full_well_mask: boolean[]; sampled_saturated_mask: boolean[] | null } | null
-  run_id: string | null
-  artifacts: Record<string, string>
-}
-
-interface DerivedOptics {
-  incidence_angle_deg: number
-  diffraction_angle_deg: number
-  reciprocal_linear_dispersion_nm_per_mm: TrackedParameter
-  slit_bandpass_nm: TrackedParameter
-  diffraction_limit_nm: TrackedParameter
-  pixel_dispersion_nm: TrackedParameter | null
-  estimated_fwhm_nm: TrackedParameter
-  geometric_etendue_m2_sr: TrackedParameter
-  approximation_notes: string[]
-}
-
-const API = '/api/scene-lab/virtual'
 const fieldCls =
   'w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900'
 const cardCls = 'rounded-lg border border-slate-200 bg-white p-4'
@@ -170,75 +39,61 @@ const syntheticDrive = JSON.stringify({
   line_of_sight_m: 0.05,
 }, null, 2)
 
-const transientArrayPreset = 'iccd-gated-v08'
-const steadyArrayPreset = 'array-standard-v08'
-
-async function readJson<T>(res: Response): Promise<T> {
-  const body = await res.json()
-  if (res.ok) return body as T
-  if (typeof body.detail === 'string') throw new Error(body.detail)
-  if (Array.isArray(body.detail)) {
-    throw new Error(
-      body.detail
-        .map((e: { loc?: unknown[]; msg?: string }) =>
-          `${Array.isArray(e.loc) ? e.loc.join('.') + ': ' : ''}${e.msg ?? '无效参数'}`,
-        )
-        .join('；'),
-    )
-  }
-  throw new Error(`虚拟实验室请求失败（HTTP ${res.status}）`)
-}
+const sourceDefaults = VirtualPhysicsRequestDefaults
+const initialPreset = VirtualLabPresetsResponseDefaults.default_source_preset_id
+const crDefaults = M2MaxwellianSourceConditionsDefaults
 
 export function VirtualInstrumentLab() {
-  const [presets, setPresets] = useState<PresetsResponse | null>(null)
-  const [speciesMode, setSpeciesMode] = useState<VirtualPhysicsMode>('n2_sps')
-  const [sourceMinNm, setSourceMinNm] = useState(332.0)
-  const [sourceMaxNm, setSourceMaxNm] = useState(383.0)
-  const [samplingFwhmNm, setSamplingFwhmNm] = useState(0.05)
-  const [texcEv, setTexcEv] = useState(1.0)
-  const [tgasK, setTgasK] = useState(600.0)
+  const [presets, setPresets] = useState<VirtualPresets | null>(null)
+  const [capabilities, setCapabilities] = useState<ModelCapability[]>([])
+  const [speciesMode, setSpeciesMode] = useState<SourceMode>(initialPreset)
+  const [sourceMinNm, setSourceMinNm] = useState<number>(sourceDefaults.source_min_nm)
+  const [sourceMaxNm, setSourceMaxNm] = useState<number>(sourceDefaults.source_max_nm)
+  const [samplingFwhmNm, setSamplingFwhmNm] = useState<number>(sourceDefaults.source_sampling_fwhm_nm)
+  const [texcEv, setTexcEv] = useState<number>(sourceDefaults.excitation_temperature_eV)
+  const [tgasK, setTgasK] = useState<number>(sourceDefaults.gas_temperature_K)
   const [populationMode, setPopulationMode] = useState<
     'boltzmann_upper_column' | 'boltzmann_neutral_gas'
-  >('boltzmann_upper_column')
-  const [neutralArDensity, setNeutralArDensity] = useState(1e20)
-  const [losM, setLosM] = useState(0.1)
-  const [colDensity, setColDensity] = useState(1e15)
-  const [arIiTexcEv, setArIiTexcEv] = useState(1.8)
-  type ArIIAbundance = { kind: 'density_ratio' | 'ionization_fraction'; value: number }
-  const [arIiAbundance, setArIiAbundance] = useState<ArIIAbundance>({ kind: 'density_ratio', value: 0.05 })
+  >(sourceDefaults.population_mode)
+  const [neutralArDensity, setNeutralArDensity] = useState<number>(sourceDefaults.neutral_argon_density_m3)
+  const [losM, setLosM] = useState<number>(sourceDefaults.line_of_sight_m)
+  const [colDensity, setColDensity] = useState<number>(sourceDefaults.total_upper_column_density_m2)
+  const [arIiTexcEv, setArIiTexcEv] = useState<number>(sourceDefaults.ar_ii_excitation_temperature_eV)
+  const [arIiAbundance, setArIiAbundance] = useState<ArIIAbundance>({ kind: 'density_ratio', value: sourceDefaults.ar_ii_ion_fraction })
   const [convertedAbundance, setConvertedAbundance] = useState<ArIIAbundance | null>(null)
   const displayedAbundance = convertedAbundance ?? arIiAbundance
-  const [arIiUpperColumnRatio, setArIiUpperColumnRatio] = useState(0.05)
+  const [arIiUpperColumnRatio, setArIiUpperColumnRatio] = useState<number>(sourceDefaults.ar_ii_ion_fraction)
   const [savePhysicsArtifacts, setSavePhysicsArtifacts] = useState(false)
-  const [n2TrotK, setN2TrotK] = useState(650.0)
-  const [n2ColDensity, setN2ColDensity] = useState(2e14)
+  const [n2TrotK, setN2TrotK] = useState<number>(sourceDefaults.n2_rotational_temperature_K)
+  const [n2ColDensity, setN2ColDensity] = useState<number>(sourceDefaults.n2_upper_v0_column_density_m2)
   const [arPopulations, setArPopulations] = useState({
-    ar_blend_population_m3: 1e14,
-    ar_isolated_population_m3: 1.2e14,
+    ar_blend_population_m3: Number(ArN2SourceConditionsDefaults.ar_blend_population_m3),
+    ar_isolated_population_m3: Number(ArN2SourceConditionsDefaults.ar_isolated_population_m3),
   })
   const [mixedTriplet, setMixedTriplet] = useState(false)
   const [driveText, setDriveText] = useState(syntheticDrive)
-  const [transientMethod, setTransientMethod] = useState('Radau')
+  const [transientMethod, setTransientMethod] = useState<'Radau' | 'BDF'>(VirtualTransientConditionsDefaults.method)
   const isTransient = speciesMode === 'transient_ar_i'
   const isMixed = speciesMode === 'ar_n2'
   const [crConditions, setCrConditions] = useState({
-    electron_density_m3: 1e16,
-    neutral_argon_density_m3: 1e21,
-    beta_1s4: 0.01,
-    beta_1s2: 0.1,
+    electron_density_m3: Number(crDefaults.electron_density_m3),
+    neutral_argon_density_m3: Number(crDefaults.neutral_argon_density_m3),
+    beta_1s4: Number(crDefaults.beta_1s4),
+    beta_1s2: Number(crDefaults.beta_1s2),
   })
-  const [electronTemperatureEv, setElectronTemperatureEv] = useState(2.5)
+  const [electronTemperatureEv, setElectronTemperatureEv] = useState<number>(crDefaults.electron_temperature_eV)
   const [eedfText, setEedfText] = useState('')
-  const [energyGapConvention, setEnergyGapConvention] = useState('atomic_gap')
+  const [energyGapConvention, setEnergyGapConvention] = useState<TabulatedEEDF['energy_gap_convention']>('atomic_gap')
   const isCrSource = speciesMode === 'm2_cr' || speciesMode === 'm2_eedf'
 
-  const [instrumentEnabled, setInstrumentEnabled] = useState(true)
+  const [instrumentEnabled, setInstrumentEnabled] = useState(false)
   const [inputTab, setInputTab] = useState<'quick' | 'advanced' | 'json'>('quick')
   const [activeConfig, setActiveConfig] = useState<VirtualInstrumentConfig | null>(null)
   const scanning = activeConfig?.kind === 'scanning_monochromator' ||
     activeConfig?.kind === 'pmt_mcs_time_resolved'
+  const capability = capabilities.find((entry) => entry.preset_id === speciesMode)
   const matchingPresets = presets?.builtin_presets.filter((preset) => (
-    preset.kind === 'ideal_spectrum' || Boolean(preset.requires_transient_source) === isTransient
+    capability?.supported_instrument_kinds.includes(preset.kind)
   )) ?? []
   const [jsonText, setJsonText] = useState('')
   const [saveId, setSaveId] = useState('custom-virtual-01')
@@ -255,83 +110,67 @@ export function VirtualInstrumentLab() {
   const [exitSlitUm, setExitSlitUm] = useState('')
   const [derivedOptics, setDerivedOptics] = useState<DerivedOptics | null>(null)
 
-  const [physicsResult, setPhysicsResult] = useState<SynthesizeResponse | null>(null)
+  const [physicsResult, setPhysicsResult] = useState<SourceResult | null>(null)
   const [cachedPhysicsPayload, setCachedPhysicsPayload] = useState<string | null>(null)
-  const [observeResult, setObserveResult] = useState<ObserveResponse | null>(null)
+  const [observeResult, setObserveResult] = useState<ObservationResult | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const reloadPresets = async () => {
-    const res = await fetch(`${API}/presets`)
-    const data = await readJson<PresetsResponse>(res)
+    const data = await requestJson('GET /api/scene-lab/virtual/presets')
     setPresets(data)
   }
 
   useEffect(() => {
     let active = true
-    fetch(`${API}/presets`)
-      .then((res) => readJson<PresetsResponse>(res))
-      .then((data) => {
-        if (!active) return
-        setPresets(data)
-        if (data.builtin_presets.length > 0) {
-          const def =
-            data.builtin_presets.find((p) => p.config_id === steadyArrayPreset) ??
-            data.builtin_presets[0]
-          const adapted: VirtualInstrumentConfig = {
-            ...def,
-            band_min_nm: 334.0,
-            band_max_nm: 381.0,
-          }
-          setActiveConfig(adapted)
-          setJsonText(JSON.stringify(adapted, null, 2))
-        }
-      })
-      .catch((e: unknown) => {
-        if (active) setError(e instanceof Error ? e.message : String(e))
-      })
+    Promise.all([
+      requestJson('GET /api/scene-lab/virtual/presets'),
+      requestJson('GET /api/scene-lab/virtual/capabilities'),
+    ]).then(([data, registry]) => {
+      if (!active) return
+      setPresets(data)
+      setCapabilities(registry.capabilities ?? [])
+      const preset = data.workbench_presets?.find((item) => item.preset_id === data.default_source_preset_id)
+      const config = data.builtin_presets.find((item) => item.config_id === preset?.default_instrument_id)
+      if (!preset || !config) return
+      setSpeciesMode(preset.preset_id)
+      setSourceMinNm(preset.source_window_nm[0])
+      setSourceMaxNm(preset.source_window_nm[1])
+      const adapted = {
+        ...config,
+        band_min_nm: preset.instrument_window_nm[0],
+        band_max_nm: preset.instrument_window_nm[1],
+      }
+      setActiveConfig(adapted)
+      setJsonText(JSON.stringify(adapted, null, 2))
+    }).catch((e: unknown) => {
+      if (active) setError(e instanceof Error ? e.message : String(e))
+    })
     return () => {
       active = false
     }
   }, [])
 
-  const onSpeciesChange = (next: VirtualPhysicsMode) => {
+  const onSpeciesChange = (next: SourceMode) => {
+    const preset = presets?.workbench_presets?.find((item) => item.preset_id === next)
+    const nextCapability = capabilities.find((entry) => entry.preset_id === next)
+    if (!preset || !nextCapability) return
     setSpeciesMode(next)
     setPhysicsResult(null)
     setObserveResult(null)
-    const transient = next === 'transient_ar_i'
-    const uv = next === 'n2_sps' || next === 'n2_triplet' || next === 'ar_n2'
-    const arIon = next === 'ar_i_ar_ii'
-    const [lo, hi] = transient
-      ? [744.0, 756.0]
-      : uv
-        ? [332.0, 383.0]
-        : arIon
-          ? [400.0, 500.0]
-          : [740.0, 820.0]
-    setSourceMinNm(lo)
-    setSourceMaxNm(hi)
-    const defaultId = transient ? transientArrayPreset : steadyArrayPreset
-    if (transient !== isTransient) {
-      const preset = presets?.builtin_presets.find((entry) => entry.config_id === defaultId)
-      if (preset) {
-        setInputTab('quick')
-        setInstrumentEnabled(true)
-        updateConfig(
-          uv
-            ? { ...preset, band_min_nm: 334.0, band_max_nm: 381.0 }
-            : arIon
-              ? { ...preset, band_min_nm: 405.0, band_max_nm: 495.0 }
-              : preset,
-        )
-      }
-    } else if (activeConfig) {
+    setSourceMinNm(preset.source_window_nm[0])
+    setSourceMaxNm(preset.source_window_nm[1])
+    const config = activeConfig && nextCapability.supported_instrument_kinds.includes(activeConfig.kind)
+      ? activeConfig
+      : presets?.builtin_presets.find((item) => item.config_id === preset.default_instrument_id)
+    if (config) {
       updateConfig({
-        ...activeConfig,
-        band_min_nm: uv ? 334.0 : arIon ? 405.0 : 745.0,
-        band_max_nm: uv ? 381.0 : arIon ? 495.0 : 815.0,
+        ...config,
+        band_min_nm: preset.instrument_window_nm[0],
+        band_max_nm: preset.instrument_window_nm[1],
       })
+      setInputTab('quick')
     }
   }
 
@@ -354,7 +193,7 @@ export function VirtualInstrumentLab() {
 
   const eedfDistribution = speciesMode === 'm2_eedf' ? parseJsonObject(eedfText) : null
   const transientDrive = isTransient ? parseJsonObject(driveText) : null
-  const physicsPayload = {
+  const physicsPayload: SourceRequest = {
     species_mode: speciesMode,
     population_mode: populationMode,
     source_min_nm: sourceMinNm,
@@ -388,7 +227,7 @@ export function VirtualInstrumentLab() {
       ? { ...crConditions, electron_temperature_eV: electronTemperatureEv }
       : null,
     eedf: eedfDistribution
-      ? { ...eedfDistribution, ...crConditions, energy_gap_convention: energyGapConvention }
+      ? { ...eedfDistribution, ...crConditions, energy_gap_convention: energyGapConvention } as TabulatedEEDF
       : null,
     ar_n2: isMixed ? {
       ...arPopulations,
@@ -396,7 +235,7 @@ export function VirtualInstrumentLab() {
       n2_upper_v0_column_density_m2: n2ColDensity,
       n2_use_triplet_reference: mixedTriplet,
     } : null,
-    transient: transientDrive ? { drive: transientDrive, method: transientMethod } : null,
+    transient: transientDrive ? { drive: transientDrive as TransientDrive, method: transientMethod } : null,
   }
   const physicsPayloadJson = JSON.stringify(physicsPayload)
   const physicsIsCurrent = physicsResult !== null && cachedPhysicsPayload === physicsPayloadJson
@@ -409,12 +248,8 @@ export function VirtualInstrumentLab() {
     }
     setPending(true)
     try {
-      const res = await fetch(`${API}/convert-ar-ii-abundance`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(arIiAbundance),
-      })
-      setConvertedAbundance(await readJson<ArIIAbundance>(res))
+      const data = await requestJson('POST /api/scene-lab/virtual/convert-ar-ii-abundance', { body: arIiAbundance })
+      setConvertedAbundance(data)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -431,12 +266,7 @@ export function VirtualInstrumentLab() {
         throw new Error('请粘贴有效的 EEDF JSON 对象。')
       }
       if (isTransient && !transientDrive) throw new Error('请输入有效的瞬态驱动 JSON 对象。')
-      const res = await fetch(`${API}/synthesize`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...physicsPayload, save_artifacts: savePhysicsArtifacts }),
-      })
-      const data = await readJson<SynthesizeResponse>(res)
+      const data = await requestJson('POST /api/scene-lab/virtual/synthesize', { body: { ...physicsPayload, save_artifacts: savePhysicsArtifacts } })
       setPhysicsResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       setObserveResult(null)
@@ -468,7 +298,6 @@ export function VirtualInstrumentLab() {
       let cfgToUse = activeConfig
       if (inputTab === 'json' && instrumentEnabled) {
         cfgToUse = JSON.parse(jsonText) as VirtualInstrumentConfig
-        setActiveConfig(cfgToUse)
       }
       const payload = {
         physics_cache_id: reuseCache && physicsResult ? physicsResult.physics_cache_id : null,
@@ -479,12 +308,7 @@ export function VirtualInstrumentLab() {
         random_seed: sampleSeedEnabled ? randomSeed : null,
         save_artifacts: saveArtifacts,
       }
-      const res = await fetch(`${API}/observe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await readJson<ObserveResponse>(res)
+      const data = await requestJson('POST /api/scene-lab/virtual/observe', { body: payload })
       setObserveResult(data)
       setCachedPhysicsPayload(physicsPayloadJson)
       if (!physicsResult || data.physics_cache_id !== physicsResult.physics_cache_id) {
@@ -516,15 +340,10 @@ export function VirtualInstrumentLab() {
         entrance_slit_um: entSlitUm,
         exit_slit_um: exitSlitUm.trim() ? Number(exitSlitUm) : null,
       }
-      const res = await fetch(`${API}/derive-optics`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const data = await readJson<DerivedOptics>(res)
+      const data = await requestJson('POST /api/scene-lab/virtual/derive-optics', { body })
       setDerivedOptics(data)
       const width = scanning ? data.slit_bandpass_nm : data.estimated_fwhm_nm
-      if (activeConfig && activeConfig.kind !== 'ideal_spectrum' && width.value !== null) {
+      if (activeConfig && activeConfig.kind !== 'ideal_spectrum' && width.value != null) {
         updateConfig({
           ...activeConfig,
           ilsf_fwhm_nm: width,
@@ -545,12 +364,7 @@ export function VirtualInstrumentLab() {
     setError(null)
     try {
       const parsed = JSON.parse(jsonText) as VirtualInstrumentConfig
-      const res = await fetch(`${API}/configs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ config_id: saveId, config: parsed }),
-      })
-      const saved = await readJson<{ config_id: string; relative_path: string }>(res)
+      const saved = await requestJson('POST /api/scene-lab/virtual/configs', { body: { config_id: saveId, config: parsed } })
       await reloadPresets()
       setMessage(`已保存配置 ${saved.config_id} 至 ${saved.relative_path}`)
     } catch (e: unknown) {
@@ -565,8 +379,9 @@ export function VirtualInstrumentLab() {
     setPending(true)
     setError(null)
     try {
-      const res = await fetch(`${API}/configs/${encodeURIComponent(configId)}`)
-      const loaded = await readJson<{ config: VirtualInstrumentConfig }>(res)
+      const loaded = await requestJson('GET /api/scene-lab/virtual/configs/{config_id}', {
+        params: { config_id: configId },
+      })
       updateConfig(loaded.config)
       setInstrumentEnabled(loaded.config.kind !== 'ideal_spectrum')
       setMessage(`已加载用户保存的仪器配置：${configId}`)
@@ -625,30 +440,24 @@ export function VirtualInstrumentLab() {
                 aria-label="物种与物理模型"
                 className={fieldCls}
                 value={speciesMode}
-                onChange={(e) => onSpeciesChange(e.target.value as VirtualPhysicsMode)}
+                onChange={(e) => onSpeciesChange(e.target.value as SourceMode)}
               >
-                <option value="n2_sps">N₂ SPS (v&apos;=0) 光学薄分子带（内置常数，零外部依赖）</option>
-                <option value="n2_triplet" disabled={!presets?.n2_sps_available}>
-                  N₂ SPS 三重态精细结构参考谱
-                </option>
-                <option value="ar_i" disabled={!presets?.ar_i_available}>
-                  Ar I 全真空玻尔兹曼源谱
-                </option>
-                <option value="ar_i_ar_ii" disabled={!presets?.ar_i_available || !presets?.ar_ii_available}>
-                  Ar I + Ar II 全真空混合源谱
-                </option>
-                <option value="m2_cr" disabled={!presets?.m2_available}>Ar I 15 态 Maxwellian CR</option>
-                <option value="m2_eedf" disabled={!presets?.m2_eedf_available}>
-                  Ar I 15 态非 Maxwellian EEDF（未审查）
-                </option>
-                <option value="ar_n2" disabled={!presets?.n2_sps_available}>
-                  Ar I + N₂ SPS 独立布居（合成 Ar 线）
-                </option>
-                <option value="transient_ar_i" disabled={!presets?.m2_available}>
-                  瞬态 Ar I 15 态 Maxwellian CR
-                </option>
+                {presets?.scientific_presets?.map((preset) => {
+                  const config = presets.workbench_presets?.find((item) => item.preset_id === preset.preset_id)
+                  return (
+                    <option key={preset.preset_id} value={preset.preset_id} disabled={!config?.available}>
+                      {preset.label}{config?.available ? '' : '（本地数据未就绪）'}
+                    </option>
+                  )
+                })}
               </select>
             </label>
+            {capability && (
+              <p className="text-xs text-slate-600 sm:col-span-2">
+                {capability.computable_transitions} · {capability.evidence_level}
+                {capability.review_status === 'unreviewed' ? ' · 未审核' : ''}
+              </p>
+            )}
             <label className="grid gap-1 text-xs text-slate-700">
               源谱起始波长 / nm
               <input
@@ -721,7 +530,7 @@ export function VirtualInstrumentLab() {
                 <label className="grid gap-1 text-xs text-slate-700">
                   刚性 ODE 求解方法
                   <select className={fieldCls} value={transientMethod}
-                    onChange={(e) => setTransientMethod(e.target.value)}>
+                    onChange={(e) => setTransientMethod(e.target.value as typeof transientMethod)}>
                     <option value="Radau">Radau</option>
                     <option value="BDF">BDF</option>
                   </select>
@@ -762,7 +571,7 @@ export function VirtualInstrumentLab() {
                     <label className="grid gap-1 text-xs text-slate-700">
                       逆向速率能隙约定
                       <select className={fieldCls} value={energyGapConvention}
-                        onChange={(e) => setEnergyGapConvention(e.target.value)}>
+                        onChange={(e) => setEnergyGapConvention(e.target.value as typeof energyGapConvention)}>
                         <option value="atomic_gap">原子能级差</option>
                         <option value="nominal_threshold">截面表名义阈值</option>
                       </select>
@@ -1053,19 +862,20 @@ export function VirtualInstrumentLab() {
                 />
               </label>
               <label className="grid gap-1 text-xs text-slate-700">
-                {scanning ? '矩形通带全宽' : '仪器线型 FWHM'} / nm（来源：{activeConfig.ilsf_fwhm_nm.source}）
+                {scanning ? '矩形通带全宽' : '仪器线型 FWHM'} / nm（来源：{activeConfig.ilsf_fwhm_nm?.source ?? 'unknown'}）
                 <input
                   type="number"
                   step="any"
                   disabled={activeConfig.kind === 'ideal_spectrum'}
-                  placeholder={activeConfig.ilsf_fwhm_nm.value === null ? 'unknown / 无仪器' : ''}
+                  placeholder={activeConfig.ilsf_fwhm_nm?.value == null ? 'unknown / 无仪器' : ''}
                   className={fieldCls}
-                  value={activeConfig.ilsf_fwhm_nm.value ?? ''}
+                  value={activeConfig.ilsf_fwhm_nm?.value ?? ''}
                   onChange={(e) => {
                     if (!e.target.value.trim()) return
                     updateConfig({
                       ...activeConfig,
                       ilsf_fwhm_nm: {
+                        unit: 'nm',
                         ...activeConfig.ilsf_fwhm_nm,
                         value: Number(e.target.value),
                         source: 'user_defined',
@@ -1332,7 +1142,7 @@ export function VirtualInstrumentLab() {
           {!physicsIsCurrent && (
             <p className="text-xs text-amber-800">下方观测对应上次物理输入。</p>
           )}
-          {observeResult.applicability_notes.map((message) => (
+          {observeResult.applicability_notes?.map((message) => (
             <p key={message} className="text-xs text-amber-800">{message}</p>
           ))}
           {observeResult.degradation_reasons.length > 0 && (
@@ -1362,7 +1172,7 @@ export function VirtualInstrumentLab() {
             series={[
               { name: '本征谱', data: curves.intrinsic_W_m2_sr_nm, color: '#94a3b8' },
               { name: '出射谱', data: curves.emergent_W_m2_sr_nm, color: '#2563eb' },
-              ...Object.entries(curves.species_W_m2_sr_nm).map(([name, data], i) => ({
+              ...Object.entries(curves.species_W_m2_sr_nm ?? {}).map(([name, data], i) => ({
                 name, data, color: i === 0 ? '#A75425' : '#275D7F', dash: i === 0 ? '6 3' : '2 3',
               })),
               ...(curves.convolved_W_m2_sr_nm
@@ -1392,7 +1202,7 @@ export function VirtualInstrumentLab() {
           totals={observeResult.expected_observation} counts={timeResolved} />
       )}
 
-      {physicsResult?.missing_physics.length ? (
+      {physicsResult?.missing_physics?.length ? (
         <details className={cardCls}>
           <summary className="text-sm font-medium text-slate-900">模型未覆盖的物理过程</summary>
           <ul className="mt-2 list-disc pl-5 text-xs text-slate-700">
@@ -1475,7 +1285,7 @@ export function VirtualInstrumentLab() {
                       </td>
                       <td className="py-1">{{
                         operator: '参与计算', identity_only: '配置身份', inactive: '本次未使用',
-                      }[observeResult.parameter_roles[key]] ?? '—'}</td>
+                      }[observeResult.parameter_roles?.[key] ?? 'inactive'] ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1488,7 +1298,7 @@ export function VirtualInstrumentLab() {
         <section className={cardCls}>
           <h3 className="text-sm font-semibold text-slate-900">科研产物 · {observeResult.run_id}</h3>
           <ul className="mt-2 flex flex-wrap gap-4 text-sm">
-            {Object.entries(observeResult.artifacts).map(([name, url]) => (
+            {Object.entries(observeResult.artifacts ?? {}).map(([name, url]) => (
               <li key={name}><a href={url} className="text-blue-800 underline" download>{name}</a></li>
             ))}
           </ul>
@@ -1498,7 +1308,7 @@ export function VirtualInstrumentLab() {
   )
 }
 
-function TransientPopulationView({ source }: { source: TransientSourcePreview }) {
+function TransientPopulationView({ source }: { source: TransientSource }) {
   const states = Object.keys(source.population_by_state_m3)
   const [selected, setSelected] = useState(states.find((name) => name !== 'ar-i-ground') ?? states[0])
   const state = source.population_by_state_m3[selected] ? selected : states[0]
