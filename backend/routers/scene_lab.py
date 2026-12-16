@@ -49,7 +49,15 @@ from backend.virtual_sweep import (
     WorkbenchSweepResponse,
     workbench_sweep_artifact,
 )
-from backend.workbench_operations import OBSERVE, REPLAY, SWEEP, SWEEP_REPLAY, SYNTHESIZE
+from backend.workbench_operations import (
+    OBSERVE,
+    REPLAY,
+    SPEC_OBSERVE,
+    SPEC_SYNTHESIZE,
+    SWEEP,
+    SWEEP_REPLAY,
+    SYNTHESIZE,
+)
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
@@ -137,7 +145,7 @@ def virtual_spec_synthesize(
 ) -> VirtualSynthesizeResponse:
     """Authoritative V0.9.1 source synthesis directly from ScientificModelSpec."""
     try:
-        return virtual_lab_service.synthesize_spec(request)
+        return SPEC_SYNTHESIZE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:
@@ -150,7 +158,7 @@ def virtual_spec_observe(
 ) -> VirtualObserveResponse:
     """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
     try:
-        return virtual_lab_service.observe_spec(request)
+        return SPEC_OBSERVE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorNotFoundError as error:

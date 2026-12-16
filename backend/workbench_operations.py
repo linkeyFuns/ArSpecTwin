@@ -1,4 +1,9 @@
-"""Callable application operations shared by REST and local command-line adapters."""
+"""Callable application operations shared by REST and local command-line adapters.
+
+Every ``WorkbenchOperation`` is bound to and validated against the single authoritative
+``SCIENTIFIC_TASK_REGISTRY`` at construction time so REST, CLI, and Python task metadata
+cannot drift apart.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,7 @@ from typing import Generic, ParamSpec, TypeVar
 from pydantic import BaseModel
 
 from arspectwin.simulate.authoritative_entries import fit_synthetic_line
+from arspectwin.simulate.task_registry import SCIENTIFIC_TASK_REGISTRY
 from backend.diagnostics_engine import DiagnosticsEngineService
 from backend.m2_simulator import M2SimulatorService
 from backend.virtual_lab import VirtualLabService
@@ -25,6 +31,13 @@ class WorkbenchOperation(Generic[_Input, _Result]):
     rest_path: str
     operator: Callable[_Input, _Result]
 
+    def __post_init__(self) -> None:
+        SCIENTIFIC_TASK_REGISTRY.validate_binding(
+            task_id=self.task_id,
+            rest_path=self.rest_path,
+            command=self.command,
+        )
+
     def __call__(self, *args: _Input.args, **kwargs: _Input.kwargs) -> _Result:
         return self.operator(*args, **kwargs)
 
@@ -33,9 +46,17 @@ EEDF_POPULATIONS = WorkbenchOperation(
     "population_kinetics", "eedf-populations", "/api/m2/simulator/eedf-cr",
     M2SimulatorService.solve_eedf_cr,
 )
+SPEC_SYNTHESIZE = WorkbenchOperation(
+    "physical_spectrum", "synthesize-spec", "/api/scene-lab/virtual/spec/synthesize",
+    VirtualLabService.synthesize_spec,
+)
 SYNTHESIZE = WorkbenchOperation(
     "physical_spectrum", "synthesize", "/api/scene-lab/virtual/synthesize",
     VirtualLabService.synthesize,
+)
+SPEC_OBSERVE = WorkbenchOperation(
+    "virtual_observation", "observe-spec", "/api/scene-lab/virtual/spec/observe",
+    VirtualLabService.observe_spec,
 )
 OBSERVE = WorkbenchOperation(
     "virtual_observation", "observe", "/api/scene-lab/virtual/observe",
@@ -65,6 +86,15 @@ SWEEP_REPLAY = WorkbenchOperation(
 )
 
 WORKBENCH_OPERATIONS = (
-    EEDF_POPULATIONS, SYNTHESIZE, OBSERVE, IDENTIFY_LINES, FIT_LINE,
-    SYNTHETIC_STUDY, SWEEP, REPLAY, SWEEP_REPLAY,
+    EEDF_POPULATIONS,
+    SPEC_SYNTHESIZE,
+    SYNTHESIZE,
+    SPEC_OBSERVE,
+    OBSERVE,
+    IDENTIFY_LINES,
+    FIT_LINE,
+    SYNTHETIC_STUDY,
+    SWEEP,
+    REPLAY,
+    SWEEP_REPLAY,
 )
