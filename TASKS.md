@@ -1,5 +1,19 @@
 # 当前任务
 
+## V0.9 架构一致性与前端现代化
+
+基线 `main@ffd51cc`，工作分支 `codex/v09-architecture`。验收见 [开发计划](tasks/plan.md#v09-架构一致性与前端现代化)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| V09-00 全仓审计 | DONE | [全仓审计](docs/V09_ARCHITECTURE_AUDIT.zh.md)、[前端审计](docs/V09_FRONTEND_AUDIT.zh.md)、[重复实现](docs/V09_DUPLICATE_IMPLEMENTATIONS.zh.md) |
+| V09-01 后端入口 | TODO | 逐条迁移到可执行的科研用例，保持旧入口等价 |
+| V09-02 数据契约 | TODO | 由 OpenAPI 生成 TypeScript 契约，分域隔离历史类型 |
+| V09-03 前端信息架构 | TODO | 五个科研工作区和历史归档 |
+| V09-04 组件重构 | TODO | 分离表单、请求、图表及运行管理 |
+| V09-05 历史治理 | TODO | A–D 归属和依赖核验 |
+| V09-06 一致性 CI 与验收 | TODO | 机读和可读报告、回归及独立审查 |
+
 ## V0.8-R8 遗留问题收敛
 
 基线 `main@75e91d4`（PR #26 已合并，主线 CI 通过），当前分支 `codex/v08-r8-closure`。
