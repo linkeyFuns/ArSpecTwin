@@ -11,10 +11,12 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
+from fastapi.routing import APIRoute, APIRouter
+from starlette.routing import BaseRoute
 from typer.main import get_command
 
 from arspectwin.cli import app as cli
@@ -27,6 +29,8 @@ from arspectwin.simulate.scientific_spec import (
 )
 from backend.main import app
 from backend.virtual_lab import SWEEP_AXIS_BY_MODEL, VirtualCapabilitiesResponse
+from backend.workbench_cli import execute as execute_cli
+from backend.workbench_operations import WORKBENCH_OPERATIONS
 from scripts.audit_v09_inventory import cli_leaves, python_inventory, rest_inventory
 from scripts.generate_openapi_types import OUTPUT, generate
 
@@ -35,6 +39,10 @@ FRONTEND = ROOT / "frontend/src"
 REGISTRY = ROOT / "docs/v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
 WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
+REQUIRED_TASKS = frozenset({
+    "population_kinetics", "physical_spectrum", "virtual_observation", "line_id_and_fit",
+    "parameter_inversion", "batch_virtual_experiments", "artifact_persistence_and_replay",
+})
 
 
 def _git_blob(path: Path) -> str:
@@ -70,6 +78,26 @@ def _coverage_data(path: Path) -> dict[str, set[int]]:
         Path(key).as_posix(): set(measurement["executed_lines"])
         for key, measurement in payload["files"].items()
     }
+
+
+def _uses_operation(handler: Callable[..., object], operation: object) -> bool:
+    return any(
+        handler.__globals__.get(name) is operation for name in handler.__code__.co_names
+    )
+
+
+def _post_handlers(
+    routes: Iterable[BaseRoute], prefix: str = "",
+) -> Iterator[tuple[str, Callable[..., object]]]:
+    for route in routes:
+        if isinstance(route, APIRoute):
+            if "POST" in route.methods:
+                yield prefix + route.path, route.endpoint
+            continue
+        # FastAPI versions with lazy inclusion retain the original router and its prefix.
+        original = getattr(route, "original_router", None)
+        if isinstance(original, APIRouter):
+            yield from _post_handlers(original.routes, prefix + route.include_context.prefix)
 
 
 def audit(coverage_path: Path | None) -> dict[str, Any]:
@@ -135,7 +163,24 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         if route not in paths or task.authoritative_frontend_tab not in nav_ids:
             task_errors.append(f"{task.task_id} 缺少现行 REST 或工作区入口")
         task_ids.add(task.task_id)
-    check("权威调用入口", task_errors, tasks=sorted(task_ids))
+    if task_ids != REQUIRED_TASKS:
+        task_errors.append("科研算子登记与必需的七类任务不一致")
+    if {operation.task_id for operation in WORKBENCH_OPERATIONS} != REQUIRED_TASKS:
+        task_errors.append("应用入口登记与必需的七类任务不一致")
+    handlers = dict(_post_handlers(app.routes))
+    commands = set()
+    for operation in WORKBENCH_OPERATIONS:
+        endpoint = handlers.get(operation.rest_path)
+        if (
+            "post" not in paths.get(operation.rest_path, {})
+            or endpoint is None
+            or not _uses_operation(endpoint, operation)
+        ):
+            task_errors.append(f"REST {operation.rest_path} 未调用已登记应用用例")
+        if operation.command in commands or not _uses_operation(execute_cli, operation):
+            task_errors.append(f"命令行 {operation.command} 未调用唯一已登记应用用例")
+        commands.add(operation.command)
+    check("权威调用入口", task_errors, tasks=sorted(task_ids), commands=sorted(commands))
 
     declarations_match = OUTPUT.is_file() and OUTPUT.read_bytes() == generate().encode()
     check("OpenAPI 与 TypeScript", [] if declarations_match else [
@@ -148,7 +193,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         *sorted((FRONTEND / "workspaces").rglob("*.ts*")),
         *(FRONTEND / "components" / f"{name}.tsx" for name in (
             "VirtualInstrumentLab", "DiagnosticsWorkbench", "TransientMolecularWorkbench",
-            "BroadbandArISimulator", "LineFit", "ExperimentInterface",
+            "BroadbandArISimulator", "LineFit", "ExperimentInterface", "Portals",
         )),
         FRONTEND / "App.tsx",
     ]
@@ -215,9 +260,17 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             ]
             for task in AUTHORITATIVE_TASK_ENTRIES
         }
+        applications = {
+            entry.command: _source_body_covered(entry.operator, covered)
+            for entry in WORKBENCH_OPERATIONS
+        }
         check(
-            "任务测试覆盖", [task for task, executed in measured.items() if not executed],
+            "任务测试覆盖", [
+                *(task for task, executed in measured.items() if not executed),
+                *(command for command, executed in applications.items() if not executed),
+            ],
             coverage_source=coverage_path.name, covered_operations=measured,
+            application_entry_coverage=applications,
         )
 
     return {"baseline": registry["source_commit"], "checks": checks}

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { PortalInfo, PortalLaunchResult, PortalListResponse } from '../types'
+import { requestJson } from '../api/client'
+import type { ApiSchemas } from '../types/api.generated'
+
+type PortalInfo = ApiSchemas['PortalInfo']
+type PortalListResponse = ApiSchemas['PortalListResponse']
 
 const labels: Record<string, string> = {
   M1: 'M1 · 曝光 / 恢复 / 分析门户',
@@ -70,26 +74,27 @@ export function Portals() {
   const [values, setValues] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
 
-  const refresh = useCallback(async () => {
-    try {
-      const res = await fetch('/api/portals')
-      if (!res.ok) throw new Error(`后端返回 ${res.status}`)
-      setData((await res.json()) as PortalListResponse)
-      setError(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    }
+  const updatePortals = useCallback((portals: PortalListResponse) => {
+    setData(portals)
+    setError(null)
   }, [])
+  const showError = useCallback((err: unknown) => {
+    setError(err instanceof Error ? err.message : String(err))
+  }, [])
+  const refresh = () => requestJson('GET /api/portals').then(updatePortals, showError)
 
   useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      if (!cancelled) await refresh()
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [refresh])
+    const controller = new AbortController()
+    void requestJson('GET /api/portals', { signal: controller.signal }).then(
+      (portals) => {
+        if (!controller.signal.aborted) updatePortals(portals)
+      },
+      (err) => {
+        if (!controller.signal.aborted) showError(err)
+      },
+    )
+    return () => controller.abort()
+  }, [showError, updatePortals])
 
   const openForm = (portal: PortalInfo) => {
     setFormFor(formFor === portal.name ? null : portal.name)
@@ -122,13 +127,9 @@ export function Portals() {
         else if (argument.kind === 'json') payload[argument.name] = JSON.parse(raw)
         else payload[argument.name] = raw
       }
-      const res = await fetch(`/api/portals/${portal.name}/launch`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ values: payload }),
+      const body = await requestJson('POST /api/portals/{name}/launch', {
+        params: { name: portal.name }, body: { values: payload },
       })
-      const body = (await res.json()) as PortalLaunchResult & { detail?: string }
-      if (!res.ok) throw new Error(body.detail ?? `后端返回 ${res.status}`)
       await refresh()
       setFormFor(null)
       if (body.url) setSelected({ ...portal, running: true, url: body.url })
@@ -141,10 +142,16 @@ export function Portals() {
 
   const stop = async (portal: PortalInfo) => {
     setBusy(true)
-    await fetch(`/api/portals/${portal.name}/stop`, { method: 'POST' })
-    if (selected?.name === portal.name) setSelected(null)
-    await refresh()
-    setBusy(false)
+    setError(null)
+    try {
+      await requestJson('POST /api/portals/{name}/stop', { params: { name: portal.name } })
+      if (selected?.name === portal.name) setSelected(null)
+      await refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const groups = (data?.portals ?? []).reduce<Record<string, PortalInfo[]>>((acc, portal) => {
@@ -156,14 +163,11 @@ export function Portals() {
     <div className="space-y-6">
       <section className="rounded border border-slate-200 bg-white p-5">
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-base font-medium">M1/M2 门户工作台</h2>
+          <h2 className="text-base font-medium">兼容门户</h2>
           <button type="button" onClick={() => void refresh()} className="rounded border border-slate-300 px-3 py-1 text-xs hover:bg-slate-50">
             刷新状态
           </button>
         </div>
-        <p className="text-xs text-slate-500">
-          31 个遗留门户已接入统一目录，可按声明参数启动并嵌入工作台；旧服务与数据边界保持不变。
-        </p>
         {error && <p className="mt-3 text-sm text-red-600">错误：{error}</p>}
       </section>
 

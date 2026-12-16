@@ -38,7 +38,13 @@ from backend.virtual_lab import (
     VirtualSynthesizeResponse,
     virtual_lab_service,
 )
-from backend.virtual_sweep import WorkbenchSweepRequest, WorkbenchSweepResponse, run_workbench_sweep
+from backend.virtual_sweep import (
+    WorkbenchSweepReplay,
+    WorkbenchSweepRequest,
+    WorkbenchSweepResponse,
+    workbench_sweep_artifact,
+)
+from backend.workbench_operations import OBSERVE, REPLAY, SWEEP, SWEEP_REPLAY, SYNTHESIZE
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
@@ -123,17 +129,42 @@ def virtual_adapt_window(request: AdaptInstrumentWindowRequest) -> VirtualInstru
 @router.post("/virtual/sweep", response_model=WorkbenchSweepResponse)
 def virtual_sweep(request: WorkbenchSweepRequest) -> WorkbenchSweepResponse:
     try:
-        return run_workbench_sweep(virtual_lab_service, request)
+        return SWEEP(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except (SimulatorInvalidRequestError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+@router.get("/virtual/sweeps/{run_id}/artifacts/{name}")
+def virtual_sweep_artifact(run_id: str, name: str) -> FileResponse:
+    try:
+        path = workbench_sweep_artifact(virtual_lab_service, run_id, name)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return FileResponse(path, filename=path.name)
+
+
+@router.post("/virtual/sweeps/{run_id}/replay", response_model=WorkbenchSweepReplay)
+def virtual_sweep_replay(run_id: str) -> WorkbenchSweepReplay:
+    try:
+        return SWEEP_REPLAY(virtual_lab_service, run_id)
+    except (SimulatorInvalidRequestError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
 @router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)
 def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
     try:
-        return virtual_lab_service.synthesize(request)
+        return SYNTHESIZE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:
@@ -143,7 +174,7 @@ def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeRespo
 @router.post("/virtual/observe", response_model=VirtualObserveResponse)
 def virtual_observe(request: VirtualObserveRequest) -> VirtualObserveResponse:
     try:
-        return virtual_lab_service.observe(request)
+        return OBSERVE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorNotFoundError as error:
@@ -184,7 +215,7 @@ def virtual_artifact(run_id: str, name: str) -> FileResponse:
 @router.post("/virtual/runs/{run_id}/replay", response_model=VirtualReplayVerificationResponse)
 def virtual_replay_run(run_id: str) -> VirtualReplayVerificationResponse:
     try:
-        return virtual_lab_service.replay_run(run_id)
+        return REPLAY(virtual_lab_service, run_id)
     except SimulatorInvalidRequestError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except SimulatorNotFoundError as error:

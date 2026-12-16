@@ -16,6 +16,7 @@ export function ParameterSweep({ physics, candidates, parameter, quantities, ope
   const [selected, setSelected] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [saveArtifacts, setSaveArtifacts] = useState(true)
   const [result, setResult] = useState<SweepResult | null>(null)
   const instruments = candidates.filter(({ kind }) => kind !== 'ideal_spectrum')
   const unit = quantities.find(({ field_name }) => field_name === parameter)?.unit
@@ -40,7 +41,7 @@ export function ParameterSweep({ physics, candidates, parameter, quantities, ope
         })
       )))
       setResult(await requestJson('POST /api/scene-lab/virtual/sweep', {
-        body: { physics, parameter, values, instruments: configs },
+        body: { physics, parameter, values, instruments: configs, save_artifacts: saveArtifacts },
       }))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -75,6 +76,11 @@ export function ParameterSweep({ physics, candidates, parameter, quantities, ope
               </label>
             ))}
           </fieldset>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={saveArtifacts} disabled={pending}
+              onChange={(event) => setSaveArtifacts(event.target.checked)} />
+            归档扫描数据集
+          </label>
           <button type="submit" className="workbench-secondary disabled:opacity-50" disabled={pending || !selected.length}>
             {pending ? '扫描中…' : '运行扫描'}
           </button>
@@ -92,6 +98,14 @@ export function ParameterSweep({ physics, candidates, parameter, quantities, ope
               <li key={item.record_id}>{item.physical_group_id} · {item.instrument_config_id} · {item.split}</li>
             ))}
           </ul>
+          {result.run_id && (
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span>已归档 <span className="font-mono">{result.run_id}</span></span>
+              {Object.entries(result.artifacts ?? {}).map(([name, url]) => (
+                <a key={name} href={url} download className="text-[#184b54] underline">{name}</a>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

@@ -43,6 +43,8 @@ from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.authoritative_entries import (
     observe_steady_spectrum_with_virtual_instrument,
     observe_transient_solution_with_virtual_instrument,
+    synthesize_n2_sps_spectrum,
+    synthesize_n2_sps_triplet_reference,
     synthesize_vacuum_plasma_spectra,
 )
 from arspectwin.simulate.broadband_forward import (
@@ -90,14 +92,10 @@ from arspectwin.spectra.contract_v2 import (
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.cr import atomic_cr_spectrum
-from arspectwin.spectra.molecular_n2_reference import (
-    TripletReferenceSpectrum,
-    synthesize_n2_sps_triplet_reference,
-)
+from arspectwin.spectra.molecular_n2_reference import TripletReferenceSpectrum
 from arspectwin.spectra.molecular_n2_sps import (
     MolecularBandSpectrum,
     load_n2_sps_catalog,
-    synthesize_n2_sps_spectrum,
 )
 from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
 from backend.m1_simulator import (
@@ -1074,7 +1072,7 @@ class VirtualLabService:
             "ar_n2": (n2_available, uv_windows),
             "m2_cr": (m2_available, ar_windows),
             "m2_eedf": (m2_eedf_available, ar_windows),
-            "transient_ar_i": (m2_available, ((744.0, 756.0), (745.0, 755.0))),
+            "transient_ar_i": (m2_available, ((744.0, 756.0), (748.0, 754.0))),
         }
         return VirtualLabPresetsResponse(
             ar_i_available=ar_i_available,
@@ -1113,11 +1111,14 @@ class VirtualLabService:
         instrument = req.instrument if req.instrument_enabled else None
         return evaluate_scientific_compatibility(spec, instrument)
 
-    def synthesize_steady_source(self, request: VirtualPhysicsRequest) -> SpectrumV2:
+    def synthesize_steady_source(
+        self, request: VirtualPhysicsRequest,
+    ) -> tuple[SpectrumV2, dict[str, str]]:
         """Execute the same instrument-free source transaction used by the single-run route."""
         if request.species_mode == "transient_ar_i":
             raise SimulatorInvalidRequestError("a steady batch requires a steady-state source")
-        return self._synthesize_entry(request).emergent
+        entry = self._synthesize_entry(request)
+        return entry.emergent, entry.source_sha256_by_role or {}
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
         compat = evaluate_scientific_compatibility(req.resolve_scientific_spec(), None)

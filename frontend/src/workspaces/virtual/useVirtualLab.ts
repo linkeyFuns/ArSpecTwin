@@ -4,6 +4,7 @@ import {
   ArN2SourceConditionsDefaults,
   M2MaxwellianSourceConditionsDefaults,
   VirtualLabPresetsResponseDefaults,
+  VirtualObserveRequestDefaults,
   VirtualPhysicsRequestDefaults,
   VirtualTransientConditionsDefaults,
   type ApiSchemas,
@@ -84,7 +85,7 @@ export function useVirtualLab() {
   const [energyGapConvention, setEnergyGapConvention] = useState<TabulatedEEDF['energy_gap_convention']>('atomic_gap')
   const isCrSource = speciesMode === 'm2_cr' || speciesMode === 'm2_eedf'
 
-  const [instrumentEnabled, setInstrumentEnabled] = useState(false)
+  const [instrumentEnabled, setInstrumentEnabled] = useState<boolean>(VirtualObserveRequestDefaults.instrument_enabled)
   const [inputTab, setInputTab] = useState<'quick' | 'advanced' | 'json'>('quick')
   const [activeConfig, setActiveConfig] = useState<VirtualInstrumentConfig | null>(null)
   const scanning = activeConfig?.kind === 'scanning_monochromator' ||
@@ -161,7 +162,10 @@ export function useVirtualLab() {
     setObserveResult(null)
     setSourceMinNm(preset.source_window_nm[0])
     setSourceMaxNm(preset.source_window_nm[1])
-    const config = activeConfig && nextCapability.supported_instrument_kinds.includes(activeConfig.kind)
+    const changedRegime = capability?.temporal_regime !== nextCapability.temporal_regime
+    const keepConfig = !changedRegime && activeConfig &&
+      nextCapability.supported_instrument_kinds.includes(activeConfig.kind)
+    const config = keepConfig
       ? activeConfig
       : presets?.builtin_presets.find((item) => item.config_id === preset.default_instrument_id)
     if (config) {
@@ -170,7 +174,10 @@ export function useVirtualLab() {
         band_min_nm: preset.instrument_window_nm[0],
         band_max_nm: preset.instrument_window_nm[1],
       })
-      setInputTab('quick')
+      if (!keepConfig) {
+        setInputTab('quick')
+        if (changedRegime) setInstrumentEnabled(VirtualObserveRequestDefaults.instrument_enabled)
+      }
     }
   }
 

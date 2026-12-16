@@ -1,6 +1,7 @@
 """Executable task bindings and compatible REST/CLI scientific calls."""
 
 import json
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from arspectwin.simulate.authoritative_entries import (
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
 from backend import workbench_cli
 from backend.diagnostics_engine import DiagnosticsEngineService
+from backend.m1_simulator import SimulatorUnavailableError
 from backend.main import app as web
 from backend.virtual_lab import VirtualLabService
 
@@ -67,6 +69,10 @@ def test_synthetic_fit_rest_and_cli_reuse_same_use_case(
 def test_common_sweep_matches_api_and_batch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
+    service = VirtualLabService(Path(__file__).resolve().parents[1], tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", service)
+    monkeypatch.setattr("backend.routers.run.virtual_lab_service", service)
+    monkeypatch.setattr(workbench_cli, "virtual_lab_service", service)
     client = TestClient(web)
     endpoint = "/api/scene-lab/virtual"
     presets = client.get(f"{endpoint}/presets").json()["builtin_presets"]
@@ -92,6 +98,34 @@ def test_common_sweep_matches_api_and_batch(
 
     invalid = client.post(f"{endpoint}/sweep", json={**payload, "values": [600.0, 600.0]})
     assert invalid.status_code == 422
+
+    archive = client.post(f"{endpoint}/sweep", json={**payload, "save_artifacts": True})
+    assert archive.status_code == 200, archive.text
+    saved = archive.json()
+    run_id = saved["run_id"]
+    manifest = client.get(saved["artifacts"]["manifest.json"])
+    assert manifest.status_code == 200
+    assert manifest.json()["dataset_sha256"] == saved["dataset_sha256"]
+    arrays = client.get(saved["artifacts"]["dataset.npz"])
+    assert arrays.status_code == 200
+    with np.load(BytesIO(arrays.content), allow_pickle=False) as data:
+        assert data["0_wavelength_m"].size == data["0_expected"].size == 256
+        assert data["1_expected"].size == 128
+
+    cold = VirtualLabService(service.source_root, service.runs_root)
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", cold)
+    monkeypatch.setattr("backend.routers.run.virtual_lab_service", cold)
+    monkeypatch.setattr(workbench_cli, "virtual_lab_service", cold)
+    recent = client.get("/api/run/workbench-index").json()["runs"]
+    assert any(entry["run_id"] == run_id and entry["kind"] == "sweep" for entry in recent)
+    replay = client.post(f"{endpoint}/sweeps/{run_id}/replay")
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["replay_matched"] is True
+    assert _run_cli("sweep-replay", run_id, monkeypatch, capsys) == replay.json()
+
+    damaged = service.runs_root / "virtual_sweeps" / run_id / "dataset.npz"
+    damaged.write_bytes(b"not an archive")
+    assert client.get(saved["artifacts"]["dataset.npz"]).status_code == 409
 
 
 def test_cli_and_rest_share_source_observation_and_archive_replay(
@@ -211,3 +245,20 @@ def test_cli_and_rest_share_line_identification_and_inversion(
         archived = json.loads(manifest.read_bytes())
         assert study_result.pop("replay_digest") == archived["replay_digest"]
     assert cli_study == http_study
+
+
+@pytest.mark.parametrize(("command", "payload"), [
+    ("identify-lines", {"wavelength_nm": [749, 750, 751, 752, 753], "intensity": [0, 2, 10, 2, 0]}),
+    ("synthetic-study", {}),
+])
+def test_cli_and_rest_share_diagnostics_missing_data_gate(
+    command: str, payload: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service = DiagnosticsEngineService(source_root=tmp_path, runs_root=tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.diagnostics.service", service)
+    monkeypatch.setattr(workbench_cli, "diagnostics", service)
+    response = TestClient(web).post(f"/api/diagnostics/{command}", json=payload)
+    assert response.status_code == 409, response.text
+    with pytest.raises(SimulatorUnavailableError) as blocked:
+        workbench_cli.execute(command, _request_file(tmp_path, payload))
+    assert str(blocked.value) == response.json()["detail"]

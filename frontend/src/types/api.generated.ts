@@ -155,9 +155,10 @@ export interface ApiSchemas {
   "VirtualTransientSourcePreview": { "electron_density_m3": Array<number>; "electron_temperature_eV": Array<number>; "method": "Radau" | "BDF"; "population_by_state_m3": Record<string, Array<number>>; "spectrum_time_s": number; "state_labels": Record<string, string>; "time_s": Array<number>; "trajectory_sha256": string }
   "WavelengthMedium": "air" | "vacuum"
   "WorkbenchRunIndex": { "limit"?: number; "runs": Array<ApiSchemas["WorkbenchRunSummary"]>; "unavailable_stores"?: Array<string> }
-  "WorkbenchRunSummary": { "archived_at": string; "artifacts": Record<string, string>; "kind": "source" | "observation" | "analysis" | "broadband"; "run_id": string }
-  "WorkbenchSweepRequest": { "instruments": Array<ApiSchemas["VirtualInstrumentConfig"]>; "parameter": "excitation_temperature_eV" | "n2_rotational_temperature_K"; "physics": ApiSchemas["VirtualPhysicsRequest"]; "values": Array<number> }
-  "WorkbenchSweepResponse": { "dataset_id": string; "experimental_validation"?: false; "instrument_config_count": number; "leakage_audit": ApiSchemas["VirtualSweepLeakageReport"]; "physical_synthesis_count": number; "records": Array<ApiSchemas["VirtualSweepRecord"]>; "simulation_assumption_only"?: true; "total_observations": number }
+  "WorkbenchRunSummary": { "archived_at": string; "artifacts": Record<string, string>; "kind": "source" | "observation" | "analysis" | "broadband" | "sweep"; "run_id": string }
+  "WorkbenchSweepReplay": { "archived_dataset_sha256": string; "replay_matched": boolean; "replayed_dataset_sha256": string; "run_id": string }
+  "WorkbenchSweepRequest": { "instruments": Array<ApiSchemas["VirtualInstrumentConfig"]>; "parameter": "excitation_temperature_eV" | "n2_rotational_temperature_K"; "physics": ApiSchemas["VirtualPhysicsRequest"]; "save_artifacts"?: boolean; "values": Array<number> }
+  "WorkbenchSweepResponse": { "artifacts"?: Record<string, string>; "dataset_id": string; "dataset_sha256": string; "experimental_validation"?: false; "instrument_config_count": number; "leakage_audit": ApiSchemas["VirtualSweepLeakageReport"]; "physical_synthesis_count": number; "records": Array<ApiSchemas["VirtualSweepRecord"]>; "run_id"?: (string | null); "simulation_assumption_only"?: true; "total_observations": number }
   "WorkbenchV07StatusResponse": { "available": boolean; "capabilities": Array<string>; "eedf_available": boolean; "evidence_level"?: "E2" | "E3"; "experimental_validation"?: false; "multispecies_missing_physics": Array<string>; "n2_catalog_available": boolean; "n2_catalog_path": string; "n2_catalog_sha256": (string | null); "n2_missing_physics": Array<string>; "simulation_assumption_only"?: true; "transient_m2_available": boolean; "transient_m2_reason": (string | null); "transient_missing_physics": Array<string> }
   "_RunId": { "run_id": string }
 }
@@ -258,6 +259,8 @@ export interface ApiOperations {
   "GET /api/scene-lab/virtual/runs/{run_id}/artifacts/{name}": { request: never; response: unknown }
   "POST /api/scene-lab/virtual/runs/{run_id}/replay": { request: never; response: ApiSchemas["VirtualReplayVerificationResponse"] }
   "POST /api/scene-lab/virtual/sweep": { request: ApiSchemas["WorkbenchSweepRequest"]; response: ApiSchemas["WorkbenchSweepResponse"] }
+  "GET /api/scene-lab/virtual/sweeps/{run_id}/artifacts/{name}": { request: never; response: unknown }
+  "POST /api/scene-lab/virtual/sweeps/{run_id}/replay": { request: never; response: ApiSchemas["WorkbenchSweepReplay"] }
   "POST /api/scene-lab/virtual/synthesize": { request: ApiSchemas["VirtualPhysicsRequest"]; response: ApiSchemas["VirtualSynthesizeResponse"] }
   "POST /api/spectrum/preview": { request: ApiSchemas["SpectrumPreviewRequest"]; response: ApiSchemas["SpectrumPreviewResponse"] }
   "POST /api/workbench-v07/ar-n2-mixed": { request: ApiSchemas["ArN2MixedRequest"]; response: ApiSchemas["ArN2MixedResponse"] }
@@ -354,5 +357,6 @@ export const VirtualSynthesizeResponseDefaults = {"evidence_level":"E2","experim
 export const VirtualTransientConditionsDefaults = {"method":"Radau"} as const
 export const VirtualTransientDriveDefaults = {"interpolation":"linear"} as const
 export const WorkbenchRunIndexDefaults = {"limit":50,"unavailable_stores":[]} as const
+export const WorkbenchSweepRequestDefaults = {"save_artifacts":false} as const
 export const WorkbenchSweepResponseDefaults = {"experimental_validation":false,"simulation_assumption_only":true} as const
 export const WorkbenchV07StatusResponseDefaults = {"evidence_level":"E3","experimental_validation":false,"simulation_assumption_only":true} as const

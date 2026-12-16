@@ -18,6 +18,7 @@ from backend.m1_simulator import (
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
+from backend.workbench_operations import IDENTIFY_LINES, SYNTHETIC_STUDY
 
 router = APIRouter(prefix="/api/diagnostics", tags=["diagnostics"])
 
@@ -30,7 +31,7 @@ def status() -> DiagnosticsStatusResponse:
 @router.post("/identify-lines", response_model=LineIdentificationResponse)
 def identify_lines(request: LineIdentificationRequest) -> LineIdentificationResponse:
     try:
-        return service.identify_lines(request)
+        return IDENTIFY_LINES(service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:
@@ -42,7 +43,7 @@ def synthetic_study(
     request: SyntheticDiagnosticStudyRequest,
 ) -> SyntheticDiagnosticStudyResponse:
     try:
-        return service.run_synthetic_study(request)
+        return SYNTHETIC_STUDY(service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:

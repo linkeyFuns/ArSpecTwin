@@ -28,12 +28,23 @@
         "physical_spectrum",
         "population_kinetics",
         "virtual_observation"
+      ],
+      "commands": [
+        "eedf-populations",
+        "fit-line",
+        "identify-lines",
+        "observe",
+        "replay",
+        "sweep",
+        "sweep-replay",
+        "synthesize",
+        "synthetic-study"
       ]
     },
     "OpenAPI 与 TypeScript": {
       "status": "passed",
       "errors": [],
-      "operations": 101
+      "operations": 103
     },
     "前端历史入口边界": {
       "status": "passed",
@@ -49,7 +60,7 @@
     "依赖方向": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=507 package_edges=130"
+      "inventory": "modules=508 package_edges=130"
     },
     "循环依赖": {
       "status": "passed",
@@ -69,7 +80,7 @@
     "任务测试覆盖": {
       "status": "passed",
       "errors": [],
-      "coverage_source": "v09-targeted-coverage.json",
+      "coverage_source": "v09-review-coverage.json",
       "covered_operations": {
         "population_kinetics": [
           "average_maxwellian_ground_rates",
@@ -80,7 +91,11 @@
         "physical_spectrum": [
           "synthesize_scene",
           "synthesize_vacuum_plasma_spectra",
-          "execute_scene"
+          "execute_scene",
+          "synthesize_n2_sps_spectrum",
+          "synthesize_n2_sps_triplet_reference",
+          "synthesize_ar_n2_mixed_scene",
+          "solve_transient_cr"
         ],
         "virtual_observation": [
           "observe_steady_spectrum_with_virtual_instrument",
@@ -100,8 +115,19 @@
           "build_virtual_sweep_dataset"
         ],
         "artifact_persistence_and_replay": [
-          "execute_synthetic_run"
+          "build_five_part_identity"
         ]
+      },
+      "application_entry_coverage": {
+        "eedf-populations": true,
+        "synthesize": true,
+        "observe": true,
+        "identify-lines": true,
+        "fit-line": true,
+        "synthetic-study": true,
+        "sweep": true,
+        "replay": true,
+        "sweep-replay": true
       }
     }
   }

@@ -16,6 +16,8 @@ from arspectwin.kinetics.eedf_network import solve_eedf_cr_network, solve_tabula
 from arspectwin.kinetics.temperature_rate_bundle import average_maxwellian_ground_rates
 from arspectwin.kinetics.transient_cr import solve_transient_cr
 from arspectwin.run import execute_synthetic_run
+from arspectwin.simulate.layer_contracts import build_five_part_identity
+from arspectwin.simulate.multispecies_scene import synthesize_ar_n2_mixed_scene
 from arspectwin.simulate.scene import (
     execute_scene,
     synthesize_scene,
@@ -26,6 +28,8 @@ from arspectwin.simulate.virtual_observation import (
     observe_steady_spectrum_with_virtual_instrument,
     observe_transient_solution_with_virtual_instrument,
 )
+from arspectwin.spectra.molecular_n2_reference import synthesize_n2_sps_triplet_reference
+from arspectwin.spectra.molecular_n2_sps import synthesize_n2_sps_spectrum
 
 __all__ = [
     "AUTHORITATIVE_TASK_BY_ID",
@@ -42,6 +46,9 @@ __all__ = [
     "run_two_axis_virtual_sweep",
     "solve_transient_cr",
     "solve_tabulated_eedf_cr",
+    "synthesize_ar_n2_mixed_scene",
+    "synthesize_n2_sps_spectrum",
+    "synthesize_n2_sps_triplet_reference",
     "synthesize_scene",
     "synthesize_vacuum_plasma_spectra",
 ]
@@ -98,7 +105,11 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
             "backend.broadband_ar_i::BroadbandArISimulatorService",
         ),
         notes="Decoupled SourceSynthesisSpec + ScientificModelSpec; zero instrument coupling.",
-        operations=(synthesize_scene, synthesize_vacuum_plasma_spectra, execute_scene),
+        operations=(
+            synthesize_scene, synthesize_vacuum_plasma_spectra, execute_scene,
+            synthesize_n2_sps_spectrum, synthesize_n2_sps_triplet_reference,
+            synthesize_ar_n2_mixed_scene, solve_transient_cr,
+        ),
         compat_adapters=("backend.scene_lab::SceneLabService",),
     ),
     AuthoritativeTaskEntry(
@@ -158,12 +169,14 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
     AuthoritativeTaskEntry(
         task_id="artifact_persistence_and_replay",
         task_label_zh="科研结果管理与确定性重放",
-        authoritative_python_entry="arspectwin.run::RunSpec",
-        authoritative_rest_entry="/api/scene-lab/virtual/runs/{run_id}/artifacts/{name}",
+        authoritative_python_entry="arspectwin.simulate.layer_contracts::build_five_part_identity",
+        authoritative_rest_entry="/api/scene-lab/virtual/runs/{run_id}/replay",
         authoritative_frontend_tab="run-results",
-        registered_reference_entries=("backend.runs::validate_artifact", "backend.portal_manager"),
+        registered_reference_entries=(
+            "arspectwin.run::execute_synthetic_run", "backend.runs::validate_artifact",
+        ),
         notes="Receipt + manifest SHA-256 bound archives for both pure-physics and observed runs.",
-        operations=(execute_synthetic_run,),
+        operations=(build_five_part_identity,),
         compat_adapters=("backend.virtual_lab_runs::VirtualLabRunStore", "backend.runs::execute"),
     ),
 )

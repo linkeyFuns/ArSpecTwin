@@ -26,7 +26,8 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         "python -m pytest tests/test_backend_*.py -q",
         'python -m pytest -m "not local_reports and not local_raw_data and not '
         'local_processed_data and not requires_pwsh and not requires_prepared_venv" '
-        "--cov=arspectwin --cov-report=term-missing --cov-report=json:v09-coverage.json",
+        "--cov=arspectwin --cov=backend --cov-report=term-missing "
+        "--cov-report=json:v09-coverage.json",
         "python -m scripts.check_architecture_compliance --coverage-json v09-coverage.json",
         "python docs/textbook/verify_textbook.py",
     ]

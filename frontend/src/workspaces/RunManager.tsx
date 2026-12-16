@@ -5,10 +5,12 @@ import type { ObservationResult } from '../types/instrument'
 import type { SourceResult } from '../types/simulation'
 
 const REPLAY = 'POST /api/scene-lab/virtual/runs/{run_id}/replay'
+const REPLAY_SWEEP = 'POST /api/scene-lab/virtual/sweeps/{run_id}/replay'
 const INDEX = 'GET /api/run/workbench-index'
 type RunKind = ApiResponse<typeof INDEX>['runs'][number]['kind']
 const RUN_LABELS: Record<RunKind, string> = {
   source: '源谱', observation: '虚拟观测', analysis: '光谱分析', broadband: '宽波段辐射',
+  sweep: '参数扫描',
 }
 
 interface RunManagerProps {
@@ -20,8 +22,9 @@ export function RunManager({ source, observation }: RunManagerProps) {
   const [archive, setArchive] = useState<ApiResponse<typeof INDEX> | null>(null)
   const [archiveError, setArchiveError] = useState<string | null>(null)
   const [runId, setRunId] = useState('')
+  const [replayKind, setReplayKind] = useState<'spectrum' | 'sweep'>('spectrum')
   const [pending, setPending] = useState(false)
-  const [result, setResult] = useState<ApiResponse<typeof REPLAY> | null>(null)
+  const [result, setResult] = useState<ApiResponse<typeof REPLAY | typeof REPLAY_SWEEP> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const current = [
     { name: '物理源谱', run: source },
@@ -46,7 +49,8 @@ export function RunManager({ source, observation }: RunManagerProps) {
     setResult(null)
     setError(null)
     try {
-      setResult(await requestJson(REPLAY, { params: { run_id: runId.trim() } }))
+      const endpoint = replayKind === 'sweep' ? REPLAY_SWEEP : REPLAY
+      setResult(await requestJson(endpoint, { params: { run_id: runId.trim() } }))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -77,8 +81,11 @@ export function RunManager({ source, observation }: RunManagerProps) {
             {archive.runs.map((entry) => (
               <li key={entry.kind + entry.run_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <span className="font-medium">{RUN_LABELS[entry.kind]}</span>
-                {entry.kind === 'source' || entry.kind === 'observation' ? (
-                  <button type="button" onClick={() => setRunId(entry.run_id)} className="font-mono text-[#184b54] underline">
+                {entry.kind === 'source' || entry.kind === 'observation' || entry.kind === 'sweep' ? (
+                  <button type="button" onClick={() => {
+                    setRunId(entry.run_id)
+                    setReplayKind(entry.kind === 'sweep' ? 'sweep' : 'spectrum')
+                  }} className="font-mono text-[#184b54] underline">
                     {entry.run_id}
                   </button>
                 ) : <span className="font-mono">{entry.run_id}</span>}
@@ -101,8 +108,16 @@ export function RunManager({ source, observation }: RunManagerProps) {
         <p role="status" className="text-xs text-amber-800">部分运行目录暂不可读。</p>
       )}
       <form onSubmit={replay} className="flex flex-wrap items-end gap-2">
+        <label className="grid gap-1.5 text-sm" htmlFor="replay-kind">
+          重放类型
+          <select id="replay-kind" className="workbench-input" value={replayKind} disabled={pending}
+            onChange={(event) => setReplayKind(event.target.value as typeof replayKind)}>
+            <option value="spectrum">源谱或虚拟观测</option>
+            <option value="sweep">参数扫描</option>
+          </select>
+        </label>
         <label className="grid gap-1.5 text-sm" htmlFor="replay-run-id">
-          源谱或虚拟观测运行 ID
+          已归档运行 ID
           <input id="replay-run-id" className="workbench-input font-mono" value={runId} required
             onChange={(event) => setRunId(event.target.value)} disabled={pending} />
         </label>
@@ -113,8 +128,9 @@ export function RunManager({ source, observation }: RunManagerProps) {
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {result && (
         <p role="status" className="text-sm text-slate-700">
-          {result.run_id} · {result.replay_matched ? '重放匹配' : '重放不匹配'} ·
-          {result.five_part_identity_matched ? ' 五类运行身份一致' : ' 五类运行身份存在差异'}
+          {result.run_id} · {result.replay_matched ? '重放匹配' : '重放不匹配'}
+          {'five_part_identity_matched' in result && (result.five_part_identity_matched
+            ? ' · 五类运行身份一致' : ' · 五类运行身份存在差异')}
         </p>
       )}
     </div>

@@ -26,6 +26,9 @@ def test_workbench_presets_reference_registered_capabilities() -> None:
     assert set(candidates) == {entry["preset_id"] for entry in data["scientific_presets"]}
     assert set(candidates) == {entry["preset_id"] for entry in registry}
     assert data["default_source_preset_id"] == "n2_sps"
+    transient = candidates["transient_ar_i"]
+    gated = configs[transient["default_instrument_id"]]
+    assert transient["instrument_window_nm"] == [gated["band_min_nm"], gated["band_max_nm"]]
     for entry in registry:
         preset = candidates[entry["preset_id"]]
         low, high = entry["wavelength_valid_nm"]

@@ -18,8 +18,9 @@ from backend.m1_simulator import (
     SimulatorUnavailableError,
 )
 from backend.runs import RUN_ID_PATTERN
+from backend.virtual_sweep import SWEEP_ARTIFACT_PATH, SWEEP_ARTIFACTS
 
-RunKind = Literal["source", "observation", "analysis", "broadband"]
+RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
 INDEX_LIMIT = 50
 
 
@@ -38,7 +39,7 @@ class WorkbenchRunIndex(StrictModel):
 
 @dataclass(frozen=True)
 class RunStoreView:
-    kind: Literal["observation", "analysis", "broadband"]
+    kind: Literal["observation", "analysis", "broadband", "sweep"]
     root: Path
     artifact: Callable[[str, str], Path]
 
@@ -47,6 +48,7 @@ _PREFIX = {
     "observation": "/api/scene-lab/virtual/runs",
     "analysis": "/api/diagnostics/runs",
     "broadband": "/api/broadband/ar-i/runs",
+    "sweep": SWEEP_ARTIFACT_PATH,
 }
 
 
@@ -92,7 +94,10 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
         path = store.artifact(run_id, manifest_name)
         document = json.loads(path.read_bytes())
         timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
-        if not isinstance(document, dict) or document.get("run_id") != run_id:
+        # The sweep store validates its run ID in the digest-bound definition.
+        if not isinstance(document, dict) or (
+            store.kind != "sweep" and document.get("run_id") != run_id
+        ):
             return None
     except (
         OSError, ValueError, SimulatorInvalidRequestError, SimulatorNotFoundError,
@@ -103,6 +108,8 @@ def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
     kind: RunKind = store.kind
     if store.kind == "broadband":
         artifacts = tuple(BROADBAND_ARTIFACT_RELATIVE_PATHS)
+    elif store.kind == "sweep":
+        artifacts = SWEEP_ARTIFACTS
     elif store.kind == "analysis":
         artifacts = ("result.json", manifest_name)
     else:

@@ -211,11 +211,20 @@ def write_virtual_sweep_dataset(dataset: VirtualSweepDataset, destination: Path)
     return destination
 
 
-def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
-    manifest_path, npz_path = directory / "manifest.json", directory / "dataset.npz"
-    for path in (manifest_path, npz_path):
-        reject_linked_path(path)
+def load_virtual_sweep_manifest(directory: Path) -> VirtualSweepDatasetManifest:
+    """Read and verify the manifest without loading the observation arrays."""
+    manifest_path = directory / "manifest.json"
+    reject_linked_path(manifest_path)
     manifest = VirtualSweepDatasetManifest.model_validate_json(manifest_path.read_bytes())
+    if _digest_manifest(manifest) != manifest.dataset_sha256:
+        raise ValueError("virtual sweep dataset manifest digest mismatch")
+    return manifest
+
+
+def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
+    manifest = load_virtual_sweep_manifest(directory)
+    npz_path = directory / "dataset.npz"
+    reject_linked_path(npz_path)
     with np.load(npz_path, allow_pickle=False) as data:
         arrays = {key: data[key] for key in data.files}
     dataset = VirtualSweepDataset(manifest, arrays)
