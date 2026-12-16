@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { requestJson } from '../api/client'
 import type { ExperimentIntakeInspectResponse, ExperimentInterfaceStatus } from '../types/experiment'
 
-export function ExperimentInterface() {
+export function ExperimentInterface({ mode }: { mode: 'intake' | 'system' }) {
   const [status, setStatus] = useState<ExperimentInterfaceStatus | null>(null)
   const [manifestPath, setManifestPath] = useState('data/calibration/intake.yaml')
   const [dataRoot, setDataRoot] = useState('data/calibration')
@@ -58,25 +58,21 @@ export function ExperimentInterface() {
 
   return (
     <div className="space-y-6">
+      {mode === 'system' && (
       <section className="rounded border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold">
-              真实实验数据接口与标定就绪（{status.protocol_id}）
+              真实仪器与标定状态
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              本页只读展示仓库保留的真实 OES 与标定数据接入契约；当前阶段仅运行公开库模拟系统，
-              实验数据与实测标定到位后可通过下方只读接收校验无缝接入，绝不与模拟数据混淆。
+              Shamrock SR-500i、SR430 和光电倍增管（PMT）的联机采集暂缓。
             </p>
           </div>
           <span
-            className={`rounded px-2.5 py-1 font-mono text-xs font-medium ${
-              status.experimental_data_present
-                ? 'bg-emerald-100 text-emerald-900'
-                : 'bg-amber-100 text-amber-900'
-            }`}
+            className="rounded bg-amber-100 px-2.5 py-1 font-mono text-xs font-medium text-amber-900"
           >
-            {status.readiness_status}
+            {status.device_connection_status?.toUpperCase()} / {status.calibration_validation_status?.toUpperCase()}
           </span>
         </div>
 
@@ -106,7 +102,9 @@ export function ExperimentInterface() {
           </div>
         </div>
       </section>
+      )}
 
+      {mode === 'intake' && <>
       <section className="rounded border border-slate-200 bg-white p-5">
         <h3 className="text-sm font-semibold text-slate-900">
           必需的 6 类 SI 数据表与列单位契约（{status.protocol_id}）
@@ -208,6 +206,7 @@ export function ExperimentInterface() {
           </div>
         )}
       </section>
+      </>}
     </div>
   )
 }

@@ -1,215 +1,101 @@
-import { useEffect, useState } from 'react'
-import { SpectrumPreview } from './components/SpectrumPreview'
-import { BroadbandArISimulator } from './components/BroadbandArISimulator'
-import { M1Simulator } from './components/M1Simulator'
-import { M2Simulator } from './components/M2Simulator'
-import { M1RecoverySim } from './components/M1RecoverySim'
-import { ExperimentInterface } from './components/ExperimentInterface'
-import { SyntheticRun } from './components/SyntheticRun'
-import { LineFit } from './components/LineFit'
-import { Portals } from './components/Portals'
-import { M2Retrieval } from './components/M2Retrieval'
-import { DemoHub } from './components/DemoHub'
-import { Mechanism } from './components/Mechanism'
-import { Mixing } from './components/Mixing'
-import { Nodes } from './components/Nodes'
-import { M2Reports } from './components/M2Reports'
-import { M2Matrix } from './components/M2Matrix'
-import { M1Research } from './components/M1Research'
-import { Exposure } from './components/Exposure'
-import { Prediction } from './components/Prediction'
-import { M1Recovery } from './components/M1Recovery'
-import { SceneLab } from './components/SceneLab'
-import { DiagnosticsWorkbench } from './components/DiagnosticsWorkbench'
-import { TransientMolecularWorkbench } from './components/TransientMolecularWorkbench'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { requestJson } from './api/client'
+import { VirtualInstrumentLab, type VirtualLabView } from './components/VirtualInstrumentLab'
+import { WORKSPACES, type WorkspaceView } from './workspaces/navigation'
 
-type Tab =
-  | 'sceneLab'
-  | 'diagnostics'
-  | 'transientMolecular'
-  | 'broadband'
-  | 'm1sim'
-  | 'm2sim'
-  | 'm1recovsim'
-  | 'experiment'
-  | 'preview'
-  | 'run'
-  | 'fit'
-  | 'portals'
-  | 'retrieval'
-  | 'demo'
-  | 'mechanism'
-  | 'mixing'
-  | 'nodes'
-  | 'm2reports'
-  | 'm2matrix'
-  | 'm1research'
-  | 'exposure'
-  | 'prediction'
-  | 'm1recovery'
+const BroadbandArISimulator = lazy(() => import('./components/BroadbandArISimulator').then((module) => ({ default: module.BroadbandArISimulator })))
+const DiagnosticsWorkbench = lazy(() => import('./components/DiagnosticsWorkbench').then((module) => ({ default: module.DiagnosticsWorkbench })))
+const ExperimentInterface = lazy(() => import('./components/ExperimentInterface').then((module) => ({ default: module.ExperimentInterface })))
+const LineFit = lazy(() => import('./components/LineFit').then((module) => ({ default: module.LineFit })))
+const Portals = lazy(() => import('./components/Portals').then((module) => ({ default: module.Portals })))
+const TransientMolecularWorkbench = lazy(() => import('./components/TransientMolecularWorkbench').then((module) => ({ default: module.TransientMolecularWorkbench })))
+const ResearchArchive = lazy(() => import('./legacy/ResearchArchive'))
 
-const NAV: Array<{ key: string; label: string; tabs: Array<{ key: Tab; label: string }> }> = [
-  {
-    key: 'workflow',
-    label: '科研工作台',
-    tabs: [
-      { key: 'sceneLab', label: '物理光谱与虚拟仪器' },
-      { key: 'diagnostics', label: '光谱识别与反演诊断' },
-      { key: 'transientMolecular', label: '瞬态动力学与分子带' },
-      { key: 'broadband', label: 'Ar 放电宽波段（自吸收/连续谱）' },
-      { key: 'm2sim', label: 'M2 速率与 EEDF 核查' },
-    ],
-  },
-  {
-    key: 'archives',
-    label: '历史结果浏览器',
-    tabs: [
-      { key: 'demo', label: 'M1 Demo Hub' },
-      { key: 'm1research', label: 'M1 研究总览' },
-      { key: 'exposure', label: 'M1 曝光' },
-      { key: 'prediction', label: 'M1 冻结预测' },
-      { key: 'm1recovery', label: 'M1 恢复结果' },
-      { key: 'retrieval', label: 'M2 检索' },
-      { key: 'mechanism', label: 'M2 机制' },
-      { key: 'mixing', label: 'M2 混合' },
-      { key: 'nodes', label: 'M2 节点' },
-      { key: 'm2reports', label: 'M2 报告' },
-      { key: 'm2matrix', label: 'M2 接入总览' },
-    ],
-  },
-  {
-    key: 'ops',
-    label: '兼容参考与实验接入',
-    tabs: [
-      { key: 'experiment', label: '实验数据接口' },
-      { key: 'portals', label: '遗留门户启动' },
-      { key: 'm1sim', label: 'M1 12 线参考' },
-      { key: 'm1recovsim', label: 'M1 反演兼容' },
-      { key: 'preview', label: 'D6 光谱预览' },
-      { key: 'run', label: 'D6 合成运行' },
-      { key: 'fit', label: '单线拟合兼容' },
-    ],
-  },
-]
+const LAB_VIEW: Partial<Record<WorkspaceView, VirtualLabView>> = {
+  source: 'source',
+  instrument: 'instrument',
+  'run-results': 'results',
+}
+const HEALTH_LABELS = { checking: '正在连接', ok: '后端已连接', down: '后端未连接' }
+const HEALTH_COLORS = { checking: 'bg-slate-400', ok: 'bg-emerald-600', down: 'bg-red-600' }
 
 function App() {
-  const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
-  const [tab, setTab] = useState<Tab>('sceneLab')
+  const [health, setHealth] = useState<keyof typeof HEALTH_LABELS>('checking')
+  const [selected, setSelected] = useState<WorkspaceView>('source')
+  const [broadband, setBroadband] = useState(false)
+  const workspace = WORKSPACES.find((entry) => entry.views.some(({ id }) => id === selected)) ?? WORKSPACES[0]
+  const currentView = workspace.views.find(({ id }) => id === selected)
+  const virtualView = LAB_VIEW[selected] ?? 'hidden'
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? setHealth('ok') : setHealth('down')))
-      .catch(() => setHealth('down'))
+    const controller = new AbortController()
+    requestJson('GET /api/health', { signal: controller.signal })
+      .then(() => { if (!controller.signal.aborted) setHealth('ok') })
+      .catch(() => { if (!controller.signal.aborted) setHealth('down') })
+    return () => controller.abort()
   }, [])
 
-  const group = NAV.find((item) => item.tabs.some((entry) => entry.key === tab)) ?? NAV[0]
-  const groupClass = (active: boolean) =>
-    `rounded px-3 py-1.5 text-sm font-semibold ${
-      active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-    }`
-  const tabClass = (active: boolean) =>
-    `rounded px-3 py-1 text-sm ${
-      active ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-    }`
-
-  const content = () => {
-    switch (tab) {
-      case 'sceneLab':
-        return <SceneLab />
-      case 'diagnostics':
-        return <DiagnosticsWorkbench />
-      case 'transientMolecular':
-        return <TransientMolecularWorkbench />
-      case 'broadband':
-        return <BroadbandArISimulator />
-      case 'm1sim':
-        return <M1Simulator />
-      case 'm2sim':
-        return <M2Simulator />
-      case 'm1recovsim':
-        return <M1RecoverySim />
-      case 'experiment':
-        return <ExperimentInterface />
-      case 'preview':
-        return <SpectrumPreview />
-      case 'run':
-        return <SyntheticRun />
-      case 'fit':
-        return <LineFit />
-      case 'portals':
-        return <Portals />
-      case 'retrieval':
-        return <M2Retrieval />
-      case 'demo':
-        return <DemoHub />
-      case 'mechanism':
-        return <Mechanism />
-      case 'mixing':
-        return <Mixing />
-      case 'nodes':
-        return <Nodes />
-      case 'm1research':
-        return <M1Research />
-      case 'exposure':
-        return <Exposure />
-      case 'prediction':
-        return <Prediction />
-      case 'm1recovery':
-        return <M1Recovery />
-      case 'm2reports':
-        return <M2Reports />
-      case 'm2matrix':
-        return <M2Matrix />
-      default:
-        return null
-    }
+  const openSource = () => {
+    setBroadband(false)
+    setSelected('source')
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#f5f7f9] text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <div>
-            <h1 className="text-lg font-semibold">ArSpecTwin 全栈工作台</h1>
-            <p className="text-xs text-slate-500">
-              后端：
-              {health === 'ok' ? (
-                <span className="text-emerald-600">已连接</span>
-              ) : health === 'down' ? (
-                <span className="text-red-600">未连接</span>
-              ) : (
-                <span className="text-slate-400">检测中…</span>
-              )}
-            </p>
+        <div className="workbench-shell flex flex-wrap items-center justify-between gap-3 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#183449] text-sm font-semibold text-white" aria-hidden="true">Ar</span>
+            <div>
+              <div className="text-base font-semibold leading-5 tracking-tight">ArSpecTwin</div>
+              <div className="text-xs text-slate-600">光学发射光谱科研工作台</div>
+            </div>
           </div>
-          <nav className="flex flex-wrap gap-1">
-            {NAV.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={groupClass(item.key === group.key)}
-                onClick={() => setTab(item.tabs[0].key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
+          <span role="status" className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">
+            <span className={'h-1.5 w-1.5 rounded-full ' + HEALTH_COLORS[health]} aria-hidden="true" />
+            {HEALTH_LABELS[health]}
+          </span>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-1 border-t border-slate-100 px-6 py-2">
-          {group.tabs.map((entry) => (
-            <button
-              key={entry.key}
-              type="button"
-              className={tabClass(entry.key === tab)}
-              onClick={() => setTab(entry.key)}
-            >
-              {entry.label}
+        <nav aria-label="科研工作区" className="workbench-shell flex flex-wrap gap-x-2 border-t border-slate-100">
+          {WORKSPACES.map(({ id, label, views }) => (
+            <button key={id} type="button" onClick={() => setSelected(views[0].id)}
+              className="workbench-navigation" aria-current={workspace.id === id ? 'page' : undefined}>
+              {label}
             </button>
           ))}
-        </div>
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-6">{content()}</main>
+      <main className="workbench-shell space-y-5 py-6 sm:py-8">
+        <div className="space-y-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#183449]">{workspace.label}</h1>
+          {workspace.views.length > 1 && (
+            <nav aria-label={workspace.label + '任务'} className="flex flex-wrap gap-2">
+              {workspace.views.map(({ id, label }) => (
+                <button key={id} type="button" className="workbench-task" aria-pressed={selected === id} onClick={() => setSelected(id)}>
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
+
+        <section aria-label={currentView?.label}>
+          <VirtualInstrumentLab view={virtualView} broadband={broadband} setBroadband={setBroadband}
+            openSource={openSource} openInstrument={() => setSelected('instrument')} openResults={() => setSelected('run-results')} />
+          <Suspense fallback={<p role="status" className="text-sm text-slate-500">正在加载工作区…</p>}>
+            {selected === 'source' && broadband && <div className="mt-4"><BroadbandArISimulator /></div>}
+            {selected === 'diagnostics' && <DiagnosticsWorkbench />}
+            {selected === 'experiment-design' && <DiagnosticsWorkbench key="design" task="design" />}
+            {selected === 'line-fit' && <LineFit />}
+            {selected === 'molecular-inversion' && <TransientMolecularWorkbench />}
+            {selected === 'intake' && <ExperimentInterface mode="intake" />}
+            {selected === 'hardware' && <ExperimentInterface mode="system" />}
+            {selected === 'archive' && <ResearchArchive />}
+            {selected === 'portals' && <Portals />}
+          </Suspense>
+        </section>
+      </main>
     </div>
   )
 }

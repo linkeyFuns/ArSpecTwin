@@ -14,6 +14,7 @@ import type {
 import type {
   DerivedOptics, ObservationResult, TimeResolvedCounts, VirtualInstrumentConfig, VirtualPresets,
 } from '../types/instrument'
+import { RunManager } from '../workspaces/RunManager'
 import { SpectrumChart } from './SpectrumChart'
 
 function parseJsonObject(text: string): Record<string, unknown> | null {
@@ -43,7 +44,20 @@ const sourceDefaults = VirtualPhysicsRequestDefaults
 const initialPreset = VirtualLabPresetsResponseDefaults.default_source_preset_id
 const crDefaults = M2MaxwellianSourceConditionsDefaults
 
-export function VirtualInstrumentLab() {
+export type VirtualLabView = 'source' | 'instrument' | 'results' | 'hidden'
+
+interface VirtualInstrumentLabProps {
+  view: VirtualLabView
+  broadband: boolean
+  setBroadband: (selected: boolean) => void
+  openInstrument: () => void
+  openResults: () => void
+  openSource: () => void
+}
+
+export function VirtualInstrumentLab({
+  view, broadband, setBroadband, openInstrument, openResults, openSource,
+}: VirtualInstrumentLabProps) {
   const [presets, setPresets] = useState<VirtualPresets | null>(null)
   const [capabilities, setCapabilities] = useState<ModelCapability[]>([])
   const [speciesMode, setSpeciesMode] = useState<SourceMode>(initialPreset)
@@ -392,72 +406,71 @@ export function VirtualInstrumentLab() {
     }
   }
 
-  const curves = observeResult?.spectrum ?? physicsResult?.spectrum ?? null
+  const showObservation = view === 'instrument' || view === 'results'
+  const visibleObservation = showObservation ? observeResult : null
+  const curves = visibleObservation?.spectrum ?? physicsResult?.spectrum ?? null
   const transientResult = physicsResult?.transient_source ?? null
   const timeResolved = observeResult?.time_resolved_counts ?? null
   const gateMean = observeResult?.gate_mean_spectrum ?? null
   const iccdReadout = observeResult?.iccd_readout ?? null
   const mixedModel = physicsResult?.n2_coupling_model
 
+  if (view === 'hidden') return null
+
   return (
     <div className="grid gap-4">
-      <section className={cardCls}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              V0.8 参数化虚拟仪器孪生（理论与实验分离）
-            </h2>
-            <p className="text-xs text-slate-600">
-              流程：物种 → 物理模型 → 独立源谱（可关闭仪器） → 可选参数化虚拟仪器（快速 / 光栅推导路径 B / JSON 导入保存） → 分层观测与参数溯源。
-            </p>
-          </div>
-          {presets && (
-            <div className="flex flex-wrap gap-1.5 text-xs">
-              <span className="rounded bg-emerald-50 px-2 py-0.5 text-emerald-700">
-                N₂ SPS: {presets.n2_sps_available ? '可用' : '缺失'}
-              </span>
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
-                Ar I 真空库: {presets.ar_i_available ? '可用' : '本地未就绪'}
-              </span>
-              <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700">
-                SR-500i 档案模板: {presets.hardware_profile_available ? '可选已就绪' : '未就绪'}
-              </span>
-            </div>
+      {view === 'results' && <RunManager source={physicsResult} observation={observeResult} />}
+      {view === 'source' && (
+        <label className="workbench-card grid gap-2 text-sm font-semibold" htmlFor="source-model">
+          物种与物理模型
+          <select id="source-model" className={fieldCls} value={broadband ? 'broadband_ar_i' : speciesMode}
+            onChange={(event) => {
+              const selected = event.target.value
+              setBroadband(selected === 'broadband_ar_i')
+              if (selected !== 'broadband_ar_i' && selected !== speciesMode) onSpeciesChange(selected as SourceMode)
+            }}>
+            {presets?.scientific_presets?.map((preset) => {
+              const config = presets.workbench_presets?.find((item) => item.preset_id === preset.preset_id)
+              return (
+                <option key={preset.preset_id} value={preset.preset_id} disabled={!config?.available}>
+                  {preset.label}{config?.available ? '' : '（本地数据未就绪）'}
+                </option>
+              )
+            })}
+            <option value="broadband_ar_i">Ar I 宽波段辐射（连续谱与自吸收）</option>
+          </select>
+          {!broadband && capability && (
+            <span className="text-xs font-normal text-slate-600">
+              {capability.computable_transitions} · {capability.evidence_level}
+              {capability.review_status === 'unreviewed' ? ' · 未审核' : ''}
+            </span>
           )}
-        </div>
-      </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Step 1: Instrument-free physics */}
+        </label>
+      )}
+      {view === 'instrument' && (
         <section className={cardCls}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold">当前物理源谱</h2>
+              <p className="mt-1 text-xs text-slate-600">
+                {physicsIsCurrent ? '可复用缓存' : physicsResult ? '参数已修改，需重新计算' : '尚未计算'}
+                {physicsResult ? ` · ${physicsResult.physics_cache_id}` : ''}
+              </p>
+            </div>
+            <button type="button" onClick={openSource} className="workbench-secondary">
+              编辑物理条件
+            </button>
+          </div>
+        </section>
+      )}
+
+      {!(view === 'source' && broadband) && <>
+      <div className="grid gap-4">
+        {view === 'source' && <section className={cardCls}>
           <h3 className="mb-3 text-sm font-semibold text-slate-900">
-            1. 等离子体物理源谱（仪器无关）
+            等离子体与源谱参数
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-xs text-slate-700 sm:col-span-2">
-              物种与物理模型
-              <select
-                aria-label="物种与物理模型"
-                className={fieldCls}
-                value={speciesMode}
-                onChange={(e) => onSpeciesChange(e.target.value as SourceMode)}
-              >
-                {presets?.scientific_presets?.map((preset) => {
-                  const config = presets.workbench_presets?.find((item) => item.preset_id === preset.preset_id)
-                  return (
-                    <option key={preset.preset_id} value={preset.preset_id} disabled={!config?.available}>
-                      {preset.label}{config?.available ? '' : '（本地数据未就绪）'}
-                    </option>
-                  )
-                })}
-              </select>
-            </label>
-            {capability && (
-              <p className="text-xs text-slate-600 sm:col-span-2">
-                {capability.computable_transitions} · {capability.evidence_level}
-                {capability.review_status === 'unreviewed' ? ' · 未审核' : ''}
-              </p>
-            )}
             <label className="grid gap-1 text-xs text-slate-700">
               源谱起始波长 / nm
               <input
@@ -752,6 +765,16 @@ export function VirtualInstrumentLab() {
                   : ''}
               </span>
             )}
+            {physicsIsCurrent && (
+              <>
+                <button type="button" onClick={openInstrument} className="workbench-secondary">
+                  配置虚拟仪器
+                </button>
+                <button type="button" onClick={openResults} className="workbench-secondary">
+                  查看运行结果
+                </button>
+              </>
+            )}
             {physicsResult?.artifacts && Object.keys(physicsResult.artifacts).length > 0 && (
               <span className="flex flex-wrap gap-2 text-xs">
                 {Object.entries(physicsResult.artifacts).map(([name, uri]) => (
@@ -772,13 +795,12 @@ export function VirtualInstrumentLab() {
               </span>
             )}
           </div>
-        </section>
+        </section>}
 
-        {/* Step 2: Optional Virtual Instrument */}
-        <section className={cardCls}>
+        {view === 'instrument' && <section className={cardCls}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900">
-              2. 可选参数化虚拟仪器配置
+              虚拟仪器配置
             </h3>
             <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
               <input
@@ -1101,10 +1123,23 @@ export function VirtualInstrumentLab() {
             >
               仅切换/重算仪器观测（复用物理源谱）
             </button>
+            {observeResult && (
+              <button type="button" onClick={openResults} className="workbench-secondary">
+                查看运行结果
+              </button>
+            )}
           </div>
-        </section>
+        </section>}
       </div>
 
+      {view === 'results' && !physicsResult && !observeResult && (
+        <section className={cardCls}>
+          <p className="text-sm text-slate-600">当前会话还没有源谱或虚拟观测结果。</p>
+          <button type="button" onClick={openSource} className="workbench-secondary mt-3">
+            开始科学模拟
+          </button>
+        </section>
+      )}
       {error && (
         <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           {error}
@@ -1116,38 +1151,38 @@ export function VirtualInstrumentLab() {
         </div>
       )}
 
-      {observeResult && (
+      {visibleObservation && (
         <section className={cardCls}>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded bg-slate-900 px-2 py-0.5 font-medium text-white">
-              能力等级：{observeResult.capability_level}
+              能力等级：{visibleObservation.capability_level}
             </span>
             <span
               className={`rounded px-2 py-0.5 font-medium ${
-                observeResult.kinetics_recomputed
+                visibleObservation.kinetics_recomputed
                   ? 'bg-amber-100 text-amber-800'
                   : 'bg-emerald-100 text-emerald-800'
               }`}
             >
-              {observeResult.kinetics_recomputed ? '已重算物理源谱' : '复用已有物理源谱（未重算动力学）'}
+              {visibleObservation.kinetics_recomputed ? '已重算物理源谱' : '复用已有物理源谱（未重算动力学）'}
             </span>
             <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
-              calibrated_absolute_counts={String(observeResult.calibrated_absolute_counts)}
+              calibrated_absolute_counts={String(visibleObservation.calibrated_absolute_counts)}
             </span>
             <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
-              spectrum={observeResult.spectrum_sha256.slice(0, 19)}…
+              spectrum={visibleObservation.spectrum_sha256.slice(0, 19)}…
             </span>
           </div>
-          <p className="text-xs text-slate-600">{observeResult.scientific_scope}</p>
+          <p className="text-xs text-slate-600">{visibleObservation.scientific_scope}</p>
           {!physicsIsCurrent && (
             <p className="text-xs text-amber-800">下方观测对应上次物理输入。</p>
           )}
-          {observeResult.applicability_notes?.map((message) => (
+          {visibleObservation.applicability_notes?.map((message) => (
             <p key={message} className="text-xs text-amber-800">{message}</p>
           ))}
-          {observeResult.degradation_reasons.length > 0 && (
+          {visibleObservation.degradation_reasons.length > 0 && (
             <div className="mt-2 rounded bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
-              参数缺失/降级说明：{observeResult.degradation_reasons.join('；')}
+              参数缺失/降级说明：{visibleObservation.degradation_reasons.join('；')}
             </div>
           )}
         </section>
@@ -1197,9 +1232,9 @@ export function VirtualInstrumentLab() {
         </section>
       )}
 
-      {observeResult && timeResolved && (
-        <TimeBinView key={observeResult.config_sha256} axis={observeResult.observation_axis_nm}
-          totals={observeResult.expected_observation} counts={timeResolved} />
+      {visibleObservation && timeResolved && (
+        <TimeBinView key={visibleObservation.config_sha256} axis={visibleObservation.observation_axis_nm}
+          totals={visibleObservation.expected_observation} counts={timeResolved} />
       )}
 
       {physicsResult?.missing_physics?.length ? (
@@ -1211,22 +1246,22 @@ export function VirtualInstrumentLab() {
         </details>
       ) : null}
 
-      {observeResult && (
+      {visibleObservation && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className={cardCls}>
             <h3 className="mb-2 text-sm font-semibold text-slate-900">
-              {iccdReadout ? 'ICCD 增益后线性期望（计数）' : `虚拟观测输出（${observeResult.observation_unit}）`}
+              {iccdReadout ? 'ICCD 增益后线性期望（计数）' : `虚拟观测输出（${visibleObservation.observation_unit}）`}
             </h3>
             <SpectrumChart
-              x={observeResult.observation_axis_nm}
+              x={visibleObservation.observation_axis_nm}
               physicalXAxis
               series={[
-                { name: '期望观测', data: observeResult.expected_observation, color: '#0f766e' },
-                ...(!iccdReadout && observeResult.sampled_observation
+                { name: '期望观测', data: visibleObservation.expected_observation, color: '#0f766e' },
+                ...(!iccdReadout && visibleObservation.sampled_observation
                   ? [
                       {
                         name: '随机噪声采样',
-                        data: observeResult.sampled_observation,
+                        data: visibleObservation.sampled_observation,
                         color: '#ea580c',
                       },
                     ]
@@ -1241,11 +1276,11 @@ export function VirtualInstrumentLab() {
                     <>，抽样饱和通道数 {iccdReadout.sampled_saturated_mask.filter(Boolean).length}</>
                   )}
                 </p>
-                {observeResult.sampled_observation && (
+                {visibleObservation.sampled_observation && (
                   <>
                     <h4 className="text-sm font-semibold text-slate-900">ICCD ADC 量化读数（按满阱标尺换算为计数）</h4>
-                    <SpectrumChart x={observeResult.observation_axis_nm} physicalXAxis series={[
-                      { name: 'ADC 读数', data: observeResult.sampled_observation, color: '#A75425' },
+                    <SpectrumChart x={visibleObservation.observation_axis_nm} physicalXAxis series={[
+                      { name: 'ADC 读数', data: visibleObservation.sampled_observation, color: '#A75425' },
                     ]} />
                   </>
                 )}
@@ -1265,7 +1300,7 @@ export function VirtualInstrumentLab() {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(observeResult.provenance_summary).map(([key, src]) => (
+                  {Object.entries(visibleObservation.provenance_summary).map(([key, src]) => (
                     <tr key={key} className="border-b border-slate-100">
                       <td className="py-1 pr-2 font-mono text-slate-800">{key}</td>
                       <td className="py-1">
@@ -1285,7 +1320,7 @@ export function VirtualInstrumentLab() {
                       </td>
                       <td className="py-1">{{
                         operator: '参与计算', identity_only: '配置身份', inactive: '本次未使用',
-                      }[observeResult.parameter_roles?.[key] ?? 'inactive'] ?? '—'}</td>
+                      }[visibleObservation.parameter_roles?.[key] ?? 'inactive'] ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1294,16 +1329,17 @@ export function VirtualInstrumentLab() {
           </section>
         </div>
       )}
-      {observeResult?.run_id && (
+      {view === 'instrument' && visibleObservation?.run_id && (
         <section className={cardCls}>
-          <h3 className="text-sm font-semibold text-slate-900">科研产物 · {observeResult.run_id}</h3>
+          <h3 className="text-sm font-semibold text-slate-900">科研产物 · {visibleObservation.run_id}</h3>
           <ul className="mt-2 flex flex-wrap gap-4 text-sm">
-            {Object.entries(observeResult.artifacts ?? {}).map(([name, url]) => (
+            {Object.entries(visibleObservation.artifacts ?? {}).map(([name, url]) => (
               <li key={name}><a href={url} className="text-blue-800 underline" download>{name}</a></li>
             ))}
           </ul>
         </section>
       )}
+      </>}
     </div>
   )
 }

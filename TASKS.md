@@ -9,7 +9,7 @@
 | V09-00 全仓审计 | DONE | [全仓审计](docs/V09_ARCHITECTURE_AUDIT.zh.md)、[前端审计](docs/V09_FRONTEND_AUDIT.zh.md)、[重复实现](docs/V09_DUPLICATE_IMPLEMENTATIONS.zh.md) |
 | V09-01 后端入口 | VERIFYING | 七类用例可调用。当前 REST 和 CLI 已开始迁移，批处理及兼容边界待跨入口核验 |
 | V09-02 数据契约 | VERIFYING | OpenAPI 生成并校验 TypeScript。源谱、仪器、诊断和实验接入使用类型化客户端，剩余活跃适配器随工作区迁移核验 |
-| V09-03 前端信息架构 | TODO | 五个科研工作区和历史归档 |
+| V09-03 前端信息架构 | VERIFYING | 五个工作区已上线本地构建。源谱、跨页观测、归档重放通过浏览器检查，批量扫描接入和部分历史产物待核验 |
 | V09-04 组件重构 | TODO | 分离表单、请求、图表及运行管理 |
 | V09-05 历史治理 | TODO | A–D 归属和依赖核验 |
 | V09-06 一致性 CI 与验收 | TODO | 机读和可读报告、回归及独立审查 |

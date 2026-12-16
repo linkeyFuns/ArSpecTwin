@@ -26,7 +26,7 @@ const parseFiniteNumber = (raw: string, label: string): number => {
   return parsed
 }
 
-export function DiagnosticsWorkbench() {
+export function DiagnosticsWorkbench({ task = 'analysis' }: { task?: 'analysis' | 'design' }) {
   const [status, setStatus] = useState<DiagnosticsStatus | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
@@ -48,7 +48,7 @@ export function DiagnosticsWorkbench() {
   const [initSigma, setInitSigma] = useState(String(defaults.initial_intrinsic_gaussian_sigma_pm))
   const [includeNoise, setIncludeNoise] = useState<boolean>(defaults.include_noise)
   const [seed, setSeed] = useState(String(defaults.random_seed))
-  const [includeDesign, setIncludeDesign] = useState<boolean>(defaults.include_experiment_design)
+  const [includeDesign, setIncludeDesign] = useState<boolean>(task === 'design' || defaults.include_experiment_design)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -127,7 +127,7 @@ export function DiagnosticsWorkbench() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              V0.6 科学诊断引擎（谱线识别 · 合成反演 · Fisher 相关性 · 不确定度 · 虚拟实验设计）
+              {task === 'design' ? '虚拟仪器方案比较' : '谱线识别与合成反演'}
             </h2>
             <p className="mt-1 text-xs text-slate-600">
               所有结果由后端核心诊断库计算，证据等级 E3（仅合成假设，不构成真实实验标定或实测验证）。
