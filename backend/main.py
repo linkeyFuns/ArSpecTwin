@@ -27,6 +27,7 @@ from backend.routers import (
     diagnostics,
     experiment,
     fit,
+    history,
     m1_demo_hub,
     m1_exposure,
     m1_prediction,
@@ -101,6 +102,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     application.include_router(broadband_ar_i.router)
     application.include_router(scene_lab.router)
     application.include_router(diagnostics.router)
+    application.include_router(history.router)
     application.include_router(transient_molecular.router)
     application.include_router(experiment.router)
     application.include_router(m2_mechanism.router)
