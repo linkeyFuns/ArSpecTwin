@@ -5,7 +5,11 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from arspectwin.instrument.virtual_twin import DerivedGratingOptics, GratingOpticsSpec
+from arspectwin.instrument.virtual_twin import (
+    DerivedGratingOptics,
+    GratingOpticsSpec,
+    VirtualInstrumentConfig,
+)
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.capability_registry import DomainIntersectionResult
 from arspectwin.simulate.scientific_spec import (
@@ -20,6 +24,8 @@ from backend.m1_simulator import (
 )
 from backend.scene_lab import SceneLabRequest, SceneLabResult, SceneLabStatus, service
 from backend.virtual_lab import (
+    AdaptInstrumentWindowRequest,
+    GratingOpticsWindowRequest,
     SaveInstrumentConfigRequest,
     SaveInstrumentConfigResponse,
     VirtualCapabilitiesResponse,
@@ -32,6 +38,7 @@ from backend.virtual_lab import (
     VirtualSynthesizeResponse,
     virtual_lab_service,
 )
+from backend.virtual_sweep import WorkbenchSweepRequest, WorkbenchSweepResponse, run_workbench_sweep
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
@@ -103,6 +110,26 @@ def virtual_check_compatibility(
     return virtual_lab_service.check_compatibility(request)
 
 
+@router.post("/virtual/adapt-instrument-window", response_model=VirtualInstrumentConfig)
+def virtual_adapt_window(request: AdaptInstrumentWindowRequest) -> VirtualInstrumentConfig:
+    try:
+        return request.resolve()
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422, detail="invalid source or instrument window",
+        ) from error
+
+
+@router.post("/virtual/sweep", response_model=WorkbenchSweepResponse)
+def virtual_sweep(request: WorkbenchSweepRequest) -> WorkbenchSweepResponse:
+    try:
+        return run_workbench_sweep(virtual_lab_service, request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except (SimulatorInvalidRequestError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 @router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)
 def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
     try:
@@ -130,6 +157,14 @@ def virtual_derive_optics(request: GratingOpticsSpec) -> DerivedGratingOptics:
     try:
         return virtual_lab_service.derive_optics(request)
     except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/derive-optics-for-source", response_model=DerivedGratingOptics)
+def virtual_derive_source_optics(request: GratingOpticsWindowRequest) -> DerivedGratingOptics:
+    try:
+        return virtual_lab_service.derive_optics(request.resolve())
+    except (SimulatorInvalidRequestError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 

@@ -1,18 +1,23 @@
 import { lazy, Suspense, useState } from 'react'
 
+const V07Reference = lazy(() => import('../components/TransientMolecularWorkbench').then(
+  ({ TransientMolecularWorkbench }) => ({ default: () => <TransientMolecularWorkbench compatibility /> }),
+))
+
 const archives = [
   { id: 'demo', label: 'M1 参考结果总览', category: 'archive', View: lazy(() => import('../components/DemoHub').then(({ DemoHub }) => ({ default: DemoHub }))) },
   { id: 'm1research', label: 'M1 研究总览', category: 'archive', View: lazy(() => import('../components/M1Research').then(({ M1Research }) => ({ default: M1Research }))) },
   { id: 'exposure', label: 'M1 曝光', category: 'archive', View: lazy(() => import('../components/Exposure').then(({ Exposure }) => ({ default: Exposure }))) },
   { id: 'prediction', label: 'M1 冻结预测', category: 'archive', View: lazy(() => import('../components/Prediction').then(({ Prediction }) => ({ default: Prediction }))) },
   { id: 'm1recovery', label: 'M1 恢复结果', category: 'archive', View: lazy(() => import('../components/M1Recovery').then(({ M1Recovery }) => ({ default: M1Recovery }))) },
-  { id: 'retrieval', label: 'M2 检索', category: 'archive', View: lazy(() => import('../components/M2Retrieval').then(({ M2Retrieval }) => ({ default: M2Retrieval }))) },
+  { id: 'retrieval', label: 'M2 检索', category: 'compatibility', View: lazy(() => import('../components/M2Retrieval').then(({ M2Retrieval }) => ({ default: M2Retrieval }))) },
   { id: 'mechanism', label: 'M2 机制', category: 'archive', View: lazy(() => import('../components/Mechanism').then(({ Mechanism }) => ({ default: Mechanism }))) },
   { id: 'mixing', label: 'M2 混合', category: 'archive', View: lazy(() => import('../components/Mixing').then(({ Mixing }) => ({ default: Mixing }))) },
   { id: 'nodes', label: 'M2 节点', category: 'archive', View: lazy(() => import('../components/Nodes').then(({ Nodes }) => ({ default: Nodes }))) },
   { id: 'm2reports', label: 'M2 报告与已存运行', category: 'archive', View: lazy(() => import('../components/M2Reports').then(({ M2Reports }) => ({ default: M2Reports }))) },
   { id: 'm2matrix', label: 'M2 接入总览', category: 'archive', View: lazy(() => import('../components/M2Matrix').then(({ M2Matrix }) => ({ default: M2Matrix }))) },
   { id: 'sceneLab', label: '场景参考与旧版导出', category: 'compatibility', View: lazy(() => import('../components/SceneLab').then(({ SceneLab }) => ({ default: SceneLab }))) },
+  { id: 'transientMolecular', label: '分子带与瞬态门控参考', category: 'compatibility', View: V07Reference },
   { id: 'm1sim', label: 'M1 12 线参考', category: 'compatibility', View: lazy(() => import('../components/M1Simulator').then(({ M1Simulator }) => ({ default: M1Simulator }))) },
   { id: 'm2sim', label: 'M2 速率与 EEDF 核查', category: 'compatibility', View: lazy(() => import('../components/M2Simulator').then(({ M2Simulator }) => ({ default: M2Simulator }))) },
   { id: 'm1recovsim', label: 'M1 反演兼容', category: 'compatibility', View: lazy(() => import('../components/M1RecoverySim').then(({ M1RecoverySim }) => ({ default: M1RecoverySim }))) },

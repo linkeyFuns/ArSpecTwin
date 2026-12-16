@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
-import type {
-  BroadbandArICatalog,
-  BroadbandArIRunResponse,
-  BroadbandArIStatus,
-  BroadbandArIValidateResponse,
-  BroadbandBandPreset,
-  BroadbandBroadeningMode,
-  BroadbandDefaultAssumptions,
-  BroadbandDischargePreset,
-  BroadbandPhotonEnergyMode,
-  BroadbandPopulationMode,
-  BroadbandSelfAbsorptionMode,
-  InstrumentPresetSummary,
-} from '../types'
+import { requestJson } from '../api/client'
+import {
+  BroadbandDefaultAssumptionsDefaults,
+  type ApiSchemas,
+} from '../types/api.generated'
 import { SpectrumChart } from './SpectrumChart'
+
+type BroadbandArICatalog = ApiSchemas['BroadbandArICatalogResponse']
+type BroadbandArIStatus = ApiSchemas['BroadbandArIStatusResponse']
+type BroadbandArIRunResponse = ApiSchemas['BroadbandArIRunResponse']
+type BroadbandArIValidateResponse = ApiSchemas['BroadbandArIValidateResponse']
+type BroadbandBandPreset = ApiSchemas['BroadbandBandPreset']
+type BroadbandDischargePreset = ApiSchemas['BroadbandDischargePreset']
+type BroadbandDefaultAssumptions = Required<ApiSchemas['BroadbandDefaultAssumptions']>
+type BroadbandBroadeningMode = BroadbandDefaultAssumptions['broadening_mode']
+type BroadbandPhotonEnergyMode = BroadbandDefaultAssumptions['photon_energy_convention']
+type BroadbandPopulationMode = BroadbandDefaultAssumptions['population_mode']
+type BroadbandSelfAbsorptionMode = BroadbandDefaultAssumptions['self_absorption_mode']
+type InstrumentPresetSummary = ApiSchemas['InstrumentPresetSummary']
 
 interface InstrumentForm {
   model_id: string
@@ -45,15 +49,8 @@ function instrumentFromPreset(preset: InstrumentPresetSummary): InstrumentForm {
   }
 }
 
-async function readError(res: Response): Promise<string> {
-  try {
-    const body = (await res.json()) as { detail?: unknown }
-    if (typeof body.detail === 'string') return body.detail
-    if (body.detail !== undefined) return JSON.stringify(body.detail)
-  } catch {
-    // Fall back to HTTP status when body is not JSON.
-  }
-  return `后端返回 ${res.status}`
+function artifactUrl(runId: string, name: string): string {
+  return `/api/broadband/ar-i/runs/${encodeURIComponent(runId)}/artifacts/${encodeURIComponent(name)}`
 }
 
 export function BroadbandArISimulator() {
@@ -77,24 +74,20 @@ export function BroadbandArISimulator() {
     let active = true
     ;(async () => {
       try {
-        const stRes = await fetch('/api/broadband/ar-i/status')
-        if (!stRes.ok) throw new Error(await readError(stRes))
-        const st = (await stRes.json()) as BroadbandArIStatus
+        const st = await requestJson('GET /api/broadband/ar-i/status')
         if (!active) return
         setStatus(st)
         if (!st.available) return
 
-        const catRes = await fetch('/api/broadband/ar-i/catalog')
-        if (!catRes.ok) throw new Error(await readError(catRes))
-        const cat = (await catRes.json()) as BroadbandArICatalog
+        const cat = await requestJson('GET /api/broadband/ar-i/catalog')
         if (!active) return
         setCatalog(cat)
         const dcms = cat.discharge_presets.find((p) => p.preset_id === 'dcms_typical')
         if (dcms) {
-          setPlasma(dcms.assumptions)
+          setPlasma({ ...BroadbandDefaultAssumptionsDefaults, ...dcms.assumptions })
           setActiveDischargePreset(dcms.preset_id)
         } else {
-          setPlasma(cat.defaults)
+          setPlasma({ ...BroadbandDefaultAssumptionsDefaults, ...cat.defaults })
           setActiveDischargePreset('layer1_ar_i_default')
         }
         const chosen =
@@ -129,7 +122,7 @@ export function BroadbandArISimulator() {
   }
 
   function applyDischargePreset(preset: BroadbandDischargePreset) {
-    setPlasma({ ...preset.assumptions })
+    setPlasma({ ...BroadbandDefaultAssumptionsDefaults, ...preset.assumptions })
     setActiveDischargePreset(preset.preset_id)
   }
 
@@ -139,10 +132,8 @@ export function BroadbandArISimulator() {
     setError(null)
     setValidation(null)
     try {
-      const res = await fetch('/api/broadband/ar-i/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await requestJson('POST /api/broadband/ar-i/run', {
+        body: {
           ...plasma,
           instrument_preset: presetId,
           instrument_overrides: {
@@ -160,10 +151,8 @@ export function BroadbandArISimulator() {
             adc_bits: instrument.adc_bits,
             nonlinearity_curvature: instrument.nonlinearity_curvature,
           },
-        }),
+        },
       })
-      if (!res.ok) throw new Error(await readError(res))
-      const data = (await res.json()) as BroadbandArIRunResponse
       setResult(data)
       setSpeciesFilter('ALL')
       setFamilyFilter('ALL')
@@ -179,12 +168,9 @@ export function BroadbandArISimulator() {
     setValidating(true)
     setError(null)
     try {
-      const res = await fetch(
-        `/api/broadband/ar-i/runs/${encodeURIComponent(result.run_id)}/validate`,
-        { method: 'POST' },
-      )
-      if (!res.ok) throw new Error(await readError(res))
-      const data = (await res.json()) as BroadbandArIValidateResponse
+      const data = await requestJson('POST /api/broadband/ar-i/runs/{run_id}/validate', {
+        params: { run_id: result.run_id },
+      })
       setValidation(data)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -199,7 +185,7 @@ export function BroadbandArISimulator() {
         <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <div className="font-semibold">Ar I / Ar II 宽波段全光谱模拟器当前不可用（blocked）</div>
           <p className="mt-1">{status.message}</p>
-          {status.missing.length > 0 && (
+          {!!status.missing?.length && (
             <ul className="mt-2 list-disc pl-5 font-mono text-xs">
               {status.missing.map((item) => (
                 <li key={item}>{item}</li>
@@ -985,20 +971,21 @@ export function BroadbandArISimulator() {
                 {result.doppler_sigma_max_pm.toFixed(3)} pm
               </div>
               <div className="mt-0.5 text-xs text-slate-600">
-                γ_max = {result.total_lorentz_hwhm_max_pm.toExponential(2)} (nat{' '}
-                {result.natural_hwhm_max_pm.toExponential(1)} / vdW{' '}
-                {result.vdw_hwhm_max_pm.toExponential(1)} / Stark{' '}
-                {result.stark_hwhm_max_pm.toExponential(1)})
+                γ_max = {result.total_lorentz_hwhm_max_pm?.toExponential(2) ?? '—'} (nat{' '}
+                {result.natural_hwhm_max_pm?.toExponential(1) ?? '—'} / vdW{' '}
+                {result.vdw_hwhm_max_pm?.toExponential(1) ?? '—'} / Stark{' '}
+                {result.stark_hwhm_max_pm?.toExponential(1) ?? '—'})
               </div>
             </div>
 
             <div className="min-w-0 rounded border border-slate-200 bg-white p-3">
               <div className="text-xs text-slate-500">A2 均匀平板自吸收</div>
               <div className="mt-1 text-base font-semibold text-slate-900">
-                τ₀,max = {result.max_line_center_optical_depth.toFixed(3)}
+                τ₀,max = {result.max_line_center_optical_depth?.toFixed(3) ?? '—'}
               </div>
               <div className="mt-0.5 text-xs text-slate-600">
-                总透射比 {(result.self_absorption_transmission_ratio * 100).toFixed(2)}% · 厚线(τ₀
+                总透射比 {result.self_absorption_transmission_ratio === undefined
+                  ? '—' : (result.self_absorption_transmission_ratio * 100).toFixed(2) + '%'} · 厚线(τ₀
                 &gt; 0.1) {result.optically_thick_line_count} 条
               </div>
             </div>
@@ -1010,9 +997,9 @@ export function BroadbandArISimulator() {
                 {result.full_well_counts.toFixed(0)} ({result.saturated_pixel_count} sat)
               </div>
               <div className="mt-0.5 text-xs text-slate-600">
-                Ar I {result.ar_i_integrated_radiance_W_m2_sr.toExponential(2)} · Ar II{' '}
-                {result.ar_ii_integrated_radiance_W_m2_sr.toExponential(2)} · 连续谱{' '}
-                {result.continuum_integrated_radiance_W_m2_sr.toExponential(2)}
+                Ar I {result.ar_i_integrated_radiance_W_m2_sr?.toExponential(2) ?? '—'} · Ar II{' '}
+                {result.ar_ii_integrated_radiance_W_m2_sr?.toExponential(2) ?? '—'} · 连续谱{' '}
+                {result.continuum_integrated_radiance_W_m2_sr?.toExponential(2) ?? '—'}
               </div>
             </div>
           </div>
@@ -1128,7 +1115,7 @@ export function BroadbandArISimulator() {
                 >
                   <option value="ALL">全部物种 ({result.lines.length})</option>
                   <option value="Ar I">Ar I ({result.ar_i_line_count})</option>
-                  {result.ar_ii_line_count > 0 && (
+                  {(result.ar_ii_line_count ?? 0) > 0 && (
                     <option value="Ar II">Ar II ({result.ar_ii_line_count})</option>
                   )}
                 </select>
@@ -1195,9 +1182,7 @@ export function BroadbandArISimulator() {
                       <td className="py-1.5 pr-2 font-mono">{row.gaussian_sigma_pm.toFixed(3)}</td>
                       <td className="py-1.5 pr-2 font-mono">{row.lorentz_hwhm_pm.toExponential(2)}</td>
                       <td className="py-1.5 pr-2 font-mono">
-                        {row.line_center_optical_depth > 0.0
-                          ? row.line_center_optical_depth.toFixed(3)
-                          : '0'}
+                        {row.line_center_optical_depth === 0 ? '0' : row.line_center_optical_depth?.toFixed(3) ?? '—'}
                       </td>
                       <td className="py-1.5 pr-2 font-mono">
                         {row.integrated_radiance_W_m2_sr.toExponential(3)}
@@ -1226,7 +1211,7 @@ export function BroadbandArISimulator() {
               {result.artifacts.map((name) => (
                 <a
                   key={name}
-                  href={`/api/broadband/ar-i/runs/${encodeURIComponent(result.run_id)}/artifacts/${encodeURIComponent(name)}`}
+                  href={artifactUrl(result.run_id, name)}
                   download={name}
                   className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-800 hover:bg-slate-100"
                 >

@@ -471,6 +471,13 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     opt = r_opt.json()
     assert opt["estimated_fwhm_nm"]["source"] == "physics_estimated"
     assert opt["geometric_etendue_m2_sr"]["source"] == "unknown"
+    source_optics = client.post("/api/scene-lab/virtual/derive-optics-for-source", json={
+        "source_min_nm": 332.0,
+        "source_max_nm": 382.0,
+        "geometry": pre["grating_defaults"],
+    })
+    assert source_optics.status_code == 200, source_optics.text
+    assert source_optics.json() == opt
 
     # 6. Save & reload custom instrument config + reject invalid ID
     r_save = client.post(

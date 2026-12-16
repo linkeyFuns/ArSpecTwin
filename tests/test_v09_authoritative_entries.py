@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
@@ -14,7 +15,25 @@ from arspectwin.simulate.authoritative_entries import (
     fit_synthetic_line,
 )
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
+from backend import workbench_cli
+from backend.diagnostics_engine import DiagnosticsEngineService
 from backend.main import app as web
+from backend.virtual_lab import VirtualLabService
+
+
+def _run_cli(
+    command: str, argument: Path | str, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> dict:
+    monkeypatch.setattr("sys.argv", ["backend.workbench_cli", command, str(argument)])
+    workbench_cli.main()
+    return json.loads(capsys.readouterr().out)
+
+
+def _request_file(tmp_path: Path, payload: dict) -> Path:
+    path = tmp_path / "request.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
 
 
 def test_research_task_operations_are_executable_and_unambiguous() -> None:
@@ -43,3 +62,152 @@ def test_synthetic_fit_rest_and_cli_reuse_same_use_case(
     result = CliRunner().invoke(cli, ["simulate", "fit-synthetic-line", str(request_file)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.output) == expected
+
+
+def test_common_sweep_matches_api_and_batch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    client = TestClient(web)
+    endpoint = "/api/scene-lab/virtual"
+    presets = client.get(f"{endpoint}/presets").json()["builtin_presets"]
+    config = next(entry for entry in presets if entry["config_id"] == "array-standard-v08")
+    config.update(band_min_nm=334.0, band_max_nm=381.0)
+    payload = {
+        "physics": {"species_mode": "n2_sps", "source_min_nm": 332.0, "source_max_nm": 383.0},
+        "parameter": "n2_rotational_temperature_K", "values": [600.0, 700.0],
+        "instruments": [config, {**config, "config_id": "second-array", "n_channels": 128}],
+    }
+    response = client.post(f"{endpoint}/sweep", json=payload)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["physical_synthesis_count"] == 2
+    assert result["total_observations"] == 4
+    assert result["leakage_audit"]["passed"]
+    assert result["experimental_validation"] is False
+    for offset in (0, 2):
+        assert result["records"][offset]["emergent_sha256"] == (
+            result["records"][offset + 1]["emergent_sha256"]
+        )
+    assert _run_cli("sweep", _request_file(tmp_path, payload), monkeypatch, capsys) == result
+
+    invalid = client.post(f"{endpoint}/sweep", json={**payload, "values": [600.0, 600.0]})
+    assert invalid.status_code == 422
+
+
+def test_cli_and_rest_share_source_observation_and_archive_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    http_lab = VirtualLabService(root, tmp_path / "runs")
+    cli_lab = VirtualLabService(root, tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", http_lab)
+    monkeypatch.setattr(workbench_cli, "virtual_lab_service", cli_lab)
+    client = TestClient(web)
+    endpoint = "/api/scene-lab/virtual"
+    physics = {"species_mode": "n2_sps", "source_min_nm": 332.0, "source_max_nm": 383.0}
+
+    response = client.post(f"{endpoint}/synthesize", json=physics)
+    assert response.status_code == 200, response.text
+    source = response.json()
+    cli_source = _run_cli("synthesize", _request_file(tmp_path, physics), monkeypatch, capsys)
+    assert cli_source.pop("physics_cache_id") != source.pop("physics_cache_id")
+    assert cli_source == source
+
+    config = next(
+        config for config in client.get(f"{endpoint}/presets").json()["builtin_presets"]
+        if config["config_id"] == "array-standard-v08"
+    )
+    config.update(band_min_nm=334.0, band_max_nm=381.0)
+    observation = {"physics": physics, "instrument": config, "random_seed": 7}
+    response = client.post(f"{endpoint}/observe", json={**observation, "save_artifacts": True})
+    assert response.status_code == 200, response.text
+    recorded = response.json()
+    cli_observation = _run_cli(
+        "observe", _request_file(tmp_path, observation), monkeypatch, capsys,
+    )
+    for key in (
+        "spectrum_sha256", "observation_sha256", "five_part_identity",
+        "observation_axis_nm", "expected_observation", "sampled_observation",
+    ):
+        assert cli_observation[key] == recorded[key]
+
+    run_id = recorded["run_id"]
+    response = client.post(f"{endpoint}/runs/{run_id}/replay")
+    assert response.status_code == 200, response.text
+    http_replay = response.json()
+    cli_replay = _run_cli("replay", run_id, monkeypatch, capsys)
+    assert cli_replay.pop("replayed_physics_cache_id") != (
+        http_replay.pop("replayed_physics_cache_id")
+    )
+    assert cli_replay == http_replay
+    assert cli_replay["replay_matched"] is True
+
+    archive_request = _request_file(tmp_path, {**physics, "save_artifacts": True})
+    archived_source = _run_cli("synthesize", archive_request, monkeypatch, capsys)
+    # A service with an empty process cache still finds both persisted runs.
+    cold_lab = VirtualLabService(root, tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", cold_lab)
+    monkeypatch.setattr("backend.routers.run.virtual_lab_service", cold_lab)
+    indexed = client.get("/api/run/workbench-index")
+    assert indexed.status_code == 200, indexed.text
+    rows = {row["run_id"]: row for row in indexed.json()["runs"]}
+    assert rows[archived_source["run_id"]]["kind"] == "source"
+    assert rows[run_id]["kind"] == "observation"
+    assert client.get(rows[run_id]["artifacts"]["result.json"]).status_code == 200
+
+
+@pytest.mark.local_raw_data
+def test_cli_and_rest_share_eedf_population_solver(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    payload = {
+        "energy_eV": [0.0, 20.0, 40.0], "probability_per_eV": [0.0, 0.05, 0.0],
+        "omitted_probability": 0.0, "description": "synthetic triangle",
+        "energy_gap_convention": "atomic_gap", "electron_density_m3": 1e16,
+        "neutral_argon_density_m3": 1e21, "beta_1s4": 0.01, "beta_1s2": 0.1,
+    }
+    response = TestClient(web).post("/api/m2/simulator/eedf-cr", json=payload)
+    assert response.status_code == 200, response.text
+    assert _run_cli("eedf-populations", _request_file(tmp_path, payload), monkeypatch, capsys) == (
+        response.json()
+    )
+    assert response.json()["review_status"] == "unreviewed"
+
+
+@pytest.mark.local_raw_data
+def test_cli_and_rest_share_line_identification_and_inversion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    service = DiagnosticsEngineService(runs_root=tmp_path / "diagnostics")
+    monkeypatch.setattr("backend.routers.diagnostics.service", service)
+    monkeypatch.setattr(workbench_cli, "diagnostics", service)
+    client = TestClient(web)
+    axis = np.linspace(749.5, 752.0, 501)
+    counts = 5.0 + 120.0 * np.exp(-0.5 * ((axis - 750.593) / 0.03) ** 2)
+    identification = {"wavelength_nm": axis.tolist(), "intensity": counts.tolist()}
+    response = client.post("/api/diagnostics/identify-lines", json=identification)
+    assert response.status_code == 200, response.text
+    cli_identification = _run_cli(
+        "identify-lines", _request_file(tmp_path, identification), monkeypatch, capsys,
+    )
+    assert cli_identification == response.json()
+
+    study = {
+        "wavelength_min_nm": 745.0, "wavelength_max_nm": 820.0, "pixel_count": 160,
+        "include_noise": False, "include_experiment_design": True, "max_evaluations": 140,
+    }
+    response = client.post("/api/diagnostics/synthetic-study", json=study)
+    assert response.status_code == 200, response.text
+    http_study = response.json()
+    cli_study = _run_cli("synthetic-study", _request_file(tmp_path, study), monkeypatch, capsys)
+    assert cli_study["status"] == "converged"
+    cli_run_id = cli_study.pop("run_id")
+    http_run_id = http_study.pop("run_id")
+    assert cli_run_id != http_run_id
+    assert cli_study.pop("artifacts").keys() == http_study.pop("artifacts").keys()
+    for run_id, study_result in ((cli_run_id, cli_study), (http_run_id, http_study)):
+        # The original digest binds its own diagnostic problem and observation IDs.
+        manifest = service.artifact(run_id, "manifest.json")
+        archived = json.loads(manifest.read_bytes())
+        assert study_result.pop("replay_digest") == archived["replay_digest"]
+    assert cli_study == http_study

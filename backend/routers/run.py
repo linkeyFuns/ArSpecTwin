@@ -6,6 +6,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from backend import runs
+from backend.broadband_ar_i import service as broadband
+from backend.diagnostics_engine import service as diagnostics
 from backend.schemas import (
     RunArtifactResult,
     RunBackupResult,
@@ -13,6 +15,8 @@ from backend.schemas import (
     RunResultResponse,
     SyntheticRunRequest,
 )
+from backend.virtual_lab import virtual_lab_service
+from backend.workbench_run_index import RunStoreView, WorkbenchRunIndex, index_workbench_runs
 
 router = APIRouter(prefix="/api/run", tags=["run"])
 
@@ -25,6 +29,16 @@ class _RunId(BaseModel):
     """
 
     run_id: str = Field(pattern=r"^[0-9a-f]{12}$")
+
+
+@router.get("/workbench-index", response_model=WorkbenchRunIndex)
+def workbench_index() -> WorkbenchRunIndex:
+    """Find recent archived workbench runs through their original stores."""
+    return index_workbench_runs((
+        RunStoreView("observation", virtual_lab_service.archive_root, virtual_lab_service.artifact),
+        RunStoreView("analysis", diagnostics.runs_root, diagnostics.artifact),
+        RunStoreView("broadband", broadband.runs_root, broadband.artifact),
+    ))
 
 
 @router.post("/execute", response_model=RunResultResponse)

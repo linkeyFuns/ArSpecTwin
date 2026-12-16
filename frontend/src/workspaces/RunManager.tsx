@@ -1,10 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { requestJson } from '../api/client'
 import type { ApiResponse } from '../types/api.generated'
 import type { ObservationResult } from '../types/instrument'
 import type { SourceResult } from '../types/simulation'
 
 const REPLAY = 'POST /api/scene-lab/virtual/runs/{run_id}/replay'
+const INDEX = 'GET /api/run/workbench-index'
+type RunKind = ApiResponse<typeof INDEX>['runs'][number]['kind']
+const RUN_LABELS: Record<RunKind, string> = {
+  source: '源谱', observation: '虚拟观测', analysis: '光谱分析', broadband: '宽波段辐射',
+}
 
 interface RunManagerProps {
   source: SourceResult | null
@@ -12,6 +17,8 @@ interface RunManagerProps {
 }
 
 export function RunManager({ source, observation }: RunManagerProps) {
+  const [archive, setArchive] = useState<ApiResponse<typeof INDEX> | null>(null)
+  const [archiveError, setArchiveError] = useState<string | null>(null)
   const [runId, setRunId] = useState('')
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<ApiResponse<typeof REPLAY> | null>(null)
@@ -20,6 +27,18 @@ export function RunManager({ source, observation }: RunManagerProps) {
     { name: '物理源谱', run: source },
     { name: '虚拟观测', run: observation },
   ]
+
+  useEffect(() => {
+    const controller = new AbortController()
+    requestJson(INDEX, { signal: controller.signal })
+      .then(setArchive)
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) {
+          setArchiveError(cause instanceof Error ? cause.message : String(cause))
+        }
+      })
+    return () => controller.abort()
+  }, [])
 
   async function replay(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,31 +56,53 @@ export function RunManager({ source, observation }: RunManagerProps) {
 
   return (
     <div className="workbench-card space-y-4">
-      <h2 className="text-sm font-semibold">虚拟实验运行</h2>
+      <h2 className="text-sm font-semibold">科研运行</h2>
       <dl className="grid gap-3 sm:grid-cols-2">
         {current.map(({ name, run }) => (
           <div key={name} className="rounded-md bg-slate-50 p-3 text-sm">
             <dt className="font-medium">{name}</dt>
             <dd className="mt-1 text-xs text-slate-600">
-              {run?.run_id ? (
-                <button type="button" className="font-mono text-[#184b54] underline" onClick={() => setRunId(run.run_id ?? '')}>
-                  {run.run_id}
-                </button>
-              ) : run ? '本次结果仅保存在当前会话' : '暂无结果'}
+              {run?.run_id || (run ? '本次结果仅保存在当前会话' : '暂无结果')}
             </dd>
-            {run?.artifacts && (
-              <dd className="mt-2 flex flex-wrap gap-2 text-xs">
-                {Object.entries(run.artifacts).map(([label, href]) => (
-                  <a key={label} href={href} download className="text-[#184b54] underline">{label}</a>
-                ))}
-              </dd>
-            )}
           </div>
         ))}
       </dl>
+      {archive?.runs.length ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold">最近归档运行</h3>
+          {archive.runs.length === archive.limit && (
+            <p className="text-xs text-slate-600">显示最近 {archive.limit} 条归档。</p>
+          )}
+          <ul className="divide-y divide-slate-100 text-xs">
+            {archive.runs.map((entry) => (
+              <li key={entry.kind + entry.run_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <span className="font-medium">{RUN_LABELS[entry.kind]}</span>
+                {entry.kind === 'source' || entry.kind === 'observation' ? (
+                  <button type="button" onClick={() => setRunId(entry.run_id)} className="font-mono text-[#184b54] underline">
+                    {entry.run_id}
+                  </button>
+                ) : <span className="font-mono">{entry.run_id}</span>}
+                <time dateTime={entry.archived_at} className="text-slate-600">
+                  {new Date(entry.archived_at).toLocaleString()}
+                </time>
+                {Object.entries(entry.artifacts).map(([label, href]) => (
+                  <a key={label} href={href} download className="text-[#184b54] underline">{label}</a>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : archive && (
+        <p className="text-xs text-slate-600">受管目录暂无归档运行。</p>
+      )}
+      {!archive && !archiveError && <p role="status" className="text-xs text-slate-600">正在读取归档…</p>}
+      {archiveError && <p role="alert" className="text-sm text-red-700">{archiveError}</p>}
+      {!!archive?.unavailable_stores?.length && (
+        <p role="status" className="text-xs text-amber-800">部分运行目录暂不可读。</p>
+      )}
       <form onSubmit={replay} className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1.5 text-sm" htmlFor="replay-run-id">
-          已归档运行 ID
+          源谱或虚拟观测运行 ID
           <input id="replay-run-id" className="workbench-input font-mono" value={runId} required
             onChange={(event) => setRunId(event.target.value)} disabled={pending} />
         </label>

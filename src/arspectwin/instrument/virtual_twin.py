@@ -188,8 +188,8 @@ class SpectralCurveSpec(StrictModel):
         return self
 
 
-class GratingOpticsSpec(StrictModel):
-    """Physical grating monochromator/spectrograph geometry for Path B parameter derivation."""
+class GratingOpticsGeometry(StrictModel):
+    """Physical grating geometry shared by the explicit and source-window interfaces."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -197,7 +197,6 @@ class GratingOpticsSpec(StrictModel):
     diffraction_order: int = Field(strict=True, default=1, ge=1, le=5)
     focal_length_m: _POSITIVE_FLOAT
     f_number: _POSITIVE_FLOAT
-    reference_wavelength_nm: _POSITIVE_FLOAT
     included_deviation_deg: Annotated[
         float, BeforeValidator(_reject_bool_numeric), Field(ge=0.0, lt=85.0)
     ] = 0.0
@@ -206,6 +205,12 @@ class GratingOpticsSpec(StrictModel):
     slit_height_mm: _POSITIVE_FLOAT | None = None
     pixel_pitch_um: _POSITIVE_FLOAT | None = None
     source_ref: str = "grating_equation_path_b"
+
+
+class GratingOpticsSpec(GratingOpticsGeometry):
+    """Physical grating geometry evaluated at an explicit reference wavelength."""
+
+    reference_wavelength_nm: _POSITIVE_FLOAT
 
 
 class DerivedGratingOptics(StrictModel):

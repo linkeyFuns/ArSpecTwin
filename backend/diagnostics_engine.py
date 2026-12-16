@@ -328,6 +328,10 @@ class DiagnosticsEngineService:
         self._cached_sources: dict[str, NistLineSource] | None = None
         self._cached_catalog: tuple[CatalogLineEntry, ...] | None = None
 
+    @property
+    def runs_root(self) -> Path:
+        return self._runs_root
+
     def _display_source_path(self, path: Path) -> str:
         try:
             return path.resolve().relative_to(self._source_root.resolve()).as_posix()

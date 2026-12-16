@@ -878,6 +878,10 @@ class BroadbandArISimulatorService:
             scientific_boundaries=_scientific_boundaries(),
         )
 
+    @property
+    def runs_root(self) -> Path:
+        return self._runs_root
+
     def _run_dir(self, run_id: str) -> Path:
         if not RUN_ID_PATTERN.match(run_id):
             raise SimulatorInvalidRequestError(f"invalid run_id: {run_id!r}")

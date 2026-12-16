@@ -14,6 +14,7 @@ const ResearchArchive = lazy(() => import('./legacy/ResearchArchive'))
 const LAB_VIEW: Partial<Record<WorkspaceView, VirtualLabView>> = {
   source: 'source',
   instrument: 'instrument',
+  'parameter-sweep': 'sweep',
   'run-results': 'results',
 }
 const HEALTH_LABELS = { checking: '正在连接', ok: '后端已连接', down: '后端未连接' }

@@ -10,6 +10,7 @@ export const WORKSPACES = [
   {
     id: 'virtual-experiments', label: '虚拟实验', views: [
       { id: 'instrument', label: '仪器与观测' },
+      { id: 'parameter-sweep', label: '参数扫描' },
       { id: 'experiment-design', label: '实验设计' },
     ],
   },

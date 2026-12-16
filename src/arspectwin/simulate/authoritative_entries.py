@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
+from arspectwin.datasets.virtual_experiment_sweep import run_two_axis_virtual_sweep
 from arspectwin.datasets.virtual_sweep_dataset import build_virtual_sweep_dataset
 from arspectwin.infer.bounded_fit import fit_bounded_wls
 from arspectwin.infer.line_identification import identify_spectral_peaks
@@ -38,6 +39,7 @@ __all__ = [
     "observe_steady_spectrum_with_virtual_instrument",
     "observe_transient_solution_with_virtual_instrument",
     "run_synthetic_recovery_closed_loop",
+    "run_two_axis_virtual_sweep",
     "solve_transient_cr",
     "solve_tabulated_eedf_cr",
     "synthesize_scene",
@@ -75,7 +77,7 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         task_label_zh="计算粒子布居与动力学",
         authoritative_python_entry="arspectwin.kinetics.{reduced,eedf,transient_cr}",
         authoritative_rest_entry="/api/scene-lab/virtual/synthesize (and /api/m2/simulator/*)",
-        authoritative_frontend_tab="sceneLab",
+        authoritative_frontend_tab="source",
         registered_reference_entries=("arspectwin.kinetics.reduced::simulate_reduced_cr",),
         notes="15-state steady Maxwellian/EEDF CR, HiPIMS stiff transient CR, and Ar Boltzmann.",
         operations=(
@@ -89,7 +91,7 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         task_label_zh="计算物理源谱（仪器无关）",
         authoritative_python_entry="arspectwin.simulate.scene::synthesize_scene",
         authoritative_rest_entry="/api/scene-lab/virtual/synthesize",
-        authoritative_frontend_tab="sceneLab",
+        authoritative_frontend_tab="source",
         registered_reference_entries=(
             "arspectwin.simulate.forward::execute_forward",
             "arspectwin.forward::forward_spectrum",
@@ -107,7 +109,7 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
             "observe_steady_spectrum_with_virtual_instrument"
         ),
         authoritative_rest_entry="/api/scene-lab/virtual/observe",
-        authoritative_frontend_tab="sceneLab",
+        authoritative_frontend_tab="instrument",
         registered_reference_entries=(
             "arspectwin.simulate.scene::observe_scene",
             "arspectwin.instrument.general::simulate_general_spectrometer",
@@ -146,11 +148,11 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         task_id="batch_virtual_experiments",
         task_label_zh="批量虚拟实验与泄漏审计",
         authoritative_python_entry="arspectwin.datasets.virtual_experiment_sweep",
-        authoritative_rest_entry="CLI / Python batch (arspectwin.datasets.virtual_sweep_dataset)",
-        authoritative_frontend_tab="diagnostics",
+        authoritative_rest_entry="/api/scene-lab/virtual/sweep",
+        authoritative_frontend_tab="parameter-sweep",
         registered_reference_entries=("arspectwin.datasets.synthetic_sweep",),
         notes="Dual-axis physical x instrument sweeps with physical_group_id leakage audit.",
-        operations=(build_virtual_sweep_dataset,),
+        operations=(run_two_axis_virtual_sweep, build_virtual_sweep_dataset),
         compat_adapters=("scripts.virtual_sweep_reference", "scripts.physics_diagnostic_reference"),
     ),
     AuthoritativeTaskEntry(
@@ -158,7 +160,7 @@ AUTHORITATIVE_TASK_ENTRIES: tuple[AuthoritativeTaskEntry, ...] = (
         task_label_zh="科研结果管理与确定性重放",
         authoritative_python_entry="arspectwin.run::RunSpec",
         authoritative_rest_entry="/api/scene-lab/virtual/runs/{run_id}/artifacts/{name}",
-        authoritative_frontend_tab="sceneLab",
+        authoritative_frontend_tab="run-results",
         registered_reference_entries=("backend.runs::RunService", "backend.portal_manager"),
         notes="Receipt + manifest SHA-256 bound archives for both pure-physics and observed runs.",
         operations=(execute_synthetic_run,),
