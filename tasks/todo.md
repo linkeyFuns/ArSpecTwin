@@ -3190,3 +3190,21 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。校验文件可读性，不改变物理参数或数值数组。
 5. **已知问题与未运行项**。GitHub 矩阵和最新提交的独立复审待验收。
 6. **接续计划**。复审固定提交，在 GitHub CI 通过后按项目门禁决定合并。可按本轮提交回滚。
+
+## 2026-12-16 V09.1-A 全仓科研能力盘点与迁移退役计划
+
+1. **改动**。创建独立开发分支 `refactor/v091-architecture-consolidation`（基线 `main @ b2ea473`）。新增三份审计与计划文档：[能力总清单](../docs/V091_SCIENTIFIC_CAPABILITY_INVENTORY.zh.md)、[重复实现审计](../docs/V091_DUPLICATE_IMPLEMENTATION_AUDIT.zh.md)、[迁移与退役计划](../docs/V091_MIGRATION_AND_RETIREMENT_PLAN.zh.md)；同步登记 [TASKS.md](../TASKS.md) 与 [plan.md](plan.md)。本阶段按纪律禁止大规模删除与重构，零源码改动。
+2. **能力**。完成全仓实测清点（508 Python 模块、130 包边、103 REST 操作 / 159 OpenAPI Schema、197 `arspec` CLI + 9 `workbench_cli`、68 前端 TS/TSX 文件、435 测试文件、7 个 `runs/` 子存储），形成 19 项科研能力 13 字段总清单、12 组重复实现 8 维度源码对照、19 组 AST 候选处置表、前端 33 文件与后端旧路由退役矩阵、Commit 1–9 分阶段实施路线及 3 项待负责人确认边界决策（D-01/D-02/D-03）。
+3. **命令与结果**。
+   - `ruff check .`：All checks passed!（0 错）；
+   - `mypy src backend`：Success: no issues found in 508 source files；
+   - `scripts/audit_package_imports.py --check`：`modules=508 package_edges=130`，V0.3 与 L0–L6 依赖边界通过；
+   - `scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：`5 cases matched exactly.`；
+   - `git rev-parse HEAD:src/arspectwin/spectra/contract_v2.py`：`7a450905fba892d1a7f920458a69256384c46160`；
+   - `scripts.check_architecture_compliance`（输出至临时目录）：`Architecture checks: 10; failed: 0`；
+   - 定向 V0.8-R / V0.9 / 虚拟实验室 pytest（8 文件）：`74 passed, 1 warning in 36.52s`；
+   - 前端 `npm run lint`（oxlint）：0 warning / 0 error；`npm run build`（`tsc -b && vite build`）：通过；
+   - `docs/textbook/verify_textbook.py` 通过（0 断链）；3 份新增 V09.1-A 审计文档与 `TASKS.md` 经 `check_markdown_file` 校验均 0 错。
+4. **科学影响**。纯审计与规划阶段，零物理公式、数值算法、常数、契约或历史数据改动；`EXP-AR-v1.0.0`、`m2_eedf` `unreviewed` 与冻结 `contract_v2.py` 保持原状。
+5. **已知问题与未运行项**。本轮未运行全库 3000+ 项全量 pytest 与远端 GitHub Actions CI；尚未推送远端。关键架构 P1 问题已登记：平铺 `VirtualPhysicsRequest` 双轨、`virtual_lab.py` 反向依赖 `TransientMolecularWorkbenchService`、宽波段 A1/A2/A3 被隔离在外挂 `BroadbandArISimulator.tsx`、`useMolecularWorkbench.ts` 仍在正式工作区调用 `/api/workbench-v07/*`、18 个历史页面藏于 `ResearchArchive.tsx`、前端无行为测试框架。
+6. **接续计划**。先交付 Commit 1 审计汇报并确认 D-01（遗留门户前端边界）、D-02（11 个历史 M1/M2 只读路由收口方式）、D-03（前端行为测试运行器方案），随即进入 **V09.1-B（Commit 2）：`ScientificModelSpec` 权威化**。回滚时直接撤销 Commit 1 即可。

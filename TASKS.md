@@ -1,5 +1,20 @@
 # 当前任务
 
+## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
+
+基线 `main@b2ea473`，工作分支 `refactor/v091-architecture-consolidation`。验收见 [开发计划](tasks/plan.md#v091-全库架构收敛科研能力统一与历史实现退役)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| V09.1-A 全仓科研能力盘点与审计 | DONE | [能力总清单](docs/V091_SCIENTIFIC_CAPABILITY_INVENTORY.zh.md)、[重复实现审计](docs/V091_DUPLICATE_IMPLEMENTATION_AUDIT.zh.md)、[迁移与退役计划](docs/V091_MIGRATION_AND_RETIREMENT_PLAN.zh.md)（19 项科研能力、12 组重复映射、9 个分阶段提交路线） |
+| V09.1-B ScientificModelSpec 权威化 | PENDING | `ScientificSynthesisRequest` 替代平铺 `VirtualPhysicsRequest`，接入 A1/A2/A3、EEDF 载荷与 Preset/Model 分离 |
+| V09.1-C 科研计算入口统一 | PENDING | 单一 `ScientificTaskDefinition` 合并双注册表与显式模型分派，REST/CLI/批处理共用用例 |
+| V09.1-D 科研能力迁移 | PENDING | L1 速率助手、M2 源绑定、瞬态/分子反演下沉、双轴扫描扩展，消除反向历史依赖 |
+| V09.1-E 前端彻底重构 | PENDING | 五大工作区目录与五层状态、零历史页/阶段标签/物理换算、接入前端行为测试 |
+| V09.1-F 历史实现正式退役 | PENDING | 清理 33 个历史前端文件与无外部依赖旧 API，保留版本化历史数据只读读取器 |
+| V09.1-G 统一科研数据与运行管理 | PENDING | `RunManifest` + `ArtifactStore` 与源谱↔观测↔诊断血缘关联 |
+| V09.1-H 自动化架构守卫与验收 | PENDING | 15 项 AST/路由/调用图/Schema 架构守卫、全库 CI 与科学回归验收 |
+
 ## V0.9 架构一致性与前端现代化
 
 基线 `main@ffd51cc`，工作分支 `codex/v09-architecture`。验收见 [开发计划](tasks/plan.md#v09-架构一致性与前端现代化)。
