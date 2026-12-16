@@ -1,0 +1,120 @@
+"""Local command-line adapter for the same scientific use cases as the workbench API."""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Callable
+from functools import partial
+from pathlib import Path
+from typing import TypeVar
+
+from pydantic import BaseModel
+
+from arspectwin.simulate.synthetic_line_fit import LineFitRequest
+from backend.diagnostics_engine import (
+    LineIdentificationRequest,
+    SyntheticDiagnosticStudyRequest,
+)
+from backend.diagnostics_engine import (
+    service as diagnostics,
+)
+from backend.m1_simulator import (
+    SimulatorInvalidRequestError,
+    SimulatorNotFoundError,
+    SimulatorUnavailableError,
+)
+from backend.m2_eedf_rates import M2EEDFCRRequest
+from backend.m2_simulator import service as m2
+from backend.virtual_lab import VirtualObserveRequest, VirtualPhysicsRequest, virtual_lab_service
+from backend.virtual_sweep import WorkbenchSweepRequest
+from backend.workbench_operations import (
+    EEDF_POPULATIONS,
+    FIT_LINE,
+    IDENTIFY_LINES,
+    OBSERVE,
+    REPLAY,
+    SWEEP,
+    SWEEP_REPLAY,
+    SYNTHESIZE,
+    SYNTHETIC_STUDY,
+)
+
+_Request = TypeVar("_Request", bound=BaseModel)
+_Service = TypeVar("_Service")
+
+
+def _json_command(
+    run: Callable[[_Request], BaseModel], model: type[_Request], operand: Path | str,
+) -> BaseModel:
+    return run(model.model_validate_json(Path(operand).read_bytes()))
+
+
+def _service_command(
+    run: Callable[[_Service, _Request], BaseModel],
+    service: Callable[[], _Service],
+    model: type[_Request],
+    operand: Path | str,
+) -> BaseModel:
+    return _json_command(partial(run, service()), model, operand)
+
+
+def _archive_command(
+    run: Callable[[_Service, str], BaseModel],
+    service: Callable[[], _Service],
+    operand: Path | str,
+) -> BaseModel:
+    return run(service(), str(operand))
+
+
+CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
+    EEDF_POPULATIONS.command: partial(
+        _service_command, EEDF_POPULATIONS, lambda: m2, M2EEDFCRRequest,
+    ),
+    SYNTHESIZE.command: partial(
+        _service_command, SYNTHESIZE, lambda: virtual_lab_service, VirtualPhysicsRequest,
+    ),
+    OBSERVE.command: partial(
+        _service_command, OBSERVE, lambda: virtual_lab_service, VirtualObserveRequest,
+    ),
+    IDENTIFY_LINES.command: partial(
+        _service_command, IDENTIFY_LINES, lambda: diagnostics, LineIdentificationRequest,
+    ),
+    FIT_LINE.command: partial(_json_command, FIT_LINE, LineFitRequest),
+    SYNTHETIC_STUDY.command: partial(
+        _service_command, SYNTHETIC_STUDY, lambda: diagnostics, SyntheticDiagnosticStudyRequest,
+    ),
+    SWEEP.command: partial(
+        _service_command, SWEEP, lambda: virtual_lab_service, WorkbenchSweepRequest,
+    ),
+    REPLAY.command: partial(_archive_command, REPLAY, lambda: virtual_lab_service),
+    SWEEP_REPLAY.command: partial(_archive_command, SWEEP_REPLAY, lambda: virtual_lab_service),
+}
+
+
+def execute(command: str, operand: Path | str) -> BaseModel:
+    """Run a workbench task using typed JSON, or replay a saved run by ID."""
+    handler = CLI_COMMANDS.get(command)
+    if handler is None:
+        raise ValueError(f"Unknown workbench command: {command}")
+    return handler(operand)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command", choices=tuple(CLI_COMMANDS),
+    )
+    parser.add_argument("operand", help="Path to the API request JSON, or a run ID for replay.")
+    args = parser.parse_args()
+    try:
+        response = execute(args.command, args.operand)
+    except (
+        OSError, ValueError, SimulatorInvalidRequestError, SimulatorNotFoundError,
+        SimulatorUnavailableError,
+    ) as error:
+        parser.exit(1, f"Workbench task blocked: {error}\n")
+    print(response.model_dump_json())
+
+
+if __name__ == "__main__":
+    main()

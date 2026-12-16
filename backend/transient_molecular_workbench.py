@@ -38,7 +38,6 @@ from arspectwin.kinetics.transient_cr import (
     TransientPlasmaDrive,
     build_maxwellian_transient_provider,
     compare_transient_against_qss,
-    solve_transient_cr,
 )
 from arspectwin.schemas import (
     AtomicLevel,
@@ -48,6 +47,7 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from arspectwin.simulate.authoritative_entries import solve_transient_cr
 from arspectwin.simulate.multispecies_scene import (
     MULTI_SPECIES_MISSING_PHYSICS,
     ArN2MixedSceneInput,

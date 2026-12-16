@@ -18,6 +18,7 @@ from arspectwin.kinetics.electron_average import (
     ElectronRateAverage,
     EnergyProbabilityDensity,
     average_excitation_rate,
+    maxwellian_reference,
 )
 from arspectwin.kinetics.maxwellian_network import (
     GroundExcitationCoefficient,
@@ -56,6 +57,48 @@ class PairedRate(StrictModel):
     excitation_m3_s: Positive
     deexcitation_m3_s: Positive
     origin: Literal["saved_fine", "direct_average"]
+
+
+def average_maxwellian_ground_rates(
+    mapped: tuple[MappedGroundExcitation, ...],
+    atomic: AtomicSnapshot,
+    temperature_eV: float,
+) -> tuple[PairedRate, ...]:
+    """Compute exact Maxwellian ground excitation/deexcitation pairs from LXCat Puech tables."""
+
+    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
+    distribution = maxwellian_reference(temperature_eV, max_energy_eV=max_energy_eV, points=4001)
+    levels = {level.level_id: level for level in atomic.levels}
+    rates: list[PairedRate] = []
+    for process in mapped:
+        level = levels[process.atomic_level_id]
+        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
+        forward = averaged.rate_coefficient_m3_s
+        reverse = maxwellian_deexcitation_coefficient(
+            forward,
+            gap_eV=level.energy_eV,
+            temperature_eV=temperature_eV,
+            lower_degeneracy=1,
+            upper_degeneracy=level.degeneracy,
+        )
+        rates.append(
+            PairedRate(
+                family="ground",
+                process_id=process.process_id,
+                lower_level_id="ar-i-ground",
+                upper_level_id=level.level_id,
+                electron_temperature_eV=temperature_eV,
+                onset_policy="shared_ground",
+                atomic_gap_eV=level.energy_eV,
+                nominal_threshold_eV=process.threshold_eV,
+                lower_degeneracy=1,
+                upper_degeneracy=level.degeneracy,
+                excitation_m3_s=forward,
+                deexcitation_m3_s=reverse,
+                origin="direct_average",
+            )
+        )
+    return tuple(rates)
 
 
 CoverageMode = Literal["strict", "report_missing"]

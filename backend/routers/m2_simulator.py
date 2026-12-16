@@ -23,6 +23,7 @@ from backend.m2_simulator import (
     M2SimulatorStatusResponse,
     service,
 )
+from backend.workbench_operations import EEDF_POPULATIONS
 
 router = APIRouter(prefix="/api/m2/simulator", tags=["m2-simulator"])
 
@@ -53,7 +54,7 @@ def eedf_rates(request: M2EEDFRateRequest) -> M2EEDFRateResponse:
 @router.post("/eedf-cr", response_model=M2EEDFCRResponse)
 def eedf_cr(request: M2EEDFCRRequest) -> M2EEDFCRResponse:
     try:
-        return service.solve_eedf_cr(request)
+        return EEDF_POPULATIONS(service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:

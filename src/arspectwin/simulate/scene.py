@@ -507,13 +507,7 @@ def synthesize_scene(
         },
         "sources": dict(sorted(bound.items())),
     }, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    computed = calculate_vacuum_plasma_source(inputs)
-    intrinsic = _vacuum_density(
-        computed.source_wavelength_m, computed.radiance.thin_density_W_m2_sr_m,
-    )
-    emergent = intrinsic if thin else _vacuum_density(
-        computed.source_wavelength_m, computed.radiance.emergent_density_W_m2_sr_m,
-    )
+    computed, intrinsic, emergent = synthesize_vacuum_plasma_spectra(inputs)
     return SceneSpectrum(
         spec, SceneCapabilities(
             "truncated_boltzmann", "selected_upper_levels",
@@ -522,6 +516,22 @@ def synthesize_scene(
         model_input_json, intrinsic, emergent,
         _bind_emergent_digest(model_input_json, emergent), computed,
     )
+
+
+def synthesize_vacuum_plasma_spectra(
+    inputs: VacuumPlasmaSourceInput,
+) -> tuple[BroadbandSourceResult, SpectrumV2, SpectrumV2]:
+    """Return native Ar radiation and its vacuum spectra, using level-energy differences."""
+    computed = calculate_vacuum_plasma_source(inputs)
+    intrinsic = _vacuum_density(
+        computed.source_wavelength_m, computed.radiance.thin_density_W_m2_sr_m,
+    )
+    if inputs.parameters.self_absorption_mode == "none":
+        return computed, intrinsic, intrinsic
+    emergent = _vacuum_density(
+        computed.source_wavelength_m, computed.radiance.emergent_density_W_m2_sr_m,
+    )
+    return computed, intrinsic, emergent
 
 
 def observe_scene(

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from bisect import bisect_right
-from dataclasses import replace
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictStr
@@ -13,9 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictStr
 from arspectwin.atomic.lxcat import LXCatCrossSectionProcess, MappedGroundExcitation
 from arspectwin.kinetics.eedf_network import (
     EEDFCRSolution,
-    assemble_eedf_cr_network,
-    build_eedf_collision_pairs,
-    solve_eedf_cr_network,
+    EEDFSourceChannelError,
+    zero_onset_eedf_channel,
 )
 from arspectwin.kinetics.eedf_reverse import EnergyGapConvention
 from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
@@ -23,6 +20,7 @@ from arspectwin.kinetics.mixing_4s import Mapped4sMixing
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection
 from arspectwin.kinetics.temperature_rate_bundle import rate_from_eedf
 from arspectwin.schemas import AtomicSnapshot
+from arspectwin.simulate.authoritative_entries import solve_tabulated_eedf_cr
 from backend.m1_simulator import SimulatorInvalidRequestError, SimulatorUnavailableError
 
 MAX_UNCOVERED_PROBABILITY = 1e-6
@@ -133,19 +131,10 @@ def _zero_onset(
     channel: MappedStepwiseCrossSection | Mapped4sMixing,
 ) -> MappedStepwiseCrossSection | Mapped4sMixing:
     """Present the existing NGFSRDW zero-onset interpolant to the EEDF integrator."""
-    table = channel.process
-    threshold = table.threshold_eV
-    if threshold is None or not channel.threshold_interval_supported:
-        raise SimulatorUnavailableError("NGFSRDW source lacks its declared threshold interval")
-    first_above = bisect_right(table.energy_eV, threshold)
-    return replace(
-        channel,
-        process=replace(
-            table,
-            energy_eV=(threshold, *table.energy_eV[first_above:]),
-            cross_section_m2=(0.0, *table.cross_section_m2[first_above:]),
-        ),
-    )
+    try:
+        return zero_onset_eedf_channel(channel)
+    except ValueError as error:
+        raise SimulatorUnavailableError(str(error)) from error
 
 
 def diagnose_forward_rates(
@@ -218,41 +207,22 @@ def solve_eedf_cr_channels(
 ) -> tuple[EEDFCRSolution, list[M2EEDFCRPairRow], M2EEDFCRSolverSummary]:
     if (len(ground), len(stepwise), len(mixing)) != (14, 34, 6):
         raise SimulatorUnavailableError("expected 14 ground, 34 stepwise and 6 mixing channels")
-    step_zero = tuple(
-        ch
-        for ch in (_zero_onset(c) for c in stepwise)
-        if isinstance(ch, MappedStepwiseCrossSection)
-    )
-    mix_zero = tuple(
-        ch for ch in (_zero_onset(c) for c in mixing) if isinstance(ch, Mapped4sMixing)
-    )
     try:
-        pairs = build_eedf_collision_pairs(
-            distribution,
-            atomic,
-            ground,
-            step_zero,
-            mix_zero,
+        solution = solve_tabulated_eedf_cr(
+            distribution, atomic, resonance, ground, stepwise, mixing,
             energy_gap_convention=energy_gap_convention,
             max_uncovered_probability=MAX_UNCOVERED_PROBABILITY,
-        )
-        network = assemble_eedf_cr_network(
-            atomic,
-            resonance,
-            pairs,
             electron_density_m3=electron_density_m3,
             escape_factors=escape_factors,
-            energy_gap_convention=energy_gap_convention,
-        )
-        solution = solve_eedf_cr_network(
-            network,
             neutral_argon_density_m3=neutral_argon_density_m3,
         )
+    except EEDFSourceChannelError as error:
+        raise SimulatorUnavailableError(str(error)) from error
     except ValueError as error:
-        message = str(error)
-        if message.startswith("uncovered probability"):
-            raise SimulatorInvalidRequestError(message) from error
-        raise SimulatorInvalidRequestError(message) from error
+        raise SimulatorInvalidRequestError(str(error)) from error
+
+    network = solution.network
+    pairs = network.collision_pairs
 
     rows = [
         M2EEDFCRPairRow(

@@ -7,8 +7,11 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
+from zipfile import BadZipFile, is_zipfile
+from zlib import error as CompressionError
 
 import numpy as np
+from numpy.lib.npyio import NpzFile
 from pydantic import Field, JsonValue
 
 from arspectwin.atomic_io import replace_with_retry
@@ -211,13 +214,37 @@ def write_virtual_sweep_dataset(dataset: VirtualSweepDataset, destination: Path)
     return destination
 
 
-def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
-    manifest_path, npz_path = directory / "manifest.json", directory / "dataset.npz"
-    for path in (manifest_path, npz_path):
-        reject_linked_path(path)
+def load_virtual_sweep_manifest(directory: Path) -> VirtualSweepDatasetManifest:
+    """Read and verify the manifest without loading the observation arrays."""
+    manifest_path = directory / "manifest.json"
+    reject_linked_path(manifest_path)
     manifest = VirtualSweepDatasetManifest.model_validate_json(manifest_path.read_bytes())
-    with np.load(npz_path, allow_pickle=False) as data:
-        arrays = {key: data[key] for key in data.files}
+    if _digest_manifest(manifest) != manifest.dataset_sha256:
+        raise ValueError("virtual sweep dataset manifest digest mismatch")
+    return manifest
+
+
+def load_virtual_sweep_dataset(directory: Path) -> VirtualSweepDataset:
+    manifest = load_virtual_sweep_manifest(directory)
+    npz_path = directory / "dataset.npz"
+    reject_linked_path(npz_path)
+    try:
+        with npz_path.open("rb") as handle:
+            if not is_zipfile(handle):
+                raise ValueError("virtual sweep array payload must be an NPZ archive")
+            handle.seek(0)
+            data = np.load(handle, allow_pickle=False)
+            if not isinstance(data, NpzFile):
+                raise ValueError("virtual sweep array payload must be an NPZ archive")
+            with data:
+                arrays = {key: data[key] for key in data.files}
+    except (BadZipFile, CompressionError, EOFError, KeyError, RuntimeError) as error:
+        raise ValueError("virtual sweep NPZ archive is unreadable") from error
+    if any(
+        not isinstance(array, np.ndarray) or array.dtype.kind not in "fiu"
+        for array in arrays.values()
+    ):
+        raise ValueError("virtual sweep NPZ entries must contain real numerical arrays")
     dataset = VirtualSweepDataset(manifest, arrays)
     _validate_arrays(dataset)
     for array in arrays.values():

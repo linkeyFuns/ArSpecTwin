@@ -1,0 +1,128 @@
+"""Read-only discovery across the workbench's existing run stores."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal
+
+from arspectwin.common.filesystem import reject_linked_path
+from arspectwin.schemas import StrictModel
+from backend.broadband_ar_i import BROADBAND_ARTIFACT_RELATIVE_PATHS
+from backend.m1_simulator import (
+    SimulatorInvalidRequestError,
+    SimulatorNotFoundError,
+    SimulatorUnavailableError,
+)
+from backend.runs import RUN_ID_PATTERN
+from backend.virtual_sweep import SWEEP_ARTIFACT_PATH, SWEEP_ARTIFACTS
+
+RunKind = Literal["source", "observation", "analysis", "broadband", "sweep"]
+INDEX_LIMIT = 50
+
+
+class WorkbenchRunSummary(StrictModel):
+    run_id: str
+    kind: RunKind
+    archived_at: datetime
+    artifacts: dict[str, str]
+
+
+class WorkbenchRunIndex(StrictModel):
+    runs: tuple[WorkbenchRunSummary, ...]
+    limit: int = INDEX_LIMIT
+    unavailable_stores: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class RunStoreView:
+    kind: Literal["observation", "analysis", "broadband", "sweep"]
+    root: Path
+    artifact: Callable[[str, str], Path]
+
+
+_PREFIX = {
+    "observation": "/api/scene-lab/virtual/runs",
+    "analysis": "/api/diagnostics/runs",
+    "broadband": "/api/broadband/ar-i/runs",
+    "sweep": SWEEP_ARTIFACT_PATH,
+}
+
+
+def index_workbench_runs(stores: tuple[RunStoreView, ...]) -> WorkbenchRunIndex:
+    """List recent runs through the existing artifact guards and link allowlists."""
+    runs = []
+    unavailable = []
+    for store in stores:
+        try:
+            reject_linked_path(store.root.parent)
+            reject_linked_path(store.root)
+            children = tuple(store.root.iterdir())
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            unavailable.append(store.kind)
+            continue
+        candidates = []
+        for child in children:
+            if not RUN_ID_PATTERN.fullmatch(child.name):
+                continue
+            try:
+                reject_linked_path(child)
+                if child.is_dir():
+                    candidates.append((child.stat().st_mtime, child.name))
+            except (OSError, ValueError):
+                continue
+        recent = 0
+        for _, run_id in sorted(candidates, reverse=True):
+            if recent == INDEX_LIMIT:
+                break
+            summary = _read_run(store, run_id)
+            if summary is not None:
+                runs.append(summary)
+                recent += 1
+    runs.sort(key=lambda run: (run.archived_at, run.run_id), reverse=True)
+    return WorkbenchRunIndex(runs=tuple(runs[:INDEX_LIMIT]), unavailable_stores=tuple(unavailable))
+
+
+def _read_run(store: RunStoreView, run_id: str) -> WorkbenchRunSummary | None:
+    manifest_name = "broadband-ar-i.manifest.json" if store.kind == "broadband" else "manifest.json"
+    try:
+        path = store.artifact(run_id, manifest_name)
+        document = json.loads(path.read_bytes())
+        timestamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+        # The sweep store validates its run ID in the digest-bound definition.
+        if not isinstance(document, dict) or (
+            store.kind != "sweep" and document.get("run_id") != run_id
+        ):
+            return None
+    except (
+        OSError, ValueError, SimulatorInvalidRequestError, SimulatorNotFoundError,
+        SimulatorUnavailableError,
+    ):
+        return None
+
+    kind: RunKind = store.kind
+    if store.kind == "broadband":
+        artifacts = tuple(BROADBAND_ARTIFACT_RELATIVE_PATHS)
+    elif store.kind == "sweep":
+        artifacts = SWEEP_ARTIFACTS
+    elif store.kind == "analysis":
+        artifacts = ("result.json", manifest_name)
+    else:
+        if document.get("run_mode") == "pure_physical_source":
+            kind = "source"
+        artifacts = ("result.json", manifest_name, "receipt.json", "request.json")
+        inventory = document.get("artifacts", ())
+        if isinstance(inventory, list) and any(
+            isinstance(item, dict) and item.get("path") == "transient-spectra.npz"
+            for item in inventory
+        ):
+            artifacts += ("transient-spectra.npz",)
+    return WorkbenchRunSummary(
+        run_id=run_id, kind=kind, archived_at=timestamp,
+        artifacts={name: f"{_PREFIX[store.kind]}/{run_id}/artifacts/{name}" for name in artifacts},
+    )

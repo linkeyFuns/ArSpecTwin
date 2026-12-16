@@ -44,6 +44,7 @@ from arspectwin.kinetics.ngfsrdw_stepwise import (
 )
 from arspectwin.kinetics.resonance_4s import classify_4s_levels, extract_resonance_snapshot
 from arspectwin.schemas import AtomicSnapshot, StrictModel, WavelengthMedium
+from arspectwin.simulate.authoritative_entries import execute_scene, synthesize_scene
 from arspectwin.simulate.m2_forward import (
     M2EEDFSourceInput,
     M2EEDFSourceResult,
@@ -57,9 +58,7 @@ from arspectwin.simulate.scene import (
     SceneSpec,
     SceneSpectrum,
     SourceSynthesisSpec,
-    execute_scene,
     m2_scene_sources,
-    synthesize_scene,
 )
 from backend.m1_simulator import (
     DEFAULT_INSTRUMENTS_DIR,

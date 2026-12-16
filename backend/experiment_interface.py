@@ -7,6 +7,7 @@ without altering any experimental gate or mixing simulation assumptions with mea
 from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -51,6 +52,8 @@ class ExperimentInterfaceStatusResponse(BaseModel):
     interface_preserved: bool = True
     experimental_data_present: bool
     readiness_status: str
+    device_connection_status: Literal["paused"] = "paused"
+    calibration_validation_status: Literal["blocked"] = "blocked"
     calibration_dir: str
     calibration_file_count: int
     calibration_request_id: str

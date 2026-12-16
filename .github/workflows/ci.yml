@@ -44,7 +44,15 @@ jobs:
     - run: python -m mypy src backend
     - run: python -m scripts.audit_package_imports --check
     - run: python -m pytest tests/test_backend_*.py -q
-    - run: python -m pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv" --cov=arspectwin --cov-report=term-missing
+    - run: python -m pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv" --cov=arspectwin --cov=backend --cov-report=term-missing --cov-report=json:v09-coverage.json
+    - run: python -m scripts.check_architecture_compliance --coverage-json v09-coverage.json
+      if: ${{ !cancelled() }}
+    - run: python docs/textbook/verify_textbook.py
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: architecture-compliance-py${{ matrix.python-version }}
+        path: docs/reports/architecture-compliance.*
 
   frontend:
     runs-on: ubuntu-latest

@@ -1,0 +1,12 @@
+// Compatibility exports for the pre-V0.9 workbenches.
+export type * from './spectrum'
+export type * from './legacy/d6'
+export type * from './diagnostics'
+export type * from './legacy/portals'
+export type * from './legacy/m2'
+export type * from './legacy/historical'
+export type * from './common'
+export type * from './legacy/m1'
+export type * from './legacy/m2-simulator'
+export type * from './legacy/m1-recovery'
+export type * from './experiment'

@@ -13,6 +13,33 @@ from backend.main import app
 from backend.virtual_lab import VirtualLabService
 
 
+def test_workbench_presets_reference_registered_capabilities() -> None:
+    client = TestClient(app)
+    url = "/api/scene-lab/virtual"
+    response = client.get(f"{url}/presets")
+    assert response.status_code == 200
+    data = response.json()
+    candidates = {entry["preset_id"]: entry for entry in data["workbench_presets"]}
+    registry = client.get(f"{url}/capabilities").json()["capabilities"]
+    configs = {entry["config_id"]: entry for entry in data["builtin_presets"]}
+
+    assert set(candidates) == {entry["preset_id"] for entry in data["scientific_presets"]}
+    assert set(candidates) == {entry["preset_id"] for entry in registry}
+    assert data["default_source_preset_id"] == "n2_sps"
+    transient = candidates["transient_ar_i"]
+    gated = configs[transient["default_instrument_id"]]
+    assert transient["instrument_window_nm"] == [gated["band_min_nm"], gated["band_max_nm"]]
+    for entry in registry:
+        preset = candidates[entry["preset_id"]]
+        low, high = entry["wavelength_valid_nm"]
+        start, stop = preset["source_window_nm"]
+        instrument_start, instrument_stop = preset["instrument_window_nm"]
+        assert low <= start < instrument_start < instrument_stop < stop <= high
+        assert configs[preset["default_instrument_id"]]["kind"] in (
+            entry["supported_instrument_kinds"]
+        )
+
+
 @pytest.mark.parametrize("triplet", [False, True])
 def test_prescribed_ar_n2_components_and_instrument_reuse(
     triplet: bool, tmp_path: Path, monkeypatch,
@@ -447,6 +474,13 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     opt = r_opt.json()
     assert opt["estimated_fwhm_nm"]["source"] == "physics_estimated"
     assert opt["geometric_etendue_m2_sr"]["source"] == "unknown"
+    source_optics = client.post("/api/scene-lab/virtual/derive-optics-for-source", json={
+        "source_min_nm": 332.0,
+        "source_max_nm": 382.0,
+        "geometry": pre["grating_defaults"],
+    })
+    assert source_optics.status_code == 200, source_optics.text
+    assert source_optics.json() == opt
 
     # 6. Save & reload custom instrument config + reject invalid ID
     r_save = client.post(

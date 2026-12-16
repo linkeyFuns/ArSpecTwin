@@ -31,6 +31,7 @@ from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.instrument.acquisition import ScanAcquisitionBlockedError
 from arspectwin.instrument.virtual_twin import (
     DerivedGratingOptics,
+    GratingOpticsGeometry,
     GratingOpticsSpec,
     InstrumentCapabilityLevel,
     VirtualInstrumentConfig,
@@ -39,11 +40,17 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.kinetics.transient_cr import StiffMethod, TransientPlasmaDrive
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.authoritative_entries import (
+    observe_steady_spectrum_with_virtual_instrument,
+    observe_transient_solution_with_virtual_instrument,
+    synthesize_n2_sps_spectrum,
+    synthesize_n2_sps_triplet_reference,
+    synthesize_vacuum_plasma_spectra,
+)
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     PopulationMode,
     VacuumPlasmaSourceInput,
-    calculate_vacuum_plasma_source,
 )
 from arspectwin.simulate.capability_registry import (
     CAPABILITY_REGISTRY,
@@ -61,10 +68,12 @@ from arspectwin.simulate.layer_contracts import (
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_forward import _build_m2_adaptive_source_grid
 from arspectwin.simulate.scientific_spec import (
+    PHYSICAL_QUANTITY_DICTIONARY,
     SCIENTIFIC_PRESETS,
     BoltzmannNeutralGasPopulationSpec,
     BoltzmannUpperColumnPopulationSpec,
     MolecularRotationalBoltzmannSpec,
+    PhysicalQuantityEntry,
     PrescribedArN2SuperpositionSpec,
     RadiationStructureSpec,
     ReducedCRSteadyPopulationSpec,
@@ -75,11 +84,7 @@ from arspectwin.simulate.scientific_spec import (
     SpectralRepresentationSpec,
     TransferModelSpec,
 )
-from arspectwin.simulate.virtual_observation import (
-    VirtualObservationResult,
-    observe_steady_spectrum_with_virtual_instrument,
-    observe_transient_solution_with_virtual_instrument,
-)
+from arspectwin.simulate.virtual_observation import VirtualObservationResult
 from arspectwin.spectra.contract_v2 import (
     SpectralGridDeclaration,
     SpectrumV2,
@@ -87,14 +92,10 @@ from arspectwin.spectra.contract_v2 import (
 )
 from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.cr import atomic_cr_spectrum
-from arspectwin.spectra.molecular_n2_reference import (
-    TripletReferenceSpectrum,
-    synthesize_n2_sps_triplet_reference,
-)
+from arspectwin.spectra.molecular_n2_reference import TripletReferenceSpectrum
 from arspectwin.spectra.molecular_n2_sps import (
     MolecularBandSpectrum,
     load_n2_sps_catalog,
-    synthesize_n2_sps_spectrum,
 )
 from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
 from backend.m1_simulator import (
@@ -698,6 +699,26 @@ class SavedInstrumentConfigSummary(StrictModel):
     relative_path: str
 
 
+SweepAxis = Literal["excitation_temperature_eV", "n2_rotational_temperature_K"]
+SWEEP_AXIS_BY_MODEL: dict[VirtualPhysicsMode, SweepAxis] = {
+    "ar_i": "excitation_temperature_eV",
+    "ar_i_ar_ii": "excitation_temperature_eV",
+    "n2_sps": "n2_rotational_temperature_K",
+    "n2_triplet": "n2_rotational_temperature_K",
+}
+
+
+class SourceWorkbenchPreset(StrictModel):
+    """Starting window and local availability for an existing scientific preset."""
+
+    preset_id: VirtualPhysicsMode
+    available: bool
+    source_window_nm: tuple[float, float]
+    instrument_window_nm: tuple[float, float]
+    default_instrument_id: str
+    sweep_parameter: SweepAxis | None = None
+
+
 class VirtualLabPresetsResponse(StrictModel):
     ar_i_available: bool
     ar_ii_available: bool
@@ -708,6 +729,12 @@ class VirtualLabPresetsResponse(StrictModel):
     builtin_presets: tuple[VirtualInstrumentConfig, ...]
     saved_configs: tuple[SavedInstrumentConfigSummary, ...]
     scientific_presets: tuple[ScientificPresetDescriptor, ...] = SCIENTIFIC_PRESETS
+    workbench_presets: tuple[SourceWorkbenchPreset, ...] = ()
+    default_source_preset_id: VirtualPhysicsMode = "n2_sps"
+    grating_defaults: GratingOpticsGeometry = GratingOpticsGeometry(
+        groove_density_lines_per_mm=1200.0, focal_length_m=0.4965, f_number=6.5,
+        entrance_slit_um=50,
+    )
 
 
 class SaveInstrumentConfigRequest(StrictModel):
@@ -728,6 +755,7 @@ class VirtualCapabilitiesResponse(StrictModel):
     """Authoritative backend scientific capability registry & unimplemented boundary list (R2)."""
 
     capabilities: tuple[ModelCapabilityRecord, ...] = CAPABILITY_REGISTRY
+    physical_quantities: tuple[PhysicalQuantityEntry, ...] = PHYSICAL_QUANTITY_DICTIONARY
     unimplemented_do_not_claim: tuple[str, ...] = UNIMPLEMENTED_CAPABILITIES
 
 
@@ -737,6 +765,42 @@ class VirtualCompatibilityCheckRequest(StrictModel):
     physics: VirtualPhysicsRequest
     instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
+
+
+class AdaptInstrumentWindowRequest(StrictModel):
+    source_min_nm: _NO_BOOL_FLOAT = Field(gt=0)
+    source_max_nm: _NO_BOOL_FLOAT = Field(gt=0)
+    instrument: VirtualInstrumentConfig
+
+    def resolve(self) -> VirtualInstrumentConfig:
+        span = self.source_max_nm - self.source_min_nm
+        margin = min(1.0, max(0.05, 0.05 * span))
+        lower = self.source_min_nm + margin
+        upper = self.source_max_nm - margin
+        if upper <= lower:
+            raise ValueError("source window is too narrow for the preset margin")
+        clipped_min = max(self.instrument.band_min_nm, lower)
+        clipped_max = min(self.instrument.band_max_nm, upper)
+        start, stop = (clipped_min, clipped_max) if clipped_max > clipped_min else (lower, upper)
+        return VirtualInstrumentConfig.model_validate({
+            **self.instrument.model_dump(), "band_min_nm": start, "band_max_nm": stop,
+        })
+
+
+class GratingOpticsWindowRequest(StrictModel):
+    """Evaluate the established Path B operator at the midpoint of the entered source band."""
+
+    source_min_nm: _NO_BOOL_FLOAT = Field(gt=0)
+    source_max_nm: _NO_BOOL_FLOAT = Field(gt=0)
+    geometry: GratingOpticsGeometry
+
+    def resolve(self) -> GratingOpticsSpec:
+        if self.source_max_nm <= self.source_min_nm:
+            raise ValueError("source_max_nm must exceed source_min_nm")
+        return GratingOpticsSpec.model_validate({
+            **self.geometry.model_dump(),
+            "reference_wavelength_nm": 0.5 * (self.source_min_nm + self.source_max_nm),
+        })
 
 
 class VirtualReplayVerificationResponse(StrictModel):
@@ -995,15 +1059,44 @@ class VirtualLabService:
             except ValueError:
                 pass
         m2_available, m2_eedf_available = self._m2.source_availability()
+        ar_i_available = self._species_available("Ar I")
+        ar_ii_available = self._species_available("Ar II")
+        n2_available = (self.source_root / _N2_CATALOG_REL).is_file()
+        uv_windows = ((332.0, 383.0), (334.0, 381.0))
+        ar_windows = ((740.0, 820.0), (745.0, 815.0))
+        workbench = {
+            "ar_i": (ar_i_available, ar_windows),
+            "ar_i_ar_ii": (ar_i_available and ar_ii_available, ((400.0, 500.0), (405.0, 495.0))),
+            "n2_sps": (n2_available, uv_windows),
+            "n2_triplet": (n2_available, uv_windows),
+            "ar_n2": (n2_available, uv_windows),
+            "m2_cr": (m2_available, ar_windows),
+            "m2_eedf": (m2_eedf_available, ar_windows),
+            "transient_ar_i": (m2_available, ((744.0, 756.0), (748.0, 754.0))),
+        }
         return VirtualLabPresetsResponse(
-            ar_i_available=self._species_available("Ar I"),
-            ar_ii_available=self._species_available("Ar II"),
+            ar_i_available=ar_i_available,
+            ar_ii_available=ar_ii_available,
             m2_available=m2_available,
             m2_eedf_available=m2_eedf_available,
-            n2_sps_available=(self.source_root / _N2_CATALOG_REL).is_file(),
+            n2_sps_available=n2_available,
             hardware_profile_available=hw_path is not None,
             builtin_presets=builtins,
             saved_configs=tuple(saved),
+            workbench_presets=tuple(
+                SourceWorkbenchPreset(
+                    preset_id=descriptor.preset_id,
+                    available=workbench[descriptor.preset_id][0],
+                    source_window_nm=workbench[descriptor.preset_id][1][0],
+                    instrument_window_nm=workbench[descriptor.preset_id][1][1],
+                    sweep_parameter=SWEEP_AXIS_BY_MODEL.get(descriptor.preset_id),
+                    default_instrument_id=(
+                        "iccd-gated-v08" if descriptor.temporal_regime == "transient"
+                        else "array-standard-v08"
+                    ),
+                )
+                for descriptor in SCIENTIFIC_PRESETS
+            ),
         )
 
     def capabilities(self) -> VirtualCapabilitiesResponse:
@@ -1017,6 +1110,15 @@ class VirtualLabService:
         spec = req.physics.resolve_scientific_spec()
         instrument = req.instrument if req.instrument_enabled else None
         return evaluate_scientific_compatibility(spec, instrument)
+
+    def synthesize_steady_source(
+        self, request: VirtualPhysicsRequest,
+    ) -> tuple[SpectrumV2, dict[str, str]]:
+        """Execute the same instrument-free source transaction used by the single-run route."""
+        if request.species_mode == "transient_ar_i":
+            raise SimulatorInvalidRequestError("a steady batch requires a steady-state source")
+        entry = self._synthesize_entry(request)
+        return entry.emergent, entry.source_sha256_by_role or {}
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
         compat = evaluate_scientific_compatibility(req.resolve_scientific_spec(), None)
@@ -1199,34 +1301,10 @@ class VirtualLabService:
                 source_bounds_m=(src_lo_nm * _NM, src_hi_nm * _NM),
                 sampling_fwhm_m=sampling_nm * _NM,
             )
-            src_res = calculate_vacuum_plasma_source(src_in)
+            src_res, intr, emer = synthesize_vacuum_plasma_spectra(src_in)
         except ValueError as err:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
-        pec = PhotonEnergyConvention(spec.radiation_structure.photon_energy_convention)
-        grid_decl = SpectralGridDeclaration(
-            wavelength_medium=WavelengthMedium.VACUUM,
-            photon_energy_convention=pec,
-            spectral_density_unit=SpectralDensityUnit.PER_METRE,
-        )
-        intr = spectrum_v2(
-            _RawV2(
-                wavelength_m=src_res.source_wavelength_m,
-                spectral_density_W_m2_sr_m=src_res.radiance.thin_density_W_m2_sr_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=pec,
-            ),
-            grid=grid_decl,
-        )
-        emer = spectrum_v2(
-            _RawV2(
-                wavelength_m=src_res.source_wavelength_m,
-                spectral_density_W_m2_sr_m=src_res.radiance.emergent_density_W_m2_sr_m,
-                wavelength_medium=WavelengthMedium.VACUUM,
-                photon_energy_convention=pec,
-            ),
-            grid=grid_decl,
-        )
         spec_sha = _sha256_spectrum(emer)
         counts = {"Ar I": src_res.lines.neutral_count}
         if include_ar_ii:
@@ -1802,6 +1880,10 @@ class VirtualLabService:
             transient_spectra=transient_spectra,
         )
         return response.model_copy(update={"run_id": run_id, "artifacts": artifacts})
+
+    @property
+    def archive_root(self) -> Path:
+        return self._artifacts.root
 
     def artifact(self, run_id: str, name: str) -> Path:
         return self._artifacts.artifact(run_id, name)

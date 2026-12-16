@@ -1,21 +1,12 @@
 import { useState } from 'react'
-import type { LineFitRequest, LineFitResponse } from '../types'
+import { requestJson } from '../api/client'
+import { LineFitRequestDefaults } from '../types/api.generated'
+import type { LineFitRequest, LineFitResponse } from '../types/diagnostics'
 import { SpectrumChart } from './SpectrumChart'
 
-const DEFAULTS: LineFitRequest = {
-  line_center_nm: 750,
-  line_sigma_pm: 150,
-  amplitude: 0.001,
-  tau_scale: 0.2,
-  noise_scale: 0.05,
-  initial_center_nm: 752,
-  initial_sigma_pm: 180,
-  max_evaluations: 200,
-  sample_count: 201,
-}
 
 export function LineFit() {
-  const [form, setForm] = useState<LineFitRequest>(DEFAULTS)
+  const [form, setForm] = useState<LineFitRequest>(LineFitRequestDefaults)
   const [result, setResult] = useState<LineFitResponse | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,13 +28,7 @@ export function LineFit() {
     setBusy(true)
     setError(null)
     try {
-      const res = await fetch('/api/fit/line', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-      if (!res.ok) throw new Error(`后端返回 ${res.status}`)
-      setResult((await res.json()) as LineFitResponse)
+      setResult(await requestJson('POST /api/fit/line', { body: form }))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {

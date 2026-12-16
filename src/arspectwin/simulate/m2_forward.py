@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import math
-from bisect import bisect_right
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
@@ -19,20 +18,13 @@ from arspectwin.instrument.general import (
 )
 from arspectwin.kinetics.eedf_network import (
     EEDFCRSolution,
-    assemble_eedf_cr_network,
-    build_eedf_collision_pairs,
-    solve_eedf_cr_network,
+    solve_tabulated_eedf_cr,
 )
 from arspectwin.kinetics.eedf_reverse import EnergyGapConvention, ProcessFamily
-from arspectwin.kinetics.electron_average import (
-    EnergyProbabilityDensity,
-    average_excitation_rate,
-    maxwellian_reference,
-)
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
 from arspectwin.kinetics.maxwellian_network import (
     GroundExcitationCoefficient,
     MaxwellianReferenceNetwork,
-    maxwellian_deexcitation_coefficient,
 )
 from arspectwin.kinetics.mixing_4s import Mapped4sMixing, MixingCoefficient
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection, OnsetPolicy
@@ -46,6 +38,7 @@ from arspectwin.kinetics.temperature_rate_bundle import (
     PairedRate,
     TemperatureRateSelection,
     average_excited_rate,
+    average_maxwellian_ground_rates,
 )
 from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
 from arspectwin.simulate.broadband_forward import build_broadband_source_grid
@@ -240,48 +233,6 @@ def calculate_m2_population_spectrum(
     return spectrum, detector
 
 
-def _ground_rates_at_temperature(
-    mapped: tuple[MappedGroundExcitation, ...],
-    atomic: AtomicSnapshot,
-    temperature_eV: float,
-) -> tuple[PairedRate, ...]:
-    """Compute exact Maxwellian ground excitation/deexcitation pairs from LXCat Puech tables."""
-
-    max_energy_eV = min(process.energy_eV[-1] for process in mapped)
-    distribution = maxwellian_reference(temperature_eV, max_energy_eV=max_energy_eV, points=4001)
-    levels = {level.level_id: level for level in atomic.levels}
-    rates: list[PairedRate] = []
-    for process in mapped:
-        level = levels[process.atomic_level_id]
-        averaged = average_excitation_rate(process, distribution, max_uncovered_probability=1e-6)
-        forward = averaged.rate_coefficient_m3_s
-        reverse = maxwellian_deexcitation_coefficient(
-            forward,
-            gap_eV=level.energy_eV,
-            temperature_eV=temperature_eV,
-            lower_degeneracy=1,
-            upper_degeneracy=level.degeneracy,
-        )
-        rates.append(
-            PairedRate(
-                family="ground",
-                process_id=process.process_id,
-                lower_level_id="ar-i-ground",
-                upper_level_id=level.level_id,
-                electron_temperature_eV=temperature_eV,
-                onset_policy="shared_ground",
-                atomic_gap_eV=level.energy_eV,
-                nominal_threshold_eV=process.threshold_eV,
-                lower_degeneracy=1,
-                upper_degeneracy=level.degeneracy,
-                excitation_m3_s=forward,
-                deexcitation_m3_s=reverse,
-                origin="direct_average",
-            )
-        )
-    return tuple(rates)
-
-
 def _is_finite_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
@@ -363,42 +314,6 @@ def _build_m2_adaptive_source_grid(
     return grid
 
 
-def _zero_onset_excited_channel(
-    channel: MappedStepwiseCrossSection | Mapped4sMixing,
-) -> MappedStepwiseCrossSection | Mapped4sMixing:
-    """Apply the declared zero-onset interpolant to excited NGFSRDW channels."""
-    table = channel.process
-    threshold = table.threshold_eV
-    if (
-        threshold is None
-        or not _is_finite_number(threshold)
-        or threshold <= 0.0
-        or not channel.threshold_interval_supported
-    ):
-        raise ValueError("NGFSRDW source lacks its declared positive threshold interval")
-    energy = np.asarray(table.energy_eV, dtype=np.float64)
-    sigma = np.asarray(table.cross_section_m2, dtype=np.float64)
-    if (
-        energy.ndim != 1
-        or energy.size < 2
-        or sigma.shape != energy.shape
-        or not np.all(np.isfinite(energy))
-        or not np.all(np.isfinite(sigma))
-        or np.any(np.diff(energy) <= 0.0)
-        or np.any(sigma < 0.0)
-    ):
-        raise ValueError("NGFSRDW cross section must have finite strictly increasing energy_eV")
-    first_above = bisect_right(table.energy_eV, threshold)
-    return replace(
-        channel,
-        process=replace(
-            table,
-            energy_eV=(threshold, *table.energy_eV[first_above:]),
-            cross_section_m2=(0.0, *table.cross_section_m2[first_above:]),
-        ),
-    )
-
-
 def _solve_maxwellian_cr(
     *,
     atomic: AtomicSnapshot,
@@ -424,7 +339,7 @@ def _solve_maxwellian_cr(
     PopulationState,
 ]:
     te = electron_temperature_eV
-    ground_rows = _ground_rates_at_temperature(ground_mapped, atomic, te)
+    ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
     stepwise_rows: list[PairedRate] = []
     for stepwise_item in stepwise_mapped:
         rate_row, _ = average_excited_rate(
@@ -631,41 +546,24 @@ def calculate_m2_eedf_source(inputs: M2EEDFSourceInput) -> M2EEDFSourceResult:
         beta_1s4=inputs.beta_1s4,
         beta_1s2=inputs.beta_1s2,
     )
-    step_zero = tuple(
-        ch
-        for ch in (_zero_onset_excited_channel(c) for c in inputs.stepwise_mapped)
-        if isinstance(ch, MappedStepwiseCrossSection)
-    )
-    mix_zero = tuple(
-        ch
-        for ch in (_zero_onset_excited_channel(c) for c in inputs.mixing_mapped)
-        if isinstance(ch, Mapped4sMixing)
-    )
-    pairs = build_eedf_collision_pairs(
+    eedf_solution = solve_tabulated_eedf_cr(
         inputs.distribution,
         inputs.atomic,
+        inputs.resonance,
         inputs.ground_mapped,
-        step_zero,
-        mix_zero,
+        inputs.stepwise_mapped,
+        inputs.mixing_mapped,
         energy_gap_convention=inputs.energy_gap_convention,
         max_uncovered_probability=inputs.max_uncovered_probability,
         source_sha256_by_family=inputs.source_sha256_by_family,
-    )
-    network = assemble_eedf_cr_network(
-        inputs.atomic,
-        inputs.resonance,
-        pairs,
         electron_density_m3=inputs.electron_density_m3,
         escape_factors={
             inputs.resonance_1s4_id: inputs.beta_1s4,
             inputs.resonance_1s2_id: inputs.beta_1s2,
         },
-        energy_gap_convention=inputs.energy_gap_convention,
-    )
-    eedf_solution = solve_eedf_cr_network(
-        network,
         neutral_argon_density_m3=inputs.neutral_argon_density_m3,
     )
+    network = eedf_solution.network
     pop_by_state = {
         state_id: float(density)
         for state_id, density in zip(

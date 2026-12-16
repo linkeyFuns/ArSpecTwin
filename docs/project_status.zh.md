@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-15（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-16（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-16 V0.9 工作台整改与架构验收
+
+本地分支完成五个工作区、权威科研入口、历史归档和运行重放的整合。两轮审查指出的必修项均已修订，包含九条实际分派和损坏归档的回归。112 项定向测试、十项架构检查、五组历史正演和前端构建通过。完整回归、固定提交复审及 GitHub 矩阵仍待闭合。 [工作台与跨入口验收](V09_WORKBENCH.zh.md) [架构一致性报告](reports/architecture-compliance.md)
 
 ## 2026-12-15 V0.8-R8 遗留问题收敛
 
