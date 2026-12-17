@@ -1,5 +1,20 @@
 # 当前任务
 
+## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
+
+基线 `main@b2ea473`，工作分支 `refactor/v091-architecture-consolidation`。验收见 [开发计划](tasks/plan.md#v091-全库架构收敛科研能力统一与历史实现退役)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| V09.1-A 全仓科研能力盘点与审计 | DONE | `8fd1ff1`：[能力总清单](docs/V091_SCIENTIFIC_CAPABILITY_INVENTORY.zh.md)、[重复实现审计](docs/V091_DUPLICATE_IMPLEMENTATION_AUDIT.zh.md)、[迁移与退役计划](docs/V091_MIGRATION_AND_RETIREMENT_PLAN.zh.md)（19 项科研能力、12 组重复映射、9 个分阶段提交路线） |
+| V09.1-B ScientificModelSpec 权威化 | DONE | `2b1bf73`：`ScientificSynthesisRequest` / `ScientificObservationRequest`、`build_preset_scientific_spec` 10 模板、A1/A2/A3 与 `TabulatedEEDFSpec` 接入、`/api/scene-lab/virtual/spec/{check-compatibility,synthesize,observe}` 与 `test_v091_scientific_model_spec.py` |
+| V09.1-C 科研计算入口统一 | DONE | `b46bed7`：`ScientificTaskRegistry` + `ScientificTaskDispatcher`（7 类独立求解器算子）、`WORKBENCH_OPERATIONS` ↔ FastAPI ↔ `workbench_cli` 11 条用例同源绑定与 `test_v091_task_registry_and_dispatch.py` |
+| V09.1-D 科研能力迁移 | DONE | `a9b5522`：L1 `build_maxwellian_temperature_rate_selection` 去重、M2 源仓 / 瞬态 CR / Ar–N₂ 场景下沉至 `simulate/`、N₂ $T _ {\mathrm{rot}}$ 反演下沉至 `infer/molecular_recovery.py`、双轴扫描接 `ScientificModelSpec`、`virtual_lab.py` 零反向依赖与 `test_v091_scientific_regressions.py` |
+| V09.1-E 前端彻底重构与历史只读接口 | DONE | `39803fc` + `89c8326`：统一只读版本化历史归档接口 `/api/history/archives/*`；前端收敛至严格五大工作区（`app/` + 5 `workspaces/` + 五层状态存储）、零物理换算、零阶段标签、`npm test` 4/4 行为测试通过 |
+| V09.1-F 历史实现正式退役 | DONE | `cdb8a3a`：净删 22,116 行，永久退役 54 个历史前端文件、35 个旧后端路由/服务与 17 个旧 HTTP 测试；`backend/main.py` 仅挂载 5 个权威业务路由（36 活跃路由）；`scripts/check_forward_replay.py` 零 `backend.*` 依赖且 v03 5/5 精确复现 |
+| V09.1-G 统一科研数据与运行管理 | DONE | `84888c2`：`backend/run_store.py` 交付 `UnifiedRunManifest`（`v091_run_manifest/1`）与 `GET /api/run/manifests/{kind}/{run_id}`，自动绑定纯物理源谱→虚拟观测 `parent_run_id` 血缘并保持仪器身份独立，不伪造 V0.9.1 前归档缺失字段 |
+| V09.1-H 自动化架构守卫与全库验收 | DONE（待远端 CI） | 15 项 AST/路由/调用图/Schema/覆盖率架构守卫全通（[合规报告](docs/reports/v091-architecture-compliance.md)）；`ruff` 0 错、`mypy` 483 文件 0 错、`audit_package_imports` 483 模块 127 包边通过、前端 `lint/build/test` 通过、`verify_textbook.py` 0 错；本地数据 V09.1/V09/V08/backend 153 passed；CI 等价全量 3538 passed / 37 skipped / 359 deselected / 1 已知 Windows 回环偶发项（单独复跑 11 passed）；远端 GitHub Actions CI 待用户授权推送后核验 |
+
 ## V0.9 架构一致性与前端现代化
 
 基线 `main@ffd51cc`，工作分支 `codex/v09-architecture`。验收见 [开发计划](tasks/plan.md#v09-架构一致性与前端现代化)。

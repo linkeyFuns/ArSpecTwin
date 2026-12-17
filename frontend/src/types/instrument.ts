@@ -1,4 +1,4 @@
-import type { ApiSchemas } from './api.generated'
+import type { ApiSchemas } from '../api/generated/api.generated.ts'
 
 export type TrackedParameter = ApiSchemas['TrackedParameter']
 export type VirtualInstrumentConfig = ApiSchemas['VirtualInstrumentConfig']

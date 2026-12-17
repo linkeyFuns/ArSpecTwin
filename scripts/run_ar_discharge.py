@@ -1,4 +1,4 @@
-"""Run and verify a mixed Ar I / Ar II discharge preset from the project checkout."""
+"""Run and verify a mixed Ar I / Ar II discharge preset via ScientificModelSpec."""
 
 from __future__ import annotations
 
@@ -7,70 +7,53 @@ import json
 from pathlib import Path
 
 from arspectwin.atomic_io import replace_with_retry
-from backend.broadband_ar_i import (
-    BroadbandArIRunRequest,
-    BroadbandArISimulatorService,
-    default_discharge_presets,
+from arspectwin.simulate.scientific_spec import (
+    PersistenceOptions,
+    PresetTemplateId,
+    ScientificSynthesisRequest,
+    build_preset_scientific_spec,
 )
-from backend.m1_simulator import InstrumentParametersOverride, SimulatorUnavailableError
+from backend.errors import SimulatorUnavailableError
+from backend.runs import PROJECT_ROOT
+from backend.virtual_lab import VirtualLabService
 
-_MIXED_PRESETS = {
-    preset.preset_id: preset.assumptions
-    for preset in default_discharge_presets(ar_ii_available=True)
-    if preset.requires_ar_ii
+_MIXED_TEMPLATES: dict[str, PresetTemplateId] = {
+    "dcms": "ar_discharge_dcms",
+    "hipims": "ar_discharge_hipims",
+    "ar_i_ar_ii": "ar_i_ar_ii",
 }
 
 
-def run_discharge(
-    preset_id: str, output_directory: Path, *, exposure_s: float | None = None,
-) -> dict[str, object]:
-    """Write one validated mixed optical emission run using the workbench's exact inputs."""
-    if preset_id not in _MIXED_PRESETS:
+def run_discharge(preset_id: str, output_directory: Path) -> dict[str, object]:
+    """Run one validated mixed Ar I / Ar II synthesis through VirtualLabService.synthesize_spec."""
+    if preset_id not in _MIXED_TEMPLATES:
         raise ValueError(f"unknown mixed discharge preset: {preset_id}")
     directory = output_directory.resolve()
-    service = BroadbandArISimulatorService(runs_root=directory)
-    status = service.status()
-    if not status.available or not status.ar_ii_available:
-        raise SimulatorUnavailableError(status.message)
-
-    request = BroadbandArIRunRequest(
-        **_MIXED_PRESETS[preset_id].model_dump(),
-        instrument_overrides=(
-            None if exposure_s is None else InstrumentParametersOverride(exposure_s=exposure_s)
-        ),
-    )
     directory.mkdir(parents=True, exist_ok=False)
-    run = service.run(request)
-    validated = service.validate(run.run_id)
-    if not run.ar_i_line_count or not run.ar_ii_line_count:
-        raise ValueError("the mixed discharge run needs both Ar I and Ar II lines")
-
+    service = VirtualLabService(PROJECT_ROOT, directory)
+    spec = build_preset_scientific_spec(_MIXED_TEMPLATES[preset_id])
+    res = service.synthesize_spec(
+        ScientificSynthesisRequest(
+            scientific_spec=spec,
+            persistence_options=PersistenceOptions(save_artifacts=True),
+        )
+    )
+    assert res.run_id is not None
+    replay = service.replay_run(res.run_id)
+    if not replay.replay_matched:
+        raise ValueError("cold replay verification failed for mixed discharge run")
     summary: dict[str, object] = {
         "preset_id": preset_id,
-        "run_id": run.run_id,
-        "artifact_validation": validated.status,
-        "simulation_assumption_only": run.simulation_assumption_only,
-        "experimental_validation": run.experimental_validation,
-        "wavelength_range_nm": [run.wavelength_min_nm, run.wavelength_max_nm],
-        "line_counts": {"Ar I": run.ar_i_line_count, "Ar II": run.ar_ii_line_count},
-        "thin_line_radiance_W_m2_sr": {
-            "Ar I": run.ar_i_integrated_radiance_W_m2_sr,
-            "Ar II": run.ar_ii_integrated_radiance_W_m2_sr,
-        },
-        "continuum_radiance_W_m2_sr": run.continuum_integrated_radiance_W_m2_sr,
-        "emergent_radiance_W_m2_sr": run.emergent_total_radiance_W_m2_sr,
-        "source_grid_points": run.source_grid_points,
-        "detector_pixels": run.pixel_count,
-        "saturated_pixel_count": run.saturated_pixel_count,
-        "peak_expected_linear_counts": run.peak_expected_linear_counts,
-        "full_well_counts": run.full_well_counts,
-        "exposure_s_override": exposure_s,
-        "source_sha256": {"Ar I": run.nist_raw_sha256, "Ar II": run.ar_ii_raw_sha256},
-        "manifest_sha256": validated.manifest_sha256,
-        "artifacts": {
-            name: service.artifact(run.run_id, name).relative_to(directory).as_posix()
-            for name in run.artifacts
-        },
+        "template_id": _MIXED_TEMPLATES[preset_id],
+        "run_id": res.run_id,
+        "replay_matched": replay.replay_matched,
+        "wavelength_medium": res.wavelength_medium,
+        "line_counts": res.line_counts,
+        "spectrum_sha256": res.spectrum_sha256,
+        "broadband_summary": (
+            None if res.broadband_summary is None else res.broadband_summary.model_dump(mode="json")
+        ),
+        "artifacts": res.artifacts,
     }
     summary_path = directory / "argon-discharge.json"
     temporary = summary_path.with_suffix(".json.tmp")
@@ -86,14 +69,11 @@ def run_discharge(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("preset", choices=tuple(_MIXED_PRESETS))
+    parser.add_argument("preset", choices=tuple(_MIXED_TEMPLATES))
     parser.add_argument("output_directory", type=Path, help="New local output directory")
-    parser.add_argument("--exposure-s", type=float, help="Simulated exposure override in seconds")
     arguments = parser.parse_args()
     try:
-        summary = run_discharge(
-            arguments.preset, arguments.output_directory, exposure_s=arguments.exposure_s,
-        )
+        summary = run_discharge(arguments.preset, arguments.output_directory)
     except (OSError, ValueError, SimulatorUnavailableError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(summary, indent=2, allow_nan=False))

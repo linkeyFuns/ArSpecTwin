@@ -37,13 +37,8 @@ from pydantic import ConfigDict, Field, model_validator
 from scipy.integrate import solve_ivp
 
 from arspectwin.atomic.lxcat import MappedGroundExcitation
-from arspectwin.kinetics.maxwellian_network import GroundExcitationCoefficient
-from arspectwin.kinetics.mixing_4s import Mapped4sMixing, MixingCoefficient
+from arspectwin.kinetics.mixing_4s import Mapped4sMixing
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection, OnsetPolicy
-from arspectwin.kinetics.stepwise_4s4p import (
-    StepwiseExcitationCoefficient,
-    validate_stepwise_coefficients,
-)
 from arspectwin.kinetics.system import (
     PopulationConstraint,
     RateSystem,
@@ -52,9 +47,7 @@ from arspectwin.kinetics.system import (
 )
 from arspectwin.kinetics.temperature_node import assemble_temperature_node
 from arspectwin.kinetics.temperature_rate_bundle import (
-    TemperatureRateSelection,
-    average_excited_rate,
-    average_maxwellian_ground_rates,
+    build_maxwellian_temperature_rate_selection,
 )
 from arspectwin.schemas import AtomicSnapshot, StrictModel
 
@@ -337,54 +330,13 @@ def build_maxwellian_transient_provider(
     coeff_mats: list[FloatArray] = []
 
     for te in temps.tolist():
-        ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
-        stepwise_rows = [
-            average_excited_rate(item, atomic, te, onset_policy=onset_policy)[0]
-            for item in stepwise_mapped
-        ]
-        mixing_rows = [
-            average_excited_rate(item, atomic, te, onset_policy=onset_policy)[0]
-            for item in mixing_mapped
-        ]
-        ground_coeffs = tuple(
-            GroundExcitationCoefficient(
-                r.process_id, r.upper_level_id, r.nominal_threshold_eV, r.excitation_m3_s
-            )
-            for r in ground_rows
-        )
-        stepwise_coeffs = tuple(
-            StepwiseExcitationCoefficient(
-                r.process_id,
-                r.lower_level_id,
-                r.upper_level_id,
-                r.atomic_gap_eV,
-                r.excitation_m3_s,
-            )
-            for r in stepwise_rows
-        )
-        validate_stepwise_coefficients(atomic, stepwise_coeffs, coverage_mode="declared_subset")
-        mixing_coeffs = tuple(
-            MixingCoefficient(
-                r.process_id,
-                r.lower_level_id,
-                r.upper_level_id,
-                r.atomic_gap_eV,
-                r.excitation_m3_s,
-            )
-            for r in mixing_rows
-        )
-        selected = TemperatureRateSelection(
+        selected = build_maxwellian_temperature_rate_selection(
+            atomic=atomic,
+            ground_mapped=ground_mapped,
+            stepwise_mapped=stepwise_mapped,
+            mixing_mapped=mixing_mapped,
             electron_temperature_eV=te,
             onset_policy=onset_policy,
-            ground=ground_coeffs,
-            stepwise=stepwise_coeffs,
-            mixing=mixing_coeffs,
-            coverage_mode="strict",
-            missing_pairs=(),
-            coverage_basis="frozen_14_34_6",
-            expected_stepwise_pairs=tuple(
-                (c.lower_level_id, c.upper_level_id) for c in stepwise_coeffs
-            ),
         )
         # Assemble at unit n_e = 1.0 m^-3 and partition via explicit fail-closed process groups.
         network = assemble_temperature_node(

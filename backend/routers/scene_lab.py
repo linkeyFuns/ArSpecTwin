@@ -14,20 +14,24 @@ from arspectwin.schemas import StrictModel
 from arspectwin.simulate.capability_registry import DomainIntersectionResult
 from arspectwin.simulate.scientific_spec import (
     NoBoolFloat,
+    PresetTemplateId,
+    ScientificModelSpec,
+    ScientificSynthesisRequest,
     ion_density_ratio_from_ionization_fraction,
     ionization_fraction_from_ion_density_ratio,
 )
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.scene_lab import SceneLabRequest, SceneLabResult, SceneLabStatus, service
 from backend.virtual_lab import (
     AdaptInstrumentWindowRequest,
     GratingOpticsWindowRequest,
     SaveInstrumentConfigRequest,
     SaveInstrumentConfigResponse,
+    ScientificCompatibilityRequest,
+    ScientificObservationRequest,
     VirtualCapabilitiesResponse,
     VirtualCompatibilityCheckRequest,
     VirtualLabPresetsResponse,
@@ -44,7 +48,15 @@ from backend.virtual_sweep import (
     WorkbenchSweepResponse,
     workbench_sweep_artifact,
 )
-from backend.workbench_operations import OBSERVE, REPLAY, SWEEP, SWEEP_REPLAY, SYNTHESIZE
+from backend.workbench_operations import (
+    OBSERVE,
+    REPLAY,
+    SPEC_OBSERVE,
+    SPEC_SYNTHESIZE,
+    SWEEP,
+    SWEEP_REPLAY,
+    SYNTHESIZE,
+)
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
@@ -71,42 +83,59 @@ def convert_ar_ii_abundance(request: ArIIAbundance) -> ArIIAbundance:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@router.get("/status", response_model=SceneLabStatus)
-def status() -> SceneLabStatus:
-    return service.status()
-
-
-@router.post("/run", response_model=SceneLabResult)
-def run(request: SceneLabRequest) -> SceneLabResult:
-    try:
-        return service.run(request)
-    except SimulatorUnavailableError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
-    except SimulatorInvalidRequestError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
-
-
-@router.get("/runs/{run_id}/artifacts/{name}")
-def artifact(run_id: str, name: str) -> FileResponse:
-    try:
-        path = service.artifact(run_id, name)
-    except SimulatorInvalidRequestError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
-    except SimulatorNotFoundError as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
-    except SimulatorUnavailableError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
-    return FileResponse(path, filename=path.name)
-
-
 @router.get("/virtual/presets", response_model=VirtualLabPresetsResponse)
 def virtual_presets() -> VirtualLabPresetsResponse:
     return virtual_lab_service.presets()
 
 
+@router.get("/virtual/preset-spec/{template_id}", response_model=ScientificModelSpec)
+def virtual_preset_spec(template_id: PresetTemplateId) -> ScientificModelSpec:
+    """Return an initial ScientificModelSpec constructed from a named preset template."""
+    try:
+        return virtual_lab_service.build_preset_spec(template_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 @router.get("/virtual/capabilities", response_model=VirtualCapabilitiesResponse)
 def virtual_capabilities() -> VirtualCapabilitiesResponse:
     return virtual_lab_service.capabilities()
+
+
+@router.post("/virtual/spec/check-compatibility", response_model=DomainIntersectionResult)
+def virtual_spec_check_compatibility(
+    request: ScientificCompatibilityRequest,
+) -> DomainIntersectionResult:
+    """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
+    return virtual_lab_service.check_spec_compatibility(request)
+
+
+@router.post("/virtual/spec/synthesize", response_model=VirtualSynthesizeResponse)
+def virtual_spec_synthesize(
+    request: ScientificSynthesisRequest,
+) -> VirtualSynthesizeResponse:
+    """Authoritative V0.9.1 source synthesis directly from ScientificModelSpec."""
+    try:
+        return SPEC_SYNTHESIZE(virtual_lab_service, request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/virtual/spec/observe", response_model=VirtualObserveResponse)
+def virtual_spec_observe(
+    request: ScientificObservationRequest,
+) -> VirtualObserveResponse:
+    """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
+    try:
+        return SPEC_OBSERVE(virtual_lab_service, request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @router.post("/virtual/check-compatibility", response_model=DomainIntersectionResult)

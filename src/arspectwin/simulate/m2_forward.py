@@ -23,22 +23,15 @@ from arspectwin.kinetics.eedf_network import (
 from arspectwin.kinetics.eedf_reverse import EnergyGapConvention, ProcessFamily
 from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
 from arspectwin.kinetics.maxwellian_network import (
-    GroundExcitationCoefficient,
     MaxwellianReferenceNetwork,
 )
-from arspectwin.kinetics.mixing_4s import Mapped4sMixing, MixingCoefficient
+from arspectwin.kinetics.mixing_4s import Mapped4sMixing
 from arspectwin.kinetics.ngfsrdw_stepwise import MappedStepwiseCrossSection, OnsetPolicy
-from arspectwin.kinetics.stepwise_4s4p import (
-    StepwiseExcitationCoefficient,
-    validate_stepwise_coefficients,
-)
 from arspectwin.kinetics.system import PopulationConstraint, PopulationSolution, solve_population
 from arspectwin.kinetics.temperature_node import assemble_temperature_node
 from arspectwin.kinetics.temperature_rate_bundle import (
-    PairedRate,
     TemperatureRateSelection,
-    average_excited_rate,
-    average_maxwellian_ground_rates,
+    build_maxwellian_temperature_rate_selection,
 )
 from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
 from arspectwin.simulate.broadband_forward import build_broadband_source_grid
@@ -338,60 +331,13 @@ def _solve_maxwellian_cr(
     float,
     PopulationState,
 ]:
-    te = electron_temperature_eV
-    ground_rows = average_maxwellian_ground_rates(ground_mapped, atomic, te)
-    stepwise_rows: list[PairedRate] = []
-    for stepwise_item in stepwise_mapped:
-        rate_row, _ = average_excited_rate(
-            stepwise_item, atomic, te, onset_policy=onset_policy
-        )
-        stepwise_rows.append(rate_row)
-    mixing_rows: list[PairedRate] = []
-    for mixing_item in mixing_mapped:
-        rate_row, _ = average_excited_rate(
-            mixing_item, atomic, te, onset_policy=onset_policy
-        )
-        mixing_rows.append(rate_row)
-
-    ground_coeffs = tuple(
-        GroundExcitationCoefficient(
-            r.process_id, r.upper_level_id, r.nominal_threshold_eV, r.excitation_m3_s
-        )
-        for r in ground_rows
-    )
-    stepwise_coeffs = tuple(
-        StepwiseExcitationCoefficient(
-            r.process_id,
-            r.lower_level_id,
-            r.upper_level_id,
-            r.atomic_gap_eV,
-            r.excitation_m3_s,
-        )
-        for r in stepwise_rows
-    )
-    validate_stepwise_coefficients(atomic, stepwise_coeffs, coverage_mode="declared_subset")
-    mixing_coeffs = tuple(
-        MixingCoefficient(
-            r.process_id,
-            r.lower_level_id,
-            r.upper_level_id,
-            r.atomic_gap_eV,
-            r.excitation_m3_s,
-        )
-        for r in mixing_rows
-    )
-    selected = TemperatureRateSelection(
-        electron_temperature_eV=te,
+    selected = build_maxwellian_temperature_rate_selection(
+        atomic=atomic,
+        ground_mapped=ground_mapped,
+        stepwise_mapped=stepwise_mapped,
+        mixing_mapped=mixing_mapped,
+        electron_temperature_eV=electron_temperature_eV,
         onset_policy=onset_policy,
-        ground=ground_coeffs,
-        stepwise=stepwise_coeffs,
-        mixing=mixing_coeffs,
-        coverage_mode="strict",
-        missing_pairs=(),
-        coverage_basis="frozen_14_34_6",
-        expected_stepwise_pairs=tuple(
-            (c.lower_level_id, c.upper_level_id) for c in stepwise_coeffs
-        ),
     )
     network = assemble_temperature_node(
         atomic,

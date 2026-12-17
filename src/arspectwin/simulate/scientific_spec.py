@@ -185,6 +185,30 @@ PHYSICAL_QUANTITY_DICTIONARY: tuple[PhysicalQuantityEntry, ...] = (
         ),
         legacy_aliases=("ar_ii_ion_fraction",),
     ),
+    PhysicalQuantityEntry(
+        field_name="metastable_4s_density_m3",
+        symbol="n_4s",
+        unit="m^-3",
+        definition=(
+            "Explicit total Ar I 4s lower-level volume density overriding Boltzmann lower "
+            "populations in uniform_slab self-absorption (weighted by statistical weight g_l)."
+        ),
+        domain="[0, 1e22] m^-3",
+    ),
+    PhysicalQuantityEntry(
+        field_name="continuum_gaunt_ff",
+        symbol="g_ff",
+        unit="1 (dimensionless)",
+        definition="Effective free-free bremsstrahlung Gaunt factor for electron-ion continuum.",
+        domain="[0, 10]",
+    ),
+    PhysicalQuantityEntry(
+        field_name="continuum_biberman_xi_fb",
+        symbol="xi_fb",
+        unit="1 (dimensionless)",
+        definition="Effective Biberman free-bound recombination factor for electron-ion continuum.",
+        domain="[0, 10]",
+    ),
 )
 
 PHYSICAL_QUANTITY_BY_NAME: dict[str, PhysicalQuantityEntry] = {
@@ -303,6 +327,30 @@ class BoltzmannNeutralGasPopulationSpec(StrictModel):
         return None
 
 
+class TabulatedEEDFSpec(StrictModel):
+    """Explicit tabulated electron energy probability density f(E) [eV^-1] (L1)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    energy_eV: tuple[NoBoolFloat, ...] = Field(min_length=2, max_length=20001)
+    probability_per_eV: tuple[NoBoolFloat, ...] = Field(min_length=2, max_length=20001)
+    omitted_probability: NoBoolFloat = Field(ge=0.0, le=1.0e-6)
+    description: str = Field(min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def _validate_distribution(self) -> Self:
+        if len(self.energy_eV) != len(self.probability_per_eV):
+            raise ValueError("energy_eV and probability_per_eV must have equal length")
+        if self.energy_eV[0] < 0.0:
+            raise ValueError("energy_eV must be non-negative")
+        for idx in range(len(self.energy_eV) - 1):
+            if self.energy_eV[idx + 1] <= self.energy_eV[idx]:
+                raise ValueError("energy_eV must be strictly increasing")
+        if any(val < 0.0 for val in self.probability_per_eV):
+            raise ValueError("probability_per_eV must be non-negative")
+        return self
+
+
 class ReducedCRSteadyPopulationSpec(StrictModel):
     """Steady-state 15-state Ar I reduced CR kinetics (Maxwellian or tabulated EEDF)."""
 
@@ -313,7 +361,8 @@ class ReducedCRSteadyPopulationSpec(StrictModel):
     line_of_sight_m: NoBoolFloat = Field(gt=0.0, le=5.0)
     electron_density_m3: NoBoolFloat = Field(gt=0.0, le=1.0e22)
     neutral_argon_density_m3: NoBoolFloat = Field(gt=0.0, le=1.0e26)
-    electron_temperature_eV: NoBoolFloat | None = Field(default=None, ge=1.0, le=5.0)
+    electron_temperature_eV: NoBoolFloat | None = Field(default=None, ge=0.3, le=15.0)
+    eedf_distribution: TabulatedEEDFSpec | None = None
     beta_1s4: NoBoolFloat = Field(default=0.01, ge=0.0, le=1.0)
     beta_1s2: NoBoolFloat = Field(default=0.1, ge=0.0, le=1.0)
     onset_policy: Literal["clipped_table", "zero_onset"] | None = None
@@ -324,8 +373,11 @@ class ReducedCRSteadyPopulationSpec(StrictModel):
 
     @model_validator(mode="after")
     def _validate_eedf_consistency(self) -> Self:
-        if self.eedf_model == "maxwellian" and self.electron_temperature_eV is None:
-            raise ValueError("maxwellian reduced_cr_steady requires electron_temperature_eV")
+        if self.eedf_model == "maxwellian":
+            if self.electron_temperature_eV is None:
+                raise ValueError("maxwellian reduced_cr_steady requires electron_temperature_eV")
+            if self.eedf_distribution is not None:
+                raise ValueError("maxwellian reduced_cr_steady forbids eedf_distribution")
         if self.eedf_model == "tabulated_eedf":
             if self.electron_temperature_eV is not None:
                 raise ValueError(
@@ -391,7 +443,7 @@ PopulationModelSpec = Annotated[
 
 
 class RadiationStructureSpec(StrictModel):
-    """L2 intrinsic line-profile, molecular coupling, and photon-energy assumptions."""
+    """L2 intrinsic line-profile, molecular coupling, continuum, and photon-energy assumptions."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -402,11 +454,42 @@ class RadiationStructureSpec(StrictModel):
     molecular_coupling: MolecularCouplingModel | None = None
     photon_energy_convention: PhotonEnergyConventionName = "level_energy_difference"
     include_continuum: bool = False
+    # Stage A1 physical plasma broadening and Stage A3 continuum parameters (optional when unused)
+    electron_density_m3: NoBoolFloat | None = Field(default=None, ge=0.0, le=1.0e24)
+    electron_temperature_eV: NoBoolFloat | None = Field(default=None, gt=0.1, le=25.0)
+    include_natural_broadening: bool = True
+    include_vdw_broadening: bool = True
+    include_stark_broadening: bool = True
+    include_free_free: bool = True
+    include_free_bound: bool = True
+    continuum_gaunt_ff: NoBoolFloat = Field(default=1.2, ge=0.0, le=10.0)
+    continuum_biberman_xi_fb: NoBoolFloat = Field(default=1.5, ge=0.0, le=10.0)
+    require_observed_wavelength: bool = False
+    n2_band_ids: tuple[str, ...] | None = None
+    max_rotational_quantum: int | None = Field(default=None, ge=10, le=200)
 
     @model_validator(mode="after")
-    def _require_doppler_temperature(self) -> Self:
-        if self.broadening_mode == "doppler_gas_temperature" and self.gas_temperature_K is None:
-            raise ValueError("doppler_gas_temperature requires explicit gas_temperature_K")
+    def _validate_radiation_structure(self) -> Self:
+        if self.broadening_mode in ("doppler_gas_temperature", "physical_plasma") and (
+            self.gas_temperature_K is None
+        ):
+            raise ValueError(f"{self.broadening_mode} requires explicit gas_temperature_K")
+        if (
+            self.broadening_mode == "physical_plasma"
+            and self.include_stark_broadening
+            and (self.electron_density_m3 is None or self.electron_temperature_eV is None)
+        ):
+            raise ValueError(
+                "physical_plasma with Stark broadening requires explicit "
+                "electron_density_m3 and electron_temperature_eV"
+            )
+        if self.include_continuum and (
+            self.electron_density_m3 is None or self.electron_temperature_eV is None
+        ):
+            raise ValueError(
+                "include_continuum=True requires explicit electron_density_m3 "
+                "and electron_temperature_eV"
+            )
         return self
 
 
@@ -417,13 +500,26 @@ class TransferModelSpec(StrictModel):
 
     mode: TransferMode = "optically_thin"
     self_absorption_mode: SelfAbsorptionModelName = "none"
+    metastable_4s_density_m3: NoBoolFloat | None = Field(default=None, ge=0.0, le=1.0e22)
+    line_of_sight_m: NoBoolFloat | None = Field(default=None, gt=0.0, le=100.0)
 
     @model_validator(mode="after")
     def _validate_transfer(self) -> Self:
-        if self.mode == "optically_thin" and self.self_absorption_mode != "none":
-            raise ValueError("optically_thin transfer forbids self_absorption_mode != 'none'")
-        if self.mode == "uniform_slab" and self.self_absorption_mode == "none":
-            raise ValueError("uniform_slab transfer requires an explicit self_absorption_mode")
+        if self.mode == "optically_thin":
+            if self.self_absorption_mode != "none":
+                raise ValueError("optically_thin transfer forbids self_absorption_mode != 'none'")
+            if self.metastable_4s_density_m3 is not None:
+                raise ValueError("optically_thin transfer forbids metastable_4s_density_m3")
+        if self.mode == "uniform_slab":
+            if self.self_absorption_mode == "none":
+                raise ValueError("uniform_slab transfer requires an explicit self_absorption_mode")
+            if (
+                self.self_absorption_mode == "explicit_4s_metastable_override"
+                and self.metastable_4s_density_m3 is None
+            ):
+                raise ValueError(
+                    "explicit_4s_metastable_override requires explicit metastable_4s_density_m3"
+                )
         return self
 
 
@@ -650,3 +746,470 @@ SCIENTIFIC_PRESETS: tuple[ScientificPresetDescriptor, ...] = (
 SCIENTIFIC_PRESETS_BY_ID: dict[ScientificPresetId, ScientificPresetDescriptor] = {
     preset.preset_id: preset for preset in SCIENTIFIC_PRESETS
 }
+
+
+class NumericalSynthesisOptions(StrictModel):
+    """Numerical discretization and solver controls decoupled from physical model definition."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    source_sampling_fwhm_nm: NoBoolFloat | None = Field(default=None, ge=0.005, le=5.0)
+    source_grid_points: int | None = Field(default=None, ge=200, le=200001)
+    transient_rtol: NoBoolFloat = Field(default=1.0e-7, gt=0.0, le=1.0e-3)
+    transient_atol_rel: NoBoolFloat = Field(default=1.0e-15, gt=0.0, le=1.0e-6)
+
+
+class PersistenceOptions(StrictModel):
+    """Artifact archival and run labeling controls decoupled from scientific configuration."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    save_artifacts: bool = Field(default=False, strict=True)
+    label: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class ScientificSynthesisRequest(StrictModel):
+    """Authoritative V0.9.1 instrument-free physical synthesis request."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    scientific_spec: ScientificModelSpec
+    numerical_options: NumericalSynthesisOptions = Field(default_factory=NumericalSynthesisOptions)
+    persistence_options: PersistenceOptions = Field(default_factory=PersistenceOptions)
+
+    def effective_spec(self) -> ScientificModelSpec:
+        """Apply optional numerical_options.source_sampling_fwhm_nm onto spectral representation."""
+        sampling = self.numerical_options.source_sampling_fwhm_nm
+        cur_sampling = self.scientific_spec.spectral_representation.source_sampling_fwhm_nm
+        if sampling is None or sampling == cur_sampling:
+            return self.scientific_spec
+        rep = self.scientific_spec.spectral_representation.model_copy(
+            update={"source_sampling_fwhm_nm": sampling}
+        )
+        return self.scientific_spec.model_copy(update={"spectral_representation": rep})
+
+
+PresetTemplateId = Literal[
+    "ar_i",
+    "ar_i_ar_ii",
+    "ar_discharge_dcms",
+    "ar_discharge_hipims",
+    "n2_sps",
+    "n2_triplet",
+    "m2_cr",
+    "m2_eedf",
+    "ar_n2",
+    "transient_ar_i",
+]
+
+
+class ScientificPresetTemplateDescriptor(StrictModel):
+    """Metadata for a preset template that generates an initial ScientificModelSpec."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    template_id: PresetTemplateId
+    preset_id: ScientificPresetId
+    label: str
+    description: str
+    category: Literal[
+        "atomic_boltzmann",
+        "discharge_broadband",
+        "kinetics_cr",
+        "molecular",
+        "transient",
+    ]
+    default_instrument_id: str
+    default_instrument_window_nm: tuple[float, float]
+
+
+DEFAULT_TRANSIENT_DRIVE_TIME_S: tuple[float, ...] = (0.0, 10e-6, 18e-6, 35e-6, 80e-6)
+DEFAULT_TRANSIENT_DRIVE_TE_EV: tuple[float, ...] = (1.0, 1.0, 3.8, 1.0, 1.0)
+DEFAULT_TRANSIENT_DRIVE_NE_M3: tuple[float, ...] = (1.0e14, 1.0e14, 5.0e17, 5.0e14, 1.0e14)
+
+
+PRESET_TEMPLATE_DESCRIPTORS: tuple[ScientificPresetTemplateDescriptor, ...] = (
+    ScientificPresetTemplateDescriptor(
+        template_id="n2_sps",
+        preset_id="n2_sps",
+        label="N₂ SPS（v'=0）Hund case (b)",
+        description="N₂ 第二正系自旋求和分子带模型（推荐固定 Gaussian FWHM >= 0.25 nm）。",
+        category="molecular",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(334.0, 381.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="n2_triplet",
+        preset_id="n2_triplet",
+        label="N₂ SPS（v'=0）精确 3×3 三重态参考谱",
+        description="精确 3×3 ³Π 中间耦合哈密顿量与 Wigner 3-j 精细结构参考谱。",
+        category="molecular",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(334.0, 381.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="ar_i",
+        preset_id="ar_i",
+        label="Ar I 宽波段玻尔兹曼（光学薄）",
+        description="全真空 Ar I 有效玻尔兹曼基准，支持上态柱密度与中性气体截断模式。",
+        category="atomic_boltzmann",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(745.0, 815.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="ar_i_ar_ii",
+        preset_id="ar_i_ar_ii",
+        label="Ar I + Ar II 独立玻尔兹曼",
+        description="全真空 Ar I 与 Ar II 独立有效激发温度与显式离子含量比模型。",
+        category="atomic_boltzmann",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(405.0, 495.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="ar_discharge_dcms",
+        preset_id="ar_i_ar_ii",
+        label="DCMS 磁控溅射宽波段（物理展宽 + 4s 自吸收 + 连续谱）",
+        description=(
+            "直流磁控溅射典型条件（p≈0.55 Pa，n_e=5×10¹⁶ m⁻³），"
+            "启用物理展宽、4s 亚稳态自吸收与电子–离子连续谱。"
+        ),
+        category="discharge_broadband",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(210.0, 1090.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="ar_discharge_hipims",
+        preset_id="ar_i_ar_ii",
+        label="HiPIMS 峰值脉冲宽波段（强斯塔克展宽 + 强自吸收 + Ar II + 连续谱）",
+        description=(
+            "高功率脉冲峰值条件（T_g=700 K，n_e=1.5×10¹⁹ m⁻³，"
+            "n_4s=1.5×10¹⁷ m⁻³，10% Ar⁺ 密度比）。"
+        ),
+        category="discharge_broadband",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(210.0, 1090.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="m2_cr",
+        preset_id="m2_cr",
+        label="Ar I 15 态 Maxwellian 稳态 CR",
+        description="15 态 139 过程光学薄稳态碰撞辐射平衡模型（29 条 4p→4s 模型线）。",
+        category="kinetics_cr",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(745.0, 815.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="m2_eedf",
+        preset_id="m2_eedf",
+        label="Ar I 15 态非 Maxwellian EEDF 稳态 CR（未审核）",
+        description="基于外部表格 EEDF 与 Klein–Rosseland 逆向速率的稳态 CR 模型（unreviewed）。",
+        category="kinetics_cr",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(745.0, 815.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="ar_n2",
+        preset_id="ar_n2",
+        label="Ar I（2 条紫外示例线）+ N₂ SPS 独立叠加",
+        description="光学薄独立布居线性叠加与 357.66 nm 混线审计（非耦合动力学）。",
+        category="molecular",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(334.0, 381.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="transient_ar_i",
+        preset_id="transient_ar_i",
+        label="Ar I 15 态瞬态 CR（HiPIMS 刚性 ODE）",
+        description="1–5 eV 查表 Maxwellian 刚性瞬态 CR 求解，配合门控 ICCD 或 PMT+MCS。",
+        category="transient",
+        default_instrument_id="iccd-gated-v08",
+        default_instrument_window_nm=(748.0, 754.0),
+    ),
+)
+
+PRESET_TEMPLATE_BY_ID: dict[PresetTemplateId, ScientificPresetTemplateDescriptor] = {
+    item.template_id: item for item in PRESET_TEMPLATE_DESCRIPTORS
+}
+
+
+def build_preset_scientific_spec(template_id: PresetTemplateId) -> ScientificModelSpec:
+    """Authoritative preset template factory producing a valid initial ScientificModelSpec.
+
+    Presets are strictly starting configuration templates, NOT separate physics models.
+    """
+    if template_id == "ar_i":
+        return ScientificModelSpec(
+            preset_id="ar_i",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=BoltzmannUpperColumnPopulationSpec(
+                excitation_temperature_eV=1.0,
+                total_upper_column_density_m2=1.0e15,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="doppler_gas_temperature",
+                gas_temperature_K=600.0,
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=740.0,
+                source_max_nm=820.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "ar_i_ar_ii":
+        return ScientificModelSpec(
+            preset_id="ar_i_ar_ii",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(
+                species=("Ar I", "Ar II"), coupling_regime="independent_superposition"
+            ),
+            population_model=BoltzmannUpperColumnPopulationSpec(
+                excitation_temperature_eV=1.0,
+                total_upper_column_density_m2=1.0e15,
+                ar_ii_to_ar_i_upper_column_ratio=0.05,
+                ar_ii_excitation_temperature_eV=1.8,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="doppler_gas_temperature",
+                gas_temperature_K=600.0,
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=400.0,
+                source_max_nm=500.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "ar_discharge_dcms":
+        return ScientificModelSpec(
+            preset_id="ar_i_ar_ii",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(
+                species=("Ar I", "Ar II"), coupling_regime="independent_superposition"
+            ),
+            population_model=BoltzmannNeutralGasPopulationSpec(
+                excitation_temperature_eV=0.85,
+                neutral_argon_density_m3=1.0e20,
+                line_of_sight_m=0.05,
+                ar_ii_to_ar_i_density_ratio=5.0e-4,
+                ar_ii_excitation_temperature_eV=1.4,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="physical_plasma",
+                gas_temperature_K=400.0,
+                electron_density_m3=5.0e16,
+                electron_temperature_eV=2.5,
+                include_continuum=True,
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(
+                mode="uniform_slab",
+                self_absorption_mode="explicit_4s_metastable_override",
+                metastable_4s_density_m3=5.0e16,
+            ),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.AIR,
+                source_min_nm=200.0,
+                source_max_nm=1100.0,
+                source_sampling_fwhm_nm=0.2,
+            ),
+        )
+    if template_id == "ar_discharge_hipims":
+        return ScientificModelSpec(
+            preset_id="ar_i_ar_ii",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(
+                species=("Ar I", "Ar II"), coupling_regime="independent_superposition"
+            ),
+            population_model=BoltzmannNeutralGasPopulationSpec(
+                excitation_temperature_eV=1.35,
+                neutral_argon_density_m3=5.0e19,
+                line_of_sight_m=0.05,
+                ar_ii_to_ar_i_density_ratio=0.10,
+                ar_ii_excitation_temperature_eV=2.2,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="physical_plasma",
+                gas_temperature_K=700.0,
+                electron_density_m3=1.5e19,
+                electron_temperature_eV=3.5,
+                include_continuum=True,
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(
+                mode="uniform_slab",
+                self_absorption_mode="explicit_4s_metastable_override",
+                metastable_4s_density_m3=1.5e17,
+            ),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.AIR,
+                source_min_nm=200.0,
+                source_max_nm=1100.0,
+                source_sampling_fwhm_nm=0.2,
+            ),
+        )
+    if template_id in ("n2_sps", "n2_triplet"):
+        return ScientificModelSpec(
+            preset_id=template_id,
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(species=("N2",)),
+            population_model=MolecularRotationalBoltzmannSpec(
+                rotational_temperature_K=650.0,
+                upper_v0_column_density_m2=2.0e14,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=0.012e-9,
+                molecular_coupling=(
+                    "exact_3pi_triplet_reference"
+                    if template_id == "n2_triplet"
+                    else "hund_case_b_spin_summed"
+                ),
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=332.0,
+                source_max_nm=383.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "m2_cr":
+        return ScientificModelSpec(
+            preset_id="m2_cr",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=ReducedCRSteadyPopulationSpec(
+                eedf_model="maxwellian",
+                line_of_sight_m=0.10,
+                electron_density_m3=1.0e16,
+                neutral_argon_density_m3=1.0e21,
+                electron_temperature_eV=2.5,
+                beta_1s4=0.01,
+                beta_1s2=0.1,
+                onset_policy="zero_onset",
+                review_status="simulation_assumption_only",
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=20.0e-12,
+                lorentz_hwhm_m=0.0,
+                photon_energy_convention="hc_over_tabulated_wavelength",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=740.0,
+                source_max_nm=820.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "m2_eedf":
+        energies = tuple(round(0.25 * i, 4) for i in range(121))
+        te_ref = 2.5
+        raw_weights = tuple(
+            math.sqrt(e) * math.exp(-e / te_ref) for e in energies
+        )
+        # Trapezoidal normalization so the tabulated EEDF integrates to 1.0 eV^-1.
+        area = sum(
+            0.5 * (raw_weights[i] + raw_weights[i + 1]) * (energies[i + 1] - energies[i])
+            for i in range(len(energies) - 1)
+        )
+        f_vals = tuple(w / area for w in raw_weights)
+        return ScientificModelSpec(
+            preset_id="m2_eedf",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=ReducedCRSteadyPopulationSpec(
+                eedf_model="tabulated_eedf",
+                line_of_sight_m=0.10,
+                electron_density_m3=1.0e16,
+                neutral_argon_density_m3=1.0e21,
+                beta_1s4=0.01,
+                beta_1s2=0.1,
+                energy_gap_convention="atomic_gap",
+                eedf_distribution=TabulatedEEDFSpec(
+                    energy_eV=energies,
+                    probability_per_eV=f_vals,
+                    omitted_probability=0.0,
+                    description="Reference 2.5 eV Maxwellian tabulated EEDF (unreviewed)",
+                ),
+                review_status="unreviewed",
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=20.0e-12,
+                lorentz_hwhm_m=0.0,
+                photon_energy_convention="hc_over_tabulated_wavelength",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=740.0,
+                source_max_nm=820.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "ar_n2":
+        return ScientificModelSpec(
+            preset_id="ar_n2",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(
+                species=("Ar I", "N2"), coupling_regime="independent_superposition"
+            ),
+            population_model=PrescribedArN2SuperpositionSpec(
+                line_of_sight_m=0.10,
+                ar_blend_upper_density_m3=1.0e14,
+                ar_isolated_upper_density_m3=1.2e14,
+                ar_gaussian_sigma_m=0.012e-9,
+                n2_rotational_temperature_K=650.0,
+                n2_upper_v0_column_density_m2=1.5e14,
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=0.012e-9,
+                molecular_coupling="hund_case_b_spin_summed",
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=332.0,
+                source_max_nm=383.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    if template_id == "transient_ar_i":
+        return ScientificModelSpec(
+            preset_id="transient_ar_i",
+            temporal_regime="transient",
+            species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+            population_model=ReducedCRTransientPopulationSpec(
+                time_s=DEFAULT_TRANSIENT_DRIVE_TIME_S,
+                electron_temperature_eV=DEFAULT_TRANSIENT_DRIVE_TE_EV,
+                electron_density_m3=DEFAULT_TRANSIENT_DRIVE_NE_M3,
+                neutral_argon_density_m3=1.0e21,
+                line_of_sight_m=0.05,
+                method="Radau",
+            ),
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=20.0e-12,
+                lorentz_hwhm_m=0.0,
+                photon_energy_convention="hc_over_tabulated_wavelength",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=744.0,
+                source_max_nm=756.0,
+                source_sampling_fwhm_nm=0.05,
+            ),
+        )
+    raise ValueError(f"unknown preset template_id: {template_id!r}")

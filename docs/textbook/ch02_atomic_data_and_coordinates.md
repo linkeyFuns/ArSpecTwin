@@ -34,7 +34,7 @@ $$
 - **下原子实态**： $3p^5\,^2P^\circ_{3/2}$ （总角动量 $j_c = 3/2$ ，简并度 $g = 4$ ，相对能量 $0\,\mathrm{eV}$ ）；
 - **上原子实态**： $3p^5\,^2P^\circ_{1/2}$ （总角动量 $j_c = 1/2$ ，简并度 $g = 2$ ，相对能量 $0.177493\,\mathrm{eV}$ ）。
 
-> **物理关联**：这两个原子实态恰恰就是**一价氩离子（ $\mathrm{Ar\ II}$ ）的基态双重态**！在 ArSpecTwin 层次 2 的 Ar II 截断配分函数模块中（见 `docs/PHYSICS_MODELS.md` 与 `backend/broadband_ar_i.py`），基态双重态正是显式取 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0\,\mathrm{eV})$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ 。这 $0.1775\,\mathrm{eV}$ 的自旋–轨道劈裂贯穿了整个中性氩的 $3p^5 4s$ 与 $3p^5 4p$ 激发能级流形，将它们天然分裂为隶属于 $j_c = 3/2$ 与 $j_c = 1/2$ 两个电离限的子族。
+> **物理关联**：这两个原子实态恰恰就是**一价氩离子（ $\mathrm{Ar\ II}$ ）的基态双重态**！在 ArSpecTwin 层次 2 的 Ar II 截断配分函数模块中（见 `docs/PHYSICS_MODELS.md` 与 `src/arspectwin/simulate/broadband_forward.py`），基态双重态正是显式取 $3p^5\,^2P^\circ_{3/2}\,(g=4, E=0\,\mathrm{eV})$ 与 $3p^5\,^2P^\circ_{1/2}\,(g=2, E=0.177493\,\mathrm{eV})$ 。这 $0.1775\,\mathrm{eV}$ 的自旋–轨道劈裂贯穿了整个中性氩的 $3p^5 4s$ 与 $3p^5 4p$ 激发能级流形，将它们天然分裂为隶属于 $j_c = 3/2$ 与 $j_c = 1/2$ 两个电离限的子族。
 
 ### 2.1.2 从 $LS$ 耦合到 Racah（ $jK$ ）耦合与 Paschen 记号
 

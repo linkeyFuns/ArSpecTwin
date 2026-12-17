@@ -1,8 +1,9 @@
-import type { ApiOperation, ApiRequest, ApiResponse } from '../types/api.generated'
+import type { ApiOperation, ApiRequest, ApiResponse } from './generated/api.generated.ts'
 
-interface RequestOptions {
+export interface RequestOptions {
   params?: Record<string, string>
   signal?: AbortSignal
+  fetchImpl?: typeof fetch
 }
 
 type OperationOptions<K extends ApiOperation> = RequestOptions & {
@@ -45,7 +46,8 @@ export async function requestJson<K extends ApiOperation>(
     if (value === undefined) throw new Error(`缺少路径参数 ${key}`)
     return encodeURIComponent(value)
   })
-  const response = await fetch(path, {
+  const fetcher = options.fetchImpl ?? fetch
+  const response = await fetcher(path, {
     method,
     signal: options.signal,
     ...(options.body === undefined ? {} : {

@@ -102,7 +102,7 @@ $$
 $$
 
 - **公式来源**：经典数值微分误差最优平衡理论（如 Press et al., *Numerical Recipes*; Nocedal & Wright, §8.1）；
-- **源码锚点与关键防御**：这一推导直接解释了为何 `finite_difference_jacobian` 的默认相对步长设定为 `relative_steps = 1e-5`（对于含离散网格插值或较粗容差迭代的正演，如 `backend/m1_recovery_sim.py` 第 359 行，则审慎放宽至 `1e-4` 以抵御前向数值毛刺）。更值得细读的是源码第 59 行的步长公式：
+- **源码锚点与关键防御**：这一推导直接解释了为何 `finite_difference_jacobian` 的默认相对步长设定为 `relative_steps = 1e-5`（对于含离散网格插值或较粗容差迭代的正演，如 `backend/diagnostics_engine.py` 第 359 行，则审慎放宽至 `1e-4` 以抵御前向数值毛刺）。更值得细读的是源码第 59 行的步长公式：
 
 ```python
 step = relative[index] * max(abs(point[index]), 1.0)
@@ -134,7 +134,7 @@ $$
 \tilde{J}_{pi} = \frac{1}{\sigma_p} \frac{\partial \mu_p}{\partial \theta_i}
 $$
 
-它等价于在 `standardized_sensitivity` 中令 `parameter_scales = np.ones(m)`、`observation_scales = sigma_counts`（见 `backend/m1_recovery_sim.py` 第 360 行 `weighted_jacobian = jacobian / sigma_counts[fit_mask, np.newaxis]`）。请注意：当参数本身已经是对数编码 $\eta_i = \ln \theta_i$ 时， $\tilde{J}$ 的前几列天然自带 $\theta_i$ 因子（ $\frac{1}{\sigma_p}\frac{\partial \mu_p}{\partial \ln \theta_i} = \frac{\theta_i}{\sigma_p}\frac{\partial \mu_p}{\partial \theta_i}$ ），已经自动完成了相对尺度无量纲化。
+它等价于在 `standardized_sensitivity` 中令 `parameter_scales = np.ones(m)`、`observation_scales = sigma_counts`（见 `backend/diagnostics_engine.py` 第 360 行 `weighted_jacobian = jacobian / sigma_counts[fit_mask, np.newaxis]`）。请注意：当参数本身已经是对数编码 $\eta_i = \ln \theta_i$ 时， $\tilde{J}$ 的前几列天然自带 $\theta_i$ 因子（ $\frac{1}{\sigma_p}\frac{\partial \mu_p}{\partial \ln \theta_i} = \frac{\theta_i}{\sigma_p}\frac{\partial \mu_p}{\partial \theta_i}$ ），已经自动完成了相对尺度无量纲化。
 
 ---
 
@@ -241,7 +241,7 @@ $$
 \sigma_i = \sqrt{C_{ii}} = \sqrt{\sum_{k=1}^{m} \frac{v_{ik}^2}{s_k^2}}
 $$
 
-   注意对数空间中的优美解释：当 $\theta_0 = \ln T_{\mathrm{exc}}$ 时，由一阶误差传递 $\sigma(\ln T_{\mathrm{exc}}) \approx \sigma(T_{\mathrm{exc}}) / T_{\mathrm{exc}}$ ，因此 `sigma_ln_T_exc` 直接给出激发温度的**渐近相对标准差下界**！例如在 `backend/m1_recovery_sim.py` 第 429–455 行中，工作台设置了一项模拟设计辅助提示规则（满秩、`sigma_ln_T_exc <= 0.1` 即局部相对下界不超过 $10\%$ 、内点解且拟合成功），并明确注明：*“advisory only for simulation design, not an experimental gate”*（仅作模拟实验设计参考，绝非真实实验验收门禁）。
+   注意对数空间中的优美解释：当 $\theta_0 = \ln T_{\mathrm{exc}}$ 时，由一阶误差传递 $\sigma(\ln T_{\mathrm{exc}}) \approx \sigma(T_{\mathrm{exc}}) / T_{\mathrm{exc}}$ ，因此 `sigma_ln_T_exc` 直接给出激发温度的**渐近相对标准差下界**！例如在 `backend/diagnostics_engine.py` 第 429–455 行中，工作台设置了一项模拟设计辅助提示规则（满秩、`sigma_ln_T_exc <= 0.1` 即局部相对下界不超过 $10\%$ 、内点解且拟合成功），并明确注明：*“advisory only for simulation design, not an experimental gate”*（仅作模拟实验设计参考，绝非真实实验验收门禁）。
 2. **参数相关矩阵（Parameter Correlation Matrix）**：
 
 $$

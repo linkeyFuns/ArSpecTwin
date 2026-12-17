@@ -9,7 +9,7 @@
 学完本章后，读者应当能够：
 
 1. 量化低温氩等离子体宽波段发射光谱合成中存在的 $10^6$ 量级多尺度冲突（900 nm 宽波段跨度 vs. 亚皮米至皮米级热多普勒线芯），并严格论证均匀波长网格为何在精度、内存与计算耗时上陷入不可调和的困境；
-2. 完整解剖 ArSpecTwin 自适应非均匀源网格构造算法（`backend/broadband_ar_i.py::build_broadband_source_grid`），掌握背景分辨率基底、高斯线芯加密、洛伦兹远翼分层加密与近重合节点去重的数学依据；
+2. 完整解剖 ArSpecTwin 自适应非均匀源网格构造算法（`src/arspectwin/simulate/broadband_forward.py::build_broadband_source_grid`），掌握背景分辨率基底、高斯线芯加密、洛伦兹远翼分层加密与近重合节点去重的数学依据；
 3. 证明在非均匀网格上对像素内采样点直接求算术平均会系统性破坏能量守恒，并推导基于二分查找与局部线性边界插值的高效像素分箱积分算法（`src/arspectwin/spectra/lines.py::integrate_pixels`），将其时间复杂度由 $O(N_{\mathrm{grid}} N_{\mathrm{pix}})$ 降至 $O(N_{\mathrm{grid}} + N_{\mathrm{pix}}\log N_{\mathrm{grid}})$ ；
 4. 理解显式光谱网格契约（`src/arspectwin/spectra/contract_v2.py::SpectralGridDeclaration`）的设计哲学，从数值求积截断误差出发解释“为何非线性坐标变换下的守恒硬门禁必须检查解析往返数组误差而非离散梯形积分差”，并掌握绑定源码与配置 SHA-256 的合成金样本防篡改机制；
 5. 掌握 IEEE-754 双精度浮点数中次正规数（subnormal numbers）的渐进下溢机制，建立严谨的科学计算容差哲学——明确区分次正规尾部的物理合理豁免与掩盖算法缺陷的非法容差放宽。
@@ -40,7 +40,7 @@ $$
   - 紫外端 $\lambda_0 = 200\,\mathrm{nm}$ ： $\sigma_{\mathrm{D}} \approx 1.67\times 10^{-4}\,\mathrm{nm} = 0.167\,\mathrm{pm}$ ；
   - 红光诊断窗 $\lambda_0 = 750\,\mathrm{nm}$ ： $\sigma_{\mathrm{D}} \approx 6.25\times 10^{-4}\,\mathrm{nm} = 0.625\,\mathrm{pm}$ ；
   - 近红外端 $\lambda_0 = 1100\,\mathrm{nm}$ ： $\sigma_{\mathrm{D}} \approx 9.17\times 10^{-4}\,\mathrm{nm} = 0.917\,\mathrm{pm}$ 。
-- 在 HiPIMS 峰值工况 $T_{\mathrm{g}} = 700\,\mathrm{K}$ 下（对应仓库真实预设 `hipims_peak`，见 `backend/broadband_ar_i.py`），628 条 Ar I / Ar II 谱线的实测多普勒标准差范围为 $\sigma_{\mathrm{D}} = 0.295\text{–}1.394\,\mathrm{pm}$ （即 $2.95\times 10^{-4}\text{–}1.394\times 10^{-3}\,\mathrm{nm}$ ）。
+- 在 HiPIMS 峰值工况 $T_{\mathrm{g}} = 700\,\mathrm{K}$ 下（对应仓库真实预设 `hipims_peak`，见 `src/arspectwin/simulate/broadband_forward.py`），628 条 Ar I / Ar II 谱线的实测多普勒标准差范围为 $\sigma_{\mathrm{D}} = 0.295\text{–}1.394\,\mathrm{pm}$ （即 $2.95\times 10^{-4}\text{–}1.394\times 10^{-3}\,\mathrm{nm}$ ）。
 
 将微观线芯尺度 $\sigma_{\mathrm{D}} \sim 10^{-3}\,\mathrm{nm}$ （紫外端甚至低至 $2\times 10^{-4}\,\mathrm{nm}$ ）与宽波段光谱仪总跨度 $\Delta\Lambda = 1100 - 200 = 900\,\mathrm{nm}$ 相比，两者的尺度比高达：
 
@@ -79,7 +79,7 @@ $$
 
 既然谱线的剧烈梯度只集中在每条跃迁中心 $\lambda_k$ 附近的窄核心与缓衰减线翼，而宽波段其余区域只需解析平滑连续谱与仪器线型函数（ILSF），最自然的科学计算思想便是**按物理特征尺度局部加密、全局归并**：在谱线中心附近用皮米甚至亚皮米级细步长“贴身雕刻”线芯，在洛伦兹远翼按几何级数拉大步长平滑过渡，在空白与连续谱背景区则仅维持满足仪器分辨率所需的粗基底。
 
-ArSpecTwin 在宽波段全光谱模拟服务 `backend/broadband_ar_i.py::build_broadband_source_grid` 中用不到 50 行高度凝练的 NumPy 代码实现了这一构造策略。下面我们逐行解剖其数学设计与工程细节。
+ArSpecTwin 在宽波段全光谱模拟服务 `src/arspectwin/simulate/broadband_forward.py::build_broadband_source_grid` 中用不到 50 行高度凝练的 NumPy 代码实现了这一构造策略。下面我们逐行解剖其数学设计与工程细节。
 
 ### 8.2.1 源码四层构造逻辑拆解
 
@@ -172,7 +172,7 @@ else:
 
 - **自适应源网格实测点数**：**56,794** 点（约 5.7 万点），其中基底约 18,001 点，628 条线的局部多普勒与洛伦兹加密净增约 38,793 点；
 - **相比均匀网格的压缩比**：相对于满足 $200\,\mathrm{nm}$ 紫外多普勒线芯所需的 $1.5\times 10^7$ 均匀网格点，节点数压缩了 **约 260 倍**；相对于 $10^{-3}\,\mathrm{nm}$ 标称线芯对应的 $4.5\times 10^6$ 点也压缩了 **约 80 倍**，使包含 628 线 Voigt 发射、逐线自吸收与变宽 ILSF 卷积的完整正演在普通 CPU 上实现**秒级响应**；
-- **实时能量守恒自检**：`backend/broadband_ar_i.py` 在构造完光学薄线谱 `thin_density` 后，立即计算自适应网格上的数值积分与解析总辐亮度之差：
+- **实时能量守恒自检**：`src/arspectwin/simulate/broadband_forward.py` 在构造完光学薄线谱 `thin_density` 后，立即计算自适应网格上的数值积分与解析总辐亮度之差：
 
 $$
 \epsilon_{\mathrm{quad}} = \frac{\left|\int_{\lambda_{\min}}^{\lambda_{\max}} I_{\lambda,\mathrm{thin}}(\lambda)\,\mathrm{d}\lambda - \sum_{k=1}^{M} R_k\right|}{\sum_{k=1}^{M} R_k}
@@ -183,7 +183,7 @@ $$
 ![图 8.1 宽波段自适应非均匀源网格与均匀网格的采样密度及面积积分误差对比](./figures/png/tb08_adaptive_vs_uniform_grid.png)
 
 > **工程设计延伸：计算网格守能量 vs. 预览曲线保峰高**  
-> 5.7 万点的非均匀本征源谱若直接传给浏览器前端绘图，不仅序列化体积庞大，而且普通屏幕宽度仅 1000–2000 像素，直接降采样极易“丢峰”。为此 `backend/broadband_ar_i.py::build_uniform_peak_envelope` 采用 **2048 桶逐桶最大值包络（`np.maximum.at`）** 生成本征谱可视化预览。请务必区分二者的职责边界：**一切积分、辐射传输与仪器卷积计算只在完整 56,794 点自适应非均匀网格上进行以严格守恒能量；2048 点包络仅用于前端视觉预览，绝不参与任何物理量或积分计算**（符合 `AGENTS.md` §12 严禁前端二次聚合的原则）。
+> 5.7 万点的非均匀本征源谱若直接传给浏览器前端绘图，不仅序列化体积庞大，而且普通屏幕宽度仅 1000–2000 像素，直接降采样极易“丢峰”。为此 `src/arspectwin/simulate/broadband_forward.py::build_uniform_peak_envelope` 采用 **2048 桶逐桶最大值包络（`np.maximum.at`）** 生成本征谱可视化预览。请务必区分二者的职责边界：**一切积分、辐射传输与仪器卷积计算只在完整 56,794 点自适应非均匀网格上进行以严格守恒能量；2048 点包络仅用于前端视觉预览，绝不参与任何物理量或积分计算**（符合 `AGENTS.md` §12 严禁前端二次聚合的原则）。
 
 ---
 
@@ -432,7 +432,7 @@ SUBNORMAL_NEGATIVE_LIMIT_COUNTS = float(1024 * np.finfo(float).tiny)
 
 ### 实验内容与观察重点
 
-1. **多尺度采样对比**：在 $200\text{–}1100\,\mathrm{nm}$ 宽波段上构造一组含窄热多普勒线芯（ $\sigma_{\mathrm{D}} \sim 0.3\text{–}1.3\,\mathrm{pm}$ ）与显著斯塔克洛伦兹翼的合成多线光谱，分别在均匀网格（不同步长）与 `backend/broadband_ar_i.py::build_broadband_source_grid` 生成的自适应非均匀网格上求值，对比网格点数、运行时间以及数值梯形积分相对解析总辐亮度的误差 $\epsilon_{\mathrm{quad}}$ ；
+1. **多尺度采样对比**：在 $200\text{–}1100\,\mathrm{nm}$ 宽波段上构造一组含窄热多普勒线芯（ $\sigma_{\mathrm{D}} \sim 0.3\text{–}1.3\,\mathrm{pm}$ ）与显著斯塔克洛伦兹翼的合成多线光谱，分别在均匀网格（不同步长）与 `src/arspectwin/simulate/broadband_forward.py::build_broadband_source_grid` 生成的自适应非均匀网格上求值，对比网格点数、运行时间以及数值梯形积分相对解析总辐亮度的误差 $\epsilon_{\mathrm{quad}}$ ；
 2. **像素分箱守恒性验证**：调用 `src/arspectwin/spectra/lines.py::integrate_pixels` 将自适应非均匀网格上的谱密度分箱至阵列像素，对比“像素内离散点直接平均”与“精确局部线性边界插值积分”的巨大差异，验证精确算法的总和守恒误差达到机器精度；
 3. **`spectrum_v2` 双轨守恒实验**：对测试谱执行 `AIR -> VACUUM` 与 `per_nanometre` / `per_hertz` 转换，直接观察解析往返误差（ $\sim 10^{-16}$ ）与非线性离散梯形积分差（ $10^{-13}\text{–}10^{-8}$ ）之间的数量级分离，并加密网格验证后者的 $O(h^2)$ 收敛律。
 

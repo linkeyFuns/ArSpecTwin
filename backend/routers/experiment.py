@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
+from backend.errors import SimulatorInvalidRequestError, SimulatorUnavailableError
 from backend.experiment_interface import (
     ExperimentIntakeInspectRequest,
     ExperimentIntakeInspectResponse,
     ExperimentInterfaceStatusResponse,
     service,
 )
-from backend.m1_simulator import SimulatorInvalidRequestError, SimulatorUnavailableError
 
 router = APIRouter(prefix="/api/experiment", tags=["experiment"])
 

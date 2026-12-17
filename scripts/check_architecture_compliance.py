@@ -1,16 +1,27 @@
-"""Emit and enforce the V0.9 architecture consistency report."""
+"""V0.9.1 automated 15-check architecture compliance guard and report generator.
+
+Enforces Section 9 of the V0.9.1 architecture consolidation specification using
+AST inspection, FastAPI APIRoute introspection, call-graph / dependency checks,
+OpenAPI/TypeScript byte comparison, and frontend boundary scans.
+
+Emits:
+  - docs/reports/v091-architecture-compliance.json
+  - docs/reports/v091-architecture-compliance.md
+  - docs/reports/architecture-compliance.json (CI compatibility mirror)
+  - docs/reports/architecture-compliance.md   (CI compatibility mirror)
+"""
 
 from __future__ import annotations
 
 import argparse
 import ast
 import hashlib
-import importlib.util
 import inspect
 import json
 import re
 import subprocess
 import sys
+import tomllib
 from collections.abc import Callable, Iterable, Iterator
 from functools import partial
 from pathlib import Path
@@ -19,42 +30,134 @@ from typing import Any
 
 from fastapi.routing import APIRoute, APIRouter
 from starlette.routing import BaseRoute
-from typer.main import get_command
 
-from arspectwin.cli import app as cli
 from arspectwin.simulate.authoritative_entries import AUTHORITATIVE_TASK_ENTRIES
 from arspectwin.simulate.capability_registry import CAPABILITY_REGISTRY
+from arspectwin.simulate.dispatcher import ALL_OPERATOR_KEYS
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_DICTIONARY,
+    PRESET_TEMPLATE_DESCRIPTORS,
     SCIENTIFIC_PRESETS,
     ScientificModelSpec,
+    build_preset_scientific_spec,
 )
+from arspectwin.simulate.task_registry import SCIENTIFIC_TASK_REGISTRY
 from backend.main import app
-from backend.virtual_lab import SWEEP_AXIS_BY_MODEL, VirtualCapabilitiesResponse
+from backend.virtual_lab import (
+    SWEEP_AXIS_BY_MODEL,
+    VirtualCapabilitiesResponse,
+    virtual_lab_service,
+)
 from backend.workbench_cli import CLI_COMMANDS
 from backend.workbench_operations import WORKBENCH_OPERATIONS
-from scripts.audit_v09_inventory import cli_leaves, python_inventory, rest_inventory
+from scripts.audit_v09_inventory import python_inventory, rest_inventory
 from scripts.generate_openapi_types import OUTPUT, generate
 
 ROOT = Path(__file__).resolve().parents[1]
-FRONTEND = ROOT / "frontend/src"
-REGISTRY = ROOT / "docs/v09_compatibility_registry.json"
+FRONTEND = ROOT / "frontend" / "src"
+REGISTRY = ROOT / "docs" / "v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
+EXPECTED_VERSION = "0.2.0"
 WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
-REQUIRED_BINDINGS = {
-    "eedf-populations": ("population_kinetics", "/api/m2/simulator/eedf-cr"),
+
+REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
+    "synthesize-spec": ("physical_spectrum", "/api/scene-lab/virtual/spec/synthesize"),
     "synthesize": ("physical_spectrum", "/api/scene-lab/virtual/synthesize"),
+    "observe-spec": ("virtual_observation", "/api/scene-lab/virtual/spec/observe"),
     "observe": ("virtual_observation", "/api/scene-lab/virtual/observe"),
     "identify-lines": ("line_id_and_fit", "/api/diagnostics/identify-lines"),
-    "fit-line": ("line_id_and_fit", "/api/fit/line"),
+    "fit-line": ("line_id_and_fit", "/api/diagnostics/fit-line"),
     "synthetic-study": ("parameter_inversion", "/api/diagnostics/synthetic-study"),
+    "molecular-study": ("parameter_inversion", "/api/diagnostics/molecular-study"),
     "sweep": ("batch_virtual_experiments", "/api/scene-lab/virtual/sweep"),
     "replay": ("artifact_persistence_and_replay", "/api/scene-lab/virtual/runs/{run_id}/replay"),
     "sweep-replay": (
-        "artifact_persistence_and_replay", "/api/scene-lab/virtual/sweeps/{run_id}/replay",
+        "artifact_persistence_and_replay",
+        "/api/scene-lab/virtual/sweeps/{run_id}/replay",
     ),
 }
-REQUIRED_TASKS = frozenset(task for task, _ in REQUIRED_BINDINGS.values())
+REQUIRED_TASKS = frozenset(task for task, _ in REQUIRED_BINDINGS.values()) | {"population_kinetics"}
+
+RETIRED_API_PREFIXES = (
+    "/api/workbench-v07/",
+    "/api/broadband/",
+    "/api/m1/",
+    "/api/m2/",
+    "/api/portals",
+    "/api/fit/line",
+    "/api/spectrum/preview",
+    "/api/scene-lab/status",
+    "/api/scene-lab/run",
+    "/api/scene-lab/runs",
+    "/api/run/execute",
+    "/api/run/validate-artifact",
+    "/api/run/backup",
+    "/api/run/restore",
+)
+
+RETIRED_BACKEND_IMPORTS = frozenset(
+    {
+        "backend.broadband_ar_i",
+        "backend.m1_demo_hub",
+        "backend.m1_exposure",
+        "backend.m1_prediction",
+        "backend.m1_recovery",
+        "backend.m1_recovery_sim",
+        "backend.m1_research",
+        "backend.m1_simulator",
+        "backend.m2_mechanism",
+        "backend.m2_mixing",
+        "backend.m2_nodes",
+        "backend.m2_retrieval",
+        "backend.m2_saved",
+        "backend.m2_simulator",
+        "backend.portal_manager",
+        "backend.scene_lab",
+        "backend.transient_molecular_workbench",
+    }
+)
+
+REQUIRED_V091_TESTS = (
+    "tests/test_v091_scientific_model_spec.py",
+    "tests/test_v091_task_registry_and_dispatch.py",
+    "tests/test_v091_scientific_regressions.py",
+    "tests/test_v091_history_archives.py",
+    "tests/test_v091_run_management.py",
+    "frontend/tests/workbench.behavior.test.ts",
+)
+
+MANUAL_SCIENTIFIC_REVIEW_ITEMS = [
+    {
+        "id": "MSR-01",
+        "scope": "Ar I / Ar II Boltzmann 与 A1/A2/A3 宽波段展宽自吸收",
+        "reason": "静态守卫无法代替跨温度/压力/光程的物理极值与谱线能量守恒复核",
+        "evidence": (
+            "scripts.check_forward_replay (v03 5/5 精确复现) "
+            "+ test_v091_scientific_regressions"
+        ),
+    },
+    {
+        "id": "MSR-02",
+        "scope": "M2 CR (Maxwellian) vs 非 Maxwellian 查表 EEDF (Klein-Rosseland)",
+        "reason": "两种 EEDF 求解器数学内核不同；tabulated_eedf 仍保持 unreviewed 审查态",
+        "evidence": "arspectwin.kinetics.temperature_rate_bundle + test_v06_m2_eedf_scenes",
+    },
+    {
+        "id": "MSR-03",
+        "scope": "N₂ SPS Hund (b) 近似 vs 精确 3x3 ³Π 三重态参考谱与 T_rot 反演",
+        "reason": "需人工核验高分辨仪器 (< 0.25 nm) 下的三重态分裂与温度反演偏差界限",
+        "evidence": (
+            "arspectwin.infer.molecular_recovery "
+            "+ test_v08_r4_entries_and_dependency_guard"
+        ),
+    },
+    {
+        "id": "MSR-04",
+        "scope": "EXP-AR-v1.0.0 实验数据与 G2/标定审批门禁",
+        "reason": "保持只读隔离 (PAUSED / BLOCKED)，不得由自动化重构解除实验标定门禁",
+        "evidence": "backend.experiment_interface + /api/experiment/status",
+    },
+]
 
 
 def _git_blob(path: Path) -> str:
@@ -109,10 +212,55 @@ def _post_handlers(
             if "POST" in route.methods:
                 yield prefix + route.path, route.endpoint
             continue
-        # FastAPI versions with lazy inclusion retain the original router and its prefix.
         original = getattr(route, "original_router", None)
         if isinstance(original, APIRouter):
             yield from _post_handlers(original.routes, prefix + route.include_context.prefix)
+
+
+def _all_api_paths(routes: Iterable[BaseRoute], prefix: str = "") -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for route in routes:
+        if isinstance(route, APIRoute):
+            for method in sorted(route.methods or ()):
+                found.append((method, prefix + route.path))
+            continue
+        original = getattr(route, "original_router", None)
+        if isinstance(original, APIRouter):
+            found.extend(_all_api_paths(original.routes, prefix + route.include_context.prefix))
+    return found
+
+
+def _ast_class_locations(class_name: str) -> list[str]:
+    locations: list[str] = []
+    for root in (ROOT / "src", ROOT / "backend"):
+        for path in sorted(root.rglob("*.py")):
+            tree = ast.parse(path.read_bytes(), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ClassDef) and node.name == class_name:
+                    locations.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno}")
+    return locations
+
+
+def _ast_imported_modules(path: Path) -> set[str]:
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imported.add(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module)
+    return imported
+
+
+def _ast_imports_symbol(path: Path, symbol: str) -> bool:
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and any(
+            alias.name == symbol for alias in node.names
+        ):
+            return True
+    return False
 
 
 def audit(coverage_path: Path | None) -> dict[str, Any]:
@@ -121,72 +269,102 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     paths = schema["paths"]
     schemas = schema["components"]["schemas"]
     rest_operations = rest_inventory()["operations"]
-    navigation = (FRONTEND / "workspaces/navigation.ts").read_text(encoding="utf-8")
-    nav_ids = set(re.findall(r"\bid: '([^']+)'", navigation))
-    top_names = re.findall(r"id: '[^']+', label: '([^']+)', views:", navigation)
     checks: dict[str, dict[str, Any]] = {}
 
     def check(key: str, errors: list[str], **facts: object) -> None:
         checks[key] = {"status": "failed" if errors else "passed", "errors": errors, **facts}
 
-    scientific_fields = set(ScientificModelSpec.model_fields)
+    # 1. ScientificModelSpec uniqueness
+    spec_defs = _ast_class_locations("ScientificModelSpec")
+    c01_errors: list[str] = []
+    if len(spec_defs) != 1 or not spec_defs[0].startswith(
+        "src/arspectwin/simulate/scientific_spec.py:"
+    ):
+        c01_errors.append(
+            f"ScientificModelSpec 必须唯一定义于 scientific_spec.py，实测 {spec_defs}"
+        )
+    if set(ScientificModelSpec.model_fields) != set(schemas["ScientificModelSpec"]["properties"]):
+        c01_errors.append("ScientificModelSpec 与 OpenAPI Schema 属性不一致")
+    check("01_scientific_model_spec_uniqueness", c01_errors, definitions=spec_defs)
+
+    # 2. Physical quantity dictionary uniqueness
+    entries = {entry.field_name: entry for entry in PHYSICAL_QUANTITY_DICTIONARY}
+    c02_errors: list[str] = []
+    if len(entries) != len(PHYSICAL_QUANTITY_DICTIONARY):
+        c02_errors.append("物理量字典存在重复字段定义")
+    if any(not (entry.unit and entry.definition and entry.domain) for entry in entries.values()):
+        c02_errors.append("存在缺少单位、定义或适用域的物理量条目")
+    if not set(SWEEP_AXIS_BY_MODEL.values()) <= entries.keys():
+        c02_errors.append("存在未在物理量字典登记的扫描轴")
+    if VirtualCapabilitiesResponse().physical_quantities != PHYSICAL_QUANTITY_DICTIONARY:
+        c02_errors.append("能力接口与核心物理量字典不一致")
+    check("02_physical_quantity_uniqueness", c02_errors, quantity_count=len(entries))
+
+    # 3. Separation of Scientific Model vs Preset
+    c03_errors: list[str] = []
+    built_presets: list[str] = []
+    for desc in PRESET_TEMPLATE_DESCRIPTORS:
+        try:
+            built = build_preset_scientific_spec(desc.template_id)
+            if not isinstance(built, ScientificModelSpec):
+                c03_errors.append(f"预设 {desc.template_id} 未产出 ScientificModelSpec")
+            built_presets.append(desc.template_id)
+        except Exception as err:
+            c03_errors.append(f"预设 {desc.template_id} 构建失败: {err}")
+    if len(built_presets) < 8:
+        c03_errors.append("预设模板数量不足")
+    check("03_model_vs_preset_separation", c03_errors, template_count=len(built_presets))
+
+    # 4. Capability Registry completeness & dispatcher operator coverage
     preset_ids = {entry.preset_id for entry in SCIENTIFIC_PRESETS}
     capability_ids = {entry.preset_id for entry in CAPABILITY_REGISTRY}
-    capability_schema = schemas["VirtualCapabilitiesResponse"]
-    contract_id = _git_blob(ROOT / "src/arspectwin/spectra/contract_v2.py")
-    contract_errors = []
-    if contract_id != FROZEN_CONTRACT:
-        contract_errors.append("冻结 SpectrumV2 内容身份变更")
-    if scientific_fields != set(schemas["ScientificModelSpec"]["properties"]):
-        contract_errors.append("ScientificModelSpec 与已公开 Schema 的字段不同")
+    registered_ops = set(virtual_lab_service.dispatcher.registered_keys())
+    c04_errors: list[str] = []
     if preset_ids != capability_ids or len(CAPABILITY_REGISTRY) != len(capability_ids):
-        contract_errors.append("模型预设未逐项绑定唯一能力")
-    check("科学模型契约", contract_errors, frozen_spectrum_v2=contract_id, presets=len(preset_ids))
+        c04_errors.append("CAPABILITY_REGISTRY 未覆盖全部模型族或存在重复")
+    expected_ops = set(ALL_OPERATOR_KEYS)
+    if registered_ops != expected_ops:
+        c04_errors.append(
+            f"ScientificTaskDispatcher 算子未完整注册：{sorted(expected_ops - registered_ops)}"
+        )
+    check(
+        "04_capability_registry_completeness",
+        c04_errors,
+        presets=len(preset_ids),
+        operators=sorted(registered_ops),
+    )
 
-    entries = {entry.field_name: entry for entry in PHYSICAL_QUANTITY_DICTIONARY}
-    quantity_errors = []
-    if len(entries) != len(PHYSICAL_QUANTITY_DICTIONARY):
-        quantity_errors.append("物理量出现重复定义")
-    if any(not (entry.unit and entry.definition and entry.domain) for entry in entries.values()):
-        quantity_errors.append("物理量缺单位、定义或适用域")
-    if not set(SWEEP_AXIS_BY_MODEL.values()) <= entries.keys():
-        quantity_errors.append("批量扫描参数未登记物理量定义")
-    if "physical_quantities" not in capability_schema["properties"] or (
-        VirtualCapabilitiesResponse().physical_quantities != PHYSICAL_QUANTITY_DICTIONARY
-    ):
-        quantity_errors.append("能力接口未消费同一物理量字典")
-    check("物理量权威定义", quantity_errors, quantity_count=len(entries))
-
-    candidates = [
-        sorted(path.rsplit(":", 2)[0] + ":" + path.rsplit(":", 2)[-1] for path in group)
-        for group in python_inventory()["identical_function_body_candidates"]
-    ]
-    allowed = [set(group) for group in registry["registered_duplicate_groups"]]
-    unregistered = [
-        " / ".join(group) for group in candidates if not any(set(group) <= item for item in allowed)
-    ]
-    check("重复计算候选", unregistered, candidate_count=len(candidates))
-
-    task_errors = []
+    # 5. Authoritative task execution binding
+    c05_errors: list[str] = []
     task_ids: set[str] = set()
+    reg_task_ids = set(SCIENTIFIC_TASK_REGISTRY.task_ids())
     for task in AUTHORITATIVE_TASK_ENTRIES:
-        route = task.authoritative_rest_entry.split()[0]
         if task.task_id in task_ids or not task.operations or any(
             task.operation(op.__name__) is not op for op in task.operations
         ):
-            task_errors.append(f"{task.task_id} 缺少唯一可执行入口")
-        if route not in paths or task.authoritative_frontend_tab not in nav_ids:
-            task_errors.append(f"{task.task_id} 缺少现行 REST 或工作区入口")
+            c05_errors.append(f"{task.task_id} 缺少唯一可执行核心算子")
+        if task.authoritative_rest_entry:
+            route = task.authoritative_rest_entry.split()[0]
+            if route not in paths:
+                c05_errors.append(f"{task.task_id} 的权威 REST 路由 {route} 未注册")
+        elif task.task_id != "population_kinetics":
+            c05_errors.append(f"{task.task_id} 缺少权威 REST 路由绑定")
         task_ids.add(task.task_id)
-    if task_ids != REQUIRED_TASKS:
-        task_errors.append("科研算子登记与必需的七类任务不一致")
+    if task_ids != REQUIRED_TASKS or reg_task_ids != REQUIRED_TASKS:
+        c05_errors.append(
+            "SCIENTIFIC_TASK_REGISTRY / AUTHORITATIVE_TASK_ENTRIES 与必需任务集不一致"
+        )
+    check("05_authoritative_task_execution_binding", c05_errors, tasks=sorted(task_ids))
+
+    # 6. REST / CLI use-case unity
+    c06_errors: list[str] = []
     bindings = {
         entry.command: (entry.task_id, entry.rest_path) for entry in WORKBENCH_OPERATIONS
     }
     if bindings != REQUIRED_BINDINGS or len(bindings) != len(WORKBENCH_OPERATIONS):
-        task_errors.append("应用入口登记必须与九条科研任务、命令和 REST 路径逐项一致")
+        c06_errors.append("WORKBENCH_OPERATIONS 绑定与权威 REST/CLI 清单不一致")
     if set(CLI_COMMANDS) != REQUIRED_BINDINGS.keys():
-        task_errors.append("可分派命令与九条科研入口不一致")
+        c06_errors.append("workbench_cli.CLI_COMMANDS 与 WORKBENCH_OPERATIONS 不一致")
     handlers = dict(_post_handlers(app.routes))
     for operation in WORKBENCH_OPERATIONS:
         endpoint = handlers.get(operation.rest_path)
@@ -195,44 +373,19 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             or endpoint is None
             or not _calls_operation(endpoint, operation)
         ):
-            task_errors.append(f"REST {operation.rest_path} 未调用已登记应用用例")
+            c06_errors.append(
+                f"REST {operation.rest_path} 未通过已登记用例 {operation.command} 执行"
+            )
         command_handler = CLI_COMMANDS.get(operation.command)
         if (
             not isinstance(command_handler, partial)
             or not command_handler.args
             or command_handler.args[0] is not operation
         ):
-            task_errors.append(f"命令行 {operation.command} 未调用唯一已登记应用用例")
-    check("权威调用入口", task_errors, tasks=sorted(task_ids), commands=sorted(bindings))
+            c06_errors.append(f"CLI {operation.command} 未通过同一已登记用例执行")
+    check("06_rest_cli_use_case_unity", c06_errors, commands=sorted(bindings))
 
-    declarations_match = OUTPUT.is_file() and OUTPUT.read_bytes() == generate().encode()
-    check("OpenAPI 与 TypeScript", [] if declarations_match else [
-        "生成文件与当前后端 Schema 不同，请重新生成并提交",
-    ], operations=len(rest_operations))
-
-    shell = (FRONTEND / "App.tsx").read_text(encoding="utf-8")
-    expected_archives = registry["archive_views"]
-    current_components = [
-        *sorted((FRONTEND / "workspaces").rglob("*.ts*")),
-        *(FRONTEND / "components" / f"{name}.tsx" for name in (
-            "VirtualInstrumentLab", "DiagnosticsWorkbench", "TransientMolecularWorkbench",
-            "BroadbandArISimulator", "LineFit", "ExperimentInterface", "Portals",
-        )),
-        FRONTEND / "App.tsx",
-    ]
-    nav_errors = []
-    if top_names != WORKSPACES or set(expected_archives) & nav_ids:
-        nav_errors.append("一级导航与五个工作区定义不一致，或暴露了历史项目")
-    for path in current_components:
-        body = path.read_text(encoding="utf-8")
-        if re.search(r"\bfetch\s*\(", body):
-            nav_errors.append(f"未通过共享客户端：{path.relative_to(ROOT).as_posix()}")
-        if re.search(r"from ['\"][^'\"]*/types(?:/legacy/[^'\"]*|/index)?['\"]", body):
-            nav_errors.append(f"当前工作区引用历史类型：{path.relative_to(ROOT).as_posix()}")
-    if re.search(r"components/(?:M1|M2|SyntheticRun|SpectrumPreview|SceneLab)", shell):
-        nav_errors.append("主工作区直接挂载兼容页面")
-    check("前端历史入口边界", nav_errors, workspaces=top_names)
-
+    # 7 & 8. Python L0-L6 dependency direction + circular dependency ratchet
     dependency = subprocess.run(
         [sys.executable, "-m", "scripts.audit_package_imports", "--check"],
         check=False, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
@@ -240,63 +393,236 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     dependency_summary = next(
         (line for line in dependency.stdout.splitlines() if line.startswith("modules=")), "",
     )
-    dependency_errors = []
+    c07_errors: list[str] = []
     if dependency.returncode:
-        dependency_errors = dependency.stderr.strip().splitlines() or ["依赖守卫退出异常"]
-    check("依赖方向", dependency_errors, inventory=dependency_summary)
+        c07_errors.extend(dependency.stderr.strip().splitlines() or ["依赖方向守卫退出异常"])
+    for py_path in sorted((ROOT / "backend").rglob("*.py")):
+        bad_imports = _ast_imported_modules(py_path) & RETIRED_BACKEND_IMPORTS
+        if bad_imports:
+            c07_errors.append(
+                f"{py_path.relative_to(ROOT).as_posix()} 引用已退役模块: {sorted(bad_imports)}"
+            )
+    check("07_python_dependency_direction", c07_errors, inventory=dependency_summary)
+
     cycles = [line for line in dependency.stdout.splitlines() if "_cycles=" in line]
-    check("循环依赖", dependency_errors, historical_scc=cycles)
+    c08_errors = dependency.stderr.strip().splitlines() if dependency.returncode else []
+    check("08_circular_dependency_ratchet", c08_errors, historical_scc=cycles)
 
-    live_routes = {f"{item['method']} {item['path']}" for item in rest_operations}
-    live_cli = set(cli_leaves(get_command(cli)))
-    archives = (FRONTEND / "legacy/ResearchArchive.tsx").read_text(encoding="utf-8")
-    actual_archives = {
-        key: "B" if role == "archive" else "C"
-        for key, role in re.findall(r"id: '([^']+)', label: '[^']+', category: '([^']+)'", archives)
-    }
-    compat_errors = [
-        *sorted(set(registry["compatibility_operations"]) - live_routes),
-        *sorted(set(registry["preserved_cli_commands"]) - live_cli),
-    ]
-    if actual_archives != expected_archives:
-        compat_errors.append("历史归档与兼容工具清单不匹配")
-    for task in AUTHORITATIVE_TASK_ENTRIES:
-        for adapter in (*task.registered_reference_entries, *task.compat_adapters):
-            module, _, member = adapter.partition("::")
-            if importlib.util.find_spec(module) is None:
-                compat_errors.append(f"已登记的兼容模块缺失：{module}")
-            elif member and not hasattr(importlib.import_module(module), member):
-                compat_errors.append(f"已登记的兼容成员缺失：{adapter}")
-    check("兼容实现登记", compat_errors, archive_views=len(actual_archives),
-          rest_operations=len(registry["compatibility_operations"]),
-          cli_leaves=len(registry["preserved_cli_commands"]))
-
-    if coverage_path is None:
-        checks["任务测试覆盖"] = {"status": "not_run", "errors": []}
-    elif not coverage_path.is_file():
-        check("任务测试覆盖", [f"缺少本次测试的覆盖报告 {coverage_path.name}"])
+    # 9. Frontend legacy entry boundary (strictly 5 workspaces, zero legacy dir/labels)
+    c09_errors: list[str] = []
+    nav_file = FRONTEND / "app" / "navigation" / "workspaces.ts"
+    if not nav_file.is_file():
+        c09_errors.append("缺少统一导航定义 frontend/src/app/navigation/workspaces.ts")
+        top_names: list[str] = []
     else:
-        covered = _coverage_data(coverage_path)
-        measured = {
-            task.task_id: [
-                op.__name__ for op in task.operations if _source_body_covered(op, covered)
-            ]
-            for task in AUTHORITATIVE_TASK_ENTRIES
-        }
-        applications = {
-            entry.command: _source_body_covered(entry.operator, covered)
-            for entry in WORKBENCH_OPERATIONS
-        }
-        check(
-            "任务测试覆盖", [
-                *(task for task, executed in measured.items() if not executed),
-                *(command for command, executed in applications.items() if not executed),
-            ],
-            coverage_source=coverage_path.name, covered_operations=measured,
-            application_entry_coverage=applications,
-        )
+        nav_text = nav_file.read_text(encoding="utf-8")
+        top_names = re.findall(r"label:\s*'([^']+)'", nav_text)
+        if top_names != WORKSPACES:
+            c09_errors.append(f"一级导航必须严格为五大科研工作区 {WORKSPACES}，实测 {top_names}")
+    for forbidden in (
+        FRONTEND / "legacy",
+        FRONTEND / "App.tsx",
+        FRONTEND / "workspaces" / "navigation.ts",
+        FRONTEND / "types" / "legacy",
+    ):
+        if forbidden.exists():
+            c09_errors.append(f"历史前端路径仍存在：{forbidden.relative_to(ROOT).as_posix()}")
+    for ts_path in sorted(FRONTEND.rglob("*.ts*")):
+        rel = ts_path.relative_to(ROOT).as_posix()
+        body = ts_path.read_text(encoding="utf-8")
+        if rel != "frontend/src/api/client.ts" and re.search(r"\bfetch\s*\(", body):
+            c09_errors.append(f"存在绕过共享客户端的 fetch 调用：{rel}")
+        if re.search(r"/api/(?:workbench-v07|m1|m2|broadband|portals)/", body):
+            c09_errors.append(f"前端仍引用已退役 API 路径：{rel}")
+    check("09_frontend_legacy_entry_boundary", c09_errors, workspaces=top_names)
 
-    return {"baseline": registry["source_commit"], "checks": checks}
+    # 10. Frontend no duplicate scientific parameters or physics conversions
+    c10_errors: list[str] = []
+    forbidden_frontend_patterns = (
+        (r"/api/scene-lab/virtual/synthesize\b", "调用旧版平铺合成端点"),
+        (r"/api/scene-lab/virtual/observe\b", "调用旧版平铺观测端点"),
+        (
+            r"\b(?:const|let|var)\s+f_ion\s*=|\b[a-zA-Z_]\w*\s*/\s*\(\s*1(?:\.0)?\s*[+-]\s*[a-zA-Z_]\w*\s*\)",
+            "前端复制电离度换算公式",
+        ),
+        (r"\bsyntheticDrive\b", "前端硬编码物理瞬态驱动生成器"),
+    )
+    for ts_path in sorted(FRONTEND.rglob("*.ts*")):
+        rel = ts_path.relative_to(ROOT).as_posix()
+        if rel == "frontend/src/api/generated/api.generated.ts":
+            continue
+        body = ts_path.read_text(encoding="utf-8")
+        for pattern, desc in forbidden_frontend_patterns:
+            if re.search(pattern, body):
+                c10_errors.append(f"{rel}: {desc}")
+    if not (FRONTEND / "app" / "providers" / "WorkbenchProvider.tsx").is_file():
+        c10_errors.append("缺少统一前端状态提供者 WorkbenchProvider.tsx")
+    check("10_frontend_no_duplicate_science_or_conversions", c10_errors)
+
+    # 11. OpenAPI / TypeScript schema consistency
+    declarations_match = OUTPUT.is_file() and OUTPUT.read_bytes() == generate().encode()
+    check(
+        "11_openapi_typescript_consistency",
+        [] if declarations_match else ["api.generated.ts 与当前后端 OpenAPI Schema 不一致"],
+        operations=len(rest_operations),
+    )
+
+    # 12. Retired API enforcement (live FastAPI APIRoute introspection)
+    live_routes = _all_api_paths(app.routes)
+    c12_errors: list[str] = []
+    for method, route_path in live_routes:
+        if any(route_path.startswith(prefix) for prefix in RETIRED_API_PREFIXES):
+            c12_errors.append(f"已退役路由仍在运行：{method} {route_path}")
+    check(
+        "12_retired_api_enforcement",
+        c12_errors,
+        active_route_count=len(live_routes),
+    )
+
+    # 13. Duplicate scientific algorithm guard (AST + body fingerprint)
+    c13_errors: list[str] = []
+    for target_rel in (
+        "src/arspectwin/simulate/m2_forward.py",
+        "src/arspectwin/kinetics/transient_cr.py",
+    ):
+        if not _ast_imports_symbol(
+            ROOT / target_rel, "build_maxwellian_temperature_rate_selection"
+        ):
+            c13_errors.append(
+                f"{target_rel} 未消费统一的 build_maxwellian_temperature_rate_selection"
+            )
+    if not (ROOT / "src/arspectwin/infer/molecular_recovery.py").is_file():
+        c13_errors.append("N₂ T_rot 反演核心算子未落位 L5 (arspectwin.infer.molecular_recovery)")
+    candidates = [
+        sorted(path.rsplit(":", 2)[0] + ":" + path.rsplit(":", 2)[-1] for path in group)
+        for group in python_inventory()["identical_function_body_candidates"]
+    ]
+    allowed = [set(group) for group in registry["registered_duplicate_groups"]]
+    for group in candidates:
+        if not any(set(group) <= item for item in allowed):
+            c13_errors.append("未登记重复函数体：" + " / ".join(group))
+    check(
+        "13_duplicate_scientific_algorithm_guard",
+        c13_errors,
+        historical_registered_candidate_groups=len(candidates),
+    )
+
+    # 14. Run artifact contract consistency & frozen invariants
+    c14_errors: list[str] = []
+    contract_id = _git_blob(ROOT / "src/arspectwin/spectra/contract_v2.py")
+    if contract_id != FROZEN_CONTRACT:
+        c14_errors.append(f"冻结 SpectrumV2 契约发生变动：{contract_id}")
+    if "UnifiedRunManifest" not in schemas:
+        c14_errors.append("OpenAPI 缺少 UnifiedRunManifest 统一运行清单契约")
+    if "/api/run/manifests/{kind}/{run_id}" not in paths:
+        c14_errors.append("缺少统一运行清单查询端点 /api/run/manifests/{kind}/{run_id}")
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    if pyproject.get("project", {}).get("version") != EXPECTED_VERSION:
+        c14_errors.append("pyproject.toml 版本号偏离冻结值 0.2.0")
+    check(
+        "14_run_artifact_contract_consistency",
+        c14_errors,
+        frozen_spectrum_v2=contract_id,
+        version=pyproject.get("project", {}).get("version"),
+    )
+
+    # 15. Scientific regression suite & optional coverage gate + manual review ledger
+    c15_errors: list[str] = []
+    for test_rel in REQUIRED_V091_TESTS:
+        if not (ROOT / test_rel).is_file():
+            c15_errors.append(f"缺少 V0.9.1 必需验证测试：{test_rel}")
+    coverage_facts: dict[str, object] = {"coverage_mode": "static_presence_only"}
+    if coverage_path is not None:
+        if not coverage_path.is_file():
+            c15_errors.append(f"缺少测试覆盖率文件：{coverage_path.name}")
+        else:
+            covered = _coverage_data(coverage_path)
+            measured = {
+                task.task_id: [
+                    op.__name__ for op in task.operations if _source_body_covered(op, covered)
+                ]
+                for task in AUTHORITATIVE_TASK_ENTRIES
+            }
+            applications = {
+                entry.command: _source_body_covered(entry.operator, covered)
+                for entry in WORKBENCH_OPERATIONS
+            }
+            coverage_facts = {
+                "coverage_mode": "measured",
+                "coverage_source": coverage_path.name,
+                "covered_operations": measured,
+                "application_entry_coverage": applications,
+            }
+            for task_id, executed in measured.items():
+                if not executed:
+                    c15_errors.append(f"任务算子未在本次测试中被覆盖：{task_id}")
+            for cmd, executed in applications.items():
+                if not executed:
+                    c15_errors.append(f"应用用例未在本次测试中被覆盖：{cmd}")
+    check(
+        "15_scientific_regression_and_manual_review",
+        c15_errors,
+        required_test_files=list(REQUIRED_V091_TESTS),
+        manual_review_count=len(MANUAL_SCIENTIFIC_REVIEW_ITEMS),
+        **coverage_facts,
+    )
+
+    return {
+        "schema_version": "v091_architecture_compliance/1",
+        "baseline": "b2ea473",
+        "checks": checks,
+        "manual_scientific_review_items": MANUAL_SCIENTIFIC_REVIEW_ITEMS,
+    }
+
+
+def _render_markdown(report: dict[str, Any]) -> str:
+    lines = [
+        "# ArSpecTwin V0.9.1 自动化架构合规报告",
+        "",
+        f"基线提交：`{report['baseline']}`；守卫总数：{len(report['checks'])} 项。",
+        "",
+        "| 编号与检查项 | 状态 | 关键摘要 |",
+        "|---|---|---|",
+    ]
+    for name, result in report["checks"].items():
+        summary_parts = [
+            f"{k}={v}"
+            for k, v in result.items()
+            if k not in ("status", "errors", "covered_operations", "application_entry_coverage")
+            and not isinstance(v, (list, dict))
+        ]
+        summary = ", ".join(summary_parts) if summary_parts else "ok"
+        lines.append(f"| `{name}` | {result['status']} | {summary} |")
+
+    for name, result in report["checks"].items():
+        if result["errors"]:
+            lines.extend(["", f"## 失败详情：{name}", ""])
+            lines.extend(f"- {error}" for error in result["errors"])
+
+    lines.extend(
+        [
+            "",
+            "## 人工科学审查项（不可仅由静态守卫证明）",
+            "",
+            "| 编号 | 审查范围 | 人工审查原因 | 关联实测证据 |",
+            "|---|---|---|---|",
+        ]
+    )
+    for item in report["manual_scientific_review_items"]:
+        lines.append(
+            f"| {item['id']} | {item['scope']} | {item['reason']} | `{item['evidence']}` |"
+        )
+    lines.extend(
+        [
+            "",
+            (
+                "完整结构化指标见 "
+                "[v091-architecture-compliance.json](v091-architecture-compliance.json)。"
+            ),
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -306,28 +632,15 @@ def main() -> None:
     args = parser.parse_args()
     report = audit(args.coverage_json)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    prefix = args.output_dir / "architecture-compliance"
-    prefix.with_suffix(".json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n",
-    )
-    lines = ["# V0.9 架构一致性报告", "", f"审计基线 `{report['baseline']}`。", "",
-             "| 检查 | 结果 |", "|---|---|"]
-    for name, result in report["checks"].items():
-        lines.append(f"| {name} | {result['status']} |")
-    for name, result in report["checks"].items():
-        if result["errors"]:
-            lines.extend(["", f"## {name}", "", *(f"- {error}" for error in result["errors"])])
-    lines.extend([
-        "",
-        "测试覆盖统计科学算子和应用函数体，REST 与 CLI 的实际分派由独立调用测试核对。"
-        "跳过记录与执行环境见测试报告。",
-        "",
-        "指标与已登记循环依赖见 [JSON 报告](architecture-compliance.json)。",
-        "",
-    ])
-    prefix.with_suffix(".md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+    json_text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    md_text = _render_markdown(report)
+    for stem in ("v091-architecture-compliance", "architecture-compliance"):
+        (args.output_dir / f"{stem}.json").write_text(json_text, encoding="utf-8", newline="\n")
+        (args.output_dir / f"{stem}.md").write_text(md_text, encoding="utf-8", newline="\n")
+
     failed = [name for name, result in report["checks"].items() if result["status"] == "failed"]
-    print(f"Architecture checks: {len(report['checks'])}; failed: {len(failed)}")
+    print(f"V0.9.1 architecture checks: {len(report['checks'])}; failed: {len(failed)}")
     if failed:
         parser.exit(1, "Failed architecture checks: " + ", ".join(failed) + "\n")
 

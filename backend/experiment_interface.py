@@ -18,10 +18,12 @@ from arspectwin.experiment.intake import (
     load_experiment_intake_manifest,
 )
 from arspectwin.experiment.preprocess import load_experimental_preprocessing_config
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorUnavailableError,
-    _sanitize_error,
+)
+from backend.errors import (
+    sanitize_error as _sanitize_error,
 )
 from backend.runs import PROJECT_ROOT, display_path
 

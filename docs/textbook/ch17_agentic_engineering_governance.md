@@ -181,7 +181,7 @@ $$
 
 这种架构的精妙之处在于，它甚至用**确定性测试反向守护工具链与治理配置本身**：
 - `tests/test_engineering_configuration.py` 解析 `.github/workflows/ci.yml`（使用 `yaml.BaseLoader` 防止 YAML 1.1 将 `on` 静默转为布尔 `True`），强制断言 CI 仍保留 `ruff check .`、`mypy src backend`、`test_backend_*.py`、5 类 marker 过滤集以及前端 `npm ci / lint / build`，防止任何智能体为了“修 CI”偷偷删掉检查步骤；
-- `tests/test_backend_portals.py` 动态扫描仓库内所有发射 `Content-Security-Policy` 的门户模块，并要求发射模块数 $\ge 12$ 且全部包含 loopback `frame-ancestors` 放行，防止新增门户静默破坏工作台 iframe 嵌入契约。
+- `tests/test_backend_hardening.py` 动态扫描仓库内所有发射 `Content-Security-Policy` 的门户模块，并要求发射模块数 $\ge 12$ 且全部包含 loopback `frame-ancestors` 放行，防止新增门户静默破坏工作台 iframe 嵌入契约。
 
 ### 17.3.3 沙箱隔离与权限最小化实践
 
@@ -189,7 +189,7 @@ $$
 
 1. **虚拟环境隔离**：所有 Python 安装、测试与静态检查必须严格运行于项目内 `.venv`（Windows 下 `.venv/Scripts/python.exe`，Linux/macOS 下 `.venv/bin/python`），严禁写入全局系统 Python 环境。
 2. **临时目录与跨进程并发隔离**：针对 Windows 本机系统临时目录损坏（`WinError 5`）及部分沙箱环境内删除项目子目录触发 `OSError Errno 123` 的实测缺陷，`pyproject.toml` 与 `tests/conftest.py` 将 `pytest` 的 `--basetemp` 统一引导至项目外同级目录，并按进程 PID 追加后缀（2026-12-05 M02 修复）。这既规避了沙箱 `rmtree` 异常，又允许两个 `pytest` 进程安全并发运行而不互相删除 `tmp_path`（实测 2026-12-05 并发 `8 passed + 63 passed` 零冲突）。对于特定注入 `sitecustomize.py` 的沙箱宿主（如 WorkBuddy），`AGENTS.md` §7 还精确注明了命令前置 `PYTHONPATH=` 的条件性要求，避免误把单宿主变通办法扩散到普通终端和 CI。
-3. **无 Shell 子进程白名单**：在全栈后端统一启动 31 个遗留门户时，`backend/portal_manager.py` 严禁通过 `shell=True` 拼接命令行字符串，而是通过 AST 解析 `workflows/serve_*.py` 白名单脚本的参数声明，构造参数列表直接调用 `subprocess.Popen`，并由 `_reject_flag_like` 拦截以 `-` 开头的参数值，阻断命令行选项注入。
+3. **无 Shell 子进程白名单**：在全栈后端统一启动 31 个遗留门户时，`workflows/serve_m1_portal.py` 严禁通过 `shell=True` 拼接命令行字符串，而是通过 AST 解析 `workflows/serve_*.py` 白名单脚本的参数声明，构造参数列表直接调用 `subprocess.Popen`，并由 `_reject_flag_like` 拦截以 `-` 开头的参数值，阻断命令行选项注入。
 4. **读写分离与路径 containment（包含断言）**：`backend/runs.py::_run_dir` 对用户传入的 `run_id` 施加正则白名单 `^[0-9a-f]{12}$` 与解析后路径 `is_relative_to(RUNS_ROOT.resolve())` 双重校验，确保即便在存在符号链接或 Windows 目录联接（Junction）的情况下，后端写操作也绝无法逃逸出 `runs/` 目录；而在代码审查阶段，审查智能体更是被限制在**只读会话**内，从权限上杜绝“边查边改”。
 
 ---

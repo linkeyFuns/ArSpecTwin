@@ -1,0 +1,298 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { WORKSPACES } from '../src/app/navigation/workspaces.ts'
+import {
+  createInitialWorkbenchState,
+  createWorkbenchController,
+  workbenchReducer,
+  type WorkbenchState,
+} from '../src/hooks/workbenchState.ts'
+
+interface RecordedCall {
+  method: string
+  url: string
+  body: unknown
+}
+
+function makeHarness(
+  responder: (method: string, url: string, body: unknown) => { status?: number; json: unknown },
+) {
+  let state: WorkbenchState = createInitialWorkbenchState()
+  const calls: RecordedCall[] = []
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    const method = init?.method ?? 'GET'
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    calls.push({ method, url, body })
+    const res = responder(method, url, body)
+    const status = res.status ?? 200
+    return new Response(JSON.stringify(res.json), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }) as typeof fetch
+
+  const controller = createWorkbenchController(
+    () => state,
+    (action) => {
+      state = workbenchReducer(state, action)
+    },
+    { fetchImpl },
+  )
+  return { getState: () => state, controller, calls }
+}
+
+const SAMPLE_AR_I_SPEC = {
+  preset_id: 'ar_i',
+  temporal_regime: 'steady_state',
+  species_composition: { species: ['Ar I'], coupling_regime: 'single_species' },
+  population_model: {
+    kind: 'boltzmann_upper_column',
+    excitation_temperature_eV: 1.0,
+    total_upper_column_density_m2: 1e15,
+  },
+  radiation_structure: {
+    broadening_mode: 'doppler_gas_temperature',
+    gas_temperature_K: 600,
+    lorentz_hwhm_m: 0,
+    include_continuum: false,
+    photon_energy_convention: 'level_energy_difference',
+  },
+  transfer_model: { mode: 'optically_thin', self_absorption_mode: 'optically_thin' },
+  spectral_representation: {
+    wavelength_medium: 'vacuum',
+    source_min_nm: 740,
+    source_max_nm: 820,
+    source_sampling_fwhm_nm: 0.05,
+  },
+}
+
+const SAMPLE_DCMS_SPEC = {
+  ...SAMPLE_AR_I_SPEC,
+  preset_id: 'ar_i_ar_ii',
+  species_composition: { species: ['Ar I', 'Ar II'], coupling_regime: 'independent_superposition' },
+  spectral_representation: {
+    wavelength_medium: 'air',
+    source_min_nm: 200,
+    source_max_nm: 1100,
+    source_sampling_fwhm_nm: 0.2,
+  },
+}
+
+const SAMPLE_ARRAY_PRESET = {
+  config_id: 'array-standard-v08',
+  label: '标准阵列光谱仪',
+  mode: 'ideal',
+  kind: 'array_spectrometer',
+  wavelength_medium: 'vacuum',
+  band_min_nm: 745,
+  band_max_nm: 815,
+  n_channels: 256,
+}
+
+describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
+  it('exposes strictly five authoritative research workspaces with zero legacy stage labels', () => {
+    assert.deepEqual(
+      WORKSPACES.map((w) => w.id),
+      ['simulation', 'analysis', 'virtual-experiments', 'results', 'system'],
+    )
+    for (const ws of WORKSPACES) {
+      assert.doesNotMatch(ws.label, /\b(M1|M2|D5|D6|V0\.7)\b/i)
+    }
+  })
+
+  it('bootstraps presets/capabilities, switches ScientificModelSpec templates, and invalidates source cache on parameter edit', async () => {
+    const h = makeHarness((method, url) => {
+      if (url === '/api/scene-lab/virtual/presets') {
+        return {
+          json: {
+            preset_templates: [
+              { template_id: 'ar_i', preset_id: 'ar_i', label: 'Ar I', description: '', category: 'atomic_boltzmann', default_instrument_id: 'array-standard-v08', default_instrument_window_nm: [745, 815] },
+              { template_id: 'ar_discharge_dcms', preset_id: 'ar_i_ar_ii', label: 'DCMS', description: '', category: 'discharge_broadband', default_instrument_id: 'array-standard-v08', default_instrument_window_nm: [210, 1090] },
+            ],
+            builtin_presets: [SAMPLE_ARRAY_PRESET],
+            saved_configs: [],
+          },
+        }
+      }
+      if (url === '/api/scene-lab/virtual/capabilities') {
+        return {
+          json: {
+            capabilities: [
+              { capability_id: 'ar_i_boltzmann_broadband', preset_id: 'ar_i', supported_instrument_kinds: ['array_spectrometer'] },
+              { capability_id: 'ar_i_ar_ii_boltzmann_broadband', preset_id: 'ar_i_ar_ii', supported_instrument_kinds: ['array_spectrometer'] },
+            ],
+            physical_quantities: [{ field_name: 'excitation_temperature_eV', symbol: 'T_exc', unit: 'eV', definition_zh: '激发温度' }],
+          },
+        }
+      }
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_i') return { json: SAMPLE_AR_I_SPEC }
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_discharge_dcms') return { json: SAMPLE_DCMS_SPEC }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/synthesize') {
+        return {
+          json: {
+            physics_cache_id: 'a1b2c3d4e5f6',
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:aaa',
+            line_counts: { 'Ar I': 42 },
+            scientific_scope: 'test',
+            spectrum: { wavelength_nm: [745, 750], intrinsic_W_m2_sr_nm: [0, 1], emergent_W_m2_sr_nm: [0, 1], full_point_count: 2 },
+          },
+        }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+
+    await h.controller.bootstrap()
+    assert.equal(h.getState().scientificModel.templateId, 'ar_i')
+    assert.equal(h.getState().scientificModel.spec?.preset_id, 'ar_i')
+
+    const synth = await h.controller.synthesizeSource()
+    assert.equal(synth?.physics_cache_id, 'a1b2c3d4e5f6')
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'a1b2c3d4e5f6')
+
+    // Verify authoritative /spec/synthesize endpoint was called with ScientificModelSpec (never legacy flat endpoint)
+    const synthCall = h.calls.find((c) => c.url === '/api/scene-lab/virtual/spec/synthesize')
+    assert.ok(synthCall)
+    assert.ok(
+      typeof synthCall.body === 'object' && synthCall.body !== null && 'scientific_spec' in synthCall.body,
+    )
+    assert.equal(h.calls.some((c) => c.url === '/api/scene-lab/virtual/synthesize'), false)
+
+    // Mutating scientific parameter MUST invalidate source cache
+    h.controller.updateScientificSpec({
+      ...h.getState().scientificModel.spec!,
+      spectral_representation: {
+        ...h.getState().scientificModel.spec!.spectral_representation,
+        source_min_nm: 748,
+      },
+    })
+    assert.equal(h.getState().scientificModel.sourceResult, null)
+    assert.equal(h.getState().scientificModel.cachedSpecJson, null)
+
+    // Switching to DCMS broadband preset updates medium to AIR cleanly
+    await h.controller.loadPresetTemplate('ar_discharge_dcms')
+    assert.equal(h.getState().scientificModel.spec?.spectral_representation.wavelength_medium, 'air')
+    assert.equal(h.getState().instrument.activeConfig?.wavelength_medium, 'air')
+  })
+
+  it('reuses cached physical source when switching instrument config without re-running synthesis', async () => {
+    const h = makeHarness((method, url) => {
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_i') return { json: SAMPLE_AR_I_SPEC }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/synthesize') {
+        return {
+          json: {
+            physics_cache_id: 'feedface1234',
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:src1',
+            line_counts: { 'Ar I': 10 },
+            scientific_scope: 'test',
+            spectrum: { wavelength_nm: [745, 755], intrinsic_W_m2_sr_nm: [1, 2], emergent_W_m2_sr_nm: [1, 2], full_point_count: 2 },
+          },
+        }
+      }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/observe') {
+        return {
+          json: {
+            physics_cache_id: 'feedface1234',
+            kinetics_recomputed: false,
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:src1',
+            observation_sha256: 'sha256:obs1',
+            instrument_enabled: true,
+            config_id: 'array-standard-v08',
+            kind: 'array_spectrometer',
+            capability_level: 'relative_spectral_shape',
+            observation_axis_nm: [748, 752],
+            observation_unit: 'relative_counts',
+            expected_observation: [10, 20],
+            degradation_reasons: [],
+            applicability_notes: [],
+          },
+        }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+
+    await h.controller.loadPresetTemplate('ar_i')
+    h.controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    await h.controller.synthesizeSource()
+
+    // Changing instrument channels MUST NOT invalidate cached physical source
+    h.controller.updateInstrumentConfig({ ...SAMPLE_ARRAY_PRESET, n_channels: 512 } as never)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'feedface1234')
+
+    const obs = await h.controller.observeWithInstrument()
+    assert.equal(obs?.kinetics_recomputed, false)
+    const obsCall = h.calls.find((c) => c.url === '/api/scene-lab/virtual/spec/observe')
+    assert.ok(obsCall)
+    const obsBody = obsCall.body as Record<string, unknown>
+    assert.equal(obsBody.physics_cache_id, 'feedface1234')
+    assert.equal(obsBody.require_cached, true)
+    assert.equal(obsBody.scientific_spec, null)
+    // Only ONE synthesis call occurred
+    assert.equal(h.calls.filter((c) => c.url.includes('synthesize')).length, 1)
+  })
+
+  it('executes sweep, unified analysis (including N2 molecular-study), results replay, historical archives, and error display with zero legacy API calls', async () => {
+    const h = makeHarness((method, url) => {
+      if (method === 'POST' && url === '/api/scene-lab/virtual/sweep') {
+        return { json: { dataset_id: 'ds-1', physical_synthesis_count: 2, instrument_config_count: 1, total_observations: 2, records: [], leakage_audit: { passed: true }, dataset_sha256: 'sha256:ds' } }
+      }
+      if (method === 'POST' && url === '/api/diagnostics/molecular-study') {
+        return { json: { catalog_id: 'n2', catalog_sha256: 'sha256:n2', wavelength_medium: 'air', band_ids: ['n2-sps-0-0'], band_head_wavelengths_nm: {}, rotational_partition_function: 100, tail_population_fraction: 1e-4, wavelength_nm: [336, 337], case_b_radiance_W_m2_sr_m: [1, 2], triplet_radiance_W_m2_sr_m: [1, 2], triplet_relative_l2_diff: 0.01, trot_diagnostic: { source_model: 'exact_3pi_triplet_reference', fitted_model: 'hund_case_b_spin_summed', true_t_rot_K: 650, estimated_t_rot_K: 652, bias_K: 2, relative_bias: 0.003, reduced_statistic: 1, status: 'converged', applicability_warning: 'ok' }, applicability_notes: [] } }
+      }
+      if (method === 'POST' && url === '/api/diagnostics/fit-line') {
+        return { json: { status: 'fitted', reason_code: null, true_center_nm: 751.5, true_sigma_pm: 25, fitted_center_nm: 751.5, fitted_sigma_pm: 25, objective: 0.1, evaluations: 12, attempts: [], wavelength_nm: [751, 752], observed: [1, 2], fitted: [1, 2] } }
+      }
+      if (url === '/api/run/workbench-index') {
+        return { json: { limit: 20, runs: [{ kind: 'source', run_id: '1234567890ab', archived_at: '2026-12-16T00:00:00Z', artifacts: {} }] } }
+      }
+      if (url === '/api/history/archives') {
+        return { json: { available: true, reason: null, root_relative_path: 'reports', total_archives: 1, archives: [{ archive_id: 'm2_radiative_coverage_20261021_v0.1.0', category: 'm2_historical', relative_path: 'reports/m2_radiative_coverage_20261021_v0.1.0', file_count: 3, evidence_note: '只读' }], reader_version: 'v091_readonly_v1', read_only: true } }
+      }
+      if (url === '/api/history/archives/m2_radiative_coverage_20261021_v0.1.0') {
+        return { json: { summary: { archive_id: 'm2_radiative_coverage_20261021_v0.1.0', category: 'm2_historical', relative_path: 'reports/m2_radiative_coverage_20261021_v0.1.0', file_count: 3, evidence_note: '只读' }, files: [], manifest_preview: null, manifest_sha256: null, preview_truncated: false, reader_version: 'v091_readonly_v1', read_only: true } }
+      }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/runs/badid/replay') {
+        return { status: 422, json: { detail: '运行 ID 必须为 12 位十六进制' } }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+
+    await h.controller.runParameterSweep({
+      scientific_spec: SAMPLE_AR_I_SPEC as never,
+      parameter: 'excitation_temperature_eV',
+      values: [0.8, 1.2],
+      instruments: [SAMPLE_ARRAY_PRESET as never],
+      save_artifacts: false,
+    })
+    assert.equal(h.getState().observation.sweepResult?.leakage_audit.passed, true)
+
+    await h.controller.runMolecularStudy({ rotational_temperature_K: 650 })
+    assert.equal(h.getState().analysis.molecularStudyResult?.trot_diagnostic.status, 'converged')
+
+    await h.controller.fitSingleLine({})
+    assert.equal(h.getState().analysis.lineFitResult?.status, 'fitted')
+
+    await h.controller.refreshRunsAndHistory()
+    assert.equal(h.getState().runs.runIndex?.runs.length, 1)
+    assert.equal(h.getState().runs.historicalCatalog?.total_archives, 1)
+
+    await h.controller.inspectArchive('m2_radiative_coverage_20261021_v0.1.0')
+    assert.equal(h.getState().runs.selectedArchive?.summary.archive_id, 'm2_radiative_coverage_20261021_v0.1.0')
+
+    // Error state is surfaced cleanly without throwing
+    const failedReplay = await h.controller.replayRun('badid', 'spectrum')
+    assert.equal(failedReplay, null)
+    assert.match(h.getState().runs.error ?? '', /12 位十六进制/)
+
+    // Verify ZERO calls to retired /api/workbench-v07/* or /api/m1/* or /api/m2/*
+    for (const c of h.calls) {
+      assert.doesNotMatch(c.url, /^\/api\/(workbench-v07|m1|m2|broadband|portals)\//)
+    }
+  })
+})

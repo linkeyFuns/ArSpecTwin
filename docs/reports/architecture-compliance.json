@@ -1,23 +1,39 @@
 {
-  "baseline": "ffd51ccb0e6c32f2e53a627cd7bed6eb4241e89c",
+  "schema_version": "v091_architecture_compliance/1",
+  "baseline": "b2ea473",
   "checks": {
-    "科学模型契约": {
+    "01_scientific_model_spec_uniqueness": {
       "status": "passed",
       "errors": [],
-      "frozen_spectrum_v2": "7a450905fba892d1a7f920458a69256384c46160",
-      "presets": 8
+      "definitions": [
+        "src/arspectwin/simulate/scientific_spec.py:545"
+      ]
     },
-    "物理量权威定义": {
+    "02_physical_quantity_uniqueness": {
       "status": "passed",
       "errors": [],
-      "quantity_count": 13
+      "quantity_count": 16
     },
-    "重复计算候选": {
+    "03_model_vs_preset_separation": {
       "status": "passed",
       "errors": [],
-      "candidate_count": 19
+      "template_count": 10
     },
-    "权威调用入口": {
+    "04_capability_registry_completeness": {
+      "status": "passed",
+      "errors": [],
+      "presets": 8,
+      "operators": [
+        "ar_boltzmann_broadband",
+        "ar_n2_independent_superposition",
+        "m2_cr_steady_eedf",
+        "m2_cr_steady_maxwellian",
+        "n2_sps_hund_b",
+        "n2_sps_triplet_reference",
+        "transient_ar_i_stiff_cr"
+      ]
+    },
+    "05_authoritative_task_execution_binding": {
       "status": "passed",
       "errors": [],
       "tasks": [
@@ -28,25 +44,39 @@
         "physical_spectrum",
         "population_kinetics",
         "virtual_observation"
-      ],
+      ]
+    },
+    "06_rest_cli_use_case_unity": {
+      "status": "passed",
+      "errors": [],
       "commands": [
-        "eedf-populations",
         "fit-line",
         "identify-lines",
+        "molecular-study",
         "observe",
+        "observe-spec",
         "replay",
         "sweep",
         "sweep-replay",
         "synthesize",
+        "synthesize-spec",
         "synthetic-study"
       ]
     },
-    "OpenAPI 与 TypeScript": {
+    "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "operations": 103
+      "inventory": "modules=483 package_edges=127"
     },
-    "前端历史入口边界": {
+    "08_circular_dependency_ratchet": {
+      "status": "passed",
+      "errors": [],
+      "historical_scc": [
+        "package_cycles=[['arspectwin.datasets', 'arspectwin.identifiability', 'arspectwin.infer', 'arspectwin.learn', 'arspectwin.platform', 'arspectwin.simulate']]",
+        "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.identifiability.m1_width_profile_figures', 'arspectwin.identifiability.m1_width_profile_run'], ['arspectwin.infer.m1_planned_exposure_atlas', 'arspectwin.infer.m1_planned_exposure_atlas_figures'], ['arspectwin.kinetics.closure', 'arspectwin.kinetics.reduced'], ['arspectwin.platform.m1_archive_readers', 'arspectwin.platform.m1_session_archive'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]"
+      ]
+    },
+    "09_frontend_legacy_entry_boundary": {
       "status": "passed",
       "errors": [],
       "workspaces": [
@@ -57,30 +87,45 @@
         "实验与系统"
       ]
     },
-    "依赖方向": {
+    "10_frontend_no_duplicate_science_or_conversions": {
       "status": "passed",
-      "errors": [],
-      "inventory": "modules=508 package_edges=130"
+      "errors": []
     },
-    "循环依赖": {
+    "11_openapi_typescript_consistency": {
       "status": "passed",
       "errors": [],
-      "historical_scc": [
-        "package_cycles=[['arspectwin.datasets', 'arspectwin.identifiability', 'arspectwin.infer', 'arspectwin.learn', 'arspectwin.platform', 'arspectwin.simulate']]",
-        "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.identifiability.m1_width_profile_figures', 'arspectwin.identifiability.m1_width_profile_run'], ['arspectwin.infer.m1_planned_exposure_atlas', 'arspectwin.infer.m1_planned_exposure_atlas_figures'], ['arspectwin.kinetics.closure', 'arspectwin.kinetics.reduced'], ['arspectwin.platform.m1_archive_readers', 'arspectwin.platform.m1_session_archive'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]"
-      ]
+      "operations": 34
     },
-    "兼容实现登记": {
+    "12_retired_api_enforcement": {
       "status": "passed",
       "errors": [],
-      "archive_views": 18,
-      "rest_operations": 73,
-      "cli_leaves": 196
+      "active_route_count": 36
     },
-    "任务测试覆盖": {
+    "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",
       "errors": [],
-      "coverage_source": "v09-recheck-coverage.json",
+      "historical_registered_candidate_groups": 19
+    },
+    "14_run_artifact_contract_consistency": {
+      "status": "passed",
+      "errors": [],
+      "frozen_spectrum_v2": "7a450905fba892d1a7f920458a69256384c46160",
+      "version": "0.2.0"
+    },
+    "15_scientific_regression_and_manual_review": {
+      "status": "passed",
+      "errors": [],
+      "required_test_files": [
+        "tests/test_v091_scientific_model_spec.py",
+        "tests/test_v091_task_registry_and_dispatch.py",
+        "tests/test_v091_scientific_regressions.py",
+        "tests/test_v091_history_archives.py",
+        "tests/test_v091_run_management.py",
+        "frontend/tests/workbench.behavior.test.ts"
+      ],
+      "manual_review_count": 4,
+      "coverage_mode": "measured",
+      "coverage_source": "v091-coverage.json",
       "covered_operations": {
         "population_kinetics": [
           "average_maxwellian_ground_rates",
@@ -108,7 +153,8 @@
         ],
         "parameter_inversion": [
           "solve_inference_problem",
-          "run_synthetic_recovery_closed_loop"
+          "run_synthetic_recovery_closed_loop",
+          "run_n2_rotational_temperature_recovery"
         ],
         "batch_virtual_experiments": [
           "run_two_axis_virtual_sweep",
@@ -119,16 +165,44 @@
         ]
       },
       "application_entry_coverage": {
-        "eedf-populations": true,
+        "synthesize-spec": true,
         "synthesize": true,
+        "observe-spec": true,
         "observe": true,
         "identify-lines": true,
         "fit-line": true,
         "synthetic-study": true,
+        "molecular-study": true,
         "sweep": true,
         "replay": true,
         "sweep-replay": true
       }
     }
-  }
+  },
+  "manual_scientific_review_items": [
+    {
+      "id": "MSR-01",
+      "scope": "Ar I / Ar II Boltzmann 与 A1/A2/A3 宽波段展宽自吸收",
+      "reason": "静态守卫无法代替跨温度/压力/光程的物理极值与谱线能量守恒复核",
+      "evidence": "scripts.check_forward_replay (v03 5/5 精确复现) + test_v091_scientific_regressions"
+    },
+    {
+      "id": "MSR-02",
+      "scope": "M2 CR (Maxwellian) vs 非 Maxwellian 查表 EEDF (Klein-Rosseland)",
+      "reason": "两种 EEDF 求解器数学内核不同；tabulated_eedf 仍保持 unreviewed 审查态",
+      "evidence": "arspectwin.kinetics.temperature_rate_bundle + test_v06_m2_eedf_scenes"
+    },
+    {
+      "id": "MSR-03",
+      "scope": "N₂ SPS Hund (b) 近似 vs 精确 3x3 ³Π 三重态参考谱与 T_rot 反演",
+      "reason": "需人工核验高分辨仪器 (< 0.25 nm) 下的三重态分裂与温度反演偏差界限",
+      "evidence": "arspectwin.infer.molecular_recovery + test_v08_r4_entries_and_dependency_guard"
+    },
+    {
+      "id": "MSR-04",
+      "scope": "EXP-AR-v1.0.0 实验数据与 G2/标定审批门禁",
+      "reason": "保持只读隔离 (PAUSED / BLOCKED)，不得由自动化重构解除实验标定门禁",
+      "evidence": "backend.experiment_interface + /api/experiment/status"
+    }
+  ]
 }

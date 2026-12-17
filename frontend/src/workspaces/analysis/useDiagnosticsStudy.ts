@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { requestJson } from '../../api/client'
-import { SyntheticDiagnosticStudyRequestDefaults } from '../../types/api.generated'
-import type { DiagnosticsStatus, LineIdentificationResult, SyntheticStudyResult } from '../../types/diagnostics'
+import { requestJson } from '../../api/client.ts'
+import { SyntheticDiagnosticStudyRequestDefaults } from '../../api/generated/api.generated.ts'
+import type { DiagnosticsStatus, LineIdentificationResult, SyntheticStudyResult } from '../../types/diagnostics.ts'
 
 export type DiagnosticsTask = 'analysis' | 'design'
 

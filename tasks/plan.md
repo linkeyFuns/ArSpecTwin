@@ -763,3 +763,18 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 - 复核 HiPIMS 模型切换后的 ICCD 默认值和 748–754 nm 波段。验证扫描数组归档、下载、冷重放和损坏归档的错误码。
 - 用实测覆盖报告核对七类科研任务的科学算子和应用函数。独立测试九条 REST 与 CLI 的实际分派。移除任一命令或替换已登记 REST／CLI 绑定时应触发守卫。
 - 记录完整回归和固定提交独立复审，运行 GitHub Python 双版本与前端矩阵。依项目规约取得远端写入授权。
+
+## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
+
+基线 `main@b2ea473`，工作分支 `refactor/v091-architecture-consolidation`。严格遵循先审计再实施与 Commit 1–9 分阶段提交纪律，可按提交独立回滚，所有原始数据、历史结果与冻结 `contract_v2.py` 保持只读。
+
+| 阶段 | 验收条件 |
+|---|---|
+| V09.1-A | 交付能力总清单（19 项 13 字段完整映射）、重复实现深度审计（12 组 8 维度比对 + 19 组 AST 候选处置）与迁移退役计划（Commit 1–9 路线、删除清单、科学回归风险与工作量估算）；零生产代码改动，全部基线检查通过。 |
+| V09.1-B | `ScientificModelSpec` 成为新工作流唯一科学配置权威，`ScientificSynthesisRequest` 覆盖 Ar I/II、A1/A2/A3 宽波段、M2 CR/EEDF、N₂ SPS/三重态、Ar/N₂、瞬态 Ar I；Preset 与 Model 分离；旧 `VirtualPhysicsRequest` 降级为带等价测试的显式迁移器。 |
+| V09.1-C | 建立单一可执行 `ScientificTaskDefinition` 合并 `AUTHORITATIVE_TASK_ENTRIES` 与 `WORKBENCH_OPERATIONS`，落地 `ScientificModelValidator` → `CapabilityResolver` → `ScientificTaskDispatcher` 显式分派，REST/CLI/批处理共用用例。 |
+| V09.1-D | 抽离 L1 Maxwellian 速率装配助手、L6 M2 公开源绑定器、瞬态与 Ar/N₂ 源谱用例、N₂ $T_{\mathrm{rot}}$ 反演用例，解除 `virtual_lab.py` 对 `transient_molecular_workbench.py` / `m2_simulator.py` 的反向依赖，全 9 类模型完成正常/边界/极端/零贡献回归。 |
+| V09.1-E | 前端收敛为五大科研工作区与五层状态（零重复参数状态、零物理换算、零开发阶段标签、零旧 API 依赖），接入前端行为测试并覆盖五大工作区主流程。 |
+| V09.1-F | 满足八项退役标准后删除 33 个历史前端文件与无外部依赖旧 API（含 `/api/workbench-v07/*`、`/api/broadband/ar-i/*`、`/api/scene-lab/run`、`/api/spectrum/preview` 等），历史数据改由版本化只读读取器访问。 |
+| V09.1-G | 统一 `RunManifest` + `ArtifactStore` 与源谱↔观测↔诊断关联，兼容历史 `runs/` 只读冷重放且不补齐推测值。 |
+| V09.1-H | 固化 15 项自动化架构守卫并输出 `v091-architecture-compliance` 报告，通过全库 `ruff`、`mypy`、`pytest`、前端 lint/build/test 与五组冻结历史正演。 |

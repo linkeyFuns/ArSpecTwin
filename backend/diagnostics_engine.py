@@ -33,6 +33,11 @@ from arspectwin.infer.line_identification import (
     detect_spectral_peaks,
     summarize_catalog_inventory,
 )
+from arspectwin.infer.molecular_recovery import (
+    N2TrotRecoveryRequest,
+    N2TrotRecoveryResult,
+    run_n2_rotational_temperature_recovery,
+)
 from arspectwin.infer.scene_recovery import (
     generate_synthetic_observation,
     make_vacuum_ar_i_predictor,
@@ -55,7 +60,8 @@ from arspectwin.simulate.broadband_forward import (
 )
 from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_source
 from arspectwin.simulate.scene_observation import ArraySceneAcquisition
-from backend.m1_simulator import (
+from backend.code_identity import CODE_IDENTITY, UNIFIED_RUN_MANIFEST_SCHEMA
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
@@ -802,10 +808,16 @@ class DiagnosticsEngineService:
             run_dir / "manifest.json",
             {
                 "schema_version": "diagnostics-study/1",
+                "unified_manifest_schema": UNIFIED_RUN_MANIFEST_SCHEMA,
+                "task_id": "DIAGNOSTIC_STUDY",
+                "run_kind": "analysis",
+                "parent_run_id": None,
+                "execution_status": "completed",
                 "run_id": run_id,
                 "request": request.model_dump(mode="json"),
                 "replay_digest": response.replay_digest,
                 "artifacts": {"result.json": result_sha},
+                "code": CODE_IDENTITY,
                 "source_manifest": self._display_source_path(self._manifests["Ar I"]),
                 "source_raw_sha256": ar_i_src.raw_sha256,
                 "evidence_level": "E3",
@@ -883,6 +895,18 @@ class DiagnosticsEngineService:
                 "diagnostics artifact integrity check failed"
             ) from error
         return target
+
+    def run_molecular_study(self, request: N2TrotRecoveryRequest) -> N2TrotRecoveryResult:
+        """Execute synthetic N2 SPS Hund (b) vs. exact 3x3 3Pi triplet T_rot recovery."""
+        n2_path = self._source_root / "configs" / "models" / "n2_sps_v0_minimal_v0.1.0.yaml"
+        if not n2_path.is_file():
+            raise SimulatorUnavailableError(
+                "缺少 N2 SPS 分子常数表 configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
+            )
+        try:
+            return run_n2_rotational_temperature_recovery(n2_path, request)
+        except ValueError as error:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
 
 
 service = DiagnosticsEngineService()

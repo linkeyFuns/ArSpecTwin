@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.authoritative_entries import (
     AUTHORITATIVE_TASK_BY_ID,
@@ -19,11 +20,14 @@ from arspectwin.simulate.broadband_forward import (
     VacuumPlasmaSourceInput,
 )
 from arspectwin.simulate.line_catalog import load_nist_line_source
+from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
+from arspectwin.simulate.multispecies_scene import synthesize_ar_n2_independent_source
 from arspectwin.simulate.scene import (
     SourceSynthesisSpec,
     synthesize_scene,
     vacuum_plasma_sources,
 )
+from arspectwin.simulate.transient_source import TransientArSourceEngine
 from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_reference import synthesize_n2_sps_triplet_reference
 from arspectwin.spectra.molecular_n2_sps import (
@@ -31,12 +35,14 @@ from arspectwin.spectra.molecular_n2_sps import (
     synthesize_n2_sps_spectrum,
 )
 from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION
-from backend.m2_simulator import M2EEDFCRRequest, M2MaxwellianSourceConditions, M2SimulatorService
-from backend.transient_molecular_workbench import (
+from backend.m2_eedf_rates import M2EEDFCRRequest
+from backend.virtual_lab import (
     ArN2SourceConditions,
-    TransientMolecularWorkbenchService,
+    M2MaxwellianSourceConditions,
+    VirtualLabService,
+    VirtualPhysicsRequest,
+    _bounded_n2_grid,
 )
-from backend.virtual_lab import VirtualLabService, VirtualPhysicsRequest, _bounded_n2_grid
 
 ROOT = Path(__file__).resolve().parents[1]
 N2_CATALOG = ROOT / "configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
@@ -166,14 +172,27 @@ def test_r4_cross_entry_equivalence_ar_boltzmann_virtual_lab_vs_synthesize_scene
 @pytest.mark.local_reports
 @pytest.mark.parametrize("mode", ["m2_cr", "m2_eedf"])
 def test_cross_entry_m2_maxwellian_and_eedf(mode: str, tmp_path: Path) -> None:
-    direct_service = M2SimulatorService(project_root=ROOT)
-    maxwellian_available, eedf_available = direct_service.source_availability()
+    repo = M2PublicSourceRepository.for_project_root(ROOT)
+    maxwellian_available, eedf_available = repo.source_availability()
     if not (eedf_available if mode == "m2_eedf" else maxwellian_available):
         pytest.skip("local M2 source tables unavailable")
     densities = {"electron_density_m3": 2e16, "neutral_argon_density_m3": 1e21}
     if mode == "m2_cr":
         conditions = M2MaxwellianSourceConditions(**densities, electron_temperature_eV=2.8)
         physics_controls = {"maxwellian": conditions.model_dump(mode="json")}
+        direct = repo.synthesize_maxwellian_source(
+            electron_temperature_eV=2.8,
+            electron_density_m3=2e16,
+            neutral_argon_density_m3=1e21,
+            beta_1s4=conditions.beta_1s4,
+            beta_1s2=conditions.beta_1s2,
+            onset_policy=conditions.onset_policy,
+            source_bounds_m=(744.0 * 1e-9, 756.0 * 1e-9),
+            sampling_fwhm_m=0.06 * 1e-9,
+            line_of_sight_m=0.12,
+            gaussian_sigma_pm=24.0,
+            lorentz_hwhm_pm=2.0,
+        )
     else:
         conditions = M2EEDFCRRequest(
             **densities, energy_eV=[0.0, 20.0, 40.0], probability_per_eV=[0.0, 0.05, 0.0],
@@ -181,17 +200,27 @@ def test_cross_entry_m2_maxwellian_and_eedf(mode: str, tmp_path: Path) -> None:
             description="R8 cross-entry triangular EEDF", beta_1s4=0.02, beta_1s2=0.12,
         )
         physics_controls = {"eedf": conditions.model_dump(mode="json")}
+        direct = repo.synthesize_eedf_source(
+            distribution=EnergyProbabilityDensity(
+                (0.0, 20.0, 40.0), (0.0, 0.05, 0.0), 0.0, "R8 cross-entry triangular EEDF"
+            ),
+            energy_gap_convention="atomic_gap",
+            electron_density_m3=2e16,
+            neutral_argon_density_m3=1e21,
+            beta_1s4=0.02,
+            beta_1s2=0.12,
+            source_bounds_m=(744.0 * 1e-9, 756.0 * 1e-9),
+            sampling_fwhm_m=0.06 * 1e-9,
+            line_of_sight_m=0.12,
+            gaussian_sigma_pm=24.0,
+            lorentz_hwhm_pm=2.0,
+        )
     entry = VirtualLabService(ROOT, tmp_path)._synthesize_entry(
         VirtualPhysicsRequest.model_validate({
             "species_mode": mode, "source_min_nm": 744.0, "source_max_nm": 756.0,
             "source_sampling_fwhm_nm": 0.06, "line_of_sight_m": 0.12,
             "m2_gaussian_sigma_pm": 24.0, "m2_lorentz_hwhm_pm": 2.0, **physics_controls,
         })
-    )
-    direct = direct_service.synthesize_cr_source(
-        conditions, source_bounds_m=(744.0 * 1e-9, 756.0 * 1e-9),
-        sampling_fwhm_m=0.06 * 1e-9, line_of_sight_m=0.12,
-        gaussian_sigma_pm=24.0, lorentz_hwhm_pm=2.0,
     )
     np.testing.assert_array_equal(entry.emergent.wavelength_m, direct.emergent.wavelength_m)
     np.testing.assert_array_equal(entry.emergent.spectral_density, direct.emergent.spectral_density)
@@ -230,10 +259,18 @@ def test_cross_entry_ar_n2_mixture(triplet: bool, tmp_path: Path) -> None:
         line_of_sight_m=0.13, ar_n2_gaussian_sigma_nm=0.019, n2_gaussian_sigma_nm=0.032,
     )
     entry = VirtualLabService(ROOT, tmp_path)._synthesize_entry(request)
-    direct = TransientMolecularWorkbenchService(N2_CATALOG).synthesize_ar_n2_source(
-        conditions, grid_m=_bounded_n2_grid(request, sigma_nm=0.019),
-        medium=WavelengthMedium.VACUUM, line_of_sight_m=0.13,
-        ar_sigma_m=0.019 * 1e-9, n2_sigma_m=0.032 * 1e-9,
+    direct = synthesize_ar_n2_independent_source(
+        N2_CATALOG,
+        n2_rotational_temperature_K=conditions.n2_rotational_temperature_K,
+        n2_upper_v0_column_density_m2=conditions.n2_upper_v0_column_density_m2,
+        ar_blend_population_m3=conditions.ar_blend_population_m3,
+        ar_isolated_population_m3=conditions.ar_isolated_population_m3,
+        grid_m=_bounded_n2_grid(request, sigma_nm=0.019),
+        medium=WavelengthMedium.VACUUM,
+        line_of_sight_m=0.13,
+        ar_sigma_m=0.019 * 1e-9,
+        n2_sigma_m=0.032 * 1e-9,
+        n2_use_triplet_reference=conditions.n2_use_triplet_reference,
     )
     np.testing.assert_array_equal(
         entry.emergent.wavelength_m, direct.combined_spectrum_v2.wavelength_m,
@@ -253,8 +290,8 @@ def test_cross_entry_ar_n2_mixture(triplet: bool, tmp_path: Path) -> None:
 @pytest.mark.local_raw_data
 @pytest.mark.local_reports
 def test_cross_entry_transient_snapshot_and_trajectory(tmp_path: Path) -> None:
-    plasma_database = M2SimulatorService(project_root=ROOT)
-    if not plasma_database.source_availability()[0]:
+    repo = M2PublicSourceRepository.for_project_root(ROOT)
+    if not repo.source_availability()[0]:
         pytest.skip("local M2 source tables unavailable")
     request = VirtualPhysicsRequest.model_validate({
         "species_mode": "transient_ar_i", "source_min_nm": 744.0, "source_max_nm": 756.0,
@@ -268,9 +305,7 @@ def test_cross_entry_transient_snapshot_and_trajectory(tmp_path: Path) -> None:
     })
     entry = VirtualLabService(ROOT, tmp_path)._synthesize_entry(request)
     assert request.transient is not None
-    direct = TransientMolecularWorkbenchService(
-        N2_CATALOG, plasma_database=plasma_database,
-    ).solve_transient_source(request.transient.drive, method="BDF")
+    direct = TransientArSourceEngine(repo).solve(request.transient.drive, method="BDF")
     solution = direct.solution
     preview = entry.transient_preview
     assert preview is not None

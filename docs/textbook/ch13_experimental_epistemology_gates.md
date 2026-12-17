@@ -381,7 +381,7 @@ class ObservationPacketManifest(StrictModel):
   posterior_uncertainty_available = (False,)
   applicability = ("simulation development; known nominal profiles; not experimental accuracy",)
   ```
-- **全栈层只读隔离**：在全栈工作台中，`backend/m1_prediction.py`、`backend/routers/m1_prediction.py` 与前端 `frontend/src/components/Prediction.tsx` 仅暴露 `/status`、`/catalog`、`/views/{index}/{model_id}`、`/spectra/{index}` 四个只读 `GET` 接口用于检视已冻结的预测归档，**不提供单行实时在线推理入口**，从而彻底杜绝用户在未校验仪器标定契约的情况下把旁路岭回归当作实时物理反演器误用。
+- **全栈层只读隔离**：在全栈工作台中，`src/arspectwin/learn/saved_prediction.py`、`backend/routers/history.py` 与前端 `frontend/src/workspaces/results/ResultsWorkspace.tsx` 仅暴露 `/status`、`/catalog`、`/views/{index}/{model_id}`、`/spectra/{index}` 四个只读 `GET` 接口用于检视已冻结的预测归档，**不提供单行实时在线推理入口**，从而彻底杜绝用户在未校验仪器标定契约的情况下把旁路岭回归当作实时物理反演器误用。
 
 ---
 

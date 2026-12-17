@@ -20,13 +20,22 @@ import json
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from arspectwin.atomic.io import normalize_sha256
-from arspectwin.schemas import AtomicSnapshot, WavelengthMedium
+from arspectwin.schemas import (
+    AtomicLevel,
+    AtomicSnapshot,
+    LicenseStatus,
+    SourceRecord,
+    Transition,
+    WavelengthMedium,
+)
 from arspectwin.simulate.scene_observation import (
     SceneAcquisition,
     SceneObservation,
@@ -42,6 +51,8 @@ from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_reference import synthesize_n2_sps_triplet_reference
 from arspectwin.spectra.molecular_n2_sps import (
     MolecularBandSystemCatalog,
+    load_n2_sps_catalog,
+    recommended_n2_rotational_cutoff,
     synthesize_n2_sps_spectrum,
 )
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
@@ -380,6 +391,123 @@ def observe_ar_n2_mixed_scene(
     )
 
 
+def uv_ar_i_illustration_snapshot() -> tuple[AtomicSnapshot, str]:
+    """Portable synthetic UV Ar I 2-line fixture near the N2 SPS (0,1) 357.69 nm band head."""
+    def _canonical_sha256(payload: object) -> str:
+        raw = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return f"sha256:{hashlib.sha256(raw).hexdigest()}"
+
+    src_hash = _canonical_sha256(
+        {"fixture": "v07d-uv-ar-i-superposition-illustration", "lines_nm": [357.66, 360.65]}
+    )
+    snap = AtomicSnapshot(
+        schema_version="1.0.0",
+        snapshot_id="v07d-uv-ar-i-superposition-illustration",
+        sources=(
+            SourceRecord(
+                source_id="src-ar-uv-synthetic-illustration",
+                source_version="synthetic-illustration-only",
+                access_date=date(2026, 12, 13),
+                source_hash=src_hash,
+                license_status=LicenseStatus.UNKNOWN,
+            ),
+        ),
+        levels=(
+            AtomicLevel(
+                level_id="ar-i-4s-lo",
+                species="Ar I",
+                display_name="4s[3/2]2",
+                energy_eV=11.548,
+                degeneracy=5,
+                source_id="src-ar-uv-synthetic-illustration",
+            ),
+            AtomicLevel(
+                level_id="ar-i-5p-blend",
+                species="Ar I",
+                display_name="5p-blend (357.66 nm)",
+                energy_eV=15.014,
+                degeneracy=5,
+                source_id="src-ar-uv-synthetic-illustration",
+            ),
+            AtomicLevel(
+                level_id="ar-i-5p-isolated",
+                species="Ar I",
+                display_name="5p-isolated (360.65 nm)",
+                energy_eV=14.986,
+                degeneracy=3,
+                source_id="src-ar-uv-synthetic-illustration",
+            ),
+        ),
+        transitions=(
+            Transition(
+                transition_id="ar-i-357.66nm",
+                upper_level_id="ar-i-5p-blend",
+                lower_level_id="ar-i-4s-lo",
+                wavelength_nm=357.66,
+                wavelength_medium=WavelengthMedium.AIR,
+                einstein_a_s=2.5e6,
+                source_id="src-ar-uv-synthetic-illustration",
+            ),
+            Transition(
+                transition_id="ar-i-360.65nm",
+                upper_level_id="ar-i-5p-isolated",
+                lower_level_id="ar-i-4s-lo",
+                wavelength_nm=360.65,
+                wavelength_medium=WavelengthMedium.AIR,
+                einstein_a_s=1.8e6,
+                source_id="src-ar-uv-synthetic-illustration",
+            ),
+        ),
+    )
+    return snap, _canonical_sha256(snap.model_dump(mode="json"))
+
+
+def synthesize_ar_n2_independent_source(
+    n2_catalog_path: Path,
+    *,
+    n2_rotational_temperature_K: float,
+    n2_upper_v0_column_density_m2: float,
+    ar_blend_population_m3: float,
+    ar_isolated_population_m3: float,
+    grid_m: NDArray[np.float64],
+    medium: Literal[WavelengthMedium.AIR, WavelengthMedium.VACUUM],
+    line_of_sight_m: float,
+    ar_sigma_m: float,
+    n2_sigma_m: float,
+    band_ids: tuple[str, ...] | None = None,
+    n2_use_triplet_reference: bool = False,
+) -> ArN2MixedSceneResult:
+    """Synthesize the 2-line UV Ar I + N2 SPS independent superposition source."""
+    n2_cat, n2_sha = load_n2_sps_catalog(n2_catalog_path)
+    ar_snap, ar_sha = uv_ar_i_illustration_snapshot()
+    return synthesize_ar_n2_mixed_scene(
+        ArN2MixedSceneInput(
+            ar_snapshot=ar_snap,
+            ar_snapshot_sha256=ar_sha,
+            ar_populations_m3={
+                "ar-i-5p-blend": ar_blend_population_m3,
+                "ar-i-5p-isolated": ar_isolated_population_m3,
+            },
+            line_of_sight_m=line_of_sight_m,
+            n2_catalog=n2_cat,
+            n2_catalog_sha256=n2_sha,
+            n2_rotational_temperature_K=n2_rotational_temperature_K,
+            n2_upper_v0_column_density_m2=n2_upper_v0_column_density_m2,
+            wavelength_m=grid_m,
+            wavelength_medium=medium,
+            ar_gaussian_sigma_m=ar_sigma_m,
+            n2_gaussian_sigma_m=n2_sigma_m,
+            n2_band_ids=band_ids,
+            n2_max_rotational_quantum=recommended_n2_rotational_cutoff(
+                n2_rotational_temperature_K
+            ),
+            n2_use_triplet_reference=n2_use_triplet_reference,
+        )
+    )
+
+
 __all__ = [
     "ArN2MixedSceneInput",
     "ArN2MixedSceneResult",
@@ -387,5 +515,7 @@ __all__ = [
     "ObservedArN2MixedScene",
     "SpeciesBlendFeature",
     "observe_ar_n2_mixed_scene",
+    "synthesize_ar_n2_independent_source",
     "synthesize_ar_n2_mixed_scene",
+    "uv_ar_i_illustration_snapshot",
 ]

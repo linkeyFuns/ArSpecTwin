@@ -37,6 +37,7 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         "npm ci",
         "npm run lint",
         "npm run build",
+        "npm test",
     ]
     full = workflow["jobs"]["full"]
     assert full["if"] == "github.event_name == 'workflow_dispatch'"

@@ -105,8 +105,13 @@ def build_five_part_identity(
             spec.spectral_representation.source_max_nm,
         ]
 
+    pop_payload = spec.population_model.model_dump(mode="json")
+    if isinstance(pop_payload.get("eedf_distribution"), dict):
+        pop_payload["eedf_distribution"] = {
+            k: v for k, v in pop_payload["eedf_distribution"].items() if k != "description"
+        }
     kinetics_payload: dict[str, Any] = {
-        "population_model": spec.population_model.model_dump(mode="json"),
+        "population_model": pop_payload,
     }
     if trajectory_sha256 is not None:
         kinetics_payload["trajectory_sha256"] = trajectory_sha256

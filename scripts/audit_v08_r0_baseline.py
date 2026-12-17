@@ -1895,14 +1895,15 @@ def build_capability_matrix() -> dict[str, Any]:
 
 
 def build_frontend_inventory() -> dict[str, Any]:
-    from backend.portal_manager import discover
-
-    app_text = (ROOT / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
+    app_path = ROOT / "frontend" / "src" / "app" / "App.tsx"
+    if not app_path.exists():
+        app_path = ROOT / "frontend" / "src" / "App.tsx"
+    app_text = app_path.read_text(encoding="utf-8") if app_path.exists() else ""
     default_tab_match = re.search(r"useState<Tab>\('([^']+)'\)", app_text)
     default_tab = default_tab_match.group(1) if default_tab_match else "unknown"
 
     components = sorted(p.name for p in (ROOT / "frontend" / "src" / "components").glob("*.tsx"))
-    portals = sorted(discover().keys())
+    portals: list[str] = []
 
     tabs: list[dict[str, Any]] = [
         {

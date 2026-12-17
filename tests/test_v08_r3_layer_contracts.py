@@ -20,8 +20,8 @@ from arspectwin.simulate.scene import (
 )
 from backend.m2_eedf_rates import M2EEDFCRRequest
 from backend.main import app
-from backend.transient_molecular_workbench import ArN2SourceConditions
 from backend.virtual_lab import (
+    ArN2SourceConditions,
     VirtualLabService,
     VirtualPhysicsRequest,
     _CachedPhysicsEntry,

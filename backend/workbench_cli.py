@@ -10,6 +10,8 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+from arspectwin.infer.molecular_recovery import N2TrotRecoveryRequest
+from arspectwin.simulate.scientific_spec import ScientificSynthesisRequest
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
 from backend.diagnostics_engine import (
     LineIdentificationRequest,
@@ -18,21 +20,26 @@ from backend.diagnostics_engine import (
 from backend.diagnostics_engine import (
     service as diagnostics,
 )
-from backend.m1_simulator import (
+from backend.errors import (
     SimulatorInvalidRequestError,
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
-from backend.m2_eedf_rates import M2EEDFCRRequest
-from backend.m2_simulator import service as m2
-from backend.virtual_lab import VirtualObserveRequest, VirtualPhysicsRequest, virtual_lab_service
+from backend.virtual_lab import (
+    ScientificObservationRequest,
+    VirtualObserveRequest,
+    VirtualPhysicsRequest,
+    virtual_lab_service,
+)
 from backend.virtual_sweep import WorkbenchSweepRequest
 from backend.workbench_operations import (
-    EEDF_POPULATIONS,
     FIT_LINE,
     IDENTIFY_LINES,
+    MOLECULAR_STUDY,
     OBSERVE,
     REPLAY,
+    SPEC_OBSERVE,
+    SPEC_SYNTHESIZE,
     SWEEP,
     SWEEP_REPLAY,
     SYNTHESIZE,
@@ -67,11 +74,14 @@ def _archive_command(
 
 
 CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
-    EEDF_POPULATIONS.command: partial(
-        _service_command, EEDF_POPULATIONS, lambda: m2, M2EEDFCRRequest,
+    SPEC_SYNTHESIZE.command: partial(
+        _service_command, SPEC_SYNTHESIZE, lambda: virtual_lab_service, ScientificSynthesisRequest,
     ),
     SYNTHESIZE.command: partial(
         _service_command, SYNTHESIZE, lambda: virtual_lab_service, VirtualPhysicsRequest,
+    ),
+    SPEC_OBSERVE.command: partial(
+        _service_command, SPEC_OBSERVE, lambda: virtual_lab_service, ScientificObservationRequest,
     ),
     OBSERVE.command: partial(
         _service_command, OBSERVE, lambda: virtual_lab_service, VirtualObserveRequest,
@@ -82,6 +92,9 @@ CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
     FIT_LINE.command: partial(_json_command, FIT_LINE, LineFitRequest),
     SYNTHETIC_STUDY.command: partial(
         _service_command, SYNTHETIC_STUDY, lambda: diagnostics, SyntheticDiagnosticStudyRequest,
+    ),
+    MOLECULAR_STUDY.command: partial(
+        _service_command, MOLECULAR_STUDY, lambda: diagnostics, N2TrotRecoveryRequest,
     ),
     SWEEP.command: partial(
         _service_command, SWEEP, lambda: virtual_lab_service, WorkbenchSweepRequest,

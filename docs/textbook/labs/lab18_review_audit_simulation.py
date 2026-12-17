@@ -22,8 +22,14 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backend.portal_manager import _reject_flag_like  # noqa: E402
 from backend.runs import _run_dir  # noqa: E402
+
+
+def _reject_flag_like(name: str, value: str) -> str:
+    """Reference flag-injection guard (historical portal_manager rule preserved for Lab 18)."""
+    if value.startswith("-"):
+        raise ValueError(f"parameter {name!r} must not start with '-'")
+    return value
 
 
 def joint_miss_probability(q1: float, q2: float, rho: float) -> float:

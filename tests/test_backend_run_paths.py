@@ -43,8 +43,12 @@ def test_service_rejects_run_ids_that_leave_the_runs_directory(run_id: str) -> N
 def test_http_rejects_non_canonical_run_ids_before_touching_disk(run_id: str) -> None:
     with TestClient(app) as client:
         for route in ("validate-artifact", "backup", "restore"):
-            response = client.post(f"/api/run/{route}", json={"run_id": run_id})
-            assert response.status_code == 422, (route, run_id, response.text)
+            retired = client.post(f"/api/run/{route}", json={"run_id": run_id})
+            assert retired.status_code in (404, 405), (route, run_id, retired.text)
+        replay = client.post(f"/api/scene-lab/virtual/runs/{run_id}/replay")
+        assert replay.status_code in (400, 404, 405, 422), (run_id, replay.text)
+        diag = client.get(f"/api/diagnostics/runs/{run_id}/manifest.json")
+        assert diag.status_code in (400, 404, 422), (run_id, diag.text)
 
 
 def test_invalid_ids_leave_no_directory_behind() -> None:

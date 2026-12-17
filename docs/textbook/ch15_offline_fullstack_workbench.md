@@ -33,7 +33,7 @@
 打开 ArSpecTwin 的前端入口文件 `frontend/index.html` 与依赖清单 `frontend/package.json`，可以看到极度克制的离线工程选择：
 
 - `frontend/index.html` 全文仅 13 行，除了本地图标 `/favicon.svg` 与模块入口 `/src/main.tsx` 外，**不含任何外域 URL**；
-- `frontend/package.json` 的运行时依赖仅有 `react` 与 `react-dom` 两项，开发构建链由 `vite`、`typescript`、`tailwindcss`（`@tailwindcss/vite`）与 `oxlint` 组成，光谱曲线与热图（如 `frontend/src/components/SpectrumChart.tsx`、`frontend/src/components/ScanHeatmap.tsx`）采用纯本地 SVG 渲染，不依赖在线字体或云端图表服务；
+- `frontend/package.json` 的运行时依赖仅有 `react` 与 `react-dom` 两项，开发构建链由 `vite`、`typescript`、`tailwindcss`（`@tailwindcss/vite`）与 `oxlint` 组成，光谱曲线与热图（如 `frontend/src/components/spectrum/SpectrumChart.tsx`、`frontend/src/components/charts/ScanHeatmap.tsx`）采用纯本地 SVG 渲染，不依赖在线字体或云端图表服务；
 - 经 `npm run build` 编译打包后，全部 JavaScript、CSS 与矢量资源被内联或输出为带内容哈希的本地静态文件，写入 `frontend/dist/` 目录，拔掉网线后功能完全不受影响。
 
 ### 15.1.2 开发态反向代理与生产态单端口同源托管
@@ -115,7 +115,7 @@ ArSpecTwin 在 `AGENTS.md` §12 中为 `backend/` 与 `frontend/` 确立了不�
 | **13 个历史只读页** | `m1_demo_hub.py`、`m1_research.py`、`m1_exposure.py`、`m1_prediction.py`、`m1_recovery.py`、`m2_retrieval.py`、`m2_mechanism.py`、`m2_mixing.py`、`m2_nodes.py`、`m2_saved.py` | `arspectwin.platform.*`、`arspectwin.datasets.*`、`arspectwin.learn.*` | 懒加载只读封装已保存的科研报告与检索任务，缺数据时显式阻断 |
 | **遗留门户编排** | `portals.py` | `workflows/serve_*.py`（31 个脚本） | AST 参数发现、白名单无 shell 启动与日志诊断 |
 
-以最直观的 `backend/routers/spectrum.py` 为例，观察一个合格的**科研薄适配层（Thin Adapter）**应该做什么、又不该做什么：
+以最直观的 `backend/routers/scene_lab.py` 为例，观察一个合格的**科研薄适配层（Thin Adapter）**应该做什么、又不该做什么：
 
 1. **只做边界单位换算与契约构造**：研究者习惯输入纳米（ $\mathrm{nm}$ ）与皮米（ $\mathrm{pm}$ ），于是 `SpectrumPreviewRequest`（定义于 `backend/schemas.py`）以 `center_wavelength_nm`、`gaussian_sigma_pm`、`lorentz_hwhm_pm` 接收并执行严格区间校验（例如 `gt=100.0, lt=2000.0`、`sample_count` 限定在 `[101, 200001]` 防止内存耗尽）。进入路由函数后，代码仅做确定性 SI 换算：
 
@@ -137,7 +137,7 @@ ArSpecTwin 在第二轮独立审查（R04）中明确叫停了这种做法，并
 为什么这两者在工程后果上天差地别？
 
 - **关闭 `warn_return_any` 是“全局致盲”**：一旦对整个 `backend.*` 关闭告警，后续任何开发者在路由层不小心把一个返回 `Any` 的未类型化表达式（例如误拼的 JSON 键、返回 `None` 的辅助函数或单位未换算的 NumPy 标量）直接塞进声明返回 `float` 或 `str` 的函数，静态类型检查器都会静默放行，错误被推迟到运行时才爆发；
-- **逐处显式 `cast` 是“局部审计标记”**：正如 `backend/m1_demo_hub.py` 与 `backend/runs.py` 所展示的：
+- **逐处显式 `cast` 是“局部审计标记”**：正如 `backend/history_reader.py` 与 `backend/runs.py` 所展示的：
   ```python
   def overview(self) -> dict[str, Any]:
       return cast(dict[str, Any], self._ensure().metadata())
@@ -148,7 +148,7 @@ ArSpecTwin 在第二轮独立审查（R04）中明确叫停了这种做法，并
   ```
   每一处 `cast` 都在代码审查中像荧光笔一样标出“此处跨过了动态旧接口与强类型新契约的边界”，且范围严格收束在单行表达式，不会掩盖函数体其余部分的任何类型错误。
 
-与此同时，`AGENTS.md` §12 还要求**所有返回 `dict[str, object]` 的页面端点必须显式声明 `response_model`**（例如 `backend/routers/m1_demo_hub.py` 中的 `@router.get("/status", response_model=dict[str, object])`）。这样 FastAPI 会在启动期把响应结构写入 OpenAPI Schema，并在序列化出口执行一致的类型校验，避免无意间把 `Path` 对象或不可 JSON 序列化的内部类直接泄露给响应层。
+与此同时，`AGENTS.md` §12 还要求**所有返回 `dict[str, object]` 的页面端点必须显式声明 `response_model`**（例如 `backend/routers/history.py` 中的 `@router.get("/status", response_model=dict[str, object])`）。这样 FastAPI 会在启动期把响应结构写入 OpenAPI Schema，并在序列化出口执行一致的类型校验，避免无意间把 `Path` 对象或不可 JSON 序列化的内部类直接泄露给响应层。
 
 ### 15.2.3 科学可视化铁律：严禁前端对后端数组做二次聚合
 
@@ -164,7 +164,7 @@ ArSpecTwin 在第二轮独立审查（R04）中明确叫停了这种做法，并
 2. **引入隐式维度语义扭曲**：不同触发时刻（`trigger`）在脉冲放电（如 HiPIMS）中可能对应完全不同的等离子体演化相位，把跨触发数据静默求和会把时间分辨特征彻底抹平；
 3. **表单状态与产物状态错位风险**：若用户改了输入框参数但尚未点击重新运行，按表单数值计算维度会与实际落盘数组失配。
 
-审阅修复后的 `frontend/src/components/SyntheticRun.tsx`（第 101–121 行），可以看到极其规范的科研前端写法：
+审阅修复后的 `frontend/src/workspaces/results/ResultsWorkspace.tsx`（第 101–121 行），可以看到极其规范的科研前端写法：
 
 ```tsx
 // 形状直接从产物数组回读，而非读取可能已被修改的表单输入
@@ -228,11 +228,11 @@ const accumulatedSlice = triggerCount > 0 ? result!.scan_accumulated_counts[sele
   }
   ```
   前端据此渲染清晰的“本地产物阻塞提示卡片”，逐条列出 `missing` 中的仓库相对路径，指导用户补齐数据，同时浏览器控制台保持 0 报错；
-- 若有外部脚本绕过 `/status` 探针，直接请求 `GET /api/m1/demo/overview` 或 `GET /api/m2/saved/comparison/metadata`，后端的 `backend/routers/m1_demo_hub.py` 与 `backend/routers/m2_saved.py` 则捕获底层 `RuntimeError` 并果断抛出 `HTTPException(status_code=409, detail=str(error))`——以强状态码阻断静默错误，绝不让调用方拿到伪造的空曲线！
+- 若有外部脚本绕过 `/status` 探针，直接请求 `GET /api/m1/demo/overview` 或 `GET /api/m2/saved/comparison/metadata`，后端的 `backend/routers/history.py` 与 `backend/routers/history.py` 则捕获底层 `RuntimeError` 并果断抛出 `HTTPException(status_code=409, detail=str(error))`——以强状态码阻断静默错误，绝不让调用方拿到伪造的空曲线！
 
 ### 15.3.3 懒加载、线程安全与不可伪造的阻塞态
 
-打开 `backend/m1_demo_hub.py` 与 `backend/m2_saved.py`，可以看到 13 个历史只读服务遵循统一的实现模板：
+打开 `backend/history_reader.py` 与 `backend/history_reader.py`，可以看到 13 个历史只读服务遵循统一的实现模板：
 
 1. **懒初始化（Lazy Initialization）**：不在进程启动 `import` 阶段去读 `reports/`，而是在首次访问 `_ensure()` 时才构造旧只读读取器（如 `DemoHub(CONFIG)` 或 `SavedTemperatureComparison(reports_root=REPORTS_ROOT)`）。这使得缺报告的新机器能够在不到 1 秒内无错启动整个工作台；
 2. **可重入互斥锁（`threading.RLock`）**：由于 FastAPI 同步路由在线程池中并发执行，`_ensure()` 与 `close()` 均受 `self._lock` 保护，防止并发首访重复构造读取器或与停机清理竞争；
@@ -301,11 +301,11 @@ const accumulatedSlice = triggerCount > 0 ? result!.scan_accumulated_counts[sele
 
 ### 15.4.3 遗留门户的受控进程编排：AST 反射、防选项注入与真实就绪探针
 
-ArSpecTwin 保留了 31 个基于标准库 `http.server` 编写的历史 M1/M2 门户脚本（`workflows/serve_*.py`），并通过 `backend/portal_manager.py` 在现代工作台中提供统一的参数表单、启停控制与 `<iframe>` 回退嵌入。让 Web 后端替用户启动本地子进程属于典型的“高危特权操作”，一旦疏忽就会演变为远程命令执行（Remote Code Execution, RCE）。
+ArSpecTwin 保留了 31 个基于标准库 `http.server` 编写的历史 M1/M2 门户脚本（`workflows/serve_*.py`），并通过 `workflows/serve_m1_portal.py` 在现代工作台中提供统一的参数表单、启停控制与 `<iframe>` 回退嵌入。让 Web 后端替用户启动本地子进程属于典型的“高危特权操作”，一旦疏忽就会演变为远程命令执行（Remote Code Execution, RCE）。
 
-精读 `backend/portal_manager.py`（全文件 269 行），可以看到一套教科书级的安全进程编排四步曲：
+精读 `workflows/serve_m1_portal.py`（全文件 269 行），可以看到一套教科书级的安全进程编排四步曲：
 
-1. **目录白名单发现（无任意脚本执行）**：`discover()` 在初始化时扫描 `workflows/serve_*.py` 构建固定目录字典 `self._catalog`（由 `tests/test_backend_portals.py` 断言精确发现全部 31 个脚本）。`launch(name, values)` 仅接受目录中的已知键名，任何未知 `name` 直接抛出 `ValueError`（HTTP `400`）；
+1. **目录白名单发现（无任意脚本执行）**：`discover()` 在初始化时扫描 `workflows/serve_*.py` 构建固定目录字典 `self._catalog`（由 `tests/test_backend_hardening.py` 断言精确发现全部 31 个脚本）。`launch(name, values)` 仅接受目录中的已知键名，任何未知 `name` 直接抛出 `ValueError`（HTTP `400`）；
 2. **基于抽象语法树（AST）的零执行参数反射**：工作台前端需要动态渲染每个旧门户支持的 CLI 参数（类型、选项、默认值、是否必填）。如果采用 `importlib` 动态导入脚本或执行 `--help` 子进程，不仅开销大，而且存在导入期副作用风险。`_arguments(path)` 使用标准库 `ast.parse` 静态解析源码，遍历所有 `.add_argument(...)` 调用节点，并仅用安全的 `ast.literal_eval` 提取字面量，在**完全不执行目标脚本代码**的前提下精确还原 `bool`、`choice`、`int`、`json`、`text` 五类参数模式；
 3. **无 Shell 启动 + 防命令行选项注入（M06）**：启动子进程严格使用参数列表 `subprocess.Popen(argv, ...)`（默认 `shell=False`），从根源杜绝 `; rm -rf`、`&&`、反引号等 Shell 元字符注入。但即使没有 Shell，依然存在一种隐蔽攻击——**参数选项注入（Argument / Flag Injection）**！当用户的文本参数值以短横线 `-` 开头（例如 `--language=en`、`-o` 或 JSON 列表中的恶意项），或整数参数为负数（如 `-1`）时，子进程的 `argparse` 会把它误认作一个全新的命令行开关而非参数值！为此 `PortalManager._argv` 实施双重拦截：
    - 所有文本与 JSON 列表元素必须通过 `_reject_flag_like()`：若 `str(value).startswith("-")`，立刻抛出 `ValueError`；
@@ -328,7 +328,7 @@ ArSpecTwin 保留了 31 个基于标准库 `http.server` 编写的历史 M1/M2 �
 frame-ancestors 'self' http://localhost:* http://127.0.0.1:*
 ```
 
-更具教学价值的，是围绕这条安全规则在第三轮独立代码审查中暴露出的**测试盲区**与修复过程（精读 `tests/test_backend_portals.py` 第 132–185 行）：
+更具教学价值的，是围绕这条安全规则在第三轮独立代码审查中暴露出的**测试盲区**与修复过程（精读 `tests/test_backend_hardening.py` 第 132–185 行）：
 
 - **第一版静态检查的致命漏洞**：早期测试在源码中搜索 `"frame-ancestors"` 字面量，凡是包含该字符串的文件就检查它是否等于回环白名单。听起来天衣无缝，但在第三轮审查中却发现两个重要门户 `src/arspectwin/datasets/m1_analysis_browser.py` 与 `src/arspectwin/datasets/m1_recovery_browser.py` 被静默漏检了！原因何在？因为它们并没有手写 `"frame-ancestors"` 字面量，而是直接引用了共享常量 `m1_browser.CSP` 并发送 `self.send_header("Content-Security-Policy", browser.CSP)`！
 - **动态派生 + 锚定发射点的彻底解法**：新版 `test_legacy_portal_csp_allows_only_loopback_workbench_embedding` 采用三层自动化推导：
@@ -371,20 +371,20 @@ frame-ancestors 'self' http://localhost:* http://127.0.0.1:*
    - (a) 请依据 15.2.3 节的“严禁前端二次聚合/重算科学量”铁律，指出该提议在数值一致性、哈希可追溯性与物理假设审查上会引发哪三类风险；
    - (b) 如果确有展示该诊断量的需求，请设计符合 ArSpecTwin 薄适配层规范的改动路径（涉及 `src/arspectwin/`、`backend/schemas.py`、产物校验与前端组件）。
 
-3. **（类型防线与 `mypy strict`）** 打开 `pyproject.toml` 与 `backend/m1_demo_hub.py`：
+3. **（类型防线与 `mypy strict`）** 打开 `pyproject.toml` 与 `backend/history_reader.py`：
    - (a) 解释为什么在 `pyproject.toml` 中对 `PySide6.*` 配置了 `ignore_missing_imports = true`，却坚决拒绝对 `backend.*` 关闭 `warn_return_any`；
-   - (b) 假设 `backend/routers/m1_demo_hub.py` 中的 `status()` 端点不小心遗漏了 `response_model=dict[str, object]`，且底层某次重构意外把一个 `pathlib.Path` 对象放进了返回字典，分析这会对 OpenAPI 文档与客户端契约造成什么影响。
+   - (b) 假设 `backend/routers/history.py` 中的 `status()` 端点不小心遗漏了 `response_model=dict[str, object]`，且底层某次重构意外把一个 `pathlib.Path` 对象放进了返回字典，分析这会对 OpenAPI 文档与客户端契约造成什么影响。
 
 4. **（HTTP 状态码与缺数据语义设计）** 对比以下两种缺本地报告时的 API 设计方案：
    - 方案 A：`GET /api/m2/mechanism/status` 返回 `404 Not Found`；`GET /api/m2/mechanism/metadata` 返回 `200 OK` 及 `{"contributions": []}`；
    - 方案 B（ArSpecTwin 当前方案）：`GET /api/m2/mechanism/status` 返回 `200 OK` 且 `{"available": false, "missing": [...]}`；`GET /api/m2/mechanism/metadata` 返回 `409 Conflict`。
    请结合 `docs/backend_error_codes.zh.md`，分别从“前端探针可观测性”“防止科学假零误读”与“HTTP 语义准确性（`404` vs `409` vs `422`）”三个角度论证为何方案 B 显著优于方案 A。
 
-5. **（安全边界深度分析）** 阅读 `backend/runs.py` 与 `backend/portal_manager.py`：
+5. **（安全边界深度分析）** 阅读 `backend/runs.py` 与 `workflows/serve_m1_portal.py`：
    - (a) 为什么 `Path("D:/ArSpecTwin/runs") / "C:/Windows"` 在 Python 中极其危险？在已经使用正则 `^[0-9a-f]{12}$` 校验 `run_id` 的前提下，为什么 `runs._run_dir` 仍然必须调用 `.resolve().is_relative_to(RUNS_ROOT.resolve())`？
    - (b) 假设旧门户 `serve_research_overview.py` 接受一个整型参数 `--port` 和一个文本参数 `--output-dir`，且后端已采用 `subprocess.Popen(argv, shell=False)`。如果不加 `_reject_flag_like` 与非负整数校验，当调用方传入 `{"output_dir": "--check-only"}` 时，`argv` 会变成什么？子进程的 `argparse` 将如何解释它？
 
-6. **（编程作业：扩展架构守护测试）** 阅读 `tests/test_backend_portals.py` 与 `tests/test_backend_hardening.py`，编写一个独立的 pytest 检查函数（放在你自己的草稿或实验副本中运行，不提交破坏原仓规则）：
+6. **（编程作业：扩展架构守护测试）** 阅读 `tests/test_backend_hardening.py` 与 `tests/test_backend_hardening.py`，编写一个独立的 pytest 检查函数（放在你自己的草稿或实验副本中运行，不提交破坏原仓规则）：
    - (a) 扫描 `frontend/index.html` 与 `frontend/src/` 下全部 `.ts`/`.tsx`/`.css` 文件，断言其中不存在指向外部 CDN 的 `http://` 或 `https://` `<script>`/`<link>`/`@import` 引用（允许纯文档注释或本地 `127.0.0.1`/`localhost` 回环地址）；
    - (b) 遍历 `backend.main.create_app().routes` 中全部以 `/api/` 开头的 `APIRoute`，核查哪些端点声明了 `response_model`、哪些返回原生 `Response`/`FileResponse`，验证与 `AGENTS.md` §12 约束的一致性。
 
@@ -398,7 +398,7 @@ frame-ancestors 'self' http://localhost:* http://127.0.0.1:*
 4. Ramírez, S. *FastAPI Documentation: Lifespan Events, Response Model, and Testing*. https://fastapi.tiangolo.com/ （FastAPI 异步生命周期、Pydantic 响应模型与 `TestClient` 进程内测试官方文档。）
 5. Python Software Foundation. *`ast` — Abstract Syntax Trees & `pathlib` — Object-oriented filesystem paths*. Python 3.12/3.13 Official Documentation.（`ast.literal_eval` 安全字面量求值与 `Path.resolve()`/`is_relative_to()` 跨平台重解析点语义的权威参考。）
 6. ArSpecTwin 后端状态码与安全工程契约：[docs/backend_error_codes.zh.md](../backend_error_codes.zh.md)、[AGENTS.md](../../AGENTS.md) §4 与 §12、[docs/project_status.zh.md](../project_status.zh.md)。
-7. ArSpecTwin 关键源码与回归测试：`backend/main.py`、`backend/runs.py`、`backend/portal_manager.py`、`src/arspectwin/web.py`、`tests/test_backend_portals.py`、`tests/test_backend_run_paths.py`、`tests/test_backend_hardening.py`。
+7. ArSpecTwin 关键源码与回归测试：`backend/main.py`、`backend/runs.py`、`workflows/serve_m1_portal.py`、`src/arspectwin/web.py`、`tests/test_backend_hardening.py`、`tests/test_backend_run_paths.py`、`tests/test_backend_hardening.py`。
 
 ---
 
