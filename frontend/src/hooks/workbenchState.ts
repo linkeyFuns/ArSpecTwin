@@ -8,6 +8,7 @@ import type {
   DomainIntersectionResult,
   ModelCapability,
   NumericalSynthesisOptions,
+  OperatorConsumptionProfile,
   PhysicalQuantityEntry,
   PresetTemplateDescriptor,
   PresetTemplateId,
@@ -39,6 +40,7 @@ export interface ScientificModelState {
   templateId: PresetTemplateId
   presetTemplates: PresetTemplateDescriptor[]
   capabilities: ModelCapability[]
+  operatorConsumption: OperatorConsumptionProfile[]
   physicalQuantities: PhysicalQuantityEntry[]
   spec: ScientificModelSpec | null
   numericalOptions: NumericalSynthesisOptions
@@ -62,6 +64,7 @@ export interface InstrumentConfigurationState {
   randomSeed: number
   saveArtifacts: boolean
   instrumentRevision: number
+  syncNotice: string | null
   pending: boolean
   error: string | null
 }
@@ -112,6 +115,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       templateId: 'ar_i',
       presetTemplates: [],
       capabilities: [],
+      operatorConsumption: [],
       physicalQuantities: [],
       spec: null,
       numericalOptions: {
@@ -138,6 +142,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       randomSeed: 20261214,
       saveArtifacts: false,
       instrumentRevision: 0,
+      syncNotice: null,
       pending: false,
       error: null,
     },
@@ -171,7 +176,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
 }
 
 export type WorkbenchAction =
-  | { type: 'BOOTSTRAP_SIMULATION'; templates: PresetTemplateDescriptor[]; capabilities: ModelCapability[]; quantities: PhysicalQuantityEntry[]; builtinPresets: VirtualInstrumentConfig[]; savedConfigs: SavedInstrumentConfigSummary[] }
+  | { type: 'BOOTSTRAP_SIMULATION'; templates: PresetTemplateDescriptor[]; capabilities: ModelCapability[]; operatorConsumption: OperatorConsumptionProfile[]; quantities: PhysicalQuantityEntry[]; builtinPresets: VirtualInstrumentConfig[]; savedConfigs: SavedInstrumentConfigSummary[] }
   | { type: 'SET_SPEC_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_PRESET_SPEC'; templateId: PresetTemplateId; spec: ScientificModelSpec }
   | { type: 'UPDATE_SCIENTIFIC_SPEC'; spec: ScientificModelSpec }
@@ -181,7 +186,7 @@ export type WorkbenchAction =
   | { type: 'SET_SOURCE_RESULT'; result: SourceSynthesisResult; specJson: string }
   | { type: 'SET_INSTRUMENT_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_INSTRUMENT_ENABLED'; enabled: boolean }
-  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig }
+  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null }
   | { type: 'SET_SAVED_CONFIGS'; savedConfigs: SavedInstrumentConfigSummary[] }
   | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics | null }
   | { type: 'SET_OBSERVE_OPTIONS'; sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }
@@ -211,6 +216,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ...state.scientificModel,
           presetTemplates: action.templates,
           capabilities: action.capabilities,
+          operatorConsumption: action.operatorConsumption,
           physicalQuantities: action.quantities,
         },
         instrument: {
@@ -253,8 +259,25 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           error: null,
         },
       }
-    case 'UPDATE_SCIENTIFIC_SPEC':
+    case 'UPDATE_SCIENTIFIC_SPEC': {
       // Editing any physical model parameter immediately invalidates cached source & observation.
+      // When wavelength_medium changes, automatically synchronize the active instrument medium (V0.9.2 C06).
+      const nextMedium = action.spec.spectral_representation.wavelength_medium ?? 'vacuum'
+      const curInstrument = state.instrument.activeConfig
+      const mediumChanged =
+        curInstrument !== null &&
+        (curInstrument.wavelength_medium ?? 'vacuum') !== nextMedium
+      const nextInstrumentState: InstrumentConfigurationState = mediumChanged
+        ? {
+            ...state.instrument,
+            activeConfig: {
+              ...curInstrument,
+              wavelength_medium: nextMedium,
+            },
+            instrumentRevision: state.instrument.instrumentRevision + 1,
+            syncNotice: `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`,
+          }
+        : state.instrument
       return {
         ...state,
         scientificModel: {
@@ -267,6 +290,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           pending: false,
           error: null,
         },
+        instrument: nextInstrumentState,
         observation: {
           ...state.observation,
           result: null,
@@ -277,6 +301,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           error: null,
         },
       }
+    }
     case 'UPDATE_NUMERICAL_OPTIONS':
       return {
         ...state,
@@ -360,6 +385,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ...state.instrument,
           activeConfig: action.config,
           instrumentRevision: state.instrument.instrumentRevision + 1,
+          syncNotice: action.syncNotice === undefined ? null : action.syncNotice,
           error: null,
         },
         observation: {
@@ -526,6 +552,9 @@ export interface WorkbenchController {
   setInstrumentEnabled: (enabled: boolean) => void
   updateInstrumentConfig: (config: VirtualInstrumentConfig) => void
   selectInstrumentPreset: (configId: string) => Promise<void>
+  adaptInstrumentWindowToSource: () => Promise<VirtualInstrumentConfig | null>
+  saveInstrumentConfig: (configId: string) => Promise<SavedInstrumentConfigSummary | null>
+  loadSavedInstrumentConfig: (configId: string) => Promise<VirtualInstrumentConfig | null>
   setObserveOptions: (opts: { sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }) => void
   observeWithInstrument: () => Promise<VirtualObserveResponse | null>
   runParameterSweep: (
@@ -605,7 +634,11 @@ export function createWorkbenchController(
           band_min_nm: win ? win[0] : matchingPreset.band_min_nm,
           band_max_nm: win ? win[1] : matchingPreset.band_max_nm,
         }
-        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: nextInstrument })
+        dispatch({
+          type: 'UPDATE_INSTRUMENT_CONFIG',
+          config: nextInstrument,
+          syncNotice: null,
+        })
       }
       return spec
     } catch (err) {
@@ -629,6 +662,7 @@ export function createWorkbenchController(
           type: 'BOOTSTRAP_SIMULATION',
           templates: presets.preset_templates ?? [],
           capabilities: caps.capabilities ?? [],
+          operatorConsumption: caps.operator_parameter_consumption ?? [],
           quantities: caps.physical_quantities ?? [],
           builtinPresets: presets.builtin_presets ?? [],
           savedConfigs: presets.saved_configs ?? [],
@@ -757,7 +791,7 @@ export function createWorkbenchController(
         ) {
           return
         }
-        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: adapted })
+        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: adapted, syncNotice: null })
         dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: adapted.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
       } catch (err) {
@@ -769,6 +803,136 @@ export function createWorkbenchController(
         ) {
           dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
         }
+      }
+    },
+    async adaptInstrumentWindowToSource() {
+      const state = getState()
+      const spec = state.scientificModel.spec
+      const active = state.instrument.activeConfig
+      if (!spec || !active) return null
+      const reqId = ++instrumentPresetReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const capturedInstRev = state.instrument.instrumentRevision
+      dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
+      try {
+        const adapted = await simulationApi.adaptInstrumentWindow(
+          {
+            source_min_nm: spec.spectral_representation.source_min_nm,
+            source_max_nm: spec.spectral_representation.source_max_nm,
+            instrument: {
+              ...active,
+              wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
+            },
+          },
+          opts,
+        )
+        const latest = getState()
+        if (
+          reqId !== instrumentPresetReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.instrument.instrumentRevision !== capturedInstRev
+        ) {
+          return null
+        }
+        dispatch({
+          type: 'UPDATE_INSTRUMENT_CONFIG',
+          config: adapted,
+          syncNotice: `观测窗口已适配至 ${adapted.band_min_nm.toFixed(2)} – ${adapted.band_max_nm.toFixed(2)} nm（${adapted.wavelength_medium ?? 'vacuum'}），物理源谱缓存保持不变。`,
+        })
+        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
+        return adapted
+      } catch (err) {
+        const latest = getState()
+        if (
+          reqId === instrumentPresetReqSeq &&
+          latest.scientificModel.specRevision === capturedSpecRev &&
+          latest.instrument.instrumentRevision === capturedInstRev
+        ) {
+          dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        }
+        return null
+      }
+    },
+    async saveInstrumentConfig(configId) {
+      const state = getState()
+      const active = state.instrument.activeConfig
+      const trimmed = configId.trim()
+      if (!active || !trimmed) return null
+      dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
+      try {
+        const saved = await simulationApi.saveInstrumentConfig(
+          {
+            config_id: trimmed,
+            config: { ...active, config_id: trimmed },
+          },
+          opts,
+        )
+        const summary: SavedInstrumentConfigSummary = {
+          config_id: saved.config_id,
+          label: saved.config.label,
+          mode: saved.config.mode,
+          kind: saved.config.kind,
+          config_sha256: saved.config_sha256,
+          relative_path: saved.relative_path,
+        }
+        const existing = getState().instrument.savedConfigs.filter(
+          (item) => item.config_id !== summary.config_id,
+        )
+        dispatch({ type: 'SET_SAVED_CONFIGS', savedConfigs: [summary, ...existing] })
+        dispatch({
+          type: 'UPDATE_INSTRUMENT_CONFIG',
+          config: saved.config,
+          syncNotice: `已保存仪器配置 ${saved.config_id}（${saved.relative_path}）。`,
+        })
+        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
+        return summary
+      } catch (err) {
+        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        return null
+      }
+    },
+    async loadSavedInstrumentConfig(configId) {
+      const state = getState()
+      const spec = state.scientificModel.spec
+      const reqId = ++instrumentPresetReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const capturedInstRev = state.instrument.instrumentRevision
+      dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
+      try {
+        const loaded = await simulationApi.loadInstrumentConfig(configId, opts)
+        const latest = getState()
+        if (
+          reqId !== instrumentPresetReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.instrument.instrumentRevision !== capturedInstRev
+        ) {
+          return null
+        }
+        const loadedCfg = loaded.config
+        const synced: VirtualInstrumentConfig = spec
+          ? {
+              ...loadedCfg,
+              wavelength_medium: spec.spectral_representation.wavelength_medium ?? loadedCfg.wavelength_medium ?? 'vacuum',
+            }
+          : loadedCfg
+        dispatch({
+          type: 'UPDATE_INSTRUMENT_CONFIG',
+          config: synced,
+          syncNotice: `已加载已保存仪器配置 ${synced.config_id}。`,
+        })
+        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: synced.kind !== 'ideal_spectrum' })
+        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
+        return synced
+      } catch (err) {
+        const latest = getState()
+        if (
+          reqId === instrumentPresetReqSeq &&
+          latest.scientificModel.specRevision === capturedSpecRev &&
+          latest.instrument.instrumentRevision === capturedInstRev
+        ) {
+          dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        }
+        return null
       }
     },
     setObserveOptions(options) {

@@ -6,6 +6,7 @@ import { ScanHeatmap } from '../../components/charts/ScanHeatmap.tsx'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
+import type { TrackedParameter, VirtualInstrumentConfig } from '../../types/instrument.ts'
 import { parseNumberSeries, shortDigest } from '../../utils/format.ts'
 import { DiagnosticsForm } from '../analysis/DiagnosticsForm.tsx'
 import { DiagnosticsResults } from '../analysis/DiagnosticsResults.tsx'
@@ -23,6 +24,22 @@ const SWEEP_PARAM_OPTIONS: ReadonlyArray<{ value: SweepParam; label: string }> =
   { value: 'electron_temperature_eV', label: '电子温度 T_e (eV)' },
   { value: 'electron_density_m3', label: '电子密度 n_e (m⁻³)' },
 ]
+
+function withTrackedValue(
+  param: TrackedParameter | undefined,
+  value: number,
+  unit: string,
+): TrackedParameter {
+  return {
+    unit,
+    source: 'user_defined',
+    is_assumption: true,
+    reviewed: false,
+    ...(param ?? {}),
+    value,
+    ...(param?.source === 'unknown' ? { source: 'user_defined' as const } : {}),
+  }
+}
 
 export function VirtualExperimentsWorkspace({
   onOpenSimulation,
@@ -42,10 +59,14 @@ export function VirtualExperimentsWorkspace({
   const [opticsSummary, setOpticsSummary] = useState<string | null>(null)
   const [opticsError, setOpticsError] = useState<string | null>(null)
 
+  // Save custom instrument config ID
+  const [saveConfigId, setSaveConfigId] = useState('custom-instrument-v092')
+
   // Sweep inputs
   const [sweepParam, setSweepParam] = useState<SweepParam>('excitation_temperature_eV')
   const [sweepValuesText, setSweepValuesText] = useState('0.8, 1.0, 1.2')
   const [sweepSave, setSweepSave] = useState(false)
+  const [extraSweepPresetIds, setExtraSweepPresetIds] = useState<string[]>([])
 
   const spec = scientificModel.spec
   const activeCfg = instrument.activeConfig
@@ -53,6 +74,20 @@ export function VirtualExperimentsWorkspace({
   const compatiblePresets = instrument.builtinPresets.filter(
     (p) => !capability || capability.supported_instrument_kinds.includes(p.kind),
   )
+
+  const windowOrMediumMismatch =
+    instrument.enabled &&
+    spec !== null &&
+    activeCfg !== null &&
+    (activeCfg.band_min_nm < spec.spectral_representation.source_min_nm ||
+      activeCfg.band_max_nm > spec.spectral_representation.source_max_nm ||
+      (activeCfg.wavelength_medium ?? 'vacuum') !==
+        (spec.spectral_representation.wavelength_medium ?? 'vacuum'))
+
+  const updateCfg = (patch: Partial<VirtualInstrumentConfig>) => {
+    if (!activeCfg) return
+    controller.updateInstrumentConfig({ ...activeCfg, ...patch })
+  }
 
   const deriveOptics = async () => {
     if (!spec) return
@@ -89,14 +124,28 @@ export function VirtualExperimentsWorkspace({
     }
   }
 
+  const toggleExtraSweepPreset = (configId: string) => {
+    setExtraSweepPresetIds((prev) =>
+      prev.includes(configId) ? prev.filter((id) => id !== configId) : [...prev, configId],
+    )
+  }
+
   const runSweep = async () => {
     if (!spec || !activeCfg) return
     const values = parseNumberSeries(sweepValuesText)
+    const extras = compatiblePresets
+      .filter((p) => extraSweepPresetIds.includes(p.config_id) && p.config_id !== activeCfg.config_id)
+      .map((p) => ({
+        ...p,
+        wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
+        band_min_nm: activeCfg.band_min_nm,
+        band_max_nm: activeCfg.band_max_nm,
+      }))
     await controller.runParameterSweep({
       scientific_spec: spec,
       parameter: sweepParam,
       values,
-      instruments: [activeCfg],
+      instruments: [activeCfg, ...extras],
       save_artifacts: sweepSave,
     })
   }
@@ -133,15 +182,35 @@ export function VirtualExperimentsWorkspace({
               </span>
             </>
           ) : (
-            <>
-              <InfoBadge tone="warn">尚未合成缓存（观测时将按当前 ScientificModelSpec 自动合成）</InfoBadge>
-            </>
+            <InfoBadge tone="warn">尚未合成缓存（观测时将按当前 ScientificModelSpec 自动合成）</InfoBadge>
           )}
         </div>
         <button type="button" onClick={onOpenSimulation} className="workbench-secondary text-xs">
           ← 返回调整物理源谱
         </button>
       </div>
+
+      {instrument.syncNotice && (
+        <div className="rounded-md border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-sky-900">
+          {instrument.syncNotice}
+        </div>
+      )}
+
+      {windowOrMediumMismatch && spec && activeCfg && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+          <span>
+            仪器观测窗口 [{activeCfg.band_min_nm.toFixed(2)}, {activeCfg.band_max_nm.toFixed(2)}] nm（{activeCfg.wavelength_medium ?? 'vacuum'}）超出或偏离当前源谱窗口 [{spec.spectral_representation.source_min_nm}, {spec.spectral_representation.source_max_nm}] nm（{spec.spectral_representation.wavelength_medium ?? 'vacuum'}）。
+          </span>
+          <button
+            type="button"
+            disabled={instrument.pending}
+            onClick={() => void controller.adaptInstrumentWindowToSource()}
+            className="workbench-secondary text-xs"
+          >
+            {instrument.pending ? '适配中…' : '自动适配观测窗口至源谱范围'}
+          </button>
+        </div>
+      )}
 
       <ErrorAlert message={instrument.error ?? observation.error} />
 
@@ -150,14 +219,24 @@ export function VirtualExperimentsWorkspace({
           <div className="workbench-card space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900">虚拟仪器配置与观测执行</h2>
-              <label className="flex items-center gap-2 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={instrument.enabled}
-                  onChange={(e) => controller.setInstrumentEnabled(e.target.checked)}
-                />
-                启用虚拟仪器（关闭则输出纯物理理想谱）
-              </label>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  disabled={instrument.pending || !spec}
+                  onClick={() => void controller.adaptInstrumentWindowToSource()}
+                  className="workbench-secondary text-xs"
+                >
+                  适配源谱窗口
+                </button>
+                <label className="flex items-center gap-2 text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={instrument.enabled}
+                    onChange={(e) => controller.setInstrumentEnabled(e.target.checked)}
+                  />
+                  启用虚拟仪器（关闭则输出纯物理理想谱）
+                </label>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -178,13 +257,13 @@ export function VirtualExperimentsWorkspace({
               <Field label="观测起始波长 (nm)">
                 <NumberInput
                   value={activeCfg.band_min_nm}
-                  onChange={(band_min_nm) => controller.updateInstrumentConfig({ ...activeCfg, band_min_nm })}
+                  onChange={(band_min_nm) => updateCfg({ band_min_nm })}
                 />
               </Field>
               <Field label="观测终止波长 (nm)">
                 <NumberInput
                   value={activeCfg.band_max_nm}
-                  onChange={(band_max_nm) => controller.updateInstrumentConfig({ ...activeCfg, band_max_nm })}
+                  onChange={(band_max_nm) => updateCfg({ band_max_nm })}
                 />
               </Field>
               <Field label="通道 / 像素数">
@@ -193,9 +272,7 @@ export function VirtualExperimentsWorkspace({
                   min={8}
                   max={4096}
                   step={1}
-                  onChange={(n_channels) =>
-                    controller.updateInstrumentConfig({ ...activeCfg, n_channels: Math.round(n_channels) })
-                  }
+                  onChange={(n_channels) => updateCfg({ n_channels: Math.round(n_channels) })}
                 />
               </Field>
               {activeCfg.ilsf_fwhm_nm && (
@@ -206,15 +283,222 @@ export function VirtualExperimentsWorkspace({
                     max={5}
                     step={0.01}
                     onChange={(v) =>
-                      controller.updateInstrumentConfig({
-                        ...activeCfg,
-                        ilsf_fwhm_nm: { ...activeCfg.ilsf_fwhm_nm!, value: v },
+                      updateCfg({
+                        ilsf_fwhm_nm: withTrackedValue(activeCfg.ilsf_fwhm_nm, v, 'nm'),
                       })
                     }
                   />
                 </Field>
               )}
             </div>
+
+            {/* Detailed instrument parameters (V0.9.2 C05) */}
+            {activeCfg.kind !== 'ideal_spectrum' && (
+              <details className="rounded-md border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                <summary className="cursor-pointer font-medium text-slate-800">
+                  仪器精细参数（波长偏置 / 洛伦兹比例 / 曝光 / 门控时序 / 噪声与饱和）
+                </summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field label="波长偏置 offset (nm)">
+                    <NumberInput
+                      value={activeCfg.wavelength_offset_nm?.value ?? 0}
+                      min={-5}
+                      max={5}
+                      step={0.01}
+                      onChange={(v) =>
+                        updateCfg({
+                          wavelength_offset_nm: withTrackedValue(activeCfg.wavelength_offset_nm, v, 'nm'),
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="ILSF 洛伦兹比例 (0–1)">
+                    <NumberInput
+                      value={activeCfg.ilsf_lorentz_fraction?.value ?? 0}
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      onChange={(v) =>
+                        updateCfg({
+                          ilsf_lorentz_fraction: withTrackedValue(
+                            activeCfg.ilsf_lorentz_fraction,
+                            v,
+                            'dimensionless',
+                          ),
+                        })
+                      }
+                    />
+                  </Field>
+                  {(activeCfg.kind === 'array_spectrometer' ||
+                    activeCfg.kind === 'scanning_monochromator') && (
+                    <Field label="积分 / 曝光时间 (s)">
+                      <NumberInput
+                        value={activeCfg.exposure_s?.value ?? 0.1}
+                        min={1e-6}
+                        max={3600}
+                        step={0.01}
+                        onChange={(v) =>
+                          updateCfg({
+                            exposure_s: withTrackedValue(activeCfg.exposure_s, v, 's'),
+                          })
+                        }
+                      />
+                    </Field>
+                  )}
+                  <Field label="暗计数率 (counts/s)">
+                    <NumberInput
+                      value={activeCfg.dark_rate_counts_s?.value ?? 0}
+                      min={0}
+                      step={1}
+                      onChange={(v) =>
+                        updateCfg({
+                          dark_rate_counts_s: withTrackedValue(activeCfg.dark_rate_counts_s, v, 'counts/s'),
+                        })
+                      }
+                    />
+                  </Field>
+                  {(activeCfg.kind === 'array_spectrometer' ||
+                    activeCfg.kind === 'gated_intensified_array') && (
+                    <>
+                      <Field label="读出噪声 σ_read (counts)">
+                        <NumberInput
+                          value={activeCfg.read_noise_std_counts?.value ?? 3}
+                          min={0}
+                          step={0.5}
+                          onChange={(v) =>
+                            updateCfg({
+                              read_noise_std_counts: withTrackedValue(
+                                activeCfg.read_noise_std_counts,
+                                v,
+                                'counts',
+                              ),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="满阱饱和阈值 (counts)">
+                        <NumberInput
+                          value={activeCfg.full_well_counts?.value ?? 65535}
+                          min={100}
+                          step={1000}
+                          onChange={(v) =>
+                            updateCfg({
+                              full_well_counts: withTrackedValue(activeCfg.full_well_counts, v, 'counts'),
+                            })
+                          }
+                        />
+                      </Field>
+                    </>
+                  )}
+                  {activeCfg.kind === 'gated_intensified_array' && (
+                    <>
+                      <Field label="ICCD 门宽 gate_width (s)">
+                        <NumberInput
+                          value={activeCfg.gate_width_s?.value ?? 10e-6}
+                          onChange={(v) =>
+                            updateCfg({
+                              gate_width_s: withTrackedValue(activeCfg.gate_width_s, v, 's'),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="门延迟 gate_delay (s)">
+                        <NumberInput
+                          value={activeCfg.gate_delay_s?.value ?? 0}
+                          onChange={(v) =>
+                            updateCfg({
+                              gate_delay_s: withTrackedValue(activeCfg.gate_delay_s, v, 's'),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="像增强器增益 (counts/pe)">
+                        <NumberInput
+                          value={activeCfg.intensifier_gain?.value ?? 10}
+                          min={0.1}
+                          step={1}
+                          onChange={(v) =>
+                            updateCfg({
+                              intensifier_gain: withTrackedValue(
+                                activeCfg.intensifier_gain,
+                                v,
+                                'counts/photoelectron',
+                              ),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="累积脉冲数 (acquired_windows)">
+                        <NumberInput
+                          value={activeCfg.acquired_windows ?? 100}
+                          min={1}
+                          max={100000}
+                          step={10}
+                          onChange={(v) => updateCfg({ acquired_windows: Math.max(1, Math.round(v)) })}
+                        />
+                      </Field>
+                    </>
+                  )}
+                  {activeCfg.kind === 'pmt_mcs_time_resolved' && (
+                    <>
+                      <Field label="时间箱宽度 bin_width (s)">
+                        <NumberInput
+                          value={activeCfg.bin_width_s?.value ?? 5e-6}
+                          onChange={(v) =>
+                            updateCfg({
+                              bin_width_s: withTrackedValue(activeCfg.bin_width_s, v, 's'),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="时间箱个数 (bin_count)">
+                        <NumberInput
+                          value={activeCfg.bin_count ?? 20}
+                          min={1}
+                          max={2000}
+                          step={1}
+                          onChange={(v) => updateCfg({ bin_count: Math.max(1, Math.round(v)) })}
+                        />
+                      </Field>
+                      <Field label="触发延迟 gate_delay (s)">
+                        <NumberInput
+                          value={activeCfg.gate_delay_s?.value ?? 0}
+                          onChange={(v) =>
+                            updateCfg({
+                              gate_delay_s: withTrackedValue(activeCfg.gate_delay_s, v, 's'),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="触发抖动 σ_jitter (s)">
+                        <NumberInput
+                          value={activeCfg.trigger_jitter_sigma_s?.value ?? 0}
+                          min={0}
+                          onChange={(v) =>
+                            updateCfg({
+                              trigger_jitter_sigma_s: withTrackedValue(
+                                activeCfg.trigger_jitter_sigma_s,
+                                v,
+                                's',
+                              ),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="累积扫描窗口 (acquired_windows)">
+                        <NumberInput
+                          value={activeCfg.acquired_windows ?? 200}
+                          min={1}
+                          max={100000}
+                          step={10}
+                          onChange={(v) => updateCfg({ acquired_windows: Math.max(1, Math.round(v)) })}
+                        />
+                      </Field>
+                    </>
+                  )}
+                </div>
+              </details>
+            )}
 
             <details className="rounded-md border border-slate-200 bg-slate-50/70 p-3 text-xs">
               <summary className="cursor-pointer font-medium text-slate-800">
@@ -241,6 +525,50 @@ export function VirtualExperimentsWorkspace({
               </div>
               {opticsSummary && <p className="mt-2 font-mono text-[11px] text-slate-700">{opticsSummary}</p>}
               {opticsError && <p className="mt-2 text-red-700">{opticsError}</p>}
+            </details>
+
+            {/* Save / load custom virtual instrument configs (V0.9.2 C05) */}
+            <details className="rounded-md border border-slate-200 bg-slate-50/70 p-3 text-xs">
+              <summary className="cursor-pointer font-medium text-slate-800">
+                保存与加载自定义仪器配置（已保存 {instrument.savedConfigs.length} 项）
+              </summary>
+              <div className="mt-3 flex flex-wrap items-end gap-3">
+                <Field label="配置标识 (config_id)">
+                  <input
+                    type="text"
+                    value={saveConfigId}
+                    onChange={(e) => setSaveConfigId(e.target.value)}
+                    className="workbench-input w-56 font-mono text-xs"
+                  />
+                </Field>
+                <button
+                  type="button"
+                  disabled={instrument.pending || !saveConfigId.trim()}
+                  onClick={() => void controller.saveInstrumentConfig(saveConfigId)}
+                  className="workbench-secondary text-xs"
+                >
+                  保存当前仪器配置
+                </button>
+              </div>
+              {instrument.savedConfigs.length > 0 && (
+                <ul className="mt-3 divide-y divide-slate-200 text-[11px]">
+                  {instrument.savedConfigs.map((cfg) => (
+                    <li key={cfg.config_id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                      <span className="font-mono">
+                        {cfg.config_id} <span className="text-slate-500">({cfg.kind} · {shortDigest(cfg.config_sha256)})</span>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={instrument.pending}
+                        onClick={() => void controller.loadSavedInstrumentConfig(cfg.config_id)}
+                        className="font-medium text-[#184b54] underline"
+                      >
+                        加载
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </details>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
@@ -292,6 +620,9 @@ export function VirtualExperimentsWorkspace({
                   <InfoBadge tone={observation.result.kinetics_recomputed ? 'warn' : 'ok'}>
                     {observation.result.kinetics_recomputed ? '已触发源谱重算' : '复用缓存物理源谱'}
                   </InfoBadge>
+                  {observation.result.parent_run_id && (
+                    <InfoBadge tone="ok">父源谱血缘 {observation.result.parent_run_id}</InfoBadge>
+                  )}
                   <InfoBadge>{observation.result.capability_level}</InfoBadge>
                 </div>
               </div>
@@ -301,6 +632,15 @@ export function VirtualExperimentsWorkspace({
                 <MetricCard label="观测单位" value={observation.result.observation_unit} />
                 <MetricCard label="通道数" value={String(observation.result.observation_axis_nm.length)} />
               </div>
+
+              {observation.result.iccd_readout && (
+                <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                  <span className="font-semibold text-slate-800">ICCD 门控读出诊断：</span>
+                  <span className="ml-2 font-mono text-slate-700">
+                    门积分分段 {observation.result.iccd_readout.gate_integration_panels} · 估计相对误差 {observation.result.iccd_readout.gate_integration_relative_error_estimate.toExponential(2)} · 满阱饱和通道 {observation.result.iccd_readout.expected_full_well_mask.filter(Boolean).length}
+                  </span>
+                </div>
+              )}
 
               <SpectrumChart
                 x={observation.result.observation_axis_nm}
@@ -372,6 +712,27 @@ export function VirtualExperimentsWorkspace({
                 </label>
               </div>
             </div>
+            {activeCfg && compatiblePresets.length > 1 && (
+              <div className="space-y-1.5 text-xs">
+                <div className="font-medium text-slate-700">
+                  附加对照虚拟仪器（当前主仪器 <span className="font-mono">{activeCfg.config_id}</span> 已自动纳入）：
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {compatiblePresets
+                    .filter((p) => p.config_id !== activeCfg.config_id)
+                    .map((p) => (
+                      <label key={p.config_id} className="flex items-center gap-1.5 text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={extraSweepPresetIds.includes(p.config_id)}
+                          onChange={() => toggleExtraSweepPreset(p.config_id)}
+                        />
+                        {p.label}
+                      </label>
+                    ))}
+                </div>
+              </div>
+            )}
             <button
               type="button"
               disabled={observation.pending || !spec || !activeCfg}

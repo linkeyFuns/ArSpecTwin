@@ -13,8 +13,36 @@ type AnalysisTab = 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
 export function AnalysisWorkspace() {
   const [tab, setTab] = useState<AnalysisTab>('atomic-diagnostics')
   const { state, controller } = useWorkbench()
-  const { analysis } = state
+  const { scientificModel, observation, analysis } = state
   const study = useDiagnosticsStudy('analysis')
+
+  const identifySharedSpectrum = async (source: 'source' | 'observation') => {
+    if (source === 'source' && scientificModel.sourceResult) {
+      const sr = scientificModel.sourceResult
+      const vals = sr.spectrum.emergent_W_m2_sr_nm
+      const peakMax = Math.max(...vals, 0)
+      await controller.identifyLines({
+        wavelength_nm: sr.spectrum.wavelength_nm,
+        intensity: vals,
+        wavelength_medium: sr.wavelength_medium ?? 'vacuum',
+        min_prominence: peakMax > 0 ? peakMax * 0.05 : 1e-6,
+        match_tolerance_policy: 'fixed',
+        match_tolerance_nm: 0.08,
+      })
+    } else if (source === 'observation' && observation.result) {
+      const obs = observation.result
+      const vals = obs.sampled_observation ?? obs.expected_observation
+      const peakMax = Math.max(...vals, 0)
+      await controller.identifyLines({
+        wavelength_nm: obs.observation_axis_nm,
+        intensity: vals,
+        wavelength_medium: obs.wavelength_medium ?? 'vacuum',
+        min_prominence: peakMax > 0 ? peakMax * 0.05 : 1e-6,
+        match_tolerance_policy: 'fixed',
+        match_tolerance_nm: 0.15,
+      })
+    }
+  }
 
   // Single-line fit parameters
   const [lineCenterNm, setLineCenterNm] = useState(751.465)
@@ -75,6 +103,59 @@ export function AnalysisWorkspace() {
             )}
           </div>
           <ErrorAlert message={study.statusError} />
+
+          {(scientificModel.sourceResult || observation.result) && (
+            <div className="workbench-card space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold text-slate-900">共享工作台光谱快速谱线识别</h3>
+                  <p className="text-slate-600">
+                    直接复用当前会话中的物理源谱或虚拟仪器观测谱调用 /api/diagnostics/identify-lines。
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {scientificModel.sourceResult && (
+                    <button
+                      type="button"
+                      disabled={analysis.pending}
+                      onClick={() => void identifySharedSpectrum('source')}
+                      className="workbench-secondary text-xs"
+                    >
+                      识别当前物理源谱 ({scientificModel.sourceResult.wavelength_medium ?? 'vacuum'})
+                    </button>
+                  )}
+                  {observation.result && (
+                    <button
+                      type="button"
+                      disabled={analysis.pending}
+                      onClick={() => void identifySharedSpectrum('observation')}
+                      className="workbench-secondary text-xs"
+                    >
+                      识别当前虚拟观测谱 ({observation.result.wavelength_medium ?? 'vacuum'})
+                    </button>
+                  )}
+                </div>
+              </div>
+              {analysis.lineIdResult && (
+                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                  <div className="font-medium text-slate-800">
+                    检测到 {analysis.lineIdResult.peak_count} 个特征峰（介质：{analysis.lineIdResult.wavelength_medium}）
+                  </div>
+                  {analysis.lineIdResult.peaks.length > 0 && (
+                    <ul className="mt-1.5 grid gap-1 font-mono text-[11px] sm:grid-cols-2 lg:grid-cols-3">
+                      {analysis.lineIdResult.peaks.slice(0, 12).map((p) => (
+                        <li key={p.peak_index}>
+                          {p.wavelength_nm.toFixed(3)} nm · {p.assignment_status}
+                          {p.candidates[0] ? ` → ${p.candidates[0].species} ${p.candidates[0].catalog_wavelength_nm.toFixed(3)} nm` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <DiagnosticsForm {...study.form} />
           {study.result && <DiagnosticsResults result={study.result} lineIdResult={study.lineIdResult} />}
         </div>

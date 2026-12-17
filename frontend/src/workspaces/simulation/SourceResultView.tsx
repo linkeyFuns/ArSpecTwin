@@ -120,6 +120,20 @@ export function SourceResultView({
         </div>
       )}
 
+      {result.transient_source && (
+        <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
+          <h3 className="font-semibold text-slate-800">
+            瞬态刚性 CR 演化摘要（{result.transient_source.method}）
+          </h3>
+          <div className="mt-2 grid gap-2 sm:grid-cols-4">
+            <div><span className="text-slate-500">轨迹摘要：</span><span className="font-mono">{shortDigest(result.transient_source.trajectory_sha256)}</span></div>
+            <div><span className="text-slate-500">快照时刻：</span><span className="font-mono">{(result.transient_source.spectrum_time_s * 1e6).toFixed(1)} μs</span></div>
+            <div><span className="text-slate-500">时间点数：</span><span className="font-mono">{result.transient_source.time_s.length}</span></div>
+            <div><span className="text-slate-500">峰值 T_e / n_e：</span><span className="font-mono">{Math.max(...result.transient_source.electron_temperature_eV).toFixed(2)} eV / {formatSci(Math.max(...result.transient_source.electron_density_m3))}</span></div>
+          </div>
+        </div>
+      )}
+
       {result.five_part_identity && (
         <details className="rounded-md border border-slate-200 p-3 text-xs text-slate-600">
           <summary className="cursor-pointer font-medium text-slate-800">

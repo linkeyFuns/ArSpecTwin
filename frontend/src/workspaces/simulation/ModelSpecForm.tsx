@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { simulationApi } from '../../api/services/simulation.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
+import { InfoBadge } from '../../components/shared/StatusBanner.tsx'
 import type {
+  ModelCapability,
+  NumericalSynthesisOptions,
   PresetTemplateDescriptor,
   PresetTemplateId,
   ScientificModelSpec,
@@ -11,11 +14,14 @@ import { parseNumberSeries } from '../../utils/format.ts'
 interface ModelSpecFormProps {
   templateId: PresetTemplateId
   templates: PresetTemplateDescriptor[]
+  capability: ModelCapability | null
   spec: ScientificModelSpec
+  numericalOptions: NumericalSynthesisOptions
   saveArtifacts: boolean
   pending: boolean
   onSelectTemplate: (templateId: PresetTemplateId) => void
   onChangeSpec: (spec: ScientificModelSpec) => void
+  onChangeNumericalOptions: (options: NumericalSynthesisOptions) => void
   onToggleSave: (save: boolean) => void
   onCheckCompatibility: () => void
   onSynthesize: () => void
@@ -29,14 +35,30 @@ const CATEGORY_LABELS: Record<PresetTemplateDescriptor['category'], string> = {
   transient: '瞬态刚性动力学',
 }
 
+const PHOTON_ENERGY_OPTIONS: ReadonlyArray<{
+  value: 'level_energy_difference' | 'hc_over_tabulated_wavelength'
+  label: string
+}> = [
+  { value: 'level_energy_difference', label: '能级能量差 ΔE（默认）' },
+  { value: 'hc_over_tabulated_wavelength', label: 'hc / λ_tabulated（历史口径）' },
+]
+
+function formatRange(range: [number, number] | null | undefined): string {
+  if (!range) return '未开放'
+  return `${range[0]} – ${range[1]} nm`
+}
+
 export function ModelSpecForm({
   templateId,
   templates,
+  capability,
   spec,
+  numericalOptions,
   saveArtifacts,
   pending,
   onSelectTemplate,
   onChangeSpec,
+  onChangeNumericalOptions,
   onToggleSave,
   onCheckCompatibility,
   onSynthesize,
@@ -49,9 +71,29 @@ export function ModelSpecForm({
     mode: 'optically_thin',
     self_absorption_mode: 'none',
     metastable_4s_density_m3: null,
+    line_of_sight_m: null,
   }
   const rep = spec.spectral_representation
   const hasArII = spec.species_composition.species.includes('Ar II')
+
+  const execRange: [number, number] = capability?.executable_coverage_nm ?? [190, 1150]
+  const validRange: [number, number] | null = capability?.validated_coverage_nm ?? null
+  const catalogRange: [number, number] | null = capability?.catalog_coverage_nm ?? null
+  const diagRange: [number, number] | null = capability?.diagnostic_coverage_nm ?? null
+  const supportedMedia = capability?.supported_wavelength_media ?? ['vacuum', 'air']
+  const isBoltzmann = pop.kind === 'boltzmann_upper_column' || pop.kind === 'boltzmann_neutral_gas'
+
+  const outsideExecutable =
+    rep.source_min_nm < execRange[0] ||
+    rep.source_max_nm > execRange[1] ||
+    rep.source_max_nm <= rep.source_min_nm
+  const outsideValidated =
+    !outsideExecutable &&
+    validRange !== null &&
+    (rep.source_min_nm < validRange[0] || rep.source_max_nm > validRange[1])
+  const airOutsidePeckReeder =
+    (rep.wavelength_medium ?? 'vacuum') === 'air' &&
+    (rep.source_min_nm < 185 || rep.source_max_nm > 1700)
 
   const updatePop = (patch: Record<string, unknown>) => {
     onChangeSpec({
@@ -72,7 +114,90 @@ export function ModelSpecForm({
     onChangeSpec({ ...spec, spectral_representation: { ...rep, ...patch } })
   }
 
-  const convertAbundanceViaBackend = async (kind: 'density_ratio' | 'ionization_fraction', value: number) => {
+  const handleBroadeningModeChange = (
+    broadening_mode: 'doppler_gas_temperature' | 'physical_plasma' | 'manual',
+  ) => {
+    const keepElectron = Boolean(rad.include_continuum) || broadening_mode === 'physical_plasma'
+    if (broadening_mode === 'manual') {
+      updateRad({
+        broadening_mode,
+        gas_temperature_K: null,
+        gaussian_sigma_m: rad.gaussian_sigma_m ?? 20.0e-12,
+        electron_density_m3: keepElectron ? (rad.electron_density_m3 ?? 5e16) : null,
+        electron_temperature_eV: keepElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
+      })
+      return
+    }
+    if (broadening_mode === 'physical_plasma') {
+      updateRad({
+        broadening_mode,
+        gas_temperature_K: rad.gas_temperature_K ?? 600,
+        gaussian_sigma_m: null,
+        electron_density_m3: rad.electron_density_m3 ?? 5e16,
+        electron_temperature_eV: rad.electron_temperature_eV ?? 2.5,
+      })
+      return
+    }
+    updateRad({
+      broadening_mode,
+      gas_temperature_K: rad.gas_temperature_K ?? 600,
+      gaussian_sigma_m: null,
+      electron_density_m3: keepElectron ? (rad.electron_density_m3 ?? 5e16) : null,
+      electron_temperature_eV: keepElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
+    })
+  }
+
+  const handleContinuumToggle = (checked: boolean) => {
+    const needsElectron = checked || rad.broadening_mode === 'physical_plasma'
+    const nextRad: ScientificModelSpec['radiation_structure'] = {
+      ...rad,
+      include_continuum: checked,
+      electron_density_m3: needsElectron ? (rad.electron_density_m3 ?? 5e16) : null,
+      electron_temperature_eV: needsElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
+      ...(checked
+        ? {}
+        : {
+            continuum_gaunt_ff: 1.0,
+            continuum_biberman_xi_fb: 1.0,
+            include_free_free: true,
+            include_free_bound: true,
+          }),
+    }
+    const needsTransferLos =
+      pop.kind === 'boltzmann_upper_column' &&
+      (checked || (trans.self_absorption_mode ?? 'none') !== 'none')
+    const nextTransfer: NonNullable<ScientificModelSpec['transfer_model']> = {
+      ...trans,
+      line_of_sight_m: needsTransferLos ? (trans.line_of_sight_m ?? 0.1) : null,
+    }
+    onChangeSpec({
+      ...spec,
+      radiation_structure: nextRad,
+      transfer_model: nextTransfer,
+    })
+  }
+
+  const handleSelfAbsorptionChange = (
+    self_absorption_mode: 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override',
+  ) => {
+    const needsTransferLos =
+      pop.kind === 'boltzmann_upper_column' &&
+      (self_absorption_mode !== 'none' || Boolean(rad.include_continuum))
+    updateTransfer({
+      mode: self_absorption_mode === 'none' ? 'optically_thin' : 'uniform_slab',
+      self_absorption_mode,
+      metastable_4s_density_m3:
+        self_absorption_mode === 'explicit_4s_metastable_override'
+          ? (trans.metastable_4s_density_m3 ?? 5e16)
+          : null,
+      line_of_sight_m: needsTransferLos ? (trans.line_of_sight_m ?? 0.1) : null,
+    })
+  }
+
+  const convertAbundanceViaBackend = async (
+    kind: 'density_ratio' | 'ionization_fraction',
+    value: number,
+  ) => {
     try {
       const converted = await simulationApi.convertArIIAbundance({ kind, value })
       setAbundanceNote(
@@ -86,6 +211,12 @@ export function ModelSpecForm({
   }
 
   const activeDesc = templates.find((t) => t.template_id === templateId)
+  const abundanceInputMode: 'density_ratio' | 'ionization_fraction' =
+    pop.kind === 'boltzmann_neutral_gas' &&
+    pop.single_ionization_fraction !== null &&
+    pop.single_ionization_fraction !== undefined
+      ? 'ionization_fraction'
+      : 'density_ratio'
 
   return (
     <div className="workbench-card space-y-5">
@@ -118,35 +249,44 @@ export function ModelSpecForm({
         </div>
       </div>
 
-      {/* Section A: Spectral Representation */}
-      <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          光谱坐标与波段（SpectralRepresentationSpec）
-        </h3>
+      {/* Section A: Spectral Representation & Four-Tier Coverage */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            光谱坐标与波段（SpectralRepresentationSpec）
+          </h3>
+          {capability && (
+            <InfoBadge tone={capability.review_status === 'unreviewed' ? 'warn' : 'ok'}>
+              {capability.evidence_level} · {capability.review_status}
+            </InfoBadge>
+          )}
+        </div>
         <div className="grid gap-3 sm:grid-cols-4">
-          <Field label="波长介质">
-            <SelectInput
+          <Field label="波长介质" hint={(rep.wavelength_medium ?? 'vacuum') === 'air' ? '空气色散域 185–1700 nm' : '真空波长'}>
+            <SelectInput<'vacuum' | 'air'>
               value={(rep.wavelength_medium ?? 'vacuum') as 'vacuum' | 'air'}
-              options={[
-                { value: 'vacuum', label: '真空波长 (vacuum)' },
-                { value: 'air', label: '空气波长 (air)' },
-              ]}
+              options={(
+                [
+                  { value: 'vacuum', label: '真空波长 (vacuum)' },
+                  { value: 'air', label: '空气波长 (air)' },
+                ] as ReadonlyArray<{ value: 'vacuum' | 'air'; label: string }>
+              ).filter((opt) => supportedMedia.includes(opt.value))}
               onChange={(wavelength_medium) => updateRep({ wavelength_medium })}
             />
           </Field>
-          <Field label="起始波长 (nm)">
+          <Field label="起始波长 (nm)" hint={`可执行下界 ${execRange[0]} nm`}>
             <NumberInput
               value={rep.source_min_nm}
-              min={190}
-              max={1149}
+              min={execRange[0]}
+              max={execRange[1] - 0.1}
               onChange={(source_min_nm) => updateRep({ source_min_nm })}
             />
           </Field>
-          <Field label="终止波长 (nm)">
+          <Field label="终止波长 (nm)" hint={`可执行上界 ${execRange[1]} nm`}>
             <NumberInput
               value={rep.source_max_nm}
-              min={191}
-              max={1150}
+              min={execRange[0] + 0.1}
+              max={execRange[1]}
               onChange={(source_max_nm) => updateRep({ source_max_nm })}
             />
           </Field>
@@ -160,6 +300,45 @@ export function ModelSpecForm({
             />
           </Field>
         </div>
+
+        {/* Four-tier capability coverage summary (V0.9.2 C07) */}
+        {capability && (
+          <div className="rounded-md border border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] text-slate-700">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                <strong className="text-slate-800">目录覆盖：</strong>
+                <span className="font-mono">{formatRange(catalogRange)}</span>
+              </span>
+              <span>
+                <strong className="text-slate-800">可执行覆盖：</strong>
+                <span className="font-mono text-[#184b54]">{formatRange(execRange)}</span>
+              </span>
+              <span>
+                <strong className="text-slate-800">核验覆盖：</strong>
+                <span className="font-mono">{formatRange(validRange)}</span>
+              </span>
+              <span>
+                <strong className="text-slate-800">诊断覆盖：</strong>
+                <span className="font-mono">{formatRange(diagRange)}</span>
+              </span>
+            </div>
+            {outsideExecutable && (
+              <p className="mt-1 font-medium text-red-700">
+                当前波段 [{rep.source_min_nm}, {rep.source_max_nm}] nm 超出当前算子可执行覆盖域 {formatRange(execRange)}，预检与计算将被阻塞。
+              </p>
+            )}
+            {outsideValidated && (
+              <p className="mt-1 text-amber-800">
+                当前波段处于可执行边缘区（超出核验覆盖 {formatRange(validRange)}），允许试算但将输出外推警告。
+              </p>
+            )}
+            {airOutsidePeckReeder && (
+              <p className="mt-1 font-medium text-red-700">
+                空气波长色散转换（Peck–Reeder）仅在 185–1700 nm 有效，当前波段越界。
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Section B: Population Model */}
@@ -216,7 +395,7 @@ export function ModelSpecForm({
 
         {pop.kind === 'boltzmann_neutral_gas' && (
           <div className="space-y-2">
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <Field label="激发温度 T_exc (eV)">
                 <NumberInput
                   value={pop.excitation_temperature_eV}
@@ -243,18 +422,53 @@ export function ModelSpecForm({
               </Field>
               {hasArII && (
                 <>
-                  <Field label="Ar II / Ar I 密度比">
-                    <NumberInput
-                      value={pop.ar_ii_to_ar_i_density_ratio ?? 0.05}
-                      min={0}
-                      max={10}
-                      step={0.005}
-                      onChange={(val) => {
-                        updatePop({ ar_ii_to_ar_i_density_ratio: val, single_ionization_fraction: null })
-                        void convertAbundanceViaBackend('density_ratio', val)
+                  <Field label="Ar II 丰度输入口径">
+                    <SelectInput<'density_ratio' | 'ionization_fraction'>
+                      value={abundanceInputMode}
+                      options={[
+                        { value: 'density_ratio', label: '离子密度比 n(Ar II)/n(Ar I)' },
+                        { value: 'ionization_fraction', label: '单电离分数 f_ion' },
+                      ]}
+                      onChange={(mode) => {
+                        if (mode === 'ionization_fraction') {
+                          const fVal = pop.single_ionization_fraction ?? 0.05
+                          updatePop({ ar_ii_to_ar_i_density_ratio: null, single_ionization_fraction: fVal })
+                          void convertAbundanceViaBackend('ionization_fraction', fVal)
+                        } else {
+                          const rVal = pop.ar_ii_to_ar_i_density_ratio ?? 0.05
+                          updatePop({ ar_ii_to_ar_i_density_ratio: rVal, single_ionization_fraction: null })
+                          void convertAbundanceViaBackend('density_ratio', rVal)
+                        }
                       }}
                     />
                   </Field>
+                  {abundanceInputMode === 'density_ratio' ? (
+                    <Field label="Ar II / Ar I 密度比">
+                      <NumberInput
+                        value={pop.ar_ii_to_ar_i_density_ratio ?? 0.05}
+                        min={0}
+                        max={10}
+                        step={0.005}
+                        onChange={(val) => {
+                          updatePop({ ar_ii_to_ar_i_density_ratio: val, single_ionization_fraction: null })
+                          void convertAbundanceViaBackend('density_ratio', val)
+                        }}
+                      />
+                    </Field>
+                  ) : (
+                    <Field label="单电离分数 f_ion">
+                      <NumberInput
+                        value={pop.single_ionization_fraction ?? 0.05}
+                        min={0}
+                        max={0.999}
+                        step={0.005}
+                        onChange={(val) => {
+                          updatePop({ ar_ii_to_ar_i_density_ratio: null, single_ionization_fraction: val })
+                          void convertAbundanceViaBackend('ionization_fraction', val)
+                        }}
+                      />
+                    </Field>
+                  )}
                   <Field label="Ar II 激发温度 (eV)">
                     <NumberInput
                       value={pop.ar_ii_excitation_temperature_eV ?? 1.8}
@@ -277,15 +491,27 @@ export function ModelSpecForm({
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {pop.eedf_model === 'maxwellian' && (
-                <Field label="电子温度 T_e (eV)" hint="核验区间 1–5 eV">
-                  <NumberInput
-                    value={pop.electron_temperature_eV ?? 2.5}
-                    min={0.3}
-                    max={15}
-                    step={0.1}
-                    onChange={(electron_temperature_eV) => updatePop({ electron_temperature_eV })}
-                  />
-                </Field>
+                <>
+                  <Field label="电子温度 T_e (eV)" hint="核验区间 1–5 eV">
+                    <NumberInput
+                      value={pop.electron_temperature_eV ?? 2.5}
+                      min={0.3}
+                      max={15}
+                      step={0.1}
+                      onChange={(electron_temperature_eV) => updatePop({ electron_temperature_eV })}
+                    />
+                  </Field>
+                  <Field label="阈值起始策略 (onset_policy)">
+                    <SelectInput<'zero_onset' | 'clipped_table'>
+                      value={(pop.onset_policy ?? 'zero_onset') as 'zero_onset' | 'clipped_table'}
+                      options={[
+                        { value: 'zero_onset', label: '零起始 (zero_onset)' },
+                        { value: 'clipped_table', label: '截断表 (clipped_table)' },
+                      ]}
+                      onChange={(onset_policy) => updatePop({ onset_policy })}
+                    />
+                  </Field>
+                </>
               )}
               <Field label="电子密度 n_e (m⁻³)">
                 <NumberInput
@@ -337,8 +563,12 @@ export function ModelSpecForm({
                     onChange={(energy_gap_convention) => updatePop({ energy_gap_convention })}
                   />
                 </Field>
-                <Field label="表格 EEDF JSON（energy_eV, probability_per_eV）" hint="须从 0 eV 起严格递增">
+                <Field
+                  label="表格 EEDF JSON（energy_eV, probability_per_eV）"
+                  hint="须从 0 eV 起严格递增；失焦后生效"
+                >
                   <textarea
+                    key={`eedf-${templateId}`}
                     rows={3}
                     defaultValue={JSON.stringify(pop.eedf_distribution ?? {}, null, 2)}
                     onBlur={(e) => {
@@ -390,7 +620,7 @@ export function ModelSpecForm({
         )}
 
         {pop.kind === 'prescribed_ar_n2_superposition' && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <Field label="N₂ 转动温度 T_rot (K)">
               <NumberInput
                 value={pop.n2_rotational_temperature_K}
@@ -417,6 +647,15 @@ export function ModelSpecForm({
                 onChange={(ar_isolated_upper_density_m3) => updatePop({ ar_isolated_upper_density_m3 })}
               />
             </Field>
+            <Field label="视线光程 L (m)">
+              <NumberInput
+                value={pop.line_of_sight_m}
+                min={0.001}
+                max={5}
+                step={0.01}
+                onChange={(line_of_sight_m) => updatePop({ line_of_sight_m })}
+              />
+            </Field>
             <Field label="N₂ 耦合模型">
               <SelectInput
                 value={(rad.molecular_coupling ?? 'hund_case_b_spin_summed') as 'hund_case_b_spin_summed' | 'exact_3pi_triplet_reference'}
@@ -431,7 +670,7 @@ export function ModelSpecForm({
         )}
 
         {pop.kind === 'reduced_cr_transient' && (
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             <Field label="刚性积分方法">
               <SelectInput
                 value={(pop.method ?? 'Radau') as 'Radau' | 'BDF'}
@@ -457,6 +696,7 @@ export function ModelSpecForm({
             </Field>
             <Field label="时间轴节点 time_s (逗号分隔, s)">
               <input
+                key={`tr-t-${templateId}-${pop.time_s.length}`}
                 type="text"
                 defaultValue={pop.time_s.join(', ')}
                 onBlur={(e) => {
@@ -468,6 +708,7 @@ export function ModelSpecForm({
             </Field>
             <Field label="电子温度波形 T_e(t) (eV)">
               <input
+                key={`tr-te-${templateId}-${pop.electron_temperature_eV.length}`}
                 type="text"
                 defaultValue={pop.electron_temperature_eV.join(', ')}
                 onBlur={(e) => {
@@ -479,6 +720,7 @@ export function ModelSpecForm({
             </Field>
             <Field label="电子密度波形 n_e(t) (m⁻³)">
               <input
+                key={`tr-ne-${templateId}-${pop.electron_density_m3.length}`}
                 type="text"
                 defaultValue={pop.electron_density_m3.join(', ')}
                 onBlur={(e) => {
@@ -492,106 +734,310 @@ export function ModelSpecForm({
         )}
       </div>
 
-      {/* Section C: Radiation & Transfer (for Ar Boltzmann / Discharge broadband) */}
-      {(pop.kind === 'boltzmann_upper_column' || pop.kind === 'boltzmann_neutral_gas') && (
-        <div className="space-y-3 border-t border-slate-100 pt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            辐射展宽、连续谱与辐射传输（RadiationStructureSpec · TransferModelSpec）
-          </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Field label="展宽机制">
-              <SelectInput<'doppler_gas_temperature' | 'physical_plasma' | 'manual'>
-                value={(rad.broadening_mode ?? 'doppler_gas_temperature') as 'doppler_gas_temperature' | 'physical_plasma' | 'manual'}
-                options={[
-                  { value: 'doppler_gas_temperature', label: '热多普勒展宽 (T_g)' },
-                  { value: 'physical_plasma', label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' },
-                  { value: 'manual', label: '手动线宽' },
-                ]}
-                onChange={(broadening_mode) =>
-                  updateRad({
-                    broadening_mode,
-                    gas_temperature_K: rad.gas_temperature_K ?? 500,
-                    ...(broadening_mode === 'physical_plasma'
-                      ? {
-                          electron_density_m3: rad.electron_density_m3 ?? 5e16,
-                          electron_temperature_eV: rad.electron_temperature_eV ?? 2.5,
-                        }
-                      : {}),
-                  })
-                }
-              />
-            </Field>
-            {rad.broadening_mode !== 'manual' && (
-              <Field label="气体温度 T_g (K)">
-                <NumberInput
-                  value={rad.gas_temperature_K ?? 600}
-                  min={250}
-                  max={5000}
-                  step={10}
-                  onChange={(gas_temperature_K) => updateRad({ gas_temperature_K })}
+      {/* Section C: Radiation, Transfer & Numerical Options (all 7 operators, aligned with C02 matrix) */}
+      <div className="space-y-3 border-t border-slate-100 pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          辐射展宽、光子能量口径与数值选项（RadiationStructureSpec · NumericalSynthesisOptions）
+        </h3>
+
+        {isBoltzmann && (
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Field label="展宽机制">
+                <SelectInput<'doppler_gas_temperature' | 'physical_plasma' | 'manual'>
+                  value={(rad.broadening_mode ?? 'doppler_gas_temperature') as 'doppler_gas_temperature' | 'physical_plasma' | 'manual'}
+                  options={[
+                    { value: 'doppler_gas_temperature', label: '热多普勒展宽 (T_g)' },
+                    { value: 'physical_plasma', label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' },
+                    { value: 'manual', label: '手动线宽 (manual)' },
+                  ]}
+                  onChange={handleBroadeningModeChange}
                 />
               </Field>
-            )}
+              {rad.broadening_mode !== 'manual' && (
+                <Field label="气体温度 T_g (K)">
+                  <NumberInput
+                    value={rad.gas_temperature_K ?? 600}
+                    min={250}
+                    max={5000}
+                    step={10}
+                    onChange={(gas_temperature_K) => updateRad({ gas_temperature_K })}
+                  />
+                </Field>
+              )}
+              {rad.broadening_mode === 'manual' && (
+                <Field label="手动高斯展宽 σ (pm)">
+                  <NumberInput
+                    value={Number(((rad.gaussian_sigma_m ?? 20.0e-12) * 1e12).toPrecision(6))}
+                    min={0.5}
+                    max={5000}
+                    step={1}
+                    onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
+                  />
+                </Field>
+              )}
+              {rad.broadening_mode !== 'physical_plasma' && (
+                <Field label="附加洛伦兹半宽 γ (pm)" hint="0 表示纯高斯">
+                  <NumberInput
+                    value={Number(((rad.lorentz_hwhm_m ?? 0) * 1e12).toPrecision(6))}
+                    min={0}
+                    max={5000}
+                    step={0.5}
+                    onChange={(pm) => updateRad({ lorentz_hwhm_m: pm * 1e-12 })}
+                  />
+                </Field>
+              )}
+              {(rad.broadening_mode === 'physical_plasma' || rad.include_continuum) && (
+                <>
+                  <Field label="电子密度 n_e (m⁻³)">
+                    <NumberInput
+                      value={rad.electron_density_m3 ?? 5e16}
+                      onChange={(electron_density_m3) => updateRad({ electron_density_m3 })}
+                    />
+                  </Field>
+                  <Field label="电子温度 T_e (eV)">
+                    <NumberInput
+                      value={rad.electron_temperature_eV ?? 2.5}
+                      min={0.1}
+                      max={15}
+                      step={0.1}
+                      onChange={(electron_temperature_eV) => updateRad({ electron_temperature_eV })}
+                    />
+                  </Field>
+                </>
+              )}
+              <Field label="辐射传输 / 自吸收">
+                <SelectInput<'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'>
+                  value={(trans.self_absorption_mode ?? 'none') as 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'}
+                  options={[
+                    { value: 'none', label: '光学薄（无自吸收）' },
+                    { value: 'boltzmann_lower_levels', label: '均匀平板自吸收（下态玻尔兹曼）' },
+                    { value: 'explicit_4s_metastable_override', label: '均匀平板自吸收（显式 4s 亚稳态密度）' },
+                  ]}
+                  onChange={handleSelfAbsorptionChange}
+                />
+              </Field>
+              {trans.self_absorption_mode === 'explicit_4s_metastable_override' && (
+                <Field label="4s 亚稳态总密度 n_4s (m⁻³)" hint="仅适用于空气波长宽波段表">
+                  <NumberInput
+                    value={trans.metastable_4s_density_m3 ?? 5e16}
+                    onChange={(metastable_4s_density_m3) => updateTransfer({ metastable_4s_density_m3 })}
+                  />
+                </Field>
+              )}
+              {pop.kind === 'boltzmann_upper_column' &&
+                ((trans.self_absorption_mode ?? 'none') !== 'none' || Boolean(rad.include_continuum)) && (
+                  <Field label="传输光程 L (m)" hint="自吸收或连续谱需要显式光程">
+                    <NumberInput
+                      value={trans.line_of_sight_m ?? 0.1}
+                      min={0.001}
+                      max={5}
+                      step={0.01}
+                      onChange={(line_of_sight_m) => updateTransfer({ line_of_sight_m })}
+                    />
+                  </Field>
+                )}
+              <Field label="光子能量约定">
+                <SelectInput
+                  value={(rad.photon_energy_convention ?? 'level_energy_difference') as 'level_energy_difference' | 'hc_over_tabulated_wavelength'}
+                  options={PHOTON_ENERGY_OPTIONS}
+                  onChange={(photon_energy_convention) => updateRad({ photon_energy_convention })}
+                />
+              </Field>
+            </div>
+
             {rad.broadening_mode === 'physical_plasma' && (
-              <>
-                <Field label="电子密度 n_e (m⁻³)">
-                  <NumberInput
-                    value={rad.electron_density_m3 ?? 5e16}
-                    onChange={(electron_density_m3) => updateRad({ electron_density_m3 })}
+              <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={rad.include_natural_broadening ?? true}
+                    onChange={(e) => updateRad({ include_natural_broadening: e.target.checked })}
                   />
-                </Field>
-                <Field label="电子温度 T_e (eV)">
-                  <NumberInput
-                    value={rad.electron_temperature_eV ?? 2.5}
-                    min={0.1}
-                    max={15}
-                    step={0.1}
-                    onChange={(electron_temperature_eV) => updateRad({ electron_temperature_eV })}
+                  自然展宽
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={rad.include_vdw_broadening ?? true}
+                    onChange={(e) => updateRad({ include_vdw_broadening: e.target.checked })}
                   />
-                </Field>
-              </>
+                  范德华展宽 (vdW)
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={rad.include_stark_broadening ?? true}
+                    onChange={(e) => updateRad({ include_stark_broadening: e.target.checked })}
+                  />
+                  斯塔克展宽 (Stark)
+                </label>
+              </div>
             )}
-            <Field label="辐射传输 / 自吸收">
-              <SelectInput<'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'>
-                value={(trans.self_absorption_mode ?? 'none') as 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'}
-                options={[
-                  { value: 'none', label: '光学薄（无自吸收）' },
-                  { value: 'boltzmann_lower_levels', label: '均匀平板自吸收（下态玻尔兹曼）' },
-                  { value: 'explicit_4s_metastable_override', label: '均匀平板自吸收（显式 4s 亚稳态密度）' },
-                ]}
-                onChange={(self_absorption_mode) =>
-                  updateTransfer({
-                    mode: self_absorption_mode === 'none' ? 'optically_thin' : 'uniform_slab',
-                    self_absorption_mode,
-                    metastable_4s_density_m3:
-                      self_absorption_mode === 'explicit_4s_metastable_override'
-                        ? (trans.metastable_4s_density_m3 ?? 5e16)
-                        : null,
-                  })
-                }
-              />
-            </Field>
-            {trans.self_absorption_mode === 'explicit_4s_metastable_override' && (
-              <Field label="4s 亚稳态总密度 n_4s (m⁻³)" hint="仅适用于空气波长宽波段表">
-                <NumberInput
-                  value={trans.metastable_4s_density_m3 ?? 5e16}
-                  onChange={(metastable_4s_density_m3) => updateTransfer({ metastable_4s_density_m3 })}
-                />
-              </Field>
-            )}
-            <div className="flex items-end pb-1">
-              <label className="flex items-center gap-2 text-xs text-slate-700">
+
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+              <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={Boolean(rad.include_continuum)}
-                  onChange={(e) => updateRad({ include_continuum: e.target.checked })}
+                  onChange={(e) => handleContinuumToggle(e.target.checked)}
                 />
                 启用电子–离子连续谱 (free-free + free-bound)
               </label>
+              {rad.include_continuum && (
+                <>
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={rad.include_free_free ?? true}
+                      onChange={(e) => updateRad({ include_free_free: e.target.checked })}
+                    />
+                    自由–自由 (ff)
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={rad.include_free_bound ?? true}
+                      onChange={(e) => updateRad({ include_free_bound: e.target.checked })}
+                    />
+                    自由–束缚 (fb)
+                  </label>
+                </>
+              )}
             </div>
+
+            {rad.include_continuum && (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Field label="自由–自由 Gaunt 因子 g_ff">
+                  <NumberInput
+                    value={rad.continuum_gaunt_ff ?? 1.0}
+                    min={0.1}
+                    max={10}
+                    step={0.1}
+                    onChange={(continuum_gaunt_ff) => updateRad({ continuum_gaunt_ff })}
+                  />
+                </Field>
+                <Field label="自由–束缚 Biberman 因子 ξ_fb">
+                  <NumberInput
+                    value={rad.continuum_biberman_xi_fb ?? 1.0}
+                    min={0.1}
+                    max={10}
+                    step={0.1}
+                    onChange={(continuum_biberman_xi_fb) => updateRad({ continuum_biberman_xi_fb })}
+                  />
+                </Field>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+
+        {pop.kind === 'reduced_cr_steady' && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="本征高斯展宽 σ (pm)">
+              <NumberInput
+                value={Number(((rad.gaussian_sigma_m ?? 20.0e-12) * 1e12).toPrecision(6))}
+                min={0.5}
+                max={5000}
+                step={1}
+                onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
+              />
+            </Field>
+            <Field label="附加洛伦兹半宽 γ (pm)">
+              <NumberInput
+                value={Number(((rad.lorentz_hwhm_m ?? 0) * 1e12).toPrecision(6))}
+                min={0}
+                max={5000}
+                step={0.5}
+                onChange={(pm) => updateRad({ lorentz_hwhm_m: pm * 1e-12 })}
+              />
+            </Field>
+            <Field label="光子能量约定">
+              <SelectInput
+                value={(rad.photon_energy_convention ?? 'hc_over_tabulated_wavelength') as 'level_energy_difference' | 'hc_over_tabulated_wavelength'}
+                options={PHOTON_ENERGY_OPTIONS}
+                onChange={(photon_energy_convention) => updateRad({ photon_energy_convention })}
+              />
+            </Field>
+            <Field label="源谱网格点数（可选）" hint="0 表示自动按采样分辨率确定">
+              <NumberInput
+                value={numericalOptions.source_grid_points ?? 0}
+                min={0}
+                max={200000}
+                step={100}
+                onChange={(pts) =>
+                  onChangeNumericalOptions({
+                    ...numericalOptions,
+                    source_grid_points: pts >= 16 ? Math.round(pts) : null,
+                  })
+                }
+              />
+            </Field>
+          </div>
+        )}
+
+        {(pop.kind === 'molecular_rotational_boltzmann' ||
+          pop.kind === 'prescribed_ar_n2_superposition') && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="分子线型高斯展宽 σ (pm)">
+              <NumberInput
+                value={Number(((rad.gaussian_sigma_m ?? 12.0e-12) * 1e12).toPrecision(6))}
+                min={2}
+                max={500}
+                step={1}
+                onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
+              />
+            </Field>
+            <Field label="附加洛伦兹半宽 γ (pm)">
+              <NumberInput
+                value={Number(((rad.lorentz_hwhm_m ?? 0) * 1e12).toPrecision(6))}
+                min={0}
+                max={500}
+                step={0.5}
+                onChange={(pm) => updateRad({ lorentz_hwhm_m: pm * 1e-12 })}
+              />
+            </Field>
+            <Field label="最大转动量子数 J_max（可选）" hint="0 表示按温度自动截断">
+              <NumberInput
+                value={rad.max_rotational_quantum ?? 0}
+                min={0}
+                max={180}
+                step={5}
+                onChange={(jmax) =>
+                  updateRad({ max_rotational_quantum: jmax >= 10 ? Math.round(jmax) : null })
+                }
+              />
+            </Field>
+          </div>
+        )}
+
+        {pop.kind === 'reduced_cr_transient' && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="光子能量约定">
+              <SelectInput
+                value={(rad.photon_energy_convention ?? 'hc_over_tabulated_wavelength') as 'level_energy_difference' | 'hc_over_tabulated_wavelength'}
+                options={PHOTON_ENERGY_OPTIONS}
+                onChange={(photon_energy_convention) => updateRad({ photon_energy_convention })}
+              />
+            </Field>
+            <Field label="ODE 相对容差 (transient_rtol)">
+              <NumberInput
+                value={numericalOptions.transient_rtol ?? 1e-7}
+                onChange={(transient_rtol) =>
+                  onChangeNumericalOptions({ ...numericalOptions, transient_rtol })
+                }
+              />
+            </Field>
+            <Field label="ODE 相对绝对容差 (transient_atol_rel)">
+              <NumberInput
+                value={numericalOptions.transient_atol_rel ?? 1e-15}
+                onChange={(transient_atol_rel) =>
+                  onChangeNumericalOptions({ ...numericalOptions, transient_atol_rel })
+                }
+              />
+            </Field>
+          </div>
+        )}
+      </div>
 
       {/* Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

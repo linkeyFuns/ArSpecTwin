@@ -493,4 +493,96 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().observation.result, null)
     assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'cafe12345678')
   })
+
+  it('auto-syncs instrument wavelength medium, adapts window without clearing physical cache, and saves/loads configs (V0.9.2 C05/C06)', async () => {
+    const h = makeHarness((method, url, body) => {
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_i') return { json: SAMPLE_AR_I_SPEC }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/synthesize') {
+        return {
+          json: {
+            physics_cache_id: 'sync12345678',
+            species_mode: 'ar_i',
+            wavelength_medium: 'air',
+            spectrum_sha256: 'sha256:air-src',
+            line_counts: { 'Ar I': 8 },
+            scientific_scope: 'test',
+            spectrum: { wavelength_nm: [420, 480], intrinsic_W_m2_sr_nm: [1, 2], emergent_W_m2_sr_nm: [1, 2], full_point_count: 2 },
+          },
+        }
+      }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/adapt-instrument-window') {
+        const req = body as { source_min_nm: number; source_max_nm: number; instrument: Record<string, unknown> }
+        return {
+          json: {
+            ...req.instrument,
+            band_min_nm: req.source_min_nm + 2,
+            band_max_nm: req.source_max_nm - 2,
+          },
+        }
+      }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/configs') {
+        const req = body as { config_id: string; config: Record<string, unknown> }
+        return {
+          json: {
+            config_id: req.config_id,
+            config_sha256: 'sha256:saved-cfg-01',
+            relative_path: `runs/virtual_configs/${req.config_id}.json`,
+            config: req.config,
+          },
+        }
+      }
+      if (method === 'GET' && url === '/api/scene-lab/virtual/configs/custom-air-cam') {
+        return {
+          json: {
+            config_id: 'custom-air-cam',
+            config_sha256: 'sha256:saved-cfg-01',
+            relative_path: 'runs/virtual_configs/custom-air-cam.json',
+            config: {
+              ...SAMPLE_ARRAY_PRESET,
+              config_id: 'custom-air-cam',
+              band_min_nm: 422,
+              band_max_nm: 478,
+              wavelength_medium: 'air',
+            },
+          },
+        }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+
+    await h.controller.loadPresetTemplate('ar_i')
+    h.controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    assert.equal(h.getState().instrument.activeConfig?.wavelength_medium, 'vacuum')
+
+    // Switching spec medium to 'air' and shifting source window MUST auto-sync instrument medium
+    const curSpec = h.getState().scientificModel.spec!
+    h.controller.updateScientificSpec({
+      ...curSpec,
+      spectral_representation: {
+        ...curSpec.spectral_representation,
+        wavelength_medium: 'air',
+        source_min_nm: 420,
+        source_max_nm: 480,
+      },
+    })
+    assert.equal(h.getState().instrument.activeConfig?.wavelength_medium, 'air')
+    assert.ok(h.getState().instrument.syncNotice?.includes('空气 (air)'))
+
+    // Synthesize air source, then adapt instrument window -> sourceResult MUST remain cached
+    await h.controller.synthesizeSource()
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'sync12345678')
+
+    const adapted = await h.controller.adaptInstrumentWindowToSource()
+    assert.equal(adapted?.band_min_nm, 422)
+    assert.equal(adapted?.band_max_nm, 478)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'sync12345678')
+
+    // Save & reload custom instrument config
+    const saved = await h.controller.saveInstrumentConfig('custom-air-cam')
+    assert.equal(saved?.config_id, 'custom-air-cam')
+    assert.equal(h.getState().instrument.savedConfigs.length, 1)
+    const loaded = await h.controller.loadSavedInstrumentConfig('custom-air-cam')
+    assert.equal(loaded?.config_id, 'custom-air-cam')
+    assert.equal(loaded?.wavelength_medium, 'air')
+  })
 })

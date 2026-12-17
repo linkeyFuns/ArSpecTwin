@@ -32,8 +32,14 @@ from fastapi.routing import APIRoute, APIRouter
 from starlette.routing import BaseRoute
 
 from arspectwin.simulate.authoritative_entries import AUTHORITATIVE_TASK_ENTRIES
-from arspectwin.simulate.capability_registry import CAPABILITY_REGISTRY
+from arspectwin.simulate.capability_registry import (
+    CAPABILITY_REGISTRY,
+    evaluate_scientific_compatibility,
+)
 from arspectwin.simulate.dispatcher import ALL_OPERATOR_KEYS
+from arspectwin.simulate.parameter_consumption import (
+    OPERATOR_PARAMETER_CONSUMPTION_MATRIX,
+)
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_DICTIONARY,
     PRESET_TEMPLATE_DESCRIPTORS,
@@ -46,6 +52,7 @@ from backend.main import app
 from backend.virtual_lab import (
     SWEEP_AXIS_BY_MODEL,
     VirtualCapabilitiesResponse,
+    VirtualLabService,
     virtual_lab_service,
 )
 from backend.workbench_cli import CLI_COMMANDS
@@ -123,7 +130,15 @@ REQUIRED_V091_TESTS = (
     "tests/test_v091_scientific_regressions.py",
     "tests/test_v091_history_archives.py",
     "tests/test_v091_run_management.py",
+    "tests/test_v092_p0_contract_closure.py",
+    "tests/test_v092_p1_governance_and_guards.py",
     "frontend/tests/workbench.behavior.test.ts",
+)
+
+DEPRECATED_FLAT_ENDPOINTS = (
+    "/api/scene-lab/virtual/check-compatibility",
+    "/api/scene-lab/virtual/synthesize",
+    "/api/scene-lab/virtual/observe",
 )
 
 MANUAL_SCIENTIFIC_REVIEW_ITEMS = [
@@ -567,9 +582,137 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         **coverage_facts,
     )
 
+    # 16. Four-tier capability coverage domain integrity (V0.9.2 C01)
+    c16_errors: list[str] = []
+    for cap in CAPABILITY_REGISTRY:
+        cat_lo, cat_hi = cap.catalog_coverage_nm
+        exe_lo, exe_hi = cap.executable_coverage_nm
+        val_lo, val_hi = cap.validated_coverage_nm
+        if not (cat_lo <= exe_lo < exe_hi <= cat_hi):
+            c16_errors.append(
+                f"{cap.capability_id}: executable_coverage_nm={cap.executable_coverage_nm} "
+                f"未包含于 catalog_coverage_nm={cap.catalog_coverage_nm}"
+            )
+        if not (exe_lo <= val_lo < val_hi <= exe_hi):
+            c16_errors.append(
+                f"{cap.capability_id}: validated_coverage_nm={cap.validated_coverage_nm} "
+                f"未包含于 executable_coverage_nm={cap.executable_coverage_nm}"
+            )
+        if cap.diagnostic_coverage_nm is not None:
+            d_lo, d_hi = cap.diagnostic_coverage_nm
+            if not (exe_lo <= d_lo < d_hi <= exe_hi):
+                c16_errors.append(
+                    f"{cap.capability_id}: diagnostic_coverage_nm={cap.diagnostic_coverage_nm} "
+                    f"未包含于 executable_coverage_nm={cap.executable_coverage_nm}"
+                )
+        if (
+            cap.preset_id in ("ar_i", "ar_i_ar_ii")
+            and cap.executable_coverage_nm != (190.0, 1150.0)
+        ):
+            c16_errors.append(
+                f"{cap.capability_id}: Ar Boltzmann executable_coverage_nm 必须为 (190.0, 1150.0)，"
+                f"实测 {cap.executable_coverage_nm}"
+            )
+    ar_probe_base = build_preset_scientific_spec("ar_i")
+    ar_probe_oos = ar_probe_base.model_copy(
+        update={
+            "spectral_representation": ar_probe_base.spectral_representation.model_copy(
+                update={"source_min_nm": 1200.0, "source_max_nm": 1300.0}
+            )
+        }
+    )
+    if evaluate_scientific_compatibility(ar_probe_oos).compatible:
+        c16_errors.append("预检未拦截超出 Ar Boltzmann 可执行域的 1200-1300 nm 请求")
+    check(
+        "16_four_tier_coverage_domain_integrity",
+        c16_errors,
+        checked_capabilities=len(CAPABILITY_REGISTRY),
+    )
+
+    # 17. Operator parameter consumption matrix completeness & pre-flight gate (V0.9.2 C02)
+    c17_errors: list[str] = []
+    matrix_keys = [profile.operator_key for profile in OPERATOR_PARAMETER_CONSUMPTION_MATRIX]
+    if len(matrix_keys) != len(set(matrix_keys)) or set(matrix_keys) != set(ALL_OPERATOR_KEYS):
+        c17_errors.append(
+            "OPERATOR_PARAMETER_CONSUMPTION_MATRIX 未完整覆盖全部 7 类算子或存在重复"
+        )
+    if (
+        VirtualCapabilitiesResponse().operator_parameter_consumption
+        != OPERATOR_PARAMETER_CONSUMPTION_MATRIX
+    ):
+        c17_errors.append("能力接口透出的 operator_parameter_consumption 与核心矩阵不一致")
+    unconsumed_probe = ar_probe_base.model_copy(
+        update={
+            "radiation_structure": ar_probe_base.radiation_structure.model_copy(
+                update={"broadening_mode": "doppler_gas_temperature", "gaussian_sigma_m": 20.0e-12}
+            )
+        }
+    )
+    if evaluate_scientific_compatibility(unconsumed_probe).compatible:
+        c17_errors.append("预检未拦截未被目标算子消费的参数 (doppler + gaussian_sigma_m)")
+    check(
+        "17_operator_parameter_consumption_matrix",
+        c17_errors,
+        operator_count=len(matrix_keys),
+    )
+
+    # 18. Parent run lineage & tamper verification guard (V0.9.2 C04)
+    c18_errors: list[str] = []
+    verify_fn = getattr(VirtualLabService, "_verify_parent_source_run", None)
+    observe_entry_fn = getattr(VirtualLabService, "_observe_with_entry", None)
+    if not callable(verify_fn) or not callable(observe_entry_fn):
+        c18_errors.append("VirtualLabService 缺少 _verify_parent_source_run 或 _observe_with_entry")
+    else:
+        obs_tree = ast.parse(dedent(inspect.getsource(observe_entry_fn)))
+        calls_verify = any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "_verify_parent_source_run"
+            for node in ast.walk(obs_tree)
+        )
+        if not calls_verify:
+            c18_errors.append(
+                "VirtualLabService._observe_with_entry 未调用 _verify_parent_source_run"
+            )
+    check("18_parent_run_lineage_verification_guard", c18_errors)
+
+    # 19. Legacy flat endpoint deprecation governance (V0.9.2 C08)
+    c19_errors: list[str] = []
+    dep_registry = registry.get("deprecated_flat_endpoints", {})
+    for ep in DEPRECATED_FLAT_ENDPOINTS:
+        op_meta = paths.get(ep, {}).get("post")
+        if op_meta is None:
+            continue
+        if op_meta.get("deprecated") is not True:
+            c19_errors.append(f"遗留平铺端点 {ep} 未在 OpenAPI 中标记 deprecated=True")
+        reg_entry = dep_registry.get(ep)
+        if not isinstance(reg_entry, dict):
+            c19_errors.append(f"v09_compatibility_registry.json 未登记遗留端点 {ep}")
+            continue
+        successor = reg_entry.get("successor")
+        if not isinstance(successor, str) or successor not in paths:
+            c19_errors.append(f"遗留端点 {ep} 的替代路由 {successor!r} 不在活跃 OpenAPI 路由中")
+        if not reg_entry.get("sunset_phase"):
+            c19_errors.append(f"遗留端点 {ep} 缺少明确下线阶段 sunset_phase")
+        if reg_entry.get("frontend_usage_allowed") is not False:
+            c19_errors.append(f"遗留端点 {ep} 必须声明 frontend_usage_allowed=false")
+    for ts_path in sorted(FRONTEND.rglob("*.ts*")):
+        rel = ts_path.relative_to(ROOT).as_posix()
+        if rel == "frontend/src/api/generated/api.generated.ts":
+            continue
+        body = ts_path.read_text(encoding="utf-8")
+        for ep in DEPRECATED_FLAT_ENDPOINTS:
+            if ep in body:
+                c19_errors.append(f"前端 {rel} 仍直接引用已弃用平铺端点 {ep}")
+    check(
+        "19_legacy_flat_endpoint_deprecation_governance",
+        c19_errors,
+        deprecated_flat_endpoints=list(DEPRECATED_FLAT_ENDPOINTS),
+    )
+
     return {
-        "schema_version": "v091_architecture_compliance/1",
-        "baseline": "b2ea473",
+        "schema_version": "v092_architecture_compliance/1",
+        "baseline": "4dce0cc",
         "checks": checks,
         "manual_scientific_review_items": MANUAL_SCIENTIFIC_REVIEW_ITEMS,
     }
