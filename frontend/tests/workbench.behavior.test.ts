@@ -295,4 +295,202 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
       assert.doesNotMatch(c.url, /^\/api\/(workbench-v07|m1|m2|broadband|portals)\//)
     }
   })
+
+  it('discards stale out-of-order synthesis and observation responses (V0.9.2 C03)', async () => {
+    const resolvers: Array<() => void> = []
+    let state: WorkbenchState = createInitialWorkbenchState()
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_i') {
+        return new Response(JSON.stringify(SAMPLE_AR_I_SPEC), { status: 200 })
+      }
+      if (url === '/api/scene-lab/virtual/spec/synthesize') {
+        const tExc = body?.scientific_spec?.population_model?.excitation_temperature_eV
+        if (tExc === 0.8) {
+          await new Promise<void>((resolve) => {
+            resolvers.push(resolve)
+          })
+          return new Response(
+            JSON.stringify({
+              physics_cache_id: 'aaaa00000001',
+              species_mode: 'ar_i',
+              wavelength_medium: 'vacuum',
+              spectrum_sha256: 'sha256:stale-a',
+              line_counts: { 'Ar I': 10 },
+              scientific_scope: 'stale',
+              spectrum: { wavelength_nm: [745, 755], intrinsic_W_m2_sr_nm: [1, 1], emergent_W_m2_sr_nm: [1, 1], full_point_count: 2 },
+            }),
+            { status: 200 },
+          )
+        }
+        return new Response(
+          JSON.stringify({
+            physics_cache_id: 'bbbb00000002',
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:fresh-b',
+            line_counts: { 'Ar I': 12 },
+            scientific_scope: 'fresh',
+            spectrum: { wavelength_nm: [745, 755], intrinsic_W_m2_sr_nm: [2, 2], emergent_W_m2_sr_nm: [2, 2], full_point_count: 2 },
+          }),
+          { status: 200 },
+        )
+      }
+      if (url === '/api/scene-lab/virtual/spec/observe') {
+        await new Promise<void>((resolve) => {
+          resolvers.push(resolve)
+        })
+        return new Response(
+          JSON.stringify({
+            physics_cache_id: 'bbbb00000002',
+            kinetics_recomputed: false,
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:fresh-b',
+            observation_sha256: 'sha256:stale-obs',
+            instrument_enabled: true,
+            config_id: 'array-standard-v08',
+            kind: 'array_spectrometer',
+            capability_level: 'relative_spectral_shape',
+            observation_axis_nm: [748, 752],
+            observation_unit: 'relative_counts',
+            expected_observation: [10, 20],
+            degradation_reasons: [],
+            applicability_notes: [],
+          }),
+          { status: 200 },
+        )
+      }
+      throw new Error(`unexpected ${url}`)
+    }) as typeof fetch
+
+    const controller = createWorkbenchController(
+      () => state,
+      (action) => {
+        state = workbenchReducer(state, action)
+      },
+      { fetchImpl },
+    )
+
+    await controller.loadPresetTemplate('ar_i')
+    controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+
+    // Launch slow synthesis A (T_exc = 0.8 eV)
+    controller.updateScientificSpec({
+      ...state.scientificModel.spec!,
+      population_model: {
+        ...state.scientificModel.spec!.population_model,
+        excitation_temperature_eV: 0.8,
+      } as never,
+    })
+    const slowSynthA = controller.synthesizeSource()
+
+    // While A is in flight, mutate spec to B (T_exc = 1.4 eV) and complete synthesis B
+    controller.updateScientificSpec({
+      ...state.scientificModel.spec!,
+      population_model: {
+        ...state.scientificModel.spec!.population_model,
+        excitation_temperature_eV: 1.4,
+      } as never,
+    })
+    assert.equal(state.scientificModel.pending, false)
+    const fastSynthB = await controller.synthesizeSource()
+    assert.equal(fastSynthB?.physics_cache_id, 'bbbb00000002')
+    assert.equal(state.scientificModel.sourceResult?.physics_cache_id, 'bbbb00000002')
+
+    // Now resolve stale synthesis A late: MUST be discarded and never overwrite B
+    resolvers.shift()?.()
+    const lateA = await slowSynthA
+    assert.equal(lateA, null)
+    assert.equal(state.scientificModel.sourceResult?.physics_cache_id, 'bbbb00000002')
+    assert.equal(state.scientificModel.sourceResult?.spectrum_sha256, 'sha256:fresh-b')
+
+    // Launch slow observation on n_channels=256, then edit instrument to n_channels=512 mid-flight
+    const slowObs = controller.observeWithInstrument()
+    controller.updateInstrumentConfig({ ...SAMPLE_ARRAY_PRESET, n_channels: 512 } as never)
+    assert.equal(state.observation.pending, false)
+    assert.equal(state.scientificModel.sourceResult?.physics_cache_id, 'bbbb00000002')
+
+    resolvers.shift()?.()
+    const lateObs = await slowObs
+    assert.equal(lateObs, null)
+    assert.equal(state.observation.result, null)
+  })
+
+  it('invalidates stale observation on instrument/noise/seed edits while preserving physical source cache (V0.9.2 C03)', async () => {
+    const h = makeHarness((method, url) => {
+      if (url === '/api/scene-lab/virtual/preset-spec/ar_i') return { json: SAMPLE_AR_I_SPEC }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/synthesize') {
+        return {
+          json: {
+            physics_cache_id: 'cafe12345678',
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:src-keep',
+            line_counts: { 'Ar I': 10 },
+            scientific_scope: 'test',
+            spectrum: { wavelength_nm: [745, 755], intrinsic_W_m2_sr_nm: [1, 2], emergent_W_m2_sr_nm: [1, 2], full_point_count: 2 },
+          },
+        }
+      }
+      if (method === 'POST' && url === '/api/scene-lab/virtual/spec/observe') {
+        return {
+          json: {
+            physics_cache_id: 'cafe12345678',
+            kinetics_recomputed: false,
+            species_mode: 'ar_i',
+            wavelength_medium: 'vacuum',
+            spectrum_sha256: 'sha256:src-keep',
+            observation_sha256: 'sha256:obs-v1',
+            instrument_enabled: true,
+            config_id: 'array-standard-v08',
+            kind: 'array_spectrometer',
+            capability_level: 'relative_spectral_shape',
+            observation_axis_nm: [748, 752],
+            observation_unit: 'relative_counts',
+            expected_observation: [10, 20],
+            degradation_reasons: [],
+            applicability_notes: [],
+          },
+        }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+
+    await h.controller.loadPresetTemplate('ar_i')
+    h.controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    await h.controller.synthesizeSource()
+    await h.controller.observeWithInstrument()
+    assert.ok(h.getState().observation.result)
+
+    // Toggling saveArtifacts alone MUST NOT clear observation result
+    h.controller.setObserveOptions({ saveArtifacts: true })
+    assert.ok(h.getState().observation.result)
+
+    // Editing instrument config MUST clear observation.result while keeping sourceResult intact
+    h.controller.updateInstrumentConfig({ ...SAMPLE_ARRAY_PRESET, n_channels: 1024 } as never)
+    assert.equal(h.getState().observation.result, null)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'cafe12345678')
+
+    // Re-observe, then toggle instrument enabled -> clears observation.result, preserves sourceResult
+    await h.controller.observeWithInstrument()
+    assert.ok(h.getState().observation.result)
+    h.controller.setInstrumentEnabled(false)
+    assert.equal(h.getState().observation.result, null)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'cafe12345678')
+
+    // Re-observe, then toggle noise / seed -> clears observation.result, preserves sourceResult
+    await h.controller.observeWithInstrument()
+    assert.ok(h.getState().observation.result)
+    h.controller.setObserveOptions({ sampleNoise: true })
+    assert.equal(h.getState().observation.result, null)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'cafe12345678')
+
+    await h.controller.observeWithInstrument()
+    assert.ok(h.getState().observation.result)
+    h.controller.setObserveOptions({ randomSeed: 99999 })
+    assert.equal(h.getState().observation.result, null)
+    assert.equal(h.getState().scientificModel.sourceResult?.physics_cache_id, 'cafe12345678')
+  })
 })

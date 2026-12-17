@@ -1,5 +1,23 @@
 # 当前任务
 
+## V0.9.2 科学契约闭合与科研工作台验收整改
+
+基线 `main@4dce0cc`（PR #29 已合并），工作分支 `refactor/v092-contract-and-capability-closure`。验收见 [开发计划](tasks/plan.md#v092-科学契约闭合与科研工作台验收整改2026-12-17)。
+
+| 编号 | 优先级 | 状态 | 证据或验收 |
+|---|---|---|---|
+| C01 四级覆盖域与预检收敛 | P0 | DONE | `capability_registry.py` 拆分 `catalog_coverage_nm` / `executable_coverage_nm` / `validated_coverage_nm` / `diagnostic_coverage_nm`；Ar Boltzmann 可执行域严格对齐 190–1150 nm（`source_min_nm < 1100`、`source_max_nm > 200`），空气介质限制在 Peck–Reeder 185–1700 nm；`test_v092_p0_contract_closure.py` 覆盖 |
+| C02 全 7 算子参数消费矩阵与透传修复 | P0 | DONE | 新增 `src/arspectwin/simulate/parameter_consumption.py` 并透出至 `/api/scene-lab/virtual/capabilities` 与预检；修复 M2 `wavelength_medium` / `photon_energy_convention` / `source_grid_points`、Ar/N₂ `lorentz_hwhm_m` / `max_rotational_quantum`、瞬态 CR `photon_energy_convention` 透传；未消费参数在预检拦截并同步 OpenAPI 生成类型 |
+| C03 前端防竞态与仪器缓存失效 | P0 | DONE | `workbenchState.ts` 引入 `specRevision` / `instrumentRevision` 与异步请求序列守卫，丢弃过期/乱序响应；调整仪器或噪声/种子立即失效观测与兼容性结果且严格保留源谱缓存；`frontend/tests/workbench.behavior.test.ts` 6/6 通过 |
+| C04 后端运行血缘完整性校验 | P0 | DONE | `backend/virtual_lab.py:_verify_parent_source_run` 强制校验 12 位 hex、纯物理源谱归档类型、SHA-256 归档完整性（409 拦截磁盘篡改）、源谱哈希与五元物理/数值身份匹配（422 拦截错配与不存在父运行） |
+| C05 前端五大工作区科研编辑入口对账与恢复 | P1 | PENDING | 待 P0 确认后按清单核查并补齐 M2 EEDF、瞬态驱动、Ar/N₂、N₂ 三重态、A1/A2/A3 与仪器详细编辑入口 |
+| C06 前端介质/源谱窗口与观测窗口同步 | P1 | PENDING | 待 P0 确认后治理空气/真空切换与源谱/仪器窗口耦合提示 |
+| C07 ModelSpecForm 范围与四级覆盖域展示 | P1 | PENDING | 待 P0 确认后对齐表单范围与 `executable_coverage_nm` 并区分四级覆盖说明 |
+| C08 VirtualLabService 与平铺遗留端点治理 | P1 | PENDING | 待 P0 确认后核查 `/api/scene-lab/virtual/{synthesize,observe}` 依赖与收口方案 |
+| C09 架构守卫增补 C01–C04 回归拦截 | P1 | PENDING | 待 P0 确认后在 `scripts/check_architecture_compliance.py` 增补结构守卫 |
+| C10 本地真实浏览器端到端验收 | P1 | PENDING | 待 P0 确认后实跑五大工作区真实浏览器 E2E 闭环 |
+| C11 V0.9.2 验收报告与准入门禁结论 | P2 | PENDING | 待 P1 完成后汇总验收报告与 $G _ {\mathrm{next}}$ 结论 |
+
 ## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
 
 基线 `main@b2ea473`，工作分支 `refactor/v091-architecture-consolidation`。验收见 [开发计划](tasks/plan.md#v091-全库架构收敛科研能力统一与历史实现退役)。

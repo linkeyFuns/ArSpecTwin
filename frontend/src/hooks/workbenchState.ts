@@ -43,6 +43,7 @@ export interface ScientificModelState {
   spec: ScientificModelSpec | null
   numericalOptions: NumericalSynthesisOptions
   saveArtifacts: boolean
+  specRevision: number
   compatibility: DomainIntersectionResult | null
   sourceResult: SourceSynthesisResult | null
   cachedSpecJson: string | null
@@ -60,6 +61,7 @@ export interface InstrumentConfigurationState {
   sampleNoise: boolean
   randomSeed: number
   saveArtifacts: boolean
+  instrumentRevision: number
   pending: boolean
   error: string | null
 }
@@ -67,6 +69,8 @@ export interface InstrumentConfigurationState {
 /** Layer 3: Virtual observation & two-axis parameter sweep outputs. */
 export interface ObservationState {
   result: VirtualObserveResponse | null
+  resultSpecRevision: number | null
+  resultInstrumentRevision: number | null
   sweepResult: WorkbenchSweepResponse | null
   pending: boolean
   error: string | null
@@ -117,6 +121,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
         transient_atol_rel: 1e-15,
       },
       saveArtifacts: false,
+      specRevision: 0,
       compatibility: null,
       sourceResult: null,
       cachedSpecJson: null,
@@ -132,11 +137,14 @@ export function createInitialWorkbenchState(): WorkbenchState {
       sampleNoise: false,
       randomSeed: 20261214,
       saveArtifacts: false,
+      instrumentRevision: 0,
       pending: false,
       error: null,
     },
     observation: {
       result: null,
+      resultSpecRevision: null,
+      resultInstrumentRevision: null,
       sweepResult: null,
       pending: false,
       error: null,
@@ -178,7 +186,7 @@ export type WorkbenchAction =
   | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics | null }
   | { type: 'SET_OBSERVE_OPTIONS'; sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }
   | { type: 'SET_OBSERVATION_PENDING'; pending: boolean; error?: string | null }
-  | { type: 'SET_OBSERVATION_RESULT'; result: VirtualObserveResponse }
+  | { type: 'SET_OBSERVATION_RESULT'; result: VirtualObserveResponse; specRevision: number; instrumentRevision: number }
   | { type: 'SET_SWEEP_RESULT'; result: WorkbenchSweepResponse }
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse }
@@ -228,13 +236,22 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ...state.scientificModel,
           templateId: action.templateId,
           spec: action.spec,
+          specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
           sourceResult: null,
           cachedSpecJson: null,
           pending: false,
           error: null,
         },
-        observation: { ...state.observation, result: null, error: null },
+        observation: {
+          ...state.observation,
+          result: null,
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          sweepResult: null,
+          pending: false,
+          error: null,
+        },
       }
     case 'UPDATE_SCIENTIFIC_SPEC':
       // Editing any physical model parameter immediately invalidates cached source & observation.
@@ -243,12 +260,22 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: {
           ...state.scientificModel,
           spec: action.spec,
+          specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
           sourceResult: null,
           cachedSpecJson: null,
+          pending: false,
           error: null,
         },
-        observation: { ...state.observation, result: null, error: null },
+        observation: {
+          ...state.observation,
+          result: null,
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          sweepResult: null,
+          pending: false,
+          error: null,
+        },
       }
     case 'UPDATE_NUMERICAL_OPTIONS':
       return {
@@ -256,10 +283,21 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: {
           ...state.scientificModel,
           numericalOptions: action.options,
+          specRevision: state.scientificModel.specRevision + 1,
+          compatibility: null,
           sourceResult: null,
           cachedSpecJson: null,
+          pending: false,
+          error: null,
         },
-        observation: { ...state.observation, result: null },
+        observation: {
+          ...state.observation,
+          result: null,
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          pending: false,
+          error: null,
+        },
       }
     case 'SET_SOURCE_SAVE_ARTIFACTS':
       return {
@@ -292,16 +330,46 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         },
       }
     case 'SET_INSTRUMENT_ENABLED':
-      // Instrument changes NEVER invalidate scientificModel.sourceResult!
+      // Instrument changes NEVER invalidate scientificModel.sourceResult,
+      // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        instrument: { ...state.instrument, enabled: action.enabled, error: null },
+        scientificModel: { ...state.scientificModel, compatibility: null },
+        instrument: {
+          ...state.instrument,
+          enabled: action.enabled,
+          instrumentRevision: state.instrument.instrumentRevision + 1,
+          error: null,
+        },
+        observation: {
+          ...state.observation,
+          result: null,
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          pending: false,
+          error: null,
+        },
       }
     case 'UPDATE_INSTRUMENT_CONFIG':
-      // Instrument parameter edits NEVER clear or trigger physical source recomputation!
+      // Instrument parameter edits NEVER clear or trigger physical source recomputation,
+      // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        instrument: { ...state.instrument, activeConfig: action.config, error: null },
+        scientificModel: { ...state.scientificModel, compatibility: null },
+        instrument: {
+          ...state.instrument,
+          activeConfig: action.config,
+          instrumentRevision: state.instrument.instrumentRevision + 1,
+          error: null,
+        },
+        observation: {
+          ...state.observation,
+          result: null,
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          pending: false,
+          error: null,
+        },
       }
     case 'SET_SAVED_CONFIGS':
       return {
@@ -313,7 +381,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         instrument: { ...state.instrument, derivedOptics: action.optics, pending: false, error: null },
       }
-    case 'SET_OBSERVE_OPTIONS':
+    case 'SET_OBSERVE_OPTIONS': {
+      const obsInputChanged =
+        (action.sampleNoise !== undefined && action.sampleNoise !== state.instrument.sampleNoise) ||
+        (action.randomSeed !== undefined && action.randomSeed !== state.instrument.randomSeed)
       return {
         ...state,
         instrument: {
@@ -321,8 +392,22 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           sampleNoise: action.sampleNoise ?? state.instrument.sampleNoise,
           randomSeed: action.randomSeed ?? state.instrument.randomSeed,
           saveArtifacts: action.saveArtifacts ?? state.instrument.saveArtifacts,
+          instrumentRevision: obsInputChanged
+            ? state.instrument.instrumentRevision + 1
+            : state.instrument.instrumentRevision,
         },
+        observation: obsInputChanged
+          ? {
+              ...state.observation,
+              result: null,
+              resultSpecRevision: null,
+              resultInstrumentRevision: null,
+              pending: false,
+              error: null,
+            }
+          : state.observation,
       }
+    }
     case 'SET_OBSERVATION_PENDING':
       return {
         ...state,
@@ -338,6 +423,8 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           result: action.result,
+          resultSpecRevision: action.specRevision,
+          resultInstrumentRevision: action.instrumentRevision,
           pending: false,
           error: null,
         },
@@ -473,11 +560,34 @@ export function createWorkbenchController(
   requestOptions: RequestOptions = {},
 ): WorkbenchController {
   const opts = requestOptions
+  let presetReqSeq = 0
+  let compatReqSeq = 0
+  let synthReqSeq = 0
+  let instrumentPresetReqSeq = 0
+  let observeReqSeq = 0
+  let sweepReqSeq = 0
+  let lineIdReqSeq = 0
+  let lineFitReqSeq = 0
+  let syntheticStudyReqSeq = 0
+  let molecularStudyReqSeq = 0
+  let runsRefreshReqSeq = 0
+  let archiveInspectReqSeq = 0
+  let replayReqSeq = 0
+
+  const specCacheFingerprint = (
+    spec: ScientificModelSpec,
+    numericalOptions: NumericalSynthesisOptions,
+  ) => JSON.stringify({ spec, numericalOptions })
 
   const loadPresetTemplate = async (templateId: PresetTemplateId) => {
+    const reqId = ++presetReqSeq
+    const capturedSpecRev = getState().scientificModel.specRevision
     dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
     try {
       const spec = await simulationApi.getPresetSpec(templateId, opts)
+      if (reqId !== presetReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
+        return null
+      }
       dispatch({ type: 'SET_PRESET_SPEC', templateId, spec })
       const state = getState()
       const desc = state.scientificModel.presetTemplates.find((d) => d.template_id === templateId)
@@ -499,7 +609,9 @@ export function createWorkbenchController(
       }
       return spec
     } catch (err) {
-      dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+      if (reqId === presetReqSeq && getState().scientificModel.specRevision === capturedSpecRev) {
+        dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+      }
       return null
     }
   }
@@ -539,19 +651,38 @@ export function createWorkbenchController(
     async checkCompatibility() {
       const state = getState()
       if (!state.scientificModel.spec) return null
+      const reqId = ++compatReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const capturedInstRev = state.instrument.instrumentRevision
       try {
         const result = await simulationApi.checkCompatibility(
           {
             scientific_spec: state.scientificModel.spec,
+            numerical_options: state.scientificModel.numericalOptions,
             instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
             instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
           },
           opts,
         )
+        const latest = getState()
+        if (
+          reqId !== compatReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.instrument.instrumentRevision !== capturedInstRev
+        ) {
+          return null
+        }
         dispatch({ type: 'SET_COMPATIBILITY', result })
         return result
       } catch (err) {
-        dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+        const latest = getState()
+        if (
+          reqId === compatReqSeq &&
+          latest.scientificModel.specRevision === capturedSpecRev &&
+          latest.instrument.instrumentRevision === capturedInstRev
+        ) {
+          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
@@ -559,24 +690,35 @@ export function createWorkbenchController(
       const state = getState()
       const spec = state.scientificModel.spec
       if (!spec) return null
+      const numericalOptions = state.scientificModel.numericalOptions
+      const reqId = ++synthReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const fingerprint = specCacheFingerprint(spec, numericalOptions)
       dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
       try {
         const res = await simulationApi.synthesizeSpec(
           {
             scientific_spec: spec,
-            numerical_options: state.scientificModel.numericalOptions,
+            numerical_options: numericalOptions,
             persistence_options: { save_artifacts: state.scientificModel.saveArtifacts },
           },
           opts,
         )
+        const latest = getState()
+        if (reqId !== synthReqSeq || latest.scientificModel.specRevision !== capturedSpecRev) {
+          return null
+        }
         dispatch({
           type: 'SET_SOURCE_RESULT',
           result: res,
-          specJson: JSON.stringify(spec),
+          specJson: fingerprint,
         })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+        const latest = getState()
+        if (reqId === synthReqSeq && latest.scientificModel.specRevision === capturedSpecRev) {
+          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
@@ -591,6 +733,9 @@ export function createWorkbenchController(
       const found = state.instrument.builtinPresets.find((p) => p.config_id === configId)
       const spec = state.scientificModel.spec
       if (!found || !spec) return
+      const reqId = ++instrumentPresetReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const capturedInstRev = state.instrument.instrumentRevision
       dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
       try {
         const adapted = await simulationApi.adaptInstrumentWindow(
@@ -604,11 +749,26 @@ export function createWorkbenchController(
           },
           opts,
         )
+        const latest = getState()
+        if (
+          reqId !== instrumentPresetReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.instrument.instrumentRevision !== capturedInstRev
+        ) {
+          return
+        }
         dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: adapted })
         dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: adapted.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
       } catch (err) {
-        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        const latest = getState()
+        if (
+          reqId === instrumentPresetReqSeq &&
+          latest.scientificModel.specRevision === capturedSpecRev &&
+          latest.instrument.instrumentRevision === capturedInstRev
+        ) {
+          dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        }
       }
     },
     setObserveOptions(options) {
@@ -618,12 +778,15 @@ export function createWorkbenchController(
       const state = getState()
       const spec = state.scientificModel.spec
       if (!spec) return null
+      const reqId = ++observeReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
+      const capturedInstRev = state.instrument.instrumentRevision
       dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
       try {
-        const currentSpecJson = JSON.stringify(spec)
+        const currentFingerprint = specCacheFingerprint(spec, state.scientificModel.numericalOptions)
         const cacheHit =
           state.scientificModel.sourceResult !== null &&
-          state.scientificModel.cachedSpecJson === currentSpecJson
+          state.scientificModel.cachedSpecJson === currentFingerprint
         const res = await simulationApi.observeSpec(
           {
             physics_cache_id: cacheHit ? state.scientificModel.sourceResult?.physics_cache_id : null,
@@ -633,106 +796,163 @@ export function createWorkbenchController(
             instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
             instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
             random_seed: state.instrument.sampleNoise ? state.instrument.randomSeed : null,
+            parent_run_id: cacheHit ? (state.scientificModel.sourceResult?.run_id ?? null) : null,
             persistence_options: { save_artifacts: state.instrument.saveArtifacts },
           },
           opts,
         )
-        dispatch({ type: 'SET_OBSERVATION_RESULT', result: res })
+        const latest = getState()
+        if (
+          reqId !== observeReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.instrument.instrumentRevision !== capturedInstRev
+        ) {
+          return null
+        }
+        dispatch({
+          type: 'SET_OBSERVATION_RESULT',
+          result: res,
+          specRevision: capturedSpecRev,
+          instrumentRevision: capturedInstRev,
+        })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+        const latest = getState()
+        if (
+          reqId === observeReqSeq &&
+          latest.scientificModel.specRevision === capturedSpecRev &&
+          latest.instrument.instrumentRevision === capturedInstRev
+        ) {
+          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async runParameterSweep(body) {
+      const state = getState()
+      const reqId = ++sweepReqSeq
+      const capturedSpecRev = state.scientificModel.specRevision
       dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
       try {
         const res = await simulationApi.runSweep(body, opts)
+        if (reqId !== sweepReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
+          return null
+        }
         dispatch({ type: 'SET_SWEEP_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === sweepReqSeq && getState().scientificModel.specRevision === capturedSpecRev) {
+          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async identifyLines(body) {
+      const reqId = ++lineIdReqSeq
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.identifyLines(body, opts)
+        if (reqId !== lineIdReqSeq) return null
         dispatch({ type: 'SET_LINE_ID_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === lineIdReqSeq) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async fitSingleLine(body) {
+      const reqId = ++lineFitReqSeq
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.fitLine(body, opts)
+        if (reqId !== lineFitReqSeq) return null
         dispatch({ type: 'SET_LINE_FIT_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === lineFitReqSeq) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async runSyntheticStudy(body) {
+      const reqId = ++syntheticStudyReqSeq
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.runSyntheticStudy(body, opts)
+        if (reqId !== syntheticStudyReqSeq) return null
         dispatch({ type: 'SET_SYNTHETIC_STUDY_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === syntheticStudyReqSeq) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async runMolecularStudy(body) {
+      const reqId = ++molecularStudyReqSeq
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.runMolecularStudy(body, opts)
+        if (reqId !== molecularStudyReqSeq) return null
         dispatch({ type: 'SET_MOLECULAR_STUDY_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === molecularStudyReqSeq) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async refreshRunsAndHistory() {
+      const reqId = ++runsRefreshReqSeq
       dispatch({ type: 'SET_RUNS_PENDING', pending: true, error: null })
       try {
         const [index, catalog] = await Promise.all([
           historyApi.getWorkbenchRunIndex(opts),
           historyApi.listHistoricalArchives(opts),
         ])
+        if (reqId !== runsRefreshReqSeq) return
         dispatch({ type: 'SET_RUN_INDEX', index })
         dispatch({ type: 'SET_HISTORICAL_CATALOG', catalog })
       } catch (err) {
-        dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === runsRefreshReqSeq) {
+          dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        }
       }
     },
     async inspectArchive(archiveId) {
+      const reqId = ++archiveInspectReqSeq
       dispatch({ type: 'SET_RUNS_PENDING', pending: true, error: null })
       try {
         const detail = await historyApi.inspectHistoricalArchive(archiveId, opts)
+        if (reqId !== archiveInspectReqSeq) return null
         dispatch({ type: 'SET_SELECTED_ARCHIVE', detail })
         return detail
       } catch (err) {
-        dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === archiveInspectReqSeq) {
+          dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },
     async replayRun(runId, kind) {
+      const reqId = ++replayReqSeq
       dispatch({ type: 'SET_RUNS_PENDING', pending: true, error: null })
       try {
         const res = kind === 'sweep'
           ? await simulationApi.replaySweep(runId.trim(), opts)
           : await simulationApi.replayRun(runId.trim(), opts)
+        if (reqId !== replayReqSeq) return null
         dispatch({ type: 'SET_REPLAY_RESULT', result: res })
         return res
       } catch (err) {
-        dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        if (reqId === replayReqSeq) {
+          dispatch({ type: 'SET_RUNS_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
       }
     },

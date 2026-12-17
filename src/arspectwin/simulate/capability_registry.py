@@ -15,9 +15,9 @@ Addresses A05:
 from __future__ import annotations
 
 from math import ulp
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 
 from arspectwin.instrument.virtual_twin import (
     InstrumentCapabilityAssessment,
@@ -25,9 +25,13 @@ from arspectwin.instrument.virtual_twin import (
     assess_instrument_capabilities,
 )
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.parameter_consumption import (
+    validate_operator_parameter_consumption,
+)
 from arspectwin.simulate.scientific_spec import (
     BoltzmannNeutralGasPopulationSpec,
     BoltzmannUpperColumnPopulationSpec,
+    NumericalSynthesisOptions,
     ReducedCRSteadyPopulationSpec,
     ReducedCRTransientPopulationSpec,
     ScientificModelSpec,
@@ -36,10 +40,32 @@ from arspectwin.simulate.scientific_spec import (
 )
 
 PECK_REEDER_AIR_BOUNDS_NM: tuple[float, float] = (185.0, 1700.0)
+AR_FULL_VACUUM_CATALOG_BOUNDS_NM: tuple[float, float] = (45.0, 7000.0)
+AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM: tuple[float, float] = (190.0, 1150.0)
+AR_BOLTZMANN_VALIDATED_BOUNDS_NM: tuple[float, float] = (200.0, 1100.0)
+AR_BOLTZMANN_MIN_STRICT_UPPER_NM: float = 1100.0
+AR_BOLTZMANN_MAX_STRICT_LOWER_NM: float = 200.0
+
+
+def _intersect(
+    a: tuple[float, float], b: tuple[float, float]
+) -> tuple[float, float] | None:
+    lo = max(a[0], b[0])
+    hi = min(a[1], b[1])
+    if hi <= lo:
+        return None
+    return (lo, hi)
+
+
+def _contains(
+    domain: tuple[float, float], actual: tuple[float, float], *, scale_floor: float = 0.0,
+) -> bool:
+    rounding = 32 * ulp(1.0) * max(scale_floor, *map(abs, (*domain, *actual)))
+    return actual[0] >= domain[0] - rounding and actual[1] <= domain[1] + rounding
 
 
 class ModelCapabilityRecord(StrictModel):
-    """Authoritative 7-dimension scientific capability & validity-domain record."""
+    """Authoritative 7-dimension scientific capability & 4-tier coverage record (V0.9.2 C01)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -51,6 +77,10 @@ class ModelCapabilityRecord(StrictModel):
     database_coverage: str
     computable_transitions: str
     kinetics_state_space: str
+    catalog_coverage_nm: tuple[float, float]
+    executable_coverage_nm: tuple[float, float]
+    validated_coverage_nm: tuple[float, float]
+    diagnostic_coverage_nm: tuple[float, float] | None
     wavelength_valid_nm: tuple[float, float]
     supported_wavelength_media: tuple[Literal["vacuum", "air"], ...]
     supported_transfer_modes: tuple[TransferMode, ...]
@@ -60,6 +90,38 @@ class ModelCapabilityRecord(StrictModel):
     evidence_level: Literal["E2", "E3"]
     review_status: Literal["simulation_assumption_only", "unreviewed"]
     explicit_limitations: tuple[str, ...]
+
+    @model_validator(mode="after")
+    def _validate_coverage_hierarchy(self) -> Self:
+        if self.wavelength_valid_nm != self.executable_coverage_nm:
+            raise ValueError(
+                f"{self.capability_id}: wavelength_valid_nm must equal executable_coverage_nm"
+            )
+        if not _contains(self.catalog_coverage_nm, self.executable_coverage_nm):
+            raise ValueError(
+                f"{self.capability_id}: executable_coverage_nm must lie inside catalog_coverage_nm"
+            )
+        if not _contains(self.executable_coverage_nm, self.validated_coverage_nm):
+            raise ValueError(
+                f"{self.capability_id}: validated_coverage_nm must lie inside "
+                "executable_coverage_nm"
+            )
+        if self.diagnostic_applicable:
+            if self.diagnostic_coverage_nm is None:
+                raise ValueError(
+                    f"{self.capability_id}: diagnostic_applicable=True requires "
+                    "diagnostic_coverage_nm"
+                )
+            if not _contains(self.executable_coverage_nm, self.diagnostic_coverage_nm):
+                raise ValueError(
+                    f"{self.capability_id}: diagnostic_coverage_nm must lie inside "
+                    "executable_coverage_nm"
+                )
+        elif self.diagnostic_coverage_nm is not None:
+            raise ValueError(
+                f"{self.capability_id}: diagnostic_applicable=False forbids diagnostic_coverage_nm"
+            )
+        return self
 
 
 CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
@@ -72,7 +134,11 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="NIST ASD v5.12 full-vacuum Ar I catalog (45–7000 nm)",
         computable_transitions="Selected complete transitions with Einstein A in window",
         kinetics_state_space="boltzmann_upper_column or truncated boltzmann_neutral_gas (steady)",
-        wavelength_valid_nm=(45.0, 7000.0),
+        catalog_coverage_nm=AR_FULL_VACUUM_CATALOG_BOUNDS_NM,
+        executable_coverage_nm=AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM,
+        validated_coverage_nm=AR_BOLTZMANN_VALIDATED_BOUNDS_NM,
+        diagnostic_coverage_nm=AR_BOLTZMANN_VALIDATED_BOUNDS_NM,
+        wavelength_valid_nm=AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM,
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin", "uniform_slab"),
         supported_instrument_kinds=(
@@ -86,6 +152,8 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         review_status="simulation_assumption_only",
         explicit_limitations=(
             "Effective Boltzmann parameterization only; does not prove LTE or CR equilibrium.",
+            "Catalog spans 45–7000 nm; broadband workbench operator executes strictly within "
+            "190–1150 nm (source_min_nm < 1100 nm, source_max_nm > 200 nm; validated 200–1100 nm).",
         ),
     ),
     ModelCapabilityRecord(
@@ -97,7 +165,11 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="NIST ASD v5.12 full-vacuum Ar I + Ar II catalogs (45–7000 nm)",
         computable_transitions="735 total computable transitions across full vacuum catalog",
         kinetics_state_space="Independent Boltzmann per species (no Saha / no charge neutrality)",
-        wavelength_valid_nm=(45.0, 7000.0),
+        catalog_coverage_nm=AR_FULL_VACUUM_CATALOG_BOUNDS_NM,
+        executable_coverage_nm=AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM,
+        validated_coverage_nm=AR_BOLTZMANN_VALIDATED_BOUNDS_NM,
+        diagnostic_coverage_nm=AR_BOLTZMANN_VALIDATED_BOUNDS_NM,
+        wavelength_valid_nm=AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM,
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin", "uniform_slab"),
         supported_instrument_kinds=(
@@ -112,6 +184,8 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         explicit_limitations=(
             "No self-consistent Saha ionization balance or quasi-neutrality enforcement.",
             "Ar II state-resolved CR kinetics is NOT implemented (V04-W2 BLOCKED).",
+            "Catalog spans 45–7000 nm; broadband workbench operator executes strictly within "
+            "190–1150 nm (source_min_nm < 1100 nm, source_max_nm > 200 nm; validated 200–1100 nm).",
         ),
     ),
     ModelCapabilityRecord(
@@ -123,6 +197,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="NIST ASD + LXCat Puech + NGFSRDW v0.2.0 (15 states, 139 processes)",
         computable_transitions="29 Ar I 4p->4s model transitions (650–950 nm native band)",
         kinetics_state_space="Closed 15-state neutral Ar I (ground + 4s + 4p), T_e in [1, 5] eV",
+        catalog_coverage_nm=(650.0, 950.0),
+        executable_coverage_nm=(650.0, 950.0),
+        validated_coverage_nm=(650.0, 950.0),
+        diagnostic_coverage_nm=(650.0, 950.0),
         wavelength_valid_nm=(650.0, 950.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -148,6 +226,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="NIST ASD + LXCat Puech + NGFSRDW v0.2.0 cross-sections",
         computable_transitions="29 Ar I 4p->4s model transitions (650–950 nm native band)",
         kinetics_state_space="Closed 15-state neutral Ar I with external tabulated EEDF",
+        catalog_coverage_nm=(650.0, 950.0),
+        executable_coverage_nm=(650.0, 950.0),
+        validated_coverage_nm=(650.0, 950.0),
+        diagnostic_coverage_nm=None,
         wavelength_valid_nm=(650.0, 950.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -173,6 +255,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="Huber-Herzberg / NIST WebBook + Gilmore (1992) v'=0 (0,0)/(0,1)/(0,2)",
         computable_transitions="Spin-summed P/Q/R branches across ~310–420 nm",
         kinetics_state_space="Prescribed rotational Boltzmann (T_rot in [150, 3000] K, v'=0 only)",
+        catalog_coverage_nm=(310.0, 420.0),
+        executable_coverage_nm=(310.0, 420.0),
+        validated_coverage_nm=(310.0, 420.0),
+        diagnostic_coverage_nm=(310.0, 420.0),
         wavelength_valid_nm=(310.0, 420.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -201,6 +287,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="Huber-Herzberg / Gilmore (1992) v'=0 + 3x3 3Pi Hamiltonian constants",
         computable_transitions="Fine-structure F1/F2/F3 branches with Wigner 3-j line strengths",
         kinetics_state_space="Prescribed rotational Boltzmann (T_rot in [150, 3000] K, v'=0 only)",
+        catalog_coverage_nm=(310.0, 420.0),
+        executable_coverage_nm=(310.0, 420.0),
+        validated_coverage_nm=(310.0, 420.0),
+        diagnostic_coverage_nm=(310.0, 420.0),
         wavelength_valid_nm=(310.0, 420.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -226,6 +316,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="N2 SPS v'=0 YAML + 2 synthetic UV Ar I example lines (357.66/360.65 nm)",
         computable_transitions="2 synthetic Ar I lines + N2 SPS v'=0 bands (NOT full NIST Ar I)",
         kinetics_state_space="independent_prescribed_populations_superposition (no Ar-N2 coupling)",
+        catalog_coverage_nm=(310.0, 420.0),
+        executable_coverage_nm=(310.0, 420.0),
+        validated_coverage_nm=(310.0, 420.0),
+        diagnostic_coverage_nm=None,
         wavelength_valid_nm=(310.0, 420.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -252,6 +346,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         database_coverage="M2 15-state tabulated Maxwellian rates (1–5 eV)",
         computable_transitions="29 Ar I 4p->4s model transitions (650–950 nm native band)",
         kinetics_state_space="Closed 15-state stiff ODE (Radau/BDF + analytic Jacobian, <= 2 ms)",
+        catalog_coverage_nm=(650.0, 950.0),
+        executable_coverage_nm=(650.0, 950.0),
+        validated_coverage_nm=(650.0, 950.0),
+        diagnostic_coverage_nm=(650.0, 950.0),
         wavelength_valid_nm=(650.0, 950.0),
         supported_wavelength_media=("vacuum", "air"),
         supported_transfer_modes=("optically_thin",),
@@ -310,23 +408,6 @@ def resolve_capability_record(spec: ScientificModelSpec) -> ModelCapabilityRecor
     return CAPABILITY_BY_PRESET[spec.inferred_preset_id()]
 
 
-def _intersect(
-    a: tuple[float, float], b: tuple[float, float]
-) -> tuple[float, float] | None:
-    lo = max(a[0], b[0])
-    hi = min(a[1], b[1])
-    if hi <= lo:
-        return None
-    return (lo, hi)
-
-
-def _contains(
-    domain: tuple[float, float], actual: tuple[float, float], *, scale_floor: float = 0.0,
-) -> bool:
-    rounding = 32 * ulp(1.0) * max(scale_floor, *map(abs, (*domain, *actual)))
-    return actual[0] >= domain[0] - rounding and actual[1] <= domain[1] + rounding
-
-
 def _pmt_time_domain_reasons(
     instrument: VirtualInstrumentConfig,
     spec: ScientificModelSpec,
@@ -356,6 +437,7 @@ def _pmt_time_domain_reasons(
 def evaluate_scientific_compatibility(
     spec: ScientificModelSpec,
     instrument: VirtualInstrumentConfig | None = None,
+    numerical_options: NumericalSynthesisOptions | None = None,
 ) -> DomainIntersectionResult:
     """Compute pre-flight multi-stage compatibility and Omega_valid domain intersection (A05).
 
@@ -403,6 +485,9 @@ def evaluate_scientific_compatibility(
         reasons.append(f"模型 {record.capability_id} 暂不支持电子–离子连续谱发射")
     if spec.radiation_structure.broadening_mode == "physical_plasma" and not is_ar_boltzmann:
         reasons.append(f"模型 {record.capability_id} 暂不支持 physical_plasma 多机制物理展宽")
+    for consumption_reason in validate_operator_parameter_consumption(spec, numerical_options):
+        if consumption_reason not in reasons:
+            reasons.append(consumption_reason)
     if (
         isinstance(spec.population_model, ReducedCRSteadyPopulationSpec)
         and spec.population_model.eedf_model == "maxwellian"
@@ -413,30 +498,64 @@ def evaluate_scientific_compatibility(
             "Maxwellian M2 CR 的电子温度超出 1–5 eV 核验参考区间，需谨慎解释高/低温外推结果。"
         )
 
+    req_window = (
+        spec.spectral_representation.source_min_nm,
+        spec.spectral_representation.source_max_nm,
+    )
     stage_domains: dict[str, tuple[float, float]] = {
-        "model_database_valid_nm": record.wavelength_valid_nm,
-        "requested_source_window_nm": (
-            spec.spectral_representation.source_min_nm,
-            spec.spectral_representation.source_max_nm,
-        ),
+        "model_database_valid_nm": record.executable_coverage_nm,
+        "model_catalog_coverage_nm": record.catalog_coverage_nm,
+        "model_executable_coverage_nm": record.executable_coverage_nm,
+        "model_validated_coverage_nm": record.validated_coverage_nm,
+        "requested_source_window_nm": req_window,
     }
 
     effective: tuple[float, float] | None = _intersect(
-        record.wavelength_valid_nm,
-        stage_domains["requested_source_window_nm"],
+        record.executable_coverage_nm,
+        req_window,
     )
     if effective is None:
         reasons.append(
-            f"请求源谱波段 {stage_domains['requested_source_window_nm']} nm 与模型有效覆盖域 "
-            f"{record.wavelength_valid_nm} nm 无交集"
+            f"请求源谱波段 {req_window} nm 与模型可执行覆盖域 "
+            f"{record.executable_coverage_nm} nm 无交集"
         )
+    elif is_ar_boltzmann:
+        # BroadbandForwardParameters enforces strict bounds inside executable_coverage_nm:
+        # wavelength_min_nm in [190, 1100), wavelength_max_nm in (200, 1150].
+        if not _contains(record.executable_coverage_nm, req_window):
+            reasons.append(
+                f"请求源谱波段 {req_window} nm 超出宽波段算子可执行覆盖域 "
+                f"{record.executable_coverage_nm} nm（数据库目录覆盖为 "
+                f"{record.catalog_coverage_nm} nm，未接入当前宽波段执行器）"
+            )
+        if req_window[0] >= AR_BOLTZMANN_MIN_STRICT_UPPER_NM:
+            reasons.append(
+                f"宽波段算子要求 source_min_nm < {AR_BOLTZMANN_MIN_STRICT_UPPER_NM} nm，"
+                f"当前为 {req_window[0]} nm"
+            )
+        if req_window[1] <= AR_BOLTZMANN_MAX_STRICT_LOWER_NM:
+            reasons.append(
+                f"宽波段算子要求 source_max_nm > {AR_BOLTZMANN_MAX_STRICT_LOWER_NM} nm，"
+                f"当前为 {req_window[1]} nm"
+            )
 
     if spec.spectral_representation.wavelength_medium is WavelengthMedium.AIR:
         stage_domains["air_dispersion_valid_nm"] = PECK_REEDER_AIR_BOUNDS_NM
+        if not _contains(PECK_REEDER_AIR_BOUNDS_NM, req_window):
+            reasons.append(
+                f"空气波长请求波段 {req_window} nm 超出 Peck–Reeder 色散有效域 "
+                f"{PECK_REEDER_AIR_BOUNDS_NM} nm（禁止外推）"
+            )
         if effective is not None:
             effective = _intersect(effective, PECK_REEDER_AIR_BOUNDS_NM)
             if effective is None:
                 reasons.append("空气波长坐标与 Peck–Reeder 185–1700 nm 有效域无交集")
+
+    if effective is not None and not _contains(record.validated_coverage_nm, effective):
+        warnings.append(
+            f"当前请求窗口 {effective} nm 包含已数值核验区间 "
+            f"{record.validated_coverage_nm} nm 之外的边缘可执行区间，结果请谨慎解释。"
+        )
 
     if record.review_status == "unreviewed":
         warnings.append("所选动力学模型处于 unreviewed 状态，结果仅供受控方法对照。")
@@ -490,6 +609,8 @@ def evaluate_scientific_compatibility(
                 if instrument.kind == "pmt_mcs_time_resolved":
                     reasons.extend(_pmt_time_domain_reasons(instrument, spec, capability))
             for name, domain in stage_domains.items():
+                if name in ("model_catalog_coverage_nm", "model_validated_coverage_nm"):
+                    continue
                 if not _contains(domain, inst_band):
                     reasons.append(
                         f"{name} {domain} nm 未完整覆盖仪器观测波段 {inst_band} nm"

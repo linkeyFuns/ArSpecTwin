@@ -90,6 +90,10 @@ from arspectwin.simulate.m2_public_sources import (
     M2PublicSourceUnavailableError,
 )
 from arspectwin.simulate.multispecies_scene import synthesize_ar_n2_independent_source
+from arspectwin.simulate.parameter_consumption import (
+    OPERATOR_PARAMETER_CONSUMPTION_MATRIX,
+    OperatorConsumptionProfile,
+)
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_DICTIONARY,
     PRESET_TEMPLATE_BY_ID,
@@ -126,7 +130,7 @@ from arspectwin.spectra.contract_v2 import (
 from arspectwin.spectra.coordinates import SpectralDensityUnit
 from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.molecular_n2_sps import load_n2_sps_catalog
-from arspectwin.spectra.photon_energy import LEGACY_PHOTON_ENERGY_CONVENTION, PhotonEnergyConvention
+from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from backend.code_identity import UNIFIED_RUN_MANIFEST_SCHEMA
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -856,6 +860,9 @@ class VirtualCapabilitiesResponse(StrictModel):
     """Authoritative backend scientific capability registry & unimplemented boundary list (R2)."""
 
     capabilities: tuple[ModelCapabilityRecord, ...] = CAPABILITY_REGISTRY
+    operator_parameter_consumption: tuple[OperatorConsumptionProfile, ...] = (
+        OPERATOR_PARAMETER_CONSUMPTION_MATRIX
+    )
     physical_quantities: tuple[PhysicalQuantityEntry, ...] = PHYSICAL_QUANTITY_DICTIONARY
     unimplemented_do_not_claim: tuple[str, ...] = UNIMPLEMENTED_CAPABILITIES
 
@@ -874,6 +881,7 @@ class ScientificCompatibilityRequest(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
     scientific_spec: ScientificModelSpec
+    numerical_options: NumericalSynthesisOptions | None = None
     instrument_enabled: bool = True
     instrument: VirtualInstrumentConfig | None = None
 
@@ -1070,6 +1078,8 @@ def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
         "source_max_nm": spec.spectral_representation.source_max_nm,
         "source_sampling_fwhm_nm": spec.spectral_representation.source_sampling_fwhm_nm,
     }
+    if entry.numerical_options.source_grid_points is not None:
+        numerical["source_grid_points"] = entry.numerical_options.source_grid_points
     if entry.transient_preview is not None:
         if isinstance(pop_dump, dict):
             numerical["transient_method"] = pop_dump.pop("method", entry.transient_preview.method)
@@ -1381,7 +1391,11 @@ class VirtualLabService:
     ) -> DomainIntersectionResult:
         """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
         instrument = req.instrument if req.instrument_enabled else None
-        return evaluate_scientific_compatibility(req.scientific_spec, instrument)
+        return evaluate_scientific_compatibility(
+            req.scientific_spec,
+            instrument,
+            numerical_options=req.numerical_options,
+        )
 
     def check_compatibility(
         self, req: VirtualCompatibilityCheckRequest
@@ -1428,7 +1442,10 @@ class VirtualLabService:
     ) -> _CachedPhysicsEntry:
         try:
             return self._dispatcher.dispatch(
-                spec, numerical, legacy_request=legacy_request,
+                spec,
+                numerical,
+                numerical_options=numerical,
+                legacy_request=legacy_request,
             )
         except ScientificModelValidationError as err:
             raise SimulatorInvalidRequestError(str(err)) from err
@@ -1466,7 +1483,9 @@ class VirtualLabService:
                 line_of_sight_m=pop.line_of_sight_m,
                 ar_sigma_m=ar_sigma_m,
                 n2_sigma_m=n2_sigma_m,
+                lorentz_hwhm_m=rad.lorentz_hwhm_m,
                 band_ids=rad.n2_band_ids,
+                max_rotational_quantum=rad.max_rotational_quantum,
                 n2_use_triplet_reference=(
                     rad.molecular_coupling == "exact_3pi_triplet_reference"
                 ),
@@ -1574,6 +1593,8 @@ class VirtualLabService:
         assert isinstance(pop, ReducedCRSteadyPopulationSpec)
         sigma_pm = float((rad.gaussian_sigma_m or 20.0e-12) * 1e12)
         lorentz_pm = float(rad.lorentz_hwhm_m * 1e12)
+        photon_conv = PhotonEnergyConvention(rad.photon_energy_convention)
+        grid_points = numerical.source_grid_points or 2001
         try:
             if isinstance(conditions, M2EEDFCRRequest):
                 distribution = EnergyProbabilityDensity(
@@ -1594,6 +1615,9 @@ class VirtualLabService:
                     line_of_sight_m=pop.line_of_sight_m,
                     gaussian_sigma_pm=sigma_pm,
                     lorentz_hwhm_pm=lorentz_pm,
+                    wavelength_medium=rep.wavelength_medium,
+                    photon_energy_convention=photon_conv,
+                    source_grid_points=grid_points,
                 )
             else:
                 scene = self._m2_repo.synthesize_maxwellian_source(
@@ -1608,6 +1632,9 @@ class VirtualLabService:
                     line_of_sight_m=pop.line_of_sight_m,
                     gaussian_sigma_pm=sigma_pm,
                     lorentz_hwhm_pm=lorentz_pm,
+                    wavelength_medium=rep.wavelength_medium,
+                    photon_energy_convention=photon_conv,
+                    source_grid_points=grid_points,
                 )
         except M2PublicSourceUnavailableError as err:
             raise SimulatorUnavailableError(sanitize_paths(str(err))) from err
@@ -2010,11 +2037,12 @@ class VirtualLabService:
             transitions = tuple(
                 tr for tr in transient.atomic.transitions if tr.upper_level_id in populations
             )
+            photon_conv = PhotonEnergyConvention(rad.photon_energy_convention)
             native = atomic_cr_spectrum(
                 transient.atomic, transitions, grid, population_by_level_m3=populations,
                 line_of_sight_m=solution.line_of_sight_m,
                 gaussian_sigma_m=sigma_m, lorentz_hwhm_m=lorentz_m,
-                photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+                photon_energy_convention=photon_conv,
                 wavelength_medium=rep.wavelength_medium,
             )
             spectrum = spectrum_v2(
@@ -2022,7 +2050,7 @@ class VirtualLabService:
                        native.wavelength_medium, native.photon_energy_convention),
                 grid=SpectralGridDeclaration(
                     wavelength_medium=rep.wavelength_medium,
-                    photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+                    photon_energy_convention=photon_conv,
                     spectral_density_unit=SpectralDensityUnit.PER_METRE,
                 ),
             )
@@ -2131,7 +2159,9 @@ class VirtualLabService:
                         transient.atomic,
                         entry.emergent,
                         snapshot_s=source_preview.spectrum_time_s,
-                        gaussian_sigma_m=float(spec.radiation_structure.gaussian_sigma_m or 5e-12),
+                        gaussian_sigma_m=float(
+                            spec.radiation_structure.gaussian_sigma_m or 20.0e-12
+                        ),
                         lorentz_hwhm_m=float(spec.radiation_structure.lorentz_hwhm_m or 0.0),
                     )
                 except ValueError as error:
@@ -2374,6 +2404,95 @@ class VirtualLabService:
             replayed_physics_cache_id=replayed_obs.physics_cache_id,
         )
 
+    def _verify_parent_source_run(
+        self,
+        parent_run_id: str,
+        *,
+        entry: _CachedPhysicsEntry,
+        identity: VirtualSourceIdentity,
+        five_part: FivePartRunIdentity,
+    ) -> str:
+        """Verify parent_run_id points to an intact, matching physical source run (V0.9.2 C04)."""
+        if not RUN_ID_PATTERN.fullmatch(parent_run_id):
+            raise SimulatorInvalidRequestError("parent_run_id 必须为系统签发的 12 位十六进制")
+        try:
+            manifest_path = self._artifacts.artifact(parent_run_id, "manifest.json")
+            self._artifacts.artifact(parent_run_id, "result.json")
+        except SimulatorNotFoundError as err:
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 不存在或缺少完整归档，拒绝绑定血缘"
+            ) from err
+        try:
+            manifest = json.loads(manifest_path.read_bytes())
+        except (OSError, ValueError) as err:
+            raise SimulatorUnavailableError(
+                f"父运行 {parent_run_id} 清单损坏，拒绝绑定血缘"
+            ) from err
+        if not isinstance(manifest, dict):
+            raise SimulatorUnavailableError(f"父运行 {parent_run_id} 清单结构无效")
+        artifacts_list = manifest.get("artifacts")
+        if isinstance(artifacts_list, list) and any(
+            isinstance(item, dict) and item.get("path") == "transient-spectra.npz"
+            for item in artifacts_list
+        ):
+            try:
+                self._artifacts.artifact(parent_run_id, "transient-spectra.npz")
+            except SimulatorNotFoundError as err:
+                raise SimulatorInvalidRequestError(
+                    f"父运行 {parent_run_id} 缺少瞬态谱归档文件，拒绝绑定血缘"
+                ) from err
+        if (
+            manifest.get("run_mode") != "pure_physical_source"
+            or manifest.get("run_kind", "source") != "source"
+        ):
+            kind = manifest.get("run_kind")
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 不是纯物理源谱运行（run_kind={kind!r}），"
+                "禁止作为观测父运行"
+            )
+        if manifest.get("execution_status", "completed") != "completed":
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 未处于 completed 状态，禁止绑定血缘"
+            )
+        parent_identities = manifest.get("identities")
+        if not isinstance(parent_identities, dict):
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 缺少科学身份摘要，拒绝绑定血缘"
+            )
+        if parent_identities.get("spectrum_sha256") != entry.spectrum_sha256:
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 的源谱哈希与当前观测源谱不一致，拒绝绑定血缘"
+            )
+        if (
+            parent_identities.get("physical_state_sha256") != identity.physical_state_sha256
+            or parent_identities.get("spectral_representation_sha256")
+            != identity.spectral_representation_sha256
+        ):
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 的物理状态或谱表达身份与当前观测不一致，拒绝绑定血缘"
+            )
+        parent_fp = parent_identities.get("five_part_identity")
+        if not isinstance(parent_fp, dict):
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 缺少五元运行身份，拒绝绑定血缘"
+            )
+        if parent_fp.get("instrument_observation_sha256") is not None:
+            raise SimulatorInvalidRequestError(
+                f"父运行 {parent_run_id} 包含仪器观测指纹，非纯物理源谱运行"
+            )
+        current_fp = five_part.model_dump(mode="json")
+        for key in (
+            "state_space_sha256",
+            "kinetics_state_sha256",
+            "radiation_model_sha256",
+            "numerical_representation_sha256",
+        ):
+            if parent_fp.get(key) != current_fp.get(key):
+                raise SimulatorInvalidRequestError(
+                    f"父运行 {parent_run_id} 的五元身份字段 {key} 与当前观测不匹配，拒绝绑定血缘"
+                )
+        return parent_run_id
+
     def _observe_with_entry(
         self,
         entry: _CachedPhysicsEntry,
@@ -2408,7 +2527,9 @@ class VirtualLabService:
             enabled = cfg.kind != "ideal_spectrum"
 
         if enabled:
-            compat = evaluate_scientific_compatibility(spec, cfg)
+            compat = evaluate_scientific_compatibility(
+                spec, cfg, numerical_options=entry.numerical_options
+            )
             if not compat.compatible:
                 raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
 
@@ -2556,7 +2677,17 @@ class VirtualLabService:
             kinetics_diagnostics=entry.kinetics_diagnostics,
         )
         with self._lock:
-            resolved_parent_run_id = parent_run_id or self._archived_source_runs.get(entry.cache_id)
+            candidate_parent_run_id = parent_run_id or self._archived_source_runs.get(
+                entry.cache_id
+            )
+        resolved_parent_run_id: str | None = None
+        if candidate_parent_run_id is not None:
+            resolved_parent_run_id = self._verify_parent_source_run(
+                candidate_parent_run_id,
+                entry=entry,
+                identity=identity,
+                five_part=five_part,
+            )
         if not save_artifacts:
             return response.model_copy(update={"parent_run_id": resolved_parent_run_id})
 
@@ -2569,7 +2700,7 @@ class VirtualLabService:
                 transient_spectra = transient_spectral_arrays(
                     transient.solution, transient.atomic, entry.emergent,
                     snapshot_s=source_preview.spectrum_time_s,
-                    gaussian_sigma_m=float(spec.radiation_structure.gaussian_sigma_m or 5e-12),
+                    gaussian_sigma_m=float(spec.radiation_structure.gaussian_sigma_m or 20.0e-12),
                     lorentz_hwhm_m=float(spec.radiation_structure.lorentz_hwhm_m or 0.0),
                 )
             except ValueError as error:
@@ -2788,8 +2919,9 @@ class VirtualLabService:
         return observe_transient_solution_with_virtual_instrument(
             source.solution, source.atomic, line_of_sight_m=source.solution.line_of_sight_m,
             config=config,
-            intrinsic_gaussian_sigma_m=float(spec.radiation_structure.gaussian_sigma_m or 5e-12),
+            intrinsic_gaussian_sigma_m=float(spec.radiation_structure.gaussian_sigma_m or 20.0e-12),
             intrinsic_lorentz_hwhm_m=float(spec.radiation_structure.lorentz_hwhm_m or 0.0),
+            photon_energy_convention=entry.emergent.grid.photon_energy_convention,
             random_seed=random_seed,
         )
 

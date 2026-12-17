@@ -476,7 +476,9 @@ def synthesize_ar_n2_independent_source(
     line_of_sight_m: float,
     ar_sigma_m: float,
     n2_sigma_m: float,
+    lorentz_hwhm_m: float = 0.0,
     band_ids: tuple[str, ...] | None = None,
+    max_rotational_quantum: int | None = None,
     n2_use_triplet_reference: bool = False,
 ) -> ArN2MixedSceneResult:
     """Synthesize the 2-line UV Ar I + N2 SPS independent superposition source."""
@@ -498,10 +500,14 @@ def synthesize_ar_n2_independent_source(
             wavelength_m=grid_m,
             wavelength_medium=medium,
             ar_gaussian_sigma_m=ar_sigma_m,
+            ar_lorentz_hwhm_m=lorentz_hwhm_m,
             n2_gaussian_sigma_m=n2_sigma_m,
+            n2_lorentz_hwhm_m=lorentz_hwhm_m,
             n2_band_ids=band_ids,
-            n2_max_rotational_quantum=recommended_n2_rotational_cutoff(
-                n2_rotational_temperature_K
+            n2_max_rotational_quantum=(
+                max_rotational_quantum
+                if max_rotational_quantum is not None
+                else recommended_n2_rotational_cutoff(n2_rotational_temperature_K)
             ),
             n2_use_triplet_reference=n2_use_triplet_reference,
         )
