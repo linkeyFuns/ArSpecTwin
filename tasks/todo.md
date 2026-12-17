@@ -3305,3 +3305,25 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - 未运行 3500+ 项全库标记 pytest 与远端 GitHub Actions CI；尚未推送远端或创建 PR；
    - `tests/test_backend_run_paths.py:87` 在当前沙盒下因 Windows junction 权限跳过 1 项。
 6. **接续计划**。向负责人汇报 P1（C05–C10）代码、19 项架构守卫与真实浏览器 E2E 证据，经确认后执行 **P2（C11）** 收口验收报告与 $G _ {\mathrm{next}}$ 结论；如需回滚可直接撤销本提交退回 `c159fe7`。
+
+## 2026-12-17 V0.9.2 P2 验收整改报告、实测覆盖合规刷新与 $G _ {\mathrm{next}}$ 收口（C11）
+
+执行环境：Antigravity／Windows；分支 `refactor/v092-contract-and-capability-closure`（基线 `caf40ef`，上游 `main @ 4dce0cc`）。
+
+1. **改动**。
+   - 合规报告与脚本：`scripts/check_architecture_compliance.py`（标题与摘要更新为 V0.9.2 19 项守卫，保留既有输出文件名兼容 CI）、`docs/reports/architecture-compliance.{json,md}`、`docs/reports/v091-architecture-compliance.{json,md}`（以实测覆盖率 `v092-coverage.json` 刷新）。
+   - 验收报告与项目状态：新增 `docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md`；同步更新 `docs/README.md`、`docs/project_status.zh.md`、`docs/project_status.en.md`、`CHANGELOG.md`、`TASKS.md` 与 `tasks/todo.md`。
+2. **能力**。
+   - 完整交付 V0.9.2 C01–C11 闭环验收报告，逐项对照 V0.9.1 审查发现、19 项自动化架构守卫（实测覆盖模式）、五大工作区真实浏览器 E2E 与保留科学边界，并给出严格的本地/远端分层 $G _ {\mathrm{next}}$ 准入判定。
+   - 正式刷新仓库内 `docs/reports/` 19 项架构合规报告并保持 `.github/workflows/ci.yml` 产物上传契约完全兼容。
+3. **命令与结果**。
+   - 21 文件带覆盖率回归（`test_v08_r*.py`、`test_v09*.py`、6 个 `test_backend_*.py`、`test_engineering_configuration.py`）：`165 passed, 1 skipped, 0 failed`（108.79s；唯一跳过为 Windows 沙盒 junction 权限 `tests/test_backend_run_paths.py:87`）；
+   - `.venv\Scripts\python.exe -m scripts.check_architecture_compliance --coverage-json <scratch>\v092-coverage.json`：`V0.9.2 architecture checks: 19; failed: 0`（`coverage_mode=measured`）；
+   - `.venv\Scripts\python.exe -m ruff check .`（0 错）、`mypy src backend`（484 文件 0 错）、`scripts.audit_package_imports --check`（484 模块 / 127 包边通过）、`scripts.check_forward_replay`（`5 cases matched exactly.`）、`tests/test_v092_p1_governance_and_guards.py` + `tests/test_engineering_configuration.py`（`6 passed`）；
+   - `.venv\Scripts\python.exe docs/textbook/verify_textbook.py`（PASSED，23 篇教材 0 断链、0 缺失仓库路径），全部新增/修改 Markdown 的 GFM 数学公式与纯 CRLF/LF 行尾核验 0 错。
+4. **科学影响**。纯验收收口与文档/报告刷新阶段，未修改任何物理模型、数值算法、常数、容差、冻结 `contract_v2.py`（`7a450905fba892d1a7f920458a69256384c46160`）、`pyproject.toml`（`0.2.0`）、`EXP-AR-v1.0.0`（`PAUSED / BLOCKED`）或 `m2_eedf`（`unreviewed`）。
+5. **已知问题与未运行项**。
+   - 3500+ 项 CI 等价全量 pytest 尚未在本机重跑，远端 GitHub Actions（Python 3.12 / 3.13 + Node 22）矩阵待负责人授权推送分支与创建 PR 后触发；
+   - `tests/test_backend_run_paths.py:87` 在当前 Windows 沙盒下因目录联接权限跳过 1 项；
+   - 三个平铺遗留端点按 C08 登记在 `V1.0.0` 日落移除。
+6. **接续计划**。向负责人交付 V0.9.2 全套（P0 + P1 + P2）实测证据与 [V0.9.2 验收整改报告](docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)，经确认后决定是否在本机补跑全量 CI 等价测试，或授权推送 `refactor/v092-contract-and-capability-closure` 并发起 PR 至 `main`；如需回滚可按 `c159fe7`（P0）、`caf40ef`（P1）或本 P2 提交独立撤销。

@@ -6,6 +6,11 @@
 
 ### Added
 
+- V0.9.1 / V0.9.2 全库架构收敛与科学契约闭合（`ScientificModelSpec` 权威化、`ScientificTaskRegistry` + 7 算子 `ScientificTaskDispatcher`、五大科研工作区与五层状态管理、统一只读历史归档接口 `/api/history/archives/*`、`UnifiedRunManifest` 血缘追踪）：
+  - 四级覆盖域注册与校验（`catalog_coverage_nm` / `executable_coverage_nm` / `validated_coverage_nm` / `diagnostic_coverage_nm`），Ar Boltzmann 可执行域严格对齐 `190–1150 nm`，空气介质限制在 Peck–Reeder `185–1700 nm`。
+  - 全部 7 类科学算子参数消费矩阵（`src/arspectwin/simulate/parameter_consumption.py`），透出至 `/api/scene-lab/virtual/capabilities` 并前置拦截未消费参数。
+  - 19 项自动化架构合规守卫（`scripts/check_architecture_compliance.py`）与 Node 原生前端行为测试套件（`frontend/tests/workbench.behavior.test.ts`，7/7 通过）。
+  - 五大工作区补齐 7 算子全参数编辑、空气/真空介质自动同步、源谱/观测窗口一键适配（保留物理源谱缓存）、精细仪器参数与自定义配置保存/加载、共享光谱快速谱线识别及系统页四级覆盖/算子消费矩阵展示。
 - 层次 1 Ar I 宽波段全光谱模拟器（`backend/broadband_ar_i.py`、`backend/routers/broadband_ar_i.py`、`frontend/src/components/BroadbandArISimulator.tsx`）：基于本地 NIST ASD v5.12 原始导出（SHA-256 校验，200–1100 nm 全部 332 条 Ar I 跃迁谱线 / 123 个能级），支持 $T_\mathrm{exc}$ / $n_\mathrm{Ar}$ / $L$ （截断配分函数）或 $N_\mathrm{upper}$ 双布居模式、气体温度 $T_g$ 逐线热多普勒展宽、自适应源网格、可选探测器噪声、壳层族贡献表、`pixel-spectrum.csv` / `line-ledger.csv` / NPZ 导出与独立 SHA-256 `/validate` 复验。
 - M1 公开原子库与可配置通用仪器正演模拟器（`backend/m1_simulator.py`、`frontend/src/components/M1Simulator.tsx`）：接入本地 NIST ASD Ar I 快照与 `configs/instruments/*.yaml` 预设，支持参数覆盖、产物落盘（`runs/m1-sim/<run_id>/`）与独立复验。
 - M2 约化碰撞–辐射（CR）公开库正演模拟器（`backend/m2_simulator.py`、`frontend/src/components/M2Simulator.tsx`）：接入本地 NIST + LXCat Puech + NGFSRDW v0.2.0 公开截面，逐文件校验 SHA-256 并委托核心 15 态 139 过程稳态求解器与通用光谱仪模型，支持 `zero_onset`/`clipped_table` 与参数落盘复验。

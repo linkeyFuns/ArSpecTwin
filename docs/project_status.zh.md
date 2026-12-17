@@ -1,6 +1,14 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-16（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-17（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-17 V0.9.2 科学契约闭合与科研工作台验收整改（C01–C11）
+
+基于已合并至主线的 PR #29（`main @ 4dce0cc`），在工作分支 `refactor/v092-contract-and-capability-closure` 按 **P0（C01–C04）→ P1（C05–C10）→ P2（C11）** 完成针对性验收整改，未更改任何已验证物理公式、常数、冻结契约（`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`pyproject.toml` `0.2.0`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 与 `m2_eedf` `unreviewed` 均保持原状）：
+
+- **科学契约硬缺陷闭合（C01–C04）**：`ModelCapabilityRecord` 拆分四级覆盖域（`catalog` / `executable` / `validated` / `diagnostic`），Ar Boltzmann 可执行域严格收紧至 `190–1150 nm`（且 `source_min_nm < 1100`、`source_max_nm > 200`），空气介质限制在 Peck–Reeder `185–1700 nm`；新增 `parameter_consumption.py` 建立全部 7 类算子参数消费矩阵并透出至 `/api/scene-lab/virtual/capabilities`，修复 M2、Ar/N₂ 与瞬态 CR 参数透传；前端五层状态机引入单调版本号与异步请求序列守卫，修改仪器或噪声/种子立即失效观测且严格保留源谱缓存；后端观测血缘 `_verify_parent_source_run` 强制核验存在性、源谱类型、磁盘 SHA-256（409）与五元身份匹配（422）。
+- **五大工作区能力闭环、遗留接口治理与 19 项守卫（C05–C09）**：补齐五大科研工作区对应全部 7 类算子的参数编辑入口、仪器精细参数与配置读写、多仪器双轴扫描、共享光谱快速谱线识别、介质自动同步与一键窗口适配（保留源谱缓存）及动态执行域表单约束；三个平铺遗留端点（`/api/scene-lab/virtual/{check-compatibility,synthesize,observe}`）标注 OpenAPI `deprecated=True` 并附加标准弃用头与 `V1.0.0` 日落台账；`scripts/check_architecture_compliance.py` 扩展至 **19 项自动化架构守卫**。
+- **实测验收与准入门禁（C10–C11）**：19 项架构守卫在实测覆盖模式下 **`19/19 PASS`**（[19 项架构合规报告](reports/architecture-compliance.md)）；`ruff check .` 0 错、`mypy src backend` 484 文件 0 错、`audit_package_imports` 484 模块 / 127 包边通过、v03 历史正演 `5/5` 精确复现、21 个 V0.8-R/V0.9.x/backend/CI 配置测试文件 `165 passed, 1 skipped, 0 failed`（唯一跳过为 Windows 沙盒 junction 权限）、前端 `oxlint` 0 warning / 0 error + `vite build` 通过 + `npm test` `7/7` 通过、`verify_textbook.py` 0 错；本地生产服务（`http://127.0.0.1:8192/`）完成五大工作区真实浏览器端到端验收（Uvicorn 服务端 25/25 `200 OK`，0 控制台/网络报错）。本地准入门禁 $G _ {\mathrm{next,local}} = \mathrm{TRUE}$ ，整体 $G _ {\mathrm{next}}$ 待负责人授权推送并完成远端 GitHub Actions 矩阵与 PR 合入后闭合。详见 [V0.9.2 验收整改报告](V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)。
 
 ## 2026-12-16 V0.9.1 全库架构收敛、科研能力统一与历史实现退役
 

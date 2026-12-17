@@ -1,6 +1,6 @@
 {
-  "schema_version": "v091_architecture_compliance/1",
-  "baseline": "b2ea473",
+  "schema_version": "v092_architecture_compliance/1",
+  "baseline": "4dce0cc",
   "checks": {
     "01_scientific_model_spec_uniqueness": {
       "status": "passed",
@@ -66,7 +66,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=483 package_edges=127"
+      "inventory": "modules=484 package_edges=127"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -121,11 +121,13 @@
         "tests/test_v091_scientific_regressions.py",
         "tests/test_v091_history_archives.py",
         "tests/test_v091_run_management.py",
+        "tests/test_v092_p0_contract_closure.py",
+        "tests/test_v092_p1_governance_and_guards.py",
         "frontend/tests/workbench.behavior.test.ts"
       ],
       "manual_review_count": 4,
       "coverage_mode": "measured",
-      "coverage_source": "v091-coverage.json",
+      "coverage_source": "v092-coverage.json",
       "covered_operations": {
         "population_kinetics": [
           "average_maxwellian_ground_rates",
@@ -136,7 +138,6 @@
         "physical_spectrum": [
           "synthesize_scene",
           "synthesize_vacuum_plasma_spectra",
-          "execute_scene",
           "synthesize_n2_sps_spectrum",
           "synthesize_n2_sps_triplet_reference",
           "synthesize_ar_n2_mixed_scene",
@@ -177,6 +178,29 @@
         "replay": true,
         "sweep-replay": true
       }
+    },
+    "16_four_tier_coverage_domain_integrity": {
+      "status": "passed",
+      "errors": [],
+      "checked_capabilities": 8
+    },
+    "17_operator_parameter_consumption_matrix": {
+      "status": "passed",
+      "errors": [],
+      "operator_count": 7
+    },
+    "18_parent_run_lineage_verification_guard": {
+      "status": "passed",
+      "errors": []
+    },
+    "19_legacy_flat_endpoint_deprecation_governance": {
+      "status": "passed",
+      "errors": [],
+      "deprecated_flat_endpoints": [
+        "/api/scene-lab/virtual/check-compatibility",
+        "/api/scene-lab/virtual/synthesize",
+        "/api/scene-lab/virtual/observe"
+      ]
     }
   },
   "manual_scientific_review_items": [

@@ -16,7 +16,7 @@
 | C08 VirtualLabService 与平铺遗留端点治理 | P1 | DONE | `backend/routers/scene_lab.py` 为 `/api/scene-lab/virtual/{check-compatibility,synthesize,observe}` 标注 OpenAPI `deprecated=True` 并附加 `Deprecation: true` / `X-ArSpecTwin-Deprecated-Endpoint` / `X-ArSpecTwin-Successor-Endpoint` / `X-ArSpecTwin-Sunset-Phase: V1.0.0` 响应头；`docs/v09_compatibility_registry.json` 登记退役计划；`test_v092_p1_governance_and_guards.py` 核验 |
 | C09 架构守卫增补 C01–C04 回归拦截 | P1 | DONE | `scripts/check_architecture_compliance.py` 扩展至 19 项守卫（新增 `16_four_tier_coverage_domain_integrity`、`17_operator_parameter_consumption_matrix`、`18_parent_run_lineage_verification_guard`、`19_legacy_flat_endpoint_deprecation_governance`）并登记 V0.9.2 必选测试；实跑 `19/19 PASS` |
 | C10 本地真实浏览器端到端验收 | P1 | DONE | 启动生产 `uvicorn backend.main:app` 托管 `frontend/dist`（`http://127.0.0.1:8192/`），真实浏览器完成五大工作区端到端闭环（四级覆盖、介质同步、源谱合成 `34a0d23a1bb6`、缓存命中观测 `7466c26bd62b` 含 `parent_run_id`、双轴扫描泄漏通过、快速谱线识别 10 峰、单线拟合、N₂ $T _ {\mathrm{rot}}$ 诊断、冷重放完全一致、45 条历史只读归档、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 与 7 算子矩阵）；服务端 25 条请求全 `200 OK`，0 控制台/网络报错 |
-| C11 V0.9.2 验收报告与准入门禁结论 | P2 | PENDING | 待 P1 确认后汇总验收报告、刷新合规产物并给出 $G _ {\mathrm{next}}$ 结论 |
+| C11 V0.9.2 验收报告与准入门禁结论 | P2 | DONE | 实测覆盖模式刷新 [19 项架构合规报告](docs/reports/architecture-compliance.md)（`19/19 PASS`，`coverage_mode=measured`）；交付 [V0.9.2 验收整改报告](docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)（ $G _ {\mathrm{next,local}} = \mathrm{TRUE}$ ，总门禁待授权推送与远端 CI 合入）；同步 `docs/project_status.{zh,en}.md`、`docs/README.md`、`CHANGELOG.md` 与 `tasks/todo.md` |
 
 ## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
 

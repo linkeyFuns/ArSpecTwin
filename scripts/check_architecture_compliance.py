@@ -720,7 +720,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
 
 def _render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# ArSpecTwin V0.9.1 自动化架构合规报告",
+        "# ArSpecTwin V0.9.2 自动化架构合规报告（19 项守卫）",
         "",
         f"基线提交：`{report['baseline']}`；守卫总数：{len(report['checks'])} 项。",
         "",
@@ -783,7 +783,7 @@ def main() -> None:
         (args.output_dir / f"{stem}.md").write_text(md_text, encoding="utf-8", newline="\n")
 
     failed = [name for name, result in report["checks"].items() if result["status"] == "failed"]
-    print(f"V0.9.1 architecture checks: {len(report['checks'])}; failed: {len(failed)}")
+    print(f"V0.9.2 architecture checks: {len(report['checks'])}; failed: {len(failed)}")
     if failed:
         parser.exit(1, "Failed architecture checks: " + ", ".join(failed) + "\n")
 

@@ -1,6 +1,6 @@
-# ArSpecTwin V0.9.1 自动化架构合规报告
+# ArSpecTwin V0.9.2 自动化架构合规报告（19 项守卫）
 
-基线提交：`b2ea473`；守卫总数：15 项。
+基线提交：`4dce0cc`；守卫总数：19 项。
 
 | 编号与检查项 | 状态 | 关键摘要 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | `04_capability_registry_completeness` | passed | presets=8 |
 | `05_authoritative_task_execution_binding` | passed | ok |
 | `06_rest_cli_use_case_unity` | passed | ok |
-| `07_python_dependency_direction` | passed | inventory=modules=483 package_edges=127 |
+| `07_python_dependency_direction` | passed | inventory=modules=484 package_edges=127 |
 | `08_circular_dependency_ratchet` | passed | ok |
 | `09_frontend_legacy_entry_boundary` | passed | ok |
 | `10_frontend_no_duplicate_science_or_conversions` | passed | ok |
@@ -18,7 +18,11 @@
 | `12_retired_api_enforcement` | passed | active_route_count=36 |
 | `13_duplicate_scientific_algorithm_guard` | passed | historical_registered_candidate_groups=19 |
 | `14_run_artifact_contract_consistency` | passed | frozen_spectrum_v2=7a450905fba892d1a7f920458a69256384c46160, version=0.2.0 |
-| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=measured, coverage_source=v091-coverage.json |
+| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=measured, coverage_source=v092-coverage.json |
+| `16_four_tier_coverage_domain_integrity` | passed | checked_capabilities=8 |
+| `17_operator_parameter_consumption_matrix` | passed | operator_count=7 |
+| `18_parent_run_lineage_verification_guard` | passed | ok |
+| `19_legacy_flat_endpoint_deprecation_governance` | passed | ok |
 
 ## 人工科学审查项（不可仅由静态守卫证明）
 
