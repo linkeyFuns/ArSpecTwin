@@ -6,6 +6,7 @@ import ast
 from pathlib import Path
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
 from arspectwin.infer.molecular_recovery import (
@@ -55,6 +56,7 @@ def test_virtual_lab_has_zero_imports_from_legacy_backend_workbenches() -> None:
     )
 
 
+@pytest.mark.local_raw_data
 def test_zero_contribution_ar_ii_matches_pure_ar_i_physics(tmp_path: Path) -> None:
     """Boundary/zero-contribution case: Ar I + Ar II with ratio=0 matches pure Ar I spectrum."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -88,6 +90,7 @@ def test_zero_contribution_ar_ii_matches_pure_ar_i_physics(tmp_path: Path) -> No
     assert np.isclose(full_mix, full_i, rtol=1e-10, atol=0.0)
 
 
+@pytest.mark.local_raw_data
 def test_m2_cr_steady_convergence_and_validity_edge_warning(tmp_path: Path) -> None:
     """Maxwellian M2 CR maintains conservation/residual bounds and warns outside 1-5 eV."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -141,6 +144,7 @@ def test_m2_cr_steady_convergence_and_validity_edge_warning(tmp_path: Path) -> N
     assert any("1–5 eV" in w for w in compat.warnings)
 
 
+@pytest.mark.local_raw_data
 def test_transient_ar_i_particle_conservation_and_nonnegativity(tmp_path: Path) -> None:
     """Stiff transient CR solver conserves total Ar density and keeps all 15 states >= 0."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -197,6 +201,7 @@ def test_n2_rotational_cutoff_scaling_and_molecular_diagnostics_endpoint() -> No
     assert fit_resp.json()["fitted_center_nm"] is not None
 
 
+@pytest.mark.local_raw_data
 def test_broadband_self_absorption_monotonically_reduces_transmission(tmp_path: Path) -> None:
     """Extreme/boundary physical check: stronger 4s density lowers broadband transmission ratio."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -233,6 +238,7 @@ def test_broadband_self_absorption_monotonically_reduces_transmission(tmp_path: 
     )
 
 
+@pytest.mark.local_raw_data
 def test_virtual_sweep_natively_supports_scientific_model_spec_including_m2_cr(
     tmp_path: Path,
 ) -> None:

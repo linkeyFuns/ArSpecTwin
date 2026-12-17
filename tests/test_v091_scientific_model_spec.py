@@ -80,6 +80,7 @@ def test_preset_templates_are_independent_of_scientific_model_spec() -> None:
     assert id_base.numerical_representation_sha256 == id_mut.numerical_representation_sha256
 
 
+@pytest.mark.local_raw_data
 def test_broadband_dcms_and_hipims_presets_execute_via_scientific_spec(tmp_path: Path) -> None:
     """DCMS/HiPIMS A1+A2+A3 broadband physics run natively through ScientificModelSpec."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -110,6 +111,7 @@ def test_broadband_dcms_and_hipims_presets_execute_via_scientific_spec(tmp_path:
         assert replay.five_part_identity_matched is True
 
 
+@pytest.mark.local_raw_data
 def test_air_medium_broadband_synthesis_via_scientific_spec(tmp_path: Path) -> None:
     """ScientificModelSpec supports AIR medium synthesis without separate broadband service."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -141,6 +143,7 @@ def test_air_medium_broadband_synthesis_via_scientific_spec(tmp_path: Path) -> N
     assert obs.wavelength_medium == "air"
 
 
+@pytest.mark.local_raw_data
 def test_tabulated_eedf_description_invariance_and_unreviewed_status(tmp_path: Path) -> None:
     """TabulatedEEDFSpec description is metadata-only and does not perturb kinetics identity."""
     energies, pdf = _default_eedf_grid()
@@ -241,14 +244,20 @@ def test_scientific_compatibility_rejects_inconsistent_combinations() -> None:
 @pytest.mark.parametrize(
     "legacy_req",
     [
-        VirtualPhysicsRequest(
-            species_mode="ar_i", source_min_nm=745.0, source_max_nm=765.0,
-            excitation_temperature_eV=1.1, gas_temperature_K=420.0,
+        pytest.param(
+            VirtualPhysicsRequest(
+                species_mode="ar_i", source_min_nm=745.0, source_max_nm=765.0,
+                excitation_temperature_eV=1.1, gas_temperature_K=420.0,
+            ),
+            marks=pytest.mark.local_raw_data,
         ),
-        VirtualPhysicsRequest(
-            species_mode="ar_i_ar_ii", source_min_nm=430.0, source_max_nm=465.0,
-            population_mode="boltzmann_neutral_gas",
-            ar_ii_to_ar_i_density_ratio=0.08, ar_ii_excitation_temperature_eV=1.9,
+        pytest.param(
+            VirtualPhysicsRequest(
+                species_mode="ar_i_ar_ii", source_min_nm=430.0, source_max_nm=465.0,
+                population_mode="boltzmann_neutral_gas",
+                ar_ii_to_ar_i_density_ratio=0.08, ar_ii_excitation_temperature_eV=1.9,
+            ),
+            marks=pytest.mark.local_raw_data,
         ),
         VirtualPhysicsRequest(
             species_mode="n2_sps", source_min_nm=334.0, source_max_nm=340.0,
@@ -269,13 +278,16 @@ def test_scientific_compatibility_rejects_inconsistent_combinations() -> None:
                 ar_isolated_population_m3=1e16,
             ),
         ),
-        VirtualPhysicsRequest(
-            species_mode="m2_cr", source_min_nm=745.0, source_max_nm=815.0,
-            maxwellian=M2MaxwellianSourceConditions(
-                electron_temperature_eV=2.2,
-                electron_density_m3=1e17,
-                neutral_argon_density_m3=1e21,
+        pytest.param(
+            VirtualPhysicsRequest(
+                species_mode="m2_cr", source_min_nm=745.0, source_max_nm=815.0,
+                maxwellian=M2MaxwellianSourceConditions(
+                    electron_temperature_eV=2.2,
+                    electron_density_m3=1e17,
+                    neutral_argon_density_m3=1e21,
+                ),
             ),
+            marks=pytest.mark.local_raw_data,
         ),
     ],
 )
@@ -294,6 +306,7 @@ def test_lossless_migration_equivalence_across_models(
     assert res_legacy.five_part_identity == res_spec.five_part_identity
 
 
+@pytest.mark.local_raw_data
 def test_lossless_migration_equivalence_eedf_and_transient(tmp_path: Path) -> None:
     """Verify bit-identical migration parity for m2_eedf and transient_ar_i."""
     svc = VirtualLabService(ROOT, tmp_path)
@@ -341,6 +354,7 @@ def test_lossless_migration_equivalence_eedf_and_transient(tmp_path: Path) -> No
     assert tr_l.transient_source.trajectory_sha256 == tr_s.transient_source.trajectory_sha256
 
 
+@pytest.mark.local_raw_data
 def test_authoritative_spec_http_endpoints_and_observation_replay(tmp_path: Path) -> None:
     """End-to-end REST test for /preset-spec and /spec/{check-compatibility,synthesize,observe}."""
     app = create_app()
@@ -430,3 +444,56 @@ def test_authoritative_spec_http_endpoints_and_observation_replay(tmp_path: Path
     obs_legacy = svc.observe(legacy_obs)
     obs_migrated = svc.observe_spec(migrate_legacy_virtual_observe_request(legacy_obs))
     assert obs_legacy.observation_sha256 == obs_migrated.observation_sha256
+
+
+def test_authoritative_spec_http_endpoints_n2_sps_ci_safe(tmp_path: Path) -> None:
+    """CI-safe (no local_raw_data) HTTP verification for /spec/{synthesize,observe} & replay."""
+    client = TestClient(create_app())
+    preset_resp = client.get("/api/scene-lab/virtual/preset-spec/n2_sps")
+    assert preset_resp.status_code == 200
+    spec_dict = preset_resp.json()
+    spec_dict["spectral_representation"]["source_min_nm"] = 334.0
+    spec_dict["spectral_representation"]["source_max_nm"] = 340.0
+
+    synth_resp = client.post(
+        "/api/scene-lab/virtual/spec/synthesize",
+        json={"scientific_spec": spec_dict},
+    )
+    assert synth_resp.status_code == 200, synth_resp.text
+    synth_data = synth_resp.json()
+
+    inst = VirtualInstrumentConfig(
+        config_id="ci-n2-array",
+        label="CI N2 Array",
+        mode="ideal",
+        kind="array_spectrometer",
+        wavelength_medium=WavelengthMedium.VACUUM,
+        band_min_nm=335.0,
+        band_max_nm=339.0,
+        n_channels=64,
+    )
+    obs_resp = client.post(
+        "/api/scene-lab/virtual/spec/observe",
+        json={
+            "physics_cache_id": synth_data["physics_cache_id"],
+            "require_cached": True,
+            "instrument_enabled": True,
+            "instrument": inst.model_dump(mode="json"),
+        },
+    )
+    assert obs_resp.status_code == 200, obs_resp.text
+    obs_data = obs_resp.json()
+    assert obs_data["kinetics_recomputed"] is False
+    assert obs_data["spectrum_sha256"] == synth_data["spectrum_sha256"]
+
+    svc = VirtualLabService(ROOT, tmp_path)
+    saved = svc.observe_spec(
+        ScientificObservationRequest(
+            scientific_spec=ScientificModelSpec.model_validate(spec_dict),
+            instrument_enabled=True,
+            instrument=inst,
+            persistence_options=PersistenceOptions(save_artifacts=True),
+        )
+    )
+    assert saved.run_id is not None
+    assert svc.replay_run(saved.run_id).replay_matched is True
