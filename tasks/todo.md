@@ -3327,3 +3327,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - `tests/test_backend_run_paths.py:87` 在当前 Windows 沙盒下因目录联接权限跳过 1 项；
    - 三个平铺遗留端点按 C08 登记在 `V1.0.0` 日落移除。
 6. **接续计划**。向负责人交付 V0.9.2 全套（P0 + P1 + P2）实测证据与 [V0.9.2 验收整改报告](docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)，经确认后决定是否在本机补跑全量 CI 等价测试，或授权推送 `refactor/v092-contract-and-capability-closure` 并发起 PR 至 `main`；如需回滚可按 `c159fe7`（P0）、`caf40ef`（P1）或本 P2 提交独立撤销。
+
+### V0.9.3 A 基线审计
+
+1. **改动**。Codex Desktop Windows，宿主未暴露实际模型版本。基于 `0246d5e` 建立独立任务分支，登记阶段验收。
+2. **能力**。审计定位 `withTrackedValue` 继承过期来源、`runParameterSweep` 缺失仪器和表单版本，以及光学派生绕过共享控制器。按 [仪器契约](../docs/V08H_INSTRUMENT_CONTRACT.zh.md)、[架构](../docs/ARCHITECTURE.md) 和能力矩阵核对。
+3. **命令与结果**。`npm test` 为 7 通过。三个 V0.9.2 P0/P1 与工程配置文件合计 20 通过、1 条既有 Starlette 警告。PR #30 的 Python 双版本和前端常规 CI 已通过。
+4. **科学影响**。审计阶段仅登记问题和验证基线。物理与仪器算子使用既有契约。
+5. **已知问题与未运行项**。V0.9.2 PR 仍开放。V0.9.3 的端到端、完整 CI 与独立复审等待候选提交。
+6. **接续计划**。先修参数来源和现有状态守卫，再核对参数矩阵、复现与 E2E。阶段提交可独立撤销。
