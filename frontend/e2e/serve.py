@@ -1,0 +1,23 @@
+"""Run the production app with a temporary workbench store for browser tests."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import uvicorn
+
+from backend.main import app
+from backend.routers import run, scene_lab
+from backend.runs import PROJECT_ROOT
+from backend.virtual_lab import VirtualLabService
+
+
+def main() -> None:
+    with TemporaryDirectory(prefix="arspectwin-browser-tests-") as temporary:
+        service = VirtualLabService(PROJECT_ROOT, Path(temporary))
+        run.virtual_lab_service = service
+        scene_lab.virtual_lab_service = service
+        uvicorn.run(app, host="127.0.0.1", port=18893)
+
+
+if __name__ == "__main__":
+    main()

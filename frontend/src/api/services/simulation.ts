@@ -69,8 +69,20 @@ export const simulationApi = {
   ): Promise<ApiResponse<'POST /api/scene-lab/virtual/sweep'>> =>
     requestJson('POST /api/scene-lab/virtual/sweep', { ...options, body }),
 
+  getSweepAxes: (
+    body: ApiRequest<'POST /api/scene-lab/virtual/spec/sweep-axes'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/scene-lab/virtual/spec/sweep-axes', { ...options, body }),
+
   replayRun: (runId: string, options?: RequestOptions) =>
     requestJson('POST /api/scene-lab/virtual/runs/{run_id}/replay', {
+      ...options,
+      params: { run_id: runId },
+    }),
+
+  getArchivedConfiguration: (runId: string, options?: RequestOptions) =>
+    requestJson('GET /api/scene-lab/virtual/runs/{run_id}/configuration', {
       ...options,
       params: { run_id: runId },
     }),

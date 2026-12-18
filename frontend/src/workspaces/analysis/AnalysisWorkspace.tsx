@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
@@ -15,32 +15,33 @@ export function AnalysisWorkspace() {
   const { state, controller } = useWorkbench()
   const { scientificModel, observation, analysis } = state
   const study = useDiagnosticsStudy('analysis')
+  const sharedIdentification = analysis.lineIdSpectrum &&
+    (analysis.lineIdSpectrum === scientificModel.sourceResult ||
+      analysis.lineIdSpectrum === observation.result) ? analysis.lineIdResult : null
 
   const identifySharedSpectrum = async (source: 'source' | 'observation') => {
     if (source === 'source' && scientificModel.sourceResult) {
       const sr = scientificModel.sourceResult
       const vals = sr.spectrum.emergent_W_m2_sr_nm
-      const peakMax = Math.max(...vals, 0)
       await controller.identifyLines({
         wavelength_nm: sr.spectrum.wavelength_nm,
         intensity: vals,
         wavelength_medium: sr.wavelength_medium ?? 'vacuum',
-        min_prominence: peakMax > 0 ? peakMax * 0.05 : 1e-6,
+        relative_prominence_fraction: 0.05,
         match_tolerance_policy: 'fixed',
         match_tolerance_nm: 0.08,
-      })
+      }, sr)
     } else if (source === 'observation' && observation.result) {
       const obs = observation.result
       const vals = obs.sampled_observation ?? obs.expected_observation
-      const peakMax = Math.max(...vals, 0)
       await controller.identifyLines({
         wavelength_nm: obs.observation_axis_nm,
         intensity: vals,
         wavelength_medium: obs.wavelength_medium ?? 'vacuum',
-        min_prominence: peakMax > 0 ? peakMax * 0.05 : 1e-6,
+        relative_prominence_fraction: 0.05,
         match_tolerance_policy: 'fixed',
         match_tolerance_nm: 0.15,
-      })
+      }, obs)
     }
   }
 
@@ -56,10 +57,6 @@ export function AnalysisWorkspace() {
   const [n2Medium, setN2Medium] = useState<'air' | 'vacuum'>('air')
   const [n2CompareTriplet, setN2CompareTriplet] = useState(true)
   const [n2NoiseStd, setN2NoiseStd] = useState(0.015)
-
-  useEffect(() => {
-    void controller.refreshDiagnosticsStatus()
-  }, [controller])
 
   const tabs: Array<{ id: AnalysisTab; label: string }> = [
     { id: 'atomic-diagnostics', label: '谱线识别与原子反演' },
@@ -136,14 +133,14 @@ export function AnalysisWorkspace() {
                   )}
                 </div>
               </div>
-              {analysis.lineIdResult && (
+              {sharedIdentification && (
                 <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
                   <div className="font-medium text-slate-800">
-                    检测到 {analysis.lineIdResult.peak_count} 个特征峰（介质：{analysis.lineIdResult.wavelength_medium}）
+                    检测到 {sharedIdentification.peak_count} 个特征峰（介质：{sharedIdentification.wavelength_medium}）
                   </div>
-                  {analysis.lineIdResult.peaks.length > 0 && (
+                  {sharedIdentification.peaks.length > 0 && (
                     <ul className="mt-1.5 grid gap-1 font-mono text-[11px] sm:grid-cols-2 lg:grid-cols-3">
-                      {analysis.lineIdResult.peaks.slice(0, 12).map((p) => (
+                      {sharedIdentification.peaks.slice(0, 12).map((p) => (
                         <li key={p.peak_index}>
                           {p.wavelength_nm.toFixed(3)} nm · {p.assignment_status}
                           {p.candidates[0] ? ` → ${p.candidates[0].species} ${p.candidates[0].catalog_wavelength_nm.toFixed(3)} nm` : ''}

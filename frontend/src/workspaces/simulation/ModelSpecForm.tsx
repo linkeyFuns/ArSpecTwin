@@ -1,4 +1,13 @@
 import { useState } from 'react'
+import {
+  NumericalSynthesisOptionsBounds,
+  NumericalSynthesisOptionsDefaults,
+  RadiationStructureSpecBounds,
+  RadiationStructureSpecDefaults,
+  SpectralRepresentationSpecBounds,
+  SpectralRepresentationSpecDefaults,
+  TransferModelSpecBounds,
+} from '../../api/generated/api.generated.ts'
 import { simulationApi } from '../../api/services/simulation.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { InfoBadge } from '../../components/shared/StatusBanner.tsx'
@@ -76,7 +85,7 @@ export function ModelSpecForm({
   const rep = spec.spectral_representation
   const hasArII = spec.species_composition.species.includes('Ar II')
 
-  const execRange: [number, number] = capability?.executable_coverage_nm ?? [190, 1150]
+  const execRange = capability?.executable_coverage_nm
   const validRange: [number, number] | null = capability?.validated_coverage_nm ?? null
   const catalogRange: [number, number] | null = capability?.catalog_coverage_nm ?? null
   const diagRange: [number, number] | null = capability?.diagnostic_coverage_nm ?? null
@@ -84,8 +93,8 @@ export function ModelSpecForm({
   const isBoltzmann = pop.kind === 'boltzmann_upper_column' || pop.kind === 'boltzmann_neutral_gas'
 
   const outsideExecutable =
-    rep.source_min_nm < execRange[0] ||
-    rep.source_max_nm > execRange[1] ||
+    (execRange !== undefined &&
+      (rep.source_min_nm < execRange[0] || rep.source_max_nm > execRange[1])) ||
     rep.source_max_nm <= rep.source_min_nm
   const outsideValidated =
     !outsideExecutable &&
@@ -106,6 +115,13 @@ export function ModelSpecForm({
     onChangeSpec({ ...spec, radiation_structure: { ...rad, ...patch } })
   }
 
+  const changeMolecularCoupling = (molecular_coupling: NonNullable<typeof rad.molecular_coupling>) => {
+    const preset_id = pop.kind === 'molecular_rotational_boltzmann'
+      ? (molecular_coupling === 'exact_3pi_triplet_reference' ? 'n2_triplet' : 'n2_sps')
+      : spec.preset_id
+    onChangeSpec({ ...spec, preset_id, radiation_structure: { ...rad, molecular_coupling } })
+  }
+
   const updateTransfer = (patch: Partial<ScientificModelSpec['transfer_model']>) => {
     onChangeSpec({ ...spec, transfer_model: { ...trans, ...patch } })
   }
@@ -117,50 +133,38 @@ export function ModelSpecForm({
   const handleBroadeningModeChange = (
     broadening_mode: 'doppler_gas_temperature' | 'physical_plasma' | 'manual',
   ) => {
-    const keepElectron = Boolean(rad.include_continuum) || broadening_mode === 'physical_plasma'
-    if (broadening_mode === 'manual') {
-      updateRad({
-        broadening_mode,
-        gas_temperature_K: null,
-        gaussian_sigma_m: rad.gaussian_sigma_m ?? 20.0e-12,
-        electron_density_m3: keepElectron ? (rad.electron_density_m3 ?? 5e16) : null,
-        electron_temperature_eV: keepElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
-      })
-      return
-    }
-    if (broadening_mode === 'physical_plasma') {
-      updateRad({
-        broadening_mode,
-        gas_temperature_K: rad.gas_temperature_K ?? 600,
-        gaussian_sigma_m: null,
-        electron_density_m3: rad.electron_density_m3 ?? 5e16,
-        electron_temperature_eV: rad.electron_temperature_eV ?? 2.5,
-      })
-      return
-    }
+    const physical = broadening_mode === 'physical_plasma'
+    const keepElectron = Boolean(rad.include_continuum) || (physical && rad.include_stark_broadening !== false)
     updateRad({
       broadening_mode,
-      gas_temperature_K: rad.gas_temperature_K ?? 600,
-      gaussian_sigma_m: null,
-      electron_density_m3: keepElectron ? (rad.electron_density_m3 ?? 5e16) : null,
-      electron_temperature_eV: keepElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
+      gas_temperature_K: broadening_mode === 'manual' ? null : rad.gas_temperature_K ?? null,
+      gaussian_sigma_m: broadening_mode === 'manual' ? rad.gaussian_sigma_m ?? null : null,
+      electron_density_m3: keepElectron ? rad.electron_density_m3 ?? null : null,
+      electron_temperature_eV: keepElectron ? rad.electron_temperature_eV ?? null : null,
+      ...(physical ? { lorentz_hwhm_m: RadiationStructureSpecDefaults.lorentz_hwhm_m } : {
+        include_natural_broadening: RadiationStructureSpecDefaults.include_natural_broadening,
+        include_vdw_broadening: RadiationStructureSpecDefaults.include_vdw_broadening,
+        include_stark_broadening: RadiationStructureSpecDefaults.include_stark_broadening,
+      }),
     })
   }
 
   const handleContinuumToggle = (checked: boolean) => {
-    const needsElectron = checked || rad.broadening_mode === 'physical_plasma'
+    const needsElectron = checked || (
+      rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false
+    )
     const nextRad: ScientificModelSpec['radiation_structure'] = {
       ...rad,
       include_continuum: checked,
-      electron_density_m3: needsElectron ? (rad.electron_density_m3 ?? 5e16) : null,
-      electron_temperature_eV: needsElectron ? (rad.electron_temperature_eV ?? 2.5) : null,
+      electron_density_m3: needsElectron ? rad.electron_density_m3 ?? null : null,
+      electron_temperature_eV: needsElectron ? rad.electron_temperature_eV ?? null : null,
       ...(checked
         ? {}
         : {
-            continuum_gaunt_ff: 1.0,
-            continuum_biberman_xi_fb: 1.0,
-            include_free_free: true,
-            include_free_bound: true,
+            continuum_gaunt_ff: RadiationStructureSpecDefaults.continuum_gaunt_ff,
+            continuum_biberman_xi_fb: RadiationStructureSpecDefaults.continuum_biberman_xi_fb,
+            include_free_free: RadiationStructureSpecDefaults.include_free_free,
+            include_free_bound: RadiationStructureSpecDefaults.include_free_bound,
           }),
     }
     const needsTransferLos =
@@ -168,7 +172,7 @@ export function ModelSpecForm({
       (checked || (trans.self_absorption_mode ?? 'none') !== 'none')
     const nextTransfer: NonNullable<ScientificModelSpec['transfer_model']> = {
       ...trans,
-      line_of_sight_m: needsTransferLos ? (trans.line_of_sight_m ?? 0.1) : null,
+      line_of_sight_m: needsTransferLos ? trans.line_of_sight_m ?? null : null,
     }
     onChangeSpec({
       ...spec,
@@ -188,9 +192,9 @@ export function ModelSpecForm({
       self_absorption_mode,
       metastable_4s_density_m3:
         self_absorption_mode === 'explicit_4s_metastable_override'
-          ? (trans.metastable_4s_density_m3 ?? 5e16)
+          ? trans.metastable_4s_density_m3 ?? null
           : null,
-      line_of_sight_m: needsTransferLos ? (trans.line_of_sight_m ?? 0.1) : null,
+      line_of_sight_m: needsTransferLos ? trans.line_of_sight_m ?? null : null,
     })
   }
 
@@ -274,27 +278,27 @@ export function ModelSpecForm({
               onChange={(wavelength_medium) => updateRep({ wavelength_medium })}
             />
           </Field>
-          <Field label="起始波长 (nm)" hint={`可执行下界 ${execRange[0]} nm`}>
+          <Field label="起始波长 (nm)" hint={execRange ? `可执行下界 ${execRange[0]} nm` : undefined}>
             <NumberInput
               value={rep.source_min_nm}
-              min={execRange[0]}
-              max={execRange[1] - 0.1}
+              min={execRange?.[0] ?? SpectralRepresentationSpecBounds.source_min_nm.minimum}
+              max={execRange?.[1] ?? SpectralRepresentationSpecBounds.source_min_nm.exclusiveMaximum}
               onChange={(source_min_nm) => updateRep({ source_min_nm })}
             />
           </Field>
-          <Field label="终止波长 (nm)" hint={`可执行上界 ${execRange[1]} nm`}>
+          <Field label="终止波长 (nm)" hint={execRange ? `可执行上界 ${execRange[1]} nm` : undefined}>
             <NumberInput
               value={rep.source_max_nm}
-              min={execRange[0] + 0.1}
-              max={execRange[1]}
+              min={execRange?.[0] ?? SpectralRepresentationSpecBounds.source_max_nm.exclusiveMinimum}
+              max={execRange?.[1] ?? SpectralRepresentationSpecBounds.source_max_nm.maximum}
               onChange={(source_max_nm) => updateRep({ source_max_nm })}
             />
           </Field>
           <Field label="采样分辨率参考 (nm)">
             <NumberInput
-              value={rep.source_sampling_fwhm_nm ?? 0.05}
-              min={0.005}
-              max={2.0}
+              value={rep.source_sampling_fwhm_nm ?? SpectralRepresentationSpecDefaults.source_sampling_fwhm_nm}
+              min={SpectralRepresentationSpecBounds.source_sampling_fwhm_nm.minimum}
+              max={SpectralRepresentationSpecBounds.source_sampling_fwhm_nm.maximum}
               step={0.01}
               onChange={(source_sampling_fwhm_nm) => updateRep({ source_sampling_fwhm_nm })}
             />
@@ -613,7 +617,7 @@ export function ModelSpecForm({
                   { value: 'hund_case_b_spin_summed', label: 'Hund case (b) 自旋求和' },
                   { value: 'exact_3pi_triplet_reference', label: '精确 3×3 ³Π 三重态参考谱' },
                 ]}
-                onChange={(molecular_coupling) => updateRad({ molecular_coupling })}
+                onChange={changeMolecularCoupling}
               />
             </Field>
           </div>
@@ -663,7 +667,7 @@ export function ModelSpecForm({
                   { value: 'hund_case_b_spin_summed', label: 'Hund case (b)' },
                   { value: 'exact_3pi_triplet_reference', label: '精确 ³Π 三重态' },
                 ]}
-                onChange={(molecular_coupling) => updateRad({ molecular_coupling })}
+                onChange={changeMolecularCoupling}
               />
             </Field>
           </div>
@@ -757,9 +761,9 @@ export function ModelSpecForm({
               {rad.broadening_mode !== 'manual' && (
                 <Field label="气体温度 T_g (K)">
                   <NumberInput
-                    value={rad.gas_temperature_K ?? 600}
-                    min={250}
-                    max={5000}
+                    value={rad.gas_temperature_K ?? null}
+                    min={RadiationStructureSpecBounds.gas_temperature_K.minimum}
+                    max={RadiationStructureSpecBounds.gas_temperature_K.maximum}
                     step={10}
                     onChange={(gas_temperature_K) => updateRad({ gas_temperature_K })}
                   />
@@ -768,9 +772,8 @@ export function ModelSpecForm({
               {rad.broadening_mode === 'manual' && (
                 <Field label="手动高斯展宽 σ (pm)">
                   <NumberInput
-                    value={Number(((rad.gaussian_sigma_m ?? 20.0e-12) * 1e12).toPrecision(6))}
-                    min={0.5}
-                    max={5000}
+                    value={rad.gaussian_sigma_m == null ? null : rad.gaussian_sigma_m * 1e12}
+                    min={RadiationStructureSpecBounds.gaussian_sigma_m.minimum}
                     step={1}
                     onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
                   />
@@ -787,19 +790,21 @@ export function ModelSpecForm({
                   />
                 </Field>
               )}
-              {(rad.broadening_mode === 'physical_plasma' || rad.include_continuum) && (
+              {((rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false) || rad.include_continuum) && (
                 <>
                   <Field label="电子密度 n_e (m⁻³)">
                     <NumberInput
-                      value={rad.electron_density_m3 ?? 5e16}
+                      value={rad.electron_density_m3 ?? null}
+                      min={RadiationStructureSpecBounds.electron_density_m3.minimum}
+                      max={RadiationStructureSpecBounds.electron_density_m3.maximum}
                       onChange={(electron_density_m3) => updateRad({ electron_density_m3 })}
                     />
                   </Field>
                   <Field label="电子温度 T_e (eV)">
                     <NumberInput
-                      value={rad.electron_temperature_eV ?? 2.5}
-                      min={0.1}
-                      max={15}
+                      value={rad.electron_temperature_eV ?? null}
+                      min={RadiationStructureSpecBounds.electron_temperature_eV.exclusiveMinimum}
+                      max={RadiationStructureSpecBounds.electron_temperature_eV.maximum}
                       step={0.1}
                       onChange={(electron_temperature_eV) => updateRad({ electron_temperature_eV })}
                     />
@@ -820,7 +825,9 @@ export function ModelSpecForm({
               {trans.self_absorption_mode === 'explicit_4s_metastable_override' && (
                 <Field label="4s 亚稳态总密度 n_4s (m⁻³)" hint="仅适用于空气波长宽波段表">
                   <NumberInput
-                    value={trans.metastable_4s_density_m3 ?? 5e16}
+                    value={trans.metastable_4s_density_m3 ?? null}
+                    min={TransferModelSpecBounds.metastable_4s_density_m3.minimum}
+                    max={TransferModelSpecBounds.metastable_4s_density_m3.maximum}
                     onChange={(metastable_4s_density_m3) => updateTransfer({ metastable_4s_density_m3 })}
                   />
                 </Field>
@@ -829,9 +836,9 @@ export function ModelSpecForm({
                 ((trans.self_absorption_mode ?? 'none') !== 'none' || Boolean(rad.include_continuum)) && (
                   <Field label="传输光程 L (m)" hint="自吸收或连续谱需要显式光程">
                     <NumberInput
-                      value={trans.line_of_sight_m ?? 0.1}
-                      min={0.001}
-                      max={5}
+                      value={trans.line_of_sight_m ?? null}
+                      min={TransferModelSpecBounds.line_of_sight_m.exclusiveMinimum}
+                      max={TransferModelSpecBounds.line_of_sight_m.maximum}
                       step={0.01}
                       onChange={(line_of_sight_m) => updateTransfer({ line_of_sight_m })}
                     />
@@ -867,8 +874,16 @@ export function ModelSpecForm({
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
-                    checked={rad.include_stark_broadening ?? true}
-                    onChange={(e) => updateRad({ include_stark_broadening: e.target.checked })}
+                    checked={rad.include_stark_broadening ?? RadiationStructureSpecDefaults.include_stark_broadening}
+                    onChange={(e) => {
+                      const include_stark_broadening = e.target.checked
+                      const keepElectron = include_stark_broadening || rad.include_continuum
+                      updateRad({
+                        include_stark_broadening,
+                        electron_density_m3: keepElectron ? rad.electron_density_m3 : null,
+                        electron_temperature_eV: keepElectron ? rad.electron_temperature_eV : null,
+                      })
+                    }}
                   />
                   斯塔克展宽 (Stark)
                 </label>
@@ -910,18 +925,18 @@ export function ModelSpecForm({
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Field label="自由–自由 Gaunt 因子 g_ff">
                   <NumberInput
-                    value={rad.continuum_gaunt_ff ?? 1.0}
-                    min={0.1}
-                    max={10}
+                    value={rad.continuum_gaunt_ff ?? RadiationStructureSpecDefaults.continuum_gaunt_ff}
+                    min={RadiationStructureSpecBounds.continuum_gaunt_ff.minimum}
+                    max={RadiationStructureSpecBounds.continuum_gaunt_ff.maximum}
                     step={0.1}
                     onChange={(continuum_gaunt_ff) => updateRad({ continuum_gaunt_ff })}
                   />
                 </Field>
                 <Field label="自由–束缚 Biberman 因子 ξ_fb">
                   <NumberInput
-                    value={rad.continuum_biberman_xi_fb ?? 1.0}
-                    min={0.1}
-                    max={10}
+                    value={rad.continuum_biberman_xi_fb ?? RadiationStructureSpecDefaults.continuum_biberman_xi_fb}
+                    min={RadiationStructureSpecBounds.continuum_biberman_xi_fb.minimum}
+                    max={RadiationStructureSpecBounds.continuum_biberman_xi_fb.maximum}
                     step={0.1}
                     onChange={(continuum_biberman_xi_fb) => updateRad({ continuum_biberman_xi_fb })}
                   />
@@ -935,9 +950,8 @@ export function ModelSpecForm({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="本征高斯展宽 σ (pm)">
               <NumberInput
-                value={Number(((rad.gaussian_sigma_m ?? 20.0e-12) * 1e12).toPrecision(6))}
-                min={0.5}
-                max={5000}
+                value={rad.gaussian_sigma_m == null ? null : rad.gaussian_sigma_m * 1e12}
+                min={RadiationStructureSpecBounds.gaussian_sigma_m.minimum}
                 step={1}
                 onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
               />
@@ -945,8 +959,7 @@ export function ModelSpecForm({
             <Field label="附加洛伦兹半宽 γ (pm)">
               <NumberInput
                 value={Number(((rad.lorentz_hwhm_m ?? 0) * 1e12).toPrecision(6))}
-                min={0}
-                max={5000}
+                min={RadiationStructureSpecBounds.lorentz_hwhm_m.minimum}
                 step={0.5}
                 onChange={(pm) => updateRad({ lorentz_hwhm_m: pm * 1e-12 })}
               />
@@ -958,20 +971,23 @@ export function ModelSpecForm({
                 onChange={(photon_energy_convention) => updateRad({ photon_energy_convention })}
               />
             </Field>
-            <Field label="源谱网格点数（可选）" hint="0 表示自动按采样分辨率确定">
+            <Field label="源谱网格点数（可选）" hint="留空时按采样分辨率自动确定">
               <NumberInput
-                value={numericalOptions.source_grid_points ?? 0}
-                min={0}
-                max={200000}
-                step={100}
+                value={numericalOptions.source_grid_points ?? null}
+                min={NumericalSynthesisOptionsBounds.source_grid_points.minimum}
+                max={NumericalSynthesisOptionsBounds.source_grid_points.maximum}
+                step={1}
                 onChange={(pts) =>
                   onChangeNumericalOptions({
                     ...numericalOptions,
-                    source_grid_points: pts >= 16 ? Math.round(pts) : null,
+                    source_grid_points: pts,
                   })
                 }
               />
             </Field>
+            {numericalOptions.source_grid_points != null && <button type="button" className="workbench-secondary" onClick={() => onChangeNumericalOptions({ ...numericalOptions, source_grid_points: null })}>
+              恢复自动网格
+            </button>}
           </div>
         )}
 
@@ -980,9 +996,8 @@ export function ModelSpecForm({
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="分子线型高斯展宽 σ (pm)">
               <NumberInput
-                value={Number(((rad.gaussian_sigma_m ?? 12.0e-12) * 1e12).toPrecision(6))}
-                min={2}
-                max={500}
+                value={rad.gaussian_sigma_m == null ? null : rad.gaussian_sigma_m * 1e12}
+                min={RadiationStructureSpecBounds.gaussian_sigma_m.minimum}
                 step={1}
                 onChange={(pm) => updateRad({ gaussian_sigma_m: pm * 1e-12 })}
               />
@@ -990,23 +1005,25 @@ export function ModelSpecForm({
             <Field label="附加洛伦兹半宽 γ (pm)">
               <NumberInput
                 value={Number(((rad.lorentz_hwhm_m ?? 0) * 1e12).toPrecision(6))}
-                min={0}
-                max={500}
+                min={RadiationStructureSpecBounds.lorentz_hwhm_m.minimum}
                 step={0.5}
                 onChange={(pm) => updateRad({ lorentz_hwhm_m: pm * 1e-12 })}
               />
             </Field>
-            <Field label="最大转动量子数 J_max（可选）" hint="0 表示按温度自动截断">
+            <Field label="最大转动量子数 J_max（可选）" hint="留空时按温度自动截断">
               <NumberInput
-                value={rad.max_rotational_quantum ?? 0}
-                min={0}
-                max={180}
-                step={5}
+                value={rad.max_rotational_quantum ?? null}
+                min={RadiationStructureSpecBounds.max_rotational_quantum.minimum}
+                max={RadiationStructureSpecBounds.max_rotational_quantum.maximum}
+                step={1}
                 onChange={(jmax) =>
-                  updateRad({ max_rotational_quantum: jmax >= 10 ? Math.round(jmax) : null })
+                  updateRad({ max_rotational_quantum: jmax })
                 }
               />
             </Field>
+            {rad.max_rotational_quantum != null && <button type="button" className="workbench-secondary" onClick={() => updateRad({ max_rotational_quantum: null })}>
+              恢复自动截断
+            </button>}
           </div>
         )}
 
@@ -1021,7 +1038,9 @@ export function ModelSpecForm({
             </Field>
             <Field label="ODE 相对容差 (transient_rtol)">
               <NumberInput
-                value={numericalOptions.transient_rtol ?? 1e-7}
+                value={numericalOptions.transient_rtol ?? NumericalSynthesisOptionsDefaults.transient_rtol}
+                min={NumericalSynthesisOptionsBounds.transient_rtol.exclusiveMinimum}
+                max={NumericalSynthesisOptionsBounds.transient_rtol.maximum}
                 onChange={(transient_rtol) =>
                   onChangeNumericalOptions({ ...numericalOptions, transient_rtol })
                 }
@@ -1029,7 +1048,9 @@ export function ModelSpecForm({
             </Field>
             <Field label="ODE 相对绝对容差 (transient_atol_rel)">
               <NumberInput
-                value={numericalOptions.transient_atol_rel ?? 1e-15}
+                value={numericalOptions.transient_atol_rel ?? NumericalSynthesisOptionsDefaults.transient_atol_rel}
+                min={NumericalSynthesisOptionsBounds.transient_atol_rel.exclusiveMinimum}
+                max={NumericalSynthesisOptionsBounds.transient_atol_rel.maximum}
                 onChange={(transient_atol_rel) =>
                   onChangeNumericalOptions({ ...numericalOptions, transient_atol_rel })
                 }

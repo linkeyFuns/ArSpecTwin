@@ -27,6 +27,7 @@ from backend.errors import (
 )
 from backend.virtual_lab import (
     AdaptInstrumentWindowRequest,
+    ArchivedWorkbenchConfiguration,
     GratingOpticsWindowRequest,
     SaveInstrumentConfigRequest,
     SaveInstrumentConfigResponse,
@@ -44,10 +45,12 @@ from backend.virtual_lab import (
     virtual_lab_service,
 )
 from backend.virtual_sweep import (
+    WorkbenchSweepAxis,
     WorkbenchSweepReplay,
     WorkbenchSweepRequest,
     WorkbenchSweepResponse,
     workbench_sweep_artifact,
+    workbench_sweep_axes,
 )
 from backend.workbench_operations import (
     OBSERVE,
@@ -184,6 +187,11 @@ def virtual_sweep(request: WorkbenchSweepRequest) -> WorkbenchSweepResponse:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+@router.post("/virtual/spec/sweep-axes", response_model=tuple[WorkbenchSweepAxis, ...])
+def virtual_sweep_axes(request: ScientificModelSpec) -> tuple[WorkbenchSweepAxis, ...]:
+    return workbench_sweep_axes(request)
+
+
 @router.get("/virtual/sweeps/{run_id}/artifacts/{name}")
 def virtual_sweep_artifact(run_id: str, name: str) -> FileResponse:
     try:
@@ -276,6 +284,18 @@ def virtual_artifact(run_id: str, name: str) -> FileResponse:
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return FileResponse(path, filename=path.name)
+
+
+@router.get("/virtual/runs/{run_id}/configuration", response_model=ArchivedWorkbenchConfiguration)
+def virtual_archived_configuration(run_id: str) -> ArchivedWorkbenchConfiguration:
+    try:
+        return virtual_lab_service.archived_configuration(run_id)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except SimulatorNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @router.post("/virtual/runs/{run_id}/replay", response_model=VirtualReplayVerificationResponse)

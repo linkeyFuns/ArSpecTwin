@@ -63,6 +63,12 @@ def test_sweep_preflight_checks_numerical_options_for_the_actual_operator() -> N
     response = client.get(f"{endpoint}/preset-spec/{template['template_id']}")
     assert response.status_code == 200
     spec = response.json()
+    options = client.post(f"{endpoint}/spec/sweep-axes", json=spec)
+    assert options.status_code == 200
+    (axis,) = options.json()
+    assert axis["parameter"] == "n2_rotational_temperature_K"
+    assert axis["field_path"] == "population_model.rotational_temperature_K"
+    assert axis["minimum"] == 150.0 and axis["maximum"] == 3000.0
     config = next(p for p in presets["builtin_presets"] if p["config_id"] == "array-standard-v08")
     config.update(band_min_nm=335.0, band_max_nm=378.0)
     blocked = client.post(f"{endpoint}/sweep", json={
@@ -74,3 +80,21 @@ def test_sweep_preflight_checks_numerical_options_for_the_actual_operator() -> N
     })
     assert blocked.status_code == 422
     assert "numerical_options.source_grid_points" in blocked.json()["detail"]
+
+    invalid = client.post(f"{endpoint}/sweep", json={
+        "scientific_spec": spec,
+        "parameter": axis["parameter"],
+        "values": [650.0, axis["maximum"] + 1.0],
+        "instruments": [config],
+    })
+    assert invalid.status_code == 422
+    assert "rotational_temperature_K" in invalid.text
+
+    wrong_model = client.post(f"{endpoint}/sweep", json={
+        "scientific_spec": spec,
+        "parameter": "excitation_temperature_eV",
+        "values": [1.0, 2.0],
+        "instruments": [config],
+    })
+    assert wrong_model.status_code == 422
+    assert "unsupported sweep parameter" in wrong_model.text

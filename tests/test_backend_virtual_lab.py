@@ -493,9 +493,11 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
     )
     assert r_save.status_code == 200, r_save.text
     saved = r_save.json()
+    assert saved["config"]["config_id"] == saved["config_id"] == "my-n2-array"
     r_load = client.get("/api/scene-lab/virtual/configs/my-n2-array")
     assert r_load.status_code == 200
     assert r_load.json()["config_sha256"] == saved["config_sha256"]
+    assert r_load.json()["config"] == saved["config"]
 
     r_bad = client.get("/api/scene-lab/virtual/configs/..evil")
     assert r_bad.status_code == 422

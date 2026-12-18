@@ -36,8 +36,13 @@ export type DerivedGratingOptics = ApiSchemas['SourceDerivedGratingOptics']
 export type VirtualObserveResponse = ApiSchemas['VirtualObserveResponse']
 export type WorkbenchSweepResponse = ApiSchemas['WorkbenchSweepResponse']
 type SweepRequest = ApiRequest<'POST /api/scene-lab/virtual/sweep'>
+type SweepAxes = ApiResponse<'POST /api/scene-lab/virtual/spec/sweep-axes'>
 type SourceRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/synthesize'>
 type ObservationRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/observe'>
+type ArchivedConfiguration = ApiResponse<'GET /api/scene-lab/virtual/runs/{run_id}/configuration'>
+type StudyRequest = ApiRequest<'POST /api/diagnostics/synthetic-study'>
+type DisplayedSpectrum = SourceSynthesisResult | VirtualObserveResponse
+export type StudyScope = 'analysis' | 'design'
 type RunStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed'
 
 export interface SweepDraft {
@@ -102,6 +107,7 @@ export interface ObservationState {
   sweepDraft: SweepDraft
   sweepDraftRevision: number
   sweepRun: { status: RunStatus; request: SweepRequest | null; error: string | null }
+  sweepAxes: { specRevision: number; data: SweepAxes | null; error: string | null }
   pending: boolean
   error: string | null
 }
@@ -109,9 +115,17 @@ export interface ObservationState {
 /** Layer 4: Unified diagnostics & parameter inversion outputs. */
 export interface AnalysisState {
   status: DiagnosticsStatusResponse | null
+  statusError: string | null
   lineIdResult: LineIdentificationResponse | null
+  lineIdSpectrum: DisplayedSpectrum | null
   lineFitResult: LineFitResponse | null
-  syntheticStudyResult: SyntheticDiagnosticStudyResponse | null
+  study: {
+    scope: StudyScope
+    request: StudyRequest
+    result: SyntheticDiagnosticStudyResponse | null
+    pending: boolean
+    error: string | null
+  } | null
   molecularStudyResult: N2TrotRecoveryResult | null
   pending: boolean
   error: string | null
@@ -126,6 +140,7 @@ export interface RunState {
   experimentStatus: ExperimentInterfaceStatus | null
   pending: boolean
   error: string | null
+  restoration: { runId: string; status: RunStatus; error: string | null } | null
 }
 
 export interface WorkbenchState {
@@ -193,20 +208,23 @@ export function createInitialWorkbenchState(): WorkbenchState {
       sweepResult: null,
       sweepDraft: {
         parameter: 'excitation_temperature_eV',
-        valuesText: '0.8, 1.0, 1.2',
+        valuesText: '',
         saveArtifacts: false,
         extraPresetIds: [],
       },
       sweepDraftRevision: 0,
       sweepRun: { status: 'idle', request: null, error: null },
+      sweepAxes: { specRevision: -1, data: null, error: null },
       pending: false,
       error: null,
     },
     analysis: {
       status: null,
+      statusError: null,
       lineIdResult: null,
+      lineIdSpectrum: null,
       lineFitResult: null,
-      syntheticStudyResult: null,
+      study: null,
       molecularStudyResult: null,
       pending: false,
       error: null,
@@ -217,6 +235,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       selectedArchive: null,
       replayResult: null,
       experimentStatus: null,
+      restoration: null,
       pending: false,
       error: null,
     },
@@ -247,20 +266,22 @@ export type WorkbenchAction =
   | { type: 'FAIL_OBSERVATION'; error: string }
   | { type: 'SET_OBSERVATION_RESULT'; result: VirtualObserveResponse; specRevision: number; instrumentRevision: number }
   | { type: 'EDIT_SWEEP_DRAFT'; patch: Partial<SweepDraft> }
+  | { type: 'SET_SWEEP_AXES'; axes: ObservationState['sweepAxes'] }
   | { type: 'START_SWEEP'; request: SweepRequest }
   | { type: 'SET_SWEEP_RESULT'; result: WorkbenchSweepResponse }
   | { type: 'FAIL_SWEEP'; error: string }
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
-  | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse }
-  | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse }
+  | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse | null; error?: string }
+  | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse | null; spectrum: DisplayedSpectrum | null }
   | { type: 'SET_LINE_FIT_RESULT'; result: LineFitResponse }
-  | { type: 'SET_SYNTHETIC_STUDY_RESULT'; result: SyntheticDiagnosticStudyResponse }
+  | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
   | { type: 'SET_MOLECULAR_STUDY_RESULT'; result: N2TrotRecoveryResult }
   | { type: 'SET_RUNS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_RUN_INDEX'; index: WorkbenchRunIndex }
   | { type: 'SET_HISTORICAL_CATALOG'; catalog: HistoricalArchiveCatalog }
   | { type: 'SET_SELECTED_ARCHIVE'; detail: HistoricalArchiveDetail | null }
   | { type: 'SET_REPLAY_RESULT'; result: ReplayVerificationResult | SweepReplayResult | null }
+  | { type: 'SET_RESTORATION'; restoration: RunState['restoration'] }
   | { type: 'SET_EXPERIMENT_STATUS'; status: ExperimentInterfaceStatus }
 
 function invalidateSweep(observation: ObservationState): Pick<
@@ -637,6 +658,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           sweepRun: { status: 'pending', request: action.request, error: null },
         },
       }
+    case 'SET_SWEEP_AXES':
+      return {
+        ...state,
+        observation: { ...state.observation, sweepAxes: action.axes },
+      }
     case 'SET_SWEEP_RESULT':
       return {
         ...state,
@@ -666,22 +692,25 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
     case 'SET_DIAGNOSTICS_STATUS':
       return {
         ...state,
-        analysis: { ...state.analysis, status: action.status },
+        analysis: { ...state.analysis, status: action.status, statusError: action.error ?? null },
       }
     case 'SET_LINE_ID_RESULT':
       return {
         ...state,
-        analysis: { ...state.analysis, lineIdResult: action.result, pending: false, error: null },
+        analysis: {
+          ...state.analysis, lineIdResult: action.result, lineIdSpectrum: action.spectrum,
+          pending: false, error: null,
+        },
       }
     case 'SET_LINE_FIT_RESULT':
       return {
         ...state,
         analysis: { ...state.analysis, lineFitResult: action.result, pending: false, error: null },
       }
-    case 'SET_SYNTHETIC_STUDY_RESULT':
+    case 'SET_SYNTHETIC_STUDY':
       return {
         ...state,
-        analysis: { ...state.analysis, syntheticStudyResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, study: action.study },
       }
     case 'SET_MOLECULAR_STUDY_RESULT':
       return {
@@ -717,6 +746,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         runs: { ...state.runs, replayResult: action.result, pending: false, error: null },
       }
+    case 'SET_RESTORATION':
+      return {
+        ...state,
+        runs: { ...state.runs, restoration: action.restoration },
+      }
     case 'SET_EXPERIMENT_STATUS':
       return {
         ...state,
@@ -749,22 +783,26 @@ export interface WorkbenchController {
   setObserveOptions: (opts: { sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }) => void
   observeWithInstrument: () => Promise<VirtualObserveResponse | null>
   editSweepDraft: (patch: Partial<SweepDraft>) => void
+  loadSweepAxes: () => Promise<void>
   runParameterSweep: (body: SweepRequest) => Promise<WorkbenchSweepResponse | null>
   identifyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
+    spectrum?: DisplayedSpectrum,
   ) => Promise<LineIdentificationResponse | null>
+  identifyStudyLines: (
+    body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
+  ) => Promise<LineIdentificationResponse>
   fitSingleLine: (
     body: ApiRequest<'POST /api/diagnostics/fit-line'>,
   ) => Promise<LineFitResponse | null>
-  runSyntheticStudy: (
-    body: ApiRequest<'POST /api/diagnostics/synthetic-study'>,
-  ) => Promise<SyntheticDiagnosticStudyResponse | null>
+  runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
   runMolecularStudy: (
     body: ApiRequest<'POST /api/diagnostics/molecular-study'>,
   ) => Promise<N2TrotRecoveryResult | null>
   refreshRunsAndHistory: () => Promise<void>
   inspectArchive: (archiveId: string) => Promise<HistoricalArchiveDetail | null>
   replayRun: (runId: string, kind: 'spectrum' | 'sweep') => Promise<ReplayVerificationResult | SweepReplayResult | null>
+  restoreRunConfiguration: (runId: string) => Promise<ArchivedConfiguration | null>
   refreshDiagnosticsStatus: () => Promise<DiagnosticsStatusResponse | null>
   refreshExperimentStatus: () => Promise<ApiResponse<'GET /api/experiment/status'> | null>
 }
@@ -786,6 +824,7 @@ export function createWorkbenchController(
   let opticsReqSeq = 0
   let observeReqSeq = 0
   let sweepReqSeq = 0
+  let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
   let lineFitReqSeq = 0
   let syntheticStudyReqSeq = 0
@@ -793,6 +832,7 @@ export function createWorkbenchController(
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
+  let restoreReqSeq = 0
 
   const specCacheFingerprint = (
     spec: ScientificModelSpec,
@@ -1148,7 +1188,7 @@ export function createWorkbenchController(
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
           config: synced,
-          syncNotice: `已加载已保存仪器配置 ${synced.config_id}。`,
+          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。`,
         })
         dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: synced.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
@@ -1223,6 +1263,28 @@ export function createWorkbenchController(
     editSweepDraft(patch) {
       dispatch({ type: 'EDIT_SWEEP_DRAFT', patch })
     },
+    async loadSweepAxes() {
+      const { spec, specRevision } = getState().scientificModel
+      if (!spec) return
+      const previous = getState().observation.sweepAxes
+      if (previous.specRevision === specRevision && previous.data !== null) return
+      const reqId = ++sweepAxesReqSeq
+      const isCurrent = () => reqId === sweepAxesReqSeq &&
+        getState().scientificModel.specRevision === specRevision
+      dispatch({ type: 'SET_SWEEP_AXES', axes: { specRevision, data: null, error: null } })
+      try {
+        const data = await simulationApi.getSweepAxes(spec, opts)
+        if (isCurrent()) {
+          dispatch({ type: 'SET_SWEEP_AXES', axes: { specRevision, data, error: null } })
+        }
+      } catch (err) {
+        if (isCurrent()) {
+          dispatch({
+            type: 'SET_SWEEP_AXES', axes: { specRevision, data: null, error: errorMessage(err) },
+          })
+        }
+      }
+    },
     async runParameterSweep(body) {
       const state = getState()
       const reqId = ++sweepReqSeq
@@ -1248,20 +1310,74 @@ export function createWorkbenchController(
         return null
       }
     },
-    async identifyLines(body) {
+    async restoreRunConfiguration(runId) {
+      const requested = getState()
+      const reqId = ++restoreReqSeq
+      const setRestoration = (status: RunStatus, error: string | null = null) =>
+        dispatch({ type: 'SET_RESTORATION', restoration: { runId, status, error } })
+      setRestoration('pending')
+      try {
+        const saved = await simulationApi.getArchivedConfiguration(runId, opts)
+        if (reqId !== restoreReqSeq) return null
+        const latest = getState()
+        if (
+          latest.scientificModel.specRevision !== requested.scientificModel.specRevision ||
+          latest.instrument.instrumentRevision !== requested.instrument.instrumentRevision
+        ) {
+          setRestoration('stale')
+          return null
+        }
+        const templateId = latest.scientificModel.presetTemplates.find(
+          (entry) => entry.preset_id === saved.scientific_spec.preset_id,
+        )?.template_id ?? latest.scientificModel.templateId
+        dispatch({ type: 'SET_PRESET_SPEC', templateId, spec: saved.scientific_spec })
+        dispatch({ type: 'UPDATE_NUMERICAL_OPTIONS', options: saved.numerical_options })
+        if (saved.run_mode === 'virtual_observation') {
+          if (saved.instrument) {
+            dispatch({
+              type: 'UPDATE_INSTRUMENT_CONFIG', config: saved.instrument,
+              syncNotice: `已恢复观测归档 ${runId} 的仪器配置与参数来源。`,
+            })
+          }
+          dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: saved.instrument_enabled === true })
+          dispatch({
+            type: 'SET_OBSERVE_OPTIONS', sampleNoise: saved.random_seed != null,
+            randomSeed: saved.random_seed ?? undefined,
+          })
+        }
+        setRestoration('valid')
+        return saved
+      } catch (err) {
+        if (reqId === restoreReqSeq) setRestoration('failed', errorMessage(err))
+        return null
+      }
+    },
+    async identifyLines(body, spectrum) {
       const reqId = ++lineIdReqSeq
+      const isCurrentSpectrum = () => spectrum === undefined ||
+        getState().scientificModel.sourceResult === spectrum || getState().observation.result === spectrum
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.identifyLines(body, opts)
         if (reqId !== lineIdReqSeq) return null
-        dispatch({ type: 'SET_LINE_ID_RESULT', result: res })
+        if (!isCurrentSpectrum()) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: null })
+          return null
+        }
+        dispatch({ type: 'SET_LINE_ID_RESULT', result: res, spectrum: spectrum ?? null })
         return res
       } catch (err) {
         if (reqId === lineIdReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({
+            type: 'SET_ANALYSIS_PENDING', pending: false,
+            error: isCurrentSpectrum() ? errorMessage(err) : null,
+          })
         }
         return null
       }
+    },
+    identifyStudyLines(body) {
+      return diagnosticsApi.identifyLines(body, opts)
     },
     async fitSingleLine(body) {
       const reqId = ++lineFitReqSeq
@@ -1278,17 +1394,22 @@ export function createWorkbenchController(
         return null
       }
     },
-    async runSyntheticStudy(body) {
+    async runSyntheticStudy(body, scope = 'analysis') {
       const reqId = ++syntheticStudyReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
+      const request = structuredClone(body)
+      const study = { scope, request, pending: true, result: null, error: null }
+      dispatch({ type: 'SET_SYNTHETIC_STUDY', study })
       try {
-        const res = await diagnosticsApi.runSyntheticStudy(body, opts)
+        const res = await diagnosticsApi.runSyntheticStudy(request, opts)
         if (reqId !== syntheticStudyReqSeq) return null
-        dispatch({ type: 'SET_SYNTHETIC_STUDY_RESULT', result: res })
+        dispatch({ type: 'SET_SYNTHETIC_STUDY', study: { ...study, result: res, pending: false } })
         return res
       } catch (err) {
         if (reqId === syntheticStudyReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({
+            type: 'SET_SYNTHETIC_STUDY',
+            study: { ...study, pending: false, error: errorMessage(err) },
+          })
         }
         return null
       }
@@ -1363,7 +1484,7 @@ export function createWorkbenchController(
         dispatch({ type: 'SET_DIAGNOSTICS_STATUS', status })
         return status
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        dispatch({ type: 'SET_DIAGNOSTICS_STATUS', status: null, error: errorMessage(err) })
         return null
       }
     },

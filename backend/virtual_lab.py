@@ -1016,6 +1016,18 @@ class SourceDerivedGratingOptics(DerivedGratingOptics):
     evaluated_geometry: GratingOpticsSpec
 
 
+class ArchivedWorkbenchConfiguration(StrictModel):
+    """Verified input values that can be restored as a fresh workbench configuration."""
+
+    run_id: str
+    run_mode: Literal["pure_physical_source", "virtual_observation"]
+    scientific_spec: ScientificModelSpec
+    numerical_options: NumericalSynthesisOptions
+    instrument_enabled: bool | None = None
+    instrument: VirtualInstrumentConfig | None = None
+    random_seed: int | None = None
+
+
 class VirtualReplayVerificationResponse(StrictModel):
     """Deterministic cold-cache replay verification result for saved R5 artifacts."""
 
@@ -1402,8 +1414,12 @@ class VirtualLabService:
     ) -> DomainIntersectionResult:
         """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
         instrument = req.instrument if req.instrument_enabled else None
+        numerical = req.numerical_options or NumericalSynthesisOptions()
+        spec = ScientificSynthesisRequest(
+            scientific_spec=req.scientific_spec, numerical_options=numerical,
+        ).effective_spec()
         return evaluate_scientific_compatibility(
-            req.scientific_spec,
+            spec,
             instrument,
             numerical_options=req.numerical_options,
         )
@@ -1435,7 +1451,10 @@ class VirtualLabService:
         """Execute steady-state instrument-free synthesis directly from ScientificModelSpec."""
         if spec.temporal_regime != "steady_state":
             raise SimulatorInvalidRequestError("a steady batch requires a steady-state source")
-        entry = self._synthesize_spec_entry(spec, numerical or NumericalSynthesisOptions())
+        request = ScientificSynthesisRequest(
+            scientific_spec=spec, numerical_options=numerical or NumericalSynthesisOptions(),
+        )
+        entry = self._synthesize_spec_entry(request.effective_spec(), request.numerical_options)
         return entry.emergent, entry.source_sha256_by_role or {}
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
@@ -2302,6 +2321,49 @@ class VirtualLabService:
             },
         )
 
+    def archived_configuration(self, run_id: str) -> ArchivedWorkbenchConfiguration:
+        """Load the recorded configuration after verifying its run identity and digest."""
+        request_path = self._artifacts.artifact(run_id, "request.json")
+        try:
+            submitted = json.loads(request_path.read_bytes())
+            schema = submitted.get("schema_version")
+            if schema == "v091_scientific_synthesis_request":
+                run_mode: Literal["pure_physical_source", "virtual_observation"] = (
+                    "pure_physical_source"
+                )
+            elif schema == "v091_scientific_observation_request":
+                run_mode = "virtual_observation"
+            else:
+                raise ValueError("unsupported archived workbench run mode")
+            synthesis = ScientificSynthesisRequest.model_validate(
+                submitted["scientific_synthesis_request"]
+            )
+            if run_mode == "pure_physical_source":
+                return ArchivedWorkbenchConfiguration(
+                    run_id=run_id,
+                    run_mode=run_mode,
+                    scientific_spec=synthesis.effective_spec(),
+                    numerical_options=synthesis.numerical_options,
+                )
+            observation = ScientificObservationRequest.model_validate({
+                "scientific_spec": synthesis.effective_spec(),
+                "numerical_options": synthesis.numerical_options,
+                "instrument_enabled": submitted["instrument_enabled"],
+                "instrument": submitted.get("instrument"),
+                "random_seed": submitted.get("random_seed"),
+            })
+            return ArchivedWorkbenchConfiguration(
+                run_id=run_id,
+                run_mode=run_mode,
+                scientific_spec=synthesis.effective_spec(),
+                numerical_options=synthesis.numerical_options,
+                instrument_enabled=observation.instrument_enabled,
+                instrument=observation.instrument,
+                random_seed=observation.random_seed,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SimulatorUnavailableError("归档缺少可恢复的完整科学配置") from error
+
     def replay_run(self, run_id: str) -> VirtualReplayVerificationResponse:
         """Cold-cache deterministic replay and integrity check for saved runs."""
         request_path = self._artifacts.artifact(run_id, "request.json")
@@ -2943,12 +3005,13 @@ class VirtualLabService:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
     def save_config(self, req: SaveInstrumentConfigRequest) -> SaveInstrumentConfigResponse:
+        config = req.config.model_copy(update={"config_id": req.config_id})
         with self._lock:
             target = self._config_file(req.config_id, create_dir=True)
             tmp = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.tmp")
             try:
                 reject_linked_path(tmp)
-                tmp.write_text(req.config.model_dump_json(indent=2), encoding="utf-8")
+                tmp.write_text(config.model_dump_json(indent=2), encoding="utf-8")
                 replace_with_retry(tmp, target)
             except ValueError as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
@@ -2962,9 +3025,9 @@ class VirtualLabService:
                         tmp.unlink()
         return SaveInstrumentConfigResponse(
             config_id=req.config_id,
-            config_sha256=req.config.config_sha256,
+            config_sha256=config.config_sha256,
             relative_path=display_path(target),
-            config=req.config,
+            config=config,
         )
 
     def load_config(self, config_id: str) -> SaveInstrumentConfigResponse:

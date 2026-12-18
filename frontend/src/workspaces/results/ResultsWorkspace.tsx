@@ -25,7 +25,7 @@ const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
   other_report: '其他本地研究归档',
 }
 
-export function ResultsWorkspace() {
+export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () => void }) {
   const [tab, setTab] = useState<ResultsTab>('runs')
   const { state, controller } = useWorkbench()
   const { scientificModel, observation, runs } = state
@@ -132,6 +132,17 @@ export function ResultsWorkspace() {
                       <span className="text-slate-500">{new Date(entry.archived_at).toLocaleString()}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      {(entry.kind === 'source' || entry.kind === 'observation') && (
+                        <button
+                          type="button"
+                          className="workbench-secondary"
+                          aria-label={`恢复配置 ${entry.run_id}`}
+                          disabled={runs.restoration?.status === 'pending'}
+                          onClick={() => void controller.restoreRunConfiguration(entry.run_id)}
+                        >
+                          恢复配置
+                        </button>
+                      )}
                       {Object.entries(entry.artifacts).map(([name, href]) => (
                         <a key={name} href={href} download className="font-mono text-[#184b54] underline">
                           {name}
@@ -143,6 +154,17 @@ export function ResultsWorkspace() {
               </ul>
             ) : (
               <p className="text-xs text-slate-500">当前尚无已归档运行记录。</p>
+            )}
+            <ErrorAlert message={runs.restoration?.error ?? null} />
+            {runs.restoration?.status === 'pending' && <p role="status">正在校验归档配置…</p>}
+            {runs.restoration?.status === 'stale' && <p role="status">工作台输入已修改，请重新选择要恢复的配置。</p>}
+            {runs.restoration?.status === 'valid' && (
+              <div className="flex items-center gap-2 text-xs">
+                <span role="status">已恢复 {runs.restoration.runId} 的配置，可重新计算。</span>
+                <button type="button" className="workbench-secondary" onClick={onOpenSimulation}>
+                  查看恢复的科研配置
+                </button>
+              </div>
             )}
           </div>
 

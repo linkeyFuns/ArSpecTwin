@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ApiRequest } from '../../api/generated/api.generated.ts'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { ScanHeatmap } from '../../components/charts/ScanHeatmap.tsx'
@@ -15,15 +15,15 @@ import { useDiagnosticsStudy } from '../analysis/useDiagnosticsStudy.ts'
 type ExperimentTab = 'observe' | 'sweep' | 'design'
 type SweepParam = ApiRequest<'POST /api/scene-lab/virtual/sweep'>['parameter']
 
-const SWEEP_PARAM_OPTIONS: ReadonlyArray<{ value: SweepParam; label: string }> = [
-  { value: 'excitation_temperature_eV', label: 'Ar 激发温度 T_exc (eV)' },
-  { value: 'gas_temperature_K', label: '气体温度 T_g (K)' },
-  { value: 'ar_ii_to_ar_i_upper_column_ratio', label: 'Ar II / Ar I 上态柱密度比' },
-  { value: 'ar_ii_to_ar_i_density_ratio', label: 'Ar II / Ar I 密度比' },
-  { value: 'n2_rotational_temperature_K', label: 'N₂ 转动温度 T_rot (K)' },
-  { value: 'electron_temperature_eV', label: '电子温度 T_e (eV)' },
-  { value: 'electron_density_m3', label: '电子密度 n_e (m⁻³)' },
-]
+const SWEEP_PARAM_LABELS: Record<SweepParam, string> = {
+  excitation_temperature_eV: 'Ar 激发温度 T_exc',
+  gas_temperature_K: '气体温度 T_g',
+  ar_ii_to_ar_i_upper_column_ratio: 'Ar II / Ar I 上态柱密度比',
+  ar_ii_to_ar_i_density_ratio: 'Ar II / Ar I 密度比',
+  n2_rotational_temperature_K: 'N₂ 转动温度 T_rot',
+  electron_temperature_eV: '电子温度 T_e',
+  electron_density_m3: '电子密度 n_e',
+}
 
 export function VirtualExperimentsWorkspace({
   onOpenSimulation,
@@ -41,8 +41,25 @@ export function VirtualExperimentsWorkspace({
   const [saveConfigId, setSaveConfigId] = useState('custom-instrument-v092')
 
   // Sweep inputs
-  const { parameter: sweepParam, valuesText: sweepValuesText, saveArtifacts: sweepSave,
+  const { parameter: selectedSweepParam, valuesText, saveArtifacts: sweepSave,
     extraPresetIds: extraSweepPresetIds } = observation.sweepDraft
+  const specRevision = scientificModel.specRevision
+  const sweepAxisState = observation.sweepAxes.specRevision === specRevision ? observation.sweepAxes : null
+  const sweepAxes = sweepAxisState?.data ?? []
+  const sweepAxis = sweepAxes.find((axis) => axis.parameter === selectedSweepParam) ?? sweepAxes[0]
+  const sweepParam = sweepAxis?.parameter
+  const sweepValuesText = sweepParam === selectedSweepParam ? valuesText : ''
+  const sweepValues = parseNumberSeries(sweepValuesText, { strict: true })
+  const sweepValuesValid = sweepValues.length >= 2 && sweepValues.length <= 8 &&
+    new Set(sweepValues).size === sweepValues.length && sweepValues.every(Number.isFinite)
+  const sweepBounds = sweepAxis && [
+    sweepAxis.minimum == null ? null : `${sweepAxis.exclusive_minimum ? '>' : '≥'} ${sweepAxis.minimum}`,
+    sweepAxis.maximum == null ? null : `${sweepAxis.exclusive_maximum ? '<' : '≤'} ${sweepAxis.maximum}`,
+  ].filter(Boolean).join('，')
+
+  useEffect(() => {
+    if (tab === 'sweep') void controller.loadSweepAxes()
+  }, [controller, tab, specRevision])
 
   const spec = scientificModel.spec
   const activeCfg = instrument.activeConfig
@@ -74,8 +91,7 @@ export function VirtualExperimentsWorkspace({
   }
 
   const runSweep = async () => {
-    if (!spec || !activeCfg) return
-    const values = parseNumberSeries(sweepValuesText)
+    if (!spec || !activeCfg || !sweepParam || !sweepValuesValid) return
     const extras = compatiblePresets
       .filter((p) => extraSweepPresetIds.includes(p.config_id) && p.config_id !== activeCfg.config_id)
       .map((p) => editInstrument(p, {
@@ -87,7 +103,7 @@ export function VirtualExperimentsWorkspace({
       scientific_spec: spec,
       numerical_options: scientificModel.numericalOptions,
       parameter: sweepParam,
-      values,
+      values: sweepValues,
       instruments: [activeCfg, ...extras],
       save_artifacts: sweepSave,
     })
@@ -643,14 +659,20 @@ export function VirtualExperimentsWorkspace({
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="扫描物理参数">
-                <SelectInput value={sweepParam} options={SWEEP_PARAM_OPTIONS} onChange={(parameter) => controller.editSweepDraft({ parameter })} />
-              </Field>
-              <Field label="参数取值列表（2–8 个互异数值）" hint="逗号或空格分隔">
+              {sweepParam && <Field label="扫描物理参数">
+                <SelectInput value={sweepParam} options={sweepAxes.map((axis) => ({
+                  value: axis.parameter,
+                  label: `${SWEEP_PARAM_LABELS[axis.parameter]} (${axis.unit})`,
+                }))} onChange={(parameter) => controller.editSweepDraft({ parameter, valuesText: '' })} />
+              </Field>}
+              <Field label="参数取值列表（2–8 个互异数值）" hint={sweepAxis
+                ? `当前值 ${sweepAxis.current_value ?? '—'} ${sweepAxis.unit}${sweepBounds ? ` · 范围 ${sweepBounds}` : ''} · 逗号或空格分隔`
+                : '逗号或空格分隔'}>
                 <input
                   type="text"
+                  disabled={!sweepParam}
                   value={sweepValuesText}
-                  onChange={(e) => controller.editSweepDraft({ valuesText: e.target.value })}
+                  onChange={(e) => controller.editSweepDraft({ parameter: sweepParam, valuesText: e.target.value })}
                   className="workbench-input w-full font-mono text-xs"
                 />
               </Field>
@@ -661,6 +683,15 @@ export function VirtualExperimentsWorkspace({
                 </label>
               </div>
             </div>
+            {sweepAxisState?.data?.length === 0 && <p role="status">当前模型无可用的稳态扫描参数。</p>}
+            {!sweepAxisState?.data && !sweepAxisState?.error && <p role="status">正在读取可扫描参数…</p>}
+            {sweepAxisState?.error && <>
+              <ErrorAlert message={sweepAxisState.error} />
+              <button type="button" className="workbench-secondary" onClick={() => void controller.loadSweepAxes()}>
+                重新读取可扫描参数
+              </button>
+            </>}
+            {sweepValuesText.trim() && !sweepValuesValid && <p role="status">请输入 2–8 个互异的有限数值。</p>}
             {activeCfg && compatiblePresets.length > 1 && (
               <div className="space-y-1.5 text-xs">
                 <div className="font-medium text-slate-700">
@@ -684,7 +715,7 @@ export function VirtualExperimentsWorkspace({
             )}
             <button
               type="button"
-              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg}
+              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg || !sweepParam || !sweepValuesValid}
               onClick={() => void runSweep()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >

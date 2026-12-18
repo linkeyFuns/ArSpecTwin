@@ -85,7 +85,7 @@ function WorkbenchShell() {
           {workspaceId === 'virtual-experiments' && (
             <VirtualExperimentsWorkspace onOpenSimulation={() => setWorkspaceId('simulation')} />
           )}
-          {workspaceId === 'results' && <ResultsWorkspace />}
+          {workspaceId === 'results' && <ResultsWorkspace onOpenSimulation={() => setWorkspaceId('simulation')} />}
           {workspaceId === 'system' && <SystemWorkspace />}
         </section>
       </main>

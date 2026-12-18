@@ -93,6 +93,16 @@ def test_diagnostics_http_endpoints_end_to_end_and_security_guards(
     })
     assert scaled.status_code == fixed.status_code == 200
     assert scaled.json() == fixed.json()
+    relative_payload = {key: value for key, value in payload.items() if key != "min_prominence"}
+    relative = client.post("/api/diagnostics/identify-lines", json={
+        **relative_payload, "relative_prominence_fraction": 20.0 / float(np.max(y)),
+        "match_tolerance_nm": 0.06,
+    })
+    assert relative.status_code == 200 and relative.json() == fixed.json()
+    conflicting = client.post("/api/diagnostics/identify-lines", json={
+        **payload, "relative_prominence_fraction": 0.05,
+    })
+    assert conflicting.status_code == 422
     invalid = client.post("/api/diagnostics/identify-lines", json={
         **payload, "match_tolerance_policy": "resolution_scaled", "match_tolerance_nm": 0.06,
     })

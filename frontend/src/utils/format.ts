@@ -20,13 +20,16 @@ export function parseFiniteNumber(raw: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback
 }
 
-export function parseNumberSeries(raw: string): number[] {
-  return raw
+export function parseNumberSeries(raw: string, { strict = false } = {}): number[] {
+  const tokens = raw
     .split(/[,\s;]+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 0)
-    .map((token) => Number(token))
-    .filter((value) => Number.isFinite(value))
+  const values = tokens.map((token) => (
+    strict && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token)
+      ? Number.NaN : Number(token)
+  ))
+  return strict ? values : values.filter(Number.isFinite)
 }
 
 export function shortDigest(digest: string | null | undefined): string {
