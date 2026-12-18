@@ -480,7 +480,11 @@ def test_virtual_lab_presets_synthesize_cached_observe_derive_and_config_replay(
         "geometry": pre["grating_defaults"],
     })
     assert source_optics.status_code == 200, source_optics.text
-    assert source_optics.json() == opt
+    source_result = source_optics.json()
+    assert source_result.pop("evaluated_geometry") == {
+        **pre["grating_defaults"], "reference_wavelength_nm": 357.0,
+    }
+    assert source_result == opt
 
     # 6. Save & reload custom instrument config + reject invalid ID
     r_save = client.post(

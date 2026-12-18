@@ -985,7 +985,12 @@ class AdaptInstrumentWindowRequest(StrictModel):
         clipped_max = min(self.instrument.band_max_nm, upper)
         start, stop = (clipped_min, clipped_max) if clipped_max > clipped_min else (lower, upper)
         return VirtualInstrumentConfig.model_validate({
-            **self.instrument.model_dump(), "band_min_nm": start, "band_max_nm": stop,
+            **self.instrument.model_dump(),
+            "band_min_nm": start,
+            "band_max_nm": stop,
+            "mode": "parametric" if self.instrument.mode == "calibrated"
+            and (start, stop) != (self.instrument.band_min_nm, self.instrument.band_max_nm)
+            else self.instrument.mode,
         })
 
 
@@ -1003,6 +1008,12 @@ class GratingOpticsWindowRequest(StrictModel):
             **self.geometry.model_dump(),
             "reference_wavelength_nm": 0.5 * (self.source_min_nm + self.source_max_nm),
         })
+
+
+class SourceDerivedGratingOptics(DerivedGratingOptics):
+    """Derived quantities together with the exact geometry evaluated by the operator."""
+
+    evaluated_geometry: GratingOpticsSpec
 
 
 class VirtualReplayVerificationResponse(StrictModel):

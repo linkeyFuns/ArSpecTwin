@@ -43,6 +43,19 @@ export function editInstrument(
   }
 }
 
+export const WORKBENCH_OPTICS_SOURCE = 'workbench_source_window_grating'
+
+export function invalidateDerivedBandpass(config: VirtualInstrumentConfig | null): VirtualInstrumentConfig | null {
+  if (config?.optics_geometry?.source_ref !== WORKBENCH_OPTICS_SOURCE) return config
+  if (config.ilsf_fwhm_nm?.source_ref !== WORKBENCH_OPTICS_SOURCE) {
+    return editInstrument(config, { optics_geometry: null })
+  }
+  return editInstrument(config, {
+    optics_geometry: null,
+    ilsf_fwhm_nm: withPreviousEvidence(config.ilsf_fwhm_nm, { unit: 'nm', source: 'unknown' }),
+  })
+}
+
 const SOURCE_LABELS: Record<TrackedParameter['source'], string> = {
   ideal: '理想模型',
   preset: '预设默认',

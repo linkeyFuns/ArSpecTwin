@@ -32,6 +32,7 @@ from backend.virtual_lab import (
     SaveInstrumentConfigResponse,
     ScientificCompatibilityRequest,
     ScientificObservationRequest,
+    SourceDerivedGratingOptics,
     VirtualCapabilitiesResponse,
     VirtualCompatibilityCheckRequest,
     VirtualLabPresetsResponse,
@@ -254,10 +255,12 @@ def virtual_derive_optics(request: GratingOpticsSpec) -> DerivedGratingOptics:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@router.post("/virtual/derive-optics-for-source", response_model=DerivedGratingOptics)
-def virtual_derive_source_optics(request: GratingOpticsWindowRequest) -> DerivedGratingOptics:
+@router.post("/virtual/derive-optics-for-source", response_model=SourceDerivedGratingOptics)
+def virtual_derive_source_optics(request: GratingOpticsWindowRequest) -> SourceDerivedGratingOptics:
     try:
-        return virtual_lab_service.derive_optics(request.resolve())
+        geometry = request.resolve()
+        result = virtual_lab_service.derive_optics(geometry)
+        return SourceDerivedGratingOptics(**result.model_dump(), evaluated_geometry=geometry)
     except (SimulatorInvalidRequestError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 

@@ -4,6 +4,12 @@ import { diagnosticsApi } from '../api/services/diagnostics.ts'
 import { experimentApi } from '../api/services/experiment.ts'
 import { historyApi } from '../api/services/history.ts'
 import { simulationApi } from '../api/services/simulation.ts'
+import {
+  editInstrument,
+  invalidateDerivedBandpass,
+  withPreviousEvidence,
+  WORKBENCH_OPTICS_SOURCE,
+} from '../utils/instrumentEvidence.ts'
 import type {
   DomainIntersectionResult,
   ModelCapability,
@@ -25,9 +31,21 @@ import type {
 
 export type VirtualInstrumentConfig = ApiSchemas['VirtualInstrumentConfig']
 export type SavedInstrumentConfigSummary = ApiSchemas['SavedInstrumentConfigSummary']
-export type DerivedGratingOptics = ApiSchemas['DerivedGratingOptics']
+type OpticsRequest = ApiRequest<'POST /api/scene-lab/virtual/derive-optics-for-source'>
+export type DerivedGratingOptics = ApiSchemas['SourceDerivedGratingOptics']
 export type VirtualObserveResponse = ApiSchemas['VirtualObserveResponse']
 export type WorkbenchSweepResponse = ApiSchemas['WorkbenchSweepResponse']
+type SweepRequest = ApiRequest<'POST /api/scene-lab/virtual/sweep'>
+type SourceRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/synthesize'>
+type ObservationRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/observe'>
+type RunStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed'
+
+export interface SweepDraft {
+  parameter: SweepRequest['parameter']
+  valuesText: string
+  saveArtifacts: boolean
+  extraPresetIds: string[]
+}
 export type DiagnosticsStatusResponse = ApiSchemas['DiagnosticsStatusResponse']
 export type LineIdentificationResponse = ApiSchemas['LineIdentificationResponse']
 export type LineFitResponse = ApiSchemas['LineFitResponse']
@@ -48,6 +66,8 @@ export interface ScientificModelState {
   specRevision: number
   compatibility: DomainIntersectionResult | null
   sourceResult: SourceSynthesisResult | null
+  sourceStatus: RunStatus
+  sourceRequest: SourceRequest | null
   cachedSpecJson: string | null
   pending: boolean
   error: string | null
@@ -60,6 +80,8 @@ export interface InstrumentConfigurationState {
   builtinPresets: VirtualInstrumentConfig[]
   savedConfigs: SavedInstrumentConfigSummary[]
   derivedOptics: DerivedGratingOptics | null
+  opticsGeometry: OpticsRequest['geometry']
+  opticsRun: { status: RunStatus; request: OpticsRequest | null; error: string | null }
   sampleNoise: boolean
   randomSeed: number
   saveArtifacts: boolean
@@ -72,9 +94,14 @@ export interface InstrumentConfigurationState {
 /** Layer 3: Virtual observation & two-axis parameter sweep outputs. */
 export interface ObservationState {
   result: VirtualObserveResponse | null
+  status: RunStatus
+  request: ObservationRequest | null
   resultSpecRevision: number | null
   resultInstrumentRevision: number | null
   sweepResult: WorkbenchSweepResponse | null
+  sweepDraft: SweepDraft
+  sweepDraftRevision: number
+  sweepRun: { status: RunStatus; request: SweepRequest | null; error: string | null }
   pending: boolean
   error: string | null
 }
@@ -128,6 +155,8 @@ export function createInitialWorkbenchState(): WorkbenchState {
       specRevision: 0,
       compatibility: null,
       sourceResult: null,
+      sourceStatus: 'idle',
+      sourceRequest: null,
       cachedSpecJson: null,
       pending: false,
       error: null,
@@ -138,6 +167,15 @@ export function createInitialWorkbenchState(): WorkbenchState {
       builtinPresets: [],
       savedConfigs: [],
       derivedOptics: null,
+      opticsGeometry: {
+        groove_density_lines_per_mm: 1200,
+        diffraction_order: 1,
+        focal_length_m: 0.5,
+        f_number: 6.5,
+        entrance_slit_um: 50,
+        source_ref: WORKBENCH_OPTICS_SOURCE,
+      },
+      opticsRun: { status: 'idle', request: null, error: null },
       sampleNoise: false,
       randomSeed: 20261214,
       saveArtifacts: false,
@@ -148,9 +186,19 @@ export function createInitialWorkbenchState(): WorkbenchState {
     },
     observation: {
       result: null,
+      status: 'idle',
+      request: null,
       resultSpecRevision: null,
       resultInstrumentRevision: null,
       sweepResult: null,
+      sweepDraft: {
+        parameter: 'excitation_temperature_eV',
+        valuesText: '0.8, 1.0, 1.2',
+        saveArtifacts: false,
+        extraPresetIds: [],
+      },
+      sweepDraftRevision: 0,
+      sweepRun: { status: 'idle', request: null, error: null },
       pending: false,
       error: null,
     },
@@ -183,16 +231,25 @@ export type WorkbenchAction =
   | { type: 'UPDATE_NUMERICAL_OPTIONS'; options: NumericalSynthesisOptions }
   | { type: 'SET_SOURCE_SAVE_ARTIFACTS'; save: boolean }
   | { type: 'SET_COMPATIBILITY'; result: DomainIntersectionResult | null }
+  | { type: 'START_SOURCE'; request: SourceRequest }
+  | { type: 'FAIL_SOURCE'; error: string }
   | { type: 'SET_SOURCE_RESULT'; result: SourceSynthesisResult; specJson: string }
   | { type: 'SET_INSTRUMENT_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_INSTRUMENT_ENABLED'; enabled: boolean }
   | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null }
   | { type: 'SET_SAVED_CONFIGS'; savedConfigs: SavedInstrumentConfigSummary[] }
-  | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics | null }
+  | { type: 'EDIT_OPTICS_GEOMETRY'; patch: Partial<OpticsRequest['geometry']> }
+  | { type: 'START_OPTICS'; request: OpticsRequest }
+  | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics }
+  | { type: 'FAIL_OPTICS'; error: string }
   | { type: 'SET_OBSERVE_OPTIONS'; sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }
-  | { type: 'SET_OBSERVATION_PENDING'; pending: boolean; error?: string | null }
+  | { type: 'START_OBSERVATION'; request: ObservationRequest }
+  | { type: 'FAIL_OBSERVATION'; error: string }
   | { type: 'SET_OBSERVATION_RESULT'; result: VirtualObserveResponse; specRevision: number; instrumentRevision: number }
+  | { type: 'EDIT_SWEEP_DRAFT'; patch: Partial<SweepDraft> }
+  | { type: 'START_SWEEP'; request: SweepRequest }
   | { type: 'SET_SWEEP_RESULT'; result: WorkbenchSweepResponse }
+  | { type: 'FAIL_SWEEP'; error: string }
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse }
   | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse }
@@ -205,6 +262,32 @@ export type WorkbenchAction =
   | { type: 'SET_SELECTED_ARCHIVE'; detail: HistoricalArchiveDetail | null }
   | { type: 'SET_REPLAY_RESULT'; result: ReplayVerificationResult | SweepReplayResult | null }
   | { type: 'SET_EXPERIMENT_STATUS'; status: ExperimentInterfaceStatus }
+
+function invalidateSweep(observation: ObservationState): Pick<
+  ObservationState, 'sweepResult' | 'sweepRun'
+> {
+  return {
+    sweepResult: null,
+    sweepRun: {
+      ...observation.sweepRun,
+      status: observation.sweepRun.request ? 'stale' : 'idle',
+      error: null,
+    },
+  }
+}
+
+function invalidateOptics(instrument: InstrumentConfigurationState): Pick<
+  InstrumentConfigurationState, 'derivedOptics' | 'opticsRun'
+> {
+  return {
+    derivedOptics: null,
+    opticsRun: {
+      ...instrument.opticsRun,
+      status: instrument.opticsRun.request ? 'stale' : 'idle',
+      error: null,
+    },
+  }
+}
 
 /** Pure 5-layer reducer enforcing source cache invalidation and instrument decoupling. */
 export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction): WorkbenchState {
@@ -235,49 +318,43 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           error: action.error === undefined ? state.scientificModel.error : action.error,
         },
       }
-    case 'SET_PRESET_SPEC':
+    case 'SET_PRESET_SPEC': {
+      const updated = workbenchReducer(state, { type: 'UPDATE_SCIENTIFIC_SPEC', spec: action.spec })
       return {
-        ...state,
+        ...updated,
         scientificModel: {
-          ...state.scientificModel,
+          ...updated.scientificModel,
           templateId: action.templateId,
-          spec: action.spec,
-          specRevision: state.scientificModel.specRevision + 1,
-          compatibility: null,
-          sourceResult: null,
-          cachedSpecJson: null,
-          pending: false,
-          error: null,
-        },
-        observation: {
-          ...state.observation,
-          result: null,
-          resultSpecRevision: null,
-          resultInstrumentRevision: null,
-          sweepResult: null,
-          pending: false,
-          error: null,
         },
       }
+    }
     case 'UPDATE_SCIENTIFIC_SPEC': {
       // Editing any physical model parameter immediately invalidates cached source & observation.
       // When wavelength_medium changes, automatically synchronize the active instrument medium (V0.9.2 C06).
       const nextMedium = action.spec.spectral_representation.wavelength_medium ?? 'vacuum'
-      const curInstrument = state.instrument.activeConfig
+      const previousSpectrum = state.scientificModel.spec?.spectral_representation
+      const { source_min_nm, source_max_nm, wavelength_medium } = action.spec.spectral_representation
+      const sourceWindowChanged = previousSpectrum?.source_min_nm !== source_min_nm ||
+        previousSpectrum.source_max_nm !== source_max_nm ||
+        previousSpectrum.wavelength_medium !== wavelength_medium
+      const currentConfig = state.instrument.activeConfig
+      const curInstrument = sourceWindowChanged ? invalidateDerivedBandpass(currentConfig) : currentConfig
       const mediumChanged =
         curInstrument !== null &&
         (curInstrument.wavelength_medium ?? 'vacuum') !== nextMedium
-      const nextInstrumentState: InstrumentConfigurationState = mediumChanged
-        ? {
-            ...state.instrument,
-            activeConfig: {
-              ...curInstrument,
-              wavelength_medium: nextMedium,
-            },
-            instrumentRevision: state.instrument.instrumentRevision + 1,
-            syncNotice: `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`,
-          }
-        : state.instrument
+      const nextConfig = mediumChanged
+        ? editInstrument(curInstrument, { wavelength_medium: nextMedium })
+        : curInstrument
+      const nextInstrumentState: InstrumentConfigurationState = {
+        ...state.instrument,
+        ...(sourceWindowChanged ? invalidateOptics(state.instrument) : {}),
+        activeConfig: nextConfig,
+        instrumentRevision: state.instrument.instrumentRevision + Number(nextConfig !== currentConfig),
+        pending: false,
+        syncNotice: mediumChanged
+          ? `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`
+          : state.instrument.syncNotice,
+      }
       return {
         ...state,
         scientificModel: {
@@ -286,6 +363,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
           sourceResult: null,
+          sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
           pending: false,
           error: null,
@@ -294,9 +372,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
-          sweepResult: null,
+          ...invalidateSweep(state.observation),
           pending: false,
           error: null,
         },
@@ -311,13 +390,16 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
           sourceResult: null,
+          sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
           pending: false,
           error: null,
         },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -334,12 +416,28 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         scientificModel: { ...state.scientificModel, compatibility: action.result },
       }
+    case 'START_SOURCE':
+      return {
+        ...state,
+        scientificModel: {
+          ...state.scientificModel, sourceStatus: 'pending', sourceRequest: action.request,
+          sourceResult: null, cachedSpecJson: null, pending: true, error: null,
+        },
+      }
+    case 'FAIL_SOURCE':
+      return {
+        ...state,
+        scientificModel: {
+          ...state.scientificModel, sourceStatus: 'failed', pending: false, error: action.error,
+        },
+      }
     case 'SET_SOURCE_RESULT':
       return {
         ...state,
         scientificModel: {
           ...state.scientificModel,
           sourceResult: action.result,
+          sourceStatus: 'valid',
           cachedSpecJson: action.specJson,
           pending: false,
           error: null,
@@ -368,7 +466,9 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -383,14 +483,18 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: { ...state.scientificModel, compatibility: null },
         instrument: {
           ...state.instrument,
+          ...invalidateOptics(state.instrument),
           activeConfig: action.config,
           instrumentRevision: state.instrument.instrumentRevision + 1,
           syncNotice: action.syncNotice === undefined ? null : action.syncNotice,
+          pending: false,
           error: null,
         },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -402,10 +506,57 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         instrument: { ...state.instrument, savedConfigs: action.savedConfigs },
       }
+    case 'EDIT_OPTICS_GEOMETRY': {
+      const activeConfig = invalidateDerivedBandpass(state.instrument.activeConfig)
+      const changed = activeConfig !== state.instrument.activeConfig
+      return {
+        ...state,
+        scientificModel: changed ? { ...state.scientificModel, compatibility: null } : state.scientificModel,
+        instrument: {
+          ...state.instrument,
+          ...invalidateOptics(state.instrument),
+          activeConfig,
+          instrumentRevision: state.instrument.instrumentRevision + Number(changed),
+          pending: changed ? false : state.instrument.pending,
+          opticsGeometry: { ...state.instrument.opticsGeometry, ...action.patch },
+        },
+        observation: changed ? {
+          ...state.observation,
+          ...invalidateSweep(state.observation),
+          result: null,
+          status: state.observation.request ? 'stale' : 'idle',
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          pending: false,
+          error: null,
+        } : state.observation,
+      }
+    }
+    case 'START_OPTICS':
+      return {
+        ...state,
+        instrument: {
+          ...state.instrument,
+          derivedOptics: null,
+          opticsRun: { status: 'pending', request: action.request, error: null },
+        },
+      }
     case 'SET_DERIVED_OPTICS':
       return {
         ...state,
-        instrument: { ...state.instrument, derivedOptics: action.optics, pending: false, error: null },
+        instrument: {
+          ...state.instrument,
+          derivedOptics: action.optics,
+          opticsRun: { ...state.instrument.opticsRun, status: 'valid', error: null },
+        },
+      }
+    case 'FAIL_OPTICS':
+      return {
+        ...state,
+        instrument: {
+          ...state.instrument,
+          opticsRun: { ...state.instrument.opticsRun, status: 'failed', error: action.error },
+        },
       }
     case 'SET_OBSERVE_OPTIONS': {
       const obsInputChanged =
@@ -426,6 +577,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ? {
               ...state.observation,
               result: null,
+              status: state.observation.request ? 'stale' : 'idle',
               resultSpecRevision: null,
               resultInstrumentRevision: null,
               pending: false,
@@ -434,13 +586,23 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           : state.observation,
       }
     }
-    case 'SET_OBSERVATION_PENDING':
+    case 'START_OBSERVATION':
       return {
         ...state,
         observation: {
           ...state.observation,
-          pending: action.pending,
-          error: action.error === undefined ? state.observation.error : action.error,
+          result: null,
+          status: 'pending',
+          request: action.request,
+          pending: true,
+          error: null,
+        },
+      }
+    case 'FAIL_OBSERVATION':
+      return {
+        ...state,
+        observation: {
+          ...state.observation, status: 'failed', pending: false, error: action.error,
         },
       }
     case 'SET_OBSERVATION_RESULT':
@@ -449,10 +611,30 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           result: action.result,
+          status: 'valid',
           resultSpecRevision: action.specRevision,
           resultInstrumentRevision: action.instrumentRevision,
           pending: false,
           error: null,
+        },
+      }
+    case 'EDIT_SWEEP_DRAFT':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          ...invalidateSweep(state.observation),
+          sweepDraft: { ...state.observation.sweepDraft, ...action.patch },
+          sweepDraftRevision: state.observation.sweepDraftRevision + 1,
+        },
+      }
+    case 'START_SWEEP':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          sweepResult: null,
+          sweepRun: { status: 'pending', request: action.request, error: null },
         },
       }
     case 'SET_SWEEP_RESULT':
@@ -461,8 +643,15 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           sweepResult: action.result,
-          pending: false,
-          error: null,
+          sweepRun: { ...state.observation.sweepRun, status: 'valid', error: null },
+        },
+      }
+    case 'FAIL_SWEEP':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          sweepRun: { ...state.observation.sweepRun, status: 'failed', error: action.error },
         },
       }
     case 'SET_ANALYSIS_PENDING':
@@ -551,15 +740,16 @@ export interface WorkbenchController {
   synthesizeSource: () => Promise<SourceSynthesisResult | null>
   setInstrumentEnabled: (enabled: boolean) => void
   updateInstrumentConfig: (config: VirtualInstrumentConfig) => void
+  editOpticsGeometry: (patch: Partial<OpticsRequest['geometry']>) => void
+  deriveOptics: () => Promise<DerivedGratingOptics | null>
   selectInstrumentPreset: (configId: string) => Promise<void>
   adaptInstrumentWindowToSource: () => Promise<VirtualInstrumentConfig | null>
   saveInstrumentConfig: (configId: string) => Promise<SavedInstrumentConfigSummary | null>
   loadSavedInstrumentConfig: (configId: string) => Promise<VirtualInstrumentConfig | null>
   setObserveOptions: (opts: { sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }) => void
   observeWithInstrument: () => Promise<VirtualObserveResponse | null>
-  runParameterSweep: (
-    body: ApiRequest<'POST /api/scene-lab/virtual/sweep'>,
-  ) => Promise<WorkbenchSweepResponse | null>
+  editSweepDraft: (patch: Partial<SweepDraft>) => void
+  runParameterSweep: (body: SweepRequest) => Promise<WorkbenchSweepResponse | null>
   identifyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
   ) => Promise<LineIdentificationResponse | null>
@@ -593,6 +783,7 @@ export function createWorkbenchController(
   let compatReqSeq = 0
   let synthReqSeq = 0
   let instrumentPresetReqSeq = 0
+  let opticsReqSeq = 0
   let observeReqSeq = 0
   let sweepReqSeq = 0
   let lineIdReqSeq = 0
@@ -611,12 +802,14 @@ export function createWorkbenchController(
   const loadPresetTemplate = async (templateId: PresetTemplateId) => {
     const reqId = ++presetReqSeq
     const capturedSpecRev = getState().scientificModel.specRevision
+    const capturedInstrumentRev = getState().instrument.instrumentRevision
     dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
     try {
       const spec = await simulationApi.getPresetSpec(templateId, opts)
       if (reqId !== presetReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
         return null
       }
+      const selectDefaultInstrument = getState().instrument.instrumentRevision === capturedInstrumentRev
       dispatch({ type: 'SET_PRESET_SPEC', templateId, spec })
       const state = getState()
       const desc = state.scientificModel.presetTemplates.find((d) => d.template_id === templateId)
@@ -626,14 +819,13 @@ export function createWorkbenchController(
       ) ?? state.instrument.builtinPresets.find(
         (p) => cap?.supported_instrument_kinds.includes(p.kind),
       )
-      if (matchingPreset) {
+      if (matchingPreset && selectDefaultInstrument) {
         const win = desc?.default_instrument_window_nm
-        const nextInstrument: VirtualInstrumentConfig = {
-          ...matchingPreset,
+        const nextInstrument = editInstrument(matchingPreset, {
           wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
           band_min_nm: win ? win[0] : matchingPreset.band_min_nm,
           band_max_nm: win ? win[1] : matchingPreset.band_max_nm,
-        }
+        })
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
           config: nextInstrument,
@@ -728,16 +920,14 @@ export function createWorkbenchController(
       const reqId = ++synthReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const fingerprint = specCacheFingerprint(spec, numericalOptions)
-      dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
+      const request: SourceRequest = structuredClone({
+        scientific_spec: spec,
+        numerical_options: numericalOptions,
+        persistence_options: { save_artifacts: state.scientificModel.saveArtifacts },
+      })
+      dispatch({ type: 'START_SOURCE', request })
       try {
-        const res = await simulationApi.synthesizeSpec(
-          {
-            scientific_spec: spec,
-            numerical_options: numericalOptions,
-            persistence_options: { save_artifacts: state.scientificModel.saveArtifacts },
-          },
-          opts,
-        )
+        const res = await simulationApi.synthesizeSpec(request, opts)
         const latest = getState()
         if (reqId !== synthReqSeq || latest.scientificModel.specRevision !== capturedSpecRev) {
           return null
@@ -751,7 +941,7 @@ export function createWorkbenchController(
       } catch (err) {
         const latest = getState()
         if (reqId === synthReqSeq && latest.scientificModel.specRevision === capturedSpecRev) {
-          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'FAIL_SOURCE', error: errorMessage(err) })
         }
         return null
       }
@@ -761,6 +951,49 @@ export function createWorkbenchController(
     },
     updateInstrumentConfig(config) {
       dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config })
+    },
+    editOpticsGeometry(patch) {
+      dispatch({ type: 'EDIT_OPTICS_GEOMETRY', patch })
+    },
+    async deriveOptics() {
+      const state = getState()
+      const spectrum = state.scientificModel.spec?.spectral_representation
+      const config = state.instrument.activeConfig
+      if (!spectrum || !config || config.kind === 'ideal_spectrum') return null
+      const geometry = state.instrument.opticsGeometry
+      const request: OpticsRequest = {
+        source_min_nm: spectrum.source_min_nm,
+        source_max_nm: spectrum.source_max_nm,
+        geometry,
+      }
+      const reqId = ++opticsReqSeq
+      const isCurrent = () => {
+        const latest = getState()
+        const currentSpectrum = latest.scientificModel.spec?.spectral_representation
+        return reqId === opticsReqSeq &&
+          latest.instrument.opticsRun.status === 'pending' &&
+          latest.instrument.opticsRun.request === request &&
+          latest.instrument.activeConfig === config &&
+          latest.instrument.opticsGeometry === geometry &&
+          currentSpectrum?.source_min_nm === request.source_min_nm &&
+          currentSpectrum.source_max_nm === request.source_max_nm &&
+          currentSpectrum.wavelength_medium === spectrum.wavelength_medium
+      }
+      dispatch({ type: 'START_OPTICS', request })
+      try {
+        const result = await simulationApi.deriveOpticsForSource(request, opts)
+        if (!isCurrent()) return null
+        const adjusted = editInstrument(config, {
+          optics_geometry: result.evaluated_geometry,
+          ilsf_fwhm_nm: withPreviousEvidence(config.ilsf_fwhm_nm, result.slit_bandpass_nm),
+        })
+        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: adjusted })
+        dispatch({ type: 'SET_DERIVED_OPTICS', optics: result })
+        return result
+      } catch (err) {
+        if (isCurrent()) dispatch({ type: 'FAIL_OPTICS', error: errorMessage(err) })
+        return null
+      }
     },
     async selectInstrumentPreset(configId) {
       const state = getState()
@@ -776,10 +1009,9 @@ export function createWorkbenchController(
           {
             source_min_nm: spec.spectral_representation.source_min_nm,
             source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: {
-              ...found,
+            instrument: editInstrument(found, {
               wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            },
+            }),
           },
           opts,
         )
@@ -819,10 +1051,9 @@ export function createWorkbenchController(
           {
             source_min_nm: spec.spectral_representation.source_min_nm,
             source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: {
-              ...active,
+            instrument: editInstrument(active, {
               wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            },
+            }),
           },
           opts,
         )
@@ -909,11 +1140,10 @@ export function createWorkbenchController(
           return null
         }
         const loadedCfg = loaded.config
-        const synced: VirtualInstrumentConfig = spec
-          ? {
-              ...loadedCfg,
+        const synced = spec
+          ? editInstrument(loadedCfg, {
               wavelength_medium: spec.spectral_representation.wavelength_medium ?? loadedCfg.wavelength_medium ?? 'vacuum',
-            }
+            })
           : loadedCfg
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
@@ -945,26 +1175,24 @@ export function createWorkbenchController(
       const reqId = ++observeReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
-      dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
+      const currentFingerprint = specCacheFingerprint(spec, state.scientificModel.numericalOptions)
+      const source = state.scientificModel.sourceResult
+      const cacheHit = source !== null &&
+        state.scientificModel.cachedSpecJson === currentFingerprint
+      const request: ObservationRequest = structuredClone({
+        physics_cache_id: cacheHit ? source.physics_cache_id : null,
+        scientific_spec: cacheHit ? null : spec,
+        numerical_options: state.scientificModel.numericalOptions,
+        require_cached: cacheHit,
+        instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
+        instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
+        random_seed: state.instrument.sampleNoise ? state.instrument.randomSeed : null,
+        parent_run_id: cacheHit ? (source.run_id ?? null) : null,
+        persistence_options: { save_artifacts: state.instrument.saveArtifacts },
+      })
+      dispatch({ type: 'START_OBSERVATION', request })
       try {
-        const currentFingerprint = specCacheFingerprint(spec, state.scientificModel.numericalOptions)
-        const cacheHit =
-          state.scientificModel.sourceResult !== null &&
-          state.scientificModel.cachedSpecJson === currentFingerprint
-        const res = await simulationApi.observeSpec(
-          {
-            physics_cache_id: cacheHit ? state.scientificModel.sourceResult?.physics_cache_id : null,
-            scientific_spec: cacheHit ? null : spec,
-            numerical_options: state.scientificModel.numericalOptions,
-            require_cached: cacheHit,
-            instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
-            instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
-            random_seed: state.instrument.sampleNoise ? state.instrument.randomSeed : null,
-            parent_run_id: cacheHit ? (state.scientificModel.sourceResult?.run_id ?? null) : null,
-            persistence_options: { save_artifacts: state.instrument.saveArtifacts },
-          },
-          opts,
-        )
+        const res = await simulationApi.observeSpec(request, opts)
         const latest = getState()
         if (
           reqId !== observeReqSeq ||
@@ -987,27 +1215,36 @@ export function createWorkbenchController(
           latest.scientificModel.specRevision === capturedSpecRev &&
           latest.instrument.instrumentRevision === capturedInstRev
         ) {
-          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'FAIL_OBSERVATION', error: errorMessage(err) })
         }
         return null
       }
     },
+    editSweepDraft(patch) {
+      dispatch({ type: 'EDIT_SWEEP_DRAFT', patch })
+    },
     async runParameterSweep(body) {
       const state = getState()
       const reqId = ++sweepReqSeq
-      const capturedSpecRev = state.scientificModel.specRevision
-      dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
+      const request = structuredClone(body)
+      const isCurrent = () => {
+        const latest = getState()
+        return reqId === sweepReqSeq &&
+          latest.observation.sweepRun.status === 'pending' &&
+          latest.observation.sweepRun.request === request &&
+          latest.scientificModel.specRevision === state.scientificModel.specRevision &&
+          latest.instrument.activeConfig === state.instrument.activeConfig &&
+          latest.instrument.enabled === state.instrument.enabled &&
+          latest.observation.sweepDraftRevision === state.observation.sweepDraftRevision
+      }
+      dispatch({ type: 'START_SWEEP', request })
       try {
-        const res = await simulationApi.runSweep(body, opts)
-        if (reqId !== sweepReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
-          return null
-        }
+        const res = await simulationApi.runSweep(request, opts)
+        if (!isCurrent()) return null
         dispatch({ type: 'SET_SWEEP_RESULT', result: res })
         return res
       } catch (err) {
-        if (reqId === sweepReqSeq && getState().scientificModel.specRevision === capturedSpecRev) {
-          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
-        }
+        if (isCurrent()) dispatch({ type: 'FAIL_SWEEP', error: errorMessage(err) })
         return null
       }
     },

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { ApiRequest } from '../../api/generated/api.generated.ts'
-import { simulationApi } from '../../api/services/simulation.ts'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { ScanHeatmap } from '../../components/charts/ScanHeatmap.tsx'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
@@ -8,7 +7,7 @@ import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/Statu
 import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import type { VirtualInstrumentConfig } from '../../types/instrument.ts'
 import { parseNumberSeries, shortDigest } from '../../utils/format.ts'
-import { editInstrument, instrumentParameterEvidence, withPreviousEvidence, withTrackedValue } from '../../utils/instrumentEvidence.ts'
+import { editInstrument, instrumentParameterEvidence, withTrackedValue } from '../../utils/instrumentEvidence.ts'
 import { DiagnosticsForm } from '../analysis/DiagnosticsForm.tsx'
 import { DiagnosticsResults } from '../analysis/DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from '../analysis/useDiagnosticsStudy.ts'
@@ -36,22 +35,14 @@ export function VirtualExperimentsWorkspace({
   const { scientificModel, instrument, observation } = state
   const designStudy = useDiagnosticsStudy('design')
 
-  // Path B optics inputs
-  const [groovesMm, setGroovesMm] = useState(1200)
-  const [focalM, setFocalM] = useState(0.5)
-  const [fNumber, setFNumber] = useState(6.5)
-  const [entSlitUm, setEntSlitUm] = useState(50)
-  const [opticsSummary, setOpticsSummary] = useState<string | null>(null)
-  const [opticsError, setOpticsError] = useState<string | null>(null)
+  const { opticsGeometry, opticsRun, derivedOptics } = instrument
 
   // Save custom instrument config ID
   const [saveConfigId, setSaveConfigId] = useState('custom-instrument-v092')
 
   // Sweep inputs
-  const [sweepParam, setSweepParam] = useState<SweepParam>('excitation_temperature_eV')
-  const [sweepValuesText, setSweepValuesText] = useState('0.8, 1.0, 1.2')
-  const [sweepSave, setSweepSave] = useState(false)
-  const [extraSweepPresetIds, setExtraSweepPresetIds] = useState<string[]>([])
+  const { parameter: sweepParam, valuesText: sweepValuesText, saveArtifacts: sweepSave,
+    extraPresetIds: extraSweepPresetIds } = observation.sweepDraft
 
   const spec = scientificModel.spec
   const activeCfg = instrument.activeConfig
@@ -75,40 +66,11 @@ export function VirtualExperimentsWorkspace({
     if (edited !== activeCfg) controller.updateInstrumentConfig(edited)
   }
 
-  const deriveOptics = async () => {
-    if (!spec) return
-    setOpticsError(null)
-    try {
-      const derived = await simulationApi.deriveOpticsForSource({
-        source_min_nm: spec.spectral_representation.source_min_nm,
-        source_max_nm: spec.spectral_representation.source_max_nm,
-        geometry: {
-          groove_density_lines_per_mm: groovesMm,
-          diffraction_order: 1,
-          focal_length_m: focalM,
-          f_number: fNumber,
-          entrance_slit_um: entSlitUm,
-        },
-      })
-      const rld = derived.reciprocal_linear_dispersion_nm_per_mm.value
-      const bandpass = derived.slit_bandpass_nm.value
-      setOpticsSummary(
-        `衍射角 ${derived.diffraction_angle_deg.toFixed(2)}° · 倒线色散 ${rld !== null && rld !== undefined ? rld.toFixed(3) : '—'} nm/mm · 狭缝带通 FWHM ${bandpass !== null && bandpass !== undefined ? bandpass.toFixed(4) : '—'} nm`,
-      )
-      if (activeCfg && activeCfg.ilsf_fwhm_nm && typeof bandpass === 'number') {
-        updateCfg({
-          ilsf_fwhm_nm: withPreviousEvidence(activeCfg.ilsf_fwhm_nm, derived.slit_bandpass_nm),
-        })
-      }
-    } catch (err) {
-      setOpticsError(err instanceof Error ? err.message : String(err))
-    }
-  }
-
   const toggleExtraSweepPreset = (configId: string) => {
-    setExtraSweepPresetIds((prev) =>
-      prev.includes(configId) ? prev.filter((id) => id !== configId) : [...prev, configId],
-    )
+    controller.editSweepDraft({
+      extraPresetIds: extraSweepPresetIds.includes(configId)
+        ? extraSweepPresetIds.filter((id) => id !== configId) : [...extraSweepPresetIds, configId],
+    })
   }
 
   const runSweep = async () => {
@@ -116,14 +78,14 @@ export function VirtualExperimentsWorkspace({
     const values = parseNumberSeries(sweepValuesText)
     const extras = compatiblePresets
       .filter((p) => extraSweepPresetIds.includes(p.config_id) && p.config_id !== activeCfg.config_id)
-      .map((p) => ({
-        ...p,
+      .map((p) => editInstrument(p, {
         wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
         band_min_nm: activeCfg.band_min_nm,
         band_max_nm: activeCfg.band_max_nm,
       }))
     await controller.runParameterSweep({
       scientific_spec: spec,
+      numerical_options: scientificModel.numericalOptions,
       parameter: sweepParam,
       values,
       instruments: [activeCfg, ...extras],
@@ -194,6 +156,9 @@ export function VirtualExperimentsWorkspace({
       )}
 
       <ErrorAlert message={instrument.error ?? observation.error} />
+      {tab === 'observe' && observation.status === 'stale' && (
+        <p role="status" className="workbench-card">观测结果已过期，请按当前配置重新观测。</p>
+      )}
 
       {tab === 'observe' && activeCfg && (
         <div className="space-y-5">
@@ -259,7 +224,7 @@ export function VirtualExperimentsWorkspace({
               {activeCfg.ilsf_fwhm_nm && (
                 <Field label="仪器线型 FWHM (nm)" hint={instrumentParameterEvidence(activeCfg.ilsf_fwhm_nm)}>
                   <NumberInput
-                    value={activeCfg.ilsf_fwhm_nm.value ?? 0.12}
+                    value={activeCfg.ilsf_fwhm_nm.value ?? null}
                     min={0.005}
                     max={5}
                     step={0.01}
@@ -487,25 +452,28 @@ export function VirtualExperimentsWorkspace({
               </summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-5">
                 <Field label="光栅刻线 (l/mm)">
-                  <NumberInput value={groovesMm} onChange={setGroovesMm} />
+                  <NumberInput value={opticsGeometry.groove_density_lines_per_mm} onChange={(value) => controller.editOpticsGeometry({ groove_density_lines_per_mm: value })} />
                 </Field>
                 <Field label="焦距 (m)">
-                  <NumberInput value={focalM} step={0.05} onChange={setFocalM} />
+                  <NumberInput value={opticsGeometry.focal_length_m} step={0.05} onChange={(value) => controller.editOpticsGeometry({ focal_length_m: value })} />
                 </Field>
                 <Field label="F 数">
-                  <NumberInput value={fNumber} step={0.5} onChange={setFNumber} />
+                  <NumberInput value={opticsGeometry.f_number} step={0.5} onChange={(value) => controller.editOpticsGeometry({ f_number: value })} />
                 </Field>
                 <Field label="入射狭缝 (μm)">
-                  <NumberInput value={entSlitUm} step={5} onChange={setEntSlitUm} />
+                  <NumberInput value={opticsGeometry.entrance_slit_um} step={5} onChange={(value) => controller.editOpticsGeometry({ entrance_slit_um: value })} />
                 </Field>
                 <div className="flex items-end">
-                  <button type="button" onClick={() => void deriveOptics()} className="workbench-secondary w-full text-xs">
-                    推导并写入 FWHM
+                  <button type="button" disabled={!spec || activeCfg.kind === 'ideal_spectrum' || opticsRun.status === 'pending'} onClick={() => void controller.deriveOptics()} className="workbench-secondary w-full text-xs">
+                    {opticsRun.status === 'pending' ? '正在推导…' : '推导并写入 FWHM'}
                   </button>
                 </div>
               </div>
-              {opticsSummary && <p className="mt-2 font-mono text-[11px] text-slate-700">{opticsSummary}</p>}
-              {opticsError && <p className="mt-2 text-red-700">{opticsError}</p>}
+              {derivedOptics && <p role="status" className="mt-2 font-mono text-[11px] text-slate-700">
+                衍射角 {derivedOptics.diffraction_angle_deg.toFixed(2)}° · 倒线色散 {derivedOptics.reciprocal_linear_dispersion_nm_per_mm.value?.toFixed(3)} nm/mm · 狭缝带通 FWHM {derivedOptics.slit_bandpass_nm.value?.toFixed(4)} nm
+              </p>}
+              {opticsRun.status === 'stale' && <p role="status">光学推导已过期，请重新推导。</p>}
+              <ErrorAlert message={opticsRun.error} />
             </details>
 
             {/* Save / load custom virtual instrument configs (V0.9.2 C05) */}
@@ -676,19 +644,19 @@ export function VirtualExperimentsWorkspace({
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="扫描物理参数">
-                <SelectInput value={sweepParam} options={SWEEP_PARAM_OPTIONS} onChange={setSweepParam} />
+                <SelectInput value={sweepParam} options={SWEEP_PARAM_OPTIONS} onChange={(parameter) => controller.editSweepDraft({ parameter })} />
               </Field>
               <Field label="参数取值列表（2–8 个互异数值）" hint="逗号或空格分隔">
                 <input
                   type="text"
                   value={sweepValuesText}
-                  onChange={(e) => setSweepValuesText(e.target.value)}
+                  onChange={(e) => controller.editSweepDraft({ valuesText: e.target.value })}
                   className="workbench-input w-full font-mono text-xs"
                 />
               </Field>
               <div className="flex items-end pb-1">
                 <label className="flex items-center gap-2 text-xs text-slate-700">
-                  <input type="checkbox" checked={sweepSave} onChange={(e) => setSweepSave(e.target.checked)} />
+                  <input type="checkbox" checked={sweepSave} onChange={(e) => controller.editSweepDraft({ saveArtifacts: e.target.checked })} />
                   归档扫描数据集 (manifest.json + dataset.npz)
                 </label>
               </div>
@@ -716,12 +684,14 @@ export function VirtualExperimentsWorkspace({
             )}
             <button
               type="button"
-              disabled={observation.pending || !spec || !activeCfg}
+              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg}
               onClick={() => void runSweep()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >
-              {observation.pending ? '参数扫描执行中…' : '运行双轴参数扫描'}
+              {observation.sweepRun.status === 'pending' ? '参数扫描执行中…' : '运行双轴参数扫描'}
             </button>
+            <ErrorAlert message={observation.sweepRun.error} />
+            {observation.sweepRun.status === 'stale' && <p role="status">扫描结果已过期，请按当前配置重新运行。</p>}
           </div>
 
           {observation.sweepResult && (

@@ -31,6 +31,7 @@ from arspectwin.simulate.scientific_spec import (
     BoltzmannUpperColumnPopulationSpec,
     MolecularRotationalBoltzmannSpec,
     NoBoolFloat,
+    NumericalSynthesisOptions,
     PrescribedArN2SuperpositionSpec,
     ReducedCRSteadyPopulationSpec,
     ScientificModelSpec,
@@ -173,6 +174,9 @@ def _apply_sweep_parameter_to_spec(
 class WorkbenchSweepRequest(StrictModel):
     scientific_spec: ScientificModelSpec | None = None
     physics: VirtualPhysicsRequest | None = None
+    numerical_options: NumericalSynthesisOptions | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     parameter: ExtendedSweepAxis
     values: tuple[NoBoolFloat, ...] = Field(min_length=2, max_length=8)
     instruments: tuple[VirtualInstrumentConfig, ...] = Field(min_length=1, max_length=4)
@@ -183,6 +187,8 @@ class WorkbenchSweepRequest(StrictModel):
         if (self.scientific_spec is None) == (self.physics is None):
             raise ValueError("provide exactly one of scientific_spec or legacy physics")
         if self.physics is not None:
+            if self.numerical_options is not None:
+                raise ValueError("numerical_options requires a scientific_spec sweep")
             if self.physics.scientific_spec is not None or self.physics.save_artifacts:
                 raise ValueError("sweeps require a preset source without single-run persistence")
             if SWEEP_AXIS_BY_MODEL.get(self.physics.species_mode) != self.parameter:
@@ -255,7 +261,10 @@ def _build_sweep(
     for spec in specs_by_group.values():
         for config in request.instruments:
             compatibility = service.check_spec_compatibility(
-                ScientificCompatibilityRequest(scientific_spec=spec, instrument=config)
+                ScientificCompatibilityRequest(
+                    scientific_spec=spec, instrument=config,
+                    numerical_options=request.numerical_options,
+                )
             )
             if not compatibility.compatible:
                 raise SimulatorInvalidRequestError("；".join(compatibility.rejection_reasons))
@@ -263,7 +272,7 @@ def _build_sweep(
     spectra: dict[str, SpectrumV2] = {}
     sources: dict[str, str] | None = None
     for group_id, spec in specs_by_group.items():
-        spectrum, bound_sources = service.synthesize_steady_spec(spec)
+        spectrum, bound_sources = service.synthesize_steady_spec(spec, request.numerical_options)
         spectra[group_id] = spectrum
         if sources is None:
             sources = bound_sources

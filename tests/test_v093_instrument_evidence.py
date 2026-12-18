@@ -1,9 +1,11 @@
 """Active instrument evidence and explicitly historical calibration records."""
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from arspectwin.instrument.virtual_twin import TrackedParameter, VirtualInstrumentConfig
+from backend.main import app
 
 
 def test_active_parameter_serialization_does_not_backfill_history() -> None:
@@ -51,3 +53,24 @@ def test_old_calibration_domain_and_review_stay_in_previous_evidence() -> None:
                 value=0.0, unit="nm", source="calibrated", reviewed=True, is_assumption=False,
             ),
         })
+
+
+def test_sweep_preflight_checks_numerical_options_for_the_actual_operator() -> None:
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    presets = client.get(f"{endpoint}/presets").json()
+    template = next(p for p in presets["preset_templates"] if p["preset_id"] == "n2_sps")
+    response = client.get(f"{endpoint}/preset-spec/{template['template_id']}")
+    assert response.status_code == 200
+    spec = response.json()
+    config = next(p for p in presets["builtin_presets"] if p["config_id"] == "array-standard-v08")
+    config.update(band_min_nm=335.0, band_max_nm=378.0)
+    blocked = client.post(f"{endpoint}/sweep", json={
+        "scientific_spec": spec,
+        "numerical_options": {"source_grid_points": 256},
+        "parameter": "n2_rotational_temperature_K",
+        "values": [650.0, 750.0],
+        "instruments": [config],
+    })
+    assert blocked.status_code == 422
+    assert "numerical_options.source_grid_points" in blocked.json()["detail"]
