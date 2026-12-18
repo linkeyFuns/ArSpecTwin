@@ -6,8 +6,9 @@ import { ScanHeatmap } from '../../components/charts/ScanHeatmap.tsx'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
-import type { TrackedParameter, VirtualInstrumentConfig } from '../../types/instrument.ts'
+import type { VirtualInstrumentConfig } from '../../types/instrument.ts'
 import { parseNumberSeries, shortDigest } from '../../utils/format.ts'
+import { editInstrument, instrumentParameterEvidence, withPreviousEvidence, withTrackedValue } from '../../utils/instrumentEvidence.ts'
 import { DiagnosticsForm } from '../analysis/DiagnosticsForm.tsx'
 import { DiagnosticsResults } from '../analysis/DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from '../analysis/useDiagnosticsStudy.ts'
@@ -24,22 +25,6 @@ const SWEEP_PARAM_OPTIONS: ReadonlyArray<{ value: SweepParam; label: string }> =
   { value: 'electron_temperature_eV', label: '电子温度 T_e (eV)' },
   { value: 'electron_density_m3', label: '电子密度 n_e (m⁻³)' },
 ]
-
-function withTrackedValue(
-  param: TrackedParameter | undefined,
-  value: number,
-  unit: string,
-): TrackedParameter {
-  return {
-    unit,
-    source: 'user_defined',
-    is_assumption: true,
-    reviewed: false,
-    ...(param ?? {}),
-    value,
-    ...(param?.source === 'unknown' ? { source: 'user_defined' as const } : {}),
-  }
-}
 
 export function VirtualExperimentsWorkspace({
   onOpenSimulation,
@@ -86,7 +71,8 @@ export function VirtualExperimentsWorkspace({
 
   const updateCfg = (patch: Partial<VirtualInstrumentConfig>) => {
     if (!activeCfg) return
-    controller.updateInstrumentConfig({ ...activeCfg, ...patch })
+    const edited = editInstrument(activeCfg, patch)
+    if (edited !== activeCfg) controller.updateInstrumentConfig(edited)
   }
 
   const deriveOptics = async () => {
@@ -110,13 +96,8 @@ export function VirtualExperimentsWorkspace({
         `衍射角 ${derived.diffraction_angle_deg.toFixed(2)}° · 倒线色散 ${rld !== null && rld !== undefined ? rld.toFixed(3) : '—'} nm/mm · 狭缝带通 FWHM ${bandpass !== null && bandpass !== undefined ? bandpass.toFixed(4) : '—'} nm`,
       )
       if (activeCfg && activeCfg.ilsf_fwhm_nm && typeof bandpass === 'number') {
-        controller.updateInstrumentConfig({
-          ...activeCfg,
-          ilsf_fwhm_nm: {
-            ...activeCfg.ilsf_fwhm_nm,
-            value: Number(bandpass.toFixed(4)),
-            source: 'physics_estimated',
-          },
+        updateCfg({
+          ilsf_fwhm_nm: withPreviousEvidence(activeCfg.ilsf_fwhm_nm, derived.slit_bandpass_nm),
         })
       }
     } catch (err) {
@@ -276,7 +257,7 @@ export function VirtualExperimentsWorkspace({
                 />
               </Field>
               {activeCfg.ilsf_fwhm_nm && (
-                <Field label="仪器线型 FWHM (nm)">
+                <Field label="仪器线型 FWHM (nm)" hint={instrumentParameterEvidence(activeCfg.ilsf_fwhm_nm)}>
                   <NumberInput
                     value={activeCfg.ilsf_fwhm_nm.value ?? 0.12}
                     min={0.005}

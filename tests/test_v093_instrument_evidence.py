@@ -1,0 +1,53 @@
+"""Active instrument evidence and explicitly historical calibration records."""
+
+import pytest
+from pydantic import ValidationError
+
+from arspectwin.instrument.virtual_twin import TrackedParameter, VirtualInstrumentConfig
+
+
+def test_active_parameter_serialization_does_not_backfill_history() -> None:
+    active = TrackedParameter(value=0.12, unit="nm", source="preset")
+    assert "previous_evidence" not in active.model_dump(mode="json")
+    assert "previous_evidence" not in active.model_dump_json()
+    with pytest.raises(ValidationError, match="requires a reference"):
+        TrackedParameter(value=0.12, unit="nm", source="literature")
+    cited = TrackedParameter(
+        value=0.12, unit="nm", source="literature", source_ref="software fixture reference",
+    )
+    assert cited.source == "literature"
+
+
+def test_old_calibration_domain_and_review_stay_in_previous_evidence() -> None:
+    calibrated = TrackedParameter(
+        value=0.12, unit="nm", source="calibrated", source_ref="software fixture",
+        uncertainty=0.001, valid_wavelength_nm=(400.0, 420.0),
+        is_assumption=False, reviewed=True,
+    )
+    override = TrackedParameter.model_validate({
+        "value": 0.3,
+        "unit": "nm",
+        "source": "user_defined",
+        "previous_evidence": calibrated.model_dump(),
+    })
+    assert override.is_assumption and not override.reviewed
+    assert override.source_ref == ""
+    assert override.valid_wavelength_nm is None and override.uncertainty is None
+    restored = TrackedParameter.model_validate_json(override.model_dump_json())
+    assert restored == override
+    history = restored.previous_evidence
+    assert history is not None and history.reviewed and history.value == 0.12
+    with pytest.raises(ValidationError, match="mode='calibrated' requires"):
+        VirtualInstrumentConfig.model_validate({
+            "config_id": "test-evidence",
+            "label": "Software fixture",
+            "mode": "calibrated",
+            "kind": "array_spectrometer",
+            "band_min_nm": 400.0,
+            "band_max_nm": 420.0,
+            "n_channels": 128,
+            "ilsf_fwhm_nm": override,
+            "wavelength_offset_nm": TrackedParameter(
+                value=0.0, unit="nm", source="calibrated", reviewed=True, is_assumption=False,
+            ),
+        })

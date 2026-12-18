@@ -1,0 +1,64 @@
+import type { TrackedParameter, VirtualInstrumentConfig } from '../types/instrument.ts'
+
+export function withPreviousEvidence(
+  previous: TrackedParameter | null | undefined,
+  next: TrackedParameter,
+): TrackedParameter {
+  if (!previous) return next
+  const { previous_evidence: earlier, ...activeEvidence } = previous
+  const historical = earlier ?? (
+    previous.source !== 'unknown' && previous.source !== 'user_defined' ? activeEvidence : null
+  )
+  return historical ? { ...next, previous_evidence: historical } : next
+}
+
+export function withTrackedValue(
+  previous: TrackedParameter | null | undefined,
+  value: number,
+  unit: string,
+): TrackedParameter {
+  if (previous && previous.value === value && previous.unit === unit) return previous
+  return withPreviousEvidence(previous, {
+    value,
+    unit,
+    source: 'user_defined',
+    is_assumption: true,
+    reviewed: false,
+  })
+}
+
+export function editInstrument(
+  config: VirtualInstrumentConfig,
+  patch: Partial<VirtualInstrumentConfig>,
+): VirtualInstrumentConfig {
+  const changed = Object.keys(patch).some((field) => {
+    const key = field as keyof VirtualInstrumentConfig
+    return config[key] !== patch[key]
+  })
+  if (!changed) return config
+  return {
+    ...config,
+    ...patch,
+    mode: config.mode === 'calibrated' ? 'parametric' : config.mode,
+  }
+}
+
+const SOURCE_LABELS: Record<TrackedParameter['source'], string> = {
+  ideal: '理想模型',
+  preset: '预设默认',
+  user_defined: '用户输入',
+  manufacturer_spec: '制造商规格',
+  literature: '文献',
+  physics_estimated: '物理推导',
+  measured: '测量',
+  calibrated: '标定',
+  unknown: '未知',
+}
+
+export function instrumentParameterEvidence(parameter?: TrackedParameter | null): string {
+  if (!parameter) return SOURCE_LABELS.unknown
+  const current = SOURCE_LABELS[parameter.source]
+  const previous = parameter.previous_evidence
+  if (previous?.source === 'calibrated') return `${current} · 原标定已失效`
+  return previous ? `${current} · 历史来源 ${SOURCE_LABELS[previous.source]}` : current
+}

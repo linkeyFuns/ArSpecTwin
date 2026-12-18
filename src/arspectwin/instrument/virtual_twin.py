@@ -50,6 +50,7 @@ ParameterSource = Literal[
     "preset",
     "user_defined",
     "manufacturer_spec",
+    "literature",
     "physics_estimated",
     "measured",
     "calibrated",
@@ -93,7 +94,9 @@ _POSITIVE_FLOAT = Annotated[
 _NONNEG_FLOAT = Annotated[
     float, BeforeValidator(_reject_bool_numeric), Field(ge=0.0, allow_inf_nan=False)
 ]
-_ASSUMPTION_SOURCES = frozenset({"ideal", "preset", "user_defined", "physics_estimated"})
+_ASSUMPTION_SOURCES = frozenset({
+    "ideal", "preset", "user_defined", "physics_estimated", "literature",
+})
 
 _TRACKED_PARAMETER_UNITS = {
     "wavelength_offset_nm": "nm",
@@ -118,8 +121,8 @@ _TRACKED_PARAMETER_UNITS = {
 }
 
 
-class TrackedParameter(StrictModel):
-    """Scalar instrument parameter carrying units, provenance, uncertainty, and validity domain."""
+class ParameterEvidence(StrictModel):
+    """One scalar value and the provenance, uncertainty, and domain that apply to it."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -134,12 +137,14 @@ class TrackedParameter(StrictModel):
     reviewed: bool = False
 
     @model_validator(mode="after")
-    def _validate_parameter(self) -> TrackedParameter:
+    def _validate_parameter(self) -> ParameterEvidence:
         if self.source == "unknown":
             if self.value is not None:
                 raise ValueError("source='unknown' cannot carry a numeric value")
         elif self.value is None:
             raise ValueError(f"source={self.source!r} requires a finite numeric value")
+        if self.source == "literature" and not self.source_ref.strip():
+            raise ValueError("source='literature' requires a reference")
         if self.valid_wavelength_nm is not None:
             lo, hi = self.valid_wavelength_nm
             if lo <= 0.0 or hi <= lo:
@@ -154,6 +159,16 @@ class TrackedParameter(StrictModel):
                 "(cannot masquerade as measured/calibrated truth)"
             )
         return self
+
+
+class TrackedParameter(ParameterEvidence):
+    """Active scalar with an optional, explicitly inactive previous evidence record."""
+
+    previous_evidence: ParameterEvidence | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Historical evidence only. It does not validate or constrain the active value.",
+    )
 
 
 class SpectralCurveSpec(StrictModel):
@@ -180,6 +195,8 @@ class SpectralCurveSpec(StrictModel):
                 raise ValueError("curve wavelength_nm must be strictly increasing")
         if max(self.values) <= 0.0:
             raise ValueError("curve must contain at least one strictly positive value")
+        if self.source == "literature" and not self.source_ref.strip():
+            raise ValueError("curve source='literature' requires a reference")
         if self.source in _ASSUMPTION_SOURCES and not self.is_assumption:
             raise ValueError(
                 f"curve source={self.source!r} must retain is_assumption=True "
