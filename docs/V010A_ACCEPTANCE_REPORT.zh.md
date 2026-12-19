@@ -10,7 +10,7 @@
 
 | 交付 | 状态 | 证据 |
 |---|---|---|
-| P1 波长相关仪器线宽坐标问题修复 | 已完成（待独立只读复审） | 新增 `ilsf_fwhm_domain_nm` 物理波长定义域；后端适配与前端编辑冻结原物理坐标；`tests/test_v010a_ilsf_domain.py`（14 项）与前端行为测试（18 项）通过 |
+| P1 波长相关仪器线宽坐标问题修复 | 已完成（待独立只读复审） | 新增 `ilsf_fwhm_domain_nm` 物理波长定义域；后端适配与前端编辑冻结原物理坐标；`tests/test_v010a_ilsf_domain.py`（15 项）与前端行为测试（18 项）通过 |
 | P1 新增科学回归测试 | 已完成 | 固定/变化线宽、缩小/扩大窗口、同介质与介质切换拒绝、标定/用户假设参数、保存/恢复/观测/扫描、历史重放与数值一致性对照 |
 | P1 Ar II 数据可用性审查 | 已完成 | [V0.10-A Ar II 数据可用性审查](V010A_ARII_DATA_AUDIT.zh.md)，含四态矩阵、缺口与解锁条件 |
 | P1 V0.10 物理模型扩展方案 | 已完成 | [V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md)，层次 A–D 与审批事项 |
@@ -46,8 +46,7 @@
      再改窗口；来源、审核状态、不确定度、`valid_wavelength_nm`、`previous_evidence` 全部保留。
    - 后端 `AdaptInstrumentWindowRequest.resolve()`：仅在窗口实际改变时冻结定义域；窗口未变时返回等价配置
      （`config_sha256` 不变）；介质不一致继续拒绝（422）。
-   - 前端 `frontend/src/utils/instrumentEvidence.ts`：`hasWavelengthDependentIlsf`、`physicalIlsfDomain`、
-     `freezeIlsfDomain`；`editInstrument` 在编辑 `band_min_nm` / `band_max_nm` / `wavelength_offset_nm` /
+   - 前端 `frontend/src/utils/instrumentEvidence.ts`：`hasWavelengthDependentIlsf`、`physicalIlsfDomain`；`editInstrument` 在编辑 `band_min_nm` / `band_max_nm` / `wavelength_offset_nm` /
      `ilsf_fwhm_nm` / `ilsf_fwhm_end_nm` 时按同一规则冻结或锚定定义域，并保留原有「编辑解除 calibrated 模式」。
    - 新建变化线宽（如首次写入 `ilsf_fwhm_end_nm`）时，定义域锚定到当前窗口的物理坐标。
 3. **数值算法**：`src/arspectwin/simulate/virtual_observation.py::_clamped_ilsf_curve_nm`
@@ -84,7 +83,7 @@
 | `backend/virtual_lab.py` | `AdaptInstrumentWindowRequest.resolve` 先冻结定义域再改窗口 | 窗口适配入口不重绑有来源线宽 |
 | `frontend/src/utils/instrumentEvidence.ts` | 新增定义域辅助函数；`editInstrument` 冻结/锚定定义域 | 覆盖窗口编辑、扫描仪器窗口同步、保存恢复等前端入口 |
 | `frontend/src/api/generated/api.generated.ts` | 由 `scripts.generate_openapi_types` 重新生成 | 新字段进入 OpenAPI 生成类型（`--check` 通过） |
-| `tests/test_v010a_ilsf_domain.py` | 新增 14 项回归测试（全部合成夹具） | 复现问题并锁定修复语义 |
+| `tests/test_v010a_ilsf_domain.py` | 新增 15 项回归测试（全部合成夹具） | 复现问题并锁定修复语义（含参数角色与扫描拒绝） |
 | `frontend/tests/instrumentEvidence.test.ts` | 新增前端行为测试 | 前端同规则 |
 
 ### 2.5 新增测试覆盖对照（任务要求的测试矩阵）
@@ -159,9 +158,9 @@
 | mypy | `.venv/Scripts/python.exe -m mypy src backend` | Success: no issues found in 484 source files |
 | 依赖边界 | `.venv/Scripts/python.exe -m scripts.audit_package_imports --check` | V0.3 dependency boundaries passed；L0-L6 architecture boundaries passed（484 模块/127 包边） |
 | OpenAPI 类型同步 | `.venv/Scripts/python.exe -m scripts.generate_openapi_types --check` | match |
-| 新增回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py -q` | 14 passed, 1 warning |
-| 既有相关回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py tests/test_v08_virtual_instrument_twin.py tests/test_v093_instrument_evidence.py tests/test_v092_p0_contract_closure.py tests/test_v092_p1_governance_and_guards.py tests/test_backend_virtual_lab.py tests/test_backend_diagnostics.py tests/test_engineering_configuration.py -q` | 68 passed, 5 skipped, 1 warning（跳过均为 `data/raw/` 或 `reports/` 缺失的既有 marker 用例） |
-| 覆盖率回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py tests/test_v08_r*.py tests/test_v09*.py tests/test_v091_*.py tests/test_v092_*.py tests/test_v093_*.py tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_eedf_network.py tests/test_v07_transient_cr_and_sr430.py --cov=arspectwin --cov=backend --cov-report=json:v010a-coverage.json -q` | 201 passed, 51 skipped, 1 warning（跳过均为 `data/raw/` 或 `reports/` 缺失的既有 marker 用例） |
+| 新增回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py -q` | 15 passed, 1 warning |
+| 既有相关回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py tests/test_v08_virtual_instrument_twin.py tests/test_v093_instrument_evidence.py tests/test_v092_p0_contract_closure.py tests/test_v092_p1_governance_and_guards.py tests/test_backend_virtual_lab.py tests/test_backend_diagnostics.py tests/test_engineering_configuration.py -q` | 69 passed, 5 skipped, 1 warning（跳过均为 `data/raw/` 或 `reports/` 缺失的既有 marker 用例） |
+| 覆盖率回归 | `.venv/Scripts/python.exe -m pytest tests/test_v010a_ilsf_domain.py tests/test_v08_r*.py tests/test_v09*.py tests/test_v091_*.py tests/test_v092_*.py tests/test_v093_*.py tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_eedf_network.py tests/test_v07_transient_cr_and_sr430.py --cov=arspectwin --cov=backend --cov-report=json:v010a-coverage.json -q` | 202 passed, 51 skipped, 1 warning（跳过均为 `data/raw/` 或 `reports/` 缺失的既有 marker 用例） |
 | 19 项架构守卫 | `.venv/Scripts/python.exe -m scripts.check_architecture_compliance --coverage-json v010a-coverage.json` | `V0.9.3 architecture checks: 19; failed: 0`（measured 模式，`coverage_source=v010a-coverage.json`；实测后已还原受版本控制的报告文件，未提交本地覆盖率产物） |
 | 前端 lint | `npm run lint`（frontend，npm ci 后） | 0 warnings, 0 errors（37 files） |
 | 前端构建 | `npm run build` | 通过（dist 生成） |
@@ -204,5 +203,23 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
 ## 10. 固定提交、分支与 PR 信息
 
 - 分支：`feat/v010a-science-boundary`（基线 `main @ 56befab`）。
-- 固定提交：`4df3516`（代码、测试与文档主体）；其后 `docs:` 补记提交仅记录 PR 信息与独立复审记录，不改代码。
-- PR：[PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)。独立只读复审记录见 PR 评论及本节后续补记。
+- 固定提交（代码与测试）：`9e2fae8`（第二轮复审补修后固定提交）；历史提交 `4df3516`（主体）、`1ebd43d`（文档补记）、`c3d0739`（第一轮复审补修）；其后 `docs:` 提交仅同步审查记录与测试计数，不改代码。
+- PR：[PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)。独立只读复审记录见 §11。
+
+## 11. 独立只读复审记录
+
+1. **第一轮（固定提交 `4df3516`，全新只读会话，QoderCN Desktop、宿主未暴露模型 ID）**：结论
+   **Critical 0 / Required 1 / Suggestion 4**。Required：`ilsf_fwhm_domain_nm` 参与 ILSF 求值但未登记
+   参数角色账本，被标为 `inactive`。Suggestion 涉及计划锚点 slug、扫描拒绝测试/422 措辞、Ar I 拓扑默认启用组标注、
+   前端辅助函数与归档重放断言。处置：`c3d0739` 将字段纳入 `_LINE_SHAPE_PARAMETERS` 与扫描 `difference_update`，
+   新增角色与扫描拒绝测试、冻结配置 `replay_matched` 断言；移除未使用导出并收紧 `editInstrument`；修正文档。
+2. **第二轮（固定提交 `c3d0739`，另一全新只读会话）**：结论 **Critical 0 / Required 2 / Suggestion 3**。
+   Required：(R1) 前端对已有显式定义域的配置在执行宽度失效后遗留后端拒绝的组合
+   （`ilsf_fwhm_nm` 为 `unknown` 仍保留定义域）；(R2) 验收报告/PR/todo 仍绑定旧提交与旧测试计数。
+   Suggestion：审计文档字段名（`enabled_by_default`）、角色与分支测试补强、固定线宽时保留定义域的策略。
+   处置：`9e2fae8` 在 `editInstrument` 中于起始宽度缺失或宽度编辑转为固定时清除定义域，补充变化→固定、
+   显式 patch、失效派生带宽等前端断言，补齐扫描/PMT/ideal 角色断言；本报告与 `tasks/todo.md` 同步到
+   `9e2fae8` 与最新计数（15 / 69 / 202）。
+3. **第三轮（固定提交 `9e2fae8`，另一全新只读会话）**：见下方补记与 PR #33 评论；本轮完成后记录最终
+   Critical/Required/Suggestion 结论。
+
