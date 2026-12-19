@@ -40,13 +40,6 @@ export function physicalIlsfDomain(config: VirtualInstrumentConfig): [number, nu
   return [config.band_min_nm + offset, config.band_max_nm + offset]
 }
 
-export function freezeIlsfDomain(config: VirtualInstrumentConfig): VirtualInstrumentConfig {
-  if (config.ilsf_fwhm_domain_nm != null || !hasWavelengthDependentIlsf(config)) return config
-  const domain = physicalIlsfDomain(config)
-  if (!(domain[1] > domain[0])) return config
-  return { ...config, ilsf_fwhm_domain_nm: domain }
-}
-
 export function editInstrument(
   config: VirtualInstrumentConfig,
   patch: Partial<VirtualInstrumentConfig>,
@@ -64,22 +57,18 @@ export function editInstrument(
     patch.ilsf_fwhm_nm !== undefined ||
     patch.ilsf_fwhm_end_nm !== undefined
   // Moving the observation window or offset must not rebind a varying-width ILSF
-  // to different wavelengths: record the pre-edit physical coordinates, or anchor a
-  // newly introduced varying-width ramp to the current window. Values and evidence
-  // are never rewritten.
+  // to different wavelengths: record the pre-edit physical coordinates while the
+  // result stays wavelength-dependent, or anchor a newly introduced varying-width
+  // ramp to the current window. Values and evidence are never rewritten.
   if (
     touchesWindowOrWidth &&
     patch.ilsf_fwhm_domain_nm === undefined &&
-    config.ilsf_fwhm_domain_nm == null &&
-    hasWavelengthDependentIlsf(config)
-  ) {
-    next = { ...next, ilsf_fwhm_domain_nm: physicalIlsfDomain(config) }
-  } else if (
-    touchesWindowOrWidth &&
     next.ilsf_fwhm_domain_nm == null &&
     hasWavelengthDependentIlsf(next)
   ) {
-    const domain = physicalIlsfDomain(next)
+    const domain = hasWavelengthDependentIlsf(config)
+      ? physicalIlsfDomain(config)
+      : physicalIlsfDomain(next)
     if (domain[1] > domain[0]) next = { ...next, ilsf_fwhm_domain_nm: domain }
   }
   return {

@@ -57,7 +57,7 @@
 4. **明确拒绝**：
    - 定义域须 `0 < min < max` 且依赖 `ilsf_fwhm_nm`；扫描单色仪 / PMT 配置拒绝定义域与变化线宽；
    - 窗口/波段超出 `ilsf_fwhm_*.valid_wavelength_nm` 或仪器 `valid_wavelength_nm` 时由既有
-     `_validate_observation_domains` 拒绝（测试覆盖 422 类拒绝语义）；
+     `_validate_observation_domains` 校验函数拒绝（`ValueError`，经 API 路径时映射为 422；测试为校验函数级断言）；
    - 空气/真空介质不一致的窗口适配继续拒绝。
 5. **旧归档**：不新增字段、不改写；历史归档重放匹配（见测试）。
 6. **既有算法审批边界**：未改变既有物理公式、常数、卷积/插值算法；旧配置仍走原路径；新定义域只是把
@@ -98,7 +98,7 @@
 | 已标定参数与用户假设参数 | 参数化 `source=["calibrated","user_defined"]`；`test_legacy_parameter_fixture_remains_user_assumption_safe`；前端 `varying-width ILSF keeps its physical coordinates...` |
 | 保存、恢复、观测、扫描及历史重放 | `test_observe_sweep_and_archive_replay_with_domain_preserving_config`（observe 200、sweep 200、配置恢复含/不含定义域、旧归档 replay matched）；`test_domain_validation_guards_and_legacy_sha_stability` |
 | 同一物理波长 ILSF 数值对照 | `np.testing.assert_allclose(..., rtol=1e-12)` 跨旧/新窗口；`test_legacy_band_anchored_curve_rebinds_widths_when_band_changes` 固化复现与修复对照 |
-| 显式拒绝不可用配置 | 定义域反向/缺失起始宽度 `ValidationError`；`test_observation_domain_rejects_band_outside_declared_width_validity`；介质不一致 `ValueError` |
+| 显式拒绝不可用配置 | 定义域反向/缺失起始宽度 `ValidationError`；扫描单色仪拒绝定义域 `ValidationError`；`test_domain_parameter_role_and_scanning_rejection`；`test_observation_domain_rejects_band_outside_declared_width_validity`；介质不一致 `ValueError` |
 
 ## 3. P2 有限工程维护记录
 

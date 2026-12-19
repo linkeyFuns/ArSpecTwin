@@ -68,11 +68,11 @@
 ### 2.4 Ar I CR 模型与速率构造机制
 
 - 拓扑：[ar_i_4s4p_cr_topology_v0.1.0.yaml](../configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml)，
-  15 个状态（1 基态储存库 + 4 个 4s + 10 个 4p），8 个过程组：`electron_ground_to_4s`、
-  `electron_ground_to_4p`（默认启用）、`electron_4s_to_4p`、`electron_4p_to_4s`、`electron_4s_to_ground`
-  （默认关闭，待已审查来源）、`effective_4s_to_ground`（闭合有效弛豫）、`radiative_4p_to_4s`、
-  `ionization_open_loss`（保留给未来源/离子闭合，闭合中性求解器启用即拒绝）。`review_status` 为
-  `provisional_topology_pending_rate_source_and_human_review`，拓扑本身不捆绑真实速率。
+  15 个状态（1 基态储存库 + 4 个 4s + 10 个 4p），8 个过程组（清单 `default_enabled: 4`）：
+  默认启用 `electron_ground_to_4s`、`electron_ground_to_4p`、`effective_4s_to_ground`（闭合有效弛豫）、
+  `radiative_4p_to_4s`；默认关闭 `electron_4s_to_4p`、`electron_4p_to_4s`、`electron_4s_to_ground`
+  （待已审查来源）与 `ionization_open_loss`（保留给未来源/离子闭合，闭合中性求解器启用即拒绝）。
+  `review_status` 为 `provisional_topology_pending_rate_source_and_human_review`，拓扑本身不捆绑真实速率。
 - 速率装配：NGFSRDW v0.2.0（4 组逐级截面 + 3 组 4s 混合截面，`review_status: unreviewed`、
   `human_review_granted: false`、`redistribution_allowed: false`）与 LXCat Puech（42 个过程：
   1 弹性、40 激发、1 电离；仅 Ar 中性；无 4s→4p 逐级激发）经 Maxwell 平均、详细平衡逆向速率与

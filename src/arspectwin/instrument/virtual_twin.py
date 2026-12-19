@@ -66,6 +66,7 @@ InstrumentCapabilityLevel = Literal[
 ]
 _LINE_SHAPE_PARAMETERS = frozenset({
     "wavelength_offset_nm", "ilsf_fwhm_nm", "ilsf_fwhm_end_nm", "ilsf_lorentz_fraction",
+    "ilsf_fwhm_domain_nm",
 })
 _ARRAY_COUNT_PARAMETERS = frozenset({
     "conversion_counts_m2_sr_per_joule", "dark_rate_counts_s", "read_noise_std_counts",
@@ -861,7 +862,9 @@ def _parameter_roles(
     if level != "ideal_physical_only":
         active.update(_LINE_SHAPE_PARAMETERS | {"n_channels"})
         if config.kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
-            active.difference_update({"ilsf_fwhm_end_nm", "ilsf_lorentz_fraction"})
+            active.difference_update({
+                "ilsf_fwhm_end_nm", "ilsf_lorentz_fraction", "ilsf_fwhm_domain_nm",
+            })
     if level == "relative_spectral_shape":
         scan_qe = config.kind == "scanning_monochromator" and config.quantum_efficiency is not None
         active.add("quantum_efficiency" if scan_qe or config.relative_response is None else

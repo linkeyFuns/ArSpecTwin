@@ -2,7 +2,7 @@
 
 ## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
 
-基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。
+基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010-a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。
 
 | 阶段 | 状态 | 证据或验收 |
 |---|---|---|

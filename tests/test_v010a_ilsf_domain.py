@@ -297,6 +297,44 @@ def test_observe_sweep_and_archive_replay_with_domain_preserving_config(
     assert frozen_payload["ilsf_fwhm_domain_nm"] == [335.0, 378.0]
     assert frozen_payload["ilsf_fwhm_end_nm"]["value"] == 0.32
     assert frozen_payload["ilsf_fwhm_nm"]["source"] == base["ilsf_fwhm_nm"]["source"]
+    frozen_replayed = client.post(f"{endpoint}/runs/{frozen_run.run_id}/replay")
+    assert frozen_replayed.status_code == 200, frozen_replayed.text
+    assert frozen_replayed.json()["replay_matched"]
+
+
+def test_domain_parameter_role_and_scanning_rejection() -> None:
+    with_domain = VirtualInstrumentConfig.model_validate({
+        **_raw_config(), "ilsf_fwhm_domain_nm": [744.0, 756.0],
+    })
+    roles = assess_instrument_capabilities(with_domain).parameter_roles
+    assert roles["ilsf_fwhm_domain_nm"] == "operator"
+    assert roles["ilsf_fwhm_end_nm"] == "operator"
+    legacy_roles = assess_instrument_capabilities(
+        VirtualInstrumentConfig.model_validate(_raw_config())
+    ).parameter_roles
+    assert legacy_roles["ilsf_fwhm_domain_nm"] == "operator"
+
+    scanning = {
+        "config_id": "synthetic-scan-fixture",
+        "label": "合成扫描配置（非真实标定）",
+        "mode": "parametric",
+        "kind": "scanning_monochromator",
+        "wavelength_medium": "vacuum",
+        "band_min_nm": 744.0,
+        "band_max_nm": 756.0,
+        "n_channels": 256,
+        "ilsf_fwhm_nm": _param(0.10, "user_defined"),
+        "ilsf_lorentz_fraction": {
+            "value": 0.0, "unit": "dimensionless", "source": "ideal", "is_assumption": True,
+        },
+        "ilsf_fwhm_domain_nm": [744.0, 756.0],
+        "wavelength_offset_nm": {
+            "value": 0.0, "unit": "nm", "source": "calibrated",
+            "is_assumption": False, "reviewed": True,
+        },
+    }
+    with pytest.raises(ValidationError, match="fixed rectangular passband"):
+        VirtualInstrumentConfig.model_validate(scanning)
 
 
 def test_legacy_parameter_fixture_remains_user_assumption_safe() -> None:
