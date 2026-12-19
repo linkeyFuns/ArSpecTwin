@@ -991,13 +991,14 @@ class AdaptInstrumentWindowRequest(StrictModel):
         clipped_min = max(self.instrument.band_min_nm, lower)
         clipped_max = min(self.instrument.band_max_nm, upper)
         start, stop = (clipped_min, clipped_max) if clipped_max > clipped_min else (lower, upper)
+        changed = (start, stop) != (self.instrument.band_min_nm, self.instrument.band_max_nm)
+        # A varying-width ILSF without explicit coordinates is anchored to the current
+        # band; pin it first so moving the observation window keeps the width curve fixed.
+        updated = self.instrument.with_observation_band(start, stop) if changed else self.instrument
         return VirtualInstrumentConfig.model_validate({
-            **self.instrument.model_dump(),
-            "band_min_nm": start,
-            "band_max_nm": stop,
-            "mode": "parametric" if self.instrument.mode == "calibrated"
-            and (start, stop) != (self.instrument.band_min_nm, self.instrument.band_max_nm)
-            else self.instrument.mode,
+            **updated.model_dump(),
+            "mode": "parametric" if updated.mode == "calibrated" and changed
+            else updated.mode,
         })
 
 

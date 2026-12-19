@@ -2,6 +2,10 @@
 
 更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-19 V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
+
+在独立分支 `feat/v010a-science-boundary`（基线 `main @ 56befab`）开展 V0.10-A：修复波长相关仪器线宽（ILSF）的坐标问题——新增可选 `ilsf_fwhm_domain_nm` 物理波长定义域，窗口、偏置与适配编辑先冻结原物理坐标，保持参数来源、审核状态与数值坐标不变，旧配置与旧归档按原算法与原 `config_sha256` 重放；完成 [V0.10-A Ar II 数据可用性审查](V010A_ARII_DATA_AUDIT.zh.md) 与 [V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md)。`ARII-POP` 维持 `IN_PROGRESS`，`V04-W2`/`ARII-EXP` 维持 `BLOCKED`；`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`，`m2_eedf` 仍 `unreviewed`。详见 [V0.10-A 验收报告](V010A_ACCEPTANCE_REPORT.zh.md)。
+
 ## 2026-12-19 V0.9.2 / V0.9.3 合入 main 与 V0.10 工程准入
 
 [PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30)（V0.9.2，`0246d5e`）与 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31)（V0.9.3，`b0eb845`）按顺序合并至 `main`（merge commit `ce4195a`、`ce43fb7`）。固定提交 `b0eb845` 独立复审 Critical 0 / Required 0 / Suggestion 0，PR 检查 frontend / quality (3.12) / quality (3.13) 通过，`workflow_dispatch` 全量矩阵 run 50453336089 绑定 `ce43fb7`（成功（`quality (3.12)`、`quality (3.13)`、`frontend`、`full` 四项均 success；`full` 任务 `3546 passed, 414 skipped, 16 warnings`））。两级基线整合、最终提交独立复审与 GitHub 完整检查构成 V0.10 主线物理扩展的工程前提；新物理模型、实验验证域与方案批准按各自证据及负责人决定登记。冻结 `contract_v2.py`（`7a450905fba892d1a7f920458a69256384c46160`）、`EXP-AR-v1.0.0` 与 `m2_eedf` 状态不变。

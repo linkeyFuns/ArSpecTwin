@@ -1,5 +1,18 @@
 # 当前任务
 
+## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
+
+基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010-a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| A 基线审计与计划登记 | 已完成 | 核对 PR #30/#31/#32 已合并与 run 50453336089 四项 success；本地 `data/raw/`、`reports/` 为空；重建 Python 3.13 `.venv`；`tasks/plan.md` 登记验收与回滚。 |
+| B 仪器 ILSF 坐标修复（P1） | 已完成（待独立复审） | 新增可选 `ilsf_fwhm_domain_nm` 物理波长定义域；后端窗口适配与前端 `editInstrument` 冻结原物理坐标，不改写来源与证据；`tests/test_v010a_ilsf_domain.py` 与前端行为测试；旧归档重放不改写。 |
+| C Ar II 数据可用性审查（P1） | 已完成 | [V0.10-A Ar II 数据可用性审查](docs/V010A_ARII_DATA_AUDIT.zh.md)；`ARII-POP` 维持 `IN_PROGRESS`，`V04-W2`/`ARII-EXP` 维持 `BLOCKED`。 |
+| D V0.10 模型扩展方案（P1） | 已完成 | [V0.10 科学模型扩展方案](docs/V010_MODEL_EXTENSION_PLAN.zh.md)；层次 A–D 设计、准中性边界、审批事项与 V0.10-B 准入。 |
+| E 工程维护（P2） | 已完成 | 扫描轴/预检/执行语义核对；同步 V0.9.3 最终测试数量与 CI 警告记录；文档一致性检查。 |
+| F 质量门禁与交付 | 进行中 | Ruff/mypy/依赖边界/定向回归/19 项守卫/前端/文档校验/Chromium E2E 与固定提交独立复审；详见 [V0.10-A 验收报告](docs/V010A_ACCEPTANCE_REPORT.zh.md)。 |
+
 ## V0.9.3 工作台正确性与复现
 
 | 阶段 | 状态 | 证据或验收 |

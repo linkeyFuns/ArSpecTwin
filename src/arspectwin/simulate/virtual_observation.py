@@ -194,13 +194,35 @@ def _clamped_ilsf_curve_nm(
     ilsf_lo = min(b_lo, src_lo) - 1e-6
     ilsf_hi = max(b_hi, src_hi) + 1e-6
 
-    pts: list[tuple[float, float]] = [(ilsf_lo, w0_nm)]
-    if b_lo > ilsf_lo + 1e-9:
-        pts.append((b_lo, w0_nm))
-    if b_hi > pts[-1][0] + 1e-9:
-        pts.append((b_hi, w1_nm))
-    if ilsf_hi > pts[-1][0] + 1e-9:
-        pts.append((ilsf_hi, w1_nm))
+    domain = config.ilsf_fwhm_domain_nm
+    if domain is None:
+        # Legacy band-anchored ramp, preserved byte-for-byte for historical configs.
+        pts: list[tuple[float, float]] = [(ilsf_lo, w0_nm)]
+        if b_lo > ilsf_lo + 1e-9:
+            pts.append((b_lo, w0_nm))
+        if b_hi > pts[-1][0] + 1e-9:
+            pts.append((b_hi, w1_nm))
+        if ilsf_hi > pts[-1][0] + 1e-9:
+            pts.append((ilsf_hi, w1_nm))
+    else:
+        d_lo, d_hi = domain
+
+        def _value_at(x_nm: float) -> float:
+            if x_nm <= d_lo:
+                return w0_nm
+            if x_nm >= d_hi:
+                return w1_nm
+            return w0_nm + (w1_nm - w0_nm) * (x_nm - d_lo) / (d_hi - d_lo)
+
+        pts = [(ilsf_lo, _value_at(ilsf_lo))]
+        for anchor_nm in (d_lo, d_hi):
+            if (
+                ilsf_lo + 1e-9 < anchor_nm < ilsf_hi - 1e-9
+                and anchor_nm > pts[-1][0] + 1e-9
+            ):
+                pts.append((anchor_nm, _value_at(anchor_nm)))
+        if ilsf_hi > pts[-1][0] + 1e-9:
+            pts.append((ilsf_hi, _value_at(ilsf_hi)))
     wls = tuple(p[0] for p in pts)
     fwhms = tuple(p[1] for p in pts)
     lors = (lor,) * len(pts)

@@ -29,6 +29,17 @@ export function withTrackedValue(
   })
 }
 
+export function hasWavelengthDependentIlsf(config: VirtualInstrumentConfig): boolean {
+  const start = config.ilsf_fwhm_nm?.value
+  const end = config.ilsf_fwhm_end_nm?.value
+  return start != null && end != null && end !== start
+}
+
+export function physicalIlsfDomain(config: VirtualInstrumentConfig): [number, number] {
+  const offset = config.wavelength_offset_nm?.value ?? 0
+  return [config.band_min_nm + offset, config.band_max_nm + offset]
+}
+
 export function editInstrument(
   config: VirtualInstrumentConfig,
   patch: Partial<VirtualInstrumentConfig>,
@@ -38,9 +49,39 @@ export function editInstrument(
     return config[key] !== patch[key]
   })
   if (!changed) return config
+  let next: VirtualInstrumentConfig = { ...config, ...patch }
+  const touchesWindowOrWidth =
+    patch.band_min_nm !== undefined ||
+    patch.band_max_nm !== undefined ||
+    patch.wavelength_offset_nm !== undefined ||
+    patch.ilsf_fwhm_nm !== undefined ||
+    patch.ilsf_fwhm_end_nm !== undefined
+  // A declared domain is only valid alongside a numeric start width and a varying
+  // width curve; width invalidation, explicit conflicting patches or a switch to a
+  // fixed width retire it.
+  if (
+    next.ilsf_fwhm_domain_nm != null &&
+    (next.ilsf_fwhm_nm?.value == null || !hasWavelengthDependentIlsf(next))
+  ) {
+    next = { ...next, ilsf_fwhm_domain_nm: null }
+  }
+  // Moving the observation window or offset must not rebind a varying-width ILSF
+  // to different wavelengths: record the pre-edit physical coordinates while the
+  // result stays wavelength-dependent, or anchor a newly introduced varying-width
+  // ramp to the current window. Values and evidence are never rewritten.
+  if (
+    touchesWindowOrWidth &&
+    patch.ilsf_fwhm_domain_nm === undefined &&
+    next.ilsf_fwhm_domain_nm == null &&
+    hasWavelengthDependentIlsf(next)
+  ) {
+    const domain = hasWavelengthDependentIlsf(config)
+      ? physicalIlsfDomain(config)
+      : physicalIlsfDomain(next)
+    if (domain[1] > domain[0]) next = { ...next, ilsf_fwhm_domain_nm: domain }
+  }
   return {
-    ...config,
-    ...patch,
+    ...next,
     mode: config.mode === 'calibrated' ? 'parametric' : config.mode,
   }
 }

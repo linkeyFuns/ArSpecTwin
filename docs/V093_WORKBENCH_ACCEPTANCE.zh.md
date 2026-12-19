@@ -55,3 +55,9 @@ Pop-Location
 草稿 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 首个候选 `04b4e5f` 的独立复审报告四项必修。补修验证源谱参考波长与保存的光栅带宽匹配，Ar II 换算结果与当前值匹配并可在输入口径之间转换，连续谱开关与实际计算分量一致，单线及分子分析草稿和结果同属一次请求。最终复审和完整 CI 在 PR 中按固定提交留证。
 
 对 `dccf274` 的追加复审发现两项必修。补修后，真实 Chromium 测试验证真空标定的响应峰保留原坐标，空气源谱时阻止观测，恢复真空源谱时与同介质的数值对照一致。API 回归覆盖真空连续谱的严格正电子数密度、空气零密度对照，以及 N₂ SPS 不受支持的展宽。相关用例见 [浏览器回归](../frontend/e2e/workbench.spec.ts) 和 [接口回归](../tests/test_v093_instrument_evidence.py)。
+
+## 最终 CI 与全量矩阵（2026-12-19 合并收口）
+
+- 固定提交 `b0eb845` 的 PR #31 GitHub 检查：frontend 57s、quality (3.12) 19m0s、quality (3.13) 23m18s 均通过；合并提交 `ce43fb7`（前置 PR #30 → `ce4195a`）。
+- `main @ ce43fb7` 的 `workflow_dispatch` 全量矩阵 run 50453336089：quality 3.12、quality 3.13、frontend、full 四项均 success；`full` 任务 `3546 passed, 414 skipped, 16 warnings`（803.18s）。
+- V0.9.3 最终验收测试数量以本条为准：交付前后的本地定向计数为后端定向 52 项、前端行为测试 17 项、Chromium 端到端 5 项；本地带覆盖率回归 175 项通过，19 项架构守卫在实测覆盖率模式下通过。此前正文表格中的 171/16/4 为交付前中间候选计数。

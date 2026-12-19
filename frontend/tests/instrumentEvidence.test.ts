@@ -5,6 +5,7 @@ import {
   activateInstrumentForSource,
   editInstrument,
   instrumentParameterEvidence,
+  invalidateDerivedBandpass,
   synchronizeNominalInstrument,
   withPreviousEvidence,
   withTrackedValue,
@@ -114,4 +115,82 @@ test('saved and calibrated wavelength coordinates survive a source medium change
   })
   assert.equal(previousCalibration.mode, 'parametric')
   assert.equal(synchronizeNominalInstrument(previousCalibration, air), previousCalibration)
+})
+
+test('varying-width ILSF keeps its physical coordinates when the observation window changes', () => {
+  const varying: VirtualInstrumentConfig = {
+    ...config,
+    ilsf_fwhm_end_nm: {
+      value: 0.31, unit: 'nm', source: 'calibrated', source_ref: 'software-fixture',
+      is_assumption: false, reviewed: true,
+    },
+  }
+  const shrunk = editInstrument(varying, { band_min_nm: 405 })
+  assert.equal(shrunk.mode, 'parametric')
+  assert.deepEqual(shrunk.ilsf_fwhm_domain_nm, [400, 420])
+  assert.equal(shrunk.ilsf_fwhm_nm, varying.ilsf_fwhm_nm)
+  assert.equal(shrunk.ilsf_fwhm_end_nm, varying.ilsf_fwhm_end_nm)
+
+  const expanded = editInstrument(varying, { band_max_nm: 440 })
+  assert.deepEqual(expanded.ilsf_fwhm_domain_nm, [400, 420])
+  const second = editInstrument(shrunk, { band_max_nm: 410 })
+  assert.deepEqual(second.ilsf_fwhm_domain_nm, [400, 420])
+
+  const offsetEdit = editInstrument(varying, {
+    wavelength_offset_nm: { value: 1.5, unit: 'nm', source: 'user_defined', is_assumption: true },
+  })
+  assert.deepEqual(offsetEdit.ilsf_fwhm_domain_nm, [400, 420])
+  assert.equal(offsetEdit.ilsf_fwhm_end_nm?.source, 'calibrated')
+
+  const userVarying = editInstrument(
+    {
+      ...varying,
+      mode: 'parametric',
+      ilsf_fwhm_nm: { value: 0.12, unit: 'nm', source: 'user_defined', is_assumption: true },
+    },
+    { band_min_nm: 405 },
+  )
+  assert.deepEqual(userVarying.ilsf_fwhm_domain_nm, [400, 420])
+  assert.equal(userVarying.ilsf_fwhm_nm?.source, 'user_defined')
+  assert.equal(userVarying.ilsf_fwhm_nm?.is_assumption, true)
+
+  const fixed: VirtualInstrumentConfig = { ...config, mode: 'parametric' }
+  assert.equal(editInstrument(fixed, { band_min_nm: 405 }).ilsf_fwhm_domain_nm, undefined)
+  const introduced = editInstrument(fixed, { ilsf_fwhm_end_nm: varying.ilsf_fwhm_end_nm })
+  assert.deepEqual(introduced.ilsf_fwhm_domain_nm, [400, 420])
+
+  const explicit: VirtualInstrumentConfig = {
+    ...varying, ilsf_fwhm_domain_nm: [398, 424],
+  }
+  assert.deepEqual(editInstrument(explicit, { band_min_nm: 405 }).ilsf_fwhm_domain_nm, [398, 424])
+  assert.equal(
+    editInstrument(explicit, { ilsf_fwhm_end_nm: null }).ilsf_fwhm_domain_nm,
+    null,
+  )
+  assert.equal(
+    editInstrument(explicit, { band_min_nm: 405, ilsf_fwhm_domain_nm: null }).ilsf_fwhm_domain_nm,
+    null,
+  )
+  const conflictingPatch = editInstrument(explicit, {
+    ilsf_fwhm_nm: { unit: 'nm', source: 'unknown' },
+    ilsf_fwhm_domain_nm: [390, 430],
+  })
+  assert.equal(conflictingPatch.ilsf_fwhm_domain_nm, null)
+  assert.equal(
+    editInstrument(fixed, { ilsf_fwhm_domain_nm: [390, 430] }).ilsf_fwhm_domain_nm,
+    null,
+  )
+
+  const derivedWithDomain: VirtualInstrumentConfig = {
+    ...fixed,
+    wavelength_medium: 'vacuum',
+    ilsf_fwhm_domain_nm: [400, 420],
+    ilsf_fwhm_nm: {
+      value: 0.15, unit: 'nm', source: 'physics_estimated',
+      source_ref: 'workbench_source_window_grating', is_assumption: true,
+    },
+  }
+  const invalidated = invalidateDerivedBandpass(derivedWithDomain)
+  assert.equal(invalidated?.ilsf_fwhm_nm?.source, 'unknown')
+  assert.equal(invalidated?.ilsf_fwhm_domain_nm, null)
 })
