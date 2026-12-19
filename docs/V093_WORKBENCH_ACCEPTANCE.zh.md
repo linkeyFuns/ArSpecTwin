@@ -1,6 +1,6 @@
 # V0.9.3 工作台验收报告
 
-整改基线为 V0.9.2 `0246d5e`，见 [PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30)。工作分支为 `codex/v093-workbench-correctness`，软件版本为 `0.9.3`。各阶段状态见 [TASKS.md](../TASKS.md)，固定提交和远端检查见交付 PR。
+整改基线为 V0.9.2 `0246d5e`，见 [PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30)。工作分支为 `codex/v093-workbench-correctness`，软件版本为 `0.9.3`。各阶段状态见 [TASKS.md](../TASKS.md)，固定提交和远端检查见交付 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31)；该 PR 已以 merge commit `ce43fb7` 合入 `main`（前置 PR #30 → `ce4195a`）。
 
 ## 设计、实现与验收对应关系
 

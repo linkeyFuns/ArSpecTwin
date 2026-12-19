@@ -8,12 +8,14 @@
 | B 正确性修复 | 已验证 | 活动证据与历史标定分离，异步计算和仪器保存绑定输入，扫描轴与算子消费规则共用。 |
 | C 架构收敛 | 已验证 | 五工作区共享控制器，运行配置可恢复，统一清单显示扫描代码及数据摘要，删除两个无引用类型。 |
 | D 本地测试与验证 | 已验证 | 带覆盖率回归 171 项、前端行为测试 16 项、Chromium 端到端 4 项及覆盖实测架构守卫 19 项通过。 |
-| D 独立复审与远端检查 | 随 PR 更新 | 固定提交的独立复审、GitHub 矩阵及全量任务以 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 为准。 |
-| E 交付 | 已完成 | 版本、变更记录与 [验收报告](docs/V093_WORKBENCH_ACCEPTANCE.zh.md) 已更新。[草稿 PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 已创建。 |
+| D 独立复审与远端检查 | 已合入 | 固定提交 `b0eb845` 独立复审 Critical 0 / Required 0 / Suggestion 0；[PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 的 GitHub 检查 frontend / quality (3.12) / quality (3.13) 通过；`workflow_dispatch` 全量矩阵 run 50453336089 在 `ce43fb7` 上四项（quality 3.12/3.13、frontend、full）均 success（`full` 3546 passed, 414 skipped, 16 warnings）。 |
+| E 交付 | 已合并 | 版本、变更记录与 [验收报告](docs/V093_WORKBENCH_ACCEPTANCE.zh.md) 已更新。[PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 以 merge commit `ce43fb7` 合入 `main`（前置 [PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) → `ce4195a`）。 |
 
 验收见 [V0.9.3 开发计划](tasks/plan.md#v093-工作台正确性与复现)。V0.9.3 交付基线为 [V0.9.2 PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) 的 `0246d5e`。
 
 追加审查的两项必修已通过本地回归。真空仪器响应与标定保留原介质，扫描轴按现有宽波段求解约束与预检对齐。固定提交的独立复审和远端检查在 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 登记。范围见 [下一轮计划](tasks/plan.md#v093-追加审查后的下一轮计划)。
+
+**合并收口（2026-12-19）**：PR #30（V0.9.2）与 PR #31（V0.9.3）按顺序合并至 `main`（`ce4195a` → `ce43fb7`）；PR #30 上 3 处 Codex 复审发现（1×P1、2×P2）已在 V0.9.3 修复（`frontend/src/utils/instrumentEvidence.ts` 及共享状态 reducer）。`workflow_dispatch` 全量矩阵 run 50453336089 在 `ce43fb7` 上运行，结果 成功（`quality (3.12)`、`quality (3.13)`、`frontend`、`full` 四项均 success；`full` 任务 `3546 passed, 414 skipped, 16 warnings`）。V0.10 工程前提（两级基线整合、最终提交独立复审、GitHub 完整检查）与负责人决策项见 [本轮记录](tasks/todo.md)。
 
 ## V0.9.2 科学契约闭合与科研工作台验收整改
 
