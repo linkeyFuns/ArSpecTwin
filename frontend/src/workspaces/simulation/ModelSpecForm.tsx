@@ -107,6 +107,11 @@ export function ModelSpecForm({
   const freeFree = rad.include_free_free ?? RadiationStructureSpecDefaults.include_free_free
   const freeBound = rad.include_free_bound ?? RadiationStructureSpecDefaults.include_free_bound
   const continuumActive = rad.include_continuum && (freeFree || freeBound)
+  const electronRadiationInputs = continuumActive || (
+    rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false
+  )
+  const closureEnforced = pop.kind === 'boltzmann_neutral_gas' &&
+    pop.charge_balance_mode === 'require_quasineutral_argon_only'
 
   const execRange = capability?.executable_coverage_nm
   const validRange: [number, number] | null = capability?.validated_coverage_nm ?? null
@@ -172,7 +177,7 @@ export function ModelSpecForm({
       broadening_mode,
       gas_temperature_K: broadening_mode === 'manual' ? null : rad.gas_temperature_K ?? null,
       gaussian_sigma_m: broadening_mode === 'manual' ? rad.gaussian_sigma_m ?? null : null,
-      electron_density_m3: keepElectron ? rad.electron_density_m3 ?? null : null,
+      electron_density_m3: keepElectron || closureEnforced ? rad.electron_density_m3 ?? null : null,
       electron_temperature_eV: keepElectron ? rad.electron_temperature_eV ?? null : null,
       ...(physical ? { lorentz_hwhm_m: RadiationStructureSpecDefaults.lorentz_hwhm_m } : {
         include_natural_broadening: RadiationStructureSpecDefaults.include_natural_broadening,
@@ -189,7 +194,7 @@ export function ModelSpecForm({
     const nextRad: ScientificModelSpec['radiation_structure'] = {
       ...rad,
       include_continuum: checked,
-      electron_density_m3: needsElectron ? rad.electron_density_m3 ?? null : null,
+      electron_density_m3: needsElectron || closureEnforced ? rad.electron_density_m3 ?? null : null,
       electron_temperature_eV: needsElectron ? rad.electron_temperature_eV ?? null : null,
       ...(checked
         ? {}
@@ -521,6 +526,42 @@ export function ModelSpecForm({
               )}
             </div>
             {abundanceNote && <p className="text-[11px] text-slate-600">{abundanceNote}</p>}
+            <div className="grid items-start gap-3 sm:grid-cols-2">
+              {hasArII && (
+                <Field label="电荷约束模式" hint="准中性要求输入电子密度与显式 Ar⁺ 密度一致。用兼容性预检查看残差。">
+                  <SelectInput
+                    value={pop.charge_balance_mode ?? 'independent'}
+                    options={[
+                      { value: 'independent', label: '独立模式' },
+                      { value: 'require_quasineutral_argon_only', label: '强制准中性（仅氩）' },
+                    ]}
+                    onChange={(charge_balance_mode) => onChangeSpec({
+                      ...spec,
+                      population_model: { ...pop, charge_balance_mode },
+                      radiation_structure: {
+                        ...rad,
+                        electron_density_m3: charge_balance_mode === 'independent' && !electronRadiationInputs
+                          ? null : rad.electron_density_m3,
+                      },
+                    })}
+                  />
+                </Field>
+              )}
+              <div className="space-y-1">
+                <Field label="声明总氩密度 (m⁻³)" hint="可选。声明后，中性氩与 Ar⁺ 的密度和须通过粒子数预检。">
+                  <NumberInput
+                    value={pop.total_argon_density_m3 ?? null}
+                    {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.total_argon_density_m3)}
+                    onChange={(total_argon_density_m3) => updatePop({ total_argon_density_m3 })}
+                  />
+                </Field>
+                {pop.total_argon_density_m3 != null && (
+                  <button type="button" className="workbench-secondary text-xs" onClick={() => updatePop({ total_argon_density_m3: null })}>
+                    清除总氩密度声明
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -821,9 +862,8 @@ export function ModelSpecForm({
                   />
                 </Field>
               )}
-              {((rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false) || continuumActive) && (
-                <>
-                  <Field label="电子密度 n_e (m⁻³)">
+              {(electronRadiationInputs || closureEnforced) && (
+                  <Field label="电子密度 n_e (m⁻³)" hint={closureEnforced ? '准中性约束变量，须与显式 Ar⁺ 密度一致。' : undefined}>
                     <NumberInput
                       value={rad.electron_density_m3 ?? null}
                       min={RadiationStructureSpecBounds.electron_density_m3.minimum}
@@ -831,6 +871,8 @@ export function ModelSpecForm({
                       onChange={(electron_density_m3) => updateRad({ electron_density_m3 })}
                     />
                   </Field>
+              )}
+              {electronRadiationInputs && (
                   <Field label="电子温度 T_e (eV)">
                     <NumberInput
                       value={rad.electron_temperature_eV ?? null}
@@ -840,7 +882,6 @@ export function ModelSpecForm({
                       onChange={(electron_temperature_eV) => updateRad({ electron_temperature_eV })}
                     />
                   </Field>
-                </>
               )}
               <Field label="辐射传输 / 自吸收">
                 <SelectInput<'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'>
@@ -911,7 +952,7 @@ export function ModelSpecForm({
                       const keepElectron = include_stark_broadening || continuumActive
                       updateRad({
                         include_stark_broadening,
-                        electron_density_m3: keepElectron ? rad.electron_density_m3 : null,
+                        electron_density_m3: keepElectron || closureEnforced ? rad.electron_density_m3 : null,
                         electron_temperature_eV: keepElectron ? rad.electron_temperature_eV : null,
                       })
                     }}

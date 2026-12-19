@@ -221,6 +221,9 @@ class BroadbandRadiance:
     finite_window_line_radiance_W_m2_sr: float | None = None
 
 
+ContinuumIonDensityBasis = Literal["explicit_argon_ion", "electron_density_proxy"]
+
+
 @dataclass(frozen=True)
 class BroadbandAssumptions:
     effective_neutral_upper_column_m2: float
@@ -236,6 +239,7 @@ class BroadbandAssumptions:
     input_electron_density_m3: float | None = None
     line_ion_density_m3: float | None = None
     continuum_ion_density_m3: float | None = None
+    continuum_ion_density_basis: ContinuumIonDensityBasis | None = None
 
 
 @dataclass(frozen=True)
@@ -803,12 +807,14 @@ def _calculate_broadband_source(
     cont_fb_rad = 0.0
     cont_total_rad = 0.0
     ion_density_for_cont: float | None = None
+    continuum_ion_density_basis: ContinuumIonDensityBasis | None = None
     if request.include_continuum and request.electron_density_m3 > 0.0:
-        ion_density_for_cont = (
-            ar_ii_ion_density_m3
-            if request.include_ar_ii and request.population_mode == "boltzmann_neutral_gas"
-            else request.electron_density_m3
-        )
+        if request.include_ar_ii and request.population_mode == "boltzmann_neutral_gas":
+            ion_density_for_cont = ar_ii_ion_density_m3
+            continuum_ion_density_basis = "explicit_argon_ion"
+        else:
+            ion_density_for_cont = request.electron_density_m3
+            continuum_ion_density_basis = "electron_density_proxy"
         cont_spec = electron_ion_continuum_spectrum(
             source_grid_m,
             wavelength_medium=medium,
@@ -980,6 +986,7 @@ def _calculate_broadband_source(
                 else None
             ),
             continuum_ion_density_m3=ion_density_for_cont,
+            continuum_ion_density_basis=continuum_ion_density_basis,
         ),
         populations=tuple(populations),
     )

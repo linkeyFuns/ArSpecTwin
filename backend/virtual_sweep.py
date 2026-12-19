@@ -120,6 +120,21 @@ def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _Sweep
     return bindings
 
 
+def _composition_axis_restriction(
+    spec: ScientificModelSpec, parameter: ExtendedSweepAxis,
+) -> str | None:
+    pop = spec.population_model
+    if not isinstance(pop, BoltzmannNeutralGasPopulationSpec):
+        return None
+    if parameter == "ar_ii_to_ar_i_density_ratio" and pop.total_argon_density_m3 is not None:
+        return "声明总氩密度时，Ar II 丰度受粒子数账本约束，不能独立扫描"
+    if pop.charge_balance_mode == "require_quasineutral_argon_only" and parameter in (
+        "ar_ii_to_ar_i_density_ratio", "electron_density_m3",
+    ):
+        return "强制准中性时，Ar II 丰度与电子密度必须一致，不能独立扫描"
+    return None
+
+
 def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis, ...]:
     """Expose the same axis bindings and numeric field bounds used by the sweep executor."""
     compatibility = evaluate_scientific_compatibility(spec)
@@ -135,6 +150,8 @@ def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis,
     quantities = {entry.field_name: entry for entry in PHYSICAL_QUANTITY_DICTIONARY}
     axes: list[WorkbenchSweepAxis] = []
     for parameter, (section, field) in bindings.items():
+        if _composition_axis_restriction(spec, parameter) is not None:
+            continue
         group = spec.population_model if section == "population_model" else spec.radiation_structure
         limits = numeric_schema_bounds(type(group).model_json_schema()["properties"][field])
         if (section, field) == ("radiation_structure", "electron_density_m3") and (
@@ -332,6 +349,10 @@ def _archive_dir(service: VirtualLabService, run_id: str) -> Path:
 def run_workbench_sweep(
     service: VirtualLabService, request: WorkbenchSweepRequest,
 ) -> WorkbenchSweepResponse:
+    if request.scientific_spec is not None:
+        reason = _composition_axis_restriction(request.scientific_spec, request.parameter)
+        if reason is not None:
+            raise SimulatorInvalidRequestError(reason)
     run_id = uuid.uuid4().hex[:12] if request.save_artifacts else None
     dataset = _build_sweep(service, request, run_id)
     manifest = dataset.manifest

@@ -57,6 +57,7 @@ from arspectwin.simulate.authoritative_entries import (
 from arspectwin.simulate.broadband_forward import (
     BroadbandForwardParameters,
     BroadbandSourceResult,
+    ContinuumIonDensityBasis,
     PopulationMode,
     VacuumPlasmaSourceInput,
     _BroadbandDomain,
@@ -242,6 +243,12 @@ class ArgonChargeInventorySummary(StrictModel):
     quasineutral_enforced: bool
     argon_density_m3: float
     ion_density_m3: float
+    continuum_ion_density_m3: float | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    continuum_ion_density_basis: ContinuumIonDensityBasis | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     total_argon_density_m3: float
     declared_total_argon_density_m3: float | None = None
     required_electron_density_m3: float
@@ -2063,6 +2070,11 @@ class VirtualLabService:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
         spec_sha = _sha256_spectrum(emer)
+        if composition_inventory is not None:
+            composition_inventory = composition_inventory.model_copy(update={
+                "continuum_ion_density_m3": src_res.assumptions.continuum_ion_density_m3,
+                "continuum_ion_density_basis": src_res.assumptions.continuum_ion_density_basis,
+            })
         counts = {"Ar I": src_res.lines.neutral_count}
         if include_ar_ii:
             counts["Ar II"] = (
