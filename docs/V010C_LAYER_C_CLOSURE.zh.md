@@ -29,7 +29,7 @@
 ## 3. 证据身份与科学边界
 
 - 结果身份维持 `simulation_assumption_only=True`、`experimental_validation=False`。
-- 证据仅覆盖 E0（设计）、E1（实现）与 E3（合成夹具闭环：V0.10-B 单元/API 测试与本轮只读 UI 夹具）；无 E2 解析或数值对照，无 E4–E6 设备标定、独立实验或跨条件复现。本轮不提升科学验证等级。
+- 证据仅覆盖 E0（设计）、E1（实现）与 E3（合成夹具闭环：V0.10-B 单元/API 测试与本轮只读 UI 夹具）；无 E2 解析、独立数值基准或定向科学验证对照，无 E4–E6 设备标定、独立实验或跨条件复现。本轮不提升科学验证等级。
 - 不改变 `contract_v2.py`（blob `7a450905fba892d1a7f920458a69256384c46160`）、既有已验证物理公式、默认假设、数值算法、常数与容差。
 
 ## 4. 前端只读展示
@@ -100,4 +100,5 @@ E2E 新增用例中的 `composition_inventory` 为**合成 UI 夹具**：仅注�
 ## 10. 独立复审记录
 
 1. **第 1 轮（固定提交 `b5c9cd6`，全新只读会话，QoderCN Desktop、宿主未暴露实际模型 ID 与推理档）**：结论 **Critical 0 / Required 0 / Suggestion 3（非阻塞）**。独立核实：范围为纯新增前端只读展示/测试与文档（`git diff --name-status 5280427..b5c9cd6` 16 个文件，0 删除，无后端/Schema/物理/字段域改动）；`compositionInventory.ts` 仅标签与 `formatSci` 格式化，无物理换算；17 个后端摘要字段无遗漏错位、`null`/缺省不渲染；E2E 合成夹具标注明确；`verify_textbook.py`、Ruff、mypy 485、OpenAPI 一致、`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped、前端 22 tests / lint 0/0 / build / E2E 6 通过；行尾（`tasks/todo.md` 27 行 CRLF、`project_status` CRLF、其余 LF）与零宽字符合规；`contract_v2.py` 指纹未变。
-   残余建议（非阻塞）及处置：S1 S7 复核项 3 因自动测试未断言 observe 归档，改为注明需在数据机人工检查归档文件；S2 文档证据等级措辞改为“无 E2 解析或数值对照”；S3 E2E 用例标题改为明确标注注入合成夹具。三项均在后续文档/测试标题提交中处置；是否需要第二轮复审见最终收口记录。
+   残余建议（非阻塞）及处置：S1 S7 复核项 3 因自动测试未断言 observe 归档，改为注明需在数据机人工检查归档文件；S2 文档证据等级措辞改为“无 E2 解析或数值对照”；S3 E2E 用例标题改为明确标注注入合成夹具。三项均已处置。
+2. **第 2 轮（固定提交 `e5ced4c`，另一全新只读会话，QoderCN Desktop、宿主未暴露实际模型 ID 与推理档）**：结论 **Critical 0 / Required 0 / Suggestion 1（非阻塞）**。独立核实首轮三项 Suggestion 全部关闭；`b5c9cd6..e5ced4c` 仅 4 个文档/测试标题/任务记录文件（无 `src/`、`backend/`、Schema、物理/字段域改动，0 删除）；行尾（`tasks/todo.md` 27 行 CRLF、其余 LF）与零宽字符合规；只读复跑 `verify_textbook.py`、前端 22 tests / lint 0/0 / build / E2E 6、`contract_v2.py` 指纹未变。残余建议（非阻塞）：E2 措辞可进一步对齐 `docs/standards/README.md`（“解析、独立数值基准或定向科学验证”），已在本收口提交统一。两轮复审后无未闭环 Critical/Required；合并闸门在最终提交 CI 全绿前提下满足，是否合并待负责人授权。

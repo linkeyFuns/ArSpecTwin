@@ -3489,3 +3489,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无；不提升证据等级，层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。raw/report 标记用例（含 S7 复核项）与五组正演回放因本机 `data/raw/`、`reports/` 为空未运行；E2E 新增用例为合成 UI 夹具；PR #35 CI 待最终提交；S6 极端上界仅记录限制。
 6. **接续计划**。最终提交（文档/测试标题处置）CI 全绿后由负责人决定合并顺序（PR #33 → #34 base 改 `main` → #35 base 改 `main`），不得未授权合并或打标签。下一轮接手建议同前：V0.10-C 收口或负责人选定的 B/C/D 范围；首选 Codex Desktop/`gpt-6.3-astra` 高推理档，备选依据账号可用性；负责人确认下一范围后实施并通过定向/全量回归与固定提交独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-C 第二轮独立只读复审确认
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第二轮全新只读复审（固定提交 `e5ced4c`）结论 Critical 0 / Required 0 / Suggestion 1（非阻塞：E2 措辞可进一步对齐 `docs/standards/README.md`）。处置：`docs/V010C_LAYER_C_CLOSURE.zh.md` §3 统一为“无 E2 解析、独立数值基准或定向科学验证对照”、§10 记录第二轮结论；同步 `TASKS.md` 与本记录；无代码/后端/测试逻辑改动。
+2. **能力**。确认首轮三项 Suggestion 全部关闭；`b5c9cd6..e5ced4c` 仅 4 个文档/测试标题/任务记录文件，无 `src/`、`backend/`、Schema、物理或字段域改动；行尾与零宽字符合规；`contract_v2.py` 指纹未变。
+3. **命令与结果**。复审独立复跑：`verify_textbook.py` 通过；前端 `npm test` 22 passed、lint 0/0、build 通过、E2E 6 passed；`contract_v2.py` blob 仍 `7a450905…`。复审未复跑 Ruff、mypy、OpenAPI、`arspectwin.verify`、覆盖率回归（216/52）与 19 项守卫（首提交 `b5c9cd6` 已本地实测通过；后续仅文档/测试标题变化）。
+4. **科学影响**。无；不提升证据等级；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。raw/report 标记用例（含 S7 复核项）与五组历史正演回放因本机 `data/raw/`、`reports/` 为空未运行；E2E 新增用例为合成 UI 夹具；PR #35 最终提交 CI 待合绿；S6 极端上界仅记录限制。
+6. **接续计划**。最终提交 CI 全绿后由负责人决定合并顺序（PR #33 → #34 base 改 `main` → #35 base 改 `main`），不得未授权合并或打标签。下一轮接手建议：任务与起始提交｜V0.10-C 收口或负责人选定的 B/C/D 范围，起点本分支固定提交或 PR 合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或可写实施、`high`；选择理由｜后续涉及数据许可与速率审查，需与实现/审查会话分离；交付与验收｜负责人确认下一范围后实施并通过定向/全量回归与固定提交独立复审。回滚按本分支提交独立撤销。
