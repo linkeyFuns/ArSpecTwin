@@ -1,5 +1,17 @@
 # 当前任务
 
+## V0.10-B 受控总氩/电荷账本约束与独立布居显式化
+
+基线 `feat/v010a-science-boundary @ a1e8332`（PR #33 未合并），任务分支 `feat/v010b-composition-closure`。验收见 [V0.10-B 开发计划](tasks/plan.md#v010-b-受控总氩电荷账本约束与独立布居显式化2026-12-19) 与 [V0.10-B 说明](docs/V010B_COMPOSITION_CLOSURE.zh.md)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| A 范围界定与审计 | 已完成 | 复用 `BoltzmannNeutralGasPopulationSpec`、参数消费矩阵、预检与 `_CachedPhysicsEntry` 响应链；`tasks/plan.md` 登记验收与回滚。 |
+| B 受控账本（层次 C） | 已完成（两轮独立复审通过） | `simulate/composition_closure.py` 代数账本；新增 `charge_balance_mode`（默认 `independent`，缺省不序列化）与可选 `total_argon_density_m3`；结构性校验与残差拒绝；`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped。 |
+| C 集成与响应 | 已完成 | 预检汇总账本违规；消费矩阵登记两项并细化电子密度规则；`composition_inventory` 透出 synthesize/observe；能力说明同步；OpenAPI 类型重生成。 |
+| D 层次 B/A | 已完成 | 独立布居身份显式记录；缺省序列化兼容旧配置/归档；无新物理公式/速率。 |
+| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2），PR #34 CI 全绿（run 50473233776：frontend、quality 3.12/3.13 pass），待负责人合并授权 | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置。 |
+
 ## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
 
 基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010-a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。

@@ -30,6 +30,8 @@ def _reject_bool_num(value: Any) -> Any:
 
 NoBoolFloat = Annotated[float, BeforeValidator(_reject_bool_num)]
 
+ChargeBalanceMode = Literal["independent", "require_quasineutral_argon_only"]
+
 SpeciesId = Literal["Ar I", "Ar II", "N2"]
 CouplingRegime = Literal["single_species", "independent_superposition"]
 TemporalRegime = Literal["steady_state", "transient"]
@@ -140,6 +142,16 @@ PHYSICAL_QUANTITY_DICTIONARY: tuple[PhysicalQuantityEntry, ...] = (
         definition="Neutral ground-referenced Ar I volume number density along a uniform path.",
         domain="(0, 1e26] m^-3",
         mutually_exclusive_with=("total_upper_column_density_m2",),
+    ),
+    PhysicalQuantityEntry(
+        field_name="total_argon_density_m3",
+        symbol="n_total,Ar",
+        unit="m^-3",
+        definition=(
+            "Optional declared total argon (Ar I + Ar II) volume density for the V0.10-B "
+            "algebraic ledger check n_Ar + n_Ar+ = n_total; not an ionization balance."
+        ),
+        domain="(0, 1e28] m^-3",
     ),
     PhysicalQuantityEntry(
         field_name="electron_density_m3",
@@ -327,6 +339,14 @@ class BoltzmannNeutralGasPopulationSpec(StrictModel):
     ar_ii_to_ar_i_density_ratio: NoBoolFloat | None = Field(default=None, ge=0.0, le=10.0)
     single_ionization_fraction: NoBoolFloat | None = Field(default=None, ge=0.0, lt=1.0)
     ar_ii_excitation_temperature_eV: NoBoolFloat | None = Field(default=None, gt=0.2, le=15.0)
+    charge_balance_mode: ChargeBalanceMode = Field(
+        default="independent",
+        exclude_if=lambda value: value == "independent",
+    )
+    total_argon_density_m3: NoBoolFloat | None = Field(
+        default=None, gt=0.0, le=1.0e28,
+        exclude_if=lambda value: value is None,
+    )
 
     @model_validator(mode="after")
     def _validate_ar_ii_abundance(self) -> Self:
@@ -631,6 +651,17 @@ class ScientificModelSpec(StrictModel):
                 )
             if not has_ar_ii and has_ratio:
                 raise ValueError("pure Ar I composition forbids Ar II abundance parameters")
+            if pop.charge_balance_mode == "require_quasineutral_argon_only":
+                if species != {"Ar I", "Ar II"}:
+                    raise ValueError(
+                        "charge_balance_mode='require_quasineutral_argon_only' requires "
+                        "species=('Ar I', 'Ar II')"
+                    )
+                if self.radiation_structure.electron_density_m3 is None:
+                    raise ValueError(
+                        "charge_balance_mode='require_quasineutral_argon_only' requires "
+                        "explicit radiation_structure.electron_density_m3"
+                    )
         elif isinstance(pop, MolecularRotationalBoltzmannSpec):
             if species != {"N2"}:
                 raise ValueError("molecular_rotational_boltzmann requires species=('N2',)")

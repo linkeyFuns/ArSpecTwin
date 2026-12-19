@@ -3444,3 +3444,30 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。本补记无代码/测试/物理或证据等级变化；先前补修仍仅涉及参数角色元数据、前端配置编辑一致性、测试与文档。
 5. **已知问题与未运行项**。PR #33 CI（run 50466679013，head `dcc0285`）在复审查询时 quality 3.12/3.13 仍在运行（frontend 已 success）；本机缺 `data/raw/`、`reports/` 未运行 raw/report 标记测试与五组正演回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；V0.10-B 层次 C 审批待负责人。
 6. **接续计划**。待 PR #33 的 quality 3.12/3.13 全绿后，由负责人授权决定合并（不得未授权合并或打 tag）。下一轮接手建议：任务与起始提交｜V0.10-B 模型深化（层次 A 完善 + B 显式化 + 受控 C；D 保持 BLOCKED），起点 `17dde18` 或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜可写实施、`high`；选择理由｜在既有 L0–L6 与科学契约内实现受控账本约束并保持证据边界，与审查会话分离；交付与验收｜负责人批准层次 C 定义后实现并通过定向/全量回归与独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-B 受控总氩/电荷账本约束与独立布居显式化
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。基于 `feat/v010a-science-boundary @ a1e8332` 新建分支 `feat/v010b-composition-closure`。新增 `src/arspectwin/simulate/composition_closure.py`（代数总氩/电荷账本）；`scientific_spec.py` 的 `BoltzmannNeutralGasPopulationSpec` 新增 `charge_balance_mode`（默认 `independent`，`exclude_if` 缺省不序列化）与 `total_argon_density_m3` 及结构性校验；`capability_registry.py` 预检汇总账本违规并同步能力说明；`parameter_consumption.py` 登记两项参数并细化电子密度消费规则；`backend/virtual_lab.py` 增加 `ArgonChargeInventorySummary`、`_CachedPhysicsEntry.composition_inventory` 及 `VirtualSynthesizeResponse`/`VirtualObserveResponse` 字段，`_op_ar_boltzmann_broadband` 评估账本；重生成 OpenAPI 类型。新增 `tests/test_v010b_composition_closure.py`（12 项本地 + 1 项 `local_raw_data`），新增 [V0.10-B 说明](../docs/V010B_COMPOSITION_CLOSURE.zh.md)，登记 `tasks/plan.md`、`TASKS.md`、`CHANGELOG.md`、`docs/project_status.{zh,en}.md`、`docs/README.md`、`docs/V010_MODEL_EXTENSION_PLAN.zh.md`、`docs/PHYSICS_MODELS.md`。零新增物理公式/截面/速率。
+2. **能力**。`boltzmann_neutral_gas` 独立布居路径新增可选受控代数总氩/电荷账本；`require_quasineutral_argon_only` 强制显式 Ar I+Ar II 与电子密度并在预检/执行以含残差理由拒绝不一致；`independent` 默认保持旧行为并报告残差；响应新增 `composition_inventory` 显式记录独立布居身份、丰度参数化与 `T_exc,II`。层 D 仍 `BLOCKED`。
+3. **命令与结果**。Ruff 通过；mypy 485 文件通过；依赖边界通过；OpenAPI 生成一致；`tests/test_v010b_composition_closure.py` 12 passed / 1 skipped；相关回归 11 文件 91 passed / 16 skipped；带覆盖率回归 214 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；前端 lint 0/0、build 通过、test 18 passed、Chromium E2E 5 passed；`verify_textbook.py` 通过；改动/新增文档 Markdown 校验 0 错（历史既有问题不变）；`contract_v2.py` blob 仍 `7a450905…`。五组历史正演与 raw/report 标记用例未本地运行（缺 `data/raw/`、`reports/`）。
+4. **科学影响**。仅新增代数记账约束与显式元数据；不改既有物理公式、常数、数值算法、冻结契约或已验证模型假设。准中性并非电离动力学；不假设 LTE/Saha；电荷闭合不等于能量闭合；不由 Ar II 相对谱强度解释电离率。`EXP-AR`、`m2_eedf` 状态不变；未提升验证等级。
+5. **已知问题与未运行项**。独立只读复审待完成；本地缺 `data/raw/`、`reports/` 未运行带数据测试与五组回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；前端未展示新摘要；`boltzmann_upper_column` 与其它算子 `composition_inventory=None`（无总氩/电荷定义）；V0.10-C 范围待负责人决定。
+6. **接续计划**。完成固定提交独立只读复审与 CI 全绿后按授权创建/推进 PR（不合并、不打标签）。接手建议：任务与起始提交｜V0.10-C 或 V0.10-B 收口后续，起点本分支固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划 + 文档或可写实施、`high`；选择理由｜需对照层次 C 实现与数据审查证据界定下一阶段，与审查会话分开；交付与验收｜负责人决定下一步范围后实现并通过定向/全量回归与独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-B 首轮独立复审补修
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。首轮独立只读复审（`d5532ea`）Critical 0 / Required 4 / Suggestion 5。补修 `61b3445`：`composition_closure` 以 `consistent = not violations` 消除与违规列表矛盾，增加模式枚举与有限性校验；明确并统一“声明 `total_argon_density_m3` 在两种模式均校验并拒绝，电荷账本仅在 `require_quasineutral_argon_only` 执行”的语义（实现/消费矩阵/文档/测试）；synthesize 与 observe 归档 `result.json` 补 `composition_inventory`；`total_argon_density_m3` 上界提至 `1e28` 并登记 `PHYSICAL_QUANTITY_DICTIONARY`；清除文档零宽字符；新测试文件转 LF 并补单电离分数 spec 路径、independent 总氩、`consistent is False`、无效输入与归档断言；重生成 OpenAPI 类型。
+2. **能力**。账本摘要 `consistent` 与违规一致；独立模式下电子残差仅报告而总氩声明仍校验；归档与 API 响应均包含 `composition_inventory`；边界输入显式拒绝。无新物理公式/速率/层 D 能力。
+3. **命令与结果**。`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；Ruff、mypy 485、依赖边界、OpenAPI 一致、前端 lint 0/0、build、test 18、Chromium E2E 5、教材与文档校验通过；`contract_v2.py` 指纹未变。
+4. **科学影响**。仅修正账本语义一致性、显式元数据与归档透出；未改动物理公式、常数、数值算法或冻结契约；不提升验证等级；`EXP-AR`、`m2_eedf` 状态不变。
+5. **已知问题与未运行项**。第二轮固定提交复审待完成；本地 `data/raw/`、`reports/` 为空未运行 raw/report 标记用例（含闭环合成/归档 API 测试 1 项）与五组正演回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；前端未展示摘要。
+6. **接续计划**。第二轮独立只读复审通过且 CI 全绿后，由负责人授权决定合并（不得未授权合并或打标签）。接手建议同 V0.10-B 记录（起点本分支固定提交或合并后 `main`；首选 Codex Desktop/`gpt-6.3-astra` 高推理档，备选 DeepSeek/Antigravity 视账号可用性；负责人在合并前确认层次 C 正式定义与证据等级）。回滚按本分支提交独立撤销。
+
+### V0.10-B 第二轮独立只读复审确认
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第二轮全新只读复审（固定提交 `61b3445` + 文档 `968591a`）Critical 0 / Required 0 / Suggestion 2（非阻塞：分数路径 x→1 上界限制、observe 归档键的有数据复核）。同步本记录、V010B §6/§8、TASKS 与 PR #34 描述/评论；未再改代码/测试。
+2. **能力**。确认第一轮 Required 4 项与 Suggestion 5 项全部闭环；层 C 受控账本、独立布居显式化、归档与响应透出一致；层 D 仍 BLOCKED。
+3. **命令与结果**。复审独立复跑：`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped、相关回归 93 passed / 16 skipped、归档/重放定向 4 passed / 5 skipped；Ruff、mypy 485、依赖边界 485/127、OpenAPI 一致、前端 18 tests 与 lint 0/0、教材校验通过；行尾与零宽字符扫描合规；`contract_v2.py` 指纹未变。
+4. **科学影响**。本记录无代码/测试/物理变化；账本为代数一致性约束，非电离动力学、不闭合能量收支；未提升验证等级。
+5. **已知问题与未运行项**。PR #34 最新提交 `6f2c474` 的 CI 已全绿（run 50473233776：frontend、quality 3.12、quality 3.13 pass，full 在 PR 上跳过）；本机缺 `data/raw/`、`reports/` 未运行 raw/report 标记用例与五组正演回放；既有警告保留；S6 分数路径极端上界仅记录限制。
+6. **接续计划**。PR #34 CI 已全绿，由负责人授权决定合并（不得未授权合并或打标签）。下一轮建议同前：V0.10-C 或合并后续，起点本分支固定提交或合并后 `main`；首选 Codex Desktop/`gpt-6.3-astra` 高推理档，备选依据账号可用性；负责人在合并前确认层次 C 正式定义与证据等级。

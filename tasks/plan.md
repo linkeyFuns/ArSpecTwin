@@ -841,3 +841,21 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 回滚方式：本阶段为单一任务分支，可按提交独立回滚；新增字段仅在有变化线宽的新配置中序列化，旧配置与旧归档保持原字节、原 `config_sha256` 与旧插值路径。文档与测试可随分支撤销，不改写冻结产物。
 
 接手建议：任务与起始提交｜V0.10-B 模型深化实施（层次 A 完善 + B 显式化 + 受控 C；D 保持 `BLOCKED`），起点为本轮固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜可写实施、`high`；选择理由｜需在既有 L0–L6 与科学契约内实现受控账本约束并保持证据边界，且与审查会话分离；交付与验收｜负责人批准层次 C 定义后实现，通过定向/全量回归与独立复审。
+
+## V0.10-B 受控总氩/电荷账本约束与独立布居显式化（2026-12-19）
+
+基线 `feat/v010a-science-boundary @ a1e8332`（V0.10-A 交付分支，PR #33 未合并），任务分支 `feat/v010b-composition-closure`。依据 [V0.10 科学模型扩展方案](../docs/V010_MODEL_EXTENSION_PLAN.zh.md) §7 与负责人“开始 V0.10-B”指令；不重启架构重构、不建立平行工作台、不改既有物理公式/数值算法/冻结契约。
+
+| 阶段 | 规范、实现与验收 |
+|---|---|
+| A 范围界定与审计 | 读取 `scientific_spec`、`broadband_forward`、`parameter_consumption`、`capability_registry`、`virtual_lab` 与 V0.10 方案；确认层 C 可复用既有 Boltzmann neutral gas 路径、参数消费矩阵与预检入口；登记本计划、验收与回滚。 |
+| B 受控账本（层次 C） | 新增 `simulate/composition_closure.py`：代数 `n_Ar+ = r·n_Ar`、`n_total = n_Ar + n_Ar+`、`n_e,required = n_Ar+`、容差 `1e-9`；`BoltzmannNeutralGasPopulationSpec` 新增 `charge_balance_mode`（默认 `independent`，缺省不序列化）与可选 `total_argon_density_m3`；结构性校验（强制模式要求 Ar I+Ar II 与显式 `electron_density_m3`）；预检与执行对残差明确拒绝。 |
+| C 集成与响应 | `evaluate_scientific_compatibility` 汇总账本违规；参数消费矩阵新增两项登记并细化电子密度消费规则；`_op_ar_boltzmann_broadband` 评估账本并通过 `_CachedPhysicsEntry` 透出 `composition_inventory` 到 `VirtualSynthesizeResponse` / `VirtualObserveResponse`；能力注册表说明同步；OpenAPI 类型重生成。 |
+| D 层次 B/A | `ArgonChargeInventorySummary` 显式记录独立布居模型标签、丰度参数化与 `T_exc,II`；缺省字段不落盘保持旧配置/摘要/归档兼容；纯汇总指标不引入新物理。 |
+| E 测试与验收 | 新增 `tests/test_v010b_composition_closure.py`（12 项可本地运行 + 1 项 `local_raw_data`）；相关回归、Ruff、mypy、依赖边界、OpenAPI、19 项架构守卫、前端 lint/build/test/E2E、教材与 Markdown 校验；固定提交独立只读复审；按授权创建 PR，不合并/不打标签。 |
+
+验收标准：层次 C 字段、校验、预检/执行拒绝与响应摘要可用且测试覆盖；默认配置序列化、旧预检与冻结契约（`contract_v2.py` `7a450905…`）不变；`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED/BLOCKED`、层 D 仍 `BLOCKED`；记录全部实际命令与结果；独立只读复审无未闭环 Critical/Required。
+
+回滚方式：按本分支提交独立回滚；新字段缺省不落盘，回滚后不影响旧配置与归档摘要；不触碰 `reports/`、`data/` 与冻结产物。
+
+接手建议：任务与起始提交｜V0.10-C 或 V0.10-B 收口后续，起点本分支固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划 + 文档或可写实施、`high`；选择理由｜需对照层次 C 实现与数据审查证据界定下一阶段，且与审查会话分离；交付与验收｜负责人决定下一步范围后实现并通过定向/全量回归与独立复审。
