@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-17（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-18（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-18 V0.9.3 工作台正确性与复现
+
+以 [V0.9.2 PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) 的 `0246d5e` 为基线。V0.9.3 修复仪器标定来源、科研请求快照、扫描轴和参数消费，补齐归档配置恢复和真实浏览器自动化。软件包与工作台版本为 `0.9.3`。独立审查、GitHub CI 与 V0.10 准入状况见 [验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md) 和 [当前任务](../TASKS.md)。
 
 ## 2026-12-17 V0.9.2 科学契约闭合与科研工作台验收整改（C01–C11）
 
