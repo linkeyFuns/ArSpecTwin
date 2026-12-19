@@ -171,9 +171,14 @@ test('varying-width ILSF keeps its physical coordinates when the observation win
     editInstrument(explicit, { band_min_nm: 405, ilsf_fwhm_domain_nm: null }).ilsf_fwhm_domain_nm,
     null,
   )
-  assert.deepEqual(
+  const conflictingPatch = editInstrument(explicit, {
+    ilsf_fwhm_nm: { unit: 'nm', source: 'unknown' },
+    ilsf_fwhm_domain_nm: [390, 430],
+  })
+  assert.equal(conflictingPatch.ilsf_fwhm_domain_nm, null)
+  assert.equal(
     editInstrument(fixed, { ilsf_fwhm_domain_nm: [390, 430] }).ilsf_fwhm_domain_nm,
-    [390, 430],
+    null,
   )
 
   const derivedWithDomain: VirtualInstrumentConfig = {

@@ -56,13 +56,12 @@ export function editInstrument(
     patch.wavelength_offset_nm !== undefined ||
     patch.ilsf_fwhm_nm !== undefined ||
     patch.ilsf_fwhm_end_nm !== undefined
-  const widthsEdited = patch.ilsf_fwhm_nm !== undefined || patch.ilsf_fwhm_end_nm !== undefined
   // A declared domain is only valid alongside a numeric start width and a varying
-  // width curve; width invalidation or a switch to a fixed width retires it.
+  // width curve; width invalidation, explicit conflicting patches or a switch to a
+  // fixed width retire it.
   if (
-    patch.ilsf_fwhm_domain_nm === undefined &&
     next.ilsf_fwhm_domain_nm != null &&
-    (next.ilsf_fwhm_nm?.value == null || (widthsEdited && !hasWavelengthDependentIlsf(next)))
+    (next.ilsf_fwhm_nm?.value == null || !hasWavelengthDependentIlsf(next))
   ) {
     next = { ...next, ilsf_fwhm_domain_nm: null }
   }
