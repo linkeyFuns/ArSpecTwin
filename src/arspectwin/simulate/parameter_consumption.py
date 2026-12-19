@@ -390,6 +390,19 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
                 "boltzmann_neutral_gas 由 population_model.line_of_sight_m 定义。",
             ),
             _entry(
+                "population_model.charge_balance_mode",
+                "physics_consumed",
+                "independent 保持独立布居并仅报告账本残差；"
+                "require_quasineutral_argon_only 要求显式电子密度等于 Ar+ 密度，"
+                "不一致时在预检与执行明确拒绝。",
+            ),
+            _entry(
+                "population_model.total_argon_density_m3",
+                "physics_consumed",
+                "可选声明的总氩密度；提供时校验 n_Ar + n_Ar+ 与之相符，"
+                "不一致时在预检与执行明确拒绝。",
+            ),
+            _entry(
                 "spectral_representation.wavelength_medium",
                 "physics_consumed",
                 "选择真空或空气 NIST 源表与坐标介质。",
@@ -610,14 +623,25 @@ def validate_operator_parameter_consumption(
         )
 
     if op_key == "ar_boltzmann_broadband":
-        if (
-            not rad.uses_electron_inputs
-            and (rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None)
-        ):
-            reasons.append(
-                "ar_boltzmann_broadband 未启用连续谱与斯塔克展宽时，"
-                "electron_density_m3 / electron_temperature_eV 不会参与计算"
-            )
+        closure_needs_electrons = (
+            isinstance(pop, BoltzmannNeutralGasPopulationSpec)
+            and pop.charge_balance_mode == "require_quasineutral_argon_only"
+        )
+        if not rad.uses_electron_inputs:
+            if closure_needs_electrons:
+                if rad.electron_temperature_eV is not None:
+                    reasons.append(
+                        "ar_boltzmann_broadband 的 charge_balance_mode 仅消费 "
+                        "electron_density_m3；未启用连续谱与斯塔克展宽时不消费 "
+                        "electron_temperature_eV"
+                    )
+            elif (
+                rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None
+            ):
+                reasons.append(
+                    "ar_boltzmann_broadband 未启用连续谱与斯塔克展宽时，"
+                    "electron_density_m3 / electron_temperature_eV 不会参与计算"
+                )
         _check_non_default_continuum_fields(spec, reasons, op_key)
         _check_non_default_physical_broadening_flags(spec, reasons, op_key)
         if rad.n2_band_ids is not None:

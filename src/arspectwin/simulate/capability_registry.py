@@ -26,6 +26,7 @@ from arspectwin.instrument.virtual_twin import (
     assess_instrument_capabilities,
 )
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.composition_closure import inventory_for_population
 from arspectwin.simulate.parameter_consumption import (
     validate_operator_parameter_consumption,
 )
@@ -166,7 +167,10 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         temporal_regime="steady_state",
         database_coverage="NIST ASD v5.12 full-vacuum Ar I + Ar II catalogs (45–7000 nm)",
         computable_transitions="735 total computable transitions across full vacuum catalog",
-        kinetics_state_space="Independent Boltzmann per species (no Saha / no charge neutrality)",
+        kinetics_state_space=(
+            "Independent Boltzmann per species (no Saha; optional algebraic argon/charge "
+            "ledger consistency in V0.10-B, not ionization kinetics)"
+        ),
         catalog_coverage_nm=AR_FULL_VACUUM_CATALOG_BOUNDS_NM,
         executable_coverage_nm=AR_BOLTZMANN_EXECUTABLE_BOUNDS_NM,
         validated_coverage_nm=AR_BOLTZMANN_VALIDATED_BOUNDS_NM,
@@ -184,7 +188,9 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         evidence_level="E2",
         review_status="simulation_assumption_only",
         explicit_limitations=(
-            "No self-consistent Saha ionization balance or quasi-neutrality enforcement.",
+            "No self-consistent Saha ionization balance; V0.10-B quasi-neutrality is only an "
+            "optional algebraic total-argon/charge ledger constraint, not ionization dynamics "
+            "or an energy-budget closure.",
             "Ar II state-resolved CR kinetics is NOT implemented (V04-W2 BLOCKED).",
             "Catalog spans 45–7000 nm; broadband workbench operator executes strictly within "
             "190–1150 nm (source_min_nm < 1100 nm, source_max_nm > 200 nm; validated 200–1100 nm).",
@@ -496,6 +502,14 @@ def evaluate_scientific_compatibility(
     for consumption_reason in validate_operator_parameter_consumption(spec, numerical_options):
         if consumption_reason not in reasons:
             reasons.append(consumption_reason)
+    if isinstance(spec.population_model, BoltzmannNeutralGasPopulationSpec):
+        _, closure_reasons = inventory_for_population(
+            spec.population_model,
+            spec.radiation_structure.electron_density_m3,
+        )
+        for closure_reason in closure_reasons:
+            if closure_reason not in reasons:
+                reasons.append(closure_reason)
     if (
         isinstance(spec.population_model, ReducedCRSteadyPopulationSpec)
         and spec.population_model.eedf_model == "maxwellian"

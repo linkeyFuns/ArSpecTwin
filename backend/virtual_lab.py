@@ -69,6 +69,7 @@ from arspectwin.simulate.capability_registry import (
     ModelCapabilityRecord,
     evaluate_scientific_compatibility,
 )
+from arspectwin.simulate.composition_closure import inventory_for_population
 from arspectwin.simulate.dispatcher import (
     ScientificModelValidationError,
     ScientificTaskDispatcher,
@@ -229,6 +230,33 @@ class BroadbandRadiationSummary(StrictModel):
     free_bound_W_m2_sr: float = 0.0
 
 
+class ArgonChargeInventorySummary(StrictModel):
+    """V0.10-B layer-C algebraic argon/charge ledger summary (not ionization kinetics)."""
+
+    population_model: Literal["independent_species_boltzmann"] = "independent_species_boltzmann"
+    ar_ii_abundance_parameterization: Literal[
+        "density_ratio", "single_ionization_fraction", "none"
+    ]
+    ar_ii_excitation_temperature_eV: float | None = None
+    charge_balance_mode: Literal["independent", "require_quasineutral_argon_only"]
+    quasineutral_enforced: bool
+    argon_density_m3: float
+    ion_density_m3: float
+    total_argon_density_m3: float
+    declared_total_argon_density_m3: float | None = None
+    required_electron_density_m3: float
+    input_electron_density_m3: float | None = None
+    argon_nuclei_residual_m3: float = 0.0
+    charge_number_residual_m3: float | None = None
+    nuclei_consistent: bool
+    quasineutral_consistent: bool | None = None
+    consistent: bool
+    assumption_note: str = (
+        "独立布居假设下的代数总氩/电荷账本；不是电离动力学，不构成 LTE/Saha 平衡，"
+        "也不闭合能量收支。"
+    )
+
+
 class KineticsDiagnosticsSummary(StrictModel):
     """Solver convergence and state-population diagnostics for steady 15-state CR/EEDF sources."""
 
@@ -261,6 +289,7 @@ class _CachedPhysicsEntry:
     scientific_spec: ScientificModelSpec | None = None
     numerical_options: NumericalSynthesisOptions = NumericalSynthesisOptions()
     broadband_summary: BroadbandRadiationSummary | None = None
+    composition_inventory: ArgonChargeInventorySummary | None = None
     kinetics_diagnostics: KineticsDiagnosticsSummary | None = None
 
     def resolved_spec(self) -> ScientificModelSpec:
@@ -707,6 +736,7 @@ class VirtualSynthesizeResponse(StrictModel):
     n2_coupling_model: str | None = None
     transient_source: VirtualTransientSourcePreview | None = None
     broadband_summary: BroadbandRadiationSummary | None = None
+    composition_inventory: ArgonChargeInventorySummary | None = None
     kinetics_diagnostics: KineticsDiagnosticsSummary | None = None
     evidence_level: Literal["E2", "E3"] = "E2"
     simulation_assumption_only: Literal[True] = True
@@ -770,6 +800,7 @@ class VirtualObserveResponse(StrictModel):
     n2_coupling_model: str | None = None
     transient_source: VirtualTransientSourcePreview | None = None
     broadband_summary: BroadbandRadiationSummary | None = None
+    composition_inventory: ArgonChargeInventorySummary | None = None
     kinetics_diagnostics: KineticsDiagnosticsSummary | None = None
     time_resolved_counts: VirtualTimeResolvedCounts | None = None
     gate_mean_spectrum: VirtualSpectrumCurves | None = None
@@ -1205,6 +1236,32 @@ def _broadband_summary_from_result(
         continuum_total_W_m2_sr=result.radiance.continuum_total_W_m2_sr,
         free_free_W_m2_sr=result.radiance.free_free_W_m2_sr,
         free_bound_W_m2_sr=result.radiance.free_bound_W_m2_sr,
+    )
+
+
+def _argon_inventory_summary(
+    population: BoltzmannNeutralGasPopulationSpec,
+    electron_density_m3: float | None,
+) -> ArgonChargeInventorySummary:
+    inventory, violations = inventory_for_population(population, electron_density_m3)
+    if violations:
+        raise ValueError("；".join(violations))
+    return ArgonChargeInventorySummary(
+        ar_ii_abundance_parameterization=inventory.ar_ii_abundance_parameterization,
+        ar_ii_excitation_temperature_eV=inventory.ar_ii_excitation_temperature_eV,
+        charge_balance_mode=inventory.charge_balance_mode,
+        quasineutral_enforced=inventory.quasineutral_enforced,
+        argon_density_m3=inventory.argon_density_m3,
+        ion_density_m3=inventory.ion_density_m3,
+        total_argon_density_m3=inventory.total_argon_density_m3,
+        declared_total_argon_density_m3=inventory.declared_total_argon_density_m3,
+        required_electron_density_m3=inventory.required_electron_density_m3,
+        input_electron_density_m3=inventory.input_electron_density_m3,
+        argon_nuclei_residual_m3=inventory.argon_nuclei_residual_m3,
+        charge_number_residual_m3=inventory.charge_number_residual_m3,
+        nuclei_consistent=inventory.nuclei_consistent,
+        quasineutral_consistent=inventory.quasineutral_consistent,
+        consistent=inventory.consistent,
     )
 
 
@@ -1883,8 +1940,10 @@ class VirtualLabService:
             "photon_energy_convention": rad.photon_energy_convention,
             "include_detector_noise": False,
         }
+        composition_inventory: ArgonChargeInventorySummary | None = None
         try:
             if isinstance(pop, BoltzmannNeutralGasPopulationSpec):
+                composition_inventory = _argon_inventory_summary(pop, rad.electron_density_m3)
                 params = BroadbandForwardParameters(
                     population_mode="boltzmann_neutral_gas",
                     excitation_temperature_eV=pop.excitation_temperature_eV,
@@ -2026,6 +2085,7 @@ class VirtualLabService:
             ),
             source_sha256_by_role=sources,
             broadband_summary=_broadband_summary_from_result(params, src_res),
+            composition_inventory=composition_inventory,
         )
 
     def _synthesize_transient_spec_entry(
@@ -2285,6 +2345,7 @@ class VirtualLabService:
             domain_ledger=ledger,
             resolved_scientific_spec=spec.model_dump(mode="json"),
             broadband_summary=entry.broadband_summary,
+            composition_inventory=entry.composition_inventory,
             kinetics_diagnostics=entry.kinetics_diagnostics,
             run_id=run_id,
             artifacts=artifacts,
@@ -2760,6 +2821,7 @@ class VirtualLabService:
             domain_ledger=ledger,
             resolved_scientific_spec=spec.model_dump(mode="json"),
             broadband_summary=entry.broadband_summary,
+            composition_inventory=entry.composition_inventory,
             kinetics_diagnostics=entry.kinetics_diagnostics,
         )
         with self._lock:

@@ -89,3 +89,9 @@ $$
   $$
 
     坐标约定：公式中的 $\lambda$ 按真空波长求值。若输入和输出轴声明为 `AIR`，实现先将空气波长转为真空波长计算原公式，再乘 $\lvert d\lambda _ {\mathrm{vac}}/d\lambda _ {\mathrm{air}}\rvert$ ，将谱密度表达为每单位空气波长；积分仍在声明的输出轴上进行。真空输入保持原公式逐点数值。空气转换仅适用于 Peck & Reeder 色散模型规定的 185–1700 nm 真空范围，超出范围会拒绝，不作外推。
+
+## 受控总氩/电荷账本约束（V0.10-B 层次 C，2026-12-19）
+
+面向均匀、仅含 Ar、Ar⁺ 与电子的显式组成，在既有 `boltzmann_neutral_gas` 独立布居参数化上增加**可选代数账本一致性约束**（实现位于 `src/arspectwin/simulate/composition_closure.py`，配置字段 `charge_balance_mode`、`total_argon_density_m3`）。给定中性氩密度 $n _ {\mathrm{Ar}}$ 与密度比 $r = n _ {\mathrm{Ar}^+}/n _ {\mathrm{Ar}}$ （或单电离分数 $x = n _ {\mathrm{Ar}^+}/(n _ {\mathrm{Ar}}+n _ {\mathrm{Ar}^+})$ ， $r=x/(1-x)$ ）： $n _ {\mathrm{Ar}^+} = r n _ {\mathrm{Ar}}$ ， $n _ {\mathrm{total}} = n _ {\mathrm{Ar}} + n _ {\mathrm{Ar}^+}$ ，电荷账本要求 $n _ {\mathrm{e,required}} = n _ {\mathrm{Ar}^+}$ ；声明总氩密度时校验 $n _ {\mathrm{total}}$ ，并报告核素残差 $n _ {\mathrm{total}} - n _ {\mathrm{total,declared}}$ 与电荷残差 $n _ {\mathrm{Ar}^+} - n _ {\mathrm{e,input}}$ （相对容差 $10^{-9}$ ）。默认 `independent` 模式保持独立输入行为并仅如实报告残差；`require_quasineutral_argon_only` 强制显式 Ar I+Ar II 组成、显式电子密度与上述一致性，违反时在预检与执行明确拒绝。
+
+**边界**：该账本是代数记账约束，**不是**电离动力学方程，不求解 $\mathrm{d}n _ {\mathrm{Ar}^+}/\mathrm{d}t$ ，不推断电离/复合速率；独立布居参数化不因此自动成为自洽模型；不假设 LTE 或 Saha 平衡；电荷收支闭合不等于能量收支闭合；不得将 Ar II 相对谱线强度直接解释为电离率。仅覆盖 Ar I/Ar II/电子（不含 Ar²⁺、壁损失与输运）。层 D（含电离/复合的耦合 CR）保持 `BLOCKED`。

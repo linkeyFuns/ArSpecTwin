@@ -2,6 +2,10 @@
 
 Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## 2026-12-19 V0.10-B Controlled Argon/Charge Ledger Closure and Explicit Independent Populations
+
+On branch `feat/v010b-composition-closure` (based on `feat/v010a-science-boundary @ a1e8332`), V0.10-B adds optional `charge_balance_mode` (default `independent`, omitted when default) and `total_argon_density_m3` to `BoltzmannNeutralGasPopulationSpec`. `require_quasineutral_argon_only` requires explicit Ar I+Ar II composition and electron density and rejects mismatches in preflight/execution with residuals. Responses expose `composition_inventory` with explicit independent-population identity and the algebraic total-argon/charge ledger. This ledger is not ionization kinetics, assumes no LTE/Saha equilibrium, and does not close the energy budget; layer D remains BLOCKED, `m2_eedf` remains unreviewed and `EXP-AR-v1.0.0` stays PAUSED/BLOCKED. See [V0.10-B note](V010B_COMPOSITION_CLOSURE.zh.md).
+
 ## 2026-12-19 V0.10-A Science Boundary Fix and Ar II Kinetics Preparation
 
 On branch `feat/v010a-science-boundary` (baseline `main @ 56befab`), V0.10-A fixes the wavelength-dependent instrument line-shape (ILSF) coordinate issue: optional physical-wavelength definition domain `ilsf_fwhm_domain_nm`; band, offset and adapt edits freeze the original physical coordinates while keeping parameter provenance, review state and values; legacy configs and archives replay with the original algorithm and `config_sha256`. Delivered [V0.10-A Ar II data availability audit](V010A_ARII_DATA_AUDIT.zh.md) and [V0.10 model extension plan](V010_MODEL_EXTENSION_PLAN.zh.md). `ARII-POP` remains `IN_PROGRESS`, `V04-W2`/`ARII-EXP` remain `BLOCKED`; `EXP-AR-v1.0.0` stays `PAUSED / BLOCKED` and `m2_eedf` stays `unreviewed`. See [V0.10-A acceptance report](V010A_ACCEPTANCE_REPORT.zh.md).

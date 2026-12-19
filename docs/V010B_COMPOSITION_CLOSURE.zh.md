@@ -1,0 +1,116 @@
+# V0.10-B 受控总氩/电荷账本约束（层次 C）与独立布居显式化
+
+基线：`feat/v010a-science-boundary @ a1e8332`（V0.10-A 交付分支，PR #33 尚未合并）→ 本任务分支 `feat/v010b-composition-closure`。
+依据：[V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md) §7 推荐（层次 A 完善 + B 显式化 + 受控层次 C；D 保持 `BLOCKED`），负责人“开始 V0.10-B”指令。
+
+**结论**：在既有 Ar I + Ar II 独立玻尔兹曼宽波段路径上新增**可选、受控的代数总氩/电荷账本一致性约束**，把层 C 从设计变为可执行能力；同时显式化层 B 的独立布居身份，保持层 A 既有行为与序列化完全兼容。未新增任何物理公式、截面、速率或科学验证等级；层 D 继续 `BLOCKED`。
+
+## 1. 范围
+
+| 层次 | 本轮内容 |
+|---|---|
+| C（核心） | `BoltzmannNeutralGasPopulationSpec` 新增 `charge_balance_mode`（默认 `independent`）与可选 `total_argon_density_m3`；新增代数账本评估与残差报告；预检与执行对不一致给出明确拒绝与残差；响应透出 `composition_inventory` |
+| B（显式化） | `composition_inventory` 明确记录 `population_model="independent_species_boltzmann"`、Ar II 丰度参数化（`density_ratio` / `single_ionization_fraction` / `none`）与 `ar_ii_excitation_temperature_eV`；能力注册表说明同步 |
+| A（保持） | 既有给定布居正演、数值路径、默认配置序列化/摘要与旧归档兼容；新增缺省字段不落盘 |
+| D（不实施） | 含电离/复合的耦合 CR 继续 `BLOCKED`，未新增速率/数据 |
+
+## 2. 模型定义（层次 C：代数账本，非电离动力学）
+
+对象：仅含 Ar、Ar⁺ 与电子的均匀体系（显式粒子清单）。给定中性氩密度 `n_Ar = neutral_argon_density_m3` 与显式丰度参数：
+
+- 密度比 `r = ar_ii_to_ar_i_density_ratio = n_Ar+ / n_Ar`，或
+- 单电离分数 `x = single_ionization_fraction = n_Ar+ / (n_Ar + n_Ar+)`，`r = x / (1 − x)`（复用既有 `ion_density_ratio_from_ionization_fraction`）。
+
+定义：
+
+- `n_Ar+ = r · n_Ar`
+- `n_total = n_Ar + n_Ar+`
+- 电荷账本要求值：`n_e,required = n_Ar+`
+- 若声明 `total_argon_density_m3`：`argon_nuclei_residual_m3 = n_total − declared_total`
+- 若给出电子密度：`charge_number_residual_m3 = n_Ar+ − n_e,input`（沿用 `ArIIInventory` 符号约定）
+- 容差：相对 `1e-9`：`abs(a − b) ≤ 1e-9 · max(|a|, |b|)`
+
+两种模式（`charge_balance_mode`）：
+
+1. `independent`（默认）：保持 V0.10-A 及更早的独立输入行为与校验规则；若提供电子密度/总氩密度，仅如实报告残差与 `consistent`（仅表示已声明约束满足），不强制准中性。
+2. `require_quasineutral_argon_only`：受控强制约束，要求：
+   - 物种组成严格为 Ar I + Ar II（`species=('Ar I','Ar II')`）；
+   - 显式提供 `radiation_structure.electron_density_m3`；
+   - `n_e,input` 与 `n_Ar+` 在容差内一致；`total_argon_density_m3`（若声明）与 `n_Ar + n_Ar+` 在容差内一致。
+   任何不满足在预检返回 `compatible=false` 及含残差的理由，执行返回 422 同理由；结构性缺失（缺电子密度、非 Ar I+Ar II 组成）在参数校验阶段即拒绝。
+
+### 边界声明（必须随结果解释）
+
+- 准中性**不是**完整的电离动力学方程：本账本不求解 `dn_Ar+/dt`，不推断电离/复合速率。
+- 独立布居参数化（`r` 或 `x`、独立 `T_exc,II`）仍是受控输入假设，不因该约束自动变成自洽模型。
+- 不假设 LTE 或 Saha 平衡。
+- 电荷收支闭合**不等于**能量收支闭合。
+- 不得将 Ar II 相对谱线强度直接解释为电离率。
+- 仅覆盖 Ar I/Ar II/电子；不含 Ar²⁺、壁损失或输运。
+
+## 3. 字段与拒绝规则
+
+| 字段（`BoltzmannNeutralGasPopulationSpec`） | 类型/默认 | 语义 |
+|---|---|---|
+| `charge_balance_mode` | `Literal["independent", "require_quasineutral_argon_only"] = "independent"`，缺省不序列化 | 选择独立模式或准中性账本强制模式 |
+| `total_argon_density_m3` | `float > 0, ≤ 1e26`，可选，缺省不序列化 | 声明的总氩密度；提供时校验 `n_Ar + n_Ar+` |
+
+- **结构校验（422）**：`require_quasineutral_argon_only` 且组成非 Ar I+Ar II → `charge_balance_mode='require_quasineutral_argon_only' requires species=('Ar I', 'Ar II')`；缺显式 `electron_density_m3` → `... requires explicit radiation_structure.electron_density_m3`；`total_argon_density_m3 ≤ 0` 拒绝。
+- **预检/执行残差拒绝**：
+  - 总氩不符：`总氩账本不一致：n_Ar + n_Ar+ = <total> m^-3 与声明 total_argon_density_m3 = <declared> m^-3 残差 <residual> m^-3`；
+  - 准中性不符：`准中性账本不一致：Ar+ 密度 n_Ar+ = <n_ion> m^-3 与输入 n_e = <input> m^-3 残差 <residual> m^-3`；
+  - 强制模式缺 Ar II 组成/电子密度：明确原因。
+- **参数消费**：`ar_boltzmann_broadband` 消费矩阵新增 `population_model.charge_balance_mode`、`population_model.total_argon_density_m3` 两项；`charge_balance_mode` 强制模式未启用连续谱/斯塔克展宽时允许显式 `electron_density_m3`（用于账本），但仍拒绝未消费的 `electron_temperature_eV`。
+- **响应**：`VirtualSynthesizeResponse` 与 `VirtualObserveResponse` 新增可选 `composition_inventory`（`ArgonChargeInventorySummary`），字段包括：
+  `population_model`（固定 `independent_species_boltzmann`）、`ar_ii_abundance_parameterization`、`ar_ii_excitation_temperature_eV`、`charge_balance_mode`、`quasineutral_enforced`、`argon_density_m3`、`ion_density_m3`、`total_argon_density_m3`、`declared_total_argon_density_m3`、`required_electron_density_m3`、`input_electron_density_m3`、`argon_nuclei_residual_m3`、`charge_number_residual_m3`、`nuclei_consistent`、`quasineutral_consistent`、`consistent`、`assumption_note`（明确不是电离动力学、不是 LT​E/Saha、不闭合能量）。
+  `boltzmann_upper_column` 与其它算子的 `composition_inventory` 为 `null`（上态柱密度无法定义总氩/电荷账本）。
+
+## 4. 架构登记与复用
+
+| 既有要素 | 本轮登记 |
+|---|---|
+| `ScientificModelSpec` | `BoltzmannNeutralGasPopulationSpec` 扩展上述可选字段；`exclude_if` 保证缺省不进入序列化/摘要，旧配置与归档兼容 |
+| `ScientificTaskDispatcher` / 注册表 | 仍在既有 `ar_boltzmann_broadband` 算子内执行，无新入口或平行工作区；REST/CLI/批次同源不变 |
+| `OperatorParameterConsumption` | 新增两项消费登记；电子密度消费规则按闭包模式细化 |
+| `CapabilityRegistry` | `evaluate_scientific_compatibility` 汇总账本违规原因；`ar_i_ar_ii_boltzmann_vacuum` 能力说明同步（可选代数账本≠电离动力学） |
+| `SpectrumV2` / 仪器 | 不涉及；未改谱与仪器算法 |
+| `UnifiedRunManifest` / 归档 | 规范 `ScientificModelSpec` 序列化包含非默认闭包字段；旧归档无字段仍按默认 `independent` 验证 |
+| OpenAPI / 前端 | 重新生成 `frontend/src/api/generated/api.generated.ts`；前端不承担科学计算、不新建工作台 |
+
+`src/arspectwin/simulate/composition_closure.py` 为新 L6 编排层纯代数助手（只依赖 `scientific_spec`），未引入新依赖环（依赖边界 485 模块/127 包边通过）。
+
+## 5. 测试与验证
+
+新增 `tests/test_v010b_composition_closure.py`（合成夹具，非真实实验/标定）：
+
+| 覆盖 | 测试 |
+|---|---|
+| 一致闭包（密度比 / 单电离分数） | 残差为 0、`required_electron_density_m3` 正确、`population_model` 标签 |
+| 电子密度不一致 | 残差数值、`准中性账本不一致` 理由、`consistent=false` |
+| 声明总氩不一致 | `argon_nuclei_residual_m3`、`总氩账本不一致` 理由 |
+| `independent` 模式 | 允许不一致但如实报告残差；未给电子时残差为 `None` |
+| 强制模式缺电子/缺 Ar II | 明确拒绝理由 |
+| 零电离边界 | `r=0, n_e=0` 通过；`r=0, n_e>0` 拒绝 |
+| 容差边界 | 相对 1e-10 通过、1e-6 拒绝 |
+| 缺省序列化兼容 | 默认字段不落盘；旧 `ScientificModelSpec` 预检仍通过 |
+| Schema 校验 | 缺电子密度/纯 Ar I 强制模式/非正总氩被 `ValidationError` 拒绝 |
+| 预检 | 一致兼容、不一致与总氩不符 `compatible=false` 含残差；未消费 `electron_temperature_eV` 仍拒绝 |
+| 响应与 OpenAPI | `ArgonChargeInventorySummary`/`composition_inventory` 进入 schema；summary helper 正常与异常 |
+| API | `/spec/check-compatibility`（200/422）、`/spec/synthesize`（不一致 422）；`local_raw_data` 标记的合成/观测透出 `composition_inventory`（本机无 `data/raw/` 时按 marker 跳过） |
+
+本轮实测：`tests/test_v010b_composition_closure.py` 12 passed / 1 skipped（local raw data）；相关回归 11 文件 91 passed / 16 skipped；带覆盖率回归 214 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；Ruff、mypy（485 文件）、依赖边界、OpenAPI 一致性、前端 lint 0/0、build、test 18、Chromium E2E 5、`verify_textbook.py` 与改动/新增 Markdown 校验均通过。**未运行**：五组历史正演回放及依赖 `data/raw/`、`reports/` 的 marker 用例（本机目录为空）。
+
+## 6. 不包含与限制
+
+- 层次 D（含电离/复合的耦合 CR）仍 `BLOCKED`；未导入新截面/速率；`m2_eedf` 仍 `unreviewed`，`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+- 无能量收支模型；无 Ar²⁺/多电荷态；无壁损失/输运。
+- 账本仅代数一致性；不构成电荷动力学或自洽布居证明。
+- UI 未新增展示（可后续在结果面板展示 summary；不承担科学计算）。
+
+## 7. 回滚
+
+按本任务分支提交独立回滚；新字段缺省不序列化，回滚后既有配置与归档摘要不受影响；不改写任何冻结产物。
+
+## 8. 独立复审记录
+
+待本轮固定提交独立只读复审完成后补记（见 PR 评论与验收记录）。
