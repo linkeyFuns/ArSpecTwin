@@ -46,6 +46,36 @@ export function editInstrument(
 }
 
 export const WORKBENCH_OPTICS_SOURCE = 'workbench_source_window_grating'
+export const INSTRUMENT_MEDIUM_MISMATCH = '仪器保留原波长介质。请选用同介质仪器或调整源谱介质。'
+
+export function instrumentMediumMismatch(
+  config: VirtualInstrumentConfig, window: ScientificModelSpec['spectral_representation'],
+): boolean {
+  return config.kind !== 'ideal_spectrum' &&
+    (config.wavelength_medium ?? 'vacuum') !== (window.wavelength_medium ?? 'vacuum')
+}
+
+export function synchronizeNominalInstrument(
+  config: VirtualInstrumentConfig, window: ScientificModelSpec['spectral_representation'],
+): VirtualInstrumentConfig {
+  if (!instrumentMediumMismatch(config, window)) return config
+  // A flat, unreviewed preset declares a constant simulation assumption in the chosen medium.
+  // A varying response or evidence with a wavelength domain has physical coordinates to preserve.
+  const hasBoundCurve = [config.relative_response, config.quantum_efficiency].some((curve) =>
+    curve && (curve.source !== 'preset' || curve.reviewed || curve.is_assumption === false ||
+      curve.values.some((value) => value !== curve.values[0])),
+  )
+  const hasBoundEvidence = Object.values(config).some((field: unknown) =>
+    field !== null && typeof field === 'object' && 'source' in field && (
+      ('valid_wavelength_nm' in field && field.valid_wavelength_nm != null) ||
+      ('reviewed' in field && field.reviewed === true) ||
+      field.source === 'measured' || field.source === 'calibrated'
+    ),
+  )
+  if (config.mode === 'calibrated' || hasBoundCurve || hasBoundEvidence || config.valid_wavelength_nm ||
+    config.optics_geometry || (config.wavelength_offset_nm?.value ?? 0) !== 0) return config
+  return editInstrument(config, { wavelength_medium: window.wavelength_medium ?? 'vacuum' })
+}
 
 export function opticsGeometryInput(config: VirtualInstrumentConfig) {
   if (!config.optics_geometry) return undefined
@@ -62,21 +92,20 @@ function hasUnreferencedBandpass(config: VirtualInstrumentConfig): boolean {
 export function activateInstrumentForSource(
   config: VirtualInstrumentConfig, window: ScientificModelSpec['spectral_representation'] | undefined,
 ) {
-  const medium = window?.wavelength_medium ?? 'vacuum'
+  const mediumMismatch = window !== undefined && instrumentMediumMismatch(config, window)
   const optics = config.optics_geometry
   const windowDerived = optics?.source_ref === WORKBENCH_OPTICS_SOURCE ||
     config.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE
   const unreferenced = hasUnreferencedBandpass(config)
-  const stale = unreferenced || (windowDerived && (!window || !optics ||
-    (config.wavelength_medium ?? 'vacuum') !== medium ||
+  const stale = unreferenced || (windowDerived && !mediumMismatch && (!window || !optics ||
     optics.reference_wavelength_nm !== (window.source_min_nm + window.source_max_nm) / 2))
   const active = stale ? (invalidateDerivedBandpass(config) ?? config) : config
   return {
-    config: window ? editInstrument(active, { wavelength_medium: medium }) : active,
+    config: active,
     opticsGeometry: opticsGeometryInput(config),
-    notice: unreferenced
+    notice: [mediumMismatch ? INSTRUMENT_MEDIUM_MISMATCH : '', unreferenced
       ? '旧仪器配置的推导带宽缺少来源和参考波长，请重新推导。'
-      : stale ? '光学推导与当前源谱不匹配，请重新推导。' : '',
+      : stale ? '光学推导与当前源谱不匹配，请重新推导。' : ''].filter(Boolean).join(' '),
   }
 }
 

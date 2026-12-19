@@ -167,6 +167,54 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
 })
 
+test('preserves a saved response axis across source medium changes', async ({ page, request }) => {
+  const cfgs = await (await request.get(`${virtual}/presets`)).json()
+  const base = cfgs.builtin_presets.find((item: { config_id: string }) => item.config_id === 'array-standard-v08')
+  const id = 'browser-vacuum-response-fixture'
+  const curve = {
+    wavelength_nm: [330, 357, 390], values: [0.05, 0.95, 0.05],
+    source: 'calibrated', source_ref: 'software-fixture', is_assumption: false, reviewed: true,
+  }
+  const config = { ...base, config_id: id, band_min_nm: 335, band_max_nm: 378, relative_response: curve }
+  expect((await request.post(`${virtual}/configs`, { data: { config_id: id, config } })).status()).toBe(200)
+  await openN2(page)
+  const savedSpec = await (await request.get(`${virtual}/preset-spec/n2_sps`)).json()
+  const vacuum = { ...savedSpec, spectral_representation: { ...savedSpec.spectral_representation, wavelength_medium: 'vacuum' } }
+  const air = { ...vacuum, spectral_representation: { ...vacuum.spectral_representation, wavelength_medium: 'air' } }
+  const matched = await request.post(observationEndpoint, { data: { scientific_spec: vacuum, instrument: config } })
+  expect(matched.ok(), await matched.text()).toBe(true)
+  const mismatched = await request.post(observationEndpoint, { data: { scientific_spec: air, instrument: config } })
+  expect(mismatched.status()).toBe(422)
+  expect((await mismatched.json()).detail).toContain('波长介质')
+  const wrongWindow = await request.post(`${virtual}/adapt-instrument-window`, { data: {
+    source_min_nm: 330, source_max_nm: 390, source_wavelength_medium: 'air', instrument: config,
+  } })
+  expect(wrongWindow.status()).toBe(422)
+
+  await page.getByLabel(/波长介质/).selectOption('air')
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByText(/保存与加载自定义仪器配置/).click()
+  await page.getByRole('listitem').filter({ hasText: id }).getByRole('button', { name: '加载' }).click()
+  await expect(page.getByText(/仪器保留原波长介质/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '执行虚拟仪器观测' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '适配源谱窗口', exact: true })).toBeDisabled()
+  const copyId = 'browser-vacuum-response-copy'
+  await page.getByLabel('配置标识 (config_id)').fill(copyId)
+  const savedCopy = responseFor(page, `${virtual}/configs`)
+  await page.getByRole('button', { name: '保存当前仪器配置' }).click()
+  const copy = await checkedJson(await savedCopy)
+  expect(copy.config.wavelength_medium).toBe('vacuum')
+  expect(copy.config.relative_response).toMatchObject(curve)
+
+  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await page.getByLabel(/波长介质/).selectOption('vacuum')
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  const outcome = responseFor(page, observationEndpoint)
+  await page.getByRole('button', { name: '执行虚拟仪器观测' }).click()
+  const actual = await checkedJson(await outcome)
+  expect(actual.expected_observation).toEqual((await matched.json()).expected_observation)
+})
+
 test('retires mismatched or unreferenced optical bandwidths on load', async ({ page, request }) => {
   await openN2(page)
   await page.getByRole('button', { name: '虚拟实验', exact: true }).click()

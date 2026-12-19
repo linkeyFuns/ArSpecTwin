@@ -973,8 +973,15 @@ class AdaptInstrumentWindowRequest(StrictModel):
     source_min_nm: _NO_BOOL_FLOAT = Field(gt=0)
     source_max_nm: _NO_BOOL_FLOAT = Field(gt=0)
     instrument: VirtualInstrumentConfig
+    source_wavelength_medium: WavelengthMedium | None = None
 
     def resolve(self) -> VirtualInstrumentConfig:
+        if (
+            self.source_wavelength_medium is not None
+            and self.instrument.kind != "ideal_spectrum"
+            and self.source_wavelength_medium is not self.instrument.wavelength_medium
+        ):
+            raise ValueError("仪器与源谱的波长介质不同，窗口适配要求介质一致")
         span = self.source_max_nm - self.source_min_nm
         margin = min(1.0, max(0.05, 0.05 * span))
         lower = self.source_min_nm + margin

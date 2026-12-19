@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
+  activateInstrumentForSource,
   editInstrument,
   instrumentParameterEvidence,
+  synchronizeNominalInstrument,
   withPreviousEvidence,
   withTrackedValue,
 } from '../src/utils/instrumentEvidence.ts'
@@ -77,4 +79,27 @@ test('overriding a freshly calibrated result records that calibration instead of
   const edited = withTrackedValue(recalibrated, 0.3, 'nm')
   assert.equal(edited.previous_evidence?.value, 0.25)
   assert.equal(instrumentParameterEvidence(edited), '用户输入 · 原标定已失效')
+})
+
+test('saved and calibrated wavelength coordinates survive a source medium change', () => {
+  const air = { wavelength_medium: 'air', source_min_nm: 400, source_max_nm: 420 } as const
+  const withCurve: VirtualInstrumentConfig = {
+    ...config,
+    wavelength_medium: 'vacuum',
+    relative_response: {
+      wavelength_nm: [400, 410, 420], values: [0.1, 0.9, 0.1],
+      source: 'calibrated', source_ref: 'software-fixture', reviewed: true, is_assumption: false,
+    },
+  }
+  const active = activateInstrumentForSource(withCurve, air)
+  assert.equal(active.config, withCurve)
+  assert.match(active.notice, /保留原波长介质/)
+  assert.equal(synchronizeNominalInstrument(withCurve, air), withCurve)
+
+  const nominal: VirtualInstrumentConfig = {
+    ...config, mode: 'parametric', wavelength_medium: 'vacuum',
+    ilsf_fwhm_nm: { value: 0.12, unit: 'nm', source: 'preset' },
+  }
+  assert.equal(synchronizeNominalInstrument(nominal, air).wavelength_medium, 'air')
+  assert.equal(activateInstrumentForSource(nominal, air).config, nominal)
 })

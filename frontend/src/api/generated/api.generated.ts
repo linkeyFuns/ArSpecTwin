@@ -2,7 +2,7 @@
 // Edit the Python API schema and regenerate this file.
 
 export interface ApiSchemas {
-  "AdaptInstrumentWindowRequest": { "instrument": ApiSchemas["VirtualInstrumentConfig"]; "source_max_nm": number; "source_min_nm": number }
+  "AdaptInstrumentWindowRequest": { "instrument": ApiSchemas["VirtualInstrumentConfig"]; "source_max_nm": number; "source_min_nm": number; "source_wavelength_medium"?: (ApiSchemas["WavelengthMedium"] | null) }
   "ArIIAbundance": { "kind": "density_ratio" | "ionization_fraction"; "value": number }
   "ArN2SourceConditions": { "ar_blend_population_m3"?: number; "ar_isolated_population_m3"?: number; "n2_rotational_temperature_K"?: number; "n2_upper_v0_column_density_m2"?: number; "n2_use_triplet_reference"?: boolean }
   "ArchivedWorkbenchConfiguration": { "instrument"?: (ApiSchemas["VirtualInstrumentConfig"] | null); "instrument_enabled"?: (boolean | null); "numerical_options": ApiSchemas["NumericalSynthesisOptions"]; "random_seed"?: (number | null); "run_id": string; "run_mode": "pure_physical_source" | "virtual_observation"; "scientific_spec": ApiSchemas["ScientificModelSpec"] }

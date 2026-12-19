@@ -8,7 +8,10 @@ import { simulationApi } from '../api/services/simulation.ts'
 import {
   activateInstrumentForSource,
   editInstrument,
+  INSTRUMENT_MEDIUM_MISMATCH,
+  instrumentMediumMismatch,
   invalidateDerivedBandpass,
+  synchronizeNominalInstrument,
   withPreviousEvidence,
   WORKBENCH_OPTICS_SOURCE,
 } from '../utils/instrumentEvidence.ts'
@@ -372,7 +375,6 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
     }
     case 'UPDATE_SCIENTIFIC_SPEC': {
       // Editing any physical model parameter immediately invalidates cached source & observation.
-      // When wavelength_medium changes, automatically synchronize the active instrument medium (V0.9.2 C06).
       const nextMedium = action.spec.spectral_representation.wavelength_medium ?? 'vacuum'
       const previousSpectrum = state.scientificModel.spec?.spectral_representation
       const { source_min_nm, source_max_nm, wavelength_medium } = action.spec.spectral_representation
@@ -382,22 +384,19 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         previousSpectrum.source_max_nm !== source_max_nm ||
         previousSpectrum.wavelength_medium !== wavelength_medium
       const currentConfig = state.instrument.activeConfig
-      const curInstrument = sourceWindowChanged ? invalidateDerivedBandpass(currentConfig) : currentConfig
-      const mediumChanged =
-        curInstrument !== null &&
-        (curInstrument.wavelength_medium ?? 'vacuum') !== nextMedium
-      const nextConfig = mediumChanged
-        ? editInstrument(curInstrument, { wavelength_medium: nextMedium })
-        : curInstrument
+      const window = action.spec.spectral_representation
+      const synced = currentConfig ? synchronizeNominalInstrument(currentConfig, window) : null
+      const mediumMismatch = synced !== null && instrumentMediumMismatch(synced, window)
+      const nextConfig = sourceWindowChanged && !mediumMismatch ? invalidateDerivedBandpass(synced) : synced
       const nextInstrumentState: InstrumentConfigurationState = {
         ...state.instrument,
         ...(sourceWindowChanged ? invalidateOptics(state.instrument) : {}),
         activeConfig: nextConfig,
         instrumentRevision: state.instrument.instrumentRevision + Number(nextConfig !== currentConfig),
         pending: false,
-        syncNotice: mediumChanged
+        syncNotice: mediumMismatch ? INSTRUMENT_MEDIUM_MISMATCH : synced !== currentConfig
           ? `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`
-          : state.instrument.syncNotice,
+          : sourceWindowChanged ? null : state.instrument.syncNotice,
       }
       return {
         ...state,
@@ -924,15 +923,17 @@ export function createWorkbenchController(
       )
       if (matchingPreset && selectDefaultInstrument) {
         const win = desc?.default_instrument_window_nm
-        const nextInstrument = editInstrument(matchingPreset, {
-          wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-          band_min_nm: win ? win[0] : matchingPreset.band_min_nm,
-          band_max_nm: win ? win[1] : matchingPreset.band_max_nm,
+        const window = spec.spectral_representation
+        const nominal = synchronizeNominalInstrument(matchingPreset, window)
+        const mismatch = instrumentMediumMismatch(nominal, window)
+        const nextInstrument = mismatch || !win ? nominal : editInstrument(nominal, {
+          band_min_nm: win[0],
+          band_max_nm: win[1],
         })
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
           config: nextInstrument,
-          syncNotice: null,
+          syncNotice: mismatch ? INSTRUMENT_MEDIUM_MISMATCH : null,
         })
       }
       return spec
@@ -1063,7 +1064,7 @@ export function createWorkbenchController(
       const state = getState()
       const spectrum = state.scientificModel.spec?.spectral_representation
       const config = state.instrument.activeConfig
-      if (!spectrum || !config || config.kind === 'ideal_spectrum') return null
+      if (!spectrum || !config || config.kind === 'ideal_spectrum' || instrumentMediumMismatch(config, spectrum)) return null
       const geometry = state.instrument.opticsGeometry
       const request: OpticsRequest = {
         source_min_nm: spectrum.source_min_nm,
@@ -1105,17 +1106,23 @@ export function createWorkbenchController(
       const spec = state.scientificModel.spec
       if (!found || !spec) return
       const reqId = ++instrumentPresetReqSeq
+      const window = spec.spectral_representation
+      const nominal = synchronizeNominalInstrument(found, window)
+      if (instrumentMediumMismatch(nominal, window)) {
+        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: nominal, syncNotice: INSTRUMENT_MEDIUM_MISMATCH })
+        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: true })
+        return
+      }
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
       dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
       try {
         const adapted = await simulationApi.adaptInstrumentWindow(
           {
-            source_min_nm: spec.spectral_representation.source_min_nm,
-            source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: editInstrument(found, {
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            }),
+            source_min_nm: window.source_min_nm,
+            source_max_nm: window.source_max_nm,
+            source_wavelength_medium: window.wavelength_medium ?? 'vacuum',
+            instrument: nominal,
           },
           opts,
         )
@@ -1146,6 +1153,8 @@ export function createWorkbenchController(
       const spec = state.scientificModel.spec
       const active = state.instrument.activeConfig
       if (!spec || !active) return null
+      const window = spec.spectral_representation
+      if (instrumentMediumMismatch(active, window)) return null
       const reqId = ++instrumentPresetReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
@@ -1153,11 +1162,10 @@ export function createWorkbenchController(
       try {
         const adapted = await simulationApi.adaptInstrumentWindow(
           {
-            source_min_nm: spec.spectral_representation.source_min_nm,
-            source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: editInstrument(active, {
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            }),
+            source_min_nm: window.source_min_nm,
+            source_max_nm: window.source_max_nm,
+            source_wavelength_medium: window.wavelength_medium ?? 'vacuum',
+            instrument: active,
           },
           opts,
         )

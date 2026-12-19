@@ -7,7 +7,10 @@ import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/Statu
 import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import type { VirtualInstrumentConfig } from '../../types/instrument.ts'
 import { parseNumberSeries, shortDigest } from '../../utils/format.ts'
-import { editInstrument, instrumentParameterEvidence, withTrackedValue } from '../../utils/instrumentEvidence.ts'
+import {
+  editInstrument, instrumentMediumMismatch, instrumentParameterEvidence,
+  synchronizeNominalInstrument, withTrackedValue,
+} from '../../utils/instrumentEvidence.ts'
 import { DiagnosticsForm } from '../analysis/DiagnosticsForm.tsx'
 import { DiagnosticsResults } from '../analysis/DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from '../analysis/useDiagnosticsStudy.ts'
@@ -67,6 +70,13 @@ export function VirtualExperimentsWorkspace({
   const compatiblePresets = instrument.builtinPresets.filter(
     (p) => !capability || capability.supported_instrument_kinds.includes(p.kind),
   )
+  const mediumMismatch = spec !== null && activeCfg !== null &&
+    instrumentMediumMismatch(activeCfg, spec.spectral_representation)
+  const sweepExtras = !spec || !activeCfg ? [] : compatiblePresets
+    .filter((p) => extraSweepPresetIds.includes(p.config_id) && p.config_id !== activeCfg.config_id)
+    .map((p) => synchronizeNominalInstrument(p, spec.spectral_representation))
+  const sweepMediumMismatch = mediumMismatch || (spec !== null && sweepExtras.some((p) =>
+    instrumentMediumMismatch(p, spec.spectral_representation)))
 
   const windowOrMediumMismatch =
     instrument.enabled &&
@@ -74,8 +84,7 @@ export function VirtualExperimentsWorkspace({
     activeCfg !== null &&
     (activeCfg.band_min_nm < spec.spectral_representation.source_min_nm ||
       activeCfg.band_max_nm > spec.spectral_representation.source_max_nm ||
-      (activeCfg.wavelength_medium ?? 'vacuum') !==
-        (spec.spectral_representation.wavelength_medium ?? 'vacuum'))
+      mediumMismatch)
 
   const updateCfg = (patch: Partial<VirtualInstrumentConfig>) => {
     if (!activeCfg) return
@@ -91,14 +100,11 @@ export function VirtualExperimentsWorkspace({
   }
 
   const runSweep = async () => {
-    if (!spec || !activeCfg || !sweepParam || !sweepValuesValid) return
-    const extras = compatiblePresets
-      .filter((p) => extraSweepPresetIds.includes(p.config_id) && p.config_id !== activeCfg.config_id)
-      .map((p) => editInstrument(p, {
-        wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-        band_min_nm: activeCfg.band_min_nm,
-        band_max_nm: activeCfg.band_max_nm,
-      }))
+    if (!spec || !activeCfg || !sweepParam || !sweepValuesValid || sweepMediumMismatch) return
+    const extras = sweepExtras.map((p) => editInstrument(p, {
+      band_min_nm: activeCfg.band_min_nm,
+      band_max_nm: activeCfg.band_max_nm,
+    }))
     await controller.runParameterSweep({
       scientific_spec: spec,
       numerical_options: scientificModel.numericalOptions,
@@ -162,7 +168,7 @@ export function VirtualExperimentsWorkspace({
           </span>
           <button
             type="button"
-            disabled={instrument.pending}
+            disabled={instrument.pending || mediumMismatch}
             onClick={() => void controller.adaptInstrumentWindowToSource()}
             className="workbench-secondary text-xs"
           >
@@ -184,7 +190,7 @@ export function VirtualExperimentsWorkspace({
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <button
                   type="button"
-                  disabled={instrument.pending || !spec}
+                  disabled={instrument.pending || !spec || mediumMismatch}
                   onClick={() => void controller.adaptInstrumentWindowToSource()}
                   className="workbench-secondary text-xs"
                 >
@@ -480,7 +486,7 @@ export function VirtualExperimentsWorkspace({
                   <NumberInput value={opticsGeometry.entrance_slit_um} step={5} onChange={(value) => controller.editOpticsGeometry({ entrance_slit_um: value })} />
                 </Field>
                 <div className="flex items-end">
-                  <button type="button" disabled={!spec || activeCfg.kind === 'ideal_spectrum' || opticsRun.status === 'pending'} onClick={() => void controller.deriveOptics()} className="workbench-secondary w-full text-xs">
+                  <button type="button" disabled={!spec || mediumMismatch || activeCfg.kind === 'ideal_spectrum' || opticsRun.status === 'pending'} onClick={() => void controller.deriveOptics()} className="workbench-secondary w-full text-xs">
                     {opticsRun.status === 'pending' ? '正在推导…' : '推导并写入 FWHM'}
                   </button>
                 </div>
@@ -568,7 +574,7 @@ export function VirtualExperimentsWorkspace({
               </div>
               <button
                 type="button"
-                disabled={observation.pending}
+                disabled={observation.pending || (instrument.enabled && mediumMismatch)}
                 onClick={() => void controller.observeWithInstrument()}
                 className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
               >
@@ -713,9 +719,10 @@ export function VirtualExperimentsWorkspace({
                 </div>
               </div>
             )}
+            {sweepMediumMismatch && <p role="status">请为扫描选择与源谱同介质的仪器。</p>}
             <button
               type="button"
-              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg || !sweepParam || !sweepValuesValid}
+              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg || !sweepParam || !sweepValuesValid || sweepMediumMismatch}
               onClick={() => void runSweep()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >

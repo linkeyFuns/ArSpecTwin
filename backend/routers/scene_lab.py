@@ -172,9 +172,7 @@ def virtual_adapt_window(request: AdaptInstrumentWindowRequest) -> VirtualInstru
     try:
         return request.resolve()
     except ValueError as error:
-        raise HTTPException(
-            status_code=422, detail="invalid source or instrument window",
-        ) from error
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @router.post("/virtual/sweep", response_model=WorkbenchSweepResponse)
