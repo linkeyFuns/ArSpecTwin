@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from arspectwin.instrument.virtual_twin import TrackedParameter, VirtualInstrumentConfig
 from backend.main import app
 from backend.runs import PROJECT_ROOT
-from backend.virtual_lab import VirtualLabService
+from backend.virtual_lab import ScientificObservationRequest, VirtualLabService
 
 
 def test_active_parameter_serialization_does_not_backfill_history() -> None:
@@ -197,3 +197,40 @@ def test_source_derived_bandpass_is_rejected_at_a_different_reference_wavelength
     assert any("参考波长" in reason for reason in preflight["rejection_reasons"])
     observe = client.post(f"{endpoint}/spec/observe", json=body)
     assert observe.status_code == 422 and "参考波长" in observe.json()["detail"]
+
+
+def test_unreferenced_legacy_bandpass_is_archived_but_blocked_for_new_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lab = VirtualLabService(PROJECT_ROOT, tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", lab)
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    presets = client.get(f"{endpoint}/presets").json()
+    config = next(p for p in presets["builtin_presets"] if p["config_id"] == "array-standard-v08")
+    config.update(band_min_nm=335.0, band_max_nm=378.0, optics_geometry=None)
+    config["ilsf_fwhm_nm"].update(value=0.082, source="physics_estimated", source_ref="")
+    spec = client.get(f"{endpoint}/preset-spec/n2_sps").json()
+    body = {"scientific_spec": spec, "instrument": config}
+
+    preflight = client.post(f"{endpoint}/spec/check-compatibility", json=body)
+    assert preflight.status_code == 200 and not preflight.json()["compatible"]
+    assert any("缺少来源和参考波长" in item for item in preflight.json()["rejection_reasons"])
+    response = client.post(f"{endpoint}/spec/observe", json=body)
+    assert response.status_code == 422
+    sweep = client.post(f"{endpoint}/sweep", json={
+        "scientific_spec": spec, "parameter": "n2_rotational_temperature_K",
+        "values": [650.0, 750.0], "instruments": [config],
+    })
+    assert sweep.status_code == 422 and "缺少来源和参考波长" in sweep.json()["detail"]
+
+    # Construct a historical archive with the pre-V0.9.3 acceptance behavior.
+    saved = lab.observe_spec(ScientificObservationRequest.model_validate({
+        **body, "persistence_options": {"save_artifacts": True},
+    }), replaying_archive=True)
+    restored = client.get(f"{endpoint}/runs/{saved.run_id}/configuration")
+    assert restored.status_code == 200
+    fwhm = restored.json()["instrument"]["ilsf_fwhm_nm"]
+    assert fwhm["value"] == 0.082 and fwhm["source"] == "physics_estimated"
+    replayed = client.post(f"{endpoint}/runs/{saved.run_id}/replay")
+    assert replayed.status_code == 200 and replayed.json()["replay_matched"]

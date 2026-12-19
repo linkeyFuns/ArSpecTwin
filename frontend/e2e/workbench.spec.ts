@@ -167,7 +167,7 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
 })
 
-test('rejects a saved optical bandwidth derived for a different source window', async ({ page }) => {
+test('retires mismatched or unreferenced optical bandwidths on load', async ({ page, request }) => {
   await openN2(page)
   await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
   await page.getByText(/光栅光学参数推导/).click()
@@ -188,6 +188,25 @@ test('rejects a saved optical bandwidth derived for a different source window', 
   await page.getByText(/保存与加载自定义仪器配置/).click()
   await page.getByRole('listitem').filter({ hasText: configId }).getByRole('button', { name: '加载' }).click()
   await expect(page.getByText(/光学推导与当前源谱不匹配/)).toBeVisible()
+  await expect(fwhm).toHaveValue('')
+
+  const presets = await (await request.get(`${virtual}/presets`)).json()
+  const base = presets.builtin_presets.find((preset: { config_id: string }) => preset.config_id === 'array-standard-v08')
+  const legacyId = 'browser-v092-unreferenced-bandpass'
+  const seeded = await request.post(`${virtual}/configs`, { data: {
+    config_id: legacyId,
+    config: {
+      ...base, band_min_nm: 335, band_max_nm: 378, optics_geometry: null,
+      ilsf_fwhm_nm: { value: 0.082, unit: 'nm', source: 'physics_estimated', source_ref: '' },
+    },
+  } })
+  expect(seeded.ok(), await seeded.text()).toBe(true)
+  await page.reload()
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByText(/保存与加载自定义仪器配置/).click()
+  await page.getByRole('listitem').filter({ hasText: legacyId }).getByRole('button', { name: '加载' }).click()
+  await expect(page.getByText(/旧仪器配置的推导带宽缺少来源和参考波长/)).toBeVisible()
   await expect(fwhm).toHaveValue('')
 })
 

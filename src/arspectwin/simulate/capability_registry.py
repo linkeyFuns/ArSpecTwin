@@ -439,11 +439,15 @@ def evaluate_scientific_compatibility(
     spec: ScientificModelSpec,
     instrument: VirtualInstrumentConfig | None = None,
     numerical_options: NumericalSynthesisOptions | None = None,
+    *,
+    replaying_archive: bool = False,
 ) -> DomainIntersectionResult:
     """Compute pre-flight multi-stage compatibility and Omega_valid domain intersection (A05).
 
     When ``instrument`` is ``None`` or ``ideal_spectrum``, instrument bounds NEVER restrict
     the physical source synthesis domain.
+
+    A verified historical replay may use the recorded estimate without provenance metadata.
     """
     record = resolve_capability_record(spec)
     reasons: list[str] = []
@@ -569,6 +573,12 @@ def evaluate_scientific_compatibility(
             optics = instrument.optics_geometry
             if optics is None or optics.reference_wavelength_nm != 0.5 * sum(req_window):
                 reasons.append("光栅推导带宽的参考波长与当前源谱不匹配，请重新推导")
+        fwhm = instrument.ilsf_fwhm_nm
+        if (
+            not replaying_archive and fwhm.value is not None and fwhm.source == "physics_estimated"
+            and not fwhm.source_ref.strip() and instrument.optics_geometry is None
+        ):
+            reasons.append("原推导带宽缺少来源和参考波长，请重新推导或填写用户输入值")
         if instrument.wavelength_medium is not spec.spectral_representation.wavelength_medium:
             reasons.append(
                 f"仪器波长介质 {instrument.wavelength_medium.value!r} 与源谱介质 "

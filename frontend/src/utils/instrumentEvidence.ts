@@ -1,4 +1,5 @@
 import type { TrackedParameter, VirtualInstrumentConfig } from '../types/instrument.ts'
+import type { ScientificModelSpec } from '../types/scientific-model.ts'
 
 export function withPreviousEvidence(
   previous: TrackedParameter | null | undefined,
@@ -52,8 +53,36 @@ export function opticsGeometryInput(config: VirtualInstrumentConfig) {
   return geometry
 }
 
+function hasUnreferencedBandpass(config: VirtualInstrumentConfig): boolean {
+  const fwhm = config.ilsf_fwhm_nm
+  return Boolean(fwhm?.value != null && fwhm.source === 'physics_estimated' &&
+    !fwhm.source_ref?.trim() && !config.optics_geometry)
+}
+
+export function activateInstrumentForSource(
+  config: VirtualInstrumentConfig, window: ScientificModelSpec['spectral_representation'] | undefined,
+) {
+  const medium = window?.wavelength_medium ?? 'vacuum'
+  const optics = config.optics_geometry
+  const windowDerived = optics?.source_ref === WORKBENCH_OPTICS_SOURCE ||
+    config.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE
+  const unreferenced = hasUnreferencedBandpass(config)
+  const stale = unreferenced || (windowDerived && (!window || !optics ||
+    (config.wavelength_medium ?? 'vacuum') !== medium ||
+    optics.reference_wavelength_nm !== (window.source_min_nm + window.source_max_nm) / 2))
+  const active = stale ? (invalidateDerivedBandpass(config) ?? config) : config
+  return {
+    config: window ? editInstrument(active, { wavelength_medium: medium }) : active,
+    opticsGeometry: opticsGeometryInput(config),
+    notice: unreferenced
+      ? '旧仪器配置的推导带宽缺少来源和参考波长，请重新推导。'
+      : stale ? '光学推导与当前源谱不匹配，请重新推导。' : '',
+  }
+}
+
 export function invalidateDerivedBandpass(config: VirtualInstrumentConfig | null): VirtualInstrumentConfig | null {
-  if (config?.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE) {
+  if (config && (config.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE ||
+    hasUnreferencedBandpass(config))) {
     return editInstrument(config, {
       optics_geometry: null,
       ilsf_fwhm_nm: withPreviousEvidence(config.ilsf_fwhm_nm, { unit: 'nm', source: 'unknown' }),

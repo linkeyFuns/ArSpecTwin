@@ -6,9 +6,9 @@ import { experimentApi } from '../api/services/experiment.ts'
 import { historyApi } from '../api/services/history.ts'
 import { simulationApi } from '../api/services/simulation.ts'
 import {
+  activateInstrumentForSource,
   editInstrument,
   invalidateDerivedBandpass,
-  opticsGeometryInput,
   withPreviousEvidence,
   WORKBENCH_OPTICS_SOURCE,
 } from '../utils/instrumentEvidence.ts'
@@ -1256,28 +1256,16 @@ export function createWorkbenchController(
         ) {
           return null
         }
-        const loadedCfg = loaded.config
-        const window = spec?.spectral_representation
-        const medium = window?.wavelength_medium ?? 'vacuum'
-        const optics = loadedCfg.optics_geometry
-        const windowDerived = optics?.source_ref === WORKBENCH_OPTICS_SOURCE ||
-          loadedCfg.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE
-        const opticsStale = windowDerived && (!window || !optics ||
-          (loadedCfg.wavelength_medium ?? 'vacuum') !== medium ||
-          optics.reference_wavelength_nm !== (window.source_min_nm + window.source_max_nm) / 2)
-        const compatible = opticsStale ? (invalidateDerivedBandpass(loadedCfg) ?? loadedCfg) : loadedCfg
-        const synced = window
-          ? editInstrument(compatible, { wavelength_medium: medium })
-          : compatible
+        const active = activateInstrumentForSource(loaded.config, spec?.spectral_representation)
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
-          config: synced,
-          opticsGeometry: opticsGeometryInput(loadedCfg),
-          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。${opticsStale ? '光学推导与当前源谱不匹配，请重新推导。' : ''}`,
+          config: active.config,
+          opticsGeometry: active.opticsGeometry,
+          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。${active.notice}`,
         })
-        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: synced.kind !== 'ideal_spectrum' })
+        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: active.config.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
-        return synced
+        return active.config
       } catch (err) {
         const latest = getState()
         if (
@@ -1424,10 +1412,13 @@ export function createWorkbenchController(
         dispatch({ type: 'UPDATE_NUMERICAL_OPTIONS', options: saved.numerical_options })
         if (saved.run_mode === 'virtual_observation') {
           if (saved.instrument) {
+            const active = activateInstrumentForSource(
+              saved.instrument, saved.scientific_spec.spectral_representation,
+            )
             dispatch({
-              type: 'UPDATE_INSTRUMENT_CONFIG', config: saved.instrument,
-              opticsGeometry: opticsGeometryInput(saved.instrument),
-              syncNotice: `已恢复观测归档 ${runId} 的仪器配置与参数来源。`,
+              type: 'UPDATE_INSTRUMENT_CONFIG', config: active.config,
+              opticsGeometry: active.opticsGeometry,
+              syncNotice: `已恢复观测归档 ${runId} 的仪器配置与参数来源。${active.notice}`,
             })
           }
           dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: saved.instrument_enabled === true })

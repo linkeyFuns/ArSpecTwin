@@ -1410,7 +1410,7 @@ class VirtualLabService:
         return build_preset_scientific_spec(template_id)
 
     def check_spec_compatibility(
-        self, req: ScientificCompatibilityRequest
+        self, req: ScientificCompatibilityRequest, *, replaying_archive: bool = False,
     ) -> DomainIntersectionResult:
         """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
         instrument = req.instrument if req.instrument_enabled else None
@@ -1422,6 +1422,7 @@ class VirtualLabService:
             spec,
             instrument,
             numerical_options=req.numerical_options,
+            replaying_archive=replaying_archive,
         )
 
     def check_compatibility(
@@ -2444,7 +2445,7 @@ class VirtualLabService:
                 })
             except (ValueError, KeyError, TypeError) as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
-            replayed_obs = self.observe_spec(obs_spec_req)
+            replayed_obs = self.observe_spec(obs_spec_req, replaying_archive=True)
         else:
             try:
                 obs_req = VirtualObserveRequest.model_validate(
@@ -2452,7 +2453,7 @@ class VirtualLabService:
                 )
             except (ValueError, TypeError) as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
-            replayed_obs = self.observe(obs_req)
+            replayed_obs = self.observe(obs_req, replaying_archive=True)
         archived_obs_sha = str(identities.get("observation_sha256", ""))
         five_ok = not recovered_temperature and (
             archived_five_part is None
@@ -2579,6 +2580,7 @@ class VirtualLabService:
         save_artifacts: bool,
         submitted_payload_builder: Callable[[VirtualInstrumentConfig], dict[str, object]],
         parent_run_id: str | None = None,
+        replaying_archive: bool = False,
     ) -> VirtualObserveResponse:
         spec = entry.resolved_spec()
         wl_src = entry.emergent.wavelength_m
@@ -2603,7 +2605,8 @@ class VirtualLabService:
 
         if enabled:
             compat = evaluate_scientific_compatibility(
-                spec, cfg, numerical_options=entry.numerical_options
+                spec, cfg, numerical_options=entry.numerical_options,
+                replaying_archive=replaying_archive,
             )
             if not compat.compatible:
                 raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
@@ -2860,7 +2863,9 @@ class VirtualLabService:
             }
         )
 
-    def observe_spec(self, req: ScientificObservationRequest) -> VirtualObserveResponse:
+    def observe_spec(
+        self, req: ScientificObservationRequest, *, replaying_archive: bool = False,
+    ) -> VirtualObserveResponse:
         """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
         entry: _CachedPhysicsEntry | None = None
         kinetics_recomputed = False
@@ -2910,6 +2915,7 @@ class VirtualLabService:
             random_seed=req.random_seed,
             save_artifacts=req.persistence_options.save_artifacts,
             parent_run_id=req.parent_run_id,
+            replaying_archive=replaying_archive,
             submitted_payload_builder=lambda cfg: {
                 "schema_version": "v091_scientific_observation_request",
                 "scientific_synthesis_request": normalized_synth.model_dump(mode="json"),
@@ -2919,7 +2925,9 @@ class VirtualLabService:
             },
         )
 
-    def observe(self, req: VirtualObserveRequest) -> VirtualObserveResponse:
+    def observe(
+        self, req: VirtualObserveRequest, *, replaying_archive: bool = False,
+    ) -> VirtualObserveResponse:
         """Legacy flat-request observation wrapper delegating to the authoritative engine."""
         entry: _CachedPhysicsEntry | None = None
         kinetics_recomputed = False
@@ -2975,6 +2983,7 @@ class VirtualLabService:
 
         return self._observe_with_entry(
             entry,
+            replaying_archive=replaying_archive,
             kinetics_recomputed=kinetics_recomputed,
             instrument_enabled=req.instrument_enabled,
             instrument=req.instrument,

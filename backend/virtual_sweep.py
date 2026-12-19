@@ -214,6 +214,7 @@ class WorkbenchSweepReplay(StrictModel):
 
 def _build_sweep(
     service: VirtualLabService, request: WorkbenchSweepRequest, run_id: str | None,
+    *, replaying_archive: bool = False,
 ) -> VirtualSweepDataset:
     """Bind each steady source once to the datasets layer's approved sweep operator."""
     conditions = tuple(
@@ -248,7 +249,8 @@ def _build_sweep(
                 ScientificCompatibilityRequest(
                     scientific_spec=spec, instrument=config,
                     numerical_options=request.numerical_options,
-                )
+                ),
+                replaying_archive=replaying_archive,
             )
             if not compatibility.compatible:
                 raise SimulatorInvalidRequestError("；".join(compatibility.rejection_reasons))
@@ -361,7 +363,7 @@ def replay_workbench_sweep(service: VirtualLabService, run_id: str) -> Workbench
         )
     except (KeyError, ValueError) as error:
         raise SimulatorUnavailableError("参数扫描归档请求无法重放") from error
-    replayed = _build_sweep(service, request, run_id).manifest
+    replayed = _build_sweep(service, request, run_id, replaying_archive=True).manifest
     return WorkbenchSweepReplay(
         run_id=run_id, archived_dataset_sha256=saved.dataset_sha256,
         replayed_dataset_sha256=replayed.dataset_sha256,
