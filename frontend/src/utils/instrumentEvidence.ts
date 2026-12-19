@@ -55,6 +55,14 @@ export function instrumentMediumMismatch(
     (config.wavelength_medium ?? 'vacuum') !== (window.wavelength_medium ?? 'vacuum')
 }
 
+function hasWavelengthEvidence(field: unknown): boolean {
+  return field !== null && typeof field === 'object' && 'source' in field && (
+    ('valid_wavelength_nm' in field && field.valid_wavelength_nm != null) ||
+    ('reviewed' in field && field.reviewed === true) ||
+    field.source === 'measured' || field.source === 'calibrated'
+  )
+}
+
 export function synchronizeNominalInstrument(
   config: VirtualInstrumentConfig, window: ScientificModelSpec['spectral_representation'],
 ): VirtualInstrumentConfig {
@@ -66,13 +74,12 @@ export function synchronizeNominalInstrument(
       curve.values.some((value) => value !== curve.values[0])),
   )
   const hasBoundEvidence = Object.values(config).some((field: unknown) =>
-    field !== null && typeof field === 'object' && 'source' in field && (
-      ('valid_wavelength_nm' in field && field.valid_wavelength_nm != null) ||
-      ('reviewed' in field && field.reviewed === true) ||
-      field.source === 'measured' || field.source === 'calibrated'
-    ),
+    hasWavelengthEvidence(field) || (field !== null && typeof field === 'object' &&
+      'previous_evidence' in field && hasWavelengthEvidence(field.previous_evidence)),
   )
-  if (config.mode === 'calibrated' || hasBoundCurve || hasBoundEvidence || config.valid_wavelength_nm ||
+  const hasVariableWidth = config.ilsf_fwhm_end_nm?.value != null &&
+    config.ilsf_fwhm_end_nm.value !== config.ilsf_fwhm_nm?.value
+  if (config.mode === 'calibrated' || hasBoundCurve || hasVariableWidth || hasBoundEvidence || config.valid_wavelength_nm ||
     config.optics_geometry || (config.wavelength_offset_nm?.value ?? 0) !== 0) return config
   return editInstrument(config, { wavelength_medium: window.wavelength_medium ?? 'vacuum' })
 }

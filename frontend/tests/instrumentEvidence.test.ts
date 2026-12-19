@@ -102,4 +102,16 @@ test('saved and calibrated wavelength coordinates survive a source medium change
   }
   assert.equal(synchronizeNominalInstrument(nominal, air).wavelength_medium, 'air')
   assert.equal(activateInstrumentForSource(nominal, air).config, nominal)
+
+  const varyingBandwidth: VirtualInstrumentConfig = {
+    ...nominal,
+    ilsf_fwhm_end_nm: { value: 0.31, unit: 'nm', source: 'user_defined', is_assumption: true },
+  }
+  assert.equal(synchronizeNominalInstrument(varyingBandwidth, air), varyingBandwidth)
+
+  const previousCalibration = editInstrument({ ...config, wavelength_medium: 'vacuum' }, {
+    ilsf_fwhm_nm: withTrackedValue(calibrated, 0.30, 'nm'),
+  })
+  assert.equal(previousCalibration.mode, 'parametric')
+  assert.equal(synchronizeNominalInstrument(previousCalibration, air), previousCalibration)
 })

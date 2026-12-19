@@ -73,7 +73,10 @@ def vacuum_broadband_option_rejections(
     if photon_energy_convention != "level_energy_difference":
         reasons.append("native vacuum plasma forward requires the level-energy convention")
     if self_absorption_mode == "explicit_4s_metastable_override":
-        reasons.append("native vacuum plasma forward has no reviewed 4s override")
+        reasons.append(
+            "native vacuum plasma forward has no reviewed 4s override "
+            "(explicit_4s_metastable_override requires air wavelength medium)"
+        )
     if requires_positive_continuum_density(WavelengthMedium.VACUUM, include_continuum) and (
         electron_density_m3 is None or electron_density_m3 <= 0.0
     ):
