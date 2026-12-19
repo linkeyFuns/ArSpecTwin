@@ -778,3 +778,21 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 | V09.1-F | 满足八项退役标准后删除 33 个历史前端文件与无外部依赖旧 API（含 `/api/workbench-v07/*`、`/api/broadband/ar-i/*`、`/api/scene-lab/run`、`/api/spectrum/preview` 等），历史数据改由版本化只读读取器访问。 |
 | V09.1-G | 统一 `RunManifest` + `ArtifactStore` 与源谱↔观测↔诊断关联，兼容历史 `runs/` 只读冷重放且不补齐推测值。 |
 | V09.1-H | 固化 15 项自动化架构守卫并输出 `v091-architecture-compliance` 报告，通过全库 `ruff`、`mypy`、`pytest`、前端 lint/build/test 与五组冻结历史正演。 |
+
+## V0.9.2 科学契约闭合与科研工作台验收整改（2026-12-17）
+
+基线 `main@4dce0cc`（PR #29 已合并），工作分支 `refactor/v092-contract-and-capability-closure`。本轮基于 V0.9.1 全库架构收敛审查报告执行针对性验收整改（C01–C11），不重做顶层架构，暂不新增物理模型模块，软件包正式版本元数据保持 `0.2.0`，冻结 `contract_v2.py`、五组历史正演、`EXP-AR-v1.0.0` 与 `m2_eedf` `unreviewed` 门禁不变。按 **P0（C01–C04）→ P1（C05–C10）→ P2（C11）** 分批推进，可按提交独立回滚。
+
+| 编号 | 优先级 | 验收条件 |
+|---|---|---|
+| C01 | P0 | 能力注册表 `ModelCapabilityRecord` 拆分四级覆盖域（`catalog_coverage_nm`、`executable_coverage_nm`、`validated_coverage_nm`、`diagnostic_coverage_nm`），Ar Boltzmann 可执行域严格对齐 `BroadbandForwardParameters`（190–1150 nm 且 `source_min_nm < 1100 nm`、`source_max_nm > 200 nm`），空气介质严格限制在 Peck–Reeder 185–1700 nm，任何预检通过但执行器因域越界崩溃的路径清零。 |
+| C02 | P0 | 建立全 7 类科学算子参数消费矩阵（`parameter_consumption.py`），透出至 `/api/scene-lab/virtual/capabilities` 并接入预检门禁；修复 M2 `wavelength_medium` / `photon_energy_convention` / `source_grid_points`、Ar/N₂ `lorentz_hwhm_m` / `max_rotational_quantum` 与瞬态 CR `photon_energy_convention` 透传，未被目标算子消费的参数在预检显式拒绝。 |
+| C03 | P0 | 前端五层状态机引入单调版本号与请求序列守卫，丢弃乱序/过期异步响应（源谱、兼容检查、观测、扫描、分析与归档）；修改仪器参数或噪声/随机种子时立即失效 `observation.result` 与兼容性结论，同时严格保留 `scientificModel.sourceResult` 缓存不重算动力学。 |
+| C04 | P0 | 后端 `parent_run_id` 血缘绑定强制执行存在性、纯物理源谱类型、SHA-256 归档完整性、源谱哈希与五元身份匹配校验；拒绝不存在、非源谱、参数不匹配或磁盘篡改的父运行。 |
+| C05 | P1 | 补齐前端五大工作台能力对账清单，核查并恢复前端收敛过程中遗漏的科研编辑入口（M2 EEDF、瞬态驱动、Ar/N₂ 独立叠加、N₂ 三重态、A1/A2/A3 与仪器详细配置）。 |
+| C06 | P1 | 修正前端状态耦合与仪器波段自动同步：切换空气/真空介质与源谱窗口时保持观测窗/仪器窗一致并显式提示。 |
+| C07 | P1 | 对齐 `ModelSpecForm` 输入范围与后端 `executable_coverage_nm`，并清晰呈现目录覆盖/可执行覆盖/核验覆盖差异。 |
+| C08 | P1 | 核查并治理 `VirtualLabService` 与历史遗留平铺接口（`/api/scene-lab/virtual/{synthesize,observe}`），明确兼容期限或彻底下线计划。 |
+| C09 | P1 | 在 `scripts/check_architecture_compliance.py` 中新增 C01–C04 对应的结构守卫，防止四级覆盖域、参数消费矩阵与血缘校验回归。 |
+| C10 | P1 | 补齐本地真实浏览器端到端验收（科学模拟 → 虚拟实验 → 光谱分析 → 数据与结果 → 实验与系统）。 |
+| C11 | P2 | 输出 V0.9.2 科研工作台验收报告与下一阶段物理开发准入门禁 $G _ {\mathrm{next}}$ 结论。 |

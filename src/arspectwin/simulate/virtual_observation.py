@@ -568,6 +568,7 @@ def observe_transient_solution_with_virtual_instrument(
     config: VirtualInstrumentConfig,
     intrinsic_gaussian_sigma_m: float = 2.0e-12,
     intrinsic_lorentz_hwhm_m: float = 0.0,
+    photon_energy_convention: PhotonEnergyConvention = LEGACY_PHOTON_ENERGY_CONVENTION,
     random_seed: int | None = None,
 ) -> VirtualObservationResult:
     """Observe a time-resolved TransientCRSolution via PMT+MCS or gated intensified array.
@@ -643,6 +644,7 @@ def observe_transient_solution_with_virtual_instrument(
             line_of_sight_m=line_of_sight_m,
             intrinsic_gaussian_sigma_pm=intrinsic_gaussian_sigma_m * 1e12,
             intrinsic_lorentz_hwhm_pm=intrinsic_lorentz_hwhm_m * 1e12,
+            photon_energy_convention=photon_energy_convention,
         )
         sampled_2d = (
             np.asarray(tr_obs.sampled_counts_per_bin, dtype=np.float64)
@@ -768,18 +770,18 @@ def observe_transient_solution_with_virtual_instrument(
         wavelength_medium=config.wavelength_medium,
         gaussian_sigma_m=intrinsic_gaussian_sigma_m,
         lorentz_hwhm_m=intrinsic_lorentz_hwhm_m,
-        photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+        photon_energy_convention=photon_energy_convention,
     )
     gate_v2 = spectrum_v2(
         _TransientGateSpectrumSource(
             wavelength_m=grid_m,
             spectral_density_W_m2_sr_m=cr_spec.spectral_density_W_m2_sr_m,
             wavelength_medium=config.wavelength_medium,
-            photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+            photon_energy_convention=photon_energy_convention,
         ),
         grid=SpectralGridDeclaration(
             wavelength_medium=config.wavelength_medium,
-            photon_energy_convention=LEGACY_PHOTON_ENERGY_CONVENTION,
+            photon_energy_convention=photon_energy_convention,
             spectral_density_unit=SpectralDensityUnit.PER_METRE,
         ),
     )

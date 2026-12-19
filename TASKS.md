@@ -1,5 +1,23 @@
 # 当前任务
 
+## V0.9.2 科学契约闭合与科研工作台验收整改
+
+基线 `main@4dce0cc`（PR #29 已合并），工作分支 `refactor/v092-contract-and-capability-closure`。验收见 [开发计划](tasks/plan.md#v092-科学契约闭合与科研工作台验收整改2026-12-17)。
+
+| 编号 | 优先级 | 状态 | 证据或验收 |
+|---|---|---|---|
+| C01 四级覆盖域与预检收敛 | P0 | DONE | `capability_registry.py` 拆分 `catalog_coverage_nm` / `executable_coverage_nm` / `validated_coverage_nm` / `diagnostic_coverage_nm`；Ar Boltzmann 可执行域严格对齐 190–1150 nm（`source_min_nm < 1100`、`source_max_nm > 200`），空气介质限制在 Peck–Reeder 185–1700 nm；`test_v092_p0_contract_closure.py` 覆盖 |
+| C02 全 7 算子参数消费矩阵与透传修复 | P0 | DONE | 新增 `src/arspectwin/simulate/parameter_consumption.py` 并透出至 `/api/scene-lab/virtual/capabilities` 与预检；修复 M2 `wavelength_medium` / `photon_energy_convention` / `source_grid_points`、Ar/N₂ `lorentz_hwhm_m` / `max_rotational_quantum`、瞬态 CR `photon_energy_convention` 透传；未消费参数在预检拦截并同步 OpenAPI 生成类型 |
+| C03 前端防竞态与仪器缓存失效 | P0 | DONE | `workbenchState.ts` 引入 `specRevision` / `instrumentRevision` 与异步请求序列守卫，丢弃过期/乱序响应；调整仪器或噪声/种子立即失效观测与兼容性结果且严格保留源谱缓存；`frontend/tests/workbench.behavior.test.ts` 6/6 通过 |
+| C04 后端运行血缘完整性校验 | P0 | DONE | `backend/virtual_lab.py:_verify_parent_source_run` 强制校验 12 位 hex、纯物理源谱归档类型、SHA-256 归档完整性（409 拦截磁盘篡改）、源谱哈希与五元物理/数值身份匹配（422 拦截错配与不存在父运行） |
+| C05 前端五大工作区科研编辑入口对账与恢复 | P1 | DONE | `ModelSpecForm.tsx` / `VirtualExperimentsWorkspace.tsx` / `AnalysisWorkspace.tsx` / `SystemWorkspace.tsx` / `SourceResultView.tsx` 补齐 7 类算子全参数编辑（Ar Boltzmann 展宽/连续谱/光程/光子能量/Ar II 模式切换，M2 `onset_policy`/线宽/网格/EEDF，N₂ 与 Ar/N₂ 线宽/`max_rotational_quantum`/光程，瞬态 CR 驱动/ODE 容差/轨迹摘要）、精细仪器参数与自定义配置保存/加载、多仪器扫描、共享光谱快速谱线识别及 7 算子消费矩阵 |
+| C06 前端介质/源谱窗口与观测窗口同步 | P1 | DONE | `workbenchState.ts` 在切换 `wavelength_medium` 时自动同步仪器介质并给出 `syncNotice`；`SimulationWorkspace.tsx` 与 `VirtualExperimentsWorkspace.tsx` 展示源谱/仪器窗口失配告警并提供一键 `adapt-instrument-window` 适配（保留物理源谱缓存）；`frontend/tests/workbench.behavior.test.ts` 7/7 通过 |
+| C07 ModelSpecForm 范围与四级覆盖域展示 | P1 | DONE | `ModelSpecForm.tsx` 动态按 `capability.executable_coverage_nm` 对齐波长输入上下界，完整展示目录/可执行/核验/诊断四级覆盖域及超核验域/空气 Peck–Reeder 色散告警；`SystemWorkspace.tsx` 能力表同步升级为四级覆盖列 |
+| C08 VirtualLabService 与平铺遗留端点治理 | P1 | DONE | `backend/routers/scene_lab.py` 为 `/api/scene-lab/virtual/{check-compatibility,synthesize,observe}` 标注 OpenAPI `deprecated=True` 并附加 `Deprecation: true` / `X-ArSpecTwin-Deprecated-Endpoint` / `X-ArSpecTwin-Successor-Endpoint` / `X-ArSpecTwin-Sunset-Phase: V1.0.0` 响应头；`docs/v09_compatibility_registry.json` 登记退役计划；`test_v092_p1_governance_and_guards.py` 核验 |
+| C09 架构守卫增补 C01–C04 回归拦截 | P1 | DONE | `scripts/check_architecture_compliance.py` 扩展至 19 项守卫（新增 `16_four_tier_coverage_domain_integrity`、`17_operator_parameter_consumption_matrix`、`18_parent_run_lineage_verification_guard`、`19_legacy_flat_endpoint_deprecation_governance`）并登记 V0.9.2 必选测试；实跑 `19/19 PASS` |
+| C10 本地真实浏览器端到端验收 | P1 | DONE | 启动生产 `uvicorn backend.main:app` 托管 `frontend/dist`（`http://127.0.0.1:8192/`），真实浏览器完成五大工作区端到端闭环（四级覆盖、介质同步、源谱合成 `34a0d23a1bb6`、缓存命中观测 `7466c26bd62b` 含 `parent_run_id`、双轴扫描泄漏通过、快速谱线识别 10 峰、单线拟合、N₂ $T _ {\mathrm{rot}}$ 诊断、冷重放完全一致、45 条历史只读归档、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 与 7 算子矩阵）；服务端 25 条请求全 `200 OK`，0 控制台/网络报错 |
+| C11 V0.9.2 验收报告与准入门禁结论 | P2 | DONE | 实测覆盖模式刷新 [19 项架构合规报告](docs/reports/architecture-compliance.md)（`19/19 PASS`，`coverage_mode=measured`）；交付 [V0.9.2 验收整改报告](docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)（ $G _ {\mathrm{next,local}} = \mathrm{TRUE}$ ，总门禁待授权推送与远端 CI 合入）；同步 `docs/project_status.{zh,en}.md`、`docs/README.md`、`CHANGELOG.md` 与 `tasks/todo.md` |
+
 ## V0.9.1 全库架构收敛、科研能力统一与历史实现退役
 
 基线 `main@b2ea473`，工作分支 `refactor/v091-architecture-consolidation`。验收见 [开发计划](tasks/plan.md#v091-全库架构收敛科研能力统一与历史实现退役)。

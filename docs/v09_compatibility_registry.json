@@ -378,5 +378,28 @@
       "workflows/run_velocity_instrument_scan_v2.py:main"
     ]
   ],
+  "deprecated_flat_endpoints": {
+    "/api/scene-lab/virtual/check-compatibility": {
+      "status": "deprecated_in_v092",
+      "successor": "/api/scene-lab/virtual/spec/check-compatibility",
+      "sunset_phase": "V1.0.0",
+      "frontend_usage_allowed": false,
+      "retention_reason": "Thin compatibility adapter delegating to check_spec_compatibility for V0.8-R regression suite until V1.0.0 retirement."
+    },
+    "/api/scene-lab/virtual/synthesize": {
+      "status": "deprecated_in_v092",
+      "successor": "/api/scene-lab/virtual/spec/synthesize",
+      "sunset_phase": "V1.0.0",
+      "frontend_usage_allowed": false,
+      "retention_reason": "Thin compatibility adapter delegating via migrate_legacy_virtual_physics_request for V0.8-R tests and legacy CLI alias until V1.0.0 retirement."
+    },
+    "/api/scene-lab/virtual/observe": {
+      "status": "deprecated_in_v092",
+      "successor": "/api/scene-lab/virtual/spec/observe",
+      "sunset_phase": "V1.0.0",
+      "frontend_usage_allowed": false,
+      "retention_reason": "Thin compatibility adapter delegating via _observe_with_entry for V0.8-R tests and legacy CLI alias until V1.0.0 retirement."
+    }
+  },
   "source_commit": "ffd51ccb0e6c32f2e53a627cd7bed6eb4241e89c"
 }

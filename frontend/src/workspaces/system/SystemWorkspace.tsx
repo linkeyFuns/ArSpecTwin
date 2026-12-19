@@ -2,6 +2,10 @@ import { useEffect } from 'react'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 
+function fmtDomain(range: [number, number] | null | undefined): string {
+  return range ? `${range[0]} – ${range[1]}` : '未开放'
+}
+
 export function SystemWorkspace() {
   const { state, controller } = useWorkbench()
   const { scientificModel, runs } = state
@@ -40,7 +44,7 @@ export function SystemWorkspace() {
 
       <div className="workbench-card space-y-3">
         <h2 className="text-sm font-semibold text-slate-900">
-          后端权威科学能力注册表（{scientificModel.capabilities.length} 项）
+          后端权威科学能力注册表与四级覆盖域（{scientificModel.capabilities.length} 项）
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
@@ -48,8 +52,10 @@ export function SystemWorkspace() {
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-1.5 pr-3">能力标识</th>
                 <th className="py-1.5 pr-3">物种</th>
-                <th className="py-1.5 pr-3">时间域</th>
-                <th className="py-1.5 pr-3">有效波段 (nm)</th>
+                <th className="py-1.5 pr-3">目录覆盖 (nm)</th>
+                <th className="py-1.5 pr-3">可执行覆盖 (nm)</th>
+                <th className="py-1.5 pr-3">核验覆盖 (nm)</th>
+                <th className="py-1.5 pr-3">诊断覆盖 (nm)</th>
                 <th className="py-1.5 pr-3">证据 / 审核状态</th>
                 <th className="py-1.5">说明</th>
               </tr>
@@ -59,8 +65,10 @@ export function SystemWorkspace() {
                 <tr key={cap.capability_id}>
                   <td className="py-2 pr-3 font-mono text-[11px]">{cap.capability_id}</td>
                   <td className="py-2 pr-3">{cap.species.join(', ')}</td>
-                  <td className="py-2 pr-3 font-mono text-[11px]">{cap.temporal_regime}</td>
-                  <td className="py-2 pr-3 font-mono text-[11px]">{cap.wavelength_valid_nm.join(' – ')}</td>
+                  <td className="py-2 pr-3 font-mono text-[11px] text-slate-500">{fmtDomain(cap.catalog_coverage_nm)}</td>
+                  <td className="py-2 pr-3 font-mono text-[11px] font-medium text-[#184b54]">{fmtDomain(cap.executable_coverage_nm)}</td>
+                  <td className="py-2 pr-3 font-mono text-[11px]">{fmtDomain(cap.validated_coverage_nm)}</td>
+                  <td className="py-2 pr-3 font-mono text-[11px]">{fmtDomain(cap.diagnostic_coverage_nm)}</td>
                   <td className="py-2 pr-3">
                     <InfoBadge tone={cap.review_status === 'unreviewed' ? 'warn' : 'ok'}>
                       {cap.evidence_level} · {cap.review_status}
@@ -73,6 +81,49 @@ export function SystemWorkspace() {
           </table>
         </div>
       </div>
+
+      {scientificModel.operatorConsumption.length > 0 && (
+        <div className="workbench-card space-y-3">
+          <h2 className="text-sm font-semibold text-slate-900">
+            科学算子参数消费矩阵（{scientificModel.operatorConsumption.length} 类算子）
+          </h2>
+          <p className="text-xs text-slate-600">
+            与后端 /api/scene-lab/virtual/capabilities 实时同步；未消费参数在兼容性预检阶段拦截。
+          </p>
+          <div className="space-y-2">
+            {scientificModel.operatorConsumption.map((op) => (
+              <details key={op.operator_key} className="rounded-md border border-slate-200 bg-slate-50/70 p-2.5 text-xs">
+                <summary className="cursor-pointer font-mono font-medium text-slate-800">
+                  {op.operator_key}{' '}
+                  <span className="font-sans font-normal text-slate-500">
+                    （展宽：{op.supported_broadening_modes.join(', ')} · 光子能量：{op.supported_photon_energy_conventions.join(', ')}）
+                  </span>
+                </summary>
+                <div className="mt-2 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[11px]">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-1 pr-3">参数路径</th>
+                        <th className="py-1 pr-3">消费状态</th>
+                        <th className="py-1">说明</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {op.entries.map((entry) => (
+                        <tr key={entry.parameter_path}>
+                          <td className="py-1 pr-3 font-mono">{entry.parameter_path}</td>
+                          <td className="py-1 pr-3 font-mono">{entry.status}</td>
+                          <td className="py-1 text-slate-600">{entry.notes}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="workbench-card space-y-3">
         <h2 className="text-sm font-semibold text-slate-900">

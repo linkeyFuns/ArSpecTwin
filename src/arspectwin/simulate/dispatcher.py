@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Generic, Literal, TypeVar
+from typing import Generic, TypeVar
 
 from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
 from arspectwin.simulate.capability_registry import (
@@ -24,37 +24,19 @@ from arspectwin.simulate.capability_registry import (
     evaluate_scientific_compatibility,
     resolve_capability_record,
 )
+from arspectwin.simulate.parameter_consumption import (
+    ALL_OPERATOR_KEYS,
+    OperatorKey,
+)
+from arspectwin.simulate.parameter_consumption import (
+    resolve_operator_key as _resolve_operator_key,
+)
 from arspectwin.simulate.scientific_spec import (
-    BoltzmannNeutralGasPopulationSpec,
-    BoltzmannUpperColumnPopulationSpec,
-    MolecularRotationalBoltzmannSpec,
-    PrescribedArN2SuperpositionSpec,
-    ReducedCRSteadyPopulationSpec,
-    ReducedCRTransientPopulationSpec,
+    NumericalSynthesisOptions,
     ScientificModelSpec,
 )
 
 ResultT = TypeVar("ResultT")
-
-OperatorKey = Literal[
-    "ar_boltzmann_broadband",
-    "m2_cr_steady_maxwellian",
-    "m2_cr_steady_eedf",
-    "n2_sps_hund_b",
-    "n2_sps_triplet_reference",
-    "ar_n2_independent_superposition",
-    "transient_ar_i_stiff_cr",
-]
-
-ALL_OPERATOR_KEYS: tuple[OperatorKey, ...] = (
-    "ar_boltzmann_broadband",
-    "m2_cr_steady_maxwellian",
-    "m2_cr_steady_eedf",
-    "n2_sps_hund_b",
-    "n2_sps_triplet_reference",
-    "ar_n2_independent_superposition",
-    "transient_ar_i_stiff_cr",
-)
 
 
 class ScientificModelValidationError(ValueError):
@@ -86,8 +68,11 @@ class ScientificModelValidator:
         self,
         spec: ScientificModelSpec,
         instrument: VirtualInstrumentConfig | None = None,
+        numerical_options: NumericalSynthesisOptions | None = None,
     ) -> DomainIntersectionResult:
-        compat = evaluate_scientific_compatibility(spec, instrument)
+        compat = evaluate_scientific_compatibility(
+            spec, instrument, numerical_options=numerical_options
+        )
         if not compat.compatible:
             raise ScientificModelValidationError(compat.rejection_reasons)
         return compat
@@ -103,22 +88,7 @@ class CapabilityResolver:
     """
 
     def resolve_operator_key(self, spec: ScientificModelSpec) -> OperatorKey:
-        pop = spec.population_model
-        if isinstance(pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)):
-            return "ar_boltzmann_broadband"
-        if isinstance(pop, ReducedCRSteadyPopulationSpec):
-            if pop.eedf_model == "maxwellian":
-                return "m2_cr_steady_maxwellian"
-            return "m2_cr_steady_eedf"
-        if isinstance(pop, MolecularRotationalBoltzmannSpec):
-            if spec.radiation_structure.molecular_coupling == "exact_3pi_triplet_reference":
-                return "n2_sps_triplet_reference"
-            return "n2_sps_hund_b"
-        if isinstance(pop, PrescribedArN2SuperpositionSpec):
-            return "ar_n2_independent_superposition"
-        if isinstance(pop, ReducedCRTransientPopulationSpec):
-            return "transient_ar_i_stiff_cr"
-        raise ValueError(f"Unsupported population_model kind: {pop.kind!r}")
+        return _resolve_operator_key(spec)
 
     def resolve(
         self,
@@ -168,8 +138,11 @@ class ScientificTaskDispatcher(Generic[ResultT]):
         spec: ScientificModelSpec,
         *,
         instrument: VirtualInstrumentConfig | None = None,
+        numerical_options: NumericalSynthesisOptions | None = None,
     ) -> ValidatedModelContext:
-        compat = self._validator.validate(spec, instrument)
+        compat = self._validator.validate(
+            spec, instrument, numerical_options=numerical_options
+        )
         return self._resolver.resolve(spec, compat)
 
     def dispatch(
@@ -177,9 +150,12 @@ class ScientificTaskDispatcher(Generic[ResultT]):
         spec: ScientificModelSpec,
         *args: object,
         instrument: VirtualInstrumentConfig | None = None,
+        numerical_options: NumericalSynthesisOptions | None = None,
         **kwargs: object,
     ) -> ResultT:
-        context = self.resolve(spec, instrument=instrument)
+        context = self.resolve(
+            spec, instrument=instrument, numerical_options=numerical_options
+        )
         operator = self._operators.get(context.operator_key)
         if operator is None:
             raise OperatorNotRegisteredError(

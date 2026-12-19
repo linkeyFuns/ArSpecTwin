@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse
 
 from arspectwin.instrument.virtual_twin import (
@@ -59,6 +59,16 @@ from backend.workbench_operations import (
 )
 
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
+
+_SUNSET_PHASE_LEGACY_FLAT = "V1.0.0"
+
+
+def _mark_deprecated_flat_route(response: Response, *, successor: str) -> None:
+    """Attach standard deprecation metadata headers to legacy flat virtual-lab routes (C08)."""
+    response.headers["Deprecation"] = "true"
+    response.headers["X-ArSpecTwin-Deprecated-Endpoint"] = "true"
+    response.headers["X-ArSpecTwin-Successor-Endpoint"] = successor
+    response.headers["X-ArSpecTwin-Sunset-Phase"] = _SUNSET_PHASE_LEGACY_FLAT
 
 
 class ArIIAbundance(StrictModel):
@@ -138,10 +148,18 @@ def virtual_spec_observe(
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@router.post("/virtual/check-compatibility", response_model=DomainIntersectionResult)
+@router.post(
+    "/virtual/check-compatibility",
+    response_model=DomainIntersectionResult,
+    deprecated=True,
+)
 def virtual_check_compatibility(
     request: VirtualCompatibilityCheckRequest,
+    response: Response,
 ) -> DomainIntersectionResult:
+    _mark_deprecated_flat_route(
+        response, successor="/api/scene-lab/virtual/spec/check-compatibility",
+    )
     return virtual_lab_service.check_compatibility(request)
 
 
@@ -190,8 +208,16 @@ def virtual_sweep_replay(run_id: str) -> WorkbenchSweepReplay:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
-@router.post("/virtual/synthesize", response_model=VirtualSynthesizeResponse)
-def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeResponse:
+@router.post(
+    "/virtual/synthesize",
+    response_model=VirtualSynthesizeResponse,
+    deprecated=True,
+)
+def virtual_synthesize(
+    request: VirtualPhysicsRequest,
+    response: Response,
+) -> VirtualSynthesizeResponse:
+    _mark_deprecated_flat_route(response, successor="/api/scene-lab/virtual/spec/synthesize")
     try:
         return SYNTHESIZE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:
@@ -200,8 +226,16 @@ def virtual_synthesize(request: VirtualPhysicsRequest) -> VirtualSynthesizeRespo
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@router.post("/virtual/observe", response_model=VirtualObserveResponse)
-def virtual_observe(request: VirtualObserveRequest) -> VirtualObserveResponse:
+@router.post(
+    "/virtual/observe",
+    response_model=VirtualObserveResponse,
+    deprecated=True,
+)
+def virtual_observe(
+    request: VirtualObserveRequest,
+    response: Response,
+) -> VirtualObserveResponse:
+    _mark_deprecated_flat_route(response, successor="/api/scene-lab/virtual/spec/observe")
     try:
         return OBSERVE(virtual_lab_service, request)
     except SimulatorUnavailableError as error:

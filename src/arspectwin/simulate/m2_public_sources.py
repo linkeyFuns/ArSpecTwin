@@ -44,6 +44,10 @@ from arspectwin.simulate.scene import (
     m2_scene_sources,
     synthesize_scene,
 )
+from arspectwin.spectra.photon_energy import (
+    LEGACY_PHOTON_ENERGY_CONVENTION,
+    PhotonEnergyConvention,
+)
 
 DEFAULT_M2_ATOMIC_SNAPSHOT_REL = (
     Path("reports") / "m2_radiative_coverage_20261021_v0.1.0" / "candidate-atomic.yaml"
@@ -365,6 +369,8 @@ class M2PublicSourceRepository:
         wavelength_medium: Literal[
             WavelengthMedium.AIR, WavelengthMedium.VACUUM
         ] = WavelengthMedium.VACUUM,
+        photon_energy_convention: PhotonEnergyConvention = LEGACY_PHOTON_ENERGY_CONVENTION,
+        source_grid_points: int = 2001,
     ) -> SceneSpectrum[M2SourceResult]:
         loaded = self.load_public_inputs()
         source = M2SourceInput(
@@ -387,6 +393,8 @@ class M2PublicSourceRepository:
             sampling_fwhm_m=sampling_fwhm_m,
             intrinsic_gaussian_sigma_pm=gaussian_sigma_pm,
             intrinsic_lorentz_hwhm_pm=lorentz_hwhm_pm,
+            photon_energy_convention=photon_energy_convention,
+            source_grid_points=source_grid_points,
         )
         spec = SourceSynthesisSpec(
             run_id=uuid.uuid4().hex[:12],
@@ -420,6 +428,8 @@ class M2PublicSourceRepository:
         wavelength_medium: Literal[
             WavelengthMedium.AIR, WavelengthMedium.VACUUM
         ] = WavelengthMedium.VACUUM,
+        photon_energy_convention: PhotonEnergyConvention = LEGACY_PHOTON_ENERGY_CONVENTION,
+        source_grid_points: int = 2001,
     ) -> SceneSpectrum[M2EEDFSourceResult]:
         loaded, manifest_binding = self.load_verified_eedf_inputs()
         source = M2EEDFSourceInput(
@@ -442,6 +452,8 @@ class M2PublicSourceRepository:
             sampling_fwhm_m=sampling_fwhm_m,
             intrinsic_gaussian_sigma_pm=gaussian_sigma_pm,
             intrinsic_lorentz_hwhm_pm=lorentz_hwhm_pm,
+            photon_energy_convention=photon_energy_convention,
+            source_grid_points=source_grid_points,
         )
         spec = SourceSynthesisSpec(
             run_id=uuid.uuid4().hex[:12],

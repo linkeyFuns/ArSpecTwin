@@ -3239,3 +3239,91 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
    - `backend/virtual_lab.py` 仍保留 2 个内部兼容平铺端点（`/api/scene-lab/virtual/{synthesize,observe}`）服务既有内部测试与过渡 CLI 别名（新前端已零调用），可于下一阶段完成外部依赖确认后彻底移除；
    - `src/arspectwin/` 内 6 组历史 M1/kinetics 模块级 SCC 循环依赖仍按基线棘轮锁死（零新增）。
 6. **接续计划**。经负责人审查固定提交并授权后推送 `refactor/v091-architecture-consolidation`、创建 PR 并核验远端 GitHub Actions 全矩阵通过；若需回滚可按 Commit 1–9 任意边界回退至 `main @ b2ea473`。
+
+## 2026-12-17 V0.9.2 P0 科学契约闭合（C01–C04）
+
+执行环境：Antigravity／Windows；分支 `refactor/v092-contract-and-capability-closure`（基线 `main @ 4dce0cc`，PR #29 已合并）。
+
+1. **改动**。
+   - C01 四级覆盖域：`src/arspectwin/simulate/capability_registry.py`（`ModelCapabilityRecord` 拆分 `catalog_coverage_nm` / `executable_coverage_nm` / `validated_coverage_nm` / `diagnostic_coverage_nm` 并增加包含层级校验；`evaluate_scientific_compatibility` 收紧 Ar Boltzmann 可执行域至 190–1150 nm 且 `source_min_nm < 1100`、`source_max_nm > 200`，空气介质限制在 Peck–Reeder 185–1700 nm，超出核验域给出显式警告）。
+   - C02 参数消费矩阵与透传修复：新增 `src/arspectwin/simulate/parameter_consumption.py`（7 类算子参数消费矩阵与预检器）；更新 `src/arspectwin/simulate/dispatcher.py`、`capability_registry.py`、`m2_public_sources.py`、`multispecies_scene.py`、`virtual_observation.py`、`backend/virtual_lab.py`、`frontend/src/api/generated/api.generated.ts`。
+   - C03 前端防竞态与缓存失效：`frontend/src/hooks/workbenchState.ts`、`frontend/tests/workbench.behavior.test.ts`。
+   - C04 运行血缘完整性校验：`backend/virtual_lab.py`（新增 `_verify_parent_source_run` 并在 `_observe_with_entry` 强制拦截）。
+   - 回归测试与治理文档：新增 `tests/test_v092_p0_contract_closure.py`；登记 `tasks/plan.md`、`TASKS.md` 与 `tasks/todo.md`。
+2. **能力**。
+   - 消除 Ar Boltzmann 与空气色散“预检放行、执行越界崩溃”路径，前后端统一区分目录覆盖、可执行覆盖、核验覆盖与诊断覆盖四级波段。
+   - `/api/scene-lab/virtual/capabilities` 透出全部 7 类算子参数消费矩阵；预检显式拒绝目标算子未消费参数（如稳态非 Ar Boltzmann 的自吸收/背景连续谱、瞬态 CR 未消费 `gaussian_sigma_m` 等）；M2 源谱正确消费 `wavelength_medium` / `photon_energy_convention` / `source_grid_points`，Ar/N₂ 独立叠加正确消费 `lorentz_hwhm_m` / `max_rotational_quantum`，瞬态 CR 观测链移除硬编码 `LEGACY_PHOTON_ENERGY_CONVENTION` 并消费请求中的 `photon_energy_convention`。
+   - 前端状态机通过 `specRevision` / `instrumentRevision` 与请求序号丢弃乱序/过期异步响应；修改仪器参数、开关、噪声或随机种子时立即失效旧观测与兼容性结果，同时严格保留物理源谱缓存不重算等离子体动力学。
+   - 观测运行绑定 `parent_run_id` 时强制核验 12 位十六进制格式、归档存在性、纯物理源谱类型、磁盘 SHA-256 完整性（篡改返回 409）、源谱哈希及五元物理/数值身份匹配（错配/非源谱/不存在返回 422）。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m pytest --basetemp <scratch>\pytest-v092-p0-v2 tests/test_v092_p0_contract_closure.py -v`：`14 passed, 0 failed, 0 skipped`；
+   - `.venv\Scripts\python.exe -m pytest --basetemp <scratch>\pytest-v092-reg tests/test_v08_r*.py tests/test_v09*.py -q`（13 个文件）：`103 passed, 0 failed, 0 skipped`；
+   - `.venv\Scripts\python.exe -m pytest --basetemp <scratch>\pytest-v092-backend tests/test_backend_diagnostics.py tests/test_backend_experiment_interface.py tests/test_backend_hardening.py tests/test_backend_run_paths.py tests/test_backend_static.py tests/test_backend_virtual_lab.py -q`：`42 passed, 1 skipped, 0 failed`（跳过项为沙盒环境下 Windows junction 权限拒绝 `tests/test_backend_run_paths.py:87`）；
+   - `frontend/`：`npm run lint`（`oxlint`）0 warning / 0 error；`npm run build`（`tsc -b && vite build`）41 modules 通过；`npm test`（`node --test tests/*.test.ts`）`6 passed, 0 failed`；
+   - `.venv\Scripts\python.exe -m ruff check .`：All checks passed!（0 错）；
+   - `.venv\Scripts\python.exe -m mypy src backend`：Success: no issues found in 484 source files；
+   - `.venv\Scripts\python.exe -m scripts.audit_package_imports --check`：`modules=484 package_edges=127`，V0.3 与 L0–L6 边界通过；
+   - `.venv\Scripts\python.exe -m scripts.check_architecture_compliance`：`V0.9.1 architecture checks: 15; failed: 0`；
+   - `.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：`5 cases matched exactly.`；
+   - `git hash-object src/arspectwin/spectra/contract_v2.py`：`7a450905fba892d1a7f920458a69256384c46160`（冻结契约字节未变）；
+   - `.venv\Scripts\python.exe docs/textbook/verify_textbook.py`：PASSED（23 篇教材 0 断链、0 缺失仓库路径）；`TASKS.md` 全文及本轮 `tasks/plan.md`、`tasks/todo.md` 新增段落 GFM 数学公式与链接核验 0 错。
+4. **科学影响**。未修改任何已验证物理公式、常数、截面数据、拟合边界或容差；Ar Boltzmann 默认行为、v03 五组历史正演、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 隔离、`m2_eedf` `unreviewed` 状态与软件包版本 `0.2.0` 全部保持不变。仅闭合配置到算子的参数透传缺口、收紧未验证/不可执行域预检并强化血缘完整性验证。
+5. **已知问题与未运行项**。
+   - 本轮为 V0.9.2 P0（C01–C04）交付，P1（C05–C10）与 P2（C11）尚未开始；
+   - 未运行 3500+ 项全库标记 pytest 与远端 GitHub Actions CI；尚未推送远端或创建 PR；
+   - `tests/test_backend_run_paths.py:87` 在当前沙盒下因 Windows junction 创建权限跳过 1 项。
+6. **接续计划**。向负责人汇报 P0（C01–C04）实测证据，经确认后在同一任务分支继续推进 P1（C05–C10）与 P2（C11）；如需回滚可直接撤销本提交退回 `main @ 4dce0cc`。
+
+## 2026-12-17 V0.9.2 P1 前端科研能力闭环、平铺接口弃用治理、19 项守卫与浏览器 E2E（C05–C10）
+
+执行环境：Antigravity／Windows；分支 `refactor/v092-contract-and-capability-closure`（基线 `c159fe7`，上游 `main @ 4dce0cc`）。
+
+1. **改动**。
+   - C05 / C06 / C07 前端工作台与状态机：`frontend/src/types/scientific-model.ts`、`frontend/src/hooks/workbenchState.ts`、`frontend/src/workspaces/simulation/ModelSpecForm.tsx`、`frontend/src/workspaces/simulation/SimulationWorkspace.tsx`、`frontend/src/workspaces/simulation/SourceResultView.tsx`、`frontend/src/workspaces/virtual-experiments/VirtualExperimentsWorkspace.tsx`、`frontend/src/workspaces/analysis/AnalysisWorkspace.tsx`、`frontend/src/workspaces/system/SystemWorkspace.tsx`、`frontend/tests/workbench.behavior.test.ts`。
+   - C08 平铺遗留端点治理：`backend/routers/scene_lab.py`、`docs/v09_compatibility_registry.json`。
+   - C09 19 项架构守卫与回归测试：`scripts/check_architecture_compliance.py`、新增 `tests/test_v092_p1_governance_and_guards.py`。
+   - 治理记录：`TASKS.md`、`tasks/todo.md`。
+2. **能力**。
+   - 五大科研工作区对齐 C02 7 算子参数消费矩阵：`ModelSpecForm` 按 `capability.executable_coverage_nm` 动态约束波长输入并完整呈现四级覆盖域及超核验域/空气 Peck–Reeder 色散告警；补齐 Ar Boltzmann 展宽/连续谱/光程/光子能量/Ar II 模式、M2 `onset_policy`/线宽/网格/EEDF、N₂ 与 Ar/N₂ 线宽/`max_rotational_quantum`/光程、瞬态 CR 驱动/ODE 容差/轨迹摘要、虚拟仪器精细参数与自定义配置保存/加载、多仪器扫描、共享光谱快速谱线识别，以及系统页四级覆盖域表与 7 算子参数消费矩阵。
+   - 切换 `wavelength_medium` 时前端自动同步虚拟仪器波长介质并提示；源谱与仪器观测窗口失配时显示明确告警，并提供一键调用 `/api/scene-lab/virtual/adapt-instrument-window` 自动适配，严格保留物理源谱缓存不重算动力学。
+   - 三个平铺遗留端点（`/api/scene-lab/virtual/{check-compatibility,synthesize,observe}`）在 OpenAPI 标记 `deprecated=True`，返回 `Deprecation: true`、`X-ArSpecTwin-Deprecated-Endpoint: true`、`X-ArSpecTwin-Successor-Endpoint` 与 `X-ArSpecTwin-Sunset-Phase: V1.0.0`，并在兼容性台账登记退役计划（禁止新前端调用）。
+   - 架构合规守卫从 15 项扩展至 19 项，固化四级覆盖域包含关系、7 算子消费矩阵与预检拦截、父源谱血缘完整性验证及平铺遗留端点弃用治理的自动化回归拦截。
+3. **命令与结果**。
+   - `.venv\Scripts\python.exe -m ruff check .`：All checks passed!（0 错）；
+   - `.venv\Scripts\python.exe -m mypy src backend`：Success: no issues found in 484 source files；
+   - `.venv\Scripts\python.exe -m scripts.audit_package_imports --check`：`modules=484 package_edges=127`，V0.3 与 L0–L6 依赖边界通过；
+   - `.venv\Scripts\python.exe -m scripts.check_architecture_compliance --output-dir <scratch>\compliance-v092-p1`：`V0.9.1 architecture checks: 19; failed: 0`；
+   - `.venv\Scripts\python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json`：`5 cases matched exactly.`；
+   - `git hash-object src/arspectwin/spectra/contract_v2.py`：`7a450905fba892d1a7f920458a69256384c46160`（冻结契约字节未变）；
+   - `.venv\Scripts\python.exe -m pytest --basetemp <scratch>\pytest-v092-p1-all <20 个 V0.8-R / V0.9.x / backend 测试文件> -q`：`161 passed, 1 skipped, 0 failed`（132.11s；唯一跳过为当前沙盒 Windows junction 权限 `tests/test_backend_run_paths.py:87`）；
+   - `frontend/`：`npm run lint`（`oxlint` 35 files）0 warning / 0 error；`npm run build`（`tsc -b && vite build`）41 modules 通过；`npm test`（`node --test tests/*.test.ts`）`7 passed, 0 failed`；
+   - 真实浏览器 E2E（本地 `uvicorn backend.main:app --host 127.0.0.1 --port 8192` 托管 `frontend/dist`，结束后已停服）：五大工作区全流程通过（四级覆盖域展示、空气介质自动同步、源谱合成 `34a0d23a1bb6` / `physics_cache_id: 0664c80b9148`、缓存命中观测 `7466c26bd62b` 复用源谱且绑定 `parent_run_id: 34a0d23a1bb6`、双轴参数扫描泄漏审计 PASS、快速谱线识别 10 峰、单线轮廓拟合 `fitted`、N₂ $T _ {\mathrm{rot}}$ 诊断收敛 `692.8 K`、冷重放校验 `确定性重放完全一致`、45 条历史只读归档、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 与 7 算子消费矩阵）；浏览器 0 控制台/页内异常，Uvicorn 服务端日志确认全部 25 条请求返回 `200 OK` 且零调用已弃用平铺端点；
+   - `.venv\Scripts\python.exe docs/textbook/verify_textbook.py`：PASSED（23 篇教材 0 断链、0 缺失仓库路径）；`TASKS.md` 全文及本轮 `tasks/todo.md` 新增段落 GFM 数学公式与链接核验 0 错。
+4. **科学影响**。未修改任何已验证物理公式、常数、截面数据、拟合边界、容差或历史冻结产物；前端坚持零科学计算、零数据伪造，所有窗口适配、谱线识别、拟合与重放校验均委托权威后端与核心科学算子；`EXP-AR-v1.0.0` 维持 `PAUSED / BLOCKED` 只读隔离、`m2_eedf` 维持 `unreviewed`、软件包版本维持 `0.2.0`。
+5. **已知问题与未运行项**。
+   - P2（C11：V0.9.2 验收报告、正式刷新 `docs/reports/` 合规产物及 $G _ {\mathrm{next}}$ 准入门禁结论）尚未执行；
+   - 未运行 3500+ 项全库标记 pytest 与远端 GitHub Actions CI；尚未推送远端或创建 PR；
+   - `tests/test_backend_run_paths.py:87` 在当前沙盒下因 Windows junction 权限跳过 1 项。
+6. **接续计划**。向负责人汇报 P1（C05–C10）代码、19 项架构守卫与真实浏览器 E2E 证据，经确认后执行 **P2（C11）** 收口验收报告与 $G _ {\mathrm{next}}$ 结论；如需回滚可直接撤销本提交退回 `c159fe7`。
+
+## 2026-12-17 V0.9.2 P2 验收整改报告、实测覆盖合规刷新与 $G _ {\mathrm{next}}$ 收口（C11）
+
+执行环境：Antigravity／Windows；分支 `refactor/v092-contract-and-capability-closure`（基线 `caf40ef`，上游 `main @ 4dce0cc`）。
+
+1. **改动**。
+   - 合规报告与脚本：`scripts/check_architecture_compliance.py`（标题与摘要更新为 V0.9.2 19 项守卫，保留既有输出文件名兼容 CI）、`docs/reports/architecture-compliance.{json,md}`、`docs/reports/v091-architecture-compliance.{json,md}`（以实测覆盖率 `v092-coverage.json` 刷新）。
+   - 验收报告与项目状态：新增 `docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md`；同步更新 `docs/README.md`、`docs/project_status.zh.md`、`docs/project_status.en.md`、`CHANGELOG.md`、`TASKS.md` 与 `tasks/todo.md`。
+2. **能力**。
+   - 完整交付 V0.9.2 C01–C11 闭环验收报告，逐项对照 V0.9.1 审查发现、19 项自动化架构守卫（实测覆盖模式）、五大工作区真实浏览器 E2E 与保留科学边界，并给出严格的本地/远端分层 $G _ {\mathrm{next}}$ 准入判定。
+   - 正式刷新仓库内 `docs/reports/` 19 项架构合规报告并保持 `.github/workflows/ci.yml` 产物上传契约完全兼容。
+3. **命令与结果**。
+   - 21 文件带覆盖率回归（`test_v08_r*.py`、`test_v09*.py`、6 个 `test_backend_*.py`、`test_engineering_configuration.py`）：`165 passed, 1 skipped, 0 failed`（108.79s；唯一跳过为 Windows 沙盒 junction 权限 `tests/test_backend_run_paths.py:87`）；
+   - `.venv\Scripts\python.exe -m scripts.check_architecture_compliance --coverage-json <scratch>\v092-coverage.json`：`V0.9.2 architecture checks: 19; failed: 0`（`coverage_mode=measured`）；
+   - `.venv\Scripts\python.exe -m ruff check .`（0 错）、`mypy src backend`（484 文件 0 错）、`scripts.audit_package_imports --check`（484 模块 / 127 包边通过）、`scripts.check_forward_replay`（`5 cases matched exactly.`）、`tests/test_v092_p1_governance_and_guards.py` + `tests/test_engineering_configuration.py`（`6 passed`）；
+   - `.venv\Scripts\python.exe docs/textbook/verify_textbook.py`（PASSED，23 篇教材 0 断链、0 缺失仓库路径），全部新增/修改 Markdown 的 GFM 数学公式与纯 CRLF/LF 行尾核验 0 错。
+4. **科学影响**。纯验收收口与文档/报告刷新阶段，未修改任何物理模型、数值算法、常数、容差、冻结 `contract_v2.py`（`7a450905fba892d1a7f920458a69256384c46160`）、`pyproject.toml`（`0.2.0`）、`EXP-AR-v1.0.0`（`PAUSED / BLOCKED`）或 `m2_eedf`（`unreviewed`）。
+5. **已知问题与未运行项**。
+   - 3500+ 项 CI 等价全量 pytest 尚未在本机重跑，远端 GitHub Actions（Python 3.12 / 3.13 + Node 22）矩阵待负责人授权推送分支与创建 PR 后触发；
+   - `tests/test_backend_run_paths.py:87` 在当前 Windows 沙盒下因目录联接权限跳过 1 项；
+   - 三个平铺遗留端点按 C08 登记在 `V1.0.0` 日落移除。
+6. **接续计划**。向负责人交付 V0.9.2 全套（P0 + P1 + P2）实测证据与 [V0.9.2 验收整改报告](docs/V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md)，经确认后决定是否在本机补跑全量 CI 等价测试，或授权推送 `refactor/v092-contract-and-capability-closure` 并发起 PR 至 `main`；如需回滚可按 `c159fe7`（P0）、`caf40ef`（P1）或本 P2 提交独立撤销。
