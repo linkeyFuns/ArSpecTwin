@@ -364,7 +364,8 @@ def test_domain_parameter_role_and_scanning_rejection() -> None:
         "band_min_nm": 744.0,
         "band_max_nm": 756.0,
     })
-    assert assess_instrument_capabilities(ideal).parameter_roles["ilsf_fwhm_domain_nm"] == "inactive"
+    ideal_roles = assess_instrument_capabilities(ideal).parameter_roles
+    assert ideal_roles["ilsf_fwhm_domain_nm"] == "inactive"
 
 
 def test_legacy_parameter_fixture_remains_user_assumption_safe() -> None:
