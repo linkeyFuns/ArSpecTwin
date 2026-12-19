@@ -3453,3 +3453,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。仅新增代数记账约束与显式元数据；不改既有物理公式、常数、数值算法、冻结契约或已验证模型假设。准中性并非电离动力学；不假设 LTE/Saha；电荷闭合不等于能量闭合；不由 Ar II 相对谱强度解释电离率。`EXP-AR`、`m2_eedf` 状态不变；未提升验证等级。
 5. **已知问题与未运行项**。独立只读复审待完成；本地缺 `data/raw/`、`reports/` 未运行带数据测试与五组回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；前端未展示新摘要；`boltzmann_upper_column` 与其它算子 `composition_inventory=None`（无总氩/电荷定义）；V0.10-C 范围待负责人决定。
 6. **接续计划**。完成固定提交独立只读复审与 CI 全绿后按授权创建/推进 PR（不合并、不打标签）。接手建议：任务与起始提交｜V0.10-C 或 V0.10-B 收口后续，起点本分支固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划 + 文档或可写实施、`high`；选择理由｜需对照层次 C 实现与数据审查证据界定下一阶段，与审查会话分开；交付与验收｜负责人决定下一步范围后实现并通过定向/全量回归与独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-B 首轮独立复审补修
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。首轮独立只读复审（`d5532ea`）Critical 0 / Required 4 / Suggestion 5。补修 `61b3445`：`composition_closure` 以 `consistent = not violations` 消除与违规列表矛盾，增加模式枚举与有限性校验；明确并统一“声明 `total_argon_density_m3` 在两种模式均校验并拒绝，电荷账本仅在 `require_quasineutral_argon_only` 执行”的语义（实现/消费矩阵/文档/测试）；synthesize 与 observe 归档 `result.json` 补 `composition_inventory`；`total_argon_density_m3` 上界提至 `1e28` 并登记 `PHYSICAL_QUANTITY_DICTIONARY`；清除文档零宽字符；新测试文件转 LF 并补单电离分数 spec 路径、independent 总氩、`consistent is False`、无效输入与归档断言；重生成 OpenAPI 类型。
+2. **能力**。账本摘要 `consistent` 与违规一致；独立模式下电子残差仅报告而总氩声明仍校验；归档与 API 响应均包含 `composition_inventory`；边界输入显式拒绝。无新物理公式/速率/层 D 能力。
+3. **命令与结果**。`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；Ruff、mypy 485、依赖边界、OpenAPI 一致、前端 lint 0/0、build、test 18、Chromium E2E 5、教材与文档校验通过；`contract_v2.py` 指纹未变。
+4. **科学影响**。仅修正账本语义一致性、显式元数据与归档透出；未改动物理公式、常数、数值算法或冻结契约；不提升验证等级；`EXP-AR`、`m2_eedf` 状态不变。
+5. **已知问题与未运行项**。第二轮固定提交复审待完成；本地 `data/raw/`、`reports/` 为空未运行 raw/report 标记用例（含闭环合成/归档 API 测试 1 项）与五组正演回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；前端未展示摘要。
+6. **接续计划**。第二轮独立只读复审通过且 CI 全绿后，由负责人授权决定合并（不得未授权合并或打标签）。接手建议同 V0.10-B 记录（起点本分支固定提交或合并后 `main`；首选 Codex Desktop/`gpt-6.3-astra` 高推理档，备选 DeepSeek/Antigravity 视账号可用性；负责人在合并前确认层次 C 正式定义与证据等级）。回滚按本分支提交独立撤销。

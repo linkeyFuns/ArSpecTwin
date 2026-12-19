@@ -117,5 +117,5 @@
 ## 8. 独立复审记录
 
 1. **第 1 轮（固定提交 `d5532ea`，全新只读会话，QoderCN Desktop、宿主未暴露模型 ID）**：结论 **Critical 0 / Required 4 / Suggestion 5**。Required：R1 强制模式缺 Ar II 组成时 `consistent` 与违规列表矛盾；R2 `independent` 下声明总氩密度的语义在文档/消费说明/测试间不一致；R3 归档 `result.json` 遗漏 `composition_inventory`；R4 新测试文件整体 CRLF。Suggestion：文档零宽字符（LTE 笔误）、总氩上界小于可达合计、边界测试偏薄（单电离分数 spec 路径、independent 总氩、一致性断言、归档断言）、物理量字典未登记 `total_argon_density_m3`、助手函数缺运行时枚举/有限性校验。
-   处置：补修提交（代码/测试）：`consistent = not violations`；明确“声明总氩密度在两种模式均校验并拒绝，电荷账本仅在强制模式执行”并在实现、消费矩阵、文档与测试统一；synthesize/observe 归档 result 两处补 `composition_inventory`；新测试转 LF 并新增 2 项测试（单电离分数 spec 路径预检/清单、无效模式与非有限输入拒绝），补充 `consistent is False` 与 independent+总氩断言、归档 `result.json` 断言；`total_argon_density_m3` 上界提至 `1e28` 并登记 `PHYSICAL_QUANTITY_DICTIONARY`；清除零宽字符。
-2. **第 2 轮（固定提交见下与 PR #34 评论）**：待全新只读会话确认后补记。
+   处置：补修提交（代码/测试）`61b3445`：`consistent = not violations`；明确“声明总氩密度在两种模式均校验并拒绝，电荷账本仅在强制模式执行”并在实现、消费矩阵、文档与测试统一；synthesize/observe 归档 result 两处补 `composition_inventory`；新测试转 LF 并新增 2 项测试（单电离分数 spec 路径预检/清单、无效模式与非有限输入拒绝），补充 `consistent is False` 与 independent+总氩断言、归档 `result.json` 断言；`total_argon_density_m3` 上界提至 `1e28` 并登记 `PHYSICAL_QUANTITY_DICTIONARY`；清除零宽字符。
+2. **第 2 轮（固定提交 `61b3445` + 文档同步提交，另一全新只读会话）**：待确认后补记（见 PR #34 评论）。
