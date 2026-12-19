@@ -67,3 +67,14 @@ test('derived evidence and loaded originals keep their own source and validity',
   assert.equal(instrumentParameterEvidence(preset), '预设默认')
   assert.equal(instrumentParameterEvidence({ ...preset, source: 'literature' }), '文献')
 })
+
+test('overriding a freshly calibrated result records that calibration instead of its prior preset', () => {
+  const recalibrated = {
+    ...calibrated,
+    value: 0.25,
+    previous_evidence: { value: 0.2, unit: 'nm', source: 'preset' as const },
+  }
+  const edited = withTrackedValue(recalibrated, 0.3, 'nm')
+  assert.equal(edited.previous_evidence?.value, 0.25)
+  assert.equal(instrumentParameterEvidence(edited), '用户输入 · 原标定已失效')
+})

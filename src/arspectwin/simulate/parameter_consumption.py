@@ -600,10 +600,8 @@ def validate_operator_parameter_consumption(
         )
 
     if op_key == "ar_boltzmann_broadband":
-        stark_active = rad.broadening_mode == "physical_plasma" and rad.include_stark_broadening
         if (
-            not rad.include_continuum
-            and not stark_active
+            not rad.uses_electron_inputs
             and (rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None)
         ):
             reasons.append(

@@ -35,6 +35,7 @@ export function SimulationWorkspace({
   return (
     <div className="space-y-5">
       <ErrorAlert message={scientificModel.error} />
+      <ErrorAlert message={scientificModel.compatibilityError} />
       {scientificModel.sourceStatus === 'stale' && (
         <p role="status" className="workbench-card">源谱结果已过期，请按当前物理配置重新合成。</p>
       )}

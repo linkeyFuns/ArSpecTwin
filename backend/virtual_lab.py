@@ -2326,6 +2326,8 @@ class VirtualLabService:
         request_path = self._artifacts.artifact(run_id, "request.json")
         try:
             submitted = json.loads(request_path.read_bytes())
+            if not isinstance(submitted, dict):
+                raise ValueError("archived request must be an object")
             schema = submitted.get("schema_version")
             if schema == "v091_scientific_synthesis_request":
                 run_mode: Literal["pure_physical_source", "virtual_observation"] = (
@@ -2876,6 +2878,14 @@ class VirtualLabService:
                 raise SimulatorInvalidRequestError(
                     "物理输入与缓存不一致，请重新合成物理源谱"
                 )
+            if entry is not None and req_spec is None:
+                supplied_options = req.numerical_options.model_dump(exclude_unset=True)
+                if entry.numerical_options.model_dump(include=set(supplied_options)) != (
+                    supplied_options
+                ):
+                    raise SimulatorInvalidRequestError(
+                        "数值选项与缓存不一致，请重新合成物理源谱"
+                    )
             if entry is None and (req.require_cached or req_spec is None):
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 "

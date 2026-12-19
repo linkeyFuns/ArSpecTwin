@@ -105,7 +105,7 @@ def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _Sweep
         )
     if radiation.broadening_mode in ("doppler_gas_temperature", "physical_plasma"):
         bindings["gas_temperature_K"] = ("radiation_structure", "gas_temperature_K")
-    if radiation.broadening_mode == "physical_plasma" and isinstance(
+    if radiation.uses_electron_inputs and isinstance(
         pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
     ):
         bindings["electron_temperature_eV"] = ("radiation_structure", "electron_temperature_eV")

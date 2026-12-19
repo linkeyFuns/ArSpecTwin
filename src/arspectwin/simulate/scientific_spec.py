@@ -468,6 +468,13 @@ class RadiationStructureSpec(StrictModel):
     n2_band_ids: tuple[str, ...] | None = None
     max_rotational_quantum: int | None = Field(default=None, ge=10, le=200)
 
+    @property
+    def uses_electron_inputs(self) -> bool:
+        """Whether continuum or active Stark broadening consumes explicit electron inputs."""
+        return self.include_continuum or (
+            self.broadening_mode == "physical_plasma" and self.include_stark_broadening
+        )
+
     @model_validator(mode="after")
     def _validate_radiation_structure(self) -> Self:
         if self.broadening_mode in ("doppler_gas_temperature", "physical_plasma") and (

@@ -1,4 +1,5 @@
 import type { ApiRequest, ApiResponse, ApiSchemas } from '../api/generated/api.generated.ts'
+import { NumericalSynthesisOptionsDefaults } from '../api/generated/api.generated.ts'
 import type { RequestOptions } from '../api/client.ts'
 import { diagnosticsApi } from '../api/services/diagnostics.ts'
 import { experimentApi } from '../api/services/experiment.ts'
@@ -70,6 +71,7 @@ export interface ScientificModelState {
   saveArtifacts: boolean
   specRevision: number
   compatibility: DomainIntersectionResult | null
+  compatibilityError: string | null
   sourceResult: SourceSynthesisResult | null
   sourceStatus: RunStatus
   sourceRequest: SourceRequest | null
@@ -160,15 +162,11 @@ export function createInitialWorkbenchState(): WorkbenchState {
       operatorConsumption: [],
       physicalQuantities: [],
       spec: null,
-      numericalOptions: {
-        source_sampling_fwhm_nm: null,
-        source_grid_points: null,
-        transient_rtol: 1e-7,
-        transient_atol_rel: 1e-15,
-      },
+      numericalOptions: { ...NumericalSynthesisOptionsDefaults },
       saveArtifacts: false,
       specRevision: 0,
       compatibility: null,
+      compatibilityError: null,
       sourceResult: null,
       sourceStatus: 'idle',
       sourceRequest: null,
@@ -249,7 +247,7 @@ export type WorkbenchAction =
   | { type: 'UPDATE_SCIENTIFIC_SPEC'; spec: ScientificModelSpec }
   | { type: 'UPDATE_NUMERICAL_OPTIONS'; options: NumericalSynthesisOptions }
   | { type: 'SET_SOURCE_SAVE_ARTIFACTS'; save: boolean }
-  | { type: 'SET_COMPATIBILITY'; result: DomainIntersectionResult | null }
+  | { type: 'SET_COMPATIBILITY'; result: DomainIntersectionResult | null; error?: string }
   | { type: 'START_SOURCE'; request: SourceRequest }
   | { type: 'FAIL_SOURCE'; error: string }
   | { type: 'SET_SOURCE_RESULT'; result: SourceSynthesisResult; specJson: string }
@@ -346,6 +344,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: {
           ...updated.scientificModel,
           templateId: action.templateId,
+          numericalOptions: { ...NumericalSynthesisOptionsDefaults },
         },
       }
     }
@@ -355,6 +354,8 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       const nextMedium = action.spec.spectral_representation.wavelength_medium ?? 'vacuum'
       const previousSpectrum = state.scientificModel.spec?.spectral_representation
       const { source_min_nm, source_max_nm, wavelength_medium } = action.spec.spectral_representation
+      const samplingChanged = previousSpectrum?.source_sampling_fwhm_nm !==
+        action.spec.spectral_representation.source_sampling_fwhm_nm
       const sourceWindowChanged = previousSpectrum?.source_min_nm !== source_min_nm ||
         previousSpectrum.source_max_nm !== source_max_nm ||
         previousSpectrum.wavelength_medium !== wavelength_medium
@@ -381,8 +382,12 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: {
           ...state.scientificModel,
           spec: action.spec,
+          numericalOptions: samplingChanged
+            ? { ...state.scientificModel.numericalOptions, source_sampling_fwhm_nm: null }
+            : state.scientificModel.numericalOptions,
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
+          compatibilityError: null,
           sourceResult: null,
           sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
@@ -410,12 +415,14 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           numericalOptions: action.options,
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
+          compatibilityError: null,
           sourceResult: null,
           sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
           pending: false,
           error: null,
         },
+        instrument: { ...state.instrument, pending: false },
         observation: {
           ...state.observation,
           ...invalidateSweep(state.observation),
@@ -435,7 +442,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
     case 'SET_COMPATIBILITY':
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: action.result },
+        scientificModel: {
+          ...state.scientificModel, compatibility: action.result,
+          compatibilityError: action.error ?? null,
+        },
       }
     case 'START_SOURCE':
       return {
@@ -478,11 +488,12 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: null },
+        scientificModel: { ...state.scientificModel, compatibility: null, compatibilityError: null },
         instrument: {
           ...state.instrument,
           enabled: action.enabled,
           instrumentRevision: state.instrument.instrumentRevision + 1,
+          pending: false,
           error: null,
         },
         observation: {
@@ -501,7 +512,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: null },
+        scientificModel: { ...state.scientificModel, compatibility: null, compatibilityError: null },
         instrument: {
           ...state.instrument,
           ...invalidateOptics(state.instrument),
@@ -532,7 +543,9 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       const changed = activeConfig !== state.instrument.activeConfig
       return {
         ...state,
-        scientificModel: changed ? { ...state.scientificModel, compatibility: null } : state.scientificModel,
+        scientificModel: changed
+          ? { ...state.scientificModel, compatibility: null, compatibilityError: null }
+          : state.scientificModel,
         instrument: {
           ...state.instrument,
           ...invalidateOptics(state.instrument),
@@ -590,6 +603,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           sampleNoise: action.sampleNoise ?? state.instrument.sampleNoise,
           randomSeed: action.randomSeed ?? state.instrument.randomSeed,
           saveArtifacts: action.saveArtifacts ?? state.instrument.saveArtifacts,
+          pending: obsInputChanged ? false : state.instrument.pending,
           instrumentRevision: obsInputChanged
             ? state.instrument.instrumentRevision + 1
             : state.instrument.instrumentRevision,
@@ -833,6 +847,7 @@ export function createWorkbenchController(
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
   let restoreReqSeq = 0
+  const savingInstrumentIds = new Set<string>()
 
   const specCacheFingerprint = (
     spec: ScientificModelSpec,
@@ -920,6 +935,7 @@ export function createWorkbenchController(
       const reqId = ++compatReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
+      dispatch({ type: 'SET_COMPATIBILITY', result: null })
       try {
         const result = await simulationApi.checkCompatibility(
           {
@@ -947,7 +963,7 @@ export function createWorkbenchController(
           latest.scientificModel.specRevision === capturedSpecRev &&
           latest.instrument.instrumentRevision === capturedInstRev
         ) {
-          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'SET_COMPATIBILITY', result: null, error: errorMessage(err) })
         }
         return null
       }
@@ -1128,13 +1144,21 @@ export function createWorkbenchController(
       const state = getState()
       const active = state.instrument.activeConfig
       const trimmed = configId.trim()
-      if (!active || !trimmed) return null
+      if (!active || !trimmed || savingInstrumentIds.has(trimmed)) return null
+      savingInstrumentIds.add(trimmed)
+      const reqId = ++instrumentPresetReqSeq
+      const isCurrent = () => {
+        const latest = getState()
+        return reqId === instrumentPresetReqSeq &&
+          latest.scientificModel.specRevision === state.scientificModel.specRevision &&
+          latest.instrument.instrumentRevision === state.instrument.instrumentRevision
+      }
       dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
       try {
         const saved = await simulationApi.saveInstrumentConfig(
           {
             config_id: trimmed,
-            config: { ...active, config_id: trimmed },
+            config: structuredClone({ ...active, config_id: trimmed }),
           },
           opts,
         )
@@ -1150,16 +1174,21 @@ export function createWorkbenchController(
           (item) => item.config_id !== summary.config_id,
         )
         dispatch({ type: 'SET_SAVED_CONFIGS', savedConfigs: [summary, ...existing] })
-        dispatch({
-          type: 'UPDATE_INSTRUMENT_CONFIG',
-          config: saved.config,
-          syncNotice: `已保存仪器配置 ${saved.config_id}（${saved.relative_path}）。`,
-        })
-        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
+        if (isCurrent()) {
+          dispatch({
+            type: 'UPDATE_INSTRUMENT_CONFIG',
+            config: saved.config,
+            syncNotice: `已保存仪器配置 ${saved.config_id}（${saved.relative_path}）。`,
+          })
+        }
         return summary
       } catch (err) {
-        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        if (isCurrent()) {
+          dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
+      } finally {
+        savingInstrumentIds.delete(trimmed)
       }
     },
     async loadSavedInstrumentConfig(configId) {
@@ -1313,20 +1342,25 @@ export function createWorkbenchController(
     async restoreRunConfiguration(runId) {
       const requested = getState()
       const reqId = ++restoreReqSeq
+      const scientificSelection = presetReqSeq
+      const instrumentSelection = instrumentPresetReqSeq
+      const hasNewInput = () => {
+        const latest = getState()
+        return scientificSelection !== presetReqSeq || instrumentSelection !== instrumentPresetReqSeq ||
+          latest.scientificModel.specRevision !== requested.scientificModel.specRevision ||
+          latest.instrument.instrumentRevision !== requested.instrument.instrumentRevision
+      }
       const setRestoration = (status: RunStatus, error: string | null = null) =>
         dispatch({ type: 'SET_RESTORATION', restoration: { runId, status, error } })
       setRestoration('pending')
       try {
         const saved = await simulationApi.getArchivedConfiguration(runId, opts)
         if (reqId !== restoreReqSeq) return null
-        const latest = getState()
-        if (
-          latest.scientificModel.specRevision !== requested.scientificModel.specRevision ||
-          latest.instrument.instrumentRevision !== requested.instrument.instrumentRevision
-        ) {
+        if (hasNewInput()) {
           setRestoration('stale')
           return null
         }
+        const latest = getState()
         const templateId = latest.scientificModel.presetTemplates.find(
           (entry) => entry.preset_id === saved.scientific_spec.preset_id,
         )?.template_id ?? latest.scientificModel.templateId
@@ -1348,7 +1382,10 @@ export function createWorkbenchController(
         setRestoration('valid')
         return saved
       } catch (err) {
-        if (reqId === restoreReqSeq) setRestoration('failed', errorMessage(err))
+        if (reqId === restoreReqSeq) {
+          if (hasNewInput()) setRestoration('stale')
+          else setRestoration('failed', errorMessage(err))
+        }
         return null
       }
     },

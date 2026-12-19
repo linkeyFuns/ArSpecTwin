@@ -6,9 +6,10 @@ export function withPreviousEvidence(
 ): TrackedParameter {
   if (!previous) return next
   const { previous_evidence: earlier, ...activeEvidence } = previous
-  const historical = earlier ?? (
-    previous.source !== 'unknown' && previous.source !== 'user_defined' ? activeEvidence : null
-  )
+  const historical = previous.source === 'calibrated' || previous.source === 'measured'
+    ? activeEvidence
+    : earlier ?? (previous.source !== 'unknown' && previous.source !== 'user_defined'
+      ? activeEvidence : null)
   return historical ? { ...next, previous_evidence: historical } : next
 }
 

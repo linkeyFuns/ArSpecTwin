@@ -1,11 +1,15 @@
 """Active instrument evidence and explicitly historical calibration records."""
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from arspectwin.instrument.virtual_twin import TrackedParameter, VirtualInstrumentConfig
 from backend.main import app
+from backend.runs import PROJECT_ROOT
+from backend.virtual_lab import VirtualLabService
 
 
 def test_active_parameter_serialization_does_not_backfill_history() -> None:
@@ -98,3 +102,63 @@ def test_sweep_preflight_checks_numerical_options_for_the_actual_operator() -> N
     })
     assert wrong_model.status_code == 422
     assert "unsupported sweep parameter" in wrong_model.text
+
+
+def test_sweep_axes_follow_continuum_and_stark_electron_consumption() -> None:
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    response = client.get(f"{endpoint}/preset-spec/ar_discharge_dcms")
+    assert response.status_code == 200
+    spec = response.json()
+    radiation = spec["radiation_structure"]
+    electron_axes = {"electron_density_m3", "electron_temperature_eV"}
+
+    def axis_names() -> set[str]:
+        response = client.post(f"{endpoint}/spec/sweep-axes", json=spec)
+        assert response.status_code == 200, response.text
+        return {axis["parameter"] for axis in response.json()}
+
+    assert electron_axes <= axis_names()
+    radiation.update(
+        include_stark_broadening=False, include_continuum=False,
+        electron_density_m3=None, electron_temperature_eV=None,
+    )
+    assert electron_axes.isdisjoint(axis_names())
+    radiation.update(
+        broadening_mode="doppler_gas_temperature", include_stark_broadening=True,
+        include_continuum=True, electron_density_m3=5.0e16, electron_temperature_eV=2.0,
+    )
+    assert electron_axes <= axis_names()
+
+
+def test_cached_observation_checks_explicit_numerical_options_and_restores_the_used_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lab = VirtualLabService(PROJECT_ROOT, tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", lab)
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    spec = client.get(f"{endpoint}/preset-spec/n2_sps").json()
+    synthesis = client.post(f"{endpoint}/spec/synthesize", json={
+        "scientific_spec": spec,
+        "numerical_options": {"source_sampling_fwhm_nm": 0.14},
+        "persistence_options": {"save_artifacts": True},
+    })
+    assert synthesis.status_code == 200, synthesis.text
+    result = synthesis.json()
+    cached = {"physics_cache_id": result["physics_cache_id"], "require_cached": True}
+    observation = client.post(f"{endpoint}/spec/observe", json=cached)
+    assert observation.status_code == 200 and not observation.json()["kinetics_recomputed"]
+    mismatch = client.post(f"{endpoint}/spec/observe", json={
+        **cached, "numerical_options": {"source_grid_points": 501},
+    })
+    assert mismatch.status_code == 422 and "数值选项与缓存不一致" in mismatch.json()["detail"]
+    matching = client.post(f"{endpoint}/spec/observe", json={
+        **cached, "numerical_options": {"source_sampling_fwhm_nm": 0.14},
+    })
+    assert matching.status_code == 200 and not matching.json()["kinetics_recomputed"]
+    restored = client.get(f"{endpoint}/runs/{result['run_id']}/configuration")
+    assert restored.status_code == 200, restored.text
+    payload = restored.json()
+    assert payload["numerical_options"]["source_sampling_fwhm_nm"] == 0.14
+    assert payload["scientific_spec"]["spectral_representation"]["source_sampling_fwhm_nm"] == 0.14

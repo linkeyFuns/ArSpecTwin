@@ -174,9 +174,11 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().scientificModel.cachedSpecJson, null)
 
     // Switching to DCMS broadband preset updates medium to AIR cleanly
+    h.controller.updateNumericalOptions({ source_grid_points: 501 })
     await h.controller.loadPresetTemplate('ar_discharge_dcms')
     assert.equal(h.getState().scientificModel.spec?.spectral_representation.wavelength_medium, 'air')
     assert.equal(h.getState().instrument.activeConfig?.wavelength_medium, 'air')
+    assert.equal(h.getState().scientificModel.numericalOptions.source_grid_points ?? null, null)
   })
 
   it('reuses cached physical source when switching instrument config without re-running synthesis', async () => {
@@ -629,6 +631,89 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(await invalid, null)
     assert.equal(h.getState().observation.sweepRun.status, 'failed')
     assert.match(h.getState().observation.sweepRun.error ?? '', /invalid instrument/)
+  })
+
+  it('keeps source synthesis pending when a separate compatibility request fails', async () => {
+    const preflight = Promise.withResolvers<MockResponse>()
+    const synthesis = Promise.withResolvers<MockResponse>()
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/spec/check-compatibility')) return preflight.promise
+      if (url.endsWith('/spec/synthesize')) return synthesis.promise
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.updateScientificSpec(SAMPLE_AR_I_SPEC as never)
+    const check = controller.checkCompatibility()
+    const source = controller.synthesizeSource()
+    preflight.resolve({ status: 422, json: { detail: 'incompatible instrument' } })
+    await check
+    assert.equal(h.getState().scientificModel.pending, true)
+    assert.equal(h.getState().scientificModel.sourceStatus, 'pending')
+    assert.match(h.getState().scientificModel.compatibilityError ?? '', /incompatible instrument/)
+    synthesis.resolve({ json: { physics_cache_id: 'ready' } })
+    await source
+    assert.equal(h.getState().scientificModel.sourceStatus, 'valid')
+  })
+
+  it('uses the edited sampling width after restoring a numerical sampling override', async () => {
+    const savedSpec = {
+      ...SAMPLE_AR_I_SPEC,
+      spectral_representation: {
+        ...SAMPLE_AR_I_SPEC.spectral_representation, source_sampling_fwhm_nm: 0.14,
+      },
+    }
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/configuration')) return { json: {
+        run_mode: 'pure_physical_source', scientific_spec: savedSpec,
+        numerical_options: { source_sampling_fwhm_nm: 0.14 },
+      } }
+      if (url.endsWith('/spec/synthesize')) return { json: { physics_cache_id: 'sampling-test' } }
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    await controller.restoreRunConfiguration('abcdef012345')
+    const spec = h.getState().scientificModel.spec!
+    assert.equal(spec.spectral_representation.source_sampling_fwhm_nm, 0.14)
+    controller.updateScientificSpec({
+      ...spec, spectral_representation: { ...spec.spectral_representation, source_sampling_fwhm_nm: 0.2 },
+    })
+    await controller.synthesizeSource()
+    const request = h.getState().scientificModel.sourceRequest
+    assert.equal(request?.scientific_spec.spectral_representation.source_sampling_fwhm_nm, 0.2)
+    assert.equal(request?.numerical_options?.source_sampling_fwhm_nm, null)
+  })
+
+  it('lists a late instrument save without restoring its obsolete active calibration', async () => {
+    const writes: { request: { config_id: string; config: unknown }; response: ReturnType<typeof Promise.withResolvers<MockResponse>> }[] = []
+    const h = makeHarness((method, url, body) => {
+      if (method === 'POST' && url.endsWith('/configs')) {
+        const response = Promise.withResolvers<MockResponse>()
+        writes.push({ request: body as typeof writes[number]['request'], response })
+        return response.promise
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+    const controller = h.controller
+    controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    const older = controller.saveInstrumentConfig('older')
+    const edited = { ...h.getState().instrument.activeConfig!, n_channels: 128 }
+    controller.updateInstrumentConfig(edited)
+    const newer = controller.saveInstrumentConfig('newer')
+    assert.equal(await controller.saveInstrumentConfig('older'), null)
+    const finish = (index: number) => {
+      const { request, response } = writes[index]
+      response.resolve({ json: {
+        ...request, config_sha256: `sha256:${request.config_id}`, relative_path: 'runs/config.json',
+      } })
+    }
+    finish(1)
+    await newer
+    finish(0)
+    await older
+    assert.equal(h.getState().instrument.activeConfig?.config_id, 'newer')
+    assert.equal(h.getState().instrument.activeConfig?.n_channels, 128)
+    assert.deepEqual(h.getState().instrument.savedConfigs.map(({ config_id }) => config_id), ['older', 'newer'])
+    assert.equal(h.getState().instrument.pending, false)
   })
 
   it('applies only current optics and retires estimated bandpass on geometry change', async () => {
