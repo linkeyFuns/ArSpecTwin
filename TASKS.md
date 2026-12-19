@@ -10,7 +10,7 @@
 | B 受控账本（层次 C） | 已完成（首轮复审已闭合，待第二轮确认） | `simulate/composition_closure.py` 代数账本；新增 `charge_balance_mode`（默认 `independent`，缺省不序列化）与可选 `total_argon_density_m3`；结构性校验与残差拒绝；`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped。 |
 | C 集成与响应 | 已完成 | 预检汇总账本违规；消费矩阵登记两项并细化电子密度规则；`composition_inventory` 透出 synthesize/observe；能力说明同步；OpenAPI 类型重生成。 |
 | D 层次 B/A | 已完成 | 独立布居身份显式记录；缺省序列化兼容旧配置/归档；无新物理公式/速率。 |
-| E 测试与验收 | 进行中（补修 `61b3445`，待第二轮复审） | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置。 |
+| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2；待 CI 全绿与负责人合并授权） | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置。 |
 
 ## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
 
