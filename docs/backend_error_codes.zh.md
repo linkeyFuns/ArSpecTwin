@@ -33,7 +33,7 @@
 
 `POST /api/m2/simulator/eedf-rates` 在原子或截面来源缺失、哈希漂移或通道不全时返回 `409`，在分布结构、归一化或未覆盖概率不合格时返回 `422`。请求和响应字段见 [M2 电子能量分布速率诊断](m2/m2_eedf_rates.zh.md)。
 
-V0.9.3 的 `GET /api/scene-lab/virtual/runs/{run_id}/configuration` 在归档缺少结构化科研输入或完整性校验失败时返回 `409`。不存在的运行返回 `404`。`POST /api/scene-lab/virtual/spec/sweep-axes` 对非法科研配置返回 `422`。`POST /api/scene-lab/virtual/sweep` 同样拒绝模型不消费的扫描轴和越界工况。
+V0.9.3 的 `GET /api/scene-lab/virtual/runs/{run_id}/configuration` 在归档缺少结构化科研输入或完整性校验失败时返回 `409`。不存在的运行返回 `404`。`POST /api/scene-lab/virtual/spec/sweep-axes` 对请求结构无效返回 `422`，对结构有效但固定配置超出算子适用域返回 `200` 及空轴列表。真空 Ar 宽波段连续谱的唯一阻塞为电子数密度为零时，仍提供严格正值的电子数密度轴。`POST /api/scene-lab/virtual/sweep` 对模型不消费的扫描轴和越界工况返回 `422`。`POST /api/scene-lab/virtual/adapt-instrument-window` 在提供的 `source_wavelength_medium` 与仪器介质不同时返回 `422`。
 
 ### D6 产物校验的信任边界（O1）
 

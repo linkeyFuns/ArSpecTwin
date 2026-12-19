@@ -136,6 +136,81 @@ def test_sweep_axes_follow_continuum_and_stark_electron_consumption() -> None:
     assert any("至少一个" in reason for reason in check.json()["rejection_reasons"])
 
 
+def test_vacuum_continuum_density_boundary_matches_axes_preflight_and_execution() -> None:
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    spec = client.get(f"{endpoint}/preset-spec/ar_discharge_dcms").json()
+    spec["transfer_model"] = {"mode": "optically_thin", "self_absorption_mode": "none"}
+    rep = spec["spectral_representation"]
+    rep.update(wavelength_medium="vacuum", source_min_nm=690.0, source_max_nm=850.0)
+    rad = spec["radiation_structure"]
+    rad["electron_density_m3"] = 0.0
+    reason = "requested vacuum continuum requires positive electron density"
+
+    axes = client.post(f"{endpoint}/spec/sweep-axes", json=spec)
+    (density_axis,) = axes.json()
+    assert axes.status_code == 200 and density_axis["parameter"] == "electron_density_m3"
+    assert density_axis["minimum"] == 0.0 and density_axis["exclusive_minimum"]
+    body = {"scientific_spec": spec}
+    preflight = client.post(f"{endpoint}/spec/check-compatibility", json=body).json()
+    assert not preflight["compatible"] and reason in preflight["rejection_reasons"]
+    synthesis = client.post(f"{endpoint}/spec/synthesize", json=body)
+    assert synthesis.status_code == 422 and reason in synthesis.json()["detail"]
+    presets = client.get(f"{endpoint}/presets").json()["builtin_presets"]
+    config = next(p for p in presets if p["config_id"] == "array-standard-v08")
+    config.update(band_min_nm=700.0, band_max_nm=840.0)
+    sweep = client.post(f"{endpoint}/sweep", json={
+        **body, "parameter": "electron_density_m3", "values": [5e16, 0.0],
+        "instruments": [config],
+    })
+    assert sweep.status_code == 422 and reason in sweep.json()["detail"]
+
+    rad["electron_density_m3"] = 5e16
+    assert client.post(f"{endpoint}/spec/check-compatibility", json=body).json()["compatible"]
+    vacuum_axes = client.post(f"{endpoint}/spec/sweep-axes", json=spec).json()
+    assert len(vacuum_axes) > 1
+    vacuum_density = next(a for a in vacuum_axes if a["parameter"] == "electron_density_m3")
+    assert vacuum_density["exclusive_minimum"]
+    rad["photon_energy_convention"] = "hc_over_tabulated_wavelength"
+    wrong_convention = client.post(f"{endpoint}/spec/check-compatibility", json=body).json()
+    assert not wrong_convention["compatible"]
+    assert "native vacuum plasma forward requires the level-energy convention" in (
+        wrong_convention["rejection_reasons"]
+    )
+
+    rep["wavelength_medium"] = "air"
+    rad["electron_density_m3"] = 0.0
+    assert client.post(f"{endpoint}/spec/check-compatibility", json=body).json()["compatible"]
+    air_axes = client.post(f"{endpoint}/spec/sweep-axes", json=spec).json()
+    air_density = next(a for a in air_axes if a["parameter"] == "electron_density_m3")
+    assert air_density["minimum"] == 0.0 and not air_density["exclusive_minimum"]
+
+
+def test_unsupported_molecular_broadening_advertises_no_sweep_axis() -> None:
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    spec = client.get(f"{endpoint}/preset-spec/n2_sps").json()
+    spec["radiation_structure"].update(
+        broadening_mode="doppler_gas_temperature", gas_temperature_K=650.0, gaussian_sigma_m=None,
+    )
+    axes = client.post(f"{endpoint}/spec/sweep-axes", json=spec)
+    assert axes.status_code == 200 and axes.json() == []
+    body = {"scientific_spec": spec}
+    preflight = client.post(f"{endpoint}/spec/check-compatibility", json=body).json()
+    assert not preflight["compatible"]
+    assert any("broadening_mode" in reason for reason in preflight["rejection_reasons"])
+    synthesis = client.post(f"{endpoint}/spec/synthesize", json=body)
+    assert synthesis.status_code == 422 and "broadening_mode" in synthesis.json()["detail"]
+    presets = client.get(f"{endpoint}/presets").json()["builtin_presets"]
+    config = next(p for p in presets if p["config_id"] == "array-standard-v08")
+    config.update(band_min_nm=335.0, band_max_nm=378.0)
+    sweep = client.post(f"{endpoint}/sweep", json={
+        **body, "parameter": "gas_temperature_K", "values": [600.0, 700.0],
+        "instruments": [config],
+    })
+    assert sweep.status_code == 422 and "broadening_mode" in sweep.json()["detail"]
+
+
 def test_cached_observation_checks_explicit_numerical_options_and_restores_the_used_input(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -38,6 +38,7 @@ from arspectwin.simulate.scientific_spec import (
     ScientificModelSpec,
     ScientificPresetId,
     TransferMode,
+    vacuum_broadband_option_rejections,
 )
 
 PECK_REEDER_AIR_BOUNDS_NM: tuple[float, float] = (185.0, 1700.0)
@@ -478,14 +479,16 @@ def evaluate_scientific_compatibility(
             "boltzmann_lower_levels 自吸收要求 boltzmann_neutral_gas 布居模式以定义中性密度与光程"
         )
     if (
-        spec.transfer_model.mode == "uniform_slab"
-        and spec.transfer_model.self_absorption_mode == "explicit_4s_metastable_override"
+        is_ar_boltzmann
         and spec.spectral_representation.wavelength_medium is WavelengthMedium.VACUUM
     ):
-        reasons.append(
-            "explicit_4s_metastable_override 目前仅在空气波长宽波段 NIST 线表下完成审核，"
-            "真空介质暂不开放"
-        )
+        rad = spec.radiation_structure
+        reasons.extend(vacuum_broadband_option_rejections(
+            photon_energy_convention=rad.photon_energy_convention,
+            self_absorption_mode=spec.transfer_model.self_absorption_mode,
+            include_continuum=rad.include_continuum,
+            electron_density_m3=rad.electron_density_m3,
+        ))
     if spec.radiation_structure.include_continuum and not is_ar_boltzmann:
         reasons.append(f"模型 {record.capability_id} 暂不支持电子–离子连续谱发射")
     if spec.radiation_structure.broadening_mode == "physical_plasma" and not is_ar_boltzmann:

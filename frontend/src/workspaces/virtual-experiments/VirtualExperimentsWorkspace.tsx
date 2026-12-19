@@ -55,6 +55,10 @@ export function VirtualExperimentsWorkspace({
   const sweepValues = parseNumberSeries(sweepValuesText, { strict: true })
   const sweepValuesValid = sweepValues.length >= 2 && sweepValues.length <= 8 &&
     new Set(sweepValues).size === sweepValues.length && sweepValues.every(Number.isFinite)
+  const sweepValuesInBounds = sweepAxis !== undefined && sweepValues.every((value) =>
+    (sweepAxis.minimum == null || (sweepAxis.exclusive_minimum ? value > sweepAxis.minimum : value >= sweepAxis.minimum)) &&
+    (sweepAxis.maximum == null || (sweepAxis.exclusive_maximum ? value < sweepAxis.maximum : value <= sweepAxis.maximum)),
+  )
   const sweepBounds = sweepAxis && [
     sweepAxis.minimum == null ? null : `${sweepAxis.exclusive_minimum ? '>' : '≥'} ${sweepAxis.minimum}`,
     sweepAxis.maximum == null ? null : `${sweepAxis.exclusive_maximum ? '<' : '≤'} ${sweepAxis.maximum}`,
@@ -100,7 +104,7 @@ export function VirtualExperimentsWorkspace({
   }
 
   const runSweep = async () => {
-    if (!spec || !activeCfg || !sweepParam || !sweepValuesValid || sweepMediumMismatch) return
+    if (!spec || !activeCfg || !sweepParam || !sweepValuesValid || !sweepValuesInBounds || sweepMediumMismatch) return
     const extras = sweepExtras.map((p) => editInstrument(p, {
       band_min_nm: activeCfg.band_min_nm,
       band_max_nm: activeCfg.band_max_nm,
@@ -698,6 +702,7 @@ export function VirtualExperimentsWorkspace({
               </button>
             </>}
             {sweepValuesText.trim() && !sweepValuesValid && <p role="status">请输入 2–8 个互异的有限数值。</p>}
+            {sweepValuesValid && !sweepValuesInBounds && <p role="status">扫描取值超出当前参数的可执行范围。</p>}
             {activeCfg && compatiblePresets.length > 1 && (
               <div className="space-y-1.5 text-xs">
                 <div className="font-medium text-slate-700">
@@ -722,7 +727,7 @@ export function VirtualExperimentsWorkspace({
             {sweepMediumMismatch && <p role="status">请为扫描选择与源谱同介质的仪器。</p>}
             <button
               type="button"
-              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg || !sweepParam || !sweepValuesValid || sweepMediumMismatch}
+              disabled={observation.sweepRun.status === 'pending' || !spec || !activeCfg || !sweepParam || !sweepValuesValid || !sweepValuesInBounds || sweepMediumMismatch}
               onClick={() => void runSweep()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >

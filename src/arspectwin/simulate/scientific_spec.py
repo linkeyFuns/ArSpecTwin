@@ -51,6 +51,35 @@ ScientificPresetId = Literal[
     "transient_ar_i",
 ]
 
+VACUUM_CONTINUUM_DENSITY_REQUIRED = "requested vacuum continuum requires positive electron density"
+
+
+def requires_positive_continuum_density(
+    medium: WavelengthMedium, include_continuum: bool,
+) -> bool:
+    """Whether the native vacuum broadband model needs nonzero electron density."""
+    return medium is WavelengthMedium.VACUUM and include_continuum
+
+
+def vacuum_broadband_option_rejections(
+    *,
+    photon_energy_convention: PhotonEnergyConventionName,
+    self_absorption_mode: SelfAbsorptionModelName,
+    include_continuum: bool,
+    electron_density_m3: float | None,
+) -> tuple[str, ...]:
+    """Input restrictions of the native vacuum broadband operator, independent of line data."""
+    reasons: list[str] = []
+    if photon_energy_convention != "level_energy_difference":
+        reasons.append("native vacuum plasma forward requires the level-energy convention")
+    if self_absorption_mode == "explicit_4s_metastable_override":
+        reasons.append("native vacuum plasma forward has no reviewed 4s override")
+    if requires_positive_continuum_density(WavelengthMedium.VACUUM, include_continuum) and (
+        electron_density_m3 is None or electron_density_m3 <= 0.0
+    ):
+        reasons.append(VACUUM_CONTINUUM_DENSITY_REQUIRED)
+    return tuple(reasons)
+
 
 @dataclass(frozen=True)
 class PhysicalQuantityEntry:

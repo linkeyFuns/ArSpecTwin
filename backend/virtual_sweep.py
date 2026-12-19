@@ -26,8 +26,10 @@ from arspectwin.datasets.virtual_sweep_dataset import (
 from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
 from arspectwin.schemas import StrictModel, numeric_schema_bounds
 from arspectwin.simulate.authoritative_entries import build_virtual_sweep_dataset
+from arspectwin.simulate.capability_registry import evaluate_scientific_compatibility
 from arspectwin.simulate.scientific_spec import (
     PHYSICAL_QUANTITY_DICTIONARY,
+    VACUUM_CONTINUUM_DENSITY_REQUIRED,
     BoltzmannNeutralGasPopulationSpec,
     BoltzmannUpperColumnPopulationSpec,
     MolecularRotationalBoltzmannSpec,
@@ -36,6 +38,7 @@ from arspectwin.simulate.scientific_spec import (
     PrescribedArN2SuperpositionSpec,
     ReducedCRSteadyPopulationSpec,
     ScientificModelSpec,
+    requires_positive_continuum_density,
 )
 from arspectwin.spectra.contract_v2 import SpectrumV2
 from backend.errors import (
@@ -119,18 +122,42 @@ def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _Sweep
 
 def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis, ...]:
     """Expose the same axis bindings and numeric field bounds used by the sweep executor."""
+    compatibility = evaluate_scientific_compatibility(spec)
+    bindings = _sweep_bindings(spec)
+    if not compatibility.compatible:
+        # A density scan may replace zero at every point when all fixed inputs are valid.
+        if compatibility.rejection_reasons != (VACUUM_CONTINUUM_DENSITY_REQUIRED,):
+            return ()
+        density = bindings.get("electron_density_m3")
+        if density is None:
+            return ()
+        bindings = {"electron_density_m3": density}
     quantities = {entry.field_name: entry for entry in PHYSICAL_QUANTITY_DICTIONARY}
     axes: list[WorkbenchSweepAxis] = []
-    for parameter, (section, field) in _sweep_bindings(spec).items():
+    for parameter, (section, field) in bindings.items():
         group = spec.population_model if section == "population_model" else spec.radiation_structure
         limits = numeric_schema_bounds(type(group).model_json_schema()["properties"][field])
+        if (section, field) == ("radiation_structure", "electron_density_m3") and (
+            requires_positive_continuum_density(
+                spec.spectral_representation.wavelength_medium,
+                spec.radiation_structure.include_continuum,
+            )
+        ):
+            limits.pop("minimum", None)
+            limits["exclusiveMinimum"] = 0.0
         quantity = quantities[parameter]
+        current_value = (
+            group.resolved_ar_ii_density_ratio()
+            if parameter == "ar_ii_to_ar_i_density_ratio"
+            and isinstance(group, BoltzmannNeutralGasPopulationSpec)
+            else getattr(group, field)
+        )
         axes.append(WorkbenchSweepAxis(
             parameter=parameter,
             field_path=f"{section}.{field}",
             unit=quantity.unit,
             definition=quantity.definition,
-            current_value=getattr(group, field),
+            current_value=current_value,
             minimum=limits.get("minimum", limits.get("exclusiveMinimum")),
             maximum=limits.get("maximum", limits.get("exclusiveMaximum")),
             exclusive_minimum="exclusiveMinimum" in limits,

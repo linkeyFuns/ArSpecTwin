@@ -13,7 +13,7 @@
 
 验收见 [V0.9.3 开发计划](tasks/plan.md#v093-工作台正确性与复现)。V0.9.3 交付基线为 [V0.9.2 PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) 的 `0246d5e`。
 
-追加审查的两项必修正在收口。跨介质仪器响应已完成本地回归，扫描轴与科学预检适用域正在统一，固定提交复审及 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 更新待执行。范围见 [下一轮计划](tasks/plan.md#v093-追加审查后的下一轮计划)。
+追加审查的两项必修已通过本地回归。真空仪器响应与标定保留原介质，扫描轴按现有宽波段求解约束与预检对齐。固定提交的独立复审和远端检查在 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31) 登记。范围见 [下一轮计划](tasks/plan.md#v093-追加审查后的下一轮计划)。
 
 ## V0.9.2 科学契约闭合与科研工作台验收整改
 
