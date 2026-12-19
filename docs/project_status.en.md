@@ -2,6 +2,10 @@
 
 Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## 2026-12-19 V0.10-A/B/C Merged to main in Order
+
+Authorized by the owner, [PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33) (V0.10-A) → [PR #34](https://github.com/linkeyFuns/ArSpecTwin/pull/34) (V0.10-B) → [PR #35](https://github.com/linkeyFuns/ArSpecTwin/pull/35) (V0.10-C) were merged into `main` in order: merge commits `25b0e4e` → `17d8f7c` → `b0f79a6`; #34/#35 were retargeted to `main` after the lower layer merged, each `MERGEABLE / CLEAN` with green checks; remote task branches were auto-deleted by the repository. After merging, the push CI run 50493206936 on `main @ b0f79a6` passed (`frontend`, `quality (3.12)`, `quality (3.13)` success; `full` skipped on push; the `workflow_dispatch` full matrix was not run). Frozen `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`, `EXP-AR-v1.0.0` `PAUSED / BLOCKED`, `m2_eedf` `unreviewed` and layer D `BLOCKED` are unchanged; no tags or releases were created. The S7 checklist for machines with local data and the next B/C/D scope remain for the owner to decide.
+
 ## 2026-12-19 V0.10-C Layer C Closure and Read-Only Inventory Display
 
 On branch `feat/v010c-layer-c-closure` (based on `feat/v010b-composition-closure @ 5280427`; PR #33/#34 not merged), the confirmed scope A records the formal layer-C definition and evidence identity (algebraic ledger, `simulation_assumption_only`, only E0/E1/E3, no E4–E6 experimental evidence), adds read-only `composition_inventory` display to the source-result and observation-result panels (zero frontend physics computation; hidden when absent or `null`), keeps S6 as a documented applicability limit, and provides an S7 verification checklist for machines with local data. No changes to existing physics formulas, field domains, backend responses, or frozen contracts; layer D remains BLOCKED, `m2_eedf` unreviewed, and `EXP-AR-v1.0.0` PAUSED/BLOCKED. See [V0.10-C note](V010C_LAYER_C_CLOSURE.zh.md).

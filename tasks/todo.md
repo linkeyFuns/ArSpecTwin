@@ -3498,3 +3498,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无；不提升证据等级；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。raw/report 标记用例（含 S7 复核项）与五组历史正演回放因本机 `data/raw/`、`reports/` 为空未运行；E2E 新增用例为合成 UI 夹具；最终提交 `c73b00c` 的 CI 已全绿（run 50488388638：frontend、quality 3.12、quality 3.13 pass，full 在 PR 上跳过）；S6 极端上界仅记录限制。
 6. **接续计划**。最终提交 CI 已全绿，由负责人决定合并顺序（PR #33 → #34 base 改 `main` → #35 base 改 `main`），不得未授权合并或打标签。下一轮接手建议：任务与起始提交｜V0.10-C 收口或负责人选定的 B/C/D 范围，起点本分支固定提交或 PR 合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或可写实施、`high`；选择理由｜后续涉及数据许可与速率审查，需与实现/审查会话分离；交付与验收｜负责人确认下一范围后实施并通过定向/全量回归与固定提交独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-A/B/C 合并收口
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。按负责人授权以 `docs/v010-merge-closure` 分支准备状态文档收口：更新 `TASKS.md`、`tasks/plan.md`、`docs/project_status.{zh,en}.md`、`docs/V010A_ACCEPTANCE_REPORT.zh.md`、`docs/V010B_COMPOSITION_CLOSURE.zh.md`、`docs/V010C_LAYER_C_CLOSURE.zh.md` 与本记录；未改代码/测试/数据/冻结产物。
+2. **能力**。记录 PR #33（`25b0e4e`）→ PR #34（`17d8f7c`）→ PR #35（`b0f79a6`）按序合并至 `main`、#34/#35 base 改为 `main` 后合并、远端任务分支自动删除、合并后 `main @ b0f79a6` 的 push CI run 50493206936 全绿（full skipped）。
+3. **命令与结果**。合并前 PR #33/#34/#35 均 `MERGEABLE / CLEAN` 且 `frontend`、`quality 3.12/3.13` 通过；`gh pr merge` 与 `gh pr edit --base main` 按序执行；`git fetch --prune`、`git checkout main`、`git pull --ff-only` 同步本地 `main @ b0f79a6`；push CI run 50493206936：frontend、quality (3.12)、quality (3.13) success，full skipped；本收口仅文档，`verify_textbook.py` 与文档校验结果见提交记录；`contract_v2.py` blob 仍 `7a450905…`。`workflow_dispatch` 全量矩阵未运行。
+4. **科学影响**。无；不提升证据等级；未创建标签或发布；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。`full` 全量矩阵未运行（仅 `workflow_dispatch`）；raw/report 标记用例与五组历史正演回放仍因本机数据目录为空未运行；S6/S7 维持既有记录；状态文档中 V0.10-A/B/C 历史条目的分支描述为当时事实，由新增合并收口条目更新现态。
+6. **接续计划**。合并收口文档 PR 待负责人授权合并（不得未授权合并或打标签）。下一轮接手建议：任务与起始提交｜下一阶段范围待负责人决定（B 层次 D 前置/OPEN-ADAS ADF04 许可、C Ar II 数据推进、D Ar I 速率审查等），起点 `main @ b0f79a6`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或可写实施、`high`；选择理由｜涉及数据许可与速率审查，需与实现/审查会话分离；交付与验收｜负责人确认范围后实施并通过定向/全量回归与固定提交独立复审。回滚按本分支提交独立撤销。
