@@ -2,6 +2,10 @@
 
 更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-19 V0.9.2 / V0.9.3 合入 main 与 V0.10 工程准入
+
+[PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30)（V0.9.2，`0246d5e`）与 [PR #31](https://github.com/linkeyFuns/ArSpecTwin/pull/31)（V0.9.3，`b0eb845`）按顺序合并至 `main`（merge commit `ce4195a`、`ce43fb7`）。固定提交 `b0eb845` 独立复审 Critical 0 / Required 0 / Suggestion 0，PR 检查 frontend / quality (3.12) / quality (3.13) 通过，`workflow_dispatch` 全量矩阵 run 50453336089 绑定 `ce43fb7`（成功（`quality (3.12)`、`quality (3.13)`、`frontend`、`full` 四项均 success；`full` 任务 `3546 passed, 414 skipped, 16 warnings`））。两级基线整合、最终提交独立复审与 GitHub 完整检查构成 V0.10 主线物理扩展的工程前提；新物理模型、实验验证域与方案批准按各自证据及负责人决定登记。冻结 `contract_v2.py`（`7a450905fba892d1a7f920458a69256384c46160`）、`EXP-AR-v1.0.0` 与 `m2_eedf` 状态不变。
+
 ## 2026-12-18 V0.9.3 工作台正确性与复现
 
 以 [V0.9.2 PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) 的 `0246d5e` 为基线。V0.9.3 修复仪器标定来源、科研请求快照、扫描轴和参数消费，补齐归档配置恢复和真实浏览器自动化。软件包与工作台版本为 `0.9.3`。独立审查、GitHub CI 与 V0.10 准入状况见 [验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md) 和 [当前任务](../TASKS.md)。
