@@ -10,7 +10,7 @@
 | B 定义与证据等级归档 | 已完成 | V010C 文档记录层次 C 正式定义、证据身份（`simulation_assumption_only`，无 E4–E6）与 S6/S7。 |
 | C 前端只读展示 | 已完成 | 共享只读面板接入源谱与观测结果；缺省/`null` 不显示；前端零科学计算；单测新增 4 项。 |
 | D 测试与验收 | 已完成（待独立复审） | 前端 22 tests、lint 0/0、build、E2E 6（新增合成 UI 夹具用例）；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；raw/report 标记用例跳过已记录。 |
-| E 复审与交付 | 两轮独立复审通过（第二轮 0/0/1，残余措辞已统一）；待最终提交 CI 全绿与负责人合并授权 | 首轮固定提交 `b5c9cd6` 0/0/3、第二轮 `e5ced4c` 0/0/1；前端 22 tests、lint 0/0、build、E2E 6；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；PR #35（base 暂 `feat/v010b-composition-closure`；不合并、不打标签）。 |
+| E 复审与交付 | 两轮独立复审通过（第二轮 0/0/1，残余措辞已统一）；最终提交 `c73b00c` CI 全绿（run 50488388638），待负责人合并授权 | 首轮固定提交 `b5c9cd6` 0/0/3、第二轮 `e5ced4c` 0/0/1；前端 22 tests、lint 0/0、build、E2E 6；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；PR #35（base 暂 `feat/v010b-composition-closure`；不合并、不打标签）。 |
 
 ## V0.10-B 受控总氩/电荷账本约束与独立布居显式化
 
