@@ -434,6 +434,15 @@ class VirtualInstrumentConfig(StrictModel):
         )
     )
     ilsf_fwhm_end_nm: TrackedParameter | None = None
+    ilsf_fwhm_domain_nm: tuple[_POSITIVE_FLOAT, _POSITIVE_FLOAT] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description=(
+            "Physical wavelength coordinates (instrument medium) at which ilsf_fwhm_nm "
+            "and ilsf_fwhm_end_nm apply, linearly interpolated and clamped outside. "
+            "None preserves the legacy band-anchored definition."
+        ),
+    )
     ilsf_lorentz_fraction: TrackedParameter = Field(
         default_factory=lambda: TrackedParameter(
             value=0.0, unit="dimensionless", source="ideal", is_assumption=True
@@ -553,6 +562,41 @@ class VirtualInstrumentConfig(StrictModel):
             raise ValueError("shifted instrument wavelength interval must be finite and positive")
         return band
 
+    def has_wavelength_dependent_ilsf(self) -> bool:
+        """Return True when the two ILSF end widths differ."""
+        start = self.ilsf_fwhm_nm.value
+        end = None if self.ilsf_fwhm_end_nm is None else self.ilsf_fwhm_end_nm.value
+        return start is not None and end is not None and end != start
+
+    def freeze_ilsf_domain(self) -> VirtualInstrumentConfig:
+        """Pin a legacy band-relative width ramp to its current physical coordinates.
+
+        Configs without ``ilsf_fwhm_domain_nm`` read the varying-width ramp between the
+        observation band edges. Before changing the band or offset, record those
+        shifted physical coordinates so the width curve keeps its physical meaning.
+        """
+        if self.ilsf_fwhm_domain_nm is not None or not self.has_wavelength_dependent_ilsf():
+            return self
+        offset = float(self.wavelength_offset_nm.value or 0.0)
+        lo = self.band_min_nm + offset
+        hi = self.band_max_nm + offset
+        if hi <= lo:
+            raise ValueError("cannot anchor ILSF wavelength domain: shifted band is not ordered")
+        return self.model_copy(update={"ilsf_fwhm_domain_nm": (lo, hi)})
+
+    def with_observation_band(
+        self, band_min_nm: float, band_max_nm: float,
+    ) -> VirtualInstrumentConfig:
+        """Observe a new band while preserving the physical ILSF width curve and evidence."""
+        if (band_min_nm, band_max_nm) == (self.band_min_nm, self.band_max_nm):
+            return self
+        anchored = self.freeze_ilsf_domain()
+        return VirtualInstrumentConfig.model_validate({
+            **anchored.model_dump(),
+            "band_min_nm": band_min_nm,
+            "band_max_nm": band_max_nm,
+        })
+
     def iter_tracked_parameters(self) -> tuple[tuple[str, TrackedParameter], ...]:
         """Return every present TrackedParameter field for uniform auditing."""
         items: list[tuple[str, TrackedParameter]] = []
@@ -643,6 +687,12 @@ class VirtualInstrumentConfig(StrictModel):
             self.ilsf_fwhm_end_nm.value is None or self.ilsf_fwhm_end_nm.value <= 0.0
         ):
             raise ValueError("ilsf_fwhm_end_nm must be strictly positive when provided")
+        if self.ilsf_fwhm_domain_nm is not None:
+            d_lo, d_hi = self.ilsf_fwhm_domain_nm
+            if d_lo <= 0.0 or d_hi <= d_lo:
+                raise ValueError("ilsf_fwhm_domain_nm must satisfy 0 < min < max")
+            if self.ilsf_fwhm_nm.value is None:
+                raise ValueError("ilsf_fwhm_domain_nm requires ilsf_fwhm_nm")
 
         nonneg_fields = (
             ("dark_rate_counts_s", self.dark_rate_counts_s),
@@ -674,6 +724,7 @@ class VirtualInstrumentConfig(StrictModel):
             if (
                 self.ilsf_fwhm_end_nm is not None
                 or self.ilsf_lorentz_fraction.value not in (0, None)
+                or self.ilsf_fwhm_domain_nm is not None
             ):
                 raise ValueError(
                     f"kind={self.kind!r} uses a fixed rectangular passband; "

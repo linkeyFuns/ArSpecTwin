@@ -2,6 +2,10 @@
 
 Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## 2026-12-19 V0.10-A Science Boundary Fix and Ar II Kinetics Preparation
+
+On branch `feat/v010a-science-boundary` (baseline `main @ 56befab`), V0.10-A fixes the wavelength-dependent instrument line-shape (ILSF) coordinate issue: optional physical-wavelength definition domain `ilsf_fwhm_domain_nm`; band, offset and adapt edits freeze the original physical coordinates while keeping parameter provenance, review state and values; legacy configs and archives replay with the original algorithm and `config_sha256`. Delivered [V0.10-A Ar II data availability audit](V010A_ARII_DATA_AUDIT.zh.md) and [V0.10 model extension plan](V010_MODEL_EXTENSION_PLAN.zh.md). `ARII-POP` remains `IN_PROGRESS`, `V04-W2`/`ARII-EXP` remain `BLOCKED`; `EXP-AR-v1.0.0` stays `PAUSED / BLOCKED` and `m2_eedf` stays `unreviewed`. See [V0.10-A acceptance report](V010A_ACCEPTANCE_REPORT.zh.md).
+
 ## 2026-12-19 V0.9.2 / V0.9.3 Merged to main and V0.10 Engineering Admission
 
 PR #30 (V0.9.2, `0246d5e`) and PR #31 (V0.9.3, `b0eb845`) merged into `main` in order (merge commits `ce4195a`, `ce43fb7`). Fixed commit `b0eb845` passed independent review (Critical 0 / Required 0 / Suggestion 0); PR checks frontend / quality (3.12) / quality (3.13) passed; the `workflow_dispatch` full matrix run 50453336089 is bound to `ce43fb7` (succeeded (all four jobs—`quality (3.12)`, `quality (3.13)`, `frontend`, `full`—succeeded; `full` job `3546 passed, 414 skipped, 16 warnings`)). Two-level baseline integration, final-commit independent review and complete GitHub checks form the engineering prerequisite for V0.10 mainline physics extensions; new physics models, experimental validation domains and plan approvals are registered under their own evidence and owner decisions. Frozen `contract_v2.py` (`7a450905fba892d1a7f920458a69256384c46160`), `EXP-AR-v1.0.0` and `m2_eedf` states are unchanged.

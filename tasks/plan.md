@@ -822,3 +822,22 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 本轮工作横跨仪器来源、谱坐标和科学参数契约，实施侧需要仓库编辑权限与测试工具，复审侧需要独立核对数值边界。保留已有物理公式、实验审批和冷归档语义。模型选单见 [Antigravity 模型说明](https://antigravity.google/docs/models/) 和 [DeepSeek Thinking 说明](https://api-docs.deepseek.com/guides/thinking_mode/)。
 
 在仓库根目录运行 `.venv\Scripts\python.exe -m pytest -q tests/test_v093_instrument_evidence.py tests/test_v092_p0_contract_closure.py`。在 `frontend` 完成生产构建后运行 `npm run test:e2e`。交付时记录新增对照用例、固定提交以及独立复审结果。归档模板标签属于非阻塞事项，优先保留实际输入和已核实的来源。
+
+## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备（2026-12-19）
+
+基线 `main@56befab860606e888d70684b40272fc68855e920`，独立工作分支 `feat/v010a-science-boundary`。本阶段不重启架构重构、不重复 V0.9 已统一功能、不建立平行历史兼容入口；冻结 `contract_v2.py`（`7a450905…`）、`EXP-AR-v1.0.0`（`PAUSED / BLOCKED`）、`m2_eedf`（`unreviewed`）与 E4–E6 门禁不变。
+
+| 阶段 | 规范、实现与验收 |
+|---|---|
+| A 基线审计 | 核对 `main@56befab`、PR #30/#31/#32 已合并、run 50453336089 四项 success；本地 `data/raw/`、`reports/` 为空；重建 Python 3.13 `.venv`；明确已实现能力、已验证模型、`unreviewed/BLOCKED` 任务与冻结契约。 |
+| B 仪器 ILSF 坐标修复（P1） | `VirtualInstrumentConfig` 增加可选 `ilsf_fwhm_domain_nm` 作为线型物理波长定义域，与当前观测窗口分离；变化线宽在窗口、偏置或适配编辑时先冻结原物理坐标；`_clamped_ilsf_curve_nm` 在显式域时按域插值并钳制，缺省时逐字节保留旧波段锚定算法与 `config_sha256`；后端 `AdaptInstrumentWindowRequest.resolve` 与前端 `editInstrument` 同步；旧归档不改写。合成回归覆盖固定/变化线宽、缩小/扩大窗口、同介质与介质切换拒绝、标定与用户假设参数、保存/恢复/观测/扫描与历史重放。 |
+| C Ar II 数据审查（P1） | 交付 [V0.10-A Ar II 数据可用性审查](../docs/V010A_ARII_DATA_AUDIT.zh.md)：四态矩阵（有数据/数据可获得/科学上适用/已审查通过）、数据缺口与解锁条件；确认仓库无 Ar II 碰撞/电离/复合数据，`ARII-POP` 维持 `IN_PROGRESS`，`V04-W2`/`ARII-EXP` 维持 `BLOCKED`。 |
+| D 扩展方案（P1） | 交付 [V0.10 科学模型扩展方案](../docs/V010_MODEL_EXTENSION_PLAN.zh.md)：层次 A/B/C/D 的状态变量、控制方程、输入边界、必需数据、数值方式、输出、适用域、独立验证与缺失条件；明确准中性非电离动力学等边界；推荐下一阶段 A+B+受控 C，D 保持 `BLOCKED`；列出负责人审批事项。 |
+| E 工程维护（P2） | 核对扫描轴/预检/执行语义；同步 V0.9.3 最终验收测试数量（PR #31 CI 与 run 50453336089：3546 passed、414 skipped、16 warnings）；记录已知 CI 弃用警告（Node 20 action 警告；测试期 Starlette/httpx 弃用）；补充英文项目状态并检查文档与实际架构一致性。 |
+| F 质量门禁与交付 | Ruff、mypy、依赖边界、Python 定向回归、19 项架构守卫、前端 lint/build/test、Chromium E2E（环境可用时）、`verify_textbook.py`、Markdown 校验；固定提交后由全新只读会话独立复审；按授权创建 PR，不合并、不打标签。 |
+
+验收标准：P1 的线宽坐标修复与 Ar II 数据审查、P1 模型扩展方案完成；`contract_v2.py` blob 与五组历史正演不变；记录全部质量门禁实际命令与结果；新增回归测试通过；固定提交独立只读复审无未闭环 Critical/Required；不改动任何未经批准的科学公式、速率或证据等级。
+
+回滚方式：本阶段为单一任务分支，可按提交独立回滚；新增字段仅在有变化线宽的新配置中序列化，旧配置与旧归档保持原字节、原 `config_sha256` 与旧插值路径。文档与测试可随分支撤销，不改写冻结产物。
+
+接手建议：任务与起始提交｜V0.10-B 模型深化实施（层次 A 完善 + B 显式化 + 受控 C；D 保持 `BLOCKED`），起点为本轮固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜可写实施、`high`；选择理由｜需在既有 L0–L6 与科学契约内实现受控账本约束并保持证据边界，且与审查会话分离；交付与验收｜负责人批准层次 C 定义后实现，通过定向/全量回归与独立复审。
