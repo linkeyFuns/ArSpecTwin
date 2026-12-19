@@ -29,7 +29,7 @@
 ## 3. 证据身份与科学边界
 
 - 结果身份维持 `simulation_assumption_only=True`、`experimental_validation=False`。
-- 证据仅覆盖 E0（设计）、E1（实现）与 E3（合成夹具闭环：V0.10-B 单元/API 测试与本轮只读 UI 夹具）；无 E2 实验/标定对照，无 E4–E6 设备标定、独立实验或跨条件复现。本轮不提升科学验证等级。
+- 证据仅覆盖 E0（设计）、E1（实现）与 E3（合成夹具闭环：V0.10-B 单元/API 测试与本轮只读 UI 夹具）；无 E2 解析或数值对照，无 E4–E6 设备标定、独立实验或跨条件复现。本轮不提升科学验证等级。
 - 不改变 `contract_v2.py`（blob `7a450905fba892d1a7f920458a69256384c46160`）、既有已验证物理公式、默认假设、数值算法、常数与容差。
 
 ## 4. 前端只读展示
@@ -56,7 +56,7 @@
 复核项：
 1. `test_closure_synthesis_and_observe_expose_inventory` 通过（不再 skipped）；
 2. synthesize 响应、observe 响应与 synthesize 归档 `result.json` 均含 `composition_inventory`，`consistent=true`、`quasineutral_enforced=true`、`required_electron_density_m3≈1e18`、`argon_nuclei_residual_m3=0`、`charge_number_residual_m3≈0`；
-3. observe 归档 `result.json` 含 `composition_inventory`（V0.10-B 已由代码补齐，本条为有数据环境实机确认）；
+3. observe 归档 `result.json` 含 `composition_inventory`：现有自动测试仅断言 synthesize 归档与 observe 响应，未断言 observe 归档，故需在数据机人工检查该运行归档文件（V0.10-B 已由代码补齐该键）；
 4. 运行后不提交 `reports/`、`data/raw/` 产物，仓库工作树保持干净。
 
 ## 6. 测试与质量门禁
@@ -99,4 +99,5 @@ E2E 新增用例中的 `composition_inventory` 为**合成 UI 夹具**：仅注�
 
 ## 10. 独立复审记录
 
-待固定提交后由全新只读会话独立复审并补充本轮记录。
+1. **第 1 轮（固定提交 `b5c9cd6`，全新只读会话，QoderCN Desktop、宿主未暴露实际模型 ID 与推理档）**：结论 **Critical 0 / Required 0 / Suggestion 3（非阻塞）**。独立核实：范围为纯新增前端只读展示/测试与文档（`git diff --name-status 5280427..b5c9cd6` 16 个文件，0 删除，无后端/Schema/物理/字段域改动）；`compositionInventory.ts` 仅标签与 `formatSci` 格式化，无物理换算；17 个后端摘要字段无遗漏错位、`null`/缺省不渲染；E2E 合成夹具标注明确；`verify_textbook.py`、Ruff、mypy 485、OpenAPI 一致、`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped、前端 22 tests / lint 0/0 / build / E2E 6 通过；行尾（`tasks/todo.md` 27 行 CRLF、`project_status` CRLF、其余 LF）与零宽字符合规；`contract_v2.py` 指纹未变。
+   残余建议（非阻塞）及处置：S1 S7 复核项 3 因自动测试未断言 observe 归档，改为注明需在数据机人工检查归档文件；S2 文档证据等级措辞改为“无 E2 解析或数值对照”；S3 E2E 用例标题改为明确标注注入合成夹具。三项均在后续文档/测试标题提交中处置；是否需要第二轮复审见最终收口记录。

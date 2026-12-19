@@ -350,7 +350,7 @@ const SYNTHETIC_COMPOSITION_INVENTORY = {
   assumption_note: '合成 UI 夹具：独立布居假设下的代数总氩/电荷账本；不是电离动力学，不闭合能量收支。',
 }
 
-test('renders backend composition inventory read-only in source and observation panels', async ({ page }) => {
+test('renders injected synthetic composition inventory fixture read-only in source and observation panels', async ({ page }) => {
   await openN2(page)
   const synthesis = page.getByRole('button', { name: '合成物理源谱', exact: true })
 
