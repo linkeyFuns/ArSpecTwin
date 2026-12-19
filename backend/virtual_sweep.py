@@ -24,16 +24,21 @@ from arspectwin.datasets.virtual_sweep_dataset import (
     write_virtual_sweep_dataset,
 )
 from arspectwin.instrument.virtual_twin import VirtualInstrumentConfig
-from arspectwin.schemas import StrictModel
+from arspectwin.schemas import StrictModel, numeric_schema_bounds
 from arspectwin.simulate.authoritative_entries import build_virtual_sweep_dataset
+from arspectwin.simulate.capability_registry import evaluate_scientific_compatibility
 from arspectwin.simulate.scientific_spec import (
+    PHYSICAL_QUANTITY_DICTIONARY,
+    VACUUM_CONTINUUM_DENSITY_REQUIRED,
     BoltzmannNeutralGasPopulationSpec,
     BoltzmannUpperColumnPopulationSpec,
     MolecularRotationalBoltzmannSpec,
     NoBoolFloat,
+    NumericalSynthesisOptions,
     PrescribedArN2SuperpositionSpec,
     ReducedCRSteadyPopulationSpec,
     ScientificModelSpec,
+    requires_positive_continuum_density,
 )
 from arspectwin.spectra.contract_v2 import SpectrumV2
 from backend.errors import (
@@ -64,115 +69,125 @@ ExtendedSweepAxis = Literal[
 ]
 
 
+_SweepSection = Literal["population_model", "radiation_structure"]
+_SweepBinding = tuple[_SweepSection, str]
+
+
+class WorkbenchSweepAxis(StrictModel):
+    parameter: ExtendedSweepAxis
+    field_path: str
+    unit: str
+    definition: str
+    current_value: float | None
+    minimum: float | None = None
+    maximum: float | None = None
+    exclusive_minimum: bool = False
+    exclusive_maximum: bool = False
+
+
+def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _SweepBinding]:
+    if spec.temporal_regime != "steady_state":
+        return {}
+    pop = spec.population_model
+    radiation = spec.radiation_structure
+    bindings: dict[ExtendedSweepAxis, _SweepBinding] = {}
+    if isinstance(pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)):
+        bindings["excitation_temperature_eV"] = ("population_model", "excitation_temperature_eV")
+        if "Ar II" in spec.species_composition.species:
+            abundance_field: ExtendedSweepAxis = (
+                "ar_ii_to_ar_i_upper_column_ratio"
+                if isinstance(pop, BoltzmannUpperColumnPopulationSpec)
+                else "ar_ii_to_ar_i_density_ratio"
+            )
+            bindings[abundance_field] = ("population_model", abundance_field)
+    if isinstance(pop, MolecularRotationalBoltzmannSpec):
+        bindings["n2_rotational_temperature_K"] = ("population_model", "rotational_temperature_K")
+    if isinstance(pop, PrescribedArN2SuperpositionSpec):
+        bindings["n2_rotational_temperature_K"] = (
+            "population_model", "n2_rotational_temperature_K",
+        )
+    if radiation.broadening_mode in ("doppler_gas_temperature", "physical_plasma"):
+        bindings["gas_temperature_K"] = ("radiation_structure", "gas_temperature_K")
+    if radiation.uses_electron_inputs and isinstance(
+        pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
+    ):
+        bindings["electron_temperature_eV"] = ("radiation_structure", "electron_temperature_eV")
+        bindings["electron_density_m3"] = ("radiation_structure", "electron_density_m3")
+    if isinstance(pop, ReducedCRSteadyPopulationSpec):
+        bindings["electron_density_m3"] = ("population_model", "electron_density_m3")
+        if pop.eedf_model == "maxwellian":
+            bindings["electron_temperature_eV"] = ("population_model", "electron_temperature_eV")
+    return bindings
+
+
+def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis, ...]:
+    """Expose the same axis bindings and numeric field bounds used by the sweep executor."""
+    compatibility = evaluate_scientific_compatibility(spec)
+    bindings = _sweep_bindings(spec)
+    if not compatibility.compatible:
+        # A density scan may replace zero at every point when all fixed inputs are valid.
+        if compatibility.rejection_reasons != (VACUUM_CONTINUUM_DENSITY_REQUIRED,):
+            return ()
+        density = bindings.get("electron_density_m3")
+        if density is None:
+            return ()
+        bindings = {"electron_density_m3": density}
+    quantities = {entry.field_name: entry for entry in PHYSICAL_QUANTITY_DICTIONARY}
+    axes: list[WorkbenchSweepAxis] = []
+    for parameter, (section, field) in bindings.items():
+        group = spec.population_model if section == "population_model" else spec.radiation_structure
+        limits = numeric_schema_bounds(type(group).model_json_schema()["properties"][field])
+        if (section, field) == ("radiation_structure", "electron_density_m3") and (
+            requires_positive_continuum_density(
+                spec.spectral_representation.wavelength_medium,
+                spec.radiation_structure.include_continuum,
+            )
+        ):
+            limits.pop("minimum", None)
+            limits["exclusiveMinimum"] = 0.0
+        quantity = quantities[parameter]
+        current_value = (
+            group.resolved_ar_ii_density_ratio()
+            if parameter == "ar_ii_to_ar_i_density_ratio"
+            and isinstance(group, BoltzmannNeutralGasPopulationSpec)
+            else getattr(group, field)
+        )
+        axes.append(WorkbenchSweepAxis(
+            parameter=parameter,
+            field_path=f"{section}.{field}",
+            unit=quantity.unit,
+            definition=quantity.definition,
+            current_value=current_value,
+            minimum=limits.get("minimum", limits.get("exclusiveMinimum")),
+            maximum=limits.get("maximum", limits.get("exclusiveMaximum")),
+            exclusive_minimum="exclusiveMinimum" in limits,
+            exclusive_maximum="exclusiveMaximum" in limits,
+        ))
+    return tuple(axes)
+
+
 def _apply_sweep_parameter_to_spec(
     base: ScientificModelSpec,
     parameter: ExtendedSweepAxis,
     value: float,
 ) -> ScientificModelSpec:
-    """Return a validated ScientificModelSpec with one physical sweep parameter updated."""
-    pop = base.population_model
-    rad = base.radiation_structure
-    if parameter == "excitation_temperature_eV":
-        if not isinstance(
-            pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec)
-        ):
-            raise ValueError("excitation_temperature_eV sweep requires an Ar Boltzmann model")
-        return base.model_copy(
-            update={"population_model": pop.model_copy(update={"excitation_temperature_eV": value})}
-        )
-    if parameter == "gas_temperature_K":
-        if rad.broadening_mode not in ("doppler_gas_temperature", "physical_plasma"):
-            raise ValueError(
-                "gas_temperature_K sweep requires doppler_gas_temperature or physical_plasma"
-            )
-        return base.model_copy(
-            update={"radiation_structure": rad.model_copy(update={"gas_temperature_K": value})}
-        )
-    if parameter == "ar_ii_to_ar_i_upper_column_ratio":
-        if not isinstance(pop, BoltzmannUpperColumnPopulationSpec):
-            raise ValueError(
-                "ar_ii_to_ar_i_upper_column_ratio sweep requires boltzmann_upper_column"
-            )
-        return base.model_copy(
-            update={
-                "population_model": pop.model_copy(
-                    update={"ar_ii_to_ar_i_upper_column_ratio": value}
-                )
-            }
-        )
+    binding = _sweep_bindings(base).get(parameter)
+    if binding is None:
+        raise ValueError(f"unsupported sweep parameter {parameter!r} for this scientific model")
+    section, field = binding
+    payload = base.model_dump()
+    payload[section][field] = value
     if parameter == "ar_ii_to_ar_i_density_ratio":
-        if not isinstance(pop, BoltzmannNeutralGasPopulationSpec):
-            raise ValueError("ar_ii_to_ar_i_density_ratio sweep requires boltzmann_neutral_gas")
-        return base.model_copy(
-            update={
-                "population_model": pop.model_copy(
-                    update={
-                        "ar_ii_to_ar_i_density_ratio": value,
-                        "single_ionization_fraction": None,
-                    }
-                )
-            }
-        )
-    if parameter == "n2_rotational_temperature_K":
-        if isinstance(pop, MolecularRotationalBoltzmannSpec):
-            return base.model_copy(
-                update={
-                    "population_model": pop.model_copy(
-                        update={"rotational_temperature_K": value}
-                    )
-                }
-            )
-        if isinstance(pop, PrescribedArN2SuperpositionSpec):
-            return base.model_copy(
-                update={
-                    "population_model": pop.model_copy(
-                        update={"n2_rotational_temperature_K": value}
-                    )
-                }
-            )
-        raise ValueError("n2_rotational_temperature_K sweep requires N2 SPS or Ar/N2 model")
-    if parameter == "electron_temperature_eV":
-        if isinstance(pop, ReducedCRSteadyPopulationSpec) and pop.eedf_model == "maxwellian":
-            return base.model_copy(
-                update={
-                    "population_model": pop.model_copy(
-                        update={"electron_temperature_eV": value}
-                    )
-                }
-            )
-        if rad.broadening_mode == "physical_plasma":
-            return base.model_copy(
-                update={
-                    "radiation_structure": rad.model_copy(
-                        update={"electron_temperature_eV": value}
-                    )
-                }
-            )
-        raise ValueError(
-            "electron_temperature_eV sweep requires Maxwellian M2 CR or physical_plasma broadening"
-        )
-    if parameter == "electron_density_m3":
-        if isinstance(pop, ReducedCRSteadyPopulationSpec):
-            return base.model_copy(
-                update={
-                    "population_model": pop.model_copy(update={"electron_density_m3": value})
-                }
-            )
-        if rad.broadening_mode == "physical_plasma":
-            return base.model_copy(
-                update={
-                    "radiation_structure": rad.model_copy(update={"electron_density_m3": value})
-                }
-            )
-        raise ValueError(
-            "electron_density_m3 sweep requires steady M2 CR or physical_plasma broadening"
-        )
-    raise ValueError(f"unsupported sweep parameter: {parameter!r}")
+        payload[section]["single_ionization_fraction"] = None
+    return ScientificModelSpec.model_validate(payload)
 
 
 class WorkbenchSweepRequest(StrictModel):
     scientific_spec: ScientificModelSpec | None = None
     physics: VirtualPhysicsRequest | None = None
+    numerical_options: NumericalSynthesisOptions | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     parameter: ExtendedSweepAxis
     values: tuple[NoBoolFloat, ...] = Field(min_length=2, max_length=8)
     instruments: tuple[VirtualInstrumentConfig, ...] = Field(min_length=1, max_length=4)
@@ -183,6 +198,8 @@ class WorkbenchSweepRequest(StrictModel):
         if (self.scientific_spec is None) == (self.physics is None):
             raise ValueError("provide exactly one of scientific_spec or legacy physics")
         if self.physics is not None:
+            if self.numerical_options is not None:
+                raise ValueError("numerical_options requires a scientific_spec sweep")
             if self.physics.scientific_spec is not None or self.physics.save_artifacts:
                 raise ValueError("sweeps require a preset source without single-run persistence")
             if SWEEP_AXIS_BY_MODEL.get(self.physics.species_mode) != self.parameter:
@@ -192,8 +209,8 @@ class WorkbenchSweepRequest(StrictModel):
                 raise ValueError(
                     "workbench steady sweep requires a steady_state ScientificModelSpec"
                 )
-            # Validate parameter applicability on first value immediately
-            _apply_sweep_parameter_to_spec(self.scientific_spec, self.parameter, self.values[0])
+            for value in self.values:
+                _apply_sweep_parameter_to_spec(self.scientific_spec, self.parameter, value)
         if len(set(self.values)) != len(self.values):
             raise ValueError("sweep parameter values must be distinct")
         if any(item.kind == "ideal_spectrum" for item in self.instruments):
@@ -224,6 +241,7 @@ class WorkbenchSweepReplay(StrictModel):
 
 def _build_sweep(
     service: VirtualLabService, request: WorkbenchSweepRequest, run_id: str | None,
+    *, replaying_archive: bool = False,
 ) -> VirtualSweepDataset:
     """Bind each steady source once to the datasets layer's approved sweep operator."""
     conditions = tuple(
@@ -255,7 +273,11 @@ def _build_sweep(
     for spec in specs_by_group.values():
         for config in request.instruments:
             compatibility = service.check_spec_compatibility(
-                ScientificCompatibilityRequest(scientific_spec=spec, instrument=config)
+                ScientificCompatibilityRequest(
+                    scientific_spec=spec, instrument=config,
+                    numerical_options=request.numerical_options,
+                ),
+                replaying_archive=replaying_archive,
             )
             if not compatibility.compatible:
                 raise SimulatorInvalidRequestError("；".join(compatibility.rejection_reasons))
@@ -263,7 +285,7 @@ def _build_sweep(
     spectra: dict[str, SpectrumV2] = {}
     sources: dict[str, str] | None = None
     for group_id, spec in specs_by_group.items():
-        spectrum, bound_sources = service.synthesize_steady_spec(spec)
+        spectrum, bound_sources = service.synthesize_steady_spec(spec, request.numerical_options)
         spectra[group_id] = spectrum
         if sources is None:
             sources = bound_sources
@@ -368,7 +390,7 @@ def replay_workbench_sweep(service: VirtualLabService, run_id: str) -> Workbench
         )
     except (KeyError, ValueError) as error:
         raise SimulatorUnavailableError("参数扫描归档请求无法重放") from error
-    replayed = _build_sweep(service, request, run_id).manifest
+    replayed = _build_sweep(service, request, run_id, replaying_archive=True).manifest
     return WorkbenchSweepReplay(
         run_id=run_id, archived_dataset_sha256=saved.dataset_sha256,
         replayed_dataset_sha256=replayed.dataset_sha256,

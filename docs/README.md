@@ -29,6 +29,7 @@
 | 6 | [开发与科研标准](standards/README.md) | 工程、科学、数据、架构、测试、协作、汇报和发布 |
 | 7 | [V0.3 基线](V03_BASELINE.zh.md) · [V0.4 交接](V04_DELIVERY.zh.md) · [V0.5 正演](V05_FORWARD_ENGINE.zh.md) · [V0.5-B 观测](V05B_OBSERVATION.zh.md) | 阶段实测、统一正演、网格收敛与双仪器观测边界 |
 | 8 | [V0.9.2 验收整改报告](V092_ACCEPTANCE_REMEDIATION_REPORT.zh.md) · [19 项架构合规报告](reports/architecture-compliance.md) | V0.9.2 科学契约闭合（C01–C11）、19 项自动化守卫与 $G _ {\mathrm{next}}$ 准入结论 |
+| 9 | [V0.9.3 工作台验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md) | 参数来源、请求与产物身份、浏览器验收及 V0.10 准入 |
 
 ---
 

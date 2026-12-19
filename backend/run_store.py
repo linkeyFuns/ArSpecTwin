@@ -74,13 +74,15 @@ def _as_optional_dict(value: object) -> dict[str, object] | None:
     return {str(k): v for k, v in value.items()}
 
 
-def _extract_provenance(document: dict[str, Any]) -> dict[str, str]:
+def _extract_provenance(
+    document: dict[str, Any], sweep_definition: dict[str, object],
+) -> dict[str, str]:
     provenance: dict[str, str] = {}
-    sources = document.get("sources")
-    if isinstance(sources, dict):
-        for role, digest in sources.items():
-            if isinstance(role, str) and isinstance(digest, str):
-                provenance[role] = digest
+    for sources in (sweep_definition.get("source_sha256_by_role"), document.get("sources")):
+        if isinstance(sources, dict):
+            for role, digest in sources.items():
+                if isinstance(role, str) and isinstance(digest, str):
+                    provenance[role] = digest
     src_raw = document.get("source_raw_sha256")
     if isinstance(src_raw, str) and src_raw:
         provenance.setdefault("source_raw_sha256", src_raw)
@@ -192,6 +194,13 @@ def read_unified_run_manifest(
 
     unified_tag = _as_optional_str(document.get("unified_manifest_schema"))
     raw_schema = _as_optional_str(document.get("schema_version"))
+    sweep_definition = (
+        _as_optional_dict(document.get("definition")) or {} if store.kind == "sweep" else {}
+    )
+    code = _as_optional_dict(document.get("code"))
+    sweep_code_hash = _as_optional_str(sweep_definition.get("code_sha256"))
+    if code is None and sweep_code_hash is not None:
+        code = {"source_tree_sha256": sweep_code_hash}
 
     return UnifiedRunManifest(
         schema_version=unified_tag or UNIFIED_RUN_MANIFEST_SCHEMA,
@@ -207,8 +216,8 @@ def read_unified_run_manifest(
         observation_sha256=_as_optional_str(ident_map.get("observation_sha256")),
         instrument_config_sha256=_as_optional_str(ident_map.get("instrument_config_sha256")),
         five_part_identity=_as_optional_dict(ident_map.get("five_part_identity")),
-        code_identity=_as_optional_dict(document.get("code")),
-        data_provenance=_extract_provenance(document),
+        code_identity=code,
+        data_provenance=_extract_provenance(document, sweep_definition),
         artifacts=_extract_artifacts(store, run_id, document),
         error_info=error_info,
     )

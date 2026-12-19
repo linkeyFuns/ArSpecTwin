@@ -1,5 +1,6 @@
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { ErrorAlert, InfoBadge } from '../../components/shared/StatusBanner.tsx'
+import { instrumentMediumMismatch } from '../../utils/instrumentEvidence.ts'
 import { ModelSpecForm } from './ModelSpecForm.tsx'
 import { SourceResultView } from './SourceResultView.tsx'
 
@@ -24,17 +25,21 @@ export function SimulationWorkspace({
   const capability =
     scientificModel.capabilities.find((c) => c.preset_id === spec.preset_id) ?? null
   const activeCfg = instrument.activeConfig
+  const mediumMismatch = activeCfg !== null && instrumentMediumMismatch(activeCfg, spec.spectral_representation)
   const instrumentWindowMismatch =
     instrument.enabled &&
     activeCfg !== null &&
     (activeCfg.band_min_nm < spec.spectral_representation.source_min_nm ||
       activeCfg.band_max_nm > spec.spectral_representation.source_max_nm ||
-      (activeCfg.wavelength_medium ?? 'vacuum') !==
-        (spec.spectral_representation.wavelength_medium ?? 'vacuum'))
+      mediumMismatch)
 
   return (
     <div className="space-y-5">
       <ErrorAlert message={scientificModel.error} />
+      <ErrorAlert message={scientificModel.compatibilityError} />
+      {scientificModel.sourceStatus === 'stale' && (
+        <p role="status" className="workbench-card">源谱结果已过期，请按当前物理配置重新合成。</p>
+      )}
 
       {instrument.syncNotice && (
         <div className="rounded-md border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-sky-900">
@@ -49,7 +54,7 @@ export function SimulationWorkspace({
           </span>
           <button
             type="button"
-            disabled={instrument.pending}
+            disabled={instrument.pending || mediumMismatch}
             onClick={() => void controller.adaptInstrumentWindowToSource()}
             className="workbench-secondary text-xs"
           >

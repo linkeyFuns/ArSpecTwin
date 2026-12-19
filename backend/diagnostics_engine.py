@@ -112,10 +112,17 @@ class LineIdentificationRequest(BaseModel):
     intensity: list[float] = Field(min_length=5, max_length=20000)
     wavelength_medium: Literal["vacuum", "air"] = "vacuum"
     min_prominence: float = Field(default=10.0, gt=0.0)
+    relative_prominence_fraction: float | None = Field(default=None, gt=0.0, le=1.0)
     baseline: float | None = Field(default=None)
     match_tolerance_nm: float = Field(default=0.05, gt=0.0, le=5.0)
     instrument_fwhm_nm: float | None = Field(default=0.10, gt=0.0, le=10.0)
     match_tolerance_policy: Literal["fixed", "resolution_scaled"] = "fixed"
+
+    def effective_min_prominence(self) -> float:
+        if self.relative_prominence_fraction is None:
+            return self.min_prominence
+        peak = max(self.intensity)
+        return peak * self.relative_prominence_fraction if peak > 0.0 else 1.0e-6
 
     def effective_match_tolerance_nm(self) -> float:
         """Return the explicit tolerance or the existing workbench resolution policy."""
@@ -137,6 +144,11 @@ class LineIdentificationRequest(BaseModel):
             "match_tolerance_nm" in self.model_fields_set
         ):
             raise ValueError("provide match_tolerance_nm only with fixed matching")
+        if (
+            self.relative_prominence_fraction is not None
+            and "min_prominence" in self.model_fields_set
+        ):
+            raise ValueError("provide either min_prominence or relative_prominence_fraction")
         if self.effective_match_tolerance_nm() > 5.0:
             raise ValueError("effective match tolerance must be <= 5 nm")
         return self
@@ -448,7 +460,7 @@ class DiagnosticsEngineService:
                 request.wavelength_nm,
                 request.intensity,
                 wavelength_medium=medium,
-                min_prominence=request.min_prominence,
+                min_prominence=request.effective_min_prominence(),
                 baseline=request.baseline,
             )
             identifications = identify_spectral_peaks(

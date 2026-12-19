@@ -38,6 +38,9 @@ def test_ci_uses_literal_event_key_and_retains_existing_checks():
         "npm run lint",
         "npm run build",
         "npm test",
+        'python -m pip install -e ".[web]"',
+        "npx playwright install --with-deps --only-shell chromium",
+        "npm run test:e2e",
     ]
     full = workflow["jobs"]["full"]
     assert full["if"] == "github.event_name == 'workflow_dispatch'"

@@ -26,7 +26,7 @@ export function NumberInput({
   max,
   disabled,
 }: {
-  value: number
+  value: number | null
   onChange: (value: number) => void
   step?: number | 'any'
   min?: number
@@ -40,9 +40,9 @@ export function NumberInput({
       min={min}
       max={max}
       disabled={disabled}
-      value={Number.isFinite(value) ? value : 0}
+      value={value !== null && Number.isFinite(value) ? value : ''}
       onChange={(e) => {
-        const parsed = Number(e.target.value)
+        const parsed = e.target.valueAsNumber
         if (Number.isFinite(parsed)) onChange(parsed)
       }}
       className="workbench-input w-full"

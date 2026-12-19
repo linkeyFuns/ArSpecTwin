@@ -64,7 +64,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend" / "src"
 REGISTRY = ROOT / "docs" / "v09_compatibility_registry.json"
 FROZEN_CONTRACT = "7a450905fba892d1a7f920458a69256384c46160"
-EXPECTED_VERSION = "0.2.0"
+EXPECTED_VERSION = "0.9.3"
 WORKSPACES = ["科学模拟", "光谱分析", "虚拟实验", "数据与结果", "实验与系统"]
 
 REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
@@ -533,7 +533,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         c14_errors.append("缺少统一运行清单查询端点 /api/run/manifests/{kind}/{run_id}")
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     if pyproject.get("project", {}).get("version") != EXPECTED_VERSION:
-        c14_errors.append("pyproject.toml 版本号偏离冻结值 0.2.0")
+        c14_errors.append(f"pyproject.toml 版本号偏离目标值 {EXPECTED_VERSION}")
     check(
         "14_run_artifact_contract_consistency",
         c14_errors,
@@ -712,7 +712,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
 
     return {
         "schema_version": "v092_architecture_compliance/1",
-        "baseline": "4dce0cc",
+        "baseline": "0246d5e",
         "checks": checks,
         "manual_scientific_review_items": MANUAL_SCIENTIFIC_REVIEW_ITEMS,
     }
@@ -720,7 +720,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
 
 def _render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# ArSpecTwin V0.9.2 自动化架构合规报告（19 项守卫）",
+        f"# ArSpecTwin V{EXPECTED_VERSION} 自动化架构合规报告（19 项守卫）",
         "",
         f"基线提交：`{report['baseline']}`；守卫总数：{len(report['checks'])} 项。",
         "",
@@ -783,7 +783,8 @@ def main() -> None:
         (args.output_dir / f"{stem}.md").write_text(md_text, encoding="utf-8", newline="\n")
 
     failed = [name for name, result in report["checks"].items() if result["status"] == "failed"]
-    print(f"V0.9.2 architecture checks: {len(report['checks'])}; failed: {len(failed)}")
+    count = len(report["checks"])
+    print(f"V{EXPECTED_VERSION} architecture checks: {count}; failed: {len(failed)}")
     if failed:
         parser.exit(1, "Failed architecture checks: " + ", ".join(failed) + "\n")
 

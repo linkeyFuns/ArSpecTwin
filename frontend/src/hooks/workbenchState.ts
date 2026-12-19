@@ -1,9 +1,20 @@
 import type { ApiRequest, ApiResponse, ApiSchemas } from '../api/generated/api.generated.ts'
+import { NumericalSynthesisOptionsDefaults } from '../api/generated/api.generated.ts'
 import type { RequestOptions } from '../api/client.ts'
 import { diagnosticsApi } from '../api/services/diagnostics.ts'
 import { experimentApi } from '../api/services/experiment.ts'
 import { historyApi } from '../api/services/history.ts'
 import { simulationApi } from '../api/services/simulation.ts'
+import {
+  activateInstrumentForSource,
+  editInstrument,
+  INSTRUMENT_MEDIUM_MISMATCH,
+  instrumentMediumMismatch,
+  invalidateDerivedBandpass,
+  synchronizeNominalInstrument,
+  withPreviousEvidence,
+  WORKBENCH_OPTICS_SOURCE,
+} from '../utils/instrumentEvidence.ts'
 import type {
   DomainIntersectionResult,
   ModelCapability,
@@ -25,9 +36,36 @@ import type {
 
 export type VirtualInstrumentConfig = ApiSchemas['VirtualInstrumentConfig']
 export type SavedInstrumentConfigSummary = ApiSchemas['SavedInstrumentConfigSummary']
-export type DerivedGratingOptics = ApiSchemas['DerivedGratingOptics']
+type OpticsRequest = ApiRequest<'POST /api/scene-lab/virtual/derive-optics-for-source'>
+export type DerivedGratingOptics = ApiSchemas['SourceDerivedGratingOptics']
 export type VirtualObserveResponse = ApiSchemas['VirtualObserveResponse']
 export type WorkbenchSweepResponse = ApiSchemas['WorkbenchSweepResponse']
+type SweepRequest = ApiRequest<'POST /api/scene-lab/virtual/sweep'>
+type SweepAxes = ApiResponse<'POST /api/scene-lab/virtual/spec/sweep-axes'>
+type SourceRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/synthesize'>
+type ObservationRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/observe'>
+type ArchivedConfiguration = ApiResponse<'GET /api/scene-lab/virtual/runs/{run_id}/configuration'>
+type StudyRequest = ApiRequest<'POST /api/diagnostics/synthetic-study'>
+type LineFitRequest = ApiRequest<'POST /api/diagnostics/fit-line'>
+type MolecularStudyRequest = ApiRequest<'POST /api/diagnostics/molecular-study'>
+type DisplayedSpectrum = SourceSynthesisResult | VirtualObserveResponse
+export type StudyScope = 'analysis' | 'design'
+type RunStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed'
+
+interface DiagnosticRun<Request, Result> {
+  draft: Request
+  request: Request | null
+  result: Result | null
+  status: RunStatus
+  error: string | null
+}
+
+export interface SweepDraft {
+  parameter: SweepRequest['parameter']
+  valuesText: string
+  saveArtifacts: boolean
+  extraPresetIds: string[]
+}
 export type DiagnosticsStatusResponse = ApiSchemas['DiagnosticsStatusResponse']
 export type LineIdentificationResponse = ApiSchemas['LineIdentificationResponse']
 export type LineFitResponse = ApiSchemas['LineFitResponse']
@@ -47,7 +85,10 @@ export interface ScientificModelState {
   saveArtifacts: boolean
   specRevision: number
   compatibility: DomainIntersectionResult | null
+  compatibilityError: string | null
   sourceResult: SourceSynthesisResult | null
+  sourceStatus: RunStatus
+  sourceRequest: SourceRequest | null
   cachedSpecJson: string | null
   pending: boolean
   error: string | null
@@ -60,6 +101,8 @@ export interface InstrumentConfigurationState {
   builtinPresets: VirtualInstrumentConfig[]
   savedConfigs: SavedInstrumentConfigSummary[]
   derivedOptics: DerivedGratingOptics | null
+  opticsGeometry: OpticsRequest['geometry']
+  opticsRun: { status: RunStatus; request: OpticsRequest | null; error: string | null }
   sampleNoise: boolean
   randomSeed: number
   saveArtifacts: boolean
@@ -72,9 +115,15 @@ export interface InstrumentConfigurationState {
 /** Layer 3: Virtual observation & two-axis parameter sweep outputs. */
 export interface ObservationState {
   result: VirtualObserveResponse | null
+  status: RunStatus
+  request: ObservationRequest | null
   resultSpecRevision: number | null
   resultInstrumentRevision: number | null
   sweepResult: WorkbenchSweepResponse | null
+  sweepDraft: SweepDraft
+  sweepDraftRevision: number
+  sweepRun: { status: RunStatus; request: SweepRequest | null; error: string | null }
+  sweepAxes: { specRevision: number; data: SweepAxes | null; error: string | null }
   pending: boolean
   error: string | null
 }
@@ -82,10 +131,18 @@ export interface ObservationState {
 /** Layer 4: Unified diagnostics & parameter inversion outputs. */
 export interface AnalysisState {
   status: DiagnosticsStatusResponse | null
+  statusError: string | null
   lineIdResult: LineIdentificationResponse | null
-  lineFitResult: LineFitResponse | null
-  syntheticStudyResult: SyntheticDiagnosticStudyResponse | null
-  molecularStudyResult: N2TrotRecoveryResult | null
+  lineIdSpectrum: DisplayedSpectrum | null
+  lineFit: DiagnosticRun<LineFitRequest, LineFitResponse>
+  study: {
+    scope: StudyScope
+    request: StudyRequest
+    result: SyntheticDiagnosticStudyResponse | null
+    pending: boolean
+    error: string | null
+  } | null
+  molecularStudy: DiagnosticRun<MolecularStudyRequest, N2TrotRecoveryResult>
   pending: boolean
   error: string | null
 }
@@ -99,6 +156,7 @@ export interface RunState {
   experimentStatus: ExperimentInterfaceStatus | null
   pending: boolean
   error: string | null
+  restoration: { runId: string; status: RunStatus; error: string | null } | null
 }
 
 export interface WorkbenchState {
@@ -118,16 +176,14 @@ export function createInitialWorkbenchState(): WorkbenchState {
       operatorConsumption: [],
       physicalQuantities: [],
       spec: null,
-      numericalOptions: {
-        source_sampling_fwhm_nm: null,
-        source_grid_points: null,
-        transient_rtol: 1e-7,
-        transient_atol_rel: 1e-15,
-      },
+      numericalOptions: { ...NumericalSynthesisOptionsDefaults },
       saveArtifacts: false,
       specRevision: 0,
       compatibility: null,
+      compatibilityError: null,
       sourceResult: null,
+      sourceStatus: 'idle',
+      sourceRequest: null,
       cachedSpecJson: null,
       pending: false,
       error: null,
@@ -138,6 +194,15 @@ export function createInitialWorkbenchState(): WorkbenchState {
       builtinPresets: [],
       savedConfigs: [],
       derivedOptics: null,
+      opticsGeometry: {
+        groove_density_lines_per_mm: 1200,
+        diffraction_order: 1,
+        focal_length_m: 0.5,
+        f_number: 6.5,
+        entrance_slit_um: 50,
+        source_ref: WORKBENCH_OPTICS_SOURCE,
+      },
+      opticsRun: { status: 'idle', request: null, error: null },
       sampleNoise: false,
       randomSeed: 20261214,
       saveArtifacts: false,
@@ -148,18 +213,42 @@ export function createInitialWorkbenchState(): WorkbenchState {
     },
     observation: {
       result: null,
+      status: 'idle',
+      request: null,
       resultSpecRevision: null,
       resultInstrumentRevision: null,
       sweepResult: null,
+      sweepDraft: {
+        parameter: 'excitation_temperature_eV',
+        valuesText: '',
+        saveArtifacts: false,
+        extraPresetIds: [],
+      },
+      sweepDraftRevision: 0,
+      sweepRun: { status: 'idle', request: null, error: null },
+      sweepAxes: { specRevision: -1, data: null, error: null },
       pending: false,
       error: null,
     },
     analysis: {
       status: null,
+      statusError: null,
       lineIdResult: null,
-      lineFitResult: null,
-      syntheticStudyResult: null,
-      molecularStudyResult: null,
+      lineIdSpectrum: null,
+      lineFit: {
+        draft: { line_center_nm: 751.465, line_sigma_pm: 25.0, noise_scale: 0.02 },
+        request: null, result: null, status: 'idle', error: null,
+      },
+      study: null,
+      molecularStudy: {
+        draft: {
+          rotational_temperature_K: 650, upper_v0_column_density_m2: 2.0e14,
+          effective_resolution_fwhm_nm: 0.25, wavelength_medium: 'air',
+          band_ids: ['n2-sps-0-0', 'n2-sps-0-1', 'n2-sps-0-2'],
+          compare_triplet_reference: true, noise_relative_std: 0.015,
+        },
+        request: null, result: null, status: 'idle', error: null,
+      },
       pending: false,
       error: null,
     },
@@ -169,6 +258,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       selectedArchive: null,
       replayResult: null,
       experimentStatus: null,
+      restoration: null,
       pending: false,
       error: null,
     },
@@ -182,29 +272,66 @@ export type WorkbenchAction =
   | { type: 'UPDATE_SCIENTIFIC_SPEC'; spec: ScientificModelSpec }
   | { type: 'UPDATE_NUMERICAL_OPTIONS'; options: NumericalSynthesisOptions }
   | { type: 'SET_SOURCE_SAVE_ARTIFACTS'; save: boolean }
-  | { type: 'SET_COMPATIBILITY'; result: DomainIntersectionResult | null }
+  | { type: 'SET_COMPATIBILITY'; result: DomainIntersectionResult | null; error?: string }
+  | { type: 'START_SOURCE'; request: SourceRequest }
+  | { type: 'FAIL_SOURCE'; error: string }
   | { type: 'SET_SOURCE_RESULT'; result: SourceSynthesisResult; specJson: string }
   | { type: 'SET_INSTRUMENT_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_INSTRUMENT_ENABLED'; enabled: boolean }
-  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null }
+  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null; opticsGeometry?: OpticsRequest['geometry'] }
   | { type: 'SET_SAVED_CONFIGS'; savedConfigs: SavedInstrumentConfigSummary[] }
-  | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics | null }
+  | { type: 'EDIT_OPTICS_GEOMETRY'; patch: Partial<OpticsRequest['geometry']> }
+  | { type: 'START_OPTICS'; request: OpticsRequest }
+  | { type: 'SET_DERIVED_OPTICS'; optics: DerivedGratingOptics }
+  | { type: 'FAIL_OPTICS'; error: string }
   | { type: 'SET_OBSERVE_OPTIONS'; sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }
-  | { type: 'SET_OBSERVATION_PENDING'; pending: boolean; error?: string | null }
+  | { type: 'START_OBSERVATION'; request: ObservationRequest }
+  | { type: 'FAIL_OBSERVATION'; error: string }
   | { type: 'SET_OBSERVATION_RESULT'; result: VirtualObserveResponse; specRevision: number; instrumentRevision: number }
+  | { type: 'EDIT_SWEEP_DRAFT'; patch: Partial<SweepDraft> }
+  | { type: 'SET_SWEEP_AXES'; axes: ObservationState['sweepAxes'] }
+  | { type: 'START_SWEEP'; request: SweepRequest }
   | { type: 'SET_SWEEP_RESULT'; result: WorkbenchSweepResponse }
+  | { type: 'FAIL_SWEEP'; error: string }
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
-  | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse }
-  | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse }
-  | { type: 'SET_LINE_FIT_RESULT'; result: LineFitResponse }
-  | { type: 'SET_SYNTHETIC_STUDY_RESULT'; result: SyntheticDiagnosticStudyResponse }
-  | { type: 'SET_MOLECULAR_STUDY_RESULT'; result: N2TrotRecoveryResult }
+  | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse | null; error?: string }
+  | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse | null; spectrum: DisplayedSpectrum | null }
+  | { type: 'SET_LINE_FIT'; run: AnalysisState['lineFit'] }
+  | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
+  | { type: 'SET_MOLECULAR_STUDY'; run: AnalysisState['molecularStudy'] }
   | { type: 'SET_RUNS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_RUN_INDEX'; index: WorkbenchRunIndex }
   | { type: 'SET_HISTORICAL_CATALOG'; catalog: HistoricalArchiveCatalog }
   | { type: 'SET_SELECTED_ARCHIVE'; detail: HistoricalArchiveDetail | null }
   | { type: 'SET_REPLAY_RESULT'; result: ReplayVerificationResult | SweepReplayResult | null }
+  | { type: 'SET_RESTORATION'; restoration: RunState['restoration'] }
   | { type: 'SET_EXPERIMENT_STATUS'; status: ExperimentInterfaceStatus }
+
+function invalidateSweep(observation: ObservationState): Pick<
+  ObservationState, 'sweepResult' | 'sweepRun'
+> {
+  return {
+    sweepResult: null,
+    sweepRun: {
+      ...observation.sweepRun,
+      status: observation.sweepRun.request ? 'stale' : 'idle',
+      error: null,
+    },
+  }
+}
+
+function invalidateOptics(instrument: InstrumentConfigurationState): Pick<
+  InstrumentConfigurationState, 'derivedOptics' | 'opticsRun'
+> {
+  return {
+    derivedOptics: null,
+    opticsRun: {
+      ...instrument.opticsRun,
+      status: instrument.opticsRun.request ? 'stale' : 'idle',
+      error: null,
+    },
+  }
+}
 
 /** Pure 5-layer reducer enforcing source cache invalidation and instrument decoupling. */
 export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction): WorkbenchState {
@@ -235,57 +362,55 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           error: action.error === undefined ? state.scientificModel.error : action.error,
         },
       }
-    case 'SET_PRESET_SPEC':
+    case 'SET_PRESET_SPEC': {
+      const updated = workbenchReducer(state, { type: 'UPDATE_SCIENTIFIC_SPEC', spec: action.spec })
       return {
-        ...state,
+        ...updated,
         scientificModel: {
-          ...state.scientificModel,
+          ...updated.scientificModel,
           templateId: action.templateId,
-          spec: action.spec,
-          specRevision: state.scientificModel.specRevision + 1,
-          compatibility: null,
-          sourceResult: null,
-          cachedSpecJson: null,
-          pending: false,
-          error: null,
-        },
-        observation: {
-          ...state.observation,
-          result: null,
-          resultSpecRevision: null,
-          resultInstrumentRevision: null,
-          sweepResult: null,
-          pending: false,
-          error: null,
+          numericalOptions: { ...NumericalSynthesisOptionsDefaults },
         },
       }
+    }
     case 'UPDATE_SCIENTIFIC_SPEC': {
       // Editing any physical model parameter immediately invalidates cached source & observation.
-      // When wavelength_medium changes, automatically synchronize the active instrument medium (V0.9.2 C06).
       const nextMedium = action.spec.spectral_representation.wavelength_medium ?? 'vacuum'
-      const curInstrument = state.instrument.activeConfig
-      const mediumChanged =
-        curInstrument !== null &&
-        (curInstrument.wavelength_medium ?? 'vacuum') !== nextMedium
-      const nextInstrumentState: InstrumentConfigurationState = mediumChanged
-        ? {
-            ...state.instrument,
-            activeConfig: {
-              ...curInstrument,
-              wavelength_medium: nextMedium,
-            },
-            instrumentRevision: state.instrument.instrumentRevision + 1,
-            syncNotice: `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`,
-          }
-        : state.instrument
+      const previousSpectrum = state.scientificModel.spec?.spectral_representation
+      const { source_min_nm, source_max_nm, wavelength_medium } = action.spec.spectral_representation
+      const samplingChanged = previousSpectrum?.source_sampling_fwhm_nm !==
+        action.spec.spectral_representation.source_sampling_fwhm_nm
+      const sourceWindowChanged = previousSpectrum?.source_min_nm !== source_min_nm ||
+        previousSpectrum.source_max_nm !== source_max_nm ||
+        previousSpectrum.wavelength_medium !== wavelength_medium
+      const currentConfig = state.instrument.activeConfig
+      const window = action.spec.spectral_representation
+      const synced = currentConfig ? synchronizeNominalInstrument(currentConfig, window) : null
+      const mediumMismatch = synced !== null && instrumentMediumMismatch(synced, window)
+      const nextConfig = sourceWindowChanged && !mediumMismatch ? invalidateDerivedBandpass(synced) : synced
+      const nextInstrumentState: InstrumentConfigurationState = {
+        ...state.instrument,
+        ...(sourceWindowChanged ? invalidateOptics(state.instrument) : {}),
+        activeConfig: nextConfig,
+        instrumentRevision: state.instrument.instrumentRevision + Number(nextConfig !== currentConfig),
+        pending: false,
+        syncNotice: mediumMismatch ? INSTRUMENT_MEDIUM_MISMATCH : synced !== currentConfig
+          ? `已自动同步虚拟仪器波长介质为 ${nextMedium === 'air' ? '空气 (air)' : '真空 (vacuum)'}，如波段超出源谱范围请点击“适配观测窗口”。`
+          : sourceWindowChanged ? null : state.instrument.syncNotice,
+      }
       return {
         ...state,
         scientificModel: {
           ...state.scientificModel,
           spec: action.spec,
+          numericalOptions: samplingChanged
+            ? { ...state.scientificModel.numericalOptions, source_sampling_fwhm_nm: null }
+            : state.scientificModel.numericalOptions,
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
+          compatibilityError: null,
           sourceResult: null,
+          sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
           pending: false,
           error: null,
@@ -294,9 +419,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
-          sweepResult: null,
+          ...invalidateSweep(state.observation),
           pending: false,
           error: null,
         },
@@ -310,14 +436,19 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           numericalOptions: action.options,
           specRevision: state.scientificModel.specRevision + 1,
           compatibility: null,
+          compatibilityError: null,
           sourceResult: null,
+          sourceStatus: state.scientificModel.sourceRequest ? 'stale' : 'idle',
           cachedSpecJson: null,
           pending: false,
           error: null,
         },
+        instrument: { ...state.instrument, pending: false },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -332,7 +463,25 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
     case 'SET_COMPATIBILITY':
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: action.result },
+        scientificModel: {
+          ...state.scientificModel, compatibility: action.result,
+          compatibilityError: action.error ?? null,
+        },
+      }
+    case 'START_SOURCE':
+      return {
+        ...state,
+        scientificModel: {
+          ...state.scientificModel, sourceStatus: 'pending', sourceRequest: action.request,
+          sourceResult: null, cachedSpecJson: null, pending: true, error: null,
+        },
+      }
+    case 'FAIL_SOURCE':
+      return {
+        ...state,
+        scientificModel: {
+          ...state.scientificModel, sourceStatus: 'failed', pending: false, error: action.error,
+        },
       }
     case 'SET_SOURCE_RESULT':
       return {
@@ -340,6 +489,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         scientificModel: {
           ...state.scientificModel,
           sourceResult: action.result,
+          sourceStatus: 'valid',
           cachedSpecJson: action.specJson,
           pending: false,
           error: null,
@@ -359,16 +509,19 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: null },
+        scientificModel: { ...state.scientificModel, compatibility: null, compatibilityError: null },
         instrument: {
           ...state.instrument,
           enabled: action.enabled,
           instrumentRevision: state.instrument.instrumentRevision + 1,
+          pending: false,
           error: null,
         },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -380,17 +533,22 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
       // but MUST invalidate stale observation results and compatibility verdicts (V0.9.2 C03).
       return {
         ...state,
-        scientificModel: { ...state.scientificModel, compatibility: null },
+        scientificModel: { ...state.scientificModel, compatibility: null, compatibilityError: null },
         instrument: {
           ...state.instrument,
+          ...invalidateOptics(state.instrument),
           activeConfig: action.config,
+          opticsGeometry: action.opticsGeometry ?? state.instrument.opticsGeometry,
           instrumentRevision: state.instrument.instrumentRevision + 1,
           syncNotice: action.syncNotice === undefined ? null : action.syncNotice,
+          pending: false,
           error: null,
         },
         observation: {
           ...state.observation,
+          ...invalidateSweep(state.observation),
           result: null,
+          status: state.observation.request ? 'stale' : 'idle',
           resultSpecRevision: null,
           resultInstrumentRevision: null,
           pending: false,
@@ -402,10 +560,59 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         instrument: { ...state.instrument, savedConfigs: action.savedConfigs },
       }
+    case 'EDIT_OPTICS_GEOMETRY': {
+      const activeConfig = invalidateDerivedBandpass(state.instrument.activeConfig)
+      const changed = activeConfig !== state.instrument.activeConfig
+      return {
+        ...state,
+        scientificModel: changed
+          ? { ...state.scientificModel, compatibility: null, compatibilityError: null }
+          : state.scientificModel,
+        instrument: {
+          ...state.instrument,
+          ...invalidateOptics(state.instrument),
+          activeConfig,
+          instrumentRevision: state.instrument.instrumentRevision + Number(changed),
+          pending: changed ? false : state.instrument.pending,
+          opticsGeometry: { ...state.instrument.opticsGeometry, ...action.patch },
+        },
+        observation: changed ? {
+          ...state.observation,
+          ...invalidateSweep(state.observation),
+          result: null,
+          status: state.observation.request ? 'stale' : 'idle',
+          resultSpecRevision: null,
+          resultInstrumentRevision: null,
+          pending: false,
+          error: null,
+        } : state.observation,
+      }
+    }
+    case 'START_OPTICS':
+      return {
+        ...state,
+        instrument: {
+          ...state.instrument,
+          derivedOptics: null,
+          opticsRun: { status: 'pending', request: action.request, error: null },
+        },
+      }
     case 'SET_DERIVED_OPTICS':
       return {
         ...state,
-        instrument: { ...state.instrument, derivedOptics: action.optics, pending: false, error: null },
+        instrument: {
+          ...state.instrument,
+          derivedOptics: action.optics,
+          opticsRun: { ...state.instrument.opticsRun, status: 'valid', error: null },
+        },
+      }
+    case 'FAIL_OPTICS':
+      return {
+        ...state,
+        instrument: {
+          ...state.instrument,
+          opticsRun: { ...state.instrument.opticsRun, status: 'failed', error: action.error },
+        },
       }
     case 'SET_OBSERVE_OPTIONS': {
       const obsInputChanged =
@@ -418,6 +625,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           sampleNoise: action.sampleNoise ?? state.instrument.sampleNoise,
           randomSeed: action.randomSeed ?? state.instrument.randomSeed,
           saveArtifacts: action.saveArtifacts ?? state.instrument.saveArtifacts,
+          pending: obsInputChanged ? false : state.instrument.pending,
           instrumentRevision: obsInputChanged
             ? state.instrument.instrumentRevision + 1
             : state.instrument.instrumentRevision,
@@ -426,6 +634,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ? {
               ...state.observation,
               result: null,
+              status: state.observation.request ? 'stale' : 'idle',
               resultSpecRevision: null,
               resultInstrumentRevision: null,
               pending: false,
@@ -434,13 +643,23 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           : state.observation,
       }
     }
-    case 'SET_OBSERVATION_PENDING':
+    case 'START_OBSERVATION':
       return {
         ...state,
         observation: {
           ...state.observation,
-          pending: action.pending,
-          error: action.error === undefined ? state.observation.error : action.error,
+          result: null,
+          status: 'pending',
+          request: action.request,
+          pending: true,
+          error: null,
+        },
+      }
+    case 'FAIL_OBSERVATION':
+      return {
+        ...state,
+        observation: {
+          ...state.observation, status: 'failed', pending: false, error: action.error,
         },
       }
     case 'SET_OBSERVATION_RESULT':
@@ -449,11 +668,36 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           result: action.result,
+          status: 'valid',
           resultSpecRevision: action.specRevision,
           resultInstrumentRevision: action.instrumentRevision,
           pending: false,
           error: null,
         },
+      }
+    case 'EDIT_SWEEP_DRAFT':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          ...invalidateSweep(state.observation),
+          sweepDraft: { ...state.observation.sweepDraft, ...action.patch },
+          sweepDraftRevision: state.observation.sweepDraftRevision + 1,
+        },
+      }
+    case 'START_SWEEP':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          sweepResult: null,
+          sweepRun: { status: 'pending', request: action.request, error: null },
+        },
+      }
+    case 'SET_SWEEP_AXES':
+      return {
+        ...state,
+        observation: { ...state.observation, sweepAxes: action.axes },
       }
     case 'SET_SWEEP_RESULT':
       return {
@@ -461,8 +705,15 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         observation: {
           ...state.observation,
           sweepResult: action.result,
-          pending: false,
-          error: null,
+          sweepRun: { ...state.observation.sweepRun, status: 'valid', error: null },
+        },
+      }
+    case 'FAIL_SWEEP':
+      return {
+        ...state,
+        observation: {
+          ...state.observation,
+          sweepRun: { ...state.observation.sweepRun, status: 'failed', error: action.error },
         },
       }
     case 'SET_ANALYSIS_PENDING':
@@ -477,27 +728,30 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
     case 'SET_DIAGNOSTICS_STATUS':
       return {
         ...state,
-        analysis: { ...state.analysis, status: action.status },
+        analysis: { ...state.analysis, status: action.status, statusError: action.error ?? null },
       }
     case 'SET_LINE_ID_RESULT':
       return {
         ...state,
-        analysis: { ...state.analysis, lineIdResult: action.result, pending: false, error: null },
+        analysis: {
+          ...state.analysis, lineIdResult: action.result, lineIdSpectrum: action.spectrum,
+          pending: false, error: null,
+        },
       }
-    case 'SET_LINE_FIT_RESULT':
+    case 'SET_LINE_FIT':
       return {
         ...state,
-        analysis: { ...state.analysis, lineFitResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, lineFit: action.run },
       }
-    case 'SET_SYNTHETIC_STUDY_RESULT':
+    case 'SET_SYNTHETIC_STUDY':
       return {
         ...state,
-        analysis: { ...state.analysis, syntheticStudyResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, study: action.study },
       }
-    case 'SET_MOLECULAR_STUDY_RESULT':
+    case 'SET_MOLECULAR_STUDY':
       return {
         ...state,
-        analysis: { ...state.analysis, molecularStudyResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, molecularStudy: action.run },
       }
     case 'SET_RUNS_PENDING':
       return {
@@ -528,6 +782,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         runs: { ...state.runs, replayResult: action.result, pending: false, error: null },
       }
+    case 'SET_RESTORATION':
+      return {
+        ...state,
+        runs: { ...state.runs, restoration: action.restoration },
+      }
     case 'SET_EXPERIMENT_STATUS':
       return {
         ...state,
@@ -551,30 +810,33 @@ export interface WorkbenchController {
   synthesizeSource: () => Promise<SourceSynthesisResult | null>
   setInstrumentEnabled: (enabled: boolean) => void
   updateInstrumentConfig: (config: VirtualInstrumentConfig) => void
+  editOpticsGeometry: (patch: Partial<OpticsRequest['geometry']>) => void
+  deriveOptics: () => Promise<DerivedGratingOptics | null>
   selectInstrumentPreset: (configId: string) => Promise<void>
   adaptInstrumentWindowToSource: () => Promise<VirtualInstrumentConfig | null>
   saveInstrumentConfig: (configId: string) => Promise<SavedInstrumentConfigSummary | null>
   loadSavedInstrumentConfig: (configId: string) => Promise<VirtualInstrumentConfig | null>
   setObserveOptions: (opts: { sampleNoise?: boolean; randomSeed?: number; saveArtifacts?: boolean }) => void
   observeWithInstrument: () => Promise<VirtualObserveResponse | null>
-  runParameterSweep: (
-    body: ApiRequest<'POST /api/scene-lab/virtual/sweep'>,
-  ) => Promise<WorkbenchSweepResponse | null>
+  editSweepDraft: (patch: Partial<SweepDraft>) => void
+  loadSweepAxes: () => Promise<void>
+  runParameterSweep: (body: SweepRequest) => Promise<WorkbenchSweepResponse | null>
   identifyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
+    spectrum?: DisplayedSpectrum,
   ) => Promise<LineIdentificationResponse | null>
-  fitSingleLine: (
-    body: ApiRequest<'POST /api/diagnostics/fit-line'>,
-  ) => Promise<LineFitResponse | null>
-  runSyntheticStudy: (
-    body: ApiRequest<'POST /api/diagnostics/synthetic-study'>,
-  ) => Promise<SyntheticDiagnosticStudyResponse | null>
-  runMolecularStudy: (
-    body: ApiRequest<'POST /api/diagnostics/molecular-study'>,
-  ) => Promise<N2TrotRecoveryResult | null>
+  identifyStudyLines: (
+    body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
+  ) => Promise<LineIdentificationResponse>
+  editLineFit: (patch: Partial<LineFitRequest>) => void
+  fitSingleLine: (body?: LineFitRequest) => Promise<LineFitResponse | null>
+  runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
+  editMolecularStudy: (patch: Partial<MolecularStudyRequest>) => void
+  runMolecularStudy: (body?: MolecularStudyRequest) => Promise<N2TrotRecoveryResult | null>
   refreshRunsAndHistory: () => Promise<void>
   inspectArchive: (archiveId: string) => Promise<HistoricalArchiveDetail | null>
   replayRun: (runId: string, kind: 'spectrum' | 'sweep') => Promise<ReplayVerificationResult | SweepReplayResult | null>
+  restoreRunConfiguration: (runId: string) => Promise<ArchivedConfiguration | null>
   refreshDiagnosticsStatus: () => Promise<DiagnosticsStatusResponse | null>
   refreshExperimentStatus: () => Promise<ApiResponse<'GET /api/experiment/status'> | null>
 }
@@ -593,15 +855,46 @@ export function createWorkbenchController(
   let compatReqSeq = 0
   let synthReqSeq = 0
   let instrumentPresetReqSeq = 0
+  let opticsReqSeq = 0
   let observeReqSeq = 0
   let sweepReqSeq = 0
+  let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
-  let lineFitReqSeq = 0
   let syntheticStudyReqSeq = 0
-  let molecularStudyReqSeq = 0
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
+  let restoreReqSeq = 0
+  const savingInstrumentIds = new Set<string>()
+
+  const editDiagnostic = <Request, Result>(
+    run: DiagnosticRun<Request, Result>, patch: Partial<Request>,
+  ): DiagnosticRun<Request, Result> => ({
+    ...run, draft: { ...run.draft, ...patch }, result: null,
+    status: run.request ? 'stale' : 'idle', error: null,
+  })
+
+  const executeDiagnostic = async <Request, Result>(
+    input: Request,
+    getRun: () => DiagnosticRun<Request, Result>,
+    setRun: (run: DiagnosticRun<Request, Result>) => void,
+    execute: (request: Request) => Promise<Result>,
+  ): Promise<Result | null> => {
+    const request = structuredClone(input)
+    const started: DiagnosticRun<Request, Result> = {
+      draft: request, request, result: null, status: 'pending', error: null,
+    }
+    setRun(started)
+    try {
+      const result = await execute(request)
+      if (getRun() !== started) return null
+      setRun({ ...started, result, status: 'valid' })
+      return result
+    } catch (err) {
+      if (getRun() === started) setRun({ ...started, status: 'failed', error: errorMessage(err) })
+      return null
+    }
+  }
 
   const specCacheFingerprint = (
     spec: ScientificModelSpec,
@@ -611,12 +904,14 @@ export function createWorkbenchController(
   const loadPresetTemplate = async (templateId: PresetTemplateId) => {
     const reqId = ++presetReqSeq
     const capturedSpecRev = getState().scientificModel.specRevision
+    const capturedInstrumentRev = getState().instrument.instrumentRevision
     dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
     try {
       const spec = await simulationApi.getPresetSpec(templateId, opts)
       if (reqId !== presetReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
         return null
       }
+      const selectDefaultInstrument = getState().instrument.instrumentRevision === capturedInstrumentRev
       dispatch({ type: 'SET_PRESET_SPEC', templateId, spec })
       const state = getState()
       const desc = state.scientificModel.presetTemplates.find((d) => d.template_id === templateId)
@@ -626,18 +921,19 @@ export function createWorkbenchController(
       ) ?? state.instrument.builtinPresets.find(
         (p) => cap?.supported_instrument_kinds.includes(p.kind),
       )
-      if (matchingPreset) {
+      if (matchingPreset && selectDefaultInstrument) {
         const win = desc?.default_instrument_window_nm
-        const nextInstrument: VirtualInstrumentConfig = {
-          ...matchingPreset,
-          wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-          band_min_nm: win ? win[0] : matchingPreset.band_min_nm,
-          band_max_nm: win ? win[1] : matchingPreset.band_max_nm,
-        }
+        const window = spec.spectral_representation
+        const nominal = synchronizeNominalInstrument(matchingPreset, window)
+        const mismatch = instrumentMediumMismatch(nominal, window)
+        const nextInstrument = mismatch || !win ? nominal : editInstrument(nominal, {
+          band_min_nm: win[0],
+          band_max_nm: win[1],
+        })
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
           config: nextInstrument,
-          syncNotice: null,
+          syncNotice: mismatch ? INSTRUMENT_MEDIUM_MISMATCH : null,
         })
       }
       return spec
@@ -688,6 +984,7 @@ export function createWorkbenchController(
       const reqId = ++compatReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
+      dispatch({ type: 'SET_COMPATIBILITY', result: null })
       try {
         const result = await simulationApi.checkCompatibility(
           {
@@ -715,7 +1012,7 @@ export function createWorkbenchController(
           latest.scientificModel.specRevision === capturedSpecRev &&
           latest.instrument.instrumentRevision === capturedInstRev
         ) {
-          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'SET_COMPATIBILITY', result: null, error: errorMessage(err) })
         }
         return null
       }
@@ -728,16 +1025,14 @@ export function createWorkbenchController(
       const reqId = ++synthReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const fingerprint = specCacheFingerprint(spec, numericalOptions)
-      dispatch({ type: 'SET_SPEC_PENDING', pending: true, error: null })
+      const request: SourceRequest = structuredClone({
+        scientific_spec: spec,
+        numerical_options: numericalOptions,
+        persistence_options: { save_artifacts: state.scientificModel.saveArtifacts },
+      })
+      dispatch({ type: 'START_SOURCE', request })
       try {
-        const res = await simulationApi.synthesizeSpec(
-          {
-            scientific_spec: spec,
-            numerical_options: numericalOptions,
-            persistence_options: { save_artifacts: state.scientificModel.saveArtifacts },
-          },
-          opts,
-        )
+        const res = await simulationApi.synthesizeSpec(request, opts)
         const latest = getState()
         if (reqId !== synthReqSeq || latest.scientificModel.specRevision !== capturedSpecRev) {
           return null
@@ -751,7 +1046,7 @@ export function createWorkbenchController(
       } catch (err) {
         const latest = getState()
         if (reqId === synthReqSeq && latest.scientificModel.specRevision === capturedSpecRev) {
-          dispatch({ type: 'SET_SPEC_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'FAIL_SOURCE', error: errorMessage(err) })
         }
         return null
       }
@@ -762,24 +1057,72 @@ export function createWorkbenchController(
     updateInstrumentConfig(config) {
       dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config })
     },
+    editOpticsGeometry(patch) {
+      dispatch({ type: 'EDIT_OPTICS_GEOMETRY', patch })
+    },
+    async deriveOptics() {
+      const state = getState()
+      const spectrum = state.scientificModel.spec?.spectral_representation
+      const config = state.instrument.activeConfig
+      if (!spectrum || !config || config.kind === 'ideal_spectrum' || instrumentMediumMismatch(config, spectrum)) return null
+      const geometry = state.instrument.opticsGeometry
+      const request: OpticsRequest = {
+        source_min_nm: spectrum.source_min_nm,
+        source_max_nm: spectrum.source_max_nm,
+        geometry,
+      }
+      const reqId = ++opticsReqSeq
+      const isCurrent = () => {
+        const latest = getState()
+        const currentSpectrum = latest.scientificModel.spec?.spectral_representation
+        return reqId === opticsReqSeq &&
+          latest.instrument.opticsRun.status === 'pending' &&
+          latest.instrument.opticsRun.request === request &&
+          latest.instrument.activeConfig === config &&
+          latest.instrument.opticsGeometry === geometry &&
+          currentSpectrum?.source_min_nm === request.source_min_nm &&
+          currentSpectrum.source_max_nm === request.source_max_nm &&
+          currentSpectrum.wavelength_medium === spectrum.wavelength_medium
+      }
+      dispatch({ type: 'START_OPTICS', request })
+      try {
+        const result = await simulationApi.deriveOpticsForSource(request, opts)
+        if (!isCurrent()) return null
+        const adjusted = editInstrument(config, {
+          optics_geometry: result.evaluated_geometry,
+          ilsf_fwhm_nm: withPreviousEvidence(config.ilsf_fwhm_nm, result.slit_bandpass_nm),
+        })
+        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: adjusted })
+        dispatch({ type: 'SET_DERIVED_OPTICS', optics: result })
+        return result
+      } catch (err) {
+        if (isCurrent()) dispatch({ type: 'FAIL_OPTICS', error: errorMessage(err) })
+        return null
+      }
+    },
     async selectInstrumentPreset(configId) {
       const state = getState()
       const found = state.instrument.builtinPresets.find((p) => p.config_id === configId)
       const spec = state.scientificModel.spec
       if (!found || !spec) return
       const reqId = ++instrumentPresetReqSeq
+      const window = spec.spectral_representation
+      const nominal = synchronizeNominalInstrument(found, window)
+      if (instrumentMediumMismatch(nominal, window)) {
+        dispatch({ type: 'UPDATE_INSTRUMENT_CONFIG', config: nominal, syncNotice: INSTRUMENT_MEDIUM_MISMATCH })
+        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: true })
+        return
+      }
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
       dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
       try {
         const adapted = await simulationApi.adaptInstrumentWindow(
           {
-            source_min_nm: spec.spectral_representation.source_min_nm,
-            source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: {
-              ...found,
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            },
+            source_min_nm: window.source_min_nm,
+            source_max_nm: window.source_max_nm,
+            source_wavelength_medium: window.wavelength_medium ?? 'vacuum',
+            instrument: nominal,
           },
           opts,
         )
@@ -810,6 +1153,8 @@ export function createWorkbenchController(
       const spec = state.scientificModel.spec
       const active = state.instrument.activeConfig
       if (!spec || !active) return null
+      const window = spec.spectral_representation
+      if (instrumentMediumMismatch(active, window)) return null
       const reqId = ++instrumentPresetReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
@@ -817,12 +1162,10 @@ export function createWorkbenchController(
       try {
         const adapted = await simulationApi.adaptInstrumentWindow(
           {
-            source_min_nm: spec.spectral_representation.source_min_nm,
-            source_max_nm: spec.spectral_representation.source_max_nm,
-            instrument: {
-              ...active,
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? 'vacuum',
-            },
+            source_min_nm: window.source_min_nm,
+            source_max_nm: window.source_max_nm,
+            source_wavelength_medium: window.wavelength_medium ?? 'vacuum',
+            instrument: active,
           },
           opts,
         )
@@ -857,13 +1200,21 @@ export function createWorkbenchController(
       const state = getState()
       const active = state.instrument.activeConfig
       const trimmed = configId.trim()
-      if (!active || !trimmed) return null
+      if (!active || !trimmed || savingInstrumentIds.has(trimmed)) return null
+      savingInstrumentIds.add(trimmed)
+      const reqId = ++instrumentPresetReqSeq
+      const isCurrent = () => {
+        const latest = getState()
+        return reqId === instrumentPresetReqSeq &&
+          latest.scientificModel.specRevision === state.scientificModel.specRevision &&
+          latest.instrument.instrumentRevision === state.instrument.instrumentRevision
+      }
       dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: true, error: null })
       try {
         const saved = await simulationApi.saveInstrumentConfig(
           {
             config_id: trimmed,
-            config: { ...active, config_id: trimmed },
+            config: structuredClone({ ...active, config_id: trimmed }),
           },
           opts,
         )
@@ -879,16 +1230,21 @@ export function createWorkbenchController(
           (item) => item.config_id !== summary.config_id,
         )
         dispatch({ type: 'SET_SAVED_CONFIGS', savedConfigs: [summary, ...existing] })
-        dispatch({
-          type: 'UPDATE_INSTRUMENT_CONFIG',
-          config: saved.config,
-          syncNotice: `已保存仪器配置 ${saved.config_id}（${saved.relative_path}）。`,
-        })
-        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
+        if (isCurrent()) {
+          dispatch({
+            type: 'UPDATE_INSTRUMENT_CONFIG',
+            config: saved.config,
+            syncNotice: `已保存仪器配置 ${saved.config_id}（${saved.relative_path}）。`,
+          })
+        }
         return summary
       } catch (err) {
-        dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        if (isCurrent()) {
+          dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: errorMessage(err) })
+        }
         return null
+      } finally {
+        savingInstrumentIds.delete(trimmed)
       }
     },
     async loadSavedInstrumentConfig(configId) {
@@ -908,21 +1264,16 @@ export function createWorkbenchController(
         ) {
           return null
         }
-        const loadedCfg = loaded.config
-        const synced: VirtualInstrumentConfig = spec
-          ? {
-              ...loadedCfg,
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? loadedCfg.wavelength_medium ?? 'vacuum',
-            }
-          : loadedCfg
+        const active = activateInstrumentForSource(loaded.config, spec?.spectral_representation)
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
-          config: synced,
-          syncNotice: `已加载已保存仪器配置 ${synced.config_id}。`,
+          config: active.config,
+          opticsGeometry: active.opticsGeometry,
+          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。${active.notice}`,
         })
-        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: synced.kind !== 'ideal_spectrum' })
+        dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: active.config.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
-        return synced
+        return active.config
       } catch (err) {
         const latest = getState()
         if (
@@ -945,26 +1296,24 @@ export function createWorkbenchController(
       const reqId = ++observeReqSeq
       const capturedSpecRev = state.scientificModel.specRevision
       const capturedInstRev = state.instrument.instrumentRevision
-      dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
+      const currentFingerprint = specCacheFingerprint(spec, state.scientificModel.numericalOptions)
+      const source = state.scientificModel.sourceResult
+      const cacheHit = source !== null &&
+        state.scientificModel.cachedSpecJson === currentFingerprint
+      const request: ObservationRequest = structuredClone({
+        physics_cache_id: cacheHit ? source.physics_cache_id : null,
+        scientific_spec: cacheHit ? null : spec,
+        numerical_options: state.scientificModel.numericalOptions,
+        require_cached: cacheHit,
+        instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
+        instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
+        random_seed: state.instrument.sampleNoise ? state.instrument.randomSeed : null,
+        parent_run_id: cacheHit ? (source.run_id ?? null) : null,
+        persistence_options: { save_artifacts: state.instrument.saveArtifacts },
+      })
+      dispatch({ type: 'START_OBSERVATION', request })
       try {
-        const currentFingerprint = specCacheFingerprint(spec, state.scientificModel.numericalOptions)
-        const cacheHit =
-          state.scientificModel.sourceResult !== null &&
-          state.scientificModel.cachedSpecJson === currentFingerprint
-        const res = await simulationApi.observeSpec(
-          {
-            physics_cache_id: cacheHit ? state.scientificModel.sourceResult?.physics_cache_id : null,
-            scientific_spec: cacheHit ? null : spec,
-            numerical_options: state.scientificModel.numericalOptions,
-            require_cached: cacheHit,
-            instrument_enabled: state.instrument.enabled && state.instrument.activeConfig !== null,
-            instrument: state.instrument.enabled ? state.instrument.activeConfig : null,
-            random_seed: state.instrument.sampleNoise ? state.instrument.randomSeed : null,
-            parent_run_id: cacheHit ? (state.scientificModel.sourceResult?.run_id ?? null) : null,
-            persistence_options: { save_artifacts: state.instrument.saveArtifacts },
-          },
-          opts,
-        )
+        const res = await simulationApi.observeSpec(request, opts)
         const latest = getState()
         if (
           reqId !== observeReqSeq ||
@@ -987,89 +1336,180 @@ export function createWorkbenchController(
           latest.scientificModel.specRevision === capturedSpecRev &&
           latest.instrument.instrumentRevision === capturedInstRev
         ) {
-          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({ type: 'FAIL_OBSERVATION', error: errorMessage(err) })
         }
         return null
+      }
+    },
+    editSweepDraft(patch) {
+      dispatch({ type: 'EDIT_SWEEP_DRAFT', patch })
+    },
+    async loadSweepAxes() {
+      const { spec, specRevision } = getState().scientificModel
+      if (!spec) return
+      const previous = getState().observation.sweepAxes
+      if (previous.specRevision === specRevision && previous.data !== null) return
+      const reqId = ++sweepAxesReqSeq
+      const isCurrent = () => reqId === sweepAxesReqSeq &&
+        getState().scientificModel.specRevision === specRevision
+      dispatch({ type: 'SET_SWEEP_AXES', axes: { specRevision, data: null, error: null } })
+      try {
+        const data = await simulationApi.getSweepAxes(spec, opts)
+        if (isCurrent()) {
+          dispatch({ type: 'SET_SWEEP_AXES', axes: { specRevision, data, error: null } })
+        }
+      } catch (err) {
+        if (isCurrent()) {
+          dispatch({
+            type: 'SET_SWEEP_AXES', axes: { specRevision, data: null, error: errorMessage(err) },
+          })
+        }
       }
     },
     async runParameterSweep(body) {
       const state = getState()
       const reqId = ++sweepReqSeq
-      const capturedSpecRev = state.scientificModel.specRevision
-      dispatch({ type: 'SET_OBSERVATION_PENDING', pending: true, error: null })
+      const request = structuredClone(body)
+      const isCurrent = () => {
+        const latest = getState()
+        return reqId === sweepReqSeq &&
+          latest.observation.sweepRun.status === 'pending' &&
+          latest.observation.sweepRun.request === request &&
+          latest.scientificModel.specRevision === state.scientificModel.specRevision &&
+          latest.instrument.activeConfig === state.instrument.activeConfig &&
+          latest.instrument.enabled === state.instrument.enabled &&
+          latest.observation.sweepDraftRevision === state.observation.sweepDraftRevision
+      }
+      dispatch({ type: 'START_SWEEP', request })
       try {
-        const res = await simulationApi.runSweep(body, opts)
-        if (reqId !== sweepReqSeq || getState().scientificModel.specRevision !== capturedSpecRev) {
-          return null
-        }
+        const res = await simulationApi.runSweep(request, opts)
+        if (!isCurrent()) return null
         dispatch({ type: 'SET_SWEEP_RESULT', result: res })
         return res
       } catch (err) {
-        if (reqId === sweepReqSeq && getState().scientificModel.specRevision === capturedSpecRev) {
-          dispatch({ type: 'SET_OBSERVATION_PENDING', pending: false, error: errorMessage(err) })
+        if (isCurrent()) dispatch({ type: 'FAIL_SWEEP', error: errorMessage(err) })
+        return null
+      }
+    },
+    async restoreRunConfiguration(runId) {
+      const requested = getState()
+      const reqId = ++restoreReqSeq
+      const scientificSelection = presetReqSeq
+      const instrumentSelection = instrumentPresetReqSeq
+      const hasNewInput = () => {
+        const latest = getState()
+        return scientificSelection !== presetReqSeq || instrumentSelection !== instrumentPresetReqSeq ||
+          latest.scientificModel.specRevision !== requested.scientificModel.specRevision ||
+          latest.instrument.instrumentRevision !== requested.instrument.instrumentRevision
+      }
+      const setRestoration = (status: RunStatus, error: string | null = null) =>
+        dispatch({ type: 'SET_RESTORATION', restoration: { runId, status, error } })
+      setRestoration('pending')
+      try {
+        const saved = await simulationApi.getArchivedConfiguration(runId, opts)
+        if (reqId !== restoreReqSeq) return null
+        if (hasNewInput()) {
+          setRestoration('stale')
+          return null
+        }
+        const latest = getState()
+        const templateId = latest.scientificModel.presetTemplates.find(
+          (entry) => entry.preset_id === saved.scientific_spec.preset_id,
+        )?.template_id ?? latest.scientificModel.templateId
+        dispatch({ type: 'SET_PRESET_SPEC', templateId, spec: saved.scientific_spec })
+        dispatch({ type: 'UPDATE_NUMERICAL_OPTIONS', options: saved.numerical_options })
+        if (saved.run_mode === 'virtual_observation') {
+          if (saved.instrument) {
+            const active = activateInstrumentForSource(
+              saved.instrument, saved.scientific_spec.spectral_representation,
+            )
+            dispatch({
+              type: 'UPDATE_INSTRUMENT_CONFIG', config: active.config,
+              opticsGeometry: active.opticsGeometry,
+              syncNotice: `已恢复观测归档 ${runId} 的仪器配置与参数来源。${active.notice}`,
+            })
+          }
+          dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: saved.instrument_enabled === true })
+          dispatch({
+            type: 'SET_OBSERVE_OPTIONS', sampleNoise: saved.random_seed != null,
+            randomSeed: saved.random_seed ?? undefined,
+          })
+        }
+        setRestoration('valid')
+        return saved
+      } catch (err) {
+        if (reqId === restoreReqSeq) {
+          if (hasNewInput()) setRestoration('stale')
+          else setRestoration('failed', errorMessage(err))
         }
         return null
       }
     },
-    async identifyLines(body) {
+    async identifyLines(body, spectrum) {
       const reqId = ++lineIdReqSeq
+      const isCurrentSpectrum = () => spectrum === undefined ||
+        getState().scientificModel.sourceResult === spectrum || getState().observation.result === spectrum
       dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
       try {
         const res = await diagnosticsApi.identifyLines(body, opts)
         if (reqId !== lineIdReqSeq) return null
-        dispatch({ type: 'SET_LINE_ID_RESULT', result: res })
+        if (!isCurrentSpectrum()) {
+          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: null })
+          return null
+        }
+        dispatch({ type: 'SET_LINE_ID_RESULT', result: res, spectrum: spectrum ?? null })
         return res
       } catch (err) {
         if (reqId === lineIdReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({
+            type: 'SET_ANALYSIS_PENDING', pending: false,
+            error: isCurrentSpectrum() ? errorMessage(err) : null,
+          })
         }
         return null
       }
     },
-    async fitSingleLine(body) {
-      const reqId = ++lineFitReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
-      try {
-        const res = await diagnosticsApi.fitLine(body, opts)
-        if (reqId !== lineFitReqSeq) return null
-        dispatch({ type: 'SET_LINE_FIT_RESULT', result: res })
-        return res
-      } catch (err) {
-        if (reqId === lineFitReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
-        }
-        return null
-      }
+    identifyStudyLines(body) {
+      return diagnosticsApi.identifyLines(body, opts)
     },
-    async runSyntheticStudy(body) {
+    editLineFit(patch) {
+      dispatch({ type: 'SET_LINE_FIT', run: editDiagnostic(getState().analysis.lineFit, patch) })
+    },
+    fitSingleLine(body = getState().analysis.lineFit.draft) {
+      return executeDiagnostic(
+        body, () => getState().analysis.lineFit, (run) => dispatch({ type: 'SET_LINE_FIT', run }),
+        (request) => diagnosticsApi.fitLine(request, opts),
+      )
+    },
+    async runSyntheticStudy(body, scope = 'analysis') {
       const reqId = ++syntheticStudyReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
+      const request = structuredClone(body)
+      const study = { scope, request, pending: true, result: null, error: null }
+      dispatch({ type: 'SET_SYNTHETIC_STUDY', study })
       try {
-        const res = await diagnosticsApi.runSyntheticStudy(body, opts)
+        const res = await diagnosticsApi.runSyntheticStudy(request, opts)
         if (reqId !== syntheticStudyReqSeq) return null
-        dispatch({ type: 'SET_SYNTHETIC_STUDY_RESULT', result: res })
+        dispatch({ type: 'SET_SYNTHETIC_STUDY', study: { ...study, result: res, pending: false } })
         return res
       } catch (err) {
         if (reqId === syntheticStudyReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+          dispatch({
+            type: 'SET_SYNTHETIC_STUDY',
+            study: { ...study, pending: false, error: errorMessage(err) },
+          })
         }
         return null
       }
     },
-    async runMolecularStudy(body) {
-      const reqId = ++molecularStudyReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
-      try {
-        const res = await diagnosticsApi.runMolecularStudy(body, opts)
-        if (reqId !== molecularStudyReqSeq) return null
-        dispatch({ type: 'SET_MOLECULAR_STUDY_RESULT', result: res })
-        return res
-      } catch (err) {
-        if (reqId === molecularStudyReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
-        }
-        return null
-      }
+    editMolecularStudy(patch) {
+      dispatch({ type: 'SET_MOLECULAR_STUDY', run: editDiagnostic(getState().analysis.molecularStudy, patch) })
+    },
+    runMolecularStudy(body = getState().analysis.molecularStudy.draft) {
+      return executeDiagnostic(
+        body, () => getState().analysis.molecularStudy,
+        (run) => dispatch({ type: 'SET_MOLECULAR_STUDY', run }),
+        (request) => diagnosticsApi.runMolecularStudy(request, opts),
+      )
     },
     async refreshRunsAndHistory() {
       const reqId = ++runsRefreshReqSeq
@@ -1126,7 +1566,7 @@ export function createWorkbenchController(
         dispatch({ type: 'SET_DIAGNOSTICS_STATUS', status })
         return status
       } catch (err) {
-        dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
+        dispatch({ type: 'SET_DIAGNOSTICS_STATUS', status: null, error: errorMessage(err) })
         return null
       }
     },

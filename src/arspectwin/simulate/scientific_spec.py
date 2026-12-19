@@ -51,6 +51,38 @@ ScientificPresetId = Literal[
     "transient_ar_i",
 ]
 
+VACUUM_CONTINUUM_DENSITY_REQUIRED = "requested vacuum continuum requires positive electron density"
+
+
+def requires_positive_continuum_density(
+    medium: WavelengthMedium, include_continuum: bool,
+) -> bool:
+    """Whether the native vacuum broadband model needs nonzero electron density."""
+    return medium is WavelengthMedium.VACUUM and include_continuum
+
+
+def vacuum_broadband_option_rejections(
+    *,
+    photon_energy_convention: PhotonEnergyConventionName,
+    self_absorption_mode: SelfAbsorptionModelName,
+    include_continuum: bool,
+    electron_density_m3: float | None,
+) -> tuple[str, ...]:
+    """Input restrictions of the native vacuum broadband operator, independent of line data."""
+    reasons: list[str] = []
+    if photon_energy_convention != "level_energy_difference":
+        reasons.append("native vacuum plasma forward requires the level-energy convention")
+    if self_absorption_mode == "explicit_4s_metastable_override":
+        reasons.append(
+            "native vacuum plasma forward has no reviewed 4s override "
+            "(explicit_4s_metastable_override requires air wavelength medium)"
+        )
+    if requires_positive_continuum_density(WavelengthMedium.VACUUM, include_continuum) and (
+        electron_density_m3 is None or electron_density_m3 <= 0.0
+    ):
+        reasons.append(VACUUM_CONTINUUM_DENSITY_REQUIRED)
+    return tuple(reasons)
+
 
 @dataclass(frozen=True)
 class PhysicalQuantityEntry:
@@ -467,6 +499,13 @@ class RadiationStructureSpec(StrictModel):
     require_observed_wavelength: bool = False
     n2_band_ids: tuple[str, ...] | None = None
     max_rotational_quantum: int | None = Field(default=None, ge=10, le=200)
+
+    @property
+    def uses_electron_inputs(self) -> bool:
+        """Whether continuum or active Stark broadening consumes explicit electron inputs."""
+        return (self.include_continuum and (self.include_free_free or self.include_free_bound)) or (
+            self.broadening_mode == "physical_plasma" and self.include_stark_broadening
+        )
 
     @model_validator(mode="after")
     def _validate_radiation_structure(self) -> Self:

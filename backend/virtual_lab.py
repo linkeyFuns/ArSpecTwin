@@ -973,8 +973,15 @@ class AdaptInstrumentWindowRequest(StrictModel):
     source_min_nm: _NO_BOOL_FLOAT = Field(gt=0)
     source_max_nm: _NO_BOOL_FLOAT = Field(gt=0)
     instrument: VirtualInstrumentConfig
+    source_wavelength_medium: WavelengthMedium | None = None
 
     def resolve(self) -> VirtualInstrumentConfig:
+        if (
+            self.source_wavelength_medium is not None
+            and self.instrument.kind != "ideal_spectrum"
+            and self.source_wavelength_medium is not self.instrument.wavelength_medium
+        ):
+            raise ValueError("仪器与源谱的波长介质不同，窗口适配要求介质一致")
         span = self.source_max_nm - self.source_min_nm
         margin = min(1.0, max(0.05, 0.05 * span))
         lower = self.source_min_nm + margin
@@ -985,7 +992,12 @@ class AdaptInstrumentWindowRequest(StrictModel):
         clipped_max = min(self.instrument.band_max_nm, upper)
         start, stop = (clipped_min, clipped_max) if clipped_max > clipped_min else (lower, upper)
         return VirtualInstrumentConfig.model_validate({
-            **self.instrument.model_dump(), "band_min_nm": start, "band_max_nm": stop,
+            **self.instrument.model_dump(),
+            "band_min_nm": start,
+            "band_max_nm": stop,
+            "mode": "parametric" if self.instrument.mode == "calibrated"
+            and (start, stop) != (self.instrument.band_min_nm, self.instrument.band_max_nm)
+            else self.instrument.mode,
         })
 
 
@@ -1003,6 +1015,24 @@ class GratingOpticsWindowRequest(StrictModel):
             **self.geometry.model_dump(),
             "reference_wavelength_nm": 0.5 * (self.source_min_nm + self.source_max_nm),
         })
+
+
+class SourceDerivedGratingOptics(DerivedGratingOptics):
+    """Derived quantities together with the exact geometry evaluated by the operator."""
+
+    evaluated_geometry: GratingOpticsSpec
+
+
+class ArchivedWorkbenchConfiguration(StrictModel):
+    """Verified input values that can be restored as a fresh workbench configuration."""
+
+    run_id: str
+    run_mode: Literal["pure_physical_source", "virtual_observation"]
+    scientific_spec: ScientificModelSpec
+    numerical_options: NumericalSynthesisOptions
+    instrument_enabled: bool | None = None
+    instrument: VirtualInstrumentConfig | None = None
+    random_seed: int | None = None
 
 
 class VirtualReplayVerificationResponse(StrictModel):
@@ -1387,14 +1417,19 @@ class VirtualLabService:
         return build_preset_scientific_spec(template_id)
 
     def check_spec_compatibility(
-        self, req: ScientificCompatibilityRequest
+        self, req: ScientificCompatibilityRequest, *, replaying_archive: bool = False,
     ) -> DomainIntersectionResult:
         """Authoritative V0.9.1 pre-flight domain intersection directly from ScientificModelSpec."""
         instrument = req.instrument if req.instrument_enabled else None
+        numerical = req.numerical_options or NumericalSynthesisOptions()
+        spec = ScientificSynthesisRequest(
+            scientific_spec=req.scientific_spec, numerical_options=numerical,
+        ).effective_spec()
         return evaluate_scientific_compatibility(
-            req.scientific_spec,
+            spec,
             instrument,
             numerical_options=req.numerical_options,
+            replaying_archive=replaying_archive,
         )
 
     def check_compatibility(
@@ -1424,7 +1459,10 @@ class VirtualLabService:
         """Execute steady-state instrument-free synthesis directly from ScientificModelSpec."""
         if spec.temporal_regime != "steady_state":
             raise SimulatorInvalidRequestError("a steady batch requires a steady-state source")
-        entry = self._synthesize_spec_entry(spec, numerical or NumericalSynthesisOptions())
+        request = ScientificSynthesisRequest(
+            scientific_spec=spec, numerical_options=numerical or NumericalSynthesisOptions(),
+        )
+        entry = self._synthesize_spec_entry(request.effective_spec(), request.numerical_options)
         return entry.emergent, entry.source_sha256_by_role or {}
 
     def _synthesize_entry(self, req: VirtualPhysicsRequest) -> _CachedPhysicsEntry:
@@ -2291,6 +2329,51 @@ class VirtualLabService:
             },
         )
 
+    def archived_configuration(self, run_id: str) -> ArchivedWorkbenchConfiguration:
+        """Load the recorded configuration after verifying its run identity and digest."""
+        request_path = self._artifacts.artifact(run_id, "request.json")
+        try:
+            submitted = json.loads(request_path.read_bytes())
+            if not isinstance(submitted, dict):
+                raise ValueError("archived request must be an object")
+            schema = submitted.get("schema_version")
+            if schema == "v091_scientific_synthesis_request":
+                run_mode: Literal["pure_physical_source", "virtual_observation"] = (
+                    "pure_physical_source"
+                )
+            elif schema == "v091_scientific_observation_request":
+                run_mode = "virtual_observation"
+            else:
+                raise ValueError("unsupported archived workbench run mode")
+            synthesis = ScientificSynthesisRequest.model_validate(
+                submitted["scientific_synthesis_request"]
+            )
+            if run_mode == "pure_physical_source":
+                return ArchivedWorkbenchConfiguration(
+                    run_id=run_id,
+                    run_mode=run_mode,
+                    scientific_spec=synthesis.effective_spec(),
+                    numerical_options=synthesis.numerical_options,
+                )
+            observation = ScientificObservationRequest.model_validate({
+                "scientific_spec": synthesis.effective_spec(),
+                "numerical_options": synthesis.numerical_options,
+                "instrument_enabled": submitted["instrument_enabled"],
+                "instrument": submitted.get("instrument"),
+                "random_seed": submitted.get("random_seed"),
+            })
+            return ArchivedWorkbenchConfiguration(
+                run_id=run_id,
+                run_mode=run_mode,
+                scientific_spec=synthesis.effective_spec(),
+                numerical_options=synthesis.numerical_options,
+                instrument_enabled=observation.instrument_enabled,
+                instrument=observation.instrument,
+                random_seed=observation.random_seed,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SimulatorUnavailableError("归档缺少可恢复的完整科学配置") from error
+
     def replay_run(self, run_id: str) -> VirtualReplayVerificationResponse:
         """Cold-cache deterministic replay and integrity check for saved runs."""
         request_path = self._artifacts.artifact(run_id, "request.json")
@@ -2369,7 +2452,7 @@ class VirtualLabService:
                 })
             except (ValueError, KeyError, TypeError) as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
-            replayed_obs = self.observe_spec(obs_spec_req)
+            replayed_obs = self.observe_spec(obs_spec_req, replaying_archive=True)
         else:
             try:
                 obs_req = VirtualObserveRequest.model_validate(
@@ -2377,7 +2460,7 @@ class VirtualLabService:
                 )
             except (ValueError, TypeError) as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
-            replayed_obs = self.observe(obs_req)
+            replayed_obs = self.observe(obs_req, replaying_archive=True)
         archived_obs_sha = str(identities.get("observation_sha256", ""))
         five_ok = not recovered_temperature and (
             archived_five_part is None
@@ -2504,6 +2587,7 @@ class VirtualLabService:
         save_artifacts: bool,
         submitted_payload_builder: Callable[[VirtualInstrumentConfig], dict[str, object]],
         parent_run_id: str | None = None,
+        replaying_archive: bool = False,
     ) -> VirtualObserveResponse:
         spec = entry.resolved_spec()
         wl_src = entry.emergent.wavelength_m
@@ -2528,7 +2612,8 @@ class VirtualLabService:
 
         if enabled:
             compat = evaluate_scientific_compatibility(
-                spec, cfg, numerical_options=entry.numerical_options
+                spec, cfg, numerical_options=entry.numerical_options,
+                replaying_archive=replaying_archive,
             )
             if not compat.compatible:
                 raise SimulatorInvalidRequestError("；".join(compat.rejection_reasons))
@@ -2785,7 +2870,9 @@ class VirtualLabService:
             }
         )
 
-    def observe_spec(self, req: ScientificObservationRequest) -> VirtualObserveResponse:
+    def observe_spec(
+        self, req: ScientificObservationRequest, *, replaying_archive: bool = False,
+    ) -> VirtualObserveResponse:
         """Authoritative V0.9.1 observation directly from ScientificModelSpec or cache."""
         entry: _CachedPhysicsEntry | None = None
         kinetics_recomputed = False
@@ -2803,6 +2890,14 @@ class VirtualLabService:
                 raise SimulatorInvalidRequestError(
                     "物理输入与缓存不一致，请重新合成物理源谱"
                 )
+            if entry is not None and req_spec is None:
+                supplied_options = req.numerical_options.model_dump(exclude_unset=True)
+                if entry.numerical_options.model_dump(include=set(supplied_options)) != (
+                    supplied_options
+                ):
+                    raise SimulatorInvalidRequestError(
+                        "数值选项与缓存不一致，请重新合成物理源谱"
+                    )
             if entry is None and (req.require_cached or req_spec is None):
                 raise SimulatorNotFoundError(
                     "未找到对应的物理源谱缓存，请重新点击合成物理源谱或附带 "
@@ -2827,6 +2922,7 @@ class VirtualLabService:
             random_seed=req.random_seed,
             save_artifacts=req.persistence_options.save_artifacts,
             parent_run_id=req.parent_run_id,
+            replaying_archive=replaying_archive,
             submitted_payload_builder=lambda cfg: {
                 "schema_version": "v091_scientific_observation_request",
                 "scientific_synthesis_request": normalized_synth.model_dump(mode="json"),
@@ -2836,7 +2932,9 @@ class VirtualLabService:
             },
         )
 
-    def observe(self, req: VirtualObserveRequest) -> VirtualObserveResponse:
+    def observe(
+        self, req: VirtualObserveRequest, *, replaying_archive: bool = False,
+    ) -> VirtualObserveResponse:
         """Legacy flat-request observation wrapper delegating to the authoritative engine."""
         entry: _CachedPhysicsEntry | None = None
         kinetics_recomputed = False
@@ -2892,6 +2990,7 @@ class VirtualLabService:
 
         return self._observe_with_entry(
             entry,
+            replaying_archive=replaying_archive,
             kinetics_recomputed=kinetics_recomputed,
             instrument_enabled=req.instrument_enabled,
             instrument=req.instrument,
@@ -2932,12 +3031,13 @@ class VirtualLabService:
             raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
 
     def save_config(self, req: SaveInstrumentConfigRequest) -> SaveInstrumentConfigResponse:
+        config = req.config.model_copy(update={"config_id": req.config_id})
         with self._lock:
             target = self._config_file(req.config_id, create_dir=True)
             tmp = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.tmp")
             try:
                 reject_linked_path(tmp)
-                tmp.write_text(req.config.model_dump_json(indent=2), encoding="utf-8")
+                tmp.write_text(config.model_dump_json(indent=2), encoding="utf-8")
                 replace_with_retry(tmp, target)
             except ValueError as err:
                 raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
@@ -2951,9 +3051,9 @@ class VirtualLabService:
                         tmp.unlink()
         return SaveInstrumentConfigResponse(
             config_id=req.config_id,
-            config_sha256=req.config.config_sha256,
+            config_sha256=config.config_sha256,
             relative_path=display_path(target),
-            config=req.config,
+            config=config,
         )
 
     def load_config(self, config_id: str) -> SaveInstrumentConfigResponse:

@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from arspectwin.schemas import numeric_schema_bounds
 from backend.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,14 +97,28 @@ def generate() -> str:
         "export type ApiResponse<K extends ApiOperation> = ApiOperations[K]['response']", "",
     ))
     for name, model in sorted(schema["components"]["schemas"].items()):
+        identifier = name.replace("-", "_")
         defaults = {
             field: props["default"]
             for field, props in sorted(model.get("properties", {}).items())
             if "default" in props
         }
         if defaults:
-            identifier = name.replace("-", "_")
             lines.append(f"export const {identifier}Defaults = {_quote(defaults)} as const")
+        if name in (
+            "BoltzmannNeutralGasPopulationSpec", "BoltzmannUpperColumnPopulationSpec",
+            "LineFitRequest", "N2TrotRecoveryRequest",
+            "MolecularRotationalBoltzmannSpec", "PrescribedArN2SuperpositionSpec",
+            "ReducedCRSteadyPopulationSpec", "ReducedCRTransientPopulationSpec",
+            "NumericalSynthesisOptions", "RadiationStructureSpec",
+            "SpectralRepresentationSpec", "TransferModelSpec",
+        ):
+            bounds = {
+                field: limits
+                for field, props in sorted(model.get("properties", {}).items())
+                if (limits := numeric_schema_bounds(props))
+            }
+            lines.append(f"export const {identifier}Bounds = {_quote(bounds)} as const")
     lines.append("")
     return "\n".join(lines)
 

@@ -20,6 +20,7 @@ from typing import Literal, Self
 from pydantic import ConfigDict, Field, model_validator
 
 from arspectwin.instrument.virtual_twin import (
+    SOURCE_WINDOW_GRATING_REF,
     InstrumentCapabilityAssessment,
     VirtualInstrumentConfig,
     assess_instrument_capabilities,
@@ -37,6 +38,7 @@ from arspectwin.simulate.scientific_spec import (
     ScientificModelSpec,
     ScientificPresetId,
     TransferMode,
+    vacuum_broadband_option_rejections,
 )
 
 PECK_REEDER_AIR_BOUNDS_NM: tuple[float, float] = (185.0, 1700.0)
@@ -438,11 +440,15 @@ def evaluate_scientific_compatibility(
     spec: ScientificModelSpec,
     instrument: VirtualInstrumentConfig | None = None,
     numerical_options: NumericalSynthesisOptions | None = None,
+    *,
+    replaying_archive: bool = False,
 ) -> DomainIntersectionResult:
     """Compute pre-flight multi-stage compatibility and Omega_valid domain intersection (A05).
 
     When ``instrument`` is ``None`` or ``ideal_spectrum``, instrument bounds NEVER restrict
     the physical source synthesis domain.
+
+    A verified historical replay may use the recorded estimate without provenance metadata.
     """
     record = resolve_capability_record(spec)
     reasons: list[str] = []
@@ -473,14 +479,16 @@ def evaluate_scientific_compatibility(
             "boltzmann_lower_levels 自吸收要求 boltzmann_neutral_gas 布居模式以定义中性密度与光程"
         )
     if (
-        spec.transfer_model.mode == "uniform_slab"
-        and spec.transfer_model.self_absorption_mode == "explicit_4s_metastable_override"
+        is_ar_boltzmann
         and spec.spectral_representation.wavelength_medium is WavelengthMedium.VACUUM
     ):
-        reasons.append(
-            "explicit_4s_metastable_override 目前仅在空气波长宽波段 NIST 线表下完成审核，"
-            "真空介质暂不开放"
-        )
+        rad = spec.radiation_structure
+        reasons.extend(vacuum_broadband_option_rejections(
+            photon_energy_convention=rad.photon_energy_convention,
+            self_absorption_mode=spec.transfer_model.self_absorption_mode,
+            include_continuum=rad.include_continuum,
+            electron_density_m3=rad.electron_density_m3,
+        ))
     if spec.radiation_structure.include_continuum and not is_ar_boltzmann:
         reasons.append(f"模型 {record.capability_id} 暂不支持电子–离子连续谱发射")
     if spec.radiation_structure.broadening_mode == "physical_plasma" and not is_ar_boltzmann:
@@ -564,6 +572,16 @@ def evaluate_scientific_compatibility(
     if instrument is not None and instrument.kind != "ideal_spectrum":
         if instrument.mode == "calibrated":
             reasons.append("合成虚拟观测入口拒绝 mode='calibrated'；真实标定需经 EXP-AR 门禁")
+        if instrument.ilsf_fwhm_nm.source_ref == SOURCE_WINDOW_GRATING_REF:
+            optics = instrument.optics_geometry
+            if optics is None or optics.reference_wavelength_nm != 0.5 * sum(req_window):
+                reasons.append("光栅推导带宽的参考波长与当前源谱不匹配，请重新推导")
+        fwhm = instrument.ilsf_fwhm_nm
+        if (
+            not replaying_archive and fwhm.value is not None and fwhm.source == "physics_estimated"
+            and not fwhm.source_ref.strip() and instrument.optics_geometry is None
+        ):
+            reasons.append("原推导带宽缺少来源和参考波长，请重新推导或填写用户输入值")
         if instrument.wavelength_medium is not spec.spectral_representation.wavelength_medium:
             reasons.append(
                 f"仪器波长介质 {instrument.wavelength_medium.value!r} 与源谱介质 "

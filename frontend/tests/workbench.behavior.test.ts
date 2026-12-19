@@ -14,8 +14,10 @@ interface RecordedCall {
   body: unknown
 }
 
+type MockResponse = { status?: number; json: unknown }
+
 function makeHarness(
-  responder: (method: string, url: string, body: unknown) => { status?: number; json: unknown },
+  responder: (method: string, url: string, body: unknown) => MockResponse | Promise<MockResponse>,
 ) {
   let state: WorkbenchState = createInitialWorkbenchState()
   const calls: RecordedCall[] = []
@@ -24,7 +26,7 @@ function makeHarness(
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ method, url, body })
-    const res = responder(method, url, body)
+    const res = await responder(method, url, body)
     const status = res.status ?? 200
     return new Response(JSON.stringify(res.json), {
       status,
@@ -172,9 +174,11 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().scientificModel.cachedSpecJson, null)
 
     // Switching to DCMS broadband preset updates medium to AIR cleanly
+    h.controller.updateNumericalOptions({ source_grid_points: 501 })
     await h.controller.loadPresetTemplate('ar_discharge_dcms')
     assert.equal(h.getState().scientificModel.spec?.spectral_representation.wavelength_medium, 'air')
     assert.equal(h.getState().instrument.activeConfig?.wavelength_medium, 'air')
+    assert.equal(h.getState().scientificModel.numericalOptions.source_grid_points ?? null, null)
   })
 
   it('reuses cached physical source when switching instrument config without re-running synthesis', async () => {
@@ -273,10 +277,10 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().observation.sweepResult?.leakage_audit.passed, true)
 
     await h.controller.runMolecularStudy({ rotational_temperature_K: 650 })
-    assert.equal(h.getState().analysis.molecularStudyResult?.trot_diagnostic.status, 'converged')
+    assert.equal(h.getState().analysis.molecularStudy.result?.trot_diagnostic.status, 'converged')
 
     await h.controller.fitSingleLine({})
-    assert.equal(h.getState().analysis.lineFitResult?.status, 'fitted')
+    assert.equal(h.getState().analysis.lineFit.result?.status, 'fitted')
 
     await h.controller.refreshRunsAndHistory()
     assert.equal(h.getState().runs.runIndex?.runs.length, 1)
@@ -584,5 +588,195 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     const loaded = await h.controller.loadSavedInstrumentConfig('custom-air-cam')
     assert.equal(loaded?.config_id, 'custom-air-cam')
     assert.equal(loaded?.wavelength_medium, 'air')
+  })
+
+  it('binds sweep results to the instrument and draft that were submitted', async () => {
+    const responses: ReturnType<typeof Promise.withResolvers<MockResponse>>[] = []
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/sweep')) {
+        const response = Promise.withResolvers<MockResponse>()
+        responses.push(response)
+        return response.promise
+      }
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.updateScientificSpec(SAMPLE_AR_I_SPEC as never)
+    controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    const startSweep = (values: number[]) => controller.runParameterSweep({
+      scientific_spec: SAMPLE_AR_I_SPEC as never,
+      parameter: 'excitation_temperature_eV',
+      values,
+      instruments: [controller.getState().instrument.activeConfig!],
+    })
+    const obsolete = startSweep([0.8, 1])
+    assert.equal(h.getState().observation.sweepRun.status, 'pending')
+    controller.updateInstrumentConfig({ ...h.getState().instrument.activeConfig!, n_channels: 128 })
+    assert.equal(h.getState().observation.sweepRun.status, 'stale')
+    controller.editSweepDraft({ valuesText: '1.0, 1.4' })
+    const current = startSweep([1, 1.4])
+    responses[1].resolve({ json: { dataset_id: 'current', dataset_sha256: 'sha256:current' } })
+    await current
+    responses[0].resolve({ status: 422, json: { detail: 'obsolete error' } })
+    assert.equal(await obsolete, null)
+    assert.equal(h.getState().observation.sweepRun.status, 'valid')
+    assert.equal(h.getState().observation.sweepResult?.dataset_id, 'current')
+    assert.deepEqual(h.getState().observation.sweepRun.request?.values, [1, 1.4])
+    assert.equal(h.getState().observation.sweepRun.request?.instruments[0].n_channels, 128)
+    controller.editSweepDraft({ valuesText: '2.0, 2.5' })
+    assert.equal(h.getState().observation.sweepResult, null)
+    assert.equal(h.getState().observation.sweepRun.status, 'stale')
+    const invalid = startSweep([2, 2.5])
+    responses[2].resolve({ status: 422, json: { detail: 'invalid instrument' } })
+    assert.equal(await invalid, null)
+    assert.equal(h.getState().observation.sweepRun.status, 'failed')
+    assert.match(h.getState().observation.sweepRun.error ?? '', /invalid instrument/)
+  })
+
+  it('keeps source synthesis pending when a separate compatibility request fails', async () => {
+    const preflight = Promise.withResolvers<MockResponse>()
+    const synthesis = Promise.withResolvers<MockResponse>()
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/spec/check-compatibility')) return preflight.promise
+      if (url.endsWith('/spec/synthesize')) return synthesis.promise
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.updateScientificSpec(SAMPLE_AR_I_SPEC as never)
+    const check = controller.checkCompatibility()
+    const source = controller.synthesizeSource()
+    preflight.resolve({ status: 422, json: { detail: 'incompatible instrument' } })
+    await check
+    assert.equal(h.getState().scientificModel.pending, true)
+    assert.equal(h.getState().scientificModel.sourceStatus, 'pending')
+    assert.match(h.getState().scientificModel.compatibilityError ?? '', /incompatible instrument/)
+    synthesis.resolve({ json: { physics_cache_id: 'ready' } })
+    await source
+    assert.equal(h.getState().scientificModel.sourceStatus, 'valid')
+  })
+
+  it('invalidates fitting and molecular results independently when their drafts change', async () => {
+    const fit = Promise.withResolvers<MockResponse>()
+    const molecular = Promise.withResolvers<MockResponse>()
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/fit-line')) return fit.promise
+      if (url.endsWith('/molecular-study')) return molecular.promise
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.editLineFit({ line_center_nm: 755 })
+    const firstFit = controller.fitSingleLine()
+    const firstMolecular = controller.runMolecularStudy()
+    controller.editLineFit({ line_center_nm: 758 })
+    molecular.resolve({ json: { trot_diagnostic: { true_t_rot_K: 650 } } })
+    await firstMolecular
+    assert.equal(h.getState().analysis.molecularStudy.status, 'valid')
+    controller.editMolecularStudy({ rotational_temperature_K: 700 })
+    fit.resolve({ json: { true_center_nm: 755 } })
+    assert.equal(await firstFit, null)
+    assert.equal(h.getState().analysis.lineFit.status, 'stale')
+    assert.equal(h.getState().analysis.lineFit.draft.line_center_nm, 758)
+    assert.equal(h.getState().analysis.lineFit.result, null)
+    assert.equal(h.getState().analysis.molecularStudy.status, 'stale')
+    assert.equal(h.getState().analysis.molecularStudy.result, null)
+  })
+
+  it('uses the edited sampling width after restoring a numerical sampling override', async () => {
+    const savedSpec = {
+      ...SAMPLE_AR_I_SPEC,
+      spectral_representation: {
+        ...SAMPLE_AR_I_SPEC.spectral_representation, source_sampling_fwhm_nm: 0.14,
+      },
+    }
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/configuration')) return { json: {
+        run_mode: 'pure_physical_source', scientific_spec: savedSpec,
+        numerical_options: { source_sampling_fwhm_nm: 0.14 },
+      } }
+      if (url.endsWith('/spec/synthesize')) return { json: { physics_cache_id: 'sampling-test' } }
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    await controller.restoreRunConfiguration('abcdef012345')
+    const spec = h.getState().scientificModel.spec!
+    assert.equal(spec.spectral_representation.source_sampling_fwhm_nm, 0.14)
+    controller.updateScientificSpec({
+      ...spec, spectral_representation: { ...spec.spectral_representation, source_sampling_fwhm_nm: 0.2 },
+    })
+    await controller.synthesizeSource()
+    const request = h.getState().scientificModel.sourceRequest
+    assert.equal(request?.scientific_spec.spectral_representation.source_sampling_fwhm_nm, 0.2)
+    assert.equal(request?.numerical_options?.source_sampling_fwhm_nm, null)
+  })
+
+  it('lists a late instrument save without restoring its obsolete active calibration', async () => {
+    const writes: { request: { config_id: string; config: unknown }; response: ReturnType<typeof Promise.withResolvers<MockResponse>> }[] = []
+    const h = makeHarness((method, url, body) => {
+      if (method === 'POST' && url.endsWith('/configs')) {
+        const response = Promise.withResolvers<MockResponse>()
+        writes.push({ request: body as typeof writes[number]['request'], response })
+        return response.promise
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+    const controller = h.controller
+    controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    const older = controller.saveInstrumentConfig('older')
+    const edited = { ...h.getState().instrument.activeConfig!, n_channels: 128 }
+    controller.updateInstrumentConfig(edited)
+    const newer = controller.saveInstrumentConfig('newer')
+    assert.equal(await controller.saveInstrumentConfig('older'), null)
+    const finish = (index: number) => {
+      const { request, response } = writes[index]
+      response.resolve({ json: {
+        ...request, config_sha256: `sha256:${request.config_id}`, relative_path: 'runs/config.json',
+      } })
+    }
+    finish(1)
+    await newer
+    finish(0)
+    await older
+    assert.equal(h.getState().instrument.activeConfig?.config_id, 'newer')
+    assert.equal(h.getState().instrument.activeConfig?.n_channels, 128)
+    assert.deepEqual(h.getState().instrument.savedConfigs.map(({ config_id }) => config_id), ['older', 'newer'])
+    assert.equal(h.getState().instrument.pending, false)
+  })
+
+  it('applies only current optics and retires estimated bandpass on geometry change', async () => {
+    const responses: ReturnType<typeof Promise.withResolvers<MockResponse>>[] = []
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/derive-optics-for-source')) {
+        const response = Promise.withResolvers<MockResponse>()
+        responses.push(response)
+        return response.promise
+      }
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.updateScientificSpec(SAMPLE_AR_I_SPEC as never)
+    controller.updateInstrumentConfig(SAMPLE_ARRAY_PRESET as never)
+    const obsolete = controller.deriveOptics()
+    controller.editOpticsGeometry({ focal_length_m: 1.25 })
+    const current = controller.deriveOptics()
+    const geometry = h.getState().instrument.opticsGeometry
+    const result = {
+      evaluated_geometry: { ...geometry, reference_wavelength_nm: 780 },
+      slit_bandpass_nm: {
+        value: 0.123456789, unit: 'nm', source: 'physics_estimated', source_ref: geometry.source_ref,
+        is_assumption: true, reviewed: false,
+      },
+    }
+    responses[1].resolve({ json: result })
+    await current
+    responses[0].resolve({ status: 422, json: { detail: 'obsolete optics failure' } })
+    assert.equal(await obsolete, null)
+    assert.equal(h.getState().instrument.opticsRun.status, 'valid')
+    assert.equal(h.getState().instrument.activeConfig?.ilsf_fwhm_nm?.value, 0.123456789)
+    assert.equal(h.getState().instrument.activeConfig?.optics_geometry?.focal_length_m, 1.25)
+    controller.editOpticsGeometry({ focal_length_m: 0.75 })
+    assert.equal(h.getState().instrument.opticsRun.status, 'stale')
+    assert.equal(h.getState().instrument.derivedOptics, null)
+    assert.equal(h.getState().instrument.activeConfig?.ilsf_fwhm_nm?.source, 'unknown')
+    assert.equal(h.getState().instrument.activeConfig?.optics_geometry, null)
   })
 })

@@ -22,7 +22,10 @@ from arspectwin.instrument.general import (
 from arspectwin.instrument.ilsf_accuracy import support_for_pseudo_voigt_mass_limit
 from arspectwin.schemas import AtomicLevel, AtomicSnapshot, Transition, WavelengthMedium
 from arspectwin.simulate.population import PopulationState
-from arspectwin.simulate.scientific_spec import ion_density_ratio_from_ionization_fraction
+from arspectwin.simulate.scientific_spec import (
+    ion_density_ratio_from_ionization_fraction,
+    vacuum_broadband_option_rejections,
+)
 from arspectwin.spectra.atomic import atomic_m1_spectrum
 from arspectwin.spectra.broadening import compute_physical_broadening, thermal_doppler_sigma_m
 from arspectwin.spectra.continuum import electron_ion_continuum_spectrum
@@ -430,12 +433,14 @@ def _validate_vacuum_plasma(
         if not ids.isdisjoint(level_ids):
             raise ValueError("native vacuum plasma snapshots have overlapping level IDs")
         level_ids.update(ids)
-    if parameters.photon_energy_convention != "level_energy_difference":
-        raise ValueError("native vacuum plasma forward requires the level-energy convention")
-    if parameters.self_absorption_mode == "explicit_4s_metastable_override":
-        raise ValueError("native vacuum plasma forward has no reviewed 4s override")
-    if parameters.include_continuum and parameters.electron_density_m3 <= 0:
-        raise ValueError("requested vacuum continuum requires positive electron density")
+    rejections = vacuum_broadband_option_rejections(
+        photon_energy_convention=parameters.photon_energy_convention,
+        self_absorption_mode=parameters.self_absorption_mode,
+        include_continuum=parameters.include_continuum,
+        electron_density_m3=parameters.electron_density_m3,
+    )
+    if rejections:
+        raise ValueError(rejections[0])
 
 
 def validate_vacuum_forward_workload(

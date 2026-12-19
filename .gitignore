@@ -26,6 +26,8 @@ dist/
 .coverage
 htmlcov/
 node_modules/
+frontend/test-results/
+frontend/playwright-report/
 
 # --- 科研产物与迁移快照（本地保留，不入库）---
 # 单次模拟产生的 npz/csv/html 会让仓库膨胀到 GB 级，且可重复生成。

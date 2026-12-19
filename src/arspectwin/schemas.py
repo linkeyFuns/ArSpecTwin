@@ -6,8 +6,10 @@ or imply endorsement of any particular atomic-data snapshot.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -16,6 +18,26 @@ class StrictModel(BaseModel):
     """Base model that rejects unknown fields and supports immutable validated records."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def numeric_schema_bounds(field: Mapping[str, Any]) -> dict[str, int | float]:
+    """Normalize a numeric field's inclusive and exclusive bounds for API clients."""
+    field = next(
+        (item for item in field.get("anyOf", ()) if item.get("type") in ("number", "integer")),
+        field,
+    )
+    aliases = {
+        "minimum": "ge",
+        "maximum": "le",
+        "exclusiveMinimum": "gt",
+        "exclusiveMaximum": "lt",
+    }
+    limits: dict[str, int | float] = {}
+    for key, alias in aliases.items():
+        boundary = field.get(key, field.get(alias))
+        if isinstance(boundary, int | float) and not isinstance(boundary, bool):
+            limits[key] = boundary
+    return limits
 
 
 class WavelengthMedium(StrEnum):
