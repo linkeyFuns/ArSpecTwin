@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from scipy.linalg import expm
 
 from arspectwin.kinetics.neutral_ion import (
     IonizationChannel,
@@ -45,6 +46,53 @@ def test_explicit_return_has_analytic_neutral_and_ion_stationary_populations():
     assert b.ionization_events_m3_s == pytest.approx(3)
     assert b.ion_return_events_m3_s == pytest.approx(3)
     assert abs(b.nuclei_derivative_m3_s) < 1e-14
+
+
+@pytest.mark.parametrize(
+    ("ionization_s", "return_s"), [(4.0, 1.0), (4.0, 0.0), (0.0, 1.0), (0.0, 0.0)],
+)
+def test_two_charge_state_reference_transient_and_steady_state(
+    ionization_s: float, return_s: float,
+) -> None:
+    # Synthetic frequencies for the algebraic reference, not measured argon rates.
+    total_density = 1.0e18
+    electron_density = 2.0e18
+    initial_fraction = 0.2
+    system = assemble_neutral_ion_network(
+        ("neutral",), (),
+        ion_state_id="ion",
+        electron_density_m3=electron_density,
+        ionization_channels=(
+            IonizationChannel("i", "neutral", ionization_s / electron_density, "synthetic"),
+        ),
+        return_channels=(IonReturnChannel("r", "neutral", return_s, "synthetic"),),
+    ).system
+    start = total_density * np.array([1.0 - initial_fraction, initial_fraction])
+    frequency = ionization_s + return_s
+    np.testing.assert_array_equal(system.matrix_s.sum(axis=0), 0)
+
+    if frequency:
+        steady_fraction = ionization_s / frequency
+        steady = solve_population(system, PopulationConstraint(total_density))
+        np.testing.assert_allclose(
+            steady.population_m3 / total_density, [1.0 - steady_fraction, steady_fraction],
+            rtol=1e-14, atol=1e-14,
+        )
+        times = (0.0, 0.1 / frequency, 1.0 / frequency, 30.0 / frequency)
+    else:
+        steady_fraction = initial_fraction
+        with pytest.raises(ValueError, match="rank N-1"):
+            solve_population(system, PopulationConstraint(total_density))
+        times = (0.0, 10.0)
+    for time in times:
+        advanced = expm(system.matrix_s * time) @ start
+        deviation = (initial_fraction - steady_fraction) * np.exp(-frequency * time)
+        fraction = steady_fraction + deviation
+        assert np.all(advanced >= 0.0)
+        assert advanced.sum() == pytest.approx(total_density, rel=1e-14)
+        np.testing.assert_allclose(
+            advanced / total_density, [1.0 - fraction, fraction], rtol=1e-14, atol=1e-14,
+        )
 
 
 @pytest.mark.parametrize("value", [True, -1, float("nan"), float("inf")])

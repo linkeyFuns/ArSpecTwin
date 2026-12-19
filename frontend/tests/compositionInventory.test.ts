@@ -55,21 +55,32 @@ describe('composition_inventory read-only presentation helpers', () => {
       '单电离分数 x = n_Ar+ / (n_Ar + n_Ar+)',
     )
     assert.equal(abundanceParameterizationLabel('none'), '无 Ar II 丰度参数')
-    assert.equal(chargeBalanceModeLabel('independent'), '独立模式（仅报告残差）')
+    assert.equal(chargeBalanceModeLabel('independent'), '独立模式（准中性仅报告）')
     assert.equal(
       chargeBalanceModeLabel('require_quasineutral_argon_only'),
       '强制准中性账本',
     )
   })
 
-  it('reports consistent and enforced status through badge tone and text', () => {
+  it('reports enabled constraints separately from quasineutrality', () => {
     assert.deepEqual(compositionInventoryBadges(CONSISTENT_LEDGER), [
-      { tone: 'ok', text: '账本一致 (consistent)' },
-      { tone: 'ok', text: '强制准中性账本' },
+      { tone: 'ok', text: '已启用的组成约束通过' },
+      { tone: 'ok', text: '满足准中性' },
     ])
     assert.deepEqual(compositionInventoryBadges(INDEPENDENT_LEDGER), [
-      { tone: 'warn', text: '账本不一致 (inconsistent)' },
-      { tone: 'warn', text: '独立模式（仅报告）' },
+      { tone: 'warn', text: '已启用的组成约束未通过' },
+      { tone: 'neutral', text: '准中性未校验' },
+    ])
+    assert.deepEqual(compositionInventoryBadges({
+      ...CONSISTENT_LEDGER,
+      charge_balance_mode: 'independent',
+      quasineutral_enforced: false,
+      input_electron_density_m3: 2e18,
+      charge_number_residual_m3: -1e18,
+      quasineutral_consistent: false,
+    }), [
+      { tone: 'ok', text: '已启用的组成约束通过' },
+      { tone: 'warn', text: '不满足准中性' },
     ])
   })
 
