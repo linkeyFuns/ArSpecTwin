@@ -49,6 +49,7 @@
    - 前端 `frontend/src/utils/instrumentEvidence.ts`：`hasWavelengthDependentIlsf`、`physicalIlsfDomain`；`editInstrument` 在编辑 `band_min_nm` / `band_max_nm` / `wavelength_offset_nm` /
      `ilsf_fwhm_nm` / `ilsf_fwhm_end_nm` 时按同一规则冻结或锚定定义域，并保留原有「编辑解除 calibrated 模式」。
    - 新建变化线宽（如首次写入 `ilsf_fwhm_end_nm`）时，定义域锚定到当前窗口的物理坐标。
+   - `editInstrument` 的定义域清理语义：仅当结果仍为变化线宽且起始宽度有数值时保留定义域；起始宽度失效（`value` 为空）、宽度编辑转为固定或 patch 同时给出无效起始宽度与定义域冲突时一律清除定义域（`null`），避免产生后端拒绝组合。显式 patch 定义域在结果仍满足前置条件时保留。
 3. **数值算法**：`src/arspectwin/simulate/virtual_observation.py::_clamped_ilsf_curve_nm`
    - `ilsf_fwhm_domain_nm is None`：保留原「观测波段两端锚定」路径，节点与数值逐字节不变，旧配置/旧归档重放不受影响；
    - 有显式定义域：以定义域端点为新锚点构造同一 clamped-linear 函数（节点覆盖源网格与观测带），
@@ -171,13 +172,15 @@
 | 冻结契约指纹 | `git rev-parse HEAD:src/arspectwin/spectra/contract_v2.py` | `7a450905fba892d1a7f920458a69256384c46160` |
 | 五组历史正演 | `.venv/Scripts/python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` | 未运行：`reports/` 本地为空（无冻结参考文件）；五组正演输入依赖 `data/raw`/`reports`，本机不可用 |
 
+> 说明：`9e2fae8` 曾引入一处 101 字符断言行（Ruff E501），已由 `bb0fca1` 修复；`17dde18` 起上述 Ruff/mypy/测试/文档校验结果均基于最新代码状态复跑通过。
+
 未运行项与原因：本地全量 pytest（依赖 `data/raw/`、`reports/` 的 marker 用例按项目约定跳过；CI 等价全集由
 GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-reference-620757d.json`）；`local_raw_data` /
 `local_reports` / `requires_prepared_venv` 标记用例。CI 将在 PR 上运行 quality 3.12/3.13 与 frontend。
 
 ## 7. 未解决问题及风险
 
-- 独立只读复审尚未完成（需另一全新只读会话对固定提交审查；本报告不替代该审查）。
+- 独立只读复审：已完成三轮全新只读复审（见 §11）；第三轮 Required 已由 `bb0fca1`、`17dde18` 及后续文档同步处理，第四轮固定提交确认复审记录见 PR #33 评论。
 - 无 `data/raw/` 与 `reports/` 的机器上无法本地验证五组历史正演与原始数据测试；由有本地数据的开发机与 CI 复核。
 - Ar II 动力学数据仍缺失；层次 D 维持 `BLOCKED`。`m2_eedf` 仍 `unreviewed`，`EXP-AR` 仍 `PAUSED / BLOCKED`。
 - 既有 16 条 pytest 警告与 GitHub Actions Node 20 弃用通知未清除（记录在案，不作降标准处理）。
@@ -203,8 +206,8 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
 ## 10. 固定提交、分支与 PR 信息
 
 - 分支：`feat/v010a-science-boundary`（基线 `main @ 56befab`）。
-- 固定提交（代码与测试）：`9e2fae8`（第二轮复审补修后固定提交）；历史提交 `4df3516`（主体）、`1ebd43d`（文档补记）、`c3d0739`（第一轮复审补修）；其后 `docs:` 提交仅同步审查记录与测试计数，不改代码。
-- PR：[PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)。独立只读复审记录见 §11。
+- 固定提交（代码与测试）：`17dde18`（第三轮补修后固定提交）；提交序列：`4df3516`（主体）、`1ebd43d`（文档补记）、`c3d0739`（第一轮复审补修）、`9e2fae8`（第二轮复审补修，含被 CI 检出的 Ruff E501 断言行）、`df0cd13`（文档同步）、`bb0fca1`（修复该 E501）、`17dde18`（统一定义域清理语义，闭合第三轮 S1/S2）；其后 `docs:` 提交仅同步审查记录与计数，不改代码。
+- PR：[PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)。独立只读复审记录见 §11 与 PR 评论。
 
 ## 11. 独立只读复审记录
 
@@ -220,6 +223,13 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
    处置：`9e2fae8` 在 `editInstrument` 中于起始宽度缺失或宽度编辑转为固定时清除定义域，补充变化→固定、
    显式 patch、失效派生带宽等前端断言，补齐扫描/PMT/ideal 角色断言；本报告与 `tasks/todo.md` 同步到
    `9e2fae8` 与最新计数（15 / 69 / 202）。
-3. **第三轮（固定提交 `9e2fae8`，另一全新只读会话）**：见下方补记与 PR #33 评论；本轮完成后记录最终
-   Critical/Required/Suggestion 结论。
-
+3. **第三轮（固定提交 `9e2fae8` + `df0cd13`，另一全新只读会话）**：结论 **Critical 0 / Required 2 / Suggestion 4**。
+   Required：(R1) `9e2fae8` 在测试文件引入 101 字符断言行（Ruff E501），使 CI `quality (3.12)/(3.13)` 失败
+   （随后因 pytest 被跳过、缺 `v09-coverage.json` 令 19 项守卫级联失败），而报告/todo/PR 声称 Ruff 通过；
+   (R2) 分支头已推进到修复提交 `bb0fca1`，但报告 §10/§11、todo 与 PR 描述未同步新固定提交。
+   Suggestion：`editInstrument` 在显式 patch 冲突组合下仍保留无效定义域；固定宽度+显式定义域策略不一致；
+   报告 §2.2 未记录定义域清除语义；报告 EOF 多余空行与 todo 表述不精确。
+   处置：`bb0fca1` 拆分断言行使 Ruff 通过；`17dde18` 统一定义域清理语义（结果不满足变化线宽/数值起始宽度的
+   前置条件即清除，包括显式冲突 patch；补充断言），并同步本报告 §2.2/§7/§10/§11、todo 与 PR 记录。
+4. **第四轮（固定提交 `17dde18` + 文档同步提交，另一全新只读会话）**：结论见 PR #33 评论；
+   本轮要求确认第三轮 Required 闭环、Ruff/测试/文档与固定提交一致，以及无新增 Critical/Required。
