@@ -1,3 +1,5 @@
+from math import log
+
 import numpy as np
 import pytest
 from scipy.linalg import expm
@@ -93,6 +95,46 @@ def test_two_charge_state_reference_transient_and_steady_state(
         np.testing.assert_allclose(
             advanced / total_density, [1.0 - fraction, fraction], rtol=1e-14, atol=1e-14,
         )
+
+
+def test_two_charge_state_pulsed_reference_preserves_inventory_at_drive_changes() -> None:
+    total_density = 1e18
+    start = total_density * np.array([0.8, 0.2])
+    # Independent of line tables and calibrated rates. Drives change both the
+    # electron density and the balance between ionization and explicit return.
+    segments = [
+        (3e18, 1e-18, 1.0, log(2.0) / 4),
+        (0.0, 1e-18, 0.0, 0.1),
+        (1e18, 1e-18, 3.0, log(2.0) / 2),
+    ]
+    expected_fractions = [0.475, 0.475, 0.30625]
+    propagators = []
+    population = start
+    for (electron_density, coefficient, return_s, duration), expected in zip(
+        segments, expected_fractions, strict=True,
+    ):
+        network = assemble_neutral_ion_network(
+            ("neutral",), (), ion_state_id="ion", electron_density_m3=electron_density,
+            ionization_channels=(IonizationChannel("i", "neutral", coefficient, "synthetic"),),
+            return_channels=(IonReturnChannel("r", "neutral", return_s, "synthetic"),),
+        )
+        matrix = network.system.matrix_s
+        propagator = expm(matrix * duration)
+        propagators.append(propagator)
+        half_step = expm(matrix * (duration / 2))
+        split = half_step @ (half_step @ population)
+        population = propagator @ population
+        np.testing.assert_allclose(
+            split / total_density, population / total_density, rtol=0.0, atol=1e-14,
+        )
+        np.testing.assert_allclose(
+            population / total_density, [1 - expected, expected], rtol=0.0, atol=1e-14,
+        )
+        assert np.all(population >= 0.0)
+        assert population.sum() == pytest.approx(total_density, rel=1e-14)
+
+    reverse_order = propagators[0] @ propagators[1] @ propagators[2] @ start
+    assert reverse_order[1] / total_density == pytest.approx(0.49375, rel=1e-14)
 
 
 @pytest.mark.parametrize("value", [True, -1, float("nan"), float("inf")])

@@ -43,7 +43,7 @@
 | `element/detail/adf04/cllike/cllike_dcg07%5D%5Bar1.dat`（`cllike_dcg07#ar1.dat`） | Ar1+，ADF04 项分辨；项级参考与映射筛查 | 同上 1)–7) |
 | `element/detail/adf07/cadw/ca09_ar.dat`（`ca09_ar.dat`） | Ar 电离（ISEL 1 为 Ar → Ar⁺，ISEL 2 为 Ar II → Ar III）；双电荷态正演及 Ar III 边界评估 | 同上 1)–7)；并确认文件版本与电荷索引 |
 | `element/detail/adf07/szd97%5D%5Bar/szd97%5D%5Bar_ar1.dat`（`szd97#ar_ar1.dat`） | Ar1+ 三初态，Ar II → Ar III 电离；Ar III 损失评估 | 同上 1)–7) |
-| `element/detail/adf07/dere/dere07%5D%5Bar.dat`（`dere07#ar.dat`） | Ar，ADF07 电离（新增目录条目，内容未审查）；与 `ca09_ar.dat` 并列候选 | 同上 1)–7)；先授权后做内容与适用域比对 |
+| `element/detail/adf07/dere/dere07%5D%5Bar.dat`（`dere07#ar.dat`） | Ar，ADF07 电离。目录列出 Ar 基态组态到 Ar⁺ 的 ²P 项，也列出 Ar⁺ 到 Ar²⁺。整个文件的温度标签为 0.863–86260 eV。 [官方文件条目](https://open.adas.ac.uk/element/detail/adf07/dere/dere07%5D%5Bar.dat) | 同上 1)–7)。作为 `ca09_ar.dat` 的正向电离交叉对照，许可后核对原网格、单位、两源适用域的交集及末态分辨率。 |
 | `element/detail/adf11/scd89/scd89_ar.dat` 与 `element/detail/adf11/acd89/acd89_ar.dat` | Ar 元素电荷态有效电离/复合；独立有效模型对照 | 同上 1)–7)；确认与逐态过程重复计入的边界 |
 | `element/detail/adf11/prb89/prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74` | Ar，ADF11 PRB 与旧版有效系数（新增目录条目，内容/版本未审查）；版本差异与复合/轫致辐射对照 | 同上 1)–7)；若非必要可暂不申请 |
 | （询问项，非文件申请） | Ar II → Ar I 低电荷 RR/DR（ADF08/ADF09/ADF48） | 询问公开目录未列的低电荷氩复合数据是否存在、是否可申请，或是否有推荐的可追溯替代来源 |
@@ -119,15 +119,15 @@ For each listed file, we ask you to confirm in writing which of the following
 uses are permitted, and any conditions (attribution, version pinning,
 security/access restrictions, reporting, duration, termination):
 
-  1. Download and store the original file locally on research workstations
-     and in a private, access-controlled project repository for the duration
-     of the research.
+  1. Download and store the original file on access-controlled research
+     workstations or approved local laboratory storage for the duration of
+     the research.
   2. Incorporate the original file into our non-commercial research code and
      analysis pipeline, and generate processed/derived tables (for example,
      mapped state tables, interpolated or unit-converted rates) for internal
      scientific use.
-  3. Include the original or derived data in internal archived run artifacts
-     and internal project documentation.
+  3. Keep approved derived tables in access-controlled local run archives and
+     cite the corresponding version in internal project documentation.
   4. Publish aggregated or derived scientific results (for example,
      comparisons, plots, and derived rate tables) in academic papers and
      reports, without redistributing the original OPEN-ADAS files.
@@ -163,3 +163,21 @@ Yours sincerely,
 - 氩目录解析结果与页面标注的 624 条一致；目录覆盖与 ADF08/ADF09/ADF48 缺口结论由解析脚本复核（仅读出 624 条结果名称、数据类与电离/电荷标签，不包含文件内容）。
 - 未修改代码、测试、物理公式、数据清单或冻结契约；层次 D 仍 `BLOCKED`，未提升任何证据等级。
 - 后续顺序：负责人审定 §2–§3 → 发送 §4 并归档书面答复 → 获准后登记许可、下载与哈希校验 → 按 V0.10-E §2–§3 进行逐文件态映射与速率独立核验 → 满足准入后另行实现层 D。
+
+## 6. 目录之外的 Ar⁺ → Ar 来源筛查
+
+| 文献 | 核对到的过程与条件 | 可用于本项目的审查范围 |
+|---|---|---|
+| [Vlček 1989](https://iopscience.iop.org/article/10.1088/0022-3727/22/5/009)，[原文 §2 式 (9)–(10)、§3.3](https://ptacts.uspto.gov/ptacts/public-informations/petitions/1461031/download-documents?artifactId=bLfnwgskGOOLEy8mPCI9qbnYvcCrtGg5n_rBjqTQYC3755pcWJmhNs0) | 从 Ar 中性态的光电离截面构造 RR，另列电子碰撞电离的逆三体过程。§3.3 对基态和 4s 组给出截面近似，较高有效能级包含多个实际态。 | 优先筛查 RR。补查逆过程的起始离子母态、各有效组与 NIST 态的关系、阈值与能量零点、连续态简并度、截面单位和尾部敏感性。公开文献公式待独立复核及获准使用后再计算候选速率，不能直接当作逐态实测值。 |
+| [Katsonis 等 2011，表 3 与图 13](https://onlinelibrary.wiley.com/doi/10.1155/2011/896836) | ARC-JET 模型将 Ar⁺ 捕获到 3p、4s、4p 组，所核对的喷管喉部电子温度为 11200–11695 K，电子密度为 2.05×10²²–2.61×10²² m⁻³。图和正文给出工况下的体积产生率。 | 组级 RR 文献对照。体积产生率的单位为每体积每时间，不能作为二体速率系数。喉部工况不能直接推广到本项目的低温放电条件。 |
+| [Kotrík 等 2011](https://journals.aps.org/pra/abstract/10.1103/PhysRevA.83.032720) | 氦缓冲流动余辉，在 77–180 K、电子密度 10¹⁴–10¹⁶ m⁻³ 下测量 Ar⁺ 与两个电子的三体 CR 复合。77 K 报告值换算为 (1.1 ± 0.4)×10⁻²⁹ m⁶ s⁻¹。 | 可作为低温三体对照候选。二体 RR 和二体原子 DR 的速率量纲为 m³ s⁻¹，不能从该三体系数抄取。氦缓冲和温区必须随证据保留。 |
+| [Skrzypkowski 等 2004](https://doi.org/10.1016/j.chemphys.2003.09.032) 与 [Tsuji 等 2002](https://doi.org/10.1016/S0301-0104(02)00803-0) | 流动余辉中的三体 CR 复合。前者检查氩线和亚稳态产率，后者用选态与发射谱辨别中性产物态。 | 级联和态分配的外部对照线索。产物分支与实验光谱不补齐绝对逐态 RR 或 DR 系数。 |
+| [Shull 与 Van Steenberg 1982，NASA 文献记录](https://ntrs.nasa.gov/citations/19820044283) | 包含氩在内的电荷态平衡及电离、RR、DR 拟合。当前核对到书目和摘要，目标低电荷行、原适用域和端点未核对。 | 待取得原表再判断能否作为分辨率一致的独立电荷态对照。当前缺少经核验的低电荷原子 DR 来源。 |
+
+优先把 Vlček 的 RR 路径与 Kotrík 的三体数据分开审查。前者须确定光电离截面及逆过程的同一组碰撞端点，后者只在实测氦缓冲和温度、密度范围内对照。有效系数、二体 RR、二体 DR、三体 CR 复合和分子离子解离复合分别登记。对于未能独立确定的 DR，先记录缺口与对适用域的影响，再由负责人决定是否有理由在限定工况省略。候选审查不写入实际速率表。
+
+第一批许可建议保留细结构 `ssh42_cs_ic#ar1.dat`、电离 `ca09_ar.dat` 和 `dere07#ar.dat`，以及独立电荷态对照 `scd89_ar.dat` 与 `acd89_ar.dat`。同时请求权利方确认是否有目录外的低电荷 RR/DR 来源。项级、旧版及发射功率条目可按后续对照需求追加。发送前需要负责人补发件身份并确认范围。 [OPEN-ADAS 使用条款](https://open.adas.ac.uk/terms-and-conditions)
+
+### 分段驱动合成验收
+
+复用 [现有中性/离子储库测试](../tests/test_neutral_ion.py)，依次用正向占优、零驱动和返回占优三个段。解析离子分数为 0.475、0.475、0.30625。反序得到 0.49375，验证了分段顺序会影响瞬态。每段检查总粒子数、非负性，并比较整段和两个相同半段的传播结果。该对照使用合成频率，层次 D 的生产算子仍待许可、态映射与速率审查。
