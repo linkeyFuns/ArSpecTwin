@@ -106,4 +106,15 @@ describe('composition_inventory read-only presentation helpers', () => {
     assert.equal(rows.quasineutral_consistent, '未校验')
     assert.equal(rows.argon_nuclei_residual_m3, '5.000e+15 m⁻³')
   })
+
+  it('distinguishes a continuum density proxy from the argon charge ledger', () => {
+    const rows = Object.fromEntries(compositionInventoryRows({
+      ...CONSISTENT_LEDGER,
+      ion_density_m3: 0,
+      continuum_ion_density_m3: 2e18,
+      continuum_ion_density_basis: 'electron_density_proxy',
+    }).map((row) => [row.key, row.value]))
+    assert.equal(rows.ion_density_m3, '0 m⁻³')
+    assert.equal(rows.continuum_ion_density_m3, '2.000e+18 m⁻³ · 以输入电子密度代用')
+  })
 })

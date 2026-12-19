@@ -670,6 +670,12 @@ export function VirtualExperimentsWorkspace({
               <p className="mt-0.5 text-xs text-slate-600">
                 直接使用当前 ScientificModelSpec 扫描物理参数，按 physical_group_id 隔离划分并自动执行数据泄漏审计。
               </p>
+              {spec?.population_model.kind === 'boltzmann_neutral_gas' &&
+                (spec.population_model.charge_balance_mode === 'require_quasineutral_argon_only' ? (
+                  <p className="mt-0.5 text-xs text-slate-600">准中性模式下，Ar II 丰度和电子密度不能独立扫描。</p>
+                ) : spec.population_model.total_argon_density_m3 != null && (
+                  <p className="mt-0.5 text-xs text-slate-600">声明总氩密度时，Ar II 丰度不能独立扫描。</p>
+                ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {sweepParam && <Field label="扫描物理参数">

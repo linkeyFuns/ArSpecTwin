@@ -65,6 +65,10 @@ export function compositionInventoryBadges(
 export function compositionInventoryRows(
   inventory: ArgonChargeInventorySummary,
 ): CompositionInventoryRow[] {
+  const continuumBasis = {
+    electron_density_proxy: '以输入电子密度代用',
+    explicit_argon_ion: '使用显式 Ar⁺ 密度',
+  }
   return [
     { key: 'population_model', label: '布居模型', value: inventory.population_model ?? '—' },
     {
@@ -81,7 +85,13 @@ export function compositionInventoryRows(
     },
     { key: 'charge_balance_mode', label: '电荷闭包模式', value: chargeBalanceModeLabel(inventory.charge_balance_mode) },
     { key: 'argon_density_m3', label: '中性氩密度 n_Ar', value: densityText(inventory.argon_density_m3) },
-    { key: 'ion_density_m3', label: 'Ar⁺ 密度 n_Ar+', value: densityText(inventory.ion_density_m3) },
+    { key: 'ion_density_m3', label: '账本 Ar⁺ 密度 n_Ar+', value: densityText(inventory.ion_density_m3) },
+    ...(inventory.continuum_ion_density_m3 == null ? [] : [{
+      key: 'continuum_ion_density_m3',
+      label: '连续谱有效离子密度',
+      value: [densityText(inventory.continuum_ion_density_m3), inventory.continuum_ion_density_basis
+        ? continuumBasis[inventory.continuum_ion_density_basis] : '来源未记录'].join(' · '),
+    }]),
     { key: 'total_argon_density_m3', label: '总氩密度 n_Ar + n_Ar+', value: densityText(inventory.total_argon_density_m3) },
     {
       key: 'declared_total_argon_density_m3',

@@ -261,6 +261,33 @@ test('retires mismatched or unreferenced optical bandwidths on load', async ({ p
   await expect(fwhm).toHaveValue('')
 })
 
+// Synthetic form fixture values for the charge-ledger preflight and sweep-axis UI checks.
+test('checks charge constraints in the model editor and removes dependent sweep axes', async ({ page }) => {
+  await page.goto('/')
+  const preset = page.getByLabel('科研预设模板（快速初始化）')
+  await expect(preset).toBeEnabled()
+  await preset.selectOption('ar_discharge_dcms')
+  await page.getByLabel('中性氩密度 n_Ar (m⁻³)').fill('1e20')
+  await page.getByLabel('Ar II / Ar I 密度比', { exact: true }).fill('0.01')
+  await page.getByLabel(/声明总氩密度/).fill('1.01e20')
+  await page.getByLabel(/电荷约束模式/).selectOption('require_quasineutral_argon_only')
+  const electron = page.getByLabel(/电子密度 n_e/)
+  await electron.fill('2e18')
+  const preflight = page.getByRole('button', { name: '兼容性预检', exact: true })
+  await preflight.click()
+  await expect(page.getByText(/准中性账本不一致/)).toBeVisible()
+  await electron.fill('1e18')
+  await preflight.click()
+  await expect(page.getByText('兼容性预检通过', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByRole('button', { name: '双轴参数扫描' }).click()
+  const axis = page.getByLabel('扫描物理参数')
+  await expect(axis.locator('option[value="excitation_temperature_eV"]')).toHaveCount(1)
+  await expect(axis.locator('option[value="ar_ii_to_ar_i_density_ratio"]')).toHaveCount(0)
+  await expect(axis.locator('option[value="electron_density_m3"]')).toHaveCount(0)
+  await expect(page.getByText('准中性模式下，Ar II 丰度和电子密度不能独立扫描。')).toBeVisible()
+})
+
 test('keeps abundance conversion and diagnostic results paired with the active draft', async ({ page }) => {
   await page.goto('/')
   const preset = page.getByLabel('科研预设模板（快速初始化）')
