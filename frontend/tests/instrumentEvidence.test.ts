@@ -5,6 +5,7 @@ import {
   activateInstrumentForSource,
   editInstrument,
   instrumentParameterEvidence,
+  invalidateDerivedBandpass,
   synchronizeNominalInstrument,
   withPreviousEvidence,
   withTrackedValue,
@@ -162,4 +163,29 @@ test('varying-width ILSF keeps its physical coordinates when the observation win
     ...varying, ilsf_fwhm_domain_nm: [398, 424],
   }
   assert.deepEqual(editInstrument(explicit, { band_min_nm: 405 }).ilsf_fwhm_domain_nm, [398, 424])
+  assert.equal(
+    editInstrument(explicit, { ilsf_fwhm_end_nm: null }).ilsf_fwhm_domain_nm,
+    null,
+  )
+  assert.equal(
+    editInstrument(explicit, { band_min_nm: 405, ilsf_fwhm_domain_nm: null }).ilsf_fwhm_domain_nm,
+    null,
+  )
+  assert.deepEqual(
+    editInstrument(fixed, { ilsf_fwhm_domain_nm: [390, 430] }).ilsf_fwhm_domain_nm,
+    [390, 430],
+  )
+
+  const derivedWithDomain: VirtualInstrumentConfig = {
+    ...fixed,
+    wavelength_medium: 'vacuum',
+    ilsf_fwhm_domain_nm: [400, 420],
+    ilsf_fwhm_nm: {
+      value: 0.15, unit: 'nm', source: 'physics_estimated',
+      source_ref: 'workbench_source_window_grating', is_assumption: true,
+    },
+  }
+  const invalidated = invalidateDerivedBandpass(derivedWithDomain)
+  assert.equal(invalidated?.ilsf_fwhm_nm?.source, 'unknown')
+  assert.equal(invalidated?.ilsf_fwhm_domain_nm, null)
 })

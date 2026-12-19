@@ -68,7 +68,7 @@
 ### 2.4 Ar I CR 模型与速率构造机制
 
 - 拓扑：[ar_i_4s4p_cr_topology_v0.1.0.yaml](../configs/models/ar_i_4s4p_cr_topology_v0.1.0.yaml)，
-  15 个状态（1 基态储存库 + 4 个 4s + 10 个 4p），8 个过程组（清单 `default_enabled: 4`）：
+  15 个状态（1 基态储存库 + 4 个 4s + 10 个 4p），8 个过程组（清单中 4 组 `enabled_by_default: true`）：
   默认启用 `electron_ground_to_4s`、`electron_ground_to_4p`、`effective_4s_to_ground`（闭合有效弛豫）、
   `radiative_4p_to_4s`；默认关闭 `electron_4s_to_4p`、`electron_4p_to_4s`、`electron_4s_to_ground`
   （待已审查来源）与 `ionization_open_loss`（保留给未来源/离子闭合，闭合中性求解器启用即拒绝）。

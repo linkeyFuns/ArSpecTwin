@@ -314,27 +314,57 @@ def test_domain_parameter_role_and_scanning_rejection() -> None:
     ).parameter_roles
     assert legacy_roles["ilsf_fwhm_domain_nm"] == "operator"
 
-    scanning = {
-        "config_id": "synthetic-scan-fixture",
-        "label": "合成扫描配置（非真实标定）",
-        "mode": "parametric",
-        "kind": "scanning_monochromator",
-        "wavelength_medium": "vacuum",
+    def scanning_raw(kind: str) -> dict[str, object]:
+        return {
+            "config_id": f"synthetic-{kind}-fixture",
+            "label": "合成扫描配置（非真实标定）",
+            "mode": "parametric",
+            "kind": kind,
+            "requires_transient_source": kind == "pmt_mcs_time_resolved",
+            "wavelength_medium": "vacuum",
+            "band_min_nm": 744.0,
+            "band_max_nm": 756.0,
+            "n_channels": 256,
+            **(
+                {
+                    "bin_width_s": {
+                        "value": 1.0e-3, "unit": "s", "source": "user_defined",
+                        "is_assumption": True,
+                    },
+                    "bin_count": 16,
+                }
+                if kind == "pmt_mcs_time_resolved"
+                else {}
+            ),
+            "ilsf_fwhm_nm": _param(0.10, "user_defined"),
+            "ilsf_lorentz_fraction": {
+                "value": 0.0, "unit": "dimensionless", "source": "ideal", "is_assumption": True,
+            },
+            "wavelength_offset_nm": {
+                "value": 0.0, "unit": "nm", "source": "calibrated",
+                "is_assumption": False, "reviewed": True,
+            },
+        }
+
+    for kind in ("scanning_monochromator", "pmt_mcs_time_resolved"):
+        scanning = {**scanning_raw(kind), "ilsf_fwhm_domain_nm": [744.0, 756.0]}
+        with pytest.raises(ValidationError, match="fixed rectangular passband"):
+            VirtualInstrumentConfig.model_validate(scanning)
+        scan_roles = assess_instrument_capabilities(
+            VirtualInstrumentConfig.model_validate(scanning_raw(kind))
+        ).parameter_roles
+        assert scan_roles["ilsf_fwhm_domain_nm"] == "inactive"
+        assert scan_roles["ilsf_fwhm_end_nm"] == "inactive"
+
+    ideal = VirtualInstrumentConfig.model_validate({
+        "config_id": "synthetic-ideal-fixture",
+        "label": "合成理想谱配置",
+        "mode": "ideal",
+        "kind": "ideal_spectrum",
         "band_min_nm": 744.0,
         "band_max_nm": 756.0,
-        "n_channels": 256,
-        "ilsf_fwhm_nm": _param(0.10, "user_defined"),
-        "ilsf_lorentz_fraction": {
-            "value": 0.0, "unit": "dimensionless", "source": "ideal", "is_assumption": True,
-        },
-        "ilsf_fwhm_domain_nm": [744.0, 756.0],
-        "wavelength_offset_nm": {
-            "value": 0.0, "unit": "nm", "source": "calibrated",
-            "is_assumption": False, "reviewed": True,
-        },
-    }
-    with pytest.raises(ValidationError, match="fixed rectangular passband"):
-        VirtualInstrumentConfig.model_validate(scanning)
+    })
+    assert assess_instrument_capabilities(ideal).parameter_roles["ilsf_fwhm_domain_nm"] == "inactive"
 
 
 def test_legacy_parameter_fixture_remains_user_assumption_safe() -> None:
