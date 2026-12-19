@@ -144,6 +144,16 @@ PHYSICAL_QUANTITY_DICTIONARY: tuple[PhysicalQuantityEntry, ...] = (
         mutually_exclusive_with=("total_upper_column_density_m2",),
     ),
     PhysicalQuantityEntry(
+        field_name="total_argon_density_m3",
+        symbol="n_total,Ar",
+        unit="m^-3",
+        definition=(
+            "Optional declared total argon (Ar I + Ar II) volume density for the V0.10-B "
+            "algebraic ledger check n_Ar + n_Ar+ = n_total; not an ionization balance."
+        ),
+        domain="(0, 1e28] m^-3",
+    ),
+    PhysicalQuantityEntry(
         field_name="electron_density_m3",
         symbol="n_e",
         unit="m^-3",
@@ -334,7 +344,7 @@ class BoltzmannNeutralGasPopulationSpec(StrictModel):
         exclude_if=lambda value: value == "independent",
     )
     total_argon_density_m3: NoBoolFloat | None = Field(
-        default=None, gt=0.0, le=1.0e26,
+        default=None, gt=0.0, le=1.0e28,
         exclude_if=lambda value: value is None,
     )
 

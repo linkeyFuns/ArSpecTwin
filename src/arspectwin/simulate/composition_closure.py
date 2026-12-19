@@ -10,6 +10,7 @@ an explicit electron density equal to the declared Ar+ density.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -22,6 +23,7 @@ AbundanceParameterization = Literal["density_ratio", "single_ionization_fraction
 PopulationModelLabel = Literal["independent_species_boltzmann"]
 
 RELATIVE_TOLERANCE = 1.0e-9
+_VALID_CHARGE_BALANCE_MODES = frozenset({"independent", "require_quasineutral_argon_only"})
 
 
 @dataclass(frozen=True)
@@ -60,16 +62,27 @@ def evaluate_argon_charge_inventory(
     charge_balance_mode: ChargeBalanceMode,
     declared_total_argon_density_m3: float | None,
 ) -> tuple[ArgonChargeInventory, tuple[str, ...]]:
-    """Evaluate the argon-nuclei and charge ledger and return explicit violations."""
-    if neutral_argon_density_m3 <= 0.0:
-        raise ValueError("neutral_argon_density_m3 必须为正")
+    """Evaluate the argon-nuclei and charge ledger and return explicit violations.
+
+    A declared ``total_argon_density_m3`` is validated in both modes; the charge
+    (quasi-neutrality) ledger is enforced only in ``require_quasineutral_argon_only``.
+    """
+    if charge_balance_mode not in _VALID_CHARGE_BALANCE_MODES:
+        raise ValueError(f"unsupported charge_balance_mode: {charge_balance_mode!r}")
+    if not math.isfinite(neutral_argon_density_m3) or neutral_argon_density_m3 <= 0.0:
+        raise ValueError("neutral_argon_density_m3 必须为有限正数")
     ratio = 0.0 if resolved_ar_ii_density_ratio is None else resolved_ar_ii_density_ratio
-    if ratio < 0.0:
-        raise ValueError("Ar II 密度比不得为负")
-    if input_electron_density_m3 is not None and input_electron_density_m3 < 0.0:
-        raise ValueError("electron_density_m3 不得为负")
-    if declared_total_argon_density_m3 is not None and declared_total_argon_density_m3 <= 0.0:
-        raise ValueError("total_argon_density_m3 必须为正")
+    if not math.isfinite(ratio) or ratio < 0.0:
+        raise ValueError("Ar II 密度比必须为有限非负数")
+    if input_electron_density_m3 is not None and (
+        not math.isfinite(input_electron_density_m3) or input_electron_density_m3 < 0.0
+    ):
+        raise ValueError("electron_density_m3 必须为有限非负数")
+    if declared_total_argon_density_m3 is not None and (
+        not math.isfinite(declared_total_argon_density_m3)
+        or declared_total_argon_density_m3 <= 0.0
+    ):
+        raise ValueError("total_argon_density_m3 必须为有限正数")
 
     n_ar = float(neutral_argon_density_m3)
     n_ion = n_ar * float(ratio)
@@ -121,9 +134,7 @@ def evaluate_argon_charge_inventory(
                 f"残差 {charge_residual:.6g} m^-3"
             )
 
-    consistent = nuclei_consistent and (
-        not enforced or quasineutral_consistent is True
-    )
+    consistent = not violations
     inventory = ArgonChargeInventory(
         population_model="independent_species_boltzmann",
         ar_ii_abundance_parameterization=ar_ii_abundance_parameterization,

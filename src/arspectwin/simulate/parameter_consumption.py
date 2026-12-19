@@ -392,14 +392,14 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             _entry(
                 "population_model.charge_balance_mode",
                 "physics_consumed",
-                "independent 保持独立布居并仅报告账本残差；"
+                "independent 保持独立电荷行为并如实报告电荷残差（若声明总氩密度仍两模式校验）；"
                 "require_quasineutral_argon_only 要求显式电子密度等于 Ar+ 密度，"
                 "不一致时在预检与执行明确拒绝。",
             ),
             _entry(
                 "population_model.total_argon_density_m3",
                 "physics_consumed",
-                "可选声明的总氩密度；提供时校验 n_Ar + n_Ar+ 与之相符，"
+                "可选声明的总氩密度；提供时在两种模式下均校验 n_Ar + n_Ar+ 与之相符，"
                 "不一致时在预检与执行明确拒绝。",
             ),
             _entry(

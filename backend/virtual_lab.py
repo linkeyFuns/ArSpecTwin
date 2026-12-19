@@ -2297,6 +2297,11 @@ class VirtualLabService:
                         if entry.broadband_summary is None
                         else entry.broadband_summary.model_dump(mode="json")
                     ),
+                    "composition_inventory": (
+                        None
+                        if entry.composition_inventory is None
+                        else entry.composition_inventory.model_dump(mode="json")
+                    ),
                     "kinetics_diagnostics": (
                         None
                         if entry.kinetics_diagnostics is None
@@ -2878,6 +2883,11 @@ class VirtualLabService:
                     None
                     if entry.broadband_summary is None
                     else entry.broadband_summary.model_dump(mode="json")
+                ),
+                "composition_inventory": (
+                    None
+                    if entry.composition_inventory is None
+                    else entry.composition_inventory.model_dump(mode="json")
                 ),
                 "kinetics_diagnostics": (
                     None

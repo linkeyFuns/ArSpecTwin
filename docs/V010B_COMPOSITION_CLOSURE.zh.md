@@ -32,7 +32,7 @@
 
 两种模式（`charge_balance_mode`）：
 
-1. `independent`（默认）：保持 V0.10-A 及更早的独立输入行为与校验规则；若提供电子密度/总氩密度，仅如实报告残差与 `consistent`（仅表示已声明约束满足），不强制准中性。
+1. `independent`（默认）：保持 V0.10-A 及更早的独立输入行为与校验规则（不强制准中性）；若输入电子密度（且被连续谱/Stark 消费），仅如实报告电荷残差；若声明 `total_argon_density_m3`，仍在两种模式下校验并在不一致时拒绝。
 2. `require_quasineutral_argon_only`：受控强制约束，要求：
    - 物种组成严格为 Ar I + Ar II（`species=('Ar I','Ar II')`）；
    - 显式提供 `radiation_structure.electron_density_m3`；
@@ -53,16 +53,16 @@
 | 字段（`BoltzmannNeutralGasPopulationSpec`） | 类型/默认 | 语义 |
 |---|---|---|
 | `charge_balance_mode` | `Literal["independent", "require_quasineutral_argon_only"] = "independent"`，缺省不序列化 | 选择独立模式或准中性账本强制模式 |
-| `total_argon_density_m3` | `float > 0, ≤ 1e26`，可选，缺省不序列化 | 声明的总氩密度；提供时校验 `n_Ar + n_Ar+` |
+| `total_argon_density_m3` | `float > 0, ≤ 1e28`，可选，缺省不序列化 | 声明的总氩密度；提供时两种模式均校验 `n_Ar + n_Ar+`，不一致即拒绝 |
 
 - **结构校验（422）**：`require_quasineutral_argon_only` 且组成非 Ar I+Ar II → `charge_balance_mode='require_quasineutral_argon_only' requires species=('Ar I', 'Ar II')`；缺显式 `electron_density_m3` → `... requires explicit radiation_structure.electron_density_m3`；`total_argon_density_m3 ≤ 0` 拒绝。
 - **预检/执行残差拒绝**：
-  - 总氩不符：`总氩账本不一致：n_Ar + n_Ar+ = <total> m^-3 与声明 total_argon_density_m3 = <declared> m^-3 残差 <residual> m^-3`；
+  - 总氩不符（两种模式均拒绝）：`总氩账本不一致：n_Ar + n_Ar+ = <total> m^-3 与声明 total_argon_density_m3 = <declared> m^-3 残差 <residual> m^-3`；
   - 准中性不符：`准中性账本不一致：Ar+ 密度 n_Ar+ = <n_ion> m^-3 与输入 n_e = <input> m^-3 残差 <residual> m^-3`；
   - 强制模式缺 Ar II 组成/电子密度：明确原因。
 - **参数消费**：`ar_boltzmann_broadband` 消费矩阵新增 `population_model.charge_balance_mode`、`population_model.total_argon_density_m3` 两项；`charge_balance_mode` 强制模式未启用连续谱/斯塔克展宽时允许显式 `electron_density_m3`（用于账本），但仍拒绝未消费的 `electron_temperature_eV`。
 - **响应**：`VirtualSynthesizeResponse` 与 `VirtualObserveResponse` 新增可选 `composition_inventory`（`ArgonChargeInventorySummary`），字段包括：
-  `population_model`（固定 `independent_species_boltzmann`）、`ar_ii_abundance_parameterization`、`ar_ii_excitation_temperature_eV`、`charge_balance_mode`、`quasineutral_enforced`、`argon_density_m3`、`ion_density_m3`、`total_argon_density_m3`、`declared_total_argon_density_m3`、`required_electron_density_m3`、`input_electron_density_m3`、`argon_nuclei_residual_m3`、`charge_number_residual_m3`、`nuclei_consistent`、`quasineutral_consistent`、`consistent`、`assumption_note`（明确不是电离动力学、不是 LT​E/Saha、不闭合能量）。
+  `population_model`（固定 `independent_species_boltzmann`）、`ar_ii_abundance_parameterization`、`ar_ii_excitation_temperature_eV`、`charge_balance_mode`、`quasineutral_enforced`、`argon_density_m3`、`ion_density_m3`、`total_argon_density_m3`、`declared_total_argon_density_m3`、`required_electron_density_m3`、`input_electron_density_m3`、`argon_nuclei_residual_m3`、`charge_number_residual_m3`、`nuclei_consistent`、`quasineutral_consistent`、`consistent`、`assumption_note`（明确不是电离动力学、不是 LTE/Saha、不闭合能量）。
   `boltzmann_upper_column` 与其它算子的 `composition_inventory` 为 `null`（上态柱密度无法定义总氩/电荷账本）。
 
 ## 4. 架构登记与复用
@@ -88,9 +88,12 @@
 | 一致闭包（密度比 / 单电离分数） | 残差为 0、`required_electron_density_m3` 正确、`population_model` 标签 |
 | 电子密度不一致 | 残差数值、`准中性账本不一致` 理由、`consistent=false` |
 | 声明总氩不一致 | `argon_nuclei_residual_m3`、`总氩账本不一致` 理由 |
-| `independent` 模式 | 允许不一致但如实报告残差；未给电子时残差为 `None` |
+| `independent` 模式 | 电子密度不一致允许并如实报告残差；未给电子时残差为 `None`；声明总氩不一致在两种模式均拒绝 |
 | 强制模式缺电子/缺 Ar II | 明确拒绝理由 |
+| 单电离分数 spec 路径 | `single_ionization_fraction` 构造 spec → 预检与 `inventory_for_population`（参数化标签与 required_e） |
 | 零电离边界 | `r=0, n_e=0` 通过；`r=0, n_e>0` 拒绝 |
+| 无效输入 | 非预期 `charge_balance_mode`、NaN/Inf 密度显式 `ValueError` |
+| 归档 | 合成 `result.json` 与响应均含 `composition_inventory`（`local_raw_data`） |
 | 容差边界 | 相对 1e-10 通过、1e-6 拒绝 |
 | 缺省序列化兼容 | 默认字段不落盘；旧 `ScientificModelSpec` 预检仍通过 |
 | Schema 校验 | 缺电子密度/纯 Ar I 强制模式/非正总氩被 `ValidationError` 拒绝 |
@@ -98,7 +101,7 @@
 | 响应与 OpenAPI | `ArgonChargeInventorySummary`/`composition_inventory` 进入 schema；summary helper 正常与异常 |
 | API | `/spec/check-compatibility`（200/422）、`/spec/synthesize`（不一致 422）；`local_raw_data` 标记的合成/观测透出 `composition_inventory`（本机无 `data/raw/` 时按 marker 跳过） |
 
-本轮实测：`tests/test_v010b_composition_closure.py` 12 passed / 1 skipped（local raw data）；相关回归 11 文件 91 passed / 16 skipped；带覆盖率回归 214 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；Ruff、mypy（485 文件）、依赖边界、OpenAPI 一致性、前端 lint 0/0、build、test 18、Chromium E2E 5、`verify_textbook.py` 与改动/新增 Markdown 校验均通过。**未运行**：五组历史正演回放及依赖 `data/raw/`、`reports/` 的 marker 用例（本机目录为空）。
+本轮实测：`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped（local raw data）；相关回归 11 文件 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped / 1 warning；19 项架构守卫 `failed: 0`；Ruff、mypy（485 文件）、依赖边界、OpenAPI 一致性、前端 lint 0/0、build、test 18、Chromium E2E 5、`verify_textbook.py` 与改动/新增 Markdown 校验均通过。**未运行**：五组历史正演回放及依赖 `data/raw/`、`reports/` 的 marker 用例（本机目录为空）。
 
 ## 6. 不包含与限制
 
@@ -113,4 +116,6 @@
 
 ## 8. 独立复审记录
 
-待本轮固定提交独立只读复审完成后补记（见 PR 评论与验收记录）。
+1. **第 1 轮（固定提交 `d5532ea`，全新只读会话，QoderCN Desktop、宿主未暴露模型 ID）**：结论 **Critical 0 / Required 4 / Suggestion 5**。Required：R1 强制模式缺 Ar II 组成时 `consistent` 与违规列表矛盾；R2 `independent` 下声明总氩密度的语义在文档/消费说明/测试间不一致；R3 归档 `result.json` 遗漏 `composition_inventory`；R4 新测试文件整体 CRLF。Suggestion：文档零宽字符（LTE 笔误）、总氩上界小于可达合计、边界测试偏薄（单电离分数 spec 路径、independent 总氩、一致性断言、归档断言）、物理量字典未登记 `total_argon_density_m3`、助手函数缺运行时枚举/有限性校验。
+   处置：补修提交（代码/测试）：`consistent = not violations`；明确“声明总氩密度在两种模式均校验并拒绝，电荷账本仅在强制模式执行”并在实现、消费矩阵、文档与测试统一；synthesize/observe 归档 result 两处补 `composition_inventory`；新测试转 LF 并新增 2 项测试（单电离分数 spec 路径预检/清单、无效模式与非有限输入拒绝），补充 `consistent is False` 与 independent+总氩断言、归档 `result.json` 断言；`total_argon_density_m3` 上界提至 `1e28` 并登记 `PHYSICAL_QUANTITY_DICTIONARY`；清除零宽字符。
+2. **第 2 轮（固定提交见下与 PR #34 评论）**：待全新只读会话确认后补记。
