@@ -327,3 +327,79 @@ test('keeps abundance conversion and diagnostic results paired with the active d
   await timing.press('Tab')
   await expect(synth).toBeEnabled()
 })
+
+// Synthetic UI fixture: values are injected into intercepted responses only to verify
+// read-only rendering of the backend composition_inventory contract. No physics is computed here.
+const SYNTHETIC_COMPOSITION_INVENTORY = {
+  population_model: 'independent_species_boltzmann',
+  ar_ii_abundance_parameterization: 'density_ratio',
+  ar_ii_excitation_temperature_eV: 1.8,
+  charge_balance_mode: 'require_quasineutral_argon_only',
+  quasineutral_enforced: true,
+  argon_density_m3: 1e20,
+  ion_density_m3: 1e18,
+  total_argon_density_m3: 1.01e20,
+  declared_total_argon_density_m3: 1.01e20,
+  required_electron_density_m3: 1e18,
+  input_electron_density_m3: 1e18,
+  argon_nuclei_residual_m3: 0,
+  charge_number_residual_m3: 0,
+  nuclei_consistent: true,
+  quasineutral_consistent: true,
+  consistent: true,
+  assumption_note: '合成 UI 夹具：独立布居假设下的代数总氩/电荷账本；不是电离动力学，不闭合能量收支。',
+}
+
+test('renders injected synthetic composition inventory fixture read-only in source and observation panels', async ({ page }) => {
+  await openN2(page)
+  const synthesis = page.getByRole('button', { name: '合成物理源谱', exact: true })
+
+  const realResponse = responseFor(page, sourceEndpoint)
+  await synthesis.click()
+  const realPayload = await checkedJson(await realResponse)
+  expect(realPayload.composition_inventory ?? null).toBeNull()
+  await expect(page.getByRole('heading', { name: /物理源谱结果/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /组成与电荷账本摘要/ })).toHaveCount(0)
+
+  const sourcePattern = `**${sourceEndpoint}`
+  await page.route(sourcePattern, async (route) => {
+    const response = await route.fetch()
+    const payload = await response.json()
+    await route.fulfill({
+      status: response.status(),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...payload, composition_inventory: SYNTHETIC_COMPOSITION_INVENTORY }),
+    })
+  })
+  const injectedResponse = responseFor(page, sourceEndpoint)
+  await synthesis.click()
+  await checkedJson(await injectedResponse)
+  await page.unroute(sourcePattern)
+
+  await expect(page.getByRole('heading', { name: /组成与电荷账本摘要/ })).toBeVisible()
+  await expect(page.getByText('账本一致 (consistent)')).toBeVisible()
+  await expect(page.getByText('强制准中性账本').first()).toBeVisible()
+  await expect(page.getByText('1.010e+20 m⁻³').first()).toBeVisible()
+  await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
+
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  const observePattern = `**${observationEndpoint}`
+  await page.route(observePattern, async (route) => {
+    const response = await route.fetch()
+    const payload = await response.json()
+    await route.fulfill({
+      status: response.status(),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...payload, composition_inventory: SYNTHETIC_COMPOSITION_INVENTORY }),
+    })
+  })
+  const observedResponse = responseFor(page, observationEndpoint)
+  await page.getByRole('button', { name: '执行虚拟仪器观测' }).click()
+  const observed = await checkedJson(await observedResponse)
+  await page.unroute(observePattern)
+
+  expect(observed.composition_inventory?.consistent).toBe(true)
+  await expect(page.getByRole('heading', { name: '虚拟观测结果' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /组成与电荷账本摘要/ })).toHaveCount(1)
+  await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
+})

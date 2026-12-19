@@ -4,6 +4,7 @@ import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { ScanHeatmap } from '../../components/charts/ScanHeatmap.tsx'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
+import { CompositionInventorySummary } from '../../components/shared/CompositionInventorySummary.tsx'
 import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import type { VirtualInstrumentConfig } from '../../types/instrument.ts'
 import { parseNumberSeries, shortDigest } from '../../utils/format.ts'
@@ -647,6 +648,8 @@ export function VirtualExperimentsWorkspace({
                   xLabel="nm"
                 />
               )}
+
+              <CompositionInventorySummary inventory={observation.result.composition_inventory} />
 
               {(observation.result.degradation_reasons.length > 0 || (observation.result.applicability_notes ?? []).length > 0) && (
                 <ul className="list-disc space-y-1 pl-5 text-xs text-amber-900">

@@ -859,3 +859,21 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 回滚方式：按本分支提交独立回滚；新字段缺省不落盘，回滚后不影响旧配置与归档摘要；不触碰 `reports/`、`data/` 与冻结产物。
 
 接手建议：任务与起始提交｜V0.10-C 或 V0.10-B 收口后续，起点本分支固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划 + 文档或可写实施、`high`；选择理由｜需对照层次 C 实现与数据审查证据界定下一阶段，且与审查会话分离；交付与验收｜负责人决定下一步范围后实现并通过定向/全量回归与独立复审。
+
+## V0.10-C 层次 C 收尾与补强（2026-12-19）
+
+基线 `feat/v010b-composition-closure @ 5280427`（PR #34 未合并，叠放在 `feat/v010a-science-boundary @ a1e8332` 之上），任务分支 `feat/v010c-layer-c-closure`。负责人确认范围 A（层次 C 收尾与补强）：S6 维持仅记录适用域限制、不改字段定义域；本机无 `data/raw/`、`reports/`，S7 以可复现复核清单交付；前端结果面板只读展示 `composition_inventory`（零科学计算）；归档层次 C 正式定义与证据等级确认。不重启架构重构、不新增物理公式/速率、不实现层 D（保持 `BLOCKED`），不合并 PR、不打标签。
+
+| 阶段 | 规范、实现与验收 |
+|---|---|
+| A 基线审计与范围确认 | 核对分支/HEAD/PR #33/#34/CI、`contract_v2.py` blob `7a450905…`、本机数据目录为空；负责人确认 V0.10-C 仅范围 A、S6 仅记录限制、堆叠分支、暂不合并。 |
+| B 正式定义与证据等级归档 | 新增 [V0.10-C 层次 C 收尾说明](../docs/V010C_LAYER_C_CLOSURE.zh.md)：记录负责人对层次 C 定义（代数账本、两种模式、总氩声明双模式校验、残差拒绝、容差 `1e-9`）与证据身份（`simulation_assumption_only=True`、`experimental_validation=False`；仅 E0 设计/E1 实现/E3 合成闭环，无 E4–E6 实验证据）的确认；S6 限制；S7 有数据环境复核清单。 |
+| C 前端只读展示 | `frontend/src/utils/compositionInventory.ts` 纯标签/格式化助手；`frontend/src/components/shared/CompositionInventorySummary.tsx` 只读面板；接入 `SourceResultView.tsx`（源谱结果）与 `VirtualExperimentsWorkspace.tsx`（虚拟观测结果）；`composition_inventory` 为 `null`/缺省时不显示。前端不重算任何物理量，仅展示后端返回字段与 `assumption_note`。 |
+| D 测试与验收 | 新增 `frontend/tests/compositionInventory.test.ts`（node:test 纯格式化/标签/一致性徽标/缺省处理）；E2E 增补合成夹具用例（拦截并注入带 `composition_inventory` 的响应，标注合成 UI 夹具）验证源谱与观测面板展示；Python 无源码变化，执行相关定向/带覆盖率回归、架构守卫、Ruff、mypy、OpenAPI 一致性、前端 lint/build/test/E2E、教材与 Markdown 校验、`contract_v2.py` 指纹核对。 |
+| E 复审与交付 | 同步 `TASKS.md`、`tasks/todo.md`、`CHANGELOG.md`、`docs/project_status.{zh,en}.md`、`docs/README.md`；固定提交后全新只读会话独立复审；按授权准备 PR（base 暂 `feat/v010b-composition-closure`），不合并、不打标签。 |
+
+验收标准：范围 A 各项完成且不改变层次 C 既有定义、字段域与默认值（S6 仅记录）；前端展示严格只读、无计算；旧配置/归档与 `contract_v2.py` 不变；层 D 仍 `BLOCKED`、`EXP-AR-v1.0.0` 与 `m2_eedf` 状态不变；记录全部实际命令与结果（raw/report marker 跳过需写明）；独立只读复审无未闭环 Critical/Required。
+
+回滚方式：按本分支提交独立回滚；仅新增文档、前端只读展示组件/助手与测试，不影响后端响应、旧归档与冻结产物。
+
+接手建议：任务与起始提交｜V0.10-C 独立复审后的收口或下一阶段（范围待负责人决定），起点本分支固定提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或可写实施、`high`；选择理由｜后续涉及层次 D 前置数据许可与 Ar I 速率审查，需与实现/审查会话分离；交付与验收｜负责人确认下一范围后实施并通过定向/全量回归与固定提交独立复审。

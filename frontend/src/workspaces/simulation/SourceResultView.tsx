@@ -1,4 +1,5 @@
 import { SpectrumChart, type SpectrumSeries } from '../../components/spectrum/SpectrumChart.tsx'
+import { CompositionInventorySummary } from '../../components/shared/CompositionInventorySummary.tsx'
 import { InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import type { SourceSynthesisResult } from '../../types/scientific-model.ts'
 import { formatFixed, formatSci, shortDigest } from '../../utils/format.ts'
@@ -105,6 +106,8 @@ export function SourceResultView({
           </div>
         </div>
       )}
+
+      <CompositionInventorySummary inventory={result.composition_inventory} />
 
       {result.kinetics_diagnostics && (
         <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
