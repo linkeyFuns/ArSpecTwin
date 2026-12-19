@@ -471,7 +471,7 @@ class RadiationStructureSpec(StrictModel):
     @property
     def uses_electron_inputs(self) -> bool:
         """Whether continuum or active Stark broadening consumes explicit electron inputs."""
-        return self.include_continuum or (
+        return (self.include_continuum and (self.include_free_free or self.include_free_bound)) or (
             self.broadening_mode == "physical_plasma" and self.include_stark_broadening
         )
 

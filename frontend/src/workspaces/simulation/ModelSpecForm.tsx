@@ -1,13 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
+  BoltzmannNeutralGasPopulationSpecBounds,
+  BoltzmannUpperColumnPopulationSpecBounds,
+  MolecularRotationalBoltzmannSpecBounds,
   NumericalSynthesisOptionsBounds,
   NumericalSynthesisOptionsDefaults,
+  PrescribedArN2SuperpositionSpecBounds,
   RadiationStructureSpecBounds,
   RadiationStructureSpecDefaults,
+  ReducedCRSteadyPopulationSpecBounds,
+  ReducedCRSteadyPopulationSpecDefaults,
+  ReducedCRTransientPopulationSpecBounds,
   SpectralRepresentationSpecBounds,
   SpectralRepresentationSpecDefaults,
   TransferModelSpecBounds,
 } from '../../api/generated/api.generated.ts'
+import type { ApiSchemas } from '../../api/generated/api.generated.ts'
 import { simulationApi } from '../../api/services/simulation.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { InfoBadge } from '../../components/shared/StatusBanner.tsx'
@@ -57,6 +65,12 @@ function formatRange(range: [number, number] | null | undefined): string {
   return `${range[0]} – ${range[1]} nm`
 }
 
+function inputBounds(bounds: {
+  minimum?: number; maximum?: number; exclusiveMinimum?: number; exclusiveMaximum?: number;
+}) {
+  return { min: bounds.minimum ?? bounds.exclusiveMinimum, max: bounds.maximum ?? bounds.exclusiveMaximum }
+}
+
 export function ModelSpecForm({
   templateId,
   templates,
@@ -73,7 +87,13 @@ export function ModelSpecForm({
   onSynthesize,
 }: ModelSpecFormProps) {
   const [eedfJsonError, setEedfJsonError] = useState<string | null>(null)
-  const [abundanceNote, setAbundanceNote] = useState<string | null>(null)
+  const [waveformErrors, setWaveformErrors] = useState<Partial<Record<
+    'time_s' | 'electron_temperature_eV' | 'electron_density_m3', string
+  >>>({})
+  const [abundance, setAbundance] = useState<{
+    template: PresetTemplateId; input: ApiSchemas['ArIIAbundance'];
+    output: ApiSchemas['ArIIAbundance'] | null; error?: string;
+  } | null>(null)
   const pop = spec.population_model
   const rad = spec.radiation_structure
   const trans: NonNullable<ScientificModelSpec['transfer_model']> = spec.transfer_model ?? {
@@ -84,6 +104,9 @@ export function ModelSpecForm({
   }
   const rep = spec.spectral_representation
   const hasArII = spec.species_composition.species.includes('Ar II')
+  const freeFree = rad.include_free_free ?? RadiationStructureSpecDefaults.include_free_free
+  const freeBound = rad.include_free_bound ?? RadiationStructureSpecDefaults.include_free_bound
+  const continuumActive = rad.include_continuum && (freeFree || freeBound)
 
   const execRange = capability?.executable_coverage_nm
   const validRange: [number, number] | null = capability?.validated_coverage_nm ?? null
@@ -111,6 +134,16 @@ export function ModelSpecForm({
     })
   }
 
+  const updateWaveform = (field: keyof typeof waveformErrors, value: string) => {
+    const samples = parseNumberSeries(value, { strict: true })
+    const valid = samples.length >= 2 && samples.every(Number.isFinite)
+    setWaveformErrors((errors) => ({
+      ...errors, [field]: valid ? undefined : '请至少输入两个有效数值。',
+    }))
+    if (valid) updatePop({ [field]: samples })
+    else onChangeSpec(spec)
+  }
+
   const updateRad = (patch: Partial<ScientificModelSpec['radiation_structure']>) => {
     onChangeSpec({ ...spec, radiation_structure: { ...rad, ...patch } })
   }
@@ -134,7 +167,7 @@ export function ModelSpecForm({
     broadening_mode: 'doppler_gas_temperature' | 'physical_plasma' | 'manual',
   ) => {
     const physical = broadening_mode === 'physical_plasma'
-    const keepElectron = Boolean(rad.include_continuum) || (physical && rad.include_stark_broadening !== false)
+    const keepElectron = continuumActive || (physical && rad.include_stark_broadening !== false)
     updateRad({
       broadening_mode,
       gas_temperature_K: broadening_mode === 'manual' ? null : rad.gas_temperature_K ?? null,
@@ -186,7 +219,7 @@ export function ModelSpecForm({
   ) => {
     const needsTransferLos =
       pop.kind === 'boltzmann_upper_column' &&
-      (self_absorption_mode !== 'none' || Boolean(rad.include_continuum))
+      (self_absorption_mode !== 'none' || continuumActive)
     updateTransfer({
       mode: self_absorption_mode === 'none' ? 'optically_thin' : 'uniform_slab',
       self_absorption_mode,
@@ -198,29 +231,40 @@ export function ModelSpecForm({
     })
   }
 
-  const convertAbundanceViaBackend = async (
-    kind: 'density_ratio' | 'ionization_fraction',
-    value: number,
-  ) => {
-    try {
-      const converted = await simulationApi.convertArIIAbundance({ kind, value })
-      setAbundanceNote(
-        converted.kind === 'ionization_fraction'
-          ? `后端换算单电离分数 f_ion = ${converted.value.toPrecision(4)}`
-          : `后端换算离子密度比 n(Ar II)/n(Ar I) = ${converted.value.toPrecision(4)}`,
-      )
-    } catch (err) {
-      setAbundanceNote(err instanceof Error ? err.message : String(err))
-    }
-  }
-
   const activeDesc = templates.find((t) => t.template_id === templateId)
-  const abundanceInputMode: 'density_ratio' | 'ionization_fraction' =
-    pop.kind === 'boltzmann_neutral_gas' &&
-    pop.single_ionization_fraction !== null &&
-    pop.single_ionization_fraction !== undefined
-      ? 'ionization_fraction'
-      : 'density_ratio'
+  const neutralGas = pop.kind === 'boltzmann_neutral_gas' && hasArII ? pop : null
+  const abundanceInputMode = neutralGas?.single_ionization_fraction != null
+    ? 'ionization_fraction' : 'density_ratio'
+  const abundanceValue = neutralGas?.single_ionization_fraction ?? neutralGas?.ar_ii_to_ar_i_density_ratio
+  useEffect(() => {
+    if (abundanceValue == null) return
+    const input = { kind: abundanceInputMode, value: abundanceValue } as const
+    let active = true
+    void simulationApi.convertArIIAbundance(input).then(
+      (output) => { if (active) setAbundance({ template: templateId, input, output }) },
+      (err: unknown) => {
+        if (active) setAbundance({
+          template: templateId, input, output: null,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      },
+    )
+    return () => { active = false }
+  }, [abundanceInputMode, abundanceValue, templateId])
+
+  const currentAbundance = abundance?.template === templateId &&
+    abundance.input.kind === abundanceInputMode && abundance.input.value === abundanceValue
+    ? abundance : null
+  const convertedAbundance = currentAbundance?.output
+  const densityRatioMax = BoltzmannNeutralGasPopulationSpecBounds.ar_ii_to_ar_i_density_ratio.maximum
+  const conversionFitsSpec = convertedAbundance && (
+    convertedAbundance.kind !== 'density_ratio' || convertedAbundance.value <= densityRatioMax
+  )
+  const abundanceNote = currentAbundance?.error ?? (convertedAbundance && (
+    convertedAbundance.kind === 'ionization_fraction'
+      ? `后端换算单电离分数 f_ion = ${convertedAbundance.value.toPrecision(4)}`
+      : `后端换算离子密度比 n(Ar II)/n(Ar I) = ${convertedAbundance.value.toPrecision(4)}${conversionFitsSpec ? '' : '，超出直接密度比输入范围'}`
+  ))
 
   return (
     <div className="workbench-card space-y-5">
@@ -236,7 +280,11 @@ export function ModelSpecForm({
             <select
               value={templateId}
               disabled={pending}
-              onChange={(e) => onSelectTemplate(e.target.value as PresetTemplateId)}
+              onChange={(e) => {
+                setEedfJsonError(null)
+                setWaveformErrors({})
+                onSelectTemplate(e.target.value as PresetTemplateId)
+              }}
               className="workbench-input w-full"
             >
               {templates.map((t) => (
@@ -356,8 +404,7 @@ export function ModelSpecForm({
             <Field label="激发温度 T_exc (eV)">
               <NumberInput
                 value={pop.excitation_temperature_eV}
-                min={0.15}
-                max={10}
+                {...inputBounds(BoltzmannUpperColumnPopulationSpecBounds.excitation_temperature_eV)}
                 step={0.05}
                 onChange={(excitation_temperature_eV) => updatePop({ excitation_temperature_eV })}
               />
@@ -365,6 +412,7 @@ export function ModelSpecForm({
             <Field label="上态总柱密度 N_upper (m⁻²)">
               <NumberInput
                 value={pop.total_upper_column_density_m2}
+                {...inputBounds(BoltzmannUpperColumnPopulationSpecBounds.total_upper_column_density_m2)}
                 onChange={(total_upper_column_density_m2) => updatePop({ total_upper_column_density_m2 })}
               />
             </Field>
@@ -372,9 +420,8 @@ export function ModelSpecForm({
               <>
                 <Field label="Ar II / Ar I 上态柱密度比">
                   <NumberInput
-                    value={pop.ar_ii_to_ar_i_upper_column_ratio ?? 0.05}
-                    min={0}
-                    max={10}
+                    value={pop.ar_ii_to_ar_i_upper_column_ratio ?? null}
+                    {...inputBounds(BoltzmannUpperColumnPopulationSpecBounds.ar_ii_to_ar_i_upper_column_ratio)}
                     step={0.01}
                     onChange={(ar_ii_to_ar_i_upper_column_ratio) =>
                       updatePop({ ar_ii_to_ar_i_upper_column_ratio })
@@ -383,9 +430,8 @@ export function ModelSpecForm({
                 </Field>
                 <Field label="Ar II 激发温度 (eV)">
                   <NumberInput
-                    value={pop.ar_ii_excitation_temperature_eV ?? 1.8}
-                    min={0.2}
-                    max={15}
+                    value={pop.ar_ii_excitation_temperature_eV ?? null}
+                    {...inputBounds(BoltzmannUpperColumnPopulationSpecBounds.ar_ii_excitation_temperature_eV)}
                     step={0.1}
                     onChange={(ar_ii_excitation_temperature_eV) =>
                       updatePop({ ar_ii_excitation_temperature_eV })
@@ -403,8 +449,7 @@ export function ModelSpecForm({
               <Field label="激发温度 T_exc (eV)">
                 <NumberInput
                   value={pop.excitation_temperature_eV}
-                  min={0.15}
-                  max={10}
+                  {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.excitation_temperature_eV)}
                   step={0.05}
                   onChange={(excitation_temperature_eV) => updatePop({ excitation_temperature_eV })}
                 />
@@ -412,14 +457,14 @@ export function ModelSpecForm({
               <Field label="中性氩密度 n_Ar (m⁻³)">
                 <NumberInput
                   value={pop.neutral_argon_density_m3}
+                  {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.neutral_argon_density_m3)}
                   onChange={(neutral_argon_density_m3) => updatePop({ neutral_argon_density_m3 })}
                 />
               </Field>
               <Field label="视线光程 L (m)">
                 <NumberInput
                   value={pop.line_of_sight_m}
-                  min={0.001}
-                  max={5}
+                  {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.line_of_sight_m)}
                   step={0.01}
                   onChange={(line_of_sight_m) => updatePop({ line_of_sight_m })}
                 />
@@ -429,55 +474,43 @@ export function ModelSpecForm({
                   <Field label="Ar II 丰度输入口径">
                     <SelectInput<'density_ratio' | 'ionization_fraction'>
                       value={abundanceInputMode}
+                      disabled={!conversionFitsSpec}
                       options={[
                         { value: 'density_ratio', label: '离子密度比 n(Ar II)/n(Ar I)' },
                         { value: 'ionization_fraction', label: '单电离分数 f_ion' },
                       ]}
                       onChange={(mode) => {
-                        if (mode === 'ionization_fraction') {
-                          const fVal = pop.single_ionization_fraction ?? 0.05
-                          updatePop({ ar_ii_to_ar_i_density_ratio: null, single_ionization_fraction: fVal })
-                          void convertAbundanceViaBackend('ionization_fraction', fVal)
-                        } else {
-                          const rVal = pop.ar_ii_to_ar_i_density_ratio ?? 0.05
-                          updatePop({ ar_ii_to_ar_i_density_ratio: rVal, single_ionization_fraction: null })
-                          void convertAbundanceViaBackend('density_ratio', rVal)
-                        }
+                        if (!conversionFitsSpec || convertedAbundance.kind !== mode) return
+                        updatePop({
+                          ar_ii_to_ar_i_density_ratio: mode === 'density_ratio' ? convertedAbundance.value : null,
+                          single_ionization_fraction: mode === 'ionization_fraction' ? convertedAbundance.value : null,
+                        })
                       }}
                     />
                   </Field>
                   {abundanceInputMode === 'density_ratio' ? (
                     <Field label="Ar II / Ar I 密度比">
                       <NumberInput
-                        value={pop.ar_ii_to_ar_i_density_ratio ?? 0.05}
-                        min={0}
-                        max={10}
+                        value={pop.ar_ii_to_ar_i_density_ratio ?? null}
+                        {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.ar_ii_to_ar_i_density_ratio)}
                         step={0.005}
-                        onChange={(val) => {
-                          updatePop({ ar_ii_to_ar_i_density_ratio: val, single_ionization_fraction: null })
-                          void convertAbundanceViaBackend('density_ratio', val)
-                        }}
+                        onChange={(val) => updatePop({ ar_ii_to_ar_i_density_ratio: val, single_ionization_fraction: null })}
                       />
                     </Field>
                   ) : (
                     <Field label="单电离分数 f_ion">
                       <NumberInput
-                        value={pop.single_ionization_fraction ?? 0.05}
-                        min={0}
-                        max={0.999}
+                        value={pop.single_ionization_fraction ?? null}
+                        {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.single_ionization_fraction)}
                         step={0.005}
-                        onChange={(val) => {
-                          updatePop({ ar_ii_to_ar_i_density_ratio: null, single_ionization_fraction: val })
-                          void convertAbundanceViaBackend('ionization_fraction', val)
-                        }}
+                        onChange={(val) => updatePop({ ar_ii_to_ar_i_density_ratio: null, single_ionization_fraction: val })}
                       />
                     </Field>
                   )}
                   <Field label="Ar II 激发温度 (eV)">
                     <NumberInput
-                      value={pop.ar_ii_excitation_temperature_eV ?? 1.8}
-                      min={0.2}
-                      max={15}
+                      value={pop.ar_ii_excitation_temperature_eV ?? null}
+                      {...inputBounds(BoltzmannNeutralGasPopulationSpecBounds.ar_ii_excitation_temperature_eV)}
                       step={0.1}
                       onChange={(ar_ii_excitation_temperature_eV) =>
                         updatePop({ ar_ii_excitation_temperature_eV })
@@ -498,9 +531,8 @@ export function ModelSpecForm({
                 <>
                   <Field label="电子温度 T_e (eV)" hint="核验区间 1–5 eV">
                     <NumberInput
-                      value={pop.electron_temperature_eV ?? 2.5}
-                      min={0.3}
-                      max={15}
+                      value={pop.electron_temperature_eV ?? null}
+                      {...inputBounds(ReducedCRSteadyPopulationSpecBounds.electron_temperature_eV)}
                       step={0.1}
                       onChange={(electron_temperature_eV) => updatePop({ electron_temperature_eV })}
                     />
@@ -520,36 +552,37 @@ export function ModelSpecForm({
               <Field label="电子密度 n_e (m⁻³)">
                 <NumberInput
                   value={pop.electron_density_m3}
+                  {...inputBounds(ReducedCRSteadyPopulationSpecBounds.electron_density_m3)}
                   onChange={(electron_density_m3) => updatePop({ electron_density_m3 })}
                 />
               </Field>
               <Field label="中性氩密度 n_Ar (m⁻³)">
                 <NumberInput
                   value={pop.neutral_argon_density_m3}
+                  {...inputBounds(ReducedCRSteadyPopulationSpecBounds.neutral_argon_density_m3)}
                   onChange={(neutral_argon_density_m3) => updatePop({ neutral_argon_density_m3 })}
                 />
               </Field>
               <Field label="光程 L (m)">
                 <NumberInput
                   value={pop.line_of_sight_m}
+                  {...inputBounds(ReducedCRSteadyPopulationSpecBounds.line_of_sight_m)}
                   step={0.01}
                   onChange={(line_of_sight_m) => updatePop({ line_of_sight_m })}
                 />
               </Field>
               <Field label="逃逸因子 β(1s4)">
                 <NumberInput
-                  value={pop.beta_1s4 ?? 0.01}
-                  min={0}
-                  max={1}
+                  value={pop.beta_1s4 ?? ReducedCRSteadyPopulationSpecDefaults.beta_1s4}
+                  {...inputBounds(ReducedCRSteadyPopulationSpecBounds.beta_1s4)}
                   step={0.01}
                   onChange={(beta_1s4) => updatePop({ beta_1s4 })}
                 />
               </Field>
               <Field label="逃逸因子 β(1s2)">
                 <NumberInput
-                  value={pop.beta_1s2 ?? 0.1}
-                  min={0}
-                  max={1}
+                  value={pop.beta_1s2 ?? ReducedCRSteadyPopulationSpecDefaults.beta_1s2}
+                  {...inputBounds(ReducedCRSteadyPopulationSpecBounds.beta_1s2)}
                   step={0.01}
                   onChange={(beta_1s2) => updatePop({ beta_1s2 })}
                 />
@@ -582,6 +615,7 @@ export function ModelSpecForm({
                         updatePop({ eedf_distribution: parsed })
                       } catch (err) {
                         setEedfJsonError(err instanceof Error ? err.message : 'JSON 解析失败')
+                        onChangeSpec(spec)
                       }
                     }}
                     className="workbench-input w-full font-mono text-[11px]"
@@ -598,8 +632,7 @@ export function ModelSpecForm({
             <Field label="转动温度 T_rot (K)">
               <NumberInput
                 value={pop.rotational_temperature_K}
-                min={150}
-                max={3000}
+                {...inputBounds(MolecularRotationalBoltzmannSpecBounds.rotational_temperature_K)}
                 step={10}
                 onChange={(rotational_temperature_K) => updatePop({ rotational_temperature_K })}
               />
@@ -607,6 +640,7 @@ export function ModelSpecForm({
             <Field label="上态 v'=0 柱密度 (m⁻²)">
               <NumberInput
                 value={pop.upper_v0_column_density_m2}
+                {...inputBounds(MolecularRotationalBoltzmannSpecBounds.upper_v0_column_density_m2)}
                 onChange={(upper_v0_column_density_m2) => updatePop({ upper_v0_column_density_m2 })}
               />
             </Field>
@@ -628,34 +662,35 @@ export function ModelSpecForm({
             <Field label="N₂ 转动温度 T_rot (K)">
               <NumberInput
                 value={pop.n2_rotational_temperature_K}
-                min={150}
-                max={3000}
+                {...inputBounds(PrescribedArN2SuperpositionSpecBounds.n2_rotational_temperature_K)}
                 onChange={(n2_rotational_temperature_K) => updatePop({ n2_rotational_temperature_K })}
               />
             </Field>
             <Field label="N₂ v'=0 柱密度 (m⁻²)">
               <NumberInput
                 value={pop.n2_upper_v0_column_density_m2}
+                {...inputBounds(PrescribedArN2SuperpositionSpecBounds.n2_upper_v0_column_density_m2)}
                 onChange={(n2_upper_v0_column_density_m2) => updatePop({ n2_upper_v0_column_density_m2 })}
               />
             </Field>
             <Field label="Ar 混线态密度 (m⁻³)">
               <NumberInput
                 value={pop.ar_blend_upper_density_m3}
+                {...inputBounds(PrescribedArN2SuperpositionSpecBounds.ar_blend_upper_density_m3)}
                 onChange={(ar_blend_upper_density_m3) => updatePop({ ar_blend_upper_density_m3 })}
               />
             </Field>
             <Field label="Ar 孤立线态密度 (m⁻³)">
               <NumberInput
                 value={pop.ar_isolated_upper_density_m3}
+                {...inputBounds(PrescribedArN2SuperpositionSpecBounds.ar_isolated_upper_density_m3)}
                 onChange={(ar_isolated_upper_density_m3) => updatePop({ ar_isolated_upper_density_m3 })}
               />
             </Field>
             <Field label="视线光程 L (m)">
               <NumberInput
                 value={pop.line_of_sight_m}
-                min={0.001}
-                max={5}
+                {...inputBounds(PrescribedArN2SuperpositionSpecBounds.line_of_sight_m)}
                 step={0.01}
                 onChange={(line_of_sight_m) => updatePop({ line_of_sight_m })}
               />
@@ -688,51 +723,47 @@ export function ModelSpecForm({
             <Field label="中性氩密度 (m⁻³)">
               <NumberInput
                 value={pop.neutral_argon_density_m3}
+                {...inputBounds(ReducedCRTransientPopulationSpecBounds.neutral_argon_density_m3)}
                 onChange={(neutral_argon_density_m3) => updatePop({ neutral_argon_density_m3 })}
               />
             </Field>
             <Field label="光程 L (m)">
               <NumberInput
                 value={pop.line_of_sight_m}
+                {...inputBounds(ReducedCRTransientPopulationSpecBounds.line_of_sight_m)}
                 step={0.01}
                 onChange={(line_of_sight_m) => updatePop({ line_of_sight_m })}
               />
             </Field>
             <Field label="时间轴节点 time_s (逗号分隔, s)">
               <input
-                key={`tr-t-${templateId}-${pop.time_s.length}`}
+                key={`tr-t-${templateId}-${pop.time_s.join(',')}`}
                 type="text"
                 defaultValue={pop.time_s.join(', ')}
-                onBlur={(e) => {
-                  const vals = parseNumberSeries(e.target.value)
-                  if (vals.length >= 2) updatePop({ time_s: vals })
-                }}
+                onBlur={(e) => updateWaveform('time_s', e.target.value)}
                 className="workbench-input w-full font-mono text-xs"
               />
+              {waveformErrors.time_s && <span role="alert">{waveformErrors.time_s}</span>}
             </Field>
             <Field label="电子温度波形 T_e(t) (eV)">
               <input
-                key={`tr-te-${templateId}-${pop.electron_temperature_eV.length}`}
+                key={`tr-te-${templateId}-${pop.electron_temperature_eV.join(',')}`}
                 type="text"
                 defaultValue={pop.electron_temperature_eV.join(', ')}
-                onBlur={(e) => {
-                  const vals = parseNumberSeries(e.target.value)
-                  if (vals.length >= 2) updatePop({ electron_temperature_eV: vals })
-                }}
+                onBlur={(e) => updateWaveform('electron_temperature_eV', e.target.value)}
                 className="workbench-input w-full font-mono text-xs"
               />
+              {waveformErrors.electron_temperature_eV && <span role="alert">{waveformErrors.electron_temperature_eV}</span>}
             </Field>
             <Field label="电子密度波形 n_e(t) (m⁻³)">
               <input
-                key={`tr-ne-${templateId}-${pop.electron_density_m3.length}`}
+                key={`tr-ne-${templateId}-${pop.electron_density_m3.join(',')}`}
                 type="text"
                 defaultValue={pop.electron_density_m3.join(', ')}
-                onBlur={(e) => {
-                  const vals = parseNumberSeries(e.target.value)
-                  if (vals.length >= 2) updatePop({ electron_density_m3: vals })
-                }}
+                onBlur={(e) => updateWaveform('electron_density_m3', e.target.value)}
                 className="workbench-input w-full font-mono text-xs"
               />
+              {waveformErrors.electron_density_m3 && <span role="alert">{waveformErrors.electron_density_m3}</span>}
             </Field>
           </div>
         )}
@@ -790,7 +821,7 @@ export function ModelSpecForm({
                   />
                 </Field>
               )}
-              {((rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false) || rad.include_continuum) && (
+              {((rad.broadening_mode === 'physical_plasma' && rad.include_stark_broadening !== false) || continuumActive) && (
                 <>
                   <Field label="电子密度 n_e (m⁻³)">
                     <NumberInput
@@ -877,7 +908,7 @@ export function ModelSpecForm({
                     checked={rad.include_stark_broadening ?? RadiationStructureSpecDefaults.include_stark_broadening}
                     onChange={(e) => {
                       const include_stark_broadening = e.target.checked
-                      const keepElectron = include_stark_broadening || rad.include_continuum
+                      const keepElectron = include_stark_broadening || continuumActive
                       updateRad({
                         include_stark_broadening,
                         electron_density_m3: keepElectron ? rad.electron_density_m3 : null,
@@ -904,16 +935,28 @@ export function ModelSpecForm({
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
-                      checked={rad.include_free_free ?? true}
-                      onChange={(e) => updateRad({ include_free_free: e.target.checked })}
+                      checked={freeFree}
+                      onChange={(e) => {
+                        if (!e.target.checked && !freeBound) handleContinuumToggle(false)
+                        else updateRad({
+                          include_free_free: e.target.checked,
+                          continuum_gaunt_ff: e.target.checked ? rad.continuum_gaunt_ff : RadiationStructureSpecDefaults.continuum_gaunt_ff,
+                        })
+                      }}
                     />
                     自由–自由 (ff)
                   </label>
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
-                      checked={rad.include_free_bound ?? true}
-                      onChange={(e) => updateRad({ include_free_bound: e.target.checked })}
+                      checked={freeBound}
+                      onChange={(e) => {
+                        if (!e.target.checked && !freeFree) handleContinuumToggle(false)
+                        else updateRad({
+                          include_free_bound: e.target.checked,
+                          continuum_biberman_xi_fb: e.target.checked ? rad.continuum_biberman_xi_fb : RadiationStructureSpecDefaults.continuum_biberman_xi_fb,
+                        })
+                      }}
                     />
                     自由–束缚 (fb)
                   </label>
@@ -923,7 +966,7 @@ export function ModelSpecForm({
 
             {rad.include_continuum && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="自由–自由 Gaunt 因子 g_ff">
+                {freeFree && <Field label="自由–自由 Gaunt 因子 g_ff">
                   <NumberInput
                     value={rad.continuum_gaunt_ff ?? RadiationStructureSpecDefaults.continuum_gaunt_ff}
                     min={RadiationStructureSpecBounds.continuum_gaunt_ff.minimum}
@@ -931,8 +974,8 @@ export function ModelSpecForm({
                     step={0.1}
                     onChange={(continuum_gaunt_ff) => updateRad({ continuum_gaunt_ff })}
                   />
-                </Field>
-                <Field label="自由–束缚 Biberman 因子 ξ_fb">
+                </Field>}
+                {freeBound && <Field label="自由–束缚 Biberman 因子 ξ_fb">
                   <NumberInput
                     value={rad.continuum_biberman_xi_fb ?? RadiationStructureSpecDefaults.continuum_biberman_xi_fb}
                     min={RadiationStructureSpecBounds.continuum_biberman_xi_fb.minimum}
@@ -940,7 +983,7 @@ export function ModelSpecForm({
                     step={0.1}
                     onChange={(continuum_biberman_xi_fb) => updateRad({ continuum_biberman_xi_fb })}
                   />
-                </Field>
+                </Field>}
               </div>
             )}
           </div>
@@ -1073,7 +1116,7 @@ export function ModelSpecForm({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || Boolean(eedfJsonError) || Object.values(waveformErrors).some(Boolean)}
             onClick={onCheckCompatibility}
             className="workbench-secondary"
           >
@@ -1081,7 +1124,7 @@ export function ModelSpecForm({
           </button>
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || Boolean(eedfJsonError) || Object.values(waveformErrors).some(Boolean)}
             onClick={onSynthesize}
             className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
           >

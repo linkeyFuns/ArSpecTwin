@@ -129,6 +129,11 @@ def test_sweep_axes_follow_continuum_and_stark_electron_consumption() -> None:
         include_continuum=True, electron_density_m3=5.0e16, electron_temperature_eV=2.0,
     )
     assert electron_axes <= axis_names()
+    radiation.update(include_free_free=False, include_free_bound=False)
+    assert electron_axes.isdisjoint(axis_names())
+    check = client.post(f"{endpoint}/spec/check-compatibility", json={"scientific_spec": spec})
+    assert check.status_code == 200 and check.json()["compatible"] is False
+    assert any("至少一个" in reason for reason in check.json()["rejection_reasons"])
 
 
 def test_cached_observation_checks_explicit_numerical_options_and_restores_the_used_input(
@@ -162,3 +167,33 @@ def test_cached_observation_checks_explicit_numerical_options_and_restores_the_u
     payload = restored.json()
     assert payload["numerical_options"]["source_sampling_fwhm_nm"] == 0.14
     assert payload["scientific_spec"]["spectral_representation"]["source_sampling_fwhm_nm"] == 0.14
+
+
+def test_source_derived_bandpass_is_rejected_at_a_different_reference_wavelength() -> None:
+    client = TestClient(app)
+    endpoint = "/api/scene-lab/virtual"
+    presets = client.get(f"{endpoint}/presets").json()
+    config = next(p for p in presets["builtin_presets"] if p["config_id"] == "array-standard-v08")
+    derived = client.post(f"{endpoint}/derive-optics-for-source", json={
+        "source_min_nm": 333.0, "source_max_nm": 381.0,
+        "geometry": {
+            **presets["grating_defaults"], "source_ref": "workbench_source_window_grating",
+        },
+    })
+    assert derived.status_code == 200, derived.text
+    optics = derived.json()
+    config.update(
+        band_min_nm=335.0, band_max_nm=378.0,
+        optics_geometry=optics["evaluated_geometry"], ilsf_fwhm_nm=optics["slit_bandpass_nm"],
+    )
+    spec = client.get(f"{endpoint}/preset-spec/n2_sps").json()
+    window = spec["spectral_representation"]
+    body = {"scientific_spec": spec, "instrument": config}
+    window.update(source_min_nm=333.0, source_max_nm=381.0)
+    assert client.post(f"{endpoint}/spec/check-compatibility", json=body).json()["compatible"]
+    window["source_max_nm"] = 385.0
+    preflight = client.post(f"{endpoint}/spec/check-compatibility", json=body).json()
+    assert not preflight["compatible"]
+    assert any("参考波长" in reason for reason in preflight["rejection_reasons"])
+    observe = client.post(f"{endpoint}/spec/observe", json=body)
+    assert observe.status_code == 422 and "参考波长" in observe.json()["detail"]

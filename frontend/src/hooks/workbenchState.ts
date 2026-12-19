@@ -8,6 +8,7 @@ import { simulationApi } from '../api/services/simulation.ts'
 import {
   editInstrument,
   invalidateDerivedBandpass,
+  opticsGeometryInput,
   withPreviousEvidence,
   WORKBENCH_OPTICS_SOURCE,
 } from '../utils/instrumentEvidence.ts'
@@ -42,9 +43,19 @@ type SourceRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/synthesize'>
 type ObservationRequest = ApiRequest<'POST /api/scene-lab/virtual/spec/observe'>
 type ArchivedConfiguration = ApiResponse<'GET /api/scene-lab/virtual/runs/{run_id}/configuration'>
 type StudyRequest = ApiRequest<'POST /api/diagnostics/synthetic-study'>
+type LineFitRequest = ApiRequest<'POST /api/diagnostics/fit-line'>
+type MolecularStudyRequest = ApiRequest<'POST /api/diagnostics/molecular-study'>
 type DisplayedSpectrum = SourceSynthesisResult | VirtualObserveResponse
 export type StudyScope = 'analysis' | 'design'
 type RunStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed'
+
+interface DiagnosticRun<Request, Result> {
+  draft: Request
+  request: Request | null
+  result: Result | null
+  status: RunStatus
+  error: string | null
+}
 
 export interface SweepDraft {
   parameter: SweepRequest['parameter']
@@ -120,7 +131,7 @@ export interface AnalysisState {
   statusError: string | null
   lineIdResult: LineIdentificationResponse | null
   lineIdSpectrum: DisplayedSpectrum | null
-  lineFitResult: LineFitResponse | null
+  lineFit: DiagnosticRun<LineFitRequest, LineFitResponse>
   study: {
     scope: StudyScope
     request: StudyRequest
@@ -128,7 +139,7 @@ export interface AnalysisState {
     pending: boolean
     error: string | null
   } | null
-  molecularStudyResult: N2TrotRecoveryResult | null
+  molecularStudy: DiagnosticRun<MolecularStudyRequest, N2TrotRecoveryResult>
   pending: boolean
   error: string | null
 }
@@ -221,9 +232,20 @@ export function createInitialWorkbenchState(): WorkbenchState {
       statusError: null,
       lineIdResult: null,
       lineIdSpectrum: null,
-      lineFitResult: null,
+      lineFit: {
+        draft: { line_center_nm: 751.465, line_sigma_pm: 25.0, noise_scale: 0.02 },
+        request: null, result: null, status: 'idle', error: null,
+      },
       study: null,
-      molecularStudyResult: null,
+      molecularStudy: {
+        draft: {
+          rotational_temperature_K: 650, upper_v0_column_density_m2: 2.0e14,
+          effective_resolution_fwhm_nm: 0.25, wavelength_medium: 'air',
+          band_ids: ['n2-sps-0-0', 'n2-sps-0-1', 'n2-sps-0-2'],
+          compare_triplet_reference: true, noise_relative_std: 0.015,
+        },
+        request: null, result: null, status: 'idle', error: null,
+      },
       pending: false,
       error: null,
     },
@@ -253,7 +275,7 @@ export type WorkbenchAction =
   | { type: 'SET_SOURCE_RESULT'; result: SourceSynthesisResult; specJson: string }
   | { type: 'SET_INSTRUMENT_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_INSTRUMENT_ENABLED'; enabled: boolean }
-  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null }
+  | { type: 'UPDATE_INSTRUMENT_CONFIG'; config: VirtualInstrumentConfig; syncNotice?: string | null; opticsGeometry?: OpticsRequest['geometry'] }
   | { type: 'SET_SAVED_CONFIGS'; savedConfigs: SavedInstrumentConfigSummary[] }
   | { type: 'EDIT_OPTICS_GEOMETRY'; patch: Partial<OpticsRequest['geometry']> }
   | { type: 'START_OPTICS'; request: OpticsRequest }
@@ -271,9 +293,9 @@ export type WorkbenchAction =
   | { type: 'SET_ANALYSIS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_DIAGNOSTICS_STATUS'; status: DiagnosticsStatusResponse | null; error?: string }
   | { type: 'SET_LINE_ID_RESULT'; result: LineIdentificationResponse | null; spectrum: DisplayedSpectrum | null }
-  | { type: 'SET_LINE_FIT_RESULT'; result: LineFitResponse }
+  | { type: 'SET_LINE_FIT'; run: AnalysisState['lineFit'] }
   | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
-  | { type: 'SET_MOLECULAR_STUDY_RESULT'; result: N2TrotRecoveryResult }
+  | { type: 'SET_MOLECULAR_STUDY'; run: AnalysisState['molecularStudy'] }
   | { type: 'SET_RUNS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_RUN_INDEX'; index: WorkbenchRunIndex }
   | { type: 'SET_HISTORICAL_CATALOG'; catalog: HistoricalArchiveCatalog }
@@ -517,6 +539,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ...state.instrument,
           ...invalidateOptics(state.instrument),
           activeConfig: action.config,
+          opticsGeometry: action.opticsGeometry ?? state.instrument.opticsGeometry,
           instrumentRevision: state.instrument.instrumentRevision + 1,
           syncNotice: action.syncNotice === undefined ? null : action.syncNotice,
           pending: false,
@@ -716,20 +739,20 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           pending: false, error: null,
         },
       }
-    case 'SET_LINE_FIT_RESULT':
+    case 'SET_LINE_FIT':
       return {
         ...state,
-        analysis: { ...state.analysis, lineFitResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, lineFit: action.run },
       }
     case 'SET_SYNTHETIC_STUDY':
       return {
         ...state,
         analysis: { ...state.analysis, study: action.study },
       }
-    case 'SET_MOLECULAR_STUDY_RESULT':
+    case 'SET_MOLECULAR_STUDY':
       return {
         ...state,
-        analysis: { ...state.analysis, molecularStudyResult: action.result, pending: false, error: null },
+        analysis: { ...state.analysis, molecularStudy: action.run },
       }
     case 'SET_RUNS_PENDING':
       return {
@@ -806,13 +829,11 @@ export interface WorkbenchController {
   identifyStudyLines: (
     body: ApiRequest<'POST /api/diagnostics/identify-lines'>,
   ) => Promise<LineIdentificationResponse>
-  fitSingleLine: (
-    body: ApiRequest<'POST /api/diagnostics/fit-line'>,
-  ) => Promise<LineFitResponse | null>
+  editLineFit: (patch: Partial<LineFitRequest>) => void
+  fitSingleLine: (body?: LineFitRequest) => Promise<LineFitResponse | null>
   runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
-  runMolecularStudy: (
-    body: ApiRequest<'POST /api/diagnostics/molecular-study'>,
-  ) => Promise<N2TrotRecoveryResult | null>
+  editMolecularStudy: (patch: Partial<MolecularStudyRequest>) => void
+  runMolecularStudy: (body?: MolecularStudyRequest) => Promise<N2TrotRecoveryResult | null>
   refreshRunsAndHistory: () => Promise<void>
   inspectArchive: (archiveId: string) => Promise<HistoricalArchiveDetail | null>
   replayRun: (runId: string, kind: 'spectrum' | 'sweep') => Promise<ReplayVerificationResult | SweepReplayResult | null>
@@ -840,14 +861,41 @@ export function createWorkbenchController(
   let sweepReqSeq = 0
   let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
-  let lineFitReqSeq = 0
   let syntheticStudyReqSeq = 0
-  let molecularStudyReqSeq = 0
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
   let restoreReqSeq = 0
   const savingInstrumentIds = new Set<string>()
+
+  const editDiagnostic = <Request, Result>(
+    run: DiagnosticRun<Request, Result>, patch: Partial<Request>,
+  ): DiagnosticRun<Request, Result> => ({
+    ...run, draft: { ...run.draft, ...patch }, result: null,
+    status: run.request ? 'stale' : 'idle', error: null,
+  })
+
+  const executeDiagnostic = async <Request, Result>(
+    input: Request,
+    getRun: () => DiagnosticRun<Request, Result>,
+    setRun: (run: DiagnosticRun<Request, Result>) => void,
+    execute: (request: Request) => Promise<Result>,
+  ): Promise<Result | null> => {
+    const request = structuredClone(input)
+    const started: DiagnosticRun<Request, Result> = {
+      draft: request, request, result: null, status: 'pending', error: null,
+    }
+    setRun(started)
+    try {
+      const result = await execute(request)
+      if (getRun() !== started) return null
+      setRun({ ...started, result, status: 'valid' })
+      return result
+    } catch (err) {
+      if (getRun() === started) setRun({ ...started, status: 'failed', error: errorMessage(err) })
+      return null
+    }
+  }
 
   const specCacheFingerprint = (
     spec: ScientificModelSpec,
@@ -1209,15 +1257,23 @@ export function createWorkbenchController(
           return null
         }
         const loadedCfg = loaded.config
-        const synced = spec
-          ? editInstrument(loadedCfg, {
-              wavelength_medium: spec.spectral_representation.wavelength_medium ?? loadedCfg.wavelength_medium ?? 'vacuum',
-            })
-          : loadedCfg
+        const window = spec?.spectral_representation
+        const medium = window?.wavelength_medium ?? 'vacuum'
+        const optics = loadedCfg.optics_geometry
+        const windowDerived = optics?.source_ref === WORKBENCH_OPTICS_SOURCE ||
+          loadedCfg.ilsf_fwhm_nm?.source_ref === WORKBENCH_OPTICS_SOURCE
+        const opticsStale = windowDerived && (!window || !optics ||
+          (loadedCfg.wavelength_medium ?? 'vacuum') !== medium ||
+          optics.reference_wavelength_nm !== (window.source_min_nm + window.source_max_nm) / 2)
+        const compatible = opticsStale ? (invalidateDerivedBandpass(loadedCfg) ?? loadedCfg) : loadedCfg
+        const synced = window
+          ? editInstrument(compatible, { wavelength_medium: medium })
+          : compatible
         dispatch({
           type: 'UPDATE_INSTRUMENT_CONFIG',
           config: synced,
-          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。`,
+          opticsGeometry: opticsGeometryInput(loadedCfg),
+          syncNotice: `已加载已保存仪器配置 ${loaded.config_id}。${opticsStale ? '光学推导与当前源谱不匹配，请重新推导。' : ''}`,
         })
         dispatch({ type: 'SET_INSTRUMENT_ENABLED', enabled: synced.kind !== 'ideal_spectrum' })
         dispatch({ type: 'SET_INSTRUMENT_PENDING', pending: false, error: null })
@@ -1370,6 +1426,7 @@ export function createWorkbenchController(
           if (saved.instrument) {
             dispatch({
               type: 'UPDATE_INSTRUMENT_CONFIG', config: saved.instrument,
+              opticsGeometry: opticsGeometryInput(saved.instrument),
               syncNotice: `已恢复观测归档 ${runId} 的仪器配置与参数来源。`,
             })
           }
@@ -1416,20 +1473,14 @@ export function createWorkbenchController(
     identifyStudyLines(body) {
       return diagnosticsApi.identifyLines(body, opts)
     },
-    async fitSingleLine(body) {
-      const reqId = ++lineFitReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
-      try {
-        const res = await diagnosticsApi.fitLine(body, opts)
-        if (reqId !== lineFitReqSeq) return null
-        dispatch({ type: 'SET_LINE_FIT_RESULT', result: res })
-        return res
-      } catch (err) {
-        if (reqId === lineFitReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
-        }
-        return null
-      }
+    editLineFit(patch) {
+      dispatch({ type: 'SET_LINE_FIT', run: editDiagnostic(getState().analysis.lineFit, patch) })
+    },
+    fitSingleLine(body = getState().analysis.lineFit.draft) {
+      return executeDiagnostic(
+        body, () => getState().analysis.lineFit, (run) => dispatch({ type: 'SET_LINE_FIT', run }),
+        (request) => diagnosticsApi.fitLine(request, opts),
+      )
     },
     async runSyntheticStudy(body, scope = 'analysis') {
       const reqId = ++syntheticStudyReqSeq
@@ -1451,20 +1502,15 @@ export function createWorkbenchController(
         return null
       }
     },
-    async runMolecularStudy(body) {
-      const reqId = ++molecularStudyReqSeq
-      dispatch({ type: 'SET_ANALYSIS_PENDING', pending: true, error: null })
-      try {
-        const res = await diagnosticsApi.runMolecularStudy(body, opts)
-        if (reqId !== molecularStudyReqSeq) return null
-        dispatch({ type: 'SET_MOLECULAR_STUDY_RESULT', result: res })
-        return res
-      } catch (err) {
-        if (reqId === molecularStudyReqSeq) {
-          dispatch({ type: 'SET_ANALYSIS_PENDING', pending: false, error: errorMessage(err) })
-        }
-        return null
-      }
+    editMolecularStudy(patch) {
+      dispatch({ type: 'SET_MOLECULAR_STUDY', run: editDiagnostic(getState().analysis.molecularStudy, patch) })
+    },
+    runMolecularStudy(body = getState().analysis.molecularStudy.draft) {
+      return executeDiagnostic(
+        body, () => getState().analysis.molecularStudy,
+        (run) => dispatch({ type: 'SET_MOLECULAR_STUDY', run }),
+        (request) => diagnosticsApi.runMolecularStudy(request, opts),
+      )
     },
     async refreshRunsAndHistory() {
       const reqId = ++runsRefreshReqSeq

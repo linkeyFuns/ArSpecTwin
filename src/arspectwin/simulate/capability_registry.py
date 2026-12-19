@@ -20,6 +20,7 @@ from typing import Literal, Self
 from pydantic import ConfigDict, Field, model_validator
 
 from arspectwin.instrument.virtual_twin import (
+    SOURCE_WINDOW_GRATING_REF,
     InstrumentCapabilityAssessment,
     VirtualInstrumentConfig,
     assess_instrument_capabilities,
@@ -564,6 +565,10 @@ def evaluate_scientific_compatibility(
     if instrument is not None and instrument.kind != "ideal_spectrum":
         if instrument.mode == "calibrated":
             reasons.append("合成虚拟观测入口拒绝 mode='calibrated'；真实标定需经 EXP-AR 门禁")
+        if instrument.ilsf_fwhm_nm.source_ref == SOURCE_WINDOW_GRATING_REF:
+            optics = instrument.optics_geometry
+            if optics is None or optics.reference_wavelength_nm != 0.5 * sum(req_window):
+                reasons.append("光栅推导带宽的参考波长与当前源谱不匹配，请重新推导")
         if instrument.wavelength_medium is not spec.spectral_representation.wavelength_medium:
             reasons.append(
                 f"仪器波长介质 {instrument.wavelength_medium.value!r} 与源谱介质 "

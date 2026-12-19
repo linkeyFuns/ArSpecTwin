@@ -36,6 +36,7 @@ VIRTUAL_INSTRUMENT_SCHEMA_VERSION: Literal["virtual-instrument-config/1"] = (
     "virtual-instrument-config/1"
 )
 VIRTUAL_PMT_JITTER_QUADRATURE_ORDER = 5
+SOURCE_WINDOW_GRATING_REF = "workbench_source_window_grating"
 
 InstrumentMode = Literal["ideal", "parametric", "calibrated"]
 VirtualInstrumentKind = Literal[

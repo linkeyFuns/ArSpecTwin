@@ -106,6 +106,10 @@ def generate() -> str:
         if defaults:
             lines.append(f"export const {identifier}Defaults = {_quote(defaults)} as const")
         if name in (
+            "BoltzmannNeutralGasPopulationSpec", "BoltzmannUpperColumnPopulationSpec",
+            "LineFitRequest", "N2TrotRecoveryRequest",
+            "MolecularRotationalBoltzmannSpec", "PrescribedArN2SuperpositionSpec",
+            "ReducedCRSteadyPopulationSpec", "ReducedCRTransientPopulationSpec",
             "NumericalSynthesisOptions", "RadiationStructureSpec",
             "SpectralRepresentationSpec", "TransferModelSpec",
         ):

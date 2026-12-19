@@ -166,3 +166,95 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   await expect(values).toHaveValue('650, 770')
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
 })
+
+test('rejects a saved optical bandwidth derived for a different source window', async ({ page }) => {
+  await openN2(page)
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByText(/光栅光学参数推导/).click()
+  const derived = responseFor(page, `${virtual}/derive-optics-for-source`)
+  await page.getByRole('button', { name: '推导并写入 FWHM' }).click()
+  const original = await checkedJson(await derived)
+  const fwhm = page.getByLabel(/仪器线型 FWHM/)
+  await expect(fwhm).toHaveValue(String(original.slit_bandpass_nm.value))
+  await page.getByText(/保存与加载自定义仪器配置/).click()
+  const configId = 'browser-derived-bandpass'
+  await page.getByLabel('配置标识 (config_id)').fill(configId)
+  await page.getByRole('button', { name: '保存当前仪器配置' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: configId })).toBeVisible()
+
+  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await page.getByLabel(/终止波长 \(nm\)/).fill('385')
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByText(/保存与加载自定义仪器配置/).click()
+  await page.getByRole('listitem').filter({ hasText: configId }).getByRole('button', { name: '加载' }).click()
+  await expect(page.getByText(/光学推导与当前源谱不匹配/)).toBeVisible()
+  await expect(fwhm).toHaveValue('')
+})
+
+test('keeps abundance conversion and diagnostic results paired with the active draft', async ({ page }) => {
+  await page.goto('/')
+  const preset = page.getByLabel('科研预设模板（快速初始化）')
+  await expect(preset).toBeEnabled()
+  await preset.selectOption('ar_discharge_dcms')
+  const ratio = page.getByLabel('Ar II / Ar I 密度比', { exact: true })
+  const delayed = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  const delivered = Promise.withResolvers<void>()
+  await page.route(`**${virtual}/convert-ar-ii-abundance`, async (route) => {
+    const response = await route.fetch()
+    if (route.request().postDataJSON().value === 0.1) {
+      delayed.resolve()
+      await release.promise
+      await route.fulfill({ response })
+      delivered.resolve()
+    } else {
+      await route.fulfill({ response })
+    }
+  })
+  await ratio.fill('0.1')
+  try {
+    await delayed.promise
+    await ratio.fill('0.5')
+    const note = page.getByText(/f_ion = 0\.3333/)
+    await expect(note).toBeVisible()
+    release.resolve()
+    await delivered.promise
+    await expect(note).toBeVisible()
+    await page.getByLabel('Ar II 丰度输入口径').selectOption('ionization_fraction')
+    await expect(page.getByLabel('单电离分数 f_ion', { exact: true })).toHaveValue(/^0\.333333/)
+  } finally {
+    release.resolve()
+  }
+
+  await page.getByRole('button', { name: '光谱分析', exact: true }).click()
+  const fitTab = page.getByRole('button', { name: '单线轮廓拟合', exact: true })
+  await fitTab.click()
+  const center = page.getByLabel('真值中心波长 (nm)')
+  await center.fill('755')
+  const fit = responseFor(page, '/api/diagnostics/fit-line')
+  await page.getByRole('button', { name: '执行单线拟合', exact: true }).click()
+  expect((await checkedJson(await fit)).true_center_nm).toBe(755)
+  await expect(page.getByText('真值 755.00000')).toBeVisible()
+  await center.fill('758')
+  await expect(page.getByText('单线拟合结果已过期，请重新计算。')).toBeVisible()
+  await expect(page.getByText('真值 755.00000')).toHaveCount(0)
+  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await page.getByRole('button', { name: '光谱分析', exact: true }).click()
+  await fitTab.click()
+  await expect(center).toHaveValue('758')
+  await expect(page.getByText('真值 755.00000')).toHaveCount(0)
+
+  await page.getByRole('button', { name: '科学模拟', exact: true }).click()
+  await preset.selectOption('transient_ar_i')
+  const timing = page.getByLabel(/时间轴节点 time_s/)
+  const originalTiming = await timing.inputValue()
+  await timing.fill('0, 错误, 0.000001')
+  await timing.press('Tab')
+  await expect(page.getByRole('alert').filter({ hasText: '请至少输入两个有效数值。' })).toBeVisible()
+  const synth = page.getByRole('button', { name: '合成物理源谱', exact: true })
+  await expect(synth).toBeDisabled()
+  await timing.fill(originalTiming)
+  await timing.press('Tab')
+  await expect(synth).toBeEnabled()
+})
+})

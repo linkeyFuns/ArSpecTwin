@@ -1,6 +1,6 @@
 # V0.9 科研工作台与跨入口验收
 
-项目分支 `codex/v09-architecture` 自 `main@ffd51cc` 整改。软件包版本沿用 `0.2.0`。
+历史 V0.9 审计基线由分支 `codex/v09-architecture` 自 `main@ffd51cc` 整改，当时的软件包版本为 `0.2.0`。当前工作台版本与验证见 [V0.9.3 验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md)。
 
 ## 科研工作区
 

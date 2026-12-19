@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LineFitRequestBounds, N2TrotRecoveryRequestBounds } from '../../api/generated/api.generated.ts'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { Field, NumberInput, SelectInput } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
@@ -45,18 +46,9 @@ export function AnalysisWorkspace() {
     }
   }
 
-  // Single-line fit parameters
-  const [lineCenterNm, setLineCenterNm] = useState(751.465)
-  const [lineSigmaPm, setLineSigmaPm] = useState(25.0)
-  const [noiseStd, setNoiseStd] = useState(0.02)
-
-  // N2 SPS cross-model T_rot recovery parameters
-  const [n2TrotK, setN2TrotK] = useState(650.0)
-  const [n2ColM2, setN2ColM2] = useState(2.0e14)
-  const [n2FwhmNm, setN2FwhmNm] = useState(0.25)
-  const [n2Medium, setN2Medium] = useState<'air' | 'vacuum'>('air')
-  const [n2CompareTriplet, setN2CompareTriplet] = useState(true)
-  const [n2NoiseStd, setN2NoiseStd] = useState(0.015)
+  const { lineFit, molecularStudy } = analysis
+  const { draft: lineDraft, result: lineFitResult } = lineFit
+  const { draft: molecularDraft, result: molecularStudyResult } = molecularStudy
 
   const tabs: Array<{ id: AnalysisTab; label: string }> = [
     { id: 'atomic-diagnostics', label: '谱线识别与原子反演' },
@@ -169,44 +161,40 @@ export function AnalysisWorkspace() {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="真值中心波长 (nm)">
-                <NumberInput value={lineCenterNm} step={0.01} onChange={setLineCenterNm} />
+                <NumberInput value={lineDraft.line_center_nm ?? null} min={LineFitRequestBounds.line_center_nm.exclusiveMinimum} max={LineFitRequestBounds.line_center_nm.exclusiveMaximum} step={0.01} onChange={(line_center_nm) => controller.editLineFit({ line_center_nm })} />
               </Field>
               <Field label="真值高斯展宽 σ (pm)">
-                <NumberInput value={lineSigmaPm} min={1} max={500} step={1} onChange={setLineSigmaPm} />
+                <NumberInput value={lineDraft.line_sigma_pm ?? null} min={LineFitRequestBounds.line_sigma_pm.exclusiveMinimum} step={1} onChange={(line_sigma_pm) => controller.editLineFit({ line_sigma_pm })} />
               </Field>
               <Field label="相对噪声标准差">
-                <NumberInput value={noiseStd} min={0} max={0.5} step={0.005} onChange={setNoiseStd} />
+                <NumberInput value={lineDraft.noise_scale ?? null} min={LineFitRequestBounds.noise_scale.minimum} max={LineFitRequestBounds.noise_scale.maximum} step={0.005} onChange={(noise_scale) => controller.editLineFit({ noise_scale })} />
               </Field>
             </div>
             <button
               type="button"
-              disabled={analysis.pending}
-              onClick={() =>
-                void controller.fitSingleLine({
-                  line_center_nm: lineCenterNm,
-                  line_sigma_pm: lineSigmaPm,
-                  noise_scale: noiseStd,
-                })
-              }
+              disabled={lineFit.status === 'pending'}
+              onClick={() => void controller.fitSingleLine()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >
-              {analysis.pending ? '拟合中…' : '执行单线拟合'}
+              {lineFit.status === 'pending' ? '拟合中…' : '执行单线拟合'}
             </button>
           </div>
 
-          {analysis.lineFitResult && (
+          <ErrorAlert message={lineFit.error} />
+          {lineFit.status === 'stale' && <p role="status">单线拟合结果已过期，请重新计算。</p>}
+          {lineFitResult && (
             <div className="workbench-card space-y-4">
               <div className="grid gap-3 sm:grid-cols-4">
-                <MetricCard label="求解状态" value={analysis.lineFitResult.status} sub={`评估次数 ${analysis.lineFitResult.evaluations}`} />
-                <MetricCard label="中心波长拟合 (nm)" value={formatFixed(analysis.lineFitResult.fitted_center_nm, 5)} sub={`真值 ${formatFixed(analysis.lineFitResult.true_center_nm, 5)}`} />
-                <MetricCard label="高斯展宽拟合 (pm)" value={formatFixed(analysis.lineFitResult.fitted_sigma_pm, 3)} sub={`真值 ${formatFixed(analysis.lineFitResult.true_sigma_pm, 3)}`} />
-                <MetricCard label="目标函数值" value={formatSci(analysis.lineFitResult.objective)} />
+                <MetricCard label="求解状态" value={lineFitResult.status} sub={`评估次数 ${lineFitResult.evaluations}`} />
+                <MetricCard label="中心波长拟合 (nm)" value={formatFixed(lineFitResult.fitted_center_nm, 5)} sub={`真值 ${formatFixed(lineFitResult.true_center_nm, 5)}`} />
+                <MetricCard label="高斯展宽拟合 (pm)" value={formatFixed(lineFitResult.fitted_sigma_pm, 3)} sub={`真值 ${formatFixed(lineFitResult.true_sigma_pm, 3)}`} />
+                <MetricCard label="目标函数值" value={formatSci(lineFitResult.objective)} />
               </div>
               <SpectrumChart
-                x={analysis.lineFitResult.wavelength_nm}
+                x={lineFitResult.wavelength_nm}
                 series={[
-                  { name: '观测曲线', data: analysis.lineFitResult.observed, color: '#64748b' },
-                  { name: '拟合轮廓', data: analysis.lineFitResult.fitted, color: '#184b54' },
+                  { name: '观测曲线', data: lineFitResult.observed, color: '#64748b' },
+                  { name: '拟合轮廓', data: lineFitResult.fitted, color: '#184b54' },
                 ]}
                 physicalXAxis
               />
@@ -226,33 +214,33 @@ export function AnalysisWorkspace() {
             </div>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <Field label="真值转动温度 T_rot (K)">
-                <NumberInput value={n2TrotK} min={150} max={3000} step={25} onChange={setN2TrotK} />
+                <NumberInput value={molecularDraft.rotational_temperature_K ?? null} min={N2TrotRecoveryRequestBounds.rotational_temperature_K.minimum} max={N2TrotRecoveryRequestBounds.rotational_temperature_K.maximum} step={25} onChange={(rotational_temperature_K) => controller.editMolecularStudy({ rotational_temperature_K })} />
               </Field>
               <Field label="v'=0 上态柱密度 (m⁻²)">
-                <NumberInput value={n2ColM2} onChange={setN2ColM2} />
+                <NumberInput value={molecularDraft.upper_v0_column_density_m2 ?? null} min={N2TrotRecoveryRequestBounds.upper_v0_column_density_m2.minimum} max={N2TrotRecoveryRequestBounds.upper_v0_column_density_m2.maximum} onChange={(upper_v0_column_density_m2) => controller.editMolecularStudy({ upper_v0_column_density_m2 })} />
               </Field>
               <Field label="等效分辨率 FWHM (nm)" hint="< 0.25 nm 将触发精细结构偏差告警">
-                <NumberInput value={n2FwhmNm} min={0.08} max={1.5} step={0.02} onChange={setN2FwhmNm} />
+                <NumberInput value={molecularDraft.effective_resolution_fwhm_nm ?? null} min={N2TrotRecoveryRequestBounds.effective_resolution_fwhm_nm.minimum} max={N2TrotRecoveryRequestBounds.effective_resolution_fwhm_nm.maximum} step={0.02} onChange={(effective_resolution_fwhm_nm) => controller.editMolecularStudy({ effective_resolution_fwhm_nm })} />
               </Field>
               <Field label="波长介质">
                 <SelectInput
-                  value={n2Medium}
+                  value={molecularDraft.wavelength_medium ?? 'air'}
                   options={[
                     { value: 'air', label: '空气波长 (air)' },
                     { value: 'vacuum', label: '真空波长 (vacuum)' },
                   ]}
-                  onChange={setN2Medium}
+                  onChange={(wavelength_medium) => controller.editMolecularStudy({ wavelength_medium })}
                 />
               </Field>
               <Field label="相对噪声水平">
-                <NumberInput value={n2NoiseStd} min={0} max={0.2} step={0.005} onChange={setN2NoiseStd} />
+                <NumberInput value={molecularDraft.noise_relative_std ?? null} min={N2TrotRecoveryRequestBounds.noise_relative_std.minimum} max={N2TrotRecoveryRequestBounds.noise_relative_std.maximum} step={0.005} onChange={(noise_relative_std) => controller.editMolecularStudy({ noise_relative_std })} />
               </Field>
               <div className="flex items-end pb-1">
                 <label className="flex items-center gap-2 text-xs text-slate-700">
                   <input
                     type="checkbox"
-                    checked={n2CompareTriplet}
-                    onChange={(e) => setN2CompareTriplet(e.target.checked)}
+                    checked={molecularDraft.compare_triplet_reference ?? false}
+                    onChange={(e) => controller.editMolecularStudy({ compare_triplet_reference: e.target.checked })}
                   />
                   使用 3×3 ³Π 三重态真值
                 </label>
@@ -260,73 +248,65 @@ export function AnalysisWorkspace() {
             </div>
             <button
               type="button"
-              disabled={analysis.pending}
-              onClick={() =>
-                void controller.runMolecularStudy({
-                  rotational_temperature_K: n2TrotK,
-                  upper_v0_column_density_m2: n2ColM2,
-                  effective_resolution_fwhm_nm: n2FwhmNm,
-                  wavelength_medium: n2Medium,
-                  band_ids: ['n2-sps-0-0', 'n2-sps-0-1', 'n2-sps-0-2'],
-                  compare_triplet_reference: n2CompareTriplet,
-                  noise_relative_std: n2NoiseStd,
-                })
-              }
+              disabled={molecularStudy.status === 'pending'}
+              onClick={() => void controller.runMolecularStudy()}
               className="rounded-md bg-[#184b54] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#133b42] disabled:opacity-50"
             >
-              {analysis.pending ? '分子诊断计算中…' : '运行 N₂ T_rot 诊断'}
+              {molecularStudy.status === 'pending' ? '分子诊断计算中…' : '运行 N₂ T_rot 诊断'}
             </button>
           </div>
 
-          {analysis.molecularStudyResult && (
+          <ErrorAlert message={molecularStudy.error} />
+          {molecularStudy.status === 'stale' && <p role="status">分子诊断结果已过期，请重新计算。</p>}
+          {molecularStudyResult && (
             <div className="workbench-card space-y-4">
               <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                {analysis.molecularStudyResult.trot_diagnostic.applicability_warning}
+                {molecularStudyResult.trot_diagnostic.applicability_warning}
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <MetricCard
                   label="真值 / 估计 T_rot (K)"
-                  value={`${formatFixed(analysis.molecularStudyResult.trot_diagnostic.true_t_rot_K, 1)} / ${formatFixed(analysis.molecularStudyResult.trot_diagnostic.estimated_t_rot_K, 1)}`}
-                  sub={analysis.molecularStudyResult.trot_diagnostic.status}
+                  value={`${formatFixed(molecularStudyResult.trot_diagnostic.true_t_rot_K, 1)} / ${formatFixed(molecularStudyResult.trot_diagnostic.estimated_t_rot_K, 1)}`}
+                  sub={molecularStudyResult.trot_diagnostic.status}
                 />
                 <MetricCard
                   label="绝对偏差 / 相对偏差"
-                  value={`${formatFixed(analysis.molecularStudyResult.trot_diagnostic.bias_K, 1)} K`}
+                  value={`${formatFixed(molecularStudyResult.trot_diagnostic.bias_K, 1)} K`}
                   sub={
-                    analysis.molecularStudyResult.trot_diagnostic.relative_bias !== null
-                      ? `${(analysis.molecularStudyResult.trot_diagnostic.relative_bias * 100).toFixed(2)}%`
+                    molecularStudyResult.trot_diagnostic.relative_bias !== null
+                      ? `${(molecularStudyResult.trot_diagnostic.relative_bias * 100).toFixed(2)}%`
                       : '—'
                   }
                 />
                 <MetricCard
                   label="Hund (b) vs ³Π 相对 L2 差"
-                  value={formatSci(analysis.molecularStudyResult.triplet_relative_l2_diff)}
-                  sub={`配分函数 Q_rot = ${formatFixed(analysis.molecularStudyResult.rotational_partition_function, 1)}`}
+                  value={formatSci(molecularStudyResult.triplet_relative_l2_diff)}
+                  sub={`配分函数 Q_rot = ${formatFixed(molecularStudyResult.rotational_partition_function, 1)}`}
                 />
                 <MetricCard
                   label="截断尾部占比"
-                  value={formatSci(analysis.molecularStudyResult.tail_population_fraction)}
-                  sub={`约化统计量 ${formatSci(analysis.molecularStudyResult.trot_diagnostic.reduced_statistic)}`}
+                  value={formatSci(molecularStudyResult.tail_population_fraction)}
+                  sub={`约化统计量 ${formatSci(molecularStudyResult.trot_diagnostic.reduced_statistic)}`}
                 />
               </div>
               <SpectrumChart
-                x={analysis.molecularStudyResult.wavelength_nm}
+                x={molecularStudyResult.wavelength_nm}
                 series={[
                   {
                     name: 'Hund case (b) 自旋求和',
-                    data: analysis.molecularStudyResult.case_b_radiance_W_m2_sr_m,
+                    data: molecularStudyResult.case_b_radiance_W_m2_sr_m,
                     color: '#184b54',
                   },
-                  ...(analysis.molecularStudyResult.triplet_radiance_W_m2_sr_m
+                  ...(molecularStudyResult.triplet_radiance_W_m2_sr_m
                     ? [{
                         name: '精确 3×3 ³Π 三重态参考谱',
-                        data: analysis.molecularStudyResult.triplet_radiance_W_m2_sr_m,
+                        data: molecularStudyResult.triplet_radiance_W_m2_sr_m,
                         color: '#c2410c',
                         dash: '4 3',
                       }]
                     : []),
                 ]}
-                xLabel={`波长 / nm（${analysis.molecularStudyResult.wavelength_medium}）`}
+                xLabel={`波长 / nm（${molecularStudyResult.wavelength_medium}）`}
                 physicalXAxis
               />
             </div>

@@ -324,13 +324,13 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             _entry(
                 "radiation_structure.electron_density_m3",
                 "physics_consumed",
-                "在 physical_plasma（含 Stark）或 include_continuum=True 时参与计算；"
+                "在 physical_plasma（含 Stark）或启用至少一个连续谱分量时参与计算；"
                 "未启用时不得传入。",
             ),
             _entry(
                 "radiation_structure.electron_temperature_eV",
                 "physics_consumed",
-                "在 physical_plasma（含 Stark）或 include_continuum=True 时参与计算；"
+                "在 physical_plasma（含 Stark）或启用至少一个连续谱分量时参与计算；"
                 "未启用时不得传入。",
             ),
             _entry(
@@ -351,22 +351,22 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             _entry(
                 "radiation_structure.include_free_free",
                 "physics_consumed",
-                "仅在 include_continuum=True 时消费。",
+                "仅在 include_continuum=True 时生效。",
             ),
             _entry(
                 "radiation_structure.include_free_bound",
                 "physics_consumed",
-                "仅在 include_continuum=True 时消费。",
+                "仅在 include_continuum=True 时生效。",
             ),
             _entry(
                 "radiation_structure.continuum_gaunt_ff",
                 "physics_consumed",
-                "仅在 include_continuum=True 时消费。",
+                "仅在启用自由–自由连续谱分量时消费。",
             ),
             _entry(
                 "radiation_structure.continuum_biberman_xi_fb",
                 "physics_consumed",
-                "仅在 include_continuum=True 时消费。",
+                "仅在启用自由–束缚连续谱分量时消费。",
             ),
             _entry(
                 "radiation_structure.require_observed_wavelength",
@@ -533,6 +533,16 @@ def _check_non_default_continuum_fields(
                 f"算子 {op_key} 未启用连续谱（include_continuum=False），"
                 "continuum_gaunt_ff / continuum_biberman_xi_fb 不会参与计算"
             )
+    else:
+        if not rad.include_free_free and not rad.include_free_bound:
+            reasons.append("启用连续谱需要至少一个自由–自由或自由–束缚分量")
+        if not rad.include_free_free and rad.continuum_gaunt_ff != DEFAULT_CONTINUUM_GAUNT_FF:
+            reasons.append("关闭自由–自由分量时不会消费 continuum_gaunt_ff")
+        if (
+            not rad.include_free_bound
+            and rad.continuum_biberman_xi_fb != DEFAULT_CONTINUUM_BIBERMAN_XI_FB
+        ):
+            reasons.append("关闭自由–束缚分量时不会消费 continuum_biberman_xi_fb")
 
 
 def _check_non_default_physical_broadening_flags(

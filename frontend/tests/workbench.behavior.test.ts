@@ -277,10 +277,10 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().observation.sweepResult?.leakage_audit.passed, true)
 
     await h.controller.runMolecularStudy({ rotational_temperature_K: 650 })
-    assert.equal(h.getState().analysis.molecularStudyResult?.trot_diagnostic.status, 'converged')
+    assert.equal(h.getState().analysis.molecularStudy.result?.trot_diagnostic.status, 'converged')
 
     await h.controller.fitSingleLine({})
-    assert.equal(h.getState().analysis.lineFitResult?.status, 'fitted')
+    assert.equal(h.getState().analysis.lineFit.result?.status, 'fitted')
 
     await h.controller.refreshRunsAndHistory()
     assert.equal(h.getState().runs.runIndex?.runs.length, 1)
@@ -653,6 +653,32 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     synthesis.resolve({ json: { physics_cache_id: 'ready' } })
     await source
     assert.equal(h.getState().scientificModel.sourceStatus, 'valid')
+  })
+
+  it('invalidates fitting and molecular results independently when their drafts change', async () => {
+    const fit = Promise.withResolvers<MockResponse>()
+    const molecular = Promise.withResolvers<MockResponse>()
+    const h = makeHarness((_method, url) => {
+      if (url.endsWith('/fit-line')) return fit.promise
+      if (url.endsWith('/molecular-study')) return molecular.promise
+      throw new Error(`unexpected ${url}`)
+    })
+    const controller = h.controller
+    controller.editLineFit({ line_center_nm: 755 })
+    const firstFit = controller.fitSingleLine()
+    const firstMolecular = controller.runMolecularStudy()
+    controller.editLineFit({ line_center_nm: 758 })
+    molecular.resolve({ json: { trot_diagnostic: { true_t_rot_K: 650 } } })
+    await firstMolecular
+    assert.equal(h.getState().analysis.molecularStudy.status, 'valid')
+    controller.editMolecularStudy({ rotational_temperature_K: 700 })
+    fit.resolve({ json: { true_center_nm: 755 } })
+    assert.equal(await firstFit, null)
+    assert.equal(h.getState().analysis.lineFit.status, 'stale')
+    assert.equal(h.getState().analysis.lineFit.draft.line_center_nm, 758)
+    assert.equal(h.getState().analysis.lineFit.result, null)
+    assert.equal(h.getState().analysis.molecularStudy.status, 'stale')
+    assert.equal(h.getState().analysis.molecularStudy.result, null)
   })
 
   it('uses the edited sampling width after restoring a numerical sampling override', async () => {
