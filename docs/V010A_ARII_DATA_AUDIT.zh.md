@@ -165,3 +165,18 @@
 相关文档：[V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md) ·
 [V0.10-A 验收报告](V010A_ACCEPTANCE_REPORT.zh.md) ·
 [V093 工作台验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md)。
+
+## 7. V0.10-D 候选复查与耦合模型准入
+
+本轮依据 OPEN-ADAS 的公开条目和文档筛选候选。当前状态为候选登记，态映射、数据文件校验、速率验收及使用授权均待核对。
+
+| 候选 | 条目所列适用域 | 工程用途与限制 |
+|---|---|---|
+| [项分辨 ADF04](https://open.adas.ac.uk/element/detail/adf04/cllike/cllike_dcg07%5D%5Bar1.dat) | 0.345–68.93 eV，Ar⁺ | 辐射与电子碰撞激发的项级对照。多个精细结构态合并的项保留为一对多映射，不能直接分配给目标谱线的单个上态。 |
+| [细结构 ADF04](https://open.adas.ac.uk/element/detail/adf04/copssh%5D%5B18/ssh42_cs_ic%5D%5Bar1.dat) | 0.034–689 eV，Ar⁺ | 优先审查候选。用组态、宇称、总角动量、能量和跃迁连通性联合核对 NIST 态。现有目标上态对应仍不唯一。 |
+| [Ar⁺ 电离 ADF07](https://open.adas.ac.uk/element/detail/adf07/szd97%5D%5Bar/szd97%5D%5Bar_ar1.dat) | 0.6–4000 eV，列有三个初始母态 | 对应 Ar⁺ 到 Ar²⁺ 的电离通道。审查初态与适用域后，可用于评估单电离模型的适用边界。不能用作 Ar 到 Ar⁺ 的正向系数。 |
+| [ADF11 SCD](https://open.adas.ac.uk/element/detail/adf11/scd89/scd89_ar.dat) 与 [ADF11 ACD](https://open.adas.ac.uk/element/detail/adf11/acd89/acd89_ar.dat) | 1–50000 eV、1×10¹⁶–1×10²¹ m⁻³，氩元素 | 电荷态有效电离和复合候选，可用于独立电荷态对照。使用前先核对电荷索引、单位和密度网格。有效系数与逐态过程的贡献有重叠风险，应按同一尺度单独对照。 |
+
+实施前需为每个通道登记起止电荷态、初末态 ID、过程、量纲、版本、数据完整性、温度和密度适用域。目标态保留唯一、歧义和未匹配三种状态，禁止仅按最近能量强配。速率先做单位、有限非负值和原网格对照，超出数据域显式阻塞。完成 Ar 到 Ar⁺ 的电离、Ar⁺ 到 Ar 的复合及同一态体系的激发和退激发审查后，再验收双电荷态粒子守恒、固定温度与密度下的解析对照及短时非负性。真实放电验证另行登记。
+
+OPEN-ADAS 将下载文件限定为个人使用，对商业使用、再分发和网站集成要求事先取得书面许可。本轮只登记公开元数据和链接，项目内导入及共享范围由负责人和权利方确认。 [OPEN-ADAS 使用条款](https://open.adas.ac.uk/terms-and-conditions) · [ADF11 格式说明](https://open.adas.ac.uk/adf11)
