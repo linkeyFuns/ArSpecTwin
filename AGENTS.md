@@ -1,12 +1,13 @@
 # AGENTS.md — ArSpecTwin 开发规约
 
-本规约适用于开发者和 Codex、Claude Code、Antigravity 等编程智能体。ArSpecTwin 是低温氩等离子体光学发射光谱（OES）科研软件。物理计算（Physics Engine）、仪器孪生（Instrument Twin）和诊断（Diagnostic Engine）共享谱坐标、来源和验证契约。现阶段以 Ar 为参考实现。
+本规约适用于开发者和 Codex、Antigravity、DeepSeek 等编程智能体。ArSpecTwin 是低温氩等离子体光学发射光谱（OES）科研软件。物理计算（Physics Engine）、仪器孪生（Instrument Twin）和诊断（Diagnostic Engine）共享谱坐标、来源和验证契约。现阶段以 Ar 为参考实现。
 
 ## 1. 接管与计划
 
 1. 依次阅读 README、[项目状态](docs/project_status.zh.md)、[物理模型](docs/PHYSICS_MODELS.md)、[架构](docs/ARCHITECTURE.md)、[任务记录](tasks/todo.md)。长记录先看对应阶段及末尾，再查历史。
 2. 执行 `git status`、`git log --oneline -20`、`git branch -a`。核对分支、HEAD、未提交工作、解释器、数据和目标测试。实际代码及本轮证据优先于历史状态。
 3. 动手前说明现状、拟改文件、预计影响及回滚。复杂任务在 [plan.md](tasks/plan.md) 登记验收，由 [TASKS.md](TASKS.md) 展示当前状态。
+4. 每轮给出计划时，按第 8 节写明下一轮接手的智能体、模型、工作模式和验收证据。已判断无需接续时，记录结束条件和证据。
 
 ## 2. 统一标准
 
@@ -45,6 +46,12 @@
 ## 8. Git 与协作
 
 按 [CONTRIBUTING.md](CONTRIBUTING.md) 使用任务分支，复用已有合适分支，通过 PR 合并到 `main`。保留他人工作，禁止强推、未经授权的历史重写、远端写入或发布。准备提交先检查差异范围和生成文件，按 `<type>: <中文摘要>` 命名；合并前独立审查。
+
+### 每轮计划与跨智能体交接
+
+- 每轮计划及 `tasks/todo.md` 的接续计划都包含一项明确的接手建议。按「任务与起始提交｜智能体或平台｜具体模型名或 ID｜工作模式与推理档｜选择理由｜交付与验收」记录。下一轮包含多个角色时，逐项写清实现、验证与独立审查的顺序。
+- 根据改动耦合度、科学风险和所需工具，在 Codex、Antigravity 与 DeepSeek 之间选择。工作模式注明规划、可写实现或独立只读审查，以及平台支持的推理档。推荐模型和本轮实际模型分别记录。账号可用性未核实则注明，并给出已知可用的备选，实际模型 ID 由接手者核实。
+- 跨平台执行须遵守第 3、6、8 节的人工决策、数据和 Git 边界。独立审查使用固定提交和全新只读会话。任务可按无重叠范围隔离并行，重叠改动串行交接。
 
 ## 9. 执行与收尾
 

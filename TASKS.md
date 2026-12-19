@@ -13,6 +13,8 @@
 
 验收见 [V0.9.3 开发计划](tasks/plan.md#v093-工作台正确性与复现)。V0.9.3 交付基线为 [V0.9.2 PR #30](https://github.com/linkeyFuns/ArSpecTwin/pull/30) 的 `0246d5e`。
 
+追加审查复现了仪器响应跨介质使用旧坐标、扫描轴与科学预检适用域不一致两项必修。修复与固定提交复审待执行，见 [下一轮计划](tasks/plan.md#v093-追加审查后的下一轮计划)。
+
 ## V0.9.2 科学契约闭合与科研工作台验收整改
 
 基线 `main@4dce0cc`（PR #29 已合并），工作分支 `refactor/v092-contract-and-capability-closure`。验收见 [开发计划](tasks/plan.md#v092-科学契约闭合与科研工作台验收整改2026-12-17)。
