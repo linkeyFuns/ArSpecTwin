@@ -2,6 +2,10 @@
 
 Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## 2026-12-19 V0.10-C Layer C Closure and Read-Only Inventory Display
+
+On branch `feat/v010c-layer-c-closure` (based on `feat/v010b-composition-closure @ 5280427`; PR #33/#34 not merged), the confirmed scope A records the formal layer-C definition and evidence identity (algebraic ledger, `simulation_assumption_only`, only E0/E1/E3, no E4–E6 experimental evidence), adds read-only `composition_inventory` display to the source-result and observation-result panels (zero frontend physics computation; hidden when absent or `null`), keeps S6 as a documented applicability limit, and provides an S7 verification checklist for machines with local data. No changes to existing physics formulas, field domains, backend responses, or frozen contracts; layer D remains BLOCKED, `m2_eedf` unreviewed, and `EXP-AR-v1.0.0` PAUSED/BLOCKED. See [V0.10-C note](V010C_LAYER_C_CLOSURE.zh.md).
+
 ## 2026-12-19 V0.10-B Controlled Argon/Charge Ledger Closure and Explicit Independent Populations
 
 On branch `feat/v010b-composition-closure` (based on `feat/v010a-science-boundary @ a1e8332`), V0.10-B adds optional `charge_balance_mode` (default `independent`, omitted when default) and `total_argon_density_m3` to `BoltzmannNeutralGasPopulationSpec`. `require_quasineutral_argon_only` requires explicit Ar I+Ar II composition and electron density and rejects mismatches in preflight/execution with residuals. Responses expose `composition_inventory` with explicit independent-population identity and the algebraic total-argon/charge ledger. This ledger is not ionization kinetics, assumes no LTE/Saha equilibrium, and does not close the energy budget; layer D remains BLOCKED, `m2_eedf` remains unreviewed and `EXP-AR-v1.0.0` stays PAUSED/BLOCKED. See [V0.10-B note](V010B_COMPOSITION_CLOSURE.zh.md).

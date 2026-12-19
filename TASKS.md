@@ -1,5 +1,17 @@
 # 当前任务
 
+## V0.10-C 层次 C 收尾与补强
+
+基线 `feat/v010b-composition-closure @ 5280427`（PR #33/#34 未合并），任务分支 `feat/v010c-layer-c-closure`。验收见 [V0.10-C 开发计划](tasks/plan.md#v010-c-层次-c-收尾与补强2026-12-19) 与 [V0.10-C 说明](docs/V010C_LAYER_C_CLOSURE.zh.md)。
+
+| 阶段 | 状态 | 证据或验收 |
+|---|---|---|
+| A 基线审计与范围确认 | 已完成 | 核对分支/PR/CI 与冻结指纹；负责人确认仅范围 A、S6 仅记录限制、堆叠分支、暂不合并。 |
+| B 定义与证据等级归档 | 已完成 | V010C 文档记录层次 C 正式定义、证据身份（`simulation_assumption_only`，无 E4–E6）与 S6/S7。 |
+| C 前端只读展示 | 已完成 | 共享只读面板接入源谱与观测结果；缺省/`null` 不显示；前端零科学计算；单测新增 4 项。 |
+| D 测试与验收 | 已完成（待独立复审） | 前端 22 tests、lint 0/0、build、E2E 6（新增合成 UI 夹具用例）；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；raw/report 标记用例跳过已记录。 |
+| E 复审与交付 | 进行中 | 固定提交独立只读复审、CI 与 PR（base 暂 `feat/v010b-composition-closure`；不合并、不打标签）。 |
+
 ## V0.10-B 受控总氩/电荷账本约束与独立布居显式化
 
 基线 `feat/v010a-science-boundary @ a1e8332`（PR #33 未合并），任务分支 `feat/v010b-composition-closure`。验收见 [V0.10-B 开发计划](tasks/plan.md#v010-b-受控总氩电荷账本约束与独立布居显式化2026-12-19) 与 [V0.10-B 说明](docs/V010B_COMPOSITION_CLOSURE.zh.md)。

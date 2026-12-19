@@ -32,6 +32,7 @@
 | 9 | [V0.9.3 工作台验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md) | 参数来源、请求与产物身份、浏览器验收及 V0.10 准入 |
 | 10 | [V0.10-A Ar II 数据可用性审查](V010A_ARII_DATA_AUDIT.zh.md) · [V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md) · [V0.10-A 验收报告](V010A_ACCEPTANCE_REPORT.zh.md) | Ar II 四态数据矩阵、模型层次 A–D 设计、仪器 ILSF 坐标修复与 V0.10-B 准入 |
 | 11 | [V0.10-B 受控总氩/电荷账本约束](V010B_COMPOSITION_CLOSURE.zh.md) | 层次 C 受控账本、独立布居显式化、边界声明与验证 |
+| 12 | [V0.10-C 层次 C 收尾与补强](V010C_LAYER_C_CLOSURE.zh.md) | 层次 C 定义与证据身份确认、前端只读展示、S6/S7 处置与复核清单 |
 
 ---
 

@@ -2,6 +2,10 @@
 
 更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-19 V0.10-C 层次 C 收尾与补强
+
+在任务分支 `feat/v010c-layer-c-closure`（基线 `feat/v010b-composition-closure @ 5280427`，PR #33/#34 暂未合并）完成负责人确认的范围 A：归档层次 C 正式定义与证据身份（代数账本，`simulation_assumption_only`，仅 E0/E1/E3，无 E4–E6 实验证据）；在源谱结果与虚拟观测结果面板只读展示 `composition_inventory`（前端零科学计算，缺省或 `null` 不显示）；S6 维持仅记录适用域限制；S7 给出有数据环境复核清单。不改变既有物理公式、字段定义域、后端响应与冻结契约；层 D 仍 `BLOCKED`，`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。详见 [V0.10-C 说明](V010C_LAYER_C_CLOSURE.zh.md)。
+
 ## 2026-12-19 V0.10-B 受控总氩/电荷账本约束与独立布居显式化
 
 在任务分支 `feat/v010b-composition-closure`（基线 `feat/v010a-science-boundary @ a1e8332`）推进 V0.10-B：`BoltzmannNeutralGasPopulationSpec` 新增可选 `charge_balance_mode`（默认 `independent`，缺省不序列化）与 `total_argon_density_m3`；强制模式 `require_quasineutral_argon_only` 要求显式 Ar I+Ar II 组成与电子密度并在预检/执行以残差理由拒绝不一致；响应经 `composition_inventory` 显式报告独立布居身份与代数总氩/电荷账本。该账本不是电离动力学、不假设 LTE/Saha、不闭合能量收支；层 D 仍 `BLOCKED`；`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。详见 [V0.10-B 说明](V010B_COMPOSITION_CLOSURE.zh.md)。
