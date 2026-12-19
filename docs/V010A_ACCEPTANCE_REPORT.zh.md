@@ -204,5 +204,5 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
 ## 10. 固定提交、分支与 PR 信息
 
 - 分支：`feat/v010a-science-boundary`（基线 `main @ 56befab`）。
-- 固定提交：本报告所在分支的最终提交（见 PR 描述中记录的 SHA）。
-- PR：见下一节“PR 信息”（创建后补记）。
+- 固定提交：`4df3516`（代码、测试与文档主体）；其后 `docs:` 补记提交仅记录 PR 信息与独立复审记录，不改代码。
+- PR：[PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)。独立只读复审记录见 PR 评论及本节后续补记。
