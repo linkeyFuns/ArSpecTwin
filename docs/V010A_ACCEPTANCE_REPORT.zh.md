@@ -238,3 +238,7 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
    3 条低风险 Suggestion：报告 §1/§7/§11 状态与第四轮结论同步（已在本轮文档提交落盘）、前端对显式反向定义域仅随后端拒绝
    （既有后端校验已覆盖，非本轮引入）、带覆盖率回归与 19 项守卫的实测状态说明（Python 源码自 `c3d0739` 后未变，
    本轮仅前端/测试/文档变化；CI quality 3.12/3.13 结果以 PR #33 为准）。合并闸门在 CI 全绿前提下满足。
+
+## 12. 合并收口（2026-12-19）
+
+经负责人授权，PR #33 合并至 `main`（merge commit `25b0e4e`），随后 PR #34（`17d8f7c`）与 PR #35（`b0f79a6`）依次合入；本报告 §11 中“合并以 PR #33 CI 全绿与负责人授权为准”的状态由本节更新为已合并。PR #33 合并前 CI run 50467245465 全绿（frontend、quality 3.12、quality 3.13 pass，full skipped）；合并后 `main @ b0f79a6` 的 push CI run 50493206936 全绿（frontend、quality 3.12、quality 3.13 success，full skipped）。未创建标签或发布；`workflow_dispatch` 全量矩阵未运行；`contract_v2.py` 指纹未变。

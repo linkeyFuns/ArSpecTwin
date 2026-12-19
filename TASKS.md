@@ -2,19 +2,19 @@
 
 ## V0.10-C 层次 C 收尾与补强
 
-基线 `feat/v010b-composition-closure @ 5280427`（PR #33/#34 未合并），任务分支 `feat/v010c-layer-c-closure`。验收见 [V0.10-C 开发计划](tasks/plan.md#v010-c-层次-c-收尾与补强2026-12-19) 与 [V0.10-C 说明](docs/V010C_LAYER_C_CLOSURE.zh.md)。
+基线 `feat/v010b-composition-closure @ 5280427`（PR #33/#34 未合并），任务分支 `feat/v010c-layer-c-closure`。验收见 [V0.10-C 开发计划](tasks/plan.md#v010-c-层次-c-收尾与补强2026-12-19) 与 [V0.10-C 说明](docs/V010C_LAYER_C_CLOSURE.zh.md)。**合并状态**：经负责人授权，PR #33（`25b0e4e`）→ PR #34（`17d8f7c`）→ PR #35（`b0f79a6`）按序合入 `main`；合并后 `main @ b0f79a6` push CI run 50493206936 全绿（full skipped）。
 
 | 阶段 | 状态 | 证据或验收 |
 |---|---|---|
 | A 基线审计与范围确认 | 已完成 | 核对分支/PR/CI 与冻结指纹；负责人确认仅范围 A、S6 仅记录限制、堆叠分支、暂不合并。 |
 | B 定义与证据等级归档 | 已完成 | V010C 文档记录层次 C 正式定义、证据身份（`simulation_assumption_only`，无 E4–E6）与 S6/S7。 |
 | C 前端只读展示 | 已完成 | 共享只读面板接入源谱与观测结果；缺省/`null` 不显示；前端零科学计算；单测新增 4 项。 |
-| D 测试与验收 | 已完成（待独立复审） | 前端 22 tests、lint 0/0、build、E2E 6（新增合成 UI 夹具用例）；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；raw/report 标记用例跳过已记录。 |
-| E 复审与交付 | 两轮独立复审通过（第二轮 0/0/1，残余措辞已统一）；最终提交 `c73b00c` CI 全绿（run 50488388638），待负责人合并授权 | 首轮固定提交 `b5c9cd6` 0/0/3、第二轮 `e5ced4c` 0/0/1；前端 22 tests、lint 0/0、build、E2E 6；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；PR #35（base 暂 `feat/v010b-composition-closure`；不合并、不打标签）。 |
+| D 测试与验收 | 已完成（两轮独立复审通过） | 前端 22 tests、lint 0/0、build、E2E 6（新增合成 UI 夹具用例）；Ruff、mypy 485、OpenAPI 一致、`arspectwin.verify`、覆盖率回归 216/52、19 项守卫 `failed: 0`、文档校验通过；raw/report 标记用例跳过已记录。 |
+| E 复审与交付 | 已完成并合入 `main`（PR #35 merge commit `b0f79a6`） | 首轮固定提交 `b5c9cd6` 0/0/3、第二轮 `e5ced4c` 0/0/1（残余措辞已统一）；最终提交 CI run 50488388638 与文档提交 CI run 50490919437 全绿；PR #35 在 #34 合并后 base 改 `main` 并合并；未创建标签或发布。 |
 
 ## V0.10-B 受控总氩/电荷账本约束与独立布居显式化
 
-基线 `feat/v010a-science-boundary @ a1e8332`（PR #33 未合并），任务分支 `feat/v010b-composition-closure`。验收见 [V0.10-B 开发计划](tasks/plan.md#v010-b-受控总氩电荷账本约束与独立布居显式化2026-12-19) 与 [V0.10-B 说明](docs/V010B_COMPOSITION_CLOSURE.zh.md)。
+基线 `feat/v010a-science-boundary @ a1e8332`（PR #33 未合并），任务分支 `feat/v010b-composition-closure`。验收见 [V0.10-B 开发计划](tasks/plan.md#v010-b-受控总氩电荷账本约束与独立布居显式化2026-12-19) 与 [V0.10-B 说明](docs/V010B_COMPOSITION_CLOSURE.zh.md)。**合并状态**：PR #33（`25b0e4e`）合并后 PR #34 base 改 `main` 并合并（merge commit `17d8f7c`），随后 PR #35 并入 `b0f79a6`。
 
 | 阶段 | 状态 | 证据或验收 |
 |---|---|---|
@@ -22,20 +22,20 @@
 | B 受控账本（层次 C） | 已完成（两轮独立复审通过） | `simulate/composition_closure.py` 代数账本；新增 `charge_balance_mode`（默认 `independent`，缺省不序列化）与可选 `total_argon_density_m3`；结构性校验与残差拒绝；`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped。 |
 | C 集成与响应 | 已完成 | 预检汇总账本违规；消费矩阵登记两项并细化电子密度规则；`composition_inventory` 透出 synthesize/observe；能力说明同步；OpenAPI 类型重生成。 |
 | D 层次 B/A | 已完成 | 独立布居身份显式记录；缺省序列化兼容旧配置/归档；无新物理公式/速率。 |
-| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2），PR #34 CI 全绿（run 50473233776：frontend、quality 3.12/3.13 pass），待负责人合并授权 | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置。 |
+| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2），已合入 `main`（PR #34 merge commit `17d8f7c`） | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置；合并前 CI run 50473233776 全绿（full skipped）。 |
 
 ## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
 
-基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010-a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。
+基线 `main@56befab`，工作分支 `feat/v010a-science-boundary`。验收见 [V0.10-A 开发计划](tasks/plan.md#v010-a-科学计算边界修复与-ar-ii-动力学模型开发准备2026-12-19)。**合并状态**：PR #33 已合入 `main`（merge commit `25b0e4e`），随后 #34/#35 依次并入至 `b0f79a6`。
 
 | 阶段 | 状态 | 证据或验收 |
 |---|---|---|
 | A 基线审计与计划登记 | 已完成 | 核对 PR #30/#31/#32 已合并与 run 50453336089 四项 success；本地 `data/raw/`、`reports/` 为空；重建 Python 3.13 `.venv`；`tasks/plan.md` 登记验收与回滚。 |
-| B 仪器 ILSF 坐标修复（P1） | 已完成（待独立复审） | 新增可选 `ilsf_fwhm_domain_nm` 物理波长定义域；后端窗口适配与前端 `editInstrument` 冻结原物理坐标，不改写来源与证据；`tests/test_v010a_ilsf_domain.py` 与前端行为测试；旧归档重放不改写。 |
+| B 仪器 ILSF 坐标修复（P1） | 已完成（四轮独立复审通过） | 新增可选 `ilsf_fwhm_domain_nm` 物理波长定义域；后端窗口适配与前端 `editInstrument` 冻结原物理坐标，不改写来源与证据；`tests/test_v010a_ilsf_domain.py` 与前端行为测试；旧归档重放不改写。 |
 | C Ar II 数据可用性审查（P1） | 已完成 | [V0.10-A Ar II 数据可用性审查](docs/V010A_ARII_DATA_AUDIT.zh.md)；`ARII-POP` 维持 `IN_PROGRESS`，`V04-W2`/`ARII-EXP` 维持 `BLOCKED`。 |
 | D V0.10 模型扩展方案（P1） | 已完成 | [V0.10 科学模型扩展方案](docs/V010_MODEL_EXTENSION_PLAN.zh.md)；层次 A–D 设计、准中性边界、审批事项与 V0.10-B 准入。 |
 | E 工程维护（P2） | 已完成 | 扫描轴/预检/执行语义核对；同步 V0.9.3 最终测试数量与 CI 警告记录；文档一致性检查。 |
-| F 质量门禁与交付 | 进行中 | Ruff/mypy/依赖边界/定向回归/19 项守卫/前端/文档校验/Chromium E2E 与固定提交独立复审；详见 [V0.10-A 验收报告](docs/V010A_ACCEPTANCE_REPORT.zh.md)。 |
+| F 质量门禁与交付 | 已完成并合入 `main`（PR #33 merge commit `25b0e4e`） | Ruff/mypy/依赖边界/定向回归/19 项守卫/前端/文档校验/Chromium E2E 与固定提交独立复审（四轮，最终 Critical 0 / Required 0 / Suggestion 3）；PR #33 合并前 CI run 50467245465 全绿（full skipped）；详见 [V0.10-A 验收报告](docs/V010A_ACCEPTANCE_REPORT.zh.md)。 |
 
 ## V0.9.3 工作台正确性与复现
 

@@ -2,6 +2,10 @@
 
 更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-19 V0.10-A/B/C 按序合入 main 与合并收口
+
+经负责人授权，按 [PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)（V0.10-A）→ [PR #34](https://github.com/linkeyFuns/ArSpecTwin/pull/34)（V0.10-B）→ [PR #35](https://github.com/linkeyFuns/ArSpecTwin/pull/35)（V0.10-C）顺序合并至 `main`：merge commit `25b0e4e` → `17d8f7c` → `b0f79a6`；#34/#35 在底层合并后 base 改为 `main` 再合并，合并前均为 `MERGEABLE / CLEAN` 且检查全绿；远端任务分支由仓库自动删除。合并后 `main @ b0f79a6` 的 push CI run 50493206936 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` success，`full` 在 push 事件下 skipped；`workflow_dispatch` 全量矩阵未运行）。冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`m2_eedf` `unreviewed` 与层 D `BLOCKED` 不变；未创建标签或发布。有数据环境的 S7 复核清单与后续 B/C/D 范围待负责人决定。
+
 ## 2026-12-19 V0.10-C 层次 C 收尾与补强
 
 在任务分支 `feat/v010c-layer-c-closure`（基线 `feat/v010b-composition-closure @ 5280427`，PR #33/#34 暂未合并）完成负责人确认的范围 A：归档层次 C 正式定义与证据身份（代数账本，`simulation_assumption_only`，仅 E0/E1/E3，无 E4–E6 实验证据）；在源谱结果与虚拟观测结果面板只读展示 `composition_inventory`（前端零科学计算，缺省或 `null` 不显示）；S6 维持仅记录适用域限制；S7 给出有数据环境复核清单。不改变既有物理公式、字段定义域、后端响应与冻结契约；层 D 仍 `BLOCKED`，`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。详见 [V0.10-C 说明](V010C_LAYER_C_CLOSURE.zh.md)。
