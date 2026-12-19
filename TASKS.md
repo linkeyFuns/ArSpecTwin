@@ -22,7 +22,7 @@
 | B 受控账本（层次 C） | 已完成（两轮独立复审通过） | `simulate/composition_closure.py` 代数账本；新增 `charge_balance_mode`（默认 `independent`，缺省不序列化）与可选 `total_argon_density_m3`；结构性校验与残差拒绝；`tests/test_v010b_composition_closure.py` 14 passed / 1 skipped。 |
 | C 集成与响应 | 已完成 | 预检汇总账本违规；消费矩阵登记两项并细化电子密度规则；`composition_inventory` 透出 synthesize/observe；能力说明同步；OpenAPI 类型重生成。 |
 | D 层次 B/A | 已完成 | 独立布居身份显式记录；缺省序列化兼容旧配置/归档；无新物理公式/速率。 |
-| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2），已合入 `main`（PR #34 merge commit `17d8f7c`） | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置；合并前 CI run 50473233776 全绿。 |
+| E 测试与验收 | 两轮独立复审通过（第二轮 0/0/2），已合入 `main`（PR #34 merge commit `17d8f7c`） | 新测试 14 passed / 1 skipped；相关回归 93 passed / 16 skipped；带覆盖率回归 216 passed / 52 skipped；19 项架构守卫 failed: 0；Ruff、mypy 485、依赖边界、OpenAPI、前端 lint/build/test/E2E、文档校验通过；首轮复审 4 Required + 5 Suggestion 已处置；合并前 CI run 50473233776 全绿（full skipped）。 |
 
 ## V0.10-A 科学计算边界修复与 Ar II 动力学模型开发准备
 
@@ -35,7 +35,7 @@
 | C Ar II 数据可用性审查（P1） | 已完成 | [V0.10-A Ar II 数据可用性审查](docs/V010A_ARII_DATA_AUDIT.zh.md)；`ARII-POP` 维持 `IN_PROGRESS`，`V04-W2`/`ARII-EXP` 维持 `BLOCKED`。 |
 | D V0.10 模型扩展方案（P1） | 已完成 | [V0.10 科学模型扩展方案](docs/V010_MODEL_EXTENSION_PLAN.zh.md)；层次 A–D 设计、准中性边界、审批事项与 V0.10-B 准入。 |
 | E 工程维护（P2） | 已完成 | 扫描轴/预检/执行语义核对；同步 V0.9.3 最终测试数量与 CI 警告记录；文档一致性检查。 |
-| F 质量门禁与交付 | 已完成并合入 `main`（PR #33 merge commit `25b0e4e`） | Ruff/mypy/依赖边界/定向回归/19 项守卫/前端/文档校验/Chromium E2E 与固定提交独立复审（四轮，最终 Critical 0 / Required 0 / Suggestion 3）；PR #33 合并前 CI run 50467245465 全绿；详见 [V0.10-A 验收报告](docs/V010A_ACCEPTANCE_REPORT.zh.md)。 |
+| F 质量门禁与交付 | 已完成并合入 `main`（PR #33 merge commit `25b0e4e`） | Ruff/mypy/依赖边界/定向回归/19 项守卫/前端/文档校验/Chromium E2E 与固定提交独立复审（四轮，最终 Critical 0 / Required 0 / Suggestion 3）；PR #33 合并前 CI run 50467245465 全绿（full skipped）；详见 [V0.10-A 验收报告](docs/V010A_ACCEPTANCE_REPORT.zh.md)。 |
 
 ## V0.9.3 工作台正确性与复现
 
