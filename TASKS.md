@@ -1,5 +1,17 @@
 # 当前任务
 
+## V0.10-E 原子动力学数据体系与耦合模型准入
+
+基线 `main@4630e16`，任务分支 `codex/v010e-argon-kinetics-admission`。[开发计划](tasks/plan.md#v010-e-原子动力学数据体系与耦合模型准入)
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| V0.10-D 交付同步 | 已完成 | PR #37 已合并。主线常规 CI 与同一 SHA 的全量运行全部通过。 |
+| 账本展示语义 | 已验证 | 独立模式可以通过组成约束，同时明确显示不满足或未校验准中性。 |
+| 数据与映射审查 | 已完成 | [候选矩阵与态映射](docs/V010E_ARGON_KINETICS_ADMISSION.zh.md#2-态分辨映射审查报告) 含实际唯一、歧义和缺失样例。 |
+| 速率验证与双电荷态设计 | 已验证 | 双电荷态合成解析和稳态对照通过。数据许可、低电荷复合及逐态映射仍在科学准入前。 |
+| 固定提交复审 | 执行中 | 295 项覆盖率回归、19 项架构守卫、23 项前端测试、7 项 Chromium 和五组正演对照通过。 |
+
 ## V0.10-D 物理约束计算闭环与动力学数据准备
 
 基线 `main@2481610`，任务分支 `codex/v010d-physical-constraints`。[开发计划](tasks/plan.md#v010-d-物理约束计算闭环与动力学数据准备)
@@ -11,7 +23,7 @@
 | P1 工作台交互与离子密度来源 | 已验证 | 可设置账本模式和总氩，用预检检查冲突，显示显式 Ar⁺ 和连续谱有效离子密度。 |
 | P1 OPEN-ADAS 候选复查 | 已完成 | [候选登记](docs/V010A_ARII_DATA_AUDIT.zh.md) 区分 ADF04 态分辨数据、ADF07 电离通道和 ADF11 电荷态有效系数。 |
 | P2 耦合 CR 实装准入 | 受阻 | 等待唯一态映射、独立速率核对及适用范围和许可确认。 |
-| 本轮固定提交与交付 | 已完成（首轮复审 0/0/3，建议已处置） | 本地代码 `281de68` + 复审处置提交；覆盖率回归 276 项（0 skipped）、`tests/test_v010b_composition_closure.py` 23 passed、架构守卫 19 项、前端 23 项、Chromium 7 项通过；待负责人授权推送与 CI。 |
+| 本轮固定提交与交付 | 已完成并合并 | [PR #37](https://github.com/linkeyFuns/ArSpecTwin/pull/37) 合入 `main@4630e16`。本地覆盖率回归 276 项、架构守卫 19 项通过。主线 [常规 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50506724645) 与 [手动全量 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50510278250) 通过。未过滤 `full` 为 3579 通过、419 跳过、16 条警告。 |
 
 ## V0.10-C 层次 C 收尾与补强
 

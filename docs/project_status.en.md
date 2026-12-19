@@ -2,6 +2,12 @@
 
 Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
 
+## V0.10-D merge and full CI
+
+[PR #37](https://github.com/linkeyFuns/ArSpecTwin/pull/37) merged into `main@4630e16`. Both [push CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50506724645) and the [manually dispatched matrix](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50510278250) passed on that commit. The unfiltered Python job recorded 3,579 passed, 419 skipped and 16 warnings. Each filtered Python job recorded 3,579 passed, 41 skipped, 378 deselected and 19 passing architecture checks. Frontend CI ran 23 behavior tests and seven Chromium tests. Skipped tests and discharge validation are tracked separately.
+
+The [V0.10-E argon kinetics review](V010E_ARGON_KINETICS_ADMISSION.zh.md) covers data candidates, level identities, rate verification and the two-charge-state benchmark. Layer D awaits data permission, resolved mapping, independent rate checks and scientific approval.
+
 ## 2026-12-19 V0.10-A/B/C Merged to main in Order
 
 Authorized by the owner, [PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33) (V0.10-A) → [PR #34](https://github.com/linkeyFuns/ArSpecTwin/pull/34) (V0.10-B) → [PR #35](https://github.com/linkeyFuns/ArSpecTwin/pull/35) (V0.10-C) were merged into `main` in order: merge commits `25b0e4e` → `17d8f7c` → `b0f79a6`; #34/#35 were retargeted to `main` after the lower layer merged, each `MERGEABLE / CLEAN` with green checks; remote task branches were auto-deleted by the repository. After merging, the push CI run 50493206936 on `main @ b0f79a6` passed (`frontend`, `quality (3.12)`, `quality (3.13)` success; `full` skipped on push; the `workflow_dispatch` full matrix was not run). Frozen `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`, `EXP-AR-v1.0.0` `PAUSED / BLOCKED`, `m2_eedf` `unreviewed` and layer D `BLOCKED` are unchanged; no tags or releases were created. The S7 checklist for machines with local data and the next B/C/D scope remain for the owner to decide.

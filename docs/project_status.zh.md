@@ -2,6 +2,12 @@
 
 更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## V0.10-D 合并与全量验证
+
+[PR #37](https://github.com/linkeyFuns/ArSpecTwin/pull/37) 已合入 `main@4630e16`。同一提交的[常规 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50506724645)与[手动全量 CI](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/50510278250)均通过。未过滤 Python 任务 3579 通过、419 跳过、16 条警告。Python 3.12 与 3.13 的常规矩阵各 3579 通过、41 跳过、378 按标记过滤，架构守卫各 19 项通过。前端 23 项行为测试和 7 项 Chromium 通过。跳过项及原子线表回归与真实放电验证分别留证。
+
+V0.10-E 的[氩动力学数据审查](V010E_ARGON_KINETICS_ADMISSION.zh.md)记录候选来源、态分辨映射、速率及两电荷态的准入。层次 D 等待数据授权、态映射、速率独立核验和负责人科学确认。
+
 ## 2026-12-19 V0.10-A/B/C 按序合入 main 与合并收口
 
 经负责人授权，按 [PR #33](https://github.com/linkeyFuns/ArSpecTwin/pull/33)（V0.10-A）→ [PR #34](https://github.com/linkeyFuns/ArSpecTwin/pull/34)（V0.10-B）→ [PR #35](https://github.com/linkeyFuns/ArSpecTwin/pull/35)（V0.10-C）顺序合并至 `main`：merge commit `25b0e4e` → `17d8f7c` → `b0f79a6`；#34/#35 在底层合并后 base 改为 `main` 再合并，合并前均为 `MERGEABLE / CLEAN` 且检查全绿；远端任务分支由仓库自动删除。合并后 `main @ b0f79a6` 的 push CI run 50493206936 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` success，`full` 在 push 事件下 skipped；`workflow_dispatch` 全量矩阵未运行）。冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`m2_eedf` `unreviewed` 与层 D `BLOCKED` 不变；未创建标签或发布。有数据环境的 S7 复核清单与后续 B/C/D 范围待负责人决定。
