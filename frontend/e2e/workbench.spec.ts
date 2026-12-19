@@ -261,6 +261,7 @@ test('retires mismatched or unreferenced optical bandwidths on load', async ({ p
   await expect(fwhm).toHaveValue('')
 })
 
+// Synthetic form fixture values for the charge-ledger preflight and sweep-axis UI checks.
 test('checks charge constraints in the model editor and removes dependent sweep axes', async ({ page }) => {
   await page.goto('/')
   const preset = page.getByLabel('科研预设模板（快速初始化）')

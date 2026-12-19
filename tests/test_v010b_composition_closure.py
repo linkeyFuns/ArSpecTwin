@@ -7,6 +7,7 @@ All compositions below are synthetic software test fixtures.
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -14,6 +15,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from arspectwin.atomic.io import file_sha256
+from arspectwin.run import _canonical, _digest
 from arspectwin.simulate.capability_registry import evaluate_scientific_compatibility
 from arspectwin.simulate.composition_closure import (
     evaluate_argon_charge_inventory,
@@ -448,6 +451,10 @@ def test_closure_synthesis_and_observe_expose_inventory(
             "require_quasineutral_argon_only", None,
             {"ar_ii_to_ar_i_density_ratio", "electron_density_m3"},
         ),
+        (
+            "require_quasineutral_argon_only", 1.01e20,
+            {"ar_ii_to_ar_i_density_ratio", "electron_density_m3"},
+        ),
         ("independent", 1.01e20, {"ar_ii_to_ar_i_density_ratio"}),
         ("independent", None, set()),
     ],
@@ -517,3 +524,87 @@ def test_continuum_density_and_origin_are_distinct_from_the_charge_ledger(
     # At fixed electron density, temperature, and path length, continuum emission
     # in this thin model is proportional to the ion density used by the continuum.
     assert integrated_radiance[False] / integrated_radiance[True] == pytest.approx(2.0, rel=1e-6)
+
+
+@pytest.mark.local_raw_data
+def test_independent_mode_with_total_argon_scans_electron_density() -> None:
+    client = TestClient(app)
+    spec = ScientificModelSpec.model_validate(_spec_raw(mode="independent", total=1.01e20))
+    raw = spec.model_dump(mode="json")
+    raw["radiation_structure"] = {
+        **raw["radiation_structure"],
+        "include_continuum": True,
+        "electron_temperature_eV": 2.0,
+    }
+    presets = client.get(f"{ENDPOINT}/presets").json()["builtin_presets"]
+    instrument = next(p for p in presets if p["config_id"] == "array-standard-v08")
+    instrument.update(band_min_nm=430.0, band_max_nm=490.0)
+
+    axes = client.post(f"{ENDPOINT}/spec/sweep-axes", json=raw)
+    assert axes.status_code == 200, axes.text
+    available = {axis["parameter"] for axis in axes.json()}
+    assert "electron_density_m3" in available
+    assert "ar_ii_to_ar_i_density_ratio" not in available
+
+    response = client.post(f"{ENDPOINT}/sweep", json={
+        "scientific_spec": raw, "parameter": "electron_density_m3",
+        "values": [5.0e17, 2.0e18], "instruments": [instrument],
+    })
+    assert response.status_code == 200, response.text
+    dataset = response.json()
+    assert dataset["physical_synthesis_count"] == dataset["total_observations"] == 2
+
+
+@pytest.mark.local_raw_data
+def test_legacy_archive_without_continuum_inventory_fields_replays(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service = VirtualLabService(Path(__file__).resolve().parents[1], tmp_path / "runs")
+    monkeypatch.setattr("backend.routers.scene_lab.virtual_lab_service", service)
+    client = TestClient(app)
+    raw = _spec_raw(mode="independent", electron_density=2.0e18, total=None)
+    raw["radiation_structure"] = {
+        **raw["radiation_structure"],
+        "include_continuum": True,
+        "electron_temperature_eV": 2.0,
+    }
+    response = client.post(
+        f"{ENDPOINT}/spec/synthesize",
+        json={"scientific_spec": raw, "persistence_options": {"save_artifacts": True}},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    inventory = payload["composition_inventory"]
+    assert inventory["continuum_ion_density_m3"] == pytest.approx(1.0e18)
+    assert inventory["continuum_ion_density_basis"] == "explicit_argon_ion"
+
+    # Synthetic pre-V0.10-D archive fixture: drop the two new inventory fields and
+    # recompute artifact/receipt digests so the archive integrity checks still pass.
+    output = tmp_path / "runs" / "virtual_lab" / payload["run_id"] / "output"
+    result_path = output / "result.json"
+    stored_result = json.loads(result_path.read_bytes())
+    stored_inventory = stored_result["composition_inventory"]
+    assert stored_inventory.pop("continuum_ion_density_m3") == pytest.approx(1.0e18)
+    assert stored_inventory.pop("continuum_ion_density_basis") == "explicit_argon_ion"
+    result_path.write_bytes(_canonical(stored_result) + b"\n")
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    for entry in manifest["artifacts"]:
+        if entry["path"] == "result.json":
+            entry.update(bytes=result_path.stat().st_size, sha256=file_sha256(result_path))
+    manifest_path.write_bytes(_canonical(manifest) + b"\n")
+    receipt_path = output / "receipt.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    receipt.pop("content_sha256")
+    receipt["manifest_sha256"] = file_sha256(manifest_path)
+    receipt["content_sha256"] = _digest(receipt)
+    receipt_path.write_bytes(_canonical(receipt) + b"\n")
+
+    archived = client.get(payload["artifacts"]["result.json"])
+    assert archived.status_code == 200, archived.text
+    archived_inventory = archived.json()["composition_inventory"]
+    assert "continuum_ion_density_m3" not in archived_inventory
+    assert "continuum_ion_density_basis" not in archived_inventory
+    replayed = client.post(f"{ENDPOINT}/runs/{payload['run_id']}/replay")
+    assert replayed.status_code == 200, replayed.text
+    assert replayed.json()["replay_matched"] is True
