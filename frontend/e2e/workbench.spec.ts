@@ -257,4 +257,3 @@ test('keeps abundance conversion and diagnostic results paired with the active d
   await timing.press('Tab')
   await expect(synth).toBeEnabled()
 })
-})
