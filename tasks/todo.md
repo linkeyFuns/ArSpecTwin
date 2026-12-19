@@ -3431,7 +3431,16 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第三轮独立复审（`9e2fae8` + `df0cd13`）Critical 0 / Required 2 / Suggestion 4：R1 为测试文件引入 Ruff E501 致 CI 失败而记录声称通过；R2 为分支头推进到 `bb0fca1` 但文档未同步固定提交。补修：`bb0fca1` 拆分超长行；`17dde18` 统一定义域清理语义（结果不满足变化线宽/数值起始宽度即清除，含冲突 patch）并补断言；本记录与验收报告、PR 同步。
 2. **能力**。变化线宽 ILSF 定义域仅在有效前置条件下保留；起始宽度失效、宽度转为固定或冲突 patch 时清除为 null，不再产生后端拒绝组合；固定宽度不再携带冗余定义域。
-3. **命令与结果**。`ruff check .` 通过；`mypy src backend` 484 文件通过；`tests/test_v010a_ilsf_domain.py` 15 passed；3 文件 42 passed；8 文件 69 passed / 5 skipped；带覆盖率回归（前次同集合）202 passed / 51 skipped；19 项架构守卫 0 失败；前端 `npm test` 18 passed、lint 0/0、build 通过、Chromium E2E 5 passed；教材与文档校验通过。`contract_v2.py` blob 仍 `7a450905…`。最新提交的 GitHub Actions 结果以 PR #33 为准。
+3. **命令与结果**。`ruff check .` 通过；`mypy src backend` 484 文件通过；`tests/test_v010a_ilsf_domain.py` 15 passed；3 文件 42 passed；8 文件 69 passed / 5 skipped；带覆盖率回归（相同 Python 源码状态）202 passed / 51 skipped；19 项架构守卫 0 失败（Python 源码自 `c3d0739` 后未变，后续仅前端/测试/文档改动）；前端 `npm test` 18 passed、lint 0/0、build 通过、Chromium E2E 5 passed；教材与文档校验通过。`contract_v2.py` blob 仍 `7a450905…`。最新提交的 GitHub Actions 结果以 PR #33 为准。
 4. **科学影响**。未改动物理公式、常数、容差、数值算法或冻结契约；仅参数角色元数据、前端配置编辑一致性、测试与文档记录变化；不提升科学验证等级，`EXP-AR` 与 `m2_eedf` 状态不变。
 5. **已知问题与未运行项**。第四轮固定提交确认复审进行中；本机缺 `data/raw/`、`reports/` 未运行 raw/report 标记测试与五组正演回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留记录；V0.10-B 层次 C 审批待负责人。
 6. **接续计划**。第四轮复审通过且 PR CI 全绿后，由负责人授权决定合并（不得未授权合并或打 tag）。下一轮接手建议：任务与起始提交｜V0.10-B 模型深化（层次 A 完善 + B 显式化 + 受控 C；D 保持 BLOCKED），起点 `17dde18` 或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜可写实施、`high`；选择理由｜在既有 L0–L6 与科学契约内实现受控账本约束并保持证据边界，与审查会话分离；交付与验收｜负责人批准层次 C 定义后实现并通过定向/全量回归与独立复审。回滚按本分支提交独立撤销。
+
+### V0.10-A 第四轮独立只读复审确认
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第四轮全新只读复审（固定提交 `17dde18` + 文档 `dcc0285`）Critical 0 / Required 0 / Suggestion 3；同步本记录、验收报告 §1/§6/§7/§11 与 PR #33 评论，无再改代码/测试。
+2. **能力**。确认第三轮 Required 2 项（Ruff E501、固定提交漂移）与 Suggestion 4 项全部闭环；四轮复审后无未闭环 Critical/Required；固定提交与 HEAD 仅差文档；合并闸门在 CI 全绿前提下满足。
+3. **命令与结果**。复审独立复跑：`tests/test_v010a_ilsf_domain.py` 15 passed、3 文件 42 passed、8 文件 69 passed / 5 skipped；Ruff（`17dde18` 与 HEAD）通过、mypy 484 通过、OpenAPI 一致、依赖边界通过、教材校验通过、前端 18 tests 与 lint 0/0 通过、`contract_v2.py` 指纹未变；`editInstrument` 各分支以只读 Node 复现并与后端校验一致。
+4. **科学影响**。本补记无代码/测试/物理或证据等级变化；先前补修仍仅涉及参数角色元数据、前端配置编辑一致性、测试与文档。
+5. **已知问题与未运行项**。PR #33 CI（run 50466679013，head `dcc0285`）在复审查询时 quality 3.12/3.13 仍在运行（frontend 已 success）；本机缺 `data/raw/`、`reports/` 未运行 raw/report 标记测试与五组正演回放；既有 16 条 pytest 警告与 Node 20 弃用通知保留；V0.10-B 层次 C 审批待负责人。
+6. **接续计划**。待 PR #33 的 quality 3.12/3.13 全绿后，由负责人授权决定合并（不得未授权合并或打 tag）。下一轮接手建议：任务与起始提交｜V0.10-B 模型深化（层次 A 完善 + B 显式化 + 受控 C；D 保持 BLOCKED），起点 `17dde18` 或合并后 `main`；智能体或平台｜Codex Desktop（备选 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜可写实施、`high`；选择理由｜在既有 L0–L6 与科学契约内实现受控账本约束并保持证据边界，与审查会话分离；交付与验收｜负责人批准层次 C 定义后实现并通过定向/全量回归与独立复审。回滚按本分支提交独立撤销。

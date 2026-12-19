@@ -10,13 +10,13 @@
 
 | 交付 | 状态 | 证据 |
 |---|---|---|
-| P1 波长相关仪器线宽坐标问题修复 | 已完成（待独立只读复审） | 新增 `ilsf_fwhm_domain_nm` 物理波长定义域；后端适配与前端编辑冻结原物理坐标；`tests/test_v010a_ilsf_domain.py`（15 项）与前端行为测试（18 项）通过 |
+| P1 波长相关仪器线宽坐标问题修复 | 已完成（四轮独立只读复审通过，见 §11） | 新增 `ilsf_fwhm_domain_nm` 物理波长定义域；后端适配与前端编辑冻结原物理坐标；`tests/test_v010a_ilsf_domain.py`（15 项）与前端行为测试（18 项）通过 |
 | P1 新增科学回归测试 | 已完成 | 固定/变化线宽、缩小/扩大窗口、同介质与介质切换拒绝、标定/用户假设参数、保存/恢复/观测/扫描、历史重放与数值一致性对照 |
 | P1 Ar II 数据可用性审查 | 已完成 | [V0.10-A Ar II 数据可用性审查](V010A_ARII_DATA_AUDIT.zh.md)，含四态矩阵、缺口与解锁条件 |
 | P1 V0.10 物理模型扩展方案 | 已完成 | [V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md)，层次 A–D 与审批事项 |
 | 科学验证边界维持 | 维持 | `EXP-AR-v1.0.0`：`PAUSED / BLOCKED`；`m2_eedf`：`unreviewed`；E4–E6 门禁不变；未提升任何验证等级 |
 | 工程测试与质量门禁 | 通过（见 §6） | Ruff、mypy、依赖边界、定向回归、19 项架构守卫、前端 lint/build/test、Chromium E2E、文档校验 |
-| 固定提交独立只读复审 | 待另一全新只读会话完成 | 见 §10 |
+| 固定提交独立只读复审 | 已完成（第 4 轮 Critical 0 / Required 0 / Suggestion 3） | 见 §11 与 PR #33 评论 |
 
 ## 2. P1：波长相关仪器线宽坐标修复
 
@@ -172,7 +172,7 @@
 | 冻结契约指纹 | `git rev-parse HEAD:src/arspectwin/spectra/contract_v2.py` | `7a450905fba892d1a7f920458a69256384c46160` |
 | 五组历史正演 | `.venv/Scripts/python.exe -m scripts.check_forward_replay --compare reports/v03-forward-reference-620757d.json` | 未运行：`reports/` 本地为空（无冻结参考文件）；五组正演输入依赖 `data/raw`/`reports`，本机不可用 |
 
-> 说明：`9e2fae8` 曾引入一处 101 字符断言行（Ruff E501），已由 `bb0fca1` 修复；`17dde18` 起上述 Ruff/mypy/测试/文档校验结果均基于最新代码状态复跑通过。
+> 说明：`9e2fae8` 曾引入一处 101 字符断言行（Ruff E501），已由 `bb0fca1` 修复。`17dde18` 起上述 Ruff/mypy/测试/文档校验结果基于最新代码状态复跑通过；带覆盖率回归（202 passed / 51 skipped）与 19 项架构守卫（0 失败）在相同 Python 源码状态实测（Python 源码自 `c3d0739` 后未变，后续仅前端、测试与文档改动）。最新 CI quality 3.12/3.13 结果见 PR #33。
 
 未运行项与原因：本地全量 pytest（依赖 `data/raw/`、`reports/` 的 marker 用例按项目约定跳过；CI 等价全集由
 GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-reference-620757d.json`）；`local_raw_data` /
@@ -180,7 +180,7 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
 
 ## 7. 未解决问题及风险
 
-- 独立只读复审：已完成三轮全新只读复审（见 §11）；第三轮 Required 已由 `bb0fca1`、`17dde18` 及后续文档同步处理，第四轮固定提交确认复审记录见 PR #33 评论。
+- 独立只读复审：已完成四轮全新只读复审（见 §11）；第 4 轮在固定提交 `17dde18` + 文档同步 `dcc0285` 上为 Critical 0 / Required 0 / Suggestion 3，第三轮 Required 全部闭环；合并以 PR #33 CI 全绿与负责人授权为准。
 - 无 `data/raw/` 与 `reports/` 的机器上无法本地验证五组历史正演与原始数据测试；由有本地数据的开发机与 CI 复核。
 - Ar II 动力学数据仍缺失；层次 D 维持 `BLOCKED`。`m2_eedf` 仍 `unreviewed`，`EXP-AR` 仍 `PAUSED / BLOCKED`。
 - 既有 16 条 pytest 警告与 GitHub Actions Node 20 弃用通知未清除（记录在案，不作降标准处理）。
@@ -231,5 +231,10 @@ GitHub Actions 执行）；五组历史正演回放（缺 `reports/v03-forward-r
    报告 §2.2 未记录定义域清除语义；报告 EOF 多余空行与 todo 表述不精确。
    处置：`bb0fca1` 拆分断言行使 Ruff 通过；`17dde18` 统一定义域清理语义（结果不满足变化线宽/数值起始宽度的
    前置条件即清除，包括显式冲突 patch；补充断言），并同步本报告 §2.2/§7/§10/§11、todo 与 PR 记录。
-4. **第四轮（固定提交 `17dde18` + 文档同步提交，另一全新只读会话）**：结论见 PR #33 评论；
-   本轮要求确认第三轮 Required 闭环、Ruff/测试/文档与固定提交一致，以及无新增 Critical/Required。
+4. **第四轮（固定提交 `17dde18` + 文档同步 `dcc0285`，另一全新只读会话）**：结论 **Critical 0 / Required 0 / Suggestion 3**。
+   独立核实：第三轮 Required 2 项与 Suggestion 4 项全部闭环；`git diff --stat 17dde18..HEAD` 仅文档；Ruff 在 `17dde18` 通过、
+   `9e2fae8` 的 E501 与 `bb0fca1` 修复可复核；42/15/69 项 Python 测试、15 项定向、前端 18 tests 与 lint、mypy 484、
+   OpenAPI 一致、依赖边界、教材校验与冻结契约指纹均独立复跑通过；`editInstrument` 各分支实测与后端校验一致。
+   3 条低风险 Suggestion：报告 §1/§7/§11 状态与第四轮结论同步（已在本轮文档提交落盘）、前端对显式反向定义域仅随后端拒绝
+   （既有后端校验已覆盖，非本轮引入）、带覆盖率回归与 19 项守卫的实测状态说明（Python 源码自 `c3d0739` 后未变，
+   本轮仅前端/测试/文档变化；CI quality 3.12/3.13 结果以 PR #33 为准）。合并闸门在 CI 全绿前提下满足。
