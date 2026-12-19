@@ -3543,3 +3543,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。确认双电荷态基准仅用于合成对照。未开放生产耦合动力学，速率、公式与数据许可各自受原科学准入约束。
 5. **已知问题与未运行项**。V0.10-E 仍为本地分支。归档的历史 NGFSRDW v0.1.0 原始文件须恢复到清单指定身份后才能复跑相关对比。层次 D 仍等待逐态、低电荷复合及许可证据，未验证真实放电。
 6. **接续计划**。以 `46bf91c` 为科学审查起点，推荐 DeepSeek · `deepseek-v4-pro` · Thinking 只读核对低电荷复合来源并整理逐文件许可申请草稿。选择理由是并列核对数据渠道、态尺度和权限。账号可用性待核实，备选 Codex · `gpt-6.3-astra` · `high`。验收以负责人取得书面许可并确认目标态集、过程与数据适用域为准。
+
+### V0.10-E 后续：低电荷复合来源核对与许可申请草稿
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档（建议的 DeepSeek · `deepseek-v4-pro` 与备选 Codex · `gpt-6.3-astra` 账号未调用、可用性未核实）。基于 `codex/v010e-argon-kinetics-admission @ 5f2d9d9` 新建分支 `codex/v010e-low-charge-license-prep`；新增 [V0.10-E 后续说明](../docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md)，登记 `TASKS.md`、`tasks/plan.md`、`docs/README.md`、`docs/provenance/DATA_LICENSES.md` 并在 `docs/V010E_ARGON_KINETICS_ADMISSION.zh.md` 添加链接。未改代码、测试、物理公式、数据清单或冻结契约；未下载任何 OPEN-ADAS 数据文件，未发送许可申请。
+2. **能力**。只读解析 OPEN-ADAS 氩元素目录（624 条，与页面标注一致）复核低电荷缺口：无 ADF08；ADF09 仅 Ar4+ 与 Ar6+–Ar17+（77 条）；ADF48 仅 Ar4+–Ar18+（30 条）；Ar1+ 无 ADF08/ADF09/ADF48 条目。新增记录目录条目 ADF07 `dere07#ar.dat`、ADF11 `prb89_ar.dat` 与旧版 `scd85/acd85/scd74/acd74`（仅目录元数据，内容未审查）。整理逐文件授权范围（含逐项授权问题）、剩余数据缺口表与中英文许可申请草稿（含官方条款原文与联系渠道）。
+3. **命令与结果**。只读抓取 OPEN-ADAS 条款/关于/联系/ADF08/ADF09 说明与氩元素目录及 ADAS 官方联系页（2026-12-19）；本地脚本解析目录 624 条并按数据类/电荷态统计；`docs/textbook/verify_textbook.py` 通过；新增/改动文档 Markdown 校验 0 错（`tasks/plan.md`、`tasks/todo.md` 历史既有问题不变）；未运行 Python/前端测试（无代码/测试改动）；未下载数据、未发送申请。建议的 DeepSeek/Codex 账号未调用。
+4. **科学影响**。无物理公式、参数、证据等级或数据状态变化；层次 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。确认为许可申请与缺口裁决提供可追溯依据，不构成许可、数据审查通过或速率批准。
+5. **已知问题与未运行项**。分支尚未推送、未创建 PR；未发送许可申请、无书面许可；目录条目内容/版本/温区/哈希未核对（未下载）；ADAS 联系页邮箱为混淆显示，需负责人从官方页面核对；其他来源（LXCat Puech/NGFSRDW、NIST）权限仍待负责人决定；NGFSRDW v0.1.0 历史摘要不符未恢复。
+6. **接续计划**。待负责人审定逐文件授权范围与剩余缺口表并由负责人发送许可申请；是否推送本分支/创建 PR 需授权。下一轮接手建议：任务与起始提交｜负责人审定并发送许可申请或选择其他低电荷复合来源，起点本分支固定提交或 V0.10-E 分支 `5f2d9d9`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划/文档或独立只读审查、`high`；选择理由｜涉及许可发送与科学假设决策，须与实现会话分离；交付与验收｜取得书面许可并归档后按 V0.10-E §2–§3 做文件级审查，层 D 仍 `BLOCKED`。回滚按本分支提交独立撤销。

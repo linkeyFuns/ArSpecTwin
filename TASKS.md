@@ -1,5 +1,17 @@
 # 当前任务
 
+## V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿
+
+基线 `codex/v010e-argon-kinetics-admission @ 5f2d9d9`，任务分支 `codex/v010e-low-charge-license-prep`。[说明](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) · [V0.10-E 准入报告](docs/V010E_ARGON_KINETICS_ADMISSION.zh.md)
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 低电荷复合目录只读核对 | 已完成 | OPEN-ADAS 氩目录 624 条解析：无 ADF08；ADF09 仅 Ar4+ 与 Ar6+–Ar17+（77 条）；ADF48 仅 Ar4+–Ar18+（30 条）；Ar1+ 无低电荷 RR/DR/ADF48 条目 |
+| 新增目录条目登记 | 已完成 | 记录 ADF07 `dere07#ar.dat`、ADF11 `prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74`（仅目录元数据，内容未审查） |
+| 逐文件授权范围与缺口表 | 已完成（待负责人审定） | 列出待申请 OPEN-ADAS 文件及逐项授权问题、其他来源边界、低电荷 RR/DR 与映射/假设缺口 |
+| 许可申请草稿 | 已完成（待负责人审定发送） | 中文说明与英文正文草稿；未发送、未取得许可、未下载数据文件、未导入项目 |
+| 后续科学准入 | 受阻 | 层次 D 继续 `BLOCKED`；需书面许可、低电荷复合来源与逐态速率核验 |
+
 ## V0.10-E 原子动力学数据体系与耦合模型准入
 
 基线 `main@4630e16`，任务分支 `codex/v010e-argon-kinetics-admission`。[开发计划](tasks/plan.md#v010-e-原子动力学数据体系与耦合模型准入)

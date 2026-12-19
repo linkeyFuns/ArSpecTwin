@@ -34,6 +34,7 @@
 | 11 | [V0.10-B 受控总氩/电荷账本约束](V010B_COMPOSITION_CLOSURE.zh.md) | 层次 C 受控账本、独立布居显式化、边界声明与验证 |
 | 12 | [V0.10-C 层次 C 收尾与补强](V010C_LAYER_C_CLOSURE.zh.md) | 层次 C 定义与证据身份确认、前端只读展示、S6/S7 处置与复核清单 |
 | 13 | [V0.10-E 氩原子动力学数据审查与耦合模型准入](V010E_ARGON_KINETICS_ADMISSION.zh.md) | 数据可用性与授权矩阵、态分辨映射、速率核验及双电荷态设计 |
+| 14 | [V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿](V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) | Ar 目录低电荷 RR/DR 缺口复核、逐文件授权范围、待决缺口与许可申请草稿 |
 
 ---
 
