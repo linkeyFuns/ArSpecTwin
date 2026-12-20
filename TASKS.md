@@ -12,7 +12,9 @@
 | 23 目标态反应需求矩阵 | 已完成 | [V010F1_TARGET_NETWORK_MATRIX.zh.md](docs/V010F1_TARGET_NETWORK_MATRIX.zh.md)：23 态占位标签、逐过程通道/状态、分支与扩态评估、禁止置零与自动映射 |
 | 低电荷复合缺口与 Ar III 边界 | 已完成 | [V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md](docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md)、[V010F1_ARIII_BOUNDARY_PLAN.zh.md](docs/V010F1_ARIII_BOUNDARY_PLAN.zh.md) |
 | 个人研究手册与逐文件接入清单 | 已完成 | [V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md](docs/V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md)、[V010F1_DATA_INTAKE_CHECKLIST.zh.md](docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md)；仓库分离、下载前置条件与回执模板 |
-| 验证与交付 | 本地已通过（待独立复审/推送） | 定向 79 passed / 1 skipped；覆盖率回归 351 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 490、OpenAPI、导入边界、教材、前端 23 tests/lint/build、五组正演自比较通过；真实文件与层 D 仍等待许可/数据/审批 |
+| 验证与交付 | 本地已通过（待独立复审/推送） | 定向 79 passed / 1 skipped；覆盖率回归（`pytest tests/test_v010f1_adf_parsers.py tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_heldout_density.py tests/test_v010a_ilsf_domain.py tests/test_v010b_composition_closure.py tests/test_v08_r*.py tests/test_v09*.py tests/test_v091_*.py tests/test_v092_*.py tests/test_v093_*.py tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_eedf_network.py tests/test_v07_transient_cr_and_sr430.py --cov=arspectwin --cov=backend --cov-report=json:v010f1-coverage.json -q`）351 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 490、OpenAPI、导入边界、教材、前端 23 tests/lint/build、五组正演自比较通过；真实文件与层 D 仍等待许可/数据/审批 |
+
+覆盖率回归命令见上表；本机本地数据为 `data/raw/` 13 文件 + 1 子目录（共 14 项）、`reports/` 94 项、`data/processed/` 2 项。
 
 ## V0.10-F 前置最终整改与科学数据准备
 
