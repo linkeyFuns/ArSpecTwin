@@ -46,6 +46,7 @@ frontend/playwright-report/
 data/raw/*
 data/processed/*
 data/calibration/*
+/data/private/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/calibration/.gitkeep

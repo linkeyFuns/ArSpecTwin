@@ -30,6 +30,7 @@ from numpy.typing import NDArray
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
 from arspectwin.atomic import file_sha256
+from arspectwin.atomic.kinetic_admission import AR_COUPLED_CR_READINESS, CoupledCRReadiness
 from arspectwin.atomic.nist import snapshot_from_nist_asd_tsv
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
@@ -903,6 +904,7 @@ class VirtualCapabilitiesResponse(StrictModel):
     )
     physical_quantities: tuple[PhysicalQuantityEntry, ...] = PHYSICAL_QUANTITY_DICTIONARY
     unimplemented_do_not_claim: tuple[str, ...] = UNIMPLEMENTED_CAPABILITIES
+    coupled_cr_readiness: CoupledCRReadiness = AR_COUPLED_CR_READINESS
 
 
 class VirtualCompatibilityCheckRequest(StrictModel):
