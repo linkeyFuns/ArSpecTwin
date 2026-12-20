@@ -1,5 +1,19 @@
 # 当前任务
 
+## V0.10-F1/F2 原子数据科学研究与解析器开发
+
+基线 PR #40 `codex/v010f-data-intake-prep @ 0605148`（PR #40 `OPEN / CLEAN`，待负责人批准合并，未擅自合并）；任务分支 `codex/v010f1-atomic-data-parsers`。双轨：轨 A 个人本地研究指南（不入库、不下载未授权数据）；轨 B 公开格式规范与原创合成夹具解析器。未新增物理公式/速率，层 D 仍 `BLOCKED`。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 开发前审查与 PR #40 验收 | 已完成 | PR #40 `0605148` CI run 50606855116 全绿（frontend、quality 3.12/3.13）；未合并，等待负责人批准 |
+| 公开 ADF 格式说明 | 已完成 | [V010F1_ADF_FORMAT_REFERENCE.zh.md](docs/V010F1_ADF_FORMAT_REFERENCE.zh.md)：ADF04/07/11 官方字段、单位、子集边界与待确认问题 |
+| 通用解析器与原创夹具 | 已完成（合成夹具；待真实文件验证） | `src/arspectwin/atomic/adf_parsers.py`：`parse_adf04`/`parse_adf07`/`parse_adf11`；`tests/test_v010f1_adf_parsers.py` 6 项；不解析真实受限数据、不增加物理转换或推断缺失值 |
+| 23 目标态反应需求矩阵 | 已完成 | [V010F1_TARGET_NETWORK_MATRIX.zh.md](docs/V010F1_TARGET_NETWORK_MATRIX.zh.md)：23 态占位标签、逐过程通道/状态、分支与扩态评估、禁止置零与自动映射 |
+| 低电荷复合缺口与 Ar III 边界 | 已完成 | [V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md](docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md)、[V010F1_ARIII_BOUNDARY_PLAN.zh.md](docs/V010F1_ARIII_BOUNDARY_PLAN.zh.md) |
+| 个人研究手册与逐文件接入清单 | 已完成 | [V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md](docs/V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md)、[V010F1_DATA_INTAKE_CHECKLIST.zh.md](docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md)；仓库分离、下载前置条件与回执模板 |
+| 验证与交付 | 本地已通过（待独立复审/推送） | 定向 79 passed / 1 skipped；覆盖率回归 351 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 490、OpenAPI、导入边界、教材、前端 23 tests/lint/build、五组正演自比较通过；真实文件与层 D 仍等待许可/数据/审批 |
+
 ## V0.10-F 前置最终整改与科学数据准备
 
 复用 [PR #40](https://github.com/linkeyFuns/ArSpecTwin/pull/40) 的 `codex/v010f-data-intake-prep`，审查基线 `4ad97e0`，主线基线 `9957662`。

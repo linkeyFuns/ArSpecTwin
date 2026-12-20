@@ -37,6 +37,7 @@
 | 14 | [V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿](V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) | Ar 目录低电荷 RR/DR 缺口复核、逐文件授权范围、待决缺口与许可申请草稿 |
 | 15 | [V0.10-E 原子数据规范与耦合 CR 验证](V010E_ATOMIC_INFRASTRUCTURE.zh.md) | 规范表、数据准入、解析算例和 V0.10-F 接入顺序 |
 | 16 | [V0.10-F 数据接入前置：接入规范、数据需求矩阵与适配骨架](V010F_DATA_INTAKE_PREP.zh.md) | 结构化元数据、准入门禁、回执模板、Ar I/Ar II 需求矩阵与合成适配骨架 |
+| 17 | V0.10-F1/F2：[ADF 格式说明](V010F1_ADF_FORMAT_REFERENCE.zh.md) · [个人研究手册](V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md) · [23 态反应矩阵](V010F1_TARGET_NETWORK_MATRIX.zh.md) · [低电荷缺口](V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md) · [Ar III 边界](V010F1_ARIII_BOUNDARY_PLAN.zh.md) · [接入清单](V010F1_DATA_INTAKE_CHECKLIST.zh.md) | 公开 ADF04/07/11 规范与合成解析器、个人研究手册、23 目标态矩阵、低电荷/Ar III 与许可后接入清单 |
 
 ---
 

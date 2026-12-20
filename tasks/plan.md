@@ -971,3 +971,14 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 4. 定向 pytest、Ruff、mypy、教材、前端、历史正演和 19 项架构标准通过后，汇总最终 SHA 上的独立只读复审及常规、未过滤 GitHub CI。保持层 D、`m2_eedf`、`EXP-AR-v1.0.0` 原科学门禁和冻结 `contract_v2.py`。负责人单独决定合并和发布。
 
 接手建议：任务与起始提交｜PR #40 最终整改固定 SHA，之后从复审通过的固定版本开展授权数据接入；平台｜Codex Desktop；模型｜`gpt-6.3-astra`，备选 `gpt-6.2-astra`；模式｜`high` 新会话独立只读，收到书面许可和原表后由另一个可写会话接入；理由｜分别验证软件门禁和具备授权的科学数据；验收｜固定 SHA 无未闭环 Critical/Required，逐文件许可和独立单位、态映射、物理对照齐备。实际本轮实现为 Codex GPT-6，宿主未展示精确版本 ID。
+
+## V0.10-F1/F2 原子数据科学研究与解析器开发（2026-12-20）
+
+基线为 PR #40 `codex/v010f-data-intake-prep @ 0605148`（PR #40 为 `OPEN / MERGEABLE / CLEAN`，CI run 50606855116 全绿；未合并，等待负责人明确批准，未擅自合并）。任务分支 `codex/v010f1-atomic-data-parsers`。本轮采用双轨：轨 A 为负责人本地个人科研数据研究指南（与仓库完全分离，许可前不下载）；轨 B 为公开 ADF 格式规范与原创合成夹具解析器。未下载/导入受限数据，未新增物理公式、速率或映射推断，层 D 仍 `BLOCKED`。
+
+- **交付**：[ADF 格式说明](../docs/V010F1_ADF_FORMAT_REFERENCE.zh.md)、[个人研究手册](../docs/V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md)、[23 态反应矩阵](../docs/V010F1_TARGET_NETWORK_MATRIX.zh.md)、[低电荷缺口报告](../docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md)、[Ar III 边界计划](../docs/V010F1_ARIII_BOUNDARY_PLAN.zh.md)、[逐文件接入清单](../docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md)；`src/arspectwin/atomic/adf_parsers.py` 与 `tests/test_v010f1_adf_parsers.py`。
+- **解析器范围**：`parse_adf04` 支持公开基础固定列与 ITYP=3 子集并显式拒绝高级母项/其他 ITYP/非激发跃迁；`parse_adf07` 支持 NSEL/ISEL、温度 eV 与 SZD cm³/s；`parse_adf11` 支持未分辨 log10 温密网格与 Z1 分块并显式拒绝分辨/亚稳布局；仅忠实提取，不做单位/物理转换或缺失值推断。
+- **验收结果（本地）**：定向 8 文件 79 passed / 1 skipped（符号链接 Windows 权限跳过）；带覆盖率回归 351 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff 通过；mypy 490 文件通过；OpenAPI 一致；`audit_package_imports --check` 与 `verify_textbook.py` 通过；前端 23 tests、lint 0/0、build 通过；`check_forward_replay` 5 例自比较一致；`contract_v2.py` blob 仍 `7a450905…`。raw/report 标记用例因本机数据目录为空跳过；分支未推送、无 PR/CI。
+- **回滚**：新增代码/测试/文档可按提交独立撤销；不触碰冻结契约、层 D 状态或既有数据清单。
+
+接手建议：任务与起始提交｜V0.10-F1/F2 固定提交独立只读复审，起点本分支最终提交或 PR #40 合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查（新会话）或授权工作站上的可写实施、`high`；选择理由｜解析器格式边界、目标态需求与低电荷/Ar III 科学计划需与实现分离审查；交付与验收｜固定提交独立复审无未闭环 Critical/Required、CI 全绿；许可与数据到位后按 [逐文件接入清单](../docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md) 接入，层 D 另行审批。

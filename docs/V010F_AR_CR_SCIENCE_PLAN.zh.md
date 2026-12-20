@@ -52,3 +52,5 @@ Ar II 基态到 Ar III 的阈值为 27.62967 eV。此次所选 Ar II 4p 上态�
 2. **数学与截断**　用已通过的合成解析算例回归矩阵指数及稳态，再用独立求解的同输入网络对照实际数据上的布居、守恒、非负性和稳态/瞬态一致性。比较扩态、Ar III 和末态分配敏感度，预先登记可接受变化。
 3. **独立观测**　使用同体积的绝对校准 OES、多条 Ar I 与 Ar II 线、独立探针或 Thomson 散射得到的电子条件，并用吸收或激光诊断约束 Ar I 亚稳态。用共享上态分支比校核相对响应与光学薄假设。安排未参与拟合的工况和时间段，报告光谱、丰度与时域残差及不确定度。现有中性文献只能作为 Ar I 子网对照。
 4. **冻结和审批**　先固定数据、模型域、实验方案与比较阈值，再执行盲样验证。分别登记解析 E2、合成闭环 E3、标定 E4、独立实验 E5 和跨条件复现 E6 的证据。层次 D 的产品入口须另行获负责人批准。
+
+配套 V0.10-F1/F2 文档：[23 态反应需求矩阵](V010F1_TARGET_NETWORK_MATRIX.zh.md) · [低电荷复合缺口报告](V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md) · [Ar III 边界评估计划](V010F1_ARIII_BOUNDARY_PLAN.zh.md) · [ADF 格式说明](V010F1_ADF_FORMAT_REFERENCE.zh.md) · [个人数据研究手册](V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md) · [逐文件接入清单](V010F1_DATA_INTAKE_CHECKLIST.zh.md)。

@@ -125,3 +125,5 @@
 
 - 下一轮建议：按 PR #40 最终整改固定提交完成独立只读复审和 CI 验收。许可和数据到位后进入 V0.10-F 真实数据接入，按 §3 建立回执、解析已批准文件、转换为 `AtomicKineticDataset`、完成逐态映射与独立单位及详细平衡对照。层 D 的实现与开放另行审批。
 - 交接六要素：任务与起始提交｜V0.10-F 数据接入前置推送/复审或真实数据接入，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查或授权工作站上的可写实施、`high`；选择理由｜涉及许可范围、态映射与速率准入，需与实现会话分离；交付与验收｜固定提交复审无未闭环 Critical/Required；真实接入需书面许可归档、独立对照与负责人科学批准。
+
+V0.10-F1/F2 补充：[公开 ADF 格式说明](V010F1_ADF_FORMAT_REFERENCE.zh.md) · [通用解析器与合成夹具](../src/arspectwin/atomic/adf_parsers.py) · [个人科研数据研究手册](V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md) · [23 态反应矩阵](V010F1_TARGET_NETWORK_MATRIX.zh.md) · [低电荷复合缺口](V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md) · [Ar III 边界计划](V010F1_ARIII_BOUNDARY_PLAN.zh.md) · [取得许可后的逐文件接入清单](V010F1_DATA_INTAKE_CHECKLIST.zh.md)。
