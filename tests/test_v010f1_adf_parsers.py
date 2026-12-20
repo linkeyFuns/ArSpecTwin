@@ -294,3 +294,19 @@ def test_adf04_accepts_fortran_exponent_markers_in_numeric_fields() -> None:
     )
     assert parsed.header_text == "1.09679D+05"
     assert parsed.levels[1].excitation_energy_cm1 == pytest.approx(93143.0)
+
+
+def test_adf11_dashed_lines_between_coefficient_rows_and_minimum_length() -> None:
+    text = _adf11_text()
+    between_rows = text.replace(
+        " -11.0 -10.0 -9.0 -8.0\n -7.0 -6.0 -5.0 -4.0",
+        " -11.0 -10.0 -9.0 -8.0\n---\n -7.0 -6.0 -5.0 -4.0",
+        1,
+    )
+    parsed = parse_adf11(between_rows)
+    assert parsed.blocks[0].log10_coefficients[1] == pytest.approx((-7.0, -6.0, -5.0, -4.0))
+    assert parse_adf11(text + "\n---").blocks[0].stage == 1
+    with pytest.raises(ValueError, match="unexpected trailing content"):
+        parse_adf11(text + "\n--")
+    with pytest.raises(ValueError, match="unexpected trailing content"):
+        parse_adf11(text + "\n--- ---")
