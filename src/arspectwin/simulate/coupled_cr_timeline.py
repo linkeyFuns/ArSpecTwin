@@ -13,7 +13,6 @@ from __future__ import annotations
 import contextlib
 import json
 from dataclasses import dataclass, replace
-from hashlib import sha256
 from math import isfinite
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -35,6 +34,7 @@ from arspectwin.kinetics.coupled_cr import (
 from arspectwin.schemas import Transition, WavelengthMedium
 from arspectwin.simulate.coupled_cr_forward import (
     CoupledCRPeriod,
+    _array_sha256,
     _canonical_sha256,
     _instrument_model_payload,
     _RadianceSource,
@@ -142,15 +142,6 @@ class ValidatedCoupledCRTimelineArtifact:
     synthetic_test_only: bool
     sample_count: int
     exposure_count: int
-
-
-def _array_sha256(values: Any) -> str:
-    array = np.ascontiguousarray(values)
-    digest = sha256()
-    digest.update(str(array.dtype).encode("ascii"))
-    digest.update(json.dumps(list(array.shape)).encode("ascii"))
-    digest.update(array.tobytes())
-    return "sha256:" + digest.hexdigest()
 
 
 def _selected_transitions(

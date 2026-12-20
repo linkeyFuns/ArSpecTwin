@@ -13,10 +13,9 @@ import json
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
-from hashlib import sha256
 from itertools import product
 from math import isfinite
-from typing import Any, Literal
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -43,7 +42,11 @@ from arspectwin.simulate.coupled_cr_experiment import (
     evaluate_coupled_cr_experiment,
     make_coupled_cr_observation,
 )
-from arspectwin.simulate.coupled_cr_forward import _canonical_sha256, _instrument_model_payload
+from arspectwin.simulate.coupled_cr_forward import (
+    _array_sha256,
+    _canonical_sha256,
+    _instrument_model_payload,
+)
 from arspectwin.spectra.lines import line_centers_for_medium
 
 FloatArray = NDArray[np.float64]
@@ -99,15 +102,6 @@ class CoupledCRSensitivityReport:
         "Local Jacobian/Fisher/SVD describes only the nominal synthetic operating point; "
         "full local rank is not global identifiability or experimental validation."
     )
-
-
-def _array_digest(values: Any) -> str:
-    array = np.ascontiguousarray(values)
-    digest = sha256()
-    digest.update(str(array.dtype).encode("ascii"))
-    digest.update(json.dumps(list(array.shape)).encode("ascii"))
-    digest.update(array.tobytes())
-    return "sha256:" + digest.hexdigest()
 
 
 def _baseline_lineage(
@@ -217,8 +211,8 @@ def run_coupled_cr_virtual_experiment_scan(
         "statuses": statuses,
         "failures": failures,
         "lineage": lineage,
-        "expected_sha256": _array_digest(expected),
-        "sampled_sha256": _array_digest(sampled),
+        "expected_sha256": _array_sha256(expected),
+        "sampled_sha256": _array_sha256(sampled),
     }
     dataset_id = _canonical_sha256(identity_payload)
     return CoupledCRScanDataset(

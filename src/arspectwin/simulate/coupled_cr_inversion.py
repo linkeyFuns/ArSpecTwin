@@ -12,7 +12,6 @@ from __future__ import annotations
 import contextlib
 import json
 from dataclasses import asdict, dataclass, is_dataclass
-from hashlib import sha256
 from pathlib import Path
 from typing import Any, Literal
 
@@ -41,6 +40,7 @@ from arspectwin.simulate.coupled_cr_experiment import (
     CoupledCRExperimentSpec,
     bind_coupled_cr_inference_problem,
 )
+from arspectwin.simulate.coupled_cr_forward import _array_sha256
 
 FloatArray = NDArray[np.float64]
 
@@ -97,15 +97,6 @@ class ValidatedCoupledCRInversionArtifact:
     validation_scope: str
     evidence_level: Literal["E3"]
     synthetic_test_only: Literal[True]
-
-
-def _array_sha256(values: Any) -> str:
-    array = np.ascontiguousarray(values)
-    digest = sha256()
-    digest.update(str(array.dtype).encode("ascii"))
-    digest.update(json.dumps(list(array.shape)).encode("ascii"))
-    digest.update(array.tobytes())
-    return "sha256:" + digest.hexdigest()
 
 
 def _json_value(value: Any) -> Any:
