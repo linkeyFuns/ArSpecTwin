@@ -1,4 +1,19 @@
 # 当前任务
+## V0.11-C 时间分辨光谱正演
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。在既有分段常数矩阵指数求解器上扩展任意采样时刻、时间分辨谱/特征线时间序列、曝光积分与合成观测；复用 `atomic_cr_spectrum`、`SpectrumV2`、`forward_spectrum`、通用仪器与已审批 Gauss–Legendre 门控积分。全部为 synthetic E2/E3；不描述为真实 HiPIMS 实验。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 任意时刻布居传播 | 已完成 | `evolve_coupled_cr_at_times` 输出时刻×状态矩阵，分段身份/时长/守恒/非负检查；与 `evolve_coupled_cr` 端点一致 |
+| 时序契约与瞬时光谱 | 已完成 | 时段/采样/初始/源损失契约；`atomic_cr_spectrum` 生成时间分辨谱密度立方与特征谱线时间序列 |
+| 曝光积分与观测 | 已完成 | `integrate_transient_gate` 自适应积分平均布居/谱/线辐射；曝光长度映射仪器 exposure，噪声仅在积分观测单次采样；曝光≠末时刻快照；计数平衡通过 |
+| 归档与校验 | 已完成 | 时间线 NPZ/清单写入/验证（坐标、单位、曝光元数据、数组 SHA-256、防覆盖、篡改拒绝） |
+| 科学决策提案 | 已完成（提案） | [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)：稀疏刚性/连续驱动/自洽反馈待审批，不替换现行求解器 |
+| 验证 | 已完成 | C 4 passed；B+C+A 相关回归通过；Ruff、mypy 491、导入边界通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.11-C 时间分辨光谱](docs/V011C_TIME_RESOLVED_SPECTRA.zh.md) · [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)。
+
 ## V0.11-B 计算引擎可靠性完善
 
 基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。仅完善合成正演与归档可靠性，未新增物理公式、前端入口或生产放行；全部验证为 synthetic E2/E3。

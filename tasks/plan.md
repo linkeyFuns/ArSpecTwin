@@ -1010,3 +1010,8 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 ## V0.11-B 计算引擎可靠性完善（2026-12-20）
 
 基线 `main @ 5cf7627`。`coupled_cr_forward.py` 升级清单 `1.1.0`：B01 联合身份与拒绝混合外部/合成 tau；B02 坐标/单位/仪器模型摘要/数组摘要与 legacy `1.0.0` 只读兼容；B03 确定性/种子透传与随机流记录；B04 `replay_coupled_cr_forward_artifact` 数值重放及失败清理/负例；B05 极端速率、零/近零密度、溢出/下溢、边界、不连通网络稳定性测试。新增 B 测试 5 项，定向往返 26 passed，相关回归 77 passed / 1 skipped；Ruff、mypy 491、导入边界通过。无新增物理公式/前端入口；全部 synthetic E2/E3，层 D 等门禁不变。
+
+
+## V0.11-C 时间分辨光谱正演（2026-12-20）
+
+在 `coupled_cr.py` 增加 `evolve_coupled_cr_at_times`（同一增广矩阵指数，任意严格递增采样时刻，逐步守恒/非负检查）。新增 `simulate/coupled_cr_timeline.py`：时段复用 `CoupledCRPeriod`，瞬时谱密度立方与谱线时间序列复用 `atomic_cr_spectrum`；曝光窗口采用 `integrate_transient_gate` 自适应 Gauss–Legendre 求积，平均谱经 `SpectrumV2`/`forward_spectrum` 与通用仪器成单次采样观测（不等同末时刻快照），归档写入/验证含坐标单位、曝光元数据与数组摘要。新增 `tests/test_v011c_time_resolved_spectra.py` 4 项（二能级解析、分段端点一致、曝光解析基准/计数平衡、采样收敛/RNG/归档/负例）。ADR-0030 提交稀疏刚性/连续驱动/自洽反馈提案，批准前不替换权威求解器。全部 synthetic，无受限数据；层 D 等门禁不变。

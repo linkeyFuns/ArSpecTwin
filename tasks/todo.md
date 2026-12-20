@@ -3689,3 +3689,13 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新物理公式、速率、容差或证据等级变化；新归档契约仅记录明确输入与数值身份，不宣称真实 Ar 实验验证；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。旧 `1.0.0` 归档只读 legacy 验证、不补写未知字段；真实数据/实验未接入；符号链接测试在 Windows 跳过 1 项；全量 CI 留待最终阶段统一执行。
 6. **接续计划**。继续 V0.11-C 时间分辨光谱正演；后续 D/反演阶段与最终全量回归/独立审查见对应记录。接手建议：起点本分支 B 阶段提交；Codex Desktop / DeepSeek / Antigravity 可用性待核实；高风险边界审查与实现分离。
+
+
+### V0.11-C 时间分辨光谱正演
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。修改 `src/arspectwin/kinetics/coupled_cr.py`；新增 `src/arspectwin/simulate/coupled_cr_timeline.py`、`tests/test_v011c_time_resolved_spectra.py`、`docs/V011C_TIME_RESOLVED_SPECTRA.zh.md`、`docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md`，更新任务记录；未改冻结契约/前端/数据。
+2. **能力**。任意合法采样时刻布居矩阵；瞬时谱密度立方与特征线时间序列；时段/曝光窗口契约；自适应节点 Gauss–Legendre 曝光积分与平均布居/谱/线辐射；曝光长度映射仪器 exposure 且仅对积分观测一次性采样；时间线归档与摘要校验；ADR 列出稀疏刚性、连续驱动、电子自洽反馈待审批提案。
+3. **命令与结果**。`pytest tests/test_v011c_time_resolved_spectra.py tests/test_v011b_engine_reliability.py tests/test_v011a_coupled_cr_engine.py tests/test_forward_pipeline.py -q` → 相关回归通过（C 4 passed）；`ruff check .`、`mypy src backend`（491 文件）、导入边界（L0–L6）通过；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式或默认假设；曝光积分复用既有审批积分方案，明确瞬时与积分观测区别及噪声单次采样；全部 synthetic E2/E3，不描述为真实 HiPIMS；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。稀疏刚性/连续驱动/自洽反馈仍为待审批提案；真实数据与 E4–E6 未执行；符号链接测试 Windows 跳过 1 项；最终全量回归留待阶段收尾。
+6. **接续计划**。进入 V0.11-D 批量虚拟实验与灵敏度分析；后续 V0.12-A 反演与最终全量回归/独立只读审查见对应记录。接手建议：起点本分支 C 阶段提交；平台/模型按任务记录与宿主实际情况核实。
