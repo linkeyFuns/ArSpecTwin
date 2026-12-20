@@ -250,3 +250,47 @@ def test_adf11_rejects_resolved_or_malformed_tables() -> None:
     )
     assert integer_grids.log10_density_cm3 == (1.0, 2.0, 3.0, 4.0)
     assert integer_grids.log10_temperature_eV == (0.0, 1.0, 2.0)
+
+
+def test_adf11_accepts_manual_style_dashed_separators() -> None:
+    dashed = (
+        _adf11_text()
+        .replace(
+            " -1.00000 -0.50000 0.00000 0.50000",
+            "---------------------------------------------------\n"
+            " -1.00000 -0.50000 0.00000 0.50000",
+            1,
+        )
+        .replace(
+            "-----------------/ Z1= 2 / DATE= 02/01/20",
+            "---------------------------------------------------\n"
+            "-----------------/ Z1= 2 / DATE= 02/01/20",
+            1,
+        )
+        .replace(
+            "C synthetic fixture end",
+            "---------------------------------------------------\nC synthetic fixture end",
+            1,
+        )
+    )
+    parsed = parse_adf11(dashed)
+    assert [block.stage for block in parsed.blocks] == [1, 2]
+    resolved_like_dashed = "\n".join([
+        "2 4 3 1 2 /SYNTHETIC RESOLVED-LIKE FIXTURE",
+        "---------------------------------------------------",
+        " 1 2 1",
+        " -1.00000 -0.50000 0.00000 0.50000",
+        " 0.00000 1.00000 2.00000",
+    ])
+    with pytest.raises(ValueError, match="resolved/metastable format is not supported"):
+        parse_adf11(resolved_like_dashed)
+
+
+def test_adf04_accepts_fortran_exponent_markers_in_numeric_fields() -> None:
+    parsed = parse_adf04(
+        _adf04_text()
+        .replace("109679.", "1.09679D+05", 1)
+        .replace("93143.0", "9.3143E+04", 1)
+    )
+    assert parsed.header_text == "1.09679D+05"
+    assert parsed.levels[1].excitation_energy_cm1 == pytest.approx(93143.0)

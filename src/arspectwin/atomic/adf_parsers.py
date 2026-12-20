@@ -56,6 +56,17 @@ def _strictly_increasing(values: tuple[float, ...], *, context: str) -> None:
         raise ValueError(f"{context}: grid must increase strictly")
 
 
+def _is_delimiter_line(line: str) -> bool:
+    stripped = line.strip()
+    return len(stripped) >= 3 and set(stripped) == {"-"}
+
+
+def _has_unsupported_parent_text(text: str) -> bool:
+    # Fortran D/d/E/e exponent markers are numeric; other letters and parentheses
+    # indicate parent-card/advanced constructs outside the supported subset.
+    return any((ch.isalpha() and ch not in "DdEe") or ch in "()" for ch in text)
+
+
 @dataclass(frozen=True)
 class Adf07Reaction:
     selection: int
@@ -197,7 +208,7 @@ def parse_adf07(text: str) -> Adf07Dataset:
         ))
     for trailing in lines[index:]:
         stripped = trailing.strip()
-        if stripped and not stripped.startswith("C"):
+        if stripped and not stripped.startswith("C") and not _is_delimiter_line(trailing):
             raise ValueError("ADF07: unexpected trailing content")
     return Adf07Dataset(title=title, reactions=tuple(reactions))
 
@@ -235,7 +246,7 @@ class _LineReader:
         while self._index < len(self._lines):
             stripped = self._lines[self._index].strip()
             self._index += 1
-            if not stripped:
+            if not stripped or _is_delimiter_line(self._lines[self._index - 1]):
                 continue
             if stripped.startswith("C"):
                 if allow_comment:
@@ -268,7 +279,7 @@ class _LineReader:
             raw = self._lines[index]
             index += 1
             stripped = raw.strip()
-            if not stripped:
+            if not stripped or _is_delimiter_line(raw):
                 continue
             if stripped.startswith("C") or _FORTRAN_FLOAT.sub("", raw).strip():
                 break
@@ -278,12 +289,6 @@ class _LineReader:
 
     def remaining(self) -> list[str]:
         return self._lines[self._index:]
-
-    def peek_stripped(self) -> str | None:
-        for line in self._lines[self._index:]:
-            if line.strip():
-                return line.strip()
-        return None
 
     def consume_line(self) -> str:
         return self.next_data_line(allow_comment=False)
@@ -352,7 +357,7 @@ def parse_adf11(text: str) -> Adf11UnresolvedDataset:
         blocks.append(Adf11Block(stage=stage, date=match.group(2).strip(), log10_coefficients=rows))
     for trailing in reader.remaining():
         stripped = trailing.strip()
-        if stripped and not stripped.startswith("C"):
+        if stripped and not stripped.startswith("C") and not _is_delimiter_line(trailing):
             raise ValueError("ADF11: unexpected trailing content")
     return Adf11UnresolvedDataset(
         title=title,
@@ -413,8 +418,9 @@ def parse_adf04(text: str) -> Adf04Dataset:
     """Parse the basic ADF04 ITYP=3 fixed-column subset documented in appxa-04.
 
     Advanced parent lists/cards (STRG1/STRG2), ITYP!=3 and non-excitation
-    transition classes are rejected explicitly. Comment records, including any
-    optional error block, are ignored and not parsed.
+    transition classes are rejected explicitly. Trailing comment records
+    (C lines), including any optional error block, are ignored and not parsed;
+    comments inside the level/transition data sections are not supported.
     """
 
     lines = text.splitlines()
@@ -439,7 +445,7 @@ def parse_adf04(text: str) -> Adf04Dataset:
         raise ValueError("ADF04: invalid ion/nuclear charge")
     header_text = header[25:].strip()
     if header_text:
-        if re.search(r"[A-Za-z()]", header_text):
+        if _has_unsupported_parent_text(header_text):
             raise ValueError("ADF04: parent-list/advanced header text in STRG1 is not supported")
         _line_tokens(header_text, context="ADF04 header STRG1")
     index += 1
@@ -488,7 +494,7 @@ def parse_adf04(text: str) -> Adf04Dataset:
         strg2 = line[36:].strip() if len(line) > 36 else ""
         if not strg2:
             raise ValueError("ADF04: level STRG2 must provide excitation energy")
-        if re.search(r"[A-Za-z()]", strg2):
+        if _has_unsupported_parent_text(strg2):
             raise ValueError("ADF04: parent-card extensions in STRG2 are not supported")
         tokens = _line_tokens(strg2, context=f"ADF04 level {level_index} STRG2")
         if len(tokens) != 1:
@@ -603,7 +609,7 @@ def parse_adf04(text: str) -> Adf04Dataset:
         raise ValueError("ADF04: at least one excitation transition is required")
     for trailing in lines[index:]:
         stripped = trailing.strip()
-        if stripped and not stripped.startswith("C"):
+        if stripped and not stripped.startswith("C") and not _is_delimiter_line(trailing):
             raise ValueError("ADF04: unexpected trailing content")
     return Adf04Dataset(
         symbol=symbol,
