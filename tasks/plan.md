@@ -999,3 +999,9 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 7. **回滚**：新增与修改文件可按提交独立撤销；未触碰冻结契约、本地数据清单或既有生产入口。
 
 接手建议：任务与起始提交｜V0.11-A 固定最终提交独立只读复审，起点本分支最终提交；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查（全新会话）、`high`；选择理由｜解析边界、单位换算、求解器默认假设与授权隔离需与实现分离审查；交付与验收｜固定提交无未闭环 Critical/Required，全量 CI 通过，真实数据仍受许可/准入约束，层 D 保持 `BLOCKED`。
+
+## V0.11-A 合并收口（2026-12-21）
+
+经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。合并前 CI run 50646310994 全绿（frontend 46s、quality (3.12) 18m36s、quality (3.13) 15m42s；full 在 PR 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。本地全量 CI 等效测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings；新增 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；全新只读复审固定提交 `0099b2b` 无 Critical/Required。冻结契约、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` `blocked` 均不变；未创建标签或发布。
+
+接手建议：任务与起始提交｜V0.11-B（按 [V0.11-A 文档](../docs/V011A_COUPLED_CR_ENGINE.zh.md) §7：真实数据适配/独立审查、求解器扩展科学审批、不确定度传播与 E4–E6 验证），起点 `main @ 0df10be` 及后续收口合并提交；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站可写实施、`high`；选择理由｜真实数据许可、单位/态映射与求解器默认假设需与实现分离；交付与验收｜任何涉及真实数据或新物理公式的工作先取书面许可/科学审批，固定提交复审无未闭环 Critical/Required，层 D 保持 `BLOCKED` 直至生产放行获批。

@@ -3,7 +3,7 @@
 
 ## V0.11-A 数据独立的耦合碰撞辐射计算引擎
 
-基线 `main @ de75adc`，任务分支 `codex/v011a-coupled-cr-engine`。在现有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticAdmissionManifest`、`RateSystem`、`CoupledCRSystem`、`atomic_cr_spectrum`、`forward_spectrum` 与通用仪器响应之上完成通用 CR 引擎与合成计算闭环。全部测试输入为原创 synthetic 夹具；不下载/导入受限真实数据，不放行生产模型。
+基线 `main @ de75adc`，任务分支 `codex/v011a-coupled-cr-engine`。[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含固定提交 `0099b2b`/代码提交 `b6b640c`；远端源分支已自动删除；合并前 CI run 50646310994 全绿；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped））。在现有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticAdmissionManifest`、`RateSystem`、`CoupledCRSystem`、`atomic_cr_spectrum`、`forward_spectrum` 与通用仪器响应之上完成通用 CR 引擎与合成计算闭环。全部测试输入为原创 synthetic 夹具；不下载/导入受限真实数据，不放行生产模型。
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|
@@ -13,10 +13,10 @@
 | R3 原始解析转换接口 | 已完成 | `adf04_processes_from_parsed`（K→eV、有效碰撞强度）、`adf07_processes_from_parsed`（eV/cm³/s 热电离速率）、`adf11_processes_from_parsed`（log10 温密→线性、温外密内、有效系数）；独立单位/方向/形状测试；有效系数禁止进入逐态基元求解 |
 | 完整 CR 引擎 | 已完成（合成数学） | 多能级/多电荷态、激发/退激发、辐射、二体电离/复合、三体、开放/封闭边界、稳态/瞬态、粒子守恒、适用域与不确定度记录；`CoupledCRSystem` 保留只读元数据与构造令牌 |
 | 统一合成正演与归档 | 已完成（合成软件） | `src/arspectwin/simulate/coupled_cr_forward.py`：JSON 读取→规范转换→反应网络→速率矩阵→布居→`atomic_cr_spectrum`→`forward_spectrum`/仪器→NPZ+清单归档与校验；无新前端入口 |
-| 本地验收 | 已通过（GitHub CI 未运行） | 新增 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 不变；全量 CI 等效本地测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings（17m24s）；GitHub CI 尚未运行（未推送） |
+| 本地验收 | 已完成并合并 | 新增 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 不变；全量 CI 等效本地测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings（17m24s）；GitHub CI run 50646310994 全绿（frontend/quality 3.12/3.13；full 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped） |
 | 真实数据与生产放行 | 未放行（等待许可/数据/审批） | 层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；`AR_COUPLED_CR_READINESS` 保持 `blocked`；无受限数据入库 |
 
-交付说明：[V0.11-A 计算引擎](docs/V011A_COUPLED_CR_ENGINE.zh.md)。
+交付说明：[V0.11-A 计算引擎](docs/V011A_COUPLED_CR_ENGINE.zh.md) · 合并收口见该文档 §8。
 
 ## V0.10-F1/F2 原子数据科学研究与解析器开发
 
