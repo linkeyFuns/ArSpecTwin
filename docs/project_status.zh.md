@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-19（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-20（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-20 V0.10-E 原子数据基础设施与耦合 CR 框架合入 main
+
+[PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) 已按负责人授权合入 `main`（merge commit `64b911e`，包含固定提交 `4707957` 与 R1/R2 补修 `4af0fe5`；远端源分支已自动删除）。交付 `atomic-kinetics/1` 原子数据规范（区分截面、碰撞强度、热速率与有效系数）、`kinetic-admission/1` 本地准入与受限数据隔离、固定电子密度通用耦合 CR 参考求解器及原创解析对照，并在「实验与系统」工作区只读展示数据就绪状态。固定提交独立只读复审为 Critical 0 / Required 2 / Suggestion 4，R1（文献误链）与 R2（结构化字段范围表述）已在 `4af0fe5` 补修；S1–S4 非阻塞建议留待后续。PR 合并前 CI run 50591497920 与合并后 push CI run 50593758982 全绿（frontend、quality 3.12、quality 3.13；full 在 PR/push 跳过）；`workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）。冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`m2_eedf` `unreviewed` 与层 D `BLOCKED` 不变；未创建标签或发布。真实 Ar I/Ar II 耦合模型仍等待书面许可、2024 年 Ar II 作者原始数据、低电荷逐态复合与独立科学核验。
 
 ## V0.10-D 合并与全量验证
 

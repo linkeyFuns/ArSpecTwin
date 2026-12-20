@@ -1,6 +1,10 @@
 # ArSpecTwin Current Project Status and Progress
 
-Updated: 2026-12-19 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
+Updated: 2026-12-20 (Asia/Shanghai) · [中文](project_status.zh.md) · [Execution History](progress.md)
+
+## 2026-12-20 V0.10-E Atomic Data Infrastructure and Coupled CR Framework Merged to main
+
+Authorized by the owner, [PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) merged into `main` (merge commit `64b911e`, containing fixed commit `4707957` and R1/R2 fixes `4af0fe5`; the remote branch was auto-deleted). It delivers the `atomic-kinetics/1` atomic data specification (separating cross sections, collision strengths, thermal rates and effective coefficients), `kinetic-admission/1` local admission with restricted-data isolation, a fixed-electron-density general coupled CR reference solver with original analytical benchmarks, and a read-only data-readiness view in the System workspace. Independent read-only review of the fixed commit reported Critical 0 / Required 2 / Suggestion 4; R1 (wrong literature link) and R2 (structured-field scope wording) were fixed in `4af0fe5`; non-blocking S1–S4 remain for follow-up. Pre-merge PR CI run 50591497920 and post-merge push CI run 50593758982 passed (frontend, quality 3.12, quality 3.13; full skipped on PR/push); the `workflow_dispatch` full matrix run 50595650778 passed (all four jobs success; `full`: 3,591 passed, 419 skipped, 16 warnings in 12m40s). Frozen `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`, `EXP-AR-v1.0.0` `PAUSED / BLOCKED`, `m2_eedf` `unreviewed` and layer D `BLOCKED` are unchanged; no tags or releases were created. The real Ar I/Ar II coupled model still awaits written permission, original 2024 Ar II author data, low-charge state-resolved recombination and independent scientific verification.
 
 ## V0.10-D merge and full CI
 

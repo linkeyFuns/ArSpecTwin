@@ -941,3 +941,9 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 4. 交付原子规范、需求与缺口、授权范围、本地和远端 CI 证据、数学报告、阶段总结及 V0.10-F 计划。代码与文档提交可独立撤销。
 
 下一轮起点为本分支固定候选。推荐 Codex · `gpt-6.3-astra` · `high` 全新独立只读复审，重点核对授权和缺通道的拒绝、数学基准及旧模式的回归。DeepSeek · `deepseek-v4-pro` · Thinking 可作备选，账号可用性待核实。验收以固定 SHA、缺失输入和正反结果的证据为准。
+
+## V0.10-E 合并收口与全量矩阵（2026-12-20）
+
+负责人授权合并 PR #38 并在 `main @ 64b911e` 补跑全量矩阵。PR #38 merge commit `64b911e`（固定提交 `4707957` + R1/R2 补修 `4af0fe5`）；合并前 PR CI run 50591497920 与合并后 push CI run 50593758982 全绿（frontend、quality 3.12、quality 3.13 pass；full 在 PR/push 跳过）；`workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）。独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已补修；S1–S4 留待后续。冻结契约与层 D 状态不变，未创建标签或发布。
+
+接手建议：任务与起始提交｜V0.10-F 数据接入前置（等待 OPEN-ADAS 书面许可、2024 Ar II 作者数据、低电荷逐态复合来源）或处置复审非阻塞建议 S1–S4，起点 `main @ 64b911e`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜数据许可与科学假设需负责人确认，接入与审查分离；交付与验收｜取得书面许可并在授权工作站归档后，按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换、独立单位/详细平衡对照与固定提交复审；层 D 保持 `BLOCKED` 直至科学准入获批。
