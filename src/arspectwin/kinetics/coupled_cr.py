@@ -7,7 +7,7 @@ have to be provided explicitly. Synthetic cases carry no production claim.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from math import fsum, isfinite
 from typing import Literal
@@ -29,6 +29,7 @@ from arspectwin.kinetics.system import (
 
 Boundary = Literal["closed", "open"]
 ElectronClosure = Literal["fixed", "quasineutral"]
+_SYSTEM_TOKEN = object()
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,11 @@ class CoupledCRSystem:
     origin: Literal["synthetic", "external"]
     state_basis_sha256: str
     admission_sha256: str | None
+    _issued_by: object = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self._issued_by is not _SYSTEM_TOKEN:
+            raise ValueError("CoupledCRSystem must come from build_coupled_cr_system")
 
 
 def build_coupled_cr_system(
@@ -124,6 +130,7 @@ def build_coupled_cr_system(
         origin=dataset.origin,
         state_basis_sha256=sha256(dataset.snapshot.model_dump_json().encode("utf-8")).hexdigest(),
         admission_sha256=admission,
+        _issued_by=_SYSTEM_TOKEN,
     )
 
 
