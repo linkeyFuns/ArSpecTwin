@@ -2,13 +2,17 @@
 
 ## V0.10-F 数据接入前置：结构化元数据补齐（R2）与复审建议处置
 
-基线 `main@9957662`，任务分支 `codex/v010f-data-intake-prep`。[开发计划](tasks/plan.md#v010f-数据接入前置结构化元数据补齐与复审建议处置2026-12-20)
+基线 `main@9957662`，任务分支 `codex/v010f-data-intake-prep`。[开发计划](tasks/plan.md#v010f-数据接入前置结构化元数据补齐与复审建议处置2026-12-20) · [V0.10-F 接入规范与数据矩阵](docs/V010F_DATA_INTAKE_PREP.zh.md)
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|
-| A 结构化元数据补齐（R2） | 已完成（本地校验通过，待推送与独立复审） | 新增可选 `level_metadata`、`applicability`、`uncertainty`、`conversion_assumptions` 及校验；旧数据兼容；新增 4 项测试，定向 34 项、带覆盖率回归 250 passed / 56 skipped、19 项架构守卫 failed: 0 通过。 |
+| A 结构化元数据补齐（R2） | 已完成（本地校验通过，待推送与独立复审） | 新增可选 `level_metadata`、`applicability`、`uncertainty`、`conversion_assumptions` 及校验；旧数据兼容；带覆盖率回归 269 passed / 57 skipped、19 项架构守卫 failed: 0 通过。 |
+| B 准入加固（S2） | 已完成（本地校验通过，待推送） | 拒绝含冒号/盘符/遍历/反斜杠/非规范路径与符号链接；`AdmittedKinetics`/`CoupledCRSystem` 构造令牌防止绕过；含糊/未复核映射拒绝；新增 `tests/test_v010f_admission_hardening.py`（本地 15 passed / 1 skipped，符号链接需 Linux 权限）。 |
+| C 接入规范与数据矩阵 | 已完成 | 新增《V0.10-F 数据接入前置》：Ar I/Ar II 数据需求覆盖矩阵、`kinetic-admission/1` 回执模板、接收转换流程、适配骨架边界与待决项。 |
+| D 源格式适配骨架 | 已完成（合成夹具） | `src/arspectwin/atomic/kinetic_adapters.py`：ADF04/ADF07/ADF11 合成转换与 LXCat 桥接；不解析真实 `.dat`、不新增物理公式；新增 4 项测试。 |
 | S1/S3/S4 复审建议处置 | 已完成 | 许可状态加 2026-12-20 时间戳并注明仓库无回执；文献元数据标注未核实边界与 DOI；定向 30 项命令（7 + 19 + 4）及 CI run 50591497920 / 50593758982 / 50595650778 计数写入文档与任务记录。 |
-| 真实数据接入与层 D | 受阻 | 等待 OPEN-ADAS 书面许可、2024 Ar II 作者原始数据、低电荷逐态复合来源；本轮不下载/不导入受限数据 |
+| 推送、独立复审与 CI | 待授权 | 分支未推送、无 PR/CI；定向 53 passed / 1 skipped（6 文件），其余本地门禁见计划记录。 |
+| 真实数据接入与层 D | 受阻 | 等待 OPEN-ADAS 书面许可、2024 Ar II 作者原始数据、低电荷逐态复合来源与科学批准；本轮不下载/不导入受限数据。 |
 
 ## V0.10-E 原子数据基础设施与耦合 CR 框架
 
