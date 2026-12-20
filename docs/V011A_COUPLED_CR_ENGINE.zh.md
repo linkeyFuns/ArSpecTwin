@@ -93,13 +93,14 @@ $$
 | 完整闭环与归档 | JSON 读取→转换/网络→布居→谱线→仪器计数→NPZ/清单→校验；稳态与多时段瞬态；防覆盖与篡改检测；外部合成来源拒绝 |
 | 开放边界与审查修复 | 开放边界管线稳态 [3, 3] 与源/损失清单记录；独立只读审查发现的小写 `d/e` 零值 token 误判已修复并补回归测试 |
 
-局部验证命令与结果（固定提交 CI 见后续 PR 记录）：
+局部验证命令与结果（代码提交 `b6b640c`；固定最终提交为本次验收记录提交）：
 
 - `pytest tests/test_v011a_adf_intake.py tests/test_v011a_coupled_cr_engine.py -q`：**21 passed**。
 - 相关回归（V0.10-F 解析/适配/元数据/准入、V0.10-E 原子动力学、既有正演管道）：**132 passed / 1 skipped / 1 warning**（Windows 符号链接权限跳过 1 项；本机含本地数据，raw/report 标记用例实际执行）。
 - 带覆盖率回归：**404 passed / 1 skipped / 1 warning**；19 项架构守卫 **failed: 0**（已还原 `docs/reports/` 并删除临时 `v011a-coverage.json`）。
-- `python -m mypy src backend`：**491 files** 通过；`ruff check .` 通过；`python -m scripts.audit_package_imports --check` 通过（491 模块、127 包边、L0–L6 边界通过）；OpenAPI 一致、教材通过、正演重放通过；前端 23 tests、lint 0/0、build、Chromium E2E 7 passed；全量 CI 等效本地测试与 GitHub CI 状态见 `TASKS.md` 与 `tasks/todo.md`。
+- `python -m mypy src backend`：**491 files** 通过；`ruff check .` 通过；`python -m scripts.audit_package_imports --check` 通过（491 模块、127 包边、L0–L6 边界通过）；OpenAPI 一致、教材通过、正演重放通过；前端 23 tests、lint 0/0、build、Chromium E2E 7 passed；全量 CI 等效本地测试（代码提交 `b6b640c`）：**3665 passed / 38 skipped / 378 deselected / 6 warnings**（17m24s）。GitHub CI 尚未运行（分支未推送，等待负责人授权推送/PR）；固定最终提交为随后的验收记录提交。
 - `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
+- 独立只读子代理审查（工作树 diff）发现 1 项 Required（小写 `d/e` 指数零值 token 被误判下溢）并已在 `b6b640c` 前修复；开放边界源/损失清单、缺失字段测试、ADF04 单点策略说明等建议已处置或记录；剩余真实数据/外部实验验证仍属后续范围。
 
 ## 6. 科学假设与待审批事项
 

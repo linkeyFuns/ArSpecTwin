@@ -994,7 +994,7 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 2. **引擎**：`src/arspectwin/kinetics/coupled_cr.py` 为单点温度过程增加确切边界检查，`CoupledCRSystem` 增加只读电子条件、`receipt_applicability` 与 `process_records`（适用域与不确定度）。原有多能级/多电荷态、激发/退激发、辐射、二体/三体、开放/封闭边界、稳态/瞬态与守恒检查保持兼容。
 3. **合成闭环**：`src/arspectwin/simulate/coupled_cr_forward.py` 串联 JSON 读取、规范数据、反应网络、速率矩阵、布居、`atomic_cr_spectrum`、`spectrum_v2`/`forward_spectrum`、通用仪器响应与 NPZ/清单归档校验；合成归档标记 `scientific_validation=not_validated`、`production_model_release=not_released`。
 4. **测试**：`tests/test_v011a_adf_intake.py` 13 项、`tests/test_v011a_coupled_cr_engine.py` 8 项（共 21 passed），覆盖 R1/R2/R3、二能级解析、级联、三电荷态与三体、23 态合成 Ar 网络、稳态/长时瞬态、多时段温密驱动、完整闭环/归档篡改与开放边界源/损失检查；独立只读审查发现的小写 `d/e` 零值 token 误判已修复并补测。
-5. **验收**：相关回归 132 passed / 1 skipped；带覆盖率回归 404 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时 `v011a-coverage.json`）；Ruff、mypy 491、OpenAPI、导入边界（491 模块/127 包边/L0–L6）、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 仍 `7a450905…`。全量 CI 等效本地测试补充记录见 `tasks/todo.md`；GitHub CI 尚未运行（未推送）。
+5. **验收**：相关回归 132 passed / 1 skipped；带覆盖率回归 404 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时 `v011a-coverage.json`）；Ruff、mypy 491、OpenAPI、导入边界（491 模块/127 包边/L0–L6）、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 仍 `7a450905…`。全量 CI 等效本地测试（代码提交 `b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings（17m24s）；独立只读子代理审查 1 项 Required 已修复，GitHub CI 尚未运行（分支未推送，等待负责人授权）。
 6. **边界与待审批**：K→eV 精确 SI 常数换算、有效碰撞强度不转速率、ADF11 线性化单位/形状约定、求解器固定 Maxwellian 电子浴与线性域内插值、合成零光学厚度与通用仪器假设均已登记在 [V0.11-A 计算引擎](../docs/V011A_COUPLED_CR_ENGINE.zh.md) §6；真实科学验证 E4–E6 未执行，生产模型未放行。
 7. **回滚**：新增与修改文件可按提交独立撤销；未触碰冻结契约、本地数据清单或既有生产入口。
 
