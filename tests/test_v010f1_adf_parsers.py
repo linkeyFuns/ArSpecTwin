@@ -1,4 +1,9 @@
-"""Synthetic fixture tests for the V0.10-F1 public ADF format parsers."""
+"""Synthetic fixture tests for the V0.10-F1 public ADF format parsers.
+
+Fixtures are original synthetic text following the public format layouts; some
+field arrangements are adapted from public manual examples for format testing
+only and do not represent real ADAS Ar data or licensed files.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ def _level_line(
 
 def _adf04_text() -> str:
     return "\n".join([
-        f"{'Ar+':<3}{0:2d}{18:10d}{1:10d}" + " /synthetic ADF04 basic fixture/",
+        f"{'Ar+':<3}{0:2d}{18:10d}{1:10d} 109679.",
         _level_line(1, "3s23p6", 1, 0, "1S0", "0.000"),
         _level_line(2, "3s23p54s", 3, 1, "3P2", "93143.0"),
         _level_line(3, "3s23p54p", 3, 1, "3P2", "107054.0"),
@@ -74,6 +79,8 @@ def test_parse_adf04_basic_subset_extracts_raw_tables() -> None:
     assert parsed.symbol == "Ar+"
     assert parsed.ion_charge == 0 and parsed.nuclear_charge == 18
     assert parsed.ion_charge_plus_one == 1
+    assert parsed.header_text == "109679."
+    assert parsed.control_text == "synthetic ITYP=3 control"
     assert parsed.orbital_energies_ryd == pytest.approx((1.0, 0.5))
     assert parsed.zeff == pytest.approx(1.0)
     assert [level.index for level in parsed.levels] == [1, 2, 3]
@@ -120,6 +127,14 @@ def test_adf04_rejects_unsupported_or_malformed_layouts() -> None:
             " ".join(f"{1000.0 + value * 100.0:.2f}+02" for value in range(15)),
             1,
         ))
+    with pytest.raises(ValueError, match="STRG2 must contain exactly one"):
+        parse_adf04(text.replace("93143.0", "93143.0 0.25", 1))
+    with pytest.raises(ValueError, match="STRG1 is not supported"):
+        parse_adf04(text.replace("109679.", "109679.(1S)", 1))
+    with pytest.raises(ValueError, match="Bethe high-energy limit is only valid"):
+        parse_adf04(text.replace("1  3   1 6.27+08", "3  3   1 6.27+08", 1))
+    bare_terminator = parse_adf04(text.replace("   -1  1.000 0.500", "-1", 1))
+    assert bare_terminator.orbital_energies_ryd == ()
     with pytest.raises(ValueError, match="unexpected trailing content"):
         parse_adf04(text + "\nnot a comment")
 
@@ -127,6 +142,7 @@ def test_adf04_rejects_unsupported_or_malformed_layouts() -> None:
 def test_parse_adf07_extracts_reactions_temperature_and_rate_tables() -> None:
     parsed = parse_adf07(_adf07_text())
     assert parsed.format == "adf07"
+    assert parsed.title == "SYNTHETIC IONISATION RATE COEFFICIENTS"
     assert parsed.temperature_unit == "eV"
     assert parsed.rate_unit == "cm3/s"
     assert len(parsed.reactions) == 2
@@ -140,6 +156,7 @@ def test_parse_adf07_extracts_reactions_temperature_and_rate_tables() -> None:
     assert second.initial_charge == 1 and second.final_charge == 2
     assert second.initial_metastable == 2 and second.final_metastable == 3
     assert second.temperatures_eV == pytest.approx((1.0, 2.0, 4.0))
+    assert second.rate_coefficients_cm3_s == pytest.approx((2e-12, 4e-12, 8e-12))
 
 
 def test_adf07_rejects_invalid_headers_and_tables() -> None:
@@ -148,6 +165,15 @@ def test_adf07_rejects_invalid_headers_and_tables() -> None:
         parse_adf07(text.replace("AR+ 0/AR+ 1/", "AR+ 0/AR+ 2/", 1))
     with pytest.raises(ValueError, match="duplicate ISEL"):
         parse_adf07(text.replace("ISEL= 2", "ISEL= 1", 1))
+    with pytest.raises(ValueError, match="outside 1..NSEL"):
+        parse_adf07(text.replace("ISEL= 1", "ISEL= 99", 1))
+    swapped = (
+        text.replace("ISEL= 1", "ISEL= X")
+        .replace("ISEL= 2", "ISEL= 1")
+        .replace("ISEL= X", "ISEL= 2")
+    )
+    with pytest.raises(ValueError, match="follow the reaction order"):
+        parse_adf07(swapped)
     with pytest.raises(ValueError, match="1..24"):
         parse_adf07(text.replace("/ 4/I.P.", "/ 25/I.P.", 1))
     with pytest.raises(ValueError, match="strictly"):
@@ -171,6 +197,7 @@ def test_adf07_rejects_invalid_headers_and_tables() -> None:
 def test_parse_adf11_unresolved_extracts_log_grids_and_block_layout() -> None:
     parsed = parse_adf11(_adf11_text())
     assert parsed.format == "adf11" and parsed.resolution == "unresolved"
+    assert parsed.title == "SYNTHETIC ADF11 / UNRESOLVED FIXTURE"
     assert parsed.coefficient_domain == "log10"
     assert parsed.nuclear_charge == 2
     assert parsed.density_count == 4 and parsed.temperature_count == 3
@@ -216,3 +243,10 @@ def test_adf11_rejects_resolved_or_malformed_tables() -> None:
         parse_adf11(text + "\nextra")
     with pytest.raises(ValueError, match="complete 1..IZMAX"):
         parse_adf11(text.replace("2 4 3 1 2 /", "2 4 3 1 3 /", 1))
+    integer_grids = parse_adf11(
+        text.replace(
+            " -1.00000 -0.50000 0.00000 0.50000", " 1 2 3 4", 1,
+        ).replace(" 0.00000 1.00000 2.00000", " 0 1 2", 1)
+    )
+    assert integer_grids.log10_density_cm3 == (1.0, 2.0, 3.0, 4.0)
+    assert integer_grids.log10_temperature_eV == (0.0, 1.0, 2.0)

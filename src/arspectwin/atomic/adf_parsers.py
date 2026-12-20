@@ -169,8 +169,12 @@ def parse_adf07(text: str) -> Adf07Dataset:
         if potential <= 0.0:
             raise ValueError("ADF07: ionisation potential must be positive")
         selection = int(selection_match.group(1))
+        if not 1 <= selection <= reaction_count:
+            raise ValueError(f"ADF07: ISEL {selection} is outside 1..NSEL")
         if selection in selections:
             raise ValueError(f"ADF07: duplicate ISEL {selection}")
+        if selection != reaction_index + 1:
+            raise ValueError("ADF07: ISEL must follow the reaction order 1..NSEL")
         selections.add(selection)
         index += 1
         temperatures, index = _read_float_block(lines, index, nte, label="temperature grid")
@@ -255,6 +259,23 @@ class _LineReader:
             )
         return tuple(values)
 
+    def peek_numeric_prefix(self) -> tuple[list[str], int]:
+        """Return numeric-only lines before the first block header/comment boundary."""
+        numeric_lines: list[str] = []
+        token_count = 0
+        index = self._index
+        while index < len(self._lines):
+            raw = self._lines[index]
+            index += 1
+            stripped = raw.strip()
+            if not stripped:
+                continue
+            if stripped.startswith("C") or _FORTRAN_FLOAT.sub("", raw).strip():
+                break
+            numeric_lines.append(raw)
+            token_count += len(_FORTRAN_FLOAT.findall(raw))
+        return numeric_lines, token_count
+
     def remaining(self) -> list[str]:
         return self._lines[self._index:]
 
@@ -296,15 +317,17 @@ def parse_adf11(text: str) -> Adf11UnresolvedDataset:
     title = title_raw.strip().strip("/").strip()
     if not title:
         raise ValueError("ADF11: title must not be empty")
-    next_line = reader.peek_stripped()
-    if next_line is None:
-        raise ValueError("ADF11: missing density/temperature grids")
-    meta_like = next_line.split()
-    if (
-        len(meta_like) == iz_max + 1
-        and all(re.fullmatch(r"\d+", token) for token in meta_like)
+    prefix_lines, prefix_tokens = reader.peek_numeric_prefix()
+    if prefix_tokens == id_max + it_max:
+        pass
+    elif (
+        prefix_tokens == iz_max + 1 + id_max + it_max
+        and prefix_lines
+        and all(re.fullmatch(r"[+-]?\d+", token) for token in prefix_lines[0].split())
     ):
         raise ValueError("ADF11: resolved/metastable format is not supported by this parser")
+    else:
+        raise ValueError("ADF11: invalid density/temperature grid layout")
     log_density = reader.read_floats(id_max, label="log10 density grid")
     log_temperature = reader.read_floats(it_max, label="log10 temperature grid")
     _strictly_increasing(log_density, context="ADF11 log10 density grid")
@@ -389,8 +412,9 @@ _ADF04_TRANSITION_CLASSES = frozenset({" ", "1", "2", "3"})
 def parse_adf04(text: str) -> Adf04Dataset:
     """Parse the basic ADF04 ITYP=3 fixed-column subset documented in appxa-04.
 
-    Advanced parent cards, ITYP!=3, non-excitation transition classes and error
-    blocks are rejected explicitly instead of guessed.
+    Advanced parent lists/cards (STRG1/STRG2), ITYP!=3 and non-excitation
+    transition classes are rejected explicitly. Comment records, including any
+    optional error block, are ignored and not parsed.
     """
 
     lines = text.splitlines()
@@ -414,6 +438,10 @@ def parse_adf04(text: str) -> Adf04Dataset:
     if nuclear_charge < 1 or not 0 <= ion_charge <= nuclear_charge:
         raise ValueError("ADF04: invalid ion/nuclear charge")
     header_text = header[25:].strip()
+    if header_text:
+        if re.search(r"[A-Za-z()]", header_text):
+            raise ValueError("ADF04: parent-list/advanced header text in STRG1 is not supported")
+        _line_tokens(header_text, context="ADF04 header STRG1")
     index += 1
     levels: list[Adf04Level] = []
     level_indices: set[int] = set()
@@ -423,14 +451,19 @@ def parse_adf04(text: str) -> Adf04Dataset:
             raise ValueError("ADF04: level list terminator -1 is missing")
         line = lines[index]
         index += 1
-        if len(line) < 5:
-            raise ValueError("ADF04: truncated level record")
-        try:
-            level_index = int(line[0:5])
-        except ValueError as error:
-            raise ValueError("ADF04: level index must be an integer") from error
-        if level_index == -1:
+        stripped_line = line.strip()
+        if stripped_line == "-1":
+            level_index = -1
+            orbital_tail = ""
+        else:
+            if len(line) < 5:
+                raise ValueError("ADF04: truncated level record")
+            try:
+                level_index = int(line[0:5])
+            except ValueError as error:
+                raise ValueError("ADF04: level index must be an integer") from error
             orbital_tail = line[5:].strip()
+        if level_index == -1:
             if orbital_tail:
                 orbital_energies = tuple(
                     _fortran_float(token, context="ADF04 orbital energies")
@@ -458,6 +491,11 @@ def parse_adf04(text: str) -> Adf04Dataset:
         if re.search(r"[A-Za-z()]", strg2):
             raise ValueError("ADF04: parent-card extensions in STRG2 are not supported")
         tokens = _line_tokens(strg2, context=f"ADF04 level {level_index} STRG2")
+        if len(tokens) != 1:
+            raise ValueError(
+                "ADF04: STRG2 must contain exactly one excitation energy; "
+                "parent-card or extra values are not supported"
+            )
         excitation_energy = _fortran_float(tokens[0], context="ADF04 level energy")
         if excitation_energy < 0.0:
             raise ValueError("ADF04: excitation energy must be nonnegative")
@@ -549,6 +587,10 @@ def parse_adf04(text: str) -> Adf04Dataset:
             raise ValueError("ADF04: A-value and Upsilon values must be nonnegative")
         if bethe_limit is not None and bethe_limit < 0.0:
             raise ValueError("ADF04: Bethe high-energy limit must be nonnegative")
+        if bethe_limit is not None and class_code not in (" ", "1", "2"):
+            raise ValueError(
+                "ADF04: Bethe high-energy limit is only valid for classes blank, 1 or 2"
+            )
         transitions.append(Adf04Transition(
             class_code=class_code,
             upper_index=upper_index,
