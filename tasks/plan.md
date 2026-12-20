@@ -960,3 +960,14 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 - **全量前置续作（2026-12-20）**：继续完成 S2 准入加固（`kinetic_admission.py` 路径规范化/冒号/盘符/符号链接拒绝与 `AdmittedKinetics` 构造令牌，`coupled_cr.py` `CoupledCRSystem` 构造令牌；`tests/test_v010f_admission_hardening.py` 本地 15 passed / 1 skipped，符号链接需 Linux 权限）、C 接入规范与数据矩阵（[V010-F 接入前置](../docs/V010F_DATA_INTAKE_PREP.zh.md)）与 D 源格式转换骨架（`src/arspectwin/atomic/kinetic_adapters.py` 及 `tests/test_v010f_kinetic_adapters.py` 4 项，合成夹具；不解析真实 `.dat`、不新增物理公式）。最终本地门禁：定向 6 文件 **53 passed / 1 skipped**；带覆盖率回归 **269 passed / 57 skipped / 1 warning**；19 项架构守卫 **failed: 0**；Ruff、mypy **489**、OpenAPI 一致、依赖审计、`verify_textbook.py`、前端 23 tests / lint 0/0 / build 通过；`contract_v2.py` blob 仍 `7a450905…`。未下载/未导入受限数据，未触碰层 D；分支未推送。
 
 接手建议：任务与起始提交｜V0.10-F 数据接入（等待 OPEN-ADAS 书面许可与 2024 Ar II 作者数据到位）或源格式适配预研，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜许可与科学假设需负责人确认，接入与审查分离；交付与验收｜书面许可归档后按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换与独立对照，层 D 保持 `BLOCKED` 直至科学准入获批。
+
+## V0.10-F 前置最终整改与科学数据准备
+
+基线 [PR #40](https://github.com/linkeyFuns/ArSpecTwin/pull/40) 的 `4ad97e0`，主线 `9957662`，复用原任务分支。R1–R3 限于动力学装配、准入语义和测试。科学交付是 E0 首版态集和验证设计。按本轮提交可独立回滚。
+
+1. 回归必须覆盖选中速率和回执约束、温密域内外与上下边界、旧元数据缺省、Maxwellian 与亚稳分组冲突。
+2. 核对已准入系统的矩阵、源项及数据回执绑定。限制 NumPy 数据写入及数组视图元数据变更对内部系统的影响。文档明确所有动力学端点、选中辐射端点和仅作证据的含糊记录。
+3. 交付首版 Ar I/Ar II 态集、反应网络、数据覆盖、低电荷复合缺口、候选温密域、Ar III 影响预算和从解析到独立实验的验证计划。
+4. 定向 pytest、Ruff、mypy、教材、前端、历史正演和 19 项架构标准通过后，汇总最终 SHA 上的独立只读复审及常规、未过滤 GitHub CI。保持层 D、`m2_eedf`、`EXP-AR-v1.0.0` 原科学门禁和冻结 `contract_v2.py`。负责人单独决定合并和发布。
+
+接手建议：任务与起始提交｜PR #40 最终整改固定 SHA，之后从复审通过的固定版本开展授权数据接入；平台｜Codex Desktop；模型｜`gpt-6.3-astra`，备选 `gpt-6.2-astra`；模式｜`high` 新会话独立只读，收到书面许可和原表后由另一个可写会话接入；理由｜分别验证软件门禁和具备授权的科学数据；验收｜固定 SHA 无未闭环 Critical/Required，逐文件许可和独立单位、态映射、物理对照齐备。实际本轮实现为 Codex GPT-6，宿主未展示精确版本 ID。

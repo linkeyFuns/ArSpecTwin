@@ -27,6 +27,7 @@ from arspectwin.atomic.kinetic_data import (
     KineticSpecies,
     KineticUncertainty,
 )
+from arspectwin.kinetics.coupled_cr import build_coupled_cr_system
 from arspectwin.schemas import (
     AtomicLevel,
     AtomicSnapshot,
@@ -93,6 +94,53 @@ def _process(**overrides: object) -> KineticProcess:
     }
     payload.update(overrides)
     return KineticProcess.model_validate(payload)
+
+
+@pytest.mark.parametrize(("temperature", "density", "expected_error"), [
+    (2.0, 4.0, None),
+    (1.5, 2.0, None),
+    (2.5, 6.0, None),
+    (1.0, 4.0, "temperature"),
+    (3.0, 4.0, "temperature"),
+    (2.0, 1.0, "density"),
+    (2.0, 7.0, "density"),
+])
+def test_selected_rates_enforce_temperature_and_density_applicability(
+    temperature: float, density: float, expected_error: str | None,
+) -> None:
+    app = KineticApplicability(
+        temperature_min_eV=1.5, temperature_max_eV=2.5, density_min_m3=2.0,
+        density_max_m3=6.0, electron_distribution="Maxwellian",
+    )
+    data = _dataset(processes=(_process(applicability=app),))
+    conditions = dict(electron_temperature_eV=temperature, electron_density_m3=density)
+    if expected_error is None:
+        system = build_coupled_cr_system(data, process_ids=("up",), radiative_ids=(), **conditions)
+        assert system.system.matrix_s[1, 0] == pytest.approx((temperature + 1.) * density)
+    else:
+        with pytest.raises(ValueError, match=f"electron {expected_error} outside declared"):
+            build_coupled_cr_system(data, process_ids=("up",), radiative_ids=(), **conditions)
+
+
+@pytest.mark.parametrize(("app", "expected_error"), [
+    (None, None),
+    (KineticApplicability(note="test-only note"), None),
+    (KineticApplicability(electron_distribution="Druyvesteyn"), "must be Maxwellian"),
+    (KineticApplicability(electron_distribution="unknown"), "must be Maxwellian"),
+    (KineticApplicability(metastable_group="group-1"), "require a grouped model"),
+])
+def test_state_resolved_solver_preserves_legacy_and_refuses_incompatible_assumptions(
+    app: KineticApplicability | None, expected_error: str | None,
+) -> None:
+    data = _dataset(processes=(_process(applicability=app),))
+    options = dict(process_ids=("up",), radiative_ids=(), electron_temperature_eV=1.,
+                   electron_density_m3=1.)
+    if expected_error is None:
+        system = build_coupled_cr_system(data, **options)
+        assert system.system.matrix_s[1, 0] == 2.
+    else:
+        with pytest.raises(ValueError, match=expected_error):
+            build_coupled_cr_system(data, **options)
 
 
 def _manifest(assumptions: KineticConversionAssumptions | None) -> KineticAdmissionManifest:

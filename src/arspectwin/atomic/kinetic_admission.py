@@ -87,6 +87,7 @@ class AdmittedKinetics:
     manifest_sha256: str
     process_ids: frozenset[str]
     radiative_ids: frozenset[str]
+    applicability: KineticApplicability | None = None
     _issued_by: object = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -99,12 +100,14 @@ def _issue_admitted(
     manifest_sha256: str,
     process_ids: frozenset[str],
     radiative_ids: frozenset[str],
+    applicability: KineticApplicability | None,
 ) -> AdmittedKinetics:
     instance = object.__new__(AdmittedKinetics)
     object.__setattr__(instance, "dataset", dataset)
     object.__setattr__(instance, "manifest_sha256", manifest_sha256)
     object.__setattr__(instance, "process_ids", process_ids)
     object.__setattr__(instance, "radiative_ids", radiative_ids)
+    object.__setattr__(instance, "applicability", applicability)
     object.__setattr__(instance, "_issued_by", _ADMISSION_TOKEN)
     instance.__post_init__()
     return instance
@@ -198,6 +201,7 @@ def load_admitted_kinetics(
             or source.license_status == LicenseStatus.UNKNOWN
         ):
             raise ValueError(f"unbound normalized source: {source.source_id}")
+    # An unresolved candidate is evidence, never a mapping for a consumed endpoint.
     mapped = {(m.source_id, m.candidates[0]) for m in dataset.mappings if m.status == "unique"}
     for process in dataset.processes:
         if not {
@@ -213,7 +217,9 @@ def load_admitted_kinetics(
             (line.source_id, line.upper_level_id), (line.source_id, line.lower_level_id),
         } <= mapped:
             raise ValueError(f"transition lacks approved level mappings: {line.transition_id}")
-    return _issue_admitted(dataset, digest, process_ids, radiative_ids)
+    assumptions = manifest.conversion_assumptions
+    applicability = assumptions.applicability if assumptions else None
+    return _issue_admitted(dataset, digest, process_ids, radiative_ids, applicability)
 
 
 class KineticDataRequirement(StrictModel):

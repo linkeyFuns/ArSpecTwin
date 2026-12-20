@@ -3606,3 +3606,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；新增转换骨架仅保留已声明表格与单位换算，不生成真实 Ar 速率、不把待授权数据标为已批准；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。真实 ADF 文件字节解析、真实速率表与逐态映射审批未实现；OPEN-ADAS 书面许可与 2024 Ar II 作者原始数据仍在等待；符号链接用例仅在有权限环境运行；GitHub CI 与固定提交独立复审待推送后执行；结构化的实际来源填值须在数据接入时经科学准入复核。
 6. **接续计划**。待负责人授权后一起推送 `codex/v010f-data-intake-prep`（含 V0.10-E 收尾与 V0.10-F 前置全部提交）、创建 PR 并做固定提交独立只读复审。下一轮接手建议：任务与起始提交｜V0.10-F 推送/复审或真实数据接入，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查或授权工作站可写实施、`high`；选择理由｜许可范围、态映射与速率准入需与实现会话分离；交付与验收｜固定提交独立复审无未闭环 Critical/Required、CI 全绿；真实接入需书面许可归档、独立对照与负责人科学批准，层 D 保持 `BLOCKED`。回滚按本分支提交独立撤销。
+
+### V0.10-F 前置最终整改与科学数据准备
+
+1. **改动**。在 PR #40 原分支、`4ad97e0` 基线完成 R1–R3。过程及回执适用域接入矩阵装配，已准入矩阵与源项使用不可变快照，映射文档和实际端点判据统一。
+2. **能力**。固定电子密度的态分辨 Maxwellian 求解器检查电子温密闭区间，并拒绝非 Maxwellian 与亚稳分组数据。兼容无扩展元数据的旧记录。完成 [首版科学设计](../docs/V010F_AR_CR_SCIENCE_PLAN.zh.md) 的 23 个目标能级、反应网络、数据矩阵、温密候选窗口和 Ar III 验证。
+3. **命令与结果**。`pytest tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_heldout_density.py tests/test_engineering_configuration.py` 73 通过、1 跳过；Ruff、mypy 489 文件、教材、前端 lint/build 与 23 项行为及 7 项 Chromium 测试通过，历史正演 5 例精确匹配。固定最终 SHA 的 19 项守卫、独立复审及两套 GitHub CI 证据集中在 PR #40。
+4. **科学影响**。设计 E0；新增测试使用合成数据。维持层 D `BLOCKED`、`m2_eedf` 为 `unreviewed`、`EXP-AR-v1.0.0` 为 `PAUSED / BLOCKED` 与冻结 `contract_v2.py`。
+5. **已知问题与未运行项**。Windows 本机因权限跳过符号链接测试，目录联接测试通过。书面许可、作者原始数据、逐态低电荷复合和 Ar III 数据仍待补齐，真实速率与实验独立对照尚未执行。
+6. **接续计划**。固定 PR #40 最终整改提交｜Codex Desktop｜推荐 `gpt-6.3-astra`，备选 `gpt-6.2-astra`｜`high`、全新独立只读会话｜重点逐项复核 R1–R3、科学设计和门禁｜附固定提交、审查分级与可复跑记录。批准后的数据接入由授权工作站的可写会话执行并由新会话复核；验收逐文件许可、态映射、单位及独立物理对照。本轮实现为 Codex GPT-6，宿主未展示精确版本 ID。
