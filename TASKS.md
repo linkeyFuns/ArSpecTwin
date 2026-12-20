@@ -1,4 +1,18 @@
 # 当前任务
+## V0.12-A 耦合 CR 合成参数反演
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用 `infer.unified_problem`、多初值有界优化、`identifiability`、`mismatch_diagnostics`、`infer.uncertainty` 将合成耦合 CR 正演接入统一诊断引擎；无新生产工作台/API/前端。全部 synthetic E3。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 稳态合成反演 | 已完成 | 单/多参数恢复、无噪声/有噪声、多初值、局部 Fisher 1σ 区间、残差诊断；归档/校验 |
+| 时间分辨合成反演 | 已完成 | 时间门控曝光积分观测接入统一反演；T/密度恢复；独立工况与同模型合成闭环范围显式区分 |
+| 拒诊与失配诊断 | 已完成 | 常数速率秩亏拒诊、局部异常点模型失配拒诊、非合成观测拒绝、E5 声明拒绝 |
+| 证据归档 | 已完成 | problem/observation/result/identifiability/reliability/uncertainty/数组摘要齐全；`synthetic_recovery_only`/E3/inverse-crime 警示强制 |
+| 验证 | 已完成 | `tests/test_v012a_coupled_cr_inversion.py` 4 passed（4.25s）；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.12-A 耦合 CR 反演](docs/V012A_COUPLED_CR_INVERSION.zh.md)。
+
 ## V0.11-D 批量虚拟实验与灵敏度分析
 
 基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用既有 `infer`、`identifiability`、`infer.uncertainty` 与统一观测契约；全部 synthetic E2/E3，未接入真实数据或生产放行。

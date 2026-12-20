@@ -1020,3 +1020,8 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 ## V0.11-D 批量虚拟实验与灵敏度分析（2026-12-20）
 
 新增 `simulate/coupled_cr_experiment.py`（参数化稳态/时间门控合成实验、统一 DiagnosticObservation/InferenceProblem 适配）与 `simulate/coupled_cr_sensitivity.py`（笛卡尔扫描、失败保留、稳定 dataset_id/血缘、局部 Jacobian/Fisher/SVD/相关性、谱线/波段灵敏度、六类不确定度预算与未知噪声记录、秩亏处理）。复用 V0.6 `identifiability.local`/`scene_identifiability`/`infer.uncertainty`，无重复数学栈。新增 4 项测试通过；全部 synthetic，层 D 等门禁不变。后续 V0.12-A 基于同一实验契约接入统一反演。
+
+
+## V0.12-A 耦合 CR 合成参数反演（2026-12-20）
+
+新增 `simulate/coupled_cr_inversion.py`：复用统一 `InferenceProblem`/`BoundInferenceProblem`/`solve_inference_problem`、局部可辨识性、失配诊断与六类不确定度预算，实现稳态与时间门控光谱合成参数反演、无噪/有噪、多初值、1σ 局部数据 Fisher 区间、残差/失配拒诊、不可辨识拒诊；归档强制 `synthetic_recovery_only`/E3/inverse-crime 警示并区分同模型合成闭环与独立工况范围。新增 4 项测试通过；全部 synthetic E3，未新增生产入口/API/前端，层 D 等门禁不变。
