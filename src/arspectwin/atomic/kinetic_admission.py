@@ -77,17 +77,37 @@ class KineticAdmissionManifest(StrictModel):
 _ADMISSION_TOKEN = object()
 
 
+def _is_link(path: Path) -> bool:
+    return path.is_symlink() or path.is_junction()
+
+
 @dataclass(frozen=True)
 class AdmittedKinetics:
     dataset: AtomicKineticDataset
     manifest_sha256: str
     process_ids: frozenset[str]
     radiative_ids: frozenset[str]
-    _issued_by: object = field(default=None, repr=False, compare=False)
+    _issued_by: object = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self._issued_by is not _ADMISSION_TOKEN:
             raise ValueError("AdmittedKinetics must come from load_admitted_kinetics")
+
+
+def _issue_admitted(
+    dataset: AtomicKineticDataset,
+    manifest_sha256: str,
+    process_ids: frozenset[str],
+    radiative_ids: frozenset[str],
+) -> AdmittedKinetics:
+    instance = object.__new__(AdmittedKinetics)
+    object.__setattr__(instance, "dataset", dataset)
+    object.__setattr__(instance, "manifest_sha256", manifest_sha256)
+    object.__setattr__(instance, "process_ids", process_ids)
+    object.__setattr__(instance, "radiative_ids", radiative_ids)
+    object.__setattr__(instance, "_issued_by", _ADMISSION_TOKEN)
+    instance.__post_init__()
+    return instance
 
 
 def require_channels(
@@ -120,11 +140,13 @@ def _local_path(root: Path, artifact: KineticArtifact, *, folder: str) -> Path:
     current = root
     for part in rel.parts:
         current = current / part
-        if current.is_symlink():
-            raise ValueError(f"artifact path must not contain symbolic links: {artifact.path}")
+        if _is_link(current):
+            raise ValueError(
+                f"artifact path must not contain symbolic links or junctions: {artifact.path}"
+            )
     resolved = (root / rel).resolve()
-    directory = (root / folder).resolve()
-    if (root / folder).is_symlink() or not resolved.is_relative_to(directory):
+    directory = root / folder
+    if _is_link(directory) or not resolved.is_relative_to(directory.resolve()):
         raise ValueError(f"artifact escapes approved local {folder}/ storage")
     return resolved
 
@@ -191,9 +213,7 @@ def load_admitted_kinetics(
             (line.source_id, line.upper_level_id), (line.source_id, line.lower_level_id),
         } <= mapped:
             raise ValueError(f"transition lacks approved level mappings: {line.transition_id}")
-    return AdmittedKinetics(
-        dataset, digest, process_ids, radiative_ids, _issued_by=_ADMISSION_TOKEN,
-    )
+    return _issue_admitted(dataset, digest, process_ids, radiative_ids)
 
 
 class KineticDataRequirement(StrictModel):

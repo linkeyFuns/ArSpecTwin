@@ -43,11 +43,37 @@ class CoupledCRSystem:
     origin: Literal["synthetic", "external"]
     state_basis_sha256: str
     admission_sha256: str | None
-    _issued_by: object = field(default=None, repr=False, compare=False)
+    _issued_by: object = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self._issued_by is not _SYSTEM_TOKEN:
             raise ValueError("CoupledCRSystem must come from build_coupled_cr_system")
+
+
+def _issue_system(
+    *,
+    system: RateSystem,
+    element_by_state: tuple[str, ...],
+    charge_by_state: tuple[int, ...],
+    boundary: Boundary,
+    origin: Literal["synthetic", "external"],
+    state_basis_sha256: str,
+    admission_sha256: str | None,
+) -> CoupledCRSystem:
+    instance = object.__new__(CoupledCRSystem)
+    for name, value in (
+        ("system", system),
+        ("element_by_state", element_by_state),
+        ("charge_by_state", charge_by_state),
+        ("boundary", boundary),
+        ("origin", origin),
+        ("state_basis_sha256", state_basis_sha256),
+        ("admission_sha256", admission_sha256),
+        ("_issued_by", _SYSTEM_TOKEN),
+    ):
+        object.__setattr__(instance, name, value)
+    instance.__post_init__()
+    return instance
 
 
 def build_coupled_cr_system(
@@ -120,7 +146,7 @@ def build_coupled_cr_system(
     rates.extend(
         RateProcess(f"boundary-loss:{state}", state, None, value) for state, value in losses.items()
     )
-    return CoupledCRSystem(
+    return _issue_system(
         system=assemble_rate_matrix(
             states, tuple(rates), [sources.get(state, 0.0) for state in states],
         ),
@@ -130,7 +156,6 @@ def build_coupled_cr_system(
         origin=dataset.origin,
         state_basis_sha256=sha256(dataset.snapshot.model_dump_json().encode("utf-8")).hexdigest(),
         admission_sha256=admission,
-        _issued_by=_SYSTEM_TOKEN,
     )
 
 

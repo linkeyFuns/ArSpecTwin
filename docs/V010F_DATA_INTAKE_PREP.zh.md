@@ -76,8 +76,8 @@
 ### 3.3 准入门禁与加固
 
 - `load_admitted_kinetics` 核对：预期回执 SHA-256、逐源 `authorization=approved_local_research` 与权限/科学复核引用、原始与转换文件路径与 SHA-256、来源版本/许可/摘要绑定、唯一态映射与必需通道覆盖；缺通道、摘要漂移、未授权、跨回执均拒绝。
-- 路径加固：仅接受规范化的 `raw/...`、`processed/...` 相对路径；拒绝 `..`、反斜杠、含冒号路径（含 Windows 盘符形式）、绝对路径、重复/点段及 NUL 字符；逐级拒绝符号链接组件。
-- 构造加固：`AdmittedKinetics` 只能由 `load_admitted_kinetics` 返回，`CoupledCRSystem` 只能由 `build_coupled_cr_system` 返回；直接构造被拒绝，避免绕过准入与回执绑定。
+- 路径加固：仅接受规范化的 `raw/...`、`processed/...` 相对路径；拒绝 `..`、反斜杠、含冒号路径（含 Windows 盘符形式）、绝对路径、重复/点段及 NUL 字符；逐级拒绝符号链接与 Windows 目录联接（junction）组件。
+- 构造加固：`AdmittedKinetics` 只能由 `load_admitted_kinetics` 签发，`CoupledCRSystem` 只能由 `build_coupled_cr_system` 签发；直接构造与 `dataclasses.replace` 均被拒绝（内部签发令牌为 `init=False`，不参与复制）。该防护不是针对任意 Python 反射（如 `object.__setattr__`）的安全边界，受限数据隔离仍依赖本地权限与准入流程。
 - 映射加固：准入只接受 `unique` 且含 `review_reference` 的态映射；`ambiguous`/`missing` 映射导致准入拒绝。
 
 ### 3.4 结构化元数据（`atomic-kinetics/1` 与 `kinetic-admission/1` 扩展）
@@ -108,7 +108,7 @@
 ## 5. 测试与质量门禁（本地）
 
 - 新增测试：`tests/test_v010f_kinetic_metadata.py`（4 项结构化元数据）、`tests/test_v010f_admission_hardening.py`（路径遍历/盘符/冒号/非规范路径、符号链接、直接构造绕过、含糊映射）、`tests/test_v010f_kinetic_adapters.py`（ADF04/ADF07/ADF11 与 LXCat 合成夹具）。
-- 定向测试：`pytest tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_engineering_configuration.py` → **53 passed / 1 skipped**（Windows 无符号链接权限跳过 1 项；Linux CI 将执行）；带覆盖率回归 **269 passed / 57 skipped / 1 warning**；19 项架构守卫 `failed: 0`。
+- 定向测试：`pytest tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_engineering_configuration.py` → **54 passed / 1 skipped**（含 Windows 目录联接/`dataclasses.replace` 用例；Windows 无符号链接权限跳过 1 项，Linux CI 将执行）；带覆盖率回归 **270 passed / 57 skipped / 1 warning**；19 项架构守卫 `failed: 0`。
 - Ruff、mypy（489 文件）、OpenAPI 一致、`audit_package_imports --check`、`verify_textbook.py`、前端 23 tests / lint 0/0 / build 通过；`contract_v2.py` blob 仍 `7a450905fba892d1a7f920458a69256384c46160`。
 - 未运行：GitHub CI（分支未推送）；raw/report 标记用例（本机 `data/raw/`、`reports/` 为空按 marker 跳过）；真实 ADF 文件解析与真实速率对照（等待许可与数据）。
 

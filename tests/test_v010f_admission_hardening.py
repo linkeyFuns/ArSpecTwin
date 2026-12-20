@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
+import os
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -193,6 +196,8 @@ def test_direct_construction_cannot_bypass_admission_or_builder(tmp_path: Path) 
             dataset=admitted.dataset, manifest_sha256="sha256:" + "0" * 64,
             process_ids=admitted.process_ids, radiative_ids=admitted.radiative_ids,
         )
+    with pytest.raises(ValueError, match="must come from load_admitted_kinetics"):
+        dataclasses.replace(admitted, manifest_sha256="sha256:" + "1" * 64)
     system = build_coupled_cr_system(
         admitted, process_ids=("up",), radiative_ids=("down",),
         electron_temperature_eV=2.0, electron_density_m3=1.0,
@@ -203,6 +208,41 @@ def test_direct_construction_cannot_bypass_admission_or_builder(tmp_path: Path) 
             system=RateSystem(("g",), np.zeros((1, 1)), np.zeros(1)),
             element_by_state=("He",), charge_by_state=(0,), boundary="closed",
             origin="synthetic", state_basis_sha256="0" * 64, admission_sha256=None,
+        )
+    with pytest.raises(ValueError, match="must come from build_coupled_cr_system"):
+        dataclasses.replace(system, origin="external")
+
+
+def test_windows_directory_junction_is_rejected(tmp_path: Path) -> None:
+    if os.name != "nt" or not hasattr(Path, "is_junction"):
+        pytest.skip("Windows directory junction test only")
+    _, manifest, _, _ = _fixture(tmp_path)
+    outside = tmp_path / "outside_raw"
+    outside.mkdir()
+    outside_file = outside / "original.txt"
+    outside_file.write_text("outside synthetic fixture", encoding="utf-8")
+    root = tmp_path / "junction_root"
+    root.mkdir()
+    (root / "processed").mkdir()
+    (root / "processed" / "kinetic.json").write_bytes(
+        (tmp_path / "processed" / "kinetic.json").read_bytes()
+    )
+    link = root / "raw"
+    result = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(link), str(outside)],
+        capture_output=True, check=False,
+    )
+    if result.returncode != 0 or not link.is_junction():
+        pytest.skip("directory junction creation is unavailable on this host")
+    source = manifest.sources[0]
+    record = manifest.model_copy(update={"sources": (source.model_copy(update={
+        "raw": KineticArtifact(path="raw/original.txt", sha256=file_sha256(outside_file)),
+    }),)})
+    receipt = root / "manifest.json"
+    receipt.write_bytes(record.model_dump_json().encode("utf-8"))
+    with pytest.raises(ValueError, match="symbolic links or junctions"):
+        load_admitted_kinetics(
+            receipt, data_root=root, expected_manifest_sha256=file_sha256(receipt),
         )
 
 
