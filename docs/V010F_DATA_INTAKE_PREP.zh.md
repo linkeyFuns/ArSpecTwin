@@ -77,7 +77,7 @@
 
 - `load_admitted_kinetics` 核对：预期回执 SHA-256、逐源 `authorization=approved_local_research` 与权限/科学复核引用、原始与转换文件路径与 SHA-256、来源版本/许可/摘要绑定、唯一态映射与必需通道覆盖；缺通道、摘要漂移、未授权、跨回执均拒绝。
 - 路径加固：仅接受规范化的 `raw/...`、`processed/...` 相对路径；拒绝 `..`、反斜杠、含冒号路径（含 Windows 盘符形式）、绝对路径、重复/点段及 NUL 字符；逐级拒绝符号链接与 Windows 目录联接（junction）组件。
-- 构造加固：`AdmittedKinetics` 只能由 `load_admitted_kinetics` 签发，`CoupledCRSystem` 只能由 `build_coupled_cr_system` 签发；直接构造与 `dataclasses.replace` 均被拒绝（内部签发令牌为 `init=False`，不参与复制）。该防护不是针对任意 Python 反射（如 `object.__setattr__`）的安全边界，受限数据隔离仍依赖本地权限与准入流程。
+- 构造加固：`AdmittedKinetics` 由 `load_admitted_kinetics` 使用内部令牌签发。`CoupledCRSystem` 由 `build_coupled_cr_system` 内部创建只读快照。两者都拒绝直接构造与 `dataclasses.replace`。此处保护普通 Python 调用，受限数据隔离依赖本地权限与准入流程。
 - 映射准入要求规范数据集中每条动力学过程及回执选中的辐射跃迁，其两个端点均有**同一来源**的 `unique` 映射与 `review_reference`。未使用的 `ambiguous`、`missing` 或未复核单候选可留作证据；这些记录不能满足端点要求。未选中的辐射跃迁保留于快照，求解器按回执严格选择通道。
 - 耦合系统以私有不可变字节保存装配后的矩阵和源项。向调用者提供的 `RateSystem` 数组只读，每次独立创建数组视图，形状或 dtype 的修改也不会改变内部系统。既有直接构造的通用 `RateSystem` 仍供原有数值工具使用。
 
