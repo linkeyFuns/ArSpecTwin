@@ -6,10 +6,16 @@ function fmtDomain(range: [number, number] | null | undefined): string {
   return range ? `${range[0]} – ${range[1]}` : '未开放'
 }
 
+const DATA_STATUS = { reference_available: '已有参考', awaiting_data: '等待数据', missing: '缺少资料' }
+const AUTHORIZATION_STATUS = {
+  existing_scope: '沿用原用途', awaiting_authorization: '等待授权', undetermined: '待明确',
+}
+
 export function SystemWorkspace() {
   const { state, controller } = useWorkbench()
   const { scientificModel, runs } = state
   const exp = runs.experimentStatus
+  const readiness = scientificModel.coupledCRReadiness
 
   useEffect(() => {
     void controller.refreshExperimentStatus()
@@ -81,6 +87,35 @@ export function SystemWorkspace() {
           </table>
         </div>
       </div>
+
+      {readiness && (
+        <div className="workbench-card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">Ar I / Ar II 耦合 CR 数据就绪状态</h2>
+            <InfoBadge tone="blocked">{readiness.status === 'blocked' ? '未开放计算' : readiness.status}</InfoBadge>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead><tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-1.5 pr-3">所需数据</th>
+                <th className="py-1.5 pr-3">数据状态</th>
+                <th className="py-1.5 pr-3">授权状态</th>
+                <th className="py-1.5">当前依据</th>
+              </tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {readiness.requirements.map((item) => (
+                  <tr key={item.channel}>
+                    <th scope="row" className="py-2 pr-3 font-medium">{item.channel}</th>
+                    <td className="py-2 pr-3">{DATA_STATUS[item.data_status]}</td>
+                    <td className="py-2 pr-3">{AUTHORIZATION_STATUS[item.authorization_status]}</td>
+                    <td className="py-2 text-slate-600">{item.evidence}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {scientificModel.operatorConsumption.length > 0 && (
         <div className="workbench-card space-y-3">

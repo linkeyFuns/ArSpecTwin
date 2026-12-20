@@ -72,12 +72,14 @@ export type LineFitResponse = ApiSchemas['LineFitResponse']
 export type SyntheticDiagnosticStudyResponse = ApiSchemas['SyntheticDiagnosticStudyResponse']
 export type N2TrotRecoveryResult = ApiSchemas['N2TrotRecoveryResult']
 export type ExperimentInterfaceStatus = ApiResponse<'GET /api/experiment/status'>
+type CoupledCRReadiness = ApiSchemas['CoupledCRReadiness']
 
 /** Layer 1: Scientific model definition, capabilities, compatibility, and cached physical source. */
 export interface ScientificModelState {
   templateId: PresetTemplateId
   presetTemplates: PresetTemplateDescriptor[]
   capabilities: ModelCapability[]
+  coupledCRReadiness: CoupledCRReadiness | null
   operatorConsumption: OperatorConsumptionProfile[]
   physicalQuantities: PhysicalQuantityEntry[]
   spec: ScientificModelSpec | null
@@ -173,6 +175,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
       templateId: 'ar_i',
       presetTemplates: [],
       capabilities: [],
+      coupledCRReadiness: null,
       operatorConsumption: [],
       physicalQuantities: [],
       spec: null,
@@ -266,7 +269,7 @@ export function createInitialWorkbenchState(): WorkbenchState {
 }
 
 export type WorkbenchAction =
-  | { type: 'BOOTSTRAP_SIMULATION'; templates: PresetTemplateDescriptor[]; capabilities: ModelCapability[]; operatorConsumption: OperatorConsumptionProfile[]; quantities: PhysicalQuantityEntry[]; builtinPresets: VirtualInstrumentConfig[]; savedConfigs: SavedInstrumentConfigSummary[] }
+  | { type: 'BOOTSTRAP_SIMULATION'; templates: PresetTemplateDescriptor[]; capabilities: ModelCapability[]; coupledCRReadiness?: CoupledCRReadiness; operatorConsumption: OperatorConsumptionProfile[]; quantities: PhysicalQuantityEntry[]; builtinPresets: VirtualInstrumentConfig[]; savedConfigs: SavedInstrumentConfigSummary[] }
   | { type: 'SET_SPEC_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_PRESET_SPEC'; templateId: PresetTemplateId; spec: ScientificModelSpec }
   | { type: 'UPDATE_SCIENTIFIC_SPEC'; spec: ScientificModelSpec }
@@ -343,6 +346,7 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           ...state.scientificModel,
           presetTemplates: action.templates,
           capabilities: action.capabilities,
+          coupledCRReadiness: action.coupledCRReadiness ?? null,
           operatorConsumption: action.operatorConsumption,
           physicalQuantities: action.quantities,
         },
@@ -958,6 +962,7 @@ export function createWorkbenchController(
           type: 'BOOTSTRAP_SIMULATION',
           templates: presets.preset_templates ?? [],
           capabilities: caps.capabilities ?? [],
+          coupledCRReadiness: caps.coupled_cr_readiness,
           operatorConsumption: caps.operator_parameter_consumption ?? [],
           quantities: caps.physical_quantities ?? [],
           builtinPresets: presets.builtin_presets ?? [],

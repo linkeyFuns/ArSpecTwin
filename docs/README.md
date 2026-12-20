@@ -33,6 +33,9 @@
 | 10 | [V0.10-A Ar II 数据可用性审查](V010A_ARII_DATA_AUDIT.zh.md) · [V0.10 科学模型扩展方案](V010_MODEL_EXTENSION_PLAN.zh.md) · [V0.10-A 验收报告](V010A_ACCEPTANCE_REPORT.zh.md) | Ar II 四态数据矩阵、模型层次 A–D 设计、仪器 ILSF 坐标修复与 V0.10-B 准入 |
 | 11 | [V0.10-B 受控总氩/电荷账本约束](V010B_COMPOSITION_CLOSURE.zh.md) | 层次 C 受控账本、独立布居显式化、边界声明与验证 |
 | 12 | [V0.10-C 层次 C 收尾与补强](V010C_LAYER_C_CLOSURE.zh.md) | 层次 C 定义与证据身份确认、前端只读展示、S6/S7 处置与复核清单 |
+| 13 | [V0.10-E 氩原子动力学数据审查与耦合模型准入](V010E_ARGON_KINETICS_ADMISSION.zh.md) | 数据可用性与授权矩阵、态分辨映射、速率核验及双电荷态设计 |
+| 14 | [V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿](V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) | Ar 目录低电荷 RR/DR 缺口复核、逐文件授权范围、待决缺口与许可申请草稿 |
+| 15 | [V0.10-E 原子数据规范与耦合 CR 验证](V010E_ATOMIC_INFRASTRUCTURE.zh.md) | 规范表、数据准入、解析算例和 V0.10-F 接入顺序 |
 
 ---
 

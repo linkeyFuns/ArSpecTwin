@@ -1,0 +1,8 @@
+prune data/raw
+prune data/processed
+prune data/calibration
+prune data/private
+prune reports
+prune migrations
+prune outputs
+prune runs

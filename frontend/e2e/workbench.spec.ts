@@ -164,6 +164,9 @@ test('edits calibrated fixture provenance, recovers from invalid observe, and sc
   await expect(page.getByText(/扫描结果已过期/)).toBeVisible()
   await page.getByRole('button', { name: '实验与系统', exact: true }).click()
   await expect(page.getByRole('heading', { name: '实验与系统', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ar I / Ar II 耦合 CR 数据就绪状态' })).toBeVisible()
+  await expect(page.getByText('未开放计算', { exact: true })).toBeVisible()
+  await expect(page.getByText('等待授权', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
   await page.getByRole('button', { name: '双轴参数扫描' }).click()
   await expect(values).toHaveValue('650, 770')
@@ -404,20 +407,29 @@ test('renders injected synthetic composition inventory fixture read-only in sour
   await page.unroute(sourcePattern)
 
   await expect(page.getByRole('heading', { name: /组成与电荷账本摘要/ })).toBeVisible()
-  await expect(page.getByText('账本一致 (consistent)')).toBeVisible()
+  await expect(page.getByText('已启用的组成约束通过', { exact: true })).toBeVisible()
+  await expect(page.getByText('满足准中性', { exact: true })).toBeVisible()
   await expect(page.getByText('强制准中性账本').first()).toBeVisible()
   await expect(page.getByText('1.010e+20 m⁻³').first()).toBeVisible()
   await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
 
   await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
   const observePattern = `**${observationEndpoint}`
+  const independentInventory = {
+    ...SYNTHETIC_COMPOSITION_INVENTORY,
+    charge_balance_mode: 'independent',
+    quasineutral_enforced: false,
+    input_electron_density_m3: 2e18,
+    charge_number_residual_m3: -1e18,
+    quasineutral_consistent: false,
+  }
   await page.route(observePattern, async (route) => {
     const response = await route.fetch()
     const payload = await response.json()
     await route.fulfill({
       status: response.status(),
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...payload, composition_inventory: SYNTHETIC_COMPOSITION_INVENTORY }),
+      body: JSON.stringify({ ...payload, composition_inventory: independentInventory }),
     })
   })
   const observedResponse = responseFor(page, observationEndpoint)
@@ -428,5 +440,7 @@ test('renders injected synthetic composition inventory fixture read-only in sour
   expect(observed.composition_inventory?.consistent).toBe(true)
   await expect(page.getByRole('heading', { name: '虚拟观测结果' })).toBeVisible()
   await expect(page.getByRole('heading', { name: /组成与电荷账本摘要/ })).toHaveCount(1)
+  await expect(page.getByText('已启用的组成约束通过', { exact: true })).toBeVisible()
+  await expect(page.getByText('不满足准中性', { exact: true })).toBeVisible()
   await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
 })

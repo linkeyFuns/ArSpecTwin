@@ -10,7 +10,7 @@ export interface CompositionInventoryRow {
 }
 
 export interface CompositionInventoryBadge {
-  tone: 'ok' | 'warn'
+  tone: 'neutral' | 'ok' | 'warn'
   text: string
 }
 
@@ -21,7 +21,7 @@ const ABUNDANCE_LABELS: Record<ArgonChargeInventorySummary['ar_ii_abundance_para
 }
 
 const MODE_LABELS: Record<ArgonChargeInventorySummary['charge_balance_mode'], string> = {
-  independent: '独立模式（仅报告残差）',
+  independent: '独立模式（准中性仅报告）',
   require_quasineutral_argon_only: '强制准中性账本',
 }
 
@@ -50,14 +50,15 @@ export function chargeBalanceModeLabel(
 export function compositionInventoryBadges(
   inventory: ArgonChargeInventorySummary,
 ): CompositionInventoryBadge[] {
+  const quasineutral = inventory.quasineutral_consistent
   return [
     {
       tone: inventory.consistent ? 'ok' : 'warn',
-      text: inventory.consistent ? '账本一致 (consistent)' : '账本不一致 (inconsistent)',
+      text: inventory.consistent ? '已启用的组成约束通过' : '已启用的组成约束未通过',
     },
     {
-      tone: inventory.quasineutral_enforced ? 'ok' : 'warn',
-      text: inventory.quasineutral_enforced ? '强制准中性账本' : '独立模式（仅报告）',
+      tone: quasineutral == null ? 'neutral' : quasineutral ? 'ok' : 'warn',
+      text: quasineutral == null ? '准中性未校验' : quasineutral ? '满足准中性' : '不满足准中性',
     },
   ]
 }
