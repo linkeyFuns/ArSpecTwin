@@ -3699,3 +3699,13 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新物理公式或默认假设；曝光积分复用既有审批积分方案，明确瞬时与积分观测区别及噪声单次采样；全部 synthetic E2/E3，不描述为真实 HiPIMS；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。稀疏刚性/连续驱动/自洽反馈仍为待审批提案；真实数据与 E4–E6 未执行；符号链接测试 Windows 跳过 1 项；最终全量回归留待阶段收尾。
 6. **接续计划**。进入 V0.11-D 批量虚拟实验与灵敏度分析；后续 V0.12-A 反演与最终全量回归/独立只读审查见对应记录。接手建议：起点本分支 C 阶段提交；平台/模型按任务记录与宿主实际情况核实。
+
+
+### V0.11-D 批量虚拟实验与灵敏度分析
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_experiment.py`、`src/arspectwin/simulate/coupled_cr_sensitivity.py`、`tests/test_v011d_virtual_experiments_sensitivity.py`、`docs/V011D_VIRTUAL_EXPERIMENTS_SENSITIVITY.zh.md`，更新任务记录；未改冻结契约/前端/数据。
+2. **能力**。参数化稳态/时间门控合成实验；温度、密度、初始布居、脉冲时长、仪器参数扫描；域预检与失败工况记录；稳定数据集身份/血缘/种子复现；局部标准化 Jacobian/Fisher/SVD/相关性、边界单侧差分、步长与秩亏检查；谱线/波段灵敏度；六类不确定度预算（未知显式记录、合成来源可覆盖）。
+3. **命令与结果**。`pytest tests/test_v011d_virtual_experiments_sensitivity.py -q` → 4 passed；相关回归 C+B+A+D 通过；Ruff、mypy（实验/灵敏度模块）通过；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；仅复用既有可辨识性与不确定度组件；未将单位权重或合成噪声解释为真实测量不确定度；全部 synthetic E2/E3；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。真实验证 E4–E6 未执行；扫描结果当前为结构化内存数据集（身份/血缘完整）；缺少真实仪器/数据不确定度时保持 unknown；最终全量回归与独立审查留待阶段收尾。
+6. **接续计划**。进入 V0.12-A 耦合 CR 参数反演，复用本阶段实验模型与既有 `infer.unified_problem`/可辨识性/诊断契约。接手建议：起点本分支 D 阶段提交；平台/模型按任务记录核实；高风险边界审查与实现分离。

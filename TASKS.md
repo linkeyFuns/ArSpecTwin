@@ -1,4 +1,18 @@
 # 当前任务
+## V0.11-D 批量虚拟实验与灵敏度分析
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用既有 `infer`、`identifiability`、`infer.uncertainty` 与统一观测契约；全部 synthetic E2/E3，未接入真实数据或生产放行。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 参数化合成实验契约 | 已完成 | `coupled_cr_experiment.py`：稳态/时间门控、T/密度/初始布居/脉冲时长/仪器参数变换、统一 DiagnosticObservation/InferenceProblem 适配 |
+| 批量扫描与数据集 | 已完成 | 笛卡尔扫描、域预检与失败工况记录、稳定 dataset_id/血缘/种子复现；稳态与瞬态脉冲扫描测试 |
+| 局部灵敏度与秩亏 | 已完成 | 标准化 Jacobian/Fisher/SVD/相关性、步长稳健、边界单侧差分、常数速率秩亏检测、谱线/波段灵敏度 |
+| 不确定度与合成测试 | 已完成 | 复用六类 budget；缺噪声明确 unknown、不伪造；合成来源覆盖与类别分离测试 |
+| 验证 | 已完成 | `tests/test_v011d_virtual_experiments_sensitivity.py` 4 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.11-D 批量虚拟实验与灵敏度](docs/V011D_VIRTUAL_EXPERIMENTS_SENSITIVITY.zh.md)。
+
 ## V0.11-C 时间分辨光谱正演
 
 基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。在既有分段常数矩阵指数求解器上扩展任意采样时刻、时间分辨谱/特征线时间序列、曝光积分与合成观测；复用 `atomic_cr_spectrum`、`SpectrumV2`、`forward_spectrum`、通用仪器与已审批 Gauss–Legendre 门控积分。全部为 synthetic E2/E3；不描述为真实 HiPIMS 实验。
