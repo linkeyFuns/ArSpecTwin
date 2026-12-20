@@ -3642,3 +3642,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；解析仍仅忠实提取、不做单位/物理转换或缺失值推断；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。真实 ADAS 文件兼容性仍未验证（等待书面许可与原表）；全量套件、Chromium E2E 未运行；PR #40 未合并、本分支未推送。
 6. **接续计划**。待负责人授权推送 `codex/v010f1-atomic-data-parsers`、创建 PR 与 CI；是否合并 PR #40 与是否进行第四轮复审由负责人决定（不得未授权合并/发布）。个人真实数据研究在书面许可后由负责人本地执行；真实文件接入按接入清单与独立复审进行。回滚按本分支提交独立撤销。
+
+### V0.10-F1/F2 第四轮独立只读复审确认（S1–S2 处置）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第四轮独立只读复审（固定提交 `d81a5dd`）Critical 0 / Required 0 / Suggestion 2；处置提交 `397513b` 仅修改 `docs/V010F1_ADF_FORMAT_REFERENCE.zh.md` 与 `tasks/todo.md`（+4/−4）：修正笔误“解析仍只见证提取”→“解析仍仅忠实提取”，并将虚线/分隔规则改为“内部含空格或标签不视为纯虚线（行首尾空白忽略）”、§2.2 改为 Fortran `D/d/E/e`。未改代码、测试、物理或契约；未推送、未合并 PR #40。
+2. **能力**。文档与实现一致（`_is_delimiter_line` 先 `strip()` 后要求 ≥3 个 `-`；`_FORTRAN_FLOAT` 接受 `[EeDd]`；`_has_unsupported_parent_text` 仅拒绝非 DdEe 字母/括号）；S1–S2 闭环。第五轮复审（固定提交 `397513b`）Critical 0 / Required 0 / Suggestion 1，仅建议补记本六项记录，已由本提交处置。
+3. **命令与结果**。第五轮复审独立核实：`git diff d81a5dd..397513b --stat` 仅 2 文档 +4/−4；`contract_v2.py` blob 仍 `7a450905…`；`verify_textbook.py` 通过（0 断链）；改动文件 LF、无零宽/BOM、`git diff --check` 干净；轻量复跑 `tests/test_v010f1_adf_parsers.py` 9 passed、`ruff check .` 通过；本机远端仅 `main` 与 `codex/v010f-data-intake-prep @ 0605148`，PR #40 仍 `OPEN`、`mergedAt=null`。全量套件、mypy、OpenAPI、Chromium E2E、GitHub CI 未运行（本轮仅文档改动）。
+4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`；未下载/导入受限数据。
+5. **已知问题与未运行项**。本分支 `codex/v010f1-atomic-data-parsers` 未推送、无 PR/CI；PR #40 未合并待负责人批准；真实 ADAS 文件兼容性、真实 Ar 速率与逐态映射/Ar III 定量评估仍待许可与数据；全量套件与 Chromium E2E 未运行。
+6. **接续计划**。待负责人授权后推送 `codex/v010f1-atomic-data-parsers`、创建 PR 与 CI，并决定是否合并 PR #40（不得未授权合并/发布）。接手建议：任务与起始提交｜V0.10-F1/F2 推送/PR/CI 或 V0.10-F 真实数据接入，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查或授权工作站可写实施、`high`；选择理由｜许可范围与真实文件差异需与实现会话分离；交付与验收｜固定提交复审无未闭环 Critical/Required、CI 全绿；真实接入按逐文件接入清单与独立对照执行，层 D 另行审批。回滚按本分支提交独立撤销。
