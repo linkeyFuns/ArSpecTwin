@@ -4,9 +4,9 @@
 
 **结论**：
 
-1. 本轮仅只读核对 OPEN-ADAS 公开目录、ADF08/ADF09 说明、使用条款与官方联系页，**未下载任何 `.dat` 数据文件、未取得任何书面许可、未导入数据、未改动代码/物理公式**。
+1. 初次核对 `60d2b41` 仅查阅 OPEN-ADAS 的公开目录、格式说明、使用条款和联系页。§6 记录后续文献筛查与合成测试，两轮均未下载或导入数据。
 2. 低电荷缺口复核成立：OPEN-ADAS 氩元素目录（624 条）中**无 ADF08 条目**；**ADF09 仅覆盖 Ar4+ 与 Ar6+–Ar17+（77 条）**，**ADF48 仅覆盖 Ar4+–Ar18+（30 条）**；Ar1+（Ar II → Ar I）无 ADF08/ADF09/ADF48 条目。
-3. 目录另见 V0.10-E 矩阵未列出的条目：ADF07 `dere07#ar.dat`（Ar 电离，与 `ca09_ar.dat` 并列）；ADF11 `prb89_ar.dat`（PRB 复合与轫致辐射）及旧版 `scd85_ar.dat`、`acd85_ar.dat`、`scd74_ar.dat`、`acd74_ar.dat`。仅为目录元数据，内容、版本、适用域与许可均未审查。
+3. 补充候选包括 ADF07 `dere07#ar.dat`（Ar 电离）、ADF11 `prb89_ar.dat`（PRB 辐射功率），以及旧版 `scd85_ar.dat`、`acd85_ar.dat`、`scd74_ar.dat`、`acd74_ar.dat`。已核对官方目录，文件内容与许可待审查。
 4. 逐文件授权范围见 §2，剩余数据缺口见 §3，许可申请草稿见 §4；均待负责人审定。获得书面许可前不下载、不导入，层次 D 保持 `BLOCKED`。
 
 ## 1. 只读核对记录（2026-12-19）
@@ -15,7 +15,7 @@
 |---|---|
 | [OPEN-ADAS 使用条款](https://open.adas.ac.uk/terms-and-conditions) | 下载文件仅限用户个人使用；未经 ADAS Project 事先书面许可，不得用于商业用途、嵌入网站或以任何形式再分发，包括插入受管数据库、随建模/分析代码分发、公开网站提供；非商业科研代码/系统集成许可按个案书面协议且“不会无理拒绝”；用户需对 University of Strathclyde 作出赔偿保证。版权标注 `© Copyright 1995-2026 The ADAS Project`。 |
 | [关于 OPEN-ADAS](https://open.adas.ac.uk/about-open-adas) | 站点共列 ADF08 114 个文件（0.6 MB）、ADF09 2185 个（1245.3 MB）、ADF48 900 个（404.4 MB）等；说明 OPEN-ADAS 数据“may not be re-distributed without permission”。 |
-| [ADF08 说明](https://open.adas.ac.uk/adf08) / [ADF09 说明](https://open.adas.ac.uk/adf09) | ADF08 为 Maxwell 平均辐射复合系数（不含双电子复合），按初始亚稳母态/末态分辨；ADF09 为态分辨双电子复合系数；两者为独立过程。ADF11 有效复合系数属派生数据，包含 DR、三体复合、级联与再电离损失，不能拆分替代逐态 RR/DR。 |
+| [ADF08 说明](https://open.adas.ac.uk/adf08) / [ADF09 说明](https://open.adas.ac.uk/adf09) | ADF08 为按初始母态和末态分辨的 Maxwell 平均辐射复合系数，ADF09 为态分辨双电子复合系数。ADF11 的 ACD 属派生有效粒子复合，可含 DR、三体复合、级联及再电离贡献。具体文件包含哪些过程须核查原始模型。 |
 | [氩元素目录](https://open.adas.ac.uk/element/ar)（解析 624 条，与页面 “624 total results found” 一致） | 按数据类计数：ADF01 11、ADF04 322、ADF07 3、ADF09 77、ADF11 17、ADF12 9、ADF15 78、ADF21 2、ADF22 1、ADF38 26、ADF39 48、ADF48 30；**ADF08 0 条**。 |
 | [OPEN-ADAS 联系页](https://open.adas.ac.uk/contact) | 仅提供网页联系表单（姓名、邮箱、留言、反垃圾字段 `notspam`），页面未显示邮箱地址或邮寄地址。 |
 | [ADAS 官方联系页](https://www.adas.ac.uk/contact.php) | 邮寄信息显示为 `Martin O'Mullane, Department of Physics, University of Strathclyde, Glasgow, G4 0NG, United Kingdom`；邮箱在页面上以 `adas-at-adas.ac.uk` 形式混淆显示，链接文本相同，实际地址需以官方页面显示为准，本轮未向该地址发送任何邮件。 |
@@ -28,7 +28,7 @@
 | ADF09（DR） | Ar4+（4 条）、Ar6+–Ar17+（73 条），共 77 条 | Ar1+（及 Ar0+/Ar2+/Ar3+）无条目，缺口成立 |
 | ADF48（RR 速率系数） | Ar4+–Ar18+，共 30 条 | Ar1+ 无条目；不得借用高电荷数据 |
 | ADF07（电子碰撞电离） | `dere07#ar.dat`（Ar）、`ca09_ar.dat`（Ar）、`szd97#ar_ar1.dat`（Ar1+） | 三条目录条目存在；`ca09_ar.dat` 的 ISEL 1 = Ar → Ar⁺ 为 V0.10-E 已登记内容，本轮未重复下载核对文件内数值 |
-| ADF11（有效系数） | 17 条，含 `scd89_ar.dat`、`acd89_ar.dat`、`prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74` 等 | 可作独立有效模型对照，不能替代逐态低电荷 RR/DR，且不得与逐态过程相加 |
+| [ADF11（有效粒子系数与辐射功率）](https://open.adas.ac.uk/adf11) | 17 条，含 `scd89_ar.dat`、`acd89_ar.dat`、`prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74` 等 | SCD 和 ACD 分别用于有效电离、复合的电荷态对照，与逐态过程分开计算。PRB 用于辐射功率对照。 |
 | ADF04（态分辨激发/辐射） | Ar1+ 共 16 条目录条目（含已登记的 `cllike_dcg07#ar1.dat`、`ssh42_cs_ic#ar1.dat`） | 仅目录确认；内容、版本与态映射需在许可后逐文件审查 |
 
 不属于本轮核对范围或未验证的内容：各文件的版本号、温度/密度网格、内部数值与不确定度、哈希与完整性、态映射结果、高电荷条目内容、其他元素目录。目录条目名称与分类来自网页列表文本解析，未下载对应文件。
@@ -45,7 +45,7 @@
 | `element/detail/adf07/szd97%5D%5Bar/szd97%5D%5Bar_ar1.dat`（`szd97#ar_ar1.dat`） | Ar1+ 三初态，Ar II → Ar III 电离；Ar III 损失评估 | 同上 1)–7) |
 | `element/detail/adf07/dere/dere07%5D%5Bar.dat`（`dere07#ar.dat`） | Ar，ADF07 电离。目录列出 Ar 基态组态到 Ar⁺ 的 ²P 项，也列出 Ar⁺ 到 Ar²⁺。整个文件的温度标签为 0.863–86260 eV。 [官方文件条目](https://open.adas.ac.uk/element/detail/adf07/dere/dere07%5D%5Bar.dat) | 同上 1)–7)。作为 `ca09_ar.dat` 的正向电离交叉对照，许可后核对原网格、单位、两源适用域的交集及末态分辨率。 |
 | `element/detail/adf11/scd89/scd89_ar.dat` 与 `element/detail/adf11/acd89/acd89_ar.dat` | Ar 元素电荷态有效电离/复合；独立有效模型对照 | 同上 1)–7)；确认与逐态过程重复计入的边界 |
-| `element/detail/adf11/prb89/prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74` | Ar，ADF11 PRB 与旧版有效系数（新增目录条目，内容/版本未审查）；版本差异与复合/轫致辐射对照 | 同上 1)–7)；若非必要可暂不申请 |
+| `element/detail/adf11/prb89/prb89_ar.dat` 及旧版 `scd85/acd85/scd74/acd74` | Ar，ADF11 PRB 用于复合和轫致辐射的功率对照。旧版 SCD/ACD 用于有效粒子系数的版本对照。 | 同上 1)–7)。按对照需求另行申请。 |
 | （询问项，非文件申请） | Ar II → Ar I 低电荷 RR/DR（ADF08/ADF09/ADF48） | 询问公开目录未列的低电荷氩复合数据是否存在、是否可申请，或是否有推荐的可追溯替代来源 |
 
 其他来源（不在 OPEN-ADAS 草稿收件范围内，需负责人另行决定）：
@@ -63,7 +63,7 @@
 |---|---|---|---|
 | Ar II → Ar I 辐射复合（RR） | OPEN-ADAS 氩目录无 ADF08 条目 | 可追溯的低电荷 Ar II→Ar I RR 来源与许可；或书面批准在当前适用域内省略并说明影响 | 是否扩展检索并申请许可；是否批准省略/替代方案 |
 | Ar II → Ar I 双电子复合（DR） | ADF09 仅 Ar4+ 与 Ar6+–Ar17+，Ar1+ 无条目 | 低电荷 Ar II→Ar I DR 来源与许可；不得借用高电荷数据 | 同上 |
-| 三体复合与有效复合替代 | 仅见 ADF11 ACD（`acd89_ar.dat` 等）与 PRB 候选；有效系数含 DR/三体/级联/再电离损失 | 明确采用逐态还是有效模型；若采用有效模型，单独批准并与逐态隔离，禁止相加；三体项适用密度域待定 | 选择模型路线并批准适用域 |
+| 三体复合与有效粒子复合路线 | ADF11 ACD（如 `acd89_ar.dat`）提供有效粒子复合候选，具体通道仍待核查。PRB 属复合及轫致辐射功率，不能作为粒子源汇。 [ADF11 定义](https://open.adas.ac.uk/adf11) | 逐态与有效模型分别验证。有效模型须独立批准，确认覆盖过程后才可用于粒子账本。三体项适用密度域待定。 | 选择并批准模型路线、适用域。 |
 | Ar II 逐态电离映射 | `ca09_ar.dat` 仅确认电荷通道；Ar II 末态逐态绑定缺失 | 唯一态映射规则、容差审批与来源文件审查 | 批准映射容差规则与目标态集 |
 | Ar II 目标上态映射 | ADF04 项合并/邻近细结构歧义（V0.10-E §2） | 批准容差与数据所有者复核；禁止仅按最近能量强配 | 确认目标 Ar II 上态与谱线集 |
 | Ar III 边界与多电荷态 | ADF07 `szd97#ar_ar1.dat` 与 `ca09_ar.dat` ISEL 2 仅为候选 | 确定是否忽略 Ar III、依据过程与温度/密度域 | 决定模型粒子集与忽略条件 |
@@ -75,7 +75,7 @@
 ### 4.1 中文说明（供负责人审阅）
 
 - 收件方：The ADAS Project / University of Strathclyde。建议通过 [OPEN-ADAS 联系表单](https://open.adas.ac.uk/contact) 提交，或按 [ADAS 官方联系页](https://www.adas.ac.uk/contact.php) 显示的邮寄地址寄送；页面显示的邮箱为混淆文本，请负责人从官方页面直接复制，不采用本文件中的任何推测地址。
-- 发件方：由负责人填写真实姓名、职务、机构、邮箱与项目/主页地址（占位符 `[负责人姓名]` 等）；本文件不代替负责人签署或发送。
+- 发件方由负责人填写真实姓名、职务、机构和邮箱。项目源代码和文档位于[公开 GitHub 仓库](https://github.com/linkeyFuns/ArSpecTwin)。原始文件和受限派生数据按获准范围留在本地。
 - 申请原则：明确非商业科研用途、逐文件列出、逐项询问允许的使用范围（本地保存、非商业代码集成、派生表、内部归档、论文汇总结果、未来开源/再分发、署名方式），并主动声明在获得书面许可前不下载、不再分发、不用于商业或公开网站。
 - 发送前检查：确认 §2 勾选清单与收件地址；发送后保存回执与书面答复；获准后按答复把授权范围、版本、日期、获取方式写入 `data/manifests/` 与 `docs/provenance/`，并仅在授权范围内下载与校验哈希。
 
@@ -90,12 +90,15 @@ Subject: Request for written permission to use specific OPEN-ADAS data in
 
 Dear ADAS Project,
 
-I am [负责人姓名], [职务] at [机构]. I am writing on behalf of the
-non-commercial research software project ArSpecTwin ([项目主页/仓库地址],
-contact: [负责人邮箱]). ArSpecTwin is a research prototype for low-temperature
-argon plasma optical emission spectroscopy. It is not used for any commercial
-application, is not incorporated into any website, and is not publicly
-redistributed.
+I am [负责人姓名], [职务] at [机构], writing on behalf of ArSpecTwin, a research
+prototype for low-temperature argon plasma optical emission spectroscopy.
+Our code and documentation are hosted in a public GitHub repository
+(https://github.com/linkeyFuns/ArSpecTwin). The workbench has a browser UI
+served by a local loopback service. This request covers non-commercial
+research use on approved local systems. We would keep original files and
+restricted derived tables in approved local storage. The source repository,
+software distributions, and web or API responses would carry no original
+data files or restricted tables. My contact address is [负责人邮箱].
 
 We have read the OPEN-ADAS Terms and Conditions
 (https://open.adas.ac.uk/terms-and-conditions), which state that downloaded
@@ -108,12 +111,13 @@ any OPEN-ADAS data files. We are requesting written permission before doing so.
 We request permission to use the following specific OPEN-ADAS files, for the
 purposes and scope listed below:
 
-  [文件 1 目录路径，例如 element/detail/adf04/copssh%5D%5B18/ssh42_cs_ic%5D%5Bar1.dat]
-    - Charge state / data class: Ar1+ (Ar II), ADF04
-    - Purpose: state-resolved mapping review and collision-radiative model
-      admission preparation (non-commercial research).
-  [文件 2 目录路径 ...]
-    - ...
+  ADF04: adf04/copssh#18/ssh42_cs_ic#ar1.dat
+    - Ar II fine-structure level mapping and excitation/radiative data review.
+  ADF07: adf07/cadw/ca09_ar.dat and adf07/dere/dere07#ar.dat
+    - Cross-checks of electron-impact ionization from neutral Ar to Ar+,
+      and assessment of the Ar+ to Ar2+ boundary.
+  ADF11: adf11/scd89/scd89_ar.dat and adf11/acd89/acd89_ar.dat
+    - Independent charge-state effective ionization and recombination checks.
 
 For each listed file, we ask you to confirm in writing which of the following
 uses are permitted, and any conditions (attribution, version pinning,
@@ -122,18 +126,19 @@ security/access restrictions, reporting, duration, termination):
   1. Download and store the original file on access-controlled research
      workstations or approved local laboratory storage for the duration of
      the research.
-  2. Incorporate the original file into our non-commercial research code and
-     analysis pipeline, and generate processed/derived tables (for example,
-     mapped state tables, interpolated or unit-converted rates) for internal
-     scientific use.
-  3. Keep approved derived tables in access-controlled local run archives and
-     cite the corresponding version in internal project documentation.
+  2. Read the original file at runtime from approved local storage in a
+     non-commercial research pipeline and produce mapped or unit-converted
+     tables for internal scientific use.
+  3. Keep approved derived tables in access-controlled local run archives,
+     cite the corresponding version in internal project documentation, and
+     display permitted summary results in the local loopback UI.
   4. Publish aggregated or derived scientific results (for example,
      comparisons, plots, and derived rate tables) in academic papers and
      reports, without redistributing the original OPEN-ADAS files.
-  5. If we later wish to release ArSpecTwin as open-source software or to
-     redistribute derived data, what separate permission or conditions would
-     apply? We will not do so without your written agreement.
+  5. Confirm whether we may publish interface code and source citations that
+     refer to a separately authorized local data file. Please specify any
+     conditions for those references and any separate permissions for later
+     redistribution of derived tables.
 
 We would also be grateful for guidance on:
   a) the correct citation and acknowledgement wording, and the exact file
@@ -159,9 +164,9 @@ Yours sincerely,
 
 ## 5. 边界、验证与后续
 
-- 本轮仅访问公开网页（条款、关于、联系、ADF08/ADF09 说明、氩元素目录与 ADAS 官方联系页），未下载数据文件、未发送任何申请、未获得任何许可；本文件不是法律意见，许可范围以 ADAS Project 书面答复为准。
+- 初次核对 `60d2b41` 访问公开网页（条款、关于、联系、ADF08/ADF09 说明、氩元素目录和 ADAS 官方联系页）。许可范围以 ADAS Project 书面答复为准，申请待负责人发出。
 - 氩目录解析结果与页面标注的 624 条一致；目录覆盖与 ADF08/ADF09/ADF48 缺口结论由解析脚本复核（仅读出 624 条结果名称、数据类与电离/电荷标签，不包含文件内容）。
-- 未修改代码、测试、物理公式、数据清单或冻结契约；层次 D 仍 `BLOCKED`，未提升任何证据等级。
+- 初次核对为文档工作。后续分段基准属于合成测试，层次 D 仍为 `BLOCKED`。
 - 后续顺序：负责人审定 §2–§3 → 发送 §4 并归档书面答复 → 获准后登记许可、下载与哈希校验 → 按 V0.10-E §2–§3 进行逐文件态映射与速率独立核验 → 满足准入后另行实现层 D。
 
 ## 6. 目录之外的 Ar⁺ → Ar 来源筛查
