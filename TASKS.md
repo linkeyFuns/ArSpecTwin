@@ -2,19 +2,19 @@
 
 ## V0.10-E 原子数据基础设施与耦合 CR 框架
 
-远端基线 `main@4630e16`，本地资料基线 `b901259`，分支 `codex/v010e-atomic-infrastructure`。[验收计划](tasks/plan.md#v010-e-原子数据基础设施与耦合-cr-框架)
+远端基线 `main@4630e16`，本地资料基线 `b901259`，分支 `codex/v010e-atomic-infrastructure`。[验收计划](tasks/plan.md#v010-e-原子数据基础设施与耦合-cr-框架) **合并状态**：[PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) 已合入 `main`（merge commit `64b911e`，包含固定提交 `4707957` 与 R1/R2 补修 `4af0fe5`；远端分支已自动删除；合并前 CI run 50591497920 与合并后 push CI run 50593758982 全绿）。
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|
 | 数据规范与本地准入 | 已验证 | 区分截面、碰撞强度、热速率和有效系数，核验授权、版本、摘要、覆盖及态映射。 |
 | 通用 CR 数学框架 | 已验证 | 原创合成稳态、瞬态、级联、电荷耦合、守恒和非负性。区分固定电子密度、准中性诊断、开放与封闭边界。 |
 | 现有工作台就绪状态 | 已验证 | 通过原能力接口显示候选、数据缺口与等待授权，前端端到端已覆盖。 |
-| 工程验收与 V0.10-F 计划 | 执行中 | 30 项定向和五组正演回放通过。草稿 PR 常规及未过滤 CI 另行留痕。[数据规范、数学报告和接入计划](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md) |
+| 工程验收与 V0.10-F 计划 | 已完成并合并 | 30 项定向与五组正演回放通过；独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已于 `4af0fe5` 补修（S1–S4 非阻塞建议留待后续）；PR #38 合并前与合并后 CI 全绿，`workflow_dispatch` 全量矩阵 run 50595650778 结果见 [合并收口说明](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md#合并收口2026-12-20)。[数据规范、数学报告和接入计划](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md) |
 | 真实 Ar 层次 D | 受阻 | 等待逐文件授权、Ar II 作者数据、低电荷逐态复合和独立科学对照。 |
 
 ## V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿
 
-基线 `codex/v010e-argon-kinetics-admission @ 5f2d9d9`，任务分支 `codex/v010e-low-charge-license-prep`。[说明](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) · [V0.10-E 准入报告](docs/V010E_ARGON_KINETICS_ADMISSION.zh.md)
+基线 `codex/v010e-argon-kinetics-admission @ 5f2d9d9`，任务分支 `codex/v010e-low-charge-license-prep`。[说明](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) · [V0.10-E 准入报告](docs/V010E_ARGON_KINETICS_ADMISSION.zh.md) **合并状态**：相关文档已随 PR #38 合入 `main @ 64b911e`（提交 `60d2b41` 及其后续修订包含在 #38 历史中；本地分支 `codex/v010e-low-charge-license-prep` 未单独推送）。
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|
@@ -29,7 +29,7 @@
 
 ## V0.10-E 原子动力学数据体系与耦合模型准入
 
-基线 `main@4630e16`，任务分支 `codex/v010e-argon-kinetics-admission`。[开发计划](tasks/plan.md#v010-e-原子动力学数据体系与耦合模型准入)
+基线 `main@4630e16`，任务分支 `codex/v010e-argon-kinetics-admission`。[开发计划](tasks/plan.md#v010-e-原子动力学数据体系与耦合模型准入) **合并状态**：随 PR #38 合入 `main @ 64b911e`。
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|

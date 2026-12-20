@@ -81,3 +81,12 @@ $$
 3. 以实际低电荷复合和末态分配作为门禁。独立对照有效电荷态系数及光谱，记录适用温密域、闭合假设、不确定度与未覆盖通道。层次 D 的模型运行仍由负责人另行批准。
 
 交接从本轮草稿 PR 的固定提交开始。先用 Codex `gpt-6.3-astra`（`high`、新会话独立只读审查，模型 ID 由接手者核实，备选为本轮 Codex GPT-6）验收准入失败、解析算例及两套 CI；收到授权和数据后，用同一平台可写实现模式接入已审源，原因是需要访问授权工作站和本地证据链。接入完成后，以新的只读会话复核固定提交、覆盖差异、独立数值对照和发布边界。
+
+## 合并收口（2026-12-20）
+
+经负责人授权，[PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) 合并至 `main`（merge commit `64b911e`，包含固定提交 `4707957` 与 R1/R2 补修 `4af0fe5`；远端源分支已自动删除）。
+
+- 独立只读复审（固定提交 `4707957`）：Critical 0 / Required 2 / Suggestion 4；R1（Vlček 文献误链）与 R2（结构化字段范围表述）已在 `4af0fe5` 补修并通过本地文档校验；S1–S4 非阻塞建议（许可状态日期戳、路径冒号/准入绕过防护与测试、文献元数据措辞、定向测试命令与 CI run 记录）留待后续。
+- CI：PR 合并前 run 50591497920（frontend、quality 3.12、quality 3.13 pass，full skipped）；合并后 `main @ 64b911e` push CI run 50593758982 全绿（full skipped）；`workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）。
+- 冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 未变；未创建标签或发布；层次 D 仍 `BLOCKED`，真实 Ar I/Ar II 耦合模型仍等待书面许可、原始数据与独立科学验证。
+- 回滚：按 PR #38 合并提交或分支提交独立回滚；既有 A/B/C 功能与科学契约未改。

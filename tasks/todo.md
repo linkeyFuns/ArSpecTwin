@@ -3579,3 +3579,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：合成算例属于解析/数值对照，验证软件数学路径。真实 Ar 独立对照、设备和实验验证尚未执行，D 继续受阻。
 5. **已知问题与未运行项**：按负责人报告登记 OPEN-ADAS 及作者申请已发，等待许可和原表。低电荷逐态复合、末态分配和非线性准中性演化待闭合。
 6. **接续计划**：V0.10-E 草稿 PR 固定提交、阅读覆盖与运行两套 CI｜Codex｜`gpt-6.3-astra`（实际 ID 待接手者核实，备选本轮 Codex GPT-6）｜`high`、新会话独立只读｜核对授权与快照身份及 A/B/C 回归｜复审结论、失败清单和运行证据。随后从复审固定提交接手 V0.10-F，由同平台 `high` 可写模式在授权工作站接入真实源，验收逐态映射、许可、转换和独立数值对照。当前执行使用 Codex GPT-6，接口未提供版本化模型 ID。
+
+### V0.10-E 合并收口与全量矩阵
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。按负责人授权以 `docs/v010e-merge-closure` 分支准备合并收口文档：更新 `TASKS.md`、`tasks/plan.md`、`tasks/todo.md`、`docs/project_status.{zh,en}.md`、`docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md`、`docs/V010E_ARGON_KINETICS_ADMISSION.zh.md`、`docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md`、`CHANGELOG.md`；未改代码、测试、数据或冻结契约。
+2. **能力**。记录 PR #38 合入 `main @ 64b911e`（固定提交 `4707957` + R1/R2 补修 `4af0fe5`）、独立复审 Critical 0 / Required 2 / Suggestion 4 与 R1/R2 补修、合并前/后 CI 全绿及 `workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）；注明 S1–S4 非阻塞建议留待后续、层次 D 仍 `BLOCKED`。
+3. **命令与结果**。`gh pr ready 38`、`gh pr merge 38 --merge`、`git push`/`git pull --ff-only`、`gh workflow run ci.yml --ref main`；CI：run 50591497920（PR 合并前）、50593758982（合并后 push）、50595650778（workflow_dispatch 全量矩阵）；`verify_textbook.py` 与改动文档 Markdown 校验结果见提交；`contract_v2.py` blob 仍 `7a450905…`。
+4. **科学影响**。无；不提升证据等级；未创建标签或发布；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。首轮复审 S1–S4 非阻塞建议未处置（许可状态日期戳、路径冒号/准入绕过防护与测试、文献元数据措辞、定向测试命令与 CI run 记录）；R1/R2 补修后未再开第二轮只读复审（仅文档改动，已本地校验与 CI 通过）；OPEN-ADAS 书面许可与 2024 Ar II 作者原始数据仍在等待；真实 Ar 耦合模型未验证。
+6. **接续计划**。合并收口文档 PR 待负责人授权合并（不得未授权合并或打标签）。下一轮接手建议：V0.10-F 数据接入前置（等待许可/原始数据/低电荷复合来源）或处置 S1–S4，起点 `main @ 64b911e`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜许可与科学假设需负责人确认，接入与审查分离；交付与验收｜书面许可归档后按 V0.10-E §5 与 V0.10-F 顺序实现并独立复审，层 D 仍 `BLOCKED`。回滚按本分支提交独立撤销。

@@ -91,3 +91,5 @@ $$
 | 软件与科学发布门槛 | 新算子在固定提交通过独立复审、旧模型回归与解析对照。科学验证分级记录。只有资料和模型假设获批后才进入耦合 CR 正式实现。 | 层次 D `BLOCKED`。 |
 
 后续只读复核与许可申请草稿见 [V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿](V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md)。
+
+合并收口（2026-12-20）：本文随 [PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) 合入 `main @ 64b911e`；层次 D 仍 `BLOCKED`。
