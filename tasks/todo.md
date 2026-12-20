@@ -3679,3 +3679,13 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新增物理公式、数据或实验验证；全部仍为 synthetic 数学/软件验证（E2/E3），真实科学验证 E4–E6 未执行；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` `blocked` 不变；未下载/导入受限数据，未创建标签或发布。
 5. **已知问题与未运行项**。真实 ADF 文件兼容性、真实 Ar 速率/逐态映射、低电荷 RR/DR/TBR 与 Ar III 定量评估未执行；非阻塞复审建议（归档附加字段校验、共享过程记录说明、既有 `adf11_effective_process` 直调溢出包装）留待后续；符号链接测试因 Windows 权限跳过 1 项。收口 PR 自身 CI 与合并记录见 PR。
 6. **接续计划**。按 [V0.11-A 文档 §7](../docs/V011A_COUPLED_CR_ENGINE.zh.md) 的 V0.11-B 计划推进：B2 真实数据适配与转换验证（需书面许可与本地回执）、B3 求解器扩展科学审批、B4 不确定度传播、B5 真实科学验证 E4–E6；任何新物理公式或默认假设先提交依据与验证方案并获批准；不得把待授权数据引入仓库/CI 或绕过准入。接手建议：起点 `main @ 0df10be` 及后续收口合并提交；Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；`gpt-6.3-astra`（备选账号模型选单实际值）；`high`、独立只读审查或授权可写实施；交付与验收以固定提交复审无未闭环 Critical/Required、全量 CI 绿及层 D 保持 `BLOCKED` 为准。回滚按收口与 PR #42 提交独立撤销。
+
+
+### V0.11-B 计算引擎可靠性完善
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。修改 `src/arspectwin/simulate/coupled_cr_forward.py`，新增 `tests/test_v011b_engine_reliability.py`、`docs/V011B_ENGINE_RELIABILITY.zh.md`，更新任务记录；未改冻结契约、前端或数据。
+2. **能力**。B01 外部动力学 + 合成 tau 明确拒绝与身份贯通；B02 清单 1.1.0 坐标/单位/仪器模型/数组摘要契约与 legacy 只读兼容；B03 种子透传、确定性/随机模式与重放范围；B04 数值重放审计（文件完整性/契约/重算分离）与失败产物清理；B05 极端数值与边界失败原因测试。
+3. **命令与结果**。`pytest tests/test_v011b_engine_reliability.py tests/test_v011a_coupled_cr_engine.py tests/test_v011a_adf_intake.py -q` → 26 passed；相关回归 `tests/test_forward_pipeline.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_metadata.py tests/test_v011a_coupled_cr_engine.py tests/test_v011b_engine_reliability.py` → 77 passed / 1 skipped；`ruff check .`、`mypy src backend`（491 文件）、`scripts.audit_package_imports --check` 通过；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式、速率、容差或证据等级变化；新归档契约仅记录明确输入与数值身份，不宣称真实 Ar 实验验证；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。旧 `1.0.0` 归档只读 legacy 验证、不补写未知字段；真实数据/实验未接入；符号链接测试在 Windows 跳过 1 项；全量 CI 留待最终阶段统一执行。
+6. **接续计划**。继续 V0.11-C 时间分辨光谱正演；后续 D/反演阶段与最终全量回归/独立审查见对应记录。接手建议：起点本分支 B 阶段提交；Codex Desktop / DeepSeek / Antigravity 可用性待核实；高风险边界审查与实现分离。

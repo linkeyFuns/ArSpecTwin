@@ -1,4 +1,18 @@
 # 当前任务
+## V0.11-B 计算引擎可靠性完善
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。仅完善合成正演与归档可靠性，未新增物理公式、前端入口或生产放行；全部验证为 synthetic E2/E3。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| B01 合成身份完整传播 | 已完成 | 外部 `AdmittedKinetics` + `synthetic_test_only` 光学厚度明确拒绝；合成/外部归档身份字段与验证器一致；旧归档 legacy 只读兼容 |
+| B02 科学坐标与契约 | 已完成 | 清单 1.1.0 含介质、光子能量约定、密度/时间/布居单位、仪器模型参数与摘要、运行参数、逐数组 SHA-256；数组/单位/坐标篡改与缺失负例 |
+| B03 噪声与重放 | 已完成 | `seed` 透传 `numpy.random.default_rng` 单一流；确定性期望/数字化稳定，同种子复现、不同种子变化；清单记录种子/策略/重放范围 |
+| B04 归档与可复现性 | 已完成 | `replay_coupled_cr_forward_artifact` 分离文件完整性、契约与数值重算；覆盖失败清理、错来源/坐标/模型/时段/种子负例 |
+| B05 数值稳定性 | 已完成 | 极端速率/时间尺度、零与近零密度、下溢/溢出/非有限、开闭边界、不连通网络与守恒/非负/残差失败原因测试；未降低容差 |
+
+验证：新增 `tests/test_v011b_engine_reliability.py` 5 passed；V0.11-A+B 定向 26 passed；相关回归 77 passed / 1 skipped；Ruff、mypy 491、导入边界通过；`contract_v2.py` blob 不变。详见 [V0.11-B 说明](docs/V011B_ENGINE_RELIABILITY.zh.md)。
+
 
 
 ## V0.11-A 数据独立的耦合碰撞辐射计算引擎
