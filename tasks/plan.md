@@ -1025,3 +1025,12 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 ## V0.12-A 耦合 CR 合成参数反演（2026-12-20）
 
 新增 `simulate/coupled_cr_inversion.py`：复用统一 `InferenceProblem`/`BoundInferenceProblem`/`solve_inference_problem`、局部可辨识性、失配诊断与六类不确定度预算，实现稳态与时间门控光谱合成参数反演、无噪/有噪、多初值、1σ 局部数据 Fisher 区间、残差/失配拒诊、不可辨识拒诊；归档强制 `synthetic_recovery_only`/E3/inverse-crime 警示并区分同模型合成闭环与独立工况范围。新增 4 项测试通过；全部 synthetic E3，未新增生产入口/API/前端，层 D 等门禁不变。
+
+
+## V0.11-B/C/D + V0.12-A 收尾验收（2026-12-21，固定提交 `ebd73fb`）
+
+分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb`；工作树干净，未推送/未合并/未发布。修复上轮复审两项 Required（时间线归档身份/仪器/随机性/曝光数组形状验证；记录实际派生曝光种子并校验派生规则），补强参数与 provenance 语义。
+
+验收证据：定向 B/C/D/A 18 passed；相关回归 201 passed / 1 skipped；Ruff 通过；mypy 495 文件通过；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变；前端 lint 0/0、23 tests、build 通过。全量 CI 等效本地测试（Windows Python 3.13.17）两次：3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings，及 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings；失败均为未改动 M1 旧 HTTP/并发测试的 Windows 连接中止或临时文件权限抖动，孤立重跑可通过或偶发；本机无 Python 3.12，CI 未运行。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固。层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 及全部 synthetic E3 边界不变。
+
+接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。

@@ -3719,3 +3719,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新物理公式/默认假设；只复用既有统一反演、可辨识性、不确定度与失配诊断组件；所有观测为 synthetic E3，同模型闭环仅软件验证，不宣称真实等离子体诊断有效；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。真实实验 E4–E6、标定/独立观测未接入；真实数据许可仍独立管理；“独立工况”仅由调用者显式声明 provenance，未自动验证实验独立性；最终全量 3.12/3.13 回归、19 项守卫、前端与独立只读审查留待阶段收尾。
 6. **接续计划**。执行全量本地回归/守卫/前端与固定提交全新只读审查；修复重大问题后再考虑推送/PR（当前未获推送/合并授权）。后续真实数据与 E4–E6 仍受许可/准入/科学审批约束，不绕过层 D 门禁。接手建议：起点本分支最终提交；平台/模型实际可用性由接手者核实。
+
+## 2026-12-21 V0.11-B/C/D/A 收尾验收与独立复审（固定提交 `ebd73fb`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。提交 `ebd73fb` 修复上轮只读复审两项 Required：`coupled_cr_timeline.py` 清单写入完整仪器模型参数与哈希、动力学/光学厚度身份、随机性/重放范围与派生规则，验证器核对身份、完整仪器与逐曝光有效仪器、窗口/积分误差、实际派生种子（按 `SeedSequence([seed,index])` 重算）、曝光数组形状与积分语义；逐曝光记录实际子种子并记录策略 `numpy_seed_sequence_child_per_exposure`。同时修正 `coupled_cr_experiment.py` 布尔参数拒绝与观测 provenance `value_semantics`（sampled/expected），补充身份/策略/种子/仪器篡改测试。文档更新 `docs/V011C_TIME_RESOLVED_SPECTRA.zh.md` 与 `docs/README.md` 索引。
+2. **能力**。时间线归档具备与 V0.11-B 正演归档同级的自描述与防篡改契约，可核查每个曝光的种子派生与有效仪器；合成观测明确区分期望计数与采样计数；参数校验拒绝布尔伪装密度。
+3. **命令与结果**。定向 B/C/D/A 18 passed；相关回归 201 passed / 1 skipped；Ruff 通过；mypy 495 文件通过；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob 仍 `7a450905…`；前端 lint 0/0、23 tests、build 通过。全量 CI 等效本地测试两次：3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings（15:15）与 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings（14:58）；失败均在未改动的 M1 旧 HTTP/并发测试，错误为 Windows `WinError 10053` 或临时 `run.state.json` `PermissionError`，孤立重跑可通过或偶发，相关源码不在本轮 diff；本机无 Python 3.12，3.12 覆盖仅由 CI 矩阵提供且当前未运行 GitHub CI。
+4. **科学影响**。无新物理公式、默认假设或容差变化；只增强归档/可复现契约与校验；全部 synthetic E3，不宣称真实等离子体诊断或真实 HiPIMS；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
+5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
+6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。

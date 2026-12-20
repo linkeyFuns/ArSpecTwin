@@ -1,4 +1,13 @@
 # 当前任务
+## 本轮验收收尾（2026-12-21，固定提交 `ebd73fb`）
+
+分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb`；工作树干净，未推送、未合并、未创建标签或发布。
+
+- 定向与契约：V0.11-B/C/D/A 定向 18 passed；相关回归 201 passed / 1 skipped（Windows 无符号链接权限）；Ruff 通过；mypy 495 文件无问题；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED（23 核心文档、0 断链）；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`；前端 lint 0 warnings/0 errors、23 tests passed、build passed（实现阶段 E2E 7 passed，最终修复未改前端）。
+- 全量本地（Windows Python 3.13.17，CI 等效 marker 过滤）执行两次：第一次 3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings（15:15）；第二次 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings（14:58）。失败仅出现在未改动的 M1 旧 HTTP/并发测试（`test_m1_session_archive::test_http_archive_reads_denies_mutation_origin_and_unknown_paths`、`test_m1_exposure_browser::test_concurrent_same_key_runs_once`、`test_configured_integration::test_running_work_blocks_other_queue_and_session_stop[configured]`、`test_m1_recovery_platform::test_http_origin_capability_size_read_routes_and_owned_busy_gate`），错误为 Windows `WinError 10053` 连接中止或临时 `run.state.json` 的 `PermissionError`；相关源码不在本轮 diff 中，孤立重跑可通过或偶发；本机无 Python 3.12，3.12 覆盖仅由 CI 矩阵提供（当前未运行 GitHub CI）。
+- 独立只读审查：固定提交 `ebd73fb` 全新审查 Critical 0 / Required 0；上一轮两项 Required（时间线归档验证器漏检身份/仪器/随机性/曝光数组形状；逐曝光记录根种子而非实际派生种子）已确认闭环；4 条非阻塞建议（清单异常 `exposure_s: null` 时 `TypeError` 未转为 `ValueError`、`identity.kinetics_origin`/`optical_depth_source_kind` 交叉核对、数组形状/`seed=None` 归档直接篡改测试、schema 仍为 `1.0.0`）留作后续加固。
+- 边界：全部为原创 synthetic 夹具与 E2/E3 证据；未下载/导入受限数据；未新增生产入口/API/前端科学计算；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；真实实验 E4–E6 未执行，生产模型未放行。
+
 ## V0.12-A 耦合 CR 合成参数反演
 
 基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用 `infer.unified_problem`、多初值有界优化、`identifiability`、`mismatch_diagnostics`、`infer.uncertainty` 将合成耦合 CR 正演接入统一诊断引擎；无新生产工作台/API/前端。全部 synthetic E3。
@@ -36,9 +45,9 @@
 | 任意时刻布居传播 | 已完成 | `evolve_coupled_cr_at_times` 输出时刻×状态矩阵，分段身份/时长/守恒/非负检查；与 `evolve_coupled_cr` 端点一致 |
 | 时序契约与瞬时光谱 | 已完成 | 时段/采样/初始/源损失契约；`atomic_cr_spectrum` 生成时间分辨谱密度立方与特征谱线时间序列 |
 | 曝光积分与观测 | 已完成 | `integrate_transient_gate` 自适应积分平均布居/谱/线辐射；曝光长度映射仪器 exposure，噪声仅在积分观测单次采样；曝光≠末时刻快照；计数平衡通过 |
-| 归档与校验 | 已完成 | 时间线 NPZ/清单写入/验证（坐标、单位、曝光元数据、数组 SHA-256、防覆盖、篡改拒绝） |
+| 归档与校验 | 已完成 | 时间线 NPZ/清单写入/验证（坐标、单位、动力学/光学厚度身份、完整仪器模型与哈希、逐曝光有效仪器/窗口/派生种子、随机性与重放范围、曝光数组语义/形状、数组 SHA-256、防覆盖、身份/策略/种子/仪器/摘要篡改拒绝） |
 | 科学决策提案 | 已完成（提案） | [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)：稀疏刚性/连续驱动/自洽反馈待审批，不替换现行求解器 |
-| 验证 | 已完成 | C 4 passed；B+C+A 相关回归通过；Ruff、mypy 491、导入边界通过；`contract_v2.py` blob 不变 |
+| 验证 | 已完成 | C 5 passed；B+C+D+A 定向 18 passed；Ruff、mypy、导入边界通过；`contract_v2.py` blob 不变 |
 
 说明：[V0.11-C 时间分辨光谱](docs/V011C_TIME_RESOLVED_SPECTRA.zh.md) · [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)。
 
