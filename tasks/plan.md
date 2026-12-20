@@ -947,3 +947,40 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 负责人授权合并 PR #38 并在 `main @ 64b911e` 补跑全量矩阵。PR #38 merge commit `64b911e`（固定提交 `4707957` + R1/R2 补修 `4af0fe5`）；合并前 PR CI run 50591497920 与合并后 push CI run 50593758982 全绿（frontend、quality 3.12、quality 3.13 pass；full 在 PR/push 跳过）；`workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）。独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已补修；S1–S4 留待后续。冻结契约与层 D 状态不变，未创建标签或发布。
 
 接手建议：任务与起始提交｜V0.10-F 数据接入前置（等待 OPEN-ADAS 书面许可、2024 Ar II 作者数据、低电荷逐态复合来源）或处置复审非阻塞建议 S1–S4，起点 `main @ 64b911e`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜数据许可与科学假设需负责人确认，接入与审查分离；交付与验收｜取得书面许可并在授权工作站归档后，按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换、独立单位/详细平衡对照与固定提交复审；层 D 保持 `BLOCKED` 直至科学准入获批。
+
+## V0.10-F 数据接入前置：结构化元数据补齐与复审建议处置（2026-12-20）
+
+基线 `main@9957662`，任务分支 `codex/v010f-data-intake-prep`。负责人确认本轮仅执行范围 A（结构化元数据补齐，R2）并一并处置 V0.10-E 复审残余建议 S1/S3/S4；不下载或导入任何受限外部数据，不开放层 D。
+
+- **代码与测试**：`atomic-kinetics/1` 新增可选 `level_metadata`（宇称、能量零点参考、能量不确定度）、`KineticProcess.applicability`（温度/密度适用域、EEDF、亚稳分组、说明）与 `uncertainty`；`kinetic-admission/1` 新增可选 `conversion_assumptions`（能量零点、结合能、适用条件与不确定度）；保持旧合成夹具与旧回执兼容并补校验与测试。
+- **文档**：更新 `docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md` 数据规范与验证计数/CI 记录（S4）；统一许可申请状态时间戳并标注文献元数据核实边界（S1/S3：`V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md`、`DATA_LICENSES.md`、`TASKS.md`）；登记本计划、`TASKS.md` 与 `tasks/todo.md`。
+- **验收**：新字段校验（重复/未知能级、边界配对与严格递增、适用域不得超出表网格、绝对不确定度单位匹配、非法输入拒绝）与旧数据兼容；定向测试、相关回归、Ruff、mypy、OpenAPI 一致、19 项架构守卫、前端测试与文档校验通过；`contract_v2.py` 不变；无受限数据入库。
+- **回滚**：新增字段均带默认值，缺省不破坏旧数据；可按本分支提交独立撤销。
+- **结果（2026-12-20，本地）**：`src/arspectwin/atomic/kinetic_data.py` 新增 `KineticLevelMetadata`、`KineticApplicability`、`KineticUncertainty` 与 `AtomicKineticDataset.level_metadata`、`KineticProcess.applicability`/`uncertainty`；`src/arspectwin/atomic/kinetic_admission.py` 新增 `KineticConversionAssumptions` 与 `KineticAdmissionManifest.conversion_assumptions`。校验覆盖重复/未知能级、边界成对与严格递增、适用域须落在表网格内、绝对不确定度单位与过程单位一致、未知字段拒绝；旧数据缺省字段仍可解析。新增 `tests/test_v010f_kinetic_metadata.py` 4 项；定向 34 passed；带覆盖率回归 250 passed / 56 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff、mypy 488、OpenAPI 一致、依赖审计、`verify_textbook.py`、前端 23 tests / lint 0/0 / build 通过；`contract_v2.py` blob 仍 `7a450905…`。未下载/未导入任何受限外部数据，未触碰层 D。
+- **全量前置续作（2026-12-20）**：继续完成 S2 准入加固（`kinetic_admission.py` 路径规范化/冒号/盘符/符号链接拒绝与 `AdmittedKinetics` 构造令牌，`coupled_cr.py` `CoupledCRSystem` 构造令牌；`tests/test_v010f_admission_hardening.py` 本地 15 passed / 1 skipped，符号链接需 Linux 权限）、C 接入规范与数据矩阵（[V010-F 接入前置](../docs/V010F_DATA_INTAKE_PREP.zh.md)）与 D 源格式转换骨架（`src/arspectwin/atomic/kinetic_adapters.py` 及 `tests/test_v010f_kinetic_adapters.py` 4 项，合成夹具；不解析真实 `.dat`、不新增物理公式）。最终本地门禁：定向 6 文件 **53 passed / 1 skipped**；带覆盖率回归 **269 passed / 57 skipped / 1 warning**；19 项架构守卫 **failed: 0**；Ruff、mypy **489**、OpenAPI 一致、依赖审计、`verify_textbook.py`、前端 23 tests / lint 0/0 / build 通过；`contract_v2.py` blob 仍 `7a450905…`。未下载/未导入受限数据，未触碰层 D；分支未推送。
+
+接手建议：任务与起始提交｜V0.10-F 数据接入（等待 OPEN-ADAS 书面许可与 2024 Ar II 作者数据到位）或源格式适配预研，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜许可与科学假设需负责人确认，接入与审查分离；交付与验收｜书面许可归档后按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换与独立对照，层 D 保持 `BLOCKED` 直至科学准入获批。
+
+## V0.10-F 前置最终整改与科学数据准备
+
+基线 [PR #40](https://github.com/linkeyFuns/ArSpecTwin/pull/40) 的 `4ad97e0`，主线 `9957662`，复用原任务分支。R1–R3 限于动力学装配、准入语义和测试。科学交付是 E0 首版态集和验证设计。按本轮提交可独立回滚。
+
+1. 回归必须覆盖选中速率和回执约束、温密域内外与上下边界、旧元数据缺省、Maxwellian 与亚稳分组冲突。
+2. 核对已准入系统的矩阵、源项及数据回执绑定。限制 NumPy 数据写入及数组视图元数据变更对内部系统的影响。文档明确所有动力学端点、选中辐射端点和仅作证据的含糊记录。
+3. 交付首版 Ar I/Ar II 态集、反应网络、数据覆盖、低电荷复合缺口、候选温密域、Ar III 影响预算和从解析到独立实验的验证计划。
+4. 定向 pytest、Ruff、mypy、教材、前端、历史正演和 19 项架构标准通过后，汇总最终 SHA 上的独立只读复审及常规、未过滤 GitHub CI。保持层 D、`m2_eedf`、`EXP-AR-v1.0.0` 原科学门禁和冻结 `contract_v2.py`。负责人单独决定合并和发布。
+
+接手建议：任务与起始提交｜PR #40 最终整改固定 SHA，之后从复审通过的固定版本开展授权数据接入；平台｜Codex Desktop；模型｜`gpt-6.3-astra`，备选 `gpt-6.2-astra`；模式｜`high` 新会话独立只读，收到书面许可和原表后由另一个可写会话接入；理由｜分别验证软件门禁和具备授权的科学数据；验收｜固定 SHA 无未闭环 Critical/Required，逐文件许可和独立单位、态映射、物理对照齐备。实际本轮实现为 Codex GPT-6，宿主未展示精确版本 ID。
+
+## V0.10-F1/F2 原子数据科学研究与解析器开发（2026-12-20）
+
+基线为 PR #40 `codex/v010f-data-intake-prep @ 0605148`（PR #40 为 `OPEN / MERGEABLE / CLEAN`，CI run 50606855116 全绿；未合并，等待负责人明确批准，未擅自合并）。任务分支 `codex/v010f1-atomic-data-parsers`。本轮采用双轨：轨 A 为负责人本地个人科研数据研究指南（与仓库完全分离，许可前不下载）；轨 B 为公开 ADF 格式规范与原创合成夹具解析器。未下载/导入受限数据，未新增物理公式、速率或映射推断，层 D 仍 `BLOCKED`。
+
+- **交付**：[ADF 格式说明](../docs/V010F1_ADF_FORMAT_REFERENCE.zh.md)、[个人研究手册](../docs/V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md)、[23 态反应矩阵](../docs/V010F1_TARGET_NETWORK_MATRIX.zh.md)、[低电荷缺口报告](../docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md)、[Ar III 边界计划](../docs/V010F1_ARIII_BOUNDARY_PLAN.zh.md)、[逐文件接入清单](../docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md)；`src/arspectwin/atomic/adf_parsers.py` 与 `tests/test_v010f1_adf_parsers.py`。
+- **解析器范围**：`parse_adf04` 支持公开基础固定列与 ITYP=3 子集并显式拒绝高级母项/其他 ITYP/非激发跃迁；`parse_adf07` 支持 NSEL/ISEL、温度 eV 与 SZD cm³/s；`parse_adf11` 支持未分辨 log10 温密网格与 Z1 分块并显式拒绝分辨/亚稳布局；仅忠实提取，不做单位/物理转换或缺失值推断。
+- **验收结果（本地）**：定向 8 文件 82 passed / 1 skipped（符号链接 Windows 权限跳过）；带覆盖率回归（`pytest tests/test_v010f1_adf_parsers.py tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_heldout_density.py tests/test_v010a_ilsf_domain.py tests/test_v010b_composition_closure.py tests/test_v08_r*.py tests/test_v09*.py tests/test_v091_*.py tests/test_v092_*.py tests/test_v093_*.py tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_eedf_network.py tests/test_v07_transient_cr_and_sr430.py --cov=arspectwin --cov=backend --cov-report=json:v010f1-coverage.json -q`）354 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff 通过；mypy 490 文件通过；OpenAPI 一致；`audit_package_imports --check` 与 `verify_textbook.py` 通过；前端 23 tests、lint 0/0、build 通过；`check_forward_replay` 5 例自比较一致；`contract_v2.py` blob 仍 `7a450905…`。本机含本地数据（`data/raw/` 13 文件 + 1 子目录、`reports/` 94 项、`data/processed/` 2 项），raw/report 标记用例实际执行并通过；仅符号链接用例因 Windows 权限跳过 1 项；分支未推送、无 PR/CI。
+- **第二轮复审与残余建议处置**：第二轮全新只读复审（固定提交 `66b30b5`）Critical 0 / Required 0 / Suggestion 4；本轮追加支持 ADF11 纯虚线分隔行（手册示例样式）、允许 STRG1/STRG2 的 Fortran D/E 指数写法、修正 ADF07 文档（无 IL 变量、IZ1MIN 语义）、夹具 `SYM`/IZ 示例说明与未用方法清理；测试 `test_v010f1_adf_parsers.py` 增至 8 项；第三轮复审（固定提交 `03368f1`）Critical 0 / Required 0 / Suggestion 3（文档与测试），已统一指数/尾随虚线表述、修正 todo 笔误并补充 ADF11 系数行间虚线与短虚线边界测试（9 项）。复验：定向 8 文件 82 passed / 1 skipped；带覆盖率回归 354 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0；Ruff、mypy 490、OpenAPI、导入边界、教材、前端 23 tests/lint/build、五组正演自比较通过。
+- **回滚**：新增代码/测试/文档可按提交独立撤销；不触碰冻结契约、层 D 状态或既有数据清单。
+- **阶段验收与交接（2026-12-20）**：在固定代码提交 `397513b`（含 `090f741` 记录提交，基线 `0605148`）上复核分支/远端/差异与数据隔离；解析器确认为直接读取原始文本格式（`parse_adf04`/`parse_adf07`/`parse_adf11`），`kinetic_adapters.py` 仅为下游合成转换。定向 8 文件 82 passed / 1 skipped；覆盖率回归 354 passed / 1 skipped / 1 warning；19 项守卫 failed: 0（已还原 `docs/reports/` 并删除 `v010f1-coverage.json`）；Ruff、mypy 490、OpenAPI、导入边界、教材、正演 5 例、`arspectwin.verify`（含后端 43 passed）通过；前端 23 tests/lint/build、Chromium E2E 7 passed。`data/raw`、`reports`、`data/private` 已忽略，跟踪仅 `data/raw/.gitkeep`；无受限数据入库，`D:/Research/ArAtomicData` 未创建；`contract_v2.py` blob 仍 `7a450905…`。固定最终提交为本次验收收口提交；GitHub CI 未运行（未推送），PR #40 未合并；真实文件兼容性、真实速率/映射、层 D 仍待许可/数据/审批。
+
+接手建议：任务与起始提交｜V0.10-F1/F2 固定提交独立只读复审，起点本分支最终提交或 PR #40 合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查（新会话）或授权工作站上的可写实施、`high`；选择理由｜解析器格式边界、目标态需求与低电荷/Ar III 科学计划需与实现分离审查；交付与验收｜固定提交独立复审无未闭环 Critical/Required、CI 全绿；许可与数据到位后按 [逐文件接入清单](../docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md) 接入，层 D 另行审批。

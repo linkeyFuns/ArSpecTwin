@@ -7,7 +7,7 @@ have to be provided explicitly. Synthetic cases carry no production claim.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from math import fsum, isfinite
 from typing import Literal
@@ -17,7 +17,7 @@ from numpy.typing import ArrayLike
 from scipy.linalg import expm
 
 from arspectwin.atomic.kinetic_admission import AdmittedKinetics, require_channels
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.atomic.kinetic_data import AtomicKineticDataset, KineticApplicability
 from arspectwin.kinetics.system import (
     FloatArray,
     PopulationConstraint,
@@ -31,17 +31,76 @@ Boundary = Literal["closed", "open"]
 ElectronClosure = Literal["fixed", "quasineutral"]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class CoupledCRSystem:
     """Population vector ordered by system.state_ids, in m⁻³."""
 
-    system: RateSystem
+    _state_ids: tuple[str, ...] = field(init=False, repr=False)
+    _matrix_bytes: bytes = field(init=False, repr=False)
+    _source_bytes: bytes = field(init=False, repr=False)
     element_by_state: tuple[str, ...]
     charge_by_state: tuple[int, ...]
     boundary: Boundary
     origin: Literal["synthetic", "external"]
     state_basis_sha256: str
     admission_sha256: str | None
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        raise ValueError("CoupledCRSystem must come from build_coupled_cr_system")
+
+    @property
+    def system(self) -> RateSystem:
+        """Return read-only data with fresh NumPy shape and dtype metadata."""
+        size = len(self._state_ids)
+        return RateSystem(
+            self._state_ids,
+            np.frombuffer(self._matrix_bytes, dtype=np.float64).reshape(size, size),
+            np.frombuffer(self._source_bytes, dtype=np.float64),
+        )
+
+
+def _issue_system(
+    *,
+    system: RateSystem,
+    element_by_state: tuple[str, ...],
+    charge_by_state: tuple[int, ...],
+    boundary: Boundary,
+    origin: Literal["synthetic", "external"],
+    state_basis_sha256: str,
+    admission_sha256: str | None,
+) -> CoupledCRSystem:
+    instance = object.__new__(CoupledCRSystem)
+    for name, value in (
+        ("_state_ids", system.state_ids),
+        ("_matrix_bytes", system.matrix_s.tobytes()),
+        ("_source_bytes", system.source_m3_s.tobytes()),
+        ("element_by_state", element_by_state),
+        ("charge_by_state", charge_by_state),
+        ("boundary", boundary),
+        ("origin", origin),
+        ("state_basis_sha256", state_basis_sha256),
+        ("admission_sha256", admission_sha256),
+    ):
+        object.__setattr__(instance, name, value)
+    return instance
+
+
+def _check_applicability(
+    app: KineticApplicability, temperature_eV: float, density_m3: float, context: str,
+) -> None:
+    if app.temperature_min_eV is not None and app.temperature_max_eV is not None and not (
+        app.temperature_min_eV <= temperature_eV <= app.temperature_max_eV
+    ):
+        raise ValueError(f"electron temperature outside declared applicability: {context}")
+    if app.density_min_m3 is not None and app.density_max_m3 is not None and not (
+        app.density_min_m3 <= density_m3 <= app.density_max_m3
+    ):
+        raise ValueError(f"electron density outside declared applicability: {context}")
+    distribution = app.electron_distribution
+    if distribution is not None and distribution.casefold() != "maxwellian":
+        raise ValueError(f"electron distribution must be Maxwellian: {context}")
+    if app.metastable_group is not None:
+        raise ValueError(f"metastable-group assumptions require a grouped model: {context}")
 
 
 def build_coupled_cr_system(
@@ -55,7 +114,9 @@ def build_coupled_cr_system(
     """Assemble n' = M n + source for fixed electron conditions at one instant.
 
     State-resolved thermal coefficients are interpolated linearly inside their
-    declared temperature domain. Quantity conversion does not average spectra
+    declared temperature domain. Explicit process and receipt applicability
+    are checked jointly. The solver uses Maxwellian, state-resolved rates and
+    cannot infer a metastable group's populations. Quantity conversion does not average spectra
     or convert tabulated effective particle coefficients into elementary rates.
     """
     if electron_closure != "fixed":
@@ -76,6 +137,11 @@ def build_coupled_cr_system(
         if set(process_ids) != data.process_ids or set(radiative_ids) != data.radiative_ids:
             raise ValueError("external rates must use exactly the admitted channel coverage")
         admission = data.manifest_sha256
+        if data.applicability is not None:
+            _check_applicability(
+                data.applicability, electron_temperature_eV, electron_density_m3,
+                "admission receipt",
+            )
     require_channels(dataset, process_ids=process_ids, radiative_ids=radiative_ids)
     states = tuple(level.level_id for level in dataset.snapshot.levels)
     species = {item.species_id: item for item in dataset.species}
@@ -101,6 +167,10 @@ def build_coupled_cr_system(
             raise ValueError(f"process requires an elementary thermal rate: {process_id}")
         if not p.grid_eV[0] <= electron_temperature_eV <= p.grid_eV[-1]:
             raise ValueError(f"electron temperature outside process domain: {process_id}")
+        if p.applicability is not None:
+            _check_applicability(
+                p.applicability, electron_temperature_eV, electron_density_m3, process_id,
+            )
         rate = float(np.interp(electron_temperature_eV, p.grid_eV, p.values_si()))
         frequency = rate * electron_density_m3
         if p.quantity == "maxwellian_three_body_rate":
@@ -114,7 +184,7 @@ def build_coupled_cr_system(
     rates.extend(
         RateProcess(f"boundary-loss:{state}", state, None, value) for state, value in losses.items()
     )
-    return CoupledCRSystem(
+    return _issue_system(
         system=assemble_rate_matrix(
             states, tuple(rates), [sources.get(state, 0.0) for state in states],
         ),
@@ -195,14 +265,16 @@ def evolve_coupled_cr(
     if not segments:
         raise ValueError("at least one kinetic segment is required")
     first = segments[0][0]
-    size = len(first.system.state_ids)
+    state_ids = first.system.state_ids
+    size = len(state_ids)
     population = _valid_population(initial_m3, size)
     endpoints = [population]
     elements = np.asarray(first.element_by_state)
     masks = [elements == element for element in dict.fromkeys(first.element_by_state)]
     for network, duration in segments:
+        system = network.system
         if (
-            network.system.state_ids != first.system.state_ids
+            system.state_ids != state_ids
             or network.element_by_state != first.element_by_state
             or network.charge_by_state != first.charge_by_state
             or network.origin != first.origin or network.boundary != first.boundary
@@ -214,8 +286,8 @@ def evolve_coupled_cr(
             raise ValueError("segment duration must be positive and finite")
         generator = np.zeros((size + 1, size + 1), dtype=np.float64)
         with np.errstate(over="ignore", invalid="ignore"):
-            generator[:size, :size] = network.system.matrix_s * duration
-            injected = network.system.source_m3_s * duration
+            generator[:size, :size] = system.matrix_s * duration
+            injected = system.source_m3_s * duration
         if not np.all(np.isfinite(generator)) or not np.all(np.isfinite(injected)):
             raise ValueError("integrated kinetic rates overflow")
         scale = max(1., float(np.max(population)), float(np.max(injected)))

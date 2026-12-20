@@ -1,5 +1,50 @@
 # 当前任务
 
+## V0.10-F1/F2 原子数据科学研究与解析器开发
+
+基线 PR #40 `codex/v010f-data-intake-prep @ 0605148`（PR #40 `OPEN / CLEAN`，待负责人批准合并，未擅自合并）；任务分支 `codex/v010f1-atomic-data-parsers`。双轨：轨 A 个人本地研究指南（不入库、不下载未授权数据）；轨 B 公开格式规范与原创合成夹具解析器。未新增物理公式/速率，层 D 仍 `BLOCKED`。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 开发前审查与 PR #40 验收 | 已完成 | PR #40 `0605148` CI run 50606855116 全绿（frontend、quality 3.12/3.13）；未合并，等待负责人批准 |
+| 公开 ADF 格式说明 | 已完成 | [V010F1_ADF_FORMAT_REFERENCE.zh.md](docs/V010F1_ADF_FORMAT_REFERENCE.zh.md)：ADF04/07/11 官方字段、单位、子集边界与待确认问题 |
+| 通用解析器与原创夹具 | 已完成（合成夹具；待真实文件验证） | `src/arspectwin/atomic/adf_parsers.py`：`parse_adf04`/`parse_adf07`/`parse_adf11`；`tests/test_v010f1_adf_parsers.py` 9 项；不解析真实受限数据、不增加物理转换或推断缺失值 |
+| 23 目标态反应需求矩阵 | 已完成 | [V010F1_TARGET_NETWORK_MATRIX.zh.md](docs/V010F1_TARGET_NETWORK_MATRIX.zh.md)：23 态占位标签、逐过程通道/状态、分支与扩态评估、禁止置零与自动映射 |
+| 低电荷复合缺口与 Ar III 边界 | 已完成 | [V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md](docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md)、[V010F1_ARIII_BOUNDARY_PLAN.zh.md](docs/V010F1_ARIII_BOUNDARY_PLAN.zh.md) |
+| 个人研究手册与逐文件接入清单 | 已完成 | [V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md](docs/V010F1_PERSONAL_DATA_RESEARCH_GUIDE.zh.md)、[V010F1_DATA_INTAKE_CHECKLIST.zh.md](docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md)；仓库分离、下载前置条件与回执模板 |
+| 验证与交付 | 本地验收通过（第五轮复审 0/0/1 已补记；固定最终提交见验收记录；待负责人授权推送/PR/CI） | 定向 82 passed / 1 skipped；覆盖率回归（`pytest tests/test_v010f1_adf_parsers.py tests/test_v010f_kinetic_metadata.py tests/test_v010f_admission_hardening.py tests/test_v010f_kinetic_adapters.py tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_heldout_density.py tests/test_v010a_ilsf_domain.py tests/test_v010b_composition_closure.py tests/test_v08_r*.py tests/test_v09*.py tests/test_v091_*.py tests/test_v092_*.py tests/test_v093_*.py tests/test_backend_*.py tests/test_engineering_configuration.py tests/test_eedf_network.py tests/test_v07_transient_cr_and_sr430.py --cov=arspectwin --cov=backend --cov-report=json:v010f1-coverage.json -q`）354 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 490、OpenAPI、导入边界、教材、前端 23 tests/lint/build、五组正演自比较通过；真实文件与层 D 仍等待许可/数据/审批 |
+
+覆盖率回归命令见上表；本机本地数据为 `data/raw/` 13 文件 + 1 子目录、`reports/` 94 项、`data/processed/` 2 项。
+
+阶段验收固定最终提交：本次验收收口提交（`docs: 记录 V0.10-F1/F2 阶段验收与交接`）；代码与测试自 `fc14b7d` 后未变。GitHub CI 未运行（分支未推送，等待负责人批准）；PR #40 仍 `OPEN` 未合并。完整命令与结果见 [tasks/todo.md](tasks/todo.md) 与 [tasks/plan.md](tasks/plan.md)。
+
+## V0.10-F 前置最终整改与科学数据准备
+
+复用 [PR #40](https://github.com/linkeyFuns/ArSpecTwin/pull/40) 的 `codex/v010f-data-intake-prep`，审查基线 `4ad97e0`，主线基线 `9957662`。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| R1 温密与电子浴适用域 | 已验证 | 过程与回执约束取交集，定向测试覆盖域内、边界、域外及缺省元数据。 |
+| R2 矩阵、源项身份 | 已验证 | 已准入系统保留不可变快照，负向测试覆盖数组内容及元数据。 |
+| R3 能级映射语义 | 已验证 | 区分未使用候选与需要复核的端点，保持已有准入口径。 |
+| 首版科学设计 | 已完成（E0） | [23 个目标态、数据覆盖、候选温密窗口及 Ar III 验证方案](docs/V010F_AR_CR_SCIENCE_PLAN.zh.md)。 |
+| 固定提交复审和 CI | 执行中 | 本地定向 73 通过、1 跳过，前端 23 + 7 通过，历史正演 5 组精确匹配。候选 `1cf4919` 独立复审无 Critical 或 Required，两个文档建议已处置。最终 SHA 的复审与两套 CI 汇总到 PR #40。 |
+| 实际数据与层 D | 受阻 | 等待书面许可、作者原表、低电荷逐态复合资料和科学审核。 |
+
+## V0.10-F 数据接入前置：结构化元数据补齐（R2）与复审建议处置
+
+基线 `main@9957662`，任务分支 `codex/v010f-data-intake-prep`。[开发计划](tasks/plan.md#v010f-数据接入前置结构化元数据补齐与复审建议处置2026-12-20) · [V0.10-F 接入规范与数据矩阵](docs/V010F_DATA_INTAKE_PREP.zh.md)
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| A 结构化元数据补齐（R2） | 已完成 | 新增可选 `level_metadata`、`applicability`、`uncertainty`、`conversion_assumptions` 及校验；旧数据兼容；带覆盖率回归 269 passed / 57 skipped、19 项架构守卫 failed: 0 通过。 |
+| B 准入加固（S2） | 已完成 | 拒绝非规范路径、符号链接和不合规构造；动力学过程及已选辐射跃迁的端点必须有复核映射。相关测试位于 `tests/test_v010f_admission_hardening.py`。 |
+| C 接入规范与数据矩阵 | 已完成 | 新增《V0.10-F 数据接入前置》：Ar I/Ar II 数据需求覆盖矩阵、`kinetic-admission/1` 回执模板、接收转换流程、适配骨架边界与待决项。 |
+| D 源格式适配骨架 | 已完成（合成夹具） | `src/arspectwin/atomic/kinetic_adapters.py`：ADF04/ADF07/ADF11 合成转换与 LXCat 桥接；不解析真实 `.dat`、不新增物理公式；新增 4 项测试。 |
+| S1/S3/S4 复审建议处置 | 已完成 | 许可状态加 2026-12-20 时间戳并注明仓库无回执；文献元数据标注未核实边界与 DOI；定向 30 项命令（7 + 19 + 4）及 CI run 50591497920 / 50593758982 / 50595650778 计数写入文档与任务记录。 |
+| 首轮推送、复审与 CI | 已验证 | PR #40 基线 `4ad97e0` 的常规 CI 通过；上一轮复审与需续办项见上节。 |
+| 真实数据接入与层 D | 受阻 | 等待 OPEN-ADAS 书面许可、2024 Ar II 作者原始数据、低电荷逐态复合来源与科学批准；本轮不下载/不导入受限数据。 |
+
 ## V0.10-E 原子数据基础设施与耦合 CR 框架
 
 远端基线 `main@4630e16`，本地资料基线 `b901259`，分支 `codex/v010e-atomic-infrastructure`。[验收计划](tasks/plan.md#v010-e-原子数据基础设施与耦合-cr-框架) **合并状态**：[PR #38](https://github.com/linkeyFuns/ArSpecTwin/pull/38) 已合入 `main`（merge commit `64b911e`，包含固定提交 `4707957` 与 R1/R2 补修 `4af0fe5`；远端分支已自动删除；合并前 CI run 50591497920 与合并后 push CI run 50593758982 全绿）。
@@ -9,7 +54,7 @@
 | 数据规范与本地准入 | 已验证 | 区分截面、碰撞强度、热速率和有效系数，核验授权、版本、摘要、覆盖及态映射。 |
 | 通用 CR 数学框架 | 已验证 | 原创合成稳态、瞬态、级联、电荷耦合、守恒和非负性。区分固定电子密度、准中性诊断、开放与封闭边界。 |
 | 现有工作台就绪状态 | 已验证 | 通过原能力接口显示候选、数据缺口与等待授权，前端端到端已覆盖。 |
-| 工程验收与 V0.10-F 计划 | 已完成并合并 | 30 项定向与五组正演回放通过；独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已于 `4af0fe5` 补修（S1–S4 非阻塞建议留待后续）；PR #38 合并前与合并后 CI 全绿，`workflow_dispatch` 全量矩阵 run 50595650778 结果见 [合并收口说明](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md#合并收口2026-12-20)。[数据规范、数学报告和接入计划](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md) |
+| 工程验收与 V0.10-F 计划 | 已完成并合并 | 定向 30 项（`pytest tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_engineering_configuration.py`：7 + 19 + 4）与五组正演回放通过；PR run 50591497920 与合并后 push run 50593758982（Python 3.12/3.13 各 3591 passed、41 skipped、378 deselected，架构守卫 19 项）、手动全量 run 50595650778（`full`：3591 passed、419 skipped、16 warnings）均全绿；独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已于 `4af0fe5` 补修，S1–S4 由 V0.10-F 前置处置。详见 [合并收口说明](docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md#合并收口2026-12-20)。 |
 | 真实 Ar 层次 D | 受阻 | 等待逐文件授权、Ar II 作者数据、低电荷逐态复合和独立科学对照。 |
 
 ## V0.10-E 后续：低电荷复合来源核对与 OPEN-ADAS 许可申请草稿
@@ -21,7 +66,7 @@
 | 低电荷复合目录只读核对 | 已完成 | OPEN-ADAS 氩目录 624 条解析：无 ADF08；ADF09 仅 Ar4+ 与 Ar6+–Ar17+（77 条）；ADF48 仅 Ar4+–Ar18+（30 条）；Ar1+ 无低电荷 RR/DR/ADF48 条目 |
 | 新增目录条目登记 | 已完成 | `dere07#ar.dat` 的两个电离通道已核对。ADF11 ACD 为有效粒子复合系数，PRB 为辐射功率。文件内容待授权后审查。 |
 | 逐文件授权范围与缺口表 | 已完成（待负责人审定） | 列出待申请 OPEN-ADAS 文件及逐项授权问题、其他来源边界、低电荷 RR/DR 与映射/假设缺口 |
-| 许可申请草稿 | 已完成（待负责人审定发送） | [英文草稿](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md#42-英文申请正文草稿待填写占位符尚未发送) 列出首批 5 个文件、公开仓库及获批后的本地数据边界。 |
+| 许可申请草稿 | 已完成（负责人通报已提交申请；等待书面回复） | [申请底稿与范围](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md) 列出首批 5 个文件、公开仓库及获批后的本地数据边界；申请状态时间戳与文献核实边界已同步（2026-12-20），仓库未保存发送回执。 |
 | 低电荷复合公开文献交叉核对 | 已验证 | [文献筛查](docs/V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md#6-目录之外的-ar--ar-来源筛查) 登记 Vlček 辐射复合路径、低温三体对照及仍缺的二体双电子复合。许可草稿与数据保存在本地的边界已对齐。 |
 | 分段驱动合成基准 | 已验证 | 正序、零驱动、反序和半段拆分对照通过。定向 pytest 46 通过，五组历史正演精确匹配。 |
 | 固定提交独立复审 | 已完成 | 修订候选 `68ec6c7` 通过全新只读复审，Critical 0 / Required 0 / Suggestion 0。独立复跑中性/离子网络测试 19 项通过。 |

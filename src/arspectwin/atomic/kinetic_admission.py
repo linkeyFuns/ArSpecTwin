@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256, normalize_sha256, read_verified_bytes
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset, Identifier
+from arspectwin.atomic.kinetic_data import (
+    AtomicKineticDataset,
+    Identifier,
+    KineticApplicability,
+    KineticUncertainty,
+    Nonnegative,
+)
 from arspectwin.schemas import LicenseStatus, StrictModel
 
 Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
@@ -18,6 +24,26 @@ Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
 class KineticArtifact(StrictModel):
     path: Identifier
     sha256: Digest
+
+
+class KineticConversionAssumptions(StrictModel):
+    """Structured source assumptions recorded alongside a local conversion receipt."""
+
+    energy_zero_reference: Identifier | None = None
+    binding_energy_eV: Nonnegative | None = None
+    applicability: KineticApplicability | None = None
+    uncertainty: KineticUncertainty | None = None
+
+    @model_validator(mode="after")
+    def require_assumption(self) -> KineticConversionAssumptions:
+        if (
+            self.energy_zero_reference is None
+            and self.binding_energy_eV is None
+            and self.applicability is None
+            and self.uncertainty is None
+        ):
+            raise ValueError("conversion assumptions require at least one structured field")
+        return self
 
 
 class KineticSourceAdmission(StrictModel):
@@ -45,6 +71,14 @@ class KineticAdmissionManifest(StrictModel):
     conversion_reference: Identifier
     required_process_ids: Annotated[tuple[Identifier, ...], Field(min_length=1)]
     required_radiative_ids: Annotated[tuple[Identifier, ...], Field(min_length=1)]
+    conversion_assumptions: KineticConversionAssumptions | None = None
+
+
+_ADMISSION_TOKEN = object()
+
+
+def _is_link(path: Path) -> bool:
+    return path.is_symlink() or path.is_junction()
 
 
 @dataclass(frozen=True)
@@ -53,6 +87,30 @@ class AdmittedKinetics:
     manifest_sha256: str
     process_ids: frozenset[str]
     radiative_ids: frozenset[str]
+    applicability: KineticApplicability | None = None
+    _issued_by: object = field(default=None, init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self._issued_by is not _ADMISSION_TOKEN:
+            raise ValueError("AdmittedKinetics must come from load_admitted_kinetics")
+
+
+def _issue_admitted(
+    dataset: AtomicKineticDataset,
+    manifest_sha256: str,
+    process_ids: frozenset[str],
+    radiative_ids: frozenset[str],
+    applicability: KineticApplicability | None,
+) -> AdmittedKinetics:
+    instance = object.__new__(AdmittedKinetics)
+    object.__setattr__(instance, "dataset", dataset)
+    object.__setattr__(instance, "manifest_sha256", manifest_sha256)
+    object.__setattr__(instance, "process_ids", process_ids)
+    object.__setattr__(instance, "radiative_ids", radiative_ids)
+    object.__setattr__(instance, "applicability", applicability)
+    object.__setattr__(instance, "_issued_by", _ADMISSION_TOKEN)
+    instance.__post_init__()
+    return instance
 
 
 def require_channels(
@@ -71,13 +129,27 @@ def require_channels(
 def _local_path(root: Path, artifact: KineticArtifact, *, folder: str) -> Path:
     rel = PurePosixPath(artifact.path)
     if (
-        rel.parts[:1] != (folder,) or len(rel.parts) < 2 or ".." in rel.parts
-        or "\\" in artifact.path or PureWindowsPath(artifact.path).drive
+        not artifact.path
+        or "\x00" in artifact.path
+        or "\\" in artifact.path
+        or ":" in artifact.path
+        or PureWindowsPath(artifact.path).drive
+        or rel.as_posix() != artifact.path
+        or rel.parts[:1] != (folder,)
+        or len(rel.parts) < 2
+        or ".." in rel.parts
     ):
         raise ValueError(f"artifact requires a relative {folder}/ path")
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if _is_link(current):
+            raise ValueError(
+                f"artifact path must not contain symbolic links or junctions: {artifact.path}"
+            )
     resolved = (root / rel).resolve()
     directory = root / folder
-    if directory.is_symlink() or not resolved.is_relative_to(directory):
+    if _is_link(directory) or not resolved.is_relative_to(directory.resolve()):
         raise ValueError(f"artifact escapes approved local {folder}/ storage")
     return resolved
 
@@ -129,6 +201,7 @@ def load_admitted_kinetics(
             or source.license_status == LicenseStatus.UNKNOWN
         ):
             raise ValueError(f"unbound normalized source: {source.source_id}")
+    # An unresolved candidate is evidence, never a mapping for a consumed endpoint.
     mapped = {(m.source_id, m.candidates[0]) for m in dataset.mappings if m.status == "unique"}
     for process in dataset.processes:
         if not {
@@ -144,7 +217,9 @@ def load_admitted_kinetics(
             (line.source_id, line.upper_level_id), (line.source_id, line.lower_level_id),
         } <= mapped:
             raise ValueError(f"transition lacks approved level mappings: {line.transition_id}")
-    return AdmittedKinetics(dataset, digest, process_ids, radiative_ids)
+    assumptions = manifest.conversion_assumptions
+    applicability = assumptions.applicability if assumptions else None
+    return _issue_admitted(dataset, digest, process_ids, radiative_ids, applicability)
 
 
 class KineticDataRequirement(StrictModel):
