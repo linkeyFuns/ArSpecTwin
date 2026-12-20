@@ -102,11 +102,13 @@ def _validate_params(params: Mapping[str, float]) -> None:
     if unknown:
         raise ValueError(f"unsupported coupled-CR experiment parameter(s): {sorted(unknown)}")
     for name, value in params.items():
-        if isinstance(value, bool) or not isfinite(float(value)) or float(value) <= 0.0:
-            if name != "electron_density_m3":
-                raise ValueError(f"{name} must be finite and positive")
-            if not isfinite(float(value)) or float(value) < 0.0:
+        if isinstance(value, bool) or not isfinite(float(value)):
+            raise ValueError(f"{name} must be finite")
+        if name == "electron_density_m3":
+            if float(value) < 0.0:
                 raise ValueError("electron_density_m3 must be finite and nonnegative")
+        elif float(value) <= 0.0:
+            raise ValueError(f"{name} must be finite and positive")
 
 
 def apply_coupled_cr_parameters(
@@ -316,6 +318,9 @@ def make_coupled_cr_observation(
         "observable": (
             "steady_expected_pixel_counts" if spec.mode == "steady"
             else "time_gated_expected_pixel_counts"
+        ),
+        "value_semantics": (
+            "sampled_counts" if noisy_seed is not None else "expected_counts"
         ),
         "experiment_id": spec.experiment_id,
         "mode": spec.mode,

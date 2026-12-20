@@ -248,6 +248,24 @@ def test_sampling_convergence_rng_replay_and_timeline_archive(tmp_path: Path) ->
     assert manifest["wavelength_medium"] == "vacuum"
     assert len(manifest["exposures"]) == 2
     assert manifest["exposures"][0]["quadrature_panels"] >= 2
+    assert manifest["instrument_model"]["pixel_count"] == 32
+    assert manifest["instrument_model_id"] == manifest["instrument_model"]["model_id"]
+    assert manifest["identity"]["synthetic_test_only_inputs"] == [
+        "synthetic_kinetics", "synthetic_optical_depth",
+    ]
+    assert manifest["identity"]["optical_depth_synthetic_test_only"] is True
+    assert manifest["randomness"]["seed"] == 99
+    assert manifest["randomness"]["rng_policy"] == "numpy_seed_sequence_child_per_exposure"
+    assert manifest["randomness"]["per_exposure_seed_sequence"] is True
+    assert "SeedSequence" in manifest["randomness"]["seed_derivation"]
+    expected_seeds = [
+        int(np.random.SeedSequence([99, index]).generate_state(1, dtype=np.uint32)[0])
+        for index in range(2)
+    ]
+    assert [item["seed"] for item in manifest["exposures"]] == expected_seeds
+    assert [item.seed for item in fine.exposures] == expected_seeds
+    assert fine.exposures[0].seed != fine.exposures[1].seed
+    assert manifest["exposures"][0]["instrument_model"]["exposure_s"] == pytest.approx(0.5)
     validated = validate_coupled_cr_timeline_artifact(tmp_path / "timeline")
     assert validated.state_ids == ("g", "e")
     assert validated.sample_count == 7 and validated.exposure_count == 2
@@ -275,3 +293,62 @@ def test_timeline_rejects_invalid_schedules_samples_and_windows() -> None:
         )))
     with pytest.raises(ValueError, match="positive and finite"):
         run_coupled_cr_timeline(data, **_common(periods=(CoupledCRPeriod(2.0, 1.0e17, 0.0),)))
+
+
+def test_timeline_archive_validator_rejects_identity_instrument_and_seed_tampering(
+    tmp_path: Path,
+) -> None:
+    data = _dataset()
+    fine = run_coupled_cr_timeline(data, **_common(seed=99))
+    written = write_coupled_cr_timeline_artifact(fine, tmp_path / "timeline-tamper")
+    original = json.loads(written.manifest_path.read_text(encoding="utf-8"))
+
+    def _write(payload: dict[str, object]) -> None:
+        written.manifest_path.write_text(
+            json.dumps(payload), encoding="utf-8", newline="\n",
+        )
+
+    # Synthetic archive with external identity carrying test-only flags is rejected.
+    external = json.loads(json.dumps(original))
+    external["origin"] = "external"
+    external["status"] = "admitted_local_simulation_only"
+    external["synthetic_test_only"] = False
+    _write(external)
+    with pytest.raises(ValueError, match="external timeline must not declare test-only"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    # Synthetic archive missing synthetic kinetics identity is rejected.
+    missing = json.loads(json.dumps(original))
+    missing["identity"]["synthetic_test_only_inputs"] = ["synthetic_optical_depth"]
+    _write(missing)
+    with pytest.raises(ValueError, match="synthetic timeline must declare synthetic kinetics"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    # Randomness policy and per-exposure derived seed must match recorded derivation.
+    policy = json.loads(json.dumps(original))
+    policy["randomness"]["rng_policy"] = "numpy_seed_sequence_per_exposure"
+    _write(policy)
+    with pytest.raises(ValueError, match="randomness/replay contract"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    seed_tamper = json.loads(json.dumps(original))
+    seed_tamper["exposures"][0]["seed"] = 99
+    _write(seed_tamper)
+    with pytest.raises(ValueError, match="does not match recorded derivation"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    # Instrument model payload identity and exposure contract are checked.
+    instrument = json.loads(json.dumps(original))
+    instrument["instrument_model"]["pixel_count"] = 31
+    _write(instrument)
+    with pytest.raises(ValueError, match="instrument model identity"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    exposure_model = json.loads(json.dumps(original))
+    exposure_model["exposures"][0]["instrument_model"]["exposure_s"] = 0.6
+    _write(exposure_model)
+    with pytest.raises(ValueError, match="exposure instrument model identity"):
+        validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")
+
+    _write(original)
+    validate_coupled_cr_timeline_artifact(tmp_path / "timeline-tamper")

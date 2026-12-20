@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import contextlib
 import json
-from dataclasses import dataclass, replace
-from math import isfinite
+from dataclasses import dataclass, field, replace
+from math import isclose, isfinite
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -50,7 +50,7 @@ from arspectwin.spectra.photon_energy import (
     LEGACY_PHOTON_ENERGY_CONVENTION,
     PhotonEnergyConvention,
 )
-from arspectwin.spectra.tau import OpticalDepth, synthetic_test_optical_depth
+from arspectwin.spectra.tau import OpticalDepth, TauSourceKind, synthetic_test_optical_depth
 
 FloatArray = NDArray[np.float64]
 
@@ -93,6 +93,7 @@ class CoupledCRExposureObservation:
     quadrature_relative_error: float
     instrument_model_sha256: str
     seed: int | None
+    instrument_model_payload: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -122,6 +123,9 @@ class CoupledCRTimelineResult:
     line_of_sight_m: float = 0.0
     gaussian_sigma_m: float | list[float] = 0.0
     lorentz_hwhm_m: float | list[float] = 0.0
+    instrument_model_payload: dict[str, Any] = field(default_factory=dict)
+    optical_depth_source_kind: str = "synthetic_test_only"
+    optical_depth_synthetic_test_only: bool = True
 
 
 @dataclass(frozen=True)
@@ -328,6 +332,10 @@ def run_coupled_cr_timeline(
     if not isinstance(tau, OpticalDepth):
         raise TypeError("optical_depth must be an OpticalDepth with an explicit source")
     test_only_inputs = _test_only_inputs(dataset, tau)
+    tau_synthetic = bool(
+        tau.source.synthetic_test_only
+        or tau.source.kind is TauSourceKind.SYNTHETIC_TEST_ONLY
+    )
     drive_knots = np.cumsum(np.asarray(durations, dtype=np.float64))
     exposure_observations: list[CoupledCRExposureObservation] = []
     for index, window in enumerate(windows):
@@ -359,9 +367,9 @@ def run_coupled_cr_timeline(
         if seed is None:
             rng = None
         else:
-            sequence = np.random.SeedSequence([seed, index])
-            rng = np.random.default_rng(sequence)
-            window_seed = seed
+            derived = np.random.SeedSequence([seed, index]).generate_state(1, dtype=np.uint32)
+            window_seed = int(derived[0])
+            rng = np.random.default_rng(window_seed)
         forward = forward_spectrum(
             spectrum_v2_input, tau, instrument_model=exposure_model, rng=rng,
         )
@@ -380,6 +388,7 @@ def run_coupled_cr_timeline(
             quadrature_relative_error=rel_error,
             instrument_model_sha256=_canonical_sha256(_instrument_model_payload(exposure_model)),
             seed=window_seed,
+            instrument_model_payload=_instrument_model_payload(exposure_model),
         ))
     model_payload = _instrument_model_payload(instrument_model)
     return CoupledCRTimelineResult(
@@ -403,13 +412,16 @@ def run_coupled_cr_timeline(
         seed=seed,
         rng_policy=(
             "deterministic_no_rng" if seed is None
-            else "numpy_seed_sequence_per_exposure"
+            else "numpy_seed_sequence_child_per_exposure"
         ),
         instrument_model_id=instrument_model.model_id,
         instrument_model_sha256=_canonical_sha256(model_payload),
         line_of_sight_m=float(line_of_sight_m),
         gaussian_sigma_m=_serialize_broadcast(gaussian_sigma_m),
         lorentz_hwhm_m=_serialize_broadcast(lorentz_hwhm_m),
+        instrument_model_payload=model_payload,
+        optical_depth_source_kind=tau.source.kind.value,
+        optical_depth_synthetic_test_only=tau_synthetic,
     )
 
 
@@ -481,11 +493,27 @@ def write_coupled_cr_timeline_artifact(
             "population_unit": "m-3",
             "instrument_model_id": result.instrument_model_id,
             "instrument_model_sha256": result.instrument_model_sha256,
-            "identity": {"synthetic_test_only_inputs": list(result.synthetic_test_only_inputs)},
+            "instrument_model": result.instrument_model_payload,
+            "identity": {
+                "kinetics_origin": result.origin,
+                "optical_depth_source_kind": result.optical_depth_source_kind,
+                "optical_depth_synthetic_test_only": result.optical_depth_synthetic_test_only,
+                "synthetic_test_only_inputs": list(result.synthetic_test_only_inputs),
+            },
             "randomness": {
                 "seed": result.seed,
                 "rng_policy": result.rng_policy,
                 "per_exposure_seed_sequence": result.seed is not None,
+                "replay_scope": (
+                    "deterministic_no_random_draws_without_seed"
+                    if result.seed is None
+                    else "numpy_seed_sequence_child_per_exposure_same_version"
+                ),
+                "seed_derivation": (
+                    None if result.seed is None
+                    else "numpy.random.SeedSequence([seed, exposure_index])"
+                    ".generate_state(1, uint32)"
+                ),
             },
             "state_ids": list(result.state_ids),
             "transition_ids": list(result.transition_ids),
@@ -508,6 +536,7 @@ def write_coupled_cr_timeline_artifact(
                     "quadrature_panels": item.quadrature_panels,
                     "quadrature_relative_error": item.quadrature_relative_error,
                     "instrument_model_sha256": item.instrument_model_sha256,
+                    "instrument_model": item.instrument_model_payload,
                     "seed": item.seed,
                 }
                 for item in exposures
@@ -593,6 +622,125 @@ def validate_coupled_cr_timeline_artifact(
     exposures_meta = payload.get("exposures")
     if not isinstance(exposures_meta, list) or not exposures_meta:
         raise ValueError("timeline exposures metadata is missing")
+    identity = payload.get("identity")
+    if not isinstance(identity, dict):
+        raise ValueError("timeline identity contract is missing")
+    inputs = identity.get("synthetic_test_only_inputs")
+    if (
+        not isinstance(inputs, list)
+        or any(not isinstance(item, str) or not item for item in inputs)
+        or len(set(inputs)) != len(inputs)
+        or not set(inputs) <= {"synthetic_kinetics", "synthetic_optical_depth"}
+    ):
+        raise ValueError("timeline synthetic_test_only_inputs is invalid")
+    tau_kind = identity.get("optical_depth_source_kind")
+    tau_synthetic = identity.get("optical_depth_synthetic_test_only")
+    if not isinstance(tau_kind, str) or not tau_kind or not isinstance(tau_synthetic, bool):
+        raise ValueError("timeline optical-depth identity is missing or invalid")
+    if tau_synthetic != ("synthetic_optical_depth" in inputs):
+        raise ValueError("timeline optical-depth test flag conflicts with test-only inputs")
+    if origin == "synthetic":
+        if not synthetic or "synthetic_kinetics" not in inputs:
+            raise ValueError("synthetic timeline must declare synthetic kinetics identity")
+    elif synthetic or inputs or tau_synthetic:
+        raise ValueError("external timeline must not declare test-only inputs")
+    model_id = payload.get("instrument_model_id")
+    model_sha = payload.get("instrument_model_sha256")
+    model_payload = payload.get("instrument_model")
+    if (
+        not isinstance(model_id, str) or not model_id
+        or not isinstance(model_sha, str) or not model_sha.startswith("sha256:")
+        or len(model_sha) != 71
+        or not isinstance(model_payload, dict)
+        or model_payload.get("model_id") != model_id
+        or _canonical_sha256(model_payload) != model_sha
+        or model_payload.get("wavelength_medium") != payload.get("wavelength_medium")
+    ):
+        raise ValueError("timeline instrument model identity is missing or invalid")
+    randomness = payload.get("randomness")
+    if not isinstance(randomness, dict):
+        raise ValueError("timeline randomness contract is missing")
+    root_seed = randomness.get("seed")
+    if root_seed is not None and (
+        isinstance(root_seed, bool) or not isinstance(root_seed, int) or root_seed < 0
+    ):
+        raise ValueError("timeline random seed is invalid")
+    expected_policy = (
+        "deterministic_no_rng" if root_seed is None
+        else "numpy_seed_sequence_child_per_exposure"
+    )
+    if (
+        randomness.get("rng_policy") != expected_policy
+        or randomness.get("per_exposure_seed_sequence") is not (root_seed is not None)
+        or not isinstance(randomness.get("replay_scope"), str)
+        or not randomness.get("replay_scope")
+    ):
+        raise ValueError("timeline randomness/replay contract is inconsistent")
+    if root_seed is not None:
+        derivation = randomness.get("seed_derivation")
+        if not isinstance(derivation, str) or "SeedSequence" not in derivation:
+            raise ValueError("timeline seed derivation metadata is missing")
+    previous_end = -1.0
+    exposure_models: list[dict[str, Any]] = []
+    for index, meta in enumerate(exposures_meta):
+        if not isinstance(meta, dict):
+            raise ValueError("timeline exposure metadata must be objects")
+        start = meta.get("start_s")
+        end = meta.get("end_s")
+        if (
+            isinstance(start, bool) or isinstance(end, bool)
+            or not isinstance(start, (int, float)) or not isinstance(end, (int, float))
+            or not isfinite(float(start)) or not isfinite(float(end))
+            or float(start) < 0.0 or float(end) <= float(start)
+            or float(start) < previous_end - 1e-12
+        ):
+            raise ValueError("timeline exposure window metadata is invalid")
+        previous_end = float(end)
+        duration = meta.get("exposure_s")
+        if (
+            isinstance(duration, bool) or not isinstance(duration, (int, float))
+            or not isfinite(float(duration))
+            or not isclose(
+                float(duration), float(end) - float(start),
+                rel_tol=1e-12, abs_tol=0.0,
+            )
+        ):
+            raise ValueError("timeline exposure duration metadata disagrees with window")
+        panels = meta.get("quadrature_panels")
+        rel_error = meta.get("quadrature_relative_error")
+        if (
+            isinstance(panels, bool) or not isinstance(panels, int) or panels < 2
+            or isinstance(rel_error, bool) or not isinstance(rel_error, (int, float))
+            or not isfinite(float(rel_error)) or float(rel_error) < 0.0
+            or float(rel_error) > 1.0
+        ):
+            raise ValueError("timeline exposure quadrature metadata is invalid")
+        exp_seed = meta.get("seed")
+        if root_seed is None:
+            if exp_seed is not None:
+                raise ValueError("deterministic timeline exposure seed must be null")
+        elif isinstance(exp_seed, bool) or not isinstance(exp_seed, int) or exp_seed < 0:
+            raise ValueError("timeline exposure seed is invalid")
+        else:
+            expected_seed = int(
+                np.random.SeedSequence([root_seed, index]).generate_state(1, dtype=np.uint32)[0]
+            )
+            if exp_seed != expected_seed:
+                raise ValueError("timeline exposure seed does not match recorded derivation")
+        exp_model = meta.get("instrument_model")
+        exp_hash = meta.get("instrument_model_sha256")
+        if (
+            not isinstance(exp_model, dict)
+            or not isinstance(exp_hash, str)
+            or _canonical_sha256(exp_model) != exp_hash
+            or exp_model.get("wavelength_medium") != payload.get("wavelength_medium")
+            or not isclose(
+                float(exp_model.get("exposure_s", -1.0)),
+                float(meta.get("exposure_s", -1.0)), rel_tol=1e-12, abs_tol=0.0,
+            )
+        ):
+            raise ValueError("timeline exposure instrument model identity is invalid")
+        exposure_models.append(exp_model)
     array_hashes = payload.get("array_sha256")
     if not isinstance(array_hashes, dict) or set(array_hashes) != _ARRAY_NAMES:
         raise ValueError("timeline array_sha256 contract is incomplete")
@@ -620,6 +768,14 @@ def validate_coupled_cr_timeline_artifact(
     lines = arrays["instant_line_radiance_W_m2_sr"]
     windows = arrays["exposure_windows_s"]
     mean_pop = arrays["exposure_mean_population_m3"]
+    n_exp = len(exposures_meta)
+    pixel_count = model_payload.get("pixel_count")
+    if isinstance(pixel_count, bool) or not isinstance(pixel_count, int) or pixel_count <= 0:
+        raise ValueError("timeline instrument pixel_count is invalid")
+    integrated_pop = arrays["exposure_integrated_population_m3_s"]
+    mean_spectrum = arrays["exposure_mean_spectral_density_W_m2_sr_m"]
+    expected_counts = arrays["exposure_expected_linear_counts"]
+    exposure_counts = arrays["exposure_counts"]
     if (
         samples.ndim != 1 or samples.size == 0
         or np.any(np.diff(samples) <= 0.0)
@@ -628,10 +784,23 @@ def validate_coupled_cr_timeline_artifact(
         or np.any(np.diff(wavelength) <= 0.0)
         or cube.shape != (samples.size, wavelength.size)
         or lines.shape != (samples.size, len(transition_ids))
-        or windows.shape != (len(exposures_meta), 2)
-        or mean_pop.shape != (len(exposures_meta), len(state_ids))
+        or windows.shape != (n_exp, 2)
+        or np.any(windows[:, 1] <= windows[:, 0])
+        or (n_exp > 1 and np.any(windows[1:, 0] < windows[:-1, 1] - 1e-12))
+        or integrated_pop.shape != (n_exp, len(state_ids))
+        or mean_pop.shape != (n_exp, len(state_ids))
+        or mean_spectrum.shape != (n_exp, wavelength.size)
+        or expected_counts.shape != exposure_counts.shape
+        or expected_counts.ndim != 2 or expected_counts.shape[0] != n_exp
+        or expected_counts.shape[1] != pixel_count
+        or any(exp_model.get("pixel_count") != pixel_count for exp_model in exposure_models)
+        or not np.allclose(
+            integrated_pop,
+            mean_pop * (windows[:, 1] - windows[:, 0])[:, None],
+            rtol=1e-12, atol=0.0,
+        )
     ):
-        raise ValueError("timeline arrays have inconsistent shapes")
+        raise ValueError("timeline arrays have inconsistent shapes or exposure semantics")
     return ValidatedCoupledCRTimelineArtifact(
         path=directory,
         manifest_file_sha256=file_sha256(manifest_path),

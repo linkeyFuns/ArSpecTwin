@@ -312,6 +312,7 @@ def test_experiment_observation_contract_and_parameter_validation() -> None:
     assert observation.data_origin == "synthetic_simulation"
     assert observation.evidence_level == "E3"
     assert observation.source_provenance["observable"] == "steady_expected_pixel_counts"
+    assert observation.source_provenance["value_semantics"] == "expected_counts"
     assert observation.source_provenance["synthetic_test_only"] == "true"
     assert observation.raw_counts is not None
     np.testing.assert_array_equal(observation.raw_counts, observation.values)
@@ -321,6 +322,7 @@ def test_experiment_observation_contract_and_parameter_validation() -> None:
         observation_id="obs-noisy", noisy_seed=42,
         noise_model="synthetic_poisson_variance",
     )
+    assert noisy.source_provenance["value_semantics"] == "sampled_counts"
     assert not np.array_equal(noisy.values, observation.values)
     transient = _transient_spec()
     transient_obs = make_coupled_cr_observation(
@@ -328,6 +330,9 @@ def test_experiment_observation_contract_and_parameter_validation() -> None:
         observation_id="obs-transient",
     )
     assert transient_obs.source_provenance["observable"] == "time_gated_expected_pixel_counts"
+    assert transient_obs.source_provenance["value_semantics"] == "expected_counts"
     assert transient_obs.source_provenance["exposure_start_s"] == "0"
     with pytest.raises(ValueError, match="unsupported coupled-CR experiment parameter"):
         evaluate_coupled_cr_experiment(spec, {"unknown_parameter": 1.0})
+    with pytest.raises(ValueError, match="electron_density_m3 must be finite"):
+        evaluate_coupled_cr_experiment(spec, {"electron_density_m3": True})
