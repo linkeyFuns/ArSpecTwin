@@ -3628,8 +3628,17 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### V0.10-F1/F2 第二轮复审残余建议处置
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第二轮独立复审（固定提交 `66b30b5`）Critical 0 / Required 0 / Suggestion 4。处置：`src/arspectwin/atomic/adf_parsers.py` 支持/跳过 ADF11 手册示例纯虚线分隔行、STRG1/STRG2 允许 Fortran D/E 指数（仅拒绝其他字母/括号）、移除未用 `peek_stripped`、细化 ADF04 docstring；`tests/test_v010f1_adf_parsers.py` 增至 8 项（新增虚线分隔行含 resolved-like 拒绝、Fortran D/E 指数用例）；`docs/V010F1_ADF_FORMAT_REFERENCE.zh.md` 更新 IZ1MIN 原文语义、去掉 ADF07 不存在的 IL 变量、记录虚线分隔支持与夹具示例说明；同步 `TASKS.md`、`tasks/plan.md`、本记录。未下载/导入受限数据，未推送、未合并 PR #40。
-2. **能力**。ADF11 未分辨解析支持手册式纯虚线分隔；ADF04 数值字段接受 `D/d/E/e` 指数而不误判为母项；ADF07/A AD11/ADF04 尾随允许纯虚线；文档与测试计数、命令一致。
+2. **能力**。ADF11 未分辨解析支持手册式纯虚线分隔；ADF04 数值字段接受 `D/d/E/e` 指数而不误判为母项；ADF07/ADF11/ADF04 尾随允许纯虚线；文档与测试计数、命令一致。
 3. **命令与结果**。`tests/test_v010f1_adf_parsers.py` 8 passed；定向 8 文件 81 passed / 1 skipped；带覆盖率回归 353 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff、mypy 490 文件、OpenAPI 一致、`verify_textbook.py` 通过；`contract_v2.py` blob 仍 `7a450905…`。分支未推送，未运行 GitHub CI。
 4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；解析仍仅忠实提取，不做单位/物理转换或缺失值推断；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。真实 ADAS 文件兼容性仍未验证（待书面许可与原表）；完整全量套件未运行（此前 10 分钟超时）；Chromium E2E 未在本轮运行；PR #40 未合并、本分支未推送。
 6. **接续计划**。待负责人授权推送 `codex/v010f1-atomic-data-parsers`、创建 PR 与 CI；是否合并 PR #40 由负责人另行批准（不得未授权合并/发布）。个人真实数据研究在书面许可后由负责人本地执行；真实文件接入按逐文件接入清单与独立复审进行。回滚按本分支提交独立撤销。
+
+### V0.10-F1/F2 第三轮复审残余建议处置（S1–S3）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第三轮独立只读复审（固定提交 `03368f1`）Critical 0 / Required 0 / Suggestion 3。处置：`docs/V010F1_ADF_FORMAT_REFERENCE.zh.md` §1.2 明确 STRG1/STRG2 支持 Fortran `D/d/E/e` 指数且仅拒绝其他字母/括号母项标记，记录纯虚线尾随（至少 3 个 `-`）与 ADF11 系数行间虚线；§2.2/§3.2/§4 同步尾随规则；`tests/test_v010f1_adf_parsers.py` 增至 9 项（新增 ADF11 系数行间虚线、3 虚线尾随允许、2 虚线与含空格虚线拒绝）；修正 `tasks/todo.md` 笔误“ADF07/A AD11/ADF04”为“ADF07/ADF11/ADF04”；同步 `TASKS.md`、`tasks/plan.md`、本记录。未推送、未合并 PR #40。
+2. **能力**。文档与实现一致：ADF04/07/11 指数、虚线分隔与尾随规则统一；ADF11 行间虚线已有自动测试；短虚线与含空格虚线边界明确。
+3. **命令与结果**。`tests/test_v010f1_adf_parsers.py` 9 passed；定向 8 文件 82 passed / 1 skipped；带覆盖率回归 354 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff、mypy 490 文件、OpenAPI 一致、`verify_textbook.py` 通过；`contract_v2.py` blob 仍 `7a450905…`。分支未推送，未运行 GitHub CI。
+4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；解析仍只见证提取、不做单位/物理转换或缺失值推断；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。真实 ADAS 文件兼容性仍未验证（等待书面许可与原表）；全量套件、Chromium E2E 未运行；PR #40 未合并、本分支未推送。
+6. **接续计划**。待负责人授权推送 `codex/v010f1-atomic-data-parsers`、创建 PR 与 CI；是否合并 PR #40 与是否进行第四轮复审由负责人决定（不得未授权合并/发布）。个人真实数据研究在书面许可后由负责人本地执行；真实文件接入按接入清单与独立复审进行。回滚按本分支提交独立撤销。
