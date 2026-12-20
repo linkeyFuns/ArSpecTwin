@@ -9,7 +9,13 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from arspectwin.atomic.io import file_sha256, normalize_sha256, read_verified_bytes
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset, Identifier
+from arspectwin.atomic.kinetic_data import (
+    AtomicKineticDataset,
+    Identifier,
+    KineticApplicability,
+    KineticUncertainty,
+    Nonnegative,
+)
 from arspectwin.schemas import LicenseStatus, StrictModel
 
 Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
@@ -18,6 +24,26 @@ Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
 class KineticArtifact(StrictModel):
     path: Identifier
     sha256: Digest
+
+
+class KineticConversionAssumptions(StrictModel):
+    """Structured source assumptions recorded alongside a local conversion receipt."""
+
+    energy_zero_reference: Identifier | None = None
+    binding_energy_eV: Nonnegative | None = None
+    applicability: KineticApplicability | None = None
+    uncertainty: KineticUncertainty | None = None
+
+    @model_validator(mode="after")
+    def require_assumption(self) -> KineticConversionAssumptions:
+        if (
+            self.energy_zero_reference is None
+            and self.binding_energy_eV is None
+            and self.applicability is None
+            and self.uncertainty is None
+        ):
+            raise ValueError("conversion assumptions require at least one structured field")
+        return self
 
 
 class KineticSourceAdmission(StrictModel):
@@ -45,6 +71,7 @@ class KineticAdmissionManifest(StrictModel):
     conversion_reference: Identifier
     required_process_ids: Annotated[tuple[Identifier, ...], Field(min_length=1)]
     required_radiative_ids: Annotated[tuple[Identifier, ...], Field(min_length=1)]
+    conversion_assumptions: KineticConversionAssumptions | None = None
 
 
 @dataclass(frozen=True)

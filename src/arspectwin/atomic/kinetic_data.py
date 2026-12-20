@@ -20,6 +20,7 @@ QuantityKind = Literal[
 ]
 TableUnit = Literal["1", "m2", "cm2", "m3/s", "cm3/s", "m6/s", "cm6/s"]
 RecombinationMechanism = Literal["radiative", "dielectronic", "three_body", "effective"]
+Parity = Literal["even", "odd"]
 
 _UNITS: dict[QuantityKind, tuple[str, ...]] = {
     "cross_section": ("m2", "cm2"),
@@ -30,6 +31,81 @@ _UNITS: dict[QuantityKind, tuple[str, ...]] = {
     "effective_cr_rate": ("m3/s", "cm3/s"),
 }
 _TO_SI = {"cm2": 1e-4, "cm3/s": 1e-6, "cm6/s": 1e-12}
+
+
+class KineticUncertainty(StrictModel):
+    """Structured uncertainty for a tabulated kinetic quantity."""
+
+    kind: Literal["relative", "absolute"]
+    value: Nonnegative
+    unit: TableUnit | None = None
+
+    @model_validator(mode="after")
+    def validate_unit(self) -> KineticUncertainty:
+        if self.kind == "relative" and self.unit is not None:
+            raise ValueError("relative uncertainty must not declare a unit")
+        if self.kind == "absolute" and self.unit is None:
+            raise ValueError("absolute uncertainty requires a unit")
+        return self
+
+
+class KineticLevelMetadata(StrictModel):
+    """Optional structured identity and provenance metadata for a canonical level."""
+
+    level_id: Identifier
+    parity: Parity | None = None
+    energy_zero_reference: Identifier | None = None
+    energy_uncertainty_eV: Nonnegative | None = None
+
+    @model_validator(mode="after")
+    def require_field(self) -> KineticLevelMetadata:
+        if (
+            self.parity is None
+            and self.energy_zero_reference is None
+            and self.energy_uncertainty_eV is None
+        ):
+            raise ValueError("level metadata requires at least one structured field")
+        return self
+
+
+class KineticApplicability(StrictModel):
+    """Structured applicability bounds and source assumptions for a kinetic table."""
+
+    temperature_min_eV: Positive | None = None
+    temperature_max_eV: Positive | None = None
+    density_min_m3: Nonnegative | None = None
+    density_max_m3: Positive | None = None
+    electron_distribution: Identifier | None = None
+    metastable_group: Identifier | None = None
+    note: Identifier | None = None
+
+    @model_validator(mode="after")
+    def validate_bounds(self) -> KineticApplicability:
+        if (self.temperature_min_eV is None) != (self.temperature_max_eV is None):
+            raise ValueError("applicability temperature bounds require both min and max")
+        if (
+            self.temperature_min_eV is not None
+            and self.temperature_max_eV is not None
+            and self.temperature_min_eV >= self.temperature_max_eV
+        ):
+            raise ValueError("applicability temperature bounds must increase strictly")
+        if (self.density_min_m3 is None) != (self.density_max_m3 is None):
+            raise ValueError("applicability density bounds require both min and max")
+        if (
+            self.density_min_m3 is not None
+            and self.density_max_m3 is not None
+            and self.density_min_m3 >= self.density_max_m3
+        ):
+            raise ValueError("applicability density bounds must increase strictly")
+        if (
+            self.temperature_min_eV is None
+            and self.density_min_m3 is None
+            and self.electron_distribution is None
+            and self.metastable_group is None
+            and self.note is None
+        ):
+            raise ValueError("applicability requires at least one structured field")
+        return self
 
 
 class KineticSpecies(StrictModel):
@@ -66,6 +142,8 @@ class KineticProcess(StrictModel):
     density_grid_m3: tuple[Positive, ...] = ()
     values: Annotated[tuple[Nonnegative, ...], Field(min_length=1)]
     source_id: Identifier
+    applicability: KineticApplicability | None = None
+    uncertainty: KineticUncertainty | None = None
 
     @model_validator(mode="after")
     def validate_measure(self) -> KineticProcess:
@@ -98,6 +176,34 @@ class KineticProcess(StrictModel):
             (self.quantity == "effective_cr_rate") != (self.recombination_mechanism == "effective")
         ):
             raise ValueError("effective recombination requires an effective particle-rate table")
+        if self.applicability is not None:
+            app = self.applicability
+            if app.temperature_min_eV is not None and app.temperature_max_eV is not None:
+                if self.axis != "electron_temperature_eV":
+                    raise ValueError(
+                        "temperature applicability requires electron_temperature_eV axis"
+                    )
+                if (
+                    app.temperature_min_eV < self.grid_eV[0]
+                    or app.temperature_max_eV > self.grid_eV[-1]
+                ):
+                    raise ValueError("temperature applicability must lie within the table grid")
+            if (
+                app.density_min_m3 is not None
+                and app.density_max_m3 is not None
+                and self.density_grid_m3
+                and (
+                    app.density_min_m3 < self.density_grid_m3[0]
+                    or app.density_max_m3 > self.density_grid_m3[-1]
+                )
+            ):
+                raise ValueError("density applicability must lie within the density grid")
+        if (
+            self.uncertainty is not None
+            and self.uncertainty.kind == "absolute"
+            and self.uncertainty.unit != self.unit
+        ):
+            raise ValueError("absolute uncertainty unit must match kinetic unit")
         return self
 
     def values_si(self) -> tuple[float, ...]:
@@ -145,6 +251,7 @@ class AtomicKineticDataset(StrictModel):
     species: Annotated[tuple[KineticSpecies, ...], Field(min_length=1)]
     processes: tuple[KineticProcess, ...]
     mappings: tuple[LevelMapping, ...] = ()
+    level_metadata: tuple[KineticLevelMetadata, ...] = ()
 
     @model_validator(mode="after")
     def validate_links(self) -> AtomicKineticDataset:
@@ -184,6 +291,11 @@ class AtomicKineticDataset(StrictModel):
         mapping_keys = {(m.source_id, m.source_level_id) for m in self.mappings}
         if len(mapping_keys) != len(self.mappings):
             raise ValueError("duplicate source level mapping")
+        metadata_levels = {m.level_id for m in self.level_metadata}
+        if len(metadata_levels) != len(self.level_metadata):
+            raise ValueError("duplicate kinetic level metadata")
+        if not metadata_levels <= levels.keys():
+            raise ValueError("level metadata references an unknown level")
         approved_targets: set[tuple[str, str]] = set()
         for m in self.mappings:
             if m.source_id not in sources or not set(m.candidates) <= levels.keys():
