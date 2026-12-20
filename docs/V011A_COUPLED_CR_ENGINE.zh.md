@@ -98,7 +98,7 @@ $$
 - `pytest tests/test_v011a_adf_intake.py tests/test_v011a_coupled_cr_engine.py -q`：**21 passed**。
 - 相关回归（V0.10-F 解析/适配/元数据/准入、V0.10-E 原子动力学、既有正演管道）：**132 passed / 1 skipped / 1 warning**（Windows 符号链接权限跳过 1 项；本机含本地数据，raw/report 标记用例实际执行）。
 - 带覆盖率回归：**404 passed / 1 skipped / 1 warning**；19 项架构守卫 **failed: 0**（已还原 `docs/reports/` 并删除临时 `v011a-coverage.json`）。
-- `python -m mypy src backend`：**491 files** 通过；`ruff check .` 通过；`python -m scripts.audit_package_imports --check` 通过（491 模块、127 包边、L0–L6 边界通过）；OpenAPI 一致、教材通过、正演重放通过；前端 23 tests、lint 0/0、build、Chromium E2E 7 passed；全量 CI 等效本地测试（代码提交 `b6b640c`）：**3665 passed / 38 skipped / 378 deselected / 6 warnings**（17m24s）。GitHub CI 尚未运行（分支未推送，等待负责人授权推送/PR）；固定最终提交为随后的验收记录提交。
+- `python -m mypy src backend`：**491 files** 通过；`ruff check .` 通过；`python -m scripts.audit_package_imports --check` 通过（491 模块、127 包边、L0–L6 边界通过）；OpenAPI 一致、教材通过、正演重放通过；前端 23 tests、lint 0/0、build、Chromium E2E 7 passed；全量 CI 等效本地测试（代码提交 `b6b640c`）：**3665 passed / 38 skipped / 378 deselected / 6 warnings**（17m24s）。PR #42 CI run 50646310994 全绿（frontend 46s、quality (3.12) 18m36s、quality (3.13) 15m42s；full 在 PR 跳过）；固定最终提交 `0099b2b` 合入 `main`（merge commit `0df10be`）；全新只读复审固定提交 `0099b2b` 无 Critical/Required。
 - `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
 - 独立只读子代理审查（工作树 diff）发现 1 项 Required（小写 `d/e` 指数零值 token 被误判下溢）并已在 `b6b640c` 前修复；开放边界源/损失清单、缺失字段测试、ADF04 单点策略说明等建议已处置或记录；剩余真实数据/外部实验验证仍属后续范围。
 
@@ -119,3 +119,14 @@ $$
 - **B4 不确定度传播与灵敏度**：在保留过程级 `uncertainty`/`applicability` 元数据的基础上，评估蒙特卡洛/灵敏度分析及适用域边界审计。
 - **B5 真实科学验证（E4–E6）**：标定仪器与绝对辐射响应、独立诊断/实验对照、跨条件复现；之后才讨论层 D 生产模型放行与前端/工作台入口接入。
 - **B6 交接建议**：任务与起始提交｜V0.11-A 固定提交独立只读复审，起点本分支最终提交；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；模式与推理档｜独立只读审查（新会话）或授权工作站可写实施、`high`；理由｜格式/单位/物理边界与数据授权需与实现分离；交付与验收｜固定提交无未闭环 Critical/Required，全量 CI 通过，真实数据仍受许可与科学准入约束，层 D 保持 `BLOCKED`。
+
+## 8. 合并收口（2026-12-21）
+
+经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。
+
+- 合并前 CI run 50646310994 全绿：`frontend` pass（46s）、`quality (3.12)` pass（18m36s）、`quality (3.13)` pass（15m42s）；`full` 在 PR 事件跳过。
+- 合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。
+- 本地全量 CI 等效测试（`b6b640c`）：**3665 passed / 38 skipped / 378 deselected / 6 warnings**（17m24s）；新增测试 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过。
+- 全新只读复审固定提交 `0099b2b`：无 Critical/Required；非阻塞建议（归档附加字段校验、共享过程记录说明、既有 `adf11_effective_process` 直调溢出包装）留待后续。
+- 冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 未变；未创建标签或发布；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` 仍 `blocked`。
+- 回滚：按 PR #42 合并提交或 `b6b640c`/`0099b2b` 独立撤销。
