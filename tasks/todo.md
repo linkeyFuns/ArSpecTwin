@@ -3624,3 +3624,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；解析器只读取公开格式并保留原始单位/log10 表示，不执行碰撞强度→速率、UHF/单位转换或映射推断；23 态矩阵与低电荷/Ar III 文档仅为 E0 需求与缺口登记；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
 5. **已知问题与未运行项**。真实 ADAS 文件兼容性未验证（ADF04 仅基础子集、ADF11 拒绝分辨、ADF07 仅 7 段头 layout）；OPEN-ADAS 书面许可与 2024 Ar II 作者数据仍在等待，申请已提交但仓库无回执；符号链接用例仅 Windows 权限跳过；未运行全量套件与远端 CI；PR #40 尚未合并，新分支无 PR；未完成逐态映射/速率与 Ar III 定量评估。
 6. **接续计划**。先在固定最终提交做全新只读独立复审（推荐 Codex Desktop `gpt-6.3-astra` 高推理，备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实；复审后按授权推送/PR/CI；不得未授权合并 PR #40 或发布）。个人真实数据研究由负责人许可后在本地独立执行；取得书面许可与原始表后按接入清单扩展真实文件解析（先核对格式差异与子集外结构）、单位/映射与独立对照，层 D 另行科学审批。回滚按本分支提交独立撤销。
+
+### V0.10-F1/F2 第二轮复审残余建议处置
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。第二轮独立复审（固定提交 `66b30b5`）Critical 0 / Required 0 / Suggestion 4。处置：`src/arspectwin/atomic/adf_parsers.py` 支持/跳过 ADF11 手册示例纯虚线分隔行、STRG1/STRG2 允许 Fortran D/E 指数（仅拒绝其他字母/括号）、移除未用 `peek_stripped`、细化 ADF04 docstring；`tests/test_v010f1_adf_parsers.py` 增至 8 项（新增虚线分隔行含 resolved-like 拒绝、Fortran D/E 指数用例）；`docs/V010F1_ADF_FORMAT_REFERENCE.zh.md` 更新 IZ1MIN 原文语义、去掉 ADF07 不存在的 IL 变量、记录虚线分隔支持与夹具示例说明；同步 `TASKS.md`、`tasks/plan.md`、本记录。未下载/导入受限数据，未推送、未合并 PR #40。
+2. **能力**。ADF11 未分辨解析支持手册式纯虚线分隔；ADF04 数值字段接受 `D/d/E/e` 指数而不误判为母项；ADF07/A AD11/ADF04 尾随允许纯虚线；文档与测试计数、命令一致。
+3. **命令与结果**。`tests/test_v010f1_adf_parsers.py` 8 passed；定向 8 文件 81 passed / 1 skipped；带覆盖率回归 353 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff、mypy 490 文件、OpenAPI 一致、`verify_textbook.py` 通过；`contract_v2.py` blob 仍 `7a450905…`。分支未推送，未运行 GitHub CI。
+4. **科学影响**。无物理公式、速率、截面、容差或证据等级变化；解析仍仅忠实提取，不做单位/物理转换或缺失值推断；层 D 仍 `BLOCKED`、`m2_eedf` 仍 `unreviewed`、`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`。
+5. **已知问题与未运行项**。真实 ADAS 文件兼容性仍未验证（待书面许可与原表）；完整全量套件未运行（此前 10 分钟超时）；Chromium E2E 未在本轮运行；PR #40 未合并、本分支未推送。
+6. **接续计划**。待负责人授权推送 `codex/v010f1-atomic-data-parsers`、创建 PR 与 CI；是否合并 PR #40 由负责人另行批准（不得未授权合并/发布）。个人真实数据研究在书面许可后由负责人本地执行；真实文件接入按逐文件接入清单与独立复审进行。回滚按本分支提交独立撤销。
