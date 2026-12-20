@@ -1,5 +1,23 @@
 # 当前任务
 
+
+## V0.11-A 数据独立的耦合碰撞辐射计算引擎
+
+基线 `main @ de75adc`，任务分支 `codex/v011a-coupled-cr-engine`。在现有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticAdmissionManifest`、`RateSystem`、`CoupledCRSystem`、`atomic_cr_spectrum`、`forward_spectrum` 与通用仪器响应之上完成通用 CR 引擎与合成计算闭环。全部测试输入为原创 synthetic 夹具；不下载/导入受限真实数据，不放行生产模型。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 开发前审查 | 已完成 | 核对 `AGENTS.md`、架构/物理模型与 V0.10-F 系列；基线 `main @ de75adc` |
+| R1 ADF07 单温度点 | 已完成 | `parse_adf07` 允许 `NTE=1`；适配器/解析转换接受单点；下游只在精确网格温度取值，不外推；单点/多点/越界测试 |
+| R2 数值解析规则 | 已完成 | `adf_parsers.py` 明确固定列切片与空白分隔完整 Fortran token 规则；拒绝粘连/非法 token、溢出、非零下溢、缺失/截断字段；负例测试 |
+| R3 原始解析转换接口 | 已完成 | `adf04_processes_from_parsed`（K→eV、有效碰撞强度）、`adf07_processes_from_parsed`（eV/cm³/s 热电离速率）、`adf11_processes_from_parsed`（log10 温密→线性、温外密内、有效系数）；独立单位/方向/形状测试；有效系数禁止进入逐态基元求解 |
+| 完整 CR 引擎 | 已完成（合成数学） | 多能级/多电荷态、激发/退激发、辐射、二体电离/复合、三体、开放/封闭边界、稳态/瞬态、粒子守恒、适用域与不确定度记录；`CoupledCRSystem` 保留只读元数据与构造令牌 |
+| 统一合成正演与归档 | 已完成（合成软件） | `src/arspectwin/simulate/coupled_cr_forward.py`：JSON 读取→规范转换→反应网络→速率矩阵→布居→`atomic_cr_spectrum`→`forward_spectrum`/仪器→NPZ+清单归档与校验；无新前端入口 |
+| 本地验收 | 已通过（GitHub CI 未运行） | 新增 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 不变；全量 CI 等效本地测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings（17m24s）；GitHub CI 尚未运行（未推送） |
+| 真实数据与生产放行 | 未放行（等待许可/数据/审批） | 层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；`AR_COUPLED_CR_READINESS` 保持 `blocked`；无受限数据入库 |
+
+交付说明：[V0.11-A 计算引擎](docs/V011A_COUPLED_CR_ENGINE.zh.md)。
+
 ## V0.10-F1/F2 原子数据科学研究与解析器开发
 
 基线 PR #40 `codex/v010f-data-intake-prep @ 0605148`（PR #40 `OPEN / CLEAN`，待负责人批准合并，未擅自合并）；任务分支 `codex/v010f1-atomic-data-parsers`。双轨：轨 A 个人本地研究指南（不入库、不下载未授权数据）；轨 B 公开格式规范与原创合成夹具解析器。未新增物理公式/速率，层 D 仍 `BLOCKED`。

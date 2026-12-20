@@ -984,3 +984,18 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 - **阶段验收与交接（2026-12-20）**：在固定代码提交 `397513b`（含 `090f741` 记录提交，基线 `0605148`）上复核分支/远端/差异与数据隔离；解析器确认为直接读取原始文本格式（`parse_adf04`/`parse_adf07`/`parse_adf11`），`kinetic_adapters.py` 仅为下游合成转换。定向 8 文件 82 passed / 1 skipped；覆盖率回归 354 passed / 1 skipped / 1 warning；19 项守卫 failed: 0（已还原 `docs/reports/` 并删除 `v010f1-coverage.json`）；Ruff、mypy 490、OpenAPI、导入边界、教材、正演 5 例、`arspectwin.verify`（含后端 43 passed）通过；前端 23 tests/lint/build、Chromium E2E 7 passed。`data/raw`、`reports`、`data/private` 已忽略，跟踪仅 `data/raw/.gitkeep`；无受限数据入库，`D:/Research/ArAtomicData` 未创建；`contract_v2.py` blob 仍 `7a450905…`。固定最终提交为本次验收收口提交；GitHub CI 未运行（未推送），PR #40 未合并；真实文件兼容性、真实速率/映射、层 D 仍待许可/数据/审批。
 
 接手建议：任务与起始提交｜V0.10-F1/F2 固定提交独立只读复审，起点本分支最终提交或 PR #40 合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查（新会话）或授权工作站上的可写实施、`high`；选择理由｜解析器格式边界、目标态需求与低电荷/Ar III 科学计划需与实现分离审查；交付与验收｜固定提交独立复审无未闭环 Critical/Required、CI 全绿；许可与数据到位后按 [逐文件接入清单](../docs/V010F1_DATA_INTAKE_CHECKLIST.zh.md) 接入，层 D 另行审批。
+
+
+## V0.11-A 数据独立的耦合碰撞辐射计算引擎（2026-12-20）
+
+基线 `main @ de75adc`，任务分支 `codex/v011a-coupled-cr-engine`。复用既有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticAdmissionManifest`、`RateSystem`、`CoupledCRSystem`、`atomic_cr_spectrum`、`forward_spectrum` 与通用仪器响应，不建立第二套架构、不新增前端入口。所有测试输入标记为 synthetic，不下载/导入受限真实数据，不放行生产模型。
+
+1. **R1/R2/R3**：`src/arspectwin/atomic/adf_parsers.py` 允许 ADF07 单点温度表，并将固定列切片与空白分隔完整 token 规则分开；拒绝非法/粘连 token、溢出、非零下溢与缺失字段。`src/arspectwin/atomic/kinetic_adapters.py` 新增 `adf04_processes_from_parsed`、`adf07_processes_from_parsed`、`adf11_processes_from_parsed`，显式端点映射，独立验证 K→eV、cm³/s→m³/s、log10 温密轴、温度外层/密度内层与数据形状；ADF11 有效系数保持 `effective_cr_rate` 并被基元求解器拒绝。
+2. **引擎**：`src/arspectwin/kinetics/coupled_cr.py` 为单点温度过程增加确切边界检查，`CoupledCRSystem` 增加只读电子条件、`receipt_applicability` 与 `process_records`（适用域与不确定度）。原有多能级/多电荷态、激发/退激发、辐射、二体/三体、开放/封闭边界、稳态/瞬态与守恒检查保持兼容。
+3. **合成闭环**：`src/arspectwin/simulate/coupled_cr_forward.py` 串联 JSON 读取、规范数据、反应网络、速率矩阵、布居、`atomic_cr_spectrum`、`spectrum_v2`/`forward_spectrum`、通用仪器响应与 NPZ/清单归档校验；合成归档标记 `scientific_validation=not_validated`、`production_model_release=not_released`。
+4. **测试**：`tests/test_v011a_adf_intake.py` 13 项、`tests/test_v011a_coupled_cr_engine.py` 8 项（共 21 passed），覆盖 R1/R2/R3、二能级解析、级联、三电荷态与三体、23 态合成 Ar 网络、稳态/长时瞬态、多时段温密驱动、完整闭环/归档篡改与开放边界源/损失检查；独立只读审查发现的小写 `d/e` 零值 token 误判已修复并补测。
+5. **验收**：相关回归 132 passed / 1 skipped；带覆盖率回归 404 passed / 1 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时 `v011a-coverage.json`）；Ruff、mypy 491、OpenAPI、导入边界（491 模块/127 包边/L0–L6）、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；`contract_v2.py` blob 仍 `7a450905…`。全量 CI 等效本地测试（代码提交 `b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings（17m24s）；独立只读子代理审查 1 项 Required 已修复，GitHub CI 尚未运行（分支未推送，等待负责人授权）。
+6. **边界与待审批**：K→eV 精确 SI 常数换算、有效碰撞强度不转速率、ADF11 线性化单位/形状约定、求解器固定 Maxwellian 电子浴与线性域内插值、合成零光学厚度与通用仪器假设均已登记在 [V0.11-A 计算引擎](../docs/V011A_COUPLED_CR_ENGINE.zh.md) §6；真实科学验证 E4–E6 未执行，生产模型未放行。
+7. **回滚**：新增与修改文件可按提交独立撤销；未触碰冻结契约、本地数据清单或既有生产入口。
+
+接手建议：任务与起始提交｜V0.11-A 固定最终提交独立只读复审，起点本分支最终提交；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜独立只读审查（全新会话）、`high`；选择理由｜解析边界、单位换算、求解器默认假设与授权隔离需与实现分离审查；交付与验收｜固定提交无未闭环 Critical/Required，全量 CI 通过，真实数据仍受许可/准入约束，层 D 保持 `BLOCKED`。

@@ -6,6 +6,15 @@ missing values, map levels, or apply physical conversion formulas. Synthetic
 fixtures verify the documented subset only; compatibility with licensed real
 ADAS files remains unverified until written permission and original files are
 available.
+
+Two numeric layouts are handled explicitly:
+
+* fixed-column records (ADF04 header, level, control and transition prefix)
+  are sliced at the documented column widths before token conversion;
+* separated numeric tables (ADF07 grids/rates, ADF11 axes/coefficients and
+  ADF04 numeric tails) require whitespace-delimited Fortran-style numeric
+  tokens. Adjacent values without whitespace, partial tokens, non-finite
+  overflow and nonzero underflow are rejected instead of being silently split.
 """
 
 from __future__ import annotations
@@ -26,7 +35,7 @@ def _fortran_float(token: str, *, context: str) -> float:
     raw = token.strip()
     if not raw:
         raise ValueError(f"{context}: empty numeric token")
-    normalized = raw.replace("D", "E").replace("d", "e")
+    normalized = raw.replace("D", "E").replace("d", "E").replace("e", "E")
     match = _EXPONENTLESS.fullmatch(normalized)
     if match is not None:
         normalized = f"{match.group(1)}E{match.group(2)}"
@@ -36,22 +45,29 @@ def _fortran_float(token: str, *, context: str) -> float:
         raise ValueError(f"{context}: invalid numeric token {token!r}") from error
     if not isfinite(value):
         raise ValueError(f"{context}: numeric value must be finite")
+    if value == 0.0:
+        mantissa = normalized.split("E", 1)[0]
+        if any(digit in "123456789" for digit in mantissa):
+            raise ValueError(f"{context}: numeric value underflows to zero: {token!r}")
     return value
 
 
 def _line_tokens(line: str, *, context: str) -> list[str]:
-    matches = _FORTRAN_FLOAT.findall(line)
-    residue = _FORTRAN_FLOAT.sub("", line).strip()
-    if residue:
-        raise ValueError(f"{context}: unexpected text {residue!r}")
-    if not matches:
+    parts = line.split()
+    if not parts:
         raise ValueError(f"{context}: expected numeric data")
-    return matches
+    for part in parts:
+        if _FORTRAN_FLOAT.fullmatch(part) is None:
+            raise ValueError(f"{context}: invalid numeric token {part!r}")
+    return parts
 
 
-def _strictly_increasing(values: tuple[float, ...], *, context: str) -> None:
-    if len(values) < 2:
-        raise ValueError(f"{context}: requires at least two grid points")
+def _strictly_increasing(
+    values: tuple[float, ...], *, context: str, allow_single: bool = False,
+) -> None:
+    minimum = 1 if allow_single else 2
+    if len(values) < minimum:
+        raise ValueError(f"{context}: requires at least {minimum} grid point(s)")
     if any(left >= right for left, right in pairwise(values)):
         raise ValueError(f"{context}: grid must increase strictly")
 
@@ -192,7 +208,9 @@ def parse_adf07(text: str) -> Adf07Dataset:
         rates, index = _read_float_block(lines, index, nte, label="rate coefficients")
         if any(value <= 0.0 for value in temperatures):
             raise ValueError("ADF07: electron temperatures must be positive")
-        _strictly_increasing(temperatures, context="ADF07 temperature grid")
+        _strictly_increasing(
+            temperatures, context="ADF07 temperature grid", allow_single=True,
+        )
         if any(value < 0.0 for value in rates):
             raise ValueError("ADF07: rate coefficients must be nonnegative")
         reactions.append(Adf07Reaction(

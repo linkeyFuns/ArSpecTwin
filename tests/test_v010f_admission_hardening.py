@@ -306,6 +306,7 @@ def test_receipt_applicability_is_enforced_with_process_grid(tmp_path: Path) -> 
     system = build_coupled_cr_system(data, process_ids=("up",), radiative_ids=("down",),
                                      electron_temperature_eV=2.0, electron_density_m3=1.0)
     assert system.system.matrix_s[1, 0] == pytest.approx(3.0)
+    assert system.receipt_applicability == applicability
 
 
 @pytest.mark.filterwarnings("ignore:Setting the (shape|dtype) on a NumPy array:DeprecationWarning")

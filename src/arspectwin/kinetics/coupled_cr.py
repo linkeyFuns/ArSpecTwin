@@ -17,7 +17,11 @@ from numpy.typing import ArrayLike
 from scipy.linalg import expm
 
 from arspectwin.atomic.kinetic_admission import AdmittedKinetics, require_channels
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset, KineticApplicability
+from arspectwin.atomic.kinetic_data import (
+    AtomicKineticDataset,
+    KineticApplicability,
+    KineticUncertainty,
+)
 from arspectwin.kinetics.system import (
     FloatArray,
     PopulationConstraint,
@@ -29,6 +33,21 @@ from arspectwin.kinetics.system import (
 
 Boundary = Literal["closed", "open"]
 ElectronClosure = Literal["fixed", "quasineutral"]
+
+
+@dataclass(frozen=True)
+class CoupledRateRecord:
+    """Retained selected-channel metadata for applicability and uncertainty audit."""
+
+    process_id: str
+    channel: Literal["kinetic", "radiative", "boundary"]
+    from_state: str
+    to_state: str | None
+    quantity: str
+    unit: str
+    source_id: str | None
+    applicability: KineticApplicability | None = None
+    uncertainty: KineticUncertainty | None = None
 
 
 @dataclass(frozen=True, init=False)
@@ -44,6 +63,10 @@ class CoupledCRSystem:
     origin: Literal["synthetic", "external"]
     state_basis_sha256: str
     admission_sha256: str | None
+    electron_temperature_eV: float
+    electron_density_m3: float
+    process_records: tuple[CoupledRateRecord, ...]
+    receipt_applicability: KineticApplicability | None
 
     def __init__(self, *args: object, **kwargs: object) -> None:
         raise ValueError("CoupledCRSystem must come from build_coupled_cr_system")
@@ -68,6 +91,10 @@ def _issue_system(
     origin: Literal["synthetic", "external"],
     state_basis_sha256: str,
     admission_sha256: str | None,
+    electron_temperature_eV: float,
+    electron_density_m3: float,
+    process_records: tuple[CoupledRateRecord, ...],
+    receipt_applicability: KineticApplicability | None,
 ) -> CoupledCRSystem:
     instance = object.__new__(CoupledCRSystem)
     for name, value in (
@@ -80,6 +107,10 @@ def _issue_system(
         ("origin", origin),
         ("state_basis_sha256", state_basis_sha256),
         ("admission_sha256", admission_sha256),
+        ("electron_temperature_eV", electron_temperature_eV),
+        ("electron_density_m3", electron_density_m3),
+        ("process_records", process_records),
+        ("receipt_applicability", receipt_applicability),
     ):
         object.__setattr__(instance, name, value)
     return instance
@@ -156,6 +187,7 @@ def build_coupled_cr_system(
     tabulated = {p.process_id: p for p in dataset.processes}
     transitions = {t.transition_id: t for t in dataset.snapshot.transitions}
     rates: list[RateProcess] = []
+    records: list[CoupledRateRecord] = []
     selected: set[tuple[str, str, str, str | None]] = set()
     for process_id in process_ids:
         p = tabulated[process_id]
@@ -165,25 +197,64 @@ def build_coupled_cr_system(
         selected.add(key)
         if p.quantity not in ("maxwellian_rate", "maxwellian_three_body_rate"):
             raise ValueError(f"process requires an elementary thermal rate: {process_id}")
-        if not p.grid_eV[0] <= electron_temperature_eV <= p.grid_eV[-1]:
-            raise ValueError(f"electron temperature outside process domain: {process_id}")
+        values_si = p.values_si()
+        if len(p.grid_eV) == 1:
+            if electron_temperature_eV != p.grid_eV[0]:
+                raise ValueError(f"electron temperature outside process domain: {process_id}")
+            rate = float(values_si[0])
+        else:
+            if not p.grid_eV[0] <= electron_temperature_eV <= p.grid_eV[-1]:
+                raise ValueError(f"electron temperature outside process domain: {process_id}")
+            rate = float(np.interp(electron_temperature_eV, p.grid_eV, values_si))
         if p.applicability is not None:
             _check_applicability(
                 p.applicability, electron_temperature_eV, electron_density_m3, process_id,
             )
-        rate = float(np.interp(electron_temperature_eV, p.grid_eV, p.values_si()))
         frequency = rate * electron_density_m3
         if p.quantity == "maxwellian_three_body_rate":
             frequency *= electron_density_m3
         if rate > 0 and electron_density_m3 > 0 and frequency == 0:
             raise ValueError(f"reaction frequency underflow: {process_id}")
         rates.append(RateProcess(process_id, p.from_level_id, p.to_level_id, frequency))
+        records.append(CoupledRateRecord(
+            process_id=process_id,
+            channel="kinetic",
+            from_state=p.from_level_id,
+            to_state=p.to_level_id,
+            quantity=p.quantity,
+            unit=p.unit,
+            source_id=p.source_id,
+            applicability=p.applicability,
+            uncertainty=p.uncertainty,
+        ))
     for transition_id in radiative_ids:
         t = transitions[transition_id]
         rates.append(RateProcess(transition_id, t.upper_level_id, t.lower_level_id, t.einstein_a_s))
-    rates.extend(
-        RateProcess(f"boundary-loss:{state}", state, None, value) for state, value in losses.items()
-    )
+        radiative_uncertainty = (
+            KineticUncertainty(kind="relative", value=t.einstein_a_relative_uncertainty)
+            if t.einstein_a_relative_uncertainty is not None else None
+        )
+        records.append(CoupledRateRecord(
+            process_id=transition_id,
+            channel="radiative",
+            from_state=t.upper_level_id,
+            to_state=t.lower_level_id,
+            quantity="einstein_a",
+            unit="1/s",
+            source_id=t.source_id,
+            uncertainty=radiative_uncertainty,
+        ))
+    for state, value in losses.items():
+        rates.append(RateProcess(f"boundary-loss:{state}", state, None, value))
+        records.append(CoupledRateRecord(
+            process_id=f"boundary-loss:{state}",
+            channel="boundary",
+            from_state=state,
+            to_state=None,
+            quantity="first_order_loss",
+            unit="1/s",
+            source_id=None,
+        ))
     return _issue_system(
         system=assemble_rate_matrix(
             states, tuple(rates), [sources.get(state, 0.0) for state in states],
@@ -194,6 +265,12 @@ def build_coupled_cr_system(
         origin=dataset.origin,
         state_basis_sha256=sha256(dataset.snapshot.model_dump_json().encode("utf-8")).hexdigest(),
         admission_sha256=admission,
+        electron_temperature_eV=float(electron_temperature_eV),
+        electron_density_m3=float(electron_density_m3),
+        process_records=tuple(records),
+        receipt_applicability=(
+            data.applicability if isinstance(data, AdmittedKinetics) else None
+        ),
     )
 
 

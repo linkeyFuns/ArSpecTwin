@@ -98,9 +98,9 @@
 
 | 来源 | 转换函数 | 行为与边界 |
 |---|---|---|
-| ADF04 | `adf04_process` | 接受合成温度表：`effective_collision_strength`（单位 `1`）或 `maxwellian_rate`（`m3/s`/`cm3/s`）→ `KineticProcess`；不执行碰撞强度到速率的物理换算 |
-| ADF07 | `adf07_ionization_process` | 热电离系数（`cm3/s` 或 `m3/s`）→ `kind=ionization`、`maxwellian_rate`；`values_si()` 使用 1e-6 换算 |
-| ADF11 | `adf11_effective_process` | 合成 `log10` 密度（cm⁻³，温度外层/密度内层）与 `log10` 温度（eV）网格→线性 `m^-3`（×1e6）与 eV 轴；`effective_cr_rate`、`cm3/s`；仅允许电离/复合，复合标记 `recombination_mechanism=effective` |
+| ADF04 | `adf04_process` / `adf04_processes_from_parsed` | 既有入口接受合成温度表：`effective_collision_strength`（单位 `1`）或 `maxwellian_rate`（`m3/s`/`cm3/s`）→ `KineticProcess`；V0.11-A 解析结果入口按精确 SI 常数将 K 转为 eV、保留原始有效碰撞强度与下→上激发方向，要求显式的一一能级映射，不执行碰撞强度到速率的物理换算 |
+| ADF07 | `adf07_ionization_process` / `adf07_processes_from_parsed` | 热电离系数（`cm3/s` 或 `m3/s`）→ `kind=ionization`、`maxwellian_rate`；支持合规单点温度表，多点严格递增；`values_si()` 使用 1e-6 换算；解析结果入口要求显式端点映射 |
+| ADF11 | `adf11_effective_process` / `adf11_processes_from_parsed` | 合成 `log10` 密度（cm⁻³，温度外层/密度内层）与 `log10` 温度（eV）网格→线性 `m^-3`（×1e6）与 eV 轴；`effective_cr_rate`、`cm3/s`；仅允许电离/复合，复合标记 `recombination_mechanism=effective`；解析结果入口显式将 log10 系数线性化并验证形状/溢出，禁止作为逐态基元反应 |
 | LXCat | `lxcat_cross_section_process` | 复用 `parse_lxcat_cross_sections`；仅激发/电离截面（m²、电子能量 eV）→ `cross_section`；拒绝弹性/有效/附着类型；端点由调用者显式提供，不猜映射 |
 | NIST | 复用 `snapshot_from_nist_asd_tsv` | 不重复建设；继续用于能级/跃迁快照解析 |
 
