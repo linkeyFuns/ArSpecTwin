@@ -947,3 +947,15 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 负责人授权合并 PR #38 并在 `main @ 64b911e` 补跑全量矩阵。PR #38 merge commit `64b911e`（固定提交 `4707957` + R1/R2 补修 `4af0fe5`）；合并前 PR CI run 50591497920 与合并后 push CI run 50593758982 全绿（frontend、quality 3.12、quality 3.13 pass；full 在 PR/push 跳过）；`workflow_dispatch` 全量矩阵 run 50595650778 全绿（`frontend`、`quality (3.12)`、`quality (3.13)` 均 success；`full`：3591 passed、419 skipped、16 warnings，约 12m40s）。独立复审 Critical 0 / Required 2 / Suggestion 4，R1/R2 已补修；S1–S4 留待后续。冻结契约与层 D 状态不变，未创建标签或发布。
 
 接手建议：任务与起始提交｜V0.10-F 数据接入前置（等待 OPEN-ADAS 书面许可、2024 Ar II 作者数据、低电荷逐态复合来源）或处置复审非阻塞建议 S1–S4，起点 `main @ 64b911e`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜数据许可与科学假设需负责人确认，接入与审查分离；交付与验收｜取得书面许可并在授权工作站归档后，按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换、独立单位/详细平衡对照与固定提交复审；层 D 保持 `BLOCKED` 直至科学准入获批。
+
+## V0.10-F 数据接入前置：结构化元数据补齐与复审建议处置（2026-12-20）
+
+基线 `main@9957662`，任务分支 `codex/v010f-data-intake-prep`。负责人确认本轮仅执行范围 A（结构化元数据补齐，R2）并一并处置 V0.10-E 复审残余建议 S1/S3/S4；不下载或导入任何受限外部数据，不开放层 D。
+
+- **代码与测试**：`atomic-kinetics/1` 新增可选 `level_metadata`（宇称、能量零点参考、能量不确定度）、`KineticProcess.applicability`（温度/密度适用域、EEDF、亚稳分组、说明）与 `uncertainty`；`kinetic-admission/1` 新增可选 `conversion_assumptions`（能量零点、结合能、适用条件与不确定度）；保持旧合成夹具与旧回执兼容并补校验与测试。
+- **文档**：更新 `docs/V010E_ATOMIC_INFRASTRUCTURE.zh.md` 数据规范与验证计数/CI 记录（S4）；统一许可申请状态时间戳并标注文献元数据核实边界（S1/S3：`V010E_LOW_CHARGE_RECOMBINATION_LICENSE.zh.md`、`DATA_LICENSES.md`、`TASKS.md`）；登记本计划、`TASKS.md` 与 `tasks/todo.md`。
+- **验收**：新字段校验（重复/未知能级、边界配对与严格递增、适用域不得超出表网格、绝对不确定度单位匹配、非法输入拒绝）与旧数据兼容；定向测试、相关回归、Ruff、mypy、OpenAPI 一致、19 项架构守卫、前端测试与文档校验通过；`contract_v2.py` 不变；无受限数据入库。
+- **回滚**：新增字段均带默认值，缺省不破坏旧数据；可按本分支提交独立撤销。
+- **结果（2026-12-20，本地）**：`src/arspectwin/atomic/kinetic_data.py` 新增 `KineticLevelMetadata`、`KineticApplicability`、`KineticUncertainty` 与 `AtomicKineticDataset.level_metadata`、`KineticProcess.applicability`/`uncertainty`；`src/arspectwin/atomic/kinetic_admission.py` 新增 `KineticConversionAssumptions` 与 `KineticAdmissionManifest.conversion_assumptions`。校验覆盖重复/未知能级、边界成对与严格递增、适用域须落在表网格内、绝对不确定度单位与过程单位一致、未知字段拒绝；旧数据缺省字段仍可解析。新增 `tests/test_v010f_kinetic_metadata.py` 4 项；定向 34 passed；带覆盖率回归 250 passed / 56 skipped / 1 warning；19 项架构守卫 failed: 0（已还原 `docs/reports/` 并删除临时覆盖率 JSON）；Ruff、mypy 488、OpenAPI 一致、依赖审计、`verify_textbook.py`、前端 23 tests / lint 0/0 / build 通过；`contract_v2.py` blob 仍 `7a450905…`。未下载/未导入任何受限外部数据，未触碰层 D。
+
+接手建议：任务与起始提交｜V0.10-F 数据接入（等待 OPEN-ADAS 书面许可与 2024 Ar II 作者数据到位）或源格式适配预研，起点本分支最终提交或合并后 `main`；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站上的可写实施、`high`；选择理由｜许可与科学假设需负责人确认，接入与审查分离；交付与验收｜书面许可归档后按 V0.10-E §5 与 V0.10-F 顺序实现已批准转换与独立对照，层 D 保持 `BLOCKED` 直至科学准入获批。

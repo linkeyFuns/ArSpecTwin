@@ -16,10 +16,10 @@ V0.10-E 沿用 `AtomicSnapshot` 的能级、辐射跃迁、介质和来源契约
 | 对象 | 必填语义与单位 |
 |---|---|
 | 物种 | 稳定物种 ID、元素符号、原子序数、电荷数。一个元素和电荷态仅对应一个物种。 |
-| 能级 | `AtomicLevel` 当前结构化字段为唯一 ID、物种、能量（eV）、简并度、名称、来源及可选的组态、项、总角动量（`configuration`、`term`、`j_value`）。能量零点与宇称尚无独立结构化字段，需在源转换记录（`conversion_reference` 指向的本地记录）中说明；结构化字段与校验列入 V0.10-F 数据接入。 |
+| 能级 | `AtomicLevel` 结构化字段为唯一 ID、物种、能量（eV）、简并度、名称、来源及可选的组态、项、总角动量（`configuration`、`term`、`j_value`）。可选 `level_metadata` 按规范能级记录宇称（`parity`）、能量零点参考（`energy_zero_reference`）与能量不确定度（`energy_uncertainty_eV`），至少提供一项且不得重复或引用未知能级。 |
 | 辐射跃迁 | `Transition` 的上态、下态和 Einstein A（s⁻¹）、波长（nm）、空气或真空介质、来源。只接受同物种、能量下降的束缚态跃迁。 |
 | 电子动力学 | 明列初态、末态、方向、数据类型、单位、独立变量、网格、来源。激发和退激发保留逐方向记录，离化与复合改变电荷数一阶并保留元素身份。 |
-| 复合机制 | 辐射复合（RR）、双电子复合（DR）、三体复合（TBR）或有效系数分别标识（`recombination_mechanism`）。来源适用条件当前记录在转换记录（`conversion_reference`）与准入/科学复核引用中；`kinetic-admission/1` 尚无结构化适用域字段，列入 V0.10-F。 |
+| 复合机制 | 辐射复合（RR）、双电子复合（DR）、三体复合（TBR）或有效系数分别标识（`recombination_mechanism`）。`KineticProcess` 可选结构化 `applicability`（温度/密度适用域、分布函数、亚稳分组、说明）与 `uncertainty`（相对或带匹配单位的绝对不确定度）；`kinetic-admission/1` 回执可选 `conversion_assumptions` 记录转换级能量零点、结合能、适用条件与不确定度。 |
 | 来源及映射 | 来源 ID、版本、访问时间、内容摘要和许可状态。逐源能级映射记录候选、证据和复核引用。缺失或含糊即保留原状态，单候选也须人工复核。同一来源的已确认映射具一一关系。 |
 
 | 表示 | 范围和单位 | V0.10-E 用法 |
@@ -29,9 +29,9 @@ V0.10-E 沿用 `AtomicSnapshot` 的能级、辐射跃迁、介质和来源契约
 | 有效碰撞强度（effective collision strength） | 电子温度 eV，无量纲 | 保留热平均后的量；接入时须独立验证详细平衡、简并度和换算约定。 |
 | Maxwellian 二体速率（thermal rate） | 电子温度 eV，m³/s 或 cm³/s | 使用经准入的、带初末态的系数，乘电子密度。 |
 | Maxwellian 三体复合速率 | 电子温度 eV，m⁶/s 或 cm⁶/s | 使用经准入的系数，乘电子密度平方。 |
-| 有效碰撞–辐射粒子系数（effective CR coefficient） | 电子温度 eV 和密度 m⁻³，m³/s 或 cm³/s | 只用于独立电荷态对照。数据按温度行、密度列展平，带亚稳态分组的源应在转换记录中单独记录适用条件（结构化字段列入 V0.10-F）。 |
+| 有效碰撞–辐射粒子系数（effective CR coefficient） | 电子温度 eV 和密度 m⁻³，m³/s 或 cm³/s | 只用于独立电荷态对照。数据按温度行、密度列展平，带亚稳态分组的源通过 `applicability.metastable_group` 或 `conversion_assumptions.applicability` 记录适用条件。 |
 
-所有输入表要求有限、非负、严格递增的轴和一致的表形状。温度为正，电子能量可从零起。热速率参考求解器仅在线性温度域内插值，拒绝外推。换算到 SI 的面积、二体和三体系数比例分别为 $10^{-4}$ 、 $10^{-6}$ 和 $10^{-12}$ 。源文件超过表格本身的假设（能量参考、分布函数、密度适用域、亚稳粒子组、结合能与不确定度）当前不进入 `KineticProcess`/`kinetic-admission/1` 的结构化字段，须由 `conversion_reference` 指向的本地转换记录保存并随准入回执引用；其结构化字段与校验检查列入 V0.10-F。源表转换须附独立数值对照。
+所有输入表要求有限、非负、严格递增的轴和一致的表形状。温度为正，电子能量可从零起。热速率参考求解器仅在线性温度域内插值，拒绝外推。换算到 SI 的面积、二体和三体系数比例分别为 $10^{-4}$ 、 $10^{-6}$ 和 $10^{-12}$ 。源文件超过表格本身的假设（能量参考、分布函数、密度适用域、亚稳粒子组、结合能与不确定度）由结构化 `level_metadata`、`KineticProcess.applicability`/`uncertainty` 与 `kinetic-admission/1` 的 `conversion_assumptions` 承载并校验；`conversion_reference` 仍指向本地转换记录。适用域边界必须落在表网格内，绝对不确定度单位须与过程单位一致，新增字段均为可选以兼容旧数据。源表转换须附独立数值对照。
 
 ## Ar I / Ar II 数据需求、覆盖和授权
 
@@ -72,9 +72,11 @@ $$
 | 三体与量纲 | cm⁶/s 归一、非恒定温度表的内插及电子密度平方检验，双电荷态的稳态为 [8, 1]。通过。 |
 | 准入和非法输入 | 缺通道、外推、量纲不匹配、含糊映射、非法初值、改写摘要、授权未决或跨回执均拒绝。工作台显示受阻。通过。 |
 
-本地 Python 定向回归 30 通过（新测试 7 项），前端行为 23 通过，Chromium 端到端 7 通过，历史正演 5 例精确匹配。获验证的是合成数学与既有软件行为。Ar I/Ar II 数据对照、设备标定和实验复现尚未执行。
+本地 Python 定向回归 30 通过（`pytest tests/test_atomic_kinetic_infrastructure.py tests/test_neutral_ion.py tests/test_engineering_configuration.py`：7 + 19 + 4），前端行为 23 通过，Chromium 端到端 7 通过，历史正演 5 例精确匹配。固定提交 CI：PR run 50591497920 与合并后 push run 50593758982（Python 3.12/3.13 各 3591 passed、41 skipped、378 deselected，架构守卫 19 项）；手动全量 run 50595650778（未过滤 `full`：3591 passed、419 skipped、16 warnings，约 12m40s）。获验证的是合成数学与既有软件行为。Ar I/Ar II 数据对照、设备标定和实验复现尚未执行。
 
 ## V0.10-F 数据接入顺序及验收
+
+V0.10-F 前置（2026-12-20）：已为 `atomic-kinetics/1` 与 `kinetic-admission/1` 增加可选结构化元数据（`level_metadata`、`applicability`、`uncertainty`、`conversion_assumptions`）及校验，旧数据保持兼容；许可与原始数据到位后按以下顺序接入。
 
 1. 获取书面许可与版本资料后，对每份源建立本地回执。授权和科学覆盖都确认后再读取或规范化受限源。
 2. 固定 Ar I/Ar II 态空间与逐态需求清单。先做能级映射，再按电子激发、退激发、电离、RR/DR/TBR 的顺序实现已获准的转换。每种表示做一组独立换算及单位对照。
