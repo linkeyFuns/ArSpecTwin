@@ -169,6 +169,11 @@ def synthesize_species_independent_spectrum(
         raise ValueError("species forward requires species_independent_population")
     if catalog is None:
         raise ValueError("species_independent_population requires species_catalog")
+    if any(not source.synthetic_fixture for source in catalog.sources):
+        raise ValueError(
+            "species catalog with non-synthetic sources requires approved data admission; "
+            "the generic forward operator currently accepts synthetic fixtures only"
+        )
     if spec.temporal_regime != "steady_state":
         raise ValueError("species_independent_population supports steady_state only")
     if spec.transfer_model.mode != "optically_thin":

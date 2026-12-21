@@ -301,6 +301,8 @@ class _CachedPhysicsEntry:
     broadband_summary: BroadbandRadiationSummary | None = None
     composition_inventory: ArgonChargeInventorySummary | None = None
     kinetics_diagnostics: KineticsDiagnosticsSummary | None = None
+    charge_residual_m3: float | None = None
+    evidence_level: Literal["E2", "E3"] = "E2"
 
     def resolved_spec(self) -> ScientificModelSpec:
         if self.scientific_spec is not None:
@@ -488,6 +490,12 @@ class VirtualPhysicsRequest(StrictModel):
         """Map preset request or explicit scientific_spec to authoritative ADR-0029 spec."""
         if self.scientific_spec is not None:
             return self.scientific_spec
+        if self.species_mode == "species_general":
+            raise ValueError(
+                "species_general is catalog-driven and requires a full ScientificModelSpec "
+                "through the scientific_spec synthesis entry; flat legacy requests are "
+                "unsupported"
+            )
         rep = SpectralRepresentationSpec(
             wavelength_medium=WavelengthMedium.VACUUM,
             source_min_nm=self.source_min_nm,
@@ -749,6 +757,7 @@ class VirtualSynthesizeResponse(StrictModel):
     composition_inventory: ArgonChargeInventorySummary | None = None
     kinetics_diagnostics: KineticsDiagnosticsSummary | None = None
     evidence_level: Literal["E2", "E3"] = "E2"
+    charge_residual_m3: float | None = None
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
     photon_energy_convention: str | None = None
@@ -1410,7 +1419,7 @@ class VirtualLabService:
             "m2_cr": (m2_available, ar_windows),
             "m2_eedf": (m2_eedf_available, ar_windows),
             "transient_ar_i": (m2_available, ((744.0, 756.0), (748.0, 754.0))),
-            "species_general": (True, ((350.0, 750.0), (400.0, 700.0))),
+            "species_general": (False, ((350.0, 750.0), (400.0, 700.0))),
         }
         return VirtualLabPresetsResponse(
             ar_i_available=ar_i_available,
@@ -1656,6 +1665,8 @@ class VirtualLabService:
             species_spectra=result.species_spectra,
             coupling_regime=ctx.spec.species_composition.coupling_regime,
             missing_physics=result.explicit_limitations,
+            charge_residual_m3=result.charge_residual_m3,
+            evidence_level=result.evidence_level,
         )
 
     def _op_transient_ar_i(
@@ -2325,6 +2336,8 @@ class VirtualLabService:
                 "review_status": entry.review_status,
                 "coupling_regime": entry.coupling_regime,
                 "n2_coupling_model": entry.n2_coupling_model,
+                "evidence_level": entry.evidence_level,
+                "charge_residual_m3": entry.charge_residual_m3,
                 "simulation_assumption_only": True,
                 "experimental_validation": False,
             }
@@ -2406,6 +2419,8 @@ class VirtualLabService:
             broadband_summary=entry.broadband_summary,
             composition_inventory=entry.composition_inventory,
             kinetics_diagnostics=entry.kinetics_diagnostics,
+            evidence_level=entry.evidence_level,
+            charge_residual_m3=entry.charge_residual_m3,
             run_id=run_id,
             artifacts=artifacts,
             spectrum=_spectrum_curves(

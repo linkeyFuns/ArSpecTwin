@@ -538,7 +538,7 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             supports_photon_convention=True,
             supports_n2_bands=False,
             supports_max_rotational_quantum=False,
-            supports_source_grid_points=False,
+            supports_source_grid_points=True,
             supports_transient_solver=False,
         ),
     ),
@@ -625,12 +625,12 @@ def validate_operator_parameter_consumption(
                 f"算子 {op_key} 在 broadening_mode='manual' 下不消费 gas_temperature_K，"
                 "请移除该参数或切换至物理展宽模式"
             )
-        if op_key == "ar_boltzmann_broadband":
+        if op_key in ("ar_boltzmann_broadband", "species_general_independent"):
             if (rad.gaussian_sigma_m is None or rad.gaussian_sigma_m == 0.0) and (
                 rad.lorentz_hwhm_m == 0.0
             ):
                 reasons.append(
-                    "ar_boltzmann_broadband 在 manual 展宽模式下要求 "
+                    f"{op_key} 在 manual 展宽模式下要求 "
                     "gaussian_sigma_m > 0 或 lorentz_hwhm_m > 0"
                 )
         elif rad.gaussian_sigma_m is None or rad.gaussian_sigma_m <= 0.0:
@@ -711,6 +711,7 @@ def validate_operator_parameter_consumption(
             "m2_cr_steady_maxwellian",
             "m2_cr_steady_eedf",
             "transient_ar_i_stiff_cr",
+            "species_general_independent",
         ):
             reasons.append(
                 f"算子 {op_key} 使用自适应采样步长构造源谱网格，不消费 "

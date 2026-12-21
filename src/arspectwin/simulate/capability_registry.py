@@ -387,7 +387,7 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         kinetics_state_space="Given per-species Boltzmann/prescribed states (not coupled kinetics)",
         catalog_coverage_nm=(45.0, 7000.0),
         executable_coverage_nm=(190.0, 1100.0),
-        validated_coverage_nm=(200.0, 1100.0),
+        validated_coverage_nm=(430.0, 680.0),
         diagnostic_coverage_nm=None,
         wavelength_valid_nm=(190.0, 1100.0),
         supported_wavelength_media=("vacuum", "air"),
@@ -403,6 +403,9 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         review_status="simulation_assumption_only",
         explicit_limitations=(
             "Given per-species populations are not self-consistent plasma kinetics.",
+            "species tuple lists validation fixtures only; catalog model accepts any species_id",
+            "Non-negative charge states only; anions and electron pseudo-species unsupported.",
+            "validated_coverage_nm reflects synthetic fixture window 430-680 nm only.",
             "Real He I/H I atomic data admission and E4-E6 validation pending approval.",
             "Argon legacy presets remain reference implementations, not the species boundary.",
         ),

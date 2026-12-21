@@ -13,7 +13,7 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 
 | 偏差 | 实际表现 | 本轮处理 |
 |---|---|---|
-| 封闭物种枚举 | `species.py::SpeciesId = Literal["Ar I","Ar II","N2"]` | 改为严格模式校验的物种标签类型（`species_contract.SpeciesId`），目录中声明任意元素/电荷态物种 |
+| 封闭物种枚举 | `scientific_spec.py::SpeciesId = Literal["Ar I","Ar II","N2"]` | 改为严格模式校验的物种标签类型（`species_contract.SpeciesId`），目录中声明任意元素/非负电荷态物种（负离子与电子伪物种暂不支持） |
 | Ar 专用 Boltzmann 参数 | `ar_ii_to_ar_i_*`、`neutral_argon_density_m3`、`require_quasineutral_argon_only` | 新增物种无关 `SpeciesIndependentPopulationSpec`（每物种独立 Boltzmann 或给定能态布居）与通用粒子库存/电荷约束；旧 Ar 模型保留为兼容参考，不改其数值语义 |
 | 组成与电荷约束绑定 Ar | 电荷平衡只在 `BoltzmannNeutralGasPopulationSpec` 中按 Ar I/Ar II 专用字段实现 | `ParticleInventorySpec` 按目录中物种 `charge` 计算净电荷密度 `sum(Z_i n_i) - n_e`，可选严格零净电荷门禁 |
 | 预设反向约束模型 | `ScientificModelSpec` 校验依赖 `SCIENTIFIC_PRESETS_BY_ID[inferred]` 的 species/coupling | 通用模型按自身目录/组件/兼容性校验，预设仅声明为配置模板，不承担物理兼容性判断 |
@@ -46,9 +46,9 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 
 - **严格类型化物种目录**（`species_contract.py`）：物种、粒子态、跃迁、来源、过程网络、库存、物种独立布居组件全部为 `StrictModel`，禁止无类型字典；目录校验唯一 ID、来源引用、态—物种一致、跃迁能量顺序、过程电荷守恒（含电子变化）。
 - **物种无关布居模型**：`SpeciesIndependentPopulationSpec` 支持每物种 `boltzmann_upper_column` 或 `prescribed_state_population` 组件，可选 `ParticleInventorySpec`；明确给定布居不是自洽等离子体动力学。
-- **统一 ScientificModelSpec**：`SpeciesId` 不再封闭枚举；新增 `species_general` 预设模板与能力记录（第 9 个能力/预设），`species_catalog` 仅在通用模型下允许；不兼容组合（非光学薄、非 manual 展宽、连续谱、分子耦合、无效组分/库存）在构造/预检阶段拒绝。
-- **统一权威计算链**：`parameter_consumption.py` 新增算子 `species_general_independent`；`ScientificTaskDispatcher` 注册同一算子入口；`scientific_forward.py` 只复用已有线辐射率、线型、`SpectrumV2`、像素/计数原语，不引入新物理公式。
-- **耦合 CR 统一适配**（`species_kinetics_adapter.py`）：`kinetic_dataset_to_species_catalog` 把 `AtomicKineticDataset`（可选过程/跃迁子网）映射到统一目录；外部数据仍标记既有 `AdmittedKinetics` 准入门禁与禁止 E4–E6 提升限制，求解器与合成 E3 边界不变。
+- **统一 ScientificModelSpec**：`SpeciesId` 不再封闭枚举；新增目录驱动 `species_general` 能力/预设（能力名与预设元数据，不是旧平铺 `VirtualPhysicsRequest` 模板；旧平铺入口显式拒绝该模式，必须走 `synthesize_spec` 全量 spec 入口）与能力记录（第 9 个能力/预设），`species_catalog` 仅在通用模型下允许，挂接旧模型时构造即拒绝；不兼容组合（非光学薄、非 manual 展宽、连续谱、分子耦合、无效组分/库存、混合跃迁介质、过程 kind 与电子变化或元素不守恒）在构造/预检阶段拒绝。
+- **统一权威计算链**：`parameter_consumption.py` 新增算子 `species_general_independent`（支持 `source_grid_points` 与纯 Lorentz/高斯 manual 展宽）；`ScientificTaskDispatcher` 注册同一算子入口；`species_forward.py` 只复用已有线辐射率、线型、`SpectrumV2`、像素/计数原语，不引入新物理公式；服务响应透出 `evidence_level=E3` 与通用电荷残差。
+- **耦合 CR 统一适配**（`species_kinetics_adapter.py`）：`kinetic_dataset_to_species_catalog` 把合成 `AtomicKineticDataset`（可选过程/跃迁子网）映射到统一目录；外部数据集必须经 `AdmittedKinetics` 准入对象才能映射，原始 external 数据集在适配器入口即被拒绝，且不宣称 E4–E6；速率表/单位/适用域尚未迁入目录并在限制中声明，求解器与合成 E3 边界不变。
 - **仪器独立性**：未在仪器引擎中加入物种字段；测试验证同一通用谱接入理想与阵列仪器，同一阵列仪器观测 He I/H I 单物种与组合光谱。
 - **OpenAPI/TypeScript**：同步再生成以反映 `SpeciesId` 从封闭枚举变为受限字符串与可选 `species_catalog`；其余 REST/CLI/前端工作流未扩张。
 
@@ -63,7 +63,7 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 
 - 仓库现有 Ar 原子快照的 NIST ASD 来源许可状态仍为 `unknown`（见 `docs/notes/l0_contract_20261203.md` 等）；LXCat 清单明确禁止再分发/商用。仓库未包含合法的 He I/H I 原始数据导出。
 - 因此本轮**不导入真实 He I/H I 原子数据**：NIST ASD 的正式使用/再分发条款仍待负责人确认，真实 He I/H I 数据准入与独立审查留待 V0.16+。
-- 非 Ar 架构验证只使用 `tests/test_v015_species_agnostic_architecture.py` 中原创合成夹具（585/447 nm 与 656/486 nm 等示例线的合成参数、来源标记 `synthetic_fixture=true`），证据等级 **E3 合成软件闭环**，不是真实谱线数据或 E4–E6 验证。
+- 非 Ar 架构验证只使用 `tests/test_v015_species_agnostic_architecture.py` 中原创合成夹具（587.6/447.1 nm 与 656.3/486.1 nm 示例线的合成参数、来源标记 `synthetic_fixture=true`），证据等级 **E3 合成软件闭环**，不是真实谱线数据或 E4–E6 验证。通用正演在当前阶段拒绝任何非合成来源目录。
 
 ### 4.2 已执行验证
 
@@ -93,9 +93,9 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 | 能力 | 已经实现 | 已经验证 | 尚待数据支持 | 仅完成设计 |
 |---|---|---|---|---|
 | 物种/粒子态/跃迁/来源/过程网络强类型契约 | 是 | 合成目录正反例测试通过 | 真实 He/H/NIST 谱线与过程数据许可未批准 | — |
-| 物种无关给定布居正演（Boltzmann/给定能态） | 是 | He I/H I 合成正演、等价性、归档重放通过（E3） | 真实谱线数据未接入 | — |
-| 通用电荷库存与电荷守恒 | 是 | 平衡通过/不平衡拒绝测试 | 真实放电粒子数数据未接入 | — |
-| 耦合 CR 统一目录适配 | 是 | 合成耦合 CR 数据集映射、子网选择与门禁限制测试 | 真实 Ar/He/H 动力学数据未准入 | 完整求解器接入 `ScientificModelSpec` 算子（保留现有耦合 CR 服务）为后续设计 |
+| 物种无关给定布居正演（Boltzmann/给定能态） | 是 | He I/H I 合成正演、等价性、归档重放通过（E3） | 真实谱线数据未接入；非合成目录当前拒绝 | — |
+| 通用电荷库存与电荷守恒 | 是 | 平衡通过/不平衡拒绝测试，残差在服务响应透出 | 真实放电粒子数数据未接入 | — |
+| 耦合 CR 统一目录适配 | 是 | 合成耦合 CR 数据集映射、子网选择；外部原始数据被 `AdmittedKinetics` 拒绝 | 真实 Ar/He/H 动力学数据未准入 | 完整求解器接入 `ScientificModelSpec` 算子（保留现有耦合 CR 服务）为后续设计 |
 | 统一能力/算子/参数消费 | 是 | capability 9 项、operator 8 类、预检拒绝测试 | — | — |
 | 虚拟仪器三类状态与物种独立 | 既有实现保持 | 通用源谱理想/阵列观测测试 | 实测标定数据未提供 | 实测标定仪器与真实数据闭环为后续 |
 | 多软件只读接口 | 既有 `research_preparation`/`research_workflow` | 既有测试保持 | 真实授权数据与外部软件联调未批准 | 跨仓库自动化集成暂缓 |

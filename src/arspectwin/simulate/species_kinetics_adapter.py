@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from arspectwin.atomic.kinetic_admission import AdmittedKinetics
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.species_contract import (
@@ -48,13 +49,23 @@ def _process_kind(
 
 
 def kinetic_dataset_to_species_catalog(
-    dataset: AtomicKineticDataset,
+    dataset: AtomicKineticDataset | AdmittedKinetics,
     *,
     catalog_id: str,
     process_ids: tuple[str, ...] | None = None,
     transition_ids: tuple[str, ...] | None = None,
 ) -> SpeciesCatalogSpec:
-    """Convert a validated kinetics dataset (or selected sub-network) to a strict catalog."""
+    """Convert a validated kinetics dataset (or selected sub-network) to a strict catalog.
+
+    External datasets must arrive through ``AdmittedKinetics``; raw external datasets
+    fail closed so admission and license gates are never bypassed by this adapter.
+    """
+    if isinstance(dataset, AdmittedKinetics):
+        dataset = dataset.dataset
+    elif dataset.origin == "external":
+        raise ValueError(
+            "external kinetic datasets require AdmittedKinetics admission before catalog export"
+        )
     raw_species = {item.species_id: item for item in dataset.species}
     normalized: dict[str, str] = {}
     definitions: list[SpeciesDefinition] = []
@@ -164,11 +175,13 @@ def kinetic_dataset_to_species_catalog(
         limitations = (
             "external_dataset_requires_existing_AdmittedKinetics_gate",
             "no_E4_E6_promotion_from_catalog_adapter",
+            "kinetic_rate_tables_units_applicability_not_migrated_to_catalog",
         )
     else:
         limitations = (
             "synthetic_fixture_only_E3",
-            "given_process_network_not_real_argon_validation",
+            "given_process_network_not_claimed_as_real_kinetic_dataset_validation",
+            "kinetic_rate_tables_units_applicability_not_migrated_to_catalog",
         )
     return SpeciesCatalogSpec(
         catalog_id=catalog_id,

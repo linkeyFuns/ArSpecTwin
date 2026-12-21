@@ -227,7 +227,7 @@ def test_species_contract_is_strict_and_enforces_charge_and_process_balance() ->
         ),
     )
     assert ionic.processes[0].electron_change == 1
-    with pytest.raises(ValidationError, match="charge conservation"):
+    with pytest.raises(ValidationError, match="electron_change"):
         SpeciesCatalogSpec(
             catalog_id="bad-process",
             sources=(_source(),),
@@ -238,6 +238,38 @@ def test_species_contract_is_strict_and_enforces_charge_and_process_balance() ->
                     process_id="bad", kind="ionization",
                     reactants=(ProcessTermSpec(state_id="h1_g"),),
                     products=(ProcessTermSpec(state_id="h2_g"),),
+                    electron_change=0,
+                    source_id="synthetic-v015",
+                ),
+            ),
+        )
+    with pytest.raises(ValidationError, match="element conservation"):
+        SpeciesCatalogSpec(
+            catalog_id="bad-element",
+            sources=(_source(),),
+            species=(
+                SpeciesDefinition(
+                    species_id="H I", element="H", atomic_number=1, charge=0, kind="atom",
+                ),
+                SpeciesDefinition(
+                    species_id="He I", element="He", atomic_number=2, charge=0, kind="atom",
+                ),
+            ),
+            states=(
+                ParticleStateSpec(
+                    state_id="h1_g", species_id="H I", energy_eV=0.0,
+                    degeneracy=2, source_id="synthetic-v015",
+                ),
+                ParticleStateSpec(
+                    state_id="he_g", species_id="He I", energy_eV=0.0,
+                    degeneracy=1, source_id="synthetic-v015",
+                ),
+            ),
+            processes=(
+                ProcessStepSpec(
+                    process_id="bad", kind="excitation",
+                    reactants=(ProcessTermSpec(state_id="h1_g"),),
+                    products=(ProcessTermSpec(state_id="he_g"),),
                     electron_change=0,
                     source_id="synthetic-v015",
                 ),
@@ -321,6 +353,8 @@ def test_he_h_generic_forward_runs_through_authoritative_entry_and_prescribes_eq
     assert response.species_mode == "species_general"
     assert response.line_counts == {"He I": 2, "H I": 2}
     assert response.review_status == "simulation_assumption_only"
+    assert response.evidence_level == "E3"
+    assert response.charge_residual_m3 is None
     assert response.run_id is not None
     assert response.source_identity.physical_state_sha256.startswith("sha256:")
     replay = service.replay_run(response.run_id)
@@ -445,6 +479,60 @@ def test_generic_rejects_unsupported_combinations_and_instrument_is_species_inde
             },
         })
 
+    with pytest.raises(ValidationError, match="species_catalog"):
+        scientific_ok = _spec().model_copy(update={
+            "species_catalog": None,  # type: ignore[arg-type]
+        })
+        ScientificModelSpec.model_validate(scientific_ok.model_dump(mode="json"))
+    # species_catalog cannot be attached to legacy Boltzmann models (ignored-parameter guard).
+    ar_legacy = {
+        "preset_id": "ar_i",
+        "species_composition": {"species": ["Ar I"]},
+        "population_model": {
+            "kind": "boltzmann_upper_column",
+            "excitation_temperature_eV": 1.0,
+            "total_upper_column_density_m2": 1.0e15,
+        },
+        "radiation_structure": {"broadening_mode": "manual", "gaussian_sigma_m": 0.05e-9},
+        "spectral_representation": {"source_min_nm": 430.0, "source_max_nm": 680.0},
+        "species_catalog": _catalog().model_dump(mode="json"),
+    }
+    with pytest.raises(ValidationError, match="species_catalog is only valid"):
+        ScientificModelSpec.model_validate(ar_legacy)
+    # species_general does not masquerade as a legacy flat workbench request.
+    from backend.virtual_lab import VirtualPhysicsRequest
+
+    with pytest.raises(ValueError, match="requires a full ScientificModelSpec"):
+        VirtualPhysicsRequest(species_mode="species_general").resolve_scientific_spec()
+    # Preflight accepts an explicit source grid budget and Lorentz-only manual width.
+    grid_spec = NumericalSynthesisOptions(source_grid_points=1201)
+    assert evaluate_scientific_compatibility(_spec(), None, numerical_options=grid_spec).compatible
+    lorentz_spec = ScientificModelSpec.model_validate({
+        **_spec().model_dump(mode="json"),
+        "radiation_structure": {
+            "broadening_mode": "manual",
+            "gaussian_sigma_m": 0.0,
+            "lorentz_hwhm_m": 0.05e-9,
+            "photon_energy_convention": "hc_over_tabulated_wavelength",
+        },
+    })
+    assert evaluate_scientific_compatibility(lorentz_spec, None).compatible
+    # Real/non-synthetic catalog entries cannot bypass the data admission boundary.
+    real_source = ScientificSourceSpec(
+        source_id="synthetic-v015",
+        source_version="1",
+        access_date=date(2026, 12, 21),
+        source_hash="sha256:" + "a" * 64,
+        license_status="unknown",
+        synthetic_fixture=False,
+    )
+    real_catalog = SpeciesCatalogSpec.model_validate({
+        **_catalog().model_dump(mode="json"),
+        "sources": [real_source.model_dump(mode="json")],
+    })
+    with pytest.raises(ValueError, match="approved data admission"):
+        synthesize_species_independent_spectrum(_spec(catalog=real_catalog))
+
     result = synthesize_species_independent_spectrum(_spec())
     presets = builtin_virtual_instrument_presets()
     ideal = next(p for p in presets if p.kind == "ideal_spectrum")
@@ -504,18 +592,18 @@ def test_coupled_cr_dataset_maps_to_unified_species_catalog_without_gate_bypass(
     assert tuple(item.process_id for item in catalog.processes) == ("up1", "up2")
     assert all(item.electron_change == 0 for item in catalog.processes)
     assert "synthetic_fixture_only_E3" in catalog.explicit_limitations
-    assert "given_process_network_not_real_argon_validation" in catalog.explicit_limitations
+    assert (
+        "given_process_network_not_claimed_as_real_kinetic_dataset_validation"
+        in catalog.explicit_limitations
+    )
+    assert "kinetic_rate_tables_units_applicability_not_migrated_to_catalog" in (
+        catalog.explicit_limitations
+    )
     with pytest.raises(ValueError, match="selected process_ids exceed"):
         kinetic_dataset_to_species_catalog(
             dataset, catalog_id="bad", process_ids=("missing",),
         )
-    # External datasets still carry the admission-gate limitation and never gain E4-E6.
+    # Raw external datasets are rejected; only AdmittedKinetics may cross the gate.
     external_like = dataset.model_copy(update={"origin": "external"})
-    external_catalog = kinetic_dataset_to_species_catalog(
-        external_like, catalog_id="external-mapped",
-    )
-    assert (
-        "external_dataset_requires_existing_AdmittedKinetics_gate"
-        in external_catalog.explicit_limitations
-    )
-    assert "no_E4_E6_promotion_from_catalog_adapter" in external_catalog.explicit_limitations
+    with pytest.raises(ValueError, match="AdmittedKinetics"):
+        kinetic_dataset_to_species_catalog(external_like, catalog_id="external-mapped")

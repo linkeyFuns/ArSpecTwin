@@ -179,6 +179,9 @@ class SpeciesCatalogSpec(StrictModel):
 
     @model_validator(mode="after")
     def _validate_catalog_references(self) -> Self:
+        media = {item.wavelength_medium for item in self.transitions}
+        if len(media) > 1:
+            raise ValueError("catalog transitions must use one wavelength medium")
         for label, ids in (
             ("source_id", [item.source_id for item in self.sources]),
             ("species_id", [item.species_id for item in self.species]),
@@ -219,21 +222,42 @@ class SpeciesCatalogSpec(StrictModel):
                 raise ValueError("process references unknown source_id")
             if process.rate_source_id is not None and process.rate_source_id not in sources:
                 raise ValueError("process rate source not found")
+            expected_electron_change = {
+                "ionization": 1,
+                "recombination": -1,
+            }.get(process.kind, 0)
+            if process.electron_change != expected_electron_change:
+                raise ValueError(
+                    f"process {process.process_id} kind {process.kind!r} requires "
+                    f"electron_change={expected_electron_change}"
+                )
             reactant_charge = 0
             product_charge = 0
+            reactant_elements: dict[str, int] = {}
+            product_elements: dict[str, int] = {}
             for term in process.reactants:
                 reactant_state = states.get(term.state_id)
                 if reactant_state is None:
                     raise ValueError(f"process {process.process_id} references unknown state")
-                reactant_charge += (
-                    species[reactant_state.species_id].charge * term.stoichiometry
+                species_def = species[reactant_state.species_id]
+                reactant_charge += species_def.charge * term.stoichiometry
+                reactant_elements[species_def.element] = (
+                    reactant_elements.get(species_def.element, 0)
+                    + species_def.neutral_atom_count * term.stoichiometry
                 )
             for term in process.products:
                 product_state = states.get(term.state_id)
                 if product_state is None:
                     raise ValueError(f"process {process.process_id} references unknown state")
-                product_charge += (
-                    species[product_state.species_id].charge * term.stoichiometry
+                species_def = species[product_state.species_id]
+                product_charge += species_def.charge * term.stoichiometry
+                product_elements[species_def.element] = (
+                    product_elements.get(species_def.element, 0)
+                    + species_def.neutral_atom_count * term.stoichiometry
+                )
+            if reactant_elements != product_elements:
+                raise ValueError(
+                    f"process {process.process_id} violates element conservation"
                 )
             if reactant_charge != product_charge - process.electron_change:
                 raise ValueError(

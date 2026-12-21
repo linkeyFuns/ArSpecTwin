@@ -677,6 +677,12 @@ class ScientificModelSpec(StrictModel):
     def _validate_cross_layer_consistency(self) -> Self:
         species = set(self.species_composition.species)
         pop = self.population_model
+        if self.species_catalog is not None and not isinstance(
+            pop, SpeciesIndependentPopulationSpec
+        ):
+            raise ValueError(
+                "species_catalog is only valid with species_independent_population"
+            )
 
         if isinstance(pop, ReducedCRTransientPopulationSpec):
             if self.temporal_regime != "transient":
@@ -783,10 +789,6 @@ class ScientificModelSpec(StrictModel):
                         raise ValueError(
                             f"inventory violates charge conservation: residual={residual:.3e} m^-3"
                         )
-        elif self.species_catalog is not None:
-            raise ValueError(
-                "species_catalog is only valid with species_independent_population"
-            )
         elif isinstance(pop, PrescribedArN2SuperpositionSpec):
             if species != {"Ar I", "N2"}:
                 raise ValueError("prescribed_ar_n2_superposition requires species=('Ar I', 'N2')")
