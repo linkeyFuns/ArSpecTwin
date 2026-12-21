@@ -41,6 +41,7 @@
 | 18 | [V0.11-A 数据独立的耦合碰撞辐射计算引擎](V011A_COUPLED_CR_ENGINE.zh.md) | 解析器 R1–R3、多能级/多电荷态 CR 引擎、合成正演与归档链路、科学状态解耦及 V0.11-B 计划 |
 | 19 | V0.11-B/C/D 与 V0.12-A：[引擎可靠性](V011B_ENGINE_RELIABILITY.zh.md) · [时间分辨光谱](V011C_TIME_RESOLVED_SPECTRA.zh.md) · [虚拟实验与灵敏度](V011D_VIRTUAL_EXPERIMENTS_SENSITIVITY.zh.md) · [耦合 CR 反演](V012A_COUPLED_CR_INVERSION.zh.md) · [ADR-0030](decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md) | 身份传播/归档契约/数值重放、时序与曝光积分、扫描/局部可辨识性/不确定度、统一合成反演与证据归档 |
 | 20 | V0.12-B：[科学契约与工程可靠性](V012B_SCIENTIFIC_CONTRACT.zh.md) | 观测/仪器绑定、科学运行身份、参数消费、波段外灵敏度标记、归档兼容与 Windows HTTP 稳定性 |
+| 21 | V0.12-C：[多时域联合光谱诊断](V012C_JOINT_DIAGNOSIS.zh.md) | 多窗口/多波段联合观测集合、共享/局部参数绑定、联合与单窗口比较、重叠窗口非独立约束与失配拒诊 |
 
 ---
 
