@@ -1,11 +1,12 @@
 # 当前任务
-## 本轮验收收尾（2026-12-21，固定提交 `ebd73fb`）
+## PR #44 收尾与复审修复（2026-12-21，修复提交 `0d60dd9`）
 
-分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb`；工作树干净，未推送、未合并、未创建标签或发布。
+分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，已推送并创建 [PR #44](https://github.com/linkeyFuns/ArSpecTwin/pull/44)；提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb → 2b05d7b → 0d60dd9`；未合并、未创建标签或发布。
 
-- 定向与契约：V0.11-B/C/D/A 定向 18 passed；相关回归 201 passed / 1 skipped（Windows 无符号链接权限）；Ruff 通过；mypy 495 文件无问题；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED（23 核心文档、0 断链）；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`；前端 lint 0 warnings/0 errors、23 tests passed、build passed（实现阶段 E2E 7 passed，最终修复未改前端）。
-- 全量本地（Windows Python 3.13.17，CI 等效 marker 过滤）执行两次：第一次 3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings（15:15）；第二次 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings（14:58）。失败仅出现在未改动的 M1 旧 HTTP/并发测试（`test_m1_session_archive::test_http_archive_reads_denies_mutation_origin_and_unknown_paths`、`test_m1_exposure_browser::test_concurrent_same_key_runs_once`、`test_configured_integration::test_running_work_blocks_other_queue_and_session_stop[configured]`、`test_m1_recovery_platform::test_http_origin_capability_size_read_routes_and_owned_busy_gate`），错误为 Windows `WinError 10053` 连接中止或临时 `run.state.json` 的 `PermissionError`；相关源码不在本轮 diff 中，孤立重跑可通过或偶发；本机无 Python 3.12，3.12 覆盖仅由 CI 矩阵提供（当前未运行 GitHub CI）。
-- 独立只读审查：固定提交 `ebd73fb` 全新审查 Critical 0 / Required 0；上一轮两项 Required（时间线归档验证器漏检身份/仪器/随机性/曝光数组形状；逐曝光记录根种子而非实际派生种子）已确认闭环；4 条非阻塞建议（清单异常 `exposure_s: null` 时 `TypeError` 未转为 `ValueError`、`identity.kinetics_origin`/`optical_depth_source_kind` 交叉核对、数组形状/`seed=None` 归档直接篡改测试、schema 仍为 `1.0.0`）留作后续加固。
+- 本轮复审修复：修复 `write_coupled_cr_inversion_artifact` 对秩亏拒诊报告的归档失败（非有限值 JSON 显式记录为 `"inf"`/`"-inf"`/`"nan"`，新增 `condition_number_finite`；验证器回读 `rejection_reasons`、`is_data_locally_full_rank`、`data_effective_rank`、条件数有限性，并允许拒诊归档）；瞬态实验显式拒绝 `instrument_exposure_s`（曝光时长继续由 `CoupledCRExposureWindow` 定义），扫描中记录失败原因。新增秩亏拒诊归档往返与瞬态曝光语义测试。
+- 本地验证（修复提交 `0d60dd9`）：定向 B/C/D/A 20 passed；Ruff 通过；mypy 495 文件无问题；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
+- 远端 CI 状态：PR #44 已推送并创建，GitHub 常规 CI 在 `2b05d7b` 已通过（run `50696895743`：quality 3.12 / quality 3.13 / frontend success，full skipped；Python 3.12 与 3.13 各 3,678 passed）；本轮修复提交 `0d60dd9` 及本任务记录更新推送后触发新一轮常规 CI，未过滤全量 CI 需按 `workflow_dispatch` 触发。Windows 本地旧 M1 HTTP/并发测试偶发抖动（`WinError 10053` / 临时文件 `PermissionError`，相关源码不在 diff）单独记录。
+- 独立只读审查：固定提交 `ebd73fb` 全新审查 Critical 0 / Required 0；4 条非阻塞建议（异常 `exposure_s: null` 转 `ValueError`、`identity.kinetics_origin`/`optical_depth_source_kind` 交叉核对、数组形状/`seed=None` 归档直接篡改测试、schema 仍为 `1.0.0`）留作后续加固；本轮修复提交 `0d60dd9` 需在推送与 CI 后重新执行固定提交独立只读复审，验收条件为两项复现关闭、无未闭环 Critical/Required。
 - 边界：全部为原创 synthetic 夹具与 E2/E3 证据；未下载/导入受限数据；未新增生产入口/API/前端科学计算；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；真实实验 E4–E6 未执行，生产模型未放行。
 
 ## V0.12-A 耦合 CR 合成参数反演
@@ -16,9 +17,9 @@
 |---|---|---|
 | 稳态合成反演 | 已完成 | 单/多参数恢复、无噪声/有噪声、多初值、局部 Fisher 1σ 区间、残差诊断；归档/校验 |
 | 时间分辨合成反演 | 已完成 | 时间门控曝光积分观测接入统一反演；T/密度恢复；独立工况与同模型合成闭环范围显式区分 |
-| 拒诊与失配诊断 | 已完成 | 常数速率秩亏拒诊、局部异常点模型失配拒诊、非合成观测拒绝、E5 声明拒绝 |
-| 证据归档 | 已完成 | problem/observation/result/identifiability/reliability/uncertainty/数组摘要齐全；`synthetic_recovery_only`/E3/inverse-crime 警示强制 |
-| 验证 | 已完成 | `tests/test_v012a_coupled_cr_inversion.py` 4 passed（4.25s）；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+| 拒诊与失配诊断 | 已完成 | 常数速率秩亏拒诊、局部异常点模型失配拒诊、非合成观测拒绝、E5 声明拒绝；秩亏拒诊归档往返可读回拒诊原因与秩亏/条件数证据 |
+| 证据归档 | 已完成 | problem/observation/result/identifiability/reliability/uncertainty/数组摘要齐全；`synthetic_recovery_only`/E3/inverse-crime 警示强制；非有限数值按 JSON 显式标记 |
+| 验证 | 已完成 | `tests/test_v012a_coupled_cr_inversion.py` 5 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
 
 说明：[V0.12-A 耦合 CR 反演](docs/V012A_COUPLED_CR_INVERSION.zh.md)。
 
@@ -28,11 +29,11 @@
 
 | 工作包 | 状态 | 验收 |
 |---|---|---|
-| 参数化合成实验契约 | 已完成 | `coupled_cr_experiment.py`：稳态/时间门控、T/密度/初始布居/脉冲时长/仪器参数变换、统一 DiagnosticObservation/InferenceProblem 适配 |
+| 参数化合成实验契约 | 已完成 | `coupled_cr_experiment.py`：稳态/时间门控、T/密度/初始布居/脉冲时长/仪器参数变换、统一 DiagnosticObservation/InferenceProblem 适配；瞬态 `instrument_exposure_s` 明确拒绝，曝光由窗口定义 |
 | 批量扫描与数据集 | 已完成 | 笛卡尔扫描、域预检与失败工况记录、稳定 dataset_id/血缘/种子复现；稳态与瞬态脉冲扫描测试 |
 | 局部灵敏度与秩亏 | 已完成 | 标准化 Jacobian/Fisher/SVD/相关性、步长稳健、边界单侧差分、常数速率秩亏检测、谱线/波段灵敏度 |
 | 不确定度与合成测试 | 已完成 | 复用六类 budget；缺噪声明确 unknown、不伪造；合成来源覆盖与类别分离测试 |
-| 验证 | 已完成 | `tests/test_v011d_virtual_experiments_sensitivity.py` 4 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+| 验证 | 已完成 | `tests/test_v011d_virtual_experiments_sensitivity.py` 5 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
 
 说明：[V0.11-D 批量虚拟实验与灵敏度](docs/V011D_VIRTUAL_EXPERIMENTS_SENSITIVITY.zh.md)。
 

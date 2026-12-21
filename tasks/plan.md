@@ -1034,3 +1034,8 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 验收证据：定向 B/C/D/A 18 passed；相关回归 201 passed / 1 skipped；Ruff 通过；mypy 495 文件通过；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变；前端 lint 0/0、23 tests、build 通过。全量 CI 等效本地测试（Windows Python 3.13.17）两次：3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings，及 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings；失败均为未改动 M1 旧 HTTP/并发测试的 Windows 连接中止或临时文件权限抖动，孤立重跑可通过或偶发；本机无 Python 3.12，CI 未运行。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固。层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 及全部 synthetic E3 边界不变。
 
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
+
+
+## PR #44 收尾修复（2026-12-21，修复提交 `0d60dd9`）
+
+PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 3.12/3.13、frontend；full skipped）。本轮修复两项复审问题：秩亏拒诊反演归档因无穷条件数无法写 JSON（改为显式字符串标记与有限性字段，验证器回读拒诊原因/秩亏证据并支持拒诊归档）；瞬态 `instrument_exposure_s` 静默忽略（改为明确拒绝，曝光继续由窗口定义）。新增秩亏拒诊归档往返与瞬态曝光语义测试；B/C/D/A 定向 20 passed；Ruff、mypy 495、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。待推送后运行常规与未过滤全量 CI 并对最终 SHA 做独立只读复审，验收条件为两项复现关闭、无未闭环 Critical/Required，再由负责人决定合并。

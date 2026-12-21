@@ -3728,3 +3728,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新物理公式、默认假设或容差变化；只增强归档/可复现契约与校验；全部 synthetic E3，不宣称真实等离子体诊断或真实 HiPIMS；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
+
+## 2026-12-21 PR #44 收尾修复：秩亏拒诊归档与瞬态曝光参数语义
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。在 PR #44 分支从 `2b05d7b` 修复：`coupled_cr_inversion.py` 将非有限浮点序列化为 JSON 字符串 `"inf"`/`"-inf"`/`"nan"`，清单新增 `condition_number_finite`，验证器回读并校验 `rejection_reasons`、`is_data_locally_full_rank`、`data_effective_rank`、条件数有限性，允许秩亏拒诊报告归档；`coupled_cr_experiment.py` 对瞬态模式传入 `instrument_exposure_s` 明确抛出 `ValueError`（曝光仍由 `CoupledCRExposureWindow` 定义）。新增两项测试覆盖秩亏拒诊归档往返与瞬态曝光拒绝/窗口计数响应；同步 V0.11-D/V0.12-A 文档。
+2. **能力**。拒诊结果不再因无穷条件数丢失归档证据，验证器可回读拒诊原因与秩亏/条件数证据；瞬态曝光参数不再静默无效，扫描可记录明确失败原因，稳态曝光扫描保持可用。
+3. **命令与结果**。`pytest tests/test_v011d_virtual_experiments_sensitivity.py tests/test_v012a_coupled_cr_inversion.py -q` → 10 passed；B/C/D/A 定向 20 passed；Ruff 通过；mypy 495 文件通过；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。PR #44 推送到远端后此前 `2b05d7b` 的常规 CI run `50696895743` 已通过（quality 3.12/3.13、frontend；full skipped）；本轮修复提交 `0d60dd9` 及任务记录更新推送后需重跑常规 CI 并触发未过滤全量 CI，随后对最终 SHA 运行独立只读复审。
+4. **科学影响**。无新物理公式、默认假设或容差变化；仅修复归档序列化与参数适用范围语义；全部 synthetic E2/E3，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
+5. **已知问题与未运行项**。未过滤全量 CI 尚未在当前修复 SHA 运行；GitHub CI 3.12/3.13 结果待本轮推送后确认；独立只读复审待最终 SHA；上一轮 4 条非阻塞建议未处理；Windows 本地旧 M1 HTTP/并发测试偶发抖动单独记录；真实实验 E4–E6 未执行。
+6. **接续计划**。等待本轮常规与全量 CI 完成并对固定 SHA 做独立只读复审；验收条件为两项复现关闭、无未闭环 Critical/Required；之后由负责人决定 PR #44 合并。接手建议：任务与起始提交｜最终修复 SHA（PR #44 最新 HEAD）的 CI/复审收尾；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查、`high`；选择理由｜需与实现会话分离核验两项修复；交付与验收｜固定 SHA 无未闭环 Critical/Required、常规与全量 CI 结果明确、层 D 等门禁不变。
