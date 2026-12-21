@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.12-D 数值验证、模型评估与性能（提交 `caf1e15`，补修 `629ddc3`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_validation.py`（解析/独立参考验证套件、证据等级守卫、重复合成恢复统计、性能基准）、结果不变的 Voigt 轮廓与矩阵装配有界缓存；新增 `tests/test_v012d_validation_performance.py` 4 项、`docs/V012D_VALIDATION_PERFORMANCE.zh.md`；完善 ADR-0030 的稀疏/连续驱动/自洽反馈门槛；补修联合集合结构校验的可选参数绑定支持。
+2. **能力**。独立验证覆盖二能级/三能级级联解析解、开闭边界、极端速率/时间尺度、电荷态与粒子守恒、曝光积分与计数平衡；证据等级不可用字符串升级，实验验证保持阻塞；重复恢复报告样本/接受/拒诊率/偏差/RMSE/覆盖率及生成器/预测器身份；性能基准记录状态/采样/像素/内存/耗时/加速比并验证结果摘要一致。
+3. **命令与结果**。`pytest tests/test_v012d_validation_performance.py -q` → 4 passed；耦合 CR 回归（V0.11-A/B/C/D + V0.12-A/B/C/D）42 passed；Ruff 全仓通过；mypy 498 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。不更改物理公式、默认假设、权威求解器或容差；仅新增独立参考基准、证据边界和结果不变的缓存优化；全部 synthetic E2/E3，未宣称真实实验验证；层 D 等门禁不变。
+5. **已知问题与未运行项**。缓存加速比在本机小规模基准约 0.9–1.0（主要耗时在仪器 ILSF，命中次数已验证），更大规模性能需后续测量；稀疏刚性/连续驱动/电子自洽反馈仍仅为 ADR-0030 提案；未运行完整全量回归与前端 E2E。
+6. **接续计划**。推进 V0.13-A 统一科研工作台整合（稳态/瞬态模拟、扫描、灵敏度、联合反演、验证与归档查询重放），随后 V0.13-B 实验数据准备适配。接手建议：任务与起始提交｜V0.13-A 工作台后端/前端整合，起点 `629ddc3`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜需在稳定契约/验证基础上接入单一权威工作台入口；交付与验收｜CLI/后端/前端 E2E 与错误/取消/过期状态测试通过，门禁不变。
+
 ## 2026-12-21 V0.12-C 多时域联合光谱诊断（提交 `4971e40`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_joint.py`：成员观测集合（窗口/波段/坐标/边界/掩码/仪器/噪声身份与摘要）、重复观测/混合介质/重叠窗口校验、`JointParameterBinding` 共享/局部参数绑定、透明通道索引联合桥接、联合反演报告与单窗口对照；新增 `tests/test_v012c_joint_diagnosis.py` 4 项与 `docs/V012C_JOINT_DIAGNOSIS.zh.md`。
