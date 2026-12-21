@@ -73,6 +73,7 @@ def _source(
     units: str | None = None,
     applicability: str | None = None,
     uncertainty_declaration: str | None = None,
+    citation: str = "Local test-only review record (not a real external dataset)",
 ) -> ScientificSourceSpec:
     if synthetic:
         return ScientificSourceSpec(
@@ -98,7 +99,7 @@ def _source(
         applicability=applicability or "controlled test scope only",
         uncertainty_declaration=uncertainty_declaration
         or ("relative A uncertainty 5% (test declaration)"),
-        citation="Local test-only review record (not a real external dataset)",
+        citation=citation,
     )
 
 
@@ -143,7 +144,7 @@ def _metal_records(
                 species_id="Al I",
                 energy_eV=2.48,
                 degeneracy=4,
-                configuration="3s2 3p 4s",
+                configuration="3s2 4s",
                 source_id="synthetic-v016",
             ),
             ParticleStateSpec(
@@ -151,7 +152,7 @@ def _metal_records(
                 species_id="Al I",
                 energy_eV=2.07,
                 degeneracy=6,
-                configuration="3s2 3p 3d",
+                configuration="3s2 3d",
                 source_id="synthetic-v016",
             ),
             ParticleStateSpec(
@@ -159,7 +160,7 @@ def _metal_records(
                 species_id="Al II",
                 energy_eV=0.0,
                 degeneracy=1,
-                configuration="3s2 3p6",
+                configuration="3s2",
                 source_id="synthetic-v016",
             ),
             ParticleStateSpec(
@@ -167,7 +168,7 @@ def _metal_records(
                 species_id="Al II",
                 energy_eV=2.55,
                 degeneracy=3,
-                configuration="3s2 3p5 4s",
+                configuration="3s 4s",
                 source_id="synthetic-v016",
             ),
         ]
@@ -251,7 +252,7 @@ def _metal_records(
                 species_id="Cu II",
                 energy_eV=2.384,
                 degeneracy=3,
-                configuration="3d9 4p",
+                configuration="3d9 4s",
                 source_id="synthetic-v016",
             ),
         ]
@@ -655,6 +656,15 @@ def test_multi_element_stoichiometry_and_nonradiative_species_are_supported() ->
     )
     with pytest.raises(ValidationError, match="outside species_catalog"):
         _spec(catalog, inventory=bad_inventory)
+    invalid_payload = _spec(catalog, inventory=inventory).model_dump(mode="json")
+    invalid_payload["population_model"]["inventory"]["species_densities"].append(
+        {"species_id": "Cu I", "number_density_m3": 1.0e10}
+    )
+    http_response = TestClient(app).post(
+        "/api/scene-lab/virtual/spec/synthesize",
+        json={"scientific_spec": invalid_payload},
+    )
+    assert http_response.status_code == 422
     result = synthesize_species_independent_spectrum(spec)
     assert set(result.line_counts) == {"Al I", "Al II"}
     assert "Ar I" not in result.species_spectra
@@ -708,6 +718,36 @@ def test_data_admission_requires_review_and_rejects_synthetic_flag_bypass() -> N
             review_record_hash="sha256:" + "e" * 64,
             applicability="synthetic architecture validation only",
         )
+    with pytest.raises(ValidationError, match="synthetic fixture declarations"):
+        _source(
+            synthetic=False,
+            license_status="reviewed",
+            review_status="reviewed",
+            state_mapping="complete",
+            review_reference="review-1",
+            review_record_hash="sha256:" + "e" * 64,
+            units="synthetic fixture units",
+        )
+    with pytest.raises(ValidationError, match="citation"):
+        _source(
+            synthetic=False,
+            license_status="reviewed",
+            review_status="reviewed",
+            state_mapping="complete",
+            review_reference="review-1",
+            review_record_hash="sha256:" + "e" * 64,
+            citation="",
+        )
+    default_source = ScientificSourceSpec(
+        source_id="unclassified",
+        source_version="1",
+        access_date=date(2026, 12, 21),
+        source_hash="sha256:" + "f" * 64,
+        license_status="unknown",
+    )
+    assert default_source.scientific_review_status == "pending_review"
+    assert default_source.synthetic_fixture is False
+    assert default_source.admitted_for_scientific_use is False
     with pytest.raises(ValidationError, match="restricted"):
         ScientificSourceSpec(
             source_id="restricted",
@@ -1343,35 +1383,73 @@ def test_al_synthetic_diagnostic_recovers_boltzmann_temperature_and_column() -> 
     )
     reviewed_spec = _spec(
         _catalog(("Al",), source=reviewed_source, with_physics=False),
+        components=(
+            BoltzmannSpeciesPopulationComponent(
+                species_id="Al I",
+                excitation_temperature_eV=0.8,
+                total_upper_column_density_m2=1.0e15,
+            ),
+            BoltzmannSpeciesPopulationComponent(
+                species_id="Al II",
+                excitation_temperature_eV=1.0,
+                total_upper_column_density_m2=5.0e13,
+            ),
+        ),
     )
     reviewed_result = synthesize_species_independent_spectrum(reviewed_spec)
+    reviewed_mask = (np.asarray(reviewed_result.emergent_spectrum.wavelength_m) >= 480.0e-9) & (
+        np.asarray(reviewed_result.emergent_spectrum.wavelength_m) <= 620.0e-9
+    )
     reviewed_recovery = recover_species_boltzmann_component(
         reviewed_spec,
         "Al I",
-        np.asarray(reviewed_result.emergent_spectrum.wavelength_m)[mask],
-        np.asarray(reviewed_result.emergent_spectrum.spectral_density)[mask],
-        initial_excitation_temperature_eV=0.8,
-        initial_total_upper_column_density_m2=1.0e15,
-        temperature_bounds_eV=(0.7, 0.9),
-        column_bounds_m2=(5.0e14, 2.0e15),
-        max_evaluations=5,
+        np.asarray(reviewed_result.emergent_spectrum.wavelength_m)[reviewed_mask],
+        np.asarray(reviewed_result.emergent_spectrum.spectral_density)[reviewed_mask],
+        initial_excitation_temperature_eV=0.7,
+        initial_total_upper_column_density_m2=5.0e14,
+        temperature_bounds_eV=(0.5, 1.2),
+        column_bounds_m2=(1.0e14, 5.0e15),
+        max_evaluations=60,
     )
+    assert reviewed_recovery.status == "fitted", reviewed_recovery.reason_code
     assert reviewed_recovery.evidence_level == "E2"
     assert reviewed_recovery.synthetic_test_only is False
+    assert reviewed_recovery.fitted_excitation_temperature_eV == pytest.approx(0.8, rel=5.0e-2)
+    assert reviewed_recovery.fitted_total_upper_column_density_m2 == pytest.approx(
+        1.0e15, rel=5.0e-2
+    )
     assert (
         "admitted_source_recovery_reported_as_E2_not_experimental_validation"
         in reviewed_recovery.explicit_limitations
     )
+    blocked_recovery = recover_species_boltzmann_component(
+        true_spec,
+        "Al I",
+        wl[mask],
+        observed[mask],
+        initial_excitation_temperature_eV=0.2,
+        initial_total_upper_column_density_m2=1.0e10,
+        temperature_bounds_eV=(0.15, 10.0),
+        column_bounds_m2=(1.0e8, 1.0e24),
+        standard_deviation_W_m2_sr_m=max(float(np.max(observed[mask])) * 1.0e-3, 1.0e-30),
+        max_evaluations=5,
+    )
+    assert blocked_recovery.status == "blocked"
+    assert blocked_recovery.reason_code is not None
+    assert blocked_recovery.fitted_excitation_temperature_eV is None
+    assert blocked_recovery.fitted_total_upper_column_density_m2 is None
 
 
 def test_physical_plasma_broadening_flag_combinations() -> None:
     catalog = _catalog(("Al",), with_physics=True)
     inventory = _inventory(ar_density=2.0e20, electron_density=1.0e16)
+    spectra: dict[tuple[bool, bool, bool], tuple[np.ndarray, np.ndarray]] = {}
+    shared_wl = np.linspace(499.0e-9, 501.0e-9, 2001)
     for include_natural, include_vdw, include_stark in (
-        (True, False, False),
-        (False, True, False),
-        (False, False, True),
-        (True, True, True),
+        (natural, vdw, stark)
+        for natural in (False, True)
+        for vdw in (False, True)
+        for stark in (False, True)
     ):
         broadening: dict[str, Any] = {
             "broadening_mode": "physical_plasma",
@@ -1394,6 +1472,19 @@ def test_physical_plasma_broadening_flag_combinations() -> None:
         result = synthesize_species_independent_spectrum(spec)
         density = np.asarray(result.spectrum.spectral_density)
         assert np.all(np.isfinite(density)) and float(np.max(density)) > 0.0
+        spectra[(include_natural, include_vdw, include_stark)] = (
+            np.asarray(result.spectrum.wavelength_m),
+            density,
+        )
+
+    def _sampled(key: tuple[bool, bool, bool]) -> np.ndarray:
+        wl, values = spectra[key]
+        return np.asarray(np.interp(shared_wl, wl, values), dtype=np.float64)
+
+    assert not np.allclose(_sampled((True, False, False)), _sampled((False, True, False)))
+    assert not np.allclose(_sampled((True, False, False)), _sampled((False, False, True)))
+    assert not np.allclose(_sampled((False, True, False)), _sampled((True, True, True)))
+    assert not np.allclose(_sampled((False, False, False)), _sampled((True, True, True)))
     bad = _spec(
         catalog,
         inventory=inventory,
@@ -1552,14 +1643,42 @@ def test_generic_continuum_multiple_ions_and_air_medium() -> None:
     density = np.asarray(result.spectrum.spectral_density)
     assert np.all(np.isfinite(density)) and np.all(density > 0.0)
     assert "continuum_added_to_total_spectrum_not_species_spectra" in result.explicit_limitations
+    no_cu_inventory = ParticleInventorySpec(
+        species_densities=tuple(
+            entry
+            if entry.species_id != "Cu II"
+            else SpeciesDensityEntry(species_id="Cu II", number_density_m3=0.0)
+            for entry in inventory.species_densities
+        ),
+        electron_density_m3=inventory.electron_density_m3,
+    )
+    no_cu_result = synthesize_species_independent_spectrum(
+        _spec(
+            catalog,
+            inventory=no_cu_inventory,
+            broadening={
+                "broadening_mode": "manual",
+                "gaussian_sigma_m": 0.02e-9,
+                "include_continuum": True,
+                "electron_density_m3": 1.0e16,
+                "electron_temperature_eV": 2.0,
+            },
+            transfer={"mode": "optically_thin", "line_of_sight_m": 0.01},
+        )
+    )
+    assert np.allclose(
+        np.asarray(result.spectrum.wavelength_m),
+        np.asarray(no_cu_result.spectrum.wavelength_m),
+    )
+    continuum_difference = density - np.asarray(no_cu_result.spectrum.spectral_density)
+    assert float(np.min(continuum_difference)) >= -1.0e-25
+    assert float(np.max(continuum_difference)) > 0.0
 
-    air_payload = _catalog(("Al",), with_physics=False).model_dump(mode="json")
-    for transition in air_payload["transitions"]:
-        transition["wavelength_medium"] = "air"
-    air_catalog = SpeciesCatalogSpec.model_validate(air_payload)
+    vacuum_spec = _spec(_catalog(("Al",), with_physics=False))
+    vacuum_result = synthesize_species_independent_spectrum(vacuum_spec)
     air_spec = ScientificModelSpec.model_validate(
         {
-            **_spec(air_catalog).model_dump(mode="json"),
+            **vacuum_spec.model_dump(mode="json"),
             "spectral_representation": {
                 "wavelength_medium": "air",
                 "source_min_nm": 430.0,
@@ -1571,3 +1690,27 @@ def test_generic_continuum_multiple_ions_and_air_medium() -> None:
     air_result = synthesize_species_independent_spectrum(air_spec)
     assert air_result.spectrum.grid.wavelength_medium.value == "air"
     assert float(np.max(np.asarray(air_result.spectrum.spectral_density))) > 0.0
+    vacuum_wl = np.asarray(vacuum_result.spectrum.wavelength_m) * 1.0e9
+    vacuum_density = np.asarray(vacuum_result.spectrum.spectral_density)
+    air_wl = np.asarray(air_result.spectrum.wavelength_m) * 1.0e9
+    air_density = np.asarray(air_result.spectrum.spectral_density)
+    vacuum_mask = np.abs(vacuum_wl - 500.0) < 2.0
+    air_mask = np.abs(air_wl - 500.0) < 2.0
+    vacuum_peak = float(vacuum_wl[vacuum_mask][np.argmax(vacuum_density[vacuum_mask])])
+    air_peak = float(air_wl[air_mask][np.argmax(air_density[air_mask])])
+    assert abs(air_peak - vacuum_peak) > 0.05
+
+
+def test_architecture_guard_detects_species_hardcoding_in_concatenation_and_fstrings() -> None:
+    from scripts.check_architecture_compliance import species_hardcoding_errors
+
+    assert species_hardcoding_errors('value = "Al " + "I"', "sample.py")
+    assert species_hardcoding_errors('value = f"{species_prefix} I"', "sample.py")
+    assert species_hardcoding_errors('value = f"{name} III"', "sample.py")
+    assert species_hardcoding_errors("value = f\"{'Al'} I\"", "sample.py")
+    assert species_hardcoding_errors('value = "Fe III"', "sample.py")
+    assert species_hardcoding_errors('value = "N2+"', "sample.py")
+    assert not species_hardcoding_errors('"""Al I in docstring only"""\nvalue = 1', "sample.py")
+    assert not species_hardcoding_errors(
+        'labels = [f"{element} {roman}" for element, roman in pairs]', "sample.py"
+    )

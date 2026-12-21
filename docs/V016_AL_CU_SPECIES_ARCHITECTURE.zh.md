@@ -51,7 +51,7 @@
 - **V0.16-A（Al）**：新增 `species_benchmarks.py` 的 `al_i_ii_synthetic` 与模板 `species_general_al_synthetic`；Al I/Al II 走同一入口完成给定布居、显式 Boltzmann 配分、物理展宽、均匀平板自吸收、连续谱、仪器观测、参数扫描与合成恢复测试；缺真实数据能力保持 `BLOCKED_DATA`。
 - **V0.16-B（Cu）**：同一模块的 `cu_i_ii_synthetic` 与模板 `species_general_cu_synthetic`；验证多电荷、多物种独立叠加与统一仪器；未新增 Cu 专用求解器、分派或页面；缺真实 Cu 数据/动力学保持阻塞。
 - **V0.16-C（跨物种）**：新增 `ar_al_synthetic`、`ar_cu_synthetic`、`al_i_ii_cu_i_ii_synthetic`、`species_general_al_cu_synthetic` 模板；验证线性叠加、物种分谱、状态身份与数值网格/显示窗口解耦、Python/CLI/REST 一致、归档冷重放、同一仪器观测 Al/Cu/混合谱。
-- **独立审查整改（首轮 17e09b1）**：`uniform_slab` 对每条吸收跃迁强制存在下态密度（上态-only 缺下态失败关闭）；`physical_plasma` 电子输入仅在启用 Stark 或连续谱时要求，关闭 Stark 的 Doppler/vdW 组合可运行；配分组分仅对 `normalization_state_ids` 内状态赋布居、范围外显式为零；库存未知物种与连续谱电子密度/光程一致性在预检拒绝；`species_general_independent` 专用参数消费条目与能力一致；`species_recovery` 拟合出射谱并按正演来源派生 E2/E3 与合成标记；`ScientificSourceSpec` 默认 `pending_review`、真实来源要求审查记录哈希并禁止合成默认声明；`broadening.py` 通用 vdW 缺少质量或外层组态时拒绝；架构守卫扩展为扫描全部通用 `species_*.py`（除数据夹具）的字符串/拼接/f-string 物种名硬编码。
+- **独立审查整改（首轮 17e09b1；二轮复核 23ea23c 要求继续整改）**：`uniform_slab` 对每条吸收跃迁强制存在下态密度（上态-only 缺下态失败关闭）；`physical_plasma` 电子输入仅在启用 Stark 或连续谱时要求，关闭 Stark 的 Doppler/vdW 组合可运行；配分组分仅对 `normalization_state_ids` 内状态赋布居、范围外显式为零；库存未知物种与连续谱电子密度/光程一致性在预检拒绝；`species_general_independent` 专用参数消费条目与能力一致；`species_recovery` 拟合出射谱并按正演来源派生 E2/E3 与合成标记；`ScientificSourceSpec` 默认 `pending_review`、真实来源要求审查记录哈希并禁止合成默认声明；`broadening.py` 通用 vdW 缺少质量或外层组态时拒绝；架构守卫扩展为扫描全部通用 `species_*.py`（除数据夹具）的字符串/拼接/f-string 物种名硬编码；二轮复核后进一步以 AST 折叠常量、字符串加法与 f-string 静态/动态片段，覆盖全部元素与价态，并补充守卫单测；加强全部 8 种展宽开关组合、多离子连续谱贡献差值、空气/真空峰位色散差、上态-only/跨物种自吸收、未知库存 HTTP 422、恢复 E2 拟合与 blocked 路径；修正合成 Al II/Cu II 组态电子数自洽。
 - **前端**：`ModelSpecForm.tsx` 在既有科学模拟工作区为 `species_independent_population` 提供目录来源、合成状态提示、组分 T_exc/柱密度/密度/光程编辑；按通用能力隐藏 Ar 专用 4s 覆盖与全局连续谱默认值输入；新增模板类别“物种目录合成基准（E3）”；OpenAPI/TypeScript 同步生成。
 - **边界保持**：未新增 `ScientificModelSpec` 之外的平行配置；未新增同层求解器或工作台；未改冻结 `contract_v2.py`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS=blocked`。
 
@@ -77,7 +77,7 @@
 
 本轮实际执行（本地 Windows Python 3.13，2026-12-21）：
 
-- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：16 passed；V0.8–V0.16 及后端相关套件：206 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过。
+- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：17 passed；V0.8–V0.16 及后端相关套件：207 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过。
 - 静态与架构：`ruff check .` 通过；`mypy src backend` 507 文件无问题；`scripts/audit_package_imports.py --check` 通过（507 模块、128 包边、既有包环/模块环未新增）；19 项架构守卫 failed: 0（并在守卫 13 增加通用物种契约/正演/恢复模块不得硬编码物种名称常量的检查；本地报告为 `static_presence_only`，带覆盖率 JSON 的 CI 实测待远端运行）；`python -m arspectwin.verify` 通过；OpenAPI/TypeScript 一致；教材检查通过（0 断链、0 缺失锚点）。
 - 前端：`npm run lint` 0 warning/0 error；`npm run build` 通过；`npm test` 23 passed；Playwright E2E 9 passed（含同一模拟入口选择 `species_general_al_cu_synthetic` 并合成/展示 E3 结果）。
 - 未执行/待完成：未推送到远端，GitHub 3.12/3.13 常规 CI 与 full CI 未运行；全量未过滤 pytest 未执行；固定提交独立只读复审待完成后记录；未经负责人授权不合并、不发布。
