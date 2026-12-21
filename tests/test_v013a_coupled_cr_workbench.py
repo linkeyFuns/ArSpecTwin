@@ -282,3 +282,97 @@ def test_coupled_cr_archive_query_replay_cli_and_tamper(
     assert tampered_detail.status_code == 409
     tampered_replay = client.post(f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay")
     assert tampered_replay.status_code == 409
+
+
+def test_coupled_cr_archive_file_path_json_and_link_isolation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import os
+    import subprocess
+
+    client = _client(tmp_path, monkeypatch)
+    saved = client.post(
+        "/api/scene-lab/virtual/coupled-cr/simulate",
+        json={"mode": "steady", "save_artifact": True},
+    )
+    assert saved.status_code == 200, saved.text
+    run_id = saved.json()["run_id"]
+    run_dir = tmp_path / "coupled_cr" / run_id
+    originals = {
+        name: (run_dir / name).read_bytes()
+        for name in ("manifest.json", "request.json", "result.json")
+    }
+
+    # Missing manifest/request/result each blocks query and replay.
+    for name, payload in originals.items():
+        path = run_dir / name
+        path.unlink()
+        assert client.get(f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}").status_code == 409
+        assert client.post(
+            f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+        ).status_code == 409
+        path.write_bytes(payload)
+
+    # Malformed JSON, non-object JSON and non-regular file types are rejected per file.
+    for name, payload in originals.items():
+        path = run_dir / name
+        for content in (b"{malformed", b"[]", b"null", b"123"):
+            path.write_bytes(content)
+            assert client.get(
+                f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}",
+            ).status_code == 409
+            assert client.post(
+                f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+            ).status_code == 409
+        path.unlink()
+        path.mkdir()
+        assert client.get(f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}").status_code == 409
+        path.rmdir()
+        path.write_bytes(payload)
+
+    # Symlink/junction file links are rejected when the host permits creating them.
+    outside_file = tmp_path / "outside-manifest.json"
+    outside_file.write_bytes(originals["manifest.json"])
+    manifest_path = run_dir / "manifest.json"
+    link_created = False
+    try:
+        manifest_path.unlink()
+        try:
+            os.symlink(outside_file, manifest_path)
+            link_created = True
+        except (OSError, NotImplementedError):
+            outside_dir = tmp_path / "outside-link-target"
+            outside_dir.mkdir(exist_ok=True)
+            (outside_dir / "manifest.json").write_bytes(originals["manifest.json"])
+            result = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(manifest_path), str(outside_dir)],
+                capture_output=True, text=True, check=False,
+            )
+            link_created = result.returncode == 0 and manifest_path.exists()
+        if link_created:
+            assert client.get(
+                f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}",
+            ).status_code == 409
+            assert client.post(
+                f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+            ).status_code == 409
+    finally:
+        if manifest_path.is_symlink() or (
+            hasattr(manifest_path, "is_junction") and manifest_path.is_junction()
+        ):
+            manifest_path.rmdir() if manifest_path.is_dir() else manifest_path.unlink()
+        elif manifest_path.exists():
+            if manifest_path.is_dir():
+                manifest_path.rmdir()
+            else:
+                manifest_path.unlink()
+        manifest_path.write_bytes(originals["manifest.json"])
+
+    # list_runs skips corrupt/non-object manifests instead of crashing.
+    (run_dir / "manifest.json").write_bytes(b"[]")
+    listed = client.get("/api/scene-lab/virtual/coupled-cr/runs")
+    assert listed.status_code == 200
+    assert listed.json()["runs"] == []
+    (run_dir / "manifest.json").write_bytes(originals["manifest.json"])
+    restored = client.get("/api/scene-lab/virtual/coupled-cr/runs")
+    assert any(item["run_id"] == run_id for item in restored.json()["runs"])

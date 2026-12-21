@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.13-R0 质量验收整改
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。R01：严格 JSON 测试不依赖 Linux/Windows 反演接受状态差异，稳定注入 NaN/Infinity/-Infinity 并断言篡改载荷写入；R02：工作台归档逐文件边界/符号链接/普通文件检查，补缺失文件、非法/非对象 JSON、非普通文件、链接与 list_runs 防护测试；R03：研究准备清单/光谱分别保存观测、相对响应、ILSF 波长网格与介质、扩展物理单位、不确定度与适用范围，标定覆盖不足阻塞、禁止隐式介质转换/外推；R04：ValidationEvidence dataclass 约束证据等级；更新 V013A/V013B 文档。
+2. **能力**。修复 PR #45 CI 唯一失败用例；归档路径/JSON/链接隔离与实验标定契约可核查性增强，不弱化测试断言与科学阈值。
+3. **命令与结果**。`pytest tests/test_v012b_scientific_contract.py tests/test_v012d_validation_performance.py tests/test_v013a_coupled_cr_workbench.py tests/test_v013b_research_preparation.py -q` → 19 passed；Ruff 全仓通过；mypy 501 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob 不变；待推送复跑 GitHub 3.12/3.13 CI、Windows 回归及 full CI。
+4. **科学影响**。无物理公式/数值算法/容差/门禁变更；标定网格/介质/适用范围显式保留，禁止隐式补全；全部合成 E2/E3，层 D/`m2_eedf`/EXP-AR 状态不变。
+5. **已知问题与未运行项**。Linux/Windows 接受状态差异源于无噪极小残差符号诊断的平台微差，不在测试中固定接受状态；R1/R2/V14-A/B 未开始；full CI 需触发。
+6. **接续计划**。提交并推送 R0 修复，观察 PR #45 3.12/3.13 CI；随后推进 R1 架构统一。接手建议：起点本分支 R0 提交；平台/模型实际可用性由接手者核实。
+
 ## 2026-12-21 V0.12-B/C/D + V0.13-A/B 最终验收与复审闭环（固定提交 `de71d63`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。两轮独立只读复审 Required 闭环：`6019abc` 修复观测绑定动力学/速率表/准入/光学厚度 provenance、扫描归档基于归一化耗时摘要重放、稳态后端拒绝瞬态字段、前端 pending 编辑失效竞态与重放 abort/序列守卫；`de71d63` 兼容旧扫描归档摘要并修复前端瞬态切稳态隐藏字段回归、`list_runs` 清单路径约束与重放失败残留徽标。新增对应后端/E2E 回归。

@@ -82,6 +82,20 @@ class ValidationEvidence:
     experimental_validation: Literal["not_run_blocked"] = "not_run_blocked"
     note: str = ""
 
+    def __post_init__(self) -> None:
+        basis = ValidationBasis(self.basis)
+        if basis is ValidationBasis.EXPERIMENTAL:
+            raise ValueError("experimental validation evidence cannot be constructed as validated")
+        expected = "E2" if basis is ValidationBasis.INDEPENDENT_REFERENCE else "E3"
+        if self.evidence_level != expected:
+            raise ValueError(
+                f"validation basis {basis.value!r} supports only {expected}; "
+                f"cannot claim {self.evidence_level}"
+            )
+        if self.synthetic_only is not True:
+            raise ValueError("synthetic/reference validation evidence must remain synthetic_only")
+        object.__setattr__(self, "basis", basis)
+
 
 @dataclass(frozen=True)
 class ValidationBenchmarkItem:

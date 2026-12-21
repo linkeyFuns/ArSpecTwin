@@ -464,10 +464,24 @@ def test_inversion_archive_schema_compat_strict_json_and_admitted_boundary(
     written.manifest_path.write_text(json.dumps(legacy), encoding="utf-8", newline="\n")
     validate_coupled_cr_inversion_artifact(tmp_path / "archive")
     strict = dict(manifest)
-    raw = json.dumps(strict).replace('"accepted": true', '"accepted": true, "bad": NaN', 1)
-    written.manifest_path.write_text(raw, encoding="utf-8", newline="\n")
-    with pytest.raises(ValueError, match="non-standard JSON"):
-        validate_coupled_cr_inversion_artifact(tmp_path / "archive")
+    for token in ("NaN", "Infinity", "-Infinity"):
+        raw = written.manifest_path.read_text(encoding="utf-8")
+        raw = json.dumps(strict, ensure_ascii=False, indent=2)
+        needle = '  "accepted":'
+        assert needle in raw
+        tampered = raw.replace(
+            needle, f'  "bad_{token}": {token},\n' + needle, 1,
+        )
+        assert f'"bad_{token}": {token}' in tampered
+        assert token in tampered
+        written.manifest_path.write_text(tampered, encoding="utf-8", newline="\n")
+        with pytest.raises(ValueError, match="non-standard JSON"):
+            validate_coupled_cr_inversion_artifact(tmp_path / "archive")
+    written.manifest_path.write_text(
+        json.dumps(strict, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8", newline="\n",
+    )
+    validate_coupled_cr_inversion_artifact(tmp_path / "archive")
 
     external_raw = _dataset().model_copy(update={"origin": "external"})
     external_spec = _steady_spec(dataset=external_raw)

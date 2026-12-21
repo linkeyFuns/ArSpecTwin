@@ -38,7 +38,12 @@ _REQUIRED_UNITS = {
     "pixel_index": "dimensionless",
     "raw_counts": "count",
     "wavelength_m": "m",
+    "wavelength_standard_uncertainty_m": "m",
     "relative_response": "dimensionless",
+    "relative_response_standard_uncertainty": "dimensionless",
+    "ilsf_fwhm_m": "m",
+    "ilsf_lorentz_fraction": "dimensionless",
+    "exposure_s": "s",
     "time_s": "s",
 }
 
@@ -75,8 +80,11 @@ class ResearchPreparationManifest(StrictModel):
     approval_record_id: str | None = None
     raw_spectrum: PreparationFileRef
     wavelength_calibration: PreparationFileRef | None = None
+    wavelength_calibration_wavelength_medium: WavelengthMedium
     relative_response: PreparationFileRef | None = None
+    relative_response_wavelength_medium: WavelengthMedium
     ilsf_calibration: PreparationFileRef | None = None
+    ilsf_wavelength_medium: WavelengthMedium | None = None
     exposure_s: float = Field(gt=0.0, allow_inf_nan=False)
     integration_window_s: tuple[float, float]
     time_bin_edges_s: tuple[float, ...] | None = None
@@ -113,6 +121,25 @@ class ResearchPreparationManifest(StrictModel):
             raise ValueError(
                 f"units must declare canonical research-preparation units: {_REQUIRED_UNITS}"
             )
+        if (
+            self.wavelength_calibration_wavelength_medium is not self.wavelength_medium
+            or self.relative_response_wavelength_medium is not self.wavelength_medium
+        ):
+            raise ValueError(
+                "calibration wavelength media must match the observation wavelength medium; "
+                "implicit medium conversion is not performed"
+            )
+        if self.ilsf_calibration is not None and self.ilsf_wavelength_medium is None:
+            raise ValueError("ILSF calibration requires an explicit ilsf_wavelength_medium")
+        if self.ilsf_calibration is None and self.ilsf_wavelength_medium is not None:
+            raise ValueError("ilsf_wavelength_medium requires an ILSF calibration file")
+        if (
+            self.ilsf_wavelength_medium is not None
+            and self.ilsf_wavelength_medium is not self.wavelength_medium
+        ):
+            raise ValueError(
+                "ILSF calibration wavelength medium must match the observation wavelength medium"
+            )
         return self
 
 
@@ -130,13 +157,22 @@ class PreparedResearchSpectrum(StrictModel):
     approval_record_id: str | None
     synthetic_test_only: bool
     wavelength_medium: WavelengthMedium
+    observation_wavelength_range_m: tuple[float, float]
+    wavelength_calibration_wavelength_medium: WavelengthMedium
+    wavelength_calibration_pixel_range: tuple[int, int]
     pixel_index: tuple[int, ...]
     raw_counts: tuple[float, ...]
     corrected_counts: tuple[float, ...]
     wavelength_m: tuple[float, ...]
     wavelength_standard_uncertainty_m: tuple[float, ...] | None
+    relative_response_wavelength_m: tuple[float, ...]
+    relative_response_wavelength_medium: WavelengthMedium
+    relative_response_applicability_m: tuple[float, float]
     relative_response: tuple[float, ...]
     relative_standard_uncertainty: tuple[float, ...]
+    ilsf_wavelength_m: tuple[float, ...] | None
+    ilsf_wavelength_medium: WavelengthMedium | None
+    ilsf_applicability_m: tuple[float, float] | None
     ilsf_fwhm_m: tuple[float, ...] | None
     ilsf_lorentz_fraction: tuple[float, ...] | None
     exposure_s: float
@@ -268,6 +304,41 @@ def _read_wavelength_calibration(
     return calibration, digest
 
 
+def _preparation_report(
+    manifest: ResearchPreparationManifest,
+    manifest_sha: str,
+    source_hashes: dict[str, str],
+    *,
+    status: Literal[
+        "ready_synthetic_interface_only",
+        "ready_experimental_interface_only",
+        "blocked_missing_calibration",
+        "blocked_missing_authorization",
+    ],
+    missing: list[str] | None = None,
+    warnings: list[str] | None = None,
+) -> ResearchPreparationReport:
+    synthetic = manifest.basis is PreparationBasis.SYNTHETIC_INTERFACE_FIXTURE
+    return ResearchPreparationReport(
+        preparation_id=manifest.preparation_id,
+        basis=manifest.basis,
+        manifest_sha256=manifest_sha,
+        status=status,
+        evidence_level="E3" if synthetic else "E0",
+        synthetic_test_only=synthetic,
+        missing_reasons=tuple(missing or ()),
+        warnings=tuple(warnings or ()),
+        source_name=manifest.source_name,
+        source_version=manifest.source_version,
+        access_date=manifest.access_date,
+        license_status=manifest.license_status,
+        approval_record_id=manifest.approval_record_id,
+        source_file_sha256=source_hashes,
+        integration_window_s=manifest.integration_window_s,
+        time_bin_edges_s=manifest.time_bin_edges_s,
+    )
+
+
 def load_research_preparation_package(
     manifest_path: str | Path,
     *,
@@ -319,30 +390,17 @@ def load_research_preparation_package(
     ):
         missing.append("experimental_approval_record_missing")
     if missing:
-        report = ResearchPreparationReport(
-            preparation_id=manifest.preparation_id,
-            basis=manifest.basis,
-            manifest_sha256=manifest_sha,
+        report = _preparation_report(
+            manifest,
+            manifest_sha,
+            source_hashes,
             status=(
                 "blocked_missing_authorization"
                 if "experimental_approval_record_missing" in missing
                 else "blocked_missing_calibration"
             ),
-            evidence_level=(
-                "E3" if manifest.basis is PreparationBasis.SYNTHETIC_INTERFACE_FIXTURE else "E0"
-            ),
-            synthetic_test_only=(
-                manifest.basis is PreparationBasis.SYNTHETIC_INTERFACE_FIXTURE
-            ),
-            missing_reasons=tuple(missing),
-            source_name=manifest.source_name,
-            source_version=manifest.source_version,
-            access_date=manifest.access_date,
-            license_status=manifest.license_status,
-            approval_record_id=manifest.approval_record_id,
-            source_file_sha256=source_hashes,
-            integration_window_s=manifest.integration_window_s,
-            time_bin_edges_s=manifest.time_bin_edges_s,
+            missing=missing,
+            warnings=warnings,
         )
         return ResearchPreparationResult(report=report, spectrum=None)
 
@@ -383,8 +441,19 @@ def load_research_preparation_package(
         or np.any(response_std < 0.0)
     ):
         raise ValueError("relative response calibration values are invalid")
+    if wavelength[0] < response_wavelength[0] or wavelength[-1] > response_wavelength[-1]:
+        report = _preparation_report(
+            manifest,
+            manifest_sha,
+            source_hashes,
+            status="blocked_missing_calibration",
+            missing=["relative_response_wavelength_coverage_insufficient"],
+            warnings=warnings,
+        )
+        return ResearchPreparationResult(report=report, spectrum=None)
     corrected = apply_response(wavelength, raw_counts, response_wavelength, response)
 
+    ilsf_wavelength: FloatArray | None = None
     ilsf_fwhm: FloatArray | None = None
     ilsf_fraction: FloatArray | None = None
     if manifest.ilsf_calibration is not None:
@@ -399,12 +468,23 @@ def load_research_preparation_package(
         if (
             ilsf_wavelength.size < 2
             or not np.all(np.isfinite(ilsf_wavelength))
+            or np.any(ilsf_wavelength <= 0.0)
             or np.any(np.diff(ilsf_wavelength) <= 0.0)
             or not np.all(np.isfinite(ilsf_fwhm)) or np.any(ilsf_fwhm <= 0.0)
             or not np.all(np.isfinite(ilsf_fraction))
             or np.any((ilsf_fraction < 0.0) | (ilsf_fraction > 1.0))
         ):
             raise ValueError("ILSF calibration values are invalid")
+        if wavelength[0] < ilsf_wavelength[0] or wavelength[-1] > ilsf_wavelength[-1]:
+            report = _preparation_report(
+                manifest,
+                manifest_sha,
+                source_hashes,
+                status="blocked_missing_calibration",
+                missing=["ilsf_wavelength_coverage_insufficient"],
+                warnings=warnings,
+            )
+            return ResearchPreparationResult(report=report, spectrum=None)
     else:
         warnings.append("ilsf_calibration_missing")
 
@@ -418,12 +498,23 @@ def load_research_preparation_package(
         {
             "step": "map_pixel_to_wavelength_polynomial",
             "calibration_sha256": calibration_sha,
+            "calibration_wavelength_medium": (
+                manifest.wavelength_calibration_wavelength_medium.value
+            ),
             "pixel_origin": calibration.pixel_origin,
             "coefficient_order": int(calibration.coefficients_m.size - 1),
+            "pixel_range": [int(pixel_index[0]), int(pixel_index[-1])],
+            "observation_wavelength_range_m": [
+                float(wavelength[0]), float(wavelength[-1]),
+            ],
         },
         {
             "step": "apply_relative_response_no_extrapolation",
             "response_sha256": response_sha,
+            "response_wavelength_medium": manifest.relative_response_wavelength_medium.value,
+            "response_wavelength_range_m": [
+                float(response_wavelength[0]), float(response_wavelength[-1]),
+            ],
             "interpolation": "linear_inside_declared_curve_only",
         },
     )
@@ -439,6 +530,13 @@ def load_research_preparation_package(
         approval_record_id=manifest.approval_record_id,
         synthetic_test_only=synthetic,
         wavelength_medium=manifest.wavelength_medium,
+        observation_wavelength_range_m=(float(wavelength[0]), float(wavelength[-1])),
+        wavelength_calibration_wavelength_medium=(
+            manifest.wavelength_calibration_wavelength_medium
+        ),
+        wavelength_calibration_pixel_range=(
+            int(pixel_index[0]), int(pixel_index[-1]),
+        ),
         pixel_index=tuple(int(item) for item in pixel_index),
         raw_counts=tuple(float(item) for item in raw_counts),
         corrected_counts=tuple(float(item) for item in corrected),
@@ -447,8 +545,26 @@ def load_research_preparation_package(
             None if wavelength_std is None
             else tuple(float(item) for item in wavelength_std)
         ),
+        relative_response_wavelength_m=tuple(
+            float(item) for item in response_wavelength
+        ),
+        relative_response_wavelength_medium=(
+            manifest.relative_response_wavelength_medium
+        ),
+        relative_response_applicability_m=(
+            float(response_wavelength[0]), float(response_wavelength[-1]),
+        ),
         relative_response=tuple(float(item) for item in response),
         relative_standard_uncertainty=tuple(float(item) for item in response_std),
+        ilsf_wavelength_m=(
+            None if ilsf_wavelength is None
+            else tuple(float(item) for item in ilsf_wavelength)
+        ),
+        ilsf_wavelength_medium=manifest.ilsf_wavelength_medium,
+        ilsf_applicability_m=(
+            None if ilsf_wavelength is None
+            else (float(ilsf_wavelength[0]), float(ilsf_wavelength[-1]))
+        ),
         ilsf_fwhm_m=None if ilsf_fwhm is None else tuple(float(item) for item in ilsf_fwhm),
         ilsf_lorentz_fraction=(
             None if ilsf_fraction is None else tuple(float(item) for item in ilsf_fraction)
@@ -460,25 +576,15 @@ def load_research_preparation_package(
         source_file_sha256=source_hashes,
         processing_history=processing_history,
     )
-    report = ResearchPreparationReport(
-        preparation_id=manifest.preparation_id,
-        basis=manifest.basis,
-        manifest_sha256=manifest_sha,
+    report = _preparation_report(
+        manifest,
+        manifest_sha,
+        source_hashes,
         status=(
             "ready_synthetic_interface_only" if synthetic
             else "ready_experimental_interface_only"
         ),
-        evidence_level="E3" if synthetic else "E0",
-        synthetic_test_only=synthetic,
-        warnings=tuple(warnings),
-        source_name=manifest.source_name,
-        source_version=manifest.source_version,
-        access_date=manifest.access_date,
-        license_status=manifest.license_status,
-        approval_record_id=manifest.approval_record_id,
-        source_file_sha256=source_hashes,
-        integration_window_s=manifest.integration_window_s,
-        time_bin_edges_s=manifest.time_bin_edges_s,
+        warnings=warnings,
     )
     return ResearchPreparationResult(report=report, spectrum=spectrum)
 

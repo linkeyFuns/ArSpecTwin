@@ -1036,7 +1036,11 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
 
 
-## 五里程碑最终验收（2026-12-21，固定提交 `de71d63`）
+## V0.13-R0 质量验收整改（2026-12-21）
+
+R01 稳定严格 JSON 篡改测试（NaN/Infinity/-Infinity 确实写入并拒绝，不依赖跨平台 accepted 状态）；R02 工作台归档 manifest/request/result 逐文件安全路径/链接/普通文件校验与完整负例；R03 研究准备分别保留观测/相对响应/ILSF 网格、介质、扩展单位、不确定度与适用范围，标定覆盖不足阻塞、禁止隐式介质转换/外推；R04 证据 dataclass 约束与文档同步。定向 19 passed；Ruff、mypy 501、19 项守卫、教材通过；`contract_v2.py` blob 不变。待推送复跑 3.12/3.13 CI、Windows 回归与 full CI。下一阶段 V0.13-R1 架构统一与收敛。
+
+## 最终验收记录（2026-12-21，固定提交 `de71d63`）
 
 分支 `codex/v012bcd-v013ab-cr-platform`，基线 `main @ dd68c31`，最终 HEAD `de71d63`，工作树干净，未推送/未合并/未发布。独立复审两轮 Required 已修复闭环，最终复核 Critical 0 / Required 0。新增测试 20 项；耦合 CR 回归 42 passed；V0.13-A 后端/治理 27 passed；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、OpenAPI 类型一致、教材检查通过；前端 lint/23 unit/build/8 E2E 通过；全量适用本地回归（Windows Python 3.13.17）3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）；`contract_v2.py` blob 不变；层 D/`m2_eedf`/`EXP-AR-v1.0.0` 门禁与全部 synthetic E2/E3 边界保持。Python 3.12 本地不可用，GitHub CI 未运行（未授权远端写入）。非阻塞建议记录在 TASKS.md，等待负责人决定推送/PR/CI 与合并。
 

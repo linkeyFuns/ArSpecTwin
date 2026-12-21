@@ -361,6 +361,24 @@ def _inside_runs_root(path: Path, root: Path) -> Path:
         raise SimulatorInvalidRequestError("coupled-CR run path is invalid") from error
 
 
+def _archive_file(directory: Path, root: Path, name: str) -> Path:
+    if name not in {"manifest.json", "request.json", "result.json"}:
+        raise ValueError("unsupported coupled-CR archive file")
+    candidate = directory / name
+    try:
+        reject_linked_path(candidate)
+        resolved = candidate.resolve()
+        if not resolved.is_relative_to(root.resolve()):
+            raise ValueError("archive file escapes runs root")
+        if candidate.is_symlink() or candidate.is_junction() or not resolved.is_file():
+            raise ValueError("archive file is missing or not a regular file")
+        return resolved
+    except (OSError, ValueError) as error:
+        raise SimulatorUnavailableError(
+            f"coupled-CR archive file is unavailable: {name}"
+        ) from error
+
+
 def _parameter_bounds_specs(
     temperature: float, density: float,
 ) -> tuple[ParameterSpec, ParameterSpec]:
@@ -804,10 +822,14 @@ class CoupledCRWorkbenchService:
         self, run_id: str,
     ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         directory = self._run_dir(run_id)
+        files = {
+            name: _archive_file(directory, self.runs_root, name)
+            for name in ("manifest.json", "request.json", "result.json")
+        }
         try:
-            manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-            request = json.loads((directory / "request.json").read_text(encoding="utf-8"))
-            result = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+            manifest = json.loads(files["manifest.json"].read_text(encoding="utf-8"))
+            request = json.loads(files["request.json"].read_text(encoding="utf-8"))
+            result = json.loads(files["result.json"].read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
             raise SimulatorUnavailableError("coupled-CR archive is incomplete") from error
         if not isinstance(manifest, dict) or not isinstance(request, dict) or not isinstance(
@@ -843,10 +865,12 @@ class CoupledCRWorkbenchService:
                     continue
                 try:
                     safe_directory = _inside_runs_root(directory, self.runs_root)
-                    manifest_path = _inside_runs_root(
-                        safe_directory / "manifest.json", self.runs_root,
+                    manifest_path = _archive_file(
+                        safe_directory, self.runs_root, "manifest.json",
                     )
                     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    if not isinstance(manifest, dict):
+                        continue
                     if manifest.get("status") != "synthetic_workbench_only":
                         continue
                     runs.append(CoupledCRRunSummary(
@@ -856,7 +880,10 @@ class CoupledCRWorkbenchService:
                         request_sha256=str(manifest["request_sha256"]),
                         result_sha256=str(manifest["result_sha256"]),
                     ))
-                except (OSError, json.JSONDecodeError, KeyError, ValueError):
+                except (
+                    OSError, json.JSONDecodeError, KeyError, ValueError,
+                    SimulatorInvalidRequestError, SimulatorUnavailableError,
+                ):
                     continue
         runs.sort(key=lambda item: item.archived_at, reverse=True)
         try:

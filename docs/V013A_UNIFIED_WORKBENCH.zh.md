@@ -10,7 +10,7 @@
   - 温度/密度/脉冲参数扫描（失败工况保留）；
   - 灵敏度/可辨识性/参数相关性/谱线覆盖/六类不确定度来源与未知项；
   - 多窗口/多波段联合诊断与单窗口对照、拒诊原因；
-  - 归档查询（12 位十六进制运行 ID、路径约束、请求/结果摘要）与确定性重放；版本化 `synthetic_workbench_only`/E3 清单。
+  - 归档查询（12 位十六进制运行 ID、路径/符号链接/文件类型逐文件校验、请求/结果摘要）与确定性重放；版本化 `synthetic_workbench_only`/E3 清单；扫描归档摘要归一化排除运行耗时 `elapsed_s`，同时只读兼容旧版含耗时摘要的扫描归档。
 - `backend/routers/scene_lab.py` + `backend/workbench_operations.py` + `backend/workbench_cli.py` + `src/arspectwin/simulate/task_registry.py`：新增任务 `coupled_cr_synthetic_workbench`，同一用例绑定 REST（`/api/scene-lab/virtual/coupled-cr/{status,simulate,scan,sensitivity,joint,runs,runs/{id},runs/{id}/replay}`）与 CLI（`coupled-cr-simulate/scan/sensitivity/joint/replay`）；OpenAPI 类型同步生成。
 - 前端：`frontend/src/api/services/coupledCr.ts` 与 `CoupledCRWorkbench.tsx` 作为「虚拟实验」工作区内新子页「合成耦合 CR」，仅展示后端返回结果，不重算科学量；支持请求取消、过期结果、错误提示、归档刷新与重放校验。
 - 测试：`tests/test_v013a_coupled_cr_workbench.py` 3 项（状态/稳态与瞬态模拟/校验；扫描/灵敏度/联合；归档查询/重放/CLI/篡改拒绝）；`frontend/e2e/workbench.spec.ts` 新增浏览器 E2E 覆盖取消、过期、失败与归档重放。

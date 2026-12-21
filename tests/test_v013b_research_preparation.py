@@ -35,6 +35,8 @@ def _package(
     include_response: bool = True,
     include_ilsf: bool = True,
     approval_record_id: str | None = None,
+    response_rows: list[tuple[float, float, float]] | None = None,
+    ilsf_rows: list[tuple[float, float, float]] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     raw_path = root / "raw" / "spectrum.csv"
     _write_csv(
@@ -56,13 +58,13 @@ def _package(
     _write_csv(
         response_path,
         ("wavelength_m", "relative_response", "relative_standard_uncertainty"),
-        [(499.0e-9, 1.0, 0.01), (506.0e-9, 2.0, 0.02)],
+        response_rows or [(499.0e-9, 1.0, 0.01), (506.0e-9, 2.0, 0.02)],
     )
     ilsf_path = root / "calibration" / "ilsf.csv"
     _write_csv(
         ilsf_path,
         ("wavelength_m", "ilsf_fwhm_m", "ilsf_lorentz_fraction"),
-        [(499.0e-9, 0.1e-9, 0.0), (506.0e-9, 0.1e-9, 0.0)],
+        ilsf_rows or [(499.0e-9, 0.1e-9, 0.0), (506.0e-9, 0.1e-9, 0.0)],
     )
     manifest: dict[str, Any] = {
         "schema_version": "arspectwin-research-preparation/1",
@@ -85,6 +87,7 @@ def _package(
             }
             if include_wavelength else None
         ),
+        "wavelength_calibration_wavelength_medium": "vacuum",
         "relative_response": (
             {
                 "relative_path": "calibration/response.csv",
@@ -92,6 +95,7 @@ def _package(
             }
             if include_response else None
         ),
+        "relative_response_wavelength_medium": "vacuum",
         "ilsf_calibration": (
             {
                 "relative_path": "calibration/ilsf.csv",
@@ -99,6 +103,7 @@ def _package(
             }
             if include_ilsf else None
         ),
+        "ilsf_wavelength_medium": "vacuum" if include_ilsf else None,
         "exposure_s": 1.0,
         "integration_window_s": [0.0, 1.0],
         "time_bin_edges_s": [0.0, 0.1, 0.2],
@@ -107,7 +112,12 @@ def _package(
             "pixel_index": "dimensionless",
             "raw_counts": "count",
             "wavelength_m": "m",
+            "wavelength_standard_uncertainty_m": "m",
             "relative_response": "dimensionless",
+            "relative_response_standard_uncertainty": "dimensionless",
+            "ilsf_fwhm_m": "m",
+            "ilsf_lorentz_fraction": "dimensionless",
+            "exposure_s": "s",
             "time_s": "s",
         },
     }
@@ -150,9 +160,35 @@ def test_ready_synthetic_preparation_preserves_raw_and_units(tmp_path: Path) -> 
     )
     assert spectrum.wavelength_standard_uncertainty_m is not None
     assert all(value > 0.0 for value in spectrum.wavelength_standard_uncertainty_m)
+    assert spectrum.observation_wavelength_range_m == (
+        pytest.approx(500.0e-9), pytest.approx(504.0e-9),
+    )
+    assert spectrum.wavelength_calibration_wavelength_medium is WavelengthMedium.VACUUM
+    assert spectrum.wavelength_calibration_pixel_range == (0, 4)
+    np.testing.assert_allclose(
+        spectrum.relative_response_wavelength_m,
+        (499.0e-9, 506.0e-9),
+        rtol=0.0, atol=1e-18,
+    )
+    assert spectrum.relative_response_wavelength_medium is WavelengthMedium.VACUUM
+    assert spectrum.relative_response_applicability_m == (
+        pytest.approx(499.0e-9), pytest.approx(506.0e-9),
+    )
+    np.testing.assert_allclose(
+        spectrum.ilsf_wavelength_m,
+        (499.0e-9, 506.0e-9),
+        rtol=0.0, atol=1e-18,
+    )
+    assert spectrum.ilsf_wavelength_medium is WavelengthMedium.VACUUM
+    assert spectrum.ilsf_applicability_m == (
+        pytest.approx(499.0e-9), pytest.approx(506.0e-9),
+    )
     assert spectrum.ilsf_fwhm_m == (0.1e-9, 0.1e-9)
     assert spectrum.units["raw_counts"] == "count"
     assert spectrum.units["time_s"] == "s"
+    assert spectrum.units["wavelength_standard_uncertainty_m"] == "m"
+    assert spectrum.units["relative_response_standard_uncertainty"] == "dimensionless"
+    assert spectrum.units["ilsf_fwhm_m"] == "m"
     assert [step["step"] for step in spectrum.processing_history] == [
         "verify_manifest_and_hash_bound_sources",
         "map_pixel_to_wavelength_polynomial",
@@ -211,6 +247,42 @@ def test_missing_calibration_or_authorization_is_blocked_without_fabrication(
     assert result.report.experimental_validation is False
     assert result.report.scientific_validation == "not_validated"
     assert result.spectrum is not None
+
+
+def test_calibration_grids_media_coverage_and_applicability_no_extrapolation(
+    tmp_path: Path,
+) -> None:
+    short_response, _ = _package(
+        tmp_path / "short-response",
+        response_rows=[(501.0e-9, 1.0, 0.01), (506.0e-9, 2.0, 0.02)],
+    )
+    result = load_research_preparation_package(
+        short_response, data_root=tmp_path / "short-response",
+    )
+    assert result.report.status == "blocked_missing_calibration"
+    assert "relative_response_wavelength_coverage_insufficient" in (
+        result.report.missing_reasons
+    )
+    assert result.spectrum is None
+
+    short_ilsf, _ = _package(
+        tmp_path / "short-ilsf",
+        ilsf_rows=[(501.0e-9, 0.1e-9, 0.0), (506.0e-9, 0.1e-9, 0.0)],
+    )
+    result = load_research_preparation_package(
+        short_ilsf, data_root=tmp_path / "short-ilsf",
+    )
+    assert result.report.status == "blocked_missing_calibration"
+    assert "ilsf_wavelength_coverage_insufficient" in result.report.missing_reasons
+    assert result.spectrum is None
+
+    media_path, manifest = _package(tmp_path / "medium-mismatch")
+    manifest["relative_response_wavelength_medium"] = "air"
+    media_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="implicit medium conversion"):
+        load_research_preparation_package(
+            media_path, data_root=tmp_path / "medium-mismatch",
+        )
 
 
 def test_theory_alignment_residuals_and_grid_or_hash_failures(tmp_path: Path) -> None:
