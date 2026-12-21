@@ -41,6 +41,8 @@
 - 冻结/阻塞状态不变：层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；`contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
 - 独立只读审查：首轮（`08d646d`）Critical 0 / Required 4，已整改；次轮（`25feb12`）确认工作台严格 JSON/409 关闭并指出联合归档单向校验、阻塞归档回归与测试缺口，已在 `e2ddf39`/`3eaef64` 整改；终轮（`e2ddf39`）Critical 0 / Required 1（工作流归档 completed/blocked 与阶段反向一致性），已在 `3eaef64` 修复并追加反例测试；固定提交 `3eaef64` 最终只读复核 **Critical 0 / Required 0 / Suggestion 5**（通过）。未闭环重大审查问题为 0；未经负责人批准不合并、不正式发布。
 
+- **合并状态**：经负责人授权，PR #45 已合入 `main`（merge commit `6957e89`）；合并后按非阻塞建议在 `codex/v014b-postmerge-hardening` 继续原子写入、归档校验收紧与测试补强。仍未创建正式版本标签或发布。
+
 ## 4. 已知未运行/限制
 
 - 真实实验 E4–E6 未执行；受限数据未下载/导入。

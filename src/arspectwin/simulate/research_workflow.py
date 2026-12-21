@@ -15,10 +15,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+from uuid import uuid4
 
 import numpy as np
 from numpy.typing import NDArray
 
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.research_preparation import (
     PreparedResearchSpectrum,
@@ -354,7 +356,15 @@ def write_research_workflow_archive(
     raw = (
         json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
     ).encode("utf-8")
-    manifest_path.write_bytes(raw)
+    temporary = manifest_path.with_name(
+        manifest_path.name + "." + uuid4().hex + ".tmp"
+    )
+    try:
+        temporary.write_bytes(raw)
+        replace_with_retry(temporary, manifest_path)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
     return WrittenWorkflowArchive(
         manifest_path=manifest_path,
         manifest_sha256=_sha256_bytes(raw),
@@ -464,6 +474,7 @@ def validate_research_workflow_archive(
         raise ValueError("workflow evidence_archive stage is invalid")
     diagnosis_stage = stage_by_name["parameter_diagnosis"]
     status = payload.get("status")
+    prepared_sha = payload.get("prepared_spectrum_sha256")
     if status == "completed":
         if len(stage_names) != 4 or any(
             stage["status"] != "completed" for stage in stages
@@ -471,24 +482,39 @@ def validate_research_workflow_archive(
             raise ValueError("completed workflow archive requires all stages completed")
         if diagnosis is None:
             raise ValueError("completed workflow archive requires diagnosis payload")
+        if not isinstance(prepared_sha, dict):
+            raise ValueError("completed workflow archive requires prepared spectrum hash")
     else:
         if all(stage["status"] == "completed" for stage in stages):
             raise ValueError("blocked workflow archive requires a non-completed stage")
         if diagnosis_stage["status"] == "completed":
             raise ValueError("blocked workflow archive cannot carry completed diagnosis")
         if len(stage_names) == 5:
-            if payload.get("prepared_spectrum_sha256") is not None:
+            if prepared_sha is not None:
                 raise ValueError(
                     "blocked workflow archive with evidence_archive requires no prepared "
                     "spectrum"
                 )
-            if blocked_reason != "blocked_missing_calibration" and blocked_reason != (
-                "blocked_missing_authorization"
+            if blocked_reason not in (
+                "blocked_missing_calibration", "blocked_missing_authorization",
             ):
                 raise ValueError(
                     "blocked workflow archive with evidence_archive requires prerequisite "
                     "blocked_reason"
                 )
+            if (
+                stage_by_name["raw_spectrum_read_and_metadata_validation"]["status"]
+                != "completed"
+                or stage_by_name["instrument_calibration_and_standardization"]["status"]
+                != "blocked"
+                or stage_by_name["theory_observation_comparison"]["status"] != "skipped"
+                or stage_by_name["parameter_diagnosis"]["status"] != "skipped"
+            ):
+                raise ValueError(
+                    "blocked workflow archive prerequisite stages are inconsistent"
+                )
+        elif not isinstance(prepared_sha, dict):
+            raise ValueError("blocked workflow archive requires prepared spectrum hash")
     if diagnosis is not None and diagnosis_stage["status"] != "completed":
         raise ValueError("diagnosis payload requires completed diagnosis stage")
     return payload

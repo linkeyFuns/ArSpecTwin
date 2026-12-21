@@ -17,10 +17,12 @@ from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
 from typing import Any, Literal
+from uuid import uuid4
 
 import numpy as np
 from numpy.typing import NDArray
 
+from arspectwin.atomic_io import replace_with_retry
 from arspectwin.identifiability.scene_identifiability import (
     LocalIdentifiabilityReport,
     analyze_local_identifiability,
@@ -928,8 +930,10 @@ def write_joint_diagnosis_archive(
             if result.whitened_residuals is not None else np.zeros(0, dtype=np.float64)
         ),
     }
+    tmp_arrays_path = directory / f".joint-diagnosis.{uuid4().hex}.tmp.npz"
+    tmp_manifest_path = directory / f".joint-diagnosis.{uuid4().hex}.tmp.json"
     try:
-        np.savez_compressed(arrays_path, **arrays)
+        np.savez_compressed(tmp_arrays_path, **arrays)
         array_hashes = {
             key: "sha256:" + hashlib.sha256(
                 np.ascontiguousarray(value).tobytes()
@@ -1036,14 +1040,17 @@ def write_joint_diagnosis_archive(
                     for member_id, report in comparison.single_reports.items()
                 },
             },
-            "arrays_file_sha256": file_sha256(arrays_path),
+            "arrays_file_sha256": file_sha256(tmp_arrays_path),
         }
-        manifest_path.write_text(
-            json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
-            encoding="utf-8", newline="\n",
+        replace_with_retry(tmp_arrays_path, arrays_path)
+        tmp_manifest_path.write_bytes(
+            (json.dumps(
+                payload, ensure_ascii=False, allow_nan=False, indent=2,
+            ) + "\n").encode("utf-8")
         )
+        replace_with_retry(tmp_manifest_path, manifest_path)
     except Exception:
-        for item in (arrays_path, manifest_path):
+        for item in (arrays_path, manifest_path, tmp_arrays_path, tmp_manifest_path):
             with contextlib.suppress(OSError):
                 item.unlink(missing_ok=True)
         with contextlib.suppress(OSError):
