@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.12-B 科学契约与工程可靠性（提交 `ecb0ce3`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。加固 `coupled_cr_experiment.py`：完整实验规范预检、`CoupledCRExperimentIdentity` 全量科学运行身份、观测/预测/仪器绑定校验、固定与自由仪器参数区分、瞬态有效仪器窗口哈希、参数单位/模式/消费校验、AdmittedKinetics 边界与合成观测拒绝外部数据；修复非零光学厚度 `transfer_mode` 标签；`coupled_cr_sensitivity.py` 波段外/覆盖不足谱线显式标记并移除最近像素回退；`coupled_cr_inversion.py` schema 1.1.0 + 旧版只读兼容、严格 JSON、0 维数组与非有限值处理、跨字段校验；平台 HTTP 增加有界非阻塞正文排空与共享文件读取重试/状态锁。新增 `tests/test_v012b_scientific_contract.py` 6 项与文档 `docs/V012B_SCIENTIFIC_CONTRACT.zh.md`。
+2. **能力**。观测与预测不再仅凭数组长度匹配；科学输入变化可追踪身份并进入问题/观测/血缘；错误要求自由仪器参数哈希一致的问题消除；参数不再静默忽略；波段外谱线可区分不可计算与覆盖不足；反演归档版本演进且拒诊/非有限值可读回；Windows HTTP 拒绝/并发偶发失败得到独立修复且未删改测试。
+3. **命令与结果**。`pytest tests/test_v012b_scientific_contract.py -q` → 6 passed；B/C/D/A 定向 26 passed（含新 6 项）；平台 HTTP/归档/恢复/配置集成 48 passed，关键拒绝与并发用例连续 5 轮通过；Ruff 全仓通过；mypy 496 文件通过；19 项架构守卫 failed: 0；导入边界 modules=496 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式、默认假设或权威求解器变化；仅加固数据/身份契约、参数消费语义与归档兼容；全部 synthetic E2/E3，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
+5. **已知问题与未运行项**。外部 AdmittedKinetics 的端到端实验观测路径未接入合成观测（按设计拒绝）；未运行完整全量回归与前端 E2E；未评估真实实验 E4–E6；远端未推送/合并。
+6. **接续计划**。推进 V0.12-C 多时域联合光谱诊断，复用新的观测绑定、身份与反演契约；继续按阶段提交与测试。接手建议：任务与起始提交｜V0.12-C 多窗口联合诊断实现与验收，起点 `ecb0ce3`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜多窗口/多波段联合契约需在已完成绑定基础上实现；交付与验收｜联合恢复/秩亏/失配/非独立声明测试与定向回归通过，门禁不变。
+
 ## 2026-12-21 V0.12-B/C/D 与 V0.13-A/B 里程碑启动
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。同步本地 `main` 到 `origin/main @ dd68c31`（PR #44 合并提交），新建任务分支 `codex/v012bcd-v013ab-cr-platform`；登记五个里程碑与验收范围，未修改科学代码。
