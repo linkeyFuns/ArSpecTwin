@@ -8,6 +8,7 @@ temperature.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import lru_cache
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -171,6 +172,19 @@ def boltzmann_population(
     return np.asarray(population / np.sum(population), dtype=np.float64)
 
 
+@lru_cache(maxsize=128)
+def _cached_voigt_profile(
+    wavelength_bytes: bytes,
+    center_m: float,
+    gaussian_sigma_m: float,
+    lorentz_hwhm_m: float,
+) -> FloatArray:
+    wavelength = np.frombuffer(wavelength_bytes, dtype=np.float64)
+    profile = voigt_profile(wavelength, center_m, gaussian_sigma_m, lorentz_hwhm_m)
+    profile.setflags(write=False)
+    return profile
+
+
 def intrinsic_spectrum(
     wavelength_m: ArrayLike,
     centers_m: ArrayLike,
@@ -193,9 +207,13 @@ def intrinsic_spectrum(
     if np.any(radiances < 0.0):
         raise ValueError("integrated radiances must be non-negative")
 
+    wavelength_bytes = np.ascontiguousarray(wavelength, dtype="<f8").tobytes()
     result = np.zeros_like(wavelength)
     for center, radiance, sigma, gamma in zip(
         centers, radiances, sigmas, gammas, strict=True
     ):
-        result += radiance * voigt_profile(wavelength, center, sigma, gamma)
+        profile = _cached_voigt_profile(
+            wavelength_bytes, float(center), float(sigma), float(gamma)
+        )
+        result += radiance * profile
     return result
