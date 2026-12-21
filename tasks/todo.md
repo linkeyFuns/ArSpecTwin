@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.13-B 实验数据与研究准备（提交 `9e463e0`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `simulate/research_preparation.py`（规范化只读研究准备清单/原始光谱/波长标定/相对响应/可选 ILSF、处理历史与对齐残差报告）与 `tests/test_v013b_research_preparation.py` 3 项；未改现有实验/标定接口或 EXP-AR-v1.0.0 冻结边界。
+2. **能力**。原始光谱文件哈希校验且只读（字节不变），复用既有波长多项式标定与相对响应原语；保留来源/许可/单位/时间箱/积分窗口；缺失标定/授权显式阻塞不伪造结果；理论-观测网格/介质严格匹配后报告残差，网格不一致不隐式重采样。
+3. **命令与结果**。`pytest tests/test_v013b_research_preparation.py -q` → 3 passed；实验接口/导入/观测/预处理回归 26 passed；Ruff 全仓通过；mypy 501 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；实验接口路径证据等级 E0 且 `experimental_validation=false`、`scientific_validation=not_validated`；合成夹具 E3；不宣称 E4–E6；层 D/EXP-AR 等门禁不变。
+5. **已知问题与未运行项**。未接入真实实验数据或真实标定文件；未提供新的后端/前端入口（按规范化文件接口复用即可）；未运行完整适用全量回归、Python 3.12 本地矩阵与 GitHub CI。
+6. **接续计划**。执行最终全量适用回归、前端复核与固定提交独立只读审查，Critical/Required 闭环后报告并等待负责人决定远端写入/PR/合并。接手建议：任务与起始提交｜最终固定提交独立审查与全量验收，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/验收、`high`；选择理由｜五里程碑需固定提交复核且涉及科学边界；交付与验收｜全量回归与静态检查结果明确、无未闭环 Critical/Required、冻结身份与门禁不变。
+
 ## 2026-12-21 V0.13-A 统一科研工作台整合（提交 `b25eb73`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增隔离合成夹具/能力元数据 `coupled_cr_synthetic.py`、`backend/coupled_cr_workbench.py`（模拟/扫描/灵敏度/联合/归档/重放服务）、任务注册 `coupled_cr_synthetic_workbench`、REST/CLI 统一绑定、OpenAPI 类型、前端 `CoupledCRWorkbench.tsx` 子页（虚拟实验工作区内）、后端测试与 Playwright E2E。

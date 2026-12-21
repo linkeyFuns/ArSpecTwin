@@ -1036,6 +1036,10 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
 
 
+## V0.13-B 实验数据与研究准备（2026-12-21，提交 `9e463e0`）
+
+新增 `simulate/research_preparation.py`：规范化只读文件接口、来源/许可/单位/时间箱/积分窗口、复用既有波长多项式标定与相对响应原语、处理历史与理论-观测对齐残差报告；缺失标定/授权显式阻塞；未改 EXP-AR 冻结边界。新增测试 3 项；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。五里程碑实现完成，进入全量验收与固定提交独立复审。
+
 ## V0.13-A 统一科研工作台整合（2026-12-21，提交 `b25eb73`）
 
 新增合成夹具/能力元数据、`backend/coupled_cr_workbench.py` 服务、任务注册与 REST/CLI/OpenAPI 绑定、前端虚拟实验工作区「合成耦合 CR」子页与归档/重放展示。后端/治理测试 27 passed；前端 lint/23 unit/build、Playwright 8 passed；Ruff、mypy 500、OpenAPI 一致、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。下一阶段 V0.13-B 实验数据准备适配。
