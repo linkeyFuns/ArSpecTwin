@@ -12,6 +12,7 @@ import yaml
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import canonical, merge_sources, pin
 from arspectwin.platform import m1_archive_assets as assets
+from arspectwin.platform.m1_http import discard_request_body
 from arspectwin.platform.m1_recovery_runtime import RecoveryPlatformRuntime
 from arspectwin.platform.m1_session_archive import (
     ArchiveBrowser,
@@ -119,6 +120,7 @@ class ArchivePlatformRuntime(RecoveryPlatformRuntime):
                     and self.headers.get("Sec-Fetch-Site", "none") in {"none", "same-origin"}
                 )
                 if not allowed:
+                    discard_request_body(self)
                     self.reply(
                         403,
                         canonical(dict(error="local archive origin required")),
@@ -198,6 +200,7 @@ class ArchivePlatformRuntime(RecoveryPlatformRuntime):
             def do_POST(self) -> None:
                 if urlsplit(self.path).path.startswith(("/archive/", "/api/archive/")):
                     if self.archive_allowed():
+                        discard_request_body(self)
                         self.reply(
                             405,
                             canonical(dict(error="archive is strictly read-only; no resume")),

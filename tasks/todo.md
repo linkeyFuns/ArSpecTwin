@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.12-B/C/D 与 V0.13-A/B 里程碑启动
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。同步本地 `main` 到 `origin/main @ dd68c31`（PR #44 合并提交），新建任务分支 `codex/v012bcd-v013ab-cr-platform`；登记五个里程碑与验收范围，未修改科学代码。
+2. **能力**。规划在既有耦合 CR 平台上连续交付：科学契约/运行身份与工程可靠性（V0.12-B）、多窗口/多波段联合诊断（V0.12-C）、解析/守恒/重复恢复/性能验证（V0.12-D）、统一科研工作台整合（V0.13-A）、实验数据研究准备适配（V0.13-B）。
+3. **命令与结果**。基线定向 `pytest` 41 passed；`git status` 干净；无未合并 PR。
+4. **科学影响**。本轮不新增物理公式、默认假设或权威求解器替换；ADR-0030 求解器扩展仍待审批；全部验证限定 synthetic E2/E3，真实实验 E4–E6 不宣称。
+5. **已知问题与未运行项**。五个里程碑尚未实现；真实数据授权与 EXP-AR 标定仍阻塞；未授权远端写入/合并/发布。
+6. **接续计划**。从 V0.12-B 契约加固开始，逐阶段提交与验收。接手建议：任务与起始提交｜五个连续里程碑实现与固定提交独立审查，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或模型 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜跨契约/诊断/性能/工作台/实验五层需分段验证；交付与验收｜每阶段定向测试/回归/静态检查/守卫/教材检查通过，Critical/Required 闭环，冻结身份与层 D 等门禁不变。
+
 ## 2026-12-21 PR #44 收尾修复：秩亏拒诊归档与瞬态曝光参数语义
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。在 PR #44 分支从 `2b05d7b` 修复：`coupled_cr_inversion.py` 将非有限浮点序列化为 JSON 字符串 `"inf"`/`"-inf"`/`"nan"`，清单新增 `condition_number_finite`，验证器回读并校验 `rejection_reasons`、`is_data_locally_full_rank`、`data_effective_rank`、条件数有限性，允许秩亏拒诊报告归档；`coupled_cr_experiment.py` 对瞬态模式传入 `instrument_exposure_s` 明确抛出 `ValueError`（曝光仍由 `CoupledCRExposureWindow` 定义）。新增两项测试覆盖秩亏拒诊归档往返与瞬态曝光拒绝/窗口计数响应；同步 V0.11-D/V0.12-A 文档。

@@ -96,14 +96,27 @@ def parse_yaml_mapping(content: bytes, label: str) -> dict[str, Any]:
 
 
 def file_sha256(path: str | Path) -> str:
-    """Return a stable SHA-256 digest for a file."""
+    """Return a stable SHA-256 digest, retrying transient Windows sharing locks."""
+
+    import time
 
     file_path = Path(path)
     digest = hashlib.sha256()
-    with file_path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return f"sha256:{digest.hexdigest()}"
+    last_error: PermissionError | None = None
+    for attempt in range(50):
+        try:
+            digest = hashlib.sha256()
+            with file_path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            return f"sha256:{digest.hexdigest()}"
+        except PermissionError as error:
+            last_error = error
+            if attempt == 49:
+                raise
+            time.sleep(0.02)
+    assert last_error is not None
+    raise last_error
 
 
 def load_atomic_snapshot(

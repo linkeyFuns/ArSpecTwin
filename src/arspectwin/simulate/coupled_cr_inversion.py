@@ -45,7 +45,8 @@ from arspectwin.simulate.coupled_cr_forward import _array_sha256
 
 FloatArray = NDArray[np.float64]
 
-_SCHEMA_VERSION = "1.0.0"
+_SCHEMA_VERSION = "1.1.0"
+_LEGACY_SCHEMAS = frozenset({"1.0.0"})
 _ARRAYS_NAME = "coupled-cr-inversion.npz"
 _MANIFEST_NAME = "coupled-cr-inversion.manifest.json"
 _VALIDATION_SCOPE = Literal["same_model_synthetic_cycle", "independent_condition_test"]
@@ -114,8 +115,18 @@ def _json_float(value: float) -> float | str:
     return "nan"
 
 
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"non-standard JSON constant is not allowed: {token}")
+
+
+def _strict_json_loads(text: str) -> Any:
+    return json.loads(text, parse_constant=_reject_json_constant)
+
+
 def _json_value(value: Any) -> Any:
     if isinstance(value, np.ndarray):
+        if value.ndim == 0:
+            return _json_value(value.item())
         return [_json_value(item) for item in value.tolist()]
     if isinstance(value, np.generic):
         return _json_value(value.item())
@@ -267,6 +278,9 @@ def write_coupled_cr_inversion_artifact(
             "inverse_crime_notice": report.inverse_crime_notice,
             "accepted": report.accepted,
             "problem": report.problem.model_dump(mode="json"),
+            "experiment_identity_sha256": report.problem.forward_model.source_hashes.get(
+                "experiment_identity"
+            ),
             "observation": {
                 "observation_id": obs.observation_id,
                 "observation_kind": obs.observation_kind,
@@ -341,10 +355,12 @@ def validate_coupled_cr_inversion_artifact(
     manifest_path = directory / _MANIFEST_NAME
     arrays_path = directory / _ARRAYS_NAME
     try:
-        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
+        payload = _strict_json_loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as error:
         raise ValueError(f"invalid inversion manifest: {error}") from error
-    if not isinstance(payload, dict) or payload.get("schema_version") != _SCHEMA_VERSION:
+    if not isinstance(payload, dict) or payload.get("schema_version") not in {
+        _SCHEMA_VERSION, *_LEGACY_SCHEMAS,
+    }:
         raise ValueError("unsupported inversion manifest schema")
     if payload.get("status") != "synthetic_recovery_only":
         raise ValueError("inversion artifact status must be synthetic_recovery_only")
@@ -379,6 +395,10 @@ def validate_coupled_cr_inversion_artifact(
         "problem_id"
     ):
         raise ValueError("inversion problem and result IDs differ")
+    if result.get("forward_model_id") != model.forward_model.model_id:
+        raise ValueError("inversion result forward model ID disagrees with problem")
+    if observation.get("observation_id") != result.get("observation_id"):
+        raise ValueError("inversion result observation ID disagrees with archive")
     if observation.get("data_origin") != "synthetic_simulation" or observation.get(
         "evidence_level"
     ) != "E3":
@@ -411,10 +431,19 @@ def validate_coupled_cr_inversion_artifact(
         or isinstance(effective_rank, bool)
         or not isinstance(effective_rank, int)
         or effective_rank < 0
-        or not isinstance(condition_finite, bool)
-        or full_rank != condition_finite
+        or (condition_finite is not None and not isinstance(condition_finite, bool))
     ):
         raise ValueError("inversion identifiability/rank evidence is missing or invalid")
+    if condition_finite is None:
+        if payload.get("schema_version") != "1.0.0":
+            raise ValueError("inversion identifiability finiteness evidence is missing")
+        if isinstance(condition_number, bool) or not isinstance(
+            condition_number, (int, float)
+        ):
+            raise ValueError("legacy inversion condition number is invalid")
+        condition_finite = isfinite(float(condition_number))
+    if full_rank != condition_finite:
+        raise ValueError("inversion rank/finiteness evidence is inconsistent")
     if condition_finite:
         if isinstance(condition_number, bool) or not isinstance(
             condition_number, (int, float)
@@ -424,6 +453,12 @@ def validate_coupled_cr_inversion_artifact(
         raise ValueError("rank-deficient condition number must be recorded as 'inf'")
     if accepted and not full_rank:
         raise ValueError("accepted inversion artifact must be locally full rank")
+    if accepted and (
+        verdict != "reliable_under_model_assumptions"
+        or result.get("status") != "converged"
+        or not isinstance(result.get("estimated_physical"), dict)
+    ):
+        raise ValueError("accepted inversion evidence conflicts with result/reliability")
     try:
         actual_arrays_hash = file_sha256(arrays_path)
     except OSError as error:
@@ -449,18 +484,24 @@ def validate_coupled_cr_inversion_artifact(
     for name, array in arrays.items():
         if array_hashes.get(name) != _array_sha256(array):
             raise ValueError(f"inversion array digest mismatch: {name}")
-        if np.asarray(array).dtype != np.bool_ and not np.all(
-            np.isfinite(np.asarray(array, dtype=np.float64))
-        ):
-            raise ValueError(f"inversion array is not finite: {name}")
-    if arrays["coordinate_m"].shape != arrays["values"].shape or arrays[
-        "valid_mask"
-    ].shape != arrays["coordinate_m"].shape:
+    valid_mask = arrays["valid_mask"]
+    if valid_mask.dtype != np.bool_:
+        raise ValueError("inversion valid_mask must be boolean")
+    if arrays["coordinate_m"].shape != arrays["values"].shape or valid_mask.shape != arrays[
+        "coordinate_m"
+    ].shape:
         raise ValueError("inversion coordinate/value/mask shapes disagree")
+    if not np.all(np.isfinite(arrays["coordinate_m"])):
+        raise ValueError("inversion coordinate array is not finite")
+    if not np.all(np.isfinite(arrays["values"][valid_mask])):
+        raise ValueError("inversion values are not finite on valid channels")
+    for name in ("residuals_valid", "whitened_residuals", "predicted_valid"):
+        if not np.all(np.isfinite(arrays[name])):
+            raise ValueError(f"inversion array is not finite: {name}")
     if arrays["variance"].size not in (0, int(arrays["coordinate_m"].size)):
         raise ValueError("inversion variance shape disagrees with coordinate")
-    if arrays["valid_mask"].dtype != np.bool_:
-        raise ValueError("inversion valid_mask must be boolean")
+    if arrays["variance"].size and not np.all(np.isfinite(arrays["variance"][valid_mask])):
+        raise ValueError("inversion variance is not finite on valid channels")
     return ValidatedCoupledCRInversionArtifact(
         path=directory,
         manifest_file_sha256=file_sha256(manifest_path),

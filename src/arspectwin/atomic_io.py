@@ -31,3 +31,23 @@ def replace_with_retry(
             if attempt == attempts - 1:
                 raise
             time.sleep(delay_s)
+
+
+def read_bytes_with_retry(
+    path: Path,
+    *,
+    attempts: int = 50,
+    delay_s: float = 0.02,
+) -> bytes:
+    """Read bytes while retrying transient Windows sharing locks."""
+
+    if attempts < 1:
+        raise ValueError("attempts must be positive")
+    for attempt in range(attempts):
+        try:
+            return Path(path).read_bytes()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay_s)
+    raise AssertionError("unreachable")

@@ -15,6 +15,7 @@ from arspectwin.learn.m1_frozen_predictor import canonical, merge_sources, pin
 from arspectwin.platform import m1_archive_assets as archive_assets
 from arspectwin.platform import m2_simulation_assets as assets
 from arspectwin.platform.m1_archive_runtime import ArchivePlatformRuntime
+from arspectwin.platform.m1_http import discard_request_body, read_request_body
 from arspectwin.platform.m2_simulation_jobs import M2SimulationJobs
 
 CARD = (
@@ -33,6 +34,8 @@ def m2_handler(handler: Any, app: M2SimulationJobs, runtime: Any) -> Any:
         def m2_reply(
             self, status: int, body: bytes, mime: str, download: str | None = None
         ) -> None:
+            if status >= 400:
+                discard_request_body(self)
             self.send_response(status)
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(body)))
@@ -139,7 +142,7 @@ def m2_handler(handler: Any, app: M2SimulationJobs, runtime: Any) -> Any:
                         or not 0 < length <= 16384
                     ):
                         raise ValueError("bounded JSON request required")
-                    values = json.loads(self.rfile.read(length))
+                    values = json.loads(read_request_body(self, length))
                     self.m2_reply(202, canonical(app.submit(values)), "application/json")
                 except (ValueError, OSError, KeyError) as error:
                     self.m2_reply(409, canonical(dict(error=str(error))), "application/json")

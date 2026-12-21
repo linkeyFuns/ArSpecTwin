@@ -25,6 +25,7 @@ from arspectwin.learn.m1_frozen_predictor import (
     pin,
     read_json,
 )
+from arspectwin.platform.m1_http import discard_request_body, read_request_body
 from arspectwin.platform.m1_portal_assets import CSS, HTML, JS
 from arspectwin.platform.m1_sockets import exclusive_bind
 from arspectwin.schemas import StrictModel
@@ -273,6 +274,8 @@ def create_hub_server(
             pass
 
         def reply(self, status: int, data: bytes, content_type: str) -> None:
+            if status >= 400:
+                discard_request_body(self)
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
@@ -372,7 +375,7 @@ def create_hub_server(
                 length = int(self.headers.get("Content-Length", "0"))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < length <= 256:
                     raise ValueError("stop body must be bounded JSON")
-                if json.loads(self.rfile.read(length)) != {}:
+                if json.loads(read_request_body(self, length)) != {}:
                     raise ValueError("stop body must be an empty object")
                 stop_callback()
                 self.reply(200, canonical(dict(status="stop_requested")), "application/json")

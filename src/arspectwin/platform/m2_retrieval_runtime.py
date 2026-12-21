@@ -16,6 +16,7 @@ from arspectwin.platform import (
     m2_simulation_assets,
 )
 from arspectwin.platform import m2_retrieval_assets as assets
+from arspectwin.platform.m1_http import read_request_body
 from arspectwin.platform.m2_compatible_runtime import NOTICE
 from arspectwin.platform.m2_inversion_runtime import M2InversionRuntime
 from arspectwin.platform.m2_parallel_runtime import parallel_check
@@ -193,7 +194,7 @@ def retrieval_handler(parent: Any, app: M2RetrievalJobs, runtime: Any) -> Any:
                         raise ValueError("bounded JSON request required")
                     self.m2_reply(
                         202,
-                        canonical(app.submit(json.loads(self.rfile.read(length)))),
+                        canonical(app.submit(json.loads(read_request_body(self, length)))),
                         "application/json",
                     )
                 except (ValueError, OSError, KeyError) as error:

@@ -11,6 +11,7 @@ from typing import Any
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import canonical, merge_sources, pin
 from arspectwin.learn.m1_prediction_browser import PredictionBrowser, create_server
+from arspectwin.platform.m1_http import discard_request_body
 from arspectwin.platform.m1_portal import PlatformRegistry, create_hub_server
 from arspectwin.platform.m1_sockets import bind_owned_service
 from arspectwin.simulate.m1_workbench import M1Workbench, create_workbench_server
@@ -117,6 +118,7 @@ class PlatformRuntime:
             def do_POST(self) -> None:
                 with runtime.gate:
                     if runtime.stop_event.is_set():
+                        discard_request_body(self)
                         body = canonical(dict(status="session_stopping"))
                         self.send_response(409)
                         self.send_header("Content-Type", "application/json")
