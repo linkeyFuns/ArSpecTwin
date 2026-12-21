@@ -78,7 +78,10 @@ def _species_ionization_and_charge(
         return AR_I_IONIZATION_EV, 1.0
     if normalized == "AR II":
         return AR_II_IONIZATION_EV, 2.0
-    raise ValueError(f"species {species!r} requires explicit ionization_energy_eV and core_charge")
+    raise ValueError(
+        f"unsupported argon species for broadening: {species!r} requires explicit "
+        "ionization_energy_eV and core_charge"
+    )
 
 
 def parse_outer_orbital_l(configuration: str | None) -> int:
