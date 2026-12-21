@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.12-C 多时域联合光谱诊断（提交 `4971e40`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_joint.py`：成员观测集合（窗口/波段/坐标/边界/掩码/仪器/噪声身份与摘要）、重复观测/混合介质/重叠窗口校验、`JointParameterBinding` 共享/局部参数绑定、透明通道索引联合桥接、联合反演报告与单窗口对照；新增 `tests/test_v012c_joint_diagnosis.py` 4 项与 `docs/V012C_JOINT_DIAGNOSIS.zh.md`。
+2. **能力**。支持脉冲/余辉不同窗口与多波段联合拟合，保留成员证据与噪声协方差块；联合与单成员对比有效秩、条件数、强相关、接受状态与参数恢复；重叠曝光默认拒绝并禁止自动独立声明；模型失配可拒诊。
+3. **命令与结果**。`pytest tests/test_v012c_joint_diagnosis.py -q` → 4 passed；B/C/D/A + V0.12-C 回归 30 passed；Ruff 全仓通过；mypy 497 文件通过；19 项架构守卫 failed: 0；教材检查通过；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；复用统一反演、可辨识性、失配与不确定度；全部 synthetic E3，未宣称真实实验诊断能力；层 D 等门禁不变。
+5. **已知问题与未运行项**。联合反演归档写入/读取尚未实现（报告与证据对象在内存中完整，留待 V0.13-A 工作台归档整合）；重叠窗口仅规则记录与默认拒绝；未运行完整全量回归与前端 E2E。
+6. **接续计划**。推进 V0.12-D 独立数值验证、重复恢复评估与性能基准；后续 V0.13-A 将联合诊断接入统一归档/查询/重放。接手建议：任务与起始提交｜V0.12-D 验证/性能实现，起点 `4971e40`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜需在联合与单窗口契约闭环后做数值基准与性能优化；交付与验收｜解析/守恒/重复恢复/性能测试通过，证据等级边界明确。
+
 ## 2026-12-21 V0.12-B 科学契约与工程可靠性（提交 `ecb0ce3`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。加固 `coupled_cr_experiment.py`：完整实验规范预检、`CoupledCRExperimentIdentity` 全量科学运行身份、观测/预测/仪器绑定校验、固定与自由仪器参数区分、瞬态有效仪器窗口哈希、参数单位/模式/消费校验、AdmittedKinetics 边界与合成观测拒绝外部数据；修复非零光学厚度 `transfer_mode` 标签；`coupled_cr_sensitivity.py` 波段外/覆盖不足谱线显式标记并移除最近像素回退；`coupled_cr_inversion.py` schema 1.1.0 + 旧版只读兼容、严格 JSON、0 维数组与非有限值处理、跨字段校验；平台 HTTP 增加有界非阻塞正文排空与共享文件读取重试/状态锁。新增 `tests/test_v012b_scientific_contract.py` 6 项与文档 `docs/V012B_SCIENTIFIC_CONTRACT.zh.md`。
