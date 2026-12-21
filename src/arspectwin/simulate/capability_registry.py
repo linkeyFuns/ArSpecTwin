@@ -27,6 +27,7 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.schemas import StrictModel, WavelengthMedium
 from arspectwin.simulate.composition_closure import inventory_for_population
+from arspectwin.simulate.coupled_cr_experiment import COUPLED_CR_PARAMETER_CONTRACT
 from arspectwin.simulate.parameter_consumption import (
     validate_operator_parameter_consumption,
 )
@@ -379,6 +380,40 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
 
 CAPABILITY_BY_PRESET: dict[ScientificPresetId, ModelCapabilityRecord] = {
     rec.preset_id: rec for rec in CAPABILITY_REGISTRY
+}
+
+# Synthetic workbench capability registered in the single capability registry.
+# It is a test preset over the generic coupled-CR forward stack, not a production model.
+SYNTHETIC_COUPLED_CR_CAPABILITY_ID = "synthetic_coupled_cr_two_line_three_level"
+SYNTHETIC_COUPLED_CR_CAPABILITY_SCHEMA = "synthetic-workbench-capability/1.0.0"
+SYNTHETIC_COUPLED_CR_CAPABILITY: dict[str, object] = {
+    "capability_schema": SYNTHETIC_COUPLED_CR_CAPABILITY_SCHEMA,
+    "capability_id": SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
+    "label": "合成耦合 CR 三能级/双谱线工作台（仅合成 E3）",
+    "registered_in": "arspectwin.simulate.capability_registry",
+    "origin": "synthetic",
+    "model_kind": "synthetic_test_preset_not_production_model",
+    "evidence_level": "E3",
+    "scientific_validation": "not_validated",
+    "experimental_validation": False,
+    "production_model_release": "not_released",
+    "coupled_cr_readiness": "blocked",
+    "real_kinetics_data_admitted": False,
+    "supported_modes": ["steady", "transient"],
+    "supported_operations": [
+        "simulate", "scan", "sensitivity", "joint", "archive-query", "archive-replay",
+    ],
+    "state_count": 3,
+    "transition_count": 2,
+    "wavelength_medium": "vacuum",
+    "parameter_consumption": {
+        name: {
+            "unit": unit,
+            "supported_modes": sorted(modes),
+            "affects_instrument": affects_instrument,
+        }
+        for name, (unit, modes, affects_instrument) in COUPLED_CR_PARAMETER_CONTRACT.items()
+    },
 }
 
 UNIMPLEMENTED_CAPABILITIES: tuple[str, ...] = (

@@ -1,3 +1,12 @@
+## 2026-12-21 V0.13-R1/R2 与 V0.14-A 整改记录
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。R1：合成耦合 CR 能力字典迁入 `capability_registry.py`，由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成参数消费；`CoupledCRExperimentIdentity` 新增 `five_part_identity`；工作台归档清单升级 1.1.0 并兼容 1.0.0；扩展架构守卫检查合成能力登记与参数契约一致；新增偏差矩阵文档。R2：联合观测集合载荷 1.1.0，记录物理波长范围、采集事件、物理/通道映射与协方差语义；新增排除 observation_id 的观测载荷摘要防止改 ID 重复；新增联合诊断完整归档写入/校验；`research_preparation` 对实验批准记录执行文件哈希、ID、人工审查批准与冻结协议验证，仅 ID 不再视为获准；补充 ID 改名重复、联合归档篡改、批准记录篡改测试。V0.14-A：新增 `research_workflow.py` 规范化工作流与归档校验、三软件职责边界与阻塞原因测试。
+2. **能力**。能力注册/参数消费/运行身份统一到既有架构；联合诊断具备原生多观测元数据与完整证据归档；实验批准记录不再仅凭文本 ID 放行；科研工作流可在只读前提下完成校验、标准化、理论比较、可选诊断与归档并显式阻塞。
+3. **命令与结果**。定向 `pytest tests/test_v012b_scientific_contract.py tests/test_v012c_joint_diagnosis.py tests/test_v012d_validation_performance.py tests/test_v013a_coupled_cr_workbench.py tests/test_v013b_research_preparation.py -q` → 24 passed；V0.14-A 新增 2 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；`contract_v2.py` blob 不变；教材检查待最终确认。R0 提交 `4cb5f9c` 已推送，GitHub 常规 CI 运行中。
+4. **科学影响**。未改物理公式、数值算法、默认假设、科学容差或实验门禁；新增能力限于契约、归档、身份与只读工作流编排；证据保持合成 E3/接口 E0，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、`AR_COUPLED_CR_READINESS=blocked`。
+5. **已知问题与未运行项**。完整适用回归、前端 lint/unit/build/E2E、远端 3.12/3.13/full CI 与固定提交独立只读复审待完成；真实 E4–E6 未执行；通用耦合 CR 未升级为生产 `ScientificModelSpec` 预设；客户端取消仍为取消等待；缓存/求解器未改动。
+6. **接续计划**。V0.14-B：完成全量回归与远端 CI 记录，更新验收矩阵与任务记录，提交固定候选并进行独立只读审查，Critical/Required 闭环后向负责人汇报，未获批准不合并/发布。接手建议：任务与起始提交｜V0.14-B 稳定候选验收，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜实现收尾与全新只读审查分离、`high`；选择理由｜需同时核对工程 CI、科学边界与冻结身份；交付与验收｜全量回归与 CI 记录、固定 SHA 无未闭环 Critical/Required、门禁不变。
+
 # Te2/4扩展任务追踪
 
 [计划与验收](plan.md) · [English](todo.en.md)。2026-10-22。

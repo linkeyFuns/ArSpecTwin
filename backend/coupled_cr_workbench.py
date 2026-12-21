@@ -16,6 +16,9 @@ from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.infer.unified_problem import ParameterSpec
 from arspectwin.schemas import StrictModel
+from arspectwin.simulate.capability_registry import (
+    SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
+)
 from arspectwin.simulate.coupled_cr_experiment import (
     CoupledCRExperimentSpec,
     apply_coupled_cr_parameters,
@@ -740,8 +743,11 @@ class CoupledCRWorkbenchService:
         result_payload = response.model_copy(update={"run_id": run_id}).model_dump(mode="json")
         result_without_run = self._result_digest_payload(kind, result_payload)
         manifest = {
-            "schema_version": "1.0.0",
+            "schema_version": "1.1.0",
             "status": "synthetic_workbench_only",
+            "capability_id": SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
+            "run_identity_schema": "coupled-cr-experiment-identity/1.1.0",
+            "result_contract": "coupled-cr-workbench/1.1.0",
             "run_id": run_id,
             "kind": kind,
             "archived_at": _now(),
@@ -837,7 +843,8 @@ class CoupledCRWorkbenchService:
         ):
             raise SimulatorUnavailableError("coupled-CR archive payload is invalid")
         if (
-            manifest.get("run_id") != run_id
+            manifest.get("schema_version") not in ("1.0.0", "1.1.0")
+            or manifest.get("run_id") != run_id
             or manifest.get("request_sha256") != _digest(request)
             or manifest.get("status") != "synthetic_workbench_only"
             or manifest.get("synthetic_test_only") is not True

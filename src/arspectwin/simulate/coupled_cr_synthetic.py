@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 from datetime import date
-from typing import Any, Literal
+from typing import Literal
 
 import numpy as np
 
@@ -30,42 +30,23 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
-from arspectwin.simulate.coupled_cr_experiment import (
-    _PARAMETER_CONTRACT,
-    CoupledCRExperimentSpec,
+from arspectwin.simulate.capability_registry import (
+    SYNTHETIC_COUPLED_CR_CAPABILITY,
+    SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
 )
+from arspectwin.simulate.coupled_cr_experiment import CoupledCRExperimentSpec
 from arspectwin.simulate.coupled_cr_forward import CoupledCRPeriod
 from arspectwin.simulate.coupled_cr_timeline import CoupledCRExposureWindow
 
 _SRC = "synthetic-v013a"
-SYNTHETIC_COUPLED_CR_CAPABILITY_ID = "synthetic_coupled_cr_two_line_three_level"
-
-SYNTHETIC_COUPLED_CR_CAPABILITY: dict[str, Any] = {
-    "capability_id": SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
-    "label": "合成耦合 CR 三能级/双谱线工作台（仅合成 E3）",
-    "origin": "synthetic",
-    "evidence_level": "E3",
-    "scientific_validation": "not_validated",
-    "experimental_validation": False,
-    "production_model_release": "not_released",
-    "coupled_cr_readiness": "blocked",
-    "real_kinetics_data_admitted": False,
-    "supported_modes": ["steady", "transient"],
-    "supported_operations": [
-        "simulate", "scan", "sensitivity", "joint", "archive-query", "archive-replay",
-    ],
-    "state_count": 3,
-    "transition_count": 2,
-    "wavelength_medium": "vacuum",
-    "parameter_consumption": {
-        name: {
-            "unit": unit,
-            "supported_modes": sorted(modes),
-            "affects_instrument": affects_instrument,
-        }
-        for name, (unit, modes, affects_instrument) in _PARAMETER_CONTRACT.items()
-    },
-}
+__all__ = [
+    "SYNTHETIC_COUPLED_CR_CAPABILITY",
+    "SYNTHETIC_COUPLED_CR_CAPABILITY_ID",
+    "build_synthetic_coupled_cr_band_instrument",
+    "build_synthetic_coupled_cr_dataset",
+    "build_synthetic_coupled_cr_instrument",
+    "build_synthetic_coupled_cr_spec",
+]
 
 
 def build_synthetic_coupled_cr_dataset() -> AtomicKineticDataset:

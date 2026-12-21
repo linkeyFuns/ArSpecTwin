@@ -24,6 +24,11 @@ from numpy.typing import NDArray
 from pydantic import Field, field_validator, model_validator
 
 from arspectwin.atomic.io import normalize_sha256, read_verified_bytes
+from arspectwin.experiment.intake import HumanReviewStatus
+from arspectwin.infer.validation_gate import (
+    ExperimentalValidationGateError,
+    load_experimental_approval_record,
+)
 from arspectwin.instrument.calibration import (
     PolynomialWavelengthCalibration,
     map_wavelength,
@@ -78,6 +83,8 @@ class ResearchPreparationManifest(StrictModel):
     license_status: LicenseStatus
     source_sha256: str = Field(pattern=_DIGEST)
     approval_record_id: str | None = None
+    approval_record_relative_path: str | None = None
+    approval_record_file_sha256: str | None = Field(default=None, pattern=_DIGEST)
     raw_spectrum: PreparationFileRef
     wavelength_calibration: PreparationFileRef | None = None
     wavelength_calibration_wavelength_medium: WavelengthMedium
@@ -91,6 +98,18 @@ class ResearchPreparationManifest(StrictModel):
     wavelength_medium: WavelengthMedium
     units: dict[str, str]
     integration_window_definition: str = "exposure-window for one measured spectrum"
+
+    @field_validator("approval_record_relative_path")
+    @classmethod
+    def _approval_relative_path(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if "\\" in value or "\x00" in value:
+            raise ValueError("approval_record_relative_path must be a clean POSIX path")
+        path = PurePosixPath(value)
+        if path.is_absolute() or ".." in path.parts or "." in path.parts:
+            raise ValueError("approval_record_relative_path must stay below the data root")
+        return value
 
     @field_validator("approval_record_id")
     @classmethod
@@ -139,6 +158,12 @@ class ResearchPreparationManifest(StrictModel):
         ):
             raise ValueError(
                 "ILSF calibration wavelength medium must match the observation wavelength medium"
+            )
+        if (self.approval_record_relative_path is None) != (
+            self.approval_record_file_sha256 is None
+        ):
+            raise ValueError(
+                "approval_record_relative_path and approval_record_file_sha256 must be paired"
             )
         return self
 
@@ -385,10 +410,53 @@ def load_research_preparation_package(
         missing.append("wavelength_calibration_missing")
     if manifest.relative_response is None:
         missing.append("relative_response_calibration_missing")
-    if manifest.basis is PreparationBasis.APPROVED_EXPERIMENTAL and not (
-        manifest.approval_record_id
-    ):
-        missing.append("experimental_approval_record_missing")
+    if manifest.basis is PreparationBasis.APPROVED_EXPERIMENTAL:
+        if not manifest.approval_record_id:
+            missing.append("experimental_approval_record_missing")
+        elif (
+            manifest.approval_record_relative_path is None
+            or manifest.approval_record_file_sha256 is None
+        ):
+            missing.append("experimental_approval_record_binding_missing")
+        else:
+            approval_path = _resolve_file(
+                root,
+                PreparationFileRef(
+                    relative_path=manifest.approval_record_relative_path,
+                    sha256=manifest.approval_record_file_sha256,
+                ),
+            )
+            try:
+                record, approval_file_sha = load_experimental_approval_record(
+                    approval_path, allowed_root=root,
+                )
+                if approval_file_sha != manifest.approval_record_file_sha256:
+                    raise ExperimentalValidationGateError(
+                        "approval_record_file_hash_mismatch",
+                        "approval record file SHA-256 does not match manifest",
+                    )
+                if record.approval_record_id != manifest.approval_record_id:
+                    raise ExperimentalValidationGateError(
+                        "approval_record_id_mismatch",
+                        "approval record ID does not match manifest",
+                    )
+                if record.human_review.status is not HumanReviewStatus.APPROVED:
+                    raise ExperimentalValidationGateError(
+                        "human_review_not_approved",
+                        "approval record human review is not approved",
+                    )
+                if not record.evaluation_protocol_frozen_before_eval:
+                    raise ExperimentalValidationGateError(
+                        "evaluation_protocol_not_frozen",
+                        "approval record evaluation protocol was not frozen before evaluation",
+                    )
+            except (ExperimentalValidationGateError, ValueError):
+                missing.append("experimental_approval_record_invalid")
+            else:
+                source_hashes["approval_record"] = approval_file_sha
+                warnings.append(
+                    "approval_record_integrity_verified_interface_only_not_observation_binding"
+                )
     if missing:
         report = _preparation_report(
             manifest,
@@ -396,7 +464,10 @@ def load_research_preparation_package(
             source_hashes,
             status=(
                 "blocked_missing_authorization"
-                if "experimental_approval_record_missing" in missing
+                if any(
+                    reason.startswith("experimental_approval_record")
+                    for reason in missing
+                )
                 else "blocked_missing_calibration"
             ),
             missing=missing,

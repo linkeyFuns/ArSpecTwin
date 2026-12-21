@@ -10,7 +10,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
+from hashlib import sha256
 from math import isfinite
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
@@ -39,6 +41,7 @@ from arspectwin.simulate.coupled_cr_timeline import (
     CoupledCRExposureWindow,
     run_coupled_cr_timeline,
 )
+from arspectwin.simulate.layer_contracts import FivePartRunIdentity
 from arspectwin.spectra.photon_energy import (
     LEGACY_PHOTON_ENERGY_CONVENTION,
     PhotonEnergyConvention,
@@ -52,7 +55,7 @@ _ModelMode = Literal["steady", "transient"]
 _ParameterMode = Literal["steady", "transient"]
 
 # name -> (unit, supported modes, affects instrument)
-_PARAMETER_CONTRACT: dict[str, tuple[str, frozenset[str], bool]] = {
+COUPLED_CR_PARAMETER_CONTRACT: dict[str, tuple[str, frozenset[str], bool]] = {
     "electron_temperature_eV": ("eV", frozenset({"steady", "transient"}), False),
     "electron_density_m3": ("m-3", frozenset({"steady", "transient"}), False),
     "initial_population_scale": ("1", frozenset({"transient"}), False),
@@ -63,9 +66,27 @@ _PARAMETER_CONTRACT: dict[str, tuple[str, frozenset[str], bool]] = {
     ),
     "instrument_ilsf_fwhm_m": ("m", frozenset({"steady", "transient"}), True),
 }
+# Compatibility alias for existing internal callers; new code uses the public name.
+_PARAMETER_CONTRACT = COUPLED_CR_PARAMETER_CONTRACT
 _INSTRUMENT_PARAMETER_NAMES = frozenset(
-    name for name, (_, _, affects) in _PARAMETER_CONTRACT.items() if affects
+    name for name, (_, _, affects) in COUPLED_CR_PARAMETER_CONTRACT.items() if affects
 )
+_IDENTITY_SCHEMA = "coupled-cr-experiment-identity/1.1.0"
+
+_Code_Modules = (
+    "simulate/coupled_cr_experiment.py",
+    "simulate/coupled_cr_forward.py",
+    "simulate/coupled_cr_timeline.py",
+)
+_SIMULATE_DIR = Path(__file__).resolve().parent
+
+
+def _coupled_cr_code_sha256() -> str:
+    hashes = {
+        rel: "sha256:" + sha256((_SIMULATE_DIR.parent / rel).read_bytes()).hexdigest()
+        for rel in _Code_Modules
+    }
+    return _canonical_sha256(hashes)
 
 
 def _serialize_scalar_or_array(value: Any) -> Any:
@@ -125,6 +146,7 @@ class CoupledCRExperimentIdentity:
     admitted_manifest_sha256: str | None
     optical_depth_source_kind: str
     transfer_mode: Literal["optically_thin", "uniform_slab"]
+    five_part_identity: FivePartRunIdentity
 
 
 def _dataset_of(spec: CoupledCRExperimentSpec) -> AtomicKineticDataset:
@@ -427,7 +449,7 @@ def coupled_cr_experiment_identity(
             "uniform_slab" if bool(np.any(tau.optical_depth > 0.0)) else "optically_thin"
         )
     payload: dict[str, Any] = {
-        "identity_schema": "coupled-cr-experiment-identity/1.0.0",
+        "identity_schema": _IDENTITY_SCHEMA,
         "experiment_id": spec.experiment_id,
         "mode": spec.mode,
         "boundary": spec.boundary,
@@ -471,6 +493,40 @@ def coupled_cr_experiment_identity(
         "effective_instrument": effective_payload,
         "effective_instrument_sha256": effective_sha,
     }
+    five_part_identity = FivePartRunIdentity(
+        state_space_sha256=_canonical_sha256({
+            "state_ids": payload["state_ids"],
+            "process_ids": payload["process_ids"],
+            "radiative_ids": payload["radiative_ids"],
+            "wavelength": payload["wavelength"],
+            "boundary": payload["boundary"],
+        }),
+        kinetics_state_sha256=_canonical_sha256({
+            "kinetics": payload["kinetics"],
+            "periods": payload["periods"],
+            "initial_population_m3": payload["initial_population_m3"],
+            "totals_m3": payload["totals_m3"],
+            "selected_processes_sha256": payload["selected_processes_sha256"],
+        }),
+        radiation_model_sha256=_canonical_sha256({
+            "selected_transitions_sha256": payload["selected_transitions_sha256"],
+            "photon_energy_convention": payload["photon_energy_convention"],
+            "line_of_sight_m": payload["line_of_sight_m"],
+            "gaussian_sigma_m": payload["gaussian_sigma_m"],
+            "lorentz_hwhm_m": payload["lorentz_hwhm_m"],
+            "optical_depth": payload["optical_depth"],
+            "transfer_mode": payload["transfer_mode"],
+        }),
+        numerical_representation_sha256=_canonical_sha256({
+            "exposures": payload["exposures"],
+            "sample_times_s": payload["sample_times_s"],
+            "parameters": payload["parameters"],
+            "baseline_instrument_sha256": baseline_sha,
+        }),
+        instrument_observation_sha256=effective_sha,
+        code_sha256=_coupled_cr_code_sha256(),
+    )
+    payload["five_part_identity"] = five_part_identity.model_dump(mode="json")
     payload["identity_sha256"] = _canonical_sha256(payload)
     return CoupledCRExperimentIdentity(
         payload=payload,
@@ -482,6 +538,7 @@ def coupled_cr_experiment_identity(
         admitted_manifest_sha256=admitted_sha,
         optical_depth_source_kind=str(tau_identity["source_kind"]),
         transfer_mode=transfer_mode,
+        five_part_identity=five_part_identity,
     )
 
 

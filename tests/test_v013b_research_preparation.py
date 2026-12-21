@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +12,16 @@ import numpy as np
 import pytest
 
 from arspectwin.atomic.io import file_sha256
-from arspectwin.schemas import WavelengthMedium
+from arspectwin.experiment.intake import (
+    HumanReviewChecks,
+    HumanReviewRecord,
+    HumanReviewStatus,
+)
+from arspectwin.infer.validation_gate import (
+    ExperimentalApprovalRecord,
+    write_experimental_approval_record,
+)
+from arspectwin.schemas import DatasetRole, WavelengthMedium
 from arspectwin.simulate.research_preparation import (
     compare_theory_with_prepared_spectrum,
     load_research_preparation_package,
@@ -241,12 +250,88 @@ def test_missing_calibration_or_authorization_is_blocked_without_fabrication(
     result = load_research_preparation_package(
         path_approved, data_root=tmp_path / "approved",
     )
-    assert result.report.status == "ready_experimental_interface_only"
-    assert result.report.evidence_level == "E0"
-    assert result.report.synthetic_test_only is False
-    assert result.report.experimental_validation is False
-    assert result.report.scientific_validation == "not_validated"
-    assert result.spectrum is not None
+    # A bare approval_record_id string is not authorization evidence.
+    assert result.report.status == "blocked_missing_authorization"
+    assert "experimental_approval_record_binding_missing" in result.report.missing_reasons
+    assert result.spectrum is None
+
+    verified_root = tmp_path / "verified-approval"
+    manifest_path, manifest = _package(
+        verified_root, basis="approved_experimental",
+        approval_record_id="approval-interface-test-only",
+    )
+    record = ExperimentalApprovalRecord(
+        approval_record_id="approval-interface-test-only",
+        intake_id="intake-interface-test-only",
+        intake_report_content_sha256="sha256:" + "c" * 64,
+        experiment_protocol_id="protocol-interface-test-only",
+        evaluation_protocol_sha256="sha256:" + "d" * 64,
+        evaluation_protocol_frozen_before_eval=True,
+        human_review=HumanReviewRecord(
+            status=HumanReviewStatus.APPROVED,
+            reviewer="synthetic-reviewer",
+            reviewed_at=datetime(2026, 12, 21, tzinfo=UTC),
+            checks=HumanReviewChecks(
+                line_selection_reviewed=True,
+                calibration_provenance_reviewed=True,
+                experimental_conditions_reviewed=True,
+                data_rights_reviewed=True,
+            ),
+        ),
+        model_id="synthetic-model",
+        model_code_version="test-1",
+        model_source_hashes={"fixture": "sha256:" + "e" * 64},
+        calibration_id="synthetic-calibration",
+        calibration_config_sha256="sha256:" + "f" * 64,
+        calibration_wavelength_medium=WavelengthMedium.VACUUM,
+        calibration_wavelength_min_m=499.0e-9,
+        calibration_wavelength_max_m=506.0e-9,
+        observation_id="synthetic-observation",
+        observation_digest="sha256:" + "a" * 64,
+        dataset_role=DatasetRole.DEVELOPMENT,
+        independent_holdout_observation=False,
+        evidence_level="E4",
+    )
+    approval_path, approval_sha = write_experimental_approval_record(
+        record, verified_root / "approval" / "record.json",
+    )
+    manifest["approval_record_relative_path"] = approval_path.relative_to(
+        verified_root,
+    ).as_posix()
+    manifest["approval_record_file_sha256"] = approval_sha
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    verified = load_research_preparation_package(manifest_path, data_root=verified_root)
+    assert verified.report.status == "ready_experimental_interface_only"
+    assert verified.report.evidence_level == "E0"
+    assert verified.report.synthetic_test_only is False
+    assert verified.report.experimental_validation is False
+    assert verified.report.scientific_validation == "not_validated"
+    assert (
+        "approval_record_integrity_verified_interface_only_not_observation_binding"
+        in verified.report.warnings
+    )
+    assert verified.report.source_file_sha256["approval_record"] == approval_sha
+    assert verified.spectrum is not None
+
+    tampered_root = tmp_path / "tampered-approval"
+    tampered_path, tampered_manifest = _package(
+        tampered_root, basis="approved_experimental",
+        approval_record_id="approval-interface-test-only",
+    )
+    tampered_record_path, tampered_sha = write_experimental_approval_record(
+        record, tampered_root / "approval" / "record.json",
+    )
+    tampered_record_path.write_text(
+        tampered_record_path.read_text(encoding="utf-8").replace("synthetic-model", "other"),
+        encoding="utf-8",
+    )
+    tampered_manifest["approval_record_relative_path"] = "approval/record.json"
+    tampered_manifest["approval_record_file_sha256"] = tampered_sha
+    tampered_path.write_text(json.dumps(tampered_manifest, indent=2), encoding="utf-8")
+    blocked = load_research_preparation_package(tampered_path, data_root=tampered_root)
+    assert blocked.report.status == "blocked_missing_authorization"
+    assert "experimental_approval_record_invalid" in blocked.report.missing_reasons
+    assert blocked.spectrum is None
 
 
 def test_calibration_grids_media_coverage_and_applicability_no_extrapolation(

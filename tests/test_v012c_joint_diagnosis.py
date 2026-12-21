@@ -35,6 +35,8 @@ from arspectwin.simulate.coupled_cr_joint import (
     compare_joint_and_single_diagnosis,
     make_joint_inference_problem,
     solve_joint_coupled_cr_inversion,
+    validate_joint_diagnosis_archive,
+    write_joint_diagnosis_archive,
 )
 from arspectwin.simulate.coupled_cr_timeline import CoupledCRExposureWindow
 
@@ -347,6 +349,32 @@ def test_multiwindow_shared_and_local_bindings_and_overlap_rules() -> None:
                 dataclasses.replace(pulse, member_id="pulse-copy"),
             ),
         )
+    renamed_observation = dataclasses.replace(
+        pulse.observation, observation_id="pulse-renamed-observation",
+    )
+    renamed_member = JointObservationMember(
+        member_id="pulse-renamed",
+        spec=pulse.spec,
+        observation=renamed_observation,
+        band_label="pulse-window",
+    )
+    with pytest.raises(ValueError, match="ID rename"):
+        CoupledCRJointObservationCollection(
+            collection_id="duplicate-by-id-rename",
+            members=(pulse, renamed_member),
+        )
+    assert renamed_observation.digest() != pulse.observation.digest()
+    assert pulse.physical_wavelength_range_m == (
+        float(pulse.observation.coordinate_edges_m[0]),
+        float(pulse.observation.coordinate_edges_m[-1]),
+    )
+    assert pulse.acquisition_event["window_s"] == (0.0, 0.2)
+    assert pulse.acquisition_event["physical_wavelength_range_m"][0] > 0.0
+    assert "collection_sha256" in {
+        field.name for field in dataclasses.fields(
+            CoupledCRJointObservationCollection,
+        )
+    }
 
 
 def test_joint_diagnosis_no_improvement_when_single_observations_are_identifiable() -> None:
@@ -407,3 +435,44 @@ def test_joint_model_mismatch_is_rejected() -> None:
     assert report.reliability.verdict == "rejected_unreliable_diagnostic"
     assert report.reliability.rejection_reasons
     assert report.confidence_intervals_1sigma_physical is None
+
+
+def test_joint_archive_contains_complete_evidence_and_tamper_rejects(
+    tmp_path,
+) -> None:
+    spec = _steady_spec("archive", _instrument())
+    member = _member(spec, "archive", "full-band")
+    collection = CoupledCRJointObservationCollection(
+        collection_id="archive-collection", members=(member,),
+    )
+    bindings = (
+        JointParameterBinding(_temperature_spec(), ("archive",)),
+        JointParameterBinding(_density_spec(), ("archive",)),
+    )
+    comparison = compare_joint_and_single_diagnosis(
+        collection, bindings, problem_id="archive-joint",
+        max_evaluations=120, relative_solution_tolerance=1e-4,
+    )
+    manifest_path, manifest_sha = write_joint_diagnosis_archive(
+        comparison, tmp_path / "joint-archive",
+    )
+    assert manifest_sha.startswith("sha256:")
+    payload = validate_joint_diagnosis_archive(manifest_path)
+    assert payload["status"] == "synthetic_joint_recovery_only"
+    assert payload["evidence_level"] == "E3"
+    assert payload["experimental_validation"] is False
+    assert payload["collection"]["members"][0]["acquisition_event"][
+        "physical_wavelength_range_m"
+    ][0] > 0.0
+    assert payload["bindings"][0]["member_ids"] == ["archive"]
+    assert "identifiability" in payload and "uncertainty_budget" in payload
+    assert "strong_correlations" in payload["identifiability"]
+    assert "rejection_reasons" in payload
+    assert "problem" in payload and "result" in payload
+    assert payload["observation"]["array_sha256"]
+    with pytest.raises(FileExistsError):
+        write_joint_diagnosis_archive(comparison, tmp_path / "joint-archive")
+    arrays_path = manifest_path.parent / "joint-diagnosis.npz"
+    arrays_path.write_bytes(arrays_path.read_bytes() + b"tamper")
+    with pytest.raises(ValueError, match="arrays file hash mismatch"):
+        validate_joint_diagnosis_archive(manifest_path)

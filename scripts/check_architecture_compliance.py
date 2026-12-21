@@ -657,6 +657,30 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         != OPERATOR_PARAMETER_CONSUMPTION_MATRIX
     ):
         c17_errors.append("能力接口透出的 operator_parameter_consumption 与核心矩阵不一致")
+    from arspectwin.simulate.capability_registry import (
+        SYNTHETIC_COUPLED_CR_CAPABILITY,
+        SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
+    )
+    from arspectwin.simulate.coupled_cr_experiment import (
+        COUPLED_CR_PARAMETER_CONTRACT,
+    )
+    synthetic_capability = SYNTHETIC_COUPLED_CR_CAPABILITY
+    if synthetic_capability.get("registered_in") != (
+        "arspectwin.simulate.capability_registry"
+    ):
+        c17_errors.append("合成耦合 CR 能力未登记到统一能力注册表")
+    consumption = synthetic_capability.get("parameter_consumption", {})
+    if not isinstance(consumption, dict) or set(consumption) != set(
+        COUPLED_CR_PARAMETER_CONTRACT
+    ):
+        c17_errors.append("合成耦合 CR 参数消费未由统一参数契约生成")
+    if SYNTHETIC_COUPLED_CR_CAPABILITY_ID not in str(synthetic_capability):
+        c17_errors.append("合成耦合 CR 能力标识缺失")
+    if _ast_imports_symbol(
+        ROOT / "src/arspectwin/simulate/coupled_cr_synthetic.py",
+        "SYNTHETIC_COUPLED_CR_CAPABILITY",
+    ) is False:
+        c17_errors.append("coupled_cr_synthetic 未复用统一能力注册表定义")
     unconsumed_probe = ar_probe_base.model_copy(
         update={
             "radiation_structure": ar_probe_base.radiation_structure.model_copy(

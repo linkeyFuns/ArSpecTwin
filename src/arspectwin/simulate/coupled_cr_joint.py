@@ -10,10 +10,12 @@ independent observations by default.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from math import isfinite
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
@@ -38,7 +40,7 @@ from arspectwin.infer.unified_problem import (
     solve_inference_problem,
 )
 from arspectwin.simulate.coupled_cr_experiment import (
-    _PARAMETER_CONTRACT,
+    COUPLED_CR_PARAMETER_CONTRACT,
     CoupledCRExperimentSpec,
     _validate_parameter_specs,
     coupled_cr_experiment_identity,
@@ -72,6 +74,28 @@ class JointObservationMember:
         return (float(window.start_s), float(window.end_s))
 
     @property
+    def physical_wavelength_range_m(self) -> tuple[float, float]:
+        edges = self.observation.coordinate_edges_m
+        if edges is None:
+            return (
+                float(self.observation.coordinate_m[0]),
+                float(self.observation.coordinate_m[-1]),
+            )
+        return (float(edges[0]), float(edges[-1]))
+
+    @property
+    def acquisition_event(self) -> dict[str, Any]:
+        return {
+            "member_id": self.member_id,
+            "band_label": self.band_label,
+            "window_s": self.window_s,
+            "wavelength_medium": self.observation.wavelength_medium.value,
+            "physical_wavelength_range_m": list(self.physical_wavelength_range_m),
+            "instrument_config_sha256": self.observation.instrument_config_sha256,
+            "observation_digest": self.observation.digest(),
+        }
+
+    @property
     def noise_identity(self) -> dict[str, Any]:
         observation = self.observation
         return {
@@ -84,6 +108,45 @@ class JointObservationMember:
             "noisy_seed": observation.source_provenance.get("noisy_seed", ""),
             "instrument_config_sha256": observation.instrument_config_sha256,
         }
+
+
+def _observation_payload_digest(observation: DiagnosticObservation) -> str:
+    """Digest observation content excluding observation_id to block ID-only reuse."""
+
+    hasher = hashlib.sha256()
+    meta = json.dumps(
+        {
+            "observation_kind": observation.observation_kind,
+            "wavelength_medium": observation.wavelength_medium.value,
+            "data_semantics": observation.data_semantics,
+            "data_origin": observation.data_origin,
+            "evidence_level": observation.evidence_level,
+            "instrument_config_sha256": observation.instrument_config_sha256,
+            "acquired_windows": observation.acquired_windows,
+            "source_provenance": dict(sorted(observation.source_provenance.items())),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    hasher.update(meta.encode("utf-8"))
+    for label, arr in (
+        ("coordinate_m", observation.coordinate_m),
+        ("coordinate_edges_m", observation.coordinate_edges_m),
+        ("values", observation.values),
+        ("raw_counts", observation.raw_counts),
+        ("variance", observation.variance),
+        ("covariance", observation.covariance),
+        ("time_bin_edges_s", observation.time_bin_edges_s),
+        ("live_time_s", observation.live_time_s),
+    ):
+        hasher.update(label.encode("utf-8"))
+        if arr is None:
+            hasher.update(b"<none>")
+        else:
+            hasher.update(str(arr.shape).encode("utf-8"))
+            hasher.update(str(arr.dtype).encode("utf-8"))
+            hasher.update(np.ascontiguousarray(arr).tobytes())
+    return "sha256:" + hasher.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -103,7 +166,9 @@ class CoupledCRJointObservationCollection:
         member_ids: set[str] = set()
         observation_ids: set[str] = set()
         observation_digests: set[str] = set()
+        payload_digests: set[str] = set()
         media = set()
+        covariance_flags = set()
         for member in self.members:
             if not isinstance(member, JointObservationMember):
                 raise TypeError("joint members must be JointObservationMember objects")
@@ -117,6 +182,7 @@ class CoupledCRJointObservationCollection:
             validate_coupled_cr_observation_binding(member.spec, member.observation)
             if member.observation.variance is None and member.observation.covariance is None:
                 raise ValueError("joint observation members require variance or covariance")
+            covariance_flags.add(member.observation.covariance is not None)
             digest = member.observation.digest()
             if member.observation.observation_id in observation_ids:
                 raise ValueError(
@@ -124,11 +190,23 @@ class CoupledCRJointObservationCollection:
                 )
             if digest in observation_digests:
                 raise ValueError("duplicate joint observation payload")
+            payload_digest = _observation_payload_digest(member.observation)
+            if payload_digest in payload_digests:
+                raise ValueError(
+                    "duplicate joint observation payload (ID rename does not create a new "
+                    "observation)"
+                )
             observation_ids.add(member.observation.observation_id)
             observation_digests.add(digest)
+            payload_digests.add(payload_digest)
             media.add(member.observation.wavelength_medium)
         if len(media) != 1:
             raise ValueError("joint members must share one wavelength medium")
+        if len(covariance_flags) > 1:
+            raise ValueError(
+                "joint members must declare covariance consistently; mixed explicit and "
+                "missing covariance blocks are unsupported"
+            )
         overlaps: list[tuple[str, str]] = []
         members = list(self.members)
         for index, first in enumerate(members):
@@ -156,8 +234,14 @@ class CoupledCRJointObservationCollection:
                 "independent observations; interpret joint Fisher statistics with explicit "
                 "noise-correlation assumptions."
             )
+        noise_correlation_semantics = (
+            "explicit_block_covariance_synthetic_only"
+            if True in covariance_flags
+            else "independent_diagonal_variance_synthetic_only"
+        )
         payload = {
-            "schema": "coupled-cr-joint-collection/1.0.0",
+            "schema": "coupled-cr-joint-collection/1.1.0",
+            "native_multi_observation_contract": True,
             "collection_id": self.collection_id,
             "members": [
                 {
@@ -166,14 +250,24 @@ class CoupledCRJointObservationCollection:
                     "window_s": member.window_s,
                     "spec_identity": coupled_cr_experiment_identity(member.spec).identity_sha256,
                     "observation": member.noise_identity,
+                    "observation_payload_digest": _observation_payload_digest(
+                        member.observation
+                    ),
+                    "acquisition_event": member.acquisition_event,
                     "valid_channel_count": int(
                         np.count_nonzero(member.observation.valid_mask)
                     ),
                 }
                 for member in self.members
             ],
+            "wavelength_medium": self.members[0].observation.wavelength_medium.value,
+            "noise_correlation_semantics": noise_correlation_semantics,
             "allow_overlapping_windows": self.allow_overlapping_windows,
             "temporal_overlap_pairs": [list(pair) for pair in overlaps],
+            "temporal_overlap_statistical_limitation": (
+                "same_plasma_time_dependence_not_represented_in_block_diagonal_covariance"
+                if overlaps else "none"
+            ),
         }
         object.__setattr__(self, "temporal_overlap_pairs", tuple(overlaps))
         object.__setattr__(self, "temporal_overlap_caveat", caveat)
@@ -243,7 +337,7 @@ def _validate_parameter_bindings(
             raise ValueError(f"duplicate joint parameter name: {binding.spec.name}")
         seen_names.add(binding.spec.name)
         target = binding.resolved_target
-        if target not in _PARAMETER_CONTRACT:
+        if target not in COUPLED_CR_PARAMETER_CONTRACT:
             raise ValueError(f"unsupported coupled-CR experiment parameter: {target}")
         if (
             not binding.member_ids
@@ -389,7 +483,32 @@ def _flatten_joint_observation(
         "collection_sha256": collection.collection_sha256,
         "member_order": json.dumps([member.member_id for member in collection.members]),
         "members": json.dumps(members_meta, sort_keys=True),
+        "physical_vs_channel_index_mapping": json.dumps({
+            "representation": "channel_index_not_physical",
+            "members": [
+                {
+                    "member_id": member.member_id,
+                    "offset": offsets[member.member_id][0],
+                    "valid_count": offsets[member.member_id][1],
+                    "band_label": member.band_label,
+                    "window_s": member.window_s,
+                    "physical_wavelength_range_m": list(
+                        member.physical_wavelength_range_m
+                    ),
+                    "observation_id": member.observation.observation_id,
+                }
+                for member in collection.members
+            ],
+        }, sort_keys=True),
+        "acquisition_events": json.dumps([
+            member.acquisition_event for member in collection.members
+        ], sort_keys=True),
         "noise_covariance_mode": "block_diagonal" if has_covariance else "diagonal",
+        "noise_correlation_semantics": (
+            "explicit_block_covariance_synthetic_only"
+            if has_covariance
+            else "independent_diagonal_variance_synthetic_only"
+        ),
         "temporal_overlap_pairs": json.dumps(
             [list(pair) for pair in collection.temporal_overlap_pairs]
         ),
@@ -728,3 +847,222 @@ def compare_joint_and_single_diagnosis(
             joint_full and (any_single_not_full or any_single_not_accepted)
         ),
     )
+
+
+def _joint_json_value(value: Any) -> Any:
+    from dataclasses import asdict, is_dataclass
+
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, dict):
+        return {str(key): _joint_json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_joint_json_value(item) for item in value]
+    if hasattr(value, "model_dump"):
+        return _joint_json_value(value.model_dump(mode="json"))
+    if is_dataclass(value) and not isinstance(value, type):
+        return _joint_json_value(asdict(value))
+    return value
+
+
+def write_joint_diagnosis_archive(
+    comparison: JointDiagnosisComparison,
+    output_directory: str | Path,
+) -> tuple[Path, str]:
+    """Write a complete synthetic joint-diagnosis archive with checksummed arrays."""
+
+    import contextlib
+
+    from arspectwin.atomic.io import file_sha256
+
+    directory = Path(output_directory).resolve()
+    if directory.exists():
+        raise FileExistsError(f"refusing to overwrite existing archive: {directory}")
+    directory.mkdir(parents=True, exist_ok=False)
+    arrays_path = directory / "joint-diagnosis.npz"
+    manifest_path = directory / "joint-diagnosis.manifest.json"
+    joint = comparison.joint_report
+    result = joint.result
+    observation = joint.observation
+    arrays: dict[str, Any] = {
+        "coordinate_m": np.asarray(observation.coordinate_m, dtype=np.float64),
+        "values": np.asarray(observation.values, dtype=np.float64),
+        "valid_mask": np.asarray(observation.valid_mask, dtype=np.bool_),
+        "variance": (
+            np.asarray(observation.variance, dtype=np.float64)
+            if observation.variance is not None else np.zeros(0, dtype=np.float64)
+        ),
+        "covariance": (
+            np.asarray(observation.covariance, dtype=np.float64)
+            if observation.covariance is not None else np.zeros((0, 0), dtype=np.float64)
+        ),
+        "predicted_valid": (
+            np.asarray(result.predicted_valid, dtype=np.float64)
+            if result.predicted_valid is not None else np.zeros(0, dtype=np.float64)
+        ),
+        "residuals_valid": (
+            np.asarray(result.residuals_valid, dtype=np.float64)
+            if result.residuals_valid is not None else np.zeros(0, dtype=np.float64)
+        ),
+        "whitened_residuals": (
+            np.asarray(result.whitened_residuals, dtype=np.float64)
+            if result.whitened_residuals is not None else np.zeros(0, dtype=np.float64)
+        ),
+    }
+    try:
+        np.savez_compressed(arrays_path, **arrays)
+        array_hashes = {
+            key: "sha256:" + hashlib.sha256(
+                np.ascontiguousarray(value).tobytes()
+            ).hexdigest()
+            for key, value in arrays.items()
+        }
+        payload: dict[str, Any] = {
+            "schema_version": "coupled-cr-joint-diagnosis/1.0.0",
+            "status": "synthetic_joint_recovery_only",
+            "synthetic_test_only": True,
+            "evidence_level": "E3",
+            "scientific_validation": "not_validated",
+            "experimental_validation": False,
+            "production_model_release": "not_released",
+            "validation_scope": joint.validation_scope,
+            "inverse_crime_notice": joint.inverse_crime_notice,
+            "accepted": joint.accepted,
+            "rejection_reasons": list(joint.reliability.rejection_reasons),
+            "collection": {
+                "collection_id": joint.collection.collection_id,
+                "collection_sha256": joint.collection.collection_sha256,
+                "members": [
+                    {
+                        "member_id": member.member_id,
+                        "band_label": member.band_label,
+                        "acquisition_event": member.acquisition_event,
+                        "observation_id": member.observation.observation_id,
+                        "observation_digest": member.observation.digest(),
+                    }
+                    for member in joint.collection.members
+                ],
+                "temporal_overlap_pairs": [
+                    list(pair) for pair in joint.temporal_overlap_pairs
+                ],
+                "temporal_overlap_caveat": joint.temporal_overlap_caveat,
+            },
+            "bindings": [
+                {
+                    "name": binding.spec.name,
+                    "target_name": binding.resolved_target,
+                    "unit": binding.spec.unit,
+                    "role": binding.spec.role,
+                    "value": binding.spec.value,
+                    "member_ids": list(binding.member_ids),
+                }
+                for binding in joint.bindings
+            ],
+            "problem": joint.problem.model_dump(mode="json"),
+            "observation": {
+                "observation_id": observation.observation_id,
+                "digest": observation.digest(),
+                "source_provenance": dict(sorted(observation.source_provenance.items())),
+                "array_sha256": array_hashes,
+            },
+            "result": _joint_json_value(result),
+            "parameter_correlations": [
+                list(item) for item in joint.identifiability.strong_correlations
+            ],
+            "identifiability": {
+                "parameter_names": list(joint.identifiability.parameter_names),
+                "parameter_units": list(joint.identifiability.parameter_units),
+                "data_effective_rank": joint.identifiability.data_effective_rank,
+                "effective_rank": joint.identifiability.effective_rank,
+                "is_data_locally_full_rank": joint.identifiability.is_data_locally_full_rank,
+                "is_locally_full_rank": joint.identifiability.is_locally_full_rank,
+                "condition_number": (
+                    float(joint.identifiability.condition_number)
+                    if isfinite(float(joint.identifiability.condition_number)) else None
+                ),
+                "strong_correlations": [
+                    list(item) for item in joint.identifiability.strong_correlations
+                ],
+                "locality_caveat": joint.identifiability.locality_caveat,
+            },
+            "reliability": {
+                "verdict": joint.reliability.verdict,
+                "rejection_reasons": list(joint.reliability.rejection_reasons),
+            },
+            "uncertainty_budget": {
+                "complete_scientific_uncertainty_quantified": (
+                    joint.uncertainty_budget.complete_scientific_uncertainty_quantified
+                ),
+                "sources": {
+                    key: str(value.status)
+                    for key, value in joint.uncertainty_budget.sources.items()
+                },
+            },
+            "confidence_intervals_1sigma_physical": (
+                None if joint.confidence_intervals_1sigma_physical is None
+                else {
+                    name: [float(lo), float(hi)]
+                    for name, (lo, hi) in joint.confidence_intervals_1sigma_physical.items()
+                }
+            ),
+            "comparison": {
+                "rank_summary": comparison.rank_summary,
+                "recovery_summary": comparison.recovery_summary,
+                "full_rank_improved_by_joint": comparison.full_rank_improved_by_joint,
+                "identifiability_improved_by_joint": (
+                    comparison.identifiability_improved_by_joint
+                ),
+                "single_rejection_reasons": {
+                    member_id: list(report.reliability.rejection_reasons)
+                    for member_id, report in comparison.single_reports.items()
+                },
+            },
+            "arrays_file_sha256": file_sha256(arrays_path),
+        }
+        manifest_path.write_text(
+            json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+            encoding="utf-8", newline="\n",
+        )
+    except Exception:
+        for item in (arrays_path, manifest_path):
+            with contextlib.suppress(OSError):
+                item.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            directory.rmdir()
+        raise
+    return manifest_path, file_sha256(manifest_path)
+
+
+def validate_joint_diagnosis_archive(manifest_path: str | Path) -> dict[str, Any]:
+    """Verify joint-diagnosis archive evidence boundary and array integrity."""
+
+    from arspectwin.atomic.io import file_sha256
+
+    path = Path(manifest_path).resolve()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("joint archive manifest must be a JSON object")
+    if payload.get("status") != "synthetic_joint_recovery_only":
+        raise ValueError("joint archive status must be synthetic_joint_recovery_only")
+    if (
+        payload.get("synthetic_test_only") is not True
+        or payload.get("evidence_level") != "E3"
+        or payload.get("experimental_validation") is not False
+        or payload.get("scientific_validation") != "not_validated"
+        or payload.get("production_model_release") != "not_released"
+    ):
+        raise ValueError("joint archive must remain synthetic E3 without validation claims")
+    arrays_path = path.parent / "joint-diagnosis.npz"
+    if file_sha256(arrays_path) != payload.get("arrays_file_sha256"):
+        raise ValueError("joint archive arrays file hash mismatch")
+    with np.load(arrays_path) as data:
+        expected = payload.get("observation", {}).get("array_sha256", {})
+        for key in data.files:
+            digest = "sha256:" + hashlib.sha256(
+                np.ascontiguousarray(data[key]).tobytes()
+            ).hexdigest()
+            if expected.get(key) != digest:
+                raise ValueError(f"joint archive array hash mismatch: {key}")
+    return payload
