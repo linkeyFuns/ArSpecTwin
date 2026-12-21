@@ -77,7 +77,7 @@
 
 本轮实际执行（本地 Windows Python 3.13，2026-12-21）：
 
-- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：17 passed；V0.8–V0.16 及后端相关套件：207 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过。
+- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：17 passed；V0.8–V0.16 及后端相关套件：207 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过；五组历史 Ar 正演基准重放 `5 cases matched exactly.`；冻结 `contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
 - 静态与架构：`ruff check .` 通过；`mypy src backend` 507 文件无问题；`scripts/audit_package_imports.py --check` 通过（507 模块、128 包边、既有包环/模块环未新增）；19 项架构守卫 failed: 0（并在守卫 13 增加通用物种契约/正演/恢复模块不得硬编码物种名称常量的检查；本地报告为 `static_presence_only`，带覆盖率 JSON 的 CI 实测待远端运行）；`python -m arspectwin.verify` 通过；OpenAPI/TypeScript 一致；教材检查通过（0 断链、0 缺失锚点）。
 - 前端：`npm run lint` 0 warning/0 error；`npm run build` 通过；`npm test` 23 passed；Playwright E2E 9 passed（含同一模拟入口选择 `species_general_al_cu_synthetic` 并合成/展示 E3 结果）。
 - 未执行/待完成：未推送到远端，GitHub 3.12/3.13 常规 CI 与 full CI 未运行；全量未过滤 pytest 未执行；固定提交独立只读复审待完成后记录；未经负责人授权不合并、不发布。
@@ -96,3 +96,12 @@
 - **V0.17-B（统一的分子带与反应性过程模型）**：保留既有 N₂ SPS 参考预设与数值回归；将分子/离子带模型的能级、跃迁、振转常数和过程作为严格类型化目录接入；仅通过经批准的专用算子扩展分子带耦合，复用统一 `ScientificModelSpec → Dispatcher → VirtualLabService`、`SpectrumV2`、传输与虚拟仪器；禁止平行分子体系。
 - **V0.17-C（跨物种合成与阻塞验收）**：以原创合成 N/N₂/N₂⁺/NO/AlN 夹具验证原子–分子混合独立叠加、组成/电荷/元素守恒、仪器与归档；对缺真实数据或动力学的过程显式 `BLOCKED`/`EXPERIMENTAL_SYNTHETIC_ONLY`；产出数据缺口矩阵与独立参考对照计划（E2/E3，不宣称 E4–E6）。
 - **准入条件**：Al/Cu 合成与 Ar 回归持续通过；架构守卫识别物种专用重复实现/能力注册漂移的检查通过；数据准入与人工审查记录齐全；未经负责人批准不得导入受限数据、修改已验证公式或正式发布。
+
+## 10. 独立只读审查与整改记录
+
+- **首轮审查（固定提交 `17e09b1`）**：Critical 1 / Required 7 / Suggestion 7。C1 为 `uniform_slab` 仅给上态时静默无吸收；Required 涉及关闭 Stark 时电子参数预检/正演矛盾、配分归一化范围外状态仍非零、来源准入默认与自声明、库存未知物种 KeyError、通用算子参数消费元数据、恢复观测量与证据级、测试/守卫覆盖。
+- **首轮整改（固定提交 `23ea23c`）**：逐项修复 C1/R1–R7，扩充拒绝路径、8 种展宽组合、多离子连续谱、空气介质、跨物种自吸收、HTTP 422、E2/blocked 恢复与 AST 守卫测试。
+- **二轮复核（固定提交 `23ea23c`）**：Critical 0 / Required 2 / Suggestion 4；Required 为守卫 13 对显式拼接/f-string 与更多元素价态覆盖不足，以及部分测试断言偏弱。
+- **二轮整改（固定提交 `fb7d468`）**：Guard 13 以 AST 折叠常量/相邻拼接/加法与 f-string 静态/动态片段并覆盖全部元素与 I–X 价态；补齐共享插值网格的 8 组合谱形差异、Cu II 连续谱正差值、空气/真空峰位差、恢复 E2 拟合与 blocked 路径、守卫 helper 单测，并修正合成 Al II/Cu II 价电子组态自洽。
+- **最终复核（固定提交 `fb7d468`）**：**Critical 0 / Required 0 / Suggestion 2**，前两轮问题保持关闭；剩余非阻塞建议为动态字符串加法（如 `"Al " + roman`）与更高罗马数字扩展、少量断言可进一步细化。
+- 审查期间保持冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS=blocked` 不变；未改 Ar 实际数据、公式或默认值。
