@@ -1,13 +1,13 @@
 ## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
 
-## 2026-12-21 Ar Scientific Closure（AR-01–AR-08 实际模拟与验证）
+## 2026-12-21 Ar Scientific Closure（AR-01–AR-09 实际模拟与验证）
 
 1. **改动**。新增 `scripts/run_ar_scientific_closure.py`、`docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md`；更新任务与阶段记录；本地生成 `reports/ar-scientific-closure-20261221/`（9 个案例目录、CSV/NPZ、PNG/SVG/PDF、`manifest.json`、`verification.json`、`data-readiness.json` 与权威运行归档）。Phase 0 已合入 PR #46（merge `781d0f8`），PR #47/#48 保留不并入 `main`，V0.17 与非 Ar 物种暂停。
 2. **能力**。通过既有 `VirtualLabService.synthesize_spec/observe_spec` 与 `run_workbench_sweep` 实际执行 AR-01 Ar I 宽波段、AR-02 Ar I+Ar II 混合、AR-03 15 态 Maxwellian CR、AR-04 激发温度扫描、AR-05 Te/ne 扫描、AR-06 光学薄/平板自吸收对照、AR-07 同源阵列与扫描仪器对照、AR-08 脉冲/余辉瞬态演化、AR-09 HiPIMS 高密度模拟工况；生成可复现配置、光谱/观测数据、主要谱线与图表、独立辐射/守恒/衰减/瞬态核对指标与本地数据就绪清单。
 3. **命令与结果**。`python -m scripts.run_ar_scientific_closure` → 9 案例、23 项检查全通过（`checks_passed=23, checks_failed=0`）；独立复算 AR-01/AR-02 辐射相对差 6.21e-8/1.72e-8；AR-03/AR-05 CR 最大残差 3.35e-24/1.26e-23、列守恒最大误差 7.45e-9/1.49e-8（阈值 1e-6）；AR-06 最大线衰减 0.4617、光学薄极限差 0；AR-08 峰值 29.68 W m^-2 sr^-1（18 µs）；`ruff check .` 通过；`mypy src backend` 502 无问题；19 项架构守卫 failed: 0；`python -m arspectwin.verify` 通过（43 backend tests、前端 lint 0/0、build 通过）；定向科学回归 18 passed；教材检查 PASSED（23 核心文档，0 断链/缺失锚点）；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
 4. **科学影响**。未修改任何物理公式、常数、默认假设、数值算法、科学容差、实验门禁或冻结契约；全部案例使用本地已有 Ar 数据与既有模型，输出为模拟假设/本阶段数值验证（服务报告 E2，`simulation_assumption_only=true`，`experimental_validation=false`）；未宣称 E4–E6；未导入受限/实验数据；未执行真实耦合 CR 或实验对照。
 5. **已知问题与未运行项**。真实 Ar I/Ar II 耦合 CR（层 D）仍因逐态数据/电离末态与复合证据阻塞；未执行真实实验光谱对照；宽波段服务响应 `review_status` 未设置、NIST/LXCat 清单仍待人工审查；AR-03 nm 导出存在 15 个亚皮米网格显示重复（米制网格严格递增）；未运行完整全量未过滤 pytest 与远端 CI；未推送或创建 PR。
-6. **接续计划**。先由负责人审阅 8 案例结果与本地数据就绪清单；若继续科研推进，优先获取可合法使用的 spectro-acq 纯 Ar 实验光谱做 AR-EXP-01 对照，或落实层 D 真实逐态数据许可与人工审查，同时保持 Ar 回归及所有阻塞门槛。接手建议：任务与起始提交｜本地成果审阅与下一阶段数据准入，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜需要科研负责人决定实验数据与许可路径，并由独立会话核对结果；交付与验收｜负责人审阅通过、数据许可/对照计划明确，门禁与冻结身份不变。
+6. **接续计划**。先由负责人审阅 9 案例结果与本地数据就绪清单；若继续科研推进，优先获取可合法使用的 spectro-acq 纯 Ar 实验光谱做 AR-EXP-01 对照，或落实层 D 真实逐态数据许可与人工审查，同时保持 Ar 回归及所有阻塞门槛。接手建议：任务与起始提交｜本地成果审阅与下一阶段数据准入，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜需要科研负责人决定实验数据与许可路径，并由独立会话核对结果；交付与验收｜负责人审阅通过、数据许可/对照计划明确，门禁与冻结身份不变。
 
 
 1. **改动**。完成 R0/R1/R2/V0.14-A/B 验收收口：三轮独立只读审查整改（严格 JSON、归档路径隔离、标定契约、能力注册与五段式身份、联合完整归档、批准记录校验、工作流归档状态/阶段反向一致性），恢复 CI 实测 `measured` 合规报告，补全任务与验收矩阵文档。

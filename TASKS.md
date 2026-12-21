@@ -1,5 +1,5 @@
 # 当前任务
-## 2026-12-21 Ar Scientific Closure（AR-01–AR-08 实际运行与验证）
+## 2026-12-21 Ar Scientific Closure（AR-01–AR-09 实际运行与验证）
 
 基线 `main @ 781d0f8`（PR #46 合并后），任务分支 `codex/ar-scientific-closure`。按阶段审查规划执行 Phase 0/1/2：审查并合入 PR #46 的非阻塞归档加固；保留 PR #47/#48 成果但不并入 `main`，暂停 V0.17 与非 Ar 物种扩张；通过既有权威入口 `VirtualLabService` 与 `run_workbench_sweep` 实际运行 AR-01–AR-09（含 AR-09 HiPIMS 高密度模拟工况、同源阵列/扫描仪器对照与独立 CR 矩阵残差核对），并生成配置、CSV/NPZ、PNG/SVG/PDF 谱图、独立核对报告与本地数据就绪清单。全部案例为模拟假设/本阶段数值验证，`experimental_validation=false`、E4–E6 未宣称；`EXP-AR-v1.0.0` 保持 `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`；冻结 `contract_v2.py` blob 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md` 与本地产物 `reports/ar-scientific-closure-20261221/`。
 
