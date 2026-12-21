@@ -1,4 +1,5 @@
 import { requestJson, type RequestOptions } from '../client.ts'
+import type { ApiRequest } from '../generated/api.generated.ts'
 
 export const historyApi = {
   getWorkbenchRunIndex: (options?: RequestOptions) =>
@@ -12,4 +13,16 @@ export const historyApi = {
       ...options,
       params: { archive_id: archiveId },
     }),
+
+  runResearchWorkflowReport: (
+    body: ApiRequest<'POST /api/run/research-workflow/report'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/run/research-workflow/report', { ...options, body }),
+
+  validateResearchWorkflowArchive: (
+    body: ApiRequest<'POST /api/run/research-workflow/validate-archive'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/run/research-workflow/validate-archive', { ...options, body }),
 }

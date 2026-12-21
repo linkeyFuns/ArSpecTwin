@@ -1,3 +1,9 @@
+# V0.16 前端同步：通用物种恢复、只读科研工作流与归档详情（2026-12-21）
+
+基线 `codex/v015-species-agnostic @ c3fbffb`，新分支 `feat/frontend-sync-v014-v016`。目标：在不改核心科学计算与冻结契约前提下补前后端同步。交付：结果/归档只读证据与目录来源展示；`species-recovery` REST/CLI/任务绑定与 Analysis 页签（序列号防乱序、配置变更失效）；只读 research preparation inspect、workflow report（未配置诊断显式阻塞）与 archive validate（仓库相对路径、链接拒绝、严格 JSON、409/422、脱敏）；System 只读边界；取消文案；生产构建与 E2E。验收：OpenAPI/TS、Ruff、mypy 508、导入边界、19 项守卫 0、verify、后端定向 46 + 相关回归 37、前端 lint/unit 24/build/E2E 11、教材检查、冻结 blob 不变。详见 `docs/V016_FRONTEND_SYNC.zh.md`。
+
+接手建议：任务与起始提交｜固定提交独立只读复审与授权后推送/PR，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜独立只读审查、`high`；选择理由｜核对安全/科学边界与同步完整性；交付与验收｜无未闭环 Critical/Required、证据与门禁不变。
+
 # V0.15-R / V0.16-A/B/C Al、Cu 物种扩展与统一科学计算架构（2026-12-21）
 
 基线 `main @ 6957e89` + V0.15 PR #47 分支。目标：完成 V0.15-R 科学对象/数据准入/通用算子收口、V0.16-A Al 合成接入、V0.16-B Cu 同一链可扩展性验证、V0.16-C 跨物种基准与虚拟仪器/回归验收。实现：多元素化学计量与非辐射物种；来源准入取代 synthetic 旁路；严格类型化物理数据与通用物理展宽/自吸收/连续谱；Al/Cu/Ar 合成目录与 3 个同入口模板；通用参数扫描与 WLS 单组分合成恢复；前端通用组分编辑与目录状态提示。验收：独立只读审查首轮 Critical 1/Required 7 与二轮 Required 2 整改后（最终固定提交 `fb7d468` 复核 Critical 0/Required 0/Suggestion 2），分层定向测试 17 passed、207 项相关回归、Ruff、mypy 507、19 项架构守卫、OpenAPI/TS、前端 lint/unit/build、Playwright 9 E2E、教材检查；Ar 既有回归/冻结契约/全部 BLOCKED 门禁不变；不导入真实受限数据、不宣称 E4–E6、不合并/发布。详见 `docs/V016_AL_CU_SPECIES_ARCHITECTURE.zh.md`。

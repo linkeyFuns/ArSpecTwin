@@ -454,7 +454,7 @@ export function CoupledCRWorkbench() {
         </button>
         {requestStatus === 'pending' && (
           <button type="button" className="workbench-secondary text-xs" onClick={cancel}>
-            取消请求
+            停止等待（忽略响应）
           </button>
         )}
         {requestStatus === 'pending' && <span role="status" className="text-xs">正在计算…</span>}
@@ -464,7 +464,7 @@ export function CoupledCRWorkbench() {
           </span>
         )}
         {requestStatus === 'cancelled' && (
-          <span role="status" className="text-xs text-slate-600">请求已取消，旧响应将被忽略。</span>
+          <span role="status" className="text-xs text-slate-600">已停止客户端等待；后端计算可能仍在运行，旧响应将被忽略。</span>
         )}
       </div>
 

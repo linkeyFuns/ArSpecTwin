@@ -22,6 +22,7 @@ from backend.coupled_cr_workbench import (
 )
 from backend.diagnostics_engine import (
     LineIdentificationRequest,
+    SpeciesRecoveryRequest,
     SyntheticDiagnosticStudyRequest,
 )
 from backend.diagnostics_engine import (
@@ -52,6 +53,7 @@ from backend.workbench_operations import (
     REPLAY,
     SPEC_OBSERVE,
     SPEC_SYNTHESIZE,
+    SPECIES_RECOVERY,
     SWEEP,
     SWEEP_REPLAY,
     SYNTHESIZE,
@@ -107,6 +109,9 @@ CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
     ),
     MOLECULAR_STUDY.command: partial(
         _service_command, MOLECULAR_STUDY, lambda: diagnostics, N2TrotRecoveryRequest,
+    ),
+    SPECIES_RECOVERY.command: partial(
+        _service_command, SPECIES_RECOVERY, lambda: diagnostics, SpeciesRecoveryRequest,
     ),
     SWEEP.command: partial(
         _service_command, SWEEP, lambda: virtual_lab_service, WorkbenchSweepRequest,

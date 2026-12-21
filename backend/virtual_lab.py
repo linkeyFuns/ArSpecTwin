@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import math
 import re
 import uuid
 from collections import OrderedDict
@@ -1086,6 +1087,17 @@ class SourceDerivedGratingOptics(DerivedGratingOptics):
     evaluated_geometry: GratingOpticsSpec
 
 
+class ArchivedResultSummary(StrictModel):
+    """Read-only scientific metadata recovered from an archived run result."""
+
+    evidence_level: Literal["E2", "E3"] | None = None
+    charge_residual_m3: float | None = None
+    missing_physics: tuple[str, ...] = ()
+    scientific_scope: str | None = None
+    review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
+    species_catalog_id: str | None = None
+
+
 class ArchivedWorkbenchConfiguration(StrictModel):
     """Verified input values that can be restored as a fresh workbench configuration."""
 
@@ -1096,6 +1108,7 @@ class ArchivedWorkbenchConfiguration(StrictModel):
     instrument_enabled: bool | None = None
     instrument: VirtualInstrumentConfig | None = None
     random_seed: int | None = None
+    result_summary: ArchivedResultSummary | None = None
 
 
 class VirtualReplayVerificationResponse(StrictModel):
@@ -2546,6 +2559,74 @@ class VirtualLabService:
             },
         )
 
+    def _archived_result_summary(
+        self, run_id: str, spec: ScientificModelSpec,
+    ) -> ArchivedResultSummary | None:
+        try:
+            result_path = self._artifacts.artifact(run_id, "result.json")
+        except SimulatorNotFoundError:
+            return None
+        try:
+            def _reject(token: str) -> Any:
+                raise ValueError(f"non-standard JSON constant is not allowed: {token}")
+
+            document = json.loads(
+                result_path.read_bytes().decode("utf-8"), parse_constant=_reject
+            )
+            if not isinstance(document, dict):
+                raise ValueError("archived result must be a JSON object")
+            raw_scope = document.get("scope")
+            if not isinstance(raw_scope, dict):
+                raw_scope = document.get("scientific_scope")
+            scope = raw_scope if isinstance(raw_scope, dict) else {}
+            evidence = scope.get("evidence_level")
+            if evidence not in ("E2", "E3"):
+                evidence = None
+            charge_raw = scope.get("charge_residual_m3")
+            if charge_raw is None:
+                charge: float | None = None
+            elif (
+                isinstance(charge_raw, bool)
+                or not isinstance(charge_raw, (int, float))
+                or not math.isfinite(float(charge_raw))
+            ):
+                charge = None
+            else:
+                charge = float(charge_raw)
+            missing_raw = scope.get("missing_physics")
+            missing = (
+                tuple(str(item) for item in missing_raw)
+                if isinstance(missing_raw, (list, tuple))
+                else ()
+            )
+            scope_text = scope.get("scientific_scope")
+            if not isinstance(scope_text, str):
+                scope_text = (
+                    document.get("scientific_scope")
+                    if isinstance(document.get("scientific_scope"), str)
+                    else None
+                )
+            review = scope.get("review_status")
+            if review not in ("simulation_assumption_only", "unreviewed"):
+                review = None
+            catalog_id = (
+                None
+                if spec.species_catalog is None
+                else spec.species_catalog.catalog_id
+            )
+            return ArchivedResultSummary(
+                evidence_level=evidence,
+                charge_residual_m3=charge,
+                missing_physics=missing,
+                scientific_scope=scope_text,
+                review_status=review,
+                species_catalog_id=catalog_id,
+            )
+        except (OSError, ValueError, UnicodeError) as error:
+            raise SimulatorUnavailableError(
+                "归档结果记录损坏、非严格 JSON 或含非有限值"
+            ) from error
+
     def archived_configuration(self, run_id: str) -> ArchivedWorkbenchConfiguration:
         """Load the recorded configuration after verifying its run identity and digest."""
         request_path = self._artifacts.artifact(run_id, "request.json")
@@ -2565,16 +2646,19 @@ class VirtualLabService:
             synthesis = ScientificSynthesisRequest.model_validate(
                 submitted["scientific_synthesis_request"]
             )
+            archived_spec = synthesis.effective_spec()
+            summary = self._archived_result_summary(run_id, archived_spec)
             if run_mode == "pure_physical_source":
                 return ArchivedWorkbenchConfiguration(
                     run_id=run_id,
                     run_mode=run_mode,
-                    scientific_spec=synthesis.effective_spec(),
+                    scientific_spec=archived_spec,
                     numerical_options=synthesis.numerical_options,
+                    result_summary=summary,
                 )
             observation = ScientificObservationRequest.model_validate(
                 {
-                    "scientific_spec": synthesis.effective_spec(),
+                    "scientific_spec": archived_spec,
                     "numerical_options": synthesis.numerical_options,
                     "instrument_enabled": submitted["instrument_enabled"],
                     "instrument": submitted.get("instrument"),
@@ -2584,11 +2668,12 @@ class VirtualLabService:
             return ArchivedWorkbenchConfiguration(
                 run_id=run_id,
                 run_mode=run_mode,
-                scientific_spec=synthesis.effective_spec(),
+                scientific_spec=archived_spec,
                 numerical_options=synthesis.numerical_options,
                 instrument_enabled=observation.instrument_enabled,
                 instrument=observation.instrument,
                 random_seed=observation.random_seed,
+                result_summary=summary,
             )
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise SimulatorUnavailableError("归档缺少可恢复的完整科学配置") from error
