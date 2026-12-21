@@ -225,6 +225,27 @@ def test_main_returns_nonzero_on_validation_failure_and_keeps_report(
     assert json.loads((output / "verification.json").read_text())["failed_count"] == 1
 
 
+def test_run_all_preserves_verification_report_when_aborted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    output = tmp_path / "aborted"
+
+    def explode(path: Path) -> dict:
+        path.mkdir(parents=True, exist_ok=True)
+        raise RuntimeError("injected mid-run failure")
+
+    monkeypatch.setattr(closure, "_run_all_impl", explode)
+    with pytest.raises(RuntimeError, match="injected mid-run failure"):
+        closure.run_all(output)
+    report = json.loads((output / "verification.json").read_text(encoding="utf-8"))
+    assert report["failed_count"] == 1
+    assert report["all_passed"] is False
+    assert report["checks"][0]["name"] == "run_aborted_before_completion"
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "aborted"
+
+
 def test_csv_coordinate_precision_preserves_sub_ulp_wavelengths(tmp_path: Path) -> None:
     first_m = 6.704e-7
     second_m = first_m + 1.06e-22

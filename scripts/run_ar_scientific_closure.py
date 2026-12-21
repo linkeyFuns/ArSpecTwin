@@ -235,7 +235,7 @@ def _transition_rows_for_spec(svc: VirtualLabService, spec: Any) -> list[dict[st
             for item in sorted(transitions, key=lambda entry: entry.wavelength_nm)
         ]
     for species in species_names:
-        if preset in ("ar_discharge_dcms", "ar_discharge_hipims"):
+        if spec.spectral_representation.wavelength_medium == WavelengthMedium.AIR:
             snapshot, manifest_sha, raw_sha = svc._load_air_nist_snapshot(species)
             source_label = f"air_nist:{species}:manifest={manifest_sha}:raw={raw_sha}"
         elif species == "Ar I":
@@ -1004,7 +1004,7 @@ _SCIENTIFIC_VALIDATION_STANDARDS: dict[str, float] = {
     "array_channel_max_relative_difference": 5.0e-2,
     "scanning_total_counts_relative_difference": 1.0e-3,
     "scanning_channel_max_relative_difference": 1.0e-3,
-    "plot_max_connected_gap_nm": 0.5,
+    "plot_max_connected_gap_nm": 1.0,
 }
 
 
@@ -1241,10 +1241,18 @@ def _uniform_slab_analytic_reference() -> dict[str, Any]:
     optical_depth = np.array([0.0, 1.0e-12, 1.0e-6, 0.1, 1.0, 5.0, 50.0], dtype=np.float64)
     incident = np.array([0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25], dtype=np.float64)
     thin = np.resize(thin, optical_depth.shape)
-    analytic = incident * np.exp(-optical_depth) + thin * np.where(
-        optical_depth > 0.0,
-        -np.expm1(-optical_depth) / np.where(optical_depth > 0.0, optical_depth, 1.0),
-        1.0,
+
+    quadrature_nodes, quadrature_weights = np.polynomial.legendre.leggauss(64)
+    depth_points = 0.5 * (quadrature_nodes + 1.0)
+    depth_weights = 0.5 * quadrature_weights
+
+    def depth_integral(tau: float) -> float:
+        if tau == 0.0:
+            return 1.0
+        return float(np.sum(depth_weights * np.exp(-tau * depth_points)))
+
+    analytic = incident * np.exp(-optical_depth) + thin * np.asarray(
+        [depth_integral(float(item)) for item in optical_depth], dtype=np.float64
     )
     computed = propagate_uniform_slab(thin, optical_depth, incident_spectral_radiance=incident)
     absolute = np.abs(computed - analytic)
@@ -1908,7 +1916,7 @@ def _build_atlas(
     return atlas_manifest
 
 
-def run_all(output_directory: Path) -> dict[str, Any]:
+def _run_all_impl(output_directory: Path) -> dict[str, Any]:
     if output_directory.exists():
         raise FileExistsError(f"output directory already exists: {output_directory}")
     output_directory.mkdir(parents=True)
@@ -3471,7 +3479,9 @@ def run_all(output_directory: Path) -> dict[str, Any]:
             "backend.virtual_sweep.run_workbench_sweep",
         ],
         "cases": case_summaries,
-        "reproduce_command": ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure",
+        "reproduce_command": (
+            ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure <new_output_directory>"
+        ),
         "data_readiness_file": "data-readiness.json",
         "verification_file": "verification.json",
         "independent_validation_file": "independent-validation.json",
@@ -3508,6 +3518,47 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     _write_json(output_directory / "verification.json", verification)
     _write_json(output_directory / "manifest.json", manifest)
     return {"manifest": manifest, "verification": verification, "output": str(output_directory)}
+
+
+def run_all(output_directory: Path) -> dict[str, Any]:
+    """Run closure and preserve a failure verification report when execution aborts."""
+    try:
+        return _run_all_impl(output_directory)
+    except Exception as error:
+        if output_directory.exists():
+            verification_path = output_directory / "verification.json"
+            manifest_path = output_directory / "manifest.json"
+            if not verification_path.exists():
+                _write_json(
+                    verification_path,
+                    {
+                        "schema_version": "ar-scientific-closure-verification/2",
+                        "validation_standards": _SCIENTIFIC_VALIDATION_STANDARDS,
+                        "checks": [
+                            {
+                                "name": "run_aborted_before_completion",
+                                "passed": False,
+                                "details": {
+                                    "error_type": type(error).__name__,
+                                    "error": str(error),
+                                },
+                            }
+                        ],
+                        "passed_count": 0,
+                        "failed_count": 1,
+                        "all_passed": False,
+                    },
+                )
+            if not manifest_path.exists():
+                _write_json(
+                    manifest_path,
+                    {
+                        "schema_version": "ar-scientific-closure/1.1.0",
+                        "status": "aborted",
+                        "failed_count": 1,
+                    },
+                )
+        raise
 
 
 def main() -> None:

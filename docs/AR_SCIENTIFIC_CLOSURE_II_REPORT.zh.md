@@ -50,23 +50,25 @@
 `python -m scripts.run_ar_scientific_closure` 重新运行 AR-01–AR-09，输出 `reports/ar-scientific-closure-20261221/`（本地忽略目录）：
 
 - **坐标精度**：CSV 浮点使用 `.17g`；`wavelength_nm` 用十进制文本保留亚 ULP 差异。AR-03 的 33,378 行 CSV 中 `wavelength_nm` 文本 33,378 个唯一值（不再因 float64 换算重复）。
-- **运行元数据**：`manifest.json` 的 `run_metadata` 记录开始/结束 UTC、运行耗时（最终一次约 49 s）、Git HEAD 与脏工作树标志；生成时为提交 `29da31c` 加当前未提交 Closure II 改动（`git_dirty=true`）。
+- **运行元数据**：`manifest.json` 的 `run_metadata` 记录开始/结束 UTC、运行耗时（约 49 s）、Git HEAD 与脏工作树标志；固定提交后的最终验证在干净工作树（`git_dirty=false`）上重新运行并记录其 HEAD。
 - **采样峰值与真实跃迁分离**：
   - `sampled_peaks.csv`：来自计算谱网格的采样峰值 TOP20，显式 `table_type=sampled_grid_peak`；
   - `transitions.csv`：实际使用的真实 NIST/CR 跃迁元数据（跃迁 ID、上下能级、波长、介质、观测/理论波长、Einstein A、相对强度、参考与快照身份）。AR-01 为 332 条 Ar I；AR-02 为 628 条（332 Ar I + 296 Ar II）；AR-03/AR-08 为 29 条 CR 跃迁；AR-06/AR-09 为 628 条空气 NIST 跃迁。
 - **审查状态边界**：每个源案例的 `review_status` 显式记录；未由服务设置时写 `review_status_explicit=false` 与说明，不冒称人工审查。清单审查状态在 `data-readiness.json` 与 `manifest.json` 的 `data_review_status` 中集中列出。
-- **光谱图片跨空白错误连线检查**：所有线谱/图集光谱使用 `_plot_masked_spectrum`，在阈值为空的区域及超过 `gap_limit_nm` 的间隔插入 NaN 断开；`plot-gap-checks.json` 记录 16 项图检查（含 AR-01/02/03/06/07/09 与图集），全部通过。最大连续连接间距分别为：AR-01/02 `1.61e-4 nm`、AR-03 `2.50e-3 nm`、AR-06 `4.72e-3 nm`、AR-09 `3.33e-2 nm`、AR-07 扫描 `0.8375 nm`（均小于各自阈值）。时间分辨图使用光栅化 `imshow`，避免超大矢量文件。
+- **光谱图片跨空白错误连线检查**：线谱与图集光谱使用 `_plot_masked_spectrum`，在阈值为空的区域及超过 `gap_limit_nm` 的间隔插入 NaN 断开；离散仪器观测图保留连续像素连接并记录轴间距检查，图集衰减曲线由已检查光谱派生。`plot-gap-checks.json` 记录 16 项图检查（含 AR-01/02/03/06/07/09 与图集），全部通过。最大连续连接间距分别为：AR-01/02 `1.61e-4 nm`、AR-03 `2.50e-3 nm`、AR-06 `4.72e-3 nm`、AR-09 `3.33e-2 nm`、AR-07 扫描 `0.8375 nm`（均小于各自阈值）。时间分辨图使用光栅化 `imshow`，避免超大矢量文件。
 
 ## 5. 独立科学验证
 
 完整标准、方法与结果见 [AR_SCIENTIFIC_CLOSURE_II_VALIDATION.zh.md](AR_SCIENTIFIC_CLOSURE_II_VALIDATION.zh.md)。摘要：
 
 - 15 态 CR 稳态：独立重组 15×15 速率矩阵并用 SVD 零空间求解，与生产解最大相对差 `3.90e-12`（标准 `<1e-8`），独立残差 `9.04e-21`。
-- 共享上能级分支比与积分强度：9 分支 NIST Ar I 上能级分支比和为 1（偏差 0），选定的 586.1934/803.94292 nm 分支谱积分强度比相对差 `6.41e-12`（标准 `<1e-8`）。
+- 共享上能级分支比与积分强度：选定 9 分支 NIST Ar I 上能级；分支分数按定义归一化（该求和恒等不作为独立验证证据），验证证据为选定的 586.1934/803.94292 nm 分支谱积分强度比与独立 Einstein-A 比相对差 `6.41e-12`（标准 `<1e-8`）。
 - 采样网格收敛：Ar I 740–820 nm 在 0.05/0.1/0.2 nm 采样下总积分辐射最大相对差 `4.92e-6`（标准 `<1e-4`）。
-- 均匀平板解析传输：7 个光学深度样本与解析式最大相对差 `0.0`（标准 `<1e-12`）。
+- 均匀平板解析传输：独立用 64 点 Gauss–Legendre 深度积分参考 `∫_0^1 exp(-tau s) ds` 对照生产闭式算子，7 个光学深度样本最大相对差 `2.38e-14`（绝对差 `4.44e-16`，标准 `<1e-12`）。
 - 瞬态 CR 稳态极限：2 ms 常驱动 Radau 解与瞬态 provider 矩阵独立 SVD 稳态最大相对差 `2.02e-9`（标准 `<1e-6`）；AR-08 余辉峰值在 18 µs，后脉冲/峰值比 `1.35e-7`。
 - 阵列/扫描仪器计数：独立卷积/矩形通带 + 光子加权 + 暗计数积分与生产结果的阵列总计数相对差 `7.05e-4`、扫描 `7.84e-5`，均在预设标准内。
+
+口径限制：采样网格验证是同一实现的网格自收敛；CR 与瞬态验证复用权威速率过程/provider 数据但独立实现矩阵装配/SVD 或 ODE 终值对照；共享上能级与均匀平板核对的是同一快照/公式或传输算子解析式；这些均不是独立数据源或实验验证，不宣称 E4–E6。
 
 ## 6. Ar 科研计算图集
 
@@ -101,7 +103,7 @@
 本轮质量门禁实测结果：
 
 - `python -m scripts.run_ar_scientific_closure`：9 个案例、30 项检查全部通过（`checks_failed=0`）。
-- `pytest tests/test_ar_scientific_closure_ii.py tests/test_v091_scientific_regressions.py tests/test_v09_authoritative_entries.py -q`：32 passed（含 14 项 Closure II 新测试与 18 项科学/权威入口回归）。
+- `pytest tests/test_ar_scientific_closure_ii.py tests/test_v091_scientific_regressions.py tests/test_v09_authoritative_entries.py -q`：33 passed（含 15 项 Closure II 新测试与 18 项科学/权威入口回归）。
 - `python -m ruff check .`：All checks passed；`python -m mypy src backend`：502 个源文件无问题。
 - `python -m scripts.audit_package_imports --check`：V0.3 依赖边界与 L0–L6 架构边界通过。
 - `python -m scripts.check_architecture_compliance`：19 项检查，`failed: 0`。

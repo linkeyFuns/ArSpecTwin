@@ -4,7 +4,7 @@
 
 ## 2026-12-21 Ar Scientific Closure II（PR #49 整改、独立验证与图集）
 
-在 `main@781d0f8` 与 PR #49 基础上完成 Closure II：严格核验 8 个必需数据来源/14 个原始与辅助文件（含实际使用的 NGFSRDW stage157/158 共 7 个原始文件，全部 SHA-256 匹配；M2 loader 12 个来源绑定验证通过）；修复验证失败退出码、CSV 精度/运行时间/提交身份、采样峰值与真实跃迁表分离、审查状态与模拟假设边界及跨空白连线；新增 14 项反例/行为测试与 6 类独立参考验证（CR SVD 布居、共享上能级分支/强度、网格收敛、均匀平板解析、瞬态稳态极限、阵列/扫描计数积分），生成 6 幅 Ar 科研图集与 AR-EXP-01 实验准备方案。9 个案例、30 项检查全部通过；全部保持模拟假设/本阶段数值验证（E2，未宣称 E4–E6），真实实验数据缺失与层 D 耦合 CR 阻塞已显式记录；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`。
+在 `main@781d0f8` 与 PR #49 基础上完成 Closure II：严格核验 8 个必需数据来源/14 个原始与辅助文件（含实际使用的 NGFSRDW stage157/158 共 7 个原始文件，全部 SHA-256 匹配；M2 loader 12 个来源绑定验证通过）；修复验证失败退出码、CSV 精度/运行时间/提交身份、采样峰值与真实跃迁表分离、审查状态与模拟假设边界及跨空白连线；新增 15 项反例/行为测试与 6 类独立参考验证（CR SVD 布居、共享上能级分支/强度、网格收敛、均匀平板解析、瞬态稳态极限、阵列/扫描计数积分），生成 6 幅 Ar 科研图集与 AR-EXP-01 实验准备方案。9 个案例、30 项检查全部通过；全部保持模拟假设/本阶段数值验证（E2，未宣称 E4–E6），真实实验数据缺失与层 D 耦合 CR 阻塞已显式记录；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`。
 
 
 ## 2026-12-21 Ar Scientific Closure（AR-01–AR-09 实际运行与验证）
