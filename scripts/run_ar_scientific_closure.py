@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -77,6 +78,15 @@ def _write_csv(path: Path, header: list[str], rows: list[list[Any]]) -> None:
 
 def _sha256_bytes(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def _git_head() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def _strict_json(path: Path) -> Any:
@@ -454,7 +464,7 @@ def _instrument_config(svc: VirtualLabService, config_id: str = _INSTRUMENT_ID) 
     raise ValueError(f"missing builtin instrument {config_id}")
 
 
-def _independent_cr_matrix_check(spec: Any) -> dict[str, Any]:
+def _authoritative_cr_matrix_recheck(spec: Any) -> dict[str, Any]:
     pop = spec.population_model
     rad = spec.radiation_structure
     rep = spec.spectral_representation
@@ -497,8 +507,8 @@ def _independent_cr_matrix_check(spec: Any) -> dict[str, Any]:
         "population_finite_nonnegative": bool(
             np.all(np.isfinite(population)) and np.all(population >= 0.0)
         ),
-        "independent_relative_residual": relative_residual,
-        "independent_column_conservation_error": column_error,
+        "rechecked_relative_residual": relative_residual,
+        "rechecked_column_conservation_error": column_error,
         "total_population_m3": total_density,
         "neutral_density_m3": float(pop.neutral_argon_density_m3),
         "total_density_relative_difference": abs(
@@ -533,8 +543,8 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     )
     center_m = 750.0e-9
     sigma_m = 20.0e-12
-    gamma_m = 20.0e-15
-    voigt_offsets = np.linspace(-2.0e-9, 2.0e-9, 400001)
+    gamma_m = 5.0e-12
+    voigt_offsets = np.linspace(-40.0e-9, 40.0e-9, 400001)
     voigt_grid = center_m + voigt_offsets
     repo_voigt = repository_voigt_profile(voigt_grid, center_m, sigma_m, gamma_m)
     scipy_voigt = scipy_voigt_profile(voigt_grid - center_m, sigma_m, gamma_m)
@@ -548,7 +558,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         "lorentz_hwhm_m": gamma_m,
         "sample_max_abs_difference_per_m": voigt_max_abs_diff,
         "sample_max_relative_difference": voigt_max_rel_diff,
-        "numerical_integral_truncated_pm_2nm": voigt_integral,
+        "numerical_integral_truncated_pm_40nm": voigt_integral,
         "integral_abs_error_vs_unit_area": abs(voigt_integral - 1.0),
     }
     _write_json(output_directory / "voigt-check.json", voigt_details)
@@ -621,7 +631,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     _save_plot(ar01_dir, figure)
     record(
         "AR-01_independent_einstein_a_and_population_radiance",
-        independent01["relative_difference"] < 0.02,
+        independent01["relative_difference"] < 1.0e-6,
         independent01,
     )
     record(
@@ -731,7 +741,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     _save_plot(ar02_dir, figure)
     record(
         "AR-02_mixed_independent_radiance",
-        independent02["relative_difference"] < 0.02,
+        independent02["relative_difference"] < 1.0e-6,
         independent02,
     )
     record(
@@ -798,7 +808,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     population03_check = _ensure_finite_nonnegative(populations03, "CR population_m3")
     residual03 = float(kinetics03["relative_residual"])
     conservation03 = float(kinetics03["column_conservation_error"])
-    independent03 = _independent_cr_matrix_check(spec03)
+    independent03 = _authoritative_cr_matrix_recheck(spec03)
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
     mask = e03 > 1e-6
@@ -812,11 +822,12 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "spectrum_basics": basics03,
             "kinetics_diagnostics": kinetics03,
-            "independent_matrix_check": independent03,
+            "authoritative_matrix_recheck": independent03,
             "population_nonnegative_finite": population03_check,
             "state_count_is_15": kinetics03["state_count"] == 15,
-            "relative_residual_below_1e-9": abs(residual03) < 1.0e-9,
+            "relative_residual_below_1e-11": abs(residual03) < 1.0e-11,
             "column_conservation_error_below_1e-6": abs(conservation03) < 1.0e-6,
+            "residual_threshold_basis": ("tests/test_v091_scientific_regressions.py uses < 1e-11"),
             "column_conservation_threshold_basis": (
                 "tests/test_v091_scientific_regressions.py uses < 1e-6"
             ),
@@ -828,22 +839,24 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     )
     record(
         "AR-03_cr_steady_residual_and_conservation",
-        abs(residual03) < 1.0e-9 and abs(conservation03) < 1.0e-6,
+        abs(residual03) < 1.0e-11 and abs(conservation03) < 1.0e-6,
         {
             "relative_residual": residual03,
             "column_conservation_error": conservation03,
+            "residual_threshold": 1.0e-11,
             "column_conservation_threshold": 1.0e-6,
+            "threshold_basis": "tests/test_v091_scientific_regressions.py",
         },
     )
     record(
-        "AR-03_independent_cr_matrix_residual",
+        "AR-03_authoritative_cr_matrix_residual_recheck",
         bool(
             independent03["matrix_finite"]
             and independent03["source_finite"]
             and independent03["population_finite_nonnegative"]
             and independent03["state_count"] == 15
-            and independent03["independent_relative_residual"] < 1.0e-9
-            and independent03["independent_column_conservation_error"] < 1.0e-6
+            and independent03["rechecked_relative_residual"] < 1.0e-11
+            and independent03["rechecked_column_conservation_error"] < 1.0e-6
         ),
         independent03,
     )
@@ -1013,6 +1026,9 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "case_id": "AR-04",
             "status": "executed",
+            "evidence_level": "E2",
+            "simulation_assumption_only": True,
+            "experimental_validation": False,
             "sweep_run_id": sweep04.run_id,
             "dataset_sha256": sweep04.dataset_sha256,
             "leakage_audit_passed": sweep04.leakage_audit.passed,
@@ -1247,6 +1263,9 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "case_id": "AR-05",
             "status": "executed",
+            "evidence_level": "E2",
+            "simulation_assumption_only": True,
+            "experimental_validation": False,
             "te_sweep_run_id": sweep05_te.run_id,
             "ne_sweep_run_id": sweep05_ne.run_id,
             "te_dataset_sha256": sweep05_te.dataset_sha256,
@@ -1272,12 +1291,15 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     record(
         "AR-05_cr_residuals_within_threshold",
         all(
-            abs(float(row[3])) < 1e-9 and abs(float(row[4])) < 1e-6 for row in te_rows05 + ne_rows05
+            abs(float(row[3])) < 1e-11 and abs(float(row[4])) < 1e-6
+            for row in te_rows05 + ne_rows05
         ),
         {
             "max_abs_residual": max(abs(float(r[3])) for r in te_rows05 + ne_rows05),
             "max_abs_column_conservation": max(abs(float(r[4])) for r in te_rows05 + ne_rows05),
+            "residual_threshold": 1.0e-11,
             "column_conservation_threshold": 1.0e-6,
+            "threshold_basis": "tests/test_v091_scientific_regressions.py",
         },
     )
     record(
@@ -1544,6 +1566,9 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "case_id": "AR-07",
             "status": "executed",
+            "evidence_level": s07_source["evidence_level"],
+            "simulation_assumption_only": True,
+            "experimental_validation": False,
             "source_run_id": s07_source["run_id"],
             "source_spectrum_sha256": s07_source["spectrum_sha256"],
             "observation_run_id": observed.run_id,
@@ -1567,7 +1592,6 @@ def run_all(output_directory: Path) -> dict[str, Any]:
             "scanning_channel_count": int(scan_axis_nm.size),
             "scanning_observation_finite_nonnegative": scan_basics,
             "calibrated_absolute_counts": observed.calibrated_absolute_counts,
-            "experimental_validation": observed.experimental_validation,
         },
     )
     axis_min = float(obs_axis_nm[0])
@@ -1821,22 +1845,30 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         }
     )
 
+    for entry in case_summaries:
+        case_dir = cases_root / entry["case_id"]
+        entry["files"] = sorted(
+            path.relative_to(case_dir).as_posix() for path in case_dir.rglob("*") if path.is_file()
+        )
+
     manifest = {
         "schema_version": "ar-scientific-closure/1.0.0",
         "scientific_closure": "Ar Scientific Closure",
         "generated_at": "2026-12-21",
+        "base_commit": _git_head(),
         "authoritative_entry_points": [
             "backend.virtual_lab.VirtualLabService.synthesize_spec",
             "backend.virtual_lab.VirtualLabService.observe_spec",
             "backend.virtual_sweep.run_workbench_sweep",
         ],
         "cases": case_summaries,
+        "reproduce_command": ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure",
         "data_readiness_file": "data-readiness.json",
         "verification_file": "verification.json",
         "boundaries": {
             "simulation_assumption_only": True,
             "experimental_validation": False,
-            "evidence_levels": ["E2", "E3"],
+            "reported_evidence_levels": ["E2"],
             "not_claimed": ["E4", "E5", "E6"],
             "EXP-AR-v1.0.0": "PAUSED / BLOCKED",
             "layer_D": "BLOCKED",
