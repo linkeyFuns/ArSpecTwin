@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.12-B/C/D + V0.13-A/B 最终验收与复审闭环（固定提交 `de71d63`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。两轮独立只读复审 Required 闭环：`6019abc` 修复观测绑定动力学/速率表/准入/光学厚度 provenance、扫描归档基于归一化耗时摘要重放、稳态后端拒绝瞬态字段、前端 pending 编辑失效竞态与重放 abort/序列守卫；`de71d63` 兼容旧扫描归档摘要并修复前端瞬态切稳态隐藏字段回归、`list_runs` 清单路径约束与重放失败残留徽标。新增对应后端/E2E 回归。
+2. **能力**。五里程碑均达到阶段验收：科学契约加固与 Windows HTTP 稳定（V0.12-B）、多窗口/多波段联合诊断（V0.12-C）、独立解析/重复恢复/性能验证（V0.12-D）、统一合成耦合 CR 工作台与 CLI/REST/React 入口（V0.13-A）、只读实验研究准备适配（V0.13-B）；证据始终限定 synthetic E2/E3。
+3. **命令与结果**。定向/回归：新增 20 项测试、耦合 CR 回归 42 passed、V0.13-A 后端/治理 27 passed、实验接口回归 26 passed；Ruff 全仓通过；mypy 501 文件；19 项架构守卫 failed: 0；OpenAPI 类型一致；教材 PASSED；前端 lint 0/0、23 unit、build、Playwright 8 passed；全量适用本地回归（Python 3.13.17）**3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）**；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。不更改已审批物理公式、默认假设或权威求解器；ADR-0030 仍为 Proposed；缓存优化结果摘要一致；全部合成 E2/E3 证据，未宣称真实实验 E4–E6；层 D、`m2_eedf`、`EXP-AR-v1.0.0` 门禁不变。
+5. **已知问题与未运行项**。本机无 Python 3.12，3.12 矩阵依赖未运行的 GitHub CI；分支未推送/未合并/未发布（无授权）；真实数据准备需等待许可与审批；最终复核 6 条非阻塞建议记录在 `TASKS.md` 待后续加固。
+6. **接续计划**。等待负责人决定是否授权推送/PR/运行 GitHub CI（含 3.12/3.13 质量矩阵与 full CI）及是否合并；合并前如需可继续处置非阻塞建议。接手建议：任务与起始提交｜固定提交 `de71d63` 推送、CI 收口或非阻塞加固；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/授权可写实施、`high`；选择理由｜涉及远端 CI 与科学边界最终确认；交付与验收｜推送后 CI 3.12/3.13 与前端全绿、固定提交复审无未闭环 Critical/Required、门禁与冻结身份不变。
+
 ## 2026-12-21 V0.13-B 实验数据与研究准备（提交 `9e463e0`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `simulate/research_preparation.py`（规范化只读研究准备清单/原始光谱/波长标定/相对响应/可选 ILSF、处理历史与对齐残差报告）与 `tests/test_v013b_research_preparation.py` 3 项；未改现有实验/标定接口或 EXP-AR-v1.0.0 冻结边界。

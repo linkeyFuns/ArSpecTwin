@@ -1036,6 +1036,10 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
 
 
+## 五里程碑最终验收（2026-12-21，固定提交 `de71d63`）
+
+分支 `codex/v012bcd-v013ab-cr-platform`，基线 `main @ dd68c31`，最终 HEAD `de71d63`，工作树干净，未推送/未合并/未发布。独立复审两轮 Required 已修复闭环，最终复核 Critical 0 / Required 0。新增测试 20 项；耦合 CR 回归 42 passed；V0.13-A 后端/治理 27 passed；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、OpenAPI 类型一致、教材检查通过；前端 lint/23 unit/build/8 E2E 通过；全量适用本地回归（Windows Python 3.13.17）3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）；`contract_v2.py` blob 不变；层 D/`m2_eedf`/`EXP-AR-v1.0.0` 门禁与全部 synthetic E2/E3 边界保持。Python 3.12 本地不可用，GitHub CI 未运行（未授权远端写入）。非阻塞建议记录在 TASKS.md，等待负责人决定推送/PR/CI 与合并。
+
 ## V0.13-B 实验数据与研究准备（2026-12-21，提交 `9e463e0`）
 
 新增 `simulate/research_preparation.py`：规范化只读文件接口、来源/许可/单位/时间箱/积分窗口、复用既有波长多项式标定与相对响应原语、处理历史与理论-观测对齐残差报告；缺失标定/授权显式阻塞；未改 EXP-AR 冻结边界。新增测试 3 项；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。五里程碑实现完成，进入全量验收与固定提交独立复审。

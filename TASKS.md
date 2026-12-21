@@ -1,4 +1,16 @@
 # 当前任务
+## 最终验收记录（2026-12-21，固定提交 `de71d63`）
+
+基线 `main @ dd68c31d26a2148e89df17551dde5e8049932d47`，任务分支 `codex/v012bcd-v013ab-cr-platform`，最终 HEAD `de71d6345afd3f491577592de7b449a9d6772ddf`，工作树干净；未推送、未合并、未创建标签或发布（等待负责人授权）。
+
+- 里程碑提交：V0.12-B `ecb0ce3`（记录 `0d1749f`）、V0.12-C `4971e40`（记录 `60a2b40`）、V0.12-D `caf1e15` + 补修 `629ddc3`（记录 `e45fa5a`）、V0.13-A `b25eb73`（记录 `4437032`）、V0.13-B `9e463e0`（记录 `c6d3324`）；独立复审修复 `6019abc`、`de71d63`。
+- 定向与回归：新增 V0.12-B 6 / V0.12-C 4 / V0.12-D 4 / V0.13-A 3 / V0.13-B 3 共 20 项测试；V0.11/V0.12 耦合 CR 回归 42 passed；V0.13-A 后端/治理 27 passed；实验接口/导入/观测/预处理回归 26 passed；平台 HTTP 关键拒绝/并发用例连续多轮通过。
+- 静态与契约：Ruff 全仓通过；mypy 501 文件无问题；19 项架构守卫 failed: 0；OpenAPI/TypeScript 类型一致；导入边界通过；教材检查 PASSED；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
+- 前端：lint 0 warnings/0 errors；23 unit passed；build 通过；Playwright 8 passed（含新合成耦合 CR 取消/过期/失败/稳态切换/归档重放 E2E）。
+- 全量适用本地回归（Windows Python 3.13.17，CI 等效 marker 过滤）：**3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）**。本机无 Python 3.12，3.12 矩阵仅由未运行的 GitHub CI 覆盖；未授权远端写入，GitHub CI 未运行。
+- 独立只读复审：首轮 `c6d3324` Critical 0 / Required 4（观测动力学/光学厚度 provenance、扫描归档耗时确定性、稳态静默瞬态字段、前端 pending 竞态）；修复提交 `6019abc` 复核 Critical 0 / Required 2（旧扫描归档摘要兼容、前端瞬态切稳态发送隐藏字段）；修复提交 `de71d63` 最终复核 **Critical 0 / Required 0**。非阻塞建议记录：`_read_run` 逐文件路径/链接校验、非对象清单 JSON 防护、旧扫描归档摘要策略说明/负例、验证证据 dataclass 约束、`approval_record_id` 仅文本校验、观测绑定可进一步核对过程/库存/边界不变量。
+- 边界：全部验证为原创 synthetic E2/E3 夹具；未下载/导入受限真实数据；未改冻结契约或权威求解器；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` `blocked` 保持不变；真实实验 E4–E6 未执行，生产模型未放行。
+
 ## 2026-12-21 V0.12-B/C/D 与 V0.13-A/B 连续开发
 
 基线 `main @ dd68c31d26a2148e89df17551dde5e8049932d47`，任务分支 `codex/v012bcd-v013ab-cr-platform`。目标是在既有耦合 CR 正演、时间分辨、扫描、灵敏度与合成反演之上，完成科学契约加固、多时域联合诊断、独立数值验证/性能、统一科研工作台整合及实验研究准备适配。全部新增科学计算验证保持 synthetic E2/E3；不修改已审批物理公式/默认假设/权威求解器；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、冻结 `contract_v2.py` 内容身份保持不变；未经授权不推送、不合并、不发布。
