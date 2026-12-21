@@ -1,11 +1,11 @@
-## 2026-12-21 V0.15 战略纠偏与物种无关架构（进行中）
+## 2026-12-21 V0.15 战略纠偏与物种无关架构（固定提交 `cfdb724`）
 
-1. **改动**。新增 `species_contract.py`（严格物种目录、粒子态、辐射跃迁、来源、过程网络、粒子库存、独立布居组件）、`species_forward.py`、`species_kinetics_adapter.py`；`scientific_spec.py` 将 `SpeciesId` 从封闭枚举改为受限字符串并新增 `species_general` 预设与 `species_catalog`，`capability_registry.py`/`parameter_consumption.py`/`backend/virtual_lab.py` 接入 `species_general_independent` 统一算子；新增 `tests/test_v015_species_agnostic_architecture.py`；更新 OpenAPI/TypeScript 与 V0.15 文档。
-2. **能力**。非 Ar（He I/H I）合成源谱通过同一 ScientificModelSpec→Dispatcher→VirtualLabService 入口正演；通用粒子库存电荷守恒与过程网络电子变化门禁；耦合 CR 数据集可映射统一目录并保持准入/E3 边界；仪器层确认无物种分支。
-3. **命令与结果**。V0.15 新测试 4 passed；taxonomy/能力/模型规格定向 15 passed；Ruff 全仓通过；mypy 505 文件通过；19 项架构守卫 failed: 0；OpenAPI/TS 已同步；完整回归、CI/full CI 与独立审查待执行。
-4. **科学影响**。未修改已验证公式/算法/容差/门禁或冻结契约；全部验证为原创合成 E3，真实 He I/H I 数据许可待确认，未宣称 E4–E6。
-5. **已知问题与未运行项**。真实 He I/H I 数据未导入；通用耦合 CR 仅完成目录适配、尚未替换既有求解入口；物理展宽/自吸收/连续谱对通用物种暂不支持并在预检拒绝；未运行常规/full CI 与独立源码复审。
-6. **接续计划**。运行完整回归、前端与常规/full CI，启动固定提交独立只读复审，处理 Critical/Required 后汇报；V0.16+ 按报告路线推进真实许可数据与通用动力学网络。接手建议：任务与起始提交｜V0.15 验证与复审，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写收尾与独立只读审查分离、`high`；选择理由｜需核对通用契约、非 Ar 验证与冻结边界；交付与验收｜完整回归/CI 通过、固定提交无未闭环 Critical/Required、门禁不变。
+1. **改动**。新增 `species_contract.py`、`species_forward.py`、`species_kinetics_adapter.py`；`scientific_spec.py` 开放受限字符串 `SpeciesId` 并新增 `species_general` 能力/预设与 `species_catalog`（仅通用模型允许），`capability_registry.py`/`parameter_consumption.py`/`backend/virtual_lab.py`/`scene_lab.py` 接入统一算子与 422 拒绝；响应/归档透出证据等级与电荷残差；新增 V0.15 测试及战略报告/映射表/路线文档；同步 OpenAPI/TS 与 V0.16–V0.20 路线。
+2. **能力**。非 Ar He I/H I 合成谱通过同一 ScientificModelSpec→Dispatcher→VirtualLabService 入口正演并与等价给定能态一致；通用过程网络/库存电荷守恒、混合介质、非合成/未准入数据拒绝；仪器保持物种无关；旧 Ar 预设兼容、冻结契约与全部阻塞门禁不变。
+3. **命令与结果**。V0.15 测试 4 passed；相关回归 67/43/32/19 passed；Ruff 全仓通过；mypy 505 文件通过；19 项架构守卫 failed: 0；OpenAPI/TS 一致；教材 PASSED；前端 lint/unit/build 通过；PR CI `50764131149`（quality 3.12/3.13 + frontend）success；full CI `50767674292`（quality 3.12/3.13 + frontend + full）全部 success；`contract_v2.py` blob 不变。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；全部验证为原创合成 E3，真实 He/H 数据未导入，不宣称 E4–E6。
+5. **已知问题与未运行项**。真实 He I/H I 数据许可与导入待 V0.16；通用耦合 CR 仅完成目录适配、尚未替代既有求解入口；通用物种暂不支持物理展宽/自吸收/连续谱、负离子与电子伪物种；终审 Suggestion 2（补充 E3 预设回归断言、统一证据等级数据来源）；PR #47 未合并、未发布；本地未单跑未过滤全量（由 full CI full job 覆盖）。
+6. **接续计划**。等待负责人评审 PR #47；按 V0.16–V0.20 路线推进合法真实数据准入、通用过程网络接入、实测标定与稳定候选验收。接手建议：任务与起始提交｜PR #47 审查/合并决策与 V0.16 启动，起点 `cfdb724`；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜只读复核与下一阶段实现、`high`；选择理由｜需确认最终证据与许可边界；交付与验收｜负责人批准后合并、门禁与冻结身份不变。
 
 ## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
 

@@ -46,7 +46,7 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 
 - **严格类型化物种目录**（`species_contract.py`）：物种、粒子态、跃迁、来源、过程网络、库存、物种独立布居组件全部为 `StrictModel`，禁止无类型字典；目录校验唯一 ID、来源引用、态—物种一致、跃迁能量顺序、过程电荷守恒（含电子变化）。
 - **物种无关布居模型**：`SpeciesIndependentPopulationSpec` 支持每物种 `boltzmann_upper_column` 或 `prescribed_state_population` 组件，可选 `ParticleInventorySpec`；明确给定布居不是自洽等离子体动力学。
-- **统一 ScientificModelSpec**：`SpeciesId` 不再封闭枚举；新增目录驱动 `species_general` 能力/预设（能力名与预设元数据，不是旧平铺 `VirtualPhysicsRequest` 模板；旧平铺入口显式拒绝该模式，必须走 `synthesize_spec` 全量 spec 入口）与能力记录（第 9 个能力/预设），`species_catalog` 仅在通用模型下允许，挂接旧模型时构造即拒绝；不兼容组合（非光学薄、非 manual 展宽、连续谱、分子耦合、无效组分/库存、混合跃迁介质、过程 kind 与电子变化或元素不守恒）在构造/预检阶段拒绝。
+- **统一 ScientificModelSpec**：`SpeciesId` 不再封闭枚举；新增目录驱动 `species_general` 能力/预设（能力名与预设元数据，不是旧平铺 `VirtualPhysicsRequest` 模板；旧平铺入口显式 422 拒绝该模式，必须走 `synthesize_spec` 全量 spec 入口）与能力记录（第 9 个能力/预设），`species_catalog` 仅在通用模型下允许，挂接旧模型时构造即拒绝；不兼容组合（非光学薄、非 manual 展宽、连续谱、分子耦合、无效组分/库存、混合跃迁介质、过程 kind 与电子变化或元素不守恒）在构造/预检阶段拒绝。
 - **统一权威计算链**：`parameter_consumption.py` 新增算子 `species_general_independent`（支持 `source_grid_points` 与纯 Lorentz/高斯 manual 展宽）；`ScientificTaskDispatcher` 注册同一算子入口；`species_forward.py` 只复用已有线辐射率、线型、`SpectrumV2`、像素/计数原语，不引入新物理公式；服务响应透出 `evidence_level=E3` 与通用电荷残差。
 - **耦合 CR 统一适配**（`species_kinetics_adapter.py`）：`kinetic_dataset_to_species_catalog` 把合成 `AtomicKineticDataset`（可选过程/跃迁子网）映射到统一目录；外部数据集必须经 `AdmittedKinetics` 准入对象才能映射，原始 external 数据集在适配器入口即被拒绝，且不宣称 E4–E6；速率表/单位/适用域尚未迁入目录并在限制中声明，求解器与合成 E3 边界不变。
 - **仪器独立性**：未在仪器引擎中加入物种字段；测试验证同一通用谱接入理想与阵列仪器，同一阵列仪器观测 He I/H I 单物种与组合光谱。
@@ -110,6 +110,13 @@ ArSpecTwin 的首要目标是科学严谨、架构统一、可扩展的低温等
 | V0.18 | 通用虚拟仪器标定与实验接口联调 | 实测标定仪器状态的真实校准/不确定度契约；spectro-acq / spectra-platform 文件交换端到端独立验证；原始数据只读与溯源 |
 | V0.19 | He I/H I 与 Ar 参考实现的独立对照 | 独立数值/解析基准、适用域与失败拒诊覆盖；证据分级与阻塞原因报告；不替换既有 Ar 数值回归 |
 | V0.20 | 稳定候选与独立复审 | Ruff/mypy、Python 3.12/3.13、Windows 回归、完整 CI、前端与 E2E；固定提交独立只读复审无未闭环 Critical/Required；未经负责人批准不发布 |
+
+## 8.1 验证与审查记录（固定提交 `cfdb724`）
+
+- 定向：V0.15 测试 4 passed；相关架构/模型/后端回归 67/43/32/19 passed；Ruff 全仓通过；mypy 505 文件无问题；19 项架构守卫 failed: 0；OpenAPI/TypeScript 一致；教材检查 PASSED；前端 lint/unit/build 通过。
+- 远端：PR #47 CI run `50764131149`（quality 3.12、quality 3.13、frontend）success；workflow_dispatch full CI run `50767674292`（quality 3.12、quality 3.13、frontend、full）全部 success。
+- 独立只读审查：首轮（`22a598c`）Critical 1 / Required 8（来源/准入边界、旧入口、目录挂接顺序、参数消费、响应证据/残差、覆盖夸大、行尾、过程校验与文档错误）→ `f8b6939` 部分整改；二轮复核发现旧平铺 `check-compatibility` 500 与证据等级口径不一致 → `665ecb2`/`cfdb724` 修复；最终固定提交 `cfdb724` 复核 **Critical 0 / Required 0 / Suggestion 2**。
+- 冻结身份与门禁：`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS=blocked` 不变。
 
 ## 9. 回滚与未运行项
 
