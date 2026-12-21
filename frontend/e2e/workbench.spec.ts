@@ -519,6 +519,16 @@ test('runs synthetic coupled-CR workbench with stale, cancel, failure and archiv
   await expect(page.getByRole('alert')).toBeVisible()
   await temperature.fill('2.2')
 
+  // Switching back from transient edits to steady mode must not send hidden transient fields.
+  await page.getByLabel('时间工况', { exact: true }).selectOption('transient')
+  await page.getByLabel('脉冲时长 (s)', { exact: true }).fill('0.35')
+  await page.getByLabel('曝光窗口终点 (s)', { exact: true }).fill('0.18')
+  await page.getByLabel('时间工况', { exact: true }).selectOption('steady')
+  const steadyAfterTransient = responseFor(page, simulateEndpoint)
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  expect((await steadyAfterTransient).status()).toBe(200)
+  await expect(page.getByRole('heading', { name: '合成观测结果' })).toBeVisible()
+
   // Scan and sensitivity panels render authoritative backend summaries.
   const scanned = responseFor(page, '/api/scene-lab/virtual/coupled-cr/scan')
   await page.getByRole('button', { name: '运行参数扫描', exact: true }).click()

@@ -827,7 +827,12 @@ class CoupledCRWorkbenchService:
             str(manifest.get("kind", "")), result,
         )
         if manifest.get("result_sha256") != _digest(result_without_run):
-            raise SimulatorUnavailableError("coupled-CR archive result hash mismatch")
+            legacy = dict(result)
+            legacy["run_id"] = None
+            if manifest.get("kind") != "scan" or manifest.get("result_sha256") != _digest(
+                legacy
+            ):
+                raise SimulatorUnavailableError("coupled-CR archive result hash mismatch")
         return manifest, request, result
 
     def list_runs(self) -> CoupledCRRunListResponse:
@@ -838,9 +843,10 @@ class CoupledCRWorkbenchService:
                     continue
                 try:
                     safe_directory = _inside_runs_root(directory, self.runs_root)
-                    manifest = json.loads(
-                        (safe_directory / "manifest.json").read_text(encoding="utf-8")
+                    manifest_path = _inside_runs_root(
+                        safe_directory / "manifest.json", self.runs_root,
                     )
+                    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                     if manifest.get("status") != "synthetic_workbench_only":
                         continue
                     runs.append(CoupledCRRunSummary(
@@ -866,7 +872,7 @@ class CoupledCRWorkbenchService:
         )
 
     def replay_run(self, run_id: str) -> CoupledCRReplayResponse:
-        manifest, request_payload, _ = self._read_run(run_id)
+        manifest, request_payload, saved_result = self._read_run(run_id)
         kind = manifest.get("kind")
         if kind not in _REQUEST_MODELS:
             raise SimulatorUnavailableError("coupled-CR archive kind is unsupported")
@@ -901,7 +907,7 @@ class CoupledCRWorkbenchService:
         replayed_sha = _digest(
             self._result_digest_payload(str(kind), fresh.model_dump(mode="json"))
         )
-        archived_sha = str(manifest["result_sha256"])
+        archived_sha = _digest(self._result_digest_payload(str(kind), saved_result))
         kind_value = cast(
             Literal["simulate", "scan", "sensitivity", "joint"], kind,
         )

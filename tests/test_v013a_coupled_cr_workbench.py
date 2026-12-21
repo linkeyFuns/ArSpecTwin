@@ -225,6 +225,28 @@ def test_coupled_cr_archive_query_replay_cli_and_tamper(
     assert scan_replay.status_code == 200, scan_replay.text
     assert scan_replay.json()["replay_matched"] is True
 
+    # Legacy scan archives hashed elapsed_s directly remain readable and replayable.
+    scan_dir = tmp_path / "coupled_cr" / scan_run_id
+    legacy_result = json.loads((scan_dir / "result.json").read_text(encoding="utf-8"))
+    legacy_payload = {**legacy_result, "run_id": None}
+    legacy_digest = "sha256:" + __import__("hashlib").sha256(
+        json.dumps(
+            legacy_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    manifest_path = scan_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["result_sha256"] = legacy_digest
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    legacy_detail = client.get(f"/api/scene-lab/virtual/coupled-cr/runs/{scan_run_id}")
+    assert legacy_detail.status_code == 200, legacy_detail.text
+    legacy_replay = client.post(
+        f"/api/scene-lab/virtual/coupled-cr/runs/{scan_run_id}/replay",
+    )
+    assert legacy_replay.status_code == 200, legacy_replay.text
+    assert legacy_replay.json()["replay_matched"] is True
+
     # CLI executes the same authoritative service for simulation and replay.
     request_file = tmp_path / "simulate.json"
     request_file.write_text(

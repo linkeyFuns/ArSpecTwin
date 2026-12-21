@@ -62,17 +62,23 @@ function parseValues(text: string): number[] {
 }
 
 function buildSimulateRequest(form: FormState): SimulateRequest {
-  return {
+  const request: SimulateRequest = {
     mode: form.mode,
     electron_temperature_eV: Number(form.electronTemperature),
     electron_density_m3: Number(form.electronDensity),
-    pulse_duration_s: Number(form.pulseDuration),
-    afterglow_duration_s: Number(form.afterglowDuration),
-    exposure_start_s: Number(form.exposureStart),
-    exposure_end_s: Number(form.exposureEnd),
     noisy_seed: form.noisySeed.trim() === '' ? null : Number(form.noisySeed),
     save_artifact: form.saveArtifact,
   }
+  if (form.mode === 'transient') {
+    return {
+      ...request,
+      pulse_duration_s: Number(form.pulseDuration),
+      afterglow_duration_s: Number(form.afterglowDuration),
+      exposure_start_s: Number(form.exposureStart),
+      exposure_end_s: Number(form.exposureEnd),
+    }
+  }
+  return request
 }
 
 function buildScanRequest(form: FormState): ScanRequest {
@@ -84,18 +90,23 @@ function buildScanRequest(form: FormState): ScanRequest {
 }
 
 function buildSensitivityRequest(form: FormState): SensitivityRequest {
-  const base = buildSimulateRequest(form)
-  return {
-    mode: base.mode,
-    electron_temperature_eV: base.electron_temperature_eV,
-    electron_density_m3: base.electron_density_m3,
-    pulse_duration_s: base.pulse_duration_s,
-    afterglow_duration_s: base.afterglow_duration_s,
-    exposure_start_s: base.exposure_start_s,
-    exposure_end_s: base.exposure_end_s,
+  const base: SensitivityRequest = {
+    mode: form.mode,
+    electron_temperature_eV: Number(form.electronTemperature),
+    electron_density_m3: Number(form.electronDensity),
     observation_noise_std_counts: form.noiseStd.trim() === '' ? null : Number(form.noiseStd),
     save_artifact: form.saveArtifact,
   }
+  if (form.mode === 'transient') {
+    return {
+      ...base,
+      pulse_duration_s: Number(form.pulseDuration),
+      afterglow_duration_s: Number(form.afterglowDuration),
+      exposure_start_s: Number(form.exposureStart),
+      exposure_end_s: Number(form.exposureEnd),
+    }
+  }
+  return base
 }
 
 function buildJointRequest(form: FormState): JointRequest {
@@ -251,6 +262,7 @@ export function CoupledCRWorkbench() {
     replayControllerRef.current?.abort()
     const controller = new AbortController()
     replayControllerRef.current = controller
+    setReplay(null)
     try {
       const payload = await coupledCrApi.replay(runId, { signal: controller.signal })
       if (mySequence !== replaySequence.current) return
