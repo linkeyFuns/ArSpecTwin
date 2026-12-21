@@ -159,6 +159,11 @@ def apply_coupled_cr_parameters(
             raise ValueError("pulse_duration_s requires a transient experiment")
         periods[0] = replace(periods[0], duration_s=float(params["pulse_duration_s"]))
     if "instrument_exposure_s" in params:
+        if spec.mode == "transient":
+            raise ValueError(
+                "instrument_exposure_s is not supported for transient coupled-CR experiments; "
+                "exposure duration is defined by the exposure window"
+            )
         instrument = replace(instrument, exposure_s=float(params["instrument_exposure_s"]))
     if "instrument_conversion_counts_m2_sr_per_joule" in params:
         instrument = replace(

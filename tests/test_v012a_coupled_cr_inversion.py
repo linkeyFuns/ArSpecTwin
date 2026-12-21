@@ -389,3 +389,42 @@ def test_nonidentifiable_case_is_rejected_and_non_synthetic_observation_refused(
             constant, problem_id="not-synthetic",
             parameter_specs=(_density_spec(),), observation=non_synthetic,
         )
+
+
+def test_rank_deficient_rejection_archive_roundtrip(tmp_path: Path) -> None:
+    constant = _steady_spec(constant_rate=True)
+    obs = make_coupled_cr_observation(
+        constant, {"electron_temperature_eV": 2.5, "electron_density_m3": 1.2e17},
+        observation_id="constant-rate-archive", noisy_seed=None,
+        noise_model="noise_free_uniform",
+    )
+    report = solve_coupled_cr_inversion(
+        constant, problem_id="nonidentifiable-archive",
+        parameter_specs=(
+            _temperature_spec().model_copy(update={"value": 2.4}),
+            _density_spec().model_copy(update={"value": 1.1e17}),
+        ),
+        observation=obs, max_evaluations=120, relative_solution_tolerance=1e-4,
+    )
+    assert report.accepted is False
+    assert report.identifiability.is_data_locally_full_rank is False
+    assert report.reliability.rejection_reasons
+    written = write_coupled_cr_inversion_artifact(report, tmp_path / "nonidentifiable")
+    manifest = json.loads(written.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["accepted"] is False
+    assert manifest["identifiability"]["is_data_locally_full_rank"] is False
+    assert manifest["identifiability"]["data_effective_rank"] < 2
+    assert manifest["identifiability"]["condition_number_finite"] is False
+    assert manifest["identifiability"]["condition_number"] == "inf"
+    assert manifest["identifiability"]["data_fisher"]["covariance"] is None
+    assert manifest["identifiability"]["data_fisher"]["condition_number"] == "inf"
+    assert manifest["identifiability"]["data_svd"]["condition_number"] == "inf"
+    assert manifest["reliability"]["verdict"] == "rejected_unreliable_diagnostic"
+    assert any("rank" in reason for reason in manifest["reliability"]["rejection_reasons"])
+    validated = validate_coupled_cr_inversion_artifact(tmp_path / "nonidentifiable")
+    assert validated.accepted is False
+    assert validated.is_data_locally_full_rank is False
+    assert validated.data_effective_rank == report.identifiability.data_effective_rank
+    assert validated.condition_number_finite is False
+    assert validated.rejection_reasons == tuple(report.reliability.rejection_reasons)
+    assert any("rank" in reason for reason in validated.rejection_reasons)

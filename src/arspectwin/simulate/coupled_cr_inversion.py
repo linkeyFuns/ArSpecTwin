@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import json
 from dataclasses import asdict, dataclass, is_dataclass
+from math import isfinite
 from pathlib import Path
 from typing import Any, Literal
 
@@ -97,19 +98,37 @@ class ValidatedCoupledCRInversionArtifact:
     validation_scope: str
     evidence_level: Literal["E3"]
     synthetic_test_only: Literal[True]
+    rejection_reasons: tuple[str, ...] = ()
+    is_data_locally_full_rank: bool | None = None
+    data_effective_rank: int | None = None
+    condition_number_finite: bool | None = None
+
+
+def _json_float(value: float) -> float | str:
+    if isfinite(value):
+        return float(value)
+    if value > 0.0:
+        return "inf"
+    if value < 0.0:
+        return "-inf"
+    return "nan"
 
 
 def _json_value(value: Any) -> Any:
     if isinstance(value, np.ndarray):
-        return value.tolist()
+        return [_json_value(item) for item in value.tolist()]
     if isinstance(value, np.generic):
-        return value.item()
+        return _json_value(value.item())
+    if isinstance(value, bool) or value is None or isinstance(value, (int, str)):
+        return value
+    if isinstance(value, float):
+        return _json_float(value)
     if isinstance(value, dict):
         return {str(key): _json_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_value(item) for item in value]
     if hasattr(value, "model_dump"):
-        return value.model_dump(mode="json")
+        return _json_value(value.model_dump(mode="json"))
     if is_dataclass(value) and not isinstance(value, type):
         return _json_value(asdict(value))
     return value
@@ -270,7 +289,11 @@ def write_coupled_cr_inversion_artifact(
                 "data_effective_rank": report.identifiability.data_effective_rank,
                 "effective_rank": report.identifiability.effective_rank,
                 "is_data_locally_full_rank": report.identifiability.is_data_locally_full_rank,
-                "condition_number": report.identifiability.condition_number,
+                "is_locally_full_rank": report.identifiability.is_locally_full_rank,
+                "condition_number": _json_value(report.identifiability.condition_number),
+                "condition_number_finite": isfinite(
+                    float(report.identifiability.condition_number)
+                ),
                 "weakest_direction": report.identifiability.weakest_direction,
                 "strong_correlations": [
                     list(item) for item in report.identifiability.strong_correlations
@@ -360,10 +383,47 @@ def validate_coupled_cr_inversion_artifact(
         "evidence_level"
     ) != "E3":
         raise ValueError("inversion observation must remain synthetic E3")
-    if not isinstance(payload.get("identifiability"), dict) or not isinstance(
-        payload.get("reliability"), dict
+    identifiability = payload.get("identifiability")
+    reliability = payload.get("reliability")
+    if not isinstance(identifiability, dict) or not isinstance(
+        reliability, dict
     ) or not isinstance(payload.get("uncertainty_budget"), dict):
         raise ValueError("inversion artifact lacks diagnostic/uncertainty evidence")
+    accepted = payload.get("accepted")
+    if not isinstance(accepted, bool):
+        raise ValueError("inversion accepted flag is missing or invalid")
+    verdict = reliability.get("verdict")
+    rejection_reasons = reliability.get("rejection_reasons")
+    if (
+        not isinstance(verdict, str) or not verdict
+        or not isinstance(rejection_reasons, list)
+        or any(not isinstance(reason, str) or not reason for reason in rejection_reasons)
+    ):
+        raise ValueError("inversion reliability/rejection evidence is missing or invalid")
+    if accepted and rejection_reasons:
+        raise ValueError("accepted inversion artifact must not carry rejection reasons")
+    full_rank = identifiability.get("is_data_locally_full_rank")
+    effective_rank = identifiability.get("data_effective_rank")
+    condition_finite = identifiability.get("condition_number_finite")
+    condition_number = identifiability.get("condition_number")
+    if (
+        not isinstance(full_rank, bool)
+        or isinstance(effective_rank, bool)
+        or not isinstance(effective_rank, int)
+        or effective_rank < 0
+        or not isinstance(condition_finite, bool)
+        or full_rank != condition_finite
+    ):
+        raise ValueError("inversion identifiability/rank evidence is missing or invalid")
+    if condition_finite:
+        if isinstance(condition_number, bool) or not isinstance(
+            condition_number, (int, float)
+        ) or not isfinite(float(condition_number)):
+            raise ValueError("finite condition number evidence is invalid")
+    elif condition_number != "inf":
+        raise ValueError("rank-deficient condition number must be recorded as 'inf'")
+    if accepted and not full_rank:
+        raise ValueError("accepted inversion artifact must be locally full rank")
     try:
         actual_arrays_hash = file_sha256(arrays_path)
     except OSError as error:
@@ -406,8 +466,12 @@ def validate_coupled_cr_inversion_artifact(
         manifest_file_sha256=file_sha256(manifest_path),
         arrays_file_sha256=actual_arrays_hash,
         problem_id=model.problem_id,
-        accepted=bool(payload.get("accepted")),
+        accepted=accepted,
         validation_scope=str(scope),
         evidence_level="E3",
         synthetic_test_only=True,
+        rejection_reasons=tuple(rejection_reasons),
+        is_data_locally_full_rank=full_rank,
+        data_effective_rank=effective_rank,
+        condition_number_finite=condition_finite,
     )

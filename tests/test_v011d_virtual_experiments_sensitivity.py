@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import date
 
 import numpy as np
@@ -336,3 +337,30 @@ def test_experiment_observation_contract_and_parameter_validation() -> None:
         evaluate_coupled_cr_experiment(spec, {"unknown_parameter": 1.0})
     with pytest.raises(ValueError, match="electron_density_m3 must be finite"):
         evaluate_coupled_cr_experiment(spec, {"electron_density_m3": True})
+
+
+def test_transient_exposure_parameter_is_rejected_and_window_controls_counts() -> None:
+    transient = _transient_spec()
+    params = {"electron_temperature_eV": 2.0, "electron_density_m3": 1.0e17}
+    with pytest.raises(ValueError, match="instrument_exposure_s is not supported for transient"):
+        evaluate_coupled_cr_experiment(
+            transient, {**params, "instrument_exposure_s": 0.10},
+        )
+    failed = run_coupled_cr_virtual_experiment_scan(
+        transient,
+        (CoupledCRScanAxis("instrument_exposure_s", "s", (0.05, 0.10)),),
+        seed=3,
+    )
+    assert failed.success_mask.tolist() == [False, False]
+    assert all(
+        reason is not None and "instrument_exposure_s" in reason
+        for reason in failed.failure_reasons
+    )
+    baseline = evaluate_coupled_cr_experiment(transient, params)
+    short_window = dataclasses.replace(
+        transient,
+        exposures=(CoupledCRExposureWindow(0.0, 0.10),),
+        sample_times_s=(0.0, 0.10),
+    )
+    shorter = evaluate_coupled_cr_experiment(short_window, params)
+    assert not np.allclose(baseline.expected_counts, shorter.expected_counts)
