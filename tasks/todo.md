@@ -3729,6 +3729,15 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
 
+## 2026-12-21 V0.13-A 统一科研工作台整合（提交 `b25eb73`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增隔离合成夹具/能力元数据 `coupled_cr_synthetic.py`、`backend/coupled_cr_workbench.py`（模拟/扫描/灵敏度/联合/归档/重放服务）、任务注册 `coupled_cr_synthetic_workbench`、REST/CLI 统一绑定、OpenAPI 类型、前端 `CoupledCRWorkbench.tsx` 子页（虚拟实验工作区内）、后端测试与 Playwright E2E。
+2. **能力**。同一权威服务支持稳态/瞬态模拟、时间工况/曝光窗口、参数扫描、灵敏度/不确定度、多窗口/多波段联合反演、归档查询与确定性重放；CLI 与 REST 共用任务操作；前端仅展示后端结果，支持取消请求、过期结果、失败提示与重放校验。
+3. **命令与结果**。`pytest tests/test_v013a_coupled_cr_workbench.py tests/test_v09_authoritative_entries.py tests/test_v091_task_registry_and_dispatch.py tests/test_v08_r4_entries_and_dependency_guard.py -q` → 27 passed；前端 lint 0/0、23 unit、build 通过、Playwright 8 passed（含新 E2E）；Ruff 全仓通过；mypy 500 文件通过；OpenAPI 类型一致；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；仅将既有合成能力接入工作台与归档；全部 synthetic E3，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变，真实动力学未准入。
+5. **已知问题与未运行项**。工作台仅开放合成夹具能力；真实数据/受阻模型未接入；完整适用全量回归与固定提交独立只读复审待五里程碑完成后执行。
+6. **接续计划**。推进 V0.13-B 实验数据与研究准备模块：复用现有实验接缝，规范化原始光谱/格式/波长与响应标定适配、只读血缘、理论-观测对齐与报告，使用原创合成夹具验证并保持 EXP-AR-v1.0.0 冻结边界。接手建议：任务与起始提交｜V0.13-B 实验准备适配，起点 `b25eb73`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜仅复用现有实验接口与合成夹具，不引入真实受限数据；交付与验收｜适配/对齐/残差/报告/缺失原因/冻结边界测试通过。
+
 ## 2026-12-21 V0.12-D 数值验证、模型评估与性能（提交 `caf1e15`，补修 `629ddc3`）
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_validation.py`（解析/独立参考验证套件、证据等级守卫、重复合成恢复统计、性能基准）、结果不变的 Voigt 轮廓与矩阵装配有界缓存；新增 `tests/test_v012d_validation_performance.py` 4 项、`docs/V012D_VALIDATION_PERFORMANCE.zh.md`；完善 ADR-0030 的稀疏/连续驱动/自洽反馈门槛；补修联合集合结构校验的可选参数绑定支持。

@@ -1036,6 +1036,10 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
 
 
+## V0.13-A 统一科研工作台整合（2026-12-21，提交 `b25eb73`）
+
+新增合成夹具/能力元数据、`backend/coupled_cr_workbench.py` 服务、任务注册与 REST/CLI/OpenAPI 绑定、前端虚拟实验工作区「合成耦合 CR」子页与归档/重放展示。后端/治理测试 27 passed；前端 lint/23 unit/build、Playwright 8 passed；Ruff、mypy 500、OpenAPI 一致、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。下一阶段 V0.13-B 实验数据准备适配。
+
 ## V0.12-D 数值验证、模型评估与性能（2026-12-21，提交 `caf1e15`，补修 `629ddc3`）
 
 新增 `coupled_cr_validation.py`：解析/独立参考基准（二/三能级、开闭边界、极端速率、电荷粒子守恒、曝光积分与计数平衡）、证据等级防线、重复恢复统计与性能基准；对 Voigt 轮廓与矩阵装配做有界缓存且结果摘要不变；完善 ADR-0030 扩展门槛；补修联合集合校验可选绑定。新增测试 4 项；耦合 CR 回归 42 passed；Ruff、mypy 498、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。下一阶段 V0.13-A 统一科研工作台。
