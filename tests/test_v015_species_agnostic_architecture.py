@@ -513,6 +513,16 @@ def test_generic_rejects_unsupported_combinations_and_instrument_is_species_inde
         json={"species_mode": "species_general"},
     )
     assert legacy_http.status_code == 422
+    compat_http = client.post(
+        "/api/scene-lab/virtual/check-compatibility",
+        json={"physics": {"species_mode": "species_general"}, "instrument_enabled": False},
+    )
+    assert compat_http.status_code == 422
+    observe_http = client.post(
+        "/api/scene-lab/virtual/observe",
+        json={"physics": {"species_mode": "species_general"}, "instrument_enabled": False},
+    )
+    assert observe_http.status_code == 422
     # Mixed medium transitions and invalid process charge direction are rejected.
     mixed_media = _catalog().model_dump(mode="json")
     mixed_media["transitions"][0]["wavelength_medium"] = "air"

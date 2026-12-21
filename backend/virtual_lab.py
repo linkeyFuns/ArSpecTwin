@@ -65,6 +65,7 @@ from arspectwin.simulate.broadband_forward import (
     _calculate_broadband_source,
 )
 from arspectwin.simulate.capability_registry import (
+    CAPABILITY_BY_PRESET,
     CAPABILITY_REGISTRY,
     UNIMPLEMENTED_CAPABILITIES,
     DomainIntersectionResult,
@@ -1141,6 +1142,13 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
     h.update(np.ascontiguousarray(spec.wavelength_m, dtype="<f8").tobytes())
     h.update(np.ascontiguousarray(spec.spectral_density, dtype="<f8").tobytes())
     return "sha256:" + h.hexdigest()
+
+
+def _entry_evidence_level(entry: _CachedPhysicsEntry) -> Literal["E2", "E3"]:
+    record = CAPABILITY_BY_PRESET.get(entry.species_mode)
+    if record is not None:
+        return record.evidence_level
+    return entry.evidence_level
 
 
 def _entry_identity(entry: _CachedPhysicsEntry) -> VirtualSourceIdentity:
@@ -2338,7 +2346,7 @@ class VirtualLabService:
                 "review_status": entry.review_status,
                 "coupling_regime": entry.coupling_regime,
                 "n2_coupling_model": entry.n2_coupling_model,
-                "evidence_level": entry.evidence_level,
+                "evidence_level": _entry_evidence_level(entry),
                 "charge_residual_m3": entry.charge_residual_m3,
                 "simulation_assumption_only": True,
                 "experimental_validation": False,
@@ -2421,7 +2429,7 @@ class VirtualLabService:
             broadband_summary=entry.broadband_summary,
             composition_inventory=entry.composition_inventory,
             kinetics_diagnostics=entry.kinetics_diagnostics,
-            evidence_level=entry.evidence_level,
+            evidence_level=_entry_evidence_level(entry),
             charge_residual_m3=entry.charge_residual_m3,
             run_id=run_id,
             artifacts=artifacts,
@@ -2876,7 +2884,7 @@ class VirtualLabService:
             parameter_roles=obs.capability.parameter_roles,
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
-            evidence_level=entry.evidence_level,
+            evidence_level=_entry_evidence_level(entry),
             charge_residual_m3=entry.charge_residual_m3,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
@@ -2934,7 +2942,7 @@ class VirtualLabService:
         scope = {
             "scientific_scope": entry.scientific_scope, "missing_physics": entry.missing_physics,
             "review_status": entry.review_status,
-            "evidence_level": entry.evidence_level,
+            "evidence_level": _entry_evidence_level(entry),
             "charge_residual_m3": entry.charge_residual_m3,
             "applicability_notes": response.applicability_notes,
             "coupling_regime": entry.coupling_regime, "n2_coupling_model": entry.n2_coupling_model,
