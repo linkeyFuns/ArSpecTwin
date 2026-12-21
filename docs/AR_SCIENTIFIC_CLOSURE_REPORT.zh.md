@@ -64,8 +64,8 @@
 
 - **AR-01/AR-02**：给定有效激发温度的截断/上态 Boltzmann 近似，Ar I 与 Ar II 独立叠加；不是自洽电离平衡，不包含 Ar I–Ar II 耦合动力学、真实离子源或实验标定。模型结果证据等级由权威服务报告为 E2；NIST 清单仍待人工审查，且宽带服务响应未显式设置 `review_status`，不得据此声称已完成人工科学审查。
 - **AR-03/AR-05/AR-08**：Ar I 15 态简化 Maxwellian CR（瞬态为 Radau 驱动响应）；未闭合 Ar II 激发、逐态电离分配、辐射/双电子/三体复合、壁扩散/淬灭、溅射金属冷却和气体动力学。`m2_eedf` 维持 `unreviewed`。
-- **AR-06**：DCMS 预设的均匀平板与显式 4s 亚稳态覆盖是模拟假设；空气波长、物理展宽与连续谱均为现有近似模型，不是辐射传输或真实等离子体空间分布验证。
-- **AR-07**：`array-standard-v08` 为虚拟/合成仪器，输出为合成绝对计数，未完成真实设备绝对响应标定。
+- **AR-06/AR-09**：DCMS 与 HiPIMS 预设的均匀平板与显式 4s 亚稳态覆盖是模拟假设；空气波长、物理展宽与连续谱均为现有近似模型，不是辐射传输或真实等离子体空间分布验证；HiPIMS 工况不代表自洽高密度放电预测。
+- **AR-07**：`array-standard-v08` 与 `scanning-sr430-parametric-v08` 均为虚拟/合成仪器，输出为合成绝对计数，未完成真实设备绝对响应标定。
 - **共同边界**：全部案例 `simulation_assumption_only=true`、`experimental_validation=false`；未宣称 E4–E6；`EXP-AR-v1.0.0` 保持 `PAUSED / BLOCKED`，层 D 保持 `BLOCKED`，`AR_COUPLED_CR_READINESS=blocked`。
 
 ## 6. 磁控溅射模拟工况与阻塞问题
