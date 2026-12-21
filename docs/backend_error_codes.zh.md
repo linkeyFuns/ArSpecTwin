@@ -38,3 +38,12 @@ V0.9.3 的 `GET /api/scene-lab/virtual/runs/{run_id}/configuration` 在归档缺
 ### D6 产物校验的信任边界（O1）
 
 `validate_run_artifact`（以及 M1/M2 模拟产物的独立 `/validate`）校验包内 `manifest`、`receipt`、配置快照与 NPZ 数值数组的**内部自洽性与意外损坏/单文件篡改**；该机制不包含外部非对称密码签名，因此**不抗有意同时全量重写整包 manifest、receipt 与数组文件的恶意伪造**。科研发布或跨机构交接仍须依赖独立留存的顶层哈希与人工复核。
+
+## 前端同步接口补充（2026-12-21，V0.16）
+
+- `POST /api/diagnostics/species-recovery`：422 用于非法/缺失物种、非 `boltzmann_upper_column` 组分、非通用物种模型、数组/边界/NaN/Infinity 请求；成功返回 200 及 `evidence_level`（E3/E2）、`synthetic_test_only`、`simulation_assumption_only=true`、`experimental_validation=false`、`scientific_validation=not_validated`；拒诊以 200 `status=blocked` 与 `blocking_reasons`/`reason_code` 表达，不伪造拟合值。
+- `GET /api/experiment/research-preparation/status`：只读接口边界状态；`offline_adf_parsers_exposed=false`，`experimental_validation=false`。
+- `POST /api/experiment/research-preparation/inspect`：路径逃逸/符号链接或 junction/非法相对路径 422；缺失清单/数据根目录/文件、哈希不匹配或准备数据损坏 409；缺标定/缺授权等科学准备阻塞以 200 `report.status=blocked_*` 与 `missing_reasons` 返回，且不返回宿主机绝对路径。
+- `POST /api/run/research-workflow/report`：请求结构/理论数组配对/路径非法 422；缺失或损坏文件 409；未提供诊断回调时返回 200 `status=blocked`、`blocked_reason=authoritative_diagnosis_provider_not_configured` 与 `parameter_diagnosis=not_configured`；原理比较/网格阻塞逐阶段如实返回，不隐式重采样。
+- `POST /api/run/research-workflow/validate-archive`：路径非法 422；缺失/篡改/哈希不匹配/非严格 JSON（含 NaN/Infinity）409；成功仅返回脱敏摘要与阶段证据，不修改归档。
+- 全局请求校验错误处理器对含 `NaN`/`Infinity` 的输入稳定返回 422 严格 JSON，不再因错误响应序列化失败。

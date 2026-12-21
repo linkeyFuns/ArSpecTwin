@@ -60,6 +60,9 @@ def test_workbench_cli_and_rest_dispatch_every_required_binding(
     instrument = next(entry for entry in presets if entry["config_id"] == "array-standard-v08")
     physics = {"species_mode": "n2_sps", "source_min_nm": 332.0, "source_max_nm": 383.0}
     spec_payload = build_preset_scientific_spec("n2_sps").model_dump(mode="json")
+    species_spec_payload = build_preset_scientific_spec(
+        "species_general_al_synthetic"
+    ).model_dump(mode="json")
     run_id = "0123456789ab"
     inputs = {
         "synthesize-spec": {"scientific_spec": spec_payload},
@@ -71,6 +74,14 @@ def test_workbench_cli_and_rest_dispatch_every_required_binding(
         "fit-line": {},
         "synthetic-study": {},
         "molecular-study": {},
+        "species-recovery": {
+            "scientific_spec": species_spec_payload,
+            "species_id": "Al I",
+            "true_excitation_temperature_eV": 0.8,
+            "true_total_upper_column_density_m2": 1.0e15,
+            "initial_excitation_temperature_eV": 0.8,
+            "initial_total_upper_column_density_m2": 1.0e15,
+        },
         "sweep": {"physics": physics, "parameter": "n2_rotational_temperature_K",
                   "values": [600, 700], "instruments": [instrument]},
         "replay": None,

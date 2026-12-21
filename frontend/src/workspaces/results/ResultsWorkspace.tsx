@@ -1,12 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { experimentApi } from '../../api/services/experiment.ts'
+import { simulationApi } from '../../api/services/simulation.ts'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { Field } from '../../components/forms/Field.tsx'
 import { ErrorAlert, InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 import type { ApiResponse } from '../../api/generated/api.generated.ts'
 import { shortDigest } from '../../utils/format.ts'
+import { ResearchWorkflowPanel } from './ResearchWorkflowPanel.tsx'
 
-type ResultsTab = 'runs' | 'history' | 'intake'
+type ResultsTab = 'runs' | 'history' | 'intake' | 'research-workflow'
+type ArchivedDetail = Awaited<ReturnType<typeof simulationApi.getArchivedConfiguration>>
 
 const RUN_LABELS: Record<string, string> = {
   source: '物理源谱',
@@ -38,10 +41,31 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
   const [intakeReport, setIntakeReport] = useState<ApiResponse<'POST /api/experiment/inspect-intake'> | null>(null)
   const [intakeError, setIntakeError] = useState<string | null>(null)
   const [intakePending, setIntakePending] = useState(false)
+  const [archiveDetail, setArchiveDetail] = useState<{ runId: string; config: ArchivedDetail } | null>(null)
+  const [archiveDetailError, setArchiveDetailError] = useState<string | null>(null)
+  const [archiveDetailPending, setArchiveDetailPending] = useState(false)
+  const archiveDetailSeq = useRef(0)
 
   useEffect(() => {
     void controller.refreshRunsAndHistory()
   }, [controller])
+
+  const inspectArchiveDetail = async (runId: string) => {
+    const seq = ++archiveDetailSeq.current
+    setArchiveDetailPending(true)
+    setArchiveDetailError(null)
+    try {
+      const config = await simulationApi.getArchivedConfiguration(runId)
+      if (seq !== archiveDetailSeq.current) return
+      setArchiveDetail({ runId, config })
+    } catch (err) {
+      if (seq !== archiveDetailSeq.current) return
+      setArchiveDetail(null)
+      setArchiveDetailError(err instanceof Error ? err.message : String(err))
+    } finally {
+      if (seq === archiveDetailSeq.current) setArchiveDetailPending(false)
+    }
+  }
 
   const handleReplay = async (event: FormEvent) => {
     event.preventDefault()
@@ -72,6 +96,7 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
           { id: 'runs' as const, label: '运行归档与确定性重放' },
           { id: 'history' as const, label: '历史科研归档（只读）' },
           { id: 'intake' as const, label: '实验数据接入核查' },
+          { id: 'research-workflow' as const, label: '科研工作流（只读）' },
         ].map((item) => (
           <button
             key={item.id}
@@ -133,15 +158,26 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {(entry.kind === 'source' || entry.kind === 'observation') && (
-                        <button
-                          type="button"
-                          className="workbench-secondary"
-                          aria-label={`恢复配置 ${entry.run_id}`}
-                          disabled={runs.restoration?.status === 'pending'}
-                          onClick={() => void controller.restoreRunConfiguration(entry.run_id)}
-                        >
-                          恢复配置
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className="workbench-secondary"
+                            aria-label={`查看归档详情 ${entry.run_id}`}
+                            disabled={archiveDetailPending}
+                            onClick={() => void inspectArchiveDetail(entry.run_id)}
+                          >
+                            查看归档详情
+                          </button>
+                          <button
+                            type="button"
+                            className="workbench-secondary"
+                            aria-label={`恢复配置 ${entry.run_id}`}
+                            disabled={runs.restoration?.status === 'pending'}
+                            onClick={() => void controller.restoreRunConfiguration(entry.run_id)}
+                          >
+                            恢复配置
+                          </button>
+                        </>
                       )}
                       {Object.entries(entry.artifacts).map(([name, href]) => (
                         <a key={name} href={href} download className="font-mono text-[#184b54] underline">
@@ -154,6 +190,73 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
               </ul>
             ) : (
               <p className="text-xs text-slate-500">当前尚无已归档运行记录。</p>
+            )}
+            <ErrorAlert message={archiveDetailError} />
+            {archiveDetailPending && <p role="status" className="text-xs">正在读取归档详情…</p>}
+            {archiveDetail && (
+              <div className="rounded-md border border-slate-200 bg-slate-50/80 p-3 text-xs space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <InfoBadge>归档详情 {archiveDetail.runId}</InfoBadge>
+                  <InfoBadge>{archiveDetail.config.run_mode}</InfoBadge>
+                  {archiveDetail.config.result_summary?.evidence_level && (
+                    <InfoBadge
+                      tone={archiveDetail.config.result_summary.evidence_level === 'E3' ? 'warn' : 'ok'}
+                    >
+                      {archiveDetail.config.result_summary.evidence_level}
+                    </InfoBadge>
+                  )}
+                  <InfoBadge>experimental_validation=false</InfoBadge>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <MetricCard
+                    label="目录 ID"
+                    value={
+                      archiveDetail.config.result_summary?.species_catalog_id ??
+                      archiveDetail.config.scientific_spec.species_catalog?.catalog_id ??
+                      '—'
+                    }
+                    sub={archiveDetail.config.result_summary?.scientific_scope ?? undefined}
+                  />
+                  <MetricCard
+                    label="净电荷残差"
+                    value={
+                      archiveDetail.config.result_summary?.charge_residual_m3 == null
+                        ? '—'
+                        : String(archiveDetail.config.result_summary.charge_residual_m3)
+                    }
+                    sub="m⁻³（只读归档结果）"
+                  />
+                  <MetricCard
+                    label="审查状态"
+                    value={archiveDetail.config.result_summary?.review_status ?? '—'}
+                    sub="simulation_assumption_only / unreviewed"
+                  />
+                </div>
+                {(archiveDetail.config.scientific_spec.species_catalog?.sources ?? []).length > 0 && (
+                  <div>
+                    <div className="font-medium text-slate-700">物种目录来源与审查状态</div>
+                    <ul className="mt-1 list-disc pl-5 font-mono text-[11px] text-slate-700">
+                      {(archiveDetail.config.scientific_spec.species_catalog?.sources ?? []).map((source) => (
+                        <li key={`${source.source_id}-${source.source_version}`}>
+                          {source.source_id} v{source.source_version} · 审查：
+                          {source.scientific_review_status ?? 'unknown'} · 许可：{source.license_status} ·
+                          适用域：{source.applicability ?? '—'}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {(archiveDetail.config.result_summary?.missing_physics ?? []).length > 0 && (
+                  <div>
+                    <div className="font-medium text-slate-700">非自洽/合成限制与缺失物理</div>
+                    <ul className="mt-1 list-disc pl-5 text-slate-700">
+                      {(archiveDetail.config.result_summary?.missing_physics ?? []).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             )}
             <ErrorAlert message={runs.restoration?.error ?? null} />
             {runs.restoration?.status === 'pending' && <p role="status">正在校验归档配置…</p>}
@@ -287,6 +390,8 @@ export function ResultsWorkspace({ onOpenSimulation }: { onOpenSimulation: () =>
           </div>
         </div>
       )}
+
+      {tab === 'research-workflow' && <ResearchWorkflowPanel />}
 
       {tab === 'intake' && (
         <div className="workbench-card space-y-4">

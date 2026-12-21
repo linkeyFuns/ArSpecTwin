@@ -18,6 +18,15 @@ from backend.errors import (
     SimulatorNotFoundError,
     SimulatorUnavailableError,
 )
+from backend.research_interface import (
+    ResearchWorkflowArchiveValidationRequest,
+    ResearchWorkflowArchiveValidationResponse,
+    ResearchWorkflowReportRequest,
+    ResearchWorkflowReportResponse,
+)
+from backend.research_interface import (
+    service as research_service,
+)
 from backend.run_store import UnifiedRunManifest, read_unified_run_manifest
 from backend.runs import RUN_ID_PATTERN, RUNS_ROOT
 from backend.virtual_lab import virtual_lab_service
@@ -99,3 +108,32 @@ def get_run_manifest(kind: RunKind, run_id: str) -> UnifiedRunManifest:
         raise HTTPException(status_code=404, detail=str(err)) from err
     except SimulatorUnavailableError as err:
         raise HTTPException(status_code=409, detail=str(err)) from err
+
+
+@router.post("/research-workflow/report", response_model=ResearchWorkflowReportResponse)
+def research_workflow_report(
+    request: ResearchWorkflowReportRequest,
+) -> ResearchWorkflowReportResponse:
+    """Run the read-only normalized workflow and expose explicit stage blocks."""
+    try:
+        return research_service.workflow_report(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post(
+    "/research-workflow/validate-archive",
+    response_model=ResearchWorkflowArchiveValidationResponse,
+)
+def research_workflow_validate_archive(
+    request: ResearchWorkflowArchiveValidationRequest,
+) -> ResearchWorkflowArchiveValidationResponse:
+    """Validate a repo-relative workflow evidence archive with strict JSON checks."""
+    try:
+        return research_service.validate_workflow_archive(request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error

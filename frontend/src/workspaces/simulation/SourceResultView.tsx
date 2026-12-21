@@ -39,6 +39,15 @@ export function SourceResultView({
   })
 
   const totalLines = Object.values(result.line_counts).reduce((acc, v) => acc + v, 0)
+  const missingPhysics = result.missing_physics ?? []
+  const resolved = result.resolved_scientific_spec as unknown as {
+    species_catalog?: {
+      catalog_id?: string
+      sources?: Array<Record<string, unknown>>
+      explicit_limitations?: string[]
+    }
+  } | null | undefined
+  const catalog = resolved?.species_catalog
 
   return (
     <div className="workbench-card space-y-4">
@@ -48,9 +57,13 @@ export function SourceResultView({
           <p className="mt-0.5 text-xs text-slate-600">{result.scientific_scope}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <InfoBadge tone={result.review_status === 'unreviewed' ? 'warn' : 'ok'}>
-            {result.review_status === 'unreviewed' ? '未审核模型 (unreviewed)' : '合成模拟假设 (E2/E3)'}
+          <InfoBadge tone={result.evidence_level === 'E3' ? 'warn' : 'ok'}>
+            证据等级 {result.evidence_level}
           </InfoBadge>
+          <InfoBadge tone={result.review_status === 'unreviewed' ? 'warn' : 'ok'}>
+            {result.review_status === 'unreviewed' ? '未审核模型 (unreviewed)' : '模拟假设 / 给定布居 (simulation_assumption_only)'}
+          </InfoBadge>
+          <InfoBadge>experimental_validation=false</InfoBadge>
           <InfoBadge>{result.wavelength_medium === 'air' ? '空气波长 (AIR)' : '真空波长 (VACUUM)'}</InfoBadge>
           <button
             type="button"
@@ -84,6 +97,61 @@ export function SourceResultView({
           sub={result.coupling_regime ?? '单模型计算'}
         />
       </div>
+
+      {(result.charge_residual_m3 != null || missingPhysics.length > 0 || catalog) && (
+        <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
+          <h3 className="font-semibold text-slate-800">来源、审查状态与科学适用边界（只读）</h3>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <span className="text-slate-500">证据等级：</span>
+              <span className="font-mono">{result.evidence_level}</span>
+            </div>
+            <div>
+              <span className="text-slate-500">净电荷残差：</span>
+              <span className="font-mono">
+                {result.charge_residual_m3 == null ? '—' : `${formatSci(result.charge_residual_m3)} m⁻³`}
+              </span>
+            </div>
+            <div>
+              <span className="text-slate-500">目录 ID：</span>
+              <span className="font-mono">{catalog?.catalog_id ?? '—'}</span>
+            </div>
+            <div>
+              <span className="text-slate-500">实验验证：</span>
+              <span className="font-mono">false（不宣称 E4–E6）</span>
+            </div>
+          </div>
+          {catalog && (catalog.sources?.length ?? 0) > 0 && (
+            <div className="mt-3">
+              <div className="font-medium text-slate-700">物种目录来源与审查状态</div>
+              <ul className="mt-1 space-y-1 font-mono text-[11px] text-slate-700">
+                {(catalog.sources ?? []).map((source, idx) => (
+                  <li key={`${String(source.source_id ?? 'source')}-${idx}`}>
+                    {String(source.source_id ?? '—')} v{String(source.source_version ?? '—')} · 审查：
+                    {String(source.scientific_review_status ?? 'unknown')} · 许可：
+                    {String(source.license_status ?? 'unknown')} · 适用域：
+                    {String(source.applicability ?? '—')}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {catalog?.explicit_limitations && catalog.explicit_limitations.length > 0 && (
+            <div className="mt-2">
+              <span className="font-medium text-slate-700">目录显式限制：</span>
+              <span className="text-slate-600">{catalog.explicit_limitations.join('；')}</span>
+            </div>
+          )}
+          {missingPhysics.length > 0 && (
+            <div className="mt-2">
+              <span className="font-medium text-slate-700">缺失/限制声明：</span>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-slate-700">
+                {missingPhysics.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
       <SpectrumChart
         x={curves.wavelength_nm}

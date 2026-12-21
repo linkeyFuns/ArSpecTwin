@@ -10,9 +10,12 @@ Mounts ONLY the five authoritative domain routers:
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,6 +30,21 @@ from backend.routers import (
 )
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+
+
+def _strict_json_safe(value: Any) -> Any:
+    """Keep validation error responses strict JSON even when input contained NaN/Infinity."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else "non-finite number rejected"
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    if isinstance(value, BaseException):
+        return type(value).__name__
+    if isinstance(value, dict):
+        return {str(key): _strict_json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_strict_json_safe(item) for item in value]
+    return str(value)
 
 
 def create_app(frontend_dist: Path | None = None) -> FastAPI:
@@ -48,6 +66,15 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @application.exception_handler(RequestValidationError)
+    async def _validation_error_handler(
+        _request: Request, exc: RequestValidationError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={"detail": _strict_json_safe(exc.errors())},
+        )
 
     application.include_router(scene_lab.router)
     application.include_router(diagnostics.router)

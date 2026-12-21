@@ -779,4 +779,46 @@ describe('V09.1 Frontend 5-Workspace Architecture & Behavior', () => {
     assert.equal(h.getState().instrument.activeConfig?.ilsf_fwhm_nm?.source, 'unknown')
     assert.equal(h.getState().instrument.activeConfig?.optics_geometry, null)
   })
+
+  it('invalidates generic species recovery on draft edits and ScientificModelSpec changes', async () => {
+    const h = makeHarness((method, url) => {
+      if (method === 'GET' && url === '/api/scene-lab/virtual/preset-spec/ar_i') {
+        return { json: SAMPLE_AR_I_SPEC }
+      }
+      if (method === 'POST' && url === '/api/diagnostics/species-recovery') {
+        return {
+          json: {
+            status: 'fitted', reason_code: null, blocking_reasons: [], species_id: 'Al I',
+            catalog_id: 'synthetic', transfer_mode: 'optically_thin',
+            true_excitation_temperature_eV: 0.8, true_total_upper_column_density_m2: 1e15,
+            initial_excitation_temperature_eV: 0.65, initial_total_upper_column_density_m2: 5e14,
+            temperature_bounds_eV: [0.15, 10], column_bounds_m2: [1e8, 1e24],
+            fitted_excitation_temperature_eV: 0.8, fitted_total_upper_column_density_m2: 1e15,
+            objective: 0, evaluations: 4, evidence_level: 'E3', synthetic_test_only: true,
+            explicit_limitations: ['synthetic_recovery_only_E3'],
+          },
+        }
+      }
+      throw new Error(`unexpected ${method} ${url}`)
+    })
+    await h.controller.loadPresetTemplate('ar_i')
+    const result = await h.controller.runSpeciesRecovery()
+    assert.notEqual(result, null)
+    assert.equal(h.getState().analysis.speciesRecovery.status, 'valid')
+    assert.equal(h.getState().analysis.speciesRecovery.result?.evidence_level, 'E3')
+    h.controller.editSpeciesRecovery({ initial_excitation_temperature_eV: 0.7 })
+    assert.equal(h.getState().analysis.speciesRecovery.status, 'stale')
+    assert.equal(h.getState().analysis.speciesRecovery.result, null)
+    await h.controller.runSpeciesRecovery()
+    assert.equal(h.getState().analysis.speciesRecovery.status, 'valid')
+    h.controller.updateScientificSpec({
+      ...SAMPLE_AR_I_SPEC,
+      population_model: {
+        ...SAMPLE_AR_I_SPEC.population_model,
+        excitation_temperature_eV: 1.1,
+      },
+    } as never)
+    assert.equal(h.getState().analysis.speciesRecovery.status, 'stale')
+    assert.equal(h.getState().analysis.speciesRecovery.result, null)
+  })
 })

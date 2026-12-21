@@ -184,7 +184,10 @@ def virtual_check_compatibility(
     _mark_deprecated_flat_route(
         response, successor="/api/scene-lab/virtual/spec/check-compatibility",
     )
-    return virtual_lab_service.check_compatibility(request)
+    try:
+        return virtual_lab_service.check_compatibility(request)
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @router.post("/virtual/adapt-instrument-window", response_model=VirtualInstrumentConfig)

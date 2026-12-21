@@ -50,6 +50,7 @@ const CATEGORY_LABELS: Record<PresetTemplateDescriptor['category'], string> = {
   kinetics_cr: '碰撞辐射动力学（15 态 CR）',
   molecular: '分子与多物种光谱',
   transient: '瞬态刚性动力学',
+  species_catalog: '物种目录合成基准（E3）',
 }
 
 const PHOTON_ENERGY_OPTIONS: ReadonlyArray<{
@@ -118,7 +119,21 @@ export function ModelSpecForm({
   const catalogRange: [number, number] | null = capability?.catalog_coverage_nm ?? null
   const diagRange: [number, number] | null = capability?.diagnostic_coverage_nm ?? null
   const supportedMedia = capability?.supported_wavelength_media ?? ['vacuum', 'air']
-  const isBoltzmann = pop.kind === 'boltzmann_upper_column' || pop.kind === 'boltzmann_neutral_gas'
+  const isSpeciesGeneral = pop.kind === 'species_independent_population'
+  const hasCatalogPhysicsData = Boolean(spec.species_catalog?.physics_data)
+  const canSpeciesSelfAbsorb =
+    !isSpeciesGeneral ||
+    (pop.kind === 'species_independent_population' &&
+      pop.components.every((component) => component.kind !== 'boltzmann_upper_column'))
+  const canSpeciesContinuum =
+    !isSpeciesGeneral ||
+    (hasCatalogPhysicsData &&
+      pop.kind === 'species_independent_population' &&
+      Boolean(pop.inventory))
+  const isBoltzmann =
+    pop.kind === 'boltzmann_upper_column' ||
+    pop.kind === 'boltzmann_neutral_gas' ||
+    isSpeciesGeneral
 
   const outsideExecutable =
     (execRange !== undefined &&
@@ -136,6 +151,17 @@ export function ModelSpecForm({
     onChangeSpec({
       ...spec,
       population_model: { ...pop, ...patch } as ScientificModelSpec['population_model'],
+    })
+  }
+
+  const updateGenericComponent = (index: number, patch: Record<string, unknown>) => {
+    if (pop.kind !== 'species_independent_population') return
+    const components = pop.components.map((component, idx) =>
+      idx === index ? ({ ...component, ...patch } as typeof component) : component,
+    )
+    onChangeSpec({
+      ...spec,
+      population_model: { ...pop, components } as ScientificModelSpec['population_model'],
     })
   }
 
@@ -206,7 +232,7 @@ export function ModelSpecForm({
           }),
     }
     const needsTransferLos =
-      pop.kind === 'boltzmann_upper_column' &&
+      (pop.kind === 'boltzmann_upper_column' || isSpeciesGeneral) &&
       (checked || (trans.self_absorption_mode ?? 'none') !== 'none')
     const nextTransfer: NonNullable<ScientificModelSpec['transfer_model']> = {
       ...trans,
@@ -223,7 +249,7 @@ export function ModelSpecForm({
     self_absorption_mode: 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override',
   ) => {
     const needsTransferLos =
-      pop.kind === 'boltzmann_upper_column' &&
+      (pop.kind === 'boltzmann_upper_column' || isSpeciesGeneral) &&
       (self_absorption_mode !== 'none' || continuumActive)
     updateTransfer({
       mode: self_absorption_mode === 'none' ? 'optically_thin' : 'uniform_slab',
@@ -403,6 +429,86 @@ export function ModelSpecForm({
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           粒子布居与动力学模型（PopulationModelSpec · {pop.kind}）
         </h3>
+
+        {pop.kind === 'species_independent_population' && (
+          <div className="space-y-3">
+            <div className="rounded-md border border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] text-slate-700">
+              <div className="font-medium text-slate-800">
+                物种目录（{spec.species_catalog?.catalog_id ?? '未加载'}）
+              </div>
+              <p className="mt-0.5">
+                参与物种：{spec.species_composition.species.join('、')}；目录来源：
+                {(spec.species_catalog?.sources ?? []).map((source) => `${source.source_id} (${source.scientific_review_status})`).join('、')}
+              </p>
+              <p className="mt-0.5 text-amber-800">
+                给定布居 / 独立叠加不是自洽多物种动力学；合成基准不代表真实 Al/Cu 原子数据或 E4–E6。
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pop.components.map((component, index) => (
+                <div key={`${component.species_id}-${index}`} className="rounded-md border border-slate-200 p-3 text-xs">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="font-medium text-slate-800">{component.species_id}</span>
+                    <span className="font-mono text-[10px] text-slate-500">{component.kind}</span>
+                  </div>
+                  {'excitation_temperature_eV' in component && (
+                    <Field label="激发温度 T_exc (eV)">
+                      <NumberInput
+                        value={component.excitation_temperature_eV}
+                        min={0.1}
+                        max={20}
+                        step={0.05}
+                        onChange={(excitation_temperature_eV) =>
+                          updateGenericComponent(index, { excitation_temperature_eV })
+                        }
+                      />
+                    </Field>
+                  )}
+                  {'total_upper_column_density_m2' in component && (
+                    <Field label="上态总柱密度 (m⁻²)">
+                      <NumberInput
+                        value={component.total_upper_column_density_m2}
+                        min={1e-6}
+                        max={1e26}
+                        onChange={(total_upper_column_density_m2) =>
+                          updateGenericComponent(index, { total_upper_column_density_m2 })
+                        }
+                      />
+                    </Field>
+                  )}
+                  {'species_number_density_m3' in component && (
+                    <Field label="物种数密度 (m⁻³)">
+                      <NumberInput
+                        value={component.species_number_density_m3}
+                        min={1e-6}
+                        max={1e28}
+                        onChange={(species_number_density_m3) =>
+                          updateGenericComponent(index, { species_number_density_m3 })
+                        }
+                      />
+                    </Field>
+                  )}
+                  {'line_of_sight_m' in component && (
+                    <Field label="光程 L (m)">
+                      <NumberInput
+                        value={component.line_of_sight_m}
+                        min={1e-6}
+                        max={100}
+                        step={0.01}
+                        onChange={(line_of_sight_m) =>
+                          updateGenericComponent(index, { line_of_sight_m })
+                        }
+                      />
+                    </Field>
+                  )}
+                  {component.kind === 'prescribed_state_population' && (
+                    <p className="text-slate-600">给定态柱密度数量：{component.populations.length}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {pop.kind === 'boltzmann_upper_column' && (
           <div className="grid gap-3 sm:grid-cols-4">
@@ -823,8 +929,10 @@ export function ModelSpecForm({
                 <SelectInput<'doppler_gas_temperature' | 'physical_plasma' | 'manual'>
                   value={(rad.broadening_mode ?? 'doppler_gas_temperature') as 'doppler_gas_temperature' | 'physical_plasma' | 'manual'}
                   options={[
-                    { value: 'doppler_gas_temperature', label: '热多普勒展宽 (T_g)' },
-                    { value: 'physical_plasma', label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' },
+                    ...(isSpeciesGeneral ? [] : [{ value: 'doppler_gas_temperature' as const, label: '热多普勒展宽 (T_g)' }]),
+                    ...(!isSpeciesGeneral || hasCatalogPhysicsData
+                      ? [{ value: 'physical_plasma' as const, label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' }]
+                      : []),
                     { value: 'manual', label: '手动线宽 (manual)' },
                   ]}
                   onChange={handleBroadeningModeChange}
@@ -888,8 +996,13 @@ export function ModelSpecForm({
                   value={(trans.self_absorption_mode ?? 'none') as 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'}
                   options={[
                     { value: 'none', label: '光学薄（无自吸收）' },
-                    { value: 'boltzmann_lower_levels', label: '均匀平板自吸收（下态玻尔兹曼）' },
-                    { value: 'explicit_4s_metastable_override', label: '均匀平板自吸收（显式 4s 亚稳态密度）' },
+                    ...(!isSpeciesGeneral || canSpeciesSelfAbsorb
+                      ? [{ value: 'boltzmann_lower_levels' as const, label: '均匀平板自吸收（下态玻尔兹曼）' }]
+                      : []),
+                    ...(isSpeciesGeneral ? [] : [{
+                      value: 'explicit_4s_metastable_override' as const,
+                      label: '均匀平板自吸收（显式 4s 亚稳态密度）',
+                    }]),
                   ]}
                   onChange={handleSelfAbsorptionChange}
                 />
@@ -904,7 +1017,7 @@ export function ModelSpecForm({
                   />
                 </Field>
               )}
-              {pop.kind === 'boltzmann_upper_column' &&
+              {(pop.kind === 'boltzmann_upper_column' || isSpeciesGeneral) &&
                 ((trans.self_absorption_mode ?? 'none') !== 'none' || Boolean(rad.include_continuum)) && (
                   <Field label="传输光程 L (m)" hint="自吸收或连续谱需要显式光程">
                     <NumberInput
@@ -963,14 +1076,21 @@ export function ModelSpecForm({
             )}
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={Boolean(rad.include_continuum)}
-                  onChange={(e) => handleContinuumToggle(e.target.checked)}
-                />
-                启用电子–离子连续谱 (free-free + free-bound)
-              </label>
+              {(!isSpeciesGeneral || canSpeciesContinuum) && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(rad.include_continuum)}
+                    onChange={(e) => handleContinuumToggle(e.target.checked)}
+                  />
+                  启用电子–离子连续谱 (free-free + free-bound)
+                </label>
+              )}
+              {isSpeciesGeneral && !canSpeciesContinuum && (
+                <span className="text-[11px] text-slate-600">
+                  通用物种连续谱需目录 physics_data 与粒子库存；当前目录配置不满足，选项已隐藏。
+                </span>
+              )}
               {rad.include_continuum && (
                 <>
                   <label className="flex items-center gap-1.5">
@@ -1005,7 +1125,7 @@ export function ModelSpecForm({
               )}
             </div>
 
-            {rad.include_continuum && (
+            {rad.include_continuum && !isSpeciesGeneral && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {freeFree && <Field label="自由–自由 Gaunt 因子 g_ff">
                   <NumberInput
@@ -1026,6 +1146,11 @@ export function ModelSpecForm({
                   />
                 </Field>}
               </div>
+            )}
+            {rad.include_continuum && isSpeciesGeneral && (
+              <p className="text-[11px] text-slate-600">
+                连续谱参数 g_ff / ξ_fb 来自物种目录 physics_data.continuum_data，不在前端覆盖全局默认值。
+              </p>
             )}
           </div>
         )}

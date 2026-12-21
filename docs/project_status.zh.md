@@ -1,6 +1,22 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-21 V0.16 前端同步：通用物种恢复、只读科研工作流与归档详情
+
+在任务分支 `feat/frontend-sync-v014-v016`（基线 `codex/v015-species-agnostic @ c3fbffb`）完成前后端同步：`SourceResultView`/`ResultsWorkspace` 只读展示 `evidence_level`、`charge_residual_m3`、目录来源/审查状态、非自洽/合成限制，并为归档提供只读详情摘要；`AnalysisWorkspace` 新增通用物种单组分合成恢复（`POST /api/diagnostics/species-recovery`，复用既有 `species_recovery.py`、注册任务/CLI/操作与请求序列号失效）；`backend/research_interface.py` 经 `experiment.py`/`run.py` 暴露只读准备状态/校验与工作流报告/归档校验（严格仓库相对路径、链接拒绝、409/422、严格 JSON、未配置诊断显式阻塞、E0/E3 边界）；`SystemWorkspace` 展示只读科研准备接口边界；取消文案明确仅停止客户端等待。未改核心物理公式/常数/算法/容差/门禁或冻结 `contract_v2.py`；未导入受限真实数据，全部为原创合成 E3/接口 E0。验证：OpenAPI/TS 一致；Ruff；mypy 508；导入边界；19 项架构守卫 failed: 0；`arspectwin.verify`；后端定向 `46 passed` 与相关回归 `37 passed`；前端 lint 0/0、unit 24 passed、build、Playwright 11 passed；教材检查通过。未推送、未合并、未发布。详见 [V0.16 前端同步报告](V016_FRONTEND_SYNC.zh.md)。
+
+## 2026-12-21 V0.15-R / V0.16 Al、Cu 物种扩展与统一架构验收（合成 E3）
+
+完成连续阶段 V0.15-R → V0.16-A/B/C：`species_contract.py` 扩展多元素化学计量、区分非辐射/动力学物种、统一来源准入（来源/版本/哈希/许可/审查状态/状态映射/单位/适用域/不确定度声明）并将旧 `synthetic_fixture` 归一化为审查状态、默认待审查并取消自由旁路；`SpeciesPhysicsDataSpec` 以严格类型化数据承载原子/线级 Stark/碰撞对/连续谱参数；`species_forward.py` 在同一通用算子 `species_general_independent` 中支持跨物种给定布居、显式 Boltzmann 配分归一化、`physical_plasma` 展宽、均匀平板自吸收与电子–离子连续谱，缺失数据失败关闭、不套用 Ar 常数；`species_benchmarks.py` 提供 Al I/Al II、Cu I/Cu II、Ar–Al、Ar–Cu、Ar–Al–Cu 原创合成基准与 3 个模板，前端在同一科学模拟入口按目录/能力动态展示合成 E3 基准与组分参数；`virtual_sweep.py` 支持通用物种参数扫描，`species_recovery.py` 仅复用既有 WLS 与正演做单组分合成恢复。真实 Al/Cu 数据与逐态 CR 速率保持 `BLOCKED_DATA`；冻结契约、层 D、`m2_eedf`、`EXP-AR` 状态不变。验收：首轮与二轮独立审查整改后（固定提交 `fb7d468` 最终复核 Critical 0/Required 0/Suggestion 2）物种/新功能 17 passed、V0.8–V0.16 与后端 207 passed、mypy 507、19 项架构守卫 failed: 0、Ruff/OpenAPI/TS/前端 lint/unit/build 通过、Playwright E2E 9 passed；已推送 PR #47（`cf7be6a` 后续文档提交），未合并、未发布；本地全量覆盖率回归未完成、远端 CI 待结果。详见 [V0.16 报告](V016_AL_CU_SPECIES_ARCHITECTURE.zh.md)。
+
+## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂）
+
+完成后续物种扩展与科研路线修订：物种优先级明确为 **Ar（既有科学回归基准）→ Al（通用能力迁移验证）→ Cu（新架构可扩展性验证）→ N、N₂ 及其离子**，Ti 及其他金属暂缓。建立全库物种—物理模型—计算算子—数据需求—验证状态矩阵，并逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断能力：薄线给定布居、`SpectrumV2`、平板传输、虚拟仪器与诊断契约可跨物种复用；Ar 专用的中性气体宽带模型、展宽常数、4s 自吸收覆盖与连续谱默认参数需泛化为严格类型化物种数据；Al/Cu 真实原子/碰撞数据未获许可前保持 `BLOCKED`，仅允许原创合成夹具 `EXPERIMENTAL_SYNTHETIC_ONLY`/E3。修订后的 V0.16–V0.20 路线与验收标准见 [V0.16 路线修订](V016_SPECIES_ROADMAP_AL_CU.zh.md) 与 [ROADMAP.md](ROADMAP.md)；未改代码、物理公式、容差或门禁，冻结契约与层 D/m2_eedf/EXP-AR 状态不变。
+
+## 2026-12-21 V0.15 战略纠偏：物种无关科学架构
+
+在分支 `codex/v015-species-agnostic`（基线 `main @ 6957e89`）完成通用等离子体光谱科学架构整改：新增严格类型化物种目录契约（物种、粒子态、辐射跃迁、来源、过程网络含电子变化与电荷守恒、粒子库存与通用布居组件），开放受限字符串 `SpeciesId` 并新增目录驱动 `species_general` 能力/预设与 `species_general_independent` 算子，经既有 `ScientificModelSpec → CapabilityRegistry → ScientificTaskDispatcher` 链分派到只复用既有线辐射/线型/`SpectrumV2` 原语的通用正演；耦合 CR 数据集新增统一目录适配器并保留 `AdmittedKinetics` 门禁与 E3 边界。以原创 He I/H I 合成夹具验证同一入口正演、Boltzmann 与给定能态等价、电荷守恒/过程网络拒绝、同一仪器观测单物种与混合光谱；未导入真实 He I/H I 数据（NIST ASD 许可仍待确认，真实数据留待 V0.16）。仪器三状态与多软件只读接口保持，未建设采集系统或新增平台入口；已实现/已验证/待数据/仅设计分类及 V0.16–V0.20 路线见 [V0.15 报告](V015_SPECIES_AGNOSTIC_ARCHITECTURE.zh.md)。冻结契约、层 D/EXP-AR 等阻塞状态不变。
 ## 2026-12-21 V0.11-A 数据独立的耦合碰撞辐射计算引擎合入 main
 
 经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。交付 ADF07 单温度点与严格数值解析规则（R1/R2）、ADF04/ADF07/ADF11 原始解析结果到规范 `KineticProcess` 的显式转换接口（R3，独立验证单位、方向与形状，禁止有效系数冒充逐态基元过程）、完善后的通用耦合 CR 引擎（多能级/多电荷态、激发/去激发、辐射、二体/三体、开闭边界、稳态/瞬态、守恒、适用域与不确定度记录）以及基于既有 `atomic_cr_spectrum`/`forward_spectrum`/通用仪器的合成正演与 NPZ/清单归档校验链。合并前 CI run 50646310994 全绿（frontend、quality 3.12/3.13；full 在 PR 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。本地全量 CI 等效测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings；新增测试 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过。全新只读复审固定提交 `0099b2b` 无 Critical/Required（首轮发现的 1 项小写 `d/e` 零值 token 误判已修复并补测）。全部输入为原创 synthetic 夹具，未下载/导入受限真实数据，不宣称真实 Ar 数据或实验验证；冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变；`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`、`m2_eedf` 仍 `unreviewed`、层 D 仍 `BLOCKED`；未创建标签或发布。后续按 [V0.11-A 文档](V011A_COUPLED_CR_ENGINE.zh.md) §7 推进受许可真实数据与独立验证。

@@ -114,7 +114,7 @@ def test_r1_broadband_parameters_enforce_branch_and_mutual_exclusion() -> None:
 
 
 def test_r1_all_eight_scientific_presets_registered_and_resolvable() -> None:
-    assert len(SCIENTIFIC_PRESETS) == 8
+    assert len(SCIENTIFIC_PRESETS) == 9
     assert set(SCIENTIFIC_PRESETS_BY_ID) == {
         "ar_i",
         "ar_i_ar_ii",
@@ -124,6 +124,7 @@ def test_r1_all_eight_scientific_presets_registered_and_resolvable() -> None:
         "m2_eedf",
         "ar_n2",
         "transient_ar_i",
+        "species_general",
     }
 
     # Verify preset -> ScientificModelSpec lossless resolution on Ar I / Ar II / N2

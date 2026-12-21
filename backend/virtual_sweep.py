@@ -40,6 +40,7 @@ from arspectwin.simulate.scientific_spec import (
     ScientificModelSpec,
     requires_positive_continuum_density,
 )
+from arspectwin.simulate.species_contract import SpeciesIndependentPopulationSpec
 from arspectwin.spectra.contract_v2 import SpectrumV2
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -100,6 +101,15 @@ def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _Sweep
                 else "ar_ii_to_ar_i_density_ratio"
             )
             bindings[abundance_field] = ("population_model", abundance_field)
+    if isinstance(pop, SpeciesIndependentPopulationSpec):
+        boltzmann_components = [
+            component for component in pop.components
+            if component.kind in ("boltzmann_upper_column", "boltzmann_partition")
+        ]
+        if len(boltzmann_components) == len(pop.components):
+            bindings["excitation_temperature_eV"] = (
+                "population_model", "components_excitation_temperature_eV",
+            )
     if isinstance(pop, MolecularRotationalBoltzmannSpec):
         bindings["n2_rotational_temperature_K"] = ("population_model", "rotational_temperature_K")
     if isinstance(pop, PrescribedArN2SuperpositionSpec):
@@ -109,7 +119,9 @@ def _sweep_bindings(spec: ScientificModelSpec) -> dict[ExtendedSweepAxis, _Sweep
     if radiation.broadening_mode in ("doppler_gas_temperature", "physical_plasma"):
         bindings["gas_temperature_K"] = ("radiation_structure", "gas_temperature_K")
     if radiation.uses_electron_inputs and isinstance(
-        pop, (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
+        pop,
+        (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec,
+         SpeciesIndependentPopulationSpec),
     ):
         bindings["electron_temperature_eV"] = ("radiation_structure", "electron_temperature_eV")
         bindings["electron_density_m3"] = ("radiation_structure", "electron_density_m3")
@@ -153,7 +165,26 @@ def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis,
         if _composition_axis_restriction(spec, parameter) is not None:
             continue
         group = spec.population_model if section == "population_model" else spec.radiation_structure
-        limits = numeric_schema_bounds(type(group).model_json_schema()["properties"][field])
+        if field == "components_excitation_temperature_eV":
+            assert isinstance(group, SpeciesIndependentPopulationSpec)
+            first = group.components[0]
+            limits = numeric_schema_bounds(
+                type(first).model_json_schema()["properties"]["excitation_temperature_eV"]
+            )
+            values = {
+                float(component.excitation_temperature_eV)
+                for component in group.components
+                if hasattr(component, "excitation_temperature_eV")
+            }
+            current_value = next(iter(values)) if len(values) == 1 else None
+        else:
+            limits = numeric_schema_bounds(type(group).model_json_schema()["properties"][field])
+            current_value = (
+                group.resolved_ar_ii_density_ratio()
+                if parameter == "ar_ii_to_ar_i_density_ratio"
+                and isinstance(group, BoltzmannNeutralGasPopulationSpec)
+                else getattr(group, field)
+            )
         if (section, field) == ("radiation_structure", "electron_density_m3") and (
             requires_positive_continuum_density(
                 spec.spectral_representation.wavelength_medium,
@@ -163,12 +194,6 @@ def workbench_sweep_axes(spec: ScientificModelSpec) -> tuple[WorkbenchSweepAxis,
             limits.pop("minimum", None)
             limits["exclusiveMinimum"] = 0.0
         quantity = quantities[parameter]
-        current_value = (
-            group.resolved_ar_ii_density_ratio()
-            if parameter == "ar_ii_to_ar_i_density_ratio"
-            and isinstance(group, BoltzmannNeutralGasPopulationSpec)
-            else getattr(group, field)
-        )
         axes.append(WorkbenchSweepAxis(
             parameter=parameter,
             field_path=f"{section}.{field}",
@@ -193,6 +218,12 @@ def _apply_sweep_parameter_to_spec(
         raise ValueError(f"unsupported sweep parameter {parameter!r} for this scientific model")
     section, field = binding
     payload = base.model_dump()
+    if section == "population_model" and field == "components_excitation_temperature_eV":
+        for component in payload["population_model"]["components"]:
+            if component.get("kind") not in ("boltzmann_upper_column", "boltzmann_partition"):
+                raise ValueError("excitation_temperature_eV sweep requires Boltzmann components")
+            component["excitation_temperature_eV"] = value
+        return ScientificModelSpec.model_validate(payload)
     payload[section][field] = value
     if parameter == "ar_ii_to_ar_i_density_ratio":
         payload[section]["single_ionization_fraction"] = None

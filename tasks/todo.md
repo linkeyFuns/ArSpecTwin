@@ -1,3 +1,48 @@
+## 2026-12-21 PR #48 CI 修复：只读科研接口绝对路径脱敏
+
+1. **改动**。`backend/research_interface.py` 新增 `_sanitize_text` 与通用绝对路径兜底脱敏，按服务 `project_root` 剥离仓库根前缀，并将残留 POSIX/Windows 宿主机绝对路径替换为文件名或占位符；所有准备/工作流/归档错误与报告 `_scrub` 统一使用该脱敏。
+2. **能力**。修复 CI 中哈希不匹配 409 响应在仓库外临时目录场景泄漏宿主机绝对路径的问题，保持严格 409/422 语义与相对路径返回。
+3. **命令与结果**。`pytest tests/test_v016_frontend_sync.py -q` → 3 passed；`pytest tests/test_backend_*.py tests/test_v016_frontend_sync.py tests/test_v09_authoritative_entries.py -q` → 56 passed；`ruff check .` 通过；`mypy src backend` 508 无问题；OpenAPI `--check` 通过；19 项架构守卫 failed: 0；`git diff --check` 通过。
+4. **科学影响**。仅修改后端错误文本脱敏，无物理公式、常数、算法、科学门禁、前端计算或冻结契约变化。
+5. **已知问题与未运行项**。本地未重跑完整前端 E2E（前端源码未改）；等待远端 PR #48 CI 重跑结果与独立只读复审。
+6. **接续计划**。推送修复提交后检查 PR #48 CI；通过后等待独立只读复审与合并授权。接手建议：任务与起始提交｜PR #48 最终 SHA 的 CI 与独立复审；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查、`high`；交付与验收｜CI 通过、无未闭环 Critical/Required、冻结身份不变。
+
+## 2026-12-21 V0.16 前端同步（通用物种恢复、只读工作流与归档详情）
+
+1. **改动**。新增 `backend/research_interface.py`、`frontend/src/workspaces/analysis/SpeciesRecoveryPanel.tsx`、`frontend/src/workspaces/results/ResearchWorkflowPanel.tsx`、`tests/test_v016_frontend_sync.py`、`docs/V016_FRONTEND_SYNC.zh.md`；扩展 `backend/diagnostics_engine.py`/`routers/diagnostics.py`/`experiment.py`/`run.py`/`virtual_lab.py`/`main.py`、`task_registry.py`、`workbench_operations.py`/`workbench_cli.py`；前端 `SourceResultView`/`ResultsWorkspace`/`SystemWorkspace`/`AnalysisWorkspace`/`CoupledCRWorkbench`/`workbenchState.ts`/API services/E2E/behavior tests；同步 OpenAPI/TS 与守卫绑定。
+2. **能力**。通用物种结果与归档只读展示证据等级、电荷残差、目录来源/审查状态、限制声明；Analysis 新增通用物种单组分合成恢复（复用既有核心，严格响应与拒诊/阻塞展示）；Results/System 接入只读科研准备校验、工作流阶段报告（未配置诊断显式阻塞）与归档严格 JSON 校验，路径/链接逃逸拒绝且不泄漏宿主机绝对路径；离线 ADF 解析器不暴露 Web；取消文案仅停止客户端等待。
+3. **命令与结果**。OpenAPI `--check` 通过；`ruff check .` 通过；`mypy src backend` 508 无问题；导入边界 508 模块/128 包边；19 项架构守卫 failed: 0；`python -m arspectwin.verify` 通过；`pytest tests/test_backend_*.py tests/test_v016_frontend_sync.py -q` 46 passed；相关回归 37 passed；前端 lint 0/0、unit 24 passed、build、Playwright 11 passed（新增 2 项 E2E，0 控制台/网络错误）；教材检查通过；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+4. **科学影响**。未修改核心物理公式、常数、默认假设、算法、容差、实验门禁或冻结契约；全部新增验证为原创合成 E3/接口 E0；真实数据与 E4–E6 未涉及；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED/BLOCKED` 不变。
+5. **已知问题与未运行项**。未执行完整未过滤 pytest/带覆盖率 CI 迁移实测；未执行独立只读复审；未推送、未合并、未发布；前端“停止等待”仍不会终止后端同步计算（已在文案明示）；研究准备/工作流 Web 入口不注入诊断回调，故参数诊断阶段显式 `not_configured/blocked`；旧归档缺 `result_summary` 时只读摘要缺省显示。
+6. **接续计划**。等待独立只读审查（重点：路径/链接安全、严格 JSON 409/422、E0/E3 边界、任务/CLI 绑定、核心库/冻结契约未改动），负责人授权后推送分支并创建/更新 PR；按 CI 与审查意见闭环后再决定合并。接手建议：任务与起始提交｜本分支 HEAD 的独立只读复审与推送/PR 收尾；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查、`high`；选择理由｜需分离核对后端安全与前端交互；交付与验收｜固定 SHA 无未闭环 Critical/Required、CI 通过、门禁与冻结身份不变。
+
+## 2026-12-21 V0.15-R / V0.16-A/B/C Al、Cu 物种扩展与统一架构（合成 E3）
+
+1. **改动**。`species_contract.py` 增加多元素 `ElementCountSpec`、来源准入字段/派生准入状态与物理数据（原子/Stark/碰撞对/连续谱）严格类型、`BoltzmannPartitionPopulationComponent`；`species_forward.py` 支持非辐射物种、配分归一化、通用 `physical_plasma`、均匀平板自吸收和通用连续谱；`broadening.py` 增加显式物种参数路径且保留 Ar 默认；`scientific_spec.py`/`parameter_consumption.py`/`capability_registry.py`/`virtual_lab.py` 放开并约束通用组合与证据等级；新增 `species_benchmarks.py`、`species_recovery.py`；`virtual_sweep.py` 支持通用组分温度/电子参数扫描；前端 `ModelSpecForm.tsx` 通用物种面板与模板；同步 OpenAPI/TS、新增 V0.16 测试与报告。
+2. **能力**。Al I/Al II、Cu I/Cu II 与 Ar–Al/Cu 混合基准走同一 `species_general_independent` 链路，支持给定/配分布居、薄/平板吸收、物理展宽、连续谱、虚拟仪器、扫描与单组分合成恢复；缺失数据失败关闭，不套用 Ar 常数；非辐射物种可只参与库存/动力学；真实来源准入/审查/状态映射校验生效；无元素专用求解器、页面或平行工作台。
+3. **命令与结果**。`pytest tests/test_v015_species_agnostic_architecture.py tests/test_v016_species_extension.py -q` → 17 passed；`pytest tests/test_v08*.py tests/test_v09*.py tests/test_v015*.py tests/test_v016*.py tests/test_backend*.py -q` → 207 passed；`python -m ruff check .` 通过；`python -m mypy src backend` 507 无问题；19 项架构守卫 failed: 0；导入边界通过（507 模块/128 包边）；OpenAPI/TS 一致；前端 lint 0/0、build 通过、unit 23 passed、Playwright E2E 9 passed；五组历史 Ar 正演重放 `5 cases matched exactly.`；教材检查通过。
+4. **科学影响**。未修改已验证公式、常数、默认假设、算法、科学容差或实验门禁；全部新增验证为原创合成 E3；真实 Al/Cu 数据、逐态 CR 速率与 E4–E6 保持 `BLOCKED_DATA`；冻结 `contract_v2.py` blob、层 D、`m2_eedf`、`EXP-AR-v1.0.0`、`AR_COUPLED_CR_READINESS` 不变。
+5. **已知问题与未运行项**。真实 Al/Cu 原子/展宽/连续谱/CR 数据未获许可未导入；V0.16 通用目录连续谱不含子壳层边结构、自吸收为均匀平板线吸收；前端未新增真实数据上传/管理页面；独立只读审查首轮 1/7、二轮 0/2，固定提交 `fb7d468` 最终复核 Critical 0/Required 0/Suggestion 2；本地全量过滤覆盖率回归未在收尾窗口内完成（已停止，不宣称通过）；远端 3.12/3.13/full CI 运行中/待结果。
+6. **接续计划**。按报告 §9 启动 V0.17：N/N₂/N₂⁺/NO/AlN 数据许可与状态映射盘点、统一分子带/过程网络设计与 N₂ 参考预设回归，缺数据保持 `BLOCKED`；保持 Ar/Al/Cu 回归与冻结状态。接手建议：任务与起始提交｜V0.17 分子光谱及反应性等离子体准入计划，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜规划/可写实现与独立只读审查分离、`high`；选择理由｜需同时核对分子带科学模型、多元素过程守恒与许可边界；交付与验收｜V0.17 准入矩阵/阻塞清单/合成架构测试，既有回归与门禁不变。
+
+## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，仅文档）
+
+1. **改动**。新增 `docs/V016_SPECIES_ROADMAP_AL_CU.zh.md`：全库物种—物理模型—计算算子—数据需求—验证状态矩阵，逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断的通用性和科学适用条件；明确 Ar 基准、Al 通用迁移验证、Cu 可扩展性验证、N/N₂ 及离子后延、Ti 及其他金属暂缓；修订 V0.16–V0.20 路线与验收标准；同步 `docs/ROADMAP.md`、V0.15 报告 §8、`docs/project_status.zh.md`、`tasks/plan.md`、`TASKS.md`、`CHANGELOG.md`。
+2. **能力**。形成后续物种扩展的权威路线与矩阵；结论为薄线给定布居、线型、平板传输、`SpectrumV2`、虚拟仪器与诊断契约为 `REUSABLE`；Ar 专用中性气体宽带模型、展宽/连续谱默认参数与 4s 自吸收覆盖需泛化为严格类型化物种数据（`EXTEND_REQUIRED`）；Al/Cu 真实原子、展宽与 CR 数据未获许可前为 `BLOCKED_DATA`，仅允许原创合成夹具 `EXPERIMENTAL_SYNTHETIC_ONLY`/E3；稳态/瞬态 CR 复用通用耦合 CR 引擎与 `AdmittedKinetics`，不新建引擎。
+3. **命令与结果**。`python docs/textbook/verify_textbook.py`（结果见下）；`git diff --check`；仅文档变更，无代码/测试重构，未改变 Ar 数值回归。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；未导入、下载或虚构任何真实 Al/Cu/N/N₂ 数据、许可或批准记录；不宣称 E4–E6。
+5. **已知问题与未运行项**。矩阵为静态文档，机器可读能力清单与数据许可盘点留待 V0.16 实现；Al/Cu/N/N₂ 合成夹具与通用 CR 接入 ADR 尚未实施；PR #47 未合并、未发布。
+6. **接续计划**。待负责人审阅路线后启动 V0.16：先做物种无关中性气体/配分函数/展宽与连续谱参数抽象设计及 Al 合成目录验证，保持 Ar 回归与全部阻塞门禁。接手建议：任务与起始提交｜V0.16 通用能力泛化与 Al 合成验证设计，起点本轮文档提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜需同时保证算子统一、科学数据边界与 Ar 回归；交付与验收｜V0.16 测试与设计/ADR、Ar 回归不变、无受限数据。
+
+## 2026-12-21 V0.15 战略纠偏与物种无关架构（固定提交 `cfdb724`）
+
+1. **改动**。新增 `species_contract.py`、`species_forward.py`、`species_kinetics_adapter.py`；`scientific_spec.py` 开放受限字符串 `SpeciesId` 并新增 `species_general` 能力/预设与 `species_catalog`（仅通用模型允许），`capability_registry.py`/`parameter_consumption.py`/`backend/virtual_lab.py`/`scene_lab.py` 接入统一算子与 422 拒绝；响应/归档透出证据等级与电荷残差；新增 V0.15 测试及战略报告/映射表/路线文档；同步 OpenAPI/TS 与 V0.16–V0.20 路线。
+2. **能力**。非 Ar He I/H I 合成谱通过同一 ScientificModelSpec→Dispatcher→VirtualLabService 入口正演并与等价给定能态一致；通用过程网络/库存电荷守恒、混合介质、非合成/未准入数据拒绝；仪器保持物种无关；旧 Ar 预设兼容、冻结契约与全部阻塞门禁不变。
+3. **命令与结果**。V0.15 测试 4 passed；相关回归 67/43/32/19 passed；Ruff 全仓通过；mypy 505 文件通过；19 项架构守卫 failed: 0；OpenAPI/TS 一致；教材 PASSED；前端 lint/unit/build 通过；PR CI `50764131149`（quality 3.12/3.13 + frontend）success；full CI `50767674292`（quality 3.12/3.13 + frontend + full）全部 success；`contract_v2.py` blob 不变。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；全部验证为原创合成 E3，真实 He/H 数据未导入，不宣称 E4–E6。
+5. **已知问题与未运行项**。真实 He I/H I 数据许可与导入待 V0.16；通用耦合 CR 仅完成目录适配、尚未替代既有求解入口；通用物种暂不支持物理展宽/自吸收/连续谱、负离子与电子伪物种；终审 Suggestion 2（补充 E3 预设回归断言、统一证据等级数据来源）；PR #47 未合并、未发布；本地未单跑未过滤全量（由 full CI full job 覆盖）。
+6. **接续计划**。等待负责人评审 PR #47；按 V0.16–V0.20 路线推进合法真实数据准入、通用过程网络接入、实测标定与稳定候选验收。接手建议：任务与起始提交｜PR #47 审查/合并决策与 V0.16 启动，起点 `cfdb724`；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜只读复核与下一阶段实现、`high`；选择理由｜需确认最终证据与许可边界；交付与验收｜负责人批准后合并、门禁与冻结身份不变。
+
 ## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
 
 1. **改动**。完成 R0/R1/R2/V0.14-A/B 验收收口：三轮独立只读审查整改（严格 JSON、归档路径隔离、标定契约、能力注册与五段式身份、联合完整归档、批准记录校验、工作流归档状态/阶段反向一致性），恢复 CI 实测 `measured` 合规报告，补全任务与验收矩阵文档。

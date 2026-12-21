@@ -1,3 +1,27 @@
+# V0.16 前端同步：通用物种恢复、只读科研工作流与归档详情（2026-12-21）
+
+基线 `codex/v015-species-agnostic @ c3fbffb`，新分支 `feat/frontend-sync-v014-v016`。目标：在不改核心科学计算与冻结契约前提下补前后端同步。交付：结果/归档只读证据与目录来源展示；`species-recovery` REST/CLI/任务绑定与 Analysis 页签（序列号防乱序、配置变更失效）；只读 research preparation inspect、workflow report（未配置诊断显式阻塞）与 archive validate（仓库相对路径、链接拒绝、严格 JSON、409/422、脱敏）；System 只读边界；取消文案；生产构建与 E2E。验收：OpenAPI/TS、Ruff、mypy 508、导入边界、19 项守卫 0、verify、后端定向 46 + 相关回归 37、前端 lint/unit 24/build/E2E 11、教材检查、冻结 blob 不变。详见 `docs/V016_FRONTEND_SYNC.zh.md`。
+
+接手建议：任务与起始提交｜固定提交独立只读复审与授权后推送/PR，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜独立只读审查、`high`；选择理由｜核对安全/科学边界与同步完整性；交付与验收｜无未闭环 Critical/Required、证据与门禁不变。
+
+# V0.15-R / V0.16-A/B/C Al、Cu 物种扩展与统一科学计算架构（2026-12-21）
+
+基线 `main @ 6957e89` + V0.15 PR #47 分支。目标：完成 V0.15-R 科学对象/数据准入/通用算子收口、V0.16-A Al 合成接入、V0.16-B Cu 同一链可扩展性验证、V0.16-C 跨物种基准与虚拟仪器/回归验收。实现：多元素化学计量与非辐射物种；来源准入取代 synthetic 旁路；严格类型化物理数据与通用物理展宽/自吸收/连续谱；Al/Cu/Ar 合成目录与 3 个同入口模板；通用参数扫描与 WLS 单组分合成恢复；前端通用组分编辑与目录状态提示。验收：独立只读审查首轮 Critical 1/Required 7 与二轮 Required 2 整改后（最终固定提交 `fb7d468` 复核 Critical 0/Required 0/Suggestion 2），分层定向测试 17 passed、207 项相关回归、Ruff、mypy 507、19 项架构守卫、OpenAPI/TS、前端 lint/unit/build、Playwright 9 E2E、教材检查；Ar 既有回归/冻结契约/全部 BLOCKED 门禁不变；不导入真实受限数据、不宣称 E4–E6、不合并/发布。详见 `docs/V016_AL_CU_SPECIES_ARCHITECTURE.zh.md`。
+
+接手建议：任务与起始提交｜V0.17 分子光谱及反应性等离子体准入计划与数据盘点，起点本分支提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜规划/可写实现与独立只读审查分离、`high`；选择理由｜需同时核对分子带/多元素过程、数据许可与统一架构；交付与验收｜V0.17 准入矩阵、N/N₂/NO/AlN 阻塞清单与合成架构测试、Ar/Al/Cu 回归不变。
+
+# V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，2026-12-21，仅文档）
+
+基线 `main @ 6957e89` + V0.15 PR #47 候选，复用分支 `codex/v015-species-agnostic`。目标：按负责人要求修订后续物种与科研路线，不新增代码或科学计算。验收：新增 `docs/V016_SPECIES_ROADMAP_AL_CU.zh.md` 含全库物种—物理模型—计算算子—数据需求—验证状态矩阵及给定布居/旧 Boltzmann/稳态与瞬态 CR/展宽/自吸收/连续谱/传输/虚拟仪器逐项通用性与适用条件审查；明确 Ar 基准、Al 迁移验证、Cu 可扩展性验证、N/N₂ 及离子后延、Ti 及其他金属暂缓；缺数据 `BLOCKED`/`EXPERIMENTAL_SYNTHETIC_ONLY`、禁止套用 Ar 参数或虚构数据；同步 ROADMAP/V015 §8/project_status/todo/CHANGELOG/TASKS；运行教材检查与差异检查。边界：不改物理公式、算法、容差、门禁、冻结契约；不导入真实受限数据；不宣称 E4–E6；不合并/发布。
+
+接手建议：任务与起始提交｜V0.16 路线落地与 Al 合成目录设计，起点本轮文档提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜规划与独立审查分离、`high`；选择理由｜需同时核对通用算子泛化方案与数据许可边界；交付与验收｜矩阵驱动的 V0.16 实现/测试计划、Ar 回归与冻结身份不变。
+
+# V0.15 战略纠偏：通用等离子体光谱科学架构（固定提交 `cfdb724`）
+
+基线 `main @ 6957e89`，任务分支 `codex/v015-species-agnostic`。交付物种无关的严格类型化 L0/L1 契约、目录驱动通用给定布居正演与统一分派、耦合 CR 目录适配、He I/H I 合成非 Ar 验证、仪器独立性验证、多软件边界与只读接口设计、战略纠偏报告/架构映射表/V0.16–V0.20 路线。禁止降低既有数值回归与冻结契约，不导入受限数据，不宣称 E4–E6；新物理假设/公式须负责人批准。验收：定向与回归、Ruff/mypy/架构守卫/OpenAPI/教材、常规与 full CI、固定提交独立只读复审无未闭环 Critical/Required。
+
+接手建议：任务与起始提交｜V0.15 验证与固定提交审查，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写收尾与独立只读审查分离、`high`；选择理由｜需同时核对科学契约、非 Ar 验证与冻结边界；交付与验收｜CI 通过、无未闭环 Critical/Required、门禁不变。
+
 # V0.13-R0/R1/R2 与 V0.14-A/B 质量收口与稳定候选（2026-12-21）
 
 基线 `main @ dd68c31`，PR #45 分支 `codex/v012bcd-v013ab-cr-platform`。R0 提交 `4cb5f9c` 已修复严格 JSON 测试、归档逐文件隔离与标定网格契约并推送；R1/R2 统一合成能力登记、参数契约与五段式身份，补齐原生多观测元数据、ID 改名重复拒绝、联合完整归档与批准记录校验；V0.14-A 新增只读规范化科研工作流及归档；V0.14-B 建立验收矩阵并执行全量/远端 CI 与固定提交独立审查。禁止改物理公式/默认假设/容差/实验门禁，保持全部 BLOCKED/PAUSED/冻结状态与 E3/E0 边界；未经负责人批准不合并、不发布。回滚按提交独立撤销。

@@ -28,4 +28,10 @@ export const diagnosticsApi = {
     options?: RequestOptions,
   ) =>
     requestJson('POST /api/diagnostics/molecular-study', { ...options, body }),
+
+  runSpeciesRecovery: (
+    body: ApiRequest<'POST /api/diagnostics/species-recovery'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/diagnostics/species-recovery', { ...options, body }),
 }

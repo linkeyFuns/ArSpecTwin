@@ -11,6 +11,8 @@ from backend.diagnostics_engine import (
     DiagnosticsStatusResponse,
     LineIdentificationRequest,
     LineIdentificationResponse,
+    SpeciesRecoveryRequest,
+    SpeciesRecoveryResponse,
     SyntheticDiagnosticStudyRequest,
     SyntheticDiagnosticStudyResponse,
     service,
@@ -24,6 +26,7 @@ from backend.workbench_operations import (
     FIT_LINE,
     IDENTIFY_LINES,
     MOLECULAR_STUDY,
+    SPECIES_RECOVERY,
     SYNTHETIC_STUDY,
 )
 
@@ -62,6 +65,17 @@ def molecular_study(request: N2TrotRecoveryRequest) -> N2TrotRecoveryResult:
     """Synthetic N2 SPS cross-model T_rot recovery diagnostic (migrated from legacy V0.7)."""
     try:
         return MOLECULAR_STUDY(service, request)
+    except SimulatorUnavailableError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SimulatorInvalidRequestError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/species-recovery", response_model=SpeciesRecoveryResponse)
+def species_recovery(request: SpeciesRecoveryRequest) -> SpeciesRecoveryResponse:
+    """Synthetic closed-loop recovery of a generic species Boltzmann component."""
+    try:
+        return SPECIES_RECOVERY(service, request)
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except SimulatorInvalidRequestError as error:

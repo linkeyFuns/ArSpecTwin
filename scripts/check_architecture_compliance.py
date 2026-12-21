@@ -76,6 +76,7 @@ REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
     "fit-line": ("line_id_and_fit", "/api/diagnostics/fit-line"),
     "synthetic-study": ("parameter_inversion", "/api/diagnostics/synthetic-study"),
     "molecular-study": ("parameter_inversion", "/api/diagnostics/molecular-study"),
+    "species-recovery": ("parameter_inversion", "/api/diagnostics/species-recovery"),
     "sweep": ("batch_virtual_experiments", "/api/scene-lab/virtual/sweep"),
     "replay": ("artifact_persistence_and_replay", "/api/scene-lab/virtual/runs/{run_id}/replay"),
     "sweep-replay": (
@@ -83,16 +84,20 @@ REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
         "/api/scene-lab/virtual/sweeps/{run_id}/replay",
     ),
     "coupled-cr-simulate": (
-        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/simulate",
+        "coupled_cr_synthetic_workbench",
+        "/api/scene-lab/virtual/coupled-cr/simulate",
     ),
     "coupled-cr-scan": (
-        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/scan",
+        "coupled_cr_synthetic_workbench",
+        "/api/scene-lab/virtual/coupled-cr/scan",
     ),
     "coupled-cr-sensitivity": (
-        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/sensitivity",
+        "coupled_cr_synthetic_workbench",
+        "/api/scene-lab/virtual/coupled-cr/sensitivity",
     ),
     "coupled-cr-joint": (
-        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/joint",
+        "coupled_cr_synthetic_workbench",
+        "/api/scene-lab/virtual/coupled-cr/joint",
     ),
     "coupled-cr-replay": (
         "coupled_cr_synthetic_workbench",
@@ -163,8 +168,7 @@ MANUAL_SCIENTIFIC_REVIEW_ITEMS = [
         "scope": "Ar I / Ar II Boltzmann 与 A1/A2/A3 宽波段展宽自吸收",
         "reason": "静态守卫无法代替跨温度/压力/光程的物理极值与谱线能量守恒复核",
         "evidence": (
-            "scripts.check_forward_replay (v03 5/5 精确复现) "
-            "+ test_v091_scientific_regressions"
+            "scripts.check_forward_replay (v03 5/5 精确复现) + test_v091_scientific_regressions"
         ),
     },
     {
@@ -178,8 +182,7 @@ MANUAL_SCIENTIFIC_REVIEW_ITEMS = [
         "scope": "N₂ SPS Hund (b) 近似 vs 精确 3x3 ³Π 三重态参考谱与 T_rot 反演",
         "reason": "需人工核验高分辨仪器 (< 0.25 nm) 下的三重态分裂与温度反演偏差界限",
         "evidence": (
-            "arspectwin.infer.molecular_recovery "
-            "+ test_v08_r4_entries_and_dependency_guard"
+            "arspectwin.infer.molecular_recovery + test_v08_r4_entries_and_dependency_guard"
         ),
     },
     {
@@ -197,7 +200,8 @@ def _git_blob(path: Path) -> str:
 
 
 def _source_body_covered(
-    function: Callable[..., object], executed: dict[str, set[int]],
+    function: Callable[..., object],
+    executed: dict[str, set[int]],
 ) -> bool:
     path = Path(inspect.getfile(function)).resolve()
     candidates = executed.get(path.relative_to(ROOT).as_posix(), set())
@@ -213,7 +217,8 @@ def _source_body_covered(
         body = node.body[1:] if ast.get_docstring(node) is not None else node.body
         return any(
             any(line in candidates for line in range(statement.lineno, statement.end_lineno + 1))
-            for statement in body if statement.end_lineno is not None
+            for statement in body
+            if statement.end_lineno is not None
         )
     return False
 
@@ -236,7 +241,8 @@ def _calls_operation(handler: Callable[..., object], operation: object) -> bool:
 
 
 def _post_handlers(
-    routes: Iterable[BaseRoute], prefix: str = "",
+    routes: Iterable[BaseRoute],
+    prefix: str = "",
 ) -> Iterator[tuple[str, Callable[..., object]]]:
     for route in routes:
         if isinstance(route, APIRoute):
@@ -287,11 +293,199 @@ def _ast_imported_modules(path: Path) -> set[str]:
 def _ast_imports_symbol(path: Path, symbol: str) -> bool:
     tree = ast.parse(path.read_bytes(), filename=str(path))
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and any(
-            alias.name == symbol for alias in node.names
-        ):
+        if isinstance(node, ast.ImportFrom) and any(alias.name == symbol for alias in node.names):
             return True
     return False
+
+
+_ELEMENTS = (
+    "H",
+    "He",
+    "Li",
+    "Be",
+    "B",
+    "C",
+    "N",
+    "O",
+    "F",
+    "Ne",
+    "Na",
+    "Mg",
+    "Al",
+    "Si",
+    "P",
+    "S",
+    "Cl",
+    "Ar",
+    "K",
+    "Ca",
+    "Sc",
+    "Ti",
+    "V",
+    "Cr",
+    "Mn",
+    "Fe",
+    "Co",
+    "Ni",
+    "Cu",
+    "Zn",
+    "Ga",
+    "Ge",
+    "As",
+    "Se",
+    "Br",
+    "Kr",
+    "Rb",
+    "Sr",
+    "Y",
+    "Zr",
+    "Nb",
+    "Mo",
+    "Tc",
+    "Ru",
+    "Rh",
+    "Pd",
+    "Ag",
+    "Cd",
+    "In",
+    "Sn",
+    "Sb",
+    "Te",
+    "I",
+    "Xe",
+    "Cs",
+    "Ba",
+    "La",
+    "Ce",
+    "Pr",
+    "Nd",
+    "Pm",
+    "Sm",
+    "Eu",
+    "Gd",
+    "Tb",
+    "Dy",
+    "Ho",
+    "Er",
+    "Tm",
+    "Yb",
+    "Lu",
+    "Hf",
+    "Ta",
+    "W",
+    "Re",
+    "Os",
+    "Ir",
+    "Pt",
+    "Au",
+    "Hg",
+    "Tl",
+    "Pb",
+    "Bi",
+    "Po",
+    "At",
+    "Rn",
+    "Fr",
+    "Ra",
+    "Ac",
+    "Th",
+    "Pa",
+    "U",
+    "Np",
+    "Pu",
+    "Am",
+    "Cm",
+    "Bk",
+    "Cf",
+    "Es",
+    "Fm",
+    "Md",
+    "No",
+    "Lr",
+    "Rf",
+    "Db",
+    "Sg",
+    "Bh",
+    "Hs",
+    "Mt",
+    "Ds",
+    "Rg",
+    "Cn",
+    "Nh",
+    "Fl",
+    "Mc",
+    "Lv",
+    "Ts",
+    "Og",
+)
+_SPECIES_ROMAN = ("VIII", "VII", "VI", "IV", "IX", "V", "III", "II", "I", "X")
+_ELEMENT_PATTERN = "|".join(sorted(_ELEMENTS, key=len, reverse=True))
+_ROMAN_PATTERN = "|".join(_SPECIES_ROMAN)
+
+
+def _static_string_text(node: ast.AST, placeholder: str = "\x00") -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = _static_string_text(node.left, placeholder)
+        right = _static_string_text(node.right, placeholder)
+        if left is not None and right is not None:
+            return left + right
+        return None
+    if isinstance(node, ast.JoinedStr):
+        parts: list[str] = []
+        for value in node.values:
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                parts.append(value.value)
+            elif isinstance(value, ast.FormattedValue):
+                inner = _static_string_text(value.value, placeholder)
+                parts.append(inner if inner is not None else placeholder)
+            else:
+                parts.append(placeholder)
+        return "".join(parts)
+    return None
+
+
+def species_hardcoding_errors(source: str, label: str) -> list[str]:
+    """Detect species-name string literals/concatenations/f-string fragments in generic code."""
+    tree = ast.parse(source)
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.body
+            and isinstance(node.body[0], ast.Expr)
+            and isinstance(node.body[0].value, ast.Constant)
+            and isinstance(node.body[0].value.value, str)
+        ):
+            docstrings.add(id(node.body[0].value))
+    concrete = re.compile(
+        rf"(?<![A-Za-z0-9])(?:{_ELEMENT_PATTERN})\s+(?:{_ROMAN_PATTERN})(?![A-Za-z0-9])"
+        rf"|(?<![A-Za-z0-9])(?:{_ELEMENT_PATTERN})\d+(?:[+-]|\d)*(?![A-Za-z0-9])"
+    )
+    dynamic = (
+        re.compile(rf"(?<![A-Za-z0-9])(?:{_ELEMENT_PATTERN})\s+\x00"),
+        re.compile(rf"\x00\s+(?:{_ROMAN_PATTERN})(?![A-Za-z0-9])"),
+    )
+    errors: list[str] = []
+    seen: set[tuple[int, str]] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Constant, ast.BinOp, ast.JoinedStr)):
+            if isinstance(node, ast.Constant) and id(node) in docstrings:
+                continue
+            text = _static_string_text(node)
+            if text is None:
+                continue
+            if concrete.search(text) or any(pattern.search(text) for pattern in dynamic):
+                key = (getattr(node, "lineno", 0), text)
+                if key in seen:
+                    continue
+                seen.add(key)
+                errors.append(
+                    f"{label} 字符串中出现物种名称硬编码或拼接/插值特判 {text!r}；"
+                    "通用科学对象与算子不得按物种名称特判（仅数据夹具模块允许）"
+                )
+    return errors
 
 
 def audit(coverage_path: Path | None) -> dict[str, Any]:
@@ -370,8 +564,10 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     task_ids: set[str] = set()
     reg_task_ids = set(SCIENTIFIC_TASK_REGISTRY.task_ids())
     for task in AUTHORITATIVE_TASK_ENTRIES:
-        if task.task_id in task_ids or not task.operations or any(
-            task.operation(op.__name__) is not op for op in task.operations
+        if (
+            task.task_id in task_ids
+            or not task.operations
+            or any(task.operation(op.__name__) is not op for op in task.operations)
         ):
             c05_errors.append(f"{task.task_id} 缺少唯一可执行核心算子")
         if task.authoritative_rest_entry:
@@ -389,9 +585,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
 
     # 6. REST / CLI use-case unity
     c06_errors: list[str] = []
-    bindings = {
-        entry.command: (entry.task_id, entry.rest_path) for entry in WORKBENCH_OPERATIONS
-    }
+    bindings = {entry.command: (entry.task_id, entry.rest_path) for entry in WORKBENCH_OPERATIONS}
     if bindings != REQUIRED_BINDINGS or len(bindings) != len(WORKBENCH_OPERATIONS):
         c06_errors.append("WORKBENCH_OPERATIONS 绑定与权威 REST/CLI 清单不一致")
     if set(CLI_COMMANDS) != REQUIRED_BINDINGS.keys():
@@ -419,10 +613,15 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     # 7 & 8. Python L0-L6 dependency direction + circular dependency ratchet
     dependency = subprocess.run(
         [sys.executable, "-m", "scripts.audit_package_imports", "--check"],
-        check=False, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
     dependency_summary = next(
-        (line for line in dependency.stdout.splitlines() if line.startswith("modules=")), "",
+        (line for line in dependency.stdout.splitlines() if line.startswith("modules=")),
+        "",
     )
     c07_errors: list[str] = []
     if dependency.returncode:
@@ -524,6 +723,13 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             )
     if not (ROOT / "src/arspectwin/infer/molecular_recovery.py").is_file():
         c13_errors.append("N₂ T_rot 反演核心算子未落位 L5 (arspectwin.infer.molecular_recovery)")
+    for target_path in sorted((ROOT / "src/arspectwin/simulate").glob("species_*.py")):
+        if target_path.name == "species_benchmarks.py":
+            continue
+        target_rel = target_path.relative_to(ROOT).as_posix()
+        c13_errors.extend(
+            species_hardcoding_errors(target_path.read_text(encoding="utf-8"), target_rel)
+        )
     candidates = [
         sorted(path.rsplit(":", 2)[0] + ":" + path.rsplit(":", 2)[-1] for path in group)
         for group in python_inventory()["identical_function_body_candidates"]
@@ -621,9 +827,9 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
                     f"{cap.capability_id}: diagnostic_coverage_nm={cap.diagnostic_coverage_nm} "
                     f"未包含于 executable_coverage_nm={cap.executable_coverage_nm}"
                 )
-        if (
-            cap.preset_id in ("ar_i", "ar_i_ar_ii")
-            and cap.executable_coverage_nm != (190.0, 1150.0)
+        if cap.preset_id in ("ar_i", "ar_i_ar_ii") and cap.executable_coverage_nm != (
+            190.0,
+            1150.0,
         ):
             c16_errors.append(
                 f"{cap.capability_id}: Ar Boltzmann executable_coverage_nm 必须为 (190.0, 1150.0)，"
@@ -650,7 +856,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     matrix_keys = [profile.operator_key for profile in OPERATOR_PARAMETER_CONSUMPTION_MATRIX]
     if len(matrix_keys) != len(set(matrix_keys)) or set(matrix_keys) != set(ALL_OPERATOR_KEYS):
         c17_errors.append(
-            "OPERATOR_PARAMETER_CONSUMPTION_MATRIX 未完整覆盖全部 7 类算子或存在重复"
+            "OPERATOR_PARAMETER_CONSUMPTION_MATRIX 未完整覆盖全部已登记科学算子或存在重复"
         )
     if (
         VirtualCapabilitiesResponse().operator_parameter_consumption
@@ -664,22 +870,22 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     from arspectwin.simulate.coupled_cr_experiment import (
         COUPLED_CR_PARAMETER_CONTRACT,
     )
+
     synthetic_capability = SYNTHETIC_COUPLED_CR_CAPABILITY
-    if synthetic_capability.get("registered_in") != (
-        "arspectwin.simulate.capability_registry"
-    ):
+    if synthetic_capability.get("registered_in") != ("arspectwin.simulate.capability_registry"):
         c17_errors.append("合成耦合 CR 能力未登记到统一能力注册表")
     consumption = synthetic_capability.get("parameter_consumption", {})
-    if not isinstance(consumption, dict) or set(consumption) != set(
-        COUPLED_CR_PARAMETER_CONTRACT
-    ):
+    if not isinstance(consumption, dict) or set(consumption) != set(COUPLED_CR_PARAMETER_CONTRACT):
         c17_errors.append("合成耦合 CR 参数消费未由统一参数契约生成")
     if SYNTHETIC_COUPLED_CR_CAPABILITY_ID not in str(synthetic_capability):
         c17_errors.append("合成耦合 CR 能力标识缺失")
-    if _ast_imports_symbol(
-        ROOT / "src/arspectwin/simulate/coupled_cr_synthetic.py",
-        "SYNTHETIC_COUPLED_CR_CAPABILITY",
-    ) is False:
+    if (
+        _ast_imports_symbol(
+            ROOT / "src/arspectwin/simulate/coupled_cr_synthetic.py",
+            "SYNTHETIC_COUPLED_CR_CAPABILITY",
+        )
+        is False
+    ):
         c17_errors.append("coupled_cr_synthetic 未复用统一能力注册表定义")
     unconsumed_probe = ar_probe_base.model_copy(
         update={
