@@ -81,4 +81,15 @@
 
 ## 7. 工程质量门禁
 
-本轮只新增科研编排脚本 `scripts/run_ar_scientific_closure.py`、报告与任务记录，未修改物理公式、常数、默认假设、数值算法、科学容差、实验门禁或冻结契约。实际执行结果见本轮 `tasks/todo.md` 与最终汇报；冻结 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
+本轮只新增科研编排脚本 `scripts/run_ar_scientific_closure.py`、报告与任务记录，未修改物理公式、常数、默认假设、数值算法、科学容差、实验门禁或冻结契约。实测门禁结果：
+
+- `python -m scripts.run_ar_scientific_closure`：9 个案例，23 项检查全部通过（`checks_failed=0`）。
+- `python -m ruff check .`：All checks passed。
+- `python -m mypy src backend`：502 个源文件无问题。
+- `python -m scripts.check_architecture_compliance`：19 项检查，`failed: 0`。
+- `python -m arspectwin.verify`：通过（后端 43 passed；前端 lint 0 warning / 0 error、生产 build 通过）。
+- 定向科学回归 `tests/test_v091_scientific_regressions.py` 与 `tests/test_v09_authoritative_entries.py`：18 passed。
+- `python docs/textbook/verify_textbook.py`：通过（23 个核心 Markdown 文件，0 断链、0 缺失锚点）。
+- 冻结 `src/arspectwin/spectra/contract_v2.py` blob：`7a450905fba892d1a7f920458a69256384c46160`（未变）。
+
+科学边界保持：全部案例为模拟假设/本阶段数值验证（服务报告 E2、`simulation_assumption_only=true`、`experimental_validation=false`），未宣称 E4–E6；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked` 未变。
