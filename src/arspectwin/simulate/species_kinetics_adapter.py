@@ -16,6 +16,7 @@ from arspectwin.atomic.kinetic_admission import AdmittedKinetics
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.species_contract import (
+    ElementCountSpec,
     ParticleStateSpec,
     ProcessStepSpec,
     ProcessTermSpec,
@@ -60,7 +61,9 @@ def kinetic_dataset_to_species_catalog(
     External datasets must arrive through ``AdmittedKinetics``; raw external datasets
     fail closed so admission and license gates are never bypassed by this adapter.
     """
+    admitted_manifest_sha: str | None = None
     if isinstance(dataset, AdmittedKinetics):
+        admitted_manifest_sha = dataset.manifest_sha256
         dataset = dataset.dataset
     elif dataset.origin == "external":
         raise ValueError(
@@ -77,8 +80,13 @@ def kinetic_dataset_to_species_catalog(
         definitions.append(
             SpeciesDefinition(
                 species_id=label,
-                element=item.element,
-                atomic_number=item.atomic_number,
+                elements=(
+                    ElementCountSpec(
+                        element=item.element,
+                        atomic_number=item.atomic_number,
+                        count=1,
+                    ),
+                ),
                 charge=item.charge,
                 kind="atom" if item.charge == 0 else "ion",
             )
@@ -99,7 +107,28 @@ def kinetic_dataset_to_species_catalog(
             access_date=source.access_date,
             source_hash=source.source_hash,
             license_status=source.license_status,
-            synthetic_fixture=dataset.origin == "synthetic",
+            scientific_review_status=(
+                "synthetic_fixture" if dataset.origin == "synthetic" else "reviewed"
+            ),
+            state_mapping_status=(
+                "not_applicable" if dataset.origin == "synthetic" else "complete"
+            ),
+            review_reference=(
+                None
+                if dataset.origin == "synthetic"
+                else f"AdmittedKinetics manifest {admitted_manifest_sha}"
+            ),
+            units="atomic-kinetics/1 SI-normalized units (m, m^2, m^3/s, eV)",
+            applicability=(
+                "synthetic fixture architecture validation only"
+                if dataset.origin == "synthetic"
+                else "dataset-declared kinetic applicability; preserved as provenance metadata"
+            ),
+            uncertainty_declaration=(
+                "synthetic fixture: no experimental uncertainty claimed"
+                if dataset.origin == "synthetic"
+                else "uncertainty tables remain attached to the admitted source dataset"
+            ),
         )
         for source in dataset.snapshot.sources
     )

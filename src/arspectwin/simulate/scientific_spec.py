@@ -20,7 +20,15 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.species_benchmarks import (
+    SyntheticSpeciesBenchmarkId,
+    build_synthetic_species_catalog,
+    default_synthetic_population,
+)
 from arspectwin.simulate.species_contract import (
+    BoltzmannPartitionPopulationComponent,
+    BoltzmannSpeciesPopulationComponent,
+    PrescribedStatePopulationComponent,
     SpeciesCatalogSpec,
     SpeciesId,
     SpeciesIndependentPopulationSpec,
@@ -737,28 +745,110 @@ class ScientificModelSpec(StrictModel):
                 raise ValueError("species_independent_population requires species_catalog")
             catalog = self.species_catalog
             catalog_species = catalog.species_by_id()
+            states = catalog.state_by_id()
             if species != set(catalog_species):
                 raise ValueError("species composition must match species_catalog species")
+            radiative_species = {item.species_id for item in catalog.transitions}
             component_species = {item.species_id for item in pop.components}
-            if component_species != species:
+            unknown_components = component_species - species
+            if unknown_components:
                 raise ValueError(
-                    "population components must cover each catalog species exactly once"
+                    "population components reference species outside species_catalog: "
+                    f"{sorted(unknown_components)}"
                 )
-            if self.transfer_model.mode != "optically_thin":
-                raise ValueError("species_independent_population supports optically_thin only")
-            if self.radiation_structure.broadening_mode != "manual":
+            missing_radiative = radiative_species - component_species
+            if missing_radiative:
                 raise ValueError(
-                    "species_independent_population supports manual broadening only"
+                    "population components must cover every radiative species: "
+                    f"{sorted(missing_radiative)}"
+                )
+            if self.transfer_model.mode not in ("optically_thin", "uniform_slab"):
+                raise ValueError(
+                    "species_independent_population supports optically_thin or uniform_slab only"
+                )
+            if self.transfer_model.mode == "uniform_slab":
+                if self.transfer_model.self_absorption_mode != "boltzmann_lower_levels":
+                    raise ValueError(
+                        "species general uniform_slab requires "
+                        "self_absorption_mode='boltzmann_lower_levels'"
+                    )
+                if self.transfer_model.line_of_sight_m is None:
+                    raise ValueError(
+                        "species general uniform_slab requires explicit "
+                        "transfer_model.line_of_sight_m"
+                    )
+                if self.transfer_model.metastable_4s_density_m3 is not None:
+                    raise ValueError(
+                        "species general uniform_slab forbids Ar-specific metastable_4s_density_m3"
+                    )
+                for component in pop.components:
+                    if isinstance(component, BoltzmannSpeciesPopulationComponent):
+                        raise ValueError(
+                            "uniform_slab cannot derive lower-level densities from "
+                            "boltzmann_upper_column; use prescribed_state_population or "
+                            "boltzmann_partition"
+                        )
+                    if isinstance(
+                        component, BoltzmannPartitionPopulationComponent
+                    ) and abs(
+                        float(component.line_of_sight_m)
+                        - float(self.transfer_model.line_of_sight_m)
+                    ) > 1.0e-12 * max(
+                        1.0,
+                        float(component.line_of_sight_m),
+                        float(self.transfer_model.line_of_sight_m),
+                    ):
+                        raise ValueError(
+                            "boltzmann_partition line_of_sight_m must equal "
+                            "transfer_model.line_of_sight_m for uniform_slab"
+                        )
+            if self.radiation_structure.broadening_mode not in ("manual", "physical_plasma"):
+                raise ValueError(
+                    "species_independent_population supports manual or physical_plasma broadening"
+                )
+            if (
+                self.radiation_structure.broadening_mode == "physical_plasma"
+                and catalog.physics_data is None
+            ):
+                raise ValueError(
+                    "physical_plasma broadening requires species_catalog.physics_data"
                 )
             if self.radiation_structure.molecular_coupling is not None:
                 raise ValueError(
                     "species_independent_population does not consume molecular_coupling"
                 )
             if self.radiation_structure.include_continuum:
-                raise ValueError("species_independent_population does not consume continuum")
-            states = catalog.state_by_id()
+                if self.transfer_model.line_of_sight_m is None:
+                    raise ValueError(
+                        "species general continuum requires explicit transfer_model.line_of_sight_m"
+                    )
+                if pop.inventory is None:
+                    raise ValueError(
+                        "species general continuum requires particle inventory with ion densities"
+                    )
+                if catalog.physics_data is None:
+                    raise ValueError(
+                        "species general continuum requires species_catalog.physics_data"
+                    )
+                ionic_with_density = [
+                    entry.species_id
+                    for entry in pop.inventory.species_densities
+                    if entry.number_density_m3 > 0.0
+                    and catalog_species[entry.species_id].charge > 0
+                ]
+                if not ionic_with_density:
+                    raise ValueError(
+                        "species general continuum requires at least one ionic inventory species "
+                        "with positive number density"
+                    )
+                for species_id in ionic_with_density:
+                    if catalog.physics_data.continuum_data_for(species_id) is None:
+                        raise ValueError(
+                            "species general continuum lacks continuum data for ionic species "
+                            f"{species_id!r}"
+                        )
             for component in pop.components:
-                if component.kind == "boltzmann_upper_column":
+                if isinstance(component, BoltzmannSpeciesPopulationComponent):
                     for state_id in component.selected_upper_state_ids:
                         state = states.get(state_id)
                         if state is None or state.species_id != component.species_id:
@@ -766,7 +856,18 @@ class ScientificModelSpec(StrictModel):
                                 "selected_upper_state_ids must reference states of the "
                                 "component species"
                             )
-                else:
+                elif isinstance(component, BoltzmannPartitionPopulationComponent):
+                    for state_id in (
+                        *component.normalization_state_ids,
+                        *component.selected_upper_state_ids,
+                    ):
+                        state = states.get(state_id)
+                        if state is None or state.species_id != component.species_id:
+                            raise ValueError(
+                                "Boltzmann partition normalization/selection must reference "
+                                "states of the component species"
+                            )
+                elif isinstance(component, PrescribedStatePopulationComponent):
                     for entry in component.populations:
                         state = states.get(entry.state_id)
                         if state is None or state.species_id != component.species_id:
@@ -1018,6 +1119,9 @@ PresetTemplateId = Literal[
     "m2_eedf",
     "ar_n2",
     "transient_ar_i",
+    "species_general_al_synthetic",
+    "species_general_cu_synthetic",
+    "species_general_al_cu_synthetic",
 ]
 
 
@@ -1036,6 +1140,7 @@ class ScientificPresetTemplateDescriptor(StrictModel):
         "kinetics_cr",
         "molecular",
         "transient",
+        "species_catalog",
     ]
     default_instrument_id: str
     default_instrument_window_nm: tuple[float, float]
@@ -1047,6 +1152,33 @@ DEFAULT_TRANSIENT_DRIVE_NE_M3: tuple[float, ...] = (1.0e14, 1.0e14, 5.0e17, 5.0e
 
 
 PRESET_TEMPLATE_DESCRIPTORS: tuple[ScientificPresetTemplateDescriptor, ...] = (
+    ScientificPresetTemplateDescriptor(
+        template_id="species_general_al_synthetic",
+        preset_id="species_general",
+        label="物种目录合成基准：Al I/Al II（原创合成 E3）",
+        description="通用目录驱动给定布居正演；Al 谱线与数据为原创合成夹具，非真实 Al 原子数据。",
+        category="species_catalog",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(430.0, 680.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="species_general_cu_synthetic",
+        preset_id="species_general",
+        label="物种目录合成基准：Cu I/Cu II（原创合成 E3）",
+        description="通用目录驱动给定布居正演；Cu 谱线与数据为原创合成夹具，非真实 Cu 原子数据。",
+        category="species_catalog",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(430.0, 680.0),
+    ),
+    ScientificPresetTemplateDescriptor(
+        template_id="species_general_al_cu_synthetic",
+        preset_id="species_general",
+        label="物种目录合成基准：Ar I + Al I/Al II + Cu I/Cu II 独立叠加（E3）",
+        description="同一通用目录/算子验证多物种独立叠加、组成与仪器；全部为原创合成夹具。",
+        category="species_catalog",
+        default_instrument_id="array-standard-v08",
+        default_instrument_window_nm=(430.0, 680.0),
+    ),
     ScientificPresetTemplateDescriptor(
         template_id="n2_sps",
         preset_id="n2_sps",
@@ -1155,6 +1287,45 @@ def build_preset_scientific_spec(template_id: PresetTemplateId) -> ScientificMod
 
     Presets are strictly starting configuration templates, NOT separate physics models.
     """
+    if template_id in (
+        "species_general_al_synthetic",
+        "species_general_cu_synthetic",
+        "species_general_al_cu_synthetic",
+    ):
+        benchmark_map: dict[str, SyntheticSpeciesBenchmarkId] = {
+            "species_general_al_synthetic": "al_i_ii_synthetic",
+            "species_general_cu_synthetic": "cu_i_ii_synthetic",
+            "species_general_al_cu_synthetic": "al_i_ii_cu_i_ii_synthetic",
+        }
+        benchmark_id: SyntheticSpeciesBenchmarkId = benchmark_map[template_id]
+        catalog = build_synthetic_species_catalog(benchmark_id)
+        population = default_synthetic_population(catalog)
+        species_ids = tuple(item.species_id for item in catalog.species)
+        return ScientificModelSpec(
+            preset_id="species_general",
+            temporal_regime="steady_state",
+            species_composition=SpeciesCompositionSpec(
+                species=species_ids,
+                coupling_regime=(
+                    "independent_superposition" if len(species_ids) > 1 else "single_species"
+                ),
+            ),
+            population_model=population,
+            radiation_structure=RadiationStructureSpec(
+                broadening_mode="manual",
+                gaussian_sigma_m=0.02e-9,
+                lorentz_hwhm_m=0.0,
+                photon_energy_convention="level_energy_difference",
+            ),
+            transfer_model=TransferModelSpec(mode="optically_thin"),
+            spectral_representation=SpectralRepresentationSpec(
+                wavelength_medium=WavelengthMedium.VACUUM,
+                source_min_nm=430.0,
+                source_max_nm=680.0,
+                source_sampling_fwhm_nm=0.1,
+            ),
+            species_catalog=catalog,
+        )
     if template_id == "ar_i":
         return ScientificModelSpec(
             preset_id="ar_i",

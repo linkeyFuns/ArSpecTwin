@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-21 V0.15-R / V0.16 Al、Cu 物种扩展与统一架构验收（合成 E3）
+
+完成连续阶段 V0.15-R → V0.16-A/B/C：`species_contract.py` 扩展多元素化学计量、区分非辐射/动力学物种、统一来源准入（来源/版本/哈希/许可/审查状态/状态映射/单位/适用域/不确定度声明）并取消 `synthetic_fixture` 自由旁路；`SpeciesPhysicsDataSpec` 以严格类型化数据承载原子/线级 Stark/碰撞对/连续谱参数；`species_forward.py` 在同一通用算子 `species_general_independent` 中支持跨物种给定布居、显式 Boltzmann 配分归一化、`physical_plasma` 展宽、均匀平板自吸收与电子–离子连续谱，缺失数据失败关闭、不套用 Ar 常数；`species_benchmarks.py` 提供 Al I/Al II、Cu I/Cu II、Ar–Al、Ar–Cu、Ar–Al–Cu 原创合成基准与 3 个模板，前端在同一科学模拟入口按目录/能力动态展示合成 E3 基准与组分参数；`virtual_sweep.py` 支持通用物种参数扫描，`species_recovery.py` 仅复用既有 WLS 与正演做单组分合成恢复。真实 Al/Cu 数据与逐态 CR 速率保持 `BLOCKED_DATA`；冻结契约、层 D、`m2_eedf`、`EXP-AR` 状态不变。验收：物种/新功能 12 passed、V0.8–V0.16 与后端 202 passed、mypy 507、19 项架构守卫 failed: 0、Ruff/OpenAPI/TS/前端 lint/unit/build 通过、Playwright E2E 9 passed；未推送、未合并、未发布。详见 [V0.16 报告](V016_AL_CU_SPECIES_ARCHITECTURE.zh.md)。
+
 ## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂）
 
 完成后续物种扩展与科研路线修订：物种优先级明确为 **Ar（既有科学回归基准）→ Al（通用能力迁移验证）→ Cu（新架构可扩展性验证）→ N、N₂ 及其离子**，Ti 及其他金属暂缓。建立全库物种—物理模型—计算算子—数据需求—验证状态矩阵，并逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断能力：薄线给定布居、`SpectrumV2`、平板传输、虚拟仪器与诊断契约可跨物种复用；Ar 专用的中性气体宽带模型、展宽常数、4s 自吸收覆盖与连续谱默认参数需泛化为严格类型化物种数据；Al/Cu 真实原子/碰撞数据未获许可前保持 `BLOCKED`，仅允许原创合成夹具 `EXPERIMENTAL_SYNTHETIC_ONLY`/E3。修订后的 V0.16–V0.20 路线与验收标准见 [V0.16 路线修订](V016_SPECIES_ROADMAP_AL_CU.zh.md) 与 [ROADMAP.md](ROADMAP.md)；未改代码、物理公式、容差或门禁，冻结契约与层 D/m2_eedf/EXP-AR 状态不变。

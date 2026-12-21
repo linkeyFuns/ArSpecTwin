@@ -6,23 +6,23 @@
       "status": "passed",
       "errors": [],
       "definitions": [
-        "src/arspectwin/simulate/scientific_spec.py:604"
+        "src/arspectwin/simulate/scientific_spec.py:668"
       ]
     },
     "02_physical_quantity_uniqueness": {
       "status": "passed",
       "errors": [],
-      "quantity_count": 17
+      "quantity_count": 22
     },
     "03_model_vs_preset_separation": {
       "status": "passed",
       "errors": [],
-      "template_count": 10
+      "template_count": 13
     },
     "04_capability_registry_completeness": {
       "status": "passed",
       "errors": [],
-      "presets": 8,
+      "presets": 9,
       "operators": [
         "ar_boltzmann_broadband",
         "ar_n2_independent_superposition",
@@ -30,6 +30,7 @@
         "m2_cr_steady_maxwellian",
         "n2_sps_hund_b",
         "n2_sps_triplet_reference",
+        "species_general_independent",
         "transient_ar_i_stiff_cr"
       ]
     },
@@ -72,7 +73,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=502 package_edges=128"
+      "inventory": "modules=507 package_edges=128"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -105,7 +106,7 @@
     "12_retired_api_enforcement": {
       "status": "passed",
       "errors": [],
-      "active_route_count": 45
+      "active_route_count": 46
     },
     "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",
@@ -132,80 +133,17 @@
         "frontend/tests/workbench.behavior.test.ts"
       ],
       "manual_review_count": 4,
-      "coverage_mode": "measured",
-      "coverage_source": "v09-coverage.json",
-      "covered_operations": {
-        "population_kinetics": [
-          "average_maxwellian_ground_rates",
-          "solve_eedf_cr_network",
-          "solve_tabulated_eedf_cr",
-          "solve_transient_cr"
-        ],
-        "physical_spectrum": [
-          "synthesize_scene",
-          "synthesize_vacuum_plasma_spectra",
-          "execute_scene",
-          "synthesize_n2_sps_spectrum",
-          "synthesize_n2_sps_triplet_reference",
-          "synthesize_ar_n2_mixed_scene",
-          "solve_transient_cr"
-        ],
-        "virtual_observation": [
-          "observe_steady_spectrum_with_virtual_instrument",
-          "observe_transient_solution_with_virtual_instrument"
-        ],
-        "line_id_and_fit": [
-          "identify_spectral_peaks",
-          "fit_bounded_wls",
-          "fit_synthetic_line"
-        ],
-        "parameter_inversion": [
-          "solve_inference_problem",
-          "run_synthetic_recovery_closed_loop",
-          "run_n2_rotational_temperature_recovery"
-        ],
-        "batch_virtual_experiments": [
-          "run_two_axis_virtual_sweep",
-          "build_virtual_sweep_dataset"
-        ],
-        "artifact_persistence_and_replay": [
-          "build_five_part_identity"
-        ],
-        "coupled_cr_synthetic_workbench": [
-          "evaluate_coupled_cr_experiment",
-          "analyze_coupled_cr_sensitivity",
-          "compare_joint_and_single_diagnosis",
-          "run_validation_benchmark_suite"
-        ]
-      },
-      "application_entry_coverage": {
-        "synthesize-spec": true,
-        "synthesize": true,
-        "observe-spec": true,
-        "observe": true,
-        "identify-lines": true,
-        "fit-line": true,
-        "synthetic-study": true,
-        "molecular-study": true,
-        "sweep": true,
-        "replay": true,
-        "sweep-replay": true,
-        "coupled-cr-simulate": true,
-        "coupled-cr-scan": true,
-        "coupled-cr-sensitivity": true,
-        "coupled-cr-joint": true,
-        "coupled-cr-replay": true
-      }
+      "coverage_mode": "static_presence_only"
     },
     "16_four_tier_coverage_domain_integrity": {
       "status": "passed",
       "errors": [],
-      "checked_capabilities": 8
+      "checked_capabilities": 9
     },
     "17_operator_parameter_consumption_matrix": {
       "status": "passed",
       "errors": [],
-      "operator_count": 7
+      "operator_count": 8
     },
     "18_parent_run_lineage_verification_guard": {
       "status": "passed",

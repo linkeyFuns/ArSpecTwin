@@ -524,6 +524,25 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             )
     if not (ROOT / "src/arspectwin/infer/molecular_recovery.py").is_file():
         c13_errors.append("N₂ T_rot 反演核心算子未落位 L5 (arspectwin.infer.molecular_recovery)")
+    forbidden_species_literals = {
+        "Ar I", "Ar II", "Al I", "Al II", "Cu I", "Cu II", "N2", "N2+",
+    }
+    for target_rel in (
+        "src/arspectwin/simulate/species_contract.py",
+        "src/arspectwin/simulate/species_forward.py",
+        "src/arspectwin/simulate/species_recovery.py",
+    ):
+        tree = ast.parse((ROOT / target_rel).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and node.value in forbidden_species_literals
+            ):
+                c13_errors.append(
+                    f"{target_rel} 出现物种名称硬编码常量 {node.value!r}；"
+                    "通用科学对象与算子不得按物种名称特判"
+                )
     candidates = [
         sorted(path.rsplit(":", 2)[0] + ":" + path.rsplit(":", 2)[-1] for path in group)
         for group in python_inventory()["identical_function_body_candidates"]

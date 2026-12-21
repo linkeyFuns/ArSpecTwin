@@ -1145,6 +1145,8 @@ def _sha256_spectrum(spec: SpectrumV2) -> str:
 
 
 def _entry_evidence_level(entry: _CachedPhysicsEntry) -> Literal["E2", "E3"]:
+    if entry.species_mode == "species_general":
+        return entry.evidence_level
     record = CAPABILITY_BY_PRESET.get(entry.species_mode)
     if record is not None:
         return record.evidence_level
@@ -1662,13 +1664,13 @@ class VirtualLabService:
             scientific_spec=ctx.spec,
             numerical_options=numerical,
             species_mode="species_general",
-            intrinsic=result.spectrum,
-            emergent=result.spectrum,
-            spectrum_sha256=_sha256_spectrum(result.spectrum),
+            intrinsic=result.intrinsic_spectrum,
+            emergent=result.emergent_spectrum,
+            spectrum_sha256=_sha256_spectrum(result.emergent_spectrum),
             line_counts=result.line_counts,
             scientific_scope=(
                 "物种目录驱动的给定布居独立叠加（非自洽动力学）；"
-                "仅合成 E3 正演架构验证，不宣称真实等离子体诊断或 E4–E6。"
+                "仅合成 E3 正演架构验证及经准入数据声明，不宣称真实等离子体诊断或 E4–E6。"
             ),
             review_status="simulation_assumption_only",
             source_sha256_by_role=result.source_sha256_by_role,

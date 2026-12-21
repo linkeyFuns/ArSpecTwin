@@ -55,7 +55,7 @@ def _default_eedf_grid() -> tuple[tuple[float, ...], tuple[float, ...]]:
 
 def test_preset_templates_are_independent_of_scientific_model_spec() -> None:
     """Every registered PresetTemplateId yields a valid, compatible ScientificModelSpec."""
-    assert len(PRESET_TEMPLATE_DESCRIPTORS) == 10
+    assert len(PRESET_TEMPLATE_DESCRIPTORS) == 13
     seen_ids = set()
     for desc in PRESET_TEMPLATE_DESCRIPTORS:
         seen_ids.add(desc.template_id)

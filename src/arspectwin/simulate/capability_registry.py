@@ -42,6 +42,7 @@ from arspectwin.simulate.scientific_spec import (
     TransferMode,
     vacuum_broadband_option_rejections,
 )
+from arspectwin.simulate.species_contract import SpeciesIndependentPopulationSpec
 
 PECK_REEDER_AIR_BOUNDS_NM: tuple[float, float] = (185.0, 1700.0)
 AR_FULL_VACUUM_CATALOG_BOUNDS_NM: tuple[float, float] = (45.0, 7000.0)
@@ -391,7 +392,7 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
         diagnostic_coverage_nm=None,
         wavelength_valid_nm=(190.0, 1100.0),
         supported_wavelength_media=("vacuum", "air"),
-        supported_transfer_modes=("optically_thin",),
+        supported_transfer_modes=("optically_thin", "uniform_slab"),
         supported_instrument_kinds=(
             "ideal_spectrum",
             "array_spectrometer",
@@ -406,8 +407,11 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
             "species tuple lists validation fixtures only; catalog model accepts any species_id",
             "Non-negative charge states only; anions and electron pseudo-species unsupported.",
             "validated_coverage_nm reflects synthetic fixture window 430-680 nm only.",
-            "Real He I/H I atomic data admission and E4-E6 validation pending approval.",
+            "Real Al/Cu/N atomic and broadening data admission and E4-E6 validation "
+            "pending approval.",
             "Argon legacy presets remain reference implementations, not the species boundary.",
+            "Physical broadening, self-absorption and continuum require typed catalog "
+            "physics_data; missing data fails closed.",
         ),
     ),
 )
@@ -452,6 +456,10 @@ SYNTHETIC_COUPLED_CR_CAPABILITY: dict[str, object] = {
 
 UNIMPLEMENTED_CAPABILITIES: tuple[str, ...] = (
     "ar_ii_state_resolved_cr_kinetics",
+    "al_i_al_ii_state_resolved_cr_kinetics",
+    "cu_i_cu_ii_state_resolved_cr_kinetics",
+    "al_cu_admitted_real_atomic_and_collision_data",
+    "n_n2_extended_species_catalog_and_kinetics",
     "self_consistent_saha_or_quasi_neutrality",
     "ar_n2_collisional_energy_transfer_coupling",
     "n2_sps_v_prime_ge_1_vibrational_bands",
@@ -545,10 +553,12 @@ def evaluate_scientific_compatibility(
         spec.population_model,
         (BoltzmannUpperColumnPopulationSpec, BoltzmannNeutralGasPopulationSpec),
     )
+    is_species_general = isinstance(spec.population_model, SpeciesIndependentPopulationSpec)
     if (
         spec.transfer_model.mode == "uniform_slab"
         and spec.transfer_model.self_absorption_mode == "boltzmann_lower_levels"
         and not isinstance(spec.population_model, BoltzmannNeutralGasPopulationSpec)
+        and not is_species_general
     ):
         reasons.append(
             "boltzmann_lower_levels 自吸收要求 boltzmann_neutral_gas 布居模式以定义中性密度与光程"
@@ -564,9 +574,12 @@ def evaluate_scientific_compatibility(
             include_continuum=rad.include_continuum,
             electron_density_m3=rad.electron_density_m3,
         ))
-    if spec.radiation_structure.include_continuum and not is_ar_boltzmann:
+    if spec.radiation_structure.include_continuum and not (is_ar_boltzmann or is_species_general):
         reasons.append(f"模型 {record.capability_id} 暂不支持电子–离子连续谱发射")
-    if spec.radiation_structure.broadening_mode == "physical_plasma" and not is_ar_boltzmann:
+    if (
+        spec.radiation_structure.broadening_mode == "physical_plasma"
+        and not (is_ar_boltzmann or is_species_general)
+    ):
         reasons.append(f"模型 {record.capability_id} 暂不支持 physical_plasma 多机制物理展宽")
     for consumption_reason in validate_operator_parameter_consumption(spec, numerical_options):
         if consumption_reason not in reasons:

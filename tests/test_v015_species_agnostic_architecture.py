@@ -453,7 +453,7 @@ def test_generic_rejects_unsupported_combinations_and_instrument_is_species_inde
                 source_min_nm=430.0, source_max_nm=680.0,
             ),
         )
-    with pytest.raises(ValidationError, match="optically_thin"):
+    with pytest.raises(ValidationError, match="line_of_sight_m"):
         ScientificModelSpec.model_validate({
             **_spec().model_dump(mode="json"),
             "transfer_model": {

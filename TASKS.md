@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-21 V0.15-R / V0.16-A/B/C 物种对象、Al/Cu 合成扩展与跨物种验收
+
+在 V0.15 分支（PR #47 未合并；PR #46 仍未合并）之上完成：[V0.16 报告](docs/V016_AL_CU_SPECIES_ARCHITECTURE.zh.md) 汇总全库矩阵、Ar/Al/Cu 数据准入矩阵、架构—模块映射、实际代码整改、独立合成验证/虚拟仪器报告、数据缺口、工程质量与前端一致性；实现多元素 `ElementCountSpec`、非辐射物种参与库存、严格来源准入、`SpeciesPhysicsDataSpec`、显式配分 Boltzmann 组分、通用物理展宽/均匀平板自吸收/连续谱、Al/Cu/Ar 混合合成基准与 3 个同一入口模板、通用参数扫描与 WLS 单组分合成恢复。真实 Al/Cu 数据及逐态 CR 速率保持 `BLOCKED_DATA`；未改已验证物理公式、容差、门禁或冻结契约。验证：物种测试 12 passed；V0.8–V0.16 后端回归 202 passed；mypy 507；19 项架构守卫 failed: 0；Ruff、OpenAPI/TS、前端 lint/unit/build 通过；Playwright 9 passed；全量未过滤 pytest/远端 CI/固定提交只读复审待补。未推送、未合并、未发布。下一步 V0.17 分子光谱及反应性等离子体准入计划见报告 §9。
+
 ## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，仅文档）
 
 按负责人要求修订后续路线：物种优先级 **Ar 回归基准 → Al 通用能力迁移验证 → Cu 可扩展性验证 → N/N₂ 及离子**，Ti 及其他金属暂缓。新增 [V0.16 路线修订与全库矩阵](docs/V016_SPECIES_ROADMAP_AL_CU.zh.md)（物种—物理模型—算子—数据需求—验证状态矩阵、现有给定布居/稳态与瞬态 CR/Boltzmann/展宽/自吸收/连续谱/传输/虚拟仪器逐项通用性审查、缺失数据 `BLOCKED`/`EXPERIMENTAL_SYNTHETIC_ONLY` 边界、V0.16–V0.20 与验收标准），同步更新 `docs/ROADMAP.md`、V0.15 报告 §8、`docs/project_status.zh.md`、`tasks/plan.md`、`tasks/todo.md`、`CHANGELOG.md`。未修改代码、物理公式、数值算法、容差、门禁或冻结契约；未导入/虚构真实 Al/Cu/N 数据，未合并或发布。验证：`python docs/textbook/verify_textbook.py`；`git diff --check`。

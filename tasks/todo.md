@@ -1,3 +1,12 @@
+## 2026-12-21 V0.15-R / V0.16-A/B/C Al、Cu 物种扩展与统一架构（合成 E3）
+
+1. **改动**。`species_contract.py` 增加多元素 `ElementCountSpec`、来源准入字段/派生准入状态与物理数据（原子/Stark/碰撞对/连续谱）严格类型、`BoltzmannPartitionPopulationComponent`；`species_forward.py` 支持非辐射物种、配分归一化、通用 `physical_plasma`、均匀平板自吸收和通用连续谱；`broadening.py` 增加显式物种参数路径且保留 Ar 默认；`scientific_spec.py`/`parameter_consumption.py`/`capability_registry.py`/`virtual_lab.py` 放开并约束通用组合与证据等级；新增 `species_benchmarks.py`、`species_recovery.py`；`virtual_sweep.py` 支持通用组分温度/电子参数扫描；前端 `ModelSpecForm.tsx` 通用物种面板与模板；同步 OpenAPI/TS、新增 V0.16 测试与报告。
+2. **能力**。Al I/Al II、Cu I/Cu II 与 Ar–Al/Cu 混合基准走同一 `species_general_independent` 链路，支持给定/配分布居、薄/平板吸收、物理展宽、连续谱、虚拟仪器、扫描与单组分合成恢复；缺失数据失败关闭，不套用 Ar 常数；非辐射物种可只参与库存/动力学；真实来源准入/审查/状态映射校验生效；无元素专用求解器、页面或平行工作台。
+3. **命令与结果**。`pytest tests/test_v015_species_agnostic_architecture.py tests/test_v016_species_extension.py -q` → 12 passed；`pytest tests/test_v08*.py tests/test_v09*.py tests/test_v015*.py tests/test_v016*.py tests/test_backend*.py -q` → 202 passed；`python -m ruff check .` 通过；`python -m mypy src backend` 507 无问题；19 项架构守卫 failed: 0；导入边界通过（507 模块/128 包边）；OpenAPI/TS 一致；前端 lint 0/0、build 通过、unit 23 passed、Playwright E2E 9 passed；教材检查见终检。
+4. **科学影响**。未修改已验证公式、常数、默认假设、算法、科学容差或实验门禁；全部新增验证为原创合成 E3；真实 Al/Cu 数据、逐态 CR 速率与 E4–E6 保持 `BLOCKED_DATA`；冻结 `contract_v2.py` blob、层 D、`m2_eedf`、`EXP-AR-v1.0.0`、`AR_COUPLED_CR_READINESS` 不变。
+5. **已知问题与未运行项**。真实 Al/Cu 原子/展宽/连续谱/CR 数据未获许可未导入；V0.16 通用目录连续谱不含子壳层边结构、自吸收为均匀平板线吸收；前端未新增真实数据上传/管理页面；未推送远端、GitHub 3.12/3.13/full CI 未运行；全量未过滤 pytest 未执行；固定提交独立只读复审待完成。
+6. **接续计划**。按报告 §9 启动 V0.17：N/N₂/N₂⁺/NO/AlN 数据许可与状态映射盘点、统一分子带/过程网络设计与 N₂ 参考预设回归，缺数据保持 `BLOCKED`；保持 Ar/Al/Cu 回归与冻结状态。接手建议：任务与起始提交｜V0.17 分子光谱及反应性等离子体准入计划，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜规划/可写实现与独立只读审查分离、`high`；选择理由｜需同时核对分子带科学模型、多元素过程守恒与许可边界；交付与验收｜V0.17 准入矩阵/阻塞清单/合成架构测试，既有回归与门禁不变。
+
 ## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，仅文档）
 
 1. **改动**。新增 `docs/V016_SPECIES_ROADMAP_AL_CU.zh.md`：全库物种—物理模型—计算算子—数据需求—验证状态矩阵，逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断的通用性和科学适用条件；明确 Ar 基准、Al 通用迁移验证、Cu 可扩展性验证、N/N₂ 及离子后延、Ti 及其他金属暂缓；修订 V0.16–V0.20 路线与验收标准；同步 `docs/ROADMAP.md`、V0.15 报告 §8、`docs/project_status.zh.md`、`tasks/plan.md`、`TASKS.md`、`CHANGELOG.md`。

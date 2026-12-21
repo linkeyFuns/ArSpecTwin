@@ -528,7 +528,7 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
     ),
     OperatorConsumptionProfile(
         operator_key="species_general_independent",
-        supported_broadening_modes=("manual",),
+        supported_broadening_modes=("manual", "physical_plasma"),
         supported_photon_energy_conventions=(
             "level_energy_difference",
             "hc_over_tabulated_wavelength",
@@ -683,6 +683,50 @@ def validate_operator_parameter_consumption(
             reasons.append(
                 "boltzmann_upper_column 光学薄且未启用连续谱时，光程已并入上态柱密度，"
                 "transfer_model.line_of_sight_m 不会参与计算"
+            )
+    elif op_key == "species_general_independent":
+        if rad.uses_electron_inputs:
+            if rad.electron_density_m3 is None or rad.electron_temperature_eV is None:
+                reasons.append(
+                    "species_general_independent 启用 Stark 或连续谱时必须提供 "
+                    "electron_density_m3 与 electron_temperature_eV"
+                )
+        elif rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None:
+            reasons.append(
+                "species_general_independent 未启用 Stark 或连续谱时，"
+                "不消费 radiation_structure.electron_density_m3 / electron_temperature_eV"
+            )
+        _check_non_default_continuum_fields(spec, reasons, op_key)
+        _check_non_default_physical_broadening_flags(spec, reasons, op_key)
+        if (
+            rad.continuum_gaunt_ff != DEFAULT_CONTINUUM_GAUNT_FF
+            or rad.continuum_biberman_xi_fb != DEFAULT_CONTINUUM_BIBERMAN_XI_FB
+        ):
+            reasons.append(
+                "species_general_independent 从物种目录 physics_data.continuum_data 读取 "
+                "gaunt_ff / biberman_xi_fb，不接受全局 continuum_gaunt_ff / "
+                "continuum_biberman_xi_fb 覆盖"
+            )
+        if rad.require_observed_wavelength:
+            reasons.append(f"算子 {op_key} 不适用 require_observed_wavelength=True")
+        if rad.n2_band_ids is not None:
+            reasons.append(f"算子 {op_key} 不适用 n2_band_ids")
+        if rad.max_rotational_quantum is not None:
+            reasons.append(f"算子 {op_key} 不适用 max_rotational_quantum")
+        needs_line_of_sight = trans.mode == "uniform_slab" or rad.include_continuum
+        if needs_line_of_sight:
+            if trans.line_of_sight_m is None:
+                reasons.append(
+                    f"算子 {op_key} 在 uniform_slab 或连续谱模式下要求显式 "
+                    "transfer_model.line_of_sight_m"
+                )
+        elif trans.line_of_sight_m is not None:
+            reasons.append(
+                f"算子 {op_key} 在光学薄且未启用连续谱时不消费 transfer_model.line_of_sight_m"
+            )
+        if trans.metastable_4s_density_m3 is not None:
+            reasons.append(
+                f"算子 {op_key} 不消费 Ar 专用 transfer_model.metastable_4s_density_m3"
             )
     else:
         if rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None:
