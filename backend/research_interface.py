@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
@@ -52,10 +53,42 @@ def _array_sha256(values: tuple[float, ...] | list[float]) -> str:
     return "sha256:" + hashlib.sha256(array.tobytes()).hexdigest()
 
 
-def _scrub(value: Any) -> Any:
+_ABSOLUTE_PATH = re.compile(
+    r"""(?<![\w:./\\-])(?:[A-Za-z]:[\\/]|\\\\|/)[^\s"'<>|,;]+"""
+)
+
+
+def _absolute_path_basename(match: re.Match[str]) -> str:
+    raw = match.group(0)
+    trimmed = raw.rstrip(".:")
+    suffix = raw[len(trimmed):]
+    parts = [part for part in re.split(r"[\\/]+", trimmed) if part]
+    if not parts or (len(parts) == 1 and parts[0].endswith(":")):
+        return "[host path omitted]" + suffix
+    return parts[-1] + suffix
+
+
+def _sanitize_text(value: str, root: Path | None = None) -> str:
+    """Remove repo roots and any remaining host absolute paths from text."""
+    cleaned = sanitize_paths(value)
+    if root is not None:
+        resolved = root.resolve()
+        prefixes = {
+            str(resolved),
+            resolved.as_posix(),
+            str(resolved).replace("\\", "\\\\"),
+        }
+        for prefix in sorted(prefixes, key=len, reverse=True):
+            for separator in ("/", "\\"):
+                cleaned = cleaned.replace(prefix + separator, "")
+            cleaned = cleaned.replace(prefix, "")
+    return _ABSOLUTE_PATH.sub(_absolute_path_basename, cleaned)
+
+
+def _scrub(value: Any, *, root: Path | None = None) -> Any:
     """Convert to strict JSON-safe primitives; reject non-finite values and scrub paths."""
     if isinstance(value, (str,)):
-        return sanitize_paths(value)
+        return _sanitize_text(value, root)
     if value is None or isinstance(value, (bool, int)):
         return value
     if isinstance(value, float):
@@ -63,15 +96,15 @@ def _scrub(value: Any) -> Any:
             raise ValueError("non-finite value is not valid strict JSON")
         return value
     if isinstance(value, np.generic):
-        return _scrub(value.item())
+        return _scrub(value.item(), root=root)
     if isinstance(value, np.ndarray):
-        return _scrub(value.tolist())
+        return _scrub(value.tolist(), root=root)
     if isinstance(value, Mapping):
-        return {str(key): _scrub(item) for key, item in value.items()}
+        return {str(key): _scrub(item, root=root) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_scrub(item) for item in value]
+        return [_scrub(item, root=root) for item in value]
     if hasattr(value, "model_dump"):
-        return _scrub(value.model_dump(mode="json"))
+        return _scrub(value.model_dump(mode="json"), root=root)
     raise TypeError(f"unsupported strict JSON value: {type(value).__name__}")
 
 
@@ -236,7 +269,7 @@ def _resolve_repo_relative(root: Path, raw_value: str, label: str) -> Path:
             reject_linked_path(current)
     except (OSError, ValueError) as error:
         raise SimulatorInvalidRequestError(
-            sanitize_paths(f"{label} must not traverse linked paths: {error}")
+            _sanitize_text(f"{label} must not traverse linked paths: {error}", root)
         ) from error
     resolved = current.resolve()
     if not resolved.is_relative_to(resolved_root):
@@ -307,28 +340,31 @@ class ResearchInterfaceService:
             )
         except FileNotFoundError as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research preparation file missing: {error}")
+                _sanitize_text(f"research preparation file missing: {error}", self._project_root)
             ) from error
         except OSError as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research preparation file unreadable: {error}")
+                _sanitize_text(f"research preparation file unreadable: {error}", self._project_root)
             ) from error
         except (ValueError, TypeError, KeyError) as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research preparation manifest/data invalid: {error}")
+                _sanitize_text(
+                    f"research preparation manifest/data invalid: {error}",
+                    self._project_root,
+                )
             ) from error
         try:
             scrubbed_report = ResearchPreparationReport.model_validate(
-                _scrub(loaded.report.model_dump(mode="json"))
+                _scrub(loaded.report.model_dump(mode="json"), root=self._project_root)
             )
             summary = _summary_from_prepared_spectrum(loaded.spectrum)
             if summary is not None:
                 summary = PreparedSpectrumSummary.model_validate(
-                    _scrub(summary.model_dump(mode="json"))
+                    _scrub(summary.model_dump(mode="json"), root=self._project_root)
                 )
         except (ValueError, TypeError) as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research preparation report invalid: {error}")
+                _sanitize_text(f"research preparation report invalid: {error}", self._project_root)
             ) from error
         return ResearchPreparationInspectResponse(
             manifest_path=PurePosixPath(request.manifest_path).as_posix(),
@@ -368,34 +404,34 @@ class ResearchInterfaceService:
             )
         except FileNotFoundError as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research workflow file missing: {error}")
+                _sanitize_text(f"research workflow file missing: {error}", self._project_root)
             ) from error
         except OSError as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research workflow file unreadable: {error}")
+                _sanitize_text(f"research workflow file unreadable: {error}", self._project_root)
             ) from error
         except (ValueError, TypeError, KeyError) as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research workflow input invalid: {error}")
+                _sanitize_text(f"research workflow input invalid: {error}", self._project_root)
             ) from error
         try:
             stages = [
                 ResearchWorkflowStageResponse(
                     stage=item.stage,
                     status=item.status,
-                    details=_scrub(item.details),
+                    details=_scrub(item.details, root=self._project_root),
                 )
                 for item in result.stages
             ]
             summary = _summary_from_prepared_spectrum(result.prepared_spectrum)
             if summary is not None:
                 summary = PreparedSpectrumSummary.model_validate(
-                    _scrub(summary.model_dump(mode="json"))
+                    _scrub(summary.model_dump(mode="json"), root=self._project_root)
                 )
             comparison: ResearchComparisonReport | None = None
             if result.comparison is not None:
                 comparison = ResearchComparisonReport.model_validate(
-                    _scrub(result.comparison.model_dump(mode="json"))
+                    _scrub(result.comparison.model_dump(mode="json"), root=self._project_root)
                 )
             response = ResearchWorkflowReportResponse(
                 workflow_id=result.workflow_id,
@@ -407,11 +443,11 @@ class ResearchInterfaceService:
                 comparison=comparison,
                 prepared_spectrum_summary=summary,
                 software_responsibilities=dict(result.software_responsibilities),
-                processing_history=_scrub(list(result.processing_history)),
+                processing_history=_scrub(list(result.processing_history), root=self._project_root),
             )
         except (ValueError, TypeError) as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research workflow report invalid: {error}")
+                _sanitize_text(f"research workflow report invalid: {error}", self._project_root)
             ) from error
         return response
 
@@ -436,7 +472,7 @@ class ResearchInterfaceService:
                 ResearchWorkflowStageResponse(
                     stage=item["stage"],
                     status=item["status"],
-                    details=_scrub(item.get("details", {})),
+                    details=_scrub(item.get("details", {}), root=self._project_root),
                 )
                 for item in payload["stages"]
             ]
@@ -454,7 +490,7 @@ class ResearchInterfaceService:
             )
         except (OSError, ValueError, TypeError, KeyError, UnicodeError) as error:
             raise SimulatorUnavailableError(
-                sanitize_paths(f"research workflow archive invalid: {error}")
+                _sanitize_text(f"research workflow archive invalid: {error}", self._project_root)
             ) from error
         return response
 

@@ -1,3 +1,12 @@
+## 2026-12-21 PR #48 CI 修复：只读科研接口绝对路径脱敏
+
+1. **改动**。`backend/research_interface.py` 新增 `_sanitize_text` 与通用绝对路径兜底脱敏，按服务 `project_root` 剥离仓库根前缀，并将残留 POSIX/Windows 宿主机绝对路径替换为文件名或占位符；所有准备/工作流/归档错误与报告 `_scrub` 统一使用该脱敏。
+2. **能力**。修复 CI 中哈希不匹配 409 响应在仓库外临时目录场景泄漏宿主机绝对路径的问题，保持严格 409/422 语义与相对路径返回。
+3. **命令与结果**。`pytest tests/test_v016_frontend_sync.py -q` → 3 passed；`pytest tests/test_backend_*.py tests/test_v016_frontend_sync.py tests/test_v09_authoritative_entries.py -q` → 56 passed；`ruff check .` 通过；`mypy src backend` 508 无问题；OpenAPI `--check` 通过；19 项架构守卫 failed: 0；`git diff --check` 通过。
+4. **科学影响**。仅修改后端错误文本脱敏，无物理公式、常数、算法、科学门禁、前端计算或冻结契约变化。
+5. **已知问题与未运行项**。本地未重跑完整前端 E2E（前端源码未改）；等待远端 PR #48 CI 重跑结果与独立只读复审。
+6. **接续计划**。推送修复提交后检查 PR #48 CI；通过后等待独立只读复审与合并授权。接手建议：任务与起始提交｜PR #48 最终 SHA 的 CI 与独立复审；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查、`high`；交付与验收｜CI 通过、无未闭环 Critical/Required、冻结身份不变。
+
 ## 2026-12-21 V0.16 前端同步（通用物种恢复、只读工作流与归档详情）
 
 1. **改动**。新增 `backend/research_interface.py`、`frontend/src/workspaces/analysis/SpeciesRecoveryPanel.tsx`、`frontend/src/workspaces/results/ResearchWorkflowPanel.tsx`、`tests/test_v016_frontend_sync.py`、`docs/V016_FRONTEND_SYNC.zh.md`；扩展 `backend/diagnostics_engine.py`/`routers/diagnostics.py`/`experiment.py`/`run.py`/`virtual_lab.py`/`main.py`、`task_registry.py`、`workbench_operations.py`/`workbench_cli.py`；前端 `SourceResultView`/`ResultsWorkspace`/`SystemWorkspace`/`AnalysisWorkspace`/`CoupledCRWorkbench`/`workbenchState.ts`/API services/E2E/behavior tests；同步 OpenAPI/TS 与守卫绑定。
