@@ -491,7 +491,7 @@ class VirtualPhysicsRequest(StrictModel):
         if self.scientific_spec is not None:
             return self.scientific_spec
         if self.species_mode == "species_general":
-            raise ValueError(
+            raise SimulatorInvalidRequestError(
                 "species_general is catalog-driven and requires a full ScientificModelSpec "
                 "through the scientific_spec synthesis entry; flat legacy requests are "
                 "unsupported"
@@ -813,6 +813,8 @@ class VirtualObserveResponse(StrictModel):
     provenance_summary: dict[str, str]
     scientific_scope: str
     review_status: Literal["simulation_assumption_only", "unreviewed"] | None = None
+    evidence_level: Literal["E2", "E3"] = "E2"
+    charge_residual_m3: float | None = None
     source_sha256_by_role: dict[str, str] = Field(default_factory=dict)
     missing_physics: tuple[str, ...] = ()
     coupling_regime: str | None = None
@@ -2874,6 +2876,8 @@ class VirtualLabService:
             parameter_roles=obs.capability.parameter_roles,
             scientific_scope=entry.scientific_scope,
             review_status=entry.review_status,
+            evidence_level=entry.evidence_level,
+            charge_residual_m3=entry.charge_residual_m3,
             source_sha256_by_role=entry.source_sha256_by_role or {},
             missing_physics=entry.missing_physics, transient_source=entry.transient_preview,
             coupling_regime=entry.coupling_regime, n2_coupling_model=entry.n2_coupling_model,
@@ -2930,6 +2934,8 @@ class VirtualLabService:
         scope = {
             "scientific_scope": entry.scientific_scope, "missing_physics": entry.missing_physics,
             "review_status": entry.review_status,
+            "evidence_level": entry.evidence_level,
+            "charge_residual_m3": entry.charge_residual_m3,
             "applicability_notes": response.applicability_notes,
             "coupling_regime": entry.coupling_regime, "n2_coupling_model": entry.n2_coupling_model,
             "simulation_assumption_only": True, "experimental_validation": False,

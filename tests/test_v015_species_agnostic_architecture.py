@@ -500,10 +500,56 @@ def test_generic_rejects_unsupported_combinations_and_instrument_is_species_inde
     with pytest.raises(ValidationError, match="species_catalog is only valid"):
         ScientificModelSpec.model_validate(ar_legacy)
     # species_general does not masquerade as a legacy flat workbench request.
+    from fastapi.testclient import TestClient
+
+    from backend.main import app
     from backend.virtual_lab import VirtualPhysicsRequest
 
     with pytest.raises(ValueError, match="requires a full ScientificModelSpec"):
         VirtualPhysicsRequest(species_mode="species_general").resolve_scientific_spec()
+    client = TestClient(app)
+    legacy_http = client.post(
+        "/api/scene-lab/virtual/synthesize",
+        json={"species_mode": "species_general"},
+    )
+    assert legacy_http.status_code == 422
+    # Mixed medium transitions and invalid process charge direction are rejected.
+    mixed_media = _catalog().model_dump(mode="json")
+    mixed_media["transitions"][0]["wavelength_medium"] = "air"
+    with pytest.raises(ValidationError, match="one wavelength medium"):
+        SpeciesCatalogSpec.model_validate(mixed_media)
+    with pytest.raises(ValidationError, match="charge conservation"):
+        SpeciesCatalogSpec(
+            catalog_id="bad-charge-direction",
+            sources=(_source(),),
+            species=(
+                SpeciesDefinition(
+                    species_id="H I", element="H", atomic_number=1, charge=0, kind="atom",
+                ),
+                SpeciesDefinition(
+                    species_id="H II", element="H", atomic_number=1, charge=1, kind="ion",
+                ),
+            ),
+            states=(
+                ParticleStateSpec(
+                    state_id="h1_g", species_id="H I", energy_eV=0.0,
+                    degeneracy=2, source_id="synthetic-v015",
+                ),
+                ParticleStateSpec(
+                    state_id="h2_g", species_id="H II", energy_eV=0.0,
+                    degeneracy=1, source_id="synthetic-v015",
+                ),
+            ),
+            processes=(
+                ProcessStepSpec(
+                    process_id="bad_recombine", kind="recombination",
+                    reactants=(ProcessTermSpec(state_id="h1_g"),),
+                    products=(ProcessTermSpec(state_id="h2_g"),),
+                    electron_change=-1,
+                    source_id="synthetic-v015",
+                ),
+            ),
+        )
     # Preflight accepts an explicit source grid budget and Lorentz-only manual width.
     grid_spec = NumericalSynthesisOptions(source_grid_points=1201)
     assert evaluate_scientific_compatibility(_spec(), None, numerical_options=grid_spec).compatible
