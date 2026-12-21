@@ -226,9 +226,8 @@ def run_research_workflow(
             **diagnosis,
             "experimental_validation": False,
             "scientific_validation": "not_validated",
+            "evidence_level": "E3" if synthetic else "E0",
         }
-        if not synthetic and diagnosis.get("evidence_level") in ("E3", "E4", "E5", "E6"):
-            diagnosis["evidence_level"] = "E0"
         stages.append(_stage(
             "parameter_diagnosis",
             "completed",
@@ -256,11 +255,18 @@ def run_research_workflow(
         )
         for item in stages
     )
+    diagnosis_unconfigured = any(
+        item.stage == "parameter_diagnosis" and item.status == "not_configured"
+        for item in stages
+    )
+    workflow_blocked = blocked or diagnosis_unconfigured
     return ResearchWorkflowResult(
         workflow_id=workflow_id,
-        status="blocked" if blocked else "completed",
+        status="blocked" if workflow_blocked else "completed",
         blocked_reason=(
-            "theory_observation_comparison_not_ready" if blocked else None
+            "theory_observation_comparison_not_ready" if blocked
+            else "authoritative_diagnosis_provider_not_configured"
+            if diagnosis_unconfigured else None
         ),
         evidence_level=report.evidence_level,
         synthetic_test_only=synthetic,
@@ -377,11 +383,26 @@ def validate_research_workflow_archive(
         actual = _sha256_bytes(raw)
         if actual != expected_manifest_sha256:
             raise ValueError("workflow archive manifest hash mismatch")
-    payload = json.loads(raw.decode("utf-8"))
+    def _reject_constant(token: str) -> Any:
+        raise ValueError(f"non-standard JSON constant is not allowed: {token}")
+
+    payload = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
     if not isinstance(payload, dict):
         raise ValueError("workflow archive manifest must be a JSON object")
     if payload.get("schema_version") != "arspectwin-research-workflow/1.0.0":
         raise ValueError("unsupported workflow archive schema")
+    if payload.get("status") not in ("completed", "blocked"):
+        raise ValueError("workflow archive status is invalid")
+    blocked_reason = payload.get("blocked_reason")
+    if payload.get("status") == "completed" and blocked_reason is not None:
+        raise ValueError("completed workflow archive cannot carry blocked_reason")
+    if payload.get("status") == "blocked" and not (
+        isinstance(blocked_reason, str) and blocked_reason.strip()
+    ):
+        raise ValueError("blocked workflow archive requires blocked_reason")
+    synthetic = payload.get("synthetic_test_only")
+    if not isinstance(synthetic, bool):
+        raise ValueError("workflow archive synthetic_test_only must be boolean")
     if (
         payload.get("raw_files_read_only") is not True
         or payload.get("experimental_validation") is not False
@@ -390,10 +411,20 @@ def validate_research_workflow_archive(
         raise ValueError("workflow archive must preserve read-only and no-validation boundary")
     if payload.get("evidence_level") not in ("E0", "E3"):
         raise ValueError("workflow archive evidence level must be E0 or E3")
-    if payload.get("synthetic_test_only") is True and payload.get("evidence_level") != "E3":
+    if synthetic and payload.get("evidence_level") != "E3":
         raise ValueError("synthetic workflow evidence must stay E3")
-    if payload.get("synthetic_test_only") is False and payload.get("evidence_level") != "E0":
+    if not synthetic and payload.get("evidence_level") != "E0":
         raise ValueError("experimental workflow interface must stay E0")
+    diagnosis = payload.get("diagnosis")
+    if diagnosis is not None:
+        if not isinstance(diagnosis, dict):
+            raise ValueError("workflow diagnosis payload must be an object")
+        if diagnosis.get("experimental_validation") is not False or diagnosis.get(
+            "scientific_validation"
+        ) != "not_validated":
+            raise ValueError("workflow diagnosis must not claim validation")
+        if diagnosis.get("evidence_level") != ("E3" if synthetic else "E0"):
+            raise ValueError("workflow diagnosis evidence level was not clamped")
     stages = payload.get("stages")
     if not isinstance(stages, list) or not stages:
         raise ValueError("workflow archive requires stage records")
@@ -402,8 +433,14 @@ def validate_research_workflow_archive(
         "instrument_calibration_and_standardization",
         "theory_observation_comparison",
         "parameter_diagnosis",
-        "evidence_archive",
     }
+    expected_order = [
+        "raw_spectrum_read_and_metadata_validation",
+        "instrument_calibration_and_standardization",
+        "theory_observation_comparison",
+        "parameter_diagnosis",
+    ]
+    stage_names = []
     for stage in stages:
         if not isinstance(stage, dict) or stage.get("stage") not in allowed_stages:
             raise ValueError("workflow stage record is invalid")
@@ -411,4 +448,7 @@ def validate_research_workflow_archive(
             "completed", "blocked", "not_configured", "skipped",
         }:
             raise ValueError("workflow stage status is invalid")
+        stage_names.append(stage["stage"])
+    if stage_names != expected_order[:len(stage_names)]:
+        raise ValueError("workflow stage order is invalid")
     return payload

@@ -232,6 +232,17 @@ def test_scientific_identity_changes_with_inputs_and_problem_hashes() -> None:
     assert identity.identity_sha256.startswith("sha256:")
     assert identity.transfer_mode == "optically_thin"
     assert identity.admitted_manifest_sha256 is None
+    assert identity.five_part_identity.state_space_sha256.startswith("sha256:")
+    assert identity.five_part_identity.kinetics_state_sha256.startswith("sha256:")
+    assert identity.five_part_identity.radiation_model_sha256.startswith("sha256:")
+    assert identity.five_part_identity.numerical_representation_sha256.startswith("sha256:")
+    assert identity.five_part_identity.instrument_observation_sha256 == (
+        identity.effective_instrument_sha256
+    )
+    assert identity.five_part_identity.code_sha256.startswith("sha256:")
+    assert identity.payload["five_part_identity"] == (
+        identity.five_part_identity.model_dump(mode="json")
+    )
     assert identity.payload["kinetics"]["rate_table_sha256"] == identity.rate_table_sha256
     assert identity.payload["optical_depth"]["source_kind"] == "synthetic_test_only"
     different_rate = coupled_cr_experiment_identity(
@@ -243,6 +254,14 @@ def test_scientific_identity_changes_with_inputs_and_problem_hashes() -> None:
         _steady_spec(periods=(CoupledCRPeriod(2.2, 1.0e17, duration_s=0.5),))
     )
     assert different_period.identity_sha256 != coupled_cr_experiment_identity(spec).identity_sha256
+    assert (
+        different_period.five_part_identity.kinetics_state_sha256
+        != identity.five_part_identity.kinetics_state_sha256
+    )
+    assert (
+        different_period.five_part_identity.radiation_model_sha256
+        == identity.five_part_identity.radiation_model_sha256
+    )
     different_grid = coupled_cr_experiment_identity(
         _steady_spec(wavelength_m=tuple(np.linspace(310.0e-9, 800.0e-9, 1001))), params,
     )
@@ -255,6 +274,10 @@ def test_scientific_identity_changes_with_inputs_and_problem_hashes() -> None:
     slab_identity = coupled_cr_experiment_identity(slab_spec, params)
     assert slab_identity.identity_sha256 != identity.identity_sha256
     assert slab_identity.transfer_mode == "uniform_slab"
+    assert (
+        slab_identity.five_part_identity.radiation_model_sha256
+        != identity.five_part_identity.radiation_model_sha256
+    )
     problem = make_coupled_cr_inference_problem(
         slab_spec, problem_id="slab", parameter_specs=(_temperature_spec(), _density_spec()),
     )

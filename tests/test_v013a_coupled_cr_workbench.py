@@ -201,7 +201,17 @@ def test_coupled_cr_archive_query_replay_cli_and_tamper(
     assert detail.status_code == 200, detail.text
     detail_payload = detail.json()
     assert detail_payload["manifest"]["run_id"] == run_id
+    assert detail_payload["manifest"]["schema_version"] == "1.1.0"
     assert detail_payload["manifest"]["status"] == "synthetic_workbench_only"
+    assert (
+        detail_payload["manifest"]["capability_id"]
+        == "synthetic_coupled_cr_two_line_three_level"
+    )
+    assert (
+        detail_payload["manifest"]["run_identity_schema"]
+        == "coupled-cr-experiment-identity/1.1.0"
+    )
+    assert detail_payload["manifest"]["result_contract"] == "coupled-cr-workbench/1.1.0"
     assert detail_payload["result"]["pixel_centers_nm"] == saved_payload["pixel_centers_nm"]
 
     replay = client.post(f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay")
@@ -316,7 +326,10 @@ def test_coupled_cr_archive_file_path_json_and_link_isolation(
     # Malformed JSON, non-object JSON and non-regular file types are rejected per file.
     for name, payload in originals.items():
         path = run_dir / name
-        for content in (b"{malformed", b"[]", b"null", b"123"):
+        for content in (
+            b"{malformed", b"[]", b"null", b"123",
+            b'{"bad": NaN}', b'{"bad": Infinity}',
+        ):
             path.write_bytes(content)
             assert client.get(
                 f"/api/scene-lab/virtual/coupled-cr/runs/{run_id}",

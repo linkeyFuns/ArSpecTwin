@@ -259,3 +259,20 @@ def test_normalized_workflow_blocks_missing_calibration_and_authorization(
     assert no_theory.status == "blocked"
     assert no_theory.comparison is None
     assert np.asarray(no_theory.prepared_spectrum.corrected_counts).shape == (3,)
+
+    no_provider = run_research_workflow(
+        workflow_id="workflow-no-provider",
+        manifest_path=mismatch_manifest,
+        data_root=mismatch_root,
+        theoretical_wavelength_m=(500.0e-9, 501.0e-9, 502.0e-9),
+        theoretical_values=tuple(
+            np.asarray(no_theory.prepared_spectrum.corrected_counts).tolist()
+        ),
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    assert no_provider.status == "blocked"
+    assert no_provider.blocked_reason == "authoritative_diagnosis_provider_not_configured"
+    assert {item.stage: item.status for item in no_provider.stages}[
+        "parameter_diagnosis"
+    ] == "not_configured"
+    assert no_provider.diagnosis is None

@@ -77,6 +77,11 @@ _Code_Modules = (
     "simulate/coupled_cr_experiment.py",
     "simulate/coupled_cr_forward.py",
     "simulate/coupled_cr_timeline.py",
+    "simulate/coupled_cr_joint.py",
+    "simulate/coupled_cr_inversion.py",
+    "simulate/coupled_cr_sensitivity.py",
+    "simulate/coupled_cr_synthetic.py",
+    "simulate/coupled_cr_validation.py",
 )
 _SIMULATE_DIR = Path(__file__).resolve().parent
 

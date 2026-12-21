@@ -30,6 +30,7 @@
 ## 3. 测试与证据
 
 - 定向验证：`tests/test_v012b_scientific_contract.py`、`tests/test_v012c_joint_diagnosis.py`、`tests/test_v012d_validation_performance.py`、`tests/test_v013a_coupled_cr_workbench.py`、`tests/test_v013b_research_preparation.py`、`tests/test_v014a_research_workflow.py`。
-- 新增覆盖：ID 改名重复观测拒绝、原生多观测采集事件与物理/通道映射、联合归档完整字段与篡改拒绝、批准记录仅 ID 阻塞、篡改批准记录阻塞、五段式身份、能力注册一致性与归档清单 1.1.0。
+- 新增覆盖：ID 改名重复观测拒绝、原生多观测采集事件与物理/通道映射、联合归档完整字段与篡改拒绝、批准记录仅 ID 阻塞、篡改批准记录阻塞、五段式身份（字段、输入变化与载荷一致性）、能力注册一致性、归档清单 1.1.0 字段、工作台非标准 JSON（NaN/Infinity）409 拒绝。
+- 独立只读复审（固定提交 `08d646d`）Critical 0 / Required 4，均已整改：联合归档校验器改为严格 JSON、校验必填段/数组集合/accepted 与拒诊理由一致；工作台归档读取严格 JSON 并将非法常量转为 409；合成工作流诊断证据等级统一钳制为 E3、未配置诊断阶段改为显式阻塞；补齐五段式身份与清单 1.1.0 测试断言。旧版 1.0.0 清单只读兼容，但因身份 schema 升级，逐字节重放匹配以 1.1.0 归档为准。
 - 证据等级：全部为合成 E2/E3 与接口 E0；不替代 E4–E6，不下载受限数据，不修改冻结 `contract_v2.py`。
 - 回滚：本轮改动集中在模拟契约、工作台归档、研究工作流与测试文档，可按提交独立回退；不影响 `EXP-AR-v1.0.0` 冻结边界。

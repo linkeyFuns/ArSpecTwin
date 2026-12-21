@@ -419,14 +419,14 @@ def load_research_preparation_package(
         ):
             missing.append("experimental_approval_record_binding_missing")
         else:
-            approval_path = _resolve_file(
-                root,
-                PreparationFileRef(
-                    relative_path=manifest.approval_record_relative_path,
-                    sha256=manifest.approval_record_file_sha256,
-                ),
-            )
             try:
+                approval_path = _resolve_file(
+                    root,
+                    PreparationFileRef(
+                        relative_path=manifest.approval_record_relative_path,
+                        sha256=manifest.approval_record_file_sha256,
+                    ),
+                )
                 record, approval_file_sha = load_experimental_approval_record(
                     approval_path, allowed_root=root,
                 )

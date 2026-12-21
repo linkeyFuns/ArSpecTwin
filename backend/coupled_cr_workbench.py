@@ -63,6 +63,14 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"non-standard JSON constant is not allowed: {token}")
+
+
+def _strict_json_loads(text: str) -> Any:
+    return json.loads(text, parse_constant=_reject_json_constant)
+
+
 def _canonical_bytes(value: Any) -> bytes:
     return json.dumps(
         value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
@@ -833,35 +841,44 @@ class CoupledCRWorkbenchService:
             for name in ("manifest.json", "request.json", "result.json")
         }
         try:
-            manifest = json.loads(files["manifest.json"].read_text(encoding="utf-8"))
-            request = json.loads(files["request.json"].read_text(encoding="utf-8"))
-            result = json.loads(files["result.json"].read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            manifest = _strict_json_loads(files["manifest.json"].read_text(encoding="utf-8"))
+            request = _strict_json_loads(files["request.json"].read_text(encoding="utf-8"))
+            result = _strict_json_loads(files["result.json"].read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError) as error:
             raise SimulatorUnavailableError("coupled-CR archive is incomplete") from error
         if not isinstance(manifest, dict) or not isinstance(request, dict) or not isinstance(
             result, dict
         ):
             raise SimulatorUnavailableError("coupled-CR archive payload is invalid")
-        if (
-            manifest.get("schema_version") not in ("1.0.0", "1.1.0")
-            or manifest.get("run_id") != run_id
-            or manifest.get("request_sha256") != _digest(request)
-            or manifest.get("status") != "synthetic_workbench_only"
-            or manifest.get("synthetic_test_only") is not True
-            or manifest.get("evidence_level") != "E3"
-            or manifest.get("experimental_validation") is not False
-        ):
-            raise SimulatorUnavailableError("coupled-CR archive manifest or request hash mismatch")
-        result_without_run = self._result_digest_payload(
-            str(manifest.get("kind", "")), result,
-        )
-        if manifest.get("result_sha256") != _digest(result_without_run):
-            legacy = dict(result)
-            legacy["run_id"] = None
-            if manifest.get("kind") != "scan" or manifest.get("result_sha256") != _digest(
-                legacy
+        try:
+            if (
+                manifest.get("schema_version") not in ("1.0.0", "1.1.0")
+                or manifest.get("run_id") != run_id
+                or manifest.get("request_sha256") != _digest(request)
+                or manifest.get("status") != "synthetic_workbench_only"
+                or manifest.get("synthetic_test_only") is not True
+                or manifest.get("evidence_level") != "E3"
+                or manifest.get("experimental_validation") is not False
             ):
-                raise SimulatorUnavailableError("coupled-CR archive result hash mismatch")
+                raise SimulatorUnavailableError(
+                    "coupled-CR archive manifest or request hash mismatch"
+                )
+            result_without_run = self._result_digest_payload(
+                str(manifest.get("kind", "")), result,
+            )
+            if manifest.get("result_sha256") != _digest(result_without_run):
+                legacy = dict(result)
+                legacy["run_id"] = None
+                if manifest.get("kind") != "scan" or manifest.get(
+                    "result_sha256"
+                ) != _digest(legacy):
+                    raise SimulatorUnavailableError(
+                        "coupled-CR archive result hash mismatch"
+                    )
+        except ValueError as error:
+            raise SimulatorUnavailableError(
+                "coupled-CR archive contains non-canonical JSON values"
+            ) from error
         return manifest, request, result
 
     def list_runs(self) -> CoupledCRRunListResponse:
@@ -875,7 +892,9 @@ class CoupledCRWorkbenchService:
                     manifest_path = _archive_file(
                         safe_directory, self.runs_root, "manifest.json",
                     )
-                    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    manifest = _strict_json_loads(
+                        manifest_path.read_text(encoding="utf-8")
+                    )
                     if not isinstance(manifest, dict):
                         continue
                     if manifest.get("status") != "synthetic_workbench_only":

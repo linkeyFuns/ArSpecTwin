@@ -1,24 +1,24 @@
-# ArSpecTwin V0.9.2 自动化架构合规报告（19 项守卫）
+# ArSpecTwin V0.9.3 自动化架构合规报告（19 项守卫）
 
-基线提交：`4dce0cc`；守卫总数：19 项。
+基线提交：`0246d5e`；守卫总数：19 项。
 
 | 编号与检查项 | 状态 | 关键摘要 |
 |---|---|---|
 | `01_scientific_model_spec_uniqueness` | passed | ok |
-| `02_physical_quantity_uniqueness` | passed | quantity_count=16 |
+| `02_physical_quantity_uniqueness` | passed | quantity_count=17 |
 | `03_model_vs_preset_separation` | passed | template_count=10 |
 | `04_capability_registry_completeness` | passed | presets=8 |
 | `05_authoritative_task_execution_binding` | passed | ok |
 | `06_rest_cli_use_case_unity` | passed | ok |
-| `07_python_dependency_direction` | passed | inventory=modules=484 package_edges=127 |
+| `07_python_dependency_direction` | passed | inventory=modules=502 package_edges=128 |
 | `08_circular_dependency_ratchet` | passed | ok |
 | `09_frontend_legacy_entry_boundary` | passed | ok |
 | `10_frontend_no_duplicate_science_or_conversions` | passed | ok |
-| `11_openapi_typescript_consistency` | passed | operations=34 |
-| `12_retired_api_enforcement` | passed | active_route_count=36 |
+| `11_openapi_typescript_consistency` | passed | operations=44 |
+| `12_retired_api_enforcement` | passed | active_route_count=46 |
 | `13_duplicate_scientific_algorithm_guard` | passed | historical_registered_candidate_groups=19 |
-| `14_run_artifact_contract_consistency` | passed | frozen_spectrum_v2=7a450905fba892d1a7f920458a69256384c46160, version=0.2.0 |
-| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=measured, coverage_source=v092-coverage.json |
+| `14_run_artifact_contract_consistency` | passed | frozen_spectrum_v2=7a450905fba892d1a7f920458a69256384c46160, version=0.9.3 |
+| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=static_presence_only |
 | `16_four_tier_coverage_domain_integrity` | passed | checked_capabilities=8 |
 | `17_operator_parameter_consumption_matrix` | passed | operator_count=7 |
 | `18_parent_run_lineage_verification_guard` | passed | ok |

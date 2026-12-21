@@ -182,6 +182,22 @@ class CoupledCRJointObservationCollection:
             validate_coupled_cr_observation_binding(member.spec, member.observation)
             if member.observation.variance is None and member.observation.covariance is None:
                 raise ValueError("joint observation members require variance or covariance")
+            if (
+                member.observation.variance is not None
+                and member.observation.covariance is not None
+            ):
+                cov_valid = member.observation.valid_covariance()
+                assert cov_valid is not None
+                variance_valid = np.asarray(
+                    member.observation.variance[member.observation.valid_mask],
+                    dtype=np.float64,
+                )
+                if not np.allclose(
+                    np.diag(cov_valid), variance_valid, rtol=1e-10, atol=1e-12
+                ):
+                    raise ValueError(
+                        "joint member variance must match the covariance diagonal"
+                    )
             covariance_flags.add(member.observation.covariance is not None)
             digest = member.observation.digest()
             if member.observation.observation_id in observation_ids:
@@ -1041,7 +1057,12 @@ def validate_joint_diagnosis_archive(manifest_path: str | Path) -> dict[str, Any
     from arspectwin.atomic.io import file_sha256
 
     path = Path(manifest_path).resolve()
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    def _reject_constant(token: str) -> Any:
+        raise ValueError(f"non-standard JSON constant is not allowed: {token}")
+
+    payload = json.loads(
+        path.read_text(encoding="utf-8"), parse_constant=_reject_constant,
+    )
     if not isinstance(payload, dict):
         raise ValueError("joint archive manifest must be a JSON object")
     if payload.get("status") != "synthetic_joint_recovery_only":
@@ -1057,8 +1078,38 @@ def validate_joint_diagnosis_archive(manifest_path: str | Path) -> dict[str, Any
     arrays_path = path.parent / "joint-diagnosis.npz"
     if file_sha256(arrays_path) != payload.get("arrays_file_sha256"):
         raise ValueError("joint archive arrays file hash mismatch")
+    required_sections = (
+        "schema_version", "collection", "bindings", "problem", "observation",
+        "result", "identifiability", "reliability", "uncertainty_budget",
+        "comparison", "rejection_reasons",
+    )
+    for section in required_sections:
+        if section not in payload:
+            raise ValueError(f"joint archive manifest missing section: {section}")
+    if payload.get("schema_version") != "coupled-cr-joint-diagnosis/1.0.0":
+        raise ValueError("unsupported joint archive schema version")
+    accepted = payload.get("accepted")
+    reasons = payload.get("rejection_reasons")
+    if not isinstance(accepted, bool) or not isinstance(reasons, list):
+        raise ValueError("joint archive accepted/rejection_reasons are invalid")
+    if accepted and reasons:
+        raise ValueError("accepted joint archive must not carry rejection reasons")
+    if not isinstance(payload.get("collection"), dict) or not isinstance(
+        payload.get("bindings"), list
+    ):
+        raise ValueError("joint archive collection/bindings are invalid")
+    if not isinstance(payload.get("observation"), dict) or not isinstance(
+        payload.get("identifiability"), dict
+    ) or not isinstance(payload.get("reliability"), dict) or not isinstance(
+        payload.get("uncertainty_budget"), dict
+    ):
+        raise ValueError("joint archive evidence sections are invalid")
+    expected = payload.get("observation", {}).get("array_sha256", {})
+    if not isinstance(expected, dict) or not expected:
+        raise ValueError("joint archive must declare array hashes")
     with np.load(arrays_path) as data:
-        expected = payload.get("observation", {}).get("array_sha256", {})
+        if set(data.files) != set(expected):
+            raise ValueError("joint archive array set does not match manifest")
         for key in data.files:
             digest = "sha256:" + hashlib.sha256(
                 np.ascontiguousarray(data[key]).tobytes()
