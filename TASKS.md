@@ -9,7 +9,21 @@
 | V0.13-R1 架构统一与收敛 | DONE_LOCAL（二轮审查 Required 已关闭） | 偏差矩阵 `docs/V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md`；合成能力迁入 `capability_registry` 并由 `COUPLED_CR_PARAMETER_CONTRACT` 驱动；耦合 CR 身份新增五段式身份；工作台清单 1.1.0 兼容 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过；五段式身份与清单 1.1.0 测试断言补齐 |
 | V0.13-R2 科学计算质量加固 | DONE_LOCAL（二轮审查 Required 已关闭） | 原生多观测集合载荷 1.1.0、ID 改名重复拒绝、协方差声明与对角线一致性、物理/通道映射与采集事件；联合诊断归档严格 JSON/必填段/数组集合/accepted-可靠性与理由交叉校验；批准记录哈希/人工审查/协议冻结验证（仅接口 E0）；补充归档篡改测试 |
 | V0.14-A 科研工作流整合 | DONE_LOCAL（二轮审查回归已修复） | `research_workflow.py` 六阶段编排、三软件职责常量、只读原始文件、逐阶段阻塞原因、理论/实验分离；诊断证据等级统一钳制（合成 E3/非合成 E0），未配置诊断显式阻塞；阻塞结果归档可写入并自校验；`docs/V014A_RESEARCH_WORKFLOW.zh.md` |
-| V0.14-B 稳定候选版本验收 | IN_PROGRESS | 质量验收矩阵；最终全量带覆盖率回归、前端/OpenAPI/架构守卫、远端 3.12/3.13/full CI 与固定提交独立只读审查 |
+| V0.14-B 稳定候选版本验收 | 通过固定代码提交 `3eaef64` 本地与远端验收（未合并/未发布） | 质量验收矩阵 `docs/V014B_ACCEPTANCE_MATRIX.zh.md`；PR CI `50740970305` 与 full CI `50744607731`（quality 3.12/3.13、frontend、full）全部 success；本地 Windows 全量过滤回归 3711 passed/38 skipped/378 deselected；Ruff、mypy 502、19 项守卫、OpenAPI/TS、导入边界、教材检查通过；前端 lint/unit/build 与 Playwright 8 passed；固定提交独立只读终审 Critical 0 / Required 0（5 项非阻塞建议） |
+
+## V0.14-B 稳定候选验收记录（2026-12-21，固定代码提交 `3eaef64`）
+
+1. **目标与完成情况**：连续完成 V0.13-R0 质量整改、V0.13-R1 架构收敛、V0.13-R2 科学加固、V0.14-A 科研工作流与 V0.14-B 稳定候选验收；代码提交链 `4cb5f9c`（R0）→ `08d646d`（R1/R2/A）→ `25feb12` → `e2ddf39` → `3eaef64`（三轮独立审查整改），均已推送 PR #45 分支；未合并、未打标签、未发布。
+2. **科学计算能力变化**：未改物理公式、数值算法、默认假设、科学容差或实验门禁；增强标定网格/介质/适用域契约、原生多观测元数据、ID 改名重复拒绝、协方差一致性、完整联合/工作流归档校验与实验批准记录校验（接口层 E0），科研工作流串联只读预处理、理论比较、可选权威诊断与证据归档。
+3. **架构偏差及整改**：形成偏差矩阵；合成能力统一登记到 `capability_registry` 且参数消费由统一契约生成；耦合 CR 身份携带五段式身份；工作台归档清单 1.1.0 兼容旧版 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过。
+4. **修改文件与关键决定**：新增 `research_workflow.py` 与对应测试文档；更新耦合 CR 身份/联合/预处理/工作台/能力注册/守卫与架构、验收文档；`docs/reports` 恢复 CI 实测 measured 模式；证据等级统一钳制（合成 E3、实验接口 E0）。
+5. **实际测试命令与结果**：定向 26 passed，最终校验修复定向 7 passed；Windows 本地过滤全量 **3711 passed / 38 skipped / 378 deselected / 6 warnings**（25:54，EXIT 0）；`pytest tests/test_backend_*.py` 43 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；OpenAPI/TypeScript 一致；导入边界 V0.3 与 L0–L6 通过；教材检查 PASSED；前端 lint/unit/build 通过、Playwright 8 passed；GitHub PR CI run `50740970305`（quality 3.12/3.13 + frontend）success；full CI run `50744607731`（quality 3.12/3.13 + frontend + full）success；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+6. **科学证据等级**：全部为原创合成 E2/E3 与实验接口 E0；未下载/导入受限真实数据；E4–E6 未执行且未被 E3 替代。
+7. **已知问题及未运行项目**：真实 E4–E6 未执行；通用耦合 CR 未升级为生产 `ScientificModelSpec` 预设；客户端取消仍为取消等待；原子写入、归档写入接入 REST/CLI、少量新校验分支测试等为终审非阻塞建议；旧版 1.0.0 归档可读但因身份 schema 升级逐字节重放以 1.1.0 为准。
+8. **回滚方式**：按提交独立回滚（`3eaef64` / `e2ddf39` / `25feb12` / `08d646d` / `4cb5f9c`）；不影响 `EXP-AR-v1.0.0` 冻结边界与既有数据。
+9. **下一阶段计划**：等待负责人审查与批准后再决定 PR #45 合并；合并后可按非阻塞建议继续加固，真实数据接入须待授权与 E4–E6 独立验证方案批准；保持层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`、`EXP-AR-v1.0.0` `PAUSED/BLOCKED`。
+
+接手建议：任务与起始提交｜PR #45 负责人审查/合并决策，起点 `3eaef64`（含最终文档记录提交）；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查与合并收口、`high`；选择理由｜需核对最终文档/CI 记录与负责人批准；交付与验收｜负责人批准后合并、保留冻结身份与门禁不变。
 
 ## 最终验收记录（2026-12-21，固定提交 `de71d63`）
 

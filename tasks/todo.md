@@ -1,3 +1,12 @@
+## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
+
+1. **改动**。完成 R0/R1/R2/V0.14-A/B 验收收口：三轮独立只读审查整改（严格 JSON、归档路径隔离、标定契约、能力注册与五段式身份、联合完整归档、批准记录校验、工作流归档状态/阶段反向一致性），恢复 CI 实测 `measured` 合规报告，补全任务与验收矩阵文档。
+2. **能力**。形成统一能力登记、参数消费、五段式身份、原生多观测与完整归档契约、只读科研工作流及明确阻塞原因；全部保持 E3/E0 边界。
+3. **命令与结果**。定向 26 passed（最终校验修复 7 passed）；Windows 本地过滤全量 3711 passed / 38 skipped / 378 deselected / 6 warnings（25:54）；`tests/test_backend_*.py` 43 passed；Ruff、mypy 502、19 项架构守卫 failed: 0、OpenAPI/TS 一致、导入边界、教材检查通过；前端 lint/unit/build 与 Playwright 8 passed；PR CI `50740970305` 与 full CI `50744607731`（quality 3.12/3.13、frontend、full）全部 success；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+4. **科学影响**。未改物理公式、数值算法、默认假设、科学容差、实验门禁、冻结契约或 BLOCKED/PAUSED 状态；真实 E4–E6 未执行。
+5. **已知问题与未运行项**。终审 Critical 0 / Required 0 / Suggestion 5（原子写入、归档 REST/CLI 入口、少量新分支测试、旧 1.0.0 重放语义、真实数据未授权）；未合并、未发布。
+6. **接续计划**。等待负责人审查并批准后决定 PR #45 合并；合并后按非阻塞建议加固，真实数据接入需授权与 E4–E6 独立验证方案批准。接手建议：任务与起始提交｜PR #45 负责人决策，起点 `3eaef64`；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜只读复核与合并收口、`high`；选择理由｜需确认最终文档与 CI 记录；交付与验收｜负责人批准后合并、门禁与冻结身份不变。
+
 ## 2026-12-21 V0.13-R1/R2 二轮独立审查整改
 
 1. **改动**。联合诊断归档校验增加 accepted/reliability verdict/拒诊理由交叉校验、字符串理由、problem/result/comparison 对象类型与数组集合严格校验，保留严格 JSON；工作台归档对 NaN/Infinity 统一 409；科研工作流合成诊断证据等级强制钳制 E3、非合成 E0，未配置诊断阶段显式 blocked；阻塞结果（含 evidence_archive）归档可写入并自校验，校验器检查状态/阶段/诊断一致性；补齐严格 JSON、篡改、钳制反例与阻塞归档测试。
