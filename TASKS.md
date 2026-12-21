@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-21 Ar Scientific Closure（AR-01–AR-08 实际运行与验证）
+
+基线 `main @ 781d0f8`（PR #46 合并后），任务分支 `codex/ar-scientific-closure`。按阶段审查规划执行 Phase 0/1/2：审查并合入 PR #46 的非阻塞归档加固；保留 PR #47/#48 成果但不并入 `main`，暂停 V0.17 与非 Ar 物种扩张；通过既有权威入口 `VirtualLabService` 与 `run_workbench_sweep` 实际运行 AR-01–AR-08，并生成配置、CSV/NPZ、谱图、独立核对报告与本地数据就绪清单。全部案例为模拟假设/本阶段数值验证，`experimental_validation=false`、E4–E6 未宣称；`EXP-AR-v1.0.0` 保持 `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`；冻结 `contract_v2.py` blob 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md` 与本地产物 `reports/ar-scientific-closure-20261221/`。
+
 ## 2026-12-21 PR #45 合并与合并后加固
 
 经负责人授权，PR #45 已合入 `main`（merge commit `6957e89`，包含 `4cb5f9c`、`08d646d`、`25feb12`、`e2ddf39`、`3eaef64`、`29d646e`）。合并后代码固定提交 `3eaef64` 的 PR CI run `50740970305` 与 full CI run `50744607731`（quality 3.12/3.13、frontend、full）全部成功，独立终审 Critical 0 / Required 0。当前在合并后分支 `codex/v014b-postmerge-hardening` 处理非阻塞加固：联合/工作流归档原子写入、工作流归档 prepared spectrum 与阻塞阶段组合收紧、补充反例测试与合并收口文档。冻结契约、E4–E6、层 D/EXP-AR 等边界不变。

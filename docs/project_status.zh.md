@@ -2,6 +2,11 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-21 Ar Scientific Closure（AR-01–AR-08 实际运行与验证）
+
+基线 `main @ 781d0f8`（PR #46 合并后），分支 `codex/ar-scientific-closure`。按阶段审查规划冻结横向扩张：PR #47/#48 保留但不并入 `main`，暂停 V0.17 与非 Ar 物种开发。通过既有权威入口实际执行 AR-01–AR-08 八个 Ar 科研计算案例，生成 `reports/ar-scientific-closure-20261221/` 下的可复现配置、CSV/NPZ、谱图、数据就绪清单与 19 项独立验证记录（全部通过）：AR-01/AR-02 独立 Einstein A/布居辐射复算相对差 6.21e-8/1.72e-8；AR-03/AR-05 CR 残差与守恒通过既有容差；AR-06 自吸收最大衰减 0.4617、光学薄极限差 0；AR-07 源身份一致且 256 通道有效；AR-08 脉冲峰值在 18 µs。全部为模拟假设/本阶段数值验证（E2、`simulation_assumption_only=true`、`experimental_validation=false`），未宣称 E4–E6；真实实验对照与层 D 耦合 CR 仍阻塞；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked` 不变；`contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。详见 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md`。
+
+
 ## 2026-12-21 V0.12-B/C/D、V0.13-A/B/R0/R1/R2 与 V0.14-A/B 合入 main
 
 经负责人授权，[PR #45](https://github.com/linkeyFuns/ArSpecTwin/pull/45) 已合入 `main`（merge commit `6957e89`，代码提交 `4cb5f9c` → `08d646d` → `25feb12` → `e2ddf39` → `3eaef64`，验收记录 `29d646e`，本地源分支已清理）。本轮交付：
