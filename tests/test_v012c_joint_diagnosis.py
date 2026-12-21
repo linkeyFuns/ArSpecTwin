@@ -471,6 +471,7 @@ def test_joint_archive_contains_complete_evidence_and_tamper_rejects(
     assert "rejection_reasons" in payload
     assert "problem" in payload and "result" in payload
     assert payload["observation"]["array_sha256"]
+    assert not list((tmp_path / "joint-archive").glob("*.tmp*"))
     with pytest.raises(FileExistsError):
         write_joint_diagnosis_archive(comparison, tmp_path / "joint-archive")
     arrays_path = manifest_path.parent / "joint-diagnosis.npz"

@@ -202,6 +202,12 @@ def test_normalized_workflow_stages_archive_and_read_only_raw(tmp_path: Path) ->
     archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
     with pytest.raises(ValueError, match="non-completed stage"):
         validate_research_workflow_archive(archive.manifest_path)
+    tampered["status"] = "completed"
+    tampered["blocked_reason"] = None
+    tampered["prepared_spectrum_sha256"] = None
+    archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="requires prepared spectrum hash"):
+        validate_research_workflow_archive(archive.manifest_path)
     archive.manifest_path.write_text('{"bad": NaN}', encoding="utf-8")
     with pytest.raises(ValueError, match="non-standard JSON"):
         validate_research_workflow_archive(archive.manifest_path)
@@ -229,6 +235,17 @@ def test_normalized_workflow_stages_archive_and_read_only_raw(tmp_path: Path) ->
     assert blocked_payload["prepared_spectrum_sha256"] is None
     assert blocked_payload["stages"][-1]["stage"] == "evidence_archive"
     assert blocked_payload["stages"][-1]["status"] == "not_configured"
+    assert not list((tmp_path / "blocked-workflow-archive").glob("*.tmp"))
+    blocked_tamper = json.loads(blocked_archive.manifest_path.read_text(encoding="utf-8"))
+    blocked_tamper["prepared_spectrum_sha256"] = {"unexpected": "hash"}
+    blocked_archive.manifest_path.write_text(json.dumps(blocked_tamper), encoding="utf-8")
+    with pytest.raises(ValueError, match="requires no prepared spectrum"):
+        validate_research_workflow_archive(blocked_archive.manifest_path)
+    blocked_tamper["prepared_spectrum_sha256"] = None
+    blocked_tamper["stages"][0]["status"] = "blocked"
+    blocked_archive.manifest_path.write_text(json.dumps(blocked_tamper), encoding="utf-8")
+    with pytest.raises(ValueError, match="prerequisite stages are inconsistent"):
+        validate_research_workflow_archive(blocked_archive.manifest_path)
 
 
 def test_normalized_workflow_blocks_missing_calibration_and_authorization(

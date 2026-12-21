@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-21 PR #45 合并与合并后加固
+
+经负责人授权，PR #45 已合入 `main`（merge commit `6957e89`，包含 `4cb5f9c`、`08d646d`、`25feb12`、`e2ddf39`、`3eaef64`、`29d646e`）。合并后代码固定提交 `3eaef64` 的 PR CI run `50740970305` 与 full CI run `50744607731`（quality 3.12/3.13、frontend、full）全部成功，独立终审 Critical 0 / Required 0。当前在合并后分支 `codex/v014b-postmerge-hardening` 处理非阻塞加固：联合/工作流归档原子写入、工作流归档 prepared spectrum 与阻塞阶段组合收紧、补充反例测试与合并收口文档。冻结契约、E4–E6、层 D/EXP-AR 等边界不变。
+
 ## 2026-12-21 V0.13-R0/R1/R2 与 V0.14-A/B 连续整改
 
 基线 `main @ dd68c31`，PR #45 分支 `codex/v012bcd-v013ab-cr-platform`（候选 `591b93c`）。本轮以质量收口、架构统一与科学计算加固为核心，不增加功能数量；保持单一权威实现、L0–L6、合成 E2/E3 边界与冻结 `contract_v2.py`。

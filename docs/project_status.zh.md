@@ -1,6 +1,15 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-21 V0.12-B/C/D、V0.13-A/B/R0/R1/R2 与 V0.14-A/B 合入 main
+
+经负责人授权，[PR #45](https://github.com/linkeyFuns/ArSpecTwin/pull/45) 已合入 `main`（merge commit `6957e89`，代码提交 `4cb5f9c` → `08d646d` → `25feb12` → `e2ddf39` → `3eaef64`，验收记录 `29d646e`，本地源分支已清理）。本轮交付：
+
+- **V0.12-B/C/D**：耦合 CR 实验规范/观测绑定/五段式科学身份、参数消费与归档 schema 1.1.0 兼容、Windows HTTP/共享文件稳定性；多窗口/多波段联合诊断、共享/局部参数绑定与重叠窗口非独立约束；解析/守恒/重复恢复/性能基准与结果保持缓存（ADR-0030 仍为 Proposed，未更换求解器）。
+- **V0.13-A/B**：合成耦合 CR 唯一权威工作台服务绑定 REST/CLI/前端「虚拟实验 / 合成耦合 CR」；只读研究准备适配保留观测/响应/ILSF 网格、介质、扩展单位、不确定度与适用域，禁止隐式外推与介质换算，实验接口阻塞保持 E0。
+- **V0.13-R0/R1/R2**：严格 JSON 测试稳定注入 NaN/Infinity；归档 manifest/request/result 逐文件路径/链接/普通文件/严格 JSON 校验，非法常量返回 409；合成能力登记并入 `capability_registry` 并由统一参数契约生成；工作台清单 1.1.0 兼容 1.0.0；联合观测载荷 1.1.0、改 ID 重复拒绝、协方差一致性、完整联合归档校验、批准记录哈希/人工审查/协议冻结验证。
+- **V0.14-A/B**：新增只读规范化科研工作流（原始光谱→元数据校验→标定→标准化→理论/观测比较→可选权威诊断→证据归档），三软件职责边界明确，不建设采集系统；验收矩阵、独立终审（固定提交 `3eaef64`：Critical 0 / Required 0）、常规 CI `50740970305` 与 full CI `50744607731`（quality 3.12/3.13、frontend、full）全部 success；本地 Windows 过滤全量 3711 passed / 38 skipped / 378 deselected。全部验证为原创合成 E2/E3 与 E0 接口；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变；未创建标签或发布。详见 [V0.14-B 验收矩阵](V014B_ACCEPTANCE_MATRIX.zh.md) 与 [V0.13-R1/R2 加固说明](V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md)。
 ## 2026-12-21 V0.11-A 数据独立的耦合碰撞辐射计算引擎合入 main
 
 经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。交付 ADF07 单温度点与严格数值解析规则（R1/R2）、ADF04/ADF07/ADF11 原始解析结果到规范 `KineticProcess` 的显式转换接口（R3，独立验证单位、方向与形状，禁止有效系数冒充逐态基元过程）、完善后的通用耦合 CR 引擎（多能级/多电荷态、激发/去激发、辐射、二体/三体、开闭边界、稳态/瞬态、守恒、适用域与不确定度记录）以及基于既有 `atomic_cr_spectrum`/`forward_spectrum`/通用仪器的合成正演与 NPZ/清单归档校验链。合并前 CI run 50646310994 全绿（frontend、quality 3.12/3.13；full 在 PR 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。本地全量 CI 等效测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings；新增测试 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过。全新只读复审固定提交 `0099b2b` 无 Critical/Required（首轮发现的 1 项小写 `d/e` 零值 token 误判已修复并补测）。全部输入为原创 synthetic 夹具，未下载/导入受限真实数据，不宣称真实 Ar 数据或实验验证；冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变；`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`、`m2_eedf` 仍 `unreviewed`、层 D 仍 `BLOCKED`；未创建标签或发布。后续按 [V0.11-A 文档](V011A_COUPLED_CR_ENGINE.zh.md) §7 推进受许可真实数据与独立验证。
