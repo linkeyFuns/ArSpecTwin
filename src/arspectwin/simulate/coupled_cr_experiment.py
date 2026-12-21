@@ -488,12 +488,13 @@ def coupled_cr_experiment_identity(
 def validate_coupled_cr_observation_binding(
     spec: CoupledCRExperimentSpec,
     observation: DiagnosticObservation,
-    parameter_specs: tuple[ParameterSpec, ...],
+    parameter_specs: tuple[ParameterSpec, ...] | None = None,
 ) -> None:
     """Require observation coordinates, provenance and instrument identity to match spec."""
 
     _validate_experiment_spec(spec)
-    _validate_parameter_specs(spec, parameter_specs)
+    if parameter_specs is not None:
+        _validate_parameter_specs(spec, parameter_specs)
     if observation.observation_kind != "array_pixels":
         raise ValueError("coupled-CR observation binding requires array_pixels kind")
     if observation.data_semantics != "raw_counts":
@@ -553,6 +554,8 @@ def validate_coupled_cr_observation_binding(
             and abs(end - float(window.end_s)) <= 1e-12
         ):
             raise ValueError("observation exposure window provenance does not match spec")
+    if parameter_specs is None:
+        return
     free_names = {item.name for item in parameter_specs if item.role == "free"}
     if not (free_names & _INSTRUMENT_PARAMETER_NAMES):
         fixed_instrument = {
