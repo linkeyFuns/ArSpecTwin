@@ -18,7 +18,10 @@ from numpy.typing import ArrayLike, NDArray
 
 from arspectwin.infer.bounded_fit import BoundedFitSpec, BoundedParameter, fit_bounded_wls
 from arspectwin.simulate.scientific_spec import ScientificModelSpec
-from arspectwin.simulate.species_contract import BoltzmannSpeciesPopulationComponent
+from arspectwin.simulate.species_contract import (
+    BoltzmannSpeciesPopulationComponent,
+    SpeciesIndependentPopulationSpec,
+)
 from arspectwin.simulate.species_forward import synthesize_species_independent_spectrum
 
 FloatArray = NDArray[np.float64]
@@ -33,7 +36,8 @@ class SpeciesBoltzmannRecoveryResult:
     fitted_total_upper_column_density_m2: float | None
     objective: float | None
     evaluations: int
-    evidence_level: Literal["E3"]
+    evidence_level: Literal["E2", "E3"]
+    synthetic_test_only: bool
     explicit_limitations: tuple[str, ...]
 
 
@@ -57,9 +61,11 @@ def recover_species_boltzmann_component(
     must lie inside the model output window; interpolation is linear in wavelength.
     """
     pop = spec.population_model
-    if not hasattr(pop, "component_for"):
+    if not isinstance(pop, SpeciesIndependentPopulationSpec):
         raise ValueError("species recovery requires species_independent_population")
-    component = pop.component_for(species_id)
+    component = pop.component_or_none(species_id)
+    if component is None:
+        raise ValueError(f"species recovery has no population component for {species_id!r}")
     if not isinstance(component, BoltzmannSpeciesPopulationComponent):
         raise ValueError(
             "species recovery currently supports boltzmann_upper_column components only"
@@ -100,6 +106,9 @@ def recover_species_boltzmann_component(
         raise ValueError("max_evaluations must be at least 5")
 
     base_payload = spec.model_dump(mode="json")
+    baseline = synthesize_species_independent_spectrum(spec)
+    synthetic_only = baseline.synthetic_test_only
+    evidence_level: Literal["E2", "E3"] = baseline.evidence_level
 
     def build_spec(log_t: float, log_n: float) -> ScientificModelSpec:
         payload = copy.deepcopy(base_payload)
@@ -117,8 +126,10 @@ def recover_species_boltzmann_component(
             raise ValueError("recovery forward requires two finite log10 parameters")
         model = build_spec(float(values[0]), float(values[1]))
         result = synthesize_species_independent_spectrum(model)
-        grid_m = np.asarray(result.intrinsic_spectrum.wavelength_m, dtype=np.float64)
-        density = np.asarray(result.intrinsic_spectrum.spectral_density, dtype=np.float64)
+        # Always fit the declared observable: emergent equals intrinsic when thin,
+        # and includes uniform-slab self-absorption when enabled.
+        grid_m = np.asarray(result.emergent_spectrum.wavelength_m, dtype=np.float64)
+        density = np.asarray(result.emergent_spectrum.spectral_density, dtype=np.float64)
         return np.asarray(np.interp(wl, grid_m, density), dtype=np.float64)
 
     fit_spec = BoundedFitSpec(
@@ -143,9 +154,12 @@ def recover_species_boltzmann_component(
     )
     fit = fit_bounded_wls(observed, sigma, forward, fit_spec)
     limitations = (
-        "synthetic_recovery_only_E3",
+        "synthetic_recovery_only_E3"
+        if synthetic_only
+        else "admitted_source_recovery_reported_as_E2_not_experimental_validation",
         "given_population_not_self_consistent_kinetics",
         "single_boltzmann_component_recovery_no_experimental_validation",
+        f"fitted_observable_transfer_mode:{spec.transfer_model.mode}",
     )
     if fit.status != "fitted" or fit.parameters is None:
         return SpeciesBoltzmannRecoveryResult(
@@ -156,7 +170,8 @@ def recover_species_boltzmann_component(
             fitted_total_upper_column_density_m2=None,
             objective=fit.objective,
             evaluations=fit.evaluations,
-            evidence_level="E3",
+            evidence_level=evidence_level,
+            synthetic_test_only=synthetic_only,
             explicit_limitations=limitations,
         )
     return SpeciesBoltzmannRecoveryResult(
@@ -167,7 +182,8 @@ def recover_species_boltzmann_component(
         fitted_total_upper_column_density_m2=10.0 ** float(fit.parameters[1]),
         objective=fit.objective,
         evaluations=fit.evaluations,
-        evidence_level="E3",
+        evidence_level=evidence_level,
+        synthetic_test_only=synthetic_only,
         explicit_limitations=limitations,
     )
 

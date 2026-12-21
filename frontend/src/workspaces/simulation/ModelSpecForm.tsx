@@ -120,6 +120,16 @@ export function ModelSpecForm({
   const diagRange: [number, number] | null = capability?.diagnostic_coverage_nm ?? null
   const supportedMedia = capability?.supported_wavelength_media ?? ['vacuum', 'air']
   const isSpeciesGeneral = pop.kind === 'species_independent_population'
+  const hasCatalogPhysicsData = Boolean(spec.species_catalog?.physics_data)
+  const canSpeciesSelfAbsorb =
+    !isSpeciesGeneral ||
+    (pop.kind === 'species_independent_population' &&
+      pop.components.every((component) => component.kind !== 'boltzmann_upper_column'))
+  const canSpeciesContinuum =
+    !isSpeciesGeneral ||
+    (hasCatalogPhysicsData &&
+      pop.kind === 'species_independent_population' &&
+      Boolean(pop.inventory))
   const isBoltzmann =
     pop.kind === 'boltzmann_upper_column' ||
     pop.kind === 'boltzmann_neutral_gas' ||
@@ -920,7 +930,9 @@ export function ModelSpecForm({
                   value={(rad.broadening_mode ?? 'doppler_gas_temperature') as 'doppler_gas_temperature' | 'physical_plasma' | 'manual'}
                   options={[
                     ...(isSpeciesGeneral ? [] : [{ value: 'doppler_gas_temperature' as const, label: '热多普勒展宽 (T_g)' }]),
-                    { value: 'physical_plasma', label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' },
+                    ...(!isSpeciesGeneral || hasCatalogPhysicsData
+                      ? [{ value: 'physical_plasma' as const, label: '物理等离子体展宽 (多普勒+自然+vdW+斯塔克)' }]
+                      : []),
                     { value: 'manual', label: '手动线宽 (manual)' },
                   ]}
                   onChange={handleBroadeningModeChange}
@@ -984,7 +996,9 @@ export function ModelSpecForm({
                   value={(trans.self_absorption_mode ?? 'none') as 'none' | 'boltzmann_lower_levels' | 'explicit_4s_metastable_override'}
                   options={[
                     { value: 'none', label: '光学薄（无自吸收）' },
-                    { value: 'boltzmann_lower_levels', label: '均匀平板自吸收（下态玻尔兹曼）' },
+                    ...(!isSpeciesGeneral || canSpeciesSelfAbsorb
+                      ? [{ value: 'boltzmann_lower_levels' as const, label: '均匀平板自吸收（下态玻尔兹曼）' }]
+                      : []),
                     ...(isSpeciesGeneral ? [] : [{
                       value: 'explicit_4s_metastable_override' as const,
                       label: '均匀平板自吸收（显式 4s 亚稳态密度）',
@@ -1062,14 +1076,21 @@ export function ModelSpecForm({
             )}
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={Boolean(rad.include_continuum)}
-                  onChange={(e) => handleContinuumToggle(e.target.checked)}
-                />
-                启用电子–离子连续谱 (free-free + free-bound)
-              </label>
+              {(!isSpeciesGeneral || canSpeciesContinuum) && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(rad.include_continuum)}
+                    onChange={(e) => handleContinuumToggle(e.target.checked)}
+                  />
+                  启用电子–离子连续谱 (free-free + free-bound)
+                </label>
+              )}
+              {isSpeciesGeneral && !canSpeciesContinuum && (
+                <span className="text-[11px] text-slate-600">
+                  通用物种连续谱需目录 physics_data 与粒子库存；当前目录配置不满足，选项已隐藏。
+                </span>
+              )}
               {rad.include_continuum && (
                 <>
                   <label className="flex items-center gap-1.5">

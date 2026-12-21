@@ -78,9 +78,7 @@ def _species_ionization_and_charge(
         return AR_I_IONIZATION_EV, 1.0
     if normalized == "AR II":
         return AR_II_IONIZATION_EV, 2.0
-    raise ValueError(
-        f"species {species!r} requires explicit ionization_energy_eV and core_charge"
-    )
+    raise ValueError(f"species {species!r} requires explicit ionization_energy_eV and core_charge")
 
 
 def parse_outer_orbital_l(configuration: str | None) -> int:
@@ -256,12 +254,7 @@ def van_der_waals_lorentz_hwhm_m(
         delta_r2[idx] = abs(ru2 - rl2)
 
     delta_c6 = coulomb_e2 * polarizability * delta_r2
-    delta_omega = (
-        8.18
-        * np.power(delta_c6 / float(hbar), 0.4)
-        * (v_bar**0.6)
-        * density
-    )
+    delta_omega = 8.18 * np.power(delta_c6 / float(hbar), 0.4) * (v_bar**0.6) * density
     return np.asarray(
         (wl * wl) * delta_omega / (4.0 * math.pi * float(speed_of_light)),
         dtype=np.float64,
@@ -313,7 +306,10 @@ def stark_lorentz_hwhm_m(
     explicit = any(
         value is not None
         for value in (
-            ionization_energy_eV, core_charge, reference_hwhm_m, reference_nstar,
+            ionization_energy_eV,
+            core_charge,
+            reference_hwhm_m,
+            reference_nstar,
             temperature_exponent,
         )
     )
@@ -571,6 +567,16 @@ def compute_species_physical_broadening(
             raise ValueError(
                 "van der Waals broadening requires explicit perturber_static_polarizability_m3"
             )
+        if perturber_mass_kg is None:
+            raise ValueError("van der Waals broadening requires explicit perturber_mass_kg")
+        for transition in transitions:
+            for level_id in (transition.upper_level_id, transition.lower_level_id):
+                level = levels_by_id[level_id]
+                if not (level.configuration or "").strip():
+                    raise ValueError(
+                        "van der Waals broadening requires explicit outer configuration for "
+                        f"state {level_id!r} (transition {transition.transition_id!r})"
+                    )
         gamma_vdw = van_der_waals_lorentz_hwhm_m(
             wl_m,
             e_u,

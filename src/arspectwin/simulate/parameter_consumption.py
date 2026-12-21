@@ -286,6 +286,120 @@ def _common_non_broadband_entries(
     )
 
 
+def _species_general_entries() -> tuple[OperatorParameterConsumptionEntry, ...]:
+    base = {
+        entry.parameter_path: entry
+        for entry in _common_non_broadband_entries(
+            operator_label="species_general_independent",
+            supports_photon_convention=True,
+            supports_n2_bands=False,
+            supports_max_rotational_quantum=False,
+            supports_source_grid_points=True,
+            supports_transient_solver=False,
+        )
+    }
+    overrides = (
+        _entry(
+            "radiation_structure.broadening_mode",
+            "physics_consumed",
+            "支持 manual 固定线宽或 physical_plasma 物种数据驱动多机制展宽。",
+        ),
+        _entry(
+            "radiation_structure.gas_temperature_K",
+            "physics_consumed",
+            "仅 physical_plasma 模式下参与多普勒/vdW 展宽；manual 模式不得传入。",
+        ),
+        _entry(
+            "radiation_structure.gaussian_sigma_m",
+            "physics_consumed",
+            "仅在 manual 模式下作为固定高斯展宽参与 Voigt/Gaussian 卷积。",
+        ),
+        _entry(
+            "radiation_structure.lorentz_hwhm_m",
+            "physics_consumed",
+            "manual 模式下为固定洛伦兹半宽；physical_plasma 模式下作为附加洛伦兹半宽。",
+        ),
+        _entry(
+            "radiation_structure.include_continuum",
+            "physics_consumed",
+            "启用时按粒子库存离子密度与目录 continuum_data 调用通用电子–离子连续谱。",
+        ),
+        _entry(
+            "radiation_structure.electron_density_m3",
+            "physics_consumed",
+            "在 physical_plasma 含 Stark 或启用连续谱时参与计算；其他组合拒绝非空值。",
+        ),
+        _entry(
+            "radiation_structure.electron_temperature_eV",
+            "physics_consumed",
+            "在 physical_plasma 含 Stark 或启用连续谱时参与计算；其他组合拒绝非空值。",
+        ),
+        _entry(
+            "radiation_structure.include_natural_broadening",
+            "physics_consumed",
+            "physical_plasma 模式下启用/关闭自然展宽（公式通用）。",
+        ),
+        _entry(
+            "radiation_structure.include_vdw_broadening",
+            "physics_consumed",
+            "physical_plasma 模式下启用/关闭由目录碰撞对数据驱动的 vdW 展宽。",
+        ),
+        _entry(
+            "radiation_structure.include_stark_broadening",
+            "physics_consumed",
+            "physical_plasma 模式下启用/关闭由目录逐线 Stark 数据驱动的展宽。",
+        ),
+        _entry(
+            "radiation_structure.include_free_free",
+            "physics_consumed",
+            "连续谱开启时选择是否计算自由–自由分量。",
+        ),
+        _entry(
+            "radiation_structure.include_free_bound",
+            "physics_consumed",
+            "连续谱开启时选择是否计算自由–束缚分量。",
+        ),
+        _entry(
+            "radiation_structure.continuum_gaunt_ff",
+            "not_applicable",
+            "通用物种连续谱从目录 physics_data.continuum_data 读取 gaunt_ff，拒绝全局覆盖。",
+        ),
+        _entry(
+            "radiation_structure.continuum_biberman_xi_fb",
+            "not_applicable",
+            "通用物种连续谱从目录 physics_data.continuum_data 读取 xi_fb，拒绝全局覆盖。",
+        ),
+        _entry(
+            "radiation_structure.require_observed_wavelength",
+            "not_applicable",
+            "通用目录按目录跃迁集合计算，不使用 NIST observed 波长筛选。",
+        ),
+        _entry(
+            "transfer_model.line_of_sight_m",
+            "physics_consumed",
+            "uniform_slab 自吸收与连续谱要求显式光程；光学薄且无连续谱时拒绝非空值。",
+        ),
+        _entry(
+            "spectral_representation.wavelength_medium",
+            "physics_consumed",
+            "决定源谱网格介质及空气/真空色散转换。",
+        ),
+        _entry(
+            "spectral_representation.source_sampling_fwhm_nm",
+            "numerical_control",
+            "控制自适应源谱网格分辨率步长。",
+        ),
+        _entry(
+            "numerical_options.source_grid_points",
+            "numerical_control",
+            "控制自适应源谱网格基础点数。",
+        ),
+    )
+    for entry in overrides:
+        base[entry.parameter_path] = entry
+    return tuple(base.values())
+
+
 OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = (
     OperatorConsumptionProfile(
         operator_key="ar_boltzmann_broadband",
@@ -533,14 +647,7 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             "level_energy_difference",
             "hc_over_tabulated_wavelength",
         ),
-        entries=_common_non_broadband_entries(
-            operator_label="species_general_independent",
-            supports_photon_convention=True,
-            supports_n2_bands=False,
-            supports_max_rotational_quantum=False,
-            supports_source_grid_points=True,
-            supports_transient_solver=False,
-        ),
+        entries=_species_general_entries(),
     ),
 )
 
@@ -630,13 +737,10 @@ def validate_operator_parameter_consumption(
                 rad.lorentz_hwhm_m == 0.0
             ):
                 reasons.append(
-                    f"{op_key} 在 manual 展宽模式下要求 "
-                    "gaussian_sigma_m > 0 或 lorentz_hwhm_m > 0"
+                    f"{op_key} 在 manual 展宽模式下要求 gaussian_sigma_m > 0 或 lorentz_hwhm_m > 0"
                 )
         elif rad.gaussian_sigma_m is None or rad.gaussian_sigma_m <= 0.0:
-            reasons.append(
-                f"算子 {op_key} 在 manual 展宽模式下要求显式提供正值 gaussian_sigma_m"
-            )
+            reasons.append(f"算子 {op_key} 在 manual 展宽模式下要求显式提供正值 gaussian_sigma_m")
     elif rad.gaussian_sigma_m is not None:
         reasons.append(
             f"算子 {op_key} 在 broadening_mode={rad.broadening_mode!r} 下按物理模型推导高斯展宽，"
@@ -656,9 +760,7 @@ def validate_operator_parameter_consumption(
                         "electron_density_m3；未启用连续谱与斯塔克展宽时不消费 "
                         "electron_temperature_eV"
                     )
-            elif (
-                rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None
-            ):
+            elif rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None:
                 reasons.append(
                     "ar_boltzmann_broadband 未启用连续谱与斯塔克展宽时，"
                     "electron_density_m3 / electron_temperature_eV 不会参与计算"
@@ -725,9 +827,7 @@ def validate_operator_parameter_consumption(
                 f"算子 {op_key} 在光学薄且未启用连续谱时不消费 transfer_model.line_of_sight_m"
             )
         if trans.metastable_4s_density_m3 is not None:
-            reasons.append(
-                f"算子 {op_key} 不消费 Ar 专用 transfer_model.metastable_4s_density_m3"
-            )
+            reasons.append(f"算子 {op_key} 不消费 Ar 专用 transfer_model.metastable_4s_density_m3")
     else:
         if rad.electron_density_m3 is not None or rad.electron_temperature_eV is not None:
             reasons.append(

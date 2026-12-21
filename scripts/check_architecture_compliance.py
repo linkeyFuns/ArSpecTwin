@@ -524,24 +524,34 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             )
     if not (ROOT / "src/arspectwin/infer/molecular_recovery.py").is_file():
         c13_errors.append("N₂ T_rot 反演核心算子未落位 L5 (arspectwin.infer.molecular_recovery)")
-    forbidden_species_literals = {
-        "Ar I", "Ar II", "Al I", "Al II", "Cu I", "Cu II", "N2", "N2+",
-    }
-    for target_rel in (
-        "src/arspectwin/simulate/species_contract.py",
-        "src/arspectwin/simulate/species_forward.py",
-        "src/arspectwin/simulate/species_recovery.py",
-    ):
-        tree = ast.parse((ROOT / target_rel).read_text(encoding="utf-8"))
+    species_pattern = re.compile(
+        r"(?<![A-Za-z0-9])(?:Ar|Al|Cu)\s+(?:I|II|III)\b|(?<![A-Za-z0-9])N2\+?(?![A-Za-z0-9])"
+    )
+    for target_path in sorted((ROOT / "src/arspectwin/simulate").glob("species_*.py")):
+        if target_path.name == "species_benchmarks.py":
+            continue
+        target_rel = target_path.relative_to(ROOT).as_posix()
+        tree = ast.parse(target_path.read_text(encoding="utf-8"))
+        docstring_nodes: set[int] = set()
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                and node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+            ):
+                docstring_nodes.add(id(node.body[0].value))
         for node in ast.walk(tree):
             if (
                 isinstance(node, ast.Constant)
                 and isinstance(node.value, str)
-                and node.value in forbidden_species_literals
+                and id(node) not in docstring_nodes
+                and species_pattern.search(node.value)
             ):
                 c13_errors.append(
-                    f"{target_rel} 出现物种名称硬编码常量 {node.value!r}；"
-                    "通用科学对象与算子不得按物种名称特判"
+                    f"{target_rel} 字符串中出现物种名称硬编码 {node.value!r}；"
+                    "通用科学对象与算子不得按物种名称特判（仅数据夹具模块允许）"
                 )
     candidates = [
         sorted(path.rsplit(":", 2)[0] + ":" + path.rsplit(":", 2)[-1] for path in group)
@@ -669,7 +679,7 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     matrix_keys = [profile.operator_key for profile in OPERATOR_PARAMETER_CONSUMPTION_MATRIX]
     if len(matrix_keys) != len(set(matrix_keys)) or set(matrix_keys) != set(ALL_OPERATOR_KEYS):
         c17_errors.append(
-            "OPERATOR_PARAMETER_CONSUMPTION_MATRIX 未完整覆盖全部 7 类算子或存在重复"
+            "OPERATOR_PARAMETER_CONSUMPTION_MATRIX 未完整覆盖全部已登记科学算子或存在重复"
         )
     if (
         VirtualCapabilitiesResponse().operator_parameter_consumption

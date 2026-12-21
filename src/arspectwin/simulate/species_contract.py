@@ -157,9 +157,12 @@ class ScientificSourceSpec(StrictModel):
 
     ``scientific_review_status`` is the admission authority; the legacy
     ``synthetic_fixture`` constructor flag is normalized into that status and is
-    not a separate free bypass.  Real external data require reviewed license,
-    complete state mapping, declared units/applicability/uncertainty and a
-    review reference before ``admitted_for_scientific_use`` is true.
+    not a separate free bypass.  Omitting it leaves the source
+    ``pending_review``.  Real external data require reviewed license, complete
+    state mapping, declared non-synthetic units/applicability/uncertainty,
+    citation, review reference and review-record digest before
+    ``admitted_for_scientific_use`` is true; file-backed verification remains
+    an external admission-ledger responsibility.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
@@ -169,9 +172,10 @@ class ScientificSourceSpec(StrictModel):
     access_date: date
     source_hash: Sha256Digest
     license_status: LicenseStatus
-    scientific_review_status: SourceReviewStatus = "synthetic_fixture"
+    scientific_review_status: SourceReviewStatus = "pending_review"
     state_mapping_status: StateMappingStatus = "not_applicable"
     review_reference: str | None = Field(default=None, max_length=500)
+    review_record_hash: Sha256Digest | None = None
     units: str = Field(
         default="normalized fixture units: eV, m, m^-2, m^-3, s^-1, W m^-2 sr^-1 m^-1",
         min_length=1,
@@ -226,6 +230,20 @@ class ScientificSourceSpec(StrictModel):
                     )
                 if not (self.review_reference and self.review_reference.strip()):
                     raise ValueError("reviewed real source requires a non-empty review_reference")
+                if self.review_record_hash is None:
+                    raise ValueError(
+                        "reviewed real source requires a review_record_hash tied to its "
+                        "admission/review ledger"
+                    )
+                if not (self.citation and self.citation.strip()):
+                    raise ValueError("reviewed real source requires a citation")
+                for name in ("units", "applicability", "uncertainty_declaration", "citation"):
+                    text = str(getattr(self, name)).lower()
+                    if "synthetic" in text or "fixture" in text:
+                        raise ValueError(
+                            f"reviewed real source {name} must not use synthetic fixture "
+                            "declarations"
+                        )
         return self
 
     @property
@@ -241,6 +259,7 @@ class ScientificSourceSpec(StrictModel):
             and self.license_status is LicenseStatus.REVIEWED
             and self.state_mapping_status == "complete"
             and bool(self.review_reference and self.review_reference.strip())
+            and self.review_record_hash is not None
         )
 
 

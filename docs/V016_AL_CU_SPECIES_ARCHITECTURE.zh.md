@@ -23,7 +23,7 @@
 | Al / Cu 谱线与能级 | 通用给定布居/自吸收/展宽/连续谱模型 | 本轮仅原创合成夹具（`scientific_review_status='synthetic_fixture'`，明确非真实 NIST 数据） | 不冒充真实数据审查；真实许可待负责人确认 | 合成目录声明单位、适用域（合成验证）、不确定度缺失声明、状态 ID 映射 | 合成 `IMPLEMENTED_SYNTHETIC`；真实数据 `BLOCKED_DATA` |
 | Al / Cu 展宽与连续谱参数 | 通用公式读取 `species_catalog.physics_data` 的严格类型化记录 | 合成夹具明确标注 synthetic；真实来源未获许可 | 缺失时失败关闭，不回退 Ar 常数 | 每条记录含 source、units、applicability、uncertainty_declaration；线级 Stark、碰撞对与连续谱记录分别校验 | 合成可运行；真实 `BLOCKED_DATA` |
 | Al / Cu 稳态与瞬态 CR | 通用 `kinetics/coupled_cr.py` 引擎存在但 Al/Cu 逐态网络与速率未准入 | 无合法 Al/Cu 碰撞/复合速率数据 | 缺项不得置零或套用 Ar 速率 | 需要态分辨过程网络、EEDF/时间驱动适用域 | `BLOCKED_DATA` |
-| 通用目录数据准入 | `ScientificSourceSpec`：来源/版本/访问日/哈希/许可/审查状态/状态映射/单位/适用域/不确定度声明/审查引用 | 真实数据须 `license_status='reviewed'`、`scientific_review_status='reviewed'`、`state_mapping_status='complete'`、非空 `review_reference` | `synthetic_fixture` 布尔旧字段仅归一化为审查状态，不再是独立旁路；受限数据一律拒绝 | 非合成且未审查来源在构造或正演入口拒绝；正演证据级按来源返回 E3 或 E2 | 机制已实现并测试；真实数据本身未提供 |
+| 通用目录数据准入 | `ScientificSourceSpec`：来源/版本/访问日/哈希/许可/审查状态/状态映射/单位/适用域/不确定度声明/审查引用/审查记录摘要 | 真实数据须 `license_status='reviewed'`、`scientific_review_status='reviewed'`、`state_mapping_status='complete'`、非空 `review_reference` 与 `review_record_hash`、引用及非合成声明 | 默认状态为 `pending_review`；旧 `synthetic_fixture` 布尔仅归一化，不是独立旁路；`reviewed` 禁止合成默认适用域/单位/不确定度文本；受限数据一律拒绝 | 非合成且未审查来源在构造或正演入口拒绝；正演证据级按来源返回 E3 或 E2；文件级审查台账核验仍属后续真实数据导入器职责 | 机制已实现并测试；真实数据本身未提供 |
 
 ## 3. 科学架构与软件模块映射表
 
@@ -43,7 +43,7 @@
 | 参数扫描 | `backend/virtual_sweep.py` | L6 | 通用物种模型支持激发温度、气体温度、电子温度/密度扫描；不复制扫描器 |
 | 合成参数恢复 | `simulate/species_recovery.py::recover_species_boltzmann_component` | L5 | 只复用 `infer/bounded_fit.fit_bounded_wls` 与通用正演；仅单组分 E3 合成恢复，不是实验验证 |
 | 合成基准数据 | `simulate/species_benchmarks.py` | 数据夹具 | Al、Cu、Ar–Al、Ar–Cu、Ar–Al–Cu 原创合成目录；明确非真实原子数据 |
-| CR 数据桥接 | `simulate/species_kinetics_adapter.py` | L0 | 保留 `AdmittedKinetics` 门禁；外部来源映射为 reviewed+complete 与审查引用，合成来源为 synthetic_fixture |
+| CR 数据桥接 | `simulate/species_kinetics_adapter.py` | L0 | 保留 `AdmittedKinetics` 门禁；外部来源仅在所选过程/跃迁态映射完整覆盖时导出为 reviewed+complete，并携带清单摘要作为审查记录哈希；合成来源为 synthetic_fixture |
 
 ## 4. 各阶段实际代码整改
 
@@ -51,6 +51,7 @@
 - **V0.16-A（Al）**：新增 `species_benchmarks.py` 的 `al_i_ii_synthetic` 与模板 `species_general_al_synthetic`；Al I/Al II 走同一入口完成给定布居、显式 Boltzmann 配分、物理展宽、均匀平板自吸收、连续谱、仪器观测、参数扫描与合成恢复测试；缺真实数据能力保持 `BLOCKED_DATA`。
 - **V0.16-B（Cu）**：同一模块的 `cu_i_ii_synthetic` 与模板 `species_general_cu_synthetic`；验证多电荷、多物种独立叠加与统一仪器；未新增 Cu 专用求解器、分派或页面；缺真实 Cu 数据/动力学保持阻塞。
 - **V0.16-C（跨物种）**：新增 `ar_al_synthetic`、`ar_cu_synthetic`、`al_i_ii_cu_i_ii_synthetic`、`species_general_al_cu_synthetic` 模板；验证线性叠加、物种分谱、状态身份与数值网格/显示窗口解耦、Python/CLI/REST 一致、归档冷重放、同一仪器观测 Al/Cu/混合谱。
+- **独立审查整改（首轮 17e09b1）**：`uniform_slab` 对每条吸收跃迁强制存在下态密度（上态-only 缺下态失败关闭）；`physical_plasma` 电子输入仅在启用 Stark 或连续谱时要求，关闭 Stark 的 Doppler/vdW 组合可运行；配分组分仅对 `normalization_state_ids` 内状态赋布居、范围外显式为零；库存未知物种与连续谱电子密度/光程一致性在预检拒绝；`species_general_independent` 专用参数消费条目与能力一致；`species_recovery` 拟合出射谱并按正演来源派生 E2/E3 与合成标记；`ScientificSourceSpec` 默认 `pending_review`、真实来源要求审查记录哈希并禁止合成默认声明；`broadening.py` 通用 vdW 缺少质量或外层组态时拒绝；架构守卫扩展为扫描全部通用 `species_*.py`（除数据夹具）的字符串/拼接/f-string 物种名硬编码。
 - **前端**：`ModelSpecForm.tsx` 在既有科学模拟工作区为 `species_independent_population` 提供目录来源、合成状态提示、组分 T_exc/柱密度/密度/光程编辑；按通用能力隐藏 Ar 专用 4s 覆盖与全局连续谱默认值输入；新增模板类别“物种目录合成基准（E3）”；OpenAPI/TypeScript 同步生成。
 - **边界保持**：未新增 `ScientificModelSpec` 之外的平行配置；未新增同层求解器或工作台；未改冻结 `contract_v2.py`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS=blocked`。
 
@@ -58,12 +59,12 @@
 
 全部新增验证使用原创合成夹具，证据等级 E3/合成；未执行真实 Al/Cu 实验或 E4–E6。
 
-- **目录与数据准入**：多元素 N₂/N₂⁺/NO/AlN 化学计量、元素/电荷守恒、波长–能级差一致性拒绝、混合介质拒绝；待审查/受限/缺审查引用来源拒绝；完整审查来源通过并返回 E2 与真实来源限制声明（不宣称实验验证）。
-- **布居与归一化**：Boltzmann 配分组分与等价逐态给定布居在 `rtol=1e-10` 内一致；显式归一化范围求和等于物种密度；缺少组分/超范围状态拒绝；非辐射 Ar I 可只参与库存与电荷残差。
-- **展宽与失败关闭**：通用 `physical_plasma` 使用目录声明的质量、电离能、核电荷、碰撞对与逐线 Stark 数据；修改线级 Stark 数据改变谱结果；缺少原子/碰撞对/Stark 数据分别明确失败，不套用 Ar 常数；缺少 `physics_data` 构造即拒绝。
-- **自吸收与连续谱**：`uniform_slab` 下出射积分小于薄谱且与给定下态/上态密度一致；连续谱使用各离子库存密度与目录 `continuum_data` 参数，缺少离子数据或参数拒绝；全局 `continuum_gaunt_ff/xi_biberman_fb` 覆盖被拒绝。
+- **目录与数据准入**：多元素 N₂/N₂⁺/NO/AlN 化学计量、元素/电荷守恒、波长–能级差一致性拒绝、混合介质拒绝；默认待审查/受限/缺审查引用/缺审查记录哈希/合成默认声明混入 reviewed 均拒绝；完整审查来源通过并返回 E2 与真实来源限制声明（不宣称实验验证）。
+- **布居与归一化**：全集配分 Boltzmann 组分与等价逐态给定布居在 `rtol=1e-10` 内一致；归一化子集范围外状态显式零布居并与等价给定布居一致；缺少组分/超范围状态拒绝；非辐射 Ar I 可只参与库存与电荷残差。
+- **展宽与失败关闭**：通用 `physical_plasma` 使用目录声明的质量、电离能、核电荷、碰撞对与逐线 Stark 数据；自然-only、vdW-only、Stark-only 与全开组合均通过预检/正演；修改线级 Stark 数据改变谱结果；缺少原子/碰撞对/Stark/组态数据分别明确失败，不套用 Ar 常数；缺少 `physics_data` 构造即拒绝。
+- **自吸收与连续谱**：`uniform_slab` 要求每条吸收跃迁存在下态密度，上态-only 给定布居被拒绝；Al I/Al II 跨物种吸收出射积分小于薄谱；连续谱支持 Al/Cu 多离子库存并逐离子求和，缺少离子数据或参数拒绝；空气介质路径通过；全局 `continuum_gaunt_ff/xi_biberman_fb` 覆盖被拒绝。
 - **跨物种与仪器**：Al、Cu 与混合目录在预期线中心均有正信号；混合总谱等于各物种分谱之和（`rtol=1e-12`）；同一理想与参数化阵列仪器观测混合谱与单物种结果不同且有限；改变源窗口/采样网格不改变物理状态身份；Python/REST/CLI 的分派与谱摘要一致；归档冷重放一致；参数扫描产生不同物理状态与观测并保留泄漏审计。
-- **合成诊断**：`recover_species_boltzmann_component` 在 Al 合成双线路（480–620 nm）上恢复 T_exc 与上态柱密度（5% 相对误差内），仅声明 E3，不复用 Ar 数据。
+- **合成诊断**：`recover_species_boltzmann_component` 拟合声明出射谱并在 Al 合成双线路（480–620 nm）上恢复 T_exc 与上态柱密度（5% 相对误差内）；未知物种与缺组分拒绝；合成来源 E3，已准入来源派生 E2 且不宣称实验验证。
 
 ## 6. 科学适用域和未解决数据缺口
 
@@ -76,7 +77,7 @@
 
 本轮实际执行（本地 Windows Python 3.13，2026-12-21）：
 
-- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：12 passed；V0.8–V0.16 及后端相关套件：202 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过。
+- 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：16 passed；V0.8–V0.16 及后端相关套件：206 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过。
 - 静态与架构：`ruff check .` 通过；`mypy src backend` 507 文件无问题；`scripts/audit_package_imports.py --check` 通过（507 模块、128 包边、既有包环/模块环未新增）；19 项架构守卫 failed: 0（并在守卫 13 增加通用物种契约/正演/恢复模块不得硬编码物种名称常量的检查；本地报告为 `static_presence_only`，带覆盖率 JSON 的 CI 实测待远端运行）；`python -m arspectwin.verify` 通过；OpenAPI/TypeScript 一致；教材检查通过（0 断链、0 缺失锚点）。
 - 前端：`npm run lint` 0 warning/0 error；`npm run build` 通过；`npm test` 23 passed；Playwright E2E 9 passed（含同一模拟入口选择 `species_general_al_cu_synthetic` 并合成/展示 E3 结果）。
 - 未执行/待完成：未推送到远端，GitHub 3.12/3.13 常规 CI 与 full CI 未运行；全量未过滤 pytest 未执行；固定提交独立只读复审待完成后记录；未经负责人授权不合并、不发布。
@@ -85,7 +86,7 @@
 
 - 继续使用既有五大科研工作区；Al/Cu 与混合基准从同一“科学模拟”工作区的预设模板下拉进入，不新增元素页面、导航或独立工作台。
 - 模板列表由后端 `PRESET_TEMPLATE_DESCRIPTORS` 动态返回；新模板均标注“原创合成 E3”、`species_general` 能力和来源限制；前端不执行物理公式或单位换算，只编辑结构化配置并展示后端透出的兼容性、证据级与谱结果。
-- 通用模型面板读取 `species_catalog` 中的目录/来源/审查状态，按组分类型展示可编辑字段；隐藏 Ar 专用 4s 覆盖与全局连续谱默认值覆盖，避免展示未实现/不适用能力为可用功能；仪器观测仍走既有统一仪器工作区。
+- 通用模型面板读取 `species_catalog` 中的目录/来源/审查状态，按组分类型展示可编辑字段；隐藏 Ar 专用 4s 覆盖与全局连续谱默认值覆盖；通用目录缺少 `physics_data` 时不显示物理展宽、缺少库存时不显示连续谱、含上态-only 组分时不显示自吸收选项，避免展示不适用能力为可用功能；仪器观测仍走既有统一仪器工作区。
 
 ## 9. V0.17 分子光谱及反应性等离子体开发准入计划
 

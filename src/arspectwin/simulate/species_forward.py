@@ -38,6 +38,7 @@ from arspectwin.simulate.species_contract import (
     PrescribedStatePopulationComponent,
     SpeciesCatalogSpec,
     SpeciesIndependentPopulationSpec,
+    SpeciesPopulationComponent,
 )
 from arspectwin.spectra.atomic import (
     _line_radiance_for_convention,
@@ -93,6 +94,15 @@ class _RawSpectralSource:
 class _LineWidths:
     sigma_m: FloatArray
     gamma_m: FloatArray
+
+
+@dataclass(frozen=True)
+class _SpeciesPlan:
+    species_id: str
+    transitions: tuple[Transition, ...]
+    component: SpeciesPopulationComponent
+    widths: _LineWidths
+    centers_m: FloatArray
 
 
 def _atomic_snapshot(catalog: SpeciesCatalogSpec) -> AtomicSnapshot:
@@ -233,10 +243,18 @@ def _line_widths(
         raise ValueError(f"physical_plasma broadening lacks atomic data for species {species_id!r}")
     if rad.gas_temperature_K is None:
         raise ValueError("physical_plasma broadening requires gas_temperature_K")
-    if rad.electron_density_m3 is None or rad.electron_temperature_eV is None:
-        raise ValueError(
-            "physical_plasma broadening requires electron_density_m3 and electron_temperature_eV"
-        )
+    include_stark = bool(rad.include_stark_broadening)
+    if include_stark:
+        if rad.electron_density_m3 is None or rad.electron_temperature_eV is None:
+            raise ValueError(
+                "physical_plasma Stark broadening requires electron_density_m3 and "
+                "electron_temperature_eV"
+            )
+        electron_density_m3 = float(rad.electron_density_m3)
+        electron_temperature_eV = float(rad.electron_temperature_eV)
+    else:
+        electron_density_m3 = float(rad.electron_density_m3 or 0.0)
+        electron_temperature_eV = float(rad.electron_temperature_eV or 1.0)
     perturber_density = 0.0
     perturber_mass_kg: float | None = None
     perturber_polarizability: float | None = None
@@ -270,7 +288,7 @@ def _line_widths(
         perturber_mass_kg = float(perturber_mass_amu) * float(atomic_mass)
         perturber_polarizability = float(pair.perturber_static_polarizability_m3)
     stark_parameters: list[StarkLineParameters | None] | None = None
-    if rad.include_stark_broadening:
+    if include_stark:
         stark_parameters = []
         for transition in transitions:
             record = physics.stark_data_for(transition.transition_id)
@@ -297,14 +315,14 @@ def _line_widths(
         emitter_mass_kg=float(atomic.mass_amu) * float(atomic_mass),
         ionization_energy_eV=float(atomic.ionization_energy_eV),
         core_charge=float(atomic.core_charge),
-        electron_density_m3=float(rad.electron_density_m3),
-        electron_temperature_eV=float(rad.electron_temperature_eV),
+        electron_density_m3=electron_density_m3,
+        electron_temperature_eV=electron_temperature_eV,
         perturber_density_m3=perturber_density,
         perturber_mass_kg=perturber_mass_kg,
         perturber_static_polarizability_m3=perturber_polarizability,
         include_natural=rad.include_natural_broadening,
         include_van_der_waals=rad.include_vdw_broadening,
-        include_stark=rad.include_stark_broadening,
+        include_stark=include_stark,
         extra_lorentz_hwhm_m=float(rad.lorentz_hwhm_m),
         stark_parameters=stark_parameters,
     )
@@ -331,7 +349,7 @@ def _partition_state_densities(
     )
     if not math.isfinite(partition) or partition <= 0.0:
         raise ValueError("partition function over normalization_state_ids must be positive")
-    return boltzmann_level_densities(
+    populated = boltzmann_level_densities(
         [
             AtomicLevel(
                 level_id=state.state_id,
@@ -344,12 +362,14 @@ def _partition_state_densities(
                 term=state.term,
                 j_value=state.j_value,
             )
-            for state in states
+            for state in normalization_levels
         ],
         species_density_m3=float(component.species_number_density_m3),
         excitation_temperature_eV=float(component.excitation_temperature_eV),
         partition_function=partition,
     )
+    # States outside the declared normalization scope are explicitly unpopulated.
+    return {state.state_id: float(populated.get(state.state_id, 0.0)) for state in states}
 
 
 def _species_source_grid(
@@ -440,7 +460,7 @@ def synthesize_species_independent_spectrum(
         else None
     )
 
-    species_plan: list[tuple[str, tuple[Transition, ...], object, _LineWidths]] = []
+    species_plans: list[_SpeciesPlan] = []
     all_centers: list[FloatArray] = []
     all_sigmas: list[FloatArray] = []
     all_gammas: list[FloatArray] = []
@@ -457,9 +477,7 @@ def synthesize_species_independent_spectrum(
             (BoltzmannSpeciesPopulationComponent, BoltzmannPartitionPopulationComponent),
         ):
             transitions = _select_transitions(transitions, component.selected_upper_state_ids)
-        elif isinstance(component, PrescribedStatePopulationComponent):
-            pass
-        else:  # pragma: no cover - discriminated union closed
+        elif not isinstance(component, PrescribedStatePopulationComponent):
             raise TypeError("unsupported species population component")
         widths = _line_widths(
             spec,
@@ -469,14 +487,21 @@ def synthesize_species_independent_spectrum(
             levels_by_id,
             medium=medium,
         )
-        plan_key = (species_id, transitions, component)
-        species_plan.append((*plan_key, widths))
         centers, _ = line_centers_for_medium(transitions, medium)
+        species_plans.append(
+            _SpeciesPlan(
+                species_id=species_id,
+                transitions=transitions,
+                component=component,
+                widths=widths,
+                centers_m=centers,
+            )
+        )
         all_centers.append(centers)
         all_sigmas.append(widths.sigma_m)
         all_gammas.append(widths.gamma_m)
 
-    if not species_plan:
+    if not species_plans:
         raise ValueError("species catalog contains no radiative transitions")
     centers_all = np.concatenate(all_centers)
     sigmas_all = np.concatenate(all_sigmas)
@@ -502,27 +527,12 @@ def synthesize_species_independent_spectrum(
     absorption_gammas: list[FloatArray] = []
     state_densities: dict[str, float] = {}
 
-    for species_def in catalog.species:
-        species_id = species_def.species_id
-        transitions = _transitions_for_species(snapshot, catalog, species_id)
-        if not transitions:
-            continue
-        component = pop.component_or_none(species_id)
-        if component is None:
-            raise ValueError(f"radiative species {species_id!r} requires a population component")
-        if isinstance(
-            component,
-            (BoltzmannSpeciesPopulationComponent, BoltzmannPartitionPopulationComponent),
-        ):
-            transitions = _select_transitions(transitions, component.selected_upper_state_ids)
-        widths = _line_widths(
-            spec,
-            catalog,
-            species_id,
-            transitions,
-            levels_by_id,
-            medium=medium,
-        )
+    for plan in species_plans:
+        species_id = plan.species_id
+        transitions = plan.transitions
+        component = plan.component
+        widths = plan.widths
+        centers = plan.centers_m
         if isinstance(component, BoltzmannSpeciesPopulationComponent):
             spectrum = atomic_m1_spectrum(
                 snapshot,
@@ -562,7 +572,6 @@ def synthesize_species_independent_spectrum(
                 upper_columns,
                 convention,
             )
-            centers, _ = line_centers_for_medium(transitions, medium)
             species_density = intrinsic_spectrum(
                 wavelength_m,
                 centers,
@@ -605,7 +614,6 @@ def synthesize_species_independent_spectrum(
                 upper_columns,
                 convention,
             )
-            centers, _ = line_centers_for_medium(transitions, medium)
             species_density = intrinsic_spectrum(
                 wavelength_m,
                 centers,
@@ -640,7 +648,9 @@ def synthesize_species_independent_spectrum(
         continuum_used = False
         species_map = catalog.species_by_id()
         for entry in pop.inventory.species_densities:
-            species = species_map[entry.species_id]
+            species = species_map.get(entry.species_id)
+            if species is None:
+                raise ValueError(f"inventory references unknown species {entry.species_id!r}")
             if species.charge <= 0 or float(entry.number_density_m3) <= 0.0:
                 continue
             record = catalog.physics_data.continuum_data_for(species.species_id)
@@ -673,6 +683,13 @@ def synthesize_species_independent_spectrum(
             raise ValueError("uniform_slab requires line_of_sight_m")
         if not absorption_transitions:
             raise ValueError("uniform_slab requires at least one radiative transition")
+        for transition in absorption_transitions:
+            if transition.lower_level_id not in state_densities:
+                raise ValueError(
+                    "uniform_slab self-absorption requires an explicit lower-state density "
+                    f"for state {transition.lower_level_id!r} "
+                    f"(transition {transition.transition_id!r})"
+                )
         sa_result = compute_uniform_slab_self_absorption(
             wavelength_m,
             total_thin_density,

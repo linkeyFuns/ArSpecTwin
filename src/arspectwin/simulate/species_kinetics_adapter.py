@@ -91,15 +91,29 @@ def kinetic_dataset_to_species_catalog(
                 kind="atom" if item.charge == 0 else "ion",
             )
         )
-    level_to_species = {
-        level.level_id: level.species for level in dataset.snapshot.levels
-    }
+    level_to_species = {level.level_id: level.species for level in dataset.snapshot.levels}
     if set(level_to_species.values()) != set(raw_species):
         raise ValueError("dataset species and snapshot level species disagree")
-    level_normalized = {
-        level_id: normalized[raw]
-        for level_id, raw in level_to_species.items()
-    }
+    level_normalized = {level_id: normalized[raw] for level_id, raw in level_to_species.items()}
+    if dataset.origin == "external":
+        if admitted_manifest_sha is None:
+            raise ValueError("external dataset requires an AdmittedKinetics manifest digest")
+        mapped_targets = {
+            (mapping.source_id, mapping.candidates[0])
+            for mapping in dataset.mappings
+            if mapping.status == "unique"
+        }
+        required_targets: set[tuple[str, str]] = set()
+        for line in dataset.snapshot.transitions:
+            required_targets.add((line.source_id, line.upper_level_id))
+            required_targets.add((line.source_id, line.lower_level_id))
+        for process in dataset.processes:
+            required_targets.add((process.source_id, process.from_level_id))
+            required_targets.add((process.source_id, process.to_level_id))
+        if not required_targets <= mapped_targets:
+            raise ValueError(
+                "external admitted dataset lacks complete approved state mapping for catalog export"
+            )
     sources = tuple(
         ScientificSourceSpec(
             source_id=source.source_id,
@@ -117,6 +131,12 @@ def kinetic_dataset_to_species_catalog(
                 None
                 if dataset.origin == "synthetic"
                 else f"AdmittedKinetics manifest {admitted_manifest_sha}"
+            ),
+            review_record_hash=None if dataset.origin == "synthetic" else admitted_manifest_sha,
+            citation=(
+                f"Original synthetic kinetic fixture source {source.source_id}"
+                if dataset.origin == "synthetic"
+                else f"Admitted kinetic source {source.source_id} version {source.source_version}"
             ),
             units="atomic-kinetics/1 SI-normalized units (m, m^2, m^3/s, eV)",
             applicability=(
@@ -147,9 +167,7 @@ def kinetic_dataset_to_species_catalog(
         )
         for level in dataset.snapshot.levels
     )
-    selected_transition_ids = (
-        None if transition_ids is None else set(transition_ids)
-    )
+    selected_transition_ids = None if transition_ids is None else set(transition_ids)
     known_transition_ids = {item.transition_id for item in dataset.snapshot.transitions}
     if selected_transition_ids is not None and not selected_transition_ids <= known_transition_ids:
         raise ValueError("selected transition_ids exceed the snapshot transition set")

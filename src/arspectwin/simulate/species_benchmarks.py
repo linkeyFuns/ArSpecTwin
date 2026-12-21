@@ -109,6 +109,7 @@ def _metal_records(
                 species_id="Al II",
                 energy_eV=0.0,
                 degeneracy=1,
+                configuration="3s2 3p6",
                 source_id=source_id,
             ),
             ParticleStateSpec(
@@ -116,6 +117,7 @@ def _metal_records(
                 species_id="Al II",
                 energy_eV=2.55,
                 degeneracy=3,
+                configuration="3s2 3p5 4s",
                 source_id=source_id,
             ),
         ]
@@ -175,6 +177,7 @@ def _metal_records(
                 species_id="Cu I",
                 energy_eV=0.0,
                 degeneracy=2,
+                configuration="3d10 4s",
                 source_id=source_id,
             ),
             ParticleStateSpec(
@@ -182,6 +185,7 @@ def _metal_records(
                 species_id="Cu I",
                 energy_eV=2.10,
                 degeneracy=4,
+                configuration="3d10 4p",
                 source_id=source_id,
             ),
             ParticleStateSpec(
@@ -189,6 +193,7 @@ def _metal_records(
                 species_id="Cu II",
                 energy_eV=0.0,
                 degeneracy=1,
+                configuration="3d10",
                 source_id=source_id,
             ),
             ParticleStateSpec(
@@ -196,6 +201,7 @@ def _metal_records(
                 species_id="Cu II",
                 energy_eV=2.384,
                 degeneracy=3,
+                configuration="3d9 4p",
                 source_id=source_id,
             ),
         ]
@@ -269,6 +275,7 @@ def build_synthetic_species_catalog(
                 species_id="Ar I",
                 energy_eV=0.0,
                 degeneracy=1,
+                configuration="3s2 3p6",
                 source_id=source_id,
             ),
             ParticleStateSpec(
@@ -276,6 +283,7 @@ def build_synthetic_species_catalog(
                 species_id="Ar I",
                 energy_eV=2.254,
                 degeneracy=3,
+                configuration="3s2 3p5 4s",
                 source_id=source_id,
             ),
         )

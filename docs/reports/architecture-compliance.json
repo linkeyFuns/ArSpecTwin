@@ -6,7 +6,7 @@
       "status": "passed",
       "errors": [],
       "definitions": [
-        "src/arspectwin/simulate/scientific_spec.py:668"
+        "src/arspectwin/simulate/scientific_spec.py:674"
       ]
     },
     "02_physical_quantity_uniqueness": {
