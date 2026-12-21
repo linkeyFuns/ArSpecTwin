@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import json
 from datetime import date
 
 import numpy as np
@@ -475,4 +476,40 @@ def test_joint_archive_contains_complete_evidence_and_tamper_rejects(
     arrays_path = manifest_path.parent / "joint-diagnosis.npz"
     arrays_path.write_bytes(arrays_path.read_bytes() + b"tamper")
     with pytest.raises(ValueError, match="arrays file hash mismatch"):
+        validate_joint_diagnosis_archive(manifest_path)
+
+    manifest_path, _ = write_joint_diagnosis_archive(
+        comparison, tmp_path / "joint-archive-tamper",
+    )
+    original = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    def _rewrite(mutator) -> None:
+        payload = json.loads(json.dumps(original))
+        mutator(payload)
+        manifest_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    _rewrite(lambda p: p.update({"accepted": False, "rejection_reasons": ["forced"]}))
+    with pytest.raises(ValueError, match="disagree with reliability"):
+        validate_joint_diagnosis_archive(manifest_path)
+    _rewrite(lambda p: p["reliability"].update(
+        {"verdict": "rejected_unreliable_diagnostic", "rejection_reasons": []},
+    ) or p.update({"accepted": False, "rejection_reasons": []}))
+    with pytest.raises(ValueError, match="rejected joint diagnosis"):
+        validate_joint_diagnosis_archive(manifest_path)
+    _rewrite(lambda p: p.update({"rejection_reasons": [123]}))
+    with pytest.raises(ValueError, match="accepted/rejection_reasons"):
+        validate_joint_diagnosis_archive(manifest_path)
+    _rewrite(lambda p: p.pop("problem"))
+    with pytest.raises(ValueError, match="missing section"):
+        validate_joint_diagnosis_archive(manifest_path)
+    _rewrite(lambda p: p.update({"result": "not-an-object"}))
+    with pytest.raises(ValueError, match="evidence sections"):
+        validate_joint_diagnosis_archive(manifest_path)
+    manifest_path.write_text(
+        manifest_path.read_text(encoding="utf-8").replace(
+            '"accepted": true', '"accepted": NaN',
+        ) if '"accepted": true' in original else '{"bad": NaN}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="non-standard JSON"):
         validate_joint_diagnosis_archive(manifest_path)

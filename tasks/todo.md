@@ -1,3 +1,12 @@
+## 2026-12-21 V0.13-R1/R2 二轮独立审查整改
+
+1. **改动**。联合诊断归档校验增加 accepted/reliability verdict/拒诊理由交叉校验、字符串理由、problem/result/comparison 对象类型与数组集合严格校验，保留严格 JSON；工作台归档对 NaN/Infinity 统一 409；科研工作流合成诊断证据等级强制钳制 E3、非合成 E0，未配置诊断阶段显式 blocked；阻塞结果（含 evidence_archive）归档可写入并自校验，校验器检查状态/阶段/诊断一致性；补齐严格 JSON、篡改、钳制反例与阻塞归档测试。
+2. **能力**。归档不可通过仅修改 manifest 伪造 accepted/拒诊证据；阻塞工作流归档可追溯且不会破坏验证；证据等级不会被诊断回调越级声明。
+3. **命令与结果**。定向 6 个测试文件 26 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；OpenAPI/TypeScript 一致；教材检查 PASSED；前端 lint/unit/build 通过、Playwright 8 passed。最终全量带覆盖率回归与固定提交 CI/full CI 运行中。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；证据保持合成 E3/接口 E0，全部 BLOCKED/PAUSED 状态不变。
+5. **已知问题与未运行项**。最终固定提交的 3.12/3.13/full CI 与全量回归结果待确认；原子写入与联合归档/工作流归档尚未接入 REST/CLI（仅 Python 服务/测试调用）为已知非阻塞建议；真实 E4–E6 未执行。
+6. **接续计划**。等待最终全量回归与 CI，更新验收矩阵、TASKS/plan/todo 与最终固定提交审查记录；未经负责人批准不合并、不发布。接手建议：任务与起始提交｜最终固定提验收与 CI 收口；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜独立只读审查、`high`；选择理由｜核对固定 SHA CI、门禁与冻结身份；交付与验收｜CI 全绿、无未闭环 Critical/Required、门禁不变。
+
 ## 2026-12-21 V0.13-R1/R2 与 V0.14-A 整改记录
 
 1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。R1：合成耦合 CR 能力字典迁入 `capability_registry.py`，由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成参数消费；`CoupledCRExperimentIdentity` 新增 `five_part_identity`；工作台归档清单升级 1.1.0 并兼容 1.0.0；扩展架构守卫检查合成能力登记与参数契约一致；新增偏差矩阵文档。R2：联合观测集合载荷 1.1.0，记录物理波长范围、采集事件、物理/通道映射与协方差语义；新增排除 observation_id 的观测载荷摘要防止改 ID 重复；新增联合诊断完整归档写入/校验；`research_preparation` 对实验批准记录执行文件哈希、ID、人工审查批准与冻结协议验证，仅 ID 不再视为获准；补充 ID 改名重复、联合归档篡改、批准记录篡改测试。V0.14-A：新增 `research_workflow.py` 规范化工作流与归档校验、三软件职责边界与阻塞原因测试。

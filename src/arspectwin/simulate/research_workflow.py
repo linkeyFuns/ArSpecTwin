@@ -221,6 +221,7 @@ def run_research_workflow(
         raw_diagnosis = diagnosis_provider(spectrum, comparison)
         if not isinstance(raw_diagnosis, Mapping):
             raise TypeError("diagnosis_provider must return a mapping")
+        raw_declared_level = raw_diagnosis.get("evidence_level")
         diagnosis = dict(raw_diagnosis)
         diagnosis = {
             **diagnosis,
@@ -232,6 +233,8 @@ def run_research_workflow(
             "parameter_diagnosis",
             "completed",
             provider_evidence_level=diagnosis.get("evidence_level"),
+            provider_declared_evidence_level=raw_declared_level,
+            evidence_level_clamped=True,
             experimental_validation=False,
             scientific_validation="not_validated",
             keys=sorted(diagnosis),
@@ -433,14 +436,17 @@ def validate_research_workflow_archive(
         "instrument_calibration_and_standardization",
         "theory_observation_comparison",
         "parameter_diagnosis",
+        "evidence_archive",
     }
     expected_order = [
         "raw_spectrum_read_and_metadata_validation",
         "instrument_calibration_and_standardization",
         "theory_observation_comparison",
         "parameter_diagnosis",
+        "evidence_archive",
     ]
     stage_names = []
+    stage_by_name: dict[str, dict[str, Any]] = {}
     for stage in stages:
         if not isinstance(stage, dict) or stage.get("stage") not in allowed_stages:
             raise ValueError("workflow stage record is invalid")
@@ -449,6 +455,21 @@ def validate_research_workflow_archive(
         }:
             raise ValueError("workflow stage status is invalid")
         stage_names.append(stage["stage"])
-    if stage_names != expected_order[:len(stage_names)]:
+        stage_by_name[stage["stage"]] = stage
+    if len(stage_names) not in (4, 5) or stage_names != expected_order[:len(stage_names)]:
         raise ValueError("workflow stage order is invalid")
+    if len(stage_names) == 5 and stage_by_name["evidence_archive"]["status"] != (
+        "not_configured"
+    ):
+        raise ValueError("workflow evidence_archive stage is invalid")
+    diagnosis_stage = stage_by_name["parameter_diagnosis"]
+    if payload.get("status") == "completed":
+        if len(stage_names) != 4 or diagnosis_stage["status"] != "completed":
+            raise ValueError("completed workflow archive requires completed diagnosis")
+        if diagnosis is None:
+            raise ValueError("completed workflow archive requires diagnosis payload")
+    elif diagnosis_stage["status"] == "completed" and diagnosis is None:
+        raise ValueError("completed diagnosis stage requires diagnosis payload")
+    if diagnosis is not None and diagnosis_stage["status"] != "completed":
+        raise ValueError("diagnosis payload requires completed diagnosis stage")
     return payload

@@ -5,11 +5,11 @@
 
 | 里程碑 | 状态 | 进展 |
 |---|---|---|
-| V0.13-R0 质量验收整改 | DONE_LOCAL（CI 运行中） | R01 严格 JSON 篡改测试稳定注入 NaN/Infinity 并去掉对跨平台接受状态依赖；R02 归档 manifest/request/result 逐文件路径、链接与普通文件校验及缺失/非法/非对象/链接测试；R03 保留独立观测/响应/ILSF 标定网格、介质、扩展单位、不确定度与适用范围，禁止隐式介质转换/外推；R04 清理证据 dataclass 等建议；提交 `4cb5f9c` 已推送，待 3.12/3.13/full CI 结果 |
-| V0.13-R1 架构统一与收敛 | DONE_LOCAL | 偏差矩阵 `docs/V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md`；合成能力迁入 `capability_registry` 并由 `COUPLED_CR_PARAMETER_CONTRACT` 驱动；耦合 CR 身份新增五段式身份；工作台清单 1.1.0 兼容 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过 |
-| V0.13-R2 科学计算质量加固 | DONE_LOCAL | 原生多观测集合载荷 1.1.0、ID 改名重复拒绝、协方差一致性、物理/通道映射与采集事件；联合诊断完整归档写读校验；批准记录哈希/人工审查/协议冻结验证（仅接口 E0）；定向测试通过 |
-| V0.14-A 科研工作流整合 | DONE_LOCAL | `research_workflow.py` 六阶段编排、三软件职责常量、只读原始文件、逐阶段阻塞原因、理论/实验分离、证据归档与校验；`docs/V014A_RESEARCH_WORKFLOW.zh.md`；测试 2 项通过 |
-| V0.14-B 稳定候选版本验收 | IN_PROGRESS | 质量验收矩阵与固定提交收口；待完整适用回归、前端/OpenAPI/架构守卫、远端 3.12/3.13/full CI 与独立只读审查 |
+| V0.13-R0 质量验收整改 | DONE_LOCAL | R01 严格 JSON 篡改测试稳定注入 NaN/Infinity 并去掉对跨平台接受状态依赖；R02 归档 manifest/request/result 逐文件路径、链接、普通文件与严格 JSON 校验（NaN/Infinity 返回 409）及测试；R03 保留独立观测/响应/ILSF 标定网格、介质、扩展单位、不确定度与适用范围，禁止隐式介质转换/外推；R04 清理证据 dataclass 等建议 |
+| V0.13-R1 架构统一与收敛 | DONE_LOCAL（二轮审查 Required 已关闭） | 偏差矩阵 `docs/V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md`；合成能力迁入 `capability_registry` 并由 `COUPLED_CR_PARAMETER_CONTRACT` 驱动；耦合 CR 身份新增五段式身份；工作台清单 1.1.0 兼容 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过；五段式身份与清单 1.1.0 测试断言补齐 |
+| V0.13-R2 科学计算质量加固 | DONE_LOCAL（二轮审查 Required 已关闭） | 原生多观测集合载荷 1.1.0、ID 改名重复拒绝、协方差声明与对角线一致性、物理/通道映射与采集事件；联合诊断归档严格 JSON/必填段/数组集合/accepted-可靠性与理由交叉校验；批准记录哈希/人工审查/协议冻结验证（仅接口 E0）；补充归档篡改测试 |
+| V0.14-A 科研工作流整合 | DONE_LOCAL（二轮审查回归已修复） | `research_workflow.py` 六阶段编排、三软件职责常量、只读原始文件、逐阶段阻塞原因、理论/实验分离；诊断证据等级统一钳制（合成 E3/非合成 E0），未配置诊断显式阻塞；阻塞结果归档可写入并自校验；`docs/V014A_RESEARCH_WORKFLOW.zh.md` |
+| V0.14-B 稳定候选版本验收 | IN_PROGRESS | 质量验收矩阵；最终全量带覆盖率回归、前端/OpenAPI/架构守卫、远端 3.12/3.13/full CI 与固定提交独立只读审查 |
 
 ## 最终验收记录（2026-12-21，固定提交 `de71d63`）
 

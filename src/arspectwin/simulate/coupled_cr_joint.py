@@ -187,7 +187,8 @@ class CoupledCRJointObservationCollection:
                 and member.observation.covariance is not None
             ):
                 cov_valid = member.observation.valid_covariance()
-                assert cov_valid is not None
+                if cov_valid is None:  # pragma: no cover - validated by observation contract
+                    raise ValueError("joint member covariance is missing on valid channels")
                 variance_valid = np.asarray(
                     member.observation.variance[member.observation.valid_mask],
                     dtype=np.float64,
@@ -1090,20 +1091,42 @@ def validate_joint_diagnosis_archive(manifest_path: str | Path) -> dict[str, Any
         raise ValueError("unsupported joint archive schema version")
     accepted = payload.get("accepted")
     reasons = payload.get("rejection_reasons")
-    if not isinstance(accepted, bool) or not isinstance(reasons, list):
+    if not isinstance(accepted, bool) or not isinstance(reasons, list) or not all(
+        isinstance(item, str) and item.strip() for item in reasons
+    ):
         raise ValueError("joint archive accepted/rejection_reasons are invalid")
-    if accepted and reasons:
-        raise ValueError("accepted joint archive must not carry rejection reasons")
-    if not isinstance(payload.get("collection"), dict) or not isinstance(
-        payload.get("bindings"), list
-    ):
-        raise ValueError("joint archive collection/bindings are invalid")
-    if not isinstance(payload.get("observation"), dict) or not isinstance(
-        payload.get("identifiability"), dict
-    ) or not isinstance(payload.get("reliability"), dict) or not isinstance(
-        payload.get("uncertainty_budget"), dict
-    ):
+    if not all(
+        isinstance(payload.get(section), dict)
+        for section in (
+            "collection", "problem", "observation", "result",
+            "identifiability", "reliability", "uncertainty_budget", "comparison",
+        )
+    ) or not isinstance(payload.get("bindings"), list):
         raise ValueError("joint archive evidence sections are invalid")
+    reliability = payload["reliability"]
+    verdict = reliability.get("verdict")
+    reliability_reasons = reliability.get("rejection_reasons")
+    if not isinstance(verdict, str) or not isinstance(reliability_reasons, list) or not all(
+        isinstance(item, str) and item.strip() for item in reliability_reasons
+    ):
+        raise ValueError("joint archive reliability payload is invalid")
+    if reasons != reliability_reasons:
+        raise ValueError("joint archive rejection reasons disagree with reliability verdict")
+    if verdict == "rejected_unreliable_diagnostic":
+        if accepted or not reasons:
+            raise ValueError(
+                "rejected joint diagnosis must be unaccepted with rejection reasons"
+            )
+    elif verdict == "caution_elevated_residuals":
+        if accepted or reasons:
+            raise ValueError("caution joint diagnosis must carry no rejection reasons")
+    elif verdict == "reliable_under_model_assumptions":
+        if accepted and reasons:
+            raise ValueError("accepted joint diagnosis must not carry rejection reasons")
+        if reasons:
+            raise ValueError("reliable joint diagnosis must not carry rejection reasons")
+    else:
+        raise ValueError("joint archive reliability verdict is unsupported")
     expected = payload.get("observation", {}).get("array_sha256", {})
     if not isinstance(expected, dict) or not expected:
         raise ValueError("joint archive must declare array hashes")

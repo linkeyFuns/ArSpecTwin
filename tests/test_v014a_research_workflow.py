@@ -180,6 +180,44 @@ def test_normalized_workflow_stages_archive_and_read_only_raw(tmp_path: Path) ->
         validate_research_workflow_archive(
             archive.manifest_path, expected_manifest_sha256="sha256:" + "0" * 64,
         )
+    tampered = json.loads(archive.manifest_path.read_text(encoding="utf-8"))
+    tampered["diagnosis"]["evidence_level"] = "E4"
+    archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="not clamped"):
+        validate_research_workflow_archive(archive.manifest_path)
+    tampered["diagnosis"]["evidence_level"] = "E3"
+    tampered["status"] = "completed"
+    tampered["blocked_reason"] = "should-not-exist"
+    archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot carry blocked_reason"):
+        validate_research_workflow_archive(archive.manifest_path)
+    archive.manifest_path.write_text('{"bad": NaN}', encoding="utf-8")
+    with pytest.raises(ValueError, match="non-standard JSON"):
+        validate_research_workflow_archive(archive.manifest_path)
+
+    # A blocked result (missing calibration) also archives and validates.
+    blocked_root = tmp_path / "blocked-archive"
+    blocked_manifest = _package(blocked_root, include_response=False)
+    blocked_result = run_research_workflow(
+        workflow_id="workflow-blocked-archive",
+        manifest_path=blocked_manifest,
+        data_root=blocked_root,
+        theoretical_wavelength_m=None,
+        theoretical_values=None,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    assert blocked_result.status == "blocked"
+    blocked_archive = write_research_workflow_archive(
+        blocked_result, tmp_path / "blocked-workflow-archive",
+    )
+    blocked_payload = validate_research_workflow_archive(
+        blocked_archive.manifest_path,
+        expected_manifest_sha256=blocked_archive.manifest_sha256,
+    )
+    assert blocked_payload["status"] == "blocked"
+    assert blocked_payload["prepared_spectrum_sha256"] is None
+    assert blocked_payload["stages"][-1]["stage"] == "evidence_archive"
+    assert blocked_payload["stages"][-1]["status"] == "not_configured"
 
 
 def test_normalized_workflow_blocks_missing_calibration_and_authorization(
