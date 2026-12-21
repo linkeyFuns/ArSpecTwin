@@ -34,6 +34,7 @@ from arspectwin.simulate.scene import (
     synthesize_scene,
     synthesize_vacuum_plasma_spectra,
 )
+from arspectwin.simulate.species_recovery import recover_species_boltzmann_component
 from arspectwin.simulate.synthetic_line_fit import fit_synthetic_line
 from arspectwin.simulate.virtual_observation import (
     observe_steady_spectrum_with_virtual_instrument,
@@ -315,36 +316,49 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         task_id="parameter_inversion",
         scientific_domain="diagnostics",
         task_label_zh="参数反演与可辨识性诊断",
-        request_schema="SyntheticDiagnosticStudyRequest",
-        response_schema="SyntheticDiagnosticStudyResponse",
+        request_schema=(
+            "SyntheticDiagnosticStudyRequest | SpeciesRecoveryRequest | N2TrotRecoveryRequest"
+        ),
+        response_schema=(
+            "SyntheticDiagnosticStudyResponse | SpeciesRecoveryResponse | N2TrotRecoveryResult"
+        ),
         authoritative_use_case=(
-            "backend.diagnostics_engine::DiagnosticsEngineService.run_synthetic_study"
+            "backend.diagnostics_engine::DiagnosticsEngineService.run_synthetic_study | "
+            "DiagnosticsEngineService.run_species_recovery"
         ),
         scientific_operators=(
             solve_inference_problem,
             run_synthetic_recovery_closed_loop,
             run_n2_rotational_temperature_recovery,
+            recover_species_boltzmann_component,
         ),
         capability_requirements=(
             "ar_i_boltzmann_broadband",
             "n2_sps_v0_hund_b",
             "n2_sps_v0_triplet_reference",
+            "species_independent_boltzmann_catalog",
         ),
         rest_bindings=(
             "/api/diagnostics/synthetic-study",
             "/api/diagnostics/molecular-study",
+            "/api/diagnostics/species-recovery",
         ),
-        cli_bindings=("synthetic-study", "molecular-study"),
+        cli_bindings=("synthetic-study", "molecular-study", "species-recovery"),
         persistence_policy="optional_archive",
         validation_tests=(
             "tests/test_v09_authoritative_entries.py",
             "tests/test_diagnostics_engine.py",
+            "tests/test_v016_frontend_sync.py",
         ),
         workspace_id="analysis",
         registered_reference_entries=(
             "arspectwin.infer.molecular_recovery::run_n2_rotational_temperature_recovery",
+            "arspectwin.simulate.species_recovery::recover_species_boltzmann_component",
         ),
-        notes="Unified WLS/MAP/Poisson MLE + Fisher/SVD + 6-class uncertainty + virtual design.",
+        notes=(
+            "Unified WLS/MAP/Poisson MLE + Fisher/SVD + 6-class uncertainty + virtual design; "
+            "generic species Boltzmann synthetic closed-loop recovery (E3/E2 only)."
+        ),
     ),
     ScientificTaskDefinition(
         task_id="batch_virtual_experiments",

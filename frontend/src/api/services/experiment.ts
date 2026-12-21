@@ -13,4 +13,13 @@ export const experimentApi = {
     options?: RequestOptions,
   ) =>
     requestJson('POST /api/experiment/inspect-intake', { ...options, body }),
+
+  getResearchPreparationStatus: (options?: RequestOptions) =>
+    requestJson('GET /api/experiment/research-preparation/status', options),
+
+  inspectResearchPreparation: (
+    body: ApiRequest<'POST /api/experiment/research-preparation/inspect'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/experiment/research-preparation/inspect', { ...options, body }),
 }

@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-21 V0.16 前端同步：通用物种恢复、只读科研工作流与归档详情
+
+在任务分支 `feat/frontend-sync-v014-v016`（基线 `codex/v015-species-agnostic @ c3fbffb`）完成前后端同步：`SourceResultView`/`ResultsWorkspace` 只读展示 `evidence_level`、`charge_residual_m3`、目录来源/审查状态、非自洽/合成限制，并为归档提供只读详情摘要；`AnalysisWorkspace` 新增通用物种单组分合成恢复（`POST /api/diagnostics/species-recovery`，复用既有 `species_recovery.py`、注册任务/CLI/操作与请求序列号失效）；`backend/research_interface.py` 经 `experiment.py`/`run.py` 暴露只读准备状态/校验与工作流报告/归档校验（严格仓库相对路径、链接拒绝、409/422、严格 JSON、未配置诊断显式阻塞、E0/E3 边界）；`SystemWorkspace` 展示只读科研准备接口边界；取消文案明确仅停止客户端等待。未改核心物理公式/常数/算法/容差/门禁或冻结 `contract_v2.py`；未导入受限真实数据，全部为原创合成 E3/接口 E0。验证：OpenAPI/TS 一致；Ruff；mypy 508；导入边界；19 项架构守卫 failed: 0；`arspectwin.verify`；后端定向 `46 passed` 与相关回归 `37 passed`；前端 lint 0/0、unit 24 passed、build、Playwright 11 passed；教材检查通过。未推送、未合并、未发布。详见 [V0.16 前端同步报告](V016_FRONTEND_SYNC.zh.md)。
+
 ## 2026-12-21 V0.15-R / V0.16 Al、Cu 物种扩展与统一架构验收（合成 E3）
 
 完成连续阶段 V0.15-R → V0.16-A/B/C：`species_contract.py` 扩展多元素化学计量、区分非辐射/动力学物种、统一来源准入（来源/版本/哈希/许可/审查状态/状态映射/单位/适用域/不确定度声明）并将旧 `synthetic_fixture` 归一化为审查状态、默认待审查并取消自由旁路；`SpeciesPhysicsDataSpec` 以严格类型化数据承载原子/线级 Stark/碰撞对/连续谱参数；`species_forward.py` 在同一通用算子 `species_general_independent` 中支持跨物种给定布居、显式 Boltzmann 配分归一化、`physical_plasma` 展宽、均匀平板自吸收与电子–离子连续谱，缺失数据失败关闭、不套用 Ar 常数；`species_benchmarks.py` 提供 Al I/Al II、Cu I/Cu II、Ar–Al、Ar–Cu、Ar–Al–Cu 原创合成基准与 3 个模板，前端在同一科学模拟入口按目录/能力动态展示合成 E3 基准与组分参数；`virtual_sweep.py` 支持通用物种参数扫描，`species_recovery.py` 仅复用既有 WLS 与正演做单组分合成恢复。真实 Al/Cu 数据与逐态 CR 速率保持 `BLOCKED_DATA`；冻结契约、层 D、`m2_eedf`、`EXP-AR` 状态不变。验收：首轮与二轮独立审查整改后（固定提交 `fb7d468` 最终复核 Critical 0/Required 0/Suggestion 2）物种/新功能 17 passed、V0.8–V0.16 与后端 207 passed、mypy 507、19 项架构守卫 failed: 0、Ruff/OpenAPI/TS/前端 lint/unit/build 通过、Playwright E2E 9 passed；已推送 PR #47（`cf7be6a` 后续文档提交），未合并、未发布；本地全量覆盖率回归未完成、远端 CI 待结果。详见 [V0.16 报告](V016_AL_CU_SPECIES_ARCHITECTURE.zh.md)。

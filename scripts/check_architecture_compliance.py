@@ -76,6 +76,7 @@ REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
     "fit-line": ("line_id_and_fit", "/api/diagnostics/fit-line"),
     "synthetic-study": ("parameter_inversion", "/api/diagnostics/synthetic-study"),
     "molecular-study": ("parameter_inversion", "/api/diagnostics/molecular-study"),
+    "species-recovery": ("parameter_inversion", "/api/diagnostics/species-recovery"),
     "sweep": ("batch_virtual_experiments", "/api/scene-lab/virtual/sweep"),
     "replay": ("artifact_persistence_and_replay", "/api/scene-lab/virtual/runs/{run_id}/replay"),
     "sweep-replay": (

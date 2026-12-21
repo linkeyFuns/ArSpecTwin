@@ -1,4 +1,10 @@
 # 当前任务
+## 2026-12-21 V0.16 前端同步：通用物种恢复、只读科研工作流与归档详情
+
+分支 `feat/frontend-sync-v014-v016`（基线 `codex/v015-species-agnostic @ c3fbffb`，PR #47/#46 未合并入 main）。已完成：通用物种结果/归档元数据只读展示（证据等级、净电荷残差、目录来源/审查状态、限制）；`POST /api/diagnostics/species-recovery`（复用既有 `species_recovery.py`，注册任务/操作/CLI，严格 response_model，前端 AnalysisWorkspace 新页签与请求序列号/配置失效）；`backend/research_interface.py` + `experiment.py`/`run.py` 只读科研准备状态/校验、工作流报告与归档校验（仓库相对路径/链接拒绝/409/422/严格 JSON/脱敏/E0-E3 边界，不暴露离线 ADF 解析器）；取消文案明确仅停止客户端等待；前端 rebuild 与新增 Playwright E2E。未修改核心物理公式/常数/算法/容差/门禁或冻结 `contract_v2.py`。验证：OpenAPI/TS、Ruff、mypy 508、导入边界、19 项守卫 failed:0、`arspectwin.verify`、后端定向 46 passed、相关回归 37 passed、前端 lint/unit 24/build、Playwright 11 passed、教材检查通过。未推送、未合并、未发布；等待独立只读审查与负责人推送/合并授权。详见 [V0.16 前端同步报告](docs/V016_FRONTEND_SYNC.zh.md)。
+
+接手建议：任务与起始提交｜固定提交的独立只读复审与授权后推送/PR 收尾，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/收尾、`high`；选择理由｜需核对路径安全、严格 JSON、E0/E3 边界与核心库未改动；交付与验收｜固定 SHA 无未闭环 Critical/Required、CI 通过、门禁与冻结身份不变。
+
 ## 2026-12-21 V0.15-R / V0.16-A/B/C 物种对象、Al/Cu 合成扩展与跨物种验收
 
 在 V0.15 分支（PR #47 未合并；PR #46 仍未合并）之上完成：[V0.16 报告](docs/V016_AL_CU_SPECIES_ARCHITECTURE.zh.md) 汇总全库矩阵、Ar/Al/Cu 数据准入矩阵、架构—模块映射、实际代码整改、独立合成验证/虚拟仪器报告、数据缺口、工程质量与前端一致性；实现多元素 `ElementCountSpec`、非辐射物种参与库存、严格来源准入、`SpeciesPhysicsDataSpec`、显式配分 Boltzmann 组分、通用物理展宽/均匀平板自吸收/连续谱、Al/Cu/Ar 混合合成基准与 3 个同一入口模板、通用参数扫描与 WLS 单组分合成恢复。真实 Al/Cu 数据及逐态 CR 速率保持 `BLOCKED_DATA`；未改已验证物理公式、容差、门禁或冻结契约。验证：独立审查首轮 Critical 1/Required 7 与二轮 Required 2 已整改，固定提交 `fb7d468` 最终复核 Critical 0/Required 0/Suggestion 2；物种测试 17 passed；V0.8–V0.16 后端回归 207 passed；mypy 507；19 项架构守卫 failed: 0；Ruff、OpenAPI/TS、前端 lint/unit/build 通过；Playwright 9 passed；本地全量过滤覆盖率回归未在收尾窗口内完成（已停止，不宣称通过）；远端 3.12/3.13 与 full CI 运行中/待结果；已推送 PR #47，未合并、未发布。下一步 V0.17 分子光谱及反应性等离子体准入计划见报告 §9。

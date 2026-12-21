@@ -1,4 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import type { ApiSchemas } from '../../api/generated/api.generated.ts'
+import { experimentApi } from '../../api/services/experiment.ts'
 import { useWorkbench } from '../../hooks/useWorkbench.ts'
 import { InfoBadge, MetricCard } from '../../components/shared/StatusBanner.tsx'
 
@@ -15,10 +17,18 @@ export function SystemWorkspace() {
   const { state, controller } = useWorkbench()
   const { scientificModel, runs } = state
   const exp = runs.experimentStatus
+  const [researchStatus, setResearchStatus] = useState<ApiSchemas['ResearchPreparationStatusResponse'] | null>(null)
+  const [researchStatusError, setResearchStatusError] = useState<string | null>(null)
   const readiness = scientificModel.coupledCRReadiness
 
   useEffect(() => {
     void controller.refreshExperimentStatus()
+    let active = true
+    void experimentApi.getResearchPreparationStatus().then(
+      (status) => { if (active) setResearchStatus(status) },
+      (err: unknown) => { if (active) setResearchStatusError(err instanceof Error ? err.message : String(err)) },
+    )
+    return () => { active = false }
   }, [controller])
 
   return (
@@ -45,6 +55,38 @@ export function SystemWorkspace() {
           </div>
         ) : (
           <p className="text-xs text-slate-500">正在加载实验接口门禁状态…</p>
+        )}
+      </div>
+
+      <div className="workbench-card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-900">只读科研准备与工作流接口（六阶段边界）</h2>
+          {researchStatus && (
+            <InfoBadge tone="warn">
+              {researchStatus.protocol_id} · {researchStatus.interface_status}
+            </InfoBadge>
+          )}
+        </div>
+        {researchStatusError && <p role="alert" className="text-xs text-red-700">{researchStatusError}</p>}
+        {researchStatus ? (
+          <div className="space-y-2 text-xs">
+            <div className="grid gap-2 sm:grid-cols-3">
+              <MetricCard label="实验接口证据" value={researchStatus.evidence_level_interface ?? 'E0'} sub="experimental_validation=false" />
+              <MetricCard label="合成夹具证据" value={researchStatus.evidence_level_synthetic_fixture ?? 'E3'} sub={researchStatus.scientific_validation ?? 'not_validated'} />
+              <MetricCard label="离线 ADF 解析器" value={researchStatus.offline_adf_parsers_exposed ? '已暴露' : '未暴露到 Web UI'} sub="保持离线工具边界" />
+            </div>
+            <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+              <div className="font-medium text-slate-700">阶段：{researchStatus.stages.join(' → ')}</div>
+              <ul className="mt-1 space-y-0.5 text-slate-600">
+                {Object.entries(researchStatus.software_responsibilities).map(([name, text]) => (
+                  <li key={name}><span className="font-mono">{name}</span>：{text}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[11px] text-slate-500">{researchStatus.boundary_note}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">正在加载只读科研准备接口状态…</p>
         )}
       </div>
 

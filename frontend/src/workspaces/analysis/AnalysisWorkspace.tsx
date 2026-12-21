@@ -7,9 +7,10 @@ import { SpectrumChart } from '../../components/spectrum/SpectrumChart.tsx'
 import { formatFixed, formatSci } from '../../utils/format.ts'
 import { DiagnosticsForm } from './DiagnosticsForm.tsx'
 import { DiagnosticsResults } from './DiagnosticsResults.tsx'
+import { SpeciesRecoveryPanel } from './SpeciesRecoveryPanel.tsx'
 import { useDiagnosticsStudy } from './useDiagnosticsStudy.ts'
 
-type AnalysisTab = 'atomic-diagnostics' | 'line-fit' | 'molecular-trot'
+type AnalysisTab = 'atomic-diagnostics' | 'line-fit' | 'molecular-trot' | 'species-recovery'
 
 export function AnalysisWorkspace() {
   const [tab, setTab] = useState<AnalysisTab>('atomic-diagnostics')
@@ -54,6 +55,7 @@ export function AnalysisWorkspace() {
     { id: 'atomic-diagnostics', label: '谱线识别与原子反演' },
     { id: 'line-fit', label: '单线轮廓拟合' },
     { id: 'molecular-trot', label: 'N₂ 分子转动温度诊断' },
+    { id: 'species-recovery', label: '通用物种合成恢复' },
   ]
 
   return (
@@ -202,6 +204,8 @@ export function AnalysisWorkspace() {
           )}
         </div>
       )}
+
+      {tab === 'species-recovery' && <SpeciesRecoveryPanel />}
 
       {tab === 'molecular-trot' && (
         <div className="space-y-5">

@@ -1,4 +1,15 @@
 import { expect, test, type Page, type Response } from '@playwright/test'
+import { createHash, randomBytes } from 'node:crypto'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+
+const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+
+function sha256File(path: string): string {
+  const bytes = readFileSync(path)
+  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+}
 
 const virtual = '/api/scene-lab/virtual'
 const sourceEndpoint = `${virtual}/spec/synthesize`
@@ -477,11 +488,11 @@ test('runs synthetic coupled-CR workbench with stale, cancel, failure and archiv
   try {
     await arrived.promise
     await expect(page.getByText('正在计算…')).toBeVisible()
-    await page.getByRole('button', { name: '取消请求', exact: true }).click()
-    await expect(page.getByText(/请求已取消/)).toBeVisible()
+    await page.getByRole('button', { name: '停止等待（忽略响应）', exact: true }).click()
+    await expect(page.getByText(/已停止客户端等待/)).toBeVisible()
     release.resolve()
     await page.waitForTimeout(100)
-    await expect(page.getByText(/请求已取消/)).toBeVisible()
+    await expect(page.getByText(/已停止客户端等待/)).toBeVisible()
     await expect(page.getByRole('heading', { name: '合成观测结果' })).toHaveCount(0)
   } finally {
     release.resolve()
@@ -570,4 +581,150 @@ test('uses the common simulation workspace for the synthetic Al/Cu species catal
   expect(payload.evidence_level).toBe('E3')
   expect(payload.experimental_validation).toBe(false)
   await expect(page.getByText(payload.physics_cache_id, { exact: true })).toBeVisible()
+})
+
+function writeResearchFixture(): { root: string; manifestRel: string; dataRootRel: string } {
+  const dirName = `runs/e2e-research-${randomBytes(4).toString('hex')}`
+  const root = join(REPO_ROOT, dirName)
+  mkdirSync(join(root, 'raw'), { recursive: true })
+  mkdirSync(join(root, 'calibration'), { recursive: true })
+  const rawPath = join(root, 'raw', 'spectrum.csv')
+  writeFileSync(rawPath, 'pixel_index,counts\n0,10\n1,20\n2,30\n', 'utf-8')
+  const calibrationPath = join(root, 'calibration', 'wavelength.json')
+  writeFileSync(calibrationPath, JSON.stringify({
+    coefficients_m: [500.0e-9, 1.0e-9],
+    pixel_origin: 0.0,
+    covariance_m2: [[1.0e-22, 0.0], [0.0, 1.0e-24]],
+  }), 'utf-8')
+  const responsePath = join(root, 'calibration', 'response.csv')
+  writeFileSync(
+    responsePath,
+    'wavelength_m,relative_response,relative_standard_uncertainty\n'
+      + '499.0e-9,1.0,0.01\n503.0e-9,2.0,0.02\n',
+    'utf-8',
+  )
+  const manifest = {
+    schema_version: 'arspectwin-research-preparation/1',
+    preparation_id: 'e2e-synthetic-research',
+    basis: 'synthetic_interface_fixture',
+    source_name: 'e2e-synthetic-fixture',
+    source_version: '1',
+    access_date: '2026-12-21',
+    license_status: 'reviewed',
+    source_sha256: `sha256:${'b'.repeat(64)}`,
+    raw_spectrum: { relative_path: 'raw/spectrum.csv', sha256: sha256File(rawPath) },
+    wavelength_calibration: {
+      relative_path: 'calibration/wavelength.json', sha256: sha256File(calibrationPath),
+    },
+    wavelength_calibration_wavelength_medium: 'vacuum',
+    relative_response: { relative_path: 'calibration/response.csv', sha256: sha256File(responsePath) },
+    relative_response_wavelength_medium: 'vacuum',
+    ilsf_calibration: null,
+    ilsf_wavelength_medium: null,
+    exposure_s: 1.0,
+    integration_window_s: [0.0, 1.0],
+    time_bin_edges_s: [0.0, 0.1, 0.2],
+    wavelength_medium: 'vacuum',
+    units: {
+      pixel_index: 'dimensionless',
+      raw_counts: 'count',
+      wavelength_m: 'm',
+      wavelength_standard_uncertainty_m: 'm',
+      relative_response: 'dimensionless',
+      relative_response_standard_uncertainty: 'dimensionless',
+      ilsf_fwhm_m: 'm',
+      ilsf_lorentz_fraction: 'dimensionless',
+      exposure_s: 's',
+      time_s: 's',
+    },
+  }
+  writeFileSync(join(root, 'preparation.json'), JSON.stringify(manifest, null, 2), 'utf-8')
+  return { root, manifestRel: `${dirName}/preparation.json`, dataRootRel: dirName }
+}
+
+test('syncs generic species result metadata, archive detail and synthetic recovery', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('requestfailed', (request) => errors.push(`requestfailed ${request.url()}`))
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  const preset = page.getByLabel('科研预设模板（快速初始化）')
+  await preset.selectOption('species_general_al_synthetic')
+  await expect(page.getByText(/物种目录（synthetic-v016/)).toBeVisible()
+  await page.getByRole('checkbox', { name: /归档本次纯物理源谱/ }).check()
+  const synthesis = responseFor(page, sourceEndpoint)
+  await page.getByRole('button', { name: '合成物理源谱', exact: true }).click()
+  const payload = await checkedJson(await synthesis)
+  expect(payload.evidence_level).toBe('E3')
+  expect(payload.run_id).toMatch(/^[0-9a-f]{12}$/)
+  await expect(page.getByText('证据等级 E3', { exact: true })).toBeVisible()
+  await expect(page.getByText('物种目录来源与审查状态')).toBeVisible()
+  await expect(page.getByText(/synthetic-v016-benchmark/).first()).toBeVisible()
+  await expect(page.getByText('synthetic_fixture_only_E3').first()).toBeVisible()
+
+  await page.getByRole('button', { name: '数据与结果', exact: true }).click()
+  const detailButton = page.getByRole('button', { name: `查看归档详情 ${payload.run_id}`, exact: true })
+  await expect(detailButton).toBeVisible()
+  await detailButton.click()
+  await expect(page.getByText(`归档详情 ${payload.run_id}`)).toBeVisible()
+  await expect(page.getByText('species_catalog_id').or(page.getByText('目录 ID'))).toBeVisible()
+  await expect(page.getByText('synthetic-v016-al_i_ii_synthetic').first()).toBeVisible()
+  await expect(page.getByText('synthetic_fixture_only_E3').first()).toBeVisible()
+
+  await page.getByRole('button', { name: '光谱分析', exact: true }).click()
+  await page.getByRole('button', { name: '通用物种合成恢复', exact: true }).click()
+  await expect(page.getByText('通用物种单组分 Boltzmann 合成恢复')).toBeVisible()
+  const recoveryResponse = responseFor(page, '/api/diagnostics/species-recovery')
+  await page.getByRole('button', { name: '运行通用物种合成恢复', exact: true }).click()
+  const recovery = await checkedJson(await recoveryResponse)
+  expect(recovery.status).toBe('fitted')
+  expect(recovery.evidence_level).toBe('E3')
+  expect(recovery.synthetic_test_only).toBe(true)
+  await expect(page.getByText('通用物种恢复结果')).toBeVisible()
+  await expect(page.getByText('synthetic_recovery_only_E3', { exact: true })).toBeVisible()
+  await expect(page.getByText('simulation_assumption_only', { exact: true })).toBeVisible()
+  await expect(page.getByText('experimental_validation=false', { exact: true }).last()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('syncs read-only research preparation and workflow reports in the results workspace', async ({ page }) => {
+  const fixture = writeResearchFixture()
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('requestfailed', (request) => errors.push(`requestfailed ${request.url()}`))
+  try {
+    await page.goto('/')
+    await expect(page.getByText('后端已连接')).toBeVisible()
+    await page.getByRole('button', { name: '数据与结果', exact: true }).click()
+    await page.getByRole('button', { name: '科研工作流（只读）', exact: true }).click()
+    await expect(page.getByText('只读实验研究准备与六阶段科研工作流')).toBeVisible()
+    await expect(page.getByText(/未暴露到 Web UI/)).toBeVisible()
+    await page.getByLabel('准备清单相对路径').fill(fixture.manifestRel)
+    await page.getByLabel('数据根目录相对路径').fill(fixture.dataRootRel)
+    const inspect = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/experiment/research-preparation/inspect'
+      && response.request().method() === 'POST')
+    await page.getByRole('button', { name: '只读校验研究准备包', exact: true }).click()
+    expect((await checkedJson(await inspect)).report.status).toBe('ready_synthetic_interface_only')
+    await expect(page.getByText('ready_synthetic_interface_only', { exact: true })).toBeVisible()
+    await expect(page.getByText('3 像素', { exact: true })).toBeVisible()
+    await page.getByLabel(/理论波长数组/).fill('500.0e-9, 501.0e-9, 502.0e-9')
+    await page.getByLabel(/理论数值数组/).fill('12.6, 30.2, 52.4')
+    const workflow = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/run/research-workflow/report'
+      && response.request().method() === 'POST')
+    await page.getByRole('button', { name: '运行只读科研工作流报告', exact: true }).click()
+    const report = await checkedJson(await workflow)
+    expect(report.status).toBe('blocked')
+    expect(report.blocked_reason).toBe('authoritative_diagnosis_provider_not_configured')
+    expect(report.evidence_level).toBe('E3')
+    expect(report.experimental_validation).toBe(false)
+    await expect(page.getByText(/authoritative_diagnosis_provider_not_configured/).first()).toBeVisible()
+    await expect(page.getByText('not_configured', { exact: true }).first()).toBeVisible()
+    expect(errors).toEqual([])
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true })
+  }
 })

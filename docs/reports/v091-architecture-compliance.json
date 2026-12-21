@@ -63,6 +63,7 @@
         "observe",
         "observe-spec",
         "replay",
+        "species-recovery",
         "sweep",
         "sweep-replay",
         "synthesize",
@@ -73,7 +74,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=507 package_edges=128"
+      "inventory": "modules=508 package_edges=128"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -101,12 +102,12 @@
     "11_openapi_typescript_consistency": {
       "status": "passed",
       "errors": [],
-      "operations": 44
+      "operations": 49
     },
     "12_retired_api_enforcement": {
       "status": "passed",
       "errors": [],
-      "active_route_count": 46
+      "active_route_count": 51
     },
     "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",

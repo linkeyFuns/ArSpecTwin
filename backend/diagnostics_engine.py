@@ -60,6 +60,13 @@ from arspectwin.simulate.broadband_forward import (
 )
 from arspectwin.simulate.line_catalog import NistLineSource, load_nist_line_source
 from arspectwin.simulate.scene_observation import ArraySceneAcquisition
+from arspectwin.simulate.scientific_spec import ScientificModelSpec
+from arspectwin.simulate.species_contract import (
+    BoltzmannSpeciesPopulationComponent,
+    SpeciesIndependentPopulationSpec,
+)
+from arspectwin.simulate.species_forward import synthesize_species_independent_spectrum
+from arspectwin.simulate.species_recovery import recover_species_boltzmann_component
 from backend.code_identity import CODE_IDENTITY, UNIFIED_RUN_MANIFEST_SCHEMA
 from backend.errors import (
     SimulatorInvalidRequestError,
@@ -103,6 +110,51 @@ class DiagnosticsStatusResponse(BaseModel):
     evidence_level: Literal["E3"] = "E3"
     simulation_assumption_only: Literal[True] = True
     experimental_validation: Literal[False] = False
+
+
+class SpeciesRecoveryRequest(BaseModel):
+    """Synthetic closed-loop recovery of one generic species Boltzmann component."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    scientific_spec: ScientificModelSpec
+    species_id: str = Field(min_length=1, max_length=32)
+    true_excitation_temperature_eV: float = Field(gt=0.1, le=20.0)
+    true_total_upper_column_density_m2: float = Field(gt=0.0, le=1.0e26)
+    initial_excitation_temperature_eV: float = Field(gt=0.1, le=20.0)
+    initial_total_upper_column_density_m2: float = Field(gt=0.0, le=1.0e26)
+    temperature_bounds_eV: tuple[float, float] = (0.15, 10.0)
+    column_bounds_m2: tuple[float, float] = (1.0e8, 1.0e24)
+    max_evaluations: int = Field(default=120, ge=5, le=600)
+
+
+class SpeciesRecoveryResponse(BaseModel):
+    """Strict response for generic species synthetic recovery (E3/E2, never E4-E6)."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    status: Literal["fitted", "blocked"]
+    reason_code: str | None
+    blocking_reasons: list[str]
+    species_id: str
+    catalog_id: str | None
+    transfer_mode: Literal["optically_thin", "uniform_slab"]
+    true_excitation_temperature_eV: float
+    true_total_upper_column_density_m2: float
+    initial_excitation_temperature_eV: float
+    initial_total_upper_column_density_m2: float
+    temperature_bounds_eV: tuple[float, float]
+    column_bounds_m2: tuple[float, float]
+    fitted_excitation_temperature_eV: float | None
+    fitted_total_upper_column_density_m2: float | None
+    objective: float | None
+    evaluations: int
+    evidence_level: Literal["E2", "E3"]
+    synthetic_test_only: bool
+    simulation_assumption_only: Literal[True] = True
+    experimental_validation: Literal[False] = False
+    scientific_validation: Literal["not_validated"] = "not_validated"
+    explicit_limitations: list[str]
 
 
 class LineIdentificationRequest(BaseModel):
@@ -907,6 +959,86 @@ class DiagnosticsEngineService:
                 "diagnostics artifact integrity check failed"
             ) from error
         return target
+
+    def run_species_recovery(
+        self, request: SpeciesRecoveryRequest
+    ) -> SpeciesRecoveryResponse:
+        """Synthetic closed-loop recovery using the generic species forward operator."""
+        spec = request.scientific_spec
+        pop = spec.population_model
+        if not isinstance(pop, SpeciesIndependentPopulationSpec):
+            raise SimulatorInvalidRequestError(
+                "species recovery requires species_independent_population"
+            )
+        component = pop.component_or_none(request.species_id)
+        if component is None:
+            raise SimulatorInvalidRequestError(
+                f"species recovery has no population component for {request.species_id!r}"
+            )
+        if not isinstance(component, BoltzmannSpeciesPopulationComponent):
+            raise SimulatorInvalidRequestError(
+                "species recovery currently supports boltzmann_upper_column components only"
+            )
+        payload = spec.model_dump(mode="json")
+        for entry in payload["population_model"]["components"]:
+            if entry["species_id"] == request.species_id:
+                entry["excitation_temperature_eV"] = request.true_excitation_temperature_eV
+                entry["total_upper_column_density_m2"] = (
+                    request.true_total_upper_column_density_m2
+                )
+                break
+        try:
+            truth_spec = ScientificModelSpec.model_validate(payload)
+            truth_result = synthesize_species_independent_spectrum(truth_spec)
+            observed_wavelength_m = np.asarray(
+                truth_result.emergent_spectrum.wavelength_m, dtype=np.float64
+            )
+            observed_density = np.asarray(
+                truth_result.emergent_spectrum.spectral_density, dtype=np.float64
+            )
+            recovery = recover_species_boltzmann_component(
+                spec,
+                request.species_id,
+                observed_wavelength_m,
+                observed_density,
+                initial_excitation_temperature_eV=request.initial_excitation_temperature_eV,
+                initial_total_upper_column_density_m2=(
+                    request.initial_total_upper_column_density_m2
+                ),
+                temperature_bounds_eV=request.temperature_bounds_eV,
+                column_bounds_m2=request.column_bounds_m2,
+                max_evaluations=request.max_evaluations,
+            )
+        except (ValueError, TypeError, KeyError) as error:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(error))) from error
+        blocking_reasons = (
+            [recovery.reason_code] if recovery.status == "blocked" and recovery.reason_code else []
+        )
+        return SpeciesRecoveryResponse(
+            status=recovery.status,
+            reason_code=recovery.reason_code,
+            blocking_reasons=blocking_reasons,
+            species_id=recovery.species_id,
+            catalog_id=None if spec.species_catalog is None else spec.species_catalog.catalog_id,
+            transfer_mode=spec.transfer_model.mode,
+            true_excitation_temperature_eV=request.true_excitation_temperature_eV,
+            true_total_upper_column_density_m2=request.true_total_upper_column_density_m2,
+            initial_excitation_temperature_eV=request.initial_excitation_temperature_eV,
+            initial_total_upper_column_density_m2=(
+                request.initial_total_upper_column_density_m2
+            ),
+            temperature_bounds_eV=request.temperature_bounds_eV,
+            column_bounds_m2=request.column_bounds_m2,
+            fitted_excitation_temperature_eV=recovery.fitted_excitation_temperature_eV,
+            fitted_total_upper_column_density_m2=(
+                recovery.fitted_total_upper_column_density_m2
+            ),
+            objective=recovery.objective,
+            evaluations=recovery.evaluations,
+            evidence_level=recovery.evidence_level,
+            synthetic_test_only=recovery.synthetic_test_only,
+            explicit_limitations=list(recovery.explicit_limitations),
+        )
 
     def run_molecular_study(self, request: N2TrotRecoveryRequest) -> N2TrotRecoveryResult:
         """Execute synthetic N2 SPS Hund (b) vs. exact 3x3 3Pi triplet T_rot recovery."""

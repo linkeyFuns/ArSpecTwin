@@ -48,6 +48,23 @@ type ArchivedConfiguration = ApiResponse<'GET /api/scene-lab/virtual/runs/{run_i
 type StudyRequest = ApiRequest<'POST /api/diagnostics/synthetic-study'>
 type LineFitRequest = ApiRequest<'POST /api/diagnostics/fit-line'>
 type MolecularStudyRequest = ApiRequest<'POST /api/diagnostics/molecular-study'>
+type SpeciesRecoveryRequest = ApiRequest<'POST /api/diagnostics/species-recovery'>
+export type SpeciesRecoveryResponse = ApiSchemas['SpeciesRecoveryResponse']
+export interface SpeciesRecoveryDraft {
+  species_id: string
+  true_excitation_temperature_eV: number
+  true_total_upper_column_density_m2: number
+  initial_excitation_temperature_eV: number
+  initial_total_upper_column_density_m2: number
+  max_evaluations: number
+}
+export interface SpeciesRecoveryRun {
+  draft: SpeciesRecoveryDraft
+  request: SpeciesRecoveryRequest | null
+  result: SpeciesRecoveryResponse | null
+  status: RunStatus
+  error: string | null
+}
 type DisplayedSpectrum = SourceSynthesisResult | VirtualObserveResponse
 export type StudyScope = 'analysis' | 'design'
 type RunStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed'
@@ -145,6 +162,7 @@ export interface AnalysisState {
     error: string | null
   } | null
   molecularStudy: DiagnosticRun<MolecularStudyRequest, N2TrotRecoveryResult>
+  speciesRecovery: SpeciesRecoveryRun
   pending: boolean
   error: string | null
 }
@@ -252,6 +270,17 @@ export function createInitialWorkbenchState(): WorkbenchState {
         },
         request: null, result: null, status: 'idle', error: null,
       },
+      speciesRecovery: {
+        draft: {
+          species_id: '',
+          true_excitation_temperature_eV: 0.8,
+          true_total_upper_column_density_m2: 1.0e15,
+          initial_excitation_temperature_eV: 0.65,
+          initial_total_upper_column_density_m2: 5.0e14,
+          max_evaluations: 120,
+        },
+        request: null, result: null, status: 'idle', error: null,
+      },
       pending: false,
       error: null,
     },
@@ -302,6 +331,7 @@ export type WorkbenchAction =
   | { type: 'SET_LINE_FIT'; run: AnalysisState['lineFit'] }
   | { type: 'SET_SYNTHETIC_STUDY'; study: AnalysisState['study'] }
   | { type: 'SET_MOLECULAR_STUDY'; run: AnalysisState['molecularStudy'] }
+  | { type: 'SET_SPECIES_RECOVERY'; run: SpeciesRecoveryRun }
   | { type: 'SET_RUNS_PENDING'; pending: boolean; error?: string | null }
   | { type: 'SET_RUN_INDEX'; index: WorkbenchRunIndex }
   | { type: 'SET_HISTORICAL_CATALOG'; catalog: HistoricalArchiveCatalog }
@@ -430,6 +460,15 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           pending: false,
           error: null,
         },
+        analysis: {
+          ...state.analysis,
+          speciesRecovery: {
+            ...state.analysis.speciesRecovery,
+            result: null,
+            status: state.analysis.speciesRecovery.request ? 'stale' : 'idle',
+            error: null,
+          },
+        },
       }
     }
     case 'UPDATE_NUMERICAL_OPTIONS':
@@ -457,6 +496,15 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
           resultInstrumentRevision: null,
           pending: false,
           error: null,
+        },
+        analysis: {
+          ...state.analysis,
+          speciesRecovery: {
+            ...state.analysis.speciesRecovery,
+            result: null,
+            status: state.analysis.speciesRecovery.request ? 'stale' : 'idle',
+            error: null,
+          },
         },
       }
     case 'SET_SOURCE_SAVE_ARTIFACTS':
@@ -757,6 +805,11 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         ...state,
         analysis: { ...state.analysis, molecularStudy: action.run },
       }
+    case 'SET_SPECIES_RECOVERY':
+      return {
+        ...state,
+        analysis: { ...state.analysis, speciesRecovery: action.run },
+      }
     case 'SET_RUNS_PENDING':
       return {
         ...state,
@@ -837,6 +890,8 @@ export interface WorkbenchController {
   runSyntheticStudy: (body: StudyRequest, scope?: StudyScope) => Promise<SyntheticDiagnosticStudyResponse | null>
   editMolecularStudy: (patch: Partial<MolecularStudyRequest>) => void
   runMolecularStudy: (body?: MolecularStudyRequest) => Promise<N2TrotRecoveryResult | null>
+  editSpeciesRecovery: (patch: Partial<SpeciesRecoveryDraft>) => void
+  runSpeciesRecovery: (body?: SpeciesRecoveryDraft) => Promise<SpeciesRecoveryResponse | null>
   refreshRunsAndHistory: () => Promise<void>
   inspectArchive: (archiveId: string) => Promise<HistoricalArchiveDetail | null>
   replayRun: (runId: string, kind: 'spectrum' | 'sweep') => Promise<ReplayVerificationResult | SweepReplayResult | null>
@@ -865,6 +920,7 @@ export function createWorkbenchController(
   let sweepAxesReqSeq = 0
   let lineIdReqSeq = 0
   let syntheticStudyReqSeq = 0
+  let speciesRecoveryReqSeq = 0
   let runsRefreshReqSeq = 0
   let archiveInspectReqSeq = 0
   let replayReqSeq = 0
@@ -1515,6 +1571,65 @@ export function createWorkbenchController(
         (run) => dispatch({ type: 'SET_MOLECULAR_STUDY', run }),
         (request) => diagnosticsApi.runMolecularStudy(request, opts),
       )
+    },
+    editSpeciesRecovery(patch) {
+      const run = getState().analysis.speciesRecovery
+      dispatch({
+        type: 'SET_SPECIES_RECOVERY',
+        run: {
+          ...run, draft: { ...run.draft, ...patch }, result: null,
+          status: run.request ? 'stale' : 'idle', error: null,
+        },
+      })
+    },
+    async runSpeciesRecovery(body = getState().analysis.speciesRecovery.draft) {
+      const requestState = getState()
+      const spec = requestState.scientificModel.spec
+      if (!spec) {
+        dispatch({
+          type: 'SET_SPECIES_RECOVERY',
+          run: {
+            ...requestState.analysis.speciesRecovery,
+            result: null, status: 'failed', error: '当前没有可用的 ScientificModelSpec',
+          },
+        })
+        return null
+      }
+      const reqId = ++speciesRecoveryReqSeq
+      const capturedSpecRev = requestState.scientificModel.specRevision
+      const request = structuredClone({
+        ...body, scientific_spec: spec,
+      }) as SpeciesRecoveryRequest
+      const started: SpeciesRecoveryRun = {
+        draft: structuredClone(body), request, result: null, status: 'pending', error: null,
+      }
+      dispatch({ type: 'SET_SPECIES_RECOVERY', run: started })
+      try {
+        const res = await diagnosticsApi.runSpeciesRecovery(request, opts)
+        const latest = getState()
+        if (
+          reqId !== speciesRecoveryReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.analysis.speciesRecovery.request !== request
+        ) return null
+        dispatch({
+          type: 'SET_SPECIES_RECOVERY',
+          run: { ...started, result: res, status: 'valid', error: null },
+        })
+        return res
+      } catch (err) {
+        const latest = getState()
+        if (
+          reqId !== speciesRecoveryReqSeq ||
+          latest.scientificModel.specRevision !== capturedSpecRev ||
+          latest.analysis.speciesRecovery.request !== request
+        ) return null
+        dispatch({
+          type: 'SET_SPECIES_RECOVERY',
+          run: { ...started, status: 'failed', error: errorMessage(err) },
+        })
+        return null
+      }
     },
     async refreshRunsAndHistory() {
       const reqId = ++runsRefreshReqSeq
