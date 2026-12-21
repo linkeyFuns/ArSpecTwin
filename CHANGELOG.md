@@ -11,7 +11,7 @@
 
 ### Added
 
-- Ar Scientific Closure：按阶段审查规划完成 Phase 0 基线收敛（合入 PR #46 `781d0f8`；PR #47/#48 保留不并入 `main`，暂停 V0.17 与非 Ar 物种扩张）与 Phase 1/2 实际运行。新增 `scripts/run_ar_scientific_closure.py` 与 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md`，通过既有权威入口实际执行 AR-01–AR-08 八个 Ar 科研计算案例并导出可复现配置、光谱/观测 CSV/NPZ、谱图、本地数据就绪清单与 19 项独立验证记录（全部通过）；全部为模拟假设/本阶段数值验证（E2），未修改物理公式/算法/门禁，未宣称 E4–E6，冻结契约与全部阻塞状态不变。
+- Ar Scientific Closure：按阶段审查规划完成 Phase 0 基线收敛（合入 PR #46 `781d0f8`；PR #47/#48 保留不并入 `main`，暂停 V0.17 与非 Ar 物种扩张）与 Phase 1/2 实际运行。新增 `scripts/run_ar_scientific_closure.py` 与 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md`，通过既有权威入口实际执行 AR-01–AR-08 八个 Ar 科研计算案例并导出可复现配置、光谱/观测 CSV/NPZ、谱图、本地数据就绪清单与 20 项独立验证记录（全部通过）；全部为模拟假设/本阶段数值验证（E2），未修改物理公式/算法/门禁，未宣称 E4–E6，冻结契约与全部阻塞状态不变。
 
 - V0.12-B/C/D、V0.13-A/B/R1/R2 与 V0.14-A/B（PR #45，merge `6957e89`）：耦合 CR 科学契约、五段式身份、多领域联合诊断与验证/性能基准、合成耦合 CR 工作台（REST/CLI/前端子页与归档重放）、只读研究准备与研究准备工作流；合成能力统一登记、工作台清单 1.1.0、联合观测载荷 1.1.0（ID 改名重复拒绝、协方差一致性、完整联合归档）、批准记录校验、独立终审 0 Critical/0 Required；常规与 full CI 全绿。全部验证保持合成 E3/E0 边界，冻结契约与 BLOCKED/PAUSED 状态不变。
 

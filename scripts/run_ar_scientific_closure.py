@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 from scipy.constants import elementary_charge
+from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic_io import replace_with_retry
@@ -34,6 +35,7 @@ from arspectwin.simulate.scientific_spec import (
     TransferModelSpec,
     build_preset_scientific_spec,
 )
+from arspectwin.spectra.lines import voigt_profile as repository_voigt_profile
 from backend.virtual_lab import ScientificObservationRequest, VirtualLabService
 from backend.virtual_sweep import WorkbenchSweepRequest, run_workbench_sweep
 
@@ -469,6 +471,32 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         "data_readiness_local_ar_manifests",
         bool(readiness["all_manifest_raw_hashes_verified"]),
         {"manifests": len(readiness["manifests"])},
+    )
+    center_m = 750.0e-9
+    sigma_m = 20.0e-12
+    gamma_m = 20.0e-15
+    voigt_offsets = np.linspace(-2.0e-9, 2.0e-9, 400001)
+    voigt_grid = center_m + voigt_offsets
+    repo_voigt = repository_voigt_profile(voigt_grid, center_m, sigma_m, gamma_m)
+    scipy_voigt = scipy_voigt_profile(voigt_grid - center_m, sigma_m, gamma_m)
+    voigt_max_abs_diff = float(np.max(np.abs(repo_voigt - scipy_voigt)))
+    voigt_peak = float(np.max(np.abs(scipy_voigt)))
+    voigt_max_rel_diff = voigt_max_abs_diff / voigt_peak
+    voigt_integral = float(np.trapezoid(repo_voigt, voigt_grid))
+    voigt_details = {
+        "center_m": center_m,
+        "gaussian_sigma_m": sigma_m,
+        "lorentz_hwhm_m": gamma_m,
+        "sample_max_abs_difference_per_m": voigt_max_abs_diff,
+        "sample_max_relative_difference": voigt_max_rel_diff,
+        "numerical_integral_truncated_pm_2nm": voigt_integral,
+        "integral_abs_error_vs_unit_area": abs(voigt_integral - 1.0),
+    }
+    _write_json(output_directory / "voigt-check.json", voigt_details)
+    record(
+        "line_profile_voigt_integral_independent_comparison",
+        voigt_max_rel_diff < 1.0e-12 and abs(voigt_integral - 1.0) < 1.0e-4,
+        voigt_details,
     )
 
     # AR-01: Ar I 200-1100 nm vacuum broad spectrum.
