@@ -1,4 +1,71 @@
 # 当前任务
+## PR #44 收尾与复审修复（2026-12-21，修复提交 `0d60dd9`）
+
+分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，已推送并创建 [PR #44](https://github.com/linkeyFuns/ArSpecTwin/pull/44)；提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb → 2b05d7b → 0d60dd9`；未合并、未创建标签或发布。
+
+- 本轮复审修复：修复 `write_coupled_cr_inversion_artifact` 对秩亏拒诊报告的归档失败（非有限值 JSON 显式记录为 `"inf"`/`"-inf"`/`"nan"`，新增 `condition_number_finite`；验证器回读 `rejection_reasons`、`is_data_locally_full_rank`、`data_effective_rank`、条件数有限性，并允许拒诊归档）；瞬态实验显式拒绝 `instrument_exposure_s`（曝光时长继续由 `CoupledCRExposureWindow` 定义），扫描中记录失败原因。新增秩亏拒诊归档往返与瞬态曝光语义测试。
+- 本地验证（修复提交 `0d60dd9`）：定向 B/C/D/A 20 passed；Ruff 通过；mypy 495 文件无问题；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
+- 远端 CI 状态：PR #44 已推送并创建，GitHub 常规 CI 在 `2b05d7b` 已通过（run `50696895743`：quality 3.12 / quality 3.13 / frontend success，full skipped；Python 3.12 与 3.13 各 3,678 passed）；本轮修复提交 `0d60dd9` 及本任务记录更新推送后触发新一轮常规 CI，未过滤全量 CI 需按 `workflow_dispatch` 触发。Windows 本地旧 M1 HTTP/并发测试偶发抖动（`WinError 10053` / 临时文件 `PermissionError`，相关源码不在 diff）单独记录。
+- 独立只读审查：固定提交 `ebd73fb` 全新审查 Critical 0 / Required 0；4 条非阻塞建议（异常 `exposure_s: null` 转 `ValueError`、`identity.kinetics_origin`/`optical_depth_source_kind` 交叉核对、数组形状/`seed=None` 归档直接篡改测试、schema 仍为 `1.0.0`）留作后续加固；本轮修复提交 `0d60dd9` 需在推送与 CI 后重新执行固定提交独立只读复审，验收条件为两项复现关闭、无未闭环 Critical/Required。
+- 边界：全部为原创 synthetic 夹具与 E2/E3 证据；未下载/导入受限数据；未新增生产入口/API/前端科学计算；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`；真实实验 E4–E6 未执行，生产模型未放行。
+
+## V0.12-A 耦合 CR 合成参数反演
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用 `infer.unified_problem`、多初值有界优化、`identifiability`、`mismatch_diagnostics`、`infer.uncertainty` 将合成耦合 CR 正演接入统一诊断引擎；无新生产工作台/API/前端。全部 synthetic E3。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 稳态合成反演 | 已完成 | 单/多参数恢复、无噪声/有噪声、多初值、局部 Fisher 1σ 区间、残差诊断；归档/校验 |
+| 时间分辨合成反演 | 已完成 | 时间门控曝光积分观测接入统一反演；T/密度恢复；独立工况与同模型合成闭环范围显式区分 |
+| 拒诊与失配诊断 | 已完成 | 常数速率秩亏拒诊、局部异常点模型失配拒诊、非合成观测拒绝、E5 声明拒绝；秩亏拒诊归档往返可读回拒诊原因与秩亏/条件数证据 |
+| 证据归档 | 已完成 | problem/observation/result/identifiability/reliability/uncertainty/数组摘要齐全；`synthetic_recovery_only`/E3/inverse-crime 警示强制；非有限数值按 JSON 显式标记 |
+| 验证 | 已完成 | `tests/test_v012a_coupled_cr_inversion.py` 5 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.12-A 耦合 CR 反演](docs/V012A_COUPLED_CR_INVERSION.zh.md)。
+
+## V0.11-D 批量虚拟实验与灵敏度分析
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。复用既有 `infer`、`identifiability`、`infer.uncertainty` 与统一观测契约；全部 synthetic E2/E3，未接入真实数据或生产放行。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 参数化合成实验契约 | 已完成 | `coupled_cr_experiment.py`：稳态/时间门控、T/密度/初始布居/脉冲时长/仪器参数变换、统一 DiagnosticObservation/InferenceProblem 适配；瞬态 `instrument_exposure_s` 明确拒绝，曝光由窗口定义 |
+| 批量扫描与数据集 | 已完成 | 笛卡尔扫描、域预检与失败工况记录、稳定 dataset_id/血缘/种子复现；稳态与瞬态脉冲扫描测试 |
+| 局部灵敏度与秩亏 | 已完成 | 标准化 Jacobian/Fisher/SVD/相关性、步长稳健、边界单侧差分、常数速率秩亏检测、谱线/波段灵敏度 |
+| 不确定度与合成测试 | 已完成 | 复用六类 budget；缺噪声明确 unknown、不伪造；合成来源覆盖与类别分离测试 |
+| 验证 | 已完成 | `tests/test_v011d_virtual_experiments_sensitivity.py` 5 passed；Ruff、mypy 通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.11-D 批量虚拟实验与灵敏度](docs/V011D_VIRTUAL_EXPERIMENTS_SENSITIVITY.zh.md)。
+
+## V0.11-C 时间分辨光谱正演
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。在既有分段常数矩阵指数求解器上扩展任意采样时刻、时间分辨谱/特征线时间序列、曝光积分与合成观测；复用 `atomic_cr_spectrum`、`SpectrumV2`、`forward_spectrum`、通用仪器与已审批 Gauss–Legendre 门控积分。全部为 synthetic E2/E3；不描述为真实 HiPIMS 实验。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| 任意时刻布居传播 | 已完成 | `evolve_coupled_cr_at_times` 输出时刻×状态矩阵，分段身份/时长/守恒/非负检查；与 `evolve_coupled_cr` 端点一致 |
+| 时序契约与瞬时光谱 | 已完成 | 时段/采样/初始/源损失契约；`atomic_cr_spectrum` 生成时间分辨谱密度立方与特征谱线时间序列 |
+| 曝光积分与观测 | 已完成 | `integrate_transient_gate` 自适应积分平均布居/谱/线辐射；曝光长度映射仪器 exposure，噪声仅在积分观测单次采样；曝光≠末时刻快照；计数平衡通过 |
+| 归档与校验 | 已完成 | 时间线 NPZ/清单写入/验证（坐标、单位、动力学/光学厚度身份、完整仪器模型与哈希、逐曝光有效仪器/窗口/派生种子、随机性与重放范围、曝光数组语义/形状、数组 SHA-256、防覆盖、身份/策略/种子/仪器/摘要篡改拒绝） |
+| 科学决策提案 | 已完成（提案） | [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)：稀疏刚性/连续驱动/自洽反馈待审批，不替换现行求解器 |
+| 验证 | 已完成 | C 5 passed；B+C+D+A 定向 18 passed；Ruff、mypy、导入边界通过；`contract_v2.py` blob 不变 |
+
+说明：[V0.11-C 时间分辨光谱](docs/V011C_TIME_RESOLVED_SPECTRA.zh.md) · [ADR-0030](docs/decisions/ADR-0030-coupled-cr-timeline-solver-boundaries.md)。
+
+## V0.11-B 计算引擎可靠性完善
+
+基线 `main @ 5cf7627`，任务分支 `codex/v011bcd-v012a-cr-platform`。仅完善合成正演与归档可靠性，未新增物理公式、前端入口或生产放行；全部验证为 synthetic E2/E3。
+
+| 工作包 | 状态 | 验收 |
+|---|---|---|
+| B01 合成身份完整传播 | 已完成 | 外部 `AdmittedKinetics` + `synthetic_test_only` 光学厚度明确拒绝；合成/外部归档身份字段与验证器一致；旧归档 legacy 只读兼容 |
+| B02 科学坐标与契约 | 已完成 | 清单 1.1.0 含介质、光子能量约定、密度/时间/布居单位、仪器模型参数与摘要、运行参数、逐数组 SHA-256；数组/单位/坐标篡改与缺失负例 |
+| B03 噪声与重放 | 已完成 | `seed` 透传 `numpy.random.default_rng` 单一流；确定性期望/数字化稳定，同种子复现、不同种子变化；清单记录种子/策略/重放范围 |
+| B04 归档与可复现性 | 已完成 | `replay_coupled_cr_forward_artifact` 分离文件完整性、契约与数值重算；覆盖失败清理、错来源/坐标/模型/时段/种子负例 |
+| B05 数值稳定性 | 已完成 | 极端速率/时间尺度、零与近零密度、下溢/溢出/非有限、开闭边界、不连通网络与守恒/非负/残差失败原因测试；未降低容差 |
+
+验证：新增 `tests/test_v011b_engine_reliability.py` 5 passed；V0.11-A+B 定向 26 passed；相关回归 77 passed / 1 skipped；Ruff、mypy 491、导入边界通过；`contract_v2.py` blob 不变。详见 [V0.11-B 说明](docs/V011B_ENGINE_RELIABILITY.zh.md)。
+
 
 
 ## V0.11-A 数据独立的耦合碰撞辐射计算引擎

@@ -1005,3 +1005,37 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。合并前 CI run 50646310994 全绿（frontend 46s、quality (3.12) 18m36s、quality (3.13) 15m42s；full 在 PR 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。本地全量 CI 等效测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings；新增 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过；全新只读复审固定提交 `0099b2b` 无 Critical/Required。冻结契约、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` `blocked` 均不变；未创建标签或发布。
 
 接手建议：任务与起始提交｜V0.11-B（按 [V0.11-A 文档](../docs/V011A_COUPLED_CR_ENGINE.zh.md) §7：真实数据适配/独立审查、求解器扩展科学审批、不确定度传播与 E4–E6 验证），起点 `main @ 0df10be` 及后续收口合并提交；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜`gpt-6.3-astra`（备选账号模型选单实际值）；工作模式与推理档｜规划或独立只读审查、或授权工作站可写实施、`high`；选择理由｜真实数据许可、单位/态映射与求解器默认假设需与实现分离；交付与验收｜任何涉及真实数据或新物理公式的工作先取书面许可/科学审批，固定提交复审无未闭环 Critical/Required，层 D 保持 `BLOCKED` 直至生产放行获批。
+
+
+## V0.11-B 计算引擎可靠性完善（2026-12-20）
+
+基线 `main @ 5cf7627`。`coupled_cr_forward.py` 升级清单 `1.1.0`：B01 联合身份与拒绝混合外部/合成 tau；B02 坐标/单位/仪器模型摘要/数组摘要与 legacy `1.0.0` 只读兼容；B03 确定性/种子透传与随机流记录；B04 `replay_coupled_cr_forward_artifact` 数值重放及失败清理/负例；B05 极端速率、零/近零密度、溢出/下溢、边界、不连通网络稳定性测试。新增 B 测试 5 项，定向往返 26 passed，相关回归 77 passed / 1 skipped；Ruff、mypy 491、导入边界通过。无新增物理公式/前端入口；全部 synthetic E2/E3，层 D 等门禁不变。
+
+
+## V0.11-C 时间分辨光谱正演（2026-12-20）
+
+在 `coupled_cr.py` 增加 `evolve_coupled_cr_at_times`（同一增广矩阵指数，任意严格递增采样时刻，逐步守恒/非负检查）。新增 `simulate/coupled_cr_timeline.py`：时段复用 `CoupledCRPeriod`，瞬时谱密度立方与谱线时间序列复用 `atomic_cr_spectrum`；曝光窗口采用 `integrate_transient_gate` 自适应 Gauss–Legendre 求积，平均谱经 `SpectrumV2`/`forward_spectrum` 与通用仪器成单次采样观测（不等同末时刻快照），归档写入/验证含坐标单位、曝光元数据与数组摘要。新增 `tests/test_v011c_time_resolved_spectra.py` 4 项（二能级解析、分段端点一致、曝光解析基准/计数平衡、采样收敛/RNG/归档/负例）。ADR-0030 提交稀疏刚性/连续驱动/自洽反馈提案，批准前不替换权威求解器。全部 synthetic，无受限数据；层 D 等门禁不变。
+
+
+## V0.11-D 批量虚拟实验与灵敏度分析（2026-12-20）
+
+新增 `simulate/coupled_cr_experiment.py`（参数化稳态/时间门控合成实验、统一 DiagnosticObservation/InferenceProblem 适配）与 `simulate/coupled_cr_sensitivity.py`（笛卡尔扫描、失败保留、稳定 dataset_id/血缘、局部 Jacobian/Fisher/SVD/相关性、谱线/波段灵敏度、六类不确定度预算与未知噪声记录、秩亏处理）。复用 V0.6 `identifiability.local`/`scene_identifiability`/`infer.uncertainty`，无重复数学栈。新增 4 项测试通过；全部 synthetic，层 D 等门禁不变。后续 V0.12-A 基于同一实验契约接入统一反演。
+
+
+## V0.12-A 耦合 CR 合成参数反演（2026-12-20）
+
+新增 `simulate/coupled_cr_inversion.py`：复用统一 `InferenceProblem`/`BoundInferenceProblem`/`solve_inference_problem`、局部可辨识性、失配诊断与六类不确定度预算，实现稳态与时间门控光谱合成参数反演、无噪/有噪、多初值、1σ 局部数据 Fisher 区间、残差/失配拒诊、不可辨识拒诊；归档强制 `synthetic_recovery_only`/E3/inverse-crime 警示并区分同模型合成闭环与独立工况范围。新增 4 项测试通过；全部 synthetic E3，未新增生产入口/API/前端，层 D 等门禁不变。
+
+
+## V0.11-B/C/D + V0.12-A 收尾验收（2026-12-21，固定提交 `ebd73fb`）
+
+分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb`；工作树干净，未推送/未合并/未发布。修复上轮复审两项 Required（时间线归档身份/仪器/随机性/曝光数组形状验证；记录实际派生曝光种子并校验派生规则），补强参数与 provenance 语义。
+
+验收证据：定向 B/C/D/A 18 passed；相关回归 201 passed / 1 skipped；Ruff 通过；mypy 495 文件通过；19 项架构守卫 failed: 0；导入边界 modules=495 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变；前端 lint 0/0、23 tests、build 通过。全量 CI 等效本地测试（Windows Python 3.13.17）两次：3681 passed / 2 failed / 38 skipped / 378 deselected / 6 warnings，及 3680 passed / 3 failed / 38 skipped / 378 deselected / 6 warnings；失败均为未改动 M1 旧 HTTP/并发测试的 Windows 连接中止或临时文件权限抖动，孤立重跑可通过或偶发；本机无 Python 3.12，CI 未运行。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固。层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 及全部 synthetic E3 边界不变。
+
+接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
+
+
+## PR #44 收尾修复（2026-12-21，修复提交 `0d60dd9`）
+
+PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 3.12/3.13、frontend；full skipped）。本轮修复两项复审问题：秩亏拒诊反演归档因无穷条件数无法写 JSON（改为显式字符串标记与有限性字段，验证器回读拒诊原因/秩亏证据并支持拒诊归档）；瞬态 `instrument_exposure_s` 静默忽略（改为明确拒绝，曝光继续由窗口定义）。新增秩亏拒诊归档往返与瞬态曝光语义测试；B/C/D/A 定向 20 passed；Ruff、mypy 495、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。待推送后运行常规与未过滤全量 CI 并对最终 SHA 做独立只读复审，验收条件为两项复现关闭、无未闭环 Critical/Required，再由负责人决定合并。

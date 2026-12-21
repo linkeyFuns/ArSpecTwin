@@ -383,3 +383,104 @@ def evolve_coupled_cr(
         population = advanced
         endpoints.append(population)
     return np.stack(endpoints)
+
+
+def evolve_coupled_cr_at_times(
+    initial_m3: ArrayLike,
+    segments: tuple[tuple[CoupledCRSystem, float], ...],
+    sample_times_s: ArrayLike,
+) -> FloatArray:
+    """Propagate piecewise-constant affine balances to arbitrary strictly increasing times.
+
+    The same augmented matrix exponential used by ``evolve_coupled_cr`` is applied
+    between consecutive output times and drive boundaries. Closed element inventories
+    and nonnegativity are checked at every propagation step.
+    """
+
+    if not segments:
+        raise ValueError("at least one kinetic segment is required")
+    first = segments[0][0]
+    state_ids = first.system.state_ids
+    size = len(state_ids)
+    population = _valid_population(initial_m3, size)
+    elements = np.asarray(first.element_by_state)
+    masks = [elements == element for element in dict.fromkeys(first.element_by_state)]
+    times = np.asarray(sample_times_s, dtype=np.float64)
+    if (
+        times.ndim != 1
+        or times.size == 0
+        or not np.all(np.isfinite(times))
+        or np.any(times < 0.0)
+        or (times.size > 1 and np.any(np.diff(times) <= 0.0))
+    ):
+        raise ValueError(
+            "sample_times_s must be a non-empty finite nonnegative strictly increasing 1-D array"
+        )
+    total_duration = 0.0
+    for network, duration in segments:
+        system = network.system
+        if (
+            system.state_ids != state_ids
+            or network.element_by_state != first.element_by_state
+            or network.charge_by_state != first.charge_by_state
+            or network.origin != first.origin or network.boundary != first.boundary
+            or network.state_basis_sha256 != first.state_basis_sha256
+            or network.admission_sha256 != first.admission_sha256
+        ):
+            raise ValueError("kinetic segments must share states, provenance and boundary")
+        if isinstance(duration, bool) or not isfinite(duration) or duration <= 0.0:
+            raise ValueError("segment duration must be positive and finite")
+        total_duration += duration
+    if times[-1] > total_duration + 1e-12 * max(1.0, total_duration):
+        raise ValueError("sample time exceeds total kinetic segment duration")
+
+    def _advance(current: FloatArray, network: CoupledCRSystem, dt: float) -> FloatArray:
+        if dt <= 0.0:
+            return current.copy()
+        system = network.system
+        generator = np.zeros((size + 1, size + 1), dtype=np.float64)
+        with np.errstate(over="ignore", invalid="ignore"):
+            generator[:size, :size] = system.matrix_s * dt
+            injected = system.source_m3_s * dt
+        if not np.all(np.isfinite(generator)) or not np.all(np.isfinite(injected)):
+            raise ValueError("integrated kinetic rates overflow")
+        scale = max(1.0, float(np.max(current)), float(np.max(injected)))
+        generator[:size, size] = injected / scale
+        with np.errstate(over="ignore", invalid="ignore"):
+            advanced = (expm(generator) @ np.r_[current / scale, 1.0])[:size] * scale
+        if not np.all(np.isfinite(advanced)) or np.any(advanced < -1e-12 * scale):
+            raise ValueError("unstable or negative transient solution")
+        advanced = np.maximum(advanced, 0.0)
+        if network.boundary == "closed":
+            for mask in masks:
+                initial_total = fsum(current[mask])
+                final_total = fsum(advanced[mask])
+                if not np.isclose(final_total, initial_total, rtol=1e-10, atol=0.0):
+                    raise ValueError("transient violates closed element conservation")
+        return np.asarray(advanced, dtype=np.float64)
+
+    boundaries: list[float] = []
+    elapsed = 0.0
+    for _, duration in segments:
+        elapsed += duration
+        boundaries.append(elapsed)
+    results: list[FloatArray] = []
+    current = population
+    current_time = 0.0
+    seg_index = 0
+    for target in times.tolist():
+        while (
+            seg_index < len(segments) - 1
+            and target > boundaries[seg_index] + 1e-14 * max(1.0, boundaries[seg_index])
+        ):
+            end_time = min(boundaries[seg_index], total_duration)
+            if end_time > current_time:
+                current = _advance(current, segments[seg_index][0], end_time - current_time)
+                current_time = end_time
+            seg_index += 1
+        dt = target - current_time
+        if dt > 0.0:
+            current = _advance(current, segments[seg_index][0], dt)
+            current_time = target
+        results.append(current.copy())
+    return np.stack(results)
