@@ -22,6 +22,7 @@ from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import canonical, digest, merge_sources, pin, read_json
 from arspectwin.learn.m1_native_job_bridge import NativeJobBridge
 from arspectwin.platform import m1_native_jobs_assets as assets
+from arspectwin.platform.m1_http import read_request_body
 from arspectwin.platform.m1_portal import PlatformRegistry, create_hub_server, inventory
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate import m1_instrument_job as jobs
@@ -460,7 +461,9 @@ def create_native_hub(
                     or not 0 < length <= 16384
                 ):
                     raise ValueError("bounded JSON request required")
-                request = NativeRunRequest.model_validate(json.loads(self.rfile.read(length)))
+                request = NativeRunRequest.model_validate(
+                    json.loads(read_request_body(self, length))
+                )
                 self.reply(202, canonical(app.submit(request)), "application/json")
             except (ValueError, OSError, KeyError) as error:
                 self.reply(

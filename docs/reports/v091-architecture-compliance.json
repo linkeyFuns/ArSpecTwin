@@ -1,18 +1,18 @@
 {
   "schema_version": "v092_architecture_compliance/1",
-  "baseline": "4dce0cc",
+  "baseline": "0246d5e",
   "checks": {
     "01_scientific_model_spec_uniqueness": {
       "status": "passed",
       "errors": [],
       "definitions": [
-        "src/arspectwin/simulate/scientific_spec.py:545"
+        "src/arspectwin/simulate/scientific_spec.py:604"
       ]
     },
     "02_physical_quantity_uniqueness": {
       "status": "passed",
       "errors": [],
-      "quantity_count": 16
+      "quantity_count": 17
     },
     "03_model_vs_preset_separation": {
       "status": "passed",
@@ -39,6 +39,7 @@
       "tasks": [
         "artifact_persistence_and_replay",
         "batch_virtual_experiments",
+        "coupled_cr_synthetic_workbench",
         "line_id_and_fit",
         "parameter_inversion",
         "physical_spectrum",
@@ -50,6 +51,11 @@
       "status": "passed",
       "errors": [],
       "commands": [
+        "coupled-cr-joint",
+        "coupled-cr-replay",
+        "coupled-cr-scan",
+        "coupled-cr-sensitivity",
+        "coupled-cr-simulate",
         "fit-line",
         "identify-lines",
         "molecular-study",
@@ -66,7 +72,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=484 package_edges=127"
+      "inventory": "modules=502 package_edges=128"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -94,12 +100,12 @@
     "11_openapi_typescript_consistency": {
       "status": "passed",
       "errors": [],
-      "operations": 34
+      "operations": 44
     },
     "12_retired_api_enforcement": {
       "status": "passed",
       "errors": [],
-      "active_route_count": 36
+      "active_route_count": 45
     },
     "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",
@@ -110,7 +116,7 @@
       "status": "passed",
       "errors": [],
       "frozen_spectrum_v2": "7a450905fba892d1a7f920458a69256384c46160",
-      "version": "0.2.0"
+      "version": "0.9.3"
     },
     "15_scientific_regression_and_manual_review": {
       "status": "passed",
@@ -127,7 +133,7 @@
       ],
       "manual_review_count": 4,
       "coverage_mode": "measured",
-      "coverage_source": "v092-coverage.json",
+      "coverage_source": "v09-coverage.json",
       "covered_operations": {
         "population_kinetics": [
           "average_maxwellian_ground_rates",
@@ -138,6 +144,7 @@
         "physical_spectrum": [
           "synthesize_scene",
           "synthesize_vacuum_plasma_spectra",
+          "execute_scene",
           "synthesize_n2_sps_spectrum",
           "synthesize_n2_sps_triplet_reference",
           "synthesize_ar_n2_mixed_scene",
@@ -163,6 +170,12 @@
         ],
         "artifact_persistence_and_replay": [
           "build_five_part_identity"
+        ],
+        "coupled_cr_synthetic_workbench": [
+          "evaluate_coupled_cr_experiment",
+          "analyze_coupled_cr_sensitivity",
+          "compare_joint_and_single_diagnosis",
+          "run_validation_benchmark_suite"
         ]
       },
       "application_entry_coverage": {
@@ -176,7 +189,12 @@
         "molecular-study": true,
         "sweep": true,
         "replay": true,
-        "sweep-replay": true
+        "sweep-replay": true,
+        "coupled-cr-simulate": true,
+        "coupled-cr-scan": true,
+        "coupled-cr-sensitivity": true,
+        "coupled-cr-joint": true,
+        "coupled-cr-replay": true
       }
     },
     "16_four_tier_coverage_domain_integrity": {

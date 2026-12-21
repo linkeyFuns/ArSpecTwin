@@ -75,6 +75,13 @@ def test_workbench_cli_and_rest_dispatch_every_required_binding(
                   "values": [600, 700], "instruments": [instrument]},
         "replay": None,
         "sweep-replay": None,
+        "coupled-cr-simulate": {},
+        "coupled-cr-scan": {
+            "mode": "steady", "axis": "electron_temperature_eV", "values": [2.0, 2.2],
+        },
+        "coupled-cr-sensitivity": {},
+        "coupled-cr-joint": {},
+        "coupled-cr-replay": None,
     }
     assert inputs.keys() == REQUIRED_BINDINGS.keys()
 

@@ -1,3 +1,9 @@
+# V0.13-R0/R1/R2 与 V0.14-A/B 质量收口与稳定候选（2026-12-21）
+
+基线 `main @ dd68c31`，PR #45 分支 `codex/v012bcd-v013ab-cr-platform`。R0 提交 `4cb5f9c` 已修复严格 JSON 测试、归档逐文件隔离与标定网格契约并推送；R1/R2 统一合成能力登记、参数契约与五段式身份，补齐原生多观测元数据、ID 改名重复拒绝、联合完整归档与批准记录校验；V0.14-A 新增只读规范化科研工作流及归档；V0.14-B 建立验收矩阵并执行全量/远端 CI 与固定提交独立审查。禁止改物理公式/默认假设/容差/实验门禁，保持全部 BLOCKED/PAUSED/冻结状态与 E3/E0 边界；未经负责人批准不合并、不发布。回滚按提交独立撤销。
+
+接手建议：任务与起始提交｜V0.14-B 稳定候选验收，起点本轮最新提交；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写收尾与独立只读审查分离、`high`；选择理由｜需核对全量回归、3.12/3.13/full CI、文档与冻结身份；交付与验收｜质量矩阵实测记录、固定 SHA 无未闭环 Critical/Required、门禁不变。
+
 # V0.8-R 系统架构整顿与 R0 基线审计（2026-12-15）
 
 从 PR #25 合并提交 `19a5d5ba75275e27a51eb91dd3d7b7e2b8081774`（主线 [CI #49482094503 通过](https://github.com/linkeyFuns/ArSpecTwin/actions/runs/49482094503)）启动，立即冻结新增科研功能扩张，`V07-A` Stage 1–3 继续暂缓，软件包正式版本元数据保持 `0.2.0`。整顿按 `R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7` 逐阶段推进，每阶段须经负责人与独立只读审查者验收后方可进入下一阶段。
@@ -1035,6 +1041,40 @@ V09-06 收尾按以下证据验收。每个主要检查点在 [任务状态](../
 
 接手建议：任务与起始提交｜固定提交 `ebd73fb` 的推送/CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜远端推送与科学边界需分离审查；交付与验收｜收到负责人授权后运行 3.12/3.13 CI，固定提交无未闭环 Critical/Required，门禁不变。
 
+
+## V0.13-R0 质量验收整改（2026-12-21）
+
+R01 稳定严格 JSON 篡改测试（NaN/Infinity/-Infinity 确实写入并拒绝，不依赖跨平台 accepted 状态）；R02 工作台归档 manifest/request/result 逐文件安全路径/链接/普通文件校验与完整负例；R03 研究准备分别保留观测/相对响应/ILSF 网格、介质、扩展单位、不确定度与适用范围，标定覆盖不足阻塞、禁止隐式介质转换/外推；R04 证据 dataclass 约束与文档同步。定向 19 passed；Ruff、mypy 501、19 项守卫、教材通过；`contract_v2.py` blob 不变。待推送复跑 3.12/3.13 CI、Windows 回归与 full CI。下一阶段 V0.13-R1 架构统一与收敛。
+
+## 最终验收记录（2026-12-21，固定提交 `de71d63`）
+
+分支 `codex/v012bcd-v013ab-cr-platform`，基线 `main @ dd68c31`，最终 HEAD `de71d63`，工作树干净，未推送/未合并/未发布。独立复审两轮 Required 已修复闭环，最终复核 Critical 0 / Required 0。新增测试 20 项；耦合 CR 回归 42 passed；V0.13-A 后端/治理 27 passed；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、OpenAPI 类型一致、教材检查通过；前端 lint/23 unit/build/8 E2E 通过；全量适用本地回归（Windows Python 3.13.17）3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）；`contract_v2.py` blob 不变；层 D/`m2_eedf`/`EXP-AR-v1.0.0` 门禁与全部 synthetic E2/E3 边界保持。Python 3.12 本地不可用，GitHub CI 未运行（未授权远端写入）。非阻塞建议记录在 TASKS.md，等待负责人决定推送/PR/CI 与合并。
+
+## V0.13-B 实验数据与研究准备（2026-12-21，提交 `9e463e0`）
+
+新增 `simulate/research_preparation.py`：规范化只读文件接口、来源/许可/单位/时间箱/积分窗口、复用既有波长多项式标定与相对响应原语、处理历史与理论-观测对齐残差报告；缺失标定/授权显式阻塞；未改 EXP-AR 冻结边界。新增测试 3 项；实验接口回归 26 passed；Ruff、mypy 501、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。五里程碑实现完成，进入全量验收与固定提交独立复审。
+
+## V0.13-A 统一科研工作台整合（2026-12-21，提交 `b25eb73`）
+
+新增合成夹具/能力元数据、`backend/coupled_cr_workbench.py` 服务、任务注册与 REST/CLI/OpenAPI 绑定、前端虚拟实验工作区「合成耦合 CR」子页与归档/重放展示。后端/治理测试 27 passed；前端 lint/23 unit/build、Playwright 8 passed；Ruff、mypy 500、OpenAPI 一致、19 项守卫 failed: 0、教材通过；`contract_v2.py` blob 不变。下一阶段 V0.13-B 实验数据准备适配。
+
+## V0.12-D 数值验证、模型评估与性能（2026-12-21，提交 `caf1e15`，补修 `629ddc3`）
+
+新增 `coupled_cr_validation.py`：解析/独立参考基准（二/三能级、开闭边界、极端速率、电荷粒子守恒、曝光积分与计数平衡）、证据等级防线、重复恢复统计与性能基准；对 Voigt 轮廓与矩阵装配做有界缓存且结果摘要不变；完善 ADR-0030 扩展门槛；补修联合集合校验可选绑定。新增测试 4 项；耦合 CR 回归 42 passed；Ruff、mypy 498、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。下一阶段 V0.13-A 统一科研工作台。
+
+## V0.12-C 多时域联合光谱诊断（2026-12-21，提交 `4971e40`）
+
+新增 `coupled_cr_joint.py`：多窗口/多波段联合观测集合、共享与局部参数绑定、联合反演与单窗口对照、重叠窗口非独立约束、重复观测与失配拒诊。新增测试 4 项；B/C/D/A + V0.12-C 回归 30 passed；Ruff、mypy 497、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。联合归档整合留待 V0.13-A。下一阶段 V0.12-D 数值验证/模型评估/性能。
+
+## V0.12-B 科学契约与工程可靠性（2026-12-21，提交 `ecb0ce3`）
+
+完成实验规范/观测绑定/仪器身份、完整科学运行身份、参数消费、光学薄标签、波段外灵敏度标记、反演归档 schema 1.1.0 兼容、AdmittedKinetics 边界与 Windows HTTP/共享文件稳定性修复。新增 V0.12-B 测试 6 项；B/C/D/A 定向 26 passed；平台 HTTP/归档/恢复/配置集成 48 passed，关键用例连续 5 轮通过；Ruff、mypy 496、19 项守卫 failed: 0、导入边界 496 模块、教材检查通过；`contract_v2.py` blob 不变。下一阶段 V0.12-C 多时域联合光谱诊断。
+
+## V0.12-B/C/D + V0.13-A/B 连续开发计划（2026-12-21）
+
+基线 `main @ dd68c31`，在 `codex/v012bcd-v013ab-cr-platform` 上按顺序独立提交、测试与记录五个里程碑：V0.12-B 科学契约与工程可靠性、V0.12-C 多时域联合光谱诊断、V0.12-D 数值验证/模型评估/性能、V0.13-A 统一科研工作台、V0.13-B 实验数据与研究准备。复用现有 `coupled_cr_experiment/timeline/inversion/sensitivity`、`infer.unified_problem`、`identifiability`、`infer.uncertainty`、React/FastAPI 工作台与实验接口，不新建平行 API/重复工作台，不改冻结 `contract_v2.py` 或权威求解器；所有新科学测试为原创 synthetic E2/E3，不下载受限数据，不编造真实参数/实验结果。涉及连续驱动、稀疏刚性求解器或电子自洽反馈仅完善 ADR-0030，获批前不改算法。每阶段执行定向测试、相关回归、Ruff、mypy、19 项架构守卫与教材检查；最终运行完整适用回归、前端 lint/unit/build/E2E，固定提交独立只读审查，Critical/Required 闭环。回滚按阶段提交独立撤销。
+
+接手建议：任务与起始提交｜V0.12-B 实现与阶段验收，起点本分支 `dd68c31` 后续提交；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜先完成契约加固再推进联合诊断与工作台；交付与验收｜阶段定向测试与回归通过、契约负例闭环、门禁与冻结身份不变。
 
 ## PR #44 收尾修复（2026-12-21，修复提交 `0d60dd9`）
 

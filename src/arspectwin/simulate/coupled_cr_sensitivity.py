@@ -39,6 +39,7 @@ from arspectwin.simulate.coupled_cr_experiment import (
     CoupledCRExperimentSpec,
     _dataset_of,
     bind_coupled_cr_inference_problem,
+    coupled_cr_experiment_identity,
     evaluate_coupled_cr_experiment,
     make_coupled_cr_observation,
 )
@@ -94,6 +95,8 @@ class CoupledCRSensitivityReport:
     observation_noise_status: Literal["quantified_synthetic", "unknown_unit_weight"]
     line_transition_ids: tuple[str, ...]
     line_sensitivity: FloatArray
+    line_coverage_status: tuple[str, ...]
+    line_valid_channel_counts: tuple[int, ...]
     band_sensitivity: FloatArray
     band_bounds_m: FloatArray
     data_svd: SvdDiagnostics
@@ -110,11 +113,19 @@ def _baseline_lineage(
     dataset = _dataset_of(spec)
     if spec.instrument_model is None:
         raise ValueError("experiment spec requires an instrument_model")
+    identity = coupled_cr_experiment_identity(spec, baseline_params)
     return {
         "experiment_id": spec.experiment_id,
         "mode": spec.mode,
         "origin": dataset.origin,
         "state_basis_sha256": _canonical_sha256(dataset.snapshot.model_dump(mode="json")),
+        "kinetics_payload_sha256": identity.kinetics_payload_sha256,
+        "kinetics_rate_table_sha256": identity.rate_table_sha256,
+        "experiment_identity_sha256": identity.identity_sha256,
+        "optical_depth_source_kind": identity.optical_depth_source_kind,
+        "transfer_mode": identity.transfer_mode,
+        "baseline_instrument_model_sha256": identity.baseline_instrument_sha256,
+        "effective_instrument_model_sha256": identity.effective_instrument_sha256,
         "instrument_model_sha256": _canonical_sha256(
             _instrument_model_payload(spec.instrument_model)
         ),
@@ -341,23 +352,42 @@ def analyze_coupled_cr_sensitivity(
     jacobian = np.asarray(ident.standardized_jacobian, dtype=np.float64)
     if jacobian.shape != (valid_centers.size, len(free)):
         raise ValueError("standardized Jacobian shape does not match valid observation channels")
-    line_sensitivity = np.zeros((len(transitions), len(free)), dtype=np.float64)
+    line_sensitivity = np.full((len(transitions), len(free)), np.nan, dtype=np.float64)
+    line_status: list[str] = []
+    line_counts: list[int] = []
+    coordinate_min = float(np.min(valid_centers))
+    coordinate_max = float(np.max(valid_centers))
     for line_index, center in enumerate(line_centers):
-        mask = np.abs(valid_centers - float(center)) <= line_window_m
-        if not np.any(mask):
-            mask = np.zeros(valid_centers.size, dtype=np.bool_)
-            mask[int(np.argmin(np.abs(valid_centers - float(center))))] = True
+        center_value = float(center)
+        mask = np.abs(valid_centers - center_value) <= line_window_m
+        count = int(np.count_nonzero(mask))
+        if count == 0:
+            status = (
+                "not_computable"
+                if center_value < coordinate_min or center_value > coordinate_max
+                else "insufficient_coverage"
+            )
+            line_status.append(status)
+            line_counts.append(0)
+            continue
+        line_status.append("covered")
+        line_counts.append(count)
         line_sensitivity[line_index] = np.sqrt(np.mean(jacobian[mask] ** 2, axis=0))
-    actual_bands = min(band_count, valid_centers.size)
-    chunks = np.array_split(np.arange(valid_centers.size), actual_bands)
+    order = np.argsort(valid_centers, kind="stable")
+    sorted_centers = valid_centers[order]
+    sorted_jacobian = jacobian[order]
+    actual_bands = min(band_count, sorted_centers.size)
+    chunks = np.array_split(np.arange(sorted_centers.size), actual_bands)
     band_sensitivity = np.zeros((actual_bands, len(free)), dtype=np.float64)
     band_bounds = np.zeros((actual_bands, 2), dtype=np.float64)
     for band_index, chunk in enumerate(chunks):
         if chunk.size == 0:
             continue
-        band_sensitivity[band_index] = np.sqrt(np.mean(jacobian[chunk] ** 2, axis=0))
+        band_sensitivity[band_index] = np.sqrt(
+            np.mean(sorted_jacobian[chunk] ** 2, axis=0)
+        )
         band_bounds[band_index] = (
-            float(valid_centers[chunk[0]]), float(valid_centers[chunk[-1]]),
+            float(sorted_centers[chunk[0]]), float(sorted_centers[chunk[-1]]),
         )
     return CoupledCRSensitivityReport(
         problem_id=problem_id,
@@ -372,6 +402,8 @@ def analyze_coupled_cr_sensitivity(
         ),
         line_transition_ids=tuple(item.transition_id for item in transitions),
         line_sensitivity=line_sensitivity,
+        line_coverage_status=tuple(line_status),
+        line_valid_channel_counts=tuple(line_counts),
         band_sensitivity=band_sensitivity,
         band_bounds_m=band_bounds,
         data_svd=ident.data_svd,

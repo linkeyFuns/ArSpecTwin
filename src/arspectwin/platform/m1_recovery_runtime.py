@@ -14,6 +14,7 @@ import yaml
 
 from arspectwin.learn.m1_frozen_predictor import canonical, merge_sources, pin
 from arspectwin.platform import m1_recovery_assets as assets
+from arspectwin.platform.m1_http import discard_request_body, read_request_body
 from arspectwin.platform.m1_native_status_runtime import NativeStatusPlatformRuntime
 from arspectwin.platform.m1_recovery_browser import (
     ExecuteRequest,
@@ -107,6 +108,7 @@ class RecoveryPlatformRuntime(NativeStatusPlatformRuntime):
                         )
                     )
                 if not allowed:
+                    discard_request_body(self)
                     self.reply(
                         403,
                         canonical(dict(error="local origin/capability required")),
@@ -185,6 +187,7 @@ class RecoveryPlatformRuntime(NativeStatusPlatformRuntime):
                 ):
                     with runtime.gate:
                         if app.busy:
+                            discard_request_body(self)
                             self.reply(
                                 409,
                                 canonical(dict(error="physical recovery action active")),
@@ -202,7 +205,7 @@ class RecoveryPlatformRuntime(NativeStatusPlatformRuntime):
                         or not 0 < length <= 4096
                     ):
                         raise ValueError("bounded JSON recovery request required")
-                    payload = json.loads(self.rfile.read(length))
+                    payload = json.loads(read_request_body(self, length))
                     with runtime.gate:
                         if runtime.stop_event.is_set():
                             raise ValueError("owned session is stopping")
@@ -222,6 +225,7 @@ class RecoveryPlatformRuntime(NativeStatusPlatformRuntime):
                                 raise ValueError("unknown recovery action")
                         self.reply(202, canonical(state), "application/json")
                 except (ValueError, OSError, KeyError) as error:
+                    discard_request_body(self)
                     self.reply(
                         409,
                         canonical(dict(status="recovery_action_rejected", error=str(error))),

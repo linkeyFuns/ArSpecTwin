@@ -1,3 +1,30 @@
+## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
+
+1. **改动**。完成 R0/R1/R2/V0.14-A/B 验收收口：三轮独立只读审查整改（严格 JSON、归档路径隔离、标定契约、能力注册与五段式身份、联合完整归档、批准记录校验、工作流归档状态/阶段反向一致性），恢复 CI 实测 `measured` 合规报告，补全任务与验收矩阵文档。
+2. **能力**。形成统一能力登记、参数消费、五段式身份、原生多观测与完整归档契约、只读科研工作流及明确阻塞原因；全部保持 E3/E0 边界。
+3. **命令与结果**。定向 26 passed（最终校验修复 7 passed）；Windows 本地过滤全量 3711 passed / 38 skipped / 378 deselected / 6 warnings（25:54）；`tests/test_backend_*.py` 43 passed；Ruff、mypy 502、19 项架构守卫 failed: 0、OpenAPI/TS 一致、导入边界、教材检查通过；前端 lint/unit/build 与 Playwright 8 passed；PR CI `50740970305` 与 full CI `50744607731`（quality 3.12/3.13、frontend、full）全部 success；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+4. **科学影响**。未改物理公式、数值算法、默认假设、科学容差、实验门禁、冻结契约或 BLOCKED/PAUSED 状态；真实 E4–E6 未执行。
+5. **已知问题与未运行项**。终审 Critical 0 / Required 0 / Suggestion 5（原子写入、归档 REST/CLI 入口、少量新分支测试、旧 1.0.0 重放语义、真实数据未授权）；未合并、未发布。
+6. **接续计划**。等待负责人审查并批准后决定 PR #45 合并；合并后按非阻塞建议加固，真实数据接入需授权与 E4–E6 独立验证方案批准。接手建议：任务与起始提交｜PR #45 负责人决策，起点 `3eaef64`；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜只读复核与合并收口、`high`；选择理由｜需确认最终文档与 CI 记录；交付与验收｜负责人批准后合并、门禁与冻结身份不变。
+
+## 2026-12-21 V0.13-R1/R2 二轮独立审查整改
+
+1. **改动**。联合诊断归档校验增加 accepted/reliability verdict/拒诊理由交叉校验、字符串理由、problem/result/comparison 对象类型与数组集合严格校验，保留严格 JSON；工作台归档对 NaN/Infinity 统一 409；科研工作流合成诊断证据等级强制钳制 E3、非合成 E0，未配置诊断阶段显式 blocked；阻塞结果（含 evidence_archive）归档可写入并自校验，校验器检查状态/阶段/诊断一致性；补齐严格 JSON、篡改、钳制反例与阻塞归档测试。
+2. **能力**。归档不可通过仅修改 manifest 伪造 accepted/拒诊证据；阻塞工作流归档可追溯且不会破坏验证；证据等级不会被诊断回调越级声明。
+3. **命令与结果**。定向 6 个测试文件 26 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；OpenAPI/TypeScript 一致；教材检查 PASSED；前端 lint/unit/build 通过、Playwright 8 passed。最终全量带覆盖率回归与固定提交 CI/full CI 运行中。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；证据保持合成 E3/接口 E0，全部 BLOCKED/PAUSED 状态不变。
+5. **已知问题与未运行项**。最终固定提交的 3.12/3.13/full CI 与全量回归结果待确认；原子写入与联合归档/工作流归档尚未接入 REST/CLI（仅 Python 服务/测试调用）为已知非阻塞建议；真实 E4–E6 未执行。
+6. **接续计划**。等待最终全量回归与 CI，更新验收矩阵、TASKS/plan/todo 与最终固定提交审查记录；未经负责人批准不合并、不发布。接手建议：任务与起始提交｜最终固定提验收与 CI 收口；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露；工作模式与推理档｜独立只读审查、`high`；选择理由｜核对固定 SHA CI、门禁与冻结身份；交付与验收｜CI 全绿、无未闭环 Critical/Required、门禁不变。
+
+## 2026-12-21 V0.13-R1/R2 与 V0.14-A 整改记录
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。R1：合成耦合 CR 能力字典迁入 `capability_registry.py`，由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成参数消费；`CoupledCRExperimentIdentity` 新增 `five_part_identity`；工作台归档清单升级 1.1.0 并兼容 1.0.0；扩展架构守卫检查合成能力登记与参数契约一致；新增偏差矩阵文档。R2：联合观测集合载荷 1.1.0，记录物理波长范围、采集事件、物理/通道映射与协方差语义；新增排除 observation_id 的观测载荷摘要防止改 ID 重复；新增联合诊断完整归档写入/校验；`research_preparation` 对实验批准记录执行文件哈希、ID、人工审查批准与冻结协议验证，仅 ID 不再视为获准；补充 ID 改名重复、联合归档篡改、批准记录篡改测试。V0.14-A：新增 `research_workflow.py` 规范化工作流与归档校验、三软件职责边界与阻塞原因测试。
+2. **能力**。能力注册/参数消费/运行身份统一到既有架构；联合诊断具备原生多观测元数据与完整证据归档；实验批准记录不再仅凭文本 ID 放行；科研工作流可在只读前提下完成校验、标准化、理论比较、可选诊断与归档并显式阻塞。
+3. **命令与结果**。定向 `pytest tests/test_v012b_scientific_contract.py tests/test_v012c_joint_diagnosis.py tests/test_v012d_validation_performance.py tests/test_v013a_coupled_cr_workbench.py tests/test_v013b_research_preparation.py -q` → 24 passed；V0.14-A 新增 2 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；`contract_v2.py` blob 不变；教材检查待最终确认。R0 提交 `4cb5f9c` 已推送，GitHub 常规 CI 运行中。
+4. **科学影响**。未改物理公式、数值算法、默认假设、科学容差或实验门禁；新增能力限于契约、归档、身份与只读工作流编排；证据保持合成 E3/接口 E0，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、`AR_COUPLED_CR_READINESS=blocked`。
+5. **已知问题与未运行项**。完整适用回归、前端 lint/unit/build/E2E、远端 3.12/3.13/full CI 与固定提交独立只读复审待完成；真实 E4–E6 未执行；通用耦合 CR 未升级为生产 `ScientificModelSpec` 预设；客户端取消仍为取消等待；缓存/求解器未改动。
+6. **接续计划**。V0.14-B：完成全量回归与远端 CI 记录，更新验收矩阵与任务记录，提交固定候选并进行独立只读审查，Critical/Required 闭环后向负责人汇报，未获批准不合并/发布。接手建议：任务与起始提交｜V0.14-B 稳定候选验收，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜实现收尾与全新只读审查分离、`high`；选择理由｜需同时核对工程 CI、科学边界与冻结身份；交付与验收｜全量回归与 CI 记录、固定 SHA 无未闭环 Critical/Required、门禁不变。
+
 # Te2/4扩展任务追踪
 
 [计划与验收](plan.md) · [English](todo.en.md)。2026-10-22。
@@ -3728,6 +3755,78 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**。无新物理公式、默认假设或容差变化；只增强归档/可复现契约与校验；全部 synthetic E3，不宣称真实等离子体诊断或真实 HiPIMS；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
 5. **已知问题与未运行项**。固定提交 `ebd73fb` 全新只读复审 Critical 0 / Required 0，4 条非阻塞建议留作后续加固（异常 `exposure_s: null` 转 `ValueError`、`kinetics_origin`/tau kind 交叉核对、数组形状/`seed=None` 直接篡改测试、schema 版本仍 `1.0.0`）；旧 M1 HTTP/并发测试在 Windows 本机偶发抖动待独立处置；Python 3.12 本地不可用；真实实验 E4–E6 与真实数据接入未执行；分支未推送、未合并、未发布、未创建标签。
 6. **接续计划**。在收到负责人授权后再推送分支、创建 PR 并运行 GitHub CI（含 3.12/3.13 矩阵）；后续可选加固 4 条非阻塞建议或单列旧 M1 测试 Windows 抖动问题；真实数据/求解器扩展继续按许可、数据准入与科学审批推进。接手建议：任务与起始提交｜固定提交 `ebd73fb` 推送与 CI 收口或后续加固，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek · `deepseek-v4-pro` · Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜授权可写实施或独立只读审查、`high`；选择理由｜涉及远端 CI 与后续科学边界需分离审查；交付与验收｜CI 3.12/3.13 通过、固定提交复审无未闭环 Critical/Required、层 D 等门禁不变。
+
+## 2026-12-21 V0.13-R0 质量验收整改
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。R01：严格 JSON 测试不依赖 Linux/Windows 反演接受状态差异，稳定注入 NaN/Infinity/-Infinity 并断言篡改载荷写入；R02：工作台归档逐文件边界/符号链接/普通文件检查，补缺失文件、非法/非对象 JSON、非普通文件、链接与 list_runs 防护测试；R03：研究准备清单/光谱分别保存观测、相对响应、ILSF 波长网格与介质、扩展物理单位、不确定度与适用范围，标定覆盖不足阻塞、禁止隐式介质转换/外推；R04：ValidationEvidence dataclass 约束证据等级；更新 V013A/V013B 文档。
+2. **能力**。修复 PR #45 CI 唯一失败用例；归档路径/JSON/链接隔离与实验标定契约可核查性增强，不弱化测试断言与科学阈值。
+3. **命令与结果**。`pytest tests/test_v012b_scientific_contract.py tests/test_v012d_validation_performance.py tests/test_v013a_coupled_cr_workbench.py tests/test_v013b_research_preparation.py -q` → 19 passed；Ruff 全仓通过；mypy 501 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob 不变；待推送复跑 GitHub 3.12/3.13 CI、Windows 回归及 full CI。
+4. **科学影响**。无物理公式/数值算法/容差/门禁变更；标定网格/介质/适用范围显式保留，禁止隐式补全；全部合成 E2/E3，层 D/`m2_eedf`/EXP-AR 状态不变。
+5. **已知问题与未运行项**。Linux/Windows 接受状态差异源于无噪极小残差符号诊断的平台微差，不在测试中固定接受状态；R1/R2/V14-A/B 未开始；full CI 需触发。
+6. **接续计划**。提交并推送 R0 修复，观察 PR #45 3.12/3.13 CI；随后推进 R1 架构统一。接手建议：起点本分支 R0 提交；平台/模型实际可用性由接手者核实。
+
+## 2026-12-21 V0.12-B/C/D + V0.13-A/B 最终验收与复审闭环（固定提交 `de71d63`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。两轮独立只读复审 Required 闭环：`6019abc` 修复观测绑定动力学/速率表/准入/光学厚度 provenance、扫描归档基于归一化耗时摘要重放、稳态后端拒绝瞬态字段、前端 pending 编辑失效竞态与重放 abort/序列守卫；`de71d63` 兼容旧扫描归档摘要并修复前端瞬态切稳态隐藏字段回归、`list_runs` 清单路径约束与重放失败残留徽标。新增对应后端/E2E 回归。
+2. **能力**。五里程碑均达到阶段验收：科学契约加固与 Windows HTTP 稳定（V0.12-B）、多窗口/多波段联合诊断（V0.12-C）、独立解析/重复恢复/性能验证（V0.12-D）、统一合成耦合 CR 工作台与 CLI/REST/React 入口（V0.13-A）、只读实验研究准备适配（V0.13-B）；证据始终限定 synthetic E2/E3。
+3. **命令与结果**。定向/回归：新增 20 项测试、耦合 CR 回归 42 passed、V0.13-A 后端/治理 27 passed、实验接口回归 26 passed；Ruff 全仓通过；mypy 501 文件；19 项架构守卫 failed: 0；OpenAPI 类型一致；教材 PASSED；前端 lint 0/0、23 unit、build、Playwright 8 passed；全量适用本地回归（Python 3.13.17）**3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）**；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。不更改已审批物理公式、默认假设或权威求解器；ADR-0030 仍为 Proposed；缓存优化结果摘要一致；全部合成 E2/E3 证据，未宣称真实实验 E4–E6；层 D、`m2_eedf`、`EXP-AR-v1.0.0` 门禁不变。
+5. **已知问题与未运行项**。本机无 Python 3.12，3.12 矩阵依赖未运行的 GitHub CI；分支未推送/未合并/未发布（无授权）；真实数据准备需等待许可与审批；最终复核 6 条非阻塞建议记录在 `TASKS.md` 待后续加固。
+6. **接续计划**。等待负责人决定是否授权推送/PR/运行 GitHub CI（含 3.12/3.13 质量矩阵与 full CI）及是否合并；合并前如需可继续处置非阻塞建议。接手建议：任务与起始提交｜固定提交 `de71d63` 推送、CI 收口或非阻塞加固；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/授权可写实施、`high`；选择理由｜涉及远端 CI 与科学边界最终确认；交付与验收｜推送后 CI 3.12/3.13 与前端全绿、固定提交复审无未闭环 Critical/Required、门禁与冻结身份不变。
+
+## 2026-12-21 V0.13-B 实验数据与研究准备（提交 `9e463e0`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `simulate/research_preparation.py`（规范化只读研究准备清单/原始光谱/波长标定/相对响应/可选 ILSF、处理历史与对齐残差报告）与 `tests/test_v013b_research_preparation.py` 3 项；未改现有实验/标定接口或 EXP-AR-v1.0.0 冻结边界。
+2. **能力**。原始光谱文件哈希校验且只读（字节不变），复用既有波长多项式标定与相对响应原语；保留来源/许可/单位/时间箱/积分窗口；缺失标定/授权显式阻塞不伪造结果；理论-观测网格/介质严格匹配后报告残差，网格不一致不隐式重采样。
+3. **命令与结果**。`pytest tests/test_v013b_research_preparation.py -q` → 3 passed；实验接口/导入/观测/预处理回归 26 passed；Ruff 全仓通过；mypy 501 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；实验接口路径证据等级 E0 且 `experimental_validation=false`、`scientific_validation=not_validated`；合成夹具 E3；不宣称 E4–E6；层 D/EXP-AR 等门禁不变。
+5. **已知问题与未运行项**。未接入真实实验数据或真实标定文件；未提供新的后端/前端入口（按规范化文件接口复用即可）；未运行完整适用全量回归、Python 3.12 本地矩阵与 GitHub CI。
+6. **接续计划**。执行最终全量适用回归、前端复核与固定提交独立只读审查，Critical/Required 闭环后报告并等待负责人决定远端写入/PR/合并。接手建议：任务与起始提交｜最终固定提交独立审查与全量验收，起点本分支 HEAD；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/验收、`high`；选择理由｜五里程碑需固定提交复核且涉及科学边界；交付与验收｜全量回归与静态检查结果明确、无未闭环 Critical/Required、冻结身份与门禁不变。
+
+## 2026-12-21 V0.13-A 统一科研工作台整合（提交 `b25eb73`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增隔离合成夹具/能力元数据 `coupled_cr_synthetic.py`、`backend/coupled_cr_workbench.py`（模拟/扫描/灵敏度/联合/归档/重放服务）、任务注册 `coupled_cr_synthetic_workbench`、REST/CLI 统一绑定、OpenAPI 类型、前端 `CoupledCRWorkbench.tsx` 子页（虚拟实验工作区内）、后端测试与 Playwright E2E。
+2. **能力**。同一权威服务支持稳态/瞬态模拟、时间工况/曝光窗口、参数扫描、灵敏度/不确定度、多窗口/多波段联合反演、归档查询与确定性重放；CLI 与 REST 共用任务操作；前端仅展示后端结果，支持取消请求、过期结果、失败提示与重放校验。
+3. **命令与结果**。`pytest tests/test_v013a_coupled_cr_workbench.py tests/test_v09_authoritative_entries.py tests/test_v091_task_registry_and_dispatch.py tests/test_v08_r4_entries_and_dependency_guard.py -q` → 27 passed；前端 lint 0/0、23 unit、build 通过、Playwright 8 passed（含新 E2E）；Ruff 全仓通过；mypy 500 文件通过；OpenAPI 类型一致；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；仅将既有合成能力接入工作台与归档；全部 synthetic E3，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变，真实动力学未准入。
+5. **已知问题与未运行项**。工作台仅开放合成夹具能力；真实数据/受阻模型未接入；完整适用全量回归与固定提交独立只读复审待五里程碑完成后执行。
+6. **接续计划**。推进 V0.13-B 实验数据与研究准备模块：复用现有实验接缝，规范化原始光谱/格式/波长与响应标定适配、只读血缘、理论-观测对齐与报告，使用原创合成夹具验证并保持 EXP-AR-v1.0.0 冻结边界。接手建议：任务与起始提交｜V0.13-B 实验准备适配，起点 `b25eb73`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜仅复用现有实验接口与合成夹具，不引入真实受限数据；交付与验收｜适配/对齐/残差/报告/缺失原因/冻结边界测试通过。
+
+## 2026-12-21 V0.12-D 数值验证、模型评估与性能（提交 `caf1e15`，补修 `629ddc3`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_validation.py`（解析/独立参考验证套件、证据等级守卫、重复合成恢复统计、性能基准）、结果不变的 Voigt 轮廓与矩阵装配有界缓存；新增 `tests/test_v012d_validation_performance.py` 4 项、`docs/V012D_VALIDATION_PERFORMANCE.zh.md`；完善 ADR-0030 的稀疏/连续驱动/自洽反馈门槛；补修联合集合结构校验的可选参数绑定支持。
+2. **能力**。独立验证覆盖二能级/三能级级联解析解、开闭边界、极端速率/时间尺度、电荷态与粒子守恒、曝光积分与计数平衡；证据等级不可用字符串升级，实验验证保持阻塞；重复恢复报告样本/接受/拒诊率/偏差/RMSE/覆盖率及生成器/预测器身份；性能基准记录状态/采样/像素/内存/耗时/加速比并验证结果摘要一致。
+3. **命令与结果**。`pytest tests/test_v012d_validation_performance.py -q` → 4 passed；耦合 CR 回归（V0.11-A/B/C/D + V0.12-A/B/C/D）42 passed；Ruff 全仓通过；mypy 498 文件通过；19 项架构守卫 failed: 0；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。不更改物理公式、默认假设、权威求解器或容差；仅新增独立参考基准、证据边界和结果不变的缓存优化；全部 synthetic E2/E3，未宣称真实实验验证；层 D 等门禁不变。
+5. **已知问题与未运行项**。缓存加速比在本机小规模基准约 0.9–1.0（主要耗时在仪器 ILSF，命中次数已验证），更大规模性能需后续测量；稀疏刚性/连续驱动/电子自洽反馈仍仅为 ADR-0030 提案；未运行完整全量回归与前端 E2E。
+6. **接续计划**。推进 V0.13-A 统一科研工作台整合（稳态/瞬态模拟、扫描、灵敏度、联合反演、验证与归档查询重放），随后 V0.13-B 实验数据准备适配。接手建议：任务与起始提交｜V0.13-A 工作台后端/前端整合，起点 `629ddc3`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜需在稳定契约/验证基础上接入单一权威工作台入口；交付与验收｜CLI/后端/前端 E2E 与错误/取消/过期状态测试通过，门禁不变。
+
+## 2026-12-21 V0.12-C 多时域联合光谱诊断（提交 `4971e40`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。新增 `src/arspectwin/simulate/coupled_cr_joint.py`：成员观测集合（窗口/波段/坐标/边界/掩码/仪器/噪声身份与摘要）、重复观测/混合介质/重叠窗口校验、`JointParameterBinding` 共享/局部参数绑定、透明通道索引联合桥接、联合反演报告与单窗口对照；新增 `tests/test_v012c_joint_diagnosis.py` 4 项与 `docs/V012C_JOINT_DIAGNOSIS.zh.md`。
+2. **能力**。支持脉冲/余辉不同窗口与多波段联合拟合，保留成员证据与噪声协方差块；联合与单成员对比有效秩、条件数、强相关、接受状态与参数恢复；重叠曝光默认拒绝并禁止自动独立声明；模型失配可拒诊。
+3. **命令与结果**。`pytest tests/test_v012c_joint_diagnosis.py -q` → 4 passed；B/C/D/A + V0.12-C 回归 30 passed；Ruff 全仓通过；mypy 497 文件通过；19 项架构守卫 failed: 0；教材检查通过；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式/默认假设；复用统一反演、可辨识性、失配与不确定度；全部 synthetic E3，未宣称真实实验诊断能力；层 D 等门禁不变。
+5. **已知问题与未运行项**。联合反演归档写入/读取尚未实现（报告与证据对象在内存中完整，留待 V0.13-A 工作台归档整合）；重叠窗口仅规则记录与默认拒绝；未运行完整全量回归与前端 E2E。
+6. **接续计划**。推进 V0.12-D 独立数值验证、重复恢复评估与性能基准；后续 V0.13-A 将联合诊断接入统一归档/查询/重放。接手建议：任务与起始提交｜V0.12-D 验证/性能实现，起点 `4971e40`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜需在联合与单窗口契约闭环后做数值基准与性能优化；交付与验收｜解析/守恒/重复恢复/性能测试通过，证据等级边界明确。
+
+## 2026-12-21 V0.12-B 科学契约与工程可靠性（提交 `ecb0ce3`）
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。加固 `coupled_cr_experiment.py`：完整实验规范预检、`CoupledCRExperimentIdentity` 全量科学运行身份、观测/预测/仪器绑定校验、固定与自由仪器参数区分、瞬态有效仪器窗口哈希、参数单位/模式/消费校验、AdmittedKinetics 边界与合成观测拒绝外部数据；修复非零光学厚度 `transfer_mode` 标签；`coupled_cr_sensitivity.py` 波段外/覆盖不足谱线显式标记并移除最近像素回退；`coupled_cr_inversion.py` schema 1.1.0 + 旧版只读兼容、严格 JSON、0 维数组与非有限值处理、跨字段校验；平台 HTTP 增加有界非阻塞正文排空与共享文件读取重试/状态锁。新增 `tests/test_v012b_scientific_contract.py` 6 项与文档 `docs/V012B_SCIENTIFIC_CONTRACT.zh.md`。
+2. **能力**。观测与预测不再仅凭数组长度匹配；科学输入变化可追踪身份并进入问题/观测/血缘；错误要求自由仪器参数哈希一致的问题消除；参数不再静默忽略；波段外谱线可区分不可计算与覆盖不足；反演归档版本演进且拒诊/非有限值可读回；Windows HTTP 拒绝/并发偶发失败得到独立修复且未删改测试。
+3. **命令与结果**。`pytest tests/test_v012b_scientific_contract.py -q` → 6 passed；B/C/D/A 定向 26 passed（含新 6 项）；平台 HTTP/归档/恢复/配置集成 48 passed，关键拒绝与并发用例连续 5 轮通过；Ruff 全仓通过；mypy 496 文件通过；19 项架构守卫 failed: 0；导入边界 modules=496 package_edges=127；教材检查 PASSED；`contract_v2.py` blob `7a450905…` 不变。
+4. **科学影响**。无新物理公式、默认假设或权威求解器变化；仅加固数据/身份契约、参数消费语义与归档兼容；全部 synthetic E2/E3，层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED` 不变。
+5. **已知问题与未运行项**。外部 AdmittedKinetics 的端到端实验观测路径未接入合成观测（按设计拒绝）；未运行完整全量回归与前端 E2E；未评估真实实验 E4–E6；远端未推送/合并。
+6. **接续计划**。推进 V0.12-C 多时域联合光谱诊断，复用新的观测绑定、身份与反演契约；继续按阶段提交与测试。接手建议：任务与起始提交｜V0.12-C 多窗口联合诊断实现与验收，起点 `ecb0ce3`；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现、`high`；选择理由｜多窗口/多波段联合契约需在已完成绑定基础上实现；交付与验收｜联合恢复/秩亏/失配/非独立声明测试与定向回归通过，门禁不变。
+
+## 2026-12-21 V0.12-B/C/D 与 V0.13-A/B 里程碑启动
+
+1. **改动**。QoderCN Desktop，宿主未暴露实际模型 ID 与推理档。同步本地 `main` 到 `origin/main @ dd68c31`（PR #44 合并提交），新建任务分支 `codex/v012bcd-v013ab-cr-platform`；登记五个里程碑与验收范围，未修改科学代码。
+2. **能力**。规划在既有耦合 CR 平台上连续交付：科学契约/运行身份与工程可靠性（V0.12-B）、多窗口/多波段联合诊断（V0.12-C）、解析/守恒/重复恢复/性能验证（V0.12-D）、统一科研工作台整合（V0.13-A）、实验数据研究准备适配（V0.13-B）。
+3. **命令与结果**。基线定向 `pytest` 41 passed；`git status` 干净；无未合并 PR。
+4. **科学影响**。本轮不新增物理公式、默认假设或权威求解器替换；ADR-0030 求解器扩展仍待审批；全部验证限定 synthetic E2/E3，真实实验 E4–E6 不宣称。
+5. **已知问题与未运行项**。五个里程碑尚未实现；真实数据授权与 EXP-AR 标定仍阻塞；未授权远端写入/合并/发布。
+6. **接续计划**。从 V0.12-B 契约加固开始，逐阶段提交与验收。接手建议：任务与起始提交｜五个连续里程碑实现与固定提交独立审查，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek `deepseek-v4-pro` Thinking 或 Antigravity，账号可用性待核实）；具体模型名或模型 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜跨契约/诊断/性能/工作台/实验五层需分段验证；交付与验收｜每阶段定向测试/回归/静态检查/守卫/教材检查通过，Critical/Required 闭环，冻结身份与层 D 等门禁不变。
 
 ## 2026-12-21 PR #44 收尾修复：秩亏拒诊归档与瞬态曝光参数语义
 

@@ -444,3 +444,112 @@ test('renders injected synthetic composition inventory fixture read-only in sour
   await expect(page.getByText('不满足准中性', { exact: true })).toBeVisible()
   await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
 })
+
+test('runs synthetic coupled-CR workbench with stale, cancel, failure and archive replay', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByRole('button', { name: '合成耦合 CR', exact: true }).click()
+  await expect(page.getByText('仅合成 E3', { exact: true })).toBeVisible()
+  await expect(page.getByText('层 D BLOCKED', { exact: true })).toBeVisible()
+
+  const temperature = page.getByLabel('合成 CR 电子温度 T_e (eV)')
+  const simulateEndpoint = '/api/scene-lab/virtual/coupled-cr/simulate'
+  const simulated = responseFor(page, simulateEndpoint)
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  const simPayload = await checkedJson(await simulated)
+  expect(simPayload.expected_counts.length).toBe(32)
+  await expect(page.getByRole('heading', { name: '合成观测结果' })).toBeVisible()
+  await temperature.fill('2.3')
+  await expect(page.getByText(/耦合 CR 结果已过期/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: '合成观测结果' })).toHaveCount(0)
+
+  // Cancel an in-flight request: the late response must not overwrite the cancelled state.
+  const arrived = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  await page.route(`**${simulateEndpoint}`, async (route) => {
+    const response = await route.fetch()
+    arrived.resolve()
+    await release.promise
+    await route.fulfill({ response })
+  })
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  try {
+    await arrived.promise
+    await expect(page.getByText('正在计算…')).toBeVisible()
+    await page.getByRole('button', { name: '取消请求', exact: true }).click()
+    await expect(page.getByText(/请求已取消/)).toBeVisible()
+    release.resolve()
+    await page.waitForTimeout(100)
+    await expect(page.getByText(/请求已取消/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: '合成观测结果' })).toHaveCount(0)
+  } finally {
+    release.resolve()
+    await page.unroute(`**${simulateEndpoint}`)
+  }
+
+  // Editing while pending invalidates the request: a late response must not display stale results.
+  const editArrived = Promise.withResolvers<void>()
+  const editRelease = Promise.withResolvers<void>()
+  await page.route(`**${simulateEndpoint}`, async (route) => {
+    const response = await route.fetch()
+    editArrived.resolve()
+    await editRelease.promise
+    await route.fulfill({ response })
+  })
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  try {
+    await editArrived.promise
+    await temperature.fill('2.4')
+    await expect(page.getByText(/耦合 CR 结果已过期/)).toBeVisible()
+    editRelease.resolve()
+    await page.waitForTimeout(100)
+    await expect(page.getByText(/耦合 CR 结果已过期/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: '合成观测结果' })).toHaveCount(0)
+  } finally {
+    editRelease.resolve()
+    await page.unroute(`**${simulateEndpoint}`)
+  }
+
+  // Invalid input surfaces the backend error and never fabricates a result.
+  await temperature.fill('0')
+  const rejected = responseFor(page, simulateEndpoint)
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  expect((await rejected).status()).toBe(422)
+  await expect(page.getByRole('alert')).toBeVisible()
+  await temperature.fill('2.2')
+
+  // Switching back from transient edits to steady mode must not send hidden transient fields.
+  await page.getByLabel('时间工况', { exact: true }).selectOption('transient')
+  await page.getByLabel('脉冲时长 (s)', { exact: true }).fill('0.35')
+  await page.getByLabel('曝光窗口终点 (s)', { exact: true }).fill('0.18')
+  await page.getByLabel('时间工况', { exact: true }).selectOption('steady')
+  const steadyAfterTransient = responseFor(page, simulateEndpoint)
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  expect((await steadyAfterTransient).status()).toBe(200)
+  await expect(page.getByRole('heading', { name: '合成观测结果' })).toBeVisible()
+
+  // Scan and sensitivity panels render authoritative backend summaries.
+  const scanned = responseFor(page, '/api/scene-lab/virtual/coupled-cr/scan')
+  await page.getByRole('button', { name: '运行参数扫描', exact: true }).click()
+  expect((await checkedJson(await scanned)).success_mask.length).toBe(3)
+  await expect(page.getByRole('heading', { name: '参数扫描结果' })).toBeVisible()
+  const sensitivity = responseFor(page, '/api/scene-lab/virtual/coupled-cr/sensitivity')
+  await page.getByRole('button', { name: '运行灵敏度分析', exact: true }).click()
+  expect((await checkedJson(await sensitivity)).is_data_locally_full_rank).toBe(true)
+  await expect(page.getByRole('heading', { name: '灵敏度与不确定度' })).toBeVisible()
+
+  // Archive + deterministic replay from the synthetic coupled-CR workbench.
+  await page.getByRole('checkbox', { name: '归档本次耦合 CR 运行' }).check()
+  const archived = responseFor(page, simulateEndpoint)
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  const archivedPayload = await checkedJson(await archived)
+  expect(archivedPayload.run_id).toMatch(/^[0-9a-f]{12}$/)
+  await page.getByRole('button', { name: '刷新归档', exact: true }).click()
+  const runRow = page.getByRole('listitem').filter({ hasText: archivedPayload.run_id })
+  await expect(runRow).toBeVisible()
+  const replayed = responseFor(page, `/api/scene-lab/virtual/coupled-cr/runs/${archivedPayload.run_id}/replay`)
+  await runRow.getByRole('button', { name: '重放校验' }).click()
+  expect((await checkedJson(await replayed)).replay_matched).toBe(true)
+  await expect(page.getByText('确定性重放一致', { exact: true })).toBeVisible()
+})

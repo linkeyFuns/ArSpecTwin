@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from arspectwin.simulate.authoritative_entries import fit_synthetic_line
 from arspectwin.simulate.task_registry import SCIENTIFIC_TASK_REGISTRY
+from backend.coupled_cr_workbench import CoupledCRWorkbenchService
 from backend.diagnostics_engine import DiagnosticsEngineService
 from backend.virtual_lab import VirtualLabService
 from backend.virtual_sweep import replay_workbench_sweep, run_workbench_sweep
@@ -83,6 +84,28 @@ SWEEP_REPLAY = WorkbenchOperation(
     "artifact_persistence_and_replay", "sweep-replay",
     "/api/scene-lab/virtual/sweeps/{run_id}/replay", replay_workbench_sweep,
 )
+COUPLED_CR_SIMULATE = WorkbenchOperation(
+    "coupled_cr_synthetic_workbench", "coupled-cr-simulate",
+    "/api/scene-lab/virtual/coupled-cr/simulate", CoupledCRWorkbenchService.simulate,
+)
+COUPLED_CR_SCAN = WorkbenchOperation(
+    "coupled_cr_synthetic_workbench", "coupled-cr-scan",
+    "/api/scene-lab/virtual/coupled-cr/scan", CoupledCRWorkbenchService.scan,
+)
+COUPLED_CR_SENSITIVITY = WorkbenchOperation(
+    "coupled_cr_synthetic_workbench", "coupled-cr-sensitivity",
+    "/api/scene-lab/virtual/coupled-cr/sensitivity",
+    CoupledCRWorkbenchService.sensitivity,
+)
+COUPLED_CR_JOINT = WorkbenchOperation(
+    "coupled_cr_synthetic_workbench", "coupled-cr-joint",
+    "/api/scene-lab/virtual/coupled-cr/joint", CoupledCRWorkbenchService.joint,
+)
+COUPLED_CR_REPLAY = WorkbenchOperation(
+    "coupled_cr_synthetic_workbench", "coupled-cr-replay",
+    "/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+    CoupledCRWorkbenchService.replay_run,
+)
 
 WORKBENCH_OPERATIONS = (
     SPEC_SYNTHESIZE,
@@ -96,4 +119,9 @@ WORKBENCH_OPERATIONS = (
     SWEEP,
     REPLAY,
     SWEEP_REPLAY,
+    COUPLED_CR_SIMULATE,
+    COUPLED_CR_SCAN,
+    COUPLED_CR_SENSITIVITY,
+    COUPLED_CR_JOINT,
+    COUPLED_CR_REPLAY,
 )

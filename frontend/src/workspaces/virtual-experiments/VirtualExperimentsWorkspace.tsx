@@ -15,8 +15,9 @@ import {
 import { DiagnosticsForm } from '../analysis/DiagnosticsForm.tsx'
 import { DiagnosticsResults } from '../analysis/DiagnosticsResults.tsx'
 import { useDiagnosticsStudy } from '../analysis/useDiagnosticsStudy.ts'
+import { CoupledCRWorkbench } from './CoupledCRWorkbench.tsx'
 
-type ExperimentTab = 'observe' | 'sweep' | 'design'
+type ExperimentTab = 'observe' | 'sweep' | 'design' | 'coupled-cr'
 type SweepParam = ApiRequest<'POST /api/scene-lab/virtual/sweep'>['parameter']
 
 const SWEEP_PARAM_LABELS: Record<SweepParam, string> = {
@@ -127,6 +128,7 @@ export function VirtualExperimentsWorkspace({
           { id: 'observe' as const, label: '虚拟仪器观测' },
           { id: 'sweep' as const, label: '双轴参数扫描' },
           { id: 'design' as const, label: '虚拟实验设计' },
+          { id: 'coupled-cr' as const, label: '合成耦合 CR' },
         ].map((item) => (
           <button
             key={item.id}
@@ -801,6 +803,8 @@ export function VirtualExperimentsWorkspace({
           {designStudy.result && <DiagnosticsResults result={designStudy.result} lineIdResult={designStudy.lineIdResult} />}
         </div>
       )}
+
+      {tab === 'coupled-cr' && <CoupledCRWorkbench />}
     </div>
   )
 }

@@ -50,7 +50,19 @@ ROW_KEYS = (
 
 
 def read_json(path: Path) -> dict[str, Any]:
-    return dict(json.loads(path.read_text("utf-8")))
+    import time
+
+    last_error: PermissionError | None = None
+    for attempt in range(50):
+        try:
+            return dict(json.loads(path.read_text("utf-8")))
+        except PermissionError as error:
+            last_error = error
+            if attempt == 49:
+                raise
+            time.sleep(0.02)
+    assert last_error is not None
+    raise last_error
 
 
 def canonical(value: Any) -> bytes:

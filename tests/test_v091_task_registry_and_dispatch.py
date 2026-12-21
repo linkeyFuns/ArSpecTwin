@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_scientific_task_registry_completeness_and_single_source_of_truth() -> None:
     """AUTHORITATIVE_TASK_ENTRIES and WORKBENCH_OPERATIONS derive from SCIENTIFIC_TASK_REGISTRY."""
     definitions = SCIENTIFIC_TASK_REGISTRY.all()
-    assert len(definitions) == 7
+    assert len(definitions) == 8
     assert tuple(d.task_id for d in definitions) == tuple(
         e.task_id for e in AUTHORITATIVE_TASK_ENTRIES
     )

@@ -21,6 +21,7 @@ from pydantic import Field
 from arspectwin.infer.m1_observation_inputs import check_sources
 from arspectwin.learn.m1_frozen_predictor import canonical, digest, merge_sources, pin, read_json
 from arspectwin.platform import m1_exposure_browser_assets as assets
+from arspectwin.platform.m1_http import discard_request_body, read_request_body
 from arspectwin.platform.m1_native_jobs import atomic_json, now
 from arspectwin.platform.m1_sockets import exclusive_bind
 from arspectwin.schemas import StrictModel
@@ -255,25 +256,29 @@ class ExposureBrowser:
         return result
 
     def runs(self) -> list[dict[str, Any]]:
-        if self.output is None:
-            return []
-        result = []
-        for _, run_id in list(self.requests.values()):
-            root = self.output / "runs" / run_id
-            no_links(root)
-            state = read_json(root / "run.state.json")
-            if (
-                state["content_sha256"]
-                != digest({k: v for k, v in state.items() if k != "content_sha256"})
-                or state["request_sha256"] != pin(root / "request.json")["sha256"]
-            ):
-                raise ValueError("browser run request/state hash mismatch")
-            result.append(state)
-        return result
+        with self.lock:
+            if self.output is None:
+                return []
+            result = []
+            for _, run_id in list(self.requests.values()):
+                root = self.output / "runs" / run_id
+                no_links(root)
+                state = read_json(root / "run.state.json")
+                if (
+                    state["content_sha256"]
+                    != digest({k: v for k, v in state.items() if k != "content_sha256"})
+                    or state["request_sha256"] != pin(root / "request.json")["sha256"]
+                ):
+                    raise ValueError("browser run request/state hash mismatch")
+                result.append(state)
+            return result
 
     def _write_run(self, root: Path, state: dict[str, Any]) -> None:
-        state["content_sha256"] = digest({k: v for k, v in state.items() if k != "content_sha256"})
-        atomic_json(root / "run.state.json", state)
+        with self.lock:
+            state["content_sha256"] = digest(
+                {k: v for k, v in state.items() if k != "content_sha256"}
+            )
+            atomic_json(root / "run.state.json", state)
 
     def submit(self, request: ExposureRunRequest) -> dict[str, Any]:
         fingerprint = digest(request.model_dump())
@@ -321,20 +326,26 @@ class ExposureBrowser:
 
     def _run(self, root: Path, key: str, state: dict[str, Any]) -> None:
         try:
-            state.update(status="running", started_utc=now())
-            self._write_run(root, state)
+            with self.lock:
+                state.update(status="running", started_utc=now())
+                self._write_run(root, state)
             self.check()
             result = jobs.run_planned_exposure_job(self.directories[key])
             if result.get("status") not in {"completed", "failed"}:
                 raise ValueError("runner did not return a terminal state")
-            state.update(
-                status=result["status"], error=result["error"], counters=result["counters"]
-            )
+            with self.lock:
+                state.update(
+                    status=result["status"], error=result["error"], counters=result["counters"]
+                )
         except BaseException as error:
-            state.update(status="failed", error=dict(type=type(error).__name__, message=str(error)))
+            with self.lock:
+                state.update(
+                    status="failed", error=dict(type=type(error).__name__, message=str(error))
+                )
         finally:
-            state["finished_utc"] = now()
-            self._write_run(root, state)
+            with self.lock:
+                state["finished_utc"] = now()
+                self._write_run(root, state)
 
     def view(self, key: str) -> dict[str, Any]:
         self.check()
@@ -408,6 +419,8 @@ def create_server(app: ExposureBrowser, *, port: int = 0) -> ThreadingHTTPServer
             pass
 
         def reply(self, code: int, body: bytes, content_type: str) -> None:
+            if code >= 400:
+                discard_request_body(self)
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
@@ -509,7 +522,9 @@ def create_server(app: ExposureBrowser, *, port: int = 0) -> ThreadingHTTPServer
                     or not 0 < length <= 2048
                 ):
                     raise ValueError("bounded non-chunked JSON body required")
-                request = ExposureRunRequest.model_validate(json.loads(self.rfile.read(length)))
+                request = ExposureRunRequest.model_validate(
+                    json.loads(read_request_body(self, length))
+                )
                 self.reply(202, canonical(app.submit(request)), "application/json")
             except (ValueError, OSError, KeyError, TypeError) as error:
                 self.reply(

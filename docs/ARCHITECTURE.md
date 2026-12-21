@@ -336,3 +336,9 @@ V0.8 确立理论与实验分离的参数化虚拟仪器孪生层：`instrument/
 L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6 应用层将 `ScientificModelSpec` 与当前数值选项合成为预检和执行共用的有效配置。扫描轴由模型绑定、物理量字典和对应字段校验器生成；整组工况经规格校验及消费门禁后才开始计算。仪器的 `TrackedParameter` 将现行数值、来源、适用域和审核状态与可选的上一份证据分开落盘。
 
 源谱和观测以独立产物身份进入 `ArtifactStore`，观测通过父运行绑定既有源谱。统一运行清单呈现已登记的代码与数据摘要，扫描另以 `VirtualSweepDefinition` 记录整组工况、仪器配置和请求。归档配置接口读取经过完整性校验的请求，恢复结构化工作台输入后需要重新运行。详见 [接口与用户操作](V09_WORKBENCH.zh.md) 和 [V0.9.3 验收报告](V093_WORKBENCH_ACCEPTANCE.zh.md)。
+
+## 11. 合成耦合 CR 工作台与科研工作流边界（2026-12-21）
+
+合成耦合 CR 三能级/双谱线能力唯一登记于 `simulate/capability_registry.py::SYNTHETIC_COUPLED_CR_CAPABILITY`，参数消费由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成；`coupled_cr_synthetic.py` 仅作为测试预设夹具构建器并重导出能力定义。`CoupledCRExperimentIdentity` 携带五段式身份（状态空间、动力学态、辐射模型、数值表示、仪器观测与模块代码字节哈希）。工作台 `CoupledCRWorkbenchService` 仍是 REST、CLI 与前端「虚拟实验 / 合成耦合 CR」子页的唯一权威服务，归档清单 1.1.0 只读兼容 1.0.0 旧版；联合诊断归档由 `coupled_cr_joint.py::write_joint_diagnosis_archive` / `validate_joint_diagnosis_archive` 写入与校验。
+
+科研工作流编排位于 `simulate/research_workflow.py`：原始只读光谱 → 元数据与哈希校验 → 仪器标定/标准化（复用 `research_preparation.py`）→ 理论/观测严格同网格同介质比较 → 可选权威诊断回调 → 证据归档。三软件职责常量为 `SOFTWARE_RESPONSIBILITIES`：spectro-acq 负责采集、spectra-platform 负责标准化与后处理、ArSpecTwin 负责模拟/仪器孪生/参数诊断；ArSpecTwin 不建设采集系统。详细偏差矩阵与加固说明见 [V0.13-R1/R2](V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md)，工作流说明见 [V0.14-A](V014A_RESEARCH_WORKFLOW.zh.md)。

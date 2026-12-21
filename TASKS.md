@@ -1,4 +1,54 @@
 # 当前任务
+## 2026-12-21 V0.13-R0/R1/R2 与 V0.14-A/B 连续整改
+
+基线 `main @ dd68c31`，PR #45 分支 `codex/v012bcd-v013ab-cr-platform`（候选 `591b93c`）。本轮以质量收口、架构统一与科学计算加固为核心，不增加功能数量；保持单一权威实现、L0–L6、合成 E2/E3 边界与冻结 `contract_v2.py`。
+
+| 里程碑 | 状态 | 进展 |
+|---|---|---|
+| V0.13-R0 质量验收整改 | DONE_LOCAL | R01 严格 JSON 篡改测试稳定注入 NaN/Infinity 并去掉对跨平台接受状态依赖；R02 归档 manifest/request/result 逐文件路径、链接、普通文件与严格 JSON 校验（NaN/Infinity 返回 409）及测试；R03 保留独立观测/响应/ILSF 标定网格、介质、扩展单位、不确定度与适用范围，禁止隐式介质转换/外推；R04 清理证据 dataclass 等建议 |
+| V0.13-R1 架构统一与收敛 | DONE_LOCAL（二轮审查 Required 已关闭） | 偏差矩阵 `docs/V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md`；合成能力迁入 `capability_registry` 并由 `COUPLED_CR_PARAMETER_CONTRACT` 驱动；耦合 CR 身份新增五段式身份；工作台清单 1.1.0 兼容 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过；五段式身份与清单 1.1.0 测试断言补齐 |
+| V0.13-R2 科学计算质量加固 | DONE_LOCAL（二轮审查 Required 已关闭） | 原生多观测集合载荷 1.1.0、ID 改名重复拒绝、协方差声明与对角线一致性、物理/通道映射与采集事件；联合诊断归档严格 JSON/必填段/数组集合/accepted-可靠性与理由交叉校验；批准记录哈希/人工审查/协议冻结验证（仅接口 E0）；补充归档篡改测试 |
+| V0.14-A 科研工作流整合 | DONE_LOCAL（二轮审查回归已修复） | `research_workflow.py` 六阶段编排、三软件职责常量、只读原始文件、逐阶段阻塞原因、理论/实验分离；诊断证据等级统一钳制（合成 E3/非合成 E0），未配置诊断显式阻塞；阻塞结果归档可写入并自校验；`docs/V014A_RESEARCH_WORKFLOW.zh.md` |
+| V0.14-B 稳定候选版本验收 | 通过固定代码提交 `3eaef64` 本地与远端验收（未合并/未发布） | 质量验收矩阵 `docs/V014B_ACCEPTANCE_MATRIX.zh.md`；PR CI `50740970305` 与 full CI `50744607731`（quality 3.12/3.13、frontend、full）全部 success；本地 Windows 全量过滤回归 3711 passed/38 skipped/378 deselected；Ruff、mypy 502、19 项守卫、OpenAPI/TS、导入边界、教材检查通过；前端 lint/unit/build 与 Playwright 8 passed；固定提交独立只读终审 Critical 0 / Required 0（5 项非阻塞建议） |
+
+## V0.14-B 稳定候选验收记录（2026-12-21，固定代码提交 `3eaef64`）
+
+1. **目标与完成情况**：连续完成 V0.13-R0 质量整改、V0.13-R1 架构收敛、V0.13-R2 科学加固、V0.14-A 科研工作流与 V0.14-B 稳定候选验收；代码提交链 `4cb5f9c`（R0）→ `08d646d`（R1/R2/A）→ `25feb12` → `e2ddf39` → `3eaef64`（三轮独立审查整改），均已推送 PR #45 分支；未合并、未打标签、未发布。
+2. **科学计算能力变化**：未改物理公式、数值算法、默认假设、科学容差或实验门禁；增强标定网格/介质/适用域契约、原生多观测元数据、ID 改名重复拒绝、协方差一致性、完整联合/工作流归档校验与实验批准记录校验（接口层 E0），科研工作流串联只读预处理、理论比较、可选权威诊断与证据归档。
+3. **架构偏差及整改**：形成偏差矩阵；合成能力统一登记到 `capability_registry` 且参数消费由统一契约生成；耦合 CR 身份携带五段式身份；工作台归档清单 1.1.0 兼容旧版 1.0.0；兼容适配器调用者/退役条件记录；架构守卫扩展并通过。
+4. **修改文件与关键决定**：新增 `research_workflow.py` 与对应测试文档；更新耦合 CR 身份/联合/预处理/工作台/能力注册/守卫与架构、验收文档；`docs/reports` 恢复 CI 实测 measured 模式；证据等级统一钳制（合成 E3、实验接口 E0）。
+5. **实际测试命令与结果**：定向 26 passed，最终校验修复定向 7 passed；Windows 本地过滤全量 **3711 passed / 38 skipped / 378 deselected / 6 warnings**（25:54，EXIT 0）；`pytest tests/test_backend_*.py` 43 passed；Ruff 全仓通过；mypy 502 文件通过；19 项架构守卫 failed: 0；OpenAPI/TypeScript 一致；导入边界 V0.3 与 L0–L6 通过；教材检查 PASSED；前端 lint/unit/build 通过、Playwright 8 passed；GitHub PR CI run `50740970305`（quality 3.12/3.13 + frontend）success；full CI run `50744607731`（quality 3.12/3.13 + frontend + full）success；`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+6. **科学证据等级**：全部为原创合成 E2/E3 与实验接口 E0；未下载/导入受限真实数据；E4–E6 未执行且未被 E3 替代。
+7. **已知问题及未运行项目**：真实 E4–E6 未执行；通用耦合 CR 未升级为生产 `ScientificModelSpec` 预设；客户端取消仍为取消等待；原子写入、归档写入接入 REST/CLI、少量新校验分支测试等为终审非阻塞建议；旧版 1.0.0 归档可读但因身份 schema 升级逐字节重放以 1.1.0 为准。
+8. **回滚方式**：按提交独立回滚（`3eaef64` / `e2ddf39` / `25feb12` / `08d646d` / `4cb5f9c`）；不影响 `EXP-AR-v1.0.0` 冻结边界与既有数据。
+9. **下一阶段计划**：等待负责人审查与批准后再决定 PR #45 合并；合并后可按非阻塞建议继续加固，真实数据接入须待授权与 E4–E6 独立验证方案批准；保持层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked`、`EXP-AR-v1.0.0` `PAUSED/BLOCKED`。
+
+接手建议：任务与起始提交｜PR #45 负责人审查/合并决策，起点 `3eaef64`（含最终文档记录提交）；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查与合并收口、`high`；选择理由｜需核对最终文档/CI 记录与负责人批准；交付与验收｜负责人批准后合并、保留冻结身份与门禁不变。
+
+## 最终验收记录（2026-12-21，固定提交 `de71d63`）
+
+基线 `main @ dd68c31d26a2148e89df17551dde5e8049932d47`，任务分支 `codex/v012bcd-v013ab-cr-platform`，最终 HEAD `de71d6345afd3f491577592de7b449a9d6772ddf`，工作树干净；未推送、未合并、未创建标签或发布（等待负责人授权）。
+
+- 里程碑提交：V0.12-B `ecb0ce3`（记录 `0d1749f`）、V0.12-C `4971e40`（记录 `60a2b40`）、V0.12-D `caf1e15` + 补修 `629ddc3`（记录 `e45fa5a`）、V0.13-A `b25eb73`（记录 `4437032`）、V0.13-B `9e463e0`（记录 `c6d3324`）；独立复审修复 `6019abc`、`de71d63`。
+- 定向与回归：新增 V0.12-B 6 / V0.12-C 4 / V0.12-D 4 / V0.13-A 3 / V0.13-B 3 共 20 项测试；V0.11/V0.12 耦合 CR 回归 42 passed；V0.13-A 后端/治理 27 passed；实验接口/导入/观测/预处理回归 26 passed；平台 HTTP 关键拒绝/并发用例连续多轮通过。
+- 静态与契约：Ruff 全仓通过；mypy 501 文件无问题；19 项架构守卫 failed: 0；OpenAPI/TypeScript 类型一致；导入边界通过；教材检查 PASSED；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
+- 前端：lint 0 warnings/0 errors；23 unit passed；build 通过；Playwright 8 passed（含新合成耦合 CR 取消/过期/失败/稳态切换/归档重放 E2E）。
+- 全量适用本地回归（Windows Python 3.13.17，CI 等效 marker 过滤）：**3706 passed / 38 skipped / 378 deselected / 6 warnings（18:56）**。本机无 Python 3.12，3.12 矩阵仅由未运行的 GitHub CI 覆盖；未授权远端写入，GitHub CI 未运行。
+- 独立只读复审：首轮 `c6d3324` Critical 0 / Required 4（观测动力学/光学厚度 provenance、扫描归档耗时确定性、稳态静默瞬态字段、前端 pending 竞态）；修复提交 `6019abc` 复核 Critical 0 / Required 2（旧扫描归档摘要兼容、前端瞬态切稳态发送隐藏字段）；修复提交 `de71d63` 最终复核 **Critical 0 / Required 0**。非阻塞建议记录：`_read_run` 逐文件路径/链接校验、非对象清单 JSON 防护、旧扫描归档摘要策略说明/负例、验证证据 dataclass 约束、`approval_record_id` 仅文本校验、观测绑定可进一步核对过程/库存/边界不变量。
+- 边界：全部验证为原创 synthetic E2/E3 夹具；未下载/导入受限真实数据；未改冻结契约或权威求解器；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、`AR_COUPLED_CR_READINESS` `blocked` 保持不变；真实实验 E4–E6 未执行，生产模型未放行。
+
+## 2026-12-21 V0.12-B/C/D 与 V0.13-A/B 连续开发
+
+基线 `main @ dd68c31d26a2148e89df17551dde5e8049932d47`，任务分支 `codex/v012bcd-v013ab-cr-platform`。目标是在既有耦合 CR 正演、时间分辨、扫描、灵敏度与合成反演之上，完成科学契约加固、多时域联合诊断、独立数值验证/性能、统一科研工作台整合及实验研究准备适配。全部新增科学计算验证保持 synthetic E2/E3；不修改已审批物理公式/默认假设/权威求解器；层 D `BLOCKED`、`m2_eedf` `unreviewed`、`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、冻结 `contract_v2.py` 内容身份保持不变；未经授权不推送、不合并、不发布。
+
+| 里程碑 | 状态 | 验收重点 |
+|---|---|---|
+| V0.12-B 科学契约与工程可靠性 | DONE（`ecb0ce3`） | 观测/预测坐标与仪器身份绑定、完整科学运行身份、参数单位/模式/消费拒绝、光学薄标签一致、波段外灵敏度显式标记、归档交叉校验与非有限值、AdmittedKinetics 边界、Windows HTTP 并发稳定性；新增定向测试 6 项，平台 HTTP 回归 48 passed 且关键用例连续 5 轮通过 |
+| V0.12-C 多时域联合光谱诊断 | DONE（`4971e40`） | 多窗口/多波段联合观测集合、共享/局部参数绑定、联合 Fisher/相关性/秩亏对照、重叠窗口默认拒绝与警示、重复观测拒绝、失配拒诊；新增测试 4 项，改善/无改善/失配案例通过 |
+| V0.12-D 数值验证、模型评估与性能 | DONE（`caf1e15` / 观测绑定补修 `629ddc3`） | 二/三能级解析、开闭边界、极端速率、电荷/粒子守恒、曝光积分与计数平衡基准；证据等级防线；重复恢复偏差/RMSE/拒诊率/覆盖率；性能基准与结果不变缓存优化；ADR-0030 补充；新增测试 4 项 |
+| V0.13-A 统一科研工作台 | DONE（`b25eb73`） | 单一权威服务/任务注册/CLI/REST/React 子页整合模拟、扫描、灵敏度、联合反演、归档查询与重放；能力/参数消费元数据隔离合成能力；后端/治理 27 passed、前端 lint/23 unit/build/8 E2E 通过 |
+| V0.13-B 实验数据与研究准备 | DONE（`9e463e0`） | 规范化只读文件接口、波长/响应标定复用、来源/单位/时间箱/积分窗口与处理历史、理论-观测残差对齐、缺失标定/授权阻塞；新增测试 3 项，实验接口回归 26 passed |
+
 ## PR #44 收尾与复审修复（2026-12-21，修复提交 `0d60dd9`）
 
 分支 `codex/v011bcd-v012a-cr-platform`，基线 `main @ 5cf7627`，已推送并创建 [PR #44](https://github.com/linkeyFuns/ArSpecTwin/pull/44)；提交链 `2d25979 → d82f713 → d08899b → 095e19a → 0f05995 → ebd73fb → 2b05d7b → 0d60dd9`；未合并、未创建标签或发布。

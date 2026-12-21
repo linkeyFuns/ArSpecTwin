@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import lru_cache
 from hashlib import sha256
 from math import fsum, isfinite
 from typing import Literal
@@ -150,6 +151,54 @@ def build_coupled_cr_system(
     cannot infer a metastable group's populations. Quantity conversion does not average spectra
     or convert tabulated effective particle coefficients into elementary rates.
     """
+    sources = tuple(sorted((source_m3_s or {}).items()))
+    losses = tuple(sorted((loss_s or {}).items()))
+    return _build_coupled_cr_system_cached(
+        data,
+        process_ids,
+        radiative_ids,
+        electron_temperature_eV,
+        electron_density_m3,
+        boundary,
+        electron_closure,
+        sources,
+        losses,
+    )
+
+
+@lru_cache(maxsize=64)
+def _build_coupled_cr_system_cached(
+    data: AtomicKineticDataset | AdmittedKinetics,
+    process_ids: tuple[str, ...],
+    radiative_ids: tuple[str, ...],
+    electron_temperature_eV: float,
+    electron_density_m3: float,
+    boundary: Boundary,
+    electron_closure: ElectronClosure,
+    source_items: tuple[tuple[str, float], ...],
+    loss_items: tuple[tuple[str, float], ...],
+) -> CoupledCRSystem:
+    return _build_coupled_cr_system_uncached(
+        data,
+        process_ids=process_ids,
+        radiative_ids=radiative_ids,
+        electron_temperature_eV=electron_temperature_eV,
+        electron_density_m3=electron_density_m3,
+        boundary=boundary,
+        electron_closure=electron_closure,
+        source_m3_s=dict(source_items) if source_items else None,
+        loss_s=dict(loss_items) if loss_items else None,
+    )
+
+
+def _build_coupled_cr_system_uncached(
+    data: AtomicKineticDataset | AdmittedKinetics, *,
+    process_ids: tuple[str, ...], radiative_ids: tuple[str, ...],
+    electron_temperature_eV: float, electron_density_m3: float,
+    boundary: Boundary = "closed", electron_closure: ElectronClosure = "fixed",
+    source_m3_s: Mapping[str, float] | None = None,
+    loss_s: Mapping[str, float] | None = None,
+) -> CoupledCRSystem:
     if electron_closure != "fixed":
         raise ValueError("quasineutral feedback requires a separate, nonlinear solver")
     if boundary not in ("closed", "open") or (boundary == "closed" and (source_m3_s or loss_s)):

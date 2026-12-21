@@ -13,6 +13,13 @@ from pydantic import BaseModel
 from arspectwin.infer.molecular_recovery import N2TrotRecoveryRequest
 from arspectwin.simulate.scientific_spec import ScientificSynthesisRequest
 from arspectwin.simulate.synthetic_line_fit import LineFitRequest
+from backend.coupled_cr_workbench import (
+    CoupledCRJointRequest,
+    CoupledCRScanRequest,
+    CoupledCRSensitivityRequest,
+    CoupledCRSimulateRequest,
+    coupled_cr_service,
+)
 from backend.diagnostics_engine import (
     LineIdentificationRequest,
     SyntheticDiagnosticStudyRequest,
@@ -33,6 +40,11 @@ from backend.virtual_lab import (
 )
 from backend.virtual_sweep import WorkbenchSweepRequest
 from backend.workbench_operations import (
+    COUPLED_CR_JOINT,
+    COUPLED_CR_REPLAY,
+    COUPLED_CR_SCAN,
+    COUPLED_CR_SENSITIVITY,
+    COUPLED_CR_SIMULATE,
     FIT_LINE,
     IDENTIFY_LINES,
     MOLECULAR_STUDY,
@@ -101,6 +113,25 @@ CLI_COMMANDS: dict[str, Callable[[Path | str], BaseModel]] = {
     ),
     REPLAY.command: partial(_archive_command, REPLAY, lambda: virtual_lab_service),
     SWEEP_REPLAY.command: partial(_archive_command, SWEEP_REPLAY, lambda: virtual_lab_service),
+    COUPLED_CR_SIMULATE.command: partial(
+        _service_command, COUPLED_CR_SIMULATE, lambda: coupled_cr_service,
+        CoupledCRSimulateRequest,
+    ),
+    COUPLED_CR_SCAN.command: partial(
+        _service_command, COUPLED_CR_SCAN, lambda: coupled_cr_service,
+        CoupledCRScanRequest,
+    ),
+    COUPLED_CR_SENSITIVITY.command: partial(
+        _service_command, COUPLED_CR_SENSITIVITY, lambda: coupled_cr_service,
+        CoupledCRSensitivityRequest,
+    ),
+    COUPLED_CR_JOINT.command: partial(
+        _service_command, COUPLED_CR_JOINT, lambda: coupled_cr_service,
+        CoupledCRJointRequest,
+    ),
+    COUPLED_CR_REPLAY.command: partial(
+        _archive_command, COUPLED_CR_REPLAY, lambda: coupled_cr_service,
+    ),
 }
 
 

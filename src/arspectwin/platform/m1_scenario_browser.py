@@ -25,6 +25,7 @@ from arspectwin.infer.m1_width_law_recovery import WidthLawFitDomain
 from arspectwin.learn.m1_frozen_predictor import canonical, digest, merge_sources, pin, read_json
 from arspectwin.platform import m1_scenario_browser_assets as assets
 from arspectwin.platform.m1_exposure_browser import no_links
+from arspectwin.platform.m1_http import discard_request_body, read_request_body
 from arspectwin.platform.m1_native_jobs import atomic_json, now
 from arspectwin.platform.m1_saved_comparison import DOWNLOADS as COMPARISON_DOWNLOADS
 from arspectwin.platform.m1_saved_comparison import Comparison, SavedComparison
@@ -606,6 +607,8 @@ def create_server(app: ScenarioBrowser, *, port: int = 0) -> ThreadingHTTPServer
             pass
 
         def reply(self, code: int, body: bytes, mime: str, *, report: bool = False) -> None:
+            if code >= 400:
+                discard_request_body(self)
             self.send_response(code)
             for key, value in {
                 "Content-Type": mime,
@@ -703,7 +706,7 @@ def create_server(app: ScenarioBrowser, *, port: int = 0) -> ThreadingHTTPServer
                     or not 0 < length <= 2048
                 ):
                     raise ValueError("bounded non-chunked JSON required")
-                payload = json.loads(self.rfile.read(length))
+                payload = json.loads(read_request_body(self, length))
                 result = (
                     app.prepare(PrepareRequest.model_validate(payload))
                     if path == "/api/prepare"
