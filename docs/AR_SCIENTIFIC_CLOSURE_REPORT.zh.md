@@ -1,4 +1,4 @@
-# ArSpecTwin — Ar Scientific Closure 阶段报告（AR-01–AR-08）
+# ArSpecTwin — Ar Scientific Closure 阶段报告（AR-01–AR-09）
 
 日期：2026-12-21。分支：`codex/ar-scientific-closure`，基线 `main @ 781d0f8`（含 PR #46 合并提交与 PR #45 主线 `6957e89`）。
 
@@ -15,10 +15,10 @@
 - `reports/ar-scientific-closure-20261221/manifest.json`
 - `reports/ar-scientific-closure-20261221/verification.json`
 - `reports/ar-scientific-closure-20261221/data-readiness.json`
-- `reports/ar-scientific-closure-20261221/cases/AR-01` … `AR-08`
+- `reports/ar-scientific-closure-20261221/cases/AR-01` … `AR-09`
 - `reports/ar-scientific-closure-20261221/runs/`（权威运行归档与扫描数据集）
 
-每个案例目录包含 `config.json`、`summary.json`、光谱/观测 CSV、NPZ 数值数组、主要谱线 CSV（适用时）、`verified.json`（适用时）以及 `spectrum.png` / `spectrum.svg`。
+每个案例目录包含 `config.json`、`summary.json`、光谱/观测 CSV、NPZ 数值数组、主要谱线 CSV（适用时）、`verified.json`（适用时）以及 `spectrum.png` / `spectrum.svg` / `spectrum.pdf`。
 
 ## 2. 本地数据就绪状态
 
@@ -34,7 +34,7 @@
 
 权威服务可用性：Ar I、Ar II、M2 Maxwellian 与 M2 EEDF 本地数据均可用；`m2_eedf` 保持 `unreviewed`，本阶段未使用。NIST 清单权限字段仍为 `review_required_before_redistribution_or_commercial_use`，未重新分发原始数据。
 
-## 3. 八个科研计算案例（全部已执行）
+## 3. 九个科研计算案例（全部已执行）
 
 | 案例 | 权威模型/入口 | 范围与关键参数 | 主要结果与可读数值 | 边界 |
 |---|---|---|---|---|
@@ -44,30 +44,34 @@
 | AR-04 | `ar_i` + `run_workbench_sweep` | 激发温度扫描 0.8/1.0/1.2/1.4 eV；`array-standard-v08` 虚拟仪器 | 4 条件、4 观测；泄漏审计通过；源谱峰值变化比 1.319，观测峰值变化比 1.319；条件 CSV/计数 CSV/NPZ/图 | 独立上态布居；虚拟仪器合成绝对计数；非真实探测器标定 |
 | AR-05 | `m2_cr` + `run_workbench_sweep` | 电子温度 1.5–3.0 eV；电子密度 1e15–3e16 m^-3；两套扫描 | 各 4 条件、4 观测；泄漏审计通过；源峰值变化比 `T_e` 171.6、`n_e` 31.1；最大残差 1.26e-23；最大守恒误差 1.49e-8；CSV/NPZ/图 | 15 态 Maxwellian 简化模型；`simulation_assumption_only`；E2 |
 | AR-06 | `ar_discharge_dcms`，`synthesize_spec` | 空气波长 200–1100 nm，均匀平板 + 显式 4s 亚稳态覆盖 vs 同一配置光学薄对照 | 49,381 网格点；最大谱线衰减比例 0.4617；峰值 2380.62 → 1281.54 W m^-2 sr^-1 nm^-1；光学薄对照出射等于本征（差值 0） | 均匀平板与给定 4s 密度假设；非真实空间辐射传输；E2；`review_status` 未设置 |
-| AR-07 | `ar_i` + `observe_spec` | 理想源谱与 `array-standard-v08` 阵列仪器对照，随机种子 20261221 | 源谱 SHA-256 与观测源谱 SHA-256 一致；256 通道，中心波长范围 745.1367–814.8633 nm；CSV/NPZ/图 | 合成绝对计数（`synthetic_absolute_counts`），未完成真实设备标定；`review_status` 未设置 |
+| AR-07 | `ar_i` + `observe_spec` | 同一理想源谱分别映射到 `array-standard-v08` 阵列仪器与 `scanning-sr430-parametric-v08` 扫描单色仪，随机种子 20261221 | 两者源谱 SHA-256 均与源一致；阵列 256 通道（745.1367–814.8633 nm），扫描 81 通道（748–815 nm）；CSV/NPZ/图 | 合成绝对计数（`synthetic_absolute_counts`），未完成真实设备标定；`review_status` 未设置 |
+| AR-09 | `ar_discharge_hipims`，`synthesize_spec` | HiPIMS 高密度磁控溅射模拟工况（200–1100 nm 空气波长；均匀平板 + 显式 4s 亚稳态覆盖） | 65,795 网格点；Ar I 332 条 + Ar II 296 条；本征峰值 247,628.19，出射峰值 139,235.87 W m^-2 sr^-1 nm^-1；最大谱线衰减 0.6016；CSV/NPZ/图 | 模拟假设工况；非自洽电离平衡；非真实实验标定；`review_status` 未设置；E2 |
 | AR-08 | `transient_ar_i`，`synthesize_spec` | Ar I 15 态脉冲/余辉瞬态 CR，744–756 nm；驱动 0–80 µs，18 µs 脉冲峰值 `T_e=3.8 eV`、`n_e=5e17 m^-3` | 121 时间点 × 7,108 波长；峰值积分辐射 29.68 W m^-2 sr^-1（18 µs）；初始 0；末值 4.00e-6；余辉衰减比例 1.35e-7；时间演化 CSV/NPZ/图 | `simulation_assumption_only`；E2；缺壁扩散/淬灭、Ar I–Ar II 电离复合、溅射金属冷却与气体稀薄化动力学 |
 
 ## 4. 科学验证与误差报告
 
-`verification.json` 记录 20 项检查，全部通过（`passed_count=20`，`failed_count=0`）：
+`verification.json` 记录 23 项检查，全部通过（`passed_count=23`，`failed_count=0`）：
 
 - **原子身份与波长**：清单和原始导出 SHA-256 全部匹配；AR-01 前十峰位与 NIST 真空跃迁波长的最大绝对差为 0 nm；AR-01/02/03 米制波长网格严格递增（AR-03 转 nm 导出有 15 个重复值，源于亚皮米网格的显示精度换算，米制数组已核验严格递增）。
 - **Einstein A、分支比与布居归一化**：独立复算 AR-01 的 332 条 Ar I 跃迁辐射积分 248.406279 W m^-2 sr^-1，与谱网格积分 248.406295 W m^-2 sr^-1 相对差 6.21e-8；93 个多分支上能级分支比求和最大偏差 1.11e-16。AR-02 独立复算总值 579.198140 W m^-2 sr^-1，与谱积分 579.198131 W m^-2 sr^-1 相对差 1.72e-8（Ar I 332 条、Ar II 296 条）。
 - **Voigt 线型积分**：仓库 `arspectwin.spectra.lines.voigt_profile` 与 SciPy `voigt_profile` 在 400,001 样例点上的归一模最大相对差为 2.87e-16；截断区间内数值积分为 0.99999363，对单位面积的截断误差 6.37e-6（与有限积分区间一致）。
-- **CR 稳态残差、守恒与非负性**：AR-03 为 15 态、稳定残差 3.35e-24、列守恒误差 7.45e-9；AR-05 最大稳定残差 1.26e-23、最大列守恒误差 1.49e-8（阈值沿用既有回归测试 `tests/test_v091_scientific_regressions.py` 的 `< 1e-6`）。所有布居与谱密度有限且非负。
+- **CR 稳态残差、守恒与非负性**：AR-03 为 15 态、稳定残差 3.35e-24、列守恒误差 7.45e-9；AR-05 最大稳定残差 1.26e-23、最大列守恒误差 1.49e-8（阈值沿用既有回归测试 `tests/test_v091_scientific_regressions.py` 的 `< 1e-6`）。从公开矩阵与布居独立复算 AR-03 的 `M @ n + source` 残差为 3.35e-24、列守恒误差 7.45e-9，总布居 1.0000000000000001e21 m^-3 与中性氩密度相对差 1.31e-16；所有布居与谱密度有限且非负。
 - **自吸收极限**：AR-06 光学薄对照出射与本征最大绝对差为 0；平板出射不大于本征；线衰减比例最大 0.4617。
-- **仪器响应**：AR-07 源身份一致，256 个探测通道单调且位于 745–815 nm 内，期望计数有限非负。
+- **仪器响应**：AR-07 同一源谱映射到阵列与扫描仪器时源身份均一致；阵列 256 通道（745.1367–814.8633 nm），扫描单色仪 81 通道（748–815 nm），通道单调且期望计数有限非负。
 - **瞬态演化**：AR-08 时间与波长网格单调，时间×波长光谱立方体有限非负，脉冲峰值出现在 18 µs，脉冲后下降至初值量级。
 
 ## 5. Ar 模型适用域与科学边界
 
-- **AR-01/AR-02**：给定有效激发温度的截断/上态 Boltzman 近似，Ar I 与 Ar II 独立叠加；不是自洽电离平衡，不包含 Ar I–Ar II 耦合动力学、真实离子源或实验标定。模型结果证据等级由权威服务报告为 E2；NIST 清单仍待人工审查，且宽带服务响应未显式设置 `review_status`，不得据此声称已完成人工科学审查。
+- **AR-01/AR-02**：给定有效激发温度的截断/上态 Boltzmann 近似，Ar I 与 Ar II 独立叠加；不是自洽电离平衡，不包含 Ar I–Ar II 耦合动力学、真实离子源或实验标定。模型结果证据等级由权威服务报告为 E2；NIST 清单仍待人工审查，且宽带服务响应未显式设置 `review_status`，不得据此声称已完成人工科学审查。
 - **AR-03/AR-05/AR-08**：Ar I 15 态简化 Maxwellian CR（瞬态为 Radau 驱动响应）；未闭合 Ar II 激发、逐态电离分配、辐射/双电子/三体复合、壁扩散/淬灭、溅射金属冷却和气体动力学。`m2_eedf` 维持 `unreviewed`。
 - **AR-06**：DCMS 预设的均匀平板与显式 4s 亚稳态覆盖是模拟假设；空气波长、物理展宽与连续谱均为现有近似模型，不是辐射传输或真实等离子体空间分布验证。
 - **AR-07**：`array-standard-v08` 为虚拟/合成仪器，输出为合成绝对计数，未完成真实设备绝对响应标定。
 - **共同边界**：全部案例 `simulation_assumption_only=true`、`experimental_validation=false`；未宣称 E4–E6；`EXP-AR-v1.0.0` 保持 `PAUSED / BLOCKED`，层 D 保持 `BLOCKED`，`AR_COUPLED_CR_READINESS=blocked`。
 
-## 6. 阻塞问题与后续科研任务
+## 6. 磁控溅射模拟工况与阻塞问题
+
+- **三种磁控溅射模拟工况（均为模拟假设）**：DCMS 稳态纯 Ar（AR-06，均匀平板 + 显式 4s 亚稳态）、HiPIMS 高密度（AR-09）、脉冲关断与余辉（AR-08）均已通过既有权威入口实际运行；未执行真实实验对照，也不将独立给定 Ar II 布居称为自洽电离平衡。
+- **后续科研任务**：
 
 1. **真实耦合 Ar I/Ar II CR（层 D）**：仍阻塞于逐态激发/电离末态分配、辐射复合与双电子复合证据、三体复合适用域及 Ar III 截断评估；不得以零值或合成数据替代。
 2. **真实实验对照**：本阶段未执行 spectro-acq 纯 Ar 实验光谱导入与 spectra-platform 标准化比较；需负责人提供可合法使用的实验数据后开展 AR-EXP-01。

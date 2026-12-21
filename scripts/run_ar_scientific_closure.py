@@ -1,4 +1,4 @@
-"""Run AR-01..AR-08 Ar scientific closure cases through authoritative services.
+"""Run AR-01..AR-09 Ar scientific closure cases through authoritative services.
 
 This script performs orchestration, CSV/NPZ export, plotting, and independent
 validation bookkeeping only. All physics comes from VirtualLabService and the
@@ -29,6 +29,7 @@ from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.line_catalog import load_nist_line_source
+from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from arspectwin.simulate.scientific_spec import (
     PersistenceOptions,
     ScientificSynthesisRequest,
@@ -36,6 +37,7 @@ from arspectwin.simulate.scientific_spec import (
     build_preset_scientific_spec,
 )
 from arspectwin.spectra.lines import voigt_profile as repository_voigt_profile
+from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from backend.virtual_lab import ScientificObservationRequest, VirtualLabService
 from backend.virtual_sweep import WorkbenchSweepRequest, run_workbench_sweep
 
@@ -43,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "reports" / "ar-scientific-closure-20261221"
 _NM = 1.0e-9
 _INSTRUMENT_ID = "array-standard-v08"
+_SCANNING_INSTRUMENT_ID = "scanning-sr430-parametric-v08"
 
 
 def _write_text(path: Path, text: str) -> None:
@@ -325,6 +328,7 @@ def _save_plot(case_dir: Path, figure: Any, stem: str = "spectrum") -> list[str]
     for suffix, kwargs in (
         (".png", {"dpi": 300, "bbox_inches": "tight"}),
         (".svg", {"bbox_inches": "tight"}),
+        (".pdf", {"bbox_inches": "tight"}),
     ):
         target = case_dir / f"{stem}{suffix}"
         figure.savefig(target, **kwargs)
@@ -442,12 +446,66 @@ def _readiness(svc: VirtualLabService) -> dict[str, Any]:
     }
 
 
-def _instrument_config(svc: VirtualLabService) -> Any:
+def _instrument_config(svc: VirtualLabService, config_id: str = _INSTRUMENT_ID) -> Any:
     presets = svc.presets().builtin_presets
     for config in presets:
-        if config.config_id == _INSTRUMENT_ID:
+        if config.config_id == config_id:
             return config
-    raise ValueError(f"missing builtin instrument {_INSTRUMENT_ID}")
+    raise ValueError(f"missing builtin instrument {config_id}")
+
+
+def _independent_cr_matrix_check(spec: Any) -> dict[str, Any]:
+    pop = spec.population_model
+    rad = spec.radiation_structure
+    rep = spec.spectral_representation
+    repo = M2PublicSourceRepository.for_project_root(ROOT)
+    scene = repo.synthesize_maxwellian_source(
+        electron_temperature_eV=float(pop.electron_temperature_eV),
+        electron_density_m3=float(pop.electron_density_m3),
+        neutral_argon_density_m3=float(pop.neutral_argon_density_m3),
+        beta_1s4=float(pop.beta_1s4),
+        beta_1s2=float(pop.beta_1s2),
+        onset_policy=pop.onset_policy or "zero_onset",
+        source_bounds_m=(rep.source_min_nm * _NM, rep.source_max_nm * _NM),
+        sampling_fwhm_m=rep.source_sampling_fwhm_nm * _NM,
+        line_of_sight_m=float(pop.line_of_sight_m),
+        gaussian_sigma_pm=float((rad.gaussian_sigma_m or 20.0e-12) * 1e12),
+        lorentz_hwhm_pm=float(rad.lorentz_hwhm_m * 1e12),
+        wavelength_medium=rep.wavelength_medium,
+        photon_energy_convention=PhotonEnergyConvention(rad.photon_energy_convention),
+        source_grid_points=2001,
+    )
+    native = scene.native
+    system = native.network.system
+    matrix = np.asarray(system.matrix_s, dtype=np.float64)
+    source = np.asarray(system.source_m3_s, dtype=np.float64)
+    population = np.asarray(native.solution.population_m3, dtype=np.float64)
+    residual = matrix @ population + source
+    scale = max(
+        float(np.linalg.norm(source)),
+        float(np.linalg.norm(matrix, ord=2) * np.linalg.norm(population)),
+        float(np.finfo(np.float64).tiny),
+    )
+    relative_residual = float(np.linalg.norm(residual) / scale)
+    column_error = float(np.max(np.abs(matrix.sum(axis=0))))
+    total_density = float(np.sum(population))
+    return {
+        "state_count": int(population.size),
+        "matrix_shape": [int(matrix.shape[0]), int(matrix.shape[1])],
+        "matrix_finite": bool(np.all(np.isfinite(matrix))),
+        "source_finite": bool(np.all(np.isfinite(source))),
+        "population_finite_nonnegative": bool(
+            np.all(np.isfinite(population)) and np.all(population >= 0.0)
+        ),
+        "independent_relative_residual": relative_residual,
+        "independent_column_conservation_error": column_error,
+        "total_population_m3": total_density,
+        "neutral_density_m3": float(pop.neutral_argon_density_m3),
+        "total_density_relative_difference": abs(
+            total_density - float(pop.neutral_argon_density_m3)
+        )
+        / float(pop.neutral_argon_density_m3),
+    }
 
 
 def run_all(output_directory: Path) -> dict[str, Any]:
@@ -458,6 +516,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     cases_root = output_directory / "cases"
     svc = VirtualLabService(ROOT, runs_root)
     array_instrument = _instrument_config(svc)
+    scanning_instrument = _instrument_config(svc, _SCANNING_INSTRUMENT_ID)
     _set_plot_style()
     checks: list[dict[str, Any]] = []
     case_summaries: list[dict[str, Any]] = []
@@ -739,6 +798,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     population03_check = _ensure_finite_nonnegative(populations03, "CR population_m3")
     residual03 = float(kinetics03["relative_residual"])
     conservation03 = float(kinetics03["column_conservation_error"])
+    independent03 = _independent_cr_matrix_check(spec03)
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
     mask = e03 > 1e-6
@@ -752,6 +812,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "spectrum_basics": basics03,
             "kinetics_diagnostics": kinetics03,
+            "independent_matrix_check": independent03,
             "population_nonnegative_finite": population03_check,
             "state_count_is_15": kinetics03["state_count"] == 15,
             "relative_residual_below_1e-9": abs(residual03) < 1.0e-9,
@@ -773,6 +834,18 @@ def run_all(output_directory: Path) -> dict[str, Any]:
             "column_conservation_error": conservation03,
             "column_conservation_threshold": 1.0e-6,
         },
+    )
+    record(
+        "AR-03_independent_cr_matrix_residual",
+        bool(
+            independent03["matrix_finite"]
+            and independent03["source_finite"]
+            and independent03["population_finite_nonnegative"]
+            and independent03["state_count"] == 15
+            and independent03["independent_relative_residual"] < 1.0e-9
+            and independent03["independent_column_conservation_error"] < 1.0e-6
+        ),
+        independent03,
     )
     record(
         "AR-03_cr_population_15_states_finite_nonnegative",
@@ -1373,6 +1446,15 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     observed = svc.observe_spec(observe_request)
     assert observed.run_id is not None
     _result_document(svc, observed.run_id)
+    scan_request = ScientificObservationRequest(
+        physics_cache_id=s07_source["physics_cache_id"],
+        instrument=scanning_instrument,
+        random_seed=20261221,
+        persistence_options=PersistenceOptions(save_artifacts=True, label="AR-07-scan"),
+    )
+    scan_observed = svc.observe_spec(scan_request)
+    assert scan_observed.run_id is not None
+    _result_document(svc, scan_observed.run_id)
     obs_axis_nm = np.asarray(observed.observation_axis_nm, dtype=np.float64)
     obs_counts = np.asarray(observed.expected_observation, dtype=np.float64)
     convolved = observed.spectrum.convolved_W_m2_sr_nm
@@ -1398,41 +1480,73 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     if convolved is not None:
         observation_arrays["source_convolved_W_m2_sr_nm"] = np.asarray(convolved, dtype=np.float64)
     np.savez_compressed(ar07_dir / "observation.npz", **observation_arrays)
-    figure = plt.figure(figsize=(5.9, 4.2))
-    ax1 = figure.add_subplot(2, 1, 1)
+    scan_axis_nm = np.asarray(scan_observed.observation_axis_nm, dtype=np.float64)
+    scan_counts = np.asarray(scan_observed.expected_observation, dtype=np.float64)
+    scan_convolved = scan_observed.spectrum.convolved_W_m2_sr_nm
+    _write_csv(
+        ar07_dir / "scanning-observation.csv",
+        ["channel", "wavelength_nm", "expected_counts"],
+        [
+            [index + 1, float(w), float(c)]
+            for index, (w, c) in enumerate(zip(scan_axis_nm, scan_counts, strict=True))
+        ],
+    )
+    scan_arrays = {
+        "observation_axis_nm": scan_axis_nm,
+        "expected_observation": scan_counts,
+        "source_wavelength_nm": np.asarray(scan_observed.spectrum.wavelength_nm, dtype=np.float64),
+        "source_intrinsic_W_m2_sr_nm": np.asarray(
+            scan_observed.spectrum.intrinsic_W_m2_sr_nm, dtype=np.float64
+        ),
+        "source_emergent_W_m2_sr_nm": np.asarray(
+            scan_observed.spectrum.emergent_W_m2_sr_nm, dtype=np.float64
+        ),
+    }
+    if scan_convolved is not None:
+        scan_arrays["source_convolved_W_m2_sr_nm"] = np.asarray(scan_convolved, dtype=np.float64)
+    np.savez_compressed(ar07_dir / "scanning-observation.npz", **scan_arrays)
+    figure = plt.figure(figsize=(5.9, 5.6))
+    ax1 = figure.add_subplot(3, 1, 1)
     ax1.plot(w07, e07, linewidth=0.7, color="#275D7F")
     ax1.set_xlabel("Wavelength (nm)")
     ax1.set_ylabel(r"Source radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
-    ax2 = figure.add_subplot(2, 1, 2)
+    ax2 = figure.add_subplot(3, 1, 2)
     ax2.plot(obs_axis_nm, obs_counts, linewidth=0.7, color="#A75425")
-    ax2.set_xlabel("Detector wavelength (nm)")
+    ax2.set_xlabel("Array detector wavelength (nm)")
     ax2.set_ylabel("Expected counts")
+    ax3 = figure.add_subplot(3, 1, 3)
+    ax3.plot(scan_axis_nm, scan_counts, linewidth=0.7, color="#686868")
+    ax3.set_xlabel("Scanning monochromator wavelength (nm)")
+    ax3.set_ylabel("Expected counts")
     _save_plot(ar07_dir, figure)
     _write_json(
         ar07_dir / "config.json",
         {
             "case_id": "AR-07",
-            "title": "Ideal source spectrum vs virtual array spectrometer",
+            "title": "Ideal source spectrum vs virtual array and scanning spectrometers",
             "source_request": ScientificSynthesisRequest(
                 scientific_spec=spec07,
                 persistence_options=PersistenceOptions(save_artifacts=True, label="AR-07-source"),
             ).model_dump(mode="json"),
             "observation_request": observe_request.model_dump(mode="json"),
+            "scanning_observation_request": scan_request.model_dump(mode="json"),
             "authoritative_entry": (
                 "backend.virtual_lab.VirtualLabService.synthesize_spec + observe_spec"
             ),
         },
     )
     obs_basics = _ensure_finite_nonnegative(obs_counts, "expected_observation")
+    scan_basics = _ensure_finite_nonnegative(scan_counts, "scanning_expected_observation")
     obs_same_source = observed.spectrum_sha256 == s07_source["spectrum_sha256"]
+    scan_same_source = scan_observed.spectrum_sha256 == s07_source["spectrum_sha256"]
     _write_json(
         ar07_dir / "summary.json",
         {
             "case_id": "AR-07",
             "status": "executed",
             "source_run_id": s07_source["run_id"],
-            "observation_run_id": observed.run_id,
             "source_spectrum_sha256": s07_source["spectrum_sha256"],
+            "observation_run_id": observed.run_id,
             "observation_source_spectrum_sha256": observed.spectrum_sha256,
             "observation_sha256": observed.observation_sha256,
             "config_id": observed.config_id,
@@ -1442,40 +1556,64 @@ def run_all(output_directory: Path) -> dict[str, Any]:
             "observation_axis_nm_range": [float(obs_axis_nm[0]), float(obs_axis_nm[-1])],
             "channel_count": int(obs_axis_nm.size),
             "observation_finite_nonnegative": obs_basics,
+            "scanning_observation_run_id": scan_observed.run_id,
+            "scanning_observation_source_spectrum_sha256": scan_observed.spectrum_sha256,
+            "scanning_observation_sha256": scan_observed.observation_sha256,
+            "scanning_config_id": scan_observed.config_id,
+            "scanning_kind": scan_observed.kind,
+            "scanning_mode": scan_observed.mode,
+            "scanning_capability_level": scan_observed.capability_level,
+            "scanning_axis_nm_range": [float(scan_axis_nm[0]), float(scan_axis_nm[-1])],
+            "scanning_channel_count": int(scan_axis_nm.size),
+            "scanning_observation_finite_nonnegative": scan_basics,
             "calibrated_absolute_counts": observed.calibrated_absolute_counts,
             "experimental_validation": observed.experimental_validation,
         },
     )
     axis_min = float(obs_axis_nm[0])
     axis_max = float(obs_axis_nm[-1])
+    scan_axis_min = float(scan_axis_nm[0])
+    scan_axis_max = float(scan_axis_nm[-1])
     record(
         "AR-07_same_source_and_valid_detector_axis",
         bool(
             obs_same_source
+            and scan_same_source
             and obs_basics["finite"]
             and obs_basics["nonnegative"]
+            and scan_basics["finite"]
+            and scan_basics["nonnegative"]
             and 745.0 <= axis_min < axis_max <= 815.0
             and np.all(np.diff(obs_axis_nm) > 0.0)
             and obs_axis_nm.size == 256
+            and 748.0 <= scan_axis_min < scan_axis_max <= 815.0
+            and np.all(np.diff(scan_axis_nm) > 0.0)
+            and scan_axis_nm.size == 81
         ),
         {
-            "same_source": obs_same_source,
+            "same_source_array": obs_same_source,
             "axis": [axis_min, axis_max],
             "channels": int(obs_axis_nm.size),
+            "same_source_scanning": scan_same_source,
+            "scanning_axis": [scan_axis_min, scan_axis_max],
+            "scanning_channels": int(scan_axis_nm.size),
         },
     )
     case_summaries.append(
         {
             "case_id": "AR-07",
             "status": "executed",
-            "run_ids": [s07_source["run_id"], observed.run_id],
+            "run_ids": [s07_source["run_id"], observed.run_id, scan_observed.run_id],
             "files": [
                 "config.json",
                 "summary.json",
                 "observation.csv",
                 "observation.npz",
+                "scanning-observation.csv",
+                "scanning-observation.npz",
                 "spectrum.png",
                 "spectrum.svg",
+                "spectrum.pdf",
                 "source/summary.json",
             ],
         }
@@ -1592,6 +1730,93 @@ def run_all(output_directory: Path) -> dict[str, Any]:
                 "transient-evolution.npz",
                 "spectrum.png",
                 "spectrum.svg",
+            ],
+        }
+    )
+
+    # AR-09: HiPIMS high-density magnetron simulated condition (simulation assumption only).
+    ar09_dir = cases_root / "AR-09"
+    spec09 = build_preset_scientific_spec("ar_discharge_hipims")
+    s09, _, w09, i09, e09 = _export_source_case(
+        svc,
+        ar09_dir,
+        spec09,
+        case_id="AR-09",
+        title="Ar HiPIMS high-density simulated condition (simulation assumption)",
+        label="AR-09",
+    )
+    basics09 = _check_spectrum_basics(w09, i09, e09, min_nm=200.0, max_nm=1100.0)
+    attenuation09 = (i09 - e09) / np.maximum(i09, 1e-30)
+    significant09 = i09 > max(float(np.max(i09)) * 1e-6, 1e-30)
+    max_attenuation09 = (
+        float(np.max(attenuation09[significant09])) if np.any(significant09) else 0.0
+    )
+    figure = plt.figure(figsize=(5.9, 3.2))
+    ax = figure.add_subplot(1, 1, 1)
+    mask09 = i09 > max(float(np.max(i09)) * 1e-5, 1e-30)
+    ax.semilogy(w09[mask09], i09[mask09], color="#686868", linewidth=0.65, label="thin intrinsic")
+    ax.semilogy(w09[mask09], e09[mask09], color="#275D7F", linewidth=0.65, label="slab emergent")
+    ax.set_xlabel("Wavelength (nm)")
+    ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax.legend()
+    _save_plot(ar09_dir, figure)
+    _write_json(
+        ar09_dir / "verified.json",
+        {
+            "spectrum_basics": basics09,
+            "max_line_attenuation_fraction": max_attenuation09,
+            "slab_emergent_leq_intrinsic": bool(np.all(e09 <= i09 * (1.0 + 1e-12))),
+            "peak_intrinsic": float(np.max(i09)),
+            "peak_emergent": float(np.max(e09)),
+            "review_status": s09["review_status"],
+            "evidence_level": s09["evidence_level"],
+            "missing_physics": s09["missing_physics"],
+            "simulation_assumption_only": s09["simulation_assumption_only"],
+            "experimental_validation": s09["experimental_validation"],
+        },
+    )
+    record(
+        "AR-09_high_density_simulation_basics",
+        bool(
+            s09["wavelength_grid_strictly_increasing_m"]
+            and basics09["wavelength_non_decreasing_nm"]
+            and basics09["wavelength_in_bounds"]
+            and basics09["intrinsic"]["finite"]
+            and basics09["intrinsic"]["nonnegative"]
+            and basics09["emergent"]["finite"]
+            and basics09["emergent"]["nonnegative"]
+            and s09["line_counts"] == {"Ar I": 332, "Ar II": 296}
+        ),
+        {
+            "line_counts": s09["line_counts"],
+            "grid_points": int(w09.size),
+            "peak_emergent": float(np.max(e09)),
+        },
+    )
+    record(
+        "AR-09_high_density_self_absorption_bounds",
+        bool(np.all(e09 <= i09 * (1.0 + 1e-12)) and max_attenuation09 > 0.0),
+        {
+            "max_line_attenuation_fraction": max_attenuation09,
+            "peak_intrinsic": float(np.max(i09)),
+            "peak_emergent": float(np.max(e09)),
+        },
+    )
+    case_summaries.append(
+        {
+            "case_id": "AR-09",
+            "run_id": s09["run_id"],
+            "status": "executed",
+            "files": [
+                "config.json",
+                "summary.json",
+                "spectrum.csv",
+                "spectrum.npz",
+                "lines.csv",
+                "verified.json",
+                "spectrum.png",
+                "spectrum.svg",
+                "spectrum.pdf",
             ],
         }
     )
