@@ -23,6 +23,10 @@ from arspectwin.infer.unified_problem import solve_inference_problem
 from arspectwin.kinetics.eedf_network import solve_eedf_cr_network, solve_tabulated_eedf_cr
 from arspectwin.kinetics.temperature_rate_bundle import average_maxwellian_ground_rates
 from arspectwin.kinetics.transient_cr import solve_transient_cr
+from arspectwin.simulate.coupled_cr_experiment import evaluate_coupled_cr_experiment
+from arspectwin.simulate.coupled_cr_joint import compare_joint_and_single_diagnosis
+from arspectwin.simulate.coupled_cr_sensitivity import analyze_coupled_cr_sensitivity
+from arspectwin.simulate.coupled_cr_validation import run_validation_benchmark_suite
 from arspectwin.simulate.layer_contracts import build_five_part_identity
 from arspectwin.simulate.multispecies_scene import synthesize_ar_n2_mixed_scene
 from arspectwin.simulate.scene import (
@@ -398,6 +402,54 @@ SCIENTIFIC_TASK_DEFINITIONS: tuple[ScientificTaskDefinition, ...] = (
         ),
         compat_adapters=("backend.virtual_lab_runs::VirtualLabRunStore", "backend.runs::execute"),
         notes="Receipt + manifest SHA-256 bound archives for both pure-physics and observed runs.",
+    ),
+    ScientificTaskDefinition(
+        task_id="coupled_cr_synthetic_workbench",
+        scientific_domain="virtual_experiments",
+        task_label_zh="合成耦合 CR 科研工作台（仅合成 E3）",
+        request_schema=(
+            "CoupledCRSimulateRequest | CoupledCRScanRequest | "
+            "CoupledCRSensitivityRequest | CoupledCRJointRequest"
+        ),
+        response_schema=(
+            "CoupledCRSimulateResponse | CoupledCRScanResponse | "
+            "CoupledCRSensitivityResponse | CoupledCRJointResponse | CoupledCRReplayResponse"
+        ),
+        authoritative_use_case="backend.coupled_cr_workbench::CoupledCRWorkbenchService",
+        scientific_operators=(
+            evaluate_coupled_cr_experiment,
+            analyze_coupled_cr_sensitivity,
+            compare_joint_and_single_diagnosis,
+            run_validation_benchmark_suite,
+        ),
+        capability_requirements=(),
+        rest_bindings=(
+            "/api/scene-lab/virtual/coupled-cr/simulate",
+            "/api/scene-lab/virtual/coupled-cr/scan",
+            "/api/scene-lab/virtual/coupled-cr/sensitivity",
+            "/api/scene-lab/virtual/coupled-cr/joint",
+            "/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+        ),
+        cli_bindings=(
+            "coupled-cr-simulate", "coupled-cr-scan", "coupled-cr-sensitivity",
+            "coupled-cr-joint", "coupled-cr-replay",
+        ),
+        persistence_policy="optional_archive",
+        validation_tests=(
+            "tests/test_v013a_coupled_cr_workbench.py",
+            "tests/test_v012d_validation_performance.py",
+        ),
+        workspace_id="virtual-experiments",
+        registered_reference_entries=(
+            "arspectwin.simulate.coupled_cr_timeline::run_coupled_cr_timeline",
+            "arspectwin.simulate.coupled_cr_inversion::solve_coupled_cr_inversion",
+            "arspectwin.simulate.coupled_cr_synthetic::build_synthetic_coupled_cr_dataset",
+        ),
+        compat_adapters=(),
+        notes=(
+            "Synthetic-only coupled-CR workbench (E3); Layer D BLOCKED, no real kinetics "
+            "admission, unified REST/CLI/React entry."
+        ),
     ),
 )
 

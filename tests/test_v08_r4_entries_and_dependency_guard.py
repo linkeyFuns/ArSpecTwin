@@ -49,7 +49,7 @@ N2_CATALOG = ROOT / "configs/models/n2_sps_v0_minimal_v0.1.0.yaml"
 
 
 def test_r4_authoritative_task_registry_covers_all_seven_research_tasks() -> None:
-    assert len(AUTHORITATIVE_TASK_ENTRIES) == 7
+    assert len(AUTHORITATIVE_TASK_ENTRIES) == 8
     assert set(AUTHORITATIVE_TASK_BY_ID) == {
         "population_kinetics",
         "physical_spectrum",
@@ -58,6 +58,7 @@ def test_r4_authoritative_task_registry_covers_all_seven_research_tasks() -> Non
         "parameter_inversion",
         "batch_virtual_experiments",
         "artifact_persistence_and_replay",
+        "coupled_cr_synthetic_workbench",
     }
 
 

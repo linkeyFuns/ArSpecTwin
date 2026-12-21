@@ -82,6 +82,22 @@ REQUIRED_BINDINGS: dict[str, tuple[str, str]] = {
         "artifact_persistence_and_replay",
         "/api/scene-lab/virtual/sweeps/{run_id}/replay",
     ),
+    "coupled-cr-simulate": (
+        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/simulate",
+    ),
+    "coupled-cr-scan": (
+        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/scan",
+    ),
+    "coupled-cr-sensitivity": (
+        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/sensitivity",
+    ),
+    "coupled-cr-joint": (
+        "coupled_cr_synthetic_workbench", "/api/scene-lab/virtual/coupled-cr/joint",
+    ),
+    "coupled-cr-replay": (
+        "coupled_cr_synthetic_workbench",
+        "/api/scene-lab/virtual/coupled-cr/runs/{run_id}/replay",
+    ),
 }
 REQUIRED_TASKS = frozenset(task for task, _ in REQUIRED_BINDINGS.values()) | {"population_kinetics"}
 
