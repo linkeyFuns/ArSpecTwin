@@ -12,8 +12,13 @@ import csv
 import hashlib
 import json
 import math
+import re
 import subprocess
-from pathlib import Path
+import time
+from collections import defaultdict
+from datetime import UTC, datetime
+from decimal import Decimal, localcontext
+from pathlib import Path, PurePosixPath
 from typing import Any
 from uuid import uuid4
 
@@ -23,7 +28,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
+from scipy.constants import c as speed_of_light
 from scipy.constants import elementary_charge
+from scipy.constants import h as planck_constant
+from scipy.signal import fftconvolve
 from scipy.special import voigt_profile as scipy_voigt_profile
 
 from arspectwin.atomic.io import file_sha256
@@ -33,12 +41,19 @@ from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from arspectwin.simulate.scientific_spec import (
     PersistenceOptions,
+    RadiationStructureSpec,
+    ReducedCRTransientPopulationSpec,
+    ScientificModelSpec,
     ScientificSynthesisRequest,
+    SpeciesCompositionSpec,
+    SpectralRepresentationSpec,
     TransferModelSpec,
     build_preset_scientific_spec,
 )
+from arspectwin.simulate.transient_source import TransientArSourceEngine
 from arspectwin.spectra.lines import voigt_profile as repository_voigt_profile
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
+from arspectwin.spectra.transfer import propagate_uniform_slab
 from backend.virtual_lab import ScientificObservationRequest, VirtualLabService
 from backend.virtual_sweep import WorkbenchSweepRequest, run_workbench_sweep
 
@@ -47,6 +62,28 @@ DEFAULT_OUTPUT = ROOT / "reports" / "ar-scientific-closure-20261221"
 _NM = 1.0e-9
 _INSTRUMENT_ID = "array-standard-v08"
 _SCANNING_INSTRUMENT_ID = "scanning-sr430-parametric-v08"
+_DIGEST_RE = re.compile(r"^(?:sha256:)?[0-9a-f]{64}$")
+_STANDARD_REQUIRED_MANIFESTS: tuple[tuple[str, str], ...] = (
+    ("ar_i_full_vacuum", "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml"),
+    ("ar_ii_full_vacuum", "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml"),
+    ("ar_i_4p4s_650_950", "data/manifests/ar_i_4p4s_650_950_v0.1.0.yaml"),
+    ("ar_ii_broadband", "data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml"),
+    ("lxcat_puech_ar", "data/manifests/lxcat_puech_ar_complete_20260911.yaml"),
+)
+_MULTIFILE_REQUIRED_MANIFESTS: tuple[tuple[str, str], ...] = (
+    (
+        "ngfsrdw_stepwise_stage157",
+        "data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml",
+    ),
+    (
+        "ngfsrdw_4s_mixing_stage158",
+        "data/manifests/ar_i_4s_mixing_stage158_v0.2.0.yaml",
+    ),
+)
+_M2_ATOMIC_SNAPSHOT_REL = "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml"
+_M2_ATOMIC_MANIFEST_REL = (
+    "reports/m2_radiative_coverage_20261021_v0.1.0/radiative-coverage.manifest.json"
+)
 
 
 def _write_text(path: Path, text: str) -> None:
@@ -68,8 +105,8 @@ def _write_csv(path: Path, header: list[str], rows: list[list[Any]]) -> None:
     for row in rows:
         values = []
         for cell in row:
-            if isinstance(cell, float):
-                values.append(f"{cell:.12g}")
+            if isinstance(cell, (float, np.floating)):
+                values.append(f"{float(cell):.17g}")
             else:
                 values.append(str(cell))
         lines.append(",".join(values))
@@ -80,11 +117,33 @@ def _sha256_bytes(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def _nm_coordinate_text(wavelength_m: float) -> str:
+    """Convert metres to nanometres without collapsing sub-ULP grid intervals."""
+    with localcontext() as context:
+        context.prec = 50
+        value = Decimal(str(float(wavelength_m))) / Decimal("1e-9")
+        text = format(value, ".15f").rstrip("0").rstrip(".")
+    return text or "0"
+
+
 def _git_head() -> str | None:
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
         ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _git_dirty() -> bool | None:
+    try:
+        output = subprocess.check_output(
+            ["git", "status", "--porcelain"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        return bool(output.strip())
     except (OSError, subprocess.CalledProcessError):
         return None
 
@@ -142,6 +201,125 @@ def _top_peaks(
     ]
 
 
+def _transition_rows_for_spec(svc: VirtualLabService, spec: Any) -> list[dict[str, Any]]:
+    """Return the real atomic/CR transition metadata actually used by the source model."""
+    species_names = tuple(spec.species_composition.species)
+    preset = spec.preset_id
+    snapshots: list[tuple[str, Any, str]] = []
+    if preset in ("m2_cr", "m2_eedf", "transient_ar_i"):
+        repository = M2PublicSourceRepository.for_project_root(ROOT)
+        atomic = repository.load_public_inputs().atomic_loaded.snapshot
+        provider_states = set(TransientArSourceEngine(repository).get_provider()[1].state_ids)
+        transitions = [
+            item for item in atomic.transitions if item.upper_level_id in provider_states
+        ]
+        return [
+            {
+                "transition_id": item.transition_id,
+                "species": "Ar I",
+                "upper_level_id": item.upper_level_id,
+                "lower_level_id": item.lower_level_id,
+                "wavelength_nm": item.wavelength_nm,
+                "wavelength_medium": item.wavelength_medium.value,
+                "wavelength_kind": item.wavelength_kind.value,
+                "observed_wavelength_nm": item.observed_wavelength_nm,
+                "ritz_wavelength_nm": item.ritz_wavelength_nm,
+                "einstein_a_s": item.einstein_a_s,
+                "relative_intensity": item.relative_intensity,
+                "accuracy_code": item.einstein_a_accuracy_code,
+                "probability_reference": item.transition_probability_reference,
+                "line_reference": item.line_reference,
+                "source_id": item.source_id,
+                "source_snapshot_id": atomic.snapshot_id,
+            }
+            for item in sorted(transitions, key=lambda entry: entry.wavelength_nm)
+        ]
+    for species in species_names:
+        if preset in ("ar_discharge_dcms", "ar_discharge_hipims"):
+            snapshot, manifest_sha, raw_sha = svc._load_air_nist_snapshot(species)
+            source_label = f"air_nist:{species}:manifest={manifest_sha}:raw={raw_sha}"
+        elif species == "Ar I":
+            source = load_nist_line_source(
+                ROOT / "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
+                ROOT,
+                "Ar I",
+            )
+            snapshot = source.snapshot
+            source_label = "vacuum_nist:Ar I"
+        elif species == "Ar II":
+            source = load_nist_line_source(
+                ROOT / "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
+                ROOT,
+                "Ar II",
+            )
+            snapshot = source.snapshot
+            source_label = "vacuum_nist:Ar II"
+        else:
+            continue
+        if snapshot is None:
+            continue
+        snapshots.append((species, snapshot, source_label))
+    rows: list[dict[str, Any]] = []
+    min_nm = float(spec.spectral_representation.source_min_nm)
+    max_nm = float(spec.spectral_representation.source_max_nm)
+    for species, snapshot, source_label in snapshots:
+        for item in snapshot.transitions:
+            if item.einstein_a_s <= 0.0:
+                continue
+            if not (min_nm <= item.wavelength_nm <= max_nm):
+                continue
+            rows.append(
+                {
+                    "transition_id": item.transition_id,
+                    "species": species,
+                    "upper_level_id": item.upper_level_id,
+                    "lower_level_id": item.lower_level_id,
+                    "wavelength_nm": item.wavelength_nm,
+                    "wavelength_medium": item.wavelength_medium.value,
+                    "wavelength_kind": item.wavelength_kind.value,
+                    "observed_wavelength_nm": item.observed_wavelength_nm,
+                    "ritz_wavelength_nm": item.ritz_wavelength_nm,
+                    "einstein_a_s": item.einstein_a_s,
+                    "relative_intensity": item.relative_intensity,
+                    "accuracy_code": item.einstein_a_accuracy_code,
+                    "probability_reference": item.transition_probability_reference,
+                    "line_reference": item.line_reference,
+                    "source_id": item.source_id,
+                    "source_snapshot_id": snapshot.snapshot_id,
+                    "source_label": source_label,
+                }
+            )
+    rows.sort(key=lambda entry: (entry["species"], entry["wavelength_nm"], entry["transition_id"]))
+    return rows
+
+
+def _write_transition_table(path: Path, rows: list[dict[str, Any]]) -> None:
+    columns = [
+        "transition_id",
+        "species",
+        "upper_level_id",
+        "lower_level_id",
+        "wavelength_nm",
+        "wavelength_medium",
+        "wavelength_kind",
+        "observed_wavelength_nm",
+        "ritz_wavelength_nm",
+        "einstein_a_s",
+        "relative_intensity",
+        "accuracy_code",
+        "probability_reference",
+        "line_reference",
+        "source_id",
+        "source_snapshot_id",
+        "source_label",
+    ]
+    _write_csv(
+        path,
+        columns,
+        [[row.get(column) for column in columns] for row in rows],
+    )
+
+
 def _spectrum_from_doc(document: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     emergent = document["spectra"]["emergent"]
     intrinsic = document["spectra"]["intrinsic"]
@@ -187,8 +365,13 @@ def _export_source_case(
         emergent_W_m2_sr_nm=emergent_nm,
     )
     rows = [
-        [float(wm), float(w), float(i), float(e)]
-        for wm, w, i, e in zip(wavelength_m, wavelength_nm, intrinsic_nm, emergent_nm, strict=True)
+        [
+            float(wm),
+            _nm_coordinate_text(float(wm)),
+            float(i),
+            float(e),
+        ]
+        for wm, i, e in zip(wavelength_m, intrinsic_nm, emergent_nm, strict=True)
     ]
     _write_csv(
         case_dir / "spectrum.csv",
@@ -197,13 +380,20 @@ def _export_source_case(
     )
     peaks = _top_peaks(wavelength_nm, emergent_nm)
     _write_csv(
-        case_dir / "lines.csv",
-        ["rank", "wavelength_nm", "spectral_density_W_m2_sr_nm"],
+        case_dir / "sampled_peaks.csv",
+        ["rank", "wavelength_nm", "spectral_density_W_m2_sr_nm", "table_type"],
         [
-            [rank + 1, item["wavelength_nm"], item["spectral_density_W_m2_sr_nm"]]
+            [
+                rank + 1,
+                item["wavelength_nm"],
+                item["spectral_density_W_m2_sr_nm"],
+                "sampled_grid_peak",
+            ]
             for rank, item in enumerate(peaks)
         ],
     )
+    transition_rows = _transition_rows_for_spec(svc, spec)
+    _write_transition_table(case_dir / "transitions.csv", transition_rows)
     summary = {
         "case_id": case_id,
         "title": title,
@@ -215,9 +405,16 @@ def _export_source_case(
         "line_counts": response.line_counts,
         "scientific_scope": response.scientific_scope,
         "review_status": response.review_status,
+        "review_status_explicit": response.review_status is not None,
+        "data_review_status_note": (
+            "Source manifests are machine parsed pending human review; "
+            "model output is simulation-assumption-only and not experimentally validated."
+        ),
         "evidence_level": response.evidence_level,
         "simulation_assumption_only": response.simulation_assumption_only,
         "experimental_validation": response.experimental_validation,
+        "transition_table_row_count": len(transition_rows),
+        "sampled_peak_table_row_count": len(peaks),
         "missing_physics": list(response.missing_physics),
         "source_sha256_by_role": response.source_sha256_by_role,
         "photon_energy_convention": response.photon_energy_convention,
@@ -380,80 +577,409 @@ def _set_plot_style() -> None:
     )
 
 
-def _readiness(svc: VirtualLabService) -> dict[str, Any]:
-    manifests = [
-        ("ar_i_full_vacuum", "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml"),
-        ("ar_ii_full_vacuum", "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml"),
-        ("ar_i_4p4s_650_950", "data/manifests/ar_i_4p4s_650_950_v0.1.0.yaml"),
-        ("ar_ii_broadband", "data/manifests/ar_ii_broadband_200_1100_v0.1.0.yaml"),
-        ("lxcat_puech_ar", "data/manifests/lxcat_puech_ar_complete_20260911.yaml"),
-    ]
-    entries = []
-    all_verified = True
-    for name, relative in manifests:
-        path = ROOT / relative
-        entry: dict[str, Any] = {"name": name, "manifest_path": relative, "exists": path.is_file()}
-        if path.is_file():
-            entry["manifest_sha256"] = file_sha256(path)
-            try:
-                content = yaml.safe_load(path.read_text(encoding="utf-8"))
-            except (OSError, ValueError, yaml.YAMLError) as error:
-                entry["parse_error"] = str(error)
-                content = None
-            if isinstance(content, dict):
-                entry["review_status"] = content.get("review_status")
-                source = content.get("source")
-                if isinstance(source, dict):
-                    entry["source_name"] = source.get("name")
-                    entry["source_version"] = source.get("version")
-                    entry["rights_status"] = source.get("rights_status")
-                raw = content.get("raw_artifact")
-                if isinstance(raw, dict) and isinstance(raw.get("path"), str):
-                    raw_path = ROOT / raw["path"]
-                    entry["raw_path"] = raw["path"]
-                    entry["raw_exists"] = raw_path.is_file()
-                    if raw_path.is_file():
-                        actual = file_sha256(raw_path)
-                        entry["raw_sha256"] = actual
-                        expected_raw = str(raw.get("sha256", ""))
-                        expected_raw = (
-                            expected_raw
-                            if expected_raw.startswith("sha256:")
-                            else "sha256:" + expected_raw
-                        )
-                        entry["raw_sha256_expected"] = expected_raw
-                        entry["raw_sha256_verified"] = actual == expected_raw
-                        if not entry["raw_sha256_verified"]:
-                            all_verified = False
-                    else:
-                        all_verified = False
-                counts = content.get("counts")
-                if isinstance(counts, dict):
-                    entry["counts"] = counts
-        else:
-            all_verified = False
-        entries.append(entry)
-    presets = svc.presets()
-    return {
-        "schema_version": "ar-scientific-closure-readiness/1",
-        "base_commit": None,
-        "manifests": entries,
-        "all_manifest_raw_hashes_verified": all_verified,
-        "service_availability": {
-            "ar_i_available": presets.ar_i_available,
-            "ar_ii_available": presets.ar_ii_available,
-            "m2_available": presets.m2_available,
-            "m2_eedf_available": presets.m2_eedf_available,
-            "m2_eedf_review_status": "unreviewed",
-        },
-        "blocked_boundaries": {
-            "EXP-AR-v1.0.0": "PAUSED / BLOCKED",
-            "layer_D": "BLOCKED",
-            "m2_eedf": "unreviewed",
-            "AR_COUPLED_CR_READINESS": "blocked",
-            "experimental_validation": False,
-        },
+def _normalize_manifest_digest(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not _DIGEST_RE.fullmatch(text):
+        return None
+    return text if text.startswith("sha256:") else "sha256:" + text
+
+
+def _resolve_project_file(project_root: Path, relative: Any) -> tuple[Path | None, str | None]:
+    if not isinstance(relative, str) or not relative.strip():
+        return None, "missing_relative_path"
+    if "\\" in relative or "\x00" in relative:
+        return None, "invalid_path_separator"
+    pure = PurePosixPath(relative)
+    if pure.is_absolute() or ".." in pure.parts or "." in pure.parts:
+        return None, "path_escape"
+    root_resolved = project_root.resolve()
+    candidate = project_root.joinpath(*pure.parts)
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        return None, "path_resolution_error"
+    if not resolved.is_relative_to(root_resolved):
+        return None, "path_escape"
+    if candidate.is_symlink():
+        return None, "linked_path_rejected"
+    return resolved, None
+
+
+def _verify_referenced_file(
+    project_root: Path,
+    *,
+    role: str,
+    relative: Any,
+    expected_digest_raw: Any,
+) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "role": role,
+        "path": relative if isinstance(relative, str) else None,
+        "verified": False,
+        "errors": [],
     }
+    expected = _normalize_manifest_digest(expected_digest_raw)
+    if expected is None:
+        result["errors"].append("invalid_sha256_format")
+    else:
+        result["expected_sha256"] = expected
+    resolved, path_error = _resolve_project_file(project_root, relative)
+    if path_error is not None:
+        result["errors"].append(path_error)
+        return result
+    assert resolved is not None
+    result["exists"] = resolved.is_file()
+    if not resolved.is_file():
+        result["errors"].append("file_missing")
+        return result
+    actual = file_sha256(resolved)
+    result["actual_sha256"] = actual
+    if expected is None:
+        return result
+    if actual != expected:
+        result["errors"].append("sha256_mismatch")
+        return result
+    result["verified"] = not result["errors"]
+    return result
+
+
+def _verify_standard_manifest(
+    project_root: Path,
+    name: str,
+    relative: str,
+) -> dict[str, Any]:
+    manifest_path = project_root / relative
+    entry: dict[str, Any] = {
+        "name": name,
+        "kind": "standard_manifest",
+        "manifest_path": relative,
+        "exists": manifest_path.is_file(),
+        "verified": False,
+        "errors": [],
+        "files": [],
+    }
+    if not manifest_path.is_file():
+        entry["errors"].append("manifest_missing")
+        entry["required_file_count"] = 1
+        entry["verified_file_count"] = 0
+        return entry
+    entry["manifest_sha256"] = file_sha256(manifest_path)
+    try:
+        content = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        entry["errors"].append("manifest_parse_error")
+        entry["parse_error"] = str(error)
+        entry["required_file_count"] = 1
+        entry["verified_file_count"] = 0
+        return entry
+    if not isinstance(content, dict) or not content:
+        entry["errors"].append("manifest_not_mapping")
+        entry["required_file_count"] = 1
+        entry["verified_file_count"] = 0
+        return entry
+    entry["review_status"] = content.get("review_status")
+    entry["human_review_granted"] = content.get("human_review_granted")
+    source = content.get("source")
+    if isinstance(source, dict):
+        entry["source_name"] = source.get("name")
+        entry["source_version"] = source.get("version") or source.get("database_version")
+        entry["rights_status"] = source.get("rights_status")
+    rights = content.get("rights")
+    if isinstance(rights, dict):
+        entry["rights"] = rights
+    counts = content.get("counts") or content.get("parsed_counts")
+    if isinstance(counts, dict):
+        entry["counts"] = counts
+    raw = content.get("raw_artifact")
+    if not isinstance(raw, dict):
+        entry["errors"].append("missing_raw_artifact")
+        entry["required_file_count"] = 1
+        entry["verified_file_count"] = 0
+        return entry
+    file_check = _verify_referenced_file(
+        project_root,
+        role="raw_artifact",
+        relative=raw.get("path"),
+        expected_digest_raw=raw.get("sha256"),
+    )
+    entry["files"].append(file_check)
+    processed = content.get("processed_artifact")
+    if isinstance(processed, dict):
+        entry["files"].append(
+            _verify_referenced_file(
+                project_root,
+                role="processed_artifact",
+                relative=processed.get("path"),
+                expected_digest_raw=processed.get("sha256"),
+            )
+        )
+    entry["required_file_count"] = len(entry["files"])
+    entry["verified_file_count"] = sum(1 for item in entry["files"] if item["verified"])
+    entry["verified"] = (
+        entry["verified_file_count"] == entry["required_file_count"]
+        and entry["required_file_count"] > 0
+        and not entry["errors"]
+    )
+    return entry
+
+
+def _verify_multifile_manifest(
+    project_root: Path,
+    name: str,
+    relative: str,
+) -> dict[str, Any]:
+    manifest_path = project_root / relative
+    entry: dict[str, Any] = {
+        "name": name,
+        "kind": "lxcat_multifile_manifest",
+        "manifest_path": relative,
+        "exists": manifest_path.is_file(),
+        "verified": False,
+        "errors": [],
+        "files": [],
+    }
+    if not manifest_path.is_file():
+        entry["errors"].append("manifest_missing")
+        entry["required_file_count"] = 0
+        entry["verified_file_count"] = 0
+        return entry
+    entry["manifest_sha256"] = file_sha256(manifest_path)
+    try:
+        content = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        entry["errors"].append("manifest_parse_error")
+        entry["parse_error"] = str(error)
+        entry["required_file_count"] = 0
+        entry["verified_file_count"] = 0
+        return entry
+    if not isinstance(content, dict) or not content:
+        entry["errors"].append("manifest_not_mapping")
+        entry["required_file_count"] = 0
+        entry["verified_file_count"] = 0
+        return entry
+    entry["review_status"] = content.get("review_status")
+    entry["human_review_granted"] = content.get("human_review_granted")
+    entry["threshold_model_physically_validated"] = content.get(
+        "threshold_model_physically_validated"
+    )
+    entry["redistribution_allowed"] = content.get("redistribution_allowed")
+    entry["commercial_use_allowed"] = content.get("commercial_use_allowed")
+    files = content.get("files")
+    if not isinstance(files, list) or not files:
+        entry["errors"].append("missing_files_list")
+        entry["required_file_count"] = 0
+        entry["verified_file_count"] = 0
+        return entry
+    for index, record in enumerate(files):
+        if not isinstance(record, dict):
+            entry["errors"].append(f"invalid_file_entry:{index}")
+            entry["files"].append(
+                {
+                    "role": f"file[{index}]",
+                    "path": None,
+                    "verified": False,
+                    "errors": ["invalid_file_entry"],
+                }
+            )
+            continue
+        entry["files"].append(
+            _verify_referenced_file(
+                project_root,
+                role=f"file[{index}]:{record.get('initial_state', 'unknown')}",
+                relative=record.get("path"),
+                expected_digest_raw=record.get("sha256"),
+            )
+        )
+    entry["required_file_count"] = len(files)
+    entry["verified_file_count"] = sum(1 for item in entry["files"] if item["verified"])
+    entry["verified"] = (
+        entry["verified_file_count"] == entry["required_file_count"]
+        and entry["required_file_count"] > 0
+        and not entry["errors"]
+    )
+    return entry
+
+
+def _verify_m2_atomic_snapshot(project_root: Path) -> dict[str, Any]:
+    entry: dict[str, Any] = {
+        "name": "m2_atomic_snapshot",
+        "kind": "auxiliary_snapshot",
+        "manifest_path": _M2_ATOMIC_SNAPSHOT_REL,
+        "exists": (project_root / _M2_ATOMIC_SNAPSHOT_REL).is_file(),
+        "verified": False,
+        "errors": [],
+        "files": [],
+        "required_file_count": 1,
+        "verified_file_count": 0,
+    }
+    companion = project_root / _M2_ATOMIC_MANIFEST_REL
+    expected_digest: str | None = None
+    if not companion.is_file():
+        entry["errors"].append("binding_manifest_missing")
+    else:
+        entry["binding_manifest_path"] = _M2_ATOMIC_MANIFEST_REL
+        try:
+            binding = _strict_json(companion)
+            hashes = binding.get("output_hashes") if isinstance(binding, dict) else None
+            expected_digest = (
+                (hashes or {}).get("candidate-atomic.yaml") if isinstance(hashes, dict) else None
+            )
+        except (OSError, ValueError):
+            entry["errors"].append("binding_manifest_invalid")
+    file_check = _verify_referenced_file(
+        project_root,
+        role="candidate-atomic.yaml",
+        relative=_M2_ATOMIC_SNAPSHOT_REL,
+        expected_digest_raw=expected_digest,
+    )
+    entry["files"].append(file_check)
+    entry["verified_file_count"] = int(file_check["verified"])
+    entry["verified"] = bool(file_check["verified"] and not entry["errors"])
+    return entry
+
+
+def _check_required_data(project_root: Path) -> dict[str, Any]:
+    manifests = [
+        _verify_standard_manifest(project_root, name, relative)
+        for name, relative in _STANDARD_REQUIRED_MANIFESTS
+    ]
+    manifests.extend(
+        _verify_multifile_manifest(project_root, name, relative)
+        for name, relative in _MULTIFILE_REQUIRED_MANIFESTS
+    )
+    manifests.append(_verify_m2_atomic_snapshot(project_root))
+    required_manifest_count = len(manifests)
+    verified_manifest_count = sum(1 for entry in manifests if entry["verified"])
+    required_raw_file_count = sum(int(entry["required_file_count"]) for entry in manifests)
+    verified_raw_file_count = sum(int(entry["verified_file_count"]) for entry in manifests)
+    failed = [entry["name"] for entry in manifests if not entry["verified"]]
+    all_verified = bool(
+        verified_manifest_count == required_manifest_count
+        and verified_raw_file_count == required_raw_file_count
+        and verified_raw_file_count > 0
+        and not failed
+    )
+    return {
+        "schema_version": "ar-scientific-closure-readiness/2",
+        "required_manifest_count": required_manifest_count,
+        "verified_manifest_count": verified_manifest_count,
+        "required_raw_file_count": required_raw_file_count,
+        "verified_raw_file_count": verified_raw_file_count,
+        "failed_manifest_names": failed,
+        "manifests": manifests,
+        "all_manifest_raw_hashes_verified": all_verified,
+        "review_status_by_source": {
+            entry["name"]: entry.get("review_status") for entry in manifests
+        },
+        "review_boundary_note": (
+            "All source manifests are machine parsed and pending human review unless "
+            "explicitly stated otherwise; none are approved as human-reviewed physical data."
+        ),
+    }
+
+
+def _plot_masked_spectrum(
+    ax: Any,
+    wavelength_nm: np.ndarray,
+    values: np.ndarray,
+    *,
+    threshold: float,
+    gap_nm: float,
+    label: str | None = None,
+    **style: Any,
+) -> dict[str, Any]:
+    """Plot only contiguous above-threshold spectral segments, never bridging blanks."""
+    x = np.asarray(wavelength_nm, dtype=np.float64)
+    y = np.asarray(values, dtype=np.float64)
+    mask = np.isfinite(x) & np.isfinite(y) & (y > threshold)
+    x_plot: list[float] = []
+    y_plot: list[float] = []
+    segments = 0
+    max_gap = 0.0
+    previous_valid_index: int | None = None
+    for index in range(x.size):
+        if not mask[index]:
+            x_plot.append(float(x[index]))
+            y_plot.append(float("nan"))
+            previous_valid_index = None
+            continue
+        if previous_valid_index is not None:
+            delta = float(x[index] - x[previous_valid_index])
+            if delta > gap_nm:
+                x_plot.append(0.5 * float(x[index] + x[previous_valid_index]))
+                y_plot.append(float("nan"))
+                segments += 1
+            else:
+                max_gap = max(max_gap, delta)
+        else:
+            segments += 1
+        x_plot.append(float(x[index]))
+        y_plot.append(float(y[index]))
+        previous_valid_index = index
+    ax.semilogy(
+        np.asarray(x_plot, dtype=np.float64),
+        np.asarray(y_plot, dtype=np.float64),
+        label=label,
+        **style,
+    )
+    return {
+        "threshold": threshold,
+        "gap_limit_nm": gap_nm,
+        "max_connected_gap_nm": max_gap,
+        "segments": segments,
+        "full_points": int(x.size),
+        "plotted_above_threshold_points": int(np.count_nonzero(mask)),
+        "no_connected_point_exceeds_gap_limit": bool(max_gap <= gap_nm + 1e-12),
+    }
+
+
+def _readiness(svc: VirtualLabService, project_root: Path = ROOT) -> dict[str, Any]:
+    data = _check_required_data(project_root)
+    presets = svc.presets()
+    m2_loader: dict[str, Any] = {"attempted": False, "verified": False}
+    if data["all_manifest_raw_hashes_verified"]:
+        try:
+            repository = M2PublicSourceRepository.for_project_root(project_root)
+            loaded = repository.load_public_inputs()
+            m2_loader = {
+                "attempted": True,
+                "verified": True,
+                "source_binding_count": len(loaded.source_bindings),
+                "source_bindings": [
+                    {"role": binding.role, "path": binding.path, "sha256": binding.sha256}
+                    for binding in loaded.source_bindings
+                ],
+            }
+        except Exception as error:  # noqa: BLE001 - preserve verification report on failure
+            m2_loader = {
+                "attempted": True,
+                "verified": False,
+                "error": f"{type(error).__name__}: {error}",
+            }
+    data.update(
+        {
+            "base_commit": _git_head(),
+            "git_dirty": _git_dirty(),
+            "m2_public_inputs_verification": m2_loader,
+            "service_availability": {
+                "ar_i_available": presets.ar_i_available,
+                "ar_ii_available": presets.ar_ii_available,
+                "m2_available": presets.m2_available,
+                "m2_eedf_available": presets.m2_eedf_available,
+                "m2_eedf_review_status": "unreviewed",
+            },
+            "blocked_boundaries": {
+                "EXP-AR-v1.0.0": "PAUSED / BLOCKED",
+                "layer_D": "BLOCKED",
+                "m2_eedf": "unreviewed",
+                "AR_COUPLED_CR_READINESS": "blocked",
+                "experimental_validation": False,
+            },
+        }
+    )
+    return data
 
 
 def _instrument_config(svc: VirtualLabService, config_id: str = _INSTRUMENT_ID) -> Any:
@@ -464,7 +990,26 @@ def _instrument_config(svc: VirtualLabService, config_id: str = _INSTRUMENT_ID) 
     raise ValueError(f"missing builtin instrument {config_id}")
 
 
-def _authoritative_cr_matrix_recheck(spec: Any) -> dict[str, Any]:
+_SCIENTIFIC_VALIDATION_STANDARDS: dict[str, float] = {
+    "cr_steady_population_max_relative_difference": 1.0e-8,
+    "cr_steady_svd_relative_residual": 1.0e-11,
+    "cr_steady_column_conservation_error": 1.0e-6,
+    "branching_sum_deviation": 1.0e-12,
+    "shared_upper_intensity_ratio_relative_difference": 1.0e-8,
+    "grid_convergence_max_relative_integral_difference": 1.0e-4,
+    "uniform_slab_max_relative_difference": 1.0e-12,
+    "transient_steady_limit_max_relative_difference": 1.0e-6,
+    "transient_steady_limit_svd_relative_residual": 1.0e-11,
+    "array_total_counts_relative_difference": 2.0e-3,
+    "array_channel_max_relative_difference": 5.0e-2,
+    "scanning_total_counts_relative_difference": 1.0e-3,
+    "scanning_channel_max_relative_difference": 1.0e-3,
+    "plot_max_connected_gap_nm": 0.5,
+}
+
+
+def _independent_cr_steady_reference(spec: Any) -> dict[str, Any]:
+    """Reassemble the 15-state rate matrix and solve its null space independently."""
     pop = spec.population_model
     rad = spec.radiation_structure
     rep = spec.spectral_representation
@@ -487,35 +1032,880 @@ def _authoritative_cr_matrix_recheck(spec: Any) -> dict[str, Any]:
     )
     native = scene.native
     system = native.network.system
-    matrix = np.asarray(system.matrix_s, dtype=np.float64)
-    source = np.asarray(system.source_m3_s, dtype=np.float64)
-    population = np.asarray(native.solution.population_m3, dtype=np.float64)
-    residual = matrix @ population + source
+    state_ids = system.state_ids
+    index = {state_id: position for position, state_id in enumerate(state_ids)}
+    matrix = np.zeros((len(state_ids), len(state_ids)), dtype=np.float64)
+    for process in native.network.active_processes:
+        source_index = index[process.from_state]
+        matrix[source_index, source_index] -= process.rate_s
+        if process.to_state is not None:
+            target_index = index[process.to_state]
+            matrix[target_index, source_index] += process.rate_s
+    authoritative_matrix = np.asarray(system.matrix_s, dtype=np.float64)
+    matrix_difference = float(np.max(np.abs(matrix - authoritative_matrix)))
+    _, singular_values, right_vectors = np.linalg.svd(matrix)
+    reference = right_vectors[-1]
+    if float(np.sum(reference)) < 0.0:
+        reference = -reference
+    total_density = float(pop.neutral_argon_density_m3)
+    reference = reference / float(np.sum(reference)) * total_density
+    production_population = np.asarray(native.solution.population_m3, dtype=np.float64)
+    residual = matrix @ reference
     scale = max(
-        float(np.linalg.norm(source)),
-        float(np.linalg.norm(matrix, ord=2) * np.linalg.norm(population)),
+        float(np.linalg.norm(matrix, ord=2) * np.linalg.norm(reference)),
         float(np.finfo(np.float64).tiny),
     )
     relative_residual = float(np.linalg.norm(residual) / scale)
     column_error = float(np.max(np.abs(matrix.sum(axis=0))))
-    total_density = float(np.sum(population))
-    return {
-        "state_count": int(population.size),
-        "matrix_shape": [int(matrix.shape[0]), int(matrix.shape[1])],
-        "matrix_finite": bool(np.all(np.isfinite(matrix))),
-        "source_finite": bool(np.all(np.isfinite(source))),
-        "population_finite_nonnegative": bool(
-            np.all(np.isfinite(population)) and np.all(population >= 0.0)
-        ),
-        "rechecked_relative_residual": relative_residual,
-        "rechecked_column_conservation_error": column_error,
-        "total_population_m3": total_density,
-        "neutral_density_m3": float(pop.neutral_argon_density_m3),
-        "total_density_relative_difference": abs(
-            total_density - float(pop.neutral_argon_density_m3)
+    max_relative_difference = float(
+        np.max(
+            np.abs(reference - production_population)
+            / np.maximum(np.abs(production_population), 1.0e-30)
         )
-        / float(pop.neutral_argon_density_m3),
+    )
+    return {
+        "state_count": int(reference.size),
+        "matrix_shape": [int(matrix.shape[0]), int(matrix.shape[1])],
+        "solver": "numpy_svd_nullspace_with_density_normalization",
+        "matrix_source": "reassembled_from_authoritative_active_rate_processes",
+        "matrix_matches_authoritative_max_abs": matrix_difference,
+        "smallest_singular_values": [float(item) for item in singular_values[-3:]],
+        "reference_population_finite_nonnegative": bool(
+            np.all(np.isfinite(reference)) and np.all(reference >= 0.0)
+        ),
+        "svd_relative_residual": relative_residual,
+        "column_conservation_error": column_error,
+        "max_relative_population_difference_vs_production": max_relative_difference,
+        "relative_total_density_difference": abs(float(np.sum(reference)) - total_density)
+        / total_density,
+        "standards": {
+            "max_relative_population_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "cr_steady_population_max_relative_difference"
+            ],
+            "svd_relative_residual": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "cr_steady_svd_relative_residual"
+            ],
+            "column_conservation_error": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "cr_steady_column_conservation_error"
+            ],
+        },
     }
+
+
+def _shared_upper_branching_reference(
+    snapshot: Any,
+    wavelength_nm: np.ndarray,
+    density_nm: np.ndarray,
+) -> dict[str, Any]:
+    """Compare isolated shared-upper-level line intensity ratios with Einstein-A ratios."""
+    levels = {level.level_id: level for level in snapshot.levels}
+    all_transitions = [
+        item
+        for item in snapshot.transitions
+        if 200.0 <= item.wavelength_nm <= 1100.0 and item.einstein_a_s > 0.0
+    ]
+    by_upper: dict[str, list[Any]] = defaultdict(list)
+    for transition in all_transitions:
+        by_upper[transition.upper_level_id].append(transition)
+
+    def isolated(transition: Any, candidates: list[Any]) -> bool:
+        for other in all_transitions:
+            if other.transition_id == transition.transition_id:
+                continue
+            if abs(other.wavelength_nm - transition.wavelength_nm) < 0.5:
+                return False
+        return True
+
+    def integrate_window(center_nm: float, half_nm: float = 0.15) -> float:
+        mask = (wavelength_nm >= center_nm - half_nm) & (wavelength_nm <= center_nm + half_nm)
+        if int(np.count_nonzero(mask)) < 2:
+            return 0.0
+        return float(np.trapezoid(density_nm[mask], wavelength_nm[mask]))
+
+    candidates: list[dict[str, Any]] = []
+    for upper_id, transitions in by_upper.items():
+        branches = sorted(transitions, key=lambda item: item.wavelength_nm)
+        isolated_branches = [item for item in branches if isolated(item, branches)]
+        if len(isolated_branches) < 2:
+            continue
+        for first_index in range(len(isolated_branches)):
+            for second_index in range(first_index + 1, len(isolated_branches)):
+                first = isolated_branches[first_index]
+                second = isolated_branches[second_index]
+                separation = abs(second.wavelength_nm - first.wavelength_nm)
+                if separation < 2.0:
+                    continue
+                candidates.append(
+                    {
+                        "upper_level_id": upper_id,
+                        "isolated_branch_count": len(isolated_branches),
+                        "separation_nm": separation,
+                        "first": first,
+                        "second": second,
+                        "branches": branches,
+                    }
+                )
+    if not candidates:
+        raise ValueError("no isolated shared-upper-level Ar I branches found")
+    selected = sorted(
+        candidates,
+        key=lambda item: (
+            -item["isolated_branch_count"],
+            -item["separation_nm"],
+            item["upper_level_id"],
+        ),
+    )[0]
+    first = selected["first"]
+    second = selected["second"]
+    branches = selected["branches"]
+    a_sum = float(sum(item.einstein_a_s for item in branches))
+    branching_fractions = [float(item.einstein_a_s / a_sum) for item in branches]
+    branching_deviation = abs(sum(branching_fractions) - 1.0)
+    energies = [
+        (levels[item.upper_level_id].energy_eV - levels[item.lower_level_id].energy_eV)
+        * elementary_charge
+        for item in (first, second)
+    ]
+    analytic_ratio = float(first.einstein_a_s * energies[0] / (second.einstein_a_s * energies[1]))
+    integrated_first = integrate_window(first.wavelength_nm)
+    integrated_second = integrate_window(second.wavelength_nm)
+    measured_ratio = integrated_first / integrated_second
+    relative_difference = abs(measured_ratio - analytic_ratio) / analytic_ratio
+    return {
+        "upper_level_id": selected["upper_level_id"],
+        "branch_count_in_window": len(branches),
+        "branch_wavelengths_nm": [float(item.wavelength_nm) for item in branches],
+        "branch_einstein_a_s": [float(item.einstein_a_s) for item in branches],
+        "branching_fractions": branching_fractions,
+        "branching_sum_deviation": branching_deviation,
+        "selected_pair_nm": [float(first.wavelength_nm), float(second.wavelength_nm)],
+        "integration_window_half_nm": 0.15,
+        "isolation_window_nm": 0.5,
+        "analytic_integrated_intensity_ratio": analytic_ratio,
+        "spectrum_integrated_intensity_ratio": measured_ratio,
+        "relative_difference": relative_difference,
+        "standards": {
+            "branching_sum_deviation": _SCIENTIFIC_VALIDATION_STANDARDS["branching_sum_deviation"],
+            "intensity_ratio_relative_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "shared_upper_intensity_ratio_relative_difference"
+            ],
+        },
+    }
+
+
+def _grid_convergence_reference(svc: VirtualLabService) -> dict[str, Any]:
+    base = build_preset_scientific_spec("ar_i")
+    rows: list[dict[str, Any]] = []
+    for sampling_nm in (0.05, 0.1, 0.2):
+        spec = base.model_copy(
+            update={
+                "spectral_representation": base.spectral_representation.model_copy(
+                    update={"source_sampling_fwhm_nm": sampling_nm}
+                )
+            }
+        )
+        spectrum, _ = svc.synthesize_steady_spec(spec)
+        integral = float(np.trapezoid(spectrum.spectral_density, spectrum.wavelength_m))
+        rows.append(
+            {
+                "sampling_fwhm_nm": sampling_nm,
+                "grid_points": int(spectrum.wavelength_m.size),
+                "integrated_radiance_W_m2_sr": integral,
+            }
+        )
+    finest = rows[0]
+    differences = {
+        f"{row['sampling_fwhm_nm']}_vs_{finest['sampling_fwhm_nm']}": abs(
+            row["integrated_radiance_W_m2_sr"] - finest["integrated_radiance_W_m2_sr"]
+        )
+        / finest["integrated_radiance_W_m2_sr"]
+        for row in rows[1:]
+    }
+    max_difference = max(differences.values())
+    return {
+        "case": "Ar I 740-820 nm, excitation_temperature_eV=1.0",
+        "conditions": rows,
+        "relative_integral_differences": differences,
+        "max_relative_integral_difference": max_difference,
+        "grid_points_increase_with_finer_sampling": bool(
+            rows[0]["grid_points"] >= rows[1]["grid_points"] >= rows[2]["grid_points"]
+        ),
+        "standard": _SCIENTIFIC_VALIDATION_STANDARDS[
+            "grid_convergence_max_relative_integral_difference"
+        ],
+    }
+
+
+def _uniform_slab_analytic_reference() -> dict[str, Any]:
+    thin = np.array([0.0, 0.5, 1.0, 2.0, 5.0], dtype=np.float64)
+    optical_depth = np.array([0.0, 1.0e-12, 1.0e-6, 0.1, 1.0, 5.0, 50.0], dtype=np.float64)
+    incident = np.array([0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25], dtype=np.float64)
+    thin = np.resize(thin, optical_depth.shape)
+    analytic = incident * np.exp(-optical_depth) + thin * np.where(
+        optical_depth > 0.0,
+        -np.expm1(-optical_depth) / np.where(optical_depth > 0.0, optical_depth, 1.0),
+        1.0,
+    )
+    computed = propagate_uniform_slab(thin, optical_depth, incident_spectral_radiance=incident)
+    absolute = np.abs(computed - analytic)
+    relative = absolute / np.maximum(np.abs(analytic), 1.0e-30)
+    return {
+        "samples": int(optical_depth.size),
+        "optical_depths": optical_depth.tolist(),
+        "max_absolute_difference": float(np.max(absolute)),
+        "max_relative_difference": float(np.max(relative)),
+        "standard": _SCIENTIFIC_VALIDATION_STANDARDS["uniform_slab_max_relative_difference"],
+    }
+
+
+def _transient_steady_reference(svc: VirtualLabService) -> dict[str, Any]:
+    repo = M2PublicSourceRepository.for_project_root(ROOT)
+    engine = TransientArSourceEngine(repo)
+    _, provider, _ = engine.get_provider()
+    matrix = np.asarray(provider.rate_matrix_s(2.5, 1.0e16), dtype=np.float64)
+    _, singular_values, right_vectors = np.linalg.svd(matrix)
+    reference = right_vectors[-1]
+    if float(np.sum(reference)) < 0.0:
+        reference = -reference
+    reference = reference / float(np.sum(reference)) * 1.0e21
+    transient_spec = ScientificModelSpec(
+        preset_id="transient_ar_i",
+        temporal_regime="transient",
+        species_composition=SpeciesCompositionSpec(species=("Ar I",)),
+        population_model=ReducedCRTransientPopulationSpec(
+            time_s=(0.0, 2.0e-3),
+            electron_temperature_eV=(2.5, 2.5),
+            electron_density_m3=(1.0e16, 1.0e16),
+            neutral_argon_density_m3=1.0e21,
+            line_of_sight_m=0.10,
+            method="Radau",
+        ),
+        radiation_structure=RadiationStructureSpec(
+            broadening_mode="manual",
+            gaussian_sigma_m=20.0e-12,
+            lorentz_hwhm_m=0.0,
+            photon_energy_convention="hc_over_tabulated_wavelength",
+        ),
+        transfer_model=TransferModelSpec(mode="optically_thin"),
+        spectral_representation=SpectralRepresentationSpec(
+            wavelength_medium=WavelengthMedium.VACUUM,
+            source_min_nm=740.0,
+            source_max_nm=820.0,
+            source_sampling_fwhm_nm=0.05,
+        ),
+    )
+    response = svc.synthesize_spec(ScientificSynthesisRequest(scientific_spec=transient_spec))
+    transient = response.transient_source
+    assert transient is not None
+    final_populations = np.asarray(
+        [transient.population_by_state_m3[state_id][-1] for state_id in provider.state_ids],
+        dtype=np.float64,
+    )
+    relative = np.abs(final_populations - reference) / np.maximum(np.abs(reference), 1.0e-30)
+    residual = matrix @ reference
+    scale = max(
+        float(np.linalg.norm(matrix, ord=2) * np.linalg.norm(reference)),
+        float(np.finfo(np.float64).tiny),
+    )
+    return {
+        "constant_drive": {
+            "electron_temperature_eV": 2.5,
+            "electron_density_m3": 1.0e16,
+            "neutral_argon_density_m3": 1.0e21,
+            "final_time_s": 2.0e-3,
+        },
+        "state_count": int(final_populations.size),
+        "solver": "numpy_svd_nullspace_on_transient_provider_matrix",
+        "smallest_singular_values": [float(item) for item in singular_values[-3:]],
+        "svd_relative_residual": float(np.linalg.norm(residual) / scale),
+        "max_relative_population_difference": float(np.max(relative)),
+        "final_population_min_m3": float(np.min(final_populations)),
+        "standards": {
+            "max_relative_population_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "transient_steady_limit_max_relative_difference"
+            ],
+            "svd_relative_residual": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "transient_steady_limit_svd_relative_residual"
+            ],
+        },
+    }
+
+
+def _instrument_count_reference(
+    array_config: Any,
+    scanning_config: Any,
+    ar07_dir: Path,
+) -> dict[str, Any]:
+    source = np.load(ar07_dir / "source" / "spectrum.npz", allow_pickle=False)
+    wavelength_m = np.asarray(source["wavelength_m"], dtype=np.float64)
+    radiance_per_nm = np.asarray(source["emergent_W_m2_sr_nm"], dtype=np.float64)
+    radiance_per_m = radiance_per_nm * 1.0e9
+    source.close()
+
+    dx = 0.001e-9
+    grid = np.arange(740.0e-9, 820.0e-9 + dx / 2.0, dx)
+    interpolated = np.interp(grid, wavelength_m, radiance_per_m)
+    array_fwhm = float(array_config.ilsf_fwhm_nm.value) * 1.0e-9
+    sigma = array_fwhm / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+    half = int(math.ceil(8.0 * sigma / dx))
+    kernel_x = np.arange(-half, half + 1) * dx
+    kernel = np.exp(-0.5 * (kernel_x / sigma) ** 2) / (math.sqrt(2.0 * math.pi) * sigma) * dx
+    convolved = fftconvolve(interpolated, kernel, mode="same")
+    edges = np.linspace(
+        float(array_config.band_min_nm) * 1.0e-9,
+        float(array_config.band_max_nm) * 1.0e-9,
+        int(array_config.n_channels) + 1,
+    )
+    array_counts = []
+    for lower, upper in zip(edges[:-1], edges[1:], strict=True):
+        mask = (grid >= lower) & (grid <= upper)
+        x_pixel = np.concatenate(([lower], grid[mask], [upper]))
+        y_pixel = np.interp(x_pixel, grid, convolved)
+        integral = float(np.trapezoid(y_pixel, x_pixel))
+        array_counts.append(
+            integral
+            * float(array_config.exposure_s.value)
+            * float(array_config.conversion_counts_m2_sr_per_joule.value)
+            + float(array_config.dark_rate_counts_s.value) * float(array_config.exposure_s.value)
+        )
+    array_reference = np.asarray(array_counts, dtype=np.float64)
+    with (ar07_dir / "observation.csv").open(encoding="utf-8", newline="") as stream:
+        array_expected = np.asarray(
+            [float(row["expected_counts"]) for row in csv.DictReader(stream)], dtype=np.float64
+        )
+    array_relative = np.abs(array_reference - array_expected) / np.maximum(
+        np.abs(array_expected), 1.0e-30
+    )
+
+    centers = np.linspace(
+        float(scanning_config.band_min_nm) * 1.0e-9,
+        float(scanning_config.band_max_nm) * 1.0e-9,
+        int(scanning_config.n_channels),
+    )
+    passband = float(scanning_config.ilsf_fwhm_nm.value) * 1.0e-9
+    qe_curve = scanning_config.quantum_efficiency
+    qe_wavelength_m = np.asarray(qe_curve.wavelength_nm, dtype=np.float64) * 1.0e-9
+    qe_values = np.asarray(qe_curve.values, dtype=np.float64)
+    live_time = (
+        int(scanning_config.acquired_windows)
+        * int(scanning_config.bin_count)
+        * float(scanning_config.bin_width_s.value)
+    )
+    scan_counts = []
+    for center in centers:
+        lower = center - passband / 2.0
+        upper = center + passband / 2.0
+        x_pass = np.linspace(lower, upper, 2001)
+        energy = np.interp(x_pass, wavelength_m, radiance_per_m)
+        qe = np.interp(x_pass, qe_wavelength_m, qe_values)
+        photons = energy * x_pass / (planck_constant * speed_of_light) * qe
+        integral_photons = float(np.trapezoid(photons, x_pass))
+        rate = float(scanning_config.collection_etendue_m2_sr.value) * float(
+            scanning_config.optical_transmission.value
+        ) * integral_photons + float(scanning_config.dark_rate_counts_s.value)
+        scan_counts.append(rate * live_time)
+    scan_reference = np.asarray(scan_counts, dtype=np.float64)
+    with (ar07_dir / "scanning-observation.csv").open(encoding="utf-8", newline="") as stream:
+        scan_expected = np.asarray(
+            [float(row["expected_counts"]) for row in csv.DictReader(stream)], dtype=np.float64
+        )
+    scan_relative = np.abs(scan_reference - scan_expected) / np.maximum(
+        np.abs(scan_expected), 1.0e-30
+    )
+    return {
+        "array": {
+            "total_reference_counts": float(np.sum(array_reference)),
+            "total_expected_counts": float(np.sum(array_expected)),
+            "total_relative_difference": abs(float(np.sum(array_reference - array_expected)))
+            / float(np.sum(array_expected)),
+            "max_channel_relative_difference": float(np.max(array_relative)),
+            "max_channel_absolute_difference": float(
+                np.max(np.abs(array_reference - array_expected))
+            ),
+        },
+        "scanning": {
+            "total_reference_counts": float(np.sum(scan_reference)),
+            "total_expected_counts": float(np.sum(scan_expected)),
+            "total_relative_difference": abs(float(np.sum(scan_reference - scan_expected)))
+            / float(np.sum(scan_expected)),
+            "max_channel_relative_difference": float(np.max(scan_relative)),
+            "max_channel_absolute_difference": float(
+                np.max(np.abs(scan_reference - scan_expected))
+            ),
+        },
+        "standards": {
+            "array_total_counts_relative_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "array_total_counts_relative_difference"
+            ],
+            "array_channel_max_relative_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "array_channel_max_relative_difference"
+            ],
+            "scanning_total_counts_relative_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "scanning_total_counts_relative_difference"
+            ],
+            "scanning_channel_max_relative_difference": _SCIENTIFIC_VALIDATION_STANDARDS[
+                "scanning_channel_max_relative_difference"
+            ],
+        },
+    }
+
+
+def _read_csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _experimental_preparation_status() -> dict[str, Any]:
+    candidate_paths: list[str] = []
+    markers = ("spectro", "experiment", "exp_ar", "exp-ar", "hipims", "dcms")
+    for relative_root in ("data/raw", "data/processed", "data/calibration"):
+        root = ROOT / relative_root
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*")):
+            if not path.is_file():
+                continue
+            name = path.name.lower()
+            if any(marker in name for marker in markers):
+                candidate_paths.append(path.relative_to(ROOT).as_posix())
+    found = bool(candidate_paths)
+    return {
+        "schema_version": "ar-exp-01-preparation/1",
+        "protocol_id": "AR-EXP-01",
+        "status": "BLOCKED_MISSING_EXPERIMENTAL_DATA"
+        if not found
+        else "CANDIDATE_DATA_NEEDS_INTAKE_REVIEW",
+        "local_real_experimental_data_found": found,
+        "candidate_local_paths": candidate_paths,
+        "required_inputs": [
+            "raw pure-Ar spectrum with original acquisition metadata and hash",
+            "wavelength calibration and uncertainty",
+            "relative response and instrument configuration",
+            "background/dark and exposure/time-window record",
+            "discharge operating conditions and provenance",
+            "license/use-rights review by responsible researcher",
+        ],
+        "reuse_plan": [
+            "spectro-acq: retain raw acquisition and instrument metadata",
+            "spectra-platform: standardized read-only spectrum and provenance",
+            "ArSpecTwin research_preparation.load_research_preparation_package",
+            "ArSpecTwin research_workflow.run_research_workflow with explicit blocking",
+        ],
+        "acceptance_boundary": (
+            "Experimental comparison is blocked until authorized real data and calibration "
+            "are provided; no fabricated experimental result is produced."
+        ),
+        "EXP-AR-v1.0.0": "PAUSED / BLOCKED",
+        "experimental_validation": False,
+        "scientific_validation": "not_validated",
+    }
+
+
+def _build_atlas(
+    output_directory: Path,
+    cases_root: Path,
+    plot_gap_checks: list[dict[str, Any]],
+) -> dict[str, Any]:
+    atlas_dir = output_directory / "atlas"
+    atlas_dir.mkdir(parents=True, exist_ok=True)
+    figures: list[dict[str, Any]] = []
+
+    def save_atlas_figure(
+        stem: str,
+        figure: Any,
+        *,
+        title: str,
+        caption: str,
+        units: str,
+        sources: list[str],
+    ) -> None:
+        files = _save_plot(atlas_dir, figure, stem)
+        figures.append(
+            {
+                "id": stem,
+                "title": title,
+                "caption": caption,
+                "units": units,
+                "sources": sources,
+                "files": files,
+                "reproduce_command": (
+                    ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure <new_output_dir>"
+                ),
+            }
+        )
+
+    def load_spectrum(case_id: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        with np.load(cases_root / case_id / "spectrum.npz", allow_pickle=False) as data:
+            if "wavelength_m" in data:
+                wavelength_nm = np.asarray(data["wavelength_m"], dtype=np.float64) * 1.0e9
+            else:
+                wavelength_nm = np.asarray(data["wavelength_nm"], dtype=np.float64)
+            intrinsic = np.asarray(data["intrinsic_W_m2_sr_nm"], dtype=np.float64)
+            emergent = np.asarray(data["emergent_W_m2_sr_nm"], dtype=np.float64)
+        return wavelength_nm, intrinsic, emergent
+
+    # 1. Ar I / Ar II line attribution.
+    w01, _, e01 = load_spectrum("AR-01")
+    w02, _, e02 = load_spectrum("AR-02")
+    transitions02 = _read_csv_rows(cases_root / "AR-02" / "transitions.csv")
+    peaks02 = _read_csv_rows(cases_root / "AR-02" / "sampled_peaks.csv")
+    figure = plt.figure(figsize=(5.9, 4.4))
+    ax1 = figure.add_subplot(2, 1, 1)
+    plot_gap_checks.append(
+        {
+            "plot": "atlas/01_ar_i_spectrum",
+            **_plot_masked_spectrum(
+                ax1, w01, e01, threshold=1e-6, gap_nm=0.5, color="#275D7F", linewidth=0.65
+            ),
+        }
+    )
+    ax1.set_xlim(200.0, 1100.0)
+    ax1.set_ylabel(r"Ar I radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax1.set_xlabel("Wavelength (nm)")
+    ax2 = figure.add_subplot(2, 1, 2)
+    plot_gap_checks.append(
+        {
+            "plot": "atlas/01_ar_i_ar_ii_spectrum",
+            **_plot_masked_spectrum(
+                ax2, w02, e02, threshold=1e-6, gap_nm=0.5, color="#275D7F", linewidth=0.65
+            ),
+        }
+    )
+    annotation_rows = []
+    for peak in sorted(
+        peaks02, key=lambda row: float(row["spectral_density_W_m2_sr_nm"]), reverse=True
+    )[:14]:
+        center = float(peak["wavelength_nm"])
+        if any(abs(center - existing[0]) < 100.0 for existing in annotation_rows):
+            continue
+        nearest = min(
+            transitions02,
+            key=lambda row: abs(float(row["wavelength_nm"]) - center),
+            default=None,
+        )
+        if nearest is not None and abs(float(nearest["wavelength_nm"]) - center) < 0.2:
+            annotation_rows.append(
+                (center, nearest["species"], float(peak["spectral_density_W_m2_sr_nm"]))
+            )
+    for index, (center, species, height) in enumerate(annotation_rows[:3]):
+        ax2.annotate(
+            f"{species} {center:.1f} nm",
+            xy=(center, height),
+            xytext=(center + 35.0, height * (0.45 if index % 2 == 0 else 1.55)),
+            fontsize=7,
+            arrowprops={"arrowstyle": "-", "linewidth": 0.4, "color": "#686868"},
+        )
+    ax2.set_xlim(200.0, 1100.0)
+    ax2.set_xlabel("Wavelength (nm)")
+    ax2.set_ylabel(r"Ar I + Ar II radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    save_atlas_figure(
+        "01_ar_i_ar_ii_line_attribution",
+        figure,
+        title="Ar I / Ar II 谱线归属",
+        caption=(
+            "Upper: AR-01 Ar I 200-1100 nm vacuum source. Lower: AR-02 independent Ar I + Ar II "
+            "superposition with strongest sampled peaks attributed to nearest NIST transition; "
+            "these are simulation-assumption spectra, not experimental validation."
+        ),
+        units="W m^-2 sr^-1 nm^-1 (wavelength in nm)",
+        sources=[
+            "cases/AR-01/spectrum.npz",
+            "cases/AR-02/spectrum.npz",
+            "cases/AR-02/transitions.csv",
+            "cases/AR-02/sampled_peaks.csv",
+        ],
+    )
+
+    # 2. Parameter sensitivity.
+    ar04 = _read_csv_rows(cases_root / "AR-04" / "conditions.csv")
+    ar05_te = _read_csv_rows(cases_root / "AR-05" / "te-conditions.csv")
+    ar05_ne = _read_csv_rows(cases_root / "AR-05" / "ne-conditions.csv")
+    figure = plt.figure(figsize=(5.9, 6.4))
+    ax1 = figure.add_subplot(3, 1, 1)
+    ax1.plot(
+        [float(row["excitation_temperature_eV"]) for row in ar04],
+        [float(row["source_peak_W_m2_sr_nm"]) for row in ar04],
+        marker="o",
+        markersize=3,
+        color="#275D7F",
+    )
+    ax1.set_xlabel(r"Excitation temperature $T_{\mathrm{exc}}$ (eV)")
+    ax1.set_ylabel(r"Peak radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax2 = figure.add_subplot(3, 1, 2)
+    ax2.plot(
+        [float(row["electron_temperature_eV"]) for row in ar05_te],
+        [float(row["source_peak_W_m2_sr_nm"]) for row in ar05_te],
+        marker="o",
+        markersize=3,
+        color="#A75425",
+    )
+    ax2.set_xlabel(r"Electron temperature $T_{\mathrm{e}}$ (eV)")
+    ax2.set_ylabel(r"Peak radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax3 = figure.add_subplot(3, 1, 3)
+    ax3.semilogx(
+        [float(row["electron_density_m3"]) for row in ar05_ne],
+        [float(row["source_peak_W_m2_sr_nm"]) for row in ar05_ne],
+        marker="o",
+        markersize=3,
+        color="#686868",
+    )
+    ax3.set_xlabel(r"Electron density $n_{\mathrm{e}}$ ($\mathrm{m^{-3}}$)")
+    ax3.set_ylabel(r"Peak radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    figure.subplots_adjust(hspace=0.62)
+    save_atlas_figure(
+        "02_parameter_sensitivity",
+        figure,
+        title="激发温度、电子温度与电子密度灵敏度",
+        caption=(
+            "Top: AR-04 Ar I excitation-temperature sweep. Middle/bottom: AR-05 15-state "
+            "Maxwellian CR source peak versus electron temperature and density; sweeps are "
+            "synthetic virtual-instrument datasets with leakage audits passed."
+        ),
+        units="Peak radiance W m^-2 sr^-1 nm^-1; temperatures eV; density m^-3",
+        sources=[
+            "cases/AR-04/conditions.csv",
+            "cases/AR-05/te-conditions.csv",
+            "cases/AR-05/ne-conditions.csv",
+        ],
+    )
+
+    # 3. 15-state CR population.
+    ar03_summary = json.loads((cases_root / "AR-03" / "summary.json").read_text(encoding="utf-8"))
+    populations = ar03_summary["kinetics_diagnostics"]["population_by_state_m3"]
+    atomic_levels = {
+        level.level_id: level
+        for level in M2PublicSourceRepository.for_project_root(ROOT)
+        .load_public_inputs()
+        .atomic_loaded.snapshot.levels
+    }
+    state_labels = []
+    state_values = []
+    for state_id, value in populations.items():
+        state_values.append(float(value))
+        if state_id == "ar-i-ground":
+            state_labels.append("ground")
+        else:
+            level = atomic_levels.get(state_id)
+            if level is None:
+                state_labels.append(state_id.rsplit("-", 1)[-1])
+            else:
+                orbital = "4s" if "4s" in (level.display_name or "") else "4p"
+                term = getattr(level, "term", "") or ""
+                j_value = getattr(level, "j_value", "") or ""
+                state_labels.append(f"{orbital} {term} J={j_value}".strip())
+    figure = plt.figure(figsize=(5.9, 3.4))
+    ax = figure.add_subplot(1, 1, 1)
+    indices = np.arange(len(state_values))
+    ax.bar(indices, state_values, color="#275D7F", width=0.65)
+    ax.set_yscale("log")
+    ax.set_xticks(indices, state_labels, rotation=55, ha="right", fontsize=7)
+    ax.set_ylabel(r"Population density ($\mathrm{m^{-3}}$)")
+    ax.set_xlabel("Ar I state")
+    save_atlas_figure(
+        "03_cr_population",
+        figure,
+        title="15 态 Ar I CR 稳态布居",
+        caption=(
+            "AR-03 15-state Maxwellian steady CR population at Te=2.5 eV, ne=1e16 m^-3, "
+            "n_Ar=1e21 m^-3; state labels from the local M2 candidate atomic snapshot; "
+            "simulation-assumption-only E2 result."
+        ),
+        units="Population density m^-3 (log scale)",
+        sources=[
+            "cases/AR-03/summary.json",
+            "reports/m2_radiative_coverage_20261021_v0.1.0/candidate-atomic.yaml",
+        ],
+    )
+
+    # 4. Broadening / self-absorption.
+    with np.load(cases_root / "AR-06" / "spectrum.npz", allow_pickle=False) as data:
+        w06 = np.asarray(data["wavelength_nm"], dtype=np.float64)
+        i06 = np.asarray(data["slab_intrinsic_W_m2_sr_nm"], dtype=np.float64)
+        e06 = np.asarray(data["slab_emergent_W_m2_sr_nm"], dtype=np.float64)
+    attenuation = np.where(
+        i06 > max(float(np.max(i06)) * 1e-3, 1e-30),
+        1.0 - e06 / np.maximum(i06, 1e-30),
+        np.nan,
+    )
+    figure = plt.figure(figsize=(5.9, 4.4))
+    ax1 = figure.add_subplot(2, 1, 1)
+    for name, values, color, line_label in (
+        ("atlas/04_slab_intrinsic", i06, "#686868", "thin intrinsic"),
+        ("atlas/04_slab_emergent", e06, "#275D7F", "slab emergent"),
+    ):
+        plot_gap_checks.append(
+            {
+                "plot": name,
+                **_plot_masked_spectrum(
+                    ax1,
+                    w06,
+                    values,
+                    threshold=max(float(np.max(i06)) * 1e-5, 1e-30),
+                    gap_nm=0.5,
+                    label=line_label,
+                    color=color,
+                    linewidth=0.65,
+                ),
+            }
+        )
+    ax1.set_xlim(200.0, 1100.0)
+    ax1.set_xlabel("Wavelength (nm)")
+    ax1.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax1.legend()
+    ax2 = figure.add_subplot(2, 1, 2)
+    y_attenuation = np.where(np.isfinite(attenuation), attenuation, np.nan)
+    ax2.plot(w06, y_attenuation, color="#A75425", linewidth=0.55)
+    ax2.set_xlim(200.0, 1100.0)
+    ax2.set_ylim(-0.02, max(0.05, float(np.nanmax(attenuation)) * 1.05))
+    ax2.set_xlabel("Wavelength (nm)")
+    ax2.set_ylabel("Line attenuation fraction")
+    save_atlas_figure(
+        "04_broadening_self_absorption",
+        figure,
+        title="展宽与均匀平板自吸收",
+        caption=(
+            "AR-06 DCMS simulation-assumption uniform-slab model with explicit 4s metastable "
+            "override versus optically thin intrinsic spectrum; lower panel shows fractional "
+            "attenuation where intrinsic signal exceeds 1e-3 of peak."
+        ),
+        units="W m^-2 sr^-1 nm^-1; attenuation dimensionless",
+        sources=[
+            "cases/AR-06/spectrum.npz",
+            "cases/AR-06/slab/summary.json",
+            "cases/AR-06/thin/summary.json",
+        ],
+    )
+
+    # 5. DCMS / HiPIMS conditions.
+    w09, i09, e09 = load_spectrum("AR-09")
+    figure = plt.figure(figsize=(5.9, 4.4))
+    ax1 = figure.add_subplot(2, 1, 1)
+    plot_gap_checks.append(
+        {
+            "plot": "atlas/05_dcms",
+            **_plot_masked_spectrum(
+                ax1,
+                w06,
+                e06,
+                threshold=max(float(np.max(i06)) * 1e-5, 1e-30),
+                gap_nm=0.5,
+                color="#275D7F",
+                linewidth=0.65,
+            ),
+        }
+    )
+    ax1.set_xlim(200.0, 1100.0)
+    ax1.set_xlabel("Wavelength (nm)")
+    ax1.set_ylabel(r"DCMS emergent ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    ax2 = figure.add_subplot(2, 1, 2)
+    plot_gap_checks.append(
+        {
+            "plot": "atlas/05_hipims",
+            **_plot_masked_spectrum(
+                ax2,
+                w09,
+                e09,
+                threshold=max(float(np.max(i09)) * 1e-5, 1e-30),
+                gap_nm=0.5,
+                color="#A75425",
+                linewidth=0.65,
+            ),
+        }
+    )
+    ax2.set_xlim(200.0, 1100.0)
+    ax2.set_xlabel("Wavelength (nm)")
+    ax2.set_ylabel(r"HiPIMS emergent ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
+    save_atlas_figure(
+        "05_dcms_hipims_conditions",
+        figure,
+        title="DCMS 与 HiPIMS 模拟工况",
+        caption=(
+            "AR-06 DCMS and AR-09 HiPIMS 200-1100 nm air-medium simulated conditions with "
+            "uniform-slab self-absorption assumptions; both are simulation-assumption-only "
+            "and do not represent calibrated discharge predictions."
+        ),
+        units="W m^-2 sr^-1 nm^-1",
+        sources=["cases/AR-06/spectrum.npz", "cases/AR-09/spectrum.npz"],
+    )
+
+    # 6. Time-resolved spectra.
+    with np.load(cases_root / "AR-08" / "transient-evolution.npz", allow_pickle=False) as data:
+        times = np.asarray(data["time_s"], dtype=np.float64)
+        wavelength_nm = np.asarray(data["wavelength_nm"], dtype=np.float64)
+        cube = np.asarray(data["spectral_density_W_m2_sr_m"], dtype=np.float64)
+        integrated = np.asarray(data["integrated_radiance_W_m2_sr"], dtype=np.float64)
+    cube_per_nm = cube * 1.0e-9
+    figure = plt.figure(figsize=(5.9, 4.6))
+    ax1 = figure.add_subplot(2, 1, 1)
+    mesh = ax1.imshow(
+        np.log10(np.maximum(cube_per_nm, 1.0e-12)),
+        aspect="auto",
+        origin="lower",
+        extent=[
+            float(wavelength_nm[0]),
+            float(wavelength_nm[-1]),
+            float(times[0] * 1.0e6),
+            float(times[-1] * 1.0e6),
+        ],
+        cmap="viridis",
+        interpolation="nearest",
+    )
+    colorbar = figure.colorbar(mesh, ax=ax1, pad=0.02)
+    colorbar.set_label(r"$\log_{10}$ radiance (W m$^{-2}$ sr$^{-1}$ nm$^{-1}$)")
+    ax1.set_xlabel("Wavelength (nm)")
+    ax1.set_ylabel(r"Time ($\mu$s)")
+    ax2 = figure.add_subplot(2, 1, 2)
+    ax2.plot(times * 1.0e6, integrated, color="#275D7F", linewidth=0.8)
+    ax2.axvline(18.0, color="#A75425", linestyle="--", linewidth=0.7)
+    ax2.set_xlabel(r"Time ($\mu$s)")
+    ax2.set_ylabel(r"Integrated radiance ($\mathrm{W\,m^{-2}\,sr^{-1}}$)")
+    save_atlas_figure(
+        "06_time_resolved_spectra",
+        figure,
+        title="脉冲激发与余辉时间分辨光谱",
+        caption=(
+            "AR-08 15-state transient CR 744-756 nm spectrum cube (top) and integrated "
+            "radiance time trace with 18 us pulse marker (bottom); ground-initialized "
+            "simulation-assumption calculation, missing wall/quenching and coupled Ar II kinetics."
+        ),
+        units="W m^-2 sr^-1 nm^-1; time us; integrated radiance W m^-2 sr^-1",
+        sources=["cases/AR-08/transient-evolution.npz", "cases/AR-08/summary.json"],
+    )
+
+    readme_lines = [
+        "# Ar 科研计算图集（Ar Scientific Closure II）",
+        "",
+        "本图集由 `scripts/run_ar_scientific_closure.py` 基于 AR-01–AR-09 权威运行产物生成；"
+        "所有数据为模拟假设/本阶段数值验证，不是实验验证（E4–E6 未宣称）。",
+        "",
+        "复现命令（选择尚不存在的新输出目录）：",
+        "",
+        "```powershell",
+        ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure <新输出目录>",
+        "```",
+        "",
+    ]
+    for entry in figures:
+        readme_lines.extend(
+            [
+                f"## {entry['id']} — {entry['title']}",
+                "",
+                f"- 图注：{entry['caption']}",
+                f"- 单位：{entry['units']}",
+                f"- 来源：{', '.join(f'`{item}`' for item in entry['sources'])}",
+                f"- 文件：{', '.join(f'`atlas/{name}`' for name in entry['files'])}",
+                f"- 复现：`{entry['reproduce_command']}`",
+                "",
+            ]
+        )
+    _write_text(atlas_dir / "README.md", "\n".join(readme_lines))
+    atlas_manifest = {
+        "schema_version": "ar-scientific-closure-atlas/1",
+        "figures": figures,
+        "readme": "atlas/README.md",
+    }
+    _write_json(atlas_dir / "atlas.json", atlas_manifest)
+    return atlas_manifest
 
 
 def run_all(output_directory: Path) -> dict[str, Any]:
@@ -529,7 +1919,10 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     scanning_instrument = _instrument_config(svc, _SCANNING_INSTRUMENT_ID)
     _set_plot_style()
     checks: list[dict[str, Any]] = []
+    plot_gap_checks: list[dict[str, Any]] = []
     case_summaries: list[dict[str, Any]] = []
+    started_at = datetime.now(UTC)
+    started_perf = time.perf_counter()
 
     def record(name: str, passed: bool, details: dict[str, Any]) -> None:
         checks.append({"name": name, "passed": bool(passed), "details": details})
@@ -538,8 +1931,23 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     _write_json(output_directory / "data-readiness.json", readiness)
     record(
         "data_readiness_local_ar_manifests",
-        bool(readiness["all_manifest_raw_hashes_verified"]),
-        {"manifests": len(readiness["manifests"])},
+        bool(
+            readiness["all_manifest_raw_hashes_verified"]
+            and readiness.get("m2_public_inputs_verification", {}).get("verified")
+        ),
+        {
+            "required_manifest_count": readiness["required_manifest_count"],
+            "verified_manifest_count": readiness["verified_manifest_count"],
+            "required_raw_file_count": readiness["required_raw_file_count"],
+            "verified_raw_file_count": readiness["verified_raw_file_count"],
+            "failed_manifest_names": readiness["failed_manifest_names"],
+            "m2_public_inputs_verification": readiness.get("m2_public_inputs_verification"),
+            "ngfsrdw_included": [
+                entry["name"]
+                for entry in readiness["manifests"]
+                if entry["name"].startswith("ngfsrdw_")
+            ],
+        },
     )
     center_m = 750.0e-9
     sigma_m = 20.0e-12
@@ -615,8 +2023,14 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         nearest.append(min(distances))
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
-    mask = e01 > 1e-6
-    ax.semilogy(w01[mask], e01[mask], color="#275D7F", linewidth=0.65)
+    plot_gap_checks.append(
+        {
+            "plot": "AR-01/spectrum",
+            **_plot_masked_spectrum(
+                ax, w01, e01, threshold=1e-6, gap_nm=0.5, color="#275D7F", linewidth=0.65
+            ),
+        }
+    )
     ax.set_xlabel("Wavelength (nm)")
     ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax.set_xlim(200.0, 1100.0)
@@ -729,8 +2143,14 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     basics02 = _check_spectrum_basics(w02, i02, e02, min_nm=200.0, max_nm=1100.0)
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
-    mask = e02 > 1e-6
-    ax.semilogy(w02[mask], e02[mask], color="#275D7F", linewidth=0.65)
+    plot_gap_checks.append(
+        {
+            "plot": "AR-02/spectrum",
+            **_plot_masked_spectrum(
+                ax, w02, e02, threshold=1e-6, gap_nm=0.5, color="#275D7F", linewidth=0.65
+            ),
+        }
+    )
     ax.set_xlabel("Wavelength (nm)")
     ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax.set_xlim(200.0, 1100.0)
@@ -808,11 +2228,17 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     population03_check = _ensure_finite_nonnegative(populations03, "CR population_m3")
     residual03 = float(kinetics03["relative_residual"])
     conservation03 = float(kinetics03["column_conservation_error"])
-    independent03 = _authoritative_cr_matrix_recheck(spec03)
+    independent03 = _independent_cr_steady_reference(spec03)
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
-    mask = e03 > 1e-6
-    ax.semilogy(w03[mask], e03[mask], color="#275D7F", linewidth=0.65)
+    plot_gap_checks.append(
+        {
+            "plot": "AR-03/spectrum",
+            **_plot_masked_spectrum(
+                ax, w03, e03, threshold=1e-6, gap_nm=0.25, color="#275D7F", linewidth=0.65
+            ),
+        }
+    )
     ax.set_xlabel("Wavelength (nm)")
     ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax.set_xlim(650.0, 950.0)
@@ -822,7 +2248,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "spectrum_basics": basics03,
             "kinetics_diagnostics": kinetics03,
-            "authoritative_matrix_recheck": independent03,
+            "independent_cr_steady_reference": independent03,
             "population_nonnegative_finite": population03_check,
             "state_count_is_15": kinetics03["state_count"] == 15,
             "relative_residual_below_1e-11": abs(residual03) < 1.0e-11,
@@ -849,14 +2275,14 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         },
     )
     record(
-        "AR-03_authoritative_cr_matrix_residual_recheck",
+        "AR-03_independent_cr_steady_population_reference",
         bool(
-            independent03["matrix_finite"]
-            and independent03["source_finite"]
-            and independent03["population_finite_nonnegative"]
+            independent03["reference_population_finite_nonnegative"]
             and independent03["state_count"] == 15
-            and independent03["rechecked_relative_residual"] < 1.0e-11
-            and independent03["rechecked_column_conservation_error"] < 1.0e-6
+            and independent03["matrix_matches_authoritative_max_abs"] < 1.0e-12
+            and independent03["svd_relative_residual"] < 1.0e-11
+            and independent03["column_conservation_error"] < 1.0e-6
+            and independent03["max_relative_population_difference_vs_production"] < 1.0e-8
         ),
         independent03,
     )
@@ -1360,6 +2786,7 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     slab_le_intrinsic = bool(np.all(e06_slab <= i06_slab * (1.0 + 1e-12)))
     np.savez_compressed(
         ar06_dir / "spectrum.npz",
+        wavelength_m=w06 * _NM,
         wavelength_nm=w06,
         slab_intrinsic_W_m2_sr_nm=i06_slab,
         slab_emergent_W_m2_sr_nm=e06_slab,
@@ -1368,17 +2795,48 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     )
     _write_csv(
         ar06_dir / "spectrum.csv",
-        ["wavelength_nm", "slab_intrinsic", "slab_emergent", "thin_intrinsic", "thin_emergent"],
         [
-            [float(w), float(a), float(b), float(c), float(d)]
+            "wavelength_m",
+            "wavelength_nm",
+            "slab_intrinsic",
+            "slab_emergent",
+            "thin_intrinsic",
+            "thin_emergent",
+        ],
+        [
+            [
+                float(w) * _NM,
+                _nm_coordinate_text(float(w) * _NM),
+                float(a),
+                float(b),
+                float(c),
+                float(d),
+            ]
             for w, a, b, c, d in zip(w06, i06_slab, e06_slab, i06_thin, e06_thin, strict=True)
         ],
     )
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
-    mask = i06_slab > max(float(np.max(i06_slab)) * 1e-5, 1e-30)
-    ax.semilogy(w06[mask], i06_slab[mask], color="#686868", linewidth=0.65, label="thin intrinsic")
-    ax.semilogy(w06[mask], e06_slab[mask], color="#275D7F", linewidth=0.65, label="slab emergent")
+    threshold06 = max(float(np.max(i06_slab)) * 1e-5, 1e-30)
+    for name, values, color, line_label in (
+        ("AR-06/intrinsic", i06_slab, "#686868", "thin intrinsic"),
+        ("AR-06/emergent", e06_slab, "#275D7F", "slab emergent"),
+    ):
+        plot_gap_checks.append(
+            {
+                "plot": name,
+                **_plot_masked_spectrum(
+                    ax,
+                    w06,
+                    values,
+                    threshold=threshold06,
+                    gap_nm=0.5,
+                    label=line_label,
+                    color=color,
+                    linewidth=0.65,
+                ),
+            }
+        )
     ax.set_xlabel("Wavelength (nm)")
     ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax.legend()
@@ -1404,6 +2862,9 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         {
             "case_id": "AR-06",
             "status": "executed",
+            "evidence_level": s06_slab["evidence_level"],
+            "simulation_assumption_only": True,
+            "experimental_validation": False,
             "slab_run_id": s06_slab["run_id"],
             "thin_run_id": s06_thin["run_id"],
             "max_line_attenuation_fraction": max_attenuation,
@@ -1413,7 +2874,6 @@ def run_all(output_directory: Path) -> dict[str, Any]:
             "slab_peak_emergent": float(np.max(e06_slab)),
             "grid_points": int(w06.size),
             "slab_review_status": s06_slab["review_status"],
-            "evidence_level": s06_slab["evidence_level"],
         },
     )
     record(
@@ -1529,7 +2989,24 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     np.savez_compressed(ar07_dir / "scanning-observation.npz", **scan_arrays)
     figure = plt.figure(figsize=(5.9, 5.6))
     ax1 = figure.add_subplot(3, 1, 1)
-    ax1.plot(w07, e07, linewidth=0.7, color="#275D7F")
+    plot_gap_checks.append(
+        {
+            "plot": "AR-07/source",
+            **_plot_masked_spectrum(
+                ax1, w07, e07, threshold=1e-6, gap_nm=0.5, color="#275D7F", linewidth=0.7
+            ),
+        }
+    )
+    plot_gap_checks.append(
+        {
+            "plot": "AR-07/array_observation",
+            "gap_limit_nm": 1.0,
+            "max_connected_gap_nm": float(np.max(np.diff(obs_axis_nm))),
+            "no_connected_point_exceeds_gap_limit": bool(
+                np.all(np.diff(obs_axis_nm) <= 1.0 + 1e-12)
+            ),
+        }
+    )
     ax1.set_xlabel("Wavelength (nm)")
     ax1.set_ylabel(r"Source radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax2 = figure.add_subplot(3, 1, 2)
@@ -1537,6 +3014,16 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     ax2.set_xlabel("Array detector wavelength (nm)")
     ax2.set_ylabel("Expected counts")
     ax3 = figure.add_subplot(3, 1, 3)
+    plot_gap_checks.append(
+        {
+            "plot": "AR-07/scanning_observation",
+            "gap_limit_nm": 1.0,
+            "max_connected_gap_nm": float(np.max(np.diff(scan_axis_nm))),
+            "no_connected_point_exceeds_gap_limit": bool(
+                np.all(np.diff(scan_axis_nm) <= 1.0 + 1e-12)
+            ),
+        }
+    )
     ax3.plot(scan_axis_nm, scan_counts, linewidth=0.7, color="#686868")
     ax3.set_xlabel("Scanning monochromator wavelength (nm)")
     ax3.set_ylabel("Expected counts")
@@ -1777,9 +3264,26 @@ def run_all(output_directory: Path) -> dict[str, Any]:
     )
     figure = plt.figure(figsize=(5.9, 3.2))
     ax = figure.add_subplot(1, 1, 1)
-    mask09 = i09 > max(float(np.max(i09)) * 1e-5, 1e-30)
-    ax.semilogy(w09[mask09], i09[mask09], color="#686868", linewidth=0.65, label="thin intrinsic")
-    ax.semilogy(w09[mask09], e09[mask09], color="#275D7F", linewidth=0.65, label="slab emergent")
+    threshold09 = max(float(np.max(i09)) * 1e-5, 1e-30)
+    for name, values, color, line_label in (
+        ("AR-09/intrinsic", i09, "#686868", "thin intrinsic"),
+        ("AR-09/emergent", e09, "#275D7F", "slab emergent"),
+    ):
+        plot_gap_checks.append(
+            {
+                "plot": name,
+                **_plot_masked_spectrum(
+                    ax,
+                    w09,
+                    values,
+                    threshold=threshold09,
+                    gap_nm=0.5,
+                    label=line_label,
+                    color=color,
+                    linewidth=0.65,
+                ),
+            }
+        )
     ax.set_xlabel("Wavelength (nm)")
     ax.set_ylabel(r"Spectral radiance ($\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$)")
     ax.legend()
@@ -1845,17 +3349,122 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         }
     )
 
+    # Independent scientific verification references (no production physics changes).
+    independent_validation: dict[str, Any] = {}
+    branching_reference = _shared_upper_branching_reference(snapshot_i, w01, e01)
+    independent_validation["shared_upper_branching_and_intensity"] = branching_reference
+    record(
+        "AR-01_shared_upper_branching_and_integrated_intensity_reference",
+        bool(
+            branching_reference["branching_sum_deviation"] < 1.0e-12
+            and branching_reference["relative_difference"] < 1.0e-8
+        ),
+        branching_reference,
+    )
+    grid_reference = _grid_convergence_reference(svc)
+    independent_validation["grid_convergence"] = grid_reference
+    record(
+        "spectral_sampling_grid_convergence_reference",
+        bool(
+            grid_reference["max_relative_integral_difference"] < 1.0e-4
+            and grid_reference["grid_points_increase_with_finer_sampling"]
+        ),
+        grid_reference,
+    )
+    slab_reference = _uniform_slab_analytic_reference()
+    independent_validation["uniform_slab_analytic"] = slab_reference
+    record(
+        "uniform_slab_analytic_transfer_reference",
+        slab_reference["max_relative_difference"] < 1.0e-12,
+        slab_reference,
+    )
+    transient_reference = _transient_steady_reference(svc)
+    independent_validation["transient_steady_limit"] = transient_reference
+    record(
+        "transient_cr_steady_limit_independent_reference",
+        bool(
+            transient_reference["max_relative_population_difference"] < 1.0e-6
+            and transient_reference["svd_relative_residual"] < 1.0e-11
+            and transient_reference["final_population_min_m3"] >= 0.0
+        ),
+        transient_reference,
+    )
+    instrument_reference = _instrument_count_reference(
+        array_instrument, scanning_instrument, ar07_dir
+    )
+    independent_validation["instrument_count_integration"] = instrument_reference
+    record(
+        "AR-07_array_and_scanning_count_integration_reference",
+        bool(
+            instrument_reference["array"]["total_relative_difference"] < 2.0e-3
+            and instrument_reference["array"]["max_channel_relative_difference"] < 5.0e-2
+            and instrument_reference["scanning"]["total_relative_difference"] < 1.0e-3
+            and instrument_reference["scanning"]["max_channel_relative_difference"] < 1.0e-3
+        ),
+        instrument_reference,
+    )
+    _write_json(
+        output_directory / "independent-validation.json",
+        {
+            "schema_version": "ar-scientific-closure-independent-validation/1",
+            "standards": _SCIENTIFIC_VALIDATION_STANDARDS,
+            "results": independent_validation,
+        },
+    )
+    atlas_manifest = _build_atlas(output_directory, cases_root, plot_gap_checks)
+    _write_json(output_directory / "plot-gap-checks.json", {"checks": plot_gap_checks})
+    record(
+        "scientific_spectrum_plots_no_cross_gap_connections",
+        bool(
+            plot_gap_checks
+            and all(
+                item.get("no_connected_point_exceeds_gap_limit", False) for item in plot_gap_checks
+            )
+        ),
+        {
+            "plot_count": len(plot_gap_checks),
+            "max_connected_gap_nm": max(
+                float(item.get("max_connected_gap_nm", 0.0)) for item in plot_gap_checks
+            ),
+            "checks": plot_gap_checks,
+        },
+    )
+
     for entry in case_summaries:
         case_dir = cases_root / entry["case_id"]
         entry["files"] = sorted(
             path.relative_to(case_dir).as_posix() for path in case_dir.rglob("*") if path.is_file()
         )
 
+    experimental_preparation = _experimental_preparation_status()
+    _write_json(output_directory / "experiment-preparation.json", experimental_preparation)
+    record(
+        "ar_exp_01_experimental_preparation_gap_explicit",
+        bool(
+            not experimental_preparation["local_real_experimental_data_found"]
+            and experimental_preparation["status"] == "BLOCKED_MISSING_EXPERIMENTAL_DATA"
+            and experimental_preparation["experimental_validation"] is False
+        ),
+        {
+            "protocol_id": experimental_preparation["protocol_id"],
+            "status": experimental_preparation["status"],
+            "candidate_local_paths": experimental_preparation["candidate_local_paths"],
+        },
+    )
+
+    finished_at = datetime.now(UTC)
+    elapsed_seconds = time.perf_counter() - started_perf
     manifest = {
-        "schema_version": "ar-scientific-closure/1.0.0",
-        "scientific_closure": "Ar Scientific Closure",
+        "schema_version": "ar-scientific-closure/1.1.0",
+        "scientific_closure": "Ar Scientific Closure II",
         "generated_at": "2026-12-21",
-        "base_commit": _git_head(),
+        "run_metadata": {
+            "started_at_utc": started_at.isoformat(),
+            "finished_at_utc": finished_at.isoformat(),
+            "elapsed_seconds": round(elapsed_seconds, 6),
+            "git_commit": _git_head(),
+            "git_dirty": _git_dirty(),
+        },
         "authoritative_entry_points": [
             "backend.virtual_lab.VirtualLabService.synthesize_spec",
             "backend.virtual_lab.VirtualLabService.observe_spec",
@@ -1865,6 +3474,18 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         "reproduce_command": ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure",
         "data_readiness_file": "data-readiness.json",
         "verification_file": "verification.json",
+        "independent_validation_file": "independent-validation.json",
+        "plot_gap_checks_file": "plot-gap-checks.json",
+        "atlas_manifest_file": "atlas/atlas.json",
+        "experiment_preparation_file": "experiment-preparation.json",
+        "atlas_figure_count": len(atlas_manifest["figures"]),
+        "validation_standards": _SCIENTIFIC_VALIDATION_STANDARDS,
+        "data_review_status": {
+            "nist_asd": "machine_parsed_pending_human_review",
+            "ngfsrdw": "unreviewed / human_review_granted=false",
+            "lxcat_puech": "downloaded_parsed_mapping_pending_human_review",
+            "note": "No source manifest is human-reviewed; all results are simulation assumptions.",
+        },
         "boundaries": {
             "simulation_assumption_only": True,
             "experimental_validation": False,
@@ -1877,7 +3498,8 @@ def run_all(output_directory: Path) -> dict[str, Any]:
         },
     }
     verification = {
-        "schema_version": "ar-scientific-closure-verification/1",
+        "schema_version": "ar-scientific-closure-verification/2",
+        "validation_standards": _SCIENTIFIC_VALIDATION_STANDARDS,
         "checks": checks,
         "passed_count": sum(1 for item in checks if item["passed"]),
         "failed_count": sum(1 for item in checks if not item["passed"]),
@@ -1905,6 +3527,8 @@ def main() -> None:
             indent=2,
         )
     )
+    if result["verification"]["failed_count"] > 0:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

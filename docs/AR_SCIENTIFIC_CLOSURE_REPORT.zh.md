@@ -1,5 +1,8 @@
 # ArSpecTwin — Ar Scientific Closure 阶段报告（AR-01–AR-09）
 
+> 注：本报告为 Ar Scientific Closure 第一阶段记录；PR #49 整改、独立科学验证、图集与实验准备见 [AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md](AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md)。
+
+
 日期：2026-12-21。分支：`codex/ar-scientific-closure`，基线 `main @ 781d0f8`（含 PR #46 合并提交与 PR #45 主线 `6957e89`）。
 
 本阶段按收敛规划冻结新物种/新架构扩张：PR #47、PR #48 保留但不纳入 `main`，暂停 V0.17 与非 Ar 物种开发；所有案例通过既有权威入口 `VirtualLabService.synthesize_spec`、`VirtualLabService.observe_spec` 与 `backend.virtual_sweep.run_workbench_sweep` 执行，未新增平行物理实现。脚本仅负责编排、导出、绘图与独立核对记录。

@@ -1,3 +1,13 @@
+## 2026-12-21 Ar Scientific Closure II（PR #49 整改、独立验证与图集）
+
+1. **改动**。更新 `scripts/run_ar_scientific_closure.py`：严格数据就绪检查（8 来源/14 文件、NGFSRDW、M2 绑定与反例原因）、失败非零退出、`.17g`/Decimal 坐标 CSV、运行元数据、采样峰值/真实跃迁分离、gap-safe 光谱绘图与图集生成、6 类独立参考验证、实验准备状态；新增 `tests/test_ar_scientific_closure_ii.py`（14 passed）与 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`、`docs/AR_SCIENTIFIC_CLOSURE_II_VALIDATION.zh.md`、`docs/AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md`。
+2. **能力**。数据就绪假通过关闭并覆盖缺失/空映射/非法格式/摘要错误/NGFSRDW 缺失与篡改反例；验证失败非零退出且保留 `verification.json`；9 个 Ar 案例重跑输出 30 项全部通过；CSV 坐标亚 ULP 精度保留；真实 NIST/CR 跃迁表与采样峰值表分离；16 项光谱图检查无跨空白错误连线；独立 SVD/分支比/网格/平板/瞬态/仪器计数参考达到预设标准；6 幅图集及 AR-EXP-01 实验方案完成。
+3. **命令与结果**。`python -m scripts.run_ar_scientific_closure` → 9 案例、30 项检查全通过（`checks_failed=0`）；`pytest tests/test_ar_scientific_closure_ii.py tests/test_v091_scientific_regressions.py tests/test_v09_authoritative_entries.py -q` → 32 passed；`ruff check .`、`mypy src backend`（502 文件）、导入边界、19 项架构守卫、`arspectwin.verify`（43 backend、前端 lint 0/0/build）、教材检查均通过；冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+4. **科学影响**。未修改生产物理模型、常数、默认假设、算法、容差、实验门禁或冻结契约；全部为模拟假设/本阶段数值验证（E2、`simulation_assumption_only=true`、`experimental_validation=false`），未宣称 E4–E6；层 D、`m2_eedf`、`EXP-AR-v1.0.0` 门禁不变；真实实验数据缺失已显式记录，未伪造结果。
+5. **已知问题与未运行项**。本地无真实纯氩实验光谱，AR-EXP-01 保持 `BLOCKED_MISSING_EXPERIMENTAL_DATA`；NIST/LXCat/NGFSRDW 清单仍为机器解析或 unreviewed，未完成人工审查；真实 Ar I/Ar II 耦合 CR 仍阻塞；未运行完整未过滤全量 pytest 与远端 CI（等待更新 PR #49）。
+6. **接续计划**。等待固定提交独立只读复审并更新 PR #49；下一里程碑需负责人提供合法实验数据/标定元数据或层 D 许可数据后按退出条件推进。接手建议：任务与起始提交｜PR #49 固定提交复审与后续数据准入；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查与数据准入规划、`high`；选择理由｜需分离复核科学验证口径与数据许可；交付与验收｜复审无未闭环 Critical/Required、CI 通过、门禁不变。
+
+
 ## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
 
 ## 2026-12-21 Ar Scientific Closure（AR-01–AR-09 实际模拟与验证）

@@ -2,6 +2,11 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-21 Ar Scientific Closure II（PR #49 整改、独立验证与图集）
+
+在 `main@781d0f8` 与 PR #49 基础上完成 Closure II：严格核验 8 个必需数据来源/14 个原始与辅助文件（含实际使用的 NGFSRDW stage157/158 共 7 个原始文件，全部 SHA-256 匹配；M2 loader 12 个来源绑定验证通过）；修复验证失败退出码、CSV 精度/运行时间/提交身份、采样峰值与真实跃迁表分离、审查状态与模拟假设边界及跨空白连线；新增 14 项反例/行为测试与 6 类独立参考验证（CR SVD 布居、共享上能级分支/强度、网格收敛、均匀平板解析、瞬态稳态极限、阵列/扫描计数积分），生成 6 幅 Ar 科研图集与 AR-EXP-01 实验准备方案。9 个案例、30 项检查全部通过；全部保持模拟假设/本阶段数值验证（E2，未宣称 E4–E6），真实实验数据缺失与层 D 耦合 CR 阻塞已显式记录；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`。
+
+
 ## 2026-12-21 Ar Scientific Closure（AR-01–AR-09 实际运行与验证）
 
 基线 `main @ 781d0f8`（PR #46 合并后），分支 `codex/ar-scientific-closure`。按阶段审查规划冻结横向扩张：PR #47/#48 保留但不并入 `main`，暂停 V0.17 与非 Ar 物种开发。通过既有权威入口实际执行 AR-01–AR-09 九个 Ar 科研计算案例（含 HiPIMS 高密度模拟工况、同源阵列/扫描仪器对照与独立 CR 矩阵残差核对），生成 `reports/ar-scientific-closure-20261221/` 下的可复现配置、CSV/NPZ、谱图、数据就绪清单与 23 项独立验证记录（全部通过）：AR-01/AR-02 独立 Einstein A/布居辐射复算相对差 6.21e-8/1.72e-8；AR-03/AR-05 CR 残差与守恒通过既有容差；AR-06 自吸收最大衰减 0.4617、光学薄极限差 0；AR-07 源身份一致且 256 通道有效；AR-08 脉冲峰值在 18 µs。全部为模拟假设/本阶段数值验证（E2、`simulation_assumption_only=true`、`experimental_validation=false`），未宣称 E4–E6；真实实验对照与层 D 耦合 CR 仍阻塞；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`AR_COUPLED_CR_READINESS=blocked` 不变；`contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。详见 `docs/AR_SCIENTIFIC_CLOSURE_REPORT.zh.md`。
