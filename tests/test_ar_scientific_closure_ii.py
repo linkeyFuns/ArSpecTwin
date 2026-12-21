@@ -246,6 +246,19 @@ def test_run_all_preserves_verification_report_when_aborted(
     assert manifest["status"] == "aborted"
 
 
+def test_run_all_existing_path_preserves_error_without_aborted_report(tmp_path: Path) -> None:
+    existing_dir = tmp_path / "existing"
+    existing_dir.mkdir()
+    with pytest.raises(FileExistsError):
+        closure.run_all(existing_dir)
+    assert not (existing_dir / "verification.json").exists()
+    existing_file = tmp_path / "existing-file.txt"
+    existing_file.write_text("keep-me", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        closure.run_all(existing_file)
+    assert existing_file.read_text(encoding="utf-8") == "keep-me"
+
+
 def test_csv_coordinate_precision_preserves_sub_ulp_wavelengths(tmp_path: Path) -> None:
     first_m = 6.704e-7
     second_m = first_m + 1.06e-22

@@ -3005,13 +3005,14 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
             ),
         }
     )
+    observed_gap_limit = _SCIENTIFIC_VALIDATION_STANDARDS["plot_max_connected_gap_nm"]
     plot_gap_checks.append(
         {
             "plot": "AR-07/array_observation",
-            "gap_limit_nm": 1.0,
+            "gap_limit_nm": observed_gap_limit,
             "max_connected_gap_nm": float(np.max(np.diff(obs_axis_nm))),
             "no_connected_point_exceeds_gap_limit": bool(
-                np.all(np.diff(obs_axis_nm) <= 1.0 + 1e-12)
+                np.all(np.diff(obs_axis_nm) <= observed_gap_limit + 1e-12)
             ),
         }
     )
@@ -3025,10 +3026,10 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
     plot_gap_checks.append(
         {
             "plot": "AR-07/scanning_observation",
-            "gap_limit_nm": 1.0,
+            "gap_limit_nm": observed_gap_limit,
             "max_connected_gap_nm": float(np.max(np.diff(scan_axis_nm))),
             "no_connected_point_exceeds_gap_limit": bool(
-                np.all(np.diff(scan_axis_nm) <= 1.0 + 1e-12)
+                np.all(np.diff(scan_axis_nm) <= observed_gap_limit + 1e-12)
             ),
         }
     )
@@ -3522,10 +3523,11 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
 
 def run_all(output_directory: Path) -> dict[str, Any]:
     """Run closure and preserve a failure verification report when execution aborts."""
+    existed_before = output_directory.exists()
     try:
         return _run_all_impl(output_directory)
     except Exception as error:
-        if output_directory.exists():
+        if not existed_before and output_directory.is_dir():
             verification_path = output_directory / "verification.json"
             manifest_path = output_directory / "manifest.json"
             if not verification_path.exists():
