@@ -25,7 +25,7 @@
 |---|---|
 | 清单解析失败/非字典/缺少 `raw_artifact.path` 时跳过摘要核验而错误通过 | `_check_required_data` 对每份必需清单要求内容为非空映射、必需 `raw_artifact`/`files` 字段、路径在仓库内、摘要格式合法、文件存在且 SHA-256 精确匹配；任何缺失均计入失败原因与失败清单，顶层 `all_manifest_raw_hashes_verified` 必须同时满足清单数、文件数与零失败 |
 | 验证失败仍返回退出码 0 | `main()` 在打印汇总后，若 `failed_count > 0` 抛出 `SystemExit(1)`；`verification.json` 与 `manifest.json` 在退出前已写入 |
-| 新增反例测试 | `tests/test_ar_scientific_closure_ii.py` 覆盖清单缺失、空映射、非法 YAML、缺原始字段、原始文件缺失、摘要格式非法、摘要不匹配、NGFSRDW 缺失/篡改、全空清单假通过；共 15 passed |
+| 新增反例测试 | `tests/test_ar_scientific_closure_ii.py` 覆盖清单缺失、空映射、非法 YAML、缺原始字段、原始文件缺失、摘要格式非法、摘要不匹配、NGFSRDW 缺失/篡改、全空清单假通过；共 16 passed |
 | 上一轮非阻塞审查建议 | CR 复核名称与说明改为“权威矩阵/布居复核”；残差阈值对齐既有 `< 1e-11`、列守恒 `< 1e-6`；Voigt 参数扩展为 `σ_G=20 pm`、`γ_L=5 pm`、±40 nm；`manifest.json` 文件列表动态扫描；补充 `base_commit`/运行时间/提交身份；区分采样峰值与真实跃迁表 |
 
 ## 3. 数据就绪与 NGFSRDW 核验
