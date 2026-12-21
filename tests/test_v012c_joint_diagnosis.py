@@ -479,6 +479,18 @@ def test_joint_archive_contains_complete_evidence_and_tamper_rejects(
         validate_joint_diagnosis_archive(manifest_path)
 
     manifest_path, _ = write_joint_diagnosis_archive(
+        comparison, tmp_path / "joint-archive-json-tamper",
+    )
+    text = manifest_path.read_text(encoding="utf-8")
+    tampered_text = (
+        text.replace('"accepted": true', '"accepted": NaN', 1)
+        if '"accepted": true' in text else '{"bad": NaN}'
+    )
+    manifest_path.write_text(tampered_text, encoding="utf-8")
+    with pytest.raises(ValueError, match="non-standard JSON"):
+        validate_joint_diagnosis_archive(manifest_path)
+
+    manifest_path, _ = write_joint_diagnosis_archive(
         comparison, tmp_path / "joint-archive-tamper",
     )
     original = json.loads(manifest_path.read_text(encoding="utf-8"))

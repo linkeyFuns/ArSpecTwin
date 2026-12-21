@@ -1121,8 +1121,6 @@ def validate_joint_diagnosis_archive(manifest_path: str | Path) -> dict[str, Any
         if accepted or reasons:
             raise ValueError("caution joint diagnosis must carry no rejection reasons")
     elif verdict == "reliable_under_model_assumptions":
-        if accepted and reasons:
-            raise ValueError("accepted joint diagnosis must not carry rejection reasons")
         if reasons:
             raise ValueError("reliable joint diagnosis must not carry rejection reasons")
     else:

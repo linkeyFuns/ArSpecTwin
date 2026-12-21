@@ -463,13 +463,32 @@ def validate_research_workflow_archive(
     ):
         raise ValueError("workflow evidence_archive stage is invalid")
     diagnosis_stage = stage_by_name["parameter_diagnosis"]
-    if payload.get("status") == "completed":
-        if len(stage_names) != 4 or diagnosis_stage["status"] != "completed":
-            raise ValueError("completed workflow archive requires completed diagnosis")
+    status = payload.get("status")
+    if status == "completed":
+        if len(stage_names) != 4 or any(
+            stage["status"] != "completed" for stage in stages
+        ):
+            raise ValueError("completed workflow archive requires all stages completed")
         if diagnosis is None:
             raise ValueError("completed workflow archive requires diagnosis payload")
-    elif diagnosis_stage["status"] == "completed" and diagnosis is None:
-        raise ValueError("completed diagnosis stage requires diagnosis payload")
+    else:
+        if all(stage["status"] == "completed" for stage in stages):
+            raise ValueError("blocked workflow archive requires a non-completed stage")
+        if diagnosis_stage["status"] == "completed":
+            raise ValueError("blocked workflow archive cannot carry completed diagnosis")
+        if len(stage_names) == 5:
+            if payload.get("prepared_spectrum_sha256") is not None:
+                raise ValueError(
+                    "blocked workflow archive with evidence_archive requires no prepared "
+                    "spectrum"
+                )
+            if blocked_reason != "blocked_missing_calibration" and blocked_reason != (
+                "blocked_missing_authorization"
+            ):
+                raise ValueError(
+                    "blocked workflow archive with evidence_archive requires prerequisite "
+                    "blocked_reason"
+                )
     if diagnosis is not None and diagnosis_stage["status"] != "completed":
         raise ValueError("diagnosis payload requires completed diagnosis stage")
     return payload

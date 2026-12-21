@@ -191,6 +191,17 @@ def test_normalized_workflow_stages_archive_and_read_only_raw(tmp_path: Path) ->
     archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
     with pytest.raises(ValueError, match="cannot carry blocked_reason"):
         validate_research_workflow_archive(archive.manifest_path)
+    tampered["blocked_reason"] = None
+    tampered["stages"][2]["status"] = "blocked"
+    archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="all stages completed"):
+        validate_research_workflow_archive(archive.manifest_path)
+    tampered["stages"][2]["status"] = "completed"
+    tampered["status"] = "blocked"
+    tampered["blocked_reason"] = "theory_observation_comparison_not_ready"
+    archive.manifest_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="non-completed stage"):
+        validate_research_workflow_archive(archive.manifest_path)
     archive.manifest_path.write_text('{"bad": NaN}', encoding="utf-8")
     with pytest.raises(ValueError, match="non-standard JSON"):
         validate_research_workflow_archive(archive.manifest_path)
