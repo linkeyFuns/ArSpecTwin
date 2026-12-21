@@ -376,6 +376,37 @@ CAPABILITY_REGISTRY: tuple[ModelCapabilityRecord, ...] = (
             "Tabulated Maxwellian EEDF only (transient non-Maxwellian EEDF not implemented).",
         ),
     ),
+    ModelCapabilityRecord(
+        capability_id="species_independent_boltzmann_catalog",
+        preset_id="species_general",
+        label="物种无关给定布居独立叠加（目录驱动，合成验证 E3）",
+        species=("He I", "H I"),
+        temporal_regime="steady_state",
+        database_coverage="User-supplied typed species catalog (synthetic fixtures in V0.15)",
+        computable_transitions="Catalog-declared radiative transitions for arbitrary species",
+        kinetics_state_space="Given per-species Boltzmann/prescribed states (not coupled kinetics)",
+        catalog_coverage_nm=(45.0, 7000.0),
+        executable_coverage_nm=(190.0, 1100.0),
+        validated_coverage_nm=(200.0, 1100.0),
+        diagnostic_coverage_nm=None,
+        wavelength_valid_nm=(190.0, 1100.0),
+        supported_wavelength_media=("vacuum", "air"),
+        supported_transfer_modes=("optically_thin",),
+        supported_instrument_kinds=(
+            "ideal_spectrum",
+            "array_spectrometer",
+            "scanning_monochromator",
+        ),
+        diagnostic_applicable=False,
+        diagnostic_scope="Species-agnostic forward architecture verification only",
+        evidence_level="E3",
+        review_status="simulation_assumption_only",
+        explicit_limitations=(
+            "Given per-species populations are not self-consistent plasma kinetics.",
+            "Real He I/H I atomic data admission and E4-E6 validation pending approval.",
+            "Argon legacy presets remain reference implementations, not the species boundary.",
+        ),
+    ),
 )
 
 CAPABILITY_BY_PRESET: dict[ScientificPresetId, ModelCapabilityRecord] = {

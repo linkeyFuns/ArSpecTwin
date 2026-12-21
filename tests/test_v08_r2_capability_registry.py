@@ -27,7 +27,7 @@ from backend.virtual_lab import VirtualLabService, VirtualPhysicsRequest
 
 
 def test_r2_capability_registry_completeness_and_explicit_limitations() -> None:
-    assert len(CAPABILITY_REGISTRY) == 8
+    assert len(CAPABILITY_REGISTRY) == 9
     assert set(CAPABILITY_BY_PRESET) == {
         "ar_i",
         "ar_i_ar_ii",
@@ -37,6 +37,7 @@ def test_r2_capability_registry_completeness_and_explicit_limitations() -> None:
         "m2_eedf",
         "ar_n2",
         "transient_ar_i",
+        "species_general",
     }
     assert CAPABILITY_BY_PRESET["m2_eedf"].review_status == "unreviewed"
     assert any(
@@ -127,7 +128,7 @@ def test_r2_rest_capabilities_and_preflight_rejection(tmp_path: Path, monkeypatc
     r_cap = client.get("/api/scene-lab/virtual/capabilities")
     assert r_cap.status_code == 200
     data = r_cap.json()
-    assert len(data["capabilities"]) == 8
+    assert len(data["capabilities"]) == 9
     assert "ar_ii_state_resolved_cr_kinetics" in data["unimplemented_do_not_claim"]
 
     # Pre-flight compatibility endpoint identifies disjoint N2 band without throwing 500

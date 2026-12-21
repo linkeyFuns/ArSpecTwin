@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-21 V0.15 战略纠偏：物种无关科学架构
+
+在分支 `codex/v015-species-agnostic`（基线 `main @ 6957e89`）完成通用等离子体光谱科学架构整改：新增严格类型化物种目录契约（物种、粒子态、辐射跃迁、来源、过程网络含电子变化与电荷守恒、粒子库存与通用布居组件），开放受限字符串 `SpeciesId` 并新增目录驱动 `species_general` 能力/预设与 `species_general_independent` 算子，经既有 `ScientificModelSpec → CapabilityRegistry → ScientificTaskDispatcher` 链分派到只复用既有线辐射/线型/`SpectrumV2` 原语的通用正演；耦合 CR 数据集新增统一目录适配器并保留 `AdmittedKinetics` 门禁与 E3 边界。以原创 He I/H I 合成夹具验证同一入口正演、Boltzmann 与给定能态等价、电荷守恒/过程网络拒绝、同一仪器观测单物种与混合光谱；未导入真实 He I/H I 数据（NIST ASD 许可仍待确认，真实数据留待 V0.16）。仪器三状态与多软件只读接口保持，未建设采集系统或新增平台入口；已实现/已验证/待数据/仅设计分类及 V0.16–V0.20 路线见 [V0.15 报告](V015_SPECIES_AGNOSTIC_ARCHITECTURE.zh.md)。冻结契约、层 D/EXP-AR 等阻塞状态不变。
 ## 2026-12-21 V0.11-A 数据独立的耦合碰撞辐射计算引擎合入 main
 
 经负责人授权，[PR #42](https://github.com/linkeyFuns/ArSpecTwin/pull/42) 已合入 `main`（merge commit `0df10be`，包含代码提交 `b6b640c` 与验收记录 `0099b2b`；远端源分支已自动删除）。交付 ADF07 单温度点与严格数值解析规则（R1/R2）、ADF04/ADF07/ADF11 原始解析结果到规范 `KineticProcess` 的显式转换接口（R3，独立验证单位、方向与形状，禁止有效系数冒充逐态基元过程）、完善后的通用耦合 CR 引擎（多能级/多电荷态、激发/去激发、辐射、二体/三体、开闭边界、稳态/瞬态、守恒、适用域与不确定度记录）以及基于既有 `atomic_cr_spectrum`/`forward_spectrum`/通用仪器的合成正演与 NPZ/清单归档校验链。合并前 CI run 50646310994 全绿（frontend、quality 3.12/3.13；full 在 PR 跳过）；合并后 push CI run 50648392548：success（frontend、quality 3.12、quality 3.13 pass，full skipped）。本地全量 CI 等效测试（`b6b640c`）3665 passed / 38 skipped / 378 deselected / 6 warnings；新增测试 21 passed；相关回归 132 passed / 1 skipped；覆盖率回归 404 passed / 1 skipped；19 项架构守卫 failed: 0；Ruff、mypy 491、OpenAPI、导入边界、教材、正演重放、前端 23 tests/lint/build/E2E 7 通过。全新只读复审固定提交 `0099b2b` 无 Critical/Required（首轮发现的 1 项小写 `d/e` 零值 token 误判已修复并补测）。全部输入为原创 synthetic 夹具，未下载/导入受限真实数据，不宣称真实 Ar 数据或实验验证；冻结 `contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变；`EXP-AR-v1.0.0` 仍 `PAUSED / BLOCKED`、`m2_eedf` 仍 `unreviewed`、层 D 仍 `BLOCKED`；未创建标签或发布。后续按 [V0.11-A 文档](V011A_COUPLED_CR_ENGINE.zh.md) §7 推进受许可真实数据与独立验证。

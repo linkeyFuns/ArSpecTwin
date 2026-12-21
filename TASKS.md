@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-21 V0.15 战略纠偏：物种无关科学架构（进行中）
+
+基线与分支：`main @ 6957e89`，任务分支 `codex/v015-species-agnostic`。目标从平台化/跨软件集成转向科学严谨、可扩展的通用低温等离子体光谱科学架构：新增 `species_contract.py`（严格类型化物种、粒子态、跃迁、来源、过程网络、粒子库存、独立布居组件）、`species_forward.py`（复用既有线辐射/线型/SpectrumV2 的通用给定布居正演）、`species_kinetics_adapter.py`（耦合 CR 数据集映射到统一目录且不解除门禁）；`ScientificModelSpec` 扩展 `SpeciesId`/`species_general` 能力与预设、统一算子 `species_general_independent`；He I/H I 合成夹具验证非 Ar 同一入口与仪器独立性。真实 He I/H I 数据因 NIST 许可待确认而仅完成来源核查，不导入。详见 [V0.15 报告](docs/V015_SPECIES_AGNOSTIC_ARCHITECTURE.zh.md)。
+
 ## 2026-12-21 V0.13-R0/R1/R2 与 V0.14-A/B 连续整改
 
 基线 `main @ dd68c31`，PR #45 分支 `codex/v012bcd-v013ab-cr-platform`（候选 `591b93c`）。本轮以质量收口、架构统一与科学计算加固为核心，不增加功能数量；保持单一权威实现、L0–L6、合成 E2/E3 边界与冻结 `contract_v2.py`。

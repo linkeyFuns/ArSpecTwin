@@ -1,3 +1,12 @@
+## 2026-12-21 V0.15 战略纠偏与物种无关架构（进行中）
+
+1. **改动**。新增 `species_contract.py`（严格物种目录、粒子态、辐射跃迁、来源、过程网络、粒子库存、独立布居组件）、`species_forward.py`、`species_kinetics_adapter.py`；`scientific_spec.py` 将 `SpeciesId` 从封闭枚举改为受限字符串并新增 `species_general` 预设与 `species_catalog`，`capability_registry.py`/`parameter_consumption.py`/`backend/virtual_lab.py` 接入 `species_general_independent` 统一算子；新增 `tests/test_v015_species_agnostic_architecture.py`；更新 OpenAPI/TypeScript 与 V0.15 文档。
+2. **能力**。非 Ar（He I/H I）合成源谱通过同一 ScientificModelSpec→Dispatcher→VirtualLabService 入口正演；通用粒子库存电荷守恒与过程网络电子变化门禁；耦合 CR 数据集可映射统一目录并保持准入/E3 边界；仪器层确认无物种分支。
+3. **命令与结果**。V0.15 新测试 4 passed；taxonomy/能力/模型规格定向 15 passed；Ruff 全仓通过；mypy 505 文件通过；19 项架构守卫 failed: 0；OpenAPI/TS 已同步；完整回归、CI/full CI 与独立审查待执行。
+4. **科学影响**。未修改已验证公式/算法/容差/门禁或冻结契约；全部验证为原创合成 E3，真实 He I/H I 数据许可待确认，未宣称 E4–E6。
+5. **已知问题与未运行项**。真实 He I/H I 数据未导入；通用耦合 CR 仅完成目录适配、尚未替换既有求解入口；物理展宽/自吸收/连续谱对通用物种暂不支持并在预检拒绝；未运行常规/full CI 与独立源码复审。
+6. **接续计划**。运行完整回归、前端与常规/full CI，启动固定提交独立只读复审，处理 Critical/Required 后汇报；V0.16+ 按报告路线推进真实许可数据与通用动力学网络。接手建议：任务与起始提交｜V0.15 验证与复审，起点本分支；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写收尾与独立只读审查分离、`high`；选择理由｜需核对通用契约、非 Ar 验证与冻结边界；交付与验收｜完整回归/CI 通过、固定提交无未闭环 Critical/Required、门禁不变。
+
 ## 2026-12-21 V0.14-B 稳定候选验收（固定代码提交 `3eaef64`）
 
 1. **改动**。完成 R0/R1/R2/V0.14-A/B 验收收口：三轮独立只读审查整改（严格 JSON、归档路径隔离、标定契约、能力注册与五段式身份、联合完整归档、批准记录校验、工作流归档状态/阶段反向一致性），恢复 CI 实测 `measured` 合规报告，补全任务与验收矩阵文档。

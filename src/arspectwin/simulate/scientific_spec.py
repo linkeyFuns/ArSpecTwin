@@ -20,6 +20,11 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
 from arspectwin.schemas import StrictModel, WavelengthMedium
+from arspectwin.simulate.species_contract import (
+    SpeciesCatalogSpec,
+    SpeciesId,
+    SpeciesIndependentPopulationSpec,
+)
 
 
 def _reject_bool_num(value: Any) -> Any:
@@ -32,7 +37,6 @@ NoBoolFloat = Annotated[float, BeforeValidator(_reject_bool_num)]
 
 ChargeBalanceMode = Literal["independent", "require_quasineutral_argon_only"]
 
-SpeciesId = Literal["Ar I", "Ar II", "N2"]
 CouplingRegime = Literal["single_species", "independent_superposition"]
 TemporalRegime = Literal["steady_state", "transient"]
 MolecularCouplingModel = Literal["hund_case_b_spin_summed", "exact_3pi_triplet_reference"]
@@ -51,6 +55,7 @@ ScientificPresetId = Literal[
     "m2_eedf",
     "ar_n2",
     "transient_ar_i",
+    "species_general",
 ]
 
 VACUUM_CONTINUUM_DENSITY_REQUIRED = "requested vacuum continuum requires positive electron density"
@@ -252,6 +257,56 @@ PHYSICAL_QUANTITY_DICTIONARY: tuple[PhysicalQuantityEntry, ...] = (
         unit="1 (dimensionless)",
         definition="Effective Biberman free-bound recombination factor for electron-ion continuum.",
         domain="[0, 10]",
+    ),
+    PhysicalQuantityEntry(
+        field_name="species_excitation_temperature_eV",
+        symbol="T_exc,s",
+        unit="eV",
+        definition=(
+            "Per-species effective Boltzmann excitation temperature in a species catalog "
+            "population component (not T_e)."
+        ),
+        domain="(0.1, 20.0] eV",
+    ),
+    PhysicalQuantityEntry(
+        field_name="species_upper_column_density_m2",
+        symbol="N_u,s",
+        unit="m^-2",
+        definition=(
+            "Per-species total upper-state column density over the selected catalog "
+            "radiative transitions."
+        ),
+        domain="(0, 1e26] m^-2",
+    ),
+    PhysicalQuantityEntry(
+        field_name="state_column_density_m2",
+        symbol="N_i",
+        unit="m^-2",
+        definition=(
+            "Prescribed particle-state column density for one catalog state "
+            "(given population, not kinetics)."
+        ),
+        domain="[0, 1e26] m^-2",
+    ),
+    PhysicalQuantityEntry(
+        field_name="species_number_density_m3",
+        symbol="n_s",
+        unit="m^-3",
+        definition=(
+            "Species number density used in the generic particle inventory and charge "
+            "balance."
+        ),
+        domain="[0, 1e28] m^-3",
+    ),
+    PhysicalQuantityEntry(
+        field_name="net_charge_density_m3",
+        symbol="rho_q/e",
+        unit="m^-3",
+        definition=(
+            "Net charge density sum_i(Z_i n_i) - n_e from catalog species charges and "
+            "electron density."
+        ),
+        domain="signed m^-3",
     ),
 )
 
@@ -489,7 +544,8 @@ PopulationModelSpec = Annotated[
     | ReducedCRSteadyPopulationSpec
     | ReducedCRTransientPopulationSpec
     | MolecularRotationalBoltzmannSpec
-    | PrescribedArN2SuperpositionSpec,
+    | PrescribedArN2SuperpositionSpec
+    | SpeciesIndependentPopulationSpec,
     Field(discriminator="kind"),
 ]
 
@@ -613,6 +669,9 @@ class ScientificModelSpec(StrictModel):
     radiation_structure: RadiationStructureSpec
     transfer_model: TransferModelSpec = Field(default_factory=TransferModelSpec)
     spectral_representation: SpectralRepresentationSpec
+    species_catalog: SpeciesCatalogSpec | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     @model_validator(mode="after")
     def _validate_cross_layer_consistency(self) -> Self:
@@ -667,6 +726,67 @@ class ScientificModelSpec(StrictModel):
                 raise ValueError("molecular_rotational_boltzmann requires species=('N2',)")
             if self.radiation_structure.molecular_coupling is None:
                 raise ValueError("N2 SPS requires explicit molecular_coupling")
+        elif isinstance(pop, SpeciesIndependentPopulationSpec):
+            if self.species_catalog is None:
+                raise ValueError("species_independent_population requires species_catalog")
+            catalog = self.species_catalog
+            catalog_species = catalog.species_by_id()
+            if species != set(catalog_species):
+                raise ValueError("species composition must match species_catalog species")
+            component_species = {item.species_id for item in pop.components}
+            if component_species != species:
+                raise ValueError(
+                    "population components must cover each catalog species exactly once"
+                )
+            if self.transfer_model.mode != "optically_thin":
+                raise ValueError("species_independent_population supports optically_thin only")
+            if self.radiation_structure.broadening_mode != "manual":
+                raise ValueError(
+                    "species_independent_population supports manual broadening only"
+                )
+            if self.radiation_structure.molecular_coupling is not None:
+                raise ValueError(
+                    "species_independent_population does not consume molecular_coupling"
+                )
+            if self.radiation_structure.include_continuum:
+                raise ValueError("species_independent_population does not consume continuum")
+            states = catalog.state_by_id()
+            for component in pop.components:
+                if component.kind == "boltzmann_upper_column":
+                    for state_id in component.selected_upper_state_ids:
+                        state = states.get(state_id)
+                        if state is None or state.species_id != component.species_id:
+                            raise ValueError(
+                                "selected_upper_state_ids must reference states of the "
+                                "component species"
+                            )
+                else:
+                    for entry in component.populations:
+                        state = states.get(entry.state_id)
+                        if state is None or state.species_id != component.species_id:
+                            raise ValueError(
+                                "prescribed populations must reference states of the "
+                                "component species"
+                            )
+            if pop.inventory is not None:
+                residual = pop.inventory.net_charge_density_m3(catalog_species)
+                if pop.inventory.charge_balance_mode == "require_zero_net_charge":
+                    scale = max(
+                        1.0,
+                        float(pop.inventory.electron_density_m3),
+                        *(
+                            float(item.number_density_m3)
+                            for item in pop.inventory.species_densities
+                        ),
+                    )
+                    if abs(residual) > 1.0e-12 * scale:
+                        raise ValueError(
+                            f"inventory violates charge conservation: residual={residual:.3e} m^-3"
+                        )
+        elif self.species_catalog is not None:
+            raise ValueError(
+                "species_catalog is only valid with species_independent_population"
+            )
         elif isinstance(pop, PrescribedArN2SuperpositionSpec):
             if species != {"Ar I", "N2"}:
                 raise ValueError("prescribed_ar_n2_superposition requires species=('Ar I', 'N2')")
@@ -675,14 +795,23 @@ class ScientificModelSpec(StrictModel):
             if self.transfer_model.mode != "optically_thin":
                 raise ValueError("Ar/N2 superposition supports optically_thin transfer only")
 
-        inferred = self.inferred_preset_id()
-        descriptor = SCIENTIFIC_PRESETS_BY_ID[inferred]
-        if species != set(descriptor.species):
-            raise ValueError(f"population model {pop.kind!r} requires species={descriptor.species}")
-        if self.species_composition.coupling_regime != descriptor.coupling_regime:
-            raise ValueError(f"{inferred} requires coupling_regime={descriptor.coupling_regime!r}")
-        if "N2" not in species and self.radiation_structure.molecular_coupling is not None:
-            raise ValueError("molecular_coupling requires N2 composition")
+        if isinstance(pop, SpeciesIndependentPopulationSpec):
+            inferred: ScientificPresetId = "species_general"
+            if "N2" not in species and self.radiation_structure.molecular_coupling is not None:
+                raise ValueError("molecular_coupling requires a molecular species contract")
+        else:
+            inferred = self.inferred_preset_id()
+            descriptor = SCIENTIFIC_PRESETS_BY_ID[inferred]
+            if species != set(descriptor.species):
+                raise ValueError(
+                    f"population model {pop.kind!r} requires species={descriptor.species}"
+                )
+            if self.species_composition.coupling_regime != descriptor.coupling_regime:
+                raise ValueError(
+                    f"{inferred} requires coupling_regime={descriptor.coupling_regime!r}"
+                )
+            if "N2" not in species and self.radiation_structure.molecular_coupling is not None:
+                raise ValueError("molecular_coupling requires N2 composition")
         if self.preset_id is not None and self.preset_id != inferred:
             raise ValueError(f"preset_id={self.preset_id!r} does not match science: {inferred!r}")
 
@@ -703,17 +832,22 @@ class ScientificModelSpec(StrictModel):
                 if self.radiation_structure.molecular_coupling == "exact_3pi_triplet_reference"
                 else "n2_sps"
             )
+        if isinstance(pop, SpeciesIndependentPopulationSpec):
+            return "species_general"
         return "ar_n2"
 
     def active_physical_state_payload(self) -> dict[str, Any]:
         """Return ONLY active physical-state fields (excludes numerical sampling/window)."""
-        return {
+        payload: dict[str, Any] = {
             "temporal_regime": self.temporal_regime,
             "species_composition": self.species_composition.model_dump(mode="json"),
             "population_model": self.population_model.model_dump(mode="json"),
             "radiation_structure": self.radiation_structure.model_dump(mode="json"),
             "transfer_model": self.transfer_model.model_dump(mode="json"),
         }
+        if self.species_catalog is not None:
+            payload["species_catalog"] = self.species_catalog.model_dump(mode="json")
+        return payload
 
 
 class ScientificPresetDescriptor(StrictModel):
@@ -801,6 +935,18 @@ SCIENTIFIC_PRESETS: tuple[ScientificPresetDescriptor, ...] = (
         default_population_kind="prescribed_ar_n2_superposition",
         molecular_coupling="hund_case_b_spin_summed",
         scientific_notes="Ar I 仅含两条合成紫外示例线（357.66/360.65 nm），非耦合动力学。",
+    ),
+    ScientificPresetDescriptor(
+        preset_id="species_general",
+        label="物种无关给定布居独立叠加（目录驱动）",
+        species=(),
+        coupling_regime="independent_superposition",
+        temporal_regime="steady_state",
+        default_population_kind="species_independent_population",
+        scientific_notes=(
+            "由物种目录与给定布居组件驱动；给定布居不是自洽动力学，"
+            "非 Ar 验证不替代 E4–E6。"
+        ),
     ),
     ScientificPresetDescriptor(
         preset_id="transient_ar_i",

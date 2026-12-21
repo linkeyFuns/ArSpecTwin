@@ -55,7 +55,7 @@ def _with_window(spec, lo_nm: float, hi_nm: float, *, medium: WavelengthMedium |
 
 
 def test_c01_capability_registry_four_tier_coverage_invariants() -> None:
-    assert len(CAPABILITY_REGISTRY) == 8
+    assert len(CAPABILITY_REGISTRY) == 9
     for rec in CAPABILITY_REGISTRY:
         assert rec.wavelength_valid_nm == rec.executable_coverage_nm
         assert rec.catalog_coverage_nm[0] <= rec.executable_coverage_nm[0]

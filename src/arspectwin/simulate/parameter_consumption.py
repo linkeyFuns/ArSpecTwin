@@ -32,6 +32,7 @@ from arspectwin.simulate.scientific_spec import (
     ReducedCRTransientPopulationSpec,
     ScientificModelSpec,
 )
+from arspectwin.simulate.species_contract import SpeciesIndependentPopulationSpec
 
 OperatorKey = Literal[
     "ar_boltzmann_broadband",
@@ -41,6 +42,7 @@ OperatorKey = Literal[
     "n2_sps_triplet_reference",
     "ar_n2_independent_superposition",
     "transient_ar_i_stiff_cr",
+    "species_general_independent",
 ]
 
 ALL_OPERATOR_KEYS: tuple[OperatorKey, ...] = (
@@ -51,6 +53,7 @@ ALL_OPERATOR_KEYS: tuple[OperatorKey, ...] = (
     "n2_sps_triplet_reference",
     "ar_n2_independent_superposition",
     "transient_ar_i_stiff_cr",
+    "species_general_independent",
 )
 
 ParameterConsumptionStatus = Literal[
@@ -104,6 +107,8 @@ def resolve_operator_key(spec: ScientificModelSpec) -> OperatorKey:
         return "ar_n2_independent_superposition"
     if isinstance(pop, ReducedCRTransientPopulationSpec):
         return "transient_ar_i_stiff_cr"
+    if isinstance(pop, SpeciesIndependentPopulationSpec):
+        return "species_general_independent"
     raise ValueError(f"Unsupported population_model kind: {pop.kind!r}")
 
 
@@ -519,6 +524,22 @@ OPERATOR_PARAMETER_CONSUMPTION_MATRIX: tuple[OperatorConsumptionProfile, ...] = 
             supports_max_rotational_quantum=False,
             supports_source_grid_points=True,
             supports_transient_solver=True,
+        ),
+    ),
+    OperatorConsumptionProfile(
+        operator_key="species_general_independent",
+        supported_broadening_modes=("manual",),
+        supported_photon_energy_conventions=(
+            "level_energy_difference",
+            "hc_over_tabulated_wavelength",
+        ),
+        entries=_common_non_broadband_entries(
+            operator_label="species_general_independent",
+            supports_photon_convention=True,
+            supports_n2_bands=False,
+            supports_max_rotational_quantum=False,
+            supports_source_grid_points=False,
+            supports_transient_solver=False,
         ),
     ),
 )

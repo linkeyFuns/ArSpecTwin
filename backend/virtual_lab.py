@@ -175,6 +175,7 @@ _AIR_NIST_SOURCES = {
 }
 VirtualPhysicsMode = Literal[
     "ar_i", "ar_i_ar_ii", "n2_sps", "n2_triplet", "m2_cr", "m2_eedf", "ar_n2", "transient_ar_i",
+    "species_general",
 ]
 _BOLTZMANN_FIELDS = {
     "source_min_nm", "source_max_nm", "excitation_temperature_eV", "gas_temperature_K",
@@ -193,6 +194,7 @@ _PHYSICAL_FIELDS: dict[VirtualPhysicsMode, set[str]] = {
     "m2_eedf": _CR_WIDTHS | {"eedf", "line_of_sight_m"},
     "ar_n2": {"ar_n2", "line_of_sight_m", "ar_n2_gaussian_sigma_nm", "n2_gaussian_sigma_nm"},
     "transient_ar_i": _CR_WIDTHS | {"transient"},
+    "species_general": set(),
 }
 
 
@@ -1324,6 +1326,7 @@ class VirtualLabService:
         dispatcher.register("n2_sps_triplet_reference", self._op_n2_sps_triplet_reference)
         dispatcher.register("ar_n2_independent_superposition", self._op_ar_n2_superposition)
         dispatcher.register("transient_ar_i_stiff_cr", self._op_transient_ar_i)
+        dispatcher.register("species_general_independent", self._op_species_general_independent)
         return dispatcher
 
     @property
@@ -1407,6 +1410,7 @@ class VirtualLabService:
             "m2_cr": (m2_available, ar_windows),
             "m2_eedf": (m2_eedf_available, ar_windows),
             "transient_ar_i": (m2_available, ((744.0, 756.0), (748.0, 754.0))),
+            "species_general": (True, ((350.0, 750.0), (400.0, 700.0))),
         }
         return VirtualLabPresetsResponse(
             ar_i_available=ar_i_available,
@@ -1616,6 +1620,42 @@ class VirtualLabService:
             coupling_regime=mixed.coupling_regime,
             n2_coupling_model=mixed.n2_coupling_model,
             missing_physics=mixed.missing_physics,
+        )
+
+    def _op_species_general_independent(
+        self,
+        ctx: ValidatedModelContext,
+        numerical: NumericalSynthesisOptions,
+        *,
+        legacy_request: VirtualPhysicsRequest | None = None,
+    ) -> _CachedPhysicsEntry:
+        from arspectwin.simulate.species_forward import (
+            synthesize_species_independent_spectrum,
+        )
+
+        try:
+            result = synthesize_species_independent_spectrum(ctx.spec, numerical)
+        except ValueError as err:
+            raise SimulatorInvalidRequestError(sanitize_paths(str(err))) from err
+        return _CachedPhysicsEntry(
+            cache_id=uuid.uuid4().hex[:12],
+            request=legacy_request,
+            scientific_spec=ctx.spec,
+            numerical_options=numerical,
+            species_mode="species_general",
+            intrinsic=result.spectrum,
+            emergent=result.spectrum,
+            spectrum_sha256=_sha256_spectrum(result.spectrum),
+            line_counts=result.line_counts,
+            scientific_scope=(
+                "物种目录驱动的给定布居独立叠加（非自洽动力学）；"
+                "仅合成 E3 正演架构验证，不宣称真实等离子体诊断或 E4–E6。"
+            ),
+            review_status="simulation_assumption_only",
+            source_sha256_by_role=result.source_sha256_by_role,
+            species_spectra=result.species_spectra,
+            coupling_regime=ctx.spec.species_composition.coupling_regime,
+            missing_physics=result.explicit_limitations,
         )
 
     def _op_transient_ar_i(
