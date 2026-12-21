@@ -80,7 +80,7 @@
 - 定向与回归：`tests/test_v015_species_agnostic_architecture.py` + `tests/test_v016_species_extension.py`：17 passed；V0.8–V0.16 及后端相关套件：207 passed；`tests/test_v091_scientific_model_spec.py` 等核心回归通过；五组历史 Ar 正演基准重放 `5 cases matched exactly.`；冻结 `contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。
 - 静态与架构：`ruff check .` 通过；`mypy src backend` 507 文件无问题；`scripts/audit_package_imports.py --check` 通过（507 模块、128 包边、既有包环/模块环未新增）；19 项架构守卫 failed: 0（并在守卫 13 增加通用物种契约/正演/恢复模块不得硬编码物种名称常量的检查；本地报告为 `static_presence_only`，带覆盖率 JSON 的 CI 实测待远端运行）；`python -m arspectwin.verify` 通过；OpenAPI/TypeScript 一致；教材检查通过（0 断链、0 缺失锚点）。
 - 前端：`npm run lint` 0 warning/0 error；`npm run build` 通过；`npm test` 23 passed；Playwright E2E 9 passed（含同一模拟入口选择 `species_general_al_cu_synthetic` 并合成/展示 E3 结果）。
-- 未执行/待完成：未推送到远端，GitHub 3.12/3.13 常规 CI 与 full CI 未运行；全量未过滤 pytest 未执行；固定提交独立只读复审待完成后记录；未经负责人授权不合并、不发布。
+- 未执行/待完成：本地全量过滤覆盖率回归未在收尾窗口内完成（运行 30 余分钟后停止，不宣称通过）；远端 GitHub 3.12/3.13 常规 CI 与 full CI 已随 PR #47 推送触发，结果待检查；未经负责人授权不合并、不发布。
 
 ## 8. 前端工作台架构一致性报告
 
