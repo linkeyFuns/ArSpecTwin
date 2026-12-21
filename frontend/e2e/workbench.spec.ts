@@ -488,6 +488,29 @@ test('runs synthetic coupled-CR workbench with stale, cancel, failure and archiv
     await page.unroute(`**${simulateEndpoint}`)
   }
 
+  // Editing while pending invalidates the request: a late response must not display stale results.
+  const editArrived = Promise.withResolvers<void>()
+  const editRelease = Promise.withResolvers<void>()
+  await page.route(`**${simulateEndpoint}`, async (route) => {
+    const response = await route.fetch()
+    editArrived.resolve()
+    await editRelease.promise
+    await route.fulfill({ response })
+  })
+  await page.getByRole('button', { name: '运行合成模拟', exact: true }).click()
+  try {
+    await editArrived.promise
+    await temperature.fill('2.4')
+    await expect(page.getByText(/耦合 CR 结果已过期/)).toBeVisible()
+    editRelease.resolve()
+    await page.waitForTimeout(100)
+    await expect(page.getByText(/耦合 CR 结果已过期/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: '合成观测结果' })).toHaveCount(0)
+  } finally {
+    editRelease.resolve()
+    await page.unroute(`**${simulateEndpoint}`)
+  }
+
   // Invalid input surfaces the backend error and never fabricates a result.
   await temperature.fill('0')
   const rejected = responseFor(page, simulateEndpoint)

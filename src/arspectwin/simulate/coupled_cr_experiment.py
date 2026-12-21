@@ -541,6 +541,23 @@ def validate_coupled_cr_observation_binding(
         observation.instrument_config_sha256
     ):
         raise ValueError("observation effective instrument identity disagrees with provenance")
+    identity = coupled_cr_experiment_identity(spec)
+    identity_provenance = {
+        "kinetics_payload_sha256": identity.kinetics_payload_sha256,
+        "kinetics_rate_table_sha256": identity.rate_table_sha256,
+        "kinetics_admission_sha256": identity.admitted_manifest_sha256 or "",
+        "optical_depth_source_kind": identity.optical_depth_source_kind,
+        "transfer_mode": identity.transfer_mode,
+        "optical_depth_identity_sha256": _canonical_sha256(
+            identity.payload["optical_depth"]
+        ),
+        "optical_depth_numerical_sha256": str(
+            identity.payload["optical_depth"].get("numerical_sha256") or ""
+        ),
+    }
+    for key, value in identity_provenance.items():
+        if provenance.get(key) != value:
+            raise ValueError(f"observation provenance {key} does not match experiment spec")
     if spec.mode == "transient":
         window = spec.exposures[0]
         try:
@@ -742,6 +759,12 @@ def make_coupled_cr_observation(
         "kinetics_admission_sha256": identity.admitted_manifest_sha256 or "",
         "run_identity_sha256": identity.identity_sha256,
         "optical_depth_source_kind": identity.optical_depth_source_kind,
+        "optical_depth_identity_sha256": _canonical_sha256(
+            identity.payload["optical_depth"]
+        ),
+        "optical_depth_numerical_sha256": str(
+            identity.payload["optical_depth"].get("numerical_sha256") or ""
+        ),
         "transfer_mode": identity.transfer_mode,
         "baseline_instrument_model_sha256": identity.baseline_instrument_sha256,
         "effective_instrument_model_sha256": identity.effective_instrument_sha256,

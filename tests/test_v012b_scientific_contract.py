@@ -273,6 +273,31 @@ def test_scientific_identity_changes_with_inputs_and_problem_hashes() -> None:
     assert observation.source_provenance["transfer_mode"] == "uniform_slab"
 
 
+def test_observation_binding_rejects_kinetics_and_tau_provenance_mismatch() -> None:
+    spec = _steady_spec()
+    observation = make_coupled_cr_observation(
+        spec, {"electron_temperature_eV": 2.2, "electron_density_m3": 1.0e17},
+        observation_id="provenance-obs", noisy_seed=None, noise_model="noise_free_uniform",
+    )
+    parameters = (_temperature_spec(), _density_spec())
+    changed_kinetics = _steady_spec(dataset=_dataset(rate_scale=2.0))
+    with pytest.raises(ValueError, match="kinetics_payload_sha256"):
+        bind_coupled_cr_inference_problem(
+            changed_kinetics, observation, problem_id="changed-kinetics",
+            parameter_specs=parameters,
+        )
+    tau = synthetic_test_optical_depth(
+        spec.wavelength_m, wavelength_medium=WavelengthMedium.VACUUM, scale=0.2,
+        confirm_test_only=True,
+    )
+    changed_tau = _steady_spec(optical_depth=tau)
+    with pytest.raises(ValueError, match="transfer_mode"):
+        bind_coupled_cr_inference_problem(
+            changed_tau, observation, problem_id="changed-tau",
+            parameter_specs=parameters,
+        )
+
+
 def test_fixed_and_free_instrument_parameter_binding_semantics() -> None:
     spec = _steady_spec()
     baseline_params = {"electron_temperature_eV": 2.2, "electron_density_m3": 1.0e17}

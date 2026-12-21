@@ -122,7 +122,9 @@ export function CoupledCRWorkbench() {
   const [runs, setRuns] = useState<RunListResponse | null>(null)
   const [replay, setReplay] = useState<ReplayResponse | null>(null)
   const sequence = useRef(0)
+  const replaySequence = useRef(0)
   const controllerRef = useRef<AbortController | null>(null)
+  const replayControllerRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -134,6 +136,11 @@ export function CoupledCRWorkbench() {
         }
       })
     return () => controller.abort()
+  }, [])
+
+  useEffect(() => () => {
+    controllerRef.current?.abort()
+    replayControllerRef.current?.abort()
   }, [])
 
   const refreshRuns = async () => {
@@ -158,6 +165,14 @@ export function CoupledCRWorkbench() {
 
   const updateForm = (patch: Partial<FormState>) => {
     setForm((prev) => ({ ...prev, ...patch }))
+    if (requestStatus === 'pending') {
+      sequence.current += 1
+      controllerRef.current?.abort()
+      controllerRef.current = null
+      setResult(null)
+      setRequestStatus('stale')
+      return
+    }
     if (requestStatus === 'valid') {
       setRequestStatus('stale')
       setResult(null)
@@ -232,9 +247,16 @@ export function CoupledCRWorkbench() {
   }
 
   const replayRun = async (runId: string) => {
+    const mySequence = ++replaySequence.current
+    replayControllerRef.current?.abort()
+    const controller = new AbortController()
+    replayControllerRef.current = controller
     try {
-      setReplay(await coupledCrApi.replay(runId))
+      const payload = await coupledCrApi.replay(runId, { signal: controller.signal })
+      if (mySequence !== replaySequence.current) return
+      setReplay(payload)
     } catch (err) {
+      if (mySequence !== replaySequence.current || isAbortError(err)) return
       setError(err instanceof Error ? err.message : String(err))
     }
   }

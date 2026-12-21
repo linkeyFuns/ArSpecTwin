@@ -77,6 +77,31 @@ def _finite_or_none(value: float | None) -> float | None:
     return number if np.isfinite(number) else None
 
 
+def _reject_steady_transient_fields(
+    mode: str,
+    pulse_duration_s: float,
+    afterglow_duration_s: float,
+    initial_population_scale: float,
+    exposure_start_s: float,
+    exposure_end_s: float,
+) -> None:
+    if mode != "steady":
+        return
+    offending: list[str] = []
+    if initial_population_scale != 1.0:
+        offending.append("initial_population_scale")
+    if pulse_duration_s != 0.2:
+        offending.append("pulse_duration_s")
+    if afterglow_duration_s != 1.0:
+        offending.append("afterglow_duration_s")
+    if exposure_start_s != 0.0 or exposure_end_s != 0.2:
+        offending.append("exposure_start_s/exposure_end_s")
+    if offending:
+        raise ValueError(
+            f"transient-only parameter(s) not supported in steady mode: {offending}"
+        )
+
+
 class CoupledCRSimulateRequest(StrictModel):
     mode: Literal["steady", "transient"] = "steady"
     electron_temperature_eV: NoBoolFloat = Field(default=2.2, gt=0.0, le=10.0)
@@ -97,6 +122,14 @@ class CoupledCRSimulateRequest(StrictModel):
             total = self.pulse_duration_s + self.afterglow_duration_s
             if self.exposure_end_s > total + 1e-12:
                 raise ValueError("exposure window exceeds pulse + afterglow duration")
+        _reject_steady_transient_fields(
+            self.mode,
+            float(self.pulse_duration_s),
+            float(self.afterglow_duration_s),
+            float(self.initial_population_scale),
+            float(self.exposure_start_s),
+            float(self.exposure_end_s),
+        )
         return self
 
 
@@ -128,6 +161,20 @@ class CoupledCRSensitivityRequest(StrictModel):
     line_window_nm: NoBoolFloat = Field(default=5.0, gt=0.0, le=100.0)
     band_count: int = Field(default=4, ge=1, le=16)
     save_artifact: bool = False
+
+    @model_validator(mode="after")
+    def _validate_sensitivity_window(self) -> CoupledCRSensitivityRequest:
+        _reject_steady_transient_fields(
+            self.mode,
+            float(self.pulse_duration_s),
+            float(self.afterglow_duration_s),
+            1.0,
+            float(self.exposure_start_s),
+            float(self.exposure_end_s),
+        )
+        if self.mode == "transient" and self.exposure_end_s <= self.exposure_start_s:
+            raise ValueError("exposure_end_s must exceed exposure_start_s")
+        return self
 
 
 class CoupledCRJointRequest(StrictModel):
@@ -658,6 +705,13 @@ class CoupledCRWorkbenchService:
         temporary.write_bytes(payload)
         replace_with_retry(temporary, path)
 
+    def _result_digest_payload(self, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+        normalized = dict(payload)
+        normalized["run_id"] = None
+        if kind == "scan":
+            normalized["elapsed_s"] = 0.0
+        return normalized
+
     def _persist(self, kind: str, request: StrictModel, response: StrictModel) -> str:
         run_id = uuid4().hex[:12]
         root = self.runs_root
@@ -665,8 +719,8 @@ class CoupledCRWorkbenchService:
         directory = _inside_runs_root(root / run_id, root)
         directory.mkdir(exist_ok=False)
         request_payload = request.model_dump(mode="json")
-        result_without_run = response.model_copy(update={"run_id": None}).model_dump(mode="json")
         result_payload = response.model_copy(update={"run_id": run_id}).model_dump(mode="json")
+        result_without_run = self._result_digest_payload(kind, result_payload)
         manifest = {
             "schema_version": "1.0.0",
             "status": "synthetic_workbench_only",
@@ -769,8 +823,9 @@ class CoupledCRWorkbenchService:
             or manifest.get("experimental_validation") is not False
         ):
             raise SimulatorUnavailableError("coupled-CR archive manifest or request hash mismatch")
-        result_without_run = dict(result)
-        result_without_run["run_id"] = None
+        result_without_run = self._result_digest_payload(
+            str(manifest.get("kind", "")), result,
+        )
         if manifest.get("result_sha256") != _digest(result_without_run):
             raise SimulatorUnavailableError("coupled-CR archive result hash mismatch")
         return manifest, request, result
@@ -782,8 +837,9 @@ class CoupledCRWorkbenchService:
                 if not directory.is_dir() or not RUN_ID_PATTERN.fullmatch(directory.name):
                     continue
                 try:
+                    safe_directory = _inside_runs_root(directory, self.runs_root)
                     manifest = json.loads(
-                        (directory / "manifest.json").read_text(encoding="utf-8")
+                        (safe_directory / "manifest.json").read_text(encoding="utf-8")
                     )
                     if manifest.get("status") != "synthetic_workbench_only":
                         continue
@@ -842,7 +898,9 @@ class CoupledCRWorkbenchService:
             raise SimulatorUnavailableError(
                 f"coupled-CR archive replay failed: {error}"
             ) from error
-        replayed_sha = _digest(fresh.model_dump(mode="json"))
+        replayed_sha = _digest(
+            self._result_digest_payload(str(kind), fresh.model_dump(mode="json"))
+        )
         archived_sha = str(manifest["result_sha256"])
         kind_value = cast(
             Literal["simulate", "scan", "sensitivity", "joint"], kind,

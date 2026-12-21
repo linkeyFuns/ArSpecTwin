@@ -85,6 +85,22 @@ def test_coupled_cr_status_simulate_transient_and_validation(
         json={"electron_density_m3": -1.0},
     )
     assert bad_density.status_code == 422
+    for transient_only in (
+        {"initial_population_scale": 5.0},
+        {"pulse_duration_s": 2.0},
+        {"afterglow_duration_s": 3.0},
+        {"exposure_start_s": 0.1, "exposure_end_s": 0.4},
+    ):
+        rejected = client.post(
+            "/api/scene-lab/virtual/coupled-cr/simulate",
+            json={"mode": "steady", **transient_only},
+        )
+        assert rejected.status_code == 422, rejected.text
+    rejected_sensitivity = client.post(
+        "/api/scene-lab/virtual/coupled-cr/sensitivity",
+        json={"mode": "steady", "pulse_duration_s": 2.0},
+    )
+    assert rejected_sensitivity.status_code == 422
 
 
 def test_coupled_cr_scan_sensitivity_and_joint_endpoints(
@@ -193,6 +209,21 @@ def test_coupled_cr_archive_query_replay_cli_and_tamper(
     replay_payload = replay.json()
     assert replay_payload["replay_matched"] is True
     assert replay_payload["archived_result_sha256"] == replay_payload["replayed_result_sha256"]
+
+    saved_scan = client.post(
+        "/api/scene-lab/virtual/coupled-cr/scan",
+        json={
+            "mode": "steady", "axis": "electron_temperature_eV",
+            "values": [2.0, 2.2], "save_artifact": True,
+        },
+    )
+    assert saved_scan.status_code == 200, saved_scan.text
+    scan_run_id = saved_scan.json()["run_id"]
+    scan_replay = client.post(
+        f"/api/scene-lab/virtual/coupled-cr/runs/{scan_run_id}/replay",
+    )
+    assert scan_replay.status_code == 200, scan_replay.text
+    assert scan_replay.json()["replay_matched"] is True
 
     # CLI executes the same authoritative service for simulation and replay.
     request_file = tmp_path / "simulate.json"
