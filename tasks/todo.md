@@ -1,3 +1,12 @@
+## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，仅文档）
+
+1. **改动**。新增 `docs/V016_SPECIES_ROADMAP_AL_CU.zh.md`：全库物种—物理模型—计算算子—数据需求—验证状态矩阵，逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断的通用性和科学适用条件；明确 Ar 基准、Al 通用迁移验证、Cu 可扩展性验证、N/N₂ 及离子后延、Ti 及其他金属暂缓；修订 V0.16–V0.20 路线与验收标准；同步 `docs/ROADMAP.md`、V0.15 报告 §8、`docs/project_status.zh.md`、`tasks/plan.md`、`TASKS.md`、`CHANGELOG.md`。
+2. **能力**。形成后续物种扩展的权威路线与矩阵；结论为薄线给定布居、线型、平板传输、`SpectrumV2`、虚拟仪器与诊断契约为 `REUSABLE`；Ar 专用中性气体宽带模型、展宽/连续谱默认参数与 4s 自吸收覆盖需泛化为严格类型化物种数据（`EXTEND_REQUIRED`）；Al/Cu 真实原子、展宽与 CR 数据未获许可前为 `BLOCKED_DATA`，仅允许原创合成夹具 `EXPERIMENTAL_SYNTHETIC_ONLY`/E3；稳态/瞬态 CR 复用通用耦合 CR 引擎与 `AdmittedKinetics`，不新建引擎。
+3. **命令与结果**。`python docs/textbook/verify_textbook.py`（结果见下）；`git diff --check`；仅文档变更，无代码/测试重构，未改变 Ar 数值回归。
+4. **科学影响**。未修改物理公式、数值算法、默认假设、科学容差、实验门禁或冻结契约；未导入、下载或虚构任何真实 Al/Cu/N/N₂ 数据、许可或批准记录；不宣称 E4–E6。
+5. **已知问题与未运行项**。矩阵为静态文档，机器可读能力清单与数据许可盘点留待 V0.16 实现；Al/Cu/N/N₂ 合成夹具与通用 CR 接入 ADR 尚未实施；PR #47 未合并、未发布。
+6. **接续计划**。待负责人审阅路线后启动 V0.16：先做物种无关中性气体/配分函数/展宽与连续谱参数抽象设计及 Al 合成目录验证，保持 Ar 回归与全部阻塞门禁。接手建议：任务与起始提交｜V0.16 通用能力泛化与 Al 合成验证设计，起点本轮文档提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜需同时保证算子统一、科学数据边界与 Ar 回归；交付与验收｜V0.16 测试与设计/ADR、Ar 回归不变、无受限数据。
+
 ## 2026-12-21 V0.15 战略纠偏与物种无关架构（固定提交 `cfdb724`）
 
 1. **改动**。新增 `species_contract.py`、`species_forward.py`、`species_kinetics_adapter.py`；`scientific_spec.py` 开放受限字符串 `SpeciesId` 并新增 `species_general` 能力/预设与 `species_catalog`（仅通用模型允许），`capability_registry.py`/`parameter_consumption.py`/`backend/virtual_lab.py`/`scene_lab.py` 接入统一算子与 422 拒绝；响应/归档透出证据等级与电荷残差；新增 V0.15 测试及战略报告/映射表/路线文档；同步 OpenAPI/TS 与 V0.16–V0.20 路线。

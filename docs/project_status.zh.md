@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂）
+
+完成后续物种扩展与科研路线修订：物种优先级明确为 **Ar（既有科学回归基准）→ Al（通用能力迁移验证）→ Cu（新架构可扩展性验证）→ N、N₂ 及其离子**，Ti 及其他金属暂缓。建立全库物种—物理模型—计算算子—数据需求—验证状态矩阵，并逐项审查给定布居、旧 Ar 中性气体 Boltzmann、稳态/瞬态 CR、物理展宽、自吸收、连续谱、辐射传输、虚拟仪器与多观测诊断能力：薄线给定布居、`SpectrumV2`、平板传输、虚拟仪器与诊断契约可跨物种复用；Ar 专用的中性气体宽带模型、展宽常数、4s 自吸收覆盖与连续谱默认参数需泛化为严格类型化物种数据；Al/Cu 真实原子/碰撞数据未获许可前保持 `BLOCKED`，仅允许原创合成夹具 `EXPERIMENTAL_SYNTHETIC_ONLY`/E3。修订后的 V0.16–V0.20 路线与验收标准见 [V0.16 路线修订](V016_SPECIES_ROADMAP_AL_CU.zh.md) 与 [ROADMAP.md](ROADMAP.md)；未改代码、物理公式、容差或门禁，冻结契约与层 D/m2_eedf/EXP-AR 状态不变。
+
 ## 2026-12-21 V0.15 战略纠偏：物种无关科学架构
 
 在分支 `codex/v015-species-agnostic`（基线 `main @ 6957e89`）完成通用等离子体光谱科学架构整改：新增严格类型化物种目录契约（物种、粒子态、辐射跃迁、来源、过程网络含电子变化与电荷守恒、粒子库存与通用布居组件），开放受限字符串 `SpeciesId` 并新增目录驱动 `species_general` 能力/预设与 `species_general_independent` 算子，经既有 `ScientificModelSpec → CapabilityRegistry → ScientificTaskDispatcher` 链分派到只复用既有线辐射/线型/`SpectrumV2` 原语的通用正演；耦合 CR 数据集新增统一目录适配器并保留 `AdmittedKinetics` 门禁与 E3 边界。以原创 He I/H I 合成夹具验证同一入口正演、Boltzmann 与给定能态等价、电荷守恒/过程网络拒绝、同一仪器观测单物种与混合光谱；未导入真实 He I/H I 数据（NIST ASD 许可仍待确认，真实数据留待 V0.16）。仪器三状态与多软件只读接口保持，未建设采集系统或新增平台入口；已实现/已验证/待数据/仅设计分类及 V0.16–V0.20 路线见 [V0.15 报告](V015_SPECIES_AGNOSTIC_ARCHITECTURE.zh.md)。冻结契约、层 D/EXP-AR 等阻塞状态不变。

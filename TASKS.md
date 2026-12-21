@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-21 V0.16 后续开发路线修订（Ar→Al→Cu→N/N₂，仅文档）
+
+按负责人要求修订后续路线：物种优先级 **Ar 回归基准 → Al 通用能力迁移验证 → Cu 可扩展性验证 → N/N₂ 及离子**，Ti 及其他金属暂缓。新增 [V0.16 路线修订与全库矩阵](docs/V016_SPECIES_ROADMAP_AL_CU.zh.md)（物种—物理模型—算子—数据需求—验证状态矩阵、现有给定布居/稳态与瞬态 CR/Boltzmann/展宽/自吸收/连续谱/传输/虚拟仪器逐项通用性审查、缺失数据 `BLOCKED`/`EXPERIMENTAL_SYNTHETIC_ONLY` 边界、V0.16–V0.20 与验收标准），同步更新 `docs/ROADMAP.md`、V0.15 报告 §8、`docs/project_status.zh.md`、`tasks/plan.md`、`tasks/todo.md`、`CHANGELOG.md`。未修改代码、物理公式、数值算法、容差、门禁或冻结契约；未导入/虚构真实 Al/Cu/N 数据，未合并或发布。验证：`python docs/textbook/verify_textbook.py`；`git diff --check`。
+
 ## 2026-12-21 V0.15 战略纠偏：物种无关科学架构（固定代码提交 `cfdb724`）
 
 基线 `main @ 6957e89`，任务分支 `codex/v015-species-agnostic`（PR #47）。已完成：严格类型化物种目录契约、目录驱动通用给定布居正演与统一算子 `species_general_independent`、`species_general` 能力/预设（仅全量 ScientificModelSpec 入口）、耦合 CR 数据集统一目录适配（保留 AdmittedKinetics 准入与 E3 边界）、He I/H I 合成夹具同一入口正演与仪器独立性验证、多软件职责/接口设计与 V0.16–V0.20 路线。未修改物理公式、数值算法、容差、门禁或冻结契约；真实 He/H 数据未导入（NIST 许可待确认）。
