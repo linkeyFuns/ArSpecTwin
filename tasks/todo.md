@@ -1,3 +1,12 @@
+## 2026-12-22 ATM-01：Ar Coupled Theoretical Simulation
+
+1. **改动**。新增 `src/arspectwin/simulate/ar_coupled_theory.py`：23 态 Ar I/Ar II 参数化理论预设、64 条动力学过程（详细平衡正逆激发/退激发、分支电离、RR/DR/TBR、Ar II 内部碰撞）、27 条辐射跃迁、逐过程来源记录、稳态/光谱/截断/长时间极限/积分校验辅助。修改 `backend/coupled_cr_workbench.py` 接入 `preset="atm01_ar_coupled_23state"` 并在现有响应/归档中记录预设，默认夹具不变；重新生成 `frontend/src/api/generated/api.generated.ts` 与架构合规报告。新增 `scripts/run_atm01_coupled_theory.py`、`tests/test_atm01_ar_coupled_theory.py`、`docs/ATM_01_AR_COUPLED_THEORETICAL_REPORT.zh.md`。
+2. **能力**。现有耦合 CR 求解器/光谱/时间线/扫描/敏感性工作流可实际求解 23 态 Ar I/Ar II 理论模型；工作台可输入 Te/ne/脉冲参数运行稳态或瞬态、查看光谱计数/布居并归档回放；ATM-01A–H 产物包括 48 工况布居矩阵、分量/混合光谱、逐线辐亮度、倍率敏感性、消融、瞬态、模型对照、Ar III 截断对照和 8 组 PNG/PDF/SVG 图谱。
+3. **命令与结果**。`.venv/Scripts/python.exe scripts/run_atm01_coupled_theory.py` → 48 工况、64 过程/27 跃迁、基准 Ar II 分数 0.12282、最大稳态残差 1.52e-17、独立稠密差 1.20e-9、瞬态长时差 2.62e-10、光谱积分误差 5.61e-15、单位一致性 2.69e-16；`pytest tests/test_atm01_ar_coupled_theory.py tests/test_v013a_coupled_cr_workbench.py tests/test_v011a_coupled_cr_engine.py -q` → 17 passed；Ruff、mypy（503 源文件）、19 项架构守卫、`arspectwin.verify`、教材检查与冻结 blob 通过。
+4. **科学影响**。首次以现有耦合 CR 引擎实际运行带 Ar I/Ar II 电荷收支的 23 态理论计算与二维参数空间；明确所有速率/能级/A 为参数化假设，结果仅 E2/E3 理论计算，不替代数据准入、生产模型批准或实验验证；未改变生产物理公式、常数、算法、容差或科学门禁。
+5. **已知问题与未运行项**。Ar II 能级/A 与全部碰撞/复合速率为假设；固定外部 Te/ne；Te=1 eV 时 Ar II 4p 小布居被规范求解器裁剪导致 476/481 比值不可用；TBR 在基准密度域作用极弱、Ar III 仅开放损失近似；未做 E4–E6 实验验证、未推送/未合并、未运行远端 CI。
+6. **接续计划**。固定提交独立只读审查与 PR（需负责人授权远端写入）；下一里程碑 ATM-02 聚焦 Maxwellian/非 Maxwellian EEDF 与时间分辨光谱，复用本预设与既有 EEDF 求解器。接手建议：任务与起始提交｜ATM-01 固定提交独立审查与 ATM-02 规划，起点本轮提交；智能体或平台｜Codex Desktop 或独立只读会话（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现分离、`high`；选择理由｜需核对参数化假设边界、能量/速率单位与实验结果不可冒充；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变、ATM-01 产物可复现。
+
 ## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
 
 1. **改动**。更新 `scripts/run_ar_scientific_closure.py`：AR-08 图集 `pcolormesh` 非均匀物理坐标（光栅化）；CSV 改用 `csv.writer` 标准转义与 `.17g`/十进制坐标；原子数据库跃迁/逐线计算强度/采样峰/仪器观测峰分离；新增 `AR-LINE-01` 特征谱线分析案例、`atomic-data-review-checklist.json`、图集验证与 `AR-EXP-01` 阻塞/计划元数据；新增 CSV 转义测试；新增 `docs/AR_VISUALIZATION_REMEDIATION.zh.md`、`docs/AR_CHARACTERISTIC_LINE_ANALYSIS.zh.md`、`docs/AR_CORE_ATOMIC_DATA_REVIEW_CHECKLIST.zh.md`、`docs/AR_APPLICATION_READINESS_REPORT.zh.md`，更新 `docs/AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md`。
