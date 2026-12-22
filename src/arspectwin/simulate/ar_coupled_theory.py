@@ -52,6 +52,7 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from arspectwin.simulate.broadband_forward import build_broadband_source_grid
 from arspectwin.simulate.coupled_cr_experiment import CoupledCRExperimentSpec
 from arspectwin.simulate.coupled_cr_forward import CoupledCRPeriod
 from arspectwin.simulate.coupled_cr_timeline import CoupledCRExposureWindow
@@ -1010,7 +1011,9 @@ def solve_atm01_truncation_loss(
             "ar_ii_fraction_of_retained": closed.ar_ii_fraction,
             "normalized_ar_i_density_m3": ar_i,
             "normalized_ar_ii_density_m3": ar_ii,
+            "source_rate_m3_s": 0.0,
             "ar_iii_loss_flux_m3_s": 0.0,
+            "ar_iii_loss_flux_closure_relative_error": 0.0,
             "loss_frequency_s": 0.0,
         }
     network = build_atm01_network(
@@ -1029,6 +1032,16 @@ def solve_atm01_truncation_loss(
     charge = network.charge_by_state
     ar_i = float(sum(v for v, q in zip(population, charge, strict=True) if q == 0))
     ar_ii = float(sum(v for v, q in zip(population, charge, strict=True) if q == 1))
+    state_index = {
+        state_id: index for index, state_id in enumerate(network.system.state_ids)
+    }
+    loss_flux = (
+        _AR_III_LOSS_BRANCH_G1 * loss_frequency
+        * float(population[state_index["ArII:g1"]])
+        + (1.0 - _AR_III_LOSS_BRANCH_G1) * loss_frequency
+        * float(population[state_index["ArII:g2"]])
+    )
+    closure_error = abs(loss_flux - source_rate) / source_rate
     return {
         "total_retained_m3": total,
         "ar_i_fraction_of_retained": ar_i / total if total > 0.0 else 0.0,
@@ -1039,10 +1052,9 @@ def solve_atm01_truncation_loss(
         "normalized_ar_ii_density_m3": (
             ar_ii / total * total_argon_reference_m3 if total > 0 else 0.0
         ),
-        "ar_iii_loss_flux_m3_s": loss_frequency * (
-            float(population[network.system.state_ids.index("ArII:g1")])
-            + float(population[network.system.state_ids.index("ArII:g2")])
-        ),
+        "source_rate_m3_s": source_rate,
+        "ar_iii_loss_flux_m3_s": loss_flux,
+        "ar_iii_loss_flux_closure_relative_error": closure_error,
         "loss_frequency_s": loss_frequency,
     }
 
@@ -1156,6 +1168,49 @@ def spectrum_integration_check(
     return rows
 
 
+def build_atm01_source_grid(
+    dataset: AtomicKineticDataset,
+    *,
+    lower_m: float = 300.0e-9,
+    upper_m: float = 950.0e-9,
+    gaussian_sigma_m: float = 0.04e-9,
+    lorentz_hwhm_m: float = 0.01e-9,
+    sampling_fwhm_m: float = 0.15e-9,
+    gaussian_core_samples: int = 129,
+    background_ilsf_divisions: int = 24,
+) -> FloatArray:
+    """Build the adaptive source grid resolving intrinsic widths and instrument ILSF."""
+
+    if not np.isfinite(lower_m) or not np.isfinite(upper_m) or lower_m <= 0.0 or upper_m <= lower_m:
+        raise ValueError("source grid bounds must be positive and strictly increasing")
+    if (
+        not np.isfinite(gaussian_sigma_m) or gaussian_sigma_m < 0.0
+        or not np.isfinite(lorentz_hwhm_m) or lorentz_hwhm_m < 0.0
+        or (gaussian_sigma_m == 0.0 and lorentz_hwhm_m == 0.0)
+        or not np.isfinite(sampling_fwhm_m) or sampling_fwhm_m <= 0.0
+    ):
+        raise ValueError("source grid widths must be finite, nonnegative, and not both zero")
+    centers = np.asarray([
+        transition.wavelength_nm * 1e-9
+        for transition in dataset.snapshot.transitions
+        if transition.wavelength_medium is WavelengthMedium.VACUUM
+    ], dtype=np.float64)
+    if centers.size != len(dataset.snapshot.transitions):
+        raise ValueError("ATM-01 source grid requires vacuum transition coordinates")
+    grid = build_broadband_source_grid(
+        lower_m,
+        upper_m,
+        centers,
+        np.full(centers.shape, float(gaussian_sigma_m), dtype=np.float64),
+        np.full(centers.shape, float(lorentz_hwhm_m), dtype=np.float64),
+        min_ilsf_fwhm_m=float(sampling_fwhm_m),
+        gaussian_core_samples=gaussian_core_samples,
+        minimum_spacing_m=0.0,
+        background_ilsf_divisions=background_ilsf_divisions,
+    )
+    return np.asarray(grid, dtype=np.float64)
+
+
 def build_atm01_instrument() -> GeneralSpectrometerModel:
     return build_generic_silicon_oes_model(
         exposure_s=1.0,
@@ -1191,7 +1246,16 @@ def build_atm01_experiment_spec(
 
     dataset = build_atm01_dataset(assumptions)
     instrument = build_atm01_instrument() if instrument_model is None else instrument_model
-    wavelength = tuple(np.linspace(300.0e-9, 950.0e-9, 1301))
+    edges = np.asarray(instrument.pixel_edges_m, dtype=np.float64)
+    sampling_fwhm_m = float(np.max(np.asarray(instrument.ilsf_fwhm_m, dtype=np.float64)))
+    wavelength = tuple(float(value) for value in build_atm01_source_grid(
+        dataset,
+        lower_m=float(edges[0]),
+        upper_m=float(edges[-1]),
+        gaussian_sigma_m=0.04e-9,
+        lorentz_hwhm_m=0.01e-9,
+        sampling_fwhm_m=sampling_fwhm_m,
+    ))
     common = dict(
         experiment_id=experiment_id,
         dataset=dataset,
@@ -1280,6 +1344,7 @@ __all__ = [
     "build_atm01_experiment_spec",
     "build_atm01_instrument",
     "build_atm01_network",
+    "build_atm01_source_grid",
     "compute_atm01_spectra",
     "independent_dense_steady_solution",
     "long_time_limit_check",

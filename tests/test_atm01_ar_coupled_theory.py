@@ -18,6 +18,7 @@ from arspectwin.simulate.ar_coupled_theory import (
     atm01_radiative_ids,
     build_atm01_dataset,
     build_atm01_experiment_spec,
+    build_atm01_source_grid,
     compute_atm01_spectra,
     independent_dense_steady_solution,
     long_time_limit_check,
@@ -26,6 +27,7 @@ from arspectwin.simulate.ar_coupled_theory import (
     solve_atm01_truncation_loss,
     spectrum_integration_check,
 )
+from arspectwin.simulate.coupled_cr_experiment import evaluate_coupled_cr_experiment
 from backend import workbench_cli
 from backend.coupled_cr_workbench import CoupledCRWorkbenchService
 from backend.main import app
@@ -158,6 +160,65 @@ def test_atm01_rate_multipliers_and_ablation_are_controllable() -> None:
         ar_iii_rate_coefficient_m3_s=1.0e-17,
     )
     assert truncation["ar_ii_fraction_of_retained"] < baseline.ar_ii_fraction
+    assert truncation["ar_iii_loss_flux_m3_s"] == pytest.approx(
+        truncation["source_rate_m3_s"], rel=1e-10,
+    )
+    assert truncation["ar_iii_loss_flux_closure_relative_error"] < 1e-10
+
+
+def test_atm01_adaptive_workbench_grid_and_counts_convergence() -> None:
+    dataset = build_atm01_dataset()
+    baseline = solve_atm01_steady(
+        dataset, electron_temperature_eV=2.0, electron_density_m3=1.0e17,
+    )
+    spec = build_atm01_experiment_spec(
+        experiment_id="atm01-adaptive-grid", mode="steady",
+        electron_temperature_eV=2.0, electron_density_m3=1.0e17,
+    )
+    wavelength = np.asarray(spec.wavelength_m, dtype=np.float64)
+    assert wavelength.size > 10000
+    assert float(np.min(np.diff(wavelength))) < 0.01e-9
+    refined_grid = build_atm01_source_grid(
+        dataset,
+        lower_m=float(np.min(spec.instrument_model.pixel_edges_m)),  # type: ignore[union-attr]
+        upper_m=float(np.max(spec.instrument_model.pixel_edges_m)),  # type: ignore[union-attr]
+        gaussian_core_samples=257,
+        background_ilsf_divisions=48,
+    )
+    base_spectra = compute_atm01_spectra(
+        dataset, baseline.state_ids, baseline.population_m3, wavelength,
+        line_of_sight_m=spec.line_of_sight_m,
+        gaussian_sigma_m=float(spec.gaussian_sigma_m),
+        lorentz_hwhm_m=float(spec.lorentz_hwhm_m),
+    )
+    integral = float(np.trapezoid(
+        base_spectra.mixed.spectral_density_W_m2_sr_m, wavelength,
+    ))
+    transition_by_id = {
+        transition.transition_id: transition for transition in dataset.snapshot.transitions
+    }
+    analytic = sum(
+        float(radiance)
+        for transition_id, radiance in zip(
+            base_spectra.mixed.transition_ids,
+            base_spectra.mixed.integrated_line_radiance_W_m2_sr,
+            strict=True,
+        )
+        if 300.0 <= transition_by_id[transition_id].wavelength_nm <= 950.0
+    )
+    assert abs(integral - analytic) / analytic < 1e-3
+    baseline_prediction = evaluate_coupled_cr_experiment(spec, None)
+    refined_spec = dataclasses.replace(
+        spec, wavelength_m=tuple(float(value) for value in refined_grid),
+    )
+    refined_prediction = evaluate_coupled_cr_experiment(refined_spec, None)
+    baseline_counts = np.asarray(baseline_prediction.expected_counts, dtype=np.float64)
+    refined_counts = np.asarray(refined_prediction.expected_counts, dtype=np.float64)
+    relative_l1 = float(
+        np.sum(np.abs(refined_counts - baseline_counts)) / np.sum(refined_counts)
+    )
+    assert relative_l1 < 1e-3
+    assert refined_counts.shape == baseline_counts.shape
 
 
 def test_atm01_workbench_preset_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

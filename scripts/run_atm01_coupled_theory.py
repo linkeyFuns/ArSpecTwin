@@ -15,6 +15,7 @@ import math
 import subprocess
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import matplotlib
 
@@ -35,7 +36,9 @@ from arspectwin.simulate.ar_coupled_theory import (
     atm01_line_table,
     atm01_model_identity,
     build_atm01_dataset,
+    build_atm01_experiment_spec,
     build_atm01_network,
+    build_atm01_source_grid,
     compute_atm01_spectra,
     independent_dense_steady_solution,
     long_time_limit_check,
@@ -44,13 +47,15 @@ from arspectwin.simulate.ar_coupled_theory import (
     solve_atm01_truncation_loss,
     spectrum_integration_check,
 )
+from arspectwin.simulate.coupled_cr_experiment import evaluate_coupled_cr_experiment
 from arspectwin.simulate.m2_forward import M2SourceInput, calculate_m2_source
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from arspectwin.spectra.self_absorption import boltzmann_level_densities
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_ROOT = ROOT / "reports" / "atm01-ar-coupled-theory-20261222"
-ATLAS_DIR = OUTPUT_ROOT / "atlas"
+BASE_OUTPUT_ROOT = ROOT / "reports" / "atm01-ar-coupled-theory-20261222"
+OUTPUT_ROOT = BASE_OUTPUT_ROOT
+ATLAS_DIR = BASE_OUTPUT_ROOT / "atlas"
 BASELINE_TE_EV = 2.0
 BASELINE_NE_M3 = 1.0e17
 TOTAL_AR_M3 = 1.0e18
@@ -1211,12 +1216,150 @@ def make_figures(
     return figures
 
 
+def run_workbench_grid_validation(
+    dataset: AtomicKineticDataset, baseline: Any,
+) -> dict[str, Any]:
+    spec = build_atm01_experiment_spec(
+        experiment_id="atm01-workbench-grid-validation",
+        mode="steady",
+        electron_temperature_eV=BASELINE_TE_EV,
+        electron_density_m3=BASELINE_NE_M3,
+        total_argon_m3=TOTAL_AR_M3,
+    )
+    edges = np.asarray(spec.instrument_model.pixel_edges_m, dtype=np.float64)  # type: ignore[union-attr]
+    baseline_grid = np.asarray(spec.wavelength_m, dtype=np.float64)
+    refined_grid = build_atm01_source_grid(
+        dataset,
+        lower_m=float(edges[0]),
+        upper_m=float(edges[-1]),
+        gaussian_sigma_m=0.04e-9,
+        lorentz_hwhm_m=0.01e-9,
+        sampling_fwhm_m=float(np.max(np.asarray(
+            spec.instrument_model.ilsf_fwhm_m, dtype=np.float64,  # type: ignore[union-attr]
+        ))),
+        gaussian_core_samples=257,
+        background_ilsf_divisions=48,
+    )
+    refined_spec = dataclasses.replace(
+        spec, wavelength_m=tuple(float(value) for value in refined_grid),
+    )
+    baseline_prediction = evaluate_coupled_cr_experiment(spec, None)
+    refined_prediction = evaluate_coupled_cr_experiment(refined_spec, None)
+    baseline_counts = np.asarray(baseline_prediction.expected_counts, dtype=np.float64)
+    refined_counts = np.asarray(refined_prediction.expected_counts, dtype=np.float64)
+    count_l1 = float(
+        np.sum(np.abs(refined_counts - baseline_counts))
+        / max(float(np.sum(refined_counts)), 1e-300)
+    )
+    count_peak = float(
+        np.max(np.abs(refined_counts - baseline_counts))
+        / max(float(np.max(refined_counts)), 1e-300)
+    )
+    baseline_spectra = compute_atm01_spectra(
+        dataset, baseline.state_ids, baseline.population_m3, baseline_grid,
+        line_of_sight_m=spec.line_of_sight_m,
+        gaussian_sigma_m=float(spec.gaussian_sigma_m),
+        lorentz_hwhm_m=float(spec.lorentz_hwhm_m),
+    )
+    refined_spectra = compute_atm01_spectra(
+        dataset, baseline.state_ids, baseline.population_m3, refined_grid,
+        line_of_sight_m=spec.line_of_sight_m,
+        gaussian_sigma_m=float(spec.gaussian_sigma_m),
+        lorentz_hwhm_m=float(spec.lorentz_hwhm_m),
+    )
+    source_integral = float(np.trapezoid(
+        baseline_spectra.mixed.spectral_density_W_m2_sr_m, baseline_grid,
+    ))
+    in_band_radiance = 0.0
+    transition_by_id = {
+        transition.transition_id: transition for transition in dataset.snapshot.transitions
+    }
+    for transition_id, radiance in zip(
+        baseline_spectra.mixed.transition_ids,
+        baseline_spectra.mixed.integrated_line_radiance_W_m2_sr,
+        strict=True,
+    ):
+        transition = transition_by_id[transition_id]
+        if 300.0 <= transition.wavelength_nm <= 950.0:
+            in_band_radiance += float(radiance)
+    source_integral_error = abs(source_integral - in_band_radiance) / max(
+        abs(in_band_radiance), 1e-300,
+    )
+
+    def pixel_band_integrals(grid: np.ndarray, density: np.ndarray) -> np.ndarray:
+        values = np.zeros(edges.size - 1, dtype=np.float64)
+        for index in range(edges.size - 1):
+            lo, hi = float(edges[index]), float(edges[index + 1])
+            mask = (grid >= lo) & (grid <= hi)
+            if int(mask.sum()) >= 2:
+                values[index] = float(np.trapezoid(density[mask], grid[mask]))
+        return values
+
+    baseline_bands = pixel_band_integrals(
+        baseline_grid, baseline_spectra.mixed.spectral_density_W_m2_sr_m,
+    )
+    refined_bands = pixel_band_integrals(
+        refined_grid, refined_spectra.mixed.spectral_density_W_m2_sr_m,
+    )
+    reconstruction_l1 = float(
+        np.sum(np.abs(refined_bands - baseline_bands))
+        / max(float(np.sum(refined_bands)), 1e-300)
+    )
+    reconstruction_peak = float(
+        np.max(np.abs(refined_bands - baseline_bands))
+        / max(float(np.max(refined_bands)), 1e-300)
+    )
+    rows = [
+        {
+            "metric": "source_integral_vs_analytic_in_band_radiance",
+            "baseline_grid_points": baseline_grid.size,
+            "refined_grid_points": refined_grid.size,
+            "relative_l1_error": source_integral_error,
+            "max_error_over_peak": source_integral_error,
+        },
+        {
+            "metric": "pixel_band_source_spectral_reconstruction",
+            "baseline_grid_points": baseline_grid.size,
+            "refined_grid_points": refined_grid.size,
+            "relative_l1_error": reconstruction_l1,
+            "max_error_over_peak": reconstruction_peak,
+        },
+        {
+            "metric": "instrument_expected_counts",
+            "baseline_grid_points": baseline_grid.size,
+            "refined_grid_points": refined_grid.size,
+            "relative_l1_error": count_l1,
+            "max_error_over_peak": count_peak,
+        },
+    ]
+    write_csv(
+        OUTPUT_ROOT / "atm01b_workbench_grid_validation.csv",
+        list(rows[0].keys()), rows,
+    )
+    return {
+        "baseline_grid_points": int(baseline_grid.size),
+        "refined_grid_points": int(refined_grid.size),
+        "source_integral_relative_error": source_integral_error,
+        "spectral_reconstruction_relative_l1": reconstruction_l1,
+        "spectral_reconstruction_max_over_peak": reconstruction_peak,
+        "instrument_counts_relative_l1": count_l1,
+        "instrument_counts_max_over_peak": count_peak,
+    }
+
+
 def main() -> int:
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    global OUTPUT_ROOT, ATLAS_DIR
+    run_id = uuid4().hex[:12]
+    OUTPUT_ROOT = BASE_OUTPUT_ROOT / "runs" / run_id
+    if OUTPUT_ROOT.exists():
+        raise FileExistsError(f"ATM-01 run directory already exists: {OUTPUT_ROOT}")
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=False)
+    ATLAS_DIR = OUTPUT_ROOT / "atlas"
     ATLAS_DIR.mkdir(parents=True, exist_ok=True)
     assumptions = ATM01Assumptions().validated()
     dataset = build_atm01_dataset(assumptions)
     write_json(OUTPUT_ROOT / "config.json", {
+        "run_id": run_id,
         "preset": ATM01_PRESET_ID,
         "assumption_note": ATM01_ASSUMPTION_NOTE,
         "evidence_label": ATM01_EVIDENCE_LABEL,
@@ -1269,6 +1412,8 @@ def main() -> int:
     verification["model_comparison"] = comparison_summary
     truncation_rows = run_ar_iii_truncation(dataset)
     verification["ar_iii_truncation"] = truncation_rows
+    workbench_grid = run_workbench_grid_validation(dataset, baseline)
+    verification["workbench_grid_validation"] = workbench_grid
 
     all_residuals = [
         float(row["steady_relative_residual"])
@@ -1306,6 +1451,21 @@ def main() -> int:
         "ablation_scenario_count": len(ablation_rows),
         "rate_sweep_row_count": len(sweep_rows),
         "transient_sample_count": len(transient_rows),
+        "ar_iii_loss_flux_max_closure_relative_error": max(
+            float(row["ar_iii_loss_flux_closure_relative_error"]) for row in truncation_rows
+        ),
+        "workbench_source_integral_relative_error": workbench_grid[
+            "source_integral_relative_error"
+        ],
+        "workbench_spectral_reconstruction_relative_l1": workbench_grid[
+            "spectral_reconstruction_relative_l1"
+        ],
+        "workbench_instrument_counts_relative_l1": workbench_grid[
+            "instrument_counts_relative_l1"
+        ],
+        "workbench_instrument_counts_max_over_peak": workbench_grid[
+            "instrument_counts_max_over_peak"
+        ],
     }
     verification["checks"] = checks
     write_json(OUTPUT_ROOT / "verification.json", verification)
@@ -1325,6 +1485,8 @@ def main() -> int:
         comparison_rows,
     )
     summary = {
+        "run_id": run_id,
+        "output_root": str(OUTPUT_ROOT.relative_to(ROOT)),
         "preset": ATM01_PRESET_ID,
         "dataset_identity_sha256": atm01_model_identity(dataset),
         "baseline_ar_ii_fraction": baseline.ar_ii_fraction,

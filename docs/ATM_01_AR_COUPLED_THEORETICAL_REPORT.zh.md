@@ -6,7 +6,7 @@
 
 1. 新增可求解的科研用 23 态 Ar I/Ar II 耦合理论预设：`src/arspectwin/simulate/ar_coupled_theory.py`。模型含 Ar I 15 态（基态 + 4 个 4s + 10 个 4p）与 Ar II 8 态（2 个基组态 + 3 个 4s + 3 个 4p），共 23 态、64 条动力学过程、27 条辐射跃迁；每个过程有独立来源记录、单位、温度/密度适用域与生成公式标记，数据集 `origin="synthetic"`，无准入回执。
 2. 在现有耦合 CR 工作台 `backend/coupled_cr_workbench.py` 的既有 simulate/scan/sensitivity 请求中接入 `preset="atm01_ar_coupled_23state"`，默认三能级夹具行为保持不变；未新增独立工作台或并行求解器。
-3. 新增实际计算脚本 `scripts/run_atm01_coupled_theory.py`，完成 ATM-01A–H 全部计算并生成 CSV、JSON、NPZ、8 组图谱（PNG/PDF/SVG）和校验摘要，输出位于 `reports/atm01-ar-coupled-theory-20261222/`（本地受管产物目录，不入库）。
+3. 新增实际计算脚本 `scripts/run_atm01_coupled_theory.py`，完成 ATM-01A–H 全部计算并生成 CSV、JSON、NPZ、8 组图谱（PNG/PDF/SVG）和校验摘要；每次运行签发独立 `run_id` 并写入 `reports/atm01-ar-coupled-theory-20261222/runs/<run_id>/`（本地受管产物目录，不入库；本轮修正运行目录为 `runs/13154693a704`），失败或历史运行保留在原目录。
 4. 新增定向测试 `tests/test_atm01_ar_coupled_theory.py`；未修改 `run_ar_scientific_closure.py`、冻结 `contract_v2.py`（blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`）或任何生产物理公式/常数/容差/科学门禁。
 
 ## 2. 模型、假设与来源身份
@@ -130,7 +130,7 @@
 
 23 态与 M2 的 Ar I 4p 总量比值为 `3.44`，Boltzmann 比 M2 高约 `1.26e6` 倍；Ar I 4p 相对分布相关系数：23 态 vs M2 `0.285`，Boltzmann vs M2 `0.658`；10 nm 带宽积分谱形相关系数：23 态 vs M2 `0.467`，Boltzmann vs M2 `0.526`。M2 使用空气坐标而本模型使用真空坐标，故谱形比较只在 10 nm 分箱积分上进行，不做点对点峰位归属。
 
-Ar III 截断采用开放反应器近似：仅从 Ar II g1/g2 施加一阶损失 `k_ArIII * ne`，同时向 Ar I 基态补给恒定通量，记录归一化保留分数（`atm01h_ar_iii_truncation.csv`）：`k=0` 时 Ar II 保留分数 `0.1228`；`k=1e-18 m3/s` 时 `0.1046`；`k=1e-17` 时 `0.0447`；`k=1e-16` 时 `0.00666`。这是有界的 Ar III 截断敏感性对照，不是 Ar III 能级动力学模型；真实 Ar III 边界需后续模型补充。
+Ar III 截断采用开放反应器近似：仅从 Ar II g1/g2 按 0.65/0.35 分支权重施加一阶损失 `k_ArIII * ne`，同时向 Ar I 基态补给恒定通量 `1e17 m^-3 s^-1`，记录归一化保留分数与加权损失通量闭合（`atm01h_ar_iii_truncation.csv`）：`k=0` 时 Ar II 保留分数 `0.1228`；`k=1e-18 m3/s` 时 `0.1046`；`k=1e-17` 时 `0.0447`；`k=1e-16` 时 `0.00666`。加权损失通量 `0.65*loss_frequency*n_g1 + 0.35*loss_frequency*n_g2` 与补给通量 `1e17 m^-3 s^-1` 的最大相对闭合误差为 `5.25e-13`（旧版把完整 `loss_frequency` 同时乘到两个基态，已修正）。这是有界的 Ar III 截断敏感性对照，不是 Ar III 能级动力学模型；真实 Ar III 边界需后续模型补充。
 
 ## 4. 数值与科学验收
 
@@ -140,6 +140,7 @@ Ar III 截断采用开放反应器近似：仅从 Ar II g1/g2 施加一阶损失
 - 48 个二维稳态工况 + 40 个倍率扫描 + 9 个消融工况全部通过非负性与守恒检查：最大相对稳态残差 `1.52e-17`，最大元素守恒相对误差 `5.12e-16`，最小布居 `0`（3 个 Te=1 eV 且低 Ar II 4p 的工况被规范求解器按 `1e-12*max` 负值裁剪阈值置零，已在文档和摘要中标记）。
 - 独立稠密最小二乘参考解与生产求解器相对 L2 差异 `1.20e-9`；瞬态长时间极限（60 s，分段 expm）与稳态相对 L2 差异 `2.62e-10`、守恒误差 `1.28e-16`。
 - 光谱积分收敛最终相对误差 `5.61e-15`；解析-数值单位一致性相对误差 `2.69e-16`。
+- 默认工作台自适应源谱网格（`build_atm01_source_grid`，33323 点，最小间距 `9.30e-6 nm`、最大间距 `0.02167 nm`）验证：源谱积分相对解析谱线辐亮度误差 `9.66e-5`；逐像素源谱重建相对 L1 误差 `5.67e-5`、最大/峰值 `7.11e-5`；与 36139 点加密网格相比仪器期望计数相对 L1 误差 `8.96e-5`、最大/峰值 `1.04e-4`（旧版 0.5 nm 均匀网格存在严重欠采样，已修正为现有自适应网格能力）。
 - 定向测试 `tests/test_atm01_ar_coupled_theory.py` 与既有耦合 CR 测试共 17 项通过；工作台既有测试 4 项通过；Ruff、mypy（503 源文件）、19 项架构守卫、`arspectwin.verify` 与教材校验通过。
 
 科学边界：以上全部是**参数化理论假设结果**与 **E2 数学/数值验证、E3 合成闭环**；未进行真实实验比较（E4–E6），未授予生产物理模型批准。`EXP-AR-v1.0.0` 保持 `PAUSED/BLOCKED`，层 D 保持 `BLOCKED`，`m2_eedf` 保持 `unreviewed`，`contract_v2.py` 冻结 blob 保持不变。
@@ -164,11 +165,11 @@ Ar III 截断采用开放反应器近似：仅从 Ar II g1/g2 施加一阶损失
 
 工作台入口（现有契约，无新路由）：`GET /api/scene-lab/virtual/coupled-cr/status`；`POST /api/scene-lab/virtual/coupled-cr/simulate`、`/scan`、`/sensitivity`，请求体附加 `"preset": "atm01_ar_coupled_23state"` 即可使用 Ar 理论预设；默认不传或传 `"synthetic_two_level"` 保持原有三能级夹具行为。
 
-产物目录：`reports/atm01-ar-coupled-theory-20261222/`
+产物目录：`reports/atm01-ar-coupled-theory-20261222/runs/13154693a704/`（本轮修正运行；每次运行自动新建唯一子目录，旧目录保留）
 
 - 配置与数据：`config.json`、`dataset/atm01_ar_23state_dataset.json`
 - 稳态与扫描：`atm01a_steady_populations.csv`、`atm01a_charge_balance.json`、`atm01cde_te_ne_grid_populations.csv`、`atm01cde_te_ne_grid_summary.csv`、`atm01c_te_scan.csv`、`atm01d_ne_scan.csv`
-- 光谱：`atm01b_line_radiance.csv`、`atm01b_spectrum.csv/.npz`、`atm01b_spectrum_integration_convergence.csv`
+- 光谱：`atm01b_line_radiance.csv`、`atm01b_spectrum.csv/.npz`、`atm01b_spectrum_integration_convergence.csv`、`atm01b_workbench_grid_validation.csv`
 - 敏感性与消融：`atm01e_rate_multiplier_sweep.csv`、`atm01e_log_sensitivity.csv`、`atm01e_tbr_high_density_scan.csv`、`atm01f_ablation.csv`、`atm01f_ablation_spectra.npz`
 - 瞬态与比较：`atm01g_transient_populations.csv`、`atm01g_transient_line_radiance.csv`、`atm01g_transient_states.npz`、`atm01h_model_comparison.csv`、`atm01h_model_comparison_summary.json`、`atm01h_ar_iii_truncation.csv`
 - 图谱：`atlas/atm01a_population_baseline.*`、`atm01b_spectrum.*`、`atm01c_te_scan.*`、`atm01d_ne_scan.*`、`atm01e_sensitivity.*`、`atm01f_ablation.*`、`atm01g_transient.*`、`atm01h_model_comparison.*`（各 PNG/PDF/SVG）
