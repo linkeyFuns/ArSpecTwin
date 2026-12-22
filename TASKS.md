@@ -1,7 +1,7 @@
 # 当前任务
 ## 2026-12-22 ATM-03：理论光谱批量数据集与合成参数反演（初始化）
 
-从 `main@580c15b`（ATM-02R 已合并）创建任务分支 `codex/atm03-pilot-dataset`，初始化试点配置 `configs/datasets/atm03_aligned_theory_pilot_v0.1.0.yaml`：基于对齐 23 态模型（152 过程/37 跃迁、NIST 29 分支）设置核心 Te–ne 24 工况、独立 TBR 电荷倍率敏感性 24 工况、公开 Ar I 15 态 EEDF 形状 24 工况，共 72 个试点样本；声明 Te/ne 适用范围、72 条样本身份与 60/20/20 确定性划分、合成 Poisson 噪声配置、逐状态/逐谱线数值可信度过滤规则（不可判定行保留但不作为监督目标）与本地唯一 run_id 输出目录。当前仅初始化配置，未生成数据；全部保持 E2/E3 理论/合成边界，不宣称 E4–E6 或生产批准，冻结 `contract_v2.py` 与科学门禁不变。下一步生成 72 个试点样本并验证可信掩码与划分，再扩展完整 ATM-03 数据集与同模型/异模型合成参数反演。
+从 `main@580c15b`（ATM-02R 已合并）创建任务分支 `codex/atm03-pilot-dataset`，初始化试点配置 `configs/datasets/atm03_aligned_theory_pilot_v0.1.0.yaml`：基于对齐 23 态模型（152 过程/37 跃迁、NIST 29 分支）设置核心 Te–ne 24 工况、独立 TBR 电荷倍率敏感性 24 工况、公开 Ar I 15 态 EEDF 形状 24 工况，共 72 个试点样本；声明 Te/ne 适用范围、72 条样本身份与 60/20/20 确定性划分、合成 Poisson 噪声配置、逐状态/逐谱线数值可信度过滤规则（不可判定行保留但不作为监督目标）与本地唯一 run_id 输出目录。当前仅初始化配置，未生成数据；全部保持 E2/E3 理论/合成边界，不宣称 E4–E6 或生产批准，冻结 `contract_v2.py` 与科学门禁不变。已实现 `scripts/run_atm03_pilot_dataset.py` 并实际生成 72 个试点样本（run `a47d899e3c0d`，本地输出 `outputs/atm03-aligned-theory-pilot-v0.1.0/runs/a47d899e3c0d/`；划分 42/19/11；状态可信 1157、不可判定 307；谱线可信 1974、不可判定 498；12 个公开 Ar I 源绑定），详见 `docs/ATM_03_PILOT_DATASET_REPORT.zh.md`；下一步扩展完整 ATM-03 数据集与同模型/异模型合成参数反演。
 
 ## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
 ## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核

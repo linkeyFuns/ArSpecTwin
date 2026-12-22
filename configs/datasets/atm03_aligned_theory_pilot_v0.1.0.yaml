@@ -123,7 +123,7 @@ pilot_layers:
     case_count: 24
     factors:
       distribution_family: [maxwellian_reference, druyvesteyn_same_mean, bimaxwellian_same_mean]
-      reference_temperature_eV: [1.5, 2.5]
+      reference_temperature_eV: [1.5, 2.0]
       electron_density_m3: [1.0e16, 1.0e17]
       energy_gap_convention: [atomic_gap, nominal_threshold]
       neutral_argon_density_m3: [1.0e21]
@@ -185,6 +185,7 @@ output:
     - config.snapshot.json
     - sample_index.csv
     - spectra.npz
+    - instrument_observations.npz
     - line_radiances.csv
     - populations.csv
     - credibility_mask.csv
