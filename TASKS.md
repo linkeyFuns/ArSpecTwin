@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-22 ATM-01：Ar Coupled Theoretical Simulation（Ar I/Ar II 23 态耦合理论计算）
+
+基线 `main@75a3735`（PR #50 合并后），任务分支 `codex/atm01-ar-coupled-theoretical`。本轮停止扩张 `run_ar_scientific_closure.py`，新增可求解的 23 态 Ar I（15 态）+ Ar II（8 态）参数化理论预设（`src/arspectwin/simulate/ar_coupled_theory.py`，64 条过程、27 条跃迁、逐过程来源与公式、`origin=synthetic`），并接入现有耦合 CR 工作台 `preset="atm01_ar_coupled_23state"`（simulate/scan/sensitivity；默认三能级夹具不变）。实际运行 ATM-01A–H：基准稳态、Ar I/Ar II/混合光谱、48 个 Te–ne 二维稳态工况、速率倍率与消融、脉冲/余辉瞬态、Boltzmann/公开 15 态 M2 CR 对照与 Ar III 截断损失对照，产物位于 `reports/atm01-ar-coupled-theory-20261222/`。全部为参数化理论假设与 E2/E3 合成计算（未进行 E4–E6，未宣称真实 Ar 动力学已验证或生产模型批准）；`EXP-AR-v1.0.0`、层 D、`m2_eedf`、冻结 `contract_v2.py` 保持不变。详见 `docs/ATM_01_AR_COUPLED_THEORETICAL_REPORT.zh.md`。
+
 ## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
 
 基线 `main@19911ff`（PR #49 合并后），任务分支 `codex/ar-application-readiness`。冻结 PR #47/非 Ar 物种与通用基础设施扩张；未修改生产物理模型、常数、算法、容差、科学门禁或冻结契约。完成必要整改：AR-08 时间分辨图改用非均匀物理坐标 `pcolormesh`；区分原子数据库跃迁、逐线计算强度、采样峰与仪器观测峰；CSV 使用标准转义与 `.17g`/十进制坐标精度；图集物理坐标/单位/来源/原子归属验证；新增 AR-LINE-01 特征谱线分析（Ar I/Ar II/CR 各 15 条、完整逐线 657 行、T_exc/Te/ne 响应、线强比、自吸收与仪器分辨率影响、可辨识性结论）；生成核心原子数据人工复核清单（15 态、29 CR 线、20 Ar II 线、Puech 14、NGFSRDW 34+6，人工审批 `not_granted`）与 AR-EXP-01 阻塞报告/准备清单。全部保持模拟假设/E2（未宣称 E4–E6）；`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`。详见 `docs/AR_APPLICATION_READINESS_REPORT.zh.md`。
