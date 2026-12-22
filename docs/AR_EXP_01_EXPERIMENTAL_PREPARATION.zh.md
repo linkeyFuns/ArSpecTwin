@@ -8,7 +8,7 @@
 - `EXP-AR-v1.0.0` 接口保持 `PAUSED / BLOCKED`，不是实验通过状态。
 - 本轮已完成的是现有模型的可复现数值验证、数据就绪核验与合成图集；未伪造实验光谱、仪器标定或实验误差报告。
 - 已选定的预备实验波段：745–815 nm（Ar I 4p–4s 孤立特征线，与 AR-01/AR-07/AR-LINE-01 对应；实际数据提供后按真实波段替换）；比较指标为波长残差、相对强度、孤立线强度比与理论-观测残差。
-- 可运行准备流程入口：`research_preparation.load_research_preparation_package`、`research_workflow.run_research_workflow`，以及只读 REST 适配器 `/api/experiment/research-preparation/inspect`、`/api/run/research-workflow/report`（无本地真实数据时返回显式阻塞，不生成虚假结果）。
+- 可运行准备流程入口：`research_preparation.load_research_preparation_package`、`research_workflow.run_research_workflow`，以及主分支实际存在的只读接口 `GET /api/experiment/status`、`POST /api/experiment/inspect-intake`（无本地真实数据时返回显式阻塞，不生成虚假结果）。
 
 ## 2. 优先复用现有成果
 
@@ -17,11 +17,11 @@
 3. **ArSpecTwin 研究准备与工作流**：
    - `arspectwin.simulate.research_preparation.load_research_preparation_package` 校验准备包、原始文件只读与 SHA-256 绑定；
    - `arspectwin.simulate.research_workflow.run_research_workflow` 执行只读六阶段流程（原始光谱→元数据/标定→标准化→理论-观测比较→参数诊断→证据归档）；
-   - 复用现有 REST 只读适配器（研究准备 inspect / 工作流 report / 归档校验）时保持路径与严格 JSON 边界。
+   - 复用现有只读接口（实验状态/摄入检查）时保持路径与严格 JSON 边界；研究准备/工作流核心以现有 Python 模块调用。
 
 ## 3. 必需输入清单
 
-- 纯氩放电的原始光谱数据（至少覆盖 AR-01/02/06/07/09 对照波段）及原始文件 SHA-256；
+- 纯氩放电的原始光谱数据（至少覆盖计划 745–815 nm 对照波段；若同时比较宽波段/CR/DCMS 工况则扩展至相应 200–1100 nm 或 650–950 nm 区间）及原始文件 SHA-256；
 - 波长标定（系数、协方差/不确定度、像素原点与坐标定义）；
 - 相对响应/仪器线型（ILSF）以及适用域与不确定度；
 - 暗背景、曝光/积分窗口与探测器计数模型；

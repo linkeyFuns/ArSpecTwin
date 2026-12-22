@@ -19,15 +19,15 @@
   - 逐线计算强度：`computed_line_intensities.csv`（`table_type=computed_line_integrated_radiance`，权威核心计算）；
   - 采样峰与仪器观测峰：`sampled_peaks.csv`（`sampled_grid_peak`）、AR-07 `instrument_peaks.csv`（`instrument_observation_peak`）。
 - **禁止采样峰强制归属**：图集 Ar I/Ar II 标注改用 `AR-LINE-01/characteristic_lines.csv` 中实际 NIST 孤立跃迁，不再以最近采样峰匹配；混合峰由原子 0.1 nm 重叠计数标记为 `blended`。
-- **CSV 转义与精度**：`_write_csv` 使用标准库 `csv.writer` 处理逗号/引号/换行；浮点 `.17g` 往返精度；米制 `wavelength_m` 保留为权威坐标，`wavelength_nm` 用十进制文本保留亚 ULP 差异；新增 CSV 转义与往返测试。
+- **CSV 转义与精度**：`_write_csv` 使用标准库 `csv.writer` 处理逗号/引号/换行；浮点 `.17g` 往返精度；光谱、观测、扫描与逐线/比值表均保留米制 `wavelength_m` 权威坐标，`wavelength_nm` 用十进制文本保留亚 ULP 差异；新增 CSV 转义与往返测试。
 - **图集验证**：`atlas.json` 记录 6 幅图的坐标、单位、图注、来源存在性与物理坐标验证；`atlas_physical_coordinates_units_attribution_sources_verified` 通过；16 项光谱图检查无跨空白错误连线。
 
 ## 3. 特征谱线分析结果摘要
 
 - 特征线清单：Ar I 15 条、Ar II 15 条、Ar I CR 15 条；完整逐线计算 657 行；全部来自实际原子数据/权威核心。
-- **Ar I 激发温度比值对** 750.5935 / 912.5471 nm：1.0 eV 比值 0.5441；0.8→1.4 eV 变化 0.4715→0.6409；比值对数灵敏度 `0.589`。单线强度与柱密度简并。
-- **Ar II 独立给定比值对** 356.2047 / 480.7364 nm：1.8 eV 比值 0.5740；参数化独立温度 1.4→2.6 eV 变化 0.2436→1.4450；仅表示独立给定上态敏感性，不代表自洽电离平衡。
-- **CR 比值对** 750.3869 / 912.2967 nm：Te=2.5 eV、ne=1e16 m^-3 比值 1.6406；Te 1.5→3.0 eV 比值 1.9542→1.4500（对数灵敏度 `-0.431`）；ne 1e15→3e16 m^-3 比值 1.6620→1.5964（对数灵敏度 `-0.0118`），说明单比值主要响应 Te，需多线/多工况辨识 Te–ne。
+- **Ar I 激发温度比值对** 750.5935 / 912.5471 nm：1.0 eV 比值 0.5441；0.8→1.4 eV 变化 0.4715→0.6409；全区间比值对数灵敏度 `0.548`（单线约 `-1.06` 至 `-1.43`），单线强度与柱密度简并。
+- **Ar II 独立给定比值对** 309.4300 / 480.7364 nm（0.2 nm 孤立筛选）：1.8 eV 比值 0.6615；参数化独立温度 1.4→2.6 eV 变化 0.3161→1.4649（全区间对数灵敏度 `2.477`）；仅表示独立给定上态敏感性，不代表自洽电离平衡。
+- **CR 比值对** 750.3869 / 912.2967 nm（空气坐标；与 NIST 用标准空气色散转换做跨数据源重叠检查，不按最近采样峰归属）：Te=2.5 eV、ne=1e16 m^-3 比值 1.6406；Te 1.5→3.0 eV 比值 1.9542→1.4500（对数灵敏度 `-0.431`）；ne 1e15→3e16 m^-3 比值 1.6620→1.5964（对数灵敏度 `-0.0118`），说明单比值主要响应 Te，需多线/多工况辨识 Te–ne。
 - **自吸收**：AR-06 DCMS 下 811.5311 nm 衰减 0.3505、840.8210 nm 0.2191、842.4648 nm 0.2135、763.5106 nm 0.1861、810.3693 nm 0.1419；最大线衰减 DCMS 0.4617、HiPIMS 0.6016（亚稳态假设 5e16/1.5e17 m^-3）。
 - **仪器分辨率**：763.7208 / 795.0362 nm 源谱比值 2.55826；阵列 2.55770（-0.022%），扫描单色仪 2.54470（-0.530%）。
 - **可辨识性结论**：见 [AR_CHARACTERISTIC_LINE_ANALYSIS.zh.md](AR_CHARACTERISTIC_LINE_ANALYSIS.zh.md) §4。
@@ -45,7 +45,7 @@
 ## 5. AR-EXP-01 首次纯氩实验比较状态
 
 - 本地 `data/raw/`、`data/processed/`、`data/calibration/` 未发现可合法使用的纯氩实验光谱；`experiment-preparation.json` 状态为 `BLOCKED_MISSING_EXPERIMENTAL_DATA`，未生成虚假实验结果。
-- 已准备可运行流程与输入清单：选定计划波段 745–815 nm（Ar I 4p–4s 孤立线，可实际替换），复用 spectro-acq、spectra-platform、现有 `research_preparation.load_research_preparation_package` 与 `research_workflow.run_research_workflow` 只读接口；比较指标为波长残差、相对强度、孤立线强度比与理论-观测残差。
+- 已准备可运行流程与输入清单：选定计划波段 745–815 nm（Ar I 4p–4s 孤立线，可实际替换），复用 spectro-acq、spectra-platform、现有 `research_preparation.load_research_preparation_package`、`research_workflow.run_research_workflow` 及主分支实际存在的只读接口 `GET /api/experiment/status`、`POST /api/experiment/inspect-intake`；比较指标为波长残差、相对强度、孤立线强度比与理论-观测残差。
 - 负责人提供合法真实光谱、标定/响应/仪器元数据与许可后，按 [AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md](AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md) 执行实际比较。
 
 ## 6. 科学边界与工程门禁
