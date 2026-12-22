@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1-03：受控单因素失配反演矩阵
+
+在 P1-02（`4494b86`）基础上新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`、`scripts/run_p1_single_factor_inversion.py`、`tests/test_p1_single_factor_inversion.py` 与 `docs/P1_03_SINGLE_FACTOR_INVERSION_REPORT.zh.md`。实际运行 run `f6a7b8c9d0e1`（约 18.9 s，本地 `outputs/p1-single-factor-inversion-v0.1.0/runs/f6a7b8c9d0e1/`）：在 29 条 Ar I 积分线辐亮度受控代理观测上用既有统一反演栈完成 8 个单因素算例（对齐 23 态：同模型对照、电离/TBR 速率高/低、中性密度 1e21 vs 1e18；公开 15 态：Maxwellian 对照、Druyvesteyn/bi-Maxwellian EEDF 形状、nominal_threshold vs atomic_gap 能隙口径）。结果：对齐对照精确恢复且 accepted；速率失配高/低案 ne 分别低估 12.27% 与高估 2.58% 且均被引擎 `reliable_under_model_assumptions`（accepted=true），揭示残差可靠性对速率偏置的误接受；中性密度失配导致 Te 高估 71.3%、ne 达上界（约真值 10 倍）并被拒绝（rchi2=9713.9）；纯 EEDF 形状失配 Druyvesteyn/biMax 导致 Te -40%/+50%（边界）与 ne -82.75%/-9.22%，均被拒绝；能隙失配仅 1.6e-6/7.8e-6 偏差且可靠 accepted；公开 15 态同模型精确恢复但因确定性残差符号聚簇被判 caution。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
 ## 2026-12-22 P1-02：仪器信息损失扫描与可靠性统计校核
 
 在 P1-00/P1-01A（`f7f82e6`）基础上新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`、`scripts/run_p1_instrument_information.py`、`tests/test_p1_instrument_scan.py` 与 `docs/P1_02_INSTRUMENT_INFORMATION_REPORT.zh.md`。实际运行 run `e5f6a7b8c9d0`（约 80.0 s，本地 `outputs/p1-instrument-information-v0.1.0/runs/e5f6a7b8c9d0/`）：生成 3 波段 × 6 FWHM × 4 采样比共 72 配置设计网格（67 可行，5 因像素预算 >8192 不可行）；26 个可行代表配置全部局部秩 2 且弱方向 26/26 由 ne 主导，条件数 full 626–667、visible 752–856、nir 628–686，达到 10% 局部 ne 标准差所需 SNR 约 53–196（visible 最差配置 195.9），SNR 100 级别仍有 10 个配置需 >100；5 个 Poisson 采样实现的局部线性化误差显示 ne 弱方向导致单次实现散布大（种子 102–105 ne 约 -41% 至 +420%），300 次局部线性高斯覆盖率约 72%/96%（名义 68.3%/95.4%）；可靠性校准显示 iid 尺度 0.5 全 reliable、尺度 1.0 为 191 reliable/9 caution、尺度 2.0/3.0 全 rejected，无噪声小残差块状符号聚簇被判 caution，块状失配振幅 ≥2 与 6σ 异常值全部 rejected。全部 E3，未修改可靠性阈值或生产物理模型，冻结身份不变。

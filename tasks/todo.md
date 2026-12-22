@@ -1,3 +1,12 @@
+## 2026-12-22 P1-03：受控单因素失配反演矩阵
+
+1. **改动**。新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`、`scripts/run_p1_single_factor_inversion.py`、`tests/test_p1_single_factor_inversion.py` 与 `docs/P1_03_SINGLE_FACTOR_INVERSION_REPORT.zh.md`；在对齐 23 态与公开 15 态模型内分别建立单因素失配反演算例，复用 `BoundInferenceProblem`/`InferenceProblem`/`solve_inference_problem` 统一栈，不新增求解器。
+2. **能力**。可分别隔离速率假设、中性密度/总库存、EEDF 形状与能隙口径对 Te/ne 反演偏差及残差可靠性判定的影响；输出逐案例估计值、相对误差、偏差方向、局部秩/条件数、可靠性原因与残差统计；支持后续在仪器计数层扩展对照。
+3. **命令与结果**。`python scripts/run_p1_single_factor_inversion.py --run-id f6a7b8c9d0e1` → 8/8 收敛、18.9 s；对齐对照精确恢复 accepted；速率失配高/低案 ne -12.27%/+2.58% 且均 accepted；中性密度失配 Te +71.3%、ne 达上界约真值 10 倍且 rejected（rchi2=9713.9）；公开 EEDF Druyvesteyn/biMax Te -40%/+50%（边界）、ne -82.75%/-9.22% 均 rejected；能隙失配 1.6e-6/7.8e-6 accepted；公开对照精确恢复但 caution；`pytest tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 32 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+4. **科学影响**。无生产物理公式、常数、算法、容差、可靠性门禁或冻结契约修改；本轮观测为 29 条线辐亮度受控代理（1% 相对方差、确定性期望值），全部 E3；确认纯 EEDF 形状失配本身可产生显著偏置并被残差拒绝，同时速率失配参数偏差可被残差门禁误接受。
+5. **已知问题与未运行项**。尚未在 P1 仪器计数层复核单因素矩阵；光学深度/多因素交互与完整反演层可靠性覆盖率未完成；真实仪器标定/E4–E6 未执行；未运行全套门禁/远端 CI；未推送、未创建 PR。
+6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成的 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮推进 P1-04：在 P1 仪器计数配置上重复单因素矩阵并开展传统谱线比、WLS/MAP、RF 基线与信息量/可信区间方法对照。接手建议：任务与起始提交｜P1-03 固定提交独立只读审查与 P1-04 算法/仪器计数层对照，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对单因素控制是否唯一变化、线阵代理语义、残差误接受/拒绝解释与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1-02：仪器信息损失扫描与可靠性统计校核
 
 1. **改动**。新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`、`scripts/run_p1_instrument_information.py`、`tests/test_p1_instrument_scan.py` 与 `docs/P1_02_INSTRUMENT_INFORMATION_REPORT.zh.md`；扫描仪器波段/FWHM/采样比设计网格与代表配置，计算仪器计数局部 Fisher/CRLB 与所需 SNR，并调用未修改的 `assess_diagnostic_reliability` 做合成残差统计校准。

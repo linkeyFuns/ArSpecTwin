@@ -1,3 +1,14 @@
+# P1-03：受控单因素失配反演矩阵（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `4494b86`。为补齐 P1-00 独立审查指出的混杂问题并推进 P1-03：
+
+1. 新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`：29 条 Ar I 积分线辐亮度受控代理观测（确定性期望值 + 1% 相对高斯 WLS 方差），Te/ne 物理可行边界（对齐 Te 1–4.5 eV、ne 1e15–1e18 m^-3；公开 15 态 Te_ref 1.2–3.0 eV、ne 1e15–1e18 m^-3）。
+2. 新增 `scripts/run_p1_single_factor_inversion.py`（run `f6a7b8c9d0e1`，约 18.9 s）：对齐 23 态 4 例（同模型对照、速率高/低、中性密度 `1e21` vs 拟合 `1e18`）；公开 15 态 4 例（同模型对照、Druyvesteyn/bi-Maxwellian EEDF 形状、`nominal_threshold` 能隙口径）；复用 `InferenceProblem` + `BoundInferenceProblem` + `solve_inference_problem` + `analyze_local_identifiability` + `assess_diagnostic_reliability`。
+3. 结果：8/8 收敛；对齐对照精确且 accepted；速率失配 ne -12.27%/+2.58% 均 accepted（残差误接受）；中性密度失配 Te +71.3%、ne 达上界约 10 倍真值且 rejected（rchi2=9713.9）；纯 EEDF 形状失配 Druyvesteyn/biMax Te -40%/+50%、ne -82.75%/-9.22% 均 rejected；能隙失配 1.6e-6/7.8e-6 accepted；公开对照精确但 caution。全部 E3，冻结契约与生产门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；单因素变化定义明确；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-single-factor-inversion-v0.1.0/runs/f6a7b8c9d0e1/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-03 固定提交独立只读审查与 P1-04 算法/仪器计数层对照，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对单因素控制是否唯一变化、线阵代理语义、残差误接受/拒绝解释与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 # P1-02：仪器信息损失扫描与可靠性统计校核（2026-12-22）
 
 基线 `main@bb9d1d2`，P1 分支起点 `f7f82e6`。按 P1-02 要求建立仪器设计扫描与可靠性校准：

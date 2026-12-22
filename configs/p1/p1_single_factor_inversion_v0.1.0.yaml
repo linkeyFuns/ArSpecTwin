@@ -1,0 +1,100 @@
+schema_version: "0.1.0"
+study_id: p1-03-single-factor-inversion-v0.1.0
+status: initialized
+evidence_level: E3
+research_question: >-
+  When topology, rates, neutral inventory and EEDF/gap factors are controlled
+  one at a time on line-integrated radiance observations, how large are the
+  resulting Te/ne biases and can the residual reliability gate detect mismatch?
+boundaries:
+  experimental_validation: not_performed
+  e4_e6_claimed: false
+  production_model_release: not_released
+  frozen_contract_v2_blob: 7a450905fba892d1a7f920458a69256384c46160
+  note: >-
+    Line-integrated radiance vectors are synthetic E3 observations on a
+    controlled line-array coordinate proxy; no instrument calibration or E4-E6
+    validation is claimed.
+
+reference_case:
+  electron_temperature_eV: 2.0
+  electron_density_m3: 1.0e17
+  total_argon_m3: 1.0e18
+  line_of_sight_m: 0.05
+  relative_solution_tolerance: 1.0e-3
+  max_evaluations: 100
+  relative_observation_sigma: 0.01
+
+bounds:
+  aligned:
+    temperature_eV: [1.0, 4.5]
+    density_m3: [1.0e15, 1.0e18]
+  public_15state:
+    temperature_eV: [1.2, 3.0]
+    density_m3: [1.0e15, 1.0e18]
+
+aligned_cases:
+  - case_id: aligned_baseline_control
+    factor: control_same_model
+    truth:
+      assumptions: nominal
+      total_argon_m3: 1.0e18
+    fit:
+      assumptions: nominal
+      total_argon_m3: 1.0e18
+  - case_id: aligned_rate_ion3_tbr10_independent
+    factor: rate_assumptions
+    truth:
+      assumptions: rate_high
+      total_argon_m3: 1.0e18
+    fit:
+      assumptions: nominal
+      total_argon_m3: 1.0e18
+  - case_id: aligned_rate_ion0p3_detailed
+    factor: rate_assumptions
+    truth:
+      assumptions: rate_low
+      total_argon_m3: 1.0e18
+    fit:
+      assumptions: nominal
+      total_argon_m3: 1.0e18
+  - case_id: aligned_neutral_density_1e21
+    factor: neutral_density
+    truth:
+      assumptions: nominal
+      total_argon_m3: 1.0e21
+    fit:
+      assumptions: nominal
+      total_argon_m3: 1.0e18
+
+public_15state_cases:
+  - case_id: public_baseline_maxwellian_atomic
+    factor: control_same_model
+    truth_distribution_family: maxwellian_reference
+    truth_energy_gap_convention: atomic_gap
+    fit_distribution_family: maxwellian_reference
+    fit_energy_gap_convention: atomic_gap
+  - case_id: public_eedf_druyvesteyn
+    factor: eedf_shape
+    truth_distribution_family: druyvesteyn_same_mean
+    truth_energy_gap_convention: atomic_gap
+    fit_distribution_family: maxwellian_reference
+    fit_energy_gap_convention: atomic_gap
+  - case_id: public_eedf_bimaxwellian
+    factor: eedf_shape
+    truth_distribution_family: bimaxwellian_same_mean
+    truth_energy_gap_convention: atomic_gap
+    fit_distribution_family: maxwellian_reference
+    fit_energy_gap_convention: atomic_gap
+  - case_id: public_gap_nominal_threshold
+    factor: energy_gap_convention
+    truth_distribution_family: maxwellian_reference
+    truth_energy_gap_convention: nominal_threshold
+    fit_distribution_family: maxwellian_reference
+    fit_energy_gap_convention: atomic_gap
+
+acceptance:
+  - single_factor_cases_isolate_one_declared_factor_per_row_except_controls
+  - topology_rate_density_eedf_shape_and_gap_reported_with_parameter_bias_and_residual_verdict
+  - no_production_solver_gate_or_frozen_contract_changed
+  - all_results_remain_synthetic_e3
