@@ -1,3 +1,14 @@
+# P1-02：仪器信息损失扫描与可靠性统计校核（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `f7f82e6`。按 P1-02 要求建立仪器设计扫描与可靠性校准：
+
+1. 新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`：3 波段（full 300–950、visible 450–850、nir 700–950 nm）× 6 FWHM（0.05–2 nm）× 4 采样比（0.25/0.5/1/2）设计网格，像素预算 8192；参考工况 Te=2/ne=1e17/nAr=1e18；SNR 级别 5/10/20/50/100 与 10% 局部标准差目标；合成相对噪声代理；可靠性校准参数与 5 个噪声实现种子。
+2. 新增 `scripts/run_p1_instrument_information.py`（run `e5f6a7b8c9d0`，约 80.0 s）：计算 72 配置网格（67 可行）与 26 代表配置的仪器计数局部 Jacobian、SVD/Fisher/条件数/弱方向/所需 SNR；复用未修改的 `assess_diagnostic_reliability` 做合成残差统计校准；计算代表配置的 Poisson 采样实现局部线性化误差与局部线性高斯覆盖率。
+3. 结果：26/26 秩 2 且弱方向由 ne 主导；条件数 full 626–667、visible 752–856、nir 628–686；ne 10% 所需 SNR 53–196；SNR100 仍有 10 配置需 >100；可靠性门禁：iid 尺度 1.0 为 191 reliable/9 caution，尺度 2/3 全 rejected，无噪小残差聚簇 caution，块状失配 ≥2 与 6σ 异常值全 rejected；线性覆盖率约 72%/96%。全部 E3，不改门禁/物理。
+4. 验收：配置/脚本/测试/报告可复现；设计网格/信息量/可靠性统计字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；冻结 `contract_v2.py`、层 D、`m2_eedf`、`EXP-AR-v1.0.0` 状态不变。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-instrument-information-v0.1.0/runs/e5f6a7b8c9d0/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-02 固定提交独立只读审查与 P1-03 反演失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对合成噪声代理边界、像素预算、Fisher/CRLB 解释与可靠性校准语义；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 # P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A，2026-12-22）
 
 基线 `main@bb9d1d2`（PR #53 合并后），任务分支 `codex/p1-identifiability-baseline`。按科研导向审查进入 Paper 1（instrument-aware identifiability and diagnostic limits），不新增工作台/非 Ar 物种/平行求解器，不改生产物理公式/默认参数/门禁/冻结契约：

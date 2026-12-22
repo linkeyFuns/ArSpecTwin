@@ -1,3 +1,12 @@
+## 2026-12-22 P1-02：仪器信息损失扫描与可靠性统计校核
+
+1. **改动**。新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`、`scripts/run_p1_instrument_information.py`、`tests/test_p1_instrument_scan.py` 与 `docs/P1_02_INSTRUMENT_INFORMATION_REPORT.zh.md`；扫描仪器波段/FWHM/采样比设计网格与代表配置，计算仪器计数局部 Fisher/CRLB 与所需 SNR，并调用未修改的 `assess_diagnostic_reliability` 做合成残差统计校准。
+2. **能力**。可在 P1 参考工况上比较不同仪器设计的像素预算可行性、条件数、弱方向与达到目标局部精度的 SNR 需求；可对可靠性门禁统计 iid 噪声尺度、聚簇小残差、块状失配和异常值响应；复用既有 CR/仪器/诊断模块，不新增求解器或改门禁阈值。
+3. **命令与结果**。`python scripts/run_p1_instrument_information.py --run-id e5f6a7b8c9d0` → 72 设计网格行（67 可行）、26 代表配置、80.0 s；26/26 局部秩 2 且弱方向由 ne 主导，条件数 visible 752–856、full 626–667、nir 628–686，ne 10% 所需 SNR 53–196；可靠性校准：尺度 0.5 全 reliable，尺度 1.0 191 reliable/9 caution，尺度 2/3 全 rejected，无噪聚簇小残差 caution，块状失配 ≥2 与异常值全 rejected；`pytest tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 28 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+4. **科学影响**。无生产物理公式、常数、算法、容差、科学门禁或冻结契约修改；噪声水平使用显式合成相对高斯代理，噪声实现为局部线性化传播，不是实测探测器标定或完整非线性重拟合；全部保持 E3，不宣称 E4–E6、真实仪器推荐或生产批准。
+5. **已知问题与未运行项**。P1-03 反演层面的单因素 EEDF/拓扑/密度/速率矩阵与可靠性覆盖率/误接受率完整校准尚未完成；P1-04 传统 vs ML 诊断对照未开始；P1-02 噪声代理未映射到真实探测器 Poisson/暗噪声/响应标定；未运行全套门禁/远端 CI；未推送、未创建 PR。
+6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成的 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮进入 P1-03 单因素反演矩阵与 P1-04 诊断算法对照，并固定 P1-02 候选仪器配置用于后续全局简并研究。接手建议：任务与起始提交｜P1-02 固定提交独立只读审查与 P1-03 反演失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对合成噪声代理边界、像素预算、Fisher/CRLB 解释与可靠性校准语义；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A）
 
 1. **改动**。新增 P1 配置 `configs/p1/p1_research_baseline_v0.1.0.yaml`、基线审计脚本 `scripts/run_p1_baseline_audit.py`、本征可辨识性脚本 `scripts/run_p1_identifiability.py`、对应测试 `tests/test_p1_baseline_audit.py`/`tests/test_p1_identifiability.py` 及报告 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`；修正 ATM-03 完整反演、盲测与试点报告的 ne 偏差方向、EEDF 联合失配归因、电荷统计分母及模型身份记录限制。

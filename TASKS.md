@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1-02：仪器信息损失扫描与可靠性统计校核
+
+在 P1-00/P1-01A（`f7f82e6`）基础上新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`、`scripts/run_p1_instrument_information.py`、`tests/test_p1_instrument_scan.py` 与 `docs/P1_02_INSTRUMENT_INFORMATION_REPORT.zh.md`。实际运行 run `e5f6a7b8c9d0`（约 80.0 s，本地 `outputs/p1-instrument-information-v0.1.0/runs/e5f6a7b8c9d0/`）：生成 3 波段 × 6 FWHM × 4 采样比共 72 配置设计网格（67 可行，5 因像素预算 >8192 不可行）；26 个可行代表配置全部局部秩 2 且弱方向 26/26 由 ne 主导，条件数 full 626–667、visible 752–856、nir 628–686，达到 10% 局部 ne 标准差所需 SNR 约 53–196（visible 最差配置 195.9），SNR 100 级别仍有 10 个配置需 >100；5 个 Poisson 采样实现的局部线性化误差显示 ne 弱方向导致单次实现散布大（种子 102–105 ne 约 -41% 至 +420%），300 次局部线性高斯覆盖率约 72%/96%（名义 68.3%/95.4%）；可靠性校准显示 iid 尺度 0.5 全 reliable、尺度 1.0 为 191 reliable/9 caution、尺度 2.0/3.0 全 rejected，无噪声小残差块状符号聚簇被判 caution，块状失配振幅 ≥2 与 6σ 异常值全部 rejected。全部 E3，未修改可靠性阈值或生产物理模型，冻结身份不变。
+
+
 ## 2026-12-22 P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A）
 
 从 `main@bb9d1d2` 创建分支 `codex/p1-identifiability-baseline`，进入 Paper 1 论文驱动模式。新增 `configs/p1/p1_research_baseline_v0.1.0.yaml`、`scripts/run_p1_baseline_audit.py`、`scripts/run_p1_identifiability.py`、`tests/test_p1_baseline_audit.py`、`tests/test_p1_identifiability.py` 与 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`。P1-00 实际运行 run `e3f4a5b6c7d8`（约 2.4 s）：144 工况物理可行域审计（physical 120 / conditioned 12 / nonphysical 12，全部来自 core 高 ne 点）；历史 sample_id 划分 8/8 物理组跨集合、26/26 盲测存在非盲测物理近邻，组隔离策略预览 96/24/24；历史仪器 128 像素/FWHM=0.0295 欠采样，P1 研究仪器 4096 像素 700–950 nm 为 2.458/FWHM；可信掩码辐亮度审计显示 core 最大掩码辐亮度 0.480、EEDF 20/48 样本无任何可信谱线；完成公开 15 态/对齐 23 态单因素与组合对照矩阵（EEDF 形状、能隙、速率、密度、光学深度、仪器），确认旧“EEDF 形状失配”结论为联合失配；修正 ATM-03 报告中的 ne 方向、EEDF 归因与电荷统计分母错误。P1-01A 实际运行 run `d4e5f6a7b8c9`（约 102.8 s）：12 点 Te-ne 网格 × 2 波段 × 3 观测表示的 SVD/Fisher 分析（P1 band 归一化线强条件数中位 426、最大 5291，弱方向几乎纯 ne；全模型线条件数中位 14.36）、本征光谱条件数 373.07/弱方向纯 ne、profile likelihood 显示 ne 在 Δχ² 较小区间内跨约两个数量级、4 次多起点同模型反演全部收敛（误差 ≤4.4e-11，可靠性仍为 caution）；全部 E3，冻结 `contract_v2.py` blob 与既有门禁不变。
