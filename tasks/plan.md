@@ -1,3 +1,15 @@
+# ATM-03：盲测反演、参数/噪声扰动与新增异模型失配（2026-12-22）
+
+基线 `main@580c15b`，分支 `codex/atm03-pilot-dataset`（前序提交 `b1488ee`）。基于完整 144 工况数据集（`outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`）推进下一阶段：
+
+1. 新增 `scripts/run_atm03_blind_robustness.py`：读取盲测划分全部 26 例（core 8、charge 9、EEDF 9）执行反演；补充代表案例 4 起点参数扰动、Poisson 种子 101/102 噪声扰动、以及 3 个新增公开 Ar I 15 态 EEDF 失配案例（15 态 Maxwellian 拓扑、bi-Maxwellian 形状、nominal_threshold 能隙口径）。
+2. 修复首轮参数箱超出动力学声明适用域的问题：先期 run `a4b5c6d7e8f9` 在参数扰动 identifiability 阶段触发 `electron temperature outside declared applicability` 并保留为失败记录；最终脚本使用声明适用域 Te `[1.0, 4.5] eV`、ne `[1.0e15, 1.0e22] m^-3`、容差 `1e-3`、最大求值 160（噪声扰动 200），3 进程并行。
+3. 实际运行 run `b5c6d7e8f9a0`（35 算例，884.05 s，本地 `outputs/atm03-blind-robustness-v0.1.0/runs/b5c6d7e8f9a0/`）：盲测 core 3/8 收敛、5/8 预算阻塞；charge 7/9 收敛（5/9 ≤5%，ne 最大偏差 22.29%）；EEDF 9/9 收敛但全部拒绝；参数扰动 4/4 收敛且精确；噪声种子 101 满足 5%、102 ne 偏差 9.42%；新增异模型 3/3 收敛且 3/3 拒绝。
+4. 验收：脚本与测试可复现生成 35 行结果，CSV/JSON 字段完整、有限值格式化、盲测/扰动/异模型验证范围显式区分；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；全部保持 E3，冻结 `contract_v2.py`、层 D、`m2_eedf`、`EXP-AR-v1.0.0` 门禁不变。
+5. 交付报告 `docs/ATM_03_BLIND_ROBUSTNESS_REPORT.zh.md` 与测试 `tests/test_atm03_blind_robustness.py`；未推送、未创建 PR，需负责人授权。
+6. 回滚：按本轮新增脚本/测试/报告与任务记录提交独立回退，不触碰已合并主线与冻结契约。
+7. 接手建议：任务与起始提交｜ATM-03 盲测/扰动固定提交独立只读审查与阻塞案例盲策略改进，起点本轮提交；智能体或平台｜独立只读审查会话或 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对适用域边界、盲测口径、噪声/初值扰动与异模型失配边界；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变、产物可复现。
+
 # ATM-03：完整理论光谱数据集与同模型/异模型合成参数反演（2026-12-22）
 
 基线 `main@580c15b`（ATM-02R 已合并），任务分支 `codex/atm03-pilot-dataset`。在 72 工况试点通过基础上推进完整数据集与合成参数反演，不新增平行求解器/工作台，不修改生产公式/常数/算法/容差/科学门禁/冻结契约：

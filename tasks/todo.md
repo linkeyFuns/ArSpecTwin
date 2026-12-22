@@ -1,3 +1,12 @@
+## 2026-12-22 ATM-03：盲测反演、参数/噪声扰动与新增异模型失配
+
+1. **改动**。新增 `scripts/run_atm03_blind_robustness.py`：读取完整数据集的盲测划分（26 例）执行同模型 core 盲测、charge 速率失配盲测、EEDF 形状失配盲测；新增代表案例的 4 起点参数扰动、Poisson 噪声种子 101/102 扰动，以及 15 态 Maxwellian/bi-Maxwellian/能隙口径 3 个异模型失配；加入 `--workers` 并行与逐步 CSV 落盘；新增 `tests/test_atm03_blind_robustness.py` 与报告 `docs/ATM_03_BLIND_ROBUSTNESS_REPORT.zh.md`。
+2. **能力**。可在完整 144 工况盲测集上批量复用既有统一反演/可辨识性/可靠性栈，显式区分同模型盲测、受控跨模型失配、初始参数扰动与噪声实现扰动；异模型仅绕过 provenance 绑定并标注验证范围，不新增求解器/工作台。
+3. **命令与结果**。`.venv/Scripts/python.exe scripts/run_atm03_blind_robustness.py --dataset-run outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8 --run-id b5c6d7e8f9a0 --workers 3` → 35 算例、884.05 s，本地输出 `outputs/atm03-blind-robustness-v0.1.0/runs/b5c6d7e8f9a0/`；core 盲测 3/8 收敛（Te/ne 最大误差 1.09e-6/1.01e-6，5/8 预算阻塞）；charge 盲测 7/9 收敛（5/9 满足 5%，ne 最大偏差 22.29%，2/9 阻塞）；EEDF 盲测 9/9 收敛但 9/9 拒绝且严重偏置；参数扰动 4/4 收敛且满足 5%；噪声种子 101 满足 5%、102 的 ne 偏差 9.42% 且两者 `reliable_under_model_assumptions`；新增异模型 3/3 收敛且 3/3 拒绝。首轮超适用域失败 run `a4b5c6d7e8f9` 保留；本轮修正适用域边界后重跑。
+4. **科学影响**。无生产物理公式、常数、算法、容差、科学门禁或冻结契约修改；盲测使用数据集期望计数，噪声扰动使用数据集固定合成 Poisson 种子；全部 E3 合成/理论，不宣称 E4–E6、真实 EEDF 或生产模型批准。发现：引擎 `reliable_under_model_assumptions` 不保证 5% 参数精度；EEDF/15 态失配在残差型可靠性中被拒绝，但速率失配仍有系统参数偏差。
+5. **已知问题与未运行项**。首轮参数扰动失败源于超适用域边界，已修正并重跑；core 5/8、charge 2/9 在 160 次求值预算内阻塞，低信号 core-0000 暗计数主导；本轮未扩展更高预算或多初值盲策略；EEDF 层仍仅公开 Ar I 15 态且未将 Ar II Maxwellian 速率外推为任意 EEDF；未推送分支、未创建 PR、未运行远端 CI。
+6. **接续计划**。本轮已通过 Ruff、mypy（506 文件）、定向 pytest（12 passed）、19 项架构守卫（failed: 0，已恢复自动生成的 `docs/reports/architecture-*`）、`arspectwin.verify`（后端 43 passed、前端 lint/build、包验证）与 `docs/textbook/verify_textbook.py`（PASSED）并提交本分支；由负责人授权后再推送/PR。下一轮针对阻塞盲测引入多初值/更高预算并评估收敛覆盖率，扩展更多中性氩密度/能隙口径的 15 态与 23 态失配。接手建议：任务与起始提交｜ATM-03 盲测/扰动固定提交独立只读审查与阻塞案例盲策略改进，起点本轮提交；智能体或平台｜独立只读审查会话或 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对适用域边界、盲测口径、噪声/初值扰动与异模型失配边界；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变、产物可复现。
+
 ## 2026-12-22 ATM-03：完整理论光谱数据集与同模型/异模型合成参数反演
 
 1. **改动**。新增 `configs/datasets/atm03_aligned_theory_full_v0.1.0.yaml`（144 工况：48 核心对齐 23 态 + 48 独立 TBR 电荷倍率敏感性 + 48 公开 Ar I 15 态 EEDF）；修改 `scripts/run_atm03_pilot_dataset.py` 的 `load_pilot_config` 接受 `atm03-aligned-theory-*`；新增 `scripts/run_atm03_inversion_study.py`、`tests/test_atm03_inversion_study.py` 与 `docs/ATM_03_FULL_DATASET_AND_INVERSION_REPORT.zh.md`，并在 `tests/test_atm03_pilot_dataset.py` 增加完整配置计数/划分测试。
