@@ -14,7 +14,7 @@
 - **整改**：
   - 图集 Ar I/Ar II 谱线标注改为直接读取 `AR-LINE-01/characteristic_lines.csv` 中的真实原子数据库跃迁（仅 `isolated` 且来自 NIST 快照的跃迁），不再使用采样峰最近邻归属；
   - 新表明确区分三类身份：`atomic_transitions.csv`（`table_type=atomic_database_transition`）、`computed_line_intensities.csv`（`table_type=computed_line_integrated_radiance`）、`sampled_peaks.csv`（`table_type=sampled_grid_peak`）与 AR-07 `instrument_peaks.csv`（`table_type=instrument_observation_peak`）；
-  - 真实逐线计算在 `AR-LINE-01` 中按实际原子跃迁与权威核心 `atomic_m1_line_radiance` / `atomic_cr_spectrum` 计算，0.1 nm 内原子重叠标记为 `blended` 并排除出干净比值对。
+  - 真实逐线计算在 `AR-LINE-01` 中按实际原子跃迁与权威核心 `atomic_m1_line_radiance` / `atomic_cr_spectrum` 计算，0.2 nm 内原子重叠标记为 `blended` 并排除出干净比值对。
 - **验证**：`atlas.json` 明确记录 `line_attribution_source=atomic_database_transitions_only`、`nearest_sampled_peak_attribution_used=false`；`AR-LINE-01` 检查 `characteristic_lines_all_from_atomic_data=true`、`ratio_pairs_isolated=true`。
 
 ## 3. CSV 转义、数值往返与米制坐标

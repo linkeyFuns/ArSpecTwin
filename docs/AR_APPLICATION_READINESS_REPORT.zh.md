@@ -18,7 +18,7 @@
   - 原子数据库跃迁：`atomic_transitions.csv` / `characteristic_lines.csv`（`table_type=atomic_database_transition`）；
   - 逐线计算强度：`computed_line_intensities.csv`（`table_type=computed_line_integrated_radiance`，权威核心计算）；
   - 采样峰与仪器观测峰：`sampled_peaks.csv`（`sampled_grid_peak`）、AR-07 `instrument_peaks.csv`（`instrument_observation_peak`）。
-- **禁止采样峰强制归属**：图集 Ar I/Ar II 标注改用 `AR-LINE-01/characteristic_lines.csv` 中实际 NIST 孤立跃迁，不再以最近采样峰匹配；混合峰由原子 0.1 nm 重叠计数标记为 `blended`。
+- **禁止采样峰强制归属**：图集 Ar I/Ar II 标注改用 `AR-LINE-01/characteristic_lines.csv` 中实际 NIST 孤立跃迁，不再以最近采样峰匹配；混合峰由原子 0.2 nm 重叠计数标记为 `blended`。
 - **CSV 转义与精度**：`_write_csv` 使用标准库 `csv.writer` 处理逗号/引号/换行；浮点 `.17g` 往返精度；光谱、观测、扫描与逐线/比值表均保留米制 `wavelength_m` 权威坐标，`wavelength_nm` 用十进制文本保留亚 ULP 差异；新增 CSV 转义与往返测试。
 - **图集验证**：`atlas.json` 记录 6 幅图的坐标、单位、图注、来源存在性与物理坐标验证；`atlas_physical_coordinates_units_attribution_sources_verified` 通过；16 项光谱图检查无跨空白错误连线。
 
