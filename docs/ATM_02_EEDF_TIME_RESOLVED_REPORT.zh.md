@@ -63,7 +63,7 @@
 
 瞬态复用既有 `solve_transient_cr`（Radau，`rtol=1e-7`）：初始纯基态 Ar（`1e21 m^-3`）；脉冲 `1 ms`（等效 `Te=2.0 eV`、`ne=1e16 m^-3`），余辉 `20 ms`（等效 `Te=1.0 eV`、`ne=1e15 m^-3`），在脉冲/余辉切换点以 1 ns 阶跃表示。比较三组：MM（Maxwellian 脉冲→Maxwellian 余辉）、BM（bi-Maxwellian 脉冲→Maxwellian 余辉）、MD（Maxwellian 脉冲→Druyvesteyn 余辉）。
 
-- 脉冲结束（1 ms）亚稳态分数：MM `7.26e-6`，BM `5.28e-5`（约 7.3 倍），MD 脉冲与 MM 相同 `7.26e-6`；总积分线辐亮度：MM `9.27e-2`，BM `1.077 W m^-2 sr^-1`。
+- 脉冲结束（1 ms）亚稳态分数：MM `7.18e-6`，BM `5.20e-5`（约 7.2 倍），MD 脉冲与 MM 相同 `7.18e-6`；总积分线辐亮度：MM `9.27e-2`，BM `1.077 W m^-2 sr^-1`。
 - 余辉 1 ms（2 ms 总时刻）：MM 亚稳态 `1.11e-6`、总辐亮度 `1.60e-4`；BM `8.13e-6`、`1.13e-3`；MD `1.17e-6`、`1.59e-4`，此时余辉 EEDF 形状对亚稳态衰减刚开始显现。
 - 余辉 4 ms（5 ms 总时刻）：MM 亚稳态 `1.62e-8`、总辐亮度 `9.47e-6`；MD（Druyvesteyn 余辉）亚稳态 `6.24e-9`、总辐亮度 `8.53e-7`，高能尾部缺失使余辉后期激发/发射更快衰减。
 - 余辉结束（21 ms）：MM/BM 亚稳态 `1.13e-8`、总辐亮度 `8.80e-6`（趋于余辉准稳态）；MD 亚稳态 `2.66e-19`、总辐亮度 `3.61e-17`，说明在 Druyvesteyn 尾部假设下余辉高能电子几乎不能维持 4p 激发。
@@ -97,7 +97,7 @@
 .venv\Scripts\python.exe -m arspectwin.verify
 ```
 
-产物目录 `reports/atm02-eedf-time-resolved-20261222/`：
+产物目录 `reports/atm02-eedf-time-resolved-20261222/runs/17480a40bb7b/`（每次运行签发独立 `run_id` 并写入 `runs/<run_id>/`；修正后本轮运行目录）：
 
 - `config.json`、`verification.json`、`summary.json`
 - `atm02_distributions.csv`、`atm02_cases_summary.csv`、`atm02_populations.csv`、`atm02_line_radiances.csv`

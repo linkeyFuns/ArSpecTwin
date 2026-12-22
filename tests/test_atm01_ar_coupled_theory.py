@@ -38,8 +38,8 @@ def test_atm01_dataset_topology_and_provenance() -> None:
     dataset = build_atm01_dataset()
     assert dataset.origin == "synthetic"
     assert len(dataset.snapshot.levels) == 23
-    assert len(dataset.processes) >= 60
-    assert len(dataset.snapshot.transitions) == 27
+    assert len(dataset.processes) == 152
+    assert len(dataset.snapshot.transitions) == 37
     level_by_id = {level.level_id: level for level in dataset.snapshot.levels}
     assert sum(level.species == "ArI" for level in dataset.snapshot.levels) == 15
     assert sum(level.species == "ArII" for level in dataset.snapshot.levels) == 8
@@ -81,7 +81,7 @@ def test_atm01_steady_balance_reference_and_long_time_limit() -> None:
         electron_temperature_eV=2.0,
         electron_density_m3=1.0e17,
         duration_s=60.0,
-        max_segment_s=0.03,
+        max_segment_s=0.01,
     )
     assert long_time["endpoint_nonnegative"] == 1.0
     assert long_time["endpoint_conservation_error"] < 1.0e-12

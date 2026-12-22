@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import csv
 import json
-import math
 import subprocess
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import matplotlib
 
@@ -47,8 +47,9 @@ from arspectwin.simulate.m2_forward import (
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_ROOT = ROOT / "reports" / "atm02-eedf-time-resolved-20261222"
-ATLAS_DIR = OUTPUT_ROOT / "atlas"
+BASE_OUTPUT_ROOT = ROOT / "reports" / "atm02-eedf-time-resolved-20261222"
+OUTPUT_ROOT = BASE_OUTPUT_ROOT
+ATLAS_DIR = BASE_OUTPUT_ROOT / "atlas"
 BASELINE_TE_EV = 2.0
 ELECTRON_DENSITY_M3 = 1.0e16
 NEUTRAL_DENSITY_M3 = 1.0e21
@@ -58,15 +59,15 @@ GAP_CONVENTIONS: tuple[EnergyGapConvention, ...] = ("atomic_gap", "nominal_thres
 
 
 def _fmt(value: Any) -> Any:
-    if isinstance(value, (bool, np.bool_)):
+    if isinstance(value, bool | np.bool_):
         return bool(value)
-    if isinstance(value, (int, np.integer)):
+    if isinstance(value, int | np.integer):
         return int(value)
-    if isinstance(value, (float, np.floating)):
-        number = float(value)
-        if not math.isfinite(number):
+    if isinstance(value, float | np.floating):
+        rendered = format(float(value), ".17g")
+        if rendered.lower() in {"nan", "inf", "-inf"}:
             raise ValueError("non-finite value in output")
-        return format(number, ".17g")
+        return rendered
     if value is None:
         return ""
     return value
@@ -440,6 +441,9 @@ def run_transients(
                 "total_population_m3": float(solution.populations_m3[time_index].sum()),
             })
         arrays[f"{case_id}_populations_m3"] = solution.populations_m3
+        metastable_indices = [
+            solution.state_ids.index(level_id) for level_id in metastable_ids
+        ]
         case_summaries.append({
             "case_id": case_id,
             "description": description,
@@ -448,12 +452,12 @@ def run_transients(
             "nfev": int(solution.nfev),
             "njev": int(solution.njev),
             "nlu": int(solution.nlu),
-            "pulse_end_metastable_fraction": float(
-                solution.populations_m3[5, 1:5].sum() / NEUTRAL_DENSITY_M3
-            ),
-            "afterglow_end_metastable_fraction": float(
-                solution.populations_m3[-1, 1:5].sum() / NEUTRAL_DENSITY_M3
-            ),
+            "pulse_end_metastable_fraction": float(sum(
+                solution.populations_m3[5, index] for index in metastable_indices
+            ) / NEUTRAL_DENSITY_M3),
+            "afterglow_end_metastable_fraction": float(sum(
+                solution.populations_m3[-1, index] for index in metastable_indices
+            ) / NEUTRAL_DENSITY_M3),
             "pulse_end_total_line_radiance": float(
                 rows[first_row_index + 5]["total_integrated_line_radiance_W_m2_sr"]
             ),
@@ -648,7 +652,13 @@ def make_figures(
 
 
 def main() -> int:
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    global OUTPUT_ROOT, ATLAS_DIR
+    run_id = uuid4().hex[:12]
+    OUTPUT_ROOT = BASE_OUTPUT_ROOT / "runs" / run_id
+    if OUTPUT_ROOT.exists():
+        raise FileExistsError(f"ATM-02 run directory already exists: {OUTPUT_ROOT}")
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=False)
+    ATLAS_DIR = OUTPUT_ROOT / "atlas"
     ATLAS_DIR.mkdir(parents=True, exist_ok=True)
     repo = M2PublicSourceRepository.for_project_root(ROOT)
     loaded = repo.load_public_inputs()
@@ -669,6 +679,7 @@ def main() -> int:
         list(distribution_rows[0].keys()), distribution_rows,
     )
     write_json(OUTPUT_ROOT / "config.json", {
+        "run_id": run_id,
         "model_version": ATM02_MODEL_VERSION,
         "evidence_label": ATM02_EVIDENCE_LABEL,
         "reference_temperature_eV": BASELINE_TE_EV,
@@ -792,6 +803,8 @@ def main() -> int:
     }
     write_json(OUTPUT_ROOT / "verification.json", verification)
     write_json(OUTPUT_ROOT / "summary.json", {
+        "run_id": run_id,
+        "output_root": str(OUTPUT_ROOT.relative_to(ROOT)),
         "case_count": len(cases),
         "distribution_count": len(distributions),
         "baseline_metastable_fraction": next(

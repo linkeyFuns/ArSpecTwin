@@ -25,7 +25,10 @@ type ResultView =
 
 type RequestStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed' | 'cancelled'
 
+type TheoryPreset = 'synthetic_two_level' | 'atm01_ar_coupled_23state'
+
 interface FormState {
+  preset: TheoryPreset
   mode: 'steady' | 'transient'
   electronTemperature: string
   electronDensity: string
@@ -42,6 +45,7 @@ interface FormState {
 }
 
 const INITIAL_FORM: FormState = {
+  preset: 'atm01_ar_coupled_23state',
   mode: 'steady',
   electronTemperature: '2.2',
   electronDensity: '1e17',
@@ -63,6 +67,7 @@ function parseValues(text: string): number[] {
 
 function buildSimulateRequest(form: FormState): SimulateRequest {
   const request: SimulateRequest = {
+    preset: form.preset,
     mode: form.mode,
     electron_temperature_eV: Number(form.electronTemperature),
     electron_density_m3: Number(form.electronDensity),
@@ -91,6 +96,7 @@ function buildScanRequest(form: FormState): ScanRequest {
 
 function buildSensitivityRequest(form: FormState): SensitivityRequest {
   const base: SensitivityRequest = {
+    preset: form.preset,
     mode: form.mode,
     electron_temperature_eV: Number(form.electronTemperature),
     electron_density_m3: Number(form.electronDensity),
@@ -274,6 +280,15 @@ export function CoupledCRWorkbench() {
   }
 
   const capability = status?.capability as Record<string, unknown> | undefined
+  const presetOptions = Array.isArray(capability?.preset_options)
+    ? capability.preset_options as Array<Record<string, unknown>>
+    : []
+  const activePresetInfo = presetOptions.find((item) => item.id === form.preset)
+  const activePresetLabel = typeof activePresetInfo?.label === 'string'
+    ? activePresetInfo.label
+    : form.preset === 'atm01_ar_coupled_23state'
+      ? 'Ar I/Ar II 23 态耦合理论预设'
+      : '三能级合成夹具'
 
   return (
     <div className="space-y-4">
@@ -282,7 +297,7 @@ export function CoupledCRWorkbench() {
           <InfoBadge tone="ok">仅合成 E3</InfoBadge>
           <InfoBadge tone="warn">层 D BLOCKED</InfoBadge>
           <span className="text-slate-600">
-            单一权威入口：后端合成耦合 CR 三能级/双谱线夹具；不接入真实动力学数据，不重算前端科学量。
+            既有耦合 CR 工作台：Ar 理论预设为参数化假设的 E2/E3 理论计算，三能级夹具保留用于软件测试；不接入真实动力学数据，不重算前端科学量。
           </span>
         </div>
         {capability && (
@@ -294,6 +309,17 @@ export function CoupledCRWorkbench() {
       <ErrorAlert message={statusError ?? error} />
 
       <div className="workbench-card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Field label="计算预设">
+          <select
+            aria-label="耦合 CR 计算预设"
+            className="workbench-input text-xs"
+            value={form.preset}
+            onChange={(e) => updateForm({ preset: e.target.value as TheoryPreset })}
+          >
+            <option value="atm01_ar_coupled_23state">Ar I/Ar II 23 态耦合理论预设（假设/E2-E3）</option>
+            <option value="synthetic_two_level">三能级合成夹具（软件测试）</option>
+          </select>
+        </Field>
         <Field label="时间工况">
           <select
             aria-label="时间工况"
@@ -419,6 +445,19 @@ export function CoupledCRWorkbench() {
         </div>
       </div>
 
+      <div className="workbench-card flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <InfoBadge tone={form.preset === 'atm01_ar_coupled_23state' ? 'ok' : 'warn'}>
+          {activePresetLabel}
+        </InfoBadge>
+        <span>
+          当前预设：<span className="font-mono">{form.preset}</span>
+          {activePresetInfo?.state_count ? `；状态数 ${String(activePresetInfo.state_count)}` : ''}
+          {typeof activePresetInfo?.evidence_label === 'string'
+            ? `；${activePresetInfo.evidence_label}`
+            : '；全部为理论/合成结果，不代表实验验证'}
+        </span>
+      </div>
+
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -447,10 +486,11 @@ export function CoupledCRWorkbench() {
         <button
           type="button"
           className="workbench-secondary text-xs"
-          disabled={requestStatus === 'pending'}
+          disabled={requestStatus === 'pending' || form.preset !== 'synthetic_two_level'}
+          title={form.preset === 'synthetic_two_level' ? undefined : '联合反演当前仅支持三能级测试夹具'}
           onClick={() => void run('joint')}
         >
-          运行联合反演
+          运行联合反演（三能级夹具）
         </button>
         {requestStatus === 'pending' && (
           <button type="button" className="workbench-secondary text-xs" onClick={cancel}>
@@ -471,8 +511,9 @@ export function CoupledCRWorkbench() {
       {requestStatus === 'valid' && result?.kind === 'simulate' && (
         <div className="workbench-card space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">合成观测结果</h3>
+            <h3 className="text-sm font-semibold text-slate-900">耦合 CR 模拟结果</h3>
             <InfoBadge tone="ok">{result.data.evidence_level ?? 'E3'}</InfoBadge>
+            <InfoBadge>{result.data.preset ?? 'synthetic_two_level'}</InfoBadge>
             {result.data.run_id && <InfoBadge>run {result.data.run_id}</InfoBadge>}
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -483,6 +524,33 @@ export function CoupledCRWorkbench() {
           <p className="break-all font-mono text-[11px] text-slate-500">
             {result.data.spec_identity_sha256}
           </p>
+          {result.data.state_ids && result.data.populations_m3 && (
+            <div className="overflow-auto rounded border border-slate-200 bg-slate-50 p-2">
+              <p className="mb-1 text-[11px] text-slate-600">
+                后端返回的末态布居原始值（m⁻³，未在前端二次计算）
+              </p>
+              <table className="w-full text-left text-[11px]">
+                <thead>
+                  <tr className="text-slate-500">
+                    <th className="pr-3">状态</th>
+                    <th>布居密度</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.data.state_ids.map((stateId, index) => {
+                    const rows = result.data.populations_m3 ?? []
+                    const finalRow = rows.length > 0 ? (rows[rows.length - 1] ?? []) : []
+                    return (
+                      <tr key={stateId}>
+                        <td className="pr-3 font-mono">{stateId}</td>
+                        <td className="font-mono">{String(finalRow[index] ?? '')}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
           <pre className="max-h-52 overflow-auto rounded border border-slate-200 bg-slate-50 p-2 text-[11px]">
             {JSON.stringify({
               pixel_centers_nm: result.data.pixel_centers_nm.slice(0, 6),
@@ -500,6 +568,7 @@ export function CoupledCRWorkbench() {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-900">参数扫描结果</h3>
             <InfoBadge tone="ok">E3</InfoBadge>
+            <InfoBadge>{result.data.preset ?? 'synthetic_two_level'}</InfoBadge>
             {result.data.run_id && <InfoBadge>run {result.data.run_id}</InfoBadge>}
           </div>
           <MetricCard label="扫描轴" value={`${result.data.axis_name} (${result.data.axis_unit})`} />
@@ -522,6 +591,7 @@ export function CoupledCRWorkbench() {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-900">灵敏度与不确定度</h3>
             <InfoBadge tone="ok">E3</InfoBadge>
+            <InfoBadge>{result.data.preset ?? 'synthetic_two_level'}</InfoBadge>
             {result.data.run_id && <InfoBadge>run {result.data.run_id}</InfoBadge>}
           </div>
           <div className="grid gap-3 sm:grid-cols-4">

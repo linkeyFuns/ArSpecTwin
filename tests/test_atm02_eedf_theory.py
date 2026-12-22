@@ -8,6 +8,8 @@ from typing import Any
 import numpy as np
 import pytest
 
+from arspectwin.atomic.lxcat import MappedGroundExcitation
+from arspectwin.kinetics.electron_average import EnergyProbabilityDensity, average_excitation_rate
 from arspectwin.kinetics.transient_cr import TransientPlasmaDrive, solve_transient_cr
 from arspectwin.simulate.ar_eedf_theory import (
     atomic_line_radiances,
@@ -61,6 +63,8 @@ def test_equal_mean_distributions_and_tail_ordering() -> None:
         druyvesteyn_same_mean(0.0)
 
 
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
 def test_public_15state_eedf_cases_and_coverage(public_inputs: Any) -> None:
     loaded = public_inputs
     maxwellian = maxwellian_at_mean(3.0)
@@ -108,6 +112,8 @@ def test_public_15state_eedf_cases_and_coverage(public_inputs: Any) -> None:
         assert analytic[transition_id] == pytest.approx(radiance, rel=1e-12)
 
 
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
 def test_phase_provider_transient_and_integration_convergence(public_inputs: Any) -> None:
     loaded = public_inputs
     pulse = build_eedf_rate_components(loaded, maxwellian_at_mean(3.0))
@@ -147,3 +153,52 @@ def test_phase_provider_transient_and_integration_convergence(public_inputs: Any
     assert abs(convergence[0]["mean_energy_eV"] - 3.0) < 1e-5
     assert all(row["tail_rate_error_bounded"] == 0.0 for row in convergence)
     assert all(row["max_uncovered_probability"] < 1e-6 for row in convergence)
+
+
+def test_synthetic_threshold_cross_section_numeric_rates() -> None:
+    """Pure synthetic analytic check: uniform EEDF and linear-threshold cross section."""
+
+    process = MappedGroundExcitation(
+        process_id="synthetic-linear-threshold",
+        atomic_level_id="synthetic-level",
+        process_group="electron_ground_to_4p",
+        threshold_eV=2.0,
+        energy_eV=(2.0, 6.0),
+        cross_section_m2=(0.0, 4.0e-20),
+        lxcat_target="synthetic-only",
+    )
+    distribution = EnergyProbabilityDensity(
+        (0.0, 6.0), (1.0 / 6.0, 1.0 / 6.0), 0.0, "synthetic uniform",
+    )
+    result = average_excitation_rate(process, distribution)
+    # Integrand sigma(E) sqrt(E) P over [2,6]: sigma=1e-20*(E-2), P=1/6.
+    integral = (1.0e-20 / 6.0) * (
+        (2.0 / 5.0) * (6.0 ** 2.5 - 2.0 ** 2.5)
+        - 2.0 * (2.0 / 3.0) * (6.0 ** 1.5 - 2.0 ** 1.5)
+    )
+    velocity = np.sqrt(2.0 * 1.602176634e-19 / 9.1093837139e-31)
+    assert result.rate_coefficient_m3_s == pytest.approx(
+        float(velocity) * float(integral), rel=2e-12,
+    )
+    assert result.uncovered_probability == 0.0
+    assert result.tail_rate_error_bounded is False
+    # Equal-mean non-Maxwellian tail ordering on the same synthetic linear shape
+    # extended to 120 eV so the EEDF tail above the cross-section support is negligible.
+    wide_process = MappedGroundExcitation(
+        process_id="synthetic-linear-threshold-wide",
+        atomic_level_id="synthetic-level",
+        process_group="electron_ground_to_4p",
+        threshold_eV=2.0,
+        energy_eV=(2.0, 120.0),
+        cross_section_m2=(0.0, 1.18e-18),
+        lxcat_target="synthetic-only",
+    )
+    maxima = build_atm02_distributions(2.0)
+    rates = {
+        spec.name: average_excitation_rate(
+            wide_process, spec.distribution, max_uncovered_probability=1e-6,
+        ).rate_coefficient_m3_s
+        for spec in maxima
+    }
+    assert rates["druyvesteyn_same_mean"] < rates["maxwellian_reference"]
+    assert rates["maxwellian_reference"] < rates["bimaxwellian_same_mean"]

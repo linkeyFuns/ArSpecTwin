@@ -1,3 +1,12 @@
+## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
+
+1. **改动**。完成 PR #51 整改并合并：ATM-01 自适应源谱网格（复用 `build_broadband_source_grid`；源积分 1.39e-4、计数 L1 8.77e-5）、Ar III 分支加权通量闭合（3.45e-13）、脚本唯一 run_id 目录。更新 ATM-02：测试添加 `local_reports`/`local_raw_data` marker 与纯合成截面数值测试；修复瞬态亚稳态摘要。新增 `ar_aligned_atomic.py`/`ar_coupled_aligned.py`/`ar_numerical_audit.py`/`run_atm02r_model_fusion.py`/`test_atm02r_fusion.py` 与融合报告；对齐 23 态中性拓扑到 NIST ASD 5.12/M2 15 态（29 辐射分支，152 过程/37 跃迁）；电离-TBR 10 通道配对、严格/独立模式分离；数值可信度审计；工作台 preset_options 与前端预设选择/布居展示。
+2. **能力**。可分别计算严格详细平衡与独立 TBR 敏感性；对低布居 Ar II 4p 与余辉弱谱线给出逐状态/逐谱线误差与不可判定标记；完成中性退化、电荷耦合、EEDF 形状三层受控比较；工作台可选择 Ar 理论预设/三能级夹具并查看后端返回的布居原始值。
+3. **命令与结果**。`python scripts/run_atm02r_model_fusion.py` → 修正后基准 Ar I/Ar II 0.93018/0.069816（旧 0.87718/0.12282）；Ar I 811.75 nm 5.870e-4 W m-2 sr-1（+38.7%）、750.59 nm 6.020e-4（旧 1.738e-8）；TBR 10 通道严格详细平衡最大残差 3.44e-16；中性退化最大态/线差 7.24e-2→7.80e-6/7.65e-6；稳态审计 368 状态/592 谱线行，60 状态/79 谱线不可判定；瞬态审计余辉末 MM/MD 所有谱线不可判定；EEDF 总辐亮度倍率 1/2.70e-3/11.61；Ruff、mypy、定向/回归测试 34 passed、架构守卫/verify/教材校验通过。
+4. **科学影响**。对齐后中性态空间/辐射分支与公开 M2 拓扑一致（NIST 能量/A 参考），Ar II 与全部动力学仍为显式假设；Ar I 线辐亮度与离子丰度因真实 A/共振逃逸/完整通道显著改变；低布居 Ar II 激发态与余辉弱线不再被当作可信定量结果；未宣称 E4–E6、真实 EEDF 或生产批准。
+5. **已知问题与未运行项**。Ar II 无逐态 EEDF 截面，EEDF 比较仅覆盖公开 Ar I 15 态；TBR 在当前密度域极弱；`tail_rate_error_bounded=false`；未做 E4–E6；BDF 瞬态弱尾出现 -2.72e3 m^-3 原始负值（在声明的容差门禁内但末态仍不可判定）；未重新运行远端 CI 前需完成本地门禁。
+6. **接续计划**。完成本地全套门禁与 PR #52 更新推送后进入 ATM-03：基于对齐 23 态模型与 EEDF 形状参数构建批量理论光谱数据集、同模型恢复、参数扰动与异模型失配/盲测。接手建议：任务与起始提交｜ATM-02R 固定提交独立审查与 ATM-03 批次数据集设计，起点本轮提交；智能体或平台｜独立只读会话/Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现分离、`high`；选择理由｜需核对 NIST 对齐来源、假设边界与不可判定标记不夸大为实验验证；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变、产物可复现。
+
 ## 2026-12-22 ATM-01：Ar Coupled Theoretical Simulation
 
 1. **改动**。新增 `src/arspectwin/simulate/ar_coupled_theory.py`：23 态 Ar I/Ar II 参数化理论预设、64 条动力学过程（详细平衡正逆激发/退激发、分支电离、RR/DR/TBR、Ar II 内部碰撞）、27 条辐射跃迁、逐过程来源记录、稳态/光谱/截断/长时间极限/积分校验辅助。修改 `backend/coupled_cr_workbench.py` 接入 `preset="atm01_ar_coupled_23state"` 并在现有响应/归档中记录预设，默认夹具不变；重新生成 `frontend/src/api/generated/api.generated.ts` 与架构合规报告。新增 `scripts/run_atm01_coupled_theory.py`、`tests/test_atm01_ar_coupled_theory.py`、`docs/ATM_01_AR_COUPLED_THEORETICAL_REPORT.zh.md`。
