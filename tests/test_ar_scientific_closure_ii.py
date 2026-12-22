@@ -276,6 +276,24 @@ def test_csv_coordinate_precision_preserves_sub_ulp_wavelengths(tmp_path: Path) 
     assert lines[1].split(",")[1] != lines[2].split(",")[1]
 
 
+def test_csv_uses_rfc_escaping_and_roundtrip_precision(tmp_path: Path) -> None:
+    path = tmp_path / "escaped.csv"
+    value = 1.2345678901234567
+    closure._write_csv(
+        path,
+        ["text", "number", "note"],
+        [['comma, quote" and line', value, "plain"]],
+    )
+    import csv as csv_module
+
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv_module.DictReader(stream))
+    assert len(rows) == 1
+    assert rows[0]["text"] == 'comma, quote" and line'
+    assert float(rows[0]["number"]) == value
+    assert rows[0]["note"] == "plain"
+
+
 def test_plot_masked_spectrum_never_connects_across_blank_gap() -> None:
     figure, axis = plt.subplots()
     wavelength_nm = [500.0, 500.01, 600.0, 600.01]

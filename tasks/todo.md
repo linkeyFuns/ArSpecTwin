@@ -1,3 +1,13 @@
+## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
+
+1. **改动**。更新 `scripts/run_ar_scientific_closure.py`：AR-08 图集 `pcolormesh` 非均匀物理坐标（光栅化）；CSV 改用 `csv.writer` 标准转义与 `.17g`/十进制坐标；原子数据库跃迁/逐线计算强度/采样峰/仪器观测峰分离；新增 `AR-LINE-01` 特征谱线分析案例、`atomic-data-review-checklist.json`、图集验证与 `AR-EXP-01` 阻塞/计划元数据；新增 CSV 转义测试；新增 `docs/AR_VISUALIZATION_REMEDIATION.zh.md`、`docs/AR_CHARACTERISTIC_LINE_ANALYSIS.zh.md`、`docs/AR_CORE_ATOMIC_DATA_REVIEW_CHECKLIST.zh.md`、`docs/AR_APPLICATION_READINESS_REPORT.zh.md`，更新 `docs/AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md`。
+2. **能力**。修复 AR-08 非均匀波长网格等间距误显示；科研图集坐标/单位/来源/原子归属核验通过；Ar I/Ar II/CR 各 15 条特征线、657 行逐线积分强度、T_exc/Te/ne 灵敏度与线强比、自吸收/仪器分辨率影响与可辨识性结论可复现；核心原子数据人工复核清单明确区分完整性/单位/映射/适用域/人工审批；AR-EXP-01 明确记录本地缺失真实实验数据。
+3. **命令与结果**。`python -m scripts.run_ar_scientific_closure`（默认新目录 `reports/ar-application-readiness-20261222`）→ 10 条目（9 案例 + AR-LINE-01）、33 项检查全部通过；`pytest tests/test_ar_scientific_closure_ii.py tests/test_v091_scientific_regressions.py tests/test_v09_authoritative_entries.py -q` → 35 passed（17 项新测试 + 18 项回归）；Ruff、mypy（502）、导入边界、19 项架构守卫、`arspectwin.verify`（43 backend、前端 lint 0/0/build）、教材检查通过；冻结 `contract_v2.py` blob 不变。
+4. **科学影响**。无生产物理模型/常数/算法/容差/科学门禁变化；全部为模拟假设/本阶段数值验证（E2，`experimental_validation=false`），未宣称 E4–E6；层 D、`m2_eedf`、`EXP-AR-v1.0.0` 门禁不变；未伪造真实实验或人工审批结果。
+5. **已知问题与未运行项**。本地无真实纯氩实验光谱，AR-EXP-01 保持 `BLOCKED_MISSING_EXPERIMENTAL_DATA`；核心原子数据人工复核未完成（`human_scientific_approval=not_granted`）；真实 Ar I/Ar II 耦合 CR 仍阻塞；未运行完整未过滤全量 pytest 与远端 CI；尚未提交/推送/创建 PR。
+6. **接续计划**。完成固定提交独立只读复审后提交并在授权后推送 PR；下一里程碑等待负责人完成原子数据人工复核并提供合法纯氩实验光谱/标定元数据后执行 AR-EXP-01 实际比较。接手建议：任务与起始提交｜本阶段固定提交复审与数据准入，起点本轮提交；智能体或平台｜Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜可写实现与独立只读审查分离、`high`；选择理由｜需核对谱线身份与人工审批边界；交付与验收｜复审无未闭环 Critical/Required、门禁不变。
+
+
 ## 2026-12-21 Ar Scientific Closure II（PR #49 整改、独立验证与图集）
 
 1. **改动**。更新 `scripts/run_ar_scientific_closure.py`：严格数据就绪检查（8 来源/14 文件、NGFSRDW、M2 绑定与反例原因）、失败非零退出、`.17g`/Decimal 坐标 CSV、运行元数据、采样峰值/真实跃迁分离、gap-safe 光谱绘图与图集生成、6 类独立参考验证、实验准备状态；新增 `tests/test_ar_scientific_closure_ii.py`（16 passed）与 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`、`docs/AR_SCIENTIFIC_CLOSURE_II_VALIDATION.zh.md`、`docs/AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md`。

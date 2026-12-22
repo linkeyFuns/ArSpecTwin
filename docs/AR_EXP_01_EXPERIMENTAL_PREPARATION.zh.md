@@ -4,9 +4,11 @@
 
 ## 1. 当前状态与本地缺口
 
-- 本地 `data/raw/`、`data/processed/`、`data/calibration/` 未发现可合法使用的纯氩实验光谱数据（`experiment-preparation.json` 中 `status=BLOCKED_MISSING_EXPERIMENTAL_DATA`，候选路径为空）。
+- 本地 `data/raw/`、`data/processed/`、`data/calibration/` 未发现可合法使用的纯氩实验光谱数据（`reports/ar-application-readiness-20261222/experiment-preparation.json` 中 `status=BLOCKED_MISSING_EXPERIMENTAL_DATA`，候选路径为空）。
 - `EXP-AR-v1.0.0` 接口保持 `PAUSED / BLOCKED`，不是实验通过状态。
 - 本轮已完成的是现有模型的可复现数值验证、数据就绪核验与合成图集；未伪造实验光谱、仪器标定或实验误差报告。
+- 已选定的预备实验波段：745–815 nm（Ar I 4p–4s 孤立特征线，与 AR-01/AR-07/AR-LINE-01 对应；实际数据提供后按真实波段替换）；比较指标为波长残差、相对强度、孤立线强度比与理论-观测残差。
+- 可运行准备流程入口：`research_preparation.load_research_preparation_package`、`research_workflow.run_research_workflow`，以及只读 REST 适配器 `/api/experiment/research-preparation/inspect`、`/api/run/research-workflow/report`（无本地真实数据时返回显式阻塞，不生成虚假结果）。
 
 ## 2. 优先复用现有成果
 
