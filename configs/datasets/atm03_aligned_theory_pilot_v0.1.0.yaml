@@ -1,0 +1,211 @@
+# ATM-03 theoretical spectral pilot dataset configuration.
+# This initializes the pilot only; it does not generate data or claim experimental validation.
+schema_version: "0.1.0"
+dataset_id: atm03-aligned-theory-pilot-v0.1.0
+status: initialized_not_generated
+evidence_level: E3
+generation_mode: theoretical_parameterized_hypotheses_synthetic
+boundary:
+  experimental_validation: not_performed
+  e4_e6_claimed: false
+  production_model_release: not_released
+  ar_ii_eedf_cross_sections: unavailable
+  release_gate_state:
+    EXP-AR-v1.0.0: PAUSED_BLOCKED
+    layer_d: BLOCKED
+    m2_eedf: unreviewed
+    contract_v2_blob: 7a450905fba892d1a7f920458a69256384c46160
+  disclaimer: >-
+    All samples are synthetic E2/E3 theoretical calculations with declarative
+    parameterized rate hypotheses and public Ar I NIST/M2 reference topology.
+    No real discharge measurement, calibrated instrument, production kinetics
+    admission or E4-E6 validation is implied.
+
+model:
+  preset: atm01_ar_coupled_23state
+  model_version: atm01-aligned-assumptions/2.0.0
+  dataset_builder: arspectwin.simulate.ar_coupled_theory:build_aligned_atm01_dataset
+  state_count: 23
+  neutral_state_count: 15
+  ion_state_count: 8
+  process_count: 152
+  transition_count: 37
+  neutral_topology:
+    ground_channels: 14
+    stepwise_pairs: 34
+    mixing_pairs: 6
+    nist_radiative_branches: 29
+    resonance_escape_branches: 2
+  atomic_reference:
+    ar_i_source_id: nist-asd-5.12-Ar-I-2026-09-11
+    ar_i_source_license_status: unknown
+    ar_i_source_role: public reference atomic parameters; not a kinetics admission receipt
+    ar_ii_structure: explicit synthetic parameterized hypothesis
+  baseline_assumptions:
+    total_argon_m3: 1.0e18
+    line_of_sight_m: 0.05
+    excitation_scale: 1.0
+    stepwise_excitation_scale: 1.0
+    mixing_scale: 1.0
+    ionization_scale: 1.0
+    stepwise_ionization_scale: 1.0
+    rr_scale: 1.0
+    dr_scale: 1.0
+    tbr_scale: 1.0
+    tbr_mode: detailed_balance
+    charge_coupling_scale: 1.0
+    ar2_collision_scale: 1.0
+    beta_1s4: 0.01
+    beta_1s2: 0.1
+    ion_branch_g2: 0.35
+  workbench_spec_builder: arspectwin.simulate.ar_coupled_theory:build_atm01_experiment_spec
+  workbench_preset: atm01_ar_coupled_23state
+  numerical_audit_thresholds:
+    canonical_clip_tolerance_fraction: 1.0e-12
+    credible_population_fraction: 1.0e-10
+    line_radiance_floor_fraction: 1.0e-12
+    relative_error_tolerance: 1.0e-2
+
+spectral_observation:
+  wavelength_medium: vacuum
+  wavelength_range_nm: [300.0, 950.0]
+  source_grid:
+    method: build_atm01_source_grid
+    gaussian_core_samples: 129
+    background_ilsf_divisions: 24
+  broadening:
+    gaussian_sigma_nm: 0.04
+    lorentz_hwhm_nm: 0.01
+  instrument:
+    model_id: atm01-default-generic-silicon-oes
+    pixel_count: 128
+    ilsf_fwhm_nm: 0.15
+    exposure_s: 1.0
+    conversion_counts_m2_sr_per_joule: 1.0e6
+    dark_rate_counts_s: 0.2
+    read_noise_std_counts: 0.0
+    full_well_counts: 1.0e9
+    adc_bits: 32
+  noise:
+    model: synthetic_poisson_variance
+    seeds: [101, 102]
+
+pilot_layers:
+  - name: core_aligned_23state
+    description: >-
+      Baseline aligned 23-state Te-ne grid; all charge/rate assumptions at nominal
+      values and detailed-balance TBR mode.
+    model_family: aligned_23state_maxwellian
+    case_count: 24
+    factors:
+      electron_temperature_eV: [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]
+      electron_density_m3: [1.0e17, 1.0e18, 1.0e19, 1.0e20]
+      total_argon_m3: [1.0e18]
+      assumption_overrides: {}
+  - name: charge_rate_sensitivity_independent_tbr
+    description: >-
+      Ionization/TBR charge-rate sensitivity layer with explicitly independent
+      TBR multiplier mode; not interpreted as strict detailed balance.
+    model_family: aligned_23state_charge_sensitivity
+    case_count: 24
+    factors:
+      electron_temperature_eV: [1.5, 2.0, 3.0]
+      electron_density_m3: [1.0e17, 1.0e18]
+      ionization_scale: [0.3, 3.0]
+      tbr_scale: [1.0, 10.0]
+      assumption_overrides:
+        tbr_mode: independent_scale
+  - name: eedf_shape_public_ar1
+    description: >-
+      Equal-mean non-Maxwellian EEDF shape layer over public Ar I 15-state cross
+      sections; Ar II EEDF rates are not reinterpreted and no coupled EEDF claim.
+    model_family: public_ar1_15state_eedf
+    case_count: 24
+    factors:
+      distribution_family: [maxwellian_reference, druyvesteyn_same_mean, bimaxwellian_same_mean]
+      reference_temperature_eV: [1.5, 2.0]
+      electron_density_m3: [1.0e16, 1.0e17]
+      energy_gap_convention: [atomic_gap, nominal_threshold]
+      neutral_argon_density_m3: [1.0e21]
+
+total_case_count: 72
+
+sample_identity:
+  format: "atm03-pilot-{layer}-{index:04d}"
+  deterministic_seed: 20261222
+  split_rule:
+    method: deterministic_hash_of_sample_id
+    train_fraction: 0.6
+    validation_fraction: 0.2
+    blind_fraction: 0.2
+    keep_source_alias_groups_together: true
+
+trusted_targets:
+  credibility_policy:
+    apply_numerical_audit: true
+    supervised_target_rule: include_only_rows_with_credibility_credible
+    retain_undecidable_rows: true
+    undecidable_label_mask: false
+    reasons:
+      - canonical_at_or_below_solver_clip_floor
+      - below_credible_population_floor
+      - upper_population_below_credible_floor
+      - below_line_radiance_floor
+      - relative_error_exceeds_tolerance
+  candidate_spectral_targets:
+    line_ids:
+      - ArI:4p2->4s1
+      - ArI:4p1->4s1
+      - ArI:4p5->4s1
+      - ArI:4p3->4s1
+      - ArI:4p10->4s4
+      - ArI:4p6->4s2
+      - ArI:4p8->4s1
+      - ArI:4p9->4s1
+      - ArII:4p1->4s1
+      - ArII:4p2->4s2
+      - ArII:4p3->4s3
+    note: >-
+      Ar II 4p visible lines remain candidate rows but are excluded from
+      supervised targets automatically when their upper population is below the
+      declared credibility floor rather than treated as fitted zeros.
+  supervised_parameters:
+    aligned_23state_layers: [electron_temperature_eV, electron_density_m3]
+    charge_sensitivity_layer_extra: [ionization_scale, tbr_scale]
+    eedf_layer_extra: [distribution_family, reference_temperature_eV, energy_gap_convention]
+  nuisance_parameters: [noise_seed, total_argon_m3, line_of_sight_m]
+  excluded_as_e4_e6: true
+
+output:
+  local_only: true
+  root_relative_path: outputs/atm03-aligned-theory-pilot-v0.1.0
+  run_identity: independent_12_hex_run_id
+  refuse_overwrite: true
+  artifacts:
+    - config.snapshot.json
+    - sample_index.csv
+    - spectra.npz
+    - instrument_observations.npz
+    - line_radiances.csv
+    - populations.csv
+    - credibility_mask.csv
+    - verification.json
+    - summary.json
+
+pilot_acceptance:
+  - all_72_cases_regenerate_without_error
+  - state_and_line_credibility_masks_are_explicit
+  - undecidable_rows_never_used_as_supervised_targets
+  - train_validation_blind_splits_are_disjoint_and_deterministic
+  - no_local_raw_or_reports_inputs_required_for_aligned_23state_layers
+  - eedf_layer_records_local_public_ar1_dependency_explicitly
+  - frozen_contract_v2_blob_and_release_gates_unchanged
+  - evidence_level_stays_e3_and_no_e4_e6_claim
+
+next_stage:
+  after_pilot_success: >-
+    Expand to full ATM-03 theoretical spectral dataset and run same-model
+    recovery, parameter perturbation, cross-model mismatch and blind inversion.
+  stop_scope: >-
+    Do not expand engineering framework, experimental calibration or non-Ar
+    species during the ATM-03 pilot stage.

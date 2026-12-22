@@ -1,4 +1,14 @@
 # 当前任务
+## 2026-12-22 ATM-03：盲测反演、参数/噪声扰动与新增异模型失配
+
+基于完整 144 工况数据集（run `5df7a0ef05d8`）的盲测划分完成全部 26 例盲测反演（core 8、charge 9、EEDF 9）及参数/噪声扰动与 3 个新增 EEDF 异模型失配案例（共 35 算例）。新增 `scripts/run_atm03_blind_robustness.py`、`tests/test_atm03_blind_robustness.py` 与 `docs/ATM_03_BLIND_ROBUSTNESS_REPORT.zh.md`；首轮脚本误用超适用域参数箱（Te 下限 0.5 eV）并在参数扰动阶段触发适用域拒绝，失败 run `a4b5c6d7e8f9` 本地保留；修正参数边界到声明适用域 Te `[1.0, 4.5] eV`、ne `[1.0e15, 1.0e22] m^-3` 并加入并行执行后，run `b5c6d7e8f9a0`（3 workers，884.05 s）实际产出 35 行结果（本地 `outputs/atm03-blind-robustness-v0.1.0/runs/b5c6d7e8f9a0/`）：core 同模型盲测 3/8 收敛（误差 ≤1.09e-6/1.01e-6，均满秩但可靠性 caution）、5/8 预算阻塞；charge 盲测 7/9 收敛、5/9 在 5% 内、ne 最大偏差 22.29%；EEDF 盲测 9/9 收敛但 9/9 被可靠性拒绝且严重偏置；4 个初始值扰动全部收敛至真值（误差 ≤4.27e-9）；噪声种子 101/102 均收敛且引擎 accepted，但种子 102 ne 偏差 9.42%；3 个新增异模型失配全部收敛且被拒绝。全部保持 E3 合成/理论边界，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 与既有科学门禁不变。
+
+
+## 2026-12-22 ATM-03：完整理论光谱数据集与同模型/异模型合成参数反演
+
+在试点（72 工况）基础上新增 `configs/datasets/atm03_aligned_theory_full_v0.1.0.yaml`（48 核心对齐 23 态 + 48 独立 TBR 电荷倍率敏感性 + 48 公开 Ar I 15 态 EEDF，共 144 工况），扩展 `scripts/run_atm03_pilot_dataset.py` 的配置标识校验并实际生成完整数据集（run `5df7a0ef05d8`，本地 `outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`；划分 96/22/26；状态可信 2299/不可判定 629，谱线可信 3907/不可判定 1037；最大稳态残差 4.53e-18、最大守恒误差 7.68e-16；12 个公开 Ar I 绑定；EEDF 覆盖域保持 [1.5,2.0] eV）。新增 `scripts/run_atm03_inversion_study.py` 与 `tests/test_atm03_inversion_study.py`，复用现有统一反演/可辨识性/可靠性栈完成 4 个同模型合成闭环工况（全部收敛且局部满秩，Te/ne 相对误差最大值 2.53e-9/2.40e-9；因 `clustered_residual_signs` 引擎可靠性均为 caution，`accepted=false` 如实保留）与 2 个异模型合成失配工况（速率假设失配收敛但 ne 偏置 11.94% 而残差可靠性仍通过；公开 Ar I 15 态 Druyvesteyn EEDF 失配收敛到 Te 下边界并被可靠性审计拒绝），产物本地 `outputs/atm03-inversion-study-v0.1.0/runs/f3a4b5c6d7e8/`（60 预算诊断 run `e2f3a4b5c6d7` 保留）。全部保持 E3 合成/理论边界，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 与既有科学门禁不变。详见 `docs/ATM_03_FULL_DATASET_AND_INVERSION_REPORT.zh.md`。
+
+## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
 ## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
 
 基线 `main@73a2a43`（ATM-01 PR #51 已合并），任务分支 `codex/atm02-eedf-time-resolved`（PR #52 更新）。完成 ATM-01 三项整改（自适应源谱网格/Ar III 分支加权通量闭合/独立运行目录）并合并 PR #51；修复 ATM-02 本地数据测试 marker 与纯合成截面测试、瞬态亚稳态摘要；23 态预设中性部分与公开 M2/NIST 15 态、29 条辐射分支、14 基态/34 逐级/6 混合通道对齐（152 过程/37 跃迁，NIST 能量/A 参考、动力学仍参数化假设）；电离-TBR 扩展为 10 对完整配对并区分严格详细平衡与独立倍率敏感性模式；新增独立列平衡数值收敛与可信范围审计，标记低布居 Ar II 激发态与余辉极弱发射为不可判定；完成中性退化极限（耦合倍率 1→1e-4 差异 7.24e-2→7.80e-6）、电荷耦合、EEDF 形状三层比较；工作台新增 preset_options 元数据与前端预设选择/结果展示。全部保持 E2/E3 理论/合成边界；产物在 `reports/atm02r-ar-model-fusion-20261222/runs/4855ddb3f2f3/` 与修正后的 ATM-01/02 运行目录；详见 `docs/ATM_02R_MODEL_FUSION_REPORT.zh.md`。下一轮直接进入 ATM-03 理论光谱批量数据集与合成参数反演。

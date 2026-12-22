@@ -48,19 +48,20 @@ class TransientAuditThresholds:
     relative_error_tolerance: float = 1.0e-2
 
 
-def independent_equilibrated_steady_solution(
-    network: CoupledCRSystem,
+def independent_equilibrated_matrix_solution(
+    matrix_s: ArrayLike,
     *,
-    total_argon_m3: float,
+    total_population: float,
 ) -> tuple[FloatArray, float]:
-    """Independent column-equilibrated augmented solve with iterative refinement."""
+    """Independent column-equilibrated augmented solve for a closed linear system."""
 
-    if not math.isfinite(total_argon_m3) or total_argon_m3 <= 0.0:
-        raise ValueError("total_argon_m3 must be positive and finite")
-    system = network.system
-    matrix = np.asarray(system.matrix_s, dtype=np.float64)
-    if np.any(system.source_m3_s != 0.0):
-        raise ValueError("independent closed audit requires zero source")
+    if not math.isfinite(total_population) or total_population <= 0.0:
+        raise ValueError("total_population must be positive and finite")
+    matrix = np.asarray(matrix_s, dtype=np.float64)
+    if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or matrix.shape[0] < 2:
+        raise ValueError("matrix must be square with at least two states")
+    if not np.all(np.isfinite(matrix)):
+        raise ValueError("matrix must be finite")
     column_scale = np.max(np.abs(matrix), axis=0)
     column_scale = np.where(column_scale > 0.0, column_scale, 1.0)
     scaled = matrix / column_scale[np.newaxis, :]
@@ -68,7 +69,7 @@ def independent_equilibrated_steady_solution(
     augmented = np.vstack((scaled, constraint[np.newaxis, :]))
     rhs = np.concatenate((
         np.zeros(matrix.shape[0], dtype=np.float64),
-        np.asarray([total_argon_m3], dtype=np.float64),
+        np.asarray([total_population], dtype=np.float64),
     ))
     solution_y, _, _, _ = np.linalg.lstsq(augmented, rhs, rcond=None)
     for _ in range(3):
@@ -88,6 +89,21 @@ def independent_equilibrated_steady_solution(
         np.finfo(np.float64).tiny,
     )
     return population, residual_norm / scale
+
+
+def independent_equilibrated_steady_solution(
+    network: CoupledCRSystem,
+    *,
+    total_argon_m3: float,
+) -> tuple[FloatArray, float]:
+    """Independent column-equilibrated augmented solve with iterative refinement."""
+
+    system = network.system
+    if np.any(system.source_m3_s != 0.0):
+        raise ValueError("independent closed audit requires zero source")
+    return independent_equilibrated_matrix_solution(
+        system.matrix_s, total_population=total_argon_m3,
+    )
 
 
 def _line_radiances(
@@ -373,5 +389,6 @@ __all__ = [
     "TransientAuditThresholds",
     "audit_steady_convergence",
     "audit_transient_convergence",
+    "independent_equilibrated_matrix_solution",
     "independent_equilibrated_steady_solution",
 ]
