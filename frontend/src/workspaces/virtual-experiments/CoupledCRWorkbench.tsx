@@ -45,7 +45,7 @@ interface FormState {
 }
 
 const INITIAL_FORM: FormState = {
-  preset: 'atm01_ar_coupled_23state',
+  preset: 'synthetic_two_level',
   mode: 'steady',
   electronTemperature: '2.2',
   electronDensity: '1e17',
@@ -511,7 +511,7 @@ export function CoupledCRWorkbench() {
       {requestStatus === 'valid' && result?.kind === 'simulate' && (
         <div className="workbench-card space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">耦合 CR 模拟结果</h3>
+            <h3 className="text-sm font-semibold text-slate-900">合成观测结果</h3>
             <InfoBadge tone="ok">{result.data.evidence_level ?? 'E3'}</InfoBadge>
             <InfoBadge>{result.data.preset ?? 'synthetic_two_level'}</InfoBadge>
             {result.data.run_id && <InfoBadge>run {result.data.run_id}</InfoBadge>}
