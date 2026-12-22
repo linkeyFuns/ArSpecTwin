@@ -1,6 +1,6 @@
 # ATM-03 完整理论光谱数据集与合成参数反演报告（144 工况）
 
-日期：2026-12-22。分支：`codex/atm03-pilot-dataset`（基线 `main@580c15b`）。本报告覆盖 E3 理论/合成完整批次与同模型/异模型合成参数反演；不宣称 E4–E6、真实 EEDF、实验标定或生产模型批准。冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`EXP-AR-v1.0.0` 保持 `PAUSED_BLOCKED`，层 D `BLOCKED`，`m2_eedf` `unreviewed`。
+日期：2026-12-22。分支：`codex/atm03-pilot-dataset`（基线 `main@580c15b`）。本报告覆盖 E3 理论/合成完整批次与同模型/异模型合成参数反演；不宣称 E4–E6、真实 EEDF、实验标定或生产模型批准。冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`EXP-AR-v1.0.0` 保持 `PAUSED_BLOCKED`，层 D `BLOCKED`，`m2_eedf` `unreviewed`。P1-00 复核更正：速率失配 ne 为低估约 11.94%；EEDF 对照为联合失配；模型身份记录限制见 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`。
 
 ## 1. 完整数据集配置与生成
 
@@ -34,7 +34,7 @@
 - 状态记录 `2928` 行：可信 `2299`、不可判定 `629`；谱线记录 `4944` 行：可信 `3907`、不可判定 `1037`；全部不可判定行保留并标记 `label_mask=false`，不进入监督目标。
 - 各层工况数 `48/48/48`；72→144 扩展未改变可信过滤、掩码、划分与门禁规则。
 - 最大稳态相对残差 `4.53e-18`，最大守恒相对误差 `7.68e-16`；可信标签与掩码一致性、样本 ID 唯一性、划分不交叠完整性检查均通过。
-- 对齐 23 态数据集身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3`；EEDF 层记录 12 个公开 Ar I 源绑定。
+- 对齐 23 态数据集身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3`（仅首个 aligned 样本/基线假设下记录的完整模型身份；电荷敏感性层因倍率改变具有不同身份，见 P1 基线审计报告）；EEDF 层记录 12 个公开 Ar I 源绑定。
 - 证据边界：`evidence_level=E3`、`experimental_validation=false`、`production_model_release=not_released`、`partial_run=false`。
 
 ### 1.3 产物结构
@@ -76,8 +76,8 @@
 | `cross-rate-independent-tbr` | 对齐 23 态（`ionization_scale=3.0`、`stepwise_ionization_scale=3.0`、`independent_scale`、`tbr_scale=10.0`）→ 对齐 23 态名义模型 | 2.0 eV / `1.3895e17` | converged / 34 | 1.997557 / `1.223656e17` | `1.22e-3` / `0.11936` | 2 / 466.01 | `reliable_under_model_assumptions`（`accepted=true`） |
 | `cross-eedf-druyvesteyn` | 公开 Ar I 15 态 Druyvesteyn 等平均能量 EEDF → 对齐 23 态 Maxwellian 名义模型 | 2.0 eV / `1.0e17` | converged / 63 | 1.500000 / `2.946778e17` | `0.25` / `1.94678` | 2 / 1607.20 | `rejected_unreliable_diagnostic`；rejection：`solution_on_parameter_boundary`、`chi2_model_mismatch_exceeds_noise`、`localized_outlier_or_unknown_blend` |
 
-- 速率假设失配：拟合在名义模型下收敛，Te 偏差约 `0.12%`，但 ne 被系统性高估约 `11.94%`；由于残差统计量仍很小（`reduced_statistic=5.20e-7`），基于模型内残差的可靠性审计仍判定 `reliable_under_model_assumptions`。这说明残差型可靠性不能检测未建模的速率假设偏差，不能据此宣称物理参数无偏。
-- EEDF 形状失配：拟合收敛到 Te 下边界 `1.5 eV`（真值 2.0 eV，偏差 `25%`）和 ne 高估约 `194.7%`，并被可靠性审计以边界解、卡方模型失配超噪声与局部异常三项拒绝；`reduced_statistic=9.055`。该结果展示 EEDF 形状异模型会显著偏置 Maxwellian 参数并被失配诊断部分捕获。
+- 速率假设失配：拟合在名义模型下收敛，Te 偏差约 `0.12%`，但 ne 被系统性低估约 `11.94%`（真值 `1.3895e17`、估计 `1.223656e17`）；由于残差统计量仍很小（`reduced_statistic=5.20e-7`），基于模型内残差的可靠性审计仍判定 `reliable_under_model_assumptions`。这说明残差型可靠性不能检测未建模的速率假设偏差，不能据此宣称物理参数无偏。
+- 公开 15 态 EEDF 对照（联合失配）：拟合收敛到 Te 下边界 `1.5 eV`（真值 2.0 eV，偏差 `25%`）和 ne 高估约 `194.7%`，并被可靠性审计以边界解、卡方模型失配超噪声与局部异常三项拒绝；`reduced_statistic=9.055`。该算例同时改变公开 15 态/参数化 23 态拓扑与速率、中性氩密度（真值 `1e21` 对拟合 `total_argon=1e18`）及 EEDF 形状，属于联合失配，不能单一归因于 EEDF 形状；详见 P1 基线审计报告。
 - 预算敏感性：同一 EEDF 失配算例在 `max_evaluations=60` 的早先运行（本地 run `e2f3a4b5c6d7`）以 `fit_budget_exhausted` 阻塞；提高至 `120` 后收敛到上述被拒绝的边界偏置解。该对比表明失配问题的优化预算会改变“未收敛/边界偏置”的表现，不改变模型失配本身。
 
 ### 2.3 反演边界

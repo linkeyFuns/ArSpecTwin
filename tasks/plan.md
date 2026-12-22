@@ -1,3 +1,14 @@
+# P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A，2026-12-22）
+
+基线 `main@bb9d1d2`（PR #53 合并后），任务分支 `codex/p1-identifiability-baseline`。按科研导向审查进入 Paper 1（instrument-aware identifiability and diagnostic limits），不新增工作台/非 Ar 物种/平行求解器，不改生产物理公式/默认参数/门禁/冻结契约：
+
+1. 新增 `configs/p1/p1_research_baseline_v0.1.0.yaml`：研究问题、模型适用域、物理可行域分类、P1 研究仪器配置（4096 像素 700–950 nm，FWHM 0.15 nm，采样 2.458/FWHM；保留历史 ATM-03 128 像素配置作对照）、物理组隔离划分策略、单因素失配矩阵、Te-ne 网格、可辨识性/profile/多起点设置与验收条件。
+2. P1-00 脚本 `scripts/run_p1_baseline_audit.py`（run `e3f4a5b6c7d8`，约 2.4 s）：物理可行域审计（120 physical / 12 conditioned / 12 nonphysical）；分组泄漏审计（8/8 组跨集合、26/26 盲测近邻为非盲测，组隔离预览 96/24/24）；仪器采样与前向参考计数核对；可信掩码辐亮度占比审计；单因素失配矩阵（公开 15 态 EEDF 形状/能隙、对齐 23 态速率/密度、光学深度、组合参考）；历史可靠性汇总。同步修正 ATM-03 报告错误表述（ne 低估、EEDF 联合失配、电荷分母、身份限制）。
+3. P1-01A 脚本 `scripts/run_p1_identifiability.py`（run `d4e5f6a7b8c9`，约 102.8 s）：12 个物理可行 Te-ne 网格点的线积分强度对数灵敏度、P1 band/全模型正谱线 × 绝对/归一化和/线比观测的 SVD/Fisher/弱方向；参考点公开 15 态 vs 对齐 23 态比较；本征光谱归一化灵敏度；两个工况的 profile likelihood（5% 合成噪声假设）；4 次多起点同模型反演。
+4. 验收：配置/脚本/测试/报告可重放；研究工况物理含义和适用域明确；混杂因素单因素隔离；反演/profile/SVD 结果解释区分数值现象与物理结论；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；全部 E3，冻结 `contract_v2.py`、层 D、`m2_eedf`、`EXP-AR-v1.0.0` 状态不变。
+5. 交付物：上述配置/脚本/测试/报告与本地 `outputs/p1-*`；任务记录更新。回滚按本轮提交独立回退，不触碰已合并主线与冻结契约。
+6. 接手建议：任务与起始提交｜P1-00/P1-01A 固定提交独立只读审查与 P1-02 仪器信息损失扫描，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对单因素对照隔离、E3 边界、profile/SVD 解释与物理可行域；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、研究配置可重放。
+
 # ATM-03：盲测反演、参数/噪声扰动与新增异模型失配（2026-12-22）
 
 基线 `main@580c15b`，分支 `codex/atm03-pilot-dataset`（前序提交 `b1488ee`）。基于完整 144 工况数据集（`outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`）推进下一阶段：

@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A）
+
+从 `main@bb9d1d2` 创建分支 `codex/p1-identifiability-baseline`，进入 Paper 1 论文驱动模式。新增 `configs/p1/p1_research_baseline_v0.1.0.yaml`、`scripts/run_p1_baseline_audit.py`、`scripts/run_p1_identifiability.py`、`tests/test_p1_baseline_audit.py`、`tests/test_p1_identifiability.py` 与 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`。P1-00 实际运行 run `e3f4a5b6c7d8`（约 2.4 s）：144 工况物理可行域审计（physical 120 / conditioned 12 / nonphysical 12，全部来自 core 高 ne 点）；历史 sample_id 划分 8/8 物理组跨集合、26/26 盲测存在非盲测物理近邻，组隔离策略预览 96/24/24；历史仪器 128 像素/FWHM=0.0295 欠采样，P1 研究仪器 4096 像素 700–950 nm 为 2.458/FWHM；可信掩码辐亮度审计显示 core 最大掩码辐亮度 0.480、EEDF 20/48 样本无任何可信谱线；完成公开 15 态/对齐 23 态单因素与组合对照矩阵（EEDF 形状、能隙、速率、密度、光学深度、仪器），确认旧“EEDF 形状失配”结论为联合失配；修正 ATM-03 报告中的 ne 方向、EEDF 归因与电荷统计分母错误。P1-01A 实际运行 run `d4e5f6a7b8c9`（约 102.8 s）：12 点 Te-ne 网格 × 2 波段 × 3 观测表示的 SVD/Fisher 分析（P1 band 归一化线强条件数中位 426、最大 5291，弱方向几乎纯 ne；全模型线条件数中位 14.36）、本征光谱条件数 373.07/弱方向纯 ne、profile likelihood 显示 ne 在 Δχ² 较小区间内跨约两个数量级、4 次多起点同模型反演全部收敛（误差 ≤4.4e-11，可靠性仍为 caution）；全部 E3，冻结 `contract_v2.py` blob 与既有门禁不变。
+
+
 ## 2026-12-22 ATM-03：盲测反演、参数/噪声扰动与新增异模型失配
 
 基于完整 144 工况数据集（run `5df7a0ef05d8`）的盲测划分完成全部 26 例盲测反演（core 8、charge 9、EEDF 9）及参数/噪声扰动与 3 个新增 EEDF 异模型失配案例（共 35 算例）。新增 `scripts/run_atm03_blind_robustness.py`、`tests/test_atm03_blind_robustness.py` 与 `docs/ATM_03_BLIND_ROBUSTNESS_REPORT.zh.md`；首轮脚本误用超适用域参数箱（Te 下限 0.5 eV）并在参数扰动阶段触发适用域拒绝，失败 run `a4b5c6d7e8f9` 本地保留；修正参数边界到声明适用域 Te `[1.0, 4.5] eV`、ne `[1.0e15, 1.0e22] m^-3` 并加入并行执行后，run `b5c6d7e8f9a0`（3 workers，884.05 s）实际产出 35 行结果（本地 `outputs/atm03-blind-robustness-v0.1.0/runs/b5c6d7e8f9a0/`）：core 同模型盲测 3/8 收敛（误差 ≤1.09e-6/1.01e-6，均满秩但可靠性 caution）、5/8 预算阻塞；charge 盲测 7/9 收敛、5/9 在 5% 内、ne 最大偏差 22.29%；EEDF 盲测 9/9 收敛但 9/9 被可靠性拒绝且严重偏置；4 个初始值扰动全部收敛至真值（误差 ≤4.27e-9）；噪声种子 101/102 均收敛且引擎 accepted，但种子 102 ne 偏差 9.42%；3 个新增异模型失配全部收敛且被拒绝。全部保持 E3 合成/理论边界，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 与既有科学门禁不变。
