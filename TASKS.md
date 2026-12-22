@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1-06：可靠性门禁统计与仪器计数 EEDF 对照
+
+在 P1-05（`44c898b`）基础上新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py` 与 `docs/P1_06_RELIABILITY_STATISTICS_REPORT.zh.md`。最终 run `f2a3b4c5d6e7`（约 144.0 s，本地 `outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`）：6 场景 × 30 噪声种子共 180 观测的可靠性统计显示，模型匹配观测 false-reject 率 3.33%（2/60），模型失配总 false-accept 率 45.83%（55/120）且全部来自速率失配场景（55/60，约 92% 被接受），公开 15 态 EEDF 联合失配 0/60 接受（全部 rejected）；参数同时满足 10% 容差仅 10/180，gate 接受但偏差超容差 missed-bias 104/180（57.8%），in-domain 接受 58/60 但参数满足 10% 仅 2/60。P1 4096 像素仪器计数层公开 15 态 Maxwellian 与 Druyvesteyn 对照（140 预算，2/2 收敛）：分别 Te -38.7%/ne 达 1e18 上界（rel 9.0）与 Te -50%/ne -48.1%，均因边界解等被拒绝（rchi2 0.038/2.38e-5）；80 预算失败 run `e1f2a3b4c5d6` 保留。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
 ## 2026-12-22 P1-05：仪器计数层失配验证与非线性覆盖率校准
 
 在 P1-04（`f3001ad`）基础上新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`、`scripts/run_p1_instrument_validation_coverage.py`、`tests/test_p1_instrument_validation_coverage.py` 与 `docs/P1_05_INSTRUMENT_VALIDATION_COVERAGE_REPORT.zh.md`。实际运行 run `c9d0e1f2a3b4`（约 128.9 s，本地 `outputs/p1-instrument-validation-coverage-v0.1.0/runs/c9d0e1f2a3b4/`）：P1 4096 像素仪器计数期望观测 4 例（同模型对照、速率高/低、中性密度 `1e21`）与 2 工况 × 20 噪声种子 29 线代理非线性 WLS/profile 覆盖率校准。仪器结果：基线精确恢复但 caution；速率高/低 ne 分别 -12.02%/+2.59%，rchi2 极小但均为 caution；中性密度失配 Te +71.5%、ne 推至上界（约 10 倍真值，相对误差 9.0）被拒绝（rchi2=1295.8），与 P1-03 线代理一致。覆盖率结果：40/40 噪声观测 WLS 收敛，Te/ne 平均误差约 7.9%–8.3%/61.3%–67.2%；局部 Fisher 1σ 覆盖率 Te 60%/ne 60%–80%，2σ 85%–100%；非线性 profile 1σ 覆盖率 65%–85%、2σ 90%–100%，显示局部区间欠覆盖、profile 改善但仍偏离名义覆盖。全部 E3，未修改生产公式/门禁/冻结契约。

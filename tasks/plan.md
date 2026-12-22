@@ -1,3 +1,14 @@
+# P1-06：可靠性门禁统计与仪器计数 EEDF 对照（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `44c898b`。补齐可靠性统计与仪器计数 EEDF 对照：
+
+1. 新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`：6 场景（2 模型匹配、2 速率失配、2 公开 15 态 EEDF 联合失配）× 30 噪声种子；P1 4096 像素仪器公开 15 态 Maxwellian/Druyvesteyn 对照（140 求值预算）。
+2. 新增 `scripts/run_p1_reliability_statistics.py`（最终 run `f2a3b4c5d6e7`，约 144.0 s）：统计门禁误接受/误拒绝/参数 10% 精度 missed-bias；仪器计数层对照复用 `make_coupled_cr_inference_problem`/`BoundInferenceProblem`；80 预算失败 run `e1f2a3b4c5d6` 保留。
+3. 结果：模型匹配 false-reject 2/60，速率失配 false-accept 55/60，公开 EEDF 联合失配接受 0/60，参数 10% 精度仅 10/180、missed-bias 104/180；仪器公开 Maxwellian 对照 Te -38.7%/ne 达 `1e18` 上界、Druyvesteyn Te -50%/ne -48.1%，均被拒绝。全部 E3，冻结契约与生产门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-06 固定提交独立只读审查与 P1 模型不确定性/可靠性判据收口，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对门禁误接受/误拒绝统计、公开 EEDF 联合失配边界、仪器预算敏感性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 # P1-05：仪器计数层失配验证与非线性覆盖率校准（2026-12-22）
 
 基线 `main@bb9d1d2`，P1 分支起点 `f3001ad`。补齐仪器计数层验证与覆盖率校准：

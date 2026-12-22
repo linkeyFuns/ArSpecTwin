@@ -1,3 +1,12 @@
+## 2026-12-22 P1-06：可靠性门禁统计与仪器计数 EEDF 对照
+
+1. **改动**。新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py`、报告 `docs/P1_06_RELIABILITY_STATISTICS_REPORT.zh.md`；实现 6 场景 × 30 种子可靠性统计与 P1 4096 像素仪器计数层公开 15 态 EEDF 对照（联合拓扑/速率/EEDF 范围明示）。
+2. **能力**。可统计现有可靠性门禁的 false-accept/false-reject 与参数精度 missed-bias；可校验公开 15 态 EEDF 期望计数在 P1 仪器前向与对齐 23 态拟合下的行为；不新增求解器、不改门禁阈值。
+3. **命令与结果**。`python scripts/run_p1_reliability_statistics.py --run-id f2a3b4c5d6e7` → 180 可靠性观测 + 2 仪器 EEDF 案例，约 144.0 s；模型匹配 false-reject 2/60，速率失配 false-accept 55/60，公开 EEDF 联合失配接受 0/60，参数 10% 精度仅 10/180 且 missed-bias 104/180；仪器公开 Maxwellian 对照 Te -38.7%/ne 达上界、Druyvesteyn Te -50%/ne -48.1%，均被拒绝；`pytest tests/test_p1_reliability_statistics.py tests/test_p1_instrument_validation_coverage.py tests/test_p1_diagnostic_methods.py tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 43 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+4. **科学影响**。无生产物理公式、常数、算法、容差、门禁或冻结契约修改；全部 E3；发现现有残差门禁对速率失配高误接受、对 ne 弱方向导致的参数误差无法保证精度，公开 15 态联合失配可被拒绝但不能单一归因 EEDF 形状。
+5. **已知问题与未运行项**。公开 15 态仪器对照仅 2 例且为确定性期望计数、80 预算失败已保留；ne 弱方向与速率失配需后续模型不确定性/诊断判据研究，且任何门禁/模型修改需负责人批准；真实仪器标定/E4–E6 未执行；未运行全套门禁/远端 CI；未推送、未创建 PR。
+6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮先对 P1 分支固定提交做独立只读审查，再由负责人决定是否推进模型不确定性/可靠性判据与仪器噪声标定。接手建议：任务与起始提交｜P1-06 固定提交独立只读审查与 P1 模型不确定性/可靠性判据收口，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对门禁误接受/误拒绝统计、公开 EEDF 联合失配边界、仪器预算敏感性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1-05：仪器计数层失配验证与非线性覆盖率校准
 
 1. **改动**。新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`、`scripts/run_p1_instrument_validation_coverage.py`、`tests/test_p1_instrument_validation_coverage.py`、报告 `docs/P1_05_INSTRUMENT_VALIDATION_COVERAGE_REPORT.zh.md`；在 P1 4096 像素仪器计数层验证对齐 23 态同模型/速率/中性密度单因素案例；用 29 线代理做 2 工况 × 20 种子的 WLS/profile 覆盖率校准。
