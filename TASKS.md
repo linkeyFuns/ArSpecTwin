@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-22 ATM-02：EEDF 与非 Maxwellian 时间分辨光谱
+
+基线 `main@75a3735`（ATM-01 分支 `codex/atm01-ar-coupled-theoretical` 已推送并创建 PR #51，未合并），任务分支 `codex/atm02-eedf-time-resolved`。复用既有公开 Ar I 截面、EEDF 积分、Klein–Rosseland 逆速率、15 态 EEDF CR 与刚性瞬态求解器，新增 `simulate/ar_eedf_theory.py` 与计算脚本 `scripts/run_atm02_eedf_time_resolved.py`：等平均能量 Maxwellian/Druyvesteyn/双温分布对照（6 工况双能隙口径）、54 通道覆盖/积分收敛校验、EEDF 脉冲/余辉瞬态（MM/BM/MD 三组）。全部为 unreviewed EEDF 假设与 E2/E3 合成理论计算（未宣称真实 EEDF、生产批准或 E4–E6）；产物在 `reports/atm02-eedf-time-resolved-20261222/`；未改生产公式/常数/算法/门禁/冻结契约。详见 `docs/ATM_02_EEDF_TIME_RESOLVED_REPORT.zh.md`。
+
 ## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
 
 基线 `main@19911ff`（PR #49 合并后），任务分支 `codex/ar-application-readiness`。冻结 PR #47/非 Ar 物种与通用基础设施扩张；未修改生产物理模型、常数、算法、容差、科学门禁或冻结契约。完成必要整改：AR-08 时间分辨图改用非均匀物理坐标 `pcolormesh`；区分原子数据库跃迁、逐线计算强度、采样峰与仪器观测峰；CSV 使用标准转义与 `.17g`/十进制坐标精度；图集物理坐标/单位/来源/原子归属验证；新增 AR-LINE-01 特征谱线分析（Ar I/Ar II/CR 各 15 条、完整逐线 657 行、T_exc/Te/ne 响应、线强比、自吸收与仪器分辨率影响、可辨识性结论）；生成核心原子数据人工复核清单（15 态、29 CR 线、20 Ar II 线、Puech 14、NGFSRDW 34+6，人工审批 `not_granted`）与 AR-EXP-01 阻塞报告/准备清单。全部保持模拟假设/E2（未宣称 E4–E6）；`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`。详见 `docs/AR_APPLICATION_READINESS_REPORT.zh.md`。

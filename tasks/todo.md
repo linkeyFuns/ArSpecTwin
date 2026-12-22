@@ -1,3 +1,12 @@
+## 2026-12-22 ATM-02：EEDF 与非 Maxwellian 时间分辨光谱
+
+1. **改动**。新增 `src/arspectwin/simulate/ar_eedf_theory.py`：等平均能量 Maxwellian/Druyvesteyn/bi-Maxwellian 分布构造与统计、54 通道覆盖检查、公开 15 态 EEDF 工况封装、EEDF 分块速率矩阵与两阶段瞬态 provider；新增 `scripts/run_atm02_eedf_time_resolved.py`、`tests/test_atm02_eedf_theory.py`、`docs/ATM_02_EEDF_TIME_RESOLVED_REPORT.zh.md`。未修改求解器、工作台/API 或冻结契约。
+2. **能力**。在平均能量 3.0 eV 下量化 EEDF 高能尾部对基态/逐级激发、逆速率、亚稳态/4p 布居与光谱的影响，并复用既有 `solve_transient_cr` 计算脉冲/余辉中不同 EEDF 形状的亚稳态积累与发射演化。
+3. **命令与结果**。`python scripts/run_atm02_eedf_time_resolved.py` → 6 稳态工况、3 瞬态组、5 图谱；Maxwellian 极限布居差 2.92e-6、总辐亮度差 2.17e-6；最大未覆盖概率 2.69e-7、所有通道 `tail_rate_error_bounded=false`；4001→8001 网格变化最大 5.08e-5；瞬态守恒误差 1.57e-15、线辐亮度单位差 3.99e-16；`pytest tests/test_atm02_eedf_theory.py tests/test_eedf_network.py tests/test_eedf_reverse_rates.py tests/test_v06_m2_eedf_scenes.py -q` → 15 passed；Ruff、mypy（503）、19 项架构守卫、`arspectwin.verify`、教材校验通过。
+4. **科学影响**。同平均能量下 Druyvesteyn 尾部耗尽使高阈值基态激发降约 2–3 个数量级、亚稳态分数与总发射显著降低；bi-Maxwellian 尾部增强使基态→4p 激发约 13.5 倍、亚稳态与发射显著升高；证明仅靠平均能量不能描述高阈值过程。全部为公开截面上声明 EEDF 假设的未审查理论计算，不能替代真实 EEDF 诊断或生产批准。
+5. **已知问题与未运行项**。Ar II 无逐态 EEDF 截面，本轮 EEDF 仅覆盖公开 Ar I 15 态；尾部速率误差无上界（`tail_rate_error_bounded=false`）；能隙口径与 E/N 关系/功率平衡未闭合；瞬态余辉采用声明常数 ne 与 1 ns 数值阶跃；未进行 E4–E6 实验验证，未推送/未合并、未运行远端 CI。
+6. **接续计划**。ATM-01 PR #51 复审合并与 ATM-02 独立只读复审（均需负责人授权远端写入）；下一里程碑 ATM-03 构建 Maxwellian/EEDF 批量理论光谱数据集，并加入同模型恢复、参数扰动与异模型失配/盲测。接手建议：任务与起始提交｜ATM-02 固定提交独立只读审查与 ATM-03 规划，起点本轮提交；智能体或平台｜独立只读会话/Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现分离、`high`；选择理由｜需核对 EEDF 尾部声明、覆盖边界和合成诊断不夸大为实验验证；交付与验收｜复审无未闭环 Critical/Required、产物可复现、门禁与冻结身份不变。
+
 ## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
 
 1. **改动**。更新 `scripts/run_ar_scientific_closure.py`：AR-08 图集 `pcolormesh` 非均匀物理坐标（光栅化）；CSV 改用 `csv.writer` 标准转义与 `.17g`/十进制坐标；原子数据库跃迁/逐线计算强度/采样峰/仪器观测峰分离；新增 `AR-LINE-01` 特征谱线分析案例、`atomic-data-review-checklist.json`、图集验证与 `AR-EXP-01` 阻塞/计划元数据；新增 CSV 转义测试；新增 `docs/AR_VISUALIZATION_REMEDIATION.zh.md`、`docs/AR_CHARACTERISTIC_LINE_ANALYSIS.zh.md`、`docs/AR_CORE_ATOMIC_DATA_REVIEW_CHECKLIST.zh.md`、`docs/AR_APPLICATION_READINESS_REPORT.zh.md`，更新 `docs/AR_EXP_01_EXPERIMENTAL_PREPARATION.zh.md`。

@@ -1,3 +1,7 @@
+# ATM-02：EEDF 与非 Maxwellian 时间分辨光谱（2026-12-22）
+
+基线 `main@75a3735`（ATM-01 PR #51 待合并），任务分支 `codex/atm02-eedf-time-resolved`。范围：复用既有公开 Ar I 截面与 EEDF 15 态稳态/瞬态求解器，不新增平行求解器/API，不改生产公式/常数/算法/门禁/冻结契约。实现 `simulate/ar_eedf_theory.py` 与 `scripts/run_atm02_eedf_time_resolved.py`：等平均能量 Maxwellian/Druyvesteyn/bi-Maxwellian 分布、54 通道覆盖/尾概率声明、双能隙口径 6 稳态工况、Maxwellian 极限对照、EEDF 网格收敛、EEDF 分块矩阵与脉冲/余辉瞬态三组（MM/BM/MD）。验收：分布平均能量一致、覆盖与网格收敛有实测记录且明确 `tail_rate_error_bounded=false`、稳态残差/归一化/线辐亮度单位一致、瞬态守恒与非负、5 组图谱与完整产物留在 `reports/atm02-eedf-time-resolved-20261222/`；全部保持 unreviewed 参数化 EEDF/E2/E3，不宣称真实 EEDF、实验验证或生产批准。回滚按本轮新增模块/脚本/测试/文档提交独立回退。接手建议：任务与起始提交｜ATM-02 固定提交独立只读审查与 ATM-03 批次数据集规划，起点本轮提交；智能体或平台｜独立只读审查会话/Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 EEDF 假设边界、尾误差声明与合成结果身份；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变。
+
 # V0.13-R0/R1/R2 与 V0.14-A/B 质量收口与稳定候选（2026-12-21）
 
 # Ar Application Readiness：Ar 科研应用就绪阶段（2026-12-22）
