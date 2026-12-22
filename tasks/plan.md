@@ -1,3 +1,14 @@
+# P1-04：诊断方法对照与 P1 仪器计数基线验证（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `d8a6969`。按 P1-04 要求开展方法对照：
+
+1. 新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`：29 线代理观测、5% 对数正态乘性噪声、3 种子、4 域内 Te-ne 测试点 + 2 速率失配点、谱线比查找表、WLS/MAP 边界与先验、Ridge 训练网格与 alpha、信息量接受阈值 0.10、P1 4096 像素仪器计数基线验证配置。
+2. 新增 `scripts/run_p1_diagnostic_methods.py`（run `b8c9d0e1f2a3`，约 12.6 s）：同一观测下比较谱线比、WLS、MAP、闭式 Ridge、局部信息量/1σ CI；调用既有 `solve_coupled_cr_inversion` 完成 P1 仪器计数参考工况验证；因缺少 scikit-learn 依赖明确使用 Ridge 替代 RF 并标注。
+3. 结果：域内 WLS Te/ne 平均 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%；信息量 CI 覆盖率 66.7%/83.3%、接受率 0%；速率失配下误差增大，MAP 因先验中心与真值重合需特殊解释；P1 仪器计数基线精确恢复、caution/不接受。全部 E3，不改物理/门禁/冻结契约。
+4. 验收：方法/观测/指标字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-diagnostic-methods-v0.1.0/runs/b8c9d0e1f2a3/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-04 固定提交独立只读审查与 P1 仪器计数层失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对方法公平性、MAP 先验中心影响、Ridge 替代 RF 说明与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 # P1-03：受控单因素失配反演矩阵（2026-12-22）
 
 基线 `main@bb9d1d2`，P1 分支起点 `4494b86`。为补齐 P1-00 独立审查指出的混杂问题并推进 P1-03：

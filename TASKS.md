@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1-04：诊断方法对照与 P1 仪器计数基线验证
+
+在 P1-03（`d8a6969`）基础上新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`。实际运行 run `b8c9d0e1f2a3`（约 12.6 s，本地 `outputs/p1-diagnostic-methods-v0.1.0/runs/b8c9d0e1f2a3/`）：在 6 个测试案例（4 个域内 Te-ne 点 + 2 个速率失配）× 3 噪声种子共 18 组 5% 对数正态含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与局部信息量/置信区间方法（因仓库无 scikit-learn 依赖，明确以 Ridge 替代 RF 基线并标注）；所有方法对 18 组观测均给出估计：域内 WLS 平均 Te/ne 误差 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%；信息量 CI Te/ne 覆盖率 66.7%/83.3%、接受率 0%；速率失配下误差增大，MAP 因测试真值与先验中心重合而人为占优已注明；P1 4096 像素仪器计数参考基线通过既有 `solve_coupled_cr_inversion` 精确恢复（误差 0/9.6e-16，caution，accepted=false）。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
 ## 2026-12-22 P1-03：受控单因素失配反演矩阵
 
 在 P1-02（`4494b86`）基础上新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`、`scripts/run_p1_single_factor_inversion.py`、`tests/test_p1_single_factor_inversion.py` 与 `docs/P1_03_SINGLE_FACTOR_INVERSION_REPORT.zh.md`。实际运行 run `f6a7b8c9d0e1`（约 18.9 s，本地 `outputs/p1-single-factor-inversion-v0.1.0/runs/f6a7b8c9d0e1/`）：在 29 条 Ar I 积分线辐亮度受控代理观测上用既有统一反演栈完成 8 个单因素算例（对齐 23 态：同模型对照、电离/TBR 速率高/低、中性密度 1e21 vs 1e18；公开 15 态：Maxwellian 对照、Druyvesteyn/bi-Maxwellian EEDF 形状、nominal_threshold vs atomic_gap 能隙口径）。结果：对齐对照精确恢复且 accepted；速率失配高/低案 ne 分别低估 12.27% 与高估 2.58% 且均被引擎 `reliable_under_model_assumptions`（accepted=true），揭示残差可靠性对速率偏置的误接受；中性密度失配导致 Te 高估 71.3%、ne 达上界（约真值 10 倍）并被拒绝（rchi2=9713.9）；纯 EEDF 形状失配 Druyvesteyn/biMax 导致 Te -40%/+50%（边界）与 ne -82.75%/-9.22%，均被拒绝；能隙失配仅 1.6e-6/7.8e-6 偏差且可靠 accepted；公开 15 态同模型精确恢复但因确定性残差符号聚簇被判 caution。全部 E3，未修改生产物理/门禁/冻结契约。

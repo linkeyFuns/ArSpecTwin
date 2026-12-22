@@ -1,3 +1,12 @@
+## 2026-12-22 P1-04：诊断方法对照与 P1 仪器计数基线验证
+
+1. **改动**。新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`；在同一批含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与信息量 CI 方法；新增 P1 4096 像素仪器计数同模型基线验证。
+2. **能力**。可复现地在同一观测与噪声下对比传统谱线比、WLS、MAP、岭回归基线与局部信息量置信区间方法的误差、覆盖率与接受率；可在 P1 仪器 4096 像素计数观测上调用既有耦合 CR 反演；不新增求解器、不改门禁。
+3. **命令与结果**。`python scripts/run_p1_diagnostic_methods.py --run-id b8c9d0e1f2a3` → 18 组观测、90 行方法结果、约 12.6 s；域内 WLS Te/ne 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%，信息量 CI 覆盖率 66.7%/83.3%、接受率 0%；速率失配误差增大且 MAP 先验中心与真值重合限制已注明；P1 仪器计数基线精确恢复（0/9.6e-16，3 evals，4.04 s，caution）；`pytest tests/test_p1_diagnostic_methods.py tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 36 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+4. **科学影响**。无生产物理公式、常数、算法、容差、门禁或冻结契约修改；观测为 5% 对数正态噪声的线阵代理与 P1 仪器参考基线，全部 E3；说明 ne 弱方向在多种算法中均导致较大误差，信息量接受阈值与先验中心会显著影响结论，不能宣称真实仪器性能或 E4–E6。
+5. **已知问题与未运行项**。未安装 scikit-learn，以闭式 Ridge 替代 RF 基线并在配置/报告中明示；P1 仪器计数层完整单因素失配矩阵、非线性 profile 覆盖率与更多噪声种子未完成；真实仪器标定/E4–E6 未执行；未运行全套门禁/远端 CI；未推送、未创建 PR。
+6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮在 P1 仪器计数层扩展单因素失配与方法对照，并做非线性 profile 覆盖率与多噪声种子统计。接手建议：任务与起始提交｜P1-04 固定提交独立只读审查与 P1 仪器计数层失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对方法公平性、MAP 先验中心影响、Ridge 替代 RF 说明与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1-03：受控单因素失配反演矩阵
 
 1. **改动**。新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`、`scripts/run_p1_single_factor_inversion.py`、`tests/test_p1_single_factor_inversion.py` 与 `docs/P1_03_SINGLE_FACTOR_INVERSION_REPORT.zh.md`；在对齐 23 态与公开 15 态模型内分别建立单因素失配反演算例，复用 `BoundInferenceProblem`/`InferenceProblem`/`solve_inference_problem` 统一栈，不新增求解器。
