@@ -1,3 +1,14 @@
+# P1-05：仪器计数层失配验证与非线性覆盖率校准（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `f3001ad`。补齐仪器计数层验证与覆盖率校准：
+
+1. 新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`：P1 4096 像素仪器 700–950 nm/FWHM 0.15 nm 配置，4 个单因素仪器计数案例（同模型对照、rate_high、rate_low、中性密度 `1e21` vs `1e18`）；2 个覆盖化工况 × 20 种子、5% 对数正态噪声、Te/ne profile 网格含真值、Δχ² 阈值 1.0/3.8414。
+2. 新增 `scripts/run_p1_instrument_validation_coverage.py`（run `c9d0e1f2a3b4`，约 128.9 s）：仪器计数案例复用 `solve_coupled_cr_inversion`/`BoundInferenceProblem`；覆盖率部分复用 `solve_inference_problem` 与 `profile_wls`。
+3. 结果：仪器计数基线精确 caution、速率高/低 ne -12.02%/+2.59% caution、中性密度 Te +71.5%/ne 达 10 倍真值上界被拒绝（rchi2=1295.8）；40 个噪声观测 WLS 全收敛，Te/ne 平均误差约 8%/61%–67%；局部 Fisher 1σ 覆盖 60%–80%，profile 1σ 65%–85%、2σ 90%–100%。全部 E3，冻结契约与门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；字段有限完整；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-instrument-validation-coverage-v0.1.0/runs/c9d0e1f2a3b4/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-05 固定提交独立只读审查与 P1 仪器计数层 EEDF/拓扑失配，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 profile 网格/阈值、局部 Fisher 欠覆盖解释、仪器计数失配一致性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 # P1-04：诊断方法对照与 P1 仪器计数基线验证（2026-12-22）
 
 基线 `main@bb9d1d2`，P1 分支起点 `d8a6969`。按 P1-04 要求开展方法对照：

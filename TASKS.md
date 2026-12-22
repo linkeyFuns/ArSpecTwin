@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1-05：仪器计数层失配验证与非线性覆盖率校准
+
+在 P1-04（`f3001ad`）基础上新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`、`scripts/run_p1_instrument_validation_coverage.py`、`tests/test_p1_instrument_validation_coverage.py` 与 `docs/P1_05_INSTRUMENT_VALIDATION_COVERAGE_REPORT.zh.md`。实际运行 run `c9d0e1f2a3b4`（约 128.9 s，本地 `outputs/p1-instrument-validation-coverage-v0.1.0/runs/c9d0e1f2a3b4/`）：P1 4096 像素仪器计数期望观测 4 例（同模型对照、速率高/低、中性密度 `1e21`）与 2 工况 × 20 噪声种子 29 线代理非线性 WLS/profile 覆盖率校准。仪器结果：基线精确恢复但 caution；速率高/低 ne 分别 -12.02%/+2.59%，rchi2 极小但均为 caution；中性密度失配 Te +71.5%、ne 推至上界（约 10 倍真值，相对误差 9.0）被拒绝（rchi2=1295.8），与 P1-03 线代理一致。覆盖率结果：40/40 噪声观测 WLS 收敛，Te/ne 平均误差约 7.9%–8.3%/61.3%–67.2%；局部 Fisher 1σ 覆盖率 Te 60%/ne 60%–80%，2σ 85%–100%；非线性 profile 1σ 覆盖率 65%–85%、2σ 90%–100%，显示局部区间欠覆盖、profile 改善但仍偏离名义覆盖。全部 E3，未修改生产公式/门禁/冻结契约。
+
+
 ## 2026-12-22 P1-04：诊断方法对照与 P1 仪器计数基线验证
 
 在 P1-03（`d8a6969`）基础上新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`。实际运行 run `b8c9d0e1f2a3`（约 12.6 s，本地 `outputs/p1-diagnostic-methods-v0.1.0/runs/b8c9d0e1f2a3/`）：在 6 个测试案例（4 个域内 Te-ne 点 + 2 个速率失配）× 3 噪声种子共 18 组 5% 对数正态含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与局部信息量/置信区间方法（因仓库无 scikit-learn 依赖，明确以 Ridge 替代 RF 基线并标注）；所有方法对 18 组观测均给出估计：域内 WLS 平均 Te/ne 误差 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%；信息量 CI Te/ne 覆盖率 66.7%/83.3%、接受率 0%；速率失配下误差增大，MAP 因测试真值与先验中心重合而人为占优已注明；P1 4096 像素仪器计数参考基线通过既有 `solve_coupled_cr_inversion` 精确恢复（误差 0/9.6e-16，caution，accepted=false）。全部 E3，未修改生产物理/门禁/冻结契约。

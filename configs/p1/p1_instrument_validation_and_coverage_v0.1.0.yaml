@@ -1,0 +1,94 @@
+schema_version: "0.1.0"
+study_id: p1-05-instrument-validation-coverage-v0.1.0
+status: initialized
+evidence_level: E3
+research_question: >-
+  Do controlled single-factor mismatches remain consistent between the 29-line
+  proxy and full P1 4096-pixel instrument counts, and do local Fisher intervals
+  match nonlinear profile-likelihood and empirical Monte Carlo coverage?
+boundaries:
+  experimental_validation: not_performed
+  e4_e6_claimed: false
+  production_model_release: not_released
+  frozen_contract_v2_blob: 7a450905fba892d1a7f920458a69256384c46160
+  note: >-
+    All observations are E3 synthetic counts or line-radiance proxies. Profile
+    and coverage studies use the existing profile_wls and unified inference
+    stack; no production gate, tolerance or physics formula is changed.
+
+reference_case:
+  electron_temperature_eV: 2.0
+  electron_density_m3: 1.0e17
+  total_argon_m3: 1.0e18
+  line_of_sight_m: 0.05
+  relative_observation_sigma: 0.05
+  relative_solution_tolerance: 1.0e-3
+
+bounds:
+  temperature_eV: [1.0, 4.5]
+  density_m3: [1.0e15, 1.0e18]
+
+p1_instrument:
+  wavelength_min_nm: 700.0
+  wavelength_max_nm: 950.0
+  pixel_count: 4096
+  ilsf_fwhm_nm: 0.15
+  exposure_s: 1.0
+  conversion_counts_m2_sr_per_joule: 1.0e6
+  dark_rate_counts_s: 0.2
+  read_noise_std_counts: 0.0
+  full_well_counts: 1.0e9
+  adc_bits: 32
+
+instrument_cases:
+  - case_id: instrument_baseline_control
+    factor: control_same_model
+    truth_assumptions: nominal
+    truth_total_argon_m3: 1.0e18
+    fit_assumptions: nominal
+    fit_total_argon_m3: 1.0e18
+  - case_id: instrument_rate_high
+    factor: rate_assumptions
+    truth_assumptions: rate_high
+    truth_total_argon_m3: 1.0e18
+    fit_assumptions: nominal
+    fit_total_argon_m3: 1.0e18
+  - case_id: instrument_rate_low
+    factor: rate_assumptions
+    truth_assumptions: rate_low
+    truth_total_argon_m3: 1.0e18
+    fit_assumptions: nominal
+    fit_total_argon_m3: 1.0e18
+  - case_id: instrument_neutral_density_1e21
+    factor: neutral_density
+    truth_assumptions: nominal
+    truth_total_argon_m3: 1.0e21
+    fit_assumptions: nominal
+    fit_total_argon_m3: 1.0e18
+
+instrument_solve:
+  max_evaluations: 100
+  relative_solution_tolerance: 1.0e-3
+
+profile_coverage:
+  relative_sigma: 0.05
+  noise_seeds: [201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+                211, 212, 213, 214, 215, 216, 217, 218, 219, 220]
+  wls_max_evaluations: 300
+  wls_relative_solution_tolerance: 1.0e-3
+  te_profile_points: 21
+  ne_profile_points: 21
+  chi2_thresholds: [1.0, 3.841458820694124]
+  cases:
+    - case_id: coverage_te2p0_ne1e17
+      electron_temperature_eV: 2.0
+      electron_density_m3: 1.0e17
+    - case_id: coverage_te1p35_ne1p5e16
+      electron_temperature_eV: 1.35
+      electron_density_m3: 1.5e16
+
+acceptance:
+  - instrument_count_single_factor_cases_use_existing_binding_or_explicit_bypass
+  - profile_coverage_uses_existing_profile_wls_and_truth_included_grids
+  - local_fisher_and_profile_coverage_reported_separately
+  - evidence_stays_e3_and_frozen_contract_unchanged

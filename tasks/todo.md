@@ -1,3 +1,12 @@
+## 2026-12-22 P1-05：仪器计数层失配验证与非线性覆盖率校准
+
+1. **改动**。新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`、`scripts/run_p1_instrument_validation_coverage.py`、`tests/test_p1_instrument_validation_coverage.py`、报告 `docs/P1_05_INSTRUMENT_VALIDATION_COVERAGE_REPORT.zh.md`；在 P1 4096 像素仪器计数层验证对齐 23 态同模型/速率/中性密度单因素案例；用 29 线代理做 2 工况 × 20 种子的 WLS/profile 覆盖率校准。
+2. **能力**。可在真实 P1 仪器前向计数观测上验证绑定同模型路径与显式跨模型绕过路径的偏差/残差/可靠性；可用既有 `profile_wls` 对多个噪声种子做非线性 profile 覆盖率与局部 Fisher 区间对比；不新增求解器、不改门禁。
+3. **命令与结果**。`python scripts/run_p1_instrument_validation_coverage.py --run-id c9d0e1f2a3b4` → 4 仪器案例 + 40 覆盖率观测（1740 行 profile 曲线），约 128.9 s；仪器：基线精确 caution，速率高/低 ne -12.02%/+2.59% caution，中性密度 Te +71.5%/ne +900% 拒绝（rchi2=1295.8）；覆盖率：WLS 40/40 收敛，Te/ne 平均误差约 8%/61%–67%，局部 1σ 覆盖 60%–80%，profile 1σ 65%–85%、2σ 90%–100%；`pytest tests/test_p1_instrument_validation_coverage.py tests/test_p1_diagnostic_methods.py tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 40 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+4. **科学影响**。无生产物理公式、常数、算法、容差、门禁或冻结契约修改；仪器层采用确定性期望计数，覆盖率采用 5% 对数正态线代理，均属 E3；结果显示局部 Fisher 区间存在欠覆盖、非线性 profile 有改善但 20 种子统计仍有限，不能宣称真实仪器可靠性或 E4–E6。
+5. **已知问题与未运行项**。仪器计数层 EEDF/拓扑/能隙失配矩阵尚未完成；可靠性门禁误接受/误拒绝完整统计未统一；真实噪声标定/E4–E6 未执行；未运行全套门禁/远端 CI；未推送、未创建 PR。
+6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮补齐 P1 仪器计数层 EEDF/拓扑/能隙失配与更多噪声种子，再统一可靠性误接受/误拒绝/覆盖率评估。接手建议：任务与起始提交｜P1-05 固定提交独立只读审查与 P1 仪器计数层 EEDF/拓扑失配，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 profile 网格/阈值、局部 Fisher 欠覆盖解释、仪器计数失配一致性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1-04：诊断方法对照与 P1 仪器计数基线验证
 
 1. **改动**。新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`；在同一批含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与信息量 CI 方法；新增 P1 4096 像素仪器计数同模型基线验证。
