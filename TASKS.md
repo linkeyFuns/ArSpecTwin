@@ -1,4 +1,8 @@
 # 当前任务
+## 2026-12-22 ATM-01：Ar Coupled Theoretical Simulation（Ar I/Ar II 23 态耦合理论计算）
+
+基线 `main@75a3735`（PR #50 合并后），任务分支 `codex/atm01-ar-coupled-theoretical`。本轮停止扩张 `run_ar_scientific_closure.py`，新增可求解的 23 态 Ar I（15 态）+ Ar II（8 态）参数化理论预设（`src/arspectwin/simulate/ar_coupled_theory.py`，64 条过程、27 条跃迁、逐过程来源与公式、`origin=synthetic`），并接入现有耦合 CR 工作台 `preset="atm01_ar_coupled_23state"`（simulate/scan/sensitivity；默认三能级夹具不变）。实际运行 ATM-01A–H：基准稳态、Ar I/Ar II/混合光谱、48 个 Te–ne 二维稳态工况、速率倍率与消融、脉冲/余辉瞬态、Boltzmann/公开 15 态 M2 CR 对照与 Ar III 截断损失对照，产物位于 `reports/atm01-ar-coupled-theory-20261222/`。全部为参数化理论假设与 E2/E3 合成计算（未进行 E4–E6，未宣称真实 Ar 动力学已验证或生产模型批准）；`EXP-AR-v1.0.0`、层 D、`m2_eedf`、冻结 `contract_v2.py` 保持不变。详见 `docs/ATM_01_AR_COUPLED_THEORETICAL_REPORT.zh.md`。
+
 ## 2026-12-22 ATM-02：EEDF 与非 Maxwellian 时间分辨光谱
 
 基线 `main@75a3735`（ATM-01 分支 `codex/atm01-ar-coupled-theoretical` 已推送并创建 PR #51，未合并），任务分支 `codex/atm02-eedf-time-resolved`。复用既有公开 Ar I 截面、EEDF 积分、Klein–Rosseland 逆速率、15 态 EEDF CR 与刚性瞬态求解器，新增 `simulate/ar_eedf_theory.py` 与计算脚本 `scripts/run_atm02_eedf_time_resolved.py`：等平均能量 Maxwellian/Druyvesteyn/双温分布对照（6 工况双能隙口径）、54 通道覆盖/积分收敛校验、EEDF 脉冲/余辉瞬态（MM/BM/MD 三组）。全部为 unreviewed EEDF 假设与 E2/E3 合成理论计算（未宣称真实 EEDF、生产批准或 E4–E6）；产物在 `reports/atm02-eedf-time-resolved-20261222/`；未改生产公式/常数/算法/门禁/冻结契约。详见 `docs/ATM_02_EEDF_TIME_RESOLVED_REPORT.zh.md`。

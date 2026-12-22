@@ -12,10 +12,17 @@ from uuid import uuid4
 import numpy as np
 from pydantic import Field, model_validator
 
+from arspectwin.atomic.kinetic_admission import AdmittedKinetics
 from arspectwin.atomic_io import replace_with_retry
 from arspectwin.common.filesystem import reject_linked_path
 from arspectwin.infer.unified_problem import ParameterSpec
 from arspectwin.schemas import StrictModel
+from arspectwin.simulate.ar_coupled_theory import (
+    ATM01_EVIDENCE_LABEL,
+    ATM01_PRESET_ID,
+    build_atm01_experiment_spec,
+    solve_atm01_steady,
+)
 from arspectwin.simulate.capability_registry import (
     SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
 )
@@ -40,7 +47,6 @@ from arspectwin.simulate.coupled_cr_sensitivity import (
 from arspectwin.simulate.coupled_cr_synthetic import (
     SYNTHETIC_COUPLED_CR_CAPABILITY,
     build_synthetic_coupled_cr_band_instrument,
-    build_synthetic_coupled_cr_dataset,
     build_synthetic_coupled_cr_spec,
 )
 from arspectwin.simulate.coupled_cr_timeline import run_coupled_cr_timeline
@@ -114,6 +120,9 @@ def _reject_steady_transient_fields(
 
 
 class CoupledCRSimulateRequest(StrictModel):
+    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+        "synthetic_two_level"
+    )
     mode: Literal["steady", "transient"] = "steady"
     electron_temperature_eV: NoBoolFloat = Field(default=2.2, gt=0.0, le=10.0)
     electron_density_m3: NoBoolFloat = Field(default=1.0e17, ge=0.0, le=1.0e21)
@@ -160,6 +169,9 @@ class CoupledCRScanRequest(CoupledCRSimulateRequest):
 
 
 class CoupledCRSensitivityRequest(StrictModel):
+    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+        "synthetic_two_level"
+    )
     mode: Literal["steady", "transient"] = "steady"
     electron_temperature_eV: NoBoolFloat = Field(default=2.2, gt=0.0, le=10.0)
     electron_density_m3: NoBoolFloat = Field(default=1.0e17, ge=0.0, le=1.0e21)
@@ -211,6 +223,9 @@ class CoupledCRStatusResponse(StrictModel):
 
 class CoupledCRSimulateResponse(StrictModel):
     run_id: str | None = None
+    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+        "synthetic_two_level"
+    )
     mode: Literal["steady", "transient"]
     experiment_id: str
     spec_identity_sha256: str
@@ -232,6 +247,9 @@ class CoupledCRSimulateResponse(StrictModel):
 
 class CoupledCRScanResponse(StrictModel):
     run_id: str | None = None
+    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+        "synthetic_two_level"
+    )
     experiment_id: str
     dataset_id: str
     axis_name: str
@@ -262,6 +280,9 @@ class CoupledCRUncertaintySource(StrictModel):
 
 class CoupledCRSensitivityResponse(StrictModel):
     run_id: str | None = None
+    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+        "synthetic_two_level"
+    )
     problem_id: str
     mode: Literal["steady", "transient"]
     parameter_names: list[str]
@@ -410,7 +431,16 @@ class CoupledCRWorkbenchService:
         self.runs_root = (runs_root or DEFAULT_COUPLED_CR_RUNS_ROOT).resolve()
 
     def status(self) -> CoupledCRStatusResponse:
-        return CoupledCRStatusResponse(capability=dict(SYNTHETIC_COUPLED_CR_CAPABILITY))
+        capability = dict(SYNTHETIC_COUPLED_CR_CAPABILITY)
+        capability["available_presets"] = ["synthetic_two_level", "atm01_ar_coupled_23state"]
+        capability["default_preset"] = "synthetic_two_level"
+        capability["atm01_preset"] = {
+            "preset": ATM01_PRESET_ID,
+            "state_count": 23,
+            "species": ["Ar I (15 states)", "Ar II (8 states)"],
+            "evidence_label": ATM01_EVIDENCE_LABEL,
+        }
+        return CoupledCRStatusResponse(capability=capability)
 
     def _build_spec(
         self, request: Any, *, experiment_id: str, mode: str | None = None,
@@ -420,6 +450,22 @@ class CoupledCRWorkbenchService:
             if (mode if mode is not None else getattr(request, "mode", "steady")) == "transient"
             else "steady"
         )
+        if getattr(request, "preset", "synthetic_two_level") == ATM01_PRESET_ID:
+            return build_atm01_experiment_spec(
+                experiment_id=experiment_id,
+                mode=resolved_mode,
+                electron_temperature_eV=float(request.electron_temperature_eV),
+                electron_density_m3=float(request.electron_density_m3),
+                pulse_duration_s=float(getattr(request, "pulse_duration_s", 0.2)),
+                afterglow_duration_s=float(getattr(request, "afterglow_duration_s", 1.0)),
+                initial_population_scale=float(
+                    getattr(request, "initial_population_scale", 1.0)
+                ),
+                exposure_window_s=(
+                    float(getattr(request, "exposure_start_s", 0.0)),
+                    float(getattr(request, "exposure_end_s", 0.2)),
+                ),
+            )
         return build_synthetic_coupled_cr_spec(
             experiment_id=experiment_id,
             mode=resolved_mode,
@@ -441,9 +487,30 @@ class CoupledCRWorkbenchService:
     ) -> CoupledCRSimulateResponse:
         spec = self._build_spec(request, experiment_id=f"synthetic-{request.mode}-coupled-cr")
         identity = coupled_cr_experiment_identity(spec)
+        dataset = (
+            spec.dataset.dataset
+            if isinstance(spec.dataset, AdmittedKinetics)
+            else spec.dataset
+        )
         if spec.mode == "steady":
             prediction = evaluate_coupled_cr_experiment(spec, None, seed=request.noisy_seed)
+            state_ids: list[str] | None = None
+            populations: list[list[float]] | None = None
+            if request.preset == ATM01_PRESET_ID:
+                total_argon = dict(spec.totals_m3).get("Ar", 1.0e18)
+                period = spec.periods[0]
+                steady = solve_atm01_steady(
+                    dataset,
+                    electron_temperature_eV=period.electron_temperature_eV,
+                    electron_density_m3=period.electron_density_m3,
+                    total_argon_m3=total_argon,
+                    process_ids=spec.process_ids,
+                    radiative_ids=spec.radiative_ids,
+                )
+                state_ids = list(steady.state_ids)
+                populations = [steady.population_m3.tolist()]
             return CoupledCRSimulateResponse(
+                preset=request.preset,
                 mode="steady",
                 experiment_id=spec.experiment_id,
                 spec_identity_sha256=identity.identity_sha256,
@@ -451,9 +518,10 @@ class CoupledCRWorkbenchService:
                 expected_counts=prediction.expected_counts.tolist(),
                 sampled_counts=prediction.sampled_counts.tolist(),
                 valid_mask=prediction.valid_mask.tolist(),
+                state_ids=state_ids,
+                populations_m3=populations,
             )
         periods, initial, instrument = apply_coupled_cr_parameters(spec, {})
-        dataset = build_synthetic_coupled_cr_dataset()
         timeline = run_coupled_cr_timeline(
             dataset,
             process_ids=spec.process_ids,
@@ -477,6 +545,7 @@ class CoupledCRWorkbenchService:
         if observation is None:
             raise SimulatorUnavailableError("timeline produced no exposure observation")
         return CoupledCRSimulateResponse(
+            preset=request.preset,
             mode="transient",
             experiment_id=spec.experiment_id,
             spec_identity_sha256=identity.identity_sha256,
@@ -505,6 +574,7 @@ class CoupledCRWorkbenchService:
             for case in dataset.parameter_cases
         ]
         return CoupledCRScanResponse(
+            preset=request.preset,
             experiment_id=spec.experiment_id,
             dataset_id=dataset.dataset_id,
             axis_name=axis.name,
@@ -583,6 +653,7 @@ class CoupledCRWorkbenchService:
             for name, record in report.uncertainty_budget.sources.items()
         }
         return CoupledCRSensitivityResponse(
+            preset=request.preset,
             problem_id=report.problem_id,
             mode=spec.mode,
             parameter_names=list(report.parameter_names),
@@ -753,7 +824,12 @@ class CoupledCRWorkbenchService:
         manifest = {
             "schema_version": "1.1.0",
             "status": "synthetic_workbench_only",
-            "capability_id": SYNTHETIC_COUPLED_CR_CAPABILITY_ID,
+            "capability_id": (
+                ATM01_PRESET_ID
+                if getattr(request, "preset", "synthetic_two_level") == ATM01_PRESET_ID
+                else SYNTHETIC_COUPLED_CR_CAPABILITY_ID
+            ),
+            "preset": getattr(request, "preset", "synthetic_two_level"),
             "run_identity_schema": "coupled-cr-experiment-identity/1.1.0",
             "result_contract": "coupled-cr-workbench/1.1.0",
             "run_id": run_id,
