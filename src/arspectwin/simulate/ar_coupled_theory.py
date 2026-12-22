@@ -52,6 +52,14 @@ from arspectwin.schemas import (
     Transition,
     WavelengthMedium,
 )
+from arspectwin.simulate.ar_aligned_atomic import (
+    ALIGNED_MIXING_PAIRS,
+    ALIGNED_NEUTRAL_LEVELS,
+    ALIGNED_NEUTRAL_TRANSITIONS,
+    ALIGNED_RESONANCE_DECAYS,
+    ALIGNED_STEPWISE_PAIRS,
+    aligned_nist_source_record,
+)
 from arspectwin.simulate.broadband_forward import build_broadband_source_grid
 from arspectwin.simulate.coupled_cr_experiment import CoupledCRExperimentSpec
 from arspectwin.simulate.coupled_cr_forward import CoupledCRPeriod
@@ -61,7 +69,7 @@ from arspectwin.spectra.cr import AtomicCRSpectrum, atomic_cr_spectrum
 FloatArray = NDArray[np.float64]
 
 ATM01_PRESET_ID = "atm01_ar_coupled_23state"
-ATM01_MODEL_VERSION = "atm01-assumptions/1.0.0"
+ATM01_MODEL_VERSION = "atm01-aligned-assumptions/2.0.0"
 ATM01_SOURCE_ID = "atm01-hypothesis-atomic-structure"
 ATM01_EVIDENCE_LABEL = (
     "parameterized_theoretical_hypothesis; synthetic E2/E3; "
@@ -92,19 +100,23 @@ class ATM01Assumptions:
     rr_scale: float = 1.0
     dr_scale: float = 1.0
     tbr_scale: float = 1.0
+    tbr_mode: Literal["detailed_balance", "independent_scale"] = "detailed_balance"
+    charge_coupling_scale: float = 1.0
+    mixing_scale: float = 1.0
     ar2_collision_scale: float = 1.0
     excitation_k0: float = 2.5e-15
     stepwise_excitation_k0: float = 4.0e-15
+    mixing_k0: float = 1.5e-15
     ionization_k0: float = 3.0e-16
     stepwise_ionization_k0: float = 4.0e-16
     rr_k0: float = 2.5e-18
     dr_k0: float = 3.0e-19
-    tbr_k0: float = 3.0e-16
     ar2_collision_k0: float = 3.0e-15
     dr_peak_eV: float = 1.8
     dr_width_eV: float = 0.9
     rr_temperature_exponent: float = -0.5
-    ar_i_resonance_escape_a_s: float = 5.0e6
+    beta_1s4: float = 0.01
+    beta_1s2: float = 0.1
     ar_ii_4s_decay_a_s: float = 1.0e8
     ion_branch_g2: float = 0.35
     electron_temperature_reference_eV: float = 2.0
@@ -113,25 +125,26 @@ class ATM01Assumptions:
         scales = (
             self.excitation_scale,
             self.stepwise_excitation_scale,
+            self.mixing_scale,
             self.ionization_scale,
             self.stepwise_ionization_scale,
             self.rr_scale,
             self.dr_scale,
             self.tbr_scale,
             self.ar2_collision_scale,
+            self.charge_coupling_scale,
         )
         positive = scales + (
             self.excitation_k0,
             self.stepwise_excitation_k0,
+            self.mixing_k0,
             self.ionization_k0,
             self.stepwise_ionization_k0,
             self.rr_k0,
             self.dr_k0,
-            self.tbr_k0,
             self.ar2_collision_k0,
             self.dr_peak_eV,
             self.dr_width_eV,
-            self.ar_i_resonance_escape_a_s,
             self.ar_ii_4s_decay_a_s,
             self.electron_temperature_reference_eV,
         )
@@ -141,6 +154,15 @@ class ATM01Assumptions:
             raise ValueError("rr_temperature_exponent must be finite")
         if not 0.0 < self.ion_branch_g2 < 1.0:
             raise ValueError("ion_branch_g2 must lie strictly between zero and one")
+        if not 0.0 < self.beta_1s4 <= 1.0 or not 0.0 < self.beta_1s2 <= 1.0:
+            raise ValueError("resonance escape factors beta_1s4/beta_1s2 must lie in (0, 1]")
+        if self.tbr_mode not in ("detailed_balance", "independent_scale"):
+            raise ValueError("tbr_mode must be detailed_balance or independent_scale")
+        if self.tbr_mode == "detailed_balance" and self.tbr_scale != 1.0:
+            raise ValueError(
+                "detailed_balance TBR mode forbids independent tbr_scale != 1; "
+                "set tbr_mode='independent_scale' explicitly for sensitivity multiplier scans"
+            )
         return self
 
     def payload(self) -> dict[str, Any]:
@@ -151,29 +173,43 @@ class ATM01Assumptions:
             "rate_formulas": {
                 "excitation": (
                     "k_exc(T)=alpha_exc*k0_exc*sqrt(T/Tref)*exp(-dE/T); "
-                    "k_deexc(T)=(g_lower/g_upper)*k_exc(T)*exp(dE/T)"
+                    "k_dexc(T)=(g_l/g_u)*k_exc(T)*exp(dE/T); 14 ground channels"
                 ),
                 "stepwise_excitation": (
-                    "k_step(T)=alpha_step*k0_step*sqrt(T/Tref)*exp(-dE/T); "
-                    "reverse by detailed balance"
+                    "all 34 allowed 4s->4p pairs: k_step(T)=alpha_step*k0_step*"
+                    "sqrt(T/Tref)*exp(-dE/T); reverse by detailed balance"
+                ),
+                "mixing_excitation": (
+                    "all 6 4s pair channels: k_mix(T)=alpha_mix*k0_mix*sqrt(T/Tref)*"
+                    "exp(-dE/T); reverse by detailed balance"
                 ),
                 "ionization": (
-                    "k_ion(T)=alpha_ion*k0_ion*sqrt(T/Tref)*exp(-chi_channel/T); "
-                    "final-state branching f(g1)=1-f(g2)"
+                    "10 branch channels: k_ion(T)=charge_scale*alpha_ion*k0_ion*"
+                    "branch*sqrt(T/Tref)*exp(-chi_channel/T)"
                 ),
                 "radiative_recombination": (
-                    "k_rr(T)=alpha_rr*k0_rr*(T/Tref)^exponent"
+                    "k_rr(T)=alpha_rr*k0_rr*(T/Tref)^exponent; "
+                    "explicit independent recombination hypothesis"
                 ),
                 "dielectronic_recombination": (
-                    "k_dr(T)=alpha_dr*k0_dr*exp(-0.5*((sqrt(T)-sqrt(Tpeak))/width)^2)"
+                    "k_dr(T)=alpha_dr*k0_dr*"
+                    "exp(-0.5*((sqrt(T)-sqrt(Tpeak))/width)^2); independent DR hypothesis"
                 ),
-                "three_body_recombination": (
-                    "k_tbr(T)=alpha_tbr*k0_tbr*sqrt(T/Tref)*g_ArI/(2*g_ArII)"
-                    "*((2*pi*m_e*e*T/h^2)^(-3/2))*exp(chi_channel/T)"
+                "three_body_recombination_detailed_balance": (
+                    "mode=detailed_balance: k_tbr(T)=charge_scale*alpha_ion*k0_ion*"
+                    "branch*sqrt(T/Tref)*g_ArI/(2*g_ArII)*"
+                    "(2*pi*m_e*e*T/h^2)^(-3/2); exp(chi/T) cancels forward exp(-chi/T); "
+                    "paired one-to-one with all 10 ionization channels; tbr_scale must be 1"
+                ),
+                "three_body_recombination_independent_scale": (
+                    "mode=independent_scale: k_tbr(T)=charge_scale*tbr_scale*branch*"
+                    "k0_ion_nominal*sqrt(T/Tref)*g_ArI/(2*g_ArII)*"
+                    "(2*pi*m_e*e*T/h^2)^(-3/2); independent non-strict sensitivity mode "
+                    "decoupled from ionization_scale"
                 ),
                 "ar_ii_collisions": (
                     "k_exc(T)=alpha_ArII*k0_ArII*sqrt(T/Tref)*exp(-dE/T); "
-                    "reverse by detailed balance"
+                    "reverse by detailed balance; no Ar II cross section (hypothesis)"
                 ),
             },
             "temperature_grid_eV": list(_TE_GRID),
@@ -181,17 +217,32 @@ class ATM01Assumptions:
             "density_applicability_m3": [_NE_MIN_M3, _NE_MAX_M3],
             "total_argon_inventory_m3_default": 1.0e18,
             "radiative_assumptions": {
-                "ar_i_4p_4s": "representative 4p->4s transition probabilities, synthetic",
+                "ar_i_4p_4s": (
+                    "29 branches aligned with the public M2 15-state snapshot: "
+                    "NIST ASD 5.12 Ar I energies and Einstein A reference values"
+                ),
                 "ar_i_resonance_4s_to_g": (
-                    "effective escape-reduced A for 4s2/4s4; metastables 4s1/4s3 do not decay"
+                    "effective escape factors beta_1s4/beta_1s2 times NIST resonance A "
+                    "for 4s2/4s4; metastables 4s1/4s3 do not decay"
                 ),
                 "ar_ii_4p_4s": "representative visible Ar II line probabilities, synthetic",
                 "ar_ii_4s_to_g": "representative UV decay probabilities, synthetic",
             },
+            "neutral_topology_alignment": {
+                "states": "Ar I ground + 4x4s + 10x4p = 15, aligned with M2 15-state",
+                "ground_channels": 14,
+                "stepwise_pairs": 34,
+                "mixing_pairs": 6,
+                "radiative_branches": 29,
+                "resonance_decay_branches": 2,
+                "nist_source_id": "nist-asd-5.12-Ar-I-2026-09-11",
+            },
             "atomic_structure_note": (
-                "Representative Ar I 4s/4p energies follow common NIST ASD anchor values; "
-                "Ar II 4s/4p energies and all A values are explicit synthetic assumptions. "
-                "The dataset carries origin='synthetic' and no admission receipt."
+                "Ar I 15-state energies and 29 radiative A values are aligned with the "
+                "existing public NIST ASD 5.12/M2 snapshot reference data. Ar II 8-state "
+                "energies/A and all electron collision/recombination rates are explicit "
+                "parameterized theoretical assumptions. The dataset carries origin='synthetic' "
+                "and no admission receipt."
             ),
         })
         return data
@@ -398,307 +449,9 @@ def _tbr_from_ionization(
 def build_atm01_dataset(
     assumptions: ATM01Assumptions | None = None,
 ) -> AtomicKineticDataset:
-    """Build the 23-state Ar I/Ar II parameterized theoretical dataset."""
+    """Build the aligned 23-state Ar I/Ar II parameterized theoretical dataset."""
 
-    params = (assumptions or ATM01Assumptions()).validated()
-    level_rows = _level_definitions()
-    if len(level_rows) != 23:
-        raise ValueError("ATM-01 model requires exactly 23 states")
-    level_energy = {row[0]: row[2] for row in level_rows}
-    level_degeneracy = {row[0]: row[3] for row in level_rows}
-    levels_index = {row[0]: (row[2], row[3]) for row in level_rows}
-    t_ref = params.electron_temperature_reference_eV
-    atomic_formula = (
-        "representative atomic energies and synthetic A values; "
-        + ATM01_ASSUMPTION_NOTE
-    )
-    atomic_source = SourceRecord(
-        source_id=ATM01_SOURCE_ID,
-        source_version=ATM01_MODEL_VERSION,
-        access_date=date(2026, 12, 22),
-        source_hash=_source_hash("atomic-structure", atomic_formula),
-        license_status=LicenseStatus.REVIEWED,
-    )
-    sources: list[SourceRecord] = [atomic_source]
-    processes: list[KineticProcess] = []
-    transitions: list[Transition] = []
-
-    def add_process(
-        process_id: str,
-        from_id: str,
-        to_id: str,
-        kind: ProcessKind,
-        values: Sequence[float],
-        formula: str,
-        mechanism: str | None = None,
-        quantity: str = "maxwellian_rate",
-        unit: str = "m3/s",
-    ) -> None:
-        process, record = _process(
-            process_id, from_id, to_id, kind, values, formula=formula,
-            mechanism=mechanism, quantity=quantity, unit=unit,
-        )
-        processes.append(process)
-        sources.append(record)
-
-    species_meta = (
-        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
-        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
-    )
-    base_levels = tuple(
-        AtomicLevel(
-            level_id=level_id,
-            species=species_id,
-            energy_eV=energy,
-            degeneracy=degeneracy,
-            display_name=display,
-            configuration=configuration,
-            source_id=atomic_source.source_id,
-        )
-        for level_id, species_id, energy, degeneracy, configuration, display in level_rows
-    )
-
-    # Ar I excitation/deexcitation: ground -> 4s.
-    for s_index in range(4):
-        upper = f"ArI:4s{s_index + 1}"
-        delta = level_energy[upper] - level_energy["ArI:g"]
-        formula = f"exc g->{upper}: k0={params.excitation_k0} alpha={params.excitation_scale}"
-        add_process(
-            f"exc:I:g->{upper}", "ArI:g", upper, "excitation",
-            _excitation_values(delta, params.excitation_k0, params.excitation_scale, t_ref),
-            formula,
-        )
-        add_process(
-            f"deexc:I:{upper}->g", upper, "ArI:g", "deexcitation",
-            _deexcitation_values(
-                delta, level_degeneracy["ArI:g"], level_degeneracy[upper],
-                params.excitation_k0, params.excitation_scale, t_ref,
-            ),
-            "reverse by detailed balance: " + formula,
-        )
-
-    # Ar I 4s -> 4p stepwise excitation and reverse.
-    primary_lower = (0, 0, 0, 0, 0, 1, 2, 1, 0, 3)
-    primary_a = (5.0e7, 3.5e7, 3.0e7, 1.3e7, 2.4e7, 4.5e7, 1.9e7, 6.0e7, 6.4e7, 4.5e7)
-    secondary: dict[int, tuple[int, float]] = {
-        1: (1, 0.25), 2: (1, 0.25), 3: (1, 0.25), 4: (1, 0.25),
-        5: (2, 0.25), 6: (1, 0.25), 7: (0, 0.25), 8: (1, 0.25), 9: (1, 0.25),
-    }
-    for p_index in range(10):
-        upper = f"ArI:4p{p_index + 1}"
-        lower = f"ArI:4s{primary_lower[p_index] + 1}"
-        delta = level_energy[upper] - level_energy[lower]
-        formula = (
-            f"exc {lower}->{upper}: k0={params.stepwise_excitation_k0} "
-            f"alpha={params.stepwise_excitation_scale}"
-        )
-        add_process(
-            f"exc:I:{lower}->{upper}", lower, upper, "excitation",
-            _excitation_values(
-                delta, params.stepwise_excitation_k0,
-                params.stepwise_excitation_scale, t_ref,
-            ),
-            formula,
-        )
-        add_process(
-            f"deexc:I:{upper}->{lower}", upper, lower, "deexcitation",
-            _deexcitation_values(
-                delta, level_degeneracy[lower], level_degeneracy[upper],
-                params.stepwise_excitation_k0, params.stepwise_excitation_scale, t_ref,
-            ),
-            "reverse by detailed balance: " + formula,
-        )
-        transitions.append(_transition(
-            f"ArI:4p{p_index + 1}->4s{primary_lower[p_index] + 1}",
-            upper, lower, levels_index, primary_a[p_index], atomic_source,
-            label="representative Ar I 4p->4s primary line; synthetic A assumption",
-        ))
-        if p_index in secondary:
-            sec_lower_index, branch_ratio = secondary[p_index]
-            sec_lower = f"ArI:4s{sec_lower_index + 1}"
-            transitions.append(_transition(
-                f"ArI:4p{p_index + 1}->4s{sec_lower_index + 1}:branch",
-                upper, sec_lower, levels_index,
-                primary_a[p_index] * branch_ratio, atomic_source,
-                label="representative Ar I 4p->4s secondary branch; synthetic A assumption",
-            ))
-
-    # Ar I resonance escape-reduced UV decay (metastable states omitted).
-    for s_index, a_value in ((1, params.ar_i_resonance_escape_a_s),
-                             (3, params.ar_i_resonance_escape_a_s)):
-        upper = f"ArI:4s{s_index + 1}"
-        transitions.append(_transition(
-            f"{upper}->g:resonance_escape",
-            upper, "ArI:g", levels_index, a_value, atomic_source,
-            label="effective escape-reduced resonance decay; synthetic assumption",
-        ))
-
-    # Ionization channels with explicit final-state branching.
-    branch_g2 = params.ion_branch_g2
-    direct_ionization_specs: list[tuple[str, float, float, float]] = [
-        ("ArI:g", _IONIZATION_ENERGY_EV, params.ionization_k0, params.ionization_scale),
-    ]
-    direct_ionization_specs.extend(
-        (
-            f"ArI:4s{index + 1}",
-            _IONIZATION_ENERGY_EV - level_energy[f"ArI:4s{index + 1}"],
-            params.stepwise_ionization_k0,
-            params.stepwise_ionization_scale,
-        )
-        for index in range(4)
-    )
-    for source_level, threshold_base, k0, scale in direct_ionization_specs:
-        family = "ion:I:g" if source_level == "ArI:g" else "ion:I:ArI:4s"
-        for final_id, branch, threshold in (
-            ("ArII:g1", 1.0 - branch_g2, threshold_base),
-            ("ArII:g2", branch_g2, threshold_base + _AR_II_G2_EXCITATION_EV),
-        ):
-            formula = (
-                f"{family} {source_level}->{final_id}: threshold={threshold:.6f} eV "
-                f"k0={k0} alpha={scale} branch={branch}"
-            )
-            values = tuple(
-                scale * branch * k0 * sqrt(te / t_ref) * exp(-threshold / te)
-                for te in _TE_GRID
-            )
-            process_id = (
-                f"{family}:{source_level}->{final_id}"
-                if source_level != "ArI:g"
-                else f"ion:I:g->{final_id}"
-            )
-            add_process(process_id, source_level, final_id, "ionization", values, formula)
-
-    # Radiative, dielectronic and three-body recombination.
-    for final_ground in ("ArII:g1", "ArII:g2"):
-        suffix = final_ground.split(":")[1]
-        formula = (
-            f"rr {final_ground}->ArI:g: k0={params.rr_k0} "
-            f"alpha={params.rr_scale} exponent={params.rr_temperature_exponent}"
-        )
-        add_process(
-            f"rr:II:{suffix}->I:g", final_ground, "ArI:g", "recombination",
-            _rr_values(params.rr_k0, params.rr_scale, params.rr_temperature_exponent, t_ref),
-            formula, mechanism="radiative",
-        )
-        dr_target = "ArI:4s1" if final_ground == "ArII:g1" else "ArI:4s3"
-        formula_dr = (
-            f"dr {final_ground}->{dr_target}: k0={params.dr_k0} alpha={params.dr_scale} "
-            f"peak={params.dr_peak_eV} width={params.dr_width_eV}"
-        )
-        add_process(
-            f"dr:II:{suffix}->I:{dr_target.split(':')[1]}", final_ground, dr_target,
-            "recombination",
-            _dr_values(params.dr_k0, params.dr_scale, params.dr_peak_eV, params.dr_width_eV),
-            formula_dr, mechanism="dielectronic",
-        )
-
-    # TBR reverse channels paired by detailed balance with two ionization channels.
-    tbr_specs = (
-        ("ArI:g", "ArII:g1", _IONIZATION_ENERGY_EV, 1.0 - branch_g2, "tbr:II:g1->I:g"),
-        ("ArI:4s1", "ArII:g2",
-         _IONIZATION_ENERGY_EV - level_energy["ArI:4s1"] + _AR_II_G2_EXCITATION_EV,
-         branch_g2, "tbr:II:g2->I:4s1"),
-    )
-    for lower_id, upper_id, threshold, branch, process_id in tbr_specs:
-        effective_k0 = params.tbr_k0 * params.tbr_scale * branch
-        values = _tbr_from_ionization(
-            threshold, level_degeneracy[lower_id], level_degeneracy[upper_id],
-            effective_k0, 1.0, t_ref,
-        )
-        formula = (
-            f"{process_id}: detailed-balance TBR inverse of {lower_id}->{upper_id}; "
-            f"k0={params.tbr_k0} alpha_tbr={params.tbr_scale} branch={branch} "
-            f"threshold={threshold:.6f} eV"
-        )
-        add_process(
-            process_id, upper_id, lower_id, "recombination", values, formula,
-            mechanism="three_body", quantity="maxwellian_three_body_rate", unit="m6/s",
-        )
-
-    # Ar II intra-species collisions.
-    delta_g = level_energy["ArII:g2"] - level_energy["ArII:g1"]
-    g1_id = "ArII:g1"
-    g2_id = "ArII:g2"
-    add_process(
-        "exc:II:g1->g2", g1_id, g2_id, "excitation",
-        _excitation_values(
-            delta_g, params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
-        ),
-        f"exc II g1->g2: k0={params.ar2_collision_k0} alpha={params.ar2_collision_scale}",
-    )
-    add_process(
-        "deexc:II:g2->g1", g2_id, g1_id, "deexcitation",
-        _deexcitation_values(
-            delta_g, level_degeneracy[g1_id], level_degeneracy[g2_id],
-            params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
-        ),
-        "reverse by detailed balance: exc II g1->g2",
-    )
-    ar2_exc_specs: list[tuple[str, str]] = []
-    for g_id in (g1_id, g2_id):
-        for s_index in range(3):
-            s_id = f"ArII:4s{s_index + 1}"
-            ar2_exc_specs.append((g_id, s_id))
-    for s_index in range(3):
-        ar2_exc_specs.append((f"ArII:4s{s_index + 1}", f"ArII:4p{s_index + 1}"))
-    for lower_id, upper_id in ar2_exc_specs:
-        delta = level_energy[upper_id] - level_energy[lower_id]
-        formula = (
-            f"exc {lower_id}->{upper_id}: k0={params.ar2_collision_k0} "
-            f"alpha={params.ar2_collision_scale}"
-        )
-        add_process(
-            f"exc:II:{lower_id.split(':')[1]}->{upper_id.split(':')[1]}",
-            lower_id, upper_id, "excitation",
-            _excitation_values(
-                delta, params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
-            ),
-            formula,
-        )
-        add_process(
-            f"deexc:II:{upper_id.split(':')[1]}->{lower_id.split(':')[1]}",
-            upper_id, lower_id, "deexcitation",
-            _deexcitation_values(
-                delta, level_degeneracy[lower_id], level_degeneracy[upper_id],
-                params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
-            ),
-            "reverse by detailed balance: " + formula,
-        )
-
-    # Ar II visible 4p->4s transitions and UV 4s->ground decays.
-    ar2_pairs = (
-        ("ArII:4p1", "ArII:4s1", 1.0e8),
-        ("ArII:4p2", "ArII:4s2", 9.0e7),
-        ("ArII:4p3", "ArII:4s3", 8.5e7),
-    )
-    for upper_id, lower_id, a_value in ar2_pairs:
-        transitions.append(_transition(
-            f"{upper_id}->{lower_id.split(':')[1]}", upper_id, lower_id,
-            levels_index, a_value, atomic_source,
-            label="representative Ar II visible 4p->4s line; synthetic A assumption",
-        ))
-    for s_index in range(3):
-        upper_id = f"ArII:4s{s_index + 1}"
-        transitions.append(_transition(
-            f"ArII:4s{s_index + 1}->g1",
-            upper_id, "ArII:g1", levels_index, params.ar_ii_4s_decay_a_s, atomic_source,
-            label="representative Ar II UV 4s->ground decay; synthetic A assumption",
-        ))
-
-    snapshot = AtomicSnapshot(
-        schema_version="1.0.0",
-        snapshot_id="atm01-ar-coupled-23state-synthetic-v1",
-        sources=tuple(sources),
-        levels=base_levels,
-        transitions=tuple(transitions),
-    )
-    return AtomicKineticDataset(
-        schema_version="atomic-kinetics/1",
-        origin="synthetic",
-        species=species_meta,
-        snapshot=snapshot,
-        processes=tuple(processes),
-    )
+    return build_aligned_atm01_dataset(assumptions)
 
 
 def atm01_process_ids(dataset: AtomicKineticDataset) -> tuple[str, ...]:
@@ -718,6 +471,7 @@ def select_atm01_channels(
     dataset: AtomicKineticDataset,
     *,
     include_stepwise_excitation: bool = True,
+    include_mixing: bool = True,
     include_stepwise_ionization: bool = True,
     include_rr: bool = True,
     include_dr: bool = True,
@@ -728,7 +482,15 @@ def select_atm01_channels(
     process_ids: list[str] = []
     for process in dataset.processes:
         pid = process.process_id
-        if not include_stepwise_excitation and pid.startswith(("exc:I:ArI:4s", "deexc:I:ArI:4p")):
+        if not include_stepwise_excitation and (
+            (pid.startswith("exc:I:ArI:4s") and "->ArI:4p" in pid)
+            or pid.startswith("deexc:I:ArI:4p")
+        ):
+            continue
+        if not include_mixing and (
+            (pid.startswith("exc:I:ArI:4s") and "->ArI:4s" in pid)
+            or (pid.startswith("deexc:I:ArI:4s") and "->ArI:4s" in pid)
+        ):
             continue
         if not include_stepwise_ionization and pid.startswith("ion:I:ArI:4s"):
             continue
@@ -1066,7 +828,7 @@ def long_time_limit_check(
     electron_density_m3: float,
     total_argon_m3: float = 1.0e18,
     duration_s: float = 60.0,
-    max_segment_s: float = 0.03,
+    max_segment_s: float = 0.01,
     process_ids: tuple[str, ...] | None = None,
     radiative_ids: tuple[str, ...] | None = None,
 ) -> dict[str, float]:
@@ -1328,6 +1090,558 @@ def atm01_model_identity(dataset: AtomicKineticDataset) -> str:
     return "sha256:" + hashlib.sha256(payload).hexdigest()
 
 
+
+TBRMode = Literal["detailed_balance", "independent_scale"]
+ALIGNED_MODEL_VERSION = "atm01-aligned-assumptions/2.0.0"
+
+
+def _aligned_ar2_source() -> SourceRecord:
+    formula = (
+        "representative Ar II 8-state energies/wavelengths/A; explicit synthetic assumption"
+    )
+    return SourceRecord(
+        source_id="atm01-hyp-ar2-structure-v2",
+        source_version=ALIGNED_MODEL_VERSION,
+        access_date=aligned_nist_source_record().access_date,
+        source_hash="sha256:" + hashlib.sha256(formula.encode()).hexdigest(),
+        license_status=LicenseStatus.REVIEWED,
+    )
+
+
+def _transition_from_energies(
+    transition_id: str,
+    upper_id: str,
+    lower_id: str,
+    levels_energy: dict[str, float],
+    einstein_a_s: float,
+    source_id: str,
+    *,
+    reference: str,
+) -> Transition:
+    delta = levels_energy[upper_id] - levels_energy[lower_id]
+    if delta <= 0.0:
+        raise ValueError(f"transition {transition_id} requires upper energy above lower")
+    return Transition(
+        transition_id=transition_id,
+        upper_level_id=upper_id,
+        lower_level_id=lower_id,
+        wavelength_nm=HC_NM_EV / delta,
+        wavelength_medium=WavelengthMedium.VACUUM,
+        einstein_a_s=float(einstein_a_s),
+        source_id=source_id,
+        line_reference=reference,
+    )
+
+
+def _tbr_values_for_channel(
+    threshold_eV: float,
+    lower_degeneracy: int,
+    upper_degeneracy: int,
+    *,
+    k0: float,
+    family_scale: float,
+    branch: float,
+    charge_coupling_scale: float,
+    t_ref: float,
+    mode: TBRMode,
+    tbr_scale: float,
+) -> tuple[float, ...]:
+    factor = _saha_inverse_factor(threshold_eV, lower_degeneracy, upper_degeneracy)
+    if mode == "detailed_balance":
+        effective_scale = family_scale * charge_coupling_scale
+    else:
+        effective_scale = charge_coupling_scale * tbr_scale
+    values = []
+    for te, saha in zip(_TE_GRID, factor, strict=True):
+        forward_shape = (
+            effective_scale * branch * k0 * np.sqrt(te / t_ref)
+            * np.exp(-threshold_eV / te)
+        )
+        values.append(float(forward_shape * saha))
+    return tuple(values)
+
+
+def build_aligned_atm01_dataset(
+    assumptions: ATM01Assumptions | None = None,
+) -> AtomicKineticDataset:
+    """Build the aligned 23-state Ar I/Ar II parameterized theoretical dataset."""
+
+    params = (assumptions or ATM01Assumptions()).validated()
+    mixing_k0 = float(getattr(params, "mixing_k0", 1.5e-15))
+    mixing_scale = float(getattr(params, "mixing_scale", 1.0))
+    beta_1s4 = float(getattr(params, "beta_1s4", 0.01))
+    beta_1s2 = float(getattr(params, "beta_1s2", 0.1))
+    charge_scale = float(getattr(params, "charge_coupling_scale", 1.0))
+    tbr_mode: TBRMode = getattr(params, "tbr_mode", "detailed_balance")
+    tbr_scale = float(params.tbr_scale)
+    if tbr_mode not in ("detailed_balance", "independent_scale"):
+        raise ValueError("tbr_mode must be detailed_balance or independent_scale")
+    if tbr_mode == "detailed_balance" and tbr_scale != 1.0:
+        raise ValueError(
+            "strict detailed_balance TBR mode forbids independent tbr_scale != 1; "
+            "use tbr_mode='independent_scale' for sensitivity multiplier scans"
+        )
+    for name, value in (
+        ("mixing_k0", mixing_k0), ("mixing_scale", mixing_scale),
+        ("beta_1s4", beta_1s4), ("beta_1s2", beta_1s2),
+        ("charge_coupling_scale", charge_scale), ("tbr_scale", tbr_scale),
+    ):
+        if not np.isfinite(value) or value <= 0.0:
+            raise ValueError(f"{name} must be positive and finite")
+    if beta_1s4 > 1.0 or beta_1s2 > 1.0:
+        raise ValueError("resonance escape factors must lie in (0, 1]")
+    t_ref = params.electron_temperature_reference_eV
+
+    nist_source = aligned_nist_source_record()
+    ar2_source = _aligned_ar2_source()
+    sources: list[SourceRecord] = [nist_source, ar2_source]
+    processes: list[KineticProcess] = []
+    transitions: list[Transition] = []
+
+    # 15 neutral levels aligned with the public M2 15-state snapshot.
+    level_rows: list[tuple[str, str, float, int, str, str]] = [
+        ("ArI:g", "ArI", 0.0, 1, "3p6", "Ar I 3p6 1S0 ground"),
+    ]
+    level_rows.extend(
+        (
+            level_id,
+            "ArI",
+            energy_eV,
+            degeneracy,
+            "3p5.4s" if "4s" in level_id else "3p5.4p",
+            display_name,
+        )
+        for level_id, energy_eV, degeneracy, display_name, _ in ALIGNED_NEUTRAL_LEVELS
+    )
+    level_rows.extend([
+        ("ArII:g1", "ArII", 0.0, 4, "3p5", "Ar II 3p5 2P3/2 ground"),
+        ("ArII:g2", "ArII", 0.177493, 2, "3p5", "Ar II 3p5 2P1/2"),
+        ("ArII:4s1", "ArII", 13.480, 4, "3p5.4s", "Ar II 4s1 representative"),
+        ("ArII:4s2", "ArII", 16.640, 6, "3p5.4s", "Ar II 4s2 representative"),
+        ("ArII:4s3", "ArII", 16.660, 4, "3p5.4s", "Ar II 4s3 representative"),
+        ("ArII:4p1", "ArII", 13.480 + HC_NM_EV / 476.487, 6, "3p5.4p",
+         "Ar II 4p1 (visible 476.487 nm family)"),
+        ("ArII:4p2", "ArII", 16.640 + HC_NM_EV / 480.602, 6, "3p5.4p",
+         "Ar II 4p2 (visible 480.602 nm family)"),
+        ("ArII:4p3", "ArII", 16.660 + HC_NM_EV / 487.986, 4, "3p5.4p",
+         "Ar II 4p3 (visible 487.986 nm family)"),
+    ])
+    if len(level_rows) != 23:
+        raise ValueError("aligned ATM-01 model requires exactly 23 states")
+    level_energy = {row[0]: row[2] for row in level_rows}
+    level_degeneracy = {row[0]: row[3] for row in level_rows}
+    species_meta = (
+        KineticSpecies(species_id="ArI", element="Ar", atomic_number=18, charge=0),
+        KineticSpecies(species_id="ArII", element="Ar", atomic_number=18, charge=1),
+    )
+    atomic_levels = tuple(
+        AtomicLevel(
+            level_id=level_id,
+            species=species_id,
+            energy_eV=energy,
+            degeneracy=degeneracy,
+            display_name=display,
+            configuration=configuration,
+            source_id=nist_source.source_id if species_id == "ArI" else ar2_source.source_id,
+        )
+        for level_id, species_id, energy, degeneracy, configuration, display in level_rows
+    )
+
+    # 29 NIST radiative branches + 2 escape-reduced resonance branches.
+    energies = {level.level_id: level.energy_eV for level in atomic_levels}
+    for transition_id, upper_id, lower_id, air_nm, einstein_a, m2_id in (
+        ALIGNED_NEUTRAL_TRANSITIONS
+    ):
+        transitions.append(_transition_from_energies(
+            transition_id, upper_id, lower_id, energies, einstein_a,
+            nist_source.source_id,
+            reference=(
+                f"NIST ASD 5.12 Ar I public branch; air_lambda_nm={air_nm}; "
+                f"m2_snapshot_id={m2_id}; A is reference atomic parameter"
+            ),
+        ))
+    for upper_id, nist_a, m2_id in ALIGNED_RESONANCE_DECAYS:
+        beta = beta_1s4 if upper_id == "ArI:4s2" else beta_1s2
+        transitions.append(_transition_from_energies(
+            f"{upper_id}->g:resonance_escape",
+            upper_id, "ArI:g", energies, nist_a * beta, nist_source.source_id,
+            reference=(
+                f"effective escape-reduced resonance decay beta={beta} * NIST A={nist_a}; "
+                f"m2_snapshot_id={m2_id}; beta is explicit trapping assumption"
+            ),
+        ))
+    transitions.extend([
+        _transition_from_energies(
+            "ArII:4p1->4s1", "ArII:4p1", "ArII:4s1", energies, 1.0e8,
+            ar2_source.source_id, reference="representative Ar II visible; synthetic A",
+        ),
+        _transition_from_energies(
+            "ArII:4p2->4s2", "ArII:4p2", "ArII:4s2", energies, 9.0e7,
+            ar2_source.source_id, reference="representative Ar II visible; synthetic A",
+        ),
+        _transition_from_energies(
+            "ArII:4p3->4s3", "ArII:4p3", "ArII:4s3", energies, 8.5e7,
+            ar2_source.source_id, reference="representative Ar II visible; synthetic A",
+        ),
+        _transition_from_energies(
+            "ArII:4s1->g1", "ArII:4s1", "ArII:g1", energies,
+            params.ar_ii_4s_decay_a_s, ar2_source.source_id,
+            reference="representative Ar II UV decay; synthetic A",
+        ),
+        _transition_from_energies(
+            "ArII:4s2->g1", "ArII:4s2", "ArII:g1", energies,
+            params.ar_ii_4s_decay_a_s, ar2_source.source_id,
+            reference="representative Ar II UV decay; synthetic A",
+        ),
+        _transition_from_energies(
+            "ArII:4s3->g1", "ArII:4s3", "ArII:g1", energies,
+            params.ar_ii_4s_decay_a_s, ar2_source.source_id,
+            reference="representative Ar II UV decay; synthetic A",
+        ),
+    ])
+
+    def add_process(
+        process_id: str,
+        from_id: str,
+        to_id: str,
+        kind: ProcessKind,
+        values: tuple[float, ...],
+        formula: str,
+        *,
+        mechanism: str | None = None,
+        quantity: str = "maxwellian_rate",
+        unit: str = "m3/s",
+    ) -> None:
+        process, record = _process(
+            process_id, from_id, to_id, kind, values, formula=formula,
+            mechanism=mechanism, quantity=quantity, unit=unit,
+        )
+        processes.append(process)
+        sources.append(record)
+
+    def add_pair(
+        lower_id: str, upper_id: str, k0: float, scale: float,
+        *, prefix: str,
+    ) -> None:
+        delta = level_energy[upper_id] - level_energy[lower_id]
+        formula = (
+            f"{prefix} {lower_id}->{upper_id}: k0={k0} alpha={scale}; "
+            "reverse by detailed balance"
+        )
+        add_process(
+            f"exc:I:{lower_id}->{upper_id}", lower_id, upper_id, "excitation",
+            _excitation_values(delta, k0, scale, t_ref), formula,
+        )
+        add_process(
+            f"deexc:I:{upper_id}->{lower_id}", upper_id, lower_id, "deexcitation",
+            _deexcitation_values(
+                delta, level_degeneracy[lower_id], level_degeneracy[upper_id],
+                k0, scale, t_ref,
+            ),
+            "reverse by detailed balance: " + formula,
+        )
+
+    # 14 ground channels: ground -> each 4s and 4p excited state.
+    for level_id, _, _, _, _ in ALIGNED_NEUTRAL_LEVELS:
+        add_pair(
+            "ArI:g", level_id, params.excitation_k0, params.excitation_scale,
+            prefix="ground excitation",
+        )
+    # 34 stepwise 4s -> 4p pairs and 6 4s mixing pairs, matching M2 channel topology.
+    for lower_id, upper_id in ALIGNED_STEPWISE_PAIRS:
+        add_pair(
+            lower_id, upper_id, params.stepwise_excitation_k0,
+            params.stepwise_excitation_scale, prefix="stepwise excitation",
+        )
+    for lower_id, upper_id in ALIGNED_MIXING_PAIRS:
+        ordered = sorted(
+            (lower_id, upper_id), key=lambda item: level_energy[item],
+        )
+        add_pair(
+            ordered[0], ordered[1], mixing_k0, mixing_scale,
+            prefix="4s mixing excitation",
+        )
+
+    # Complete ionization/TBR channel inventory (5 Ar I sources x 2 Ar II final states).
+    ionization_channels: list[dict[str, object]] = []
+    for lower_id in ("ArI:g", "ArI:4s1", "ArI:4s2", "ArI:4s3", "ArI:4s4"):
+        for final_id, branch in (
+            ("ArII:g1", 1.0 - params.ion_branch_g2),
+            ("ArII:g2", params.ion_branch_g2),
+        ):
+            threshold = _IONIZATION_ENERGY_EV - level_energy[lower_id]
+            if final_id == "ArII:g2":
+                threshold += _AR_II_G2_EXCITATION_EV
+            if lower_id == "ArI:g":
+                k0 = params.ionization_k0
+                family_scale = params.ionization_scale
+                family = "direct ionization"
+            else:
+                k0 = params.stepwise_ionization_k0
+                family_scale = params.stepwise_ionization_scale
+                family = "stepwise ionization"
+            effective_scale = family_scale * charge_scale
+            values = tuple(
+                effective_scale * branch * k0 * np.sqrt(te / t_ref)
+                * np.exp(-threshold / te)
+                for te in _TE_GRID
+            )
+            formula = (
+                f"{family} {lower_id}->{final_id}: threshold={threshold:.6f} eV "
+                f"k0={k0} alpha={family_scale} charge_scale={charge_scale} branch={branch}"
+            )
+            process_id = (
+                f"ion:I:g->{final_id}" if lower_id == "ArI:g"
+                else f"ion:I:{lower_id}->{final_id}"
+            )
+            add_process(
+                process_id, lower_id, final_id, "ionization", values, formula,
+            )
+            ionization_channels.append({
+                "process_id": process_id,
+                "lower_id": lower_id,
+                "final_id": final_id,
+                "threshold_eV": threshold,
+                "branch": branch,
+                "k0": k0,
+                "family_scale": family_scale,
+                "family": family,
+            })
+
+    # RR/DR remain explicit independent recombination hypotheses (not paired to photoionization).
+    for final_ground in ("ArII:g1", "ArII:g2"):
+        suffix = final_ground.split(":")[1]
+        rr_values = tuple(
+            _rr_values(
+                params.rr_k0, params.rr_scale,
+                params.rr_temperature_exponent, t_ref,
+            )
+        )
+        formula_rr = (
+            f"rr {final_ground}->ArI:g: k0={params.rr_k0} alpha={params.rr_scale} "
+            f"exponent={params.rr_temperature_exponent}; independent recombination hypothesis"
+        )
+        add_process(
+            f"rr:II:{suffix}->I:g", final_ground, "ArI:g", "recombination",
+            rr_values, formula_rr, mechanism="radiative",
+        )
+        dr_target = "ArI:4s1" if final_ground == "ArII:g1" else "ArI:4s3"
+        dr_values = tuple(
+            _dr_values(
+                params.dr_k0, params.dr_scale,
+                params.dr_peak_eV, params.dr_width_eV,
+            )
+        )
+        formula_dr = (
+            f"dr {final_ground}->{dr_target}: k0={params.dr_k0} alpha={params.dr_scale} "
+            f"peak={params.dr_peak_eV} width={params.dr_width_eV}; independent DR hypothesis"
+        )
+        add_process(
+            f"dr:II:{suffix}->I:{dr_target.split(':')[1]}", final_ground, dr_target,
+            "recombination", dr_values, formula_dr, mechanism="dielectronic",
+        )
+
+    # TBR branch-matched inverse for every ionization channel.
+    for channel in ionization_channels:
+        lower_id = str(channel["lower_id"])
+        final_id = str(channel["final_id"])
+        threshold = float(str(channel["threshold_eV"]))
+        branch = float(str(channel["branch"]))
+        k0 = float(str(channel["k0"]))
+        family_scale = float(str(channel["family_scale"]))
+        tbr_values = _tbr_values_for_channel(
+            threshold,
+            level_degeneracy[lower_id],
+            level_degeneracy[final_id],
+            k0=k0,
+            family_scale=family_scale,
+            branch=branch,
+            charge_coupling_scale=charge_scale,
+            t_ref=t_ref,
+            mode=tbr_mode,
+            tbr_scale=tbr_scale,
+        )
+        lower_short = lower_id.split(":")[1]
+        final_short = final_id.split(":")[1]
+        process_id = f"tbr:II:{final_short}->I:{lower_short}"
+        formula = (
+            f"{process_id}: mode={tbr_mode} inverse of {channel['process_id']}; "
+            f"threshold={threshold:.6f} eV branch={branch} k0={k0} "
+            f"alpha_ion={family_scale} charge_scale={charge_scale} tbr_scale={tbr_scale}; "
+            "Saha/Klein-Rosseland degenerate factor g_ArI/(2*g_ArII)"
+        )
+        add_process(
+            process_id, final_id, lower_id, "recombination", tbr_values, formula,
+            mechanism="three_body", quantity="maxwellian_three_body_rate", unit="m6/s",
+        )
+
+    # Ar II intra-species collisional processes (missing Ar II cross sections: explicit hypothesis).
+    delta_g = level_energy["ArII:g2"] - level_energy["ArII:g1"]
+    add_process(
+        "exc:II:g1->g2", "ArII:g1", "ArII:g2", "excitation",
+        _excitation_values(
+            delta_g, params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
+        ),
+        f"exc II g1->g2: k0={params.ar2_collision_k0} alpha={params.ar2_collision_scale}",
+    )
+    add_process(
+        "deexc:II:g2->g1", "ArII:g2", "ArII:g1", "deexcitation",
+        _deexcitation_values(
+            delta_g, level_degeneracy["ArII:g1"], level_degeneracy["ArII:g2"],
+            params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
+        ),
+        "reverse by detailed balance: exc II g1->g2",
+    )
+    ar2_exc_pairs: list[tuple[str, str]] = []
+    for g_id in ("ArII:g1", "ArII:g2"):
+        for s_index in range(3):
+            ar2_exc_pairs.append((g_id, f"ArII:4s{s_index + 1}"))
+    for s_index in range(3):
+        ar2_exc_pairs.append((f"ArII:4s{s_index + 1}", f"ArII:4p{s_index + 1}"))
+    for lower_id, upper_id in ar2_exc_pairs:
+        delta = level_energy[upper_id] - level_energy[lower_id]
+        formula = (
+            f"exc {lower_id}->{upper_id}: k0={params.ar2_collision_k0} "
+            f"alpha={params.ar2_collision_scale}; reverse by detailed balance"
+        )
+        add_process(
+            f"exc:II:{lower_id.split(':')[1]}->{upper_id.split(':')[1]}",
+            lower_id, upper_id, "excitation",
+            _excitation_values(
+                delta, params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
+            ),
+            formula,
+        )
+        add_process(
+            f"deexc:II:{upper_id.split(':')[1]}->{lower_id.split(':')[1]}",
+            upper_id, lower_id, "deexcitation",
+            _deexcitation_values(
+                delta, level_degeneracy[lower_id], level_degeneracy[upper_id],
+                params.ar2_collision_k0, params.ar2_collision_scale, t_ref,
+            ),
+            "reverse by detailed balance: " + formula,
+        )
+
+    return AtomicKineticDataset(
+        schema_version="atomic-kinetics/1",
+        origin="synthetic",
+        species=species_meta,
+        snapshot=AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id="atm01-ar-coupled-23state-aligned-v2",
+            sources=tuple(sources),
+            levels=atomic_levels,
+            transitions=tuple(transitions),
+        ),
+        processes=tuple(processes),
+    )
+
+
+def build_neutral_15state_subset(
+    dataset: AtomicKineticDataset,
+) -> AtomicKineticDataset:
+    """Project an aligned 23-state dataset onto its neutral Ar I 15-state subspace."""
+
+    neutral_levels = tuple(
+        level for level in dataset.snapshot.levels if level.species == "ArI"
+    )
+    neutral_ids = {level.level_id for level in neutral_levels}
+    if len(neutral_levels) != 15:
+        raise ValueError("neutral subset requires exactly 15 Ar I states")
+    neutral_transitions = tuple(
+        transition for transition in dataset.snapshot.transitions
+        if transition.upper_level_id in neutral_ids
+        and transition.lower_level_id in neutral_ids
+    )
+    neutral_processes = tuple(
+        process for process in dataset.processes
+        if process.from_level_id in neutral_ids and process.to_level_id in neutral_ids
+    )
+    if len(neutral_transitions) != 31:
+        raise ValueError("aligned neutral subset requires 29 branches + 2 resonance branches")
+    if len(neutral_processes) != 108:
+        raise ValueError("aligned neutral subset requires 108 kinetic processes")
+    species = tuple(item for item in dataset.species if item.species_id == "ArI")
+    used_source_ids = {level.source_id for level in neutral_levels}
+    used_source_ids |= {transition.source_id for transition in neutral_transitions}
+    used_source_ids |= {process.source_id for process in neutral_processes}
+    sources = tuple(
+        source for source in dataset.snapshot.sources if source.source_id in used_source_ids
+    )
+    return AtomicKineticDataset(
+        schema_version="atomic-kinetics/1",
+        origin="synthetic",
+        species=species,
+        snapshot=AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id=dataset.snapshot.snapshot_id + "-neutral-15",
+            sources=sources,
+            levels=neutral_levels,
+            transitions=neutral_transitions,
+        ),
+        processes=neutral_processes,
+    )
+
+
+def build_aligned_subset(
+    dataset: AtomicKineticDataset,
+    *,
+    process_ids: tuple[str, ...],
+    radiative_ids: tuple[str, ...],
+) -> AtomicKineticDataset:
+    """Return a reduced dataset preserving only explicitly selected channel IDs."""
+
+    selected_process = set(process_ids)
+    processes = tuple(
+        process for process in dataset.processes if process.process_id in selected_process
+    )
+    if len(processes) != len(selected_process):
+        raise ValueError("unknown process IDs in aligned subset selection")
+    selected_transitions = set(radiative_ids)
+    transitions = tuple(
+        transition for transition in dataset.snapshot.transitions
+        if transition.transition_id in selected_transitions
+    )
+    if len(transitions) != len(selected_transitions):
+        raise ValueError("unknown radiative IDs in aligned subset selection")
+    return AtomicKineticDataset(
+        schema_version="atomic-kinetics/1",
+        origin="synthetic",
+        species=dataset.species,
+        snapshot=AtomicSnapshot(
+            schema_version="1.0.0",
+            snapshot_id=dataset.snapshot.snapshot_id + "-subset",
+            sources=dataset.snapshot.sources,
+            levels=dataset.snapshot.levels,
+            transitions=transitions,
+        ),
+        processes=processes,
+    )
+
+
+def build_aligned_network(
+    dataset: AtomicKineticDataset,
+    *,
+    electron_temperature_eV: float,
+    electron_density_m3: float,
+    process_ids: tuple[str, ...] | None = None,
+    radiative_ids: tuple[str, ...] | None = None,
+) -> CoupledCRSystem:
+    return build_coupled_cr_system(
+        dataset,
+        process_ids=(
+            tuple(process.process_id for process in dataset.processes)
+            if process_ids is None else process_ids
+        ),
+        radiative_ids=(
+            tuple(transition.transition_id for transition in dataset.snapshot.transitions)
+            if radiative_ids is None else radiative_ids
+        ),
+        electron_temperature_eV=electron_temperature_eV,
+        electron_density_m3=electron_density_m3,
+    )
+
+
 __all__ = [
     "ATM01_PRESET_ID",
     "ATM01_MODEL_VERSION",
@@ -1342,9 +1656,13 @@ __all__ = [
     "atm01_radiative_ids",
     "build_atm01_dataset",
     "build_atm01_experiment_spec",
+    "build_aligned_atm01_dataset",
+    "build_aligned_network",
+    "build_aligned_subset",
     "build_atm01_instrument",
     "build_atm01_network",
     "build_atm01_source_grid",
+    "build_neutral_15state_subset",
     "compute_atm01_spectra",
     "independent_dense_steady_solution",
     "long_time_limit_check",

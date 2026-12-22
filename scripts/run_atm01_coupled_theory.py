@@ -74,11 +74,12 @@ NE_GRID_2D = tuple(float(value) for value in np.logspace(16.0, 20.0, 8))
 FAMILY_FIELDS = (
     ("excitation", "excitation_scale"),
     ("stepwise_excitation", "stepwise_excitation_scale"),
+    ("mixing", "mixing_scale"),
     ("ionization", "ionization_scale"),
     ("stepwise_ionization", "stepwise_ionization_scale"),
     ("rr", "rr_scale"),
     ("dr", "dr_scale"),
-    ("tbr", "tbr_scale"),
+    ("tbr_independent", "tbr_scale"),
     ("ar2_collisions", "ar2_collision_scale"),
 )
 
@@ -490,7 +491,14 @@ def run_rate_multiplier_scans(
     for family, field_name in FAMILY_FIELDS:
         per_family[family] = {}
         for alpha in alphas:
-            assumptions = dataclasses.replace(base_assumptions, **{field_name: alpha})
+            if family == "tbr_independent":
+                assumptions = dataclasses.replace(
+                    base_assumptions, tbr_mode="independent_scale", tbr_scale=alpha,
+                )
+            else:
+                assumptions = dataclasses.replace(
+                    base_assumptions, **{field_name: alpha},  # type: ignore[arg-type]
+                )
             dataset = build_atm01_dataset(assumptions)
             steady = solve_atm01_steady(
                 dataset,
@@ -508,6 +516,7 @@ def run_rate_multiplier_scans(
             sweep_rows.append({
                 "family": family,
                 "multiplier_alpha": alpha,
+                "tbr_mode": assumptions.tbr_mode,
                 "ar_i_fraction": steady.ar_i_fraction,
                 "ar_ii_fraction": steady.ar_ii_fraction,
                 "steady_relative_residual": steady.residual_relative,
@@ -545,7 +554,9 @@ def run_rate_multiplier_scans(
     tbr_rows: list[dict[str, Any]] = []
     for ne in (1.0e19, 1.0e20, 1.0e21):
         for alpha in (1.0, 1.0e2, 1.0e4, 1.0e6, 1.0e8):
-            assumptions = dataclasses.replace(base_assumptions, tbr_scale=alpha)
+            assumptions = dataclasses.replace(
+                base_assumptions, tbr_mode="independent_scale", tbr_scale=alpha,
+            )
             dataset = build_atm01_dataset(assumptions)
             steady = solve_atm01_steady(
                 dataset,
@@ -557,6 +568,7 @@ def run_rate_multiplier_scans(
             tbr_rows.append({
                 "electron_temperature_eV": BASELINE_TE_EV,
                 "electron_density_m3": ne,
+                "tbr_mode": "independent_scale",
                 "tbr_scale_alpha": alpha,
                 "ar_ii_fraction": steady.ar_ii_fraction,
                 "ratio_ArII_476_481": lines["ratio_ArII_476_481"],

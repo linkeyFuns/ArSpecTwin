@@ -440,6 +440,22 @@ class CoupledCRWorkbenchService:
             "species": ["Ar I (15 states)", "Ar II (8 states)"],
             "evidence_label": ATM01_EVIDENCE_LABEL,
         }
+        capability["preset_options"] = [
+            {
+                "id": "synthetic_two_level",
+                "label": "三能级合成夹具（软件测试）",
+                "state_count": 3,
+                "evidence_level": "E3",
+                "evidence_label": "synthetic two-line/three-level software test fixture",
+            },
+            {
+                "id": ATM01_PRESET_ID,
+                "label": "Ar I/Ar II 23 态耦合理论预设（假设/E2-E3）",
+                "state_count": 23,
+                "evidence_level": "E3",
+                "evidence_label": ATM01_EVIDENCE_LABEL,
+            },
+        ]
         return CoupledCRStatusResponse(capability=capability)
 
     def _build_spec(
