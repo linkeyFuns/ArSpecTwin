@@ -1,3 +1,15 @@
+# ATM-03：完整理论光谱数据集与同模型/异模型合成参数反演（2026-12-22）
+
+基线 `main@580c15b`（ATM-02R 已合并），任务分支 `codex/atm03-pilot-dataset`。在 72 工况试点通过基础上推进完整数据集与合成参数反演，不新增平行求解器/工作台，不修改生产公式/常数/算法/容差/科学门禁/冻结契约：
+
+1. 新增 `configs/datasets/atm03_aligned_theory_full_v0.1.0.yaml`：144 工况 = 48 核心对齐 23 态（Te 6 × ne 8）+ 48 独立 TBR 电荷倍率敏感性（Te 4 × ne 2 × ionization_scale 3 × tbr_scale 2）+ 48 公开 Ar I 15 态 EEDF 形状（3 形状 × 参考 Te 2 × ne 2 × 能隙口径 2 × 中性氩密度 2）；EEDF 参考温度保持公开覆盖域 [1.5, 2.0] eV，不放宽覆盖阈值。复用 `scripts/run_atm03_pilot_dataset.py`（`load_pilot_config` 支持 `atm03-aligned-theory-*`）。
+2. 实际生成完整数据集（run `5df7a0ef05d8`，本地 `outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`，142.88 s，约 71 MB）：96/22/26 划分；状态可信 2299/不可判定 629、谱线可信 3907/不可判定 1037；最大稳态残差 4.53e-18、最大守恒误差 7.68e-16；12 个公开 Ar I 绑定；冻结身份与 E3 边界不变。
+3. 新增 `scripts/run_atm03_inversion_study.py` 与 `tests/test_atm03_inversion_study.py`，复用 `solve_coupled_cr_inversion`（同模型）及 `make_coupled_cr_inference_problem` + `BoundInferenceProblem` + `solve_inference_problem` + `analyze_local_identifiability` + `assess_diagnostic_reliability`（异模型合成失配，显式绕过 provenance 绑定并标注 `cross_model_synthetic_mismatch`）；实际运行 6 算例（run `f3a4b5c6d7e8`，128.74 s），产物本地 `outputs/atm03-inversion-study-v0.1.0/runs/f3a4b5c6d7e8/`。
+4. 验收：完整 144 工况可复现生成、划分与可信掩码校验通过；同模型 4 工况收敛且局部满秩（Te/ne 相对误差 ≤2.53e-9，引擎可靠性 caution 如实保留）；异模型速率失配致 ne 偏置 11.94%，EEDF 失配收敛到 Te 下边界并被可靠性拒绝；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py` 通过；全部保持 E3，不宣称 E4–E6、真实 EEDF 或生产批准。
+5. 交付报告 `docs/ATM_03_FULL_DATASET_AND_INVERSION_REPORT.zh.md`；失败/预算诊断本地 run `e2f3a4b5c6d7` 保留；本分支未推送、未创建 PR，需负责人授权。
+6. 回滚：按本轮新增配置/脚本/测试/报告提交独立回退，不触碰已合并主线与冻结契约。
+7. 接手建议：任务与起始提交｜ATM-03 完整数据集/反演固定提交独立只读审查与盲测反演推进，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 144 工况可复现性、可信掩码、同模型 inverse-crime 与异模型合成失配边界；交付与验收｜复审无未闭环 Critical/Required、门禁与冻结身份不变、产物可复现。
+
 # ATM-02R：Ar 理论物理模型融合与数值校核（2026-12-22）
 ## ATM-03：理论光谱批量数据集与合成参数反演（试点配置初始化，2026-12-22）
 

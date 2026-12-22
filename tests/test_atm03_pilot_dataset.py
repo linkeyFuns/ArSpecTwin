@@ -48,6 +48,32 @@ def test_pilot_config_expansion_counts_and_deterministic_splits() -> None:
         assert line_id in transition_ids
 
 
+def test_full_config_expansion_counts_and_splits() -> None:
+    full_path = (
+        Path(__file__).resolve().parents[1]
+        / "configs" / "datasets" / "atm03_aligned_theory_full_v0.1.0.yaml"
+    )
+    config = load_pilot_config(full_path)
+    cases = expand_pilot_cases(config)
+    assert config["dataset_id"] == "atm03-aligned-theory-full-v0.1.0"
+    assert len(cases) == 144
+    layer_counts = {
+        layer["name"]: sum(1 for case in cases if case["layer"] == layer["name"])
+        for layer in config["pilot_layers"]
+    }
+    assert layer_counts == {
+        "core_aligned_23state": 48,
+        "charge_rate_sensitivity_independent_tbr": 48,
+        "eedf_shape_public_ar1": 48,
+    }
+    assert len({case["sample_id"] for case in cases}) == 144
+    split_counts = {
+        split: sum(1 for case in cases if case["split"] == split)
+        for split in ("train", "validation", "blind")
+    }
+    assert split_counts == {"train": 96, "validation": 22, "blind": 26}
+
+
 def test_pilot_generator_single_aligned_case_and_refuse_overwrite(tmp_path: Path) -> None:
     output_base = tmp_path / "runs"
     result = generate_pilot_dataset(

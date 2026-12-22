@@ -118,8 +118,8 @@ def load_pilot_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     missing = required - payload.keys()
     if missing:
         raise ValueError(f"pilot config missing keys: {sorted(missing)}")
-    if payload["dataset_id"] != "atm03-aligned-theory-pilot-v0.1.0":
-        raise ValueError("unexpected pilot dataset_id")
+    if not str(payload["dataset_id"]).startswith("atm03-aligned-theory-"):
+        raise ValueError("unexpected ATM-03 dataset_id")
     if payload["status"] != "initialized_not_generated":
         raise ValueError("pilot config must start in initialized_not_generated state")
     return payload

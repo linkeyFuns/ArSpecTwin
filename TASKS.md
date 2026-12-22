@@ -1,7 +1,7 @@
 # 当前任务
-## 2026-12-22 ATM-03：理论光谱批量数据集与合成参数反演（初始化）
+## 2026-12-22 ATM-03：完整理论光谱数据集与同模型/异模型合成参数反演
 
-从 `main@580c15b`（ATM-02R 已合并）创建任务分支 `codex/atm03-pilot-dataset`，初始化试点配置 `configs/datasets/atm03_aligned_theory_pilot_v0.1.0.yaml`：基于对齐 23 态模型（152 过程/37 跃迁、NIST 29 分支）设置核心 Te–ne 24 工况、独立 TBR 电荷倍率敏感性 24 工况、公开 Ar I 15 态 EEDF 形状 24 工况，共 72 个试点样本；声明 Te/ne 适用范围、72 条样本身份与 60/20/20 确定性划分、合成 Poisson 噪声配置、逐状态/逐谱线数值可信度过滤规则（不可判定行保留但不作为监督目标）与本地唯一 run_id 输出目录。当前仅初始化配置，未生成数据；全部保持 E2/E3 理论/合成边界，不宣称 E4–E6 或生产批准，冻结 `contract_v2.py` 与科学门禁不变。已实现 `scripts/run_atm03_pilot_dataset.py` 并实际生成 72 个试点样本（run `a47d899e3c0d`，本地输出 `outputs/atm03-aligned-theory-pilot-v0.1.0/runs/a47d899e3c0d/`；划分 42/19/11；状态可信 1157、不可判定 307；谱线可信 1974、不可判定 498；12 个公开 Ar I 源绑定），详见 `docs/ATM_03_PILOT_DATASET_REPORT.zh.md`；下一步扩展完整 ATM-03 数据集与同模型/异模型合成参数反演。
+在试点（72 工况）基础上新增 `configs/datasets/atm03_aligned_theory_full_v0.1.0.yaml`（48 核心对齐 23 态 + 48 独立 TBR 电荷倍率敏感性 + 48 公开 Ar I 15 态 EEDF，共 144 工况），扩展 `scripts/run_atm03_pilot_dataset.py` 的配置标识校验并实际生成完整数据集（run `5df7a0ef05d8`，本地 `outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`；划分 96/22/26；状态可信 2299/不可判定 629，谱线可信 3907/不可判定 1037；最大稳态残差 4.53e-18、最大守恒误差 7.68e-16；12 个公开 Ar I 绑定；EEDF 覆盖域保持 [1.5,2.0] eV）。新增 `scripts/run_atm03_inversion_study.py` 与 `tests/test_atm03_inversion_study.py`，复用现有统一反演/可辨识性/可靠性栈完成 4 个同模型合成闭环工况（全部收敛且局部满秩，Te/ne 相对误差最大值 2.53e-9/2.40e-9；因 `clustered_residual_signs` 引擎可靠性均为 caution，`accepted=false` 如实保留）与 2 个异模型合成失配工况（速率假设失配收敛但 ne 偏置 11.94% 而残差可靠性仍通过；公开 Ar I 15 态 Druyvesteyn EEDF 失配收敛到 Te 下边界并被可靠性审计拒绝），产物本地 `outputs/atm03-inversion-study-v0.1.0/runs/f3a4b5c6d7e8/`（60 预算诊断 run `e2f3a4b5c6d7` 保留）。全部保持 E3 合成/理论边界，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 与既有科学门禁不变。详见 `docs/ATM_03_FULL_DATASET_AND_INVERSION_REPORT.zh.md`。
 
 ## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
 ## 2026-12-22 ATM-02R：Ar 理论物理模型融合与数值校核
