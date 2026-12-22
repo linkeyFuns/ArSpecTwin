@@ -2,6 +2,11 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
+
+基线 `main@19911ff`，在 `codex/ar-application-readiness` 上完成 Ar 科研应用就绪阶段：修复 AR-08 非均匀波长网格时间分辨图的等间距显示（改用物理坐标 `pcolormesh`）；分离原子数据库跃迁、逐线计算强度、采样峰与仪器观测峰；CSV 标准转义/精度与图集坐标/单位/来源/归属核验；新增 AR-LINE-01 特征谱线分析（Ar I/Ar II/CR 特征线、657 行逐线积分强度、T_exc/Te/ne 响应、线强比、自吸收与仪器分辨率影响及可辨识性结论）；建立核心原子数据人工复核清单（15 态、29 CR 线、20 条核心 Ar II 线、Puech 14 条与 NGFSRDW 34+6 条过程；人工审批 `not_granted`）；AR-EXP-01 因本地无真实纯氩实验光谱明确标记 `BLOCKED_MISSING_EXPERIMENTAL_DATA` 并交付可运行准备流程/输入清单。脚本 10 条目、33 项检查全部通过；全部保持模拟假设/E2、未宣称 E4–E6；`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、冻结 `contract_v2.py` blob 不变。详见 `docs/AR_APPLICATION_READINESS_REPORT.zh.md`。
+
+
 ## 2026-12-21 Ar Scientific Closure II（PR #49 整改、独立验证与图集）
 
 在 `main@781d0f8` 与 PR #49 基础上完成 Closure II：严格核验 8 个必需数据来源/14 个原始与辅助文件（含实际使用的 NGFSRDW stage157/158 共 7 个原始文件，全部 SHA-256 匹配；M2 loader 12 个来源绑定验证通过）；修复验证失败退出码、CSV 精度/运行时间/提交身份、采样峰值与真实跃迁表分离、审查状态与模拟假设边界及跨空白连线；新增 16 项反例/行为测试与 6 类独立参考验证（CR SVD 布居、共享上能级分支/强度、网格收敛、均匀平板解析、瞬态稳态极限、阵列/扫描计数积分），生成 6 幅 Ar 科研图集与 AR-EXP-01 实验准备方案。9 个案例、30 项检查全部通过；全部保持模拟假设/本阶段数值验证（E2，未宣称 E4–E6），真实实验数据缺失与层 D 耦合 CR 阻塞已显式记录；`EXP-AR-v1.0.0` `PAUSED / BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、`contract_v2.py` blob `7a450905fba892d1a7f920458a69256384c46160` 不变。详见 `docs/AR_SCIENTIFIC_CLOSURE_II_REPORT.zh.md`。

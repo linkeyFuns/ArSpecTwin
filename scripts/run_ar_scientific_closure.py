@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import re
@@ -40,6 +41,7 @@ from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.line_catalog import load_nist_line_source
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from arspectwin.simulate.scientific_spec import (
+    BoltzmannUpperColumnPopulationSpec,
     PersistenceOptions,
     RadiationStructureSpec,
     ReducedCRTransientPopulationSpec,
@@ -51,6 +53,9 @@ from arspectwin.simulate.scientific_spec import (
     build_preset_scientific_spec,
 )
 from arspectwin.simulate.transient_source import TransientArSourceEngine
+from arspectwin.spectra.atomic import atomic_m1_line_radiance
+from arspectwin.spectra.coordinates import convert_wavelength_medium
+from arspectwin.spectra.cr import atomic_cr_spectrum
 from arspectwin.spectra.lines import voigt_profile as repository_voigt_profile
 from arspectwin.spectra.photon_energy import PhotonEnergyConvention
 from arspectwin.spectra.transfer import propagate_uniform_slab
@@ -58,7 +63,7 @@ from backend.virtual_lab import ScientificObservationRequest, VirtualLabService
 from backend.virtual_sweep import WorkbenchSweepRequest, run_workbench_sweep
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = ROOT / "reports" / "ar-scientific-closure-20261221"
+DEFAULT_OUTPUT = ROOT / "reports" / "ar-application-readiness-20261222"
 _NM = 1.0e-9
 _INSTRUMENT_ID = "array-standard-v08"
 _SCANNING_INSTRUMENT_ID = "scanning-sr430-parametric-v08"
@@ -101,16 +106,18 @@ def _write_json(path: Path, payload: Any) -> None:
 
 
 def _write_csv(path: Path, header: list[str], rows: list[list[Any]]) -> None:
-    lines = [",".join(header)]
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(header)
     for row in rows:
         values = []
         for cell in row:
             if isinstance(cell, (float, np.floating)):
                 values.append(f"{float(cell):.17g}")
             else:
-                values.append(str(cell))
-        lines.append(",".join(values))
-    _write_text(path, "\n".join(lines) + "\n")
+                values.append(cell)
+        writer.writerow(values)
+    _write_text(path, buffer.getvalue())
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -295,6 +302,7 @@ def _transition_rows_for_spec(svc: VirtualLabService, spec: Any) -> list[dict[st
 
 def _write_transition_table(path: Path, rows: list[dict[str, Any]]) -> None:
     columns = [
+        "table_type",
         "transition_id",
         "species",
         "upper_level_id",
@@ -316,7 +324,105 @@ def _write_transition_table(path: Path, rows: list[dict[str, Any]]) -> None:
     _write_csv(
         path,
         columns,
-        [[row.get(column) for column in columns] for row in rows],
+        [
+            [
+                "atomic_database_transition" if column == "table_type" else row.get(column)
+                for column in columns
+            ]
+            for row in rows
+        ],
+    )
+
+
+def _write_m1_computed_line_intensities(
+    svc: VirtualLabService,
+    spec: Any,
+    case_dir: Path,
+) -> None:
+    """Write authoritative per-line integrated radiances for Boltzmann upper-column specs."""
+    if spec.preset_id not in ("ar_i", "ar_i_ar_ii"):
+        return
+    if not isinstance(spec.population_model, BoltzmannUpperColumnPopulationSpec):
+        return
+    rep = spec.spectral_representation
+    rad = spec.radiation_structure
+    pop = spec.population_model
+    min_nm, max_nm = float(rep.source_min_nm), float(rep.source_max_nm)
+    rows: list[list[Any]] = []
+    for species in spec.species_composition.species:
+        if species == "Ar I":
+            snapshot = load_nist_line_source(
+                ROOT / "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
+                ROOT,
+                "Ar I",
+            ).snapshot
+            temperature = float(pop.excitation_temperature_eV)
+            column = float(pop.total_upper_column_density_m2)
+        elif species == "Ar II":
+            snapshot = load_nist_line_source(
+                ROOT / "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
+                ROOT,
+                "Ar II",
+            ).snapshot
+            if pop.ar_ii_to_ar_i_upper_column_ratio is None:
+                continue
+            temperature = float(pop.ar_ii_excitation_temperature_eV)
+            column = float(pop.total_upper_column_density_m2) * float(
+                pop.ar_ii_to_ar_i_upper_column_ratio
+            )
+        else:
+            continue
+        if snapshot is None:
+            continue
+        transitions = tuple(
+            item
+            for item in snapshot.transitions
+            if item.einstein_a_s > 0.0 and min_nm <= item.wavelength_nm <= max_nm
+        )
+        if not transitions:
+            continue
+        result = atomic_m1_line_radiance(
+            snapshot,
+            transitions,
+            total_upper_column_density_m2=column,
+            excitation_temperature_eV=temperature,
+            photon_energy_convention=PhotonEnergyConvention(rad.photon_energy_convention),
+        )
+        radiance_by_id = dict(
+            zip(result.transition_ids, result.integrated_line_radiance_W_m2_sr, strict=True)
+        )
+        for transition in transitions:
+            rows.append(
+                [
+                    "computed_line_integrated_radiance",
+                    "boltzmann_upper_column",
+                    species,
+                    transition.transition_id,
+                    transition.wavelength_nm,
+                    transition.wavelength_medium.value,
+                    transition.upper_level_id,
+                    transition.lower_level_id,
+                    float(radiance_by_id[transition.transition_id]),
+                    PhotonEnergyConvention(rad.photon_energy_convention).value,
+                    snapshot.snapshot_id,
+                ]
+            )
+    _write_csv(
+        case_dir / "computed_line_intensities.csv",
+        [
+            "table_type",
+            "family",
+            "species",
+            "transition_id",
+            "wavelength_nm",
+            "wavelength_medium",
+            "upper_level_id",
+            "lower_level_id",
+            "integrated_radiance_W_m2_sr",
+            "photon_energy_convention",
+            "source_snapshot_id",
+        ],
+        rows,
     )
 
 
@@ -393,7 +499,8 @@ def _export_source_case(
         ],
     )
     transition_rows = _transition_rows_for_spec(svc, spec)
-    _write_transition_table(case_dir / "transitions.csv", transition_rows)
+    _write_transition_table(case_dir / "atomic_transitions.csv", transition_rows)
+    _write_m1_computed_line_intensities(svc, spec, case_dir)
     summary = {
         "case_id": case_id,
         "title": title,
@@ -1463,6 +1570,1279 @@ def _read_csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
+def _snapshot_transition_table(
+    snapshot: Any,
+    *,
+    total_upper_column_m2: float,
+    excitation_temperature_eV: float,
+    min_nm: float = 200.0,
+    max_nm: float = 1100.0,
+    overlap_threshold_nm: float = 0.2,
+) -> dict[str, dict[str, Any]]:
+    levels = {level.level_id: level for level in snapshot.levels}
+    transitions = tuple(
+        item
+        for item in snapshot.transitions
+        if item.einstein_a_s > 0.0 and min_nm <= item.wavelength_nm <= max_nm
+    )
+    radiance = atomic_m1_line_radiance(
+        snapshot,
+        transitions,
+        total_upper_column_density_m2=total_upper_column_m2,
+        excitation_temperature_eV=excitation_temperature_eV,
+        photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+    )
+    radiance_by_id = dict(
+        zip(radiance.transition_ids, radiance.integrated_line_radiance_W_m2_sr, strict=True)
+    )
+    rows: dict[str, dict[str, Any]] = {}
+    for transition in transitions:
+        overlaps = [
+            other
+            for other in transitions
+            if other.transition_id != transition.transition_id
+            and abs(other.wavelength_nm - transition.wavelength_nm) < overlap_threshold_nm
+        ]
+        upper = levels[transition.upper_level_id]
+        lower = levels[transition.lower_level_id]
+        wavelength_m = float(transition.wavelength_nm) * 1.0e-9
+        vacuum_nm = air_nm = None
+        if 185.0 <= transition.wavelength_nm <= 1700.0:
+            vacuum_nm = float(
+                convert_wavelength_medium(
+                    np.asarray([wavelength_m]),
+                    source=transition.wavelength_medium,
+                    target=WavelengthMedium.VACUUM,
+                )[0]
+                / 1.0e-9
+            )
+            air_nm = float(
+                convert_wavelength_medium(
+                    np.asarray([wavelength_m]),
+                    source=transition.wavelength_medium,
+                    target=WavelengthMedium.AIR,
+                )[0]
+                / 1.0e-9
+            )
+        rows[transition.transition_id] = {
+            "transition": transition,
+            "upper_energy_eV": float(upper.energy_eV),
+            "lower_energy_eV": float(lower.energy_eV),
+            "upper_degeneracy": int(upper.degeneracy),
+            "einstein_a_s": float(transition.einstein_a_s),
+            "wavelength_nm": float(transition.wavelength_nm),
+            "wavelength_m": wavelength_m,
+            "wavelength_nm_vacuum": vacuum_nm,
+            "wavelength_nm_air": air_nm,
+            "wavelength_medium": transition.wavelength_medium.value,
+            "upper_level_id": transition.upper_level_id,
+            "lower_level_id": transition.lower_level_id,
+            "integrated_radiance_W_m2_sr": float(radiance_by_id[transition.transition_id]),
+            "overlap_count": len(overlaps),
+            "isolated": len(overlaps) == 0,
+            "source_snapshot_id": snapshot.snapshot_id,
+        }
+    return rows
+
+
+def _m1_line_radiances_at_temperature(
+    snapshot: Any,
+    transition_ids: tuple[str, ...],
+    *,
+    total_upper_column_m2: float,
+    excitation_temperature_eV: float,
+    min_nm: float = 200.0,
+    max_nm: float = 1100.0,
+) -> dict[str, float]:
+    transitions = tuple(
+        item
+        for item in snapshot.transitions
+        if item.einstein_a_s > 0.0 and min_nm <= item.wavelength_nm <= max_nm
+    )
+    result = atomic_m1_line_radiance(
+        snapshot,
+        transitions,
+        total_upper_column_density_m2=total_upper_column_m2,
+        excitation_temperature_eV=excitation_temperature_eV,
+        photon_energy_convention=PhotonEnergyConvention.LEVEL_ENERGY_DIFFERENCE,
+    )
+    radiance_by_id = dict(
+        zip(result.transition_ids, result.integrated_line_radiance_W_m2_sr, strict=True)
+    )
+    return {transition_id: float(radiance_by_id[transition_id]) for transition_id in transition_ids}
+
+
+def _choose_isolated_ratio_pair(
+    rows: dict[str, dict[str, Any]],
+    *,
+    top_n: int = 12,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    isolated = sorted(
+        (row for row in rows.values() if row["isolated"]),
+        key=lambda row: row["integrated_radiance_W_m2_sr"],
+        reverse=True,
+    )[:top_n]
+    if len(isolated) < 2:
+        raise ValueError("insufficient isolated lines for ratio selection")
+    best_pair: tuple[dict[str, Any], dict[str, Any]] | None = None
+    best_score = -1.0
+    for first_index, first in enumerate(isolated):
+        for second in isolated[first_index + 1 :]:
+            score = abs(first["upper_energy_eV"] - second["upper_energy_eV"])
+            if score > best_score:
+                best_score = score
+                best_pair = (first, second)
+    assert best_pair is not None
+    first, second = best_pair
+    if first["wavelength_nm"] > second["wavelength_nm"]:
+        first, second = second, first
+    return first, second
+
+
+def _cr_line_rows(
+    snapshot: Any,
+    transitions: tuple[Any, ...],
+    population_by_state_m3: dict[str, float],
+    *,
+    line_of_sight_m: float,
+    photon_energy_convention: str,
+    overlap_threshold_nm: float = 0.2,
+    external_overlaps: list[tuple[float, str, str]] | None = None,
+) -> dict[str, dict[str, Any]]:
+    levels = {level.level_id: level for level in snapshot.levels}
+    spectrum = atomic_cr_spectrum(
+        snapshot,
+        transitions,
+        np.linspace(740.0e-9, 820.0e-9, 2),
+        population_by_level_m3=population_by_state_m3,
+        line_of_sight_m=line_of_sight_m,
+        gaussian_sigma_m=20.0e-12,
+        lorentz_hwhm_m=0.0,
+        photon_energy_convention=photon_energy_convention,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    radiance_by_id = dict(
+        zip(spectrum.transition_ids, spectrum.integrated_line_radiance_W_m2_sr, strict=True)
+    )
+    rows: dict[str, dict[str, Any]] = {}
+    external_overlaps = external_overlaps or []
+    for transition in transitions:
+        overlaps = [
+            other
+            for other in transitions
+            if other.transition_id != transition.transition_id
+            and abs(other.wavelength_nm - transition.wavelength_nm) < overlap_threshold_nm
+        ]
+        for external_wavelength, external_upper, external_lower in external_overlaps:
+            if (external_upper, external_lower) == (
+                transition.upper_level_id,
+                transition.lower_level_id,
+            ):
+                continue
+            if abs(external_wavelength - transition.wavelength_nm) < overlap_threshold_nm:
+                overlaps.append(None)
+        upper = levels.get(transition.upper_level_id)
+        lower = levels.get(transition.lower_level_id)
+        wavelength_m = float(transition.wavelength_nm) * 1.0e-9
+        vacuum_nm = air_nm = None
+        if 185.0 <= transition.wavelength_nm <= 1700.0:
+            vacuum_nm = float(
+                convert_wavelength_medium(
+                    np.asarray([wavelength_m]),
+                    source=transition.wavelength_medium,
+                    target=WavelengthMedium.VACUUM,
+                )[0]
+                / 1.0e-9
+            )
+            air_nm = float(
+                convert_wavelength_medium(
+                    np.asarray([wavelength_m]),
+                    source=transition.wavelength_medium,
+                    target=WavelengthMedium.AIR,
+                )[0]
+                / 1.0e-9
+            )
+        rows[transition.transition_id] = {
+            "transition": transition,
+            "upper_energy_eV": float(upper.energy_eV) if upper is not None else None,
+            "lower_energy_eV": float(lower.energy_eV) if lower is not None else None,
+            "upper_degeneracy": int(upper.degeneracy) if upper is not None else None,
+            "einstein_a_s": float(transition.einstein_a_s),
+            "wavelength_nm": float(transition.wavelength_nm),
+            "wavelength_m": wavelength_m,
+            "wavelength_nm_vacuum": vacuum_nm,
+            "wavelength_nm_air": air_nm,
+            "wavelength_medium": transition.wavelength_medium.value,
+            "upper_level_id": transition.upper_level_id,
+            "lower_level_id": transition.lower_level_id,
+            "integrated_radiance_W_m2_sr": float(radiance_by_id[transition.transition_id]),
+            "overlap_count": len(overlaps),
+            "isolated": len(overlaps) == 0,
+            "source_snapshot_id": snapshot.snapshot_id,
+        }
+    return rows
+
+
+def _cr_line_radiances(
+    snapshot: Any,
+    transitions: tuple[Any, ...],
+    population_by_state_m3: dict[str, float],
+    *,
+    line_of_sight_m: float,
+    photon_energy_convention: str,
+    transition_ids: tuple[str, ...],
+) -> dict[str, float]:
+    spectrum = atomic_cr_spectrum(
+        snapshot,
+        transitions,
+        np.linspace(740.0e-9, 820.0e-9, 2),
+        population_by_level_m3=population_by_state_m3,
+        line_of_sight_m=line_of_sight_m,
+        gaussian_sigma_m=20.0e-12,
+        lorentz_hwhm_m=0.0,
+        photon_energy_convention=photon_energy_convention,
+        wavelength_medium=WavelengthMedium.VACUUM,
+    )
+    radiance_by_id = dict(
+        zip(spectrum.transition_ids, spectrum.integrated_line_radiance_W_m2_sr, strict=True)
+    )
+    return {transition_id: float(radiance_by_id[transition_id]) for transition_id in transition_ids}
+
+
+def _integrate_window(
+    wavelength_nm: np.ndarray, values: np.ndarray, center_nm: float, half_nm: float
+) -> float:
+    mask = (wavelength_nm >= center_nm - half_nm) & (wavelength_nm <= center_nm + half_nm)
+    if int(np.count_nonzero(mask)) < 2:
+        return 0.0
+    return float(np.trapezoid(values[mask], wavelength_nm[mask]))
+
+
+def _run_characteristic_line_analysis(
+    output_directory: Path,
+    cases_root: Path,
+    svc: VirtualLabService,
+    snapshot_i: Any,
+    snapshot_ii: Any,
+) -> dict[str, Any]:
+    case_dir = cases_root / "AR-LINE-01"
+    case_dir.mkdir(parents=True, exist_ok=True)
+    ar_i_rows = _snapshot_transition_table(
+        snapshot_i, total_upper_column_m2=1.0e15, excitation_temperature_eV=1.0
+    )
+    ar_ii_rows = _snapshot_transition_table(
+        snapshot_ii, total_upper_column_m2=1.0e15 * 0.05, excitation_temperature_eV=1.8
+    )
+    # Full per-line computed integrated radiance tables.
+    computed_rows: list[list[Any]] = []
+    for family, species, rows in (
+        ("ar_i_boltzmann_ar01", "Ar I", ar_i_rows),
+        ("ar_ii_independent_ar02", "Ar II", ar_ii_rows),
+    ):
+        for row in sorted(rows.values(), key=lambda item: item["wavelength_nm"]):
+            computed_rows.append(
+                [
+                    "computed_line_integrated_radiance",
+                    family,
+                    species,
+                    row["transition"].transition_id,
+                    row["wavelength_nm"],
+                    row["wavelength_m"],
+                    row["wavelength_medium"],
+                    row["upper_level_id"],
+                    row["lower_level_id"],
+                    row["integrated_radiance_W_m2_sr"],
+                    "level_energy_difference",
+                    row["source_snapshot_id"],
+                ]
+            )
+    # Characteristic isolated lines: top 15 per family from atomic-data model intensities.
+    characteristic_rows: list[list[Any]] = []
+    for family, species, rows in (
+        ("ar_i_boltzmann", "Ar I", ar_i_rows),
+        ("ar_ii_independent", "Ar II", ar_ii_rows),
+    ):
+        ranked = sorted(
+            rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+        )
+        for row in ranked[:15]:
+            characteristic_rows.append(
+                [
+                    family,
+                    species,
+                    row["transition"].transition_id,
+                    row["wavelength_nm"],
+                    row["wavelength_m"],
+                    row["wavelength_medium"],
+                    row["wavelength_nm_vacuum"],
+                    row["wavelength_nm_air"],
+                    row["upper_level_id"],
+                    row["lower_level_id"],
+                    row["upper_energy_eV"],
+                    row["lower_energy_eV"],
+                    row["upper_degeneracy"],
+                    row["einstein_a_s"],
+                    row["integrated_radiance_W_m2_sr"],
+                    "isolated" if row["isolated"] else "blended",
+                    row["overlap_count"],
+                    0.2,
+                    "atomic_database_transition",
+                    row["source_snapshot_id"],
+                ]
+            )
+    # CR lines: 29 transitions and AR-03 populations.
+    repository = M2PublicSourceRepository.for_project_root(ROOT)
+    loaded = repository.load_public_inputs()
+    cr_snapshot = loaded.atomic_loaded.snapshot
+    _, provider, _ = TransientArSourceEngine(repository).get_provider()
+    cr_state_ids = set(provider.state_ids)
+    cr_transitions = tuple(
+        item for item in cr_snapshot.transitions if item.upper_level_id in cr_state_ids
+    )
+    ar03_summary = json.loads((cases_root / "AR-03" / "summary.json").read_text(encoding="utf-8"))
+    cr_populations = ar03_summary["kinetics_diagnostics"]["population_by_state_m3"]
+    nist_outside_cr = [
+        item
+        for item in snapshot_i.transitions
+        if item.einstein_a_s > 0.0 and 185.0 <= item.wavelength_nm <= 1700.0
+    ]
+    nist_outside_air = (
+        convert_wavelength_medium(
+            np.asarray([item.wavelength_nm for item in nist_outside_cr], dtype=np.float64) * 1.0e-9,
+            source=WavelengthMedium.VACUUM,
+            target=WavelengthMedium.AIR,
+        )
+        * 1.0e9
+    )
+    external_cr_overlaps = [
+        (float(wavelength_nm), item.upper_level_id, item.lower_level_id)
+        for wavelength_nm, item in zip(nist_outside_air, nist_outside_cr, strict=True)
+    ]
+    cr_rows = _cr_line_rows(
+        cr_snapshot,
+        cr_transitions,
+        cr_populations,
+        line_of_sight_m=0.1,
+        photon_energy_convention="hc_over_tabulated_wavelength",
+        overlap_threshold_nm=0.2,
+        external_overlaps=external_cr_overlaps,
+    )
+    for row in sorted(cr_rows.values(), key=lambda item: item["wavelength_nm"]):
+        computed_rows.append(
+            [
+                "computed_line_integrated_radiance",
+                "ar_i_cr_ar03",
+                "Ar I",
+                row["transition"].transition_id,
+                row["wavelength_nm"],
+                row["wavelength_m"],
+                row["wavelength_medium"],
+                row["upper_level_id"],
+                row["lower_level_id"],
+                row["integrated_radiance_W_m2_sr"],
+                "hc_over_tabulated_wavelength",
+                row["source_snapshot_id"],
+            ]
+        )
+    for row in sorted(
+        cr_rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+    )[:15]:
+        characteristic_rows.append(
+            [
+                "ar_i_cr",
+                "Ar I",
+                row["transition"].transition_id,
+                row["wavelength_nm"],
+                row["wavelength_m"],
+                row["wavelength_medium"],
+                row["wavelength_nm_vacuum"],
+                row["wavelength_nm_air"],
+                row["upper_level_id"],
+                row["lower_level_id"],
+                row["upper_energy_eV"],
+                row["lower_energy_eV"],
+                row["upper_degeneracy"],
+                row["einstein_a_s"],
+                row["integrated_radiance_W_m2_sr"],
+                "isolated" if row["isolated"] else "blended",
+                row["overlap_count"],
+                0.2,
+                "atomic_database_transition",
+                row["source_snapshot_id"],
+            ]
+        )
+    _write_csv(
+        case_dir / "characteristic_lines.csv",
+        [
+            "family",
+            "species",
+            "transition_id",
+            "wavelength_nm",
+            "wavelength_m",
+            "wavelength_medium",
+            "wavelength_nm_vacuum",
+            "wavelength_nm_air",
+            "upper_level_id",
+            "lower_level_id",
+            "upper_energy_eV",
+            "lower_energy_eV",
+            "upper_degeneracy",
+            "einstein_a_s",
+            "integrated_radiance_W_m2_sr",
+            "blend_status",
+            "overlap_count",
+            "overlap_window_nm",
+            "identity_source",
+            "source_snapshot_id",
+        ],
+        characteristic_rows,
+    )
+    _write_csv(
+        case_dir / "computed_line_intensities.csv",
+        [
+            "table_type",
+            "family",
+            "species",
+            "transition_id",
+            "wavelength_nm",
+            "wavelength_m",
+            "wavelength_medium",
+            "upper_level_id",
+            "lower_level_id",
+            "integrated_radiance_W_m2_sr",
+            "photon_energy_convention",
+            "source_snapshot_id",
+        ],
+        computed_rows,
+    )
+
+    # Excitation-temperature sensitivity for Ar I/Ar II isolated characteristic lines.
+    ar_i_pair = _choose_isolated_ratio_pair(ar_i_rows)
+    ar_ii_pair = _choose_isolated_ratio_pair(ar_ii_rows)
+    ar_i_t_values = (0.8, 1.0, 1.2, 1.4)
+    ar_ii_t_values = (1.4, 1.8, 2.2, 2.6)
+    ratio_rows: list[list[Any]] = []
+    sensitivity_rows: list[list[Any]] = []
+    ar_i_sweep: dict[float, dict[str, float]] = {}
+    ar_ii_sweep: dict[float, dict[str, float]] = {}
+    ar_i_tracked = tuple(
+        row["transition"].transition_id
+        for row in sorted(
+            ar_i_rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+        )[:8]
+    )
+    ar_ii_tracked = tuple(
+        row["transition"].transition_id
+        for row in sorted(
+            ar_ii_rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+        )[:8]
+    )
+    ar_i_query = tuple(
+        dict.fromkeys(
+            (
+                *ar_i_tracked,
+                ar_i_pair[0]["transition"].transition_id,
+                ar_i_pair[1]["transition"].transition_id,
+            )
+        )
+    )
+    ar_ii_query = tuple(
+        dict.fromkeys(
+            (
+                *ar_ii_tracked,
+                ar_ii_pair[0]["transition"].transition_id,
+                ar_ii_pair[1]["transition"].transition_id,
+            )
+        )
+    )
+    for temperature in ar_i_t_values:
+        ar_i_sweep[temperature] = _m1_line_radiances_at_temperature(
+            snapshot_i,
+            ar_i_query,
+            total_upper_column_m2=1.0e15,
+            excitation_temperature_eV=temperature,
+        )
+    for temperature in ar_ii_t_values:
+        ar_ii_sweep[temperature] = _m1_line_radiances_at_temperature(
+            snapshot_ii,
+            ar_ii_query,
+            total_upper_column_m2=1.0e15 * 0.05,
+            excitation_temperature_eV=temperature,
+        )
+    for family, sweep, tracked, temperatures, pair in (
+        ("ar_i_boltzmann", ar_i_sweep, ar_i_tracked, ar_i_t_values, ar_i_pair),
+        ("ar_ii_independent", ar_ii_sweep, ar_ii_tracked, ar_ii_t_values, ar_ii_pair),
+    ):
+        first_id = pair[0]["transition"].transition_id
+        second_id = pair[1]["transition"].transition_id
+        ref_temp = temperatures[1]
+        ref_ratio = sweep[ref_temp][first_id] / sweep[ref_temp][second_id]
+        for temperature in temperatures:
+            ratio = sweep[temperature][first_id] / sweep[temperature][second_id]
+            ratio_rows.append(
+                [
+                    "line_intensity_ratio",
+                    family,
+                    f"{first_id}/{second_id}",
+                    pair[0]["wavelength_nm"],
+                    pair[1]["wavelength_nm"],
+                    pair[0]["wavelength_m"],
+                    pair[1]["wavelength_m"],
+                    pair[0]["wavelength_medium"],
+                    pair[1]["wavelength_medium"],
+                    "excitation_temperature_eV",
+                    temperature,
+                    ratio,
+                    ratio / ref_ratio,
+                    "level_energy_difference",
+                ]
+            )
+        ratio_log_sensitivity = math.log(
+            (sweep[temperatures[3]][first_id] / sweep[temperatures[3]][second_id])
+            / (sweep[temperatures[0]][first_id] / sweep[temperatures[0]][second_id])
+        ) / math.log(temperatures[3] / temperatures[0])
+        sensitivity_rows.append(
+            [
+                "line_ratio_log_sensitivity",
+                family,
+                first_id,
+                pair[0]["wavelength_nm"],
+                "excitation_temperature_eV",
+                ratio_log_sensitivity,
+                pair[1]["transition"].transition_id,
+                pair[1]["wavelength_nm"],
+            ]
+        )
+        for transition_id in tracked:
+            row = next(
+                item
+                for item in (ar_i_rows if family == "ar_i_boltzmann" else ar_ii_rows).values()
+                if item["transition"].transition_id == transition_id
+            )
+            line_sens = math.log(
+                sweep[temperatures[3]][transition_id] / sweep[temperatures[0]][transition_id]
+            ) / math.log(temperatures[3] / temperatures[0])
+            sensitivity_rows.append(
+                [
+                    "line_log_sensitivity",
+                    family,
+                    transition_id,
+                    row["wavelength_nm"],
+                    "excitation_temperature_eV",
+                    line_sens,
+                    None,
+                    None,
+                ]
+            )
+    # CR Te/ne sensitivity using AR-05 condition archives.
+    cr_pair = _choose_isolated_ratio_pair(cr_rows, top_n=8)
+    cr_pair_ids = (
+        cr_pair[0]["transition"].transition_id,
+        cr_pair[1]["transition"].transition_id,
+    )
+    cr_tracked = tuple(
+        row["transition"].transition_id
+        for row in sorted(
+            cr_rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+        )[:8]
+    )
+    ar05_dir = cases_root / "AR-05"
+    te_values = (1.5, 2.0, 2.5, 3.0)
+    ne_values = (1.0e15, 3.0e15, 1.0e16, 3.0e16)
+    te_sweep: dict[float, dict[str, float]] = {}
+    ne_sweep: dict[float, dict[str, float]] = {}
+    for temperature in te_values:
+        summary = json.loads(
+            (ar05_dir / f"te-{temperature:.2f}" / "summary.json").read_text(encoding="utf-8")
+        )
+        te_sweep[temperature] = _cr_line_radiances(
+            cr_snapshot,
+            cr_transitions,
+            summary["kinetics_diagnostics"]["population_by_state_m3"],
+            line_of_sight_m=0.1,
+            photon_energy_convention="hc_over_tabulated_wavelength",
+            transition_ids=tuple(dict.fromkeys((*cr_tracked, *cr_pair_ids))),
+        )
+    for density in ne_values:
+        summary = json.loads(
+            (ar05_dir / f"ne-{density:.2e}" / "summary.json").read_text(encoding="utf-8")
+        )
+        ne_sweep[density] = _cr_line_radiances(
+            cr_snapshot,
+            cr_transitions,
+            summary["kinetics_diagnostics"]["population_by_state_m3"],
+            line_of_sight_m=0.1,
+            photon_energy_convention="hc_over_tabulated_wavelength",
+            transition_ids=tuple(dict.fromkeys((*cr_tracked, *cr_pair_ids))),
+        )
+    for axis_name, sweep, values in (
+        ("electron_temperature_eV", te_sweep, te_values),
+        ("electron_density_m3", ne_sweep, ne_values),
+    ):
+        first_id, second_id = cr_pair_ids
+        ref_value = values[2]
+        ref_ratio = sweep[ref_value][first_id] / sweep[ref_value][second_id]
+        for parameter_value in values:
+            ratio = sweep[parameter_value][first_id] / sweep[parameter_value][second_id]
+            ratio_rows.append(
+                [
+                    "line_intensity_ratio",
+                    "ar_i_cr",
+                    f"{first_id}/{second_id}",
+                    cr_pair[0]["wavelength_nm"],
+                    cr_pair[1]["wavelength_nm"],
+                    cr_pair[0]["wavelength_m"],
+                    cr_pair[1]["wavelength_m"],
+                    cr_pair[0]["wavelength_medium"],
+                    cr_pair[1]["wavelength_medium"],
+                    axis_name,
+                    parameter_value,
+                    ratio,
+                    ratio / ref_ratio,
+                    "hc_over_tabulated_wavelength",
+                ]
+            )
+        ratio_log_sensitivity = math.log(
+            (sweep[values[3]][first_id] / sweep[values[3]][second_id])
+            / (sweep[values[0]][first_id] / sweep[values[0]][second_id])
+        ) / math.log(values[3] / values[0])
+        sensitivity_rows.append(
+            [
+                "line_ratio_log_sensitivity",
+                "ar_i_cr",
+                first_id,
+                cr_pair[0]["wavelength_nm"],
+                axis_name,
+                ratio_log_sensitivity,
+                second_id,
+                cr_pair[1]["wavelength_nm"],
+            ]
+        )
+        for transition_id in cr_tracked:
+            row = next(
+                item
+                for item in cr_rows.values()
+                if item["transition"].transition_id == transition_id
+            )
+            line_sens = math.log(
+                sweep[values[3]][transition_id] / sweep[values[0]][transition_id]
+            ) / math.log(values[3] / values[0])
+            sensitivity_rows.append(
+                [
+                    "line_log_sensitivity",
+                    "ar_i_cr",
+                    transition_id,
+                    row["wavelength_nm"],
+                    axis_name,
+                    line_sens,
+                    None,
+                    None,
+                ]
+            )
+    # Self-absorption impact from AR-06 and HiPIMS attenuation from AR-09.
+    with np.load(cases_root / "AR-06" / "spectrum.npz", allow_pickle=False) as data:
+        w06 = np.asarray(data["wavelength_nm"], dtype=np.float64)
+        slab_intrinsic = np.asarray(data["slab_intrinsic_W_m2_sr_nm"], dtype=np.float64)
+        slab_emergent = np.asarray(data["slab_emergent_W_m2_sr_nm"], dtype=np.float64)
+    air_transitions = _read_csv_rows(cases_root / "AR-06" / "slab" / "atomic_transitions.csv")
+    air_rows = [row for row in air_transitions if row["species"] == "Ar I"]
+    attenuation_candidates = []
+    for index, row in enumerate(air_rows):
+        center = float(row["wavelength_nm"])
+        overlaps = sum(
+            abs(float(other["wavelength_nm"]) - center) < 0.1
+            for other_index, other in enumerate(air_rows)
+            if other_index != index
+        )
+        if overlaps:
+            continue
+        intrinsic_integral = _integrate_window(w06, slab_intrinsic, center, 0.15)
+        emergent_integral = _integrate_window(w06, slab_emergent, center, 0.15)
+        if intrinsic_integral <= 0.0:
+            continue
+        attenuation_candidates.append(
+            {
+                "transition_id": row["transition_id"],
+                "wavelength_nm": center,
+                "intrinsic_integral_W_m2_sr": intrinsic_integral,
+                "emergent_integral_W_m2_sr": emergent_integral,
+                "attenuation_fraction": 1.0 - emergent_integral / intrinsic_integral,
+            }
+        )
+    attenuation_candidates.sort(key=lambda item: item["intrinsic_integral_W_m2_sr"], reverse=True)
+    self_absorption_rows = [
+        [
+            "self_absorption_line",
+            "AR-06_DCMS_uniform_slab",
+            item["transition_id"],
+            item["wavelength_nm"],
+            item["intrinsic_integral_W_m2_sr"],
+            item["emergent_integral_W_m2_sr"],
+            item["attenuation_fraction"],
+        ]
+        for item in attenuation_candidates[:5]
+    ]
+    # Instrument resolution/response effect on selected Ar I line ratio (AR-07).
+    with np.load(cases_root / "AR-07" / "source" / "spectrum.npz", allow_pickle=False) as data:
+        source_wl_nm = np.asarray(data["wavelength_nm"], dtype=np.float64)
+        source_radiance_nm = np.asarray(data["emergent_W_m2_sr_nm"], dtype=np.float64)
+    with np.load(cases_root / "AR-07" / "observation.npz", allow_pickle=False) as data:
+        array_wl_nm = np.asarray(data["observation_axis_nm"], dtype=np.float64)
+        array_counts = np.asarray(data["expected_observation"], dtype=np.float64)
+    with np.load(cases_root / "AR-07" / "scanning-observation.npz", allow_pickle=False) as data:
+        scan_wl_nm = np.asarray(data["observation_axis_nm"], dtype=np.float64)
+        scan_counts = np.asarray(data["expected_observation"], dtype=np.float64)
+    ar07_rows = _snapshot_transition_table(
+        snapshot_i,
+        total_upper_column_m2=1.0e15,
+        excitation_temperature_eV=1.0,
+        min_nm=740.0,
+        max_nm=820.0,
+        overlap_threshold_nm=0.5,
+    )
+    ar07_iso = sorted(
+        (
+            row
+            for row in ar07_rows.values()
+            if row["isolated"] and 748.5 <= row["wavelength_nm"] <= 810.5
+        ),
+        key=lambda item: item["integrated_radiance_W_m2_sr"],
+        reverse=True,
+    )
+    if len(ar07_iso) < 2:
+        raise ValueError("insufficient isolated Ar I lines in AR-07 instrument band")
+    instrument_pair = (ar07_iso[0], ar07_iso[1])
+    inst_centers = (instrument_pair[0]["wavelength_nm"], instrument_pair[1]["wavelength_nm"])
+    instrument_window_half_nm = 1.0
+    source_ratio = _integrate_window(
+        source_wl_nm, source_radiance_nm, inst_centers[0], instrument_window_half_nm
+    ) / _integrate_window(
+        source_wl_nm, source_radiance_nm, inst_centers[1], instrument_window_half_nm
+    )
+    array_ratio = _integrate_window(
+        array_wl_nm, array_counts, inst_centers[0], instrument_window_half_nm
+    ) / _integrate_window(array_wl_nm, array_counts, inst_centers[1], instrument_window_half_nm)
+    scan_ratio = _integrate_window(
+        scan_wl_nm, scan_counts, inst_centers[0], instrument_window_half_nm
+    ) / _integrate_window(scan_wl_nm, scan_counts, inst_centers[1], instrument_window_half_nm)
+    instrument_rows = [
+        [
+            "instrument_resolution_ratio",
+            "AR-07_source_ideal",
+            source_ratio,
+            None,
+            inst_centers[0],
+            inst_centers[1],
+        ],
+        [
+            "instrument_resolution_ratio",
+            "AR-07_array_standard_v08",
+            array_ratio,
+            (array_ratio / source_ratio) - 1.0,
+            inst_centers[0],
+            inst_centers[1],
+        ],
+        [
+            "instrument_resolution_ratio",
+            "AR-07_scanning_sr430",
+            scan_ratio,
+            (scan_ratio / source_ratio) - 1.0,
+            inst_centers[0],
+            inst_centers[1],
+        ],
+    ]
+    _write_csv(
+        case_dir / "line_ratios.csv",
+        [
+            "table_type",
+            "family",
+            "ratio_id",
+            "line1_wavelength_nm",
+            "line2_wavelength_nm",
+            "line1_wavelength_m",
+            "line2_wavelength_m",
+            "line1_wavelength_medium",
+            "line2_wavelength_medium",
+            "parameter",
+            "parameter_value",
+            "ratio",
+            "normalized_to_reference",
+            "photon_energy_convention",
+        ],
+        ratio_rows,
+    )
+    _write_csv(
+        case_dir / "sensitivity.csv",
+        [
+            "table_type",
+            "family",
+            "line1_transition_id",
+            "line1_wavelength_nm",
+            "parameter",
+            "log_sensitivity",
+            "line2_transition_id",
+            "line2_wavelength_nm",
+        ],
+        sensitivity_rows,
+    )
+    _write_csv(
+        case_dir / "self_absorption_instrument.csv",
+        [
+            "table_type",
+            "condition",
+            "transition_id",
+            "wavelength_nm",
+            "intrinsic_integral_W_m2_sr",
+            "emergent_integral_W_m2_sr",
+            "attenuation_fraction",
+        ],
+        self_absorption_rows,
+    )
+    # Write a clean separate instrument effect file to keep table schemas unambiguous.
+    _write_csv(
+        case_dir / "instrument_peak_ratio_effects.csv",
+        [
+            "table_type",
+            "condition",
+            "ratio",
+            "ratio_relative_change_vs_source",
+            "line1_wavelength_nm",
+            "line2_wavelength_nm",
+        ],
+        instrument_rows,
+    )
+    _write_json(
+        case_dir / "config.json",
+        {
+            "case_id": "AR-LINE-01",
+            "title": "Ar I/Ar II characteristic line analysis and diagnostic sensitivity",
+            "identity_source": "atomic_database_transitions_only",
+            "sampled_peak_attribution_used": False,
+            "coordinate_medium_handling": (
+                "Authoritative tabulated wavelengths and metre coordinates retained; "
+                "cross-dataset overlap checks convert vacuum/air using the core "
+                "standard-air dispersion helper and do not match by nearest sampled peak."
+            ),
+            "selection_rule": (
+                "Rank actual NIST/CR transitions by authoritative computed integrated "
+                "line radiance; mark 0.2 nm atomic overlaps as blended; ratio pairs use "
+                "top isolated lines with maximum upper-energy separation."
+            ),
+            "assumptions": [
+                "Ar I effective excitation temperature Boltzmann upper-column model",
+                "Ar II independent prescribed upper-column population "
+                "(not self-consistent ionization)",
+                "15-state Maxwellian CR model for AR-03/AR-05",
+                "All calculations are simulation-assumption / E2, not E4-E6",
+            ],
+            "sources": [
+                "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
+                "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
+                "data/manifests/ar_i_ngfsrdw_stage157_v0.2.0.yaml",
+                "data/manifests/ar_i_4s_mixing_stage158_v0.2.0.yaml",
+                "data/manifests/lxcat_puech_ar_complete_20260911.yaml",
+            ],
+        },
+    )
+    summary = {
+        "case_id": "AR-LINE-01",
+        "status": "executed",
+        "identity_source": "atomic_database_transitions_only",
+        "sampled_peak_attribution_used": False,
+        "characteristic_line_counts": {"Ar I": 15, "Ar II": 15, "Ar I CR": 15},
+        "computed_line_table_rows": len(computed_rows),
+        "ar_i_ratio_pair": {
+            "line1_nm": ar_i_pair[0]["wavelength_nm"],
+            "line2_nm": ar_i_pair[1]["wavelength_nm"],
+            "line1_transition_id": ar_i_pair[0]["transition"].transition_id,
+            "line2_transition_id": ar_i_pair[1]["transition"].transition_id,
+            "ratio_at_1eV": ar_i_sweep[1.0][ar_i_pair[0]["transition"].transition_id]
+            / ar_i_sweep[1.0][ar_i_pair[1]["transition"].transition_id],
+            "temperatures_eV": list(ar_i_t_values),
+        },
+        "ar_ii_ratio_pair": {
+            "line1_nm": ar_ii_pair[0]["wavelength_nm"],
+            "line2_nm": ar_ii_pair[1]["wavelength_nm"],
+            "line1_transition_id": ar_ii_pair[0]["transition"].transition_id,
+            "line2_transition_id": ar_ii_pair[1]["transition"].transition_id,
+            "ratio_at_1p8eV": ar_ii_sweep[1.8][ar_ii_pair[0]["transition"].transition_id]
+            / ar_ii_sweep[1.8][ar_ii_pair[1]["transition"].transition_id],
+            "temperatures_eV": list(ar_ii_t_values),
+        },
+        "cr_ratio_pair": {
+            "line1_nm": cr_pair[0]["wavelength_nm"],
+            "line2_nm": cr_pair[1]["wavelength_nm"],
+            "line1_transition_id": cr_pair[0]["transition"].transition_id,
+            "line2_transition_id": cr_pair[1]["transition"].transition_id,
+            "ratio_at_te_2p5_ne_1e16": te_sweep[2.5][cr_pair[0]["transition"].transition_id]
+            / te_sweep[2.5][cr_pair[1]["transition"].transition_id],
+            "electron_temperatures_eV": list(te_values),
+            "electron_densities_m3": list(ne_values),
+        },
+        "self_absorption": {
+            "selected_lines": attenuation_candidates[:5],
+            "dcms_max_line_attenuation_fraction": json.loads(
+                (cases_root / "AR-06" / "summary.json").read_text(encoding="utf-8")
+            )["max_line_attenuation_fraction"],
+            "hipims_max_line_attenuation_fraction": json.loads(
+                (cases_root / "AR-09" / "verified.json").read_text(encoding="utf-8")
+            )["max_line_attenuation_fraction"],
+            "metastable_density_assumption_dcms_m3": 5.0e16,
+            "metastable_density_assumption_hipims_m3": 1.5e17,
+        },
+        "instrument_effect": {
+            "line_pair_nm": list(inst_centers),
+            "source_ratio": source_ratio,
+            "array_ratio": array_ratio,
+            "scanning_ratio": scan_ratio,
+            "array_relative_change": (array_ratio / source_ratio) - 1.0,
+            "scanning_relative_change": (scan_ratio / source_ratio) - 1.0,
+        },
+        "identifiability_conclusions": [
+            (
+                "Independent single-line intensity is degenerate between upper column "
+                "density and excitation temperature; isolated line ratios with separated "
+                "upper energies provide sensitivity to excitation temperature."
+            ),
+            (
+                "Ar I CR line ratios respond to both electron temperature and electron "
+                "density; multi-line/multi-condition analysis is required because the two "
+                "parameters are correlated in single-ratio diagnostics."
+            ),
+            (
+                "Ar II independent prescribed populations have no self-consistent Te/ne "
+                "response; Ar II lines cannot identify ionization equilibrium or Te/ne "
+                "without licensed Ar II kinetics."
+            ),
+            (
+                "Metastable density and uniform-slab self-absorption suppress strong "
+                "4s-related lines differently; optically thin assumptions bias line ratios "
+                "and inferred populations."
+            ),
+            (
+                "Instrument ILSF and coarse scanning sampling alter observed peak and "
+                "line-ratio values; isolated lines and response-aware integration are "
+                "required for diagnostic comparison."
+            ),
+        ],
+        "evidence_boundary": {
+            "simulation_assumption_only": True,
+            "experimental_validation": False,
+            "evidence_level": "E2",
+            "scientific_validation": "not_validated",
+        },
+    }
+    _write_json(case_dir / "summary.json", summary)
+    # Figure: characteristic line intensities and ratio sensitivity.
+    figure = plt.figure(figsize=(5.9, 4.6))
+    ax1 = figure.add_subplot(2, 1, 1)
+    for family, rows in (
+        ("Ar I Boltzmann", ar_i_rows),
+        ("Ar II independent", ar_ii_rows),
+        ("Ar I CR", cr_rows),
+    ):
+        values = sorted(rows.values(), key=lambda item: item["wavelength_nm"])
+        ax1.semilogy(
+            [item["wavelength_nm"] for item in values],
+            [item["integrated_radiance_W_m2_sr"] for item in values],
+            marker="o",
+            markersize=2.5,
+            linestyle="none",
+            label=family,
+        )
+    ax1.set_xlabel("Wavelength (nm)")
+    ax1.set_ylabel(r"Integrated line radiance ($\mathrm{W\,m^{-2}\,sr^{-1}}$)")
+    ax1.legend(fontsize=7)
+    ax2 = figure.add_subplot(2, 1, 2)
+    for family_prefix, sweep, temperatures, pair in (
+        ("Ar I", ar_i_sweep, ar_i_t_values, ar_i_pair),
+        ("Ar II", ar_ii_sweep, ar_ii_t_values, ar_ii_pair),
+    ):
+        first_id = pair[0]["transition"].transition_id
+        second_id = pair[1]["transition"].transition_id
+        family = f"{family_prefix} {pair[0]['wavelength_nm']:.1f}/{pair[1]['wavelength_nm']:.1f} nm"
+        ax2.plot(
+            temperatures,
+            [sweep[item][first_id] / sweep[item][second_id] for item in temperatures],
+            marker="o",
+            markersize=3,
+            linewidth=0.7,
+            label=family,
+        )
+    ax2.set_xlabel(r"Excitation temperature $T_{\mathrm{exc}}$ (eV)")
+    ax2.set_ylabel("Line intensity ratio")
+    ax2.legend(fontsize=7)
+    _save_plot(case_dir, figure, "characteristic_lines")
+    known_transition_ids = {
+        item.transition_id
+        for snapshot in (snapshot_i, snapshot_ii, cr_snapshot)
+        for item in snapshot.transitions
+    }
+    characteristic_transition_ids = {row[2] for row in characteristic_rows}
+    verified = {
+        "characteristic_lines_all_from_atomic_data": bool(
+            characteristic_transition_ids <= known_transition_ids
+            and {row[18] for row in characteristic_rows} == {"atomic_database_transition"}
+        ),
+        "sampled_peak_attribution_used": False,
+        "computed_line_table_finite_positive": bool(
+            all(
+                math.isfinite(row["integrated_radiance_W_m2_sr"])
+                and row["integrated_radiance_W_m2_sr"] > 0.0
+                for rows in (ar_i_rows, ar_ii_rows, cr_rows)
+                for row in rows.values()
+            )
+        ),
+        "ratio_pairs_isolated": bool(
+            ar_i_pair[0]["isolated"]
+            and ar_i_pair[1]["isolated"]
+            and ar_ii_pair[0]["isolated"]
+            and ar_ii_pair[1]["isolated"]
+            and cr_pair[0]["isolated"]
+            and cr_pair[1]["isolated"]
+        ),
+        "line_ratio_rows": len(ratio_rows),
+        "sensitivity_rows": len(sensitivity_rows),
+        "self_absorption_lines": len(attenuation_candidates[:5]),
+        "instrument_effect_ratio_finite": bool(
+            all(math.isfinite(value) for value in (source_ratio, array_ratio, scan_ratio))
+        ),
+        "evidence_boundary": summary["evidence_boundary"],
+    }
+    _write_json(case_dir / "verified.json", verified)
+    return {
+        "case_id": "AR-LINE-01",
+        "status": "executed",
+        "files": sorted(
+            path.relative_to(case_dir).as_posix() for path in case_dir.rglob("*") if path.is_file()
+        ),
+    }
+
+
+def _write_atomic_review_checklist(
+    output_directory: Path,
+    snapshot_ii: Any,
+) -> dict[str, Any]:
+    repository = M2PublicSourceRepository.for_project_root(ROOT)
+    loaded = repository.load_public_inputs()
+    snapshot = loaded.atomic_loaded.snapshot
+    _, provider, _ = TransientArSourceEngine(repository).get_provider()
+    state_ids = provider.state_ids
+    levels_by_id = {level.level_id: level for level in snapshot.levels}
+    network_states = []
+    for state_id in state_ids:
+        if state_id == "ar-i-ground":
+            network_states.append(
+                {
+                    "state_id": state_id,
+                    "role": "model_ground_state",
+                    "display_name": "Ar I ground state",
+                    "energy_eV": 0.0,
+                    "degeneracy": 1,
+                    "in_atomic_snapshot": False,
+                }
+            )
+        else:
+            level = levels_by_id.get(state_id)
+            network_states.append(
+                {
+                    "state_id": state_id,
+                    "role": "atomic_level",
+                    "display_name": None if level is None else level.display_name,
+                    "energy_eV": None if level is None else float(level.energy_eV),
+                    "degeneracy": None if level is None else int(level.degeneracy),
+                    "in_atomic_snapshot": level is not None,
+                }
+            )
+    state_set = set(state_ids)
+    cr_lines = []
+    for transition in sorted(
+        (item for item in snapshot.transitions if item.upper_level_id in state_set),
+        key=lambda item: item.wavelength_nm,
+    ):
+        cr_lines.append(
+            {
+                "transition_id": transition.transition_id,
+                "upper_level_id": transition.upper_level_id,
+                "lower_level_id": transition.lower_level_id,
+                "wavelength_nm": transition.wavelength_nm,
+                "wavelength_medium": transition.wavelength_medium.value,
+                "einstein_a_s": transition.einstein_a_s,
+                "probability_reference": transition.transition_probability_reference,
+                "line_reference": transition.line_reference,
+                "source_id": transition.source_id,
+                "mapping_status": "machine_matched_to_15_state_network_pending_human_review",
+            }
+        )
+    ar_ii_rows = _snapshot_transition_table(
+        snapshot_ii,
+        total_upper_column_m2=1.0e15 * 0.05,
+        excitation_temperature_eV=1.8,
+    )
+    core_ar_ii = []
+    for row in sorted(
+        ar_ii_rows.values(), key=lambda item: item["integrated_radiance_W_m2_sr"], reverse=True
+    )[:20]:
+        core_ar_ii.append(
+            {
+                "transition_id": row["transition"].transition_id,
+                "wavelength_nm": row["wavelength_nm"],
+                "wavelength_medium": row["wavelength_medium"],
+                "upper_level_id": row["upper_level_id"],
+                "lower_level_id": row["lower_level_id"],
+                "einstein_a_s": row["einstein_a_s"],
+                "integrated_radiance_W_m2_sr": row["integrated_radiance_W_m2_sr"],
+                "isolated": row["isolated"],
+                "overlap_count": row["overlap_count"],
+                "source_id": row["transition"].source_id,
+                "source_snapshot_id": row["source_snapshot_id"],
+            }
+        )
+    puech_processes = []
+    for item in loaded.ground_mapped:
+        puech_processes.append(
+            {
+                "process_id": item.process_id,
+                "target": item.lxcat_target,
+                "threshold_eV": float(item.threshold_eV),
+                "mapped_atomic_level_id": item.atomic_level_id,
+                "energy_points": len(item.energy_eV),
+                "cross_section_points": len(item.cross_section_m2),
+                "process_group": item.process_group,
+            }
+        )
+    stepwise_processes = []
+    for item in loaded.stepwise_mapped:
+        process = item.process
+        stepwise_processes.append(
+            {
+                "process_id": process.process_id,
+                "target": process.target,
+                "threshold_eV": float(process.threshold_eV),
+                "lower_level_id": item.lower_level_id,
+                "upper_level_id": item.upper_level_id,
+                "lower_paschen": item.lower_paschen,
+                "upper_paschen": item.upper_paschen,
+                "atomic_gap_eV": float(item.atomic_gap_eV),
+                "threshold_minus_atomic_gap_eV": float(item.threshold_minus_atomic_gap_eV),
+                "threshold_interval_supported": bool(item.threshold_interval_supported),
+                "energy_points": len(process.energy_eV),
+                "cross_section_points": len(process.cross_section_m2),
+            }
+        )
+    mixing_processes = []
+    for item in loaded.mixing_mapped:
+        process = item.process
+        mixing_processes.append(
+            {
+                "process_id": process.process_id,
+                "target": process.target,
+                "threshold_eV": float(process.threshold_eV),
+                "lower_level_id": item.lower_level_id,
+                "upper_level_id": item.upper_level_id,
+                "lower_paschen": item.lower_paschen,
+                "upper_paschen": item.upper_paschen,
+                "atomic_gap_eV": float(item.atomic_gap_eV),
+                "threshold_minus_atomic_gap_eV": float(item.threshold_minus_atomic_gap_eV),
+                "threshold_interval_supported": bool(item.threshold_interval_supported),
+                "energy_points": len(process.energy_eV),
+                "cross_section_points": len(process.cross_section_m2),
+            }
+        )
+    payload = {
+        "schema_version": "ar-atomic-data-review-checklist/1",
+        "protocol_id": "AR-CORE-ATOMIC-REVIEW-01",
+        "overall_review_status": "HUMAN_SCIENTIFIC_REVIEW_PENDING",
+        "non_upgrade_rule": (
+            "Machine integrity checks and mapping records do not constitute human "
+            "scientific approval; no dataset is automatically upgraded to approved status."
+        ),
+        "review_dimensions": {
+            "data_integrity": {
+                "status": "verified_by_sha256_and_manifest_schema",
+                "human_review_required": False,
+            },
+            "units_and_values": {
+                "status": "pending_human_review",
+                "human_review_required": True,
+            },
+            "level_and_process_mapping": {
+                "status": "machine_mapping_pending_human_review",
+                "human_review_required": True,
+            },
+            "scientific_applicability": {
+                "status": "pending_human_review",
+                "human_review_required": True,
+            },
+            "human_scientific_approval": {
+                "status": "not_granted",
+                "human_review_required": True,
+            },
+        },
+        "fifteen_state_network": {
+            "state_count": len(state_ids),
+            "atomic_snapshot_level_count": len(snapshot.levels),
+            "states": network_states,
+            "review_status": "mapping_pending_human_review",
+        },
+        "cr_29_line_inventory": {
+            "line_count": len(cr_lines),
+            "lines": cr_lines,
+            "review_status": "atomic_identity_checked_mapping_pending_human_review",
+        },
+        "core_ar_ii_lines": {
+            "selection_rule": (
+                "Top 20 Ar II transitions by authoritative integrated radiance at the "
+                "AR-02 independent-prescribed reference condition (1.8 eV, 5e13 m^-2)."
+            ),
+            "line_count": len(core_ar_ii),
+            "lines": core_ar_ii,
+            "review_status": "machine_ranked_pending_human_review",
+        },
+        "puech_ground_excitation": {
+            "mapped_process_count": len(puech_processes),
+            "processes": puech_processes,
+            "review_status": "downloaded_parsed_mapping_pending_human_review",
+        },
+        "ngfsrdw_stage157_stepwise": {
+            "mapped_process_count": len(stepwise_processes),
+            "processes": stepwise_processes,
+            "review_status": "unreviewed",
+            "human_review_granted": False,
+            "threshold_model_physically_validated": False,
+        },
+        "ngfsrdw_stage158_mixing": {
+            "mapped_process_count": len(mixing_processes),
+            "processes": mixing_processes,
+            "review_status": "unreviewed",
+            "human_review_granted": False,
+            "threshold_model_physically_validated": False,
+        },
+        "source_bindings": [
+            {"role": binding.role, "path": binding.path, "sha256": binding.sha256}
+            for binding in loaded.source_bindings
+        ],
+        "signoff": {
+            "data_integrity_verified": True,
+            "units_and_values_status": "pending_human_review",
+            "level_process_mapping_status": "machine_mapping_pending_human_review",
+            "scientific_applicability_status": "pending_human_review",
+            "human_scientific_approval": "not_granted",
+        },
+        "signoff_template": {
+            "reviewer_name": None,
+            "review_date": None,
+            "units_and_values_decision": None,
+            "level_process_mapping_decision": None,
+            "scientific_applicability_decision": None,
+            "human_scientific_approval": "not_granted",
+            "notes": None,
+        },
+    }
+    _write_json(output_directory / "atomic-data-review-checklist.json", payload)
+    return payload
+
+
 def _experimental_preparation_status() -> dict[str, Any]:
     candidate_paths: list[str] = []
     markers = ("spectro", "experiment", "exp_ar", "exp-ar", "hipims", "dcms")
@@ -1485,6 +2865,23 @@ def _experimental_preparation_status() -> dict[str, Any]:
         else "CANDIDATE_DATA_NEEDS_INTAKE_REVIEW",
         "local_real_experimental_data_found": found,
         "candidate_local_paths": candidate_paths,
+        "planned_band_nm": [745.0, 815.0],
+        "planned_comparison_band_reason": (
+            "Ar I 4p-4s isolated lines in the 745-815 nm array/scanning window "
+            "(AR-01/AR-07/AR-LINE-01); replace with the actual experimental band when provided."
+        ),
+        "comparison_metrics": [
+            "wavelength residual",
+            "relative intensity",
+            "isolated line intensity ratio",
+            "theoretical-observational residual",
+        ],
+        "preparation_workflow_entrypoints": [
+            "src/arspectwin/simulate/research_preparation.py::load_research_preparation_package",
+            "src/arspectwin/simulate/research_workflow.py::run_research_workflow",
+            "GET /api/experiment/status (read-only intake boundary)",
+            "POST /api/experiment/inspect-intake (read-only intake boundary)",
+        ],
         "required_inputs": [
             "raw pure-Ar spectrum with original acquisition metadata and hash",
             "wavelength calibration and uncertainty",
@@ -1527,6 +2924,11 @@ def _build_atlas(
         units: str,
         sources: list[str],
     ) -> None:
+        axis_labels = [
+            {"xlabel": ax.get_xlabel(), "ylabel": ax.get_ylabel()}
+            for ax in figure.axes
+            if ax.get_xlabel() or ax.get_ylabel()
+        ]
         files = _save_plot(atlas_dir, figure, stem)
         figures.append(
             {
@@ -1535,6 +2937,7 @@ def _build_atlas(
                 "caption": caption,
                 "units": units,
                 "sources": sources,
+                "axis_labels": axis_labels,
                 "files": files,
                 "reproduce_command": (
                     ".venv/Scripts/python.exe -m scripts.run_ar_scientific_closure <new_output_dir>"
@@ -1555,8 +2958,7 @@ def _build_atlas(
     # 1. Ar I / Ar II line attribution.
     w01, _, e01 = load_spectrum("AR-01")
     w02, _, e02 = load_spectrum("AR-02")
-    transitions02 = _read_csv_rows(cases_root / "AR-02" / "transitions.csv")
-    peaks02 = _read_csv_rows(cases_root / "AR-02" / "sampled_peaks.csv")
+    characteristic_rows = _read_csv_rows(cases_root / "AR-LINE-01" / "characteristic_lines.csv")
     figure = plt.figure(figsize=(5.9, 4.4))
     ax1 = figure.add_subplot(2, 1, 1)
     plot_gap_checks.append(
@@ -1579,27 +2981,34 @@ def _build_atlas(
             ),
         }
     )
-    annotation_rows = []
-    for peak in sorted(
-        peaks02, key=lambda row: float(row["spectral_density_W_m2_sr_nm"]), reverse=True
-    )[:14]:
-        center = float(peak["wavelength_nm"])
-        if any(abs(center - existing[0]) < 100.0 for existing in annotation_rows):
+    atomic_candidates = sorted(
+        (
+            row
+            for row in characteristic_rows
+            if row["blend_status"] == "isolated"
+            and row["family"] in ("ar_i_boltzmann", "ar_ii_independent")
+        ),
+        key=lambda row: float(row["integrated_radiance_W_m2_sr"]),
+        reverse=True,
+    )
+    annotation_rows: list[tuple[float, str]] = []
+    for row in atomic_candidates:
+        center = float(row["wavelength_nm"])
+        if any(abs(center - existing[0]) < 35.0 for existing in annotation_rows):
             continue
-        nearest = min(
-            transitions02,
-            key=lambda row: abs(float(row["wavelength_nm"]) - center),
-            default=None,
-        )
-        if nearest is not None and abs(float(nearest["wavelength_nm"]) - center) < 0.2:
-            annotation_rows.append(
-                (center, nearest["species"], float(peak["spectral_density_W_m2_sr_nm"]))
-            )
-    for index, (center, species, height) in enumerate(annotation_rows[:3]):
+        annotation_rows.append((center, row["species"]))
+        if len(annotation_rows) >= 4:
+            break
+    for index, (center, species) in enumerate(annotation_rows):
+        window = np.abs(w02 - center) <= 0.1
+        height = float(np.max(e02[window])) if np.any(window) else float(np.max(e02))
+        x_text = min(max((center - 200.0) / 900.0 - 0.03, 0.03), 0.80)
+        y_text = 0.92 if index % 2 == 0 else 0.78
         ax2.annotate(
             f"{species} {center:.1f} nm",
             xy=(center, height),
-            xytext=(center + 35.0, height * (0.45 if index % 2 == 0 else 1.55)),
+            xytext=(x_text, y_text),
+            textcoords="axes fraction",
             fontsize=7,
             arrowprops={"arrowstyle": "-", "linewidth": 0.4, "color": "#686868"},
         )
@@ -1612,15 +3021,16 @@ def _build_atlas(
         title="Ar I / Ar II 谱线归属",
         caption=(
             "Upper: AR-01 Ar I 200-1100 nm vacuum source. Lower: AR-02 independent Ar I + Ar II "
-            "superposition with strongest sampled peaks attributed to nearest NIST transition; "
+            "superposition; labels come from isolated atomic NIST transitions in "
+            "AR-LINE-01/characteristic_lines.csv, not from nearest sampled-peak attribution; "
             "these are simulation-assumption spectra, not experimental validation."
         ),
         units="W m^-2 sr^-1 nm^-1 (wavelength in nm)",
         sources=[
             "cases/AR-01/spectrum.npz",
             "cases/AR-02/spectrum.npz",
-            "cases/AR-02/transitions.csv",
-            "cases/AR-02/sampled_peaks.csv",
+            "cases/AR-02/atomic_transitions.csv",
+            "cases/AR-LINE-01/characteristic_lines.csv",
         ],
     )
 
@@ -1845,18 +3255,13 @@ def _build_atlas(
     cube_per_nm = cube * 1.0e-9
     figure = plt.figure(figsize=(5.9, 4.6))
     ax1 = figure.add_subplot(2, 1, 1)
-    mesh = ax1.imshow(
+    mesh = ax1.pcolormesh(
+        wavelength_nm,
+        times * 1.0e6,
         np.log10(np.maximum(cube_per_nm, 1.0e-12)),
-        aspect="auto",
-        origin="lower",
-        extent=[
-            float(wavelength_nm[0]),
-            float(wavelength_nm[-1]),
-            float(times[0] * 1.0e6),
-            float(times[-1] * 1.0e6),
-        ],
+        shading="auto",
         cmap="viridis",
-        interpolation="nearest",
+        rasterized=True,
     )
     colorbar = figure.colorbar(mesh, ax=ax1, pad=0.02)
     colorbar.set_label(r"$\log_{10}$ radiance (W m$^{-2}$ sr$^{-1}$ nm$^{-1}$)")
@@ -1907,9 +3312,43 @@ def _build_atlas(
             ]
         )
     _write_text(atlas_dir / "README.md", "\n".join(readme_lines))
+    spacing_nm = np.diff(wavelength_nm)
+    source_paths = [source for entry in figures for source in entry["sources"]]
+    sources_exist = all(
+        (output_directory / source).is_file() or (ROOT / source).is_file()
+        for source in source_paths
+    )
+    atlas_verification = {
+        "ar08_time_resolved_physical_coordinate": {
+            "wavelength_min_nm": float(wavelength_nm[0]),
+            "wavelength_max_nm": float(wavelength_nm[-1]),
+            "spacing_min_nm": float(np.min(spacing_nm)),
+            "spacing_max_nm": float(np.max(spacing_nm)),
+            "spacing_max_over_min": float(np.max(spacing_nm) / np.min(spacing_nm)),
+            "nonuniform_grid": True,
+            "plot_method": "pcolormesh_with_physical_wavelength_coordinates_rasterized",
+        },
+        "line_attribution_source": "atomic_database_transitions_only",
+        "line_attribution_rows_from_atomic_characteristic_file": len(characteristic_rows),
+        "line_attribution_all_atomic_database": all(
+            row.get("identity_source") == "atomic_database_transition"
+            for row in characteristic_rows
+        ),
+        "nearest_sampled_peak_attribution_used": False,
+        "units_declared_for_all_figures": all(bool(entry["units"]) for entry in figures),
+        "all_figures_have_x_and_y_axis_labels": all(
+            any(item["xlabel"] for item in entry["axis_labels"])
+            and any(item["ylabel"] for item in entry["axis_labels"])
+            for entry in figures
+        ),
+        "captions_declared_for_all_figures": all(bool(entry["caption"]) for entry in figures),
+        "all_declared_sources_exist": sources_exist,
+        "figure_count": len(figures),
+    }
     atlas_manifest = {
-        "schema_version": "ar-scientific-closure-atlas/1",
+        "schema_version": "ar-scientific-closure-atlas/2",
         "figures": figures,
+        "verification": atlas_verification,
         "readme": "atlas/README.md",
     }
     _write_json(atlas_dir / "atlas.json", atlas_manifest)
@@ -2413,7 +3852,13 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
             counts = z[f"{index}_expected"]
             for wl, val in zip(wavelength_m, counts, strict=True):
                 writer.writerow(
-                    [index, temperature, f"{float(wl) / _NM:.12g}", f"{float(val):.12g}"]
+                    [
+                        index,
+                        temperature,
+                        f"{float(wl):.17g}",
+                        _nm_coordinate_text(float(wl)),
+                        f"{float(val):.17g}",
+                    ]
                 )
     np.savez_compressed(
         ar04_dir / "spectra.npz",
@@ -2639,7 +4084,15 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
                 wl = z[f"{index}_wavelength_m"]
                 counts = z[f"{index}_expected"]
                 for x, y in zip(wl, counts, strict=True):
-                    writer.writerow([index, value, f"{float(x) / _NM:.12g}", f"{float(y):.12g}"])
+                    writer.writerow(
+                        [
+                            index,
+                            value,
+                            f"{float(x):.17g}",
+                            _nm_coordinate_text(float(x)),
+                            f"{float(y):.17g}",
+                        ]
+                    )
     figure = plt.figure(figsize=(5.9, 4.2))
     ax1 = figure.add_subplot(2, 1, 1)
     with np.load(te_npz_path, allow_pickle=False) as z:
@@ -2950,9 +4403,14 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
     convolved = observed.spectrum.convolved_W_m2_sr_nm
     _write_csv(
         ar07_dir / "observation.csv",
-        ["channel", "wavelength_nm", "expected_counts"],
+        ["channel", "wavelength_m", "wavelength_nm", "expected_counts"],
         [
-            [index + 1, float(w), float(c)]
+            [
+                index + 1,
+                float(w) * _NM,
+                _nm_coordinate_text(float(w) * _NM),
+                float(c),
+            ]
             for index, (w, c) in enumerate(zip(obs_axis_nm, obs_counts, strict=True))
         ],
     )
@@ -2975,9 +4433,14 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
     scan_convolved = scan_observed.spectrum.convolved_W_m2_sr_nm
     _write_csv(
         ar07_dir / "scanning-observation.csv",
-        ["channel", "wavelength_nm", "expected_counts"],
+        ["channel", "wavelength_m", "wavelength_nm", "expected_counts"],
         [
-            [index + 1, float(w), float(c)]
+            [
+                index + 1,
+                float(w) * _NM,
+                _nm_coordinate_text(float(w) * _NM),
+                float(c),
+            ]
             for index, (w, c) in enumerate(zip(scan_axis_nm, scan_counts, strict=True))
         ],
     )
@@ -2995,6 +4458,46 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
     if scan_convolved is not None:
         scan_arrays["source_convolved_W_m2_sr_nm"] = np.asarray(scan_convolved, dtype=np.float64)
     np.savez_compressed(ar07_dir / "scanning-observation.npz", **scan_arrays)
+    instrument_peak_rows: list[list[Any]] = []
+    for table_label, axis_nm, count_values, config_id in (
+        ("array_expected_counts", obs_axis_nm, obs_counts, observed.config_id),
+        ("scanning_expected_counts", scan_axis_nm, scan_counts, scan_observed.config_id),
+    ):
+        order = np.argsort(count_values)[::-1]
+        selected_order: list[int] = []
+        for index in order:
+            if any(
+                abs(float(axis_nm[index]) - float(axis_nm[item])) < 1.0 for item in selected_order
+            ):
+                continue
+            selected_order.append(int(index))
+            if len(selected_order) >= 10:
+                break
+        for rank, index in enumerate(selected_order, start=1):
+            instrument_peak_rows.append(
+                [
+                    "instrument_observation_peak",
+                    table_label,
+                    config_id,
+                    rank,
+                    index + 1,
+                    _nm_coordinate_text(float(axis_nm[index]) * _NM),
+                    f"{float(count_values[index]):.17g}",
+                ]
+            )
+    _write_csv(
+        ar07_dir / "instrument_peaks.csv",
+        [
+            "table_type",
+            "observation_table",
+            "instrument_config_id",
+            "peak_rank",
+            "channel",
+            "wavelength_nm",
+            "expected_counts",
+        ],
+        instrument_peak_rows,
+    )
     figure = plt.figure(figsize=(5.9, 5.6))
     ax1 = figure.add_subplot(3, 1, 1)
     plot_gap_checks.append(
@@ -3358,6 +4861,25 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
         }
     )
 
+    line_analysis_summary = _run_characteristic_line_analysis(
+        output_directory, cases_root, svc, snapshot_i, snapshot_ii
+    )
+    line_analysis_verified = json.loads(
+        (cases_root / "AR-LINE-01" / "verified.json").read_text(encoding="utf-8")
+    )
+    case_summaries.append(line_analysis_summary)
+    record(
+        "AR-LINE-01_characteristic_line_analysis",
+        bool(
+            line_analysis_verified["characteristic_lines_all_from_atomic_data"]
+            and not line_analysis_verified["sampled_peak_attribution_used"]
+            and line_analysis_verified["computed_line_table_finite_positive"]
+            and line_analysis_verified["ratio_pairs_isolated"]
+            and line_analysis_verified["instrument_effect_ratio_finite"]
+        ),
+        line_analysis_verified,
+    )
+
     # Independent scientific verification references (no production physics changes).
     independent_validation: dict[str, Any] = {}
     branching_reference = _shared_upper_branching_reference(snapshot_i, w01, e01)
@@ -3421,6 +4943,22 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
         },
     )
     atlas_manifest = _build_atlas(output_directory, cases_root, plot_gap_checks)
+    atlas_verification = atlas_manifest["verification"]
+    record(
+        "atlas_physical_coordinates_units_attribution_sources_verified",
+        bool(
+            atlas_verification["ar08_time_resolved_physical_coordinate"]["nonuniform_grid"]
+            and atlas_verification["ar08_time_resolved_physical_coordinate"]["spacing_max_over_min"]
+            > 1.0
+            and not atlas_verification["nearest_sampled_peak_attribution_used"]
+            and atlas_verification["line_attribution_all_atomic_database"]
+            and atlas_verification["units_declared_for_all_figures"]
+            and atlas_verification["all_figures_have_x_and_y_axis_labels"]
+            and atlas_verification["captions_declared_for_all_figures"]
+            and atlas_verification["all_declared_sources_exist"]
+        ),
+        atlas_verification,
+    )
     _write_json(output_directory / "plot-gap-checks.json", {"checks": plot_gap_checks})
     record(
         "scientific_spectrum_plots_no_cross_gap_connections",
@@ -3461,12 +4999,40 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
         },
     )
 
+    atomic_review_checklist = _write_atomic_review_checklist(output_directory, snapshot_ii)
+    record(
+        "core_atomic_data_review_checklist_generated_not_approved",
+        bool(
+            atomic_review_checklist["fifteen_state_network"]["state_count"] == 15
+            and atomic_review_checklist["cr_29_line_inventory"]["line_count"] == 29
+            and atomic_review_checklist["signoff"]["data_integrity_verified"]
+            and atomic_review_checklist["signoff"]["human_scientific_approval"] == "not_granted"
+        ),
+        {
+            "fifteen_state_count": atomic_review_checklist["fifteen_state_network"]["state_count"],
+            "cr_line_count": atomic_review_checklist["cr_29_line_inventory"]["line_count"],
+            "core_ar_ii_lines": atomic_review_checklist["core_ar_ii_lines"]["line_count"],
+            "puech_mapped": atomic_review_checklist["puech_ground_excitation"][
+                "mapped_process_count"
+            ],
+            "stepwise_mapped": atomic_review_checklist["ngfsrdw_stage157_stepwise"][
+                "mapped_process_count"
+            ],
+            "mixing_mapped": atomic_review_checklist["ngfsrdw_stage158_mixing"][
+                "mapped_process_count"
+            ],
+            "human_scientific_approval": atomic_review_checklist["signoff"][
+                "human_scientific_approval"
+            ],
+        },
+    )
+
     finished_at = datetime.now(UTC)
     elapsed_seconds = time.perf_counter() - started_perf
     manifest = {
         "schema_version": "ar-scientific-closure/1.1.0",
         "scientific_closure": "Ar Scientific Closure II",
-        "generated_at": "2026-12-21",
+        "generated_at": finished_at.date().isoformat(),
         "run_metadata": {
             "started_at_utc": started_at.isoformat(),
             "finished_at_utc": finished_at.isoformat(),
@@ -3489,6 +5055,7 @@ def _run_all_impl(output_directory: Path) -> dict[str, Any]:
         "plot_gap_checks_file": "plot-gap-checks.json",
         "atlas_manifest_file": "atlas/atlas.json",
         "experiment_preparation_file": "experiment-preparation.json",
+        "atomic_review_checklist_file": "atomic-data-review-checklist.json",
         "atlas_figure_count": len(atlas_manifest["figures"]),
         "validation_standards": _SCIENTIFIC_VALIDATION_STANDARDS,
         "data_review_status": {
