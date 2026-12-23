@@ -1264,3 +1264,4 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [ ] ATM-13：Paper 1 论文收敛、~20 图、Claims/Results/Discussion 与完整证据重放。
 - [x] ATM-09：像素观测统计/方差三分离、ATM-06 曝光更正、60 观测×6 方法非线性对照与 4 幅图稿（run `a09a09a09a09`）；测试 5 passed（含 ATM-08）。
 - [x] ATM-10：可辨识性感知可信诊断候选方法、validation 阈值设计/blind 评估分离、risk–coverage/MCSE 与 4 幅图稿（run `a10a10a10a10`）；候选未超越原残差门禁，结果如实报告。
+- [x] ATM-11：固定光子/曝光预算下观测设计比较、Fisher D/E/A-optimal、贪心最简线集与 300 次非线性重复验证（run `a11d11d11d11`）；发现比值失去绝对 ne 可辨识性、多曝光/静态时间代理无收益、低光子下 Fisher 低估非线性误差。
