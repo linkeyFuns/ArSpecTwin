@@ -1,8 +1,14 @@
 # 当前任务
 
+## 2026-12-24 AKD-08 关键数据整理（Ar III NIST 结构/诊断线、缺口优先级，本地提交）
+
+- **Ar III NIST 本地导出**：公开 NIST ASD 查询获取 `data/raw/nist_asd_ArIII_vacuum_20261224.tsv`（509 行，SHA-256 `1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6`），登记本地清单 `data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml`（`machine_parsed_pending_human_review`、原始文件仅本地不入库、再分发/商用待审查）；严格 `AtomicSnapshot` 解析因重复跃迁 ID 拒绝，仅人工行解析整理，未建生产快照。
+- **关键数据包**：run `akd08-b19323524c08`，`outputs/akd01-akd07/runs/akd08-b19323524c08/`：`akd_ar_iii_nist_key_lines.csv` 105 条 300–950 nm 线（36 条带 A）、`akd_ar_iii_boundary_states.csv` 66 态（含 3s2 3p4 基组态）、`akd_ar_i_key_lines.csv` 29 条、`akd_ar_ii_nist_key_lines.csv` 120 条候选线、`akd_key_gap_priorities.csv` 13 项 P0/P1、`akd_key_data_index.json`（跟踪副本 `docs/AKD_KEY_DATA_INDEX.json`）。
+- **边界**：上述均为 E2 结构/谱线整理、E3 模型引用；Ar III 碰撞/复合动力学仍缺，无 E4–E6；未改生产代码/门禁/冻结契约。新增脚本 `scripts/run_akd08_key_data_curation.py`，测试增加关键索引断言。
+
 ## 2026-12-24 AKD 补充：FAC pfac 速率积分与 Ar II 波长约定复核（同分支本地提交）
 
-- **FAC pfac 有效碰撞强度/速率**：WSL 独立环境构建 pfac；Ar II 小/大配置激发有效碰撞强度表 114 跃迁×8 Te（912 行）全部有限非负，电离表 10×8（80 行）全部有限非负；按唯一 (configuration, 2J, FAC parent tail) 态键匹配：59/116 能级共同唯一态 39（重复键 9+13），能差中位 0.076 eV/最大 0.747 eV；NIST 唯一目标 3/20@0.05 eV、6/20@0.2 eV（6 重复目标）；pfac 114 条中 74 条跃迁/592 点唯一匹配（40 跳过），rate 列相对差中位 24.21%/最大约 1303%，cs 积分列中位 19.39%/最大约 1556.5%（cs 非 Υ）；配置尚未收敛。FAC 速率列单位待核验、独立加密能量积分/详细平衡未完成，仅未验证理论候选。
+- **FAC pfac 有效碰撞强度/速率**：WSL 独立环境构建 pfac；Ar II 小/大配置MaxwellRate 表（cs 积分/rate 列）114 跃迁×8 Te（912 行）全部有限非负，电离表 10×8（80 行）全部有限非负；按唯一 (configuration, 2J, FAC parent tail) 态键匹配：59/116 能级共同唯一态 39（重复键 9+13），能差中位 0.076 eV/最大 0.747 eV；NIST 唯一目标 3/20@0.05 eV、6/20@0.2 eV（6 重复目标）；pfac 114 条中 74 条跃迁/592 点唯一匹配（40 跳过），rate 列相对差中位 24.21%/最大约 1303%，cs 积分列中位 19.39%/最大约 1556.5%（cs 非 Υ）；配置尚未收敛。FAC 速率列单位待核验、独立加密能量积分/详细平衡未完成，仅未验证理论候选。
 - **Ar II 可见线约定**：NIST Ar II 真空波长经标准空气转换后与模型 476.487/480.602/487.986 nm 差 ≤0.0006 nm，确认约 0.13 nm 偏移为模型值空气波长但标记真空的约定问题；研究审计 run `akd06-53a5772210c1`，未改冻结生产快照。
 - **更新权威运行**：缺口/来源审计 `akd0103-f6a7b8c9d0e1`；数据驱动验证包 `akd0407-b8c9d0e1f2a3`（含更新后的 FAC/pfac 摘要、修正分类与 Ar II 波长审计副本）；新增脚本 `scripts/run_akd06_ar_ii_wavelength_audit.py`、`scripts/fac_inputs/akd04_pfac_*.py`、`scripts/run_akd04_fac_summary.py` 更新；测试补充 pfac 解析测试。
 - **独立审查 R1–R6 及复审残项修复**：条件数改为同 29 条非逃逸线（基线 628.2）；缺口矩阵修正 Ar II/地面电离分类、capability 前缀与合成 Ar II 跃迁标注；准入草稿改为 schema-only 并明确 raw manifest hash 对齐、raw_file_hashes/input_hashes 记录逐文件哈希与 NIST UNKNOWN 阻塞；FAC 采用唯一 config+2J+tail 态键匹配与 FAC 列语义、NIST J/宇称/唯一目标检查；artifact_verification 在 summary 最终化后计算 23 文件哈希全部一致；plan/todo 权威 run 与 manifest 脚本/命令同步；测试 4 passed。另需按反馈继续处理可选项（更多测试覆盖/清理无用表达式）。

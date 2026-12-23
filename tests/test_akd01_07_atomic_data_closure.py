@@ -1,7 +1,8 @@
-"""AKD-01..AKD-07 atomic data closure tests."""
+"""AKD-01..AKD-08 atomic data closure tests."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -85,3 +86,18 @@ def test_fac_pfac_rate_table_parser(tmp_path: Path) -> None:
     assert blocks[0]["lower_index"] == 0
     assert blocks[0]["upper_index"] == 2
     assert len(blocks[0]["rows"]) == 2
+
+
+def test_key_data_index_tracks_curated_ar_lines() -> None:
+    index_path = ROOT / "docs/AKD_KEY_DATA_INDEX.json"
+    assert index_path.is_file()
+    payload = json.loads(index_path.read_text(encoding="utf-8"))
+    files = payload["files"]
+    assert files["akd_ar_iii_nist_key_lines.csv"]["rows"] >= 30
+    assert files["akd_ar_iii_boundary_states.csv"]["rows"] >= 20
+    assert files["akd_ar_i_key_lines.csv"]["rows"] == 29
+    assert files["akd_ar_ii_nist_key_lines.csv"]["rows"] > 50
+    assert files["akd_key_gap_priorities.csv"]["rows"] >= 10
+    assert len(payload["sources"]["NIST_ArIII"]["raw_sha256"]) == 64
+    assert payload["no_fabrication"] is True
+    assert len(payload["known_gaps"]) >= 3

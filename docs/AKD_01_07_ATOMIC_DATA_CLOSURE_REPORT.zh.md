@@ -110,12 +110,22 @@
   3. 实验验证：无本地合法公开实验 OES 光谱及标定数据，E4–E6 未做；不以合成闭环冒充实验。
   4. 生产准入：所有新数据保持 `external` 研究候选，`admission` 草稿为 `authorization=awaiting` 且显式标记 `schema_only_draft=true`/`load_admitted_compatible=false`，未解除层 D/`m2_eedf`/`EXP-AR-v1.0.0` 阻塞，未修改生产门禁、公式或冻结契约。
 
-## 10. 复现命令与工程边界
+## 10. 补充关键数据整理（AKD-08，run `b19323524c08`）
+
+在不修改生产模型的前提下，将关键诊断线与缺口数据整理为可直接查阅、可追溯的研究数据包（`outputs/akd01-akd07/runs/akd08-b19323524c08/`，并生成机读索引 `docs/AKD_KEY_DATA_INDEX.json`）：
+
+- **Ar III NIST 结构补充**：通过公开 NIST ASD 查询获取本地 Ar III 真空导出 `data/raw/nist_asd_ArIII_vacuum_20261224.tsv`（SHA-256 `1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6`，509 行），登记本地清单 `data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml`（`machine_parsed_pending_human_review`，原始文件仅本地、不入库、再分发/商用待审查）。整理 `akd_ar_iii_nist_key_lines.csv` 105 条 300–950 nm 谱线（其中 36 条带 A 值；记录真空/标准空气波长、上下组态/项/J/g/能量、A/强度、线参考），以及 `akd_ar_iii_boundary_states.csv` 66 个 NIST Ar III 边界态（含 3s2 3p4 基组态态）。严格 `AtomicSnapshot` 解析器拒绝该导出中的重复跃迁 ID，故仅用人工行解析做研究整理，未生成生产快照，未宣称 Ar III 动力学已验证。
+- **Ar I/Ar II 关键诊断线**：`akd_ar_i_key_lines.csv` 29 条 Ar I 可见/近红外代理线（真空/空气坐标、A、上下能级、来源与审查状态）；`akd_ar_ii_nist_key_lines.csv` 从本地 NIST Ar II 真空导出 300–950 nm 中按 A 值整理 120 条候选线（同时给出真空与标准空气坐标，避免 air/vacuum 混淆；来源哈希绑定，人工审查待办）。
+- **关键缺口优先级**：`akd_key_gap_priorities.csv` 13 项（P0/P1）汇总 Ar II 激发/退激发/电离、Ar III 边界、Ar I/II 光致电离、Ar III RR/DR/TBR、54 通道审查与合成 Ar II 数据替换的下一步动作；仍保持“数据缺失不补零/不任意分配/不冒充实验”边界。
+- **索引与明确缺口**：`akd_key_data_index.json` 记录上述文件路径、行数、SHA-256、来源清单/哈希、关联 run（audit `akd0103-f6a7b8c9d0e1`、validation `akd0407-b8c9d0e1f2a3`、wavelength `akd06-53a5772210c1`）与已知缺口；全部为 E2 数据整理/E3 模型引用，无 E4–E6。
+
+## 11. 复现命令与工程边界
 
 ```text
 .venv/Scripts/python.exe -m scripts.run_akd01_03_audit
 .venv/Scripts/python.exe -m scripts.run_akd04_fac_summary
 .venv/Scripts/python.exe -m scripts.run_akd06_ar_ii_wavelength_audit
+.venv/Scripts/python.exe -m scripts.run_akd08_key_data_curation
 .venv/Scripts/python.exe -m scripts.run_akd04_07_validation
 ```
 
