@@ -1,5 +1,15 @@
 # 当前任务
 
+## 2026-12-23 Ar CR 标准数据全网检索审计（分支 codex/ar-cr-standard-data-audit，本地文档提交，未推送）
+
+基于 `main@5ee3493` 新建分支 `codex/ar-cr-standard-data-audit` 核对 Paper 1 / ATM-01 对齐 23 态 Ar I/Ar II 耦合 CR 模型的数据来源并完成全网/全库检索。本轮仅新增/更新审计与任务文档；未改生产物理、速率、默认假设、容差、门禁或冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），未下载任何受限数据，全部保持 E3，层次 D 仍 `BLOCKED`。
+
+- **模型来源实测**：对齐数据集为 23 态、37 条辐射跃迁、152 条过程（64 激发、64 退激发、10 电离、10 TBR、2 RR、2 DR）。Ar I 15 个能级与 29 条 4p→4s 线的能级/真空波长/A 值锚定本地 NIST ASD 5.12 快照；2 条 4s2/4s4 共振衰减为 NIST A 乘以假设逃逸因子（0.01/0.1）；Ar II 8 个能级与 6 条跃迁是 `atm01-hyp-ar2-structure-v2` 合成代表值；152 条碰撞/复合过程全部是 `ATM01Assumptions` 参数化理论假设（0/152 来自已审查标准速率）。
+- **Ar II 身份偏差**：模型 `ArII:4s1 = 13.480 eV` 实际对应 NIST `3s3p6 2S1/2`（13.4798 eV），不是 `3s2 3p4 4s`（NIST 4s 能级约 16.64–17.27 eV）；模型三条可见线使用空气波长 476.487/480.602/487.986 nm 与合成 A 值 1.0e8/9.0e7/8.5e7 s^-1，NIST 本地真空快照为 476.62/480.736/488.123 nm、A=6.4e7/7.8e7/8.23e7 s^-1。任何真实动力学替换需先完成 P0 Ar II 结构映射。
+- **检索结论**：OPEN-ADAS 当前 Ar1+ 无 ADF08/ADF09/ADF48（仅 ADF04/ADF07/ADF15，ADF11 为有效系数；Ar4+ 的 ADF09/48 不可借用）；NIFS AMDIS 需注册申请；Chung 2021（Atoms 9(4) 100）229 态中性 Ar I 模型数据向作者索取；新增 Arnold 等 2015（J. Phys. B 48 175005）公开接受稿附录 A：给出 Ar+ 2P°3/2 基态与 2P°1/2 亚稳态两行 DR 拟合系数 `T^(-3/2) sum c_i exp(-E_i/T)`（cm^3 s^-1，T 为 eV，T>1e-2 eV），数据采用 ADF09 格式并拟提交 ADAS；仅覆盖 Ar+ 基态双重态初态，缺 4s/4p 激发初态与逐末态分支。未找到可直接使用的 Ar+ 逐态 RR 公开表或 1–4 eV 低密度 TBR 标准数据。
+- **文档与门禁**：新增 `docs/V010F2_AR_CR_STANDARD_DATA_AUDIT_20261223.zh.md`（来源核对、覆盖矩阵、P0–P4 替换顺序、验收与负责人决策）；同步修订 `docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md`（DR 状态增补）、`docs/V010F1_TARGET_NETWORK_MATRIX.zh.md`（DR 行由 miss 调整为 await 部分来源）、`docs/V010F_AR_CR_SCIENCE_PLAN.zh.md`（配套链接）。`docs/textbook/verify_textbook.py` PASSED（23 core、0 broken links）；未运行业务代码/物理测试（本轮无代码改动）。
+- **待负责人决定**：批准 P0 用本地 NIST Ar II 快照替换合成结构；补记 OPEN-ADAS 许可申请回执与 2024 Ar II 论文完整题名/DOI/作者数据回执；决定 NIFS 注册；决定是否联系 Arnold 2015 作者/ADAS 获取 ADF09 原表与逐末态分支；对缺失的 Ar I 4s/4p 电离、Ar II 激发初态 DR、RR 与目标域 TBR 决定“继续阻塞”或带定量影响预算的近似。
+
 ## 2026-12-23 Paper 1 检查点补算（分支 codex/p1-checkpoint-closure，待合并）
 
 基于 `main@cb6ea3b` 新建分支 `codex/p1-checkpoint-closure` 补算三项原显式检查点，未改生产物理/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），全部保持 E3。

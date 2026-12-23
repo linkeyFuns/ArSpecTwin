@@ -1253,3 +1253,12 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] ATM-06：像素反演 4 起点×100 独立预算并保留 80 候选，验收：20 点收敛由 3 升至 14、可靠接受 8、精度 7；6 例阻塞全部拒诊；网格/扰动 CSV 字节一致（run `a6c1d2e3f4b5`）。
 - [x] ATM-04：历史 128 像素真实采样 seed101 全 26 盲测 3 起点×160（78 候选），验收：`full_pixel_recompute_completed: true`、remaining 0；收敛 17/26、核心 5/8（62.5% 仍低于 90% 目标）、精度 4/26、可靠接受 7/26（run `a4b5c6d7e8f9`）。
 - [x] 产物与门禁：图稿 run `f9a0b1c2d3e4`（15 PNG 与已目视版本逐字节一致）、报告与重放编排更新、测试 51 passed、19 架构守卫 failed: 0、教材/GFM 检查通过；本地提交后以预分配 run-id `b4c5d6e7f8a9` 生成证据索引。未授权不推送/不合并。
+
+## 2026-12-23 Ar CR 标准数据全网检索审计与替换路线图
+
+- [x] 核对当前对齐 23 态模型来源：Ar I 能级/29 线为 NIST ASD 5.12 锚定，2 条共振衰减含合成逃逸因子；Ar II 8 能级/6 跃迁为合成代表值（已记录与 NIST 实际能级/真空波长/A 的偏差）；152 条过程全部为参数化假设。
+- [x] 盘点本地 NIST/LXCat/OPEN-ADAS/2024 作者请求状态，并检索 NIST、LXCat、OPEN-ADAS、NIFS、Chung 2021、Arnold 2015 等；确认 Arnold 2015 附录 A 给出 Ar+ 基态双重态 DR 拟合系数（仅 g1/g2 初态），记录其公式、适用域与缺口。
+- [x] 新增 `docs/V010F2_AR_CR_STANDARD_DATA_AUDIT_20261223.zh.md`，按 P0（Ar II 结构）→ P1（Ar I 碰撞）→ P2（Ar II 碰撞/电离）→ P3（DR/RR/TBR）→ P4（独立验证）列出候选源、许可边界、验收标准与负责人决策；同步修订低电荷缺口报告、目标网络矩阵与科学计划引用。
+- [x] 运行 `python docs/textbook/verify_textbook.py`（PASSED，0 broken links）；检查新增/修改文档 LF 行尾与任务记录 CRLF 行尾；未改生产代码/门禁/冻结契约。
+- [ ] 待负责人批准 P0：用本地 NIST Ar II 快照建立 8 态/6 跃迁唯一映射与结构替换影响评估，再决定是否进入模型；补记 OPEN-ADAS 与 2024 Ar II 作者请求回执/文献。
+- [ ] 待取得 OPEN-ADAS 书面许可、NIFS 注册、Arnold 2015 ADF09 原表或作者回传后，按 `V010F1_DATA_INTAKE_CHECKLIST` 做来源摘要、许可登记、单位/阈值/映射/详细平衡复核与独立审查；缺失 RR/TBR/激发初态 DR 继续阻塞或经负责人书面批准后做带影响预算的近似。
