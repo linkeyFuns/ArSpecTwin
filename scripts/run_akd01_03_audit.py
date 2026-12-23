@@ -235,13 +235,19 @@ def _build_gap_and_mapping(
             candidates = "OPEN-ADAS, NIST, LXCat, literature, FAC"
             license_text = "pending review"
             status = "present_pending_review"
+        if process.from_level_id.startswith("ArII:") or process.to_level_id.startswith("ArII:") or process.from_level_id.startswith("ArIII:") or process.to_level_id.startswith("ArIII:"):
+            blocks = "Ar_III_boundary" if ("ArIII:" in process.from_level_id or "ArIII:" in process.to_level_id) else "Ar_II_CR_and_coupled_charge_model"
+        elif process.from_level_id.startswith("ArI:"):
+            blocks = "Ar_I_CR_validated"
+        else:
+            blocks = "Ar_II_CR_and_coupled_charge_model"
         add_row(
             from_id=process.from_level_id, to_id=process.to_level_id,
             category=category, required_quantity=required,
             required_coverage="Te 1.0-4.5 eV (target 0.5-6 eV); ne 1e15-1e22 m-3; EEDF for sigma",
             current_source=source, current_quality=quality,
             candidates=candidates, license_conditions=license_text,
-            blocks="Ar_I_CR_validated" if process.from_level_id.startswith("ArI") else "Ar_II_CR_and_coupled_charge_model",
+            blocks=blocks,
             sensitivity=sensitivity, status=status,
             notes=f"model assay: {getattr(process.quantity, 'value', process.quantity)} {process.unit}",
         )
@@ -271,7 +277,7 @@ def _build_gap_and_mapping(
             current_quality=quality,
             candidates=candidates,
             license_conditions="NIST rights review required before redistribution/commercial use; local research snapshot only" if not is_synthetic_ar2 else "synthetic model assumption; no external experimental licence; future replacement requires licensed NIST/OPEN-ADAS/author data",
-            blocks="spectral_forward_model_Ar_I" if transition.transition_id.startswith("ArI") else "spectral_forward_model_Ar_II",
+            blocks="spectral_forward_model_Ar_II" if transition.transition_id.startswith("ArII:") else "spectral_forward_model_Ar_I",
             sensitivity="high: target OES line intensity and line ratios" if not is_escape else "medium-high: resonance-state populations and trapping",
             status=status,
             notes=f"lambda={transition.wavelength_nm:.6f} nm {transition.wavelength_medium.value}; A={transition.einstein_a_s:.6g} s-1",
@@ -404,7 +410,7 @@ def _build_gap_and_mapping(
             entry["available_public_research_only"] += 1
         else:
             entry["missing_or_parameterized_only"] += 1
-        if "block" in row["blocks_capability"] and "none" not in row["blocks_capability"]:
+        if status in {"missing_required_for_capability", "present_synthetic_representative_not_validated", "present_parameterized_only_not_validated"} or "blocked" in row["blocks_capability"] or "missing" in row["blocks_capability"]:
             entry["blocks_count"] += 1
     for cat, entry in by_category.items():
         if cat.startswith("public_54_channel"):

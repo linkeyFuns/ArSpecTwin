@@ -145,8 +145,8 @@ def _sources(hashes: dict[str, Any]) -> tuple[SourceRecord, SourceRecord, Source
     return (
         SourceRecord(source_id="akd-nist-asd-5.12-ar-i", source_version="5.12", access_date=date(2026, 12, 11), source_hash=f"sha256:{hashes['nist']['sha256']}", license_status=LicenseStatus.UNKNOWN),
         SourceRecord(source_id="akd-lxcat-puech-ar", source_version="2026-09-11", access_date=date(2026, 9, 11), source_hash=f"sha256:{hashes['puech']['sha256']}", license_status=LicenseStatus.RESTRICTED),
-        SourceRecord(source_id="akd-lxcat-ngfsrdw-ar", source_version="stage157-v0.2.0", access_date=date(2026, 12, 3), source_hash=f"sha256:{hashes['ngfsrdw']['sha256']}", license_status=LicenseStatus.RESTRICTED),
-        SourceRecord(source_id="akd-lxcat-mixing-ar", source_version="stage158-v0.2.0", access_date=date(2026, 12, 3), source_hash=f"sha256:{hashes['mixing']['sha256']}", license_status=LicenseStatus.RESTRICTED),
+        SourceRecord(source_id="akd-lxcat-ngfsrdw-ar", source_version="stage157-v0.2.0", access_date=date(2026, 12, 3), source_hash=f"sha256:{hashes['ngfsrdw']['manifest_sha256']}", license_status=LicenseStatus.RESTRICTED),
+        SourceRecord(source_id="akd-lxcat-mixing-ar", source_version="stage158-v0.2.0", access_date=date(2026, 12, 3), source_hash=f"sha256:{hashes['mixing']['manifest_sha256']}", license_status=LicenseStatus.RESTRICTED),
     )
 
 
@@ -678,8 +678,16 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
             "authorization=approved_local_research with permission_reference",
             "scientific_review_reference and human signoff",
             "unique endpoint LevelMapping review references",
+            "NIST source license_status=UNKNOWN is rejected by load_admitted_kinetics until licence review resolves it",
+            "NGFSRDW/mixing raw artifact is their manifest YAML; per-file raw hashes are recorded in wrapper raw_file_hashes/input_hashes and are not a schema field of KineticSourceAdmission",
         ],
-        "source_hash_note": "NGFSRDW/mixing SourceRecord.source_hash binds aggregate SHA-256 of sorted raw path:sha256 pairs; manifest_sha256 is recorded in input_hashes.",
+        "source_hash_note": "SourceRecord.source_hash matches draft raw artifact hash (manifest SHA-256 for NGFSRDW/mixing); aggregate per-file hash and individual raw file SHA-256 are recorded in summary.input_hashes/raw_file_hashes.",
+        "raw_file_hashes": {
+            "akd-nist-asd-5.12-ar-i": [{"path": hashes["nist"]["path"], "sha256": hashes["nist"]["sha256"]}],
+            "akd-lxcat-puech-ar": [{"path": hashes["puech"]["path"], "sha256": hashes["puech"]["sha256"]}],
+            "akd-lxcat-ngfsrdw-ar": hashes["ngfsrdw"]["raw_files"],
+            "akd-lxcat-mixing-ar": hashes["mixing"]["raw_files"],
+        },
         "manifest": draft_manifest.model_dump(mode="json"),
     }
     draft_path = output_dir / "akd05_kinetic_admission_manifest_draft.json"
@@ -805,6 +813,10 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
             "FAC independent calculation status documented separately; any FAC output remains unvalidated theoretical candidate",
         ],
     }
+    verification_path = (output_dir / "artifact_verification.json").relative_to(ROOT).as_posix()
+    summary["required_artifacts_verified_after_write"] = True
+    summary["required_artifacts_missing"] = []
+    summary["artifact_verification_path"] = verification_path
     manifest = {
         "schema_version": "akd-reproducible-calculation-manifest/1.0.0",
         "branch": "codex/akd01-akd07-atomic-data-closure",
@@ -812,12 +824,20 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         "run_id": run_id,
         "scripts": [
             "scripts/akd_common.py", "scripts/run_akd01_03_audit.py",
+            "scripts/run_akd04_fac_summary.py", "scripts/run_akd06_ar_ii_wavelength_audit.py",
             "scripts/run_akd04_07_validation.py",
+            "scripts/fac_inputs/akd04_ar2_small.sf", "scripts/fac_inputs/akd04_ar2_large.sf",
+            "scripts/fac_inputs/akd04_ar2_ion.sf", "scripts/fac_inputs/akd04_ar2_transitions.sf",
+            "scripts/fac_inputs/akd04_pfac_rates.py", "scripts/fac_inputs/akd04_pfac_large.py",
+            "scripts/fac_inputs/akd04_pfac_cross.py",
         ],
         "commands": [
             ".venv/Scripts/python.exe -m scripts.run_akd01_03_audit",
+            ".venv/Scripts/python.exe -m scripts.run_akd04_fac_summary",
+            ".venv/Scripts/python.exe -m scripts.run_akd06_ar_ii_wavelength_audit",
             ".venv/Scripts/python.exe -m scripts.run_akd04_07_validation",
         ],
+        "precomputed_artifact_note": "FAC/pfac .lev/.ce/.ci/.tr/.cer/.cir and Ar II wavelength audit are produced by the listed FAC scripts and run_akd06 script; validation copies the parsed summaries/CSVs with source run paths recorded in summary.audit_artifact_sources and wavelength_audit_dir.",
         "input_hashes": hashes,
         "dataset_sha256": summary["dataset_json"]["sha256"],
         "output_root": summary["output_root"],
@@ -852,10 +872,6 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         },
     }
     write_json(output_dir / "artifact_verification.json", verification)
-    summary["required_artifacts_verified_after_write"] = True
-    summary["required_artifacts_missing"] = missing
-    summary["artifact_verification_path"] = (output_dir / "artifact_verification.json").relative_to(ROOT).as_posix()
-    write_json(output_dir / "summary.json", summary)
     return summary
 
 

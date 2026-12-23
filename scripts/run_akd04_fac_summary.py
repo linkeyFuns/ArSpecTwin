@@ -258,28 +258,30 @@ def _summarize_fac() -> dict[str, Any]:
             "abs_energy_diff_eV": diff,
             "unique_unused_target": unique_target,
         })
-    # Configuration-space energy convergence matched by configuration + 2J identity (not index).
-    matched = []
-    used_large: set[int] = set()
-    ambiguous = 0
-    for small in levels_small[:30]:
-        candidates = [
-            large for large in levels_large
-            if large["configuration"] == small["configuration"] and large["two_j"] == small["two_j"] and large["index"] not in used_large
-        ]
-        if not candidates:
-            continue
-        best = min(candidates, key=lambda large: abs(large["energy_eV"] - small["energy_eV"]))
-        if len([c for c in candidates if abs(c["energy_eV"] - best["energy_eV"]) < 1e-6]) > 1:
-            ambiguous += 1
-        used_large.add(best["index"])
-        matched.append({
-            "small_index": small["index"], "large_index": best["index"],
-            "configuration": small["configuration"], "two_j": small["two_j"],
-            "small_energy_eV": small["energy_eV"], "large_energy_eV": best["energy_eV"],
-            "abs_energy_diff_eV": abs(best["energy_eV"] - small["energy_eV"]),
-        })
+    # Configuration-space energy convergence on unique (configuration, 2J, FAC tail) identities.
+    def _state_key(level: dict[str, Any]) -> tuple[str, int, str]:
+        return (level["configuration"], level["two_j"], level["tail"])
+
+    small_groups: dict[tuple[str, int, str], list[dict[str, Any]]] = {}
+    large_groups: dict[tuple[str, int, str], list[dict[str, Any]]] = {}
+    for level in levels_small:
+        small_groups.setdefault(_state_key(level), []).append(level)
+    for level in levels_large:
+        large_groups.setdefault(_state_key(level), []).append(level)
+    small_unique = {k: v[0] for k, v in small_groups.items() if len(v) == 1}
+    large_unique = {k: v[0] for k, v in large_groups.items() if len(v) == 1}
+    common_keys = sorted(set(small_unique) & set(large_unique))
+    matched = [
+        {
+            "small_index": small_unique[key]["index"], "large_index": large_unique[key]["index"],
+            "configuration": key[0], "two_j": key[1], "tail": key[2],
+            "small_energy_eV": small_unique[key]["energy_eV"], "large_energy_eV": large_unique[key]["energy_eV"],
+            "abs_energy_diff_eV": abs(large_unique[key]["energy_eV"] - small_unique[key]["energy_eV"]),
+        }
+        for key in common_keys
+    ]
     matched_diffs = [row["abs_energy_diff_eV"] for row in matched]
+    ambiguous = len(small_groups) - len(small_unique) + len(large_groups) - len(large_unique)
     low_common = min(len(levels_small), len(levels_large), 20)
     index_diffs = [abs(levels_small[i]["energy_eV"] - levels_large[i]["energy_eV"]) for i in range(low_common)]
     matched_005 = sum(1 for row in compare_rows if row["unique_unused_target"] and row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.05)
@@ -293,38 +295,42 @@ def _summarize_fac() -> dict[str, Any]:
         cir = _parse_rate_table(pfac_dir / "ar2_pfac.cir")
         lev_small_pfac = _parse_levels(pfac_dir / "ar2_pfac.lev")
         lev_large_pfac = _parse_levels(pfac_dir / "ar2_pfac_large.lev") if (pfac_dir / "ar2_pfac_large.lev").is_file() else []
-        lev_small_by_index = {level["index"]: level for level in lev_small_pfac}
-        lev_large_by_index = {level["index"]: level for level in lev_large_pfac}
+        def _pfac_key(level: dict[str, Any]) -> tuple[str, int, str]:
+            return (level["configuration"], level["two_j"], level["tail"])
+
+        ps_groups: dict[tuple[str, int, str], list[dict[str, Any]]] = {}
+        pl_groups: dict[tuple[str, int, str], list[dict[str, Any]]] = {}
+        for level in lev_small_pfac:
+            ps_groups.setdefault(_pfac_key(level), []).append(level)
+        for level in lev_large_pfac:
+            pl_groups.setdefault(_pfac_key(level), []).append(level)
+        ps_unique = {k: v[0] for k, v in ps_groups.items() if len(v) == 1}
+        pl_unique = {k: v[0] for k, v in pl_groups.items() if len(v) == 1}
+        common_state_keys = set(ps_unique) & set(pl_unique)
+        state_small_by_index = {level["index"]: key for key, level in ps_unique.items() if key in common_state_keys}
+        state_large_by_index = {level["index"]: key for key, level in pl_unique.items() if key in common_state_keys}
         rate_diffs = []
         cs_diffs = []
         threshold_diffs = []
         matched_transitions_count = 0
         ambiguous_matches = 0
+        large_by_state_pair: dict[tuple[tuple[str, int, str], tuple[str, int, str]], list[dict[str, Any]]] = {}
+        for block in cer_large:
+            lk = state_large_by_index.get(block["lower_index"])
+            uk = state_large_by_index.get(block["upper_index"])
+            if lk is not None and uk is not None:
+                large_by_state_pair.setdefault((lk, uk), []).append(block)
         for small_block in cer_small:
-            lower_s = lev_small_by_index.get(small_block["lower_index"])
-            upper_s = lev_small_by_index.get(small_block["upper_index"])
-            if lower_s is None or upper_s is None:
+            lk = state_small_by_index.get(small_block["lower_index"])
+            uk = state_small_by_index.get(small_block["upper_index"])
+            if lk is None or uk is None:
                 continue
-            candidates = []
-            for block in cer_large:
-                lower_l = lev_large_by_index.get(block["lower_index"])
-                upper_l = lev_large_by_index.get(block["upper_index"])
-                if lower_l is None or upper_l is None:
-                    continue
-                if (
-                    lower_l["configuration"] == lower_s["configuration"]
-                    and lower_l["two_j"] == lower_s["two_j"]
-                    and upper_l["configuration"] == upper_s["configuration"]
-                    and upper_l["two_j"] == upper_s["two_j"]
-                    and abs(block["threshold_eV"] - small_block["threshold_eV"]) <= 0.5
-                ):
-                    candidates.append(block)
-            if not candidates:
+            candidates = large_by_state_pair.get((lk, uk), [])
+            if len(candidates) != 1:
+                if len(candidates) > 1:
+                    ambiguous_matches += 1
                 continue
-            large_block = min(candidates, key=lambda block: abs(block["threshold_eV"] - small_block["threshold_eV"]))
-            if len([b for b in candidates if abs(b["threshold_eV"] - large_block["threshold_eV"]) < 1e-4]) > 1:
-                ambiguous_matches += 1
-                continue
+            large_block = candidates[0]
             small_array = np.asarray(small_block["rows"], dtype=np.float64)
             large_array = np.asarray(large_block["rows"], dtype=np.float64)
             if small_array.shape != large_array.shape or small_array.size == 0:
@@ -338,10 +344,16 @@ def _summarize_fac() -> dict[str, Any]:
             "config_small": {"levels": len(lev_small_pfac), "maxwell_excitation": _rate_table_summary(cer_small, expected_columns=5)},
             "config_large": {"levels": len(lev_large_pfac), "maxwell_excitation": _rate_table_summary(cer_large, expected_columns=5)},
             "ionization_maxwell_table": _rate_table_summary(cir, expected_columns=3),
+            "unique_state_keys_small": len(ps_unique),
+            "unique_state_keys_large": len(pl_unique),
+            "unique_common_states": len(common_state_keys),
+            "duplicate_state_keys_small": len(ps_groups) - len(ps_unique),
+            "duplicate_state_keys_large": len(pl_groups) - len(pl_unique),
             "config_convergence_fac_columns": {
-                "matching_rule": "same lower/upper configuration + 2J, unique nearest threshold within 0.5 eV; no index-only matching",
+                "matching_rule": "unique (configuration, 2J, FAC parent tail) state key in both configs; transitions with duplicate/unmatched state keys are excluded",
                 "matched_transitions": matched_transitions_count,
-                "ambiguous_matches_skipped": ambiguous_matches,
+                "unmatched_or_nonunique_transitions_skipped": len(cer_small) - matched_transitions_count,
+                "ambiguous_candidate_matches": ambiguous_matches,
                 "comparison_points": len(rate_diffs),
                 "max_threshold_difference_eV": float(max(threshold_diffs)) if threshold_diffs else None,
                 "rate_a_median_relative_difference": float(np.median(rate_diffs)) if rate_diffs else None,
@@ -352,7 +364,7 @@ def _summarize_fac() -> dict[str, Any]:
             },
             "threshold_region_note": "pfac CERate/CECross outputs evaluated on declared user energy grids; threshold-region cross sections are finite and nonnegative on user grids; auxiliary fit rows are excluded from physical checks; exact user-grid energy convention still requires FAC manual confirmation.",
             "detailed_balance_check": "not independently completed: FAC table contains forward excitation only; inverse rates require an explicit, separately reviewed detailed-balance transform from verified FAC cross sections.",
-            "energy_grid_rate_convergence": "partial: FAC internal MaxwellRate integration executed on exact Te grid 1.0-4.5 eV; configuration-space convergence of FAC columns quantified; independent denser quadrature convergence not yet repeated.",
+            "energy_grid_rate_convergence": "partial: FAC internal MaxwellRate integration executed on exact Te grid 1.0-4.5 eV; configuration-space convergence of FAC columns quantified on unique state matches; independent denser quadrature convergence not yet repeated.",
         }
         write_json(pfac_dir / "pfac_rate_validation.json", pfac_summary)
     summary = {
@@ -365,7 +377,7 @@ def _summarize_fac() -> dict[str, Any]:
         "levels_small": len(levels_small), "levels_large": len(levels_large), "levels_transition": len(levels_tr), "levels_ionization": len(levels_ion),
         "levels_pfac_small_including_ion": len(lev_small_pfac) if pfac_summary.get("available") else None,
         "config_convergence_matched_states_count": len(matched),
-        "config_convergence_matched_states_ambiguous": ambiguous,
+        "config_convergence_duplicate_state_keys_total": ambiguous,
         "config_convergence_matched_states_max_abs_energy_diff_eV": float(max(matched_diffs)) if matched_diffs else None,
         "config_convergence_matched_states_median_abs_energy_diff_eV": float(np.median(matched_diffs)) if matched_diffs else None,
         "config_convergence_index_pair_nonphysical_max_abs_energy_diff_eV": float(max(index_diffs)) if index_diffs else None,
@@ -412,7 +424,7 @@ def main() -> int:
     summary = summarize_fac()
     print(json.dumps({k: summary[k] for k in (
         "levels_small", "levels_large", "config_convergence_matched_states_count",
-        "config_convergence_matched_states_ambiguous",
+        "config_convergence_duplicate_state_keys_total",
         "config_convergence_matched_states_max_abs_energy_diff_eV",
         "config_convergence_matched_states_median_abs_energy_diff_eV",
         "nist_duplicate_target_rows",
