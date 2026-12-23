@@ -19,7 +19,7 @@ from scripts.run_akd04_07_validation import (
     build_public_dataset,
     solve_dataset,
 )
-from scripts.run_akd04_fac_summary import _parse_levels
+from scripts.run_akd04_fac_summary import _parse_levels, _parse_rate_table
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,3 +70,18 @@ def test_fac_level_parser(tmp_path: Path) -> None:
     assert levels[0]["energy_eV"] == 0.0
     assert levels[1]["degeneracy"] == 2
     assert levels[1]["parity"] == "odd"
+
+
+def test_fac_pfac_rate_table_parser(tmp_path: Path) -> None:
+    path = tmp_path / "sample.cer"
+    path.write_text(
+        "#     0\t 3\t    2\t 5\t 1.5800E+01\t    2\t1\n"
+        " 1.00000000E+00\t 3.3885E-01\t 8.9622E-06\t 3.5356E-03\t 9.3512E-08\n"
+        " 2.00000000E+00\t 3.2211E-01\t 1.6576E-02\t 3.6383E-03\t 1.8723E-04\n",
+        encoding="utf-8",
+    )
+    blocks = _parse_rate_table(path)
+    assert len(blocks) == 1
+    assert blocks[0]["lower_index"] == 0
+    assert blocks[0]["upper_index"] == 2
+    assert len(blocks[0]["rows"]) == 2

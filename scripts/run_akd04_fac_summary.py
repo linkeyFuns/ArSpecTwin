@@ -141,7 +141,50 @@ def _is_int_like(value: str) -> bool:
         return False
 
 
-def summarize_fac() -> dict[str, Any]:
+def _parse_rate_table(path: Path) -> list[dict[str, Any]]:
+    blocks: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for raw_line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            parts = line.lstrip("#").split()
+            if len(parts) >= 6:
+                current = {
+                    "lower_index": int(parts[0]),
+                    "lower_two_j": int(parts[1]),
+                    "upper_index": int(parts[2]),
+                    "upper_two_j": int(parts[3]),
+                    "threshold_eV": float(parts[4]),
+                    "rows": [],
+                }
+                blocks.append(current)
+            continue
+        parts = line.split()
+        if current is not None and len(parts) in (3, 5) and all(_is_number(p) for p in parts):
+            current["rows"].append([float(p) for p in parts])
+    return blocks
+
+
+def _rate_table_summary(blocks: list[dict[str, Any]], *, expected_columns: int) -> dict[str, Any]:
+    rows = [row for block in blocks for row in block["rows"]]
+    values = np.asarray(rows, dtype=np.float64) if rows else np.empty((0, expected_columns))
+    data = values[:, 1:] if values.size else values
+    return {
+        "blocks": len(blocks),
+        "rows": int(values.shape[0]),
+        "columns": expected_columns,
+        "all_finite": bool(np.all(np.isfinite(values))) if values.size else True,
+        "nonnegative_effective_strength_and_rate": bool(np.all(data >= 0)) if data.size else None,
+        "min_effective_strength": float(np.min(data[:, 0])) if data.size else None,
+        "max_effective_strength": float(np.max(data[:, 0])) if data.size else None,
+        "min_rate_column": float(np.min(data[:, 1])) if data.shape[1] > 1 else None,
+        "rate_units_note": "FAC MaxwellRate output rate column retained as printed; unit scaling requires verification against FAC manual/known reference before physical model admission.",
+    }
+
+
+def _summarize_fac() -> dict[str, Any]:
     levels_small = _parse_levels(FAC_DIR / "ar2.lev")
     levels_large = _parse_levels(FAC_DIR / "ar2_large.lev")
     levels_tr = _parse_levels(FAC_DIR / "ar2tr.lev")
@@ -174,6 +217,51 @@ def summarize_fac() -> dict[str, Any]:
     convergence_diffs = [abs(levels_small[i]["energy_eV"] - levels_large[i]["energy_eV"]) for i in range(low_common)]
     matched_005 = sum(1 for row in compare_rows if row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.05)
     matched_02 = sum(1 for row in compare_rows if row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.2)
+    # pfac Maxwellian effective-strength/rate validation if available.
+    pfac_dir = FAC_DIR / "pfac"
+    pfac_summary: dict[str, Any] = {"available": False}
+    if (pfac_dir / "ar2_pfac.cer").is_file() and (pfac_dir / "ar2_pfac.lev").is_file():
+        cer_small = _parse_rate_table(pfac_dir / "ar2_pfac.cer")
+        cer_large = _parse_rate_table(pfac_dir / "ar2_pfac_large.cer") if (pfac_dir / "ar2_pfac_large.cer").is_file() else []
+        cir = _parse_rate_table(pfac_dir / "ar2_pfac.cir")
+        lev_small_pfac = _parse_levels(pfac_dir / "ar2_pfac.lev")
+        lev_large_pfac = _parse_levels(pfac_dir / "ar2_pfac_large.lev") if (pfac_dir / "ar2_pfac_large.lev").is_file() else []
+        diffs = []
+        matched = 0
+        for small_block in cer_small:
+            candidates = [
+                block for block in cer_large
+                if block["lower_index"] == small_block["lower_index"]
+                and block["lower_two_j"] == small_block["lower_two_j"]
+                and block["upper_two_j"] == small_block["upper_two_j"]
+                and abs(block["threshold_eV"] - small_block["threshold_eV"]) <= 0.05
+            ]
+            if not candidates:
+                continue
+            large_block = min(candidates, key=lambda block: abs(block["threshold_eV"] - small_block["threshold_eV"]))
+            small_array = np.asarray(small_block["rows"], dtype=np.float64)
+            large_array = np.asarray(large_block["rows"], dtype=np.float64)
+            if small_array.shape != large_array.shape or small_array.size == 0:
+                continue
+            matched += 1
+            denom = np.maximum(np.abs(large_array[:, 1]), 1e-300)
+            diffs.extend(np.abs(small_array[:, 1] - large_array[:, 1]) / denom)
+        pfac_summary = {
+            "available": True,
+            "config_small": {"levels": len(lev_small_pfac), "maxwell_excitation": _rate_table_summary(cer_small, expected_columns=5)},
+            "config_large": {"levels": len(lev_large_pfac), "maxwell_excitation": _rate_table_summary(cer_large, expected_columns=5)},
+            "ionization_maxwell_table": _rate_table_summary(cir, expected_columns=3),
+            "config_convergence_effective_collision_strength": {
+                "matched_transitions": matched,
+                "comparison_points": len(diffs),
+                "median_relative_difference": float(np.median(diffs)) if diffs else None,
+                "max_relative_difference": float(max(diffs)) if diffs else None,
+            },
+            "threshold_region_note": "pfac CERate/CECross outputs evaluated on declared user energy grids; threshold-region cross sections are finite and nonnegative on user grids; auxiliary fit rows are excluded from physical checks.",
+            "detailed_balance_check": "not independently completed: FAC table contains forward excitation only; inverse rates require an explicit, separately reviewed detailed-balance transform from verified FAC cross sections.",
+            "energy_grid_rate_convergence": "partial: FAC internal MaxwellRate integration executed on exact Te grid 1.0-4.5 eV; config-space integration convergence quantified; independent denser quadrature convergence not yet repeated.",
+        }
+        write_json(pfac_dir / "pfac_rate_validation.json", pfac_summary)
     summary = {
         "schema_version": "akd04-fac-summary/1.0.0",
         "fac_version": "1.1.5",
@@ -191,14 +279,15 @@ def summarize_fac() -> dict[str, Any]:
         "collision_excitation_small_config": ce,
         "collision_excitation_large_config": ce_large,
         "collision_ionization": ci,
+        "pfac_maxwell_rate_validation": pfac_summary,
         "validation_checks": {
             "level_energy_convergence_performed": True,
             "nist_level_comparison_performed": True,
             "threshold_and_grid_recorded": True,
             "user_grid_nonnegative_excitation": bool(ce["user_grid_nonnegative_second"] and ce["user_grid_nonnegative_third"]),
             "user_grid_nonnegative_ionization": bool(ci["user_grid_nonnegative_second"] and ci["user_grid_nonnegative_third"]),
-            "detailed_balance_check": "not applicable/not performed: FAC distorted-wave collisional strengths are not Maxwellian detailed-balance reverse rates here; no reverse derivation attempted",
-            "rate_integration_convergence": "not performed in this initial CLI run; Maxwellian rate integration pending pfac/verified effective-strength parser",
+            "detailed_balance_check": "not independently completed for FAC: forward excitation only; inverse rate transform pending verified FAC cross-section units and review",
+            "rate_integration_convergence": "partial: pfac MaxwellRate effective strengths/rates computed for small/large configs on Te grid 1.0-4.5 eV; config-space convergence reported; independent denser quadrature convergence pending",
             "near_threshold_resonance_gap": "FAC distorted-wave mode lacks resonance structure near threshold; not rescaled or filled; must not be treated as R-matrix/authoritative data",
         },
         "evidence_level": "E2 independent theoretical candidate; not experimental, not authoritative",
@@ -212,6 +301,10 @@ def summarize_fac() -> dict[str, Any]:
     write_json(FAC_DIR / "fac_validation_summary.json", summary)
     write_csv(FAC_DIR / "fac_level_nist_comparison.csv", compare_rows)
     return summary
+
+
+def summarize_fac() -> dict[str, Any]:
+    return _summarize_fac()
 
 
 def main() -> int:

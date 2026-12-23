@@ -4022,3 +4022,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：现有合法 54 对公开 Ar I 数据可作为研究级 EEDF/Maxwellian 候选并已形成新的数据驱动 Ar I 15 态中性 CR 模型；模型绝对线强与电荷分布仍强烈依赖速率来源/拓扑，Ar II/Ar III 与实验验证仍缺；FAC 初始输出仅未验证理论候选；不得以合成/理论结果冒充实验，不解除任何生产/层 D/EXP 阻塞。全部 E2/E3。
 5. **已知问题与未运行项**：Ar II 已验证态分辨激发/电离/复合与 Ar III 边界缺失；FAC pfac 速率积分/详细平衡/唯一态映射未完成；合成反演 ne 误差 43.3% 未达标；无合法实验 OES E4–E6；受限原始数据仅本地；未推送/未创建 PR。
 6. **接续计划**：先对固定提交做独立只读审查；继续通过 OPEN-ADAS（等待已有申请、不重复）、IAEA/NIFS 定向检索及 McElroy 2024/Tayal & Henry 1996/Chung 2021 作者申请获取 Ar II 数据；扩展 FAC/pfac 验证与 Ar III 边界；负责人批准后再考虑生产准入/推送。接手建议：任务与起始提交｜分支 `codex/akd01-akd07-atomic-data-closure` 最新提交｜智能体或平台｜独立只读审查/后续研究实施（平台核实模型 ID）｜工作模式与推理档｜独立只读或可写、`high`｜选择理由｜先核对数值/许可/证据边界再扩展数据｜交付与验收｜实际计算、测试、报告与审查，未授权不推送/不合并。
+
+## 2026-12-24 AKD 补充：FAC pfac 速率与 Ar II 波长复核
+
+1. **改动**：新增 `scripts/run_akd06_ar_ii_wavelength_audit.py`、`scripts/fac_inputs/akd04_pfac_rates.py`、`akd04_pfac_large.py`、`akd04_pfac_cross.py`；更新 `scripts/run_akd04_fac_summary.py` 解析 pfac 有效碰撞强度/速率表与配置收敛，更新验证打包和任务记录；未改生产核心/门禁/冻结契约。
+2. **能力**：在独立 WSL 环境用 FAC pfac 完成 Ar II 小/大配置结构+CE+CI+MaxwellRate 有效碰撞强度/速率；核对 NIST Ar II 真空→标准空气转换，解析 Ar II 可见线偏移。
+3. **命令与结果**：`scripts.run_akd06_ar_ii_wavelength_audit`（run `53a5772210c1`）3/3 可见线匹配 NIST 空气 ≤0.0006 nm；`scripts.run_akd04_fac_summary`：pfac 激发 114×8、电离 10×8 有限非负；配置匹配 60 跃迁/480 点，有效强度相对差中位 10.43%、最大 956%；`scripts.run_akd01_03_audit --run-id a2b3c4d5e6f7` 与 `scripts.run_akd04_07_validation --run-id b3c4d5e6f7a8` 更新验收包（含 pfac/波长审计副本）。
+4. **科学影响**：Ar II 可见线偏移已解释为空气/真空标注约定而非能级移位；FAC 初始有效碰撞强度可计算但配置收敛不足、速率单位与详细平衡待核验，不能进入生产/权威库；仍缺 Ar II/Ar III 权威动力学数据与实验验证（E2/E3）。
+5. **已知问题与未运行项**：pfac 配置最大差异 956%；速率列单位未确认；独立能量网格积分收敛、详细平衡、完整唯一态映射、Ar I/Ar III FAC 未完成；无合法实验数据；未推送/未创建 PR。
+6. **接续计划**：先做固定提交独立只读审查；继续合法获取 Ar II 公共/作者数据并对 FAC 配置空间/积分收敛做进一步计算；负责人决定推送与后续准入。接手建议：任务与起始提交｜分支 `codex/akd01-akd07-atomic-data-closure` 最新提交｜智能体或平台｜独立审查/后续研究实施｜模型 ID 平台核实｜工作模式与推理档｜只读或可写、`high`｜选择理由｜先核验数值单位/许可再扩展｜交付与验收｜实际计算、测试、报告与审查。

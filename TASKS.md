@@ -1,5 +1,12 @@
 # 当前任务
 
+## 2026-12-24 AKD 补充：FAC pfac 速率积分与 Ar II 波长约定复核（同分支本地提交）
+
+- **FAC pfac 有效碰撞强度/速率**：WSL 独立环境构建 pfac；Ar II 小/大配置激发有效碰撞强度表 114 跃迁×8 Te（912 行）全部有限非负，电离表 10×8（80 行）全部有限非负；配置 A/B 匹配 60 条跃迁×480 点，有效碰撞强度相对差中位 10.43%、最大 956%（个别通道配置敏感，尚未收敛）；FAC 输出速率列单位待手册核验、独立加密能量积分/详细平衡未完成，仅未验证理论候选。
+- **Ar II 可见线约定**：NIST Ar II 真空波长经标准空气转换后与模型 476.487/480.602/487.986 nm 差 ≤0.0006 nm，确认约 0.13 nm 偏移为模型值空气波长但标记真空的约定问题；研究审计 run `akd06-53a5772210c1`，未改冻结生产快照。
+- **更新权威运行**：缺口/来源审计 `akd0103-a2b3c4d5e6f7`；数据驱动验证包 `akd0407-b3c4d5e6f7a8`（含更新后的 FAC/pfac 摘要与 Ar II 波长审计副本）；新增脚本 `scripts/run_akd06_ar_ii_wavelength_audit.py`、`scripts/fac_inputs/akd04_pfac_*.py`、`scripts/run_akd04_fac_summary.py` 更新；测试补充 pfac 解析测试。
+- **校验与边界**：Ruff/mypy/19 守卫/verify/教材与测试见提交记录；生产核心/门禁/冻结契约未改；Ar II/Ar III 验证数据与 E4–E6 仍阻塞。
+
 ## 2026-12-24 AKD-01—AKD-07 原子动力学数据闭环专项（分支 codex/akd01-akd07-atomic-data-closure，本地提交）
 
 - **数据与契约**：基于 `main@5ee3493` 新建分支；完成 252 行逐过程缺口矩阵、26 行态映射、24 类过程覆盖、7 条源冲突、10 类全球来源目录与许可/审查记录（run `akd0103-aa8945e53da0`）。核对本地 54 对公开 Ar I 通道（Puech 14 ground + NGFSRDW 34 stepwise + 6 mixing，文件 SHA 通过；禁止再分发/商用、NGFSRDW unreviewed、人工审查未授予）——可作为本地研究 EEDF/Maxwellian 候选，生产准入仍阻塞。

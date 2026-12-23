@@ -665,6 +665,17 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         shutil.copyfile(fac_summary_source, benchmark_dir / "fac_ar_ii_validation_summary.json")
     if fac_csv_source.is_file():
         shutil.copyfile(fac_csv_source, benchmark_dir / "fac_ar_ii_level_nist_comparison.csv")
+    wavelength_audits = sorted(
+        (ROOT / "outputs/akd01-akd07/runs").glob("akd06-*"),
+        key=lambda path: path.stat().st_mtime,
+    )
+    wavelength_audit_dir = wavelength_audits[-1] if wavelength_audits else None
+    if wavelength_audit_dir is not None:
+        for name in ("ar_ii_wavelength_convention_audit.csv", "summary.json"):
+            source = wavelength_audit_dir / name
+            if source.is_file():
+                target = benchmark_dir / (f"ar_ii_wavelength_{name}" if name == "summary.json" else name)
+                shutil.copyfile(source, target)
 
     # Copy audit deliverables into the final closure directory so all required artifacts coexist.
     audit_dir_resolved = audit_dir
@@ -722,6 +733,7 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         "synthetic_instrument_inversion": instrument,
         "audit_dir": audit_dir_resolved.relative_to(ROOT).as_posix() if audit_dir_resolved else None,
         "audit_artifacts_copied": copied,
+        "wavelength_audit_dir": wavelength_audit_dir.relative_to(ROOT).as_posix() if wavelength_audit_dir else None,
         "required_artifacts_present": sorted(p.name for p in output_dir.iterdir()),
         "capability_status": {
             "Ar_I_visible_NIR_lines": "supported research candidate: 29 NIST/M2 transitions 667.7-1148.8 nm; E3 only",
@@ -768,6 +780,8 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
             "benchmark_results/synthetic_instrument_inversion.json",
             "benchmark_results/fac_ar_ii_validation_summary.json",
             "benchmark_results/fac_ar_ii_level_nist_comparison.csv",
+            "benchmark_results/ar_ii_wavelength_convention_audit.csv",
+            "benchmark_results/ar_ii_wavelength_summary.json",
             "summary.json", "reproducible_calculation_manifest.json",
         ],
         "environment": {"python": "3.13", "project": "ArSpecTwin main@5ee3493 + AKD branch", "fac_status": "see AKD-04 FAC record; not required for this dataset"},

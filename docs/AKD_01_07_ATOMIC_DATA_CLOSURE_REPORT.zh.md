@@ -19,9 +19,10 @@
 
 | 产物 | 本地路径 / run | 说明 |
 |---|---|---|
-| 需求/缺口矩阵与来源清单 | `outputs/akd01-akd07/runs/akd0103-aa8945e53da0/` | `atomic_data_gap_matrix.csv` 252 行、`source_catalog.json`、`state_mapping.csv`、`process_coverage.csv`、`data_quality_report.json`、`source_conflict_report.csv`、`model_applicability.yaml`、作者申请草稿 |
-| 数据驱动候选与验证包 | `outputs/akd01-akd07/runs/akd0407-41c9e81d2015/` | 含全部上述验收文件、`akd05_data_driven_ar_i_15state.json`、准入草稿、`benchmark_results/`、`summary.json`、`reproducible_calculation_manifest.json` |
-| FAC 输出与解析摘要 | `outputs/akd01-akd07/fac/` | FAC `.lev/.ce/.ci/.tr` 本地原始计算输出、`fac_validation_summary.json`、`fac_level_nist_comparison.csv`；输入 deck 位于 `scripts/fac_inputs/` |
+| 需求/缺口矩阵与来源清单 | `outputs/akd01-akd07/runs/akd0103-a2b3c4d5e6f7/` | `atomic_data_gap_matrix.csv` 252 行、`source_catalog.json`、`state_mapping.csv`、`process_coverage.csv`、`data_quality_report.json`、`source_conflict_report.csv`、`model_applicability.yaml`、作者申请草稿 |
+| 数据驱动候选与验证包 | `outputs/akd01-akd07/runs/akd0407-b3c4d5e6f7a8/` | 含全部上述验收文件、`akd05_data_driven_ar_i_15state.json`、准入草稿、`benchmark_results/`、`summary.json`、`reproducible_calculation_manifest.json` |
+| FAC 输出与解析摘要 | `outputs/akd01-akd07/fac/` 与 `outputs/akd01-akd07/fac/pfac/` | FAC `.lev/.ce/.ci/.tr`、pfac `.cer/.cir` 本地原始计算输出、`fac_validation_summary.json`、`fac_level_nist_comparison.csv`、`pfac_rate_validation.json`；输入 deck 位于 `scripts/fac_inputs/` |
+| Ar II 波长约定审计 | `outputs/akd01-akd07/runs/akd06-53a5772210c1/` | NIST Ar II 真空/标准空气转换与 6 条 Ar II 模型跃迁逐线比对 |
 | 研究脚本 | `scripts/akd_common.py`、`scripts/run_akd01_03_audit.py`、`scripts/run_akd04_07_validation.py`、`scripts/run_akd04_fac_summary.py` | 研究实现，未改生产核心 |
 | 测试 | `tests/test_akd01_07_atomic_data_closure.py` | 契约、数据融合和 FAC 解析测试 |
 
@@ -64,14 +65,15 @@
 - 独立环境：WSL2 Ubuntu-26.04，用户态 micromamba 安装 gfortran/gcc/make，克隆并构建公开 FAC 1.1.5（GPL-3.0）；独立可执行 `sfac` 放在用户目录，不修改仓库核心、不链接 FAC 代码。
 - 计算配置：Ar II（17 电子）基态 `3s2 3p5`，小配置空间 A 加入 `3p4 4s`、`3p4 4p`、`3p4 3d`；大配置空间 B 再加入 `5s`、`5p`、`4d`；另加 Ar II→Ar III（`3s2 3p4`）电离结构。
 - 结果：小配置 59 能级、大配置 116 能级；最低 20 能级配置收敛中位差 0.188 eV、最大 0.530 eV（索引配对近似，需进一步态匹配）；FAC 与本地 NIST Ar II 前 20 能级能量 11/20 在 0.05 eV、13/20 在 0.2 eV 内；生成 1545 条跃迁表；激发 `.ce` 小配置 114 个跃迁 ×6 用户能量网格（684 行用户数据）非负；电离 `.ci` 10 个跃迁 ×7 用户能量网格（70 行）非负。
-- 验证检查状态：已完成配置空间对照、NIST 能级对照、阈值/能量网格记录与用户网格非负性检查；**尚未完成** pfac/速率积分收敛、完整详细平衡与逐态 NIST 唯一映射、Ar I/Ar III 结构计算；`.ce/.ci` 阈值/拟合辅助行含负系数，属于拟合元数据而非物理截面；FAC 低于近阈共振缺失，**未使用任何任意缩放系数掩盖**。
+- 验证检查状态：已完成配置空间对照、NIST 能级对照、阈值/能量网格记录与用户网格非负性检查；**已通过 pfac 完成 Maxwellian 有效碰撞强度/速率积分表**：激发表 114 个跃迁 ×8 个 Te 点（912 行）全部有限且非负，电离表 10 个跃迁 ×8 个 Te 点（80 行）全部有限且非负；小/大配置匹配 60 条跃迁、480 个温度点，有效碰撞强度相对差中位 `10.43%`、最大 `956%`（个别弱/高激发通道对配置空间极敏感），说明配置空间尚未充分收敛，不能直接作为权威数据。FAC 输出速率列绝对单位尚需按手册/已知基准核验；**尚未完成**独立加密能量网格积分收敛、完整详细平衡与逐态 NIST 唯一映射、Ar I/Ar III 结构计算；`.ce/.ci` 阈值/拟合辅助行含负系数，属于拟合元数据而非物理截面；FAC 低于近阈共振缺失，**未使用任何任意缩放系数掩盖**。
+- Ar II 可见线波长约定复核：将本地 NIST Ar II 真空波长经 Peck–Reeder 标准空气色散转换后，3 条可见线 476.487/480.602/487.986 nm 与 NIST 标准空气波长差 ≤0.0006 nm（真空差约 0.133–0.137 nm），确认先前偏移是模型值使用空气波长但元数据标为真空的约定问题，而非合成能级能量偏移；研究审计保留，未静默修改冻结生产快照。
 - 结论：FAC 初始输出仅作为独立理论候选，未混入新数据驱动候选模型，也未冒充 R-matrix/实验/权威评估数据。
 
 ## 7. AKD-05 数据融合与物理推导
 
 - 严格复用现有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticProcess`、`KineticAdmissionManifest` 与 `AdmittedKinetics` 语义；未建立平行原子数据体系或平行求解器。新数据集构造为 `origin="external"`，显式 source IDs/版本/日期/原始哈希与许可状态；非生产准入，未调用 `load_admitted_kinetics` 绕过审批。
 - 统一处理：能级唯一能量/组态/宇称/简并度；cm²→m²、cm³/s→m³/s、cm⁶/s→m⁶/s、K/eV 由既有转换函数/`values_si()` 处理；截面→Maxwellian 速率复用现有 `average_maxwellian_ground_rates` / `average_excited_rate`；逆速率复用现有 Maxwellian 详细平衡/Klein-Rosseland 约定；未改变既有物理公式。未用零值填充缺失速率，未把电荷态总速率任意分配到逐态，未把 Maxwellian 速率当作任意 EEDF 截面，未把光发射截面对等为基元碰撞激发截面；不同物理定义（碰撞强度/速率/截面/有效系数）保持分开。
-- 源冲突报告 7 条：Ar II 可见线 NIST 真空约 0.13 nm 偏移；Puech/NGFSRDW 与对齐参数化速率相差中位约 5/34 倍；M2 15 态与 23 态基线强度/布居差异；air/vacuum 坐标约定差异；Ar II 动力学来源缺失；Ar III 边界缺失。全部保留并标记等待人工审查，不静默修正。
+- 源冲突报告 7 条：Ar II 可见线 NIST 真空偏移已由标准空气转换解释（模型值匹配 NIST 空气至 ≤0.0006 nm，元数据介质标错待人工审查）；Puech/NGFSRDW 与对齐参数化速率相差中位约 5/34 倍；M2 15 态与 23 态基线强度/布居差异；air/vacuum 坐标约定差异；Ar II 动力学来源缺失；Ar III 边界缺失。全部保留并标记等待人工审查，不静默修正。
 
 ## 8. AKD-06 科学计算验证
 
@@ -93,7 +95,7 @@
 | 目标能力 | 验收状态 | 关键依据与限制 |
 |---|---|---|
 | Ar I 可见与近红外主要诊断谱线 | **研究候选通过** | 29 条 NIST/M2 跃迁（667.7–1148.8 nm），公共数据 15 态候选可计算；仅 E3，人工审查/许可待办 |
-| Ar II 可见诊断谱线 | **阻塞** | 新公开候选为中性 Ar I；原 23 态 Ar II 仅代表性能级/合成速率；Ar II 可见线 NIST 真空坐标偏移疑点 |
+| Ar II 可见诊断谱线 | **阻塞** | 新公开候选为中性 Ar I；原 23 态 Ar II 仅代表性能级/合成速率；可见线坐标偏移已解释为 NIST 空气/真空标注约定（≤0.0006 nm），但 Ar II 动力学数据仍缺失 |
 | Maxwellian CR 稳态 | **中性 Ar I 通过；耦合 Ar I/Ar II 阻塞** | 新数据集与 M2 引擎逐温度等价；Ar I 电离/复合及 Ar II/Ar III 动力学缺已验证公共数据 |
 | 有依据的电离态分布及适用域 | **阻塞/部分边界** | Ar II/Ar III 有效电荷态分布仅可由原参数化模型给出，不能作为已验证预测；适用域 YAML 明示 |
 | 合法覆盖域内 EEDF 积分 | **通过（研究域）** | 54 对本地公共截面在现有 M2 EEDF 引擎中运行；Puech/NGFSRDW 许可/审查与阈值覆盖限制明确 |
@@ -113,6 +115,7 @@
 ```text
 .venv/Scripts/python.exe -m scripts.run_akd01_03_audit
 .venv/Scripts/python.exe -m scripts.run_akd04_fac_summary
+.venv/Scripts/python.exe -m scripts.run_akd06_ar_ii_wavelength_audit
 .venv/Scripts/python.exe -m scripts.run_akd04_07_validation
 ```
 

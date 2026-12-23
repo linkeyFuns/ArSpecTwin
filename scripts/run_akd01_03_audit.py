@@ -533,9 +533,9 @@ def _conflict_rows(hashes: dict[str, Any]) -> list[dict[str, Any]]:
             "conflict_id": "CONF-01", "topic": "Ar II visible vacuum wavelength",
             "source_a": "aligned model Ar II visible 476.487/480.602/487.986 nm (labelled vacuum)",
             "source_b": "NIST ASD Ar II vacuum snapshot nearest 476.620/480.736/488.123 nm",
-            "observed_difference": "0.1327/0.1344/0.1366 nm systematic offset",
-            "assessment": "likely air/vacuum convention or transcription mismatch; not silently corrected; blocks authoritative Ar II line identification",
-            "resolution_required": "human NIST review and explicit wavelength medium correction before production use",
+            "observed_difference": "0.1327/0.1344/0.1366 nm vs NIST vacuum; after standard-air conversion NIST wavelengths match aligned values to <=0.0006 nm",
+            "assessment": "resolved as air/vacuum convention mismatch for visible Ar II lines: aligned values are standard-air wavelengths but labelled vacuum; synthetic state energies not changed",
+            "resolution_required": "human NIST review; keep frozen production snapshot unchanged; label visible Ar II positions standard-air and re-derive vacuum energies explicitly in research mapping",
         },
         {
             "conflict_id": "CONF-02", "topic": "Ar I ground excitation rates",
