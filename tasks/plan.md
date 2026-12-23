@@ -1262,3 +1262,11 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 运行 `python docs/textbook/verify_textbook.py`（PASSED，0 broken links）；检查新增/修改文档 LF 行尾与任务记录 CRLF 行尾；未改生产代码/门禁/冻结契约。
 - [ ] 待负责人批准 P0：用本地 NIST Ar II 快照建立 8 态/6 跃迁唯一映射与结构替换影响评估，再决定是否进入模型；补记 OPEN-ADAS 与 2024 Ar II 作者请求回执/文献。
 - [ ] 待取得 OPEN-ADAS 书面许可、NIFS 注册、Arnold 2015 ADF09 原表或作者回传后，按 `V010F1_DATA_INTAKE_CHECKLIST` 做来源摘要、许可登记、单位/阈值/映射/详细平衡复核与独立审查；缺失 RR/TBR/激发初态 DR 继续阻塞或经负责人书面批准后做带影响预算的近似。
+
+## 2026-12-23 P0：NIST Ar II 映射与影响评估
+
+- [x] 核验本地 NIST Ar II 清单/原始 TSV 摘要并解析 83 能级/307 完整跃迁/2858 覆盖行；按精确组态+项+J 建立 8 个目标 Ar II 态唯一映射（零能量最近回退），记录与旧合成结构能量/简并度偏差。
+- [x] 核对三条设计可见线：NIST 边为 4p1→4s2（476.61968 nm 真空，A=6.4e7）、4p2→4s1（480.73635 nm，A=7.8e7）、4p3→4s3（488.12263 nm，A=8.23e7），空气换算与设计值差 <0.001 nm；记录旧 6 条 Ar II 合成跃迁的配对/线身份/A 偏差及全部 NIST 分支（4s1 无表列基态衰减；4p2 外部支路 42.58% 等）。
+- [x] 在保持旧参数化 Ar II 碰撞公式/索引配对下重建 20 条激发/退激发率并计算阈值/速率影响；在内存中构建 NIST 结构候选数据集（23 态、152 过程、43 跃迁），与基线比较 Te=2 eV/ne=1e17/总氩 1e18 稳态与三条设计线辐亮度，明确仅作 E3 结构敏感性反事实。
+- [x] 新增审计脚本 `scripts/audit_p0_ar_ii_nist_mapping.py`、测试 `tests/test_p0_ar_ii_mapping.py`、报告 `docs/P0_AR_II_NIST_MAPPING_IMPACT_REPORT.zh.md`；本地输出 `reports/p0-ar-ii-nist-mapping-20261223/`（不入库）；更新 V010F2 指针与任务记录。Ruff 通过、定向 pytest 10 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
+- [ ] 待负责人确认 8 态规范映射、三条可见线新配对、4s1 亚稳态损失策略及 4p 外部支路处理；确认后再决定是否修订 Ar II 辐射/碰撞拓扑并进入真实速率接入，未确认前保持生产模型不变与层 D `BLOCKED`。
