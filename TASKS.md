@@ -1,5 +1,15 @@
 # 当前任务
 
+## 2026-12-23 P1 生产接入（新 P1 混合预设）与 P2 准备（分支 codex/ar-cr-standard-data-audit，本地提交，未推送）
+
+负责人确认 P0 的 8 态映射与三条可见线配对，并批准 P1 候选（`zero_onset` 主政策、`keep_first` 重复行选择）进入生产模型；同步授权启动独立只读审查与 P2 许可/注册准备。按“新增版本、保留旧基线”实现：**旧 `atm01_ar_coupled_23state` / 2.0.0 基线保持不变，未修改旧默认值/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），未下载/导入新受限数据；全部保持 E3，层 D 仍 `BLOCKED`，工作台 `production_model_release` 仍 `not_released`、`real_kinetics_data_admitted` 仍 `False`。**
+
+- **核心模型**：`src/arspectwin/simulate/ar_coupled_theory.py` 新增 `ATM01_P1_PRESET_ID="atm01_ar_coupled_23state_lxcat_p1"`、`ATM01_P1_MODEL_VERSION="atm01-aligned-assumptions/3.0.0"`、`ATM01_P1_EVIDENCE_LABEL`、`P1LxcatSourceUnavailableError`、`build_aligned_atm01_dataset_p1`；`build_atm01_dataset`/`build_atm01_experiment_spec` 增加 `ar_i_rate_source`（默认仍 `"synthetic"`）。P1 预设通过既有 `M2PublicSourceRepository` 读取本地 Puech/NGFSRDW v0.2.0，在 `_TE_GRID` 上计算 54 对（108 条激发/退激发）速率与详细平衡逆过程，其余 44 条过程保持合成；新增 3 条 `restricted` LXCat 来源记录；数据集 `origin="synthetic"` 作为混合/未 external-admitted 标记，snapshot_id 为 `atm01-ar-coupled-23state-aligned-v3-lxcat-p1`；本地文件缺失抛 `P1LxcatSourceUnavailableError`，速率缓存按 `(project_root, onset_policy)`。
+- **工作台与前端**：`backend/coupled_cr_workbench.py` 新增 `CoupledCRPreset`（第三值）、状态能力项/选项与可用性检查（仅本地源存在时列出），`_build_spec` 路由 P1 并在缺源时抛 `SimulatorUnavailableError`（API 409），`simulate`/`scan`/`sensitivity` 响应接受新预设，归档 manifest capability_id 保留新预设；`frontend/src/workspaces/virtual-experiments/CoupledCRWorkbench.tsx` 仅当本地可用时显示新选项；`frontend/src/api/generated/api.generated.ts` 由 `python -m scripts.generate_openapi_types` 重新生成。
+- **测试与门禁**：新增 `tests/test_p1_production_preset.py`（默认基线不变、P1 缺失源错误、108 过程替换/来源/许可/详细平衡、工作台状态与稳态请求、P1/旧预设布居差异）。检查：Ruff 全过；`mypy src backend` 506 文件通过；`scripts.generate_openapi_types --check` 通过；`docs/textbook/verify_textbook.py` PASSED；`pytest tests/test_p1_production_preset.py tests/test_p1_ar_i_lxcat_rates.py tests/test_p0_ar_ii_mapping.py tests/test_atm01_ar_coupled_theory.py tests/test_atm02r_fusion.py tests/test_v013a_coupled_cr_workbench.py -q` **23 passed, 1 warning**（既有 Starlette 告警）；`tests/test_v011a_coupled_cr_engine.py` 12 passed（此前单项）；前端 `npm run lint` 0/0、`npm run test` 23 passed、`npm run build` 通过；`ar_coupled_theory.py` 保持原 CRLF 行尾。
+- **文档与 P2 准备**：发布 [P1 独立只读审查交接](docs/P1_INDEPENDENT_REVIEW_HANDOFF.zh.md)（固定提交、范围、重点清单、命令、边界）；新增 [P2 数据接入准备](docs/P2_DATA_ACCESS_PREPARATION_20261223.zh.md)（OPEN-ADAS 跟进、2024 作者催询、NIFS 注册说明、LXCat 政策、P2 接收门禁；所有草稿含占位符，未发送、未注册、未下载）；P1 报告新增 §9 生产接入记录；V010F2 审计更新指针；本轮无原始或受限派生产品入库。
+- **待独立审查/负责人动作**：对上述本地提交做全新只读独立审查（重点核对旧基线不变、P1 速率与 `dcaa2e5` 候选表一致、来源/许可与缺失源错误路径、混合 origin 标签解释、工作台/前端接线与测试）；独立审查通过后再由负责人决定推送/合并。P2 需负责人亲自完成并归档 OPEN-ADAS 书面许可回执、补记 2024 论文题名/DOI/作者回执、注册 NIFS 并确认使用条款；未回执前不下载受限数据。
+
 ## 2026-12-23 P1：Ar I LXCat（Puech / NGFSRDW v0.2.0）审查与候选速率（分支 codex/ar-cr-standard-data-audit，本地提交，未推送）
 
 负责人已确认 P0 的 8 态映射与三条可见线配对并批准 P1。P1 完成本地 Puech/NGFSRDW 数据核验、Ar I 15 态拓扑映射、候选 Maxwellian 速率、阈值/重复冲突审查与 23 态内存稳态反事实；**未修改 `src/`、`backend/`、生产模型/速率/默认假设/容差/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），未下载/导入受限数据，全部保持 E3，层 D 仍 `BLOCKED`。**

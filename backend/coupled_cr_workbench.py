@@ -19,7 +19,10 @@ from arspectwin.infer.unified_problem import ParameterSpec
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.ar_coupled_theory import (
     ATM01_EVIDENCE_LABEL,
+    ATM01_P1_EVIDENCE_LABEL,
+    ATM01_P1_PRESET_ID,
     ATM01_PRESET_ID,
+    P1LxcatSourceUnavailableError,
     build_atm01_experiment_spec,
     solve_atm01_steady,
 )
@@ -63,6 +66,25 @@ _EVIDENCE_NOTE = (
     "Synthetic E3 software validation only; not real-plasma diagnostic evidence. "
     "Layer D remains BLOCKED and no real kinetics data are admitted."
 )
+CoupledCRPreset = Literal[
+    "synthetic_two_level",
+    "atm01_ar_coupled_23state",
+    "atm01_ar_coupled_23state_lxcat_p1",
+]
+
+
+def _p1_lxcat_available() -> bool:
+    """Whether local Puech/NGFSRDW v0.2.0 sources for the P1 preset are present."""
+
+    try:
+        from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
+
+        repo = M2PublicSourceRepository.for_project_root(PROJECT_ROOT)
+        return not repo.missing_paths()
+    except Exception:
+        return False
+
+
 
 
 def _now() -> str:
@@ -120,7 +142,7 @@ def _reject_steady_transient_fields(
 
 
 class CoupledCRSimulateRequest(StrictModel):
-    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+    preset: CoupledCRPreset = (
         "synthetic_two_level"
     )
     mode: Literal["steady", "transient"] = "steady"
@@ -169,7 +191,7 @@ class CoupledCRScanRequest(CoupledCRSimulateRequest):
 
 
 class CoupledCRSensitivityRequest(StrictModel):
-    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+    preset: CoupledCRPreset = (
         "synthetic_two_level"
     )
     mode: Literal["steady", "transient"] = "steady"
@@ -223,7 +245,7 @@ class CoupledCRStatusResponse(StrictModel):
 
 class CoupledCRSimulateResponse(StrictModel):
     run_id: str | None = None
-    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+    preset: CoupledCRPreset = (
         "synthetic_two_level"
     )
     mode: Literal["steady", "transient"]
@@ -247,7 +269,7 @@ class CoupledCRSimulateResponse(StrictModel):
 
 class CoupledCRScanResponse(StrictModel):
     run_id: str | None = None
-    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+    preset: CoupledCRPreset = (
         "synthetic_two_level"
     )
     experiment_id: str
@@ -280,7 +302,7 @@ class CoupledCRUncertaintySource(StrictModel):
 
 class CoupledCRSensitivityResponse(StrictModel):
     run_id: str | None = None
-    preset: Literal["synthetic_two_level", "atm01_ar_coupled_23state"] = (
+    preset: CoupledCRPreset = (
         "synthetic_two_level"
     )
     problem_id: str
@@ -432,15 +454,9 @@ class CoupledCRWorkbenchService:
 
     def status(self) -> CoupledCRStatusResponse:
         capability = dict(SYNTHETIC_COUPLED_CR_CAPABILITY)
-        capability["available_presets"] = ["synthetic_two_level", "atm01_ar_coupled_23state"]
-        capability["default_preset"] = "synthetic_two_level"
-        capability["atm01_preset"] = {
-            "preset": ATM01_PRESET_ID,
-            "state_count": 23,
-            "species": ["Ar I (15 states)", "Ar II (8 states)"],
-            "evidence_label": ATM01_EVIDENCE_LABEL,
-        }
-        capability["preset_options"] = [
+        p1_available = _p1_lxcat_available()
+        available_presets = ["synthetic_two_level", ATM01_PRESET_ID]
+        preset_options: list[dict[str, Any]] = [
             {
                 "id": "synthetic_two_level",
                 "label": "三能级合成夹具（软件测试）",
@@ -456,6 +472,32 @@ class CoupledCRWorkbenchService:
                 "evidence_label": ATM01_EVIDENCE_LABEL,
             },
         ]
+        if p1_available:
+            available_presets.append(ATM01_P1_PRESET_ID)
+            preset_options.append({
+                "id": ATM01_P1_PRESET_ID,
+                "label": "Ar I/Ar II 23 态 P1 LXCat 来源预设（本地数据/E3）",
+                "state_count": 23,
+                "evidence_level": "E3",
+                "evidence_label": ATM01_P1_EVIDENCE_LABEL,
+            })
+        capability["available_presets"] = available_presets
+        capability["default_preset"] = "synthetic_two_level"
+        capability["atm01_preset"] = {
+            "preset": ATM01_PRESET_ID,
+            "state_count": 23,
+            "species": ["Ar I (15 states)", "Ar II (8 states)"],
+            "evidence_label": ATM01_EVIDENCE_LABEL,
+        }
+        capability["atm01_p1_preset_available"] = p1_available
+        if p1_available:
+            capability["atm01_p1_preset"] = {
+                "preset": ATM01_P1_PRESET_ID,
+                "state_count": 23,
+                "species": ["Ar I (15 states)", "Ar II (8 states)"],
+                "evidence_label": ATM01_P1_EVIDENCE_LABEL,
+            }
+        capability["preset_options"] = preset_options
         return CoupledCRStatusResponse(capability=capability)
 
     def _build_spec(
@@ -466,22 +508,33 @@ class CoupledCRWorkbenchService:
             if (mode if mode is not None else getattr(request, "mode", "steady")) == "transient"
             else "steady"
         )
-        if getattr(request, "preset", "synthetic_two_level") == ATM01_PRESET_ID:
-            return build_atm01_experiment_spec(
-                experiment_id=experiment_id,
-                mode=resolved_mode,
-                electron_temperature_eV=float(request.electron_temperature_eV),
-                electron_density_m3=float(request.electron_density_m3),
-                pulse_duration_s=float(getattr(request, "pulse_duration_s", 0.2)),
-                afterglow_duration_s=float(getattr(request, "afterglow_duration_s", 1.0)),
-                initial_population_scale=float(
-                    getattr(request, "initial_population_scale", 1.0)
-                ),
-                exposure_window_s=(
-                    float(getattr(request, "exposure_start_s", 0.0)),
-                    float(getattr(request, "exposure_end_s", 0.2)),
-                ),
-            )
+        preset = getattr(request, "preset", "synthetic_two_level")
+        if preset in (ATM01_PRESET_ID, ATM01_P1_PRESET_ID):
+            p1 = preset == ATM01_P1_PRESET_ID
+            if p1 and not _p1_lxcat_available():
+                raise SimulatorUnavailableError(
+                    "P1 local LXCat source files (Puech/NGFSRDW v0.2.0) are unavailable"
+                )
+            try:
+                return build_atm01_experiment_spec(
+                    experiment_id=experiment_id,
+                    mode=resolved_mode,
+                    electron_temperature_eV=float(request.electron_temperature_eV),
+                    electron_density_m3=float(request.electron_density_m3),
+                    pulse_duration_s=float(getattr(request, "pulse_duration_s", 0.2)),
+                    afterglow_duration_s=float(getattr(request, "afterglow_duration_s", 1.0)),
+                    initial_population_scale=float(
+                        getattr(request, "initial_population_scale", 1.0)
+                    ),
+                    exposure_window_s=(
+                        float(getattr(request, "exposure_start_s", 0.0)),
+                        float(getattr(request, "exposure_end_s", 0.2)),
+                    ),
+                    ar_i_rate_source="lxcat_puech_ngfsrdw" if p1 else "synthetic",
+                    project_root=PROJECT_ROOT,
+                )
+            except P1LxcatSourceUnavailableError as error:
+                raise SimulatorUnavailableError(str(error)) from error
         return build_synthetic_coupled_cr_spec(
             experiment_id=experiment_id,
             mode=resolved_mode,
@@ -512,7 +565,7 @@ class CoupledCRWorkbenchService:
             prediction = evaluate_coupled_cr_experiment(spec, None, seed=request.noisy_seed)
             state_ids: list[str] | None = None
             populations: list[list[float]] | None = None
-            if request.preset == ATM01_PRESET_ID:
+            if request.preset in (ATM01_PRESET_ID, ATM01_P1_PRESET_ID):
                 total_argon = dict(spec.totals_m3).get("Ar", 1.0e18)
                 period = spec.periods[0]
                 steady = solve_atm01_steady(
@@ -841,8 +894,10 @@ class CoupledCRWorkbenchService:
             "schema_version": "1.1.0",
             "status": "synthetic_workbench_only",
             "capability_id": (
-                ATM01_PRESET_ID
-                if getattr(request, "preset", "synthetic_two_level") == ATM01_PRESET_ID
+                getattr(request, "preset", "synthetic_two_level")
+                if getattr(request, "preset", "synthetic_two_level") in (
+                    ATM01_PRESET_ID, ATM01_P1_PRESET_ID,
+                )
                 else SYNTHETIC_COUPLED_CR_CAPABILITY_ID
             ),
             "preset": getattr(request, "preset", "synthetic_two_level"),

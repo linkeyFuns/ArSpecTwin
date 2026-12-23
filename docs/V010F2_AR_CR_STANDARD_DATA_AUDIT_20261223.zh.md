@@ -1,6 +1,6 @@
 # V010F2 Ar CR 标准数据全网检索审计与分阶段替换路线图
 
-> **2026-12-23 P1 更新**：负责人已确认 P0 的 8 态映射与三条可见线配对并批准 P1；P1 完成本地 Puech/NGFSRDW v0.2.0 审查：14 条基态激发 + 34 条逐级 + 6 条 4s 混合（共 54 对、108 条过程）与对齐拓扑一致，候选速率相对旧合成差异显著，6 条逐级缺口与 Puech 总电离末态分配保持阻塞。结果见 [P1 Ar I LXCat 审查报告](P1_AR_I_LXCAT_REVIEW_REPORT.zh.md)；未改生产模型/门禁，层 D 仍 `BLOCKED`。
+> **2026-12-23 P1 更新**：负责人已确认 P0 的 8 态映射与三条可见线配对并批准 P1；P1 完成本地 Puech/NGFSRDW v0.2.0 审查：14 条基态激发 + 34 条逐级 + 6 条 4s 混合（共 54 对、108 条过程）与对齐拓扑一致，候选速率相对旧合成差异显著，6 条逐级缺口与 Puech 总电离末态分配保持阻塞。结果见 [P1 Ar I LXCat 审查报告](P1_AR_I_LXCAT_REVIEW_REPORT.zh.md)。其后负责人批准 P1 以 `zero_onset`/`keep_first` 接入新混合预设 `atm01_ar_coupled_23state_lxcat_p1`（旧 2.0.0 基线不变）；独立审查交接与 P2 许可准备见 [P1 独立审查交接](P1_INDEPENDENT_REVIEW_HANDOFF.zh.md)、[P2 数据接入准备](P2_DATA_ACCESS_PREPARATION_20261223.zh.md)。层 D 仍 `BLOCKED`。
 
 > **2026-12-23 P0 更新**：负责人已批准 P0 Ar II 映射影响评估；8 个目标 Ar II 态已按精确组态项 J 唯一绑定本地 NIST ASD 5.12，三条设计线改为 `4p1→4s2`（476.62 nm 真空）、`4p2→4s1`（480.74 nm）、`4p3→4s3`（488.12 nm）；`4s1 (4P5/2)` 在本地 NIST 快照无完整表列基态衰减，`4p2` 有 42.58% 总 A 落在 8 态外。反事实稳态表明不能只替换结构。结果见 [P0 映射影响报告](P0_AR_II_NIST_MAPPING_IMPACT_REPORT.zh.md)；未改生产模型/速率/门禁，层 D 仍 `BLOCKED`。
 

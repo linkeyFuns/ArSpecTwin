@@ -1,6 +1,6 @@
 # P1：Ar I LXCat（Puech / NGFSRDW v0.2.0）数据审查、候选速率与影响评估报告
 
-日期：2026-12-23。分支：`codex/ar-cr-standard-data-audit`（起始 `main@5ee3493`，P0 映射提交 `68cfe83`）。状态：**P1 本地数据审查与候选速率评估完成；负责人已确认 P0 的 8 态映射与三条可见线配对并批准进入 P1。未修改生产模型、速率、默认假设、容差、门禁或冻结契约，未下载/导入新受限数据；全部结果仍为 E3 合成/理论反事实。**
+日期：2026-12-23。分支：`codex/ar-cr-standard-data-audit`（起始 `main@5ee3493`，P0 映射提交 `68cfe83`）。状态：**P1 本地数据审查与候选速率评估完成；负责人已确认 P0 的 8 态映射与三条可见线配对并批准进入 P1。本报告 §1–§8 记录审查阶段（当时未改生产模型）；随后负责人批准采用 `zero_onset` 主政策、`keep_first` 重复行选择，已将 P1 候选接入新混合预设 `atm01_ar_coupled_23state_lxcat_p1`（旧 `atm01_ar_coupled_23state` / 2.0.0 基线保持不变），见 §9 与 [P1 独立审查交接](P1_INDEPENDENT_REVIEW_HANDOFF.zh.md)。除新预设外，未修改旧生产模型/默认值/门禁/冻结契约；未下载/导入新受限原始数据；全部结果仍为 E3 合成/理论混合反事实。**
 
 ## 1. 结论摘要
 
@@ -163,3 +163,13 @@ Ar I 激发态布居变化（`ar_i_steady_state_impact.csv`，仅列代表态；
 - [tests/test_p1_ar_i_lxcat_rates.py](../tests/test_p1_ar_i_lxcat_rates.py)
 
 本轮未修改 `src/`、`backend/`、冻结契约或任何生产清单；`contract_v2.py` blob 仍为 `7a450905fba892d1a7f920458a69256384c46160`。Ruff、定向 pytest 与 `docs/textbook/verify_textbook.py` 结果见任务记录。
+
+## 9. 负责人批准后的生产接入
+
+2026-12-23 负责人确认 P0 的 8 态映射与三条可见线配对并批准 P1；随后批准 P1 候选以 `zero_onset`、`keep_first` 进入生产模型。已按“新建版本、保留旧基线”的原则实现：
+
+- 新增常量 `ATM01_P1_PRESET_ID = "atm01_ar_coupled_23state_lxcat_p1"`、`ATM01_P1_MODEL_VERSION = "atm01-aligned-assumptions/3.0.0"`、`ATM01_P1_EVIDENCE_LABEL`、`P1LxcatSourceUnavailableError`。
+- 新增 `build_aligned_atm01_dataset_p1(assumptions=None, *, onset_policy="zero_onset", project_root=None)`；`build_atm01_dataset` 与 `build_atm01_experiment_spec` 新增关键字参数 `ar_i_rate_source`（默认仍 `"synthetic"`，旧行为不变），仅替换 54 对 Ar I 激发/退激发（108 条过程），保留其余 44 条合成过程与 6 条逐级缺口；来源记录为 `restricted`，数据集 `origin="synthetic"` 作为混合/未 external-admitted 标记并附明确 evidence label。
+- 后端工作台 `CoupledCRPreset` 与状态能力增加新预设，仅在本机 Puech/NGFSRDW v0.2.0 文件可用时列出；`simulate`/`scan`/`sensitivity` 接受新预设并在缺数据时返回不可用错误；前端 `CoupledCRWorkbench.tsx` 增加对应选项，OpenAPI TS 类型重新生成。
+- 本地数据缓存按 `(project_root, onset_policy)` 复用；不复制或提交任何 LXCat 原始/受限派生数据；旧基线数据集身份与默认调用保持不变。
+- 独立只读审查交接见 [P1_INDEPENDENT_REVIEW_HANDOFF.zh.md](P1_INDEPENDENT_REVIEW_HANDOFF.zh.md)；P2 许可/注册准备见 [P2_DATA_ACCESS_PREPARATION_20261223.zh.md](P2_DATA_ACCESS_PREPARATION_20261223.zh.md)。独立审查尚未完成，层 D 仍 `BLOCKED`，工作台全局 `production_model_release` 仍 `not_released`、`real_kinetics_data_admitted` 仍 `False`。

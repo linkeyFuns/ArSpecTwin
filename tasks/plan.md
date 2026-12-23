@@ -1279,3 +1279,12 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 新增 `scripts/audit_p1_ar_i_lxcat_rates.py`、`tests/test_p1_ar_i_lxcat_rates.py`、`docs/P1_AR_I_LXCAT_REVIEW_REPORT.zh.md`；本地输出 `reports/p1-ar-i-lxcat-rates-20261223/`（不入库）；更新 P0 报告批准记录、V010F2 指针与任务记录。Ruff 通过、定向 pytest 12 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
 - [ ] 待负责人决定 P1 候选速率采用范围/阈值政策/重复行政策与是否进入生产（需独立科学审查）；当前保持基线生产模型不变与层 D `BLOCKED`。
 - [ ] P2 及后续：取得 OPEN-ADAS 书面许可/原表、2024 Ar II 作者数据、NIFS 注册；评估 BSR/IST-Lisbon/Biagi 交叉核对；处理 6 条逐级缺口、Puech 总电离末态分配、4s/4p 电子淬灭与 4p 混合。
+
+## 2026-12-23 P1 生产接入（新混合预设）与 P2 准备
+
+- [x] 保留旧 `atm01_ar_coupled_23state` / 2.0.0 基线不变；新增 `atm01_ar_coupled_23state_lxcat_p1` / `atm01-aligned-assumptions/3.0.0` 混合预设与 `build_aligned_atm01_dataset_p1`，以本地 Puech/NGFSRDW v0.2.0 的 `zero_onset`/`keep_first` 速率替换 108 条 Ar I 激发/退激发过程（其余 44 条保持合成，来源记录 `restricted`，缺失源抛明确错误）。
+- [x] 接入后端工作台（预设能力/选项、可用性门控、simulate/scan/sensitivity、归档 capability_id）与前端预设选项，重新生成 OpenAPI TypeScript 声明；新增 `tests/test_p1_production_preset.py` 覆盖基线不变、速率/详细平衡、许可/缺失源错误与工作台请求。
+- [x] 发布 `docs/P1_INDEPENDENT_REVIEW_HANDOFF.zh.md`（独立只读审查范围/清单/命令/边界）与 `docs/P2_DATA_ACCESS_PREPARATION_20261223.zh.md`（OPEN-ADAS/2024 作者/NIFS/LXCat 跟进草稿与接收门禁；未发送/未注册/未下载）；更新 P1 报告 §9、V010F2 指针与任务记录。
+- [x] 门禁：Ruff、mypy 506 文件、OpenAPI 生成检查、`verify_textbook.py`、定向 pytest 23 passed（1 既有告警）、`test_v011a` 12 passed、前端 lint/test 23/build 通过；`contract_v2.py` blob 不变；`src/arspectwin/simulate/ar_coupled_theory.py` 恢复 CRLF。
+- [ ] 独立只读审查本提交（旧基线身份、P1 速率与 P1 报告一致、许可/来源标签、混合 origin/边缘行为、前后端接线、无受限数据入库）；审查通过后由负责人决定推送/合并。
+- [ ] P2 需负责人归档 OPEN-ADAS 书面许可与回执、补记 2024 论文题名/DOI 与作者回执、完成 NIFS 注册申请；收到授权/数据前不下载，不改层 D `BLOCKED`。

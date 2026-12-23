@@ -25,7 +25,7 @@ type ResultView =
 
 type RequestStatus = 'idle' | 'pending' | 'valid' | 'stale' | 'failed' | 'cancelled'
 
-type TheoryPreset = 'synthetic_two_level' | 'atm01_ar_coupled_23state'
+type TheoryPreset = 'synthetic_two_level' | 'atm01_ar_coupled_23state' | 'atm01_ar_coupled_23state_lxcat_p1'
 
 interface FormState {
   preset: TheoryPreset
@@ -283,12 +283,17 @@ export function CoupledCRWorkbench() {
   const presetOptions = Array.isArray(capability?.preset_options)
     ? capability.preset_options as Array<Record<string, unknown>>
     : []
+  const p1PresetAvailable = presetOptions.some(
+    (item) => item.id === 'atm01_ar_coupled_23state_lxcat_p1',
+  )
   const activePresetInfo = presetOptions.find((item) => item.id === form.preset)
   const activePresetLabel = typeof activePresetInfo?.label === 'string'
     ? activePresetInfo.label
-    : form.preset === 'atm01_ar_coupled_23state'
-      ? 'Ar I/Ar II 23 态耦合理论预设'
-      : '三能级合成夹具'
+    : form.preset === 'atm01_ar_coupled_23state_lxcat_p1'
+      ? 'Ar I/Ar II 23 态 P1 LXCat 来源预设（本地数据/E3）'
+      : form.preset === 'atm01_ar_coupled_23state'
+        ? 'Ar I/Ar II 23 态耦合理论预设'
+        : '三能级合成夹具'
 
   return (
     <div className="space-y-4">
@@ -317,6 +322,11 @@ export function CoupledCRWorkbench() {
             onChange={(e) => updateForm({ preset: e.target.value as TheoryPreset })}
           >
             <option value="atm01_ar_coupled_23state">Ar I/Ar II 23 态耦合理论预设（假设/E2-E3）</option>
+            {p1PresetAvailable && (
+              <option value="atm01_ar_coupled_23state_lxcat_p1">
+                Ar I/Ar II 23 态 P1 LXCat 来源预设（本地数据/E3）
+              </option>
+            )}
             <option value="synthetic_two_level">三能级合成夹具（软件测试）</option>
           </select>
         </Field>
@@ -446,7 +456,7 @@ export function CoupledCRWorkbench() {
       </div>
 
       <div className="workbench-card flex flex-wrap items-center gap-2 text-xs text-slate-600">
-        <InfoBadge tone={form.preset === 'atm01_ar_coupled_23state' ? 'ok' : 'warn'}>
+        <InfoBadge tone={form.preset !== 'synthetic_two_level' ? 'ok' : 'warn'}>
           {activePresetLabel}
         </InfoBadge>
         <span>
