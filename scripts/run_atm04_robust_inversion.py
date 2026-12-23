@@ -10,6 +10,7 @@ import json
 import math
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 from uuid import uuid4
 
@@ -55,6 +56,8 @@ BOUNDS_NE = (1.0e15, 1.0e22)
 TOLERANCE_TE = 0.05
 TOLERANCE_NE = 0.10
 LOW_SIGNAL_LINE_SUM = 5.0e-5
+PIXEL_STARTS = ((2.0, 1.0e17), (1.25, 3.0e16), (3.0, 3.0e17))
+PIXEL_MAX_EVALUATIONS_PER_START = 160
 STRATEGIES = (
     "baseline_160",
     "per_start_multistart",
@@ -354,68 +357,234 @@ def _result_row(
     }
 
 
-def _pixel_spot_checks(
-    sample_rows: list[dict[str, str]],
-    *,
-    max_cases: int = 2,
-) -> list[dict[str, Any]]:
+def _run_pixel_blind_case(task: dict[str, Any]) -> dict[str, Any]:
     from arspectwin.infer.unified_problem import ParameterSpec
-    from arspectwin.simulate.coupled_cr_experiment import make_coupled_cr_observation
+    from arspectwin.simulate.coupled_cr_experiment import (
+        make_coupled_cr_forward_predictor,
+        make_coupled_cr_observation,
+    )
     from arspectwin.simulate.coupled_cr_inversion import solve_coupled_cr_inversion
 
-    core_rows = [
-        row for row in sample_rows
-        if row["split"] == "blind" and row["layer"] == "core_aligned_23state"
-    ][:max_cases]
-    out = []
-    for row in core_rows:
-        te = float(row["electron_temperature_eV"])
-        ne = float(row["electron_density_m3"])
-        spec = build_atm01_experiment_spec(
-            experiment_id=f"atm04-pixel-{row['sample_id']}",
-            mode="steady",
-            electron_temperature_eV=te,
-            electron_density_m3=ne,
-            total_argon_m3=float(row["total_argon_m3"]),
-        )
-        observation = make_coupled_cr_observation(
-            spec, {"electron_temperature_eV": te, "electron_density_m3": ne},
-            observation_id=f"pixel-{row['sample_id']}", noisy_seed=101,
-            noise_model="synthetic_poisson_variance",
-        )
+    case_id = str(task["case_id"])
+    truth_layer = str(task["truth_layer"])
+    truth_te = float(task["truth_te"])
+    truth_ne = float(task["truth_ne"])
+    array_kind = str(task["array_kind"])
+    npz_index = int(task["npz_index"])
+    npz = np.load(task["npz_path"], allow_pickle=False)
+    if array_kind == "aligned":
+        expected = np.asarray(npz["aligned_expected_counts"][npz_index], dtype=np.float64)
+        sampled = np.asarray(npz["aligned_sampled_counts_seed101"][npz_index], dtype=np.float64)
+        centers = np.asarray(npz["aligned_pixel_centers_m"], dtype=np.float64)
+    else:
+        expected = np.asarray(npz["eedf_expected_counts"][npz_index], dtype=np.float64)
+        sampled = np.asarray(npz["eedf_sampled_counts_seed101"][npz_index], dtype=np.float64)
+        centers = np.asarray(npz["eedf_pixel_centers_m"], dtype=np.float64)
+    spec = build_atm01_experiment_spec(
+        experiment_id=f"atm04-pixel-full-{case_id}",
+        mode="steady",
+        electron_temperature_eV=2.0,
+        electron_density_m3=1.0e17,
+        total_argon_m3=1.0e18,
+    )
+    template = make_coupled_cr_observation(
+        spec, {"electron_temperature_eV": 2.0, "electron_density_m3": 1.0e17},
+        observation_id=f"atm04-pixel-full-{case_id}", noisy_seed=101,
+        noise_model="synthetic_poisson_variance",
+    )
+    if not np.allclose(centers, template.coordinate_m, rtol=1e-12, atol=0.0):
+        raise ValueError(f"historical pixel centers do not match instrument for {case_id}")
+    variance = np.maximum(expected, 0.0) + 1.0
+    provenance = dict(template.source_provenance)
+    provenance["historical_observation_source"] = (
+        f"atm03_full_instrument_observations.npz:{array_kind}_sampled_counts_seed101[{npz_index}]"
+    )
+    provenance["historical_expected_source"] = (
+        f"atm03_full_instrument_observations.npz:{array_kind}_expected_counts[{npz_index}]"
+    )
+    observation = dataclasses.replace(
+        template, values=sampled, raw_counts=sampled, variance=variance,
+        source_provenance=provenance,
+    )
+    forward_predictor = make_coupled_cr_forward_predictor(spec)
+    valid_mask = np.asarray(observation.valid_mask, dtype=np.bool_)
+    obs_values = np.asarray(observation.values, dtype=np.float64)
+    obs_variance = np.asarray(observation.variance, dtype=np.float64)
+
+    def objective_at(est_te: float | None, est_ne: float | None) -> float | None:
+        if est_te is None or est_ne is None:
+            return None
+        pred = forward_predictor({
+            "electron_temperature_eV": float(est_te),
+            "electron_density_m3": float(est_ne),
+        })
+        return float(np.sum(
+            ((pred[valid_mask] - obs_values[valid_mask]) ** 2) / obs_variance[valid_mask]
+        ))
+
+    started = time.perf_counter()
+    candidates: list[dict[str, Any]] = []
+    solved: list[dict[str, Any]] = []
+    total_evaluations = 0
+    for start_index, (start_te, start_ne) in enumerate(PIXEL_STARTS):
         params = (
-            ParameterSpec(name="electron_temperature_eV", unit="eV", role="free", value=2.0,
-                          lower=BOUNDS_TE[0], upper=BOUNDS_TE[1], transform="log"),
-            ParameterSpec(name="electron_density_m3", unit="m-3", role="free", value=1.0e17,
-                          lower=BOUNDS_NE[0], upper=BOUNDS_NE[1], transform="log"),
+            ParameterSpec(
+                name="electron_temperature_eV", unit="eV", role="free",
+                value=float(start_te), lower=BOUNDS_TE[0], upper=BOUNDS_TE[1], transform="log",
+            ),
+            ParameterSpec(
+                name="electron_density_m3", unit="m-3", role="free",
+                value=float(start_ne), lower=BOUNDS_NE[0], upper=BOUNDS_NE[1], transform="log",
+            ),
         )
-        started = time.perf_counter()
         report = solve_coupled_cr_inversion(
-            spec, problem_id=f"atm04-pixel-{row['sample_id']}",
+            spec, problem_id=f"atm04-pixel-full-{case_id}-start{start_index}",
             parameter_specs=params, observation=observation,
-            max_evaluations=160, relative_solution_tolerance=1.0e-3,
+            max_evaluations=PIXEL_MAX_EVALUATIONS_PER_START,
+            relative_solution_tolerance=1.0e-3,
         )
-        elapsed = time.perf_counter() - started
         est = report.result.estimated_physical or {}
         est_te = est.get("electron_temperature_eV")
         est_ne = est.get("electron_density_m3")
-        out.append({
-            "case_id": row["sample_id"],
-            "instrument_pixels": 128,
-            "observation_source": "actual sample generation regenerated with Poisson seed 101",
-            "max_evaluations": 160,
-            "status": report.result.status,
+        objective = objective_at(est_te, est_ne)
+        evals = int(report.result.evaluations)
+        total_evaluations += evals
+        te_signed = None if est_te is None else (float(est_te) - truth_te) / truth_te
+        ne_signed = None if est_ne is None else (float(est_ne) - truth_ne) / truth_ne
+        candidates.append({
+            "case_id": case_id,
+            "truth_layer": truth_layer,
+            "start_index": start_index,
+            "start_temperature_eV": float(start_te),
+            "start_density_m3": float(start_ne),
+            "fit_status": report.result.status,
             "reason_code": report.result.reason_code,
-            "evaluations": int(report.result.evaluations),
-            "temperature_relative_error": (
-                None if est_te is None else abs(est_te - te) / te
-            ),
-            "density_relative_error": (
-                None if est_ne is None else abs(est_ne - ne) / ne
-            ),
-            "elapsed_s": elapsed,
+            "evaluations": evals,
+            "objective_chi2_observation_only": objective,
+            "estimated_temperature_eV": None if est_te is None else float(est_te),
+            "estimated_density_m3": None if est_ne is None else float(est_ne),
+            "temperature_relative_error": te_signed,
+            "density_relative_error": ne_signed,
+            "local_full_rank": bool(report.identifiability.is_locally_full_rank),
+            "reliability_verdict": report.reliability.verdict,
+            "accepted": bool(report.accepted),
         })
-    return out
+        solved.append({
+            "index": start_index, "report": report, "est_te": est_te,
+            "est_ne": est_ne, "obj": objective,
+        })
+    converged = [
+        item for item in solved
+        if item["report"].result.status == "converged" and item["obj"] is not None
+    ]
+    if converged:
+        selected = min(converged, key=lambda item: float(item["obj"]))
+        budget_rule = "min_observation_chi2_among_converged_independent_per_start_160"
+    else:
+        finite = [item for item in solved if item["obj"] is not None]
+        selected = (
+            min(finite, key=lambda item: float(item["obj"])) if finite else solved[0]
+        )
+        budget_rule = "all_starts_nonconverged_best_observation_chi2_retained"
+    elapsed = time.perf_counter() - started
+    report = selected["report"]
+    est_te = selected["est_te"]
+    est_ne = selected["est_ne"]
+    te_signed = None if est_te is None else (float(est_te) - truth_te) / truth_te
+    ne_signed = None if est_ne is None else (float(est_ne) - truth_ne) / truth_ne
+    converged_selected = (
+        report.result.status == "converged" and est_te is not None and est_ne is not None
+    )
+    full_rank = bool(report.identifiability.is_locally_full_rank)
+    accuracy = bool(
+        converged_selected and full_rank
+        and te_signed is not None and ne_signed is not None
+        and abs(te_signed) <= TOLERANCE_TE and abs(ne_signed) <= TOLERANCE_NE
+    )
+    row = {
+        "case_id": case_id,
+        "truth_layer": truth_layer,
+        "instrument_pixels": 128,
+        "observation_source": (
+            "historical atm03_full instrument_observations.npz sampled_counts_seed101"
+        ),
+        "array_kind": array_kind,
+        "max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
+        "multistart_starts": len(PIXEL_STARTS),
+        "selected_start_index": int(selected["index"]),
+        "budget_rule": budget_rule,
+        "total_evaluations_across_starts": total_evaluations,
+        "status": report.result.status,
+        "reason_code": report.result.reason_code,
+        "evaluations": int(report.result.evaluations),
+        "objective_chi2_observation_only": selected["obj"],
+        "truth_temperature_eV": truth_te,
+        "truth_density_m3": truth_ne,
+        "estimated_temperature_eV": None if est_te is None else float(est_te),
+        "estimated_density_m3": None if est_ne is None else float(est_ne),
+        "temperature_relative_error": te_signed,
+        "density_relative_error": ne_signed,
+        "abs_temperature_relative_error": None if te_signed is None else abs(te_signed),
+        "abs_density_relative_error": None if ne_signed is None else abs(ne_signed),
+        "accuracy_pass": accuracy,
+        "local_full_rank": full_rank,
+        "reliability_verdict": report.reliability.verdict,
+        "reliability_accepted": bool(report.accepted),
+        "elapsed_s": elapsed,
+    }
+    return {"row": row, "candidates": candidates}
+
+
+def _pixel_blind_checks(
+    sample_rows: list[dict[str, str]],
+    *,
+    max_cases: int,
+    workers: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    if max_cases <= 0:
+        return [], []
+    npz_path = str(ATM03_RUN / "instrument_observations.npz")
+    npz = np.load(npz_path, allow_pickle=False)
+    aligned_index = {
+        str(value): idx for idx, value in enumerate(npz["aligned_sample_ids"])
+    }
+    eedf_index = {str(value): idx for idx, value in enumerate(npz["eedf_sample_ids"])}
+    tasks: list[dict[str, Any]] = []
+    for row in sample_rows:
+        if row["split"] != "blind":
+            continue
+        sample_id = row["sample_id"]
+        if row["layer"] == "eedf_shape_public_ar1":
+            if sample_id not in eedf_index:
+                continue
+            truth_te = float(row["reference_temperature_eV"])
+            array_kind = "eedf"
+            npz_index = eedf_index[sample_id]
+        else:
+            if sample_id not in aligned_index:
+                continue
+            truth_te = float(row["electron_temperature_eV"])
+            array_kind = "aligned"
+            npz_index = aligned_index[sample_id]
+        tasks.append({
+            "case_id": sample_id,
+            "truth_layer": row["layer"],
+            "truth_te": truth_te,
+            "truth_ne": float(row["electron_density_m3"]),
+            "array_kind": array_kind,
+            "npz_index": npz_index,
+            "npz_path": npz_path,
+        })
+        if len(tasks) >= max_cases:
+            break
+    if workers <= 1:
+        results = [_run_pixel_blind_case(task) for task in tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_run_pixel_blind_case, tasks))
+    rows = [item["row"] for item in results]
+    candidate_rows = [cand for item in results for cand in item["candidates"]]
+    return rows, candidate_rows
 
 
 def _new_holdout_rows_from_protocol() -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -455,6 +624,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--pixel-cases", type=int, default=2)
+    parser.add_argument("--pixel-workers", type=int, default=4)
     arguments = parser.parse_args()
     run_id = arguments.run_id or uuid4().hex[:12]
     if len(run_id) != 12 or any(ch not in "0123456789abcdef" for ch in run_id):
@@ -533,8 +703,14 @@ def main() -> int:
             ))
     write_csv_artifact(output_dir / "atm04_inversion_results.csv", rows)
     write_csv_artifact(output_dir / "multistart_candidates.csv", candidate_rows)
-    pixel_spot = _pixel_spot_checks(sample_rows, max_cases=max(0, arguments.pixel_cases))
+    pixel_spot, pixel_candidates = _pixel_blind_checks(
+        sample_rows,
+        max_cases=max(0, arguments.pixel_cases),
+        workers=max(1, arguments.pixel_workers),
+    )
     write_json_artifact(output_dir / "pixel_level_spot_checks.json", pixel_spot)
+    if pixel_candidates:
+        write_csv_artifact(output_dir / "pixel_level_candidates.csv", pixel_candidates)
     summary_rows = []
     for dataset_version, strategy in sorted({(r["dataset_version"], r["strategy"]) for r in rows}):
         subset = [
@@ -581,14 +757,53 @@ def main() -> int:
                 r["classification"] == "converged_accurate" for r in core_dict
             ),
         },
+        "pixel_level_case_count": len(pixel_spot),
+        "pixel_level_converged_count": sum(
+            row["status"] == "converged" for row in pixel_spot
+        ),
+        "pixel_level_accuracy_pass_count": sum(
+            bool(row["accuracy_pass"]) for row in pixel_spot
+        ),
+        "pixel_level_reliability_accepted_count": sum(
+            bool(row["reliability_accepted"]) for row in pixel_spot
+        ),
+        "pixel_level_by_layer": {
+            layer: {
+                "case_count": sum(row["truth_layer"] == layer for row in pixel_spot),
+                "converged_count": sum(
+                    row["truth_layer"] == layer and row["status"] == "converged"
+                    for row in pixel_spot
+                ),
+                "accuracy_pass_count": sum(
+                    row["truth_layer"] == layer and bool(row["accuracy_pass"])
+                    for row in pixel_spot
+                ),
+                "reliability_accepted_count": sum(
+                    row["truth_layer"] == layer and bool(row["reliability_accepted"])
+                    for row in pixel_spot
+                ),
+            }
+            for layer in sorted({row["truth_layer"] for row in pixel_spot})
+        },
         "pixel_level_spot_checks": pixel_spot,
-        "full_pixel_recompute_completed": False,
-        "remaining_full_pixel_cases": max(0, 26 - len(pixel_spot)),
+        "pixel_level_candidates_csv": (
+            (output_dir / "pixel_level_candidates.csv").relative_to(ROOT).as_posix()
+            if pixel_candidates else None
+        ),
+        "pixel_inversion_starts": [list(item) for item in PIXEL_STARTS],
+        "pixel_max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
+        "full_pixel_recompute_completed": bool(
+            len(pixel_spot) == len(blind_rows) and len(pixel_spot) > 0
+        ),
+        "remaining_full_pixel_cases": max(0, len(blind_rows) - len(pixel_spot)),
         "environment_note": (
             "Strategies are evaluated on 1% noisy 29-line proxy observations for all "
-            "historical and protocol blind cases; actual 128-pixel instrument checks are run on "
-            f"{len(pixel_spot)} core cases and the remaining pixel-level multistart recompute "
-            "is explicitly left as a recoverable compute checkpoint."
+            "historical and protocol blind cases. Pixel-level recomputation uses the actual "
+            "historical 128-pixel sampled counts (seed 101) for every requested historical "
+            "blind case (all 26 when --pixel-cases 26): 3 independent deterministic starts "
+            "with 160 evaluations each, nominal fit model, selection by observation "
+            "chi-square only. The second historical noise realization (seed 102) is not "
+            "included in this pixel-level checkpoint."
         ),
         "truth_isolation": (
             "All fit calls go through fit_line_vector which asserts clean observation "
@@ -607,6 +822,10 @@ def main() -> int:
         "bounds_density_m3": list(BOUNDS_NE),
         "accuracy_tolerance": [TOLERANCE_TE, TOLERANCE_NE],
         "pixel_cases_run": arguments.pixel_cases,
+        "pixel_workers": arguments.pixel_workers,
+        "pixel_inversion_starts": [list(item) for item in PIXEL_STARTS],
+        "pixel_max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
+        "pixel_observation_source": "atm03_full_instrument_observations.npz sampled_counts_seed101",
         "evidence_level": "E3",
     })
     print(json.dumps({
@@ -616,6 +835,9 @@ def main() -> int:
         "new_protocol_blind": len(new_blind),
         "strategy_summaries": summary_rows,
         "core_per_start": summary["core_nominal_per_start_multistart"],
+        "pixel_level_case_count": len(pixel_spot),
+        "pixel_level_converged_count": summary["pixel_level_converged_count"],
+        "full_pixel_recompute_completed": summary["full_pixel_recompute_completed"],
         "total_elapsed_s": elapsed,
     }, ensure_ascii=False, indent=2))
     return 0

@@ -71,6 +71,13 @@ BANDS = {
 }
 MAIN_PHASE_BAND = "650-950 nm"
 RELATIVE_STEP = 1.0e-4
+PIXEL_STARTS = (
+    (2.0, 1.0e17),
+    (1.25, 3.0e16),
+    (3.0, 3.0e17),
+    (2.0, 1.0e19),
+)
+PIXEL_MAX_EVALUATIONS_PER_START = 100
 
 _WORKER_SPECTRA: dict[str, _WorkerBandCache] = {}
 
@@ -411,6 +418,22 @@ def _eval_perturbation(kwargs: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _pixel_objective(
+    predictor: Any, observation: DiagnosticObservation, estimates: dict[str, float] | None,
+) -> float | None:
+    if estimates is None:
+        return None
+    te = estimates.get("electron_temperature_eV")
+    ne = estimates.get("electron_density_m3")
+    if te is None or ne is None:
+        return None
+    pred = predictor({"electron_temperature_eV": float(te), "electron_density_m3": float(ne)})
+    mask = np.asarray(observation.valid_mask, dtype=np.bool_)
+    values = np.asarray(observation.values, dtype=np.float64)
+    variance = np.asarray(observation.variance, dtype=np.float64)
+    return float(np.sum(((pred[mask] - values[mask]) ** 2) / variance[mask]))
+
+
 def _run_pixel_inversion(task: dict[str, Any]) -> dict[str, Any]:
     lo, hi = task["band_nm"]
     fwhm = float(task["fwhm_nm"])
@@ -482,31 +505,6 @@ def _run_pixel_inversion(task: dict[str, Any]) -> dict[str, Any]:
             "noise_model": "poisson_signal_plus_dark_plus_read2_counts",
         },
     )
-    te_spec = ParameterSpec(
-        name="electron_temperature_eV", unit="eV", role="free", value=2.0,
-        lower=1.0, upper=4.5, transform="log", scale=1.0,
-    )
-    ne_spec = ParameterSpec(
-        name="electron_density_m3", unit="m-3", role="free", value=1.0e17,
-        lower=1.0e15, upper=1.0e22, transform="log", scale=1.0,
-    )
-    problem = InferenceProblem(
-        problem_id=f"atm06-pixel-{label}",
-        forward_model=ForwardModelIdentity(
-            model_id="atm06-pixel-coupled-cr-model",
-            model_family="custom",
-            population_model="atm01_23state_spectral_forward",
-            transfer_mode="optically_thin",
-            source_hashes={"nominal_dataset": atm01_model_identity(dataset)},
-            review_status="simulation_assumption_only",
-        ),
-        parameters=(te_spec, ne_spec),
-        likelihood="gaussian_wls",
-        optimizer="trf_wls_multistart",
-        max_evaluations=60,
-        relative_solution_tolerance=1.0e-3,
-        evidence_level="E3",
-    )
 
     def predictor(physical: dict[str, float]) -> np.ndarray:
         allowed = {"electron_temperature_eV", "electron_density_m3"}
@@ -517,29 +515,99 @@ def _run_pixel_inversion(task: dict[str, Any]) -> dict[str, Any]:
             physical["electron_temperature_eV"], physical["electron_density_m3"], inst,
         )
 
-    started = time.perf_counter()
-    bound = BoundInferenceProblem(
-        problem=problem, observation=observation, forward_predictor=predictor,
+    forward_model = ForwardModelIdentity(
+        model_id="atm06-pixel-coupled-cr-model",
+        model_family="custom",
+        population_model="atm01_23state_spectral_forward",
+        transfer_mode="optically_thin",
+        source_hashes={"nominal_dataset": atm01_model_identity(dataset)},
+        review_status="simulation_assumption_only",
     )
-    result = solve_inference_problem(bound)
+    started = time.perf_counter()
+    candidates: list[dict[str, Any]] = []
+    solved: list[dict[str, Any]] = []
+    total_evaluations = 0
+    for start_index, (start_te, start_ne) in enumerate(PIXEL_STARTS):
+        te_spec = ParameterSpec(
+            name="electron_temperature_eV", unit="eV", role="free", value=float(start_te),
+            lower=1.0, upper=4.5, transform="log", scale=1.0,
+        )
+        ne_spec = ParameterSpec(
+            name="electron_density_m3", unit="m-3", role="free", value=float(start_ne),
+            lower=1.0e15, upper=1.0e22, transform="log", scale=1.0,
+        )
+        problem = InferenceProblem(
+            problem_id=f"atm06-pixel-{label}-start{start_index}",
+            forward_model=forward_model,
+            parameters=(te_spec, ne_spec),
+            likelihood="gaussian_wls",
+            optimizer="trf_wls_multistart",
+            max_evaluations=PIXEL_MAX_EVALUATIONS_PER_START,
+            relative_solution_tolerance=1.0e-3,
+            evidence_level="E3",
+        )
+        bound = BoundInferenceProblem(
+            problem=problem, observation=observation, forward_predictor=predictor,
+        )
+        result = solve_inference_problem(bound)
+        est = result.estimated_physical
+        objective = _pixel_objective(predictor, observation, est)
+        total_evaluations += int(result.evaluations)
+        est_te = None if est is None else est.get("electron_temperature_eV")
+        est_ne = None if est is None else est.get("electron_density_m3")
+        candidate = {
+            "case_label": label,
+            "start_index": start_index,
+            "start_temperature_eV": float(start_te),
+            "start_density_m3": float(start_ne),
+            "fit_status": result.status,
+            "reason_code": result.reason_code,
+            "evaluations": int(result.evaluations),
+            "objective_chi2_observation_only": objective,
+            "estimated_temperature_eV": None if est_te is None else float(est_te),
+            "estimated_density_m3": None if est_ne is None else float(est_ne),
+        }
+        candidates.append(candidate)
+        solved.append({
+            "start_index": start_index, "bound": bound, "result": result,
+            "est_te": est_te, "est_ne": est_ne, "objective": objective,
+            "te_initial": float(te_spec.value), "ne_initial": float(ne_spec.value),
+        })
+    converged = [
+        item for item in solved
+        if item["result"].status == "converged" and item["objective"] is not None
+    ]
+    if converged:
+        selected = min(converged, key=lambda item: float(item["objective"]))
+        budget_rule = "min_observation_chi2_among_converged_independent_per_start_100"
+    else:
+        finite = [item for item in solved if item["objective"] is not None]
+        selected = (
+            min(finite, key=lambda item: float(item["objective"])) if finite else solved[0]
+        )
+        budget_rule = "all_starts_nonconverged_best_observation_chi2_retained"
     elapsed = time.perf_counter() - started
-    est = result.estimated_physical or {}
-    est_te = est.get("electron_temperature_eV")
-    est_ne = est.get("electron_density_m3")
+    selected_result = selected["result"]
+    est_te = selected["est_te"]
+    est_ne = selected["est_ne"]
     evaluation_point = {
-        "electron_temperature_eV": float(te_spec.value) if est_te is None else float(est_te),
-        "electron_density_m3": float(ne_spec.value) if est_ne is None else float(est_ne),
+        "electron_temperature_eV": (
+            selected["te_initial"] if est_te is None else float(est_te)
+        ),
+        "electron_density_m3": (
+            selected["ne_initial"] if est_ne is None else float(est_ne)
+        ),
     }
     ident = analyze_local_identifiability(
-        bound, evaluation_physical=evaluation_point,
+        selected["bound"], evaluation_physical=evaluation_point,
         relative_steps=1.0e-4, relative_threshold=1.0e-8,
     )
     reliability = assess_diagnostic_reliability(
-        result, is_locally_full_rank=ident.is_locally_full_rank,
+        selected_result, is_locally_full_rank=ident.is_locally_full_rank,
     )
     te_err = None if est_te is None else (float(est_te) - truth_te) / truth_te
     ne_err = None if est_ne is None else (float(est_ne) - truth_ne) / truth_ne
-    return {
+    row = {
         "case_label": label,
         "band": MAIN_PHASE_BAND,
         "fwhm_nm": fwhm,
@@ -556,18 +624,25 @@ def _run_pixel_inversion(task: dict[str, Any]) -> dict[str, Any]:
         "signed_relative_error_ne": ne_err,
         "abs_relative_error_te": None if te_err is None else abs(te_err),
         "abs_relative_error_ne": None if ne_err is None else abs(ne_err),
-        "fit_status": result.status,
-        "reason_code": result.reason_code,
-        "evaluations": int(result.evaluations),
+        "fit_status": selected_result.status,
+        "reason_code": selected_result.reason_code,
+        "evaluations": int(selected_result.evaluations),
+        "total_evaluations_across_starts": total_evaluations,
+        "max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
+        "multistart_starts": len(PIXEL_STARTS),
+        "selected_start_index": int(selected["start_index"]),
+        "budget_rule": budget_rule,
+        "objective_chi2_observation_only": selected["objective"],
         "identifiability_evaluation_point": evaluation_point,
         "evaluation_point_origin": (
-            "estimated_solution" if result.status == "converged" and est_te is not None
+            "estimated_solution"
+            if selected_result.status == "converged" and est_te is not None
             else "initial_point_after_nonconvergence"
         ),
         "local_full_rank": bool(ident.is_locally_full_rank),
         "reliability_verdict": reliability.verdict,
         "reliability_accepted": bool(
-            result.status == "converged"
+            selected_result.status == "converged"
             and reliability.verdict == "reliable_under_model_assumptions"
             and ident.is_locally_full_rank
         ),
@@ -577,6 +652,7 @@ def _run_pixel_inversion(task: dict[str, Any]) -> dict[str, Any]:
         ),
         "elapsed_s": elapsed,
     }
+    return {"row": row, "candidates": candidates}
 
 
 def _build_perturbation_tasks() -> list[dict[str, Any]]:
@@ -672,9 +748,14 @@ def main() -> int:
 
     with ProcessPoolExecutor(max_workers=max(1, arguments.workers)) as pool:
         perturbation_rows = list(pool.map(_eval_perturbation, _build_perturbation_tasks()))
-        pixel_rows = list(pool.map(_run_pixel_inversion, _build_pixel_tasks()))
+        pixel_results = list(pool.map(_run_pixel_inversion, _build_pixel_tasks()))
+    pixel_rows = [item["row"] for item in pixel_results]
+    pixel_candidate_rows = [
+        candidate for item in pixel_results for candidate in item["candidates"]
+    ]
     write_csv_artifact(output_dir / "perturbation_sensitivity.csv", perturbation_rows)
     write_csv_artifact(output_dir / "pixel_inversion_phase_map.csv", pixel_rows)
+    write_csv_artifact(output_dir / "pixel_inversion_candidates.csv", pixel_candidate_rows)
 
     unsaturated_snr_rows = [
         r for r in snr_rows
@@ -722,12 +803,20 @@ def main() -> int:
         "pixel_inversion_accurate_count": sum(
             bool(r["accurate_10pct_te_25pct_ne"]) for r in pixel_rows
         ),
+        "pixel_inversion_candidate_rows": len(pixel_candidate_rows),
+        "pixel_inversion_max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
+        "pixel_inversion_multistart_starts": len(PIXEL_STARTS),
+        "pixel_inversion_budget_rule": (
+            "Each of 4 deterministic starts runs an independent 100-evaluation fit; "
+            "selection uses observation chi-square only, never truth."
+        ),
         "phase_map_coverage_note": (
             "Full 5x5 FWHM-sampling grid is computed for every band where the pixel budget "
             "allows it (all cells on 650-950 nm except FWHM=0.05 nm at ratio 8); Fisher and "
             "SNR maps are local Cramer-Rao bounds, while pixel_inversion_phase_map.csv holds "
             "actual unified-stack noisy inversions on 12 Te-ne grid points plus 8 selected "
-            "resolution/sampling/SNR instruments."
+            "resolution/sampling/SNR instruments, each with 4 independent 100-evaluation starts "
+            "(candidates in pixel_inversion_candidates.csv)."
         ),
         "total_elapsed_s": elapsed,
     }
@@ -742,6 +831,8 @@ def main() -> int:
         "main_phase_band": MAIN_PHASE_BAND,
         "max_pixel_budget": MAX_PIXELS,
         "read_noise_for_pixel_inversions": 2.0,
+        "pixel_inversion_starts": [list(item) for item in PIXEL_STARTS],
+        "pixel_inversion_max_evaluations_per_start": PIXEL_MAX_EVALUATIONS_PER_START,
         "evidence_level": "E3",
     })
     print(json.dumps({

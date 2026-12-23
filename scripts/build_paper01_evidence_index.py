@@ -40,12 +40,15 @@ KEY_FILES = {
         "atm04_strategy_summary.csv",
         "multistart_candidates.csv",
         "pixel_level_spot_checks.json",
+        "pixel_level_candidates.csv",
     ],
     "ATM-05": [
         "config.snapshot.json",
         "summary.json",
         "objective_surface.npz",
         "objective_surface.csv",
+        "objective_surface_refined.npz",
+        "objective_surface_refined.csv",
         "profile_likelihood.csv",
         "multistart_candidates.csv",
         "observable_comparison.csv",
@@ -61,6 +64,7 @@ KEY_FILES = {
         "band_information_at_snr50_r2.csv",
         "perturbation_sensitivity.csv",
         "pixel_inversion_phase_map.csv",
+        "pixel_inversion_candidates.csv",
     ],
     "ATM-07": [
         "config.snapshot.json",
@@ -111,6 +115,14 @@ KNOWN_SUPERSEDED_REASONS = {
     "e6c4d3f0a5b7": "ATM-06 module file edited while spawned workers imported it (race during development)",
     "f7d5e4a1b6c8": "ATM-06 dark-noise-limited narrow band saturated full well at huge target-SNR exposure; handled explicitly after fix",
     "b8c9d0e1f2a3": "ATM-07 lacked conditional false-reliable, full MCSE and isolated E rate factors (R9)",
+    "b7c8d9e0f1a2": "ATM-04 checkpoint superseded by a4b5c6d7e8f9 with full 26-case 128-pixel multistart",
+    "a6b7c8d9e0f1": "ATM-06 checkpoint superseded by a6c1d2e3f4b5 with 4-start x 100 pixel inversion",
+    "f8e9f0a1b2c3": "figure run superseded by f9a0b1c2d3e4 preserving byte-identical PNGs with checkpoint run IDs",
+}
+KNOWN_SUPERSEDED_FOLDER_REASONS = {
+    "atm05-runs/a1b2c3d4e5f6": (
+        "ATM-05 pre-checkpoint run superseded by a5b6c7d8e9f0 with 81x81 refined local grid"
+    ),
 }
 LEGACY_FAILED_PATHS = [
     {
@@ -204,7 +216,10 @@ def _discover_superseded(
                         if has_summary
                         else "incomplete_failed_no_summary"
                     ),
-                    "reason": KNOWN_SUPERSEDED_REASONS.get(
+                    "reason": KNOWN_SUPERSEDED_FOLDER_REASONS.get(
+                        f"{folder}/{directory.name}"
+                    )
+                    or KNOWN_SUPERSEDED_REASONS.get(
                         directory.name,
                         "superseded by explicitly selected run-id in this manifest or incomplete run",
                     ),
