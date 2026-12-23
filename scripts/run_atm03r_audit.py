@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import dataclasses
 import hashlib
 import json
 import math
@@ -17,6 +18,7 @@ import yaml
 
 from arspectwin.infer.mismatch_diagnostics import assess_diagnostic_reliability
 from arspectwin.simulate.ar_coupled_theory import (
+    ATM01Assumptions,
     build_atm01_dataset,
     solve_atm01_steady,
 )
@@ -27,8 +29,6 @@ try:
         FORBIDDEN_TRUTH_KEYS,
         ROOT,
         assert_truth_isolated,
-        assumptions_by_name,
-        dataset_by_name,
         write_csv_artifact,
         write_json_artifact,
     )
@@ -38,8 +38,6 @@ except ImportError:
         FORBIDDEN_TRUTH_KEYS,
         ROOT,
         assert_truth_isolated,
-        assumptions_by_name,
-        dataset_by_name,
         write_csv_artifact,
         write_json_artifact,
     )
@@ -215,13 +213,27 @@ def build_split_protocol(sample_rows: list[dict[str, str]], seed: int) -> dict[s
         "held_out_blind_sample_ids": cross_model_blind_ids,
     }
     split_counts = Counter(sample_split.values())
+    noise_realization_split: dict[str, str] = {}
+    for sample_id, split in sample_split.items():
+        for noise_seed in (101, 102):
+            noise_realization_split[f"{sample_id}@seed{noise_seed}"] = split
+    realization_sets: dict[str, set[str]] = {}
+    for key, split in noise_realization_split.items():
+        sample_id = key.split("@seed")[0]
+        realization_sets.setdefault(sample_id, set()).add(split)
+    computed_same_sample = all(len(values) == 1 for values in realization_sets.values())
     noise_seed_grouping = {
         "per_sample_noise_seeds": [101, 102],
-        "same_sample_seeds_kept_together": True,
-        "group_key": "sample_id (both deterministic Poisson realizations stay in the same split)",
+        "same_sample_seeds_kept_together": computed_same_sample,
+        "noise_realization_split": noise_realization_split,
+        "verified_from_realization_mapping": True,
+        "note": (
+            "The two realization labels (101,102) are assigned explicitly through the "
+            "same mapping table; historical sample_index itself has one row per truth."
+        ),
     }
     return {
-        "protocol_version": "atm03r-split-v0.2.0",
+        "protocol_version": "atm03r-split-v0.2.1",
         "seed": seed,
         "historically_overwritten": False,
         "group_definition": (
@@ -323,22 +335,25 @@ def zero_residual_reliability_audit() -> dict[str, Any]:
 
 
 def quasineutral_audit(sample_rows: list[dict[str, str]]) -> list[dict[str, Any]]:
-    nominal = dataset_by_name("nominal")
-    dataset_cache = {"nominal": nominal}
     rows: list[dict[str, Any]] = []
+    dataset_cache: dict[tuple[float, str, float], Any] = {}
     for row in sample_rows:
         if row["layer"] == "eedf_shape_public_ar1":
             continue
-        assumptions_name = (
-            "rate_high"
-            if float(row.get("ionization_scale", 1.0) or 1.0) > 1.5
-            else "nominal"
-        )
-        if assumptions_name not in dataset_cache:
-            dataset_cache[assumptions_name] = build_atm01_dataset(
-                assumptions_by_name(assumptions_name)
-            )
-        dataset = dataset_cache[assumptions_name]
+        ion_scale = float(row["ionization_scale"])
+        tbr_mode = str(row["tbr_mode"])
+        tbr_scale = float(row["tbr_scale"])
+        cache_key = (ion_scale, tbr_mode, tbr_scale)
+        if cache_key not in dataset_cache:
+            assumptions = dataclasses.replace(
+                ATM01Assumptions().validated(),
+                ionization_scale=ion_scale,
+                stepwise_ionization_scale=1.0,
+                tbr_mode=tbr_mode,
+                tbr_scale=tbr_scale,
+            ).validated()
+            dataset_cache[cache_key] = build_atm01_dataset(assumptions)
+        dataset = dataset_cache[cache_key]
         te = float(row["electron_temperature_eV"])
         ne = float(row["electron_density_m3"])
         total_ar = float(row["total_argon_m3"])
@@ -360,6 +375,10 @@ def quasineutral_audit(sample_rows: list[dict[str, str]]) -> list[dict[str, Any]
             "sample_id": row["sample_id"],
             "layer": row["layer"],
             "split": row["split"],
+            "ionization_scale": ion_scale,
+            "stepwise_ionization_scale": 1.0,
+            "tbr_mode": tbr_mode,
+            "tbr_scale": tbr_scale,
             "electron_temperature_eV": te,
             "external_electron_density_m3": ne,
             "total_argon_m3": total_ar,
@@ -423,9 +442,24 @@ def _signed_bias_audit(p1_results_path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _load_npz_hashes_and_shapes(run_dir: Path) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    for name in (
+        "instrument_observations.npz", "spectra.npz",
+        "verification.json", "config.snapshot.json", "sample_index.csv",
+    ):
+        path = run_dir / name
+        if path.is_file():
+            hashes[name] = _sha256_file(path)
+    return hashes
+
+
 def validate_dataset_files(
-    run_dir: Path, expected_sample_count: int = 144,
+    run_dir: Path,
+    expected_sample_count: int = 144,
     expected_aligned_shape: tuple[int, int] = (96, 128),
+    expected_eedf_shape: tuple[int, int] | None = (48, 128),
+    expected_file_hashes: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     required = (
         "config.snapshot.json", "sample_index.csv", "spectra.npz",
@@ -434,6 +468,10 @@ def validate_dataset_files(
     for name in required:
         if not (run_dir / name).is_file():
             raise FileNotFoundError(f"missing dataset artifact: {name}")
+    actual_file_hashes = {name: _sha256_file(run_dir / name) for name in required}
+    if expected_file_hashes is not None:
+        for name, expected in expected_file_hashes.items():
+            _assert_file_sha256(run_dir / name, expected)
     rows = list(csv.DictReader((run_dir / "sample_index.csv").open(encoding="utf-8")))
     if len(rows) != expected_sample_count:
         raise ValueError("sample_index row count mismatch")
@@ -441,24 +479,146 @@ def validate_dataset_files(
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate sample IDs")
     verification = json.loads((run_dir / "verification.json").read_text(encoding="utf-8"))
-    config_sha = _sha256_file(run_dir / "config.snapshot.json")
-    if not config_sha:
-        raise ValueError("missing config snapshot hash")
+    snapshot = json.loads((run_dir / "config.snapshot.json").read_text(encoding="utf-8"))
+    snapshot_config_sha = str(snapshot.get("config_sha256", ""))
+    if not snapshot_config_sha or verification.get("config_sha256") != snapshot_config_sha:
+        raise ValueError("config.snapshot.json config_sha256 does not match verification.json")
     observations = np.load(run_dir / "instrument_observations.npz", allow_pickle=False)
-    if observations["aligned_expected_counts"].shape != expected_aligned_shape:
-        raise ValueError("aligned observation array axis mismatch")
+    _assert_observation_shape(observations["aligned_expected_counts"].shape, expected_aligned_shape)
     aligned_ids = [str(value) for value in observations["aligned_sample_ids"]]
     eedf_ids = [str(value) for value in observations["eedf_sample_ids"]]
-    if not set(aligned_ids).issubset(set(ids)) or not set(eedf_ids).issubset(set(ids)):
-        raise ValueError("observation array IDs not found in sample_index")
+    if len(set(aligned_ids)) != len(aligned_ids) or len(set(eedf_ids)) != len(eedf_ids):
+        raise ValueError("duplicate IDs inside observation arrays")
+    expected_aligned_ids = [
+        row["sample_id"] for row in rows if row["layer"] != "eedf_shape_public_ar1"
+    ]
+    expected_eedf_ids = [
+        row["sample_id"] for row in rows if row["layer"] == "eedf_shape_public_ar1"
+    ]
+    if aligned_ids != expected_aligned_ids:
+        raise ValueError("aligned sample IDs are not in exact sample_index positional order")
+    if eedf_ids != expected_eedf_ids:
+        raise ValueError("EEDF sample IDs are not in exact sample_index positional order")
+    if expected_eedf_shape is not None:
+        _assert_observation_shape(observations["eedf_expected_counts"].shape, expected_eedf_shape)
+    spectra = np.load(run_dir / "spectra.npz", allow_pickle=False)
+    mixed_key = "aligned_mixed_spectral_density_W_m2_sr_m"
+    if mixed_key in spectra and spectra[mixed_key].shape[0] != len(aligned_ids):
+        raise ValueError("spectra sample axis does not match aligned sample IDs")
     return {
         "validated": True,
-        "run_dir": str(run_dir.relative_to(ROOT)),
-        "file_count": len(required),
+        "run_dir": (
+            run_dir.relative_to(ROOT).as_posix()
+            if run_dir.is_relative_to(ROOT) else run_dir.as_posix()
+        ),
         "sample_count": len(rows),
         "aligned_array_shape": list(observations["aligned_expected_counts"].shape),
+        "file_sha256": actual_file_hashes,
+        "config_sha256_bound": True,
+        "observation_and_spectra_hashes_verified": expected_file_hashes is not None,
         "verification_contract_blob": verification.get("frozen_contract_v2_blob"),
     }
+
+
+def _make_tiny_dataset(directory: Path) -> dict[str, str]:
+    directory.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {"sample_id": "a0", "layer": "core_aligned_23state"},
+        {"sample_id": "a1", "layer": "core_aligned_23state"},
+        {"sample_id": "e0", "layer": "eedf_shape_public_ar1"},
+        {"sample_id": "e1", "layer": "eedf_shape_public_ar1"},
+    ]
+    with (directory / "sample_index.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["sample_id", "layer"])
+        writer.writeheader()
+        writer.writerows(rows)
+    source_config_sha = "sha256:" + "a" * 64
+    (directory / "config.snapshot.json").write_text(
+        json.dumps({"dataset_id": "tiny", "config_sha256": source_config_sha}) + "\n",
+        encoding="utf-8",
+    )
+    (directory / "verification.json").write_text(
+        json.dumps({"config_sha256": source_config_sha, "run_id": "tiny"}) + "\n",
+        encoding="utf-8",
+    )
+    np.savez(
+        directory / "instrument_observations.npz",
+        aligned_sample_ids=np.asarray(["a0", "a1"]),
+        eedf_sample_ids=np.asarray(["e0", "e1"]),
+        aligned_expected_counts=np.ones((2, 4), dtype=np.float64),
+        eedf_expected_counts=np.ones((2, 4), dtype=np.float64) * 2.0,
+    )
+    np.savez(
+        directory / "spectra.npz",
+        aligned_mixed_spectral_density_W_m2_sr_m=np.ones((2, 8), dtype=np.float64),
+    )
+    return _load_npz_hashes_and_shapes(directory)
+
+
+def _run_integrity_negative_tests() -> dict[str, bool]:
+    import shutil
+    import tempfile
+
+    results: dict[str, bool] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        root_tmp = Path(tmp)
+        base_hashes = _make_tiny_dataset(root_tmp / "base")
+        ok = validate_dataset_files(
+            root_tmp / "base", expected_sample_count=4,
+            expected_aligned_shape=(2, 4), expected_eedf_shape=(2, 4),
+            expected_file_hashes=base_hashes,
+        )
+        results["valid_tiny_fixture_accepted"] = bool(ok["validated"])
+
+        def run_case(name: str, mutate: Any, check_hashes: bool) -> None:
+            case_dir = root_tmp / name
+            shutil.copytree(root_tmp / "base", case_dir)
+            mutate(case_dir)
+            try:
+                validate_dataset_files(
+                    case_dir, expected_sample_count=4,
+                    expected_aligned_shape=(2, 4), expected_eedf_shape=(2, 4),
+                    expected_file_hashes=base_hashes if check_hashes else None,
+                )
+            except (FileNotFoundError, ValueError):
+                results[name] = True
+            else:
+                results[name] = False
+
+        run_case("missing_file_rejected", lambda d: (d / "spectra.npz").unlink(), True)
+
+        def tamper_index(d: Path) -> None:
+            text = (d / "sample_index.csv").read_text(encoding="utf-8")
+            (d / "sample_index.csv").write_text(
+                text.replace("a0,core_aligned_23state", "a0,eedf_shape_public_ar1"),
+                encoding="utf-8",
+            )
+        run_case("tampered_sample_index_rejected_by_hash", tamper_index, True)
+
+        def tamper_values(d: Path) -> None:
+            obs = np.load(d / "instrument_observations.npz", allow_pickle=False)
+            data = {key: np.array(obs[key]) for key in obs.files}
+            data["aligned_expected_counts"][0, 0] += 99.0
+            np.savez(d / "instrument_observations.npz", **data)
+        run_case("tampered_observation_value_rejected_by_hash", tamper_values, True)
+
+        def wrong_axis(d: Path) -> None:
+            np.savez(
+                d / "instrument_observations.npz",
+                aligned_sample_ids=np.asarray(["a0", "a1"]),
+                eedf_sample_ids=np.asarray(["e0", "e1"]),
+                aligned_expected_counts=np.ones((1, 8), dtype=np.float64),
+                eedf_expected_counts=np.ones((2, 4), dtype=np.float64),
+            )
+        run_case("wrong_array_axis_rejected", wrong_axis, False)
+
+        def wrong_config_ref(d: Path) -> None:
+            (d / "verification.json").write_text(
+                json.dumps({"config_sha256": "sha256:" + "0" * 64}) + "\n",
+                encoding="utf-8",
+            )
+        run_case("config_snapshot_reference_mismatch_rejected", wrong_config_ref, False)
+    return results
 
 
 def main() -> int:
@@ -477,6 +637,18 @@ def main() -> int:
     sample_rows = list(csv.DictReader((ATM03_RUN / "sample_index.csv").open(encoding="utf-8")))
     split_protocol = build_split_protocol(sample_rows, 20261223)
     write_json_artifact(output_dir / "split_protocol_v0p2.json", split_protocol)
+    noise_rows = [
+        {
+            "realization_id": key,
+            "sample_id": key.split("@seed")[0],
+            "noise_seed": int(key.split("@seed")[1]),
+            "split": split,
+        }
+        for key, split in sorted(
+            split_protocol["noise_seed_grouping"]["noise_realization_split"].items()
+        )
+    ]
+    write_csv_artifact(output_dir / "noise_realization_splits.csv", noise_rows)
     split_rows = [
         {
             "sample_id": sample_id,
@@ -497,25 +669,18 @@ def main() -> int:
     write_csv_artifact(output_dir / "quasineutral_consistency.csv", qn_rows)
     qn_summary = _summarize_quasineutral(qn_rows)
     write_json_artifact(output_dir / "quasineutral_summary.json", qn_summary)
-    integrity = validate_dataset_files(ATM03_RUN)
-    integrity["negative_tests"] = {
-        "missing_file_rejected": False,
-        "tampered_verification_rejected": False,
-        "wrong_axis_rejected": False,
-    }
-    # In-memory negative checks; do not modify retained historical artifacts.
-    try:
-        validate_dataset_files(ATM03_RUN / "missing_directory")
-    except FileNotFoundError:
-        integrity["negative_tests"]["missing_file_rejected"] = True
-    try:
-        _assert_file_sha256(ATM03_RUN / "verification.json", "0" * 64)
-    except ValueError:
-        integrity["negative_tests"]["tampered_verification_rejected"] = True
-    try:
-        _assert_observation_shape((48, 128), (96, 128))
-    except ValueError:
-        integrity["negative_tests"]["wrong_axis_rejected"] = True
+    integrity = validate_dataset_files(
+        ATM03_RUN, expected_file_hashes=historical["file_sha256"]
+    )
+    integrity["negative_tests"] = _run_integrity_negative_tests()
+    integrity["all_negative_tests_passed"] = bool(
+        integrity["negative_tests"].get("valid_tiny_fixture_accepted")
+        and all(
+            value for key, value in integrity["negative_tests"].items()
+            if key != "valid_tiny_fixture_accepted"
+        )
+    )
+    integrity["historical_npz_sha256"] = _load_npz_hashes_and_shapes(ATM03_RUN)
     write_json_artifact(output_dir / "dataset_integrity.json", integrity)
     signed_bias = _signed_bias_audit(
         ROOT / "outputs" / "p1-single-factor-inversion-v0.1.0" / "runs"

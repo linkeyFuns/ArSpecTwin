@@ -92,6 +92,10 @@ def write_json_artifact(path: Path, payload: Any) -> None:
 def _cell(value: Any, field: str) -> str:
     if value is None:
         return ""
+    if isinstance(value, (dict, list, tuple)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    if isinstance(value, Path):
+        return value.as_posix()
     if isinstance(value, (bool, np.bool_)):
         return "true" if bool(value) else "false"
     if isinstance(value, (float, np.floating)):
@@ -343,6 +347,7 @@ def fit_line_vector(
     relative_tolerance: float = 1.0e-3,
     method: str = "wls",
 ) -> dict[str, Any]:
+    assert_truth_isolated(dict(observation.source_provenance))
     if method not in ("wls", "map"):
         raise ValueError("method must be wls or map")
     te_spec, ne_spec = parameter_specs_line(
@@ -370,12 +375,22 @@ def fit_line_vector(
         relative_solution_tolerance=relative_tolerance,
         evidence_level="E3",
     )
+    forward_calls = {"count": 0}
+
+    def audited_forward(physical: dict[str, float]) -> np.ndarray:
+        allowed = {"electron_temperature_eV", "electron_density_m3"}
+        if not set(physical).issubset(allowed):
+            raise ValueError(f"unexpected predictor input keys: {sorted(physical)}")
+        assert_truth_isolated(physical)
+        forward_calls["count"] += 1
+        return model.vector(
+            physical["electron_temperature_eV"], physical["electron_density_m3"],
+        )
+
     bound = BoundInferenceProblem(
         problem=problem,
         observation=observation,
-        forward_predictor=lambda physical: model.vector(
-            physical["electron_temperature_eV"], physical["electron_density_m3"],
-        ),
+        forward_predictor=audited_forward,
     )
     result = solve_inference_problem(bound)
     estimated = result.estimated_physical
@@ -412,6 +427,13 @@ def fit_line_vector(
             None if estimated is None
             else float(estimated["electron_density_m3"])
         ),
+        "identifiability_evaluation_point": evaluation,
+        "evaluation_point_origin": (
+            "estimated_solution" if result.status == "converged" and estimated is not None
+            else "initial_point_after_nonconvergence"
+        ),
+        "fit_status": result.status,
+        "truth_isolation_forward_calls": forward_calls["count"],
     }
 
 
