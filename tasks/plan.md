@@ -1270,3 +1270,12 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 在保持旧参数化 Ar II 碰撞公式/索引配对下重建 20 条激发/退激发率并计算阈值/速率影响；在内存中构建 NIST 结构候选数据集（23 态、152 过程、43 跃迁），与基线比较 Te=2 eV/ne=1e17/总氩 1e18 稳态与三条设计线辐亮度，明确仅作 E3 结构敏感性反事实。
 - [x] 新增审计脚本 `scripts/audit_p0_ar_ii_nist_mapping.py`、测试 `tests/test_p0_ar_ii_mapping.py`、报告 `docs/P0_AR_II_NIST_MAPPING_IMPACT_REPORT.zh.md`；本地输出 `reports/p0-ar-ii-nist-mapping-20261223/`（不入库）；更新 V010F2 指针与任务记录。Ruff 通过、定向 pytest 10 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
 - [ ] 待负责人确认 8 态规范映射、三条可见线新配对、4s1 亚稳态损失策略及 4p 外部支路处理；确认后再决定是否修订 Ar II 辐射/碰撞拓扑并进入真实速率接入，未确认前保持生产模型不变与层 D `BLOCKED`。
+
+## 2026-12-23 P1：Ar I LXCat 审查、候选速率与影响评估
+
+- [x] 核验 Puech 与 NGFSRDW v0.2.0 清单/原始 SHA 及权限/审查状态；解析 Puech 42 过程（14 条基态→4s/4p 映射、26 条 15 态外激发、1 条基态总电离），NGFSRDW 39 条逐级（34 支持、5 缺阈值起始区间，另 1 对未导出）和 6 对 4s 混合；确认与对齐 23 态 Ar I 54 对拓扑完全匹配。
+- [x] 记录阈值-NIST 能隙差（Puech 最大 0.001144 eV；NGFSRDW 逐级/混合最大约 0.0005 eV）、4s 混合 5 eV 重复行冲突及 keep_first/keep_last 敏感性（最大 2.51e-5）；构建 54 对候选 Maxwellian 正/逆速率（zero_onset 主、clipped_table 敏感性、puech_table），并量化与旧合成速率差异。
+- [x] 计算 Puech 基态总电离与对齐模型合成分支和对照（Te=2 eV 84.45 倍；无 Ar II 末态拆分，不替换）；在内存构建 108 条 Ar I 过程替换候选（zero/clipped）并计算参考稳态、布居与 31 条 Ar I 线辐亮度影响；明确 6 条逐级缺口、4s/4p 电离与电子淬灭等未闭合项。
+- [x] 新增 `scripts/audit_p1_ar_i_lxcat_rates.py`、`tests/test_p1_ar_i_lxcat_rates.py`、`docs/P1_AR_I_LXCAT_REVIEW_REPORT.zh.md`；本地输出 `reports/p1-ar-i-lxcat-rates-20261223/`（不入库）；更新 P0 报告批准记录、V010F2 指针与任务记录。Ruff 通过、定向 pytest 12 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
+- [ ] 待负责人决定 P1 候选速率采用范围/阈值政策/重复行政策与是否进入生产（需独立科学审查）；当前保持基线生产模型不变与层 D `BLOCKED`。
+- [ ] P2 及后续：取得 OPEN-ADAS 书面许可/原表、2024 Ar II 作者数据、NIFS 注册；评估 BSR/IST-Lisbon/Biagi 交叉核对；处理 6 条逐级缺口、Puech 总电离末态分配、4s/4p 电子淬灭与 4p 混合。

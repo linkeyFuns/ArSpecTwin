@@ -1,5 +1,15 @@
 # 当前任务
 
+## 2026-12-23 P1：Ar I LXCat（Puech / NGFSRDW v0.2.0）审查与候选速率（分支 codex/ar-cr-standard-data-audit，本地提交，未推送）
+
+负责人已确认 P0 的 8 态映射与三条可见线配对并批准 P1。P1 完成本地 Puech/NGFSRDW 数据核验、Ar I 15 态拓扑映射、候选 Maxwellian 速率、阈值/重复冲突审查与 23 态内存稳态反事实；**未修改 `src/`、`backend/`、生产模型/速率/默认假设/容差/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），未下载/导入受限数据，全部保持 E3，层 D 仍 `BLOCKED`。**
+
+- **来源与权限**：Puech 清单/原始 SHA 通过（42 过程 = 弹性 1 + 激发 40 + 电离 1；14 条基态→4s/4p 映射；26 条激发在 15 态之外；阈值-NIST 能隙最大差 0.001144 eV）；NGFSRDW v0.2.0 逐级 4 文件/混合 3 文件 SHA 与过程数通过（39 映射、34 支持、5 缺阈值起始区间，另 `1s3→2p9` 未导出共 6 缺口；混合 6 对全支持；`1s3→1s2` 5 eV 重复 6.340000e-20 vs 6.344250e-20 m²，`keep_first` 主/`keep_last` 敏感性最大率差 2.51e-5）。两源许可仍 `redistribution_allowed=false`、`commercial_use_allowed=false`；NGFSRDW `review_status=unreviewed`、`human_review_granted=false`、`threshold_model_physically_validated=false`。
+- **覆盖与速率对比**：对齐 23 态 Ar I 拓扑 54 对（14 基态 + 34 逐级 + 6 混合、108 条激发/退激发）全部由候选匹配；40 对物理逐级库存仍缺 6 对，不置零。Te=2 eV 候选/旧合成激发速率比：基态→4s 0.141–1.188（中位 0.542），基态→4p 0.102–0.395（中位 0.180），逐级 0.541–362.5（中位 34.4），4s 混合 2.58–1126（中位 247.9）；1.0–4.5 eV 全范围见报告。Puech 基态总电离 `lxcat-cb3f2db771db9778`（阈值 15.8 eV vs NIST 15.7596119 eV，58 点 15–200 eV）Te=2 eV 为 9.299e-18 m³/s，是旧合成基态分支和的 84.45 倍（1–4.5 eV 75.6–100.0 倍），但无 Ar II g1/g2 末态拆分，未替换。
+- **23 态内存反事实**：仅替换 108 条 Ar I 激发/退激发（电离/TBR/RR/DR、Ar II 保留原合成值），Te=2 eV/ne=1e17/总氩 1e18 下 Ar I/Ar II 分数 0.93018/0.06982→0.96200/0.03800（zero_onset）与 0.96204/0.03796（clipped_table）；ArI 4s1/4s3 布居降至约 0.51%/0.13%，4p 各态约 7.3%–34.5%；31 条 Ar I 线辐亮度候选/基线 0.0732–0.5599（中位 0.1548）；两阈值政策线辐亮度最大相对差 12.75%（中位 0.74%）；zero/clipped 稳态残差分别 1.47e-18/1.81e-23，元素守恒误差 0/1.28e-16。反事实不是物理预测。
+- **产物与门禁**：新增 `docs/P1_AR_I_LXCAT_REVIEW_REPORT.zh.md`、`scripts/audit_p1_ar_i_lxcat_rates.py`、`tests/test_p1_ar_i_lxcat_rates.py`，更新 P0 报告批准记录、V010F2 指针与三份任务记录；本地证据 `reports/p1-ar-i-lxcat-rates-20261223/`（8 个 JSON/CSV，不入库）。Ruff 通过；`pytest tests/test_p1_ar_i_lxcat_rates.py tests/test_p0_ar_ii_mapping.py tests/test_atm01_ar_coupled_theory.py -q` 12 passed（1 个既有 Starlette 告警）；`docs/textbook/verify_textbook.py` PASSED；冻结契约 blob 不变。
+- **待负责人决定**：确认 P1 候选速率是否/在何范围采用（建议 `zero_onset` 主、`clipped_table` 敏感性、`keep_first` 重复行选择），并要求独立科学审查；确认 6 条逐级缺口、Puech 总电离末态、4s/4p 电子淬灭与 4p 混合的处理（继续阻塞或带影响预算）；批准后进入 P2（Ar II OPEN-ADAS/NIFS/2024 作者数据）并评估 BSR/IST-Lisbon/Biagi 交叉核对。
+
 ## 2026-12-23 P0：NIST Ar II 结构映射与影响评估（分支 codex/ar-cr-standard-data-audit，本地提交，未推送）
 
 负责人批准 P0 后，完成本地 NIST ASD 5.12 Ar II 导出核验、8 态唯一映射、辐射分支/谱线映射、同公式 Ar II 碰撞阈值影响与内存稳态反事实评估。**未修改 `src/`、`backend/`、生产模型/速率/默认假设/容差/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），未导入受限数据，全部保持 E3，层 D 仍 `BLOCKED`。**
