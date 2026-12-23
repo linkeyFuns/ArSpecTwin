@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-23 ATM-10 可辨识性感知可信诊断方法（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **计算**：run `a10a10a10a10`（24.4 s）。历史 validation 22×2=44 观测用于阈值设计，历史 blind 26×2=52 观测独立评估；候选组合判据含适用域/边界、多起点一致性、Fisher 秩/条件/相关性、25×25 全局网格 profile/多峰、置信区间与干扰参数（光程/标度、响应倾斜、总氩、电离速率）膨胀；原残差门禁经现有 `fit_line_vector` 保持不可变基线；另对 4 个盲测观测做精确 `profile_wls` 交叉核对。
+- **结果**：设计集固定规则选 `risk≤15`（validation 覆盖 0.409、条件虚假可靠率 0.611）；盲测评估：原残差门禁 29/52 接受、覆盖 0.558、条件虚假可靠 0.655、准确样本错误拒绝 0.286；候选 26/52 接受、覆盖 0.500、条件虚假可靠 0.692、错误拒绝 0.429——候选未超越基线，但明确报告 risk–coverage/MCSE，未以“拒绝全部”宣称 100% 可靠；候选方法标注为 unreviewed research method。
+- **产物/校验**：新增 `scripts/run_atm10_reliability_methods.py`、`tests/test_atm10_reliability_methods.py`、`docs/ATM_10_RELIABILITY_METHODS_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/`（CSV/JSON、4 幅 150 mm v2 图稿，不入库）。测试通过、Ruff/教材检查通过；未改生产门禁/公式/冻结契约。
+
 ## 2026-12-23 ATM-09 像素观测统计与反演方法对照（分支 codex/atm08-atm13-research-convergence，本地提交）
 
 - **计算**：run `a09a09a09a09`（42.8 s）。128 像素传递矩阵（总计数与完整正演差 −1.997e-4）、坏点/饱和掩码、仪器身份与噪声可重复审计；明确 oracle/observed/model 三种方差并分别在参考工况记录（96.72/97.64/51.09 counts²）。统一实际读出噪声 2.0 counts：旧 ATM-06 曝光 1.96575 s（按 σ_read=0）修正为 1.96889 s（按 2.0），预期峰值 SNR=50.00、seed101 抽样 SNR=50.84。

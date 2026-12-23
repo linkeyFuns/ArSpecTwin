@@ -1263,3 +1263,4 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [ ] ATM-12：NIST/LXCat/M2 独立模型基准与验证矩阵（不伪造实验数据）。
 - [ ] ATM-13：Paper 1 论文收敛、~20 图、Claims/Results/Discussion 与完整证据重放。
 - [x] ATM-09：像素观测统计/方差三分离、ATM-06 曝光更正、60 观测×6 方法非线性对照与 4 幅图稿（run `a09a09a09a09`）；测试 5 passed（含 ATM-08）。
+- [x] ATM-10：可辨识性感知可信诊断候选方法、validation 阈值设计/blind 评估分离、risk–coverage/MCSE 与 4 幅图稿（run `a10a10a10a10`）；候选未超越原残差门禁，结果如实报告。
