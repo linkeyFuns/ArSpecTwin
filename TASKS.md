@@ -8,7 +8,7 @@
 - **ATM-05（run `a5b6c7d8e9f0`）**：新增 81×81 局部加密网格（Te 1.5–2.7 eV、ne 1e16–3e17 m^-3，格面积 4.23e-4 log²），1σ 阈值网格点由 1 增至 16、网格/椭圆面积比由 8.43 降至 2.11；95% 阈值点由 1 增至 38、面积比由 2.19 降至 1.31；无边界截断点。全局 17×17 与 profile 等旧 CSV 与旧 run 逐字节一致。
 - **ATM-06（run `a6c1d2e3f4b5`）**：像素级反演改为 4 个确定性起点×100 独立预算（80 候选 CSV，按观测 χ² 选优），20 点中收敛 14（原 3）、可靠接受 8（原 1）、精度通过 7（原 2）；6 例预算耗尽全部被正确拒诊；8 例可靠接受中 4 例参数超容差（如 ne +212% 仍判 reliable）。分辨率–采样–SNR 与扰动 CSV 与旧 run 逐字节一致。
 - **图稿与报告**：同一绘图输入按新 run IDs 重新生成图稿 run `f9a0b1c2d3e4`，15 幅 PNG 与 `f8e9f0a1b2c3` 逐字节一致（均 150.0 mm、Times New Roman、无 STIX）；研究报告 `docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md` 已更新检查点结果、局限性、八问与权威 run IDs；`replay_paper01_evidence.py` 默认传 ATM-04 `--pixel-cases 26` 与 ATM-05 `--refined-points 81`；测试扩展至 12 项（`test_p1_*` + 里程碑共 51 passed）。
-- **门禁与提交**：Ruff、mypy src backend（506 文件未变）、定向 pytest 51 passed、19 项架构守卫 failed: 0（自动报告已恢复）、教材与自建 GFM 公式检查通过；本地提交后生成绑定提交 SHA 的证据索引 run `b3c4d5e6f7a8`。未推送/未合并，待负责人授权。
+- **门禁与提交**：Ruff、mypy src backend（506 文件未变）、定向 pytest 51 passed、19 项架构守卫 failed: 0（自动报告已恢复）、教材与自建 GFM 公式检查通过；本地提交后生成绑定提交 SHA 的证据索引 run `b4c5d6e7f8a9`。未推送/未合并，待负责人授权。
 
 ## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（已合并至 main@ecf1507）
 

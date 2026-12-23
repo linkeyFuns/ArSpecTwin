@@ -14,7 +14,7 @@
 | ATM-06 | `a6c1d2e3f4b5` | `resolution_snr_fisher.csv`（420 行）、`resolution_sampling_phase_snr300.csv`（70 对）、`band_information_at_snr50_r2.csv`、`perturbation_sensitivity.csv`（22 行）、`pixel_inversion_phase_map.csv`（20 行，4 起点×100 预算）、`pixel_inversion_candidates.csv`（80 行） |
 | ATM-07 | `f2e3d4c5b6a7` | `monte_carlo_observations.csv`（1000 行）、`monte_carlo_summary.csv`（10 工况）、`control_ablation.csv`（8 行） |
 | 图稿 | `f9a0b1c2d3e4` | 15 幅图，每幅含 SVG/PDF/300 dpi PNG 与 SHA-256，`figures_manifest.json` |
-| 证据索引 | `b3c4d5e6f7a8` | `evidence_manifest.json`（在修复提交后生成，绑定提交 SHA、脚本 SHA-256 与冻结契约 blob） |
+| 证据索引 | `b4c5d6e7f8a9` | `evidence_manifest.json`（在修复提交后生成，绑定提交 SHA、脚本 SHA-256 与冻结契约 blob） |
 
 可重放方式（R10 修复）：统一使用编排脚本 `python scripts/replay_paper01_evidence.py`。该脚本为每个里程碑生成全新 UUID 12 位十六进制 run ID（拒绝复用已存在目录），依次实际执行 ATM-03R、04、05、06、07，再把本次新生成的上游 run ID 显式传入 `build_paper01_figures.py` 与 `build_paper01_evidence_index.py`。图稿脚本和证据索引脚本的全部上游 run ID 参数均为必填 CLI 参数，源码内不再硬编码上游 run ID；索引内 `replay_commands` 只记录不带固定 run ID 的编排命令，不会触发 `FileExistsError`。每个里程碑目录含 `config.snapshot.json`、`summary.json` 与产物哈希；失败目录写入 `failure.json` 或保留缺失摘要状态，并在索引 `failed_or_superseded_runs` 中列出原因与 POSIX 相对路径。
 

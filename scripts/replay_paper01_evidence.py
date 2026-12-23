@@ -53,7 +53,7 @@ def main() -> int:
         fresh = _fresh_run_id()
         run_ids[milestone] = fresh
         cmd = [sys.executable, script, "--run-id", fresh, *extra]
-        if milestone in ("ATM-04", "ATM-05", "ATM-06", "ATM-07"):
+        if milestone in ("ATM-05", "ATM-06", "ATM-07"):
             cmd.extend(["--workers", str(arguments.workers)])
         if milestone == "ATM-04":
             cmd.extend(["--pixel-workers", str(arguments.workers)])
