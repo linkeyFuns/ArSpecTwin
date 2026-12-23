@@ -376,3 +376,66 @@ def test_figure_save_rejects_text_outside_150mm_canvas(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="outside canvas"):
         _save(fig, tmp_path, "overflow_test", "overflow negative test")
     plt.close(fig)
+
+
+def test_refined_grid_row_chi2_minimized_near_reference() -> None:
+    from scripts.paper01_common import LineVectorModel, noisy_line_observation
+    from scripts.run_atm05_identifiability import (
+        NOISE_SEED,
+        SIGMA_REL,
+        TRUTH_NE,
+        TRUTH_TE,
+        _refined_row_chi2,
+    )
+
+    model = LineVectorModel(n_ar=1.0e18)
+    truth_vector = model.vector(TRUTH_TE, TRUTH_NE)
+    observation, _ = noisy_line_observation(
+        "refined-grid-test",
+        truth_vector,
+        model.wavelengths_nm,
+        relative_sigma=SIGMA_REL,
+        seed=NOISE_SEED,
+        provenance={"origin": "unit_test_refined_grid"},
+        include_noise=True,
+    )
+    sigma = np.sqrt(np.asarray(observation.variance, dtype=np.float64))
+    observed = np.asarray(observation.values, dtype=np.float64)
+    values = _refined_row_chi2((
+        TRUTH_TE,
+        np.asarray([5.0e16, 1.0e17, 2.0e17], dtype=np.float64),
+        observed,
+        sigma,
+    ))
+    assert values.shape == (3,)
+    assert np.all(np.isfinite(values))
+    assert values[1] < values[0]
+    assert values[1] < values[2]
+
+
+def test_checkpoint_pixel_configuration_constants() -> None:
+    from scripts.run_atm04_robust_inversion import (
+        PIXEL_MAX_EVALUATIONS_PER_START as ATM04_BUDGET,
+    )
+    from scripts.run_atm04_robust_inversion import (
+        PIXEL_STARTS as ATM04_STARTS,
+    )
+    from scripts.run_atm04_robust_inversion import (
+        _pixel_blind_checks,
+    )
+    from scripts.run_atm06_instrument_limits import (
+        PIXEL_MAX_EVALUATIONS_PER_START as ATM06_BUDGET,
+    )
+    from scripts.run_atm06_instrument_limits import (
+        PIXEL_STARTS as ATM06_STARTS,
+    )
+
+    rows, candidates = _pixel_blind_checks([], max_cases=0, workers=1)
+    assert rows == []
+    assert candidates == []
+    assert len(ATM04_STARTS) == 3
+    assert ATM04_BUDGET == 160
+    assert len(ATM06_STARTS) == 4
+    assert ATM06_BUDGET == 100
+    assert ATM04_STARTS[0] == (2.0, 1.0e17)
+    assert ATM06_STARTS[0] == (2.0, 1.0e17)

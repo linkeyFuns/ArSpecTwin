@@ -40,12 +40,15 @@ KEY_FILES = {
         "atm04_strategy_summary.csv",
         "multistart_candidates.csv",
         "pixel_level_spot_checks.json",
+        "pixel_level_candidates.csv",
     ],
     "ATM-05": [
         "config.snapshot.json",
         "summary.json",
         "objective_surface.npz",
         "objective_surface.csv",
+        "objective_surface_refined.npz",
+        "objective_surface_refined.csv",
         "profile_likelihood.csv",
         "multistart_candidates.csv",
         "observable_comparison.csv",
@@ -61,6 +64,7 @@ KEY_FILES = {
         "band_information_at_snr50_r2.csv",
         "perturbation_sensitivity.csv",
         "pixel_inversion_phase_map.csv",
+        "pixel_inversion_candidates.csv",
     ],
     "ATM-07": [
         "config.snapshot.json",
@@ -111,6 +115,15 @@ KNOWN_SUPERSEDED_REASONS = {
     "e6c4d3f0a5b7": "ATM-06 module file edited while spawned workers imported it (race during development)",
     "f7d5e4a1b6c8": "ATM-06 dark-noise-limited narrow band saturated full well at huge target-SNR exposure; handled explicitly after fix",
     "b8c9d0e1f2a3": "ATM-07 lacked conditional false-reliable, full MCSE and isolated E rate factors (R9)",
+    "b7c8d9e0f1a2": "ATM-04 checkpoint superseded by a4b5c6d7e8f9 with full 26-case 128-pixel multistart",
+    "a6b7c8d9e0f1": "ATM-06 checkpoint superseded by a6c1d2e3f4b5 with 4-start x 100 pixel inversion",
+    "f8e9f0a1b2c3": "figure run superseded by f9a0b1c2d3e4 preserving byte-identical PNGs with checkpoint run IDs",
+    "b3c4d5e6f7a8": "evidence index before independent review fixes (stale recovery checkpoints and replay ATM-04 --workers); superseded by b4c5d6e7f8a9",
+}
+KNOWN_SUPERSEDED_FOLDER_REASONS = {
+    "atm05-runs/a1b2c3d4e5f6": (
+        "ATM-05 pre-checkpoint run superseded by a5b6c7d8e9f0 with 81x81 refined local grid"
+    ),
 }
 LEGACY_FAILED_PATHS = [
     {
@@ -204,7 +217,10 @@ def _discover_superseded(
                         if has_summary
                         else "incomplete_failed_no_summary"
                     ),
-                    "reason": KNOWN_SUPERSEDED_REASONS.get(
+                    "reason": KNOWN_SUPERSEDED_FOLDER_REASONS.get(
+                        f"{folder}/{directory.name}"
+                    )
+                    or KNOWN_SUPERSEDED_REASONS.get(
                         directory.name,
                         "superseded by explicitly selected run-id in this manifest or incomplete run",
                     ),
@@ -319,9 +335,9 @@ def main() -> int:
         ),
         "failed_or_superseded_runs": _discover_superseded(EVIDENCE_ROOT, selected, run_id),
         "recovery_checkpoints": [
-            "ATM-04 full 128-pixel historical-instrument multistart recomputation beyond the recorded pixel-level spot checks remains a compute checkpoint.",
-            "ATM-05 objective grid is coarse; the global grid minimum node can deviate from the continuous fit optimum near the reference.",
-            "ATM-06 Fisher maps are local linear Cramer-Rao bounds with unsaturated-pixel Poisson+readout variance; pixel_inversion_phase_map.csv holds actual noisy inversions on its stated subset only.",
+            "ATM-04 historical 26-case 128-pixel multistart checkpoint is completed (run a4b5c6d7e8f9, seed101, 3 starts x160): remaining limits are same-model core pixel convergence 5/8 (62.5%) below the 90% target and the second historical noise realization seed102 not being included.",
+            "ATM-05 81x81 refined local grid is completed (run a5b6c7d8e9f0): 1sigma grid points 16 with area ratio 2.11, 95pct 38 with ratio 1.31, zero boundary truncation; residual whole-cell overestimation and single-noise-instance local Gaussian approximation remain.",
+            "ATM-06 pixel-level inversions cover 20 actual points with 4 starts x100 each (run a6c1d2e3f4b5): 14 converged, 8 reliable accepted, 7 accurate; broader pixel maps or higher budgets remain optional extensions, and Fisher maps are local Cramer-Rao bounds.",
             "ATM-07 uncertainty sweeps are synthetic parameterized rate scenarios, not sourced physical uncertainty distributions; MCSE quantifies Monte Carlo error only.",
         ],
         "result_to_evidence": [
@@ -346,16 +362,16 @@ def main() -> int:
                 "evidence": "ATM-03R: signed_bias_audit.csv",
             },
             {
-                "result": "Orthogonal inversion outcomes vs model regimes and per-start budgets",
-                "evidence": "ATM-04: atm04_strategy_summary.csv, atm04_inversion_results.csv, multistart_candidates.csv; fig14",
+                "result": "Orthogonal inversion outcomes vs model regimes and per-start budgets; 128-pixel historical 26-blind multistart checkpoint (17 converged, core 5/8, accuracy 4, accepted 7)",
+                "evidence": "ATM-04: atm04_strategy_summary.csv, atm04_inversion_results.csv, multistart_candidates.csv, pixel_level_spot_checks.json, pixel_level_candidates.csv; fig14",
             },
             {
-                "result": "2D objective, SVD/Fisher, profile likelihood, multistart and nuisance sensitivity",
-                "evidence": "ATM-05 CSV/NPZ artifacts; figs 04-09",
+                "result": "2D objective, 81x81 refined local grid (1sigma/95pct grid points 16/38, area ratios 2.11/1.31), SVD/Fisher, profile likelihood, multistart and nuisance sensitivity",
+                "evidence": "ATM-05 CSV/NPZ artifacts including objective_surface_refined.npz/csv; figs 04-09",
             },
             {
-                "result": "Poisson+readout Fisher resolution-sampling-SNR grid and pixel inversions",
-                "evidence": "ATM-06 resolution_snr_fisher.csv, pixel_inversion_phase_map.csv, perturbation_sensitivity.csv; figs 02-03",
+                "result": "Poisson+readout Fisher resolution-sampling-SNR grid and 20-point 4-start pixel inversions (14 converged, 8 accepted, 7 accurate; 80 candidates)",
+                "evidence": "ATM-06 resolution_snr_fisher.csv, pixel_inversion_phase_map.csv, pixel_inversion_candidates.csv, perturbation_sensitivity.csv; figs 02-03",
             },
             {
                 "result": "Single-factor E rate MCSE bias, coverage and joint/conditional false-reliability",

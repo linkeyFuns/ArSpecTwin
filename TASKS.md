@@ -1,5 +1,15 @@
 # 当前任务
 
+## 2026-12-23 Paper 1 检查点补算（分支 codex/p1-checkpoint-closure，待合并）
+
+基于 `main@cb6ea3b` 新建分支 `codex/p1-checkpoint-closure` 补算三项原显式检查点，未改生产物理/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），全部保持 E3。
+
+- **ATM-04（run `a4b5c6d7e8f9`）**：直接读取历史 `instrument_observations.npz` 的真实 128 像素 `sampled_counts_seed101`，对全部 26 盲测（17 aligned + 9 公开 EEDF）运行 3 个独立起点×160 预算的 `solve_coupled_cr_inversion`（按观测 χ² 选优，保留 78 候选），`full_pixel_recompute_completed: true`。结果：收敛 17/26、参数精度通过 4/26、可靠性接受 7/26；同模型核心 5/8（62.5%，仍低于 90% 目标）、速率敏感 5/9（接受 5、精度 1）、公开 EEDF 7/9 收敛但可靠接受 0/9。29 线代理 170 行除 `elapsed_s` 外与旧 run 完全一致；历史 `seed102` 像素实现未纳入补算。
+- **ATM-05（run `a5b6c7d8e9f0`）**：新增 81×81 局部加密网格（Te 1.5–2.7 eV、ne 1e16–3e17 m^-3，格面积 4.23e-4 log²），1σ 阈值网格点由 1 增至 16、网格/椭圆面积比由 8.43 降至 2.11；95% 阈值点由 1 增至 38、面积比由 2.19 降至 1.31；无边界截断点。全局 17×17 与 profile 等旧 CSV 与旧 run 逐字节一致。
+- **ATM-06（run `a6c1d2e3f4b5`）**：像素级反演改为 4 个确定性起点×100 独立预算（80 候选 CSV，按观测 χ² 选优），20 点中收敛 14（原 3）、可靠接受 8（原 1）、精度通过 7（原 2）；6 例预算耗尽全部被正确拒诊；8 例可靠接受中 4 例参数超容差（如 ne +212% 仍判 reliable）。分辨率–采样–SNR 与扰动 CSV 与旧 run 逐字节一致。
+- **图稿与报告**：同一绘图输入按新 run IDs 重新生成图稿 run `f9a0b1c2d3e4`，15 幅 PNG 与 `f8e9f0a1b2c3` 逐字节一致（均 150.0 mm、Times New Roman、无 STIX）；研究报告 `docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md` 已更新检查点结果、局限性、八问与权威 run IDs；`replay_paper01_evidence.py` 默认传 ATM-04 `--pixel-cases 26` 与 ATM-05 `--refined-points 81`；测试扩展至 12 项（`test_p1_*` + 里程碑共 51 passed）。
+- **门禁与提交**：Ruff、mypy src backend（506 文件未变）、定向 pytest 51 passed、19 项架构守卫 failed: 0（自动报告已恢复）、教材与自建 GFM 公式检查通过；本地提交后生成绑定提交 SHA 的证据索引 run `b4c5d6e7f8a9`。未推送/未合并，待负责人授权。
+
 ## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（已合并至 main@ecf1507）
 
 针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `f1e2d3c4b5a6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `a1b2c3d4e5f6`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `f2e3d4c5b6a7`、图稿 `f8e9f0a1b2c3`（15 幅）；修复提交后生成权威证据索引 run `b2c3d4e5f6a7`（绑定修复提交 `c256840`）。状态：PR #54 已合并至 `main@ecf1507`（merge commit，CI run `51264991918` 全绿），本地与远端 `main` 已同步，远端工作分支已自动删除。

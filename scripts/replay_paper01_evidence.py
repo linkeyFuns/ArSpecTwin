@@ -20,8 +20,8 @@ except ImportError:
 
 MILESTONE_SPECS = (
     ("ATM-03R", "scripts/run_atm03r_audit.py", ()),
-    ("ATM-04", "scripts/run_atm04_robust_inversion.py", ("--pixel-cases", "2")),
-    ("ATM-05", "scripts/run_atm05_identifiability.py", ()),
+    ("ATM-04", "scripts/run_atm04_robust_inversion.py", ("--pixel-cases", "26")),
+    ("ATM-05", "scripts/run_atm05_identifiability.py", ("--refined-points", "81")),
     ("ATM-06", "scripts/run_atm06_instrument_limits.py", ()),
     ("ATM-07", "scripts/run_atm07_mismatch_uncertainty.py", ("--draws", "100")),
 )
@@ -53,8 +53,10 @@ def main() -> int:
         fresh = _fresh_run_id()
         run_ids[milestone] = fresh
         cmd = [sys.executable, script, "--run-id", fresh, *extra]
-        if milestone in ("ATM-06", "ATM-07"):
+        if milestone in ("ATM-05", "ATM-06", "ATM-07"):
             cmd.extend(["--workers", str(arguments.workers)])
+        if milestone == "ATM-04":
+            cmd.extend(["--pixel-workers", str(arguments.workers)])
         step_started = time.perf_counter()
         completed = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         elapsed = time.perf_counter() - step_started

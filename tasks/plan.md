@@ -1246,3 +1246,10 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] ATM-07：6 个 E 单因素速率与复合对照、联合/条件虚假可靠率、reject/caution/non-accept 分解、全套 MCSE 与无噪/带噪符号差异解释（run `f2e3d4c5b6a7`）。
 - [x] R10/R11：无硬编码 run-id 的编排重放脚本与参数化图稿/索引；15 幅 v2 图精确 150 mm 宽、Times New Roman 数学字体与两轮 PNG 目视检查（run `f8e9f0a1b2c3`）。
 - [x] 门禁与提交：Ruff、mypy src backend、定向 pytest（48 passed）、19 架构守卫（恢复自动报告）、`arspectwin.verify`、教材与自建 GFM 公式检查；本地提交后以修复提交 SHA 生成索引 run `b2c3d4e5f6a7`，再做独立只读复审。未授权 push/merge。
+
+## 2026-12-23 Paper 1 检查点补算计划与验收（父提交 `cb6ea3b`）
+
+- [x] ATM-05：81×81 局部加密网格（Te 1.5–2.7 eV、ne 全拟合域），验收：1σ/95% 网格点数由 1 分别增至 16/38，面积比降至 2.11/1.31，无边界截断点，旧 CSV 字节一致（run `a5b6c7d8e9f0`）。
+- [x] ATM-06：像素反演 4 起点×100 独立预算并保留 80 候选，验收：20 点收敛由 3 升至 14、可靠接受 8、精度 7；6 例阻塞全部拒诊；网格/扰动 CSV 字节一致（run `a6c1d2e3f4b5`）。
+- [x] ATM-04：历史 128 像素真实采样 seed101 全 26 盲测 3 起点×160（78 候选），验收：`full_pixel_recompute_completed: true`、remaining 0；收敛 17/26、核心 5/8（62.5% 仍低于 90% 目标）、精度 4/26、可靠接受 7/26（run `a4b5c6d7e8f9`）。
+- [x] 产物与门禁：图稿 run `f9a0b1c2d3e4`（15 PNG 与已目视版本逐字节一致）、报告与重放编排更新、测试 51 passed、19 架构守卫 failed: 0、教材/GFM 检查通过；本地提交后以预分配 run-id `b4c5d6e7f8a9` 生成证据索引。未授权不推送/不合并。

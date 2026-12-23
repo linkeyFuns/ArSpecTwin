@@ -9,6 +9,7 @@ import dataclasses
 import json
 import math
 import time
+from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 from uuid import uuid4
 
@@ -116,9 +117,24 @@ def _diagnostic_summary(
     }
 
 
+
+def _refined_row_chi2(
+    task: tuple[float, np.ndarray, np.ndarray, np.ndarray],
+) -> np.ndarray:
+    te, ne_values, observed, sigma = task
+    model = LineVectorModel(n_ar=1.0e18)
+    row = np.empty(ne_values.size, dtype=np.float64)
+    for j, ne in enumerate(ne_values):
+        pred = model.vector(float(te), float(ne))
+        row[j] = float(np.sum(((pred - observed) / sigma) ** 2))
+    return row
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--refined-points", type=int, default=81)
     arguments = parser.parse_args()
     run_id = arguments.run_id or uuid4().hex[:12]
     if len(run_id) != 12 or any(ch not in "0123456789abcdef" for ch in run_id):
@@ -197,6 +213,70 @@ def main() -> int:
                 None if ellipse_area is None or ellipse_area <= 0.0
                 else grid_area / ellipse_area
             ),
+        }
+
+    # 2b) Locally refined grid around the reference for confidence-region statistics.
+    refined_points = max(21, int(arguments.refined_points))
+    refined_te_bounds = (1.5, 2.7)
+    refined_ne_bounds = (float(BOUNDS_NE[0]), float(BOUNDS_NE[1]))
+    te_refined = np.linspace(refined_te_bounds[0], refined_te_bounds[1], refined_points)
+    ne_refined = np.geomspace(refined_ne_bounds[0], refined_ne_bounds[1], refined_points)
+    refined_tasks = [
+        (float(te), ne_refined, observed, sigma) for te in te_refined
+    ]
+    with ProcessPoolExecutor(max_workers=max(1, int(arguments.workers))) as pool:
+        refined_rows_chi2 = list(pool.map(_refined_row_chi2, refined_tasks))
+    chi2_refined = np.vstack(refined_rows_chi2)
+    min_chi2_refined = float(np.min(chi2_refined))
+    delta_refined = chi2_refined - min_chi2_refined
+    min_refined_index = np.unravel_index(int(np.argmin(chi2_refined)), chi2_refined.shape)
+    np.savez_compressed(
+        output_dir / "objective_surface_refined.npz",
+        te_grid=te_refined, ne_grid=ne_refined, chi2=chi2_refined,
+        delta_chi2=delta_refined, observed=observed, sigma=sigma,
+        truth_te=TRUTH_TE, truth_ne=TRUTH_NE,
+    )
+    refined_objective_rows = []
+    for i, te_value in enumerate(te_refined):
+        for j, ne_value in enumerate(ne_refined):
+            refined_objective_rows.append({
+                "temperature_eV": float(te_value),
+                "density_m3": float(ne_value),
+                "chi_square": float(chi2_refined[i, j]),
+                "delta_chi_square": float(delta_refined[i, j]),
+            })
+    write_csv_artifact(output_dir / "objective_surface_refined.csv", refined_objective_rows)
+    refined_log_te = np.log(te_refined)
+    refined_log_ne = np.log(ne_refined)
+    refined_cell_area = float(
+        (refined_log_te[1] - refined_log_te[0])
+        * (refined_log_ne[1] - refined_log_ne[0])
+    )
+    refined_region_stats: dict[str, Any] = {}
+    for label, threshold in (("1sigma", 1.0), ("95pct", 3.841458820694124)):
+        mask = delta_refined <= threshold
+        grid_area = float(np.count_nonzero(mask) * refined_cell_area)
+        ellipse_area = None
+        if cov_log is not None:
+            ellipse_area = float(
+                math.pi * threshold
+                * math.sqrt(max(float(np.linalg.det(cov_log)), 0.0))
+            )
+        border_mask = np.zeros_like(mask, dtype=bool)
+        border_mask[0, :] = True
+        border_mask[-1, :] = True
+        border_mask[:, 0] = True
+        border_mask[:, -1] = True
+        refined_region_stats[label] = {
+            "threshold_delta_chi2": threshold,
+            "grid_point_count": int(np.count_nonzero(mask)),
+            "grid_area_log_space": grid_area,
+            "local_ellipse_area_log_space": ellipse_area,
+            "grid_to_ellipse_area_ratio": (
+                None if ellipse_area is None or ellipse_area <= 0.0
+                else grid_area / ellipse_area
+            ),
+            "boundary_masked_point_count": int(np.count_nonzero(mask & border_mask)),
         }
 
     # 3) Profile likelihood for Te and ne.
@@ -442,6 +522,17 @@ def main() -> int:
         "min_chi_square": min_chi2,
         "local_diagnostics": base_diagnostics,
         "confidence_region_vs_local": region_stats,
+        "refined_objective_grid": {
+            "te_points": len(te_refined),
+            "ne_points": len(ne_refined),
+            "te_bounds_eV": list(refined_te_bounds),
+            "ne_bounds_m3": list(refined_ne_bounds),
+            "cell_area_log": refined_cell_area,
+            "min_chi_square": min_chi2_refined,
+            "min_grid_temperature_eV": float(te_refined[min_refined_index[0]]),
+            "min_grid_density_m3": float(ne_refined[min_refined_index[1]]),
+        },
+        "confidence_region_vs_local_refined": refined_region_stats,
         "profile_rows": len(profile_rows),
         "multistart_rows": multistart_rows,
         "nuisance_sensitivity_rows": nuisance_rows,
@@ -454,6 +545,9 @@ def main() -> int:
         "milestone": "ATM-05",
         "noise_sigma_relative": SIGMA_REL,
         "noise_seed": NOISE_SEED,
+        "refined_grid_points_per_axis": refined_points,
+        "refined_te_bounds_eV": list(refined_te_bounds),
+        "refined_ne_bounds_m3": list(refined_ne_bounds),
         "evidence_level": "E3",
     })
     print(json.dumps({
@@ -464,6 +558,7 @@ def main() -> int:
         "condition_number": base_diagnostics["condition_number"],
         "weakest_direction": base_diagnostics["weakest_direction"],
         "region_stats": region_stats,
+        "region_stats_refined": refined_region_stats,
         "nuisance_rows": len(nuisance_rows),
         "total_elapsed_s": elapsed,
     }, ensure_ascii=False, indent=2))
