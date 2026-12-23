@@ -1,5 +1,13 @@
 # 当前任务
 
+## 2026-12-23 ATM-08 物理基线重建与原子动力学审查（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+从 `main@5ee3493` 新建分支，按 ATM-08—ATM-13 计划依次推进（研究隔离，不修改生产求解器/公式/默认假设/门禁/冻结契约；全部 E3）。
+
+- **计算**：run `a08c08c08c08`。审查 23 态/37 跃迁/152 过程来源与 Paschen 映射，区分公开 NIST 参考参数、参数化理论假设、数值夹具与缺失机制；扫描 8 Te × 6 压力 × 3 Tg =144 状态并自适应加密 36 状态，共 180 状态；用现有稳态求解器加二分根搜索求自洽准中性候选，得 141 个候选、39 个无根失败（`root_above_ne_search_max`，未降低物理要求）；输出全部可解状态 23 态布居与 37 条理论谱线。
+- **产物**：`scripts/atm08_13_common.py`（研究公共 helper：历史真值、线向量、128 像素线性传递矩阵、方差三分离、v2 图稿保存）、`scripts/run_atm08_physics_baseline.py`、`tests/test_atm08_physics_baseline.py`、`docs/ATM_08_PHYSICS_BASELINE_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/`（CSV/JSON 与 3 幅 150 mm SVG/PDF/PNG 图稿，不入库）。
+- **校验**：ATM-08 测试 3 passed；Ruff 通过；`verify_textbook.py` PASSED；无生产代码/冻结契约改动。
+
 ## 2026-12-23 Paper 1 检查点补算（分支 codex/p1-checkpoint-closure，待合并）
 
 基于 `main@cb6ea3b` 新建分支 `codex/p1-checkpoint-closure` 补算三项原显式检查点，未改生产物理/门禁/冻结契约（blob 仍 `7a450905fba892d1a7f920458a69256384c46160`），全部保持 E3。
