@@ -1,0 +1,129 @@
+# AKD-01—AKD-07 原子动力学数据闭环专项报告
+
+日期：2026-12-24。分支：`codex/akd01-akd07-atomic-data-closure`，起点 `main@5ee3493`。所有新增计算均为研究隔离，未修改生产求解器、物理公式、权威速率、统计门禁或冻结契约（`src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`）。
+
+## 1. 结果摘要
+
+本轮完成了从数据需求矩阵、全球公开来源检索、文献与作者数据请求草稿、独立 FAC 理论计算到新数据驱动 Ar I CR 候选模型实际计算与验收的闭环；**没有以文件数量或能级数量替代研究能力验收**。
+
+- **已有 54 对公开 Ar I 碰撞通道核验结论**：本地 LXCat Puech（14 条基态激发）与 NGFSRDW/4s-mixing（34 条逐级 + 6 条 4s 混合）共 54 对、108 条正逆 Maxwellian 速率通道可依法用于**本地科研研究**；原始文件 SHA-256 已绑定，许可为禁止再分发/商用，NGFSRDW 仍为 `unreviewed`，人工科学复核未授予，故**不能**直接作为生产准入动力学，但可作为独立研究候选与论文补充证据。
+- **新数据驱动 Ar I 15 态 CR 候选模型已实际建立并计算**：使用现有 `AtomicSnapshot` / `AtomicKineticDataset` / `KineticProcess` / `KineticAdmissionManifest` 契约，生成 15 态、31 条辐射/逃逸跃迁、108 条 Maxwellian 碰撞过程（54 对）的研究数据集（外部来源、`admitted_for_production=false`），SHA-256 为 `d9a76b9c3aab777eb15b8ecf84a55ea65347a67c2f362bac07773f6668ef26ca`。
+- **独立数值验证通过**：用现有 `RateProcess` / `assemble_rate_matrix` / `solve_population` 求解新数据集，在 Te=1.0–4.5 eV 与现有 M2 公开 15 态引擎逐温度比较，最大布居相对差 `4.80e-15`、最大谱线辐射率相对差 `4.69e-15`；表明规范化数据融合没有改变现有 M2 公共数据物理结果。
+- **与原参数化 23 态基线对照**：数据驱动 15 态模型与原 23 态参数化模型均在 Te=1–4.5 eV 求解；25 条共同 Ar I 可见线辐射率比（数据驱动/原基线）中位随温度从 0.116 增至 1.905，表明绝对强度高度依赖速率来源和模型拓扑；原基线 Ar II 分数为 0–0.925，但该 Ar II 部分仅来自参数化合成假设，新公开候选为中性 15 态，明确不支持 Ar II 可见线与电荷分布。
+- **条件数与不确定度**：参考 Te=2 eV、ne=1e17 m^-3 时，29 条数据驱动可见 Ar I 线的局部 log 线辐射率 Jacobian 条件数为 `119.7`，原 23 态参数化模型为 `516.6`（均秩 2）；局部条件数改善不代表跨模型偏差消失，仍需独立实验验证。
+- **EEDF 扩展与瞬态**：使用现有 M2 54 通道公共数据截面计算 Druyvesteyn（同平均能量 3 eV）相对 Maxwellian（Te=2 eV）的谱线辐射率中位比为 `0.00262`（布居中位比 `0.00368`），与分布尾部变弱一致；仅在公共截面覆盖及 `zero_onset` 声明域内有效。新数据集在参考条件下用现有矩阵与 `expm` 做代表性瞬态弛豫，1 ms 时与稳态相对差 `9.16e-13`，无非负性问题。
+- **仪器观测/合成反演**：使用现有通用 128 像素仪器模型（650–950 nm、FWHM 0.15 nm、1 s、暗计数 0.2 cps、读出噪声 2 counts、坏点 5/17）由新数据驱动模型生成合成像素观测；WLS 反演收敛（23 次评估），Te=2 eV→1.867 eV（相对误差 6.6%，通过 10% 目标），ne=1e17→1.433e17 m^-3（相对误差 43.3%，**未达到 25% 目标**），峰值预期 SNR 16.9。该结果只说明合成链路可运行，不构成真实仪器或实验验证。
+- **FAC 独立理论计算已实际完成初始 Ar II 运行**：在独立 WSL2 环境中编译公开 FAC 1.1.5（GPL-3.0，独立执行、未链接项目核心），完成 Ar II 两套配置空间能级/跃迁/电子碰撞激发和 Ar II→Ar III 电离初始表；小配置 59 能级、大配置 116 能级，最低 20 能级配置收敛中位差 0.188 eV、最大 0.530 eV；前 20 能级相对本地 NIST Ar II 能量 11/20 在 0.05 eV 内、13/20 在 0.2 eV 内；用户网格上的激发/电离表值非负。近阈值共振缺失、`.ce/.ci` 辅助拟合行含负系数、速率积分/详细平衡尚未完成，因此全部 FAC 数据只作为**未验证理论候选**，未用于生产模型。
+
+## 2. 正式产物与权威运行
+
+| 产物 | 本地路径 / run | 说明 |
+|---|---|---|
+| 需求/缺口矩阵与来源清单 | `outputs/akd01-akd07/runs/akd0103-aa8945e53da0/` | `atomic_data_gap_matrix.csv` 252 行、`source_catalog.json`、`state_mapping.csv`、`process_coverage.csv`、`data_quality_report.json`、`source_conflict_report.csv`、`model_applicability.yaml`、作者申请草稿 |
+| 数据驱动候选与验证包 | `outputs/akd01-akd07/runs/akd0407-41c9e81d2015/` | 含全部上述验收文件、`akd05_data_driven_ar_i_15state.json`、准入草稿、`benchmark_results/`、`summary.json`、`reproducible_calculation_manifest.json` |
+| FAC 输出与解析摘要 | `outputs/akd01-akd07/fac/` | FAC `.lev/.ce/.ci/.tr` 本地原始计算输出、`fac_validation_summary.json`、`fac_level_nist_comparison.csv`；输入 deck 位于 `scripts/fac_inputs/` |
+| 研究脚本 | `scripts/akd_common.py`、`scripts/run_akd01_03_audit.py`、`scripts/run_akd04_07_validation.py`、`scripts/run_akd04_fac_summary.py` | 研究实现，未改生产核心 |
+| 测试 | `tests/test_akd01_07_atomic_data_closure.py` | 契约、数据融合和 FAC 解析测试 |
+
+## 3. AKD-01 数据缺口与逐过程矩阵
+
+- 矩阵共 252 行：原 23 态模型 152 条碰撞过程 + 37 条辐射/有效共振逃逸跃迁 + 54 条公开 EEDF 碰撞通道（14 ground + 34 stepwise + 6 mixing）+ 8 条缺失/能力阻塞过程（Ar I 光致电离、激发态光致电离、Ar II→Ar III 电离与光致电离、Ar III RR/DR/TBR、Ar II 精细结构激发数据验证、Ar III 激发）+ 1 条分子 Ar2+ 范围排除记录。
+- 状态映射 26 行：23 个现有态（Ar I 15 + Ar II 8）+ 3 个 Ar III 边界占位符；Ar I 15 态与 M2 能量精确映射，Ar II 代表态明确标注为部分/非唯一映射待人工复核；无任何能量值编造。
+- 现有 152 条过程在当前模型中的来源多为参数化理论假设；状态分层明确区分 `present_machine_parsed_pending_human_review`、`available_research_only_pending_review`、`present_parameterized_only_not_validated`、`missing_required_for_capability`。`process_coverage.csv` 给出 24 个过程类别的覆盖与阻塞汇总。
+- 54 对公开通道合法性与科学结论：文件哈希通过；许可禁止再分发/商用；NGFSRDW 为 `unreviewed`；映射为机器匹配、`human_review_granted=false`。结论为“研究隔离 EEDF/Maxwellian 积分可用，生产模型准入阻塞”，而非无条件接入。
+
+## 4. AKD-02 全球来源检索与去重
+
+实际使用公开检索/元数据查询（Web 搜索、Crossref、MDPI、Zenodo API、FAC GitHub 及本地清单核验），严格遵守“可访问网页不等于可再分发授权”，未绕过注册、订阅、许可或访问控制：
+
+| 来源 | 访问与许可实际状态 | 本轮结果/后续路线 |
+|---|---|---|
+| NIST ASD 5.12 | 本地 Ar I/Ar II 真空导出 SHA-256 校验通过；清单 `machine_parsed_pending_human_review`，再分发/商用待审查 | 作为 Ar I 能级/波长/A 与 Ar II 线表核对基准；不将网页可访问等同于可再分发 |
+| LXCat Puech/NGFSRDW/4s mixing | 本地文件哈希通过；`redistribution_allowed=false`、`commercial_use_allowed=false`；NGFSRDW `unreviewed` | 已本地用于研究候选；不下载/再分发受限原始数据；已记录贡献者元数据（Puech、NGFSRDW、IST-Lisbon/Biagi/BSR 等） |
+| OPEN-ADAS | 公开目录元数据可查；ADF04/ADF07/ADF11 候选条目已记录；个人使用下载，商用/再分发需书面许可；V0.10-F 记录 2026-12-20 已提交申请 | **不重复发送申请**；等待回执；不下载/不再分发原始 `.dat` |
+| IAEA AMDIS / NIFS / ALADDIN | 公开元数据检索可用；无自动绕过注册 | 确认 NIFS 含电子碰撞激发/电离/复合记录及 ALADDIN/CollisionDB 为优先评估来源；下一步按记录条目标识做定向查询/申请 |
+| VAMDC / VALD / TOPbase | 公开节点/门户可查；每记录条款不同 | 用于后续 Ar I/Ar II 光致电离与振子强度/原子结构交叉核对；本轮未导入新受限表 |
+| LANL | 公开检索未见明确可立即合法导入的 Ar 专用碰撞数据库条目 | 不盲下载；保留后续 LANL/OSTI 报告定向检索 |
+| NASA NTRS / OSTI | 报告检索可用，条目不统一开放机器数据 | 发现相关报告/ADNDT 引文线索，但未找到明确可重用许可的 Ar 专用 CR 机器数据；继续作者/文献请求 |
+| Zenodo / Figshare / Dryad | Zenodo API 查询执行；前 5 条多为 N2O/O2/液氩中微子等非目标记录 | 明确排除分子/液氩中微子误匹配；未找到可直接复用的 Ar 原子碰撞数据集；不把“有结果”当作“可下载” |
+| FAC / pfac | GitHub 公开 GPL-3.0；已在独立 WSL2 环境编译并执行，输出仅数据交换 | 仅作为独立理论候选；未链接项目核心，未改变仓库许可结构 |
+| 文献与作者数据 | Crossref/MDPI/出版社元数据已核查 | 生成 4 封作者/贡献者申请草稿，未发送；无编造邮箱或引用 |
+
+`source_catalog.json` 同时记录 12 条检索式、物种精确区分规则（Ar I、Ar II/Ar+、Ar III/Ar2+、分子 Ar2+ 不混用）、去重/镜像身份规则与各来源许可条件。
+
+## 5. AKD-03 文献与作者数值数据
+
+- **Chung et al. 2021**：*Population Kinetics Modeling of Low-Temperature Argon Plasma*, Atoms 9(4), 100, DOI `10.3390/atoms9040100`，CC BY 4.0；公开页数据可用性声明为“Numerical data for cross sections can be obtained from the authors upon request.” 已生成请求数值截面/能级/A/适用域/许可的邮件草稿（未发送）。
+- **McElroy et al. 2024**：*Atomic structure, electron-impact excitation and collisional-radiative modelling for Ar II*, JQSRT 325, 109080, DOI `10.1016/j.jqsrt.2024.109080`，作者 N.E. McElroy、C.A. Ramsbottom、C.P. Ballance、N.R. Badnell、M.G. O'Mullane、S.D. Loch、E.N. Williamson；论文为 CC BY 4.0，但机器数据可获取性仍需确认；已生成请求 Ar II 精细结构能级/跃迁/碰撞强度/有效碰撞强度/电离/复合/适用域/许可的草稿（未发送）。
+- **Tayal & Henry 1996**：*Collision strengths for electron impact excitation of inelastic transitions in Ar II*, J. Phys. B 29, 3443, DOI `10.1088/0953-4075/29/15/017`；R-matrix 9/19 态 + Maxwellian 有效碰撞强度，IOP 页面显示当前机构无订阅；已生成作者表格请求草稿（未发送）。
+- **LXCat 贡献者询问草稿**：仅确认本地研究使用边界，明确不是重复的 OPEN-ADAS 书面申请；未自动发送。
+- 所有草稿位于 `outputs/akd01-akd07/runs/akd0407-41c9e81d2015/akd03_author_request_drafts.md`；没有编造作者邮箱，发送前须核实通讯地址并获负责人授权。
+
+## 6. AKD-04 FAC 独立原子计算
+
+- 独立环境：WSL2 Ubuntu-26.04，用户态 micromamba 安装 gfortran/gcc/make，克隆并构建公开 FAC 1.1.5（GPL-3.0）；独立可执行 `sfac` 放在用户目录，不修改仓库核心、不链接 FAC 代码。
+- 计算配置：Ar II（17 电子）基态 `3s2 3p5`，小配置空间 A 加入 `3p4 4s`、`3p4 4p`、`3p4 3d`；大配置空间 B 再加入 `5s`、`5p`、`4d`；另加 Ar II→Ar III（`3s2 3p4`）电离结构。
+- 结果：小配置 59 能级、大配置 116 能级；最低 20 能级配置收敛中位差 0.188 eV、最大 0.530 eV（索引配对近似，需进一步态匹配）；FAC 与本地 NIST Ar II 前 20 能级能量 11/20 在 0.05 eV、13/20 在 0.2 eV 内；生成 1545 条跃迁表；激发 `.ce` 小配置 114 个跃迁 ×6 用户能量网格（684 行用户数据）非负；电离 `.ci` 10 个跃迁 ×7 用户能量网格（70 行）非负。
+- 验证检查状态：已完成配置空间对照、NIST 能级对照、阈值/能量网格记录与用户网格非负性检查；**尚未完成** pfac/速率积分收敛、完整详细平衡与逐态 NIST 唯一映射、Ar I/Ar III 结构计算；`.ce/.ci` 阈值/拟合辅助行含负系数，属于拟合元数据而非物理截面；FAC 低于近阈共振缺失，**未使用任何任意缩放系数掩盖**。
+- 结论：FAC 初始输出仅作为独立理论候选，未混入新数据驱动候选模型，也未冒充 R-matrix/实验/权威评估数据。
+
+## 7. AKD-05 数据融合与物理推导
+
+- 严格复用现有 `AtomicSnapshot`、`AtomicKineticDataset`、`KineticProcess`、`KineticAdmissionManifest` 与 `AdmittedKinetics` 语义；未建立平行原子数据体系或平行求解器。新数据集构造为 `origin="external"`，显式 source IDs/版本/日期/原始哈希与许可状态；非生产准入，未调用 `load_admitted_kinetics` 绕过审批。
+- 统一处理：能级唯一能量/组态/宇称/简并度；cm²→m²、cm³/s→m³/s、cm⁶/s→m⁶/s、K/eV 由既有转换函数/`values_si()` 处理；截面→Maxwellian 速率复用现有 `average_maxwellian_ground_rates` / `average_excited_rate`；逆速率复用现有 Maxwellian 详细平衡/Klein-Rosseland 约定；未改变既有物理公式。未用零值填充缺失速率，未把电荷态总速率任意分配到逐态，未把 Maxwellian 速率当作任意 EEDF 截面，未把光发射截面对等为基元碰撞激发截面；不同物理定义（碰撞强度/速率/截面/有效系数）保持分开。
+- 源冲突报告 7 条：Ar II 可见线 NIST 真空约 0.13 nm 偏移；Puech/NGFSRDW 与对齐参数化速率相差中位约 5/34 倍；M2 15 态与 23 态基线强度/布居差异；air/vacuum 坐标约定差异；Ar II 动力学来源缺失；Ar III 边界缺失。全部保留并标记等待人工审查，不静默修正。
+
+## 8. AKD-06 科学计算验证
+
+已实际执行并输出至 `benchmark_results/`：
+
+| 检验 | 实际结果 | 能力解释 |
+|---|---|---|
+| 新数据集 vs 现有 M2 公共 15 态引擎 | 8 个 Te 点；最大布居相对差 `4.80e-15`，最大 29 线相对差 `4.69e-15` | 数据融合数值等价，未引入额外物理假设 |
+| 数据驱动 vs 原参数化 23 态 | 25 条共同 Ar I 线比值中位随 Te 从 0.116 到 1.905；原基线 Ar II 分数 1.6e-5–0.925 | 绝对线强/电荷分布是模型依赖；新模型为中性 15 态，不能给出 Ar II 分数 |
+| Maxwellian 稳态 | 8 个 Te 点全部收敛，残差 < 1e-22 量级 | 中性 15 态 Maxwellian CR 可用（研究级） |
+| 压力/气体温度关联 | Tg=300/600/1000 K × p=10/100/1000 Pa；输出理想气体总氩与 ne 比及基线 Ar II 分数 | 显式理想气体关联；无自洽准中性/放电反馈 |
+| 代表性瞬态 | 初始纯基态，1e-9–1e-3 s；1 ms 相对稳态差 `9.16e-13` | 现有矩阵 + expm 演示，不代表脉冲放电/壁过程验证 |
+| EEDF 扩展 | Druyvesteyn 同平均能量 vs Maxwellian：布居中位比 0.00368、线辐射率中位比 0.00262 | 仅公共 54 通道覆盖/声明阈值域内；`zero_onset` 与覆盖限制保留 |
+| 条件数与合成反演 | 数据驱动 Jacobian 条件数 119.7 vs 基线 516.6；128 像素合成 WLS：Te 误差 6.6%、ne 误差 43.3%，23 次评估 | Te 合成恢复可接受，ne 未达 25%；真实仪器/实验验证缺失 |
+| Ar I/Ar II 发射比例 | 新中性模型只能给 Ar I；原基线 Ar II 合成线不可被公开数据支持 | Ar II 可见诊断仍阻塞 |
+
+## 9. AKD-07 最终可用性验收
+
+| 目标能力 | 验收状态 | 关键依据与限制 |
+|---|---|---|
+| Ar I 可见与近红外主要诊断谱线 | **研究候选通过** | 29 条 NIST/M2 跃迁（667.7–1148.8 nm），公共数据 15 态候选可计算；仅 E3，人工审查/许可待办 |
+| Ar II 可见诊断谱线 | **阻塞** | 新公开候选为中性 Ar I；原 23 态 Ar II 仅代表性能级/合成速率；Ar II 可见线 NIST 真空坐标偏移疑点 |
+| Maxwellian CR 稳态 | **中性 Ar I 通过；耦合 Ar I/Ar II 阻塞** | 新数据集与 M2 引擎逐温度等价；Ar I 电离/复合及 Ar II/Ar III 动力学缺已验证公共数据 |
+| 有依据的电离态分布及适用域 | **阻塞/部分边界** | Ar II/Ar III 有效电荷态分布仅可由原参数化模型给出，不能作为已验证预测；适用域 YAML 明示 |
+| 合法覆盖域内 EEDF 积分 | **通过（研究域）** | 54 对本地公共截面在现有 M2 EEDF 引擎中运行；Puech/NGFSRDW 许可/审查与阈值覆盖限制明确 |
+| 可追溯光谱正演 | **通过（研究级）** | 每个能级/跃迁/过程绑定 source hash 与数据集 SHA；正演输出至 `benchmark_results` |
+| 参数敏感性及不确定度分析 | **部分通过** | 条件数、来源速率差异、EEDF/Maxwellian 差异、压力/温度关联；无完整实验不确定度分布 |
+| 仪器观测和合成反演 | **有限演示** | 合成 128 像素观测 + WLS 反演 Te 6.6%/ne 43.3%；非实验 E4/E5，ne 仍不满足精度目标 |
+
+- 已形成全部指定验收文件：`atomic_data_gap_matrix.csv`、`source_catalog.json`、`state_mapping.csv`、`process_coverage.csv`、`data_quality_report.json`、`source_conflict_report.csv`、`model_applicability.yaml`、`benchmark_results/`、`reproducible_calculation_manifest.json`（位于权威运行 `outputs/akd01-akd07/runs/akd0407-41c9e81d2015/`；`benchmark_results` 内包含 M2 等价、基线对照、EEDF、瞬态、压力/温度、条件数、合成反演与 FAC 摘要/CSV）。
+- 仍缺失/阻塞项与替代路线：
+  1. Ar II 精细结构电子碰撞激发/电离/复合数据：继续 OPEN-ADAS 等待许可（不重复发送）、McElroy 2024 / Tayal & Henry 1996 作者申请、IAEA/NIFS 定向查询，以及 FAC/pfac 后续速率积分与 R-matrix 对照。
+  2. Ar I/Ar II 光致电离与 Ar III 边界：需要 NIST/TOPbase/VAMDC/OPEN-ADAS/FAC 数据与独立科学决策；当前不得用任意分配或零值补齐。
+  3. 实验验证：无本地合法公开实验 OES 光谱及标定数据，E4–E6 未做；不以合成闭环冒充实验。
+  4. 生产准入：所有新数据保持 `external` 研究候选，`admission` 草稿为 `awaiting`，未解除层 D/`m2_eedf`/`EXP-AR-v1.0.0` 阻塞，未修改生产门禁、公式或冻结契约。
+
+## 10. 复现命令与工程边界
+
+```text
+.venv/Scripts/python.exe -m scripts.run_akd01_03_audit
+.venv/Scripts/python.exe -m scripts.run_akd04_fac_summary
+.venv/Scripts/python.exe -m scripts.run_akd04_07_validation
+```
+
+FAC 独立环境构建（WSL2，仅研究机本地、不进入仓库/CI）：
+
+```text
+git clone --depth 1 https://github.com/flexible-atomic-code/fac.git ~/akd-fac/fac
+# 用户态 micromamba 安装 gfortran/gcc/make 后：
+cd ~/akd-fac/fac && ./configure --prefix=$HOME/akd-fac/install CC=.../gcc F77=.../gfortran FC=.../gfortran --enable-cpic=-fPIC --enable-fpic=-fPIC && make -j2
+~/akd-fac/install/bin/sfac fac_ar2_small.sf   # 对应 scripts/fac_inputs/akd04_ar2_small.sf
+```
+
+- 原始/受限数据仅在本地 `data/raw/` 与用户目录使用，未上传 GitHub/CI/外部服务；tracked 仅包含脚本、FAC 输入 deck、报告、测试及小型元数据结论，未含受限原始数据。
+- 所有结果保持研究隔离与 E2/E3 证据边界；生产计算引擎、仪器孪生、统一诊断架构未改。
