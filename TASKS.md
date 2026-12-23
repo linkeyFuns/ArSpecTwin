@@ -1,11 +1,19 @@
 # 当前任务
 
+## 2026-12-23 ATM-13 Paper 1 研究收敛、证据重放与最终收尾（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **收敛产物**：新增 `scripts/build_atm13_paper_convergence.py`、`scripts/replay_atm08_atm13.py`、`tests/test_atm13_paper_convergence.py`、`docs/ATM_13_PAPER1_CONVERGENCE_REPORT.zh.md`、`docs/ATM_13_CLAIM_REGISTRY.json`；权威运行 `a13d13d13d13`（约 2.0 s）。覆盖研究问题/假设、文献缺口表、物理与统计推导、设计/验证计划、简并/弱方向与失效归因、诊断能力相图、风险–覆盖对照、最优线集建议、Results/Discussion/Limitations、claim registry 与完整重放。
+- **图表与绑定**：20 幅候选图（既有 ATM-08—12 共 19 幅 + 新增第 20 幅 `fig13_capability_phase_diagram` 诊断能力相图），选 10 幅主图；20 幅哈希全部校验通过（150 mm v2，SVG/PDF/300dpi PNG）。14 条 claim（C01–C14）绑定对应数据文件、配置、run ID、模型身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3` 与重放脚本；修复 M2 激发态布居比范围为 0.0014–0.582。
+- **完整重放**：最终 run `d04a66f0a206`（命令 `.venv/Scripts/python.exe -m scripts.replay_atm08_atm13`，225.15 s，`overall_passed=true`）；各阶段新 run：ATM-08 `5e4ecfb2e17c` 22.05 s、ATM-09 `ff9154229f4f` 59.75 s、ATM-10 `ae3fdb6fbc3e` 32.53 s、ATM-11 `2355f32f9304` 101.96 s、ATM-12 `64099eb9d574` 3.55 s、ATM-13 `488a06b5a3fe` 1.38 s；全部 19 个 CSV 逐字节一致、摘要可比字段一致、57 个阶段图稿与综合图内容一致（20 幅 PNG 逐字节一致；PDF/SVG 仅嵌入时间戳与 Matplotlib 随机 SVG ID 不同，归一化后内容逐字节一致）；失败检查点无、未重放原因无。
+- **最终检查**：定向测试 ATM-08—13 共 15 passed；适用回归 ATM-03/Paper1 51 passed、M2/推理/温度速率相关 53 passed、ATM 系列 25 passed（含部分重复覆盖）；Ruff 全库通过；mypy 506 源文件无问题；19 项架构守卫 failed: 0；`arspectwin.verify` 通过（后端 43 passed、前端 lint/build、包验证）；教材/数学格式检查 PASSED；冻结 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。生产物理/统计/门禁/冻结契约未改；全部 E3（来源核验 E1/E2），无 E4–E6 声明。
+- **未闭环/待办**：固定提交的独立只读审查尚未执行（需全新只读会话，无未闭环 Critical/Required 后由负责人决定）；未推送、未合并、未创建 PR；全仓库 466 个测试文件未逐一全跑，已执行所列适用回归与全栈验证；无合法实验 OES 数据，未做 E4–E6。
+
 ## 2026-12-23 ATM-12 独立科学基准与公开参考数据核对（分支 codex/atm08-atm13-research-convergence，本地提交）
 
 - **来源核验**：run `a12e12e12e12`（4.2 s）。本地 NIST ASD 5.12 Ar I/Ar II 真空导出、LXCat Puech 与 NGFSRDW/mixing 全部 SHA-256 校验通过；NIST 解析 Ar I 461 行/428 完整跃迁/144 能级，Ar II 2858 行/307 完整跃迁/83 能级；审查状态 machine_parsed_pending_human_review；LXCat 导出均禁止再分发/商用，原始文件仅本地读取。
 - **NIST 对照**：对齐 Ar I 15/15 能级（0.02 eV 内）与 31/31 跃迁（29 条 650–950 nm 代理线 + 2 条共振逃逸线，0.05 nm 内）匹配，最大波长差 2.47e-4 nm；Ar II 6/8 能级匹配、2/6 跃迁匹配，3 条可见 Ar II 线相对 NIST 真空线存在 0.1327/0.1344/0.1366 nm 系统偏移（疑似空气/真空约定或标注问题），另 1 条 74.420 vs 74.532 nm 未匹配。
 - **单过程速率对照**：Puech 基态激发 Maxwellian 速率 / 对齐参数化速率（42 组）比值 0.0745–1.331、中位 0.184，仅 11.9% 在因子 2 内；NGFSRDW 步进/混合速率（80 组，`zero_onset`）比值 0.372–1126、中位 33.7，0 失败——对齐合成速率与公开理论数据差异大，仍属未验证参数化假设。
-- **独立 M2 模型对照**：参考条件运行公开 M2 15 态 `calculate_m2_source`（满秩 15、残差 9.4e-24、条件数 2982）；14 个激发态布居分数 M2/对齐比值约 0.0010–0.582；29 条可见 Ar I 线辐射率比 0.0761–0.359、中位 0.161，对数相关 0.980（相对强弱排序较一致但绝对标度差约 6 倍）。
+- **独立 M2 模型对照**：参考条件运行公开 M2 15 态 `calculate_m2_source`（满秩 15、残差 9.4e-24、条件数 2982）；14 个激发态布居分数 M2/对齐比值约 0.0014–0.582；29 条可见 Ar I 线辐射率比 0.0761–0.359、中位 0.161，对数相关 0.980（相对强弱排序较一致但绝对标度差约 6 倍）。
 - **产物/校验**：新增 `scripts/run_atm12_independent_benchmark.py`、`tests/test_atm12_independent_benchmark.py`、`docs/ATM_12_INDEPENDENT_BENCHMARK_REPORT.zh.md`；本地 run 产物 CSV/JSON、4 幅 150 mm v2 图稿（不入库）。定向测试 12 passed（ATM-08—12）、Ruff/教材检查通过；未改生产代码/数据契约/速率；无本地合法实验光谱，未做 E4–E6，未伪造实验数据或文献。
 
 ## 2026-12-23 ATM-11 固定资源约束 OES 观测最优设计（分支 codex/atm08-atm13-research-convergence，本地提交）

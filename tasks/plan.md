@@ -1266,3 +1266,4 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] ATM-10：可辨识性感知可信诊断候选方法、validation 阈值设计/blind 评估分离、risk–coverage/MCSE 与 4 幅图稿（run `a10a10a10a10`）；候选未超越原残差门禁，结果如实报告。
 - [x] ATM-11：固定光子/曝光预算下观测设计比较、Fisher D/E/A-optimal、贪心最简线集与 300 次非线性重复验证（run `a11d11d11d11`）；发现比值失去绝对 ne 可辨识性、多曝光/静态时间代理无收益、低光子下 Fisher 低估非线性误差。
 - [x] ATM-12：本地 NIST ASD/LXCat 来源哈希与许可核验、单过程 Puech/NGFSRDW 速率对照、M2 15 态独立模型种群/谱线比较（run `a12e12e12e12`）；发现 Ar II 可见线约 0.13 nm 真空坐标偏移与速率参数化大幅差异；E3，未做 E4–E6。
+- [x] ATM-13：Paper 1 研究收敛报告、20 幅候选图/10 幅主图、14 条 claim registry 与完整证据重放（run `a13d13d13d13`，重放 `d04a66f0a206`，225.15 s，overall_passed=true，无失败检查点/未重放原因）；Ruff/mypy/19 项守卫/verify/教材/定向与适用回归通过；待固定提交独立只读审查后由负责人决定推送/合并。
