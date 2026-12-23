@@ -1,0 +1,109 @@
+schema_version: "0.1.0"
+study_id: p1-04-diagnostic-methods-v0.1.0
+status: initialized
+evidence_level: E3
+research_question: >-
+  Under the same controlled line-radiance observations and synthetic noise, how
+  do line-ratio calibration, WLS, MAP, Ridge regression and local-information
+  confidence intervals differ in parameter accuracy, coverage and mismatch
+  response?
+boundaries:
+  experimental_validation: not_performed
+  e4_e6_claimed: false
+  production_model_release: not_released
+  frozen_contract_v2_blob: 7a450905fba892d1a7f920458a69256384c46160
+  note: >-
+    All data are E3 synthetic line-radiance proxy observations. scikit-learn is
+    not a repository dependency, so the ML baseline is a closed-form Ridge
+    regression in the existing project style, not a Random Forest claim.
+
+reference_case:
+  electron_temperature_eV: 2.0
+  electron_density_m3: 1.0e17
+  total_argon_m3: 1.0e18
+  line_of_sight_m: 0.05
+  relative_observation_sigma: 0.05
+  noise_seeds: [101, 102, 103]
+  max_evaluations: 300
+  relative_solution_tolerance: 1.0e-3
+
+bounds:
+  temperature_eV: [1.0, 4.5]
+  density_m3: [1.0e15, 1.0e18]
+
+line_ratio_method:
+  numerator_transition_id: ArI:4p10->4s4
+  denominator_transition_id: ArI:4p2->4s1
+  lookup_te_min_eV: 1.0
+  lookup_te_max_eV: 4.5
+  lookup_points: 281
+  reference_ne_m3: 1.0e17
+
+map_method:
+  prior_std_log: 0.5
+  prior_center_temperature_eV: 2.0
+  prior_center_density_m3: 1.0e17
+
+ridge_method:
+  alpha: 1.0e-3
+  training_temperature_eV: [1.2, 1.5, 1.8, 2.2, 2.6, 3.0]
+  training_density_m3: [1.0e16, 2.5e16, 6.3e16, 1.6e17, 3.0e17]
+
+information_method:
+  acceptance_relative_std: 0.10
+  finite_difference_relative_step: 1.0e-4
+  confidence_sigma: 1.0
+
+test_cases:
+  - case_id: test_in_domain_te1p35_ne1p5e16
+    kind: in_domain
+    electron_temperature_eV: 1.35
+    electron_density_m3: 1.5e16
+    assumptions: nominal
+  - case_id: test_in_domain_te1p75_ne5e16
+    kind: in_domain
+    electron_temperature_eV: 1.75
+    electron_density_m3: 5.0e16
+    assumptions: nominal
+  - case_id: test_in_domain_te2p25_ne1p2e17
+    kind: in_domain
+    electron_temperature_eV: 2.25
+    electron_density_m3: 1.2e17
+    assumptions: nominal
+  - case_id: test_in_domain_te2p75_ne2p4e17
+    kind: in_domain
+    electron_temperature_eV: 2.75
+    electron_density_m3: 2.4e17
+    assumptions: nominal
+  - case_id: test_rate_mismatch_high
+    kind: rate_mismatch
+    electron_temperature_eV: 2.0
+    electron_density_m3: 1.0e17
+    assumptions: rate_high
+  - case_id: test_rate_mismatch_low
+    kind: rate_mismatch
+    electron_temperature_eV: 2.0
+    electron_density_m3: 1.0e17
+    assumptions: rate_low
+
+instrument_count_validation:
+  band:
+    wavelength_min_nm: 700.0
+    wavelength_max_nm: 950.0
+    pixel_count: 4096
+    ilsf_fwhm_nm: 0.15
+    exposure_s: 1.0
+    conversion_counts_m2_sr_per_joule: 1.0e6
+    dark_rate_counts_s: 0.2
+    read_noise_std_counts: 0.0
+    full_well_counts: 1.0e9
+    adc_bits: 32
+  max_evaluations: 80
+  relative_solution_tolerance: 1.0e-3
+
+acceptance:
+  - all_methods_evaluated_on_same_noisy_observations
+  - line_ratio_wls_map_ridge_information_compared_with_accuracy_and_coverage
+  - mismatch_cases_reported_separately_from_in_domain_accuracy
+  - p1_instrument_count_baseline_validation_reported
+  - no_production_model_gate_or_frozen_contract_changed

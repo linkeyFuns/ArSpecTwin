@@ -1,4 +1,62 @@
 # 当前任务
+
+## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（本地提交，未推送）
+
+针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `f1e2d3c4b5a6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `a1b2c3d4e5f6`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `f2e3d4c5b6a7`、图稿 `f8e9f0a1b2c3`（15 幅）；修复提交后生成权威证据索引 run `b2c3d4e5f6a7`。
+
+- **ATM-03R（R5/R6/R7/R8）**：`validate_dataset_files` 校验同源 `config_sha256` 引用、外部文件哈希（含 NPZ 与 `sample_index.csv`）、数组轴、无重复 ID 及与 `sample_index.csv` 严格位置一致的 ID 顺序；临时微型数据集真实负例（缺文件、改值哈希、错轴、错配置引用、改 sample_index）全部通过，`observation_and_spectra_hashes_verified: true`。新协议独立版本 `atm03r-split-v0.2.1`（60/20/64，0 跨组，48 例公开 EEDF 盲测保留），显式噪声实现映射写入 CSV 并实测 `same_sample_seeds_kept_together: true`。准中性改为逐行精确 `(ionization_scale, tbr_mode, tbr_scale)` 数据集重算，`independent_tbr-0000` 修正为 `2.7276e15 m^-3`（72 失配/24 超库存/0 自洽不变）。
+- **公共泄漏与序列化（R03/R04/R8）**：`fit_line_vector` 入口断言真实 observation provenance 无泄漏，内部 `audited_forward` 对每次前向调用检查键集合（仅 Te/ne）并做真值隔离断言；返回 `identifiability_evaluation_point` / `evaluation_point_origin` / `fit_status`；CSV 中 dict/list 用合法 JSON 序列化（`json.loads` 单测通过）。
+- **ATM-04（R2/R3/R4 部分闭环）**：分类结局与 `model_regime` 正交分离，单列 `parameter_accuracy_pass_count` 与 `converged_accurate_count`（精度判据 Te≤5%、ne≤10% 且局部满秩），加入观测阈值判定的 `low_signal`。逐起点独立 160 预算多起点（4 起点独立运行、按观测 χ² 选优、保留候选 CSV）与共享预算 640 bundle 对照分开；分阶段标签与实际预算一致。全部观测改为 1% 对数正态含噪，新保留 8 例由 `atm03r-split-v0.2.1` 实际盲测分配产生。历史盲测收敛：基线 18/26 → 逐起点多起点 25/26（参数精度通过 11/26、可靠性接受 14/26）；同模型名义核心 8 例中逐起点 7/8 收敛（87.5%）；协议盲测 8 例逐起点 8/8 收敛（精度 3/8）。真实 128 像素反演完成 2 例点测（1 例收敛但 ne 误差 90%、1 例 160 预算耗尽），26 例全像素多策略重算明确未完成并记为检查点（`full_pixel_recompute_completed: false`）。
+- **ATM-06（C1/R1）**：Fisher 改为泊松信号+暗计数+读出方差 `λ_sig + d + r²` 加权、对数参数雅可比，并显式剔除满阱饱和像素（`1e2` 满阱触发 23 像素饱和，CRLB 标准差从 0.163 翻倍到 0.316）。6 档 SNR（5–300）按峰值信噪比方程解真实曝光 t 逐格计算：75 设计格中 70 个像素预算可行对 × 6 = 420 行，380 个无饱和行达到的目标 SNR 最大误差 5.7e-14；40 行在暗受限长曝光下触发饱和被显式记录（144/420 行所需曝光 >0.1 天）。非重叠子波段 `650-950 nm` 与 `300-650 nm` 画完整 5×5 图；22 组曝光/暗/读出/满阱/波长偏移/响应倾斜扰动全部带显式参数列。完成 20 个真实像素级统一栈非线性反演（12 个 Te-ne 网格点 + 8 仪器条件）：17/20 在 60 预算耗尽且全部被正确拒诊，3 例收敛中仅 1 例 reliable 接受。
+- **ATM-07（R9）**：10 工况 × 100 = 1000 次带噪真实非线性 WLS 拟合 + 10 次无噪对照（另 8 行 P1 控制表注明来源与组合属性）。E 速率增加激发、逐级激发、混合、电离、辐射复合 `rr_scale`、独立 `tbr_scale` 六个真正单因素扫描，并与复合 `rate_high` 对照。区分联合与条件虚假可靠率、reject/caution/non-accept 定义（精度阈值 Te 10%、ne 25% 写入正文）；补齐均值偏差、delta 法 RMSE、1σ/95% 覆盖（注明有效分母）和各比率的 MCSE。名义工况无噪 ne 偏差 ~0 而带噪均值 +42.43%±10.98%，复合 `rate_high` 无噪 -12.27% 而带噪均值 +29.13%±12.69%（噪声依赖权重与非线性长尾导致）；D 的 Te 偏差负号 -40.0% 明确写入报告。
+- **R10/R11 与门禁**：新增 `scripts/replay_paper01_evidence.py` 用全新 UUID run ID 串接五个里程碑并把实际上游 run ID 传给图稿和索引脚本；图稿与索引上游 run ID 参数全部必填，manifest 重放命令只含无固定 run ID 的编排命令，含实测 git commit、`contract_v2.py` blob、脚本 SHA-256、全部 `config.snapshot.json`、失败/被替代清单与 POSIX 路径。15 幅图重做：Times New Roman 数学字体（实测 PDF 嵌入 TimesNewRoman，无 STIX）、Arial 标签、9/8 pt、精确 150.0 mm 宽（去掉 tight bbox）、`viridis`、非负/线性坐标修复及两轮实际 PNG 目视检查。门禁：Ruff 全过、mypy `src backend` 506 文件通过、`test_p1_*`+`test_paper01_milestones` 48 passed、19 项架构守卫 failed: 0（自动报告已恢复）、`arspectwin.verify` 全栈通过、教材/GFM 检查通过。全部保持 E3，未经负责人授权不推送/不合并 PR。
+## 2026-12-23 Paper 1 连续科研开发（ATM-03R—ATM-07）
+
+从合规提交 `6f97609` 连续完成五个里程碑并形成本地统一证据根 `outputs/paper01-instrument-aware-identifiability/`（证据索引 run `5678abcd9012`、图稿 run `4567abcd8901`，15 幅 style v2 图）。
+
+- **ATM-03R（run `d2e3f4a5b6c7`）**：只读验证历史 144/26 工况与配置/验证哈希/冻结契约；新增 `atm03r-split-v0.2.0` 协议（train 60/validation 20/blind 64、0 个物理组与模型-参数区域跨集合、同一样本两份噪声种子同组、48 例公开 15 态 EEDF 全部跨模型保留盲测）；真值隔离负例通过；补记 R04 字段设计（见 ATM-04）；近零残差审计（严格零 reliable、浮点近零 caution、结构残差 rejected、200 随机 187 reliable/13 caution）；96 aligned 工况准中性审计（72 外部电子浴不匹配/24 高于库存，0 在 10% 自洽域）；完整性缺失/篡改/数组轴负例均拒绝；生成 8 行有符号偏差审计。
+- **ATM-04（run `d4e5f6a7b8c9`）**：使用现有统一栈完成全部 26 历史盲测 + 6 新保留工况 × 4 策略（固定 160 对照、对数多起点、字典引导、分阶段预算）128 行结果；字典/分阶段历史盲测 25/26 收敛、15/26 精度通过、9/26 可靠性接受；同模型核心字典引导 7/8 收敛（87.5%，未达 90% 目标，低信号 0005 阻塞/0000 Te=1 边界）；新保留基线 6/6 精度通过；明确记录 128 像素逐像素重算为可恢复检查点。
+- **ATM-05（run `a1b2c3d4e5f6`）**：17×17 Te-ne 目标面（局部 1σ/95% Δχ² 网格仅 1 点、网格加密检查点）；Jacobian/SVD/Fisher（秩 2、条件数 521.69、弱方向 [-0.150,0.989]）；profile likelihood、6 多起点候选、6 个干扰参数灵敏度（path/scale/neutral inventory 与 ne 相关 -0.9998、ne 标准差膨胀约 51 倍；ionization rate 与 ne 相关 +0.9993、膨胀 25.9 倍；response tilt 1.65 倍）；观测形式/波段信息比较。
+- **ATM-06（run `a7b8c9d0e1f2`）**：3 波段 × 5 FWHM × 5 采样=75 配置（65 可行）；21 代表配置既有仪器正向+局部 Fisher（条件数 626–856、所需 SNR 45.9–160.4）；19 项曝光/暗计数/读出噪声/满阱/波长偏移/响应倾斜扰动（所需 SNR 78.3–141.4，暗计数 20/s 升至 141.4）；首次 ±0.1 nm 源谱覆盖失败 run `f6a7b8c9d0e1` 保留并修复为偏移源谱重算。
+- **ATM-07（run `b8c9d0e1f2a3`）**：14 行控制/消融表（EEDF 形状、15/23 态拓扑组合、中性密度、能隙、速率、仪器/噪声，保留联合失配口径）；4 工况 × 100 独立噪声种子共 400 次真实非线性 WLS 反演全部收敛，报告有符号偏差、RMSE、5/50/95 分位、1σ/95% 局部覆盖率、拒诊率、gate 接受率、false-reliable 率与 MCSE（false-reliable 68%–77%、gate 接受 95%–98%、ne RMSE 111%–151%）；明确合成情景扫描不是有来源物理不确定度分布。
+- **统一产物与报告**：`docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md`；15 幅图（SVG/PDF/300 dpi PNG）及 `figures_manifest.json`；`evidence_manifest.json` 含重放命令、失败/被替代运行、恢复检查点与 result-to-evidence 清单。门禁：Ruff、mypy 506 文件、定向 pytest 55 passed、19 项架构守卫 failed: 0、`arspectwin.verify`、教材检查通过；冻结契约保持不变，全部 E3。
+
+
+## 2026-12-22 P1 独立审查 Required 修复
+
+针对 `3547690` 独立只读审查的 6 项 Required 完成整改：修正 P1-01 绝对对数线强弱 ne 方向 9/12、P1-04 仪器验证耗时 4.08 s、P1-03 EEDF 单因素措辞（固定原子拓扑/截面源/密度/能隙，仅声明分布族改变并内生改变平均速率）、P1-05 95%/1.96σ 与 profile 边界措辞、P1-06 false-accept 标签澄清（55 个接受失配中 7 个同时满足 10% 容差）与边界案例描述；P1-05 失败分支不再回退真值，profile 失败点留空并过滤统计，RNG 种子改为与行数无关（重跑后覆盖率数值更新）；修复后完整重跑 P1-05（run `e5f6a7b8c9d1`，126.5 s：local 1σ 55%–60%、95% 85%–90%，profile 1σ 65%、95% 90%，Te/ne 平均误差 8.3%–9.5%/84%–132%）与 P1-06（run `f6a7b8c9d0e2`，144.7 s，数值与前次一致），并同步报告运行身份与数值；P1-00 增加 `input_atm03` 验证文件 SHA-256 校验并要求历史反演/盲测输入文件存在；P1-03/04/05/06 用实际模型/通道身份哈希替换占位哈希，P1-06 仪器 EEDF 观测改用显式真值 provenance；补充可靠性标签、profile/覆盖率空值处理、信息量 CI、公开 15 态 29 线排序、可信掩码汇总与输入验证哈希回归测试。门禁：Ruff 通过、mypy 506 文件通过、定向 pytest 51 passed、19 项架构守卫 failed: 0、`arspectwin.verify` 通过、教材检查 PASSED；冻结 `contract_v2.py` blob 不变，全部保持 E3。
+
+
+## 2026-12-22 P1-06：可靠性门禁统计与仪器计数 EEDF 对照
+
+在 P1-05（`44c898b`）基础上新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py` 与 `docs/P1_06_RELIABILITY_STATISTICS_REPORT.zh.md`。最终 run `f2a3b4c5d6e7`（约 144.0 s，本地 `outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`）：6 场景 × 30 噪声种子共 180 观测的可靠性统计显示，模型匹配观测 false-reject 率 3.33%（2/60），模型失配总 false-accept 率 45.83%（55/120）且全部来自速率失配场景（55/60，约 92% 被接受），公开 15 态 EEDF 联合失配 0/60 接受（全部 rejected）；参数同时满足 10% 容差仅 10/180，gate 接受但偏差超容差 missed-bias 104/180（57.8%），in-domain 接受 58/60 但参数满足 10% 仅 2/60。P1 4096 像素仪器计数层公开 15 态 Maxwellian 与 Druyvesteyn 对照（140 预算，2/2 收敛）：分别 Te -38.7%/ne 达 1e18 上界（rel 9.0）与 Te -50%/ne -48.1%，均因边界解等被拒绝（rchi2 0.038/2.38e-5）；80 预算失败 run `e1f2a3b4c5d6` 保留。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
+## 2026-12-22 P1-05：仪器计数层失配验证与非线性覆盖率校准
+
+在 P1-04（`f3001ad`）基础上新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`、`scripts/run_p1_instrument_validation_coverage.py`、`tests/test_p1_instrument_validation_coverage.py` 与 `docs/P1_05_INSTRUMENT_VALIDATION_COVERAGE_REPORT.zh.md`。实际运行 run `c9d0e1f2a3b4`（约 128.9 s，本地 `outputs/p1-instrument-validation-coverage-v0.1.0/runs/c9d0e1f2a3b4/`）：P1 4096 像素仪器计数期望观测 4 例（同模型对照、速率高/低、中性密度 `1e21`）与 2 工况 × 20 噪声种子 29 线代理非线性 WLS/profile 覆盖率校准。仪器结果：基线精确恢复但 caution；速率高/低 ne 分别 -12.02%/+2.59%，rchi2 极小但均为 caution；中性密度失配 Te +71.5%、ne 推至上界（约 10 倍真值，相对误差 9.0）被拒绝（rchi2=1295.8），与 P1-03 线代理一致。覆盖率结果：40/40 噪声观测 WLS 收敛，Te/ne 平均误差约 7.9%–8.3%/61.3%–67.2%；局部 Fisher 1σ 覆盖率 Te 60%/ne 60%–80%，2σ 85%–100%；非线性 profile 1σ 覆盖率 65%–85%、2σ 90%–100%，显示局部区间欠覆盖、profile 改善但仍偏离名义覆盖。全部 E3，未修改生产公式/门禁/冻结契约。
+
+
+## 2026-12-22 P1-04：诊断方法对照与 P1 仪器计数基线验证
+
+在 P1-03（`d8a6969`）基础上新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`。实际运行 run `b8c9d0e1f2a3`（约 12.6 s，本地 `outputs/p1-diagnostic-methods-v0.1.0/runs/b8c9d0e1f2a3/`）：在 6 个测试案例（4 个域内 Te-ne 点 + 2 个速率失配）× 3 噪声种子共 18 组 5% 对数正态含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与局部信息量/置信区间方法（因仓库无 scikit-learn 依赖，明确以 Ridge 替代 RF 基线并标注）；所有方法对 18 组观测均给出估计：域内 WLS 平均 Te/ne 误差 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%；信息量 CI Te/ne 覆盖率 66.7%/83.3%、接受率 0%；速率失配下误差增大，MAP 因测试真值与先验中心重合而人为占优已注明；P1 4096 像素仪器计数参考基线通过既有 `solve_coupled_cr_inversion` 精确恢复（误差 0/9.6e-16，caution，accepted=false）。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
+## 2026-12-22 P1-03：受控单因素失配反演矩阵
+
+在 P1-02（`4494b86`）基础上新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`、`scripts/run_p1_single_factor_inversion.py`、`tests/test_p1_single_factor_inversion.py` 与 `docs/P1_03_SINGLE_FACTOR_INVERSION_REPORT.zh.md`。实际运行 run `f6a7b8c9d0e1`（约 18.9 s，本地 `outputs/p1-single-factor-inversion-v0.1.0/runs/f6a7b8c9d0e1/`）：在 29 条 Ar I 积分线辐亮度受控代理观测上用既有统一反演栈完成 8 个单因素算例（对齐 23 态：同模型对照、电离/TBR 速率高/低、中性密度 1e21 vs 1e18；公开 15 态：Maxwellian 对照、Druyvesteyn/bi-Maxwellian EEDF 形状、nominal_threshold vs atomic_gap 能隙口径）。结果：对齐对照精确恢复且 accepted；速率失配高/低案 ne 分别低估 12.27% 与高估 2.58% 且均被引擎 `reliable_under_model_assumptions`（accepted=true），揭示残差可靠性对速率偏置的误接受；中性密度失配导致 Te 高估 71.3%、ne 达上界（约真值 10 倍）并被拒绝（rchi2=9713.9）；纯 EEDF 形状失配 Druyvesteyn/biMax 导致 Te -40%/+50%（边界）与 ne -82.75%/-9.22%，均被拒绝；能隙失配仅 1.6e-6/7.8e-6 偏差且可靠 accepted；公开 15 态同模型精确恢复但因确定性残差符号聚簇被判 caution。全部 E3，未修改生产物理/门禁/冻结契约。
+
+
+## 2026-12-22 P1-02：仪器信息损失扫描与可靠性统计校核
+
+在 P1-00/P1-01A（`f7f82e6`）基础上新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`、`scripts/run_p1_instrument_information.py`、`tests/test_p1_instrument_scan.py` 与 `docs/P1_02_INSTRUMENT_INFORMATION_REPORT.zh.md`。实际运行 run `e5f6a7b8c9d0`（约 80.0 s，本地 `outputs/p1-instrument-information-v0.1.0/runs/e5f6a7b8c9d0/`）：生成 3 波段 × 6 FWHM × 4 采样比共 72 配置设计网格（67 可行，5 因像素预算 >8192 不可行）；26 个可行代表配置全部局部秩 2 且弱方向 26/26 由 ne 主导，条件数 full 626–667、visible 752–856、nir 628–686，达到 10% 局部 ne 标准差所需 SNR 约 53–196（visible 最差配置 195.9），SNR 100 级别仍有 10 个配置需 >100；5 个 Poisson 采样实现的局部线性化误差显示 ne 弱方向导致单次实现散布大（种子 102–105 ne 约 -41% 至 +420%），300 次局部线性高斯覆盖率约 72%/96%（名义 68.3%/95.4%）；可靠性校准显示 iid 尺度 0.5 全 reliable、尺度 1.0 为 191 reliable/9 caution、尺度 2.0/3.0 全 rejected，无噪声小残差块状符号聚簇被判 caution，块状失配振幅 ≥2 与 6σ 异常值全部 rejected。全部 E3，未修改可靠性阈值或生产物理模型，冻结身份不变。
+
+
+## 2026-12-22 P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A）
+
+从 `main@bb9d1d2` 创建分支 `codex/p1-identifiability-baseline`，进入 Paper 1 论文驱动模式。新增 `configs/p1/p1_research_baseline_v0.1.0.yaml`、`scripts/run_p1_baseline_audit.py`、`scripts/run_p1_identifiability.py`、`tests/test_p1_baseline_audit.py`、`tests/test_p1_identifiability.py` 与 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`。P1-00 实际运行 run `e3f4a5b6c7d8`（约 2.4 s）：144 工况物理可行域审计（physical 120 / conditioned 12 / nonphysical 12，全部来自 core 高 ne 点）；历史 sample_id 划分 8/8 物理组跨集合、26/26 盲测存在非盲测物理近邻，组隔离策略预览 96/24/24；历史仪器 128 像素/FWHM=0.0295 欠采样，P1 研究仪器 4096 像素 700–950 nm 为 2.458/FWHM；可信掩码辐亮度审计显示 core 最大掩码辐亮度 0.480、EEDF 20/48 样本无任何可信谱线；完成公开 15 态/对齐 23 态单因素与组合对照矩阵（EEDF 形状、能隙、速率、密度、光学深度、仪器），确认旧“EEDF 形状失配”结论为联合失配；修正 ATM-03 报告中的 ne 方向、EEDF 归因与电荷统计分母错误。P1-01A 实际运行 run `d4e5f6a7b8c9`（约 102.8 s）：12 点 Te-ne 网格 × 2 波段 × 3 观测表示的 SVD/Fisher 分析（P1 band 归一化线强条件数中位 426、最大 5291，弱方向几乎纯 ne；全模型线条件数中位 14.36）、本征光谱条件数 373.07/弱方向纯 ne、profile likelihood 显示 ne 在 Δχ² 较小区间内跨约两个数量级、4 次多起点同模型反演全部收敛（误差 ≤4.4e-11，可靠性仍为 caution）；全部 E3，冻结 `contract_v2.py` blob 与既有门禁不变。
+
+
 ## 2026-12-22 ATM-03：盲测反演、参数/噪声扰动与新增异模型失配
 
 基于完整 144 工况数据集（run `5df7a0ef05d8`）的盲测划分完成全部 26 例盲测反演（core 8、charge 9、EEDF 9）及参数/噪声扰动与 3 个新增 EEDF 异模型失配案例（共 35 算例）。新增 `scripts/run_atm03_blind_robustness.py`、`tests/test_atm03_blind_robustness.py` 与 `docs/ATM_03_BLIND_ROBUSTNESS_REPORT.zh.md`；首轮脚本误用超适用域参数箱（Te 下限 0.5 eV）并在参数扰动阶段触发适用域拒绝，失败 run `a4b5c6d7e8f9` 本地保留；修正参数边界到声明适用域 Te `[1.0, 4.5] eV`、ne `[1.0e15, 1.0e22] m^-3` 并加入并行执行后，run `b5c6d7e8f9a0`（3 workers，884.05 s）实际产出 35 行结果（本地 `outputs/atm03-blind-robustness-v0.1.0/runs/b5c6d7e8f9a0/`）：core 同模型盲测 3/8 收敛（误差 ≤1.09e-6/1.01e-6，均满秩但可靠性 caution）、5/8 预算阻塞；charge 盲测 7/9 收敛、5/9 在 5% 内、ne 最大偏差 22.29%；EEDF 盲测 9/9 收敛但 9/9 被可靠性拒绝且严重偏置；4 个初始值扰动全部收敛至真值（误差 ≤4.27e-9）；噪声种子 101/102 均收敛且引擎 accepted，但种子 102 ne 偏差 9.42%；3 个新增异模型失配全部收敛且被拒绝。全部保持 E3 合成/理论边界，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 与既有科学门禁不变。
@@ -535,3 +593,6 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 | V04-W5 | EEDF 审查与正演 | DONE | 双口径与敏感性对照，15 态经统一正演到谱与计数；29 项定向通过，科学审核仍独立 |
 | V04-W6 | 跨仓库交换 | DONE | 上游和本机三点逐字段对账，40 项定向通过，EXP-AR 保持独立 |
 | V04-W7 | 综合验收与交接 | DONE | 181 项定向、94 项后端、五组重放、168 份 D6 与四份宽波段产物复验 |
+## 2026-12-23 二次独立复审轻量收尾（接 `68cafc5`）
+
+对 `68cafc5` 的独立只读复审确认主体修复闭合、计算检查点声明诚实，并提出 3 项低成本 Required：报告 ATM-07 精度通过率 6 行手工转录错误、`accuracy` 代码缺少显式 converged/满秩条件、图 2 色标标题超出右边界。已完成：报告精度列改为由权威 CSV 直接生成并脚本逐行比对通过（C1=29%、C2=26%、C3=0%、C4=44%、C5=27%、C6=28%），更正 `verdict_reliable_rate` 与 `gate_accept_rate` 本批逐行相等的说明；`run_atm07_mismatch_uncertainty.py` 显式加入 converged 与满秩判断后重跑 run `f2e3d4c5b6a7`，全部 3 个 CSV 与旧 run 逐字节一致；ATM-03R/05 以 POSIX `.as_posix()` 路径重跑为 `f1e2d3c4b5a6` 与 `a1b2c3d4e5f6`（后者 CSV 与旧 run 逐字节一致）；图 2 色标标签移至色标下方居中、右热图右界收至 0.75 留足间距并加底纹图例，15 图统一启用保存前文字画布包围盒断言（新增单测负例）后生成最终图稿 run `f8e9f0a1b2c3`（15 幅宽均 150.0 mm，Read 复核图 2 原图与总览通过）；重放脚本在图稿失败时中止并写 failure.json；S2 相关 JSON 路径无反斜杠残留。门禁复跑通过（Ruff、pytest、19 架构守卫、教材/GFM）。

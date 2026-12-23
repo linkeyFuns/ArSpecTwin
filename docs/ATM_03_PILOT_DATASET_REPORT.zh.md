@@ -33,7 +33,7 @@
 - 状态记录 1464 行：可信 `1157`、不可判定 `307`；谱线记录 2472 行：可信 `1974`、不可判定 `498`；全部不可判定行保留并标记 `label_mask=false`。
 - 各层可信谱线：core `780`、charge sensitivity `788`、EEDF `406`；低布居 Ar II 4p 与弱线按既定可信下限自动掩码，不进入监督目标。
 - 最大稳态相对残差 `4.53e-18`，最大守恒相对误差 `6.40e-16`；可信标签与掩码一致性检查通过；72 个 `sample_id` 唯一。
-- 对齐 23 态数据集身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3`；EEDF 层记录 12 个公开 Ar I 源绑定。
+- 对齐 23 态数据集身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3`（仅首个 aligned 样本/基线假设记录；电荷敏感性层倍率会改变完整模型身份，见 P1 基线审计报告）；EEDF 层记录 12 个公开 Ar I 源绑定。
 - 证据边界：`evidence_level=E3`、`experimental_validation=false`、`production_model_release=not_released`、冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。
 
 ## 4. 产物结构

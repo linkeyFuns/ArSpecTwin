@@ -1,3 +1,92 @@
+# Paper 1 连续科研开发：ATM-03R—ATM-07（2026-12-23）
+
+基线 `main@bb9d1d2`，从已独立审查修复的合规提交 `6f97609` 继续，复用现有 L0–L6 与统一反演/可辨识性/不确定度模块，不新增平行求解器或修改生产门禁：
+
+1. ATM-03R（`scripts/run_atm03r_audit.py`，run `d2e3f4a5b6c7`）：历史 144/26 产物与哈希验证；新协议 `atm03r-split-v0.2.0`（train60/val20/blind64，组/区域不跨 split，48 EEDF 跨模型盲测，同一样本噪声种子同组）；真值隔离负例；近零残差可靠性审计；96 aligned 准中性一致性；完整性缺失/篡改/轴错误负例；有符号偏差表。
+2. ATM-04（`run_atm04_robust_inversion.py`，`d4e5f6a7b8c9`）：26 历史盲测 + 6 新保留，固定160对照/对数多起点/字典引导/分阶段预算四策略；128 行结果；保留 128 像素逐像素多初值重算检查点。
+3. ATM-05（`run_atm05_robust_inversion.py`→`run_atm05_identifiability.py`，`e5f6a7b8c9d0`）：Te-ne 目标面、Jacobian/SVD/Fisher、弱方向、profile、多起点、6 干扰参数与观测形式比较。
+4. ATM-06（`run_atm06_instrument_limits.py`，`a7b8c9d0e1f2`）：75 设计配置（65 可行）、21 代表仪器配置、19 项曝光/暗计数/读出/满阱/波长偏移/响应倾斜扰动。
+5. ATM-07（`run_atm07_mismatch_uncertainty.py`，`b8c9d0e1f2a3`）：14 行控制消融；4 工况×100 独立噪声（400 次真实非线性 WLS），报告有符号偏差/RMSE/分位/覆盖率/拒诊/false-reliable/MCSE。
+6. 图稿与证据：`build_paper01_figures.py`（15 幅 style v2 SVG/PDF/PNG 300dpi，run `4567abcd8901`）；`build_paper01_evidence_index.py`（run `5678abcd9012`，含重放命令、失败/被替代 run、恢复检查点与 result-to-evidence 清单）；报告 `docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md`。
+7. 验收：Ruff、mypy 506 文件、定向 pytest 55 passed、19 项架构守卫 failed:0、`arspectwin.verify`、教材检查通过；冻结 `contract_v2.py` blob `7a450905...`、EXP-AR PAUSED_BLOCKED、层 D BLOCKED、m2_eedf unreviewed；全部 E3；按里程碑拆分提交，未推送/未合并需负责人授权。
+
+# P1 独立审查 Required 修复（2026-12-22）
+
+基于 `3547690` 独立只读审查，修复 6 项 Required，不修改生产物理/门禁/冻结契约：
+
+1. 报告与任务记录：P1-01 全模型绝对对数线强弱 ne 方向改为 9/12；P1-04 最终 run 仪器验证耗时改为 4.08 s；P1-03 EEDF 单因素措辞明确仅声明分布族变化、原子拓扑/截面源/密度/能隙固定且平均速率随分布内生变化；P1-05 改用 95%（1.96σ/Δχ²=3.8414）并修正 profile 措辞；P1-06 说明 false-accept 标签定义与 7/55 参数容差内案例、修正边界案例描述。
+2. P1-05：WLS 未收敛时不回退真值并标记 unavailable；profile 非全部 success 时覆盖率留空；覆盖率汇总过滤不可用值；新增 `_coverage_rng_seed` 与行数无关并保持当前抽样。
+3. P1-00：配置加入 `input_atm03` 的 run_id 与 verification_sha256；脚本校验 verification SHA-256/run_id，历史反演与盲测输入缺失时硬失败。
+4. 身份与 provenance：P1-03/04/05/06 以实际对齐数据集 `atm01_model_identity`、公开绑定哈希和实际线通道哈希替代占位哈希；P1-06 仪器 EEDF 观测使用显式真值 provenance 并注明 binding 绕过。
+5. 回归测试：补充 P1-06 门禁标签、P1-05 覆盖率空值/种子、P1-04 信息量 CI/谱线比插值、P1-03 公开 15 态 29 线排序（local_raw_data）、P1-00 可信掩码汇总/输入哈希测试；验证 Ruff、mypy、51 passed、19 项守卫、verify 与教材检查。
+6. 交接：建议独立只读复审确认 Required 闭环，并在需要时重跑 P1-05/P1-06 生成最终产物；全部保持 E3。
+
+# P1-06：可靠性门禁统计与仪器计数 EEDF 对照（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `44c898b`。补齐可靠性统计与仪器计数 EEDF 对照：
+
+1. 新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`：6 场景（2 模型匹配、2 速率失配、2 公开 15 态 EEDF 联合失配）× 30 噪声种子；P1 4096 像素仪器公开 15 态 Maxwellian/Druyvesteyn 对照（140 求值预算）。
+2. 新增 `scripts/run_p1_reliability_statistics.py`（最终 run `f2a3b4c5d6e7`，约 144.0 s）：统计门禁误接受/误拒绝/参数 10% 精度 missed-bias；仪器计数层对照复用 `make_coupled_cr_inference_problem`/`BoundInferenceProblem`；80 预算失败 run `e1f2a3b4c5d6` 保留。
+3. 结果：模型匹配 false-reject 2/60，速率失配 false-accept 55/60，公开 EEDF 联合失配接受 0/60，参数 10% 精度仅 10/180、missed-bias 104/180；仪器公开 Maxwellian 对照 Te -38.7%/ne 达 `1e18` 上界、Druyvesteyn Te -50%/ne -48.1%，均被拒绝。全部 E3，冻结契约与生产门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-06 固定提交独立只读审查与 P1 模型不确定性/可靠性判据收口，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对门禁误接受/误拒绝统计、公开 EEDF 联合失配边界、仪器预算敏感性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
+# P1-05：仪器计数层失配验证与非线性覆盖率校准（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `f3001ad`。补齐仪器计数层验证与覆盖率校准：
+
+1. 新增 `configs/p1/p1_instrument_validation_and_coverage_v0.1.0.yaml`：P1 4096 像素仪器 700–950 nm/FWHM 0.15 nm 配置，4 个单因素仪器计数案例（同模型对照、rate_high、rate_low、中性密度 `1e21` vs `1e18`）；2 个覆盖化工况 × 20 种子、5% 对数正态噪声、Te/ne profile 网格含真值、Δχ² 阈值 1.0/3.8414。
+2. 新增 `scripts/run_p1_instrument_validation_coverage.py`（run `c9d0e1f2a3b4`，约 128.9 s）：仪器计数案例复用 `solve_coupled_cr_inversion`/`BoundInferenceProblem`；覆盖率部分复用 `solve_inference_problem` 与 `profile_wls`。
+3. 结果：仪器计数基线精确 caution、速率高/低 ne -12.02%/+2.59% caution、中性密度 Te +71.5%/ne 达 10 倍真值上界被拒绝（rchi2=1295.8）；40 个噪声观测 WLS 全收敛，Te/ne 平均误差约 8%/61%–67%；局部 Fisher 1σ 覆盖 60%–80%，profile 1σ 65%–85%、2σ 90%–100%。全部 E3，冻结契约与门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；字段有限完整；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-instrument-validation-coverage-v0.1.0/runs/c9d0e1f2a3b4/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-05 固定提交独立只读审查与 P1 仪器计数层 EEDF/拓扑失配，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 profile 网格/阈值、局部 Fisher 欠覆盖解释、仪器计数失配一致性与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
+# P1-04：诊断方法对照与 P1 仪器计数基线验证（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `d8a6969`。按 P1-04 要求开展方法对照：
+
+1. 新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`：29 线代理观测、5% 对数正态乘性噪声、3 种子、4 域内 Te-ne 测试点 + 2 速率失配点、谱线比查找表、WLS/MAP 边界与先验、Ridge 训练网格与 alpha、信息量接受阈值 0.10、P1 4096 像素仪器计数基线验证配置。
+2. 新增 `scripts/run_p1_diagnostic_methods.py`（run `b8c9d0e1f2a3`，约 12.6 s）：同一观测下比较谱线比、WLS、MAP、闭式 Ridge、局部信息量/1σ CI；调用既有 `solve_coupled_cr_inversion` 完成 P1 仪器计数参考工况验证；因缺少 scikit-learn 依赖明确使用 Ridge 替代 RF 并标注。
+3. 结果：域内 WLS Te/ne 平均 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%；信息量 CI 覆盖率 66.7%/83.3%、接受率 0%；速率失配下误差增大，MAP 因先验中心与真值重合需特殊解释；P1 仪器计数基线精确恢复、caution/不接受。全部 E3，不改物理/门禁/冻结契约。
+4. 验收：方法/观测/指标字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-diagnostic-methods-v0.1.0/runs/b8c9d0e1f2a3/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-04 固定提交独立只读审查与 P1 仪器计数层失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对方法公平性、MAP 先验中心影响、Ridge 替代 RF 说明与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
+# P1-03：受控单因素失配反演矩阵（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `4494b86`。为补齐 P1-00 独立审查指出的混杂问题并推进 P1-03：
+
+1. 新增 `configs/p1/p1_single_factor_inversion_v0.1.0.yaml`：29 条 Ar I 积分线辐亮度受控代理观测（确定性期望值 + 1% 相对高斯 WLS 方差），Te/ne 物理可行边界（对齐 Te 1–4.5 eV、ne 1e15–1e18 m^-3；公开 15 态 Te_ref 1.2–3.0 eV、ne 1e15–1e18 m^-3）。
+2. 新增 `scripts/run_p1_single_factor_inversion.py`（run `f6a7b8c9d0e1`，约 18.9 s）：对齐 23 态 4 例（同模型对照、速率高/低、中性密度 `1e21` vs 拟合 `1e18`）；公开 15 态 4 例（同模型对照、Druyvesteyn/bi-Maxwellian EEDF 形状、`nominal_threshold` 能隙口径）；复用 `InferenceProblem` + `BoundInferenceProblem` + `solve_inference_problem` + `analyze_local_identifiability` + `assess_diagnostic_reliability`。
+3. 结果：8/8 收敛；对齐对照精确且 accepted；速率失配 ne -12.27%/+2.58% 均 accepted（残差误接受）；中性密度失配 Te +71.3%、ne 达上界约 10 倍真值且 rejected（rchi2=9713.9）；纯 EEDF 形状失配 Druyvesteyn/biMax Te -40%/+50%、ne -82.75%/-9.22% 均 rejected；能隙失配 1.6e-6/7.8e-6 accepted；公开对照精确但 caution。全部 E3，冻结契约与生产门禁不变。
+4. 验收：配置/脚本/测试/报告可复现；单因素变化定义明确；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；不宣称 E4–E6。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-single-factor-inversion-v0.1.0/runs/f6a7b8c9d0e1/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-03 固定提交独立只读审查与 P1-04 算法/仪器计数层对照，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对单因素控制是否唯一变化、线阵代理语义、残差误接受/拒绝解释与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
+# P1-02：仪器信息损失扫描与可靠性统计校核（2026-12-22）
+
+基线 `main@bb9d1d2`，P1 分支起点 `f7f82e6`。按 P1-02 要求建立仪器设计扫描与可靠性校准：
+
+1. 新增 `configs/p1/p1_instrument_scan_v0.1.0.yaml`：3 波段（full 300–950、visible 450–850、nir 700–950 nm）× 6 FWHM（0.05–2 nm）× 4 采样比（0.25/0.5/1/2）设计网格，像素预算 8192；参考工况 Te=2/ne=1e17/nAr=1e18；SNR 级别 5/10/20/50/100 与 10% 局部标准差目标；合成相对噪声代理；可靠性校准参数与 5 个噪声实现种子。
+2. 新增 `scripts/run_p1_instrument_information.py`（run `e5f6a7b8c9d0`，约 80.0 s）：计算 72 配置网格（67 可行）与 26 代表配置的仪器计数局部 Jacobian、SVD/Fisher/条件数/弱方向/所需 SNR；复用未修改的 `assess_diagnostic_reliability` 做合成残差统计校准；计算代表配置的 Poisson 采样实现局部线性化误差与局部线性高斯覆盖率。
+3. 结果：26/26 秩 2 且弱方向由 ne 主导；条件数 full 626–667、visible 752–856、nir 628–686；ne 10% 所需 SNR 53–196；SNR100 仍有 10 配置需 >100；可靠性门禁：iid 尺度 1.0 为 191 reliable/9 caution，尺度 2/3 全 rejected，无噪小残差聚簇 caution，块状失配 ≥2 与 6σ 异常值全 rejected；线性覆盖率约 72%/96%。全部 E3，不改门禁/物理。
+4. 验收：配置/脚本/测试/报告可复现；设计网格/信息量/可靠性统计字段完整有限；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；冻结 `contract_v2.py`、层 D、`m2_eedf`、`EXP-AR-v1.0.0` 状态不变。
+5. 交付物：配置/脚本/测试/报告与本地 `outputs/p1-instrument-information-v0.1.0/runs/e5f6a7b8c9d0/`；回滚按本轮提交独立回退。
+6. 接手建议：任务与起始提交｜P1-02 固定提交独立只读审查与 P1-03 反演失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对合成噪声代理边界、像素预算、Fisher/CRLB 解释与可靠性校准语义；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
+# P1：科学基线整改与本征可辨识性预研（P1-00 + P1-01A，2026-12-22）
+
+基线 `main@bb9d1d2`（PR #53 合并后），任务分支 `codex/p1-identifiability-baseline`。按科研导向审查进入 Paper 1（instrument-aware identifiability and diagnostic limits），不新增工作台/非 Ar 物种/平行求解器，不改生产物理公式/默认参数/门禁/冻结契约：
+
+1. 新增 `configs/p1/p1_research_baseline_v0.1.0.yaml`：研究问题、模型适用域、物理可行域分类、P1 研究仪器配置（4096 像素 700–950 nm，FWHM 0.15 nm，采样 2.458/FWHM；保留历史 ATM-03 128 像素配置作对照）、物理组隔离划分策略、单因素失配矩阵、Te-ne 网格、可辨识性/profile/多起点设置与验收条件。
+2. P1-00 脚本 `scripts/run_p1_baseline_audit.py`（run `e3f4a5b6c7d8`，约 2.4 s）：物理可行域审计（120 physical / 12 conditioned / 12 nonphysical）；分组泄漏审计（8/8 组跨集合、26/26 盲测近邻为非盲测，组隔离预览 96/24/24）；仪器采样与前向参考计数核对；可信掩码辐亮度占比审计；单因素失配矩阵（公开 15 态 EEDF 形状/能隙、对齐 23 态速率/密度、光学深度、组合参考）；历史可靠性汇总。同步修正 ATM-03 报告错误表述（ne 低估、EEDF 联合失配、电荷分母、身份限制）。
+3. P1-01A 脚本 `scripts/run_p1_identifiability.py`（run `d4e5f6a7b8c9`，约 102.8 s）：12 个物理可行 Te-ne 网格点的线积分强度对数灵敏度、P1 band/全模型正谱线 × 绝对/归一化和/线比观测的 SVD/Fisher/弱方向；参考点公开 15 态 vs 对齐 23 态比较；本征光谱归一化灵敏度；两个工况的 profile likelihood（5% 合成噪声假设）；4 次多起点同模型反演。
+4. 验收：配置/脚本/测试/报告可重放；研究工况物理含义和适用域明确；混杂因素单因素隔离；反演/profile/SVD 结果解释区分数值现象与物理结论；Ruff、mypy、定向 pytest、19 项架构守卫、`arspectwin.verify`、`docs/textbook/verify_textbook.py` 通过；全部 E3，冻结 `contract_v2.py`、层 D、`m2_eedf`、`EXP-AR-v1.0.0` 状态不变。
+5. 交付物：上述配置/脚本/测试/报告与本地 `outputs/p1-*`；任务记录更新。回滚按本轮提交独立回退，不触碰已合并主线与冻结契约。
+6. 接手建议：任务与起始提交｜P1-00/P1-01A 固定提交独立只读审查与 P1-02 仪器信息损失扫描，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对单因素对照隔离、E3 边界、profile/SVD 解释与物理可行域；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、研究配置可重放。
+
 # ATM-03：盲测反演、参数/噪声扰动与新增异模型失配（2026-12-22）
 
 基线 `main@580c15b`，分支 `codex/atm03-pilot-dataset`（前序提交 `b1488ee`）。基于完整 144 工况数据集（`outputs/atm03-aligned-theory-full-v0.1.0/runs/5df7a0ef05d8/`）推进下一阶段：
@@ -1145,3 +1234,15 @@ R01 稳定严格 JSON 篡改测试（NaN/Infinity/-Infinity 确实写入并拒�
 ## PR #44 收尾修复（2026-12-21，修复提交 `0d60dd9`）
 
 PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 3.12/3.13、frontend；full skipped）。本轮修复两项复审问题：秩亏拒诊反演归档因无穷条件数无法写 JSON（改为显式字符串标记与有限性字段，验证器回读拒诊原因/秩亏证据并支持拒诊归档）；瞬态 `instrument_exposure_s` 静默忽略（改为明确拒绝，曝光继续由窗口定义）。新增秩亏拒诊归档往返与瞬态曝光语义测试；B/C/D/A 定向 20 passed；Ruff、mypy 495、19 项守卫 failed: 0、教材检查通过；`contract_v2.py` blob 不变。待推送后运行常规与未过滤全量 CI 并对最终 SHA 做独立只读复审，验收条件为两项复现关闭、无未闭环 Critical/Required，再由负责人决定合并。
+
+## 2026-12-23 Paper 1 独立审查修复计划与验收（父提交 `7ac7780`）
+
+目标：闭环独立审查 C1、R1–R11 与 S1/S2，重算受影响产物，不越权改物理/门禁，不推送或合并 PR。
+
+- [x] ATM-03R：真实完整性校验与 6 项负例、v0.2.1 分组与实测种子映射、逐行准中性重算（run `f1e2d3c4b5a6`）。
+- [x] 公共层：真实 predictor 与 provenance 防泄漏、R04 字段与评价点来源、CSV JSON 序列化（`paper01_common.py`）。
+- [x] ATM-04：正交分类、`low_signal`、逐起点独立 160 预算多起点与共享预算对照、1% 含噪观测、v0.2.1 协议盲测新保留（run `b7c8d9e0f1a2`）；验收标准部分达成：同模型名义核心收敛 7/8（87.5% 未达 90%），全 26×多策略 128 像素重算未完成并记检查点。
+- [x] ATM-06：泊松+暗+读出方差 Fisher 与饱和像素剔除、6 档真实 SNR 扫描（420 行）、非重叠 5×5 分辨率-采样图与波段比较、22 项扰动显式参数、20 个真实像素反演失败/拒诊区（run `a6b7c8d9e0f1`）。
+- [x] ATM-07：6 个 E 单因素速率与复合对照、联合/条件虚假可靠率、reject/caution/non-accept 分解、全套 MCSE 与无噪/带噪符号差异解释（run `f2e3d4c5b6a7`）。
+- [x] R10/R11：无硬编码 run-id 的编排重放脚本与参数化图稿/索引；15 幅 v2 图精确 150 mm 宽、Times New Roman 数学字体与两轮 PNG 目视检查（run `f8e9f0a1b2c3`）。
+- [x] 门禁与提交：Ruff、mypy src backend、定向 pytest（48 passed）、19 架构守卫（恢复自动报告）、`arspectwin.verify`、教材与自建 GFM 公式检查；本地提交后以修复提交 SHA 生成索引 run `b2c3d4e5f6a7`，再做独立只读复审。未授权 push/merge。

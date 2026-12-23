@@ -1,6 +1,6 @@
 # ATM-03 盲测反演、参数/噪声扰动与新增异模型失配报告
 
-日期：2026-12-22。分支：`codex/atm03-pilot-dataset`（基线 `main@580c15b`，前序提交 `b1488ee`）。本报告基于完整 144 工况 E3 理论光谱数据集的盲测划分开展，全部为合成/理论计算，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`EXP-AR-v1.0.0` 保持 `PAUSED_BLOCKED`，层 D `BLOCKED`，`m2_eedf` `unreviewed`。
+日期：2026-12-22。分支：`codex/atm03-pilot-dataset`（基线 `main@580c15b`，前序提交 `b1488ee`）。本报告基于完整 144 工况 E3 理论光谱数据集的盲测划分开展，全部为合成/理论计算，不宣称 E4–E6、真实 EEDF 或生产模型批准；冻结 `contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`，`EXP-AR-v1.0.0` 保持 `PAUSED_BLOCKED`，层 D `BLOCKED`，`m2_eedf` `unreviewed`。P1-00 复核更正：EEDF 组为含中性氩密度、15/23 态拓扑、能隙与 EEDF 形状的联合失配；电荷层统计分母已修正，详见 `docs/P1_BASELINE_AND_IDENTIFIABILITY_REPORT.zh.md`。
 
 ## 1. 输入数据与运行配置
 
@@ -28,14 +28,14 @@
 
 - 使用名义对齐 23 态模型拟合独立 TBR/电离倍率真值观测，属于受控跨模型盲目评估；观测绑定校验在脚本中显式绕过并标注 `cross_model_blind_rate_mismatch`。
 - 7/9 收敛，2/9 阻塞（`blind-charge-0009/0026`，均 `fit_budget_exhausted`）；9/9 局部满秩（有效秩 2）。
-- 收敛算例中 5/9 的 Te/ne 相对误差均不超过 5%；2/9 超出 5%：`blind-charge-0035`（Te=2.5 eV、ne=`1e18 m^-3`，ionization_scale=3、tbr_scale=10）Te 误差 `0.93%`、ne 误差 `22.29%`；`blind-charge-0016`（Te=2 eV、ne=`1e17 m^-3`，ionization_scale=3、tbr_scale=1）Te 误差 `3.1e-5`、ne 误差 `6.75%`。最大误差为 `0.93%`（Te）与 `22.29%`（ne），中位误差为 `1.70e-7` 与 `0.40%`。
+- 全部 9 例中 7 例收敛、2 例阻塞；7 个收敛算例中 5 个的 Te/ne 相对误差均不超过 5%，2 个超出 5%：`blind-charge-0035`（Te=2.5 eV、ne=`1e18 m^-3`，ionization_scale=3、tbr_scale=10）Te 误差 `0.93%`、ne 误差 `22.29%`（低估）；`blind-charge-0016`（Te=2 eV、ne=`1e17 m^-3`，ionization_scale=3、tbr_scale=1）Te 误差 `3.1e-5`、ne 误差 `6.75%`（低估）。收敛算例最大误差为 `0.93%`（Te）与 `22.29%`（ne），中位误差为 `1.70e-7` 与 `0.40%`。
 - 可靠性：7 个收敛案例均为 `caution_elevated_residuals`（残差符号聚簇），`engine_accepted=false`；2 个阻塞案例 `rejected_unreliable_diagnostic`。该层名义模型未含真值速率倍率，ne 的系统性偏差体现模型失配影响。
 
-### 2.3 EEDF 形状盲测（9 例，`blind_eedf_shape_mismatch`）
+### 2.3 EEDF/联合失配盲测（9 例，历史分组名 `blind_eedf_shape_mismatch`）
 
-- 使用名义对齐 23 态 Maxwellian 模型拟合公开 Ar I 15 态 EEDF 观测（包含 Maxwellian、Druyvesteyn、bi-Maxwellian 形状及双能隙口径、`1e20/1e21 m^-3` 中性氩密度），显式绕过绑定并标注 `cross_model_blind_eedf_mismatch`。
+- 使用名义对齐 23 态 Maxwellian 模型拟合公开 Ar I 15 态 EEDF 观测（包含 Maxwellian、Druyvesteyn、bi-Maxwellian 形状及双能隙口径、`1e20/1e21 m^-3` 中性氩密度），显式绕过绑定并标注 `cross_model_blind_eedf_mismatch`。该组 9 例包含 3 个 `maxwellian_reference` 样本，且真值中性氩密度 `1e20/1e21` 与拟合 `total_argon=1e18`、15/23 态拓扑/速率同时不同，属于联合失配而非单一 EEDF 形状失配。
 - 9/9 收敛且局部满秩（有效秩 2），但 9/9 被可靠性审计拒绝为 `rejected_unreliable_diagnostic`，无一满足 5% 参数恢复。Te 相对误差中位数 `50%`、最大 `50%`；ne 相对误差中位数 `4.56e4`、最大 `4.16e5`；多数收敛到 Te 下边界 `1.0 eV` 或高 ne 区域。
-- 拒绝原因包含 `solution_on_parameter_boundary`、`chi2_model_mismatch_exceeds_noise`、`coherent_residual_structure_mismatch`、`localized_outlier_or_unknown_blend`；`reduced_statistic` 范围约 `9.06e-6` 至 `8.16e4`（低信号案例 `0017` 统计量虽小仍因边界解被拒绝）。该结果显示 EEDF 形状/能隙失配下，用 Maxwellian 名义模型拟合会严重偏置参数并被失配诊断捕获。
+- 拒绝原因包含 `solution_on_parameter_boundary`、`chi2_model_mismatch_exceeds_noise`、`coherent_residual_structure_mismatch`、`localized_outlier_or_unknown_blend`；`reduced_statistic` 范围约 `9.06e-6` 至 `8.16e4`（低信号案例 `0017` 统计量虽小仍因边界解被拒绝）。该结果显示公开 15 态/密度/拓扑/能隙/EEDF 联合失配下，用名义 23 态模型拟合会严重偏置参数并被失配诊断捕获，不能单一归因于 EEDF 形状。
 
 ## 3. 参数与噪声扰动
 
@@ -60,7 +60,7 @@
 | `cross-15state-gap-nominal` | Maxwellian，`nominal_threshold` | 1.0 eV / `4.5608e21` | `0.50` / `4.56e4` | `rejected_unreliable_diagnostic`；边界解、卡方失配、相干残差结构、局部异常 |
 
 - 3/3 收敛且局部满秩，3/3 被可靠性拒绝且无一满足 5% 恢复；`reduced_statistic` 分别为 `4318.7`、`81630.0`、`4318.7`。
-- 对比上一轮速率倍率失配案例（残差可靠性仍通过但 ne 偏置 11.94%）可见：EEDF 形状、能隙与 15 态/23 态拓扑失配在残差上表现更强，能被现有可靠性诊断捕获；但 `cross-15state-maxwellian` 与 `cross-15state-gap-nominal` 收敛到 Te 下边界并造成极大 ne 偏置，不能将引擎拒绝以外的输出解释为可用参数。
+- 对比上一轮速率倍率失配案例（残差可靠性仍通过但 ne 低估 11.94%）可见：公开 15 态/密度/拓扑/能隙/EEDF 联合失配在残差上表现更强，能被现有可靠性诊断捕获；但 `cross-15state-maxwellian` 与 `cross-15state-gap-nominal` 收敛到 Te 下边界并造成极大 ne 偏置，不能将引擎拒绝以外的输出解释为可用参数。
 
 ## 5. 产物与边界
 
