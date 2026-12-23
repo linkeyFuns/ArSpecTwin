@@ -47,7 +47,8 @@ def _parse_levels(path: Path) -> list[dict[str, Any]]:
             "index": int(parts[0]), "energy_eV": energy,
             "parity": "even" if parity_code == 0 else "odd",
             "two_j": two_j, "degeneracy": two_j + 1,
-            "configuration": parts[6], "tail": " ".join(parts[7:]),
+            "configuration": parts[7] if len(parts) > 7 else parts[6],
+            "tail": " ".join(parts[8:] if len(parts) > 8 else parts[7:]),
         })
     return levels
 
@@ -171,16 +172,20 @@ def _rate_table_summary(blocks: list[dict[str, Any]], *, expected_columns: int) 
     rows = [row for block in blocks for row in block["rows"]]
     values = np.asarray(rows, dtype=np.float64) if rows else np.empty((0, expected_columns))
     data = values[:, 1:] if values.size else values
+    if expected_columns == 5:
+        column_names = ["temp_eV", "fac_cs_integral", "fac_rate_column", "fac_cs1_integral", "fac_rate1_column"]
+    else:
+        column_names = ["temp_eV", "fac_column_2", "fac_column_3"]
     return {
         "blocks": len(blocks),
         "rows": int(values.shape[0]),
         "columns": expected_columns,
+        "column_names": column_names,
         "all_finite": bool(np.all(np.isfinite(values))) if values.size else True,
-        "nonnegative_effective_strength_and_rate": bool(np.all(data >= 0)) if data.size else None,
-        "min_effective_strength": float(np.min(data[:, 0])) if data.size else None,
-        "max_effective_strength": float(np.max(data[:, 0])) if data.size else None,
-        "min_rate_column": float(np.min(data[:, 1])) if data.shape[1] > 1 else None,
-        "rate_units_note": "FAC MaxwellRate output rate column retained as printed; unit scaling requires verification against FAC manual/known reference before physical model admission.",
+        "nonnegative_columns_after_temperature": bool(np.all(data >= 0)) if data.size else None,
+        "column_min": [float(np.min(data[:, i])) for i in range(data.shape[1])] if data.size else [],
+        "column_max": [float(np.max(data[:, i])) for i in range(data.shape[1])] if data.size else [],
+        "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here.",
     }
 
 
@@ -202,21 +207,83 @@ def _summarize_fac() -> dict[str, Any]:
         expected_sha256=str(manifest["raw_artifact"]["sha256"]), species="Ar II",
     )
     nist_levels = list(nist_snapshot.levels) if nist_snapshot else []
+
+    def config_parity(configuration: str | None) -> str:
+        if not configuration:
+            return "unknown"
+        text = configuration.replace(" ", "")
+        odd = 0
+        index = 0
+        while index < len(text):
+            if text[index] in "spdf":
+                orbital = text[index]
+                index += 1
+                digits = ""
+                while index < len(text) and text[index].isdigit():
+                    digits += text[index]
+                    index += 1
+                count = int(digits) if digits else 1
+                if orbital in {"p", "f"} and count % 2:
+                    odd += 1
+            else:
+                index += 1
+        return "odd" if odd % 2 else "even"
+
+    def two_j_string(two_j: int) -> str:
+        return str(two_j // 2) if two_j % 2 == 0 else f"{two_j}/2"
+
     compare_rows = []
+    used_nist: set[str] = set()
+    duplicate_nist_targets = 0
     for level in levels_large[:20]:
-        nearest = min(nist_levels, key=lambda item: abs(item.energy_eV - level["energy_eV"]), default=None)
+        candidates = [
+            item for item in nist_levels
+            if (item.j_value or "") == two_j_string(level["two_j"])
+            and config_parity(item.configuration) == level["parity"]
+        ]
+        nearest = min(candidates, key=lambda item: abs(item.energy_eV - level["energy_eV"]), default=None)
         diff = abs(nearest.energy_eV - level["energy_eV"]) if nearest else None
+        unique_target = nearest is not None and nearest.level_id not in used_nist
+        if nearest is not None and not unique_target:
+            duplicate_nist_targets += 1
+        if unique_target and nearest is not None:
+            used_nist.add(nearest.level_id)
         compare_rows.append({
             "fac_level_index": level["index"], "fac_energy_eV": level["energy_eV"],
-            "fac_two_j": level["two_j"], "fac_parity": level["parity"],
+            "fac_two_j": level["two_j"], "fac_parity": level["parity"], "fac_configuration": level["configuration"],
             "nist_nearest_level_id": nearest.level_id if nearest else None,
             "nist_nearest_energy_eV": nearest.energy_eV if nearest else None,
+            "nist_nearest_j": nearest.j_value if nearest else None,
+            "nist_nearest_parity": config_parity(nearest.configuration) if nearest else None,
             "abs_energy_diff_eV": diff,
+            "unique_unused_target": unique_target,
         })
+    # Configuration-space energy convergence matched by configuration + 2J identity (not index).
+    matched = []
+    used_large: set[int] = set()
+    ambiguous = 0
+    for small in levels_small[:30]:
+        candidates = [
+            large for large in levels_large
+            if large["configuration"] == small["configuration"] and large["two_j"] == small["two_j"] and large["index"] not in used_large
+        ]
+        if not candidates:
+            continue
+        best = min(candidates, key=lambda large: abs(large["energy_eV"] - small["energy_eV"]))
+        if len([c for c in candidates if abs(c["energy_eV"] - best["energy_eV"]) < 1e-6]) > 1:
+            ambiguous += 1
+        used_large.add(best["index"])
+        matched.append({
+            "small_index": small["index"], "large_index": best["index"],
+            "configuration": small["configuration"], "two_j": small["two_j"],
+            "small_energy_eV": small["energy_eV"], "large_energy_eV": best["energy_eV"],
+            "abs_energy_diff_eV": abs(best["energy_eV"] - small["energy_eV"]),
+        })
+    matched_diffs = [row["abs_energy_diff_eV"] for row in matched]
     low_common = min(len(levels_small), len(levels_large), 20)
-    convergence_diffs = [abs(levels_small[i]["energy_eV"] - levels_large[i]["energy_eV"]) for i in range(low_common)]
-    matched_005 = sum(1 for row in compare_rows if row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.05)
-    matched_02 = sum(1 for row in compare_rows if row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.2)
+    index_diffs = [abs(levels_small[i]["energy_eV"] - levels_large[i]["energy_eV"]) for i in range(low_common)]
+    matched_005 = sum(1 for row in compare_rows if row["unique_unused_target"] and row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.05)
+    matched_02 = sum(1 for row in compare_rows if row["unique_unused_target"] and row["abs_energy_diff_eV"] is not None and row["abs_energy_diff_eV"] <= 0.2)
     # pfac Maxwellian effective-strength/rate validation if available.
     pfac_dir = FAC_DIR / "pfac"
     pfac_summary: dict[str, Any] = {"available": False}
@@ -226,40 +293,66 @@ def _summarize_fac() -> dict[str, Any]:
         cir = _parse_rate_table(pfac_dir / "ar2_pfac.cir")
         lev_small_pfac = _parse_levels(pfac_dir / "ar2_pfac.lev")
         lev_large_pfac = _parse_levels(pfac_dir / "ar2_pfac_large.lev") if (pfac_dir / "ar2_pfac_large.lev").is_file() else []
-        diffs = []
-        matched = 0
+        lev_small_by_index = {level["index"]: level for level in lev_small_pfac}
+        lev_large_by_index = {level["index"]: level for level in lev_large_pfac}
+        rate_diffs = []
+        cs_diffs = []
+        threshold_diffs = []
+        matched_transitions_count = 0
+        ambiguous_matches = 0
         for small_block in cer_small:
-            candidates = [
-                block for block in cer_large
-                if block["lower_index"] == small_block["lower_index"]
-                and block["lower_two_j"] == small_block["lower_two_j"]
-                and block["upper_two_j"] == small_block["upper_two_j"]
-                and abs(block["threshold_eV"] - small_block["threshold_eV"]) <= 0.05
-            ]
+            lower_s = lev_small_by_index.get(small_block["lower_index"])
+            upper_s = lev_small_by_index.get(small_block["upper_index"])
+            if lower_s is None or upper_s is None:
+                continue
+            candidates = []
+            for block in cer_large:
+                lower_l = lev_large_by_index.get(block["lower_index"])
+                upper_l = lev_large_by_index.get(block["upper_index"])
+                if lower_l is None or upper_l is None:
+                    continue
+                if (
+                    lower_l["configuration"] == lower_s["configuration"]
+                    and lower_l["two_j"] == lower_s["two_j"]
+                    and upper_l["configuration"] == upper_s["configuration"]
+                    and upper_l["two_j"] == upper_s["two_j"]
+                    and abs(block["threshold_eV"] - small_block["threshold_eV"]) <= 0.5
+                ):
+                    candidates.append(block)
             if not candidates:
                 continue
             large_block = min(candidates, key=lambda block: abs(block["threshold_eV"] - small_block["threshold_eV"]))
+            if len([b for b in candidates if abs(b["threshold_eV"] - large_block["threshold_eV"]) < 1e-4]) > 1:
+                ambiguous_matches += 1
+                continue
             small_array = np.asarray(small_block["rows"], dtype=np.float64)
             large_array = np.asarray(large_block["rows"], dtype=np.float64)
             if small_array.shape != large_array.shape or small_array.size == 0:
                 continue
-            matched += 1
-            denom = np.maximum(np.abs(large_array[:, 1]), 1e-300)
-            diffs.extend(np.abs(small_array[:, 1] - large_array[:, 1]) / denom)
+            matched_transitions_count += 1
+            threshold_diffs.append(abs(large_block["threshold_eV"] - small_block["threshold_eV"]))
+            rate_diffs.extend(np.abs(small_array[:, 2] - large_array[:, 2]) / np.maximum(np.abs(large_array[:, 2]), 1e-300))
+            cs_diffs.extend(np.abs(small_array[:, 1] - large_array[:, 1]) / np.maximum(np.abs(large_array[:, 1]), 1e-300))
         pfac_summary = {
             "available": True,
             "config_small": {"levels": len(lev_small_pfac), "maxwell_excitation": _rate_table_summary(cer_small, expected_columns=5)},
             "config_large": {"levels": len(lev_large_pfac), "maxwell_excitation": _rate_table_summary(cer_large, expected_columns=5)},
             "ionization_maxwell_table": _rate_table_summary(cir, expected_columns=3),
-            "config_convergence_effective_collision_strength": {
-                "matched_transitions": matched,
-                "comparison_points": len(diffs),
-                "median_relative_difference": float(np.median(diffs)) if diffs else None,
-                "max_relative_difference": float(max(diffs)) if diffs else None,
+            "config_convergence_fac_columns": {
+                "matching_rule": "same lower/upper configuration + 2J, unique nearest threshold within 0.5 eV; no index-only matching",
+                "matched_transitions": matched_transitions_count,
+                "ambiguous_matches_skipped": ambiguous_matches,
+                "comparison_points": len(rate_diffs),
+                "max_threshold_difference_eV": float(max(threshold_diffs)) if threshold_diffs else None,
+                "rate_a_median_relative_difference": float(np.median(rate_diffs)) if rate_diffs else None,
+                "rate_a_max_relative_difference": float(max(rate_diffs)) if rate_diffs else None,
+                "cs_integral_median_relative_difference": float(np.median(cs_diffs)) if cs_diffs else None,
+                "cs_integral_max_relative_difference": float(max(cs_diffs)) if cs_diffs else None,
+                "columns_note": "FAC .cer columns: temp, cs integral (without exp(-threshold/T) factor), rate column a, cs1 integral, rate column a1. These are FAC table columns, not independently validated effective collision strengths Upsilon.",
             },
-            "threshold_region_note": "pfac CERate/CECross outputs evaluated on declared user energy grids; threshold-region cross sections are finite and nonnegative on user grids; auxiliary fit rows are excluded from physical checks.",
+            "threshold_region_note": "pfac CERate/CECross outputs evaluated on declared user energy grids; threshold-region cross sections are finite and nonnegative on user grids; auxiliary fit rows are excluded from physical checks; exact user-grid energy convention still requires FAC manual confirmation.",
             "detailed_balance_check": "not independently completed: FAC table contains forward excitation only; inverse rates require an explicit, separately reviewed detailed-balance transform from verified FAC cross sections.",
-            "energy_grid_rate_convergence": "partial: FAC internal MaxwellRate integration executed on exact Te grid 1.0-4.5 eV; config-space integration convergence quantified; independent denser quadrature convergence not yet repeated.",
+            "energy_grid_rate_convergence": "partial: FAC internal MaxwellRate integration executed on exact Te grid 1.0-4.5 eV; configuration-space convergence of FAC columns quantified; independent denser quadrature convergence not yet repeated.",
         }
         write_json(pfac_dir / "pfac_rate_validation.json", pfac_summary)
     summary = {
@@ -270,11 +363,17 @@ def _summarize_fac() -> dict[str, Any]:
         "config_space_A": ["3s2 3p5", "3s2 3p4 4s", "3s2 3p4 4p", "3s2 3p4 3d"],
         "config_space_B": ["3s2 3p5", "3s2 3p4 4s", "3s2 3p4 4p", "3s2 3p4 3d", "3s2 3p4 5s", "3s2 3p4 5p", "3s2 3p4 4d"],
         "levels_small": len(levels_small), "levels_large": len(levels_large), "levels_transition": len(levels_tr), "levels_ionization": len(levels_ion),
-        "config_convergence_low20_max_abs_energy_diff_eV": float(max(convergence_diffs)) if convergence_diffs else None,
-        "config_convergence_low20_median_abs_energy_diff_eV": float(np.median(convergence_diffs)) if convergence_diffs else None,
+        "levels_pfac_small_including_ion": len(lev_small_pfac) if pfac_summary.get("available") else None,
+        "config_convergence_matched_states_count": len(matched),
+        "config_convergence_matched_states_ambiguous": ambiguous,
+        "config_convergence_matched_states_max_abs_energy_diff_eV": float(max(matched_diffs)) if matched_diffs else None,
+        "config_convergence_matched_states_median_abs_energy_diff_eV": float(np.median(matched_diffs)) if matched_diffs else None,
+        "config_convergence_index_pair_nonphysical_max_abs_energy_diff_eV": float(max(index_diffs)) if index_diffs else None,
+        "config_convergence_index_pair_nonphysical_median_abs_energy_diff_eV": float(np.median(index_diffs)) if index_diffs else None,
         "nist_comparison_rows": compare_rows,
-        "nist_match_within_0.05eV_first20": matched_005,
-        "nist_match_within_0.2eV_first20": matched_02,
+        "nist_duplicate_target_rows": duplicate_nist_targets,
+        "nist_match_unique_within_0.05eV_first20": matched_005,
+        "nist_match_unique_within_0.2eV_first20": matched_02,
         "transition_table": tr,
         "collision_excitation_small_config": ce,
         "collision_excitation_large_config": ce_large,
@@ -293,8 +392,8 @@ def _summarize_fac() -> dict[str, Any]:
         "evidence_level": "E2 independent theoretical candidate; not experimental, not authoritative",
         "limitations": [
             "Only initial Ar II structure/CE/CI run; sfac .ce/.ci first auxiliary rows are fit metadata, not physical cross sections; raw table semantics require manual verification.",
-            "No pfac Python interface/rate-averaging convergence yet; no Ar I/Ar III structure calculations yet.",
-            "No unique mapping of FAC levels to every NIST Ar II state yet; machine energy comparison only.",
+            "pfac MaxwellRate tables are parsed by FAC columns (cs integral and rate columns); cs is not independently validated Upsilon and rate absolute units remain unverified. Independent quadrature/energy-grid convergence and detailed balance are pending.",
+            "No unique mapping of FAC levels to every NIST Ar II state yet; matched-state comparison uses configuration + 2J + nearest energy and reports duplicate targets explicitly.",
             "Near-threshold resonance physics absent; no scaling factors applied.",
         ],
     }
@@ -312,11 +411,14 @@ def main() -> int:
     parser.parse_args()
     summary = summarize_fac()
     print(json.dumps({k: summary[k] for k in (
-        "levels_small", "levels_large", "config_convergence_low20_max_abs_energy_diff_eV",
-        "config_convergence_low20_median_abs_energy_diff_eV",
-        "nist_match_within_0.05eV_first20", "nist_match_within_0.2eV_first20",
+        "levels_small", "levels_large", "config_convergence_matched_states_count",
+        "config_convergence_matched_states_ambiguous",
+        "config_convergence_matched_states_max_abs_energy_diff_eV",
+        "config_convergence_matched_states_median_abs_energy_diff_eV",
+        "nist_duplicate_target_rows",
+        "nist_match_unique_within_0.05eV_first20", "nist_match_unique_within_0.2eV_first20",
         "transition_table", "collision_excitation_small_config", "collision_ionization",
-        "validation_checks",
+        "pfac_maxwell_rate_validation", "validation_checks",
     )}, ensure_ascii=False, indent=2))
     return 0
 

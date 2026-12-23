@@ -89,12 +89,33 @@ def _sha_manifest() -> dict[str, Any]:
     out = {}
     for key, path in paths.items():
         manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
+        manifest_sha = sha256_file(path)
         if key == "nist" or key == "puech":
             raw = ROOT / manifest["raw_artifact"]["path"]
             expected = str(manifest["raw_artifact"]["sha256"]).removeprefix("sha256:")
-            out[key] = {"path": raw.relative_to(ROOT).as_posix(), "sha256": sha256_file(raw), "manifest": path.relative_to(ROOT).as_posix(), "hash_ok": sha256_file(raw) == expected}
+            actual = sha256_file(raw)
+            out[key] = {
+                "path": raw.relative_to(ROOT).as_posix(), "sha256": actual,
+                "manifest": path.relative_to(ROOT).as_posix(), "manifest_sha256": manifest_sha,
+                "hash_ok": actual == expected,
+            }
         else:
-            out[key] = {"manifest": path.relative_to(ROOT).as_posix(), "sha256": sha256_file(path), "files": [record["path"] for record in manifest.get("files", [])]}
+            file_rows = []
+            all_ok = True
+            for record in manifest.get("files", []):
+                raw = ROOT / record["path"]
+                expected = str(record["sha256"]).removeprefix("sha256:")
+                actual = sha256_file(raw)
+                ok = actual == expected
+                all_ok = all_ok and ok
+                file_rows.append({"path": record["path"], "sha256": actual, "hash_ok": ok})
+            seed = "\n".join(f"{row['path']}:{row['sha256']}" for row in sorted(file_rows, key=lambda r: r["path"])).encode()
+            aggregate = __import__("hashlib").sha256(seed).hexdigest()
+            out[key] = {
+                "manifest": path.relative_to(ROOT).as_posix(), "manifest_sha256": manifest_sha,
+                "sha256": aggregate, "raw_files": file_rows, "hash_ok": all_ok,
+                "hash_binding_note": "SourceRecord.source_hash binds aggregate SHA-256 of sorted raw file path:sha256 pairs; manifest remains the admission artifact candidate.",
+            }
     return out
 
 
@@ -134,7 +155,6 @@ def build_public_dataset(
     hashes: dict[str, Any],
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
     nist_source, puech_source, ngfsrdw_source, mixing_source = _sources(hashes)
-    {str(item.source_id): item for item in (nist_source, puech_source, ngfsrdw_source, mixing_source)}
     snapshot = loaded.atomic_loaded.snapshot
     levels: list[AtomicLevel] = [
         AtomicLevel(
@@ -257,38 +277,20 @@ def build_public_dataset(
         ),
         processes=tuple(processes), level_metadata=level_metadata,
     )
-    # Validate an awaiting local admission draft; never call load_admitted_kinetics here.
-    draft_manifest = KineticAdmissionManifest(
-        schema_version="kinetic-admission/1",
-        sources=(
-            {"source_id": nist_source.source_id, "version": "5.12", "citation": "NIST ASD 5.12 local Ar I vacuum export", "raw": {"path": hashes["nist"]["path"], "sha256": nist_source.source_hash}, "authorization": "awaiting"},
-            {"source_id": puech_source.source_id, "version": "2026-09-11", "citation": "LXCat Puech Ar local export; Puech & Torchin 1986", "raw": {"path": hashes["puech"]["path"], "sha256": puech_source.source_hash}, "authorization": "awaiting"},
-            {"source_id": ngfsrdw_source.source_id, "version": "stage157-v0.2.0", "citation": "LXCat NGFSRDW local export; manifest bound", "raw": {"path": hashes["ngfsrdw"]["manifest"], "sha256": ngfsrdw_source.source_hash}, "authorization": "awaiting"},
-            {"source_id": mixing_source.source_id, "version": "stage158-v0.2.0", "citation": "LXCat 4s mixing local export; manifest bound", "raw": {"path": hashes["mixing"]["manifest"], "sha256": mixing_source.source_hash}, "authorization": "awaiting"},
-        ),
-        normalized={"path": "outputs/akd01-akd07/local-dataset.json", "sha256": "sha256:" + "0" * 64},
-        conversion_reference="akd05-public-data-fusion-v0.1.0",
-        required_process_ids=tuple(p.process_id for p in processes),
-        required_radiative_ids=tuple(t.transition_id for t in transitions),
-        conversion_assumptions={
-            "energy_zero_reference": "Ar I ground state = 0 eV",
-            "applicability": KineticApplicability(temperature_min_eV=TE_GRID[0], temperature_max_eV=TE_GRID[-1], electron_distribution="Maxwellian", note="research-only public-data candidate; awaiting human scientific review"),
-        },
-    )
     audit = {
         "levels": len(levels), "transitions": len(transitions), "processes": len(processes),
         "public_pairs": len(collected), "te_grid_eV": list(TE_GRID),
         "hashes": hashes,
         "source_ids": [s.source_id for s in (nist_source, puech_source, ngfsrdw_source, mixing_source)],
-        "admission_draft_validated": True,
+        "admission_draft_schema_validated": False,
+        "admission_draft_path_contract_satisfied": False,
         "admitted_for_production": False,
-        "admission_draft": draft_manifest.model_dump(mode="json"),
         "beta_1s4": BETA_1S4, "beta_1s2": BETA_1S2,
         "conversion_notes": [
             "cross sections m2 -> temperature-dependent Maxwellian rates m3/s using existing repo averaging functions",
             "reverse rates by Maxwellian detailed balance / Klein-Rosseland convention in existing functions",
             "NGFSRDW onset policy zero_onset; resonance escape beta*A explicit assumption",
-            "NIST/LXCat human review and written licence confirmation still pending; origin external research-only",
+            "NIST/LXCat human review and written licence confirmation still pending; origin external research-only; schema-only admission draft is NOT load_admitted_kinetics-ready",
         ],
     }
     return dataset, audit
@@ -514,18 +516,23 @@ def _condition_number_comparison(dataset: AtomicKineticDataset, loaded: LoadedM2
     ours_te_p = _line_radiances(dataset, solve_dataset(dataset, electron_temperature_eV=te * (1 + step), electron_density_m3=ne, total_argon_m3=REFERENCE_TOTAL_AR)["state_ids"], solve_dataset(dataset, electron_temperature_eV=te * (1 + step), electron_density_m3=ne, total_argon_m3=REFERENCE_TOTAL_AR)["population_m3"])
     ours_ne_p = _line_radiances(dataset, solve_dataset(dataset, electron_temperature_eV=te, electron_density_m3=ne * (1 + step), total_argon_m3=REFERENCE_TOTAL_AR)["state_ids"], solve_dataset(dataset, electron_temperature_eV=te, electron_density_m3=ne * (1 + step), total_argon_m3=REFERENCE_TOTAL_AR)["population_m3"])
     ids = sorted(k for k in ours_base if ours_base[k] > 0 and k in ours_te_p and k in ours_ne_p)
-    jac = []
-    for tid in ids:
-        if k_not_escape(tid):
-            jac.append([(math.log(ours_te_p[tid]) - math.log(ours_base[tid])) / step, (math.log(ours_ne_p[tid]) - math.log(ours_base[tid])) / step])
+    data_ids = [tid for tid in ids if k_not_escape(tid)]
+    jac = [
+        [(math.log(ours_te_p[tid]) - math.log(ours_base[tid])) / step, (math.log(ours_ne_p[tid]) - math.log(ours_base[tid])) / step]
+        for tid in data_ids
+    ]
     singular = np.linalg.svd(np.asarray(jac), compute_uv=False) if jac else np.asarray([])
-    # Baseline condition number on the same 25 visible 650-950nm lines.
+    # Baseline condition number on the exact same non-escape transition set.
     baseline = build_atm01_dataset()
     baseline_map: dict[str, str] = {}
     for transition in baseline.snapshot.transitions:
         ref = transition.line_reference or ""
         if "m2_snapshot_id=" in ref and transition.transition_id.startswith("ArI:"):
-            baseline_map[ref.split("m2_snapshot_id=", 1)[1].split(";", 1)[0].strip()] = transition.transition_id
+            m2_id = ref.split("m2_snapshot_id=", 1)[1].split(";", 1)[0].strip()
+            if m2_id in set(data_ids):
+                baseline_map[m2_id] = transition.transition_id
+    if set(baseline_map) != set(data_ids):
+        raise ValueError(f"baseline/data-driven transition sets differ: missing={sorted(set(data_ids) - set(baseline_map))}")
     def baseline_jac(te_value: float, ne_value: float) -> list[list[float]]:
         s = solve_atm01_steady(baseline, electron_temperature_eV=te_value, electron_density_m3=ne_value, total_argon_m3=REFERENCE_TOTAL_AR)
         table = atm01_line_table(baseline, s.state_ids, s.population_m3, line_of_sight_m=REFERENCE_LOS_M, wavelength_medium=loaded.atomic_loaded.snapshot.transitions[0].wavelength_medium)
@@ -535,9 +542,11 @@ def _condition_number_comparison(dataset: AtomicKineticDataset, loaded: LoadedM2
     bte = baseline_jac(te * (1 + step), ne)
     bne = baseline_jac(te, ne * (1 + step))
     bjac = []
-    for _m2_id, baseline_id in baseline_map.items():
-        if baseline_id in b0 and b0[baseline_id] > 0:
-            bjac.append([(math.log(bte[baseline_id]) - math.log(b0[baseline_id])) / step, (math.log(bne[baseline_id]) - math.log(b0[baseline_id])) / step])
+    for tid in data_ids:
+        baseline_id = baseline_map[tid]
+        if baseline_id not in b0 or b0[baseline_id] <= 0:
+            raise ValueError(f"baseline line radiance unavailable: {baseline_id}")
+        bjac.append([(math.log(bte[baseline_id]) - math.log(b0[baseline_id])) / step, (math.log(bne[baseline_id]) - math.log(b0[baseline_id])) / step])
     bsingular = np.linalg.svd(np.asarray(bjac), compute_uv=False) if bjac else np.asarray([])
     def summary(sv: np.ndarray) -> dict[str, Any]:
         if sv.size < 2 or sv[-1] <= 0:
@@ -548,7 +557,8 @@ def _condition_number_comparison(dataset: AtomicKineticDataset, loaded: LoadedM2
         "data_driven_line_jacobian": summary(singular),
         "aligned_baseline_line_jacobian": summary(bsingular),
         "data_driven_line_count": len(jac), "aligned_baseline_line_count": len(bjac),
-        "note": "local log-line-radiance Jacobian wrt (Te, ne); data-driven model uses public 15-state Maxwellian rates, baseline uses parameterized 23-state rates; condition-number comparison is local E3 only",
+        "line_set_identical": len(bjac) == len(jac) == len(data_ids),
+        "note": "local log-line-radiance Jacobian wrt (Te, ne) on the same 29 non-escape Ar I transitions (667.7-1148.8 nm); data-driven model uses public 15-state Maxwellian rates, baseline uses parameterized 23-state rates; condition-number comparison is local E3 only",
     }
 
 
@@ -641,7 +651,45 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
     dataset, dataset_audit = build_public_dataset(loaded, hashes)
     dataset_path = output_dir / "akd05_data_driven_ar_i_15state.json"
     dataset_path.write_text(dataset.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
-    write_json(output_dir / "akd05_kinetic_admission_manifest_draft.json", dataset_audit["admission_draft"])
+    dataset_sha = sha256_file(dataset_path)
+    draft_manifest = KineticAdmissionManifest(
+        schema_version="kinetic-admission/1",
+        sources=(
+            {"source_id": "akd-nist-asd-5.12-ar-i", "version": "5.12", "citation": "NIST ASD 5.12 local Ar I vacuum export", "raw": {"path": hashes["nist"]["path"], "sha256": f"sha256:{hashes['nist']['sha256']}"}, "authorization": "awaiting"},
+            {"source_id": "akd-lxcat-puech-ar", "version": "2026-09-11", "citation": "LXCat Puech Ar local export; Puech & Torchin 1986", "raw": {"path": hashes["puech"]["path"], "sha256": f"sha256:{hashes['puech']['sha256']}"}, "authorization": "awaiting"},
+            {"source_id": "akd-lxcat-ngfsrdw-ar", "version": "stage157-v0.2.0", "citation": "LXCat NGFSRDW local export; manifest binds 4 raw files", "raw": {"path": hashes["ngfsrdw"]["manifest"], "sha256": f"sha256:{hashes['ngfsrdw']['manifest_sha256']}"}, "authorization": "awaiting"},
+            {"source_id": "akd-lxcat-mixing-ar", "version": "stage158-v0.2.0", "citation": "LXCat 4s mixing local export; manifest binds 3 raw files", "raw": {"path": hashes["mixing"]["manifest"], "sha256": f"sha256:{hashes['mixing']['manifest_sha256']}"}, "authorization": "awaiting"},
+        ),
+        normalized={"path": dataset_path.relative_to(ROOT).as_posix(), "sha256": f"sha256:{dataset_sha}"},
+        conversion_reference="akd05-public-data-fusion-v0.1.0-schema-only",
+        required_process_ids=tuple(p.process_id for p in dataset.processes),
+        required_radiative_ids=tuple(t.transition_id for t in dataset.snapshot.transitions),
+        conversion_assumptions={
+            "energy_zero_reference": "Ar I ground state = 0 eV",
+            "applicability": KineticApplicability(temperature_min_eV=TE_GRID[0], temperature_max_eV=TE_GRID[-1], electron_distribution="Maxwellian", note="schema-only research draft; awaiting human scientific review and local raw/processed admission package"),
+        },
+    )
+    draft_payload = {
+        "schema_only_draft": True,
+        "load_admitted_compatible": False,
+        "admitted_for_production": False,
+        "missing_admission_requirements": [
+            "raw/ and processed/ local data-root layout required by load_admitted_kinetics",
+            "authorization=approved_local_research with permission_reference",
+            "scientific_review_reference and human signoff",
+            "unique endpoint LevelMapping review references",
+        ],
+        "source_hash_note": "NGFSRDW/mixing SourceRecord.source_hash binds aggregate SHA-256 of sorted raw path:sha256 pairs; manifest_sha256 is recorded in input_hashes.",
+        "manifest": draft_manifest.model_dump(mode="json"),
+    }
+    draft_path = output_dir / "akd05_kinetic_admission_manifest_draft.json"
+    write_json(draft_path, draft_payload)
+    dataset_audit["admission_draft_schema_validated"] = True
+    dataset_audit["admission_draft_path_contract_satisfied"] = False
+    dataset_audit["admission_draft_path"] = draft_path.relative_to(ROOT).as_posix()
+    dataset_audit["admission_draft_sha256"] = sha256_file(draft_path)
+    dataset_audit["admitted_for_production"] = False
+    dataset_audit["source_binding_note"] = draft_payload["source_hash_note"]
 
     m2_validation = _validate_against_m2(dataset, loaded)
     baseline_comparison = _baseline_comparison(dataset, loaded)
@@ -711,7 +759,7 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         "dataset": dataset_audit,
         "dataset_json": {
             "path": dataset_path.relative_to(ROOT).as_posix(),
-            "sha256": sha256_file(dataset_path),
+            "sha256": dataset_sha,
             "schema_version": dataset.schema_version,
             "origin": dataset.origin,
             "admitted_for_production": False,
@@ -734,7 +782,10 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         "audit_dir": audit_dir_resolved.relative_to(ROOT).as_posix() if audit_dir_resolved else None,
         "audit_artifacts_copied": copied,
         "wavelength_audit_dir": wavelength_audit_dir.relative_to(ROOT).as_posix() if wavelength_audit_dir else None,
-        "required_artifacts_present": sorted(p.name for p in output_dir.iterdir()),
+        "audit_artifact_sources": {
+            name: {"path": (audit_dir_resolved / name).relative_to(ROOT).as_posix(), "sha256": sha256_file(audit_dir_resolved / name)}
+            for name in copied
+        } if audit_dir_resolved is not None else {},
         "capability_status": {
             "Ar_I_visible_NIR_lines": "supported research candidate: 29 NIST/M2 transitions 667.7-1148.8 nm; E3 only",
             "Ar_II_visible_lines": "blocked validated data: 23-state baseline uses synthetic Ar II representative states; 15-state public model is neutral-only",
@@ -747,7 +798,8 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
         },
         "limitations": [
             "15-state public candidate is neutral-only; cannot compute Ar II/Ar III charge balance or Ar II visible emission",
-            "NIST and LXCat human scientific review/permissions pending; dataset origin external research-only, not admitted",
+            "NIST and LXCat human scientific review/permissions pending; dataset origin external research-only, not admitted; admission draft is schema-only and NOT load_admitted_kinetics-ready",
+            "Admission draft uses repository-relative paths and awaiting authorization; raw/ + processed/ data-root layout, human review references and unique endpoint mappings remain missing",
             "Puech/NGFSRDW zero-onset and detailed balance assumptions explicit; near-threshold resonances/accuracy not experimentally validated",
             "No licensed experimental OES data; E4-E6 not performed",
             "FAC independent calculation status documented separately; any FAC output remains unvalidated theoretical candidate",
@@ -789,6 +841,21 @@ def run_validation(audit_dir: Path | None = None, run_id: str | None = None) -> 
     }
     write_json(output_dir / "summary.json", summary)
     write_json(output_dir / "reproducible_calculation_manifest.json", manifest)
+    missing = [name for name in manifest["required_artifacts"] if not (output_dir / name).is_file()]
+    if missing:
+        raise RuntimeError(f"required artifacts missing: {missing}")
+    verification = {
+        "required_artifacts_checked_after_write": True,
+        "missing": missing,
+        "artifact_sha256": {
+            name: sha256_file(output_dir / name) for name in manifest["required_artifacts"]
+        },
+    }
+    write_json(output_dir / "artifact_verification.json", verification)
+    summary["required_artifacts_verified_after_write"] = True
+    summary["required_artifacts_missing"] = missing
+    summary["artifact_verification_path"] = (output_dir / "artifact_verification.json").relative_to(ROOT).as_posix()
+    write_json(output_dir / "summary.json", summary)
     return summary
 
 
@@ -807,7 +874,8 @@ def main() -> int:
         "eedf": summary["eedf_comparison"],
         "condition_number": summary["condition_number"],
         "audit_artifacts_copied": summary["audit_artifacts_copied"],
-        "artifacts": summary["required_artifacts_present"],
+        "required_artifacts_missing": summary.get("required_artifacts_missing"),
+        "artifact_verification_path": summary.get("artifact_verification_path"),
     }, ensure_ascii=False, indent=2))
     return 0
 

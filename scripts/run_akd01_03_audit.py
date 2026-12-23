@@ -187,27 +187,35 @@ def _build_gap_and_mapping(
 
     def classify_process(process: Any) -> tuple[str, str, str]:
         pid = process.process_id
-        if str(process.kind) == "excitation" and pid.startswith("exc:I:ArI:g"):
-            return "electron_impact_excitation_ground", "Maxwellian k m3/s; energy-resolved sigma m2 for EEDF", "high: Ar I 4s/4p populations, line ratios, Te"
-        if str(process.kind) == "excitation" and "->ArI:4p" in pid:
-            return "electron_impact_excitation_stepwise", "Maxwellian k m3/s; energy-resolved sigma m2", "high: metastable/4p feed, 811/750/696 nm lines"
-        if str(process.kind) == "excitation" and "ArI:4s" in pid and "->ArI:4s" in pid:
-            return "electron_impact_excitation_4s_mixing", "Maxwellian k m3/s; energy-resolved sigma m2", "high: 4s metastable balance and line ratios"
-        if str(process.kind) == "deexcitation" and "ArI" in pid:
-            return "electron_impact_deexcitation_ArI", "Maxwellian k m3/s (detailed balance link)", "high: excited-state depopulation"
-        if str(process.kind) == "ionization" and "ArI:g" in pid:
-            return "electron_impact_ionization_ground", "Maxwellian k m3/s; sigma m2", "high: Ar II fraction / charge balance"
-        if str(process.kind) == "ionization":
-            return "electron_impact_stepwise_ionization", "Maxwellian k m3/s; sigma m2", "high: Ar II fraction near threshold"
-        if str(process.kind) == "recombination" and pid.startswith("rr:"):
+        kind = str(process.kind)
+        if kind == "excitation":
+            if pid.startswith("exc:I:ArI:g"):
+                return "electron_impact_excitation_ground", "Maxwellian k m3/s; energy-resolved sigma m2 for EEDF", "high: Ar I 4s/4p populations, line ratios, Te"
+            if pid.startswith("exc:I:ArI:4s") and "->ArI:4p" in pid:
+                return "electron_impact_excitation_stepwise", "Maxwellian k m3/s; energy-resolved sigma m2", "high: metastable/4p feed, 811/750/696 nm lines"
+            if pid.startswith("exc:I:ArI:4s") and "->ArI:4s" in pid:
+                return "electron_impact_excitation_4s_mixing", "Maxwellian k m3/s; energy-resolved sigma m2", "high: 4s metastable balance and line ratios"
+            if pid.startswith("exc:II:"):
+                return "ArII_electron_impact_excitation", "state-resolved collision strength Omega/Upsilon, sigma m2, Maxwellian k m3/s", "high: Ar II visible line ratios and Ar+ internal populations"
+        if kind == "deexcitation":
+            if pid.startswith("deexc:I:ArI:4p") or pid.startswith("deexc:I:ArI:4s"):
+                return "electron_impact_deexcitation_ArI", "Maxwellian k m3/s (detailed balance link)", "high: excited-state depopulation"
+            if pid.startswith("deexc:II:"):
+                return "ArII_electron_impact_deexcitation", "state-resolved k m3/s or detailed-balance reverse", "high: Ar II visible line ratios and Ar+ internal populations"
+        if kind == "ionization":
+            if pid.startswith("ion:I:g->"):
+                return "electron_impact_ionization_ground", "Maxwellian k m3/s; sigma m2", "high: Ar II fraction / charge balance"
+            if pid.startswith("ion:I:ArI:4s"):
+                return "electron_impact_stepwise_ionization", "Maxwellian k m3/s; sigma m2", "high: Ar II fraction near threshold"
+            if pid.startswith("ion:II:"):
+                return "ArII_electron_impact_ionization", "state-resolved sigma m2 / Maxwellian k m3/s", "high: Ar III boundary / charge balance"
+        if kind == "recombination" and pid.startswith("rr:"):
             return "radiative_recombination", "state-resolved effective k m3/s; radiative/recombination cross-section", "high: Ar II/Ar I charge balance"
-        if str(process.kind) == "recombination" and pid.startswith("dr:"):
+        if kind == "recombination" and pid.startswith("dr:"):
             return "dielectronic_recombination", "state-resolved effective k m3/s / ADF09-like strength", "high: Ar II/Ar I low-Te balance"
-        if str(process.kind) == "recombination" and pid.startswith("tbr:"):
+        if kind == "recombination" and pid.startswith("tbr:"):
             return "three_body_recombination", "state-resolved k m6/s", "high: high-density charge balance"
-        if "ArII" in pid:
-            return f"ArII_{process.kind}", "state-resolved k m3/s (or sigma/Omega)", "high: Ar II visible line ratios and Ar+ internal populations"
-        return f"other_{process.kind}", "Maxwellian k m3/s", "medium"
+        return f"other_{kind}", "Maxwellian k m3/s", "medium"
 
     for process in dataset.processes:
         category, required, sensitivity = classify_process(process)
@@ -241,18 +249,31 @@ def _build_gap_and_mapping(
     transitions = dataset.snapshot.transitions
     for transition in transitions:
         is_escape = "resonance_escape" in transition.transition_id
+        is_synthetic_ar2 = transition.transition_id.startswith("ArII:") or transition.source_id.startswith("atm01-hyp-ar2")
+        if is_synthetic_ar2:
+            quality = "synthetic representative Ar II level/A-value in parameterized model; not NIST/M2 reference; human review pending"
+            status = "present_synthetic_representative_not_validated"
+            candidates = "NIST ASD Ar II (with corrected air/vacuum convention), OPEN-ADAS ADF04, McElroy 2024/Tayal & Henry 1996, FAC independent calculation"
+        elif is_escape:
+            quality = "NIST A * explicit beta trapping assumption (beta_1s4=0.01, beta_1s2=0.1)"
+            status = "present_machine_parsed_pending_human_review"
+            candidates = "NIST ASD 5.12, laboratory optical-depth measurements"
+        else:
+            quality = "NIST ASD reference/M2 machine snapshot; human review pending"
+            status = "present_machine_parsed_pending_human_review"
+            candidates = "NIST ASD 5.12, VALD, OPEN-ADAS ADF04, laboratory optical-depth measurements"
         add_row(
             from_id=transition.upper_level_id, to_id=transition.lower_level_id,
             category="effective_resonance_escape_decay" if is_escape else "spontaneous_radiative_emission",
             required_quantity="Einstein A s-1 + vacuum/air wavelength nm" if not is_escape else "beta*A effective escape rate s-1 + gamma/gas assumptions",
             required_coverage="all target Ar I/Ar II visible/NIR branches; wavelength 300-1150 nm; effect on trapping",
             current_source=transition.source_id,
-            current_quality="NIST ASD reference/M2 machine snapshot; human review pending" if not is_escape else "NIST A * explicit beta trapping assumption (beta_1s4=0.01, beta_1s2=0.1)",
-            candidates="NIST ASD 5.12, VALD, OPEN-ADAS ADF04, laboratory optical-depth measurements",
-            license_conditions="NIST rights review required before redistribution/commercial use; local research snapshot only",
+            current_quality=quality,
+            candidates=candidates,
+            license_conditions="NIST rights review required before redistribution/commercial use; local research snapshot only" if not is_synthetic_ar2 else "synthetic model assumption; no external experimental licence; future replacement requires licensed NIST/OPEN-ADAS/author data",
             blocks="spectral_forward_model_Ar_I" if transition.transition_id.startswith("ArI") else "spectral_forward_model_Ar_II",
             sensitivity="high: target OES line intensity and line ratios" if not is_escape else "medium-high: resonance-state populations and trapping",
-            status="present_machine_parsed_pending_human_review",
+            status=status,
             notes=f"lambda={transition.wavelength_nm:.6f} nm {transition.wavelength_medium.value}; A={transition.einstein_a_s:.6g} s-1",
         )
 
