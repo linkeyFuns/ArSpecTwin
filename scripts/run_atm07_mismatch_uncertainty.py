@@ -309,7 +309,9 @@ def _run_condition_task(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
         te_error = None if est_te is None else abs(est_te - truth_te) / truth_te
         ne_error = None if est_ne is None else abs(est_ne - truth_ne) / truth_ne
         accuracy = bool(
-            te_error is not None and ne_error is not None
+            fit["result"].status == "converged"
+            and fit["identifiability"].is_locally_full_rank
+            and te_error is not None and ne_error is not None
             and te_error <= ACC_TE and ne_error <= ACC_NE
         )
         result = fit["result"]

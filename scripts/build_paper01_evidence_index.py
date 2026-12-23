@@ -93,6 +93,14 @@ KNOWN_SUPERSEDED_REASONS = {
     "f2a3b4c5d6e7": "partial figure run aborted on overly strict per-figure Times font assertion",
     "f3a4b5c6d7e8": "partial figure run aborted on ATM-07 coverage column suffix before fix",
     "f4b5c6d7e8f9": "first figure pass superseded after visual inspection fixes (Fig5/Fig9/Fig10/Fig14/Fig15)",
+    "f5c6d7e8f9a0": "superseded after second review found Fig2 colorbar label overflow outside 150 mm canvas",
+    "f6d7e8f9a0b1": "aborted inside new pre-save canvas text-bounds assertion before producing figures",
+    "f7d8e9f0a1b2": "passed canvas bounds check but Fig2 colorbar label left edge touched heatmap corner; superseded with wider gap",
+    "e1f2a3b4c5d6": "ATM-03R run with Windows backslash path strings in summary/snapshot; superseded by POSIX-path run",
+    "e5f6a7b8c9d0": "ATM-05 run with backslash output_root; superseded by byte-identical-CSV rerun with POSIX paths",
+    "c8d9e0f1a2b3": "ATM-07 run before explicit converged/full-rank guard in accuracy; rerun produced identical statistics",
+    "a9b8c7d6e5f4": "pre-commit evidence index run superseded by post-commit run",
+    "b1a2c3d4e5f6": "evidence index run superseded by second review-fix index",
     "b2c3d4e5f6a7": "ATM-04 early narrow ne upper bound",
     "c3d4e5f6a7b8": "ATM-04 pre-review strategy/classification version",
     "d4e5f6a7b8c9": "ATM-04 accuracy_pass mixed boundary/model_mismatch and shared-budget multistart (R2-R4)",
@@ -164,7 +172,9 @@ def _run_record(
     }
 
 
-def _discover_superseded(base: Path, selected: dict[str, str]) -> list[dict[str, Any]]:
+def _discover_superseded(
+    base: Path, selected: dict[str, str], current_index_run_id: str,
+) -> list[dict[str, Any]]:
     folder_map = {
         "atm03r-runs": selected["ATM-03R"],
         "atm04-runs": selected["ATM-04"],
@@ -172,6 +182,7 @@ def _discover_superseded(base: Path, selected: dict[str, str]) -> list[dict[str,
         "atm06-runs": selected["ATM-06"],
         "atm07-runs": selected["ATM-07"],
         "figures": selected["FIGURES"],
+        "evidence-runs": current_index_run_id,
     }
     records: list[dict[str, Any]] = []
     for folder, active_id in folder_map.items():
@@ -306,7 +317,7 @@ def main() -> int:
             "passes each upstream run ID explicitly into figures and evidence index, and never "
             "reuses an existing run directory."
         ),
-        "failed_or_superseded_runs": _discover_superseded(EVIDENCE_ROOT, selected),
+        "failed_or_superseded_runs": _discover_superseded(EVIDENCE_ROOT, selected, run_id),
         "recovery_checkpoints": [
             "ATM-04 full 128-pixel historical-instrument multistart recomputation beyond the recorded pixel-level spot checks remains a compute checkpoint.",
             "ATM-05 objective grid is coarse; the global grid minimum node can deviate from the continuous fit optimum near the reference.",

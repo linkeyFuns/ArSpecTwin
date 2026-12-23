@@ -135,7 +135,15 @@ def main() -> int:
         "--atm07-run-id",
         run_ids["ATM-07"],
     ]
-    steps.append(_run_linked_step("FIGURES", figures_id, fig_cmd, replay_dir, ROOT))
+    fig_step = _run_linked_step("FIGURES", figures_id, fig_cmd, replay_dir, ROOT)
+    steps.append(fig_step)
+    if fig_step["status"] != "completed":
+        write_json_artifact(replay_dir / "replay_summary.json", {
+            "replay_id": replay_id, "status": "failed", "failed_milestone": "FIGURES",
+            "steps": steps, "milestone_run_ids": run_ids,
+        })
+        print(json.dumps({"replay_id": replay_id, "status": "failed", "failed_milestone": "FIGURES"}, ensure_ascii=False, indent=2))
+        return 1
 
     evidence_id = _fresh_run_id()
     run_ids["EVIDENCE"] = evidence_id
@@ -195,13 +203,24 @@ def _run_linked_step(
     stem = label.lower().replace("-", "_")
     (replay_dir / f"{stem}.stdout.txt").write_text(completed.stdout, encoding="utf-8", newline="\n")
     (replay_dir / f"{stem}.stderr.txt").write_text(completed.stderr, encoding="utf-8", newline="\n")
+    status = "completed" if completed.returncode == 0 else "failed"
+    if status == "failed":
+        subfolder = {"FIGURES": "figures", "EVIDENCE": "evidence-runs"}[label]
+        _write_failure_json(
+            EVIDENCE_ROOT / subfolder / fresh,
+            {
+                "milestone": label, "run_id": fresh, "status": "failed",
+                "returncode": completed.returncode,
+                "stderr_tail": completed.stderr[-2000:], "command": cmd,
+            },
+        )
     return {
         "milestone": label,
         "run_id": fresh,
         "command": cmd,
         "returncode": completed.returncode,
         "elapsed_s": elapsed,
-        "status": "completed" if completed.returncode == 0 else "failed",
+        "status": status,
         "stderr_tail": completed.stderr[-2000:] if completed.returncode != 0 else None,
     }
 

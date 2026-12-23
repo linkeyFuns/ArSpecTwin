@@ -20,6 +20,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+from matplotlib.text import Text
 from PIL import Image
 
 try:
@@ -68,6 +70,29 @@ def _style() -> None:
 
 def _save(fig: plt.Figure, directory: Path, name: str, caption: str) -> dict[str, Any]:
     directory.mkdir(parents=True, exist_ok=True)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    fw, fh = float(fig.bbox.width), float(fig.bbox.height)
+    out_of_view_ticks: set[int] = set()
+    for ax in fig.axes:
+        x0, x1 = sorted(float(v) for v in ax.get_xlim())
+        y0, y1 = sorted(float(v) for v in ax.get_ylim())
+        for ticks, lo, hi in ((ax.xaxis.get_major_ticks(), x0, x1), (ax.yaxis.get_major_ticks(), y0, y1)):
+            for tick in ticks:
+                loc = float(tick.get_loc())
+                if loc < lo or loc > hi:
+                    out_of_view_ticks.add(id(tick.label1))
+                    out_of_view_ticks.add(id(tick.label2))
+    overflow = []
+    checked_texts = 0
+    for artist in fig.findobj(Text):
+        if artist.get_visible() and artist.get_text().strip() and id(artist) not in out_of_view_ticks:
+            checked_texts += 1
+            bb = artist.get_window_extent(renderer)
+            if bb.x0 < -2.0 or bb.y0 < -2.0 or bb.x1 > fw + 2.0 or bb.y1 > fh + 2.0:
+                overflow.append((artist.get_text()[:30], [round(bb.x0, 1), round(bb.y0, 1), round(bb.x1, 1), round(bb.y1, 1)], round(fw, 1), round(fh, 1)))
+    if overflow:
+        raise ValueError(f"{name} has text outside canvas bounds: {overflow[:4]}")
     paths = {}
     for suffix in ("svg", "pdf", "png"):
         path = directory / f"{name}.{suffix}"
@@ -91,6 +116,7 @@ def _save(fig: plt.Figure, directory: Path, name: str, caption: str) -> dict[str
         "pdf_width_mm": width_mm,
         "png_pixel_size": png_size,
         "pdf_embeds_times_new_roman": b"TimesNewRoman" in pdf_bytes,
+        "text_artists_inside_canvas_count": checked_texts,
         "files": {s: paths[s].relative_to(ROOT).as_posix() for s in paths},
         "sha256": {s: hashlib.sha256(paths[s].read_bytes()).hexdigest() for s in paths},
     }
@@ -167,8 +193,8 @@ def main() -> int:
     fwhm_levels = (0.05, 0.15, 0.5, 1.0, 2.0)
     ratio_levels = (0.5, 1.0, 2.0, 4.0, 8.0)
     phase_bands = ("650-950 nm", "300-650 nm")
-    fig, axes = plt.subplots(1, 2, figsize=(WIDTH_IN, 3.1))
-    fig.subplots_adjust(left=0.10, right=0.86, top=0.90, bottom=0.16, wspace=0.28)
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH_IN, 3.2))
+    fig.subplots_adjust(left=0.09, right=0.75, top=0.90, bottom=0.23, wspace=0.28)
     grid_values = []
     lookup: dict[tuple[str, float, float], dict[str, str]] = {}
     design_lookup = {}
@@ -218,11 +244,16 @@ def main() -> int:
         ax.set_xlabel("pixels per FWHM")
         ax.set_title(f"band {band}", fontsize=9, pad=4)
     axes[0].set_ylabel("ILSF FWHM (nm)")
-    cax = fig.add_axes([0.89, 0.18, 0.025, 0.68])
+    cax = fig.add_axes([0.84, 0.34, 0.025, 0.56])
     cb = fig.colorbar(mesh, cax=cax)
-    cb.set_label(r"CRLB rel. std of $n_{\mathrm{e}}$ at SNR 50", fontsize=8)
     cb.ax.tick_params(labelsize=8)
     cb.outline.set_linewidth(0.6)
+    fig.text(0.8525, 0.31, "CRLB rel. std\nof $n_{\\mathrm{e}}$ (SNR 50)", ha="center", va="top", fontsize=8)
+    hatch_handles = [
+        Rectangle((0, 0), 1, 1, facecolor="#D8D8D8", edgecolor="white", hatch="///", label="pixel budget"),
+        Rectangle((0, 0), 1, 1, facecolor="#8A8A8A", edgecolor="white", hatch="xx", label="rank/sat. limit"),
+    ]
+    fig.legend(handles=hatch_handles, frameon=False, loc="lower left", bbox_to_anchor=(0.05, 0.01), ncol=2)
     manifest.append(_save(
         fig, output_dir, "fig02_resolution_sampling_plane",
         "Figure 2. Full 5x5 resolution-sampling maps of the log-parameter Cramer-Rao relative density standard deviation at target peak SNR 50 on the non-overlapping 650-950 nm and 300-650 nm sub-bands. Light hatched cells exceed the 32768-pixel budget; dark cross-hatched cells are rank-deficient or dark/full-well saturated.",
@@ -434,7 +465,7 @@ def main() -> int:
     short_codes = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
     bias_indices = [2, 3, 4, 5, 6, 7, 8, 9]
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH_IN, 3.05))
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.93, bottom=0.30, wspace=0.26)
+    fig.subplots_adjust(left=0.11, right=0.98, top=0.93, bottom=0.30, wspace=0.26)
     for ax, bias_key, mcse_key, det_key, title in (
         (axes[0], "mean_signed_relative_bias_temperature", "mcse_mean_signed_bias_temperature", "deterministic_signed_bias_temperature", r"$T_{\mathrm{e}}$ signed bias"),
         (axes[1], "mean_signed_relative_bias_density", "mcse_mean_signed_bias_density", "deterministic_signed_bias_density", r"$n_{\mathrm{e}}$ signed bias"),

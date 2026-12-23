@@ -1239,10 +1239,10 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 目标：闭环独立审查 C1、R1–R11 与 S1/S2，重算受影响产物，不越权改物理/门禁，不推送或合并 PR。
 
-- [x] ATM-03R：真实完整性校验与 6 项负例、v0.2.1 分组与实测种子映射、逐行准中性重算（run `e1f2a3b4c5d6`）。
+- [x] ATM-03R：真实完整性校验与 6 项负例、v0.2.1 分组与实测种子映射、逐行准中性重算（run `f1e2d3c4b5a6`）。
 - [x] 公共层：真实 predictor 与 provenance 防泄漏、R04 字段与评价点来源、CSV JSON 序列化（`paper01_common.py`）。
 - [x] ATM-04：正交分类、`low_signal`、逐起点独立 160 预算多起点与共享预算对照、1% 含噪观测、v0.2.1 协议盲测新保留（run `b7c8d9e0f1a2`）；验收标准部分达成：同模型名义核心收敛 7/8（87.5% 未达 90%），全 26×多策略 128 像素重算未完成并记检查点。
 - [x] ATM-06：泊松+暗+读出方差 Fisher 与饱和像素剔除、6 档真实 SNR 扫描（420 行）、非重叠 5×5 分辨率-采样图与波段比较、22 项扰动显式参数、20 个真实像素反演失败/拒诊区（run `a6b7c8d9e0f1`）。
-- [x] ATM-07：6 个 E 单因素速率与复合对照、联合/条件虚假可靠率、reject/caution/non-accept 分解、全套 MCSE 与无噪/带噪符号差异解释（run `c8d9e0f1a2b3`）。
-- [x] R10/R11：无硬编码 run-id 的编排重放脚本与参数化图稿/索引；15 幅 v2 图精确 150 mm 宽、Times New Roman 数学字体与两轮 PNG 目视检查（run `f5c6d7e8f9a0`）。
-- [x] 门禁与提交：Ruff、mypy src backend、定向 pytest（48 passed）、19 架构守卫（恢复自动报告）、`arspectwin.verify`、教材与自建 GFM 公式检查；本地提交后以修复提交 SHA 生成索引 run `b1a2c3d4e5f6`，再做独立只读复审。未授权 push/merge。
+- [x] ATM-07：6 个 E 单因素速率与复合对照、联合/条件虚假可靠率、reject/caution/non-accept 分解、全套 MCSE 与无噪/带噪符号差异解释（run `f2e3d4c5b6a7`）。
+- [x] R10/R11：无硬编码 run-id 的编排重放脚本与参数化图稿/索引；15 幅 v2 图精确 150 mm 宽、Times New Roman 数学字体与两轮 PNG 目视检查（run `f8e9f0a1b2c3`）。
+- [x] 门禁与提交：Ruff、mypy src backend、定向 pytest（48 passed）、19 架构守卫（恢复自动报告）、`arspectwin.verify`、教材与自建 GFM 公式检查；本地提交后以修复提交 SHA 生成索引 run `b2c3d4e5f6a7`，再做独立只读复审。未授权 push/merge。

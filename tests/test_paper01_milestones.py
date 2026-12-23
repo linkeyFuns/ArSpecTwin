@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from scripts.build_paper01_figures import _save, _style
 from scripts.paper01_common import (
     assert_truth_isolated,
     fit_line_vector,
@@ -362,3 +363,16 @@ def test_atm07_mcse_and_conditional_false_reliable_definitions() -> None:
     )
     assert summary["interval_valid_count_te"] == 9
     assert summary["coverage_1sigma_temperature"] == pytest.approx(7 / 9)
+
+
+def test_figure_save_rejects_text_outside_150mm_canvas(tmp_path: Path) -> None:
+    import matplotlib.pyplot as plt
+
+    _style()
+    fig, ax = plt.subplots(figsize=(150.0 / 25.4, 2.0))
+    fig.subplots_adjust(left=0.15, right=0.85, bottom=0.2, top=0.8)
+    ax.set_xlim(1.0, 2.0)
+    fig.text(0.90, 0.5, "deliberately overflowing label outside canvas", fontsize=9)
+    with pytest.raises(ValueError, match="outside canvas"):
+        _save(fig, tmp_path, "overflow_test", "overflow negative test")
+    plt.close(fig)

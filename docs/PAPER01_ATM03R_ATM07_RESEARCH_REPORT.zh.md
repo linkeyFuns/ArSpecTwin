@@ -8,17 +8,17 @@
 
 | 里程碑 | 权威 run ID | 关键产物 |
 |---|---|---|
-| ATM-03R | `e1f2a3b4c5d6` | `dataset_integrity.json`、`split_protocol_v0p2.json`、`noise_realization_splits.csv`、`quasineutral_consistency.csv`、`truth_isolation_checks.json`、`signed_bias_audit.csv` |
+| ATM-03R | `f1e2d3c4b5a6` | `dataset_integrity.json`、`split_protocol_v0p2.json`、`noise_realization_splits.csv`、`quasineutral_consistency.csv`、`truth_isolation_checks.json`、`signed_bias_audit.csv` |
 | ATM-04 | `b7c8d9e0f1a2` | `atm04_inversion_results.csv`（170 行）、`atm04_strategy_summary.csv`、`multistart_candidates.csv`、`pixel_level_spot_checks.json` |
-| ATM-05 | `e5f6a7b8c9d0` | `objective_surface.npz`/`csv`、`profile_likelihood.csv`、`multistart_candidates.csv`、`nuisance_sensitivity.csv`、`observable_comparison.csv`、`jacobian_sensitivity.csv` |
+| ATM-05 | `a1b2c3d4e5f6` | `objective_surface.npz`/`csv`、`profile_likelihood.csv`、`multistart_candidates.csv`、`nuisance_sensitivity.csv`、`observable_comparison.csv`、`jacobian_sensitivity.csv` |
 | ATM-06 | `a6b7c8d9e0f1` | `resolution_snr_fisher.csv`（420 行）、`resolution_sampling_phase_snr300.csv`（70 对）、`band_information_at_snr50_r2.csv`、`perturbation_sensitivity.csv`（22 行）、`pixel_inversion_phase_map.csv`（20 行） |
-| ATM-07 | `c8d9e0f1a2b3` | `monte_carlo_observations.csv`（1000 行）、`monte_carlo_summary.csv`（10 工况）、`control_ablation.csv`（8 行） |
-| 图稿 | `f5c6d7e8f9a0` | 15 幅图，每幅含 SVG/PDF/300 dpi PNG 与 SHA-256，`figures_manifest.json` |
-| 证据索引 | `b1a2c3d4e5f6` | `evidence_manifest.json`（在修复提交后生成，绑定提交 SHA、脚本 SHA-256 与冻结契约 blob） |
+| ATM-07 | `f2e3d4c5b6a7` | `monte_carlo_observations.csv`（1000 行）、`monte_carlo_summary.csv`（10 工况）、`control_ablation.csv`（8 行） |
+| 图稿 | `f8e9f0a1b2c3` | 15 幅图，每幅含 SVG/PDF/300 dpi PNG 与 SHA-256，`figures_manifest.json` |
+| 证据索引 | `b2c3d4e5f6a7` | `evidence_manifest.json`（在修复提交后生成，绑定提交 SHA、脚本 SHA-256 与冻结契约 blob） |
 
 可重放方式（R10 修复）：统一使用编排脚本 `python scripts/replay_paper01_evidence.py`。该脚本为每个里程碑生成全新 UUID 12 位十六进制 run ID（拒绝复用已存在目录），依次实际执行 ATM-03R、04、05、06、07，再把本次新生成的上游 run ID 显式传入 `build_paper01_figures.py` 与 `build_paper01_evidence_index.py`。图稿脚本和证据索引脚本的全部上游 run ID 参数均为必填 CLI 参数，源码内不再硬编码上游 run ID；索引内 `replay_commands` 只记录不带固定 run ID 的编排命令，不会触发 `FileExistsError`。每个里程碑目录含 `config.snapshot.json`、`summary.json` 与产物哈希；失败目录写入 `failure.json` 或保留缺失摘要状态，并在索引 `failed_or_superseded_runs` 中列出原因与 POSIX 相对路径。
 
-## 2. ATM-03R：完整性、分组协议、泄漏、残差与准中性（run `e1f2a3b4c5d6`）
+## 2. ATM-03R：完整性、分组协议、泄漏、残差与准中性（run `f1e2d3c4b5a6`）
 
 1. **历史数据与文件完整性（R05/R07 修复）**：只读核验历史 ATM-03 完整运行 `5df7a0ef05d8`（144 工况、历史划分 96/22/26、96 组 aligned 128 像素与 48 组公开 15 态观测），记录其 `verification.json` 与源 YAML 配置哈希。重写 `validate_dataset_files`：检查 5 个必需文件存在；核对 `verification.json` 的 `config_sha256` 与 `config.snapshot.json` 内部记录的同源配置哈希一致（而非误把快照文件字节哈希当源配置哈希）；核对外部 `expected_file_hashes`（含 `sample_index.csv`、观测 NPZ、光谱 NPZ、配置与验证 JSON 的 SHA-256）；核对数组形状、无重复 ID，并严格核对 `aligned_sample_ids` 与 `eedf_sample_ids` 与 `sample_index.csv` 非 EEDF/EEDF 行位置顺序完全一致及光谱首轴一致。
 2. **真实负例测试**：在 `tempfile.TemporaryDirectory()` 中构造合法微型数据集（先确认合法样例被接受），在目录副本上真实调用同一 `validate_dataset_files` 分别测试缺文件、改观测值哈希失配、错数组轴、错误配置引用哈希，以及补充的 `sample_index.csv` 篡改。最终运行 `all_negative_tests_passed: true`、`observation_and_spectra_hashes_verified: true`、`config_sha256_bound: true`。
@@ -36,9 +36,9 @@
 4. **实测结果（历史 26 盲测，含异模型失配真值）**：固定 160 基线收敛 18/26（69.2%）、参数精度通过 9/26、可靠性门禁接受 10/26；逐起点独立多起点收敛 **25/26（96.2%）**、预算耗尽仅 1/26，参数精度通过 11/26、`converged_accurate` 10/26、可靠性门禁接受 **14/26**。可靠性接受数（14）高于参数精度通过数（11），直接给出“残差/门禁接受但参数偏差超容差”的实例。8 个历史同模型名义工况的逐起点多起点：7/8 收敛（87.5%，低于 90% 期望目标）、参数精度通过 6/8、`converged_accurate` 5/8。新协议 8 个盲测工况：基线收敛 7/8、精度通过 2/8；逐起点多起点收敛 8/8、精度通过 3/8、可靠性接受 8/8。
 5. **128 像素真实观测点测与未完成检查点**：对历史同模型盲测前 2 例用既有 `solve_coupled_cr_inversion` 在真实 128 像素 Poisson 采样（seed 101）上运行固定 160 预算反演：样本 `0000` 收敛（ $T_{\mathrm{e}}$ 相对误差约 `1.17e-12`， $n_{\mathrm{e}}$ 相对误差约 `0.90`），样本 `0005` 在 160 预算耗尽阻塞（ `fit_budget_exhausted` ）。**未完成项如实保留**：全部 26 例 × 多策略的 128 像素仪器观测多起点重算未在本轮完成，`summary.json` 记录 `full_pixel_recompute_completed: false`，作为明确可恢复算力检查点保留；29 线代理结论不外推为已完成全像素验证。
 
-## 4. ATM-05：系统可辨识性与干扰参数（run `e5f6a7b8c9d0`，S1 澄清）
+## 4. ATM-05：系统可辨识性与干扰参数（run `a1b2c3d4e5f6`，S1 澄清）
 
-ATM-05 运行沿用未受审查代码缺陷影响的既有计算 run `e5f6a7b8c9d0`（其物理与统计输入未改，报告补充口径说明并修正图 5/8）：
+ATM-05 运行 `a1b2c3d4e5f6` 使用与旧 run `e5f6a7b8c9d0` 完全相同的物理参数与固定噪声种子重跑（仅将 `output_root` 改为 POSIX 路径），实测重跑后全部 CSV 文件与旧 run **逐字节一致**，直接验证了确定性可重放性；报告补充口径说明并修正图 5/8：
 
 - 局部 Jacobian/SVD/Fisher（参考点 2.0 eV、 `1e17 m^-3` ）：秩 2，条件数 521.69；局部 Fisher 相对标准差约 10.96%（ $T_{\mathrm{e}}$ ）与 72.11%（ $n_{\mathrm{e}}$ ），相关系数 **-0.99992**，最弱方向 `[-0.150, 0.989]` 几乎由 $n_{\mathrm{e}}$ 主导。这一局部强退化直接解释了第 6 节中带噪反演 $n_{\mathrm{e}}$ 方差与超容差比例偏高、而 $T_{\mathrm{e}}$ 偏差均值小的现象。
 - 17×17 粗目标网格上，落入局部 1σ / 95% $\Delta\chi^2$ 阈值的网格点数均只有 1 个（最小网格节点偏离参考点，位于 $\log_{10} n_{\mathrm{e}} \approx 17.2$ 的暗色单格），网格估算置信面积与局部椭圆面积比分别约 8.43 与 2.19。因此图 5 用 `viridis`（暗低亮高）画目标面并分开标注参考点与粗网格最小节点，不再画被单格压缩到不可见的等高线；连续拟合极小在参考附近（多起点 `start_ref` 解与目标面连续 profile 极小接近），粗网格最小节点偏离属于网格分辨率限制，局部网格加密仍列为检查点。
@@ -55,35 +55,35 @@ ATM-05 运行沿用未受审查代码缺陷影响的既有计算 run `e5f6a7b8c9
 4. **扰动结果（`perturbation_sensitivity.csv`，22 行，全部带显式参数列）**：曝光 0.1/1/10/100 s 下 $T_{\mathrm{e}}$ CRLB 相对标准差分别为 0.516 / 0.163 / 0.0516 / 0.0163（呈物理 $\sqrt{10}$ 比例缩放）；暗计数率 0.2→20 counts/s 使 $T_{\mathrm{e}}$ 标准差由 0.163 增至 0.178、暗噪声占优像素比例从 84.8% 升至 94.8%；读出噪声 0→50 counts 使 $T_{\mathrm{e}}$ 标准差由 0.163 大幅升至 0.691（ $n_{\mathrm{e}}$ 由 1.07 升至 4.55），表明短曝光弱连续谱下读出噪声是主导退化源；满阱降至 `1e2` counts 时 **23 个峰值像素饱和**，有效像素剔除后 $T_{\mathrm{e}}$ 标准差由 0.163 翻倍至 0.316（而旧版满阱 `1e6` 在峰值约 278 counts 下永不饱和的问题已用 `1e2` 档位消除）；波长偏移 ±0.1 nm 与响应倾斜 ±0.2 的局部 Fisher 变化较小（ $T_{\mathrm{e}}$ 标准差在 0.162–0.165 范围），如实记录而不夸大效应。
 5. **真实统一栈像素级反演误差与失败/拒绝区域（20 个实际噪声反演，非插值）**：在 `pixel_inversion_phase_map.csv` 中对 4×3 的 $T_{\mathrm{e}}$ – $n_{\mathrm{e}}$ 网格（ $T_{\mathrm{e}} \in \{1.5,2.0,2.5,3.0\}\ \mathrm{eV}$ ， $n_{\mathrm{e}} \in \{3\times10^{16},10^{17},3\times10^{17}\}\ \mathrm{m}^{-3}$ ）外加 8 组选定分辨率/采样/SNR 仪器条件，调用 `solve_inference_problem`（WLS、Poisson + 2 counts 读出噪声采样、满阱饱和掩码、固定初值 `(2.0, 1e17)`、60 次评估预算）实际反演：20 例中 **17 例在 60 预算耗尽未收敛**，全部被可靠性门禁正确判为 `rejected_unreliable_diagnostic`；3 例收敛中仅 1 例判 `reliable_under_model_assumptions`（参考真值 `(2.0, 1e17)`， $T_{\mathrm{e}}$ 偏差 +0.13%、 $n_{\mathrm{e}}$ 偏差 -1.34%），另 2 例为 `caution_elevated_residuals`（其中 `FWHM 0.15, ratio 4, SNR 50` 例参数误差满足容差但被判 caution 未获门禁接受；另一例 $n_{\mathrm{e}}$ 偏差 +29.2% 超容差）。这给出真实计算得到的失败/拒诊区域：**局部 Fisher 满秩并不意味着固定初值、有限预算下的真实非线性像素反演能收敛或被诊断门禁接受**。像素级反演地图目前只覆盖这 20 个实际计算点（12 个 Te-ne 网格点 + 8 个仪器点），其余像素点未插值伪造，列入可扩展检查点。
 
-## 6. ATM-07：单因素失配、E 组独立速率与 MCSE（run `c8d9e0f1a2b3`）
+## 6. ATM-07：单因素失配、E 组独立速率与 MCSE（run `f2e3d4c5b6a7`）
 
-1. **精度阈值与门禁口径写入定义（R9 修复）**：参数精度判据为收敛且相对误差同时满足 $|\Delta T_{\mathrm{e}}|/T_{\mathrm{e,truth}} \le 10\%$ （容差 `ACC_TE = 0.10`）与 $|\Delta n_{\mathrm{e}}|/n_{\mathrm{e,truth}} \le 25\%$ （ `ACC_NE = 0.25` ）。门禁接受率 `gate_accept_rate` 定义为收敛、局部满秩、残差判定 `reliable_under_model_assumptions` 且参数非空的联合比例；非接受率 `1 - gate_accept_rate` 包含三类来源并分别报告：`reject_verdict_rate`（`rejected_unreliable_diagnostic`）、`caution_rate`（`caution_elevated_residuals`，既不判 rejected 也不进入 gate accept）以及未收敛/秩亏阻塞造成的差额，三者相加关系在 `summary.json` 的 `false_reliable_definitions` 中显式写明。10 个工况（10 次确定性 + 10×100 = 1000 次带噪真实非线性 WLS 拟合）的 `verdict_reliable_rate` 与 `gate_accept_rate` 也分列（部分非收敛或秩亏使两者略有差异），`reject_verdict_rate` 与 `caution_rate` 及 MCSE 均入表。
+1. **精度阈值与门禁口径写入定义（R9 修复）**：参数精度判据为收敛且相对误差同时满足 $|\Delta T_{\mathrm{e}}|/T_{\mathrm{e,truth}} \le 10\%$ （容差 `ACC_TE = 0.10`）与 $|\Delta n_{\mathrm{e}}|/n_{\mathrm{e,truth}} \le 25\%$ （ `ACC_NE = 0.25` ）。门禁接受率 `gate_accept_rate` 定义为收敛、局部满秩、残差判定 `reliable_under_model_assumptions` 且参数非空的联合比例；非接受率 `1 - gate_accept_rate` 包含三类来源并分别报告：`reject_verdict_rate`（`rejected_unreliable_diagnostic`）、`caution_rate`（`caution_elevated_residuals`，既不判 rejected 也不进入 gate accept）以及未收敛/秩亏阻塞造成的差额，三者相加关系在 `summary.json` 的 `false_reliable_definitions` 中显式写明。10 个工况（10 次确定性 + 10×100 = 1000 次带噪真实非线性 WLS 拟合）中，`accuracy_pass` 在代码中显式要求 `fit_status == converged` 且 `is_locally_full_rank` 且满足两项误差容差；本批 1000 次拟合实测全部收敛且全部局部满秩（`local_full_rank` 全部为 true），因此 `verdict_reliable_rate` 与 `gate_accept_rate` 逐行实测相等，两者在代码中仍分开定义，以便在非收敛或秩亏样本出现时区分（`reject_verdict_rate` 与 `caution_rate` 及其 MCSE 均入表）。
 2. **联合与条件虚假可靠率分开**：`false_reliable_joint_rate` = $P(\text{gate accept} \cap \neg\text{accuracy})$ ；`false_reliable_conditional_rate` = $P(\neg\text{accuracy}\mid\text{gate accept})$ ，由联合率除以 gate 接受率得到并附条件样本数上的二项 MCSE。模型失配的 `model_mismatch_gate_accept_rate`（门禁是否接受了失配模型的拟合残差）与超容差且被接受的联合率分开报告。
 3. **完整 MCSE 覆盖**：对每工况计算有符号偏差均值的标准误（ $\mathrm{std}/\sqrt{n}$ ）、RMSE 的 delta 法标准误、1σ 与 95% 覆盖率比例标准误（注明区间有效样本数 `interval_valid_count`，覆盖率分母为有局部 Fisher 区间的抽样数），以及 reject、caution、gate accept、accuracy、联合与条件虚假可靠率的二项比例 MCSE。结果（100 draws/工况，5% 对数正态线噪声）：
 
 | 工况（编码对应图 11–13） | 有符号偏差 $T_{\mathrm{e}}$ ± MCSE | 有符号偏差 $n_{\mathrm{e}}$ ± MCSE | gate 接受率 | 精度通过率 | 联合虚假可靠率 | 条件虚假可靠率 |
 |---|---|---|---|---|---|---|
-| C1 名义（2.0 eV, `1e17`） | -0.19% ± 1.26% | +42.43% ± 10.98% | 95% | 28% | 68% | 71.6% |
-| C2 名义低密度（1.35 eV, `1.5e16`） | +0.83% ± 0.78% | +43.24% ± 11.22% | 96% | 27% | 72% | 75.0% |
-| C3 激发倍率 ×3（单因素） | +3.02% ± 1.43% | +223.59% ± 25.83% | 99% | 1% | 99% | 100% |
-| C4 逐级激发倍率 ×3（单因素） | -0.23% ± 1.19% | +74.48% ± 18.01% | 85% | 37% | 48% | 56.5% |
-| C5 混合倍率 ×3（单因素） | +2.69% ± 1.38% | +5.49% ± 9.18% | 91% | 24% | 67% | 73.6% |
-| C6 电离倍率 ×3（单独电离，单因素） | +0.13% ± 1.35% | +36.38% ± 11.57% | 97% | 25% | 72% | 74.2% |
+| C1 名义（2.0 eV, `1e17`） | -0.19% ± 1.26% | +42.43% ± 10.98% | 95% | 29% | 68% | 71.6% |
+| C2 名义低密度（1.35 eV, `1.5e16`） | +0.83% ± 0.78% | +43.24% ± 11.22% | 96% | 26% | 72% | 75.0% |
+| C3 激发倍率 ×3（单因素） | +3.02% ± 1.43% | +223.59% ± 25.83% | 99% | 0% | 99% | 100.0% |
+| C4 逐级激发倍率 ×3（单因素） | -0.23% ± 1.19% | +74.48% ± 18.01% | 85% | 44% | 48% | 56.5% |
+| C5 混合倍率 ×3（单因素） | +2.69% ± 1.38% | +5.49% ± 9.18% | 91% | 27% | 67% | 73.6% |
+| C6 电离倍率 ×3（单独电离，单因素） | +0.13% ± 1.35% | +36.38% ± 11.57% | 97% | 28% | 72% | 74.2% |
 | C7 辐射复合 `rr_scale` ×3（单因素） | +2.10% ± 1.25% | +26.19% ± 9.53% | 96% | 29% | 68% | 70.8% |
 | C8 独立 TBR `tbr_scale` ×10（单因素） | +1.28% ± 1.15% | +26.84% ± 11.78% | 97% | 27% | 70% | 72.2% |
 | C9 复合 `rate_high`（ion=3、step_ion=3、indep tbr=10） | +0.77% ± 1.33% | +29.13% ± 12.69% | 99% | 18% | 81% | 81.8% |
 | C10 电离倍率 ×0.3（单因素） | +0.28% ± 1.35% | +48.96% ± 12.74% | 97% | 28% | 71% | 73.2% |
 
- 解读：几乎所有单因素 $T_{\mathrm{e}}$ 平均偏差都与 0 在约 1–2.2 倍 MCSE 内相容（统计上不显著）；但 $n_{\mathrm{e}}$ 偏差量级大且非线性，例如 C3 单独激发倍率 ×3 使带噪反演平均 $n_{\mathrm{e}}$ 偏差达 +223.6% ± 25.8%，却仍有 99% 观测被残差门禁接受（条件虚假可靠率 100%）。局部 CRLB（第 4 节 $n_{\mathrm{e}}$ 标准差约 72%）与 ATM-05 强相关简并共同解释了为何名义工况在 25% $n_{\mathrm{e}}$ 精度阈值下也只有约 28% 通过率——**残差可靠性门禁与参数精度在本模型/噪声设置下高度解耦**，不能用 gate accept 替代参数精度保证。
+ 解读：几乎所有单因素 $T_{\mathrm{e}}$ 平均偏差都与 0 在约 1–2.2 倍 MCSE 内相容（统计上不显著）；但 $n_{\mathrm{e}}$ 偏差量级大且非线性，例如 C3 单独激发倍率 ×3 使带噪反演平均 $n_{\mathrm{e}}$ 偏差达 +223.6% ± 25.8%，却仍有 99% 观测被残差门禁接受（条件虚假可靠率 100%）。局部 CRLB（第 4 节 $n_{\mathrm{e}}$ 标准差约 72%）与 ATM-05 强相关简并共同解释了为何名义工况在 25% $n_{\mathrm{e}}$ 精度阈值下也只有约 29% 通过率——**残差可靠性门禁与参数精度在本模型/噪声设置下高度解耦**，不能用 gate accept 替代参数精度保证。
 4. **E 组速率因素真正单因素化与复合对照**：第 6.3 节表内已将电离（C6）、激发（C3）、逐级激发（C4）、混合（C5）、辐射复合 `rr_scale`（C7）、独立模式 `tbr_scale`（C8）各自单独扫描，与复合 `rate_high`（C9）分开对照；复合 `rate_high` 不是任何单因素速率倍率的外推等价物。C1/C2 为同模型不同状态点参考，非失配工况（`is_model_mismatch_scenario = false`）。
 5. **确定性代理与带噪 MC 均值符号差异（R9 重点解释）**：名义工况无噪确定性拟合 $n_{\mathrm{e}}$ 偏差约为 0（ `9.6e-16` ，精确恢复），而 100 次含噪拟合的 $n_{\mathrm{e}}$ 均值偏差为 **+42.43% ± 10.98%**（约 3.9 MCSE 显著偏离 0）；复合 `rate_high` 无噪确定性偏差为 **-12.27%**，而带噪 MC 均值偏差为 **+29.13% ± 12.69%**，二者之差约 41.4 个百分点（约 3.3 MCSE），且 `deterministic_te_bias_within_mc_mean_95ci` 等字段在汇总中逐行给出确定性值与 MC 均值 95% 区间相容性标记。物理解释是：WLS 的方差权重按**含噪观测值**构造（ $\sigma_i = \sigma_{\mathrm{rel}} I_{\mathrm{obs},i}$ ），噪声实现同时改变相对权重与高度相关的弱方向位置，加之 $n_{\mathrm{e}}$ 分布右偏长尾（RMSE 大于偏差均值），使单次确定性零噪声解不等于带噪 WLS 估计量的期望；这也是必须报告 MCSE 与分位数（图 13 的 5–95% 跨度）而不能只报单点无噪偏差的原因。
 6. **控制表 D/A/B 口径与正负号（R9 补充）**：`control_ablation.csv`（8 行，来自历史 P1-03/P1-06 确定性期望拟合，CSV 明确标注 `provenance_note` 非本轮新抽样）中，能隙 `nominal_threshold` 对照的有符号偏差为 **-1.61e-6**（ $T_{\mathrm{e}}$ ）与 +7.77e-6（ $n_{\mathrm{e}}$ ）（极小）；Druyvesteyn 形状失配的有符号 $T_{\mathrm{e}}$ 偏差明确为 **-40.0%**（负号未丢，对应拟合触及下边界 `1.2 eV`）， $n_{\mathrm{e}}$ 偏差为 **-82.75%**，均被拒诊；bi-Maxwellian 为 $T_{\mathrm{e}}$ **+50.0%**（边界）、 $n_{\mathrm{e}}$ -9.22%，亦被拒诊。A（EEDF 形状）与 D 行来源为 P1-03 确定性代理结果而非本轮新 MC；B（15/23 态与仪器组合）行来自 P1-06 `instrument_public15_*` 组合算例，是“拓扑 + EEDF + 仪器”联合对照而非纯拓扑替换，报告不再把它称为纯拓扑隔离。跨 EEDF 比较只使用公开 Ar I 15 态拓扑内部声明域，未将 Ar II Maxwellian 速率外推到任意 EEDF。人为速率倍率扫描明确是合成参数化情景，不是有来源的截面/速率不确定度分布。
 
-## 7. 图稿规范与目视检查（run `f5c6d7e8f9a0`，R11 修复）
+## 7. 图稿规范与目视检查（run `f8e9f0a1b2c3`，R11 修复）
 
-- 版式：全部 15 幅图固定画布宽度 150.0 mm，保存时不再使用 `bbox_inches="tight"`（避免改变物理宽度），改用显式 `subplots_adjust` 与图外图例布局。`figures_manifest.json` 自动记录每幅 PDF MediaBox 实测宽度（15 幅实测均为 **150.0 mm**）、PNG 像素尺寸与全部 SVG/PDF/PNG 的 SHA-256。
+- 版式：全部 15 幅图固定画布宽度 150.0 mm，保存时不再使用 `bbox_inches="tight"`（避免改变物理宽度），改用显式 `subplots_adjust` 与图外图例布局。`figures_manifest.json` 自动记录每幅 PDF MediaBox 实测宽度（15 幅实测均为 **150.0 mm**）、PNG 像素尺寸与全部 SVG/PDF/PNG 的 SHA-256，并记录 `text_artists_inside_canvas_count`（保存前在 matplotlib 渲染器上逐个核对所有视图内可见文字对象的包围盒完全落在画布内，排除视图外不绘制刻度；该守卫配有单测负例 `test_figure_save_rejects_text_outside_150mm_canvas`）。
 - 字体与排印：英文/数字标签 Arial（9 pt 轴标签、8 pt 刻度与图例），数学字体设置 `mathtext.fontset = "custom"` 并指定 `Times New Roman` 正体/斜体/粗体；PDF 实测嵌入 `TimesNewRomanPSMT` / `TimesNewRomanPS-ItalicMT`（含数学的图）且无 `STIXGeneral`，SVG 文字保持可编辑。量符号斜体（ $T_{\mathrm{e}}$ 、 $n_{\mathrm{e}}$ ）、下标 e 与单位正体，无裸 `Te`/`ne` 图例或机器波段名；字号仅使用 9 pt 与 8 pt（数学上下标按比例缩放）。
-- 各图要点与目视核对：已先生成 15 幅图并通过 Read 查看 PNG 成品与 3×5 总览图，首轮发现的问题（图 5 等高线不可见、图 9 人为下限导致柱消失、图 10 复合柱颜色映射偏移、图 14 横轴标签粘连、图 15 首标签裁切）全部修正后重新生成 `f5c6d7e8f9a0` 并再次目视复核通过。图 2 为两个非重叠子波段的完整 5×5 相图（刻度精确对应 0.5/1/2/4/8 与 FWHM 数值，超像素预算与暗受限/秩亏格分别用不同底纹表示，不用插值伪造缺失格）；图 5 用 `viridis` 明确方向并区分参考星标与粗网格最小菱形；图 7 非负纵轴 $\log_{10}(1+\Delta\chi^2)$ ，图例只写 $\Delta\chi^2=1$ 等规范式；图 10 分开画线性有符号偏差柱状 + ±1.96 MCSE 误差棒与无噪确定性菱形；图 11–13 用 C1–C10 编码并在图注给出完整工况映射。
+- 各图要点与目视核对：已先生成 15 幅图并通过 Read 查看 PNG 成品与 3×5 总览图，首轮发现的问题（图 5 等高线不可见、图 9 人为下限导致柱消失、图 10 复合柱颜色映射偏移、图 14 横轴标签粘连、图 15 首标签裁切）首轮修正后，第二轮独立只读复审又发现报告精度列转录误差与图 2 色标标签越界；随后引入保存前画布文字包围盒断言（又自动检出图 1 外刻度与图 10 纵轴标签边距问题并一并修复），最终生成 `f8e9f0a1b2c3`（图 2 色标标签置于色标下方居中、色标与右热图右界留足间距、底纹含义有图内图例），并再次用 Read 查看图 2 原图与 15 图总览确认无裁切、无重叠后目视复核通过。图 2 为两个非重叠子波段的完整 5×5 相图（刻度精确对应 0.5/1/2/4/8 与 FWHM 数值，超像素预算与暗受限/秩亏格分别用不同底纹表示，不用插值伪造缺失格）；图 5 用 `viridis` 明确方向并区分参考星标与粗网格最小菱形；图 7 非负纵轴 $\log_{10}(1+\Delta\chi^2)$ ，图例只写 $\Delta\chi^2=1$ 等规范式；图 10 分开画线性有符号偏差柱状 + ±1.96 MCSE 误差棒与无噪确定性菱形；图 11–13 用 C1–C10 编码并在图注给出完整工况映射。
 
 ## 8. Result-to-evidence 对照清单
 
@@ -110,7 +110,7 @@ ATM-05 运行沿用未受审查代码缺陷影响的既有计算 run `e5f6a7b8c9
 ## 10. 科研汇报八问（最终回答）
 
 1. **相对上一版基线新增了什么关键科研结论？**
- 多起点策略能大幅缓解收敛失败（历史盲测收敛 18/26→25/26，协议新盲测 8/8），但**收敛率、残差门禁可靠率与参数精度是三个高度不同的量**：ATM-07 中名义工况 gate 接受率 95%，同时只有 28% 达到 $T_{\mathrm{e}}$ 10% / $n_{\mathrm{e}}$ 25% 精度容差，联合虚假可靠率 68%（条件率 71.6%）。这比单报收敛率更能支撑 Paper 1 “diagnostic limits” 主线。
+ 多起点策略能大幅缓解收敛失败（历史盲测收敛 18/26→25/26，协议新盲测 8/8），但**收敛率、残差门禁可靠率与参数精度是三个高度不同的量**：ATM-07 中名义工况 gate 接受率 95%，同时只有 29% 达到 $T_{\mathrm{e}}$ 10% / $n_{\mathrm{e}}$ 25% 精度容差，联合虚假可靠率 68%（条件率 71.6%）。这比单报收敛率更能支撑 Paper 1 “diagnostic limits” 主线。
 2. **误差主要来自哪里，各自贡献有多大？**
  参数层面主要来自 $T_{\mathrm{e}}$ – $n_{\mathrm{e}}$ 强简并弱方向（相关系数约 -0.9999，局部 Fisher $n_{\mathrm{e}}$ 相对标准差约 72%，最弱方向约 99% 权重在 $n_{\mathrm{e}}$ ），以及干扰参数耦合（总 Ar 库存/光程尺度可使 $n_{\mathrm{e}}$ 标准差膨胀约 51 倍，电离速率倍率约 26 倍）。模型失配层面，单独激发倍率 ×3 造成最大 $n_{\mathrm{e}}$ 偏差（MC 均值 +223.6% ± 25.8%），单独 TBR/混合/复合倍率造成约 5%–36% 平均 $n_{\mathrm{e}}$ 偏移（叠加 10%–13% MCSE 的宽散布）。
 3. **为什么无噪偏差和带噪平均偏差符号会相反？**

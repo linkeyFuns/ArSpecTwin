@@ -428,7 +428,7 @@ def main() -> int:
     summary = {
         "milestone": "ATM-05",
         "run_id": run_id,
-        "output_root": str(output_dir.relative_to(ROOT)),
+        "output_root": output_dir.relative_to(ROOT).as_posix(),
         "evidence_level": "E3",
         "reference_temperature_eV": TRUTH_TE,
         "reference_density_m3": TRUTH_NE,
@@ -459,7 +459,7 @@ def main() -> int:
     print(json.dumps({
         "milestone": "ATM-05",
         "run_id": run_id,
-        "output_root": str(output_dir.relative_to(ROOT)),
+        "output_root": output_dir.relative_to(ROOT).as_posix(),
         "local_rank": base_diagnostics["rank"],
         "condition_number": base_diagnostics["condition_number"],
         "weakest_direction": base_diagnostics["weakest_direction"],

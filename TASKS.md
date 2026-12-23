@@ -2,7 +2,7 @@
 
 ## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（本地提交，未推送）
 
-针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `e1f2a3b4c5d6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `e5f6a7b8c9d0`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `c8d9e0f1a2b3`、图稿 `f5c6d7e8f9a0`（15 幅）；修复提交后生成权威证据索引 run `b1a2c3d4e5f6`。
+针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `f1e2d3c4b5a6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `a1b2c3d4e5f6`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `f2e3d4c5b6a7`、图稿 `f8e9f0a1b2c3`（15 幅）；修复提交后生成权威证据索引 run `b2c3d4e5f6a7`。
 
 - **ATM-03R（R5/R6/R7/R8）**：`validate_dataset_files` 校验同源 `config_sha256` 引用、外部文件哈希（含 NPZ 与 `sample_index.csv`）、数组轴、无重复 ID 及与 `sample_index.csv` 严格位置一致的 ID 顺序；临时微型数据集真实负例（缺文件、改值哈希、错轴、错配置引用、改 sample_index）全部通过，`observation_and_spectra_hashes_verified: true`。新协议独立版本 `atm03r-split-v0.2.1`（60/20/64，0 跨组，48 例公开 EEDF 盲测保留），显式噪声实现映射写入 CSV 并实测 `same_sample_seeds_kept_together: true`。准中性改为逐行精确 `(ionization_scale, tbr_mode, tbr_scale)` 数据集重算，`independent_tbr-0000` 修正为 `2.7276e15 m^-3`（72 失配/24 超库存/0 自洽不变）。
 - **公共泄漏与序列化（R03/R04/R8）**：`fit_line_vector` 入口断言真实 observation provenance 无泄漏，内部 `audited_forward` 对每次前向调用检查键集合（仅 Te/ne）并做真值隔离断言；返回 `identifiability_evaluation_point` / `evaluation_point_origin` / `fit_status`；CSV 中 dict/list 用合法 JSON 序列化（`json.loads` 单测通过）。
@@ -16,7 +16,7 @@
 
 - **ATM-03R（run `d2e3f4a5b6c7`）**：只读验证历史 144/26 工况与配置/验证哈希/冻结契约；新增 `atm03r-split-v0.2.0` 协议（train 60/validation 20/blind 64、0 个物理组与模型-参数区域跨集合、同一样本两份噪声种子同组、48 例公开 15 态 EEDF 全部跨模型保留盲测）；真值隔离负例通过；补记 R04 字段设计（见 ATM-04）；近零残差审计（严格零 reliable、浮点近零 caution、结构残差 rejected、200 随机 187 reliable/13 caution）；96 aligned 工况准中性审计（72 外部电子浴不匹配/24 高于库存，0 在 10% 自洽域）；完整性缺失/篡改/数组轴负例均拒绝；生成 8 行有符号偏差审计。
 - **ATM-04（run `d4e5f6a7b8c9`）**：使用现有统一栈完成全部 26 历史盲测 + 6 新保留工况 × 4 策略（固定 160 对照、对数多起点、字典引导、分阶段预算）128 行结果；字典/分阶段历史盲测 25/26 收敛、15/26 精度通过、9/26 可靠性接受；同模型核心字典引导 7/8 收敛（87.5%，未达 90% 目标，低信号 0005 阻塞/0000 Te=1 边界）；新保留基线 6/6 精度通过；明确记录 128 像素逐像素重算为可恢复检查点。
-- **ATM-05（run `e5f6a7b8c9d0`）**：17×17 Te-ne 目标面（局部 1σ/95% Δχ² 网格仅 1 点、网格加密检查点）；Jacobian/SVD/Fisher（秩 2、条件数 521.69、弱方向 [-0.150,0.989]）；profile likelihood、6 多起点候选、6 个干扰参数灵敏度（path/scale/neutral inventory 与 ne 相关 -0.9998、ne 标准差膨胀约 51 倍；ionization rate 与 ne 相关 +0.9993、膨胀 25.9 倍；response tilt 1.65 倍）；观测形式/波段信息比较。
+- **ATM-05（run `a1b2c3d4e5f6`）**：17×17 Te-ne 目标面（局部 1σ/95% Δχ² 网格仅 1 点、网格加密检查点）；Jacobian/SVD/Fisher（秩 2、条件数 521.69、弱方向 [-0.150,0.989]）；profile likelihood、6 多起点候选、6 个干扰参数灵敏度（path/scale/neutral inventory 与 ne 相关 -0.9998、ne 标准差膨胀约 51 倍；ionization rate 与 ne 相关 +0.9993、膨胀 25.9 倍；response tilt 1.65 倍）；观测形式/波段信息比较。
 - **ATM-06（run `a7b8c9d0e1f2`）**：3 波段 × 5 FWHM × 5 采样=75 配置（65 可行）；21 代表配置既有仪器正向+局部 Fisher（条件数 626–856、所需 SNR 45.9–160.4）；19 项曝光/暗计数/读出噪声/满阱/波长偏移/响应倾斜扰动（所需 SNR 78.3–141.4，暗计数 20/s 升至 141.4）；首次 ±0.1 nm 源谱覆盖失败 run `f6a7b8c9d0e1` 保留并修复为偏移源谱重算。
 - **ATM-07（run `b8c9d0e1f2a3`）**：14 行控制/消融表（EEDF 形状、15/23 态拓扑组合、中性密度、能隙、速率、仪器/噪声，保留联合失配口径）；4 工况 × 100 独立噪声种子共 400 次真实非线性 WLS 反演全部收敛，报告有符号偏差、RMSE、5/50/95 分位、1σ/95% 局部覆盖率、拒诊率、gate 接受率、false-reliable 率与 MCSE（false-reliable 68%–77%、gate 接受 95%–98%、ne RMSE 111%–151%）；明确合成情景扫描不是有来源物理不确定度分布。
 - **统一产物与报告**：`docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md`；15 幅图（SVG/PDF/300 dpi PNG）及 `figures_manifest.json`；`evidence_manifest.json` 含重放命令、失败/被替代运行、恢复检查点与 result-to-evidence 清单。门禁：Ruff、mypy 506 文件、定向 pytest 55 passed、19 项架构守卫 failed: 0、`arspectwin.verify`、教材检查通过；冻结契约保持不变，全部 E3。
@@ -593,3 +593,6 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 | V04-W5 | EEDF 审查与正演 | DONE | 双口径与敏感性对照，15 态经统一正演到谱与计数；29 项定向通过，科学审核仍独立 |
 | V04-W6 | 跨仓库交换 | DONE | 上游和本机三点逐字段对账，40 项定向通过，EXP-AR 保持独立 |
 | V04-W7 | 综合验收与交接 | DONE | 181 项定向、94 项后端、五组重放、168 份 D6 与四份宽波段产物复验 |
+## 2026-12-23 二次独立复审轻量收尾（接 `68cafc5`）
+
+对 `68cafc5` 的独立只读复审确认主体修复闭合、计算检查点声明诚实，并提出 3 项低成本 Required：报告 ATM-07 精度通过率 6 行手工转录错误、`accuracy` 代码缺少显式 converged/满秩条件、图 2 色标标题超出右边界。已完成：报告精度列改为由权威 CSV 直接生成并脚本逐行比对通过（C1=29%、C2=26%、C3=0%、C4=44%、C5=27%、C6=28%），更正 `verdict_reliable_rate` 与 `gate_accept_rate` 本批逐行相等的说明；`run_atm07_mismatch_uncertainty.py` 显式加入 converged 与满秩判断后重跑 run `f2e3d4c5b6a7`，全部 3 个 CSV 与旧 run 逐字节一致；ATM-03R/05 以 POSIX `.as_posix()` 路径重跑为 `f1e2d3c4b5a6` 与 `a1b2c3d4e5f6`（后者 CSV 与旧 run 逐字节一致）；图 2 色标标签移至色标下方居中、右热图右界收至 0.75 留足间距并加底纹图例，15 图统一启用保存前文字画布包围盒断言（新增单测负例）后生成最终图稿 run `f8e9f0a1b2c3`（15 幅宽均 150.0 mm，Read 复核图 2 原图与总览通过）；重放脚本在图稿失败时中止并写 failure.json；S2 相关 JSON 路径无反斜杠残留。门禁复跑通过（Ruff、pytest、19 架构守卫、教材/GFM）。

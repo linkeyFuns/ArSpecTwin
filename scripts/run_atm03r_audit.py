@@ -105,7 +105,7 @@ def verify_historical_run(run_dir: Path, config_path: Path) -> dict[str, Any]:
         for name in required
     }
     return {
-        "run_dir": str(run_dir.relative_to(ROOT)),
+        "run_dir": run_dir.relative_to(ROOT).as_posix(),
         "run_id": verification.get("run_id"),
         "case_count": len(sample_rows),
         "blind_count": 26,
@@ -690,7 +690,7 @@ def main() -> int:
     summary = {
         "milestone": "ATM-03R",
         "run_id": run_id,
-        "output_root": str(output_dir.relative_to(ROOT)),
+        "output_root": output_dir.relative_to(ROOT).as_posix(),
         "evidence_level": "E3",
         "historical_run_verified": historical["reproduced_historical_artifacts_verified"],
         "split_protocol_version": split_protocol["protocol_version"],
@@ -717,7 +717,7 @@ def main() -> int:
     print(json.dumps({
         "milestone": "ATM-03R",
         "run_id": run_id,
-        "output_root": str(output_dir.relative_to(ROOT)),
+        "output_root": output_dir.relative_to(ROOT).as_posix(),
         "split_counts": split_protocol["split_counts"],
         "groups_spanning_splits": len(split_protocol["groups_spanning_splits"]),
         "truth_isolation": truth_audit["truth_leakage_payload_rejected"],
