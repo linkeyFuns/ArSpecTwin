@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-23 ATM-09 像素观测统计与反演方法对照（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **计算**：run `a09a09a09a09`（42.8 s）。128 像素传递矩阵（总计数与完整正演差 −1.997e-4）、坏点/饱和掩码、仪器身份与噪声可重复审计；明确 oracle/observed/model 三种方差并分别在参考工况记录（96.72/97.64/51.09 counts²）。统一实际读出噪声 2.0 counts：旧 ATM-06 曝光 1.96575 s（按 σ_read=0）修正为 1.96889 s（按 2.0），预期峰值 SNR=50.00、seed101 抽样 SNR=50.84。
+- **方法对照**：历史 26 盲测（8 core+9 charge+9 EEDF）×seed101/102 + 4 保留参数区×2 =60 观测 ×6 方法（现有 WLS、对数空间高斯、Poisson MLE、混合读出模型方差、字典引导局部、多起点全局保留）=360 次非线性拟合。盲测精度通过率：log 0.346、Poisson 0.308、WLS/multistart 0.269、字典 0.231、混合读出 0.096；95% 覆盖普遍仅 0.52–0.67；整体 ne RMSE 受模型失配主导很大（1159–2958），错误归因区分优化失败（混合读出 0.50，其余 0.04–0.12）与已收敛失配/偏置；未见区保留测试单独报告。
+- **产物/校验**：新增 `scripts/run_atm09_observation_statistics.py`、`tests/test_atm09_observation_statistics.py`、`docs/ATM_09_OBSERVATION_STATISTICS_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/`（CSV/JSON、4 幅 150 mm v2 图稿，不入库）。测试 5 passed（含 ATM-08），Ruff 通过，教材检查 PASSED。未改生产目标函数/门禁/冻结契约。
+
 ## 2026-12-23 ATM-08 物理基线重建与原子动力学审查（分支 codex/atm08-atm13-research-convergence，本地提交）
 
 从 `main@5ee3493` 新建分支，按 ATM-08—ATM-13 计划依次推进（研究隔离，不修改生产求解器/公式/默认假设/门禁/冻结契约；全部 E3）。
