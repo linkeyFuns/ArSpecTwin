@@ -10,10 +10,13 @@ from scripts.run_p1_instrument_validation_coverage import (
     DEFAULT_CONFIG,
     _aligned_assumptions,
     _cell_text,
+    _coverage_rng_seed,
+    _coverage_summary,
     _line_observation,
     _LineModel,
     _load_config,
     _parameter_specs,
+    _unavailable_coverage_row,
 )
 
 
@@ -63,3 +66,38 @@ def test_cell_text_rejects_nonfinite_and_formats_boolean() -> None:
     assert _cell_text("x", 2.5) == "2.5"
     with pytest.raises(ValueError):
         _cell_text("x", float("nan"))
+
+
+def test_coverage_rng_seed_preserves_expected_draws_and_is_row_independent() -> None:
+    assert _coverage_rng_seed(0, 201) == 10201
+    assert _coverage_rng_seed(1, 201) == 210201
+    first = _coverage_rng_seed(1, 201)
+    assert _coverage_rng_seed(1, 201) == first
+
+
+def test_coverage_summary_ignores_unavailable_rows() -> None:
+    unavailable = _unavailable_coverage_row(
+        "c1", 201, 2.0, 1.0e17, {"status": "blocked", "reason_code": "x"},
+    )
+    covered = dict(unavailable)
+    covered.update({
+        "noise_seed": 202,
+        "wls_status": "converged",
+        "wls_reason_code": None,
+        "temperature_relative_error": 0.1,
+        "density_relative_error": 0.2,
+        "local_1sigma_coverage_temperature": True,
+        "local_1sigma_coverage_density": True,
+        "local_2sigma_coverage_temperature": True,
+        "local_2sigma_coverage_density": True,
+        "profile_1sigma_coverage_temperature": True,
+        "profile_1sigma_coverage_density": True,
+        "profile_2sigma_coverage_temperature": True,
+        "profile_2sigma_coverage_density": True,
+    })
+    summary = _coverage_summary([unavailable, covered])["c1"]
+    assert summary["seed_count"] == 2
+    assert summary["wls_converged"] == 1
+    assert summary["local_1sigma_coverage_temperature"] == 1.0
+    assert summary["profile_1sigma_coverage_temperature"] == 1.0
+    assert summary["mean_temperature_relative_error"] == pytest.approx(0.1)

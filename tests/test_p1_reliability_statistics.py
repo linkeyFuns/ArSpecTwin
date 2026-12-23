@@ -10,6 +10,7 @@ from scripts.run_p1_reliability_statistics import (
     DEFAULT_CONFIG,
     _assumptions,
     _format_cell,
+    _gate_flags,
     _load_config,
     _NominalLineModel,
 )
@@ -51,3 +52,33 @@ def test_format_cell_finite_contract() -> None:
         _format_cell(float("nan"), "x")
     with pytest.raises(ValueError):
         _format_cell(float("inf"), "x")
+
+
+def test_gate_flags_separate_model_mismatch_and_parameter_bias() -> None:
+    matched_accept = _gate_flags(
+        model_kind="model_matched", gate_accept=True, accuracy=True,
+    )
+    assert matched_accept == {
+        "model_matched": True,
+        "missed_bias_accept": False,
+        "false_accept_model_mismatch": False,
+        "false_reject_model_matched": False,
+    }
+    matched_biased = _gate_flags(
+        model_kind="model_matched", gate_accept=True, accuracy=False,
+    )
+    assert matched_biased["missed_bias_accept"] is True
+    assert matched_biased["false_accept_model_mismatch"] is False
+    mismatch_accept = _gate_flags(
+        model_kind="model_mismatch", gate_accept=True, accuracy=True,
+    )
+    assert mismatch_accept["false_accept_model_mismatch"] is True
+    assert mismatch_accept["missed_bias_accept"] is False
+    mismatch_reject = _gate_flags(
+        model_kind="model_mismatch", gate_accept=False, accuracy=False,
+    )
+    assert mismatch_reject["false_accept_model_mismatch"] is False
+    matched_reject = _gate_flags(
+        model_kind="model_matched", gate_accept=False, accuracy=True,
+    )
+    assert matched_reject["false_reject_model_matched"] is True

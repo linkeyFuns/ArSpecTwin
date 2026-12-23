@@ -1,3 +1,12 @@
+## 2026-12-22 P1 独立审查 Required 修复
+
+1. **改动**。按独立只读审查修复 6 项 Required：修正报告数字/措辞与任务记录耗时；P1-05 移除 WLS 失败时回退真值、校验 profile `success` 并对不可用覆盖率留空、使用行数无关种子（保持当前抽样）；P1-00 增加验证文件 SHA-256 绑定与必需输入硬失败；P1-03/04/05/06 将占位身份哈希改为实际模型/通道哈希，P1-06 仪器 EEDF provenance 改为显式真值语义；补充 8 项回归测试。
+2. **能力**。失败输入不再静默产生虚假覆盖率/缺字段摘要；推理问题携带实际模型/观测通道身份；报告数值与本地运行证据、标签分母口径一致；测试覆盖可靠性标签、信息量 CI、公开线序、可信掩码与输入哈希。
+3. **命令与结果**。修正后脚本复验：`run_p1_baseline_audit.py`（run `b1c2d3e4f5a7`，2.43 s）、`run_p1_single_factor_inversion.py`（run `c2d3e4f5a6b8`，19.00 s）、`run_p1_diagnostic_methods.py`（run `d3e4f5a6b7c9`，11.79 s）均成功且数值口径一致；完整重跑 P1-05（run `e5f6a7b8c9d1`，126.5 s）更新覆盖率口径为 local 1σ 55%–60%、95% 85%–90%，profile 1σ 65%、95% 90%，Te/ne 平均误差 8.3%–9.5%/84%–132%；完整重跑 P1-06（run `f6a7b8c9d0e2`，144.7 s）数值与前次一致；`pytest ...`（P1 7 文件 + ATM-03 3 文件）→ 51 passed；Ruff、mypy 506 文件、19 项架构守卫、`arspectwin.verify`、教材检查通过。
+4. **科学影响**。无生产物理公式、常数、算法、容差、门禁或冻结契约修改；全部 E3；报告更正与 provenance/身份哈希修复不改变既有主要科学结论方向。
+5. **已知问题与未运行项**。建议性审查项（如 P1-02 未用配置字段、盲测近邻距离阈值、MAP/WLS 优化器路径差异等）保留后续整理；未推送、未创建 PR、未运行远端 CI。
+6. **接续计划**。由负责人授权推送/创建 PR；继续由独立只读审查确认 Required 闭环。接手建议：任务与起始提交｜P1 审查修复固定提交独立复审与 P1-05/P1-06 重放，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对 Required 闭环、报告数字一致性与 provenance/哈希语义；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1-06：可靠性门禁统计与仪器计数 EEDF 对照
 
 1. **改动**。新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py`、报告 `docs/P1_06_RELIABILITY_STATISTICS_REPORT.zh.md`；实现 6 场景 × 30 种子可靠性统计与 P1 4096 像素仪器计数层公开 15 态 EEDF 对照（联合拓扑/速率/EEDF 范围明示）。
@@ -20,7 +29,7 @@
 
 1. **改动**。新增 `configs/p1/p1_diagnostic_methods_v0.1.0.yaml`、`scripts/run_p1_diagnostic_methods.py`、`tests/test_p1_diagnostic_methods.py` 与 `docs/P1_04_DIAGNOSTIC_METHODS_REPORT.zh.md`；在同一批含噪 29 线观测上比较谱线比、WLS、MAP、闭式 Ridge 与信息量 CI 方法；新增 P1 4096 像素仪器计数同模型基线验证。
 2. **能力**。可复现地在同一观测与噪声下对比传统谱线比、WLS、MAP、岭回归基线与局部信息量置信区间方法的误差、覆盖率与接受率；可在 P1 仪器 4096 像素计数观测上调用既有耦合 CR 反演；不新增求解器、不改门禁。
-3. **命令与结果**。`python scripts/run_p1_diagnostic_methods.py --run-id b8c9d0e1f2a3` → 18 组观测、90 行方法结果、约 12.6 s；域内 WLS Te/ne 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%，信息量 CI 覆盖率 66.7%/83.3%、接受率 0%；速率失配误差增大且 MAP 先验中心与真值重合限制已注明；P1 仪器计数基线精确恢复（0/9.6e-16，3 evals，4.04 s，caution）；`pytest tests/test_p1_diagnostic_methods.py tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 36 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
+3. **命令与结果**。`python scripts/run_p1_diagnostic_methods.py --run-id b8c9d0e1f2a3` → 18 组观测、90 行方法结果、约 12.6 s；域内 WLS Te/ne 8.47%/56.72%，MAP 5.36%/81.79%，Ridge 9.00%/61.65%，谱线比 22.35%/210.1%，信息量 CI 覆盖率 66.7%/83.3%、接受率 0%；速率失配误差增大且 MAP 先验中心与真值重合限制已注明；P1 仪器计数基线精确恢复（0/9.6e-16，3 evals，4.08 s，caution）；`pytest tests/test_p1_diagnostic_methods.py tests/test_p1_single_factor_inversion.py tests/test_p1_instrument_scan.py tests/test_p1_baseline_audit.py tests/test_p1_identifiability.py tests/test_atm03_pilot_dataset.py tests/test_atm03_inversion_study.py tests/test_atm03_blind_robustness.py -q` → 36 passed；Ruff 通过；mypy 506 文件通过；19 项架构守卫 failed: 0（已恢复自动生成 docs/reports）；`arspectwin.verify` 通过；`docs/textbook/verify_textbook.py` PASSED。
 4. **科学影响**。无生产物理公式、常数、算法、容差、门禁或冻结契约修改；观测为 5% 对数正态噪声的线阵代理与 P1 仪器参考基线，全部 E3；说明 ne 弱方向在多种算法中均导致较大误差，信息量接受阈值与先验中心会显著影响结论，不能宣称真实仪器性能或 E4–E6。
 5. **已知问题与未运行项**。未安装 scikit-learn，以闭式 Ridge 替代 RF 基线并在配置/报告中明示；P1 仪器计数层完整单因素失配矩阵、非线性 profile 覆盖率与更多噪声种子未完成；真实仪器标定/E4–E6 未执行；未运行全套门禁/远端 CI；未推送、未创建 PR。
 6. **接续计划**。运行 Ruff、mypy、定向 pytest、19 项架构守卫（运行后恢复自动生成 `docs/reports/architecture-*`）、`arspectwin.verify` 与 `docs/textbook/verify_textbook.py`，提交本分支；由负责人授权推送/PR。下一轮在 P1 仪器计数层扩展单因素失配与方法对照，并做非线性 profile 覆盖率与多噪声种子统计。接手建议：任务与起始提交｜P1-04 固定提交独立只读审查与 P1 仪器计数层失配矩阵，起点本轮提交；智能体或平台｜独立只读审查会话与 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对方法公平性、MAP 先验中心影响、Ridge 替代 RF 说明与 E3 边界；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。

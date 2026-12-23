@@ -1,4 +1,9 @@
 # 当前任务
+## 2026-12-22 P1 独立审查 Required 修复
+
+针对 `3547690` 独立只读审查的 6 项 Required 完成整改：修正 P1-01 绝对对数线强弱 ne 方向 9/12、P1-04 仪器验证耗时 4.08 s、P1-03 EEDF 单因素措辞（固定原子拓扑/截面源/密度/能隙，仅声明分布族改变并内生改变平均速率）、P1-05 95%/1.96σ 与 profile 边界措辞、P1-06 false-accept 标签澄清（55 个接受失配中 7 个同时满足 10% 容差）与边界案例描述；P1-05 失败分支不再回退真值，profile 失败点留空并过滤统计，RNG 种子改为与行数无关（重跑后覆盖率数值更新）；修复后完整重跑 P1-05（run `e5f6a7b8c9d1`，126.5 s：local 1σ 55%–60%、95% 85%–90%，profile 1σ 65%、95% 90%，Te/ne 平均误差 8.3%–9.5%/84%–132%）与 P1-06（run `f6a7b8c9d0e2`，144.7 s，数值与前次一致），并同步报告运行身份与数值；P1-00 增加 `input_atm03` 验证文件 SHA-256 校验并要求历史反演/盲测输入文件存在；P1-03/04/05/06 用实际模型/通道身份哈希替换占位哈希，P1-06 仪器 EEDF 观测改用显式真值 provenance；补充可靠性标签、profile/覆盖率空值处理、信息量 CI、公开 15 态 29 线排序、可信掩码汇总与输入验证哈希回归测试。门禁：Ruff 通过、mypy 506 文件通过、定向 pytest 51 passed、19 项架构守卫 failed: 0、`arspectwin.verify` 通过、教材检查 PASSED；冻结 `contract_v2.py` blob 不变，全部保持 E3。
+
+
 ## 2026-12-22 P1-06：可靠性门禁统计与仪器计数 EEDF 对照
 
 在 P1-05（`44c898b`）基础上新增 `configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py` 与 `docs/P1_06_RELIABILITY_STATISTICS_REPORT.zh.md`。最终 run `f2a3b4c5d6e7`（约 144.0 s，本地 `outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`）：6 场景 × 30 噪声种子共 180 观测的可靠性统计显示，模型匹配观测 false-reject 率 3.33%（2/60），模型失配总 false-accept 率 45.83%（55/120）且全部来自速率失配场景（55/60，约 92% 被接受），公开 15 态 EEDF 联合失配 0/60 接受（全部 rejected）；参数同时满足 10% 容差仅 10/180，gate 接受但偏差超容差 missed-bias 104/180（57.8%），in-domain 接受 58/60 但参数满足 10% 仅 2/60。P1 4096 像素仪器计数层公开 15 态 Maxwellian 与 Druyvesteyn 对照（140 预算，2/2 收敛）：分别 Te -38.7%/ne 达 1e18 上界（rel 9.0）与 Te -50%/ne -48.1%，均因边界解等被拒绝（rchi2 0.038/2.38e-5）；80 预算失败 run `e1f2a3b4c5d6` 保留。全部 E3，未修改生产物理/门禁/冻结契约。

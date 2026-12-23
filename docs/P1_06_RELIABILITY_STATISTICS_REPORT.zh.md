@@ -5,8 +5,8 @@
 ## 1. 配置与运行身份
 
 - 配置：`configs/p1/p1_reliability_statistics_v0.1.0.yaml`。
-- 脚本：`scripts/run_p1_reliability_statistics.py`；最终运行 run `f2a3b4c5d6e7`（约 `144.0 s`），本地输出：`outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`（`reliability_scenario_observations.csv`、`instrument_eedf_cases.csv`、`reliability_statistics_summary.json`、`config.snapshot.json`）。
-- 说明：首次仪器对照预算 80 次的两案例均 `fit_budget_exhausted`，该运行目录 `e1f2a3b4c5d6` 保留；提高至 140 次后两案例收敛，本报告采用 `f2a3b4c5d6e7`。
+- 脚本：`scripts/run_p1_reliability_statistics.py`；修复后最终运行 run `f6a7b8c9d0e2`（约 `144.7 s`），本地输出：`outputs/p1-reliability-statistics-v0.1.0/runs/f6a7b8c9d0e2/`（`reliability_scenario_observations.csv`、`instrument_eedf_cases.csv`、`reliability_statistics_summary.json`、`config.snapshot.json`）。
+- 说明：首次仪器对照预算 80 次的两案例均 `fit_budget_exhausted`，该运行目录 `e1f2a3b4c5d6` 保留；提高至 140 次后的前次 run `f2a3b4c5d6e7` 与修复后 run `f6a7b8c9d0e2` 统计数值一致（修复仅涉及身份哈希/provenance 与标签辅助函数）。
 - 可靠性门禁阈值、物理公式与默认参数未修改；噪声为 5% 对数正态线代理（30 种子/场景），仪器对照使用 P1 4096 像素仪器确定性期望计数。
 
 ## 2. Part A：可靠性门禁统计（6 场景 × 30 种子 = 180 观测）
@@ -25,7 +25,7 @@
 汇总：
 
 - 模型匹配 60 观测中仅 2 个未被接受（**false-reject rate = 3.33%**）；但由于 5% 噪声下 ne 弱方向导致 ne 平均误差约 66%–121%，参数同时满足 10% 的仅 2/60，gate 接受但参数超容差（`missed_bias_accept`）共 **104/180（57.8%）**。
-- 模型失配 120 观测中 55 个被接受（**false-accept rate = 45.83%**），全部来自速率失配场景（55/60）；公开 15 态 EEDF 联合失配 0/60 被接受（全部 rejected）。
+- 模型失配 120 观测中 55 个被接受（**false-accept rate = 45.83%**，按 `model_kind=model_mismatch` 的模型状态标签定义，不要求同时超出 10% 参数容差），全部来自速率失配场景（55/60）；公开 15 态 EEDF 联合失配 0/60 被接受（全部 rejected）。这 55 个被接受的失配观测中有 7 个（`rate_high` 3、`rate_low` 4）实际同时满足 10% 参数容差，其余 48 个参数超容差；若以 gate 接受为条件，`missed_bias_accept` 为 `104/113 = 92.0%`。
 - 结论：**残差型可靠性门禁能拒绝公开 15 态/拓扑/速率联合大失配，但对速率假设失配存在高误接受率（约 92% 的速率失配观测被判 reliable），且对模型匹配但 ne 弱约束/噪声导致的参数偏差无法保证精度**。这确认了“模型内残差可靠 ≠ 参数物理正确”，需要将模型不确定性与参数精度分开报告。
 
 ## 3. Part B：P1 仪器计数层公开 15 态 EEDF 对照（2 案例）
@@ -37,7 +37,7 @@
 | `instrument_public15_maxwellian_vs_aligned` | converged / 136 | 1.2251 / `1.0e18` | `0.3874` / `9.0` | 2 / 420.4 | `rejected_unreliable_diagnostic`；`solution_on_parameter_boundary`、`localized_outlier_or_unknown_blend`；caution correlated/clustered signs | `0.03806` |
 | `instrument_public15_druyvesteyn_vs_aligned` | converged / 85 | 1.0 / `5.1943e16` | `0.50` / `0.48057` | 2 / 2820.0 | `rejected_unreliable_diagnostic`；`solution_on_parameter_boundary`；caution correlated/clustered signs | `2.38e-5` |
 
-- 两个案例均收敛但估计落在 Te/ne 边界并产生显著偏差；可靠性审计均以边界解（部分含局部异常）拒绝。低 `reduced_statistic` 与边界拒绝并存说明仅看总残差不够，边界/结构诊断必要。
+- 两个案例均收敛且被可靠性审计以边界解（部分含局部异常）拒绝：Maxwellian 案例 Te=`1.2251 eV` 偏低约 38.7%（非边界）、ne 到达 `1e18` 上界；Druyvesteyn 案例 Te 到达 `1.0 eV` 下界、ne=`5.19e16` 为中间值但偏差 48.1%。低 `reduced_statistic` 与边界拒绝并存说明仅看总残差不够，边界/结构诊断必要。
 - 运行耗时约 `58.7 s` 与 `37.4 s`；80 次预算版本均为 `fit_budget_exhausted`（首次 run 保留）。
 
 ## 4. 汇报要求的六个问题
@@ -51,6 +51,6 @@
 
 ## 5. 产物与边界
 
-- 本地输出（不入库）：`outputs/p1-reliability-statistics-v0.1.0/runs/f2a3b4c5d6e7/`（失败预算诊断 run `e1f2a3b4c5d6` 保留）。
+- 本地输出（不入库）：`outputs/p1-reliability-statistics-v0.1.0/runs/f6a7b8c9d0e2/`（80 预算失败 run `e1f2a3b4c5d6` 与修复前 140 预算 run `f2a3b4c5d6e7` 保留）。
 - 新增文件：`configs/p1/p1_reliability_statistics_v0.1.0.yaml`、`scripts/run_p1_reliability_statistics.py`、`tests/test_p1_reliability_statistics.py`、本报告。
 - 未修改生产物理公式、常数、算法、容差、可靠性门禁或冻结契约；全部 E3，未宣称 E4–E6、真实 EEDF/仪器标定或生产批准。

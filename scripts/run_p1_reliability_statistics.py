@@ -39,6 +39,7 @@ from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.ar_coupled_theory import (
     ATM01Assumptions,
     atm01_line_table,
+    atm01_model_identity,
     build_atm01_dataset,
     build_atm01_experiment_spec,
     solve_atm01_steady,
@@ -223,6 +224,11 @@ def _line_observation(
     sigma: np.ndarray,
 ) -> DiagnosticObservation:
     wavelength_m = wavelengths_nm * 1e-9
+    channel_hash = hashlib.sha256(
+        b"p1-06-line-channels|"
+        + np.round(wavelength_m, 15).tobytes()
+        + np.round(np.asarray(sigma, dtype=np.float64), 15).tobytes()
+    ).hexdigest()
     edges = np.empty(wavelength_m.size + 1, dtype=np.float64)
     edges[0] = wavelength_m[0] * 0.96
     edges[-1] = wavelength_m[-1] * 1.04
@@ -240,9 +246,7 @@ def _line_observation(
         data_semantics="calibrated_radiance",
         data_origin="synthetic_simulation",
         evidence_level="E3",
-        instrument_config_sha256="sha256:" + hashlib.sha256(
-            b"p1-06-reliability-line-proxy"
-        ).hexdigest(),
+        instrument_config_sha256="sha256:" + channel_hash,
         source_provenance={"model": "p1-06-reliability-line-proxy"},
     )
 
@@ -289,9 +293,7 @@ def _fit_scenario_line(
             population_model="aligned_23state_line_proxy",
             transfer_mode="optically_thin",
             source_hashes={
-                "model": "sha256:" + hashlib.sha256(
-                    b"p1-06-aligned-line-proxy"
-                ).hexdigest()
+                "aligned_23state_identity": atm01_model_identity(model.dataset),
             },
             review_status="simulation_assumption_only",
         ),
@@ -345,6 +347,21 @@ def _fit_scenario_line(
             None if result.estimated_physical is None
             else float(result.estimated_physical["electron_density_m3"])
         ),
+    }
+
+
+def _gate_flags(
+    *,
+    model_kind: str,
+    gate_accept: bool,
+    accuracy: bool | None,
+) -> dict[str, bool]:
+    model_matched = model_kind == "model_matched"
+    return {
+        "model_matched": model_matched,
+        "missed_bias_accept": bool(gate_accept and accuracy is False),
+        "false_accept_model_mismatch": bool((not model_matched) and gate_accept),
+        "false_reject_model_matched": bool(model_matched and not gate_accept),
     }
 
 
@@ -418,7 +435,11 @@ def _reliability_statistics(
                 and est_te is not None
                 and est_ne is not None
             )
-            model_matched = str(scenario["model_kind"]) == "model_matched"
+            flags = _gate_flags(
+                model_kind=str(scenario["model_kind"]),
+                gate_accept=gate_accept,
+                accuracy=accuracy,
+            )
             rows.append({
                 "case_id": case_id,
                 "model_kind": str(scenario["model_kind"]),
@@ -440,12 +461,10 @@ def _reliability_statistics(
                 "rejection_reasons": ";".join(reliability.rejection_reasons),
                 "caution_reasons": ";".join(reliability.caution_reasons),
                 "gate_accept": gate_accept,
-                "missed_bias_accept": bool(gate_accept and accuracy is False),
-                "model_matched": model_matched,
-                "false_accept_model_mismatch": bool(
-                    (not model_matched) and gate_accept
-                ),
-                "false_reject_model_matched": bool(model_matched and not gate_accept),
+                "missed_bias_accept": flags["missed_bias_accept"],
+                "model_matched": flags["model_matched"],
+                "false_accept_model_mismatch": flags["false_accept_model_mismatch"],
+                "false_reject_model_matched": flags["false_reject_model_matched"],
             })
     summary: dict[str, Any] = {
         "observation_count": len(rows),
@@ -638,13 +657,23 @@ def _instrument_eedf_cases(
         )
         if counts.shape != base_observation.values.shape:
             raise ValueError(f"EEDF P1 counts shape mismatch for {case_id}")
-        provenance = dict(base_observation.source_provenance)
-        provenance.update({
+        base_provenance = base_observation.source_provenance
+        provenance = {
+            "instrument_model_sha256": base_observation.instrument_config_sha256,
+            "baseline_instrument_model_sha256": str(
+                base_provenance.get("baseline_instrument_model_sha256", "")
+            ),
+            "effective_instrument_model_sha256": str(
+                base_provenance.get("effective_instrument_model_sha256", "")
+            ),
             "truth_model": (
                 f"public_ar1_15state_{case['distribution_family']}_{case['energy_gap_convention']}"
             ),
             "truth_origin": "p1_06_instrument_eedf_combined_E3",
-        })
+            "observation_semantics": "public_ar1_15state_eedf_expected_counts_on_p1_instrument",
+            "binding_intentionally_bypassed": "true",
+            "synthetic_test_only": "true",
+        }
         observation = dataclasses.replace(
             base_observation,
             observation_id=f"{experiment_id}-truth-obs",

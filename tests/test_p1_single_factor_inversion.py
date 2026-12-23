@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from scripts.run_p1_single_factor_inversion import (
     DEFAULT_CONFIG,
     _assumptions,
     _load_config,
+    _public_lines,
+    _public_ordered_ids,
     aligned_line_observation,
     build_line_observation,
 )
@@ -90,3 +95,33 @@ def test_aligned_assumption_sets_validate_domain() -> None:
     assert low.ionization_scale == 0.3
     with pytest.raises(ValueError):
         _assumptions("unknown")
+
+
+@pytest.mark.local_raw_data
+def test_public_15state_truth_has_29_sorted_ar_i_lines() -> None:
+    loaded = M2PublicSourceRepository.for_project_root(
+        Path(__file__).resolve().parents[1]
+    ).load_public_inputs()
+    maxwellian = _public_lines(
+        loaded,
+        distribution_family="maxwellian_reference",
+        energy_gap_convention="atomic_gap",
+        reference_temperature_eV=2.0,
+        electron_density_m3=1.0e17,
+        neutral_argon_density_m3=1.0e18,
+        case_id="p1-test-maxwellian",
+    )
+    druyvesteyn = _public_lines(
+        loaded,
+        distribution_family="druyvesteyn_same_mean",
+        energy_gap_convention="atomic_gap",
+        reference_temperature_eV=2.0,
+        electron_density_m3=1.0e17,
+        neutral_argon_density_m3=1.0e18,
+        case_id="p1-test-druyvesteyn",
+    )
+    assert set(maxwellian) == set(druyvesteyn)
+    ids, wavelengths = _public_ordered_ids(loaded, set(maxwellian))
+    assert len(ids) == 29
+    assert wavelengths.shape == (29,)
+    assert np.all(np.diff(wavelengths) > 0.0)

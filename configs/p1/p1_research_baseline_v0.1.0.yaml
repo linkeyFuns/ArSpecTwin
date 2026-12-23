@@ -22,6 +22,10 @@ boundaries:
     kinetics admission receipt. No production model approval or experimental
     validation is implied.
 
+input_atm03:
+  run_id: 5df7a0ef05d8
+  verification_sha256: b31a5e5e6d12c91a7cf184a0dc22151cab222d5ca7da0747a9ba5f7e6a04baa9
+
 reference_case:
   model_family: aligned_23state_maxwellian
   electron_temperature_eV: 2.0

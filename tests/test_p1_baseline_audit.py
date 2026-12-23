@@ -10,6 +10,7 @@ from arspectwin.simulate.ar_coupled_theory import build_atm01_dataset
 from scripts.run_p1_baseline_audit import (
     DEFAULT_CONFIG,
     _build_instrument,
+    _credibility_summary,
     _finite_csv_cell,
     _load_yaml,
     assign_group_isolated_split,
@@ -131,3 +132,28 @@ def test_finite_csv_cell_rejects_non_finite_values() -> None:
         _finite_csv_cell("x", float("inf"))
     with pytest.raises(ValueError):
         _finite_csv_cell("x", "line\nbreak")
+
+
+def test_config_binds_atm03_verification_identity() -> None:
+    config = _load_yaml(DEFAULT_CONFIG)
+    assert config["input_atm03"]["run_id"] == "5df7a0ef05d8"
+    assert config["input_atm03"]["verification_sha256"] == (
+        "b31a5e5e6d12c91a7cf184a0dc22151cab222d5ca7da0747a9ba5f7e6a04baa9"
+    )
+
+
+def test_credibility_summary_uses_radiance_weighted_mask(tmp_path) -> None:
+    run_dir = tmp_path / "atm03"
+    run_dir.mkdir()
+    (run_dir / "line_radiances.csv").write_text(
+        "sample_id,integrated_line_radiance_W_m2_sr,label_mask\n"
+        "s1,3.0,true\n"
+        "s1,1.0,false\n",
+        encoding="utf-8",
+    )
+    rows = [{"sample_id": "s1", "layer": "core_aligned_23state"}]
+    summary = _credibility_summary(run_dir, rows)
+    entry = summary["core_aligned_23state"]
+    assert entry["mean_credible_radiance_fraction"] == pytest.approx(0.75)
+    assert entry["max_masked_radiance_fraction"] == pytest.approx(0.25)
+    assert entry["mean_masked_line_count"] == pytest.approx(1.0)

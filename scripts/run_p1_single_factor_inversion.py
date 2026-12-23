@@ -2,8 +2,10 @@
 
 Isolates rate, neutral-density, EEDF-shape and gap-convention mismatches on
 line-integrated radiance vectors using the existing unified inference stack.
-Public 15-state EEDF truth/fit comparisons keep topology, rates, density and
-inactive factors matched so they are true single-factor EEDF/gap controls.
+Public 15-state EEDF truth/fit comparisons keep atomic topology, cross-section
+source, neutral/electron density and energy-gap convention fixed; changing the
+declared EEDF family changes the distribution-integrated mean collision rates
+endogenously, so the comparison isolates the declared distribution family.
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.ar_coupled_theory import (
     ATM01Assumptions,
     atm01_line_table,
+    atm01_model_identity,
     build_atm01_dataset,
     solve_atm01_steady,
 )
@@ -127,6 +130,10 @@ def build_line_observation(
     edges[1:-1] = 0.5 * (coordinate_m[:-1] + coordinate_m[1:])
     floor = max(float(np.max(line_values)) * 1.0e-6, 1.0e-300)
     sigma = relative_sigma * np.maximum(line_values, floor)
+    channel_descriptor = (
+        f"p1-03-line-proxy|sigma={relative_sigma:.12g}|"
+        + ",".join(f"{float(value):.12g}" for value in wavelengths)
+    )
     return DiagnosticObservation(
         observation_id=observation_id,
         observation_kind="array_pixels",
@@ -143,7 +150,7 @@ def build_line_observation(
         data_origin="synthetic_simulation",
         evidence_level="E3",
         instrument_config_sha256="sha256:" + hashlib.sha256(
-            b"p1-03-line-array-proxy"
+            channel_descriptor.encode()
         ).hexdigest(),
         source_provenance=dict(source_provenance),
     )
@@ -465,8 +472,18 @@ def _solve_case(
     }
 
 
-def _hash_text(text: str) -> str:
-    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+def _public_binding_identity(loaded: Any) -> str:
+    payload = [
+        {
+            "role": str(item.role),
+            "path": str(item.path),
+            "sha256": str(item.sha256),
+        }
+        for item in loaded.source_bindings
+    ]
+    return "sha256:" + hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode()
+    ).hexdigest()
 
 
 def main() -> int:
@@ -504,6 +521,9 @@ def main() -> int:
             source_provenance=provenance,
         )
         predictor = aligned_predictor(config, case["fit"], ordered_ids)
+        fit_identity = atm01_model_identity(
+            build_atm01_dataset(_assumptions(str(case["fit"]["assumptions"])))
+        )
         row = _solve_case(
             case_id=str(case["case_id"]),
             factor=str(case["factor"]),
@@ -527,7 +547,7 @@ def main() -> int:
             max_evaluations=max_evaluations,
             relative_tolerance=tolerance,
             model_family="custom",
-            source_hash=_hash_text(f"aligned_fit_{case['fit']['assumptions']}"),
+            source_hash=fit_identity,
         )
         rows.append(row)
         print(f"[{row['case_id']}] {row['status']} evals={row['evaluations']} "
@@ -546,6 +566,7 @@ def main() -> int:
             case_id=f"p1-03-{case['case_id']}-truth",
         )
         public_truth_maps[str(case["case_id"])] = line_map
+    public_identity = _public_binding_identity(loaded)
     baseline_ids, baseline_wavelengths = _public_ordered_ids(
         loaded, set(public_truth_maps[str(config["public_15state_cases"][0]["case_id"])]),
     )
@@ -595,9 +616,7 @@ def main() -> int:
             max_evaluations=max_evaluations,
             relative_tolerance=tolerance,
             model_family="m2_eedf_cr",
-            source_hash=_hash_text(
-                f"public_fit_{case['fit_distribution_family']}_{case['fit_energy_gap_convention']}"
-            ),
+            source_hash=public_identity,
         )
         rows.append(row)
         print(f"[{row['case_id']}] {row['status']} evals={row['evaluations']} "

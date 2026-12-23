@@ -527,6 +527,8 @@ def _reliability_calibration(inversion_run: Path, blind_run: Path) -> dict[str, 
         "sources": {},
     }
     inversion_csv = inversion_run / "inversion_results.csv"
+    if not inversion_csv.is_file():
+        raise FileNotFoundError(f"required local inversion run missing: {inversion_csv}")
     if inversion_csv.is_file():
         rows = list(csv.DictReader(inversion_csv.open(encoding="utf-8")))
         same = [row for row in rows if row["mode"] == "same_model"]
@@ -554,6 +556,8 @@ def _reliability_calibration(inversion_run: Path, blind_run: Path) -> dict[str, 
             for row in cross
         ]
     blind_csv = blind_run / "blind_robustness_results.csv"
+    if not blind_csv.is_file():
+        raise FileNotFoundError(f"required local blind run missing: {blind_csv}")
     if blind_csv.is_file():
         rows = list(csv.DictReader(blind_csv.open(encoding="utf-8")))
         summary["sources"]["blind_robustness_results"] = str(blind_csv.relative_to(ROOT))
@@ -898,11 +902,20 @@ def main() -> int:
     atm03_run = arguments.atm03_run.resolve()
     started = time.perf_counter()
     sample_rows = _read_sample_index(atm03_run)
-    verification = json.loads(
-        (atm03_run / "verification.json").read_text(encoding="utf-8")
-    )
+    verification_path = atm03_run / "verification.json"
+    verification_bytes = verification_path.read_bytes()
+    verification = json.loads(verification_bytes.decode("utf-8"))
     if verification.get("frozen_contract_v2_blob") != "7a450905fba892d1a7f920458a69256384c46160":
         raise ValueError("ATM-03 verification frozen contract blob mismatch")
+    expected_sha = str(config["input_atm03"]["verification_sha256"])
+    actual_sha = hashlib.sha256(verification_bytes).hexdigest()
+    if actual_sha != expected_sha:
+        raise ValueError(
+            f"ATM-03 verification SHA-256 mismatch: {actual_sha} != {expected_sha}"
+        )
+    expected_run_id = str(config["input_atm03"]["run_id"])
+    if verification.get("run_id") not in (None, expected_run_id):
+        raise ValueError("ATM-03 verification run_id does not match P1 input config")
     output_dir.mkdir(parents=True, exist_ok=False)
     feasibility_rows = [
         classify_physical_feasibility(row, config) for row in sample_rows

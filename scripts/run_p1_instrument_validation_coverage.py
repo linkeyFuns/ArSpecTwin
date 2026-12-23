@@ -41,6 +41,7 @@ from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.ar_coupled_theory import (
     ATM01Assumptions,
     atm01_line_table,
+    atm01_model_identity,
     build_atm01_dataset,
     build_atm01_experiment_spec,
     solve_atm01_steady,
@@ -370,6 +371,11 @@ def _line_observation(
     sigma: np.ndarray,
 ) -> DiagnosticObservation:
     wavelength_m = wavelengths_nm * 1e-9
+    channel_hash = hashlib.sha256(
+        b"p1-05-line-channels|"
+        + np.round(wavelength_m, 15).tobytes()
+        + np.round(np.asarray(sigma, dtype=np.float64), 15).tobytes()
+    ).hexdigest()
     edges = np.empty(wavelength_m.size + 1, dtype=np.float64)
     edges[0] = wavelength_m[0] * 0.97
     edges[-1] = wavelength_m[-1] * 1.03
@@ -387,9 +393,7 @@ def _line_observation(
         data_semantics="calibrated_radiance",
         data_origin="synthetic_simulation",
         evidence_level="E3",
-        instrument_config_sha256="sha256:" + hashlib.sha256(
-            b"p1-05-coverage-line-proxy"
-        ).hexdigest(),
+        instrument_config_sha256="sha256:" + channel_hash,
         source_provenance={"model": "p1-05-line-vector-coverage"},
     )
 
@@ -413,7 +417,7 @@ def _line_wls(
             population_model="p1_line_proxy",
             transfer_mode="optically_thin",
             source_hashes={
-                "model": "sha256:" + hashlib.sha256(b"p1-05-line-proxy").hexdigest()
+                "aligned_23state_identity": atm01_model_identity(model.dataset),
             },
             review_status="simulation_assumption_only",
         ),
@@ -450,6 +454,45 @@ def _line_wls(
     return info, bound
 
 
+def _coverage_rng_seed(case_index: int, seed: int) -> int:
+    return int(seed) + 10_000 + 200_000 * int(case_index)
+
+
+def _unavailable_coverage_row(
+    case_id: str,
+    seed: int,
+    truth_te: float,
+    truth_ne: float,
+    wls: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "case_id": case_id,
+        "noise_seed": int(seed),
+        "truth_temperature_eV": truth_te,
+        "truth_density_m3": truth_ne,
+        "wls_status": wls["status"],
+        "wls_reason_code": wls["reason_code"],
+        "estimated_temperature_eV": None,
+        "estimated_density_m3": None,
+        "temperature_relative_error": None,
+        "density_relative_error": None,
+        "local_std_log_temperature": None,
+        "local_std_log_density": None,
+        "local_1sigma_coverage_temperature": None,
+        "local_1sigma_coverage_density": None,
+        "local_2sigma_coverage_temperature": None,
+        "local_2sigma_coverage_density": None,
+        "profile_delta_chi2_at_truth_temperature": None,
+        "profile_delta_chi2_at_truth_density": None,
+        "profile_min_temperature_eV": None,
+        "profile_min_density_m3": None,
+        "profile_1sigma_coverage_temperature": None,
+        "profile_1sigma_coverage_density": None,
+        "profile_2sigma_coverage_temperature": None,
+        "profile_2sigma_coverage_density": None,
+    }
+
+
 def _local_and_profile_coverage(
     config: dict[str, Any],
     model: _LineModel,
@@ -467,7 +510,7 @@ def _local_and_profile_coverage(
     chi2_thresholds = [float(v) for v in pcfg["chi2_thresholds"]]
     rows: list[dict[str, Any]] = []
     curve_rows: list[dict[str, Any]] = []
-    for case in pcfg["cases"]:
+    for case_index, case in enumerate(pcfg["cases"]):
         case_id = str(case["case_id"])
         truth_te = float(case["electron_temperature_eV"])
         truth_ne = float(case["electron_density_m3"])
@@ -479,7 +522,7 @@ def _local_and_profile_coverage(
             bounds_ne[0], bounds_ne[1], int(pcfg["ne_profile_points"]),
         )
         for seed in pcfg["noise_seeds"]:
-            rng = np.random.default_rng(int(seed) + 10000 * (len(rows) + 1))
+            rng = np.random.default_rng(_coverage_rng_seed(case_index, int(seed)))
             noise = np.exp(
                 relative_sigma * rng.standard_normal(truth_vector.size)
                 - 0.5 * relative_sigma**2
@@ -501,8 +544,18 @@ def _local_and_profile_coverage(
                 relative_tolerance=float(pcfg["wls_relative_solution_tolerance"]),
                 problem_id=f"p1-05-{case_id}-{seed}-wls",
             )
-            est_te = wls["te"] if wls["te"] is not None else truth_te
-            est_ne = wls["ne"] if wls["ne"] is not None else truth_ne
+            if wls["te"] is None or wls["ne"] is None:
+                row = _unavailable_coverage_row(
+                    case_id, int(seed), truth_te, truth_ne, wls,
+                )
+                rows.append(row)
+                print(
+                    f"[coverage {case_id} seed={seed}] wls={wls['status']} unavailable",
+                    flush=True,
+                )
+                continue
+            est_te = float(wls["te"])
+            est_ne = float(wls["ne"])
             # Local Fisher interval at WLS estimate.
             step = 1.0e-4
             te_spec_local = min(est_te * math.exp(step), bounds_te[1])
@@ -579,8 +632,14 @@ def _local_and_profile_coverage(
             profile_ne_delta = profile_ne.chi_square - float(np.min(profile_ne.chi_square))
             truth_te_idx = int(np.argmin(np.abs(profile_te.parameter_values - truth_te)))
             truth_ne_idx = int(np.argmin(np.abs(profile_ne.parameter_values - truth_ne)))
-            profile_te_delta_truth = float(profile_te_delta[truth_te_idx])
-            profile_ne_delta_truth = float(profile_ne_delta[truth_ne_idx])
+            profile_te_valid = bool(np.all(profile_te.success))
+            profile_ne_valid = bool(np.all(profile_ne.success))
+            profile_te_delta_truth = (
+                float(profile_te_delta[truth_te_idx]) if profile_te_valid else None
+            )
+            profile_ne_delta_truth = (
+                float(profile_ne_delta[truth_ne_idx]) if profile_ne_valid else None
+            )
             for index, te_val in enumerate(profile_te.parameter_values):
                 curve_rows.append({
                     "case_id": case_id,
@@ -626,16 +685,30 @@ def _local_and_profile_coverage(
                 "local_2sigma_coverage_density": local_cov_2_ne,
                 "profile_delta_chi2_at_truth_temperature": profile_te_delta_truth,
                 "profile_delta_chi2_at_truth_density": profile_ne_delta_truth,
-                "profile_min_temperature_eV": float(
-                    profile_te.parameter_values[int(np.argmin(profile_te.chi_square))]
+                "profile_min_temperature_eV": (
+                    float(profile_te.parameter_values[int(np.argmin(profile_te.chi_square))])
+                    if profile_te_valid else None
                 ),
-                "profile_min_density_m3": float(
-                    profile_ne.parameter_values[int(np.argmin(profile_ne.chi_square))]
+                "profile_min_density_m3": (
+                    float(profile_ne.parameter_values[int(np.argmin(profile_ne.chi_square))])
+                    if profile_ne_valid else None
                 ),
-                "profile_1sigma_coverage_temperature": profile_te_delta_truth <= chi2_thresholds[0],
-                "profile_1sigma_coverage_density": profile_ne_delta_truth <= chi2_thresholds[0],
-                "profile_2sigma_coverage_temperature": profile_te_delta_truth <= chi2_thresholds[1],
-                "profile_2sigma_coverage_density": profile_ne_delta_truth <= chi2_thresholds[1],
+                "profile_1sigma_coverage_temperature": (
+                    profile_te_delta_truth <= chi2_thresholds[0]
+                    if profile_te_delta_truth is not None else None
+                ),
+                "profile_1sigma_coverage_density": (
+                    profile_ne_delta_truth <= chi2_thresholds[0]
+                    if profile_ne_delta_truth is not None else None
+                ),
+                "profile_2sigma_coverage_temperature": (
+                    profile_te_delta_truth <= chi2_thresholds[1]
+                    if profile_te_delta_truth is not None else None
+                ),
+                "profile_2sigma_coverage_density": (
+                    profile_ne_delta_truth <= chi2_thresholds[1]
+                    if profile_ne_delta_truth is not None else None
+                ),
             }
             rows.append(row)
             print(
@@ -647,6 +720,11 @@ def _local_and_profile_coverage(
                 flush=True,
             )
     return rows, curve_rows
+
+
+def _coverage_fraction(subset: list[dict[str, Any]], field: str) -> float | None:
+    values = [bool(row[field]) for row in subset if row.get(field) is not None]
+    return float(np.mean(values)) if values else None
 
 
 def _coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -666,34 +744,30 @@ def _coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "wls_converged": sum(row["wls_status"] == "converged" for row in subset),
             "mean_temperature_relative_error": float(np.mean(te_err)) if te_err else None,
             "mean_density_relative_error": float(np.mean(ne_err)) if ne_err else None,
-            "local_1sigma_coverage_temperature": float(np.mean([
-                bool(row["local_1sigma_coverage_temperature"]) for row in subset
-                if row["local_1sigma_coverage_temperature"] is not None
-            ])),
-            "local_1sigma_coverage_density": float(np.mean([
-                bool(row["local_1sigma_coverage_density"]) for row in subset
-                if row["local_1sigma_coverage_density"] is not None
-            ])),
-            "local_2sigma_coverage_temperature": float(np.mean([
-                bool(row["local_2sigma_coverage_temperature"]) for row in subset
-                if row["local_2sigma_coverage_temperature"] is not None
-            ])),
-            "local_2sigma_coverage_density": float(np.mean([
-                bool(row["local_2sigma_coverage_density"]) for row in subset
-                if row["local_2sigma_coverage_density"] is not None
-            ])),
-            "profile_1sigma_coverage_temperature": float(np.mean([
-                bool(row["profile_1sigma_coverage_temperature"]) for row in subset
-            ])),
-            "profile_1sigma_coverage_density": float(np.mean([
-                bool(row["profile_1sigma_coverage_density"]) for row in subset
-            ])),
-            "profile_2sigma_coverage_temperature": float(np.mean([
-                bool(row["profile_2sigma_coverage_temperature"]) for row in subset
-            ])),
-            "profile_2sigma_coverage_density": float(np.mean([
-                bool(row["profile_2sigma_coverage_density"]) for row in subset
-            ])),
+            "local_1sigma_coverage_temperature": _coverage_fraction(
+                subset, "local_1sigma_coverage_temperature"
+            ),
+            "local_1sigma_coverage_density": _coverage_fraction(
+                subset, "local_1sigma_coverage_density"
+            ),
+            "local_2sigma_coverage_temperature": _coverage_fraction(
+                subset, "local_2sigma_coverage_temperature"
+            ),
+            "local_2sigma_coverage_density": _coverage_fraction(
+                subset, "local_2sigma_coverage_density"
+            ),
+            "profile_1sigma_coverage_temperature": _coverage_fraction(
+                subset, "profile_1sigma_coverage_temperature"
+            ),
+            "profile_1sigma_coverage_density": _coverage_fraction(
+                subset, "profile_1sigma_coverage_density"
+            ),
+            "profile_2sigma_coverage_temperature": _coverage_fraction(
+                subset, "profile_2sigma_coverage_temperature"
+            ),
+            "profile_2sigma_coverage_density": _coverage_fraction(
+                subset, "profile_2sigma_coverage_density"
+            ),
         }
     return by_case
 

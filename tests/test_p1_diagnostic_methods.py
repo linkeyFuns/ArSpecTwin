@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -9,7 +11,10 @@ from arspectwin.simulate.ar_coupled_theory import build_atm01_dataset
 from scripts.run_p1_diagnostic_methods import (
     DEFAULT_CONFIG,
     _csv_value,
+    _information_diagnostics,
+    _observation_from_lines,
     _ordered_visible_lines,
+    _ratio_estimate,
     _read_config,
     _ridge_fit,
     _ridge_predict,
@@ -56,3 +61,56 @@ def test_method_csv_value_rejects_non_finite() -> None:
     assert _csv_value("x", None) == ""
     with pytest.raises(ValueError):
         _csv_value("x", float("inf"))
+
+
+def test_ratio_estimate_interpolates_table() -> None:
+    wavelengths = np.array([500.0, 600.0, 700.0])
+    observed = np.array([math.exp(1.5) * 100.0, 100.0, 1.0])
+    table_te = np.array([1.0, 2.0, 3.0])
+    table_log_ratio = np.array([0.0, 1.0, 2.0])
+
+    def predictor(physical):
+        te = float(physical["electron_temperature_eV"])
+        return np.array([math.exp(te), 1.0, 1.0])
+
+    te_est, ne_est = _ratio_estimate(
+        observed, table_te, table_log_ratio, 0, 1, predictor, 1.0e17,
+    )
+    assert te_est == pytest.approx(2.5)
+    assert ne_est > 0.0
+    assert wavelengths.size == 3
+
+
+def test_information_diagnostics_reports_rank_and_coverage() -> None:
+    wavelengths = np.array([500.0, 600.0, 700.0])
+    observation = _observation_from_lines(
+        observation_id="info-test",
+        wavelengths_nm=wavelengths,
+        values=np.ones(3),
+        variance=np.ones(3),
+        provenance={"model": "test"},
+    )
+
+    def predictor(physical):
+        te = float(physical["electron_temperature_eV"])
+        ne = float(physical["electron_density_m3"]) * 1.0e-17
+        return np.array([te, ne, te + ne])
+
+    info = _information_diagnostics(
+        predictor,
+        observation,
+        2.0,
+        1.0e17,
+        (1.0, 4.5),
+        (1.0e15, 1.0e18),
+        relative_step=1.0e-4,
+        acceptance_threshold=100.0,
+        confidence_sigma=1.0,
+        truth_te=2.0,
+        truth_ne=1.0e17,
+    )
+    assert info["available"] is True
+    assert info["coverage_te"] is True
+    assert info["coverage_ne"] is True
+    assert info["accepted"] is True
+    assert info["condition_number"] is not None

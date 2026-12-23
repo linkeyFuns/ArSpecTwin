@@ -36,6 +36,7 @@ from arspectwin.schemas import WavelengthMedium
 from arspectwin.simulate.ar_coupled_theory import (
     ATM01Assumptions,
     atm01_line_table,
+    atm01_model_identity,
     build_atm01_dataset,
     build_atm01_experiment_spec,
     solve_atm01_steady,
@@ -182,6 +183,9 @@ def _observation_from_lines(
     provenance: dict[str, str],
 ) -> DiagnosticObservation:
     wavelength_m = np.asarray(wavelengths_nm, dtype=np.float64) * 1e-9
+    channel_hash = hashlib.sha256(
+        b"p1-04-line-channels|" + np.round(wavelength_m, 15).tobytes()
+    ).hexdigest()
     edges = np.empty(wavelength_m.size + 1, dtype=np.float64)
     edges[0] = wavelength_m[0] * 0.98
     edges[-1] = wavelength_m[-1] * 1.02
@@ -199,9 +203,7 @@ def _observation_from_lines(
         data_semantics="calibrated_radiance",
         data_origin="synthetic_simulation",
         evidence_level="E3",
-        instrument_config_sha256="sha256:" + hashlib.sha256(
-            b"p1-04-method-line-proxy"
-        ).hexdigest(),
+        instrument_config_sha256="sha256:" + channel_hash,
         source_provenance=dict(provenance),
     )
 
@@ -254,9 +256,7 @@ def _method_problem(
             population_model="aligned_23state_line_proxy",
             transfer_mode="optically_thin",
             source_hashes={
-                "model_identity": "sha256:" + hashlib.sha256(
-                    b"p1-04-aligned-23state"
-                ).hexdigest()
+                "aligned_23state_identity": atm01_model_identity(_dataset("nominal")),
             },
             review_status="simulation_assumption_only",
         ),
