@@ -1,8 +1,8 @@
 # 当前任务
 
-## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（本地提交，未推送）
+## 2026-12-23 Paper 1 独立审查 C1/R1–R11 修复（已合并至 main@ecf1507）
 
-针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `f1e2d3c4b5a6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `a1b2c3d4e5f6`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `f2e3d4c5b6a7`、图稿 `f8e9f0a1b2c3`（15 幅）；修复提交后生成权威证据索引 run `b2c3d4e5f6a7`。
+针对独立只读审查（结论 Do Not Merge as-is）的 C1 与 R1–R11 完成代码修复并重算受影响产物，未修改生产物理、默认假设、数值容差、可靠性门禁与冻结契约。最终采用本地 run：ATM-03R `f1e2d3c4b5a6`、ATM-04 `b7c8d9e0f1a2`、ATM-05 `a1b2c3d4e5f6`（沿用未受代码缺陷影响计算，报告补充口径）、ATM-06 `a6b7c8d9e0f1`、ATM-07 `f2e3d4c5b6a7`、图稿 `f8e9f0a1b2c3`（15 幅）；修复提交后生成权威证据索引 run `b2c3d4e5f6a7`（绑定修复提交 `c256840`）。状态：PR #54 已合并至 `main@ecf1507`（merge commit，CI run `51264991918` 全绿），本地与远端 `main` 已同步，远端工作分支已自动删除。
 
 - **ATM-03R（R5/R6/R7/R8）**：`validate_dataset_files` 校验同源 `config_sha256` 引用、外部文件哈希（含 NPZ 与 `sample_index.csv`）、数组轴、无重复 ID 及与 `sample_index.csv` 严格位置一致的 ID 顺序；临时微型数据集真实负例（缺文件、改值哈希、错轴、错配置引用、改 sample_index）全部通过，`observation_and_spectra_hashes_verified: true`。新协议独立版本 `atm03r-split-v0.2.1`（60/20/64，0 跨组，48 例公开 EEDF 盲测保留），显式噪声实现映射写入 CSV 并实测 `same_sample_seeds_kept_together: true`。准中性改为逐行精确 `(ionization_scale, tbr_mode, tbr_scale)` 数据集重算，`independent_tbr-0000` 修正为 `2.7276e15 m^-3`（72 失配/24 超库存/0 自洽不变）。
 - **公共泄漏与序列化（R03/R04/R8）**：`fit_line_vector` 入口断言真实 observation provenance 无泄漏，内部 `audited_forward` 对每次前向调用检查键集合（仅 Te/ne）并做真值隔离断言；返回 `identifiability_evaluation_point` / `evaluation_point_origin` / `fit_status`；CSV 中 dict/list 用合法 JSON 序列化（`json.loads` 单测通过）。
