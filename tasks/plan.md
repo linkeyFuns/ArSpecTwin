@@ -1,3 +1,15 @@
+# Paper 1 连续科研开发：ATM-03R—ATM-07（2026-12-23）
+
+基线 `main@bb9d1d2`，从已独立审查修复的合规提交 `6f97609` 继续，复用现有 L0–L6 与统一反演/可辨识性/不确定度模块，不新增平行求解器或修改生产门禁：
+
+1. ATM-03R（`scripts/run_atm03r_audit.py`，run `d2e3f4a5b6c7`）：历史 144/26 产物与哈希验证；新协议 `atm03r-split-v0.2.0`（train60/val20/blind64，组/区域不跨 split，48 EEDF 跨模型盲测，同一样本噪声种子同组）；真值隔离负例；近零残差可靠性审计；96 aligned 准中性一致性；完整性缺失/篡改/轴错误负例；有符号偏差表。
+2. ATM-04（`run_atm04_robust_inversion.py`，`d4e5f6a7b8c9`）：26 历史盲测 + 6 新保留，固定160对照/对数多起点/字典引导/分阶段预算四策略；128 行结果；保留 128 像素逐像素多初值重算检查点。
+3. ATM-05（`run_atm05_robust_inversion.py`→`run_atm05_identifiability.py`，`e5f6a7b8c9d0`）：Te-ne 目标面、Jacobian/SVD/Fisher、弱方向、profile、多起点、6 干扰参数与观测形式比较。
+4. ATM-06（`run_atm06_instrument_limits.py`，`a7b8c9d0e1f2`）：75 设计配置（65 可行）、21 代表仪器配置、19 项曝光/暗计数/读出/满阱/波长偏移/响应倾斜扰动。
+5. ATM-07（`run_atm07_mismatch_uncertainty.py`，`b8c9d0e1f2a3`）：14 行控制消融；4 工况×100 独立噪声（400 次真实非线性 WLS），报告有符号偏差/RMSE/分位/覆盖率/拒诊/false-reliable/MCSE。
+6. 图稿与证据：`build_paper01_figures.py`（15 幅 style v2 SVG/PDF/PNG 300dpi，run `4567abcd8901`）；`build_paper01_evidence_index.py`（run `5678abcd9012`，含重放命令、失败/被替代 run、恢复检查点与 result-to-evidence 清单）；报告 `docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md`。
+7. 验收：Ruff、mypy 506 文件、定向 pytest 55 passed、19 项架构守卫 failed:0、`arspectwin.verify`、教材检查通过；冻结 `contract_v2.py` blob `7a450905...`、EXP-AR PAUSED_BLOCKED、层 D BLOCKED、m2_eedf unreviewed；全部 E3；按里程碑拆分提交，未推送/未合并需负责人授权。
+
 # P1 独立审查 Required 修复（2026-12-22）
 
 基于 `3547690` 独立只读审查，修复 6 项 Required，不修改生产物理/门禁/冻结契约：

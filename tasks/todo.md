@@ -1,3 +1,12 @@
+## 2026-12-23 Paper 1 连续科研开发（ATM-03R—ATM-07）
+
+1. **改动**。新增 `scripts/paper01_common.py` 与 `run_atm03r_audit.py`、`run_atm04_robust_inversion.py`、`run_atm05_identifiability.py`、`run_atm06_instrument_limits.py`、`run_atm07_mismatch_uncertainty.py`、`build_paper01_figures.py`、`build_paper01_evidence_index.py`、`tests/test_paper01_milestones.py` 与 `docs/PAPER01_ATM03R_ATM07_RESEARCH_REPORT.zh.md`；在本地 `outputs/paper01-instrument-aware-identifiability/` 生成各里程碑 run、15 幅图及统一证据索引。
+2. **能力**。完成数据分层/真值隔离/完整性负例、稳健策略对照、Te-ne 目标面/局部灵敏度/profile/多起点/干扰参数分析、扩展仪器设计/扰动扫描、失配控制消融与 400 次重复反演统计、图稿 v2 与可重放证据索引；不新增平行求解器，不改生产物理/门禁/冻结契约。
+3. **命令与结果**。实际运行：ATM-03R `d2e3f4a5b6c7`（split 60/20/64、0 跨组、真值隔离负例通过、完整性三负例拒绝）；ATM-04 `d4e5f6a7b8c9`（128 行，字典/分阶段历史盲测 25/26 收敛、15 精度通过）；ATM-05 `e5f6a7b8c9d0`（秩 2/条件数 521.69/弱方向 ne、profile 与干扰参数膨胀）；ATM-06 `a7b8c9d0e1f2`（75 设计/65 可行/21 代表/19 扰动，所需 SNR 45.9–160.4）；ATM-07 `b8c9d0e1f2a3`（400 次真实 WLS 全收敛，false-reliable 68%–77%）；图稿 `4567abcd8901` 15 幅；证据索引 `5678abcd9012`。`pytest ...`（P1 7 + ATM-03 3 + Paper1 1 文件）→ 55 passed；Ruff、mypy、19 项守卫、verify、教材检查通过。
+4. **科学影响**。全 E3 理论与合成计算；无生产物理/数值/门禁修改；揭示 ne 弱方向与路径/尺度/库存/速率强简并、残差可靠不等于参数准确、速率失配漏拒诊、仪器采样/SNR 信息极限与公开 15 态 EEDF 单因素偏差；禁止将 Ar II Maxwellian 速率外推任意 EEDF；未宣称 E4–E6 或生产批准。
+5. **已知问题与未运行项**。ATM-04 以 29 线代理重算全部 26+6 工况，历史 128 像素逐像素多初值重算为计算检查点；ATM-05 17×17 目标网格仅 1 格落入局部置信域，需自适应细化；ATM-06/07 噪声为合成代理/参数化情景，非真实标定/物理概率分布；同模型核心字典引导 87.5% 未达 90% 目标；Suggestion 项未全部清理；未推送/创建 PR/运行远端 CI。
+6. **接续计划**。按里程碑提交并运行最终门禁；由负责人授权后推送/创建 PR，并对固定提交做独立只读审查。后续根据算力补齐 128 像素逐像素多初值重算、自适应目标网格、更多噪声种子与真实仪器标定边界；继续禁止把合成结果表述为真实实验验证。接手建议：任务与起始提交｜Paper 1 连续里程碑固定提交独立只读审查与计算检查点补齐，起点本轮提交；智能体或平台｜独立只读审查会话或 Codex Desktop（备选 DeepSeek/Antigravity，账号可用性待核实）；具体模型名或 ID｜宿主未暴露，由接手者核实；工作模式与推理档｜独立只读审查/可写实现、`high`；选择理由｜需核对代理观测边界、统计标签口径、图稿规范与 E3 证据；交付与验收｜无未闭环 Critical/Required、门禁通过、冻结身份不变、产物可复现。
+
 ## 2026-12-22 P1 独立审查 Required 修复
 
 1. **改动**。按独立只读审查修复 6 项 Required：修正报告数字/措辞与任务记录耗时；P1-05 移除 WLS 失败时回退真值、校验 profile `success` 并对不可用覆盖率留空、使用行数无关种子（保持当前抽样）；P1-00 增加验证文件 SHA-256 绑定与必需输入硬失败；P1-03/04/05/06 将占位身份哈希改为实际模型/通道哈希，P1-06 仪器 EEDF provenance 改为显式真值语义；补充 8 项回归测试。
