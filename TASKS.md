@@ -1,5 +1,13 @@
 # 当前任务
 
+## 2026-12-24 AKD-09 OPEN-ADAS 个人科研本地下载登记（本地提交）
+
+- **授权**：负责人明确授权“执行，先下载，按个人科研条款使用”；本记录仅登记负责人授权下的本地个人科研使用，不等同于 OPEN-ADAS 再分发/商用许可，不重复发送既有申请。
+- **本地文件**：已下载至已忽略目录 `data/raw/open_adas/`：`cllike_dcg07_ar1.dat`（ADF04，74,351 B）、`ssh42_cs_ic_ar1.dat`（ADF04，18,750,626 B）、`szd97_ar_ar1.dat`（ADF07，5,199 B）、`scd89_ar.dat`（ADF11 SCD，232,661 B）、`acd89_ar.dat`（ADF11 ACD，232,661 B），合计 19,295,498 B；原始文件不入库、不上传、不再分发。
+- **登记与解析**：清单 `data/manifests/open_adas_personal_research_20261224.yaml`、记录 `docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json`（来源 URL、SHA-256、授权范围、限制）；现有 `parse_adf07` 解析 ADF07 得 3 条 Ar II→Ar III 反应；ADF04 高级/母项表头与 ADF11 resolved/metastable 格式解析器暂不支持，人工科学审查与态映射待办。
+- **边界**：`tracked_in_release=false`、`production_admission=false`；未改生产物理/求解器/门禁/冻结契约；E1/E2 本地获取与格式/来源审计，无 E4–E6。
+- **复现与测试**：新增 `scripts/run_akd09_open_adas_record.py`；`pytest tests/test_akd01_07_atomic_data_closure.py` 7 passed。
+
 ## 2026-12-24 AKD-08 关键数据整理（Ar III NIST 结构/诊断线、缺口优先级，本地提交）
 
 - **Ar III NIST 本地导出**：公开 NIST ASD 查询获取 `data/raw/nist_asd_ArIII_vacuum_20261224.tsv`（509 行，SHA-256 `1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6`），登记本地清单 `data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml`（`machine_parsed_pending_human_review`、原始文件仅本地不入库、再分发/商用待审查）；严格 `AtomicSnapshot` 解析因重复跃迁 ID 拒绝，仅人工行解析整理，未建生产快照。

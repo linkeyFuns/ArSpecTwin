@@ -111,6 +111,19 @@ def test_key_data_index_tracks_curated_ar_lines() -> None:
     assert len(payload["known_gaps"]) >= 3
 
 
+def test_open_adas_personal_use_record_matches_manifest() -> None:
+    record_path = ROOT / "docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json"
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    manifest_path = ROOT / record["manifest"]
+    assert manifest_path.is_file()
+    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == record["manifest_sha256"]
+    assert record["file_count"] == 5
+    assert record["total_bytes"] == 19295498
+    assert record["validation"]["production_admission"] is False
+    assert all(item["tracked_in_release"] is False for item in record["files"])
+    assert all(len(item["sha256"]) == 64 for item in record["files"])
+
+
 def test_ar_iii_curation_preserves_excited_ground_configuration_energy() -> None:
     rows = [{
         "obs_wl_vac(nm)": "302.48607", "ritz_wl_vac(nm)": "", "intens": "1", "Aki(s^-1)": "2.6e+08",

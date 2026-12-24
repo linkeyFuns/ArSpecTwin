@@ -4049,3 +4049,11 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：Ar III 边界新增并列的本地 NIST 结构/谱线候选数据（未改写 state_mapping 占位符），但动力学仍缺失；关键线坐标/来源/审查状态显式可追溯，便于后续合法获取作者/数据库数据；不将结构数据冒充动力学或实验。
 5. **已知问题与未运行项**：严格 NIST 快照解析因 Ar III 重复跃迁 ID 失败（仅人工行解析整理）；Ar III 碰撞/复合数据仍缺；无合法实验 OES E4–E6；未合并 PR。
 6. **接续计划**：继续获取 Ar II/Ar III 授权动力学数据；后续可清理 NIST Ar III 重复 ID 映射并提交人工审查；按 PR #58 负责人决定合并/发布。接手建议：任务与起始提交｜PR #58 最新提交｜智能体或平台｜后续研究实施/独立审查｜模型 ID 平台核实｜工作模式与推理档｜可写/只读、`high`｜选择理由｜先补动力学数据再扩展生产模型｜交付与验收｜实际数据、测试、报告、审查。
+
+## 2026-12-24 AKD-09 OPEN-ADAS 个人科研本地下载登记（本地提交）
+
+- **授权**：负责人明确授权“执行，先下载，按个人科研条款使用”；本记录仅登记负责人授权下的本地个人科研使用，不等同于 OPEN-ADAS 再分发/商用许可，不重复发送既有申请。
+- **本地文件**：已下载至已忽略目录 `data/raw/open_adas/`：`cllike_dcg07_ar1.dat`（ADF04，74,351 B）、`ssh42_cs_ic_ar1.dat`（ADF04，18,750,626 B）、`szd97_ar_ar1.dat`（ADF07，5,199 B）、`scd89_ar.dat`（ADF11 SCD，232,661 B）、`acd89_ar.dat`（ADF11 ACD，232,661 B），合计 19,295,498 B；原始文件不入库、不上传、不再分发。
+- **登记与解析**：清单 `data/manifests/open_adas_personal_research_20261224.yaml`、记录 `docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json`（来源 URL、SHA-256、授权范围、限制）；现有 `parse_adf07` 解析 ADF07 得 3 条 Ar II→Ar III 反应；ADF04 高级/母项表头与 ADF11 resolved/metastable 格式解析器暂不支持，人工科学审查与态映射待办。
+- **边界**：`tracked_in_release=false`、`production_admission=false`；未改生产物理/求解器/门禁/冻结契约；E1/E2 本地获取与格式/来源审计，无 E4–E6。
+- **复现与测试**：新增 `scripts/run_akd09_open_adas_record.py`；`pytest tests/test_akd01_07_atomic_data_closure.py` 7 passed。

@@ -1,0 +1,81 @@
+{
+  "schema_version": "akd-open-adas-download-record/1.0.0",
+  "generated_date": "2026-12-24",
+  "manifest": "data/manifests/open_adas_personal_research_20261224.yaml",
+  "manifest_sha256": "45d95f5112e738db1a50628db379e87a2136f48ca6d412306e1f7ebf5bcab3d6",
+  "files": [
+    {
+      "path": "data/raw/open_adas/cllike_dcg07_ar1.dat",
+      "filename": "cllike_dcg07_ar1.dat",
+      "bytes": 74351,
+      "sha256": "76c15c98f6736d7d54545be12840432bde09ef2a46086ca07be61981a26b84b7",
+      "source_url": "https://open.adas.ac.uk/download/adf04/cllike/cllike_dcg07][ar1.dat",
+      "role": "ADF04 term-resolved Ar II electron-impact excitation (cannot split J)",
+      "parser_status": "parser unsupported: parent-list/advanced header in STRG1",
+      "review_status": "locally_downloaded_pending_human_scientific_review",
+      "tracked_in_release": false
+    },
+    {
+      "path": "data/raw/open_adas/ssh42_cs_ic_ar1.dat",
+      "filename": "ssh42_cs_ic_ar1.dat",
+      "bytes": 18750626,
+      "sha256": "6c52a0ac0c45805f86a824d4df766623cb147aa5cec382ed805af1632ad98881",
+      "source_url": "https://open.adas.ac.uk/download/adf04/copssh][18/ssh42_cs_ic][ar1.dat",
+      "role": "ADF04 fine-structure Ar II electron-impact excitation candidate",
+      "parser_status": "parser unsupported: parent-list/advanced header in STRG1",
+      "review_status": "locally_downloaded_pending_human_scientific_review",
+      "tracked_in_release": false
+    },
+    {
+      "path": "data/raw/open_adas/szd97_ar_ar1.dat",
+      "filename": "szd97_ar_ar1.dat",
+      "bytes": 5199,
+      "sha256": "86830004e42c36bab2ebe625faaec1b5af3f214c696c066b85906b24a606412a",
+      "source_url": "https://open.adas.ac.uk/download/adf07/szd97][ar/szd97][ar_ar1.dat",
+      "role": "ADF07 Ar II -> Ar III electron-impact ionization (3 reactions parsed)",
+      "parser_status": "parsed with existing parse_adf07; 3 reactions; scientific review pending",
+      "review_status": "locally_downloaded_pending_human_scientific_review",
+      "tracked_in_release": false
+    },
+    {
+      "path": "data/raw/open_adas/scd89_ar.dat",
+      "filename": "scd89_ar.dat",
+      "bytes": 232661,
+      "sha256": "f7f1aa27fa869b138081da29917ed5af1d476aa08094c8d136c41cde4d79a615",
+      "source_url": "https://open.adas.ac.uk/download/adf11/scd89/scd89_ar.dat",
+      "role": "ADF11 SCD effective ionization coefficient (resolved/metastable format)",
+      "parser_status": "parser unsupported: resolved/metastable ADF11; effective coefficient only",
+      "review_status": "locally_downloaded_pending_human_scientific_review",
+      "tracked_in_release": false
+    },
+    {
+      "path": "data/raw/open_adas/acd89_ar.dat",
+      "filename": "acd89_ar.dat",
+      "bytes": 232661,
+      "sha256": "49d7beffd97ef4518ab3cacf3c5f10388cc02b9fb211659ac85a9cb64afc085a",
+      "source_url": "https://open.adas.ac.uk/download/adf11/acd89/acd89_ar.dat",
+      "role": "ADF11 ACD effective recombination coefficient (resolved/metastable format)",
+      "parser_status": "parser unsupported: resolved/metastable ADF11; effective coefficient only",
+      "review_status": "locally_downloaded_pending_human_scientific_review",
+      "tracked_in_release": false
+    }
+  ],
+  "total_bytes": 19295498,
+  "file_count": 5,
+  "authorization": "owner_authorized_personal_research_use_2026-12-24",
+  "rights_and_use": "personal research use; redistribution/commercial use requires written permission; no redistribution or production admission by this manifest",
+  "validation": {
+    "adf07_parse": "success with existing parse_adf07: 3 reactions",
+    "adf04_parse": "not supported by existing parser for these advanced/parent-list headers; raw files retained for future reviewed adapter",
+    "adf11_parse": "not supported by existing parser for resolved/metastable format; effective coefficients only as independent cross-check",
+    "state_mapping": "not performed yet; ADF04 candidate state/J mapping remains pending human scientific review",
+    "production_admission": false
+  },
+  "limitations": [
+    "OPEN-ADAS personal-use terms: no redistribution/commercial use; raw files only local.",
+    "ADF04 term-resolved cllike data must not be split into individual J rates; ssh42 fine-structure mapping to NIST Ar II states is not yet unique.",
+    "ADF11 SCD/ACD are effective coefficients and must not be decomposed into state-resolved rates or double-counted with elementary processes.",
+    "ADF07 is Ar II -> Ar III ionization, not Ar I -> Ar II ionization; do not use for wrong charge channel.",
+    "No production admission, no new physical formulas, no E4-E6 experimental validation."
+  ]
+}
