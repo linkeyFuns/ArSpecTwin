@@ -137,7 +137,21 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "status": "COMPLETED" if all(row.get("status") == "completed" for row in results.values()) else "CHECK",
     }
     write_json(output_dir / "summary.json", summary)
-    write_json(TRACKED_SUMMARY, summary)
+    tracked = dict(summary)
+    compact_tiers = {}
+    keep = (
+        "tier", "status", "work_directory", "config_fingerprint", "level_count", "rr_block_count",
+        "lower_configuration_count", "temperatures_eV", "rr_weighted_rate_m3_s", "rr_rate_at_2eV_m3_s",
+        "rr_rate_at_1p5eV_m3_s", "rr_rate_at_3eV_m3_s", "upper_indices", "ground_thresholds_eV",
+        "ground_threshold_nist_eV", "ground_threshold_offset_eV", "threshold_sensitivity_diagnostic",
+        "energy_grid_min_max_eV",
+    )
+    for tier, row in summary["tiers"].items():
+        compact_tiers[tier] = {key: row.get(key) for key in keep if key in row}
+        compact_tiers[tier]["full_detail_local"] = f"{summary['output_root']}/{tier}/tier_summary.json"
+    tracked["tiers"] = compact_tiers
+    tracked["notes"] = str(summary.get("notes", "")) + " Tracked summary retains compact tier convergence fields; full state-resolved tables are local-only under the run directory."
+    write_json(TRACKED_SUMMARY, tracked)
     return summary
 
 

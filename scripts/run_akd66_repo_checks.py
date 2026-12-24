@@ -50,6 +50,7 @@ def _run(command: list[str], timeout: int = 600) -> dict[str, Any]:
 def main() -> int:
     python = str(ROOT / ".venv/Scripts/python.exe")
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    status = subprocess.run(["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     snapshots = {path: path.read_bytes() for path in REPORT_FILES if path.is_file()}
     checks: dict[str, Any] = {}
     checks["ruff"] = _run([python, "-m", "ruff", "check", "."])
@@ -65,6 +66,8 @@ def main() -> int:
     payload = {
         "date": datetime.now(UTC).isoformat(),
         "git_head": head,
+        "git_status_short": status.splitlines(),
+        "working_tree_dirty": bool(status),
         "script": "scripts/run_akd66_repo_checks.py",
         "all_returncode_zero": all(item["returncode"] == 0 for item in checks.values() if isinstance(item, dict) and "returncode" in item),
         "checks": checks,

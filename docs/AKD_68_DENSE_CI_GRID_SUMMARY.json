@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-68 dense CI electron-energy-grid convergence check",
   "date": "2026-12-25",
-  "run_id": "98a45974a55b",
-  "output_root": "outputs/akd01-akd07/runs/akd68-98a45974a55b",
-  "elapsed_s": 23.443187600001693,
+  "run_id": "690a4a7eafd6",
+  "output_root": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6",
+  "elapsed_s": 23.58971410000231,
   "research_only": true,
   "production_admission": false,
   "temperatures_eV": [
@@ -25,7 +25,7 @@
   "results": {
     "ar1_4s4p": {
       "run": {
-        "work_directory": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar1_4s4p",
+        "work_directory": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p",
         "returncode": 0,
         "script_sha256": "88d87ebe942d928f03427be4c16c0c39811cdf3365103568efa75a7bf5a433c6",
         "log_tail": [
@@ -40,6 +40,7 @@
         "log_spaced": true
       },
       "status": "COMPLETED",
+      "mapping_validated_against_default_levels": true,
       "level_count": 17,
       "ion_level_indices": [
         15,
@@ -59,16 +60,16 @@
         "max": 1.0014032010524008
       },
       "files": {
-        "dense_lev": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar1_4s4p/dense.lev",
-        "dense_cir": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar1_4s4p/dense.cir",
-        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar1_4s4p/dense.ci.txt",
-        "dense_lev_sha256": "c469395b896251a7a38a5198c546909076bdd2e7772ef18535f133c1efa5056d",
+        "dense_lev": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.lev",
+        "dense_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.cir",
+        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.ci.txt",
+        "dense_lev_sha256": "10983beb51c561ece9c7c25b688c96047e99b9639e9c7648c534a0102a4befe8",
         "dense_cir_sha256": "52c69476a74fbbb42577322fd5bde7bf40dee7fc7f70f0a97d8f626dbca5ac76"
       }
     },
     "ar2_4d4f": {
       "run": {
-        "work_directory": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar2_4d4f",
+        "work_directory": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f",
         "returncode": 0,
         "script_sha256": "3673f6a27fde669f2607e1d36bfbf769b28a3880b235f9c6b6c48c7f2dc05301",
         "log_tail": [
@@ -83,6 +84,7 @@
         "log_spaced": true
       },
       "status": "COMPLETED",
+      "mapping_validated_against_default_levels": true,
       "level_count": 121,
       "ion_level_indices": [
         112,
@@ -105,10 +107,10 @@
         "max": 1.1308082302368694
       },
       "files": {
-        "dense_lev": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar2_4d4f/dense.lev",
-        "dense_cir": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar2_4d4f/dense.cir",
-        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-98a45974a55b/ar2_4d4f/dense.ci.txt",
-        "dense_lev_sha256": "ebc99557928bedbdb70cf395c3ec1057ed9ddb0963c8727cc000b6e1d14c1a6a",
+        "dense_lev": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.lev",
+        "dense_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.cir",
+        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.ci.txt",
+        "dense_lev_sha256": "344adaa883ba65e9ae310748234aa29d8e16f712c26c66caf25e40f82309ab55",
         "dense_cir_sha256": "c714396ade41cae21a5447c46faf241404a0a72ed472e132a7cf4f598abb7cfc"
       }
     }
@@ -121,6 +123,7 @@
     "ar1_dense_completed": true,
     "ar2_dense_completed": true,
     "printed_grid_ratio_improved": true,
+    "dense_level_mapping_valid": true,
     "dense_rate_change_within_5pct_at_2eV": false
   },
   "interpretation": {

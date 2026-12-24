@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-66 acceptance matrix and closed-loop research verdict",
   "date": "2026-12-25",
-  "run_id": "b428cc5a0bd7",
-  "output_root": "outputs/akd01-akd07/runs/akd66-b428cc5a0bd7",
-  "elapsed_s": 3.3306263999838848,
+  "run_id": "7ea6bdcf33b3",
+  "output_root": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3",
+  "elapsed_s": 3.4238755000114907,
   "research_only": true,
   "production_admission": false,
   "matrix": [
@@ -41,18 +41,20 @@
     {
       "dimension": "cross_section_and_rate_convergence",
       "status": "CONDITIONAL_OPEN",
-      "evidence": "FAC RR tier4/tier3 last adjacent change +13.3% (no plateau); AKD-61 55/17-state median ratio 1.186; AKD-62 large/small median ratio 1.143; AKD-60 ground ionization source spread retained (ALADDIN/ADF07 ratio at 2 eV 3.546); AKD-58 low-energy DR pilot found no resonances in 1-4.5 eV.",
+      "evidence": "FAC RR tier4/tier3 last adjacent change +13.3% (no plateau); AKD-61 55/17-state median ratio 1.186; AKD-62 large/small median ratio 1.143; AKD-60 ground ionization source spread retained (ALADDIN/ADF07 ratio at 2 eV 3.546); AKD-67 extended RR to n<=10: 2 eV rate 2.077e-19 m3/s, last step +8.29% (still not converged); AKD-68 dense 32-point CI grid raised printed-grid/internal rate agreement to Ar I 0.996 and Ar II 0.995, with Ar II 4D/4F internal rates +12.7% vs default grid; AKD-58 low-energy DR pilot found no resonances in 1-4.5 eV.",
       "run_ids": [
         "18db350073f6",
         "ad706ecc6d03",
         "6cf018e6eb3b",
-        "85aab9a1da44"
+        "85aab9a1da44",
+        "1e5b0f3b3d70",
+        "690a4a7eafd6"
       ],
       "gaps": [
-        "RR Rydberg boundary beyond n<=6",
+        "RR Rydberg boundary beyond n<=10",
         "low-energy DR",
         "ionization source-model spread",
-        "near-threshold printed-grid resolution"
+        "dense-grid Ar II 4D/4F systematic uncertainty"
       ]
     },
     {
@@ -191,27 +193,40 @@
       "pdf_embeds_times_new_roman": true,
       "text_artists_inside_canvas_count": 32,
       "files": {
-        "svg": "outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/figures/fig_akd66_acceptance.svg",
-        "pdf": "outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/figures/fig_akd66_acceptance.pdf",
-        "png": "outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/figures/fig_akd66_acceptance.png"
+        "svg": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.pdf",
+        "png": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.png"
       },
       "sha256": {
-        "svg": "1d160cf4cd1d63dbfc28fec1d64913a8efb6a44ab90d3bccb54393ce9c9aac95",
-        "pdf": "a12c747357d13c3b9322ddde2fb844c995fa9b20b8919b436da47e56f8095d3b",
+        "svg": "7602f6f5e5a3e38fe893fbe39d81b8a6a3ba51b5df924a6509f41b8c99159c4a",
+        "pdf": "fe34c994577bb7f61532ac64b09effde929d70fd324f26151c5e20716aa389bc",
         "png": "0febc880d346ae172713ee4e4a2d2078a32ac09f1f181642cf18aff14f91dd18"
       }
     }
   ],
   "repo_checks": {
-    "date": "2026-12-24T16:43:41.669248+00:00",
-    "git_head": "dce84f152192e15cffc6231177d8530ec0fe27d0",
+    "date": "2026-12-24T16:59:03.277066+00:00",
+    "git_head": "5e1576aa93c63fff75fb13699c6c6b76304ecea8",
+    "git_status_short": [
+      "M docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
+      " M docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json",
+      " M docs/AKD_68_DENSE_CI_GRID_SUMMARY.json",
+      " M scripts/run_akd66_acceptance_matrix.py",
+      " M scripts/run_akd66_repo_checks.py",
+      " M scripts/run_akd67_rr_rydberg_tail.py",
+      " M scripts/run_akd68_dense_ci_grid.py",
+      " M tasks/todo.md",
+      " M tests/test_adh13_15_akd57_66.py",
+      "?? data/catalog/"
+    ],
+    "working_tree_dirty": true,
     "script": "scripts/run_akd66_repo_checks.py",
     "all_returncode_zero": true,
     "checks": {
       "ruff": {
         "command": ".venv\\Scripts\\python.exe -m ruff check .",
         "returncode": 0,
-        "elapsed_s": 0.119,
+        "elapsed_s": 0.143,
         "output_tail": [
           "All checks passed!"
         ]
@@ -219,7 +234,7 @@
       "mypy": {
         "command": ".venv\\Scripts\\python.exe -m mypy src backend",
         "returncode": 0,
-        "elapsed_s": 0.56,
+        "elapsed_s": 0.556,
         "output_tail": [
           "Success: no issues found in 525 source files"
         ]
@@ -227,16 +242,16 @@
       "targeted_pytest": {
         "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
         "returncode": 0,
-        "elapsed_s": 45.956,
+        "elapsed_s": 47.125,
         "output_tail": [
-          "...............................                                          [100%]",
-          "31 passed in 44.76s"
+          "................................                                         [100%]",
+          "32 passed in 45.98s"
         ]
       },
       "arspectwin_verify": {
         "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
         "returncode": 0,
-        "elapsed_s": 33.244,
+        "elapsed_s": 33.65,
         "output_tail": [
           "rendering chunks...",
           "computing gzip size...",
@@ -244,14 +259,14 @@
           "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
           "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
           "",
-          "\u001b[32m✓ built in 200ms\u001b[39m",
+          "\u001b[32m✓ built in 192ms\u001b[39m",
           "Full-stack verification passed."
         ]
       },
       "verify_textbook": {
         "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
         "returncode": 0,
-        "elapsed_s": 0.252,
+        "elapsed_s": 0.244,
         "output_tail": [
           "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
         ]
@@ -259,7 +274,7 @@
       "architecture_compliance": {
         "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
         "returncode": 0,
-        "elapsed_s": 14.795,
+        "elapsed_s": 14.64,
         "output_tail": [
           "V0.9.3 architecture checks: 19; failed: 0"
         ]
@@ -268,7 +283,7 @@
       "audit_package_imports": {
         "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
         "returncode": 0,
-        "elapsed_s": 2.983,
+        "elapsed_s": 3.004,
         "output_tail": [
           "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
           "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",
@@ -282,7 +297,7 @@
       }
     },
     "repo_checks_file": "docs/AKD_66_REPO_CHECKS.json",
-    "repo_checks_file_sha256": "11d40e283072ffbc57a45558521d90c404d4dd5d7aef10c1c5d33f9181e9a53c"
+    "repo_checks_file_sha256": "28fc986f4cd8fb1a34d35acf1d28795e5d46158f9f40bf664aeffd61d54d7953"
   },
   "report_path": "docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
   "artifact_hashes": {
@@ -295,6 +310,8 @@
     "AKD_63": "c04495770d0117294fee10ad42f9665f7709a66b5d6f19c3663f6a5f6c426673",
     "AKD_64": "77b614614759a69e7952483d2cc6b4fe99dcbb2e68960600a333a5fae2f9417e",
     "AKD_65": "2710257e6a6ead82b16db50ee9b2bf05dfc5b236aa2b7884fbf078a445a7be9e",
+    "AKD_67": "6f8bd4adb942e41a5651bee943b605a9d4ee26e914d0d2e2dd654da8adce93bd",
+    "AKD_68": "0525db51d21277f5ef57bb899c0502877d3d96257ee80529f2c8338fa02eb5ec",
     "ADH_13": "65ec68e5367a92415faef7171e563e1f475cd6b17c2cd006306684bfbffbd485",
     "ADH_14": "23b4c416dfb0b8228bad7d23ebaa8d6dd0ac178ae9bbac4b81d635b347ffa615",
     "ADH_15": "3f220df166b02ad6e0a23c8f803fd66ea7999ff17d4034556514a9d9c4fdb662"

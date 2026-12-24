@@ -43,7 +43,6 @@ SPECIES = {
         "lower_groups": list(AR2_GROUPS),
         "upper_groups": ["ion"],
         "default_prefix": ROOT / "outputs/akd01-akd07/fac/akd33/ar2/ar2_ci/ar2_ci",
-        "print_default": ROOT / "outputs/akd01-akd07/runs/akd62-f9c8f6949122/akd33_ar2_ci.txt",
         "default_printed_ratio_median": 0.6222048160838991,
     },
 }
@@ -169,14 +168,30 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         levels = parse_fac_levels(lev_path)
         ion_config = "3p5" if name == "ar1_4s4p" else "3p4"
         ion_indices = {int(level["index"]) for level in levels if str(level["configuration"]).replace(".", "") == ion_config}
+        dense_levels_by_index = {int(level["index"]): level for level in levels}
+        default_levels = {int(level["index"]): level for level in parse_fac_levels(spec["default_prefix"].with_suffix(".lev"))}
         if name == "ar1_4s4p":
             mapping, mapping_rows = _map_levels(levels, ar1_targets)
-            # map indices 1..14 to targets; add ground index 0 manually
             mapped = set(mapping)
+            mapping_valid = len(mapping_rows) == 14 and len(set(mapping.values())) == 14
         else:
             mapping = {int(idx): target for idx, target in FAC_AR2_MAP.items()}
             mapping_rows = []
             mapped = set(mapping)
+            mapping_valid = True
+            for idx in mapping:
+                dense_level = dense_levels_by_index.get(idx)
+                default_level = default_levels.get(idx)
+                if dense_level is None or default_level is None:
+                    mapping_valid = False
+                    break
+                if (
+                    str(dense_level["configuration"]).replace(".", "") != str(default_level["configuration"]).replace(".", "")
+                    or int(dense_level["two_j"]) != int(default_level["two_j"])
+                    or str(dense_level.get("tail", "")) != str(default_level.get("tail", ""))
+                ):
+                    mapping_valid = False
+                    break
         dense_totals = _parse_cir_totals(cir_path, ion_indices, mapped)
         default_totals = _parse_cir_totals(spec["default_prefix"].with_suffix(".cir"), ion_indices, mapped)
         dense_printed = _parse_printed_ci(work / "dense.ci.txt", mapped, ion_indices)
@@ -203,6 +218,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         changes_2 = [row["ratio_dense_over_default"] for row in rate_change_rows if row["te_eV"] == 2.0 and row["ratio_dense_over_default"] is not None]
         entry.update({
             "status": "COMPLETED",
+            "mapping_validated_against_default_levels": mapping_valid,
             "level_count": len(levels),
             "ion_level_indices": sorted(ion_indices),
             "mapped_count": len(mapping_rows) if name == "ar1_4s4p" else len(mapping),
@@ -251,6 +267,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "ar1_dense_completed": results.get("ar1_4s4p", {}).get("status") == "COMPLETED",
             "ar2_dense_completed": results.get("ar2_4d4f", {}).get("status") == "COMPLETED",
             "printed_grid_ratio_improved": all(improved.values()) if improved else False,
+            "dense_level_mapping_valid": all(entry.get("mapping_validated_against_default_levels") is True for entry in results.values() if entry.get("status") == "COMPLETED"),
             "dense_rate_change_within_5pct_at_2eV": all(
                 entry.get("dense_vs_default_rate_ratio_at_2eV", {}).get("max", 99) is not None
                 and abs(entry["dense_vs_default_rate_ratio_at_2eV"]["max"] - 1.0) <= 0.05
@@ -263,7 +280,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "ar2_4d4f": "Dense 32-point grid changes 4D/4F rates by +12.2% to +13.1% at 2 eV and improves printed-grid integration agreement from median 0.622 to 0.995; the coarse default grid under-resolved the near-threshold Ar II 4D/4F rates. AKD-62 raw/ADF07 ratios would rise by about the same factor (raw ~1.02, calibrated ~0.67), so grid resolution is an additional systematic uncertainty; no baseline rate is overwritten.",
         },
         "note": "Dense grid improves printed cross-section integration agreement from ~0.82/0.62 to near unity; Ar I 4s/4p internal rates are stable (<0.45%), while Ar II 4D/4F internal rates shift by +12-13% at 2 eV, quantifying grid-resolution sensitivity without promoting any theory candidate to baseline.",
-        "status": "PASS" if all(results.get(name, {}).get("status") == "COMPLETED" for name in SPECIES) and all(improved.values()) else "CHECK",
+        "status": "PASS" if all(results.get(name, {}).get("status") == "COMPLETED" for name in SPECIES) and all(improved.values()) and all(entry.get("mapping_validated_against_default_levels") is True for entry in results.values() if entry.get("status") == "COMPLETED") else "CHECK",
     }
     write_json(output_dir / "summary.json", summary)
     write_json(TRACKED_SUMMARY, summary)

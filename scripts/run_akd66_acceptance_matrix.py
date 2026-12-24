@@ -67,6 +67,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     summary63 = _load("AKD_63_KEY_LEVELS_RADIATIVE_NETWORK_SUMMARY.json")
     summary64 = _load("AKD_64_TRACEABLE_DATASETS_SUMMARY.json")
     summary65 = _load("AKD_65_MULTICONDITION_CR_SUMMARY.json")
+    summary67 = _load("AKD_67_RR_RYDBERG_TAIL_SUMMARY.json")
+    summary68 = _load("AKD_68_DENSE_CI_GRID_SUMMARY.json")
     summary13 = _load("ADH_13_DATASET_BINDING_SUMMARY.json")
     summary15 = _load("ADH_15_QUALITY_GATE_SUMMARY.json")
     matrix = [
@@ -92,10 +94,12 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 f"AKD-61 55/17-state median ratio {summary61['configuration_convergence']['ratio_55state_over_17state_at_2eV']['median']:.3f}; "
                 f"AKD-62 large/small median ratio {summary62['basis_convergence']['ratio_large_over_small_at_2eV']['median']:.3f}; "
                 f"AKD-60 ground ionization source spread retained (ALADDIN/ADF07 ratio at 2 eV {summary60['at_2eV']['nifs_aladdin_ar1_ratio_to_adf07_dere07']:.3f}); "
+                f"AKD-67 extended RR to n<=10: 2 eV rate {summary67['tiers']['tier8_10sp9d']['rr_rate_at_2eV_m3_s']:.3e} m3/s, last step {100.0 * summary67['last_step_relative_change']:+.2f}% (still not converged); "
+                f"AKD-68 dense 32-point CI grid raised printed-grid/internal rate agreement to Ar I {summary68['results']['ar1_4s4p']['dense_printed_grid_over_cir_internal']['median']:.3f} and Ar II {summary68['results']['ar2_4d4f']['dense_printed_grid_over_cir_internal']['median']:.3f}, with Ar II 4D/4F internal rates +{100.0 * (summary68['results']['ar2_4d4f']['dense_vs_default_rate_ratio_at_2eV']['median'] - 1.0):.1f}% vs default grid; "
                 "AKD-58 low-energy DR pilot found no resonances in 1-4.5 eV."
             ),
-            "run_ids": [summary57["run_id"], summary60["run_id"], summary61["run_id"], summary62["run_id"]],
-            "gaps": ["RR Rydberg boundary beyond n<=6", "low-energy DR", "ionization source-model spread", "near-threshold printed-grid resolution"],
+            "run_ids": [summary57["run_id"], summary60["run_id"], summary61["run_id"], summary62["run_id"], summary67["run_id"], summary68["run_id"]],
+            "gaps": ["RR Rydberg boundary beyond n<=10", "low-energy DR", "ionization source-model spread", "dense-grid Ar II 4D/4F systematic uncertainty"],
         },
         {
             "dimension": "detailed_balance_and_analytic_limits",
@@ -228,6 +232,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "AKD_63": sha256_file(ROOT / "docs/AKD_63_KEY_LEVELS_RADIATIVE_NETWORK_SUMMARY.json"),
             "AKD_64": sha256_file(ROOT / "docs/AKD_64_TRACEABLE_DATASETS_SUMMARY.json"),
             "AKD_65": sha256_file(ROOT / "docs/AKD_65_MULTICONDITION_CR_SUMMARY.json"),
+            "AKD_67": sha256_file(ROOT / "docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json"),
+            "AKD_68": sha256_file(ROOT / "docs/AKD_68_DENSE_CI_GRID_SUMMARY.json"),
             "ADH_13": sha256_file(ROOT / "docs/ADH_13_DATASET_BINDING_SUMMARY.json"),
             "ADH_14": sha256_file(ROOT / "docs/ADH_14_FAC_REPRODUCIBILITY_SUMMARY.json"),
             "ADH_15": sha256_file(ROOT / "docs/ADH_15_QUALITY_GATE_SUMMARY.json"),

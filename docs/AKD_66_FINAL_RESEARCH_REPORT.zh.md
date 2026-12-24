@@ -35,7 +35,7 @@
 | 独立只读审查 | OPEN_PENDING | 仓库检查与脚本自洽性已通过；独立审查必须绑定最终提交/运行 ID，脚本不自动标记 reviewed | 等待全新只读独立审查 |
 | 数据闭环总判定 | PARTIAL_CLOSED | 数学/数值闭环 PASS；原子数据闭环 NOT CLOSED；物理可信度 CONDITIONAL；实验验证 OPEN | 不得宣称统一 CR 模型已完全闭合 |
 
-矩阵文件：`outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/akd66_acceptance_matrix.csv`；汇总：`docs/AKD_66_ACCEPTANCE_MATRIX_SUMMARY.json`。
+矩阵文件：`outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/akd66_acceptance_matrix.csv`；汇总：`docs/AKD_66_ACCEPTANCE_MATRIX_SUMMARY.json`。
 
 ## 3. 七个问题的直接回答
 
@@ -53,7 +53,7 @@
 10. **AKD-63 关键能级与辐射网络**：确认 487.99 nm 空气波长对应 NIST 真空 488.12263 nm，上能级为 3s2 3p4 (3P) 4p 2D* 5/2，NIST 能量 19.680049 eV、NIST A=8.23e7 s^-1；ADF04 同一 2J=5 身份有 index 35（19.114805 eV，A=8.79e7 s^-1 与 NIST 一致）和 index 49（21.230690 eV，A=4.26e5 s^-1 偏弱）两个候选，按 A/E1 证据选择 index 35 作为手工研究候选；FAC 4p 2J=5 流形有 5 个候选能级（18.206–20.791 eV），仅凭配置+2J 不能唯一识别。T34 共有 77 个新过程：31 对激发/退激发、9 条出射辐射、3 条电离、3 条配对 TBR；但 NIST 中以 T34 为低态的全部 42 条线对应上态都不在 53 态目标集内，因此**入射辐射通道为 0**，`formal_recommendation_ready=false`，T34 保持未验证研究候选而非正式推荐态。NIST 4p 2D*/2P* 共有 4 个目标候选态（2D*5/2、2D*3/2、2P*1/2、2P*3/2），除 T34 外均尚未建立完整通道。40 条无 A 与 40 条能序冲突全部审计、按布局贡献排序并保留为显式省略项，不伪造 A、不最近能量重映射。运行 `ecaaee1541f8`。
 11. **AKD-64 四套可追溯数据集**：通过 Hub 实际装配 `baseline_53state`、`recommended_research_candidate`、`uncertainty_low_recombination`、`uncertainty_high_recombination` 四套 53 态数据集，每套写出来源/过程/组别/等级/质量状态/转换方法；基线 53 能级、122 辐射、1368 动力学、1490 过程，求解复现旧解 <1e-8；全部 research_scenario 质量门接受并带警告，strict 全部拒绝；推荐候选 48 个过程变更，低/高情景各 58 个过程变更（含 ALADDIN/IEEJ、FAC 校准、RR/DR 0.5/2.0 倍边界缩放）。无新增能级、无 ADF11 状态拆分、无静默填充。运行 `f73e8d07f8bd`，检查全 PASS。
 12. **AKD-65 多条件 CR**：在四套 Hub 数据集上计算固定 ne 与准中性、低 T/低密度、高 T 上边界、高亚稳态初态瞬态、Te 1–4.5 eV 扫描；参比固定 ne 与准中性、低 T 的结果与基线一致；准中性在 2 eV 下 `ne=6.953e17 m^-3`，电荷平衡相对误差 <1e-8；瞬态 20% Ar I 4s 初态在 100 s 内弛豫到稳态；能级/通量/线表/线比/辐亮度守恒全部通过；Te 扫描表明 Ar III 低于 10%/5% 的上界仍在 2.0 eV（未继承旧 Te 上限，实际扫描至 4.5 eV，未外推）；不确定度传播同时保持激发-退激发与电离-TBR 配对因子同向。运行 `7cc4c031526c`，PASS。
-13. **AKD-66 验收矩阵与图件**：汇总 12 项验收维度；生成论文风格双面板图 `fig_akd66_acceptance`（RR 层级收敛与多条件 Ar III 工作域扫描）；运行 `b428cc5a0bd7`。`PARTIAL_CLOSED` 判定与 OPEN_PENDING 独立审查状态写明。
+13. **AKD-66 验收矩阵与图件**：汇总 12 项验收维度；生成论文风格双面板图 `fig_akd66_acceptance`（RR 层级收敛与多条件 Ar III 工作域扫描）；运行 `7ea6bdcf33b3`。`PARTIAL_CLOSED` 判定与 OPEN_PENDING 独立审查状态写明。
 
 ### 问题 2：独立核验与质量改进有哪些？
 
@@ -135,11 +135,11 @@
 | AKD-63 关键能级网络 | `scripts/run_akd63_key_levels_radiative_network.py` | `ecaaee1541f8` | `docs/AKD_63_KEY_LEVELS_RADIATIVE_NETWORK_SUMMARY.json` |
 | AKD-64 可追溯数据集 | `scripts/run_akd64_traceable_datasets.py` | `f73e8d07f8bd` | `docs/AKD_64_TRACEABLE_DATASETS_SUMMARY.json` |
 | AKD-65 多条件 CR | `scripts/run_akd65_multicondition_cr.py` | `7cc4c031526c` | `docs/AKD_65_MULTICONDITION_CR_SUMMARY.json` |
-| AKD-66 验收矩阵 | `scripts/run_akd66_acceptance_matrix.py` | `b428cc5a0bd7` | `docs/AKD_66_ACCEPTANCE_MATRIX_SUMMARY.json` |
+| AKD-66 验收矩阵 | `scripts/run_akd66_acceptance_matrix.py` | `7ea6bdcf33b3` | `docs/AKD_66_ACCEPTANCE_MATRIX_SUMMARY.json` |
 | AKD-67 RR Rydberg 尾部 | `scripts/run_akd67_rr_rydberg_tail.py` | `1e5b0f3b3d70` | `docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json` |
-| AKD-68 密集 CI 网格 | `scripts/run_akd68_dense_ci_grid.py` | `98a45974a55b` | `docs/AKD_68_DENSE_CI_GRID_SUMMARY.json` |
+| AKD-68 密集 CI 网格 | `scripts/run_akd68_dense_ci_grid.py` | `690a4a7eafd6` | `docs/AKD_68_DENSE_CI_GRID_SUMMARY.json` |
 
-本地运行根目录遵循 `outputs/akd01-akd07/runs/<milestone>-<run_id>/`；FAC 工作目录在 `outputs/adh01-08/fac/`；四套 AKD-64 数据集 JSON 与逐过程 provenance CSV 位于 `outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/`（约 2 MB 量级，本地保留、未跟踪）。图表位于 `outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/figures/fig_akd66_acceptance.{svg,pdf,png}`。
+本地运行根目录遵循 `outputs/akd01-akd07/runs/<milestone>-<run_id>/`；FAC 工作目录在 `outputs/adh01-08/fac/`；四套 AKD-64 数据集 JSON 与逐过程 provenance CSV 位于 `outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/`（约 2 MB 量级，本地保留、未跟踪）。图表位于 `outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.{svg,pdf,png}`。
 
 ## 5. 仓库检查结果
 
@@ -150,7 +150,7 @@
 - `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：PASSED（23 core markdown files，18 labs，0 broken links，0 missing repo anchors）
 - `.venv/Scripts/python.exe -m scripts.check_architecture_compliance`：V0.9.3 architecture checks: 19; failed: 0（检查后还原本地生成的 `docs/reports/` 文件）
 - `.venv/Scripts/python.exe -m scripts.audit_package_imports --check`：modules=525, package_edges=128；V0.3 依赖边界与 L0–L6 架构边界通过
-- 实测仓库检查记录文件：`docs/AKD_66_REPO_CHECKS.json`（由 `scripts/run_akd66_repo_checks.py` 实际执行生成，记录固定 HEAD `dce84f1`、全部命令退出码 0 与输出尾段；架构检查生成的本地 `docs/reports/` 已逐字节还原）
+- 实测仓库检查记录文件：`docs/AKD_66_REPO_CHECKS.json`（由 `scripts/run_akd66_repo_checks.py` 实际执行生成，记录固定 HEAD `5e1576a`（含未提交 AKD-67/68 优化改动的实测工作树，`working_tree_dirty=true` 已在记录中显式登记）、全部命令退出码 0 与输出尾段；架构检查生成的本地 `docs/reports/` 已逐字节还原）
 
 ## 6. 保留边界与后续优先事项
 

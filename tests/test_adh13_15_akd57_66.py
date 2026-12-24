@@ -144,6 +144,7 @@ def test_akd67_akd68_rydberg_tail_and_dense_ci_grid() -> None:
     assert dense["checks"]["ar1_dense_completed"] is True
     assert dense["checks"]["ar2_dense_completed"] is True
     assert dense["checks"]["printed_grid_ratio_improved"] is True
+    assert dense["checks"]["dense_level_mapping_valid"] is True
     assert dense["results"]["ar1_4s4p"]["dense_printed_grid_over_cir_internal"]["median"] > 0.99
     assert dense["results"]["ar2_4d4f"]["dense_printed_grid_over_cir_internal"]["median"] > 0.99
     assert dense["results"]["ar2_4d4f"]["dense_vs_default_rate_ratio_at_2eV"]["median"] > 1.1
