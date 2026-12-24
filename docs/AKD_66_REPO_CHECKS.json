@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-24T16:43:41.669248+00:00",
+  "git_head": "dce84f152192e15cffc6231177d8530ec0fe27d0",
+  "script": "scripts/run_akd66_repo_checks.py",
+  "all_returncode_zero": true,
+  "checks": {
+    "ruff": {
+      "command": ".venv\\Scripts\\python.exe -m ruff check .",
+      "returncode": 0,
+      "elapsed_s": 0.119,
+      "output_tail": [
+        "All checks passed!"
+      ]
+    },
+    "mypy": {
+      "command": ".venv\\Scripts\\python.exe -m mypy src backend",
+      "returncode": 0,
+      "elapsed_s": 0.56,
+      "output_tail": [
+        "Success: no issues found in 525 source files"
+      ]
+    },
+    "targeted_pytest": {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
+      "returncode": 0,
+      "elapsed_s": 45.956,
+      "output_tail": [
+        "...............................                                          [100%]",
+        "31 passed in 44.76s"
+      ]
+    },
+    "arspectwin_verify": {
+      "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
+      "returncode": 0,
+      "elapsed_s": 33.244,
+      "output_tail": [
+        "rendering chunks...",
+        "computing gzip size...",
+        "dist/index.html                   0.46 kB │ gzip:   0.30 kB",
+        "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
+        "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
+        "",
+        "\u001b[32m✓ built in 200ms\u001b[39m",
+        "Full-stack verification passed."
+      ]
+    },
+    "verify_textbook": {
+      "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
+      "returncode": 0,
+      "elapsed_s": 0.252,
+      "output_tail": [
+        "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
+      ]
+    },
+    "architecture_compliance": {
+      "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
+      "returncode": 0,
+      "elapsed_s": 14.795,
+      "output_tail": [
+        "V0.9.3 architecture checks: 19; failed: 0"
+      ]
+    },
+    "architecture_note": "generated docs/reports files restored byte-for-byte after local check",
+    "audit_package_imports": {
+      "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
+      "returncode": 0,
+      "elapsed_s": 2.983,
+      "output_tail": [
+        "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
+        "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",
+        "Legacy forward exports, reported separately: arspectwin.spectra.forward -> arspectwin.forward (src/arspectwin/spectra/forward.py:12, src/arspectwin/spectra/forward.py:22, src/arspectwin/spectra/forward.py:6, src/arspectwin/spectra/forward.py:9)",
+        "modules=525 package_edges=128",
+        "package_cycles=[['arspectwin.datasets', 'arspectwin.identifiability', 'arspectwin.infer', 'arspectwin.learn', 'arspectwin.platform', 'arspectwin.simulate']]",
+        "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.identifiability.m1_width_profile_figures', 'arspectwin.identifiability.m1_width_profile_run'], ['arspectwin.infer.m1_planned_exposure_atlas', 'arspectwin.infer.m1_planned_exposure_atlas_figures'], ['arspectwin.kinetics.closure', 'arspectwin.kinetics.reduced'], ['arspectwin.platform.m1_archive_readers', 'arspectwin.platform.m1_session_archive'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]",
+        "V0.3 dependency boundaries passed.",
+        "L0-L6 architecture boundaries passed."
+      ]
+    }
+  }
+}

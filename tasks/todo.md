@@ -4380,3 +4380,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：验证了“纸质文献可作为交叉核验和线索来源，但旧/舍入 A 值不能替代当前 NIST ASD”；NIFS-DATA-072/054 为复合与激发态电离缺口提供下一步 OCR/文献线索；本轮没有新增可用于闭合 Ar II→Ar I 复合或 4D/4F/4s4p 电离的数值数据，缺口结论不变。
 5. **已知问题与未运行项**：NIFS-DATA 报告为扫描图像，需 OCR/人工核对；纸质转录为本地版权受限材料，不入库不再分发；HITRAN/MSU/Wiley Appendix H 未下载数值（Wiley 旧链接仅跳转商店）；独立审查 pending；分支改动未提交/未推送。
 6. **接续计划**：对 NIFS-DATA-072/054 做人工/OCR 选页提取并回写候选（需单位/页码/双重校验）；继续检索开放态分辨复合数据；人工审查纸质候选与来源差异后再决定是否提交/推送。接手建议：任务与起始提交=分支 `codex/adh13-literature-backfill`（基于 main `207dbd0`，当前改动未提交）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理文献数字化/审查模型，实际 ID 由接手者核实｜工作模式与推理档=人工/OCR 提取与独立只读审查、high｜选择理由=涉及版权材料本地转录、旧印刷值与 NIST 差异判断｜交付与验收=核对 run `f755a78d31a2`、21 passed、扫描报告未伪造数值、缺口状态不变后再决定提交/合并。
+
+## 2026-12-25 ADH-13—15 + AKD-57—66 过夜闭环收尾
+
+- 改动：完成 ADH-13—15 数据集绑定/FAC 可追溯复算/科学质量门与 AKD-57—66 全部脚本、摘要、验收矩阵、最终报告和 `tests/test_adh13_15_akd57_66.py`；新增 `models.user_energy_grid_eV` 与 FAC RR 网格修复。
+- 能力：可分来源装配真实 CR 数据集并过科学质量门；FAC 自定义网格 RR 与分级组态收敛检查；DR/AI 接口与 CRM 支化探针；多源电离/复合/级联对比；4s/4p 与 4D/4F 映射、绝对单位与基组收敛；四套可追溯数据集与多条件固定 ne/准中性/瞬态 CR、谱线守恒和配对不确定度传播。
+- 命令与结果：`.venv/Scripts/python.exe -m ruff check .` 全通过；`python -m mypy src backend` 525 文件通过；定向 pytest 31 passed；`python -m arspectwin.verify` 全栈通过；`python docs/textbook/verify_textbook.py` 通过；`python -m scripts.check_architecture_compliance` 19/19，`audit_package_imports --check` 通过（`docs/reports` 已还原）。本地运行 ID：`f29e36f4287e`、`81f3413e301b`、`01bb1c4e4766`、`18db350073f6`、`d335118d3184`、`ff1562ae019a`、`ad706ecc6d03`、`6cf018e6eb3b`、`85aab9a1da44`、`ecaaee1541f8`、`f73e8d07f8bd`、`7cc4c031526c`、`b428cc5a0bd7`。
+- 科学影响：推荐研究候选在 2 eV 下 Ar III 分数由 0.041797 变为 0.039174（-6.28%），可见总辐亮度 +0.277%；FAC tier4 RR 1.4538e-19 相对 ADF11 ACD 2.138 倍但仍未收敛；T34 仍为候选且缺少入射辐射通道；结构/随机不确定度显示来源差异仍主导绝对布局。
+- 已知问题与未运行项：Rydberg n>=7 外推、低能 DR、40+40 缺口、4p 2D*/2P* 完整网络、Ar III 高离子边界、实验数据与独立审查均未闭合；未做生产/冻结契约修改，未做实验标定。
+- 接续计划：接手建议｜起始提交 `dce84f1`｜平台 Codex 或 Antigravity 独立只读会话｜模型 ID 由接手者核实（备选可用 DeepSeek 只读审查）｜模式：固定提交只读审查，推理档以平台可用为准｜选择理由：最终交付前必须完成不受本轮上下文影响的独立审查并绑定运行 ID｜交付与验收：只读审查报告绑定 `dce84f1` 与上述运行 ID，逐项核对质量门/数据来源/守恒/未闭合声明；若需修复，另开修复提交并重算受影响结果，不自动标记 reviewed。

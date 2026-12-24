@@ -208,16 +208,16 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "independent_review": "OPEN_PENDING",
         },
         "figures": figures,
-        "repo_checks": {
-            "ruff_check_all": "All checks passed!",
-            "mypy_src_backend": "Success: no issues found in 525 source files",
-            "targeted_pytest_adh_akd": "31 passed in 50.34s",
-            "arspectwin_verify": "Full-stack verification passed (backend 43 passed; frontend lint 0 warning/0 error; vite build passed)",
-            "verify_textbook": "Textbook verification PASSED: 23 core markdown files, 18 labs, 0 broken links, 0 missing repo anchors",
-            "architecture_compliance": "V0.9.3 architecture checks: 19; failed: 0",
-            "audit_package_imports": "modules=525 package_edges=128; V0.3 dependency boundaries passed; L0-L6 architecture boundaries passed",
-            "report_path": "docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
-        },
+        "repo_checks": (
+            {
+                **json.loads((ROOT / "docs/AKD_66_REPO_CHECKS.json").read_text(encoding="utf-8")),
+                "repo_checks_file": "docs/AKD_66_REPO_CHECKS.json",
+                "repo_checks_file_sha256": sha256_file(ROOT / "docs/AKD_66_REPO_CHECKS.json"),
+            }
+            if (ROOT / "docs/AKD_66_REPO_CHECKS.json").is_file()
+            else {"available": False, "reason": "docs/AKD_66_REPO_CHECKS.json not generated"}
+        ),
+        "report_path": "docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
         "artifact_hashes": {
             "AKD_57": sha256_file(ROOT / "docs/AKD_57_RR_GRADED_CONFIG_SUMMARY.json"),
             "AKD_58": sha256_file(ROOT / "docs/AKD_58_FAC_DR_FEASIBILITY_SUMMARY.json"),

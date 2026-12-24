@@ -899,3 +899,12 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 缺口未变：Ar II→Ar I 态分辨 RR/DR/级联、Ar II 4D/4F、Ar I 4s/4p 激发态电离仍未补齐；40 对无 A/能序冲突未静默填充；NIFS-DATA-072/054 列为下一轮 OCR/人工核对优先对象。
 - [x] 验证：`pytest tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 21 passed；架构 19/19、audit imports、Ruff、mypy data_hub、verify_textbook 通过；新增报告 `docs/ADH_13_LITERATURE_BACKFILL_REPORT.zh.md`、摘要 `docs/ADH_13_LITERATURE_BACKFILL_SUMMARY.json`、脚本 `scripts/run_adh13_literature_backfill.py`、测试 `tests/test_adh13_literature_backfill.py`；分支 `codex/adh13-literature-backfill`，未提交/未推送，独立审查 OPEN_PENDING。
 
+
+## 2026-12-25 ADH-13—15 + AKD-57—66 Ar I/Ar II CR 数据闭环过夜开发
+
+- [x] ADH-13—15：完成真实来源绑定数据集装配、FAC 可追溯复算/真实取消与 CR 科学质量门；运行 `f29e36f4287e` / `81f3413e301b` / `01bb1c4e4766`，质量门与负例检查全部 PASS；基线 53 态、122 辐射、1368 动力学精确复现。
+- [x] AKD-57—59：完成 5 级 FAC 分级组态 RR（tier4 2 eV = 1.4538e-19 m^3 s^-1，最后一步 +13.3% 未平台）、DR 接口/CRM 探针（低能 1–4.5 eV 无共振，不伪造低能 DR）、复合/级联/有效系数对比（显式模型总有效/ADF11 ACD = 41.15，不拆分 ADF11、不把残量当 DR）。
+- [x] AKD-60—62：完成 Ar I 基态电离原始截面与统一积分仲裁（ALADDIN/IEEJ/Puech/FAC/ADF07 阈值、单位、插值与截断诊断；来源全部保留）；Ar I 4s/4p 14/14 映射与绝对速率/单位核验；Ar II 4D/4F 8/8 映射、FAC raw/校准对 ADF07 全温比较、小/大基组收敛及配对 TBR 重建（往返误差 0）。
+- [x] AKD-63—66：完成 487.99 nm/T34 通道与 40+40 缺口审计（T34 入射辐射通道缺失，保持候选）；通过 Hub 装配 4 套可追溯数据集（基线/推荐候选/低复合/高复合）；完成固定 ne/准中性/低 T/高亚稳态初态/Te 扫描 CR、谱线/线比/守恒/配对不确定度传播与验收矩阵；最终报告 `docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md`。
+- [x] 验证：Ruff 全库通过；mypy 525 文件通过；定向 pytest 31 passed；`arspectwin.verify` 全栈通过；`verify_textbook.py` 通过；架构守卫 19/19 通过；包导入边界检查通过（本地生成报告已还原）。实现提交 `dce84f1`。
+- [ ] 未闭合：FAC RR Rydberg n>=7、低能态分辨 DR、无 A/能序冲突 40+40、4p 2D*/2P* 与 T34 入射通道、Ar II 4D/4F 独立理论、实验 E4–E6 及独立只读审查；所有新数据均保持 research_only/production_admission=false，不改冻结契约与生产门禁。
