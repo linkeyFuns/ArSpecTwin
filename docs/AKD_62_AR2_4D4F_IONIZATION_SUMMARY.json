@@ -1,0 +1,392 @@
+{
+  "milestone": "AKD-62 Ar II 4D/4F ionization mapping, units, ADF07 comparison, basis convergence and paired TBR scenarios",
+  "date": "2026-12-25",
+  "run_id": "85aab9a1da44",
+  "output_root": "outputs/akd01-akd07/runs/akd62-85aab9a1da44",
+  "elapsed_s": 18.430677299998933,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "8 low 3d Ar II 4D/4F initial states (3s2 3p4(3P)3d); 4p 4D* states remain separate baseline/profile processes",
+  "initial_states": {
+    "target_state_ids": [
+      "ArII:T04",
+      "ArII:T05",
+      "ArII:T06",
+      "ArII:T07",
+      "ArII:T13",
+      "ArII:T14",
+      "ArII:T15",
+      "ArII:T16"
+    ],
+    "mapped_count": 8,
+    "all_target_mapped_uniquely": true,
+    "mapping_rows_local_csv": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd62_initial_state_mapping.csv",
+    "electron_count_check": {
+      "mapped_initial_electron_counts": [
+        17
+      ],
+      "final_ion_electron_counts": [
+        16
+      ],
+      "initial_are_17": true,
+      "final_are_16": true
+    },
+    "initial_electron_count": 17,
+    "final_electron_count": 16
+  },
+  "thresholds_eV": {
+    "ArII:T04": {
+      "fac_thresholds_eV": [
+        10.4060454,
+        10.5329786,
+        12.3155881
+      ],
+      "adf07_threshold_eV": 11.271911811757441,
+      "fac_minus_adf07_eV": [
+        -0.8658664117574411,
+        -0.7389332117574412,
+        1.0436762882425583
+      ]
+    },
+    "ArII:T05": {
+      "fac_thresholds_eV": [
+        10.422972,
+        10.5499052,
+        10.6488753,
+        12.3325147,
+        15.1244316
+      ],
+      "adf07_threshold_eV": 11.271911811757441,
+      "fac_minus_adf07_eV": [
+        -0.8489398117574414,
+        -0.7220066117574415,
+        -0.6230365117574408,
+        1.0606028882425598,
+        3.8525197882425584
+      ]
+    },
+    "ArII:T06": {
+      "fac_thresholds_eV": [
+        10.3902386,
+        10.5171718,
+        10.6161419,
+        12.2997813,
+        15.0916982
+      ],
+      "adf07_threshold_eV": 11.271911811757441,
+      "fac_minus_adf07_eV": [
+        -0.8816732117574411,
+        -0.7547400117574412,
+        -0.6557699117574405,
+        1.0278694882425583,
+        3.8197863882425587
+      ]
+    },
+    "ArII:T07": {
+      "fac_thresholds_eV": [
+        10.3337759,
+        10.4607091,
+        10.5596792,
+        12.2433186,
+        15.0352355
+      ],
+      "adf07_threshold_eV": 11.271911811757441,
+      "fac_minus_adf07_eV": [
+        -0.9381359117574419,
+        -0.8112027117574403,
+        -0.7122326117574413,
+        0.9714067882425592,
+        3.7633236882425596
+      ]
+    },
+    "ArII:T13": {
+      "fac_thresholds_eV": [
+        9.40096937,
+        11.3105121
+      ],
+      "adf07_threshold_eV": 9.943917062695041,
+      "fac_minus_adf07_eV": [
+        -0.5429476926950407,
+        1.3665950373049593
+      ]
+    },
+    "ArII:T14": {
+      "fac_thresholds_eV": [
+        9.4210247,
+        9.54795792,
+        11.3305674
+      ],
+      "adf07_threshold_eV": 9.943917062695041,
+      "fac_minus_adf07_eV": [
+        -0.5228923626950408,
+        -0.39595914269504107,
+        1.3866503373049586
+      ]
+    },
+    "ArII:T15": {
+      "fac_thresholds_eV": [
+        9.32723906,
+        9.45417228,
+        9.55314236,
+        11.2367818,
+        14.0286987
+      ],
+      "adf07_threshold_eV": 9.943917062695041,
+      "fac_minus_adf07_eV": [
+        -0.6166780026950409,
+        -0.4897447826950412,
+        -0.39077470269504033,
+        1.2928647373049582,
+        4.084781637304959
+      ]
+    },
+    "ArII:T16": {
+      "fac_thresholds_eV": [
+        9.22220787,
+        9.34914109,
+        9.44811117,
+        11.1317506,
+        13.9236675
+      ],
+      "adf07_threshold_eV": 9.943917062695041,
+      "fac_minus_adf07_eV": [
+        -0.721709192695041,
+        -0.5947759726950412,
+        -0.4958058926950404,
+        1.187833537304959,
+        3.9797504373049595
+      ]
+    }
+  },
+  "final_branches": {
+    "final_ion_levels": [
+      {
+        "fac_index": 112,
+        "configuration": "3p4",
+        "two_j": 4,
+        "energy_eV": 26.4969964,
+        "electron_count": 16,
+        "tail": "3p+2(4)4"
+      },
+      {
+        "fac_index": 113,
+        "configuration": "3p4",
+        "two_j": 2,
+        "energy_eV": 26.6239296,
+        "electron_count": 16,
+        "tail": "3p-1(1)1.3p+3(3)2"
+      },
+      {
+        "fac_index": 114,
+        "configuration": "3p4",
+        "two_j": 0,
+        "energy_eV": 26.7228996,
+        "electron_count": 16,
+        "tail": "3p+4(0)0"
+      },
+      {
+        "fac_index": 119,
+        "configuration": "3p4",
+        "two_j": 4,
+        "energy_eV": 28.4065391,
+        "electron_count": 16,
+        "tail": "3p-1(1)1.3p+3(3)4"
+      },
+      {
+        "fac_index": 120,
+        "configuration": "3p4",
+        "two_j": 0,
+        "energy_eV": 31.198456,
+        "electron_count": 16,
+        "tail": "3p+2(0)0"
+      }
+    ],
+    "final_level_count": 5,
+    "fac_branch_rows_local_csv": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd62_final_branches.csv",
+    "baseline_branch_rows_local_csv": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd62_baseline_branches_at_2eV.csv",
+    "note": "FAC partial rates summed over all 5 Ar III 3p4 final fine-structure levels; branch fractions compared with baseline model branches and preserved during scenario rebuild"
+  },
+  "fac_absolute_units": {
+    "rate_conversion": "FAC .cir printed rate column * 1e-16 m3/s per 10^-10 cm3/s; cross-section printed column * 1e-24 m2 per 10^-20 cm2",
+    "large_source": {
+      "lev_sha256": "d1071f8b976f62d15996e3332f021087e79e5405211bb7488f139623591cf345",
+      "cir_sha256": "645364b9d7bf0f3dec232c0b8656748f73c3b2a41395f69db8ff957a840c186d",
+      "block_count": 504
+    },
+    "akd33_large_source": {
+      "lev_sha256": "2218fbcd28f5a177160d5fe78632c68ea3601fefb7db882e4dd7da9a0fd58f93",
+      "cir_sha256": "310856b0729ed06f8e243439415ae26e629119d421125666e2a8157325e0d154",
+      "block_count": 504
+    },
+    "large_vs_akd33_max_relative_rate_difference_at_2eV": 2.612436181977089e-06,
+    "large_matches_akd33_rates_within_1e-5": true,
+    "cross_section_printed_grid_verification": {
+      "printed_info": {
+        "available": true,
+        "returncode": 0,
+        "printed_table_local": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd33_ar2_ci.txt"
+      },
+      "rows": [
+        {
+          "target_state_id": "ArII:T05",
+          "fac_index": 5,
+          "cir_internal_rate_2eV_m3_s": 2.005958032799999e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 1.243550863639858e-16,
+          "printed_grid_over_cir_internal": 0.6199286541922607
+        },
+        {
+          "target_state_id": "ArII:T04",
+          "fac_index": 6,
+          "cir_internal_rate_2eV_m3_s": 2.0691315000000044e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 1.2830177725107591e-16,
+          "printed_grid_over_cir_internal": 0.6200755111556499
+        },
+        {
+          "target_state_id": "ArII:T06",
+          "fac_index": 7,
+          "cir_internal_rate_2eV_m3_s": 2.030937404499995e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 1.2592837349352508e-16,
+          "printed_grid_over_cir_internal": 0.620050491041736
+        },
+        {
+          "target_state_id": "ArII:T07",
+          "fac_index": 8,
+          "cir_internal_rate_2eV_m3_s": 2.0994946102299947e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 1.30189497128473e-16,
+          "printed_grid_over_cir_internal": 0.6200992205176991
+        },
+        {
+          "target_state_id": "ArII:T14",
+          "fac_index": 11,
+          "cir_internal_rate_2eV_m3_s": 3.741394600000009e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 2.335791602871463e-16,
+          "printed_grid_over_cir_internal": 0.624310411650099
+        },
+        {
+          "target_state_id": "ArII:T13",
+          "fac_index": 12,
+          "cir_internal_rate_2eV_m3_s": 3.9822422799999993e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 2.487558638319163e-16,
+          "printed_grid_over_cir_internal": 0.6246628063823287
+        },
+        {
+          "target_state_id": "ArII:T15",
+          "fac_index": 13,
+          "cir_internal_rate_2eV_m3_s": 3.8278346999999955e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 2.3902743199989436e-16,
+          "printed_grid_over_cir_internal": 0.6244455435860243
+        },
+        {
+          "target_state_id": "ArII:T16",
+          "fac_index": 14,
+          "cir_internal_rate_2eV_m3_s": 4.021373035999991e-16,
+          "printed_cross_section_grid_rate_2eV_m3_s": 2.5123647768432047e-16,
+          "printed_grid_over_cir_internal": 0.6247529772423754
+        }
+      ],
+      "median_printed_grid_over_cir_internal_at_2eV": 0.6222048160838991,
+      "min_printed_grid_over_cir_internal_at_2eV": 0.6199286541922607,
+      "max_printed_grid_over_cir_internal_at_2eV": 0.6247529772423754,
+      "unit_evidence": "FAC CIMaxwell .cir rate column uses 10^-10 cm3/s convention (verified in AKD-61 by source formula and printed cross-section integration); independent Maxwell integration of PrintCITable column 3 (10^-20 cm2) is order-unity consistent."
+    }
+  },
+  "fac_vs_adf07": {
+    "rows_local_csv": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd62_fac_vs_adf07_rates.csv",
+    "ratio_fac_raw_over_adf07_term_at_2eV": {
+      "min": 0.8660635648148153,
+      "max": 0.9308733879629592,
+      "median": 0.903496893895987
+    },
+    "ratio_fac_calibrated_over_adf07_term_at_2eV": {
+      "min": 0.5688601608027424,
+      "max": 0.6114294685481082,
+      "median": 0.5934476512198581
+    },
+    "fac_ground_raw_over_adf07_ground_at_2eV": 1.5224542418169635,
+    "raw_shape_ratio_normalized_to_2eV_min_max_1_4p5eV": [
+      0.9243044211223992,
+      1.7505691139296857
+    ],
+    "note": "FAC raw and FAC-calibrated-to-ADF07-ground are retained as separate scenarios; disagreement is not averaged or hidden"
+  },
+  "basis_convergence": {
+    "available": true,
+    "small_basis_groups": [
+      "g",
+      "s",
+      "p",
+      "d",
+      "ion"
+    ],
+    "small_result_status": "completed",
+    "small_work_directory": "outputs/adh01-08/fac/akd62_ar2_4d4f_small_12759771b2b1_radfc81c3",
+    "small_level_count": 64,
+    "large_level_count": 121,
+    "small_to_large_index_map": {
+      "5": 6,
+      "6": 8,
+      "7": 9,
+      "8": 10,
+      "11": 11,
+      "12": 12,
+      "13": 13,
+      "14": 14
+    },
+    "ratio_large_over_small_at_2eV": {
+      "count": 8,
+      "min": 1.0938021983396564,
+      "max": 1.1917674235651583,
+      "median": 1.1434926215116674
+    },
+    "rows_local_csv": "outputs/akd01-akd07/runs/akd62-85aab9a1da44/akd62_basis_convergence.csv",
+    "note": "Targeted small basis includes g,s,p,d,ion and computes 4D/4F partial ionization rates; large adds 5s,5p,4d groups"
+  },
+  "paired_process_scenarios": {
+    "FAC_4D4F_raw": {
+      "te_eV": 2.0,
+      "fractions": {
+        "ArI": 0.34804101534056753,
+        "ArII": 0.612784718239504,
+        "ArIII": 0.03917426641992855
+      },
+      "ArIII_fraction_relative_change_vs_baseline": -0.06275257017830416,
+      "max_key_line_relative_change_vs_baseline": 0.002809268917028026,
+      "relative_residual": 1.9781030187411696e-20,
+      "tbr_pairing": {
+        "process_count_changed_ionization": 24,
+        "tbr_roundtrip_max_relative_error": 0.0,
+        "tbr_roundtrip_checked_count": 24
+      },
+      "note": "scenario only; baseline 53-state dataset unchanged; ionization/TBR pair rebuilt using original thresholds and baseline branch fractions"
+    },
+    "FAC_4D4F_calibrated_to_ADF07_ground": {
+      "te_eV": 2.0,
+      "fractions": {
+        "ArI": 0.3510437107936993,
+        "ArII": 0.6180715125344597,
+        "ArIII": 0.03088477667184063
+      },
+      "ArIII_fraction_relative_change_vs_baseline": -0.2610792695897406,
+      "max_key_line_relative_change_vs_baseline": 0.011683111846067644,
+      "relative_residual": 2.901978304415981e-20,
+      "tbr_pairing": {
+        "process_count_changed_ionization": 24,
+        "tbr_roundtrip_max_relative_error": 0.0,
+        "tbr_roundtrip_checked_count": 24
+      },
+      "note": "scenario only; baseline 53-state dataset unchanged; ionization/TBR pair rebuilt using original thresholds and baseline branch fractions"
+    }
+  },
+  "source_bounds": {
+    "fac_raw_over_adf07_2eV_range": [
+      0.8660635648148153,
+      0.9308733879629592
+    ],
+    "fac_calibrated_over_adf07_2eV_range": [
+      0.5688601608027424,
+      0.6114294685481082
+    ],
+    "retention": "Both raw FAC and calibrated FAC source scenarios and the ADF07 baseline are retained as bounds; no averaging into a single rate and no deletion of a source"
+  },
+  "status": "COMPLETED"
+}
