@@ -4236,3 +4236,75 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：电离实接后 Ar I 基态电离显著高于旧参数化（2 eV 附近 ADF07/Puech 相互接近），2 eV 电荷分数由旧的 0.960764/0.037928/0.001308 变为 0.347091/0.611112/0.041797；这说明旧 ATM-01 参数化电离 k0 被远低估，但新结果仍由 C 级近似、未映射态和封闭 Ar III 限制，不得当作已验证预测。缺失 A 情景表明 40 对无 A 辐射可显著改变 top-8 线（最大 88.95%），必须补齐；逐层检查表明当前 53 态下关键谱线尚未收敛。
 5. **已知问题与未运行项**：当前 AKD-24—30 改动独立科学审查 pending；40 对能量次序冲突与 40 对无 A 仍待人工补齐/映射；无本地验证的 Arnold DR 拟合；ADF11 有效系数未混入；准中性低 ne 1 点因矩阵秩边界失败；Ar III 封闭/高 Te 边界与 C 级主导；无实验验证/E4–E6；未推送 PR 更新。
 6. **接续计划**：固定本轮提交做全新只读独立科学审查（绑定实际 commit/run ID）；审查通过后由负责人决定推送 PR #59 更新/合并；后续优先补齐无 A 发光数据与能量次序人工映射、扩大能级层集并重做逐层收敛。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 本轮提交｜智能体或平台｜全新只读独立审查会话（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜独立只读审查、`high`｜选择理由｜需核对全曲线/分支物理、缺失 A 误差预算、准中性边界、统一数据集/光谱和 ATM-13 绑定修复｜交付与验收｜Critical/Required 报告绑定实际 commit/run ID、测试与重放通过、冻结契约不变。
+
+## 2026-12-24 AKD-31—AKD-38 科学收敛与诊断能力验证
+
+1. **改动**：新增 `scripts/akd31_radiative_integration.py`、`scripts/run_akd31_38_science_convergence.py`、`scripts/fac_inputs/akd33_pfac_excited_ion.py`、`tests/test_akd31_radiative_integration.py`、`tests/test_akd31_38_science.py`、报告 `docs/AKD_31_38_SCIENCE_REPORT.zh.md` 与跟踪摘要 `docs/AKD_31_38_SCIENCE_SUMMARY.json`；保留 AKD-24—30 旧结果与冻结契约；未改生产物理/门禁。
+2. **能力**：AKD-31 绝对辐射核对与细网格/理想/仪器卷积守恒；AKD-32 数据映射、详细平衡、电离/TBR 配对与不确定度矩阵；AKD-33 FAC 激发态电离补算形状交叉、过程通量/灵敏度排序与 ADF11 隔离；AKD-34 嵌套能级收敛、ArIII 适用域与解析极限；AKD-35 相关不确定性传播与基准边界；AKD-36 理想/阵列/扫描/时间门仪器正演；AKD-37 参数网格 Fisher/CRLB、仪器变异、线组合、Profile Likelihood 与扰动模型非线性反演；AKD-38 科研报告/图表/测试。
+3. **命令与结果**：`python -m scripts.run_akd31_38_science_convergence` → run `3846f97df43f`，约 36.9 s；AKD-31 解析总能量 0.011940 W m^-2 sr^-1，旧粗网格误差 84.89%，修正误差 1.03e-8（PASS）；AKD-32 552 对详细平衡最大能隙标准差 1.37e-14 eV，15 项检查含 1 项 REVIEW（Puech/ADF07 中位比 0.829）；AKD-33 FAC 形状 7 行，ADF04 通量最大，RR/DR 关键线块变化 32.8%；AKD-34 53 态未收敛，ArIII≥10% 起始 2.25 eV；ADF07/ADF11 集总 ArIV 边界情景 4.0/4.5 eV ArIV 分数 4.7–16.4%；AKD-35 ArII 线比 0.556 [0.456,0.682]、ArIII 分数 [0.0168,0.128]；AKD-36 阵列/扫描面积误差 3.70e-6/2.74e-8；AKD-37 25 可辨识/10 弱/0 基线不可辨识、仪器变体 13/5/3、多时间窗 35 点全可辨识（中位 σlnTe/σlnNe=0.00148/0.0174）、18 反演 18 成功但 95% 覆盖 Te 0.611/Ne 0.056；`pytest tests/test_akd31_radiative_integration.py tests/test_akd31_38_science.py tests/test_akd24_rate_conversion.py tests/test_akd27_quasineutral_numeric.py tests/test_akd19_23_cr_full_research.py -q` → 12 passed；Ruff 全库、mypy 506 文件、`arspectwin.verify`（后端 43 passed、前端 lint/build）与教材检查通过；6 幅 v2 图生成并校验 canvas/宽度。
+4. **科学影响**：纠正 AKD-29 绝对光谱错误并解释根因为粗网格遗漏本征窄线，而非线公式；证明旧 ADF04 转换详细平衡数值自洽但 NIST/ADF 能隙差 0.359 eV 及 40+40 缺失仍是系统误差；FAC/ADF11 仅作理论/上下文，不冒充实验或可信逐态数据；关键谱线在 53 态上限未收敛、ArIII 封闭边界限制高 Te；不确定性与模型失配主导诊断能力，线性 Fisher 区间严重欠覆盖，所有诊断结论必须条件化。
+5. **已知问题与未运行项**：当前改动独立科学审查 pending；无 E4–E6 实验验证；ArII/III 低电荷 RR/DR/级联、缺失 A、能量次序冲突、FAC 绝对单位与唯一态映射尚未闭合；未修改旧结果、未推送；无 ADF08/09 或已验证 Arnold 拟合。
+6. **接续计划**：固定本轮提交做全新只读独立科学审查（绑定实际 commit/run ID）；审查后由负责人决定提交/推送 PR；下一阶段优先补齐高影响原子数据与能级层集/ArIV 边界，再开展真实仪器实验验证。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜全新只读独立科学审查会话（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜独立只读审查、`high`｜选择理由｜需核对绝对积分守恒、数据自洽/映射、FAC/ADF11 边界、能级收敛及诊断极限条件性结论｜交付与验收｜Critical/Required 报告绑定实际 commit/run ID、测试通过、冻结契约不变。
+
+## 2026-12-24 阶段目标收束：Ar I 原子 + Ar II 一价离子收敛（不含高价）
+
+1. **改动**：更新阶段目标与任务记录：`TASKS.md`、`tasks/plan.md`、`tasks/todo.md` 与 `docs/AKD_31_38_SCIENCE_REPORT.zh.md` 的当前目标范围；保留 AKD-31—38 历史科学结果和 Ar III/Ar IV 限制证据，不改写旧结果。
+2. **能力/范围**：后续收敛只覆盖 Ar I 15 态与 Ar II 33 个候选态；Ar III 仅作 Ar II 电离闭合边界与适用域限制（当前 `Te <= 2.0 eV` 保守），Ar IV+ 不纳入收敛；不再将 Ar III RR/DR、Ar III 能级扩展或 Ar IV 边界作为本阶段交付目标。
+3. **命令与结果**：本轮仅文档/目标更新，无需重跑数值模型；`python docs/textbook/verify_textbook.py` → PASSED；其余最新运行仍为 AKD-31—38 run `3846f97df43f`（Ruff/mypy/定向测试/verify 已通过）。
+4. **科学影响**：阶段资源集中到 Ar I/Ar II 关键可见/近红外诊断线、亚稳态/4s/4p、Ar II 激发态与 Ar II→Ar I 低电荷复合/级联及 Ar I/II 态映射/A 值补齐；高 Te 结论明确标注为 Ar III 闭合边界下的条件性结果。
+5. **已知问题与未运行项**：本轮未新增数值计算；Ar I/Ar II 数据缺口（无 A、能量次序冲突、FAC 绝对单位、Ar II→Ar I RR/DR/级联）、Ar I/II 能级集未收敛与独立科学审查仍未闭合。
+6. **接续计划**：下一轮（AKD-39 起）按 Ar I + Ar II 收敛目标推进：优先 Ar I 亚稳态/4s/4p 与 Ar II 激发态数据补全、Ar II→Ar I 复合/级联、Ar I/II 嵌套能级集与诊断线收敛，并在 `Te <= 2.0 eV` 保守域内开展验证；接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜Ar I/Ar II 收敛实现/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需聚焦 Ar I/II 态映射、数据补全、能级收敛与诊断能力｜交付与验收｜Ar I/II 收敛证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-39 Ar I/Ar II 复合预算、FAC 4s 电离与层集收敛
+
+1. **改动**：新增 `scripts/run_akd39_ar1_ar2_convergence.py`、`tests/test_akd39_ar1_ar2_convergence.py`、报告 `docs/AKD_39_AR1_AR2_CONVERGENCE_REPORT.zh.md`、跟踪摘要 `docs/AKD_39_AR1_AR2_CONVERGENCE_SUMMARY.json`；仅聚焦 Ar I/Ar II，未扩展高价、未改生产/冻结契约。
+2. **能力**：Ar II→Ar I 与 ArIII→ArII 复合预算对照 ADF11 ACD stage-1/2；ADF11 有效系数校准情景（整体缩放 C 级 RR/DR、保持 TBR 配对）与 ADF07/ADF11 stage 约定交叉；FAC Ar I `.cir` 经 ADF07 基态校准的 4s 电离情景；Ar I ground+4s 与 Ar II 配置层（到 4p/1S4s）必需关键线收敛检查。
+3. **命令与结果**：`python -m scripts.run_akd39_ar1_ar2_convergence` → run `e1ffb20c15d5`（15.9 s）；ArII→ArI 显式有效系数 `2.798e-18 m3/s` vs ACD stage-1 `6.799e-20`（41.15×），ADF11 校准因子 `0.02430`/`0.3336`；2 eV 分数 `0.3471/0.6111/0.0418→0.0113/0.8205/0.1682`，关键线最大变 96.7%（1 eV 3950%）；FAC 校准/基线 Ar I 4s 速率比 65.9–146.5×（2 eV T02=85.4×），参考 ne 下 ArII 分数最大变 0.21%、亚稳态分数 ≤1.7%、关键线 ≤1.37%；分层：ArII 层1–6（22–43 态）缺 4p 关键线失败，层7（52 态）6 线齐全且相对 53 态差 0.125%；`pytest tests/test_akd39_ar1_ar2_convergence.py -q` → 1 passed；Ruff/报告教材检查通过，图 `fig_akd39_recomb_fac_convergence` 通过。
+4. **科学影响**：Ar I/Ar II 收敛首要阻塞确定为 Ar II→Ar I 低电荷复合数据；当前 ATM-01 C 级 RR/DR 相对 ADF11 ACD 高约 41 倍，可导致 Ar I/II 离子平衡和诊断线一个数量级偏移；FAC 校准表明 Ar I 4s 电离速率当前被低估约两个数量级，虽在参考 ne 下对总电荷分数影响有限，但对高亚稳态/高功率工况重要；53 态下 6 条关键 Ar I/II 线需 4p 层并在 52/53 态间稳定到 0.125%。
+5. **已知问题与未运行项**：ADF11 有效系数是整体阶段量、不能拆分为态分辨；本次仅做整体缩放情景，尚未完成低电荷 ArII→ArI RR/DR/级联来源与独立审查；FAC 绝对单位仍依赖 ADF07 基态校准；无实验 E4–E6；未推送/未提交。
+6. **接续计划**：优先解决 Ar II→Ar I 低电荷 RR/DR/级联数据与 ADF11 有效系数边界（双轨对照、不混算），补全 Ar I 4s/4p 绝对电离/亚稳态输运评估与 Ar II 主要诊断线/缺失 A 数据，之后推进实验验证与固定提交独立审查；不扩展 Ar III/Ar IV 高价收敛。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜Ar I/II 复合/亚稳态数据实现/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需核对 ADF11 有效系数与逐态复合边界、Ar I 4s 电离与层集收敛证据｜交付与验收｜复合预算闭合/不确定度、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-40 Ar II→Ar I 复合闭合：ADF11 与 NIFS Milne 约束
+
+1. **改动**：新增 `scripts/run_akd40_recombination_closure.py`、`tests/test_akd40_recombination_closure.py`、报告 `docs/AKD_40_RECOMBINATION_CLOSURE_REPORT.zh.md`、跟踪摘要 `docs/AKD_40_RECOMBINATION_CLOSURE_SUMMARY.json`；聚焦 Ar I/Ar II，Ar III 仅闭合边界。
+2. **能力**：ADF11 SCD/ACD stage 约定核验；NIFS 光吸收表 Milne 总通道 RR 代理（自旋约定 1.0/0.5 区间与 NIFS 阈值截断说明）；Te 依赖自洽 ADF11 复合校准（保持 TBR 配对、仅整体缩放 RR/DR，迭代至 <3e-13）与固定 2 eV 因子对照。
+3. **命令与结果**：`python -m scripts.run_akd40_recombination_closure` → run `616f16fde107`（16.4 s）；ArI ground/SCD1=0.353、ArII ground/SCD2=0.758、模型总 ArII 有效电离/SCD2=4.63；Milne 2 eV RR=3.92e-20/1.96e-20 m3/s vs ACD stage1 6.80e-20 vs ATM-01 2.798e-18；Te=1/1.5/2/2.5/3 eV 因子 f_ar2=0.02499/0.02228/0.02430/0.04410/0.10915，f_ar3=0.3237/0.3332/0.3336/0.3876/0.6245；2 eV 分数 0.0113/0.8205/0.1682，关键 ArI/II 线最大相对变化 95–119.6%（2 eV 96.7%）；`pytest tests/test_akd40_recombination_closure.py tests/test_akd39_ar1_ar2_convergence.py -q` → 2 passed；Ruff/教材检查通过，图 `fig_akd40_recombination_closure` 通过。
+4. **科学影响**：ADF11 有效系数与 NIFS Milne 代理在 Ar II→Ar I 复合量级上相互支持（约 1e-19 m3/s），而当前 ATM-01 C 级 RR/DR 高约 40–140 倍；复合温度形状也需 Te 依赖修正。Ar I/Ar II 电荷平衡与诊断线强度在复合数据闭合前不具备定量收敛资格；Ar II 激发态总电离与 SCD stage2 4.63 倍差异亦需复核。
+5. **已知问题与未运行项**：ADF11 为阶段有效系数、不可拆为逐态；NIFS 为总光吸收代理、非部分光电离；尚无 ADF08/ADF09 或状态分辨低电荷 RR/DR/级联数据；未做实验 E4–E6；未提交/未推送；独立审查 pending。
+6. **接续计划**：优先获取/理论计算 Ar II→Ar I 低电荷态分辨 RR/DR/级联数据（或经批准的双轨有效系数模型）并核验 Ar II 激发态电离与 SCD stage2 差异，同时继续 Ar I 4s/4p 绝对电离与 Ar II 诊断线映射；保持 `Te <= 2.0 eV` 保守域、不扩展高价；完成固定提交独立审查。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据接入/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需闭合低电荷 RR/DR/级联与 ArII 激发态电离边界｜交付与验收｜复合闭合证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-41 Ar II→Ar I 双分量复合与 Ar II 电离分解
+
+1. **改动**：新增 `scripts/run_akd41_rr_dr_decomposition.py`、`tests/test_akd41_rr_dr_decomposition.py`、报告 `docs/AKD_41_RR_DR_DECOMPOSITION_REPORT.zh.md` 与跟踪摘要 `docs/AKD_41_RR_DR_DECOMPOSITION_SUMMARY.json`；继续 Ar I/Ar II 收敛、不改生产/冻结契约。
+2. **能力**：NIFS 总光吸收 Milne RR（自旋约定 high/low）+ ADF11 ACD stage1 残差有效 DR 双分量迭代闭合；RR/DR 分配敏感性；Ar II 电离通量按基态/ADF07 4D4F/其他 profile 分解，并对 SCD stage2 定义口径进行说明。
+3. **命令与结果**：`python -m scripts.run_akd41_rr_dr_decomposition` → run `762e389dc392`（16.4 s）；双分量 10 行，总有效失配 <6e-14，2 eV 分数 0.0113/0.8205/0.1682、关键线变化 96.7%；RR high/low 分数相对差 <8e-7、关键线差 <0.01%；Ar II 基态 1.497e-20 vs SCD2 1.974e-20（0.758），布居加权总有效 9.131e-20（4.63×），ADF07 4D/4F 占 82.43%、其他 17.57%；`pytest tests/test_akd41_rr_dr_decomposition.py -q` → 1 passed；Ruff/教材检查通过，图 `fig_akd41_rr_dr_decomposition` 通过。
+4. **科学影响**：Ar I/Ar II 离子平衡/关键线强度由总有效复合尺度主导，RR/DR 内部分配影响很小；ADF11/NIFS 支持总复合约 1e-19–1e-18 量级而 ATM-01 C 级高约 40–140 倍；Ar II 电离通量 82% 来自 4D/4F 态但 SCD stage2 为基态有效定义，需一致口径独立复核，不能简单判为数据冲突。
+5. **已知问题与未运行项**：无态分辨低电荷 RR/DR/级联数据；NIFS 为总吸收代理；ADF11 不可拆态；4D/4F ADF07 电离需 FAC/独立理论核对；未做实验 E4–E6；未提交/未推送；独立审查 pending。
+6. **接续计划**：按 Ar I/Ar II 范围推进“总有效系数闭合 + 态分辨数据替换”双轨；优先低电荷 Ar II→Ar I RR/DR/级联与 Ar II 4D/4F 电离独立交叉，并继续 Ar I 4s/4p 绝对电离与 Ar II 诊断线数据；保持 `Te <= 2.0 eV` 保守域，不扩展高价；完成固定提交独立审查。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合/能级电离交叉实现/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需闭合复合尺度与 ArII 4D/4F 电离口径并保持 Ar I/II 范围｜交付与验收｜复合/电离闭合证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-42 Ar II 4D/4F FAC 交叉、经典 Ar II 线映射与情景鲁棒性
+
+1. **改动**：新增 `scripts/run_akd42_ar1_ar2_crosschecks.py`、`tests/test_akd42_ar1_ar2_crosschecks.py`、报告 `docs/AKD_42_AR1_AR2_CROSSCHECKS_REPORT.zh.md`、跟踪摘要 `docs/AKD_42_AR1_AR2_CROSSCHECKS_SUMMARY.json`；聚焦 Ar I/Ar II，不改生产/冻结契约。
+2. **能力**：FAC Ar II large `.cir` 以 ADF07 基态逐 Te 标定并对 3d 4D/4F 低态做独立电离率/温度形状对照；经典 480.60/487.99 nm 空气-真空换算与 NIST 原始表/目标态身份核查；汇总 AKD-39/40/41 六情景的离子分数与线比鲁棒性矩阵。
+3. **命令与结果**：`python -m scripts.run_akd42_ar1_ar2_crosschecks` → run `63dcec71a7c0`（14.6 s）；FAC/模型 2 eV 比 0.569–0.611（中位 0.593，8 态），归一化形状比 0.265–1.743；480.60 nm air→480.736 vac→`ArII:T24->ArII:T08` 完整，487.99 nm air→488.1226 vac（A=8.23e7）缺上态 4p 2D*5/2；鲁棒性 ArII 480.74/434.93 比值变化 2e-8、ArI 811.75/750.59 变化 13.7%、ArI/II/III 分数范围 30.7×/1.34×/4.02×；`pytest tests/test_akd42_ar1_ar2_crosschecks.py -q` → 1 passed；Ruff/教材检查通过。
+4. **科学影响**：FAC 支持 Ar II 4D/4F 电离远高于基态的量级，但其大小（约 40% 偏低）与高 Te 形状（数倍差异）不确定度仍是 Ar II 有效电离/Ar III 边界核心；480.60 nm 诊断线已闭合，487.99 nm 缺失定位为缺少 4p 2D*5/2 目标态，不能以半态补丁替代；共享下态 Ar II 比值在原子速率总尺度情景中极稳健，绝对分数/ArI 线比则高度敏感。
+5. **已知问题与未运行项**：FAC 绝对列仍依赖 ADF07 基态标定，4D/4F 映射为理论交叉非批准身份；ArII 4p 2D*5/2 等经典线上态尚未加入（缺碰撞/完整映射）；低电荷复合与 ArI 4s/4p 数据缺口仍在；无实验 E4–E6；未提交/未推送；独立审查 pending。
+6. **接续计划**：下一轮优先建立 4D/4F FAC 理论不确定度区间并与 SCD stage2 按基态有效定义一致口径对照；审查 ArII 4p 2D*5/2 等经典线上态的完整数据与候选准入；继续 ArII→ArI 低电荷复合与 ArI 4s/4p 绝对电离；保持 Ar I/II 范围与 `Te <= 2.0 eV` 保守域，不扩展高价；完成固定提交独立审查。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜ArII 4D/4F 理论交叉/候选能级准入/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需统一 FAC/ADF07/SCD 口径并保持 Ar I/II 范围｜交付与验收｜4D/4F 不确定度/经典线准入方案、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-43/44 Ar II 4D/4F FAC 情景与 487.99 nm 候选态仲裁
+
+1. **改动**：新增 `scripts/run_akd43_ar2_4d4f_487p99.py`、`scripts/run_akd44_ar2_4p2d5p.py`、`tests/test_akd43_44_ar2_4d4f_487p99.py`、报告 `docs/AKD_43_44_AR2_4D4F_487P99_REPORT.zh.md`、跟踪摘要 `docs/AKD_43_AR2_4D4F_487P99_SUMMARY.json`、`docs/AKD_44_AR2_4P2D5P_SUMMARY.json`；53 态基线未改写。
+2. **能力**：FAC ArII 4D/4F 全曲线替换情景（保持分支与 TBR 配对）传播到 Ar II 有效电离与 Ar III 边界；ADF04 重复身份 4p 2D*5/2 候选（index35 vs49）基于 E1 A/Upsilon 与 NIST 488.12 nm 线人工仲裁；54 态情景加入 `ArII:T34` 并生成 68 碰撞过程与 9 条 NIST 辐射线，预测 488.12/480.74 线比。
+3. **命令与结果**：`python -m scripts.run_akd43_ar2_4d4f_487p99` → run `8737646e6a5f`（18.8 s）；`python -m scripts.run_akd44_ar2_4p2d5p` → run `626df8b3fa57`（18.9 s）；AKD43 FAC情景 ArII 有效电离比 0.357/0.571/0.731/0.784/0.869（Te=1/1.5/2/2.5/3），2 eV ArIII 0.04180→0.03088（-26.1%），关键线变化 2 eV 1.17%、3 eV 13.5%；ADF index35 A=8.79e7/Upsilon34.4 与 index49 A=4.26e5/Upsilon0.0176 对比 NIST A=8.23e7；AKD44 54态情景 T34 布居 3.86e-9、488.12 nm 辐亮度 5.14e-4 W m^-2 sr^-1、488.12/480.74=0.409、ArII 分数 +0.22%、关键线最大 6.3%；`pytest tests/test_akd43_44_ar2_4d4f_487p99.py -q` → 2 passed；Ruff/教材检查通过。
+4. **科学影响**：4D/4F 的 FAC 理论不确定度显著影响 Ar II 有效电离与 Ar III 边界（2 eV ArIII -26%）但 Ar I/II 可见线直接影响较小；487.99 nm 缺失已通过 E1 A 值与 NIST 线证据定位为 ADF04 重复身份候选（index35）问题，并量化该线若纳入的诊断可见度（488.12/480.74≈0.41）；所有新态/映射仍未人工批准、不进入生产或 53 态基线。
+5. **已知问题与未运行项**：T34 身份/能量差 0.565 eV 与碰撞数据待人工批准；4D/4F 映射为理论交叉非批准身份；低电荷 ArII→ArI 复合与 ArI 4s/4p 绝对电离缺口仍在；无实验 E4–E6；未提交/未推送；独立审查 pending。
+6. **接续计划**：将 4D/4F FAC 不确定度纳入 AKD-35 不确定度传播与 AKD-37 诊断能力图；对 `ArII:T34` 开展人工审查并决定是否纳入 ArII 候选层集；继续低电荷复合/ ArI 4s4p 数据闭合；保持 Ar I/II 范围、`Te <= 2.0 eV` 保守域，不扩展高价；完成固定提交独立审查。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜ArII 4D/4F 不确定度传播/T34 准入审查/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需闭合 4D/4F 理论不确定度与 487.99 nm 候选身份并保持 Ar I/II 范围｜交付与验收｜不确定度/候选准入证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-45/46 本轮 Ar I/Ar II 收敛收尾
+
+1. **改动**：新增 `scripts/run_akd45_46_convergence_closure.py`、`tests/test_akd45_46_convergence_closure.py`、报告 `docs/AKD_45_46_CONVERGENCE_CLOSURE_REPORT.zh.md`、跟踪摘要 `docs/AKD_45_46_CONVERGENCE_CLOSURE_SUMMARY.json`；未改基线/生产/冻结契约。
+2. **能力**：把 FAC 4D/4F 理论不确定度（2 eV 区间 0.5689–1.0）加入 AKD-35 相关80抽样，保持电离/TBR配对；生成13项 Ar I/Ar II 收敛验收矩阵与明确科学结论。
+3. **命令与结果**：`python -m scripts.run_akd45_46_convergence_closure` → run `8ac4eb67f7aa`（15.3 s）；ArI/II/III 分数区间 [0.118,0.642]/[0.340,0.785]/[0.0108,0.1049]；ArII 480.74/434.93 比值半宽5.08e-5，ArI 811.75/750.59 半宽0.0347；验收矩阵含 CLOSED_PASS 1、CLOSED_CONDITIONAL 2、CLOSED_NUMERICAL_REVIEW 1、CLOSED_WITH_RANGES 1、CLOSED_INTERNAL 1、CONDITIONAL 2、PARTIAL 1、PARTIAL_OPEN 1、OPEN_BLOCKER 1、OPEN 1、OPEN_PENDING 1；`pytest tests/test_akd45_46_convergence_closure.py -q` → 1 passed；Ruff/教材检查通过。
+4. **科学影响**：本轮完成 Ar I/Ar II 收敛验收矩阵：数值/辐射链闭合；关键线层集条件收敛（需4p、52/53态差0.125%）；但物理布居/绝对强度未收敛，主因低电荷 ArII→ArI 复合（40–140×）与 ArII 4D/4F 激发态电离（82.4%通量）不确定度；诊断能力与不确定度区间仅条件性，不能在复合/4D4F未闭合前用于定量生产/实验宣称。
+5. **已知问题与未运行项**：低电荷态分辨 RR/DR/级联数据缺失；ADF11不可拆态；4D/4F FAC绝对单位需独立验证；ArII:T34与T11/487.99 nm等需人工批准；无实验 E4–E6；本轮工作树改动未提交/未推送；独立审查 pending。
+6. **接续计划**：待下一轮获取/计算低电荷态分辨 ArII→ArI RR/DR/级联数据与 ArII 4D/4F 独立理论口径；人工审查 T34 完整数据与 Ar I 4s/4p 绝对电离；在 `Te <= 2.0 eV` 保守区开展实验验证准备；固定提交独立审查后由负责人决定提交/推送。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据/4D4F 理论/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜本轮已明确收敛阻塞，突破需数据或人工审查｜交付与验收｜阻塞缓解证据、测试通过、无 Critical/Required、冻结契约不变。

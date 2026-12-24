@@ -1,0 +1,217 @@
+{
+  "milestone": "AKD-45/46 Ar I/Ar II convergence closure",
+  "run_id": "8ac4eb67f7aa",
+  "output_root": "outputs/akd01-akd07/runs/akd45-8ac4eb67f7aa",
+  "elapsed_s": 15.26702969998587,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I neutral and Ar II singly charged convergence; Ar III only closed boundary; no high-charge expansion",
+  "baseline_run_id": "69d6a7cb38a7",
+  "akd45_4d4f_uncertainty": {
+    "draws": 80,
+    "factor_4d4f_bracket_at_2eV": [
+      0.5688601608027423,
+      1.0
+    ],
+    "interval_rows": [
+      {
+        "quantity": "fraction_ArI",
+        "baseline": 0.3470909321407364,
+        "median": 0.36619192820102586,
+        "p025": 0.11846274974912997,
+        "p975": 0.6423969166999627,
+        "relative_halfwidth_p025_p975": 0.8508029372530175,
+        "relative_halfwidth_old_AKD35": 0.6184563691960543,
+        "width_ratio_new_over_old": 1.3756878894448057
+      },
+      {
+        "quantity": "fraction_ArII",
+        "baseline": 0.6111119231849046,
+        "median": 0.5959890935499708,
+        "p025": 0.3402297226576637,
+        "p975": 0.7850985883981901,
+        "relative_halfwidth_p025_p975": 0.44326119365417754,
+        "relative_halfwidth_old_AKD35": 0.3369700284789074,
+        "width_ratio_new_over_old": 1.3154321043182138
+      },
+      {
+        "quantity": "fraction_ArIII",
+        "baseline": 0.041797144674358994,
+        "median": 0.03258747091073878,
+        "p025": 0.010766594416728625,
+        "p975": 0.10484987329339501,
+        "relative_halfwidth_p025_p975": 1.508541531013159,
+        "relative_halfwidth_old_AKD35": 2.067328370950098,
+        "width_ratio_new_over_old": 0.7297058136535256
+      },
+      {
+        "quantity": "ArII_ratio_480p74_over_434p93",
+        "baseline": 0.5564216374734495,
+        "median": 0.5564116456791068,
+        "p025": 0.5563933922727449,
+        "p975": 0.556442621921645,
+        "relative_halfwidth_p025_p975": 5.076222562607511e-05,
+        "relative_halfwidth_old_AKD35": null,
+        "width_ratio_new_over_old": null
+      },
+      {
+        "quantity": "ArI_ratio_811p75_over_750p59",
+        "baseline": 1.5456718189014622,
+        "median": 1.5460377488179655,
+        "p025": 1.525526617422648,
+        "p975": 1.5992559771391697,
+        "relative_halfwidth_p025_p975": 0.034667228568474984,
+        "relative_halfwidth_old_AKD35": null,
+        "width_ratio_new_over_old": null
+      },
+      {
+        "quantity": "line_rad:ArI:T07->ArI:T02",
+        "baseline": 6.584051239443573e-05,
+        "median": 7.056105886560449e-05,
+        "p025": 2.2253558164470137e-05,
+        "p975": 0.00012262387954161248,
+        "relative_halfwidth_p025_p975": 0.8624381111586793,
+        "relative_halfwidth_old_AKD35": 0.8382696042283908,
+        "width_ratio_new_over_old": 1.0288314246495136
+      },
+      {
+        "quantity": "line_rad:ArI:T15->ArI:T05",
+        "baseline": 4.259669587637938e-05,
+        "median": 4.55824489864423e-05,
+        "p025": 1.421544758687554e-05,
+        "p975": 7.964458816164925e-05,
+        "relative_halfwidth_p025_p975": 0.8697362911148605,
+        "relative_halfwidth_old_AKD35": 0.649833380076621,
+        "width_ratio_new_over_old": 1.3383989154455425
+      },
+      {
+        "quantity": "line_rad:ArI:T11->ArI:T03",
+        "baseline": 3.307245308121363e-05,
+        "median": 3.5390422058290984e-05,
+        "p025": 1.1037756664650954e-05,
+        "p975": 6.187027172329114e-05,
+        "relative_halfwidth_p025_p975": 0.8707493989442147,
+        "relative_halfwidth_old_AKD35": 0.6795389912802159,
+        "width_ratio_new_over_old": 1.2813825403951704
+      },
+      {
+        "quantity": "line_rad:ArII:T27->ArII:T08",
+        "baseline": 0.0023930094678054317,
+        "median": 0.002067173411382563,
+        "p025": 0.0011463951576211168,
+        "p975": 0.0036360814492832575,
+        "relative_halfwidth_p025_p975": 0.5209399824596403,
+        "relative_halfwidth_old_AKD35": 0.6059242818036255,
+        "width_ratio_new_over_old": 0.8597443576761498
+      },
+      {
+        "quantity": "line_rad:ArII:T24->ArII:T08",
+        "baseline": 0.0013315222465657662,
+        "median": 0.0011501918259182353,
+        "p025": 0.000637847183250759,
+        "p975": 0.002023218185750494,
+        "relative_halfwidth_p025_p975": 0.5209639306471365,
+        "relative_halfwidth_old_AKD35": 0.604223001801858,
+        "width_ratio_new_over_old": 0.8622047308585838
+      },
+      {
+        "quantity": "line_rad:ArII:T28->ArII:T09",
+        "baseline": 0.0009854147215086436,
+        "median": 0.0008511613954941025,
+        "p025": 0.00047199098464338385,
+        "p975": 0.0014975679191729357,
+        "relative_halfwidth_p025_p975": 0.5210230024564904,
+        "relative_halfwidth_old_AKD35": 0.6711945882877522,
+        "width_ratio_new_over_old": 0.7762622219372233
+      }
+    ],
+    "note": "Adds a 4D/4F ionization factor sampled log-uniformly between FAC-lower bound and ADF07 baseline at 2 eV; paired TBR scales with ionization to preserve detailed balance; other blocks follow AKD-35 assumptions."
+  },
+  "akd46_convergence_gate_matrix": [
+    {
+      "item": "Absolute spectral integration / line-shape conservation",
+      "status": "CLOSED_PASS",
+      "evidence": "AKD-31 analytic sum 0.011940 W m-2 sr-1, corrected fine energy/photon errors 1.03e-8/7.93e-9, ideal cases <=1e-6",
+      "remaining": "no experimental calibration (E4-E6)"
+    },
+    {
+      "item": "Ar I 15-state line topology / key visible lines",
+      "status": "CLOSED_CONDITIONAL",
+      "evidence": "AKD-34/39: Ar I 15 states incl. 4p required; Ar I ground+4s alone misses key 4p lines; 6 key Ar I/II lines stable to 0.125% at 52/53 states",
+      "remaining": "higher excited-state completeness and resonance trapping/transport not fully constrained"
+    },
+    {
+      "item": "Ar II target-state topology / classic lines",
+      "status": "PARTIAL",
+      "evidence": "480.60 nm air <-> 480.7364 nm vacuum <-> ArII:T24->T08 closed; 487.99 nm air <-> 488.1226 nm vacuum needs 4p 2D*5/2 manual candidate ArII:T34 (ADF index 35, A=8.79e7 vs NIST 8.23e7)",
+      "remaining": "manual approval of T34 identity/0.565 eV gap and complete collision data; 53-state baseline unchanged"
+    },
+    {
+      "item": "Excitation/deexcitation detailed balance and energy-gap policy",
+      "status": "CLOSED_NUMERICAL_REVIEW",
+      "evidence": "AKD-24/32: 552 rate pairs inferred gap std <=1.37e-14 eV; 40 NIST/ADF order conflicts excluded; ADF/NIST gap median 0.359 eV",
+      "remaining": "ADF/NIST mapping and energy-gap differences remain systematic C-grade uncertainty"
+    },
+    {
+      "item": "Ar I/Ar II ionization channels",
+      "status": "PARTIAL_OPEN",
+      "evidence": "Ar I ground ADF07/Puech agreeing median ratio 0.829; FAC Ar I 4s calibrated rate 66-146x profile C but reference-ne fraction impact <=0.4%; Ar II 4D/4F ADF07 vs FAC median ratio 0.593, shape 0.265-1.743; 4D/4F=82.4% of Ar II flux",
+      "remaining": "Ar I 4s/4p absolute ionization units and Ar II 4D/4F theory shape/scale not independently approved; other Ar II excited states profile C"
+    },
+    {
+      "item": "Ar II->Ar I low-charge recombination",
+      "status": "OPEN_BLOCKER",
+      "evidence": "AKD-26/39/40/41: explicit ATM-01 RR/DR effective 2.798e-18 m3/s vs ADF11 ACD stage1 6.80e-20 (41.15x); NIFS Milne RR proxy 1.96-3.92e-20; two-component scenarios change 2 eV ArI/II/III from 0.347/0.611/0.042 to 0.011/0.820/0.168",
+      "remaining": "state-resolved low-charge RR/DR/cascade data absent; ADF11 effective coefficients cannot be split into states; total scale closure scenario only"
+    },
+    {
+      "item": "Charge balance / quasi-neutral applicability",
+      "status": "CONDITIONAL",
+      "evidence": "AKD-27/34/39: quasi-neutral 59/60 points converged; Ar III fraction >=10% from 2.25 eV; Ar IV boundary scenario negligible <=2.25 eV (<=0.45% at 3 eV, 4.7-16.4% at 4.5 eV)",
+      "remaining": "rates not final due recombination; conservative domain Te <= 2.0 eV; Ar III only closed boundary, no high-charge convergence"
+    },
+    {
+      "item": "Nested level-set convergence",
+      "status": "CLOSED_CONDITIONAL",
+      "evidence": "AKD-34/39: key lines require ArI 4p (15 states) and ArII 4p config (52/53 states); 52-state vs full 53-state key-line change 0.125%",
+      "remaining": "only current selected-state topology; higher excited states/levels and Ar II 4p 2D*/2P* need manual expansion"
+    },
+    {
+      "item": "Uncertainty propagation",
+      "status": "CLOSED_WITH_RANGES",
+      "evidence": "AKD-35/45: correlated source+pair sampling; 4D/4F FAC factor added; model-error floor widens 2 eV normalized Fisher from 0.00359/0.0422 to 0.0116/0.1145 in AKD-37; absolute fractions dominated by recombination scale",
+      "remaining": "ranges are scenario intervals, not calibrated probabilities; ADF11/NIFS state-resolved priors still missing"
+    },
+    {
+      "item": "Instrument forward / spectral chain",
+      "status": "CLOSED_INTERNAL",
+      "evidence": "AKD-36: ideal/array 1024px FWHM 0.25nm/scanning FWHM 0.08nm/HiPIMS time gate; ideal error 1.03e-8, array 3.7e-6, scan 2.7e-8; all instrument settings theoretical assumptions",
+      "remaining": "no real instrument calibration/measurement chain"
+    },
+    {
+      "item": "Diagnostic identifiability / limits",
+      "status": "CONDITIONAL",
+      "evidence": "AKD-37: 35-point baseline 25 identifiable/10 weak/0 unidentifiable; instrument variants 13/5/3; 18 nonlinear model-mismatch fits mean |bias lnNe|=0.145, 95% coverage Te 0.611/Ne 0.056; ArII 480.74/434.93 ratio robust 2e-8 across rate scenarios",
+      "remaining": "conditional on fixed selected-state model; model mismatch dominates; cannot claim universal diagnostic limit"
+    },
+    {
+      "item": "Experimental validation E4-E6",
+      "status": "OPEN",
+      "evidence": "No licensed local experimental OES absolute spectrum/line-ratio discharge dataset",
+      "remaining": "requires independent lab measurement and instrument calibration"
+    },
+    {
+      "item": "Independent scientific review",
+      "status": "OPEN_PENDING",
+      "evidence": "Current worktree changes not yet reviewed by fresh read-only session; scripts never auto-mark review complete",
+      "remaining": "must bind review to actual commit and run ID before release/merge"
+    }
+  ],
+  "round_convergence_verdict": {
+    "numerical_pipeline_and_radiative_chain": "closed/passed for research scope",
+    "ArI_ArII_level_topology_key_lines": "conditionally converged (requires ArI 4p + ArII 4p; 0.125% at 52/53 states)",
+    "physical_population_absolute_intensity": "NOT converged: dominated by open ArII->ArI low-charge recombination (41x ATM01 vs ADF11/NIFS) and ArII 4D/4F FAC vs ADF07 uncertainty (~40% at 2 eV, shape up to 3-6x)",
+    "diagnostic_limits": "conditional only; model mismatch dominates and linearized coverage is low",
+    "allowed_scope": "Te <= 2.0 eV conservative domain, fixed selected-state topology, research-only; no production/release claim"
+  }
+}
