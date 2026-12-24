@@ -1,0 +1,331 @@
+{
+  "claims": [
+    {
+      "claim_id": "C01",
+      "stage": "atm08",
+      "statement": "Aligned Ar I atomic structure has 15/15 levels and 31/31 transitions matching local NIST ASD vacuum exports within 0.02 eV and 0.05 nm.",
+      "evidence_level": "E1/E2 source verification",
+      "run_id": "a08c08c08c08",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/atomic_provenance_audit.json"
+      ],
+      "config": {
+        "nist_tolerance_nm": 0.05
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F16"
+      ],
+      "report_section": "Section 3, 4"
+    },
+    {
+      "claim_id": "C02",
+      "stage": "atm08",
+      "statement": "Aligned 23-state model has 23 levels, 37 transitions and 152 processes; all rates are parameterized theoretical hypotheses and no experimental kinetics are present.",
+      "evidence_level": "E1/E2 provenance audit",
+      "run_id": "a08c08c08c08",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/atomic_provenance_audit.json"
+      ],
+      "config": {
+        "model": "atm01-aligned-assumptions/2.0.0"
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F02",
+        "F03"
+      ],
+      "report_section": "Section 3, 4"
+    },
+    {
+      "claim_id": "C03",
+      "stage": "atm08",
+      "statement": "Quasineutral scan covers 180 states (144 initial + 36 adaptive), yields 141 candidate states and 39 root_above_ne_search_max failures without relaxing physical requirements.",
+      "evidence_level": "E3 synthetic closed-loop",
+      "run_id": "a08c08c08c08",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/quasineutral_scan.csv",
+        "outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/summary.json"
+      ],
+      "config": {
+        "te_eV": [
+          1.0,
+          4.5
+        ],
+        "pressure_pa": [
+          1.0,
+          1000.0
+        ],
+        "gas_temperature_k": [
+          300.0,
+          1000.0
+        ]
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F01",
+        "F02"
+      ],
+      "report_section": "Section 6, 7"
+    },
+    {
+      "claim_id": "C04",
+      "stage": "atm09",
+      "statement": "Pixel transfer matrix agrees with full forward total counts to relative difference -1.997e-4; oracle/observed/model variance separation and bad-pixel/saturation masks are audited.",
+      "evidence_level": "E2/E3 numerical audit",
+      "run_id": "a09a09a09a09",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/summary.json",
+        "outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/atm09_variance_audit.csv"
+      ],
+      "config": {
+        "pixels": 128,
+        "band_nm": [
+          300.0,
+          950.0
+        ],
+        "fwhm_nm": 0.15
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F06"
+      ],
+      "report_section": "Section 4, 5"
+    },
+    {
+      "claim_id": "C05",
+      "stage": "atm09",
+      "statement": "ATM-06 exposure/read-noise inconsistency is corrected from 1.96575 s (read noise 0) to 1.96889 s (read noise 2.0 counts), +0.160%, with expected peak SNR 50.00 and seed101 sampled SNR 50.84.",
+      "evidence_level": "E2/E3 numerical audit",
+      "run_id": "a09a09a09a09",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/summary.json"
+      ],
+      "config": {
+        "read_noise_counts": 2.0,
+        "dark_rate_counts_s": 0.2
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F06"
+      ],
+      "report_section": "Section 4, 5"
+    },
+    {
+      "claim_id": "C06",
+      "stage": "atm09",
+      "statement": "Across 60 observations x 6 statistical methods on historical blind plus unseen-region cases, no method simultaneously achieves high accuracy, coverage and low failure; blind accuracy pass rate spans 0.096-0.346 and local Fisher 95% coverage is 0.52-0.67.",
+      "evidence_level": "E3 synthetic closed-loop",
+      "run_id": "a09a09a09a09",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/atm09_method_metrics.csv",
+        "outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/summary.json"
+      ],
+      "config": {
+        "observations": 60,
+        "methods": 6,
+        "max_evaluations": 80
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F04",
+        "F05",
+        "F07"
+      ],
+      "report_section": "Section 8, 11"
+    },
+    {
+      "claim_id": "C07",
+      "stage": "atm10",
+      "statement": "Fixed baseline residual gate accepts 29/52 blind observations with coverage 0.558 and conditional false-reliable rate 0.655 (false-reject 0.286); it does not guarantee accepted parameters meet accuracy tolerances.",
+      "evidence_level": "E3 synthetic closed-loop",
+      "run_id": "a10a10a10a10",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/summary.json",
+        "outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/atm10_diagnostics_results.csv"
+      ],
+      "config": {
+        "design_validation_observations": 44,
+        "evaluation_blind_observations": 52
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F08",
+        "F09",
+        "F20"
+      ],
+      "report_section": "Section 8, 9"
+    },
+    {
+      "claim_id": "C08",
+      "stage": "atm10",
+      "statement": "Candidate composite diagnostic selected risk<=6 on validation (coverage 0.341, conditional false-reliable 0.600) and on blind accepts 15/52 with coverage 0.288, conditional false-reliable 0.667, false-reject 0.643; it does not beat the baseline and is marked unreviewed research method.",
+      "evidence_level": "E3 synthetic closed-loop",
+      "run_id": "a10a10a10a10",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/summary.json",
+        "outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/atm10_risk_coverage.csv"
+      ],
+      "config": {
+        "threshold": "risk<=6",
+        "threshold_rule": "validation conditional false-reliable <= 0.65, maximize coverage"
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F20"
+      ],
+      "report_section": "Section 9"
+    },
+    {
+      "claim_id": "C09",
+      "stage": "atm11",
+      "statement": "Under fixed total signal budget 2000 counts, full 32-line design has relative CRLB std Te 0.273 and ne 1.800; top8 Ar I lines improve to 0.251 and 1.649; normalized ratios lose absolute ne identifiability.",
+      "evidence_level": "E2/E3 design calculation",
+      "run_id": "a11d11d11d11",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm11-runs/a11d11d11d11/atm11_design_metrics.csv",
+        "outputs/paper01-atm08-atm13/atm11-runs/a11d11d11d11/summary.json"
+      ],
+      "config": {
+        "photon_budget_counts": 2000.0,
+        "scale_counts_per_radiance": 10000000.0
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F12",
+        "F13"
+      ],
+      "report_section": "Section 10, 11"
+    },
+    {
+      "claim_id": "C10",
+      "stage": "atm11",
+      "statement": "Ar II 3 synthetic candidate lines are too weak under fixed photons (required exposure 4.1e6 s; std Te 0.710/ne 6.422); multi-exposure and static two-gate proxy do not improve over single exposure; greedy 2-line set has higher local Fisher D-opt but only 0.240 nonlinear accuracy pass (full 32-line 0.107).",
+      "evidence_level": "E3 nonlinear repeated validation",
+      "run_id": "a11d11d11d11",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm11-runs/a11d11d11d11/atm11_nonlinear_summary.csv",
+        "outputs/paper01-atm08-atm13/atm11-runs/a11d11d11d11/summary.json"
+      ],
+      "config": {
+        "nonlinear_draws_per_design": 150,
+        "reference_te_eV": 2.0,
+        "reference_ne_m3": 1e+17
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F12",
+        "F14",
+        "F15"
+      ],
+      "report_section": "Section 10, 11"
+    },
+    {
+      "claim_id": "C11",
+      "stage": "atm12",
+      "statement": "Local NIST ASD and LXCat raw files pass SHA-256 verification; NIST review remains pending and LXCat files disallow redistribution; Ar II visible lines show ~0.13 nm vacuum-coordinate offset against NIST.",
+      "evidence_level": "E1/E2 source verification",
+      "run_id": "a12e12e12e12",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_source_audit.csv",
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_nist_line_match.csv",
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/summary.json"
+      ],
+      "config": {
+        "nist_version": "5.12",
+        "line_tolerance_nm": 0.05
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F16"
+      ],
+      "report_section": "Section 3, 5"
+    },
+    {
+      "claim_id": "C12",
+      "stage": "atm12",
+      "statement": "Single-process Maxwellian rates differ substantially: Puech/aligned ground rate ratios 0.0745-1.331 (median 0.184), NGFSRDW/aligned stepwise-mixing ratios 0.372-1126 (median 33.7); public data are reference/theory inputs, not experimental calibration.",
+      "evidence_level": "E2 numerical comparison",
+      "run_id": "a12e12e12e12",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_puech_ground_rate_comparison.csv",
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_ngfsrdw_rate_comparison.csv"
+      ],
+      "config": {
+        "temperatures_eV": [
+          2.0,
+          3.0,
+          4.0
+        ],
+        "ngfsrdw_onset_policy": "zero_onset"
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F17",
+        "F18"
+      ],
+      "report_section": "Section 5, 12"
+    },
+    {
+      "claim_id": "C13",
+      "stage": "atm12",
+      "statement": "Independent public M2 15-state model solves full rank (relative residual 9.4e-24) and differs from the aligned model in population partitioning (ratios 0.0014-0.582) and absolute radiance (ratio median 0.161) despite 0.980 log-radiance correlation.",
+      "evidence_level": "E2/E3 independent model comparison",
+      "run_id": "a12e12e12e12",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_m2_population_comparison.csv",
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/atm12_m2_line_comparison.csv",
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/summary.json"
+      ],
+      "config": {
+        "reference_te_eV": 2.0,
+        "reference_ne_m3": 1e+17,
+        "reference_total_ar_m3": 1e+18
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F19"
+      ],
+      "report_section": "Section 5, 12"
+    },
+    {
+      "claim_id": "C14",
+      "stage": "atm12",
+      "statement": "No licensed local public experimental OES spectrum or experimental line-ratio dataset was available; E4-E6 claims are not made and no experimental data, uncertainties or citations are fabricated.",
+      "evidence_level": "E3 boundary statement",
+      "run_id": "a12e12e12e12",
+      "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3",
+      "data_files": [
+        "outputs/paper01-atm08-atm13/atm12-runs/a12e12e12e12/summary.json"
+      ],
+      "config": {
+        "validation_gap": "E5/E6 unavailable locally"
+      },
+      "replay_script": "scripts/replay_atm08_atm13.py",
+      "figure_ids": [
+        "F16",
+        "F19"
+      ],
+      "report_section": "Section 12, 13"
+    }
+  ],
+  "replay_script": "scripts/replay_atm08_atm13.py",
+  "model_identity_sha256": "sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3"
+}

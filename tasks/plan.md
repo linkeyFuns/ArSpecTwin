@@ -1296,3 +1296,17 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 门禁：Ruff、mypy 506 文件、OpenAPI 生成检查、`verify_textbook.py`、定向 pytest 23 passed（1 既有告警）、`test_v011a` 12 passed、前端 lint/test 23/build 通过；`contract_v2.py` blob 不变；`src/arspectwin/simulate/ar_coupled_theory.py` 恢复 CRLF。
 - [ ] 独立只读审查本提交（旧基线身份、P1 速率与 P1 报告一致、许可/来源标签、混合 origin/边缘行为、前后端接线、无受限数据入库）；审查通过后由负责人决定推送/合并。
 - [ ] P2 需负责人归档 OPEN-ADAS 书面许可与回执、补记 2024 论文题名/DOI 与作者回执、完成 NIFS 注册申请；收到授权/数据前不下载，不改层 D `BLOCKED`。
+
+## 2026-12-23 ATM-08—ATM-13 研究收敛
+
+- [x] ATM-08：来源/Paschen/密度关系审查与 180 状态准中性参数扫描（141 可行 / 39 无根失败），输出全部布居/谱线与 3 幅 v2 图稿（run `a08c08c08c08`）；测试 3 passed。
+- [ ] ATM-09：像素观测统计、方差三分离、ATM-06 曝光/读出噪声更正与 26 盲测×2 噪声×6 统计方法对照。
+- [ ] ATM-10：可辨识性感知可信诊断方法、risk–coverage 与独立设计/评估集。
+- [ ] ATM-11：固定资源预算的光谱观测设计与代表性非线性重复验证。
+- [ ] ATM-12：NIST/LXCat/M2 独立模型基准与验证矩阵（不伪造实验数据）。
+- [ ] ATM-13：Paper 1 论文收敛、~20 图、Claims/Results/Discussion 与完整证据重放。
+- [x] ATM-09：像素观测统计/方差三分离、ATM-06 曝光更正、60 观测×6 方法非线性对照与 4 幅图稿（run `a09a09a09a09`）；测试 5 passed（含 ATM-08）。
+- [x] ATM-10：可辨识性感知可信诊断候选方法、validation 阈值设计/blind 评估分离、risk–coverage/MCSE 与 4 幅图稿（run `a10a10a10a10`）；候选未超越原残差门禁，结果如实报告。
+- [x] ATM-11：固定光子/曝光预算下观测设计比较、Fisher D/E/A-optimal、贪心最简线集与 300 次非线性重复验证（run `a11d11d11d11`）；发现比值失去绝对 ne 可辨识性、多曝光/静态时间代理无收益、低光子下 Fisher 低估非线性误差。
+- [x] ATM-12：本地 NIST ASD/LXCat 来源哈希与许可核验、单过程 Puech/NGFSRDW 速率对照、M2 15 态独立模型种群/谱线比较（run `a12e12e12e12`）；发现 Ar II 可见线约 0.13 nm 真空坐标偏移与速率参数化大幅差异；E3，未做 E4–E6。
+- [x] ATM-13：Paper 1 研究收敛报告、20 幅候选图/10 幅主图、14 条 claim registry 与完整证据重放（run `a13d13d13d13`，重放 `d04a66f0a206`，225.15 s，overall_passed=true，无失败检查点/未重放原因）；Ruff/mypy/19 项守卫/verify/教材/定向与适用回归通过；待固定提交独立只读审查后由负责人决定推送/合并。

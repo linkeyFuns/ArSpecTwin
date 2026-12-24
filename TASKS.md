@@ -101,6 +101,47 @@
 - **检索结论**：OPEN-ADAS 当前 Ar1+ 无 ADF08/ADF09/ADF48（仅 ADF04/ADF07/ADF15，ADF11 为有效系数；Ar4+ 的 ADF09/48 不可借用）；NIFS AMDIS 需注册申请；Chung 2021（Atoms 9(4) 100）229 态中性 Ar I 模型数据向作者索取；新增 Arnold 等 2015（J. Phys. B 48 175005）公开接受稿附录 A：给出 Ar+ 2P°3/2 基态与 2P°1/2 亚稳态两行 DR 拟合系数 `T^(-3/2) sum c_i exp(-E_i/T)`（cm^3 s^-1，T 为 eV，T>1e-2 eV），数据采用 ADF09 格式并拟提交 ADAS；仅覆盖 Ar+ 基态双重态初态，缺 4s/4p 激发初态与逐末态分支。未找到可直接使用的 Ar+ 逐态 RR 公开表或 1–4 eV 低密度 TBR 标准数据。
 - **文档与门禁**：新增 `docs/V010F2_AR_CR_STANDARD_DATA_AUDIT_20261223.zh.md`（来源核对、覆盖矩阵、P0–P4 替换顺序、验收与负责人决策）；同步修订 `docs/V010F1_LOW_CHARGE_RECOMBINATION_GAP.zh.md`（DR 状态增补）、`docs/V010F1_TARGET_NETWORK_MATRIX.zh.md`（DR 行由 miss 调整为 await 部分来源）、`docs/V010F_AR_CR_SCIENCE_PLAN.zh.md`（配套链接）。`docs/textbook/verify_textbook.py` PASSED（23 core、0 broken links）；未运行业务代码/物理测试（本轮无代码改动）。
 - **待负责人决定**：批准 P0 用本地 NIST Ar II 快照替换合成结构；补记 OPEN-ADAS 许可申请回执与 2024 Ar II 论文完整题名/DOI/作者数据回执；决定 NIFS 注册；决定是否联系 Arnold 2015 作者/ADAS 获取 ADF09 原表与逐末态分支；对缺失的 Ar I 4s/4p 电离、Ar II 激发初态 DR、RR 与目标域 TBR 决定“继续阻塞”或带定量影响预算的近似。
+## 2026-12-23 ATM-13 Paper 1 研究收敛、证据重放与最终收尾（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **收敛产物**：新增 `scripts/build_atm13_paper_convergence.py`、`scripts/replay_atm08_atm13.py`、`tests/test_atm13_paper_convergence.py`、`docs/ATM_13_PAPER1_CONVERGENCE_REPORT.zh.md`、`docs/ATM_13_CLAIM_REGISTRY.json`；权威运行 `a13d13d13d13`（约 2.0 s）。覆盖研究问题/假设、文献缺口表、物理与统计推导、设计/验证计划、简并/弱方向与失效归因、诊断能力相图、风险–覆盖对照、最优线集建议、Results/Discussion/Limitations、claim registry 与完整重放。
+- **图表与绑定**：20 幅候选图（既有 ATM-08—12 共 19 幅 + 新增第 20 幅 `fig13_capability_phase_diagram` 诊断能力相图），选 10 幅主图；20 幅哈希全部校验通过（150 mm v2，SVG/PDF/300dpi PNG）。14 条 claim（C01–C14）绑定对应数据文件、配置、run ID、模型身份 `sha256:f688f76a195ba25e717cb1af068e251f5ca8a9b41de218e25c0038affc9cf3c3` 与重放脚本；修复 M2 激发态布居比范围为 0.0014–0.582。
+- **完整重放**：最终 run `d04a66f0a206`（命令 `.venv/Scripts/python.exe -m scripts.replay_atm08_atm13`，225.15 s，`overall_passed=true`）；各阶段新 run：ATM-08 `5e4ecfb2e17c` 22.05 s、ATM-09 `ff9154229f4f` 59.75 s、ATM-10 `ae3fdb6fbc3e` 32.53 s、ATM-11 `2355f32f9304` 101.96 s、ATM-12 `64099eb9d574` 3.55 s、ATM-13 `488a06b5a3fe` 1.38 s；全部 19 个 CSV 逐字节一致、摘要可比字段一致、57 个阶段图稿与综合图内容一致（20 幅 PNG 逐字节一致；PDF/SVG 仅嵌入时间戳与 Matplotlib 随机 SVG ID 不同，归一化后内容逐字节一致）；失败检查点无、未重放原因无。
+- **最终检查**：定向测试 ATM-08—13 共 15 passed；适用回归 ATM-03/Paper1 51 passed、M2/推理/温度速率相关 53 passed、ATM 系列 25 passed（含部分重复覆盖）；Ruff 全库通过；mypy 506 源文件无问题；19 项架构守卫 failed: 0；`arspectwin.verify` 通过（后端 43 passed、前端 lint/build、包验证）；教材/数学格式检查 PASSED；冻结 `src/arspectwin/spectra/contract_v2.py` blob 保持 `7a450905fba892d1a7f920458a69256384c46160`。生产物理/统计/门禁/冻结契约未改；全部 E3（来源核验 E1/E2），无 E4–E6 声明。
+- **未闭环/待办**：固定提交的独立只读审查尚未执行（需全新只读会话，无未闭环 Critical/Required 后由负责人决定）；未推送、未合并、未创建 PR；全仓库 466 个测试文件未逐一全跑，已执行所列适用回归与全栈验证；无合法实验 OES 数据，未做 E4–E6。
+
+## 2026-12-23 ATM-12 独立科学基准与公开参考数据核对（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **来源核验**：run `a12e12e12e12`（4.2 s）。本地 NIST ASD 5.12 Ar I/Ar II 真空导出、LXCat Puech 与 NGFSRDW/mixing 全部 SHA-256 校验通过；NIST 解析 Ar I 461 行/428 完整跃迁/144 能级，Ar II 2858 行/307 完整跃迁/83 能级；审查状态 machine_parsed_pending_human_review；LXCat 导出均禁止再分发/商用，原始文件仅本地读取。
+- **NIST 对照**：对齐 Ar I 15/15 能级（0.02 eV 内）与 31/31 跃迁（29 条 650–950 nm 代理线 + 2 条共振逃逸线，0.05 nm 内）匹配，最大波长差 2.47e-4 nm；Ar II 6/8 能级匹配、2/6 跃迁匹配，3 条可见 Ar II 线相对 NIST 真空线存在 0.1327/0.1344/0.1366 nm 系统偏移（疑似空气/真空约定或标注问题），另 1 条 74.420 vs 74.532 nm 未匹配。
+- **单过程速率对照**：Puech 基态激发 Maxwellian 速率 / 对齐参数化速率（42 组）比值 0.0745–1.331、中位 0.184，仅 11.9% 在因子 2 内；NGFSRDW 步进/混合速率（80 组，`zero_onset`）比值 0.372–1126、中位 33.7，0 失败——对齐合成速率与公开理论数据差异大，仍属未验证参数化假设。
+- **独立 M2 模型对照**：参考条件运行公开 M2 15 态 `calculate_m2_source`（满秩 15、残差 9.4e-24、条件数 2982）；14 个激发态布居分数 M2/对齐比值约 0.0014–0.582；29 条可见 Ar I 线辐射率比 0.0761–0.359、中位 0.161，对数相关 0.980（相对强弱排序较一致但绝对标度差约 6 倍）。
+- **产物/校验**：新增 `scripts/run_atm12_independent_benchmark.py`、`tests/test_atm12_independent_benchmark.py`、`docs/ATM_12_INDEPENDENT_BENCHMARK_REPORT.zh.md`；本地 run 产物 CSV/JSON、4 幅 150 mm v2 图稿（不入库）。定向测试 12 passed（ATM-08—12）、Ruff/教材检查通过；未改生产代码/数据契约/速率；无本地合法实验光谱，未做 E4–E6，未伪造实验数据或文献。
+
+## 2026-12-23 ATM-11 固定资源约束 OES 观测最优设计（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **计算**：run `a11d11d11d11`（99.2 s）。基于 29 条 Ar I 代理线 + 3 条模型内 Ar II 候选线（32 通道），在固定总光子预算（2000 counts）与固定曝光（1 s）两类公平约束下比较全波段绝对计数、窗口、Ar I 主/全线、Ar II 候选、归一化比值、多波段联合、多曝光 50/50 与 80/20、时间分辨静态双门代理；Fisher 权重严格使用计数导数 `c_i·S_i` 与含暗计数/读出噪声的方差（修正初版量纲错误）。固定光子下贪心选线 k=2（`ArI:4p10->4s4`+`ArI:4p1->4s1`）D-opt 11.466，高于全 32 线 10.149；k=3 加 `ArI:4p1->4s2` 后饱和 11.472。另对 k=2 与全 32 线各做 150 次泊松+读出噪声重复非线性 WLS（共 300 次）。
+- **结果**：固定光子 2000 counts 下全 32 线相对 CRLB std Te 0.273/ne 1.800，top8 ArI 略优 0.251/1.649；归一化比值使绝对 ne 不可辨识（固定光子 ne std 101，固定曝光 17.8）；Ar II 3 线极弱（所需曝光 4.1e6 s，std 0.710/6.422）；多曝光不优于单曝光（D 10.073 vs 10.149），静态时间分辨代理无收益；多波段 650–950+300–650 秩 1。固定曝光 1 s 下全 32 线 std Te 0.048/ne 0.317，top8 0.055/0.362。非线性重复：k=2 收敛 1.000/准确通过 0.240/Te RMSE 0.248/ne RMSE 2.82；全 32 线收敛 1.000/准确通过 0.107/Te RMSE 0.443/ne RMSE 10.77，局部 Fisher 明显低估低光子非线性误差。
+- **产物/校验**：新增 `scripts/run_atm11_observation_design.py`、`tests/test_atm11_observation_design.py`、`docs/ATM_11_OBSERVATION_DESIGN_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm11-runs/a11d11d11d11/`（CSV/JSON、4 幅 150 mm v2 图稿，不入库）。定向测试 9 passed（ATM-08—11）、Ruff/教材检查通过；未改生产配置/公式/门禁/冻结契约。
+
+## 2026-12-23 ATM-10 可辨识性感知可信诊断方法（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **计算**：run `a10a10a10a10`（24.4 s）。历史 validation 22×2=44 观测用于阈值设计，历史 blind 26×2=52 观测独立评估；候选组合判据含适用域/边界、多起点一致性、Fisher 秩/条件/相关性、25×25 全局网格 profile/多峰、置信区间与干扰参数（光程/标度、响应倾斜、总氩、电离速率）膨胀；原残差门禁经现有 `fit_line_vector` 保持不可变基线；另对 4 个盲测观测做精确 `profile_wls` 交叉核对。
+- **结果**：修正网格 profile 参考基准（以网格最小 χ² 为参考，而非局部真值 χ²）后，设计集固定规则选 `risk≤6`（validation 覆盖 0.341、条件虚假可靠率 0.600、接受中精度通过率 0.400）；盲测评估：原残差门禁 29/52 接受、覆盖 0.558、条件虚假可靠 0.655、准确样本错误拒绝 0.286；候选 15/52 接受、覆盖 0.288、条件虚假可靠 0.667、错误拒绝 0.643——候选未超越基线，但明确报告 risk–coverage/MCSE（候选覆盖 MCSE≈0.063、条件虚假可靠 MCSE≈0.122），未以“拒绝全部”宣称 100% 可靠；候选方法标注为 unreviewed research method。
+- **产物/校验**：新增 `scripts/run_atm10_reliability_methods.py`、`tests/test_atm10_reliability_methods.py`、`docs/ATM_10_RELIABILITY_METHODS_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm10-runs/a10a10a10a10/`（CSV/JSON、4 幅 150 mm v2 图稿，不入库）。测试通过、Ruff/教材检查通过；未改生产门禁/公式/冻结契约。
+
+## 2026-12-23 ATM-09 像素观测统计与反演方法对照（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+- **计算**：run `a09a09a09a09`（42.8 s）。128 像素传递矩阵（总计数与完整正演差 −1.997e-4）、坏点/饱和掩码、仪器身份与噪声可重复审计；明确 oracle/observed/model 三种方差并分别在参考工况记录（96.72/97.64/51.09 counts²）。统一实际读出噪声 2.0 counts：旧 ATM-06 曝光 1.96575 s（按 σ_read=0）修正为 1.96889 s（按 2.0），预期峰值 SNR=50.00、seed101 抽样 SNR=50.84。
+- **方法对照**：历史 26 盲测（8 core+9 charge+9 EEDF）×seed101/102 + 4 保留参数区×2 =60 观测 ×6 方法（现有 WLS、对数空间高斯、Poisson MLE、混合读出模型方差、字典引导局部、多起点全局保留）=360 次非线性拟合。盲测精度通过率：log 0.346、Poisson 0.308、WLS/multistart 0.269、字典 0.231、混合读出 0.096；95% 覆盖普遍仅 0.52–0.67；整体 ne RMSE 受模型失配主导很大（1159–2958），错误归因区分优化失败（混合读出 0.50，其余 0.04–0.12）与已收敛失配/偏置；未见区保留测试单独报告。
+- **产物/校验**：新增 `scripts/run_atm09_observation_statistics.py`、`tests/test_atm09_observation_statistics.py`、`docs/ATM_09_OBSERVATION_STATISTICS_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm09-runs/a09a09a09a09/`（CSV/JSON、4 幅 150 mm v2 图稿，不入库）。测试 5 passed（含 ATM-08），Ruff 通过，教材检查 PASSED。未改生产目标函数/门禁/冻结契约。
+
+## 2026-12-23 ATM-08 物理基线重建与原子动力学审查（分支 codex/atm08-atm13-research-convergence，本地提交）
+
+从 `main@5ee3493` 新建分支，按 ATM-08—ATM-13 计划依次推进（研究隔离，不修改生产求解器/公式/默认假设/门禁/冻结契约；全部 E3）。
+
+- **计算**：run `a08c08c08c08`。审查 23 态/37 跃迁/152 过程来源与 Paschen 映射，区分公开 NIST 参考参数、参数化理论假设、数值夹具与缺失机制；扫描 8 Te × 6 压力 × 3 Tg =144 状态并自适应加密 36 状态，共 180 状态；用现有稳态求解器加二分根搜索求自洽准中性候选，得 141 个候选、39 个无根失败（`root_above_ne_search_max`，未降低物理要求）；输出全部可解状态 23 态布居与 37 条理论谱线。
+- **产物**：`scripts/atm08_13_common.py`（研究公共 helper：历史真值、线向量、128 像素线性传递矩阵、方差三分离、v2 图稿保存）、`scripts/run_atm08_physics_baseline.py`、`tests/test_atm08_physics_baseline.py`、`docs/ATM_08_PHYSICS_BASELINE_REPORT.zh.md`；本地 `outputs/paper01-atm08-atm13/atm08-runs/a08c08c08c08/`（CSV/JSON 与 3 幅 150 mm SVG/PDF/PNG 图稿，不入库）。
+- **校验**：ATM-08 测试 3 passed；Ruff 通过；`verify_textbook.py` PASSED；无生产代码/冻结契约改动。
 
 ## 2026-12-23 Paper 1 检查点补算（分支 codex/p1-checkpoint-closure，待合并）
 
