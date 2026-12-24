@@ -4308,3 +4308,48 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：本轮完成 Ar I/Ar II 收敛验收矩阵：数值/辐射链闭合；关键线层集条件收敛（需4p、52/53态差0.125%）；但物理布居/绝对强度未收敛，主因低电荷 ArII→ArI 复合（40–140×）与 ArII 4D/4F 激发态电离（82.4%通量）不确定度；诊断能力与不确定度区间仅条件性，不能在复合/4D4F未闭合前用于定量生产/实验宣称。
 5. **已知问题与未运行项**：低电荷态分辨 RR/DR/级联数据缺失；ADF11不可拆态；4D/4F FAC绝对单位需独立验证；ArII:T34与T11/487.99 nm等需人工批准；无实验 E4–E6；本轮工作树改动未提交/未推送；独立审查 pending。
 6. **接续计划**：待下一轮获取/计算低电荷态分辨 ArII→ArI RR/DR/级联数据与 ArII 4D/4F 独立理论口径；人工审查 T34 完整数据与 Ar I 4s/4p 绝对电离；在 `Te <= 2.0 eV` 保守区开展实验验证准备；固定提交独立审查后由负责人决定提交/推送。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据/4D4F 理论/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜本轮已明确收敛阻塞，突破需数据或人工审查｜交付与验收｜阻塞缓解证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-47—56 Ar I/Ar II CR 物理闭环专项
+
+1. **改动**：新增统一模型 `scripts/ar_i_ii_cr_model.py`、主脚本 `scripts/run_akd47_56_unified_closure.py`、测试 `tests/test_akd47_56_unified_closure.py`、报告 `docs/AKD_47_56_UNIFIED_CLOSURE_REPORT.zh.md` 与跟踪摘要 `docs/AKD_47_56_UNIFIED_CLOSURE_SUMMARY.json`；未改生产/冻结契约。
+2. **能力**：统一 Ar I/Ar II 研究模型 API（固定 ne/准中性稳态、分段 expm 瞬态含投影前误差、能量/光子线表、仪器卷积连续谱、重组/电离情景分离）；过程覆盖矩阵、ADF11有效路线双轨对照、Ar I/II 电离审计、网络准入审计、独立 Boltzmann/Saha/守恒/瞬态/能级/不确定性验证；修复 AKD-53 不确定性传播。
+3. **命令与结果**：`python -m scripts.run_akd47_56_unified_closure` → run `183e3132f734`（20.2 s）；参考2 eV显式候选0.34709/0.61111/0.04180、ADF11校准0.01132/0.82047/0.16821、FAC4D4F0.35104/0.61807/0.03088、QN0.34692/0.61082/0.04227；ADF11有效阶段路线0.00464/0.95312/0.04224；AKD53修正半宽 ArI/II/III 0.573/0.305/1.170、ArII比值0.223；ArII52/53关键线最大差≤0.50%；瞬态步长差~3e-7；300–900 nm谱误差4.77e-7；14项验证矩阵7 PASS、1 FAIL/CONDITIONAL、1 OPEN_DISAGREEMENT、其余条件/开放项；`pytest tests/test_akd47_56_unified_closure.py -q` → 2 passed；Ruff/教材通过。
+4. **科学影响**：形成可独立调用的 Ar I/Ar II 研究级 CR 模型与完整验证入口；明确数学/数值闭环已闭合，但数据闭环未闭合（低电荷 ArII→ArI 复合、ArII 4D/4F/ArI 4s 电离缺口），物理可信度条件受限，ArIII 仅闭合边界；不确定性区间与结构性情景分离，ArII 480.74/434.93 线比较稳健，绝对布居/强度不可作生产结论。
+5. **已知问题与未运行项**：无低电荷态分辨 RR/DR/级联数据；ADF11不可拆态；4D/4F FAC绝对单位需独立验证；ArI 4s/4p亚稳态绝对电离不足；ArII:T34 4p2D*5/2待人工批准；无 E4–E6实验；独立审查 pending；工作树改动未提交/未推送。
+6. **接续计划**：优先获取/计算低电荷态分辨 ArII→ArI 复合与 ArII 4D/4F/ArI 4s4p 电离数据或经批准双轨模型；人工审查 ArII:T34 与经典线；在条件适用域内验证统一模型并做固定提交独立只读审查；由负责人决定提交/推送。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据接入/统一模型独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜闭环已在数学/数值层成立，物理突破依赖缺失数据与人工批准｜交付与验收｜数据/审查闭环证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 ADH-01—08 Atomic Data Hub v1.0 实施与验收
+
+1. **改动**：新增 `src/arspectwin/atomic/data_hub/`（models/registry/adapters/catalog/quality/fac_backend/gaps/dataset_builder/workbench/__main__）、`scripts/run_adh01_08_atomic_data_hub.py`、`tests/test_adh_atomic_data_hub.py`、报告 `docs/ADH_01_08_ATOMIC_DATA_HUB_REPORT.zh.md`、跟踪摘要 `docs/ADH_01_08_ATOMIC_DATA_HUB_SUMMARY.json` 与目录元数据快照 `docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json`；同步 TASKS/plan/todo。未改生产/冻结契约、未移动冻结产物。
+2. **能力**：轻量目录/质量门/适配器/FAC 受控后端/缺口分析/版本化数据集构建/CLI；24 条资产元数据可查询；基线 53 态数据与光谱可复现；真实 FAC 任务可生成、执行、解析并进入研究候选与 CR 情景；DR/级联等不支持能力显式记录。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh01_08_atomic_data_hub.py --force-fac --timeout-s 300` → run `ca800225ad2b`，63.4 s；链 A PASS（53 levels/122 transitions/1368 kinetic=1490；布居差 5.61e-10；谱差 4.77e-7）；链 B COMPLETED（121 levels；504 blocks 匹配；最大速率差 1.96e-4；候选 CR 分数 0.35104/0.61807/0.03088）；链 C PARTIAL_PILOT（RR 2.1955e-19 m3/s；ADF11 6.799e-20，3.23×；NIFS 1.959—3.919e-20，5.60—11.21×）。`pytest tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q`：9 passed；Ruff 通过；mypy data_hub 通过；verify_textbook 通过。
+4. **科学影响**：数据接入/质量/缺口/数据集链路形成可运行闭环，所有新增 FAC 数据仍为研究候选、`production_admission=false`；链 B 复现已确认受控 FAC 结果可重复且 4D/4F CR 情景与 AKD-43 一致（最大分数差 4.24e-9）；链 C 证明当前 FAC RR 只能作为部分试点，绝对值高于 ADF11/NIFS 参考且缺 DR/级联/高束缚态/低能外推限制，不能宣称复合数据已闭合。
+5. **已知问题与未运行项**：ArII→ArI DR/级联仍无来源与 `DRTable`；FAC `.cir` 绝对速率单位/状态映射未获人工批准；FAC RR 基态阈值 14.525/14.707 eV 与 NIST 15.7596 eV 差异约 8%；ArI 4s/4p FAC 配置已生成但未执行；ArII:T34 待人工批准；无 E4—E6 实验数据；独立审查 pending；`data/catalog/` 与 FAC/运行产物为本地未跟踪；未提交/未推送。
+6. **接续计划**：先固定提交（包含 ADH 与 AKD-47—56 改动）并执行全新只读独立审查（绑定 commit 与 run `ca800225ad2b`）；再决定是否申请/计算更低阈值网格、无 DR/级联的补全路径及 ArII 4D/4F/ArI 4s/4p 绝对单位独立核验；保持 `production_admission=false`、`EXP-AR-v1.0.0` PAUSED/BLOCKED、layer D BLOCKED，不扩展高价离子。**接手建议**：任务与起始提交=当前 `codex/ar-cr-full-v1-research`（HEAD `092ba90` + 本轮未提交 AKD-47—56/ADH 改动）｜智能体或平台=新只读会话（建议 DeepSeek 或 Antigravity；账号可用性未核实）｜模型名/ID=推荐高推理档独立审查模型，实际模型 ID 由接手者核实（本会话未暴露）｜工作模式与推理档=独立只读审查，high｜选择理由=涉及数据许可/质量门/研究模型口径，需与实现分离；交付与验收=按固定提交与 run ID 核对三条验收链、质量门状态、数据闭环 NOT CLOSED 结论与无伪造执行声明，输出审查缺口后再由用户决定提交/合并。
+
+## 2026-12-24 ADH-09 Ar I 4s/4p 缺口跟验
+
+1. **改动**：新增 `scripts/run_adh09_ar1_4s4p_fac_followup.py`、报告第 8 节与 `docs/ADH_09_AR1_4S4P_FAC_FOLLOWUP_SUMMARY.json`；目录元数据快照更新为 25 条（新增 `fac_adh_ar1_4s4p_ionization`）；基线/生产/冻结契约未改。
+2. **能力**：对 ADH 预生成 Ar I 4s/4p 受控 FAC 任务执行真实 WSL 计算，解析 17 levels/27 blocks，显式映射 Ar I 4s 四态，与既有 large 配置及 ADF07 基态校准对照，并将 FAC 4s 电离替换进入 CR 情景；4p 映射未解决时保持原始候选不静默映射。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh09_ar1_4s4p_fac_followup.py --force-fac --timeout-s 300` → run `2fa85ef3cacc`，18.4 s，退出码 0、`cached_reuse=false`；17 levels 与 AKD-33 55 levels 共同键最大能量差 0.1755 eV；27 共同 blocks 中位速率差 15.94%；校准 4s/profile C 比 56.85–132.02；2 eV 分数 0.34709/0.61111/0.04180→0.34592/0.61220/0.04187（最大变化 1.17e-3），ArI 811.75/750.59 线比 1.54567→1.54349；候选 pending_verification/C_candidate；`pytest tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q`：10 passed；Ruff/mypy/教材通过。
+4. **科学影响**：新受控 FAC 任务复现 Ar I 4s 映射与数量级（较 AKD-39 旧 large 配置略低）；参考密度下 4s 电离变化对总分数影响小（2 eV 约 0.1%），与高亚稳态才是主要风险的判断一致；基线不因此改变。
+5. **已知问题与未运行项**：Ar I 4p 映射未解决；绝对 `.cir` 单位未批准；结构小于 AKD-33 large（中位速率差约 16%、最大 24.7），不得宣称逐字节复现；高亚稳态输运/淬灭未建；无 E4–E6；独立审查 pending；未提交/未推送。
+6. **接续计划**：优先解决 Ar I 4p 能级映射与绝对单位/独立理论核对，补充高亚稳态工况敏感性；整理待提交改动后按固定提交执行独立只读审查并由负责人决定提交/推送。接手建议：任务与起始提交=当前本地研究分支未提交工作树（HEAD `092ba90`）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理独立审查模型，实际 ID 由接手者核实｜工作模式与推理档=独立只读审查、high｜选择理由=涉及 Ar I 4p 映射与绝对单位批准判断，需独立复核｜交付与验收=固定提交与 run `2fa85ef3cacc` 核对 ADH-09/ADH-01—08 结论、测试与冻结契约未变，输出缺口后由用户决定提交/合并。
+
+## 2026-12-24 ADH-10 Kunze 附录 B.1 资源核查与轻量数据管理
+
+1. **改动**：新增 `data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml`、`src/arspectwin/atomic/data_hub/resources.py`、Workbench/CLI 外部资源查询与缺口资源候选、`scripts/run_adh10_book_resource_audit.py`、报告 `docs/ADH_10_BOOK_ATOMIC_DATA_RESOURCES_REPORT.zh.md`、摘要/快照与 `tests/test_adh10_book_resources.py`；未复制/跟踪书籍正文，未改生产/冻结契约。
+2. **能力**：ResourceCatalog 离线校验与查询 9 个资源（按访问状态、接入状态、类别），自动校验关联本地资产存在性，并把 NIST/NIFS/OPEN-ADAS/IAEA AMDIS/BIBL/ADS 映射到固定缺口；CLI `resources` 可查询。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh10_book_resource_audit.py` → run `380a4a879fe9`（0.19 s）；9 资源中 reachable=6、restricted=1、access_blocked=1、unavailable=1；已有本地资产关联 13 个 ID（缺失 0）；本轮新增数值数据 0。`pytest tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 13 passed；Ruff、mypy data_hub、verify_textbook 通过。
+4. **科学影响**：完成书籍附录公共资源入口与许可边界盘点；NIST/NIFS/OPEN-ADAS 已有链路继续作为主来源，NIFS/IAEA AMDIS 明确为 Ar II→Ar I 复合与电离缺口的下一步候选；Stark-B 为 Ar 线宽验证受限候选；ADS/SciX 与 BIBL 仅文献溯源，不混入数值数据集。
+5. **已知问题与未运行项**：IAEA AMDIS 当前 403（需人工浏览器复核）；Stark-B 受限至 2027-01-04；Plasma Gate 502；NIFS 仅光吸收表已本地接入，碰撞/复合表尚未检索接入；未下载任何受限/版权数据；独立审查 pending；未提交/未推送。
+6. **接续计划**：人工浏览器核查 IAEA AMDIS 许可与 Ar 数据；在许可范围内检索 NIFS 复合/电离表与 OPEN-ADAS 是否已有态分辨数据（不重复申请）；Stark-B 解禁后再评估 Ar I/II 展宽参数；所有新数据仍走 Registry→Adapter→Quality Gate→研究候选。接手建议：任务与起始提交=当前本地研究分支未提交工作树（HEAD `092ba90`）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理审查/数据接入模型，实际 ID 由接手者核实｜工作模式与推理档=独立只读审查或受限数据人工核查、high｜选择理由=涉及第三方资源许可与人工浏览器访问边界｜交付与验收=固定提交与 run `380a4a879fe9` 核对 9 项资源状态与未绕过访问控制，再决定数据获取或提交/合并。
+
+## 2026-12-24 ADH-11 NIFS 公开 Ar 截面检索与 Data Hub 扩展
+
+1. **改动**：新增本地公开原始数据清单 `data/manifests/nifs_aladdin_ar_20261224.yaml`、`data/manifests/nifs_ieej_ar_20261224.yaml`，Registry 2 个原始资产，`nifs_adapters.py` 适配器，派生候选归一化速率表，`scripts/run_adh11_nifs_data_retrieval.py`、测试 `tests/test_adh11_nifs_data_retrieval.py`、报告与摘要/目录快照；NIFS 外部资源清单关联更新；原始数据仅本地不跟踪。
+2. **能力**：Data Hub 可注册/解析/质量门检查 ALADDIN HTML 截面表与 IEEJ 过程块，支持 cm²/10^-16 cm²→m² 换算、阈值/网格/非负/身份校验、Maxwell 积分速率候选生成与目录查询；外部资源候选与缺口映射持续维护。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh11_nifs_data_retrieval.py` → run `532feb9ea812`（0.23 s）；catalog=28；2 eV 比值 ALADDIN ArI/ADF07=3.55、ALADDIN ArII/ADF07=2.79、IEEJ ArI/ADF07=1.92、IEEJ/ALADDIN=0.54；`run_adh10` 刷新后资源关联 ID=15；`pytest ... -q` → 15 passed；Ruff、mypy data_hub、verify_textbook 通过。
+4. **科学影响**：首次把公开独立评估/编译的 Ar 基态电离截面真实接入 Data Hub 并量化来源离散度（2 eV 约 2–4 倍差异，低温 Ar II 差异更大）；确认现有 ADF07 基态锚点存在显著来源不一致，支持仅作研究情景/人工审查后再决定是否入 CR，不能宣称电离/复合闭合。
+5. **已知问题与未运行项**：ALADDIN 仅基态、IEEJ 激发分组未态分辨；NIFS 新 Rails AMDIS REC 检索 POST 返回 Data Not Found/bad argument，需人工浏览器/注册核查；IAEA AMDIS 403、Stark-B 受限至 2027-01-04、Plasma Gate 502 未变化；未新增受限数据；无 E4–E6 实验；独立审查 pending；未提交/未推送。
+6. **接续计划**：人工浏览器核查 NIFS 新 AMDIS REC/ION 与 IAEA AMDIS 许可并尝试获取 Ar II→Ar I 复合/重组数据；在许可范围内检查 OPEN-ADAS 态分辨数据（不重复申请）；决定是否将 ALADDIN/IEEJ 作为独立来源情景纳入验证（需人工批准）；所有新数据走 Registry→Adapter→Quality Gate→候选。接手建议：任务与起始提交=当前本地研究分支未提交工作树（HEAD `092ba90`）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理数据审查模型，实际 ID 由接手者核实｜工作模式与推理档=独立只读审查/受限资源人工核查、high｜选择理由=涉及公开数据来源离散度与第三方许可访问边界｜交付与验收=固定提交与 run `532feb9ea812` 核对 28 条目录、交叉核验与不绕过访问控制，决定提交/合并。

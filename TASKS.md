@@ -1,9 +1,17 @@
 # 当前任务
 
+## 2026-12-24 AKD-47—56 Ar I/Ar II CR 物理闭环专项（本地研究分支）
+
+- **范围/运行**：按阶段目标仅完成 Ar I/Ar II CR 物理闭环；Ar III 仅闭合边界，不扩展高价；权威 run `183e3132f734`（`outputs/akd01-akd07/runs/akd47-183e3132f734/`）；新增 `scripts/ar_i_ii_cr_model.py`（统一研究模型 API）、`scripts/run_akd47_56_unified_closure.py`、`tests/test_akd47_56_unified_closure.py`、报告 `docs/AKD_47_56_UNIFIED_CLOSURE_REPORT.zh.md` 与跟踪摘要 `docs/AKD_47_56_UNIFIED_CLOSURE_SUMMARY.json`；未改生产/冻结契约。
+- **统一模型与结果**：`ArIArIICRModel` 提供固定 ne/准中性稳态、分段 expm 瞬态（投影前误差）、能量/光子线表与连续谱；参考 2 eV：显式候选 0.34709/0.61111/0.04180，ADF11 复合校准候选 0.01132/0.82047/0.16821，FAC 4D/4F 0.35104/0.61807/0.03088，QN 0.34692/0.61082/0.04227（ne=6.9535e17）；300–900 nm 谱积分误差 4.77e-7。过程覆盖矩阵含 17+ 组与显式缺口；ADF11 有效阶段路线 2 eV 分数 0.00464/0.95312/0.04224，与显式两路线不一致（OPEN_DISAGREEMENT）。
+- **不确定性与收敛**：AKD-53 修复 AKD-45 回归（恢复逐跃迁对扰动、辐射 A 同时作用于速率/发射、RR/DR 阶段独立因子、4D/4F 配对同随机数）：2 eV ArI/II/III 分数半宽 0.573/0.305/1.170（4D/4F 配对宽度比 1.014/0.988/0.672）；ArII 480.74/434.93 半宽 0.223、ArI 811.75/750.59 0.341。嵌套层集：ArI ground+4s-only 缺关键线失败；ArII 52/53 态在 Te1.5–2.5、ne1e16–1e17 关键线差 ≤0.50% 满足 5% 预算；瞬态 100/200/400 步稳态差 ~3e-7，预投影误差 7.6e-8→2.9e-8。工作域随复合情景：ArIII<10% 最大 Te 基线 2.0 eV、ADF11 校准 1.75 eV、FAC 4D/4F 2.0 eV。
+- **科学验收分层**：数学/数值闭环 CLOSED（稳态/QN/瞬态/谱、解析 Boltzmann/Saha、残差/守恒/步长、辐射 A 一致性通过）；数据闭环 NOT CLOSED（低电荷 ArII→ArI 态分辨复合、ArII 4D/4F/ArI 4s 电离数据缺口）；物理可信度 CONDITIONAL（受复合情景/4D4F/ArIII边界/Te-ne-总氩条件限制；共享下态 ArII 480.74/434.93 线比较稳健）；实验验证 OPEN；独立审查 OPEN_PENDING。
+- **验证**：`pytest tests/test_akd47_56_unified_closure.py -q` → 2 passed；Ruff 全库通过；报告/任务教材检查 PASSED；模型模块与报告不宣称 E4–E6 或生产准入。
+
 ## 2026-12-24 AKD-45/46 本轮 Ar I/Ar II 收敛收尾（本地研究分支）
 
 - **范围/运行**：Ar I 中性原子 + Ar II 一价离子收敛收尾；权威 run `8ac4eb67f7aa`（`outputs/akd01-akd07/runs/akd45-8ac4eb67f7aa/`）；新增 `scripts/run_akd45_46_convergence_closure.py`、`tests/test_akd45_46_convergence_closure.py`、报告 `docs/AKD_45_46_CONVERGENCE_CLOSURE_REPORT.zh.md` 与跟踪摘要 `docs/AKD_45_46_CONVERGENCE_CLOSURE_SUMMARY.json`；未改 53 态基线/生产/冻结契约。
-- **关键结果**：将 Ar II 4D/4F FAC 理论不确定度 `[0.5689,1.0]`（2 eV）加入 AKD-35 相关传播（80 抽样）：ArI 分数区间 [0.118,0.642]（半宽 0.851，原 0.618，×1.38）、ArII [0.340,0.785]（0.443，原 0.337）、ArIII [0.0108,0.1049]（1.509，原 2.067）；ArII 480.74/434.93 线比 0.556393–0.556443（半宽 5.08e-5 稳健），ArI 811.75/750.59 半宽 0.0347（原 0.0202）。
+- **关键结果**：AKD-45 初版传播经 AKD-53 复验发现遗漏逐跃迁对扰动且辐射 A 扰动未同步用于发射强度；AKD-53 修正后（80 抽样配对）：ArI 分数 [0.1538,0.5458]（半宽0.573，AKD-35 0.618）、ArII [0.4249,0.7870]（0.305，原0.337）、ArIII [0.0141,0.0907]（1.170，原2.067）；ArII 480.74/434.93 线比 [0.4648,0.6802]（半宽0.223），ArI 811.75/750.59 [1.1317,2.0729]（半宽0.341，原0.583）；4D/4F 配对宽度比 1.014/0.988/0.672。
 - **收敛验收结论**：数值/辐射链 CLOSED_PASS（绝对积分/线形/仪器链守恒）；ArI/II 关键线拓扑 CLOSED_CONDITIONAL（需 4p 层，52/53 态差 0.125%）；物理布居与绝对强度 **NOT converged**：首要阻塞为 Ar II→Ar I 低电荷复合（ATM-01 比 ADF11/NIFS 高约 40–140 倍，总尺度导致 ArI/II 分数变化约一个数量级）和 ArII 4D/4F FAC/ADF07 不确定度（占82.4%通量、2 eV差约40%、形状数倍）；经典 487.99 nm 线需人工批准 ArII:T34（index35）候选，54态情景仅研究；仪器/诊断仅条件性，无 E4–E6，独立审查 pending；保守域 `Te <= 2.0 eV`。
 - **本轮全部验证**：`pytest tests/test_akd45_46_convergence_closure.py -q` → 1 passed；AKD-39—46 定向测试 8 passed；Ruff 全库通过；教材检查 PASSED；此前 AKD-31/38 的 Ruff/mypy/verify 边界保持。
 
@@ -839,3 +847,35 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 ## 2026-12-23 二次独立复审轻量收尾（接 `68cafc5`）
 
 对 `68cafc5` 的独立只读复审确认主体修复闭合、计算检查点声明诚实，并提出 3 项低成本 Required：报告 ATM-07 精度通过率 6 行手工转录错误、`accuracy` 代码缺少显式 converged/满秩条件、图 2 色标标题超出右边界。已完成：报告精度列改为由权威 CSV 直接生成并脚本逐行比对通过（C1=29%、C2=26%、C3=0%、C4=44%、C5=27%、C6=28%），更正 `verdict_reliable_rate` 与 `gate_accept_rate` 本批逐行相等的说明；`run_atm07_mismatch_uncertainty.py` 显式加入 converged 与满秩判断后重跑 run `f2e3d4c5b6a7`，全部 3 个 CSV 与旧 run 逐字节一致；ATM-03R/05 以 POSIX `.as_posix()` 路径重跑为 `f1e2d3c4b5a6` 与 `a1b2c3d4e5f6`（后者 CSV 与旧 run 逐字节一致）；图 2 色标标签移至色标下方居中、右热图右界收至 0.75 留足间距并加底纹图例，15 图统一启用保存前文字画布包围盒断言（新增单测负例）后生成最终图稿 run `f8e9f0a1b2c3`（15 幅宽均 150.0 mm，Read 复核图 2 原图与总览通过）；重放脚本在图稿失败时中止并写 failure.json；S2 相关 JSON 路径无反斜杠残留。门禁复跑通过（Ruff、pytest、19 架构守卫、教材/GFM）。
+
+## 2026-12-24 ADH-01—08 Atomic Data Hub v1.0
+
+- [x] ADH-01—08：新增轻量 Atomic Data Hub 包 `src/arspectwin/atomic/data_hub/`（Source Registry、Adapters/Models、Catalog、QualityGate、受控 FAC Backend、GapAnalyzer、DatasetBuilder、Workbench/CLI）与验收脚本 `scripts/run_adh01_08_atomic_data_hub.py`，运行 `ca800225ad2b`；跟踪摘要 `docs/ADH_01_08_ATOMIC_DATA_HUB_SUMMARY.json`、目录元数据快照 `docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json`、报告 `docs/ADH_01_08_ATOMIC_DATA_HUB_REPORT.zh.md`。
+- [x] 资产目录 24 条：17 个既有资产 + 5 个既有 FAC/派生/CR 基线 + 2 个新受控 FAC 候选；质量状态 research_usable=7 / pending_verification=16 / rejected_conflict=1（LXCat 4s-mixing 1s3 能量网格非严格递增，保留原始未修复）；全部 `production_admission=false`；本地 catalog `data/catalog/atomic_data_hub_catalog.json` 可查询。
+- [x] 链 A：53 态基线由 `AtomicKineticDataset` 经既有 `RateProcess/assemble_rate_matrix/solve_population` 复现，53 levels/122 transitions/1368 kinetic processes（合计 1490），布居最大相对差 5.61e-10、分数差 2.35e-11、300—900 nm 合成谱相对差 4.77e-7；strict 模式拒绝，research_scenario 模式冻结 13 资产哈希与清单校验和。
+- [x] 链 B：真实 WSL FAC 1.1.5 任务 `adh_gap_ar2_4d4f_ci`（退出码 0，产物本地 `outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/`）：121 levels 与既有 AKD-33 一致、504 rate blocks 全部匹配（最大相对差 1.96e-4），非负有限；研究候选入库（pending_verification/C_candidate）；2 eV CR 情景 ArI/II/III=0.35104/0.61807/0.03088，对比基线 0.34709/0.61111/0.04180；绝对 .cir 单位仍未批准。
+- [x] 链 C：真实 WSL FAC RR 试点 `adh_gap_ar2_rr_ar1`（退出码 0，产物本地 `outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/`）：8 RR blocks，2 eV 简并加权 RR=2.1955e-19 m3/s；ADF11 ACD stage1=6.799e-20（3.23×），NIFS Milne 代理 1.959—3.919e-20（5.60—11.21×）；无 DRTable，缺 DR/级联/高束缚态，FAC 结构阈值 14.525/14.707 eV 低于 NIST 15.7596 eV；候选 pending，缺口仍 OPEN。
+- [x] 缺口 P0/P1 矩阵、替代方案与受控 FAC 配置生成（不生成任意参数化速率）；DR/级联仍显式不支持；`pytest tests/test_adh_atomic_data_hub.py -q` 7 passed（另 `test_akd47_56_unified_closure.py` 2 passed）；Ruff、mypy data_hub、verify_textbook 通过；独立审查 OPEN_PENDING，未提交/未推送。
+
+## 2026-12-24 ADH-09 Ar I 4s/4p 缺口跟验
+
+- [x] ADH-09：真实 WSL FAC 任务 `adh_gap_ar1_4s4p_ci`（run `2fa85ef3cacc`，18.4 s，退出码 0、`cached_reuse=false`；产物本地 `outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/`）；17 levels、27 rate blocks，全部有限非负；报告追加第 8 节，摘要 `docs/ADH_09_AR1_4S4P_FAC_FOLLOWUP_SUMMARY.json`，脚本 `scripts/run_adh09_ar1_4s4p_fac_followup.py`。
+- [x] 显式 config+2J/core 映射 Ar I 4s 四态 `ArI:T02/T03/T04/T05`；4p 目标映射未解决，仅保留原始 FAC 候选；与 AKD-33 Ar I large（55 levels）共同 level key 17 个、最大能量差 0.1755 eV，27 共同 blocks 速率中位相对差 15.94%（结构截断，绝对单位未批准）。
+- [x] ADF07 `dere07` 基态逐 Te 校准的 4s 速率/基线 profile C 比 56.85–132.02；2 eV CR 情景分数 0.34709/0.61111/0.04180→0.34592/0.61220/0.04187（最大变化 1.17e-3），ArII 480.74/434.93 线比不变，ArI 811.75/750.59 线比 1.54567→1.54349；候选 `fac_adh_ar1_4s4p_ionization` 以 pending_verification/C_candidate 入库，目录 25 条；`GAP-P0-AR1-4S4P-IONIZATION` 仍 PARTIAL_OPEN。
+- [x] `pytest tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q`：10 passed；Ruff、mypy data_hub、verify_textbook 通过；未改基线/生产/冻结契约，未提交/未推送，独立审查 OPEN_PENDING。
+
+## 2026-12-24 ADH-10 Kunze 附录 B.1 原子数据资源核查与轻量接入
+
+- [x] 读取本地书籍 Kunze, *Introduction to Plasma Spectroscopy*（Springer 2009，DOI `10.1007/978-3-642-02233-3`）附录 B.1 Data Centers（pp. 211–212），提取 9 个公开资源中心；未复制/跟踪受版权保护的书正文或 PDF。
+- [x] 逐项核对当前入口/状态（2026-12-24）：reachable=6（NIST ASD、CHIANTI、NIFS、ADS/SciX、ADAS/OPEN-ADAS、BIBL）；restricted=1（Stark-B 302→受限 OBSpm 域，提示 2027-01-04 前受限）；access_blocked=1（IAEA AMDIS 403，需人工浏览器核查）；unavailable_at_check=1（Plasma Gate 502）；已有本地资产关联 3 项（NIST 4 项、NIFS 1 项、OPEN-ADAS 8 项，共 13 个关联 ID），本轮新增数值数据 0。
+- [x] 新增资源清单 `data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml`、模块 `src/arspectwin/atomic/data_hub/resources.py`、Workbench/CLI `resources` 子命令与缺口 `external_resource_candidates`；生成跟踪摘要 `docs/ADH_10_BOOK_ATOMIC_DATA_RESOURCES_SUMMARY.json`、快照 `docs/ADH_EXTERNAL_RESOURCES_SNAPSHOT.json`、报告 `docs/ADH_10_BOOK_ATOMIC_DATA_RESOURCES_REPORT.zh.md`、脚本 `scripts/run_adh10_book_resource_audit.py` 与测试 `tests/test_adh10_book_resources.py`，运行 `380a4a879fe9`。
+- [x] 验证：`pytest tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 13 passed；Ruff、mypy data_hub、verify_textbook 通过；未改生产/冻结契约，未提交/未推送，独立审查 OPEN_PENDING。
+
+## 2026-12-24 ADH-11 NIFS 公开 Ar 数据检索与接入
+
+- [x] 从 NIFS ALADDIN 公开检索取得 Ar+00（Ar I 基态）50 点与 Ar+01（Ar II 基态）47 点评估电离截面（ACC=B，JPCRD-17/88 BELFAST）；从 NIFS/IEEJ 推荐数据集取得 Ar.dat（8 过程：弹性+6 激发组+电离）；原始文件仅本地 `data/raw/nifs_aladdin_20261224/`、`data/raw/nifs_ieej_ar_20261224/`（未跟踪），含哈希清单。
+- [x] 新增 Source Registry 资产 `nifs_aladdin_ar_ionization`、`nifs_ieej_ar_cross_sections` 与适配器 `nifs_adapters.py`（ALADDIN cm²→m² 因子 1e-4；IEEJ 1e-16 cm²→m² 因子 1e-20；网格严格递增/有限非负检查）；质量门均 pending_verification/B_reference_scope，许可 public_scientific_data_with_review、再分发 review_required、production_admission=false。
+- [x] 新增派生归一化候选 `derived_nifs_ar_ionization_rates`（1–4.5 eV Maxwell 速率表，本地运行 CSV）；catalog 25→28 条；NIFS 外部资源关联资产 1→3，总关联 ID 13→15。
+- [x] 交叉核验（2 eV）：ALADDIN Ar I 1.7468e-17 vs ADF07 dere07 4.9261e-18（3.55×，1–4.5 eV 范围 1.51–4.33×）；ALADDIN Ar II 4.1742e-20 vs ADF07 szd97 1.4970e-20（2.79×，范围 1.61–11.73×）；IEEJ Ar I 9.4372e-18 vs ADF07 1.92×、vs ALADDIN 0.54×。仅基态/分组通道，不能闭合 4s/4p、4D/4F 或复合缺口；NIFS 新 Rails REC 简单检索 POST 返回 Data Not Found/bad argument，未取得重组数据，未伪造/未绕过。
+- [x] 验证：`pytest tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 15 passed；Ruff、mypy data_hub、verify_textbook 通过；报告 `docs/ADH_11_NIFS_DATA_RETRIEVAL_REPORT.zh.md`、摘要 `docs/ADH_11_NIFS_DATA_RETRIEVAL_SUMMARY.json`、脚本 `scripts/run_adh11_nifs_data_retrieval.py`、测试 `tests/test_adh11_nifs_data_retrieval.py`；未提交/未推送，独立审查 OPEN_PENDING。
+

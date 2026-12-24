@@ -1,0 +1,34 @@
+schema_version: 1.0.0
+manifest_id: nifs-aladdin-ar-ionization-20261224
+source:
+  name: NIFS ALADDIN Database (Argon ionization cross sections)
+  dataset: "Evaluated electron-impact ionization cross sections for Ar+00 (Ar I ground) and Ar+01 (Ar II ground): BELFAST evaluation, ACC=B, DOC=JPCRD-17/88 11/09/90 #BELI"
+  url: http://dpc.nifs.ac.jp/aladdin/
+  query_url: http://dpc.nifs.ac.jp/cgi-bin/ala_srch2.cgi?PR=ION&ELEM=Ar
+  data_urls:
+    - http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?20707+BELI
+    - http://dpc.nifs.ac.jp/cgi-bin/ala_dispdata.cgi?20842+BELI
+  access_date: '2026-12-24'
+  reference: "NIFS ALADDIN database (free access); evaluation BELFAST, JPCRD-17/88 (1988) per page metadata"
+  rights_statement: "Free access to NIFS atomic and molecular data; NIFS requests acknowledgement and notification/citation when used in publications. No explicit redistribution/commercial license found on page; review before redistribution or commercial use."
+  rights_status: free_public_access_cite_required_redistribution_review_required
+raw_artifacts:
+  - path: data/raw/nifs_aladdin_20261224/aladdin_ar1_ground_ionization_20707.html
+    bytes: 4363
+    sha256: 0ace0088eda1a7cc4ae671b1bd0cca5c5787c90eda9a02169b035f84feee1938
+    role: ar1_ground_ionization
+  - path: data/raw/nifs_aladdin_20261224/aladdin_ar2_ground_ionization_20842.html
+    bytes: 4176
+    sha256: 283d3ccf001e692aeacab690fc141c154e8fd5d22c7935efda90b129ab7b0342
+    role: ar2_ground_ionization
+  - path: data/raw/nifs_aladdin_20261224/aladdin_ar_ionization_index.html
+    bytes: 13298
+    sha256: 8c25df81510c4ef3f837fffe8ac8cdf3159512b46398a48ecaea9a897e8bc8b1
+    role: ar_ionization_index
+  tracked_in_release: false
+local_use:
+  authorization: local_research_use_allowed_with_citation
+  redistribution_allowed: review_required
+  commercial_use_allowed: review_required
+  production_admission: false
+  notes: "Raw HTML tables remain local-only; only normalized summary metadata may be tracked."

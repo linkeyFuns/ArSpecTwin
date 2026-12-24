@@ -1,0 +1,24 @@
+schema_version: 1.0.0
+manifest_id: nifs-ieej-ar-20261224
+source:
+  name: NIFS IEEJ Recommended Electron Collision Cross Sections (Ar)
+  dataset: "Recommended electron collision cross-section set for Ar (elastic momentum transfer, 6 electronic excitation groups, ionization) from IEEJ Technical Report #853 (Sep. 2001), distributed by NIFS"
+  url: http://dpc.nifs.ac.jp/DB/IEEJ/
+  data_url: http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.dat
+  report_pdf_url: http://dpc.nifs.ac.jp/DB/IEEJ/datafiles/Ar/Ar.pdf
+  access_date: '2026-12-24'
+  reference: "The Institute of Electrical Engineers of Japan, Technical Report #853 (September 2001); NIFS recommended data set."
+  rights_statement: "Public NIFS recommended data set; page says compiled by IEEJ Report #853. No explicit redistribution/commercial license found; review before redistribution or commercial use."
+  rights_status: free_public_access_cite_required_redistribution_review_required
+raw_artifact:
+  path: data/raw/nifs_ieej_ar_20261224/Ar.dat
+  bytes: 5674
+  sha256: 286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934
+  tracked_in_release: false
+  format: "First line date/weight/nprocess; blocks with title, N threshold loss, N rows energy(eV), cross_section(10^-16 cm^2)"
+local_use:
+  authorization: local_research_use_allowed_with_citation
+  redistribution_allowed: review_required
+  commercial_use_allowed: review_required
+  production_admission: false
+  notes: "Raw file remains local-only; normalized candidate records require unit/state mapping quality checks."

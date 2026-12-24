@@ -1323,3 +1323,32 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] AKD-42 Ar II 4D/4F FAC 交叉/经典线/情景鲁棒性（run `63dcec71a7c0`）：FAC 标定 4D/4F 8 态 2 eV/模型比 0.569–0.611（中位 0.593）、归一化形状比 0.265–1.743；480.60 air（480.736 vac）映射 `ArII:T24->ArII:T08` 完整闭合，487.99 air（488.1226 vac，A=8.23e7）缺上态 4p 2D*5/2；6 情景 2 eV 鲁棒性 ArI 分数 30.7×、ArII 1.34×、ArII 480.74/434.93 线比 2e-8 极稳健、ArI 811.75/750.59 变 13.7%。下一步核验 4D/4F 理论不确定度、评估引入 ArII 经典线上态、继续低电荷复合/ArI 4s/4p 数据；不扩展高价。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜ArII 4D/4F 理论交叉/候选能级评估/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需统一 SCD/FAC/ADF07 口径并保持 Ar I/II 范围｜交付与验收｜4D/4F 不确定度/经典线补齐方案、测试通过、无 Critical/Required、冻结契约不变。
 - [x] AKD-43/44 Ar II 4D/4F FAC 情景与 487.99 nm 候选态（runs `8737646e6a5f`/`626df8b3fa57`）：FAC 4D/4F 替换情景 ArII 有效电离降至基线 0.357–0.869（Te 1–3 eV）、2 eV ArIII 分数 0.0418→0.0309、关键 ArI/II 可见线变 1.17%（3 eV 13.5%）；487.99 nm 上态 4p 2D*5/2 经 ADF04 index35（A=8.79e7、Upsilon 34.4，vs index49 A=4.26e5）与 NIST A=8.23e7 仲裁为研究候选（待人工批准）；54 态情景加入 T34（68 碰撞+9 辐射线，2 eV 488.12 nm 辐亮度 5.14e-4、488.12/480.74=0.409、ArII 分数 +0.22%）。下一步纳入 4D/4F 不确定度到传播/能力图、人工批准 T34 完整数据、继续低电荷复合与 ArI 4s/4p；不扩展高价。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜ArII 4D/4F 不确定度传播/T34 准入审查/只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜需闭合 4D/4F 理论不确定度与 487.99 nm 候选身份并保持 Ar I/II 范围｜交付与验收｜不确定度/候选准入证据、测试通过、无 Critical/Required、冻结契约不变。
 - [x] AKD-45/46 本轮收敛收尾（run `8ac4eb67f7aa`）：4D/4F FAC 不确定度纳入80抽样传播（ArI分数半宽×1.38、ArII×1.32、ArI线比×1.72；ArII 480.74/434.93仍稳健）；生成13项收敛验收矩阵。结论：数值/辐射链 CLOSED_PASS；ArI/II 关键线拓扑 CONDITIONAL；物理布居/绝对强度 **NOT converged**（低电荷复合40–140×与4D/4F 82.4%通量不确定为主）；保守域Te≤2.0 eV、无E4–E6、独立审查pending。后续需低电荷态分辨复合/4D4F独立理论/T34人工批准/ArI 4s4p数据/实验验证。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据接入/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜本轮收敛验收已明确阻塞项，需数据或人工审查突破｜交付与验收｜阻塞缓解证据、测试通过、无 Critical/Required、冻结契约不变。
+- [x] AKD-47—56 Ar I/Ar II CR 物理闭环专项（run `183e3132f734`）：交付统一研究模型 `scripts/ar_i_ii_cr_model.py`（稳态/QN/瞬态/线表/连续谱）；过程覆盖17+组；ADF11有效阶段路线对照显式候选（2eV 0.00464/0.95312/0.04224 vs 0.34709/0.61111/0.04180 vs 校准 0.01132/0.82047/0.16821）；修复不确定性传播（逐跃迁对+辐射A一致性+独立RR/DR因子+4D4F配对）2eV分数半宽0.573/0.305/1.170、ArII比值0.223；嵌套层集 ArII52/53 差≤0.5%（ArI ground+4s失败）、瞬态步长收敛；工作域随复合情景（ArIII<10% Te≤2.0/1.75/2.0 eV）；验收：数学数值CLOSED、数据NOT CLOSED、物理CONDITIONAL、实验OPEN、独立审查OPEN_PENDING；`pytest tests/test_akd47_56_unified_closure.py -q` 2 passed；Ruff/教材通过。下一轮需低电荷态分辨复合/4D4F/ArI4s4p数据或人工审查，完成固定提交独立审查。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research` 当前提交｜智能体或平台｜低电荷复合数据接入/统一模型独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/独立只读审查、`high`｜选择理由｜物理闭环已量化到数据缺口，需外部数据或人工批准突破｜交付与验收｜阻塞缓解证据、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 ADH-01—08 Atomic Data Hub v1.0
+
+- [x] ADH-01 能力盘点/迁移地图/统一入口：`src/arspectwin/atomic/data_hub/` + `python -m arspectwin.atomic.data_hub`；既有资产与冻结契约位置不变。
+- [x] ADH-02 资产注册与目录：24 条（17 既有 + 5 派生/理论/CR 基线 + 2 新 FAC 候选）；按 species/process/source/quality/layer/category 查询；缺失/冲突显式；原始数据不入库。
+- [x] ADH-03 统一模型与适配器：NIST/LXCat/ADF04/ADF07/ADF11/NIFS/FAC；保留源单位/换算/网格/映射；ADF11 effective_only 禁止拆态；多候选不覆盖。
+- [x] ADH-04 受控 FAC 后端：配置指纹/复用、WSL 环境核验、模板生成、失败/取消/状态、existing_import；RR API 支持、DRTable 不存在；已真实执行链 B/链 C。
+- [x] ADH-05 独立质量门：完整性/可溯源/单位/网格/方向/映射/适用域与许可分离；状态 discovered/acquired/parsed/pending_verification/research_usable/rejected_conflict/formal_admission；LXCat 1s3 非单调网格拒绝且保留原始。
+- [x] ADH-06 缺口矩阵：P0 ArII→ArI 复合、ArII 4D/4F 电离、ArI 4s/4p 电离；P1 487.99 nm 候选/无 A 与映射冲突；生成受控 FAC 配置并记录不支持项。
+- [x] ADH-07 数据集构建：strict 拒绝不合格基线；research_scenario 冻结 13 资产哈希/清单；53 态基线稳态与 300—900 nm 合成谱复现通过，物理输入不变。
+- [x] ADH-08 Workbench/CLI 与 A/B/C 验收链：链 A PASS；链 B COMPLETED（真实 FAC→解析/核验→候选→CR 情景）；链 C PARTIAL_PILOT（真实 FAC RR→ADF11/NIFS 对照，缺口/失败原因记录）。
+- [ ] 独立只读审查（固定提交与 run `ca800225ad2b` 后执行）；不自动标记 reviewed；不提交/不推送直至用户确认。
+
+## 2026-12-24 ADH-09 Ar I 4s/4p 缺口跟验
+
+- [x] 执行预生成受控 FAC 任务 `adh_gap_ar1_4s4p_ci`（run `2fa85ef3cacc`）：Ar I 4s 四态映射、结构/速率与 AKD-33 large 对照、ADF07 基态校准、CR 情景与候选入库完成。
+- [ ] 4p 目标映射、低能阈值/绝对单位独立核验、高亚稳态输运/淬灭模型与独立审查仍待完成；不扩展高价，不改生产/冻结契约。
+
+## 2026-12-24 ADH-10 书籍附录资源核查
+
+- [x] 按 Kunze (2009) Appendix B.1 登记 9 个原子数据资源，核验当前 URL/访问状态/许可边界并映射到 ArSpecTwin 既有资产与 P0/P1 缺口；ResourceCatalog + CLI `resources` 接入，离线运行时无网络抓取，未新增数值数据。
+- [ ] 人工浏览器核查 IAEA AMDIS（当前 403）；待 Stark-B（受限至 2027-01-04）恢复或机构访问后评估 Ar I/II Stark 参数；后续经许可从 NIFS/OPEN-ADAS 检索 Ar II→Ar I 复合/电离数据并走 Source Registry→Adapter→Quality Gate；不重复 OPEN-ADAS 请求、不绕过访问控制。
+
+## 2026-12-24 ADH-11 NIFS 公开 Ar 数据检索
+
+- [x] 检索并接入 NIFS ALADDIN Ar I/Ar II 基态电离截面与 NIFS/IEEJ Ar 分组截面；适配器/质量门/catalog（28 条）/派生速率候选与 ADF07 交叉核验完成；NIFS 新 Rails REC 检索仍不可程序化取得，未绕过。
+- [ ] 人工浏览器核查 NIFS 新 AMDIS REC/ION 检索与许可；继续寻找 Ar II→Ar I 态分辨 RR/DR/级联与 Ar I 4s/4p、Ar II 4D/4F 触发态数据；ALADDIN/IEEJ 仅基态交叉核验，不纳入基线前需人工审查；独立只读审查 pending。
+

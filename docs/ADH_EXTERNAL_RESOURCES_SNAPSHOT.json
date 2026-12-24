@@ -1,0 +1,309 @@
+{
+  "schema_version": "adh-external-resources-snapshot/1.0.0",
+  "research_only": true,
+  "production_admission": false,
+  "metadata_only": true,
+  "note": "Public book resource list and access/verification metadata only; no copyrighted book text or restricted raw values embedded.",
+  "manifest": "data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml",
+  "manifest_sha256": "6da8fb2e8d444fd3484b6622c71b72dfbb0b43ff646f8f6f6595b6b4b11696ec",
+  "manifest_path": "data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml",
+  "checked_date": "2026-12-24",
+  "book": {
+    "title": "Introduction to Plasma Spectroscopy",
+    "author": "Hans-Joachim Kunze",
+    "series": "Springer Series on Atomic, Optical and Plasma Physics 56",
+    "year": 2009,
+    "publisher": "Springer-Verlag Berlin Heidelberg",
+    "isbn": "978-3-642-02232-6",
+    "eisbn": "978-3-642-02233-3",
+    "doi": "10.1007/978-3-642-02233-3",
+    "appendix": "B.1 Data Centers (pp. 211-212)",
+    "local_pdf_reference": "Local user-provided copy; copyrighted book not redistributed or tracked.",
+    "extraction_scope": "Only public resource-center names, URLs, descriptions and verification metadata extracted."
+  },
+  "resource_count": 9,
+  "access_status_counts": {
+    "access_blocked": 1,
+    "reachable": 6,
+    "restricted": 1,
+    "unavailable_at_check": 1
+  },
+  "integration_state_counts": {
+    "catalog_only": 6,
+    "linked_local_assets": 2,
+    "partial_local_ingest": 1
+  },
+  "resources": [
+    {
+      "resource_id": "weizmann_plasma_gate",
+      "book_order": 1,
+      "book_name": "Weizmann Institute, Israel - Plasma gate database",
+      "book_description": "A catalogue lists all major databases with hyperlinks.",
+      "organization": "Weizmann Institute of Science",
+      "book_url": "http://plasma-gate.weizmann.ac.il/DBfAPP.html",
+      "current_url": "http://plasma-gate.weizmann.ac.il/DBfAPP.html",
+      "alternate_urls": [
+        "http://plasma-gate.weizmann.ac.il/"
+      ],
+      "category": "directory",
+      "data_types": [
+        "database_directory"
+      ],
+      "access_status": "unavailable_at_check",
+      "http_status": 502,
+      "final_url": "http://plasma-gate.weizmann.ac.il/DBfAPP.html",
+      "verification_method": "curl GET redirect/status check (2026-12-24); root also 502; HTTPS connection failed",
+      "verification_note": "Legacy portal returned HTTP 502 at check time; availability uncertain and no data ingested.",
+      "access_or_license_note": "Legacy public hyperlink catalogue; current availability and terms not verifiable; do not treat as data source.",
+      "ar_i_ii_relevance": "Directory/index only; no quantitative Ar data.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Keep as legacy directory entry; retry manually later or use other listed data centers; do not ingest data.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "nist_asd",
+      "book_order": 2,
+      "book_name": "National Institute of Standards and Technology (NIST), USA",
+      "book_description": "Critically evaluated data and bibliographies on atomic spectra, wavelengths, transition probabilities, and line shapes.",
+      "organization": "NIST Atomic Spectroscopy Data Center",
+      "book_url": "http://physics.nist.gov/PhysRefData/contents-atomic.html",
+      "current_url": "https://www.nist.gov/pml/atomic-spectra-database",
+      "alternate_urls": [
+        "https://physics.nist.gov/asd"
+      ],
+      "category": "atomic_spectra",
+      "data_types": [
+        "energy_levels",
+        "spectral_lines",
+        "transition_probabilities",
+        "wavelengths",
+        "bibliographies"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "https://www.nist.gov/pml/atomic-spectra-database",
+      "verification_method": "WebSearch + curl GET status (2026-12-24)",
+      "verification_note": "Current NIST ASD page reachable; old physics.nist.gov/asd redirects toward pml.nist.gov.",
+      "access_or_license_note": "Public scientific data with citation; redistribution/commercial reuse review required per existing ArSpecTwin manifests.",
+      "ar_i_ii_relevance": "Primary anchor for Ar I/Ar II/Ar III levels, wavelengths, A values and line identities.",
+      "integration_state": "linked_local_assets",
+      "linked_asset_ids": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum",
+        "akd17_state_mapping_and_nist_transitions"
+      ],
+      "recommended_action": "Keep NIST ASD as evaluated structure/line anchor; ingest future updates via Source Registry hash and quality gate.",
+      "version_observed": "ASD ver. 5.12 (data update 2024); DOI 10.18434/T4W30F"
+    },
+    {
+      "resource_id": "chianti",
+      "book_order": 3,
+      "book_name": "Naval Research Laboratory (NRL), USA - CHIANTI",
+      "book_description": "Database CHIANTI: critically evaluated set of up-to-date atomic data.",
+      "organization": "CHIANTI collaboration (originally NRL)",
+      "book_url": "http://wwwsolar.nrl.navy.mil/chianti.html",
+      "current_url": "https://chiantidatabase.org/",
+      "alternate_urls": [],
+      "category": "astrophysical_atomic_database",
+      "data_types": [
+        "atomic_structure",
+        "spectral_lines",
+        "collision_rates",
+        "ionization_recombination"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "https://chiantidatabase.org/",
+      "verification_method": "WebSearch + curl GET status (2026-12-24)",
+      "verification_note": "Current CHIANTI site reachable; old NRL book URL obsolete.",
+      "access_or_license_note": "Public download/use with CHIANTI citation and acknowledgement rules; redistribution terms not reviewed.",
+      "ar_i_ii_relevance": "Astrophysical/high-ionization focus; not primary for low-temperature Ar I/Ar II CR baseline.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Retain as external reference; only evaluate if scope expands to astrophysical/high-charge Ar; cite CHIANTI papers.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "stark_b",
+      "book_order": 4,
+      "book_name": "Paris Observatory, France - Stark-B",
+      "book_description": "Calculated widths and shifts of isolated lines of atoms and ions due to electron and ion collisions.",
+      "organization": "Observatoire de Paris / LERMA (with Astronomical Observatory of Belgrade)",
+      "book_url": "http://stark-b.obspm.fr/index.php",
+      "current_url": "https://stark-b.obspm.fr/",
+      "alternate_urls": [],
+      "category": "line_broadening",
+      "data_types": [
+        "stark_widths",
+        "stark_shifts"
+      ],
+      "access_status": "restricted",
+      "http_status": 302,
+      "final_url": "https://wwwlerma-restricted.obspm.fr/",
+      "verification_method": "WebFetch + curl redirect check (2026-12-24)",
+      "verification_note": "stark-b.obspm.fr redirects to wwwlerma-restricted.obspm.fr, stating access is restricted until January 4th 2027 and only available from obspm.fr domain.",
+      "access_or_license_note": "Restricted institutional domain; do not bypass. Public data access may resume after 2027-01-04.",
+      "ar_i_ii_relevance": "Potentially relevant to Ar I/Ar II electron/ion Stark width and shift validation for physical broadening.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Record as restricted candidate for Ar line-broadening validation; re-check after 2027-01-04 or via institutional access; do not bypass restrictions.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "iaea_amdis",
+      "book_order": 5,
+      "book_name": "International Atomic Energy Agency (IAEA), Vienna, Austria - AMDIS",
+      "book_description": "Atomic and Molecular Data Information System: recommended and evaluated collision data and bibliographic retrieval.",
+      "organization": "IAEA Atomic and Molecular Data Unit",
+      "book_url": "http://www-amdis.iaea.org",
+      "current_url": "https://amdis.iaea.org/",
+      "alternate_urls": [
+        "https://amdis.iaea.org/databases/"
+      ],
+      "category": "collision_recombination_bibliographic",
+      "data_types": [
+        "electron_impact_collisions",
+        "recombination",
+        "ionization",
+        "bibliographies"
+      ],
+      "access_status": "access_blocked",
+      "http_status": 403,
+      "final_url": "https://amdis.iaea.org/",
+      "verification_method": "WebSearch references + curl/WebFetch GET (2026-12-24)",
+      "verification_note": "Current IAEA references cite https://amdis.iaea.org/databases/; automated curl/WebFetch received HTTP 403 from this environment. Manual browser verification required.",
+      "access_or_license_note": "IAEA portal; access/license terms to verify manually; do not bypass access controls.",
+      "ar_i_ii_relevance": "High relevance for P0 Ar II->Ar I recombination and Ar II 4D/4F / Ar I 4s ionization collision data.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Manually inspect https://amdis.iaea.org/databases/ in browser; search evaluated Ar collision/recombination datasets; ingest only with explicit license and provenance.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "nifs_database",
+      "book_order": 6,
+      "book_name": "National Institute for Fusion Science (NIFS), Japan",
+      "book_description": "Cross sections and rate coefficients for electron-impact ionization, excitation, recombination, charge transfer and molecular collisions.",
+      "organization": "National Institute for Fusion Science (NIFS)",
+      "book_url": "https://dbshino.nifs.ac.jp",
+      "current_url": "https://dbshino.nifs.ac.jp/",
+      "alternate_urls": [],
+      "category": "collision_recombination",
+      "data_types": [
+        "ionization_cross_sections",
+        "excitation_cross_sections",
+        "recombination_rate_coefficients",
+        "charge_transfer"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "https://dbshino.nifs.ac.jp/",
+      "verification_method": "WebSearch + curl GET status (2026-12-24)",
+      "verification_note": "Current NIFS database portal reachable; ALADDIN/IEEJ public pages accessible; new NIFS Rails simple-search POST returned 0/server argument error, so public ALADDIN/IEEJ pages were used for retrieval; manual browser/registration check remains for new REC search.",
+      "access_or_license_note": "Public research database; citation/terms per site; raw data not redistributed in this repository.",
+      "ar_i_ii_relevance": "High relevance for P0 recombination/ionization; existing Ar photoabsorption Table III already ingested; collision/REC tables not yet ingested.",
+      "integration_state": "partial_local_ingest",
+      "linked_asset_ids": [
+        "nifs_photoabsorption_ar",
+        "nifs_aladdin_ar_ionization",
+        "nifs_ieej_ar_cross_sections"
+      ],
+      "recommended_action": "Search NIFS collision/recombination tables for Ar II->Ar I and Ar ionization; add as candidates via adapters/quality gate only after unit/mapping verification.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "ads_scix",
+      "book_order": 7,
+      "book_name": "Harvard-Smithsonian Center for Astrophysics, USA - SAO/NASA ADS",
+      "book_description": "SAO/NASA Astrophysics Data System maintains bibliographic databases.",
+      "organization": "Smithsonian Astrophysical Observatory / NASA (ADS; expanding to SciX)",
+      "book_url": "http://www.adsabs.harvard.edu",
+      "current_url": "https://ui.adsabs.harvard.edu/",
+      "alternate_urls": [
+        "https://scixplorer.org/"
+      ],
+      "category": "bibliography",
+      "data_types": [
+        "bibliographic_records",
+        "citation_links"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "https://scixplorer.org/?fromADS=true&ads_compat=1",
+      "verification_method": "WebSearch + curl GET redirect check (2026-12-24)",
+      "verification_note": "Current ADS UI redirects to SciXplorer with ADS compatibility parameter; About ADS documents expansion under SciX.",
+      "access_or_license_note": "Bibliographic search service; no numerical atomic values ingested; citation metadata only.",
+      "ar_i_ii_relevance": "Literature/DOI traceability for atomic data and diagnostics; not a numerical database.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Use for literature/citation traceability only; do not mix bibliographic metadata into kinetic datasets.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "open_adas",
+      "book_order": 8,
+      "book_name": "University of Strathclyde, UK - ADAS / OPEN-ADAS",
+      "book_description": "Atomic Data and Analysis Structure: codes and data collections; general ADAS access for members; selected data openly available via OPEN-ADAS.",
+      "organization": "University of Strathclyde / ADAS Project and IAEA",
+      "book_url": "http://www.adas.ac.uk",
+      "current_url": "https://www.adas.ac.uk/",
+      "alternate_urls": [
+        "https://open.adas.ac.uk/"
+      ],
+      "category": "fusion_collisional_radiative",
+      "data_types": [
+        "adf04_collision_strengths",
+        "adf07_ionization_rates",
+        "adf11_effective_coefficients",
+        "recombination_ionization"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "https://open.adas.ac.uk/",
+      "verification_method": "WebSearch + curl GET status for adas.ac.uk and open.adas.ac.uk (2026-12-24)",
+      "verification_note": "Both ADAS and OPEN-ADAS sites reachable; general ADAS is members-only, OPEN-ADAS provides selected open data.",
+      "access_or_license_note": "ADAS member access vs OPEN-ADAS open subset; existing ArSpecTwin OPEN-ADAS local assets use owner-authorized personal research only, no redistribution; no duplicate OPEN-ADAS request.",
+      "ar_i_ii_relevance": "High relevance for ADF04/ADF07/ADF11; existing local assets already cover Ar I/II/III partial data; state-resolved low-charge recombination remains missing.",
+      "integration_state": "linked_local_assets",
+      "linked_asset_ids": [
+        "open_adas_adf04_cllike",
+        "open_adas_adf04_ssh42",
+        "open_adas_adf04_ssh42_ar2",
+        "open_adas_adf07_szd97",
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_ca09",
+        "open_adas_adf11_scd89",
+        "open_adas_adf11_acd89"
+      ],
+      "recommended_action": "Maintain existing permission scope and dual-track effective/explicit separation; check OPEN-ADAS for state-resolved ADF08/09 only without duplicate request; do not split ADF11 into states.",
+      "version_observed": null
+    },
+    {
+      "resource_id": "bibl_bibliography",
+      "book_order": 9,
+      "book_name": "Institute for Spectroscopy, Troitsk, Russia - BIBL",
+      "book_description": "BIBL contains a bibliography on atomic data for plasma physics, atomic physics and astrophysics.",
+      "organization": "Institute for Spectroscopy, Russian Academy of Sciences (Troitsk)",
+      "book_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+      "current_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+      "alternate_urls": [],
+      "category": "bibliography",
+      "data_types": [
+        "bibliographic_records"
+      ],
+      "access_status": "reachable",
+      "http_status": 200,
+      "final_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+      "verification_method": "WebSearch + curl GET title check (2026-12-24)",
+      "verification_note": "HTTP 200; page title 'BIBL - Atomic Spectra Bibliography Database'; maintained at Institute for Spectroscopy.",
+      "access_or_license_note": "Bibliographic database; no numerical atomic values ingested.",
+      "ar_i_ii_relevance": "Literature bibliography for atomic spectra and plasma diagnostics; not a numerical database.",
+      "integration_state": "catalog_only",
+      "linked_asset_ids": [],
+      "recommended_action": "Use as secondary bibliography/literature trace; do not ingest numerical rates from bibliography.",
+      "version_observed": null
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "milestone": "ADH-10 Kunze Appendix B.1 atomic-data resource audit and lightweight registry",
+  "date": "2026-12-24",
+  "run_id": "93ca4b0f114f",
+  "output_root": "outputs/akd01-akd07/runs/adh10-93ca4b0f114f",
+  "elapsed_s": 0.2008936999773141,
+  "research_only": true,
+  "production_admission": false,
+  "book": {
+    "title": "Introduction to Plasma Spectroscopy",
+    "author": "Hans-Joachim Kunze",
+    "series": "Springer Series on Atomic, Optical and Plasma Physics 56",
+    "year": 2009,
+    "publisher": "Springer-Verlag Berlin Heidelberg",
+    "isbn": "978-3-642-02232-6",
+    "eisbn": "978-3-642-02233-3",
+    "doi": "10.1007/978-3-642-02233-3",
+    "appendix": "B.1 Data Centers (pp. 211-212)",
+    "local_pdf_reference": "Local user-provided copy; copyrighted book not redistributed or tracked.",
+    "extraction_scope": "Only public resource-center names, URLs, descriptions and verification metadata extracted."
+  },
+  "manifest_path": "data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml",
+  "manifest_sha256": "6da8fb2e8d444fd3484b6622c71b72dfbb0b43ff646f8f6f6595b6b4b11696ec",
+  "resource_rows": [
+    {
+      "resource_id": "weizmann_plasma_gate",
+      "book_order": 1,
+      "access_status": "unavailable_at_check",
+      "integration_state": "catalog_only",
+      "http_status": 502,
+      "current_url": "http://plasma-gate.weizmann.ac.il/DBfAPP.html",
+      "final_url": "http://plasma-gate.weizmann.ac.il/DBfAPP.html",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "nist_asd",
+      "book_order": 2,
+      "access_status": "reachable",
+      "integration_state": "linked_local_assets",
+      "http_status": 200,
+      "current_url": "https://www.nist.gov/pml/atomic-spectra-database",
+      "final_url": "https://www.nist.gov/pml/atomic-spectra-database",
+      "linked_asset_count": 4,
+      "linked_assets_present": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum",
+        "akd17_state_mapping_and_nist_transitions"
+      ],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "chianti",
+      "book_order": 3,
+      "access_status": "reachable",
+      "integration_state": "catalog_only",
+      "http_status": 200,
+      "current_url": "https://chiantidatabase.org/",
+      "final_url": "https://chiantidatabase.org/",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "stark_b",
+      "book_order": 4,
+      "access_status": "restricted",
+      "integration_state": "catalog_only",
+      "http_status": 302,
+      "current_url": "https://stark-b.obspm.fr/",
+      "final_url": "https://wwwlerma-restricted.obspm.fr/",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "iaea_amdis",
+      "book_order": 5,
+      "access_status": "access_blocked",
+      "integration_state": "catalog_only",
+      "http_status": 403,
+      "current_url": "https://amdis.iaea.org/",
+      "final_url": "https://amdis.iaea.org/",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "nifs_database",
+      "book_order": 6,
+      "access_status": "reachable",
+      "integration_state": "partial_local_ingest",
+      "http_status": 200,
+      "current_url": "https://dbshino.nifs.ac.jp/",
+      "final_url": "https://dbshino.nifs.ac.jp/",
+      "linked_asset_count": 3,
+      "linked_assets_present": [
+        "nifs_photoabsorption_ar",
+        "nifs_aladdin_ar_ionization",
+        "nifs_ieej_ar_cross_sections"
+      ],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "ads_scix",
+      "book_order": 7,
+      "access_status": "reachable",
+      "integration_state": "catalog_only",
+      "http_status": 200,
+      "current_url": "https://ui.adsabs.harvard.edu/",
+      "final_url": "https://scixplorer.org/?fromADS=true&ads_compat=1",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "open_adas",
+      "book_order": 8,
+      "access_status": "reachable",
+      "integration_state": "linked_local_assets",
+      "http_status": 200,
+      "current_url": "https://www.adas.ac.uk/",
+      "final_url": "https://open.adas.ac.uk/",
+      "linked_asset_count": 8,
+      "linked_assets_present": [
+        "open_adas_adf04_cllike",
+        "open_adas_adf04_ssh42",
+        "open_adas_adf04_ssh42_ar2",
+        "open_adas_adf07_szd97",
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_ca09",
+        "open_adas_adf11_scd89",
+        "open_adas_adf11_acd89"
+      ],
+      "linked_assets_missing": []
+    },
+    {
+      "resource_id": "bibl_bibliography",
+      "book_order": 9,
+      "access_status": "reachable",
+      "integration_state": "catalog_only",
+      "http_status": 200,
+      "current_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+      "final_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+      "linked_asset_count": 0,
+      "linked_assets_present": [],
+      "linked_assets_missing": []
+    }
+  ],
+  "query_examples": {
+    "reachable": [
+      "nist_asd",
+      "chianti",
+      "nifs_database",
+      "ads_scix",
+      "open_adas",
+      "bibl_bibliography"
+    ],
+    "restricted": [
+      "stark_b"
+    ],
+    "access_blocked": [
+      "iaea_amdis"
+    ],
+    "unavailable_at_check": [
+      "weizmann_plasma_gate"
+    ],
+    "linked_local_assets": [
+      "nist_asd",
+      "open_adas"
+    ],
+    "partial_local_ingest": [
+      "nifs_database"
+    ],
+    "catalog_only": [
+      "weizmann_plasma_gate",
+      "chianti",
+      "stark_b",
+      "iaea_amdis",
+      "ads_scix",
+      "bibl_bibliography"
+    ],
+    "bibliography": [
+      "ads_scix",
+      "bibl_bibliography"
+    ]
+  },
+  "gap_resource_candidates": {
+    "GAP-P0-RECOMB-AR2-AR1": [
+      {
+        "resource_id": "nifs_database",
+        "book_name": "National Institute for Fusion Science (NIFS), Japan",
+        "access_status": "reachable",
+        "integration_state": "partial_local_ingest",
+        "current_url": "https://dbshino.nifs.ac.jp/",
+        "recommended_action": "Search NIFS collision/recombination tables for Ar II->Ar I and Ar ionization; add as candidates via adapters/quality gate only after unit/mapping verification."
+      },
+      {
+        "resource_id": "iaea_amdis",
+        "book_name": "International Atomic Energy Agency (IAEA), Vienna, Austria - AMDIS",
+        "access_status": "access_blocked",
+        "integration_state": "catalog_only",
+        "current_url": "https://amdis.iaea.org/",
+        "recommended_action": "Manually inspect https://amdis.iaea.org/databases/ in browser; search evaluated Ar collision/recombination datasets; ingest only with explicit license and provenance."
+      },
+      {
+        "resource_id": "open_adas",
+        "book_name": "University of Strathclyde, UK - ADAS / OPEN-ADAS",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.adas.ac.uk/",
+        "recommended_action": "Maintain existing permission scope and dual-track effective/explicit separation; check OPEN-ADAS for state-resolved ADF08/09 only without duplicate request; do not split ADF11 into states."
+      }
+    ],
+    "GAP-P0-AR2-4D4F-IONIZATION": [
+      {
+        "resource_id": "nifs_database",
+        "book_name": "National Institute for Fusion Science (NIFS), Japan",
+        "access_status": "reachable",
+        "integration_state": "partial_local_ingest",
+        "current_url": "https://dbshino.nifs.ac.jp/",
+        "recommended_action": "Search NIFS collision/recombination tables for Ar II->Ar I and Ar ionization; add as candidates via adapters/quality gate only after unit/mapping verification."
+      },
+      {
+        "resource_id": "iaea_amdis",
+        "book_name": "International Atomic Energy Agency (IAEA), Vienna, Austria - AMDIS",
+        "access_status": "access_blocked",
+        "integration_state": "catalog_only",
+        "current_url": "https://amdis.iaea.org/",
+        "recommended_action": "Manually inspect https://amdis.iaea.org/databases/ in browser; search evaluated Ar collision/recombination datasets; ingest only with explicit license and provenance."
+      },
+      {
+        "resource_id": "open_adas",
+        "book_name": "University of Strathclyde, UK - ADAS / OPEN-ADAS",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.adas.ac.uk/",
+        "recommended_action": "Maintain existing permission scope and dual-track effective/explicit separation; check OPEN-ADAS for state-resolved ADF08/09 only without duplicate request; do not split ADF11 into states."
+      }
+    ],
+    "GAP-P0-AR1-4S4P-IONIZATION": [
+      {
+        "resource_id": "nifs_database",
+        "book_name": "National Institute for Fusion Science (NIFS), Japan",
+        "access_status": "reachable",
+        "integration_state": "partial_local_ingest",
+        "current_url": "https://dbshino.nifs.ac.jp/",
+        "recommended_action": "Search NIFS collision/recombination tables for Ar II->Ar I and Ar ionization; add as candidates via adapters/quality gate only after unit/mapping verification."
+      },
+      {
+        "resource_id": "iaea_amdis",
+        "book_name": "International Atomic Energy Agency (IAEA), Vienna, Austria - AMDIS",
+        "access_status": "access_blocked",
+        "integration_state": "catalog_only",
+        "current_url": "https://amdis.iaea.org/",
+        "recommended_action": "Manually inspect https://amdis.iaea.org/databases/ in browser; search evaluated Ar collision/recombination datasets; ingest only with explicit license and provenance."
+      },
+      {
+        "resource_id": "nist_asd",
+        "book_name": "National Institute of Standards and Technology (NIST), USA",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.nist.gov/pml/atomic-spectra-database",
+        "recommended_action": "Keep NIST ASD as evaluated structure/line anchor; ingest future updates via Source Registry hash and quality gate."
+      }
+    ],
+    "GAP-P1-AR2-487P99": [
+      {
+        "resource_id": "nist_asd",
+        "book_name": "National Institute of Standards and Technology (NIST), USA",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.nist.gov/pml/atomic-spectra-database",
+        "recommended_action": "Keep NIST ASD as evaluated structure/line anchor; ingest future updates via Source Registry hash and quality gate."
+      },
+      {
+        "resource_id": "nifs_database",
+        "book_name": "National Institute for Fusion Science (NIFS), Japan",
+        "access_status": "reachable",
+        "integration_state": "partial_local_ingest",
+        "current_url": "https://dbshino.nifs.ac.jp/",
+        "recommended_action": "Search NIFS collision/recombination tables for Ar II->Ar I and Ar ionization; add as candidates via adapters/quality gate only after unit/mapping verification."
+      },
+      {
+        "resource_id": "open_adas",
+        "book_name": "University of Strathclyde, UK - ADAS / OPEN-ADAS",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.adas.ac.uk/",
+        "recommended_action": "Maintain existing permission scope and dual-track effective/explicit separation; check OPEN-ADAS for state-resolved ADF08/09 only without duplicate request; do not split ADF11 into states."
+      }
+    ],
+    "GAP-P1-NO-A-MAPPING-CONFLICTS": [
+      {
+        "resource_id": "nist_asd",
+        "book_name": "National Institute of Standards and Technology (NIST), USA",
+        "access_status": "reachable",
+        "integration_state": "linked_local_assets",
+        "current_url": "https://www.nist.gov/pml/atomic-spectra-database",
+        "recommended_action": "Keep NIST ASD as evaluated structure/line anchor; ingest future updates via Source Registry hash and quality gate."
+      },
+      {
+        "resource_id": "bibl_bibliography",
+        "book_name": "Institute for Spectroscopy, Troitsk, Russia - BIBL",
+        "access_status": "reachable",
+        "integration_state": "catalog_only",
+        "current_url": "http://das101.isan.troitsk.ru/BIBL.HTM",
+        "recommended_action": "Use as secondary bibliography/literature trace; do not ingest numerical rates from bibliography."
+      },
+      {
+        "resource_id": "ads_scix",
+        "book_name": "Harvard-Smithsonian Center for Astrophysics, USA - SAO/NASA ADS",
+        "access_status": "reachable",
+        "integration_state": "catalog_only",
+        "current_url": "https://ui.adsabs.harvard.edu/",
+        "recommended_action": "Use for literature/citation traceability only; do not mix bibliographic metadata into kinetic datasets."
+      }
+    ]
+  },
+  "verdict": {
+    "resources_listed_in_book_appendix_B1": 9,
+    "reachable_at_check": 6,
+    "restricted": 1,
+    "access_blocked": 1,
+    "unavailable_at_check": 1,
+    "linked_local_assets_resources": 2,
+    "partial_local_ingest_resources": 1,
+    "catalog_only_resources": 6,
+    "linked_asset_count_total": 15,
+    "missing_linked_assets": [],
+    "new_numerical_data_ingested_this_round": 0,
+    "note": "This round adds resource metadata/access verification only; no restricted or copyrighted data downloaded or embedded."
+  },
+  "tracked_snapshot": "docs/ADH_EXTERNAL_RESOURCES_SNAPSHOT.json",
+  "local_run_root": "outputs/akd01-akd07/runs/adh10-93ca4b0f114f"
+}
