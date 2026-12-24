@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-12 本地研究数据全量纳入与来源缺口收口（本地提交）
+
+- **纳入与授权**：新增 `scripts/run_akd12_local_data_intake_closure.py`，run `akd12-87a22437f3c0`；13 类本地资产纳入研究级 intake（NIST Ar I/II/III、LXCat Puech/NGFSRDW/4s mixing、OPEN-ADAS 5 文件、FAC/pfac、Ar I 15 态候选），本地源文件/清单哈希核验通过；跟踪索引 `docs/AKD_LOCAL_DATA_INTAKE_INDEX.json` 仅含元数据/授权/哈希，OPEN-ADAS 规范化数值导出（cllike 40 能级/780 跃迁、ssh42 531 能级/140715 跃迁、ADF07 3 反应/72 点、ADF11 SCD/ACD 各 22464 行）仅本地 `outputs/.../akd12-87a22437f3c0/`，不入库、不再分发。
+- **缺口重分类**：18 项缺口优先级中 6 项已有本地研究数据候选且 `remaining_research_blocker=none`（Ar II 激发/退激发及验证项、Ar I 54 通道 ground/stepwise/mixing）；剩余 12 项均为 `source_insufficient`（其中 Ar II→Ar III 电离、Ar II→Ar I DR/RR、Ar III 激发为部分本地数据已加入但缺状态分辨/碰撞来源；其余为 Ar I 电离、Ar III 复合、Ar II→Ar I TBR、光致电离等完全缺源）。
+- **边界与验证**：所有资产 `production_admission=false`；NIST 分发/商用 `review_required`；LXCat/OPEN-ADAS 不许可再分发或商用，OPEN-ADAS 为负责人个人科研授权、无书面再分发许可；FAC/pfac 为独立 GPL 理论候选；未改生产物理/求解器/门禁/冻结契约，无 E4–E6；`pytest tests/test_akd01_07_atomic_data_closure.py -q` → 10 passed，Ruff/教材检查通过。
+
 ## 2026-12-24 AKD-10/11 OPEN-ADAS 研究级格式适配与 ADF07 核对（本地提交）
 
 - **AKD-10 格式适配**：新增 `scripts/akd_open_adas_research.py`、`scripts/run_akd10_open_adas_format_audit.py`；run `akd10-cea3225b6552`。ADF04 `cllike` 40 项/780 跃迁/8 温度点（含 780 Bethe 限）与 NIST 项组 40/40 匹配（质心中位差 0.0086 eV、最大 0.0887 eV，不能拆 J）；`ssh42` 531 态/140715 跃迁/14 温度点，但配置缺母项标记导致 137 行重复身份，严格唯一身份仅 108 个双侧唯一候选、2/531@0.05 eV、16/531@0.2 eV，映射未唯一；ADF11 SCD/ACD 各 18 块×48×26 log10 有效系数表有限，保持不拆逐态、不重复计数。

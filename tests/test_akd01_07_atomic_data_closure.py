@@ -31,6 +31,7 @@ from scripts.run_akd04_07_validation import (
 )
 from scripts.run_akd04_fac_summary import _parse_levels, _parse_rate_table
 from scripts.run_akd08_key_data_curation import _curate_ar_iii
+from scripts.run_akd12_local_data_intake_closure import GAP_CLASSIFICATION
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -251,6 +252,47 @@ def test_open_adas_research_real_files_if_present() -> None:
     assert ssh_summary["duplicate_adf_identity_rows"] == 137
     assert ssh_summary["counts"]["unique_both"] == 108
     assert ssh_summary["counts"]["unique_both_within_0.05_eV"] == 2
+
+
+def test_akd12_local_data_intake_index_and_gap_policy() -> None:
+    assert len(GAP_CLASSIFICATION) == 18
+    assert all(
+        item["remaining_research_blocker"] in {"none", "source_insufficient"}
+        for item in GAP_CLASSIFICATION.values()
+    )
+    index_path = ROOT / "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json"
+    payload = json.loads(index_path.read_text(encoding="utf-8"))
+    assert payload["asset_count"] == 13
+    assert payload["gap_priority_count"] == 18
+    assert payload["production_admission"] is False
+    assert len(payload["categories_with_no_research_source_blocker"]) == 6
+    assert len(payload["categories_remaining_source_insufficient"]) == 12
+    by_id = {item["asset_id"]: item for item in payload["assets"]}
+    for asset_id in (
+        "open_adas_adf04_cllike",
+        "open_adas_adf04_ssh42",
+        "open_adas_adf07_szd97",
+        "open_adas_adf11_scd89",
+        "open_adas_adf11_acd89",
+    ):
+        asset = by_id[asset_id]
+        assert asset["authorization_class"] == "owner_authorized_personal_research_only"
+        assert asset["redistribution_allowed"] is False
+        assert asset["production_admission"] is False
+    assert by_id["nist_ar_i_vacuum"]["authorization_class"] == "public_scientific_data_with_review"
+    assert by_id["lxcat_puech_ar"]["redistribution_allowed"] is False
+    assert all(item["production_admission"] is False for item in payload["assets"])
+    summary_path = ROOT / payload["run_root"] / "summary.json"
+    if summary_path.is_file():
+        assert (
+            hashlib.sha256(summary_path.read_bytes()).hexdigest()
+            == payload["summary_sha256"]
+        )
+        gap_path = ROOT / payload["run_root"] / "gap_closure_status.csv"
+        assert (
+            hashlib.sha256(gap_path.read_bytes()).hexdigest()
+            == payload["gap_closure_csv_sha256"]
+        )
 
 
 def test_ar_iii_curation_preserves_excited_ground_configuration_energy() -> None:

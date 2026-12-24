@@ -9,6 +9,7 @@
 - **已有 54 对公开 Ar I 碰撞通道核验结论**：本地 LXCat Puech（14 条基态激发）与 NGFSRDW/4s-mixing（34 条逐级 + 6 条 4s 混合）共 54 对、108 条正逆 Maxwellian 速率通道可依法用于**本地科研研究**；原始文件 SHA-256 已绑定，许可为禁止再分发/商用，NGFSRDW 仍为 `unreviewed`，人工科学复核未授予，故**不能**直接作为生产准入动力学，但可作为独立研究候选与论文补充证据。
 - **OPEN-ADAS 个人科研本地下载已完成并登记**：按负责人明确授权，以个人科研使用条款本地下载 5 个 Ar II/Ar III 候选文件（ADF04 激发 2 个、ADF07 Ar II→Ar III 电离 1 个、ADF11 SCD/ACD 有效系数 2 个，合计 19,295,498 bytes），SHA-256 与授权范围记录于本地清单 `data/manifests/open_adas_personal_research_20261224.yaml` 和 `docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json`；原始文件仅留在已忽略的 `data/raw/open_adas/`，未入库、未再分发、未做生产准入。现有解析器可解析 ADF07 的 3 条初始电荷态反应；ADF04 高级/母项表头与 ADF11 resolved/metastable 格式尚不支持，均标为人工科学审查待办。
 - **OPEN-ADAS 本地研究适配与 ADF07 核对已完成（不用于生产）**：新增研究级格式适配器解析 ADF04 两个文件与 ADF11 两个文件，未生成生产速率；`cllike_dcg07` 40 项/780 跃迁/8 温度点（含 Bethe 限列）与 NIST 项组 40/40 匹配（质心中位差 0.0086 eV、最大 0.0887 eV，不可拆 J）；`ssh42` 531 态/140715 跃迁/14 温度点，但配置缺母项标记导致 137 行重复身份，严格唯一身份下仅 108 个双侧唯一候选、2/531 在 0.05 eV 内、16/531 在 0.2 eV 内，尚不能作为唯一态映射；ADF11 SCD/ACD 各 18 个电荷态块 × 48 温度 × 26 密度 log10 表均有限，保持“仅有效系数、不得拆为逐态速率”。ADF07 `szd97` 3 条反应全部为 Ar II→Ar III（非 Ar I→Ar II），24 点温度网格 0.6–4000 eV，阈值 27.64/11.27/9.94 eV；仅来源/格式/阈值核对，未做模型端点映射或生产准入。
+- **本地可用数据已统一纳入研究级收口（AKD-12）**：新增 `scripts/run_akd12_local_data_intake_closure.py`，本地运行 `akd12-87a22437f3c0`，将 13 类本地资产（NIST Ar I/II/III、LXCat Puech/NGFSRDW/4s mixing、OPEN-ADAS 5 文件、FAC/pfac、已有 Ar I 15 态候选）登记到研究级 intake 清单并导出 OPEN-ADAS 规范化候选表（仅本地、未跟踪）；18 项缺口优先级重分类后，6 项本地已有研究数据候选（无研究数据来源阻塞），其余 12 项剩余阻塞仅为来源不足；所有资产保留授权声明且 `production_admission=false`，未改生产门禁/冻结契约。
 - **新数据驱动 Ar I 15 态 CR 候选模型已实际建立并计算**：使用现有 `AtomicSnapshot` / `AtomicKineticDataset` / `KineticProcess` / `KineticAdmissionManifest` 契约，生成 15 态、31 条辐射/逃逸跃迁、108 条 Maxwellian 碰撞过程（54 对）的研究数据集（外部来源、`admitted_for_production=false`），SHA-256 为 `d9a76b9c3aab777eb15b8ecf84a55ea65347a67c2f362bac07773f6668ef26ca`。
 - **独立数值验证通过**：用现有 `RateProcess` / `assemble_rate_matrix` / `solve_population` 求解新数据集，在 Te=1.0–4.5 eV 与现有 M2 公开 15 态引擎逐温度比较，最大布居相对差 `4.80e-15`、最大谱线辐射率相对差 `4.69e-15`；表明规范化数据融合没有改变现有 M2 公共数据物理结果。
 - **与原参数化 23 态基线对照**：数据驱动 15 态模型与原 23 态参数化模型均在 Te=1–4.5 eV 求解；29 条共同非逃逸 Ar I 跃迁辐射率比（数据驱动/原基线）中位随温度从 0.116 增至 1.905，表明绝对强度高度依赖速率来源和模型拓扑；原基线 Ar II 分数为 1.6e-5–0.925，但该 Ar II 部分仅来自参数化合成假设，新公开候选为中性 15 态，明确不支持 Ar II 可见线与电荷分布。
@@ -27,8 +28,9 @@
 | Ar II 波长约定审计 | `outputs/akd01-akd07/runs/akd06-53a5772210c1/` | NIST Ar II 真空/标准空气转换与 6 条 Ar II 模型跃迁逐线比对 |
 | OPEN-ADAS 本地下载登记 | `data/manifests/open_adas_personal_research_20261224.yaml`、`docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json` | 5 个本地 `.dat` 文件的来源 URL、字节数、SHA-256、个人科研授权范围、解析状态与限制；原始文件仅本地不入库 |
 | OPEN-ADAS 研究级格式审计 | `outputs/akd01-akd07/runs/akd10-cea3225b6552/`、`outputs/akd01-akd07/runs/akd11-716d5532dd16/` | ADF04 态/跃迁/NIST 映射候选 CSV、ADF11 网格摘要、ADF07 反应通道/阈值/单位核对；全部研究隔离、非生产 |
-| 研究脚本 | `scripts/akd_common.py`、`scripts/run_akd01_03_audit.py`、`scripts/run_akd04_07_validation.py`、`scripts/run_akd04_fac_summary.py`、`scripts/run_akd06_ar_ii_wavelength_audit.py`、`scripts/run_akd08_key_data_curation.py`、`scripts/run_akd09_open_adas_record.py`、`scripts/akd_open_adas_research.py`、`scripts/run_akd10_open_adas_format_audit.py`、`scripts/run_akd11_adf07_reaction_audit.py`、`scripts/fac_inputs/` | 研究实现，未改生产核心 |
-| 测试 | `tests/test_akd01_07_atomic_data_closure.py` | 9 项契约、数据融合、FAC/pfac 解析、关键数据索引、OPEN-ADAS 记录及本地研究级 ADF04/ADF11/ADF07 解析测试（缺少受限本地原始文件时相关测试会 skip） |
+| 本地研究数据收口 | `outputs/akd01-akd07/runs/akd12-87a22437f3c0/`、`docs/AKD_LOCAL_DATA_INTAKE_INDEX.json` | 13 类本地资产统一登记、OPEN-ADAS 规范化候选表（仅本地）、18 项缺口重分类与授权声明；生产准入均 false |
+| 研究脚本 | `scripts/akd_common.py`、`scripts/run_akd01_03_audit.py`、`scripts/run_akd04_07_validation.py`、`scripts/run_akd04_fac_summary.py`、`scripts/run_akd06_ar_ii_wavelength_audit.py`、`scripts/run_akd08_key_data_curation.py`、`scripts/run_akd09_open_adas_record.py`、`scripts/akd_open_adas_research.py`、`scripts/run_akd10_open_adas_format_audit.py`、`scripts/run_akd11_adf07_reaction_audit.py`、`scripts/run_akd12_local_data_intake_closure.py`、`scripts/fac_inputs/` | 研究实现，未改生产核心 |
+| 测试 | `tests/test_akd01_07_atomic_data_closure.py` | 10 项契约、数据融合、FAC/pfac 解析、关键数据索引、OPEN-ADAS 记录/本地研究级 ADF04/ADF11/ADF07 解析及本地 intake/缺口策略测试（缺少受限本地原始文件时相关测试会 skip） |
 
 ## 3. AKD-01 数据缺口与逐过程矩阵
 
@@ -153,7 +155,18 @@
 - **阈值与来源注释**：3 条反应 `ionisation_potential_cm1` 为 222905.6、90914.1、80203.1，换算阈值 27.6368、11.2719、9.9439 eV；相对基态 Ar II 通道的激发阈值差约 16.365 eV（4D）与 17.693 eV（4F），与本地 NIST 3p4 3d 多重态能区一致（仅通道一致性检查，不是模型端点映射）。原始注释标识初态 metastable code 1/2/3 为 `3s2 3p5 3d0(2P)`、`3s2 3p4 3d1(4D)`、`3s2 3p4 3d1(4F)`，末态均为未分辨 Ar III code 0 `*`；2 eV 处速率分别为 1.497e-14、2.269e-10、4.320e-10 cm³/s，峰值温度 280/120/120 eV，峰值速率 7.146e-08/1.101e-07/1.040e-07 cm³/s（峰值换算 m³/s 乘 1e-6）。
 - **边界与输出**：输出 `outputs/akd01-akd07/runs/akd11-716d5532dd16/`（`adf07_reaction_audit.csv` 3 行、`summary.json`）。未做模型端点映射、未生成生产速率、未准入；末态 Ar III 未分辨、metastable code 仅为源标签，人工科学审查待办；证据级别 E1/E2。
 
-## 14. 复现命令与工程边界
+## 14. 本地研究数据全量纳入与来源缺口收口（AKD-12，run `87a22437f3c0`）
+
+- **目标与边界**：新增 `scripts/run_akd12_local_data_intake_closure.py`，将本地已获授权或已登记的研究数据统一加入 intake 清单，导出研究级规范化候选表，并把缺口分类改为“已加入本地研究候选 / 剩余仅来源不足”。所有资产保持 `production_admission=false`，未改生产物理/求解器/门禁/冻结契约。跟踪索引 `docs/AKD_LOCAL_DATA_INTAKE_INDEX.json` 仅含路径、哈希、统计与授权声明；受限/OPEN-ADAS 规范化数值文件与原始文件仅保存在本地 `outputs/akd01-akd07/runs/akd12-87a22437f3c0/` 和 `data/raw/`，不入库、不再分发。
+- **纳入的本地资产（13 类）**：NIST Ar I/II/III 真空导出（3）；LXCat Puech Ar（1 原始文件）、NGFSRDW stepwise（4 文件）、4s mixing（3 文件）；OPEN-ADAS ADF04 `cllike`/`ssh42`、ADF07 `szd97`、ADF11 `scd89`/`acd89`（5 源文件）；FAC/pfac Ar II 理论候选；已有 Ar I 15 态公开数据候选数据集。所有本地源文件与清单哈希逐一核验通过。
+- **OPEN-ADAS 规范化候选导出（仅本地）**：`cllike` 40 能级/780 跃迁（含 8 温度点与 Bethe 限）；`ssh42` 531 能级/140715 跃迁（14 温度点）；ADF07 `szd97` 3 反应/72 速率点；ADF11 SCD/ACD 各 18 块 × 48 × 26 有效系数（各 22464 行）；导出文件目录合计约 25 MB，均不出现在 git tracked 内容中。
+- **授权声明**：NIST 为 public scientific data，redistribution/commercial `review_required`；LXCat 三类资产 `redistribution_allowed=false`、`commercial_use_allowed=false`，NGFSRDW/4s-mixing 保持 `unreviewed`；OPEN-ADAS 为负责人 2026-12-24 个人科研使用授权，`redistribution_allowed=false`、`commercial_use_allowed=false`、`written_license_received=false`，原始与归一化派生数值仅本地；FAC/pfac 为独立 GPL-3.0 理论候选，`review_required`、未验证；所有资产 `production_admission=false`。
+- **缺口重分类结果**：18 项关键缺口优先级中，6 项已有本地研究数据候选、`remaining_research_blocker=none`：Ar II 电子碰撞激发、Ar II 电子碰撞退激发、Ar II 激发数据验证项（本地候选已加入，人工科学审查另行记录）、Ar I 54 通道 ground/stepwise/mixing；其余 12 项剩余阻塞均为 `source_insufficient`：
+  1. 部分本地加入但所需状态分辨数据仍不足：Ar II→Ar III 电离（ADF07 3 条项/未分辨反应 + ADF11 SCD 有效表已加入，但缺状态分辨 Ar III 末态完整来源）、Ar II→Ar I 双电子复合、辐射复合（ADF11 ACD 仅有效系数聚合对照）、Ar III 激发（仅有 NIST 结构与谱线，无碰撞源）；
+  2. 完全无本地来源：Ar I 基态/逐级电离、Ar III 辐射/双电子复合、Ar III 三体复合、Ar II→Ar I 三体复合、Ar I 基态光致电离、Ar II 光致电离、Ar I 激发态光致电离。
+- **结果**：`outputs/akd01-akd07/runs/akd12-87a22437f3c0/gap_closure_status.csv` 18 行、`summary.json`、8 个规范化候选 CSV；`docs/AKD_LOCAL_DATA_INTAKE_INDEX.json` 记录 13 类资产授权与状态；定向测试 10 passed。仍保持“来源不足不补零、不任意分配、不冒充实验”，E4–E6 仍未执行。
+
+## 15. 复现命令与工程边界
 
 ```text
 .venv/Scripts/python.exe -m scripts.run_akd01_03_audit
@@ -163,6 +176,7 @@
 .venv/Scripts/python.exe -m scripts.run_akd09_open_adas_record
 .venv/Scripts/python.exe -m scripts.run_akd10_open_adas_format_audit
 .venv/Scripts/python.exe -m scripts.run_akd11_adf07_reaction_audit
+.venv/Scripts/python.exe -m scripts.run_akd12_local_data_intake_closure
 .venv/Scripts/python.exe -m scripts.run_akd04_07_validation
 ```
 
