@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-16 统一当前三个开发分支（本地研究分支）
+
+- **统一分支**：新建 `codex/ar-cr-full-v1-research`，以 PR #58 `58738e9` 为起点，合并 PR #56 `codex/ar-cr-standard-data-audit`（`4cac022`，合并提交 `5c81e53`）与 PR #57 `codex/atm08-atm13-research-convergence`（`1f0fc42`，合并提交 `6f98d0c`）；任务文档冲突保留三方历史记录。
+- **能力汇总**：统一包含 15 态 Ar I 数据驱动候选、23 态 Ar I–Ar II 参数化/PR #56 P1 LXCat 混合预设、ATM-08—13 验证/观测/可靠性/论文证据脚本、AKD-01—15 数据 intake/OPEN-ADAS/NIFS 研究候选；新增报告 `docs/AKD_16_UNIFIED_RESEARCH_BRANCH_REPORT.zh.md`。
+- **验证**：定向 35 passed；Ruff 通过；mypy 506 文件通过；`arspectwin.verify` 后端 43 passed、前端 lint/build 通过；`contract_v2.py` blob 仍为 `7a450905...`。分支仅本地研究分支，未推送/未合并 main，PR #56/#57/#58 未改动。
+
 ## 2026-12-24 AKD-15 补充检索与来源缺口整理（无新增文件）
 
 - **检索范围**：NIFS AMDIS/ALADDIN、自交/TOPbase/VAMDC/NORAD、IAEA ALADDIN 线索及 Nahar/Pradhan、Trzhaskovskaya、Arnold、Covington 等文献/数据页。
