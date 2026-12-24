@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-15 补充检索与来源缺口整理（无新增文件）
+
+- **检索范围**：NIFS AMDIS/ALADDIN、自交/TOPbase/VAMDC/NORAD、IAEA ALADDIN 线索及 Nahar/Pradhan、Trzhaskovskaya、Arnold、Covington 等文献/数据页。
+- **结果**：未发现可直接下载的 Ar II/Ar III 光致电离或 Ar II→Ar I 低电荷 RR/DR/TBR 机器表；NIFS AMDIS 页面免费但脚本化 POST 返回 0 记录（需人工浏览器复核），ALADDIN 仅 Ar 基态电离评估记录；论文线索为 Covington et al. 2009（Ar+ 27.4–60 eV 光致电离）与 Arnold et al. 2015 J. Phys. B 48 175005（Ar+–Ar4+ DR）。
+- **整理**：维持 `akd12-5b6c7d8e9f01`（17 类资产/15 导出，8 项无研究来源阻塞/10 项 `source_insufficient`）；更新报告第 15 节补充检索与剩余来源清单；不新增本地文件、不改生产/冻结契约。
+
 ## 2026-12-24 AKD-14 继续网络检索：NIFS 光吸收与低电荷复合边界（本地提交）
 
 - **检索结果**：核对 NIFS 原子分子数据库（dbshino.nifs.ac.jp）及 ALADDIN/Photoabsorption 页面：ALADDIN 有 Ar 基态电离评估记录但无低电荷复合表；脚本化 AMDIS EXC/ION/REC 查询未返回记录（需人工浏览器复核）；TOPbase/VAMDC/NORAD 检索未找到可直接下载的 Ar II/Ar III 光致电离/低电荷复合机器表，仅发现 Ar+ 27.4–60 eV 论文线索与 Ar+–Ar4+ DR 论文线索，需作者数据申请。
