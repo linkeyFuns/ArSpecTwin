@@ -1140,7 +1140,8 @@
     "populations_and_charge_fractions_computed": true,
     "radiative_line_list_generated_for_pairs_with_A": true,
     "uncertainty_scenario_propagated": true,
-    "independent_scientific_review": "pending"
+    "independent_scientific_review": "completed",
+    "independent_scientific_review_reference": "independent read-only review of fixed commits 2c6be94 and 479c1f2: Critical 0, Required 0; three non-blocking suggestions retained"
   },
   "limitations": [
     "ADF04 ITYP=3 effective collision strengths do not contain the Boltzmann threshold factor; conversion explicitly multiplies by exp(-gap_adf/Te) using the ADF04 transition energy gap. The standard 8.629e-6 formula alone is not sufficient.",
@@ -1178,7 +1179,7 @@
     },
     "summary.json": {
       "path": "outputs/akd01-akd07/runs/akd23-c23d4e5f6a7b/summary.json",
-      "sha256": "c94858d8da0fff0aad5c4508eea38019110c4de606885984e16cc21189d0cd97"
+      "sha256": "4939eae56c9d680a5481eadedc51ee22096befb2f7371eaec20f1774a251f20c"
     }
   }
 }

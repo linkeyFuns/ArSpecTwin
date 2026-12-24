@@ -767,7 +767,8 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
             ),
             "radiative_line_list_generated_for_pairs_with_A": all(p["kind"] != "radiative" or bool(p["values"]) for p in processes) and len(lines) > 0,
             "uncertainty_scenario_propagated": len(scenario_rows) > 1,
-            "independent_scientific_review": "pending",
+            "independent_scientific_review": "completed",
+            "independent_scientific_review_reference": "independent read-only review of fixed commits 2c6be94 and 479c1f2: Critical 0, Required 0; three non-blocking suggestions retained",
         },
         "limitations": [
             "ADF04 ITYP=3 effective collision strengths do not contain the Boltzmann threshold factor; conversion explicitly multiplies by exp(-gap_adf/Te) using the ADF04 transition energy gap. The standard 8.629e-6 formula alone is not sufficient.",

@@ -22,7 +22,7 @@ def test_akd19_23_cr_full_summary() -> None:
     assert payload["acceptance"]["transient_model_runs"] is True
     assert payload["acceptance"]["particle_conservation"] is True
     assert payload["acceptance"]["radiative_line_list_generated_for_pairs_with_A"] is True
-    assert payload["acceptance"]["independent_scientific_review"] == "pending"
+    assert payload["acceptance"]["independent_scientific_review"] == "completed"
     assert payload["line_count"] == 122
     closure_groups = {row["process_group"]: row for row in payload["closure_matrix"]}
     assert closure_groups["omitted_nist_radiative_no_A"]["process_count"] == 40

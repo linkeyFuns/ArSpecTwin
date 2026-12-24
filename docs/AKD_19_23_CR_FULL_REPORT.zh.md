@@ -1,6 +1,6 @@
 # AKD-19—AKD-23 Ar CR-Full v1.0 研究原型报告
 
-日期：2026-12-24。分支：`codex/ar-cr-full-v1-research`。研究运行：`akd23-c23d4e5f6a7b`。状态：研究原型（research-only），`production_admission=false`，未修改生产求解器、门禁或冻结契约；独立科学审查复验状态见第 3 节。
+日期：2026-12-24。分支：`codex/ar-cr-full-v1-research`。研究运行：`akd23-c23d4e5f6a7b`。状态：研究原型（research-only），`production_admission=false`，未修改生产求解器、门禁或冻结契约；独立科学审查已由独立只读复验完成（Critical 0/Required 0，3 项非阻塞建议保留），见第 3 节。
 
 ## 1. 模型与证据等级
 
@@ -36,7 +36,7 @@
 | 布居与电离度计算 | 通过（研究级） | 输出 Ar I/II/III 分数；C 级近似主导 Ar III |
 | 辐射发射线表生成 | 通过（研究级线表） | 122 对有 A 值线；非仪器卷积/非完整无 A 谱线 |
 | 不确定度传播 | 通过（情景） | 已传播到电荷分数和 top-8 线辐亮度；非概率分布 |
-| 逐过程闭合矩阵与独立科学审查 | 闭合矩阵完成（已写入 tracked 摘要）；独立审查待最终签认 | 闭合矩阵含 40+40 条省略行；`independent_scientific_review` 当前为 `pending`，待独立审查确认 |
+| 逐过程闭合矩阵与独立科学审查 | 完成（研究原型范围） | 闭合矩阵含 2 条省略汇总行（各 40 项）；独立只读复验固定提交 2c6be94/479c1f2：Critical 0、Required 0，3 项非阻塞建议保留 |
 
 ## 4. 产物与边界
 
