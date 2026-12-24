@@ -1,5 +1,13 @@
 # 当前任务
 
+## 2026-12-24 AKD-24—AKD-30 Ar CR-Full 研究扩展（本地研究分支）
+
+- **模型与运行**：在 `codex/ar-cr-full-v1-research` 继续扩展；权威 run `69d6a7cb38a7`（`outputs/akd01-akd07/runs/akd23-69d6a7cb38a7/`），53 态/1490 过程（B230/C1260），模型身份 `ac981f39243774576b3681601986ae1fc84379b7ef8c12382c1b57766e27f2f9`；新增 `scripts/ar_cr_rate_conversion.py`、`scripts/replay_akd24_30_research.py`、报告 `docs/AKD_24_30_CR_RESEARCH_REPORT.zh.md` 与数据无关数值测试 `tests/test_akd27_quasineutral_numeric.py`；未改生产/冻结契约。
+- **能力**：AKD-24 速率转换/详细平衡独立函数、温度策略与 40 对能量次序冲突逐对排除；AKD-25 ADF07 `dere07`/`szd97` 全曲线与 Puech 电离交叉核对、初态阈值修正、Ar III 未分辨末态显式统计分支及敏感性；AKD-26 129 对电离/TBR 全配对与 RR/DR 来源审计（未混用 ADF11、无 Arnold 本地拟合）；AKD-27 固定 ne 与准中性 60 点扫描、投影前/不投影质量漂移显式报告、BDF 刚性瞬态；AKD-28 辐射拓扑/缺失 A 与冲突情景误差预算/亚稳态共振情景/逐层能级检查；AKD-29 统一 `AtomicKineticDataset` 与 300–900 nm 合成光谱；AKD-30 唯一 run 清单哈希、ATM-13 claim registry 绑定实际 replay run。
+- **验证**：定向测试 7 passed（AKD-24 转换/数值 3 + AKD-27 数值 3 + CR 摘要 1）；AKD 本地重放 `cd4d6d4f3590`（fresh run `ab131b675541`）16 项检查全通过、18 产物哈希通过；ATM-13 定向测试 3 passed；ATM-08—13 完整重放 `768fcae8f38d`（223.67 s，overall_passed=true，claim registry 与实际 replay run 绑定通过）；Ruff 全库、mypy 506 文件、arspectwin.verify（后端 43 passed、前端 lint/build）与报告/任务文档教材检查通过。
+- **边界/未闭合**：`production_admission=false`；当前 AKD-24—30 改动独立科学审查 pending（不自动标 completed，须绑定实际 commit/run ID）；缺失 A 情景 top-8 线最大变化约 88.95%，40 对能量次序冲突需人工映射；53 态上限下关键线逐层未收敛；C 级跨电荷近似与封闭 Ar III 主导高 Te；无实验 E4–E6。
+- **产物**：本地 `outputs/akd01-akd07/runs/akd23-69d6a7cb38a7/`；跟踪摘要 `docs/AKD_19_23_CR_FULL_SUMMARY.json`（已更新为 AKD-24—30 扩展）、报告 `docs/AKD_24_30_CR_RESEARCH_REPORT.zh.md`、测试与重放脚本；原 AKD-19—23 报告保留历史基线记录。
+
 ## 2026-12-24 AKD-19—AKD-23 Ar CR-Full v1.0 研究原型（本地研究分支）
 
 - **模型**：新增 `scripts/run_akd19_23_cr_full_research.py`，run `akd23-c23d4e5f6a7b`；53 态（Ar I 15/Ar II 33/Ar III 5）、1358 过程（B 230、C 1128），复用 `RateProcess`/`assemble_rate_matrix`/`solve_population`/`expm`，未改生产/冻结契约。Ar I 用本地 LXCat 54 对数据；Ar II/III 用 ADF04 ssh42 选中态有效碰撞强度转换（Ar II 488 对，40 对 ADF/NIST 能量次序冲突排除；Ar III 10 对）；NIST 选中态辐射跃迁 122 对（Ar II 40 对无 A 明确省略）；跨电荷电离/RR/DR/TBR 为显式 C 级近似与详细平衡。

@@ -166,6 +166,50 @@ def _run_stage(stage: str, module_name: str, function_name: str, kwargs: dict[st
         return None, traceback.format_exc(limit=4) + f"\nstage_wall_s={time.perf_counter() - started:.3f}"
 
 
+def _claim_registry_consistency(
+    fresh_registry: dict[str, Any],
+    auth_registry: dict[str, Any],
+    fresh_dirs: dict[str, Path],
+) -> tuple[bool, bool]:
+    fresh_claims = list(fresh_registry.get("claims", []))
+    auth_claims = list(auth_registry.get("claims", []))
+    if len(fresh_claims) != len(auth_claims):
+        return False, False
+    semantic_keys = (
+        "claim_id", "stage", "statement", "evidence_level", "model_identity_sha256",
+        "config", "replay_script", "figure_ids", "report_section",
+    )
+    matched = (
+        fresh_registry.get("replay_script") == auth_registry.get("replay_script")
+        and fresh_registry.get("model_identity_sha256") == auth_registry.get("model_identity_sha256")
+    )
+    bound = True
+    fresh_summaries = {
+        stage: json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+        for stage, run_dir in fresh_dirs.items()
+    }
+    for fresh_claim, auth_claim in zip(fresh_claims, auth_claims, strict=True):
+        if any(fresh_claim.get(key) != auth_claim.get(key) for key in semantic_keys):
+            matched = False
+        if sorted(Path(p).name for p in fresh_claim.get("data_files", [])) != sorted(
+            Path(p).name for p in auth_claim.get("data_files", [])
+        ):
+            matched = False
+        stage = str(fresh_claim.get("stage", ""))
+        if stage not in fresh_summaries or stage not in AUTHORITATIVE:
+            bound = False
+            continue
+        fresh_summary = fresh_summaries[stage]
+        if str(fresh_claim.get("run_id")) != str(fresh_summary.get("run_id")):
+            bound = False
+        fresh_root = str(fresh_summary.get("output_root", ""))
+        if any(not str(path).startswith(fresh_root) for path in fresh_claim.get("data_files", [])):
+            bound = False
+        if str(auth_claim.get("run_id")) != str(AUTHORITATIVE[stage][0]):
+            bound = False
+    return matched, bound
+
+
 def run_replay(replay_id: str | None = None) -> dict[str, Any]:
     replay_id, output_dir = new_run_dir("replay", replay_id)
     started = time.perf_counter()
@@ -220,6 +264,9 @@ def run_replay(replay_id: str | None = None) -> dict[str, Any]:
                 synthesis_raw_equal[ext] = bool(raw_equal)
             auth_registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
             fresh_registry = json.loads((fresh_conv_dir / "atm13_claim_registry.json").read_text(encoding="utf-8"))
+            claim_registry_matches, claim_registry_bound = _claim_registry_consistency(
+                fresh_registry, auth_registry, fresh_dirs,
+            )
             convergence_record = {
                 "status": "success",
                 "fresh_run_id": convergence["run_id"],
@@ -232,7 +279,16 @@ def run_replay(replay_id: str | None = None) -> dict[str, Any]:
                 "claim_count": convergence["claim_count"],
                 "synthesis_figure_files_equal": synthesis_equal,
                 "synthesis_figure_raw_equal": synthesis_raw_equal,
-                "claim_registry_matches_tracked": auth_registry == fresh_registry,
+                "claim_registry_matches_tracked": bool(claim_registry_matches),
+                "claim_registry_bound_to_actual_replay_runs": bool(claim_registry_bound),
+                "claim_registry_fresh_run_ids": {
+                    str(claim.get("claim_id")): str(claim.get("run_id"))
+                    for claim in fresh_registry.get("claims", [])
+                },
+                "claim_registry_authority_run_ids": {
+                    str(claim.get("claim_id")): str(claim.get("run_id"))
+                    for claim in auth_registry.get("claims", [])
+                },
                 "catalog_matches_authority": _catalog_logically_matches(
                     fresh_conv_dir / "atm13_figure_catalog.csv",
                     auth_conv_dir / "atm13_figure_catalog.csv",
@@ -255,6 +311,7 @@ def run_replay(replay_id: str | None = None) -> dict[str, Any]:
         and convergence_record.get("status") == "success"
         and all(convergence_record.get("synthesis_figure_files_equal", {}).values())
         and bool(convergence_record.get("claim_registry_matches_tracked"))
+        and bool(convergence_record.get("claim_registry_bound_to_actual_replay_runs"))
         and bool(convergence_record.get("catalog_matches_authority"))
     )
     summary = {
