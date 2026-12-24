@@ -136,6 +136,8 @@
 | AKD-64 可追溯数据集 | `scripts/run_akd64_traceable_datasets.py` | `f73e8d07f8bd` | `docs/AKD_64_TRACEABLE_DATASETS_SUMMARY.json` |
 | AKD-65 多条件 CR | `scripts/run_akd65_multicondition_cr.py` | `7cc4c031526c` | `docs/AKD_65_MULTICONDITION_CR_SUMMARY.json` |
 | AKD-66 验收矩阵 | `scripts/run_akd66_acceptance_matrix.py` | `b428cc5a0bd7` | `docs/AKD_66_ACCEPTANCE_MATRIX_SUMMARY.json` |
+| AKD-67 RR Rydberg 尾部 | `scripts/run_akd67_rr_rydberg_tail.py` | `1e5b0f3b3d70` | `docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json` |
+| AKD-68 密集 CI 网格 | `scripts/run_akd68_dense_ci_grid.py` | `98a45974a55b` | `docs/AKD_68_DENSE_CI_GRID_SUMMARY.json` |
 
 本地运行根目录遵循 `outputs/akd01-akd07/runs/<milestone>-<run_id>/`；FAC 工作目录在 `outputs/adh01-08/fac/`；四套 AKD-64 数据集 JSON 与逐过程 provenance CSV 位于 `outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/`（约 2 MB 量级，本地保留、未跟踪）。图表位于 `outputs/akd01-akd07/runs/akd66-b428cc5a0bd7/figures/fig_akd66_acceptance.{svg,pdf,png}`。
 
@@ -162,3 +164,8 @@
 - 对固定提交 `dce84f1` 启动了一次全新上下文的只读子代理审查（仅 Read/Grep/Glob/只读命令，无写入）；结果 `PASS_WITH_ISSUES`，未发现伪造实验验证、生产准入、冻结契约修改、ADF11 状态拆分或自动标记 reviewed 等问题。
 - 审查发现的 5 项问题均已在本轮后续修正：AKD-62 运行 ID 更正为已跟踪摘要中的 `85aab9a1da44`；报告明确区分 FAC Ar I 小/大基组阈值（14.64/14.822 与 14.667/14.849 eV）及对应阈值诊断；AKD-65 参比残差/总密度误差更正为 7.92e-21/3.84e-16；AKD-57 阈值诊断改为精确描述 tier4 基态通道按 `((chi_NIST+E)/(chi_FAC+E))^2` 缩放而非网格刚性平移；AKD-66 `repo_checks` 由硬编码改为实际运行 `scripts/run_akd66_repo_checks.py` 生成的 `docs/AKD_66_REPO_CHECKS.json`。
 - 该次只读子代理审查不自动等于最终提交的正式独立审查；最终提交仍应另行绑定实际提交与运行 ID 进行只读复审，验收状态保持 `OPEN_PENDING`。
+
+## 8. 阶段目标补充推进（AKD-67—68）
+
+- **AKD-67 FAC RR 更高 Rydberg 层级**：在 AKD-57 tier4 基础上继续扩展到 `n<=10`（tier5 7s/7p/6d、tier6 8s/8p/7d、tier7 9s/9p/8d、tier8 10s/10p/9d）。2 eV 退化加权 RR 速率由 tier4 `1.4538e-19` 依次变为 tier5 `1.6126e-19`、tier6 `1.7655e-19`、tier7 `1.9184e-19`、tier8 `2.0774e-19 m^3 s^-1`；相邻相对变化为 +10.93%、+9.48%、+8.66%、+8.29%，仍高于 5% 收敛阈值，n>=11 尾部未外推。相对 ADF11 ACD stage-1 的比值升至 3.055，说明 AKD-57 的 2.14 倍下界在扩展 Rydberg 基数后进一步升高，低能复合差异仍未闭合；这验证了“不把 AKD-57 n<=6 结果误称为收敛值”的边界声明。
+- **AKD-68 密集 CI 网格核验**：用 FAC `SetCIEGrid` 32 点对数网格（0.05–200 eV 电子超阈值能量）重算 Ar I 4s/4p 与 Ar II 4D/4F CI；打印截面独立 Maxwell 积分与 `.cir` 内部速率之比分别由默认的 0.822/0.622 提升到 0.996/0.995，证明网格分辨率是主要积分差异来源。Ar I 4s/4p 内部速率变化 <=0.45%，而 Ar II 4D/4F 内部速率在 2 eV 变化 +12.2% 至 +13.1%，表明默认 Ar II 网格在近阈值处偏粗；AKD-62 raw/ADF07 比值若用密集网格约升至 1.02（校准情景约 0.67），仍不覆盖来源分歧，网格分辨率作为附加系统不确定度保留，不改写基线。运行摘要：`docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json`、`docs/AKD_68_DENSE_CI_GRID_SUMMARY.json`。

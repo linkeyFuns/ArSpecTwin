@@ -130,3 +130,20 @@ def test_akd64_akd65_akd66_traceable_datasets_multicondition_acceptance() -> Non
         file_path = ROOT / relative_path
         assert file_path.is_file()
         assert hashlib.sha256(file_path.read_bytes()).hexdigest() == figure["sha256"][suffix]
+
+@pytest.mark.local_processed_data
+def test_akd67_akd68_rydberg_tail_and_dense_ci_grid() -> None:
+    tail = _summary("AKD_67_RR_RYDBERG_TAIL_SUMMARY.json")
+    dense = _summary("AKD_68_DENSE_CI_GRID_SUMMARY.json")
+    assert tail["status"] == "COMPLETED"
+    assert tail["convergence_criterion"]["converged"] is False
+    assert tail["tiers"]["tier8_10sp9d"]["rr_rate_at_2eV_m3_s"] > tail["tiers"]["tier6_8sp7d"]["rr_rate_at_2eV_m3_s"]
+    assert len(tail["adjacent_relative_changes"]) == 4
+    assert abs(tail["last_step_relative_change"]) > 0.05
+    assert dense["status"] == "PASS"
+    assert dense["checks"]["ar1_dense_completed"] is True
+    assert dense["checks"]["ar2_dense_completed"] is True
+    assert dense["checks"]["printed_grid_ratio_improved"] is True
+    assert dense["results"]["ar1_4s4p"]["dense_printed_grid_over_cir_internal"]["median"] > 0.99
+    assert dense["results"]["ar2_4d4f"]["dense_printed_grid_over_cir_internal"]["median"] > 0.99
+    assert dense["results"]["ar2_4d4f"]["dense_vs_default_rate_ratio_at_2eV"]["median"] > 1.1

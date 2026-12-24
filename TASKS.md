@@ -908,3 +908,9 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] AKD-63—66：完成 487.99 nm/T34 通道与 40+40 缺口审计（T34 入射辐射通道缺失，保持候选）；通过 Hub 装配 4 套可追溯数据集（基线/推荐候选/低复合/高复合）；完成固定 ne/准中性/低 T/高亚稳态初态/Te 扫描 CR、谱线/线比/守恒/配对不确定度传播与验收矩阵；最终报告 `docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md`。
 - [x] 验证：Ruff 全库通过；mypy 525 文件通过；定向 pytest 31 passed；`arspectwin.verify` 全栈通过；`verify_textbook.py` 通过；架构守卫 19/19 通过；包导入边界检查通过（本地生成报告已还原）。实现提交 `dce84f1`。
 - [ ] 未闭合：FAC RR Rydberg n>=7、低能态分辨 DR、无 A/能序冲突 40+40、4p 2D*/2P* 与 T34 入射通道、Ar II 4D/4F 独立理论、实验 E4–E6 及独立只读审查；所有新数据均保持 research_only/production_admission=false，不改冻结契约与生产门禁。
+
+## 2026-12-25 AKD-67—68 Rydberg 尾部与密集 CI 网格
+
+- [x] AKD-67：FAC RR 扩展至 `n<=10`（tier5—tier8），2 eV 退化加权速率由 `1.4538e-19` 升至 `2.0774e-19 m^3 s^-1`；相邻变化 +10.9%、+9.5%、+8.7%、+8.3%，仍高于 5% 收敛阈值，n>=11 未外推；相对 ADF11 ACD stage-1 比值升至 3.055，低能复合缺口仍未闭合；运行 `1e5b0f3b3d70`。
+- [x] AKD-68：用 FAC `SetCIEGrid` 32 点网格重算 Ar I 4s/4p 与 Ar II 4D/4F CI；打印截面独立积分/.cir 内部速率中位比由 0.822/0.622 改善至 0.996/0.995；Ar I 速率变化 <=0.45%，Ar II 4D/4F 内部速率在 2 eV 升高 12.2–13.1%，量化了默认网格分辨率系统项；不改写基线；运行 `98a45974a55b`。
+- [x] 验证：Ruff 全库通过；新增 AKD-67/68 测试后定向 `pytest tests/test_adh13_15_akd57_66.py` 6 passed；架构守卫 19/19 与包导入边界检查通过（本地生成报告已还原）；`verify_textbook.py` 通过；未改变生产/冻结契约或独立审查状态（仍 OPEN_PENDING）。
