@@ -1,0 +1,148 @@
+{
+  "milestone": "ADH-12 explicit CR source scenarios from NIFS ALADDIN/IEEJ ground ionization",
+  "date": "2026-12-24",
+  "run_id": "62c8ed0f57ac",
+  "output_root": "outputs/akd01-akd07/runs/adh12-62c8ed0f57ac",
+  "elapsed_s": 14.120392900018487,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "scenario_rows": [
+    {
+      "scenario": "baseline",
+      "replacements": [],
+      "fractions": {
+        "ArI": 0.34709093214073644,
+        "ArII": 0.6111119231849045,
+        "ArIII": 0.04179714467435899
+      },
+      "max_abs_fraction_change_vs_baseline": 0.0,
+      "delta_ArI_fraction": 0.0,
+      "delta_ArII_fraction": 0.0,
+      "delta_ArIII_fraction": 0.0,
+      "ArII_ratio_480p74_over_434p93": 0.5564216374734495,
+      "ArI_ratio_811p75_over_750p59": 1.5456718189014622,
+      "relative_change_ArII_ratio_vs_baseline": 0.0,
+      "relative_change_ArI_ratio_vs_baseline": 0.0,
+      "residual": 3.187799600607998e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    },
+    {
+      "scenario": "ar1_aladdin",
+      "replacements": [
+        "ArI:T01"
+      ],
+      "fractions": {
+        "ArI": 0.13037927632707177,
+        "ArII": 0.8139503930853633,
+        "ArIII": 0.055670330587564945
+      },
+      "max_abs_fraction_change_vs_baseline": 0.21671165581366467,
+      "delta_ArI_fraction": -0.21671165581366467,
+      "delta_ArII_fraction": 0.20283846990045884,
+      "delta_ArIII_fraction": 0.013873185913205958,
+      "ArII_ratio_480p74_over_434p93": 0.5564216374730148,
+      "ArI_ratio_811p75_over_750p59": 1.6406501659752541,
+      "relative_change_ArII_ratio_vs_baseline": -7.813749647311852e-13,
+      "relative_change_ArI_ratio_vs_baseline": 0.06144793863246778,
+      "residual": 1.447395560828589e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    },
+    {
+      "scenario": "ar1_ieej",
+      "replacements": [
+        "ArI:T01"
+      ],
+      "fractions": {
+        "ArI": 0.21722422827627444,
+        "ArII": 0.7326649768100184,
+        "ArIII": 0.05011079491370721
+      },
+      "max_abs_fraction_change_vs_baseline": 0.129866703864462,
+      "delta_ArI_fraction": -0.129866703864462,
+      "delta_ArII_fraction": 0.12155305362511393,
+      "delta_ArIII_fraction": 0.00831365023934822,
+      "ArII_ratio_480p74_over_434p93": 0.5564216374732506,
+      "ArI_ratio_811p75_over_750p59": 1.5798534390446444,
+      "relative_change_ArII_ratio_vs_baseline": -3.576028362317629e-13,
+      "relative_change_ArI_ratio_vs_baseline": 0.022114409880019448,
+      "residual": 1.502103729306428e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    },
+    {
+      "scenario": "ar2_aladdin",
+      "replacements": [
+        "ArII:T01"
+      ],
+      "fractions": {
+        "ArI": 0.34419067947003534,
+        "ArII": 0.6060055408891506,
+        "ArIII": 0.04980377964081362
+      },
+      "max_abs_fraction_change_vs_baseline": 0.00800663496645463,
+      "delta_ArI_fraction": -0.002900252670701098,
+      "delta_ArII_fraction": -0.005106382295753886,
+      "delta_ArIII_fraction": 0.00800663496645463,
+      "ArII_ratio_480p74_over_434p93": 0.5564216372319053,
+      "ArI_ratio_811p75_over_750p59": 1.5456718185018277,
+      "relative_change_ArII_ratio_vs_baseline": -4.341028647658618e-10,
+      "relative_change_ArI_ratio_vs_baseline": -2.585507363761508e-10,
+      "residual": 1.6186721915788926e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    },
+    {
+      "scenario": "both_aladdin",
+      "replacements": [
+        "ArI:T01",
+        "ArII:T01"
+      ],
+      "fractions": {
+        "ArI": 0.12893225323215352,
+        "ArII": 0.8049167104344503,
+        "ArIII": 0.06615103633339606
+      },
+      "max_abs_fraction_change_vs_baseline": 0.21815867890858293,
+      "delta_ArI_fraction": -0.21815867890858293,
+      "delta_ArII_fraction": 0.19380478724954586,
+      "delta_ArIII_fraction": 0.02435389165903707,
+      "ArII_ratio_480p74_over_434p93": 0.5564216372317043,
+      "ArI_ratio_811p75_over_750p59": 1.6406501645745621,
+      "relative_change_ArII_ratio_vs_baseline": -4.3446402031577236e-10,
+      "relative_change_ArI_ratio_vs_baseline": 0.06144793772626511,
+      "residual": 1.3629967046638306e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    },
+    {
+      "scenario": "ieej_ar1_plus_aladdin_ar2",
+      "replacements": [
+        "ArI:T01",
+        "ArII:T01"
+      ],
+      "fractions": {
+        "ArI": 0.21505170572076035,
+        "ArII": 0.725337381768527,
+        "ArIII": 0.05961091251071287
+      },
+      "max_abs_fraction_change_vs_baseline": 0.1320392264199761,
+      "delta_ArI_fraction": -0.1320392264199761,
+      "delta_ArII_fraction": 0.11422545858362254,
+      "delta_ArIII_fraction": 0.017813767836353883,
+      "ArII_ratio_480p74_over_434p93": 0.5564216372317106,
+      "ArI_ratio_811p75_over_750p59": 1.579853438284924,
+      "relative_change_ArII_ratio_vs_baseline": -4.3445280706322364e-10,
+      "relative_change_ArI_ratio_vs_baseline": 0.02211440938850484,
+      "residual": 1.505584005741883e-20,
+      "note": "research source scenario only; baseline unchanged; no production admission"
+    }
+  ],
+  "source_candidates": {
+    "nifs_aladdin_ar_ionization": "ArI/ArII ground-state evaluated cross sections; pending verification",
+    "nifs_ieej_ar_cross_sections": "ArI grouped cross sections; pending verification"
+  },
+  "interpretation": "Ground-state ionization replacement scenarios quantify sensitivity to independent public source spread; they do not validate excited-state ionization or recombination and are not written into the baseline.",
+  "status": "COMPLETED"
+}

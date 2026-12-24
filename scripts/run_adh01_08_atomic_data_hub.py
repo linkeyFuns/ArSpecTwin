@@ -28,6 +28,7 @@ from arspectwin.atomic.data_hub.fac_backend import (
 )
 from arspectwin.atomic.data_hub.models import AssetRecord, ParsedSummary
 from arspectwin.atomic.data_hub.registry import sha256_file
+from arspectwin.kinetics.atomic_dataset_solver import solve_atomic_kinetic_dataset
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
 from scripts.ar_i_ii_cr_model import ArIArIICRModel
 from scripts.run_akd19_23_cr_full_research import (
@@ -373,7 +374,7 @@ def run_study(run_id: str | None = None, *, force_fac: bool = False, timeout_s: 
     dataset_path = output_dir / "adh_baseline_atomic_kinetic_dataset.json"
     dataset, dataset_meta = _build_atomic_kinetic_dataset(states, target_by_id, processes, dataset_path)
     dataset_validation = workbench.builder.validate_atomic_dataset(dataset)
-    dataset_solve = workbench.builder.solve_atomic_dataset(
+    dataset_solve = solve_atomic_kinetic_dataset(
         dataset, te_eV=REFERENCE_TE, ne_m3=REFERENCE_NE, total_ar_m3=REFERENCE_TOTAL_AR
     )
     ref_pop_by_id = {state_ids[i]: float(baseline_population[i]) for i in range(len(state_ids))}

@@ -7,7 +7,6 @@ import csv
 import importlib
 import json
 import math
-from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,179 +18,41 @@ from arspectwin.atomic.adf_parsers import parse_adf07
 from arspectwin.atomic.lxcat import parse_lxcat_cross_sections
 from arspectwin.atomic.nist import read_nist_asd_wavelength_catalog
 
+from .fac_backend import parse_fac_levels, parse_fac_rate_table
 from .models import AssetRecord, ParsedSummary
+from .records import (
+    AtomicLevelData,
+    CollisionStrengthData,
+    CrossSectionData,
+    EffectiveCoefficientData,
+    NormalizedBundle,
+    RadiativeTransitionData,
+    RateCoefficientData,
+    RecombinationData,
+)
+from .records import (
+    asset_file_paths as _asset_file_paths,
+)
 from .registry import sha256_file
 
 KELVIN_TO_EV = float(BOLTZMANN_J_K / ELEMENTARY_CHARGE_C)
+__all__ = [
+    "AtomicLevelData",
+    "CollisionStrengthData",
+    "CrossSectionData",
+    "EffectiveCoefficientData",
+    "NormalizedBundle",
+    "RadiativeTransitionData",
+    "RateCoefficientData",
+    "RecombinationData",
+    "parse_asset",
+]
 
 
-@dataclass(frozen=True)
-class AtomicLevelData:
-    source_id: str
-    level_id: str
-    species: str
-    charge: int
-    energy_eV: float | None
-    degeneracy: int | None
-    configuration: str
-    term: str
-    j_value: str
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class RadiativeTransitionData:
-    source_id: str
-    transition_id: str
-    upper_level_id: str
-    lower_level_id: str
-    wavelength_nm: float | None
-    wavelength_medium: str
-    einstein_a_s: float | None
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class CrossSectionData:
-    source_id: str
-    process_id: str
-    species: str
-    charge: int
-    process: str
-    target: str
-    threshold_eV: float | None
-    energy_grid_eV: tuple[float, ...]
-    cross_section_m2: tuple[float, ...]
-    source_unit: str
-    canonical_unit: str
-    conversion_factor_to_si: float
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class CollisionStrengthData:
-    source_id: str
-    transition_id: str
-    lower_level_index: int
-    upper_level_index: int
-    lower_state_hint: str
-    upper_state_hint: str
-    einstein_a_s: float | None
-    temperature_grid_K: tuple[float, ...]
-    effective_collision_strengths: tuple[float, ...]
-    source_unit: str
-    canonical_unit: str
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class RateCoefficientData:
-    source_id: str
-    process_id: str
-    species: str
-    initial_charge: int
-    final_charge: int
-    process: str
-    mechanism: str
-    selection: int
-    temperature_grid_eV: tuple[float, ...]
-    rate_coefficients_cm3_s: tuple[float, ...]
-    source_unit: str
-    canonical_unit: str
-    conversion_factor_to_si: float
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class RecombinationData:
-    source_id: str
-    process_id: str
-    species: str
-    from_level: str
-    to_level: str
-    mechanism: str
-    energy_grid_eV: tuple[float, ...]
-    quantity: str
-    values: tuple[float, ...]
-    source_unit: str
-    canonical_unit: str
-    conversion_factor_to_si: float
-    mapping_status: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class EffectiveCoefficientData:
-    source_id: str
-    block_id: str
-    stage: int
-    process: str
-    log10_density_cm3: tuple[float, ...]
-    log10_temperature_eV: tuple[float, ...]
-    log10_coefficients_cm3_s: tuple[tuple[float, ...], ...]
-    source_unit: str
-    canonical_unit: str
-    mapping_status: str
-    effective_only: bool = True
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class NormalizedBundle:
-    summary: ParsedSummary
-    levels: tuple[AtomicLevelData, ...] = ()
-    transitions: tuple[RadiativeTransitionData, ...] = ()
-    cross_sections: tuple[CrossSectionData, ...] = ()
-    collision_strengths: tuple[CollisionStrengthData, ...] = ()
-    rate_coefficients: tuple[RateCoefficientData, ...] = ()
-    recombinations: tuple[RecombinationData, ...] = ()
-    effective_coefficients: tuple[EffectiveCoefficientData, ...] = ()
-
-    def records(self) -> tuple[dict[str, Any], ...]:
-        items: list[dict[str, Any]] = []
-        for group in (
-            self.levels,
-            self.transitions,
-            self.cross_sections,
-            self.collision_strengths,
-            self.rate_coefficients,
-            self.recombinations,
-            self.effective_coefficients,
-        ):
-            items.extend(item.to_dict() for item in group)
-        return tuple(items)
 
 
 def _research_parser() -> Any:
     return importlib.import_module("scripts.akd_open_adas_research")
-
-
-def _asset_file_paths(root: Path, asset: AssetRecord) -> list[Path]:
-    paths: list[Path] = []
-    for item in asset.files:
-        path = root / item.path
-        if path.is_file():
-            paths.append(path)
-    return paths
 
 
 def _nist_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
@@ -554,9 +415,9 @@ def _fac_existing_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
     blocks: list[dict[str, Any]] = []
     for path in files:
         if path.suffix == ".lev":
-            levels = _parse_fac_levels(path)
+            levels = parse_fac_levels(path)
         elif path.suffix in (".cir", ".cer"):
-            blocks = _parse_fac_rate_table(path)
+            blocks = parse_fac_rate_table(path)
     notes = [
         f"files_present={len(files)}; levels={len(levels)}; rate_blocks={len(blocks)}",
         "FAC level indices and state mapping require explicit NIST mapping",
@@ -591,73 +452,6 @@ def _fac_existing_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
         warnings=("FAC candidate is unvalidated theory data; not production admitted",),
     )
     return NormalizedBundle(summary=summary, transitions=transitions)
-
-
-def _parse_fac_levels(path: Path) -> list[dict[str, Any]]:
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    levels: list[dict[str, Any]] = []
-    started = False
-    for line in lines:
-        if line.strip().startswith("ILEV"):
-            started = True
-            continue
-        if not started:
-            continue
-        parts = line.split()
-        if len(parts) < 7 or not parts[0].isdigit():
-            continue
-        try:
-            energy = float(parts[2])
-            parity_code = int(parts[3])
-            two_j = int(parts[5])
-        except ValueError:
-            continue
-        levels.append(
-            {
-                "index": int(parts[0]),
-                "energy_eV": energy,
-                "parity": "even" if parity_code == 0 else "odd",
-                "two_j": two_j,
-                "degeneracy": two_j + 1,
-                "configuration": parts[7] if len(parts) > 7 else parts[6],
-                "tail": " ".join(parts[8:] if len(parts) > 8 else parts[7:]),
-            }
-        )
-    return levels
-
-
-def _is_number(token: str) -> bool:
-    try:
-        float(token)
-        return True
-    except ValueError:
-        return False
-
-
-def _parse_fac_rate_table(path: Path) -> list[dict[str, Any]]:
-    blocks: list[dict[str, Any]] = []
-    current: dict[str, Any] | None = None
-    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        if line.startswith("#"):
-            parts = line.lstrip("#").split()
-            if len(parts) >= 6 and all(part.isdigit() for part in parts[:4]) and _is_number(parts[4]):
-                current = {
-                    "lower_index": int(parts[0]),
-                    "lower_two_j": int(parts[1]),
-                    "upper_index": int(parts[2]),
-                    "upper_two_j": int(parts[3]),
-                    "threshold_eV": float(parts[4]),
-                    "rows": [],
-                }
-                blocks.append(current)
-            continue
-        parts = line.split()
-        if current is not None and len(parts) in (3, 5) and all(_is_number(p) for p in parts):
-            current["rows"].append([float(p) for p in parts])
-    return blocks
 
 
 def _json_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:

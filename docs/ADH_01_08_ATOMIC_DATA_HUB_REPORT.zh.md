@@ -56,7 +56,7 @@
 
 `strict` 模式对既有 53 态研究基线返回拒绝：原因是 NIST/LXCat 资产仍需验证、ADF04/ADF07 等为候选层、FAC 理论候选未批准，以及 5 项显式缺失/冲突（LXCat 非单调网格、40 对无 A、40 对能量次序冲突、复合阻断、4D/4F 理论离散）。`research_scenario` 模式按显式假设生成版本化清单，冻结 13 个选定资产的路径/SHA-256 与数据集校验和；清单与严格拒绝理由保存在 `adh07_chain_a_dataset_manifest.json` 与 `adh07_chain_a_strict_decision.json`。
 
-基线复现使用既有 `AtomicKineticDataset` 构造器生成 53 态数据集：53 levels、122 radiative transitions、1368 kinetic processes（合计 1490，与原基线一致）；`effective_coefficients_mixed_with_explicit=false`。经 `DatasetBuilder.solve_atomic_dataset`（复用 `RateProcess`/`assemble_rate_matrix`/`solve_population`）在参考条件（ $T_{\mathrm{e}}=2\ \mathrm{eV}$、 $n_{\mathrm{e}}=10^{17}\ \mathrm{m^{-3}}$、总氩 $10^{18}\ \mathrm{m^{-3}}$ ）求解，与旧 AKD-19 求解器逐态比较：
+基线复现使用既有 `AtomicKineticDataset` 构造器生成 53 态数据集：53 levels、122 radiative transitions、1368 kinetic processes（合计 1490，与原基线一致）；`effective_coefficients_mixed_with_explicit=false`。经 `arspectwin.kinetics.atomic_dataset_solver.solve_atomic_kinetic_dataset`（复用 `RateProcess`/`assemble_rate_matrix`/`solve_population`；避免 atomic 层向上依赖 kinetics）在参考条件（ $T_{\mathrm{e}}=2\ \mathrm{eV}$、 $n_{\mathrm{e}}=10^{17}\ \mathrm{m^{-3}}$、总氩 $10^{18}\ \mathrm{m^{-3}}$ ）求解，与旧 AKD-19 求解器逐态比较：
 
 - 最大布居相对差 `5.61e-10`；最大离子分数差 `2.35e-11`；相对残差 `3.05e-20`；全部布居有限非负。
 - 离子分数：Ar I `0.3470909321`、Ar II `0.6111119232`、Ar III `0.0417971447`（与旧模型及统一模型一致，统一模型最大分数差 `1.11e-16`）。

@@ -1352,3 +1352,13 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 检索并接入 NIFS ALADDIN Ar I/Ar II 基态电离截面与 NIFS/IEEJ Ar 分组截面；适配器/质量门/catalog（28 条）/派生速率候选与 ADF07 交叉核验完成；NIFS 新 Rails REC 检索仍不可程序化取得，未绕过。
 - [ ] 人工浏览器核查 NIFS 新 AMDIS REC/ION 检索与许可；继续寻找 Ar II→Ar I 态分辨 RR/DR/级联与 Ar I 4s/4p、Ar II 4D/4F 触发态数据；ALADDIN/IEEJ 仅基态交叉核验，不纳入基线前需人工审查；独立只读审查 pending。
 
+## 2026-12-24 ADH-12 公开来源电离情景
+
+- [x] 新增 Data Hub `status` 查询与 ADH-12 ALADDIN/IEEJ 基态电离显式 CR 情景（6 情景，2 eV）；量化基态来源差异对 ArI/II/III 分数与线比影响；基线不变，数据闭环仍 NOT CLOSED。
+- [ ] 人工审查基态来源差异（ALADDIN/IEEJ vs ADF07）与 ADH-12 情景；人工浏览器核查 NIFS/IAEA 复合数据；解决 Ar I 4p 映射与 FAC 绝对单位；固定提交独立审查。
+
+## 2026-12-24 PR #59 CI 收口与架构修复
+
+- [x] 修复分层依赖、模块循环与重复算法检查；`check_architecture_compliance` 19/19 通过，`audit_package_imports --check` 通过；定向测试 17 passed。
+- [ ] 等待 CI 全量测试/覆盖率与合并检查通过后合并 PR #59；独立审查仍需在合并前按负责人流程确认。
+

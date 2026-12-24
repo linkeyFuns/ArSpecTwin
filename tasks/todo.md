@@ -4353,3 +4353,21 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：首次把公开独立评估/编译的 Ar 基态电离截面真实接入 Data Hub 并量化来源离散度（2 eV 约 2–4 倍差异，低温 Ar II 差异更大）；确认现有 ADF07 基态锚点存在显著来源不一致，支持仅作研究情景/人工审查后再决定是否入 CR，不能宣称电离/复合闭合。
 5. **已知问题与未运行项**：ALADDIN 仅基态、IEEJ 激发分组未态分辨；NIFS 新 Rails AMDIS REC 检索 POST 返回 Data Not Found/bad argument，需人工浏览器/注册核查；IAEA AMDIS 403、Stark-B 受限至 2027-01-04、Plasma Gate 502 未变化；未新增受限数据；无 E4–E6 实验；独立审查 pending；未提交/未推送。
 6. **接续计划**：人工浏览器核查 NIFS 新 AMDIS REC/ION 与 IAEA AMDIS 许可并尝试获取 Ar II→Ar I 复合/重组数据；在许可范围内检查 OPEN-ADAS 态分辨数据（不重复申请）；决定是否将 ALADDIN/IEEJ 作为独立来源情景纳入验证（需人工批准）；所有新数据走 Registry→Adapter→Quality Gate→候选。接手建议：任务与起始提交=当前本地研究分支未提交工作树（HEAD `092ba90`）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理数据审查模型，实际 ID 由接手者核实｜工作模式与推理档=独立只读审查/受限资源人工核查、high｜选择理由=涉及公开数据来源离散度与第三方许可访问边界｜交付与验收=固定提交与 run `532feb9ea812` 核对 28 条目录、交叉核验与不绕过访问控制，决定提交/合并。
+
+## 2026-12-24 ADH-12 公开来源电离情景与 Data Hub 状态查询
+
+1. **改动**：新增 `DataWorkbench.status()` 与 CLI `status`、`scripts/run_adh12_ionization_source_scenarios.py`、摘要/报告与 `tests/test_adh12_ionization_source_scenarios.py`；基线/生产/冻结契约未改。
+2. **能力**：一条命令查看 Data Hub 资产/质量/外部资源/缺口/闭环状态；使用 ADH-11 接入的 ALADDIN/IEEJ 基态截面生成显式来源情景，检验来源差异对 CR 布居/线比影响，不写回基线。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh12_ionization_source_scenarios.py` → run `62c8ed0f57ac`（14.1 s）；6 情景残差 `<1e-12`；2 eV ALADDIN ArI 情景 ArI/II/III=0.13038/0.81395/0.05567（最大变化 0.21671），IEEJ ArI=0.21722/0.73266/0.05011（0.12987），ArII 基态 ALADDIN ArIII=0.04980；ArII 480.74/434.93 线比保持 0.55642；`pytest ... -q` 17 passed；Ruff/mypy/教材通过。
+4. **科学影响**：基态电离来源离散度（ALADDIN/ADF07 3.55×、IEEJ/ADF07 1.92×）已足以使 Ar I 分数改变 0.13–0.22，显著改变离子平衡；共享下态 Ar II 线比稳健；证明在来源差异裁决前不能宣称物理布居/绝对强度收敛，也不能替换基线。
+5. **已知问题与未运行项**：仅基态情景，无激发态/复合闭合；ALADDIN/IEEJ 仍 pending_verification；NIFS 新 AMDIS REC 检索失败/IAEA AMDIS 403/Stark-B 受限未变；独立审查 pending；本轮新改动未提交未推送。
+6. **接续计划**：人工审查基态来源差异与 ADH-12 情景；人工浏览器核查 NIFS/IAEA 复合数据并尝试查找 Ar II→Ar I 态分辨数据；解决 Ar I 4p 映射/FAC 绝对单位；固定提交后执行全新只读独立审查。接手建议：任务与起始提交=当前研究分支（HEAD `2f51464` + ADH-12 未提交改动）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理审查模型，实际 ID 由接手者核实｜工作模式与推理档=独立只读审查/受限资源人工核查、high｜选择理由=涉及公开数据来源离散度与基线是否变更的人工决策｜交付与验收=核对 run `62c8ed0f57ac`、状态查询、来源差异影响与不替换基线声明，再决定提交/合并。
+
+## 2026-12-24 PR #59 CI 收口与架构修复
+
+1. **改动**：迁移数据集求解适配器到 `arspectwin.kinetics.atomic_dataset_solver`；拆分 `data_hub/records.py` 破除适配器环；抽取 `data_hub/cross_section_rates.py` 公共 Maxwell 积分；适配器复用 `fac_backend` 的 FAC 解析函数；更新 ADH 运行脚本与报告。
+2. **能力**：保持 Data Hub 与 CR 求解器复用契约，同时满足项目 L0–L6 分层与无循环依赖守卫；不改变物理结果或基线。
+3. **命令与结果**：`python -m scripts.check_architecture_compliance` → 19 项全部通过；`python -m scripts.audit_package_imports --check` → 通过；定向 ADH 测试 17 passed；Ruff、mypy、verify_textbook 通过（全量 CI 等价测试运行后确认）。
+4. **科学影响**：无物理结果变更；仅模块边界与共享算法整理，`production_admission=false`、`contract_v2.py` 指纹不变。
+5. **已知问题与未运行项**：等待全量覆盖测试结果与 CI 重跑；独立审查未完成；`data/catalog/` 与原始数据仍本地未跟踪。
+6. **接续计划**：全量测试通过后提交 ADH-12+CI 修复、推送并更新 PR #59；待 CI 全绿后按负责人指令合并，随后记录合并状态并做收口验证。

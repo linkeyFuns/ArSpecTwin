@@ -101,6 +101,60 @@ class DataWorkbench:
             "missing_files": self.registry.missing_files(),
         }
 
+    def status(self, catalog_path: Path | None = None) -> dict[str, Any]:
+        path = catalog_path or (self.root / "data/catalog/atomic_data_hub_catalog.json")
+        catalog = AtomicCatalog(path)
+        catalog.load()
+        catalog_summary = catalog.summary(self.registry)
+        resources_summary = self.resource_catalog.summary()
+        gaps = self.gap_analysis()
+        priority_counts: dict[str, int] = {}
+        status_counts: dict[str, int] = {}
+        for gap in gaps["gaps"]:
+            priority_counts[gap["priority"]] = priority_counts.get(gap["priority"], 0) + 1
+            status_counts[gap["current_status"]] = status_counts.get(gap["current_status"], 0) + 1
+        return {
+            "hub_version": "atomic-data-hub/1.0.0",
+            "scope": "Ar I / Ar II research CR closed loop; Ar III closed boundary",
+            "research_only": True,
+            "production_admission": False,
+            "catalog": {
+                "path": str(path),
+                "asset_count": catalog_summary["asset_count"],
+                "states": catalog_summary["states"],
+                "layers": catalog_summary["layers"],
+                "adapters": catalog_summary["adapters"],
+                "missing_files": catalog_summary["missing_files"],
+            },
+            "external_resources": {
+                "manifest_path": resources_summary["manifest_path"],
+                "checked_date": resources_summary["checked_date"],
+                "resource_count": resources_summary["resource_count"],
+                "access_status_counts": resources_summary["access_status_counts"],
+                "integration_state_counts": resources_summary["integration_state_counts"],
+            },
+            "gap_analysis": {
+                "gap_count": gaps["gap_count"],
+                "priority_counts": priority_counts,
+                "status_counts": status_counts,
+                "no_parameterized_rates_from_gaps": gaps["no_parameterized_rates_from_gaps"],
+            },
+            "data_closure": {
+                "mathematical_numerical_closure": "CLOSED for tested research scope (AKD-47..56)",
+                "data_closure": "NOT CLOSED: low-charge state-resolved Ar II->Ar I RR/DR/cascade; excited-state Ar II 4D/4F and Ar I 4s/4p absolute ionization; no-A/mapping conflicts",
+                "physical_credibility": "CONDITIONAL: research scenarios only",
+                "experimental_validation": "OPEN (no E4-E6 licensed data)",
+                "independent_review": "OPEN_PENDING (not auto-marked; bind commit and run ID)",
+            },
+            "next_actions": [
+                "manual browser check of NIFS new AMDIS REC/ION and IAEA AMDIS access/license",
+                "search OPEN-ADAS state-resolved recombination availability without duplicate request",
+                "human-review ADH-12 ALADDIN/IEEJ ground-ionization source scenarios before any baseline inclusion",
+                "resolve Ar I 4p mapping and absolute FAC .cir unit approval",
+                "run fresh read-only review on a fixed commit and run ID",
+            ],
+        }
+
     def external_resources(
         self,
         *,
@@ -195,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     catalog_parser.add_argument("--layer", default=None)
     catalog_parser.add_argument("--category", default=None)
     sub.add_parser("quality")
+    sub.add_parser("status")
     sub.add_parser("gaps")
     res_parser = sub.add_parser("resources")
     res_parser.add_argument("--access-status", default=None)
@@ -234,6 +289,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"count": len(rows), "rows": rows}, ensure_ascii=False, indent=2))
     elif args.command == "quality":
         print(json.dumps(workbench.quality_report(), ensure_ascii=False, indent=2))
+    elif args.command == "status":
+        print(json.dumps(workbench.status(), ensure_ascii=False, indent=2))
     elif args.command == "gaps":
         print(json.dumps(workbench.gap_analysis(), ensure_ascii=False, indent=2))
     elif args.command == "resources":

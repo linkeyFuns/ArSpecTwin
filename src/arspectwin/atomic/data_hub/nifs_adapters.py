@@ -7,8 +7,8 @@ import math
 import re
 from pathlib import Path
 
-from .adapters import CrossSectionData, NormalizedBundle, _asset_file_paths
 from .models import AssetRecord, ParsedSummary
+from .records import CrossSectionData, NormalizedBundle, asset_file_paths
 
 
 def parse_aladdin_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
@@ -18,7 +18,7 @@ def parse_aladdin_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
         "ground-state ionization only (Ar+00=ArI, Ar+01=ArII); no excited-state channels",
         "free public NIFS ALADDIN data with citation/acknowledgement; redistribution review required",
     ]
-    for path in _asset_file_paths(root, asset):
+    for path in asset_file_paths(root, asset):
         if "ground_ionization" not in path.name:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -94,7 +94,7 @@ def parse_aladdin_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
 def parse_ieej_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
     cross_sections: list[CrossSectionData] = []
     notes: list[str] = []
-    for path in _asset_file_paths(root, asset):
+    for path in asset_file_paths(root, asset):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         if not lines:
             continue

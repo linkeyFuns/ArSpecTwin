@@ -879,3 +879,15 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 交叉核验（2 eV）：ALADDIN Ar I 1.7468e-17 vs ADF07 dere07 4.9261e-18（3.55×，1–4.5 eV 范围 1.51–4.33×）；ALADDIN Ar II 4.1742e-20 vs ADF07 szd97 1.4970e-20（2.79×，范围 1.61–11.73×）；IEEJ Ar I 9.4372e-18 vs ADF07 1.92×、vs ALADDIN 0.54×。仅基态/分组通道，不能闭合 4s/4p、4D/4F 或复合缺口；NIFS 新 Rails REC 简单检索 POST 返回 Data Not Found/bad argument，未取得重组数据，未伪造/未绕过。
 - [x] 验证：`pytest tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 15 passed；Ruff、mypy data_hub、verify_textbook 通过；报告 `docs/ADH_11_NIFS_DATA_RETRIEVAL_REPORT.zh.md`、摘要 `docs/ADH_11_NIFS_DATA_RETRIEVAL_SUMMARY.json`、脚本 `scripts/run_adh11_nifs_data_retrieval.py`、测试 `tests/test_adh11_nifs_data_retrieval.py`；未提交/未推送，独立审查 OPEN_PENDING。
 
+## 2026-12-24 ADH-12 公开来源电离情景与 Hub 状态入口
+
+- [x] 新增 `DataWorkbench.status()` 与 CLI `status` 子命令：汇总 28 条目录状态（pending_verification=20/research_usable=7/rejected_conflict=1；raw_source=10/normalized_candidate=12/theory_raw=5/frozen=1）、9 项外部资源状态、5 项缺口优先级、数据闭环 NOT CLOSED 与下一步动作。
+- [x] 新增 `scripts/run_adh12_ionization_source_scenarios.py` 与摘要 `docs/ADH_12_IONIZATION_SOURCE_SCENARIOS_SUMMARY.json`、报告 `docs/ADH_12_IONIZATION_SOURCE_SCENARIOS_REPORT.zh.md`：用 ADH-11 ALADDIN/IEEJ 基态速率构造 6 个显式 CR 情景（不改基线），run `62c8ed0f57ac`，残差 `<1e-12`。
+- [x] 2 eV 结果：ArI 基态替换 ALADDIN 使 ArI/ArII/ArIII 由 0.34709/0.61111/0.04180 变为 0.13038/0.81395/0.05567（最大变化 0.21671）；IEEJ 为 0.21722/0.73266/0.05011（0.12987）；ArII 基态 ALADDIN 使 ArIII 升至 0.04980；ArII 480.74/434.93 线比保持 0.55642，ArI 811.75/750.59 随 ArI 基态来源变 1.54567→1.64065（ALADDIN）/1.57985（IEEJ）。结论：基态来源离散度已足以大幅影响离子分数，数据闭环仍未闭合，不更换基线。
+- [x] 验证：`pytest tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 17 passed；Ruff、mypy data_hub、verify_textbook 通过；未提交/未推送，独立审查 OPEN_PENDING。
+
+## 2026-12-24 PR #59 CI 收口与架构修复
+
+- [x] 修复 `audit_package_imports`/架构守卫失败：将 `solve_atomic_kinetic_dataset` 迁移至 `arspectwin.kinetics.atomic_dataset_solver`，消除 `atomic -> kinetics` 向上依赖；拆分归一化记录模型至 `data_hub/records.py`，消除 `adapters <-> nifs_adapters` 模块环；抽取公共 `maxwellian_rate_from_cross_section` 并复用 `fac_backend.parse_fac_levels/parse_fac_rate_table`，消除未登记重复函数体。
+- [x] `python -m scripts.check_architecture_compliance` 19 项全部通过；`python -m scripts.audit_package_imports --check` 通过；定向 ADH 测试 17 passed；Ruff/mypy 通过。未修改冻结契约；独立审查仍 pending。
+

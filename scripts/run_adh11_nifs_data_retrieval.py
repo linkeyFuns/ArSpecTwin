@@ -5,18 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import time
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-from scipy.constants import e as ELEMENTARY_CHARGE_C
-from scipy.constants import m_e as ELECTRON_MASS_KG
-from scipy.constants import pi
-
 from arspectwin.atomic.data_hub import AtomicCatalog, DataWorkbench
 from arspectwin.atomic.data_hub.adapters import NormalizedBundle, parse_asset
+from arspectwin.atomic.data_hub.cross_section_rates import maxwellian_rate_from_cross_section
 from arspectwin.atomic.data_hub.models import AssetRecord, FileIdentity, ParsedSummary
 from arspectwin.atomic.data_hub.registry import sha256_file
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
@@ -26,25 +21,6 @@ from scripts.run_akd31_38_science_convergence import _loglog_rate_at, _verified_
 
 TRACKED_SUMMARY = ROOT / "docs/ADH_11_NIFS_DATA_RETRIEVAL_SUMMARY.json"
 NEW_ASSET_IDS = ("nifs_aladdin_ar_ionization", "nifs_ieej_ar_cross_sections")
-
-
-def _maxwellian_rate(cs: Any, temp_eV: float) -> float:
-    energies_eV = np.asarray(cs.energy_grid_eV, dtype=np.float64)
-    sigma_m2 = np.asarray(cs.cross_section_m2, dtype=np.float64)
-    positive = (energies_eV > 0.0) & (sigma_m2 > 0.0)
-    if not np.any(positive):
-        return 0.0
-    e_min = float(energies_eV[positive].min())
-    e_max = min(float(energies_eV.max()), 1000.0)
-    dense_eV = np.geomspace(e_min, e_max, 20000)
-    dense_sigma = np.exp(
-        np.interp(np.log(dense_eV), np.log(energies_eV[positive]), np.log(sigma_m2[positive]))
-    )
-    e_j = dense_eV * ELEMENTARY_CHARGE_C
-    velocity = np.sqrt(2.0 * e_j / ELECTRON_MASS_KG)
-    kt_j = temp_eV * ELEMENTARY_CHARGE_C
-    f_e = (2.0 / math.sqrt(pi)) * np.sqrt(e_j) / (kt_j ** 1.5) * np.exp(-e_j / kt_j)
-    return float(np.trapezoid(dense_sigma * velocity * f_e, e_j))
 
 
 def _evaluate_new_assets(run_dir: Path) -> dict[str, Any]:
@@ -108,9 +84,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     rate_rows: list[dict[str, Any]] = []
     for te in TE_GRID:
         te_f = float(te)
-        ar1_aladdin_rate = _maxwellian_rate(ar1_aladdin, te_f)
-        ar2_aladdin_rate = _maxwellian_rate(ar2_aladdin, te_f)
-        ieej_rate = _maxwellian_rate(ieej_ion, te_f)
+        ar1_aladdin_rate = maxwellian_rate_from_cross_section(ar1_aladdin, te_f)
+        ar2_aladdin_rate = maxwellian_rate_from_cross_section(ar2_aladdin, te_f)
+        ieej_rate = maxwellian_rate_from_cross_section(ieej_ion, te_f)
         adf1_rate = _loglog_rate_at(te_f, adf_ar1)
         adf2_rate = _loglog_rate_at(te_f, adf_ar2)
         crosscheck_rows.append(
