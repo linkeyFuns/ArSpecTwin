@@ -1400,3 +1400,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 独立只读审查在固定提交 `9af5dd5` 上完成，结论 `PASS_WITH_ISSUES`；全部 Required 已修正并重跑受影响链路，最新运行 ID 见 `docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json` 与报告第 8 节。
 - 最终提交与 reviewed 状态：reviewed 仍为人工确认项，脚本不自动设置；所有研究候选保持 `research_only=true`、`production_admission=false`，冻结契约 blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
 - 下轮优先：1) 在最终固定提交上复核修正提交并完成人工确认；2) RR n>20/高 l 与高 n 储层逐态化；3) 排查 FAC g 轨道与储层内部碰撞；4) 独立合法低能 DR 文献/实验数据；5) AKD-87/88 候选身份的人工与实验核验。
+
+
+## 2026-12-25 AKD-92 最终验收绑定后的接续计划
+
+- 固定修正提交 `35466ac`，最终验收运行 `c45cb2d31c6f`（`PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`）；报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 与摘要已同步。独立只读审查发现的问题已修正，reviewed 仍待人工确认。
+- 接手建议：任务与起始提交 `35466ac`｜全新只读会话（模型 ID 由接手者核实）｜只读复核修正后提交与最终验收摘要｜选择理由：修正提交改变了 DR 但、QSSA 口径、受限摘要与模型域说明，需要固定提交复核；交付与验收：绑定 `35466ac`/`c45cb2d31c6f` 的复核报告，不自动标记 reviewed；后续科学优先 RR 高 n/高 l、低能 DR、FAC g/储层逐态与实验数据核验。

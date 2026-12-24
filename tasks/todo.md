@@ -4424,3 +4424,8 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 审查：固定提交 `9af5dd5` 全新只读子代理结论 `PASS_WITH_ISSUES`（无 Critical，6 项 Required）；脚本未自动标记 reviewed。
 - 修正：AKD-85 改用 DR 表第 12 列总自电离率（2 eV 热权重 AI 1.58e12 s-1、稳定化 3.42e8 s-1、孤立共振候选 2.70e-20 m3/s；低能 DR 仍 OPEN，不进入模型）；AKD-83 明确最快慢模式约 3.5e-10 s、快块慢约 1258 倍，严格时间尺度分离不成立，仅以直接 L1 误差论证稳态 QSSA；AKD-90 修正 ArIII 主导条件（2.5 eV 仅 A/B，3 eV 全部）与真亚稳态初态（仅 T02/T03/T04），弛豫时间二分细化并记录归一化前质量误差；AKD-84/87/88 将逐态 NIST/ADF 明细移本地 CSV/完整 summary，tracked 仅保留计数/哈希/聚合；AKD-92 改为实际 `git ls-files` 与内容检查并增加无逐态受限表检查；补充 AKD-82 tier12 RR 与储层构成/CE 交换计数/详衡重建说明、AKD-86 阈值主因子近似说明。
 - 最新运行 ID：AKD-82 `b247032590ef`、AKD-83 `dd61551abfbe`、AKD-84 `2cf3a2186ec6`、AKD-85 `e05f8d17b2d6`、AKD-87 `93e33dc97a2e`、AKD-88 `634f80e36932`、AKD-89 `1d0d6577fd75`、AKD-90 `1f6cbdf4425f`、AKD-91 `ebbc36b84de9`；AKD-92 修正后运行见最终摘要（`docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json`），reviewed 仍需人工确认。
+
+
+## 2026-12-25 AKD-92 最终固定提交与验收
+
+- 固定修正提交：`35466acae675322b398ac6c49e71ffd536161823`；AKD-92 最终运行 ID：`c45cb2d31c6f`；检查五项哈希/受限备份/审查未自动标记等全部为 true，状态 `PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`；最终报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 已绑定该提交与运行 ID。独立审查结论仍不自动写入 reviewed，人工最终确认与后续 RR/DR/实验数据仍开放。

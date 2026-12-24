@@ -942,3 +942,9 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 
 - [x] 固定提交 `9af5dd5` 独立只读审查 `PASS_WITH_ISSUES`；6 项 Required 已修正：DR 总 AI 列语义、QSSA 时间尺度判据、ArIII 域条件、真亚稳态初态、受限逐态明细移出 tracked 摘要、AKD-92 实际检查断言；重启运行 AKD-82/83/84/85/87/88/89/90/91 对应新 ID（`b247032590ef`、`dd61551abfbe`、`2cf3a2186ec6`、`e05f8d17b2d6`、`93e33dc97a2e`、`634f80e36932`、`1d0d6577fd75`、`1f6cbdf4425f`、`ebbc36b84de9`）。
 - [ ] 未闭合项不变：RR n≥21/high-l、低能 DR、FAC g 轨道/储层逐态、E4–E6 实验、人工最终 reviewed 状态；独立审查结果不自动写入 reviewed。
+
+
+## 2026-12-25 AKD-92 最终验收绑定
+
+- [x] AKD-92 最终验收绑定修正提交 `35466ac`（运行 `c45cb2d31c6f`）：五套 A—E 数据集哈希一致、冻结契约 blob 未变、无生产准入、受限备份本地未跟踪、受限逐态明细不在 tracked 摘要、审查未自动标记；全部检查 true，状态 `PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`。
+- [ ] 人工最终 reviewed 确认、RR n>20/high-l、低能 DR、FAC g 轨道/储层逐态、E4–E6 实验仍开放。

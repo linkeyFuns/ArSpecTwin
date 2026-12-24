@@ -27,7 +27,7 @@
 | AKD-89 A—E 统一数据集 | `1d0d6577fd75` | PASS | `docs/AKD_89_UNIFIED_DATASETS_V2_SUMMARY.json` |
 | AKD-90 多工况/瞬态/积分谱 | `1f6cbdf4425f` | PASS | `docs/AKD_90_MULTICONDITION_TRANSIENT_SUMMARY.json` |
 | AKD-91 物理指标/误差预算 | `ebbc36b84de9` | PASS | `docs/AKD_91_METRICS_UNCERTAINTY_SUMMARY.json` |
-| AKD-92 验收与收口 | `fb75aaeedf0e`（修正后待最终固定提交重跑） | PARTIAL_CLOSED_WITH_EXPLICIT_GAPS | `docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json` |
+| AKD-92 验收与收口 | `c45cb2d31c6f` | PARTIAL_CLOSED_WITH_EXPLICIT_GAPS | `docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json` |
 
 ## 3. 主要计算与科学结果
 
@@ -120,7 +120,7 @@
 
 ## 8. 独立只读审查记录
 
-固定审查提交 `9af5dd5` 的全新只读子代理结论：`PASS_WITH_ISSUES`（无 Critical；6 项 Required 已逐项修正，建议项已纳入）。修正内容：
+固定审查提交 `9af5dd5` 的全新只读子代理结论：`PASS_WITH_ISSUES`（无 Critical；6 项 Required 已逐项修正，建议项已纳入）；修正提交 `35466ac`，AKD-92 最终验收运行 `c45cb2d31c6f` 绑定该修正提交，全部检查为 true。修正内容：
 
 1. AKD-85 DR 表语义：改用第 12 列总自电离率（第 11 列为到所选父态分率），重算热竞争与孤立共振候选，报告数值更新为总 AI 加权值；不改变“低能 DR OPEN、不进入模型”的结论。
 2. AKD-83 时间尺度：明确报告最快慢模式约 3.5e-10 s、快块比其慢约 1258 倍，严格时间尺度分离不成立；QSSA 稳态适用性仅以直接 L1 误差与守恒检查论证，瞬态保留显式。

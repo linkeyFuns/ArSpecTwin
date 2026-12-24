@@ -1,15 +1,15 @@
 {
   "milestone": "AKD-92 third-round acceptance matrix and closeout (AKD-81..92)",
   "date": "2026-12-25",
-  "run_id": "a79f41397ce5",
-  "output_root": "outputs/akd01-akd07/runs/akd92-a79f41397ce5",
-  "elapsed_s": 0.4395299000025261,
+  "run_id": "c45cb2d31c6f",
+  "output_root": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f",
+  "elapsed_s": 0.6655332999944221,
   "research_only": true,
   "production_admission": false,
   "git": {
     "branch": "codex/akd81-92-network",
-    "head": "b28868e496e01bc445972a5e1a32f4f9e4aaab32",
-    "status_short": "?? data/catalog/\n?? docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json",
+    "head": "35466acae675322b398ac6c49e71ffd536161823",
+    "status_short": "M docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json\n?? data/catalog/",
     "note": "Head recorded at generation time; final commit and review must bind a fixed commit after any follow-up fixes."
   },
   "contract_v2_blob": "7a450905fba892d1a7f920458a69256384c46160",
@@ -42,28 +42,28 @@
       "task": "AKD-82",
       "dimension": "Explicit high-Rydberg cascade/collision/reionization extended CR candidate",
       "status": "PASS",
-      "run_id": "22033c0442b0",
+      "run_id": "b247032590ef",
       "evidence": "140 levels, 4366 radiative, 11794 kinetic; 86 explicit high levels + reservoir; fraction high=8.517e-08; cascade->low flux 1.467e+18, reionization flux 9.124e+15 m-3 s-1; ArI/II/III={'ArI': 0.0888407834906854, 'ArII': 0.8528297247771858, 'ArIII': 0.05832949173212908}"
     },
     {
       "task": "AKD-83",
       "dimension": "QSSA effective low-state recombination input vs explicit network",
       "status": "PASS",
-      "run_id": "24396f2fd3da",
-      "evidence": "reference low-ArI L1 error 2.477e-10; tau_fast_max 4.414708998864139e-07 s; separation 6.248457464750255e-08; effective/full gross 0.9937"
+      "run_id": "dd61551abfbe",
+      "evidence": "reference low-ArI L1 error 2.477e-10; tau_fast_max 4.414708998864139e-07 s; fastest slow mode ratio 1258.2413815271323 (strict separation false); longest slow ratio 6.248457464750255e-08; effective/full gross 0.9937; steady-state only, transient explicit retained"
     },
     {
       "task": "AKD-84",
       "dimension": "FAC threshold offset, calibration options, grid/integration/metastable checks",
       "status": "PASS",
-      "run_id": "11d42e95d143",
+      "run_id": "2cf3a2186ec6",
       "evidence": "FAC-NIST IP offset 1.092630 eV; raw mixed inversions 22 -> shifted 0; cross-section rescale diagnostics kept separate"
     },
     {
       "task": "AKD-85",
       "dimension": "Two-parent Ar II DR resonance network, CRM charge fix, low-energy DR",
       "status": "OPEN_LOW_ENERGY",
-      "run_id": "8256d14d152d",
+      "run_id": "e05f8d17b2d6",
       "evidence": "charge warning hits 0; parent records 1562+1551; 1-4.5 eV resonances 0+0; lowest 10.788 eV; no new DR admitted"
     },
     {
@@ -77,91 +77,91 @@
       "task": "AKD-87",
       "dimension": "Ar II 4p 2D*/2P*, T34 and 8 high states complete network",
       "status": "PASS",
-      "run_id": "eb836e562c35",
+      "run_id": "93e33dc97a2e",
       "evidence": "65 levels, 201 radiative, 2346 kinetic; complete channels 12/12; T34 radiative_in=8, formal_ready=True; 2 eV ArIII fraction 0.03603"
     },
     {
       "task": "AKD-88",
       "dimension": "40 missing-A + 40 energy-order gaps audit/repair",
       "status": "PASS",
-      "run_id": "09340b88897b",
+      "run_id": "634f80e36932",
       "evidence": "missing-A accepted candidates 21/40; energy conflicts reconciled 40/40; detailed-balance max error 4.11e-16; no fabricated catalog values"
     },
     {
       "task": "AKD-89",
       "dimension": "Unified Hub datasets A-E with factor separation",
       "status": "PASS",
-      "run_id": "4442ac8b8e92",
+      "run_id": "1d0d6577fd75",
       "evidence": "A=53 levels baseline; B high-Rydberg network; C no new DR; D=65-state extended Ar II; E=152 levels; checks True; E ArIII fraction 0.02541"
     },
     {
       "task": "AKD-90",
       "dimension": "Multi-condition grid, independent flux closure, transients and integrated spectra",
       "status": "PASS",
-      "run_id": "43e4a72f3a1a",
+      "run_id": "1f6cbdf4425f",
       "evidence": "60 conditions x 4 datasets; all finite/nonnegative=True; state-flux balance independent; 8 transient cases; domain warning conditions 10"
     },
     {
       "task": "AKD-91",
       "dimension": "Metrics/nonnegative acceptance fix, true metastable/resonance statistics, uncertainty budget",
       "status": "PASS",
-      "run_id": "b759295313b7",
+      "run_id": "ebbc36b84de9",
       "evidence": "metastable/resonance IDs distinct; state nonnegative checks all pass; independent state flux balance used; error budget blocks ['RR high-Rydberg convergence', 'DR low-energy resonance', 'Ionization source and excited-state network', 'Level/network extension', 'High-state QSSA reduction vs explicit']"
     },
     {
       "task": "AKD-92",
       "dimension": "Independent physics benchmark tests, artifact hashes, closeout and review status",
       "status": "PASS_PENDING_INDEPENDENT_REVIEW",
-      "run_id": "a79f41397ce5",
+      "run_id": "c45cb2d31c6f",
       "evidence": "tests/test_akd81_92_physics_benchmarks.py: 6 independent benchmark tests (analytic Maxwell, zero-gap integration, detailed balance, threshold phase-space shift, QSSA matrix, transient mass); local restricted backup manifest created; frozen contract blob checked; independent read-only review still pending human-bound final commit."
     }
   ],
   "artifact_hashes": {
     "docs_summaries": {
       "AKD_81": "973d88f0cf3d5fab1e5c0e511bedd79a60ea89b56c97a1e80797a53d7686c108",
-      "AKD_82": "1df868cabd0ba48446233d02aaf625b0e555fb5745b57454c87c08e55fda54d1",
-      "AKD_83": "8fb096d30945c278b4a6b256c8c91315a631e2c4ddd2e173c654ee6f0970be00",
-      "AKD_84": "96090b1fab4b6d6968515cfdd4ef88c9444f8e3b7172e94db794242b3cfa880f",
-      "AKD_85": "119e0147567a9fac6bb88e49c6a4a96f94d72a3d04d8d49f6d817831961fbe5c",
+      "AKD_82": "2467d34e38da25087f1939cdf5ccfe4c3a5e94aea308f14096f3aec3da197763",
+      "AKD_83": "034a132767c58e1d005bbc23a1d8cbb7166c2ff308829fce050b79cc542b1c4c",
+      "AKD_84": "61d11d538163f11caa7cfcd4f8836b98fefda7c53db68b156ee6231a96d4e609",
+      "AKD_85": "c9148bc132edf899cc4f04af8908bc7f27fab24e824d787d94a4dbac8211fb22",
       "AKD_86": "35522c20c89a1445658a4803bed8701dde470ec6206b57b6919f3d5641481419",
-      "AKD_87": "84853a6cb41c09a8f865839b00056776196909d58bb8026fd96766cff0c0c4f9",
-      "AKD_88": "b89858320562693e206bc44761882e1f0f3d1d82facdf02a16614772f8cb36cc",
-      "AKD_89": "65b6b7a9878814379d36bde220a9333605e76c9a1738555f5540da2013c2c984",
-      "AKD_90": "dea1d9368f7df4a2398ea90203e3c80f11098f8751f9529b459de6b5a9193647",
-      "AKD_91": "658a8d2119e923f4f59bb07b359c15a754502d3664fc99d79b5e7807fba73886"
+      "AKD_87": "9205ff6aab8718a886e3d63a4cf8f85833c33a134eaca3cfa903be6716542885",
+      "AKD_88": "f4f0711092a30ffc037936f512829f5b8fe75f803fad5f0c60e65a272c67a845",
+      "AKD_89": "a72dcac0ceb7d6762964abdbf5f16609ec5faec95590689052983b18821cab1d",
+      "AKD_90": "c813397abdfb96e86b5611a5b5966f53fb5b4a09386a1f980b5ee34fa26b4301",
+      "AKD_91": "b091371d63a484b2ee7083202d60d3a4fe77ec9d693ee8abea5c7670d9f9fadd"
     },
     "akd82_dataset": {
-      "path": "outputs/akd01-akd07/runs/akd82-22033c0442b0/akd82_extended_network_dataset.json",
-      "sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169"
+      "path": "outputs/akd01-akd07/runs/akd82-b247032590ef/akd82_extended_network_dataset.json",
+      "sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946"
     },
     "akd87_dataset": {
-      "path": "outputs/akd01-akd07/runs/akd87-eb836e562c35/akd87_extended_ar2_dataset.json",
-      "sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0"
+      "path": "outputs/akd01-akd07/runs/akd87-93e33dc97a2e/akd87_extended_ar2_dataset.json",
+      "sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212"
     },
     "akd88_dataset": {
-      "path": "outputs/akd01-akd07/runs/akd88-09340b88897b/akd88_repaired_network_dataset.json",
+      "path": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_repaired_network_dataset.json",
       "sha256": "d1853f9d2dcfe2d4915757bd38fb8e9c54c2fded93744a882cf863875fc39574"
     },
     "akd89_datasets": {
       "A_baseline": {
-        "path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_A_baseline_dataset.json",
+        "path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_baseline_dataset.json",
         "sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86"
       },
       "B_high_rydberg": {
-        "path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_B_high_rydberg_dataset.json",
-        "sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169"
+        "path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_high_rydberg_dataset.json",
+        "sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946"
       },
       "C_no_new_DR_admitted": {
-        "path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_C_no_new_dr_dataset.json",
+        "path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_no_new_dr_dataset.json",
         "sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45"
       },
       "D_extended_ar2_network": {
-        "path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_D_extended_ar2_dataset.json",
-        "sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0"
+        "path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_extended_ar2_dataset.json",
+        "sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212"
       },
       "E_all_research_combined": {
-        "path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_E_all_research_combined_dataset.json",
-        "sha256": "01d9e87dd9409562f707db6639cfd0273ddf64708aa4383bafd72f90fb6914e0"
+        "path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_all_research_combined_dataset.json",
+        "sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae"
       }
     },
     "raw_restricted_sha256": {
@@ -172,18 +172,18 @@
       "data/manifests/lxcat_puech_ar_complete_20260911.yaml": "ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b"
     },
     "akd81_output_root": "outputs/akd01-akd07/runs/akd81-38c857e351be",
-    "akd82_output_root": "outputs/akd01-akd07/runs/akd82-22033c0442b0",
-    "akd85_output_root": "outputs/akd01-akd07/runs/akd85-8256d14d152d"
+    "akd82_output_root": "outputs/akd01-akd07/runs/akd82-b247032590ef",
+    "akd85_output_root": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6"
   },
   "restricted_backup": {
-    "backup_directory_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup",
+    "backup_directory_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup",
     "files": [
       {
         "source_path": "data/raw/nist_asd_ArII_vacuum_20261211.tsv",
         "present": true,
         "size_bytes": 462713,
         "sha256": "2c751c0e38c26db603c1a38f1c5ed4d08cdf7439893728aeccc0f3491df2e38c",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/nist_asd_ArII_vacuum_20261211.tsv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/nist_asd_ArII_vacuum_20261211.tsv",
         "backup_sha256": "2c751c0e38c26db603c1a38f1c5ed4d08cdf7439893728aeccc0f3491df2e38c",
         "tracked": false
       },
@@ -192,7 +192,7 @@
         "present": true,
         "size_bytes": 18750626,
         "sha256": "6c52a0ac0c45805f86a824d4df766623cb147aa5cec382ed805af1632ad98881",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/ssh42_cs_ic_ar1.dat",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/ssh42_cs_ic_ar1.dat",
         "backup_sha256": "6c52a0ac0c45805f86a824d4df766623cb147aa5cec382ed805af1632ad98881",
         "tracked": false
       },
@@ -201,7 +201,7 @@
         "present": true,
         "size_bytes": 13422,
         "sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/dere07_ar.dat",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/dere07_ar.dat",
         "backup_sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31",
         "tracked": false
       },
@@ -210,7 +210,7 @@
         "present": true,
         "size_bytes": 9373,
         "sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/ca09_ar.dat",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/ca09_ar.dat",
         "backup_sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717",
         "tracked": false
       },
@@ -219,97 +219,97 @@
         "present": true,
         "size_bytes": 1524,
         "sha256": "ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/lxcat_puech_ar_complete_20260911.yaml",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/lxcat_puech_ar_complete_20260911.yaml",
         "backup_sha256": "ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_A_baseline_dataset.json",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_baseline_dataset.json",
         "present": true,
         "size_bytes": 2086068,
         "sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_A_baseline_akd89_A_baseline_dataset.json",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_A_baseline_akd89_A_baseline_dataset.json",
         "backup_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_A_provenance.csv",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_provenance.csv",
         "present": true,
         "size_bytes": 414246,
         "sha256": "1bb44d88f1e7d7fcea67f9b393d38c1aa88ab7fea45a1c7c99aac850d40bd103",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_A_baseline_akd89_A_provenance.csv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_A_baseline_akd89_A_provenance.csv",
         "backup_sha256": "1bb44d88f1e7d7fcea67f9b393d38c1aa88ab7fea45a1c7c99aac850d40bd103",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_B_high_rydberg_dataset.json",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_high_rydberg_dataset.json",
         "present": true,
         "size_bytes": 20839564,
-        "sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_B_high_rydberg_akd89_B_high_rydberg_dataset.json",
-        "backup_sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169",
+        "sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_B_high_rydberg_akd89_B_high_rydberg_dataset.json",
+        "backup_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_B_provenance.csv",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_provenance.csv",
         "present": true,
         "size_bytes": 5587531,
         "sha256": "1c99d6b74194457406a537b37a1ccfcdcc153a3b0437fd1f0a9af81e2b9d41c8",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_B_high_rydberg_akd89_B_provenance.csv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_B_high_rydberg_akd89_B_provenance.csv",
         "backup_sha256": "1c99d6b74194457406a537b37a1ccfcdcc153a3b0437fd1f0a9af81e2b9d41c8",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_C_no_new_dr_dataset.json",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_no_new_dr_dataset.json",
         "present": true,
         "size_bytes": 2099759,
         "sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_C_no_new_DR_admitted_akd89_C_no_new_dr_dataset.json",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_C_no_new_DR_admitted_akd89_C_no_new_dr_dataset.json",
         "backup_sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_C_provenance.csv",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_provenance.csv",
         "present": true,
         "size_bytes": 414246,
         "sha256": "1bb44d88f1e7d7fcea67f9b393d38c1aa88ab7fea45a1c7c99aac850d40bd103",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_C_no_new_DR_admitted_akd89_C_provenance.csv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_C_no_new_DR_admitted_akd89_C_provenance.csv",
         "backup_sha256": "1bb44d88f1e7d7fcea67f9b393d38c1aa88ab7fea45a1c7c99aac850d40bd103",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_D_extended_ar2_dataset.json",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_extended_ar2_dataset.json",
         "present": true,
         "size_bytes": 3611730,
-        "sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_D_extended_ar2_network_akd89_D_extended_ar2_dataset.json",
-        "backup_sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0",
+        "sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_D_extended_ar2_network_akd89_D_extended_ar2_dataset.json",
+        "backup_sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_D_provenance.csv",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_provenance.csv",
         "present": true,
         "size_bytes": 789278,
         "sha256": "4303f9837e07316503282b64985e28fcf2971ad676c51160e2e4269fd6cde247",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_D_extended_ar2_network_akd89_D_provenance.csv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_D_extended_ar2_network_akd89_D_provenance.csv",
         "backup_sha256": "4303f9837e07316503282b64985e28fcf2971ad676c51160e2e4269fd6cde247",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_E_all_research_combined_dataset.json",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_all_research_combined_dataset.json",
         "present": true,
         "size_bytes": 22509015,
-        "sha256": "01d9e87dd9409562f707db6639cfd0273ddf64708aa4383bafd72f90fb6914e0",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_E_all_research_combined_akd89_E_all_research_combined_dataset.json",
-        "backup_sha256": "01d9e87dd9409562f707db6639cfd0273ddf64708aa4383bafd72f90fb6914e0",
+        "sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_E_all_research_combined_akd89_E_all_research_combined_dataset.json",
+        "backup_sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae",
         "tracked": false
       },
       {
-        "source_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_E_provenance.csv",
+        "source_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_provenance.csv",
         "present": true,
         "size_bytes": 5125624,
         "sha256": "f0bbe3d779659cef2e99fa2de354ee6add8e573d36dcc6d3146ce46191a5a09b",
-        "backup_path_local": "outputs/akd01-akd07/runs/akd92-a79f41397ce5/restricted_local_backup/akd89_E_all_research_combined_akd89_E_provenance.csv",
+        "backup_path_local": "outputs/akd01-akd07/runs/akd92-c45cb2d31c6f/restricted_local_backup/akd89_E_all_research_combined_akd89_E_provenance.csv",
         "backup_sha256": "f0bbe3d779659cef2e99fa2de354ee6add8e573d36dcc6d3146ce46191a5a09b",
         "tracked": false
       }
@@ -325,7 +325,7 @@
     "RR n>=16/higher-l/Rydberg tail not converged (AKD-81; no 5% plateau; no tail extrapolation).",
     "Low-energy Ar II DR below 4.5 eV unresolved (AKD-85; bounded negative probe only; no new DR admitted, not claimed zero).",
     "FAC high-l g configurations absent in the explicit AKD-82 network build; 4f/5f + scenario reservoir represent l>=4 boundary.",
-    "High-Rydberg reservoir (n>=7) is a transparent scenario boundary, not state-resolved data.",
+    "High-Rydberg reservoir (omitted levels beyond 86 explicit states, including 6s/6p, n>=7 s/p/d and 4g/5g RR channels where present) is a transparent scenario boundary, not state-resolved data.",
     "No licensed E4-E6 experimental validation; no production admission; no independent human-bound read-only review completion automatically marked."
   ],
   "checks": {
@@ -335,6 +335,7 @@
     "no_production_admission": true,
     "explicit_gaps_recorded": true,
     "restricted_backup_local_not_tracked": true,
+    "tracked_summaries_row_level_restricted_tables_removed": true,
     "review_not_auto_marked": true
   },
   "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS"
