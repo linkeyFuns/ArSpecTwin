@@ -145,7 +145,7 @@
 
 - `.venv/Scripts/python.exe -m ruff check .`：All checks passed!
 - `.venv/Scripts/python.exe -m mypy src backend`：Success: no issues found in 525 source files
-- 定向 pytest（`tests/test_adh13_15_akd57_66.py` 及 ADH/AKD 回归集）：31 passed in 44.76s
+- 定向 pytest（`tests/test_adh13_15_akd57_66.py` 及 ADH/AKD 回归集）：32 passed in 45.98s
 - `.venv/Scripts/python.exe -m arspectwin.verify`：Full-stack verification passed（后端 43 passed；前端 lint 0 warning/0 error；`vite build` 通过）
 - `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：PASSED（23 core markdown files，18 labs，0 broken links，0 missing repo anchors）
 - `.venv/Scripts/python.exe -m scripts.check_architecture_compliance`：V0.9.3 architecture checks: 19; failed: 0（检查后还原本地生成的 `docs/reports/` 文件）
