@@ -136,6 +136,7 @@
 
 - **限制**：ADF04 项分辨数据不得拆成单个 J 速率，`ssh42` 与 NIST Ar II 态/J 的映射尚未唯一；ADF11 SCD/ACD 只可作为独立有效系数交叉核对，不能分解为基元态速率或与基元过程重复计数；ADF07 为 Ar II→Ar III 通道，不能误用于 Ar I→Ar II 电离。所有文件审查状态均为 `locally_downloaded_pending_human_scientific_review`，`tracked_in_release=false`、`production_admission=false`；本轮证据级别为 E1/E2 本地获取与格式/来源审计，无新增物理公式或 E4–E6 验证。
 - **复现**：`python -m scripts.run_akd09_open_adas_record` 仅校验本地文件存在并重算哈希、重写上述清单与记录（不下载文件）。
+- **审查闭环**：对固定提交 `8c488d3` 完成独立只读审查，Critical 0 项、Required 1 项（AKD-09 任务记录缺六项结构与接手建议）；已补齐 `TASKS.md`/`tasks/todo.md`/`tasks/plan.md`，并补充测试模块说明、本地文件存在时的条件哈希校验及旧许可文档的日期化交叉引用。
 
 ## 12. 复现命令与工程边界
 

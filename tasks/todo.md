@@ -4052,8 +4052,9 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 ## 2026-12-24 AKD-09 OPEN-ADAS 个人科研本地下载登记（本地提交）
 
-- **授权**：负责人明确授权“执行，先下载，按个人科研条款使用”；本记录仅登记负责人授权下的本地个人科研使用，不等同于 OPEN-ADAS 再分发/商用许可，不重复发送既有申请。
-- **本地文件**：已下载至已忽略目录 `data/raw/open_adas/`：`cllike_dcg07_ar1.dat`（ADF04，74,351 B）、`ssh42_cs_ic_ar1.dat`（ADF04，18,750,626 B）、`szd97_ar_ar1.dat`（ADF07，5,199 B）、`scd89_ar.dat`（ADF11 SCD，232,661 B）、`acd89_ar.dat`（ADF11 ACD，232,661 B），合计 19,295,498 B；原始文件不入库、不上传、不再分发。
-- **登记与解析**：清单 `data/manifests/open_adas_personal_research_20261224.yaml`、记录 `docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json`（来源 URL、SHA-256、授权范围、限制）；现有 `parse_adf07` 解析 ADF07 得 3 条 Ar II→Ar III 反应；ADF04 高级/母项表头与 ADF11 resolved/metastable 格式解析器暂不支持，人工科学审查与态映射待办。
-- **边界**：`tracked_in_release=false`、`production_admission=false`；未改生产物理/求解器/门禁/冻结契约；E1/E2 本地获取与格式/来源审计，无 E4–E6。
-- **复现与测试**：新增 `scripts/run_akd09_open_adas_record.py`；`pytest tests/test_akd01_07_atomic_data_closure.py` 7 passed。
+1. **改动**：按负责人明确授权“执行，先下载，按个人科研条款使用”，本地下载 5 个 OPEN-ADAS 候选文件至已忽略目录 `data/raw/open_adas/`（`cllike_dcg07_ar1.dat`、`ssh42_cs_ic_ar1.dat`、`szd97_ar_ar1.dat`、`scd89_ar.dat`、`acd89_ar.dat`，合计 19,295,498 B）；新增 `scripts/run_akd09_open_adas_record.py`、`data/manifests/open_adas_personal_research_20261224.yaml`、`docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json`，更新报告、测试与任务记录；原始文件不入库，未改生产物理/求解器/门禁/冻结契约。
+2. **能力**：为 OPEN-ADAS ADF04/ADF07/ADF11 候选文件记录来源 URL、字节数、SHA-256、授权范围、解析状态与限制，提供本地个人科研使用边界下的可追溯登记；ADF07 可由现有 `parse_adf07` 解析出 3 条 Ar II→Ar III 初始电荷态反应，ADF04 高级/母项表头与 ADF11 resolved/metastable 格式保留待人工审查适配。
+3. **命令与结果**：`python -m scripts.run_akd09_open_adas_record` 校验 5 个本地文件并生成清单/记录（`file_count=5`、`total_bytes=19295498`，清单 SHA-256 与记录一致）；`pytest tests/test_akd01_07_atomic_data_closure.py -q` → 7 passed；Ruff 通过；`docs/textbook/verify_textbook.py` 通过；独立只读审查固定提交 `8c488d3`：Critical 0 项、数据/哈希/计数/解析声明/边界一致，Required 1 项（本条目六项结构与接手建议）已补齐。
+4. **科学影响**：仅属 E1/E2 本地数据获取与格式/来源审计，无新增物理公式、无生产准入、无 E4–E6 验证；ADF04 项分辨数据不可拆为逐 J 速率，ADF11 SCD/ACD 仅可作为独立有效系数交叉核对，不得分解为逐态速率或与基元过程重复计数；ADF07 仅用于 Ar II→Ar III 通道，不得误用于 Ar I→Ar II。
+5. **已知问题与未运行项**：ADF04 高级/母项表头与 ADF11 resolved/metastable 格式解析器暂不支持；ADF04 `ssh42` 与 NIST Ar II 态/J 映射未唯一；ADF07 3 条反应的科学审查、端点与单位核对待办；OPEN-ADAS 书面许可申请回执未归档、未获得再分发/商用许可；原始文件仅本地、未上传、不再分发；未合并 PR #58。
+6. **接续计划**：先按顺序完成固定提交复审闭环；随后只读解析 OPEN-ADAS 文件头/网格/格式，补研究级、非生产准入的本地适配与态映射审计；核对 ADF07 3 条 Ar II→Ar III 反应的通道、阈值与单位；继续等待外部许可回执与作者数据。接手建议：任务与起始提交｜AKD-09 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需同时处理高级原子数据格式、态映射与许可/非生产边界｜交付与验收｜可复核本地适配与 ADF07 审计、测试通过、报告/任务同步、无 Critical/Required 审查项、生产零改动。

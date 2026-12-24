@@ -1,4 +1,4 @@
-"""AKD-01..AKD-08 atomic data closure tests."""
+"""AKD-01..AKD-09 atomic data closure tests."""
 
 from __future__ import annotations
 
@@ -122,6 +122,11 @@ def test_open_adas_personal_use_record_matches_manifest() -> None:
     assert record["validation"]["production_admission"] is False
     assert all(item["tracked_in_release"] is False for item in record["files"])
     assert all(len(item["sha256"]) == 64 for item in record["files"])
+    for item in record["files"]:
+        raw_path = ROOT / item["path"]
+        if raw_path.is_file():
+            assert raw_path.stat().st_size == item["bytes"]
+            assert hashlib.sha256(raw_path.read_bytes()).hexdigest() == item["sha256"]
 
 
 def test_ar_iii_curation_preserves_excited_ground_configuration_energy() -> None:
