@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-14 继续网络检索：NIFS 光吸收与低电荷复合边界（本地提交）
+
+- **检索结果**：核对 NIFS 原子分子数据库（dbshino.nifs.ac.jp）及 ALADDIN/Photoabsorption 页面：ALADDIN 有 Ar 基态电离评估记录但无低电荷复合表；脚本化 AMDIS EXC/ION/REC 查询未返回记录（需人工浏览器复核）；TOPbase/VAMDC/NORAD 检索未找到可直接下载的 Ar II/Ar III 光致电离/低电荷复合机器表，仅发现 Ar+ 27.4–60 eV 论文线索与 Ar+–Ar4+ DR 论文线索，需作者数据申请。
+- **新增本地数据**：下载 NIFS Photoabsorption Database Ar 原子表（NIFS-DATA-109，Sakamoto et al. 2010；Berkowitz 2002）`data/raw/nifs_photoabsorption_ar_20261224.txt`（13,607 bytes，SHA-256 `3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b`），新增清单 `data/manifests/nifs_photoabsorption_ar_20261224.yaml`（free public access、需引用，redistribution/commercial `review_required`，raw 仅本地）。
+- **收口更新**：重跑 `akd12-5b6c7d8e9f01`：17 类资产、15 个规范化导出；NIFS Table III 197 点总光吸收截面（15.937–100000 eV）加入为 Ar I 基态光吸收/光致电离部分候选；剩余仍为 8 项无研究来源阻塞 / 10 项 `source_insufficient`（photoionization 类由完全无源变为部分本地候选，但仍缺部分电离通道/状态分辨来源）。全部 `production_admission=false`，未改生产/冻结契约。
+
 ## 2026-12-24 AKD-13 网络检索补齐 Ar I 电离与 Ar III 激发（本地提交）
 
 - **网络检索**：核对 OPEN-ADAS `/element/ar` 氩目录（624 条）及 ADF04/07/09/11 说明页；低电荷 Ar0+/Ar1+/Ar2+ 仅有 ADF04/ADF07/ADF15（Ar 另有 ADF11），无低电荷 ADF08/ADF09/ADF38/ADF39/ADF48，确认低电荷复合与光致电离在 OPEN-ADAS 无公开条目。

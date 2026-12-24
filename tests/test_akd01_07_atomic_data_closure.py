@@ -271,7 +271,7 @@ def test_akd12_local_data_intake_index_and_gap_policy() -> None:
     )
     index_path = ROOT / "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json"
     payload = json.loads(index_path.read_text(encoding="utf-8"))
-    assert payload["asset_count"] == 16
+    assert payload["asset_count"] == 17
     assert payload["gap_priority_count"] == 18
     assert payload["production_admission"] is False
     assert len(payload["categories_with_no_research_source_blocker"]) == 8
@@ -292,6 +292,12 @@ def test_akd12_local_data_intake_index_and_gap_policy() -> None:
         assert asset["redistribution_allowed"] is False
         assert asset["production_admission"] is False
     assert by_id["nist_ar_i_vacuum"]["authorization_class"] == "public_scientific_data_with_review"
+    assert (
+        by_id["nifs_photoabsorption_ar"]["authorization_class"]
+        == "public_scientific_data_with_review"
+    )
+    assert by_id["nifs_photoabsorption_ar"]["redistribution_allowed"] == "review_required"
+    assert by_id["nifs_photoabsorption_ar"]["production_admission"] is False
     assert by_id["lxcat_puech_ar"]["redistribution_allowed"] is False
     assert all(item["production_admission"] is False for item in payload["assets"])
     summary_path = ROOT / payload["run_root"] / "summary.json"

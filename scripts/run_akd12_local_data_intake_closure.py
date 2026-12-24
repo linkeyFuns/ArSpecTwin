@@ -30,6 +30,7 @@ from scripts.run_akd11_adf07_reaction_audit import _comment_designations
 
 MANIFEST_DIR = ROOT / "data/manifests"
 OPEN_ADAS_MANIFEST = MANIFEST_DIR / "open_adas_personal_research_20261224.yaml"
+NIFS_PHOTOABS_MANIFEST = MANIFEST_DIR / "nifs_photoabsorption_ar_20261224.yaml"
 KEY_GAP_CSV = (
     ROOT
     / "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_key_gap_priorities.csv"
@@ -114,6 +115,19 @@ def _open_adas_authorization(manifest: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _nifs_authorization(manifest: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **AUTHORIZATION_DEFAULTS,
+        "authorization_class": "public_scientific_data_with_review",
+        "local_research_use_allowed": True,
+        "redistribution_allowed": "review_required",
+        "commercial_use_allowed": "review_required",
+        "license_statement": str(manifest["source"]["rights_statement"]),
+        "rights_status": str(manifest["source"]["rights_status"]),
+        "raw_tracked_in_release": False,
+    }
+
+
 def _fac_authorization() -> dict[str, Any]:
     return {
         **AUTHORIZATION_DEFAULTS,
@@ -188,6 +202,53 @@ def _export_adf04(
         {"role": "normalized_candidate", **_verify_file(levels_path)},
         {"role": "normalized_candidate", **_verify_file(transitions_path)},
     ]
+
+
+def _export_nifs_photoabsorption(
+    path: Path, output_dir: Path,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        tokens = line.split()
+        if len(tokens) != 5:
+            continue
+        try:
+            values = [float(token.replace("D", "E")) for token in tokens]
+        except ValueError:
+            continue
+        rows.append(
+            {
+                "energy_eV": values[0],
+                "df_dE_eV-1": values[1],
+                "photoabsorption_cross_section_Mb": values[2],
+                "mass_absorption_coefficient_cm2_g": values[3],
+                "wavelength_A": values[4],
+                "quantity": "photoabsorption_cross_section",
+                "source_id": "nifs_photoabsorption_ar",
+                "production_admission": False,
+            }
+        )
+    if len(rows) < 10:
+        raise ValueError("NIFS photoabsorption table parse produced too few rows")
+    if any(b["energy_eV"] <= a["energy_eV"] for a, b in zip(rows, rows[1:], strict=False)):
+        raise ValueError("NIFS photoabsorption energy grid is not strictly increasing")
+    if any(
+        row["photoabsorption_cross_section_Mb"] < 0.0
+        or row["mass_absorption_coefficient_cm2_g"] < 0.0
+        for row in rows
+    ):
+        raise ValueError("NIFS photoabsorption contains negative values")
+    output_path = output_dir / "nifs_photoabsorption_ar_normalized.csv"
+    write_csv(output_path, rows)
+    meta = {
+        "row_count": len(rows),
+        "energy_min_eV": rows[0]["energy_eV"],
+        "energy_max_eV": rows[-1]["energy_eV"],
+        "note": "NIFS-DATA-109 total photoabsorption cross section for ground Ar atom; total/absorption, not partial state-resolved photoionization",
+    }
+    return [
+        {"role": "normalized_candidate", **_verify_file(output_path)}
+    ], meta
 
 
 def _export_adf11(
@@ -372,10 +433,10 @@ GAP_CLASSIFICATION: dict[str, dict[str, Any]] = {
         "caveat": "NIST Ar III structure/lines plus ADF04 ssh42 ar2 fine-structure excitation candidate added; mapping/review pending, no production admission.",
     },
     "photoionization": {
-        "asset_ids": [],
-        "data_availability": "source_insufficient",
+        "asset_ids": ["nifs_photoabsorption_ar"],
+        "data_availability": "partial_photoabsorption_candidate_added",
         "remaining_research_blocker": "source_insufficient",
-        "caveat": "No local Ar I ground-state photoionization source.",
+        "caveat": "NIFS-DATA-109 total photoabsorption cross section added as Ar I ground photoabsorption/photoionization partial candidate; partial channel branching/state-resolved photoionization and excited-state photoionization still source-insufficient.",
     },
     "photoionization_ArII_ArIII": {
         "asset_ids": [],
@@ -731,6 +792,27 @@ def run_audit(run_id: str | None = None) -> dict[str, Any]:
                 "state_resolved_decomposition_allowed": False,
             }
         )
+
+    # NIFS argon photoabsorption table (Ar I ground photoabsorption/photoionization partial candidate)
+    nifs_manifest = _load_yaml("nifs_photoabsorption_ar_20261224.yaml")
+    nifs_raw = nifs_manifest["raw_artifact"]
+    nifs_path = _verify_file_path(ROOT / nifs_raw["path"], nifs_raw["sha256"])
+    nifs_files, nifs_meta = _export_nifs_photoabsorption(nifs_path, output_dir)
+    assets.append(
+        {
+            "asset_id": "nifs_photoabsorption_ar",
+            "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+            "data_class": "photoabsorption_cross_section",
+            "files": [
+                {"role": "raw_source", **_verify_file(nifs_path)},
+                *nifs_files,
+            ],
+            "authorization": _nifs_authorization(nifs_manifest),
+            "research_role": "Ar I ground total photoabsorption cross-section candidate; partial/state-resolved photoionization branching not provided; local research use only",
+            "production_admission": False,
+            "nifs_meta": nifs_meta,
+        }
+    )
 
     # Existing local theoretical candidate and reference outputs
     fac_files = [

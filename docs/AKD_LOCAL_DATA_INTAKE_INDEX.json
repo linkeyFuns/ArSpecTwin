@@ -1,11 +1,11 @@
 {
   "schema_version": "akd-local-data-intake-index/1.0.0",
   "generated_date": "2026-12-24",
-  "run_id": "4a5b6c7d8e9f",
-  "run_root": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f",
-  "summary_sha256": "fb164b19efbfe3bedb94d15c1c174b6c11ef81d4cd2dff1c091f5caed12d63e6",
-  "gap_closure_csv_sha256": "2c4c379f7c92a41581f53e0dba0dc100bcae98ce12852e31dd5e6244fc95f777",
-  "asset_count": 16,
+  "run_id": "5b6c7d8e9f01",
+  "run_root": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01",
+  "summary_sha256": "bace49bd9aa4ab1e77bca7d743fecd14eb416a5b9f22eb8bcec3534931d479d9",
+  "gap_closure_csv_sha256": "f1ee9c40a64f23e8f88e0b5eac6b2fee10dd08beccd0acda2a5c43b60369ca62",
+  "asset_count": 17,
   "assets": [
     {
       "asset_id": "nist_ar_i_vacuum",
@@ -170,13 +170,13 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_cllike_levels.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_levels.csv",
           "bytes": 3967,
           "sha256": "611e9b50644e9bf2097b2c81e262a923cc29e71dc21e892e55ab9a6b83198082"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_cllike_transitions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_transitions.csv",
           "bytes": 70541,
           "sha256": "40e9d239b53c3c5902e4611bc7db3ea7e13e83ff5109b691242700be8deab908"
         }
@@ -201,13 +201,13 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_levels.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_levels.csv",
           "bytes": 50834,
           "sha256": "d95dd0ec04cabf0507068e573a9cc14e27ecfdf79afa5ec174bf7d3add70c745"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_transitions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_transitions.csv",
           "bytes": 20844778,
           "sha256": "0ef87fa080d57d36a1735707c74d96d1f81de4d743e50cd8b0c597e0d27215d8"
         }
@@ -232,13 +232,13 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_szd97_reactions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_reactions.csv",
           "bytes": 495,
           "sha256": "cad6053ec38b61cc9f2c01710c53ffd9ad6640cac4f8b487527a4e56bb69443d"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_szd97_rates.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_rates.csv",
           "bytes": 6621,
           "sha256": "95867ea30b98c88d580a81198b60573565d06e0af58d2475f4821dc01fe3da4d"
         }
@@ -263,13 +263,13 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_dere07_reactions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_reactions.csv",
           "bytes": 1484,
           "sha256": "608e63bcab6e47773e76ce3cd34b051e83b2d9be7a179eef31c78cc711c66f23"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_dere07_rates.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_rates.csv",
           "bytes": 32668,
           "sha256": "1e3a5312119e6855ddfcb438092711da80351dfbb847bd3070e1bdc6338846ba"
         }
@@ -294,13 +294,13 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_ca09_reactions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_reactions.csv",
           "bytes": 1448,
           "sha256": "c2b607c8339ac51f5a360e49900042b0288dd3fee3281ac76af0a6105e94cc2d"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_ca09_rates.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_rates.csv",
           "bytes": 20370,
           "sha256": "91ebf2150cd63f353908057d1f95f3b74a2913179d363c4d676bcb8855c04b91"
         }
@@ -325,15 +325,15 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_ar2_levels.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_levels.csv",
           "bytes": 98972,
           "sha256": "dee51ccb4bc0020cfeeeff383bb5391e4dbe3adc127786a898874f4fce383eb3"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_ar2_transitions.csv.gz",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_transitions.csv.gz",
           "bytes": 18601892,
-          "sha256": "574b5e07e6f20d21e0224f878e78b6cd08fdb69a8403beedba7e85e22be46f87"
+          "sha256": "b90758e819008ef1e8e27c210332533a27e580889a2aed2c778b8fdde04f0e83"
         }
       ]
     },
@@ -356,7 +356,7 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf11_scd89_effective_coefficients.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_scd89_effective_coefficients.csv",
           "bytes": 2274928,
           "sha256": "28eec280d21eb9f378358ab92b81f09e012237e1fbca878fc9ee6e4a8db1537b"
         }
@@ -381,9 +381,34 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf11_acd89_effective_coefficients.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_acd89_effective_coefficients.csv",
           "bytes": 2296155,
           "sha256": "8f0a5fce2b5c18445257c8bd466d6194b01a61db7a928b53f488ae4414e689bf"
+        }
+      ]
+    },
+    {
+      "asset_id": "nifs_photoabsorption_ar",
+      "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+      "data_class": "photoabsorption_cross_section",
+      "research_role": "Ar I ground total photoabsorption cross-section candidate; partial/state-resolved photoionization branching not provided; local research use only",
+      "authorization_class": "public_scientific_data_with_review",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/nifs_photoabsorption_ar_20261224.txt",
+          "bytes": 13607,
+          "sha256": "3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/nifs_photoabsorption_ar_normalized.csv",
+          "bytes": 19476,
+          "sha256": "8afe7b26b6be9c214ce9b1cf6ea12b2d42fc0bd413199c802f83b9dc8d15a611"
         }
       ]
     },

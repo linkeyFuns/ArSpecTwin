@@ -4085,3 +4085,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：Ar I 基态电离和 Ar III 激发从“无来源”转为“已有本地研究候选（待人工审查/映射）”；`dere07`/`ca09` 是全阶段 ground-stage 表，不能代替 Ar I 激发态逐级电离；`ssh42 ar2` 为未验证理论候选，不能拆 J/未映射前不得生产准入；所有资产授权声明与 `production_admission=false` 保留。
 5. **已知问题与未运行项**：剩余 10 项 `source_insufficient`：Ar II→Ar III 状态分辨末态、Ar II→Ar I DR/RR/TBR（仅有 ACD 有效对照）、Ar I 逐级电离、Ar III RR/DR/TBR、Ar I/Ar II 光致电离；OPEN-ADAS 书面许可回执未归档；未合并 PR #58。
 6. **接续计划**：继续针对剩余来源不足项检索 NIST/TOPbase/VAMDC/IAEA/NIFS 及作者数据（重点是光致电离与低电荷复合）；对当前提交做独立只读审查，由负责人决定合并/发布。接手建议：任务与起始提交｜AKD-13 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对新增 OPEN-ADAS 文件授权、规范化导出本地化边界与缺口重分类一致性｜交付与验收｜可复核 8 文件清单/16 类资产/8 项无阻塞、11 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。
+
+## 2026-12-24 AKD-14 继续网络检索：NIFS 光吸收与低电荷复合边界
+
+1. **改动**：新增 NIFS 光吸收原始表与清单 `data/manifests/nifs_photoabsorption_ar_20261224.yaml`，扩展 `scripts/run_akd12_local_data_intake_closure.py` 解析/导出 NIFS Table III，重跑 `akd12-5b6c7d8e9f01` 并更新 `docs/AKD_LOCAL_DATA_INTAKE_INDEX.json`、报告、测试与任务记录；原始/派生数据仅本地，未改生产核心/门禁/冻结契约。
+2. **能力**：本地研究资产扩展至 17 类、15 个规范化候选导出；新增 Ar I 基态总光吸收截面（197 点，15.937–100000 eV）作为光致电离部分候选，并在授权清单中明确引用 NIFS-DATA-109、再分发/商用需审查。
+3. **命令与结果**：下载 `nifs_photoabsorption_ar_20261224.txt`（13,607 bytes）；`python -m scripts.run_akd12_local_data_intake_closure --run-id 5b6c7d8e9f01` → 17 类资产/15 导出、18 项缺口（8 无来源阻塞/10 `source_insufficient`）；`pytest tests/test_akd01_07_atomic_data_closure.py -q` → 11 passed；Ruff/教材检查通过。
+4. **科学影响**：Ar I 基态光吸收有本地研究数据候选，但 NIFS-DATA-109 是总光吸收（非部分电离通道/状态分辨），高能区含多电离贡献，不能替代部分/状态分辨光致电离；低电荷 Ar II→Ar I RR/DR/TBR 仍未补齐，Ar II/Ar III 光致电离仍无机器表。
+5. **已知问题与未运行项**：NIFS AMDIS 脚本查询未返回记录；NIFS-DATA-109 再分发/商用许可未明确；Ar+ 光致电离（Covington 2009）与 Ar+–Ar4+ DR（Arnold et al.）仅为论文线索，需要作者数据/补充表；PR #58 未合并。
+6. **接续计划**：人工复核 NIFS AMDIS 查询并定向检索/申请 TOPbase、VAMDC、IAEA/NIFS 及作者补充表；对当前提交做独立只读审查并由负责人决定合并/发布。接手建议：任务与起始提交｜AKD-14 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对 NIFS 光吸收授权/部分候选边界与缺口重分类一致性｜交付与验收｜可复核 17 类资产/15 导出/11 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。
