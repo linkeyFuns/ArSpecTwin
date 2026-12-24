@@ -331,5 +331,5 @@ def test_adh09_ar1_4s4p_followup_summary() -> None:
     assert summary["candidate_ingest"]["production_admission"] is False
     assert summary["candidate_ingest"]["quality_state"] == "pending_verification"
     snapshot = json.loads((ROOT / "docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json").read_text(encoding="utf-8"))
-    assert snapshot["asset_count"] == 28
+    assert snapshot["asset_count"] == 29
     assert any(entry["asset_id"] == "fac_adh_ar1_4s4p_ionization" for entry in snapshot["entries"])

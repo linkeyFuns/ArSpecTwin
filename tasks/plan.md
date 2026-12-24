@@ -1362,3 +1362,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 修复分层依赖、模块循环与重复算法检查；`check_architecture_compliance` 19/19 通过，`audit_package_imports --check` 通过；定向测试 17 passed。
 - [ ] 等待 CI 全量测试/覆盖率与合并检查通过后合并 PR #59；独立审查仍需在合并前按负责人流程确认。
 
+## 2026-12-24 ADH-13 文献补齐
+
+- [x] Ochkin Table 5.3 Ar I 亚稳态纸质转录/NIST 交叉核验（11/13 匹配，量化 A 值差异）；NIFS-DATA 5 份扫描报告与 HITRAN/MSU/Wiley/NSRDS 等 11 个来源登记；LiteratureRegistry/CLI/目录 29 条；定向 21 passed、架构 19/19。
+- [ ] NIFS-DATA-072/054 等扫描报告需 OCR/人工逐页核对后再提取数值；继续寻找态分辨 Ar II→Ar I 复合与激发态电离数据；所有 print 候选待人工审查，不改基线。
+

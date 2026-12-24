@@ -4371,3 +4371,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：无物理结果变更；仅模块边界与共享算法整理，`production_admission=false`、`contract_v2.py` 指纹不变。
 5. **已知问题与未运行项**：等待全量覆盖测试结果与 CI 重跑；独立审查未完成；`data/catalog/` 与原始数据仍本地未跟踪。
 6. **接续计划**：全量测试通过后提交 ADH-12+CI 修复、推送并更新 PR #59；待 CI 全绿后按负责人指令合并，随后记录合并状态并做收口验证。
+
+## 2026-12-24 ADH-13 纸质/文献补齐轮次
+
+1. **改动**：新增 `data/manifests/adh13_literature_resources_v1.0.0.yaml`、`data/manifests/ochkin_table5p3_ar1_20261224.yaml`、本地 transcription CSV（未跟踪）；新增 `literature.py`、`literature_adapters.py`、Source Registry 纸质资产、Workbench/CLI `literature` 与 status 文献汇总、`scripts/run_adh13_literature_backfill.py`、测试/报告/摘要；目录 28→29。
+2. **能力**：Data Hub 可登记/查询纸质书、扫描报告、数据库/门户与经典印刷汇编，保留本地哈希与许可边界；可读取纸质表格转录并与 NIST 交叉核验，输出匹配率与差异，不污染基线。
+3. **命令与结果**：`PYTHONPATH=. .venv/Scripts/python.exe scripts/run_adh13_literature_backfill.py` → run `f755a78d31a2`；13 行 Ar I 表 11 行匹配 NIST、2 行拓扑外未匹配；A 差中位 3.23%/最大 28.6%；波长差 +0.192–0.250 nm；NIFS-DATA 5 份报告本地扫描件无文本层，未解析；`pytest ... -q` → 21 passed；架构 19/19、Ruff/mypy/教材通过。
+4. **科学影响**：验证了“纸质文献可作为交叉核验和线索来源，但旧/舍入 A 值不能替代当前 NIST ASD”；NIFS-DATA-072/054 为复合与激发态电离缺口提供下一步 OCR/文献线索；本轮没有新增可用于闭合 Ar II→Ar I 复合或 4D/4F/4s4p 电离的数值数据，缺口结论不变。
+5. **已知问题与未运行项**：NIFS-DATA 报告为扫描图像，需 OCR/人工核对；纸质转录为本地版权受限材料，不入库不再分发；HITRAN/MSU/Wiley Appendix H 未下载数值（Wiley 旧链接仅跳转商店）；独立审查 pending；分支改动未提交/未推送。
+6. **接续计划**：对 NIFS-DATA-072/054 做人工/OCR 选页提取并回写候选（需单位/页码/双重校验）；继续检索开放态分辨复合数据；人工审查纸质候选与来源差异后再决定是否提交/推送。接手建议：任务与起始提交=分支 `codex/adh13-literature-backfill`（基于 main `207dbd0`，当前改动未提交）｜智能体或平台=新只读会话（建议 DeepSeek/Antigravity，账号可用性未核实）｜模型名/ID=高推理文献数字化/审查模型，实际 ID 由接手者核实｜工作模式与推理档=人工/OCR 提取与独立只读审查、high｜选择理由=涉及版权材料本地转录、旧印刷值与 NIST 差异判断｜交付与验收=核对 run `f755a78d31a2`、21 passed、扫描报告未伪造数值、缺口状态不变后再决定提交/合并。

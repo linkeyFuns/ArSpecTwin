@@ -891,3 +891,11 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 修复 `audit_package_imports`/架构守卫失败：将 `solve_atomic_kinetic_dataset` 迁移至 `arspectwin.kinetics.atomic_dataset_solver`，消除 `atomic -> kinetics` 向上依赖；拆分归一化记录模型至 `data_hub/records.py`，消除 `adapters <-> nifs_adapters` 模块环；抽取公共 `maxwellian_rate_from_cross_section` 并复用 `fac_backend.parse_fac_levels/parse_fac_rate_table`，消除未登记重复函数体。
 - [x] `python -m scripts.check_architecture_compliance` 19 项全部通过；`python -m scripts.audit_package_imports --check` 通过；定向 ADH 测试 17 passed；Ruff/mypy 通过。未修改冻结契约；独立审查仍 pending。
 
+## 2026-12-24 ADH-13 纸质/报告文献补齐轮次
+
+- [x] Ochkin *Spectroscopy of Low Temperature Plasma* (Wiley-VCH 2009) Table 5.3 p.253 的 Ar I 亚稳态 13 行跃迁参数人工转录到本地 `data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv`（local-only，不可再分发；清单 `data/manifests/ochkin_table5p3_ar1_20261224.yaml`）；新增源资产 `ochkin_table5p3_ar1_metastable` 与适配器 `ochkin_print_table_csv`，质量状态 `pending_verification`、`production_admission=false`，目录 28→29。
+- [x] 与本地 NIST AKD-17 选中跃迁表按项符号+J+近波长匹配：13 行中 11 行匹配（匹配 T06,T07,T08,T09,T10,T12,T13,T14 -> T02 及 T09,T12,T14 -> T04）；2 行未匹配（5p[5/2]3 420.067 nm、6p[3/2]2 355.43 nm，位于当前 15 态拓扑外）；波长差 +0.192–0.250 nm，A 相对差中位 3.23%、最大 28.6%；仅作纸质文献交叉核验，不替换基线。
+- [x] 从 NIFS 公开报告页下载 5 份本地 PDF（NIFS-DATA-072 Ar 截面文献目录、051 1998 电离数据、054 复合经验公式对比、014 电离速率系数对比、039 AM 数据综述）；均为扫描件无文本层，已登记 LiteratureRegistry 元数据/文件哈希，不编造数值、未解析；HITRAN/MSU/Wiley Appendix H/NSRDS-NBS-4/22 等 11 个文献来源登记，新增 CLI `literature`，状态查询纳入 literature_sources。
+- [x] 缺口未变：Ar II→Ar I 态分辨 RR/DR/级联、Ar II 4D/4F、Ar I 4s/4p 激发态电离仍未补齐；40 对无 A/能序冲突未静默填充；NIFS-DATA-072/054 列为下一轮 OCR/人工核对优先对象。
+- [x] 验证：`pytest tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 21 passed；架构 19/19、audit imports、Ruff、mypy data_hub、verify_textbook 通过；新增报告 `docs/ADH_13_LITERATURE_BACKFILL_REPORT.zh.md`、摘要 `docs/ADH_13_LITERATURE_BACKFILL_SUMMARY.json`、脚本 `scripts/run_adh13_literature_backfill.py`、测试 `tests/test_adh13_literature_backfill.py`；分支 `codex/adh13-literature-backfill`，未提交/未推送，独立审查 OPEN_PENDING。
+

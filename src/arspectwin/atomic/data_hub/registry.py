@@ -473,6 +473,46 @@ class SourceRegistry:
         ]
         for item in publics:
             self._assets[item.asset_id] = item
+        ochkin_path = self.root / "data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv"
+        ochkin_exists = ochkin_path.is_file()
+        self._assets["ochkin_table5p3_ar1_metastable"] = AssetRecord(
+            asset_id="ochkin_table5p3_ar1_metastable",
+            name="Ochkin Table 5.3 Ar I metastable transition print transcription",
+            source="Vladimir N. Ochkin, Spectroscopy of Low Temperature Plasma, Wiley-VCH 2009, Table 5.3 p.253",
+            version="print-transcription-2026-12-24",
+            reference="Local manual transcription for research cross-check; secondary rounded print compilation; not redistributed.",
+            species=("ArI",),
+            charge_states=(0,),
+            category="radiative_transition",
+            process_types=("radiative_transition", "oscillator_strength"),
+            applicability={"temperature_range_eV": "not applicable (transition probabilities)", "note": "visible/NIR Ar I metastable transitions"},
+            files=(
+                FileIdentity(
+                    path=ochkin_path.relative_to(self.root).as_posix(),
+                    role="raw_source",
+                    bytes=ochkin_path.stat().st_size if ochkin_exists else None,
+                    sha256=sha256_file(ochkin_path) if ochkin_exists else None,
+                    exists=ochkin_exists,
+                    layer="raw_source",
+                ),
+            ),
+            upstream_ids=(),
+            derived_from=(),
+            review_status="pending_independent_review",
+            limitations=(
+                "secondary rounded print compilation; not primary evaluated data",
+                "wavelength medium unspecified in transcription; compare carefully with NIST vacuum values",
+                "local transcription only; copyrighted book not redistributed",
+                "production_admission=false",
+            ),
+            license_status="copyrighted_book_local_research_transcription_only",
+            authorization_class="copyrighted_book_local_research_transcription_only",
+            redistribution_allowed=False,
+            production_admission=False,
+            quality_state="pending_verification",
+            layer="raw_source",
+            tags=("print_source", "ochkin", "ar1", "metastable"),
+        )
 
     def all_assets(self) -> tuple[AssetRecord, ...]:
         return tuple(self._assets.values())

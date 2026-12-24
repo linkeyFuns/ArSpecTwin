@@ -5,6 +5,7 @@ from .catalog import AtomicCatalog
 from .dataset_builder import DatasetBuilder
 from .fac_backend import FacBackend
 from .gaps import GapAnalyzer
+from .literature import LiteratureRegistry
 from .models import FacTaskConfig
 from .quality import QualityGate
 from .registry import SourceRegistry
@@ -18,6 +19,7 @@ __all__ = [
     "FacBackend",
     "FacTaskConfig",
     "GapAnalyzer",
+    "LiteratureRegistry",
     "QualityGate",
     "ResourceCatalog",
     "SourceRegistry",
