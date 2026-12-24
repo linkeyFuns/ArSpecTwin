@@ -1,0 +1,331 @@
+{
+  "milestone": "AKD-44 manual research candidate Ar II 4p 2D* 5/2 (487.99 nm)",
+  "run_id": "626df8b3fa57",
+  "output_root": "outputs/akd01-akd07/runs/akd44-626df8b3fa57",
+  "elapsed_s": 18.919834200001787,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I/Ar II convergence; 54-state scenario only; baseline 53-state unchanged",
+  "baseline_run_id": "69d6a7cb38a7",
+  "state_id": "ArII:T34",
+  "adf_level_index": 35,
+  "nist_energy_eV": 19.680048951,
+  "adf_energy_eV": 19.114805468332197,
+  "adjudication_evidence": [
+    {
+      "adf_index": 35,
+      "adf_energy_eV": 19.114805468332197,
+      "raw_state": "3s2 3p4 4p1",
+      "multiplicity": 2,
+      "orbital_l": 2,
+      "last_coupling_value": 2.5,
+      "transition_from_ArII_T11_A_s-1": 87900000.0,
+      "transition_upper_first_Upsilon": 34.4,
+      "decision": "selected_candidate",
+      "reason": "strong E1 A~8.79e7 s^-1 matches NIST 8.23e7 s^-1"
+    },
+    {
+      "adf_index": 49,
+      "adf_energy_eV": 21.230689843644264,
+      "raw_state": "3s2 3p4 4p1",
+      "multiplicity": 2,
+      "orbital_l": 2,
+      "last_coupling_value": 2.5,
+      "transition_from_ArII_T11_A_s-1": 426000.0,
+      "transition_upper_first_Upsilon": 0.0176,
+      "decision": "rejected_as_weak/other",
+      "reason": "A=4.26e5 s^-1 too weak and different level sequence"
+    }
+  ],
+  "nist_radiative_lines_raw_count": 9,
+  "new_radiative_processes": [
+    {
+      "process_id": "rad:ArII:T34->ArII:T04",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T04",
+      "einstein_a_s": 1500000.0,
+      "source": "NIST ASD Ar II raw line 378.74572 nm A=1.5e+06 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T05",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T05",
+      "einstein_a_s": 1000000.0,
+      "source": "NIST ASD Ar II raw line 380.96556 nm A=1e+06 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T06",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T06",
+      "einstein_a_s": 400000.0,
+      "source": "NIST ASD Ar II raw line 383.14819 nm A=400000 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T08",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T08",
+      "einstein_a_s": 2900000.0,
+      "source": "NIST ASD Ar II raw line 408.35393 nm A=2.9e+06 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T09",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T09",
+      "einstein_a_s": 13100000.0,
+      "source": "NIST ASD Ar II raw line 422.93484 nm A=1.31e+07 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T11",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T11",
+      "einstein_a_s": 82300000.0,
+      "source": "NIST ASD Ar II raw line 488.12263 nm A=8.23e+07 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T14",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T14",
+      "einstein_a_s": 3000000.0,
+      "source": "NIST ASD Ar II raw line 624.48469 nm A=3e+06 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T15",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T15",
+      "einstein_a_s": 600000.0,
+      "source": "NIST ASD Ar II raw line 640.09774 nm A=600000 s^-1; manual research candidate"
+    },
+    {
+      "process_id": "rad:ArII:T34->ArII:T16",
+      "from_state": "ArII:T34",
+      "to_state": "ArII:T16",
+      "einstein_a_s": 10000.0,
+      "source": "NIST ASD Ar II raw line 651.0887 nm A=10000 s^-1; manual research candidate"
+    }
+  ],
+  "new_collisional_process_count": 68,
+  "skipped_adf_transitions_due_to_energy_order": [
+    {
+      "lower": "ArII:T34",
+      "upper": "ArII:T23"
+    },
+    {
+      "lower": "ArII:T34",
+      "upper": "ArII:T22"
+    }
+  ],
+  "scenario_rows": [
+    {
+      "scenario": "baseline_53state",
+      "te_eV": 1.0,
+      "fraction_ArI": 0.9995974400433029,
+      "fraction_ArII": 0.0004025599421476,
+      "fraction_ArIII": 1.4549535176243811e-11,
+      "fraction_ArII_T34": 0.0,
+      "max_key_line_relative_change_vs_baseline": 0.0,
+      "line_rad:ArII:T27->ArII:T08": 2.4157872799774107e-10,
+      "line_rad:ArII:T24->ArII:T08": 1.661498198405059e-10,
+      "line_new_488p12_W_m2_sr": null,
+      "line_new_488p12_ratio_to_480p74": null,
+      "relative_residual": 8.497893414947377e-25,
+      "line_rad:ArI:T07->ArI:T02": 1.4585974488402312e-07,
+      "line_rad:ArI:T15->ArI:T05": 1.1375968041043647e-07,
+      "line_rad:ArI:T10->ArI:T02": 6.282426797192172e-08,
+      "line_rad:ArII:T28->ArII:T09": 1.167953534214381e-10
+    },
+    {
+      "scenario": "baseline_53state",
+      "te_eV": 1.5,
+      "fraction_ArI": 0.9242570586656857,
+      "fraction_ArII": 0.07570332772545986,
+      "fraction_ArIII": 3.961360885414486e-05,
+      "fraction_ArII_T34": 0.0,
+      "max_key_line_relative_change_vs_baseline": 0.0,
+      "line_rad:ArII:T27->ArII:T08": 1.624303854839223e-05,
+      "line_rad:ArII:T24->ArII:T08": 9.725769226054704e-06,
+      "line_new_488p12_W_m2_sr": null,
+      "line_new_488p12_ratio_to_480p74": null,
+      "relative_residual": 7.631510904372968e-23,
+      "line_rad:ArI:T07->ArI:T02": 1.4596714790292216e-05,
+      "line_rad:ArI:T15->ArI:T05": 1.0916558366854525e-05,
+      "line_rad:ArI:T10->ArI:T02": 5.902685519994246e-06,
+      "line_rad:ArII:T28->ArII:T09": 7.1491520785005085e-06
+    },
+    {
+      "scenario": "baseline_53state",
+      "te_eV": 2.0,
+      "fraction_ArI": 0.3470909321407364,
+      "fraction_ArII": 0.6111119231849046,
+      "fraction_ArIII": 0.041797144674358994,
+      "fraction_ArII_T34": 0.0,
+      "max_key_line_relative_change_vs_baseline": 0.0,
+      "line_rad:ArII:T27->ArII:T08": 0.0023930094678054317,
+      "line_rad:ArII:T24->ArII:T08": 0.0013315222465657662,
+      "line_new_488p12_W_m2_sr": null,
+      "line_new_488p12_ratio_to_480p74": null,
+      "relative_residual": 3.187799600607998e-20,
+      "line_rad:ArI:T07->ArI:T02": 6.584051239443573e-05,
+      "line_rad:ArI:T15->ArI:T05": 4.259669587637938e-05,
+      "line_rad:ArI:T10->ArI:T02": 2.409432492784744e-05,
+      "line_rad:ArII:T28->ArII:T09": 0.0009854147215086436
+    },
+    {
+      "scenario": "baseline_53state",
+      "te_eV": 2.5,
+      "fraction_ArI": 0.023049043630506322,
+      "fraction_ArII": 0.44001826493568147,
+      "fraction_ArIII": 0.5369326914338123,
+      "fraction_ArII_T34": 0.0,
+      "max_key_line_relative_change_vs_baseline": 0.0,
+      "line_rad:ArII:T27->ArII:T08": 0.00959685141759362,
+      "line_rad:ArII:T24->ArII:T08": 0.0051013788510620856,
+      "line_new_488p12_W_m2_sr": null,
+      "line_new_488p12_ratio_to_480p74": null,
+      "relative_residual": 3.4327557640402684e-19,
+      "line_rad:ArI:T07->ArI:T02": 2.2183572104448282e-05,
+      "line_rad:ArI:T15->ArI:T05": 1.1633080868270717e-05,
+      "line_rad:ArI:T10->ArI:T02": 7.283237361522986e-06,
+      "line_rad:ArII:T28->ArII:T09": 0.003760200205920793
+    },
+    {
+      "scenario": "baseline_53state",
+      "te_eV": 3.0,
+      "fraction_ArI": 0.0015652108015999152,
+      "fraction_ArII": 0.09730850353020333,
+      "fraction_ArIII": 0.9011262856681969,
+      "fraction_ArII_T34": 0.0,
+      "max_key_line_relative_change_vs_baseline": 0.0,
+      "line_rad:ArII:T27->ArII:T08": 0.006540667588537296,
+      "line_rad:ArII:T24->ArII:T08": 0.0033623544463948544,
+      "line_new_488p12_W_m2_sr": null,
+      "line_new_488p12_ratio_to_480p74": null,
+      "relative_residual": 5.841557694850147e-18,
+      "line_rad:ArI:T07->ArI:T02": 4.680942298293693e-06,
+      "line_rad:ArI:T15->ArI:T05": 2.0364372619410155e-06,
+      "line_rad:ArI:T10->ArI:T02": 1.413667567720619e-06,
+      "line_rad:ArII:T28->ArII:T09": 0.0024560111823006305
+    },
+    {
+      "scenario": "with_ArII_T34_54state",
+      "te_eV": 1.0,
+      "fraction_ArI": 0.9995974400453181,
+      "fraction_ArII": 0.00040255994064779856,
+      "fraction_ArIII": 1.403378201342523e-11,
+      "fraction_ArII_T34": 4.827489647531194e-16,
+      "max_key_line_relative_change_vs_baseline": 0.041093005381634864,
+      "line_rad:ArII:T27->ArII:T08": 2.320506264811027e-10,
+      "line_rad:ArII:T24->ArII:T08": 1.6050173647090201e-10,
+      "line_new_488p12_W_m2_sr": 6.433230544321825e-11,
+      "line_new_488p12_ratio_to_480p74": 0.4008199964545636,
+      "relative_residual": 9.240876757776527e-25,
+      "line_rad:ArI:T07->ArI:T02": 1.458597448844921e-07,
+      "line_rad:ArI:T15->ArI:T05": 1.1375968041066494e-07,
+      "line_rad:ArI:T10->ArI:T02": 6.28242679720911e-08,
+      "line_rad:ArII:T28->ArII:T09": 1.11995881334741e-10
+    },
+    {
+      "scenario": "with_ArII_T34_54state",
+      "te_eV": 1.5,
+      "fraction_ArI": 0.9242589394105527,
+      "fraction_ArII": 0.07570339030620588,
+      "fraction_ArIII": 3.7670283241662265e-05,
+      "fraction_ArII_T34": 2.896593569714454e-11,
+      "max_key_line_relative_change_vs_baseline": 0.05744108849720247,
+      "line_rad:ArII:T27->ArII:T08": 1.533660144999449e-05,
+      "line_rad:ArII:T24->ArII:T08": 9.242968775647454e-06,
+      "line_new_488p12_W_m2_sr": 3.860071297450216e-06,
+      "line_new_488p12_ratio_to_480p74": 0.4176224534719176,
+      "relative_residual": 1.0446731429333672e-22,
+      "line_rad:ArI:T07->ArI:T02": 1.459674452298039e-05,
+      "line_rad:ArI:T15->ArI:T05": 1.0916580580614334e-05,
+      "line_rad:ArI:T10->ArI:T02": 5.902697538775454e-06,
+      "line_rad:ArII:T28->ArII:T09": 6.738497001279402e-06
+    },
+    {
+      "scenario": "with_ArII_T34_54state",
+      "te_eV": 2.0,
+      "fraction_ArI": 0.34785794781314866,
+      "fraction_ArII": 0.6124495771453121,
+      "fraction_ArIII": 0.03969247504153899,
+      "fraction_ArII_T34": 3.856923732641423e-09,
+      "max_key_line_relative_change_vs_baseline": 0.06300999295290648,
+      "line_rad:ArII:T27->ArII:T08": 0.0022453902842170317,
+      "line_rad:ArII:T24->ArII:T08": 0.0012577575032009876,
+      "line_new_488p12_W_m2_sr": 0.0005139830714424793,
+      "line_new_488p12_ratio_to_480p74": 0.40865037189950726,
+      "relative_residual": 1.689200892357355e-20,
+      "line_rad:ArI:T07->ArI:T02": 6.598601731663057e-05,
+      "line_rad:ArI:T15->ArI:T05": 4.269082777573573e-05,
+      "line_rad:ArI:T10->ArI:T02": 2.4147571547211405e-05,
+      "line_rad:ArII:T28->ArII:T09": 0.0009233237468506937
+    },
+    {
+      "scenario": "with_ArII_T34_54state",
+      "te_eV": 2.5,
+      "fraction_ArI": 0.023737324914116942,
+      "fraction_ArII": 0.45310671208492687,
+      "fraction_ArIII": 0.5231559630009559,
+      "fraction_ArII_T34": 1.454742492274038e-08,
+      "max_key_line_relative_change_vs_baseline": 0.04095680632981045,
+      "line_rad:ArII:T27->ArII:T08": 0.009214101656157407,
+      "line_rad:ArII:T24->ArII:T08": 0.004930311821793981,
+      "line_new_488p12_W_m2_sr": 0.0019386253557698028,
+      "line_new_488p12_ratio_to_480p74": 0.39320542510116524,
+      "relative_residual": 5.241193814070195e-19,
+      "line_rad:ArI:T07->ArI:T02": 2.2846056109075476e-05,
+      "line_rad:ArI:T15->ArI:T05": 1.1980463170659346e-05,
+      "line_rad:ArI:T10->ArI:T02": 7.500738559825692e-06,
+      "line_rad:ArII:T28->ArII:T09": 0.0036061944143255817
+    },
+    {
+      "scenario": "with_ArII_T34_54state",
+      "te_eV": 3.0,
+      "fraction_ArI": 0.0016425613540728818,
+      "fraction_ArII": 0.10208273368309784,
+      "fraction_ArIII": 0.8962747049628293,
+      "fraction_ArII_T34": 9.252590253351082e-09,
+      "max_key_line_relative_change_vs_baseline": 0.0494274927827048,
+      "line_rad:ArII:T27->ArII:T08": 0.006389880383190158,
+      "line_rad:ArII:T24->ArII:T08": 0.00330577488101153,
+      "line_new_488p12_W_m2_sr": 0.0012330227629259345,
+      "line_new_488p12_ratio_to_480p74": 0.37299054149405464,
+      "relative_residual": 1.118335431947051e-17,
+      "line_rad:ArI:T07->ArI:T02": 4.912309539958862e-06,
+      "line_rad:ArI:T15->ArI:T05": 2.1370750748145817e-06,
+      "line_rad:ArI:T10->ArI:T02": 1.4835398590512264e-06,
+      "line_rad:ArII:T28->ArII:T09": 0.0023971646691934583
+    }
+  ],
+  "at_2eV": {
+    "baseline_fraction_ArII": 0.6111119231849046,
+    "with_T34_fraction_ArII": 0.6124495771453121,
+    "fraction_ArII_T34": 3.856923732641423e-09,
+    "line_488p12_W_m2_sr": 0.0005139830714424793,
+    "line_ratio_488p12_over_480p74": 0.40865037189950726,
+    "max_key_line_relative_change": 0.06300999295290648
+  },
+  "limitations": "manual research candidate pending human approval; ADF04 index35 vs index49 chosen from E1 A/Upsilon evidence, energy diff 0.565 eV; profile-shifted C ionization assumption for new state; no production admission.",
+  "figures": [
+    {
+      "name": "fig_akd44_ar2_4p2d5p",
+      "caption": "AKD-44 54-state scenario with manually adjudicated Ar II 4p 2D* 5/2",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        870
+      ],
+      "pdf_embeds_times_new_roman": true,
+      "text_artists_inside_canvas_count": 28,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd44-626df8b3fa57/figures/fig_akd44_ar2_4p2d5p.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd44-626df8b3fa57/figures/fig_akd44_ar2_4p2d5p.pdf",
+        "png": "outputs/akd01-akd07/runs/akd44-626df8b3fa57/figures/fig_akd44_ar2_4p2d5p.png"
+      },
+      "sha256": {
+        "svg": "8915b1706952d02111bf008581aa5c109b14fd28ba22143a6b9877906d67957a",
+        "pdf": "0f9e1d40a74ebd6af933b771f74ad8203b40782f5921d995a120a043136fc246",
+        "png": "8e6125b24628ac61407d3aff2440f9befbdcfeb60a9c0ee85ac7d417a9c5306d"
+      }
+    }
+  ]
+}

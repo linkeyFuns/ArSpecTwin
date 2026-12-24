@@ -1,0 +1,107 @@
+{
+  "schema_version": "akd-key-data-index/1.0.0",
+  "curation_run_id": "d6e7f8a9b0c1",
+  "output_root": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1",
+  "generated_at": "2026-12-24T01:10:15.018561+00:00",
+  "evidence_level": "E2 curation/provenance of local public atomic structure and lines; E3 model references; no E4-E6",
+  "sources": {
+    "NIST_ArIII": {
+      "raw_path": "data/raw/nist_asd_ArIII_vacuum_20261224.tsv",
+      "raw_sha256": "1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6",
+      "manifest": "data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml",
+      "manifest_sha256": "513252bae01d5c1e0b3002a1288323fe0ad4a439670d7cac1e37175330e124ea",
+      "review_status": "machine_parsed_pending_human_review",
+      "license_status": "review_required_before_redistribution_or_commercial_use"
+    },
+    "NIST_ArII": {
+      "manifest": "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml",
+      "manifest_sha256": "b75a103b1ca8589742784ff86fc925f854289398416eda216dc3b445afbecd54",
+      "raw_path": "data/raw/nist_asd_ArII_vacuum_20261211.tsv",
+      "raw_sha256": "2c751c0e38c26db603c1a38f1c5ed4d08cdf7439893728aeccc0f3491df2e38c",
+      "review_status": "machine_parsed_pending_human_review",
+      "license_status": "review_required_before_redistribution_or_commercial_use"
+    },
+    "NIST_ArI_model": {
+      "manifest": "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
+      "manifest_sha256": "4352ab5b0f087f78a097578b4101634660f85c27bd3f1944b25bccce1709a8b4",
+      "raw_path": "data/raw/nist_asd_ArI_vacuum_20261211.tsv",
+      "raw_sha256": "674aa396435a4c03ce8964c6fb97bf01bb0c526b06a895934eca7bdb4995ee93",
+      "source_ids": [
+        "nist-asd-5.12-Ar-I-2026-09-11"
+      ],
+      "review_status": "machine_parsed_pending_human_review",
+      "license_status": "review_required_before_redistribution_or_commercial_use"
+    }
+  },
+  "files": {
+    "akd_ar_iii_nist_key_lines.csv": {
+      "rows": 105,
+      "path": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_ar_iii_nist_key_lines.csv",
+      "sha256": "4dfd233b79c58507a3c4a7e5cdff6fad5ee632a4c63c38f21f12a0789961aaf3"
+    },
+    "akd_ar_iii_boundary_states.csv": {
+      "rows": 62,
+      "path": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_ar_iii_boundary_states.csv",
+      "sha256": "8c8d8592e50f0ae860de49e094310d3dfc166b5d86d6376794d23c2bc1eaf45a"
+    },
+    "akd_ar_i_key_lines.csv": {
+      "rows": 29,
+      "path": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_ar_i_key_lines.csv",
+      "sha256": "3a0b10faf193978edf25d0d67dd31d1170a4ba7a67a12bdc8def66af448a7884"
+    },
+    "akd_ar_ii_nist_key_lines.csv": {
+      "rows": 120,
+      "path": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_ar_ii_nist_key_lines.csv",
+      "sha256": "e6f00c7864039389351c2a330490372ff6e2267bfd82d206e03ab24b97b22543"
+    },
+    "akd_key_gap_priorities.csv": {
+      "rows": 18,
+      "path": "outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/akd_key_gap_priorities.csv",
+      "sha256": "479b453e3264024257182694c268692fca8dc19d0c19a75632a2890fdba65958"
+    }
+  },
+  "summaries": {
+    "ar_iii": {
+      "visible_lines_300_950_with_or_without_A": 105,
+      "unique_transition_groups": 103,
+      "duplicate_component_rows": 2,
+      "visible_lines_with_A": 36,
+      "unique_states_in_visible_or_ground": 62,
+      "shortest_wavelength_nm": 300.3516,
+      "longest_wavelength_nm": 803.873,
+      "note": "Manual parse due duplicate-ID rejection of strict snapshot parser; all 3s2 3p4 ground-configuration states use actual NIST energies (ground 3P2=0 eV, other fine-structure/terms non-zero); kinetics still missing."
+    },
+    "ar_i": {
+      "count": 29,
+      "wavelength_range_nm": [
+        667.9124735676309,
+        1149.1252772363182
+      ]
+    },
+    "ar_ii": {
+      "total_300_950_lines": 287,
+      "curated_top_A_rows": 120,
+      "actual_curated_wavelength_range_nm": [
+        300.13198,
+        617.39855
+      ],
+      "filter_window_nm": [
+        300.0,
+        950.0
+      ]
+    },
+    "gap_priority_count": 18
+  },
+  "related_runs": {
+    "audit": "akd0103-f6a7b8c9d0e1",
+    "validation": "akd0407-b8c9d0e1f2a3",
+    "wavelength_audit": "akd06-53a5772210c1"
+  },
+  "known_gaps": [
+    "Ar III kinetic electron-impact excitation/ionization/recombination data absent; only NIST structure/lines curated.",
+    "Strict AtomicSnapshot parser rejected duplicate Ar III transition IDs; manual parser used for curation, no production snapshot created.",
+    "NIST/LXCat human review and licence confirmation pending; Ar II/Ar III energy mappings and air/vacuum labels explicit.",
+    "No licensed experimental OES spectra; E4-E6 not performed."
+  ],
+  "no_fabrication": true
+}

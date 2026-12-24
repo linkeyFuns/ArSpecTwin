@@ -1,0 +1,491 @@
+{
+  "schema_version": "akd-local-data-intake-index/1.0.0",
+  "generated_date": "2026-12-24",
+  "run_id": "5b6c7d8e9f01",
+  "run_root": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01",
+  "summary_sha256": "bace49bd9aa4ab1e77bca7d743fecd14eb416a5b9f22eb8bcec3534931d479d9",
+  "gap_closure_csv_sha256": "f1ee9c40a64f23e8f88e0b5eac6b2fee10dd08beccd0acda2a5c43b60369ca62",
+  "asset_count": 17,
+  "assets": [
+    {
+      "asset_id": "nist_ar_i_vacuum",
+      "source": "NIST ASD 5.12 Ar I",
+      "data_class": "atomic_structure_and_lines",
+      "research_role": "Ar I state/line/A reference and Ar I 15-state CR candidate anchor",
+      "authorization_class": "public_scientific_data_with_review",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/nist_asd_ArI_vacuum_20261211.tsv",
+          "bytes": 70717,
+          "sha256": "674aa396435a4c03ce8964c6fb97bf01bb0c526b06a895934eca7bdb4995ee93"
+        }
+      ]
+    },
+    {
+      "asset_id": "nist_ar_ii_vacuum",
+      "source": "NIST ASD 5.12 Ar II",
+      "data_class": "atomic_structure_and_lines",
+      "research_role": "Ar II line/state reference and NIST identity mapping anchor",
+      "authorization_class": "public_scientific_data_with_review",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/nist_asd_ArII_vacuum_20261211.tsv",
+          "bytes": 462713,
+          "sha256": "2c751c0e38c26db603c1a38f1c5ed4d08cdf7439893728aeccc0f3491df2e38c"
+        }
+      ]
+    },
+    {
+      "asset_id": "nist_ar_iii_vacuum",
+      "source": "NIST ASD 5.12 Ar III",
+      "data_class": "atomic_structure_and_lines",
+      "research_role": "Ar III boundary structure/lines reference (no collision rates)",
+      "authorization_class": "public_scientific_data_with_review",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/nist_asd_ArIII_vacuum_20261224.tsv",
+          "bytes": 76926,
+          "sha256": "1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6"
+        }
+      ]
+    },
+    {
+      "asset_id": "lxcat_puech_ar",
+      "source": "LXCat Puech Ar",
+      "data_class": "electron_collision_cross_sections",
+      "research_role": "Ar I ground-state 14 excitation channels in existing 15-state research candidate",
+      "authorization_class": "restricted_local_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/lxcat_puech_ar_complete_20260911.txt",
+          "bytes": 124298,
+          "sha256": "8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918"
+        }
+      ]
+    },
+    {
+      "asset_id": "lxcat_ngfsrdw_ar",
+      "source": "LXCat NGFSRDW Ar",
+      "data_class": "electron_collision_cross_sections",
+      "research_role": "Ar I stepwise 34 channels in existing 15-state research candidate; unreviewed",
+      "authorization_class": "restricted_local_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s5_20261203.txt",
+          "bytes": 12557,
+          "sha256": "a605f191985f45d98326386db9f196573210be6693a3e03727bd4199f19f90cb"
+        },
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s4_20261203.txt",
+          "bytes": 17201,
+          "sha256": "640de87214a6f483b4e15aeec01f5feba655a18423cda0acdc8e3dce14ac3a37"
+        },
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s2_20261203.txt",
+          "bytes": 17225,
+          "sha256": "90178be4da21319bfa787f2811192680d8efe3ebf478d33bc5d3de9531fb8ff6"
+        },
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s3_20261203.txt",
+          "bytes": 11915,
+          "sha256": "53c4921b1d89733486b480968e8b9a6fcabf08a6ed389eea1d2d61c3aa577c60"
+        }
+      ]
+    },
+    {
+      "asset_id": "lxcat_4s_mixing",
+      "source": "LXCat NGFSRDW 4s-mixing Ar",
+      "data_class": "electron_collision_cross_sections",
+      "research_role": "Ar I 4s-mixing 6 channels in existing 15-state research candidate; unreviewed",
+      "authorization_class": "restricted_local_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s5_20261203.txt",
+          "bytes": 8311,
+          "sha256": "2f519719f48a2de49b49d138738cf6a1b4730098a3a26cedab53c06a7beef10f"
+        },
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s4_20261203.txt",
+          "bytes": 7750,
+          "sha256": "dab0a0a49e62cb68b1607071c1ca28f689809ebb00e22c77fae270060a93de94"
+        },
+        {
+          "role": "raw_source",
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s3_20261203.txt",
+          "bytes": 6382,
+          "sha256": "e9d5f614c7af2bc5f6eba449b8021856ab19b7fe4d06627f90ba66f2c8227cd8"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_cllike",
+      "source": "OPEN-ADAS ADF04 cllike_dcg07",
+      "data_class": "electron_impact_excitation_term_resolved",
+      "research_role": "Term-resolved Ar II excitation candidate; cannot split J; NIST multiplet-group consistency only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/cllike_dcg07_ar1.dat",
+          "bytes": 74351,
+          "sha256": "76c15c98f6736d7d54545be12840432bde09ef2a46086ca07be61981a26b84b7"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_levels.csv",
+          "bytes": 3967,
+          "sha256": "611e9b50644e9bf2097b2c81e262a923cc29e71dc21e892e55ab9a6b83198082"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_transitions.csv",
+          "bytes": 70541,
+          "sha256": "40e9d239b53c3c5902e4611bc7db3ea7e13e83ff5109b691242700be8deab908"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_ssh42",
+      "source": "OPEN-ADAS ADF04 ssh42_cs_ic",
+      "data_class": "electron_impact_excitation_fine_structure_candidate",
+      "research_role": "531-level fine-structure excitation candidate; NIST mapping not unique; raw/normalized local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/ssh42_cs_ic_ar1.dat",
+          "bytes": 18750626,
+          "sha256": "6c52a0ac0c45805f86a824d4df766623cb147aa5cec382ed805af1632ad98881"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_levels.csv",
+          "bytes": 50834,
+          "sha256": "d95dd0ec04cabf0507068e573a9cc14e27ecfdf79afa5ec174bf7d3add70c745"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_transitions.csv",
+          "bytes": 20844778,
+          "sha256": "0ef87fa080d57d36a1735707c74d96d1f81de4d743e50cd8b0c597e0d27215d8"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_szd97",
+      "source": "OPEN-ADAS ADF07 szd97",
+      "data_class": "electron_impact_ionization_ArII_to_ArIII",
+      "research_role": "3 Ar II->Ar III term/unresolved candidate reactions; no Ar I->Ar II; endpoint mapping not performed",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/szd97_ar_ar1.dat",
+          "bytes": 5199,
+          "sha256": "86830004e42c36bab2ebe625faaec1b5af3f214c696c066b85906b24a606412a"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_reactions.csv",
+          "bytes": 495,
+          "sha256": "cad6053ec38b61cc9f2c01710c53ffd9ad6640cac4f8b487527a4e56bb69443d"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_rates.csv",
+          "bytes": 6621,
+          "sha256": "95867ea30b98c88d580a81198b60573565d06e0af58d2475f4821dc01fe3da4d"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_dere07",
+      "source": "OPEN-ADAS ADF07 dere07",
+      "data_class": "electron_impact_ionization_stage_table",
+      "research_role": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/dere07_ar.dat",
+          "bytes": 13422,
+          "sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_reactions.csv",
+          "bytes": 1484,
+          "sha256": "608e63bcab6e47773e76ce3cd34b051e83b2d9be7a179eef31c78cc711c66f23"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_rates.csv",
+          "bytes": 32668,
+          "sha256": "1e3a5312119e6855ddfcb438092711da80351dfbb847bd3070e1bdc6338846ba"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_ca09",
+      "source": "OPEN-ADAS ADF07 ca09 CADW",
+      "data_class": "electron_impact_ionization_stage_table",
+      "research_role": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/ca09_ar.dat",
+          "bytes": 9373,
+          "sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_reactions.csv",
+          "bytes": 1448,
+          "sha256": "c2b607c8339ac51f5a360e49900042b0288dd3fee3281ac76af0a6105e94cc2d"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_rates.csv",
+          "bytes": 20370,
+          "sha256": "91ebf2150cd63f353908057d1f95f3b74a2913179d363c4d676bcb8855c04b91"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_ssh42_ar2",
+      "source": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+      "data_class": "electron_impact_excitation_ArIII_fine_structure_candidate",
+      "research_role": "993-level/492149-transition Ar III fine-structure excitation candidate; mapping/review pending; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/ssh42_cs_ic_ar2.dat",
+          "bytes": 65519065,
+          "sha256": "d4cd103ab9120a1aa073bfe4ba10059e596eb308424fa5e6754e9110e40426ef"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_levels.csv",
+          "bytes": 98972,
+          "sha256": "dee51ccb4bc0020cfeeeff383bb5391e4dbe3adc127786a898874f4fce383eb3"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_transitions.csv.gz",
+          "bytes": 18601892,
+          "sha256": "b90758e819008ef1e8e27c210332533a27e580889a2aed2c778b8fdde04f0e83"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf11_scd89",
+      "source": "OPEN-ADAS ADF11 SCD scd89",
+      "data_class": "effective_charge_state_coefficient",
+      "research_role": "Effective charge-state coefficient only; aggregate cross-check; no state-resolved decomposition",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/scd89_ar.dat",
+          "bytes": 232661,
+          "sha256": "f7f1aa27fa869b138081da29917ed5af1d476aa08094c8d136c41cde4d79a615"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_scd89_effective_coefficients.csv",
+          "bytes": 2274928,
+          "sha256": "28eec280d21eb9f378358ab92b81f09e012237e1fbca878fc9ee6e4a8db1537b"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf11_acd89",
+      "source": "OPEN-ADAS ADF11 ACD acd89",
+      "data_class": "effective_charge_state_coefficient",
+      "research_role": "Effective charge-state coefficient only; aggregate cross-check; no state-resolved decomposition",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/acd89_ar.dat",
+          "bytes": 232661,
+          "sha256": "49d7beffd97ef4518ab3cacf3c5f10388cc02b9fb211659ac85a9cb64afc085a"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_acd89_effective_coefficients.csv",
+          "bytes": 2296155,
+          "sha256": "8f0a5fce2b5c18445257c8bd466d6194b01a61db7a928b53f488ae4414e689bf"
+        }
+      ]
+    },
+    {
+      "asset_id": "nifs_photoabsorption_ar",
+      "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+      "data_class": "photoabsorption_cross_section",
+      "research_role": "Ar I ground total photoabsorption cross-section candidate; partial/state-resolved photoionization branching not provided; local research use only",
+      "authorization_class": "public_scientific_data_with_review",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/nifs_photoabsorption_ar_20261224.txt",
+          "bytes": 13607,
+          "sha256": "3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/nifs_photoabsorption_ar_normalized.csv",
+          "bytes": 19476,
+          "sha256": "8afe7b26b6be9c214ce9b1cf6ea12b2d42fc0bd413199c802f83b9dc8d15a611"
+        }
+      ]
+    },
+    {
+      "asset_id": "fac_pfac_ar_ii",
+      "source": "FAC 1.1.5 / pfac independent WSL calculations",
+      "data_class": "theoretical_candidate_collision_rates",
+      "research_role": "Unvalidated Ar II theoretical candidate; not merged into production model",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": "review_required",
+      "commercial_use_allowed": "review_required",
+      "production_admission": false,
+      "files": [
+        {
+          "role": "reference_output",
+          "path": "outputs/akd01-akd07/fac/fac_validation_summary.json",
+          "bytes": 18214,
+          "sha256": "b31312cf495b6b30c39b5aa97cd4573bfb86eb9be69477e78fe0652173f0f50a"
+        },
+        {
+          "role": "reference_output",
+          "path": "outputs/akd01-akd07/fac/pfac/pfac_rate_validation.json",
+          "bytes": 4428,
+          "sha256": "d077983db30dcf40244a5d5d5ed0d588b50ea99ee1ef42b8d812a1de548aed89"
+        }
+      ]
+    },
+    {
+      "asset_id": "derived_ar_i_15state_candidate",
+      "source": "Derived research candidate (LXCat Puech + NGFSRDW + 4s-mixing + NIST/M2 lines)",
+      "data_class": "research_cr_candidate_dataset",
+      "research_role": "Existing 15-state Ar I research candidate dataset; already validated numerically against M2 engine",
+      "authorization_class": "derived_local_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "reference_output",
+          "path": "outputs/akd01-akd07/runs/akd0407-b8c9d0e1f2a3/akd05_data_driven_ar_i_15state.json",
+          "bytes": 197340,
+          "sha256": "d9a76b9c3aab777eb15b8ecf84a55ea65347a67c2f362bac07773f6668ef26ca"
+        }
+      ]
+    }
+  ],
+  "gap_priority_count": 18,
+  "categories_with_no_research_source_blocker": [
+    "ArII_electron_impact_deexcitation",
+    "ArII_electron_impact_excitation",
+    "ArII_excitation_data_validated",
+    "electron_impact_ionization_ground",
+    "public_54_channel_mixing",
+    "public_54_channel_stepwise",
+    "ArIII_excitation",
+    "public_54_channel_ground"
+  ],
+  "categories_remaining_source_insufficient": [
+    "dielectronic_recombination",
+    "electron_impact_ionization_ArII_ArIII",
+    "electron_impact_stepwise_ionization",
+    "radiative_dielectronic_recombination_ArIII",
+    "radiative_recombination",
+    "three_body_recombination",
+    "three_body_recombination_ArIII",
+    "photoionization",
+    "photoionization_ArII_ArIII",
+    "photoionization_excited"
+  ],
+  "remaining_blocker_policy": "All categories with local research data added have remaining_research_blocker='none'; remaining categories are source_insufficient only. Authorization statements and production_admission=False remain recorded separately for every asset.",
+  "production_admission": false,
+  "authorization_summary": {
+    "nist": "public scientific data; review required before redistribution/commercial use",
+    "lxcat": "local research only; redistribution_allowed=False; commercial_use_allowed=False; NGFSRDW unreviewed",
+    "open_adas": "owner-authorized personal research use 2026-12-24; no redistribution/commercial/written license; raw and derived values local-only",
+    "fac_pfac": "independent GPL-3.0 theoretical candidates; local-only, unvalidated"
+  }
+}

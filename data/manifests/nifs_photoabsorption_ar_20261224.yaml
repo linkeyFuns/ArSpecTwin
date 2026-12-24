@@ -1,0 +1,25 @@
+schema_version: 1.0.0
+manifest_id: nifs-photoabsorption-ar-20261224
+source:
+  name: NIFS Photoabsorption Database
+  dataset: Argon atom oscillator-strength density and photoabsorption cross section
+    (NIFS-DATA-109)
+  url: http://dpc.nifs.ac.jp/photoab/atom/Ar/DBASE_Ar_data.html
+  data_url: http://dpc.nifs.ac.jp/photoab/atom/Ar/DBASE_Ar_table.txt
+  access_date: '2026-12-24'
+  reference: N. Sakamoto et al., NIFS-DATA-109 (2010); J. Berkowitz, Atomic and Molecular
+    Photoabsorption (Academic Press, 2002)
+  rights_statement: Free public access to NIFS atomic and molecular databases; cite
+    NIFS/DATA-109. No explicit redistribution or commercial-use license was found
+    on the page; review before redistribution or commercial use.
+  rights_status: free_public_access_cite_required_redistribution_review_required
+raw_artifact:
+  path: data/raw/nifs_photoabsorption_ar_20261224.txt
+  bytes: 13607
+  sha256: 3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b
+  tracked_in_release: false
+local_use:
+  authorization: local_research_use_allowed_with_citation
+  redistribution_allowed: review_required
+  commercial_use_allowed: review_required
+  production_admission: false

@@ -1,0 +1,3630 @@
+{
+  "milestone": "ADH-01..08 Atomic Data Hub v1.0 Ar I/Ar II CR research loop",
+  "date": "2026-12-24",
+  "run_id": "ca800225ad2b",
+  "output_root": "outputs/akd01-akd07/runs/adh-ca800225ad2b",
+  "elapsed_s": 63.40565689999494,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I / Ar II CR closed loop; Ar III closed boundary; no high-charge/ML/inversion/instrument expansion",
+  "inventory": {
+    "schema_version": "atomic-data-hub-inventory/1.0.0",
+    "scope": "Ar I / Ar II CR closed loop; Ar III only closed charge-exchange boundary; no high-charge/ML/inversion/instrument expansion",
+    "research_only": true,
+    "production_admission": false,
+    "core_modules": {
+      "SourceRegistry": "src/arspectwin/atomic/data_hub/registry.py",
+      "DataAdapter_and_models": "src/arspectwin/atomic/data_hub/adapters.py + models.py",
+      "AtomicCatalog": "src/arspectwin/atomic/data_hub/catalog.py",
+      "QualityGate": "src/arspectwin/atomic/data_hub/quality.py",
+      "ComputeBackend_FAC": "src/arspectwin/atomic/data_hub/fac_backend.py",
+      "GapAnalyzer": "src/arspectwin/atomic/data_hub/gaps.py",
+      "DatasetBuilder": "src/arspectwin/atomic/data_hub/dataset_builder.py",
+      "DataWorkbench_CLI": "src/arspectwin/atomic/data_hub/workbench.py + __main__.py"
+    },
+    "reused_existing_assets_and_code": {
+      "local_data_index": "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json",
+      "manifests": "data/manifests/*.yaml",
+      "atomic_parsers": "src/arspectwin/atomic/{nist,lxcat,adf_parsers}.py + scripts/akd_open_adas_research.py",
+      "kinetic_contracts": "src/arspectwin/atomic/kinetic_data.py + src/arspectwin/kinetics/system.py",
+      "cr_research_baseline": "scripts/run_akd19_23_cr_full_research.py",
+      "unified_research_model": "scripts/ar_i_ii_cr_model.py",
+      "fac_external_env": "WSL2 $HOME/akd-fac (FAC 1.1.5 pfac), existing outputs under outputs/akd01-akd07/fac",
+      "recomb_closure_scripts": "scripts/run_akd40_recombination_closure.py + run_akd41_rr_dr_decomposition.py",
+      "4d4f_fac_scripts": "scripts/run_akd42_ar1_ar2_crosschecks.py + run_akd43_ar2_4d4f_487p99.py"
+    },
+    "migration_map": [
+      {
+        "existing": "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json + data/manifests",
+        "hub": "SourceRegistry",
+        "action": "register metadata/hashes; no moving raw files"
+      },
+      {
+        "existing": "NIST/LXCat/ADF04/ADF07/ADF11/NIFS/FAC parsers",
+        "hub": "adapters.NormalizedBundle",
+        "action": "wrap and preserve source mapping/units; no parser rewrite of frozen contracts"
+      },
+      {
+        "existing": "AKD-12 candidate CSV/JSON",
+        "hub": "AtomicCatalog layer=normalized_candidate",
+        "action": "register and query; raw/derived restricted data stay local"
+      },
+      {
+        "existing": "outputs/akd01-akd07/fac + scripts/fac_inputs",
+        "hub": "FacBackend",
+        "action": "add controlled config/run/import/status/cancel wrapper"
+      },
+      {
+        "existing": "AKD-23 53-state AtomicKineticDataset",
+        "hub": "DatasetBuilder layer=frozen_cr_dataset",
+        "action": "preserve, reproduce and freeze checksum in new manifest"
+      },
+      {
+        "existing": "AKD-47..56 unified closure",
+        "hub": "GapAnalyzer + DatasetBuilder research_scenario",
+        "action": "promote fixed-priority gap matrix and explicit scenarios"
+      }
+    ],
+    "principles": [
+      "no parallel solver or parallel atomic-data system",
+      "no moving/renaming frozen artifacts; no change to physical results",
+      "effective ADF11 coefficients remain separate from state-resolved processes",
+      "missing/conflicting data never silently zero-filled or fabricated",
+      "raw/restricted/local data never tracked or uploaded",
+      "independent review remains pending and is not auto-marked by scripts"
+    ]
+  },
+  "catalog": {
+    "catalog_path": "D:\\Dev\\Projects\\ArSpecTwin\\data\\catalog\\atomic_data_hub_catalog.json",
+    "asset_count": 24,
+    "states": {
+      "pending_verification": 16,
+      "rejected_conflict": 1,
+      "research_usable": 7
+    },
+    "layers": {
+      "raw_source": 8,
+      "normalized_candidate": 11,
+      "theory_raw": 4,
+      "frozen_cr_dataset": 1
+    },
+    "adapters": {
+      "nist_asd_tsv": 3,
+      "lxcat_txt": 2,
+      "error": 1,
+      "adf04_research": 3,
+      "adf07": 3,
+      "adf11_research": 2,
+      "nifs_photoabsorption_table_iii": 1,
+      "json_or_derived": 5,
+      "fac_ascii_existing": 2,
+      "fac_controlled_ci": 1,
+      "fac_controlled_rr": 1
+    },
+    "missing_files": [],
+    "catalog_path_local": "data/catalog/atomic_data_hub_catalog.json",
+    "tracked_snapshot": "docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json",
+    "query_counts": {
+      "by_species_ArII": 20,
+      "by_process_recombination": 5,
+      "by_process_ionization": 13,
+      "by_source_NIST": 5,
+      "by_quality_research_usable": 7,
+      "by_layer_frozen_cr_dataset": 1,
+      "by_category_cross_section": 3,
+      "by_category_effective_coefficient": 2
+    },
+    "query_rows_by_key": {
+      "by_species_ArII": [
+        {
+          "asset_id": "akd17_state_mapping_and_nist_transitions",
+          "name": "AKD-17 53-state NIST target mapping and selected transition identities",
+          "source": "AKD-17 local mapping/identity tables",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "mixed",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 218,
+          "limitations": [
+            "NIST mapping is a research target-state selection; 40 no-A pairs and source-order conflicts remain explicit"
+          ]
+        },
+        {
+          "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+          "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+          "source": "AKD-23 research CR-Full v1.0 dataset",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 1543,
+          "limitations": [
+            "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+            "not physically converged; preserved read-only for reproduction"
+          ]
+        },
+        {
+          "asset_id": "fac_akd18_ar2_large_structure_rates",
+          "name": "AKD-18 FAC Ar II large-config structure and rates",
+          "source": "FAC 1.1.5 WSL pfac local run (AKD-18)",
+          "species": [
+            "ArII",
+            "ArIII"
+          ],
+          "category": "mixed",
+          "layer": "theory_raw",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "fac_ascii_existing",
+          "records": 131,
+          "limitations": [
+            "configuration-space convergence audit output; unvalidated absolute data"
+          ]
+        },
+        {
+          "asset_id": "fac_akd33_ar2_excitation_ionization",
+          "name": "AKD-33 FAC Ar II excited-state excitation/ionization",
+          "source": "FAC 1.1.5 WSL pfac local run (AKD-33)",
+          "species": [
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "theory_raw",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "fac_ascii_existing",
+          "records": 625,
+          "limitations": [
+            "FAC distorted-wave theoretical candidate; absolute rate units and state mapping pending verification",
+            "no experimental validation; not admitted to production"
+          ]
+        },
+        {
+          "asset_id": "fac_akd42_43_4d4f_derived_candidate",
+          "name": "AKD-42/43 derived FAC Ar II 4D/4F ionization candidate",
+          "source": "Derived from FAC AKD-18/33 local outputs",
+          "species": [
+            "ArII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "derived candidate used only in research scenario; absolute scale and shape disputed vs ADF07",
+            "FAC output unit convention requires explicit verification before admission"
+          ]
+        },
+        {
+          "asset_id": "fac_pfac_ar_ii",
+          "name": "FAC 1.1.5 / pfac independent WSL calculations",
+          "source": "FAC 1.1.5 / pfac independent WSL calculations",
+          "species": [
+            "ArI",
+            "ArII"
+          ],
+          "category": "mixed",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "lxcat_4s_mixing",
+          "name": "LXCat NGFSRDW 4s-mixing Ar",
+          "source": "LXCat NGFSRDW 4s-mixing Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "rejected_conflict",
+          "quality_grade": "rejected",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "error",
+          "records": 0,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_ngfsrdw_ar",
+          "name": "LXCat NGFSRDW Ar",
+          "source": "LXCat NGFSRDW Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 4,
+          "files_present": 4,
+          "adapter": "lxcat_txt",
+          "records": 39,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_puech_ar",
+          "name": "LXCat Puech Ar",
+          "source": "LXCat Puech Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "lxcat_txt",
+          "records": 42,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "nifs_photoabsorption_ar",
+          "name": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "recombination",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "nifs_photoabsorption_table_iii",
+          "records": 197,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nist_ar_ii_vacuum",
+          "name": "NIST ASD 5.12 Ar II",
+          "source": "NIST ASD 5.12 Ar II",
+          "species": [
+            "ArI",
+            "ArII"
+          ],
+          "category": "atomic_structure",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "nist_asd_tsv",
+          "records": 2882,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nist_ar_iii_vacuum",
+          "name": "NIST ASD 5.12 Ar III",
+          "source": "NIST ASD 5.12 Ar III",
+          "species": [
+            "ArI",
+            "ArIII",
+            "ArII"
+          ],
+          "category": "atomic_structure",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "nist_asd_tsv",
+          "records": 533,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf04_cllike",
+          "name": "OPEN-ADAS ADF04 cllike_dcg07",
+          "source": "OPEN-ADAS ADF04 cllike_dcg07",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "collision_strength",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf04_research",
+          "records": 820,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf04_ssh42",
+          "name": "OPEN-ADAS ADF04 ssh42_cs_ic",
+          "source": "OPEN-ADAS ADF04 ssh42_cs_ic",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "collision_strength",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf04_research",
+          "records": 141246,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf04_ssh42_ar2",
+          "name": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+          "source": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+          "species": [
+            "ArII"
+          ],
+          "category": "collision_strength",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf04_research",
+          "records": 493142,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_ca09",
+          "name": "OPEN-ADAS ADF07 ca09 CADW",
+          "source": "OPEN-ADAS ADF07 ca09 CADW",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_dere07",
+          "name": "OPEN-ADAS ADF07 dere07",
+          "source": "OPEN-ADAS ADF07 dere07",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_szd97",
+          "name": "OPEN-ADAS ADF07 szd97",
+          "source": "OPEN-ADAS ADF07 szd97",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 3,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_acd89",
+          "name": "OPEN-ADAS ADF11 ACD acd89",
+          "source": "OPEN-ADAS ADF11 ACD acd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_scd89",
+          "name": "OPEN-ADAS ADF11 SCD scd89",
+          "source": "OPEN-ADAS ADF11 SCD scd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        }
+      ],
+      "by_process_recombination": [
+        {
+          "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+          "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+          "source": "AKD-23 research CR-Full v1.0 dataset",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 1543,
+          "limitations": [
+            "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+            "not physically converged; preserved read-only for reproduction"
+          ]
+        },
+        {
+          "asset_id": "fac_pfac_ar_ii",
+          "name": "FAC 1.1.5 / pfac independent WSL calculations",
+          "source": "FAC 1.1.5 / pfac independent WSL calculations",
+          "species": [
+            "ArI",
+            "ArII"
+          ],
+          "category": "mixed",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nifs_photoabsorption_ar",
+          "name": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "recombination",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "nifs_photoabsorption_table_iii",
+          "records": 197,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_acd89",
+          "name": "OPEN-ADAS ADF11 ACD acd89",
+          "source": "OPEN-ADAS ADF11 ACD acd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_scd89",
+          "name": "OPEN-ADAS ADF11 SCD scd89",
+          "source": "OPEN-ADAS ADF11 SCD scd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        }
+      ],
+      "by_process_ionization": [
+        {
+          "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+          "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+          "source": "AKD-23 research CR-Full v1.0 dataset",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 1543,
+          "limitations": [
+            "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+            "not physically converged; preserved read-only for reproduction"
+          ]
+        },
+        {
+          "asset_id": "fac_akd18_ar2_large_structure_rates",
+          "name": "AKD-18 FAC Ar II large-config structure and rates",
+          "source": "FAC 1.1.5 WSL pfac local run (AKD-18)",
+          "species": [
+            "ArII",
+            "ArIII"
+          ],
+          "category": "mixed",
+          "layer": "theory_raw",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "fac_ascii_existing",
+          "records": 131,
+          "limitations": [
+            "configuration-space convergence audit output; unvalidated absolute data"
+          ]
+        },
+        {
+          "asset_id": "fac_akd33_ar2_excitation_ionization",
+          "name": "AKD-33 FAC Ar II excited-state excitation/ionization",
+          "source": "FAC 1.1.5 WSL pfac local run (AKD-33)",
+          "species": [
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "theory_raw",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "fac_ascii_existing",
+          "records": 625,
+          "limitations": [
+            "FAC distorted-wave theoretical candidate; absolute rate units and state mapping pending verification",
+            "no experimental validation; not admitted to production"
+          ]
+        },
+        {
+          "asset_id": "fac_akd42_43_4d4f_derived_candidate",
+          "name": "AKD-42/43 derived FAC Ar II 4D/4F ionization candidate",
+          "source": "Derived from FAC AKD-18/33 local outputs",
+          "species": [
+            "ArII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "derived candidate used only in research scenario; absolute scale and shape disputed vs ADF07",
+            "FAC output unit convention requires explicit verification before admission"
+          ]
+        },
+        {
+          "asset_id": "fac_pfac_ar_ii",
+          "name": "FAC 1.1.5 / pfac independent WSL calculations",
+          "source": "FAC 1.1.5 / pfac independent WSL calculations",
+          "species": [
+            "ArI",
+            "ArII"
+          ],
+          "category": "mixed",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "lxcat_4s_mixing",
+          "name": "LXCat NGFSRDW 4s-mixing Ar",
+          "source": "LXCat NGFSRDW 4s-mixing Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "rejected_conflict",
+          "quality_grade": "rejected",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "error",
+          "records": 0,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_ngfsrdw_ar",
+          "name": "LXCat NGFSRDW Ar",
+          "source": "LXCat NGFSRDW Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 4,
+          "files_present": 4,
+          "adapter": "lxcat_txt",
+          "records": 39,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_puech_ar",
+          "name": "LXCat Puech Ar",
+          "source": "LXCat Puech Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "lxcat_txt",
+          "records": 42,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_ca09",
+          "name": "OPEN-ADAS ADF07 ca09 CADW",
+          "source": "OPEN-ADAS ADF07 ca09 CADW",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_dere07",
+          "name": "OPEN-ADAS ADF07 dere07",
+          "source": "OPEN-ADAS ADF07 dere07",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_szd97",
+          "name": "OPEN-ADAS ADF07 szd97",
+          "source": "OPEN-ADAS ADF07 szd97",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 3,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_acd89",
+          "name": "OPEN-ADAS ADF11 ACD acd89",
+          "source": "OPEN-ADAS ADF11 ACD acd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_scd89",
+          "name": "OPEN-ADAS ADF11 SCD scd89",
+          "source": "OPEN-ADAS ADF11 SCD scd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        }
+      ],
+      "by_source_NIST": [
+        {
+          "asset_id": "akd17_state_mapping_and_nist_transitions",
+          "name": "AKD-17 53-state NIST target mapping and selected transition identities",
+          "source": "AKD-17 local mapping/identity tables",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "mixed",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 218,
+          "limitations": [
+            "NIST mapping is a research target-state selection; 40 no-A pairs and source-order conflicts remain explicit"
+          ]
+        },
+        {
+          "asset_id": "derived_ar_i_15state_candidate",
+          "name": "Derived research candidate (LXCat Puech + NGFSRDW + 4s-mixing + NIST/M2 lines)",
+          "source": "Derived research candidate (LXCat Puech + NGFSRDW + 4s-mixing + NIST/M2 lines)",
+          "species": [
+            "ArI"
+          ],
+          "category": "mixed",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "derived_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "json_or_derived",
+          "records": 154,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nist_ar_i_vacuum",
+          "name": "NIST ASD 5.12 Ar I",
+          "source": "NIST ASD 5.12 Ar I",
+          "species": [
+            "ArI"
+          ],
+          "category": "atomic_structure",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "nist_asd_tsv",
+          "records": 485,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nist_ar_ii_vacuum",
+          "name": "NIST ASD 5.12 Ar II",
+          "source": "NIST ASD 5.12 Ar II",
+          "species": [
+            "ArI",
+            "ArII"
+          ],
+          "category": "atomic_structure",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "nist_asd_tsv",
+          "records": 2882,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "nist_ar_iii_vacuum",
+          "name": "NIST ASD 5.12 Ar III",
+          "source": "NIST ASD 5.12 Ar III",
+          "species": [
+            "ArI",
+            "ArIII",
+            "ArII"
+          ],
+          "category": "atomic_structure",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "nist_asd_tsv",
+          "records": 533,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        }
+      ],
+      "by_quality_research_usable": [
+        {
+          "asset_id": "akd17_state_mapping_and_nist_transitions",
+          "name": "AKD-17 53-state NIST target mapping and selected transition identities",
+          "source": "AKD-17 local mapping/identity tables",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "mixed",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 218,
+          "limitations": [
+            "NIST mapping is a research target-state selection; 40 no-A pairs and source-order conflicts remain explicit"
+          ]
+        },
+        {
+          "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+          "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+          "source": "AKD-23 research CR-Full v1.0 dataset",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 1543,
+          "limitations": [
+            "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+            "not physically converged; preserved read-only for reproduction"
+          ]
+        },
+        {
+          "asset_id": "fac_akd42_43_4d4f_derived_candidate",
+          "name": "AKD-42/43 derived FAC Ar II 4D/4F ionization candidate",
+          "source": "Derived from FAC AKD-18/33 local outputs",
+          "species": [
+            "ArII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 2,
+          "limitations": [
+            "derived candidate used only in research scenario; absolute scale and shape disputed vs ADF07",
+            "FAC output unit convention requires explicit verification before admission"
+          ]
+        },
+        {
+          "asset_id": "nifs_photoabsorption_ar",
+          "name": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "recombination",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "public_scientific_data_with_review",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "nifs_photoabsorption_table_iii",
+          "records": 197,
+          "limitations": [
+            "research_only; production_admission=false"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_ca09",
+          "name": "OPEN-ADAS ADF07 ca09 CADW",
+          "source": "OPEN-ADAS ADF07 ca09 CADW",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_dere07",
+          "name": "OPEN-ADAS ADF07 dere07",
+          "source": "OPEN-ADAS ADF07 dere07",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf07_szd97",
+          "name": "OPEN-ADAS ADF07 szd97",
+          "source": "OPEN-ADAS ADF07 szd97",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "rate_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "adf07",
+          "records": 3,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        }
+      ],
+      "by_layer_frozen_cr_dataset": [
+        {
+          "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+          "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+          "source": "AKD-23 research CR-Full v1.0 dataset",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "quality_state": "research_usable",
+          "quality_grade": "research_baseline",
+          "license_status": "independent_local_theoretical_candidate",
+          "redistribution_allowed": "review_required",
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "json_or_derived",
+          "records": 1543,
+          "limitations": [
+            "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+            "not physically converged; preserved read-only for reproduction"
+          ]
+        }
+      ],
+      "by_category_cross_section": [
+        {
+          "asset_id": "lxcat_4s_mixing",
+          "name": "LXCat NGFSRDW 4s-mixing Ar",
+          "source": "LXCat NGFSRDW 4s-mixing Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "rejected_conflict",
+          "quality_grade": "rejected",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 3,
+          "files_present": 3,
+          "adapter": "error",
+          "records": 0,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_ngfsrdw_ar",
+          "name": "LXCat NGFSRDW Ar",
+          "source": "LXCat NGFSRDW Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 4,
+          "files_present": 4,
+          "adapter": "lxcat_txt",
+          "records": 39,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        },
+        {
+          "asset_id": "lxcat_puech_ar",
+          "name": "LXCat Puech Ar",
+          "source": "LXCat Puech Ar",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "cross_section",
+          "layer": "raw_source",
+          "quality_state": "pending_verification",
+          "quality_grade": "C_candidate",
+          "license_status": "restricted_local_research_only",
+          "redistribution_allowed": false,
+          "file_count": 1,
+          "files_present": 1,
+          "adapter": "lxcat_txt",
+          "records": 42,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution"
+          ]
+        }
+      ],
+      "by_category_effective_coefficient": [
+        {
+          "asset_id": "open_adas_adf11_acd89",
+          "name": "OPEN-ADAS ADF11 ACD acd89",
+          "source": "OPEN-ADAS ADF11 ACD acd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        },
+        {
+          "asset_id": "open_adas_adf11_scd89",
+          "name": "OPEN-ADAS ADF11 SCD scd89",
+          "source": "OPEN-ADAS ADF11 SCD scd89",
+          "species": [
+            "ArI",
+            "ArII",
+            "ArIII"
+          ],
+          "category": "effective_coefficient",
+          "layer": "normalized_candidate",
+          "quality_state": "pending_verification",
+          "quality_grade": "B_reference_scope",
+          "license_status": "owner_authorized_personal_research_only",
+          "redistribution_allowed": false,
+          "file_count": 2,
+          "files_present": 2,
+          "adapter": "adf11_research",
+          "records": 18,
+          "limitations": [
+            "research_only; production_admission=false",
+            "restricted/local-only; raw and derived values not for redistribution",
+            "ADF effective tables must not be split into state-resolved processes"
+          ]
+        }
+      ]
+    }
+  },
+  "quality_gate": {
+    "rows": [
+      {
+        "asset_id": "akd17_state_mapping_and_nist_transitions",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "json_or_derived",
+        "records": 218,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "json_or_derived",
+        "records": 1543,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "derived_ar_i_15state_candidate",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "json_or_derived",
+        "records": 154,
+        "license_status": "derived_local_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 1,
+        "file_count": 1
+      },
+      {
+        "asset_id": "fac_akd18_ar2_large_structure_rates",
+        "state": "pending_verification",
+        "quality_grade": "C_candidate",
+        "adapter": "fac_ascii_existing",
+        "records": 131,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "fac_akd33_ar2_excitation_ionization",
+        "state": "pending_verification",
+        "quality_grade": "C_candidate",
+        "adapter": "fac_ascii_existing",
+        "records": 625,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "fac_akd42_43_4d4f_derived_candidate",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "json_or_derived",
+        "records": 2,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "fac_pfac_ar_ii",
+        "state": "pending_verification",
+        "quality_grade": "C_candidate",
+        "adapter": "json_or_derived",
+        "records": 2,
+        "license_status": "independent_local_theoretical_candidate",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "lxcat_4s_mixing",
+        "state": "rejected_conflict",
+        "quality_grade": "rejected",
+        "adapter": "error",
+        "records": 0,
+        "license_status": "restricted_local_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 1,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "lxcat_ngfsrdw_ar",
+        "state": "pending_verification",
+        "quality_grade": "C_candidate",
+        "adapter": "lxcat_txt",
+        "records": 39,
+        "license_status": "restricted_local_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 4,
+        "file_count": 4
+      },
+      {
+        "asset_id": "lxcat_puech_ar",
+        "state": "pending_verification",
+        "quality_grade": "C_candidate",
+        "adapter": "lxcat_txt",
+        "records": 42,
+        "license_status": "restricted_local_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 1,
+        "file_count": 1
+      },
+      {
+        "asset_id": "nifs_photoabsorption_ar",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "nifs_photoabsorption_table_iii",
+        "records": 197,
+        "license_status": "public_scientific_data_with_review",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "nist_ar_i_vacuum",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "nist_asd_tsv",
+        "records": 485,
+        "license_status": "public_scientific_data_with_review",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 1,
+        "file_count": 1
+      },
+      {
+        "asset_id": "nist_ar_ii_vacuum",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "nist_asd_tsv",
+        "records": 2882,
+        "license_status": "public_scientific_data_with_review",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 1,
+        "file_count": 1
+      },
+      {
+        "asset_id": "nist_ar_iii_vacuum",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "nist_asd_tsv",
+        "records": 533,
+        "license_status": "public_scientific_data_with_review",
+        "redistribution_allowed": "review_required",
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 1,
+        "file_count": 1
+      },
+      {
+        "asset_id": "open_adas_adf04_cllike",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "adf04_research",
+        "records": 820,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf04_ssh42",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "adf04_research",
+        "records": 141246,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf04_ssh42_ar2",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "adf04_research",
+        "records": 493142,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf07_ca09",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "adf07",
+        "records": 18,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf07_dere07",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "adf07",
+        "records": 18,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf07_szd97",
+        "state": "research_usable",
+        "quality_grade": "research_baseline",
+        "adapter": "adf07",
+        "records": 3,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 3,
+        "file_count": 3
+      },
+      {
+        "asset_id": "open_adas_adf11_acd89",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "adf11_research",
+        "records": 18,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      },
+      {
+        "asset_id": "open_adas_adf11_scd89",
+        "state": "pending_verification",
+        "quality_grade": "B_reference_scope",
+        "adapter": "adf11_research",
+        "records": 18,
+        "license_status": "owner_authorized_personal_research_only",
+        "redistribution_allowed": false,
+        "production_admission": false,
+        "failed_check_count": 0,
+        "warning_count": 2,
+        "files_present": 2,
+        "file_count": 2
+      }
+    ],
+    "missing_files": []
+  },
+  "gap_analysis": {
+    "gap_count": 5,
+    "gaps": [
+      {
+        "gap_id": "GAP-P0-RECOMB-AR2-AR1",
+        "priority": "P0",
+        "area": "Ar II -> Ar I low-charge recombination (RR/DR/cascade)",
+        "description": "State-resolved RR/DR/cascade is missing; ATM-01 C-grade effective hypothesis is ~41x ADF11 ACD stage1 and changes Ar I/II/III fractions by an order of magnitude.",
+        "current_status": "OPEN_BLOCKER",
+        "missing_or_conflict": "No state-resolved low-charge Ar II->Ar I RR/DR/cascade dataset; ADF11 effective coefficients cannot be decomposed into state processes.",
+        "alternatives": [
+          "FAC RRTable non-resonant RR pilot (supported API, candidate-level only)",
+          "ADF11 ACD stage1/2 effective dual-track comparison (not state-resolved)",
+          "NIFS Milne RR total-channel proxy (spin/degeneracy approximation)",
+          "Seek licensed/open ADF08/ADF09/state-resolved theoretical data"
+        ],
+        "recomputation_allowed": true,
+        "fac_calc_type": "rr",
+        "impact_metrics": {
+          "dual_route": {
+            "explicit_atm01_fractions": {
+              "ArI": 0.34709093214073644,
+              "ArII": 0.6111119231849045,
+              "ArIII": 0.04179714467435899
+            },
+            "adf11_te_calibrated_fractions": {
+              "ArI": 0.011323424648400544,
+              "ArII": 0.8204671844499597,
+              "ArIII": 0.16820939090163903
+            },
+            "adf11_stage_route_summary": {
+              "ADF11_effective": {
+                "ArI": 0.004644903828880302,
+                "ArII": 0.9531196990247768,
+                "ArIII": 0.042235397146342925
+              },
+              "explicit_candidate": {
+                "ArI": 0.3470909321407364,
+                "ArII": 0.6111119231849046,
+                "ArIII": 0.041797144674358994
+              },
+              "explicit_ADF11_calibrated": {
+                "ArI": 0.011323424648400544,
+                "ArII": 0.8204671844499597,
+                "ArIII": 0.16820939090163903
+              }
+            },
+            "fac_4d4f_candidate_fractions": {
+              "ArI": 0.3510437122136205,
+              "ArII": 0.6180715150286074,
+              "ArIII": 0.030884772757772298
+            },
+            "note": "absolute populations/line intensities differ by about an order of magnitude between routes"
+          },
+          "note": "impact on populations, fractions, absolute radiance and line ratios recorded by ComparisonRunner"
+        },
+        "recommended_action": "Execute controlled FAC RR pilot into Ar I ground+4s, compare against ADF11/NIFS, keep DR/cascade gap open and do not fabricate rates.",
+        "evidence": [
+          "AKD-40",
+          "AKD-41",
+          "AKD-47..56 unified closure report"
+        ]
+      },
+      {
+        "gap_id": "GAP-P0-AR2-4D4F-IONIZATION",
+        "priority": "P0",
+        "area": "Ar II 4D/4F excited-state ionization",
+        "description": "Ar II 4D/4F dominates Ar II ionization flux (~82.4% at 2 eV reference) and FAC vs ADF07 differs by ~40% at 2 eV with temperature-shape differences of several times.",
+        "current_status": "PARTIAL_OPEN",
+        "missing_or_conflict": "FAC absolute unit/state-mapping validation and independent theory shape/scale not approved; other Ar II excited states remain profile C.",
+        "alternatives": [
+          "Re-run controlled FAC excitation/ionization task and parse/verify units and mapping",
+          "Compare FAC 4D/4F ratio with ADF07 szd97 curves",
+          "Independent theory (e.g. convergent close-coupling) not yet available"
+        ],
+        "recomputation_allowed": true,
+        "fac_calc_type": "excitation_ionization",
+        "impact_metrics": {
+          "ar2_4d4f_flux_fraction": 0.824,
+          "fac_to_adf07_ratio_2eV_range": [
+            0.569,
+            0.611
+          ],
+          "fac_shape_ratio_range_1_4p5eV": [
+            0.265,
+            1.743
+          ]
+        },
+        "recommended_action": "Run controlled Ar II FAC excitation/ionization task, verify columns/units/state mapping against NIST/ADF07, ingest as research candidate and compare CR scenario.",
+        "evidence": [
+          "AKD-42",
+          "AKD-43",
+          "AKD-49"
+        ]
+      },
+      {
+        "gap_id": "GAP-P0-AR1-4S4P-IONIZATION",
+        "priority": "P0",
+        "area": "Ar I 4s/4p excitation-state ionization",
+        "description": "FAC-calibrated Ar I 4s rate is 66-146x profile C; at high metastable populations contribution can reach 5.7%-85.9% of Ar I ionization.",
+        "current_status": "PARTIAL_OPEN",
+        "missing_or_conflict": "Absolute Ar I 4s/4p ionization units not independently approved; metastable transport/quenching not modeled.",
+        "alternatives": [
+          "Generate controlled FAC Ar I excited-state excitation/ionization config",
+          "Use ADF07 ground ionization only as anchor with explicit C-grade flag",
+          "Acquire independent absolute cross-section measurements/theory"
+        ],
+        "recomputation_allowed": true,
+        "fac_calc_type": "excitation_ionization",
+        "impact_metrics": {
+          "high_metastable_fraction_range": {
+            "10x": 0.057,
+            "100x": 0.379,
+            "1000x": 0.859
+          },
+          "fac_vs_profile_C_ratio": [
+            66.0,
+            146.0
+          ]
+        },
+        "recommended_action": "Generate FAC Ar I 4s/4p task config; do not replace baseline without independent validation; record high-metastable sensitivity.",
+        "evidence": [
+          "AKD-39",
+          "AKD-49"
+        ]
+      },
+      {
+        "gap_id": "GAP-P1-AR2-487P99",
+        "priority": "P1",
+        "area": "Ar II 4p 2D*/2P* levels, transitions and collision channels for 487.99 nm",
+        "description": "487.99 nm air (488.1226 nm vacuum) requires occasional 4p 2D*5/2 candidate ArII:T34; ADF04 duplicate index35/index49 identity requires manual approval.",
+        "current_status": "PARTIAL_PENDING_MANUAL_APPROVAL",
+        "missing_or_conflict": "Manual approval of T34 identity, 0.565 eV energy gap and complete collision/A/mapping data; not written into 53-state baseline.",
+        "alternatives": [
+          "E1 evidence arbitration selected ADF index35 (A=8.79e7 vs NIST 8.23e7) and rejected index49",
+          "54-state scenario-only demonstration",
+          "FAC excitation/structure task for Ar II 4p configuration"
+        ],
+        "recomputation_allowed": true,
+        "fac_calc_type": "excitation_ionization",
+        "impact_metrics": {
+          "candidate_ratio_488p12_over_480p74": 0.409,
+          "candidate_radiance_W_m2_sr": 0.000514
+        },
+        "recommended_action": "Keep T34 as research candidate pending human approval; generate FAC Ar II 4p config for collision cross-check; do not silently merge into baseline.",
+        "evidence": [
+          "AKD-44",
+          "AKD-50"
+        ]
+      },
+      {
+        "gap_id": "GAP-P1-NO-A-MAPPING-CONFLICTS",
+        "priority": "P1",
+        "area": "NIST transitions without A and source energy-order mapping conflicts",
+        "description": "40 NIST pairs without A and 40 ADF/NIST energy-order conflicts remain explicit missing/conflict items; never zero-filled or silently remapped.",
+        "current_status": "OPEN_EXPLICIT_MISSING",
+        "missing_or_conflict": "Source A values missing and ADF/NIST mapping order conflicts require per-line manual arbitration.",
+        "alternatives": [
+          "Manual line-by-line adjudication of NIST/ADF identities",
+          "FAC radiative/structure calculation as theoretical candidate (A values require independent validation)",
+          "Keep missing/conflict items out of baseline"
+        ],
+        "recomputation_allowed": true,
+        "fac_calc_type": "structure",
+        "impact_metrics": {
+          "transition_pairs": {
+            "no_A_pairs": 40,
+            "energy_order_conflicts": 40
+          },
+          "affected_visible_lines_note": "candidate identities are listed in AKD-50 audit"
+        },
+        "recommended_action": "Preserve explicit missing/conflict records in catalog/dataset manifest; do not allocate rates by nearest-energy guessing.",
+        "evidence": [
+          "AKD-17",
+          "AKD-24",
+          "AKD-32",
+          "AKD-50"
+        ]
+      }
+    ],
+    "generated_fac_configs": {
+      "adh_gap_ar2_4d4f_ci": {
+        "task_id": "adh_gap_ar2_4d4f_ci",
+        "calc_type": "excitation_ionization",
+        "species": "ar2",
+        "configs": {
+          "g": "1s2 2s2 2p6 3s2 3p5",
+          "s": "1s2 2s2 2p6 3s2 3p4 4s1",
+          "p": "1s2 2s2 2p6 3s2 3p4 4p1",
+          "d": "1s2 2s2 2p6 3s2 3p4 3d1",
+          "s5": "1s2 2s2 2p6 3s2 3p4 5s1",
+          "p5": "1s2 2s2 2p6 3s2 3p4 5p1",
+          "d4": "1s2 2s2 2p6 3s2 3p4 4d1",
+          "ion": "1s2 2s2 2p6 3s2 3p4"
+        },
+        "lower_groups": [
+          "g",
+          "s",
+          "p",
+          "d",
+          "s5",
+          "p5",
+          "d4"
+        ],
+        "upper_groups": [
+          "ion"
+        ],
+        "temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "output_prefix": "adh_ar2_ci",
+        "mode": "local_wsl",
+        "existing_directory": null,
+        "notes": [
+          "P0 Ar II 4D/4F ionization gap; controlled pfac CITable/MaxwellRate template"
+        ],
+        "research_only": true
+      },
+      "adh_gap_ar1_4s4p_ci": {
+        "task_id": "adh_gap_ar1_4s4p_ci",
+        "calc_type": "excitation_ionization",
+        "species": "ar1",
+        "configs": {
+          "g": "1s2 2s2 2p6 3s2 3p6",
+          "s": "1s2 2s2 2p6 3s2 3p5 4s1",
+          "p": "1s2 2s2 2p6 3s2 3p5 4p1",
+          "ion": "1s2 2s2 2p6 3s2 3p5"
+        },
+        "lower_groups": [
+          "g",
+          "s",
+          "p"
+        ],
+        "upper_groups": [
+          "ion"
+        ],
+        "temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "output_prefix": "adh_ar1_ci",
+        "mode": "local_wsl",
+        "existing_directory": null,
+        "notes": [
+          "P0 Ar I 4s/4p ionization gap; controlled pfac template"
+        ],
+        "research_only": true
+      },
+      "adh_gap_ar2_rr_ar1": {
+        "task_id": "adh_gap_ar2_rr_ar1",
+        "calc_type": "rr",
+        "species": "ar2",
+        "configs": {
+          "rn_ground": "1s2 2s2 2p6 3s2 3p6",
+          "rn_4s": "1s2 2s2 2p6 3s2 3p5 4s1",
+          "ar2_ground": "1s2 2s2 2p6 3s2 3p5"
+        },
+        "lower_groups": [
+          "rn_ground",
+          "rn_4s"
+        ],
+        "upper_groups": [
+          "ar2_ground"
+        ],
+        "temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "output_prefix": "adh_ar2_rr",
+        "mode": "local_wsl",
+        "existing_directory": null,
+        "notes": [
+          "P0 Ar II->Ar I RR pilot only; DR/cascade unsupported by current FAC runtime (no DRTable)",
+          "tests temperature grid in eV used only for Maxwellian averaging of printed RR cross sections"
+        ],
+        "research_only": true
+      }
+    },
+    "unsupported_capabilities": [
+      {
+        "gap_id": "GAP-P0-RECOMB-AR2-AR1",
+        "capability": "dielectronic recombination (DR) and full cascade",
+        "supported": false,
+        "reason": "FAC/pfac runtime exposes RRTable (RR/photoionization) but no DRTable; multi-step DR/cascade requires additional code/config and independent validation",
+        "no_fake_output": true
+      },
+      {
+        "gap_id": "GAP-P1-NO-A-MAPPING-CONFLICTS",
+        "capability": "automatic radiative A evidence resolution for missing lines",
+        "supported": false,
+        "reason": "missing A and source mapping conflicts require manual adjudication; not fabricated by gap analyzer",
+        "no_fake_output": true
+      }
+    ],
+    "no_parameterized_rates_from_gaps": true
+  },
+  "chain_a": {
+    "status": "PASS",
+    "catalog_asset_count": 22,
+    "catalog_states": {
+      "pending_verification": 14,
+      "rejected_conflict": 1,
+      "research_usable": 7
+    },
+    "catalog_missing_files": [],
+    "quality_gate_rows": 22,
+    "quality_states": {
+      "pending_verification": 14,
+      "rejected_conflict": 1,
+      "research_usable": 7
+    },
+    "dataset_validation": {
+      "schema_version": "atomic-kinetics/1",
+      "origin": "external",
+      "snapshot_id": "akd-ar-cr-full-research-53state-v1.0.0",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "unique_level_ids": true,
+      "unique_transition_ids": true,
+      "unique_process_ids": true,
+      "effective_coefficients_mixed_with_explicit": false,
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "production_admission": false
+    },
+    "dataset_serialization": {
+      "path": "outputs/akd01-akd07/runs/adh-ca800225ad2b/adh_baseline_atomic_kinetic_dataset.json",
+      "bytes": 2118907,
+      "sha256": "090528b679ff2eb21acfe90bb990713bbd03bd4c38542e18ef254384c8994062",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_radiative_plus_kinetic": 1490
+    },
+    "baseline_reference_fractions": {
+      "ArI": 0.34709093214073644,
+      "ArII": 0.6111119231849045,
+      "ArIII": 0.04179714467435899
+    },
+    "dataset_solver_fractions": {
+      "ArI": 0.34709093213911496,
+      "ArII": 0.6111119231630675,
+      "ArIII": 0.041797144697817805
+    },
+    "max_population_relative_difference_vs_old_solver": 5.613829597713732e-10,
+    "max_fraction_difference_vs_old_solver": 2.3458818221300248e-11,
+    "dataset_solver_residual": 3.0460460821897e-20,
+    "dataset_finite_nonnegative": true,
+    "unified_model_steady_fractions": {
+      "ArI": 0.3470909321407364,
+      "ArII": 0.6111119231849046,
+      "ArIII": 0.041797144674358994
+    },
+    "unified_model_vs_baseline_max_fraction_difference": 1.1102230246251565e-16,
+    "visible_line_count_300_900nm": 98,
+    "line_ratio_ArII_480p74_over_434p93": {
+      "numerator_transition": "rad:ArII:T24->ArII:T08",
+      "numerator_wavelength_nm": 480.7363410436666,
+      "denominator_transition": "rad:ArII:T27->ArII:T08",
+      "denominator_wavelength_nm": 434.92857895810477,
+      "ratio": 0.5564216374734495
+    },
+    "line_ratio_ArI_811p75_over_750p59": {
+      "numerator_transition": "rad:ArI:T07->ArI:T02",
+      "numerator_wavelength_nm": 811.7542274493547,
+      "denominator_transition": "rad:ArI:T15->ArI:T05",
+      "denominator_wavelength_nm": 750.5934312306978,
+      "ratio": 1.5456718189014622
+    },
+    "synthetic_spectrum": {
+      "grid_points": 12001,
+      "instrument_fwhm_nm": 0.1,
+      "visible_line_count": 98,
+      "integrated_energy_radiance_W_m2_sr": 0.011940007044709506,
+      "analytic_line_sum_W_m2_sr": 0.011940012740784956,
+      "relative_difference": 4.770577363286555e-07
+    },
+    "manifest": {
+      "path": "outputs/akd01-akd07/runs/adh-ca800225ad2b/adh07_chain_a_dataset_manifest.json",
+      "file_sha256": "b52fdb06e528df8112c9efb7dd8c1b022526cf3622057ecc8abb37b8378af516",
+      "manifest_checksum": "8c675e17431ca6a7e934794ec6a8544ac3280bc11a21710cd3365598382fa1e2",
+      "mode": "research_scenario",
+      "decision": {
+        "mode": "research_scenario",
+        "allowed": true,
+        "reasons": [],
+        "asset_count": 13
+      },
+      "strict_decision": {
+        "mode": "strict",
+        "allowed": false,
+        "reasons": [
+          "strict rejects unqualified asset state=pending_verification: nist_ar_i_vacuum",
+          "strict rejects unqualified asset state=pending_verification: nist_ar_ii_vacuum",
+          "strict rejects unqualified asset state=pending_verification: nist_ar_iii_vacuum",
+          "strict rejects unqualified asset state=pending_verification: lxcat_puech_ar",
+          "strict rejects unqualified asset state=pending_verification: lxcat_ngfsrdw_ar",
+          "strict rejects unqualified asset state=rejected_conflict: lxcat_4s_mixing",
+          "strict rejects unqualified asset state=pending_verification: open_adas_adf04_ssh42",
+          "strict rejects unverified candidate layer=normalized_candidate: open_adas_adf04_ssh42",
+          "strict rejects unqualified asset state=pending_verification: open_adas_adf04_ssh42_ar2",
+          "strict rejects unverified candidate layer=normalized_candidate: open_adas_adf04_ssh42_ar2",
+          "strict rejects unverified candidate layer=normalized_candidate: open_adas_adf07_dere07",
+          "strict rejects unverified candidate layer=normalized_candidate: open_adas_adf07_szd97",
+          "strict rejects unverified candidate layer=normalized_candidate: akd17_state_mapping_and_nist_transitions",
+          "strict rejects unqualified asset state=pending_verification: fac_akd33_ar2_excitation_ionization",
+          "strict rejects unverified candidate layer=theory_raw: fac_akd33_ar2_excitation_ionization",
+          "strict rejects 5 unresolved missing/conflict item(s)"
+        ],
+        "asset_count": 13
+      }
+    },
+    "notes": "Physical inputs unchanged: identical 53-state AKD-23 dataset solved via existing AtomicKineticDataset + RateProcess/solve_population contracts."
+  },
+  "chain_b": {
+    "task_id": "adh_gap_ar2_4d4f_ci",
+    "task_status": "completed",
+    "message": "FAC task completed and outputs passed integrity parsing",
+    "work_directory": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca",
+    "cached_reuse": false,
+    "config_fingerprint": "51886a3b07ca79305c24cffd743f7ce204cb33bba6f3638ed978eb3272ba0ca7",
+    "fac_environment": {
+      "available": true,
+      "returncode": 0,
+      "stdout": "ADH_ENV_JSON={\"version\": \"1.1.5\", \"has_RRTable\": true, \"has_DRTable\": false}",
+      "stderr": "",
+      "version": "1.1.5",
+      "has_RRTable": true,
+      "has_DRTable": false,
+      "environment": "$HOME/akd-fac (pfac in external WSL environment)"
+    },
+    "inputs": {
+      "task_id": "adh_gap_ar2_4d4f_ci",
+      "calc_type": "excitation_ionization",
+      "species": "ar2",
+      "configs": {
+        "g": "1s2 2s2 2p6 3s2 3p5",
+        "s": "1s2 2s2 2p6 3s2 3p4 4s1",
+        "p": "1s2 2s2 2p6 3s2 3p4 4p1",
+        "d": "1s2 2s2 2p6 3s2 3p4 3d1",
+        "s5": "1s2 2s2 2p6 3s2 3p4 5s1",
+        "p5": "1s2 2s2 2p6 3s2 3p4 5p1",
+        "d4": "1s2 2s2 2p6 3s2 3p4 4d1",
+        "ion": "1s2 2s2 2p6 3s2 3p4"
+      },
+      "lower_groups": [
+        "g",
+        "s",
+        "p",
+        "d",
+        "s5",
+        "p5",
+        "d4"
+      ],
+      "upper_groups": [
+        "ion"
+      ],
+      "temperatures_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "output_prefix": "adh_ar2_ci",
+      "mode": "local_wsl",
+      "existing_directory": null,
+      "notes": [
+        "P0 Ar II 4D/4F ionization gap; controlled pfac CITable/MaxwellRate template"
+      ],
+      "research_only": true
+    },
+    "fac_task": {
+      "task_id": "adh_gap_ar2_4d4f_ci",
+      "config_fingerprint": "51886a3b07ca79305c24cffd743f7ce204cb33bba6f3638ed978eb3272ba0ca7",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca",
+      "input_script": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_gap_ar2_4d4f_ci.py",
+      "outputs": {
+        "lev": {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.lev",
+          "role": "theory_raw",
+          "bytes": 18921,
+          "sha256": "d1071f8b976f62d15996e3332f021087e79e5405211bb7488f139623591cf345",
+          "exists": true,
+          "layer": "theory_raw"
+        },
+        "cir": {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.cir",
+          "role": "theory_raw",
+          "bytes": 183456,
+          "sha256": "645364b9d7bf0f3dec232c0b8656748f73c3b2a41395f69db8ff957a840c186d",
+          "exists": true,
+          "layer": "theory_raw"
+        }
+      },
+      "command": [
+        "wsl",
+        "-e",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh_gap_ar2_4d4f_ci.py"
+      ],
+      "exit_code": 0,
+      "message": "FAC task completed and outputs passed integrity parsing",
+      "parsed": {
+        "outputs_expected": {
+          "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_4d4f_ci_51886a3b07ca\\adh_ar2_ci.lev",
+          "cir": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_4d4f_ci_51886a3b07ca\\adh_ar2_ci.cir"
+        },
+        "integrity_ok": true,
+        "levels": [
+          {
+            "index": 0,
+            "energy_eV": 0.0,
+            "parity": "odd",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p5",
+            "tail": "3p+3(3)3"
+          },
+          {
+            "index": 1,
+            "energy_eV": 0.177215216,
+            "parity": "odd",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p5",
+            "tail": "3p-1(1)1"
+          },
+          {
+            "index": 2,
+            "energy_eV": 15.8128061,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.4s1",
+            "tail": "3p+2(4)4.4s+1(1)5"
+          },
+          {
+            "index": 3,
+            "energy_eV": 15.9064132,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.4s1",
+            "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)3"
+          },
+          {
+            "index": 4,
+            "energy_eV": 15.9909514,
+            "parity": "even",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p4.4s1",
+            "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)1"
+          },
+          {
+            "index": 5,
+            "energy_eV": 16.0740244,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d-1(3)5"
+          },
+          {
+            "index": 6,
+            "energy_eV": 16.090951,
+            "parity": "even",
+            "two_j": 7,
+            "degeneracy": 8,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d+1(5)7"
+          },
+          {
+            "index": 7,
+            "energy_eV": 16.1067578,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d-1(3)3"
+          },
+          {
+            "index": 8,
+            "energy_eV": 16.1632205,
+            "parity": "even",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)1"
+          },
+          {
+            "index": 9,
+            "energy_eV": 16.5093385,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.4s1",
+            "tail": "3p+2(4)4.4s+1(1)3"
+          },
+          {
+            "index": 10,
+            "energy_eV": 16.6403399,
+            "parity": "even",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p4.4s1",
+            "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)1"
+          },
+          {
+            "index": 11,
+            "energy_eV": 17.0759717,
+            "parity": "even",
+            "two_j": 7,
+            "degeneracy": 8,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)7"
+          },
+          {
+            "index": 12,
+            "energy_eV": 17.096027,
+            "parity": "even",
+            "two_j": 9,
+            "degeneracy": 10,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d+1(5)9"
+          },
+          {
+            "index": 13,
+            "energy_eV": 17.1697573,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)5"
+          },
+          {
+            "index": 14,
+            "energy_eV": 17.2747885,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)3"
+          },
+          {
+            "index": 15,
+            "energy_eV": 17.6055516,
+            "parity": "even",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d-1(3)1"
+          },
+          {
+            "index": 16,
+            "energy_eV": 17.6763098,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d-1(3)3"
+          },
+          {
+            "index": 17,
+            "energy_eV": 17.7208417,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)5"
+          },
+          {
+            "index": 18,
+            "energy_eV": 17.7886074,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.4s1",
+            "tail": "3p-1(1)1.3p+3(3)4.4s+1(1)3"
+          },
+          {
+            "index": 19,
+            "energy_eV": 17.8009941,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.4s1",
+            "tail": "3p-1(1)1.3p+3(3)4.4s+1(1)5"
+          },
+          {
+            "index": 20,
+            "energy_eV": 17.8154279,
+            "parity": "even",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d+1(5)1"
+          },
+          {
+            "index": 21,
+            "energy_eV": 17.8627843,
+            "parity": "even",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)4.3d+1(5)3"
+          },
+          {
+            "index": 22,
+            "energy_eV": 17.9177258,
+            "parity": "even",
+            "two_j": 7,
+            "degeneracy": 8,
+            "configuration": "3p4.3d1",
+            "tail": "3p+2(4)4.3d-1(3)7"
+          },
+          {
+            "index": 23,
+            "energy_eV": 18.0323339,
+            "parity": "even",
+            "two_j": 5,
+            "degeneracy": 6,
+            "configuration": "3p4.3d1",
+            "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)5"
+          }
+        ],
+        "level_count": 121,
+        "levels_finite_nonnegative_degeneracy": true,
+        "rate_block_count": 504,
+        "rate_table_summary": {
+          "blocks": 504,
+          "rows": 4032,
+          "all_finite": true,
+          "nonnegative_after_temperature": true,
+          "threshold_min_eV": 0.270080567,
+          "threshold_max_eV": 31.198456,
+          "column_names": [
+            "temperature_eV",
+            "fac_cs_integral_column",
+            "fac_rate_column"
+          ],
+          "semantics_note": "column semantics follow FAC table layout; absolute rate units not admitted; relative comparison only"
+        },
+        "rate_columns_note": "FAC .cir columns: temperature_eV, FAC cs integral column, FAC printed rate column. Absolute rate units remain candidate-level pending independent verification; only finite/nonnegative checks and relative task comparisons are claimed.",
+        "stdout_marker": "ADH_FAC_OK"
+      },
+      "cached_reuse": false,
+      "production_admission": false
+    },
+    "outputs": {
+      "lev": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.lev",
+        "role": "theory_raw",
+        "bytes": 18921,
+        "sha256": "d1071f8b976f62d15996e3332f021087e79e5405211bb7488f139623591cf345",
+        "exists": true,
+        "layer": "theory_raw"
+      },
+      "cir": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.cir",
+        "role": "theory_raw",
+        "bytes": 183456,
+        "sha256": "645364b9d7bf0f3dec232c0b8656748f73c3b2a41395f69db8ff957a840c186d",
+        "exists": true,
+        "layer": "theory_raw"
+      }
+    },
+    "parsed_summary": {
+      "outputs_expected": {
+        "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_4d4f_ci_51886a3b07ca\\adh_ar2_ci.lev",
+        "cir": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_4d4f_ci_51886a3b07ca\\adh_ar2_ci.cir"
+      },
+      "integrity_ok": true,
+      "levels": [
+        {
+          "index": 0,
+          "energy_eV": 0.0,
+          "parity": "odd",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p5",
+          "tail": "3p+3(3)3"
+        },
+        {
+          "index": 1,
+          "energy_eV": 0.177215216,
+          "parity": "odd",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p5",
+          "tail": "3p-1(1)1"
+        },
+        {
+          "index": 2,
+          "energy_eV": 15.8128061,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.4s1",
+          "tail": "3p+2(4)4.4s+1(1)5"
+        },
+        {
+          "index": 3,
+          "energy_eV": 15.9064132,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.4s1",
+          "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)3"
+        },
+        {
+          "index": 4,
+          "energy_eV": 15.9909514,
+          "parity": "even",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p4.4s1",
+          "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)1"
+        },
+        {
+          "index": 5,
+          "energy_eV": 16.0740244,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d-1(3)5"
+        },
+        {
+          "index": 6,
+          "energy_eV": 16.090951,
+          "parity": "even",
+          "two_j": 7,
+          "degeneracy": 8,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d+1(5)7"
+        },
+        {
+          "index": 7,
+          "energy_eV": 16.1067578,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d-1(3)3"
+        },
+        {
+          "index": 8,
+          "energy_eV": 16.1632205,
+          "parity": "even",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)1"
+        },
+        {
+          "index": 9,
+          "energy_eV": 16.5093385,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.4s1",
+          "tail": "3p+2(4)4.4s+1(1)3"
+        },
+        {
+          "index": 10,
+          "energy_eV": 16.6403399,
+          "parity": "even",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p4.4s1",
+          "tail": "3p-1(1)1.3p+3(3)2.4s+1(1)1"
+        },
+        {
+          "index": 11,
+          "energy_eV": 17.0759717,
+          "parity": "even",
+          "two_j": 7,
+          "degeneracy": 8,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)7"
+        },
+        {
+          "index": 12,
+          "energy_eV": 17.096027,
+          "parity": "even",
+          "two_j": 9,
+          "degeneracy": 10,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d+1(5)9"
+        },
+        {
+          "index": 13,
+          "energy_eV": 17.1697573,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)5"
+        },
+        {
+          "index": 14,
+          "energy_eV": 17.2747885,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d-1(3)3"
+        },
+        {
+          "index": 15,
+          "energy_eV": 17.6055516,
+          "parity": "even",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d-1(3)1"
+        },
+        {
+          "index": 16,
+          "energy_eV": 17.6763098,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d-1(3)3"
+        },
+        {
+          "index": 17,
+          "energy_eV": 17.7208417,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)5"
+        },
+        {
+          "index": 18,
+          "energy_eV": 17.7886074,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.4s1",
+          "tail": "3p-1(1)1.3p+3(3)4.4s+1(1)3"
+        },
+        {
+          "index": 19,
+          "energy_eV": 17.8009941,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.4s1",
+          "tail": "3p-1(1)1.3p+3(3)4.4s+1(1)5"
+        },
+        {
+          "index": 20,
+          "energy_eV": 17.8154279,
+          "parity": "even",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d+1(5)1"
+        },
+        {
+          "index": 21,
+          "energy_eV": 17.8627843,
+          "parity": "even",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)4.3d+1(5)3"
+        },
+        {
+          "index": 22,
+          "energy_eV": 17.9177258,
+          "parity": "even",
+          "two_j": 7,
+          "degeneracy": 8,
+          "configuration": "3p4.3d1",
+          "tail": "3p+2(4)4.3d-1(3)7"
+        },
+        {
+          "index": 23,
+          "energy_eV": 18.0323339,
+          "parity": "even",
+          "two_j": 5,
+          "degeneracy": 6,
+          "configuration": "3p4.3d1",
+          "tail": "3p-1(1)1.3p+3(3)2.3d+1(5)5"
+        }
+      ],
+      "level_count": 121,
+      "levels_finite_nonnegative_degeneracy": true,
+      "rate_block_count": 504,
+      "rate_table_summary": {
+        "blocks": 504,
+        "rows": 4032,
+        "all_finite": true,
+        "nonnegative_after_temperature": true,
+        "threshold_min_eV": 0.270080567,
+        "threshold_max_eV": 31.198456,
+        "column_names": [
+          "temperature_eV",
+          "fac_cs_integral_column",
+          "fac_rate_column"
+        ],
+        "semantics_note": "column semantics follow FAC table layout; absolute rate units not admitted; relative comparison only"
+      },
+      "rate_columns_note": "FAC .cir columns: temperature_eV, FAC cs integral column, FAC printed rate column. Absolute rate units remain candidate-level pending independent verification; only finite/nonnegative checks and relative task comparisons are claimed.",
+      "stdout_marker": "ADH_FAC_OK"
+    },
+    "verification": {
+      "structure_new_level_count": 121,
+      "structure_old_level_count": 121,
+      "structure_identical_to_existing_AKD33": true,
+      "common_level_indices": 121,
+      "max_abs_energy_difference_vs_AKD33_eV": 1.0000000116860974e-07,
+      "new_rate_blocks": 504,
+      "matched_rate_blocks_with_AKD33": 504,
+      "max_relative_rate_difference_vs_AKD33": 0.00019597596028228097,
+      "output_hashes": {
+        "lev": {
+          "sha256": "d1071f8b976f62d15996e3332f021087e79e5405211bb7488f139623591cf345",
+          "bytes": 18921,
+          "exists": true
+        },
+        "cir": {
+          "sha256": "645364b9d7bf0f3dec232c0b8656748f73c3b2a41395f69db8ff957a840c186d",
+          "bytes": 183456,
+          "exists": true
+        }
+      },
+      "unit_validation": {
+        "rate_table_finite": true,
+        "rate_table_nonnegative_after_temperature": true,
+        "absolute_rate_units_verified": false,
+        "note": "FAC .cir columns finite/nonnegative and structure/rate reproducible; absolute unit/state admission remains candidate-level"
+      },
+      "state_mapping_rows": [
+        {
+          "fac_index": 5,
+          "target_state_id": "ArII:T05",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 5,
+          "fac_energy_eV": 16.0740244,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4D",
+          "nist_j": "5/2",
+          "nist_energy_eV": 16.42557623,
+          "energy_difference_fac_minus_nist_eV": -0.3515518300000018,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 6,
+          "target_state_id": "ArII:T04",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 7,
+          "fac_energy_eV": 16.090951,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4D",
+          "nist_j": "7/2",
+          "nist_energy_eV": 16.40650186,
+          "energy_difference_fac_minus_nist_eV": -0.3155508599999983,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 7,
+          "target_state_id": "ArII:T06",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 3,
+          "fac_energy_eV": 16.1067578,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4D",
+          "nist_j": "3/2",
+          "nist_energy_eV": 16.44411446,
+          "energy_difference_fac_minus_nist_eV": -0.3373566600000011,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 8,
+          "target_state_id": "ArII:T07",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 1,
+          "fac_energy_eV": 16.1632205,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4D",
+          "nist_j": "1/2",
+          "nist_energy_eV": 16.45737782,
+          "energy_difference_fac_minus_nist_eV": -0.29415732000000006,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 11,
+          "target_state_id": "ArII:T14",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 7,
+          "fac_energy_eV": 17.0759717,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4F",
+          "nist_j": "7/2",
+          "nist_energy_eV": 17.69466481,
+          "energy_difference_fac_minus_nist_eV": -0.6186931099999988,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 12,
+          "target_state_id": "ArII:T13",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 9,
+          "fac_energy_eV": 17.096027,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4F",
+          "nist_j": "9/2",
+          "nist_energy_eV": 17.62885633,
+          "energy_difference_fac_minus_nist_eV": -0.532829330000002,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 13,
+          "target_state_id": "ArII:T15",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 5,
+          "fac_energy_eV": 17.1697573,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4F",
+          "nist_j": "5/2",
+          "nist_energy_eV": 17.74309101,
+          "energy_difference_fac_minus_nist_eV": -0.57333371,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        },
+        {
+          "fac_index": 14,
+          "target_state_id": "ArII:T16",
+          "fac_configuration": "3p4.3d1",
+          "fac_two_j": 3,
+          "fac_energy_eV": 17.2747885,
+          "nist_configuration": "3s2.3p4.(3P).3d",
+          "nist_term": "4F",
+          "nist_j": "3/2",
+          "nist_energy_eV": 17.77579262,
+          "energy_difference_fac_minus_nist_eV": -0.501004120000001,
+          "mapping_evidence": "existing AKD-42 config+2J near-term cross-check; not identity approval"
+        }
+      ]
+    },
+    "candidate_ingest": {
+      "asset_id": "fac_adh_chain_b_ar2_4d4f_ionization",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "production_admission": false,
+      "catalog_path": "data/catalog/atomic_data_hub_catalog.json",
+      "preview_csv": "adh_chain_b_fac_ar2_4d4f_candidate_preview.csv"
+    },
+    "cr_scenario_comparison": {
+      "reference_conditions": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18
+      },
+      "baseline_fractions": {
+        "ArI": 0.34709093214073644,
+        "ArII": 0.6111119231849045,
+        "ArIII": 0.04179714467435899
+      },
+      "new_fac_candidate_fractions": {
+        "ArI": 0.3510437106837904,
+        "ArII": 0.6180715123203837,
+        "ArIII": 0.030884776995825796
+      },
+      "existing_AKD43_fac_scenario_fractions": {
+        "ArI": 0.35104371221362063,
+        "ArII": 0.6180715150286074,
+        "ArIII": 0.030884772757772298
+      },
+      "max_new_vs_existing_AKD43_fraction_difference": 4.23805349841766e-09,
+      "baseline_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5564216374734495
+      },
+      "new_fac_scenario_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5564073508636737
+      },
+      "new_fac_scenario_residual": 1.1760944788245887e-20,
+      "new_fac_scenario_physical_inputs": "4D/4F ionization curves replaced from new FAC .cir calibrated to ADF07 ground; paired TBR rebuilt; baseline ADF07 4D/4F kept unchanged outside scenario",
+      "note": "Deterministic reproduction of existing FAC scenario confirms candidate ingestion works; absolute rates still unapproved"
+    },
+    "status": "COMPLETED"
+  },
+  "chain_c": {
+    "task_id": "adh_gap_ar2_rr_ar1",
+    "task_status": "completed",
+    "message": "FAC task completed and outputs passed integrity parsing",
+    "work_directory": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c",
+    "cached_reuse": false,
+    "config_fingerprint": "c4cedc488d4cd6a4cfcceed7fe06a1ac3aa8221cce1282daa011c728b7caf6bc",
+    "inputs": {
+      "task_id": "adh_gap_ar2_rr_ar1",
+      "calc_type": "rr",
+      "species": "ar2",
+      "configs": {
+        "rn_ground": "1s2 2s2 2p6 3s2 3p6",
+        "rn_4s": "1s2 2s2 2p6 3s2 3p5 4s1",
+        "ar2_ground": "1s2 2s2 2p6 3s2 3p5"
+      },
+      "lower_groups": [
+        "rn_ground",
+        "rn_4s"
+      ],
+      "upper_groups": [
+        "ar2_ground"
+      ],
+      "temperatures_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "output_prefix": "adh_ar2_rr",
+      "mode": "local_wsl",
+      "existing_directory": null,
+      "notes": [
+        "P0 Ar II->Ar I RR pilot only; DR/cascade unsupported by current FAC runtime (no DRTable)",
+        "tests temperature grid in eV used only for Maxwellian averaging of printed RR cross sections"
+      ],
+      "research_only": true
+    },
+    "supported_path": "FAC RRTable non-resonant radiative recombination (RR) pilot; DR/cascade remains unsupported",
+    "unsupported_capabilities": [
+      {
+        "gap_id": "GAP-P0-RECOMB-AR2-AR1",
+        "capability": "dielectronic recombination (DR) and full cascade",
+        "supported": false,
+        "reason": "FAC/pfac runtime exposes RRTable (RR/photoionization) but no DRTable; multi-step DR/cascade requires additional code/config and independent validation",
+        "no_fake_output": true
+      }
+    ],
+    "fac_task": {
+      "task_id": "adh_gap_ar2_rr_ar1",
+      "config_fingerprint": "c4cedc488d4cd6a4cfcceed7fe06a1ac3aa8221cce1282daa011c728b7caf6bc",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c",
+      "input_script": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_gap_ar2_rr_ar1.py",
+      "outputs": {
+        "lev": {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.lev",
+          "role": "theory_raw",
+          "bytes": 1264,
+          "sha256": "d254f49482a40d6513cad9a973a819ce324ad119ffcb7f79562386bf1460a25b",
+          "exists": true,
+          "layer": "theory_raw"
+        },
+        "rr": {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.rr",
+          "role": "theory_raw",
+          "bytes": 3928,
+          "sha256": "823116120c58b25e003e72b53f6c8845c2f5822d7f2380d0749de5db2d1bc1b3",
+          "exists": true,
+          "layer": "theory_raw"
+        }
+      },
+      "command": [
+        "wsl",
+        "-e",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh_gap_ar2_rr_ar1.py"
+      ],
+      "exit_code": 0,
+      "message": "FAC task completed and outputs passed integrity parsing",
+      "parsed": {
+        "outputs_expected": {
+          "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_rr_ar1_c4cedc488d4c\\adh_ar2_rr.lev",
+          "rr": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar2_rr_ar1_c4cedc488d4c\\adh_ar2_rr.rr"
+        },
+        "integrity_ok": true,
+        "levels": [
+          {
+            "index": 0,
+            "energy_eV": 0.0,
+            "parity": "even",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p6",
+            "tail": "3p+4(0)0"
+          },
+          {
+            "index": 1,
+            "energy_eV": 10.5053841,
+            "parity": "odd",
+            "two_j": 4,
+            "degeneracy": 5,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)4"
+          },
+          {
+            "index": 2,
+            "energy_eV": 10.5876847,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)2"
+          },
+          {
+            "index": 3,
+            "energy_eV": 10.6811216,
+            "parity": "odd",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)0"
+          },
+          {
+            "index": 4,
+            "energy_eV": 10.8159139,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)2"
+          },
+          {
+            "index": 5,
+            "energy_eV": 14.525398,
+            "parity": "odd",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p5",
+            "tail": "3p+3(3)3"
+          },
+          {
+            "index": 6,
+            "energy_eV": 14.7074889,
+            "parity": "odd",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p5",
+            "tail": "3p-1(1)1"
+          }
+        ],
+        "level_count": 7,
+        "levels_finite_nonnegative_degeneracy": true,
+        "rr_block_count": 8,
+        "rr_columns": [
+          "electron_energy_eV",
+          "sigma_rr_printed",
+          "sigma_pi_printed",
+          "weighted_ostrength"
+        ],
+        "rr_area_unit_note": "FAC PrintRRTable prints cross sections with AREA_AU20 scaling: unit 10^-20 cm^2 = 1e-24 m^2; conversion to m^2 multiplies printed value by 1e-24 (verified from faclib/dbase.c + consts.h)",
+        "rr_positive_finite": true,
+        "rr_temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "rr_maxwellian_rates_m3_s": [
+          {
+            "lower_index": 1,
+            "upper_index": 5,
+            "threshold_eV": 4.02,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              7.591408652727224e-23,
+              1.1470197677707947e-22,
+              1.4700122235334238e-22,
+              1.745091166929625e-22,
+              1.9835372163213701e-22,
+              2.1927092264346007e-22,
+              2.378245279354442e-22,
+              2.5443526965131664e-22
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 5,
+            "threshold_eV": 3.9377,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.1635274393924136e-23,
+              4.808468003428818e-23,
+              6.183074919111514e-23,
+              7.35904275706664e-23,
+              8.382048529216629e-23,
+              9.282056880001683e-23,
+              1.0082293690147858e-22,
+              1.0800202133723622e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 5,
+            "threshold_eV": 3.7095,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              1.0780857711052826e-23,
+              1.6669799328867937e-23,
+              2.1642338762489205e-23,
+              2.5950729123964544e-23,
+              2.973617051536482e-23,
+              3.309318798938924e-23,
+              3.6097902101367796e-23,
+              3.880863697555149e-23
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 6,
+            "threshold_eV": 4.1198,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              2.6458590498890346e-23,
+              3.9695307212243584e-23,
+              5.0672225560824866e-23,
+              5.997048923969589e-23,
+              6.799575239584474e-23,
+              7.501108433308102e-23,
+              8.121545471941029e-23,
+              8.67562601377839e-23
+            ]
+          },
+          {
+            "lower_index": 3,
+            "upper_index": 6,
+            "threshold_eV": 4.0264,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.046099206706641e-23,
+              4.600369094055624e-23,
+              5.894283287304576e-23,
+              6.99587188220438e-23,
+              7.950495472157681e-23,
+              8.787732774038488e-23,
+              9.530226233297251e-23,
+              1.0194864212127617e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 6,
+            "threshold_eV": 3.8916,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              6.183191402008606e-23,
+              9.43018520675461e-23,
+              1.2149077214716292e-22,
+              1.448099611763311e-22,
+              1.6513670190875944e-22,
+              1.8304851690517703e-22,
+              1.989961787311705e-22,
+              2.1331950439585226e-22
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 5,
+            "threshold_eV": 14.525,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.2305518225891677e-19,
+              2.9456636509335273e-19,
+              2.178828711225491e-19,
+              1.7007729261072248e-19,
+              1.383103427655844e-19,
+              1.1597301495701624e-19,
+              9.952164421949964e-20,
+              8.694619725854938e-20
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 6,
+            "threshold_eV": 14.707,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.313607317784734e-19,
+              3.0035956765914744e-19,
+              2.221915395177507e-19,
+              1.7347149180084758e-19,
+              1.4110220910967619e-19,
+              1.183427753650224e-19,
+              1.015798622999921e-19,
+              8.876465560915214e-20
+            ]
+          }
+        ],
+        "rr_threshold_range_eV": [
+          3.7095,
+          14.707
+        ],
+        "rr_energy_grid_limits_eV": [
+          0.19779,
+          116.93
+        ],
+        "rr_near_threshold_note": "Maxwellian integration uses only the FAC printed energy grid; no extrapolation below its minimum. Near-threshold contribution, higher bound levels, cascades and DR are not covered.",
+        "supported_recombination_process": "non-resonant radiative recombination (RR) only; DRTable API not present",
+        "stdout_marker": "ADH_FAC_OK"
+      },
+      "cached_reuse": false,
+      "production_admission": false
+    },
+    "outputs": {
+      "lev": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.lev",
+        "role": "theory_raw",
+        "bytes": 1264,
+        "sha256": "d254f49482a40d6513cad9a973a819ce324ad119ffcb7f79562386bf1460a25b",
+        "exists": true,
+        "layer": "theory_raw"
+      },
+      "rr": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.rr",
+        "role": "theory_raw",
+        "bytes": 3928,
+        "sha256": "823116120c58b25e003e72b53f6c8845c2f5822d7f2380d0749de5db2d1bc1b3",
+        "exists": true,
+        "layer": "theory_raw"
+      }
+    },
+    "candidate_ingest": {
+      "asset_id": "fac_adh_chain_c_ar2_rr_ar1",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "production_admission": false,
+      "catalog_path": "data/catalog/atomic_data_hub_catalog.json"
+    },
+    "comparison": {
+      "fac_rr_weighted_rate_m3_s_at_2eV": 2.195497787380146e-19,
+      "fac_rr_total_block_sum_m3_s_at_2eV": 4.405359907811878e-19,
+      "fac_rr_by_upper_level_m3_s_at_2eV": {
+        "5": 2.1811334543285607e-19,
+        "6": 2.2242264534833174e-19
+      },
+      "fac_rr_ground_channel_sum_m3_s_at_2eV": 4.400744106402998e-19,
+      "fac_rr_4s_channel_sum_m3_s_at_2eV": 4.615801408879803e-22,
+      "independent_reference_adf11_acd_stage1_m3_s_at_2eV": 6.799115480143101e-20,
+      "independent_reference_nifs_milne_proxy_m3_s_range": [
+        1.9593791726205515e-20,
+        3.918758345241103e-20
+      ],
+      "ratio_fac_rr_to_adf11_stage1": 3.2290932457201587,
+      "ratio_fac_rr_to_nifs_proxy_range": [
+        5.602534256919247,
+        11.205068513838494
+      ],
+      "rr_structure_energy_differences": {
+        "ground_channel_threshold_eV": [
+          14.525,
+          14.707
+        ],
+        "nist_ar_ionization_threshold_eV": 15.7596119,
+        "note": "FAC structure threshold is ab initio and lower than NIST reference; absolute mapping/energy offset requires verification"
+      },
+      "rr_cross_section_unit": {
+        "printed_unit": "10^-20 cm^2 (AREA_AU20 scaling in FAC PrintRRTable)",
+        "canonical_unit": "m^2",
+        "conversion_factor": 1e-24,
+        "verified_from": "FAC manual RR_RECORD + faclib/dbase.c PrintRRTable + faclib/consts.h AREA_AU20"
+      },
+      "rr_energy_grid_range_eV": [
+        0.19779,
+        116.93
+      ],
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "rate_table_sample": [
+        {
+          "lower_index": 1,
+          "upper_index": 5,
+          "threshold_eV": 4.02,
+          "temperatures_eV": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5
+          ],
+          "rate_coefficients_m3_s": [
+            7.591408652727224e-23,
+            1.1470197677707947e-22,
+            1.4700122235334238e-22,
+            1.745091166929625e-22,
+            1.9835372163213701e-22,
+            2.1927092264346007e-22,
+            2.378245279354442e-22,
+            2.5443526965131664e-22
+          ]
+        },
+        {
+          "lower_index": 2,
+          "upper_index": 5,
+          "threshold_eV": 3.9377,
+          "temperatures_eV": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5
+          ],
+          "rate_coefficients_m3_s": [
+            3.1635274393924136e-23,
+            4.808468003428818e-23,
+            6.183074919111514e-23,
+            7.35904275706664e-23,
+            8.382048529216629e-23,
+            9.282056880001683e-23,
+            1.0082293690147858e-22,
+            1.0800202133723622e-22
+          ]
+        },
+        {
+          "lower_index": 4,
+          "upper_index": 5,
+          "threshold_eV": 3.7095,
+          "temperatures_eV": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5
+          ],
+          "rate_coefficients_m3_s": [
+            1.0780857711052826e-23,
+            1.6669799328867937e-23,
+            2.1642338762489205e-23,
+            2.5950729123964544e-23,
+            2.973617051536482e-23,
+            3.309318798938924e-23,
+            3.6097902101367796e-23,
+            3.880863697555149e-23
+          ]
+        }
+      ],
+      "block_count": 8,
+      "levels": [
+        {
+          "index": 0,
+          "energy_eV": 0.0,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p6",
+          "tail": "3p+4(0)0"
+        },
+        {
+          "index": 1,
+          "energy_eV": 10.5053841,
+          "parity": "odd",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)4"
+        },
+        {
+          "index": 2,
+          "energy_eV": 10.5876847,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)2"
+        },
+        {
+          "index": 3,
+          "energy_eV": 10.6811216,
+          "parity": "odd",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)0"
+        },
+        {
+          "index": 4,
+          "energy_eV": 10.8159139,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)2"
+        },
+        {
+          "index": 5,
+          "energy_eV": 14.525398,
+          "parity": "odd",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p5",
+          "tail": "3p+3(3)3"
+        },
+        {
+          "index": 6,
+          "energy_eV": 14.7074889,
+          "parity": "odd",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p5",
+          "tail": "3p-1(1)1"
+        }
+      ],
+      "energy_grid_truncation_and_model_limits": "Maxwellian integration uses only printed electron-energy grid; no extrapolation below minimum. Only Ar I ground (3p6) + 4s (3p5 4s) bound levels included; higher bound states, cascades and DR omitted. No state-resolved independent low-charge dataset available; candidate remains pending verification.",
+      "gap_status": "OPEN_BLOCKER_REMAINS_PARTIAL_PILOT_ONLY"
+    },
+    "failure_and_limitation_reasons": [
+      "DR/cascade unsupported: FAC runtime has RRTable but no DRTable",
+      "only Ar I ground 3p6 and 4s 3p5 4s levels included; Rydberg/cascade omitted",
+      "FAC structure ground channel threshold lower than NIST ionization threshold; ab initio energy offset requires verification",
+      "Maxwellian integration truncated below minimum printed electron energy; no extrapolation",
+      "independent ADF11/NIFS references differ in definition/scope; cannot validate state-resolved rate"
+    ],
+    "status": "PARTIAL_PILOT_COMPLETED_GAP_OPEN"
+  },
+  "closed_loop_verdict": {
+    "catalog_and_query": "PASS: local metadata catalog + tracked snapshot; metadata queryable by species/process/source/quality",
+    "quality_gate": "ACTIVE: states separated; unverified FAC/restricted raw/pending mapping not production admitted; one nonmonotonic LXCat file rejected",
+    "dataset_builder": "PASS: strict mode rejects unqualified research baseline; research_scenario manifest freezes asset hashes; baseline 53-state reproduction passes",
+    "fac_backend": "env=True; chain B status=COMPLETED; chain C status=PARTIAL_PILOT_COMPLETED_GAP_OPEN",
+    "data_closure": "NOT CLOSED: Ar II->Ar I DR/cascade and state-resolved recombination remain open; FAC RR pilot partial; Ar II 4D/4F absolute units unapproved",
+    "physical_credibility": "CONDITIONAL: research scenarios only; no production admission; no E4-E6 experimental validation",
+    "independent_review": "OPEN_PENDING: scripts do not auto-mark reviewed; review must bind fixed commit and run ID"
+  },
+  "deliverables_local_run": "outputs/akd01-akd07/runs/adh-ca800225ad2b"
+}

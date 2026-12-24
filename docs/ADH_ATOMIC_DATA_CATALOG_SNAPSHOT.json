@@ -1,0 +1,1889 @@
+{
+  "schema_version": "atomic-data-hub-catalog-snapshot/1.0.0",
+  "research_only": true,
+  "production_admission": false,
+  "metadata_only": true,
+  "note": "Tracked metadata snapshot; no restricted raw/derived values embedded. Raw files remain local and untracked.",
+  "asset_count": 28,
+  "entries": [
+    {
+      "asset_id": "akd17_state_mapping_and_nist_transitions",
+      "name": "AKD-17 53-state NIST target mapping and selected transition identities",
+      "source": "AKD-17 local mapping/identity tables",
+      "version": "akd-2026-12-24",
+      "reference": "existing local artifact: AKD-17 53-state NIST target mapping and selected transition identities",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "mixed",
+      "process_types": [
+        "levels",
+        "radiative_transitions",
+        "state_mapping"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "NIST mapping is a research target-state selection; 40 no-A pairs and source-order conflicts remain explicit"
+      ],
+      "upstream_ids": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum"
+      ],
+      "derived_from": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum"
+      ],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_target_states.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 12329,
+          "sha256": "198be56b832dcaa98737c9793e12c88ea3aa34303b5017a10f6e1571dda2630d",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_nist_selected_transition_identities.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 29709,
+          "sha256": "c18550f7d783fa1efb41faf9ec93485b7acbcc10ff0730fd4f7ad451f36b1c5e",
+          "exists": true
+        }
+      ],
+      "adapter": "json_or_derived",
+      "source_unit": "canonical JSON/CSV",
+      "canonical_unit": "canonical JSON/CSV",
+      "mapping_status": "derived_artifact_summary",
+      "records": 218,
+      "levels": 53,
+      "transitions": 165,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "baseline_ar_i_ii_53state_cr_dataset",
+      "name": "Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+      "source": "AKD-23 research CR-Full v1.0 dataset",
+      "version": "akd-2026-12-24",
+      "reference": "existing local artifact: Baseline Ar I/II/III 53-state research CR AtomicKineticDataset",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "cr_dataset",
+      "process_types": [
+        "excitation",
+        "deexcitation",
+        "ionization",
+        "recombination",
+        "radiative"
+      ],
+      "layer": "frozen_cr_dataset",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "research baseline with C-grade unresolved RR/DR/TBR and excitation-state ionization",
+        "not physically converged; preserved read-only for reproduction"
+      ],
+      "upstream_ids": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum",
+        "lxcat_puech_ar",
+        "open_adas_adf04_ssh42_ar2",
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_szd97"
+      ],
+      "derived_from": [
+        "nist_ar_i_vacuum",
+        "nist_ar_ii_vacuum",
+        "nist_ar_iii_vacuum",
+        "lxcat_puech_ar",
+        "open_adas_adf04_ssh42_ar2",
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_szd97"
+      ],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/runs/akd23-69d6a7cb38a7/akd29_atomic_kinetic_dataset.json",
+          "role": "frozen_cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "bytes": 2118907,
+          "sha256": "090528b679ff2eb21acfe90bb990713bbd03bd4c38542e18ef254384c8994062",
+          "exists": true
+        },
+        {
+          "path": "docs/AKD_19_23_CR_FULL_SUMMARY.json",
+          "role": "frozen_cr_dataset",
+          "layer": "frozen_cr_dataset",
+          "bytes": 171649,
+          "sha256": "817130a4e102ddc081b79d59323f13ddd4e74f2370e5cd78d252cb0659990b5e",
+          "exists": true
+        }
+      ],
+      "adapter": "json_or_derived",
+      "source_unit": "canonical JSON/CSV",
+      "canonical_unit": "canonical JSON/CSV",
+      "mapping_status": "derived_artifact_summary",
+      "records": 1543,
+      "levels": 53,
+      "transitions": 122,
+      "processes": 1368,
+      "warnings": []
+    },
+    {
+      "asset_id": "derived_ar_i_15state_candidate",
+      "name": "Derived research candidate (LXCat Puech + NGFSRDW + 4s-mixing + NIST/M2 lines)",
+      "source": "Derived research candidate (LXCat Puech + NGFSRDW + 4s-mixing + NIST/M2 lines)",
+      "version": "local-2026-12-24",
+      "reference": "Existing 15-state Ar I research candidate dataset; already validated numerically against M2 engine",
+      "species": [
+        "ArI"
+      ],
+      "charge_states": [
+        0
+      ],
+      "category": "mixed",
+      "process_types": [
+        "mixed"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "derived_local_research_only",
+      "authorization_class": "derived_local_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/runs/akd0407-b8c9d0e1f2a3/akd05_data_driven_ar_i_15state.json",
+          "role": "reference_output",
+          "layer": "normalized_candidate",
+          "bytes": 197340,
+          "sha256": "d9a76b9c3aab777eb15b8ecf84a55ea65347a67c2f362bac07773f6668ef26ca",
+          "exists": true
+        }
+      ],
+      "adapter": "json_or_derived",
+      "source_unit": "canonical JSON/CSV",
+      "canonical_unit": "canonical JSON/CSV",
+      "mapping_status": "derived_artifact_summary",
+      "records": 154,
+      "levels": 15,
+      "transitions": 31,
+      "processes": 108,
+      "warnings": []
+    },
+    {
+      "asset_id": "derived_nifs_ar_ionization_rates",
+      "name": "Derived Maxwellian ionization rate candidates from NIFS ALADDIN/IEEJ cross sections",
+      "source": "Derived by Atomic Data Hub from NIFS ALADDIN and NIFS/IEEJ public cross sections",
+      "version": "adh11-2026-12-24",
+      "reference": "Maxwellian integration of retrieved public cross sections; research candidate only",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "ionization",
+        "rate_coefficient"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "maxwellian integration uses printed cross-section energy grids without extrapolation",
+        "ALADDIN is ground-state only; IEEJ excitation channels grouped; no excited-state rates",
+        "research candidate pending independent review and manual approval; production_admission=false"
+      ],
+      "upstream_ids": [
+        "nifs_aladdin_ar_ionization",
+        "nifs_ieej_ar_cross_sections"
+      ],
+      "derived_from": [
+        "nifs_aladdin_ar_ionization",
+        "nifs_ieej_ar_cross_sections"
+      ],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/runs/adh11-532feb9ea812/adh11_nifs_ar_ionization_maxwellian_rates.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 6419,
+          "sha256": "640666233c02ecd5654b6ff956806a18196669ea1c8b6b301edc8c3c9d059ed0",
+          "exists": true
+        }
+      ],
+      "adapter": "maxwellian_cross_section_integration",
+      "source_unit": "cross sections eV/m^2 -> Maxwellian rate m^3/s",
+      "canonical_unit": "m^3/s",
+      "mapping_status": "ground-state ArI/ArII ALADDIN + grouped ArI IEEJ ionization",
+      "records": 45,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 3,
+      "warnings": [
+        "derived research candidate pending review; not production admitted"
+      ]
+    },
+    {
+      "asset_id": "fac_adh_ar1_4s4p_ionization",
+      "name": "ADH-09 controlled FAC Ar I 4s/4p excitation/ionization candidate",
+      "source": "FAC/pfac WSL task adh_gap_ar1_4s4p_ci (outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a)",
+      "version": "adh-2026-12-24",
+      "reference": "controlled FAC/pfac WSL task generated by Atomic Data Hub",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "excitation",
+        "ionization"
+      ],
+      "layer": "theory_raw",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "research candidate only; absolute .cir rate units pending independent verification",
+        "only Ar I ground+4s states mapped explicitly; 4p target mapping unresolved",
+        "structure smaller than AKD-33 ar1 (17 vs 55 levels); rate differences vs larger basis retained",
+        "no experimental validation; production_admission=false"
+      ],
+      "upstream_ids": [
+        "open_adas_adf07_dere07",
+        "fac_akd33_ar1_4s4p_ionization"
+      ],
+      "derived_from": [
+        "open_adas_adf07_dere07",
+        "fac_akd33_ar1_4s4p_ionization"
+      ],
+      "files": [
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 2755,
+          "sha256": "3b3dedd3b87867e0227eaec4e46f3665c711e84348ac907c0d7d000c8da2f718",
+          "exists": true
+        },
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.cir",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 9828,
+          "sha256": "2751210d30540fb5c3a99901689aa7378ebfa4bfc6f1ec027904aa08fabcc20e",
+          "exists": true
+        }
+      ],
+      "adapter": "fac_controlled_ci",
+      "source_unit": "eV; FAC rate table columns",
+      "canonical_unit": "eV; candidate rate table (absolute units pending verification)",
+      "mapping_status": "Ar I ground+4s config+2J explicit; 4p unresolved",
+      "records": 44,
+      "levels": 17,
+      "transitions": 0,
+      "processes": 27,
+      "warnings": [
+        "FAC candidate unverified; 4p mapping unresolved; absolute rates not production admitted"
+      ]
+    },
+    {
+      "asset_id": "fac_adh_chain_b_ar2_4d4f_ionization",
+      "name": "ADH Chain B controlled FAC Ar II excitation/ionization candidate",
+      "source": "FAC/pfac WSL task adh_gap_ar2_4d4f_ci (outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca)",
+      "version": "adh-2026-12-24",
+      "reference": "controlled FAC/pfac WSL task generated by Atomic Data Hub",
+      "species": [
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        1,
+        2
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "excitation",
+        "ionization"
+      ],
+      "layer": "theory_raw",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "research candidate only; absolute .cir column units pending independent verification",
+        "state mapping is config+2J near-term cross-check; not identity approval",
+        "no experimental validation; production_admission=false"
+      ],
+      "upstream_ids": [
+        "open_adas_adf07_szd97",
+        "fac_akd33_ar2_excitation_ionization"
+      ],
+      "derived_from": [
+        "open_adas_adf07_szd97",
+        "fac_akd33_ar2_excitation_ionization"
+      ],
+      "files": [
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.lev",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 18921,
+          "sha256": "d1071f8b976f62d15996e3332f021087e79e5405211bb7488f139623591cf345",
+          "exists": true
+        },
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_4d4f_ci_51886a3b07ca/adh_ar2_ci.cir",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 183456,
+          "sha256": "645364b9d7bf0f3dec232c0b8656748f73c3b2a41395f69db8ff957a840c186d",
+          "exists": true
+        }
+      ],
+      "adapter": "fac_controlled_ci",
+      "source_unit": "eV; FAC rate table columns",
+      "canonical_unit": "eV; candidate rate table (absolute units pending verification)",
+      "mapping_status": "config+2J near-term cross-check; not identity approval",
+      "records": 625,
+      "levels": 121,
+      "transitions": 0,
+      "processes": 504,
+      "warnings": [
+        "FAC candidate unverified; absolute rates not production admitted"
+      ]
+    },
+    {
+      "asset_id": "fac_adh_chain_c_ar2_rr_ar1",
+      "name": "ADH Chain C controlled FAC Ar II->Ar I RR pilot candidate",
+      "source": "FAC/pfac WSL task adh_gap_ar2_rr_ar1 (outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c)",
+      "version": "adh-2026-12-24",
+      "reference": "controlled FAC/pfac WSL task generated by Atomic Data Hub",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "radiative_recombination"
+      ],
+      "layer": "theory_raw",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "RR pilot only: Ar I ground+4s, no DR/cascade/higher bound states",
+        "FAC structure threshold offset vs NIST requires verification; near-threshold grid truncated",
+        "absolute coefficient candidate-level; not production admitted"
+      ],
+      "upstream_ids": [
+        "open_adas_adf11_acd89",
+        "nifs_photoabsorption_ar"
+      ],
+      "derived_from": [
+        "open_adas_adf11_acd89",
+        "nifs_photoabsorption_ar"
+      ],
+      "files": [
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.lev",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 1264,
+          "sha256": "d254f49482a40d6513cad9a973a819ce324ad119ffcb7f79562386bf1460a25b",
+          "exists": true
+        },
+        {
+          "path": "outputs/adh01-08/fac/adh_gap_ar2_rr_ar1_c4cedc488d4c/adh_ar2_rr.rr",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 3928,
+          "sha256": "823116120c58b25e003e72b53f6c8845c2f5822d7f2380d0749de5db2d1bc1b3",
+          "exists": true
+        }
+      ],
+      "adapter": "fac_controlled_rr",
+      "source_unit": "eV; printed RR/PI cross section 10^-20 cm^2",
+      "canonical_unit": "eV; m^2; Maxwellian rate m^3/s",
+      "mapping_status": "controlled pilot group mapping only; ground+4s; no DR/cascade",
+      "records": 8,
+      "levels": 7,
+      "transitions": 8,
+      "processes": 8,
+      "warnings": [
+        "RR pilot incomplete (no DR/cascade); absolute scale unverified"
+      ]
+    },
+    {
+      "asset_id": "fac_akd18_ar2_large_structure_rates",
+      "name": "AKD-18 FAC Ar II large-config structure and rates",
+      "source": "FAC 1.1.5 WSL pfac local run (AKD-18)",
+      "version": "akd-2026-12-24",
+      "reference": "existing local artifact: AKD-18 FAC Ar II large-config structure and rates",
+      "species": [
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        1,
+        2
+      ],
+      "category": "mixed",
+      "process_types": [
+        "levels",
+        "excitation",
+        "ionization"
+      ],
+      "layer": "theory_raw",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "configuration-space convergence audit output; unvalidated absolute data"
+      ],
+      "upstream_ids": [
+        "fac_akd33_ar2_excitation_ionization"
+      ],
+      "derived_from": [
+        "fac_akd33_ar2_excitation_ionization"
+      ],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.lev",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 18921,
+          "sha256": "e529fc9ef25a09463df17d251622e5213f0fb5c6a730bfa53d236684f622358f",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.cer",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 63612,
+          "sha256": "fb78280321f587661d66d162a74d03fef6e92d53dfaed776e8f06a77074ed065",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.cir",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 3640,
+          "sha256": "1f7fae8561b21eb7a31afb23bc62096ad4a4fb67f392d0ec85bf8456d78f8d07",
+          "exists": true
+        }
+      ],
+      "adapter": "fac_ascii_existing",
+      "source_unit": "eV; FAC rate table columns",
+      "canonical_unit": "eV; candidate rate table",
+      "mapping_status": "source_level_index_preserved",
+      "records": 131,
+      "levels": 121,
+      "transitions": 12,
+      "processes": 10,
+      "warnings": [
+        "FAC candidate is unvalidated theory data; not production admitted"
+      ]
+    },
+    {
+      "asset_id": "fac_akd33_ar2_excitation_ionization",
+      "name": "AKD-33 FAC Ar II excited-state excitation/ionization",
+      "source": "FAC 1.1.5 WSL pfac local run (AKD-33)",
+      "version": "akd-2026-12-24",
+      "reference": "existing local artifact: AKD-33 FAC Ar II excited-state excitation/ionization",
+      "species": [
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        1,
+        2
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "excitation",
+        "ionization"
+      ],
+      "layer": "theory_raw",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "FAC distorted-wave theoretical candidate; absolute rate units and state mapping pending verification",
+        "no experimental validation; not admitted to production"
+      ],
+      "upstream_ids": [
+        "open_adas_adf07_szd97"
+      ],
+      "derived_from": [
+        "open_adas_adf07_szd97"
+      ],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/fac/akd33/ar2/ar2_ci/ar2_ci.lev",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 18921,
+          "sha256": "2218fbcd28f5a177160d5fe78632c68ea3601fefb7db882e4dd7da9a0fd58f93",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/fac/akd33/ar2/ar2_ci/ar2_ci.cir",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 183456,
+          "sha256": "310856b0729ed06f8e243439415ae26e629119d421125666e2a8157325e0d154",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/fac/akd33/ar2/ar2_ci/pfac_meta.json",
+          "role": "theory_raw",
+          "layer": "theory_raw",
+          "bytes": 720,
+          "sha256": "1d424494b092fde73d9cebb85f901c9760b13db09b3987901c88c7eb4488e947",
+          "exists": true
+        }
+      ],
+      "adapter": "fac_ascii_existing",
+      "source_unit": "eV; FAC rate table columns",
+      "canonical_unit": "eV; candidate rate table",
+      "mapping_status": "source_level_index_preserved",
+      "records": 625,
+      "levels": 121,
+      "transitions": 12,
+      "processes": 504,
+      "warnings": [
+        "FAC candidate is unvalidated theory data; not production admitted"
+      ]
+    },
+    {
+      "asset_id": "fac_akd42_43_4d4f_derived_candidate",
+      "name": "AKD-42/43 derived FAC Ar II 4D/4F ionization candidate",
+      "source": "Derived from FAC AKD-18/33 local outputs",
+      "version": "akd-2026-12-24",
+      "reference": "existing local artifact: AKD-42/43 derived FAC Ar II 4D/4F ionization candidate",
+      "species": [
+        "ArII"
+      ],
+      "charge_states": [
+        1
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "ionization"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "derived candidate used only in research scenario; absolute scale and shape disputed vs ADF07",
+        "FAC output unit convention requires explicit verification before admission"
+      ],
+      "upstream_ids": [
+        "fac_akd33_ar2_excitation_ionization",
+        "open_adas_adf07_szd97"
+      ],
+      "derived_from": [
+        "fac_akd33_ar2_excitation_ionization",
+        "open_adas_adf07_szd97"
+      ],
+      "files": [
+        {
+          "path": "docs/AKD_42_AR1_AR2_CROSSCHECKS_SUMMARY.json",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 66518,
+          "sha256": "17d256faa2a30e197144a6348b58e660b1280e94213310becc618be16d045a1b",
+          "exists": true
+        },
+        {
+          "path": "docs/AKD_43_AR2_4D4F_487P99_SUMMARY.json",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 16160,
+          "sha256": "7e13d42e3853ecba149709a9246d3b5d674bbc550e4bee3a1f9510e40e83a649",
+          "exists": true
+        }
+      ],
+      "adapter": "json_or_derived",
+      "source_unit": "canonical JSON/CSV",
+      "canonical_unit": "canonical JSON/CSV",
+      "mapping_status": "derived_artifact_summary",
+      "records": 2,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "fac_pfac_ar_ii",
+      "name": "FAC 1.1.5 / pfac independent WSL calculations",
+      "source": "FAC 1.1.5 / pfac independent WSL calculations",
+      "version": "local-2026-12-24",
+      "reference": "Unvalidated Ar II theoretical candidate; not merged into production model",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "mixed",
+      "process_types": [
+        "structure",
+        "excitation",
+        "ionization",
+        "radiative_recombination"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "independent_local_theoretical_candidate",
+      "authorization_class": "independent_local_theoretical_candidate",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "outputs/akd01-akd07/fac/fac_validation_summary.json",
+          "role": "reference_output",
+          "layer": "normalized_candidate",
+          "bytes": 18214,
+          "sha256": "b31312cf495b6b30c39b5aa97cd4573bfb86eb9be69477e78fe0652173f0f50a",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/fac/pfac/pfac_rate_validation.json",
+          "role": "reference_output",
+          "layer": "normalized_candidate",
+          "bytes": 4428,
+          "sha256": "d077983db30dcf40244a5d5d5ed0d588b50ea99ee1ef42b8d812a1de548aed89",
+          "exists": true
+        }
+      ],
+      "adapter": "json_or_derived",
+      "source_unit": "canonical JSON/CSV",
+      "canonical_unit": "canonical JSON/CSV",
+      "mapping_status": "derived_artifact_summary",
+      "records": 2,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "lxcat_4s_mixing",
+      "name": "LXCat NGFSRDW 4s-mixing Ar",
+      "source": "LXCat NGFSRDW 4s-mixing Ar",
+      "version": "local-2026-12-24",
+      "reference": "Ar I 4s-mixing 6 channels in existing 15-state research candidate; unreviewed",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "cross_section",
+      "process_types": [
+        "excitation",
+        "ionization",
+        "cross_section"
+      ],
+      "layer": "raw_source",
+      "quality_state": "rejected_conflict",
+      "quality_grade": "rejected",
+      "license_status": "restricted_local_research_only",
+      "authorization_class": "restricted_local_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s5_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 8311,
+          "sha256": "2f519719f48a2de49b49d138738cf6a1b4730098a3a26cedab53c06a7beef10f",
+          "exists": true
+        },
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s4_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 7750,
+          "sha256": "dab0a0a49e62cb68b1607071c1ca28f689809ebb00e22c77fae270060a93de94",
+          "exists": true
+        },
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_4s_mixing_1s3_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 6382,
+          "sha256": "e9d5f614c7af2bc5f6eba449b8021856ab19b7fe4d06627f90ba66f2c8227cd8",
+          "exists": true
+        }
+      ],
+      "adapter": "error",
+      "source_unit": "",
+      "canonical_unit": "",
+      "mapping_status": "parse_failed",
+      "records": 0,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 0,
+      "warnings": [
+        "do not use without fixing adapter/input"
+      ]
+    },
+    {
+      "asset_id": "lxcat_ngfsrdw_ar",
+      "name": "LXCat NGFSRDW Ar",
+      "source": "LXCat NGFSRDW Ar",
+      "version": "local-2026-12-24",
+      "reference": "Ar I stepwise 34 channels in existing 15-state research candidate; unreviewed",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "cross_section",
+      "process_types": [
+        "excitation",
+        "ionization",
+        "cross_section"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "restricted_local_research_only",
+      "authorization_class": "restricted_local_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s5_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 12557,
+          "sha256": "a605f191985f45d98326386db9f196573210be6693a3e03727bd4199f19f90cb",
+          "exists": true
+        },
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s4_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 17201,
+          "sha256": "640de87214a6f483b4e15aeec01f5feba655a18423cda0acdc8e3dce14ac3a37",
+          "exists": true
+        },
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s2_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 17225,
+          "sha256": "90178be4da21319bfa787f2811192680d8efe3ebf478d33bc5d3de9531fb8ff6",
+          "exists": true
+        },
+        {
+          "path": "data/raw/ngfsrdw_20261203/lxcat_ngfsrdw_ar_1s3_20261203.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 11915,
+          "sha256": "53c4921b1d89733486b480968e8b9a6fcabf08a6ed389eea1d2d61c3aa577c60",
+          "exists": true
+        }
+      ],
+      "adapter": "lxcat_txt",
+      "source_unit": "eV; m2",
+      "canonical_unit": "J; m2",
+      "mapping_status": "threshold_target_only; no state mapping inferred",
+      "records": 39,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 39,
+      "warnings": []
+    },
+    {
+      "asset_id": "lxcat_puech_ar",
+      "name": "LXCat Puech Ar",
+      "source": "LXCat Puech Ar",
+      "version": "local-2026-12-24",
+      "reference": "Ar I ground-state 14 excitation channels in existing 15-state research candidate",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "cross_section",
+      "process_types": [
+        "excitation",
+        "ionization",
+        "cross_section"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "C_candidate",
+      "license_status": "restricted_local_research_only",
+      "authorization_class": "restricted_local_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/lxcat_puech_ar_complete_20260911.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 124298,
+          "sha256": "8d46eb21c505edba1c30010cd5bfe99f8d456b94f589d57d59effd9b38bec918",
+          "exists": true
+        }
+      ],
+      "adapter": "lxcat_txt",
+      "source_unit": "eV; m2",
+      "canonical_unit": "J; m2",
+      "mapping_status": "threshold_target_only; no state mapping inferred",
+      "records": 42,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 42,
+      "warnings": []
+    },
+    {
+      "asset_id": "nifs_aladdin_ar_ionization",
+      "name": "NIFS ALADDIN evaluated Ar ground-state ionization cross sections",
+      "source": "NIFS ALADDIN database (BELFAST/JPCRD-17/88 evaluated, ACC=B)",
+      "version": "local-retrieved-2026-12-24",
+      "reference": "public atomic data source: NIFS ALADDIN database (BELFAST/JPCRD-17/88 evaluated, ACC=B)",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "cross_section",
+      "process_types": [
+        "ionization",
+        "cross_section"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "ground-state ionization only (Ar+00, Ar+01); no excited-state/resolved partial channels",
+        "free public NIFS data with citation/acknowledgement; redistribution reviewed before use",
+        "raw HTML local-only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nifs_aladdin_20261224/aladdin_ar1_ground_ionization_20707.html",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 4363,
+          "sha256": "0ace0088eda1a7cc4ae671b1bd0cca5c5787c90eda9a02169b035f84feee1938",
+          "exists": true
+        },
+        {
+          "path": "data/raw/nifs_aladdin_20261224/aladdin_ar2_ground_ionization_20842.html",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 4176,
+          "sha256": "283d3ccf001e692aeacab690fc141c154e8fd5d22c7935efda90b129ab7b0342",
+          "exists": true
+        },
+        {
+          "path": "data/raw/nifs_aladdin_20261224/aladdin_ar_ionization_index.html",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 13298,
+          "sha256": "8c25df81510c4ef3f837fffe8ac8cdf3159512b46398a48ecaea9a897e8bc8b1",
+          "exists": true
+        }
+      ],
+      "adapter": "nifs_aladdin_html",
+      "source_unit": "eV; cm^2",
+      "canonical_unit": "eV; m^2",
+      "mapping_status": "explicit ground-state charge mapping only",
+      "records": 2,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 2,
+      "warnings": [
+        "ground-state ionization only (Ar+00=ArI, Ar+01=ArII); no excited-state channels",
+        "free public NIFS ALADDIN data with citation/acknowledgement; redistribution review required"
+      ]
+    },
+    {
+      "asset_id": "nifs_ieej_ar_cross_sections",
+      "name": "NIFS/IEEJ recommended electron collision cross sections for Ar",
+      "source": "NIFS IEEJ recommended data set (IEEJ Technical Report #853, 2001)",
+      "version": "local-retrieved-2026-12-24",
+      "reference": "public atomic data source: NIFS IEEJ recommended data set (IEEJ Technical Report #853, 2001)",
+      "species": [
+        "ArI"
+      ],
+      "charge_states": [
+        0
+      ],
+      "category": "cross_section",
+      "process_types": [
+        "elastic",
+        "excitation",
+        "ionization",
+        "cross_section"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "IEEJ grouped excitation channels (6 groups) are not state-resolved mappings",
+        "compiled for Boltzmann transport; screening-level independent cross-check only",
+        "free public NIFS/IEEJ data with citation; redistribution reviewed before use",
+        "raw file local-only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nifs_ieej_ar_20261224/Ar.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 5674,
+          "sha256": "286d71c1f8b6bb0d3492589ccb749f3b771fc54c134cc363011f040bddf48934",
+          "exists": true
+        }
+      ],
+      "adapter": "nifs_ieej_ascii",
+      "source_unit": "eV; 10^-16 cm^2",
+      "canonical_unit": "eV; m^2",
+      "mapping_status": "grouped Ar I channels only; excitation groups not state-resolved",
+      "records": 8,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 8,
+      "warnings": [
+        "IEEJ excitation groups unresolved to CR state IDs",
+        "free public NIFS/IEEJ data with citation; redistribution review required"
+      ]
+    },
+    {
+      "asset_id": "nifs_photoabsorption_ar",
+      "name": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+      "source": "NIFS Photoabsorption Database Ar atom (NIFS-DATA-109)",
+      "version": "local-2026-12-24",
+      "reference": "Ar I ground total photoabsorption cross-section candidate; partial/state-resolved photoionization branching not provided; local research use only",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "recombination",
+      "process_types": [
+        "recombination",
+        "radiative_recombination",
+        "dielectronic_recombination"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nifs_photoabsorption_ar_20261224.txt",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 13607,
+          "sha256": "3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/nifs_photoabsorption_ar_normalized.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 19476,
+          "sha256": "8afe7b26b6be9c214ce9b1cf6ea12b2d42fc0bd413199c802f83b9dc8d15a611",
+          "exists": true
+        }
+      ],
+      "adapter": "nifs_photoabsorption_table_iii",
+      "source_unit": "eV; Mb",
+      "canonical_unit": "eV; m2",
+      "mapping_status": "total_photoabsorption_only",
+      "records": 197,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 1,
+      "warnings": []
+    },
+    {
+      "asset_id": "nist_ar_i_vacuum",
+      "name": "NIST ASD 5.12 Ar I",
+      "source": "NIST ASD 5.12 Ar I",
+      "version": "local-2026-12-24",
+      "reference": "Ar I state/line/A reference and Ar I 15-state CR candidate anchor",
+      "species": [
+        "ArI"
+      ],
+      "charge_states": [
+        0
+      ],
+      "category": "atomic_structure",
+      "process_types": [
+        "levels",
+        "radiative_transitions"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nist_asd_ArI_vacuum_20261211.tsv",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 70717,
+          "sha256": "674aa396435a4c03ce8964c6fb97bf01bb0c526b06a895934eca7bdb4995ee93",
+          "exists": true
+        }
+      ],
+      "adapter": "nist_asd_tsv",
+      "source_unit": "nm; s^-1; eV",
+      "canonical_unit": "m; s^-1; J",
+      "mapping_status": "unmapped_source_identifiers_preserved",
+      "records": 485,
+      "levels": 24,
+      "transitions": 461,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "nist_ar_ii_vacuum",
+      "name": "NIST ASD 5.12 Ar II",
+      "source": "NIST ASD 5.12 Ar II",
+      "version": "local-2026-12-24",
+      "reference": "Ar II line/state reference and NIST identity mapping anchor",
+      "species": [
+        "ArI",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        1
+      ],
+      "category": "atomic_structure",
+      "process_types": [
+        "levels",
+        "radiative_transitions"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nist_asd_ArII_vacuum_20261211.tsv",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 462713,
+          "sha256": "2c751c0e38c26db603c1a38f1c5ed4d08cdf7439893728aeccc0f3491df2e38c",
+          "exists": true
+        }
+      ],
+      "adapter": "nist_asd_tsv",
+      "source_unit": "nm; s^-1; eV",
+      "canonical_unit": "m; s^-1; J",
+      "mapping_status": "unmapped_source_identifiers_preserved",
+      "records": 2882,
+      "levels": 24,
+      "transitions": 2858,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "nist_ar_iii_vacuum",
+      "name": "NIST ASD 5.12 Ar III",
+      "source": "NIST ASD 5.12 Ar III",
+      "version": "local-2026-12-24",
+      "reference": "Ar III boundary structure/lines reference (no collision rates)",
+      "species": [
+        "ArI",
+        "ArIII",
+        "ArII"
+      ],
+      "charge_states": [
+        0,
+        2,
+        1
+      ],
+      "category": "atomic_structure",
+      "process_types": [
+        "levels",
+        "radiative_transitions"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "authorization_class": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/nist_asd_ArIII_vacuum_20261224.tsv",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 76926,
+          "sha256": "1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6",
+          "exists": true
+        }
+      ],
+      "adapter": "nist_asd_tsv",
+      "source_unit": "nm; s^-1; eV",
+      "canonical_unit": "m; s^-1; J",
+      "mapping_status": "unmapped_source_identifiers_preserved",
+      "records": 533,
+      "levels": 24,
+      "transitions": 509,
+      "processes": 0,
+      "warnings": []
+    },
+    {
+      "asset_id": "open_adas_adf04_cllike",
+      "name": "OPEN-ADAS ADF04 cllike_dcg07",
+      "source": "OPEN-ADAS ADF04 cllike_dcg07",
+      "version": "local-2026-12-24",
+      "reference": "Term-resolved Ar II excitation candidate; cannot split J; NIST multiplet-group consistency only",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "collision_strength",
+      "process_types": [
+        "excitation",
+        "deexcitation",
+        "effective_collision_strength"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/cllike_dcg07_ar1.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 74351,
+          "sha256": "76c15c98f6736d7d54545be12840432bde09ef2a46086ca07be61981a26b84b7",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_levels.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 3967,
+          "sha256": "611e9b50644e9bf2097b2c81e262a923cc29e71dc21e892e55ab9a6b83198082",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_cllike_transitions.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 70541,
+          "sha256": "40e9d239b53c3c5902e4611bc7db3ea7e13e83ff5109b691242700be8deab908",
+          "exists": true
+        }
+      ],
+      "adapter": "adf04_research",
+      "source_unit": "Upsilon(dimensionless); temperature K; A s^-1",
+      "canonical_unit": "Upsilon(dimensionless); temperature eV",
+      "mapping_status": "explicit_source_level_indices_preserved",
+      "records": 820,
+      "levels": 40,
+      "transitions": 780,
+      "processes": 0,
+      "warnings": [
+        "cllike term-resolved ADF04 cannot be split into J-resolved levels"
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_ssh42",
+      "name": "OPEN-ADAS ADF04 ssh42_cs_ic",
+      "source": "OPEN-ADAS ADF04 ssh42_cs_ic",
+      "version": "local-2026-12-24",
+      "reference": "531-level fine-structure excitation candidate; NIST mapping not unique; raw/normalized local-only",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "collision_strength",
+      "process_types": [
+        "excitation",
+        "deexcitation",
+        "effective_collision_strength"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/ssh42_cs_ic_ar1.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 18750626,
+          "sha256": "6c52a0ac0c45805f86a824d4df766623cb147aa5cec382ed805af1632ad98881",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_levels.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 50834,
+          "sha256": "d95dd0ec04cabf0507068e573a9cc14e27ecfdf79afa5ec174bf7d3add70c745",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_transitions.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 20844778,
+          "sha256": "0ef87fa080d57d36a1735707c74d96d1f81de4d743e50cd8b0c597e0d27215d8",
+          "exists": true
+        }
+      ],
+      "adapter": "adf04_research",
+      "source_unit": "Upsilon(dimensionless); temperature K; A s^-1",
+      "canonical_unit": "Upsilon(dimensionless); temperature eV",
+      "mapping_status": "explicit_source_level_indices_preserved",
+      "records": 141246,
+      "levels": 531,
+      "transitions": 140715,
+      "processes": 0,
+      "warnings": [
+        "ssh42 term-resolved ADF04 requires explicit NIST mapping; J splitting unsupported"
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_ssh42_ar2",
+      "name": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+      "source": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+      "version": "local-2026-12-24",
+      "reference": "993-level/492149-transition Ar III fine-structure excitation candidate; mapping/review pending; local-only",
+      "species": [
+        "ArII"
+      ],
+      "charge_states": [
+        1
+      ],
+      "category": "collision_strength",
+      "process_types": [
+        "excitation",
+        "deexcitation",
+        "effective_collision_strength"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/ssh42_cs_ic_ar2.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 65519065,
+          "sha256": "d4cd103ab9120a1aa073bfe4ba10059e596eb308424fa5e6754e9110e40426ef",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_levels.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 98972,
+          "sha256": "dee51ccb4bc0020cfeeeff383bb5391e4dbe3adc127786a898874f4fce383eb3",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf04_ssh42_ar2_transitions.csv.gz",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 18601892,
+          "sha256": "b90758e819008ef1e8e27c210332533a27e580889a2aed2c778b8fdde04f0e83",
+          "exists": true
+        }
+      ],
+      "adapter": "adf04_research",
+      "source_unit": "Upsilon(dimensionless); temperature K; A s^-1",
+      "canonical_unit": "Upsilon(dimensionless); temperature eV",
+      "mapping_status": "explicit_source_level_indices_preserved",
+      "records": 493142,
+      "levels": 993,
+      "transitions": 492149,
+      "processes": 0,
+      "warnings": [
+        "ssh42 term-resolved ADF04 requires explicit NIST mapping; J splitting unsupported"
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_ca09",
+      "name": "OPEN-ADAS ADF07 ca09 CADW",
+      "source": "OPEN-ADAS ADF07 ca09 CADW",
+      "version": "local-2026-12-24",
+      "reference": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "ionization",
+        "rate_coefficient"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/ca09_ar.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 9373,
+          "sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_reactions.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 1448,
+          "sha256": "c2b607c8339ac51f5a360e49900042b0288dd3fee3281ac76af0a6105e94cc2d",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_ca09_rates.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 20370,
+          "sha256": "91ebf2150cd63f353908057d1f95f3b74a2913179d363c4d676bcb8855c04b91",
+          "exists": true
+        }
+      ],
+      "adapter": "adf07",
+      "source_unit": "cm3/s; T eV",
+      "canonical_unit": "m3/s; T eV",
+      "mapping_status": "selection_and_initial_charge_preserved",
+      "records": 18,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 18,
+      "warnings": []
+    },
+    {
+      "asset_id": "open_adas_adf07_dere07",
+      "name": "OPEN-ADAS ADF07 dere07",
+      "source": "OPEN-ADAS ADF07 dere07",
+      "version": "local-2026-12-24",
+      "reference": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "ionization",
+        "rate_coefficient"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/dere07_ar.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 13422,
+          "sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_reactions.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 1484,
+          "sha256": "608e63bcab6e47773e76ce3cd34b051e83b2d9be7a179eef31c78cc711c66f23",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_dere07_rates.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 32668,
+          "sha256": "1e3a5312119e6855ddfcb438092711da80351dfbb847bd3070e1bdc6338846ba",
+          "exists": true
+        }
+      ],
+      "adapter": "adf07",
+      "source_unit": "cm3/s; T eV",
+      "canonical_unit": "m3/s; T eV",
+      "mapping_status": "selection_and_initial_charge_preserved",
+      "records": 18,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 18,
+      "warnings": []
+    },
+    {
+      "asset_id": "open_adas_adf07_szd97",
+      "name": "OPEN-ADAS ADF07 szd97",
+      "source": "OPEN-ADAS ADF07 szd97",
+      "version": "local-2026-12-24",
+      "reference": "3 Ar II->Ar III term/unresolved candidate reactions; no Ar I->Ar II; endpoint mapping not performed",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "rate_coefficient",
+      "process_types": [
+        "ionization",
+        "rate_coefficient"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "research_usable",
+      "quality_grade": "research_baseline",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/szd97_ar_ar1.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 5199,
+          "sha256": "86830004e42c36bab2ebe625faaec1b5af3f214c696c066b85906b24a606412a",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_reactions.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 495,
+          "sha256": "cad6053ec38b61cc9f2c01710c53ffd9ad6640cac4f8b487527a4e56bb69443d",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf07_szd97_rates.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 6621,
+          "sha256": "95867ea30b98c88d580a81198b60573565d06e0af58d2475f4821dc01fe3da4d",
+          "exists": true
+        }
+      ],
+      "adapter": "adf07",
+      "source_unit": "cm3/s; T eV",
+      "canonical_unit": "m3/s; T eV",
+      "mapping_status": "selection_and_initial_charge_preserved",
+      "records": 3,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 3,
+      "warnings": []
+    },
+    {
+      "asset_id": "open_adas_adf11_acd89",
+      "name": "OPEN-ADAS ADF11 ACD acd89",
+      "source": "OPEN-ADAS ADF11 ACD acd89",
+      "version": "local-2026-12-24",
+      "reference": "Effective charge-state coefficient only; aggregate cross-check; no state-resolved decomposition",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "effective_coefficient",
+      "process_types": [
+        "effective_ionization",
+        "effective_recombination"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/acd89_ar.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 232661,
+          "sha256": "49d7beffd97ef4518ab3cacf3c5f10388cc02b9fb211659ac85a9cb64afc085a",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_acd89_effective_coefficients.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 2296155,
+          "sha256": "8f0a5fce2b5c18445257c8bd466d6194b01a61db7a928b53f488ae4414e689bf",
+          "exists": true
+        }
+      ],
+      "adapter": "adf11_research",
+      "source_unit": "log10(cm3/s); log10(cm^-3); log10(eV)",
+      "canonical_unit": "log10 effective coefficients",
+      "mapping_status": "charge_stage_effective_only",
+      "records": 18,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 18,
+      "warnings": [
+        "effective coefficients must not be decomposed into state-resolved processes"
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf11_scd89",
+      "name": "OPEN-ADAS ADF11 SCD scd89",
+      "source": "OPEN-ADAS ADF11 SCD scd89",
+      "version": "local-2026-12-24",
+      "reference": "Effective charge-state coefficient only; aggregate cross-check; no state-resolved decomposition",
+      "species": [
+        "ArI",
+        "ArII",
+        "ArIII"
+      ],
+      "charge_states": [
+        0,
+        1,
+        2
+      ],
+      "category": "effective_coefficient",
+      "process_types": [
+        "effective_ionization",
+        "effective_recombination"
+      ],
+      "layer": "normalized_candidate",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "owner_authorized_personal_research_only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "not_independently_reviewed",
+      "limitations": [
+        "research_only; production_admission=false",
+        "restricted/local-only; raw and derived values not for redistribution",
+        "ADF effective tables must not be split into state-resolved processes"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/open_adas/scd89_ar.dat",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 232661,
+          "sha256": "f7f1aa27fa869b138081da29917ed5af1d476aa08094c8d136c41cde4d79a615",
+          "exists": true
+        },
+        {
+          "path": "outputs/akd01-akd07/runs/akd12-5b6c7d8e9f01/adf11_scd89_effective_coefficients.csv",
+          "role": "normalized_candidate",
+          "layer": "normalized_candidate",
+          "bytes": 2274928,
+          "sha256": "28eec280d21eb9f378358ab92b81f09e012237e1fbca878fc9ee6e4a8db1537b",
+          "exists": true
+        }
+      ],
+      "adapter": "adf11_research",
+      "source_unit": "log10(cm3/s); log10(cm^-3); log10(eV)",
+      "canonical_unit": "log10 effective coefficients",
+      "mapping_status": "charge_stage_effective_only",
+      "records": 18,
+      "levels": 0,
+      "transitions": 0,
+      "processes": 18,
+      "warnings": [
+        "effective coefficients must not be decomposed into state-resolved processes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1132 @@
+{
+  "milestone": "ADH-09 Ar I 4s/4p FAC gap follow-up",
+  "date": "2026-12-24",
+  "run_id": "2fa85ef3cacc",
+  "output_root": "outputs/akd01-akd07/runs/adh09-2fa85ef3cacc",
+  "elapsed_s": 18.4168539000093,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I 4s/4p P0 ionization gap follow-up; research candidate only",
+  "task": {
+    "task_id": "adh_gap_ar1_4s4p_ci",
+    "config_fingerprint": "a667ef008b5a6d1759542dfba3ea61c3daa048c30aab3be890051ef646686904",
+    "status": "completed",
+    "work_directory": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a",
+    "input_script": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_gap_ar1_4s4p_ci.py",
+    "outputs": {
+      "lev": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev",
+        "role": "theory_raw",
+        "bytes": 2755,
+        "sha256": "3b3dedd3b87867e0227eaec4e46f3665c711e84348ac907c0d7d000c8da2f718",
+        "exists": true,
+        "layer": "theory_raw"
+      },
+      "cir": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.cir",
+        "role": "theory_raw",
+        "bytes": 9828,
+        "sha256": "2751210d30540fb5c3a99901689aa7378ebfa4bfc6f1ec027904aa08fabcc20e",
+        "exists": true,
+        "layer": "theory_raw"
+      }
+    },
+    "command": [
+      "wsl",
+      "-e",
+      "bash",
+      "-lc",
+      "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh_gap_ar1_4s4p_ci.py"
+    ],
+    "exit_code": 0,
+    "message": "FAC task completed and outputs passed integrity parsing",
+    "parsed": {
+      "outputs_expected": {
+        "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar1_4s4p_ci_a667ef008b5a\\adh_ar1_ci.lev",
+        "cir": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar1_4s4p_ci_a667ef008b5a\\adh_ar1_ci.cir"
+      },
+      "integrity_ok": true,
+      "levels": [
+        {
+          "index": 0,
+          "energy_eV": 0.0,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p6",
+          "tail": "3p+4(0)0"
+        },
+        {
+          "index": 1,
+          "energy_eV": 10.6147603,
+          "parity": "odd",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)4"
+        },
+        {
+          "index": 2,
+          "energy_eV": 10.7002523,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)2"
+        },
+        {
+          "index": 3,
+          "energy_eV": 10.790997,
+          "parity": "odd",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)0"
+        },
+        {
+          "index": 4,
+          "energy_eV": 10.9416182,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)2"
+        },
+        {
+          "index": 5,
+          "energy_eV": 11.7700999,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)2"
+        },
+        {
+          "index": 6,
+          "energy_eV": 11.9320827,
+          "parity": "even",
+          "two_j": 6,
+          "degeneracy": 7,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)6"
+        },
+        {
+          "index": 7,
+          "energy_eV": 11.9725826,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p-1(1)4"
+        },
+        {
+          "index": 8,
+          "energy_eV": 12.0223506,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p-1(1)2"
+        },
+        {
+          "index": 9,
+          "energy_eV": 12.0532222,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)4"
+        },
+        {
+          "index": 10,
+          "energy_eV": 12.1471211,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p-1(1)2"
+        },
+        {
+          "index": 11,
+          "energy_eV": 12.1723065,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p-1(1)0"
+        },
+        {
+          "index": 12,
+          "energy_eV": 12.1855429,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p+1(3)4"
+        },
+        {
+          "index": 13,
+          "energy_eV": 12.2077371,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p+1(3)2"
+        },
+        {
+          "index": 14,
+          "energy_eV": 13.0033532,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)0"
+        },
+        {
+          "index": 15,
+          "energy_eV": 14.6396957,
+          "parity": "odd",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p5",
+          "tail": "3p+3(3)3"
+        },
+        {
+          "index": 16,
+          "energy_eV": 14.8217865,
+          "parity": "odd",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p5",
+          "tail": "3p-1(1)1"
+        }
+      ],
+      "level_count": 17,
+      "levels_finite_nonnegative_degeneracy": true,
+      "rate_block_count": 27,
+      "rate_table_summary": {
+        "blocks": 27,
+        "rows": 216,
+        "all_finite": true,
+        "nonnegative_after_temperature": true,
+        "threshold_min_eV": 1.63634251,
+        "threshold_max_eV": 14.8217865,
+        "column_names": [
+          "temperature_eV",
+          "fac_cs_integral_column",
+          "fac_rate_column"
+        ],
+        "semantics_note": "column semantics follow FAC table layout; absolute rate units not admitted; relative comparison only"
+      },
+      "rate_columns_note": "FAC .cir columns: temperature_eV, FAC cs integral column, FAC printed rate column. Absolute rate units remain candidate-level pending independent verification; only finite/nonnegative checks and relative task comparisons are claimed.",
+      "stdout_marker": "ADH_FAC_OK"
+    },
+    "cached_reuse": false,
+    "production_admission": false
+  },
+  "status": "COMPLETED",
+  "fac_task": {
+    "task_id": "adh_gap_ar1_4s4p_ci",
+    "config_fingerprint": "a667ef008b5a6d1759542dfba3ea61c3daa048c30aab3be890051ef646686904",
+    "status": "completed",
+    "work_directory": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a",
+    "input_script": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_gap_ar1_4s4p_ci.py",
+    "outputs": {
+      "lev": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev",
+        "role": "theory_raw",
+        "bytes": 2755,
+        "sha256": "3b3dedd3b87867e0227eaec4e46f3665c711e84348ac907c0d7d000c8da2f718",
+        "exists": true,
+        "layer": "theory_raw"
+      },
+      "cir": {
+        "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.cir",
+        "role": "theory_raw",
+        "bytes": 9828,
+        "sha256": "2751210d30540fb5c3a99901689aa7378ebfa4bfc6f1ec027904aa08fabcc20e",
+        "exists": true,
+        "layer": "theory_raw"
+      }
+    },
+    "command": [
+      "wsl",
+      "-e",
+      "bash",
+      "-lc",
+      "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh_gap_ar1_4s4p_ci.py"
+    ],
+    "exit_code": 0,
+    "message": "FAC task completed and outputs passed integrity parsing",
+    "parsed": {
+      "outputs_expected": {
+        "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar1_4s4p_ci_a667ef008b5a\\adh_ar1_ci.lev",
+        "cir": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh_gap_ar1_4s4p_ci_a667ef008b5a\\adh_ar1_ci.cir"
+      },
+      "integrity_ok": true,
+      "levels": [
+        {
+          "index": 0,
+          "energy_eV": 0.0,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p6",
+          "tail": "3p+4(0)0"
+        },
+        {
+          "index": 1,
+          "energy_eV": 10.6147603,
+          "parity": "odd",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)4"
+        },
+        {
+          "index": 2,
+          "energy_eV": 10.7002523,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p+3(3)3.4s+1(1)2"
+        },
+        {
+          "index": 3,
+          "energy_eV": 10.790997,
+          "parity": "odd",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)0"
+        },
+        {
+          "index": 4,
+          "energy_eV": 10.9416182,
+          "parity": "odd",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4s1",
+          "tail": "3p-1(1)1.4s+1(1)2"
+        },
+        {
+          "index": 5,
+          "energy_eV": 11.7700999,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)2"
+        },
+        {
+          "index": 6,
+          "energy_eV": 11.9320827,
+          "parity": "even",
+          "two_j": 6,
+          "degeneracy": 7,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)6"
+        },
+        {
+          "index": 7,
+          "energy_eV": 11.9725826,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p-1(1)4"
+        },
+        {
+          "index": 8,
+          "energy_eV": 12.0223506,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p-1(1)2"
+        },
+        {
+          "index": 9,
+          "energy_eV": 12.0532222,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)4"
+        },
+        {
+          "index": 10,
+          "energy_eV": 12.1471211,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p-1(1)2"
+        },
+        {
+          "index": 11,
+          "energy_eV": 12.1723065,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p-1(1)0"
+        },
+        {
+          "index": 12,
+          "energy_eV": 12.1855429,
+          "parity": "even",
+          "two_j": 4,
+          "degeneracy": 5,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p+1(3)4"
+        },
+        {
+          "index": 13,
+          "energy_eV": 12.2077371,
+          "parity": "even",
+          "two_j": 2,
+          "degeneracy": 3,
+          "configuration": "3p5.4p1",
+          "tail": "3p-1(1)1.4p+1(3)2"
+        },
+        {
+          "index": 14,
+          "energy_eV": 13.0033532,
+          "parity": "even",
+          "two_j": 0,
+          "degeneracy": 1,
+          "configuration": "3p5.4p1",
+          "tail": "3p+3(3)3.4p+1(3)0"
+        },
+        {
+          "index": 15,
+          "energy_eV": 14.6396957,
+          "parity": "odd",
+          "two_j": 3,
+          "degeneracy": 4,
+          "configuration": "3p5",
+          "tail": "3p+3(3)3"
+        },
+        {
+          "index": 16,
+          "energy_eV": 14.8217865,
+          "parity": "odd",
+          "two_j": 1,
+          "degeneracy": 2,
+          "configuration": "3p5",
+          "tail": "3p-1(1)1"
+        }
+      ],
+      "level_count": 17,
+      "levels_finite_nonnegative_degeneracy": true,
+      "rate_block_count": 27,
+      "rate_table_summary": {
+        "blocks": 27,
+        "rows": 216,
+        "all_finite": true,
+        "nonnegative_after_temperature": true,
+        "threshold_min_eV": 1.63634251,
+        "threshold_max_eV": 14.8217865,
+        "column_names": [
+          "temperature_eV",
+          "fac_cs_integral_column",
+          "fac_rate_column"
+        ],
+        "semantics_note": "column semantics follow FAC table layout; absolute rate units not admitted; relative comparison only"
+      },
+      "rate_columns_note": "FAC .cir columns: temperature_eV, FAC cs integral column, FAC printed rate column. Absolute rate units remain candidate-level pending independent verification; only finite/nonnegative checks and relative task comparisons are claimed.",
+      "stdout_marker": "ADH_FAC_OK"
+    },
+    "cached_reuse": false,
+    "production_admission": false
+  },
+  "outputs": {
+    "lev": {
+      "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev",
+      "role": "theory_raw",
+      "bytes": 2755,
+      "sha256": "3b3dedd3b87867e0227eaec4e46f3665c711e84348ac907c0d7d000c8da2f718",
+      "exists": true,
+      "layer": "theory_raw"
+    },
+    "cir": {
+      "path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.cir",
+      "role": "theory_raw",
+      "bytes": 9828,
+      "sha256": "2751210d30540fb5c3a99901689aa7378ebfa4bfc6f1ec027904aa08fabcc20e",
+      "exists": true,
+      "layer": "theory_raw"
+    }
+  },
+  "verification": {
+    "level_count_new": 17,
+    "level_count_existing_AKD33_ar1": 55,
+    "mapped_targets": [
+      "ArI:T02",
+      "ArI:T03",
+      "ArI:T04",
+      "ArI:T05"
+    ],
+    "ar1_4p_mapping_status": "unresolved; retained in raw FAC candidate only",
+    "common_level_key_count": 17,
+    "max_abs_energy_difference_vs_AKD33_ar1_eV": 0.17550609999999978,
+    "new_rate_blocks": 27,
+    "common_rate_blocks_with_AKD33_ar1": 27,
+    "median_relative_rate_difference_vs_AKD33_ar1": 0.15938985434521408,
+    "max_relative_rate_difference_vs_AKD33_ar1": 24.68255080588648,
+    "rate_table_summary": {
+      "blocks": 27,
+      "rows": 216,
+      "all_finite": true,
+      "nonnegative_after_temperature": true,
+      "threshold_min_eV": 1.63634251,
+      "threshold_max_eV": 14.8217865,
+      "column_names": [
+        "temperature_eV",
+        "fac_cs_integral_column",
+        "fac_rate_column"
+      ],
+      "semantics_note": "column semantics follow FAC table layout; absolute rate units not admitted; relative comparison only"
+    },
+    "state_mapping_rows": [
+      {
+        "fac_index": 0,
+        "fac_configuration": "3p6",
+        "fac_two_j": 0,
+        "fac_energy_eV": 0.0,
+        "target_state_id": "ArI:T01",
+        "mapping_note": "config+2J unique",
+        "energy_difference_eV": 0.0,
+        "status": "mapped"
+      },
+      {
+        "fac_index": 1,
+        "fac_configuration": "3p5.4s1",
+        "fac_two_j": 4,
+        "fac_energy_eV": 10.6147603,
+        "target_state_id": "ArI:T02",
+        "mapping_note": "3p5.4s1 2J=4 unique 2[3/2]* J=2",
+        "energy_difference_eV": null,
+        "status": "mapped"
+      },
+      {
+        "fac_index": 2,
+        "fac_configuration": "3p5.4s1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 10.7002523,
+        "target_state_id": "ArI:T03",
+        "mapping_note": "3p5.4s1 core 3p+3(3)3 -> 2[3/2]* J=1",
+        "energy_difference_eV": null,
+        "status": "mapped"
+      },
+      {
+        "fac_index": 3,
+        "fac_configuration": "3p5.4s1",
+        "fac_two_j": 0,
+        "fac_energy_eV": 10.790997,
+        "target_state_id": "ArI:T04",
+        "mapping_note": "3p5.4s1 core 3p-1(1)1 -> 2[1/2]* J=0",
+        "energy_difference_eV": null,
+        "status": "mapped"
+      },
+      {
+        "fac_index": 4,
+        "fac_configuration": "3p5.4s1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 10.9416182,
+        "target_state_id": "ArI:T05",
+        "mapping_note": "3p5.4s1 core 3p-1(1)1 -> 2[1/2]* J=1",
+        "energy_difference_eV": null,
+        "status": "mapped"
+      },
+      {
+        "fac_index": 5,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 11.7700999,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=2 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 6,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 6,
+        "fac_energy_eV": 11.9320827,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=6 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 7,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 4,
+        "fac_energy_eV": 11.9725826,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=4 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 8,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 12.0223506,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=2 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 9,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 4,
+        "fac_energy_eV": 12.0532222,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=4 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 10,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 12.1471211,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=2 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 11,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 0,
+        "fac_energy_eV": 12.1723065,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=0 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 12,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 4,
+        "fac_energy_eV": 12.1855429,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=4 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 13,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 2,
+        "fac_energy_eV": 12.2077371,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=2 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 14,
+        "fac_configuration": "3p5.4p1",
+        "fac_two_j": 0,
+        "fac_energy_eV": 13.0033532,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p54p1 2J=0 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 15,
+        "fac_configuration": "3p5",
+        "fac_two_j": 3,
+        "fac_energy_eV": 14.6396957,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p5 2J=3 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      },
+      {
+        "fac_index": 16,
+        "fac_configuration": "3p5",
+        "fac_two_j": 1,
+        "fac_energy_eV": 14.8217865,
+        "target_state_id": null,
+        "mapping_note": "unmapped: config=3p5 2J=1 candidates=0",
+        "energy_difference_eV": null,
+        "status": "unmapped"
+      }
+    ],
+    "mapping_note": "Ar I 4s T02-T05 mapped by config+2J/core evidence; 4p target mapping unresolved; not identity approval"
+  },
+  "calibrated_4s_rates": {
+    "method": "FAC Ar I totals calibrated at each Te to ADF07 dere07 ground; branch fractions preserved",
+    "ratio_FACcal_to_baseline_profile_C_range": [
+      56.85005272061845,
+      132.01772423674996
+    ],
+    "rows": [
+      {
+        "te_eV": 1.0,
+        "fac_ground_raw": 0.0001100899999999999,
+        "adf07_dere07_ground_m3_s": 1.5362093675319074e-21,
+        "calibration_factor_m3_s_per_FAC_raw": 1.3954122695357515e-17,
+        "fac_calibrated_ArI:T02_m3_s": 3.2937311210121883e-16,
+        "fac_calibrated_ArI:T03_m3_s": 3.462185290190544e-16,
+        "fac_calibrated_ArI:T04_m3_s": 3.2666601229831945e-16,
+        "fac_calibrated_ArI:T05_m3_s": 4.4076887357825775e-16,
+        "baseline_ArI:T02_m3_s": 3.955185117269939e-18,
+        "baseline_ArI:T03_m3_s": 4.26424740080859e-18,
+        "baseline_ArI:T04_m3_s": 4.710685204020354e-18,
+        "baseline_ArI:T05_m3_s": 5.231741189056575e-18,
+        "ratio_FACcal_vs_baseline_ArI:T02": 83.27628223089799,
+        "ratio_FACcal_vs_baseline_ArI:T03": 81.19100429149684,
+        "ratio_FACcal_vs_baseline_ArI:T04": 69.34575293197791,
+        "ratio_FACcal_vs_baseline_ArI:T05": 84.24898282434731
+      },
+      {
+        "te_eV": 1.25,
+        "fac_ground_raw": 0.001965704608541558,
+        "adf07_dere07_ground_m3_s": 4.0501799055049754e-20,
+        "calibration_factor_m3_s_per_FAC_raw": 2.0604214325518528e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.091693757093847e-15,
+        "fac_calibrated_ArI:T03_m3_s": 1.1392543080895796e-15,
+        "fac_calibrated_ArI:T04_m3_s": 1.0839101882657288e-15,
+        "fac_calibrated_ArI:T05_m3_s": 1.4047662659365897e-15,
+        "baseline_ArI:T02_m3_s": 1.0381424407577049e-17,
+        "baseline_ArI:T03_m3_s": 1.1025477537861032e-17,
+        "baseline_ArI:T04_m3_s": 1.1939627030339575e-17,
+        "baseline_ArI:T05_m3_s": 1.2984956388287022e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 105.15837848773977,
+        "ratio_FACcal_vs_baseline_ArI:T03": 103.32924847721358,
+        "ratio_FACcal_vs_baseline_ArI:T04": 90.78258353560156,
+        "ratio_FACcal_vs_baseline_ArI:T05": 108.18413431128256
+      },
+      {
+        "te_eV": 1.5,
+        "fac_ground_raw": 0.0207152,
+        "adf07_dere07_ground_m3_s": 2.6078969587219414e-19,
+        "calibration_factor_m3_s_per_FAC_raw": 1.2589291721643728e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.2914095448062133e-15,
+        "fac_calibrated_ArI:T03_m3_s": 1.3397272464338824e-15,
+        "fac_calibrated_ArI:T04_m3_s": 1.2833523981043621e-15,
+        "fac_calibrated_ArI:T05_m3_s": 1.6093898751114902e-15,
+        "baseline_ArI:T02_m3_s": 2.0091092010563187e-17,
+        "baseline_ArI:T03_m3_s": 2.112454004403501e-17,
+        "baseline_ArI:T04_m3_s": 2.257433963010054e-17,
+        "baseline_ArI:T05_m3_s": 2.4209723741091952e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 64.27771791235816,
+        "ratio_FACcal_vs_baseline_ArI:T03": 63.420422108181455,
+        "ratio_FACcal_vs_baseline_ArI:T04": 56.85005272061845,
+        "ratio_FACcal_vs_baseline_ArI:T05": 66.47700289036428
+      },
+      {
+        "te_eV": 1.75,
+        "fac_ground_raw": 0.08797834316792363,
+        "adf07_dere07_ground_m3_s": 1.2593159609124238e-18,
+        "calibration_factor_m3_s_per_FAC_raw": 1.4313931310445077e-17,
+        "fac_calibrated_ArI:T02_m3_s": 2.195399609203179e-15,
+        "fac_calibrated_ArI:T03_m3_s": 2.2697623860861053e-15,
+        "fac_calibrated_ArI:T04_m3_s": 2.1828703929391425e-15,
+        "fac_calibrated_ArI:T05_m3_s": 2.6841490107360717e-15,
+        "baseline_ArI:T02_m3_s": 3.2587383172433466e-17,
+        "baseline_ArI:T03_m3_s": 3.4018976745801324e-17,
+        "baseline_ArI:T04_m3_s": 3.601063530354431e-17,
+        "baseline_ArI:T05_m3_s": 3.8235459008483364e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 67.36961963427385,
+        "ratio_FACcal_vs_baseline_ArI:T03": 66.72047789815556,
+        "ratio_FACcal_vs_baseline_ArI:T04": 60.61738079706402,
+        "ratio_FACcal_vs_baseline_ArI:T05": 70.20051753898221
+      },
+      {
+        "te_eV": 2.0,
+        "fac_ground_raw": 0.307928,
+        "adf07_dere07_ground_m3_s": 4.926149269304831e-18,
+        "calibration_factor_m3_s_per_FAC_raw": 1.599773086339934e-17,
+        "fac_calibrated_ArI:T02_m3_s": 3.476466893925309e-15,
+        "fac_calibrated_ArI:T03_m3_s": 3.583587699786632e-15,
+        "fac_calibrated_ArI:T04_m3_s": 3.458229480741034e-15,
+        "fac_calibrated_ArI:T05_m3_s": 4.180591020146971e-15,
+        "baseline_ArI:T02_m3_s": 4.725989964804412e-17,
+        "baseline_ArI:T03_m3_s": 4.907164133323295e-17,
+        "baseline_ArI:T04_m3_s": 5.157644795738503e-17,
+        "baseline_ArI:T05_m3_s": 5.43541255817889e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 73.56060676843153,
+        "ratio_FACcal_vs_baseline_ArI:T03": 73.02767142943937,
+        "ratio_FACcal_vs_baseline_ArI:T04": 67.05055539300402,
+        "ratio_FACcal_vs_baseline_ArI:T05": 76.91395961942692
+      },
+      {
+        "te_eV": 2.25,
+        "fac_ground_raw": 0.7413066005156013,
+        "adf07_dere07_ground_m3_s": 1.6406557325113933e-17,
+        "calibration_factor_m3_s_per_FAC_raw": 2.213194555896666e-17,
+        "fac_calibrated_ArI:T02_m3_s": 6.1231892622869726e-15,
+        "fac_calibrated_ArI:T03_m3_s": 6.2993567453982695e-15,
+        "fac_calibrated_ArI:T04_m3_s": 6.093056346978878e-15,
+        "fac_calibrated_ArI:T05_m3_s": 7.280052210461659e-15,
+        "baseline_ArI:T02_m3_s": 6.354689254091447e-17,
+        "baseline_ArI:T03_m3_s": 6.57077804925498e-17,
+        "baseline_ArI:T04_m3_s": 6.868079702033619e-17,
+        "baseline_ArI:T05_m3_s": 7.195900988092049e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 96.35702105094401,
+        "ratio_FACcal_vs_baseline_ArI:T03": 95.86926689926035,
+        "ratio_FACcal_vs_baseline_ArI:T04": 88.71557424085718,
+        "ratio_FACcal_vs_baseline_ArI:T05": 101.16943274384771
+      },
+      {
+        "te_eV": 2.5,
+        "fac_ground_raw": 1.62669,
+        "adf07_dere07_ground_m3_s": 4.8130290905101035e-17,
+        "calibration_factor_m3_s_per_FAC_raw": 2.9587869173045284e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.015988251664029e-14,
+        "fac_calibrated_ArI:T03_m3_s": 1.0433659070098474e-14,
+        "fac_calibrated_ArI:T04_m3_s": 1.0112837804655148e-14,
+        "fac_calibrated_ArI:T05_m3_s": 1.1957049690211063e-14,
+        "baseline_ArI:T02_m3_s": 8.098414797925375e-17,
+        "baseline_ArI:T03_m3_s": 8.345843734269647e-17,
+        "baseline_ArI:T04_m3_s": 8.684942044085166e-17,
+        "baseline_ArI:T05_m3_s": 9.057154832307405e-17,
+        "ratio_FACcal_vs_baseline_ArI:T02": 125.45520043308989,
+        "ratio_FACcal_vs_baseline_ArI:T03": 125.01622846418576,
+        "ratio_FACcal_vs_baseline_ArI:T04": 116.44105111262593,
+        "ratio_FACcal_vs_baseline_ArI:T05": 132.01772423674996
+      },
+      {
+        "te_eV": 2.75,
+        "fac_ground_raw": 2.9397517982872836,
+        "adf07_dere07_ground_m3_s": 8.676046925795096e-17,
+        "calibration_factor_m3_s_per_FAC_raw": 2.951285523781229e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.1909212702445183e-14,
+        "fac_calibrated_ArI:T03_m3_s": 1.2214007251427681e-14,
+        "fac_calibrated_ArI:T04_m3_s": 1.185666581188651e-14,
+        "fac_calibrated_ArI:T05_m3_s": 1.3909850329851624e-14,
+        "baseline_ArI:T02_m3_s": 9.920671426311549e-17,
+        "baseline_ArI:T03_m3_s": 1.0195841947060453e-16,
+        "baseline_ArI:T04_m3_s": 1.0571761219709112e-16,
+        "baseline_ArI:T05_m3_s": 1.0982858962556338e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 120.04442230451899,
+        "ratio_FACcal_vs_baseline_ArI:T03": 119.79400342655451,
+        "ratio_FACcal_vs_baseline_ArI:T04": 112.15412044855807,
+        "ratio_FACcal_vs_baseline_ArI:T05": 126.6505413324001
+      },
+      {
+        "te_eV": 3.0,
+        "fac_ground_raw": 5.0459,
+        "adf07_dere07_ground_m3_s": 1.4313491887989218e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 2.8366578584572065e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.326392848036005e-14,
+        "fac_calibrated_ArI:T03_m3_s": 1.3587023810438332e-14,
+        "fac_calibrated_ArI:T04_m3_s": 1.3208046320548449e-14,
+        "fac_calibrated_ArI:T05_m3_s": 1.538518122691435e-14,
+        "baseline_ArI:T02_m3_s": 1.1793490149660465e-16,
+        "baseline_ArI:T03_m3_s": 1.2093004323695895e-16,
+        "baseline_ArI:T04_m3_s": 1.2501096415147627e-16,
+        "baseline_ArI:T05_m3_s": 1.2945996766307554e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 112.46822028118554,
+        "ratio_FACcal_vs_baseline_ArI:T03": 112.35441125093247,
+        "ratio_FACcal_vs_baseline_ArI:T04": 105.65510321594039,
+        "ratio_FACcal_vs_baseline_ArI:T05": 118.84122562856548
+      },
+      {
+        "te_eV": 3.25,
+        "fac_ground_raw": 7.751755879452879,
+        "adf07_dere07_ground_m3_s": 2.2685900098647074e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 2.9265498619195746e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.536153290814398e-14,
+        "fac_calibrated_ArI:T03_m3_s": 1.5721098096811288e-14,
+        "fac_calibrated_ArI:T04_m3_s": 1.529915243560755e-14,
+        "fac_calibrated_ArI:T05_m3_s": 1.7721603635550308e-14,
+        "baseline_ArI:T02_m3_s": 1.3695735628983234e-16,
+        "baseline_ArI:T03_m3_s": 1.401649376970692e-16,
+        "baseline_ArI:T04_m3_s": 1.4452551433011504e-16,
+        "baseline_ArI:T05_m3_s": 1.4926694775860326e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 112.1628901454227,
+        "ratio_FACcal_vs_baseline_ArI:T03": 112.16141750648393,
+        "ratio_FACcal_vs_baseline_ArI:T04": 105.85779615813924,
+        "ratio_FACcal_vs_baseline_ArI:T05": 118.72423132956366
+      },
+      {
+        "te_eV": 3.5,
+        "fac_ground_raw": 11.535500000000003,
+        "adf07_dere07_ground_m3_s": 3.474855419587498e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 3.012314524370419e-17,
+        "fac_calibrated_ArI:T02_m3_s": 1.759824268282442e-14,
+        "fac_calibrated_ArI:T03_m3_s": 1.7994663274231566e-14,
+        "fac_calibrated_ArI:T04_m3_s": 1.7529260680216337e-14,
+        "fac_calibrated_ArI:T05_m3_s": 2.019997873752316e-14,
+        "baseline_ArI:T02_m3_s": 1.56115744075158e-16,
+        "baseline_ArI:T03_m3_s": 1.5950804159602034e-16,
+        "baseline_ArI:T04_m3_s": 1.641108713454472e-16,
+        "baseline_ArI:T05_m3_s": 1.6910448019608874e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 112.72561128973763,
+        "ratio_FACcal_vs_baseline_ArI:T03": 112.81351770217286,
+        "ratio_FACcal_vs_baseline_ArI:T04": 106.81352512788689,
+        "ratio_FACcal_vs_baseline_ArI:T05": 119.45265266833758
+      },
+      {
+        "te_eV": 3.75,
+        "fac_ground_raw": 15.98784888611185,
+        "adf07_dere07_ground_m3_s": 5.168159030911918e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 3.232554340316125e-17,
+        "fac_calibrated_ArI:T02_m3_s": 2.059750553975901e-14,
+        "fac_calibrated_ArI:T03_m3_s": 2.1046736851722514e-14,
+        "fac_calibrated_ArI:T04_m3_s": 2.051906057283748e-14,
+        "fac_calibrated_ArI:T05_m3_s": 2.354558800445817e-14,
+        "baseline_ArI:T02_m3_s": 1.7529222080377795e-16,
+        "baseline_ArI:T03_m3_s": 1.7884472318519366e-16,
+        "baseline_ArI:T04_m3_s": 1.836568994072701e-16,
+        "baseline_ArI:T05_m3_s": 1.8886746867272756e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 117.50381988038049,
+        "ratio_FACcal_vs_baseline_ArI:T03": 117.68162055264344,
+        "ratio_FACcal_vs_baseline_ArI:T04": 111.72496453473954,
+        "ratio_FACcal_vs_baseline_ArI:T05": 124.66725037363805
+      },
+      {
+        "te_eV": 4.0,
+        "fac_ground_raw": 21.6966,
+        "adf07_dere07_ground_m3_s": 7.492115856925178e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 3.4531289957528727e-17,
+        "fac_calibrated_ArI:T02_m3_s": 2.3864229176748525e-14,
+        "fac_calibrated_ArI:T03_m3_s": 2.4368731323028017e-14,
+        "fac_calibrated_ArI:T04_m3_s": 2.377582907445725e-14,
+        "fac_calibrated_ArI:T05_m3_s": 2.7175089257876372e-14,
+        "baseline_ArI:T02_m3_s": 1.9439963940103974e-16,
+        "baseline_ArI:T03_m3_s": 1.9809081993921332e-16,
+        "baseline_ArI:T04_m3_s": 2.030835619554362e-16,
+        "baseline_ArI:T05_m3_s": 2.084804396254001e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 122.7586082478139,
+        "ratio_FACcal_vs_baseline_ArI:T03": 123.01797392986647,
+        "ratio_FACcal_vs_baseline_ArI:T04": 117.07411887760034,
+        "ratio_FACcal_vs_baseline_ArI:T05": 130.34838811115742
+      },
+      {
+        "te_eV": 4.25,
+        "fac_ground_raw": 27.983974991947573,
+        "adf07_dere07_ground_m3_s": 9.955596225263533e-16,
+        "calibration_factor_m3_s_per_FAC_raw": 3.557606175723166e-17,
+        "fac_calibrated_ArI:T02_m3_s": 2.6301043184061404e-14,
+        "fac_calibrated_ArI:T03_m3_s": 2.6842369918776838e-14,
+        "fac_calibrated_ArI:T04_m3_s": 2.6206164283826236e-14,
+        "fac_calibrated_ArI:T05_m3_s": 2.9853283308918633e-14,
+        "baseline_ArI:T02_m3_s": 2.133740585079062e-16,
+        "baseline_ArI:T03_m3_s": 2.171850810605685e-16,
+        "baseline_ArI:T04_m3_s": 2.2233329507989677e-16,
+        "baseline_ArI:T05_m3_s": 2.2788986687973747e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 123.2626091849252,
+        "ratio_FACcal_vs_baseline_ArI:T03": 123.5921444866236,
+        "ratio_FACcal_vs_baseline_ArI:T04": 117.86882515463506,
+        "ratio_FACcal_vs_baseline_ArI:T05": 130.99873073633796
+      },
+      {
+        "te_eV": 4.5,
+        "fac_ground_raw": 35.572,
+        "adf07_dere07_ground_m3_s": 1.2474069827204287e-15,
+        "calibration_factor_m3_s_per_FAC_raw": 3.5067102853942105e-17,
+        "fac_calibrated_ArI:T02_m3_s": 2.7626214299364116e-14,
+        "fac_calibrated_ArI:T03_m3_s": 2.8180274524456412e-14,
+        "fac_calibrated_ArI:T04_m3_s": 2.7529078424458704e-14,
+        "fac_calibrated_ArI:T05_m3_s": 3.126197152326085e-14,
+        "baseline_ArI:T02_m3_s": 2.321690700144153e-16,
+        "baseline_ArI:T03_m3_s": 2.3608348171146243e-16,
+        "baseline_ArI:T04_m3_s": 2.4136531784193715e-16,
+        "baseline_ArI:T05_m3_s": 2.4705849535135573e-16,
+        "ratio_FACcal_vs_baseline_ArI:T02": 118.99179463331964,
+        "ratio_FACcal_vs_baseline_ArI:T03": 119.36571894046321,
+        "ratio_FACcal_vs_baseline_ArI:T04": 114.05565087228756,
+        "ratio_FACcal_vs_baseline_ArI:T05": 126.53671948742928
+      }
+    ]
+  },
+  "cr_scenario_comparison": [
+    {
+      "te_eV": 1.0,
+      "baseline_fractions": {
+        "ArI": 0.9995974400433028,
+        "ArII": 0.0004025599421476,
+        "ArIII": 1.4549535176243813e-11
+      },
+      "fac_scenario_fractions": {
+        "ArI": 0.9995964692739848,
+        "ArII": 0.00040353071142550627,
+        "ArIII": 1.4589643103304547e-11
+      },
+      "max_abs_fraction_change": 9.70769317931719e-07,
+      "baseline_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.6877667633139434
+      },
+      "fac_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.6877667633439547
+      },
+      "baseline_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.2821743552528628
+      },
+      "fac_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.2820777359207332
+      },
+      "residual": 3.698471548695579e-25
+    },
+    {
+      "te_eV": 1.5,
+      "baseline_fractions": {
+        "ArI": 0.9242570586656856,
+        "ArII": 0.07570332772545987,
+        "ArIII": 3.961360885414486e-05
+      },
+      "fac_scenario_fractions": {
+        "ArI": 0.9239889911693588,
+        "ArII": 0.07597125502230927,
+        "ArIII": 3.975380833188252e-05
+      },
+      "max_abs_fraction_change": 0.00026806749632679594,
+      "baseline_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5987653847572368
+      },
+      "fac_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5987653847892637
+      },
+      "baseline_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.3371169099055606
+      },
+      "fac_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.336568821678625
+      },
+      "residual": 1.4022845692173734e-22
+    },
+    {
+      "te_eV": 2.0,
+      "baseline_fractions": {
+        "ArI": 0.34709093214073644,
+        "ArII": 0.6111119231849045,
+        "ArIII": 0.04179714467435899
+      },
+      "fac_scenario_fractions": {
+        "ArI": 0.3459245247025773,
+        "ArII": 0.6122036604291239,
+        "ArIII": 0.04187181486829879
+      },
+      "max_abs_fraction_change": 0.001166407438159156,
+      "baseline_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5564216374734495
+      },
+      "fac_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5564216375054092
+      },
+      "baseline_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.5456718189014622
+      },
+      "fac_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.543491917049728
+      },
+      "residual": 1.0320623569438774e-20
+    },
+    {
+      "te_eV": 2.5,
+      "baseline_fractions": {
+        "ArI": 0.02304904363050633,
+        "ArII": 0.4400182649356814,
+        "ArIII": 0.5369326914338122
+      },
+      "fac_scenario_fractions": {
+        "ArI": 0.02289557647521402,
+        "ArII": 0.44008738570833583,
+        "ArIII": 0.5370170378164502
+      },
+      "max_abs_fraction_change": 0.00015346715529230767,
+      "baseline_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.531567972565448
+      },
+      "fac_line_ratio_480p74_over_434p93": {
+        "numerator_transition": "rad:ArII:T24->ArII:T08",
+        "numerator_wavelength_nm": 480.7363410436666,
+        "denominator_transition": "rad:ArII:T27->ArII:T08",
+        "denominator_wavelength_nm": 434.92857895810477,
+        "ratio": 0.5315679725966118
+      },
+      "baseline_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.9069386997002729
+      },
+      "fac_line_ratio_811p75_over_750p59": {
+        "numerator_transition": "rad:ArI:T07->ArI:T02",
+        "numerator_wavelength_nm": 811.7542274493547,
+        "denominator_transition": "rad:ArI:T15->ArI:T05",
+        "denominator_wavelength_nm": 750.5934312306978,
+        "ratio": 1.8972237686254905
+      },
+      "residual": 4.1083725277109616e-19
+    }
+  ],
+  "candidate_ingest": {
+    "asset_id": "fac_adh_ar1_4s4p_ionization",
+    "quality_state": "pending_verification",
+    "quality_grade": "C_candidate",
+    "production_admission": false,
+    "catalog_path": "data/catalog/atomic_data_hub_catalog.json"
+  },
+  "gap_status_after_followup": {
+    "GAP-P0-AR1-4S4P-IONIZATION": "PARTIAL_OPEN: real FAC 4s candidate regenerated/mapped and CR scenario compared; 4p target mapping and absolute unit approval still open",
+    "notes": "candidate remains research-only; baseline unchanged; no parameterized rates generated from gaps"
+  },
+  "catalog_snapshot": "docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json"
+}

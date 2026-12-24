@@ -1,0 +1,1780 @@
+{
+  "milestone": "AKD-47..56 Ar I/Ar II unified CR closure and validation",
+  "run_id": "183e3132f734",
+  "output_root": "outputs/akd01-akd07/runs/akd47-183e3132f734",
+  "elapsed_s": 20.18253000002005,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I neutral + Ar II singly charged physical closure; Ar III closed boundary; no Ar IV+ convergence",
+  "baseline_run_id": "69d6a7cb38a7",
+  "akd47_process_coverage": {
+    "rows": [
+      {
+        "category": "ArII electron excitation",
+        "process_group": "ArII_adf04_excitation",
+        "process_count": 488,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 3.4276622244508284e+21,
+        "flux_fraction": 0.4889058475348778,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "high",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArII electron deexcitation",
+        "process_group": "ArII_adf04_deexcitation",
+        "process_count": 488,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 3.4105594220873405e+21,
+        "flux_fraction": 0.48646638310191953,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "high",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArIII boundary excitation",
+        "process_group": "ArIII_adf04_excitation",
+        "process_count": 10,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 7.744678291042668e+19,
+        "flux_fraction": 0.011046650036742857,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "medium",
+        "unresolved_status": "closed_boundary_not_convergence_target"
+      },
+      {
+        "category": "ArIII boundary deexcitation",
+        "process_group": "ArIII_adf04_deexcitation",
+        "process_count": 10,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 7.744384634756073e+19,
+        "flux_fraction": 0.011046231179030865,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "medium",
+        "unresolved_status": "closed_boundary_not_convergence_target"
+      },
+      {
+        "category": "ArII spontaneous radiation",
+        "process_group": "ArII_radiative",
+        "process_count": 82,
+        "grade": "B",
+        "reference_flux_m-3_s-1": 1.4978895994793007e+19,
+        "flux_fraction": 0.0021365202758986492,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "source_review_pending"
+      },
+      {
+        "category": "ArI electron excitation/deexcitation",
+        "process_group": "ArI_lxcat_public",
+        "process_count": 108,
+        "grade": "B",
+        "reference_flux_m-3_s-1": 1.2492842436811922e+18,
+        "flux_fraction": 0.00017819211228340336,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "source_review_pending"
+      },
+      {
+        "category": "ArI spontaneous radiation",
+        "process_group": "ArI_radiative",
+        "process_count": 31,
+        "grade": "B",
+        "reference_flux_m-3_s-1": 1.1861130949893012e+18,
+        "flux_fraction": 0.000169181672523427,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "source_review_pending"
+      },
+      {
+        "category": "ArI ground ionization",
+        "process_group": "ArI_ionization_ADF07_C",
+        "process_count": 2,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 1.7098089707402627e+17,
+        "flux_fraction": 2.4387922415442695e-05,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArII->ArI RR (C hypothesis)",
+        "process_group": "ArII_RR_C",
+        "process_count": 2,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 1.5272570508127357e+17,
+        "flux_fraction": 2.178408646875497e-05,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArII->ArI DR (C hypothesis)",
+        "process_group": "ArII_DR_C",
+        "process_count": 2,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 1.8267597884641844e+16,
+        "flux_fraction": 2.6056054655875803e-06,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArIII->ArII RR boundary (C)",
+        "process_group": "ArIII_RR_C",
+        "process_count": 1,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 4984056543002993.0,
+        "flux_fraction": 7.109027169994964e-07,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "closed_boundary_not_convergence_target"
+      },
+      {
+        "category": "ArII 4D/4F term ionization",
+        "process_group": "ArII_ionization_ADF07_C",
+        "process_count": 30,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 4599687032187540.0,
+        "flux_fraction": 6.560780320841374e-07,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArIII boundary radiation",
+        "process_group": "ArIII_radiative",
+        "process_count": 9,
+        "grade": "B",
+        "reference_flux_m-3_s-1": 4366595480002466.0,
+        "flux_fraction": 6.228309337961717e-07,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "closed_boundary_not_convergence_target"
+      },
+      {
+        "category": "ArII other excited ionization (C)",
+        "process_group": "ArII_ionization_C",
+        "process_count": 69,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 980525810815331.8,
+        "flux_fraction": 1.3985765550259227e-07,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "ArIII->ArII DR boundary (C)",
+        "process_group": "ArIII_DR_C",
+        "process_count": 1,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 596145493081508.0,
+        "flux_fraction": 8.503142913850246e-08,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "closed_boundary_not_convergence_target"
+      },
+      {
+        "category": "ArI excited/metastable ionization (C)",
+        "process_group": "ArI_ionization_C",
+        "process_count": 28,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 12407834251054.168,
+        "flux_fraction": 1.7697959493531617e-09,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "TBR paired to ArII ionization",
+        "process_group": "ArII_TBR_C",
+        "process_count": 99,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 10748989346.606638,
+        "flux_fraction": 1.5331860033227378e-12,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "TBR paired to ArI ionization",
+        "process_group": "ArI_TBR_C",
+        "process_count": 30,
+        "grade": "C",
+        "reference_flux_m-3_s-1": 1942010672.9333549,
+        "flux_fraction": 2.7699939836527516e-13,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "m3/s or m6/s or s-1 as labeled in closure matrix",
+        "priority": "low",
+        "unresolved_status": "candidate_C_uncertain"
+      },
+      {
+        "category": "explicit_gap_or_candidate",
+        "process_group": "omitted_nist_radiative_no_A",
+        "process_count": 40,
+        "grade": "omitted/candidate",
+        "reference_flux_m-3_s-1": null,
+        "flux_fraction": null,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "n/a",
+        "priority": "high",
+        "unresolved_status": "NIST ArII selected pairs lacking A; AKD-28/42"
+      },
+      {
+        "category": "explicit_gap_or_candidate",
+        "process_group": "omitted_adf04_energy_order_conflict",
+        "process_count": 40,
+        "grade": "omitted/candidate",
+        "reference_flux_m-3_s-1": null,
+        "flux_fraction": null,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "n/a",
+        "priority": "medium",
+        "unresolved_status": "NIST/ADF energy-order conflicts; excluded pending manual mapping"
+      },
+      {
+        "category": "explicit_gap_or_candidate",
+        "process_group": "ArII_4p_2D2_5p_487p99_candidate",
+        "process_count": 1,
+        "grade": "omitted/candidate",
+        "reference_flux_m-3_s-1": null,
+        "flux_fraction": null,
+        "temperature_range_eV": [
+          1.0,
+          4.5
+        ],
+        "units": "n/a",
+        "priority": "high",
+        "unresolved_status": "ArII:T34 manual candidate index35; pending human approval"
+      }
+    ],
+    "total_reference_flux": 7.010884082760544e+21,
+    "group_count": 18
+  },
+  "akd48_dual_route": {
+    "rows": [
+      {
+        "route": "explicit_ATM01_candidate",
+        "te_eV": 1.0,
+        "fraction_ArI": 0.9995974400433029,
+        "fraction_ArII": 0.0004025599421476,
+        "fraction_ArIII": 1.4549535176243811e-11,
+        "residual": 8.497893414947377e-25,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "explicit_ADF11_Te_calibrated_candidate",
+        "te_eV": 1.0,
+        "fraction_ArI": 0.9841375844536686,
+        "fraction_ArII": 0.015862413775358325,
+        "fraction_ArIII": 1.770972934384587e-09,
+        "residual": 4.2347767136290243e-23,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "ADF11_effective_stage_route",
+        "te_eV": 1.0,
+        "fraction_ArI": 0.963778434886963,
+        "fraction_ArII": 0.036221564485763,
+        "fraction_ArIII": 6.272738811622497e-10,
+        "residual": 7.780061628200034e-19,
+        "note": "ADF11 effective 3-stage route; does not allocate to explicit target states"
+      },
+      {
+        "route": "explicit_ATM01_candidate",
+        "te_eV": 1.5,
+        "fraction_ArI": 0.9242570586656857,
+        "fraction_ArII": 0.07570332772545986,
+        "fraction_ArIII": 3.961360885414486e-05,
+        "residual": 7.631510904372968e-23,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "explicit_ADF11_Te_calibrated_candidate",
+        "te_eV": 1.5,
+        "fraction_ArI": 0.21359653789205482,
+        "fraction_ArII": 0.7851704327724474,
+        "fraction_ArIII": 0.0012330293354977837,
+        "residual": 6.5648273971762495e-21,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "ADF11_effective_stage_route",
+        "te_eV": 1.5,
+        "fraction_ArI": 0.05650946940549785,
+        "fraction_ArII": 0.9429494184052933,
+        "fraction_ArIII": 0.0005411121892089077,
+        "residual": 4.841950457789685e-18,
+        "note": "ADF11 effective 3-stage route; does not allocate to explicit target states"
+      },
+      {
+        "route": "explicit_ATM01_candidate",
+        "te_eV": 2.0,
+        "fraction_ArI": 0.3470909321407364,
+        "fraction_ArII": 0.6111119231849046,
+        "fraction_ArIII": 0.041797144674358994,
+        "residual": 3.187799600607998e-20,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "explicit_ADF11_Te_calibrated_candidate",
+        "te_eV": 2.0,
+        "fraction_ArI": 0.011323424648400544,
+        "fraction_ArII": 0.8204671844499597,
+        "fraction_ArIII": 0.16820939090163903,
+        "residual": 5.892443146166973e-20,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "ADF11_effective_stage_route",
+        "te_eV": 2.0,
+        "fraction_ArI": 0.004644903828880302,
+        "fraction_ArII": 0.9531196990247768,
+        "fraction_ArIII": 0.042235397146342925,
+        "residual": 4.7508043625123925e-19,
+        "note": "ADF11 effective 3-stage route; does not allocate to explicit target states"
+      },
+      {
+        "route": "explicit_ATM01_candidate",
+        "te_eV": 2.5,
+        "fraction_ArI": 0.023049043630506322,
+        "fraction_ArII": 0.44001826493568147,
+        "fraction_ArIII": 0.5369326914338123,
+        "residual": 3.4327557640402684e-19,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "explicit_ADF11_Te_calibrated_candidate",
+        "te_eV": 2.5,
+        "fraction_ArI": 0.0005565054609094561,
+        "fraction_ArII": 0.24092609654862826,
+        "fraction_ArIII": 0.7585173979904622,
+        "residual": 2.3120164331314244e-19,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "ADF11_effective_stage_route",
+        "te_eV": 2.5,
+        "fraction_ArI": 0.0008755327591542912,
+        "fraction_ArII": 0.5878527891474574,
+        "fraction_ArIII": 0.4112716780933882,
+        "residual": 3.5155712897373144e-19,
+        "note": "ADF11 effective 3-stage route; does not allocate to explicit target states"
+      },
+      {
+        "route": "explicit_ATM01_candidate",
+        "te_eV": 3.0,
+        "fraction_ArI": 0.0015652108015999152,
+        "fraction_ArII": 0.09730850353020333,
+        "fraction_ArIII": 0.9011262856681969,
+        "residual": 5.841557694850147e-18,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "explicit_ADF11_Te_calibrated_candidate",
+        "te_eV": 3.0,
+        "fraction_ArI": 0.0001109010674343288,
+        "fraction_ArII": 0.06316722475628146,
+        "fraction_ArIII": 0.9367218741762843,
+        "residual": 4.279027381928012e-18,
+        "note": "explicit state-resolved CR route"
+      },
+      {
+        "route": "ADF11_effective_stage_route",
+        "te_eV": 3.0,
+        "fraction_ArI": 0.00018541019378863792,
+        "fraction_ArII": 0.18989872854968115,
+        "fraction_ArIII": 0.8099158612565303,
+        "residual": 6.506459696870426e-19,
+        "note": "ADF11 effective 3-stage route; does not allocate to explicit target states"
+      }
+    ],
+    "at_2eV": {
+      "ADF11_effective": {
+        "ArI": 0.004644903828880302,
+        "ArII": 0.9531196990247768,
+        "ArIII": 0.042235397146342925
+      },
+      "explicit_candidate": {
+        "ArI": 0.3470909321407364,
+        "ArII": 0.6111119231849046,
+        "ArIII": 0.041797144674358994
+      },
+      "explicit_ADF11_calibrated": {
+        "ArI": 0.011323424648400544,
+        "ArII": 0.8204671844499597,
+        "ArIII": 0.16820939090163903
+      }
+    },
+    "note": "Two independent routes compared at same Te/ne/total density; ADF11 effective route is stage-collapsed reference, not a state-resolved rate allocation."
+  },
+  "akd49_ionization_audit": {
+    "rows": [
+      {
+        "item": "ArII_ground_ionization_rate_m3_s",
+        "value": 1.4970000000000052e-20,
+        "note": "ADF07 szd97 ground"
+      },
+      {
+        "item": "ArII_population_weighted_effective_m3_s",
+        "value": 9.131245245422032e-20,
+        "note": "all ArII states; 4D/4F dominates"
+      },
+      {
+        "item": "ArII_ground_over_SCD_stage2",
+        "value": 0.7584931681320569,
+        "note": "ground-stage definition matches SCD"
+      },
+      {
+        "item": "ArII_population_weighted_over_SCD_stage2",
+        "value": 4.626577912619181,
+        "note": "definition differs; excited-state contribution"
+      },
+      {
+        "item": "ArI_ground_ionization_flux_at_2eV",
+        "value": 1.7098089707402627e+17,
+        "note": "reference condition"
+      },
+      {
+        "item": "ArI_4s_ionization_flux_baseline_at_2eV",
+        "value": 12305556939035.14,
+        "note": "profile C"
+      },
+      {
+        "item": "ArI_4s_ionization_flux_FAC_calibrated_at_2eV",
+        "value": 1041711198832477.4,
+        "note": "FAC shape calibrated to ADF07 ground; C-grade theory"
+      },
+      {
+        "item": "high_metastable_multiplier_1.0",
+        "value": 0.0060556644809159985,
+        "note": "FAC-calibrated metastable ionization flux share of total ArI ionization at 2 eV"
+      },
+      {
+        "item": "high_metastable_multiplier_10.0",
+        "value": 0.05742682646943579,
+        "note": "FAC-calibrated metastable ionization flux share of total ArI ionization at 2 eV"
+      },
+      {
+        "item": "high_metastable_multiplier_100.0",
+        "value": 0.3785947892921446,
+        "note": "FAC-calibrated metastable ionization flux share of total ArI ionization at 2 eV"
+      },
+      {
+        "item": "high_metastable_multiplier_1000.0",
+        "value": 0.8590071645958772,
+        "note": "FAC-calibrated metastable ionization flux share of total ArI ionization at 2 eV"
+      }
+    ],
+    "high_metastable_scaling": [
+      {
+        "metastable_population_multiplier": 1.0,
+        "baseline_metastable_flux_fraction": 7.196518194698528e-05,
+        "FAC_calibrated_metastable_flux_fraction": 0.0060556644809159985
+      },
+      {
+        "metastable_population_multiplier": 10.0,
+        "baseline_metastable_flux_fraction": 0.0007191860122997929,
+        "FAC_calibrated_metastable_flux_fraction": 0.05742682646943579
+      },
+      {
+        "metastable_population_multiplier": 100.0,
+        "baseline_metastable_flux_fraction": 0.007145608925103239,
+        "FAC_calibrated_metastable_flux_fraction": 0.3785947892921446
+      },
+      {
+        "metastable_population_multiplier": 1000.0,
+        "baseline_metastable_flux_fraction": 0.0671383873145269,
+        "FAC_calibrated_metastable_flux_fraction": 0.8590071645958772
+      }
+    ],
+    "note": "At 2 eV reference metastable population is small; scaling shows when ArI 4s ionization becomes important."
+  },
+  "akd50_network_audit": {
+    "rows": [
+      {
+        "feature": "ArII_480p60_air_line",
+        "status": "CLOSED",
+        "evidence": "NIST vacuum 480.73635 nm -> air 480.6020 nm; target ArII:T24->T08; A=7.80e7",
+        "action": "none"
+      },
+      {
+        "feature": "ArII_487p99_air_line",
+        "status": "CANDIDATE_PENDING_MANUAL",
+        "evidence": "NIST vacuum 488.12263 nm -> air 487.9863 nm; upper 4p 2D*5/2; ADF index35 A=8.79e7 matches NIST 8.23e7 vs index49 A=4.26e5",
+        "action": "manual approval required before baseline inclusion; 54-state scenario exists"
+      },
+      {
+        "feature": "ArIII_boundary",
+        "status": "BOUNDARY_ONLY",
+        "evidence": "ArIII 5 states retained as closed boundary; no ArIII spectral convergence or ArIV expansion",
+        "action": "none in this scope"
+      },
+      {
+        "feature": "ArII_4D4F_ionization",
+        "status": "CANDIDATE_THEORY_SPREAD",
+        "evidence": "FAC calibrated/ADF07 at 2 eV 0.569-0.611; 82.4% of model ArII ionization flux",
+        "action": "propagate FAC uncertainty and require independent theory"
+      },
+      {
+        "feature": "ArII_to_ArI_recombination",
+        "status": "OPEN_BLOCKER",
+        "evidence": "ATM01 C RR/DR 41x ADF11 ACD stage1; NIFS Milne RR 1.96-3.92e-20 m3/s vs 6.80e-20",
+        "action": "dual-track route; state-resolved low-charge data needed"
+      }
+    ]
+  },
+  "akd51_self_consistency": {
+    "rows": [
+      {
+        "te_eV": 1.0,
+        "mode": "fixed_ne",
+        "relative_residual": 8.497893414947377e-25,
+        "rank": 53,
+        "total_density_m3": 1e+18,
+        "total_density_relative_error": 0.0,
+        "min_population_m3": 48.832479116517504
+      },
+      {
+        "te_eV": 1.5,
+        "mode": "fixed_ne",
+        "relative_residual": 7.631510904372968e-23,
+        "rank": 53,
+        "total_density_m3": 9.999999999999995e+17,
+        "total_density_relative_error": 5.12e-16,
+        "min_population_m3": 1788014.7403489621
+      },
+      {
+        "te_eV": 2.0,
+        "mode": "fixed_ne",
+        "relative_residual": 3.187799600607998e-20,
+        "rank": 53,
+        "total_density_m3": 9.999999999999999e+17,
+        "total_density_relative_error": 1.28e-16,
+        "min_population_m3": 194850644.87846136
+      },
+      {
+        "te_eV": 2.5,
+        "mode": "fixed_ne",
+        "relative_residual": 3.4327557640402684e-19,
+        "rank": 53,
+        "total_density_m3": 9.999999999999997e+17,
+        "total_density_relative_error": 2.56e-16,
+        "min_population_m3": 118087519.34491728
+      }
+    ],
+    "boltzmann_high_density_check": {
+      "numeric_ratio": 1.1035798723576025,
+      "analytic_boltzmann_ratio": 1.103638323514327,
+      "relative_error": 5.296223905890703e-05
+    },
+    "saha_independent_check": {
+      "numeric_ratio": 387588422.69658357,
+      "analytic_saha_ratio": 387588421.9051936,
+      "relative_error": 2.04183070866541e-09
+    },
+    "gap_note": "ADF04 conversion uses ADF gap; ADF/NIST gap differences remain systematic uncertainty (AKD-32 median 0.359 eV)."
+  },
+  "akd52_working_domain": {
+    "rows": [
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 1.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9995974400433029,
+        "fraction_ArII": 0.0004025599421476,
+        "fraction_ArIII": 1.4549535176243811e-11,
+        "relative_residual": 8.497893414947377e-25
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 1.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9884064743863786,
+        "fraction_ArII": 0.0115933874685041,
+        "fraction_ArIII": 1.3814511691439816e-07,
+        "relative_residual": 3.1535842086786225e-23
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9242570586656857,
+        "fraction_ArII": 0.07570332772545986,
+        "fraction_ArIII": 3.961360885414486e-05,
+        "relative_residual": 7.631510904372968e-23
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 1.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.7006572574894321,
+        "fraction_ArII": 0.2968853849428279,
+        "fraction_ArIII": 0.002457357567739799,
+        "relative_residual": 1.4252403692980599e-21
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.3470909321407364,
+        "fraction_ArII": 0.6111119231849046,
+        "fraction_ArIII": 0.041797144674358994,
+        "relative_residual": 3.187799600607998e-20
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 2.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.10855499140562419,
+        "fraction_ArII": 0.672069870981015,
+        "fraction_ArIII": 0.2193751376133608,
+        "relative_residual": 5.245234130195309e-19
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.023049043630506322,
+        "fraction_ArII": 0.44001826493568147,
+        "fraction_ArIII": 0.5369326914338123,
+        "relative_residual": 3.4327557640402684e-19
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 2.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.005737093823911377,
+        "fraction_ArII": 0.20685043518954252,
+        "fraction_ArIII": 0.7874124709865461,
+        "relative_residual": 1.0975598232331648e-17
+      },
+      {
+        "scenario": "baseline_explicit",
+        "te_eV": 3.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0015652108015999152,
+        "fraction_ArII": 0.09730850353020333,
+        "fraction_ArIII": 0.9011262856681969,
+        "relative_residual": 5.841557694850147e-18
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 1.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9841375844536686,
+        "fraction_ArII": 0.015862413775358325,
+        "fraction_ArIII": 1.770972934384587e-09,
+        "relative_residual": 4.2347767136290243e-23
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 1.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.6651214738583133,
+        "fraction_ArII": 0.3348666444048612,
+        "fraction_ArIII": 1.188173682504562e-05,
+        "relative_residual": 1.3002178500536288e-21
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.21359653789205482,
+        "fraction_ArII": 0.7851704327724474,
+        "fraction_ArIII": 0.0012330293354977837,
+        "relative_residual": 6.5648273971762495e-21
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 1.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.04994345191738385,
+        "fraction_ArII": 0.927003964709441,
+        "fraction_ArIII": 0.0230525833731748,
+        "relative_residual": 3.442605188834578e-21
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.011323424648400544,
+        "fraction_ArII": 0.8204671844499597,
+        "fraction_ArIII": 0.16820939090163903,
+        "relative_residual": 5.892443146166973e-20
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 2.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0028975314661996514,
+        "fraction_ArII": 0.5236577964926071,
+        "fraction_ArIII": 0.4734446720411928,
+        "relative_residual": 6.608626062885312e-19
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0005565054609094561,
+        "fraction_ArII": 0.24092609654862826,
+        "fraction_ArIII": 0.7585173979904622,
+        "relative_residual": 2.3120164331314244e-19
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 2.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0002462471266818559,
+        "fraction_ArII": 0.11665221710344591,
+        "fraction_ArIII": 0.8831015357698723,
+        "relative_residual": 7.147982458180335e-18
+      },
+      {
+        "scenario": "adf11_recomb_calibrated",
+        "te_eV": 3.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0001109010674343288,
+        "fraction_ArII": 0.06316722475628146,
+        "fraction_ArIII": 0.9367218741762843,
+        "relative_residual": 4.279027381928012e-18
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 1.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.999597440052649,
+        "fraction_ArII": 0.00040255994215143324,
+        "fraction_ArIII": 5.199653955391677e-12,
+        "relative_residual": 8.501459105899106e-25
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 1.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9884065324853771,
+        "fraction_ArII": 0.011593388150369768,
+        "fraction_ArIII": 7.936425285176882e-08,
+        "relative_residual": 3.3174008973561766e-23
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.9242727519609668,
+        "fraction_ArII": 0.07570461321890377,
+        "fraction_ArIII": 2.263482012972208e-05,
+        "relative_residual": 1.1455798792190571e-23
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 1.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.701202793595873,
+        "fraction_ArII": 0.2971165459627227,
+        "fraction_ArIII": 0.0016806604414040533,
+        "relative_residual": 8.765904234912888e-22
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.3510437122136205,
+        "fraction_ArII": 0.6180715150286074,
+        "fraction_ArIII": 0.030884772757772298,
+        "relative_residual": 8.915815397251477e-21
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 2.25,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.11462511751739184,
+        "fraction_ArII": 0.7096506254302576,
+        "fraction_ArIII": 0.17572425705235062,
+        "relative_residual": 1.0546524017830821e-19
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.026066158780510707,
+        "fraction_ArII": 0.4976171827194835,
+        "fraction_ArIII": 0.4763166585000057,
+        "relative_residual": 4.051431361309773e-19
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 2.75,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.006417684606707362,
+        "fraction_ArII": 0.23138940863831936,
+        "fraction_ArIII": 0.7621929067549734,
+        "relative_residual": 4.5089866430209526e-17
+      },
+      {
+        "scenario": "fac_4d4f_ionization",
+        "te_eV": 3.0,
+        "ne_m3": 1e+17,
+        "fraction_ArI": 0.0017739412962253758,
+        "fraction_ArII": 0.1102857892624159,
+        "fraction_ArIII": 0.8879402694413586,
+        "relative_residual": 1.4152313120055474e-17
+      }
+    ],
+    "domain_by_scenario": {
+      "baseline_explicit": {
+        "max_te_ArIII_below_10pct_eV": 2.0,
+        "max_te_ArIII_below_5pct_eV": 2.0,
+        "min_te_in_scan:": 1.0
+      },
+      "adf11_recomb_calibrated": {
+        "max_te_ArIII_below_10pct_eV": 1.75,
+        "max_te_ArIII_below_5pct_eV": 1.75,
+        "min_te_in_scan:": 1.0
+      },
+      "fac_4d4f_ionization": {
+        "max_te_ArIII_below_10pct_eV": 2.0,
+        "max_te_ArIII_below_5pct_eV": 2.0,
+        "min_te_in_scan:": 1.0
+      }
+    },
+    "note": "Fixed ne=1e17 m-3, total Ar=1e18 m-3; effective domain depends on recombination scenario; no fixed old Te<=2 eV claim."
+  },
+  "akd53_corrected_uncertainty": {
+    "draws": 80,
+    "paired_same_random_numbers": true,
+    "summary_rows": [
+      {
+        "quantity": "fraction_ArI",
+        "case": "without_4d4f",
+        "baseline": 0.3470909321407364,
+        "median": 0.33077743908606416,
+        "p025": 0.1532942939370527,
+        "p975": 0.5430393371194706,
+        "relative_halfwidth": 0.5645448694674692
+      },
+      {
+        "quantity": "fraction_ArI",
+        "case": "with_4d4f",
+        "baseline": 0.3470909321407364,
+        "median": 0.33270020170405545,
+        "p025": 0.15381103070469157,
+        "p975": 0.5458460518745173,
+        "relative_halfwidth": 0.5726312655531746
+      },
+      {
+        "quantity": "fraction_ArII",
+        "case": "without_4d4f",
+        "baseline": 0.6111119231849046,
+        "median": 0.6011094888924109,
+        "p025": 0.42272480620238706,
+        "p975": 0.7805008192685203,
+        "relative_halfwidth": 0.30826941814636644
+      },
+      {
+        "quantity": "fraction_ArII",
+        "case": "with_4d4f",
+        "baseline": 0.6111119231849046,
+        "median": 0.6045321256239116,
+        "p025": 0.42491345542691933,
+        "p975": 0.7869518745563239,
+        "relative_halfwidth": 0.3046879969017509
+      },
+      {
+        "quantity": "fraction_ArIII",
+        "case": "without_4d4f",
+        "baseline": 0.041797144674358994,
+        "median": 0.04762997150132333,
+        "p025": 0.016851002084886525,
+        "p975": 0.11458672888396244,
+        "relative_halfwidth": 1.7414965729526777
+      },
+      {
+        "quantity": "fraction_ArIII",
+        "case": "with_4d4f",
+        "baseline": 0.041797144674358994,
+        "median": 0.04166700433298094,
+        "p025": 0.014123491738512598,
+        "p975": 0.0906883421901463,
+        "relative_halfwidth": 1.1697257766457014
+      },
+      {
+        "quantity": "ArII_ratio_480p74_over_434p93",
+        "case": "without_4d4f",
+        "baseline": 0.5564216374734495,
+        "median": 0.5544565729924347,
+        "p025": 0.46482517990639116,
+        "p975": 0.680263791163206,
+        "relative_halfwidth": 0.22256890341663932
+      },
+      {
+        "quantity": "ArII_ratio_480p74_over_434p93",
+        "case": "with_4d4f",
+        "baseline": 0.5564216374734495,
+        "median": 0.5544485027122494,
+        "p025": 0.46481343542753745,
+        "p975": 0.6802417869319715,
+        "relative_halfwidth": 0.2225293574505003
+      },
+      {
+        "quantity": "ArI_ratio_811p75_over_750p59",
+        "case": "without_4d4f",
+        "baseline": 1.5456718189014622,
+        "median": 1.4698933589906824,
+        "p025": 1.1317164295443822,
+        "p975": 2.0728804829122884,
+        "relative_halfwidth": 0.34108706490199403
+      },
+      {
+        "quantity": "ArI_ratio_811p75_over_750p59",
+        "case": "with_4d4f",
+        "baseline": 1.5456718189014622,
+        "median": 1.4698933584621177,
+        "p025": 1.1317164291866586,
+        "p975": 2.0728804804127416,
+        "relative_halfwidth": 0.3410870632848676
+      },
+      {
+        "quantity": "line_rad:ArI:T07->ArI:T02",
+        "case": "without_4d4f",
+        "baseline": 6.584051239443573e-05,
+        "median": 6.101395863366299e-05,
+        "p025": 2.347725504496855e-05,
+        "p975": 0.0001279140962005498,
+        "relative_halfwidth": 0.9427870705842198
+      },
+      {
+        "quantity": "line_rad:ArI:T07->ArI:T02",
+        "case": "with_4d4f",
+        "baseline": 6.584051239443573e-05,
+        "median": 6.18269475809269e-05,
+        "p025": 2.355145645573069e-05,
+        "p975": 0.0001285688980935483,
+        "relative_halfwidth": 0.952732343930146
+      },
+      {
+        "quantity": "line_rad:ArI:T15->ArI:T05",
+        "case": "without_4d4f",
+        "baseline": 4.259669587637938e-05,
+        "median": 3.9106101039581176e-05,
+        "p025": 1.652926398572258e-05,
+        "p975": 8.426703586282654e-05,
+        "relative_halfwidth": 0.9782528698324253
+      },
+      {
+        "quantity": "line_rad:ArI:T15->ArI:T05",
+        "case": "with_4d4f",
+        "baseline": 4.259669587637938e-05,
+        "median": 3.956796035296388e-05,
+        "p025": 1.6659217521820435e-05,
+        "p975": 8.484119483983896e-05,
+        "relative_halfwidth": 0.9917318255401332
+      },
+      {
+        "quantity": "line_rad:ArII:T27->ArII:T08",
+        "case": "without_4d4f",
+        "baseline": 0.0023930094678054317,
+        "median": 0.0022299523261133233,
+        "p025": 0.0012502765816513016,
+        "p975": 0.003681205560783851,
+        "relative_halfwidth": 0.538316337778551
+      },
+      {
+        "quantity": "line_rad:ArII:T27->ArII:T08",
+        "case": "with_4d4f",
+        "baseline": 0.0023930094678054317,
+        "median": 0.0022501357480072042,
+        "p025": 0.001251898436786778,
+        "p975": 0.0037147641162451886,
+        "relative_halfwidth": 0.5523399160020476
+      },
+      {
+        "quantity": "line_rad:ArII:T24->ArII:T08",
+        "case": "without_4d4f",
+        "baseline": 0.0013315222465657662,
+        "median": 0.0012501121968176029,
+        "p025": 0.000740079378621386,
+        "p975": 0.0021422411778725687,
+        "relative_halfwidth": 0.6088662306602773
+      },
+      {
+        "quantity": "line_rad:ArII:T24->ArII:T08",
+        "case": "with_4d4f",
+        "baseline": 0.0013315222465657662,
+        "median": 0.001257484965861088,
+        "p025": 0.000746848771962327,
+        "p975": 0.0021479728436055744,
+        "relative_halfwidth": 0.6131708269580777
+      }
+    ],
+    "paired_effect": [
+      {
+        "quantity": "fraction_ArI",
+        "halfwidth_without_4d4f": 0.5645448694674692,
+        "halfwidth_with_4d4f": 0.5726312655531746,
+        "paired_width_ratio": 1.0143237438209884
+      },
+      {
+        "quantity": "fraction_ArII",
+        "halfwidth_without_4d4f": 0.30826941814636644,
+        "halfwidth_with_4d4f": 0.3046879969017509,
+        "paired_width_ratio": 0.98838217145849
+      },
+      {
+        "quantity": "fraction_ArIII",
+        "halfwidth_without_4d4f": 1.7414965729526777,
+        "halfwidth_with_4d4f": 1.1697257766457014,
+        "paired_width_ratio": 0.671678483215417
+      },
+      {
+        "quantity": "ArII_ratio_480p74_over_434p93",
+        "halfwidth_without_4d4f": 0.22256890341663932,
+        "halfwidth_with_4d4f": 0.2225293574505003,
+        "paired_width_ratio": 0.9998223203442531
+      },
+      {
+        "quantity": "ArI_ratio_811p75_over_750p59",
+        "halfwidth_without_4d4f": 0.34108706490199403,
+        "halfwidth_with_4d4f": 0.3410870632848676,
+        "paired_width_ratio": 0.9999999952589043
+      },
+      {
+        "quantity": "line_rad:ArI:T07->ArI:T02",
+        "halfwidth_without_4d4f": 0.9427870705842198,
+        "halfwidth_with_4d4f": 0.952732343930146,
+        "paired_width_ratio": 1.0105488011622428
+      },
+      {
+        "quantity": "line_rad:ArI:T15->ArI:T05",
+        "halfwidth_without_4d4f": 0.9782528698324253,
+        "halfwidth_with_4d4f": 0.9917318255401332,
+        "paired_width_ratio": 1.0137786007313394
+      },
+      {
+        "quantity": "line_rad:ArII:T27->ArII:T08",
+        "halfwidth_without_4d4f": 0.538316337778551,
+        "halfwidth_with_4d4f": 0.5523399160020476,
+        "paired_width_ratio": 1.0260508129501829
+      },
+      {
+        "quantity": "line_rad:ArII:T24->ArII:T08",
+        "halfwidth_without_4d4f": 0.6088662306602773,
+        "halfwidth_with_4d4f": 0.6131708269580777,
+        "paired_width_ratio": 1.0070698555463198
+      }
+    ],
+    "note": "Shared source blocks + per-transition pair factors + independent charge-stage RR/DR factors + per-line radiative A factors applied consistently to rates and emission; 4D4F factor paired old/new; structural source discrepancies remain separate scenarios, not statistical confidence intervals."
+  },
+  "akd54_level_convergence": {
+    "level_rows": [
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 1.5,
+        "ne_m3": 1e+16,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 2.0,
+        "ne_m3": 1e+16,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 2.5,
+        "ne_m3": 1e+16,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArI_ground+4s_only_43",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "state_count": 43,
+        "process_count": 1333,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 1.5,
+        "ne_m3": 1e+16,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 2.0,
+        "ne_m3": 1e+16,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 2.5,
+        "ne_m3": 1e+16,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_without_4p_13states",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "state_count": 44,
+        "process_count": 903,
+        "key_lines_present": 3,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 1.0,
+        "within_5pct_budget": false,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 1.5,
+        "ne_m3": 1e+16,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0004989096198499032,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0004974784827712709,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 2.0,
+        "ne_m3": 1e+16,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0012541059536373353,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0012518721599772593,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 2.5,
+        "ne_m3": 1e+16,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.004766495371791585,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "ArII_52state_layer7",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "state_count": 52,
+        "process_count": 1420,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.004769246842759828,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 1.5,
+        "ne_m3": 1e+16,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 1.5,
+        "ne_m3": 1e+17,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 2.0,
+        "ne_m3": 1e+16,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 2.5,
+        "ne_m3": 1e+16,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      },
+      {
+        "model": "full_53state",
+        "te_eV": 2.5,
+        "ne_m3": 1e+17,
+        "state_count": 53,
+        "process_count": 1490,
+        "key_lines_present": 6,
+        "key_lines_required": 6,
+        "max_key_line_relative_change": 0.0,
+        "within_5pct_budget": true,
+        "status": "converged"
+      }
+    ],
+    "transient_rows": [
+      {
+        "steps": 100,
+        "time_s": 100.0,
+        "pre_projection_max_relative_error": 7.5757121536e-08,
+        "fraction_ArI": 0.347091035464125,
+        "fraction_ArII": 0.6111118676723044,
+        "fraction_ArIII": 0.04179709686357068,
+        "relative_difference_to_steady_fraction_ArI": 2.9768391811756884e-07
+      },
+      {
+        "steps": 200,
+        "time_s": 100.0,
+        "pre_projection_max_relative_error": 5.0059645056e-08,
+        "fraction_ArI": 0.3470910354641253,
+        "fraction_ArII": 0.6111118676723043,
+        "fraction_ArIII": 0.04179709686357068,
+        "relative_difference_to_steady_fraction_ArI": 2.9768391891723173e-07
+      },
+      {
+        "steps": 400,
+        "time_s": 100.0,
+        "pre_projection_max_relative_error": 2.8692811136e-08,
+        "fraction_ArI": 0.3470910354641252,
+        "fraction_ArII": 0.6111118676723043,
+        "fraction_ArIII": 0.04179709686357074,
+        "relative_difference_to_steady_fraction_ArI": 2.9768391859736657e-07
+      }
+    ],
+    "note": "Convergence budget 5% applied to 6 required ArI/ArII key lines across multiple Te/ne; missing lines fail. Transient step convergence checked at 2 eV."
+  },
+  "akd55_unified_model_demo": {
+    "cases": [
+      {
+        "case": "steady_fixed_explicit",
+        "status": "converged",
+        "fractions": {
+          "ArI": 0.3470909321407364,
+          "ArII": 0.6111119231849046,
+          "ArIII": 0.041797144674358994
+        },
+        "electron_density_m3": 1e+17,
+        "relative_residual": 3.187799600607998e-20,
+        "line_count": 122
+      },
+      {
+        "case": "steady_fixed_adf11_recomb",
+        "status": "converged",
+        "fractions": {
+          "ArI": 0.011323424648400544,
+          "ArII": 0.8204671844499597,
+          "ArIII": 0.16820939090163903
+        },
+        "electron_density_m3": 1e+17,
+        "relative_residual": 5.892443146166973e-20,
+        "line_count": 122
+      },
+      {
+        "case": "steady_fixed_fac4d4f",
+        "status": "converged",
+        "fractions": {
+          "ArI": 0.3510437122136205,
+          "ArII": 0.6180715150286074,
+          "ArIII": 0.030884772757772298
+        },
+        "electron_density_m3": 1e+17,
+        "relative_residual": 8.915815397251477e-21,
+        "line_count": 122
+      },
+      {
+        "case": "steady_quasineutral",
+        "status": "converged",
+        "fractions": {
+          "ArI": 0.3469190735719633,
+          "ArII": 0.61081577719821,
+          "ArIII": 0.04226514922982645
+        },
+        "electron_density_m3": 6.95346075405219e+17,
+        "relative_residual": 9.946869466010132e-20,
+        "line_count": 122
+      }
+    ],
+    "spectrum": {
+      "grid_points": 12001,
+      "visible_line_count": 98,
+      "integrated_energy_radiance_W_m2_sr": 0.011940007044709513,
+      "analytic_line_sum_W_m2_sr": 0.011940012740784956,
+      "relative_error": 4.770577357475092e-07
+    }
+  },
+  "akd56_validation": {
+    "rows": [
+      {
+        "check": "radiative_A_rate_and_emission_consistency",
+        "status": "PASS",
+        "value": 2.0,
+        "note": "doubling one radiative A doubles both matrix rate and line-table radiance"
+      },
+      {
+        "check": "analytic_boltzmann_high_density",
+        "status": "PASS",
+        "value": 5.296223905890703e-05,
+        "note": "closed two-level target-gap Boltzmann check at ne=1e26; residual 5e-5 is finite radiative-decay correction"
+      },
+      {
+        "check": "analytic_saha_independent",
+        "status": "PASS",
+        "value": 2.04183070866541e-09,
+        "note": "synthetic Saha balance independent formula"
+      },
+      {
+        "check": "steady_residual_and_conservation",
+        "status": "PASS",
+        "value": 3.4327557640402684e-19,
+        "note": "4 Te baseline steady solutions"
+      },
+      {
+        "check": "detailed_balance_rate_pairs",
+        "status": "PASS",
+        "value": "AKD-32 552 pairs max inferred gap std 1.37e-14 eV",
+        "note": "independent target-gap differences retained as systematic"
+      },
+      {
+        "check": "absolute_spectral_integral",
+        "status": "PASS",
+        "value": "AKD-31/36 internal line sum and convolution conservation <1e-6 ideal",
+        "note": "no experimental validation"
+      },
+      {
+        "check": "level_set_convergence",
+        "status": "FAIL/CONDITIONAL",
+        "value": "required lines missing for ArI ground+4s-only layer; 52/53 state key-line difference <=5% at tested Te/ne",
+        "note": "full atomic model convergence not claimed"
+      },
+      {
+        "check": "transient_step_convergence",
+        "status": "PASS",
+        "value": [
+          {
+            "steps": 100,
+            "time_s": 100.0,
+            "pre_projection_max_relative_error": 7.5757121536e-08,
+            "fraction_ArI": 0.347091035464125,
+            "fraction_ArII": 0.6111118676723044,
+            "fraction_ArIII": 0.04179709686357068,
+            "relative_difference_to_steady_fraction_ArI": 2.9768391811756884e-07
+          },
+          {
+            "steps": 200,
+            "time_s": 100.0,
+            "pre_projection_max_relative_error": 5.0059645056e-08,
+            "fraction_ArI": 0.3470910354641253,
+            "fraction_ArII": 0.6111118676723043,
+            "fraction_ArIII": 0.04179709686357068,
+            "relative_difference_to_steady_fraction_ArI": 2.9768391891723173e-07
+          },
+          {
+            "steps": 400,
+            "time_s": 100.0,
+            "pre_projection_max_relative_error": 2.8692811136e-08,
+            "fraction_ArI": 0.3470910354641252,
+            "fraction_ArII": 0.6111118676723043,
+            "fraction_ArIII": 0.04179709686357074,
+            "relative_difference_to_steady_fraction_ArI": 2.9768391859736657e-07
+          }
+        ],
+        "note": "segmented expm steps 100/200/400"
+      },
+      {
+        "check": "recombination_dual_route",
+        "status": "OPEN_DISAGREEMENT",
+        "value": {
+          "ADF11_effective": {
+            "ArI": 0.004644903828880302,
+            "ArII": 0.9531196990247768,
+            "ArIII": 0.042235397146342925
+          },
+          "explicit_candidate": {
+            "ArI": 0.3470909321407364,
+            "ArII": 0.6111119231849046,
+            "ArIII": 0.041797144674358994
+          },
+          "explicit_ADF11_calibrated": {
+            "ArI": 0.011323424648400544,
+            "ArII": 0.8204671844499597,
+            "ArIII": 0.16820939090163903
+          }
+        },
+        "note": "ADF11 effective route and explicit ATM01/ADF11-calibrated routes differ; no validated state-resolved low-charge recombination"
+      },
+      {
+        "check": "ArII_4D4F_ionization_crosscheck",
+        "status": "PARTIAL_THEORY",
+        "value": "FAC/ADF07 0.569-0.611 at 2 eV; 82.4% flux",
+        "note": "independent theory spread retained"
+      },
+      {
+        "check": "working_domain",
+        "status": "CONDITIONAL",
+        "value": {
+          "baseline_explicit": {
+            "max_te_ArIII_below_10pct_eV": 2.0,
+            "max_te_ArIII_below_5pct_eV": 2.0,
+            "min_te_in_scan:": 1.0
+          },
+          "adf11_recomb_calibrated": {
+            "max_te_ArIII_below_10pct_eV": 1.75,
+            "max_te_ArIII_below_5pct_eV": 1.75,
+            "min_te_in_scan:": 1.0
+          },
+          "fac_4d4f_ionization": {
+            "max_te_ArIII_below_10pct_eV": 2.0,
+            "max_te_ArIII_below_5pct_eV": 2.0,
+            "min_te_in_scan:": 1.0
+          }
+        },
+        "note": "Te domain depends on recombination scenario; no fixed Te<=2 eV claim"
+      },
+      {
+        "check": "uncertainty_propagation",
+        "status": "CORRECTED_WITH_STRUCTURAL_SCENARIOS",
+        "value": [
+          {
+            "quantity": "fraction_ArI",
+            "halfwidth_without_4d4f": 0.5645448694674692,
+            "halfwidth_with_4d4f": 0.5726312655531746,
+            "paired_width_ratio": 1.0143237438209884
+          },
+          {
+            "quantity": "fraction_ArII",
+            "halfwidth_without_4d4f": 0.30826941814636644,
+            "halfwidth_with_4d4f": 0.3046879969017509,
+            "paired_width_ratio": 0.98838217145849
+          },
+          {
+            "quantity": "fraction_ArIII",
+            "halfwidth_without_4d4f": 1.7414965729526777,
+            "halfwidth_with_4d4f": 1.1697257766457014,
+            "paired_width_ratio": 0.671678483215417
+          },
+          {
+            "quantity": "ArII_ratio_480p74_over_434p93",
+            "halfwidth_without_4d4f": 0.22256890341663932,
+            "halfwidth_with_4d4f": 0.2225293574505003,
+            "paired_width_ratio": 0.9998223203442531
+          },
+          {
+            "quantity": "ArI_ratio_811p75_over_750p59",
+            "halfwidth_without_4d4f": 0.34108706490199403,
+            "halfwidth_with_4d4f": 0.3410870632848676,
+            "paired_width_ratio": 0.9999999952589043
+          },
+          {
+            "quantity": "line_rad:ArI:T07->ArI:T02",
+            "halfwidth_without_4d4f": 0.9427870705842198,
+            "halfwidth_with_4d4f": 0.952732343930146,
+            "paired_width_ratio": 1.0105488011622428
+          },
+          {
+            "quantity": "line_rad:ArI:T15->ArI:T05",
+            "halfwidth_without_4d4f": 0.9782528698324253,
+            "halfwidth_with_4d4f": 0.9917318255401332,
+            "paired_width_ratio": 1.0137786007313394
+          },
+          {
+            "quantity": "line_rad:ArII:T27->ArII:T08",
+            "halfwidth_without_4d4f": 0.538316337778551,
+            "halfwidth_with_4d4f": 0.5523399160020476,
+            "paired_width_ratio": 1.0260508129501829
+          },
+          {
+            "quantity": "line_rad:ArII:T24->ArII:T08",
+            "halfwidth_without_4d4f": 0.6088662306602773,
+            "halfwidth_with_4d4f": 0.6131708269580777,
+            "paired_width_ratio": 1.0070698555463198
+          }
+        ],
+        "note": "shared+pair+per-line radiative A + independent recomb factors; structural scenarios separate"
+      },
+      {
+        "check": "experimental_E4_E6",
+        "status": "OPEN",
+        "value": null,
+        "note": "no experimental dataset; no experimental validation claim"
+      },
+      {
+        "check": "independent_review",
+        "status": "OPEN_PENDING",
+        "value": null,
+        "note": "must bind actual commit/run ID"
+      }
+    ]
+  },
+  "figures": [
+    {
+      "name": "fig_akd47_mechanism_diagram",
+      "caption": "AKD-47 Ar I/Ar II CR mechanism and Ar III boundary scope",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        1080
+      ],
+      "pdf_embeds_times_new_roman": false,
+      "text_artists_inside_canvas_count": 8,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd47_mechanism_diagram.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd47_mechanism_diagram.pdf",
+        "png": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd47_mechanism_diagram.png"
+      },
+      "sha256": {
+        "svg": "221e465fdbba0bf4edb9002375ecac0777c57f2a8652b88ba59a235c286ac7f4",
+        "pdf": "b36e0548094666b739d86c97d4882ef024bf90f46e086e17145964e7277462dc",
+        "png": "fca6618355f528abe527336a525c84f03fe3e1c528cc2d7cc681f4f039ba7804"
+      }
+    },
+    {
+      "name": "fig_akd52_working_domain",
+      "caption": "AKD-52 Ar III boundary fraction and effective working domain by scenario",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        870
+      ],
+      "pdf_embeds_times_new_roman": false,
+      "text_artists_inside_canvas_count": 20,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd52_working_domain.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd52_working_domain.pdf",
+        "png": "outputs/akd01-akd07/runs/akd47-183e3132f734/figures/fig_akd52_working_domain.png"
+      },
+      "sha256": {
+        "svg": "88236eb7d7b143436939846efebc9ac03005879ad5e038cd697dfa417c354f33",
+        "pdf": "4d1efbcbb5449de601fed9abe9793b00b4f668608a2a57de9e4548982062a786",
+        "png": "23ae5138762b46ad4a50fe70d8746cc676ae830db668c8cdccce6b795be38513"
+      }
+    }
+  ],
+  "closed_loop_status": {
+    "mathematical_numerical_closure": "closed: steady/QN/transient/spectrum API validated; analytic Boltzmann/Saha and conservation checks pass for tested scope",
+    "data_closure": "NOT closed: low-charge ArII->ArI state-resolved RR/DR/cascade and full ArII 4D/4F/ArI 4s ionization data remain incomplete; ADF11 effective route and explicit route disagree",
+    "physical_credibility": "CONDITIONAL: Te/ne/ArIII boundary-dependent; absolute populations/intensities dominated by recombination and 4D/4F uncertainty; line ratios subset robust",
+    "experimental_validation": "OPEN: no E4-E6 experimental dataset; no experimental claim",
+    "independent_review": "OPEN_PENDING: changes not independently reviewed; scripts do not auto-mark reviewed"
+  }
+}

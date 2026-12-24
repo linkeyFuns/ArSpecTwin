@@ -1,0 +1,281 @@
+{
+  "milestone": "AKD-40 Ar II->Ar I recombination closure (stage-total vs Milne check)",
+  "run_id": "616f16fde107",
+  "output_root": "outputs/akd01-akd07/runs/akd40-616f16fde107",
+  "elapsed_s": 16.364721400022972,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Ar I neutral and Ar II singly charged; ADF11 effective stage coefficients used as constraints/scenarios only, never split into state-resolved rates",
+  "baseline_run_id": "69d6a7cb38a7",
+  "adf11_stage_convention": [
+    {
+      "quantity": "ArI_ground_ADF07_dere07",
+      "value_m3_s": 4.926149269304831e-18,
+      "comparison": "ADF11_SCD_stage1",
+      "comparison_m3_s": 1.395157174143441e-17,
+      "ratio": 0.3530891974468216,
+      "note": "SCD stage1 order matches neutral Ar ionization"
+    },
+    {
+      "quantity": "ArII_ground_ADF07_szd97",
+      "value_m3_s": 1.4970000000000052e-20,
+      "comparison": "ADF11_SCD_stage2",
+      "comparison_m3_s": 1.973649945571258e-20,
+      "ratio": 0.7584931681320569,
+      "note": "SCD stage2 matches ArII ground ionization within ~10%"
+    },
+    {
+      "quantity": "model_total_ArI_ionization_effective",
+      "value_m3_s": 4.926469955687115e-18,
+      "comparison": "ADF11_SCD_stage1",
+      "comparison_m3_s": 1.395157174143441e-17,
+      "ratio": 0.35311218312816467,
+      "note": "includes excited ArI states; effective vs ground-state comparison differs"
+    },
+    {
+      "quantity": "model_total_ArII_ionization_effective",
+      "value_m3_s": 9.131245245422037e-20,
+      "comparison": "ADF11_SCD_stage2",
+      "comparison_m3_s": 1.973649945571258e-20,
+      "ratio": 4.626577912619184,
+      "note": "includes ArII 4D/4F and excited states"
+    }
+  ],
+  "nifs_milne_rr": {
+    "manifest": "nifs-photoabsorption-ar-20261224",
+    "raw_path": "data/raw/nifs_photoabsorption_ar_20261224.txt",
+    "sha256": "3fe022e6ecac9b73001d6ef12af7d972aa109691eb8b2e6188507cc70121115b",
+    "rows": 197,
+    "spin_degeneracy_convention": "factor 1.0 and 0.5 bracket for spin/g degeneracy in Milne relation using total NIFS photoabsorption of Ar ground as total-channel proxy; not state-resolved partial photoionization",
+    "rows_data": [
+      {
+        "te_eV": 1.0,
+        "milne_rr_factor1_m3_s": 4.380433367392906e-20,
+        "milne_rr_factor0p5_m3_s": 2.190216683696453e-20,
+        "ADF11_ACD_stage1_m3_s": 9.531253049976052e-20,
+        "ratio_milne_factor1_to_ADF11": 0.45958630459443234,
+        "ratio_milne_factor0p5_to_ADF11": 0.22979315229721617,
+        "note": "total-channel NIFS photoabsorption proxy; spin/degeneracy convention bracket; not state-resolved"
+      },
+      {
+        "te_eV": 1.5,
+        "milne_rr_factor1_m3_s": 4.0981311407882515e-20,
+        "milne_rr_factor0p5_m3_s": 2.0490655703941257e-20,
+        "ADF11_ACD_stage1_m3_s": 7.094914977342044e-20,
+        "ratio_milne_factor1_to_ADF11": 0.5776152573886837,
+        "ratio_milne_factor0p5_to_ADF11": 0.28880762869434184,
+        "note": "total-channel NIFS photoabsorption proxy; spin/degeneracy convention bracket; not state-resolved"
+      },
+      {
+        "te_eV": 2.0,
+        "milne_rr_factor1_m3_s": 3.918758345241103e-20,
+        "milne_rr_factor0p5_m3_s": 1.9593791726205515e-20,
+        "ADF11_ACD_stage1_m3_s": 6.799115480143101e-20,
+        "ratio_milne_factor1_to_ADF11": 0.5763629631951221,
+        "ratio_milne_factor0p5_to_ADF11": 0.2881814815975611,
+        "note": "total-channel NIFS photoabsorption proxy; spin/degeneracy convention bracket; not state-resolved"
+      },
+      {
+        "te_eV": 2.5,
+        "milne_rr_factor1_m3_s": 3.7874768836586434e-20,
+        "milne_rr_factor0p5_m3_s": 1.8937384418293217e-20,
+        "ADF11_ACD_stage1_m3_s": 1.1117680023460996e-19,
+        "ratio_milne_factor1_to_ADF11": 0.3406715138109885,
+        "ratio_milne_factor0p5_to_ADF11": 0.17033575690549424,
+        "note": "total-channel NIFS photoabsorption proxy; spin/degeneracy convention bracket; not state-resolved"
+      },
+      {
+        "te_eV": 3.0,
+        "milne_rr_factor1_m3_s": 3.6761795569297804e-20,
+        "milne_rr_factor0p5_m3_s": 1.8380897784648902e-20,
+        "ADF11_ACD_stage1_m3_s": 2.512943940266804e-19,
+        "ratio_milne_factor1_to_ADF11": 0.14628975593221843,
+        "ratio_milne_factor0p5_to_ADF11": 0.07314487796610922,
+        "note": "total-channel NIFS photoabsorption proxy; spin/degeneracy convention bracket; not state-resolved"
+      }
+    ]
+  },
+  "te_dependent_adf11_calibrated": {
+    "rows": [
+      {
+        "te_eV": 1.0,
+        "iterations": 3,
+        "final_RR_DR_scale_ArII_to_ArI": 0.024985707974111544,
+        "final_RR_DR_scale_ArIII_to_ArII": 0.32371806226465843,
+        "effective_ArII_to_ArI_m3_s": 9.531253049976051e-20,
+        "ADF11_ACD_stage1_target_m3_s": 9.531253049976052e-20,
+        "relative_mismatch_ArII_to_ArI": 1.2629044774391409e-16,
+        "effective_ArIII_to_ArII_m3_s": 6.839431433787045e-19,
+        "ADF11_ACD_stage2_target_m3_s": 6.839431433019257e-19,
+        "relative_mismatch_ArIII_to_ArII": 1.1225908911489152e-10,
+        "fraction_ArI": 0.9841375844536686,
+        "fraction_ArII": 0.015862413775358325,
+        "fraction_ArIII": 1.770972934384587e-09,
+        "max_key_line_relative_change_vs_baseline": 0.9999960221079813,
+        "relative_residual": 4.2347767136290243e-23,
+        "line_rad:ArI:T07->ArI:T02": 1.436038752402808e-07,
+        "line_rad:ArI:T15->ArI:T05": 1.1200026517003749e-07,
+        "line_rad:ArI:T10->ArI:T02": 6.185262736135236e-08,
+        "line_rad:ArII:T27->ArII:T08": 9.51913326254492e-09,
+        "line_rad:ArII:T24->ArII:T08": 6.546943645305449e-09,
+        "line_rad:ArII:T28->ArII:T09": 4.602186964561343e-09
+      },
+      {
+        "te_eV": 1.5,
+        "iterations": 3,
+        "final_RR_DR_scale_ArII_to_ArI": 0.022281900427910957,
+        "final_RR_DR_scale_ArIII_to_ArII": 0.33320503326139655,
+        "effective_ArII_to_ArI_m3_s": 7.094914977342047e-20,
+        "ADF11_ACD_stage1_target_m3_s": 7.094914977342044e-20,
+        "relative_mismatch_ArII_to_ArI": 3.3931519097441385e-16,
+        "effective_ArIII_to_ArII_m3_s": 5.389372756336939e-19,
+        "ADF11_ACD_stage2_target_m3_s": 5.389372755738498e-19,
+        "relative_mismatch_ArIII_to_ArII": 1.1104099676299448e-10,
+        "fraction_ArI": 0.21359653789205482,
+        "fraction_ArII": 0.7851704327724474,
+        "fraction_ArIII": 0.0012330293354977837,
+        "max_key_line_relative_change_vs_baseline": 0.9487653944701608,
+        "relative_residual": 6.5648273971762495e-21,
+        "line_rad:ArI:T07->ArI:T02": 3.373312680411393e-06,
+        "line_rad:ArI:T15->ArI:T05": 2.522825322039506e-06,
+        "line_rad:ArI:T10->ArI:T02": 1.3641154595535443e-06,
+        "line_rad:ArII:T27->ArII:T08": 0.0001684675473244618,
+        "line_rad:ArII:T24->ArII:T08": 0.0001008725381209033,
+        "line_rad:ArII:T28->ArII:T09": 7.414869186383892e-05
+      },
+      {
+        "te_eV": 2.0,
+        "iterations": 3,
+        "final_RR_DR_scale_ArII_to_ArI": 0.02429930601347016,
+        "final_RR_DR_scale_ArIII_to_ArII": 0.3336020983376669,
+        "effective_ArII_to_ArI_m3_s": 6.799115480143138e-20,
+        "ADF11_ACD_stage1_target_m3_s": 6.799115480143101e-20,
+        "relative_mismatch_ArII_to_ArI": 5.488198101867999e-15,
+        "effective_ArIII_to_ArII_m3_s": 4.453905419166145e-19,
+        "ADF11_ACD_stage2_target_m3_s": 4.453905418682745e-19,
+        "relative_mismatch_ArIII_to_ArII": 1.0853390539653922e-10,
+        "fraction_ArI": 0.011323424648400544,
+        "fraction_ArII": 0.8204671844499597,
+        "fraction_ArIII": 0.16820939090163903,
+        "max_key_line_relative_change_vs_baseline": 0.9673762006771683,
+        "relative_residual": 5.892443146166973e-20,
+        "line_rad:ArI:T07->ArI:T02": 2.1479679129843985e-06,
+        "line_rad:ArI:T15->ArI:T05": 1.3896660580866948e-06,
+        "line_rad:ArI:T10->ArI:T02": 7.860485397623724e-07,
+        "line_rad:ArII:T27->ArII:T08": 0.003212808880818905,
+        "line_rad:ArII:T24->ArII:T08": 0.0017876764147622332,
+        "line_rad:ArII:T28->ArII:T09": 0.001322998959746927
+      },
+      {
+        "te_eV": 2.5,
+        "iterations": 3,
+        "final_RR_DR_scale_ArII_to_ArI": 0.04409641246911571,
+        "final_RR_DR_scale_ArIII_to_ArII": 0.3875792340629291,
+        "effective_ArII_to_ArI_m3_s": 1.111768002346409e-19,
+        "ADF11_ACD_stage1_target_m3_s": 1.1117680023460996e-19,
+        "relative_mismatch_ArII_to_ArI": 2.7825274397571355e-13,
+        "effective_ArIII_to_ArII_m3_s": 4.454800163033742e-19,
+        "ADF11_ACD_stage2_target_m3_s": 4.454800162525339e-19,
+        "relative_mismatch_ArIII_to_ArII": 1.1412479040838725e-10,
+        "fraction_ArI": 0.0005565054609094561,
+        "fraction_ArII": 0.24092609654862826,
+        "fraction_ArIII": 0.7585173979904622,
+        "max_key_line_relative_change_vs_baseline": 1.195823928159592,
+        "relative_residual": 2.3120164331314244e-19,
+        "line_rad:ArI:T07->ArI:T02": 5.356092497253196e-07,
+        "line_rad:ArI:T15->ArI:T05": 2.8087383183076327e-07,
+        "line_rad:ArI:T10->ArI:T02": 1.7584947338030008e-07,
+        "line_rad:ArII:T27->ArII:T08": 0.005254627449719618,
+        "line_rad:ArII:T24->ArII:T08": 0.00279319170997704,
+        "line_rad:ArII:T28->ArII:T09": 0.0020588471782792884
+      },
+      {
+        "te_eV": 3.0,
+        "iterations": 3,
+        "final_RR_DR_scale_ArII_to_ArI": 0.1091495239664056,
+        "final_RR_DR_scale_ArIII_to_ArII": 0.6244706262375714,
+        "effective_ArII_to_ArI_m3_s": 2.5129439402670326e-19,
+        "ADF11_ACD_stage1_target_m3_s": 2.512943940266804e-19,
+        "relative_mismatch_ArII_to_ArI": 9.101045878154461e-14,
+        "effective_ArIII_to_ArII_m3_s": 6.34291721815802e-19,
+        "ADF11_ACD_stage2_target_m3_s": 6.342917217408589e-19,
+        "relative_mismatch_ArIII_to_ArII": 1.181524708241035e-10,
+        "fraction_ArI": 0.0001109010674343288,
+        "fraction_ArII": 0.06316722475628146,
+        "fraction_ArIII": 0.9367218741762843,
+        "max_key_line_relative_change_vs_baseline": 0.9966126660391716,
+        "relative_residual": 4.279027381928012e-18,
+        "line_rad:ArI:T07->ArI:T02": 3.316623808136481e-07,
+        "line_rad:ArI:T15->ArI:T05": 1.4428923456113784e-07,
+        "line_rad:ArI:T10->ArI:T02": 1.0016366980500227e-07,
+        "line_rad:ArII:T27->ArII:T08": 0.004245834865457887,
+        "line_rad:ArII:T24->ArII:T08": 0.0021826521173039463,
+        "line_rad:ArII:T28->ArII:T09": 0.001594304772238399
+      }
+    ],
+    "max_relative_mismatch_ArII_to_ArI": 2.7825274397571355e-13,
+    "max_relative_mismatch_ArIII_to_ArII": 1.181524708241035e-10,
+    "max_key_line_relative_change_vs_baseline": 1.195823928159592,
+    "note": "RR/DR scaled pointwise in Te to match ADF11 ACD stage1/2 after subtracting paired TBR; ADF11 effective total cannot be decomposed into state-resolved channels; scenario only."
+  },
+  "fixed_scale_comparison": [
+    {
+      "te_eV": 1.0,
+      "fraction_ArI": 0.9836968115625008,
+      "fraction_ArII": 0.016303186669504376,
+      "fraction_ArIII": 1.767995035411008e-09,
+      "max_key_line_relative_change_vs_baseline": 0.9999959115732922
+    },
+    {
+      "te_eV": 1.5,
+      "fraction_ArI": 0.22851662711141546,
+      "fraction_ArII": 0.7702751925330172,
+      "fraction_ArIII": 0.0012081803555672225,
+      "max_key_line_relative_change_vs_baseline": 0.9451865687147863
+    },
+    {
+      "te_eV": 2.0,
+      "fraction_ArI": 0.011323452748508819,
+      "fraction_ArII": 0.820469219983172,
+      "fraction_ArIII": 0.16820732726831955,
+      "max_key_line_relative_change_vs_baseline": 0.9673761197182503
+    },
+    {
+      "te_eV": 2.5,
+      "fraction_ArI": 0.0002732043490756662,
+      "fraction_ArII": 0.21464030623203792,
+      "fraction_ArIII": 0.7850864894188861,
+      "max_key_line_relative_change_vs_baseline": 0.9967629190941913
+    },
+    {
+      "te_eV": 3.0,
+      "fraction_ArI": 1.3590889164766831e-05,
+      "fraction_ArII": 0.03477217534530702,
+      "fraction_ArIII": 0.9652142337655281,
+      "max_key_line_relative_change_vs_baseline": 0.9995848833249387
+    }
+  ],
+  "figures": [
+    {
+      "name": "fig_akd40_recombination_closure",
+      "caption": "AKD-40 Ar II->Ar I recombination closure and Te-calibrated charge fractions",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        870
+      ],
+      "pdf_embeds_times_new_roman": true,
+      "text_artists_inside_canvas_count": 35,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd40-616f16fde107/figures/fig_akd40_recombination_closure.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd40-616f16fde107/figures/fig_akd40_recombination_closure.pdf",
+        "png": "outputs/akd01-akd07/runs/akd40-616f16fde107/figures/fig_akd40_recombination_closure.png"
+      },
+      "sha256": {
+        "svg": "d7811f2f79c66d617c02c2f79508cbdd881849ea0493df21ee499a120d51fe14",
+        "pdf": "8cf6ed446804fcc09caf65c969609ef2f53af24574ada2513c2a546ed3321aff",
+        "png": "78f8b18a8599a5580af3c81698730aa39fb28e5b254a3b9bf3479ecc23804589"
+      }
+    }
+  ]
+}

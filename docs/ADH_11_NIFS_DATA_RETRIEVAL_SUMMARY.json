@@ -1,0 +1,302 @@
+{
+  "milestone": "ADH-11 NIFS ALADDIN/IEEJ Ar cross-section retrieval and hub ingestion",
+  "date": "2026-12-24",
+  "run_id": "532feb9ea812",
+  "output_root": "outputs/akd01-akd07/runs/adh11-532feb9ea812",
+  "elapsed_s": 0.22897660001763143,
+  "research_only": true,
+  "production_admission": false,
+  "scope": "Public NIFS ALADDIN Ar ground ionization + NIFS/IEEJ Ar grouped cross sections; ground/grouped only",
+  "retrieved_raw_assets": [
+    {
+      "asset_id": "nifs_aladdin_ar_ionization",
+      "adapter": "nifs_aladdin_html",
+      "source_unit": "eV; cm^2",
+      "canonical_unit": "eV; m^2",
+      "conversion_factor_to_si": 0.0001,
+      "processes": 2,
+      "records": 2,
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "warnings": [
+        "ground-state ionization only (Ar+00=ArI, Ar+01=ArII); no excited-state channels",
+        "free public NIFS ALADDIN data with citation/acknowledgement; redistribution review required"
+      ],
+      "notes": [
+        "aladdin_ar1_ground_ionization_20707.html: Ar+00, points=50, E_range_eV=15.8-1e+06, ACC=B, DOC=JPCRD-17/88",
+        "aladdin_ar2_ground_ionization_20842.html: Ar+01, points=47, E_range_eV=27.4-1e+06, ACC=B, DOC=JPCRD-17/88"
+      ]
+    },
+    {
+      "asset_id": "nifs_ieej_ar_cross_sections",
+      "adapter": "nifs_ieej_ascii",
+      "source_unit": "eV; 10^-16 cm^2",
+      "canonical_unit": "eV; m^2",
+      "conversion_factor_to_si": 1e-20,
+      "processes": 8,
+      "records": 8,
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "public_scientific_data_with_review",
+      "redistribution_allowed": "review_required",
+      "production_admission": false,
+      "warnings": [
+        "IEEJ excitation groups unresolved to CR state IDs",
+        "free public NIFS/IEEJ data with citation; redistribution review required"
+      ],
+      "notes": [
+        "elastic momentum transfer: points=69, threshold_eV=0, E_max_eV=100",
+        "electronic excitation 1: points=24, threshold_eV=11.55, E_max_eV=120",
+        "electronic excitation 2: points=24, threshold_eV=11.62, E_max_eV=100",
+        "electronic excitation 3: points=24, threshold_eV=11.72, E_max_eV=120",
+        "electronic excitation 4: points=23, threshold_eV=11.83, E_max_eV=100",
+        "electronic excitation 5: points=22, threshold_eV=12.9, E_max_eV=120",
+        "electronic excitation 6: points=16, threshold_eV=14.09, E_max_eV=120",
+        "ionization: points=46, threshold_eV=15.76, E_max_eV=100"
+      ]
+    }
+  ],
+  "new_catalog_assets": 3,
+  "catalog_asset_count_after": 28,
+  "derived_candidate": {
+    "asset_id": "derived_nifs_ar_ionization_rates",
+    "quality_state": "pending_verification",
+    "quality_grade": "B_reference_scope",
+    "production_admission": false,
+    "rate_table_local_path": "outputs/akd01-akd07/runs/adh11-532feb9ea812/adh11_nifs_ar_ionization_maxwellian_rates.csv"
+  },
+  "crosscheck_at_2eV": {
+    "te_eV": 2.0,
+    "aladdin_ar1_ground_rate_m3_s": 1.7467927003615473e-17,
+    "adf07_ar1_ground_dere07_m3_s": 4.926149269304831e-18,
+    "ratio_aladdin_ar1_to_adf07": 3.545959744350279,
+    "aladdin_ar2_ground_rate_m3_s": 4.174230982451913e-20,
+    "adf07_ar2_ground_szd97_m3_s": 1.4970000000000052e-20,
+    "ratio_aladdin_ar2_to_adf07": 2.788397449867668,
+    "ieej_ar1_ionization_rate_m3_s": 9.437168583854073e-18,
+    "ratio_ieej_ar1_to_adf07": 1.9157293187719073,
+    "ratio_ieej_ar1_to_aladdin_ar1": 0.5402569281346773
+  },
+  "crosscheck_rows": [
+    {
+      "te_eV": 1.0,
+      "aladdin_ar1_ground_rate_m3_s": 4.977282127816477e-21,
+      "adf07_ar1_ground_dere07_m3_s": 1.5362093675319074e-21,
+      "ratio_aladdin_ar1_to_adf07": 3.23997642054028,
+      "aladdin_ar2_ground_rate_m3_s": 3.692781912638184e-26,
+      "adf07_ar2_ground_szd97_m3_s": 3.148979540613446e-27,
+      "ratio_aladdin_ar2_to_adf07": 11.726916180340762,
+      "ieej_ar1_ionization_rate_m3_s": 1.9690408695285266e-21,
+      "ratio_ieej_ar1_to_adf07": 1.2817529375517425,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.3956056375675736
+    },
+    {
+      "te_eV": 1.25,
+      "aladdin_ar1_ground_rate_m3_s": 1.281117999184799e-19,
+      "adf07_ar1_ground_dere07_m3_s": 4.0501799055049754e-20,
+      "ratio_aladdin_ar1_to_adf07": 3.1631138099409184,
+      "aladdin_ar2_ground_rate_m3_s": 9.621598703590243e-24,
+      "adf07_ar2_ground_szd97_m3_s": 1.8257510596165197e-24,
+      "ratio_aladdin_ar2_to_adf07": 5.269940090086083,
+      "ieej_ar1_ionization_rate_m3_s": 5.614168600931586e-20,
+      "ratio_ieej_ar1_to_adf07": 1.386152894912359,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.4382241608114158
+    },
+    {
+      "te_eV": 1.5,
+      "aladdin_ar1_ground_rate_m3_s": 1.128757033086414e-18,
+      "adf07_ar1_ground_dere07_m3_s": 2.6078969587219414e-19,
+      "ratio_aladdin_ar1_to_adf07": 4.328227115382607,
+      "aladdin_ar2_ground_rate_m3_s": 3.9569871828835893e-22,
+      "adf07_ar2_ground_szd97_m3_s": 9.037993414327521e-23,
+      "ratio_aladdin_ar2_to_adf07": 4.378170022353365,
+      "ieej_ar1_ionization_rate_m3_s": 5.373174129674288e-19,
+      "ratio_ieej_ar1_to_adf07": 2.0603475577146777,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.47602574975609785
+    },
+    {
+      "te_eV": 1.75,
+      "aladdin_ar1_ground_rate_m3_s": 5.381945624833143e-18,
+      "adf07_ar1_ground_dere07_m3_s": 1.2593159609124238e-18,
+      "ratio_aladdin_ar1_to_adf07": 4.2737055607027425,
+      "aladdin_ar2_ground_rate_m3_s": 5.656714753512097e-21,
+      "adf07_ar2_ground_szd97_m3_s": 1.6077821555073605e-21,
+      "ratio_aladdin_ar2_to_adf07": 3.5183340816013926,
+      "ieej_ar1_ionization_rate_m3_s": 2.743828968482091e-18,
+      "ratio_ieej_ar1_to_adf07": 2.1788248967273307,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.5098210126504499
+    },
+    {
+      "te_eV": 2.0,
+      "aladdin_ar1_ground_rate_m3_s": 1.7467927003615473e-17,
+      "adf07_ar1_ground_dere07_m3_s": 4.926149269304831e-18,
+      "ratio_aladdin_ar1_to_adf07": 3.545959744350279,
+      "aladdin_ar2_ground_rate_m3_s": 4.174230982451913e-20,
+      "adf07_ar2_ground_szd97_m3_s": 1.4970000000000052e-20,
+      "ratio_aladdin_ar2_to_adf07": 2.788397449867668,
+      "ieej_ar1_ionization_rate_m3_s": 9.437168583854073e-18,
+      "ratio_ieej_ar1_to_adf07": 1.9157293187719073,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.5402569281346773
+    },
+    {
+      "te_eV": 2.25,
+      "aladdin_ar1_ground_rate_m3_s": 4.3848483550390207e-17,
+      "adf07_ar1_ground_dere07_m3_s": 1.6406557325113933e-17,
+      "ratio_aladdin_ar1_to_adf07": 2.6726194095131843,
+      "aladdin_ar2_ground_rate_m3_s": 1.9812833640794472e-19,
+      "adf07_ar2_ground_szd97_m3_s": 6.771352637833866e-20,
+      "ratio_aladdin_ar2_to_adf07": 2.9259787077242714,
+      "ieej_ar1_ionization_rate_m3_s": 2.489918156480872e-17,
+      "ratio_ieej_ar1_to_adf07": 1.5176359714840915,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.567845899076415
+    },
+    {
+      "te_eV": 2.5,
+      "aladdin_ar1_ground_rate_m3_s": 9.191813992457852e-17,
+      "adf07_ar1_ground_dere07_m3_s": 4.8130290905101035e-17,
+      "ratio_aladdin_ar1_to_adf07": 1.9097773604945463,
+      "aladdin_ar2_ground_rate_m3_s": 6.903427493066063e-19,
+      "adf07_ar2_ground_szd97_m3_s": 2.61215344006348e-19,
+      "ratio_aladdin_ar2_to_adf07": 2.6428108652370352,
+      "ieej_ar1_ionization_rate_m3_s": 5.45067375601243e-17,
+      "ratio_ieej_ar1_to_adf07": 1.1324830275303295,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.5929921733060378
+    },
+    {
+      "te_eV": 2.75,
+      "aladdin_ar1_ground_rate_m3_s": 1.6897318830210342e-16,
+      "adf07_ar1_ground_dere07_m3_s": 8.676046925795096e-17,
+      "ratio_aladdin_ar1_to_adf07": 1.9475826922941437,
+      "aladdin_ar2_ground_rate_m3_s": 1.9207889299093394e-18,
+      "adf07_ar2_ground_szd97_m3_s": 8.859160759614884e-19,
+      "ratio_aladdin_ar2_to_adf07": 2.1681387007507444,
+      "ieej_ar1_ionization_rate_m3_s": 1.040901747990522e-16,
+      "ratio_ieej_ar1_to_adf07": 1.1997419526348758,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.616015924449219
+    },
+    {
+      "te_eV": 3.0,
+      "aladdin_ar1_ground_rate_m3_s": 2.814368186491612e-16,
+      "adf07_ar1_ground_dere07_m3_s": 1.4313491887989218e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.9662345209090548,
+      "aladdin_ar2_ground_rate_m3_s": 4.514076923033534e-18,
+      "adf07_ar2_ground_szd97_m3_s": 2.1068581415318327e-18,
+      "ratio_aladdin_ar2_to_adf07": 2.1425632955769323,
+      "ieej_ar1_ionization_rate_m3_s": 1.7932402272133592e-16,
+      "ratio_ieej_ar1_to_adf07": 1.2528321120006423,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.6371732866440657
+    },
+    {
+      "te_eV": 3.25,
+      "aladdin_ar1_ground_rate_m3_s": 4.3442717004888325e-16,
+      "adf07_ar1_ground_dere07_m3_s": 2.2685900098647074e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.9149655431780346,
+      "aladdin_ar2_ground_rate_m3_s": 9.315687181803698e-18,
+      "adf07_ar2_ground_szd97_m3_s": 4.403577843571437e-18,
+      "ratio_aladdin_ar2_to_adf07": 2.115481436396816,
+      "ieej_ar1_ionization_rate_m3_s": 2.852762004560232e-16,
+      "ratio_ieej_ar1_to_adf07": 1.2575044376265956,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.6566720963238163
+    },
+    {
+      "te_eV": 3.5,
+      "aladdin_ar1_ground_rate_m3_s": 6.316151009053207e-16,
+      "adf07_ar1_ground_dere07_m3_s": 3.474855419587498e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.8176730385527815,
+      "aladdin_ar2_ground_rate_m3_s": 1.735716537823946e-17,
+      "adf07_ar2_ground_szd97_m3_s": 8.714393208619822e-18,
+      "ratio_aladdin_ar2_to_adf07": 1.9917812936270378,
+      "ieej_ar1_ionization_rate_m3_s": 4.261405089040832e-16,
+      "ratio_ieej_ar1_to_adf07": 1.2263546463025807,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.6746838514362274
+    },
+    {
+      "te_eV": 3.75,
+      "aladdin_ar1_ground_rate_m3_s": 8.752767737822345e-16,
+      "adf07_ar1_ground_dere07_m3_s": 5.168159030911918e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.6935948923920643,
+      "aladdin_ar2_ground_rate_m3_s": 2.979938390042143e-17,
+      "adf07_ar2_ground_szd97_m3_s": 1.6451604193629318e-17,
+      "ratio_aladdin_ar2_to_adf07": 1.8113360587632468,
+      "ieej_ar1_ionization_rate_m3_s": 6.051248795963837e-16,
+      "ratio_ieej_ar1_to_adf07": 1.1708712444353901,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.6913526072233427
+    },
+    {
+      "te_eV": 4.0,
+      "aladdin_ar1_ground_rate_m3_s": 1.1664542990233053e-15,
+      "adf07_ar1_ground_dere07_m3_s": 7.492115856925178e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.5569090511929524,
+      "aladdin_ar2_ground_rate_m3_s": 4.7867046240525464e-17,
+      "adf07_ar2_ground_szd97_m3_s": 2.981000000000009e-17,
+      "ratio_aladdin_ar2_to_adf07": 1.6057378812655256,
+      "ieej_ar1_ionization_rate_m3_s": 8.244516503412889e-16,
+      "ratio_ieej_ar1_to_adf07": 1.1004256555632739,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.7068015018090449
+    },
+    {
+      "te_eV": 4.25,
+      "aladdin_ar1_ground_rate_m3_s": 1.5051615395350772e-15,
+      "adf07_ar1_ground_dere07_m3_s": 9.955596225263533e-16,
+      "ratio_aladdin_ar1_to_adf07": 1.5118748344931339,
+      "aladdin_ar2_ground_rate_m3_s": 7.278516503076446e-17,
+      "adf07_ar2_ground_szd97_m3_s": 4.393178359076035e-17,
+      "ratio_aladdin_ar2_to_adf07": 1.6567769182508787,
+      "ieej_ar1_ionization_rate_m3_s": 1.0854284296383669e-15,
+      "ratio_ieej_ar1_to_adf07": 1.0902696383808341,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.7211374999481053
+    },
+    {
+      "te_eV": 4.5,
+      "aladdin_ar1_ground_rate_m3_s": 1.8905956184258123e-15,
+      "adf07_ar1_ground_dere07_m3_s": 1.2474069827204287e-15,
+      "ratio_aladdin_ar1_to_adf07": 1.5156205188964669,
+      "aladdin_ar2_ground_rate_m3_s": 1.0572440461082063e-16,
+      "adf07_ar2_ground_szd97_m3_s": 6.332372795610316e-17,
+      "ratio_aladdin_ar2_to_adf07": 1.6695859202116177,
+      "ieej_ar1_ionization_rate_m3_s": 1.3885570719992238e-15,
+      "ratio_ieej_ar1_to_adf07": 1.1131548013070807,
+      "ratio_ieej_ar1_to_aladdin_ar1": 0.7344548239011542
+    }
+  ],
+  "crosscheck_summary": {
+    "aladdin_ar1_to_adf07_ratio_2eV": 3.545959744350279,
+    "aladdin_ar2_to_adf07_ratio_2eV": 2.788397449867668,
+    "ieej_ar1_to_adf07_ratio_2eV": 1.9157293187719073,
+    "ieej_ar1_to_aladdin_ar1_ratio_2eV": 0.5402569281346773,
+    "ratio_ranges_over_1_4p5eV": {
+      "aladdin_ar1_to_adf07": [
+        1.5118748344931339,
+        4.328227115382607
+      ],
+      "aladdin_ar2_to_adf07": [
+        1.6057378812655256,
+        11.726916180340762
+      ],
+      "ieej_ar1_to_adf07": [
+        1.0902696383808341,
+        2.1788248967273307
+      ],
+      "ieej_ar1_to_aladdin_ar1": [
+        0.3956056375675736,
+        0.7344548239011542
+      ]
+    }
+  },
+  "source_status_notes": [
+    "NIFS ALADDIN free public query and two table pages retrieved locally (raw local-only, not tracked).",
+    "NIFS/IEEJ Ar.dat retrieved locally (raw local-only, not tracked).",
+    "New NIFS Rails AMDIS REC simple-search POST returned 0/server argument error; no data fabricated and recombination gap remains open.",
+    "IAEA AMDIS remains HTTP 403 from this environment; no bypass attempted.",
+    "Stark-B remains restricted until 2027-01-04; no bypass attempted."
+  ],
+  "gap_impact": {
+    "GAP-P0-AR1-4S4P-IONIZATION": "ground-state evaluated cross-check added; excited 4s/4p absolute ionization still open",
+    "GAP-P0-AR2-4D4F-IONIZATION": "Ar II ground cross-check added; 4D/4F excited-state data still open",
+    "GAP-P0-RECOMB-AR2-AR1": "not closed; NIFS new REC search not accessible programmatically in this attempt"
+  },
+  "catalog_snapshot": "docs/ADH_ATOMIC_DATA_CATALOG_SNAPSHOT.json"
+}
