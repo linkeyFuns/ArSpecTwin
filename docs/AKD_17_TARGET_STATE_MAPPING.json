@@ -1,0 +1,115 @@
+{
+  "schema_version": "akd-17-target-state-mapping/1.0.0",
+  "generated_date": "2026-12-24",
+  "run_id": "a17b2c3d4e5f",
+  "run_root": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f",
+  "summary_sha256": "29e57e1675ad6202bbc92e804fe2ecefe414676c07f56190af29b0c31c22a5b2",
+  "target_state_count": 53,
+  "target_state_counts": {
+    "ArI": 15,
+    "ArII": 33,
+    "ArIII": 5
+  },
+  "selection_criteria": {
+    "ArI": "all 15 existing Ar I model levels matched to a unique local NIST Ar I state within 1e-4 eV",
+    "ArII": "all strict identity unique_both ADF04 ssh42 ar1 <-> NIST Ar II candidates below 21 eV",
+    "ArIII": "strict identity unique_both ADF04 ssh42 ar2 <-> NIST Ar III ground-configuration candidates below 5 eV"
+  },
+  "mapping_summaries": {
+    "ArII": {
+      "adf04_levels": 531,
+      "unique_adf_identity_keys": 394,
+      "duplicate_adf_identity_rows": 137,
+      "max_adf_identity_occurrences": 3,
+      "identity_matched_rows": 192,
+      "identity_matched_median_abs_energy_diff_eV": 0.6394215081736974,
+      "identity_matched_max_abs_energy_diff_eV": 8.665631488919992,
+      "unique_both_rows": 108,
+      "unique_both_median_abs_energy_diff_eV": 0.63778611742433,
+      "counts": {
+        "unique_both_within_0.05_eV": 2,
+        "unique_both_within_0.2_eV": 16,
+        "unique_both": 108,
+        "duplicate_adf_and_multiple_nist": 55,
+        "no_nist_identity": 339,
+        "duplicate_adf_identity": 29
+      },
+      "mapping_scope": "strict configuration+LS+parity+J identity match against NIST rows with manually parseable LS terms; duplicate ADF identities and NIST bracket/mixed terms are not uniquely mapped"
+    },
+    "ArIII": {
+      "adf04_levels": 993,
+      "unique_adf_identity_keys": 609,
+      "duplicate_adf_identity_rows": 384,
+      "max_adf_identity_occurrences": 4,
+      "identity_matched_rows": 127,
+      "identity_matched_median_abs_energy_diff_eV": 1.1490588722896682,
+      "identity_matched_max_abs_energy_diff_eV": 12.24818105891017,
+      "unique_both_rows": 54,
+      "unique_both_median_abs_energy_diff_eV": 0.8677694027841198,
+      "counts": {
+        "unique_both_within_0.05_eV": 3,
+        "unique_both_within_0.2_eV": 3,
+        "unique_both": 54,
+        "no_nist_identity": 866,
+        "duplicate_adf_and_multiple_nist": 65,
+        "duplicate_adf_identity": 8
+      },
+      "mapping_scope": "strict configuration+LS+parity+J identity match against NIST rows with manually parseable LS terms; duplicate ADF identities and NIST bracket/mixed terms are not uniquely mapped"
+    }
+  },
+  "nist_radiative_transition_summaries": {
+    "ArI": {
+      "unique_pair": 31,
+      "multi_component_pair": 0,
+      "component_rows": 31
+    },
+    "ArII": {
+      "unique_pair": 122,
+      "multi_component_pair": 0,
+      "component_rows": 122
+    },
+    "ArIII": {
+      "unique_pair": 6,
+      "multi_component_pair": 3,
+      "component_rows": 12
+    }
+  },
+  "adf04_selected_transition_summaries": {
+    "ArII": {
+      "selected_target_transition_pairs": 528,
+      "expected_complete_pairs_if_all_present": 528,
+      "duplicate_target_transition_pairs": 0
+    },
+    "ArIII": {
+      "selected_target_transition_pairs": 10,
+      "expected_complete_pairs_if_all_present": 10,
+      "duplicate_target_transition_pairs": 0
+    }
+  },
+  "outputs": {
+    "target_states": {
+      "path": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_target_states.csv",
+      "rows": 53,
+      "sha256": "198be56b832dcaa98737c9793e12c88ea3aa34303b5017a10f6e1571dda2630d"
+    },
+    "nist_selected_transition_identities": {
+      "path": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_nist_selected_transition_identities.csv",
+      "rows": 165,
+      "sha256": "c18550f7d783fa1efb41faf9ec93485b7acbcc10ff0730fd4f7ad451f36b1c5e"
+    },
+    "adf04_selected_excitation_transition_candidates": {
+      "path": "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_adf04_selected_excitation_transition_candidates.csv",
+      "rows": 538,
+      "sha256": "d7e6dc0822dfac9831a8ccd0be4c65c76a61ce63ecf33b57aa5bff5a0e8cd9fc"
+    }
+  },
+  "production_admission": false,
+  "identity_status": "research_candidate_pending_human_review",
+  "limitations": [
+    "All mappings are research candidates pending human scientific review; no nearest-energy automatic approval is asserted.",
+    "Ar I uses jK-term NIST notation; identity is based on exact energy equality and raw NIST state fields.",
+    "Ar II/Ar III target sets cover only unique_both candidates below the stated energy cutoffs; remaining levels are intentionally not auto-assigned.",
+    "NIST transition pairs may contain multiple multipole/component entries; all components are retained and flagged.",
+    "OPEN-ADAS/ADF04 derived numerical tables remain local-only and untracked; no production admission or E4-E6 validation."
+  ]
+}

@@ -4200,3 +4200,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：无新增物理公式或数据；仅整合既有研究/验证资产，未将 PR #56/#57/#58 生产化或合并到 main；冻结契约保持不变。
 5. **已知问题与未运行项**：新分支尚未推送/创建 PR；完整 Ar I–Ar II–Ar III 数据驱动 CR 尚未构建；AKD-17—23 待推进；原始受限数据仍仅本地。
 6. **接续计划**：进入 AKD-17 态映射与目标态集合，再进行 AKD-18 FAC 自主计算、AKD-19/20 电离/复合闭合、AKD-21/22 耦合 CR 与验证；由负责人决定是否推送新分支/合并。接手建议：任务与起始提交｜本地分支 `codex/ar-cr-full-v1-research`（`6f98d0c`）｜智能体或平台｜后续研究实现/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需跨三条分支统一态映射、理论计算与 CR 求解边界｜交付与验收｜可复核统一报告、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-17 目标态身份与辐射跃迁身份审计
+
+1. **改动**：新增 `scripts/run_akd17_target_state_mapping.py`、报告 `docs/AKD_17_TARGET_STATE_MAPPING_REPORT.zh.md`、测试 `tests/test_akd17_target_state_mapping.py` 与跟踪索引 `docs/AKD_17_TARGET_STATE_MAPPING.json`；本地运行 `akd17-a17b2c3d4e5f`，未改生产核心/冻结契约。
+2. **能力**：建立 53 个研究候选目标态（Ar I 15、Ar II 33、Ar III 5）及 NIST 选中态辐射跃迁/ADF04 选中态激发跃迁候选身份表，显式处理重复态与多分量跃迁，保留未唯一映射与能量差。
+3. **命令与结果**：`python -m scripts.run_akd17_target_state_mapping --run-id a17b2c3d4e5f` → 53 目标态；Ar I 31 对、Ar II 122 对、Ar III 12 分量/9 对 NIST 跃迁；ADF04 选中 Ar II 528/528、Ar III 10/10；`pytest tests/test_akd17_target_state_mapping.py -q` → 1 passed；Ruff/教材检查通过。
+4. **科学影响**：为 Ar CR-Full v1 提供了可追溯目标态与跃迁身份基线；Ar II/Ar III 映射仍为研究候选（部分能量差最高约 0.76/2.24 eV），不得按最近能量自动确认；未将候选数据生产化。
+5. **已知问题与未运行项**：Ar I NIST term 为 jK 记法；Ar II/III 仅覆盖 low-energy unique_both 子集；FAC 自主计算（AKD-18）、电离/复合闭合（AKD-19/20）、完整 CR 求解（AKD-21/22）与独立审查（AKD-23）未完成。
+6. **接续计划**：进入 AKD-18 FAC 自主计算与配置/能量网格收敛；随后 AKD-19/20 补齐电离与复合过程。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research`（`492415d` 后续 AKD-17 提交）｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对目标态映射证据、重复态/多分量处理与未经审查不自动批准边界｜交付与验收｜可复核 AKD-17 索引/运行产物、测试通过、无 Critical/Required、冻结契约不变。

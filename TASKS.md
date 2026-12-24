@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-17 目标态身份、重复态与辐射跃迁身份审计（本地研究分支）
+
+- **目标态集合**：本地运行 `akd17-a17b2c3d4e5f` 生成 53 个研究候选目标态：Ar I 15（现有模型能级与 NIST 唯一态 1e-4 eV 内对应）、Ar II 33（`ssh42 ar1` 与 NIST <21 eV 严格 identity 双边唯一候选）、Ar III 5（`ssh42 ar2` 与 NIST 基组态 <5 eV 候选）。
+- **重复态与跃迁身份**：Ar II ADF04 531 能级/394 唯一键/137 重复行，Ar III 993 能级/609 唯一键/384 重复行；NIST 选中态跃迁 Ar I 31 对、Ar II 122 对、Ar III 6 单对+3 多分量对（12 分量行）；ADF04 选中目标态激发跃迁 Ar II 528/528、Ar III 10/10，无重复目标对。
+- **输出与边界**：本地 `outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/`（目标态表、NIST 选中跃迁身份表、ADF04 选中激发跃迁候选表、summary）；跟踪索引 `docs/AKD_17_TARGET_STATE_MAPPING.json` 与报告 `docs/AKD_17_TARGET_STATE_MAPPING_REPORT.zh.md`；全部 `identity_status=research_candidate_pending_human_review`、`production_admission=false`；未自动批准映射、未改生产/冻结契约。
+
 ## 2026-12-24 AKD-16 统一当前三个开发分支（本地研究分支）
 
 - **统一分支**：新建 `codex/ar-cr-full-v1-research`，以 PR #58 `58738e9` 为起点，合并 PR #56 `codex/ar-cr-standard-data-audit`（`4cac022`，合并提交 `5c81e53`）与 PR #57 `codex/atm08-atm13-research-convergence`（`1f0fc42`，合并提交 `6f98d0c`）；任务文档冲突保留三方历史记录。
