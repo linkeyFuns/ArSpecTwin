@@ -129,4 +129,4 @@
 5. AKD-92 检查：`explicit_gaps_recorded`、`review_not_auto_marked` 与 `restricted_backup_local_not_tracked` 改为真实条件断言，并新增 tracked 摘要无逐态受限表的检查（`git ls-files` 实际核验）。
 6. 建议项：补充 AKD-81 第二父态阈值偏移、AKD-82 RR 使用 tier12 与储层构成、CE 交换计数与详衡重建口径、AKD-90 二分弛豫时间/归一化前质量误差、AKD-86 阈值主因子近似说明；报告“4s/5s”已改为“5s”。
 
-审查结果不自动写入 `reviewed=true`；人工审查与最终 reviewed 状态仍待确认。
+审查结果不自动写入 `reviewed=true`；人工审查与最终 reviewed 状态仍待确认。修正后对固定提交 `46b455e` 的第二次只读复核结论为 `PASS`（无残余 Critical/Required；仅留非阻断小注：AKD-86 阈值主因子注记归位、AKD-90 “log bisection”措辞为 log 网格线性中点二分、AKD-92 字段可为显式 dict 检查）。

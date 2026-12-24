@@ -948,3 +948,8 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 
 - [x] AKD-92 最终验收绑定修正提交 `35466ac`（运行 `c45cb2d31c6f`）：五套 A—E 数据集哈希一致、冻结契约 blob 未变、无生产准入、受限备份本地未跟踪、受限逐态明细不在 tracked 摘要、审查未自动标记；全部检查 true，状态 `PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`。
 - [ ] 人工最终 reviewed 确认、RR n>20/high-l、低能 DR、FAC g 轨道/储层逐态、E4–E6 实验仍开放。
+
+
+## 2026-12-25 AKD-92 第二次独立只读复核
+
+- [x] 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；建议仅非阻断；reviewed 状态仍待人工确认，不自动标记。

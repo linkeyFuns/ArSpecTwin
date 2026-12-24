@@ -1406,3 +1406,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 - 固定修正提交 `35466ac`，最终验收运行 `c45cb2d31c6f`（`PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`）；报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 与摘要已同步。独立只读审查发现的问题已修正，reviewed 仍待人工确认。
 - 接手建议：任务与起始提交 `35466ac`｜全新只读会话（模型 ID 由接手者核实）｜只读复核修正后提交与最终验收摘要｜选择理由：修正提交改变了 DR 但、QSSA 口径、受限摘要与模型域说明，需要固定提交复核；交付与验收：绑定 `35466ac`/`c45cb2d31c6f` 的复核报告，不自动标记 reviewed；后续科学优先 RR 高 n/高 l、低能 DR、FAC g/储层逐态与实验数据核验。
+
+
+## 2026-12-25 AKD-92 第二次独立只读复核记录
+
+- 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；后续如继续，优先 RR n>20/high-l、低能 DR、FAC g/储层逐态与实验数据，人工 reviewed 状态仍需负责人确认。
