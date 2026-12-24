@@ -41,6 +41,37 @@ files:
     pending
   review_status: locally_downloaded_pending_human_scientific_review
   tracked_in_release: false
+- path: data/raw/open_adas/dere07_ar.dat
+  filename: dere07_ar.dat
+  bytes: 13422
+  sha256: 5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31
+  source_url: https://open.adas.ac.uk/download/adf07/dere/dere07][ar.dat
+  role: ADF07 Ar I -> Ar II electron-impact ionization stage table (18 charge-stage
+    reactions)
+  parser_status: parsed with parse_adf07; 18 reactions; stage-to-stage/ground only;
+    review pending
+  review_status: locally_downloaded_pending_human_scientific_review
+  tracked_in_release: false
+- path: data/raw/open_adas/ca09_ar.dat
+  filename: ca09_ar.dat
+  bytes: 9373
+  sha256: 3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717
+  source_url: https://open.adas.ac.uk/download/adf07/cadw/ca09_ar.dat
+  role: ADF07 CADW Ar I -> Ar II ionization stage table (18 charge-stage reactions)
+  parser_status: parsed with parse_adf07; 18 reactions; stage-to-stage/ground only;
+    review pending
+  review_status: locally_downloaded_pending_human_scientific_review
+  tracked_in_release: false
+- path: data/raw/open_adas/ssh42_cs_ic_ar2.dat
+  filename: ssh42_cs_ic_ar2.dat
+  bytes: 65519065
+  sha256: d4cd103ab9120a1aa073bfe4ba10059e596eb308424fa5e6754e9110e40426ef
+  source_url: https://open.adas.ac.uk/download/adf04/copssh][18/ssh42_cs_ic][ar2.dat
+  role: ADF04 fine-structure Ar III excitation candidate (993 levels/492149 transitions)
+  parser_status: parsed with research ADF04 adapter; production parser unsupported;
+    review pending
+  review_status: locally_downloaded_pending_human_scientific_review
+  tracked_in_release: false
 - path: data/raw/open_adas/scd89_ar.dat
   filename: scd89_ar.dat
   bytes: 232661
@@ -62,9 +93,10 @@ files:
   review_status: locally_downloaded_pending_human_scientific_review
   tracked_in_release: false
 validation:
-  adf07_parse: 'success with existing parse_adf07: 3 reactions'
-  adf04_parse: not supported by existing parser for these advanced/parent-list headers;
-    raw files retained for future reviewed adapter
+  adf07_parse: 'success with existing parse_adf07: szd97 3 Ar II->Ar III reactions;
+    dere07/ca09 18 Ar stage reactions each; scientific review pending'
+  adf04_parse: cllike/ssh42 ar1/ar2 parsed with research-only adapter; existing production
+    parser remains unsupported for advanced headers; no production snapshot
   adf11_parse: not supported by existing parser for resolved/metastable format; effective
     coefficients only as independent cross-check
   state_mapping: not performed yet; ADF04 candidate state/J mapping remains pending

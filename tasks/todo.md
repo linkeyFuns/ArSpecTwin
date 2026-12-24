@@ -4076,3 +4076,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：NIST/LXCat/OPEN-ADAS/FAC/pfac 可用数据均已进入研究级候选层，剩余研究阻塞仅为来源不足；OPEN-ADAS ADF04/ADF07/ADF11 仍为研究候选（项分辨、未唯一映射、有效系数、未分辨末态），生产准入、许可再分发与 E4–E6 验证仍未放行。
 5. **已知问题与未运行项**：ssh42 唯一态映射、ADF11 单位/轴与亚稳态语义、ADF07 末态分辨/端点映射、Ar II→Ar I 状态分辨复合、Ar I 电离/光致电离、Ar III 碰撞/复合来源仍缺；OPEN-ADAS 书面许可回执未归档；未合并 PR #58。
 6. **接续计划**：对当前提交做独立只读审查并由负责人决定合并/发布；科研上优先补齐上述仍属来源不足的条目，同时保持授权声明与生产隔离。接手建议：任务与起始提交｜AKD-12 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对授权声明、受限数据本地化边界与缺口重分类一致性｜交付与验收｜可复核 intake 索引/运行产物、10 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。
+
+## 2026-12-24 AKD-13 网络检索补齐 Ar I 电离与 Ar III 激发
+
+1. **改动**：新增 OPEN-ADAS 本地文件 `dere07_ar.dat`、`ca09_ar.dat`、`ssh42_cs_ic_ar2.dat`，更新 `scripts/run_akd09_open_adas_record.py`、清单/记录与 `scripts/run_akd12_local_data_intake_closure.py`，重跑 `akd12-4a5b6c7d8e9f` 并更新 `docs/AKD_LOCAL_DATA_INTAKE_INDEX.json`、报告、测试与任务记录；原始及派生受限数值仅本地、不入库，未改生产核心/门禁/冻结契约。
+2. **能力**：研究级本地资产扩展至 16 类，新增 Ar I→Ar II 全阶段 ground-stage 电离交叉候选（`dere07` 与 `ca09`，各 18 条反应）和 Ar III 精细结构激发候选（`ssh42 ar2`，993 能级/492149 跃迁），并导出为本地规范化表；缺口矩阵 18 项中 8 项无研究数据来源阻塞、10 项仅来源不足。
+3. **命令与结果**：`python -m scripts.run_akd09_open_adas_record` → 8 文件/84,837,358 bytes；`python -m scripts.run_akd12_local_data_intake_closure --run-id 4a5b6c7d8e9f` → 16 类资产、14 个规范化候选导出、18 项缺口（8 无来源阻塞/10 `source_insufficient`）；网络核对 OPEN-ADAS 氩目录 624 条，低电荷无 ADF08/09/38/39/48；`pytest tests/test_akd01_07_atomic_data_closure.py -q` → 11 passed；Ruff/教材检查通过。
+4. **科学影响**：Ar I 基态电离和 Ar III 激发从“无来源”转为“已有本地研究候选（待人工审查/映射）”；`dere07`/`ca09` 是全阶段 ground-stage 表，不能代替 Ar I 激发态逐级电离；`ssh42 ar2` 为未验证理论候选，不能拆 J/未映射前不得生产准入；所有资产授权声明与 `production_admission=false` 保留。
+5. **已知问题与未运行项**：剩余 10 项 `source_insufficient`：Ar II→Ar III 状态分辨末态、Ar II→Ar I DR/RR/TBR（仅有 ACD 有效对照）、Ar I 逐级电离、Ar III RR/DR/TBR、Ar I/Ar II 光致电离；OPEN-ADAS 书面许可回执未归档；未合并 PR #58。
+6. **接续计划**：继续针对剩余来源不足项检索 NIST/TOPbase/VAMDC/IAEA/NIFS 及作者数据（重点是光致电离与低电荷复合）；对当前提交做独立只读审查，由负责人决定合并/发布。接手建议：任务与起始提交｜AKD-13 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对新增 OPEN-ADAS 文件授权、规范化导出本地化边界与缺口重分类一致性｜交付与验收｜可复核 8 文件清单/16 类资产/8 项无阻塞、11 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。

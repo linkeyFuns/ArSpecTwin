@@ -24,6 +24,24 @@ FILES = [
         "parsed with existing parse_adf07; 3 reactions; scientific review pending",
     ),
     (
+        "dere07_ar.dat",
+        "ADF07 Ar I -> Ar II electron-impact ionization stage table (18 charge-stage reactions)",
+        "https://open.adas.ac.uk/download/adf07/dere/dere07][ar.dat",
+        "parsed with parse_adf07; 18 reactions; stage-to-stage/ground only; review pending",
+    ),
+    (
+        "ca09_ar.dat",
+        "ADF07 CADW Ar I -> Ar II ionization stage table (18 charge-stage reactions)",
+        "https://open.adas.ac.uk/download/adf07/cadw/ca09_ar.dat",
+        "parsed with parse_adf07; 18 reactions; stage-to-stage/ground only; review pending",
+    ),
+    (
+        "ssh42_cs_ic_ar2.dat",
+        "ADF04 fine-structure Ar III excitation candidate (993 levels/492149 transitions)",
+        "https://open.adas.ac.uk/download/adf04/copssh][18/ssh42_cs_ic][ar2.dat",
+        "parsed with research ADF04 adapter; production parser unsupported; review pending",
+    ),
+    (
         "scd89_ar.dat",
         "ADF11 SCD effective ionization coefficient (resolved/metastable format)",
         "https://open.adas.ac.uk/download/adf11/scd89/scd89_ar.dat",
@@ -79,10 +97,13 @@ manifest = {
     },
     "files": files_payload,
     "validation": {
-        "adf07_parse": "success with existing parse_adf07: 3 reactions",
+        "adf07_parse": (
+            "success with existing parse_adf07: szd97 3 Ar II->Ar III reactions; "
+            "dere07/ca09 18 Ar stage reactions each; scientific review pending"
+        ),
         "adf04_parse": (
-            "not supported by existing parser for these advanced/parent-list headers; "
-            "raw files retained for future reviewed adapter"
+            "cllike/ssh42 ar1/ar2 parsed with research-only adapter; existing production "
+            "parser remains unsupported for advanced headers; no production snapshot"
         ),
         "adf11_parse": (
             "not supported by existing parser for resolved/metastable format; "

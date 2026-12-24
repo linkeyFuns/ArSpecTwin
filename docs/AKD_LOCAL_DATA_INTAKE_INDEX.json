@@ -1,11 +1,11 @@
 {
   "schema_version": "akd-local-data-intake-index/1.0.0",
   "generated_date": "2026-12-24",
-  "run_id": "87a22437f3c0",
-  "run_root": "outputs/akd01-akd07/runs/akd12-87a22437f3c0",
-  "summary_sha256": "5a657923012bf072b42cba2ce588d18d0761b17e9f3770acf9b39fc1efda4973",
-  "gap_closure_csv_sha256": "573023887968704f6f19de2d2de8e462f92de0b0cfa86d781a92f1c57b298185",
-  "asset_count": 13,
+  "run_id": "4a5b6c7d8e9f",
+  "run_root": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f",
+  "summary_sha256": "fb164b19efbfe3bedb94d15c1c174b6c11ef81d4cd2dff1c091f5caed12d63e6",
+  "gap_closure_csv_sha256": "2c4c379f7c92a41581f53e0dba0dc100bcae98ce12852e31dd5e6244fc95f777",
+  "asset_count": 16,
   "assets": [
     {
       "asset_id": "nist_ar_i_vacuum",
@@ -170,15 +170,15 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf04_cllike_levels.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_cllike_levels.csv",
           "bytes": 3967,
           "sha256": "611e9b50644e9bf2097b2c81e262a923cc29e71dc21e892e55ab9a6b83198082"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf04_cllike_transitions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_cllike_transitions.csv",
           "bytes": 70541,
-          "sha256": "b1d973378811096cf780735af27bb925683aedc486f4e0f1aa9a9497fa6e5534"
+          "sha256": "40e9d239b53c3c5902e4611bc7db3ea7e13e83ff5109b691242700be8deab908"
         }
       ]
     },
@@ -201,15 +201,15 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf04_ssh42_levels.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_levels.csv",
           "bytes": 50834,
           "sha256": "d95dd0ec04cabf0507068e573a9cc14e27ecfdf79afa5ec174bf7d3add70c745"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf04_ssh42_transitions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_transitions.csv",
           "bytes": 20844778,
-          "sha256": "6065869a0c916923cc51cefbe3351629043c09172b0e35632027fbdbaa1ca8ab"
+          "sha256": "0ef87fa080d57d36a1735707c74d96d1f81de4d743e50cd8b0c597e0d27215d8"
         }
       ]
     },
@@ -232,15 +232,108 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf07_szd97_reactions.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_szd97_reactions.csv",
           "bytes": 495,
           "sha256": "cad6053ec38b61cc9f2c01710c53ffd9ad6640cac4f8b487527a4e56bb69443d"
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf07_szd97_rates.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_szd97_rates.csv",
           "bytes": 6621,
           "sha256": "95867ea30b98c88d580a81198b60573565d06e0af58d2475f4821dc01fe3da4d"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_dere07",
+      "source": "OPEN-ADAS ADF07 dere07",
+      "data_class": "electron_impact_ionization_stage_table",
+      "research_role": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/dere07_ar.dat",
+          "bytes": 13422,
+          "sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_dere07_reactions.csv",
+          "bytes": 1484,
+          "sha256": "608e63bcab6e47773e76ce3cd34b051e83b2d9be7a179eef31c78cc711c66f23"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_dere07_rates.csv",
+          "bytes": 32668,
+          "sha256": "1e3a5312119e6855ddfcb438092711da80351dfbb847bd3070e1bdc6338846ba"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf07_ca09",
+      "source": "OPEN-ADAS ADF07 ca09 CADW",
+      "data_class": "electron_impact_ionization_stage_table",
+      "research_role": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/ca09_ar.dat",
+          "bytes": 9373,
+          "sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_ca09_reactions.csv",
+          "bytes": 1448,
+          "sha256": "c2b607c8339ac51f5a360e49900042b0288dd3fee3281ac76af0a6105e94cc2d"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf07_ca09_rates.csv",
+          "bytes": 20370,
+          "sha256": "91ebf2150cd63f353908057d1f95f3b74a2913179d363c4d676bcb8855c04b91"
+        }
+      ]
+    },
+    {
+      "asset_id": "open_adas_adf04_ssh42_ar2",
+      "source": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+      "data_class": "electron_impact_excitation_ArIII_fine_structure_candidate",
+      "research_role": "993-level/492149-transition Ar III fine-structure excitation candidate; mapping/review pending; local-only",
+      "authorization_class": "owner_authorized_personal_research_only",
+      "local_research_use_allowed": true,
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "production_admission": false,
+      "files": [
+        {
+          "role": "raw_source",
+          "path": "data/raw/open_adas/ssh42_cs_ic_ar2.dat",
+          "bytes": 65519065,
+          "sha256": "d4cd103ab9120a1aa073bfe4ba10059e596eb308424fa5e6754e9110e40426ef"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_ar2_levels.csv",
+          "bytes": 98972,
+          "sha256": "dee51ccb4bc0020cfeeeff383bb5391e4dbe3adc127786a898874f4fce383eb3"
+        },
+        {
+          "role": "normalized_candidate",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf04_ssh42_ar2_transitions.csv.gz",
+          "bytes": 18601892,
+          "sha256": "574b5e07e6f20d21e0224f878e78b6cd08fdb69a8403beedba7e85e22be46f87"
         }
       ]
     },
@@ -263,7 +356,7 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf11_scd89_effective_coefficients.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf11_scd89_effective_coefficients.csv",
           "bytes": 2274928,
           "sha256": "28eec280d21eb9f378358ab92b81f09e012237e1fbca878fc9ee6e4a8db1537b"
         }
@@ -288,7 +381,7 @@
         },
         {
           "role": "normalized_candidate",
-          "path": "outputs/akd01-akd07/runs/akd12-87a22437f3c0/adf11_acd89_effective_coefficients.csv",
+          "path": "outputs/akd01-akd07/runs/akd12-4a5b6c7d8e9f/adf11_acd89_effective_coefficients.csv",
           "bytes": 2296155,
           "sha256": "8f0a5fce2b5c18445257c8bd466d6194b01a61db7a928b53f488ae4414e689bf"
         }
@@ -344,20 +437,20 @@
     "ArII_electron_impact_deexcitation",
     "ArII_electron_impact_excitation",
     "ArII_excitation_data_validated",
+    "electron_impact_ionization_ground",
     "public_54_channel_mixing",
     "public_54_channel_stepwise",
+    "ArIII_excitation",
     "public_54_channel_ground"
   ],
   "categories_remaining_source_insufficient": [
     "dielectronic_recombination",
     "electron_impact_ionization_ArII_ArIII",
-    "electron_impact_ionization_ground",
     "electron_impact_stepwise_ionization",
     "radiative_dielectronic_recombination_ArIII",
     "radiative_recombination",
     "three_body_recombination",
     "three_body_recombination_ArIII",
-    "ArIII_excitation",
     "photoionization",
     "photoionization_ArII_ArIII",
     "photoionization_excited"

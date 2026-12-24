@@ -1,5 +1,11 @@
 # 当前任务
 
+## 2026-12-24 AKD-13 网络检索补齐 Ar I 电离与 Ar III 激发（本地提交）
+
+- **网络检索**：核对 OPEN-ADAS `/element/ar` 氩目录（624 条）及 ADF04/07/09/11 说明页；低电荷 Ar0+/Ar1+/Ar2+ 仅有 ADF04/ADF07/ADF15（Ar 另有 ADF11），无低电荷 ADF08/ADF09/ADF38/ADF39/ADF48，确认低电荷复合与光致电离在 OPEN-ADAS 无公开条目。
+- **新增本地下载与登记（个人科研授权，仅本地）**：`dere07_ar.dat`（ADF07 Ar 全阶段电离 18 反应，0.863–86260 eV，ISEL1 Ar0→Ar1 IP 127113.0 cm⁻¹）、`ca09_ar.dat`（ADF07 CADW 18 反应，0.172–279200 eV，ISEL1 IP 127109.8 cm⁻¹）、`ssh42_cs_ic_ar2.dat`（ADF04 Ar III 激发，993 能级/492149 跃迁，14 温度点 ≈0.078–1551 eV）；OPEN-ADAS 清单/记录更新为 8 文件合计 84,837,358 bytes，原始与派生数值不入库、不再分发、`production_admission=false`。
+- **收口结果**：AKD-12 脚本重跑 run `akd12-4a5b6c7d8e9f`，16 类资产、14 个规范化候选导出（ssh42 ar2 跃迁 gzip）；18 项缺口重分类为 8 项 `remaining_research_blocker=none`（新增 Ar I 基态电离、Ar III 激发）与 10 项 `source_insufficient`（Ar II→Ar III 状态分辨末态、Ar II→Ar I DR/RR/TBR、Ar I 逐级电离、Ar III RR/DR/TBR、Ar I/Ar II 光致电离等）；Ruff/教材检查通过，测试更新为 11 passed。
+
 ## 2026-12-24 AKD-12 本地研究数据全量纳入与来源缺口收口（本地提交）
 
 - **纳入与授权**：新增 `scripts/run_akd12_local_data_intake_closure.py`，run `akd12-87a22437f3c0`；13 类本地资产纳入研究级 intake（NIST Ar I/II/III、LXCat Puech/NGFSRDW/4s mixing、OPEN-ADAS 5 文件、FAC/pfac、Ar I 15 态候选），本地源文件/清单哈希核验通过；跟踪索引 `docs/AKD_LOCAL_DATA_INTAKE_INDEX.json` 仅含元数据/授权/哈希，OPEN-ADAS 规范化数值导出（cllike 40 能级/780 跃迁、ssh42 531 能级/140715 跃迁、ADF07 3 反应/72 点、ADF11 SCD/ACD 各 22464 行）仅本地 `outputs/.../akd12-87a22437f3c0/`，不入库、不再分发。

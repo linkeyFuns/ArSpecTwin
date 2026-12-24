@@ -126,8 +126,8 @@ def test_open_adas_personal_use_record_matches_manifest() -> None:
     manifest_path = ROOT / record["manifest"]
     assert manifest_path.is_file()
     assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == record["manifest_sha256"]
-    assert record["file_count"] == 5
-    assert record["total_bytes"] == 19295498
+    assert record["file_count"] == 8
+    assert record["total_bytes"] == 84837358
     assert record["validation"]["production_admission"] is False
     assert all(item["tracked_in_release"] is False for item in record["files"])
     assert all(len(item["sha256"]) == 64 for item in record["files"])
@@ -241,6 +241,15 @@ def test_open_adas_research_real_files_if_present() -> None:
         for reaction in adf07.reactions
     )
     assert all(len(reaction.temperatures_eV) == 24 for reaction in adf07.reactions)
+    for name in ("dere07_ar.dat", "ca09_ar.dat"):
+        path = raw_dir / name
+        if path.is_file():
+            stage_table = parse_adf07(
+                path.read_text(encoding="utf-8", errors="replace")
+            )
+            assert len(stage_table.reactions) == 18
+            first = stage_table.reactions[0]
+            assert (first.initial_charge, first.final_charge) == (0, 1)
     states, info = load_nist_ar_ii_states(nist_path)
     assert info["source_rows"] == 2858
     assert info["unique_state_entries"] == 417
@@ -262,16 +271,19 @@ def test_akd12_local_data_intake_index_and_gap_policy() -> None:
     )
     index_path = ROOT / "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json"
     payload = json.loads(index_path.read_text(encoding="utf-8"))
-    assert payload["asset_count"] == 13
+    assert payload["asset_count"] == 16
     assert payload["gap_priority_count"] == 18
     assert payload["production_admission"] is False
-    assert len(payload["categories_with_no_research_source_blocker"]) == 6
-    assert len(payload["categories_remaining_source_insufficient"]) == 12
+    assert len(payload["categories_with_no_research_source_blocker"]) == 8
+    assert len(payload["categories_remaining_source_insufficient"]) == 10
     by_id = {item["asset_id"]: item for item in payload["assets"]}
     for asset_id in (
         "open_adas_adf04_cllike",
         "open_adas_adf04_ssh42",
+        "open_adas_adf04_ssh42_ar2",
         "open_adas_adf07_szd97",
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_ca09",
         "open_adas_adf11_scd89",
         "open_adas_adf11_acd89",
     ):
@@ -292,6 +304,36 @@ def test_akd12_local_data_intake_index_and_gap_policy() -> None:
         assert (
             hashlib.sha256(gap_path.read_bytes()).hexdigest()
             == payload["gap_closure_csv_sha256"]
+        )
+
+
+def test_akd13_open_adas_network_intake_assets() -> None:
+    record = json.loads(
+        (ROOT / "docs/AKD_OPEN_ADAS_PERSONAL_USE_RECORD.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    names = {item["filename"] for item in record["files"]}
+    assert {"dere07_ar.dat", "ca09_ar.dat", "ssh42_cs_ic_ar2.dat"} <= names
+    index = json.loads(
+        (ROOT / "docs/AKD_LOCAL_DATA_INTAKE_INDEX.json").read_text(encoding="utf-8")
+    )
+    asset_ids = {item["asset_id"] for item in index["assets"]}
+    assert {
+        "open_adas_adf07_dere07",
+        "open_adas_adf07_ca09",
+        "open_adas_adf04_ssh42_ar2",
+    } <= asset_ids
+    assert "electron_impact_ionization_ground" in (
+        index["categories_with_no_research_source_blocker"]
+    )
+    assert "ArIII_excitation" in (
+        index["categories_with_no_research_source_blocker"]
+    )
+    gap_path = ROOT / index["run_root"] / "gap_closure_status.csv"
+    if gap_path.is_file():
+        assert hashlib.sha256(gap_path.read_bytes()).hexdigest() == (
+            index["gap_closure_csv_sha256"]
         )
 
 

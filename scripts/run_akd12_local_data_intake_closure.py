@@ -11,6 +11,8 @@ local and untracked; production admission stays False.
 from __future__ import annotations
 
 import argparse
+import csv
+import gzip
 import json
 import time
 from pathlib import Path
@@ -131,6 +133,7 @@ def _export_adf04(
     prefix: str,
     *,
     source_id: str,
+    compress_transitions: bool = False,
 ) -> list[dict[str, Any]]:
     level_rows = [
         {
@@ -149,22 +152,38 @@ def _export_adf04(
         }
         for level in dataset.levels
     ]
-    transition_rows = []
-    for transition in dataset.transitions:
-        row: dict[str, Any] = {
-            "upper_index": transition.upper_index,
-            "lower_index": transition.lower_index,
-            "einstein_a_s": transition.einstein_a_s,
-            "bethe_limit": transition.bethe_limit if transition.bethe_limit is not None else "",
-        }
-        for index, value in enumerate(transition.effective_collision_strengths, start=1):
-            row[f"effective_collision_strength_T{index:02d}"] = value
-        row.update({"source_id": source_id, "production_admission": False})
-        transition_rows.append(row)
     levels_path = output_dir / f"{prefix}_levels.csv"
-    transitions_path = output_dir / f"{prefix}_transitions.csv"
     write_csv(levels_path, level_rows)
-    write_csv(transitions_path, transition_rows)
+    suffix = ".csv.gz" if compress_transitions else ".csv"
+    transitions_path = output_dir / f"{prefix}_transitions{suffix}"
+    n_temp = len(dataset.temperatures_K)
+    header = [
+        "upper_index",
+        "lower_index",
+        "einstein_a_s",
+        "bethe_limit",
+        *[f"effective_collision_strength_T{index:02d}" for index in range(1, n_temp + 1)],
+        "source_id",
+        "production_admission",
+    ]
+    opener = gzip.open if compress_transitions else open
+    with opener(transitions_path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(header)
+        for transition in dataset.transitions:
+            writer.writerow(
+                [
+                    transition.upper_index,
+                    transition.lower_index,
+                    transition.einstein_a_s,
+                    transition.bethe_limit
+                    if transition.bethe_limit is not None
+                    else "",
+                    *transition.effective_collision_strengths,
+                    source_id,
+                    False,
+                ]
+            )
     return [
         {"role": "normalized_candidate", **_verify_file(levels_path)},
         {"role": "normalized_candidate", **_verify_file(transitions_path)},
@@ -201,7 +220,12 @@ def _export_adf11(
 
 
 def _export_adf07(
-    dataset: Any, designations: dict[int, Any], output_dir: Path, *, source_id: str,
+    dataset: Any,
+    designations: dict[int, Any],
+    output_dir: Path,
+    *,
+    source_id: str,
+    prefix: str = "adf07_szd97",
 ) -> list[dict[str, Any]]:
     reaction_rows = []
     rate_rows = []
@@ -240,8 +264,8 @@ def _export_adf07(
                     "source_id": source_id,
                 }
             )
-    reactions_path = output_dir / "adf07_szd97_reactions.csv"
-    rates_path = output_dir / "adf07_szd97_rates.csv"
+    reactions_path = output_dir / f"{prefix}_reactions.csv"
+    rates_path = output_dir / f"{prefix}_rates.csv"
     write_csv(reactions_path, reaction_rows)
     write_csv(rates_path, rate_rows)
     return [
@@ -294,10 +318,10 @@ GAP_CLASSIFICATION: dict[str, dict[str, Any]] = {
         "caveat": "ADF07 3 Ar II->Ar III term/unresolved reactions and ADF11 SCD effective table added; state-resolved final Ar III coverage is still source-insufficient.",
     },
     "electron_impact_ionization_ground": {
-        "asset_ids": [],
-        "data_availability": "source_insufficient",
-        "remaining_research_blocker": "source_insufficient",
-        "caveat": "No local Ar I ground-state ionization elementary source; parameterized baseline only.",
+        "asset_ids": ["open_adas_adf07_dere07", "open_adas_adf07_ca09"],
+        "data_availability": "local_research_candidate_added",
+        "remaining_research_blocker": "none",
+        "caveat": "ADF07 dere07/ca09 ground-stage Ar I->Ar II ionization candidates added as research tables; no excited-state stepwise source; review pending.",
     },
     "electron_impact_stepwise_ionization": {
         "asset_ids": [],
@@ -342,10 +366,10 @@ GAP_CLASSIFICATION: dict[str, dict[str, Any]] = {
         "caveat": "No local Ar III TBR source.",
     },
     "ArIII_excitation": {
-        "asset_ids": ["nist_ar_iii_vacuum"],
-        "data_availability": "partial_structure_only_added",
-        "remaining_research_blocker": "source_insufficient",
-        "caveat": "NIST Ar III 105-line/62-state structure/lines added; no local Ar III electron-impact collision source.",
+        "asset_ids": ["nist_ar_iii_vacuum", "open_adas_adf04_ssh42_ar2"],
+        "data_availability": "local_research_candidate_added",
+        "remaining_research_blocker": "none",
+        "caveat": "NIST Ar III structure/lines plus ADF04 ssh42 ar2 fine-structure excitation candidate added; mapping/review pending, no production admission.",
     },
     "photoionization": {
         "asset_ids": [],
@@ -609,6 +633,67 @@ def run_audit(run_id: str | None = None) -> dict[str, Any]:
             ],
             "authorization": open_authorization,
             "research_role": "3 Ar II->Ar III term/unresolved candidate reactions; no Ar I->Ar II; endpoint mapping not performed",
+            "production_admission": False,
+        }
+    )
+
+    # OPEN-ADAS ADF07 Ar I ionization stage tables
+    for asset_id, filename, source_label, prefix in (
+        ("open_adas_adf07_dere07", "dere07_ar.dat", "OPEN-ADAS ADF07 dere07", "adf07_dere07"),
+        ("open_adas_adf07_ca09", "ca09_ar.dat", "OPEN-ADAS ADF07 ca09 CADW", "adf07_ca09"),
+    ):
+        path = _verify_file_path(
+            ROOT / open_files[filename]["path"],
+            open_files[filename]["sha256"],
+        )
+        text = path.read_text(encoding="utf-8", errors="replace")
+        parsed = parse_adf07(text)
+        normalized = _export_adf07(
+            parsed, {}, output_dir, source_id=asset_id, prefix=prefix,
+        )
+        assets.append(
+            {
+                "asset_id": asset_id,
+                "source": source_label,
+                "data_class": "electron_impact_ionization_stage_table",
+                "files": [
+                    {"role": "raw_source", **_verify_file(path)},
+                    *normalized,
+                ],
+                "authorization": open_authorization,
+                "research_role": "Stage-to-stage electron-impact ionization candidate; ISEL 1 is Ar I->Ar II ground stage; no excited-state stepwise source; local-only",
+                "production_admission": False,
+            }
+        )
+
+    # OPEN-ADAS ADF04 Ar III fine-structure excitation candidate
+    ar2_path = _verify_file_path(
+        ROOT / open_files["ssh42_cs_ic_ar2.dat"]["path"],
+        open_files["ssh42_cs_ic_ar2.dat"]["sha256"],
+    )
+    ar2 = parse_adf04_research(
+        ar2_path.read_text(encoding="utf-8", errors="replace"),
+        filename=ar2_path.name,
+        source_sha256=sha256_file(ar2_path),
+    )
+    ar2_outputs = _export_adf04(
+        ar2,
+        output_dir,
+        "adf04_ssh42_ar2",
+        source_id="open_adas_adf04_ssh42_ar2",
+        compress_transitions=True,
+    )
+    assets.append(
+        {
+            "asset_id": "open_adas_adf04_ssh42_ar2",
+            "source": "OPEN-ADAS ADF04 ssh42_cs_ic ar2",
+            "data_class": "electron_impact_excitation_ArIII_fine_structure_candidate",
+            "files": [
+                {"role": "raw_source", **_verify_file(ar2_path)},
+                *ar2_outputs,
+            ],
+            "authorization": open_authorization,
+            "research_role": "993-level/492149-transition Ar III fine-structure excitation candidate; mapping/review pending; local-only",
             "production_admission": False,
         }
     )
