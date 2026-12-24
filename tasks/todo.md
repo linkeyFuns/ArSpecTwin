@@ -4218,3 +4218,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：首轮表明当前 small/large 组态空间尚未收敛，FAC 结果只能作为独立理论候选；NIST 交叉核对仅为 J/宇称最近能量近似，不构成唯一身份映射；不将 FAC 数据冒充 R-matrix/实验或生产速率。
 5. **已知问题与未运行项**：能量网格/求积收敛、FAC rate 绝对单位、详细平衡反演、近阈共振、更大 CI 空间、OPEN-ADAS/LXCat 交叉验证及不确定度传播未完成；未改生产/冻结契约。
 6. **接续计划**：继续 AKD-18 收敛加密/FAC 单位与能量网格核验，然后推进 AKD-19 电离通道补齐与 AKD-20 RR/DR/TBR 理论闭合。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research`（当前 AKD-18 提交）｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对 FAC 配置收敛、单位语义与未验证理论候选边界｜交付与验收｜可复核 AKD-18 摘要/输出、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-19—AKD-23 Ar CR-Full v1.0 研究原型
+
+1. **改动**：新增 `scripts/run_akd19_23_cr_full_research.py`、报告 `docs/AKD_19_23_CR_FULL_REPORT.zh.md`、跟踪摘要 `docs/AKD_19_23_CR_FULL_SUMMARY.json` 与测试 `tests/test_akd19_23_cr_full_research.py`；本地运行 `akd23-c23d4e5f6a7b`；未改生产核心/门禁/冻结契约。
+2. **能力**：通过现有求解器契约运行 53 态 Ar I/II/III 耦合 CR 原型，含 Ar I LXCat 数据、Ar II/III ADF04 转换速率、NIST 辐射跃迁、C 级跨电荷电离/RR/DR/TBR 近似；可计算稳态/瞬态布居、电荷态分数、发射线表与情景敏感性。
+3. **命令与结果**：`python -m scripts.run_akd19_23_cr_full_research --run-id c23d4e5f6a7b` → 53 态/1358 过程（B1226/C132）；稳态 5 个 Te 残差 0、守恒 <1e-12；2 eV 分数 0.9530/0.0377/0.00924；瞬态 100 s 相对差 3.8e-6；122 线；情景最大线变化 48.7%（C 电离）/21.4%（B 激发）；`pytest tests/test_akd19_23_cr_full_research.py -q` → 1 passed。
+4. **科学影响**：首个完整研究级多电荷态 CR 原型可运行，但 C 级跨电荷近似主导 Ar III 分数，不能冒充已验证预测；ADF04 转换/近阈共振/详细平衡与 Ar II 无 A 辐射对省略需独立审查。
+5. **已知问题与未运行项**：独立科学审查 `pending`；FAC 配置未收敛；C 级近似不确定度仅情景传播；仪器卷积/实验验证未做；未合并 PR #59。
+6. **接续计划**：对当前提交做独立只读审查，重点审查 C 级近似与 ADF04 转换/省略边界；处理 Critical/Required 后由负责人决定合并/发布。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research`（当前 AKD-19..23 提交）｜智能体或平台｜独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜只读审查、`high`｜选择理由｜需核对 C 级物理近似、能量次序冲突、无 A 辐射省略与 10 项验收边界｜交付与验收｜无 Critical/Required 或明确记录限制、测试通过、冻结契约不变。
