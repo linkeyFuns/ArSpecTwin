@@ -1,0 +1,792 @@
+{
+  "milestone": "ADH-15 scientific quality gate on source-bound CR datasets",
+  "date": "2026-12-24",
+  "run_id": "01bb1c4e4766",
+  "output_root": "outputs/akd01-akd07/runs/adh15-01bb1c4e4766",
+  "elapsed_s": 0.5599583000002895,
+  "research_only": true,
+  "production_admission": false,
+  "dataset_reports": {
+    "baseline": {
+      "strict": {
+        "dataset_id": "adh13-baseline-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=6; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=0"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": true,
+            "severity": "warning",
+            "detail": "pending_asset_count=0; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "research_scenario": {
+        "dataset_id": "adh13-baseline-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=6; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=0"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": true,
+            "severity": "warning",
+            "detail": "pending_asset_count=0; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      }
+    },
+    "aladdin_ar1_ground": {
+      "strict": {
+        "dataset_id": "adh13-aladdin_ar1_ground-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=1"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_asset_count=1; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 2
+        }
+      },
+      "research_scenario": {
+        "dataset_id": "adh13-aladdin_ar1_ground-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=1"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_asset_count=1; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 2
+        }
+      }
+    },
+    "ieej_ar1_ground": {
+      "strict": {
+        "dataset_id": "adh13-ieej_ar1_ground-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=1"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_asset_count=1; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 2
+        }
+      },
+      "research_scenario": {
+        "dataset_id": "adh13-ieej_ar1_ground-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "selected_asset_quality_gate",
+            "passed": true,
+            "severity": "error",
+            "detail": "rejected_assets=[]; pending_assets=1"
+          },
+          {
+            "check": "selected_asset_research_candidates_explicit",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_asset_count=1; allowed only as explicit research candidates, rejected in strict policy"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 2
+        }
+      }
+    }
+  },
+  "negative_tests": {
+    "effective_mixed": {
+      "dataset_id": "adh13-baseline-53state-v1.0.0",
+      "policy": "research_scenario",
+      "state": "rejected_conflict",
+      "accepted": false,
+      "checks": [
+        {
+          "check": "unique_state_and_process_identity",
+          "passed": true,
+          "severity": "error",
+          "detail": "levels=53 unique=53; transitions=122; processes=1369; endpoint_problems=0"
+        },
+        {
+          "check": "physical_units_grids_finiteness",
+          "passed": true,
+          "severity": "error",
+          "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=1"
+        },
+        {
+          "check": "effective_vs_explicit_not_mixed",
+          "passed": false,
+          "severity": "error",
+          "detail": "effective_cr_rate_process_ids=['effective:test-mixed']"
+        },
+        {
+          "check": "provenance_complete_and_traceable",
+          "passed": false,
+          "severity": "error",
+          "detail": "missing_or_mismatched_provenance=1; rejected_provenance=0; pending_provenance=1368"
+        },
+        {
+          "check": "provenance_quality_not_silently_upgraded",
+          "passed": false,
+          "severity": "warning",
+          "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+        },
+        {
+          "check": "source_license_not_forbidden",
+          "passed": true,
+          "severity": "error",
+          "detail": "source_count=6; forbidden_sources=[]"
+        },
+        {
+          "check": "collisional_excitation_deexcitation_detailed_balance",
+          "passed": true,
+          "severity": "warning",
+          "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+        },
+        {
+          "check": "process_applicability_range",
+          "passed": false,
+          "severity": "warning",
+          "detail": "processes_without_applicability=1"
+        }
+      ],
+      "metrics": {
+        "level_count": 53,
+        "transition_count": 122,
+        "process_count": 1369,
+        "effective_mixed_count": 1,
+        "paired_excitation_deexcitation": 552,
+        "unpaired_excitation": 0,
+        "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+        "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+        "pending_provenance_count": 1368,
+        "provenance_rows_supplied": true,
+        "error_count": 2,
+        "warning_count": 2
+      }
+    },
+    "missing_provenance": {
+      "dataset_id": "adh13-baseline-53state-v1.0.0",
+      "policy": "research_scenario",
+      "state": "rejected_conflict",
+      "accepted": false,
+      "checks": [
+        {
+          "check": "unique_state_and_process_identity",
+          "passed": true,
+          "severity": "error",
+          "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+        },
+        {
+          "check": "physical_units_grids_finiteness",
+          "passed": true,
+          "severity": "error",
+          "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+        },
+        {
+          "check": "effective_vs_explicit_not_mixed",
+          "passed": true,
+          "severity": "error",
+          "detail": "effective_cr_rate_process_ids=[]"
+        },
+        {
+          "check": "provenance_complete_and_traceable",
+          "passed": false,
+          "severity": "error",
+          "detail": "missing_or_mismatched_provenance=1368; rejected_provenance=0; pending_provenance=0"
+        },
+        {
+          "check": "provenance_quality_not_silently_upgraded",
+          "passed": true,
+          "severity": "warning",
+          "detail": "pending_or_candidate_provenance=0; research scenario must expose these as candidates; strict policy rejects"
+        },
+        {
+          "check": "source_license_not_forbidden",
+          "passed": true,
+          "severity": "error",
+          "detail": "source_count=6; forbidden_sources=[]"
+        },
+        {
+          "check": "collisional_excitation_deexcitation_detailed_balance",
+          "passed": true,
+          "severity": "warning",
+          "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+        },
+        {
+          "check": "process_applicability_range",
+          "passed": true,
+          "severity": "warning",
+          "detail": "processes_without_applicability=0"
+        }
+      ],
+      "metrics": {
+        "level_count": 53,
+        "transition_count": 122,
+        "process_count": 1368,
+        "effective_mixed_count": 0,
+        "paired_excitation_deexcitation": 552,
+        "unpaired_excitation": 0,
+        "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+        "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+        "pending_provenance_count": 0,
+        "provenance_rows_supplied": true,
+        "error_count": 1,
+        "warning_count": 0
+      }
+    },
+    "rejected_asset": {
+      "dataset_id": "adh13-baseline-53state-v1.0.0",
+      "policy": "research_scenario",
+      "state": "rejected_conflict",
+      "accepted": false,
+      "checks": [
+        {
+          "check": "unique_state_and_process_identity",
+          "passed": true,
+          "severity": "error",
+          "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+        },
+        {
+          "check": "physical_units_grids_finiteness",
+          "passed": true,
+          "severity": "error",
+          "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+        },
+        {
+          "check": "effective_vs_explicit_not_mixed",
+          "passed": true,
+          "severity": "error",
+          "detail": "effective_cr_rate_process_ids=[]"
+        },
+        {
+          "check": "provenance_complete_and_traceable",
+          "passed": true,
+          "severity": "error",
+          "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+        },
+        {
+          "check": "provenance_quality_not_silently_upgraded",
+          "passed": false,
+          "severity": "warning",
+          "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+        },
+        {
+          "check": "source_license_not_forbidden",
+          "passed": true,
+          "severity": "error",
+          "detail": "source_count=6; forbidden_sources=[]"
+        },
+        {
+          "check": "selected_asset_quality_gate",
+          "passed": false,
+          "severity": "error",
+          "detail": "rejected_assets=['synthetic_rejected']; pending_assets=0"
+        },
+        {
+          "check": "selected_asset_research_candidates_explicit",
+          "passed": true,
+          "severity": "warning",
+          "detail": "pending_asset_count=0; allowed only as explicit research candidates, rejected in strict policy"
+        },
+        {
+          "check": "collisional_excitation_deexcitation_detailed_balance",
+          "passed": true,
+          "severity": "warning",
+          "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+        },
+        {
+          "check": "process_applicability_range",
+          "passed": true,
+          "severity": "warning",
+          "detail": "processes_without_applicability=0"
+        }
+      ],
+      "metrics": {
+        "level_count": 53,
+        "transition_count": 122,
+        "process_count": 1368,
+        "effective_mixed_count": 0,
+        "paired_excitation_deexcitation": 552,
+        "unpaired_excitation": 0,
+        "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+        "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+        "pending_provenance_count": 1368,
+        "provenance_rows_supplied": true,
+        "error_count": 1,
+        "warning_count": 1
+      }
+    },
+    "bad_assets": {
+      "missing_file": {
+        "state": "rejected_conflict",
+        "passed": false,
+        "failed_checks": [
+          {
+            "check": "asset_integrity_and_traceability",
+            "passed": false,
+            "severity": "error",
+            "detail": "existing=0/1; missing=['data/raw/does-not-exist.tsv']; hash_mismatch=[]"
+          },
+          {
+            "check": "level_identity_energy_degeneracy",
+            "passed": false,
+            "severity": "error",
+            "detail": "sample_levels=24; unique=24; field_checks=True"
+          }
+        ]
+      },
+      "hash_mismatch": {
+        "state": "rejected_conflict",
+        "passed": false,
+        "failed_checks": [
+          {
+            "check": "asset_integrity_and_traceability",
+            "passed": false,
+            "severity": "error",
+            "detail": "existing=0/1; missing=[]; hash_mismatch=['data/raw/nist_asd_ArI_vacuum_20261211.tsv']"
+          }
+        ]
+      },
+      "forbidden_license": {
+        "state": "rejected_conflict",
+        "passed": false,
+        "failed_checks": [
+          {
+            "check": "license_permits_research_use",
+            "passed": false,
+            "severity": "error",
+            "detail": "license_status=forbidden_test; authorization_class=prohibited_test; forbidden=True"
+          }
+        ]
+      }
+    }
+  },
+  "checks": {
+    "baseline_research_scenario_accepted_with_warnings": true,
+    "baseline_strict_rejected": true,
+    "aladdin_research_scenario_accepted_with_warnings": true,
+    "aladdin_strict_rejected": true,
+    "ieej_research_scenario_accepted_with_warnings": true,
+    "ieej_strict_rejected": true,
+    "effective_mixed_dataset_rejected": true,
+    "missing_provenance_dataset_rejected": true,
+    "rejected_asset_dataset_rejected": true,
+    "missing_file_asset_rejected": true,
+    "hash_mismatch_asset_rejected": true,
+    "forbidden_license_asset_rejected": true
+  },
+  "status": "PASS"
+}

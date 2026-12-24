@@ -15,6 +15,8 @@ import os
 import re
 import shlex
 import subprocess
+import time
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -102,9 +104,13 @@ class FacBackend:
             return self._env_cache
         snippet = (
             "$HOME/akd-fac/env/bin/python -c "
-            "\"import json; from pfac import fac; "
+            "\"import json, sys; from pfac import fac; "
+            "syms = ['Config','ConfigEnergy','OptimizeRadial','Structure','MemENTable','PrintTable','CITable','MaxwellRate','RRTable','RRCrossH','PrepRRUTA','FreeRecPk','ReinitRecombination','AITable','AutoionizeRate']; "
             "print('ADH_ENV_JSON=' + json.dumps({'version': str(getattr(fac, 'VERSION', 'unknown')), "
-            "'has_RRTable': hasattr(fac, 'RRTable'), 'has_DRTable': hasattr(fac, 'DRTable')}))\""
+            "'python_version': sys.version.split()[0], "
+            "'has_RRTable': hasattr(fac, 'RRTable'), 'has_DRTable': hasattr(fac, 'DRTable'), "
+            "'interface_symbols': {s: hasattr(fac, s) for s in syms}, "
+            "'missing_symbols': [s for s in syms if not hasattr(fac, s)]}))\""
         )
         command = (
             "test -x $HOME/akd-fac/env/bin/python && "
@@ -156,6 +162,90 @@ class FacBackend:
 
     def _work_directory(self, task: FacTaskConfig, fingerprint: str) -> Path:
         return self.root / FAC_OUTPUT_ROOT / f"{task.task_id}_{fingerprint[:12]}"
+
+    def _index_path(self) -> Path:
+        return self.root / FAC_OUTPUT_ROOT / "task_index.json"
+
+    def _read_index(self) -> dict[str, Any]:
+        path = self._index_path()
+        if not path.is_file():
+            return {}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
+        return payload if isinstance(payload, dict) else {}
+
+    def _write_index(self, payload: dict[str, Any]) -> None:
+        write_text_atomic(self._index_path(), json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + chr(10))
+
+    def _latest_work_dir(self, task_id: str) -> Path | None:
+        entry = self._read_index().get(task_id)
+        if not isinstance(entry, dict):
+            return None
+        latest = entry.get("latest")
+        if not isinstance(latest, str):
+            return None
+        path = self.root / latest
+        return path if path.is_dir() else None
+
+    def _register_run(self, task_id: str, work_dir: Path, *, active: bool) -> None:
+        index = self._read_index()
+        rel = work_dir.relative_to(self.root).as_posix()
+        entry = index.get(task_id)
+        if not isinstance(entry, dict):
+            entry = {"runs": []}
+        runs = [str(item) for item in entry.get("runs", []) if isinstance(item, str)]
+        if rel not in runs:
+            runs.append(rel)
+        entry["runs"] = runs
+        entry["latest"] = rel
+        if active:
+            entry["active"] = rel
+            entry["active_task"] = task_id
+        elif entry.get("active") == rel:
+            entry["active"] = None
+            entry["active_task"] = None
+        index[task_id] = entry
+        self._write_index(index)
+
+    def _new_run_directory(self, task: FacTaskConfig, fingerprint: str, *, force: bool) -> Path:
+        base = self._work_directory(task, fingerprint)
+        if not force and not base.exists():
+            base.mkdir(parents=True, exist_ok=True)
+            return base
+        suffix = hashlib.sha256(f"{task.task_id}:{fingerprint}:{time.time_ns()}:{os.getpid()}".encode()).hexdigest()[:8]
+        candidate = base.parent / f"{base.name}_r{suffix}"
+        candidate.mkdir(parents=True, exist_ok=False)
+        return candidate
+
+    def _validate_cached_run(self, task: FacTaskConfig, work_dir: Path, fingerprint: str, paths: dict[str, Path]) -> tuple[bool, dict[str, Any] | None, str]:
+        cached = self._read_meta(work_dir)
+        if cached is None:
+            return False, None, "no metadata"
+        if cached.get("config_fingerprint") != fingerprint:
+            return False, cached, "config fingerprint mismatch"
+        if cached.get("status") not in ("completed", "imported"):
+            return False, cached, f"status={cached.get('status')}"
+        if not all(p.is_file() and p.stat().st_size > 0 for p in paths.values()):
+            return False, cached, "missing or empty output file"
+        stored_hashes = cached.get("output_hashes")
+        if not isinstance(stored_hashes, dict):
+            return False, cached, "missing stored output hashes in legacy metadata"
+        for name, path in paths.items():
+            expected = stored_hashes.get(name)
+            actual = sha256_file(path)
+            if expected != actual:
+                return False, cached, f"output hash mismatch for {name}"
+        script_rel = cached.get("script")
+        if task.mode == "local_wsl" and isinstance(script_rel, str):
+            script_path = self.root / script_rel
+            if not script_path.is_file() or sha256_file(script_path) != cached.get("script_sha256"):
+                return False, cached, "input script missing or hash mismatch"
+        parsed = self.parse_outputs(task, work_dir)
+        if not parsed.get("integrity_ok"):
+            return False, cached, f"parsed output integrity failed: {parsed.get('reason')}"
+        return True, cached, "cache valid"
 
     def _generate_script(self, task: FacTaskConfig, script_path: Path) -> None:
         atom = _SPECIES[task.species]
@@ -312,37 +402,37 @@ class FacBackend:
     def run(self, task: FacTaskConfig, *, force: bool = False, timeout_s: int = 600) -> FacTaskResult:
         validate_task(task)
         fingerprint = _task_fingerprint(task)
-        work_dir = self._work_directory(task, fingerprint)
-        work_dir.mkdir(parents=True, exist_ok=True)
-        paths = self._output_paths(task, work_dir)
-        script_path = work_dir / f"{task.task_id}.py"
+        meta: dict[str, Any]
 
-        cached = self._read_meta(work_dir)
-        if (
-            not force
-            and cached is not None
-            and cached.get("status") in ("completed", "imported")
-            and cached.get("config_fingerprint") == fingerprint
-            and all(p.is_file() and p.stat().st_size > 0 for p in paths.values())
-        ):
-            parsed = self.parse_outputs(task, work_dir)
-            outputs = self._file_identities(work_dir, paths)
-            return FacTaskResult(
-                task_id=task.task_id,
-                config_fingerprint=fingerprint,
-                status="completed" if cached.get("mode") == "local_wsl" else "imported",
-                work_directory=work_dir.relative_to(self.root).as_posix(),
-                input_script=script_path.relative_to(self.root).as_posix() if script_path.is_file() else None,
-                outputs=outputs,
-                command=tuple(str(v) for v in cached.get("command", [])),
-                exit_code=int(cached.get("exit_code", 0)) if cached.get("exit_code") is not None else None,
-                message="reused existing completed FAC task with identical configuration fingerprint",
-                parsed=parsed,
-                cached_reuse=True,
-            )
+        if not force:
+            cached_dir = self._latest_work_dir(task.task_id) or self._work_directory(task, fingerprint)
+            if cached_dir.is_dir():
+                cached_paths = self._output_paths(task, cached_dir)
+                ok, cached_meta, cache_reason = self._validate_cached_run(task, cached_dir, fingerprint, cached_paths)
+                if ok and cached_meta is not None:
+                    parsed = self.parse_outputs(task, cached_dir)
+                    outputs = self._file_identities(cached_dir, cached_paths)
+                    script_rel = cached_meta.get("script")
+                    script_exists = isinstance(script_rel, str) and (self.root / script_rel).is_file()
+                    return FacTaskResult(
+                        task_id=task.task_id,
+                        config_fingerprint=fingerprint,
+                        status="completed" if cached_meta.get("mode") == "local_wsl" else "imported",
+                        work_directory=cached_dir.relative_to(self.root).as_posix(),
+                        input_script=script_rel if script_exists else None,
+                        outputs=outputs,
+                        command=tuple(str(v) for v in cached_meta.get("command", [])),
+                        exit_code=int(cached_meta.get("exit_code", 0)) if cached_meta.get("exit_code") is not None else None,
+                        message=f"reused existing validated FAC task (output hashes verified): {cache_reason}",
+                        parsed=parsed,
+                        cached_reuse=True,
+                    )
 
         if task.mode == "planned":
-            result = FacTaskResult(
+            work_dir = self._work_directory(task, fingerprint)
+            work_dir.mkdir(parents=True, exist_ok=True)
+            paths = self._output_paths(task, work_dir)
+            return FacTaskResult(
                 task_id=task.task_id,
                 config_fingerprint=fingerprint,
                 status="blocked",
@@ -354,7 +444,38 @@ class FacBackend:
                 message="planned task not executed; no fabricated output",
                 parsed={"integrity_ok": False, "reason": "planned only"},
             )
-            return result
+
+        env = self.check_env()
+        if not env.get("available"):
+            work_dir = self._new_run_directory(task, fingerprint, force=force)
+            paths = self._output_paths(task, work_dir)
+            message = str(env.get("reason", "FAC environment unavailable"))
+            meta = {
+                "task_id": task.task_id,
+                "config_fingerprint": fingerprint,
+                "status": "blocked",
+                "mode": task.mode,
+                "message": message,
+                "env": env,
+                "exit_code": None,
+                "started_at": _utc_now(),
+                "finished_at": _utc_now(),
+                "work_directory": work_dir.relative_to(self.root).as_posix(),
+            }
+            self._write_meta(work_dir, meta)
+            self._register_run(task.task_id, work_dir, active=False)
+            return FacTaskResult(
+                task_id=task.task_id,
+                config_fingerprint=fingerprint,
+                status="blocked",
+                work_directory=work_dir.relative_to(self.root).as_posix(),
+                input_script=None,
+                outputs=self._file_identities(work_dir, paths),
+                command=(),
+                exit_code=None,
+                message=message,
+                parsed={"integrity_ok": False, "reason": message},
+            )
 
         if task.mode == "existing_import":
             if not task.existing_directory:
@@ -362,22 +483,13 @@ class FacBackend:
             import_dir = (self.root / task.existing_directory).resolve()
             if not import_dir.is_relative_to(self.root.resolve()) or not import_dir.is_dir():
                 raise ValueError("existing_directory must be an existing directory inside repository root")
-            # Parse from the existing directory; copy identity paths without mutating originals.
-            import_task = FacTaskConfig(
-                task_id=task.task_id,
-                calc_type=task.calc_type,
-                species=task.species,
-                configs=task.configs,
-                lower_groups=task.lower_groups,
-                upper_groups=task.upper_groups,
-                temperatures_eV=task.temperatures_eV,
-                output_prefix=task.output_prefix,
-                mode="existing_import",
-                existing_directory=task.existing_directory,
-                notes=task.notes,
-            )
-            parsed = self.parse_outputs(import_task, import_dir)
-            outputs = self._file_identities(import_dir, self._output_paths(task, import_dir))
+            import_paths = self._output_paths(task, import_dir)
+            parsed = self.parse_outputs(task, import_dir)
+            outputs = self._file_identities(import_dir, import_paths)
+            if not parsed.get("integrity_ok"):
+                raise ValueError(f"existing_import output integrity failed: {parsed.get('reason')}")
+            work_dir = self._new_run_directory(task, fingerprint, force=force)
+            self._register_run(task.task_id, work_dir, active=False)
             meta = {
                 "task_id": task.task_id,
                 "config_fingerprint": fingerprint,
@@ -385,9 +497,16 @@ class FacBackend:
                 "mode": "existing_import",
                 "existing_directory": task.existing_directory,
                 "outputs": {k: v.path for k, v in outputs.items()},
+                "output_hashes": {k: v.sha256 for k, v in outputs.items()},
+                "output_bytes": {k: v.bytes for k, v in outputs.items()},
                 "exit_code": 0,
-                "message": "imported existing FAC output for deterministic reuse",
-                "parsed_integrity_ok": bool(parsed.get("integrity_ok")),
+                "message": "imported existing FAC output for deterministic reuse after integrity check",
+                "parsed_integrity_ok": True,
+                "started_at": _utc_now(),
+                "finished_at": _utc_now(),
+                "work_directory": work_dir.relative_to(self.root).as_posix(),
+                "source_directory": import_dir.relative_to(self.root).as_posix(),
+                "config": task.to_dict(),
             }
             self._write_meta(work_dir, meta)
             return FacTaskResult(
@@ -404,9 +523,17 @@ class FacBackend:
                 cached_reuse=True,
             )
 
-        env = self.check_env()
-        if not env.get("available"):
-            message = str(env.get("reason", "FAC environment unavailable"))
+        symbols = env.get("interface_symbols", {}) if isinstance(env.get("interface_symbols"), dict) else {}
+        required_symbols = {
+            "structure": ("Structure", "MemENTable", "PrintTable"),
+            "rr": ("Structure", "MemENTable", "PrintTable", "RRTable"),
+            "excitation_ionization": ("Structure", "MemENTable", "PrintTable", "CITable", "MaxwellRate"),
+        }[task.calc_type]
+        missing = [symbol for symbol in required_symbols if not symbols.get(symbol, False)]
+        if missing:
+            message = f"FAC runtime missing required interface symbols for {task.calc_type}: {missing}"
+            work_dir = self._new_run_directory(task, fingerprint, force=force)
+            paths = self._output_paths(task, work_dir)
             meta = {
                 "task_id": task.task_id,
                 "config_fingerprint": fingerprint,
@@ -415,8 +542,12 @@ class FacBackend:
                 "message": message,
                 "env": env,
                 "exit_code": None,
+                "started_at": _utc_now(),
+                "finished_at": _utc_now(),
+                "work_directory": work_dir.relative_to(self.root).as_posix(),
             }
             self._write_meta(work_dir, meta)
+            self._register_run(task.task_id, work_dir, active=False)
             return FacTaskResult(
                 task_id=task.task_id,
                 config_fingerprint=fingerprint,
@@ -430,26 +561,33 @@ class FacBackend:
                 parsed={"integrity_ok": False, "reason": message},
             )
 
-        if task.calc_type == "rr" and "has_RRTable" in env and not env.get("has_RRTable"):
-            message = "FAC runtime does not expose RRTable; RR task blocked"
-            return FacTaskResult(
-                task_id=task.task_id,
-                config_fingerprint=fingerprint,
-                status="blocked",
-                work_directory=work_dir.relative_to(self.root).as_posix(),
-                input_script=None,
-                outputs=self._file_identities(work_dir, paths),
-                command=(),
-                exit_code=None,
-                message=message,
-                parsed={"integrity_ok": False, "reason": message},
-            )
-
+        work_dir = self._new_run_directory(task, fingerprint, force=force)
+        paths = self._output_paths(task, work_dir)
+        script_path = work_dir / f"{task.task_id}.py"
         self._generate_script(task, script_path)
+        script_sha = sha256_file(script_path)
         cancel_flag = work_dir / "CANCEL"
         if cancel_flag.exists() and not force:
             message = "task cancelled before launch"
-            self._write_meta(work_dir, {"task_id": task.task_id, "config_fingerprint": fingerprint, "status": "cancelled", "message": message})
+            meta = {
+                "task_id": task.task_id,
+                "config_fingerprint": fingerprint,
+                "status": "cancelled",
+                "mode": task.mode,
+                "message": message,
+                "exit_code": None,
+                "cancelled": True,
+                "terminated_confirmed": False,
+                "started_at": _utc_now(),
+                "finished_at": _utc_now(),
+                "work_directory": work_dir.relative_to(self.root).as_posix(),
+                "script": script_path.relative_to(self.root).as_posix(),
+                "script_sha256": script_sha,
+                "config": task.to_dict(),
+                "env": env,
+            }
+            self._write_meta(work_dir, meta)
+            self._register_run(task.task_id, work_dir, active=False)
             return FacTaskResult(
                 task_id=task.task_id,
                 config_fingerprint=fingerprint,
@@ -472,31 +610,78 @@ class FacBackend:
             f"$HOME/akd-fac/env/bin/python {shlex.quote(script_name)}"
         )
         command = [*self._wsl_prefix(), command_text]
+        started_at = _utc_now()
+        running_meta: dict[str, Any] = {
+            "task_id": task.task_id,
+            "config_fingerprint": fingerprint,
+            "status": "running",
+            "mode": task.mode,
+            "message": "FAC task running",
+            "command": command,
+            "config": task.to_dict(),
+            "env": env,
+            "fac_version": env.get("version"),
+            "script": script_path.relative_to(self.root).as_posix(),
+            "script_sha256": script_sha,
+            "work_directory": work_dir.relative_to(self.root).as_posix(),
+            "started_at": started_at,
+            "finished_at": None,
+            "exit_code": None,
+        }
+        self._write_meta(work_dir, running_meta)
+        self._register_run(task.task_id, work_dir, active=True)
+
+        timed_out = False
+        cancelled = False
+        terminated_confirmed = False
+        process: subprocess.Popen[str] | None = None
+        stdout = ""
+        stderr = ""
+        exit_code: int | None = None
         try:
-            completed = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                check=False,
-            )
-            exit_code = completed.returncode
-            stdout = completed.stdout
-            stderr = completed.stderr
-            timed_out = False
-        except subprocess.TimeoutExpired as exc:
+            process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            running_meta["pid"] = process.pid
+            self._write_meta(work_dir, running_meta)
+            launched_monotonic = time.monotonic()
+            while process.poll() is None:
+                if cancel_flag.exists():
+                    cancelled = True
+                    process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=5)
+                    terminated_confirmed = process.poll() is not None
+                    break
+                if time.monotonic() - launched_monotonic > timeout_s:
+                    timed_out = True
+                    process.kill()
+                    process.wait(timeout=5)
+                    terminated_confirmed = process.poll() is not None
+                    break
+                time.sleep(0.2)
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+                stdout, stderr = process.communicate(timeout=5)
+            exit_code = process.returncode
+        except Exception as exc:
+            stderr = f"{type(exc).__name__}: {exc}"
             exit_code = None
-            stdout = str(exc.stdout or "")
-            stderr = str(exc.stderr or "")
-            timed_out = True
-        cancelled = cancel_flag.exists()
+
         status: str
         if cancelled:
             status = "cancelled"
-            message = "task cancelled via CANCEL flag"
+            message = f"task cancelled; process_terminated_confirmed={terminated_confirmed}"
         elif timed_out:
             status = "failed"
-            message = f"FAC task timed out after {timeout_s}s"
+            message = f"FAC task timed out after {timeout_s}s; process_terminated_confirmed={terminated_confirmed}"
+        elif exit_code is None:
+            status = "failed"
+            message = f"FAC task failed to launch/run: {stderr[:300]}"
         elif exit_code != 0:
             status = "failed"
             message = f"FAC task exited with code {exit_code}"
@@ -515,7 +700,7 @@ class FacBackend:
         log_path = work_dir / "fac_run.log"
         write_text_atomic(
             log_path,
-            f"exit_code={exit_code}\nstatus={status}\nmessage={message}\n---stdout---\n{stdout}\n---stderr---\n{stderr}\n",
+            f"exit_code={exit_code}\nstatus={status}\nmessage={message}\nterminated_confirmed={terminated_confirmed}\n---stdout---\n{stdout}\n---stderr---\n{stderr}\n",
         )
         meta = {
             "task_id": task.task_id,
@@ -525,11 +710,27 @@ class FacBackend:
             "exit_code": exit_code,
             "message": message,
             "command": command,
-            "outputs": {k: v.path for k, v in outputs.items()},
+            "config": task.to_dict(),
             "env": env,
+            "fac_version": env.get("version"),
             "script": script_path.relative_to(self.root).as_posix(),
+            "script_sha256": script_sha,
+            "work_directory": work_dir.relative_to(self.root).as_posix(),
+            "outputs": {k: v.path for k, v in outputs.items()},
+            "output_hashes": {k: v.sha256 for k, v in outputs.items()},
+            "output_bytes": {k: v.bytes for k, v in outputs.items()},
+            "output_log": log_path.relative_to(self.root).as_posix(),
+            "started_at": started_at,
+            "finished_at": _utc_now(),
+            "timeout_s": timeout_s,
+            "cancelled": cancelled,
+            "terminated_confirmed": terminated_confirmed,
+            "timed_out": timed_out,
+            "parsed_integrity_ok": status == "completed",
+            "forced_recompute": force,
         }
         self._write_meta(work_dir, meta)
+        self._register_run(task.task_id, work_dir, active=False)
         parsed = self.parse_outputs(task, work_dir) if status == "completed" else {"integrity_ok": False, "reason": message}
         if status == "completed":
             parsed["stdout_marker"] = "ADH_FAC_OK"
@@ -548,33 +749,62 @@ class FacBackend:
 
     def cancel(self, task: FacTaskConfig) -> dict[str, Any]:
         validate_task(task)
-        fingerprint = _task_fingerprint(task)
-        work_dir = self._work_directory(task, fingerprint)
-        work_dir.mkdir(parents=True, exist_ok=True)
-        write_text_atomic(work_dir / "CANCEL", "cancel requested\n")
+        index = self._read_index()
+        entry = index.get(task.task_id)
+        active_rel = entry.get("active") if isinstance(entry, dict) else None
+        work_dir = self.root / active_rel if isinstance(active_rel, str) else self._latest_work_dir(task.task_id)
+        if work_dir is None or not work_dir.is_dir():
+            return {"task_id": task.task_id, "status": "not_started", "cancel_requested": False, "terminated_confirmed": False}
         meta = self._read_meta(work_dir)
-        if meta is not None and meta.get("status") in ("completed", "imported", "failed", "blocked"):
-            return {"task_id": task.task_id, "status": meta.get("status"), "cancel_flag_written": True, "note": "terminal task unchanged"}
-        self._write_meta(
-            work_dir,
-            {
+        if meta is None:
+            return {"task_id": task.task_id, "status": "not_started", "cancel_requested": False, "terminated_confirmed": False}
+        if meta.get("status") in ("completed", "imported", "failed", "blocked"):
+            return {
                 "task_id": task.task_id,
-                "config_fingerprint": fingerprint,
-                "status": "cancelled",
-                "message": "cancel requested before/during launch",
-                "exit_code": None,
-            },
-        )
-        return {"task_id": task.task_id, "status": "cancelled", "cancel_flag_written": True}
+                "status": meta.get("status"),
+                "cancel_requested": False,
+                "terminated_confirmed": False,
+                "work_directory": work_dir.relative_to(self.root).as_posix(),
+                "note": "terminal task unchanged",
+            }
+        write_text_atomic(work_dir / "CANCEL", "cancel requested\n")
+        meta["cancel_requested"] = True
+        self._write_meta(work_dir, meta)
+        deadline = time.monotonic() + 10.0
+        latest_meta = meta
+        while time.monotonic() < deadline:
+            fresh = self._read_meta(work_dir)
+            if fresh is not None:
+                latest_meta = fresh
+                if fresh.get("status") in ("cancelled", "completed", "failed", "blocked"):
+                    break
+            time.sleep(0.1)
+        return {
+            "task_id": task.task_id,
+            "status": latest_meta.get("status", "running"),
+            "cancel_requested": True,
+            "terminated_confirmed": bool(latest_meta.get("terminated_confirmed", False)),
+            "work_directory": work_dir.relative_to(self.root).as_posix(),
+            "message": latest_meta.get("message", ""),
+        }
 
     def task_status(self, task: FacTaskConfig) -> dict[str, Any]:
         validate_task(task)
         fingerprint = _task_fingerprint(task)
-        work_dir = self._work_directory(task, fingerprint)
+        work_dir = self._latest_work_dir(task.task_id) or self._work_directory(task, fingerprint)
+        if not work_dir.is_dir():
+            return {"task_id": task.task_id, "config_fingerprint": fingerprint, "status": "not_started"}
         meta = self._read_meta(work_dir)
         if meta is None:
             return {"task_id": task.task_id, "config_fingerprint": fingerprint, "status": "not_started"}
-        return dict(meta)
+        result = dict(meta)
+        result["work_directory"] = work_dir.relative_to(self.root).as_posix()
+        return result
+
+
+def _utc_now() -> str:
+    from datetime import datetime
+    return datetime.now(UTC).isoformat()
 
 
 def _is_number(token: str) -> bool:
