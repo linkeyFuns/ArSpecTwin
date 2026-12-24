@@ -27,7 +27,13 @@ from arspectwin.kinetics.system import (
     solve_population,
 )
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
-from scripts.run_akd19_23_cr_full_research import LOS_M, REFERENCE_NE, REFERENCE_TE, REFERENCE_TOTAL_AR, TE_GRID, _propagate_conservative
+from scripts.run_akd19_23_cr_full_research import (
+    LOS_M,
+    REFERENCE_NE,
+    REFERENCE_TE,
+    REFERENCE_TOTAL_AR,
+    _propagate_conservative,
+)
 
 TRACKED_SUMMARY = ROOT / "docs/AKD_65_MULTICONDITION_CR_SUMMARY.json"
 AKD64_SUMMARY = ROOT / "docs/AKD_64_TRACEABLE_DATASETS_SUMMARY.json"
@@ -112,7 +118,6 @@ def _solve_fixed(dataset: AtomicKineticDataset, te_eV: float, ne_m3: float, tota
 
 def _charge_density(dataset: AtomicKineticDataset, pop: np.ndarray) -> float:
     levels = list(dataset.snapshot.levels)
-    charge = {0: 0.0, 1: 1.0, 2: 2.0}
     species_charge = {item.species_id: float(item.charge) for item in dataset.species}
     return float(sum(pop[i] * species_charge.get(levels[i].species, 0.0) for i in range(len(levels))))
 
@@ -339,17 +344,28 @@ def _uncertainty_propagation(dataset: AtomicKineticDataset, groups: dict[str, st
         "rr_ar2_rr": 0.5, "rr_ar2_dr": 0.5, "rr_ar3_rr": 0.5, "rr_ar3_dr": 0.5,
     }
     def block_key(group: str, kind: str) -> str:
-        if group == "ArI_lxcat_public": return "lxcat_public"
-        if group.startswith("ArII_adf04"): return "adf04_ar2"
-        if group.startswith("ArIII_adf04"): return "adf04_ar3"
-        if group.startswith("ArI_ionization_ADF07"): return "ion_ar1_adf07"
-        if group.startswith("ArII_ionization_ADF07"): return "ion_ar2_adf07"
-        if group.startswith("ArI_ionization_C"): return "ion_ar1_excited"
-        if group.startswith("ArII_ionization_C"): return "ion_ar2_other"
-        if group == "ArII_RR_C": return "rr_ar2_rr"
-        if group == "ArII_DR_C": return "rr_ar2_dr"
-        if group == "ArIII_RR_C": return "rr_ar3_rr"
-        if group == "ArIII_DR_C": return "rr_ar3_dr"
+        if group == "ArI_lxcat_public":
+            return "lxcat_public"
+        if group.startswith("ArII_adf04"):
+            return "adf04_ar2"
+        if group.startswith("ArIII_adf04"):
+            return "adf04_ar3"
+        if group.startswith("ArI_ionization_ADF07"):
+            return "ion_ar1_adf07"
+        if group.startswith("ArII_ionization_ADF07"):
+            return "ion_ar2_adf07"
+        if group.startswith("ArI_ionization_C"):
+            return "ion_ar1_excited"
+        if group.startswith("ArII_ionization_C"):
+            return "ion_ar2_other"
+        if group == "ArII_RR_C":
+            return "rr_ar2_rr"
+        if group == "ArII_DR_C":
+            return "rr_ar2_dr"
+        if group == "ArIII_RR_C":
+            return "rr_ar3_rr"
+        if group == "ArIII_DR_C":
+            return "rr_ar3_dr"
         return "other"
     pair_exc_keys = sorted({
         "|".join(sorted((p.from_level_id, p.to_level_id)))
@@ -376,7 +392,6 @@ def _uncertainty_propagation(dataset: AtomicKineticDataset, groups: dict[str, st
         values_si = p.values_si()
         base_coeffs[p.process_id] = float(values_si[0] if len(p.grid_eV) == 1 else np.interp(te, np.asarray(p.grid_eV), np.asarray(values_si)))
     base_rad = {tr.transition_id: float(tr.einstein_a_s) for tr in transitions}
-    index = {sid: i for i, sid in enumerate(state_ids)}
     def solve_with_factors(block_f, pair_f, rad_f, ion_f):
         rate_processes = []
         for p in processes:
@@ -434,7 +449,6 @@ def _uncertainty_propagation(dataset: AtomicKineticDataset, groups: dict[str, st
         }
     baseline_quant = solve_with_factors({}, {}, {}, {})
     samples = []
-    pair_mismatch = 0.0
     for draw in range(draws):
         block_f = {k: float(np.exp(rng.normal(-0.5 * s ** 2, s))) for k, s in block_sigma.items()}
         block_f["other"] = 1.0

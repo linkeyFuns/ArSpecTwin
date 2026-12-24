@@ -6,16 +6,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import math
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
 from scripts.akd_open_adas_research import parse_adf04_research
 from scripts.run_akd19_23_cr_full_research import OPEN_ADAS_MANIFEST, _load_yaml
-from scripts.run_akd31_38_science_convergence import _load_model_context
 from scripts.run_akd44_ar2_4p2d5p import NEW_STATE_ID, _build_54state_scenario
 
 TRACKED_SUMMARY = ROOT / "docs/AKD_63_KEY_LEVELS_RADIATIVE_NETWORK_SUMMARY.json"

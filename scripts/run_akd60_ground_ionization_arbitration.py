@@ -253,8 +253,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         row: dict[str, Any] = {"electron_energy_eV": energy}
         for label, item in sources.items():
             row[f"{label}_xs_m2"] = _xs_at(item["cross_section"], energy)
-        for name, transitions in fac_data.items():
-            row[f"{name}_xs_m2"] = _fac_xs_at(transitions, energy)
+        for name in fac_data:
+            row[f"{name}_xs_m2"] = _fac_xs_at(fac_data[name], energy)
         aladdin_val = row.get("nifs_aladdin_ar1_xs_m2", 0.0)
         for key in list(row):
             if key.endswith("_xs_m2") and key != "nifs_aladdin_ar1_xs_m2" and aladdin_val > 0.0:
@@ -265,7 +265,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     unified: dict[str, list[float]] = {}
     for label, item in sources.items():
         unified[label] = [maxwellian_rate_from_cross_section(item["cross_section"], temp) for temp in TEMPS]
-    for name, transitions in fac_data.items():
+    for name in fac_data:
         unified[name] = fac_rates[name]["total"]
     adf07 = {}
     for label, filename in (("adf07_dere07", "dere07_ar.dat"), ("adf07_ca09", "ca09_ar.dat")):
@@ -283,7 +283,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     for label, item in sources.items():
         native_linear[label] = [_native_linear_rate(item["cross_section"], temp) for temp in TEMPS]
     fac_threshold_shift: dict[str, Any] = {}
-    for name, transitions in fac_data.items():
+    for name in fac_data:
+        transitions = fac_data[name]
         shifted_rates = []
         for tr in transitions:
             delta = NIST_AR1_IP_EV - float(tr["threshold_eV"])

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -340,7 +339,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             write_csv(changed_csv, differences["all_changed_processes"])
             dataset_summaries[name]["changes_vs_baseline"]["changed_processes_csv"] = changed_csv.relative_to(ROOT).as_posix()
     baseline = dataset_summaries["baseline_53state"]
-    for name, row in dataset_summaries.items():
+    for _name, row in dataset_summaries.items():
         row["max_fraction_change_vs_baseline"] = max(
             abs(row["solver_at_2eV"]["fractions"][sp] - baseline["solver_at_2eV"]["fractions"][sp])
             for sp in ("ArI", "ArII", "ArIII")

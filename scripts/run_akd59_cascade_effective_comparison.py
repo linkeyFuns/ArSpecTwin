@@ -7,7 +7,6 @@ import argparse
 import json
 import time
 from collections import defaultdict
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -124,7 +123,6 @@ def _cascade_accounting(states, state_ids, processes, target_by_id, pops, te: fl
     ar1_ids = [s["target_state_id"] for s in states if s["species"] == "ArI"]
     ar1_ground = min(ar1_ids, key=lambda sid: float(state_by_id[sid]["energy_eV"]))
     ar1_4s_ids = {sid for sid in ar1_ids if "4s" in str(state_by_id[sid].get("nist_conf", ""))}
-    rad_flux = defaultdict(float)
     all_radiative_into_ar1_ground = 0.0
     all_radiative_into_ar1_4s = 0.0
     total_radiative = 0.0

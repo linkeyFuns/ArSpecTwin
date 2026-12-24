@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import shlex
 import statistics
 import subprocess
@@ -17,8 +16,8 @@ from typing import Any
 
 import numpy as np
 
-from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from arspectwin.atomic.data_hub.cross_section_rates import maxwellian_rate_from_cross_section
+from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
 from scripts.run_akd19_23_cr_full_research import REFERENCE_NE, _rate_at
 from scripts.run_akd31_38_science_convergence import _load_model_context
@@ -345,7 +344,6 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         if target_by_id[p["from_state"]]["species"] != "ArI":
             continue
         baseline_ion_flux_by_state[p["from_state"]] += _rate_at(2.0, REFERENCE_NE, p, 1.0) * float(pops[idx[p["from_state"]]])
-    baseline_total_ar1_ion_flux = float(sum(baseline_ion_flux_by_state.values()))
     flux_rows = []
     for multiplier in METASTABLE_MULTIPLIERS:
         adjusted_pops = pops.copy()

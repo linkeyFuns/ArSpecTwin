@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import statistics
-import time
 import shlex
+import statistics
 import subprocess
+import time
 from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,15 +18,14 @@ from typing import Any
 import numpy as np
 
 from arspectwin.atomic.data_hub import DataWorkbench, FacTaskConfig
-from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from arspectwin.atomic.data_hub.cross_section_rates import maxwellian_rate_from_cross_section
+from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from arspectwin.kinetics.three_body_balance import three_body_from_ionization
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
 from scripts.run_akd19_23_cr_full_research import (
     REFERENCE_NE,
     REFERENCE_TOTAL_AR,
     TE_GRID,
-    _rate_at,
     _solve,
 )
 from scripts.run_akd31_38_science_convergence import (
@@ -265,7 +264,7 @@ def _build_variant_processes(
             baseline_by_state[p["from_state"]].append(p)
     # Branch fractions preserved from baseline ADF07-based state-resolved processes.
     branch_fraction: dict[str, np.ndarray] = {}
-    for sid, plist in baseline_by_state.items():
+    for plist in baseline_by_state.values():
         total = np.zeros(len(TE_GRID), dtype=np.float64)
         for p in plist:
             total += np.asarray(p["values"], dtype=np.float64)
@@ -411,7 +410,6 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     adf_4f = _verified_adf07_selection("szd97_ar_ar1.dat", 3)
     rate_rows = []
     for fac_index, target in sorted(FAC_AR2_MAP.items()):
-        term_threshold = float(adf_4d["threshold_eV"] if target_by_id[target]["nist_term"] == "4D" else adf_4f["threshold_eV"])
         for temp in TEMPS:
             fac_raw = _eval_fac_total(large, fac_index, temp)
             fac_ground_raw = _eval_fac_total(large, 0, temp)
@@ -490,8 +488,6 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     for fac_index, target in FAC_AR2_MAP.items():
         raw_values = []
         cal_values = []
-        selection = 2 if target_by_id[target]["nist_term"] == "4D" else 3
-        adf_term = _verified_adf07_selection("szd97_ar_ar1.dat", selection)
         for te in TE_GRID:
             raw = _eval_fac_total(large, fac_index, float(te))
             fg = _eval_fac_total(large, 0, float(te))
