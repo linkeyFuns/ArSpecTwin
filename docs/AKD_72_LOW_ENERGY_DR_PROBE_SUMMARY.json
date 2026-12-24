@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-72 expanded low-energy Ar II DR structure probe",
   "date": "2026-12-25",
-  "run_id": "f85b79e1662d",
-  "output_root": "outputs/akd01-akd07/runs/akd72-f85b79e1662d",
-  "elapsed_s": 32.49204589999863,
+  "run_id": "a91296b7452b",
+  "output_root": "outputs/akd01-akd07/runs/akd72-a91296b7452b",
+  "elapsed_s": 35.82982349998201,
   "research_only": true,
   "production_admission": false,
   "interface_symbols": {
@@ -107,13 +107,48 @@
       16.0179893
     ],
     "config_energy_ranges": {
-      "de_3d4s": null,
-      "de_3d2": null,
-      "de_4s2": null,
-      "de_3d4p": null,
-      "de_4s4p": null,
-      "de_3d4d": null,
-      "de_3s3p6_4s": null
+      "de_3d4s": {
+        "fac_configuration_label": "3p4.3d1.4s1",
+        "min_level_energy_eV": 27.5958287,
+        "min_resonance_relative_target_eV": 11.759930399999998,
+        "max_resonance_relative_target_eV": 19.295612000000002
+      },
+      "de_3d2": {
+        "fac_configuration_label": "3p4.3d2",
+        "min_level_energy_eV": 29.442459,
+        "min_resonance_relative_target_eV": 13.6065607,
+        "max_resonance_relative_target_eV": 27.9954753
+      },
+      "de_4s2": {
+        "fac_configuration_label": "3p4",
+        "min_level_energy_eV": 26.9362114,
+        "min_resonance_relative_target_eV": 11.100313100000001,
+        "max_resonance_relative_target_eV": 15.987775500000001
+      },
+      "de_3d4p": {
+        "fac_configuration_label": "3p4.3d1.4p1",
+        "min_level_energy_eV": 29.0905479,
+        "min_resonance_relative_target_eV": 13.2546496,
+        "max_resonance_relative_target_eV": 21.9028145
+      },
+      "de_4s4p": {
+        "fac_configuration_label": "3p4.4s1.4p1",
+        "min_level_energy_eV": 27.6558901,
+        "min_resonance_relative_target_eV": 11.8199918,
+        "max_resonance_relative_target_eV": 18.3096932
+      },
+      "de_3d4d": {
+        "fac_configuration_label": "3p4.3d1.4d1",
+        "min_level_energy_eV": 30.4025893,
+        "min_resonance_relative_target_eV": 14.566690999999999,
+        "max_resonance_relative_target_eV": 23.2557229
+      },
+      "de_3s3p6_4s": {
+        "fac_configuration_label": "3s1.4s1",
+        "min_level_energy_eV": 25.8277358,
+        "min_resonance_relative_target_eV": 9.991837499999999,
+        "max_resonance_relative_target_eV": 21.1529719
+      }
     },
     "de_min_energy_eV": 15.8358983
   },
@@ -164,5 +199,6 @@
     "4.5_eV": 0.11304906699370157
   },
   "conclusion": "Expanded low-core doubly excited configurations still place the lowest DR resonances well above 4.5 eV; no eligible 0-4.5 eV resonance is found in this bounded probe. This does not prove absence of all low-energy Ar+ DR resonances; the result is an explicit negative bound for this complex and points to the independent literature path.",
+  "crm_limitation": "The CRM probe shares one .en file for 17e/18e blocks and emits a non-fatal charge-state mismatch warning; DRBranch/DRStrength records are retained as bounded diagnostics only, not as production DR rates.",
   "status": "PROBED"
 }

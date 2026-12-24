@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-78 five traceable Atomic Data Hub CR datasets with new RR/dense ionization/boundary scenarios",
   "date": "2026-12-25",
-  "run_id": "5e556ad52021",
-  "output_root": "outputs/akd01-akd07/runs/akd78-5e556ad52021",
-  "elapsed_s": 13.004464500001632,
+  "run_id": "63e1a03b3121",
+  "output_root": "outputs/akd01-akd07/runs/akd78-63e1a03b3121",
+  "elapsed_s": 15.383458900003461,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -18,9 +18,9 @@
   },
   "datasets": {
     "A_baseline_53state": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_A_baseline_53state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_A_baseline_53state_dataset.json",
       "dataset_sha256": "e882efd37586cd78d6e7db86d334fbbb6e1c9a4124160bc5373532bad08a6637",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_A_baseline_53state_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_A_baseline_53state_provenance.csv",
       "provenance_sha256": "009a3b49caa96c5a71681604ecf5e7f0f4dd51bd4b2d8cd4d6e7001ff8c310a5",
       "level_count": 53,
       "transition_count": 122,
@@ -70,9 +70,9 @@
       "max_fraction_change_vs_baseline": 2.3458818221300248e-11
     },
     "B_dense_ionization": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_B_dense_ionization_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_B_dense_ionization_dataset.json",
       "dataset_sha256": "12f19165e05c9f530a247e269a5536389738273340cf9c8870a6b3d7d7a4793e",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_B_dense_ionization_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_B_dense_ionization_provenance.csv",
       "provenance_sha256": "9da13d7e54ccc2ce93d1e0931f844108043e4a50f3133dc076887649ef4b1eda",
       "level_count": 53,
       "transition_count": 122,
@@ -125,9 +125,9 @@
       "max_fraction_change_vs_baseline": 0.0004016079757751187
     },
     "C_FAC_state_resolved_RR": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_C_FAC_state_resolved_RR_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_C_FAC_state_resolved_RR_dataset.json",
       "dataset_sha256": "b20b61fcc6cff23f92f621a668ea3721e9bcf47439c2696836c33106831a11aa",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_C_FAC_state_resolved_RR_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_C_FAC_state_resolved_RR_provenance.csv",
       "provenance_sha256": "8f576375b49d5fbe99cb9bd4b01fb59f01b73755896629e5ada2034e2342675c",
       "level_count": 53,
       "transition_count": 122,
@@ -178,9 +178,9 @@
       "max_fraction_change_vs_baseline": 0.2728704237396113
     },
     "D_RR_plus_dense_ionization_combined": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_D_RR_plus_dense_ionization_combined_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_D_RR_plus_dense_ionization_combined_dataset.json",
       "dataset_sha256": "c811994d6d11bc601e8e0c6eeac7fe153d3c54e9d950f6343633c0559a1c6567",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_D_RR_plus_dense_ionization_combined_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_D_RR_plus_dense_ionization_combined_provenance.csv",
       "provenance_sha256": "fd88f84de847fff070537a67c7ed55ce38543d983c4d10e3832e5b9161864f9b",
       "level_count": 53,
       "transition_count": 122,
@@ -234,9 +234,9 @@
       "max_fraction_change_vs_baseline": 0.2729145244267436
     },
     "E_missing_DR_high_rydberg_source_bound": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_E_missing_DR_high_rydberg_source_bound_dataset.json",
-      "dataset_sha256": "3c9ea34d24504ae432a60f8990475b21e83ec54319dbee26ae57febf05bced2a",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_E_missing_DR_high_rydberg_source_bound_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_E_missing_DR_high_rydberg_source_bound_dataset.json",
+      "dataset_sha256": "1ded807a2ae92b765b9b2ac9f37cad48722b181fcf65535328b6771b7bff8824",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-63e1a03b3121/akd78_E_missing_DR_high_rydberg_source_bound_provenance.csv",
       "provenance_sha256": "add6491401fca8bf6d7c0895baf9ff25e73dadae569604e881cac34967a09d0a",
       "level_count": 53,
       "transition_count": 122,
@@ -300,6 +300,7 @@
     "E_missing_DR_high_rydberg_source_bound": "D + ALADDIN Ar I ground ionization + high-Rydberg redistribution upper-bound RR scaling + 2x baseline DR bound; explicit structural bound, not a physical high-Rydberg allocation"
   },
   "missing_data_statement": "DR low-energy resonances, full high-Rydberg cascade/reionization and complete 4p/T34 channels remain open; E quantifies bounds without silently filling them.",
+  "no_effective_cr_mixed_scenarios": [],
   "checks": {
     "five_hub_datasets_assembled": true,
     "baseline_53state_reproduced": true,

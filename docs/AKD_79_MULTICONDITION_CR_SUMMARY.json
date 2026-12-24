@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-79 multi-condition CR comparison of five traceable datasets",
   "date": "2026-12-25",
-  "run_id": "38a17be10237",
-  "output_root": "outputs/akd01-akd07/runs/akd79-38a17be10237",
-  "elapsed_s": 1.209670999989612,
+  "run_id": "ccd1785f215c",
+  "output_root": "outputs/akd01-akd07/runs/akd79-ccd1785f215c",
+  "elapsed_s": 1.1335104999889154,
   "research_only": true,
   "production_admission": false,
   "datasets": {
@@ -20,7 +20,7 @@
       "sha256": "c811994d6d11bc601e8e0c6eeac7fe153d3c54e9d950f6343633c0559a1c6567"
     },
     "E_missing_DR_high_rydberg_source_bound": {
-      "sha256": "3c9ea34d24504ae432a60f8990475b21e83ec54319dbee26ae57febf05bced2a"
+      "sha256": "a59ff4dee2d7abff1b9dd0782d7abcabd8f69954f1d4de50ed7b79000ab1a2ab"
     }
   },
   "conditions": [
@@ -650,8 +650,8 @@
       "line_sum_over_energy_flux_expected_relative_error": 0.0
     }
   },
-  "comparison_rows_local_csv": "outputs/akd01-akd07/runs/akd79-38a17be10237/akd79_model_comparison.csv",
-  "condition_metrics_local_csv": "outputs/akd01-akd07/runs/akd79-38a17be10237/akd79_condition_metrics.csv",
+  "comparison_rows_local_csv": "outputs/akd01-akd07/runs/akd79-ccd1785f215c/akd79_model_comparison.csv",
+  "condition_metrics_local_csv": "outputs/akd01-akd07/runs/akd79-ccd1785f215c/akd79_condition_metrics.csv",
   "checks": {
     "all_conditions_finite_nonnegative": true,
     "quasineutral_charge_balance": true,
@@ -662,6 +662,6 @@
     "dense_ionization_changes_model": true,
     "combined_uses_new_data": true
   },
-  "note": "Full-band line sum and 300-900 nm line sum are computed and reported separately; absolute radiances and relative line ratios are separated. A-E datasets are research candidates; E is an explicit structural bound, not a physical high-Rydberg allocation.",
+  "note": "Full-band line sum and 300-900 nm line sum are computed and reported separately; absolute radiances and relative line ratios are separated. A-E datasets are research candidates; E is an explicit structural bound, not a physical high-Rydberg allocation. The line-sum vs radiative-energy-flux check is an internal consistency identity over the same transition set, not independent physical validation; independent numerical checks are quasineutral charge balance, solver residual, and total-density constraint.",
   "status": "PASS"
 }

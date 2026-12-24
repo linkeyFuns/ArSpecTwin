@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-80 second overnight acceptance matrix and closeout",
   "date": "2026-12-25",
-  "run_id": "d29a020522cb",
-  "output_root": "outputs/akd01-akd07/runs/akd80-d29a020522cb",
-  "elapsed_s": 3.58330230001593,
+  "run_id": "033759c8aaa9",
+  "output_root": "outputs/akd01-akd07/runs/akd80-033759c8aaa9",
+  "elapsed_s": 2.934227699995972,
   "research_only": true,
   "production_admission": false,
   "matrix": [
@@ -50,7 +50,7 @@
     {
       "dimension": "Unified Hub datasets A-E",
       "status": "PASS_RESEARCH_CANDIDATE",
-      "evidence": "AKD-78: 5 Hub datasets; all research_accepted with warnings and strict rejected; D includes RR+dense sources; E explicit structural bound; counts A=53 levels/122 rad/1368 kinetic; D=1395 kinetic; checks True."
+      "evidence": "AKD-78: 5 Hub datasets; all research_accepted with warnings and strict rejected; D includes RR+dense sources; E explicit structural bound; counts A=53 levels/122 rad/1368 kinetic; D=1395 kinetic; checks True; no effective_cr_rate mixed=True."
     },
     {
       "dimension": "Multi-condition CR, conservation and spectra",
@@ -76,7 +76,7 @@
     "literature_numeric_ingest": "NONE_VERIFIED",
     "dense_ionization_cr_dataset": "RESEARCH_CANDIDATE_PASS",
     "unified_datasets_A_to_E": "RESEARCH_CANDIDATE_PASS",
-    "multi_condition_numerical_closure": "PASS",
+    "multi_condition_numerical_closure": "PASS_NUMERICAL_CONDITIONAL",
     "atomic_data_closure": "NOT_CLOSED",
     "physical_credibility": "CONDITIONAL",
     "experimental_validation": "OPEN",
@@ -94,28 +94,33 @@
       "pdf_embeds_times_new_roman": true,
       "text_artists_inside_canvas_count": 34,
       "files": {
-        "svg": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.svg",
-        "pdf": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.pdf",
-        "png": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.png"
+        "svg": "outputs/akd01-akd07/runs/akd80-033759c8aaa9/figures/fig_akd80_model_comparison.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd80-033759c8aaa9/figures/fig_akd80_model_comparison.pdf",
+        "png": "outputs/akd01-akd07/runs/akd80-033759c8aaa9/figures/fig_akd80_model_comparison.png"
       },
       "sha256": {
-        "svg": "58e21b0ca7182d563604ebe1f4cc3bfd9891b1f024a6a13ab3db9884d68b2237",
-        "pdf": "e5645a2f6c0cd7dc7fe47c20ff30f3ff25c38d508591cb35ced1883c82f2445a",
+        "svg": "04960a494d178325e0344e58e49615a496b748f9a0d898fc71b271d61fec5a2e",
+        "pdf": "6b24b2d08c28575407391926889121680f0cee9f677c0ed80fe8e7e12a082323",
         "png": "68aed9009124dea588dad06900bffe69a6156611a6e6ae239a06c25e91397165"
       }
     }
   ],
+  "checks": {
+    "five_hub_datasets_exist_and_match_sha": true,
+    "no_adf11_split_verified_in_akd78": true,
+    "report_marks_experimental_validation_open": true
+  },
   "artifact_hashes": {
     "AKD_69": "1e18592a9ddee6e88645ac09a1453d0d227ffa5bacdf1df151316bddfd77b7f8",
     "AKD_70": "f7a4ad2301b1a0191fde7a3e9dfd63e67eb48884824b75b6bee5717c97585a4f",
     "AKD_71": "482fa9a88ed5ba4a07379cab221a1c434d31896a3cdf00b708db976b205d93fe",
-    "AKD_72": "71ebb99bea074a098650b575a34ed000711326f70117c982e106f490e7073f96",
+    "AKD_72": "ec2c082fd2f28a9c50068b2032019b29177f200071638a172ec7ef20f3db4b11",
     "AKD_73": "c8fa8e2ca7962a7ab215db75826ee14017ec0bee1db8c7c71f80b37eff6c0ab7",
     "AKD_74": "a6067658fb07a520e03623958c1ebcf1861d62bc535c7bbf4cfb8e481bc95c52",
     "AKD_75": "4c06f1b6d31b55a397e4f8f0af7c997d9d1f69b73591be6c608f957e3c961afd",
     "AKD_76_77": "08b248bae16ab1d30312bded55838f44e57281ef3789a1c2c9f69f16c5cdd0f2",
-    "AKD_78": "2acef250f2f38010e1641abe5bb958dd9d150a9c66625fcf6cddc647eda29335",
-    "AKD_79": "c9beb03be7da454c10ba4a37a0d535aa20bea556f0b40fee00e6ed6301c6d1a2"
+    "AKD_78": "a21393e94cc77a3a7c05724e517c66aa99eaca72780a6180bbcbee3fb97d44fe",
+    "AKD_79": "44a17c54469feb9e8c60254aaa74953177df4f3e9d8feb92920f5dbfc980b614"
   },
   "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS"
 }

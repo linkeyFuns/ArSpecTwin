@@ -80,13 +80,22 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         {"dimension": "Ar I ground ionization source arbitration", "status": "CONDITIONAL", "evidence": f"AKD-74: dere07 vs ca09 ratio 1-4.5 eV {s74['ratio_ca09_over_dere07_1_to_4p5eV']['min']:.2f}-{s74['ratio_ca09_over_dere07_1_to_4p5eV']['max']:.2f} (2 eV {s74['ratio_ca09_over_dere07_1_to_4p5eV']['at_2eV']:.2f}x); independent sources closer to dere07; dere07 retained baseline, ca09 bound, no source deleted; no experimental arbitration."},
         {"dimension": "Dense-grid ionization and paired TBR", "status": "PASS_RESEARCH_CANDIDATE", "evidence": f"AKD-75: dense-grid FAC/ADF07 4D/4F ratio at 2 eV {s75['ar2_4d4f_dense']['ratio_dense_fac_over_adf07_term_at_2eV']['min']:.3f}-{s75['ar2_4d4f_dense']['ratio_dense_fac_over_adf07_term_at_2eV']['max']:.3f} (median {s75['ar2_4d4f_dense']['ratio_dense_fac_over_adf07_term_at_2eV']['median']:.3f}); paired TBR roundtrip error {s75['process_rebuild']['tbr_roundtrip_max_relative_error']:.1f}; ArIII fraction change vs baseline {100*s75['solver_at_2eV']['ArIII_relative_change_vs_baseline']:+.2f}%."},
         {"dimension": "Key-level/radiative network (4p/T34) and 40+40 gaps", "status": "EXPLICIT_OPEN", "evidence": f"AKD-76/77: selected {s7677['akd76']['threshold_A_selected_upper_state_count']} high-A T34 incoming upper states for next cycle; T34 remains candidate pending review and lacks radiative entry; 40 missing-A + 40 energy-order conflicts remain explicit omissions; no new states/rates fabricated."},
-        {"dimension": "Unified Hub datasets A-E", "status": "PASS_RESEARCH_CANDIDATE", "evidence": f"AKD-78: 5 Hub datasets; all research_accepted with warnings and strict rejected; D includes RR+dense sources; E explicit structural bound; counts A=53 levels/122 rad/{s78['datasets']['A_baseline_53state']['kinetic_process_count']} kinetic; D={s78['datasets']['D_RR_plus_dense_ionization_combined']['kinetic_process_count']} kinetic; checks {all(s78['checks'].values())}."},
+        {"dimension": "Unified Hub datasets A-E", "status": "PASS_RESEARCH_CANDIDATE", "evidence": f"AKD-78: 5 Hub datasets; all research_accepted with warnings and strict rejected; D includes RR+dense sources; E explicit structural bound; counts A=53 levels/122 rad/{s78['datasets']['A_baseline_53state']['kinetic_process_count']} kinetic; D={s78['datasets']['D_RR_plus_dense_ionization_combined']['kinetic_process_count']} kinetic; checks {all(s78['checks'].values())}; no effective_cr_rate mixed={s78['checks']['no_adf11_split']}."},
         {"dimension": "Multi-condition CR, conservation and spectra", "status": "PASS_NUMERICAL_CONDITIONAL", "evidence": f"AKD-79: 7 conditions x 5 datasets; checks all {all(s79['checks'].values())}; full-band and 300-900 nm radiances reported separately; 2 eV D fractions ArI/ArII/ArIII={ref['D_RR_plus_dense_ionization_combined']['fraction_ArI']:.5f}/{ref['D_RR_plus_dense_ionization_combined']['fraction_ArII']:.5f}/{ref['D_RR_plus_dense_ionization_combined']['fraction_ArIII']:.5f}; visible radiance {ref['A_baseline_53state']['visible_NIR_300_900_line_sum_W_m2_sr']:.5f}->{ref['D_RR_plus_dense_ionization_combined']['visible_NIR_300_900_line_sum_W_m2_sr']:.5f} W m-2 sr-1."},
         {"dimension": "Experimental E4-E6 validation", "status": "OPEN", "evidence": "No licensed experimental dataset imported; no E4-E6 claim; EXP-AR-v1.0.0 paused."},
         {"dimension": "Independent read-only review", "status": "OPEN_PENDING", "evidence": "Formal independent review must bind final commit/run ID; no automated reviewed flag."},
     ]
     write_csv(output_dir / "akd80_acceptance_matrix.csv", matrix)
     figures = _make_figure(output_dir, s78, s79)
+    hub_checks = {
+        name: ((ROOT / row["dataset_path"]).is_file() and sha256_file(ROOT / row["dataset_path"]) == row["dataset_sha256"])
+        for name, row in s78["datasets"].items()
+    }
+    checks = {
+        "five_hub_datasets_exist_and_match_sha": len(hub_checks) == 5 and all(hub_checks.values()),
+        "no_adf11_split_verified_in_akd78": s78["checks"].get("no_adf11_split") is True,
+        "report_marks_experimental_validation_open": any(row["dimension"].startswith("Experimental") and row["status"] == "OPEN" for row in matrix),
+    }
     summary = {
         "milestone": "AKD-80 second overnight acceptance matrix and closeout",
         "date": "2026-12-25",
@@ -104,13 +113,14 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "literature_numeric_ingest": "NONE_VERIFIED",
             "dense_ionization_cr_dataset": "RESEARCH_CANDIDATE_PASS",
             "unified_datasets_A_to_E": "RESEARCH_CANDIDATE_PASS",
-            "multi_condition_numerical_closure": "PASS",
+            "multi_condition_numerical_closure": "PASS_NUMERICAL_CONDITIONAL",
             "atomic_data_closure": "NOT_CLOSED",
             "physical_credibility": "CONDITIONAL",
             "experimental_validation": "OPEN",
             "independent_review": "OPEN_PENDING",
         },
         "figures": figures,
+        "checks": checks,
         "artifact_hashes": {key: sha256_file(ROOT / "docs" / name) for key, name in SUMMARIES.items()},
         "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS",
     }

@@ -116,7 +116,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "comparison_rows_local_csv": (output_dir / "akd79_model_comparison.csv").relative_to(ROOT).as_posix(),
         "condition_metrics_local_csv": (output_dir / "akd79_condition_metrics.csv").relative_to(ROOT).as_posix(),
         "checks": checks,
-        "note": "Full-band line sum and 300-900 nm line sum are computed and reported separately; absolute radiances and relative line ratios are separated. A-E datasets are research candidates; E is an explicit structural bound, not a physical high-Rydberg allocation.",
+        "note": "Full-band line sum and 300-900 nm line sum are computed and reported separately; absolute radiances and relative line ratios are separated. A-E datasets are research candidates; E is an explicit structural bound, not a physical high-Rydberg allocation. The line-sum vs radiative-energy-flux check is an internal consistency identity over the same transition set, not independent physical validation; independent numerical checks are quasineutral charge balance, solver residual, and total-density constraint.",
         "status": "PASS" if all(checks.values()) else "CHECK",
     }
     write_json(output_dir / "summary.json", summary)

@@ -215,14 +215,23 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             e0 = float(lowest_ai["resonance_energy_eV"])
             suppression = {f"{temp:g}_eV": float(__import__("math").exp(-e0 / temp)) for temp in TEMPS}
         # Config-level energy ranges relative to target ground threshold
+        label_map = {
+            "de_3d4s": "3p4.3d1.4s1",
+            "de_3d2": "3p4.3d2",
+            "de_4s2": "3p4",
+            "de_3d4p": "3p4.3d1.4p1",
+            "de_4s4p": "3p4.4s1.4p1",
+            "de_3d4d": "3p4.3d1.4d1",
+            "de_3s3p6_4s": "3s1.4s1",
+        }
         config_energy_ranges = {}
-        for name in DE_CONFIGS:
-            energies = [row["energy_eV"] for row in level_by_index.values() if str(row["configuration"]).replace(".", "") == DE_CONFIGS[name].replace("1s2 2s2 2p6 ", "").replace(" ", "")]
-            if not energies and target_ground_min is not None:
-                # fall back by matching visible configuration labels
+        for name, label in label_map.items():
+            energies = [row["energy_eV"] for row in level_by_index.values() if str(row["configuration"]) == label]
+            if not energies or target_ground_min is None:
                 config_energy_ranges[name] = None
-            elif target_ground_min is not None:
+            else:
                 config_energy_ranges[name] = {
+                    "fac_configuration_label": label,
                     "min_level_energy_eV": min(energies),
                     "min_resonance_relative_target_eV": min(energies) - target_ground_min,
                     "max_resonance_relative_target_eV": max(energies) - target_ground_min,
@@ -253,6 +262,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             },
             "boltzmann_suppression_lowest_resonance": suppression,
             "conclusion": "Expanded low-core doubly excited configurations still place the lowest DR resonances well above 4.5 eV; no eligible 0-4.5 eV resonance is found in this bounded probe. This does not prove absence of all low-energy Ar+ DR resonances; the result is an explicit negative bound for this complex and points to the independent literature path.",
+            "crm_limitation": "The CRM probe shares one .en file for 17e/18e blocks and emits a non-fatal charge-state mismatch warning; DRBranch/DRStrength records are retained as bounded diagnostics only, not as production DR rates.",
             "status": "PROBED",
         })
     else:

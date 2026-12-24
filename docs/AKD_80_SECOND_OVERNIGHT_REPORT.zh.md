@@ -26,7 +26,7 @@
 - 列定义核验：第 1 列为电子超阈值动能 eV；第 2 列为 RR 截面（打印单位 `10^-20 cm^2`，乘 `1e-24` 得 m²）；第 3 列为光电离截面（同一打印单位）；第 4 列为加权振子强度。
 - 结构与通道检查：下态均为 18 电子 Ar I 束缚态，最低 Ar II 阈值 14.6902 eV，全部下态能量低于该阈值，非束缚/自电离下态数为 0；上态均为 17 电子 Ar II 3p5；简并度均满足 `2J+1`；重复通道数为 0。
 - Milne 关系：2112 个检查点中，`sigma_PI/sigma_RR` 与解析 Milne 预期比值的中位相对残差 `1.38e-5`，最大 `9.24e-5`，验证 RR/光电离列与单位/简并度定义一致。
-- 积分方法：保留每条通道未加权 RR 速率；独立实现“分段仅正区间 log-log、零值不跨接、无外推”的稳健积分器。与共享正点积分器最大相对差 `8.58e-8`；解析常截面阈值基准相对误差 `2.4e-9` 至 `3.1e-8`；显式内部零值测试显示共享正点插值会跨过零坑（`8.23e-15` vs 稳健分段 `5.11e-15`），但生产 RR 通道零值点总数为 0；100/200/500/1000 eV 高能截断对 2 eV 总率完全无差异（`4.14705e-19 m^3/s`，未加权和）。运行 `f6b01cad0b4b`。
+- 积分方法：保留每条通道未加权 RR 速率；独立实现“分段仅正区间 log-log、零值不跨接、无外推”的稳健积分器。与共享正点积分器最大相对差 `8.58e-8`；解析常截面阈值基准相对误差 `2.4e-9` 至 `3.1e-8`；显式内部零值测试显示共享正点插值会跨过零坑（`8.23e-15` vs 稳健分段 `5.11e-15`），但生产 RR 通道零值点总数为 0；100/200/500/1000 eV 高能截断对 2 eV 总率完全无差异（`4.14705e-19 m^3/s` 为两个 Ar II 上态未加权求和；AKD-70 的 `2.0774e-19 m^3/s` 是按上态简并度 4:2 加权的平均，二者口径不同，不是矛盾）。运行 `f6b01cad0b4b`。
 
 ## 3. AKD-70：高 n、高 l、高 Rydberg 尾部
 
@@ -35,7 +35,7 @@
   - tier9（+4f/5f）：2.1438e-19（+3.20%），209 能级、405 块；
   - tier10（n≤12）：2.4304e-19（相对 tier9 +13.37%），237 能级、452 块；
   - tier11（n≤15）：3.0958e-19（相对 tier10 +27.38%，相对 tier8 +49.0%），315 能级、601 块。
-- 4f/5f l 通道扩展贡献约 +3.2%；继续提高 n 至 12/15 反而使 2 eV 总率继续显著上升，且 1–4.5 eV 范围最大相邻温度变化 29.3%，远高于 5% 收敛预算：**RR 未收敛**。n≥16、g 及更高 l 以及高 Rydberg 尾部仍需收敛；未对高 Rydberg 尾部做无依据外推，也未做等离子体再电离/碰撞截断修正。运行 `81f063a79fe0`。
+- 4f/5f l 通道探针贡献约 +3.2%（更高 n 的 nf 尚未包含）；继续提高 n 至 12/15 反而使 2 eV 总率继续显著上升，且 1–4.5 eV 范围最大相邻温度变化 29.3%，远高于 5% 收敛预算：**RR 未收敛**。n≥16（含 15d）、g 及更高 l 以及高 Rydberg 尾部仍需收敛；FAC 基态阈值约 14.69 eV，比 NIST 15.7596 eV 低约 1.07 eV；既有阈值敏感度诊断显示仅基态通道缩放即约 +13.6%，该阈值/理论系统项在 n≤15 层级仍未消除。未对高 Rydberg 尾部做无依据外推，也未做等离子体再电离/碰撞截断修正。运行 `81f063a79fe0`。
 - 对照 AKD-57 n≤6 的 1.4538e-19，任何 n≤6 结果都不能称为收敛值；AKD-71 使用 AKD-69/67 的 n≤10 逐态通道作为研究候选，是明确的下界数据子集。
 
 ## 4. AKD-71：真实态分辨 RR 接入 CR
@@ -47,8 +47,8 @@
 
 ## 5. AKD-72—73：低能 DR 与文献 OCR
 
-- AKD-72 扩展 7 个低芯双激发组态（3d4s、3d2、4s2、3d4p、4s4p、3d4d、3s3p6_4s）重新运行 FAC `AITable`/CRM `DRBranch/DRStrength`：1215 条自电离记录，共振能量 9.81–28.0 eV；低于 1 eV 0 条、1–4.5 eV 0 条、高于 4.5 eV 1215 条；最低共振 9.8097 eV（自电离率 5.83e13 s^-1）；608 条 DR 支化记录，辐射稳定化分支比中位 4.50e-8、最大 0.01999，4.5 eV 以下 0 条。结论：在有限低芯组态探针中未发现 0–4.5 eV 的 Ar II DR 共振；这不能证明真实 Ar+ 不存在低能 DR，但明确限制了“以本探针闭合低能 DR”的可能性；仍无可靠低能态分辨 DR 来源或理论候选。运行 `f85b79e1662d`。
-- AKD-73 用 Windows 内置 OCR（无 tesseract）对 NIFS-DATA-054（129 页）与 NIFS-DATA-072（210 页）做本地 150 dpi 文本化并保留本地图像/文本：NIFS-054 提取了 Kato & Asano 的经验重组公式及 Aldrovandi & Pequignot、Mewe、Hulse/MIST、Arnaud、Itikawa 等来源，但图页无法可靠转成数值表；NIFS-072 范围明确说明“原则上不包含氩离子论文”，其末页中性 Ar 推荐截面表 OCR 噪声大，未作为可验证数值入库。OCR 未产生可信数值数据，未登记伪造数据；仅提供页码范围、引用和后续高分辨率人工转录目标。运行 `f43c2efc5f46`。
+- AKD-72 扩展 7 个低芯双激发组态（3d4s、3d2、4s2、3d4p、4s4p、3d4d、3s3p6_4s）重新运行 FAC `AITable`/CRM `DRBranch/DRStrength`；各配置能量范围已按 FAC 标签修正，CRM 共享 .en 文件产生非致命电荷态告警，因此 DR 支化仅作有界诊断而非定量 DR 速率：1215 条自电离记录，共振能量 9.81–28.0 eV；低于 1 eV 0 条、1–4.5 eV 0 条、高于 4.5 eV 1215 条；最低共振 9.8097 eV（自电离率 5.83e13 s^-1）；608 条 DR 支化记录，辐射稳定化分支比中位 4.50e-8、最大 0.01999，4.5 eV 以下 0 条。结论：在有限低芯组态探针中未发现 0–4.5 eV 的 Ar II DR 共振；这不能证明真实 Ar+ 不存在低能 DR，但明确限制了“以本探针闭合低能 DR”的可能性；仍无可靠低能态分辨 DR 来源或理论候选。运行 `a91296b7452b`。
+- AKD-73 用 Windows 内置 OCR（无 tesseract）对 NIFS-DATA-054（129 页）与 NIFS-DATA-072（210 页）做本地 150 dpi 文本化并保留本地图像/文本：NIFS-054 提取了 Kato & Asano 的经验重组公式及 Aldrovandi & Pequignot、Mewe、Hulse/MIST、Arnaud、Itikawa 等来源，但图页无法可靠转成数值表；NIFS-072 范围明确说明“原则上不包含氩离子论文”，其末页中性 Ar 推荐截面表 OCR 噪声大，未作为可验证数值入库。OCR 文本由本地 Windows OCR 辅助流程生成（脚本读取已保存的本地 OCR 输出并可复跑分析；原始页图/OCR 文本不入库），未产生可信数值数据，未登记伪造数据；仅提供页码范围、引用和后续高分辨率人工转录目标。运行 `f43c2efc5f46`。
 
 ## 6. AKD-74—75：电离数据仲裁与密集网格接入
 
@@ -70,7 +70,7 @@
 - **D RR + 密集网格综合**：1395 过程，Ar I/II/III = 0.074176/0.865999/0.059824；新 RR 与密集电离同时实际进入 CR 方程，DR/TBR/边界过程未混淆。
 - **E 缺失 DR/高 Rydberg/来源差异边界**：1395 过程，显式结构上界情景（ALADDIN Ar I 基态 + 高 Rydberg 重分配上界因子 + 2× DR 上界），Ar I/II/III = 0.041352/0.896703/0.061945；不是物理高态分配。
 
-AKD-79 对 5 套数据集在 7 个工况（2 eV 固定 ne 与准中性、1 eV 低密度固定/准中性、2 eV 高密度、2 eV 低总密度、3 eV）求解：全部条件有限非负、总密度守恒、准中性电荷平衡 <1e-6、谱线与辐射能流守恒通过；全波段与 300–900 nm 谱线辐亮度及绝对/相对线强分别报告。代表性结果：
+AKD-79 对 5 套数据集在 7 个工况（2 eV 固定 ne 与准中性、1 eV 低密度固定/准中性、2 eV 高密度、2 eV 低总密度、3 eV）求解：全部条件有限非负、准中性电荷平衡 <1e-6；求解器残差与总密度约束通过；谱线和与辐射能流检查是同一谱线集上的内部一致性恒等式，不作为独立物理验证；全波段与 300–900 nm 谱线辐亮度及绝对/相对线强分别报告。代表性结果：
 
 - 2 eV 准中性：A 的 Ar I/II/III = 0.346919/0.610816/0.042265、ne=6.953e17 m^-3、可见辐亮度 0.083614、全波段 0.697299；D 为 0.074099/0.865105/0.060796、ne=9.867e17 m^-3、可见 0.165344、全波段 1.323096 W m^-2 sr^-1。
 - 1 eV 低密度固定 ne：A 0.999597/0.000403/1.45e-11；D 0.996717/0.003283/1.79e-10；说明低 Te 下新 RR 仍显著改变 Ar II 微量布局。
@@ -92,13 +92,35 @@ AKD-79 对 5 套数据集在 7 个工况（2 eV 固定 ne 与准中性、1 eV �
 | AKD-69 | `scripts/run_akd69_rr_definition_audit.py` | `f6b01cad0b4b` | `docs/AKD_69_RR_DEFINITION_INTEGRATION_SUMMARY.json` |
 | AKD-70 | `scripts/run_akd70_rr_high_nl.py` | `81f063a79fe0` | `docs/AKD_70_RR_HIGH_NL_CONVERGENCE_SUMMARY.json` |
 | AKD-71 | `scripts/run_akd71_state_resolved_rr_cr.py` | `3a6226e7f0a7` | `docs/AKD_71_STATE_RESOLVED_RR_CR_SUMMARY.json` |
-| AKD-72 | `scripts/run_akd72_low_energy_dr.py` | `f85b79e1662d` | `docs/AKD_72_LOW_ENERGY_DR_PROBE_SUMMARY.json` |
+| AKD-72 | `scripts/run_akd72_low_energy_dr.py` | `a91296b7452b` | `docs/AKD_72_LOW_ENERGY_DR_PROBE_SUMMARY.json` |
 | AKD-73 | `scripts/run_akd73_literature_ocr.py` | `f43c2efc5f46` | `docs/AKD_73_RECOMBINATION_LITERATURE_OCR_SUMMARY.json` |
 | AKD-74 | `scripts/run_akd74_ground_ionization_arbitration.py` | `39359e3d4d13` | `docs/AKD_74_GROUND_IONIZATION_ARBITRATION_SUMMARY.json` |
 | AKD-75 | `scripts/run_akd75_dense_ionization_dataset.py` | `f7f6e7bd0b02` | `docs/AKD_75_DENSE_IONIZATION_DATASET_SUMMARY.json` |
 | AKD-76/77 | `scripts/run_akd76_77_network_gaps.py` | `e8c1ae21ef74` | `docs/AKD_76_77_NETWORK_GAPS_SUMMARY.json` |
-| AKD-78 | `scripts/run_akd78_unified_datasets.py` | `5e556ad52021` | `docs/AKD_78_UNIFIED_DATASETS_SUMMARY.json` |
-| AKD-79 | `scripts/run_akd79_multicondition_cr.py` | `38a17be10237` | `docs/AKD_79_MULTICONDITION_CR_SUMMARY.json` |
-| AKD-80 | `scripts/run_akd80_acceptance.py` | `d29a020522cb` | `docs/AKD_80_SECOND_OVERNIGHT_ACCEPTANCE_SUMMARY.json` |
+| AKD-78 | `scripts/run_akd78_unified_datasets.py` | `63e1a03b3121` | `docs/AKD_78_UNIFIED_DATASETS_SUMMARY.json` |
+| AKD-79 | `scripts/run_akd79_multicondition_cr.py` | `ccd1785f215c` | `docs/AKD_79_MULTICONDITION_CR_SUMMARY.json` |
+| AKD-80 | `scripts/run_akd80_acceptance.py` | `033759c8aaa9` | `docs/AKD_80_SECOND_OVERNIGHT_ACCEPTANCE_SUMMARY.json` |
 
-验收矩阵见 `docs/AKD_80_SECOND_OVERNIGHT_ACCEPTANCE_SUMMARY.json`，图件位于 `outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.{svg,pdf,png}`；本地原始 OCR 文本/图片与完整运行数据位于 `outputs/akd01-akd07/runs/`，未入库受限/大型原始产物。当前结论：数值守恒 PASS；RR/DR 原子数据闭合 NOT CLOSED；物理可信度 CONDITIONAL；实验验证 OPEN；独立只读审查 OPEN_PENDING。
+验收矩阵见 `docs/AKD_80_SECOND_OVERNIGHT_ACCEPTANCE_SUMMARY.json`，图件位于 `outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.{svg,pdf,png}`；本地原始 OCR 文本/图片与完整运行数据位于 `outputs/akd01-akd07/runs/`，未入库受限/大型原始产物。当前结论：数值守恒与内部谱线一致性 PASS（条件性）；RR/DR 原子数据闭合 NOT CLOSED；物理可信度 CONDITIONAL；实验验证 OPEN；独立只读审查 OPEN_PENDING。
+
+## 11. 独立只读复审与修正
+
+对固定提交 `4aee56b` 启动了一次全新上下文的只读子代理审查（仅读文件/只读命令，不写入）；结论为 `PASS_WITH_ISSUES`，未发现造数、逐态重复加权或越界生产/实验宣称。审查提出的 7 项问题已在本轮后续修正中处理：
+
+- AKD-72 CRM 探针电荷态告警与配置能量范围：修正全部 7 个双激发组态标签与能量范围，并在摘要/报告中把 DR 支化明确限定为有界诊断、非定量 DR 速率；重跑运行 `a91296b7452b`。
+- AKD-79 谱线与能流“守恒”：明确其为同一谱线集上的内部一致性恒等式，不冒充独立物理验证；独立检查为准中性电荷平衡、求解器残差与总密度约束，并重跑 `ccd1785f215c`。
+- AKD-69 与 AKD-70 速率口径：明确 AKD-69 `4.14705e-19` 为两上态未加权求和、AKD-70 `2.0774e-19` 为简并度加权平均，并补充 FAC 阈值约低于 NIST 1.07 eV 的系统项。
+- 报告数值/范围措辞：更正 C 情景 ArIII 为 0.059265，补充 15d/g、仅 4f/5f 探针与高 Rydberg 未含 nf 的限定。
+- AKD-73 OCR 可复现性：报告明确 OCR 文本由本地 Windows OCR 辅助流程生成、脚本读取本地 OCR 输出并做证据筛选，原始页图/OCR 文本不入库。
+- AKD-78/80 检查：`no_adf11_split` 改为实际遍历数据集确认无 `effective_cr_rate` 混入；AKD-80 新增 Hub 数据集文件存在与 SHA-256 核对，矩阵 `PASS_NUMERICAL_CONDITIONAL` 不再简写为 PASS；重跑 `63e1a03b3121` 与 `033759c8aaa9`。
+- AKD-80 验收矩阵已同步最新摘要、运行 ID 与图件哈希。该只读子代理审查不自动标记正式独立审查完成，最终提交仍为 `OPEN_PENDING`。
+
+## 12. 仓库检查
+
+- `.venv/Scripts/python.exe -m ruff check .`：All checks passed!
+- `.venv/Scripts/python.exe -m mypy src backend`：Success: no issues found in 525 source files
+- 定向 pytest（`tests/test_akd69_80_second_overnight.py tests/test_adh13_15_akd57_66.py -q`）：11 passed
+- `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：PASSED（23 core markdown files，18 labs，0 broken links）
+- `.venv/Scripts/python.exe -m scripts.check_architecture_compliance`：V0.9.3 architecture checks: 19; failed: 0（本地生成的 `docs/reports/` 已还原）
+- `.venv/Scripts/python.exe -m scripts.audit_package_imports --check`：V0.3 dependency boundaries passed; L0-L6 architecture boundaries passed
+- 未运行：实验 E4–E6 验证（无许可实验数据）；生产准入与冻结契约未改动。

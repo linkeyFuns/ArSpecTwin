@@ -125,6 +125,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "akd78-scenario-bounds": {"restricted": True, "sha256": sha256_file(Path(__file__))},
     }
     datasets_info: dict[str, Any] = {}
+    no_effective_cr_mixed: list[str] = []
     baseline_fractions = {
         sp: float(sum(float(ref["population_m3"][i]) for i, state in enumerate(states) if state["species"] == sp) / REFERENCE_TOTAL_AR)
         for sp in ("ArI", "ArII", "ArIII")
@@ -149,6 +150,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         group_counts: dict[str, int] = {}
         for row in provenance:
             group_counts[str(row["process_group"])] = group_counts.get(str(row["process_group"]), 0) + 1
+        if any(p.quantity == "effective_cr_rate" for p in dataset.processes):
+            no_effective_cr_mixed.append(name)
         datasets_info[name] = {
             "dataset_path": dataset_path.relative_to(ROOT).as_posix(),
             "dataset_sha256": sha256_file(dataset_path),
@@ -174,7 +177,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "all_research_accepted_strict_rejected": all(v["quality_research_accepted"] and not v["quality_strict_accepted"] for v in datasets_info.values()),
         "new_sources_present": all(datasets_info["D_RR_plus_dense_ionization_combined"]["source_counts"].get(src, 0) > 0 for src in (DENSE_SOURCE, RR_SOURCE)),
         "source_bound_scenario_explicit": datasets_info["E_missing_DR_high_rydberg_source_bound"]["source_counts"].get("akd78-scenario-bounds", 0) > 0 and datasets_info["E_missing_DR_high_rydberg_source_bound"]["source_counts"].get("nifs_aladdin_ar_ionization", 0) > 0,
-        "no_adf11_split": True,
+        "no_adf11_split": not no_effective_cr_mixed,
     }
     summary = {
         "milestone": "AKD-78 five traceable Atomic Data Hub CR datasets with new RR/dense ionization/boundary scenarios",
@@ -195,6 +198,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "E_missing_DR_high_rydberg_source_bound": "D + ALADDIN Ar I ground ionization + high-Rydberg redistribution upper-bound RR scaling + 2x baseline DR bound; explicit structural bound, not a physical high-Rydberg allocation",
         },
         "missing_data_statement": "DR low-energy resonances, full high-Rydberg cascade/reionization and complete 4p/T34 channels remain open; E quantifies bounds without silently filling them.",
+        "no_effective_cr_mixed_scenarios": no_effective_cr_mixed,
         "checks": checks,
         "status": "PASS" if all(checks.values()) else "CHECK",
     }
