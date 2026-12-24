@@ -168,6 +168,7 @@ class FacTaskConfig:
     existing_directory: str | None = None
     notes: tuple[str, ...] = ()
     research_only: bool = True
+    user_energy_grid_eV: tuple[float, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

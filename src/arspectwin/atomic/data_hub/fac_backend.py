@@ -47,6 +47,7 @@ def _task_fingerprint(task: FacTaskConfig) -> str:
         "upper_groups": list(task.upper_groups),
         "temperatures_eV": list(task.temperatures_eV),
         "output_prefix": task.output_prefix,
+        "user_energy_grid_eV": list(task.user_energy_grid_eV),
     }
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
@@ -82,6 +83,16 @@ def validate_task(task: FacTaskConfig) -> None:
             raise ValueError("FAC temperatures must be finite in (0, 100] eV")
     if len(set(task.temperatures_eV)) != len(task.temperatures_eV):
         raise ValueError("duplicate FAC temperatures")
+    if task.user_energy_grid_eV:
+        if task.calc_type != "rr":
+            raise ValueError("user_energy_grid_eV is supported only for rr tasks")
+        grid = task.user_energy_grid_eV
+        if len(grid) < 2 or len(grid) > 64:
+            raise ValueError("user_energy_grid_eV must have 2..64 points (FAC MAXRRNUSR=64)")
+        if any((not math.isfinite(v)) or v <= 0.0 or v > 10000.0 for v in grid):
+            raise ValueError("user_energy_grid_eV values must be finite in (0, 10000] eV")
+        if any(b <= a for a, b in zip(grid, grid[1:], strict=False)):
+            raise ValueError("user_energy_grid_eV must be strictly increasing")
 
 
 class FacBackend:
@@ -271,12 +282,14 @@ class FacBackend:
         elif task.calc_type == "rr":
             body = [
                 *common,
-                f"fac.OptimizeRadial({list(task.lower_groups)!r})",
+                f"fac.OptimizeRadial({[task.lower_groups[0]]!r})",
                 "fac.ConfigEnergy(1)",
                 f"fac.Structure({prefix!r} + '.lev.b', {list(task.lower_groups)!r})",
                 f"fac.Structure({prefix!r} + '.lev.b', {list(task.upper_groups)!r})",
                 f"fac.MemENTable({prefix!r} + '.lev.b')",
                 f"fac.PrintTable({prefix!r} + '.lev.b', {prefix!r} + '.lev', 1)",
+                # SetPEGrid only: pfac's SetUsrPEGrid(list) stack buffer MAXNUSR=32 while RR grids allow 64 points; PrepRREGrids copies egrid to usr_egrid.
+                *([f"fac.SetPEGrid({list(task.user_energy_grid_eV)!r})"] if task.user_energy_grid_eV else []),
                 f"fac.RRTable({prefix!r} + '.rr.b', {list(task.lower_groups)!r}, {list(task.upper_groups)!r})",
                 f"fac.PrintTable({prefix!r} + '.rr.b', {prefix!r} + '.rr', 1)",
             ]
@@ -383,6 +396,7 @@ class FacBackend:
                 if rr_blocks
                 else []
             )
+            parsed["rr_user_energy_grid_supplied"] = bool(task.user_energy_grid_eV)
             parsed["rr_near_threshold_note"] = (
                 "Maxwellian integration uses only the FAC printed energy grid; no extrapolation below its minimum. "
                 "Near-threshold contribution, higher bound levels, cascades and DR are not covered."
