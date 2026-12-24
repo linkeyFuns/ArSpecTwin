@@ -1,0 +1,544 @@
+{
+  "milestone": "AKD-60 Ar I ground ionization source arbitration from raw cross sections to unified Maxwell rates",
+  "date": "2026-12-25",
+  "run_id": "ad706ecc6d03",
+  "output_root": "outputs/akd01-akd07/runs/akd60-ad706ecc6d03",
+  "elapsed_s": 5.5871663999860175,
+  "research_only": true,
+  "production_admission": false,
+  "temperatures_eV": [
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "thresholds_eV": {
+    "nist_ar1_reference": 15.7596119,
+    "nifs_aladdin_ar1": 15.8,
+    "nifs_ieej_ar1": 15.755,
+    "lxcat_puech_ar1": 15.8,
+    "adf07_dere07": 15.760003411219202,
+    "adf07_ca09": 15.759606661784321,
+    "fac_ar1_small": [
+      14.64,
+      14.822
+    ],
+    "fac_ar1_large": [
+      14.667,
+      14.849
+    ],
+    "note": "All cross-section curves are evaluated on incident electron kinetic energy; FAC CI excess energies are shifted by each transition threshold before integration."
+  },
+  "source_units_and_normalization": {
+    "nifs_aladdin_ar1": {
+      "raw_unit": "eV; cm^2 converted to m^2 by 1e-4",
+      "channel": "Ar+00 ground total ionization evaluated cross section"
+    },
+    "nifs_ieej_ar1": {
+      "raw_unit": "eV; 10^-16 cm^2 converted to m^2 by 1e-20",
+      "channel": "Ar I ionization group"
+    },
+    "lxcat_puech_ar1": {
+      "raw_unit": "eV; m^2 (LXCat format)",
+      "channel": "one unresolved Ar ground total ionization process; local restricted raw data, no redistribution"
+    },
+    "fac_ar1_small_large": {
+      "raw_unit": "PrintCITable column 3 in 10^-20 cm^2 (AREA_AU20) converted to m^2 by 1e-24",
+      "channel": "sum of ground to AR II 3p5 fine-structure transitions; small/large configuration spaces"
+    },
+    "adf07": {
+      "raw_unit": "ADF07 rate coefficient in cm^3/s converted to m^3/s by 1e-6",
+      "channel": "selection 1 ground ionization rate fit; not a raw cross section"
+    }
+  },
+  "raw_cross_section_comparison": {
+    "energies_eV": [
+      16.0,
+      18.0,
+      20.0,
+      25.0,
+      30.0,
+      50.0,
+      100.0
+    ],
+    "ratio_to_aladdin_ranges": {
+      "nifs_ieej_ar1": [
+        0.2566879432444394,
+        1.0327819485660106
+      ],
+      "lxcat_puech_ar1": [
+        0.3812197176897615,
+        0.9877577600119632
+      ],
+      "fac_ar1_small": [
+        0.6508714932589974,
+        2.472388903906893
+      ],
+      "fac_ar1_large": [
+        0.6693451434272488,
+        2.5533434935096704
+      ]
+    },
+    "local_csv": "outputs/akd01-akd07/runs/akd60-ad706ecc6d03/akd60_raw_cross_section_comparison_local.csv",
+    "note": "Local CSV retains raw-derived comparison values including restricted Puech data; only aggregate ratios are summarized here."
+  },
+  "fac_print_provenance": {
+    "fac_ar1_small": {
+      "available": true,
+      "returncode": 0,
+      "ci_b_path": "outputs/akd01-akd07/fac/akd18/ar1_small/ar1_small.ci.b",
+      "ci_b_sha256": "adb35476f8f64ba4c01223a46671fca1c1f5f51c8db3e0554abc270a4afa6ff1",
+      "lev_b_path": "outputs/akd01-akd07/fac/akd18/ar1_small/ar1_small.lev.b",
+      "lev_b_sha256": "72caf98f06662256d6bf64f0308917b1de46e18279ae5770dda909a49c9b5bae",
+      "printed_table_local": "outputs/akd01-akd07/runs/akd60-ad706ecc6d03/fac_ar1_small_ci.txt"
+    },
+    "fac_ar1_large": {
+      "available": true,
+      "returncode": 0,
+      "ci_b_path": "outputs/akd01-akd07/fac/akd18/ar1_large/ar1_large.ci.b",
+      "ci_b_sha256": "f9cac699cdd4cac1e7db8baed732b7b04823c54a0f5ea36b62c6b9da01424871",
+      "lev_b_path": "outputs/akd01-akd07/fac/akd18/ar1_large/ar1_large.lev.b",
+      "lev_b_sha256": "40178b91f2022531e9f3c1d707f65ea82daabd5af90bb3ff0d30984813a3b592",
+      "printed_table_local": "outputs/akd01-akd07/runs/akd60-ad706ecc6d03/fac_ar1_large_ci.txt"
+    }
+  },
+  "unified_rate_rows": [
+    {
+      "te_eV": 1.0,
+      "nifs_aladdin_ar1_rate_m3_s": 4.977282127816477e-21,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 3.23997642054028,
+      "nifs_ieej_ar1_rate_m3_s": 1.9690408695285266e-21,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.2817529375517425,
+      "lxcat_puech_ar1_rate_m3_s": 1.98633174036967e-21,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.2930084807131041,
+      "fac_ar1_small_rate_m3_s": 5.772349680784397e-21,
+      "fac_ar1_small_ratio_to_adf07_dere07": 3.757527979443534,
+      "fac_ar1_large_rate_m3_s": 5.857024134148391e-21,
+      "fac_ar1_large_ratio_to_adf07_dere07": 3.8126470635694383,
+      "adf07_dere07_rate_m3_s": 1.5362093675319074e-21,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 1.3770401087391625e-20,
+      "adf07_ca09_ratio_to_adf07_dere07": 8.963883034716368,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.41770044730369005,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1544532090487023,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000007821900543,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0226351334042816,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.1130374335968423,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999998942025542
+    },
+    {
+      "te_eV": 1.25,
+      "nifs_aladdin_ar1_rate_m3_s": 1.281117999184799e-19,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 3.1631138099409184,
+      "nifs_ieej_ar1_rate_m3_s": 5.614168600931586e-20,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.386152894912359,
+      "lxcat_puech_ar1_rate_m3_s": 5.543673473036654e-20,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.3687474636624741,
+      "fac_ar1_small_rate_m3_s": 1.3590004577333953e-19,
+      "fac_ar1_small_ratio_to_adf07_dere07": 3.355407634821978,
+      "fac_ar1_large_rate_m3_s": 1.384420359499088e-19,
+      "fac_ar1_large_ratio_to_adf07_dere07": 3.4181700363912078,
+      "adf07_dere07_rate_m3_s": 4.0501799055049754e-20,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 2.9528251102895363e-19,
+      "adf07_ca09_ratio_to_adf07_dere07": 7.29060234158013,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.46269924037406157,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.127855841124687,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.000000433755065,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0158831605972527,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0755759670451976,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999200618719
+    },
+    {
+      "te_eV": 1.5,
+      "nifs_aladdin_ar1_rate_m3_s": 1.128757033086414e-18,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 4.328227115382607,
+      "nifs_ieej_ar1_rate_m3_s": 5.373174129674288e-19,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 2.0603475577146777,
+      "lxcat_puech_ar1_rate_m3_s": 5.228206020463669e-19,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 2.004759429999055,
+      "fac_ar1_small_rate_m3_s": 1.1699003581613174e-18,
+      "fac_ar1_small_ratio_to_adf07_dere07": 4.48599149689815,
+      "fac_ar1_large_rate_m3_s": 1.1943396109142493e-18,
+      "fac_ar1_large_ratio_to_adf07_dere07": 4.57970399068053,
+      "adf07_dere07_rate_m3_s": 2.6078969587219414e-19,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 3.613947046699589e-18,
+      "adf07_ca09_ratio_to_adf07_dere07": 13.857706435114233,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.502612070504767,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1139226395105328,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000002583517746,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.012456024112189,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0545164425237905,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999379086313
+    },
+    {
+      "te_eV": 1.75,
+      "nifs_aladdin_ar1_rate_m3_s": 5.381945624833143e-18,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 4.2737055607027425,
+      "nifs_ieej_ar1_rate_m3_s": 2.743828968482091e-18,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 2.1788248967273307,
+      "lxcat_puech_ar1_rate_m3_s": 2.6432498082708623e-18,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 2.0989568069602837,
+      "fac_ar1_small_rate_m3_s": 5.644917850332072e-18,
+      "fac_ar1_small_ratio_to_adf07_dere07": 4.482527042889306,
+      "fac_ar1_large_rate_m3_s": 5.76999181100297e-18,
+      "fac_ar1_large_ratio_to_adf07_dere07": 4.581846010132663,
+      "adf07_dere07_rate_m3_s": 1.2593159609124238e-18,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 2.6767245491322628e-17,
+      "adf07_ca09_ratio_to_adf07_dere07": 21.255384924946643,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.5382948188966057,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1071455983459795,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.000000160919781,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0105790648890955,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.041383747453704,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999505404386
+    },
+    {
+      "te_eV": 2.0,
+      "nifs_aladdin_ar1_rate_m3_s": 1.7467927003615473e-17,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 3.545959744350279,
+      "nifs_ieej_ar1_rate_m3_s": 9.437168583854073e-18,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.9157293187719073,
+      "lxcat_puech_ar1_rate_m3_s": 9.031329280779128e-18,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.8333446241781488,
+      "fac_ar1_small_rate_m3_s": 1.8868510286257127e-17,
+      "fac_ar1_small_ratio_to_adf07_dere07": 3.8302757904288627,
+      "fac_ar1_large_rate_m3_s": 1.9301684222704427e-17,
+      "fac_ar1_large_ratio_to_adf07_dere07": 3.918209369532207,
+      "adf07_dere07_rate_m3_s": 4.926149269304831e-18,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 6.228974467332463e-17,
+      "adf07_ca09_ratio_to_adf07_dere07": 12.64471319646285,
+      "fac_ar1_small_threshold_shifted_ratio": 0.6167952989323795,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.5704305983309609,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1033030573437967,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000001029033714,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0094320543488329,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0326099963252673,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999596462334
+    },
+    {
+      "te_eV": 2.25,
+      "nifs_aladdin_ar1_rate_m3_s": 4.3848483550390207e-17,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 2.6726194095131843,
+      "nifs_ieej_ar1_rate_m3_s": 2.489918156480872e-17,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.5176359714840915,
+      "lxcat_puech_ar1_rate_m3_s": 2.372911461217603e-17,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.446318940772131,
+      "fac_ar1_small_rate_m3_s": 4.91499269869527e-17,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.9957489565295736,
+      "fac_ar1_large_rate_m3_s": 5.030554738076171e-17,
+      "fac_ar1_large_ratio_to_adf07_dere07": 3.06618545157903,
+      "adf07_dere07_rate_m3_s": 1.6406557325113933e-17,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 1.3121045189417835e-16,
+      "adf07_ca09_ratio_to_adf07_dere07": 7.997439639169833,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.599560429679848,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1001889095636026,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000000665367264,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0086222050143439,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.026470563303065,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999663021674
+    },
+    {
+      "te_eV": 2.5,
+      "nifs_aladdin_ar1_rate_m3_s": 9.191813992457852e-17,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.9097773604945463,
+      "nifs_ieej_ar1_rate_m3_s": 5.45067375601243e-17,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.1324830275303295,
+      "lxcat_puech_ar1_rate_m3_s": 5.1819901301119335e-17,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.076658801071723,
+      "fac_ar1_small_rate_m3_s": 1.0714672154583173e-16,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.226180634500921,
+      "fac_ar1_large_rate_m3_s": 1.0971061799862134e-16,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.279450548407007,
+      "adf07_dere07_rate_m3_s": 4.8130290905101035e-17,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 2.55502674703702e-16,
+      "adf07_ca09_ratio_to_adf07_dere07": 5.30856285924968,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.6261111382549769,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.096925646498055,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000000428324596,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.007967532671608,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0220421047988824,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999712203578
+    },
+    {
+      "te_eV": 2.75,
+      "nifs_aladdin_ar1_rate_m3_s": 1.6897318830210342e-16,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.9475826922941437,
+      "nifs_ieej_ar1_rate_m3_s": 1.040901747990522e-16,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.1997419526348758,
+      "lxcat_puech_ar1_rate_m3_s": 9.884582660545512e-17,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.139295665997065,
+      "fac_ar1_small_rate_m3_s": 2.0469556282660613e-16,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.3593182998816857,
+      "fac_ar1_large_rate_m3_s": 2.096618248284098e-16,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.4165593688187186,
+      "adf07_dere07_rate_m3_s": 8.676046925795096e-17,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 4.668894250474894e-16,
+      "adf07_ca09_ratio_to_adf07_dere07": 5.381361224077318,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.6504207795691075,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.0933001511576514,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.000000026906037,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0073890813303357,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0187859068350205,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999748861474
+    },
+    {
+      "te_eV": 3.0,
+      "nifs_aladdin_ar1_rate_m3_s": 2.814368186491612e-16,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.9662345209090548,
+      "nifs_ieej_ar1_rate_m3_s": 1.7932402272133592e-16,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.2528321120006423,
+      "lxcat_puech_ar1_rate_m3_s": 1.7025081957351276e-16,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.189442945898996,
+      "fac_ar1_small_rate_m3_s": 3.535765770505799e-16,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.4702328391807327,
+      "fac_ar1_large_rate_m3_s": 3.6225300337939884e-16,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.530849957607994,
+      "adf07_dere07_rate_m3_s": 1.4313491887989218e-16,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 8.095350929496534e-16,
+      "adf07_ca09_ratio_to_adf07_dere07": 5.655748431512739,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.6727597930040313,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.0893699210385972,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.000000015939275,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0068559541486186,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0163627041814518,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999776251867
+    },
+    {
+      "te_eV": 3.5,
+      "nifs_aladdin_ar1_rate_m3_s": 6.316151009053207e-16,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.8176730385527815,
+      "nifs_ieej_ar1_rate_m3_s": 4.261405089040832e-16,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.2263546463025807,
+      "lxcat_puech_ar1_rate_m3_s": 4.051297041400524e-16,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.1658893830700605,
+      "fac_ar1_small_rate_m3_s": 8.464930257306591e-16,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.436052507275675,
+      "fac_ar1_large_rate_m3_s": 8.676415034817086e-16,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.4969139682499564,
+      "adf07_dere07_rate_m3_s": 3.474855419587498e-16,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 2.146298193259586e-15,
+      "adf07_ca09_ratio_to_adf07_dere07": 6.176654663561152,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.712365345110512,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.0811411334857632,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000000021974107,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0058936747206764,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0131708484936306,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999803883545
+    },
+    {
+      "te_eV": 4.0,
+      "nifs_aladdin_ar1_rate_m3_s": 1.1664542990233053e-15,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.5569090511929524,
+      "nifs_ieej_ar1_rate_m3_s": 8.244516503412889e-16,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.1004256555632739,
+      "lxcat_puech_ar1_rate_m3_s": 7.859645750523594e-16,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.0490555539472468,
+      "fac_ar1_small_rate_m3_s": 1.6493155590031874e-15,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.2014015673271756,
+      "fac_ar1_large_rate_m3_s": 1.6910910670265622e-15,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.257160859923753,
+      "adf07_dere07_rate_m3_s": 7.492115856925178e-16,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 4.9946254833840426e-15,
+      "adf07_ca09_ratio_to_adf07_dere07": 6.666508605532797,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.7462767853254604,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.0731835340532407,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 0.9999999847633817,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0050667370913275,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.01131878114891,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999671486648
+    },
+    {
+      "te_eV": 4.5,
+      "nifs_aladdin_ar1_rate_m3_s": 1.8905956184258123e-15,
+      "nifs_aladdin_ar1_ratio_to_adf07_dere07": 1.5156205188964669,
+      "nifs_ieej_ar1_rate_m3_s": 1.3885570719992238e-15,
+      "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.1131548013070807,
+      "lxcat_puech_ar1_rate_m3_s": 1.3282541879288468e-15,
+      "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.0648122115142413,
+      "fac_ar1_small_rate_m3_s": 2.793113767501373e-15,
+      "fac_ar1_small_ratio_to_adf07_dere07": 2.2391359084827016,
+      "fac_ar1_large_rate_m3_s": 2.8646332643545433e-15,
+      "fac_ar1_large_ratio_to_adf07_dere07": 2.2964704415131294,
+      "adf07_dere07_rate_m3_s": 1.2474069827204287e-15,
+      "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+      "adf07_ca09_rate_m3_s": 9.009233629713524e-15,
+      "adf07_ca09_ratio_to_adf07_dere07": 7.222369086042459,
+      "fac_ar1_small_threshold_shifted_ratio": null,
+      "ieej_shape_scaled_ratio_to_aladdin": 0.7754745618746739,
+      "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.0660044448596775,
+      "nifs_aladdin_ar1_100eV_truncation_ratio": 0.9999998862952304,
+      "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0043761590361255,
+      "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+      "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0101871135302407,
+      "lxcat_puech_ar1_100eV_truncation_ratio": 0.999999837126168
+    }
+  ],
+  "at_2eV": {
+    "te_eV": 2.0,
+    "nifs_aladdin_ar1_rate_m3_s": 1.7467927003615473e-17,
+    "nifs_aladdin_ar1_ratio_to_adf07_dere07": 3.545959744350279,
+    "nifs_ieej_ar1_rate_m3_s": 9.437168583854073e-18,
+    "nifs_ieej_ar1_ratio_to_adf07_dere07": 1.9157293187719073,
+    "lxcat_puech_ar1_rate_m3_s": 9.031329280779128e-18,
+    "lxcat_puech_ar1_ratio_to_adf07_dere07": 1.8333446241781488,
+    "fac_ar1_small_rate_m3_s": 1.8868510286257127e-17,
+    "fac_ar1_small_ratio_to_adf07_dere07": 3.8302757904288627,
+    "fac_ar1_large_rate_m3_s": 1.9301684222704427e-17,
+    "fac_ar1_large_ratio_to_adf07_dere07": 3.918209369532207,
+    "adf07_dere07_rate_m3_s": 4.926149269304831e-18,
+    "adf07_dere07_ratio_to_adf07_dere07": 1.0,
+    "adf07_ca09_rate_m3_s": 6.228974467332463e-17,
+    "adf07_ca09_ratio_to_adf07_dere07": 12.64471319646285,
+    "fac_ar1_small_threshold_shifted_ratio": 0.6167952989323795,
+    "ieej_shape_scaled_ratio_to_aladdin": 0.5704305983309609,
+    "nifs_aladdin_ar1_native_linear_ratio_to_unified": 1.1033030573437967,
+    "nifs_aladdin_ar1_100eV_truncation_ratio": 1.0000001029033714,
+    "nifs_ieej_ar1_native_linear_ratio_to_unified": 1.0094320543488329,
+    "nifs_ieej_ar1_100eV_truncation_ratio": 1.0,
+    "lxcat_puech_ar1_native_linear_ratio_to_unified": 1.0326099963252673,
+    "lxcat_puech_ar1_100eV_truncation_ratio": 0.9999999596462334
+  },
+  "fac_branch_fractions_at_2eV": {
+    "fac_ar1_small": {
+      "total_rate_2eV_m3_s": 1.8868510286257127e-17,
+      "branches": [
+        {
+          "upper_index": 27,
+          "threshold_eV": 14.64,
+          "rate_2eV_m3_s": 1.3077843412856384e-17,
+          "fraction": 0.6931041833430606
+        },
+        {
+          "upper_index": 28,
+          "threshold_eV": 14.822,
+          "rate_2eV_m3_s": 5.7906668734007426e-18,
+          "fraction": 0.30689581665693944
+        }
+      ]
+    },
+    "fac_ar1_large": {
+      "total_rate_2eV_m3_s": 1.9301684222704427e-17,
+      "branches": [
+        {
+          "upper_index": 53,
+          "threshold_eV": 14.667,
+          "rate_2eV_m3_s": 1.3383710979966162e-17,
+          "fraction": 0.6933960179611167
+        },
+        {
+          "upper_index": 54,
+          "threshold_eV": 14.849,
+          "rate_2eV_m3_s": 5.9179732427382634e-18,
+          "fraction": 0.3066039820388832
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "fac_threshold_shift_to_nist": {
+      "fac_ar1_small": {
+        "original_thresholds_eV": [
+          14.64,
+          14.822
+        ],
+        "nist_threshold_eV": 15.7596119,
+        "shift_eV": [
+          1.1196118999999989,
+          0.9376119000000003
+        ],
+        "original_rate_2eV_m3_s": 1.8868510286257127e-17,
+        "threshold_shifted_rate_2eV_m3_s": 1.1638008442420641e-17,
+        "relative_change_2eV": -0.3832047010676205,
+        "note": "diagnostic rigid shift of excess-energy cross-section grid to NIST threshold; not replacement data"
+      },
+      "fac_ar1_large": {
+        "original_thresholds_eV": [
+          14.667,
+          14.849
+        ],
+        "nist_threshold_eV": 15.7596119,
+        "shift_eV": [
+          1.0926118999999996,
+          0.9106118999999993
+        ],
+        "original_rate_2eV_m3_s": 1.9301684222704427e-17,
+        "threshold_shifted_rate_2eV_m3_s": 1.2052304047883142e-17,
+        "relative_change_2eV": -0.37558277770879145,
+        "note": "diagnostic rigid shift of excess-energy cross-section grid to NIST threshold; not replacement data"
+      }
+    },
+    "ieej_shape_scaling": {
+      "scale_factor_at_30eV_to_match_aladdin": 1.0558505937174432,
+      "aladdin_xs_30eV_m2": 1.9005310686913953e-20,
+      "ieej_xs_30eV_m2": 1.7999999999999978e-20,
+      "scaled_ieej_2eV_rate_m3_s": 9.964240052273922e-18,
+      "scaled_ieej_to_aladdin_rate_ratio_2eV": 0.5704305983309609,
+      "note": "Normalizes raw scale at 30 eV to expose residual near-threshold shape difference; diagnostic only."
+    },
+    "integration_scheme": {
+      "shared_method": "log-log dense 20000-point quadrature from first positive cross section to min(Emax,1000 eV)",
+      "native_linear_ratio_to_unified_at_2eV": {
+        "nifs_aladdin_ar1": 1.1033030573437967,
+        "nifs_ieej_ar1": 1.0094320543488329,
+        "lxcat_puech_ar1": 1.0326099963252673
+      },
+      "truncation_100eV_ratio_at_2eV": {
+        "nifs_aladdin_ar1": 1.0000001029033714,
+        "nifs_ieej_ar1": 1.0,
+        "lxcat_puech_ar1": 0.9999999596462334
+      },
+      "note": "Scheme/truncation diagnostics only; no source-specific integration was used for the unified comparison."
+    }
+  },
+  "arbitration_findings": {
+    "adf07_dere07_vs_ca09_at_2eV": {
+      "dere07_rate_m3_s": 4.926149269304831e-18,
+      "ca09_rate_m3_s": 6.228974467332463e-17,
+      "ratio_ca09_over_dere07": 12.64471319646285
+    },
+    "aladdin_vs_ieej": "Both are ground-state total ionization cross sections with nearly identical thresholds (~15.75-15.80 eV); the ~2x rate difference comes primarily from raw cross-section magnitude/shape near threshold, not unit conversion or integration quadrature (threshold/native-linear/truncation diagnostics quantify these separately).",
+    "aladdin_ieej_vs_adf07": "ADF07 is a Maxwellian rate fit, not a tabulated cross section; the 2-4x discrepancy at 2 eV is a source-model difference (raw evaluated/grouped cross section vs ADF07 fit) and cannot be removed by re-integrating ADF07 without inventing a cross section.",
+    "fac_vs_experiment": "FAC thresholds are lower than NIST by roughly 1 eV and its absolute cross-section model differs; shifting FAC excess-energy grids to the NIST threshold changes the 2 eV rate as reported, so threshold offset is one explicit contribution while raw shape/scale remains theory-model dependent.",
+    "source_retention": "No source is deleted because of a final rate mismatch; all sources remain explicit research candidates/scenarios with provenance, thresholds and raw units recorded."
+  },
+  "status": "COMPLETED"
+}
