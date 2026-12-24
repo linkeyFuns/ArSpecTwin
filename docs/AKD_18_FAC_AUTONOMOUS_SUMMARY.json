@@ -1,0 +1,682 @@
+{
+  "milestone": "AKD-18 FAC/pfac Ar I/II/III autonomous structure and rate convergence audit",
+  "generated_date": "2026-12-24",
+  "evidence_level": "E2 independent theoretical calculation audit; no experimental validation; no production admission",
+  "research_only": true,
+  "production_admission": false,
+  "fac_version": "1.1.5",
+  "fac_license": "GPL-3.0 independent WSL environment; outputs used as data only",
+  "temperature_grid_eV": [
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "config_spaces": {
+    "small": [
+      "g",
+      "s",
+      "p",
+      "d"
+    ],
+    "large": [
+      "g",
+      "s",
+      "p",
+      "d",
+      "s5",
+      "p5",
+      "d4"
+    ]
+  },
+  "species": {
+    "ar1": {
+      "file_hashes": {
+        "small": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_small/ar1_small.lev",
+            "bytes": 4543,
+            "sha256": "b2a55391c124270c4930893c5d015343f26f661fa8d776754d71c8ef34283e7e"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_small/ar1_small.cer",
+            "bytes": 14508,
+            "sha256": "1264645cdc3a05ddbb1e6c611f2f033976170c6c82982269ea80f0b5dca8e073"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_small/ar1_small.cir",
+            "bytes": 728,
+            "sha256": "8186cce657cdb6d9ee4f34af4c480f77e82a074a44ab3130b83a534c50595cf5"
+          }
+        },
+        "large": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_large/ar1_large.lev",
+            "bytes": 8417,
+            "sha256": "b5affddbb15bdd8866a50689378294a967c5aad96eb92c4319903cf4c6675c50"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_large/ar1_large.cer",
+            "bytes": 14508,
+            "sha256": "fde632ef2592cc7276abd0f8754d3543e19945f2818d5fe4723ffe5f5b819b86"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar1_large/ar1_large.cir",
+            "bytes": 728,
+            "sha256": "5db4df2e5a3031062ed03757b4093f7e6815167f1dc9b33d20d2367ec42cc72f"
+          }
+        }
+      },
+      "level_counts": {
+        "small": 29,
+        "large": 55
+      },
+      "duplicate_state_keys": {
+        "small": 0,
+        "large": 2
+      },
+      "unique_state_key_counts": {
+        "small": 29,
+        "large": 51
+      },
+      "common_unique_states": 27,
+      "level_config_convergence": {
+        "matching_rule": "unique (configuration, 2J, FAC parent tail) state key in both configs; duplicate keys excluded",
+        "common_state_count": 27,
+        "median_abs_energy_difference_eV": 0.017704900000000023,
+        "max_abs_energy_difference_eV": 0.17550609999999978
+      },
+      "excitation_rate_convergence": {
+        "unique_state_keys_small": 29,
+        "unique_state_keys_large": 51,
+        "duplicate_state_keys_small": 0,
+        "duplicate_state_keys_large": 2,
+        "unique_common_states": 27,
+        "matched_transitions": 24,
+        "unmatched_or_nonunique_transitions_skipped": 2,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 192,
+        "max_threshold_difference_eV": 0.17550609999999978,
+        "cs_integral_median_relative_difference": 0.09652485336711084,
+        "cs_integral_max_relative_difference": 1.4369258266309204,
+        "rate_a_median_relative_difference": 0.09137007262407484,
+        "rate_a_max_relative_difference": 1.3432300374981736,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "ionization_rate_convergence": {
+        "unique_state_keys_small": 29,
+        "unique_state_keys_large": 51,
+        "duplicate_state_keys_small": 0,
+        "duplicate_state_keys_large": 2,
+        "unique_common_states": 27,
+        "matched_transitions": 2,
+        "unmatched_or_nonunique_transitions_skipped": 0,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 16,
+        "max_threshold_difference_eV": 0.027286000000000143,
+        "cs_integral_median_relative_difference": 0.033827362701500885,
+        "cs_integral_max_relative_difference": 0.040982260183968416,
+        "rate_a_median_relative_difference": 0.024014075509691264,
+        "rate_a_max_relative_difference": 0.025960998314742075,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "small_rate_table_summaries": {
+        "cer": {
+          "blocks": 26,
+          "rows": 208,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.016485,
+            3.515e-05,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            0.68761,
+            14.435,
+            0.9279,
+            30.807
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 2,
+          "rows": 16,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.34053,
+            3.1741e-05
+          ],
+          "column_max": [
+            5.2258,
+            24.275
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "large_rate_table_summaries": {
+        "cer": {
+          "blocks": 26,
+          "rows": 208,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.019928,
+            4.1825e-05,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            0.43734,
+            14.472,
+            0.99481,
+            32.919
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 2,
+          "rows": 16,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.35454,
+            3.2158e-05
+          ],
+          "column_max": [
+            5.3976,
+            24.922
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "nist_first20_cross_check_small": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 1,
+        "unique_nearest_within_0.2_eV": 1,
+        "duplicate_nearest_target_rows": 11,
+        "median_abs_energy_diff_eV": 0.9317279999999997
+      },
+      "nist_first20_cross_check_large": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 1,
+        "unique_nearest_within_0.2_eV": 1,
+        "duplicate_nearest_target_rows": 13,
+        "median_abs_energy_diff_eV": 0.9311472099999998
+      }
+    },
+    "ar2": {
+      "file_hashes": {
+        "small": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_small/ar2_small.lev",
+            "bytes": 10028,
+            "sha256": "e20d907c29aafa55be1cab17d5e95eb62b27f63c99941a3a16598ec0ccc1d950"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_small/ar2_small.cer",
+            "bytes": 63612,
+            "sha256": "b252e22050ad313d9973973ddb429a76dddca38b16c0a14bd54ddacac55b367a"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_small/ar2_small.cir",
+            "bytes": 3640,
+            "sha256": "c1d03e54f34c797d5acbb6686af5e82d6a4c3efe14ed3dc72d11c1efbc55a1dd"
+          }
+        },
+        "large": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.lev",
+            "bytes": 18921,
+            "sha256": "e529fc9ef25a09463df17d251622e5213f0fb5c6a730bfa53d236684f622358f"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.cer",
+            "bytes": 63612,
+            "sha256": "fb78280321f587661d66d162a74d03fef6e92d53dfaed776e8f06a77074ed065"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar2_large/ar2_large.cir",
+            "bytes": 3640,
+            "sha256": "1f7fae8561b21eb7a31afb23bc62096ad4a4fb67f392d0ec85bf8456d78f8d07"
+          }
+        }
+      },
+      "level_counts": {
+        "small": 64,
+        "large": 121
+      },
+      "duplicate_state_keys": {
+        "small": 9,
+        "large": 13
+      },
+      "unique_state_key_counts": {
+        "small": 46,
+        "large": 95
+      },
+      "common_unique_states": 44,
+      "level_config_convergence": {
+        "matching_rule": "unique (configuration, 2J, FAC parent tail) state key in both configs; duplicate keys excluded",
+        "common_state_count": 44,
+        "median_abs_energy_difference_eV": 0.06793400000000105,
+        "max_abs_energy_difference_eV": 0.747470100000001
+      },
+      "excitation_rate_convergence": {
+        "unique_state_keys_small": 46,
+        "unique_state_keys_large": 95,
+        "duplicate_state_keys_small": 9,
+        "duplicate_state_keys_large": 13,
+        "unique_common_states": 44,
+        "matched_transitions": 74,
+        "unmatched_or_nonunique_transitions_skipped": 40,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 592,
+        "max_threshold_difference_eV": 0.747470100000001,
+        "cs_integral_median_relative_difference": 0.19385804063318668,
+        "cs_integral_max_relative_difference": 15.565012573938299,
+        "rate_a_median_relative_difference": 0.24207426313102176,
+        "rate_a_max_relative_difference": 13.03008543424708,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "ionization_rate_convergence": {
+        "unique_state_keys_small": 46,
+        "unique_state_keys_large": 95,
+        "duplicate_state_keys_small": 9,
+        "duplicate_state_keys_large": 13,
+        "unique_common_states": 44,
+        "matched_transitions": 10,
+        "unmatched_or_nonunique_transitions_skipped": 0,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 80,
+        "max_threshold_difference_eV": 0.022428100000002615,
+        "cs_integral_median_relative_difference": 0.01878403715981962,
+        "cs_integral_max_relative_difference": 0.047494217424826575,
+        "rate_a_median_relative_difference": 0.01227966444179139,
+        "rate_a_max_relative_difference": 0.042929103074956794,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "small_rate_table_summaries": {
+        "cer": {
+          "blocks": 114,
+          "rows": 912,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.023013,
+            4.4415e-10,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            4.8108,
+            4.0296,
+            18.408,
+            15.614
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 10,
+          "rows": 80,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.060811,
+            1.8386e-13
+          ],
+          "column_max": [
+            3.6231,
+            0.30322
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "large_rate_table_summaries": {
+        "cer": {
+          "blocks": 114,
+          "rows": 912,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.019187,
+            3.2174e-10,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            2.5748,
+            3.8008,
+            11.417,
+            10.725
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 10,
+          "rows": 80,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            0.063469,
+            1.8843e-13
+          ],
+          "column_max": [
+            3.6903,
+            0.30737
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "nist_first20_cross_check_small": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 3,
+        "unique_nearest_within_0.2_eV": 8,
+        "duplicate_nearest_target_rows": 9,
+        "median_abs_energy_diff_eV": 0.12993895500000008
+      },
+      "nist_first20_cross_check_large": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 2,
+        "unique_nearest_within_0.2_eV": 4,
+        "duplicate_nearest_target_rows": 11,
+        "median_abs_energy_diff_eV": 0.3048540899999992
+      }
+    },
+    "ar3": {
+      "file_hashes": {
+        "small": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_small/ar3_small.lev",
+            "bytes": 13532,
+            "sha256": "4fa53dced17232fac1b2fd2a22d83b6a67d98496df8b768a33cc59c3647f11f3"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_small/ar3_small.cer",
+            "bytes": 209808,
+            "sha256": "fe4b13793104386cafe46982a8beac4c6591063ad85540079943b8177d925f61"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_small/ar3_small.cir",
+            "bytes": 8372,
+            "sha256": "4b127830a634d6c23856197b4b566024e5862e109571390c9d19573707af965b"
+          }
+        },
+        "large": {
+          "lev": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_large/ar3_large.lev",
+            "bytes": 25416,
+            "sha256": "7fb62db7cb3101463e5b2fc97d2514af2a66924aef0d1854b1657abfc087af2f"
+          },
+          "cer": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_large/ar3_large.cer",
+            "bytes": 209808,
+            "sha256": "276b9ff57857ea683398cd4ee4c6e2fd31a8124bb657a4a7c41c32f6f999626a"
+          },
+          "cir": {
+            "path": "outputs/akd01-akd07/fac/akd18/ar3_large/ar3_large.cir",
+            "bytes": 8372,
+            "sha256": "76e2eb4ea45a442b54d4a765141a3919f6a134f9f3d4a96ab241ade07e8087df"
+          }
+        }
+      },
+      "level_counts": {
+        "small": 86,
+        "large": 162
+      },
+      "duplicate_state_keys": {
+        "small": 18,
+        "large": 35
+      },
+      "unique_state_key_counts": {
+        "small": 50,
+        "large": 91
+      },
+      "common_unique_states": 50,
+      "level_config_convergence": {
+        "matching_rule": "unique (configuration, 2J, FAC parent tail) state key in both configs; duplicate keys excluded",
+        "common_state_count": 50,
+        "median_abs_energy_difference_eV": 0.04555354999999928,
+        "max_abs_energy_difference_eV": 0.3741956000000002
+      },
+      "excitation_rate_convergence": {
+        "unique_state_keys_small": 50,
+        "unique_state_keys_large": 91,
+        "duplicate_state_keys_small": 18,
+        "duplicate_state_keys_large": 35,
+        "unique_common_states": 50,
+        "matched_transitions": 206,
+        "unmatched_or_nonunique_transitions_skipped": 170,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 1648,
+        "max_threshold_difference_eV": 0.38969379999999987,
+        "cs_integral_median_relative_difference": 0.10369229018122479,
+        "cs_integral_max_relative_difference": 4.431313408280778,
+        "rate_a_median_relative_difference": 0.1382954360208432,
+        "rate_a_max_relative_difference": 3.893798509183125,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "ionization_rate_convergence": {
+        "unique_state_keys_small": 50,
+        "unique_state_keys_large": 91,
+        "duplicate_state_keys_small": 18,
+        "duplicate_state_keys_large": 35,
+        "unique_common_states": 50,
+        "matched_transitions": 13,
+        "unmatched_or_nonunique_transitions_skipped": 10,
+        "ambiguous_candidate_matches": 0,
+        "comparison_points": 104,
+        "max_threshold_difference_eV": 0.01960199999999901,
+        "cs_integral_median_relative_difference": 0.02435094728181001,
+        "cs_integral_max_relative_difference": 0.034313725490196074,
+        "rate_a_median_relative_difference": 0.019621933648967083,
+        "rate_a_max_relative_difference": 0.030258258968145962,
+        "all_values_finite_nonnegative": true,
+        "columns_note": "FAC .cer/.cir rows: temp, cs integral, rate column a (and optional cs1/rate1); these are FAC table columns, not independently validated Upsilon."
+      },
+      "small_rate_table_summaries": {
+        "cer": {
+          "blocks": 376,
+          "rows": 3008,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            7.0538e-08,
+            6.7109e-15,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            16.762,
+            6.8362,
+            49.636,
+            18.949
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 23,
+          "rows": 184,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            1.6501e-06,
+            8.1051e-20
+          ],
+          "column_max": [
+            1.8759,
+            0.010966
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "large_rate_table_summaries": {
+        "cer": {
+          "blocks": 376,
+          "rows": 3008,
+          "columns": 5,
+          "column_names": [
+            "temp_eV",
+            "fac_cs_integral",
+            "fac_rate_column",
+            "fac_cs1_integral",
+            "fac_rate1_column"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            5.0872e-08,
+            6.6201e-15,
+            0.0,
+            0.0
+          ],
+          "column_max": [
+            13.17,
+            6.0335,
+            41.506,
+            17.608
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        },
+        "cir": {
+          "blocks": 23,
+          "rows": 184,
+          "columns": 3,
+          "column_names": [
+            "temp_eV",
+            "fac_column_2",
+            "fac_column_3"
+          ],
+          "all_finite": true,
+          "nonnegative_columns_after_temperature": true,
+          "column_min": [
+            1.7644e-06,
+            8.2325e-20
+          ],
+          "column_max": [
+            1.9038,
+            0.011079
+          ],
+          "semantics_note": "FAC CEMaxwell/CIMaxwell output columns follow FAC faclib/interpolation.c: cs is the FAC integral before the exp(-threshold/T) factor and is NOT by itself the effective collision strength Upsilon; rate columns are FAC printed rates whose absolute unit requires verification. Only finite/nonnegative table checks are claimed here."
+        }
+      },
+      "nist_first20_cross_check_small": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 8,
+        "unique_nearest_within_0.2_eV": 10,
+        "duplicate_nearest_target_rows": 4,
+        "median_abs_energy_diff_eV": 0.12788349999999937
+      },
+      "nist_first20_cross_check_large": {
+        "status": "J/parity nearest-energy cross-check only; duplicate nearest targets excluded from unique counts; not an identity mapping",
+        "first20_rows": 20,
+        "candidate_rows": 20,
+        "unique_nearest_within_0.05_eV": 3,
+        "unique_nearest_within_0.2_eV": 3,
+        "duplicate_nearest_target_rows": 4,
+        "median_abs_energy_diff_eV": 0.2865885499999994
+      }
+    }
+  },
+  "elapsed_s": 0.0857755999895744,
+  "limitations": [
+    "All FAC/pfac data are independent theoretical candidates; near-threshold resonance physics is absent in distorted-wave mode and no arbitrary scaling is applied.",
+    "Rate columns are FAC .cer/.cir table columns (cs integral and rate column a/a1); absolute rate units and conversion to effective collision strength require manual FAC documentation verification.",
+    "Configuration convergence compares unique (configuration, 2J, FAC parent tail) state identities; unmatched or duplicate keys are excluded.",
+    "NIST first-20 comparison is J/parity nearest-energy cross-check only and is not a unique state-identity mapping.",
+    "Energy-grid / quadrature convergence, detailed balance inversion and uncertainty propagation remain pending AKD-18 follow-up / AKD-19/20.",
+    "No production admission, no frozen-contract changes and no E4-E6 validation."
+  ],
+  "summary_path": "outputs/akd01-akd07/fac/akd18/akd18_fac_autonomous_summary.json",
+  "summary_sha256": "9a55fc300f9f96449e82a1f3d2ac0ef3f587af2216eba8b2b1a93cc582c26f8f"
+}

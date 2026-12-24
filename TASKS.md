@@ -1,5 +1,12 @@
 # 当前任务
 
+## 2026-12-24 AKD-18 FAC 自主计算与配置收敛首轮（本地研究分支）
+
+- **计算范围**：在 WSL2 FAC 1.1.5/pfac 独立环境为 Ar I、Ar II、Ar III 运行 small/large 组态空间结构、激发/电离表及 MaxwellRate（温度 1.0–4.5 eV）；输出本地 `outputs/akd01-akd07/fac/akd18/`，deck `scripts/fac_inputs/akd18_*.sf` 与 `akd18_pfac_species.py`。
+- **结果**：能级 small/large：Ar I 29/55、Ar II 64/121、Ar III 86/162；共同唯一态 27/44/50；能量差中位/最大 Ar I 0.0177/0.176、Ar II 0.0679/0.747、Ar III 0.0456/0.374 eV；激发匹配跃迁 24/74/206，rate 列相对差中位/最大 Ar I 9.14%/134.3%、Ar II 24.21%/1303%、Ar III 13.83%/389.4%；电离匹配 2/10/13，表列有限非负。
+- **NIST 交叉核对**：前20能级 J/宇称最近能量（唯最近目标）0.05/0.2 eV 内 Ar I 1/1、Ar II 3/8、Ar III 8/10（重复目标分别 11/9/4 行，非身份映射）。
+- **结论/边界**：配置空间仍未收敛、rate 绝对单位/近阈共振/能量网格收敛/详细平衡/不确定度待核验；FAC 数据仍为独立理论候选，`research_only=true`、`production_admission=false`；新增跟踪摘要 `docs/AKD_18_FAC_AUTONOMOUS_SUMMARY.json` 与报告 `docs/AKD_18_FAC_AUTONOMOUS_REPORT.zh.md`；未改生产/冻结契约。
+
 ## 2026-12-24 AKD-17 目标态身份、重复态与辐射跃迁身份审计（本地研究分支）
 
 - **目标态集合**：本地运行 `akd17-a17b2c3d4e5f` 生成 53 个研究候选目标态：Ar I 15（现有模型能级与 NIST 唯一态 1e-4 eV 内对应）、Ar II 33（`ssh42 ar1` 与 NIST <21 eV 严格 identity 双边唯一候选）、Ar III 5（`ssh42 ar2` 与 NIST 基组态 <5 eV 候选）。

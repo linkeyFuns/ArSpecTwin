@@ -4209,3 +4209,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. **科学影响**：为 Ar CR-Full v1 提供了可追溯目标态与跃迁身份基线；Ar II/Ar III 映射仍为研究候选（部分能量差最高约 0.76/2.24 eV），不得按最近能量自动确认；未将候选数据生产化。
 5. **已知问题与未运行项**：Ar I NIST term 为 jK 记法；Ar II/III 仅覆盖 low-energy unique_both 子集；FAC 自主计算（AKD-18）、电离/复合闭合（AKD-19/20）、完整 CR 求解（AKD-21/22）与独立审查（AKD-23）未完成。
 6. **接续计划**：进入 AKD-18 FAC 自主计算与配置/能量网格收敛；随后 AKD-19/20 补齐电离与复合过程。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research`（`492415d` 后续 AKD-17 提交）｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对目标态映射证据、重复态/多分量处理与未经审查不自动批准边界｜交付与验收｜可复核 AKD-17 索引/运行产物、测试通过、无 Critical/Required、冻结契约不变。
+
+## 2026-12-24 AKD-18 FAC 自主计算与配置收敛首轮
+
+1. **改动**：新增 `scripts/fac_inputs/akd18_*.sf`（Ar I/II/III small/large + ion deck）、`scripts/fac_inputs/akd18_pfac_species.py`、`scripts/run_akd18_fac_autonomous.py`、报告 `docs/AKD_18_FAC_AUTONOMOUS_REPORT.zh.md`、跟踪摘要 `docs/AKD_18_FAC_AUTONOMOUS_SUMMARY.json` 与测试 `tests/test_akd18_fac_autonomous.py`；输出仅在本地 `outputs/akd01-akd07/fac/akd18/`。
+2. **能力**：FAC/pfac 自主计算覆盖 Ar I/II/III 三种电荷态，比较 small/large 组态能级与激发/电离 rate 列收敛、统计重复态键、检查表值有限非负并进行 NIST 前 20 能级 J/宇称交叉核对。
+3. **命令与结果**：WSL pfac 运行 6 组（各约 9–39 s）；`python -m scripts.run_akd18_fac_autonomous` → Ar I/II/III 能级 29/55、64/121、86/162，共同唯一态 27/44/50，激发匹配 24/74/206，rate 列中位/最大相对差 9.14%/134.3%、24.21%/1303%、13.83%/389.4%；`pytest tests/test_akd18_fac_autonomous.py -q` → 1 passed。
+4. **科学影响**：首轮表明当前 small/large 组态空间尚未收敛，FAC 结果只能作为独立理论候选；NIST 交叉核对仅为 J/宇称最近能量近似，不构成唯一身份映射；不将 FAC 数据冒充 R-matrix/实验或生产速率。
+5. **已知问题与未运行项**：能量网格/求积收敛、FAC rate 绝对单位、详细平衡反演、近阈共振、更大 CI 空间、OPEN-ADAS/LXCat 交叉验证及不确定度传播未完成；未改生产/冻结契约。
+6. **接续计划**：继续 AKD-18 收敛加密/FAC 单位与能量网格核验，然后推进 AKD-19 电离通道补齐与 AKD-20 RR/DR/TBR 理论闭合。接手建议：任务与起始提交｜本地研究分支 `codex/ar-cr-full-v1-research`（当前 AKD-18 提交）｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对 FAC 配置收敛、单位语义与未验证理论候选边界｜交付与验收｜可复核 AKD-18 摘要/输出、测试通过、无 Critical/Required、冻结契约不变。
