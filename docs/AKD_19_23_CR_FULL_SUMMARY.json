@@ -984,6 +984,152 @@
       "line_radiance_W_m2_sr": 0.00026405542623528336
     }
   ],
+  "closure_matrix": [
+    {
+      "process_group": "ArIII_DR_C",
+      "process_count": 1,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArIII_RR_C",
+      "process_count": 1,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArIII_adf04_deexcitation",
+      "process_count": 10,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArIII_adf04_excitation",
+      "process_count": 10,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArIII_radiative",
+      "process_count": 9,
+      "source_grade": "B",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_DR_C",
+      "process_count": 2,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_RR_C",
+      "process_count": 2,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_TBR_C",
+      "process_count": 33,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_adf04_deexcitation",
+      "process_count": 488,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_adf04_excitation",
+      "process_count": 488,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_ionization_C",
+      "process_count": 33,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArII_radiative",
+      "process_count": 82,
+      "source_grade": "B",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArI_TBR_C",
+      "process_count": 30,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArI_ionization_C",
+      "process_count": 30,
+      "source_grade": "C",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArI_lxcat_public",
+      "process_count": 108,
+      "source_grade": "B",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "ArI_radiative",
+      "process_count": 31,
+      "source_grade": "B",
+      "status": "modeled_research_candidate",
+      "note": "B/C grade research prototype; no production admission",
+      "production_admission": false
+    },
+    {
+      "process_group": "omitted_nist_radiative_no_A",
+      "process_count": 40,
+      "source_grade": "omitted",
+      "status": "explicitly_omitted_no_A_in_source",
+      "note": "NIST selected transition pairs with empty A; no zero insertion",
+      "production_admission": false
+    },
+    {
+      "process_group": "omitted_adf04_energy_order_conflict",
+      "process_count": 40,
+      "source_grade": "omitted",
+      "status": "explicitly_omitted_ADF_NIST_order_conflict",
+      "note": "ADF04 transition excluded because NIST target-state energy ordering conflicts with ADF04 level ordering",
+      "production_admission": false
+    }
+  ],
   "acceptance": {
     "unique_selected_state_identities": "research candidates from AKD-17 pending human review",
     "required_processes_have_rate_and_source": true,
@@ -1005,6 +1151,8 @@
     "Ar III is a closed boundary (no Ar III->Ar IV channels); ionization to excited Ar II/Ar III final-state branches are omitted in this prototype.",
     "NIST multi-component radiative pairs (3 Ar III pairs) use the sum of component A values; duplicate-component risk requires human review.",
     "Spectrum output is a radiative line list/line-of-sight radiance calculation for pairs with A values, not an instrument-convolved complete spectrum or experimental validation.",
+    "Transient propagation uses segmented expm with per-step total-density projection; 100 s result is step-size sensitive (200 steps 5.54e-8 vs 4000 steps 5.45e-9 relative to steady).",
+    "Ar III 1S0 target-state energy differs from ADF04 by ~2.243 eV (largest single mapping gap); ADF/NIST state identities remain pending human approval.",
     "No production admission, no frozen-contract changes and no E4-E6 validation."
   ],
   "outputs": {
@@ -1030,7 +1178,7 @@
     },
     "summary.json": {
       "path": "outputs/akd01-akd07/runs/akd23-c23d4e5f6a7b/summary.json",
-      "sha256": "765d46b72ac8fe55da355b61cbd6275c58a33290455b121f96742c38a99a5b54"
+      "sha256": "c94858d8da0fff0aad5c4508eea38019110c4de606885984e16cc21189d0cd97"
     }
   }
 }

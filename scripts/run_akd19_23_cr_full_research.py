@@ -702,7 +702,10 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
         for group, count in sorted(process_counts.items())
     ]
     omitted_radiative = construction_meta["nist_radiative"]["pairs_omitted_no_A"]
-    energy_conflicts = construction_meta["adf04_ar_ii"]["energy_order_conflicts"]
+    energy_conflicts = (
+        construction_meta["adf04_ar_ii"]["energy_order_conflicts"]
+        + construction_meta["adf04_ar_iii"]["energy_order_conflicts"]
+    )
     closure_rows.extend([
         {
             "process_group": "omitted_nist_radiative_no_A",
@@ -742,7 +745,7 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
         "uncertainty_scenarios": scenario_rows,
         "line_count": len(lines),
         "baseline_top8_by_radiance": baseline_top8,
-        "spectrum_top_lines": lines[:20],
+        "spectrum_first20_by_wavelength": lines[:20],
         "closure_matrix": closure_rows,
         "acceptance": {
             "unique_selected_state_identities": "research candidates from AKD-17 pending human review",
@@ -756,11 +759,14 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
                 all(row["particle_conservation_relative_error"] < 1e-9 for row in steady_rows)
                 and all(row["particle_conservation_relative_error"] < 1e-9 for row in time_rows)
             ),
-            "steady_model_runs": True,
-            "transient_model_runs": True,
-            "populations_and_charge_fractions_computed": True,
+            "steady_model_runs": len(steady_rows) > 0,
+            "transient_model_runs": len(time_rows) > 0,
+            "populations_and_charge_fractions_computed": len(steady_rows) > 0 and all(
+                row["fraction_ArI"] >= 0.0 and row["fraction_ArII"] >= 0.0 and row["fraction_ArIII"] >= 0.0
+                for row in steady_rows
+            ),
             "radiative_line_list_generated_for_pairs_with_A": all(p["kind"] != "radiative" or bool(p["values"]) for p in processes) and len(lines) > 0,
-            "uncertainty_scenario_propagated": True,
+            "uncertainty_scenario_propagated": len(scenario_rows) > 1,
             "independent_scientific_review": "pending",
         },
         "limitations": [
@@ -772,6 +778,8 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
             "Ar III is a closed boundary (no Ar III->Ar IV channels); ionization to excited Ar II/Ar III final-state branches are omitted in this prototype.",
             "NIST multi-component radiative pairs (3 Ar III pairs) use the sum of component A values; duplicate-component risk requires human review.",
             "Spectrum output is a radiative line list/line-of-sight radiance calculation for pairs with A values, not an instrument-convolved complete spectrum or experimental validation.",
+            "Transient propagation uses segmented expm with per-step total-density projection; 100 s result is step-size sensitive (200 steps 5.54e-8 vs 4000 steps 5.45e-9 relative to steady).",
+            "Ar III 1S0 target-state energy differs from ADF04 by ~2.243 eV (largest single mapping gap); ADF/NIST state identities remain pending human approval.",
             "No production admission, no frozen-contract changes and no E4-E6 validation.",
         ],
     }
@@ -783,7 +791,7 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
             "production_admission", "state_count", "state_counts_by_species",
             "process_count", "grade_counts", "process_group_counts", "construction_metadata",
             "steady_state_validation", "transient_validation", "uncertainty_scenarios",
-            "line_count", "baseline_top8_by_radiance", "acceptance", "limitations",
+            "line_count", "baseline_top8_by_radiance", "closure_matrix", "acceptance", "limitations",
         )
     }
     tracked["outputs"] = {

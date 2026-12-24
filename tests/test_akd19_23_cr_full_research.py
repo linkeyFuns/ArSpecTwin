@@ -23,6 +23,13 @@ def test_akd19_23_cr_full_summary() -> None:
     assert payload["acceptance"]["particle_conservation"] is True
     assert payload["acceptance"]["radiative_line_list_generated_for_pairs_with_A"] is True
     assert payload["acceptance"]["independent_scientific_review"] == "pending"
+    assert payload["line_count"] == 122
+    closure_groups = {row["process_group"]: row for row in payload["closure_matrix"]}
+    assert closure_groups["omitted_nist_radiative_no_A"]["process_count"] == 40
+    assert closure_groups["omitted_adf04_energy_order_conflict"]["process_count"] == 40
+    assert all(
+        not row["production_admission"] for row in payload["closure_matrix"]
+    )
     assert all(
         row["particle_conservation_relative_error"] < 1e-9
         for row in payload["steady_state_validation"]
