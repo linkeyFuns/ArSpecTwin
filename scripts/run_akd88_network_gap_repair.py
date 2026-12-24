@@ -266,7 +266,12 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     write_csv(output_dir / "akd88_energy_conflict_audit.csv", conflict_audit)
     write_csv(output_dir / "akd88_identity_audit.csv", identity_rows)
     write_json(output_dir / "summary.json", summary)
-    write_json(TRACKED_SUMMARY, summary)
+    tracked = dict(summary)
+    tracked["missing_A_audit"] = {"count": len(missing_audit), "accepted_research_candidate_count": accepted_missing, "local_csv": (output_dir / "akd88_missing_A_audit.csv").relative_to(ROOT).as_posix()}
+    tracked["energy_order_conflict_audit"] = {"count": len(conflict_audit), "reconciled_research_candidate_count": reconciled, "local_csv": (output_dir / "akd88_energy_conflict_audit.csv").relative_to(ROOT).as_posix()}
+    tracked["identity_audit"] = {"count": len(identity_rows), "all_j_and_outer_orbital_consistent": all(r["j_match"] and r["outer_orbital_match"] for r in identity_rows), "local_csv": (output_dir / "akd88_identity_audit.csv").relative_to(ROOT).as_posix()}
+    tracked["tracked_scope_note"] = "Row-level NIST/ADF energies, wavelengths, A-values and identity tables remain local-only in the listed CSVs; tracked summary keeps counts, hashes and model-level aggregate results only."
+    write_json(TRACKED_SUMMARY, tracked)
     return summary
 
 

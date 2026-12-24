@@ -400,7 +400,13 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "status": "PASS" if all(checks.values()) else "CHECK",
     }
     write_json(output_dir / "summary.json", summary)
-    write_json(TRACKED_SUMMARY, summary)
+    tracked = dict(summary)
+    tracked["new_states"] = {"count": len(built["new_states"]), "state_ids": sorted(built["new_ids"]), "local_identity_csv": (output_dir / "akd87_identity_adjudication.csv").relative_to(ROOT).as_posix()}
+    tracked["identity_adjudication"] = {"count": len(built["identity_rows"]), "all_nearest_adf_candidate_consistent": all(r["nearest_energy_candidate_adf_index"] == r["adf_index"] for r in built["identity_rows"]), "local_csv": (output_dir / "akd87_identity_adjudication.csv").relative_to(ROOT).as_posix()}
+    tracked["skipped_collisional_transitions"] = {"count": len(built["skipped_collisional"]), "local_detail_note": "rows retained in local full summary.json only"}
+    tracked["channel_audit_local_csv"] = (output_dir / "akd87_channel_audit.csv").relative_to(ROOT).as_posix()
+    tracked["tracked_scope_note"] = "Per-state NIST/ADF energies and row-level identity tables remain local-only in the listed CSV/full summary; tracked summary keeps counts, hashes and model-level aggregate results only."
+    write_json(TRACKED_SUMMARY, tracked)
     return summary
 
 

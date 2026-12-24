@@ -509,7 +509,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         raise FileNotFoundError(f"AKD-82 CE output missing: {CE_DIR / 'net.cer'} and reduced fallback")
     ce_blocks = _parse_ce(ce_path)
     ce_processes = []
-    ce_stats = {"source": ce_path.relative_to(ROOT).as_posix(), "scope": ce_scope, "blocks": len(ce_blocks), "mapped_pairs": 0, "skipped_pairs": 0, "skipped_examples": [], "negative_col3_blocks": 0}
+    ce_stats = {"source": ce_path.relative_to(ROOT).as_posix(), "scope": ce_scope, "blocks": len(ce_blocks), "mapped_pairs": 0, "skipped_pairs": 0, "swapped_energy_order_pairs": 0, "skipped_examples": [], "negative_col3_blocks": 0, "detailed_balance_note": "deexcitation is constructed from FAC excitation using the calibrated gap and explicit degeneracies; detailed-balance verification checks this reconstruction identity, not independent FAC CE accuracy."}
     for block in ce_blocks:
         low_idx, up_idx = int(block["lower_index"]), int(block["upper_index"])
         if low_idx not in fac_to_state or up_idx not in fac_to_state or not block["rows"]:
@@ -527,6 +527,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             # Swap roles if calibrated energies reverse the FAC pair, keeping the upward rate as excitation.
             lid, uid = uid, lid
             e_lo, e_hi = e_hi, e_lo
+            ce_stats["swapped_energy_order_pairs"] += 1
         gap = e_hi - e_lo
         rates_printed = np.asarray([r[2] for r in block["rows"]], dtype=np.float64)
         if np.any(rates_printed < 0.0):
@@ -790,7 +791,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "note": "Comparison target is the established 53-state baseline; AKD-82 adds states/processes rather than modifying the baseline.",
         },
         "limitations": [
-            "High-Rydberg reservoir n>=7/l>=4 is a lumped scenario boundary; its radiative and collisional/ionization rates are not state-resolved and its collisional mixing is not separately resolved.",
+            "High-Rydberg reservoir (omitted bound levels beyond the 86 explicit states, including 6s/6p, n>=7 s/p/d, and 4g/5g RR channels where present) is a lumped scenario boundary; its radiative and ionization rates are not state-resolved and its internal collisional mixing is not separately resolved.",
+            "RR inflow uses AKD-81 tier12 n<=15+f/g (3.1738e-19 m3/s at 2 eV, about 34% below tier14 n<=20 4.8027e-19); higher-n RR convergence remains open and no tail extrapolation is applied.",
             "FAC CE/CI/RR/TR are distorted-wave theoretical candidates without near-threshold resonance structure; absolute CE/CEMaxwell rate convention follows FAC printed 10^-10 cm3/s conversion and remains research-candidate level.",
             "FAC 4g/5g configurations produced no structure levels in this FAC build; l>=4 states are represented only through the explicit 4f/5f channels and reservoir boundary; AKD-81 records the g probe limitation.",
             "No experimental E4-E6 validation and no production admission; all results are research_only.",

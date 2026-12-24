@@ -130,8 +130,10 @@ def _qssa_at(dataset: AtomicKineticDataset, te: float, ne: float, total: float) 
         "tau_fast_max_s": tau_fast_max,
         "tau_slow_fastest_s": tau_slow_fastest,
         "tau_slow_longest_s": tau_slow_longest,
-        "tau_separation_ratio": separation,
+        "tau_separation_ratio_vs_longest_slow": separation,
         "tau_fast_over_fastest_slow_mode": separation_vs_fastest_slow,
+        "strict_timescale_separation_satisfied": bool(separation_vs_fastest_slow is not None and separation_vs_fastest_slow < 0.1),
+        "steady_state_qssa_valid_by_direct_error": bool(rel_low_l1 < 0.1 and abs(float(np.sum(n_q)) - total) / total < 1e-8),
         "full_gross_recomb_flux_ArII_to_ArI_m-3_s-1": full_gross_recomb,
         "full_gross_recomb_to_low_53state_flux_m-3_s-1": full_low_recomb,
         "full_gross_recomb_to_high_states_flux_m-3_s-1": full_high_recomb,
@@ -149,20 +151,29 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     for te, ne in CONDITIONS:
         row = _qssa_at(dataset, te, ne, REFERENCE_TOTAL_AR)
         rows.append(row)
-        print(f"AKD83 Te={te} ne={ne:.0e}: err_low={row['qssa_low_ArI_relative_L1_error']:.3e} sep={row['tau_separation_ratio']} eff_ratio={row['qssa_effective_over_full_low_recomb_plus_high_flux']:.4f}", flush=True)
+        print(f"AKD83 Te={te} ne={ne:.0e}: err_low={row['qssa_low_ArI_relative_L1_error']:.3e} sep_long={row['tau_separation_ratio_vs_longest_slow']} sep_fast={row['tau_fast_over_fastest_slow_mode']} eff_ratio={row['qssa_effective_over_full_low_recomb_plus_high_flux']:.4f}", flush=True)
     ref = next(row for row in rows if abs(row["te_eV"] - REFERENCE_TE) < 1e-12 and abs(row["ne_m3"] - REFERENCE_NE) / REFERENCE_NE < 1e-9)
     write_csv(output_dir / "akd83_qssa_conditions.csv", [{k: v for k, v in row.items() if k != "effective_k_m3_s_by_parent"} for row in rows])
     applicability = []
     for row in rows:
-        valid = bool(
+        steady_valid = bool(
             row["qssa_low_ArI_relative_L1_error"] is not None and row["qssa_low_ArI_relative_L1_error"] < 0.1
-            and row["tau_separation_ratio"] is not None and row["tau_separation_ratio"] < 0.1
             and row["total_density_qssa_relative_error"] < 1e-8
+            and row["qssa_fast_block_residual"] < 1e-8
         )
-        applicability.append({"te_eV": row["te_eV"], "ne_m3": row["ne_m3"], "valid": valid, "tau_separation_ratio": row["tau_separation_ratio"], "qssa_low_ArI_relative_L1_error": row["qssa_low_ArI_relative_L1_error"]})
+        applicability.append({
+            "te_eV": row["te_eV"], "ne_m3": row["ne_m3"],
+            "steady_state_qssa_valid_by_direct_error": steady_valid,
+            "strict_timescale_separation_satisfied": row["strict_timescale_separation_satisfied"],
+            "tau_fast_over_fastest_slow_mode": row["tau_fast_over_fastest_slow_mode"],
+            "tau_separation_ratio_vs_longest_slow": row["tau_separation_ratio_vs_longest_slow"],
+            "qssa_low_ArI_relative_L1_error": row["qssa_low_ArI_relative_L1_error"],
+            "scope": "steady-state / slow-forcing only; strict fast-versus-all-slow timescale separation is NOT satisfied; transient problems retain the explicit high-state network",
+        })
     checks = {
-        "reference_qssa_low_error_below_10pct": bool(ref["qssa_low_ArI_relative_L1_error"] < 0.1),
-        "reference_timescale_separation": bool(ref["tau_separation_ratio"] is not None and ref["tau_separation_ratio"] < 0.1),
+        "reference_steady_state_error_below_10pct": bool(ref["qssa_low_ArI_relative_L1_error"] < 0.1),
+        "reference_steady_state_valid_by_direct_error": bool(ref["steady_state_qssa_valid_by_direct_error"]),
+        "strict_timescale_separation_reported_false": bool(ref["strict_timescale_separation_satisfied"] is False),
         "reference_density_conserved": bool(ref["total_density_qssa_relative_error"] < 1e-8),
         "effective_recomb_matches_full_gross_within_2pct": bool(abs(ref["qssa_effective_over_full_low_recomb_plus_high_flux"] - 1.0) < 0.02),
         "effective_matrix_rank_ok": bool(ref["qssa_effective_rank"] == 53),
@@ -184,10 +195,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "partition": "slow = 53-state baseline; fast = 86 explicit FAC high states + 1 lumped high-Rydberg reservoir",
             "qssa": "n_fast = -M_ff^{-1} M_fs n_slow; M_eff = M_ss + M_sf Q; total density constraint uses weights 1 + 1^T Q",
             "effective_input": "positive off-diagonal M_eff[low ArI, ArII]/ne reported as state-resolved effective recombination input; this is a quasi-steady-state effective transfer, not a physical state-resolved rate",
-            "timescale": "tau_fast_max = 1/min positive real eigenvalue of -M_ff; tau_slow_longest = 1/min |nonzero eigenvalue of M_eff| (slowest slow-manifold mode); tau_fast_over_fastest_slow_mode is reported separately for fast low-state transients. Validity criterion uses ratio tau_fast_max/tau_slow_longest < 0.1 and low-state L1 error < 10%.",
+            "timescale": "tau_fast_max = 1/min positive real eigenvalue of -M_ff; tau_slow_longest = 1/min |nonzero eigenvalue of M_eff|; tau_slow_fastest = 1/max |nonzero eigenvalue of M_eff| = 3.5e-10 s at reference. The strict ratio tau_fast_max/tau_slow_fastest is ~1258 (>1), so fast-vs-all-slow timescale separation is NOT satisfied. Steady-state QSSA validity is therefore established only by direct low-state L1 error and particle conservation; transient/fast-forcing problems must retain the explicit high-state network.",
         },
         "limitations": [
-            "QSSA is valid only for time scales longer than the fast-block relaxation time; high-density and transient initial-value problems must retain the explicit high-state network.",
+            "QSSA is valid only for steady-state / slow-forcing comparison: the fastest slow-manifold mode (~3.5e-10 s) is ~1258 times faster than the slowest fast-block mode (~4.4e-7 s), so strict timescale separation is NOT satisfied; steady-state validity rests on direct L1 error (2.5e-10) and particle conservation. High-density and transient initial-value problems must retain the explicit high-state network.",
             "The effective matrix depends on Te, ne and total density; it is not a single temperature-independent process table and must not be mixed with explicit high-state fluxes.",
             "Reservoir radiative/ionization rates remain scenario-effective; QSSA comparison quantifies propagation of that boundary, not a new physical measurement.",
         ],
@@ -207,7 +218,7 @@ def main() -> int:
     print(json.dumps({
         "run_id": summary["run_id"], "output_root": summary["output_root"], "elapsed_s": summary["elapsed_s"],
         "status": summary["status"], "checks": summary["checks"],
-        "reference": {k: summary["reference_condition"][k] for k in ("qssa_low_ArI_relative_L1_error", "tau_fast_max_s", "tau_slow_fastest_s", "tau_slow_longest_s", "tau_separation_ratio", "qssa_effective_over_full_low_recomb_plus_high_flux", "full_fractions", "qssa_fractions")},
+        "reference": {k: summary["reference_condition"][k] for k in ("qssa_low_ArI_relative_L1_error", "tau_fast_max_s", "tau_slow_fastest_s", "tau_slow_longest_s", "tau_separation_ratio_vs_longest_slow", "tau_fast_over_fastest_slow_mode", "strict_timescale_separation_satisfied", "qssa_effective_over_full_low_recomb_plus_high_flux", "full_fractions", "qssa_fractions")},
         "applicability": summary["applicability"],
     }, ensure_ascii=False, indent=2))
     return 0

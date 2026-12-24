@@ -174,7 +174,19 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     if rescale_rows:
         write_csv(output_dir / "akd84_cross_section_rescale_diagnostic.csv", rescale_rows)
     write_json(output_dir / "summary.json", summary)
-    write_json(TRACKED_SUMMARY, summary)
+    tracked = dict(summary)
+    td = dict(tracked["threshold_decomposition"])
+    low = dict(td["low_state_nist_minus_fac"])
+    low["rows"] = {"count": len(low.get("rows", [])), "local_csv": (output_dir / "akd84_low_state_offsets.csv").relative_to(ROOT).as_posix()}
+    td["low_state_nist_minus_fac"] = low
+    tracked["threshold_decomposition"] = td
+    oc = dict(tracked["options_compared"])
+    raw = dict(oc["raw_FAC_energies"])
+    raw["example_inverted_high_levels"] = {"count": len(raw.get("example_inverted_high_levels", [])), "local_detail_note": "row-level examples retained in local full summary.json only"}
+    oc["raw_FAC_energies"] = raw
+    tracked["options_compared"] = oc
+    tracked["tracked_scope_note"] = "Row-level per-state NIST/FAC energies remain local-only in the listed CSV/full summary; tracked summary keeps aggregate offset statistics, counts, hashes and conclusions only."
+    write_json(TRACKED_SUMMARY, tracked)
     return summary
 
 

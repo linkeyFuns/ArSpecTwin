@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-89 A-E unified Hub research CR datasets with isolated high-Rydberg, no-new-DR, extended Ar II and combined factors",
   "date": "2026-12-25",
-  "run_id": "4442ac8b8e92",
-  "output_root": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92",
-  "elapsed_s": 16.023891499993624,
+  "run_id": "1d0d6577fd75",
+  "output_root": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75",
+  "elapsed_s": 16.707934900012333,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -13,9 +13,9 @@
   },
   "datasets": {
     "A_baseline": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_A_baseline_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_baseline_dataset.json",
       "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_A_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_provenance.csv",
       "level_count": 53,
       "transition_count": 122,
       "kinetic_process_count": 1368,
@@ -49,14 +49,14 @@
       }
     },
     "B_high_rydberg": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_B_high_rydberg_dataset.json",
-      "dataset_sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_B_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_high_rydberg_dataset.json",
+      "dataset_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_provenance.csv",
       "level_count": 140,
       "transition_count": 4366,
       "kinetic_process_count": 11794,
       "corresponds_to_AKD78": "extends AKD78 C/D high-Rydberg boundary with AKD-82 cascade/reionization network",
-      "source_run_id": "22033c0442b0",
+      "source_run_id": "b247032590ef",
       "quality_research_state": "research_scenario_usable_with_explicit_warnings",
       "quality_strict_accepted": false,
       "metrics_at_2eV": {
@@ -86,9 +86,9 @@
       }
     },
     "C_no_new_DR_admitted": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_C_no_new_dr_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_no_new_dr_dataset.json",
       "dataset_sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_C_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_provenance.csv",
       "level_count": 53,
       "transition_count": 122,
       "kinetic_process_count": 1368,
@@ -123,14 +123,14 @@
       }
     },
     "D_extended_ar2_network": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_D_extended_ar2_dataset.json",
-      "dataset_sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_D_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_extended_ar2_dataset.json",
+      "dataset_sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_provenance.csv",
       "level_count": 65,
       "transition_count": 201,
       "kinetic_process_count": 2346,
       "corresponds_to_AKD78": "new AKD-87 4p 2D*/2P*, T34 and 8 high Ar II states network (A/C baseline plus Ar II extension)",
-      "source_run_id": "eb836e562c35",
+      "source_run_id": "93e33dc97a2e",
       "quality_research_state": "research_scenario_usable_with_explicit_warnings",
       "quality_strict_accepted": false,
       "metrics_at_2eV": {
@@ -160,9 +160,9 @@
       }
     },
     "E_all_research_combined": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_E_all_research_combined_dataset.json",
-      "dataset_sha256": "01d9e87dd9409562f707db6639cfd0273ddf64708aa4383bafd72f90fb6914e0",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-4442ac8b8e92/akd89_E_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_all_research_combined_dataset.json",
+      "dataset_sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_provenance.csv",
       "level_count": 152,
       "transition_count": 4466,
       "kinetic_process_count": 12852,

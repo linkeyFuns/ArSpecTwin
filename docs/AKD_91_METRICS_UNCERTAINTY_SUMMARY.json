@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-91 physical metrics, nonnegative acceptance fix, true metastable/resonance statistics, independent process-flux closure and uncertainty budget",
   "date": "2026-12-25",
-  "run_id": "b759295313b7",
-  "output_root": "outputs/akd01-akd07/runs/akd91-b759295313b7",
-  "elapsed_s": 1.3485399000055622,
+  "run_id": "ebbc36b84de9",
+  "output_root": "outputs/akd01-akd07/runs/akd91-ebbc36b84de9",
+  "elapsed_s": 1.3059290000237525,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -388,7 +388,7 @@
     },
     {
       "block": "High-state QSSA reduction vs explicit",
-      "quantification": "reference low-ArI L1 error 2.477e-10; tau_separation 6.248457464750255e-08; effective/full gross recomb ratio 0.9937239282657464",
+      "quantification": "reference low-ArI L1 error 2.477e-10; tau_fast/tau_slow_fastest 1258.2413815271323 (strict timescale separation false); tau_fast/tau_slow_longest 6.248457464750255e-08; effective/full gross recomb ratio 0.9937239282657464; steady-state QSSA justified by direct L1 error, transients explicit",
       "status": "bias_quantified_at_reference",
       "evidence": "AKD-83"
     }

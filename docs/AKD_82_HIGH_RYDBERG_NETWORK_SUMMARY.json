@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-82 extended Ar I/Ar II CR candidate with explicit high-Rydberg cascade, collisional mixing and reionization",
   "date": "2026-12-25",
-  "run_id": "22033c0442b0",
-  "output_root": "outputs/akd01-akd07/runs/akd82-22033c0442b0",
-  "elapsed_s": 17.211253699992085,
+  "run_id": "b247032590ef",
+  "output_root": "outputs/akd01-akd07/runs/akd82-b247032590ef",
+  "elapsed_s": 17.29248840000946,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -11,9 +11,9 @@
     "ne_m3": 1e+17,
     "total_ar_m3": 1e+18
   },
-  "dataset_path": "outputs/akd01-akd07/runs/akd82-22033c0442b0/akd82_extended_network_dataset.json",
-  "dataset_sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169",
-  "provenance_csv": "outputs/akd01-akd07/runs/akd82-22033c0442b0/akd82_process_provenance.csv",
+  "dataset_path": "outputs/akd01-akd07/runs/akd82-b247032590ef/akd82_extended_network_dataset.json",
+  "dataset_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
+  "provenance_csv": "outputs/akd01-akd07/runs/akd82-b247032590ef/akd82_process_provenance.csv",
   "provenance_sha256": "1c99d6b74194457406a537b37a1ccfcdcc153a3b0437fd1f0a9af81e2b9d41c8",
   "level_count": 140,
   "transition_count": 4366,
@@ -228,8 +228,10 @@
     "blocks": 4945,
     "mapped_pairs": 4945,
     "skipped_pairs": 0,
+    "swapped_energy_order_pairs": 0,
     "skipped_examples": [],
-    "negative_col3_blocks": 0
+    "negative_col3_blocks": 0,
+    "detailed_balance_note": "deexcitation is constructed from FAC excitation using the calibrated gap and explicit degeneracies; detailed-balance verification checks this reconstruction identity, not independent FAC CE accuracy."
   },
   "radiative_audit": {
     "fac_transition_rows": 4219,
@@ -693,7 +695,8 @@
     "note": "Comparison target is the established 53-state baseline; AKD-82 adds states/processes rather than modifying the baseline."
   },
   "limitations": [
-    "High-Rydberg reservoir n>=7/l>=4 is a lumped scenario boundary; its radiative and collisional/ionization rates are not state-resolved and its collisional mixing is not separately resolved.",
+    "High-Rydberg reservoir (omitted bound levels beyond the 86 explicit states, including 6s/6p, n>=7 s/p/d, and 4g/5g RR channels where present) is a lumped scenario boundary; its radiative and ionization rates are not state-resolved and its internal collisional mixing is not separately resolved.",
+    "RR inflow uses AKD-81 tier12 n<=15+f/g (3.1738e-19 m3/s at 2 eV, about 34% below tier14 n<=20 4.8027e-19); higher-n RR convergence remains open and no tail extrapolation is applied.",
     "FAC CE/CI/RR/TR are distorted-wave theoretical candidates without near-threshold resonance structure; absolute CE/CEMaxwell rate convention follows FAC printed 10^-10 cm3/s conversion and remains research-candidate level.",
     "FAC 4g/5g configurations produced no structure levels in this FAC build; l>=4 states are represented only through the explicit 4f/5f channels and reservoir boundary; AKD-81 records the g probe limitation.",
     "No experimental E4-E6 validation and no production admission; all results are research_only."

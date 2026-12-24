@@ -89,7 +89,13 @@ def _transient_extended(dataset: AtomicKineticDataset, dataset_name: str, te: fl
     levels = list(dataset.snapshot.levels)
     index = {sid: i for i, sid in enumerate(state_ids)}
     ground = next(level.level_id for level in levels if level.species == "ArI" and (level.configuration or "").replace(".", "") == "3s23p6")
-    metastable = [level.level_id for level in levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
+    ar1_4s = [level.level_id for level in levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
+    level_by_id = {level.level_id: level for level in levels}
+    # True metastables are the three 4s 3P-like states; exclude the 2[1/2]* J=1 resonance state (T05).
+    metastable = [
+        sid for sid in ar1_4s
+        if not ("2[1/2]*" in str(level_by_id[sid].term or "") and str(level_by_id[sid].j_value or "").strip() == "1")
+    ]
     y0 = np.zeros(len(state_ids), dtype=np.float64)
     if high_metastable:
         y0[index[ground]] = 0.8 * total
@@ -104,12 +110,14 @@ def _transient_extended(dataset: AtomicKineticDataset, dataset_name: str, te: fl
     vis_rad = []
     ar1_fracs = []
     pop_series = []
+    pre_projection_errors = []
     for t in times:
         y = np.asarray(expm(solved["matrix"] * float(t)) @ y0, dtype=np.float64) if t > 0 else y0.copy()
-        mass = float(y.sum())
-        if not np.isfinite(mass) or mass <= 0.0:
+        raw_mass = float(y.sum())
+        if not np.isfinite(raw_mass) or raw_mass <= 0.0:
             raise ValueError("transient mass invalid")
-        y *= total / mass
+        pre_projection_errors.append(abs(raw_mass - total) / total)
+        y *= total / raw_mass
         y = np.maximum(y, 0.0)
         pop_series.append(y)
         ar1_fracs.append(float(sum(y[i] for i, level in enumerate(levels) if level.species == "ArI") / total))
@@ -123,25 +131,43 @@ def _transient_extended(dataset: AtomicKineticDataset, dataset_name: str, te: fl
                 line_vis += value
         full_rad.append(line_full)
         vis_rad.append(line_vis)
+    def ar1_at(t: float) -> float:
+        y = np.asarray(expm(solved["matrix"] * float(t)) @ y0, dtype=np.float64)
+        return float(sum(y[i] for i, level in enumerate(levels) if level.species == "ArI") / total)
     relax_time = None
-    for t, val in zip(times, ar1_fracs, strict=True):
+    relax_resolution = None
+    for k, (t, val) in enumerate(zip(times, ar1_fracs, strict=True)):
         if abs(val - steady_ar1) <= 0.01:
-            relax_time = float(t)
+            if k == 0:
+                relax_time = 0.0
+            else:
+                lo, hi = float(times[k - 1]), float(t)
+                for _ in range(10):
+                    mid = 0.5 * (lo + hi)
+                    if abs(ar1_at(mid) - steady_ar1) <= 0.01:
+                        hi = mid
+                    else:
+                        lo = mid
+                relax_time = hi
+                relax_resolution = hi - lo
             break
     full_integral = float(np.trapezoid(np.asarray(full_rad), times))
     vis_integral = float(np.trapezoid(np.asarray(vis_rad), times))
     mass_error = max(abs(float(y.sum()) - total) / total for y in pop_series)
     return {
         "dataset": dataset_name, "case": "metastable_20pct_4s" if high_metastable else "ground", "te_eV": te, "ne_m3": ne, "total_ar_m3": total,
+        "metastable_state_ids": sorted(metastable),
         "steady_ArI_fraction": steady_ar1,
         "initial_ArI_fraction": ar1_fracs[0],
         "final_ArI_fraction": ar1_fracs[-1],
         "relaxation_time_to_1pct_of_steady_s": relax_time,
+        "relaxation_time_bisection_resolution_s": relax_resolution,
         "time_integrated_full_band_radiance_J_m2_sr": full_integral,
         "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": vis_integral,
+        "pre_projection_mass_relative_error_max": max(pre_projection_errors),
         "max_mass_relative_error_after_projection": mass_error,
         "n_time_points": len(times),
-        "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only.",
+        "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only.",
     }
 
 
@@ -237,8 +263,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "transients": transient_rows,
         "independence_note": "State-resolved process flux balance is computed from actual up/down processes and radiative transitions, not from the same-line radiance identity. The line-sum versus radiative-energy-flux identity is retained only as a bookkeeping check and is not the independent closure test.",
         "model_domain": {
-            "Ar_III_dominant_conditions": [r["condition"] for r in rows if r["ArIII_dominant"]][:20],
-            "statement": "At 3 eV (and some high-density/high-total conditions) Ar III becomes dominant; the model does not include Ar IV+ and is explicitly outside the Ar I/Ar II closure target. No Ar IV+ extension was added.",
+            "Ar_III_dominant_conditions": [
+                {"dataset": r["dataset"], "condition": r["condition"], "te_eV": r["te_eV"], "fraction_ArIII": r["fraction_ArIII"]}
+                for r in rows if r["ArIII_dominant"]
+            ],
+            "statement": "Ar III > 50% occurs at elevated electron temperature (2.5 eV for A/B; 3 eV for A/B/D/E and 3 eV quasi-neutral), not as a high-density/high-total-density artifact of the fixed-ne scan; the model does not include Ar IV+ and is explicitly outside the Ar I/Ar II closure target. No Ar IV+ extension was added.",
         },
         "checks": checks,
         "status": "PASS" if all(checks.values()) else "CHECK",
@@ -261,7 +290,7 @@ def main() -> int:
         "status": summary["status"], "checks": summary["checks"],
         "condition_count": summary["condition_count"],
         "reference": {r["dataset"]: {"fractions": {"ArI": r["fraction_ArI"], "ArII": r["fraction_ArII"], "ArIII": r["fraction_ArIII"]}, "visible": r["visible_NIR_300_900_line_sum_W_m2_sr"], "full": r["full_band_line_sum_W_m2_sr"], "state_balance": r["state_balance_relative_to_gross"]} for r in summary["reference_condition_rows"]},
-        "transients": [{k: r[k] for k in ("dataset", "case", "relaxation_time_to_1pct_of_steady_s", "time_integrated_visible_NIR_300_900_radiance_J_m2_sr", "max_mass_relative_error_after_projection")} for r in summary["transients"]],
+        "transients": [{k: r[k] for k in ("dataset", "case", "metastable_state_ids", "relaxation_time_to_1pct_of_steady_s", "relaxation_time_bisection_resolution_s", "time_integrated_visible_NIR_300_900_radiance_J_m2_sr", "pre_projection_mass_relative_error_max", "max_mass_relative_error_after_projection")} for r in summary["transients"]],
         "domain": summary["model_domain"],
     }, ensure_ascii=False, indent=2))
     return 0

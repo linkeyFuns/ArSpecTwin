@@ -177,8 +177,8 @@ def _parse_dr_txt(path: Path) -> list[dict[str, Any]]:
                     "ibase": int(parts[4]), "flev": int(parts[5]), "fbase": int(parts[6]),
                     "vn": int(parts[7]), "vl": int(parts[8]),
                     "resonance_energy_eV": float(parts[9]),
-                    "autoionization_rate_s": float(parts[11]),
-                    "total_rate_s": float(parts[12]),
+                    "partial_autoionization_rate_to_parent_s": float(parts[11]),
+                    "total_autoionization_rate_s": float(parts[12]),
                     "radiative_branching_ratio": float(parts[13]),
                 })
             except ValueError:
@@ -234,7 +234,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "count_below_1eV": window_count(energies, 0.0, 1.0),
             "count_1_to_4p5eV": window_count(energies, 1.0, 4.5),
             "count_above_4p5eV": window_count(energies, 4.5, 1e9),
-            "autoionization_rate_min_max_s": [min(r["autoionization_rate_s"] for r in rows), max(r["autoionization_rate_s"] for r in rows)] if rows else None,
+            "autoionization_rate_min_max_s": [min(r["total_autoionization_rate_s"] for r in rows), max(r["total_autoionization_rate_s"] for r in rows)] if rows else None,
+            "partial_autoionization_rate_to_parent_min_max_s": [min(r["partial_autoionization_rate_to_parent_s"] for r in rows), max(r["partial_autoionization_rate_to_parent_s"] for r in rows)] if rows else None,
             "radiative_branching_median": float(np.median([r["radiative_branching_ratio"] for r in rows])) if rows else None,
             "radiative_branching_max": max((r["radiative_branching_ratio"] for r in rows), default=None),
             "bound_configuration_counts": dict(sorted(Counter(r["bound_configuration"] for r in rows).items())),
@@ -257,7 +258,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                     continue
                 w = math.exp(-e / te)
                 g_res = rec["bound_two_j"] + 1
-                a_a = rec["autoionization_rate_s"]
+                a_a = rec["total_autoionization_rate_s"]
                 br = rec["radiative_branching_ratio"]
                 weight_sum += w
                 auto_w += w * a_a
@@ -278,7 +279,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "isolated_resonance_dr_candidate_m3_s": float(alpha),
             "detailed_balance_capture_width_m3_s": float(capture_weighted),
             "independent_crm_drfit_parent0_m3_s": (drfit_by_temp.get("parent0", {}).get(str(te), None) or 0.0) * 1e-16,
-            "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone.",
+            "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone.",
         })
     config_energy_ranges = {}
     for name, conf in DE_CONFIGS.items():
@@ -314,6 +315,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "production_admission": False,
         "configurations": {"target": TARGET_CONFIG, "fine_structure_parents": parent_map, "bound_reference_configurations": BOUND_CONFIGS, "doubly_excited_configurations": DE_CONFIGS},
         "crm": {
+            "column_semantics": "DR table columns 11/12/13 are: partial autoionization rate to selected parent, total autoionization rate (sum over parents within rounding), and radiative branching probability; total AI is used for thermal competition and DR candidate.",
             "charge_warning_hits": charge_warning_hits,
             "charge_warning_resolved": len(charge_warning_hits) == 0,
             "method": "Separate 17e-only ar2.en and combined 18e+17e ar1c.en/ar1c.ai/ar1c.tr files; two independent CRM sessions for parent 0 and parent 1 produce DRStrength tables without the shared-file charge-state mismatch.",

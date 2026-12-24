@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-84 FAC threshold offset decomposition, energy calibration options, integration/grid and metastable flux diagnostics",
   "date": "2026-12-25",
-  "run_id": "11d42e95d143",
-  "output_root": "outputs/akd01-akd07/runs/akd84-11d42e95d143",
-  "elapsed_s": 14.213487500004703,
+  "run_id": "2cf3a2186ec6",
+  "output_root": "outputs/akd01-akd07/runs/akd84-2cf3a2186ec6",
+  "elapsed_s": 14.236678599991137,
   "research_only": true,
   "production_admission": false,
   "threshold_decomposition": {
@@ -18,106 +18,10 @@
       "mean": 1.0276451778571432,
       "std": 0.1938371147923958,
       "median": 1.1033235600000006,
-      "rows": [
-        {
-          "target_state_id": "ArI:T02",
-          "fac_index": 1,
-          "fac_energy_eV": 10.6040647,
-          "nist_energy_eV": 11.54835442,
-          "nist_minus_fac_eV": 0.9442897200000004
-        },
-        {
-          "target_state_id": "ArI:T03",
-          "fac_index": 2,
-          "fac_energy_eV": 10.6924925,
-          "nist_energy_eV": 11.62359272,
-          "nist_minus_fac_eV": 0.9311002199999994
-        },
-        {
-          "target_state_id": "ArI:T04",
-          "fac_index": 3,
-          "fac_energy_eV": 10.7789345,
-          "nist_energy_eV": 11.72316039,
-          "nist_minus_fac_eV": 0.9442258900000002
-        },
-        {
-          "target_state_id": "ArI:T05",
-          "fac_index": 4,
-          "fac_energy_eV": 10.9554307,
-          "nist_energy_eV": 11.82807116,
-          "nist_minus_fac_eV": 0.8726404599999995
-        },
-        {
-          "target_state_id": "ArI:T06",
-          "fac_index": 5,
-          "fac_energy_eV": 11.7510907,
-          "nist_energy_eV": 12.9070153,
-          "nist_minus_fac_eV": 1.1559245999999987
-        },
-        {
-          "target_state_id": "ArI:T07",
-          "fac_index": 6,
-          "fac_energy_eV": 11.9370361,
-          "nist_energy_eV": 13.07571571,
-          "nist_minus_fac_eV": 1.1386796100000005
-        },
-        {
-          "target_state_id": "ArI:T08",
-          "fac_index": 7,
-          "fac_energy_eV": 11.9808527,
-          "nist_energy_eV": 13.09487256,
-          "nist_minus_fac_eV": 1.1140198600000009
-        },
-        {
-          "target_state_id": "ArI:T09",
-          "fac_index": 8,
-          "fac_energy_eV": 12.0324412,
-          "nist_energy_eV": 13.15314387,
-          "nist_minus_fac_eV": 1.12070267
-        },
-        {
-          "target_state_id": "ArI:T10",
-          "fac_index": 9,
-          "fac_energy_eV": 12.0699419,
-          "nist_energy_eV": 13.1717777,
-          "nist_minus_fac_eV": 1.1018358
-        },
-        {
-          "target_state_id": "ArI:T12",
-          "fac_index": 10,
-          "fac_energy_eV": 12.1607389,
-          "nist_energy_eV": 13.28263902,
-          "nist_minus_fac_eV": 1.1219001199999994
-        },
-        {
-          "target_state_id": "ArI:T15",
-          "fac_index": 11,
-          "fac_energy_eV": 12.1900114,
-          "nist_energy_eV": 13.47988682,
-          "nist_minus_fac_eV": 1.2898754200000013
-        },
-        {
-          "target_state_id": "ArI:T13",
-          "fac_index": 12,
-          "fac_energy_eV": 12.1994004,
-          "nist_energy_eV": 13.30222747,
-          "nist_minus_fac_eV": 1.10282707
-        },
-        {
-          "target_state_id": "ArI:T14",
-          "fac_index": 13,
-          "fac_energy_eV": 12.224037,
-          "nist_energy_eV": 13.32785705,
-          "nist_minus_fac_eV": 1.1038200500000013
-        },
-        {
-          "target_state_id": "ArI:T11",
-          "fac_index": 14,
-          "fac_energy_eV": 12.8278471,
-          "nist_energy_eV": 13.2730381,
-          "nist_minus_fac_eV": 0.4451910000000012
-        }
-      ]
+      "rows": {
+        "count": 14,
+        "local_csv": "outputs/akd01-akd07/runs/akd84-2cf3a2186ec6/akd84_low_state_offsets.csv"
+      }
     },
     "akd81_tier_ground_threshold_offsets_eV": {
       "tier12_n15_fg": 1.0666118999999998,
@@ -130,58 +34,10 @@
       "description": "Use raw FAC energies for high states with NIST low-state energies",
       "high_levels_below_max_low_4p_energy_count": 22,
       "max_low_nist_energy_eV": 13.47988682,
-      "example_inverted_high_levels": [
-        {
-          "fac_index": 15,
-          "fac_energy_eV": 12.9090744,
-          "configuration": "3p5.5s1"
-        },
-        {
-          "fac_index": 16,
-          "fac_energy_eV": 12.9148929,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 17,
-          "fac_energy_eV": 12.9272269,
-          "configuration": "3p5.5s1"
-        },
-        {
-          "fac_index": 18,
-          "fac_energy_eV": 12.9499015,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 19,
-          "fac_energy_eV": 12.9764127,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 20,
-          "fac_energy_eV": 12.9863728,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 21,
-          "fac_energy_eV": 12.9999433,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 22,
-          "fac_energy_eV": 13.0329597,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 23,
-          "fac_energy_eV": 13.0643973,
-          "configuration": "3p5.3d1"
-        },
-        {
-          "fac_index": 24,
-          "fac_energy_eV": 13.0882109,
-          "configuration": "3p5.5s1"
-        }
-      ],
+      "example_inverted_high_levels": {
+        "count": 10,
+        "local_detail_note": "row-level examples retained in local full summary.json only"
+      },
       "verdict": "rejected for the mixed 53-state model because positive-gap high-to-4p transitions become inverted; retained as raw reference"
     },
     "uniform_threshold_energy_shift": {
@@ -333,5 +189,6 @@
     "integration_audit_present": true,
     "akd82_uses_shifted_energy_and_records_metastable": true
   },
-  "status": "PASS"
+  "status": "PASS",
+  "tracked_scope_note": "Row-level per-state NIST/FAC energies remain local-only in the listed CSV/full summary; tracked summary keeps aggregate offset statistics, counts, hashes and conclusions only."
 }

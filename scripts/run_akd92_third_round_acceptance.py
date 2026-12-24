@@ -83,7 +83,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     matrix = [
         {"task": "AKD-81", "dimension": "RR high-l/high-n convergence, thresholds, integration", "status": "NOT_CONVERGED" if not s81.get("convergence_criterion", {}).get("converged") else "CONVERGED", "run_id": s81.get("run_id"), "evidence": f"tier12 n<=15+f {s81.get('tiers', {}).get('tier12_n15_fg', {}).get('rr_rate_at_2eV_m3_s'):.4e}, tier13 n16 {s81.get('tiers', {}).get('tier13_n16', {}).get('rr_rate_at_2eV_m3_s'):.4e}, tier14 n20 {s81.get('tiers', {}).get('tier14_n20', {}).get('rr_rate_at_2eV_m3_s'):.4e} m3/s; last adjacent change {100*float(s81.get('last_step_relative_change_at_2eV') or 0.0):+.1f}%; max temperature change {100*float(s81.get('max_abs_temperature_change_vs_tier11') or 0.0):+.1f}%; p={s81.get('high_n_asymptotic', {}).get('power_law_exponent_p')}"},
         {"task": "AKD-82", "dimension": "Explicit high-Rydberg cascade/collision/reionization extended CR candidate", "status": "PASS" if s82.get("status") == "PASS" else "CHECK", "run_id": s82.get("run_id"), "evidence": f"{s82.get('level_count')} levels, {s82.get('transition_count')} radiative, {s82.get('kinetic_process_count')} kinetic; 86 explicit high levels + reservoir; fraction high={s82.get('at_2eV', {}).get('fraction_high_rydberg_total'):.3e}; cascade->low flux {s82.get('at_2eV', {}).get('high_state_cascade_to_low_flux_m-3_s-1'):.3e}, reionization flux {s82.get('at_2eV', {}).get('high_state_reionization_flux_m-3_s-1'):.3e} m-3 s-1; ArI/II/III={s82.get('at_2eV', {}).get('fractions', {})}"},
-        {"task": "AKD-83", "dimension": "QSSA effective low-state recombination input vs explicit network", "status": s83.get("status"), "run_id": s83.get("run_id"), "evidence": f"reference low-ArI L1 error {s83.get('reference_condition', {}).get('qssa_low_ArI_relative_L1_error'):.3e}; tau_fast_max {s83.get('reference_condition', {}).get('tau_fast_max_s')} s; separation {s83.get('reference_condition', {}).get('tau_separation_ratio')}; effective/full gross {s83.get('reference_condition', {}).get('qssa_effective_over_full_low_recomb_plus_high_flux'):.4f}"},
+        {"task": "AKD-83", "dimension": "QSSA effective low-state recombination input vs explicit network", "status": s83.get("status"), "run_id": s83.get("run_id"), "evidence": f"reference low-ArI L1 error {s83.get('reference_condition', {}).get('qssa_low_ArI_relative_L1_error'):.3e}; tau_fast_max {s83.get('reference_condition', {}).get('tau_fast_max_s')} s; fastest slow mode ratio {s83.get('reference_condition', {}).get('tau_fast_over_fastest_slow_mode')} (strict separation false); longest slow ratio {s83.get('reference_condition', {}).get('tau_separation_ratio_vs_longest_slow')}; effective/full gross {s83.get('reference_condition', {}).get('qssa_effective_over_full_low_recomb_plus_high_flux'):.4f}; steady-state only, transient explicit retained"},
         {"task": "AKD-84", "dimension": "FAC threshold offset, calibration options, grid/integration/metastable checks", "status": s84.get("status"), "run_id": s84.get("run_id"), "evidence": f"FAC-NIST IP offset {s84.get('threshold_decomposition', {}).get('nist_minus_fac_offset_eV'):.6f} eV; raw mixed inversions {s84.get('options_compared', {}).get('raw_FAC_energies', {}).get('high_levels_below_max_low_4p_energy_count')} -> shifted {s84.get('options_compared', {}).get('uniform_threshold_energy_shift', {}).get('high_levels_below_max_low_4p_energy_count_after_shift')}; cross-section rescale diagnostics kept separate"},
         {"task": "AKD-85", "dimension": "Two-parent Ar II DR resonance network, CRM charge fix, low-energy DR", "status": "OPEN_LOW_ENERGY" if s85.get("low_energy_status", {}).get("status") == "OPEN_UNRESOLVED" else s85.get("status"), "run_id": s85.get("run_id"), "evidence": f"charge warning hits {len(s85.get('crm', {}).get('charge_warning_hits', []))}; parent records {s85.get('parents', {}).get('ArII:T01', {}).get('record_count')}+{s85.get('parents', {}).get('ArII:T02', {}).get('record_count')}; 1-4.5 eV resonances 0+0; lowest {s85.get('low_energy_status', {}).get('lowest_resonance_eV')} eV; no new DR admitted"},
         {"task": "AKD-86", "dimension": "Ar I ground ionization source decomposition and scenario retention", "status": s86.get("status"), "run_id": s86.get("run_id"), "evidence": f"ca09/dere07 at 2 eV {s86.get('source_decomposition', {}).get('adf07_ca09', {}).get('ratio_to_dere07_at_2eV'):.2f}x, threshold share {100*s86.get('source_decomposition', {}).get('adf07_ca09', {}).get('threshold_share_of_log_ratio_at_2eV'):.3f}%, residual {s86.get('source_decomposition', {}).get('adf07_ca09', {}).get('non_threshold_residual_at_2eV'):.2f}x; dere07 baseline + ca09 bound + independent scenarios retained"},
@@ -115,14 +115,72 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "akd82_output_root": s82_run,
         "akd85_output_root": s85_run,
     }
+    tracked_backup = _git(["ls-files", "--", backup["backup_directory_local"]])
+    tracked_raw_lines = [line for line in _git(["ls-files", "--", "data/raw"]).splitlines() if line and line != "data/raw/.gitkeep"]
+    tracked_raw = " ".join(tracked_raw_lines)
+    backup_hashes_ok = all(
+        (not item.get("present")) or (sha256_file(ROOT / item["source_path"]) == item.get("sha256") and sha256_file(ROOT / item["backup_path_local"]) == item.get("backup_sha256"))
+        for item in backup["files"]
+    )
+    tracked_88 = _load(SUMMARIES["AKD_88"])
+    tracked_87 = _load(SUMMARIES["AKD_87"])
+    tracked_84 = _load(SUMMARIES["AKD_84"])
+    row_tables_removed = (
+        isinstance(tracked_88.get("missing_A_audit"), dict)
+        and isinstance(tracked_88.get("energy_order_conflict_audit"), dict)
+        and isinstance(tracked_88.get("identity_audit"), dict)
+        and isinstance(tracked_87.get("new_states"), dict)
+        and isinstance(tracked_87.get("identity_adjudication"), dict)
+        and isinstance(tracked_84.get("threshold_decomposition", {}).get("low_state_nist_minus_fac", {}).get("rows"), dict)
+    )
+    gaps = summary_gaps = [
+        "RR n>=16/higher-l/Rydberg tail not converged (AKD-81; no 5% plateau; no tail extrapolation).",
+        "Low-energy Ar II DR below 4.5 eV unresolved (AKD-85; bounded negative probe only; no new DR admitted, not claimed zero).",
+        "FAC high-l g configurations absent in the explicit AKD-82 network build; 4f/5f + scenario reservoir represent l>=4 boundary.",
+        "High-Rydberg reservoir (omitted levels beyond 86 explicit states, including 6s/6p, n>=7 s/p/d and 4g/5g RR channels where present) is a transparent scenario boundary, not state-resolved data.",
+        "No licensed E4-E6 experimental validation; no production admission; no independent human-bound read-only review completion automatically marked.",
+    ]
+    acceptance_summary = {
+        "RR_high_l_n_convergence": "NOT_CONVERGED",
+        "high_rydberg_cascade_reionization_candidate": "PASS_RESEARCH_CANDIDATE",
+        "QSSA_effective_comparison": s83.get("status"),
+        "threshold_calibration_separation": s84.get("status"),
+        "DR_low_energy": "OPEN_UNRESOLVED",
+        "ground_ionization_decomposition": s86.get("status"),
+        "extended_ArII_key_network": s87.get("status"),
+        "network_gap_repair": s88.get("status"),
+        "unified_datasets_A_to_E": s89.get("status"),
+        "multi_condition_transient": s90.get("status"),
+        "metrics_uncertainty": s91.get("status"),
+        "independent_read_only_review": "OPEN_PENDING_HUMAN_BOUND_FINAL_REVIEW",
+        "experimental_E4_E6": "OPEN",
+        "production_admission": "NOT_ADMITTED",
+    }
     checks = {
         "five_A_to_E_datasets_exist_and_hash_match": len(hub_checks) == 5 and all(hub_checks.values()),
         "all_task_summaries_present_and_valid_status": all(payload[k].get("status") in ("PASS", "COMPLETED", "OPEN_LOW_ENERGY") for k in payload) and not any(v is None for v in artifact_hashes["raw_restricted_sha256"].values()),
         "frozen_contract_blob_unchanged": contract_blob == EXPECTED_CONTRACT_BLOB,
         "no_production_admission": all(payload[k].get("production_admission") is False for k in payload),
-        "explicit_gaps_recorded": True,
-        "restricted_backup_local_not_tracked": backup["backup_directory_local"].startswith("outputs/") and all(not item.get("tracked", False) for item in backup["files"]),
-        "review_not_auto_marked": True,
+        "explicit_gaps_recorded": (
+            len(gaps) >= 4
+            and any("RR" in item for item in gaps)
+            and any("DR" in item for item in gaps)
+            and any("E4-E6" in item for item in gaps)
+            and any(r["task"] == "AKD-81" and r["status"] == "NOT_CONVERGED" for r in matrix)
+            and any(r["task"] == "AKD-85" and r["status"] == "OPEN_LOW_ENERGY" for r in matrix)
+        ),
+        "restricted_backup_local_not_tracked": bool(
+            backup["backup_directory_local"].startswith("outputs/")
+            and tracked_backup == ""
+            and tracked_raw == ""
+            and backup_hashes_ok
+        ),
+        "tracked_summaries_row_level_restricted_tables_removed": row_tables_removed,
+        "review_not_auto_marked": bool(
+            str(acceptance_summary.get("independent_read_only_review", "")).startswith("OPEN_PENDING")
+            and all("reviewed" not in payload[k] for k in payload)
+            and next(r for r in matrix if r["task"] == "AKD-92")["status"] == "PASS_PENDING_INDEPENDENT_REVIEW"
+        ),
     }
     summary = {
         "milestone": "AKD-92 third-round acceptance matrix and closeout (AKD-81..92)",
@@ -135,22 +193,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "git": {"branch": branch, "head": head, "status_short": status_short, "note": "Head recorded at generation time; final commit and review must bind a fixed commit after any follow-up fixes."},
         "contract_v2_blob": contract_blob,
         "contract_v2_expected_blob": EXPECTED_CONTRACT_BLOB,
-        "acceptance_summary": {
-            "RR_high_l_n_convergence": "NOT_CONVERGED",
-            "high_rydberg_cascade_reionization_candidate": "PASS_RESEARCH_CANDIDATE",
-            "QSSA_effective_comparison": s83.get("status"),
-            "threshold_calibration_separation": s84.get("status"),
-            "DR_low_energy": "OPEN_UNRESOLVED",
-            "ground_ionization_decomposition": s86.get("status"),
-            "extended_ArII_key_network": s87.get("status"),
-            "network_gap_repair": s88.get("status"),
-            "unified_datasets_A_to_E": s89.get("status"),
-            "multi_condition_transient": s90.get("status"),
-            "metrics_uncertainty": s91.get("status"),
-            "independent_read_only_review": "OPEN_PENDING_HUMAN_BOUND_FINAL_REVIEW",
-            "experimental_E4_E6": "OPEN",
-            "production_admission": "NOT_ADMITTED",
-        },
+        "acceptance_summary": acceptance_summary,
         "matrix": matrix,
         "artifact_hashes": artifact_hashes,
         "restricted_backup": backup,
@@ -159,13 +202,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "test_count": 6,
             "basis": "analytic Maxwell integration, zero-gap segment integration, ADF04 detailed balance, threshold phase-space shift, QSSA elimination/particle conservation, synthetic transient mass conservation; no pinned summary numbers",
         },
-        "explicit_open_gaps": [
-            "RR n>=16/higher-l/Rydberg tail not converged (AKD-81; no 5% plateau; no tail extrapolation).",
-            "Low-energy Ar II DR below 4.5 eV unresolved (AKD-85; bounded negative probe only; no new DR admitted, not claimed zero).",
-            "FAC high-l g configurations absent in the explicit AKD-82 network build; 4f/5f + scenario reservoir represent l>=4 boundary.",
-            "High-Rydberg reservoir (n>=7) is a transparent scenario boundary, not state-resolved data.",
-            "No licensed E4-E6 experimental validation; no production admission; no independent human-bound read-only review completion automatically marked.",
-        ],
+        "explicit_open_gaps": summary_gaps,
         "checks": checks,
         "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS",
     }

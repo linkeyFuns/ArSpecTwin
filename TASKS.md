@@ -936,3 +936,9 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] AKD-89—91：A—E 统一 Hub 数据集（E 152 能级/4466 辐射/12852 动力学；E 2 eV ArI/II/III=0.09197/0.88263/0.02541）与因子分离（`4442ac8b8e92`）；60 工况逐态非负/总粒子/准中性/独立过程通量闭合、3 eV ArIII 边界与瞬态/积分谱（`43e4a72f3a1a`）；逐态非负口径修复、真亚稳态 T02/T03/T04、共振态 T05、全/可见波段字段分离与误差预算（`b759295313b7`）。
 - [x] AKD-92：验收矩阵 `PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`，A—E SHA 一致、冻结契约未变、受限本地备份未跟踪；新增 6 项独立物理基准测试通过；定向 pytest 17 passed、Ruff/mypy/repo checks 通过；实现提交 `b28868e`。待最终固定提交独立只读复审与 AKD_66_REPO_CHECKS 更新。
 - [ ] 未闭合：RR n≥21/high-l 尾部；低能 DR；FAC g 轨道/储层逐态；E4–E6 实验；独立只读审查（不自动标记 reviewed）。
+
+
+## 2026-12-25 AKD-92 审查修正补充
+
+- [x] 固定提交 `9af5dd5` 独立只读审查 `PASS_WITH_ISSUES`；6 项 Required 已修正：DR 总 AI 列语义、QSSA 时间尺度判据、ArIII 域条件、真亚稳态初态、受限逐态明细移出 tracked 摘要、AKD-92 实际检查断言；重启运行 AKD-82/83/84/85/87/88/89/90/91 对应新 ID（`b247032590ef`、`dd61551abfbe`、`2cf3a2186ec6`、`e05f8d17b2d6`、`93e33dc97a2e`、`634f80e36932`、`1d0d6577fd75`、`1f6cbdf4425f`、`ebbc36b84de9`）。
+- [ ] 未闭合项不变：RR n≥21/high-l、低能 DR、FAC g 轨道/储层逐态、E4–E6 实验、人工最终 reviewed 状态；独立审查结果不自动写入 reviewed。

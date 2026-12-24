@@ -214,7 +214,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         },
         {
             "block": "High-state QSSA reduction vs explicit",
-            "quantification": f"reference low-ArI L1 error {float(ref.get('qssa_low_ArI_relative_L1_error') or 0.0):.3e}; tau_separation {ref.get('tau_separation_ratio')}; effective/full gross recomb ratio {ref.get('qssa_effective_over_full_low_recomb_plus_high_flux')}",
+            "quantification": f"reference low-ArI L1 error {float(ref.get('qssa_low_ArI_relative_L1_error') or 0.0):.3e}; tau_fast/tau_slow_fastest {ref.get('tau_fast_over_fastest_slow_mode')} (strict timescale separation false); tau_fast/tau_slow_longest {ref.get('tau_separation_ratio_vs_longest_slow')}; effective/full gross recomb ratio {ref.get('qssa_effective_over_full_low_recomb_plus_high_flux')}; steady-state QSSA justified by direct L1 error, transients explicit",
             "status": "bias_quantified_at_reference",
             "evidence": "AKD-83",
         },

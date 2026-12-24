@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-90 multi-condition convergence, independent state-resolved flux checks, transient relaxation and time-integrated spectra",
   "date": "2026-12-25",
-  "run_id": "43e4a72f3a1a",
-  "output_root": "outputs/akd01-akd07/runs/akd90-43e4a72f3a1a",
-  "elapsed_s": 16.149467399984132,
+  "run_id": "1f6cbdf4425f",
+  "output_root": "outputs/akd01-akd07/runs/akd90-1f6cbdf4425f",
+  "elapsed_s": 16.156246500002453,
   "research_only": true,
   "production_admission": false,
   "datasets_scanned": [
@@ -2008,15 +2008,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.3470909320366897,
       "initial_ArI_fraction": 1.0,
       "final_ArI_fraction": 0.3470908846352635,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
+      "relaxation_time_to_1pct_of_steady_s": 7.425839167175528,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
       "time_integrated_full_band_radiance_J_m2_sr": 9.94769811127803,
       "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.1815796905177085,
+      "pre_projection_mass_relative_error_max": 4.681823665792e-06,
       "max_mass_relative_error_after_projection": 5.12e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "A_baseline",
@@ -2024,15 +2031,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.3470909320366897,
-      "initial_ArI_fraction": 1.0,
-      "final_ArI_fraction": 0.3470908846352471,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
-      "time_integrated_full_band_radiance_J_m2_sr": 9.949401198246886,
-      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.1815962176008359,
-      "max_mass_relative_error_after_projection": 5.12e-16,
+      "initial_ArI_fraction": 0.9999999999999999,
+      "final_ArI_fraction": 0.34709088463524174,
+      "relaxation_time_to_1pct_of_steady_s": 7.425839167175528,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
+      "time_integrated_full_band_radiance_J_m2_sr": 9.949400250283151,
+      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.1816016935497218,
+      "pre_projection_mass_relative_error_max": 4.681824804992e-06,
+      "max_mass_relative_error_after_projection": 2.56e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "B_high_rydberg",
@@ -2040,15 +2054,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.0888407835932682,
       "initial_ArI_fraction": 1.0,
       "final_ArI_fraction": 0.08884079452509558,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
+      "relaxation_time_to_1pct_of_steady_s": 7.456797306153911,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
       "time_integrated_full_band_radiance_J_m2_sr": 14.65347800350205,
       "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.785880367091722,
+      "pre_projection_mass_relative_error_max": 2.946315613184e-06,
       "max_mass_relative_error_after_projection": 3.84e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "B_high_rydberg",
@@ -2056,15 +2077,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.0888407835932682,
-      "initial_ArI_fraction": 1.0,
-      "final_ArI_fraction": 0.08884079452498773,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
-      "time_integrated_full_band_radiance_J_m2_sr": 14.655200110780724,
-      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.7859088200142805,
-      "max_mass_relative_error_after_projection": 3.84e-16,
+      "initial_ArI_fraction": 0.9999999999999999,
+      "final_ArI_fraction": 0.08884079452495182,
+      "relaxation_time_to_1pct_of_steady_s": 7.456797306153911,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
+      "time_integrated_full_band_radiance_J_m2_sr": 14.655205490772154,
+      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.7859182638734714,
+      "pre_projection_mass_relative_error_max": 2.94631516864e-06,
+      "max_mass_relative_error_after_projection": 2.56e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "D_extended_ar2_network",
@@ -2072,15 +2100,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.3491913611289812,
       "initial_ArI_fraction": 1.0,
       "final_ArI_fraction": 0.3491913215311475,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
+      "relaxation_time_to_1pct_of_steady_s": 7.041073725587052,
+      "relaxation_time_bisection_resolution_s": 0.004422591282625454,
       "time_integrated_full_band_radiance_J_m2_sr": 10.40353803738854,
       "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.314632515474005,
+      "pre_projection_mass_relative_error_max": 2.967673771136e-06,
       "max_mass_relative_error_after_projection": 2.56e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "D_extended_ar2_network",
@@ -2088,15 +2123,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.3491913611289812,
-      "initial_ArI_fraction": 1.0,
-      "final_ArI_fraction": 0.3491913215311324,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
-      "time_integrated_full_band_radiance_J_m2_sr": 10.405241153146743,
-      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.3146490509112398,
+      "initial_ArI_fraction": 0.9999999999999999,
+      "final_ArI_fraction": 0.3491913215311275,
+      "relaxation_time_to_1pct_of_steady_s": 7.041073725587052,
+      "relaxation_time_bisection_resolution_s": 0.004422591282625454,
+      "time_integrated_full_band_radiance_J_m2_sr": 10.40524021476503,
+      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 1.3146545296406384,
+      "pre_projection_mass_relative_error_max": 2.967674782592e-06,
       "max_mass_relative_error_after_projection": 2.56e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "E_all_research_combined",
@@ -2104,15 +2146,22 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.09196816876559329,
       "initial_ArI_fraction": 1.0,
       "final_ArI_fraction": 0.09196820954293179,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
+      "relaxation_time_to_1pct_of_steady_s": 7.133948142522202,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
       "time_integrated_full_band_radiance_J_m2_sr": 15.195299643880164,
       "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 0.7774665310116676,
+      "pre_projection_mass_relative_error_max": 2.2607134562176e-05,
       "max_mass_relative_error_after_projection": 3.84e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     },
     {
       "dataset": "E_all_research_combined",
@@ -2120,32 +2169,89 @@
       "te_eV": 2.0,
       "ne_m3": 1e+17,
       "total_ar_m3": 1e+18,
+      "metastable_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
       "steady_ArI_fraction": 0.09196816876559329,
-      "initial_ArI_fraction": 1.0,
-      "final_ArI_fraction": 0.09196820954286075,
-      "relaxation_time_to_1pct_of_steady_s": 7.943282347242789,
-      "time_integrated_full_band_radiance_J_m2_sr": 15.197022542565627,
-      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 0.7774936200231395,
+      "initial_ArI_fraction": 0.9999999999999999,
+      "final_ArI_fraction": 0.0919682095428371,
+      "relaxation_time_to_1pct_of_steady_s": 7.133948142522202,
+      "relaxation_time_bisection_resolution_s": 0.0044225912826263425,
+      "time_integrated_full_band_radiance_J_m2_sr": 15.197028185905914,
+      "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 0.7775026100267746,
+      "pre_projection_mass_relative_error_max": 2.2607180703104e-05,
       "max_mass_relative_error_after_projection": 2.56e-16,
       "n_time_points": 32,
-      "note": "Exact matrix exponential via expm_multiply on fixed-ne matrix; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
+      "note": "Exact matrix exponential via scipy.linalg.expm on fixed-ne matrix; relaxation time uses 10-step log bisection between grid points; time-integrated radiance is trapezoidal over log-spaced 0-100 s grid; research diagnostic only."
     }
   ],
   "independence_note": "State-resolved process flux balance is computed from actual up/down processes and radiative transitions, not from the same-line radiance identity. The line-sum versus radiative-energy-flux identity is retained only as a bookkeeping check and is not the independent closure test.",
   "model_domain": {
     "Ar_III_dominant_conditions": [
-      "te_2.5eV_ne1e17_tot1e18",
-      "te_3eV_ne1e17_tot1e18",
-      "quasineutral_te_3eV_tot1e18",
-      "te_2.5eV_ne1e17_tot1e18",
-      "te_3eV_ne1e17_tot1e18",
-      "quasineutral_te_3eV_tot1e18",
-      "te_3eV_ne1e17_tot1e18",
-      "quasineutral_te_3eV_tot1e18",
-      "te_3eV_ne1e17_tot1e18",
-      "quasineutral_te_3eV_tot1e18"
+      {
+        "dataset": "A_baseline",
+        "condition": "te_2.5eV_ne1e17_tot1e18",
+        "te_eV": 2.5,
+        "fraction_ArIII": 0.5369326935560781
+      },
+      {
+        "dataset": "A_baseline",
+        "condition": "te_3eV_ne1e17_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.9011262853044648
+      },
+      {
+        "dataset": "A_baseline",
+        "condition": "quasineutral_te_3eV_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.903977456763153
+      },
+      {
+        "dataset": "B_high_rydberg",
+        "condition": "te_2.5eV_ne1e17_tot1e18",
+        "te_eV": 2.5,
+        "fraction_ArIII": 0.5469995118914057
+      },
+      {
+        "dataset": "B_high_rydberg",
+        "condition": "te_3eV_ne1e17_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.9022552902550411
+      },
+      {
+        "dataset": "B_high_rydberg",
+        "condition": "quasineutral_te_3eV_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.9052371384470705
+      },
+      {
+        "dataset": "D_extended_ar2_network",
+        "condition": "te_3eV_ne1e17_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.8819501361340886
+      },
+      {
+        "dataset": "D_extended_ar2_network",
+        "condition": "quasineutral_te_3eV_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.8850681671815636
+      },
+      {
+        "dataset": "E_all_research_combined",
+        "condition": "te_3eV_ne1e17_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.8030257476440206
+      },
+      {
+        "dataset": "E_all_research_combined",
+        "condition": "quasineutral_te_3eV_tot1e18",
+        "te_eV": 3.0,
+        "fraction_ArIII": 0.8491587335262661
+      }
     ],
-    "statement": "At 3 eV (and some high-density/high-total conditions) Ar III becomes dominant; the model does not include Ar IV+ and is explicitly outside the Ar I/Ar II closure target. No Ar IV+ extension was added."
+    "statement": "Ar III > 50% occurs at elevated electron temperature (2.5 eV for A/B; 3 eV for A/B/D/E and 3 eV quasi-neutral), not as a high-density/high-total-density artifact of the fixed-ne scan; the model does not include Ar IV+ and is explicitly outside the Ar I/Ar II closure target. No Ar IV+ extension was added."
   },
   "checks": {
     "all_states_nonnegative_all_conditions": true,

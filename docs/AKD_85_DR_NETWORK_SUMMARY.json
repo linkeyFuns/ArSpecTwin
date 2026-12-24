@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-85 two-parent Ar II DR resonance probe with separated CRM files and high-n doubly excited series",
   "date": "2026-12-25",
-  "run_id": "8256d14d152d",
-  "output_root": "outputs/akd01-akd07/runs/akd85-8256d14d152d",
-  "elapsed_s": 32.689395599998534,
+  "run_id": "e05f8d17b2d6",
+  "output_root": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6",
+  "elapsed_s": 35.82036300000618,
   "research_only": true,
   "production_admission": false,
   "configurations": {
@@ -45,25 +45,26 @@
     }
   },
   "crm": {
+    "column_semantics": "DR table columns 11/12/13 are: partial autoionization rate to selected parent, total autoionization rate (sum over parents within rounding), and radiative branching probability; total AI is used for thermal competition and DR candidate.",
     "charge_warning_hits": [],
     "charge_warning_resolved": true,
     "method": "Separate 17e-only ar2.en and combined 18e+17e ar1c.en/ar1c.ai/ar1c.tr files; two independent CRM sessions for parent 0 and parent 1 produce DRStrength tables without the shared-file charge-state mismatch.",
     "runs": {
       "ar2": {
         "returncode": 0,
-        "log": "outputs/akd01-akd07/runs/akd85-8256d14d152d/fac/ar2.log"
+        "log": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6/fac/ar2.log"
       },
       "ar1": {
         "returncode": 0,
-        "log": "outputs/akd01-akd07/runs/akd85-8256d14d152d/fac/ar1.log"
+        "log": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6/fac/ar1.log"
       },
       "crm_parent0": {
         "returncode": 0,
-        "log": "outputs/akd01-akd07/runs/akd85-8256d14d152d/fac/crm_parent0.log"
+        "log": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6/fac/crm_parent0.log"
       },
       "crm_parent1": {
         "returncode": 0,
-        "log": "outputs/akd01-akd07/runs/akd85-8256d14d152d/fac/crm_parent1.log"
+        "log": "outputs/akd01-akd07/runs/akd85-e05f8d17b2d6/fac/crm_parent1.log"
       }
     }
   },
@@ -78,6 +79,10 @@
       "count_1_to_4p5eV": 0,
       "count_above_4p5eV": 1562,
       "autoionization_rate_min_max_s": [
+        51032.0,
+        156090000000000.0
+      ],
+      "partial_autoionization_rate_to_parent_min_max_s": [
         50234.0,
         103780000000000.0
       ],
@@ -111,6 +116,10 @@
       "count_1_to_4p5eV": 0,
       "count_above_4p5eV": 1551,
       "autoionization_rate_min_max_s": [
+        2021200.0,
+        156090000000000.0
+      ],
+      "partial_autoionization_rate_to_parent_min_max_s": [
         7.0768,
         52305000000000.0
       ],
@@ -148,184 +157,184 @@
     {
       "te_eV": 1.0,
       "boltzmann_weight_sum": 0.0007592120543734583,
-      "thermal_weighted_autoionization_rate_s": 884460489356.1844,
-      "thermal_weighted_stabilization_rate_s": 200672142.58126944,
-      "thermal_weighted_stabilization_fraction": 0.0002268864974707265,
-      "autoionization_vs_stabilization_ratio": 4407.490137790252
+      "thermal_weighted_autoionization_rate_s": 1803994940833.172,
+      "thermal_weighted_stabilization_rate_s": 410224433.0561338,
+      "thermal_weighted_stabilization_fraction": 0.00022739777355842934,
+      "autoionization_vs_stabilization_ratio": 4397.58043516223
     },
     {
       "te_eV": 1.25,
       "boltzmann_weight_sum": 0.01141573823007994,
-      "thermal_weighted_autoionization_rate_s": 899954243681.1366,
-      "thermal_weighted_stabilization_rate_s": 190987747.89789394,
-      "thermal_weighted_stabilization_fraction": 0.0002122193980848241,
-      "autoionization_vs_stabilization_ratio": 4712.104590930467
+      "thermal_weighted_autoionization_rate_s": 1829004049391.8015,
+      "thermal_weighted_stabilization_rate_s": 390289431.3531874,
+      "thermal_weighted_stabilization_fraction": 0.0002133890471609236,
+      "autoionization_vs_stabilization_ratio": 4686.276138839814
     },
     {
       "te_eV": 1.5,
       "boltzmann_weight_sum": 0.07572813391140217,
-      "thermal_weighted_autoionization_rate_s": 870326875806.9453,
-      "thermal_weighted_stabilization_rate_s": 181172626.06483406,
-      "thermal_weighted_stabilization_fraction": 0.0002081661857182743,
-      "autoionization_vs_stabilization_ratio": 4803.85417328715
+      "thermal_weighted_autoionization_rate_s": 1764398210915.7163,
+      "thermal_weighted_stabilization_rate_s": 370675728.98867154,
+      "thermal_weighted_stabilization_fraction": 0.00021008620769134208,
+      "autoionization_vs_stabilization_ratio": 4759.9507411224085
     },
     {
       "te_eV": 1.75,
       "boltzmann_weight_sum": 0.3067401744591383,
-      "thermal_weighted_autoionization_rate_s": 826435449932.939,
-      "thermal_weighted_stabilization_rate_s": 173022399.1131762,
-      "thermal_weighted_stabilization_fraction": 0.00020935984670940251,
-      "autoionization_vs_stabilization_ratio": 4776.465094512744
+      "thermal_weighted_autoionization_rate_s": 1672362899332.0012,
+      "thermal_weighted_stabilization_rate_s": 354681809.2659723,
+      "thermal_weighted_stabilization_fraction": 0.000212084236864884,
+      "autoionization_vs_stabilization_ratio": 4715.107613759558
     },
     {
       "te_eV": 2.0,
       "boltzmann_weight_sum": 0.8997700973316451,
-      "thermal_weighted_autoionization_rate_s": 782135077088.2804,
-      "thermal_weighted_stabilization_rate_s": 166653045.40503037,
-      "thermal_weighted_stabilization_fraction": 0.00021307450629300963,
-      "autoionization_vs_stabilization_ratio": 4693.1940258721
+      "thermal_weighted_autoionization_rate_s": 1580514237384.619,
+      "thermal_weighted_stabilization_rate_s": 342374112.2062864,
+      "thermal_weighted_stabilization_fraction": 0.00021662197284146923,
+      "autoionization_vs_stabilization_ratio": 4616.336869629709
     },
     {
       "te_eV": 2.25,
       "boltzmann_weight_sum": 2.1116596836678383,
-      "thermal_weighted_autoionization_rate_s": 742124592237.3911,
-      "thermal_weighted_stabilization_rate_s": 161733054.4852126,
-      "thermal_weighted_stabilization_fraction": 0.0002179324821963013,
-      "autoionization_vs_stabilization_ratio": 4588.577113067782
+      "thermal_weighted_autoionization_rate_s": 1498020458768.8914,
+      "thermal_weighted_stabilization_rate_s": 333004034.8893429,
+      "thermal_weighted_stabilization_fraction": 0.0002222960527274864,
+      "autoionization_vs_stabilization_ratio": 4498.505428820654
     },
     {
       "te_eV": 2.5,
       "boltzmann_weight_sum": 4.220654226876387,
-      "thermal_weighted_autoionization_rate_s": 707390872739.7817,
-      "thermal_weighted_stabilization_rate_s": 157906182.79988354,
-      "thermal_weighted_stabilization_fraction": 0.00022322338170451675,
-      "autoionization_vs_stabilization_ratio": 4479.817447276697
+      "thermal_weighted_autoionization_rate_s": 1426648932175.361,
+      "thermal_weighted_stabilization_rate_s": 325817565.8864357,
+      "thermal_weighted_stabilization_fraction": 0.00022837963744144646,
+      "autoionization_vs_stabilization_ratio": 4378.674084971288
     },
     {
       "te_eV": 2.75,
       "boltzmann_weight_sum": 7.486751519729585,
-      "thermal_weighted_autoionization_rate_s": 677622858807.0504,
-      "thermal_weighted_stabilization_rate_s": 154888637.3487384,
-      "thermal_weighted_stabilization_fraction": 0.0002285764645269178,
-      "autoionization_vs_stabilization_ratio": 4374.90361078814
+      "thermal_weighted_autoionization_rate_s": 1365622719790.7092,
+      "thermal_weighted_stabilization_rate_s": 320228228.026684,
+      "thermal_weighted_stabilization_fraction": 0.00023449245782595143,
+      "autoionization_vs_stabilization_ratio": 4264.529483256281
     },
     {
       "te_eV": 3.0,
       "boltzmann_weight_sum": 12.123903372480285,
-      "thermal_weighted_autoionization_rate_s": 652148532043.7609,
-      "thermal_weighted_stabilization_rate_s": 152472063.94515502,
-      "thermal_weighted_stabilization_fraction": 0.00023379959695274416,
-      "autoionization_vs_stabilization_ratio": 4277.1673391811755
+      "thermal_weighted_autoionization_rate_s": 1313487605462.879,
+      "thermal_weighted_stabilization_rate_s": 315811734.47205424,
+      "thermal_weighted_stabilization_fraction": 0.00024043754441120956,
+      "autoionization_vs_stabilization_ratio": 4159.084233075284
     },
     {
       "te_eV": 3.5,
       "boltzmann_weight_sum": 26.066176347506776,
-      "thermal_weighted_autoionization_rate_s": 611373904494.8004,
-      "thermal_weighted_stabilization_rate_s": 148885518.14198887,
-      "thermal_weighted_stabilization_fraction": 0.0002435261254158667,
-      "autoionization_vs_stabilization_ratio": 4106.3356068771345
+      "thermal_weighted_autoionization_rate_s": 1230188823645.7776,
+      "thermal_weighted_stabilization_rate_s": 309379257.9916062,
+      "thermal_weighted_stabilization_fraction": 0.00025148924461427987,
+      "autoionization_vs_stabilization_ratio": 3976.313188000322
     },
     {
       "te_eV": 4.0,
       "boltzmann_weight_sum": 46.57100232823999,
-      "thermal_weighted_autoionization_rate_s": 580562636925.4258,
-      "thermal_weighted_stabilization_rate_s": 146383673.6093018,
-      "thermal_weighted_stabilization_fraction": 0.0002521410512817845,
-      "autoionization_vs_stabilization_ratio": 3966.0340706775
+      "thermal_weighted_autoionization_rate_s": 1167354161763.6826,
+      "thermal_weighted_stabilization_rate_s": 305002191.76215476,
+      "thermal_weighted_stabilization_fraction": 0.00026127648467997574,
+      "autoionization_vs_stabilization_ratio": 3827.3631904717686
     },
     {
       "te_eV": 4.5,
       "boltzmann_weight_sum": 73.40329855991571,
-      "thermal_weighted_autoionization_rate_s": 556658621642.4873,
-      "thermal_weighted_stabilization_rate_s": 144556966.67686915,
-      "thermal_weighted_stabilization_fraction": 0.0002596869267026471,
-      "autoionization_vs_stabilization_ratio": 3850.7906913043944
+      "thermal_weighted_autoionization_rate_s": 1118665719543.4375,
+      "thermal_weighted_stabilization_rate_s": 301879682.2707878,
+      "thermal_weighted_stabilization_fraction": 0.00026985691703683776,
+      "autoionization_vs_stabilization_ratio": 3705.667473639342
     }
   ],
   "dr_candidate_by_temperature": [
     {
       "te_eV": 1.0,
-      "isolated_resonance_dr_candidate_m3_s": 3.1505998051233294e-23,
-      "detailed_balance_capture_width_m3_s": 1.2592997925470413e-19,
+      "isolated_resonance_dr_candidate_m3_s": 7.430792274543307e-23,
+      "detailed_balance_capture_width_m3_s": 2.9490953703240435e-19,
       "independent_crm_drfit_parent0_m3_s": 6.305562611229108e-28,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 1.25,
-      "isolated_resonance_dr_candidate_m3_s": 3.2708340704909035e-22,
-      "detailed_balance_capture_width_m3_s": 1.3700019947464127e-18,
+      "isolated_resonance_dr_candidate_m3_s": 7.657655400974027e-22,
+      "detailed_balance_capture_width_m3_s": 3.1792309080449983e-18,
       "independent_crm_drfit_parent0_m3_s": 1.1285817027773308e-25,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 1.5,
-      "isolated_resonance_dr_candidate_m3_s": 1.5877633705865135e-21,
-      "detailed_balance_capture_width_m3_s": 6.6816620483219464e-18,
+      "isolated_resonance_dr_candidate_m3_s": 3.705265778352325e-21,
+      "detailed_balance_capture_width_m3_s": 1.5416663343553383e-17,
       "independent_crm_drfit_parent0_m3_s": 3.408347946153405e-24,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 1.75,
-      "isolated_resonance_dr_candidate_m3_s": 4.9407522718666816e-21,
-      "detailed_balance_capture_width_m3_s": 2.0435538283672427e-17,
+      "isolated_resonance_dr_candidate_m3_s": 1.1518143683718627e-20,
+      "detailed_balance_capture_width_m3_s": 4.6964035887875346e-17,
       "independent_crm_drfit_parent0_m3_s": 3.750692372284932e-23,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 2.0,
-      "isolated_resonance_dr_candidate_m3_s": 1.1569309212118601e-20,
-      "detailed_balance_capture_width_m3_s": 4.657998884940828e-17,
+      "isolated_resonance_dr_candidate_m3_s": 2.697414248377596e-20,
+      "detailed_balance_capture_width_m3_s": 1.0673487025343728e-16,
       "independent_crm_drfit_parent0_m3_s": 2.2060446797316743e-22,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 2.25,
-      "isolated_resonance_dr_candidate_m3_s": 2.2329495777046842e-20,
-      "detailed_balance_capture_width_m3_s": 8.723365347985633e-17,
+      "isolated_resonance_dr_candidate_m3_s": 5.209725324671332e-20,
+      "detailed_balance_capture_width_m3_s": 1.9943927435517854e-16,
       "independent_crm_drfit_parent0_m3_s": 8.57126683441436e-22,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 2.5,
-      "isolated_resonance_dr_candidate_m3_s": 3.756719427591423e-20,
-      "detailed_balance_capture_width_m3_s": 1.4240224345332852e-16,
+      "isolated_resonance_dr_candidate_m3_s": 8.773094473846144e-20,
+      "detailed_balance_capture_width_m3_s": 3.2498468925101794e-16,
       "independent_crm_drfit_parent0_m3_s": 2.4965276225995973e-21,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 2.75,
-      "isolated_resonance_dr_candidate_m3_s": 5.713547829214896e-20,
-      "detailed_balance_capture_width_m3_s": 2.1044338274188352e-16,
+      "isolated_resonance_dr_candidate_m3_s": 1.3356751932988055e-19,
+      "detailed_balance_capture_width_m3_s": 4.79561101544409e-16,
       "independent_crm_drfit_parent0_m3_s": 5.905803833069353e-21,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 3.0,
-      "isolated_resonance_dr_candidate_m3_s": 8.052113132865796e-20,
-      "detailed_balance_capture_width_m3_s": 2.887561646403145e-16,
+      "isolated_resonance_dr_candidate_m3_s": 1.8843532505881027e-19,
+      "detailed_balance_capture_width_m3_s": 6.572172052412611e-16,
       "independent_crm_drfit_parent0_m3_s": 1.1966190172667846e-20,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 3.5,
-      "isolated_resonance_dr_candidate_m3_s": 1.3575229864286846e-19,
-      "detailed_balance_capture_width_m3_s": 4.644544319757082e-16,
+      "isolated_resonance_dr_candidate_m3_s": 3.1832416599879273e-19,
+      "detailed_balance_capture_width_m3_s": 1.055079556539401e-15,
       "independent_crm_drfit_parent0_m3_s": 3.536140961592799e-20,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 4.0,
-      "isolated_resonance_dr_candidate_m3_s": 1.9697735143976923e-19,
-      "detailed_balance_capture_width_m3_s": 6.480264861322515e-16,
+      "isolated_resonance_dr_candidate_m3_s": 4.627139081919228e-19,
+      "detailed_balance_capture_width_m3_s": 1.4699621806443437e-15,
       "independent_crm_drfit_parent0_m3_s": 7.758665673489645e-20,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     },
     {
       "te_eV": 4.5,
-      "isolated_resonance_dr_candidate_m3_s": 2.588023919370869e-19,
-      "detailed_balance_capture_width_m3_s": 8.240263665338902e-16,
+      "isolated_resonance_dr_candidate_m3_s": 6.088891053845973e-19,
+      "detailed_balance_capture_width_m3_s": 1.867083176077447e-15,
       "independent_crm_drfit_parent0_m3_s": 1.400032128151607e-19,
-      "note": "DR candidate uses FAC AI autoionization rate and CRM DRBranch stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
+      "note": "DR candidate uses FAC total autoionization rate (DR table column 12; column 11 is partial to the selected parent) and CRM DRBranch radiative stabilization probability in the isolated-resonance thermal formula; not a production rate, and not inferred from branching ratio alone."
     }
   ],
   "config_energy_ranges": {
