@@ -1,0 +1,312 @@
+{
+  "milestone": "AKD-78 five traceable Atomic Data Hub CR datasets with new RR/dense ionization/boundary scenarios",
+  "date": "2026-12-25",
+  "run_id": "5e556ad52021",
+  "output_root": "outputs/akd01-akd07/runs/akd78-5e556ad52021",
+  "elapsed_s": 13.004464500001632,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "baseline_fractions": {
+    "ArI": 0.34709093214073644,
+    "ArII": 0.6111119231849045,
+    "ArIII": 0.04179714467435899
+  },
+  "datasets": {
+    "A_baseline_53state": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_A_baseline_53state_dataset.json",
+      "dataset_sha256": "e882efd37586cd78d6e7db86d334fbbb6e1c9a4124160bc5373532bad08a6637",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_A_baseline_53state_provenance.csv",
+      "provenance_sha256": "009a3b49caa96c5a71681604ecf5e7f0f4dd51bd4b2d8cd4d6e7001ff8c310a5",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 232,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 32
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_C": 2,
+        "ArII_TBR_C": 99,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 30,
+        "ArII_ionization_C": 69,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "solver_at_2eV": {
+        "fractions": {
+          "ArI": 0.34709093213911496,
+          "ArII": 0.6111119231630675,
+          "ArIII": 0.041797144697817805
+        },
+        "relative_residual": 3.0460460821897e-20,
+        "finite_nonnegative": true
+      },
+      "max_fraction_change_vs_baseline": 2.3458818221300248e-11
+    },
+    "B_dense_ionization": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_B_dense_ionization_dataset.json",
+      "dataset_sha256": "12f19165e05c9f530a247e269a5536389738273340cf9c8870a6b3d7d7a4793e",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_B_dense_ionization_provenance.csv",
+      "provenance_sha256": "9da13d7e54ccc2ce93d1e0931f844108043e4a50f3133dc076887649ef4b1eda",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 208,
+        "fac-akd68-dense-ci-ar2-4d4f": 48,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 8
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_C": 2,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_dense_4D4F": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_dense_4D4F": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "solver_at_2eV": {
+        "fractions": {
+          "ArI": 0.34694545803446136,
+          "ArII": 0.6108557893154039,
+          "ArIII": 0.042198752650134105
+        },
+        "relative_residual": 4.09934840931891e-20,
+        "finite_nonnegative": true
+      },
+      "max_fraction_change_vs_baseline": 0.0004016079757751187
+    },
+    "C_FAC_state_resolved_RR": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_C_FAC_state_resolved_RR_dataset.json",
+      "dataset_sha256": "b20b61fcc6cff23f92f621a668ea3721e9bcf47439c2696836c33106831a11aa",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_C_FAC_state_resolved_RR_provenance.csv",
+      "provenance_sha256": "8f576375b49d5fbe99cb9bd4b01fb59f01b73755896629e5ada2034e2342675c",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1395,
+      "total_process_count": 1517,
+      "provenance_rows": 1517,
+      "source_counts": {
+        "akd-research-cross-charge": 230,
+        "fac_akd69_rr_state_resolved": 29,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 32
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_FAC_state_resolved": 29,
+        "ArII_TBR_C": 99,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 30,
+        "ArII_ionization_C": 69,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "solver_at_2eV": {
+        "fractions": {
+          "ArI": 0.07422050840112515,
+          "ArII": 0.8665140569848636,
+          "ArIII": 0.059265434614010896
+        },
+        "relative_residual": 1.3269394008622343e-20,
+        "finite_nonnegative": true
+      },
+      "max_fraction_change_vs_baseline": 0.2728704237396113
+    },
+    "D_RR_plus_dense_ionization_combined": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_D_RR_plus_dense_ionization_combined_dataset.json",
+      "dataset_sha256": "c811994d6d11bc601e8e0c6eeac7fe153d3c54e9d950f6343633c0559a1c6567",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_D_RR_plus_dense_ionization_combined_provenance.csv",
+      "provenance_sha256": "fd88f84de847fff070537a67c7ed55ce38543d983c4d10e3832e5b9161864f9b",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1395,
+      "total_process_count": 1517,
+      "provenance_rows": 1517,
+      "source_counts": {
+        "akd-research-cross-charge": 206,
+        "fac-akd68-dense-ci-ar2-4d4f": 48,
+        "fac_akd69_rr_state_resolved": 29,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 8
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_FAC_state_resolved": 29,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_dense_4D4F": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_dense_4D4F": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "solver_at_2eV": {
+        "fractions": {
+          "ArI": 0.07417640771399288,
+          "ArII": 0.8659991845281257,
+          "ArIII": 0.05982440775788199
+        },
+        "relative_residual": 2.049311695747165e-20,
+        "finite_nonnegative": true
+      },
+      "max_fraction_change_vs_baseline": 0.2729145244267436
+    },
+    "E_missing_DR_high_rydberg_source_bound": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_E_missing_DR_high_rydberg_source_bound_dataset.json",
+      "dataset_sha256": "3c9ea34d24504ae432a60f8990475b21e83ec54319dbee26ae57febf05bced2a",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd78-5e556ad52021/akd78_E_missing_DR_high_rydberg_source_bound_provenance.csv",
+      "provenance_sha256": "add6491401fca8bf6d7c0895baf9ff25e73dadae569604e881cac34967a09d0a",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1395,
+      "total_process_count": 1517,
+      "provenance_rows": 1517,
+      "source_counts": {
+        "akd-research-cross-charge": 202,
+        "akd78-scenario-bounds": 31,
+        "fac-akd68-dense-ci-ar2-4d4f": 48,
+        "lxcat-public-ar": 108,
+        "nifs_aladdin_ar_ionization": 4,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 6
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C_high_bound_scenario": 2,
+        "ArII_RR_FAC_state_resolved_high_rydberg_bound_scenario": 29,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_dense_4D4F": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_dense_4D4F": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 28,
+        "ArI_TBR_aladdin_scenario": 2,
+        "ArI_ionization_C": 28,
+        "ArI_ionization_aladdin_scenario": 2,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "solver_at_2eV": {
+        "fractions": {
+          "ArI": 0.0413520181043145,
+          "ArII": 0.896702544279402,
+          "ArIII": 0.06194543761628388
+        },
+        "relative_residual": 2.2578222948481908e-20,
+        "finite_nonnegative": true
+      },
+      "max_fraction_change_vs_baseline": 0.30573891403642195
+    }
+  },
+  "scenario_definitions": {
+    "A_baseline_53state": "reproduced original 53-state baseline via Hub",
+    "B_dense_ionization": "A + AKD-75 dense-grid FAC Ar II 4D/4F ionization/TBR replacing default-grid/ADF07-profile processes",
+    "C_FAC_state_resolved_RR": "A + AKD-71/69 FAC state-resolved RR replacing old empirical ArII_RR_C processes; high-Rydberg final states explicitly omitted",
+    "D_RR_plus_dense_ionization_combined": "A + B + C; no new key-level states admitted because T34/4p 2D*/2P* lack complete channels",
+    "E_missing_DR_high_rydberg_source_bound": "D + ALADDIN Ar I ground ionization + high-Rydberg redistribution upper-bound RR scaling + 2x baseline DR bound; explicit structural bound, not a physical high-Rydberg allocation"
+  },
+  "missing_data_statement": "DR low-energy resonances, full high-Rydberg cascade/reionization and complete 4p/T34 channels remain open; E quantifies bounds without silently filling them.",
+  "checks": {
+    "five_hub_datasets_assembled": true,
+    "baseline_53state_reproduced": true,
+    "all_research_accepted_strict_rejected": true,
+    "new_sources_present": true,
+    "source_bound_scenario_explicit": true,
+    "no_adf11_split": true
+  },
+  "status": "PASS"
+}

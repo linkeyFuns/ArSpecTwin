@@ -1,0 +1,168 @@
+{
+  "milestone": "AKD-72 expanded low-energy Ar II DR structure probe",
+  "date": "2026-12-25",
+  "run_id": "f85b79e1662d",
+  "output_root": "outputs/akd01-akd07/runs/akd72-f85b79e1662d",
+  "elapsed_s": 32.49204589999863,
+  "research_only": true,
+  "production_admission": false,
+  "interface_symbols": {
+    "fac": {
+      "AIBranch": true,
+      "AITable": true,
+      "AITableMSub": true,
+      "CorrectEnergy": true,
+      "DRTable": false
+    },
+    "crm": {
+      "DRBranch": true,
+      "DRFit": true,
+      "DRStrength": true,
+      "SetAIRates": true
+    },
+    "has_DRTable": false,
+    "has_AITable": true,
+    "has_crm_DRBranch": true,
+    "has_crm_DRStrength": true
+  },
+  "fac_probe_returncode": 0,
+  "crm_probe_returncode": 0,
+  "crm_log_excerpt": [
+    "ERROR: Ion charge state does not match 0 0 18 17"
+  ],
+  "configurations": {
+    "target": "1s2 2s2 2p6 3s2 3p5 (17e Ar II ground)",
+    "doubly_excited": {
+      "de_3d4s": "1s2 2s2 2p6 3s2 3p4 3d1 4s1",
+      "de_3d2": "1s2 2s2 2p6 3s2 3p4 3d2",
+      "de_4s2": "1s2 2s2 2p6 3s2 3p4 4s2",
+      "de_3d4p": "1s2 2s2 2p6 3s2 3p4 3d1 4p1",
+      "de_4s4p": "1s2 2s2 2p6 3s2 3p4 4s1 4p1",
+      "de_3d4d": "1s2 2s2 2p6 3s2 3p4 3d1 4d1",
+      "de_3s3p6_4s": "1s2 2s2 2p6 3s1 3p6 4s1"
+    },
+    "bound_references": [
+      "1s2 2s2 2p6 3s2 3p6",
+      "1s2 2s2 2p6 3s2 3p5 4s1"
+    ]
+  },
+  "drfit_by_temperature": {
+    "1.0": {
+      "drfit_1e-10_cm3_s": 6.305562611229108e-12,
+      "drfit_m3_s": 6.305562611229108e-28
+    },
+    "1.25": {
+      "drfit_1e-10_cm3_s": 1.1285817027773308e-09,
+      "drfit_m3_s": 1.1285817027773308e-25
+    },
+    "1.5": {
+      "drfit_1e-10_cm3_s": 3.408347946153405e-08,
+      "drfit_m3_s": 3.408347946153405e-24
+    },
+    "1.75": {
+      "drfit_1e-10_cm3_s": 3.750692372284932e-07,
+      "drfit_m3_s": 3.750692372284932e-23
+    },
+    "2.0": {
+      "drfit_1e-10_cm3_s": 2.2060446797316744e-06,
+      "drfit_m3_s": 2.2060446797316743e-22
+    },
+    "2.25": {
+      "drfit_1e-10_cm3_s": 8.57126683441436e-06,
+      "drfit_m3_s": 8.57126683441436e-22
+    },
+    "2.5": {
+      "drfit_1e-10_cm3_s": 2.4965276225995974e-05,
+      "drfit_m3_s": 2.4965276225995973e-21
+    },
+    "2.75": {
+      "drfit_1e-10_cm3_s": 5.9058038330693535e-05,
+      "drfit_m3_s": 5.905803833069353e-21
+    },
+    "3.0": {
+      "drfit_1e-10_cm3_s": 0.00011966190172667847,
+      "drfit_m3_s": 1.1966190172667846e-20
+    },
+    "3.5": {
+      "drfit_1e-10_cm3_s": 0.0003536140961592799,
+      "drfit_m3_s": 3.536140961592799e-20
+    },
+    "4.0": {
+      "drfit_1e-10_cm3_s": 0.0007758665673489645,
+      "drfit_m3_s": 7.758665673489645e-20
+    },
+    "4.5": {
+      "drfit_1e-10_cm3_s": 0.0014000321281516072,
+      "drfit_m3_s": 1.400032128151607e-19
+    }
+  },
+  "structure": {
+    "electron_level_counts": {
+      "18": 613,
+      "17": 2
+    },
+    "target_ground_min_energy_eV": 15.8358983,
+    "target_ground_level_energies_eV": [
+      15.8358983,
+      16.0179893
+    ],
+    "config_energy_ranges": {
+      "de_3d4s": null,
+      "de_3d2": null,
+      "de_4s2": null,
+      "de_3d4p": null,
+      "de_4s4p": null,
+      "de_3d4d": null,
+      "de_3s3p6_4s": null
+    },
+    "de_min_energy_eV": 15.8358983
+  },
+  "autoionization": {
+    "record_count": 1215,
+    "resonance_energy_min_max_eV": [
+      9.8097,
+      27.995
+    ],
+    "lowest_resonance": {
+      "bound_index": 5,
+      "bound_two_j": 2,
+      "target_index": 614,
+      "target_two_j": 1,
+      "resonance_energy_eV": 9.8097,
+      "autoionization_rate_s": 58283000000000.0
+    },
+    "count_below_1eV": 0,
+    "count_1_to_4p5eV": 0,
+    "count_above_4p5eV": 1215,
+    "autoionization_rate_min_max_s": [
+      10.469,
+      919230000000000.0
+    ]
+  },
+  "radiative_stabilization": {
+    "dr_record_count": 608,
+    "dr_resonance_min_max_eV": [
+      9.9918,
+      27.995
+    ],
+    "radiative_branching_median": 4.49775e-08,
+    "radiative_branching_max": 0.019988,
+    "dr_count_below_4p5eV": 0
+  },
+  "boltzmann_suppression_lowest_resonance": {
+    "1_eV": 5.491631922373217e-05,
+    "1.25_eV": 0.0003906259912018861,
+    "1.5_eV": 0.001444777425612044,
+    "1.75_eV": 0.0036774236865835873,
+    "2_eV": 0.007410554582737528,
+    "2.25_eV": 0.012780091548146426,
+    "2.5_eV": 0.01976426045168111,
+    "2.75_eV": 0.02823582728332407,
+    "3_eV": 0.03801022790792031,
+    "3.5_eV": 0.06064176520009611,
+    "4_eV": 0.08608457807724638,
+    "4.5_eV": 0.11304906699370157
+  },
+  "conclusion": "Expanded low-core doubly excited configurations still place the lowest DR resonances well above 4.5 eV; no eligible 0-4.5 eV resonance is found in this bounded probe. This does not prove absence of all low-energy Ar+ DR resonances; the result is an explicit negative bound for this complex and points to the independent literature path.",
+  "status": "PROBED"
+}

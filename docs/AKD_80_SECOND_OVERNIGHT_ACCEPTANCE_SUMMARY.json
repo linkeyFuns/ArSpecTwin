@@ -1,0 +1,121 @@
+{
+  "milestone": "AKD-80 second overnight acceptance matrix and closeout",
+  "date": "2026-12-25",
+  "run_id": "d29a020522cb",
+  "output_root": "outputs/akd01-akd07/runs/akd80-d29a020522cb",
+  "elapsed_s": 3.58330230001593,
+  "research_only": true,
+  "production_admission": false,
+  "matrix": [
+    {
+      "dimension": "RR physical definition, units, channels, integration",
+      "status": "PASS",
+      "evidence": "AKD-69: 352 unweighted channels; electron counts 17->18; no autoionizing lower levels; Milne median residual 1.38e-05; shared-vs-robust max 8.58e-08; analytic benchmark errors 3.12e-08; zero-gap test separates shared bridging from robust segment integration."
+    },
+    {
+      "dimension": "RR n/l/high-Rydberg convergence",
+      "status": "NOT_CONVERGED",
+      "evidence": "AKD-70: n<=15 2 eV rate 3.0958e-19 m3/s; adjacent n<=12->15 change +27.4%; f-channel tier9 change +3.2%; max temperature step change 29.3%; no analytic tail extrapolation validated."
+    },
+    {
+      "dimension": "State-resolved RR actually entering CR",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-71: 2 old empirical RR processes replaced by 29 FAC state-resolved channels; datasets via Hub; gross recombination flux change -78.6%; ArI fraction 0.34709->0.07422; high-Rydberg unmapped fraction ~40% retained as explicit boundary, not folded into ground."
+    },
+    {
+      "dimension": "Low-energy state-resolved DR",
+      "status": "OPEN_UNRESOLVED",
+      "evidence": "AKD-72: expanded 7-configuration probe, 1215 AI records, resonance energy 9.81-28.00 eV, 0 records below 4.5 eV; DR branching median 4.50e-08, max 0.02; low-energy DR remains unsupported, independent literature path open."
+    },
+    {
+      "dimension": "Literature OCR and data extraction",
+      "status": "PARTIAL_NO_NUMERIC_INGEST",
+      "evidence": "AKD-73: OCR 129+210 pages; NIFS-054 formulas/citations extracted, graphs not numeric; NIFS-072 scope explicitly excludes Ar-ion papers and numeric table OCR marked unconfirmed; 0 fabricated numeric ingest."
+    },
+    {
+      "dimension": "Ar I ground ionization source arbitration",
+      "status": "CONDITIONAL",
+      "evidence": "AKD-74: dere07 vs ca09 ratio 1-4.5 eV 5.31-21.26 (2 eV 12.64x); independent sources closer to dere07; dere07 retained baseline, ca09 bound, no source deleted; no experimental arbitration."
+    },
+    {
+      "dimension": "Dense-grid ionization and paired TBR",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-75: dense-grid FAC/ADF07 4D/4F ratio at 2 eV 0.973-1.046 (median 1.021); paired TBR roundtrip error 0.0; ArIII fraction change vs baseline +0.96%."
+    },
+    {
+      "dimension": "Key-level/radiative network (4p/T34) and 40+40 gaps",
+      "status": "EXPLICIT_OPEN",
+      "evidence": "AKD-76/77: selected 8 high-A T34 incoming upper states for next cycle; T34 remains candidate pending review and lacks radiative entry; 40 missing-A + 40 energy-order conflicts remain explicit omissions; no new states/rates fabricated."
+    },
+    {
+      "dimension": "Unified Hub datasets A-E",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-78: 5 Hub datasets; all research_accepted with warnings and strict rejected; D includes RR+dense sources; E explicit structural bound; counts A=53 levels/122 rad/1368 kinetic; D=1395 kinetic; checks True."
+    },
+    {
+      "dimension": "Multi-condition CR, conservation and spectra",
+      "status": "PASS_NUMERICAL_CONDITIONAL",
+      "evidence": "AKD-79: 7 conditions x 5 datasets; checks all True; full-band and 300-900 nm radiances reported separately; 2 eV D fractions ArI/ArII/ArIII=0.07418/0.86600/0.05982; visible radiance 0.01194->0.01658 W m-2 sr-1."
+    },
+    {
+      "dimension": "Experimental E4-E6 validation",
+      "status": "OPEN",
+      "evidence": "No licensed experimental dataset imported; no E4-E6 claim; EXP-AR-v1.0.0 paused."
+    },
+    {
+      "dimension": "Independent read-only review",
+      "status": "OPEN_PENDING",
+      "evidence": "Formal independent review must bind final commit/run ID; no automated reviewed flag."
+    }
+  ],
+  "acceptance_summary": {
+    "rr_definition_units_integration": "PASS",
+    "rr_n_l_grid_convergence": "NOT_CONVERGED",
+    "state_resolved_rr_cr_dataset": "RESEARCH_CANDIDATE_PASS",
+    "low_energy_dr": "OPEN_UNRESOLVED",
+    "literature_numeric_ingest": "NONE_VERIFIED",
+    "dense_ionization_cr_dataset": "RESEARCH_CANDIDATE_PASS",
+    "unified_datasets_A_to_E": "RESEARCH_CANDIDATE_PASS",
+    "multi_condition_numerical_closure": "PASS",
+    "atomic_data_closure": "NOT_CLOSED",
+    "physical_credibility": "CONDITIONAL",
+    "experimental_validation": "OPEN",
+    "independent_review": "OPEN_PENDING"
+  },
+  "figures": [
+    {
+      "name": "fig_akd80_model_comparison",
+      "caption": "AKD-80 new atomic-data CR dataset comparison at 2 eV",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        870
+      ],
+      "pdf_embeds_times_new_roman": true,
+      "text_artists_inside_canvas_count": 34,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.pdf",
+        "png": "outputs/akd01-akd07/runs/akd80-d29a020522cb/figures/fig_akd80_model_comparison.png"
+      },
+      "sha256": {
+        "svg": "58e21b0ca7182d563604ebe1f4cc3bfd9891b1f024a6a13ab3db9884d68b2237",
+        "pdf": "e5645a2f6c0cd7dc7fe47c20ff30f3ff25c38d508591cb35ced1883c82f2445a",
+        "png": "68aed9009124dea588dad06900bffe69a6156611a6e6ae239a06c25e91397165"
+      }
+    }
+  ],
+  "artifact_hashes": {
+    "AKD_69": "1e18592a9ddee6e88645ac09a1453d0d227ffa5bacdf1df151316bddfd77b7f8",
+    "AKD_70": "f7a4ad2301b1a0191fde7a3e9dfd63e67eb48884824b75b6bee5717c97585a4f",
+    "AKD_71": "482fa9a88ed5ba4a07379cab221a1c434d31896a3cdf00b708db976b205d93fe",
+    "AKD_72": "71ebb99bea074a098650b575a34ed000711326f70117c982e106f490e7073f96",
+    "AKD_73": "c8fa8e2ca7962a7ab215db75826ee14017ec0bee1db8c7c71f80b37eff6c0ab7",
+    "AKD_74": "a6067658fb07a520e03623958c1ebcf1861d62bc535c7bbf4cfb8e481bc95c52",
+    "AKD_75": "4c06f1b6d31b55a397e4f8f0af7c997d9d1f69b73591be6c608f957e3c961afd",
+    "AKD_76_77": "08b248bae16ab1d30312bded55838f44e57281ef3789a1c2c9f69f16c5cdd0f2",
+    "AKD_78": "2acef250f2f38010e1641abe5bb958dd9d150a9c66625fcf6cddc647eda29335",
+    "AKD_79": "c9beb03be7da454c10ba4a37a0d535aa20bea556f0b40fee00e6ed6301c6d1a2"
+  },
+  "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS"
+}

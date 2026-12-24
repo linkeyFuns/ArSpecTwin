@@ -1,0 +1,117 @@
+{
+  "milestone": "AKD-69 FAC RR physical definition, units, channel and integration verification",
+  "date": "2026-12-25",
+  "run_id": "f6b01cad0b4b",
+  "output_root": "outputs/akd01-akd07/runs/akd69-f6b01cad0b4b",
+  "elapsed_s": 38.23428390000481,
+  "research_only": true,
+  "production_admission": false,
+  "raw_rr": {
+    "path": "outputs/adh01-08/fac/akd57_rr_tier8_10sp9d_ea62d743aaea_r4a6856a7/akd57_tier8_10sp9d.rr",
+    "sha256": "61bf74d85f8080168e549c89186b91a668bf00eed446507f27a87b9e1615913e",
+    "lev_path": "outputs/adh01-08/fac/akd57_rr_tier8_10sp9d_ea62d743aaea_r4a6856a7/akd57_tier8_10sp9d.lev",
+    "lev_sha256": "16ce9d7d91d36f1048a6711156b74a391e39dae289dfa1465240ce8b1c0d5d54"
+  },
+  "column_definition": {
+    "column_1": "electron kinetic energy above threshold in eV (printed eu*HARTREE_EV)",
+    "column_2": "radiative recombination cross section in printed 10^-20 cm^2; convert to m^2 by 1e-24",
+    "column_3": "photoionization cross section in printed 10^-20 cm^2; convert to m^2 by 1e-24",
+    "column_4": "weighted oscillator strength (dimensionless printed FAC strength)",
+    "verified_from": "FAC 1.1.5 faclib/dbase.c PrintRRTable + manual; Milne relation residual median below."
+  },
+  "structure_checks": {
+    "level_count": 185,
+    "upper_indices": [
+      183,
+      184
+    ],
+    "upper_electron_counts": [
+      17
+    ],
+    "bound_electron_counts": [
+      18
+    ],
+    "upper_configuration": "3p5",
+    "bound_lowest_upper_threshold_eV": 14.6901675,
+    "autoionizing_or_nonbound_lower_indices": [],
+    "all_lower_states_bound_below_lowest_target_threshold": true,
+    "degeneracy_check_all_2j_plus_1": true,
+    "parity_values": [
+      "even",
+      "odd"
+    ]
+  },
+  "channel_count": 352,
+  "duplicate_channel_count": 0,
+  "structure_problems": [],
+  "milne_relation": {
+    "checked_rows": 2112,
+    "median_relative_residual": 1.3781018701147116e-05,
+    "max_relative_residual": 9.243311107522785e-05,
+    "rows_local_csv": "outputs/akd01-akd07/runs/akd69-f6b01cad0b4b/akd69_milne_check.csv"
+  },
+  "integration_verification": {
+    "shared_integrator": "positive-only log-log dense 20000-point quadrature from first positive point to min(Emax,1000 eV)",
+    "robust_integrator": "independent segment-wise log-log integration over positive intervals only, zero below threshold/zero points, cap sensitivity explicit, no extrapolation beyond grid",
+    "channel_shared_vs_robust_max_relative_difference": 8.58320116667101e-08,
+    "analytic_benchmarks": [
+      {
+        "threshold_eV": 1.0,
+        "sigma0_m2": 1e-20,
+        "temperature_eV": 2.0,
+        "analytic_rate_m3_s": 8.61072603930331e-15,
+        "robust_rate_m3_s": 8.610726059906575e-15,
+        "robust_relative_error_vs_analytic": 2.3927441106225263e-09,
+        "shared_rate_m3_s": 8.610726124911599e-15,
+        "shared_relative_error_vs_analytic": 9.942052258006367e-09
+      },
+      {
+        "threshold_eV": 10.0,
+        "sigma0_m2": 2e-20,
+        "temperature_eV": 1.5,
+        "analytic_rate_m3_s": 1.5994343409348704e-16,
+        "robust_rate_m3_s": 1.5994343606842817e-16,
+        "robust_relative_error_vs_analytic": 1.2347747465001685e-08,
+        "shared_rate_m3_s": 1.5994344229952965e-16,
+        "shared_relative_error_vs_analytic": 5.1305904862031246e-08
+      },
+      {
+        "threshold_eV": 15.0,
+        "sigma0_m2": 5e-21,
+        "temperature_eV": 4.5,
+        "analytic_rate_m3_s": 1.0973138018080674e-15,
+        "robust_rate_m3_s": 1.0973137675854997e-15,
+        "robust_relative_error_vs_analytic": 3.118758522352738e-08,
+        "shared_rate_m3_s": 1.0973137757775502e-15,
+        "shared_relative_error_vs_analytic": 2.372203571564989e-08
+      }
+    ],
+    "zero_gap_test": {
+      "robust_rate": 5.107166289758917e-15,
+      "shared_rate": 8.228099946243618e-15,
+      "note": "shared positive-only interpolation bridges an explicit internal zero gap; robust segment integration does not; all production RR channels were checked for zero holes below."
+    },
+    "high_energy_cap_sensitivity_tier8": [
+      {
+        "cap_eV": 100.0,
+        "total_rate_at_2eV_m3_s": 4.14704982415105e-19
+      },
+      {
+        "cap_eV": 200.0,
+        "total_rate_at_2eV_m3_s": 4.14704982415105e-19
+      },
+      {
+        "cap_eV": 500.0,
+        "total_rate_at_2eV_m3_s": 4.14704982415105e-19
+      },
+      {
+        "cap_eV": 1000.0,
+        "total_rate_at_2eV_m3_s": 4.14704982415105e-19
+      }
+    ],
+    "rr_zero_point_count_total": 0
+  },
+  "channel_rows_local_csv": "outputs/akd01-akd07/runs/akd69-f6b01cad0b4b/akd69_unweighted_rr_channels.csv",
+  "status": "PASS",
+  "notes": "All RR cross sections are per-block unweighted, state-to-state rates; degeneracy weighting is not applied to individual channel rates."
+}

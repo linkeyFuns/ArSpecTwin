@@ -1,0 +1,647 @@
+{
+  "milestone": "AKD-70 FAC RR high-n/high-l convergence and Rydberg-tail analysis",
+  "date": "2026-12-25",
+  "run_id": "81f063a79fe0",
+  "output_root": "outputs/akd01-akd07/runs/akd70-81f063a79fe0",
+  "elapsed_s": 473.43020430000615,
+  "research_only": true,
+  "production_admission": false,
+  "temperatures_eV": [
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "energy_grid": {
+    "min_eV": 0.0001,
+    "max_eV": 200.0,
+    "points": 63,
+    "log_spaced": true
+  },
+  "tiers": {
+    "tier9_4f5f": {
+      "tier": "tier9_4f5f",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier9_4f5f_700e72cff61e_rdd4a3209",
+      "config_fingerprint": "700e72cff61ebc3dc95db669ba1e7796c6fd9369dd6857acc6d1d788d442c3e7",
+      "level_count": 209,
+      "rr_block_count": 405,
+      "lower_configuration_count": 24,
+      "rr_rate_at_2eV_m3_s": 2.1437994326614158e-19,
+      "rr_rate_at_1p5eV_m3_s": 2.692648508405299e-19,
+      "rr_rate_at_3eV_m3_s": 1.5408421190288108e-19,
+      "upper_indices": [
+        207,
+        208
+      ],
+      "ground_thresholds_eV": [
+        14.69,
+        14.872
+      ],
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.69,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0696119,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.041341992697196e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.3182257645843935e-19
+      },
+      "full_detail_local": "outputs/akd01-akd07/runs/akd70-81f063a79fe0/tier9_4f5f/tier_summary.json"
+    },
+    "tier10_n12": {
+      "tier": "tier10_n12",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier10_n12_b983baf5362f_r7a780b7f",
+      "config_fingerprint": "b983baf5362f327d1deab3ebc07cd1f183d438f26da3c31f7385aed416eb11cc",
+      "level_count": 237,
+      "rr_block_count": 452,
+      "lower_configuration_count": 28,
+      "rr_rate_at_2eV_m3_s": 2.430447552472492e-19,
+      "rr_rate_at_1p5eV_m3_s": 3.0611234261780154e-19,
+      "rr_rate_at_3eV_m3_s": 1.7388928817221135e-19,
+      "upper_indices": [
+        235,
+        236
+      ],
+      "ground_thresholds_eV": [
+        14.692,
+        14.874
+      ],
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.692,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0676118999999993,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.030861623224671e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.30575797039011e-19
+      },
+      "full_detail_local": "outputs/akd01-akd07/runs/akd70-81f063a79fe0/tier10_n12/tier_summary.json"
+    },
+    "tier11_n15": {
+      "tier": "tier11_n15",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier11_n15_9a56c068d0ec_rb5f6ef02",
+      "config_fingerprint": "9a56c068d0ecdac61a0b7b87d67c5984848be0fc213942e8bb018d5c4a151e8d",
+      "level_count": 315,
+      "rr_block_count": 601,
+      "lower_configuration_count": 37,
+      "rr_rate_at_2eV_m3_s": 3.095808340460548e-19,
+      "rr_rate_at_1p5eV_m3_s": 3.9242066521608323e-19,
+      "rr_rate_at_3eV_m3_s": 2.1940761908745814e-19,
+      "upper_indices": [
+        313,
+        314
+      ],
+      "ground_thresholds_eV": [
+        14.693,
+        14.875
+      ],
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.693,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0666118999999998,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.0767625035370888e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.357582876881519e-19
+      },
+      "full_detail_local": "outputs/akd01-akd07/runs/akd70-81f063a79fe0/tier11_n15/tier_summary.json"
+    }
+  },
+  "convergence_rows": [
+    {
+      "tier": "tier8_10sp9d",
+      "rr_rate_at_2eV_m3_s": 2.0774173426278285e-19,
+      "level_count": 185,
+      "rr_block_count": 352,
+      "lower_configuration_count": 22,
+      "source": "AKD-67",
+      "relative_change_vs_tier8": 0.0
+    },
+    {
+      "tier": "tier9_4f5f",
+      "rr_rate_at_2eV_m3_s": 2.1437994326614158e-19,
+      "level_count": 209,
+      "rr_block_count": 405,
+      "lower_configuration_count": 24,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.03195414261325902
+    },
+    {
+      "tier": "tier10_n12",
+      "rr_rate_at_2eV_m3_s": 2.430447552472492e-19,
+      "level_count": 237,
+      "rr_block_count": 452,
+      "lower_configuration_count": 28,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.1699370668573017
+    },
+    {
+      "tier": "tier11_n15",
+      "rr_rate_at_2eV_m3_s": 3.095808340460548e-19,
+      "level_count": 315,
+      "rr_block_count": 601,
+      "lower_configuration_count": 37,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.4902197439752314
+    }
+  ],
+  "adjacent_relative_changes": [
+    {
+      "from_tier": "tier8_10sp9d",
+      "to_tier": "tier9_4f5f",
+      "relative_change": 0.03195414261325902
+    },
+    {
+      "from_tier": "tier9_4f5f",
+      "to_tier": "tier10_n12",
+      "relative_change": 0.13371032543618933
+    },
+    {
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "relative_change": 0.27376060319062856
+    }
+  ],
+  "temperature_convergence_1_to_4p5eV": [
+    {
+      "te_eV": 1.0,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 4.194993952631878e-19,
+      "to_rate_m3_s": 5.423484849318115e-19,
+      "relative_change": 0.29284688143960236
+    },
+    {
+      "te_eV": 1.25,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 3.5323296855598183e-19,
+      "to_rate_m3_s": 4.5459268694705625e-19,
+      "relative_change": 0.2869486356424584
+    },
+    {
+      "te_eV": 1.5,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 3.0611234261780154e-19,
+      "to_rate_m3_s": 3.9242066521608323e-19,
+      "relative_change": 0.28194982881184405
+    },
+    {
+      "te_eV": 1.75,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 2.707106902712592e-19,
+      "to_rate_m3_s": 3.4586109866797935e-19,
+      "relative_change": 0.27760414012988366
+    },
+    {
+      "te_eV": 2.0,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 2.430447552472492e-19,
+      "to_rate_m3_s": 3.095808340460548e-19,
+      "relative_change": 0.27376060319062856
+    },
+    {
+      "te_eV": 2.25,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 2.2077294947256004e-19,
+      "to_rate_m3_s": 2.8045189841197213e-19,
+      "relative_change": 0.2703182119095149
+    },
+    {
+      "te_eV": 2.5,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 2.024228108343228e-19,
+      "to_rate_m3_s": 2.565112314639898e-19,
+      "relative_change": 0.2672051653009442
+    },
+    {
+      "te_eV": 2.75,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 1.870192142150372e-19,
+      "to_rate_m3_s": 2.364611342792419e-19,
+      "relative_change": 0.2643681306849879
+    },
+    {
+      "te_eV": 3.0,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 1.7388928817221135e-19,
+      "to_rate_m3_s": 2.1940761908745814e-19,
+      "relative_change": 0.2617661581900761
+    },
+    {
+      "te_eV": 3.5,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 1.526578290237453e-19,
+      "to_rate_m3_s": 1.9191297258337521e-19,
+      "relative_change": 0.25714464702314066
+    },
+    {
+      "te_eV": 4.0,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 1.3619493588784135e-19,
+      "to_rate_m3_s": 1.7067256934056648e-19,
+      "relative_change": 0.25314915879925226
+    },
+    {
+      "te_eV": 4.5,
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "from_rate_m3_s": 1.230277857729789e-19,
+      "to_rate_m3_s": 1.5374149800750006e-19,
+      "relative_change": 0.2496485817536913
+    }
+  ],
+  "last_step_relative_change_at_2eV": 0.27376060319062856,
+  "max_abs_temperature_step_change": 0.29284688143960236,
+  "convergence_criterion": {
+    "metric": "last adjacent tier relative change at 2 eV and max absolute adjacent change over 1-4.5 eV",
+    "threshold": 0.05,
+    "converged": false,
+    "assessment": "not converged within 5% budget; high Rydberg tail beyond included n/l remains an open systematic boundary"
+  },
+  "shell_contributions": {
+    "tier8_10sp9d": {
+      "shells": {
+        "ground_3p6": {
+          "rate_at_2eV_m3_s": 1.0221269666272846e-19
+        },
+        "n10p": {
+          "rate_at_2eV_m3_s": 3.5932970602112016e-22
+        },
+        "n10s": {
+          "rate_at_2eV_m3_s": 1.2200669952143398e-23
+        },
+        "n3d": {
+          "rate_at_2eV_m3_s": 3.788393635377258e-20
+        },
+        "n4d": {
+          "rate_at_2eV_m3_s": 2.0654948844356176e-20
+        },
+        "n4p": {
+          "rate_at_2eV_m3_s": 1.4007135020381924e-20
+        },
+        "n4s": {
+          "rate_at_2eV_m3_s": 6.78334647261293e-21
+        },
+        "n5d": {
+          "rate_at_2eV_m3_s": 6.876406429097316e-21
+        },
+        "n5p": {
+          "rate_at_2eV_m3_s": 2.8252851524662782e-21
+        },
+        "n5s": {
+          "rate_at_2eV_m3_s": 1.2000168313437466e-21
+        },
+        "n6d": {
+          "rate_at_2eV_m3_s": 3.969082887404669e-21
+        },
+        "n6p": {
+          "rate_at_2eV_m3_s": 2.0505486125291247e-21
+        },
+        "n6s": {
+          "rate_at_2eV_m3_s": 7.160365194069048e-23
+        },
+        "n7d": {
+          "rate_at_2eV_m3_s": 2.872248224814115e-21
+        },
+        "n7p": {
+          "rate_at_2eV_m3_s": 9.674117111038144e-22
+        },
+        "n7s": {
+          "rate_at_2eV_m3_s": 1.0294782946224454e-22
+        },
+        "n8d": {
+          "rate_at_2eV_m3_s": 2.0755824516655748e-21
+        },
+        "n8p": {
+          "rate_at_2eV_m3_s": 6.761524060969901e-22
+        },
+        "n8s": {
+          "rate_at_2eV_m3_s": 3.1722031696969087e-22
+        },
+        "n9d": {
+          "rate_at_2eV_m3_s": 1.3788917526977385e-21
+        },
+        "n9p": {
+          "rate_at_2eV_m3_s": 4.1213188899612117e-22
+        },
+        "n9s": {
+          "rate_at_2eV_m3_s": 3.261038636937272e-23
+        }
+      }
+    },
+    "tier9_4f5f": {
+      "shells": {
+        "ground_3p6": {
+          "rate_at_2eV_m3_s": 1.0221269666272846e-19
+        },
+        "n10p": {
+          "rate_at_2eV_m3_s": 3.5933049645985806e-22
+        },
+        "n10s": {
+          "rate_at_2eV_m3_s": 1.2200669952143398e-23
+        },
+        "n3d": {
+          "rate_at_2eV_m3_s": 3.788393635377258e-20
+        },
+        "n4d": {
+          "rate_at_2eV_m3_s": 2.0654948844356176e-20
+        },
+        "n4f": {
+          "rate_at_2eV_m3_s": 3.264258858987736e-21
+        },
+        "n4p": {
+          "rate_at_2eV_m3_s": 1.4043403605048058e-20
+        },
+        "n4s": {
+          "rate_at_2eV_m3_s": 6.78334647261293e-21
+        },
+        "n5d": {
+          "rate_at_2eV_m3_s": 6.876406429097316e-21
+        },
+        "n5f": {
+          "rate_at_2eV_m3_s": 3.3375359192481088e-21
+        },
+        "n5p": {
+          "rate_at_2eV_m3_s": 2.8260019920788297e-21
+        },
+        "n5s": {
+          "rate_at_2eV_m3_s": 1.2000168313437466e-21
+        },
+        "n6d": {
+          "rate_at_2eV_m3_s": 3.969082887404669e-21
+        },
+        "n6p": {
+          "rate_at_2eV_m3_s": 2.0499747154524302e-21
+        },
+        "n6s": {
+          "rate_at_2eV_m3_s": 7.160365194069048e-23
+        },
+        "n7d": {
+          "rate_at_2eV_m3_s": 2.872248224814115e-21
+        },
+        "n7p": {
+          "rate_at_2eV_m3_s": 9.674087607670475e-22
+        },
+        "n7s": {
+          "rate_at_2eV_m3_s": 1.0294782946224454e-22
+        },
+        "n8d": {
+          "rate_at_2eV_m3_s": 2.0755824516655748e-21
+        },
+        "n8p": {
+          "rate_at_2eV_m3_s": 6.761561171887436e-22
+        },
+        "n8s": {
+          "rate_at_2eV_m3_s": 3.1722031696969087e-22
+        },
+        "n9d": {
+          "rate_at_2eV_m3_s": 1.3788917526977385e-21
+        },
+        "n9p": {
+          "rate_at_2eV_m3_s": 4.1213303572333578e-22
+        },
+        "n9s": {
+          "rate_at_2eV_m3_s": 3.261038636937272e-23
+        }
+      }
+    },
+    "tier10_n12": {
+      "shells": {
+        "ground_3p6": {
+          "rate_at_2eV_m3_s": 1.0173023356524703e-19
+        },
+        "n10d": {
+          "rate_at_2eV_m3_s": 1.2405011588063746e-21
+        },
+        "n10p": {
+          "rate_at_2eV_m3_s": 3.149734264126739e-22
+        },
+        "n10s": {
+          "rate_at_2eV_m3_s": 1.4729113115174147e-23
+        },
+        "n11d": {
+          "rate_at_2eV_m3_s": 9.359235753329612e-22
+        },
+        "n11p": {
+          "rate_at_2eV_m3_s": 2.558910831819195e-22
+        },
+        "n11s": {
+          "rate_at_2eV_m3_s": 1.3518257160377943e-23
+        },
+        "n12p": {
+          "rate_at_2eV_m3_s": 2.479221345384527e-22
+        },
+        "n12s": {
+          "rate_at_2eV_m3_s": 9.05432130831341e-24
+        },
+        "n3d": {
+          "rate_at_2eV_m3_s": 5.006051951298626e-20
+        },
+        "n4d": {
+          "rate_at_2eV_m3_s": 2.7119165441206393e-20
+        },
+        "n4p": {
+          "rate_at_2eV_m3_s": 1.9667690317671326e-20
+        },
+        "n4s": {
+          "rate_at_2eV_m3_s": 1.1578993348478816e-20
+        },
+        "n5d": {
+          "rate_at_2eV_m3_s": 8.253002279897427e-21
+        },
+        "n5p": {
+          "rate_at_2eV_m3_s": 3.7503687776756244e-21
+        },
+        "n5s": {
+          "rate_at_2eV_m3_s": 1.5027161832582664e-21
+        },
+        "n6d": {
+          "rate_at_2eV_m3_s": 4.306306835596882e-21
+        },
+        "n6p": {
+          "rate_at_2eV_m3_s": 2.1232537617167903e-21
+        },
+        "n6s": {
+          "rate_at_2eV_m3_s": 8.876272268032536e-23
+        },
+        "n7d": {
+          "rate_at_2eV_m3_s": 3.121766583371345e-21
+        },
+        "n7p": {
+          "rate_at_2eV_m3_s": 1.014198663190394e-21
+        },
+        "n7s": {
+          "rate_at_2eV_m3_s": 1.1212648647820895e-22
+        },
+        "n8d": {
+          "rate_at_2eV_m3_s": 2.3718290574340196e-21
+        },
+        "n8p": {
+          "rate_at_2eV_m3_s": 6.68951538298921e-22
+        },
+        "n8s": {
+          "rate_at_2eV_m3_s": 3.693214299426953e-22
+        },
+        "n9d": {
+          "rate_at_2eV_m3_s": 1.6645898224384478e-21
+        },
+        "n9p": {
+          "rate_at_2eV_m3_s": 4.601772218892518e-22
+        },
+        "n9s": {
+          "rate_at_2eV_m3_s": 4.8268627934497117e-23
+        }
+      }
+    },
+    "tier11_n15": {
+      "shells": {
+        "ground_3p6": {
+          "rate_at_2eV_m3_s": 1.0407674320724796e-19
+        },
+        "n10d": {
+          "rate_at_2eV_m3_s": 1.4611516792266692e-21
+        },
+        "n10p": {
+          "rate_at_2eV_m3_s": 3.4696089409056783e-22
+        },
+        "n10s": {
+          "rate_at_2eV_m3_s": 1.684712391182418e-23
+        },
+        "n11d": {
+          "rate_at_2eV_m3_s": 1.2155616984060034e-21
+        },
+        "n11p": {
+          "rate_at_2eV_m3_s": 2.8938173951888855e-22
+        },
+        "n11s": {
+          "rate_at_2eV_m3_s": 1.4405093992622142e-23
+        },
+        "n12d": {
+          "rate_at_2eV_m3_s": 9.650218932411762e-22
+        },
+        "n12p": {
+          "rate_at_2eV_m3_s": 1.9215648360642928e-22
+        },
+        "n12s": {
+          "rate_at_2eV_m3_s": 1.0941225499843435e-23
+        },
+        "n13d": {
+          "rate_at_2eV_m3_s": 7.854032752236466e-22
+        },
+        "n13p": {
+          "rate_at_2eV_m3_s": 1.4961265467162073e-22
+        },
+        "n13s": {
+          "rate_at_2eV_m3_s": 1.033053888131182e-23
+        },
+        "n14d": {
+          "rate_at_2eV_m3_s": 6.248208223824362e-22
+        },
+        "n14p": {
+          "rate_at_2eV_m3_s": 1.2085155459702965e-22
+        },
+        "n14s": {
+          "rate_at_2eV_m3_s": 1.1935031040069826e-23
+        },
+        "n15p": {
+          "rate_at_2eV_m3_s": 1.6186089705931555e-22
+        },
+        "n15s": {
+          "rate_at_2eV_m3_s": 8.231403490562427e-24
+        },
+        "n3d": {
+          "rate_at_2eV_m3_s": 7.163920862021262e-20
+        },
+        "n4d": {
+          "rate_at_2eV_m3_s": 3.814929229855883e-20
+        },
+        "n4p": {
+          "rate_at_2eV_m3_s": 3.196965471525637e-20
+        },
+        "n4s": {
+          "rate_at_2eV_m3_s": 2.165317590223612e-20
+        },
+        "n5d": {
+          "rate_at_2eV_m3_s": 1.0461875593760754e-20
+        },
+        "n5p": {
+          "rate_at_2eV_m3_s": 5.548314595090302e-21
+        },
+        "n5s": {
+          "rate_at_2eV_m3_s": 1.9625479069568024e-21
+        },
+        "n6d": {
+          "rate_at_2eV_m3_s": 4.692437936632139e-21
+        },
+        "n6p": {
+          "rate_at_2eV_m3_s": 2.2007477486822595e-21
+        },
+        "n6s": {
+          "rate_at_2eV_m3_s": 1.1839006231289895e-22
+        },
+        "n7d": {
+          "rate_at_2eV_m3_s": 3.3425559039328135e-21
+        },
+        "n7p": {
+          "rate_at_2eV_m3_s": 1.082063067944267e-21
+        },
+        "n7s": {
+          "rate_at_2eV_m3_s": 1.2617888380461677e-22
+        },
+        "n8d": {
+          "rate_at_2eV_m3_s": 2.629030432489305e-21
+        },
+        "n8p": {
+          "rate_at_2eV_m3_s": 7.060829905866821e-22
+        },
+        "n8s": {
+          "rate_at_2eV_m3_s": 4.382589799376824e-22
+        },
+        "n9d": {
+          "rate_at_2eV_m3_s": 1.876455305441479e-21
+        },
+        "n9p": {
+          "rate_at_2eV_m3_s": 4.878636704330499e-22
+        },
+        "n9s": {
+          "rate_at_2eV_m3_s": 3.4482215697834143e-23
+        }
+      }
+    }
+  },
+  "shell_rows_local_csv": "outputs/akd01-akd07/runs/akd70-81f063a79fe0/akd70_shell_contributions.csv",
+  "l_convergence": {
+    "included_l": [
+      "s",
+      "p",
+      "d",
+      "f (4f,5f in tier9)"
+    ],
+    "missing_l": "g and higher l; nf included only at n=4,5 in the targeted tier; high-l/high-n combined limit not reached",
+    "note": "f-channel extension is an explicit l-convergence probe; no g/l>3 extrapolation"
+  },
+  "rydberg_tail": {
+    "included_configurations": "Ar I 3p6, 3p5 ns/np n<=15, 3p5 nd n<=14, plus 4f/5f probe",
+    "tail_estimation": "A reliable analytic asymptotic tail is not yet validated against these FAC absolute cross sections; no extrapolated tail is added to the CR model. The measured increment is retained as an explicit open uncertainty.",
+    "plasma_effective_complex": "The calculated values are isolated-ion total RR; high-Rydberg reionization, collisional cascade and plasma cutoff are not included and are separated into the CR boundary discussion."
+  },
+  "status": "COMPLETED"
+}

@@ -1,0 +1,146 @@
+{
+  "milestone": "AKD-75 dense-grid FAC ionization dataset and paired TBR verification",
+  "date": "2026-12-25",
+  "run_id": "f7f6e7bd0b02",
+  "output_root": "outputs/akd01-akd07/runs/akd75-f7f6e7bd0b02",
+  "elapsed_s": 12.883402300009038,
+  "research_only": true,
+  "production_admission": false,
+  "dense_source": {
+    "akd68_run_id": "690a4a7eafd6",
+    "work_directory": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f",
+    "dense_cir_sha256": "c714396ade41cae21a5447c46faf241404a0a72ed472e132a7cf4f598abb7cfc",
+    "dense_lev_sha256": "344adaa883ba65e9ae310748234aa29d8e16f712c26c66caf25e40f82309ab55"
+  },
+  "ar1_4s4p_validation": {
+    "dense_vs_default_rate_ratio_at_2eV": {
+      "count": 14,
+      "median": 1.0010895953324739,
+      "min": 0.9955266259509267,
+      "max": 1.0014032010524008
+    },
+    "printed_grid_ratio": {
+      "median": 0.9963989706368135,
+      "min": 0.9960572052128549,
+      "max": 0.9967481787982594
+    },
+    "note": "Ar I 4s/4p dense-grid rates stable within 0.45%; baseline profile-C ionization retained, no silent replacement."
+  },
+  "ar2_4d4f_dense": {
+    "source_temperatures_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "thresholds_eV": {
+      "ArII:T05": [
+        10.422972,
+        10.5499052,
+        10.6488753,
+        12.3325147,
+        15.1244316
+      ],
+      "ArII:T04": [
+        10.4060454,
+        10.5329786,
+        12.3155881
+      ],
+      "ArII:T06": [
+        10.3902386,
+        10.5171718,
+        10.6161419,
+        12.2997813,
+        15.0916982
+      ],
+      "ArII:T07": [
+        10.3337759,
+        10.4607091,
+        10.5596792,
+        12.2433186,
+        15.0352355
+      ],
+      "ArII:T14": [
+        9.4210247,
+        9.54795792,
+        11.3305674
+      ],
+      "ArII:T13": [
+        9.40096937,
+        11.3105121
+      ],
+      "ArII:T15": [
+        9.32723906,
+        9.45417228,
+        9.55314236,
+        11.2367818,
+        14.0286987
+      ],
+      "ArII:T16": [
+        9.22220787,
+        9.34914109,
+        9.44811117,
+        11.1317506,
+        13.9236675
+      ]
+    },
+    "dense_vs_default_rate_ratio_at_2eV": {
+      "count": 8,
+      "median": 1.1267074421772472,
+      "min": 1.1223942984202357,
+      "max": 1.1308082302368694
+    },
+    "ratio_dense_fac_over_adf07_term_at_2eV": {
+      "min": 0.9729572453703685,
+      "max": 1.0455743467827208,
+      "median": 1.0212976286469786
+    },
+    "rows_local": null
+  },
+  "process_rebuild": {
+    "process_count_changed_ionization": 24,
+    "tbr_roundtrip_max_relative_error": 0.0,
+    "tbr_roundtrip_checked_count": 24,
+    "changed_vs_akd62": true,
+    "note": "8 Ar II 4D/4F states x 3 baseline branch processes and paired TBR rebuilt; old ADF07-profile and AKD-62 default-grid scenario replaced in this scenario only."
+  },
+  "dataset": {
+    "dataset_path": "outputs/akd01-akd07/runs/akd75-f7f6e7bd0b02/akd75_dense_ionization_dataset.json",
+    "dataset_sha256": "f2a34b1d5e1ea99cc40719b408156c37cb06498f208eb4031079e6c186f0e6c5",
+    "level_count": 53,
+    "transition_count": 122,
+    "kinetic_process_count": 1368,
+    "provenance_rows": 1490,
+    "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+    "quality_research_accepted": true,
+    "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+    "quality_strict_accepted": false
+  },
+  "solver_at_2eV": {
+    "fractions": {
+      "ArI": 0.34694545803446136,
+      "ArII": 0.6108557893154039,
+      "ArIII": 0.042198752650134105
+    },
+    "baseline_fractions": {
+      "ArI": 0.34709093214073644,
+      "ArII": 0.6111119231849045,
+      "ArIII": 0.04179714467435899
+    },
+    "relative_residual": 4.09934840931891e-20,
+    "ArIII_relative_change_vs_baseline": 0.009608502659787854
+  },
+  "checks": {
+    "dense_process_count_changed": true,
+    "all_8_states_mapped": true,
+    "tbr_roundtrip_exact": true,
+    "quality_research_accepted_with_warnings": true,
+    "solver_converged": true,
+    "ar1_dense_rate_stability_from_akd68": true
+  },
+  "status": "PASS"
+}

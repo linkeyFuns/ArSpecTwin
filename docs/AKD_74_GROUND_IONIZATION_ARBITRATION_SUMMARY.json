@@ -1,0 +1,209 @@
+{
+  "milestone": "AKD-74 Ar I ground ionization ADF07 dere07/ca09 arbitration",
+  "date": "2026-12-25",
+  "run_id": "39359e3d4d13",
+  "output_root": "outputs/akd01-akd07/runs/akd74-39359e3d4d13",
+  "elapsed_s": 0.025490100000752136,
+  "research_only": true,
+  "production_admission": false,
+  "adf07_sources": {
+    "dere07": {
+      "filename": "dere07_ar.dat",
+      "path": "data/raw/open_adas/dere07_ar.dat",
+      "sha256": "5cb2b60208fb0f86e00f39aaa547e8c1d8c730aca7e2470853356aabfc6dbc31",
+      "threshold_eV": 15.760003411219202,
+      "temperature_count": 20,
+      "temperature_min_eV": 0.8626,
+      "temperature_max_eV": 86520.0
+    },
+    "ca09": {
+      "filename": "ca09_ar.dat",
+      "path": "data/raw/open_adas/ca09_ar.dat",
+      "sha256": "3ffe5bd8ad16b8ed5a81673ebb8f55550f5b4e9abc89804603da02f5b73f7717",
+      "threshold_eV": 15.759606661784321,
+      "temperature_count": 12,
+      "temperature_min_eV": 0.1723,
+      "temperature_max_eV": 861.7
+    },
+    "threshold_difference_ca09_minus_dere07_eV": -0.00039674943488066106,
+    "note": "Both ADF07 files are Ar+0 -> Ar+1 selection-1 total ionization rate tables (ICODE=1, FCODE=1); their threshold ionization potentials differ by about 0.0004 eV. Their native temperature grids differ strongly (dere07 starts ~0.86 eV with 20 points; ca09 starts ~0.17 eV with 12 points), so fit domain/grid and underlying fit are distinct."
+  },
+  "ratio_curve": [
+    {
+      "te_eV": 0.5,
+      "dere07_rate_m3_s": null,
+      "ca09_rate_m3_s": 6.974150303160962e-28,
+      "ratio_ca09_over_dere07": null
+    },
+    {
+      "te_eV": 0.75,
+      "dere07_rate_m3_s": null,
+      "ca09_rate_m3_s": 4.135924565809178e-23,
+      "ratio_ca09_over_dere07": null
+    },
+    {
+      "te_eV": 1.0,
+      "dere07_rate_m3_s": 1.5362093675319074e-21,
+      "ca09_rate_m3_s": 1.3770401087391625e-20,
+      "ratio_ca09_over_dere07": 8.963883034716368
+    },
+    {
+      "te_eV": 1.25,
+      "dere07_rate_m3_s": 4.0501799055049754e-20,
+      "ca09_rate_m3_s": 2.9528251102895363e-19,
+      "ratio_ca09_over_dere07": 7.29060234158013
+    },
+    {
+      "te_eV": 1.5,
+      "dere07_rate_m3_s": 2.6078969587219414e-19,
+      "ca09_rate_m3_s": 3.613947046699589e-18,
+      "ratio_ca09_over_dere07": 13.857706435114233
+    },
+    {
+      "te_eV": 1.75,
+      "dere07_rate_m3_s": 1.2593159609124238e-18,
+      "ca09_rate_m3_s": 2.6767245491322628e-17,
+      "ratio_ca09_over_dere07": 21.255384924946643
+    },
+    {
+      "te_eV": 2.0,
+      "dere07_rate_m3_s": 4.926149269304831e-18,
+      "ca09_rate_m3_s": 6.228974467332463e-17,
+      "ratio_ca09_over_dere07": 12.64471319646285
+    },
+    {
+      "te_eV": 2.25,
+      "dere07_rate_m3_s": 1.6406557325113933e-17,
+      "ca09_rate_m3_s": 1.3121045189417835e-16,
+      "ratio_ca09_over_dere07": 7.997439639169833
+    },
+    {
+      "te_eV": 2.5,
+      "dere07_rate_m3_s": 4.8130290905101035e-17,
+      "ca09_rate_m3_s": 2.55502674703702e-16,
+      "ratio_ca09_over_dere07": 5.30856285924968
+    },
+    {
+      "te_eV": 2.75,
+      "dere07_rate_m3_s": 8.676046925795096e-17,
+      "ca09_rate_m3_s": 4.668894250474894e-16,
+      "ratio_ca09_over_dere07": 5.381361224077318
+    },
+    {
+      "te_eV": 3.0,
+      "dere07_rate_m3_s": 1.4313491887989218e-16,
+      "ca09_rate_m3_s": 8.095350929496534e-16,
+      "ratio_ca09_over_dere07": 5.655748431512739
+    },
+    {
+      "te_eV": 3.5,
+      "dere07_rate_m3_s": 3.474855419587498e-16,
+      "ca09_rate_m3_s": 2.146298193259586e-15,
+      "ratio_ca09_over_dere07": 6.176654663561152
+    },
+    {
+      "te_eV": 4.0,
+      "dere07_rate_m3_s": 7.492115856925178e-16,
+      "ca09_rate_m3_s": 4.9946254833840426e-15,
+      "ratio_ca09_over_dere07": 6.666508605532797
+    },
+    {
+      "te_eV": 4.5,
+      "dere07_rate_m3_s": 1.2474069827204287e-15,
+      "ca09_rate_m3_s": 9.009233629713524e-15,
+      "ratio_ca09_over_dere07": 7.222369086042459
+    },
+    {
+      "te_eV": 5.0,
+      "dere07_rate_m3_s": 1.8903548252795344e-15,
+      "ca09_rate_m3_s": 1.205964342763162e-14,
+      "ratio_ca09_over_dere07": 6.3795660298051775
+    },
+    {
+      "te_eV": 8.0,
+      "dere07_rate_m3_s": 8.940076363496563e-15,
+      "ca09_rate_m3_s": 4.4288752944499713e-14,
+      "ratio_ca09_over_dere07": 4.953956895193443
+    },
+    {
+      "te_eV": 10.0,
+      "dere07_rate_m3_s": 1.5054596851894762e-14,
+      "ca09_rate_m3_s": 6.646288575218318e-14,
+      "ratio_ca09_over_dere07": 4.414790140582091
+    }
+  ],
+  "ratio_ca09_over_dere07_1_to_4p5eV": {
+    "min": 5.30856285924968,
+    "max": 21.255384924946643,
+    "median": 7.256485713811294,
+    "at_2eV": 12.64471319646285
+  },
+  "independent_comparison_at_2eV": [
+    {
+      "source": "Puech_ArI_ground",
+      "rate_at_2eV_m3_s": 9.031329280779128e-18,
+      "ratio_to_dere07": 1.8333446241781488,
+      "ratio_to_ca09": 0.14498902392590418
+    },
+    {
+      "source": "IEEJ_ArI_ground",
+      "rate_at_2eV_m3_s": 9.437168583854073e-18,
+      "ratio_to_dere07": 1.9157293187719073,
+      "ratio_to_ca09": 0.15150437095780084
+    },
+    {
+      "source": "ALADDIN_ArI_ground",
+      "rate_at_2eV_m3_s": 1.7467927003615473e-17,
+      "ratio_to_dere07": 3.545959744350279,
+      "ratio_to_ca09": 0.280430223228962
+    },
+    {
+      "source": "FAC_ArI_small",
+      "rate_at_2eV_m3_s": 1.8868510286257127e-17,
+      "ratio_to_dere07": 3.8302757904288627,
+      "ratio_to_ca09": 0.3029151971197195
+    },
+    {
+      "source": "FAC_ArI_large",
+      "rate_at_2eV_m3_s": 1.9301684222704427e-17,
+      "ratio_to_dere07": 3.918209369532207,
+      "ratio_to_ca09": 0.3098693745484288
+    }
+  ],
+  "arbitration": {
+    "definition_checks": [
+      "No unit conversion error: both files parsed as cm^3/s ADF07 rates and converted by 1e-6 to m^3/s.",
+      "Same ion pair Ar+0 -> Ar+1 and selection 1; threshold difference is only ~0.0004 eV, so the ~10x rate difference is not a threshold/definition or unit artifact.",
+      "ca09 native grid begins at ~0.17 eV whereas dere07 begins at ~0.86 eV; interpolating both at 1-4.5 eV spans different fit ranges and underlying model generations."
+    ],
+    "independent_cross_section_position": [
+      {
+        "source": "Puech_ArI_ground",
+        "rate_at_2eV_m3_s": 9.031329280779128e-18,
+        "ratio_to_dere07": 1.8333446241781488,
+        "ratio_to_ca09": 0.14498902392590418
+      },
+      {
+        "source": "IEEJ_ArI_ground",
+        "rate_at_2eV_m3_s": 9.437168583854073e-18,
+        "ratio_to_dere07": 1.9157293187719073,
+        "ratio_to_ca09": 0.15150437095780084
+      },
+      {
+        "source": "ALADDIN_ArI_ground",
+        "rate_at_2eV_m3_s": 1.7467927003615473e-17,
+        "ratio_to_dere07": 3.545959744350279,
+        "ratio_to_ca09": 0.280430223228962
+      },
+      {
+        "source": "FAC_ArI_small",
+        "rate_at_2eV_m3_s": 1.8868510286257127e-17,
+        "ratio_to_dere07": 3.8302757904288627,
+        "ratio_to_ca09": 0.3029151971197195
+      }
+    ],
+    "recommendation": "Keep ADF07 dere07 as the baseline ground-ionization reference scenario because independent raw-cross-section sources (Puech/IEEJ/ALADDIN/FAC) are closer to dere07 than to ca09 at 2 eV; retain ca09 as an explicit high-rate scenario bound, not deleted and not silently averaged. Neither curve is experimentally arbitrated: raw ALADDIN/IEEJ/Puech/FAC still span ~1.8-3.9x around dere07, and near-threshold shape remains source-model dependent.",
+    "source_retention": "No source is deleted; dere07 baseline + ca09 bound + ALADDIN/IEEJ/Puech/FAC explicit scenarios all retained."
+  },
+  "status": "COMPLETED"
+}

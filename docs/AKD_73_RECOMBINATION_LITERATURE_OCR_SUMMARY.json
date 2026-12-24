@@ -1,0 +1,159 @@
+{
+  "milestone": "AKD-73 NIFS recombination/argon literature OCR verification",
+  "date": "2026-12-25",
+  "run_id": "f43c2efc5f46",
+  "output_root": "outputs/akd01-akd07/runs/akd73-f43c2efc5f46",
+  "elapsed_s": 0.04003419997752644,
+  "research_only": true,
+  "production_admission": false,
+  "ocr_environment": {
+    "engine": "Windows built-in OCR via PowerShell WinRT",
+    "tesseract_available": false,
+    "dpi_primary": 150,
+    "raw_rendered_pages_local_only": true,
+    "note": "OCR text and page images remain local; only page-level bibliographic facts and citations are tracked."
+  },
+  "documents": [
+    {
+      "document": "NIFS-DATA-054",
+      "pdf_path": "data/raw/nifs_data_reports_20261224/NIFS-DATA-054.pdf",
+      "pdf_sha256": "966de6cd5d9345abe84368d581f0a55bd64620d499d526906eb285266dd0584f",
+      "ocr_text_local": "outputs/akd01-akd07/runs/akd73_ocr/054_ocr.txt",
+      "ocr_text_sha256": "5cecca9ca3a083eb12d472349ba24a911092a83017c2ea8fd44ee01c286ded55",
+      "ocr_pages": 129,
+      "ocr_engine": "Windows.Media.Ocr (PowerShell WinRT), 150 dpi page renders (local-only)"
+    },
+    {
+      "document": "NIFS-DATA-072",
+      "pdf_path": "data/raw/nifs_data_reports_20261224/NIFS-DATA-072.pdf",
+      "pdf_sha256": "b0325e4546ee848e56a383240885ee568176910e8b80a75f2314c95f96ba1104",
+      "ocr_text_local": "outputs/akd01-akd07/runs/akd73_ocr/072_ocr.txt",
+      "ocr_text_sha256": "6fadc358e3f796a3dbb049980d0523cf7ed55a8aa16cec066c95b0aca3ed0b46",
+      "ocr_pages": 210,
+      "ocr_engine": "Windows.Media.Ocr (PowerShell WinRT), 150 dpi page renders (local-only)"
+    }
+  ],
+  "nifs_data_054": {
+    "title_scope": "Kato & Asano, Comparison of Recombination Rate Coefficients Given by Empirical Formulas for Ions from Hydrogen through Nickel (NIFS-DATA-54, 1999)",
+    "text_pages": [
+      {
+        "page": "page-001.png",
+        "excerpt": "ISSN 0g15 一 5364 NATIONAL INSTITUTE FOR FUSION SCIENCE Companson Of Recombination Rate Coefficients Given by EmpiricaI Formulas for lons from Hydrogen through Nickel T. Kato and E. Asano （ Received _ Apr. 22 ． 1999 ） NIFS-DATA-54 冫 · RESEARCH REPORT NIFS-DATA Series June 四 99 This report was prepared as a preprint Of comp a 0 of evaluated atomic ， molec- “ ， plasma-wall interaction, or nuclear data for fusion research, performed a collabo- ration research Of the Data and Planning Center, the NationaI lnstitute for Fusion Science 〔 N S 〕 of Japan. This document is intended for future publication in a journal or data book after some rearrangements Of contents. lnqun-ies about copyright and reproduction should addressed to the Research lnformatlon Center, Nat10na1 lnstitute for Fusion Science ， Nagoya 464 一 01 ， Japan NAGOYÄ, JÄPÄN"
+      },
+      {
+        "page": "page-002.png",
+        "excerpt": "Comparison 0f Recombination Rate C 一 c n given by Empirical Formulas for lons from Hydrogen through Nickel T. Kato and E. A N 而 on lnstitute for Fusion Science To ， Gifu 5 的 - 5292 ， J 叩 Abstract Recombination rate coefficlents based on several empmcal formulae are compared for ions of H ， He, C, N ， 0 ， Ne, Na, Mg, ， Si ， S, P ， CI, Ar ， Ca ， Fe 〗 d Ni. me tOtal rate coefficients including radiative recombination and dielectromc recombination are shown in graphs. Key words recombination rate coeffcients ， radiative recombination, dielectronic r omb a on ， plasma, ions, empl.rical formulae"
+      },
+      {
+        "page": "page-003.png",
+        "excerpt": "1 · lntroduction Recombination rate coefficlents as well as ionizaüon IZte coeffcients important understanding ionization b bOth laboratory and m · We compaæd ionization mte coeffcients by several empirical formu]as № 苋 vanous rons in Ref. 1 。 From bOth experimental and 山 肥 tic 卫 0in recombination is less well-studied 山 iomzation ExperimentaI not plentlful. № this re 〕 we recombination mte given by empirical formulas which commonly used for laboratory and astrophysicalplasmas. We values for the t coemcient which is the sum of radiative recombination and el c recombination 歙 low densitylimit. We do notcomparethree body recombination mte coeffcients since they are not important and theycanbe easily derived 什 om ionization rate coefficients. As we will see the graphs 0f thns paper, the dielecbonic recombination mte coefficients are confusedforLandMsheII ions. The empirical formulas examined"
+      },
+      {
+        "page": "page-004.png",
+        "excerpt": "by R. Hulse is Often used e modelling 0f magnetic fusion plasmas. The atomic data from MIST were kindly given tO us by Prof. ℃ Amano in National lnstitute for Fus10n Science 1980 ' s and we use that datain our companson. 2 · 4 Arnaud et al. Amaud and Rothenflug evaluated cross sections for ions ofH, He, C, N, 0 Ne, Na ， Mg, A}, Si, S ， Ar ， Ca, Fe, Ni which species astrophysical pl m ． Later Arnaud and Raymond updated the section for iron ions. They used parametic formulas and the values for parameters given 恤 tables tl 让 papers. The parametric fitsarevalidon]yina given temperaüre range. Radiative recombination tO H-like ions is calculated using the formula given by Seaton = 5 ． 197 x 10 一 14 刀 / 2 { 0 4288 + 0.5Ln(X) + 0 · 469 丸 一 1 / 3 } 0n3 s-l where 入 = 巧 7890 Z Æ(K) andZis the nuclear charge. For non hydrogenic ions Eq. (1) 丘 om Ref. 3 is used. le 山 el 0 c recombination rate coeffic"
+      },
+      {
+        "page": "page-005.png",
+        "excerpt": "From the compa.lison ofüle graphs [ discrepancies found especial]y for low charged ions. orderto discuss theionization balance plasma we need reliable data for recombmation. 山 卫 cies to dielectronic recombination rate coemcients. Recentlymoreaccuratedata arebecoming available from both theoretical calculation and experimental measurements. wearemakinga database for these dual dma (http://dbshino.mfs.ac.jp). ltwillbenecessary tO develop recommended for recombination processes including the new data in the near future AcknowIedgement We would M. A.rnaud usefulinformation and discussions. We would like to ülank Prof. K. M ， 《 · M. Amaud, of ． the codes to calculate the r omb a 0 rate coefficients. We SO grateful for 、 ． R. Mo for the helpful suggestions. References 1. 工 Kato ， K. Masai andM. Amaud ， MFS- DATA-14 （ 199D 2 ． e g. \"Recombmation ofAtomic lons\" ， NATO ASI series B 296 (Plenum Pr"
+      }
+    ],
+    "ar_pages_detected": [
+      "page-002.png",
+      "page-003.png",
+      "page-004.png",
+      "page-128.png"
+    ],
+    "formula_sources_mentioned": [
+      "Aldrovandi & Pequignot",
+      "Mewe",
+      "Hulse/MIST",
+      "Arnaud & Rothenflug / Arnaud & Raymond",
+      "Itikawa et al."
+    ],
+    "numeric_data_extracted": 0,
+    "data_registered": false,
+    "reason": "The report compares empirical recombination formulas mainly through graphs (RR+DR total); OCR of graph pages does not yield reliably verified numerical tables. No numeric values were transcribed or registered by guessing; formula/citation map retained as literature evidence."
+  },
+  "nifs_data_072": {
+    "title_scope": "Hayashi, Bibliography of Electron and Photon Cross Sections with Atoms and Molecules Published in the 20th Century - Argon - (NIFS-DATA-72, 2003)",
+    "scope_exclusion_of_argon_ions_verified": true,
+    "scope_excerpt": "lntroduction H1story This bibliography is the result Of a continuing literature survey which was begun around ] 970 and onginally encompassed only electron collision cross section and electron swarm data. The organimtion responsible for undertaking this survey is Nagoya lnstitute Of Technology, Nagoya. From 1994 the work continued tO Gaseous EIectronics lnstitute, Nagoya. ln ] 997 ， the collection of photon cross section references was begun. The",
+    "recommended_section_pages": [
+      {
+        "page": "page-002.png",
+        "excerpt": "Bibliography 0f Electron and Photon Cross Sections with Atoms and MoIecuIes Published in the 20 Century Argon Mak0t0 Hayashi (Gaseous Electronics lnstitute) A bibliography Of origmal and review reports Of experiments or theories Of electron and photon CTOSS sections and also electron swarT11 data are presented for atomic or molecular species with specified targets. These works covered 17 atoms and 51 molecules. The present bibliography is onlY' for argon (Ar). About 1 960 papers were compiled. A"
+      },
+      {
+        "page": "page-004.png",
+        "excerpt": "Organ1zatron This report consists Of four parts ： infroduction ， the bibliography and its addenda, author index and an electron collision cross section set recommended by the author. Bibliography ln this section the complete citation for all references are gi 、 'en. At first following classifications are shown · E ： Elastic collision EX · electromc EXc1tat10n · lonization I ME ： argon S ： electron Swarm O Others (photon cross sections and others) AII author's iniüals and surname, j ournal name, "
+      }
+    ],
+    "table_page_ocr_summary": [
+      {
+        "page": "page-199.png",
+        "caption_excerpt": "E I e 叫 r on CO 目 i s i 0 C r 0 s S S e c 0 Of1 S 叫 f 0 r Argon (Ar)",
+        "numeric_token_count": 4
+      },
+      {
+        "page": "page-200.png",
+        "caption_excerpt": "e （ e V 〕 E ] e c t 0 C 0 1 1 S i C r 0 S S S ec t 1 0 n S e 1 f 0 「 Ar.",
+        "numeric_token_count": 9
+      },
+      {
+        "page": "page-201.png",
+        "caption_excerpt": "F i gu r e 2 ． e 〔 e V ） E e C t 10 i C ex C i t a t on C 0 S S S e C t n S f 0 r 匚",
+        "numeric_token_count": 4
+      },
+      {
+        "page": "page-202.png",
+        "caption_excerpt": "1 2 3 4 5 6 7 8 9 12 14 16 17 19 26 29 This 0 「 k 1 2 3 4 5 6 7 8 9 1 0 1 9 2 0 2 2 2 3 SM T a 旧 e 上 2 P 2 P 2 P 1 0 1 2 13 ． 84 13 ． 86 13 · 90 14 ． 01 艮 ． 06 14 ． 07 1 9 14 · 10 14 ， 0 9 14 ． 15 14 ． 2 1 14 ． 14 ． 23 2 S 1L25 14 ． 30 3 S E e r gy Level NO. 《",
+        "numeric_token_count": 237
+      },
+      {
+        "page": "page-203.png",
+        "caption_excerpt": "（ ev ） 0 0 ． 012 0 ． 0 1 5 0 ． 0 2 5 0 · 0 3 0 ． 0 3 5 0 ． 04 0 · 12 5 0 · 17 5 0 · 225 0 · 2 35 0 · 2 4 5 0 ． 2 7 5 10 12 2 5 3 0 40 5 0 10 0 12 0 15 0 f r g 0 E ！ e C 0 0 C 0 1 1 S i 2 C r S S S e C t ] S e t T a hl e 2 ． q e 0 f 口 i S t h e e 1 a s 0 C m 0 ",
+        "numeric_token_count": 869
+      },
+      {
+        "page": "page-204.png",
+        "caption_excerpt": "1 3 ． 00 1 2 ， 60 L I ． 9 0 13 ． 0 5 [ 2 ． 7 0 I I ． 9 4 1 3 ． 0 8 i 2 · 7 4 1 2 ． 0 0 1 3 ． 10 ] 2 ． 77 12 · 0 4 13 ． 1 3 1 2 ． 8 0 12 ． 1 1 3 ． 1 6 1 2 ． 8 6 12 · 2 1 3 ． 2 0 1 2 ． 9 0 1 2 ． 4 1 3 ， 2 3 1 2 ． 9 1 1 2 ． 5 13 ． 2 5 1 2 · 9 4 1 2 ． 6 13 ． 2 9 1",
+        "numeric_token_count": 1036
+      },
+      {
+        "page": "page-205.png",
+        "caption_excerpt": "（ eV ） 1 2 ． 9 1 O ． 00 2 2 （ 10 一 16cm2 ） 0 ． 00 （ 10 一 “ 侃 到 8 0 0 0 0 ． 00 1 5 0 180 2 0 0 （ e V ） 1 3 · 08 0 ． 00 20 4 0 （ 10 一 1 ％ ） 0 、 00 0 0 1 5 0 〔 10 一 “ 到 2 0 0 2 4 0 · 0 0 0 ． 00 3 0 0 (eV) 1 3 ． 0 9 0 ． 00 0 ． 0 0()1 4 0 0 ， 0 0 30 0 0 ． 0 0 5 9 0",
+        "numeric_token_count": 748
+      },
+      {
+        "page": "page-206.png",
+        "caption_excerpt": "1 3 ． 9 8 1 0 0 1 5 0 2 0 0 0 ． 00 3 0 0 5 0 0 8 0 0 10 00 1 0 00 0 0 ． 00 (eV) 1 3 · 3 3 2 0 0 ． 0 0 100 0 ． 00 15 0 200 300 4 7 0 5 0 0 0 ． 00 (eV) 1 3 ， 4 8 20 0 · 0 0 22 0 ． 00 100 150 200 300 0 ． 0 0 8 2 0 0 ． 0 0 5 5 7 0 ． 0 0 4 3 5 0 ． 0 0 3 22 0 ． 00 2",
+        "numeric_token_count": 709
+      },
+      {
+        "page": "page-207.png",
+        "caption_excerpt": "qe23 0 一 “ cm2 ） 0 ． 0 0 10 0 15 0 2 0 0 0 ． 00 3C0 5 0 0 7 8 0 8 0 0 （ 10 一 “ cm2 〕 （ ev ） 0 · 0 0 1 4 · 0 9 2 2 (to-i6cm2) 0 ． 00 60 80 100 15 0 200 300 0 ． 00 500 800 10 0 0 （ 10 一 巧 cm2 ） 〈 eV) 0 ． 0 0 14 · 1 5 0 ． 00 80 100 15 0 0 qe 1 9 0 ． 00 2 2 0 00 5",
+        "numeric_token_count": 725
+      },
+      {
+        "page": "page-208.png",
+        "caption_excerpt": "2 6 2 8 42 ， 5 90 100 120 130 1 5 0 160 180 200 2 5 0 3 0 0 I · 8 1 1 · 68 1 ． 4 6 1 ． 30 I · 16 60 ． 0 6 0 ． 0 0 100 1 5 0 200 300 500 8 0 0 1 0 0 0 1 C 0 0 0 (eV) 5 ． 7 6 2 ， 85 2 · 81 2 ． 76 2 · 68 2 · 62 2 ． 52 2 · 3 9 2 ． 1 7 1 ． 98 0 ． i 1 2 0 · 1 4 8 0 ",
+        "numeric_token_count": 222
+      },
+      {
+        "page": "page-209.png",
+        "caption_excerpt": "2002 ． 12 ． 2 7 · N mb e r s 0 f R e f e T en 「 [ s 9 IJ 跚 e t a n d ? h 0 n C 01 巧 s i 0 s w i t h A s a n 6 MOI e c u s b 0 s h e d i n t h e 20 t h C e n t u 0 0 A m s 0 《 5 1) 0 1 0 1 8 3 6 3 8 2 5 6 8 0 A + h v 2 1 7 0 1 1 4 0 1 9 6 0 7 9 0 9 4 0 8 0 0 3 ",
+        "numeric_token_count": 205
+      },
+      {
+        "page": "page-210.png",
+        "caption_excerpt": "、 S ． DA ． 45 NIFS•DÆA-46 NIFS-DAW48 N S 、 DA 扒 一 5 NI_FS-DAIA 、 I 、 吓 DA 巧 2 NIFS-DATA-53 NIFS-DATA 54 NIFS-DATA 55 N ] FS 一 D 江 巧 5 N S 一 DA 慮 巧 7 NlFS-DAIÄ-58 铲 F 斗 DÅ 巧 9 NIFS-DAIA N DA ． 引 NFS-DATA-62 NIWDATA-63 NTFS-DATA-64 NIFS-DAA-65 NI ． DA 工 、 ． 67 N",
+        "numeric_token_count": 65
+      }
+    ],
+    "numeric_data_extracted": 0,
+    "data_registered": false,
+    "reason": "Report scope states argon-ion papers are not included in principle; it is a neutral-Ar bibliography plus a tentative recommended neutral-Ar electron collision cross section set. Numeric table OCR at 150 dpi is noisy and was not treated as verified data; recommended-set pages are recorded for targeted high-resolution/manual transcription only."
+  },
+  "conclusion": "OCR converted scanned NIFS reports into searchable local text and verified scope/citations, but did not yield reliable machine-verifiable low-charge Ar+ recombination/DR numeric tables. No fabricated numeric data were registered in Data Hub; low-energy DR remains an explicit open gap and independent literature retrieval path.",
+  "status": "COMPLETED"
+}
