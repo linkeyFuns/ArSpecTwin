@@ -99,6 +99,7 @@ def _ar_iii_manifest(raw_sha: str, rows: list[dict[str, str]]) -> dict[str, Any]
         "limitations": [
             "Local raw file is retained only under data/raw and is not tracked in release.",
             "Existing strict AtomicSnapshot parser rejected duplicate NIST Ar III transition IDs; manual row parser used for curation only, not production admission.",
+            "Strict parser requires complete A-values; manual curation retains 300-950 nm rows with or without A and marks duplicate wavelength/level groups.",
             "Ar III kinetic collision/recombination data are still absent; this manifest covers atomic structure/lines only.",
         ],
     }
@@ -141,6 +142,8 @@ def _curate_ar_iii(rows: list[dict[str, str]], raw_sha: str) -> tuple[list[dict[
             "upper_energy_eV": ek,
             "transition_type": row.get("Type"),
             "line_reference": row.get("line_ref"),
+            "duplicate_transition_group_size": 1,
+            "duplicate_component_note": "",
             "review_status": "machine_parsed_pending_human_review; structure/lines only, no kinetics",
         })
         for side, _label in (("i", "lower"), ("k", "upper")):
@@ -158,32 +161,54 @@ def _curate_ar_iii(rows: list[dict[str, str]], raw_sha: str) -> tuple[list[dict[
                 "raw_sha256": raw_sha,
                 "review_status": "machine_parsed_pending_human_review; boundary structure only; no validated Ar III kinetics",
             })
-    # Include ground configuration states appearing anywhere in the file.
+    # Include all 3s2 3p4 ground-configuration states from either side using their actual NIST energies.
     for row in rows:
-        if float(row["Ei(eV)"]) == 0.0:
-            for side in ("i", "k"):
-                conf, term, j = row[f"conf_{side}"], row[f"term_{side}"], row[f"J_{side}"]
-                if conf != "3s2.3p4":
-                    continue
-                key = (str(conf), str(term), str(j), 0.0)
-                state_map.setdefault(key, {
-                    "species": "Ar III (Ar2+)", "configuration": conf, "term": term, "j": j,
-                    "parity": _parity(conf), "degeneracy": int(float(row[f"g_{side}"])),
-                    "energy_eV": 0.0,
-                    "source": "NIST ASD 5.12 Ar III local vacuum export (manual row parse)",
-                    "raw_sha256": raw_sha,
-                    "review_status": "machine_parsed_pending_human_review; boundary ground-configuration state only",
-                })
+        for side, _label in (("i", "lower"), ("k", "upper")):
+            conf, term, j = row[f"conf_{side}"], row[f"term_{side}"], row[f"J_{side}"]
+            if conf != "3s2.3p4":
+                continue
+            energy = float(row[f"E{side}(eV)"])
+            key = (str(conf), str(term), str(j), round(energy, 8))
+            state_map.setdefault(key, {
+                "species": "Ar III (Ar2+)", "configuration": conf, "term": term, "j": j,
+                "parity": _parity(conf), "degeneracy": int(float(row[f"g_{side}"])),
+                "energy_eV": energy,
+                "source": "NIST ASD 5.12 Ar III local vacuum export (manual row parse)",
+                "raw_sha256": raw_sha,
+                "review_status": "machine_parsed_pending_human_review; boundary ground-configuration state only",
+            })
+    # Invariant: one energy per unique level identity; only Ar III ground 3P2 may be 0 eV.
+    by_identity: dict[tuple[str, str, str], float] = {}
+    for state in state_map.values():
+        ident = (str(state["configuration"]), str(state["term"]), str(state["j"]))
+        energy = float(state["energy_eV"])
+        if ident in by_identity and abs(by_identity[ident] - energy) > 1e-6:
+            raise ValueError(f"conflicting energies for Ar III state {ident}: {by_identity[ident]} vs {energy}")
+        by_identity[ident] = energy
+        if abs(energy) < 1e-9 and not (state["configuration"] == "3s2.3p4" and state["term"] == "3P" and state["j"] == "2"):
+            raise ValueError(f"unexpected zero-energy excited Ar III state: {state}")
+    group_counts: dict[tuple[Any, ...], int] = {}
+    for row in line_rows:
+        key = (round(row["wavelength_vacuum_nm"], 4), row["lower_configuration"], row["lower_term"], row["lower_j"], row["upper_configuration"], row["upper_term"], row["upper_j"])
+        group_counts[key] = group_counts.get(key, 0) + 1
+    for row in line_rows:
+        key = (round(row["wavelength_vacuum_nm"], 4), row["lower_configuration"], row["lower_term"], row["lower_j"], row["upper_configuration"], row["upper_term"], row["upper_j"])
+        row["duplicate_transition_group_size"] = group_counts[key]
+        if group_counts[key] > 1:
+            row["duplicate_component_note"] = "multiple NIST rows share wavelength/levels (e.g. M1/E2 components); retained separately"
     line_rows.sort(key=lambda item: (-(item["einstein_a_s"] or 0.0), item["wavelength_vacuum_nm"]))
     states = sorted(state_map.values(), key=lambda item: (item["energy_eV"], str(item["configuration"]), str(item["term"]), str(item["j"])))
+    unique_transition_keys = len(group_counts)
     visible_with_a = [row for row in line_rows if row["einstein_a_s"] is not None]
     return line_rows, states, {
         "visible_lines_300_950_with_or_without_A": len(line_rows),
+        "unique_transition_groups": unique_transition_keys,
+        "duplicate_component_rows": len(line_rows) - unique_transition_keys,
         "visible_lines_with_A": len(visible_with_a),
         "unique_states_in_visible_or_ground": len(states),
         "shortest_wavelength_nm": min((row["wavelength_vacuum_nm"] for row in line_rows), default=None),
         "longest_wavelength_nm": max((row["wavelength_vacuum_nm"] for row in line_rows), default=None),
-        "note": "Manual parse due duplicate-ID rejection of strict snapshot parser; a representative Ar III ground 3s2 3p4 states included; kinetics still missing.",
+        "note": "Manual parse due duplicate-ID rejection of strict snapshot parser; all 3s2 3p4 ground-configuration states use actual NIST energies (ground 3P2=0 eV, other fine-structure/terms non-zero); kinetics still missing.",
     }
 
 
@@ -236,10 +261,12 @@ def _curate_ar_ii() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             "source_id": transition.source_id,
             "raw_sha256": manifest["raw_artifact"]["sha256"],
             "quality": "NIST ASD Ar II reference; machine parsed pending human review; air/vacuum convention explicit",
-            "diagnostic_role": "candidate Ar II visible diagnostic line",
+            "diagnostic_role": "candidate Ar II UV/visible diagnostic line",
         })
     rows.sort(key=lambda row: (-row["einstein_a_s"], row["wavelength_vacuum_nm"]))
-    return rows[:120], {"total_300_950_lines": len(rows), "curated_top_A_rows": min(120, len(rows)), "wavelength_range_nm": [300.0, 950.0]}
+    selected = rows[:120]
+    observed_range = [min(r["wavelength_vacuum_nm"] for r in selected), max(r["wavelength_vacuum_nm"] for r in selected)] if selected else None
+    return selected, {"total_300_950_lines": len(rows), "curated_top_A_rows": min(120, len(rows)), "actual_curated_wavelength_range_nm": observed_range, "filter_window_nm": [300.0, 950.0]}
 
 
 def _curate_gap_priorities(audit_dir: Path) -> list[dict[str, Any]]:
@@ -250,6 +277,11 @@ def _curate_gap_priorities(audit_dir: Path) -> list[dict[str, Any]]:
         "ArII_electron_impact_excitation": ("P0", "obtain licensed fine-structure effective collision strengths / author tables; map unique NIST states"),
         "ArII_electron_impact_deexcitation": ("P0", "derive from reviewed excitation via detailed balance; keep reverse convention explicit"),
         "ArII_electron_impact_ionization": ("P0", "obtain ADF07/author state-resolved ionization data and map Ar II->Ar III boundary"),
+        "electron_impact_ionization_ground": ("P0", "replace parameterized ground-state Ar I ionization with reviewed public cross sections/rates"),
+        "electron_impact_stepwise_ionization": ("P0", "obtain reviewed excited-state/stepwise ionization cross sections and reverse TBR consistency"),
+        "radiative_recombination": ("P0", "obtain state-resolved Ar II->Ar I radiative recombination rates/cross sections or reviewed Milne derivation"),
+        "dielectronic_recombination": ("P0", "obtain Ar II->Ar I dielectronic recombination data or independent reviewed evaluation"),
+        "three_body_recombination": ("P0", "validate Ar II->Ar I three-body recombination against detailed balance/statistical weights"),
         "electron_impact_ionization_ArII_ArIII": ("P0", "obtain Ar II->Ar III ionization cross sections/rates; validate charge-state boundary"),
         "photoionization": ("P1", "obtain Ar I ground photoionization data for radiation-transport extension"),
         "photoionization_excited": ("P1", "obtain excited-state Ar I photoionization or document no-access gap"),
@@ -319,8 +351,23 @@ def run_curation(run_id: str | None = None) -> dict[str, Any]:
         "evidence_level": "E2 curation/provenance of local public atomic structure and lines; E3 model references; no E4-E6",
         "sources": {
             "NIST_ArIII": {"raw_path": ARIII_RAW.relative_to(ROOT).as_posix(), "raw_sha256": raw_sha, "manifest": ARIII_MANIFEST.relative_to(ROOT).as_posix(), "manifest_sha256": sha256_file(ARIII_MANIFEST), "review_status": "machine_parsed_pending_human_review", "license_status": "review_required_before_redistribution_or_commercial_use"},
-            "NIST_ArII": yaml.safe_load(ARII_MANIFEST.read_text(encoding="utf-8"))["raw_artifact"],
-            "NIST_ArI_model": {"source_ids": sorted({row["source_id"] for row in ar_i_lines})},
+            "NIST_ArII": {
+                "manifest": ARII_MANIFEST.relative_to(ROOT).as_posix(),
+                "manifest_sha256": sha256_file(ARII_MANIFEST),
+                "raw_path": yaml.safe_load(ARII_MANIFEST.read_text(encoding="utf-8"))["raw_artifact"]["path"],
+                "raw_sha256": yaml.safe_load(ARII_MANIFEST.read_text(encoding="utf-8"))["raw_artifact"]["sha256"],
+                "review_status": "machine_parsed_pending_human_review",
+                "license_status": "review_required_before_redistribution_or_commercial_use",
+            },
+            "NIST_ArI_model": {
+                "manifest": "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml",
+                "manifest_sha256": sha256_file(ROOT / "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml"),
+                "raw_path": yaml.safe_load((ROOT / "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml").read_text(encoding="utf-8"))["raw_artifact"]["path"],
+                "raw_sha256": yaml.safe_load((ROOT / "data/manifests/ar_i_nist_asd_5.12_full_vacuum_20261211.yaml").read_text(encoding="utf-8"))["raw_artifact"]["sha256"],
+                "source_ids": sorted({row["source_id"] for row in ar_i_lines}),
+                "review_status": "machine_parsed_pending_human_review",
+                "license_status": "review_required_before_redistribution_or_commercial_use",
+            },
         },
         "files": {name: {"rows": count, "path": (output_dir / name).relative_to(ROOT).as_posix(), "sha256": sha256_file(output_dir / name)} for name, count in files.items()},
         "summaries": {"ar_iii": ariii_summary, "ar_i": ar_i_summary, "ar_ii": ar_ii_summary, "gap_priority_count": len(priorities)},

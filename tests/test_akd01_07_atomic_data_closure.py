@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from scripts.run_akd04_07_validation import (
     solve_dataset,
 )
 from scripts.run_akd04_fac_summary import _parse_levels, _parse_rate_table
+from scripts.run_akd08_key_data_curation import _curate_ar_iii
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,11 +95,33 @@ def test_key_data_index_tracks_curated_ar_lines() -> None:
     assert index_path.is_file()
     payload = json.loads(index_path.read_text(encoding="utf-8"))
     files = payload["files"]
-    assert files["akd_ar_iii_nist_key_lines.csv"]["rows"] >= 30
-    assert files["akd_ar_iii_boundary_states.csv"]["rows"] >= 20
+    assert files["akd_ar_iii_nist_key_lines.csv"]["rows"] == 105
+    assert files["akd_ar_iii_boundary_states.csv"]["rows"] == 62
     assert files["akd_ar_i_key_lines.csv"]["rows"] == 29
-    assert files["akd_ar_ii_nist_key_lines.csv"]["rows"] > 50
-    assert files["akd_key_gap_priorities.csv"]["rows"] >= 10
-    assert len(payload["sources"]["NIST_ArIII"]["raw_sha256"]) == 64
+    assert files["akd_ar_ii_nist_key_lines.csv"]["rows"] == 120
+    assert files["akd_key_gap_priorities.csv"]["rows"] == 18
+    raw_sha = payload["sources"]["NIST_ArIII"]["raw_sha256"]
+    assert len(raw_sha) == 64 and all(ch in "0123456789abcdef" for ch in raw_sha)
+    manifest = ROOT / payload["sources"]["NIST_ArIII"]["manifest"]
+    assert manifest.is_file()
+    assert hashlib.sha256(manifest.read_bytes()).hexdigest() == (
+        payload["sources"]["NIST_ArIII"]["manifest_sha256"]
+    )
     assert payload["no_fabrication"] is True
     assert len(payload["known_gaps"]) >= 3
+
+
+def test_ar_iii_curation_preserves_excited_ground_configuration_energy() -> None:
+    rows = [{
+        "obs_wl_vac(nm)": "302.48607", "ritz_wl_vac(nm)": "", "intens": "1", "Aki(s^-1)": "2.6e+08",
+        "Ei(eV)": "0.0", "Ek(eV)": "1.737019",
+        "conf_i": "3s2.3p4", "term_i": "3P", "J_i": "2", "g_i": "5",
+        "conf_k": "3s2.3p4", "term_k": "1D", "J_k": "2", "g_k": "5",
+        "Type": "", "line_ref": "synthetic-test",
+    }]
+    lines, states, summary = _curate_ar_iii(rows, "0" * 64)
+    assert len(lines) == 1 and summary["unique_states_in_visible_or_ground"] == 2
+    excited = [state for state in states if state["term"] == "1D" and state["j"] == "2"]
+    assert len(excited) == 1
+    assert excited[0]["energy_eV"] == 1.737019
+    assert sum(1 for state in states if float(state["energy_eV"]) == 0.0) == 1

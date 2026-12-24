@@ -1254,4 +1254,4 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] ATM-04：历史 128 像素真实采样 seed101 全 26 盲测 3 起点×160（78 候选），验收：`full_pixel_recompute_completed: true`、remaining 0；收敛 17/26、核心 5/8（62.5% 仍低于 90% 目标）、精度 4/26、可靠接受 7/26（run `a4b5c6d7e8f9`）。
 - [x] 产物与门禁：图稿 run `f9a0b1c2d3e4`（15 PNG 与已目视版本逐字节一致）、报告与重放编排更新、测试 51 passed、19 架构守卫 failed: 0、教材/GFM 检查通过；本地提交后以预分配 run-id `b4c5d6e7f8a9` 生成证据索引。未授权不推送/不合并。
 - [x] AKD-01—AKD-07：数据缺口矩阵/全球来源检索/作者请求草稿/FAC Ar II 独立初始计算/新数据驱动 Ar I 15 态候选（与原 M2 数值等价至 4.8e-15）与基线/EEDF/瞬态/条件数/合成反演验证、指定验收产物与 manifest；最终权威 run `akd0103-f6a7b8c9d0e1`/`akd0407-b8c9d0e1f2a3`（早期 run 已被取代）；独立审查 R1–R6 及复审残项已修复，Ar II/Ar III 数据与 E4–E6 仍阻塞，生产零改动。
-- [x] AKD-08：公开 NIST Ar III 本地结构/谱线补充与关键数据整理（run `b19323524c08`）：Ar III 105 线/66 态、Ar I 29 线、Ar II 120 候选线、13 项缺口优先级与 `docs/AKD_KEY_DATA_INDEX.json`；Ar III 动力学仍阻塞，E2/E3。
+- [x] AKD-08：公开 NIST Ar III 本地结构/谱线补充与关键数据整理（run `d6e7f8a9b0c1`）：Ar III 105 行/103 唯一跃迁组/62 真实态、Ar I 29 线、Ar II 120 候选线、18 项缺口优先级与 `docs/AKD_KEY_DATA_INDEX.json`；Ar III 动力学仍阻塞，E2/E3。

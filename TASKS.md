@@ -3,7 +3,7 @@
 ## 2026-12-24 AKD-08 关键数据整理（Ar III NIST 结构/诊断线、缺口优先级，本地提交）
 
 - **Ar III NIST 本地导出**：公开 NIST ASD 查询获取 `data/raw/nist_asd_ArIII_vacuum_20261224.tsv`（509 行，SHA-256 `1adad9f0d8f827315835a8da8915e14c4c48de42ecaf6ebed7f5bae2cd8333a6`），登记本地清单 `data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml`（`machine_parsed_pending_human_review`、原始文件仅本地不入库、再分发/商用待审查）；严格 `AtomicSnapshot` 解析因重复跃迁 ID 拒绝，仅人工行解析整理，未建生产快照。
-- **关键数据包**：run `akd08-b19323524c08`，`outputs/akd01-akd07/runs/akd08-b19323524c08/`：`akd_ar_iii_nist_key_lines.csv` 105 条 300–950 nm 线（36 条带 A）、`akd_ar_iii_boundary_states.csv` 66 态（含 3s2 3p4 基组态）、`akd_ar_i_key_lines.csv` 29 条、`akd_ar_ii_nist_key_lines.csv` 120 条候选线、`akd_key_gap_priorities.csv` 13 项 P0/P1、`akd_key_data_index.json`（跟踪副本 `docs/AKD_KEY_DATA_INDEX.json`）。
+- **关键数据包**：run `akd08-d6e7f8a9b0c1`，`outputs/akd01-akd07/runs/akd08-d6e7f8a9b0c1/`：`akd_ar_iii_nist_key_lines.csv` 105 行 300–950 nm 谱线记录（103 个唯一跃迁组，36 行带 A，4 行多极分量重复组已标记）、`akd_ar_iii_boundary_states.csv` 62 态（含 3s2 3p4 基组态）、`akd_ar_i_key_lines.csv` 29 条、`akd_ar_ii_nist_key_lines.csv` 120 条候选线、`akd_key_gap_priorities.csv` 18 项 P0/P1、`akd_key_data_index.json`（跟踪副本 `docs/AKD_KEY_DATA_INDEX.json`）。
 - **边界**：上述均为 E2 结构/谱线整理、E3 模型引用；Ar III 碰撞/复合动力学仍缺，无 E4–E6；未改生产代码/门禁/冻结契约。新增脚本 `scripts/run_akd08_key_data_curation.py`，测试增加关键索引断言。
 
 ## 2026-12-24 AKD 补充：FAC pfac 速率积分与 Ar II 波长约定复核（同分支本地提交）

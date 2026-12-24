@@ -27,5 +27,7 @@ limitations:
 - Local raw file is retained only under data/raw and is not tracked in release.
 - Existing strict AtomicSnapshot parser rejected duplicate NIST Ar III transition
   IDs; manual row parser used for curation only, not production admission.
+- Strict parser requires complete A-values; manual curation retains 300-950 nm rows
+  with or without A and marks duplicate wavelength/level groups.
 - Ar III kinetic collision/recombination data are still absent; this manifest covers
   atomic structure/lines only.
