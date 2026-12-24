@@ -2,8 +2,8 @@
 
 ## 2026-12-24 AKD-19—AKD-23 Ar CR-Full v1.0 研究原型（本地研究分支）
 
-- **模型**：新增 `scripts/run_akd19_23_cr_full_research.py`，run `akd23-c23d4e5f6a7b`；53 态（Ar I 15/Ar II 33/Ar III 5）、1358 过程（B 1226、C 132），复用 `RateProcess`/`assemble_rate_matrix`/`solve_population`/`expm`，未改生产/冻结契约。Ar I 用本地 LXCat 54 对数据；Ar II/III 用 ADF04 ssh42 选中态有效碰撞强度转换（Ar II 488 对，40 对 ADF/NIST 能量次序冲突排除；Ar III 10 对）；NIST 选中态辐射跃迁 122 对（Ar II 40 对无 A 明确省略）；跨电荷电离/RR/DR/TBR 为显式 C 级近似与详细平衡。
-- **验证**：稳态 Te 1.0–4.0 eV 残差 0、总密度守恒误差 <1e-12、非负；2 eV 分数 Ar I 0.9530/Ar II 0.0377/Ar III 0.00924；瞬态 expm 至 100 s 与稳态相对差 3.8e-6；122 条发射线表；C 级 ±50%/×2、B 级 ±20% 情景敏感性传播至电荷分数与线辐射率（C 电离低半值线最大变化约 48.7%）；闭合矩阵 CSV。
+- **模型**：新增 `scripts/run_akd19_23_cr_full_research.py`，run `akd23-c23d4e5f6a7b`；53 态（Ar I 15/Ar II 33/Ar III 5）、1358 过程（B 230、C 1128），复用 `RateProcess`/`assemble_rate_matrix`/`solve_population`/`expm`，未改生产/冻结契约。Ar I 用本地 LXCat 54 对数据；Ar II/III 用 ADF04 ssh42 选中态有效碰撞强度转换（Ar II 488 对，40 对 ADF/NIST 能量次序冲突排除；Ar III 10 对）；NIST 选中态辐射跃迁 122 对（Ar II 40 对无 A 明确省略）；跨电荷电离/RR/DR/TBR 为显式 C 级近似与详细平衡。
+- **验证**：稳态 Te 1.0–4.0 eV 残差数值零级(<=4e-18)、总密度守恒误差 <1e-12、非负；2 eV 分数 Ar I 0.960764/Ar II 0.037928/Ar III 0.001308；瞬态分段传播+总量投影至 100 s 与稳态相对差 5.54e-8，质量误差 1.28e-16；122 条发射线表；C 级 ±50%/×2、B 级 ±20% 情景敏感性传播至电荷分数与线辐射率（C 电离低半值线最大变化约 48.98%）；闭合矩阵 CSV。
 - **验收**：研究原型 9 项通过/部分，独立科学审查 `pending`；C 级近似主导 Ar III 分数，ADF04 转换/近阈共振/详细平衡/FAC 未收敛等限制已记录；`production_admission=false`。
 - **产物**：本地 `outputs/akd01-akd07/runs/akd23-c23d4e5f6a7b/`；跟踪摘要 `docs/AKD_19_23_CR_FULL_SUMMARY.json`、报告 `docs/AKD_19_23_CR_FULL_REPORT.zh.md`、测试 `tests/test_akd19_23_cr_full_research.py`。
 

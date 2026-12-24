@@ -17,20 +17,36 @@ def test_akd19_23_cr_full_summary() -> None:
     assert payload["state_count"] == 53
     assert payload["state_counts_by_species"] == {"ArI": 15, "ArII": 33, "ArIII": 5}
     assert payload["process_count"] == 1358
-    assert payload["grade_counts"] == {"B": 1226, "C": 132}
+    assert payload["grade_counts"] == {"B": 230, "C": 1128}
     assert payload["acceptance"]["steady_model_runs"] is True
     assert payload["acceptance"]["transient_model_runs"] is True
     assert payload["acceptance"]["particle_conservation"] is True
-    assert payload["acceptance"]["complete_emission_line_list_generated"] is True
+    assert payload["acceptance"]["radiative_line_list_generated_for_pairs_with_A"] is True
     assert payload["acceptance"]["independent_scientific_review"] == "pending"
     assert all(
         row["particle_conservation_relative_error"] < 1e-9
         for row in payload["steady_state_validation"]
     )
+    assert all(row["rate_matrix_rank"] == 52 for row in payload["steady_state_validation"])
+    assert all(
+        row["particle_conservation_relative_error"] < 1e-9
+        for row in payload["transient_validation"]
+    )
     assert payload["transient_validation"][-1]["relative_difference_to_steady"] < 1e-4
+    adf_formula = payload["construction_metadata"]["adf04_ar_ii"]["conversion_formula"]
+    assert "exp(-gap_adf/Te)" in adf_formula
+    assert payload["construction_metadata"]["adf04_ar_ii"]["energy_order_conflict_count"] == 40
+    assert len(payload["construction_metadata"]["nist_radiative"]["pairs_omitted_no_A"]) == 40
+    top8 = payload["baseline_top8_by_radiance"]
+    assert len(top8) == 8
+    radiances = [row["line_radiance_W_m2_sr"] for row in top8]
+    assert radiances == sorted(radiances, reverse=True)
     summary_path = ROOT / payload["outputs"]["summary.json"]["path"]
     if summary_path.is_file():
         assert (
             hashlib.sha256(summary_path.read_bytes()).hexdigest()
             == payload["outputs"]["summary.json"]["sha256"]
         )
+        for output in payload["outputs"].values():
+            local_path = ROOT / output["path"]
+            assert hashlib.sha256(local_path.read_bytes()).hexdigest() == output["sha256"]

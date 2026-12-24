@@ -24,6 +24,7 @@ from scipy.constants import h as PLANCK
 from scipy.constants import pi
 from scipy.linalg import expm
 
+from arspectwin.atomic.adf_parsers import parse_adf07
 from arspectwin.kinetics.system import (
     PopulationConstraint,
     RateProcess,
@@ -58,6 +59,15 @@ TARGET_STATES_CSV = ROOT / "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_ta
 NIST_TRANSITIONS_CSV = ROOT / "outputs/akd01-akd07/runs/akd17-a17b2c3d4e5f/akd17_nist_selected_transition_identities.csv"
 OPEN_ADAS_MANIFEST = ROOT / "data/manifests/open_adas_personal_research_20261224.yaml"
 TRACKED_SUMMARY = ROOT / "docs/AKD_19_23_CR_FULL_SUMMARY.json"
+
+
+def _load_yaml(path):
+    import yaml
+
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"not a mapping: {path}")
+    return payload
 
 
 def _load_target_states() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
@@ -108,8 +118,22 @@ def _parse_manual_einstein_a(rows: list[dict[str, Any]], target_by_id: dict[str,
     return processes, {"pairs_with_A": len(processes), "pairs_omitted_no_A": omitted}
 
 
-def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]], target_by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    dataset = parse_adf04_research(path.read_text(encoding="utf-8", errors="replace"), filename=path.name, source_sha256=sha256_file(path))
+def _load_adf04_rates(
+    path: Path,
+    species: str,
+    target_rows: list[dict[str, Any]],
+    target_by_id: dict[str, dict[str, Any]],
+    expected_sha256: str,
+) -> dict[str, Any]:
+    actual_sha = sha256_file(path)
+    if actual_sha != expected_sha256:
+        raise ValueError(f"{path.name}: SHA-256 {actual_sha} != manifest {expected_sha256}")
+    dataset = parse_adf04_research(
+        path.read_text(encoding="utf-8", errors="replace"),
+        filename=path.name,
+        source_sha256=actual_sha,
+    )
+    adf_level_energy = {level.index: level.excitation_energy_eV for level in dataset.levels}
     index_to_target = {
         int(row["source_level_index"]): str(row["target_state_id"])
         for row in target_rows
@@ -122,6 +146,7 @@ def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]
     processes = []
     zero_ups_transitions = 0
     energy_order_conflicts = []
+    energy_gap_differences: list[float] = []
     for transition in dataset.transitions:
         if transition.lower_index not in index_to_target or transition.upper_index not in index_to_target:
             continue
@@ -136,26 +161,31 @@ def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]
         ups_interp = np.interp(TE_GRID, adf_t_eV, ups, left=ups[0], right=ups[-1])
         lower_deg = int(target_by_id[lower_id]["degeneracy"])
         upper_deg = int(target_by_id[upper_id]["degeneracy"])
-        gap = float(target_by_id[upper_id]["energy_eV"]) - float(target_by_id[lower_id]["energy_eV"])
-        if gap <= 0.0:
+        gap_nist = float(target_by_id[upper_id]["energy_eV"]) - float(target_by_id[lower_id]["energy_eV"])
+        gap_adf = float(adf_level_energy[transition.upper_index]) - float(adf_level_energy[transition.lower_index])
+        if gap_nist <= 0.0 or gap_adf <= 0.0:
             energy_order_conflicts.append(
                 {
                     "lower_id": lower_id,
                     "upper_id": upper_id,
                     "adf_lower_index": transition.lower_index,
                     "adf_upper_index": transition.upper_index,
-                    "nist_energy_gap_eV": gap,
+                    "nist_energy_gap_eV": gap_nist,
+                    "adf_energy_gap_eV": gap_adf,
                 }
             )
             continue
-        k_cm3 = 8.629e-6 * ups_interp / (lower_deg * np.sqrt(te_k))
+        energy_gap_differences.append(abs(gap_adf - gap_nist))
+        # ADF04 ITYP=3 Upsilon does NOT include exp(-threshold/Te): include it explicitly.
+        boltzmann = np.exp(-gap_adf / np.asarray(TE_GRID, dtype=np.float64))
+        k_cm3 = 8.629e-6 * ups_interp / (lower_deg * np.sqrt(te_k)) * boltzmann
         k_m3 = k_cm3 * 1e-6
         if np.any(k_m3 < 0.0) or np.any(~np.isfinite(k_m3)):
             raise ValueError(f"invalid converted rate {species} {lower_id}->{upper_id}")
-        with np.errstate(over="ignore", invalid="ignore"):
-            deexc = (lower_deg / upper_deg) * np.exp(gap / np.asarray(TE_GRID, dtype=np.float64)) * k_m3
-        if np.any(~np.isfinite(deexc)) or np.any(deexc < 0.0):
+        deexc_m3 = 8.629e-6 * ups_interp / (upper_deg * np.sqrt(te_k)) * 1e-6
+        if np.any(deexc_m3 < 0.0) or np.any(~np.isfinite(deexc_m3)):
             raise ValueError(f"invalid detailed-balance deexcitation {species} {upper_id}->{lower_id}")
+        deexc = deexc_m3
         processes.append(
             {
                 "process_id": f"exc:{lower_id}->{upper_id}",
@@ -163,10 +193,10 @@ def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]
                 "to_state": upper_id,
                 "kind": "excitation",
                 "group": f"{species}_adf04_excitation",
-                "grade": "B",
+                "grade": "C",
                 "rate_kind": "m3/s",
                 "values": tuple(float(v) for v in k_m3),
-                "source": f"{path.name} effective collision strength; standard 8.629e-6 cm3/s formula (research conversion, C-grade conversion uncertainty)",
+                "source": f"{path.name} B-source effective collision strength; C-grade conversion 8.629e-6*Upsilon/(g_l*sqrt(T_K))*exp(-gap_adf/Te) using ADF energy gap, unapproved NIST mapping",
             }
         )
         processes.append(
@@ -176,10 +206,10 @@ def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]
                 "to_state": lower_id,
                 "kind": "deexcitation",
                 "group": f"{species}_adf04_deexcitation",
-                "grade": "B",
+                "grade": "C",
                 "rate_kind": "m3/s",
                 "values": tuple(float(v) for v in deexc),
-                "source": f"detailed balance inverse of {path.name} excitation",
+                "source": f"detailed-balance inverse of {path.name} excitation using the same ADF energy gap (C-grade conversion/mapping)",
             }
         )
     return {
@@ -188,6 +218,10 @@ def _load_adf04_rates(path: Path, species: str, target_rows: list[dict[str, Any]
         "zero_ups_transitions": zero_ups_transitions,
         "energy_order_conflict_count": len(energy_order_conflicts),
         "energy_order_conflicts": energy_order_conflicts,
+        "adf_nist_abs_energy_gap_difference_max_eV": max(energy_gap_differences) if energy_gap_differences else None,
+        "adf_nist_abs_energy_gap_difference_median_eV": float(np.median(energy_gap_differences)) if energy_gap_differences else None,
+        "conversion_formula": "k_exc=8.629e-6*Upsilon/(g_lower*sqrt(T_K))*exp(-gap_adf/Te) in cm3/s; k_deexc=8.629e-6*Upsilon/(g_upper*sqrt(T_K)) in cm3/s",
+        "adf_source_sha256": actual_sha,
         "temperature_range_adf_eV": [float(adf_t_eV.min()), float(adf_t_eV.max())],
     }
 
@@ -311,9 +345,18 @@ def _cross_charge_processes(target_by_id: dict[str, dict[str, Any]]) -> list[dic
                 f"Saha/Klein-Rosseland detailed-balance inverse of ion:{lower}->{final}; C-grade",
             )
 
-    # Ar II -> Ar III ground state calibrated to ADF07 szd97 selection 1 at 2 eV (C-grade).
-    threshold_ar2_ground = 222905.6 * 1.239841984e-4
-    adf07_ground_rate_m3_s = 1.497e-14 * 1e-6  # 2 eV value from local szd97_ar_ar1.dat
+    # Ar II -> Ar III ground state calibrated to verified local ADF07 szd97 selection 1 at 2 eV (C-grade).
+    manifest = _load_yaml(OPEN_ADAS_MANIFEST)
+    adf07_entry = next(item for item in manifest["files"] if item["filename"] == "szd97_ar_ar1.dat")
+    adf07_path = ROOT / adf07_entry["path"]
+    adf07_sha = sha256_file(adf07_path)
+    if adf07_sha != str(adf07_entry["sha256"]):
+        raise ValueError("szd97_ar_ar1.dat SHA-256 mismatch")
+    adf07_dataset = parse_adf07(adf07_path.read_text(encoding="utf-8", errors="replace"))
+    selection1 = next(reaction for reaction in adf07_dataset.reactions if reaction.selection == 1)
+    threshold_ar2_ground = float(selection1.ionisation_potential_cm1) * 1.239841984e-4
+    ref_index = list(selection1.temperatures_eV).index(2.0)
+    adf07_ground_rate_m3_s = float(selection1.rate_coefficients_cm3_s[ref_index]) * 1e-6
     k0_ar2_iii = adf07_ground_rate_m3_s / math.exp(-threshold_ar2_ground / 2.0)
     final_ar3 = "ArIII:T01"
     g_final = int(target_by_id[final_ar3]["degeneracy"])
@@ -327,7 +370,7 @@ def _cross_charge_processes(target_by_id: dict[str, dict[str, Any]]) -> list[dic
         add_rate(
             f"ion:{lower}->{final_ar3}", lower, final_ar3, "ionization", "ArII_ionization_C", "C", "m3/s",
             k_values,
-            f"profile-shifted C-grade shape calibrated to ADF07 szd97 selection-1 ground value at 2 eV; threshold={threshold:.6f} eV",
+            f"profile-shifted C-grade shape calibrated to verified ADF07 szd97 selection-1 unresolved-final term rate at 2 eV ({adf07_ground_rate_m3_s:.6e} m3/s); threshold={threshold:.6f} eV",
         )
         tbr_values = np.asarray(
             [
@@ -389,8 +432,14 @@ def _build_processes(
     open_files = {str(item["filename"]): item for item in manifest["files"]}
     adf_ar1_path = ROOT / open_files["ssh42_cs_ic_ar1.dat"]["path"]
     adf_ar2_path = ROOT / open_files["ssh42_cs_ic_ar2.dat"]["path"]
-    ar2_adf = _load_adf04_rates(adf_ar1_path, "ArII", list(target_by_id.values()), target_by_id)
-    ar3_adf = _load_adf04_rates(adf_ar2_path, "ArIII", list(target_by_id.values()), target_by_id)
+    ar2_adf = _load_adf04_rates(
+        adf_ar1_path, "ArII", list(target_by_id.values()), target_by_id,
+        str(open_files["ssh42_cs_ic_ar1.dat"]["sha256"]),
+    )
+    ar3_adf = _load_adf04_rates(
+        adf_ar2_path, "ArIII", list(target_by_id.values()), target_by_id,
+        str(open_files["ssh42_cs_ic_ar2.dat"]["sha256"]),
+    )
     with NIST_TRANSITIONS_CSV.open(encoding="utf-8", newline="") as stream:
         nist_rows = list(csv.DictReader(stream))
     radiative_processes, radiative_meta = _parse_manual_einstein_a(nist_rows, target_by_id)
@@ -461,8 +510,23 @@ def _solve(
         "population_m3": np.asarray(solved.population_m3, dtype=np.float64),
         "relative_residual": float(solved.relative_residual),
         "rank": int(solved.rank),
+        "rate_matrix_rank": int(np.linalg.matrix_rank(system.matrix_s)),
+        "column_sum_max_abs_s-1": float(np.max(np.abs(system.matrix_s.sum(axis=0)))),
         "matrix": system.matrix_s,
     }
+
+
+def _propagate_conservative(matrix: np.ndarray, y0: np.ndarray, total: float, t: float) -> np.ndarray:
+    steps = 1 if t <= 1e-3 else min(200, max(2, int(math.ceil(t / 0.05))))
+    step_m = expm(matrix * (t / steps))
+    y = np.asarray(y0, dtype=np.float64).copy()
+    for _ in range(steps):
+        y = step_m @ y
+        mass = float(y.sum())
+        if mass <= 0.0 or not math.isfinite(mass):
+            raise ValueError("transient propagation lost positive mass")
+        y *= total / mass
+    return y
 
 
 def _line_list(
@@ -528,7 +592,9 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
             "electron_density_m3": REFERENCE_NE,
             "total_density_m3": float(pops.sum()),
             "relative_residual": solved["relative_residual"],
-            "rank": solved["rank"],
+            "constrained_solution_rank": solved["rank"],
+            "rate_matrix_rank": solved["rate_matrix_rank"],
+            "matrix_column_sum_max_abs_s-1": solved["column_sum_max_abs_s-1"],
             "min_population_m3": float(pops.min()),
             "fraction_ArI": fractions["ArI"],
             "fraction_ArII": fractions["ArII"],
@@ -547,11 +613,12 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
     y0[state_ids.index("ArI:T01")] = REFERENCE_TOTAL_AR
     time_rows = []
     for t in (1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0):
-        y = expm(matrix * t) @ y0
+        y = _propagate_conservative(matrix, y0, REFERENCE_TOTAL_AR, t)
         time_rows.append(
             {
                 "time_s": t,
                 "total_density_m3": float(y.sum()),
+                "particle_conservation_relative_error": abs(float(y.sum()) - REFERENCE_TOTAL_AR) / REFERENCE_TOTAL_AR,
                 "min_population_m3": float(y.min()),
                 "fraction_ArI": float(sum(y[i] for i, state in enumerate(states) if state["species"] == "ArI") / REFERENCE_TOTAL_AR),
                 "fraction_ArII": float(sum(y[i] for i, state in enumerate(states) if state["species"] == "ArII") / REFERENCE_TOTAL_AR),
@@ -565,7 +632,15 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
 
     # Scenario sensitivity for C-grade cross-charge processes (not a probabilistic uncertainty).
     baseline_line_map = {row["transition_id"]: float(row["line_radiance_W_m2_sr"]) for row in lines}
-    baseline_top_ids = [row["transition_id"] for row in lines if row["line_radiance_W_m2_sr"] > 0.0][:8]
+    baseline_top_ids = [
+        row["transition_id"]
+        for row in sorted(lines, key=lambda r: (-r["line_radiance_W_m2_sr"], r["transition_id"]))
+        if row["line_radiance_W_m2_sr"] > 0.0
+    ][:8]
+    baseline_top8 = [
+        {"transition_id": key, "line_radiance_W_m2_sr": baseline_line_map[key]}
+        for key in baseline_top_ids
+    ]
     scenario_rows = []
     for label, ion_scale, rec_scale, b_exc_scale, b_deexc_scale in (
         ("baseline", 1.0, 1.0, 1.0, 1.0),
@@ -619,11 +694,33 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
         {
             "process_group": group,
             "process_count": count,
-            "source_grade": "C" if group.endswith("_C") else ("B" if "public" in group or "adf04" in group or "radiative" in group else "B"),
+            "source_grade": sorted({p["grade"] for p in processes if p["group"] == group})[0],
+            "status": "modeled_research_candidate",
+            "note": "B/C grade research prototype; no production admission",
             "production_admission": False,
         }
         for group, count in sorted(process_counts.items())
     ]
+    omitted_radiative = construction_meta["nist_radiative"]["pairs_omitted_no_A"]
+    energy_conflicts = construction_meta["adf04_ar_ii"]["energy_order_conflicts"]
+    closure_rows.extend([
+        {
+            "process_group": "omitted_nist_radiative_no_A",
+            "process_count": len(omitted_radiative),
+            "source_grade": "omitted",
+            "status": "explicitly_omitted_no_A_in_source",
+            "note": "NIST selected transition pairs with empty A; no zero insertion",
+            "production_admission": False,
+        },
+        {
+            "process_group": "omitted_adf04_energy_order_conflict",
+            "process_count": len(energy_conflicts),
+            "source_grade": "omitted",
+            "status": "explicitly_omitted_ADF_NIST_order_conflict",
+            "note": "ADF04 transition excluded because NIST target-state energy ordering conflicts with ADF04 level ordering",
+            "production_admission": False,
+        },
+    ])
     write_csv(output_dir / "akd19_23_process_closure_matrix.csv", closure_rows)
 
     summary = {
@@ -644,26 +741,37 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
         "transient_validation": time_rows,
         "uncertainty_scenarios": scenario_rows,
         "line_count": len(lines),
+        "baseline_top8_by_radiance": baseline_top8,
         "spectrum_top_lines": lines[:20],
         "closure_matrix": closure_rows,
         "acceptance": {
             "unique_selected_state_identities": "research candidates from AKD-17 pending human review",
-            "required_processes_have_rate_and_source": True,
-            "missing_channels_theoretical_or_derived": "C-grade profile-shifted ionization / detailed-balance TBR / parameterized RR-DR; NIST radiative pairs without A explicitly omitted",
-            "particle_conservation": all(row["particle_conservation_relative_error"] < 1e-9 for row in steady_rows),
+            "required_processes_have_rate_and_source": all(bool(p["values"]) and bool(p["source"]) for p in processes),
+            "missing_channels_theoretical_or_derived": (
+                "C-grade profile-shifted ionization / detailed-balance TBR / parameterized RR-DR; "
+                f"explicitly omitted: {len(omitted_radiative)} NIST radiative pairs without A and "
+                f"{len(energy_conflicts)} ADF04 Ar II transitions with NIST/ADF energy-order conflict"
+            ),
+            "particle_conservation": (
+                all(row["particle_conservation_relative_error"] < 1e-9 for row in steady_rows)
+                and all(row["particle_conservation_relative_error"] < 1e-9 for row in time_rows)
+            ),
             "steady_model_runs": True,
             "transient_model_runs": True,
             "populations_and_charge_fractions_computed": True,
-            "complete_emission_line_list_generated": True,
+            "radiative_line_list_generated_for_pairs_with_A": all(p["kind"] != "radiative" or bool(p["values"]) for p in processes) and len(lines) > 0,
             "uncertainty_scenario_propagated": True,
             "independent_scientific_review": "pending",
         },
         "limitations": [
-            "Cross-charge ionization/recombination rates for excited states and Ar III are C-grade theoretical approximations, not validated state-resolved sources.",
-            "Ar II/Ar III ADF04 effective-collision-strength conversion uses the standard 8.629e-6 cm3/s formula and linear interpolation on the ADF temperature grid; conversion uncertainty and near-threshold resonances were not independently validated.",
-            "NIST radiative pairs lacking A values were omitted explicitly and are listed in construction_metadata; no zero values were inserted.",
-            "Ar III excitation/radiative dynamics and Ar II/III recombination approximations require further FAC/author-data validation.",
-            "Spectrum output is a line list/line-of-sight radiance calculation, not an instrument-convolved calibrated spectrum or experimental validation.",
+            "ADF04 ITYP=3 effective collision strengths do not contain the Boltzmann threshold factor; conversion explicitly multiplies by exp(-gap_adf/Te) using the ADF04 transition energy gap. The standard 8.629e-6 formula alone is not sufficient.",
+            "ADF04 transition energy gaps differ from NIST target-state energy gaps; detailed balance uses the same ADF04 gap as the forward threshold. Max/median |gap_adf-gap_nist| are recorded in construction_metadata; 40 Ar II transitions with NIST/ADF energy-order conflict are explicitly excluded.",
+            "ADF04 converted excitation/deexcitation rates are classified C-grade (B source data + C conversion/mapping) because ADF/NIST mapping is not human-approved.",
+            "NIST radiative pairs lacking A values were omitted explicitly (not zero-filled) and listed in construction_metadata/closure matrix.",
+            "Cross-charge ionization/recombination rates for excited states and Ar III are C-grade theoretical approximations, not validated state-resolved sources; ADF07 szd97 selection-1 has unresolved Ar III final state and is used only as a ground-term rate calibration.",
+            "Ar III is a closed boundary (no Ar III->Ar IV channels); ionization to excited Ar II/Ar III final-state branches are omitted in this prototype.",
+            "NIST multi-component radiative pairs (3 Ar III pairs) use the sum of component A values; duplicate-component risk requires human review.",
+            "Spectrum output is a radiative line list/line-of-sight radiance calculation for pairs with A values, not an instrument-convolved complete spectrum or experimental validation.",
             "No production admission, no frozen-contract changes and no E4-E6 validation.",
         ],
     }
@@ -675,7 +783,7 @@ def run_full_model(run_id: str | None = None) -> dict[str, Any]:
             "production_admission", "state_count", "state_counts_by_species",
             "process_count", "grade_counts", "process_group_counts", "construction_metadata",
             "steady_state_validation", "transient_validation", "uncertainty_scenarios",
-            "line_count", "acceptance", "limitations",
+            "line_count", "baseline_top8_by_radiance", "acceptance", "limitations",
         )
     }
     tracked["outputs"] = {
