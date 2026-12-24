@@ -15,7 +15,9 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from math import exp, pi, sqrt
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
@@ -24,6 +26,7 @@ from scipy.constants import e as elementary_charge
 from scipy.constants import h as planck_constant
 from scipy.constants import m_e as electron_mass
 
+from arspectwin.atomic.io import file_sha256
 from arspectwin.atomic.kinetic_data import (
     AtomicKineticDataset,
     KineticApplicability,
@@ -43,6 +46,12 @@ from arspectwin.kinetics.coupled_cr import (
     quasineutral_electron_density,
     solve_coupled_cr_steady,
 )
+from arspectwin.kinetics.electron_average import (
+    average_excitation_rate,
+    maxwellian_reference,
+)
+from arspectwin.kinetics.maxwellian_network import maxwellian_deexcitation_coefficient
+from arspectwin.kinetics.ngfsrdw_stepwise import average_ngfsrdw_maxwellian
 from arspectwin.kinetics.system import steady_state_residual
 from arspectwin.schemas import (
     AtomicLevel,
@@ -78,6 +87,24 @@ ATM01_EVIDENCE_LABEL = (
 ATM01_ASSUMPTION_NOTE = (
     "parameterized theoretical hypothesis; not measured argon collision data"
 )
+ATM01_P1_PRESET_ID = "atm01_ar_coupled_23state_lxcat_p1"
+ATM01_P1_MODEL_VERSION = "atm01-aligned-assumptions/3.0.0"
+ATM01_P1_EVIDENCE_LABEL = (
+    "owner-approved P1 hybrid E3 preset: Ar I excitation/de-excitation from local "
+    "LXCat Puech/NGFSRDW (zero_onset, keep_first); ionization/TBR/RR/DR and Ar II "
+    "remain synthetic hypotheses; independent scientific review pending; "
+    "restricted local source data not admitted/released"
+)
+AR_I_RATE_SOURCE = Literal["synthetic", "lxcat_puech_ngfsrdw"]
+_LXCAT_PUECH_SOURCE_ID = "lxcat-puech-ar-20260911"
+_LXCAT_NGFSRDW_STEPWISE_SOURCE_ID = "lxcat-ngfsrdw-ar-stepwise-20261203"
+_LXCAT_NGFSRDW_MIXING_SOURCE_ID = "lxcat-ngfsrdw-ar-mixing-20261203"
+
+
+class P1LxcatSourceUnavailableError(RuntimeError):
+    """Raised when local Puech/NGFSRDW v0.2.0 source files are unavailable."""
+
+
 HC_NM_EV = 1239.841984
 _TE_GRID = tuple(round(0.5 + 0.25 * index, 6) for index in range(23))
 _TE_MIN_EV = 1.0
@@ -448,10 +475,20 @@ def _tbr_from_ionization(
 
 def build_atm01_dataset(
     assumptions: ATM01Assumptions | None = None,
+    *,
+    ar_i_rate_source: AR_I_RATE_SOURCE = "synthetic",
+    onset_policy: Literal["zero_onset", "clipped_table"] = "zero_onset",
+    project_root: Path | None = None,
 ) -> AtomicKineticDataset:
-    """Build the aligned 23-state Ar I/Ar II parameterized theoretical dataset."""
+    """Build the aligned 23-state dataset (baseline synthetic or P1 LXCat hybrid)."""
 
-    return build_aligned_atm01_dataset(assumptions)
+    if ar_i_rate_source == "synthetic":
+        return build_aligned_atm01_dataset(assumptions)
+    if ar_i_rate_source == "lxcat_puech_ngfsrdw":
+        return build_aligned_atm01_dataset_p1(
+            assumptions, onset_policy=onset_policy, project_root=project_root,
+        )
+    raise ValueError(f"unsupported ar_i_rate_source: {ar_i_rate_source!r}")
 
 
 def atm01_process_ids(dataset: AtomicKineticDataset) -> tuple[str, ...]:
@@ -1003,10 +1040,18 @@ def build_atm01_experiment_spec(
     instrument_model: GeneralSpectrometerModel | None = None,
     assumptions: ATM01Assumptions | None = None,
     transient_step_s: float = 0.01,
+    ar_i_rate_source: AR_I_RATE_SOURCE = "synthetic",
+    onset_policy: Literal["zero_onset", "clipped_table"] = "zero_onset",
+    project_root: Path | None = None,
 ) -> CoupledCRExperimentSpec:
     """Build an existing-contract experiment spec for the ATM-01 preset."""
 
-    dataset = build_atm01_dataset(assumptions)
+    dataset = build_atm01_dataset(
+        assumptions,
+        ar_i_rate_source=ar_i_rate_source,
+        onset_policy=onset_policy,
+        project_root=project_root,
+    )
     instrument = build_atm01_instrument() if instrument_model is None else instrument_model
     edges = np.asarray(instrument.pixel_edges_m, dtype=np.float64)
     sampling_fwhm_m = float(np.max(np.asarray(instrument.ilsf_fwhm_m, dtype=np.float64)))
@@ -1537,6 +1582,244 @@ def build_aligned_atm01_dataset(
     )
 
 
+
+@lru_cache(maxsize=8)
+def _p1_lxcat_rate_payload(
+    project_root_str: str,
+    onset_policy: Literal["zero_onset", "clipped_table"],
+) -> dict[str, Any]:
+    """Cache local-source P1 Ar I rates on the aligned temperature grid."""
+
+    if onset_policy not in ("zero_onset", "clipped_table"):
+        raise ValueError("onset_policy must be zero_onset or clipped_table")
+    from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
+
+    root = Path(project_root_str)
+    repo = M2PublicSourceRepository.for_project_root(root)
+    missing = repo.missing_paths()
+    if missing:
+        raise P1LxcatSourceUnavailableError(
+            "missing local LXCat/M2 source files: " + ", ".join(missing)
+        )
+    loaded = repo.load_public_inputs()
+    atomic = loaded.atomic_loaded.snapshot
+    baseline = build_aligned_atm01_dataset(ATM01Assumptions())
+    aligned_excited = [
+        level for level in baseline.snapshot.levels
+        if level.species == "ArI"
+        and (
+            ".4s" in (level.configuration or "")
+            or ".4p" in (level.configuration or "")
+        )
+    ]
+    aligned_ids: dict[str, str] = {}
+    for level in atomic.levels:
+        matches = [
+            candidate for candidate in aligned_excited
+            if abs(candidate.energy_eV - level.energy_eV) < 1e-8
+            and candidate.degeneracy == level.degeneracy
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"ambiguous aligned Ar I match for LXCat level {level.level_id}")
+        aligned_ids[level.level_id] = matches[0].level_id
+    if len(aligned_ids) != 14:
+        raise ValueError(f"expected 14 aligned Ar I 4s/4p levels; found {len(aligned_ids)}")
+    aligned_levels = {level.level_id: level for level in baseline.snapshot.levels}
+    temperatures = tuple(float(te) for te in _TE_GRID)
+    entries: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    def add_entry(
+        group: str,
+        lower: str,
+        upper: str,
+        source_id: str,
+        source_process_id: str,
+        threshold_eV: float | None,
+        values: tuple[float, ...],
+    ) -> None:
+        key = (group, lower, upper)
+        if key in entries:
+            raise ValueError(f"duplicate P1 LXCat pair: {key}")
+        entries[key] = {
+            "source_id": source_id,
+            "source_process_id": source_process_id,
+            "threshold_eV": threshold_eV,
+            "gap_eV": aligned_levels[upper].energy_eV - aligned_levels[lower].energy_eV,
+            "values": values,
+        }
+
+    for ground_mapped in loaded.ground_mapped:
+        upper = aligned_ids[ground_mapped.atomic_level_id]
+        group = "ground_to_4s" if upper.startswith("ArI:4s") else "ground_to_4p"
+        ground_values: list[float] = []
+        for temperature in temperatures:
+            pdf = maxwellian_reference(
+                temperature, max_energy_eV=40.0 * temperature, points=4001,
+            )
+            ground_values.append(
+                average_excitation_rate(ground_mapped, pdf).rate_coefficient_m3_s
+            )
+        add_entry(
+            group, "ArI:g", upper, _LXCAT_PUECH_SOURCE_ID, ground_mapped.process_id,
+            ground_mapped.threshold_eV, tuple(ground_values),
+        )
+    for step_mapped in loaded.stepwise_mapped:
+        lower = aligned_ids[step_mapped.lower_level_id]
+        upper = aligned_ids[step_mapped.upper_level_id]
+        step_values = tuple(
+            average_ngfsrdw_maxwellian(
+                step_mapped.process, temperature, onset_policy=onset_policy,
+            ).rate_coefficient_m3_s
+            for temperature in temperatures
+        )
+        add_entry(
+            "stepwise_4s_to_4p", lower, upper, _LXCAT_NGFSRDW_STEPWISE_SOURCE_ID,
+            step_mapped.process.process_id, step_mapped.process.threshold_eV, step_values,
+        )
+    for mix_mapped in loaded.mixing_mapped:
+        lower = aligned_ids[mix_mapped.lower_level_id]
+        upper = aligned_ids[mix_mapped.upper_level_id]
+        mix_values = tuple(
+            average_ngfsrdw_maxwellian(
+                mix_mapped.process, temperature, onset_policy=onset_policy,
+            ).rate_coefficient_m3_s
+            for temperature in temperatures
+        )
+        add_entry(
+            "mixing_4s", lower, upper, _LXCAT_NGFSRDW_MIXING_SOURCE_ID,
+            mix_mapped.process.process_id, mix_mapped.process.threshold_eV, mix_values,
+        )
+    if len(entries) != 54:
+        raise ValueError(f"expected 54 P1 LXCat Ar I pairs; found {len(entries)}")
+    step_pairs = {
+        (lower, upper) for group, lower, upper in entries
+        if group == "stepwise_4s_to_4p"
+    }
+    mix_pairs = {
+        (lower, upper) for group, lower, upper in entries if group == "mixing_4s"
+    }
+    if step_pairs != set(ALIGNED_STEPWISE_PAIRS) or mix_pairs != set(ALIGNED_MIXING_PAIRS):
+        raise ValueError("P1 LXCat topology differs from aligned model topology")
+    source_records = (
+        SourceRecord(
+            source_id=_LXCAT_PUECH_SOURCE_ID,
+            source_version="lxcat-puech-2026-09-11",
+            access_date=date(2026, 9, 11),
+            source_hash=file_sha256(repo.paths.puech_raw),
+            license_status=LicenseStatus.RESTRICTED,
+        ),
+        SourceRecord(
+            source_id=_LXCAT_NGFSRDW_STEPWISE_SOURCE_ID,
+            source_version="lxcat-ngfsrdw-stepwise-v0.2.0",
+            access_date=date(2026, 12, 3),
+            source_hash=file_sha256(repo.paths.stepwise_manifest),
+            license_status=LicenseStatus.RESTRICTED,
+        ),
+        SourceRecord(
+            source_id=_LXCAT_NGFSRDW_MIXING_SOURCE_ID,
+            source_version="lxcat-ngfsrdw-mixing-v0.2.0",
+            access_date=date(2026, 12, 3),
+            source_hash=file_sha256(repo.paths.mixing_manifest),
+            license_status=LicenseStatus.RESTRICTED,
+        ),
+    )
+    return {
+        "entries": entries,
+        "source_records": source_records,
+        "onset_policy": onset_policy,
+    }
+
+
+def build_aligned_atm01_dataset_p1(
+    assumptions: ATM01Assumptions | None = None,
+    *,
+    onset_policy: Literal["zero_onset", "clipped_table"] = "zero_onset",
+    project_root: Path | None = None,
+) -> AtomicKineticDataset:
+    """Build the owner-approved P1 hybrid preset using local Puech/NGFSRDW rates."""
+
+    params = (assumptions or ATM01Assumptions()).validated()
+    baseline = build_aligned_atm01_dataset(params)
+    root = Path(project_root) if project_root is not None else Path(__file__).resolve().parents[3]
+    payload = _p1_lxcat_rate_payload(str(root.resolve()), onset_policy)
+    entries: dict[tuple[str, str, str], dict[str, Any]] = payload["entries"]
+    levels = {level.level_id: level for level in baseline.snapshot.levels}
+    processes = {process.process_id: process for process in baseline.processes}
+    scales = {
+        "ground_to_4s": params.excitation_scale,
+        "ground_to_4p": params.excitation_scale,
+        "stepwise_4s_to_4p": params.stepwise_excitation_scale,
+        "mixing_4s": params.mixing_scale,
+    }
+    updates: dict[str, KineticProcess] = {}
+    for (group, lower, upper), record in entries.items():
+        exc_id = f"exc:I:{lower}->{upper}"
+        deexc_id = f"deexc:I:{upper}->{lower}"
+        if exc_id not in processes or deexc_id not in processes:
+            raise ValueError(f"P1 LXCat pair missing from aligned baseline: {exc_id}")
+        scale = float(scales[group])
+        forward = tuple(float(record["values"][index]) * scale for index in range(len(_TE_GRID)))
+        lower_level = levels[lower]
+        upper_level = levels[upper]
+        backward = tuple(
+            maxwellian_deexcitation_coefficient(
+                forward[index],
+                gap_eV=upper_level.energy_eV - lower_level.energy_eV,
+                temperature_eV=float(_TE_GRID[index]),
+                lower_degeneracy=lower_level.degeneracy,
+                upper_degeneracy=upper_level.degeneracy,
+            )
+            for index in range(len(_TE_GRID))
+        )
+        note = (
+            f"P1 local-source Ar I rate from {record['source_id']}; "
+            f"source_process_id={record['source_process_id']}; "
+            f"Maxwellian average; onset_policy={onset_policy}; duplicate_policy=keep_first; "
+            "restricted LXCat source, not for redistribution; owner-approved hybrid candidate"
+        )
+        for process_id, values in ((exc_id, forward), (deexc_id, backward)):
+            base_process = processes[process_id]
+            applicability = base_process.applicability
+            if applicability is None:
+                raise ValueError(f"P1 baseline process lacks applicability: {process_id}")
+            new_applicability = applicability.model_copy(update={"note": note})
+            updates[process_id] = base_process.model_copy(update={
+                "values": values,
+                "source_id": record["source_id"],
+                "applicability": new_applicability,
+            })
+    if len(updates) != 108:
+        raise ValueError(f"expected 108 P1 Ar I process updates; found {len(updates)}")
+    new_processes = tuple(
+        updates.get(process.process_id, process) for process in baseline.processes
+    )
+    baseline_sources = list(baseline.snapshot.sources)
+    new_sources = list(payload["source_records"])
+    source_map = {source.source_id: source for source in (*baseline_sources, *new_sources)}
+    used = {level.source_id for level in baseline.snapshot.levels}
+    used |= {transition.source_id for transition in baseline.snapshot.transitions}
+    used |= {process.source_id for process in new_processes}
+    ordered_sources: list[SourceRecord] = []
+    seen: set[str] = set()
+    for source in (*baseline_sources, *new_sources):
+        if source.source_id in used and source.source_id not in seen:
+            ordered_sources.append(source_map[source.source_id])
+            seen.add(source.source_id)
+    if used != seen:
+        raise ValueError("P1 dataset references a source missing from baseline/LXCat records")
+    new_snapshot = baseline.snapshot.model_copy(update={
+        "snapshot_id": "atm01-ar-coupled-23state-aligned-v3-lxcat-p1",
+        "sources": tuple(ordered_sources),
+    })
+    payload_dataset = baseline.model_dump() | {
+        "snapshot": new_snapshot.model_dump(),
+        "processes": [process.model_dump() for process in new_processes],
+    }
+    dataset = AtomicKineticDataset.model_validate(payload_dataset)
+    return dataset
+
+
+
 def build_neutral_15state_subset(
     dataset: AtomicKineticDataset,
 ) -> AtomicKineticDataset:
@@ -1647,6 +1930,10 @@ __all__ = [
     "ATM01_MODEL_VERSION",
     "ATM01_EVIDENCE_LABEL",
     "ATM01_ASSUMPTION_NOTE",
+    "ATM01_P1_PRESET_ID",
+    "ATM01_P1_MODEL_VERSION",
+    "ATM01_P1_EVIDENCE_LABEL",
+    "P1LxcatSourceUnavailableError",
     "ATM01Assumptions",
     "ATM01SteadyResult",
     "ATM01SpectrumSet",
@@ -1657,6 +1944,7 @@ __all__ = [
     "build_atm01_dataset",
     "build_atm01_experiment_spec",
     "build_aligned_atm01_dataset",
+    "build_aligned_atm01_dataset_p1",
     "build_aligned_network",
     "build_aligned_subset",
     "build_atm01_instrument",

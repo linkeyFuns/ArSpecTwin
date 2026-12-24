@@ -1261,3 +1261,38 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] AKD-13：网络检索并补齐 OPEN-ADAS Ar I 电离（`dere07`/`ca09` 各 18 反应）与 Ar III 激发（`ssh42 ar2` 993 能级/492149 跃迁）；OPEN-ADAS 清单 8 文件/84,837,358 bytes；AKD-12 重跑 run `4a5b6c7d8e9f`，16 类资产、14 个本地规范化候选、18 项缺口（8 无来源阻塞/10 `source_insufficient`）；低电荷 ADF08/09/38/39/48 目录确认缺失；测试 11 passed。接手建议：任务与起始提交｜AKD-13 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对新增 OPEN-ADAS 文件授权、规范化导出本地化边界与缺口重分类一致性｜交付与验收｜可复核 8 文件清单/16 类资产/8 项无阻塞、11 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。
 - [x] AKD-14：继续网络检索 NIFS/ALADDIN/TOPbase/VAMDC/NORAD；下载 NIFS Ar 总光吸收表（197 点，15.937–100000 eV，NIFS-DATA-109）并登记清单；重跑 `akd12-5b6c7d8e9f01`（17 类资产/15 导出，8 无来源阻塞/10 source_insufficient；photoionization 为部分候选）；低电荷复合/Ar II 光致电离仍仅论文线索；测试 11 passed。接手建议：任务与起始提交｜AKD-14 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对 NIFS 光吸收授权/部分候选边界与缺口重分类一致性｜交付与验收｜可复核 17 类资产/15 导出/11 passed、报告/任务同步、无 Critical/Required 审查项、冻结契约不变。
 - [x] AKD-15：补充检索 NIFS/ALADDIN/TOPbase/VAMDC/NORAD/文献线索，未发现可直接下载低电荷复合/光致电离机器表；整理剩余 10 项 `source_insufficient` 与作者数据线索（Covington 2009 Ar+ 27.4–60 eV；Arnold 2015 Ar+–Ar4+ DR）；无新增文件，保留 run `akd12-5b6c7d8e9f01`（17 类资产/15 导出、8 无来源阻塞/10 来源不足）；测试 11 passed。接手建议：任务与起始提交｜AKD-15 收口提交及 PR #58 固定提交｜智能体或平台｜后续研究实施/独立只读审查（备选 DeepSeek/Antigravity，账号可用性待核实）｜具体模型名或 ID｜平台核实｜工作模式与推理档｜可写实现/只读审查、`high`｜选择理由｜需核对检索结论、来源缺口清单与授权/生产边界｜交付与验收｜可复核报告/任务同步、11 passed、无 Critical/Required 审查项、冻结契约不变。
+
+## 2026-12-23 Ar CR 标准数据全网检索审计与替换路线图
+
+- [x] 核对当前对齐 23 态模型来源：Ar I 能级/29 线为 NIST ASD 5.12 锚定，2 条共振衰减含合成逃逸因子；Ar II 8 能级/6 跃迁为合成代表值（已记录与 NIST 实际能级/真空波长/A 的偏差）；152 条过程全部为参数化假设。
+- [x] 盘点本地 NIST/LXCat/OPEN-ADAS/2024 作者请求状态，并检索 NIST、LXCat、OPEN-ADAS、NIFS、Chung 2021、Arnold 2015 等；确认 Arnold 2015 附录 A 给出 Ar+ 基态双重态 DR 拟合系数（仅 g1/g2 初态），记录其公式、适用域与缺口。
+- [x] 新增 `docs/V010F2_AR_CR_STANDARD_DATA_AUDIT_20261223.zh.md`，按 P0（Ar II 结构）→ P1（Ar I 碰撞）→ P2（Ar II 碰撞/电离）→ P3（DR/RR/TBR）→ P4（独立验证）列出候选源、许可边界、验收标准与负责人决策；同步修订低电荷缺口报告、目标网络矩阵与科学计划引用。
+- [x] 运行 `python docs/textbook/verify_textbook.py`（PASSED，0 broken links）；检查新增/修改文档 LF 行尾与任务记录 CRLF 行尾；未改生产代码/门禁/冻结契约。
+- [ ] 待负责人批准 P0：用本地 NIST Ar II 快照建立 8 态/6 跃迁唯一映射与结构替换影响评估，再决定是否进入模型；补记 OPEN-ADAS 与 2024 Ar II 作者请求回执/文献。
+- [ ] 待取得 OPEN-ADAS 书面许可、NIFS 注册、Arnold 2015 ADF09 原表或作者回传后，按 `V010F1_DATA_INTAKE_CHECKLIST` 做来源摘要、许可登记、单位/阈值/映射/详细平衡复核与独立审查；缺失 RR/TBR/激发初态 DR 继续阻塞或经负责人书面批准后做带影响预算的近似。
+
+## 2026-12-23 P0：NIST Ar II 映射与影响评估
+
+- [x] 核验本地 NIST Ar II 清单/原始 TSV 摘要并解析 83 能级/307 完整跃迁/2858 覆盖行；按精确组态+项+J 建立 8 个目标 Ar II 态唯一映射（零能量最近回退），记录与旧合成结构能量/简并度偏差。
+- [x] 核对三条设计可见线：NIST 边为 4p1→4s2（476.61968 nm 真空，A=6.4e7）、4p2→4s1（480.73635 nm，A=7.8e7）、4p3→4s3（488.12263 nm，A=8.23e7），空气换算与设计值差 <0.001 nm；记录旧 6 条 Ar II 合成跃迁的配对/线身份/A 偏差及全部 NIST 分支（4s1 无表列基态衰减；4p2 外部支路 42.58% 等）。
+- [x] 在保持旧参数化 Ar II 碰撞公式/索引配对下重建 20 条激发/退激发率并计算阈值/速率影响；在内存中构建 NIST 结构候选数据集（23 态、152 过程、43 跃迁），与基线比较 Te=2 eV/ne=1e17/总氩 1e18 稳态与三条设计线辐亮度，明确仅作 E3 结构敏感性反事实。
+- [x] 新增审计脚本 `scripts/audit_p0_ar_ii_nist_mapping.py`、测试 `tests/test_p0_ar_ii_mapping.py`、报告 `docs/P0_AR_II_NIST_MAPPING_IMPACT_REPORT.zh.md`；本地输出 `reports/p0-ar-ii-nist-mapping-20261223/`（不入库）；更新 V010F2 指针与任务记录。Ruff 通过、定向 pytest 10 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
+- [ ] 待负责人确认 8 态规范映射、三条可见线新配对、4s1 亚稳态损失策略及 4p 外部支路处理；确认后再决定是否修订 Ar II 辐射/碰撞拓扑并进入真实速率接入，未确认前保持生产模型不变与层 D `BLOCKED`。
+
+## 2026-12-23 P1：Ar I LXCat 审查、候选速率与影响评估
+
+- [x] 核验 Puech 与 NGFSRDW v0.2.0 清单/原始 SHA 及权限/审查状态；解析 Puech 42 过程（14 条基态→4s/4p 映射、26 条 15 态外激发、1 条基态总电离），NGFSRDW 39 条逐级（34 支持、5 缺阈值起始区间，另 1 对未导出）和 6 对 4s 混合；确认与对齐 23 态 Ar I 54 对拓扑完全匹配。
+- [x] 记录阈值-NIST 能隙差（Puech 最大 0.001144 eV；NGFSRDW 逐级/混合最大约 0.0005 eV）、4s 混合 5 eV 重复行冲突及 keep_first/keep_last 敏感性（最大 2.51e-5）；构建 54 对候选 Maxwellian 正/逆速率（zero_onset 主、clipped_table 敏感性、puech_table），并量化与旧合成速率差异。
+- [x] 计算 Puech 基态总电离与对齐模型合成分支和对照（Te=2 eV 84.45 倍；无 Ar II 末态拆分，不替换）；在内存构建 108 条 Ar I 过程替换候选（zero/clipped）并计算参考稳态、布居与 31 条 Ar I 线辐亮度影响；明确 6 条逐级缺口、4s/4p 电离与电子淬灭等未闭合项。
+- [x] 新增 `scripts/audit_p1_ar_i_lxcat_rates.py`、`tests/test_p1_ar_i_lxcat_rates.py`、`docs/P1_AR_I_LXCAT_REVIEW_REPORT.zh.md`；本地输出 `reports/p1-ar-i-lxcat-rates-20261223/`（不入库）；更新 P0 报告批准记录、V010F2 指针与任务记录。Ruff 通过、定向 pytest 12 passed、教材/链接检查 PASSED、冻结契约 blob 不变。
+- [ ] 待负责人决定 P1 候选速率采用范围/阈值政策/重复行政策与是否进入生产（需独立科学审查）；当前保持基线生产模型不变与层 D `BLOCKED`。
+- [ ] P2 及后续：取得 OPEN-ADAS 书面许可/原表、2024 Ar II 作者数据、NIFS 注册；评估 BSR/IST-Lisbon/Biagi 交叉核对；处理 6 条逐级缺口、Puech 总电离末态分配、4s/4p 电子淬灭与 4p 混合。
+
+## 2026-12-23 P1 生产接入（新混合预设）与 P2 准备
+
+- [x] 保留旧 `atm01_ar_coupled_23state` / 2.0.0 基线不变；新增 `atm01_ar_coupled_23state_lxcat_p1` / `atm01-aligned-assumptions/3.0.0` 混合预设与 `build_aligned_atm01_dataset_p1`，以本地 Puech/NGFSRDW v0.2.0 的 `zero_onset`/`keep_first` 速率替换 108 条 Ar I 激发/退激发过程（其余 44 条保持合成，来源记录 `restricted`，缺失源抛明确错误）。
+- [x] 接入后端工作台（预设能力/选项、可用性门控、simulate/scan/sensitivity、归档 capability_id）与前端预设选项，重新生成 OpenAPI TypeScript 声明；新增 `tests/test_p1_production_preset.py` 覆盖基线不变、速率/详细平衡、许可/缺失源错误与工作台请求。
+- [x] 发布 `docs/P1_INDEPENDENT_REVIEW_HANDOFF.zh.md`（独立只读审查范围/清单/命令/边界）与 `docs/P2_DATA_ACCESS_PREPARATION_20261223.zh.md`（OPEN-ADAS/2024 作者/NIFS/LXCat 跟进草稿与接收门禁；未发送/未注册/未下载）；更新 P1 报告 §9、V010F2 指针与任务记录。
+- [x] 门禁：Ruff、mypy 506 文件、OpenAPI 生成检查、`verify_textbook.py`、定向 pytest 23 passed（1 既有告警）、`test_v011a` 12 passed、前端 lint/test 23/build 通过；`contract_v2.py` blob 不变；`src/arspectwin/simulate/ar_coupled_theory.py` 恢复 CRLF。
+- [ ] 独立只读审查本提交（旧基线身份、P1 速率与 P1 报告一致、许可/来源标签、混合 origin/边缘行为、前后端接线、无受限数据入库）；审查通过后由负责人决定推送/合并。
+- [ ] P2 需负责人归档 OPEN-ADAS 书面许可与回执、补记 2024 论文题名/DOI 与作者回执、完成 NIFS 注册申请；收到授权/数据前不下载，不改层 D `BLOCKED`。
