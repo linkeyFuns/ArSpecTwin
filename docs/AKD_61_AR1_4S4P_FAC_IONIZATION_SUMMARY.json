@@ -1,0 +1,367 @@
+{
+  "milestone": "AKD-61 Ar I 4s/4p FAC absolute ionization rates, complete 4p mapping and high-metastable flux",
+  "date": "2026-12-25",
+  "run_id": "6cf018e6eb3b",
+  "output_root": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b",
+  "elapsed_s": 19.43466119997902,
+  "research_only": true,
+  "production_admission": false,
+  "fac_runs": {
+    "adh09_17state": {
+      "state_space": "17-state (g,s,p,ion; ADH-09)",
+      "lev_path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev",
+      "lev_sha256": "3b3dedd3b87867e0227eaec4e46f3665c711e84348ac907c0d7d000c8da2f718",
+      "cir_path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.cir",
+      "cir_sha256": "2751210d30540fb5c3a99901689aa7378ebfa4bfc6f1ec027904aa08fabcc20e",
+      "level_count": 17,
+      "rate_blocks": 27,
+      "printed_ci_provenance": {
+        "available": true,
+        "returncode": 0,
+        "ci_b_path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.ci.b",
+        "ci_b_sha256": "0e3e90cee03b7ea27dc61a543fb76ef19a4717d6c505feccf964a0e8f1bd721e",
+        "lev_b_path": "outputs/adh01-08/fac/adh_gap_ar1_4s4p_ci_a667ef008b5a/adh_ar1_ci.lev.b",
+        "lev_b_sha256": "efe392cead7b5e0f7c1993dcaea0c200453591f2aec8a37419e783e2f9af3c3e",
+        "printed_table_local": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b/adh09_17state_ci.txt"
+      }
+    },
+    "akd33_55state": {
+      "state_space": "55-state (g,s,p,d,s5,p5,d4,ion; AKD-33)",
+      "lev_path": "outputs/akd01-akd07/fac/akd33/ar1/ar1_ci/ar1_ci.lev",
+      "lev_sha256": "97cab12eae8c10298585ba0d24c6b589f4d1e3bc399b2f50af871e6f6cfa906b",
+      "cir_path": "outputs/akd01-akd07/fac/akd33/ar1/ar1_ci/ar1_ci.cir",
+      "cir_sha256": "4b538b1e1a8575ef3b4f1346f206d4c78738720a45dc26af56d9517eaf3f9e6a",
+      "level_count": 55,
+      "rate_blocks": 102,
+      "printed_ci_provenance": {
+        "available": true,
+        "returncode": 0,
+        "ci_b_path": "outputs/akd01-akd07/fac/akd33/ar1/ar1_ci/ar1_ci.ci.b",
+        "ci_b_sha256": "7b3a9837964f53694b6e03f39a2605a800830cfb68cbc206a1c8f936ee3d58bb",
+        "lev_b_path": "outputs/akd01-akd07/fac/akd33/ar1/ar1_ci/ar1_ci.lev.b",
+        "lev_b_sha256": "894dc96c530c8419ba16cfb83dfee1244e766f5afa34c73077f51a6b345b08a8",
+        "printed_table_local": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b/akd33_55state_ci.txt"
+      }
+    }
+  },
+  "state_mapping": {
+    "status": "complete bijection for Ar I 4s (4) and 4p (10) target states as explicit research candidates pending human approval",
+    "checks": {
+      "adh09_17state": {
+        "mapped_count": 14,
+        "unique_target_count": 14,
+        "4s_mapped": 4,
+        "4p_mapped": 10,
+        "all_4s_unique": true,
+        "all_4p_unique": true
+      },
+      "akd33_55state": {
+        "mapped_count": 14,
+        "unique_target_count": 14,
+        "4s_mapped": 4,
+        "4p_mapped": 10,
+        "all_4s_unique": true,
+        "all_4p_unique": true
+      }
+    },
+    "basis": "FAC configuration + core 2P*<3/2 or 1/2> from coupling tail + 2J + ascending energy rank within each (core, 2J) group; 4p ambiguity present in ADH-09 is resolved uniquely by core labels and requires human review before any production mapping.",
+    "rows_local_csv": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b/akd61_4s4p_state_mapping.csv"
+  },
+  "absolute_units": {
+    "conversion": "FAC .cir printed rate column is 10^-10 cm3/s; multiply by 1e-16 to obtain m3/s",
+    "cross_section_printed_column": "PrintCITable column 3 uses AREA_AU20 in 10^-20 cm2; multiply by 1e-24 to obtain m2",
+    "verification": {
+      "adh09_17state": {
+        "rows": [
+          {
+            "target_state_id": "ArI:T02",
+            "cir_internal_rate_2eV_m3_s": 2.1731e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 1.682556305088107e-14,
+            "printed_grid_over_cir_internal": 0.7742654756284143
+          },
+          {
+            "target_state_id": "ArI:T03",
+            "cir_internal_rate_2eV_m3_s": 2.2400599999999997e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 1.734968808484109e-14,
+            "printed_grid_over_cir_internal": 0.7745189006027112
+          },
+          {
+            "target_state_id": "ArI:T04",
+            "cir_internal_rate_2eV_m3_s": 2.1616999999999998e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 1.673609227870217e-14,
+            "printed_grid_over_cir_internal": 0.7742097552251548
+          },
+          {
+            "target_state_id": "ArI:T05",
+            "cir_internal_rate_2eV_m3_s": 2.61324e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 2.0269519397924986e-14,
+            "printed_grid_over_cir_internal": 0.7756470663974601
+          },
+          {
+            "target_state_id": "ArI:T06",
+            "cir_internal_rate_2eV_m3_s": 6.64202e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 5.44816883328071e-14,
+            "printed_grid_over_cir_internal": 0.8202578181457915
+          },
+          {
+            "target_state_id": "ArI:T07",
+            "cir_internal_rate_2eV_m3_s": 8.1061e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 6.658342166878254e-14,
+            "printed_grid_over_cir_internal": 0.8213989670591597
+          },
+          {
+            "target_state_id": "ArI:T08",
+            "cir_internal_rate_2eV_m3_s": 8.366949999999999e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 6.873749981266876e-14,
+            "printed_grid_over_cir_internal": 0.8215359218433094
+          },
+          {
+            "target_state_id": "ArI:T09",
+            "cir_internal_rate_2eV_m3_s": 8.593499999999999e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.061852272171301e-14,
+            "printed_grid_over_cir_internal": 0.8217667157934837
+          },
+          {
+            "target_state_id": "ArI:T10",
+            "cir_internal_rate_2eV_m3_s": 9.18816e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.554187899472215e-14,
+            "printed_grid_over_cir_internal": 0.8221654715930301
+          },
+          {
+            "target_state_id": "ArI:T11",
+            "cir_internal_rate_2eV_m3_s": 1.59635e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 1.3252936013933644e-13,
+            "printed_grid_over_cir_internal": 0.8302024000960719
+          },
+          {
+            "target_state_id": "ArI:T12",
+            "cir_internal_rate_2eV_m3_s": 8.785999999999999e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.220848155559748e-14,
+            "printed_grid_over_cir_internal": 0.8218584288139937
+          },
+          {
+            "target_state_id": "ArI:T13",
+            "cir_internal_rate_2eV_m3_s": 8.93007e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.340575136757329e-14,
+            "printed_grid_over_cir_internal": 0.822006449754294
+          },
+          {
+            "target_state_id": "ArI:T14",
+            "cir_internal_rate_2eV_m3_s": 9.2896e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.638502128733604e-14,
+            "printed_grid_over_cir_internal": 0.8222638357661906
+          },
+          {
+            "target_state_id": "ArI:T15",
+            "cir_internal_rate_2eV_m3_s": 9.345199999999999e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.684455511539336e-14,
+            "printed_grid_over_cir_internal": 0.8222890373174825
+          }
+        ],
+        "median_printed_grid_over_cir_internal_at_2eV": 0.8216513188183965,
+        "min_printed_grid_over_cir_internal_at_2eV": 0.7742097552251548,
+        "max_printed_grid_over_cir_internal_at_2eV": 0.8302024000960719,
+        "printed_cross_section_energy_points": [
+          6
+        ],
+        "unit_evidence": "FAC CIMaxwell prints rate column with 217.16 prefactor in 10^-10 cm3/s; comparing FAC .cir rate*1e-16 m3/s to independent Maxwell integration of printed CI cross-section table (10^-20 cm2 column) gives order-unity ratios; residual reflects six-point printed cross-section grid versus internal QK fit."
+      },
+      "akd33_55state": {
+        "rows": [
+          {
+            "target_state_id": "ArI:T02",
+            "cir_internal_rate_2eV_m3_s": 2.5804539999999998e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 2.043414522913634e-14,
+            "printed_grid_over_cir_internal": 0.7918817862723514
+          },
+          {
+            "target_state_id": "ArI:T03",
+            "cir_internal_rate_2eV_m3_s": 2.6286700000000002e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 2.082188401880994e-14,
+            "printed_grid_over_cir_internal": 0.7921071880003933
+          },
+          {
+            "target_state_id": "ArI:T04",
+            "cir_internal_rate_2eV_m3_s": 2.573193e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 2.0376325184714807e-14,
+            "printed_grid_over_cir_internal": 0.7918692917598799
+          },
+          {
+            "target_state_id": "ArI:T05",
+            "cir_internal_rate_2eV_m3_s": 2.969e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 2.3550920694305093e-14,
+            "printed_grid_over_cir_internal": 0.7932273726610002
+          },
+          {
+            "target_state_id": "ArI:T06",
+            "cir_internal_rate_2eV_m3_s": 8.493e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 6.812118670542521e-14,
+            "printed_grid_over_cir_internal": 0.8020862675783023
+          },
+          {
+            "target_state_id": "ArI:T07",
+            "cir_internal_rate_2eV_m3_s": 9.944299999999999e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 7.99350059923691e-14,
+            "printed_grid_over_cir_internal": 0.8038273784214989
+          },
+          {
+            "target_state_id": "ArI:T08",
+            "cir_internal_rate_2eV_m3_s": 1.011187e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.130720598764657e-14,
+            "printed_grid_over_cir_internal": 0.8040768521316688
+          },
+          {
+            "target_state_id": "ArI:T09",
+            "cir_internal_rate_2eV_m3_s": 1.0246199999999999e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.240813907379714e-14,
+            "printed_grid_over_cir_internal": 0.8042800167261731
+          },
+          {
+            "target_state_id": "ArI:T10",
+            "cir_internal_rate_2eV_m3_s": 1.0737960000000001e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.643157107864719e-14,
+            "printed_grid_over_cir_internal": 0.8049161207403192
+          },
+          {
+            "target_state_id": "ArI:T11",
+            "cir_internal_rate_2eV_m3_s": 2.08487e-14,
+            "printed_cross_section_grid_rate_2eV_m3_s": 1.7842167430939532e-14,
+            "printed_grid_over_cir_internal": 0.8557928039129313
+          },
+          {
+            "target_state_id": "ArI:T12",
+            "cir_internal_rate_2eV_m3_s": 1.0435600000000001e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.396299540005027e-14,
+            "printed_grid_over_cir_internal": 0.804582346966636
+          },
+          {
+            "target_state_id": "ArI:T13",
+            "cir_internal_rate_2eV_m3_s": 1.05782e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.512537787824487e-14,
+            "printed_grid_over_cir_internal": 0.8047246022786946
+          },
+          {
+            "target_state_id": "ArI:T14",
+            "cir_internal_rate_2eV_m3_s": 1.08395e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.726492676450465e-14,
+            "printed_grid_over_cir_internal": 0.8050641336270552
+          },
+          {
+            "target_state_id": "ArI:T15",
+            "cir_internal_rate_2eV_m3_s": 1.0714000000000001e-13,
+            "printed_cross_section_grid_rate_2eV_m3_s": 8.625981201886978e-14,
+            "printed_grid_over_cir_internal": 0.8051130485240785
+          }
+        ],
+        "median_printed_grid_over_cir_internal_at_2eV": 0.8041784344289209,
+        "min_printed_grid_over_cir_internal_at_2eV": 0.7918692917598799,
+        "max_printed_grid_over_cir_internal_at_2eV": 0.8557928039129313,
+        "printed_cross_section_energy_points": [
+          6
+        ],
+        "unit_evidence": "FAC CIMaxwell prints rate column with 217.16 prefactor in 10^-10 cm3/s; comparing FAC .cir rate*1e-16 m3/s to independent Maxwell integration of printed CI cross-section table (10^-20 cm2 column) gives order-unity ratios; residual reflects six-point printed cross-section grid versus internal QK fit."
+      }
+    }
+  },
+  "absolute_rates_at_2eV_m3_s": {
+    "adh09_17state": {
+      "ground_ArI:T01": 3.07928e-17,
+      "ArI:T06": 6.64202e-14,
+      "ArI:T07": 8.1061e-14,
+      "ArI:T08": 8.366949999999999e-14,
+      "ArI:T09": 8.593499999999999e-14,
+      "ArI:T10": 9.18816e-14,
+      "ArI:T12": 8.785999999999999e-14,
+      "ArI:T15": 9.345199999999999e-14,
+      "ArI:T13": 8.93007e-14,
+      "ArI:T14": 9.2896e-14,
+      "ArI:T11": 1.59635e-13,
+      "ArI:T02": 2.1731e-14,
+      "ArI:T03": 2.2400599999999997e-14,
+      "ArI:T04": 2.1616999999999998e-14,
+      "ArI:T05": 2.61324e-14
+    },
+    "akd33_55state": {
+      "ground_ArI:T01": 3.15124e-17,
+      "ArI:T11": 2.08487e-14,
+      "ArI:T02": 2.5804539999999998e-14,
+      "ArI:T03": 2.6286700000000002e-14,
+      "ArI:T04": 2.573193e-14,
+      "ArI:T05": 2.969e-14,
+      "ArI:T06": 8.493e-14,
+      "ArI:T07": 9.944299999999999e-14,
+      "ArI:T08": 1.011187e-13,
+      "ArI:T09": 1.0246199999999999e-13,
+      "ArI:T10": 1.0737960000000001e-13,
+      "ArI:T12": 1.0435600000000001e-13,
+      "ArI:T15": 1.0714000000000001e-13,
+      "ArI:T13": 1.05782e-13,
+      "ArI:T14": 1.08395e-13
+    }
+  },
+  "configuration_convergence": {
+    "ratio_55state_over_17state_at_2eV": {
+      "count": 14,
+      "median": 1.1860062654609154,
+      "min": 0.1306023115231622,
+      "max": 1.2786772698666973
+    },
+    "rows_local_csv": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b/akd61_configuration_convergence.csv"
+  },
+  "near_threshold_grid_integration": {
+    "fac_cir_internal_method": "FAC internal QK-fit cross-section interpolation + 15-point Gauss-Laguerre Maxwell quadrature",
+    "printed_cross_section_grid_method": "independent 20000-point log-log Maxwell integration of PrintCITable 6-point cross-section table with threshold-shifted incident energies",
+    "interpretation": "order-unity agreement verifies absolute units; residual quantifies print-grid/near-threshold integration resolution, not a unit conversion error"
+  },
+  "high_metastable_flux": {
+    "rows": [
+      {
+        "te_eV": 2.0,
+        "metastable_multiplier_applied_to_4s_group": 1.0,
+        "baseline_ArI_4s_ionization_flux_m-3_s-1": 12305556939035.14,
+        "baseline_ArI_total_ionization_flux_m-3_s-1": 1.709933049082773e+17,
+        "baseline_4s_flux_fraction": 7.196513890199371e-05,
+        "adh09_17state_4s_flux_m-3_s-1": 5610813985199816.0,
+        "adh09_17state_4s_fraction_of_baseline_total": 0.03281306240738208,
+        "akd33_55state_4s_flux_m-3_s-1": 6663789135793082.0,
+        "akd33_55state_4s_fraction_of_baseline_total": 0.038971052927292166,
+        "akd33_55state_4p_flux_m-3_s-1": 90475796717446.77,
+        "note": "FAC absolute raw rates not admitted to baseline; flux uses baseline populations with explicit multiplier on Ar I 4s states."
+      },
+      {
+        "te_eV": 2.0,
+        "metastable_multiplier_applied_to_4s_group": 10.0,
+        "baseline_ArI_4s_ionization_flux_m-3_s-1": 123055569390351.4,
+        "baseline_ArI_total_ionization_flux_m-3_s-1": 1.7110405492072864e+17,
+        "baseline_4s_flux_fraction": 0.0007191855824069291,
+        "adh09_17state_4s_flux_m-3_s-1": 5.610813985199816e+16,
+        "adh09_17state_4s_fraction_of_baseline_total": 0.3279182359412387,
+        "akd33_55state_4s_flux_m-3_s-1": 6.663789135793082e+16,
+        "akd33_55state_4s_fraction_of_baseline_total": 0.38945828249835285,
+        "akd33_55state_4p_flux_m-3_s-1": 90475796717446.77,
+        "note": "FAC absolute raw rates not admitted to baseline; flux uses baseline populations with explicit multiplier on Ar I 4s states."
+      },
+      {
+        "te_eV": 2.0,
+        "metastable_multiplier_applied_to_4s_group": 30.0,
+        "baseline_ArI_4s_ionization_flux_m-3_s-1": 369166708171054.25,
+        "baseline_ArI_total_ionization_flux_m-3_s-1": 1.7135016605950934e+17,
+        "baseline_4s_flux_fraction": 0.002154457837191963,
+        "adh09_17state_4s_flux_m-3_s-1": 1.683244195559945e+17,
+        "adh09_17state_4s_fraction_of_baseline_total": 0.9823417357969527,
+        "akd33_55state_4s_flux_m-3_s-1": 1.9991367407379248e+17,
+        "akd33_55state_4s_fraction_of_baseline_total": 1.1666967045970829,
+        "akd33_55state_4p_flux_m-3_s-1": 90475796717446.77,
+        "note": "FAC absolute raw rates not admitted to baseline; flux uses baseline populations with explicit multiplier on Ar I 4s states."
+      }
+    ],
+    "group_definition": "Ar I 4s target states T02-T05 multiplied together; baseline profile-C rates retained for comparison",
+    "local_csv": "outputs/akd01-akd07/runs/akd61-6cf018e6eb3b/akd61_high_metastable_flux.csv"
+  },
+  "limitations": [
+    "FAC absolute theory rates are research candidates; 55-state raw rates are large relative to baseline profile-C approximations and are not admitted to the baseline.",
+    "Printed CI cross-section tables contain only six user energy points; a dedicated dense-grid FAC CI rerun is required before claiming near-threshold integration convergence.",
+    "4p mapping is a complete explicit research-candidate bijection based on configuration/core/2J/energy rank; human review is still required before production admission."
+  ],
+  "status": "COMPLETED"
+}
