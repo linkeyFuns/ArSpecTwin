@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import pytest
+
 from scripts.atm08_13_common import ROOT
 from scripts.build_atm13_paper_convergence import AUTHORITATIVE, build_convergence
 from scripts.replay_atm08_atm13 import _normalize
 
 
+@pytest.mark.local_reports
+@pytest.mark.local_raw_data
 def test_convergence_builds_twenty_candidates_and_bound_claims() -> None:
     summary = build_convergence(None, write_tracked_registry=False)
     assert summary["candidate_figure_count"] == 20
@@ -25,6 +29,7 @@ def test_convergence_builds_twenty_candidates_and_bound_claims() -> None:
     assert "scripts/replay_atm08_atm13.py" in claims
 
 
+@pytest.mark.local_reports
 def test_authoritative_runs_and_replay_script_exist() -> None:
     for stage, (_, run_dir) in AUTHORITATIVE.items():
         assert (run_dir / "summary.json").is_file(), stage

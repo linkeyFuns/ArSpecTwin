@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from scripts.atm08_13_common import aligned_dataset, m2_repository
 from scripts.run_atm12_independent_benchmark import (
@@ -17,6 +18,13 @@ from scripts.run_atm12_independent_benchmark import (
 )
 
 
+def test_nearest_helper() -> None:
+    index, diff = _nearest_by(np.asarray([1.0, 2.0, 5.0]), 2.2)
+    assert index == 1
+    assert abs(diff - 0.2) < 1e-12
+
+
+@pytest.mark.local_raw_data
 def test_manifest_hashes_and_nearest_helper() -> None:
     for manifest_path in NIST_MANIFESTS.values():
         manifest = _load_yaml(manifest_path)
@@ -25,9 +33,6 @@ def test_manifest_hashes_and_nearest_helper() -> None:
             raw_path = Path(__file__).resolve().parents[1] / raw_path
         ok, actual = _sha_ok(raw_path, str(manifest["raw_artifact"]["sha256"]))
         assert ok, actual
-    index, diff = _nearest_by(np.asarray([1.0, 2.0, 5.0]), 2.2)
-    assert index == 1
-    assert abs(diff - 0.2) < 1e-12
 
 
 def test_aligned_process_interpolation_and_level_match() -> None:
@@ -39,6 +44,7 @@ def test_aligned_process_interpolation_and_level_match() -> None:
     assert level is not None and level.level_id == "ArI:4s1"
 
 
+@pytest.mark.local_raw_data
 def test_m2_public_sources_available_and_inventory() -> None:
     repo = m2_repository()
     available, eedf_available = repo.source_availability()
