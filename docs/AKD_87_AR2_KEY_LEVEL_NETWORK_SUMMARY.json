@@ -1,0 +1,704 @@
+{
+  "milestone": "AKD-87 Ar II 4p 2D*/2P*, T34 and eight key high-state complete radiative/collisional/ionization network",
+  "date": "2026-12-25",
+  "run_id": "eb836e562c35",
+  "output_root": "outputs/akd01-akd07/runs/akd87-eb836e562c35",
+  "elapsed_s": 17.84007449998171,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "dataset_path": "outputs/akd01-akd07/runs/akd87-eb836e562c35/akd87_extended_ar2_dataset.json",
+  "dataset_sha256": "4b73649ccc9710fda144c9791a6aa8ec1696c08eb2e1f3ca83bd27392b937fc0",
+  "provenance_csv": "outputs/akd01-akd07/runs/akd87-eb836e562c35/akd87_process_provenance.csv",
+  "provenance_sha256": "4303f9837e07316503282b64985e28fcf2971ad676c51160e2e4269fd6cde247",
+  "level_count": 65,
+  "transition_count": 201,
+  "kinetic_process_count": 2346,
+  "provenance_rows": 2547,
+  "new_states": [
+    {
+      "target_state_id": "ArII:T34",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j": "5/2",
+      "energy_eV": 19.680048951,
+      "degeneracy": 6,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 35,
+      "adf_energy_eV": 19.114805468332197,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 2,
+      "adf_coupling_value": 2.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4P2D32",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j": "3/2",
+      "energy_eV": 19.762261075,
+      "degeneracy": 4,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 36,
+      "adf_energy_eV": 19.213293952922655,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 2,
+      "adf_coupling_value": 1.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4P2P12",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j": "1/2",
+      "energy_eV": 19.801086565,
+      "degeneracy": 2,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 37,
+      "adf_energy_eV": 19.282913188055627,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 1,
+      "adf_coupling_value": 0.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4P2P32",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j": "3/2",
+      "energy_eV": 19.867157038,
+      "degeneracy": 4,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 38,
+      "adf_energy_eV": 19.360929451399958,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 1,
+      "adf_coupling_value": 1.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D2F72",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j": "7/2",
+      "energy_eV": 23.162238164,
+      "degeneracy": 8,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 76,
+      "adf_energy_eV": 22.76511467510249,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 3,
+      "adf_coupling_value": 3.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_5S2P32",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).5s",
+      "nist_term": "2P",
+      "nist_j": "3/2",
+      "energy_eV": 22.700377572,
+      "degeneracy": 4,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 59,
+      "adf_energy_eV": 21.986479564178733,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 1,
+      "adf_coupling_value": 1.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D2F52",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j": "5/2",
+      "energy_eV": 23.258113744,
+      "degeneracy": 6,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 79,
+      "adf_energy_eV": 22.865303578177166,
+      "adf_multiplicity": 2,
+      "adf_orbital_l": 3,
+      "adf_coupling_value": 2.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D4F52",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j": "5/2",
+      "energy_eV": 23.070289982,
+      "degeneracy": 6,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 67,
+      "adf_energy_eV": 22.53147559085311,
+      "adf_multiplicity": 4,
+      "adf_orbital_l": 3,
+      "adf_coupling_value": 2.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D4F72",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j": "7/2",
+      "energy_eV": 23.01454553,
+      "degeneracy": 8,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 66,
+      "adf_energy_eV": 22.480568298911063,
+      "adf_multiplicity": 4,
+      "adf_orbital_l": 3,
+      "adf_coupling_value": 3.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D4D52",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j": "5/2",
+      "energy_eV": 22.78797918,
+      "degeneracy": 6,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 62,
+      "adf_energy_eV": 22.15273007500065,
+      "adf_multiplicity": 4,
+      "adf_orbital_l": 2,
+      "adf_coupling_value": 2.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D4D32",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j": "3/2",
+      "energy_eV": 22.81135843,
+      "degeneracy": 4,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 63,
+      "adf_energy_eV": 22.175610689300704,
+      "adf_multiplicity": 4,
+      "adf_orbital_l": 2,
+      "adf_coupling_value": 1.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    },
+    {
+      "target_state_id": "ArII:AKD87_4D4P52",
+      "species": "ArII",
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4P",
+      "nist_j": "5/2",
+      "energy_eV": 23.1715357,
+      "degeneracy": 6,
+      "source_kind": "adf04_nist_candidate_key_ArII_state",
+      "source_level_index": 73,
+      "adf_energy_eV": 22.685910829113784,
+      "adf_multiplicity": 4,
+      "adf_orbital_l": 1,
+      "adf_coupling_value": 2.5,
+      "mapping_basis": "unique outer orbital + J + multiplicity + L nearest-energy candidate with systematic ADF-NIST offset",
+      "identity_status": "research_candidate_pending_human_review"
+    }
+  ],
+  "identity_adjudication": [
+    {
+      "state_id": "ArII:T34",
+      "adf_index": 35,
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j": "5/2",
+      "nist_energy_eV": 19.680048951,
+      "adf_energy_eV": 19.114805468332197,
+      "adf_minus_nist_eV": -0.5652434826678032,
+      "candidate_count": 2,
+      "candidate_adf_indices": [
+        35,
+        49
+      ],
+      "nearest_energy_candidate_adf_index": 35
+    },
+    {
+      "state_id": "ArII:AKD87_4P2D32",
+      "adf_index": 36,
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2D*",
+      "nist_j": "3/2",
+      "nist_energy_eV": 19.762261075,
+      "adf_energy_eV": 19.213293952922655,
+      "adf_minus_nist_eV": -0.5489671220773467,
+      "candidate_count": 2,
+      "candidate_adf_indices": [
+        36,
+        50
+      ],
+      "nearest_energy_candidate_adf_index": 36
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P12",
+      "adf_index": 37,
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j": "1/2",
+      "nist_energy_eV": 19.801086565,
+      "adf_energy_eV": 19.282913188055627,
+      "adf_minus_nist_eV": -0.5181733769443717,
+      "candidate_count": 3,
+      "candidate_adf_indices": [
+        37,
+        51,
+        116
+      ],
+      "nearest_energy_candidate_adf_index": 37
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P32",
+      "adf_index": 38,
+      "nist_conf": "3s2.3p4.(3P).4p",
+      "nist_term": "2P*",
+      "nist_j": "3/2",
+      "nist_energy_eV": 19.867157038,
+      "adf_energy_eV": 19.360929451399958,
+      "adf_minus_nist_eV": -0.5062275866000405,
+      "candidate_count": 3,
+      "candidate_adf_indices": [
+        38,
+        48,
+        115
+      ],
+      "nearest_energy_candidate_adf_index": 38
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F72",
+      "adf_index": 76,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j": "7/2",
+      "nist_energy_eV": 23.162238164,
+      "adf_energy_eV": 22.76511467510249,
+      "adf_minus_nist_eV": -0.3971234888975097,
+      "candidate_count": 2,
+      "candidate_adf_indices": [
+        76,
+        163
+      ],
+      "nearest_energy_candidate_adf_index": 76
+    },
+    {
+      "state_id": "ArII:AKD87_5S2P32",
+      "adf_index": 59,
+      "nist_conf": "3s2.3p4.(3P).5s",
+      "nist_term": "2P",
+      "nist_j": "3/2",
+      "nist_energy_eV": 22.700377572,
+      "adf_energy_eV": 21.986479564178733,
+      "adf_minus_nist_eV": -0.7138980078212676,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        59
+      ],
+      "nearest_energy_candidate_adf_index": 59
+    },
+    {
+      "state_id": "ArII:AKD87_4D2F52",
+      "adf_index": 79,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "2F",
+      "nist_j": "5/2",
+      "nist_energy_eV": 23.258113744,
+      "adf_energy_eV": 22.865303578177166,
+      "adf_minus_nist_eV": -0.39281016582283357,
+      "candidate_count": 2,
+      "candidate_adf_indices": [
+        79,
+        164
+      ],
+      "nearest_energy_candidate_adf_index": 79
+    },
+    {
+      "state_id": "ArII:AKD87_4D4F52",
+      "adf_index": 67,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j": "5/2",
+      "nist_energy_eV": 23.070289982,
+      "adf_energy_eV": 22.53147559085311,
+      "adf_minus_nist_eV": -0.5388143911468894,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        67
+      ],
+      "nearest_energy_candidate_adf_index": 67
+    },
+    {
+      "state_id": "ArII:AKD87_4D4F72",
+      "adf_index": 66,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4F",
+      "nist_j": "7/2",
+      "nist_energy_eV": 23.01454553,
+      "adf_energy_eV": 22.480568298911063,
+      "adf_minus_nist_eV": -0.5339772310889366,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        66
+      ],
+      "nearest_energy_candidate_adf_index": 66
+    },
+    {
+      "state_id": "ArII:AKD87_4D4D52",
+      "adf_index": 62,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j": "5/2",
+      "nist_energy_eV": 22.78797918,
+      "adf_energy_eV": 22.15273007500065,
+      "adf_minus_nist_eV": -0.6352491049993496,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        62
+      ],
+      "nearest_energy_candidate_adf_index": 62
+    },
+    {
+      "state_id": "ArII:AKD87_4D4D32",
+      "adf_index": 63,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4D",
+      "nist_j": "3/2",
+      "nist_energy_eV": 22.81135843,
+      "adf_energy_eV": 22.175610689300704,
+      "adf_minus_nist_eV": -0.6357477406992942,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        63
+      ],
+      "nearest_energy_candidate_adf_index": 63
+    },
+    {
+      "state_id": "ArII:AKD87_4D4P52",
+      "adf_index": 73,
+      "nist_conf": "3s2.3p4.(3P).4d",
+      "nist_term": "4P",
+      "nist_j": "5/2",
+      "nist_energy_eV": 23.1715357,
+      "adf_energy_eV": 22.685910829113784,
+      "adf_minus_nist_eV": -0.4856248708862161,
+      "candidate_count": 1,
+      "candidate_adf_indices": [
+        73
+      ],
+      "nearest_energy_candidate_adf_index": 73
+    }
+  ],
+  "channel_audit": {
+    "ArII:AKD87_4D2F52": {
+      "collision_entry_excitation": 44,
+      "collision_entry_deexcitation": 0,
+      "collision_out_excitation": 0,
+      "collision_out_deexcitation": 44,
+      "radiative_in": 0,
+      "radiative_out": 4,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D2F72": {
+      "collision_entry_excitation": 42,
+      "collision_entry_deexcitation": 1,
+      "collision_out_excitation": 1,
+      "collision_out_deexcitation": 42,
+      "radiative_in": 0,
+      "radiative_out": 4,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D4D32": {
+      "collision_entry_excitation": 39,
+      "collision_entry_deexcitation": 5,
+      "collision_out_excitation": 5,
+      "collision_out_deexcitation": 39,
+      "radiative_in": 0,
+      "radiative_out": 10,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D4D52": {
+      "collision_entry_excitation": 38,
+      "collision_entry_deexcitation": 6,
+      "collision_out_excitation": 6,
+      "collision_out_deexcitation": 38,
+      "radiative_in": 0,
+      "radiative_out": 8,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D4F52": {
+      "collision_entry_excitation": 41,
+      "collision_entry_deexcitation": 3,
+      "collision_out_excitation": 3,
+      "collision_out_deexcitation": 41,
+      "radiative_in": 0,
+      "radiative_out": 8,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D4F72": {
+      "collision_entry_excitation": 40,
+      "collision_entry_deexcitation": 4,
+      "collision_out_excitation": 4,
+      "collision_out_deexcitation": 40,
+      "radiative_in": 0,
+      "radiative_out": 3,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4D4P52": {
+      "collision_entry_excitation": 42,
+      "collision_entry_deexcitation": 1,
+      "collision_out_excitation": 1,
+      "collision_out_deexcitation": 42,
+      "radiative_in": 0,
+      "radiative_out": 6,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4P2D32": {
+      "collision_entry_excitation": 29,
+      "collision_entry_deexcitation": 13,
+      "collision_out_excitation": 13,
+      "collision_out_deexcitation": 29,
+      "radiative_in": 4,
+      "radiative_out": 10,
+      "requires_radiative_entry": true,
+      "radiative_in_missing_explicit_gap": false,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4P2P12": {
+      "collision_entry_excitation": 30,
+      "collision_entry_deexcitation": 12,
+      "collision_out_excitation": 12,
+      "collision_out_deexcitation": 30,
+      "radiative_in": 1,
+      "radiative_out": 5,
+      "requires_radiative_entry": true,
+      "radiative_in_missing_explicit_gap": false,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_4P2P32": {
+      "collision_entry_excitation": 31,
+      "collision_entry_deexcitation": 11,
+      "collision_out_excitation": 11,
+      "collision_out_deexcitation": 31,
+      "radiative_in": 4,
+      "radiative_out": 6,
+      "requires_radiative_entry": true,
+      "radiative_in_missing_explicit_gap": false,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:AKD87_5S2P32": {
+      "collision_entry_excitation": 37,
+      "collision_entry_deexcitation": 7,
+      "collision_out_excitation": 7,
+      "collision_out_deexcitation": 37,
+      "radiative_in": 0,
+      "radiative_out": 6,
+      "requires_radiative_entry": false,
+      "radiative_in_missing_explicit_gap": true,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    },
+    "ArII:T34": {
+      "collision_entry_excitation": 28,
+      "collision_entry_deexcitation": 14,
+      "collision_out_excitation": 14,
+      "collision_out_deexcitation": 28,
+      "radiative_in": 8,
+      "radiative_out": 9,
+      "requires_radiative_entry": true,
+      "radiative_in_missing_explicit_gap": false,
+      "ionization_out": 3,
+      "tbr_in": 3,
+      "ionization_tbr_paired": 3,
+      "complete_channel_network": true
+    }
+  },
+  "complete_channel_state_count": 12,
+  "t34_formal_recommendation_ready": true,
+  "t34_status": "research candidate with complete channels and restored radiative entry; still pending human approval, baseline unchanged",
+  "collisional_pair_count": 453,
+  "skipped_collisional_transitions": [
+    {
+      "lower": "ArII:T34",
+      "upper": "ArII:T23",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2D32",
+      "upper": "ArII:T23",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2P12",
+      "upper": "ArII:T23",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2P32",
+      "upper": "ArII:T23",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:T34",
+      "upper": "ArII:T22",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2D32",
+      "upper": "ArII:T22",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2P12",
+      "upper": "ArII:T22",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4P2P32",
+      "upper": "ArII:T22",
+      "reason": "nonpositive_nist_gap"
+    },
+    {
+      "lower": "ArII:AKD87_4D4P52",
+      "upper": "ArII:AKD87_4D2F72",
+      "reason": "nonpositive_nist_gap"
+    }
+  ],
+  "skipped_collisional_count": 9,
+  "metrics_at_2eV": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18,
+    "fractions": {
+      "ArI": 0.3491913610813751,
+      "ArII": 0.6147755446915362,
+      "ArIII": 0.03603309422708842
+    },
+    "relative_residual": 1.60206349808084e-20,
+    "finite_nonnegative": true,
+    "total_density_relative_error": 3.84e-16,
+    "new_state_fraction_total": 1.0110708414947086e-08,
+    "new_state_fractions": {
+      "ArII:AKD87_4D2F52": 1.054669462928001e-10,
+      "ArII:AKD87_4D2F72": 2.0361621109040004e-10,
+      "ArII:AKD87_4D4D32": 1.7226088509709862e-10,
+      "ArII:AKD87_4D4D52": 2.5112315451216537e-10,
+      "ArII:AKD87_4D4F52": 1.897789519135015e-10,
+      "ArII:AKD87_4D4F72": 2.7795095659529714e-10,
+      "ArII:AKD87_4D4P52": 2.1500543168666294e-10,
+      "ArII:AKD87_4P2D32": 2.0076734988995357e-09,
+      "ArII:AKD87_4P2P12": 1.0409206701337084e-09,
+      "ArII:AKD87_4P2P32": 2.2066634866134683e-09,
+      "ArII:AKD87_5S2P32": 7.195708211532636e-11,
+      "ArII:T34": 3.368291139997122e-09
+    },
+    "line_radiance_W_m2_sr": {
+      "ArII_434p93": 0.00205266645719303,
+      "ArII_480p74": 0.0011980151325664164,
+      "ArII_488p12": 0.0004488666993844248,
+      "ArI_750p59": 4.285447077826946e-05,
+      "ArI_811p75": 6.623895089368246e-05
+    },
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691586289215,
+    "full_band_line_sum_W_m2_sr": 0.10499281322323809
+  },
+  "baseline_fraction_reference": {
+    "ArI": 0.34709093214073644,
+    "ArII": 0.6111119231849045,
+    "ArIII": 0.04179714467435899
+  },
+  "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+  "quality_research_accepted": true,
+  "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+  "quality_strict_accepted": false,
+  "admission_decision": "Admit as research-candidate extended Ar II network only where identity is nearest-consistent and all four channel classes are present; retain 53-state baseline unchanged and do not apply production admission.",
+  "limitations": [
+    "ADF04/NIST energies differ by 0.25-0.71 eV for the new key states; collisional conversion here uses target NIST gaps while ADF04 Upsilon is source-model data, so this is a research candidate requiring independent energy/identity review.",
+    "Ionization/TBR for new Ar II states are profile-shifted C-grade analogs, not state-resolved measured/ADF07 data.",
+    "No new experimental E4-E6 validation; all new states remain research candidates pending human approval."
+  ],
+  "checks": {
+    "twelve_key_states_added": true,
+    "all_new_states_identity_unique_nearest_candidate": true,
+    "new_channels_present": true,
+    "t34_radiative_entry_restored": true,
+    "t34_channel_complete": true,
+    "all_new_states_channel_complete": true,
+    "research_accepted_strict_rejected": true,
+    "baseline_density_conserved": true,
+    "nonnegative_populations": true
+  },
+  "status": "PASS"
+}

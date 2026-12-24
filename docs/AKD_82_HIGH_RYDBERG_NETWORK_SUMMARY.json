@@ -1,0 +1,715 @@
+{
+  "milestone": "AKD-82 extended Ar I/Ar II CR candidate with explicit high-Rydberg cascade, collisional mixing and reionization",
+  "date": "2026-12-25",
+  "run_id": "22033c0442b0",
+  "output_root": "outputs/akd01-akd07/runs/akd82-22033c0442b0",
+  "elapsed_s": 17.211253699992085,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "dataset_path": "outputs/akd01-akd07/runs/akd82-22033c0442b0/akd82_extended_network_dataset.json",
+  "dataset_sha256": "7a3ba05ed87b7adcdbe7c5bc1bb8f4a23b2d5828eea852092d122cd02eeda169",
+  "provenance_csv": "outputs/akd01-akd07/runs/akd82-22033c0442b0/akd82_process_provenance.csv",
+  "provenance_sha256": "1c99d6b74194457406a537b37a1ccfcdcc153a3b0437fd1f0a9af81e2b9d41c8",
+  "level_count": 140,
+  "transition_count": 4366,
+  "kinetic_process_count": 11794,
+  "provenance_rows": 16160,
+  "process_counts": {
+    "ArIII_DR_C": 1,
+    "ArIII_RR_C": 1,
+    "ArIII_adf04_deexcitation": 10,
+    "ArIII_adf04_excitation": 10,
+    "ArIII_radiative": 9,
+    "ArII_DR_C": 2,
+    "ArII_RR_FAC82_explicit_high": 170,
+    "ArII_RR_FAC82_high_rydberg_reservoir": 2,
+    "ArII_RR_FAC82_low_state": 30,
+    "ArII_TBR_C": 99,
+    "ArII_adf04_deexcitation": 488,
+    "ArII_adf04_excitation": 488,
+    "ArII_ionization_ADF07_C": 30,
+    "ArII_ionization_C": 69,
+    "ArII_radiative": 82,
+    "ArI_FAC82_CE_deexcitation": 4945,
+    "ArI_FAC82_CE_excitation": 4945,
+    "ArI_TBR_C": 30,
+    "ArI_TBR_FAC82_high_rydberg": 166,
+    "ArI_TBR_FAC82_reservoir_scenario": 2,
+    "ArI_ionization_ADF07_C": 2,
+    "ArI_ionization_C": 28,
+    "ArI_ionization_FAC82_high_rydberg": 166,
+    "ArI_ionization_FAC82_reservoir_scenario": 2,
+    "ArI_lxcat_public": 108,
+    "ArI_radiative": 31,
+    "ArI_radiative_FAC82_high_rydberg": 4219,
+    "ArI_radiative_FAC82_reservoir_scenario": 25
+  },
+  "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+  "quality_research_accepted": true,
+  "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+  "quality_strict_accepted": false,
+  "energy_calibration": {
+    "fac_ar2_ground_energy_eV": 14.6669817,
+    "nist_ar1_ip_eV": 15.7596119,
+    "uniform_shift_applied_to_high_states_eV": 1.0926302000000003,
+    "reason": "FAC Ar II 3p5 ground threshold is lower than NIST IP; uniform shift aligns high-Rydberg energies to NIST limit and avoids nonphysical inversion against NIST 4p target levels. Raw and shifted alternatives are tracked in AKD-84."
+  },
+  "explicit_high_states": {
+    "explicit_high_level_count": 86,
+    "configurations": {
+      "3d": 12,
+      "4d": 12,
+      "4f": 12,
+      "5d": 12,
+      "5f": 12,
+      "5p": 10,
+      "5s": 4,
+      "6d": 12
+    },
+    "state_ids": [
+      "ArI:AKD82_F015",
+      "ArI:AKD82_F016",
+      "ArI:AKD82_F017",
+      "ArI:AKD82_F018",
+      "ArI:AKD82_F019",
+      "ArI:AKD82_F020",
+      "ArI:AKD82_F021",
+      "ArI:AKD82_F022",
+      "ArI:AKD82_F023",
+      "ArI:AKD82_F024",
+      "ArI:AKD82_F025",
+      "ArI:AKD82_F026",
+      "ArI:AKD82_F027",
+      "ArI:AKD82_F028",
+      "ArI:AKD82_F029",
+      "ArI:AKD82_F030",
+      "ArI:AKD82_F031",
+      "ArI:AKD82_F032",
+      "ArI:AKD82_F033",
+      "ArI:AKD82_F034",
+      "ArI:AKD82_F035",
+      "ArI:AKD82_F036",
+      "ArI:AKD82_F037",
+      "ArI:AKD82_F038",
+      "ArI:AKD82_F039",
+      "ArI:AKD82_F040",
+      "ArI:AKD82_F041",
+      "ArI:AKD82_F042",
+      "ArI:AKD82_F043",
+      "ArI:AKD82_F044",
+      "ArI:AKD82_F045",
+      "ArI:AKD82_F046",
+      "ArI:AKD82_F047",
+      "ArI:AKD82_F048",
+      "ArI:AKD82_F049",
+      "ArI:AKD82_F050",
+      "ArI:AKD82_F051",
+      "ArI:AKD82_F052",
+      "ArI:AKD82_F053",
+      "ArI:AKD82_F054",
+      "ArI:AKD82_F055",
+      "ArI:AKD82_F056",
+      "ArI:AKD82_F057",
+      "ArI:AKD82_F058",
+      "ArI:AKD82_F059",
+      "ArI:AKD82_F060",
+      "ArI:AKD82_F061",
+      "ArI:AKD82_F062",
+      "ArI:AKD82_F063",
+      "ArI:AKD82_F064",
+      "ArI:AKD82_F065",
+      "ArI:AKD82_F066",
+      "ArI:AKD82_F067",
+      "ArI:AKD82_F068",
+      "ArI:AKD82_F069",
+      "ArI:AKD82_F070",
+      "ArI:AKD82_F071",
+      "ArI:AKD82_F072",
+      "ArI:AKD82_F073",
+      "ArI:AKD82_F074",
+      "ArI:AKD82_F075",
+      "ArI:AKD82_F076",
+      "ArI:AKD82_F077",
+      "ArI:AKD82_F078",
+      "ArI:AKD82_F079",
+      "ArI:AKD82_F080",
+      "ArI:AKD82_F081",
+      "ArI:AKD82_F082",
+      "ArI:AKD82_F083",
+      "ArI:AKD82_F084",
+      "ArI:AKD82_F085",
+      "ArI:AKD82_F086",
+      "ArI:AKD82_F087",
+      "ArI:AKD82_F088",
+      "ArI:AKD82_F089",
+      "ArI:AKD82_F090",
+      "ArI:AKD82_F091",
+      "ArI:AKD82_F092",
+      "ArI:AKD82_F093",
+      "ArI:AKD82_F094",
+      "ArI:AKD82_F095",
+      "ArI:AKD82_F096",
+      "ArI:AKD82_F097",
+      "ArI:AKD82_F098",
+      "ArI:AKD82_F099",
+      "ArI:AKD82_F100"
+    ],
+    "mapping_issue_count": 0,
+    "mapping_issues": []
+  },
+  "high_rydberg_reservoir": {
+    "energy_fac_eV": 14.304424900623339,
+    "degeneracy_sum": 1068,
+    "n_eff": 8.643470269695905,
+    "omitted_level_count": 248,
+    "omitted_configurations": [
+      "3p510d1",
+      "3p510p1",
+      "3p510s1",
+      "3p511d1",
+      "3p511p1",
+      "3p511s1",
+      "3p512d1",
+      "3p512p1",
+      "3p512s1",
+      "3p513d1",
+      "3p513p1",
+      "3p513s1",
+      "3p514d1",
+      "3p514p1",
+      "3p514s1",
+      "3p515p1",
+      "3p515s1",
+      "3p55g1",
+      "3p56p1",
+      "3p56s1",
+      "3p57d1",
+      "3p57p1",
+      "3p57s1",
+      "3p58d1",
+      "3p58p1",
+      "3p58s1",
+      "3p59d1",
+      "3p59p1",
+      "3p59s1"
+    ],
+    "state_id": "ArI:AKD82_HRES",
+    "energy_eV_calibrated": 15.397055100623339,
+    "radiative_scale_from_6d": 0.33449476371637704,
+    "radiative_process_count": 25,
+    "ionization_process_count": 2,
+    "tbr_process_count": 2,
+    "note": "Reservoir is an explicit scenario boundary for omitted n>=7/l>=4 levels with actual aggregated RR inflow; its radiative/ionization rates are transparent scenario extrapolations anchored to explicit FAC 6d, not state-resolved physical data."
+  },
+  "rr_audit": {
+    "raw_total_rate_at_2eV_sum_parents_m3_s": 6.324261323986467e-19,
+    "mapped_total_rate_at_2eV_sum_parents_m3_s": 6.3242613239864675e-19,
+    "split_at_2eV": {
+      "reservoir": 4.2221180622537205e-20,
+      "explicit_high": 2.788613654319853e-19,
+      "low": 3.1134358634412426e-19
+    },
+    "source_tier12": {
+      "summary": "docs/AKD_81_RR_CONVERGENCE_HIGH_L_N_SUMMARY.json",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier12_n15_fg_a96f1db9b31c_r0cf4a6ce",
+      "tier_summary": "outputs/akd01-akd07/runs/akd81-38c857e351be/tier12_n15_fg/tier_summary.json",
+      "rr_csv": "outputs/akd01-akd07/runs/akd81-38c857e351be/tier12_n15_fg/rr_block_rates.csv"
+    },
+    "rr_process_count": 202
+  },
+  "ce_audit": {
+    "source": "outputs/akd01-akd07/runs/akd82_fac_network/ce/net.cer",
+    "scope": "full_groups_including_high_high",
+    "blocks": 4945,
+    "mapped_pairs": 4945,
+    "skipped_pairs": 0,
+    "skipped_examples": [],
+    "negative_col3_blocks": 0
+  },
+  "radiative_audit": {
+    "fac_transition_rows": 4219,
+    "accepted_pairs": 4219,
+    "skipped_invalid_pairs": 0,
+    "skipped_examples": []
+  },
+  "detailed_balance_max_relative_error": 0.0,
+  "conditions": [
+    {
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.6660623028771067,
+        "ArII": 0.33376304748664626,
+        "ArIII": 0.00017464963624646223
+      },
+      "fraction_high_rydberg_total": 7.14785296813902e-08,
+      "fraction_reservoir": 3.4821450911021563e-10,
+      "metastable_ArI_4s_fraction": 3.2937875236444433e-06,
+      "relative_residual": 4.1967687197907254e-22,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 1.28e-16,
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 2.3605105432056652e+16,
+      "gross_recomb_flux_to_low_53state_m-3_s-1": 1.6250955605360004e+16,
+      "gross_recomb_flux_to_explicit_high_m-3_s-1": 6284032896471529.0,
+      "gross_recomb_flux_to_reservoir_m-3_s-1": 1070116930225119.2,
+      "high_state_reionization_flux_m-3_s-1": 6228162722729143.0,
+      "high_state_cascade_to_low_flux_m-3_s-1": 1.2566375273320724e+18,
+      "high_state_internal_cascade_flux_m-3_s-1": 5.079364434462291e+17,
+      "high_state_excitation_from_low_flux_m-3_s-1": 1.2555115402263703e+18,
+      "high_state_excitation_out_flux_m-3_s-1": 2.752751314464012e+17,
+      "high_state_cascade_to_low_over_recomb_inflow_ratio": 170.87461595768596,
+      "full_band_line_sum_W_m2_sr": 0.01720461769139534,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.001604780413459725,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 1.7676494052697416e-05,
+        "ArI_811p75": 0.00019609611759032882,
+        "ArII_432p93": 7.161278547979547e-05,
+        "ArII_480p74": 4.287925791082349e-05
+      },
+      "top_high_state_populations": [
+        {
+          "state_id": "ArI:AKD82_F015",
+          "population_m3": 4155291033.734822,
+          "fraction": 4.155291033734822e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "population_m3": 3413915790.468803,
+          "fraction": 3.4139157904688027e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "population_m3": 2791991958.5007954,
+          "fraction": 2.7919919585007956e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "population_m3": 2750199232.9233212,
+          "fraction": 2.750199232923321e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "population_m3": 2572266932.915149,
+          "fraction": 2.572266932915149e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "population_m3": 2075565004.5667279,
+          "fraction": 2.075565004566728e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F025",
+          "population_m3": 1671701267.5852232,
+          "fraction": 1.6717012675852232e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "population_m3": 1623455828.4169421,
+          "fraction": 1.623455828416942e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "population_m3": 1580725189.849365,
+          "fraction": 1.580725189849365e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F034",
+          "population_m3": 1551989297.232455,
+          "fraction": 1.551989297232455e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "population_m3": 1486282892.5041199,
+          "fraction": 1.48628289250412e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "population_m3": 1429453907.2679143,
+          "fraction": 1.4294539072679144e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "population_m3": 1406147991.5330024,
+          "fraction": 1.4061479915330023e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "population_m3": 1360347305.4467716,
+          "fraction": 1.3603473054467717e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F060",
+          "population_m3": 1241054993.977498,
+          "fraction": 1.241054993977498e-09
+        }
+      ]
+    },
+    {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.0888407834906854,
+        "ArII": 0.8528297247771858,
+        "ArIII": 0.05832949173212908
+      },
+      "fraction_high_rydberg_total": 8.517128443531195e-08,
+      "fraction_reservoir": 6.496351841015847e-10,
+      "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+      "relative_residual": 2.8713841663926196e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 2.56e-16,
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 5.290655335760303e+16,
+      "gross_recomb_flux_to_low_53state_m-3_s-1": 3.896309855933175e+16,
+      "gross_recomb_flux_to_explicit_high_m-3_s-1": 1.193293813196122e+16,
+      "gross_recomb_flux_to_reservoir_m-3_s-1": 2010516666310056.0,
+      "high_state_reionization_flux_m-3_s-1": 9123631061653584.0,
+      "high_state_cascade_to_low_flux_m-3_s-1": 1.4669721811013988e+18,
+      "high_state_internal_cascade_flux_m-3_s-1": 5.946478343027209e+17,
+      "high_state_excitation_from_low_flux_m-3_s-1": 1.4621523574401428e+18,
+      "high_state_excitation_out_flux_m-3_s-1": 3.1092455540273344e+17,
+      "high_state_cascade_to_low_over_recomb_inflow_ratio": 105.2086589962823,
+      "full_band_line_sum_W_m2_sr": 0.14550793996793385,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103839149747,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 2.238790402899749e-05,
+        "ArI_811p75": 0.00024529355805603476,
+        "ArII_432p93": 0.003339535011572085,
+        "ArII_480p74": 0.0018581895719344877
+      },
+      "top_high_state_populations": [
+        {
+          "state_id": "ArI:AKD82_F015",
+          "population_m3": 4715478164.298391,
+          "fraction": 4.7154781642983915e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "population_m3": 3812028400.5983834,
+          "fraction": 3.812028400598384e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "population_m3": 3274270606.0203958,
+          "fraction": 3.2742706060203957e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "population_m3": 3082803791.3712955,
+          "fraction": 3.0828037913712953e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "population_m3": 3043735086.33889,
+          "fraction": 3.0437350863388903e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "population_m3": 2245484282.17796,
+          "fraction": 2.24548428217796e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F025",
+          "population_m3": 1979515917.994474,
+          "fraction": 1.979515917994474e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F034",
+          "population_m3": 1862937139.616692,
+          "fraction": 1.8629371396166922e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "population_m3": 1832732690.1356325,
+          "fraction": 1.8327326901356325e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "population_m3": 1763598470.9070024,
+          "fraction": 1.7635984709070025e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "population_m3": 1687338479.0837636,
+          "fraction": 1.6873384790837636e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "population_m3": 1624261520.0757387,
+          "fraction": 1.6242615200757386e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "population_m3": 1594501299.4684978,
+          "fraction": 1.5945012994684978e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F060",
+          "population_m3": 1594381204.6621227,
+          "fraction": 1.5943812046621227e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "population_m3": 1533661476.7542968,
+          "fraction": 1.5336614767542968e-09
+        }
+      ]
+    },
+    {
+      "te_eV": 2.5,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.004732433086657554,
+        "ArII": 0.44826805736626185,
+        "ArIII": 0.5469995095470807
+      },
+      "fraction_high_rydberg_total": 1.693300365380024e-08,
+      "fraction_reservoir": 2.6897947607248767e-10,
+      "metastable_ArI_4s_fraction": 9.79608377221305e-07,
+      "relative_residual": 2.560087989527971e-19,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 1.28e-16,
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 2.483379884843686e+16,
+      "gross_recomb_flux_to_low_53state_m-3_s-1": 1.907070810227601e+16,
+      "gross_recomb_flux_to_explicit_high_m-3_s-1": 4927386563965634.0,
+      "gross_recomb_flux_to_reservoir_m-3_s-1": 835704182195219.8,
+      "high_state_reionization_flux_m-3_s-1": 2053209440921375.0,
+      "high_state_cascade_to_low_flux_m-3_s-1": 2.8619087693732746e+17,
+      "high_state_internal_cascade_flux_m-3_s-1": 1.1516464286928405e+17,
+      "high_state_excitation_from_low_flux_m-3_s-1": 2.8248099578266906e+17,
+      "high_state_excitation_out_flux_m-3_s-1": 5.847774046495293e+16,
+      "high_state_cascade_to_low_over_recomb_inflow_ratio": 49.65926957301109,
+      "full_band_line_sum_W_m2_sr": 0.3081819318819918,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.04634038684434183,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.641086732271885e-06,
+        "ArI_811p75": 5.314639495191138e-05,
+        "ArII_432p93": 0.009776780677611226,
+        "ArII_480p74": 0.005197023563013468
+      },
+      "top_high_state_populations": [
+        {
+          "state_id": "ArI:AKD82_F015",
+          "population_m3": 906093378.1381401,
+          "fraction": 9.060933781381401e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "population_m3": 735955492.1024023,
+          "fraction": 7.359554921024023e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "population_m3": 648517933.7261356,
+          "fraction": 6.485179337261356e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "population_m3": 589130637.7839626,
+          "fraction": 5.891306377839626e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "population_m3": 581289184.2498304,
+          "fraction": 5.812891842498304e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "population_m3": 425178223.51359636,
+          "fraction": 4.251782235135964e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F025",
+          "population_m3": 384522013.9649302,
+          "fraction": 3.845220139649302e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F034",
+          "population_m3": 364571512.06578356,
+          "fraction": 3.6457151206578356e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "population_m3": 358082574.825595,
+          "fraction": 3.5808257482559503e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "population_m3": 324997954.1161641,
+          "fraction": 3.249979541161641e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "population_m3": 324539441.97239435,
+          "fraction": 3.2453944197239437e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F060",
+          "population_m3": 324050854.3192398,
+          "fraction": 3.240508543192398e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "population_m3": 323883633.09758586,
+          "fraction": 3.2388363309758585e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "population_m3": 301884570.96203077,
+          "fraction": 3.018845709620308e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "population_m3": 287287191.86180353,
+          "fraction": 2.8728719186180353e-10
+        }
+      ]
+    }
+  ],
+  "at_2eV": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18,
+    "fractions": {
+      "ArI": 0.0888407834906854,
+      "ArII": 0.8528297247771858,
+      "ArIII": 0.05832949173212908
+    },
+    "fraction_high_rydberg_total": 8.517128443531195e-08,
+    "fraction_reservoir": 6.496351841015847e-10,
+    "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+    "relative_residual": 2.8713841663926196e-20,
+    "finite_nonnegative": true,
+    "total_density_relative_error": 2.56e-16,
+    "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 5.290655335760303e+16,
+    "gross_recomb_flux_to_low_53state_m-3_s-1": 3.896309855933175e+16,
+    "gross_recomb_flux_to_explicit_high_m-3_s-1": 1.193293813196122e+16,
+    "gross_recomb_flux_to_reservoir_m-3_s-1": 2010516666310056.0,
+    "high_state_reionization_flux_m-3_s-1": 9123631061653584.0,
+    "high_state_cascade_to_low_flux_m-3_s-1": 1.4669721811013988e+18,
+    "high_state_internal_cascade_flux_m-3_s-1": 5.946478343027209e+17,
+    "high_state_excitation_from_low_flux_m-3_s-1": 1.4621523574401428e+18,
+    "high_state_excitation_out_flux_m-3_s-1": 3.1092455540273344e+17,
+    "high_state_cascade_to_low_over_recomb_inflow_ratio": 105.2086589962823,
+    "full_band_line_sum_W_m2_sr": 0.14550793996793385,
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103839149747,
+    "key_lines_W_m2_sr": {
+      "ArI_750p59": 2.238790402899749e-05,
+      "ArI_811p75": 0.00024529355805603476,
+      "ArII_432p93": 0.003339535011572085,
+      "ArII_480p74": 0.0018581895719344877
+    },
+    "top_high_state_populations": [
+      {
+        "state_id": "ArI:AKD82_F015",
+        "population_m3": 4715478164.298391,
+        "fraction": 4.7154781642983915e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F021",
+        "population_m3": 3812028400.5983834,
+        "fraction": 3.812028400598384e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F031",
+        "population_m3": 3274270606.0203958,
+        "fraction": 3.2742706060203957e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F020",
+        "population_m3": 3082803791.3712955,
+        "fraction": 3.0828037913712953e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F030",
+        "population_m3": 3043735086.33889,
+        "fraction": 3.0437350863388903e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F019",
+        "population_m3": 2245484282.17796,
+        "fraction": 2.24548428217796e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F025",
+        "population_m3": 1979515917.994474,
+        "fraction": 1.979515917994474e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F034",
+        "population_m3": 1862937139.616692,
+        "fraction": 1.8629371396166922e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F033",
+        "population_m3": 1832732690.1356325,
+        "fraction": 1.8327326901356325e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F022",
+        "population_m3": 1763598470.9070024,
+        "fraction": 1.7635984709070025e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F028",
+        "population_m3": 1687338479.0837636,
+        "fraction": 1.6873384790837636e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F035",
+        "population_m3": 1624261520.0757387,
+        "fraction": 1.6242615200757386e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F017",
+        "population_m3": 1594501299.4684978,
+        "fraction": 1.5945012994684978e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F060",
+        "population_m3": 1594381204.6621227,
+        "fraction": 1.5943812046621227e-09
+      },
+      {
+        "state_id": "ArI:AKD82_F027",
+        "population_m3": 1533661476.7542968,
+        "fraction": 1.5336614767542968e-09
+      }
+    ]
+  },
+  "baseline_reference": {
+    "baseline_53state_fractions": {
+      "ArI": 0.34709093214073644,
+      "ArII": 0.6111119231849045,
+      "ArIII": 0.04179714467435899
+    },
+    "note": "Comparison target is the established 53-state baseline; AKD-82 adds states/processes rather than modifying the baseline."
+  },
+  "limitations": [
+    "High-Rydberg reservoir n>=7/l>=4 is a lumped scenario boundary; its radiative and collisional/ionization rates are not state-resolved and its collisional mixing is not separately resolved.",
+    "FAC CE/CI/RR/TR are distorted-wave theoretical candidates without near-threshold resonance structure; absolute CE/CEMaxwell rate convention follows FAC printed 10^-10 cm3/s conversion and remains research-candidate level.",
+    "FAC 4g/5g configurations produced no structure levels in this FAC build; l>=4 states are represented only through the explicit 4f/5f channels and reservoir boundary; AKD-81 records the g probe limitation.",
+    "No experimental E4-E6 validation and no production admission; all results are research_only."
+  ],
+  "checks": {
+    "explicit_high_levels_added": true,
+    "reservoir_inflow_present": true,
+    "rr_channel_coverage_exact": true,
+    "old_low_state_processes_preserved_except_ar2_rr": true,
+    "all_nonnegative_finite": true,
+    "detailed_balance_ce_verified": true,
+    "high_state_populated": true,
+    "cascade_to_low_present": true,
+    "reionization_present": true,
+    "research_accepted_strict_rejected": true,
+    "reservoir_not_folded_into_ground": true
+  },
+  "status": "PASS"
+}
