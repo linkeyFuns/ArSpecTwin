@@ -19,7 +19,17 @@ import yaml
 from arspectwin.atomic.nist import inspect_nist_asd_tsv
 from arspectwin.simulate.ar_coupled_theory import build_atm01_dataset
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
-from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json, write_yaml
+from scripts.akd_common import (
+    ROOT,
+    new_run_dir,
+    sha256_file,
+    write_csv,
+    write_json,
+    write_yaml,
+)
+from scripts.akd_common import (
+    configuration_parity as _parity,
+)
 
 DATA = ROOT / "data"
 MANIFESTS = DATA / "manifests"
@@ -31,28 +41,6 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError(f"not a mapping: {path}")
     return payload
-
-
-def _parity(configuration: str | None) -> str:
-    if not configuration:
-        return "unknown"
-    text = configuration.replace(" ", "")
-    odd = 0
-    index = 0
-    while index < len(text):
-        if text[index] in "spdf":
-            orbital = text[index]
-            index += 1
-            digits = ""
-            while index < len(text) and text[index].isdigit():
-                digits += text[index]
-                index += 1
-            count = int(digits) if digits else 1
-            if orbital in {"p", "f"} and count % 2 == 1:
-                odd += 1
-        else:
-            index += 1
-    return "odd" if odd % 2 else "even"
 
 
 def _nist_nearest(levels: list[Any], energy_eV: float) -> tuple[Any | None, float]:

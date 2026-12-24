@@ -78,3 +78,25 @@ def write_yaml(path: Path, payload: Any) -> None:
         yaml.safe_dump(payload, allow_unicode=True, sort_keys=False, default_flow_style=False),
         encoding="utf-8", newline="\n",
     )
+
+
+def configuration_parity(configuration: str | None) -> str:
+    if not configuration:
+        return "unknown"
+    text = configuration.replace(" ", "")
+    odd = 0
+    index = 0
+    while index < len(text):
+        if text[index] in "spdf":
+            orbital = text[index]
+            index += 1
+            digits = ""
+            while index < len(text) and text[index].isdigit():
+                digits += text[index]
+                index += 1
+            count = int(digits) if digits else 1
+            if orbital in {"p", "f"} and count % 2:
+                odd += 1
+        else:
+            index += 1
+    return "odd" if odd % 2 else "even"

@@ -21,7 +21,17 @@ import yaml
 from arspectwin.atomic.nist import inspect_nist_asd_tsv
 from arspectwin.simulate.ar_coupled_theory import build_atm01_dataset
 from arspectwin.spectra.photon_energy import vacuum_to_air_wavelength
-from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json, write_yaml
+from scripts.akd_common import (
+    ROOT,
+    new_run_dir,
+    sha256_file,
+    write_csv,
+    write_json,
+    write_yaml,
+)
+from scripts.akd_common import (
+    configuration_parity as _parity,
+)
 
 ARIII_RAW = ROOT / "data/raw/nist_asd_ArIII_vacuum_20261224.tsv"
 ARIII_MANIFEST = ROOT / "data/manifests/ar_iii_nist_asd_5.12_full_vacuum_20261224.yaml"
@@ -35,28 +45,6 @@ def _air_nm(vacuum_nm: float) -> float | None:
     if vacuum_nm < 185.0 or vacuum_nm > 1700.0:
         return None
     return float(vacuum_to_air_wavelength(np.asarray([vacuum_nm * 1e-9]))[0] * 1e9)
-
-
-def _parity(configuration: str | None) -> str:
-    if not configuration:
-        return "unknown"
-    text = configuration.replace(" ", "")
-    odd = 0
-    index = 0
-    while index < len(text):
-        if text[index] in "spdf":
-            orbital = text[index]
-            index += 1
-            digits = ""
-            while index < len(text) and text[index].isdigit():
-                digits += text[index]
-                index += 1
-            count = int(digits) if digits else 1
-            if orbital in {"p", "f"} and count % 2:
-                odd += 1
-        else:
-            index += 1
-    return "odd" if odd % 2 else "even"
 
 
 def _parse_ar_iii_rows() -> list[dict[str, str]]:

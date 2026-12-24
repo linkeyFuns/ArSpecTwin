@@ -19,6 +19,7 @@ import numpy as np
 
 from arspectwin.atomic.nist import inspect_nist_asd_tsv
 from scripts.akd_common import ROOT, write_csv, write_json
+from scripts.akd_common import configuration_parity as config_parity
 
 FAC_DIR = ROOT / "outputs/akd01-akd07/fac"
 MANIFEST_ARII = ROOT / "data/manifests/ar_ii_nist_asd_5.12_full_vacuum_20261211.yaml"
@@ -207,27 +208,6 @@ def _summarize_fac() -> dict[str, Any]:
         expected_sha256=str(manifest["raw_artifact"]["sha256"]), species="Ar II",
     )
     nist_levels = list(nist_snapshot.levels) if nist_snapshot else []
-
-    def config_parity(configuration: str | None) -> str:
-        if not configuration:
-            return "unknown"
-        text = configuration.replace(" ", "")
-        odd = 0
-        index = 0
-        while index < len(text):
-            if text[index] in "spdf":
-                orbital = text[index]
-                index += 1
-                digits = ""
-                while index < len(text) and text[index].isdigit():
-                    digits += text[index]
-                    index += 1
-                count = int(digits) if digits else 1
-                if orbital in {"p", "f"} and count % 2:
-                    odd += 1
-            else:
-                index += 1
-        return "odd" if odd % 2 else "even"
 
     def two_j_string(two_j: int) -> str:
         return str(two_j // 2) if two_j % 2 == 0 else f"{two_j}/2"
