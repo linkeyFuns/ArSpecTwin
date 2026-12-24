@@ -1,5 +1,12 @@
 # 当前任务
 
+## 2026-12-24 AKD-10/11 OPEN-ADAS 研究级格式适配与 ADF07 核对（本地提交）
+
+- **AKD-10 格式适配**：新增 `scripts/akd_open_adas_research.py`、`scripts/run_akd10_open_adas_format_audit.py`；run `akd10-cea3225b6552`。ADF04 `cllike` 40 项/780 跃迁/8 温度点（含 780 Bethe 限）与 NIST 项组 40/40 匹配（质心中位差 0.0086 eV、最大 0.0887 eV，不能拆 J）；`ssh42` 531 态/140715 跃迁/14 温度点，但配置缺母项标记导致 137 行重复身份，严格唯一身份仅 108 个双侧唯一候选、2/531@0.05 eV、16/531@0.2 eV，映射未唯一；ADF11 SCD/ACD 各 18 块×48×26 log10 有效系数表有限，保持不拆逐态、不重复计数。
+- **AKD-11 ADF07 核对**：新增 `scripts/run_akd11_adf07_reaction_audit.py`；run `akd11-716d5532dd16`。`szd97_ar_ar1.dat` 3 条反应全部 Ar II→Ar III（非 Ar I→Ar II），24 点温度 0.6–4000 eV，阈值 27.6368/11.2719/9.9439 eV；源注释标出 3 个初态 metastable code（3p5 2P、3p4 3d 4D、3p4 3d 4F）与未分辨 Ar III 末态 `*`；未做模型端点映射/生产准入。
+- **审查与边界**：固定提交 `8c488d3` 独立只读审查 Critical 0、Required 1（AKD-09 六项 todo/接手建议）已补齐并推送 `b0f483c`；本轮仍研究隔离、无生产物理/求解器/门禁/冻结契约改动，E1/E2，无 E4–E6。
+- **验证**：`pytest tests/test_akd01_07_atomic_data_closure.py -q` → 9 passed；Ruff、教材检查通过；本地原始 OPEN-ADAS 文件仍仅 `data/raw/open_adas/` 不入库。
+
 ## 2026-12-24 AKD-09 OPEN-ADAS 个人科研本地下载登记（本地提交）
 
 - **授权**：负责人明确授权“执行，先下载，按个人科研条款使用”；本记录仅登记负责人授权下的本地个人科研使用，不等同于 OPEN-ADAS 再分发/商用许可，不重复发送既有申请。

@@ -9,8 +9,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from arspectwin.atomic.adf_parsers import parse_adf07
 from arspectwin.simulate.m2_public_sources import M2PublicSourceRepository
 from scripts.akd_common import write_csv, write_json
+from scripts.akd_open_adas_research import (
+    load_nist_ar_ii_states,
+    map_cllike_terms_to_nist,
+    map_ssh42_levels_to_nist,
+    parse_adf04_research,
+    parse_adf11_research,
+)
 from scripts.run_akd01_03_audit import _parity
 from scripts.run_akd04_07_validation import (
     REFERENCE_NE,
@@ -127,6 +135,122 @@ def test_open_adas_personal_use_record_matches_manifest() -> None:
         if raw_path.is_file():
             assert raw_path.stat().st_size == item["bytes"]
             assert hashlib.sha256(raw_path.read_bytes()).hexdigest() == item["sha256"]
+
+
+def test_open_adas_research_parsers_synthetic() -> None:
+    adf04_text = "\n".join([
+        "Ar+ 1        18         2        222848.3(3P)",
+        "    1     3p5(2P)       (2)1( 2.5)               0.0   {1}1.00",
+        "    2     3s3p6(2S)     (2)0( 0.5)          108721.0   {X}",
+        "   -1",
+        " 2.00    3       4.00+03 8.00+03",
+        "   2   1 1.18+08 1.92+00 1.95+00 1.20-01",
+        "  -1",
+        "  -1  -1",
+        "C synthetic end",
+    ])
+    adf04 = parse_adf04_research(
+        adf04_text, filename="synthetic.dat", source_sha256="0" * 64
+    )
+    assert adf04.symbol == "Ar+"
+    assert len(adf04.levels) == 2
+    assert len(adf04.transitions) == 1
+    assert adf04.temperatures_K == (4000.0, 8000.0)
+    assert adf04.transitions[0].effective_collision_strengths == (1.92, 1.95)
+    assert adf04.transitions[0].bethe_limit == 0.12
+    assert adf04.production_admission is False
+    adf11_text = "\n".join([
+        "   2   2   2    1    2     /SYNTHETIC /X  ADF11",
+        " -------------------------------------------------------------------------------",
+        "  10.00000  11.00000",
+        "    .00000   1.00000",
+        " --------------------/ IPRT= 1  / IGRD= 1  /IONIS   / Z1= 1   / DATE= 01.01.00",
+        " -1.0 -2.0",
+        " -3.0 -4.0",
+        " --------------------/ IPRT= 1  / IGRD= 1  /IONIS   / Z1= 2   / DATE= 01.01.00",
+        " -5.0 -6.0",
+        " -7.0 -8.0",
+    ])
+    adf11 = parse_adf11_research(
+        adf11_text, filename="synthetic11.dat", source_sha256="0" * 64
+    )
+    assert len(adf11.blocks) == 2
+    assert adf11.blocks[0].kind == "IONIS"
+    assert adf11.blocks[0].log10_coefficients == ((-1.0, -2.0), (-3.0, -4.0))
+    assert adf11.effective_coefficient_only is True
+    assert adf11.state_resolved_decomposition_allowed is False
+    assert adf11.production_admission is False
+
+
+def test_open_adas_research_real_files_if_present() -> None:
+    raw_dir = ROOT / "data/raw/open_adas"
+    required = [
+        raw_dir / name
+        for name in (
+            "cllike_dcg07_ar1.dat",
+            "ssh42_cs_ic_ar1.dat",
+            "scd89_ar.dat",
+            "acd89_ar.dat",
+            "szd97_ar_ar1.dat",
+        )
+    ]
+    nist_path = ROOT / "data/raw/nist_asd_ArII_vacuum_20261211.tsv"
+    if not all(path.is_file() for path in required + [nist_path]):
+        pytest.skip("local OPEN-ADAS or NIST Ar II raw files are not present")
+    cllike = parse_adf04_research(
+        required[0].read_text(encoding="utf-8", errors="replace"),
+        filename=required[0].name,
+        source_sha256="0" * 64,
+    )
+    ssh42 = parse_adf04_research(
+        required[1].read_text(encoding="utf-8", errors="replace"),
+        filename=required[1].name,
+        source_sha256="0" * 64,
+    )
+    assert (
+        len(cllike.levels),
+        len(cllike.transitions),
+        len(cllike.temperatures_K),
+    ) == (40, 780, 8)
+    assert (
+        len(ssh42.levels),
+        len(ssh42.transitions),
+        len(ssh42.temperatures_K),
+    ) == (531, 140715, 14)
+    assert cllike.transitions[0].bethe_limit is not None
+    for path in required[2:4]:
+        parsed = parse_adf11_research(
+            path.read_text(encoding="utf-8", errors="replace"),
+            filename=path.name,
+            source_sha256="0" * 64,
+        )
+        assert len(parsed.blocks) == 18
+        assert parsed.density_count == 26 and parsed.temperature_count == 48
+        assert all(
+            len(row) == 26
+            for block in parsed.blocks
+            for row in block.log10_coefficients
+        )
+    adf07 = parse_adf07(
+        required[4].read_text(encoding="utf-8", errors="replace")
+    )
+    assert len(adf07.reactions) == 3
+    assert all(
+        reaction.initial_charge == 1 and reaction.final_charge == 2
+        for reaction in adf07.reactions
+    )
+    assert all(len(reaction.temperatures_eV) == 24 for reaction in adf07.reactions)
+    states, info = load_nist_ar_ii_states(nist_path)
+    assert info["source_rows"] == 2858
+    assert info["unique_state_entries"] == 417
+    _, cllike_summary = map_cllike_terms_to_nist(cllike, states)
+    assert cllike_summary["mapped_multiplet_groups"] == 40
+    assert cllike_summary["within_0.2_eV"] == 40
+    _, ssh_summary = map_ssh42_levels_to_nist(ssh42, states)
+    assert ssh_summary["unique_adf_identity_keys"] == 394
+    assert ssh_summary["duplicate_adf_identity_rows"] == 137
+    assert ssh_summary["counts"]["unique_both"] == 108
+    assert ssh_summary["counts"]["unique_both_within_0.05_eV"] == 2
 
 
 def test_ar_iii_curation_preserves_excited_ground_configuration_energy() -> None:
