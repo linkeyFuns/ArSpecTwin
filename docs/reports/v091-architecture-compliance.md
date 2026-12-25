@@ -10,7 +10,7 @@
 | `04_capability_registry_completeness` | passed | presets=8 |
 | `05_authoritative_task_execution_binding` | passed | ok |
 | `06_rest_cli_use_case_unity` | passed | ok |
-| `07_python_dependency_direction` | passed | inventory=modules=529 package_edges=129 |
+| `07_python_dependency_direction` | passed | inventory=modules=530 package_edges=129 |
 | `08_circular_dependency_ratchet` | passed | ok |
 | `09_frontend_legacy_entry_boundary` | passed | ok |
 | `10_frontend_no_duplicate_science_or_conversions` | passed | ok |

@@ -2,9 +2,9 @@
   "milestone": "CR v1.2-rc release on R1 architecture: registry-bound 306-state all-fg explicit research baseline, corrected explicit state-role classification, explicit domain, baseline shift disclosure and net-high error accounting",
   "version_label": "CR v1.2-rc-2026-12-25",
   "date": "2026-12-25",
-  "run_id": "c5a3310ed885",
-  "output_root": "outputs/akd01-akd07/runs/crv12_release-c5a3310ed885",
-  "elapsed_s": 14.940524999983609,
+  "run_id": "4cf5129d1500",
+  "output_root": "outputs/akd01-akd07/runs/crv12_release-4cf5129d1500",
+  "elapsed_s": 21.10073989999364,
   "research_only": true,
   "production_admission": false,
   "model_hash": {
@@ -361,14 +361,15 @@
     "version_label": "CR v1.2-rc 306-state all-fg explicit candidate",
     "role": "current_research_candidate",
     "scientific_meaning": "Current research baseline: all 12 f_g configurations explicit, f_g superlevels removed, 11 s/p/d superlevels, coherent tier15 RR, Arnold DR total constraint, AKD87/88/dense whitelist",
-    "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
     "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
     "level_count": 306,
     "ar1_level_count": 256,
     "source_summary": "docs/CRV12_MODEL_SUMMARY.json",
     "evidence_summary": "docs/CRV12_CONVERGENCE_SUMMARY.json",
     "research_only": true,
-    "production_admission": false
+    "production_admission": false,
+    "asset_id": "crv12_306state",
+    "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json"
   },
   "recommended_model": {
     "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
@@ -389,21 +390,25 @@
   },
   "variants": {
     "recommended": {
+      "asset_id": "crv12_306state",
       "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
       "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
       "description": "CR v1.2-rc recommended 306-state research baseline: all f_g explicit + 11 s/p/d superlevels + AKD87/88/dense/Arnold whitelist; coherent tier15 RR"
     },
     "C_n10": {
+      "asset_id": "crv12_306state_C_n10",
       "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg_conv-343467ca07ab/crv1_C_n10_explicit_allfg_dataset.json",
       "dataset_sha256": "8da363afd7c0c5a7de182ba28a3422a6f3f47729baf0c5edb4b65de200d760f1",
       "description": "CR v1.2 convergence variant C_n10 (registry id crv12_306state_C_n10)"
     },
     "A_n15": {
+      "asset_id": "crv12_306state_A_n15",
       "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg_conv-343467ca07ab/crv1_A_n15_explicit_allfg_dataset.json",
       "dataset_sha256": "18f12e380f2af1b0548bec02de8ecaf535b6e54317463114d650756b08271ac5",
       "description": "CR v1.2 convergence variant A_n15 (registry id crv12_306state_A_n15)"
     },
     "B_full306": {
+      "asset_id": "crv12_306state",
       "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
       "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
       "description": "CR v1.2 convergence variant B_full306 (registry id crv12_306state)"

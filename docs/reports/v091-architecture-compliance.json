@@ -72,7 +72,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=529 package_edges=129"
+      "inventory": "modules=530 package_edges=129"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -114,12 +114,14 @@
       "active_research_entries": [
         "scripts/crv1_run.py",
         "scripts/run_crv12_convergence.py",
-        "scripts/run_crv12_release.py"
+        "scripts/run_crv12_release.py",
+        "scripts/run_r11_architecture_closure.py"
       ],
       "core_research_modules": [
         "src/arspectwin/atomic/state_roles.py",
         "src/arspectwin/simulate/cr_model_registry.py",
         "src/arspectwin/kinetics/atomic_dataset_solver.py",
+        "src/arspectwin/kinetics/rate_evaluation.py",
         "src/arspectwin/simulate/cr_metrics.py",
         "src/arspectwin/spectra/cr_observables.py"
       ]

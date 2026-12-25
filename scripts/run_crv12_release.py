@@ -19,6 +19,7 @@ from arspectwin.simulate.cr_model_registry import (
     get_model_entry,
     load_registry,
     model_state_roles,
+    resolve_model_path,
     verify_model_dataset,
 )
 from arspectwin.spectra.cr_observables import KEY_LINES
@@ -39,6 +40,11 @@ def _load(path: Path) -> dict[str, Any]:
 
 def _canonical_hash(payload: Any) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _max_defined(values: Any) -> float | None:
+    defined = [float(v) for v in values if v is not None]
+    return max(defined) if defined else None
 
 
 def _baseline_shift(registry: dict[str, Any]) -> dict[str, Any]:
@@ -76,6 +82,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     run_id, out_dir = new_run_dir("crv12_release", run_id)
     registry = load_registry()
     entry = get_model_entry(registry, "crv12_306state")
+    resolved_dataset = resolve_model_path(entry)
     dataset = verify_model_dataset(entry)
     roles = model_state_roles(entry, dataset)
     if len(roles) != 256:
@@ -93,7 +100,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     s_asm = _load(CRV1_ASM)
     variants: dict[str, dict[str, str]] = {
         "recommended": {
-            "dataset_path": entry["dataset_path"],
+            "asset_id": entry.get("asset_id"),
+            "dataset_path": (resolved_dataset.relative_to(ROOT).as_posix() if resolved_dataset.is_relative_to(ROOT) else str(resolved_dataset)),
             "dataset_sha256": ds_sha,
             "description": "CR v1.2-rc recommended 306-state research baseline: all f_g explicit + 11 s/p/d superlevels + AKD87/88/dense/Arnold whitelist; coherent tier15 RR",
         }
@@ -101,8 +109,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     for name, model_id in (("C_n10", "crv12_306state_C_n10"), ("A_n15", "crv12_306state_A_n15"), ("B_full306", "crv12_306state")):
         variant_entry = get_model_entry(registry, model_id)
         verify_model_dataset(variant_entry)
+        variant_resolved = resolve_model_path(variant_entry)
         variants[name] = {
-            "dataset_path": variant_entry["dataset_path"],
+            "asset_id": variant_entry.get("asset_id"),
+            "dataset_path": (variant_resolved.relative_to(ROOT).as_posix() if variant_resolved.is_relative_to(ROOT) else str(variant_resolved)),
             "dataset_sha256": variant_entry["dataset_sha256"],
             "description": f"CR v1.2 convergence variant {name} (registry id {model_id})",
         }
@@ -179,7 +189,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "milestone": "CR v1.2-rc release on R1 architecture: registry-bound 306-state all-fg explicit research baseline, corrected explicit state-role classification, explicit domain, baseline shift disclosure and net-high error accounting",
         "version_label": "CR v1.2-rc-2026-12-25", "date": "2026-12-25", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
-        "model_hash": {"version_sha256": version_sha, "atomic_dataset_sha256": ds_sha, "dataset_path": entry["dataset_path"], "version_payload": version_payload},
+        "model_hash": {"version_sha256": version_sha, "atomic_dataset_sha256": ds_sha, "dataset_path": (resolved_dataset.relative_to(ROOT).as_posix() if resolved_dataset.is_relative_to(ROOT) else str(resolved_dataset)), "version_payload": version_payload},
         "registry_model": meta,
         "recommended_model": cand["dataset"],
         "variants": variants,

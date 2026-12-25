@@ -35,11 +35,13 @@
 .venv/Scripts/python.exe -m scripts.crv1_run --te 2 --ne 1e17 --mode fixed_ne
 .venv/Scripts/python.exe -m scripts.run_crv12_convergence   # 修正后 12 工况验收
 .venv/Scripts/python.exe -m scripts.run_crv12_release       # 发布摘要与版本哈希
+.venv/Scripts/python.exe -m scripts.run_r11_architecture_closure  # R1.1 可迁移性/单位/残差/基线冻结验证
 ```
 
 - 唯一核心求解/指标：`arspectwin.kinetics.atomic_dataset_solver`、`arspectwin.simulate.cr_metrics`、`arspectwin.spectra.cr_observables`、`arspectwin.atomic.state_roles`、`arspectwin.simulate.cr_model_registry`。
 - 模型清单：`configs/models/cr_model_registry_v1.0.0.json`（53 态历史参考、164 态历史对照、306 态当前候选及 300/303 态敏感性变体；变体不继承主适用域）。
 - 修正后 306 态严格适用域仍为 6/12；R1 修正了 144 个显式 `ArI:CRV11_*` 高态遗漏。历史 164/53 态与旧 AKD/ADH/CRV 脚本保留用于复现与对照。详见 [R1 架构收敛报告](./docs/R1_ARCHITECTURE_REPORT.zh.md)。
+- **R1.1 可迁移数据与单位/求解检查**：模型数据通过 `configs/models/cr_data_manifest_v1.0.0.json` 与 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT` 显式解析，不再隐式依赖 `outputs/`；`python -m scripts.run_r11_architecture_closure` 执行隔离目录恢复、SI/CGS 等价、全矩阵残差/守恒与 12 工况冻结检查。详见 [R1.1 架构收口报告](./docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
 
 ## 软件架构与仓库结构 / Architecture & Layout
 

@@ -537,11 +537,13 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         "scripts/crv1_run.py",
         "scripts/run_crv12_convergence.py",
         "scripts/run_crv12_release.py",
+        "scripts/run_r11_architecture_closure.py",
     )
     core_research_modules = (
         "src/arspectwin/atomic/state_roles.py",
         "src/arspectwin/simulate/cr_model_registry.py",
         "src/arspectwin/kinetics/atomic_dataset_solver.py",
+        "src/arspectwin/kinetics/rate_evaluation.py",
         "src/arspectwin/simulate/cr_metrics.py",
         "src/arspectwin/spectra/cr_observables.py",
     )
@@ -626,11 +628,37 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             ar1_count = model.get("ar1_level_count")
             if len(all_roles) != len(set(all_roles)) or len(set(all_roles)) != ar1_count:
                 c14_errors.append(f"模型 {mid} 状态角色不互斥或未覆盖全部 Ar I 能级")
-            ds_file = ROOT / str(model.get("dataset_path", ""))
-            if ds_file.is_file():
-                actual_sha = hashlib.sha256(ds_file.read_bytes()).hexdigest()
-                if actual_sha != model.get("dataset_sha256"):
-                    c14_errors.append(f"模型 {mid} 数据集哈希与注册表不一致")
+            if not model.get("asset_id"):
+                c14_errors.append(f"模型 {mid} 未使用 asset_id 绑定可迁移数据清单")
+            if "dataset_path" in model:
+                c14_errors.append(f"模型 {mid} 仍含隐式 dataset_path，应通过数据清单解析")
+        manifest_path = ROOT / "configs/models/cr_data_manifest_v1.0.0.json"
+        if not manifest_path.is_file():
+            c14_errors.append("缺少 CR 数据清单 configs/models/cr_data_manifest_v1.0.0.json")
+        else:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("schema_version") != "cr-model-data-manifest/1":
+                c14_errors.append("CR 数据清单 schema_version 无效")
+            assets = {a.get("asset_id"): a for a in manifest.get("assets", [])}
+            for model in cr_registry.get("models", []):
+                mid = model.get("model_id", "<unknown>")
+                asset = assets.get(model.get("asset_id"))
+                if asset is None:
+                    c14_errors.append(f"模型 {mid} 未在数据清单登记")
+                    continue
+                if asset.get("dataset", {}).get("sha256") != model.get("dataset_sha256"):
+                    c14_errors.append(f"模型 {mid} 数据清单哈希与注册表不一致")
+                if not asset.get("canonical_relpath") or not asset.get("rebuild_commands"):
+                    c14_errors.append(f"模型 {mid} 数据清单缺少迁移路径或重建命令")
+                local_source = ROOT / str(asset.get("dataset", {}).get("local_source_path", ""))
+                if local_source.is_file():
+                    actual_sha = hashlib.sha256(local_source.read_bytes()).hexdigest()
+                    if actual_sha != model.get("dataset_sha256"):
+                        c14_errors.append(f"模型 {mid} 本地源数据集哈希与注册表不一致")
+            candidate_asset = assets.get("crv12_306state", {})
+            fac = candidate_asset.get("fac_provenance") or {}
+            if not fac.get("fac_version") or not fac.get("fac_inputs") or not fac.get("rr_source"):
+                c14_errors.append("crv12_306state 数据清单缺少 FAC 版本/输入/ RR 来源记录")
         candidate = next(
             (m for m in cr_registry.get("models", []) if m.get("model_id") == "crv12_306state"),
             {},
@@ -653,6 +681,14 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
                 c14_errors.append("修正后收敛摘要未证明 144 个显式态纳入高态角色")
         else:
             c14_errors.append("缺少修正后收敛摘要 docs/CRV12_CONVERGENCE_SUMMARY.json")
+        r11_path = ROOT / "docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json"
+        if not r11_path.is_file():
+            c14_errors.append("缺少 R1.1 架构收口摘要 docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json")
+        else:
+            r11 = json.loads(r11_path.read_text(encoding="utf-8"))
+            r11_checks = r11.get("checks", {})
+            if r11.get("status") != "PASS_RESEARCH_CANDIDATE" or not all(r11_checks.values()):
+                c14_errors.append("R1.1 架构收口摘要未通过全部检查")
     check(
         "14_run_artifact_contract_consistency",
         c14_errors,

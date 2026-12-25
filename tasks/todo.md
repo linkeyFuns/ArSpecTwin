@@ -4588,3 +4588,18 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 独立只读复审需在最终固定提交上由全新会话执行；不自动标记 reviewed；PR #60–63 不自动合并。
 ### 接续计划
 - 任务与起始提交：R1 最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复审 + 定向/全量验证复核｜选择理由：修正高态分类、统一核心路径并改注册/版本身份，需固定提交独立审查｜交付与验收：R1 报告/盘点/摘要一致，Ruff/mypy/19 守卫/测试/教材/前端构建通过，无未登记私有依赖；下一步仅在负责人确认合并顺序后再决定高态阻塞计算。
+
+## 2026-12-25 R1.1 架构收口
+
+### 改动
+- 更新 `scripts/crv1_run.py`（`--asset-root`、清单解析与工况身份）、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py`、`scripts/check_architecture_compliance.py`（清单/资产/无隐式 dataset_path/R1.1 摘要守卫）；重写/新增 `src/arspectwin/simulate/cr_model_registry.py`、`src/arspectwin/kinetics/rate_evaluation.py`、`src/arspectwin/kinetics/atomic_dataset_solver.py`、`src/arspectwin/simulate/cr_metrics.py`、`src/arspectwin/spectra/cr_observables.py`、`src/arspectwin/atomic/data_hub/fac_backend.py`（TR 解析）；新增 `configs/models/cr_data_manifest_v1.0.0.json`、`scripts/run_r11_architecture_closure.py`、`docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`、`docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json`、`tests/test_r11_architecture.py`。
+### 能力
+- 模型数据通过清单与显式资产根解析/恢复；5 个模型隔离目录参考工况复现差 0.0；统一速率单位/密度幂次/超域报错；全矩阵残差与守恒校验；缺失谱线/未定义比值显式失败；CRv1.2 脚本在清单下继续工作，版本哈希保持 `e3843137…d4e3`。
+### 命令与结果
+- `python -m scripts.run_r11_architecture_closure`：`PASS_RESEARCH_CANDIDATE`，5 项检查全通过；`pytest tests/test_r11_architecture.py -q`：7 passed；`ruff check .` 与定向测试见收尾全量记录；`check_architecture_compliance`：19/19 passed。
+### 科学影响
+- 306 态物理数据与 12 工况严格域不变（6/12）；只修复数据可迁移性、单位语义、残差审计与缺失指标显式性；未改物理公式/生产默认/冻结契约。
+### 已知问题与未运行项
+- 数据仍为本地受限派生资产，只能显式本地复制恢复；FAC 理论候选未实验验证；CR v1.3 高激发态物理计算在进行中。
+### 接续计划
+- 任务与起始提交：R1.1 固定提交｜只读审查/独立验证会话（模型 ID 由接手者核实）｜核对清单/复现/单位/残差证据｜交付与验收：R1.1 摘要全通过、测试与守卫通过；随后进入 CR v1.3 候选对比。

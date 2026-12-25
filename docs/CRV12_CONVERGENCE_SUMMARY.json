@@ -4,9 +4,10 @@
   "run_id": null,
   "research_only": true,
   "production_admission": false,
-  "elapsed_s": 73.04087679999066,
+  "elapsed_s": 112.5165338999941,
   "model_identity": {
     "model_id": "crv12_306state",
+    "asset_id": "crv12_306state",
     "dataset_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
     "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd"
   },

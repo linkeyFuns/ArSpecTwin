@@ -9,6 +9,10 @@ import numpy as np
 from scipy.optimize import brentq
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.kinetics.rate_evaluation import (
+    evaluate_kinetic_process,
+    evaluate_radiative_rate,
+)
 from arspectwin.kinetics.system import (
     PopulationConstraint,
     RateProcess,
@@ -25,38 +29,28 @@ def _dataset_component_matrices(
     state_ids = tuple(levels.keys())
     buckets: dict[str, list[RateProcess]] = {"s-1": [], "m3/s": [], "m6/s": []}
     for process in dataset.processes:
-        if process.quantity == "effective_cr_rate":
-            raise ValueError("effective CR coefficients must stay separate from state-resolved solver")
-        if process.axis != "electron_temperature_eV":
-            raise ValueError(f"unsupported non-thermal kinetic process: {process.process_id}")
-        values_si = process.values_si()
-        base_rate = (
-            float(values_si[0])
-            if len(process.grid_eV) == 1
-            else float(np.interp(te_eV, np.asarray(process.grid_eV), np.asarray(values_si)))
-        )
-        unit = str(process.unit)
-        if process.kind == "recombination" and process.recombination_mechanism == "three_body":
-            unit = "m6/s"
+        evaluation = evaluate_kinetic_process(process, te_eV)
+        unit = evaluation.canonical_unit
         if unit not in buckets:
-            raise ValueError(f"unsupported kinetic rate unit for {process.process_id}: {unit}")
+            raise ValueError(f"unsupported canonical kinetic rate unit: {unit}")
         buckets[unit].append(
             RateProcess(
                 process_id=process.process_id,
                 from_state=process.from_level_id,
                 to_state=process.to_level_id,
-                rate_s=base_rate,
+                rate_s=evaluation.coefficient_si,
                 process_group="atomic_kinetic_dataset",
                 process_type=process.kind,
             )
         )
     for transition in dataset.snapshot.transitions:
+        evaluation = evaluate_radiative_rate(transition)
         buckets["s-1"].append(
             RateProcess(
                 process_id=transition.transition_id,
                 from_state=transition.upper_level_id,
                 to_state=transition.lower_level_id,
-                rate_s=float(transition.einstein_a_s),
+                rate_s=evaluation.coefficient_si,
                 process_group="atomic_kinetic_dataset_radiative",
                 process_type="radiative",
             )
@@ -77,6 +71,20 @@ def _dataset_matrix(components: dict[str, np.ndarray], ne_m3: float) -> np.ndarr
     )
 
 
+def _matrix_residual_diagnostics(matrix: np.ndarray, population: np.ndarray) -> dict[str, Any]:
+    residual = matrix @ population
+    max_abs = float(np.max(np.abs(residual))) if residual.size else 0.0
+    l2 = float(np.linalg.norm(residual))
+    matrix_scale = max(float(np.max(np.abs(matrix))) if matrix.size else 0.0, 1e-300)
+    population_scale = max(float(np.max(np.abs(population))) if population.size else 0.0, 1e-300)
+    return {
+        "residual": residual,
+        "full_matrix_max_abs_residual_m-3_s-1": max_abs,
+        "full_matrix_l2_residual_m-3_s-1": l2,
+        "full_matrix_normalized_residual": max_abs / (matrix_scale * population_scale),
+    }
+
+
 def _solve_dataset_matrix(
     matrix: np.ndarray, state_ids: tuple[str, ...], total_ar_m3: float
 ) -> dict[str, Any]:
@@ -87,12 +95,18 @@ def _solve_dataset_matrix(
     )
     solved = solve_population(system, PopulationConstraint(total_ar_m3))
     population = np.asarray(solved.population_m3, dtype=np.float64)
+    diagnostics = _matrix_residual_diagnostics(matrix, population)
     return {
         "population_array_m3": population,
-        "relative_residual": float(solved.relative_residual),
+        "relative_residual": float(diagnostics["full_matrix_normalized_residual"]),
+        "solver_reported_relative_residual": float(solved.relative_residual),
+        "full_matrix_max_abs_residual_m-3_s-1": float(diagnostics["full_matrix_max_abs_residual_m-3_s-1"]),
+        "full_matrix_l2_residual_m-3_s-1": float(diagnostics["full_matrix_l2_residual_m-3_s-1"]),
         "rank": int(solved.rank),
+        "condition_number": float(solved.condition_number),
         "finite_nonnegative": bool(np.all(np.isfinite(population)) and np.all(population >= 0.0)),
         "solver_path": "population_constraint_qr",
+        "constraint_row_replaced": True,
     }
 
 
@@ -116,21 +130,24 @@ def _solve_dataset_matrix_direct(
             continue
         if not np.all(np.isfinite(population)) or np.any(population < -1e-12 * total_ar_m3):
             continue
-        residual = matrix @ population
-        residual[dropped] = 0.0
-        matrix_scale = max(float(np.max(np.abs(matrix))), 1e-300)
-        population_scale = max(float(np.max(np.abs(population))), 1e-300)
-        relative_residual = (
-            float(np.max(np.abs(residual))) / (matrix_scale * population_scale)
-            if n > 1
-            else float(np.max(np.abs(residual)))
-        )
+        population = np.maximum(population, 0.0)
+        diagnostics = _matrix_residual_diagnostics(matrix, population)
+        normalized = float(diagnostics["full_matrix_normalized_residual"])
+        if normalized > 1e-8:
+            last_error = f"full-matrix residual too large for dropped_row={dropped}: {normalized:.3e}"
+            continue
+        scaled = constrained / scale[:, np.newaxis]
         return {
             "population_array_m3": np.asarray(population, dtype=np.float64),
-            "relative_residual": relative_residual,
+            "relative_residual": normalized,
+            "full_matrix_max_abs_residual_m-3_s-1": float(diagnostics["full_matrix_max_abs_residual_m-3_s-1"]),
+            "full_matrix_l2_residual_m-3_s-1": float(diagnostics["full_matrix_l2_residual_m-3_s-1"]),
+            "dropped_row_residual_m-3_s-1": float(abs((matrix @ population)[dropped])),
             "rank": n,
+            "condition_number": float(np.linalg.cond(scaled)),
             "finite_nonnegative": bool(np.all(population >= 0.0)),
             "solver_path": "direct_constrained_row_fallback",
+            "constraint_row_replaced": True,
             "dropped_row": int(dropped),
         }
     raise ValueError(f"direct constrained solve failed: {last_error}")
@@ -181,6 +198,17 @@ def _package_solution(
         )
         for species in ("ArI", "ArII", "ArIII")
     }
+    diagnostics = _matrix_residual_diagnostics(matrix, population)
+    total_error = abs(float(population.sum()) - total_ar_m3) / total_ar_m3
+    normalized_residual = float(diagnostics["full_matrix_normalized_residual"])
+    residual_ok = normalized_residual <= 1e-8
+    nonnegative_ok = bool(solved["finite_nonnegative"])
+    total_ok = total_error <= 1e-10
+    charge_ok = (
+        None
+        if charge_neutrality_relative_error is None
+        else charge_neutrality_relative_error <= 1e-6
+    )
     return {
         "mode": mode,
         "te_eV": te_eV,
@@ -190,13 +218,27 @@ def _package_solution(
         "population_array_m3": population,
         "fractions": fractions,
         "relative_residual": float(solved["relative_residual"]),
+        "solver_reported_relative_residual": solved.get("solver_reported_relative_residual"),
+        "full_matrix_max_abs_residual_m-3_s-1": float(diagnostics["full_matrix_max_abs_residual_m-3_s-1"]),
+        "full_matrix_l2_residual_m-3_s-1": float(diagnostics["full_matrix_l2_residual_m-3_s-1"]),
+        "full_matrix_normalized_residual": normalized_residual,
+        "dropped_row": solved.get("dropped_row"),
+        "dropped_row_residual_m-3_s-1": solved.get("dropped_row_residual_m-3_s-1"),
+        "constraint_row_replaced": bool(solved.get("constraint_row_replaced", False)),
         "rank": int(solved["rank"]),
-        "finite_nonnegative": bool(solved["finite_nonnegative"]),
-        "total_density_relative_error": abs(float(population.sum()) - total_ar_m3) / total_ar_m3,
+        "condition_number": solved.get("condition_number"),
+        "finite_nonnegative": nonnegative_ok,
+        "total_density_relative_error": total_error,
         "charge_neutrality_relative_error": charge_neutrality_relative_error,
         "matrix": matrix,
         "state_ids": state_ids,
         "solver_path": str(solved.get("solver_path", "unknown")),
+        "solution_acceptance": {
+            "full_matrix_residual_ok": residual_ok,
+            "nonnegative_ok": nonnegative_ok,
+            "particle_number_conservation_ok": total_ok,
+            "charge_neutrality_ok": charge_ok,
+        },
     }
 
 

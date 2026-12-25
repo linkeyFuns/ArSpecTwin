@@ -862,6 +862,29 @@ def parse_fac_levels(path: Path) -> list[dict[str, Any]]:
     return levels
 
 
+def parse_fac_transition_table(path: Path) -> list[dict[str, Any]]:
+    """Parse FAC PrintTR verbose transition table (8 numeric columns)."""
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) != 8:
+            continue
+        try:
+            vals = [float(x) for x in parts]
+        except ValueError:
+            continue
+        rows.append({
+            "upper_index": int(vals[0]),
+            "upper_two_j": int(vals[1]),
+            "lower_index": int(vals[2]),
+            "lower_two_j": int(vals[3]),
+            "energy_eV": vals[4],
+            "gf": vals[5],
+            "a_s": vals[6],
+        })
+    return rows
+
+
 def parse_fac_rate_table(path: Path) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = []
     current: dict[str, Any] | None = None

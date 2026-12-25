@@ -14,6 +14,7 @@ from arspectwin.simulate.cr_model_registry import (
     get_model_entry,
     load_registry,
     model_state_roles,
+    resolve_model_path,
     verify_model_dataset,
 )
 
@@ -21,6 +22,11 @@ TRACKED_SUMMARY = Path("docs/CRV12_CONVERGENCE_SUMMARY.json")
 TE_VALUES = (1.0, 1.5, 2.0)
 NE_VALUES = (1e16, 1e17, 1e18)
 TOTAL = 1e18
+
+
+def _max_defined(values: Any) -> float | None:
+    defined = [float(v) for v in values if v is not None]
+    return max(defined) if defined else None
 
 
 def _conditions() -> list[dict[str, Any]]:
@@ -100,7 +106,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "charge_fraction_max_change_pp_n10_n15": ext1["charge_fraction_max_change_pp"], "charge_fraction_max_change_pp_n15_n20": ext2["charge_fraction_max_change_pp"],
             "visible_NIR_relative_change_n10_n15": ext1["visible_NIR_relative_change"], "visible_NIR_relative_change_n15_n20": ext2["visible_NIR_relative_change"],
             "main_line_max_rel_change_n10_n15": ext1["main_nonweak_line_max_relative_change"], "main_line_max_rel_change_n15_n20": ext2["main_nonweak_line_max_relative_change"],
-            "key_ratio_max_rel_change_n10_n15": max(ext1["key_line_ratio_relative_changes"].values()), "key_ratio_max_rel_change_n15_n20": max(ext2["key_line_ratio_relative_changes"].values()),
+            "key_ratio_max_rel_change_n10_n15": _max_defined(ext1["key_line_ratio_relative_changes"].values()), "key_ratio_max_rel_change_n15_n20": _max_defined(ext2["key_line_ratio_relative_changes"].values()),
             "tagged_cascade_rate_rel_change_n10_n15": ext1["tagged_cascade_effective_rate_relative_change"], "tagged_cascade_rate_rel_change_n15_n20": ext2["tagged_cascade_effective_rate_relative_change"],
             "net_high_rate_rel_change_n10_n15": ext1["net_high_effective_rate_relative_change"], "net_high_rate_rel_change_n15_n20": ext2["net_high_effective_rate_relative_change"],
             "abs_net_error_accounting": abs_net,
@@ -121,7 +127,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "milestone": "CR v1.2 corrected 12-condition convergence with explicit state-role classification and unified core solver/metrics",
         "date": "2026-12-25", "run_id": run_id, "research_only": True, "production_admission": False,
         "elapsed_s": time.perf_counter() - started,
-        "model_identity": {"model_id": "crv12_306state", "dataset_path": entry["dataset_path"], "dataset_sha256": entry["dataset_sha256"]},
+        "model_identity": {"model_id": "crv12_306state", "asset_id": entry.get("asset_id"), "dataset_path": (resolve_model_path(entry, root).relative_to(root).as_posix() if resolve_model_path(entry, root).is_relative_to(root) else str(resolve_model_path(entry, root))), "dataset_sha256": entry["dataset_sha256"]},
         "key_line_registry": __import__("arspectwin.spectra.cr_observables", fromlist=["KEY_LINES"]).KEY_LINES,
         "converged_condition_count": len(converged_conditions), "converged_conditions": converged_conditions, "failed_conditions": failed_conditions,
         "role_manifest_statistics": role_stats,

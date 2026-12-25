@@ -18,9 +18,10 @@ from arspectwin.atomic.state_roles import (
     validate_state_role_lists,
 )
 from arspectwin.kinetics.atomic_dataset_solver import solve_cr_condition
+from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process
 from arspectwin.spectra.cr_observables import (
     band_radiance_sum,
-    key_line_radiances,
+    key_line_radiances_checked,
     thin_line_radiances,
 )
 
@@ -28,10 +29,19 @@ DEFAULT_LOS_M = 0.05
 
 
 def _rate_at(process: Any, te_eV: float) -> float:
-    values = process.values_si()
-    if len(process.grid_eV) == 1:
-        return float(values[0])
-    return float(np.interp(te_eV, np.asarray(process.grid_eV, dtype=np.float64), np.asarray(values, dtype=np.float64)))
+    return evaluate_kinetic_process(process, te_eV).coefficient_si
+
+
+def _safe_ratio(numerator: float | None, denominator: float | None) -> tuple[float | None, str]:
+    if numerator is None or denominator is None:
+        return None, "missing_key_line"
+    num, den = float(numerator), float(denominator)
+    if not np.isfinite(num) or not np.isfinite(den):
+        return None, "non_finite"
+    if den <= 0.0:
+        return None, "zero_denominator"
+    value = num / den
+    return (float(value), "defined") if np.isfinite(value) else (None, "non_finite")
 
 
 def compute_cr_metrics(
@@ -119,17 +129,35 @@ def compute_cr_metrics(
     }
     visible_sum = band_radiance_sum(dataset, line_radiance_map, min_nm=300.0, max_nm=900.0)
     full_sum = float(sum(line_radiance_map.values()))
-    key_lines = key_line_radiances(dataset, line_radiance_map)
+    key_lines, missing_key_lines, key_line_missing_reasons = key_line_radiances_checked(
+        dataset, line_radiance_map
+    )
+    key_line_status = {
+        name: ("defined" if name in key_lines else key_line_missing_reasons.get(name, "missing"))
+        for name in ("ArI_811p75", "ArI_750p59", "ArII_480p74", "ArII_434p93")
+    }
+    ratio_ArII, ratio_ArII_status = _safe_ratio(key_lines.get("ArII_480p74"), key_lines.get("ArII_434p93"))
+    ratio_ArI, ratio_ArI_status = _safe_ratio(key_lines.get("ArI_811p75"), key_lines.get("ArI_750p59"))
+    undefined_metrics: list[str] = [f"key_line:{name}" for name in missing_key_lines]
+    if ratio_ArII is None:
+        undefined_metrics.append("key_ratio_ArII_480p74_over_434p93")
+    if ratio_ArI is None:
+        undefined_metrics.append("key_ratio_ArI_811p75_over_750p59")
     max_vis = max(visible.values()) if visible else 0.0
     main_lines: list[dict[str, Any]] = [
         {"transition_id": tid, "radiance_W_m2_sr": float(rad)}
         for tid, rad in visible.items() if rad >= max_vis * 0.01
-    ]
+    ] if visible else []
+    if not visible:
+        undefined_metrics.append("visible_NIR_300_900_line_sum_W_m2_sr:no_visible_lines")
     main_lines.sort(key=lambda row: -float(row["radiance_W_m2_sr"]))
     main_lines = main_lines[:10]
     survival: dict[str, Any] = {}
     if high_idx and sum(rr_by_state.values()) > 0:
         q_matrix = matrix[np.ix_(high_idx, high_idx)]
+        ar2_set = set(ar2_idx)
+        low_set_idx = set(low_idx)
+        other_idx = [i for i in range(len(ids)) if i not in high_idx and i not in low_set_idx and i not in ar2_set]
         for label, state_flux in (
             ("total", rr_by_state),
             ("parent_T01", rr_by_state_parent.get("ArII:T01", {})),
@@ -138,32 +166,67 @@ def compute_cr_metrics(
             source = np.asarray([float(state_flux.get(ids[hi], 0.0)) for hi in high_idx], dtype=np.float64)
             total_f = float(source.sum())
             if total_f <= 0:
-                survival[label] = {"tagged_rr_inflow_flux_m-3_s-1": 0.0, "survival_probability": None, "ionization_loss_probability": None, "balance_residual": None}
+                survival[label] = {
+                    "status": "NO_TAGGED_RR_INFLOW",
+                    "tagged_rr_inflow_flux_m-3_s-1": 0.0,
+                    "survival_probability": None,
+                    "ionization_loss_probability": None,
+                    "other_loss_probability": None,
+                    "absorption_probability": None,
+                    "balance_residual": None,
+                }
                 continue
+            solve_method = "linear_solve"
             try:
                 response = np.linalg.solve(-q_matrix, source)
             except np.linalg.LinAlgError:
                 response = np.linalg.lstsq(-q_matrix, source, rcond=None)[0]
+                solve_method = "least_squares_singular"
             p_low = float(np.sum(np.asarray(matrix[np.ix_(low_idx, high_idx)], dtype=np.float64) @ response) / total_f)
             p_ion = float(np.sum(np.asarray(matrix[np.ix_(ar2_idx, high_idx)], dtype=np.float64) @ response) / total_f)
+            p_other = (
+                float(np.sum(np.asarray(matrix[np.ix_(other_idx, high_idx)], dtype=np.float64) @ response) / total_f)
+                if other_idx
+                else 0.0
+            )
             n_ar2 = float(sum(float(populations[i]) for i in ar2_idx))
+            total_sink = p_low + p_ion + p_other
             survival[label] = {
+                "status": "DEFINED",
+                "linear_solve_method": solve_method,
                 "tagged_rr_inflow_flux_m-3_s-1": total_f,
                 "tagged_low_success_flux_m-3_s-1": p_low * total_f,
                 "survival_probability": p_low,
                 "ionization_loss_probability": p_ion,
-                "balance_residual": p_low + p_ion - 1.0,
+                "other_loss_probability": p_other,
+                "absorption_probability": 1.0 - p_low,
+                "total_sink_probability": total_sink,
+                "balance_residual": total_sink - 1.0,
                 "tagged_cascade_effective_recomb_k_m3_s": (p_low * total_f) / max(ne * n_ar2, 1e-300),
             }
     n_ar2 = float(sum(float(populations[i]) for i in ar2_idx))
     net_high_flux = flux["RR_to_high"] + flux["TBR_to_high"] - flux["high_reionization_to_ArII"]
     fractions = {sp: float(sum(float(populations[i]) for i, lv in enumerate(levels) if lv.species == sp) / total) for sp in ("ArI", "ArII", "ArIII")}
+    metric_status = {
+        "visible_line_count": len(visible),
+        "key_lines_all_present": not missing_key_lines,
+        "missing_key_lines": missing_key_lines,
+        "key_line_status": key_line_status,
+        "key_ratio_status": {
+            "key_ratio_ArII_480p74_over_434p93": ratio_ArII_status,
+            "key_ratio_ArI_811p75_over_750p59": ratio_ArI_status,
+        },
+        "undefined_metrics": undefined_metrics,
+        "missing_metrics_explicitly_marked": True,
+    }
     return {
         "mode": solved.get("mode"), "te_eV": te, "ne_m3": ne, "total_ar_m3": total, "fractions": fractions,
-        "relative_residual": float(solved["relative_residual"]), "finite_nonnegative": bool(solved["finite_nonnegative"]),
+        "relative_residual": float(solved["relative_residual"]), "full_matrix_normalized_residual": solved.get("full_matrix_normalized_residual"),
+        "solver_path": solved.get("solver_path"),
+        "solution_acceptance": solved.get("solution_acceptance"),
+        "finite_nonnegative": bool(solved["finite_nonnegative"]),
         "total_density_relative_error": abs(float(populations.sum()) - total) / total,
         "charge_neutrality_relative_error": solved.get("charge_neutrality_relative_error"),
-        "solver_path": solved.get("solver_path"),
         "channel_fluxes_m-3_s-1": dict(flux),
         "gross_and_net_diagnostics": {
             "RR_total_minus_direct_flux": flux["RR_total"], "DR_flux": flux["DR_total"], "TBR_flux": flux["TBR_total"],
@@ -179,8 +242,9 @@ def compute_cr_metrics(
         "visible_NIR_300_900_line_sum_W_m2_sr": visible_sum,
         "full_band_line_sum_W_m2_sr": full_sum,
         "key_lines_W_m2_sr": key_lines,
-        "key_ratio_ArII_480p74_over_434p93": key_lines["ArII_480p74"] / max(key_lines["ArII_434p93"], 1e-300),
-        "key_ratio_ArI_811p75_over_750p59": key_lines["ArI_811p75"] / max(key_lines["ArI_750p59"], 1e-300),
+        "key_ratio_ArII_480p74_over_434p93": ratio_ArII,
+        "key_ratio_ArI_811p75_over_750p59": ratio_ArI,
+        "metric_status": metric_status,
         "main_lines": main_lines,
         "visible_line_radiances_W_m2_sr": visible,
         "populations_m3": pops_map,
@@ -213,8 +277,27 @@ DEFAULT_CONVERGENCE_BUDGET: dict[str, float] = {
 }
 
 
+def _rel_defined(previous: float | None, current: float | None) -> tuple[float | None, str]:
+    if previous is None or current is None:
+        return None, "missing_value"
+    p, c = float(previous), float(current)
+    if not np.isfinite(p) or not np.isfinite(c):
+        return None, "non_finite"
+    if p == 0.0:
+        return None, "zero_previous_value"
+    value = abs(c - p) / abs(p)
+    return (float(value), "defined") if np.isfinite(value) else (None, "non_finite")
+
+
 def _rel(previous: float, current: float) -> float:
-    return abs(float(current) - float(previous)) / max(abs(float(previous)), 1e-300)
+    value, _status = _rel_defined(previous, current)
+    if value is None:
+        raise ValueError("relative change is undefined")
+    return value
+
+
+def _criterion(value: float | None, limit: float) -> bool:
+    return value is not None and bool(np.isfinite(value)) and value <= limit
 
 
 def compare_cr_metrics(
@@ -223,41 +306,80 @@ def compare_cr_metrics(
     *,
     budget: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
-    """Compare two CR metric snapshots against the fixed research convergence budget."""
+    """Compare two CR metric snapshots against the fixed research convergence budget.
+
+    Missing metrics and undefined relative changes are explicitly recorded and fail
+    the corresponding criterion; they are never replaced with zero.
+    """
     limits = {**DEFAULT_CONVERGENCE_BUDGET, **dict(budget or {})}
+    undefined_relative_changes: dict[str, str] = {}
     fraction_changes = {
         sp: float(current["fractions"][sp]) - float(previous["fractions"][sp])
         for sp in ("ArI", "ArII", "ArIII")
     }
     max_pp = 100.0 * max(abs(value) for value in fraction_changes.values())
-    vis_rel = _rel(previous["visible_NIR_300_900_line_sum_W_m2_sr"], current["visible_NIR_300_900_line_sum_W_m2_sr"])
+    vis_rel, vis_status = _rel_defined(
+        previous.get("visible_NIR_300_900_line_sum_W_m2_sr"),
+        current.get("visible_NIR_300_900_line_sum_W_m2_sr"),
+    )
+    if vis_rel is None:
+        undefined_relative_changes["visible_NIR_relative_change"] = vis_status
     prev_visible = previous.get("visible_line_radiances_W_m2_sr", {})
     curr_visible = current.get("visible_line_radiances_W_m2_sr", {})
     line_ids = sorted(
         {row["transition_id"] for row in previous.get("main_lines", [])}
         | {row["transition_id"] for row in current.get("main_lines", [])}
     )
-    line_rel = {tid: _rel(prev_visible.get(tid, 0.0), curr_visible.get(tid, 0.0)) for tid in line_ids}
-    max_line_rel = max(line_rel.values()) if line_rel else 0.0
+    line_rel: dict[str, float | None] = {}
+    line_status: dict[str, str] = {}
+    for tid in line_ids:
+        if tid not in prev_visible:
+            line_rel[tid], line_status[tid] = None, "missing_previous_line"
+        elif tid not in curr_visible:
+            line_rel[tid], line_status[tid] = None, "missing_current_line"
+        else:
+            line_rel[tid], line_status[tid] = _rel_defined(prev_visible[tid], curr_visible[tid])
+        if line_rel[tid] is None:
+            undefined_relative_changes[f"main_line:{tid}"] = line_status[tid]
+    if not line_ids:
+        max_line_rel: float | None = None
+        undefined_relative_changes["main_nonweak_line_max_relative_change"] = "no_main_lines"
+    elif any(value is None for value in line_rel.values()):
+        max_line_rel = None
+    else:
+        max_line_rel = max(float(value) for value in line_rel.values() if value is not None)
     ratio_keys = ("key_ratio_ArII_480p74_over_434p93", "key_ratio_ArI_811p75_over_750p59")
-    ratio_rel = {key: _rel(previous[key], current[key]) for key in ratio_keys}
-    max_ratio_rel = max(ratio_rel.values())
+    ratio_rel: dict[str, float | None] = {}
+    ratio_status: dict[str, str] = {}
+    for key in ratio_keys:
+        ratio_rel[key], ratio_status[key] = _rel_defined(previous.get(key), current.get(key))
+        if ratio_rel[key] is None:
+            undefined_relative_changes[key] = ratio_status[key]
+    max_ratio_rel = (
+        None
+        if any(value is None for value in ratio_rel.values())
+        else max(float(value) for value in ratio_rel.values() if value is not None)
+    )
     tagged_key = "total"
     prev_survival = previous.get("tagged_RR_cascade_survival", {}).get(tagged_key, {})
     curr_survival = current.get("tagged_RR_cascade_survival", {}).get(tagged_key, {})
-    prev_tagged = float(prev_survival.get("tagged_cascade_effective_recomb_k_m3_s") or 0.0)
-    curr_tagged = float(curr_survival.get("tagged_cascade_effective_recomb_k_m3_s") or 0.0)
-    tagged_rel = _rel(prev_tagged, curr_tagged)
-    prev_net = float(previous["gross_and_net_diagnostics"]["net_high_effective_recomb_k_m3_s"])
-    curr_net = float(current["gross_and_net_diagnostics"]["net_high_effective_recomb_k_m3_s"])
-    net_rel = _rel(prev_net, curr_net)
+    prev_tagged = prev_survival.get("tagged_cascade_effective_recomb_k_m3_s")
+    curr_tagged = curr_survival.get("tagged_cascade_effective_recomb_k_m3_s")
+    tagged_rel, tagged_status = _rel_defined(prev_tagged, curr_tagged)
+    if tagged_rel is None:
+        undefined_relative_changes["tagged_cascade_effective_rate_relative_change"] = tagged_status
+    prev_net = previous.get("gross_and_net_diagnostics", {}).get("net_high_effective_recomb_k_m3_s")
+    curr_net = current.get("gross_and_net_diagnostics", {}).get("net_high_effective_recomb_k_m3_s")
+    net_rel, net_status = _rel_defined(prev_net, curr_net)
+    if net_rel is None:
+        undefined_relative_changes["net_high_effective_rate_relative_change"] = net_status
     criteria = {
-        "charge_fraction_max_change_pp_le_2": max_pp <= limits["charge_fraction_max_change_pp"],
-        "visible_NIR_radiance_relative_change_le_10pct": vis_rel <= limits["visible_NIR_radiance_relative_change"],
-        "main_nonweak_line_change_le_10pct": max_line_rel <= limits["main_nonweak_line_relative_change"],
-        "key_line_ratio_change_le_10pct": max_ratio_rel <= limits["key_line_ratio_relative_change"],
-        "tagged_cascade_effective_rate_change_le_10pct": tagged_rel <= limits["high_state_effective_rate_relative_change"],
-        "net_high_effective_rate_change_le_10pct": net_rel <= limits["high_state_effective_rate_relative_change"],
+        "charge_fraction_max_change_pp_le_2": _criterion(max_pp, limits["charge_fraction_max_change_pp"]),
+        "visible_NIR_radiance_relative_change_le_10pct": _criterion(vis_rel, limits["visible_NIR_radiance_relative_change"]),
+        "main_nonweak_line_change_le_10pct": _criterion(max_line_rel, limits["main_nonweak_line_relative_change"]),
+        "key_line_ratio_change_le_10pct": _criterion(max_ratio_rel, limits["key_line_ratio_relative_change"]),
+        "tagged_cascade_effective_rate_change_le_10pct": _criterion(tagged_rel, limits["high_state_effective_rate_relative_change"]),
+        "net_high_effective_rate_change_le_10pct": _criterion(net_rel, limits["high_state_effective_rate_relative_change"]),
     }
     return {
         "fraction_delta": fraction_changes,
@@ -265,13 +387,17 @@ def compare_cr_metrics(
         "visible_NIR_relative_change": vis_rel,
         "main_nonweak_line_max_relative_change": max_line_rel,
         "key_line_ratio_relative_changes": ratio_rel,
-        "tagged_cascade_effective_rate_prev": prev_tagged,
-        "tagged_cascade_effective_rate_next": curr_tagged,
+        "key_line_ratio_status": ratio_status,
+        "tagged_cascade_effective_rate_prev": None if prev_tagged is None else float(prev_tagged),
+        "tagged_cascade_effective_rate_next": None if curr_tagged is None else float(curr_tagged),
         "tagged_cascade_effective_rate_relative_change": tagged_rel,
-        "net_high_effective_rate_prev": prev_net,
-        "net_high_effective_rate_next": curr_net,
+        "net_high_effective_rate_prev": None if prev_net is None else float(prev_net),
+        "net_high_effective_rate_next": None if curr_net is None else float(curr_net),
         "net_high_effective_rate_relative_change": net_rel,
         "main_line_changes": line_rel,
+        "main_line_change_status": line_status,
+        "undefined_relative_changes": undefined_relative_changes,
         "criteria": criteria,
+        "all_defined": not undefined_relative_changes,
         "all_criteria_met": all(criteria.values()),
     }

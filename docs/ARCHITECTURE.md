@@ -346,3 +346,8 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 ## 12. CR 研究模型与 R1 架构边界（2026-12-25）
 
 当前研究 CR 模型唯一权威路径：`configs/models/cr_model_registry_v1.0.0.json` → `arspectwin.simulate.cr_model_registry`（L6 模型/证据/结构化工况匹配）→ `arspectwin.kinetics.atomic_dataset_solver`（L1 唯一稳态/准中性求解）→ `arspectwin.atomic.state_roles`（L0 显式状态角色）+ `arspectwin.spectra.cr_observables`（L2 键线与观测）→ `arspectwin.simulate.cr_metrics`（L6 通量/级联/收敛预算）。活跃入口 `scripts/crv1_run.py`、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py` 仅做阶段编排与参数输出，不导入历史研究脚本私有函数；历史 AKD/ADH/CRV 脚本与摘要保留原位用于复现，不构成活跃路径依赖。306 态高态分类按显式角色（低态 15/显式高态 230 含 144 个 `ArI:CRV11_*`/s-p-d 超能级 11）而非 ID 前缀；准中性求解与固定 ne 共用核心模块；适用域匹配仅用结构化工况且变体不继承主域。守卫第 13/14 项检查活跃入口反向依赖、核心模块导入历史脚本、模型清单引用、状态角色覆盖、数据集身份与修正后证据一致性。详见 [R1 架构收敛报告](R1_ARCHITECTURE_REPORT.zh.md)。
+
+## 13. R1.1 可迁移数据、统一速率求值与全矩阵检查（2026-12-25）
+
+模型注册表通过 `asset_id` 绑定 `configs/models/cr_data_manifest_v1.0.0.json`；`cr_model_registry.resolve_model_asset/restore_model_asset` 支持显式 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT` 与本地复制恢复（不自动下载受限资产）。L1 `arspectwin.kinetics.rate_evaluation` 统一 s⁻¹、m³/s、cm³/s、m⁶/s、cm⁶/s 语义与密度幂次，超温度域默认报错不静默外推。`atomic_dataset_solver` 在原始完整速率矩阵上报告归一化残差、丢弃行残差、守恒/非负/准中性验收；`cr_metrics` 对缺失键线、未定义比值和缺失主线显式标记得分并使其无法通过判据。`scripts/run_r11_architecture_closure.py` 将 5 个模型恢复至隔离资产根并以统一 CLI 复现参考工况，同时给出 SI/CGS 等价与 12 工况冻结证据。详见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
+

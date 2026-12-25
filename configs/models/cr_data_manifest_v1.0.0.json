@@ -1,0 +1,236 @@
+{
+  "schema_version": "cr-model-data-manifest/1",
+  "date": "2026-12-25",
+  "description": "Portable research CR data manifest: registry identifies assets by asset_id; resolution is explicit through a local asset root or restored directory, never implicit historical outputs.",
+  "asset_root_env": "ARSPECTWIN_CR_ASSET_ROOT",
+  "canonical_root_semantics": "canonical_relpath is relative to the explicit ARSPECTWIN_CR_ASSET_ROOT (or --asset-root); local_source_path is only a local development source used by explicit restore/verify commands.",
+  "reproducibility_levels": {
+    "code_reproducible": "code, scripts and configuration are tracked in Git; deterministic tests/CLI available",
+    "data_restorable": "datasets are local-only derived assets; manifest records hashes and local-copy restore procedure; no automatic remote download",
+    "result_reproducible": "verified by copying assets to an isolated explicit asset root and replaying reference conditions through the unified CLI"
+  },
+  "assets": [
+    {
+      "asset_id": "crv1_53state_baseline",
+      "model_id": "crv1_53state_baseline",
+      "role": "historical_reference",
+      "canonical_relpath": "crv1_53state_baseline/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_baseline_dataset.json",
+        "sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
+        "bytes": 2086068
+      },
+      "provenance": {
+        "local_source_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_provenance.csv",
+        "sha256": "1bb44d88f1e7d7fcea67f9b393d38c1aa88ab7fea45a1c7c99aac850d40bd103",
+        "bytes": 414246
+      },
+      "level_count": 53,
+      "ar1_level_count": 15,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from public/FAC and traceable literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_isolated_replay_in_R11_summary",
+      "source_summary": "docs/AKD_89_UNIFIED_DATASETS_V2_SUMMARY.json",
+      "evidence_summary": null,
+      "source_version": "AKD-89 unified dataset A baseline",
+      "rebuild_commands": [
+        "python -m scripts.run_akd89_unified_datasets_v2"
+      ],
+      "derived_from": null,
+      "fac_provenance": null
+    },
+    {
+      "asset_id": "crv1_164state",
+      "model_id": "crv1_164state",
+      "role": "historical_control",
+      "canonical_relpath": "crv1_164state/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
+        "sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
+        "bytes": 23660670
+      },
+      "provenance": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_provenance.csv",
+        "sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
+        "bytes": 6237736
+      },
+      "level_count": 164,
+      "ar1_level_count": 114,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from public/FAC and traceable literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_isolated_replay_in_R11_summary",
+      "source_summary": "docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
+      "evidence_summary": "docs/CRV1_MODEL_SUMMARY.json",
+      "source_version": "CR v1 164-state candidate (historical control)",
+      "rebuild_commands": [
+        "python -m scripts.run_crv1_assembly",
+        "python -m scripts.run_crv1_convergence",
+        "python -m scripts.run_crv1_release"
+      ],
+      "derived_from": null,
+      "fac_provenance": null
+    },
+    {
+      "asset_id": "crv12_306state",
+      "model_id": "crv12_306state",
+      "role": "current_research_candidate",
+      "canonical_relpath": "crv12_306state/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_dataset.json",
+        "sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
+        "bytes": 43241988
+      },
+      "provenance": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv11_allfg-a04a7519295f/crv11_allfg_explicit_306state_provenance.csv",
+        "sha256": "5bdc8e6a92474f116b3e18355851c85a35833e75e0642a50831b24258458a9a0",
+        "bytes": 12773391
+      },
+      "level_count": 306,
+      "ar1_level_count": 256,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from public/FAC and traceable literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_isolated_replay_in_R11_summary",
+      "source_summary": "docs/CRV12_MODEL_SUMMARY.json",
+      "evidence_summary": "docs/CRV12_CONVERGENCE_SUMMARY.json",
+      "source_version": "CR v1.2-rc 306-state all-fg explicit candidate",
+      "rebuild_commands": [
+        "wsl -e bash -lc 'cd <fac_work_dir>; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python fast_allfg.py'",
+        "wsl -e bash -lc 'cd <fac_work_dir>; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python ce_allfg.py'",
+        "python -m scripts.run_crv11_allfg_explicit_assembly",
+        "python -m scripts.run_crv12_convergence",
+        "python -m scripts.run_crv12_release"
+      ],
+      "derived_from": null,
+      "fac_provenance": {
+        "fac_version": "1.1.5",
+        "environment": "WSL2 $HOME/akd-fac pfac Python 3.12 (FAC 1.1.5 GPL-3.0); theoretical calculation only",
+        "energy_shift_eV": 1.0926302,
+        "nist_ip_eV": 15.7596119,
+        "energy_grid_rr_eV": [
+          0.0001,
+          200.0
+        ],
+        "temperature_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "te_interpolation_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.25,
+          3.5,
+          3.75,
+          4.0,
+          4.25,
+          4.5
+        ],
+        "configurations": "5g, 6f-9f, 6g-9g, 6h, 7h, 7i all explicit; remaining s/p/d n-band superlevels n=5-6 s, 5-10 p, 7-10 d, 11-15, 16-20",
+        "fac_inputs": {
+          "fac_work_dir": "outputs/akd01-akd07/runs/crv11_p2_allfg_fac",
+          "afg_lev_sha256": "a3fad62d29d8e9a200ea232c733b39081edc62f811d46c74e01f2dbe5d14865e",
+          "afg_tr_sha256": "8d5330ec073c767d21a135fd0b2fa6079039e6be879801a7731b158c55b0ff55",
+          "afg_cir_sha256": "530fd460404c539dc4c5122ad2fc148774fb3fa580189baa537b3babb62a611e",
+          "afg_cer_sha256": "3606f30db6653e0e58636983609c6222c45fdb5306d854b7e0c6113f83af8f1a",
+          "fast_script_sha256": "a981718f19e64d6869bd7603ec4d47a64be2250b50ea647460c125412f58ade1",
+          "ce_script_sha256": "e3af0ac5b2181a536970d66b7d08bb5f836586a98bd3d7c9a8175845059aed70"
+        },
+        "rr_source": {
+          "tier": "tier15_high_l",
+          "work_directory": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d",
+          "rr_csv": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
+          "rr_csv_sha256": "00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb",
+          "lev": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d/akd57_tier15_high_l.lev",
+          "lev_sha256": "5750f557879507f81707430cd12fb30cd4f3ecfe18f153f6c8b844d639437957"
+        },
+        "mapping_reliability": "config+2J+energy-rank mapping audited in CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json; skipped lower configs=0; CE skipped=0; RR parent sum relative difference <=3.95e-16; theoretical FAC research candidate, not experimental validation."
+      }
+    },
+    {
+      "asset_id": "crv12_306state_C_n10",
+      "model_id": "crv12_306state_C_n10",
+      "role": "sensitivity_variant",
+      "canonical_relpath": "crv12_306state_C_n10/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv11_allfg_conv-343467ca07ab/crv1_C_n10_explicit_allfg_dataset.json",
+        "sha256": "8da363afd7c0c5a7de182ba28a3422a6f3f47729baf0c5edb4b65de200d760f1",
+        "bytes": 42702451
+      },
+      "provenance": null,
+      "level_count": 300,
+      "ar1_level_count": 250,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from public/FAC and traceable literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_isolated_replay_in_R11_summary",
+      "source_summary": "docs/CRV11_ALLFG_CONVERGENCE_SUMMARY.json",
+      "evidence_summary": null,
+      "source_version": "CR v1.2 n<=10 s/p/d superlevel sensitivity variant (derived subset of 306-state baseline)",
+      "rebuild_commands": [
+        "python -m scripts.run_crv11_allfg_convergence"
+      ],
+      "derived_from": "crv12_306state",
+      "fac_provenance": null
+    },
+    {
+      "asset_id": "crv12_306state_A_n15",
+      "model_id": "crv12_306state_A_n15",
+      "role": "sensitivity_variant",
+      "canonical_relpath": "crv12_306state_A_n15/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/akd01-akd07/runs/crv11_allfg_conv-343467ca07ab/crv1_A_n15_explicit_allfg_dataset.json",
+        "sha256": "18f12e380f2af1b0548bec02de8ecaf535b6e54317463114d650756b08271ac5",
+        "bytes": 42972213
+      },
+      "provenance": null,
+      "level_count": 303,
+      "ar1_level_count": 253,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from public/FAC and traceable literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_isolated_replay_in_R11_summary",
+      "source_summary": "docs/CRV11_ALLFG_CONVERGENCE_SUMMARY.json",
+      "evidence_summary": null,
+      "source_version": "CR v1.2 n<=15 s/p/d superlevel sensitivity variant (derived subset of 306-state baseline)",
+      "rebuild_commands": [
+        "python -m scripts.run_crv11_allfg_convergence"
+      ],
+      "derived_from": "crv12_306state",
+      "fac_provenance": null
+    }
+  ]
+}

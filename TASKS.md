@@ -1009,3 +1009,10 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] R1-05：README/ARCHITECTURE/project_status/TASKS/todo/plan/docs 索引与 R1 报告更新；19 项守卫增强第 13/14 项（活跃入口依赖、核心反向依赖、清单引用、身份、角色、适用域一致）。
 - [x] R1-06：164 态参考数值等价由 `test_crv1_closure.py` 复现（rel=1e-10）；新增 `tests/test_r1_architecture.py` 合成与身份基准；Ruff 通过、mypy 529 源文件通过、定向测试 36 passed、19/19 守卫、教材校验通过、前端构建/全栈验证通过、全量过滤测试（902f773）3888 passed / 38 skipped / 420 deselected / 6 warnings；首次独立复审 `PASS_WITH_ISSUES` 的 4 项 Required 已修复于 902f773；最终固定提交 4504fd6 只读复核 `PASS`（无 Critical/Required；仅提示盘点 JSON 的 head 生成于 f02c626 的提交前工作树）；PR #60→#61→#62→#63 合并顺序待负责人确认。
 - [ ] 未闭合：高密度/准中性 n≥11 s/p/d 高态耦合（6 个受限工况）；并行物理缺口不变；人工 reviewed 未自动标记；PR #60→#61→#62→#63 合并不自动执行，需负责人确认合并顺序。
+
+## 2026-12-25 R1.1 架构收口状态
+
+- [x] 可迁移数据：注册表移除 `dataset_path`，新增 `configs/models/cr_data_manifest_v1.0.0.json`（5 模型资产/来源证明哈希、重建命令、FAC 版本/输入/RR 来源、本地复制恢复）；`cr_model_registry` 支持显式 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT`，隔离目录恢复 5 模型并经统一 CLI 复现参考工况，最大差 0.0。
+- [x] 统一单位与求解：新增 L1 `rate_evaluation` 统一 s⁻¹/m³s⁻¹/cm³s⁻¹/m⁶s⁻¹/cm⁶s⁻¹ 与密度幂次，超温度域默认报错；SI/CGS 矩阵相对差 2.02e-18、流量 8.94e-10；求解器完整矩阵残差（无非正常归零）、丢弃行残差、守恒/准中性/非负验收全部通过；缺失键线/未定义比值显式标记并判据失败。
+- [x] 基线冻结：306 态 SHA 与 12 工况 6/12 不变，参考工况分数与冻结历史差 0.0；R1.1 报告 `docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`，摘要 `docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json`；`tests/test_r11_architecture.py` 7 项通过。
+- [ ] 下一阶段：CR v1.3 高激发态 s/p/d 定向 FAC 计算与显式/约化交叉验证（独立候选，不改 v1.2 默认除非原判据下更优）；独立复审与全量回归在收尾统一执行。

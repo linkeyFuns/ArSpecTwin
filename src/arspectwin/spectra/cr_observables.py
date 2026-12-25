@@ -79,16 +79,42 @@ def key_line_radiances(
     dataset: AtomicKineticDataset,
     line_radiance_by_id: Mapping[str, float],
 ) -> dict[str, float]:
+    values, missing, _reasons = key_line_radiances_checked(dataset, line_radiance_by_id)
+    if missing:
+        raise ValueError(f"key-line transitions missing or invalid: {missing}")
+    return values
+
+
+def key_line_radiances_checked(
+    dataset: AtomicKineticDataset,
+    line_radiance_by_id: Mapping[str, float],
+) -> tuple[dict[str, float], list[str], dict[str, str]]:
+    """Return present key-line radiances and explicit missing/invalid markers."""
     levels = {level.level_id: level for level in dataset.snapshot.levels}
     transitions = {t.transition_id: t for t in dataset.snapshot.transitions}
     values: dict[str, float] = {}
+    missing: list[str] = []
+    reasons: dict[str, str] = {}
     for name, spec in KEY_LINES.items():
         tid = str(spec["transition_id"])
-        transaction = transitions.get(tid)
-        if transaction is None:
-            raise ValueError(f"key-line transition missing from dataset: {tid}")
-        species = levels[transaction.upper_level_id].species
+        transition = transitions.get(tid)
+        if transition is None:
+            missing.append(name)
+            reasons[name] = f"missing_transition:{tid}"
+            continue
+        if transition.upper_level_id not in levels:
+            missing.append(name)
+            reasons[name] = f"missing_upper_level:{transition.upper_level_id}"
+            continue
+        species = levels[transition.upper_level_id].species
         if str(species) != str(spec["species"]):
-            raise ValueError(f"key-line species mismatch for {tid}: {species} != {spec['species']}")
-        values[name] = float(line_radiance_by_id.get(tid, 0.0))
-    return values
+            missing.append(name)
+            reasons[name] = f"species_mismatch:{species}!={spec['species']}"
+            continue
+        radiance = line_radiance_by_id.get(tid)
+        if radiance is None or not np.isfinite(float(radiance)) or float(radiance) < 0.0:
+            missing.append(name)
+            reasons[name] = f"missing_or_invalid_radiance:{tid}"
+            continue
+        values[name] = float(radiance)
+    return values, missing, reasons

@@ -42,6 +42,8 @@ from arspectwin.simulate.cr_model_registry import (
     load_registry,
     match_condition,
     model_state_roles,
+    resolve_model_path,
+    resolve_model_asset,
     verify_model_dataset,
 )
 
@@ -256,11 +258,12 @@ def test_registry_structured_matching_and_variant_no_inheritance() -> None:
 def test_registry_identity_and_corrected_convergence_evidence() -> None:
     registry = load_registry()
     entry = get_model_entry(registry, "crv12_306state")
-    if not (ROOT / entry["dataset_path"]).is_file():
+    resolved_ds = resolve_model_path(entry)
+    if not resolved_ds.is_file():
         pytest.skip("local CR v1.2 dataset outputs not present in fresh clone")
     dataset = verify_model_dataset(entry)
     assert len(dataset.snapshot.levels) == 306
-    ds_path = ROOT / entry["dataset_path"]
+    ds_path = resolve_model_path(entry)
     assert hashlib.sha256(ds_path.read_bytes()).hexdigest() == entry["dataset_sha256"]
     roles = model_state_roles(entry, dataset)
     assert len(roles) == 256
@@ -298,7 +301,7 @@ def test_release_summary_bound_to_registry_and_corrected_payload() -> None:
 def test_core_solver_fixed_and_quasineutral_invariants_if_data_present() -> None:
     registry = load_registry()
     entry = get_model_entry(registry, "crv1_164state")
-    ds_path = ROOT / entry["dataset_path"]
+    ds_path = resolve_model_path(entry)
     if not ds_path.is_file():
         pytest.skip("local CR v1 dataset outputs not present in fresh clone")
     dataset = verify_model_dataset(entry)
@@ -327,7 +330,7 @@ def test_cli_default_model_is_fixed_current_candidate() -> None:
 
     registry = load_registry()
     entry = get_model_entry(registry, "crv12_306state")
-    if not (ROOT / entry["dataset_path"]).is_file():
+    if not resolve_model_path(entry).is_file():
         pytest.skip("local CR v1.2 dataset outputs not present in fresh clone")
     assert DEFAULT_MODEL_ID == "crv12_306state"
     out = run_condition(te_eV=2.0, ne_m3=1e17, mode="fixed_ne")
@@ -341,7 +344,8 @@ def test_cli_default_model_is_fixed_current_candidate() -> None:
 def test_corrected_metrics_change_only_classification_band_if_data_present() -> None:
     registry = load_registry()
     entry = get_model_entry(registry, "crv12_306state")
-    if not (ROOT / entry["dataset_path"]).is_file():
+    resolved_ds = resolve_model_path(entry)
+    if not resolved_ds.is_file():
         pytest.skip("local CR v1.2 dataset outputs not present in fresh clone")
     dataset = verify_model_dataset(entry)
     roles = model_state_roles(entry, dataset)

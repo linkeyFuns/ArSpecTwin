@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-25 R1.1 架构收口：可迁移数据、统一单位与求解检查
+
+完成 R1.1 架构收口（`PASS_RESEARCH_CANDIDATE`）：模型注册表移除隐式 `dataset_path`，由 `configs/models/cr_data_manifest_v1.0.0.json` 统一记录 5 个模型的资产/来源证明哈希、重建命令、FAC 输入与本地复制恢复方式；5 个模型恢复至隔离资产根后以统一 CLI 参考工况复现，与本地基线差 0.0。新增 L1 `rate_evaluation` 统一 cm/m 单位、密度幂次与温度域（超域默认报错不静默外推）；SI/CGS 等价矩阵相对差 2.02e-18、布居 L2 3.06e-10、流量 8.94e-10。求解器在原始完整矩阵上报告归一化残差/丢弃行残差/守恒/准中性/非负验收；缺失键线、未定义比值与缺失主线显式标记且判据失败。306 态数据集 SHA 与 12 工况 6/12 严格域冻结不变；证据见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md) 与 [R11 摘要](R11_ARCHITECTURE_CLOSURE_SUMMARY.json)。研究候选仍 `research_only=true / production_admission=false`，未改生产默认、未降严格门禁、未动冻结契约、未上传受限数据。
+
 ## 2026-12-25 R1 全仓库架构收敛与科研基准整理
 
 在 `codex/akd93-104-closure`（基线 `main@207dbd0`，提交栈计数见盘点 JSON）完成 R1 架构收敛：修复 306 态高态分类遗漏（144 个显式 `ArI:CRV11_*` 纳入高态通量/标记级联/再电离），显式角色互斥覆盖全部 Ar I；新增唯一核心求解/指标/注册表路径（L0 `state_roles`、L1 `atomic_dataset_solver`、L2 `cr_observables`、L6 `cr_model_registry`/`cr_metrics`），CLI 与验收共用同一实现；`configs/models/cr_model_registry_v1.0.0.json` 登记 53/164/306 态及 300/303 态变体，结构化匹配且变体不继承主域；306 态修正后 12 工况严格适用域仍 **6/12**，修正证据 `docs/CRV12_CONVERGENCE_SUMMARY.json`，发布版本哈希更新为 `e3843137…d4e3`（历史 `e33182f1…15d1` 与旧基线变化单独保留）。全仓库盘点、迁移映射与 PR #60→#61→#62→#63 堆叠状态见 [R1 架构收敛报告](R1_ARCHITECTURE_REPORT.zh.md) 与 [盘点 JSON](R1_ARCHITECTURE_INVENTORY.json)。研究候选仍 `research_only=true / production_admission=false`，未改生产默认、未降严格门禁、未动冻结契约、未上传受限数据；独立只读复审待最终固定提交完成。

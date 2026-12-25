@@ -1465,3 +1465,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 范围：R1-01 盘点与迁移映射；R1-02 306 态高态角色纠错/统一求解与 12 工况重算（阈值不变、6/12 保持）；R1-03 L0–L6 能力下沉与活跃入口去私有依赖；R1-04 模型注册表/结构化工况匹配/CLI 固定默认；R1-05 文档与 19 项守卫增强；R1-06 数值等价、合成基准、全量验证、固定提交独立复审与合并顺序确认。
 - 验收证据：`docs/R1_ARCHITECTURE_INVENTORY.json`、`docs/R1_ARCHITECTURE_REPORT.zh.md`、`docs/CRV12_CONVERGENCE_SUMMARY.json`、`docs/CRV12_MODEL_SUMMARY.json`（版本哈希 `e3843137…d4e3`）、`configs/models/cr_model_registry_v1.0.0.json`、`tests/test_r1_architecture.py`。
 - 约束：不新增物理功能、不改生产默认/冻结契约/严格门禁、不上传受限数据、不自动合并 PR、不自动标记 reviewed、不强推/重写远端历史。
+
+## R1.1 架构收口登记（2026-12-25）
+
+- 范围：可迁移数据清单与隔离恢复；统一速率求值与适用域；完整矩阵残差/守恒/无零替代指标；306 态 12 工况冻结。
+- 验收：`docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json` 全检查通过、`docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`、`tests/test_r11_architecture.py`；之后开展 CR v1.3 高激发态显式/约化定向对比，不自动改 v1.2 默认或生产门禁。
