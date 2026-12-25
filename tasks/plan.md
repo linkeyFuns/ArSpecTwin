@@ -1411,3 +1411,12 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 ## 2026-12-25 AKD-92 第二次独立只读复核记录
 
 - 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；后续如继续，优先 RR n>20/high-l、低能 DR、FAC g/储层逐态与实验数据，人工 reviewed 状态仍需负责人确认。
+
+
+## AKD-93—104 第四轮验收登记（2026-12-25）
+
+- 起始提交：PR #62 HEAD `a63b059`；分支 `codex/akd93-104-closure`。
+- 验收项：AKD-93 PASS；AKD-94 PASS；AKD-95 PARTIAL_BLOCKED（低能 DR 开放）；AKD-96 PASS_RESEARCH_CANDIDATE；AKD-97 PASS；AKD-98 PASS；AKD-99 PASS_RESEARCH_CANDIDATE；AKD-100 PASS；AKD-101 PASS；AKD-102 PASS；AKD-103 PASS_RESEARCH_CANDIDATE；AKD-104 PASS_RESEARCH_CANDIDATE（独立只读复审仍待最终固定提交）。
+- 证据文件：`docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json`、`docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json`、`docs/AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json`、`docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json`、`docs/AKD_97_RR_HIGH_L_N_SUMMARY.json`、`docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json`、`docs/AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json`、`docs/AKD_100_METASTABLE_RESONANCE_UNIFICATION_SUMMARY.json`、`docs/AKD_101_FACTOR_CONTROLLED_NETWORK_SUMMARY.json`、`docs/AKD_102_TRANSIENT_PULSE_NUMERICS_SUMMARY.json`、`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json`、`docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json`、`docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`。
+- 验收测试：`tests/test_akd93_104_closure.py`（8 项）与 `tests/test_akd81_92_physics_benchmarks.py`（6 项）共 14 passed；Ruff/mypy/verify_textbook 通过。
+- 限制：高 l f/g n≥10 与 20d 未补齐；低能 DR 仍开放；ADF09 不可得；19 条缺失 A 中 16 条开放、3 条 FAC 修复仅为候选；独立复审与 reviewed 仍待负责人。

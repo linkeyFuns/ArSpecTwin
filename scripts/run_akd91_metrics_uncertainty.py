@@ -17,6 +17,7 @@ from scipy.constants import pi
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
+from scripts.ar1_4s_classification import classify_ar1_4s_levels
 from scripts.run_akd19_23_cr_full_research import (
     LOS_M,
     REFERENCE_NE,
@@ -50,16 +51,11 @@ def _dataset_spectrum_stats(dataset: AtomicKineticDataset, pops: dict[str, float
         full_lines.append(rad)
         if 300.0 <= float(tr.wavelength_nm) <= 900.0:
             visible_lines.append(rad)
-    ar1_4s = [lid for lid, lv in levels.items() if lv.species == "ArI" and ".4s" in str(lv.configuration or "")]
-    metastable = []
-    resonance = []
-    for lid in ar1_4s:
-        lv = levels[lid]
-        # NIST configuration/term/J-based classification: 3P2,3P1,3P0 metastable; 1P1/2[1/2]* J=1 resonance.
-        if "2[1/2]*" in str(lv.term or "") and str(lv.j_value or "").strip() == "1":
-            resonance.append(lid)
-        else:
-            metastable.append(lid)
+    ar1_4s_classes = classify_ar1_4s_levels(levels.values())
+    ar1_4s = ar1_4s_classes["all_4s"]
+    # Canonical NIST identity: T02/T04 metastable; T03/T05 resonance.
+    metastable = ar1_4s_classes["metastable"]
+    resonance = ar1_4s_classes["resonance"]
     return {
         "full_band_line_count": len(full_lines),
         "full_band_line_sum_W_m2_sr": float(sum(full_lines)),
@@ -221,7 +217,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     ]
     checks = {
         "nonnegative_acceptance_fixed_with_actual_state_populations": akd90_checks["all_condition_rows_have_state_nonnegative_flag"] and akd90_checks["all_states_nonnegative_in_akd90_grid"],
-        "true_metastable_and_resonance_ids_distinct": all(set(reference_rows[k]["metastable_ArI_4s_state_ids"]).isdisjoint(set(reference_rows[k]["resonance_ArI_4s_state_ids"])) and len(reference_rows[k]["metastable_ArI_4s_state_ids"]) == 3 and len(reference_rows[k]["resonance_ArI_4s_state_ids"]) == 1 for k in reference_rows),
+        "true_metastable_and_resonance_ids_distinct": all(set(reference_rows[k]["metastable_ArI_4s_state_ids"]) == {"ArI:T02", "ArI:T04"} and set(reference_rows[k]["resonance_ArI_4s_state_ids"]) == {"ArI:T03", "ArI:T05"} for k in reference_rows),
         "band_fields_separate_with_counts": all(reference_rows[k]["full_band_line_count"] > reference_rows[k]["visible_NIR_300_900_line_count"] for k in reference_rows),
         "independent_state_flux_balance_used": all(r["state_balance_relative_to_gross"] < 1e-8 for r in reference_rows.values()) and akd90_checks["all_state_flux_balance_independent_in_akd90"],
         "error_budget_covers_RR_DR_ionization_network": {b["block"] for b in error_budget} >= {"RR high-Rydberg convergence", "DR low-energy resonance", "Ionization source and excited-state network", "Level/network extension"},

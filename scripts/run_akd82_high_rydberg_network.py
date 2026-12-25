@@ -22,6 +22,7 @@ from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.kinetics.three_body_balance import three_body_from_ionization
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
+from scripts.ar1_4s_classification import classify_ar1_4s_levels
 from scripts.ar_cr_rate_conversion import detailed_balance_deexcitation_rate
 from scripts.run_adh13_dataset_binding import _build_dataset_from_processes
 from scripts.run_akd19_23_cr_full_research import (
@@ -359,7 +360,9 @@ def _metrics(dataset: Any, te: float, ne: float, total: float) -> dict[str, Any]
     key = {}
     for name, wl in (("ArI_750p59", 750.59), ("ArI_811p75", 811.75), ("ArII_432p93", 434.93), ("ArII_480p74", 480.74)):
         key[name] = float(min(lines, key=lambda row: abs(row[1] - wl))[2])
-    metastable_ids = {lid for lid, lv in levels.items() if lv.species == "ArI" and lid in low_ar1_ids and ".4s" in str(lv.configuration or "")}
+    ar1_4s_classes = classify_ar1_4s_levels(levels.values())
+    metastable_ids = set(ar1_4s_classes["metastable"])
+    resonance_ids = set(ar1_4s_classes["resonance"])
     pop_sum = sum(float(v) for v in pops.values())
     fractions = solved["fractions"]
     high_pop = sum(float(pops[lid]) for lid in high_ids) / total
@@ -370,7 +373,11 @@ def _metrics(dataset: Any, te: float, ne: float, total: float) -> dict[str, Any]
         "fractions": fractions,
         "fraction_high_rydberg_total": high_pop,
         "fraction_reservoir": reservoir_pop,
+        "metastable_ArI_4s_state_ids": sorted(metastable_ids),
+        "resonance_ArI_4s_state_ids": sorted(resonance_ids),
         "metastable_ArI_4s_fraction": float(sum(pops[lid] for lid in metastable_ids) / total),
+        "resonance_ArI_4s_fraction": float(sum(pops[lid] for lid in resonance_ids) / total),
+        "all_ArI_4s_fraction": float(sum(pops[lid] for lid in ar1_4s_classes["all_4s"]) / total),
         "relative_residual": solved["relative_residual"],
         "finite_nonnegative": solved["finite_nonnegative"],
         "total_density_relative_error": abs(pop_sum - total) / total,

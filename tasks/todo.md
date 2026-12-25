@@ -4434,3 +4434,36 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ## 2026-12-25 AKD-92 第二次独立只读复核
 
 - 固定提交 `46b455e` 复核结论 `PASS`（无残余 Critical/Required）；仅留非阻断建议：AKD-86 阈值主因子注记归位、AKD-90 二分措辞、AKD-92 摘要字段显式检查。审查结果不自动写入 reviewed；人工最终确认与后续 RR/DR/实验数据仍开放。
+
+
+## 2026-12-25 AKD-93—104 数据闭合与科学收敛专项（第四轮）
+
+### 改动
+- 新增 `scripts/run_akd93_arnold_dr_source.py` 至 `scripts/run_akd104_replayable_release.py`、`scripts/ar1_4s_classification.py` 与 `tests/test_akd93_104_closure.py`；修正 AKD-65/71/82/89/90/91 的 4s 亚稳/共振分类并重跑摘要。
+- 新增 `docs/AKD_93_*` 至 `docs/AKD_104_*` 摘要与 `docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`，在 AKD-92 报告添加 AKD-100 修正说明。
+
+### 能力
+- Arnold 2017 逐父态总 DR 以总通量约束方式进入 Hub 数据集；最终态分配以 B/C 敏感性显式区分。
+- AKD-97 补齐合法高 l 轨道（6f—9f、6g—9g、6h—7h、7i），AKD-98 以 13 个 n 带/l 类超能级替换单一高 n 储层并区分孤立 RR 与密度相关净有效复合。
+- AKD-99 完成 12 个 Ar II 新态 FAC 态身份/碰撞/电离/配对 TBR 验证及 3 条高影响缺失 A 修复；AKD-100 统一两亚稳/两共振分类；AKD-101 完成 2^3 因子控制与 Ar II/缺口修复单因素模型；AKD-102 完成独立正性/守恒数值交叉验证与 QSSA 时间尺度域；AKD-103/104 完成科学验收表、统一推荐数据集与 FAC/备份/PR 堆栈清单。
+
+### 命令与结果
+- `.venv/Scripts/python.exe -m ruff check .`：通过。
+- `.venv/Scripts/python.exe -m mypy src backend`：通过（525 源文件）。
+- `.venv/Scripts/python.exe -m pytest tests/test_akd93_104_closure.py tests/test_akd81_92_physics_benchmarks.py -q`：14 passed。
+- `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：通过。
+- AKD-93—104 各脚本均运行并通过检查（AKD-95 为 `PARTIAL_BLOCKED`，低能 DR 显式开放；其余为 PASS 或 PASS_RESEARCH_CANDIDATE）。
+
+### 科学影响
+- DR 捕获公式修正为返回该父态的分自电离率，总自电离率只用于稳定化竞争；总 DR 通量从基线经验 `1.8268e16` 约束到 Arnold 总通量约 `2.0335e15 m-3 s-1`（B/C 一致至 `1.3e-7`）。
+- 孤立原子总 RR 2 eV 达 `4.9792e-19 m3/s`（tier14 +3.68%，tier12 +56.9%）；高 Rydberg 有效复合在 1e17 m-3 下超能级净 k_eff=`3.30e-20` vs 152 态模型 `5.65e-20 m3/s`，级联存活概率 0.173 vs 0.346。
+- 单因素敏感度排序 RR > 缺口修复 > DR > Ar II 网络 > 电离；交互项显式报告，未将情景差值称为置信区间。隐式欧拉与未投影 expm 交叉核验通过，tau_fast≈3.5e-10 s、tau_slow≈7.2 s，说明 1 s 脉冲段不能用全稳态 QSSA 替代。
+
+### 已知问题与未运行项
+- 低能精细结构芯激发 Ar+ DR 仍开放（原始 FAC n=9—15 低于阈值，未伪造低能谱）。
+- ADF09 末态分辨数据不可得；末态分配仅显式敏感性。
+- 高 l f/g n≥10 与 20d 仍缺；19 条缺失 A 中 16 条开放；3 条 FAC 修复仅为研究候选。
+- 独立只读复审仍待绑定最终固定提交（脚本不自动 reviewed）。
+
+### 接续计划
+- 任务与起始提交：本轮最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：新增多脚本、统一数据集与外部基准，需要固定提交复核｜交付与验收：绑定固定提交的复审记录、Ruff/mypy/定向 pytest/verify_textbook 与 AKD-103/104 摘要一致。

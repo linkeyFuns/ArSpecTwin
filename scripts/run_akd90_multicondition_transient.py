@@ -17,6 +17,7 @@ from scipy.linalg import expm
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
+from scripts.ar1_4s_classification import classify_ar1_4s_levels
 from scripts.run_akd19_23_cr_full_research import (
     LOS_M,
     REFERENCE_NE,
@@ -89,13 +90,11 @@ def _transient_extended(dataset: AtomicKineticDataset, dataset_name: str, te: fl
     levels = list(dataset.snapshot.levels)
     index = {sid: i for i, sid in enumerate(state_ids)}
     ground = next(level.level_id for level in levels if level.species == "ArI" and (level.configuration or "").replace(".", "") == "3s23p6")
-    ar1_4s = [level.level_id for level in levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
     level_by_id = {level.level_id: level for level in levels}
-    # True metastables are the three 4s 3P-like states; exclude the 2[1/2]* J=1 resonance state (T05).
-    metastable = [
-        sid for sid in ar1_4s
-        if not ("2[1/2]*" in str(level_by_id[sid].term or "") and str(level_by_id[sid].j_value or "").strip() == "1")
-    ]
+    # Canonical NIST identity: T02/T04 are the two metastables; T03/T05 are optically allowed resonance states.
+    ar1_4s_classes = classify_ar1_4s_levels(level_by_id.values())
+    metastable = ar1_4s_classes["metastable"]
+    resonance = ar1_4s_classes["resonance"]
     y0 = np.zeros(len(state_ids), dtype=np.float64)
     if high_metastable:
         y0[index[ground]] = 0.8 * total
@@ -157,6 +156,7 @@ def _transient_extended(dataset: AtomicKineticDataset, dataset_name: str, te: fl
     return {
         "dataset": dataset_name, "case": "metastable_20pct_4s" if high_metastable else "ground", "te_eV": te, "ne_m3": ne, "total_ar_m3": total,
         "metastable_state_ids": sorted(metastable),
+        "resonance_state_ids": sorted(resonance),
         "steady_ArI_fraction": steady_ar1,
         "initial_ArI_fraction": ar1_fracs[0],
         "final_ArI_fraction": ar1_fracs[-1],

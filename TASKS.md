@@ -953,3 +953,12 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 ## 2026-12-25 AKD-92 第二次独立只读复核
 
 - [x] 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；建议仅非阻断；reviewed 状态仍待人工确认，不自动标记。
+
+
+## 2026-12-25 AKD-93—104 第四轮收口状态
+
+- 状态：脚本与摘要已完成，`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json` 与 `docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json` 均为 `PASS_RESEARCH_CANDIDATE`；AKD-95 低能精细结构 DR 为 `PARTIAL_BLOCKED`；研究候选 `research_only=true`、`production_admission=false`，冻结契约 blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+- 核心交付：Arnold 2017 逐父态总 DR 进入 Hub 复合模型（AKD-93/94/96）；高 Rydberg 有效复合收敛证据（AKD-97/98）；12 个 Ar II 新态 FAC 核验与高影响缺失 A 修复（AKD-99）；两亚稳/两共振统一（AKD-100）；因子控制与交互（AKD-101）；独立正性/守恒瞬态数值与 QSSA 域（AKD-102）；科学验收表（AKD-103）；统一推荐研究数据集、FAC/备份清单与 PR #60—62 堆叠链核验（AKD-104）。
+- 验证：Ruff 0 错、mypy 525 源文件通过、定向 pytest 14 passed、verify_textbook 通过；仓库检查与最终提交绑定见 `docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`。
+- 独立只读复审：仍为 `PENDING_HUMAN_BOUND_FINAL_COMMIT`，需在最终固定提交上完成；脚本不自动标记 reviewed。
+- 下轮优先：1) 固定提交独立复核；2) 补齐高 l f/g n≥10 与 20d 后重跑 AKD-97/98；3) NIST 阈值对齐的 Ar+ 芯激发高 Rydberg DR 计算；4) 16 条开放缺失 A 与 3 条 FAC 候选的人工核验；5) 获得合法 ADF09 末态分辨数据后再做最终态映射。

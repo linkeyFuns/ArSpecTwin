@@ -1,0 +1,276 @@
+{
+  "milestone": "AKD-93 Arnold 2017 Ar+ DR fit verification, two-parent curves and source/license record",
+  "date": "2026-12-25",
+  "run_id": "219a6fa56703",
+  "output_root": "outputs/akd01-akd07/runs/akd93-219a6fa56703",
+  "elapsed_s": 13.947738499991829,
+  "research_only": true,
+  "production_admission": false,
+  "source": {
+    "citation": "N. I. Arnold, An investigation into the role of metastable states on excited populations of weakly ionized argon plasmas, with applications for optical diagnostics, PhD dissertation, Auburn University, 2017",
+    "url": "https://etd.auburn.edu/handle/10415/5798",
+    "pdf_url": "https://etd.auburn.edu/bitstream/handle/10415/5798/ArnoldThesisFinal.pdf?sequence=2&isAllowed=y",
+    "local_pdf": "outputs/akd01-akd07/runs/akd93_literature/ArnoldThesisFinal.pdf",
+    "local_pdf_sha256": "af6a097413d07d9ad65182dbc84276f88e8096b8d183067b55a9090f4a225271",
+    "local_txt_sha256": "233b8085f7582f8888ec64b9e1adf3e0251555939f8b2a1cba7c3dc1ebbac6a8",
+    "sections_checked": [
+      "Chapter 3 (§3.2-3.3, Fig. 3.2 PDF p.118/printed p.101, Fig. 3.3 PDF p.120/printed p.103)",
+      "Appendix B Table B.1 PDF p.186/printed p.169"
+    ],
+    "license_status": "Copyright 2017 by N. Ivan Arnold (Auburn University ETD public repository). No explicit Creative Commons/open reuse license was found on the ETD record or PDF copyright page; raw PDF/OCR is retained locally only and not tracked/redistributed. Numerical fit coefficients are cited scientific facts used here with attribution; publication/reuse outside this research context requires checking Auburn ETD/copyright permission.",
+    "tracked_data_policy": "Raw PDF, OCR text and page images are local-only; fit coefficients and derived rates are recorded with attribution for reproducible research verification."
+  },
+  "formula": {
+    "expression": "alpha_DR(T) = T^(-3/2) * sum_i c_i * exp(-E_i/T) cm^3 s^-1, T in eV; multiply by 1e-6 for m^3 s^-1",
+    "temperature_unit": "eV (verified: using K changes rates by many orders and destroys Fig. 3.2/3.3 match)",
+    "exponent_sign": "negative exp(-E_i/T); plus-sign alternative is orders of magnitude too large at 15 eV and fails figure peak/tail",
+    "validity": "T > 1e-2 eV; no evaluation below 1e-2 eV; coefficients are fit to NIST-shifted AUTOSTRUCTURE/IPIRDW calculations",
+    "transcription_A": "pdftotext extraction of Appendix B p.186",
+    "transcription_B": "independent visual inspection of rendered page_186.png against text extraction; values identical",
+    "fit_tables": {
+      "ArII:T01": {
+        "level": "3s2 3p5 2P°3/2 (ground)",
+        "c_cm3_s_eV3_2": [
+          1.0983e-14,
+          2.6689e-14,
+          -6.0158e-15,
+          9.079e-12,
+          7.8787e-10,
+          7.4331e-10
+        ],
+        "E_eV": [
+          0.015273,
+          0.13541,
+          0.46362,
+          10.846,
+          20.307,
+          26.388
+        ]
+      },
+      "ArII:T02": {
+        "level": "3s2 3p5 2P°1/2 (first excited metastable)",
+        "c_cm3_s_eV3_2": [
+          7.4775e-12,
+          2.2403e-11,
+          5.59e-10,
+          1.6735e-09,
+          4.2855e-09,
+          -5.256e-09
+        ],
+        "E_eV": [
+          12.879,
+          14.182,
+          19.48,
+          31.527,
+          29.611,
+          30.708
+        ]
+      }
+    },
+    "figure_landmark_checks": {
+      "ground_peak_order_cm3_s": {
+        "fitted": 5.781505864196851e-12,
+        "figure_approx": 5.8e-12,
+        "ratio": 0.9968113558960087
+      },
+      "ground_1000eV_order_cm3_s": {
+        "fitted": 4.6000727556411915e-14,
+        "figure_approx": 5e-14,
+        "ratio": 0.9200145511282383
+      },
+      "excited_peak_order_cm3_s": {
+        "fitted": 4.916505575883753e-12,
+        "figure_approx": 4.8e-12,
+        "ratio": 1.024271994975782
+      },
+      "excited_low_temperature_suppression": {
+        "rate_at_1eV_cm3_s": 3.6542912772561375e-17,
+        "figure_approx_below_1e-14": true
+      },
+      "figure_3_3_relative_shape": "ground parent dominates low-T fine-structure DR; metastable parent suppressed below ~2 eV; both peak near 10-20 eV; slopes decay at high T; reproduced by minus-sign exponential fit"
+    }
+  },
+  "curves": {
+    "ArII:T01": {
+      "fit_transcription": {
+        "level": "3s2 3p5 2P°3/2 (ground)",
+        "c_cm3_s_eV3_2": [
+          1.0983e-14,
+          2.6689e-14,
+          -6.0158e-15,
+          9.079e-12,
+          7.8787e-10,
+          7.4331e-10
+        ],
+        "E_eV": [
+          0.015273,
+          0.13541,
+          0.46362,
+          10.846,
+          20.307,
+          26.388
+        ]
+      },
+      "rate_at_2eV_m3_s": 3.95636393988773e-20,
+      "rate_at_15eV_m3_s": 5.781505864196851e-18,
+      "rate_at_1000eV_m3_s": 4.6000727556411915e-20,
+      "peak_rate_cm3_s": 5.781505864196851e-12,
+      "peak_temperature_eV": 15.135612484362072,
+      "minimum_above_0p5eV_cm3_s": 2.0969448850876744e-14,
+      "minimum_temperature_eV": 1.4454397707459279,
+      "all_nonnegative_on_valid_grid": true,
+      "all_positive_above_0p02eV": true,
+      "zero_underflow_temperature_max_eV": null,
+      "plus_sign_peak_overshoot_factor_at_15eV": 21.390053222798272,
+      "max_relative_difference_vectorized_vs_scalar": 3.927472165700083e-16,
+      "plus_sign_rate_at_15eV_cm3_s": 1.2366671814309095e-10,
+      "minus_over_plus_ratio_at_15eV": 0.04675070181378346,
+      "minus_over_plus_ratio_at_2eV": 3.592264148759815e-10
+    },
+    "ArII:T02": {
+      "fit_transcription": {
+        "level": "3s2 3p5 2P°1/2 (first excited metastable)",
+        "c_cm3_s_eV3_2": [
+          7.4775e-12,
+          2.2403e-11,
+          5.59e-10,
+          1.6735e-09,
+          4.2855e-09,
+          -5.256e-09
+        ],
+        "E_eV": [
+          12.879,
+          14.182,
+          19.48,
+          31.527,
+          29.611,
+          30.708
+        ]
+      },
+      "rate_at_2eV_m3_s": 2.6149942873829746e-20,
+      "rate_at_15eV_m3_s": 4.9165055758837526e-18,
+      "rate_at_1000eV_m3_s": 3.859331867853419e-20,
+      "peak_rate_cm3_s": 4.916505575883753e-12,
+      "peak_temperature_eV": 15.135612484362072,
+      "minimum_above_0p5eV_cm3_s": 3.1251133034205784e-22,
+      "minimum_temperature_eV": 0.5128613839913648,
+      "all_nonnegative_on_valid_grid": true,
+      "all_positive_above_0p02eV": true,
+      "zero_underflow_temperature_max_eV": 0.017378008287493755,
+      "plus_sign_peak_overshoot_factor_at_15eV": 20.293123403523364,
+      "max_relative_difference_vectorized_vs_scalar": 6.833103665004419e-16,
+      "plus_sign_rate_at_15eV_cm3_s": 9.97712543655197e-11,
+      "minus_over_plus_ratio_at_15eV": 0.04927777652139919,
+      "minus_over_plus_ratio_at_2eV": -8.961856166105094e-11
+    }
+  },
+  "comparison": {
+    "at_2eV": {
+      "arnold_T01_m3_s": 3.95636393988773e-20,
+      "arnold_T02_m3_s": 2.6149942873829746e-20,
+      "arnold_T01_over_DRFit": 179.3419678321724,
+      "arnold_T01_over_empirical_baseline_sum": 0.0661541244878706,
+      "arnold_T02_over_empirical_baseline_sum": 0.043725162864443855,
+      "population_weighted_flux_T01_m-3_s-1": 1662460663131152.2,
+      "population_weighted_flux_T02_m-3_s-1": 498689075513552.3,
+      "population_weighted_total_DR_flux_m-3_s-1": 2161149738644704.5,
+      "parent_flux_share_T01": 0.7692482540213577,
+      "parent_flux_share_T02": 0.23075174597864243,
+      "adf11_stage1_acd_effective_m3_s": 6.799115480143101e-20,
+      "note": "Arnold parent rates are level-resolved DR rate coefficients; total flux uses actual A-baseline parent populations and must NOT be formed by adding parent rate coefficients directly. ADF11 is stage-effective (RR+DR+TBR+TBR etc.), not state-resolved DR."
+    },
+    "drfit_by_temperature_comparison": [
+      {
+        "te_eV": 1.0,
+        "arnold_T01_m3_s": 3.051970075448596e-20,
+        "arnold_T02_m3_s": 3.6542912772561374e-23,
+        "drfit_parent0_m3_s": 6.305562611229108e-28,
+        "ratio_T01_over_DRFit": 48401233.38103993
+      },
+      {
+        "te_eV": 1.5,
+        "arnold_T01_m3_s": 2.0941002323609213e-20,
+        "arnold_T02_m3_s": 2.415281555953248e-21,
+        "drfit_parent0_m3_s": 3.408347946153405e-24,
+        "ratio_T01_over_DRFit": 6144.033019646019
+      },
+      {
+        "te_eV": 2.0,
+        "arnold_T01_m3_s": 3.6489180844649176e-20,
+        "arnold_T02_m3_s": 2.2702283001855866e-20,
+        "drfit_parent0_m3_s": 2.2060446797316743e-22,
+        "ratio_T01_over_DRFit": 165.40544794898457
+      },
+      {
+        "te_eV": 3.0,
+        "arnold_T01_m3_s": 2.488784996751224e-19,
+        "arnold_T02_m3_s": 2.357882305189945e-19,
+        "drfit_parent0_m3_s": 1.1966190172667846e-20,
+        "ratio_T01_over_DRFit": 20.79847437521004
+      },
+      {
+        "te_eV": 4.5,
+        "arnold_T01_m3_s": 1.2151599733983297e-18,
+        "arnold_T02_m3_s": 1.1002341905574566e-18,
+        "drfit_parent0_m3_s": 1.400032128151607e-19,
+        "ratio_T01_over_DRFit": 8.679514912294513
+      }
+    ],
+    "empirical_baseline_DR": {
+      "dr:ArII:T01->ArI:T02": {
+        "from": "ArII:T01",
+        "to": "ArI:T02",
+        "rate_at_2eV_m3_s": 2.9902624896903685e-19,
+        "values": [
+          2.791457544877477e-19,
+          2.9088217175781183e-19,
+          2.974801507087647e-19,
+          2.999347978013435e-19,
+          2.9902624896903685e-19,
+          2.95391752416775e-19,
+          2.8956375329280986e-19,
+          2.819925577841044e-19,
+          2.7306123237249474e-19,
+          2.6309624407735064e-19,
+          2.5237558015190997e-19,
+          2.4113526563369813e-19,
+          2.295747905303688e-19,
+          2.1786174595032458e-19,
+          2.0613585266781213e-19
+        ]
+      },
+      "dr:ArII:T02->ArI:T04": {
+        "from": "ArII:T02",
+        "to": "ArI:T04",
+        "rate_at_2eV_m3_s": 2.9902624896903685e-19,
+        "values": [
+          2.791457544877477e-19,
+          2.9088217175781183e-19,
+          2.974801507087647e-19,
+          2.999347978013435e-19,
+          2.9902624896903685e-19,
+          2.95391752416775e-19,
+          2.8956375329280986e-19,
+          2.819925577841044e-19,
+          2.7306123237249474e-19,
+          2.6309624407735064e-19,
+          2.5237558015190997e-19,
+          2.4113526563369813e-19,
+          2.295747905303688e-19,
+          2.1786174595032458e-19,
+          2.0613585266781213e-19
+        ]
+      }
+    }
+  },
+  "checks": {
+    "two_independent_transcriptions_identical": true,
+    "two_independent_evaluators_agree": true,
+    "exponent_sign_minus_verified_by_figure_magnitude": true,
+    "temperature_unit_eV_and_formula_reproduces_figure_landmarks": true,
+    "both_parent_curves_nonnegative_and_positive_above_0p02eV": true,
+    "source_and_license_recorded": true,
+    "parent_flux_weighted_not_summed_rates": true
+  },
+  "status": "PASS"
+}

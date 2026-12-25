@@ -1,0 +1,153 @@
+{
+  "milestone": "AKD-103 target-condition scientific acceptance table",
+  "date": "2026-12-25",
+  "run_id": "7b714cc9a474",
+  "output_root": "outputs/akd01-akd07/runs/akd103-7b714cc9a474",
+  "elapsed_s": 0.003558700002031401,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "acceptance_rows": [
+    {
+      "dimension": "source_data_coverage_and_provenance",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-93 Arnold 2017 Table B.1 transcription verified; AKD-96 ADF09 unavailable -> total-flux constraint B/C; AKD-97 tier15 RR levels=613; AKD-98 superlevel dataset 152 levels; AKD-99 FAC 12-state identity/collision/CI/TBR verified; local raw PDF/data remain untracked research-only.",
+      "quantified": {
+        "arnold_T01_2eV_m3_s": 3.95636393988773e-20,
+        "arnold_T02_2eV_m3_s": 2.6149942873829746e-20,
+        "tier15_levels": 613,
+        "superlevel_levels": 152
+      },
+      "acceptance_limit": "No production admission; public final-state-resolved ADF09 not obtained."
+    },
+    {
+      "dimension": "per_parent_recombination_and_total_flux",
+      "status": "PASS_TOTAL_FLUX_CONSTRAINT_WITH_OPEN_FINAL_ALLOCATION",
+      "evidence": "AKD-94 partial-autoionization capture corrected; AKD-96 B/C agree total DR flux to 1.3e-7 (B=2.0335e+15, C=2.0335e+15 m-3 s-1), replacing baseline empirical DR flux 1.8268e+16; final-state allocation differs by explicit sensitivity.",
+      "quantified": {
+        "DR_flux_A_m-3_s-1": 1.8267597883989064e+16,
+        "DR_flux_B_m-3_s-1": 2033498276822903.0,
+        "B_over_A": 0.1113172235198584,
+        "C_over_B": 1.0000001312078617,
+        "B_parent_share_T01": 0.7798097867724267
+      },
+      "acceptance_limit": "Final-state-resolved allocation remains an explicit sensitivity; no ADF09 data fabricated."
+    },
+    {
+      "dimension": "state_identity_and_4s_classification",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-99 mapped all 12 Ar II key states to FAC configuration/2J/parity with E1 topology overlap and no selection-rule violation; AKD-100 fixes two metastables (T02,T04) and two resonances (T03,T05) via NIST identity and E1 selection rules.",
+      "quantified": {
+        "ar2_states_fac_mapped": 12,
+        "metastable_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ]
+      },
+      "acceptance_limit": "FAC energies differ from NIST by up to ~0.77 eV; identity is topology/quantum-number based, not energy equality."
+    },
+    {
+      "dimension": "high_state_explicit_vs_reduced_error",
+      "status": "PASS_WITH_EXPLICIT_HIGH_L_TAIL_GAP",
+      "evidence": "AKD-97 isolated RR tier15=4.9792e-19 m3/s (+3.68% over tier14; 1.037x); AKD-98 13 superlevels vs 152-state reservoir at 1e17: net k_eff 3.301e-20 vs 5.652e-20 m3/s, high-state fraction 1.173e-07, survival 0.1729 vs 0.3457.",
+      "quantified": {
+        "isolated_RR_2eV_m3_s": 4.979208231536719e-19,
+        "high_l_increment_relative": 0.036757595698991175,
+        "superlevel_net_k_eff_1e17_m3_s": 3.3006544513776485e-20,
+        "base_net_k_eff_1e17_m3_s": 5.651566305192915e-20,
+        "superlevel_net_k_eff_1e18_m3_s": -3.2549902756319617e-19
+      },
+      "acceptance_limit": "f/g high-l channels were completed only through n=9 (6f-9f,6g-9g,6h-7h,7i; 20d absent); n>=10 f/g high-l tail remains an explicit open boundary; superlevel scaling is research scenario."
+    },
+    {
+      "dimension": "particle_and_charge_state_flux_conservation",
+      "status": "PASS",
+      "evidence": "AKD-101 all controlled variants nonnegative and mass-conserved; AKD-102 steady/quasi-neutral states nonnegative, charge neutrality error <1e-6, unprojected expm raw mass error max 4.59e-07 and independent implicit Euler mass error <1e-10 with positivity.",
+      "quantified": {
+        "steady_reference_fractions_A": {
+          "ArI": 0.34709093213911496,
+          "ArII": 0.6111119231630675,
+          "ArIII": 0.041797144697817805
+        },
+        "quasi_neutral_ne_m3_A": 6.953460754159848e+17,
+        "quasi_neutral_charge_error_A": 3.0991508777996633e-11,
+        "euler_mass_error_A": 1.6296448e-11
+      },
+      "acceptance_limit": "Pulse is prescribed external Te/ne, not self-consistent circuit coupling."
+    },
+    {
+      "dimension": "spectral_line_convergence_and_band_fields",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "AKD-101 controlled visible-NIR 300-900 nm radiance spans A=0.011940 to F_RR=0.015616 W m-2 sr-1; AKD-98 superlevel visible radiance 0.017824 vs 152-state 0.017789; full-band and visible fields are separate in all summaries.",
+      "quantified": {
+        "A_visible_W_m2_sr": 0.011940012740388549,
+        "F_RR_visible_W_m2_sr": 0.015616208943029442,
+        "superlevel_visible_W_m2_sr": 0.01782404944077123,
+        "base152_visible_W_m2_sr": 0.017789103839149743
+      },
+      "acceptance_limit": "Absolute line radiance remains conditional on unresolved RR/DR final-state allocation and high-l tail."
+    },
+    {
+      "dimension": "independent_literature_and_physical_magnitude_benchmarks",
+      "status": "PASS_ORDER_OF_MAGNITUDE_ONLY",
+      "evidence": "Arnold 2017 fit: T01 2 eV=3.956e-20, 15 eV=5.782e-18 m3/s (15 eV peak ~5.78e-12 cm3/s); 2 eV parent-weighted baseline flux=2.161e+15 m-3 s-1. OpenADAS ADF11 stage-effective ACD(2 eV)=6.799e-20 m3/s; AKD-98 superlevel net effective k_eff(1e17)=3.301e-20 m3/s is same order (ratio 0.485); 1e16 value 1.668e-19, 1e18 -3.255e-19. Low-energy FAC benchmark AKD-95 is PARTIAL_BLOCKED with 0 resonances <4.5 eV in bounded raw FAC; no fabricated low-energy spectrum.",
+      "quantified": {
+        "arnold_T01_2eV": 3.95636393988773e-20,
+        "arnold_T01_15eV": 5.781505864196851e-18,
+        "ADF11_ACD_2eV_effective": 6.799115480143101e-20,
+        "superlevel_net_k_eff_1e17": 3.3006544513776485e-20,
+        "superlevel_over_ADF11_ACD_1e17": 0.4854535065652657,
+        "superlevel_net_k_eff_1e16": 1.668178423460907e-19,
+        "superlevel_net_k_eff_1e18": -3.2549902756319617e-19
+      },
+      "acceptance_limit": "ADF11 is stage-effective (not state-resolved DR); comparison is order-of-magnitude only. Low-energy fine-structure DR remains open pending NIST-aligned FAC/AUTOSTRUCTURE benchmark."
+    },
+    {
+      "dimension": "transient_qssa_numerics_and_domain",
+      "status": "PASS",
+      "evidence": "AKD-102 independent implicit Euler vs unprojected expm: final charge-fraction max diff 0.0006; time-integration grid 81 vs 161 relative diff <1e-3; fast/slow tau ratio 2.056e+10; full steady QSSA is not applicable to 1 s pulse segments because tau_slow=7.215 s.",
+      "quantified": {
+        "tau_fast_s_A": 3.5086344032859526e-10,
+        "tau_slow_s_A": 7.214667758591474,
+        "full_steady_qssa_applicable_for_pulse": false
+      },
+      "acceptance_limit": "QSSA reduction is a steady-state tool here; transients use explicit network."
+    },
+    {
+      "dimension": "missing_A_and_gap_repair",
+      "status": "PASS_HIGH_IMPACT_PARTIAL",
+      "evidence": "AKD-99 audited 19 open missing-A transitions and repaired top high-impact 3 from FAC E1 candidates (['ArII:T24->ArII:T14', 'ArII:T25->ArII:T15', 'ArII:T27->ArII:T19']); remaining 16 open gaps reported; AKD-101 quantifies gap/A repair as single factor and in combination without multiplier CI claims.",
+      "quantified": {
+        "open_audited": 19,
+        "fac_e1_candidates": 19,
+        "high_impact_repaired": 3
+      },
+      "acceptance_limit": "FAC A values are research candidates and FAC gaps differ from NIST; not production catalog values."
+    }
+  ],
+  "checks": {
+    "all_required_dimensions_present": true,
+    "arnold_dr_curve_magnitude_positive_and_peak_checked": true,
+    "superlevel_net_effective_same_order_as_ADF11_stage_effective": true,
+    "total_DR_flux_constraint_verified": true,
+    "state_identity_and_4s_classification_verified": true,
+    "high_state_reduction_evidence_with_explicit_tail_gap": true,
+    "transient_independent_method_and_timescale_domain_verified": true,
+    "low_energy_dr_not_fabricated_and_open": true,
+    "no_production_admission": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Acceptance is for research-candidate closure at the reference condition, not production admission or experimental E4-E6 validation.",
+    "Low-energy fine-structure core-excited Ar+ DR remains open; AKD-95 raw FAC has no resonances below 4.5 eV and AKD-96 only constrains total DR flux.",
+    "High-l f/g channels above n=9 remain an explicit open boundary; AKD-98 superlevel rates are calibrated scenario values, not new state-resolved FAC data."
+  ]
+}

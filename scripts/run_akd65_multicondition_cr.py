@@ -27,6 +27,7 @@ from arspectwin.kinetics.system import (
     solve_population,
 )
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
+from scripts.ar1_4s_classification import AR1_4S_METASTABLE_IDS, classify_ar1_4s_levels
 from scripts.run_akd19_23_cr_full_research import (
     LOS_M,
     REFERENCE_NE,
@@ -227,7 +228,9 @@ def _flux_and_spectrum(
         "ArII_480p74_over_434p93": key_lines["ArII_480p74_nm"] / max(key_lines["ArII_434p93_nm"], 1e-300),
         "ArI_811p75_over_750p59": key_lines["ArI_811p75_nm"] / max(key_lines["ArI_750p59_nm"], 1e-300),
     }
-    metastable_ids = [level.level_id for level in dataset.snapshot.levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
+    ar1_4s_classes = classify_ar1_4s_levels(dataset.snapshot.levels)
+    metastable_ids = ar1_4s_classes["metastable"]
+    resonance_ids = ar1_4s_classes["resonance"]
     emitting_ids = [level.level_id for level in dataset.snapshot.levels if level.species == "ArI" and ".4p" in str(level.configuration or "")] + [level.level_id for level in dataset.snapshot.levels if level.species == "ArII" and ".4p" in str(level.configuration or "")]
     total_pop = float(pop.sum())
     return {
@@ -241,7 +244,10 @@ def _flux_and_spectrum(
         "total_visible_NIR_radiance_W_m2_sr": float(sum(row["energy_radiance_W_m2_sr"] for row in visible)),
         "key_lines_W_m2_sr": key_lines,
         "line_ratios": ratios,
+        "metastable_ArI_4s_state_ids": sorted(metastable_ids),
+        "resonance_ArI_4s_state_ids": sorted(resonance_ids),
         "metastable_ArI_4s_population_fraction": float(sum(float(pop[index[sid]]) * multiplier.get(sid, 1.0) for sid in metastable_ids) / max(total_pop, 1e-300)),
+        "resonance_ArI_4s_population_fraction": float(sum(float(pop[index[sid]]) * multiplier.get(sid, 1.0) for sid in resonance_ids) / max(total_pop, 1e-300)),
         "emitting_4p_population_fraction": float(sum(float(pop[index[sid]]) * multiplier.get(sid, 1.0) for sid in emitting_ids) / max(total_pop, 1e-300)),
         "line_table": lines,
     }
@@ -290,7 +296,8 @@ def _transient(dataset, groups, dataset_name: str, te: float, ne: float, total: 
     if high_metastable:
         y0 = np.zeros(len(state_ids), dtype=np.float64)
         ground = next(level.level_id for level in levels if level.species == "ArI" and (level.configuration or "").replace(".", "") == "3s23p6")
-        metastable = [level.level_id for level in levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
+        ar1_4s_classes = classify_ar1_4s_levels(levels)
+        metastable = ar1_4s_classes["metastable"]
         y0[index_by_sid[ground]] = 0.8 * total
         for sid in metastable:
             y0[index_by_sid[sid]] += 0.2 * total / max(len(metastable), 1)
@@ -298,7 +305,7 @@ def _transient(dataset, groups, dataset_name: str, te: float, ne: float, total: 
             sp: float(sum(y0[i] for i, level in enumerate(levels) if level.species == sp) / total)
             for sp in ("ArI", "ArII", "ArIII")
         }
-        initial_metastable_fraction = float(sum(y0[i] for i, level in enumerate(levels) if level.species == "ArI" and ".4s" in str(level.configuration or "")) / total)
+        initial_metastable_fraction = float(sum(y0[index_by_sid[sid]] for sid in metastable) / total)
     else:
         y0 = np.zeros(len(state_ids), dtype=np.float64)
         ground = next(level.level_id for level in levels if level.species == "ArI" and (level.configuration or "").replace(".", "") == "3s23p6")
@@ -527,7 +534,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     # High-metastable condition: transient from 20% Ar I 4s initial population + diagnostic 10x metastable population emission/flux.
     hm_transient = _transient(datasets["baseline_53state"], groups["baseline_53state"], "baseline_53state", 2.0, 1e17, 1e18, high_metastable=True)
     hm_steady = _condition(datasets["baseline_53state"], groups["baseline_53state"], "high_metastable_emission_diagnostic", "baseline_53state", 2.0, "fixed_ne", 1e17, 1e18)
-    hm_pop_mult = {level.level_id: 10.0 for level in datasets["baseline_53state"].snapshot.levels if level.species == "ArI" and ".4s" in str(level.configuration or "")}
+    hm_pop_mult = {sid: 10.0 for sid in AR1_4S_METASTABLE_IDS if sid in groups["baseline_53state"]}
     hm_diag = _flux_and_spectrum(datasets["baseline_53state"], groups["baseline_53state"], _solve_fixed(datasets["baseline_53state"], 2.0, 1e17, 1e18)["population_m3"], 2.0, 1e17, pop_multiplier=hm_pop_mult)
     hm_diag = {k: v for k, v in hm_diag.items() if k != "line_table"}
     # Normal transient relaxation for baseline/recommended.
