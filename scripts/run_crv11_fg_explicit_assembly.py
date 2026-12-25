@@ -37,6 +37,7 @@ from scripts.run_akd19_23_cr_full_research import TE_GRID
 from scripts.run_akd61_ar1_4s4p_ionization import _map_levels, _target_ar1_levels
 from scripts.run_akd71_state_resolved_rr_cr import _interp_loglog
 from scripts.run_akd82_high_rydberg_network import _parse_ce, _parse_ci, _parse_tr
+from scripts.run_crv1_assembly import _band_l
 from scripts.run_crv1_convergence import _compare, _solve_condition
 
 TRACKED_SUMMARY = ROOT / "docs/CRV11_FG_EXPLICIT_CANDIDATE_SUMMARY.json"
@@ -132,18 +133,6 @@ def _map_existing_high(levels: list[dict[str, Any]], crv1_levels: list[Any]) -> 
         for rank, l in enumerate(items):
             out[int(l["index"])] = targets[rank].level_id
     return out
-
-
-def _band_l(conf: str) -> str | None:
-    if not conf.startswith("3p5") or not conf.endswith("1"):
-        return None
-    rest = conf[3:-1]
-    if len(rest) < 2 or not rest[:-1].isdigit() or rest[-1] not in "spdfghik":
-        return None
-    n = int(rest[:-1])
-    cls = rest[-1] if rest[-1] in "spd" else "f_g"
-    band = next((b for b in BANDS if b[0] <= n <= b[1]), None)
-    return None if band is None else f"ArI:AKD98_S{band[0]}_{band[1]}_{cls}"
 
 
 def _temp_rows(block: dict[str, Any], column: int = 2, factor: float = 1e-16) -> dict[float, float]:

@@ -1,15 +1,15 @@
 {
   "milestone": "CR v1.1 next-step: explicit 6f/7f/6g/7g FAC states difference-whitelist candidate with RR split and failed-condition recheck",
   "date": "2026-12-25",
-  "run_id": "70126ab157d3",
-  "output_root": "outputs/akd01-akd07/runs/crv11_fg-70126ab157d3",
-  "elapsed_s": 4.613642700016499,
+  "run_id": "6fb81e54d689",
+  "output_root": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689",
+  "elapsed_s": 4.603524600010132,
   "research_only": true,
   "production_admission": false,
   "dataset": {
-    "dataset_path": "outputs/akd01-akd07/runs/crv11_fg-70126ab157d3/crv11_fg_explicit_212state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689/crv11_fg_explicit_212state_dataset.json",
     "dataset_sha256": "d6e9c31b72eacf56abcaae868a475eb66ecdfe4a278f272945832087d327fea4",
-    "provenance_csv": "outputs/akd01-akd07/runs/crv11_fg-70126ab157d3/crv11_fg_explicit_212state_provenance.csv",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689/crv11_fg_explicit_212state_provenance.csv",
     "level_count": 212,
     "transition_count": 9078,
     "process_count": 15146,
@@ -42,8 +42,8 @@
     },
     "ce_skipped": {},
     "superlevel_remaining_fraction": {
-      "ArI:AKD98_S7_10_f_g": 0.7777777777777778,
-      "ArI:AKD98_S5_6_f_g": 0.627906976744186
+      "ArI:AKD98_S5_6_f_g": 0.627906976744186,
+      "ArI:AKD98_S7_10_f_g": 0.7777777777777778
     },
     "rr_counts": {
       "super_calibrated_scaled": 88,
