@@ -108,11 +108,9 @@
       "active_route_count": 46
     },
     "13_duplicate_scientific_algorithm_guard": {
-      "status": "failed",
-      "errors": [
-        "未登记重复函数体：scripts/run_crv11_fg_explicit_assembly.py:_band_l / scripts/run_crv1_assembly.py:_band_l"
-      ],
-      "historical_registered_candidate_groups": 20
+      "status": "passed",
+      "errors": [],
+      "historical_registered_candidate_groups": 19
     },
     "14_run_artifact_contract_consistency": {
       "status": "passed",
