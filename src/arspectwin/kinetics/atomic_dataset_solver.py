@@ -118,8 +118,13 @@ def _solve_dataset_matrix_direct(
             continue
         residual = matrix @ population
         residual[dropped] = 0.0
-        gross = max(float(np.max(np.abs(matrix))), 1e-300)
-        relative_residual = float(np.max(np.abs(residual))) / gross if n > 1 else float(np.max(np.abs(residual)))
+        matrix_scale = max(float(np.max(np.abs(matrix))), 1e-300)
+        population_scale = max(float(np.max(np.abs(population))), 1e-300)
+        relative_residual = (
+            float(np.max(np.abs(residual))) / (matrix_scale * population_scale)
+            if n > 1
+            else float(np.max(np.abs(residual)))
+        )
         return {
             "population_array_m3": np.asarray(population, dtype=np.float64),
             "relative_residual": relative_residual,

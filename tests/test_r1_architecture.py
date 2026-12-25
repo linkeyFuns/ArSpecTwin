@@ -256,6 +256,8 @@ def test_registry_structured_matching_and_variant_no_inheritance() -> None:
 def test_registry_identity_and_corrected_convergence_evidence() -> None:
     registry = load_registry()
     entry = get_model_entry(registry, "crv12_306state")
+    if not (ROOT / entry["dataset_path"]).is_file():
+        pytest.skip("local CR v1.2 dataset outputs not present in fresh clone")
     dataset = verify_model_dataset(entry)
     assert len(dataset.snapshot.levels) == 306
     ds_path = ROOT / entry["dataset_path"]
@@ -310,6 +312,14 @@ def test_core_solver_fixed_and_quasineutral_invariants_if_data_present() -> None
     by_cond = {row["condition"]: row for row in quasi_summary["domain_rows"]}
     assert by_cond["quasineutral_Te1"]["converged"] is True
     assert all(row["tagged_survival_probability_B"] is not None for row in quasi_summary["domain_rows"])
+
+
+def test_historical_release_scripts_import_compatibility() -> None:
+    import scripts.run_crv1_release as legacy_v1_release
+    from scripts.crv1_run import run_model
+
+    assert callable(legacy_v1_release.run_study)
+    assert callable(run_model)
 
 
 def test_cli_default_model_is_fixed_current_candidate() -> None:

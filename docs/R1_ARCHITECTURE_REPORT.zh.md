@@ -1,6 +1,6 @@
 # R1 全仓库架构收敛与科研基准整理报告
 
-日期：2026-12-25｜分支：`codex/akd93-104-closure`｜基线：`main@207dbd0`（当前分支领先 43 个提交，落后 0）｜状态：`PASS_RESEARCH_CANDIDATE`（research_only=true，production_admission=false，独立只读复审待固定提交）
+日期：2026-12-25｜分支：`codex/akd93-104-closure`｜基线：`main@207dbd0`（提交栈计数以盘点 JSON 的生成时点为准）｜状态：`PASS_RESEARCH_CANDIDATE`（research_only=true，production_admission=false，独立只读复审已执行，见任务记录）
 
 ## 1. 范围与原则
 
@@ -10,11 +10,11 @@
 
 完整机器可读盘点见 [R1_ARCHITECTURE_INVENTORY.json](./R1_ARCHITECTURE_INVENTORY.json)，由 `python -m scripts.audit_r1_inventory` 生成。
 
-- 纳入 R1 新文件后的工作树口径：3603 个文件；`src` 531 文件/170243 行，`scripts` 185 文件/73025 行（153 个 Python 脚本），`tests` 516 文件/93789 行，`docs` 1723 文件/622284 行，`configs` 277 文件/6779 行，`backend` 25 文件/8848 行，`frontend` 53 文件/11645 行，`workflows` 223 文件/37586 行，`tasks` 10 文件/8740 行，`data`（跟踪清单/夹具）40 文件/2030 行。
+- 纳入 R1 新文件后的工作树口径：3603 个文件；`src` 531 文件/170250 行，`scripts` 185 文件/73060 行（153 个 Python 脚本），`tests` 516 文件/93799 行，`docs` 1724 文件/622380 行，`configs` 277 文件/6779 行，`backend` 25 文件/8848 行，`frontend` 53 文件/11645 行，`workflows` 223 文件/37586 行，`tasks` 10 文件/8765 行，`data`（跟踪清单/夹具）40 文件/2030 行。
 - `main` 基线：3445 个跟踪文件、86 个脚本、497 个核心 Python 文件。
 - 脚本分类：权威活跃科研入口 3 个（`scripts/crv1_run.py`、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py`）；共享能力 2 个（`scripts/akd_common.py`、`scripts/check_architecture_compliance.py`）；可复现历史实验 90 个；支持/历史 58 个。
 - 脚本间依赖边 101 条；跨脚本私有符号导入 64 个脚本（全部为 AKD/ADH 历史研究脚本，保留原状用于复现，不代表活跃路径依赖）；活跃入口及 5 个核心模块对历史脚本、历史私有函数依赖为 0。
-- 本地产物引用：39 个脚本直接提及 `outputs/` 或本机路径；`outputs/` 本地存在 326 个运行目录，均不跟踪、不上传。受限数据与备份继续仅本地管理。
+- 本地产物引用：39 个脚本直接提及 `outputs/` 或本机路径；`outputs/` 本地存在 327 个运行目录，均不跟踪、不上传。受限数据与备份继续仅本地管理。
 - PR 堆叠链实测（`gh pr list --state open`）：PR #60（base `main`）→ #61（base #60）→ #62（base #61）→ #63（base #62），当前均为 `OPEN / MERGEABLE`。本轮不自动合并、不强推或重写远端历史，合并顺序由负责人确认。
 
 ## 3. R1-02 306 态高态分类纠错与统一求解

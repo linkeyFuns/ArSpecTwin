@@ -64,7 +64,7 @@
   - 2 个真实物理失败由 f_g 超能级高态碰撞/电离/TBR 耦合引起，P2 独立显式族散度给出同方向正反对照（f_g 碰撞散度 18.5×）。
 - 未解决物理限制与影响量级：f_g 高态碰撞/TBR/电离标度误差可达 1 个数量级以上，导致 Te=1.5 eV 高密度/准中性电荷分数 4.6–6.7pp、主线 16–27% 变化；高态净通量相对误差在 5 个工况放大约 10%–18%，绝对量/总高态 RR 入流为 4 个小变化工况的 3.2%–9.6% 与 fixed_Te1_ne1e18 的中等 18.85%；低能 DR 末态数据不可得。
 - 下一步最小必要任务（不自动执行）：1) 对代表性 f_g 及高 n 显式态重算 FAC 碰撞激发/退激发、电离和 TBR 并替换超能级标度；2) 完成 NIST 阈值对齐的低能 Ar+ 精细结构 DR FAC 重算；3) 仅对影响目标谱线的 4 条缺失 A 缺口做唯一身份/A 值核定；4) 在不降低原预算前提下重跑 12 工况，目标先提高高密度和准中性通过率。
-- 可运行入口：`python -m scripts.crv1_run --manifest docs/CRV11_MODEL_SUMMARY.json --te 2 --ne 1e17 --mode fixed_ne`（可加 `--out`）；返回逐态布居、谱线、键线 ID、标记级联存活及适用域/误差边界标记。
+- 可运行入口：`python -m scripts.crv1_run --model-id crv1_164state --te 2 --ne 1e17 --mode fixed_ne`（可加 `--out`）；返回逐态布居、谱线、键线 ID、标记级联存活及适用域/误差边界标记。
 - 本轮到达 CR v1.1-rc 交付点后停止，不自动开展论文、仪器或外围开发。
 
 
@@ -105,4 +105,4 @@
   - `fixed_Te1.5_ne1e18` 与 `quasineutral_Te1.5`：真实高 n s/p/d 超能级电荷耦合，分数变化 2.21/2.59pp 与 3.00/4.11pp，后者主线 12%/16%、净高态率 21%；n≥11 s/p/d 完整显式 FAC 未完成，不能宣称解除。
   - 4 个仅净高态相对判据失败（`fixed_Te1_ne1e17`、`fixed_Te1.5_ne1e17`、`fixed_Te2_ne1e18`、`quasineutral_Te2`）：记录绝对净通量变化/高态 RR 总入流（约 1.0%–7.3%）及标记级联率变化，原判据不降；统一在 `docs/CRV12_MODEL_SUMMARY.json` 的 `domain_rows` 与误差表中按受限工况处理。
 - 数值处理：全 306 态 Te=1 准中性低 ne 矩阵秩亏，`_solve_quasi_robust` 使用扩展对数扫描 + 直接约束行求解兜底并验证残差/守恒；全 f_g 基准下 `quasineutral_Te1` 正常通过。
-- 4 项并行物理缺口（本轮未伪补）：低能精细结构 DR 仍 `PARTIAL_BLOCKED`（AKD95）；AKD99 全局匹配 11/12 歧义未注入 FAC；缺失 A 19 open / 16 剩余 / 4 目标带优先；实验 E4–E6 未宣称。证据：`docs/CRV12_MODEL_SUMMARY.json`、脚本 `scripts/run_crv12_release.py`；可运行入口 `python -m scripts.crv1_run --manifest docs/CRV12_MODEL_SUMMARY.json --te 2 --ne 1e17 --mode fixed_ne`。
+- 4 项并行物理缺口（本轮未伪补）：低能精细结构 DR 仍 `PARTIAL_BLOCKED`（AKD95）；AKD99 全局匹配 11/12 歧义未注入 FAC；缺失 A 19 open / 16 剩余 / 4 目标带优先；实验 E4–E6 未宣称。证据：`docs/CRV12_MODEL_SUMMARY.json`、脚本 `scripts/run_crv12_release.py`；可运行入口 `python -m scripts.crv1_run --te 2 --ne 1e17 --mode fixed_ne`。

@@ -552,6 +552,11 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
             c13_errors.append(f"活跃科研入口缺失：{rel}")
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("scripts") and alias.name != "scripts.akd_common":
+                        c13_errors.append(f"活跃科研入口导入历史脚本模块：{rel} <- {alias.name}")
+                continue
             if not (isinstance(node, ast.ImportFrom) and node.module):
                 continue
             if node.module.startswith("scripts") and node.module != "scripts.akd_common":

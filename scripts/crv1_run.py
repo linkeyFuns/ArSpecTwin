@@ -9,6 +9,7 @@ from typing import Any
 
 from arspectwin.simulate.cr_metrics import solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
+    ROOT,
     get_model_entry,
     load_registry,
     match_condition,
@@ -62,6 +63,35 @@ def run_condition(
         "production_admission": False,
     })
     return result
+
+
+def run_model(
+    dataset_path: Path | str,
+    dataset_sha256: str,
+    te_eV: float,
+    ne_m3: float | None,
+    mode: str,
+    total_ar_m3: float,
+    *,
+    manifest_path: Path | None = None,
+) -> dict[str, Any]:
+    """Deprecated compatibility wrapper for frozen historical release scripts."""
+    del manifest_path
+    registry = load_registry()
+    target_sha = str(dataset_sha256)
+    matches = [entry for entry in registry.get("models", []) if entry.get("dataset_sha256") == target_sha]
+    if len(matches) != 1:
+        raise ValueError(f"legacy dataset identity is not uniquely registered: {target_sha}")
+    expected_path = ROOT.joinpath(matches[0]["dataset_path"])
+    if Path(dataset_path).resolve() != expected_path.resolve():
+        raise ValueError(f"legacy dataset path does not match registry entry for {matches[0]['model_id']}")
+    return run_condition(
+        str(matches[0]["model_id"]),
+        mode=mode,
+        te_eV=te_eV,
+        ne_m3=ne_m3 if mode == "fixed_ne" else None,
+        total_ar_m3=total_ar_m3,
+    )
 
 
 def main() -> int:

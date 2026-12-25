@@ -1506,7 +1506,7 @@
     }
   ],
   "runnable_entry": {
-    "command": "python -m scripts.crv1_run --manifest docs/CRV11_MODEL_SUMMARY.json --te 2 --ne 1e17 --mode fixed_ne",
+    "command": "python -m scripts.crv1_run --model-id crv1_164state --te 2 --ne 1e17 --mode fixed_ne",
     "script": "scripts/crv1_run.py",
     "applicability_flags": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED / SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS / OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED"
   },

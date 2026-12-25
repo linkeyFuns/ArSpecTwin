@@ -5,12 +5,13 @@
   "production_admission": false,
   "baseline_commit": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "branch": "codex/akd93-104-closure",
-  "head": "472df22b1eeb611ce87d268aa415f31e1d2651a8",
+  "head": "3c0e5d9e1e769a485563fc01c6d2a9a6b2a5866d",
   "main_head": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "stack": {
-    "commits_ahead_of_main": 43,
+    "commits_ahead_of_main": 44,
     "behind_main": 0,
     "commits": [
+      "3c0e5d9 feat: 完成R1架构收敛与306态高态角色纠错",
       "472df22 feat: 固化 CR v1.2-rc 306 态研究基准与适用域误差",
       "0fea527 feat: 完成全 f_g 高态显式化与 306 态基准收敛复算",
       "776c865 feat: 完成显式 f_g 新基准收敛协议复算",
@@ -72,7 +73,7 @@
     },
     "docs": {
       "files": 1724,
-      "lines": 622374
+      "lines": 622380
     },
     "frontend": {
       "files": 53,
@@ -84,11 +85,11 @@
     },
     "scripts": {
       "files": 185,
-      "lines": 73025
+      "lines": 73060
     },
     "src": {
       "files": 531,
-      "lines": 170243
+      "lines": 170250
     },
     "tasks": {
       "files": 10,
@@ -96,7 +97,7 @@
     },
     "tests": {
       "files": 516,
-      "lines": 93789
+      "lines": 93799
     },
     "workflows": {
       "files": 223,
@@ -324,7 +325,7 @@
     "scripts/check_architecture_compliance.py": {
       "category": "shared_capability",
       "rationale": "architecture compliance guard and report generator",
-      "lines": 932,
+      "lines": 937,
       "imports_scripts": [
         "scripts.audit_v09_inventory",
         "scripts.generate_openapi_types"
@@ -367,7 +368,7 @@
     "scripts/crv1_run.py": {
       "category": "authoritative_active_research",
       "rationale": "authoritative research CLI (registry-bound fixed default model)",
-      "lines": 105,
+      "lines": 135,
       "imports_scripts": [],
       "imports_arspectwin": [
         "arspectwin.simulate.cr_metrics",
@@ -3272,36 +3273,15 @@
     "note": "outputs/, data raw/derived restricted assets and data/catalog are local-only and never uploaded."
   },
   "working_tree_status": [
-    "M README.md",
-    " M TASKS.md",
-    " M docs/ARCHITECTURE.md",
-    " M docs/CRV12_MODEL_SUMMARY.json",
-    " M docs/README.md",
-    " M docs/project_status.zh.md",
-    " M docs/reports/architecture-compliance.json",
-    " M docs/reports/architecture-compliance.md",
-    " M docs/reports/v091-architecture-compliance.json",
-    " M docs/reports/v091-architecture-compliance.md",
+    "M docs/CRV11_MODEL_SUMMARY.json",
+    " M docs/CRV11_REPORT.zh.md",
     " M scripts/check_architecture_compliance.py",
     " M scripts/crv1_run.py",
-    " M scripts/run_crv12_release.py",
+    " M scripts/run_crv11_release.py",
     " M src/arspectwin/kinetics/atomic_dataset_solver.py",
-    " M tasks/plan.md",
-    " M tasks/todo.md",
-    " M tests/test_crv11_closure.py",
-    " M tests/test_crv1_closure.py",
-    "?? configs/models/cr_model_registry_v1.0.0.json",
-    "?? data/catalog/",
-    "?? docs/CRV12_CONVERGENCE_SUMMARY.json",
-    "?? docs/R1_ARCHITECTURE_INVENTORY.json",
-    "?? docs/R1_ARCHITECTURE_REPORT.zh.md",
-    "?? scripts/audit_r1_inventory.py",
-    "?? scripts/run_crv12_convergence.py",
-    "?? src/arspectwin/atomic/state_roles.py",
-    "?? src/arspectwin/simulate/cr_metrics.py",
-    "?? src/arspectwin/simulate/cr_model_registry.py",
-    "?? src/arspectwin/spectra/cr_observables.py",
-    "?? tests/test_r1_architecture.py"
+    " M src/arspectwin/simulate/cr_model_registry.py",
+    " M tests/test_r1_architecture.py",
+    "?? data/catalog/"
   ],
   "core_research_modules": {
     "src/arspectwin/atomic/state_roles.py": {
@@ -3328,7 +3308,7 @@
       }
     },
     "src/arspectwin/kinetics/atomic_dataset_solver.py": {
-      "lines": 294,
+      "lines": 299,
       "layer": "L1 kinetics",
       "imports": {
         "scripts": [],
@@ -3340,7 +3320,7 @@
       }
     },
     "src/arspectwin/simulate/cr_model_registry.py": {
-      "lines": 137,
+      "lines": 139,
       "layer": "L6 simulate/research",
       "imports": {
         "scripts": [],

@@ -49,6 +49,8 @@ def resolve_model_path(entry: dict[str, Any], root: Path | None = None) -> Path:
 
 def verify_model_dataset(entry: dict[str, Any], root: Path | None = None) -> AtomicKineticDataset:
     path = resolve_model_path(entry, root)
+    if not path.is_file():
+        raise ValueError(f"CR model dataset missing for {entry.get('model_id')}: {path}")
     actual = sha256_file(path)
     expected = str(entry["dataset_sha256"])
     if actual != expected:

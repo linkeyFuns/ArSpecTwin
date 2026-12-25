@@ -134,7 +134,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "No trustworthy domain expansion was achieved this round; P2/P3 new FAC rates were not completed or injected; next minimal tasks are explicit-state calibrated high-l collision/ionization/TBR for f_g and NIST-aligned low-energy DR.",
         ],
         "acceptance_table": acceptance,
-        "runnable_entry": {"command": "python -m scripts.crv1_run --manifest docs/CRV11_MODEL_SUMMARY.json --te 2 --ne 1e17 --mode fixed_ne", "script": "scripts/crv1_run.py", "applicability_flags": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED / SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS / OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED"},
+        "runnable_entry": {"command": "python -m scripts.crv1_run --model-id crv1_164state --te 2 --ne 1e17 --mode fixed_ne", "script": "scripts/crv1_run.py", "applicability_flags": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED / SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS / OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED"},
         "checks": checks,
         "independent_review_status": "PENDING_FIXED_COMMIT_REVIEW",
         "status": "PASS_RESEARCH_CANDIDATE_DOMAIN_NOT_EXPANDED" if all(checks.values()) else "CHECK",
