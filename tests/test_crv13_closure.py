@@ -35,13 +35,21 @@ def test_crv13_assembly_summary_if_present() -> None:
     for name in ("F_RR", "F_radiative_cascade", "F_ion_TBR", "F_collisional"):
         assert s["models"][name]["level_count"] == 306
     assert s["fac_inputs"]["fac_version"] == "1.1.5"
-    # Hash identity of FAC inputs when local files are present.
+    # Hash identity of all FAC inputs and each CE source when local files are present.
     fac_dir = ROOT / s["fac_inputs"]["fac_dir"]
-    if fac_dir.is_dir():
-        for key, fname in (("fast_lev_sha256", "spd.lev"), ("fast_tr_sha256", "spd.tr.txt"), ("fast_cir_sha256", "spd.cir"), ("ce_cer_sha256", "spdce.cer"), ("rr_rr_sha256", "crv13_spd_rr.rr")):
-            f = fac_dir / fname
+    for key, fname in (("fast_lev_sha256", "spd.lev"), ("fast_tr_sha256", "spd.tr.txt"), ("fast_cir_sha256", "spd.cir"), ("rr_lev_sha256", "crv13_spd_rr.lev"), ("rr_rr_sha256", "crv13_spd_rr.rr")):
+        f = fac_dir / fname
+        if f.is_file():
+            assert hashlib.sha256(f.read_bytes()).hexdigest() == s["fac_inputs"][key]
+    ce_sources = s["fac_inputs"].get("ce_sources", [])
+    assert ce_sources
+    combined = hashlib.sha256("".join(item["cer_sha256"] for item in ce_sources).encode("utf-8")).hexdigest()
+    assert combined == s["fac_inputs"]["ce_combined_sha256"]
+    for item in ce_sources:
+        for hash_key, path_key in (("lev_sha256", "lev"), ("cer_sha256", "cer")):
+            f = ROOT / item[path_key]
             if f.is_file():
-                assert hashlib.sha256(f.read_bytes()).hexdigest() == s["fac_inputs"][key]
+                assert hashlib.sha256(f.read_bytes()).hexdigest() == item[hash_key]
 
 
 def test_crv13_convergence_summary_if_present() -> None:

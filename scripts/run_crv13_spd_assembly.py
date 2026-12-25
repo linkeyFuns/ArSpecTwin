@@ -650,8 +650,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "fast_lev_sha256": sha256_file(FAC_DIR / "spd.lev"),
         "fast_tr_sha256": sha256_file(FAC_DIR / "spd.tr.txt"),
         "fast_cir_sha256": sha256_file(FAC_DIR / "spd.cir"),
-        "ce_lev_sha256": ce_source_hashes[0]["lev_sha256"] if len(ce_source_hashes) == 1 else combined_ce_hash,
-        "ce_cer_sha256": combined_ce_hash,
+        "ce_lev_sha256": ce_source_hashes[0]["lev_sha256"] if len(ce_source_hashes) == 1 else None,
+        "ce_cer_sha256": ce_source_hashes[0]["cer_sha256"] if len(ce_source_hashes) == 1 else None,
+        "ce_combined_sha256": combined_ce_hash,
         "rr_lev_sha256": sha256_file(FAC_DIR / "crv13_spd_rr.lev"),
         "rr_rr_sha256": sha256_file(FAC_DIR / "crv13_spd_rr.rr"),
         "fac_scripts": {

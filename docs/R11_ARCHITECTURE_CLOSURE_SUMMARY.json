@@ -89,7 +89,7 @@
       "crv1_53state_baseline": {
         "model_id": "crv1_53state_baseline",
         "asset_id": "crv1_53state_baseline",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
+        "destination_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv1_53state_baseline/dataset.json",
         "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
         "provenance": {
@@ -102,7 +102,7 @@
       "crv1_164state": {
         "model_id": "crv1_164state",
         "asset_id": "crv1_164state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
+        "destination_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv1_164state/dataset.json",
         "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
         "provenance": {
@@ -115,7 +115,7 @@
       "crv12_306state": {
         "model_id": "crv12_306state",
         "asset_id": "crv12_306state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
+        "destination_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state/dataset.json",
         "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
         "provenance": {
@@ -128,7 +128,7 @@
       "crv12_306state_C_n10": {
         "model_id": "crv12_306state_C_n10",
         "asset_id": "crv12_306state_C_n10",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
+        "destination_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state_C_n10/dataset.json",
         "dataset_sha256": "8da363afd7c0c5a7de182ba28a3422a6f3f47729baf0c5edb4b65de200d760f1",
         "provenance": null,
@@ -138,7 +138,7 @@
       "crv12_306state_A_n15": {
         "model_id": "crv12_306state_A_n15",
         "asset_id": "crv12_306state_A_n15",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
+        "destination_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state_A_n15/dataset.json",
         "dataset_sha256": "18f12e380f2af1b0548bec02de8ecaf535b6e54317463114d650756b08271ac5",
         "provenance": null,

@@ -13,7 +13,7 @@
 
 - FAC 版本 1.1.5，环境：WSL2 $HOME/akd-fac pfac Python 3.12；输入目录 `outputs/akd01-akd07/runs/crv13_spd_fac`；能量校正 1.0885374 eV（对齐 NIST Ar I 电离阈 15.7596119 eV）。
 - 能量网格：RR 1e-4–200 eV；CE/CI 温度点 [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5] eV；RR 温度点 [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.5, 4.0, 4.5] eV；求解器温度网格 1.0–4.5 eV（步长 0.25 eV）。CE 低态组：['g', 's', 'p', 's5', 'd4']（mode=parallel_chunk_dominant_lower_groups）。
-- 输入哈希：fast lev `c1ee1e0856a9c30c…`，TR `d0b9b1f4f0546c8c…`，CI `60948c7c807b845f…`，CE `2206b7d0db326d86…`，RR lev `0fed5210dab21a30…`，RR `c20dc21dd2f711dc…`。
+- 输入哈希：fast lev `c1ee1e0856a9c30c…`，TR `d0b9b1f4f0546c8c…`，CI `60948c7c807b845f…`，CE 合并 `2206b7d0db326d86…`，RR lev `0fed5210dab21a30…`，RR `c20dc21dd2f711dc…`。
 - 映射可靠性：Deterministic FAC config + 2J + energy-rank mapping; base explicit states matched FAC counts exactly; no nearest-energy remapping; 20d included explicitly and in dedicated CRV13 SPD RR run; theoretical FAC candidate only, not experimental validation. 组态/跃迁/过程统计：E15 433 态、E20 560 态、R15/R20 与各单因素模型 306 态。
 
 ## 3. CR v1.2 基线与显式/约化模型 12 工况逐项对照

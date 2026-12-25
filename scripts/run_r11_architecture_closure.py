@@ -120,6 +120,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     replay_checks: dict[str, Any] = {}
     for mid in model_ids:
         restored[mid] = restore_model_asset(mid, isolated_root, registry=registry, manifest=manifest)
+        restored[mid]["destination_root"] = f"<SYSTEM_TEMP>/{isolated_root.name}"
         verified = verify_restored_asset(mid, isolated_root)
         out_path = isolated_root / f"{mid}_reference.json"
         env = dict(os.environ)

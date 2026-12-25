@@ -4611,7 +4611,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### 能力
 - 构建 n=11–20 s/p/d 显式 FAC E15/E20 模型、同数据约化 R15/R20、四类单因素模型；统一核心求解全部 12 工况；给出显式/约化交叉验证、低态布居/关键线比、净通量绝对/总交换通量误差、结构敏感性与候选决策。
 ### 命令与结果
-- `python -m scripts.run_crv13_spd_assembly`：`PASS_RESEARCH_CANDIDATE`，E15 433 态/E20 560 态/R 与 F 306 态；`python -m scripts.run_crv13_analysis`：`PASS_RESEARCH_CANDIDATE`，v1.2 基线 6/12、显式 0/12、约化 1/12，`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`；`pytest tests/test_crv13_closure.py -q`：3 passed；`ruff check .`、mypy 见收尾全量记录。
+- `python -m scripts.run_crv13_spd_assembly`：`PASS_RESEARCH_CANDIDATE`，E15 433 态/E20 560 态/R 与 F 306 态；`python -m scripts.run_crv13_analysis`：`PASS_RESEARCH_CANDIDATE`，v1.2 基线 6/12、显式 0/12、约化 1/12，`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`；`pytest tests/test_crv13_closure.py -q`：3 passed；`ruff check .` 通过、`mypy src backend` 530 源文件通过、19/19 守卫通过；最终固定提交 `cc7bf5b` 全量过滤测试 `3898 passed / 38 skipped / 420 deselected / 6 warnings in 1365.05s`；固定提交独立只读复审 `PASS`（无 Critical/Required，3 条非阻断建议已修复于后续文档/测试提交）。
 ### 科学影响
 - 显式 FAC n=11–20 s/p/d 与同数据约化均未改善冻结 6/12 严格域，不降门槛且不注册 v1.3；明确辐射级联/电离+TBR/碰撞为主要敏感通道，RR 影响小；CE 低态组仅为主导 5 组，完整 11 组与 n>20/DR 终态仍开放，未宣称物理闭环/实验验证。
 ### 已知问题与未运行项

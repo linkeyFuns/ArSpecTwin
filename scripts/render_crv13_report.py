@@ -56,7 +56,7 @@ def render() -> str:
     fi = asm["fac_inputs"]
     lines.append(f"- FAC 版本 {fi['fac_version']}，环境：{fi['environment']}；输入目录 `{fi['fac_dir']}`；能量校正 {fi['energy_shift_eV']:.7f} eV（对齐 NIST Ar I 电离阈 {fi['nist_ip_eV']} eV）。")
     lines.append(f"- 能量网格：RR 1e-4–200 eV；CE/CI 温度点 {fi['temperature_grid_ce_eV']} eV；RR 温度点 {fi['temperature_grid_rr_eV']} eV；求解器温度网格 1.0–4.5 eV（步长 0.25 eV）。CE 低态组：{fi.get('ce_lower_groups', [])}（mode={fi.get('ce_scope_mode', 'unknown')}）。")
-    lines.append(f"- 输入哈希：fast lev `{fi['fast_lev_sha256'][:16]}…`，TR `{fi['fast_tr_sha256'][:16]}…`，CI `{fi['fast_cir_sha256'][:16]}…`，CE `{fi['ce_cer_sha256'][:16]}…`，RR lev `{fi['rr_lev_sha256'][:16]}…`，RR `{fi['rr_rr_sha256'][:16]}…`。")
+    lines.append(f"- 输入哈希：fast lev `{fi['fast_lev_sha256'][:16]}…`，TR `{fi['fast_tr_sha256'][:16]}…`，CI `{fi['fast_cir_sha256'][:16]}…`，CE 合并 `{(fi.get('ce_combined_sha256') or fi.get('ce_cer_sha256') or '')[:16]}…`，RR lev `{fi['rr_lev_sha256'][:16]}…`，RR `{fi['rr_rr_sha256'][:16]}…`。")
     lines.append(f"- 映射可靠性：{asm['mapping_reliability']} 组态/跃迁/过程统计：E15 433 态、E20 560 态、R15/R20 与各单因素模型 306 态。")
     lines.append("")
     lines.append("## 3. CR v1.2 基线与显式/约化模型 12 工况逐项对照")

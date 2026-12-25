@@ -53,8 +53,8 @@
     "fast_lev_sha256": "c1ee1e0856a9c30c02aba98fdd4127563e68cd3e3922577b2c1fc995265d617c",
     "fast_tr_sha256": "d0b9b1f4f0546c8c7f49a075f3f47a911ed4a18a0881bef6b61794d743e22f74",
     "fast_cir_sha256": "60948c7c807b845f3ef89a1266d6f5b63c552a37b1cdaaafd2a2d83db106ff00",
-    "ce_lev_sha256": "2206b7d0db326d86dcf62e5a5f2c03067831c0916d654d7f4fbd624dc13b26a6",
-    "ce_cer_sha256": "2206b7d0db326d86dcf62e5a5f2c03067831c0916d654d7f4fbd624dc13b26a6",
+    "ce_lev_sha256": null,
+    "ce_cer_sha256": null,
     "rr_lev_sha256": "0fed5210dab21a3073bfc70c1f2454192dad524fa8248a4bbf5ae1010a295d9b",
     "rr_rr_sha256": "c20dc21dd2f711dcebf00d511eb8cb7993cab7d5e3b25d5adcfa4d913886ca8b",
     "fac_scripts": {
@@ -93,7 +93,8 @@
       4.5
     ],
     "energy_shift_eV": 1.0885373999999999,
-    "nist_ip_eV": 15.7596119
+    "nist_ip_eV": 15.7596119,
+    "ce_combined_sha256": "2206b7d0db326d86dcf62e5a5f2c03067831c0916d654d7f4fbd624dc13b26a6"
   },
   "mapping_reliability": "Deterministic FAC config + 2J + energy-rank mapping; base explicit states matched FAC counts exactly; no nearest-energy remapping; 20d included explicitly and in dedicated CRV13 SPD RR run; theoretical FAC candidate only, not experimental validation.",
   "models": {
