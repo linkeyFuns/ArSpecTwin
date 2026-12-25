@@ -1,0 +1,260 @@
+{
+  "milestone": "CR v1.1 P2: superlevel representative explicit-state spread audit and detailed-balance/energy calibration consistency",
+  "date": "2026-12-25",
+  "run_id": "585ed1c98a71",
+  "output_root": "outputs/akd01-akd07/runs/crv11_p2-585ed1c98a71",
+  "elapsed_s": 0.3723409000085667,
+  "research_only": true,
+  "production_admission": false,
+  "explicit_state_definition": "Representative explicit high states are the existing AKD82 FAC states 3d/4d/5d/6d/4f/5f/5s/5p in the fixed 164-state dataset; no new FAC run was executed in P2 this round, so these are consistency/spread audits, not new state-resolved rates.",
+  "explicit_family_spread": {
+    "d:A_sum_s-1": {
+      "groups": [
+        "explicit_4d",
+        "explicit_5d",
+        "explicit_6d"
+      ],
+      "mean_values": [
+        20339952.54349119,
+        28876872.694246072,
+        14745223.410395866
+      ],
+      "max_over_min": 1.9583882787348565
+    },
+    "d:ionization_2eV_m3_s": {
+      "groups": [
+        "explicit_4d",
+        "explicit_5d",
+        "explicit_6d"
+      ],
+      "mean_values": [
+        1.891821583333333e-12,
+        1.6941001783333338e-12,
+        2.2957090175e-12
+      ],
+      "max_over_min": 1.3551199904592022
+    },
+    "d:exc_in_2eV_m3_s": {
+      "groups": [
+        "explicit_4d",
+        "explicit_5d",
+        "explicit_6d"
+      ],
+      "mean_values": [
+        4.054150567274916e-11,
+        1.200619686500659e-10,
+        1.9846813522381585e-11
+      ],
+      "max_over_min": 6.049432999139635
+    },
+    "d:deexc_out_2eV_m3_s": {
+      "groups": [
+        "explicit_4d",
+        "explicit_5d",
+        "explicit_6d"
+      ],
+      "mean_values": [
+        5.211038208412557e-11,
+        1.5837270037488187e-10,
+        1.9910295483490097e-11
+      ],
+      "max_over_min": 7.9543119039195975
+    },
+    "f_g:A_sum_s-1": {
+      "groups": [
+        "explicit_4f",
+        "explicit_5f"
+      ],
+      "mean_values": [
+        8051224.330342826,
+        3124120.811812969
+      ],
+      "max_over_min": 2.57711683232589
+    },
+    "f_g:ionization_2eV_m3_s": {
+      "groups": [
+        "explicit_4f",
+        "explicit_5f"
+      ],
+      "mean_values": [
+        1.041563930074166e-12,
+        2.1765387090080837e-12
+      ],
+      "max_over_min": 2.0896832601078072
+    },
+    "f_g:exc_in_2eV_m3_s": {
+      "groups": [
+        "explicit_4f",
+        "explicit_5f"
+      ],
+      "mean_values": [
+        8.886466865520833e-12,
+        1.6404527389769085e-10
+      ],
+      "max_over_min": 18.460123284111994
+    },
+    "f_g:deexc_out_2eV_m3_s": {
+      "groups": [
+        "explicit_4f",
+        "explicit_5f"
+      ],
+      "mean_values": [
+        7.421574860933418e-12,
+        1.1916539886249627e-10
+      ],
+      "max_over_min": 16.056618857241943
+    }
+  },
+  "superlevel_totals_2eV": [
+    {
+      "state_id": "ArI:AKD98_S11_15_d",
+      "l_class": "d superlevel",
+      "A_sum_s-1": 967860.951206707,
+      "ionization_2eV_m3_s": 3.292042298568804e-12,
+      "tbr_2eV_m6_s": 2.2625651714436473e-38,
+      "exc_in_2eV_m3_s": 3.5151218117850995e-11,
+      "deexc_out_2eV_m3_s": 7.481084592772777e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S11_15_p",
+      "l_class": "p superlevel",
+      "A_sum_s-1": 1075944.6893658298,
+      "ionization_2eV_m3_s": 6.922535287631857e-13,
+      "tbr_2eV_m6_s": 2.800636728388844e-39,
+      "exc_in_2eV_m3_s": 2.6433252779845256e-11,
+      "deexc_out_2eV_m3_s": 9.1409201044963e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S11_15_s",
+      "l_class": "s superlevel",
+      "A_sum_s-1": 1239739.6974208208,
+      "ionization_2eV_m3_s": 4.112035541886877e-13,
+      "tbr_2eV_m6_s": 5.2245735887828856e-40,
+      "exc_in_2eV_m3_s": 5.239749711488101e-12,
+      "deexc_out_2eV_m3_s": 5.593315114271889e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S16_20_d",
+      "l_class": "d superlevel",
+      "A_sum_s-1": 379064.61949152127,
+      "ionization_2eV_m3_s": 3.77894440264086e-12,
+      "tbr_2eV_m6_s": 2.0368427167074455e-38,
+      "exc_in_2eV_m3_s": 3.5151218117850995e-11,
+      "deexc_out_2eV_m3_s": 9.539228776208257e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S16_20_p",
+      "l_class": "p superlevel",
+      "A_sum_s-1": 378900.565901914,
+      "ionization_2eV_m3_s": 8.071671751421059e-13,
+      "tbr_2eV_m6_s": 3.132246150912584e-39,
+      "exc_in_2eV_m3_s": 2.6433252779845256e-11,
+      "deexc_out_2eV_m3_s": 9.529917100999366e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S16_20_s",
+      "l_class": "s superlevel",
+      "A_sum_s-1": 440871.8918537129,
+      "ionization_2eV_m3_s": 4.787736974180991e-13,
+      "tbr_2eV_m6_s": 5.910991909933955e-40,
+      "exc_in_2eV_m3_s": 5.239749711488101e-12,
+      "deexc_out_2eV_m3_s": 5.756164496262868e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S5_6_f_g",
+      "l_class": "f_g superlevel",
+      "A_sum_s-1": 1988524.0346364526,
+      "ionization_2eV_m3_s": 2.444121325429414e-12,
+      "tbr_2eV_m6_s": 2.7981891258607377e-38,
+      "exc_in_2eV_m3_s": 2.578867881056446e-10,
+      "deexc_out_2eV_m3_s": 3.640711728698514e-12
+    },
+    {
+      "state_id": "ArI:AKD98_S5_6_p",
+      "l_class": "p superlevel",
+      "A_sum_s-1": 9845117.706341114,
+      "ionization_2eV_m3_s": 4.997924971773919e-13,
+      "tbr_2eV_m6_s": 5.35723256624368e-40,
+      "exc_in_2eV_m3_s": 2.6433252779845256e-11,
+      "deexc_out_2eV_m3_s": 3.450092561852426e-12
+    },
+    {
+      "state_id": "ArI:AKD98_S5_6_s",
+      "l_class": "s superlevel",
+      "A_sum_s-1": 12045643.291212931,
+      "ionization_2eV_m3_s": 2.942696052598132e-13,
+      "tbr_2eV_m6_s": 1.1200938259150201e-40,
+      "exc_in_2eV_m3_s": 5.239749711488101e-12,
+      "deexc_out_2eV_m3_s": 1.8670428324122097e-12
+    },
+    {
+      "state_id": "ArI:AKD98_S7_10_d",
+      "l_class": "d superlevel",
+      "A_sum_s-1": 3599852.4338679733,
+      "ionization_2eV_m3_s": 2.7134384198604515e-12,
+      "tbr_2eV_m6_s": 1.6018249195963183e-38,
+      "exc_in_2eV_m3_s": 3.5151218117850995e-11,
+      "deexc_out_2eV_m3_s": 8.709739796927987e-13
+    },
+    {
+      "state_id": "ArI:AKD98_S7_10_f_g",
+      "l_class": "f_g superlevel",
+      "A_sum_s-1": 804441.1892412062,
+      "ionization_2eV_m3_s": 2.792276667964644e-12,
+      "tbr_2eV_m6_s": 5.830891790983624e-38,
+      "exc_in_2eV_m3_s": 2.578867881056446e-10,
+      "deexc_out_2eV_m3_s": 1.996016203670675e-12
+    },
+    {
+      "state_id": "ArI:AKD98_S7_10_p",
+      "l_class": "p superlevel",
+      "A_sum_s-1": 4117773.2551693856,
+      "ionization_2eV_m3_s": 5.681917968919564e-13,
+      "tbr_2eV_m6_s": 2.0273669715772843e-39,
+      "exc_in_2eV_m3_s": 2.6433252779845256e-11,
+      "deexc_out_2eV_m3_s": 1.0364398605507722e-12
+    },
+    {
+      "state_id": "ArI:AKD98_S7_10_s",
+      "l_class": "s superlevel",
+      "A_sum_s-1": 5252038.612639818,
+      "ionization_2eV_m3_s": 3.325015074592644e-13,
+      "tbr_2eV_m6_s": 4.0129858268761685e-40,
+      "exc_in_2eV_m3_s": 5.239749711488101e-12,
+      "deexc_out_2eV_m3_s": 5.888291081293169e-13
+    }
+  ],
+  "superlevel_collision_detailed_balance": {
+    "pair_count": 260,
+    "max_relative_error": 2.259479923852323e-16,
+    "threshold_2eV": 2.0
+  },
+  "energy_calibration_notes": {
+    "ionization_threshold_note_count": 26,
+    "examples": [
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit d ref CI x (n_eff/n_ref)^0.441; threshold 0.1550 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit d ref CI x (n_eff/n_ref)^0.441; threshold 0.3325 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit p ref CI x (n_eff/n_ref)^0.441; threshold 0.1899 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit p ref CI x (n_eff/n_ref)^0.441; threshold 0.3673 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit s ref CI x (n_eff/n_ref)^0.441; threshold 0.1910 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit s ref CI x (n_eff/n_ref)^0.441; threshold 0.3685 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit d ref CI x (n_eff/n_ref)^0.441; threshold 0.1153 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit d ref CI x (n_eff/n_ref)^0.441; threshold 0.2928 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit p ref CI x (n_eff/n_ref)^0.441; threshold 0.1176 eV",
+      "AKD-98 ArI_ionization_FAC98_superlevel; explicit-state calibrated research scenario; explicit p ref CI x (n_eff/n_ref)^0.441; threshold 0.2951 eV"
+    ],
+    "finding": "Superlevel ionization/TBR thresholds are generated from calibrated energies in AKD98; detailed-balance collision pairs satisfy exp(gap/T) exactly by construction. Raw FAC energy vs calibrated candidate spread remains an explicit uncertainty and is not hidden by threshold shift."
+  },
+  "limitations": [
+    "Explicit family spread is derived from already available AKD82 states, not a new FAC recomputation of representative high states; n>=10 f/g and 20d remain unavailable in tier15.",
+    "P2 did not reduce the f_g superlevel coupling blocker at Te=1.5 eV, ne=1e18 and quasineutral Te1.5; that remains the dominant physical blocker."
+  ],
+  "checks": {
+    "superlevel_totals_available": true,
+    "explicit_reference_spread_quantified": true,
+    "superlevel_detailed_balance_verified": true,
+    "energy_calibration_thresholds_recorded": true,
+    "no_new_fac_data_claimed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE"
+}

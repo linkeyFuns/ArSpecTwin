@@ -971,3 +971,12 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - 阶段 3 PASS_RESEARCH_CANDIDATE_CRV1：推荐模型数据集 SHA-256 `0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d`，入口 `python -m scripts.crv1_run`，适用域与 7 工况误差边界、敏感性对照、10 个本地备份校验已记录；未替换生产默认、未降低严格门禁、未宣称实验验证。
 - 验证：Ruff 通过；mypy 525 源文件通过；定向 pytest 19 passed；verify_textbook 通过；仓库检查全 0。PR #60–62 CI 全绿；PR #63 待本轮提交 CI 刷新。
 - 独立只读复审：待本轮固定提交完成后执行并记录；本轮到达交付点后停止，不自动开启下一轮扩展。
+
+
+## 2026-12-25 CR v1.1-rc 复核与失败归因状态
+
+- P0 完成：键线唯一 ID/物种/真空空气修复（ArII 434.93 nm 真空 = `rad:ArII:T27->ArII:T08`，不再误配 432.93 nm 弱 ArI 线）；12 工况重算，关键线比失败 5→0，严格通过率 5/12；运行入口明确 PRIMARY/SCANNED_RESTRICTED/OUT_OF_SCANNED 标记。
+- P1 完成：7 失败工况全部归因；5 个仅净高态相对判据超限（绝对变化仅总高态 RR 入流 1.7%–9.6%、标记级联率 ≤8.1%），2 个真实物理阻塞为 fixed_Te1.5_ne1e18 与 quasineutral_Te1.5 的 f_g 超能级高态耦合（分数 4.64/6.74pp、主线 16.0/26.7%、TBR +147%/+217%）。
+- P2 审计完成：显式 f_g 碰撞激发/退激发族散度 18.46×/16.06×；超能级碰撞详细平衡误差 2.26e-16；未新跑 FAC，n≥10 f/g/20d 保持开放。
+- CR v1.1-rc 固定：原子数据集哈希保持 `0300b66c...e0d`（164 态），版本哈希 `ce9598d231db963949d7c970fb2aa79332dc04987811a5fa67ba6395235dcd52`；状态 `PASS_RESEARCH_CANDIDATE_DOMAIN_NOT_EXPANDED`；未扩大适用域且明确解释阻塞机制与正反对照。
+- 验证：Ruff/mypy/定向 pytest 23 passed/verify_textbook/仓库检查通过；待固定提交独立复审并更新 PR #63 CI。

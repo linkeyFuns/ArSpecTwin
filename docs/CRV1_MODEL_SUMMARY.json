@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1 first research recommended model: fixed 164-state dataset, restricted applicability domain, sensitivity variants, replayable entry",
   "date": "2026-12-25",
-  "run_id": "10dbd5e11564",
-  "output_root": "outputs/akd01-akd07/runs/crv1_release-10dbd5e11564",
-  "elapsed_s": 0.8192145999928471,
+  "run_id": "37fcb38fad53",
+  "output_root": "outputs/akd01-akd07/runs/crv1_release-37fcb38fad53",
+  "elapsed_s": 0.6378404000133742,
   "research_only": true,
   "production_admission": false,
   "model_hash": {
@@ -11,7 +11,7 @@
     "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
     "assembly_run_id": "a31bd94d7358",
-    "convergence_run_id": "37ea59b07efe"
+    "convergence_run_id": "15b521a5b25f"
   },
   "recommended_model": {
     "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
@@ -48,32 +48,32 @@
       "description": "CR v1 recommended 164-state research model (full 13 superlevels, coherent tier15 RR, Arnold DR ground allocation, AKD87/88/dense whitelist)"
     },
     "M0_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M0_reduced_superlevels_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_M0_reduced_superlevels_dataset.json",
       "dataset_sha256": "96758d1aaf554e05c40a359e589586cac481d563494d15a5195f27c05bd9ff82",
       "description": "CR v1 sensitivity/state-set variant M0_reduced"
     },
     "M1_plus_fg": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M1_plus_fg_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_M1_plus_fg_dataset.json",
       "dataset_sha256": "7ced43058470c40f27ed996038dc46d7f65881db738606752fa874f8cdbe5568",
       "description": "CR v1 sensitivity/state-set variant M1_plus_fg"
     },
     "M2_full_CRv1": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
       "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
       "description": "CR v1 sensitivity/state-set variant M2_full_CRv1"
     },
     "S_superlevel_x0p5": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x0p5_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_S_superlevel_rates_x0p5_dataset.json",
       "dataset_sha256": "092e4d88479413b0271987d892abc81fdf9591a91eab56a05186c1a203e6eeaf",
       "description": "CR v1 sensitivity/state-set variant S_superlevel_x0p5"
     },
     "S_superlevel_x2p0": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x2p0_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_S_superlevel_rates_x2p0_dataset.json",
       "dataset_sha256": "1af5b5d478da85b6800f9a8d666bfc62d2c9bc1c837f07bbc07e3977681f75e9",
       "description": "CR v1 sensitivity/state-set variant S_superlevel_x2p0"
     },
     "S_DR_4s_allocation": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_DR4sAlloc_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_DR4sAlloc_dataset.json",
       "dataset_sha256": "5876b4a0b1dd640cb7fbd480eca65ed24847c8e844f7db393fe8d939695b8ac6",
       "description": "CR v1 sensitivity/state-set variant S_DR_4s_allocation"
     }
@@ -88,7 +88,7 @@
       },
       "crv1_convergence_summary": {
         "path": "docs/CRV1_CONVERGENCE_SUMMARY.json",
-        "sha256": "51b20c1a43a4c2e4cbd8e5c2b884fa08010233bfa87d7e8dbc655ce6d24a3f7d"
+        "sha256": "71c308f047d8aa0f70bbd57d40c94de8ea666c29e773400bc78fce4f9686a060"
       },
       "tier15_rr_csv": {
         "path": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
@@ -116,8 +116,8 @@
       }
     },
     "reference_output": {
-      "path": "outputs/akd01-akd07/runs/crv1_release-10dbd5e11564/crv1_reference_populations_lines.json",
-      "sha256": "eab08dd5424488f0cc914e780fcf8c0c278c5c51006a532bb7bbed80f61e2c20",
+      "path": "outputs/akd01-akd07/runs/crv1_release-37fcb38fad53/crv1_reference_populations_lines.json",
+      "sha256": "671653dbd8e8247e0ac0e7084accc90a63fdf9c9f608f7cbddf6c2ceb0a7c357",
       "condition": "Te=2 eV, ne=1e17 m^-3, total=1e18 m^-3, fixed_ne"
     }
   },
@@ -179,8 +179,8 @@
       "visible_NIR_relative_change_M1_M2": 0.002340586199001011,
       "main_line_max_relative_change_M0_M1": 0.003814029248134142,
       "main_line_max_relative_change_M1_M2": 0.0017082006235561577,
-      "key_ratio_max_relative_change_M0_M1": 0.0389622857900952,
-      "key_ratio_max_relative_change_M1_M2": 0.004168149669187643,
+      "key_ratio_max_relative_change_M0_M1": 0.001448335076396899,
+      "key_ratio_max_relative_change_M1_M2": 0.001207658588531739,
       "tagged_cascade_rate_relative_change_M0_M1": 0.09333929095762751,
       "tagged_cascade_rate_relative_change_M1_M2": 0.012905171900898942,
       "net_high_rate_relative_change_M0_M1": 0.0933390913346672,
@@ -199,8 +199,8 @@
       "visible_NIR_relative_change_M1_M2": 0.004260261785542978,
       "main_line_max_relative_change_M0_M1": 0.0066202600199599245,
       "main_line_max_relative_change_M1_M2": 0.006698794584013393,
-      "key_ratio_max_relative_change_M0_M1": 0.07360809729255793,
-      "key_ratio_max_relative_change_M1_M2": 0.04724942546359218,
+      "key_ratio_max_relative_change_M0_M1": 0.005986343151594996,
+      "key_ratio_max_relative_change_M1_M2": 0.0029305898060287953,
       "tagged_cascade_rate_relative_change_M0_M1": 0.08082828630563985,
       "tagged_cascade_rate_relative_change_M1_M2": 0.008700886964216153,
       "net_high_rate_relative_change_M0_M1": 0.1009193648787717,
@@ -222,14 +222,13 @@
       "visible_NIR_relative_change_M1_M2": 0.0034588191078732643,
       "main_line_max_relative_change_M0_M1": 0.016435028077988006,
       "main_line_max_relative_change_M1_M2": 0.012443491204505911,
-      "key_ratio_max_relative_change_M0_M1": 0.47649565838244445,
-      "key_ratio_max_relative_change_M1_M2": 0.07961668965232621,
+      "key_ratio_max_relative_change_M0_M1": 0.020542841215215272,
+      "key_ratio_max_relative_change_M1_M2": 0.0066780161422072045,
       "tagged_cascade_rate_relative_change_M0_M1": 0.017818146305342956,
       "tagged_cascade_rate_relative_change_M1_M2": 0.0014698543341138612,
       "net_high_rate_relative_change_M0_M1": 0.10781527692350641,
       "net_high_rate_relative_change_M1_M2": 0.019648523630336052,
       "failed_criteria": [
-        "M0_to_M1:key_line_ratio_change_le_10pct",
         "M0_to_M1:net_high_effective_rate_change_le_10pct"
       ]
     },
@@ -245,8 +244,8 @@
       "visible_NIR_relative_change_M1_M2": 0.004330027170631617,
       "main_line_max_relative_change_M0_M1": 0.014510477428372383,
       "main_line_max_relative_change_M1_M2": 0.00451405763146341,
-      "key_ratio_max_relative_change_M0_M1": 0.031090486942277337,
-      "key_ratio_max_relative_change_M1_M2": 0.003123122680417152,
+      "key_ratio_max_relative_change_M0_M1": 0.0018319202323866573,
+      "key_ratio_max_relative_change_M1_M2": 0.0019272166974069267,
       "tagged_cascade_rate_relative_change_M0_M1": 0.08176983269319725,
       "tagged_cascade_rate_relative_change_M1_M2": 0.011124897558426921,
       "net_high_rate_relative_change_M0_M1": 0.08242375867789586,
@@ -265,8 +264,8 @@
       "visible_NIR_relative_change_M1_M2": 0.005168210639877658,
       "main_line_max_relative_change_M0_M1": 0.012032383872701283,
       "main_line_max_relative_change_M1_M2": 0.020209149590828233,
-      "key_ratio_max_relative_change_M0_M1": 0.05897075239051773,
-      "key_ratio_max_relative_change_M1_M2": 0.0404532150936353,
+      "key_ratio_max_relative_change_M0_M1": 0.007060021341912742,
+      "key_ratio_max_relative_change_M1_M2": 0.0035001296401067942,
       "tagged_cascade_rate_relative_change_M0_M1": 0.0674922778422705,
       "tagged_cascade_rate_relative_change_M1_M2": 0.006668189215301999,
       "net_high_rate_relative_change_M0_M1": 0.0516898331659034,
@@ -287,8 +286,8 @@
       "visible_NIR_relative_change_M1_M2": 0.01537673842022895,
       "main_line_max_relative_change_M0_M1": 0.15959170352127686,
       "main_line_max_relative_change_M1_M2": 0.0663586617111837,
-      "key_ratio_max_relative_change_M0_M1": 0.4068980577566156,
-      "key_ratio_max_relative_change_M1_M2": 0.09331370414364624,
+      "key_ratio_max_relative_change_M0_M1": 0.023201140406175248,
+      "key_ratio_max_relative_change_M1_M2": 0.0064296195797395265,
       "tagged_cascade_rate_relative_change_M0_M1": 0.0006527924101440008,
       "tagged_cascade_rate_relative_change_M1_M2": 0.0050446688352301485,
       "net_high_rate_relative_change_M0_M1": 0.11968747463531375,
@@ -296,7 +295,6 @@
       "failed_criteria": [
         "M0_to_M1:charge_fraction_max_change_pp_le_2",
         "M0_to_M1:main_nonweak_line_change_le_10pct",
-        "M0_to_M1:key_line_ratio_change_le_10pct",
         "M0_to_M1:net_high_effective_rate_change_le_10pct"
       ]
     },
@@ -312,7 +310,7 @@
       "visible_NIR_relative_change_M1_M2": 0.0018616559622935353,
       "main_line_max_relative_change_M0_M1": 0.033801500774428006,
       "main_line_max_relative_change_M1_M2": 0.003038242288742747,
-      "key_ratio_max_relative_change_M0_M1": 0.02500256002202512,
+      "key_ratio_max_relative_change_M0_M1": 0.0021211738722860963,
       "key_ratio_max_relative_change_M1_M2": 0.003012360095849081,
       "tagged_cascade_rate_relative_change_M0_M1": 0.07474570778327923,
       "tagged_cascade_rate_relative_change_M1_M2": 0.010202101862239701,
@@ -332,8 +330,8 @@
       "visible_NIR_relative_change_M1_M2": 0.0015535239261967064,
       "main_line_max_relative_change_M0_M1": 0.006238016886887918,
       "main_line_max_relative_change_M1_M2": 0.025868049883476282,
-      "key_ratio_max_relative_change_M0_M1": 0.04155327163096979,
-      "key_ratio_max_relative_change_M1_M2": 0.027786782466985297,
+      "key_ratio_max_relative_change_M0_M1": 0.007303078229578076,
+      "key_ratio_max_relative_change_M1_M2": 0.004460354395672312,
       "tagged_cascade_rate_relative_change_M0_M1": 0.0600434404256454,
       "tagged_cascade_rate_relative_change_M1_M2": 0.005735031907604516,
       "net_high_rate_relative_change_M0_M1": 0.001457552752678409,
@@ -352,14 +350,13 @@
       "visible_NIR_relative_change_M1_M2": 0.0006265306130319276,
       "main_line_max_relative_change_M0_M1": 0.004430174998120118,
       "main_line_max_relative_change_M1_M2": 0.0016978378311304334,
-      "key_ratio_max_relative_change_M0_M1": 0.341427776174194,
-      "key_ratio_max_relative_change_M1_M2": 0.09324576315588289,
+      "key_ratio_max_relative_change_M0_M1": 0.022400702438493496,
+      "key_ratio_max_relative_change_M1_M2": 0.007388092532235081,
       "tagged_cascade_rate_relative_change_M0_M1": 0.00580416010988888,
       "tagged_cascade_rate_relative_change_M1_M2": 0.006734349830587082,
       "net_high_rate_relative_change_M0_M1": 0.1764649405118472,
       "net_high_rate_relative_change_M1_M2": 0.05739348207504941,
       "failed_criteria": [
-        "M0_to_M1:key_line_ratio_change_le_10pct",
         "M0_to_M1:net_high_effective_rate_change_le_10pct"
       ]
     },
@@ -375,8 +372,8 @@
       "visible_NIR_relative_change_M1_M2": 0.005442438693783125,
       "main_line_max_relative_change_M0_M1": 0.05117012919237412,
       "main_line_max_relative_change_M1_M2": 0.007732464356117766,
-      "key_ratio_max_relative_change_M0_M1": 0.05282363870215872,
-      "key_ratio_max_relative_change_M1_M2": 0.008302871268271034,
+      "key_ratio_max_relative_change_M0_M1": 0.000490435842748749,
+      "key_ratio_max_relative_change_M1_M2": 0.0008403465473655018,
       "tagged_cascade_rate_relative_change_M0_M1": 0.094671578242751,
       "tagged_cascade_rate_relative_change_M1_M2": 0.013538547084605326,
       "net_high_rate_relative_change_M0_M1": 0.09628797814624537,
@@ -395,8 +392,8 @@
       "visible_NIR_relative_change_M1_M2": 0.01181747224596067,
       "main_line_max_relative_change_M0_M1": 0.26683497323594846,
       "main_line_max_relative_change_M1_M2": 0.08503075272092746,
-      "key_ratio_max_relative_change_M0_M1": 0.5293345397492272,
-      "key_ratio_max_relative_change_M1_M2": 0.1472892438923318,
+      "key_ratio_max_relative_change_M0_M1": 0.01804714214647436,
+      "key_ratio_max_relative_change_M1_M2": 0.006120167780841748,
       "tagged_cascade_rate_relative_change_M0_M1": 0.010568738236215045,
       "tagged_cascade_rate_relative_change_M1_M2": 0.006545122008277056,
       "net_high_rate_relative_change_M0_M1": 0.31501009115933437,
@@ -404,10 +401,8 @@
       "failed_criteria": [
         "M0_to_M1:charge_fraction_max_change_pp_le_2",
         "M0_to_M1:main_nonweak_line_change_le_10pct",
-        "M0_to_M1:key_line_ratio_change_le_10pct",
         "M0_to_M1:net_high_effective_rate_change_le_10pct",
-        "M1_to_M2:charge_fraction_max_change_pp_le_2",
-        "M1_to_M2:key_line_ratio_change_le_10pct"
+        "M1_to_M2:charge_fraction_max_change_pp_le_2"
       ]
     },
     {
@@ -422,18 +417,44 @@
       "visible_NIR_relative_change_M1_M2": 0.00150030819474368,
       "main_line_max_relative_change_M0_M1": 0.010501632772806312,
       "main_line_max_relative_change_M1_M2": 0.0039799878794377005,
-      "key_ratio_max_relative_change_M0_M1": 0.35028529462156555,
-      "key_ratio_max_relative_change_M1_M2": 0.09560268999362848,
+      "key_ratio_max_relative_change_M0_M1": 0.022356198775194902,
+      "key_ratio_max_relative_change_M1_M2": 0.007474565561755628,
       "tagged_cascade_rate_relative_change_M0_M1": 0.006961526800555294,
       "tagged_cascade_rate_relative_change_M1_M2": 0.007134949161473804,
       "net_high_rate_relative_change_M0_M1": 0.17728839187087678,
       "net_high_rate_relative_change_M1_M2": 0.05709402160219679,
       "failed_criteria": [
-        "M0_to_M1:key_line_ratio_change_le_10pct",
         "M0_to_M1:net_high_effective_rate_change_le_10pct"
       ]
     }
   ],
+  "key_line_registry": {
+    "ArI_811p75": {
+      "transition_id": "rad:ArI:T07->ArI:T02",
+      "species": "ArI",
+      "vacuum_nm": 811.7542,
+      "air_approx_nm": 811.53
+    },
+    "ArI_750p59": {
+      "transition_id": "rad:ArI:T15->ArI:T05",
+      "species": "ArI",
+      "vacuum_nm": 750.5934,
+      "air_approx_nm": 750.39
+    },
+    "ArII_480p74": {
+      "transition_id": "rad:ArII:T24->ArII:T08",
+      "species": "ArII",
+      "vacuum_nm": 480.7363,
+      "air_approx_nm": 480.6
+    },
+    "ArII_434p93": {
+      "transition_id": "rad:ArII:T27->ArII:T08",
+      "species": "ArII",
+      "vacuum_nm": 434.9286,
+      "air_approx_nm": 434.81
+    }
+  },
+  "key_line_policy": "exact unique transition ID + species check; 434.93 nm vacuum (434.81 nm air) ArII line corrected from previous nearest-wavelength 432.93 nm confusion",
   "reference_metrics": {
     "fractions": {
       "ArI": 0.07404138440007627,
@@ -442,10 +463,10 @@
     },
     "visible_NIR_300_900_line_sum_W_m2_sr": 0.007448408411402347,
     "key_lines_W_m2_sr": {
-      "ArI_750p59": 1.887160214923857e-05,
       "ArI_811p75": 0.00020465807117731177,
-      "ArII_432p93": 4.689039823473598e-17,
-      "ArII_480p74": 0.0005871349288303569
+      "ArI_750p59": 1.887160214923857e-05,
+      "ArII_480p74": 0.0005871349288303569,
+      "ArII_434p93": 0.0008549992670132492
     },
     "tagged_RR_cascade_survival": {
       "total": {

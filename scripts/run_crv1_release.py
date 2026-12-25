@@ -12,6 +12,7 @@ from typing import Any
 from scripts.akd_common import ROOT, new_run_dir, sha256_file, write_csv, write_json
 from scripts.crv1_run import run_model
 from scripts.run_akd104_replayable_release import CONTRACT_EXPECTED_BLOB, _git
+from scripts.run_crv1_convergence import KEY_LINES
 
 TRACKED_SUMMARY = ROOT / "docs/CRV1_MODEL_SUMMARY.json"
 ASSEMBLY_SUMMARY = ROOT / "docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json"
@@ -145,6 +146,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "note": "Only conditions whose two successive extensions both meet the research numerical budget are inside the primary applicability domain; failed conditions carry explicit error ranges in domain_rows and must not be silently used.",
         },
         "domain_rows": domain_rows,
+        "key_line_registry": KEY_LINES,
+        "key_line_policy": "exact unique transition ID + species check; 434.93 nm vacuum (434.81 nm air) ArII line corrected from previous nearest-wavelength 432.93 nm confusion",
         "reference_metrics": {
             "fractions": ref["fractions"], "visible_NIR_300_900_line_sum_W_m2_sr": ref["visible_NIR_300_900_line_sum_W_m2_sr"],
             "key_lines_W_m2_sr": ref["key_lines_W_m2_sr"], "tagged_RR_cascade_survival": ref["tagged_RR_cascade_survival"],

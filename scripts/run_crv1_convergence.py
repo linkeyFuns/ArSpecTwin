@@ -30,7 +30,12 @@ TE_LIST = (1.0, 1.5, 2.0)
 NE_LIST = (1e16, 1e17, 1e18)
 TOTAL = 1e18
 HIGH_PREFIXES = ("ArI:AKD82_F", "ArI:AKD98_S")
-KEY_LINES_NM = {"ArI_750p59": 750.59, "ArI_811p75": 811.75, "ArII_432p93": 432.93, "ArII_480p74": 480.74}
+KEY_LINES = {
+    "ArI_811p75": {"transition_id": "rad:ArI:T07->ArI:T02", "species": "ArI", "vacuum_nm": 811.7542, "air_approx_nm": 811.53},
+    "ArI_750p59": {"transition_id": "rad:ArI:T15->ArI:T05", "species": "ArI", "vacuum_nm": 750.5934, "air_approx_nm": 750.39},
+    "ArII_480p74": {"transition_id": "rad:ArII:T24->ArII:T08", "species": "ArII", "vacuum_nm": 480.7363, "air_approx_nm": 480.60},
+    "ArII_434p93": {"transition_id": "rad:ArII:T27->ArII:T08", "species": "ArII", "vacuum_nm": 434.9286, "air_approx_nm": 434.81},
+}
 BUDGET_MAX_FRAC_PP = 2.0
 BUDGET_MAX_REL = 0.10
 REQUIRED_CRITERIA = ("charge_fraction_max_change_pp_le_2", "visible_NIR_radiance_relative_change_le_10pct", "main_nonweak_line_change_le_10pct", "key_line_ratio_change_le_10pct", "tagged_cascade_effective_rate_change_le_10pct", "net_high_effective_rate_change_le_10pct")
@@ -191,7 +196,15 @@ def _metrics(ds: AtomicKineticDataset, solved: dict[str, Any], te: float, ne: fl
     visible_sum = float(sum(visible.values()))
     full_sum = float(sum(rad for _wl, rad in line_rad.values()))
     # key lines and main non-weak visible lines (top 10 with radiance >= 1% of max visible)
-    key_lines = {name: float(min(((abs(wl - target), rad) for _tid, (wl, rad) in line_rad.items()))[1]) for name, target in KEY_LINES_NM.items()}
+    key_lines = {}
+    for name, spec in KEY_LINES.items():
+        tid = spec["transition_id"]
+        if tid not in line_rad:
+            raise ValueError(f"key line transition missing from dataset: {tid}")
+        up_species = levels[idx[next(tr.upper_level_id for tr in ds.snapshot.transitions if tr.transition_id == tid)]].species
+        if up_species != spec["species"]:
+            raise ValueError(f"key line species mismatch for {tid}: {up_species} != {spec['species']}")
+        key_lines[name] = float(line_rad[tid][1])
     max_vis = max(visible.values()) if visible else 0.0
     main_lines = sorted([(tid, rad) for tid, rad in visible.items() if rad >= max_vis * 0.01], key=lambda kv: -kv[1])[:10]
     # tagged RR cascade survival response
@@ -250,7 +263,7 @@ def _metrics(ds: AtomicKineticDataset, solved: dict[str, Any], te: float, ne: fl
         "visible_NIR_300_900_line_sum_W_m2_sr": visible_sum,
         "full_band_line_sum_W_m2_sr": full_sum,
         "key_lines_W_m2_sr": key_lines,
-        "key_ratio_ArII_480p74_over_432p93": key_lines["ArII_480p74"] / max(key_lines["ArII_432p93"], 1e-300),
+        "key_ratio_ArII_480p74_over_434p93": key_lines["ArII_480p74"] / max(key_lines["ArII_434p93"], 1e-300),
         "key_ratio_ArI_811p75_over_750p59": key_lines["ArI_811p75"] / max(key_lines["ArI_750p59"], 1e-300),
         "main_lines": [{"transition_id": tid, "radiance_W_m2_sr": rad} for tid, rad in main_lines],
         "visible_line_radiances_W_m2_sr": {tid: rad for tid, (_wl, rad) in line_rad.items() if 300.0 <= _wl <= 900.0},
@@ -297,7 +310,7 @@ def _compare(prev: dict[str, Any], nxt: dict[str, Any]) -> dict[str, Any]:
     selected = sorted({row["transition_id"] for row in prev["main_lines"]} | {row["transition_id"] for row in nxt["main_lines"]})
     line_changes = {tid: _relative_change(float(prev_all.get(tid, 0.0)), float(nxt_all.get(tid, 0.0))) for tid in selected}
     max_line_rel = max(line_changes.values()) if line_changes else 0.0
-    ratio_keys = ("key_ratio_ArII_480p74_over_432p93", "key_ratio_ArI_811p75_over_750p59")
+    ratio_keys = ("key_ratio_ArII_480p74_over_434p93", "key_ratio_ArI_811p75_over_750p59")
     ratio_changes = {k: _relative_change(prev[k], nxt[k]) for k in ratio_keys}
     max_ratio_rel = max(ratio_changes.values())
     prev_s = prev["tagged_RR_cascade_survival"].get("total", {})
@@ -433,6 +446,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "date": "2026-12-25", "run_id": run_id, "output_root": output_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
         "model": {"source_dataset": s_asm["dataset"], "variants": structure},
+        "key_line_registry": KEY_LINES,
+        "key_line_policy": "exact unique transition ID + upper-level species check; vacuum/air wavelength recorded; no nearest-wavelength substitution; 432.93 nm vicinity weak ArI line is not the ArII 434.93 nm key line",
         "conditions": conds,
         "convergence_budget": {
             "charge_fraction_max_change_pp": BUDGET_MAX_FRAC_PP, "visible_NIR_radiance_relative_change": BUDGET_MAX_REL,

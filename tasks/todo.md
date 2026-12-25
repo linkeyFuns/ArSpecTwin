@@ -4499,3 +4499,31 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 ### 接续计划
 - 任务与起始提交：CR v1 最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：本轮修改统一数据集、收敛预算与可运行发布入口，需要固定提交复核｜交付与验收：绑定固定提交的复审记录、Ruff/mypy/定向 pytest/verify_textbook 与 CRV1_MODEL_SUMMARY 一致；本轮停止，不自动开新扩展。
+
+
+## 2026-12-25 CR v1.1-rc 复核、失败归因与高态审计专项
+
+### 改动
+- 新增 `scripts/run_crv11_p1_failure_attribution.py`、`scripts/run_crv11_p2_superlevel_audit.py`、`scripts/run_crv11_release.py`、`tests/test_crv11_closure.py`；更新 `scripts/run_crv1_convergence.py`（唯一跃迁 ID 键线与物种校验）、`scripts/crv1_run.py`（适用域/误差边界标记与 `--manifest`）、`scripts/run_crv1_release.py`；新增 `docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json`、`docs/CRV11_P2_SUPERLEVEL_EXPLICIT_AUDIT_SUMMARY.json`、`docs/CRV11_MODEL_SUMMARY.json`、`docs/CRV11_REPORT.zh.md`。
+- 未修改冻结契约、未替换生产默认、未降低严格门禁、未注入未核验 FAC/DR 数据；CR v1.1 原子数据集保持 CR v1 哈希 `0300b66c...e0d`（164 态）。
+
+### 能力
+- P0：修复 432.93/434.93 nm 混淆，键线改为唯一 ID `rad:ArII:T27->ArII:T08`（434.9286 nm 真空/434.81 nm 空气）、`rad:ArII:T24->ArII:T08`（480.7363/480.60）、`rad:ArI:T07->ArI:T02`、`rad:ArI:T15->ArI:T05`；12 工况重算，关键线比失败工况 5→0，严格通过率保持 5/12；入口输出 PRIMARY/SCANNED_RESTRICTED/OUT_OF_SCANNED 标记。
+- P1：7 个失败工况全部归因；5 个仅净高态速率相对超限（绝对净通量变化归一化总高态 RR 入流 1.7%–9.6%，标记级联率变化 ≤8.1%）；2 个真实物理阻塞（fixed_Te1.5_ne1e18、quasineutral_Te1.5）由 f_g 超能级高态耦合导致（分数 4.64/6.74pp、主线 16.0/26.7%、TBR 高态 +147%/+217%）。
+- P2：现有 AKD82 显式高态族散度审计，f_g 碰撞激发/退激发散度 18.46×/16.06×、d 系列 6.05×/7.95×；260 对超能级碰撞详细平衡最大相对误差 2.26e-16；未新跑 FAC，n≥10 f/g 与 20d 仍开放。
+- P3/P4：Arnold DR 约束与分配敏感性保留；AKD99 仍 11/12 歧义未注入；19 缺失 A（16 剩余/4 目标带优先）留档；CR v1.1-rc 版本哈希 `ce9598d2...dcd52`；明确未扩大主适用域，记录未解决物理与下一步最小任务。
+
+### 命令与结果
+- `.venv/Scripts/python.exe -m ruff check .`：通过；mypy 通过；`.venv/Scripts/python.exe -m pytest tests/test_crv11_closure.py tests/test_crv1_closure.py tests/test_akd93_104_closure.py tests/test_akd81_92_physics_benchmarks.py -q`：23 passed；`docs/textbook/verify_textbook.py`：通过；仓库检查全部 returncode=0。
+
+### 科学影响
+- 键线识别已按物种/真空空气/唯一 ID 固定，消除 5 个工况的伪线比失败；严格通过率仍为 5/12，不以外观 PASS 替代物理收敛。
+- 主导物理阻塞收敛为 f_g 超能级在 Te=1.5 eV 高密度/准中性下的碰撞/电离/TBR 强耦合（有显式族散度正反对照）；其余 5 个失败为净高态通量抵消放大相对误差，需同时报告绝对与总量归一化误差。
+- 本轮未扩大可信适用域；不宣称完成 CR v1.1 物理扩展。
+
+### 已知问题与未运行项
+- 未重算低能精细结构 DR FAC、未补 n≥10 f/g 与 20d、未重算代表性高态 FAC 碰撞/电离/TBR；AKD99 11/12 歧义与 4 条目标带缺失 A 仍待人工/唯一身份核定；无实验验证。
+- 独立只读复审需在固定提交后完成；本轮到达 CR v1.1-rc 交付点即停止，不自动开展论文或外围开发。
+
+### 接续计划
+- 任务与起始提交：CR v1.1 最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：修改键线识别、适用域标记、失败归因与发布哈希，需要固定提交复核｜交付与验收：固定提交复审记录、Ruff/mypy/定向 pytest/verify_textbook 与 CRV11_MODEL_SUMMARY 一致；下一步最小必要任务仅列于报告，不自动开启。
