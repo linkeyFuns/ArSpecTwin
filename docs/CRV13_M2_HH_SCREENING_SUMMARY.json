@@ -1,0 +1,737 @@
+{
+  "milestone": "CR v1.3 M2-03 high-state collision screening from existing populations and fluxes",
+  "date": "2026-12-26",
+  "run_id": "2a04aa4d37fe",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_hh_screening-2a04aa4d37fe",
+  "elapsed_s": 40.85562679998111,
+  "research_only": true,
+  "production_admission": false,
+  "reference_rate_coefficient": {
+    "source": "existing HI_BASE->HI_BASE excitation processes in the 306-state base (unchanged network)",
+    "temperature_eV": 1.5,
+    "count": 3655,
+    "min_m3_s": 6.148099999999987e-19,
+    "median_m3_s": 1.4936000000000023e-14,
+    "max_m3_s": 3.6067999999999994e-10
+  },
+  "conditions": {
+    "fixed_Te1.5_ne1e+18": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+18,
+      "gross_exchange_flux_m-3_s-1": 1.3430204144947057e+18,
+      "class_population_fraction": {
+        "SUPER": 4.3986684102965736e-08,
+        "HI_BASE": 2.5022345442830614e-07,
+        "HI_SPD_11_15": 3.1305029469708854e-08,
+        "HI_SPD_16_20": 1.1774511672477181e-08,
+        "HI_FG": 2.117410959108286e-08
+      },
+      "top_high_states": [
+        {
+          "state_id": "ArI:AKD98_S7_10_p",
+          "configuration": "3p5 n=7_10 l=p superlevel",
+          "class": "SUPER",
+          "population_fraction": 1.9463206372958324e-08
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 1.263630250438566e-08
+        },
+        {
+          "state_id": "ArI:AKD98_S7_10_d",
+          "configuration": "3p5 n=7_10 l=d superlevel",
+          "class": "SUPER",
+          "population_fraction": 9.780128753030835e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 9.2924676550672e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F015",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 8.759566115675371e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 8.57164952635489e-09
+        },
+        {
+          "state_id": "ArI:AKD98_S5_6_p",
+          "configuration": "3p5 n=5_6 l=p superlevel",
+          "class": "SUPER",
+          "population_fraction": 7.870453464386712e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 7.72098550745683e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 6.126885905280439e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F023",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 5.704835385101021e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 5.68849381647007e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F042",
+          "configuration": "3p5.4f1",
+          "class": "HI_BASE",
+          "population_fraction": 5.650556713836722e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 5.215112255198244e-09
+        },
+        {
+          "state_id": "ArI:AKD98_S7_10_s",
+          "configuration": "3p5 n=7_10 l=s superlevel",
+          "class": "SUPER",
+          "population_fraction": 4.838757152667473e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F052",
+          "configuration": "3p5.4d1",
+          "class": "HI_BASE",
+          "population_fraction": 4.738795816988835e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 4.732488028728669e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 4.5815269997953835e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 4.564978103298424e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 4.227909531625658e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F029",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 4.181165792279348e-09
+        }
+      ],
+      "missing_pair_screening": [
+        {
+          "lower_class": "HI_BASE",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 2.502234544283061e-07,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 3737337515341186.0,
+          "estimated_full_pair_flux_scale_at_k_ref": 5.3817660220913075e+17,
+          "full_pair_flux_scale_over_gross_exchange": 0.40072108837721043
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 3.130502946970889e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 467571920159572.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 6.7330356502978456e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.05013353168448347
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 3.130502946970889e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 467571920159572.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 6.078434962074444e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.0452594383262698
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 3.130502946970889e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 467571920159572.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 6.078434962074444e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.0452594383262698
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 2.1174109591082867e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 316256500852414.2,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.554093612274764e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.03390934019411897
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 2.1174109591082867e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 316256500852414.2,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.111334511081385e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.030612598786357408
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 2.1174109591082867e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 316256500852414.2,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.111334511081385e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.030612598786357408
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_BASE",
+          "lower_population_fraction": 2.1174109591082867e-08,
+          "upper_state_count": 86,
+          "estimated_one_partner_flux_scale_at_k_ref": 316256500852414.2,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.719805907330762e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.020251411504821053
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 1.1774511672477176e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 175864106340119.38,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.532443131297719e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01885632641146798
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 1.1774511672477176e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 175864106340119.38,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.286233382421552e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01702307245479748
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 1.1774511672477176e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 175864106340119.38,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.286233382421552e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01702307245479748
+        }
+      ]
+    },
+    "quasineutral_Te1.5": {
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_m3": 7.355309307962482e+17,
+      "gross_exchange_flux_m-3_s-1": 8.201286110647077e+17,
+      "class_population_fraction": {
+        "SUPER": 3.152529427018543e-08,
+        "HI_BASE": 2.1137452729053792e-07,
+        "HI_SPD_11_15": 2.9281302768815046e-08,
+        "HI_SPD_16_20": 1.0319162007214805e-08,
+        "HI_FG": 1.5290798672118817e-08
+      },
+      "top_high_states": [
+        {
+          "state_id": "ArI:AKD98_S7_10_p",
+          "configuration": "3p5 n=7_10 l=p superlevel",
+          "class": "SUPER",
+          "population_fraction": 1.3859876867875175e-08
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 1.071141583288435e-08
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 8.042140415887423e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F015",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 8.026382295778141e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 7.1627861987073176e-09
+        },
+        {
+          "state_id": "ArI:AKD98_S7_10_d",
+          "configuration": "3p5 n=7_10 l=d superlevel",
+          "class": "SUPER",
+          "population_fraction": 7.022899515432062e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 6.804479610986549e-09
+        },
+        {
+          "state_id": "ArI:AKD98_S5_6_p",
+          "configuration": "3p5 n=5_6 l=p superlevel",
+          "class": "SUPER",
+          "population_fraction": 5.635115792464057e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 5.191376765390445e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 4.7656672070466185e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F023",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 4.6510542009553254e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F042",
+          "configuration": "3p5.4f1",
+          "class": "HI_BASE",
+          "population_fraction": 4.481095759391264e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 4.472876797356133e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 4.271771421678485e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 4.1004704598208935e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 3.933628230866177e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F052",
+          "configuration": "3p5.4d1",
+          "class": "HI_BASE",
+          "population_fraction": 3.914955452433047e-09
+        },
+        {
+          "state_id": "ArI:CRV13_14p_tj0_r0",
+          "configuration": "3p5.14p1",
+          "class": "HI_SPD_11_15",
+          "population_fraction": 3.841678117655198e-09
+        },
+        {
+          "state_id": "ArI:CRV13_11p_tj0_r0",
+          "configuration": "3p5.11p1",
+          "class": "HI_SPD_11_15",
+          "population_fraction": 3.7346819809382055e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 3.71718814918254e-09
+        }
+      ],
+      "missing_pair_screening": [
+        {
+          "lower_class": "HI_BASE",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 2.1137452729053794e-07,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 2322137301889902.5,
+          "estimated_full_pair_flux_scale_at_k_ref": 3.34387771472146e+17,
+          "full_pair_flux_scale_over_gross_exchange": 0.4077260163354586
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 2.928130276881505e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 321681170758749.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.6322088589259944e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.05648149322473174
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 2.928130276881505e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 321681170758749.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.181855219863745e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.05099023693899393
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 2.928130276881505e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 321681170758749.6,
+          "estimated_full_pair_flux_scale_at_k_ref": 4.181855219863745e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.05099023693899393
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 1.5290798672118817e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 167983031954509.1,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.4189556601449308e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.0294948332189581
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 1.5290798672118817e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 167983031954509.1,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.1837794154086184e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.02662727998933718
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 1.5290798672118817e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 167983031954509.1,
+          "estimated_full_pair_flux_scale_at_k_ref": 2.1837794154086184e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.02662727998933718
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 1.03191620072148e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 113365178521542.86,
+          "estimated_full_pair_flux_scale_at_k_ref": 1.6324585707102172e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01990490940915872
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 1.03191620072148e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 113365178521542.86,
+          "estimated_full_pair_flux_scale_at_k_ref": 1.4737473207800572e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01796970988326829
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 1.03191620072148e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 113365178521542.86,
+          "estimated_full_pair_flux_scale_at_k_ref": 1.4737473207800572e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.01796970988326829
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_BASE",
+          "lower_population_fraction": 1.5290798672118817e-08,
+          "upper_state_count": 86,
+          "estimated_one_partner_flux_scale_at_k_ref": 167983031954509.1,
+          "estimated_full_pair_flux_scale_at_k_ref": 1.4446540748087782e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.017614969839099978
+        }
+      ]
+    },
+    "fixed_Te2_ne1e+17": {
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "gross_exchange_flux_m-3_s-1": 5.406419680669929e+16,
+      "class_population_fraction": {
+        "HI_BASE": 4.7953705507697714e-08,
+        "HI_SPD_11_15": 1.771124190517142e-08,
+        "HI_SPD_16_20": 5.86354943129214e-09,
+        "SUPER": 2.3851896256924093e-09,
+        "HI_FG": 2.3994992047109263e-09
+      },
+      "top_high_states": [
+        {
+          "state_id": "ArI:AKD82_F015",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 2.59326890077657e-09
+        },
+        {
+          "state_id": "ArI:CRV13_14p_tj0_r0",
+          "configuration": "3p5.14p1",
+          "class": "HI_SPD_11_15",
+          "population_fraction": 2.5775054100141255e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 2.208850842557567e-09
+        },
+        {
+          "state_id": "ArI:CRV13_11p_tj0_r0",
+          "configuration": "3p5.11p1",
+          "class": "HI_SPD_11_15",
+          "population_fraction": 2.1364878337709154e-09
+        },
+        {
+          "state_id": "ArI:CRV13_16p_tj0_r0",
+          "configuration": "3p5.16p1",
+          "class": "HI_SPD_16_20",
+          "population_fraction": 2.058880033832917e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F031",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 1.86512804153236e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 1.7619211040495475e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F030",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 1.7053402789652308e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 1.3237072068228222e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F025",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 1.140215173055686e-09
+        },
+        {
+          "state_id": "ArI:CRV13_12p_tj0_r0",
+          "configuration": "3p5.12p1",
+          "class": "HI_SPD_11_15",
+          "population_fraction": 1.1229967130447856e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F033",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 1.05033433625183e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F034",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 1.0412006684866031e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 1.020753029856067e-09
+        },
+        {
+          "state_id": "ArI:AKD82_F028",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 9.662262244919479e-10
+        },
+        {
+          "state_id": "ArI:CRV13_18p_tj0_r0",
+          "configuration": "3p5.18p1",
+          "class": "HI_SPD_16_20",
+          "population_fraction": 9.458176656910947e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "configuration": "3p5.5s1",
+          "class": "HI_BASE",
+          "population_fraction": 9.271793681219726e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F035",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 9.254071649790063e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "configuration": "3p5.3d1",
+          "class": "HI_BASE",
+          "population_fraction": 8.962818793178351e-10
+        },
+        {
+          "state_id": "ArI:AKD82_F060",
+          "configuration": "3p5.5p1",
+          "class": "HI_BASE",
+          "population_fraction": 8.888975982376247e-10
+        }
+      ],
+      "missing_pair_screening": [
+        {
+          "lower_class": "HI_BASE",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 4.7953705507697694e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 71623654546297.39,
+          "estimated_full_pair_flux_scale_at_k_ref": 1.0313806254666824e+16,
+          "full_pair_flux_scale_over_gross_exchange": 0.19076961952366975
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 1.7711241905171406e-08,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 26453510909564.055,
+          "estimated_full_pair_flux_scale_at_k_ref": 3809305570977224.0,
+          "full_pair_flux_scale_over_gross_exchange": 0.07045893208396281
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 1.7711241905171406e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 26453510909564.055,
+          "estimated_full_pair_flux_scale_at_k_ref": 3438956418243327.0,
+          "full_pair_flux_scale_over_gross_exchange": 0.0636087581313553
+        },
+        {
+          "lower_class": "HI_SPD_11_15",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 1.7711241905171406e-08,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 26453510909564.055,
+          "estimated_full_pair_flux_scale_at_k_ref": 3438956418243327.0,
+          "full_pair_flux_scale_over_gross_exchange": 0.0636087581313553
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 5.863549431292141e-09,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 8757797430577.955,
+          "estimated_full_pair_flux_scale_at_k_ref": 1261122830003225.5,
+          "full_pair_flux_scale_over_gross_exchange": 0.023326395368680575
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 5.863549431292141e-09,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 8757797430577.955,
+          "estimated_full_pair_flux_scale_at_k_ref": 1138513665975134.2,
+          "full_pair_flux_scale_over_gross_exchange": 0.0210585513745033
+        },
+        {
+          "lower_class": "HI_SPD_16_20",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 5.863549431292141e-09,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 8757797430577.955,
+          "estimated_full_pair_flux_scale_at_k_ref": 1138513665975134.2,
+          "full_pair_flux_scale_over_gross_exchange": 0.0210585513745033
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_FG",
+          "lower_population_fraction": 2.3994992047109263e-09,
+          "upper_state_count": 144,
+          "estimated_one_partner_flux_scale_at_k_ref": 3583892012156.245,
+          "estimated_full_pair_flux_scale_at_k_ref": 516080449750499.3,
+          "full_pair_flux_scale_over_gross_exchange": 0.009545697156950085
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_11_15",
+          "lower_population_fraction": 2.3994992047109263e-09,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 3583892012156.245,
+          "estimated_full_pair_flux_scale_at_k_ref": 465905961580311.9,
+          "full_pair_flux_scale_over_gross_exchange": 0.008617643266691049
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_SPD_16_20",
+          "lower_population_fraction": 2.3994992047109263e-09,
+          "upper_state_count": 130,
+          "estimated_one_partner_flux_scale_at_k_ref": 3583892012156.245,
+          "estimated_full_pair_flux_scale_at_k_ref": 465905961580311.9,
+          "full_pair_flux_scale_over_gross_exchange": 0.008617643266691049
+        },
+        {
+          "lower_class": "HI_FG",
+          "upper_class": "HI_BASE",
+          "lower_population_fraction": 2.3994992047109263e-09,
+          "upper_state_count": 86,
+          "estimated_one_partner_flux_scale_at_k_ref": 3583892012156.245,
+          "estimated_full_pair_flux_scale_at_k_ref": 308214713045437.06,
+          "full_pair_flux_scale_over_gross_exchange": 0.005700902468734078
+        }
+      ]
+    }
+  },
+  "checks": {
+    "reference_high_high_ce_rate_available": true,
+    "screening_computed_for_key_conditions": true,
+    "top_high_states_identified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Screening scales use a median existing high-high CE rate coefficient as proxy; they identify priority classes and do not replace targeted FAC calculations.",
+    "The full-pair flux scale multiplies the median existing high-high rate coefficient by every upper-state count and is an upper-bound proxy, not a rate calculation; HI_BASE->HI_FG is the largest missing class (about 40% of gross exchange at Te=1.5 eV), followed by HI_SPD<->HI_FG and HI_SPD internal classes (about 5%). Targeted FAC for these classes was not run in this round because a single 5252-transition 153-level chunk took about 50 minutes of FAC wall time."
+  ]
+}

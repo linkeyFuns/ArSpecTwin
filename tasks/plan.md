@@ -1480,3 +1480,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 - 范围：同源同截断显式/约化序列；准中性电子密度反馈分离；同截断显式/约化交叉验证；不新增 FAC/n>20/外围模块。
 - 验收：`docs/CRV13_M1_CONTROLS_SUMMARY.json` 全检查通过、`docs/CRV13_M1_CONTROLS_REPORT.zh.md`、`tests/test_crv13_m1_controls.py`；显式/约化序列仍不优于 v1.2 时保留默认；M2 最小补 CE/19p 映射后再评估。
+
+## CR v1.3 M2–M3 碰撞通道补全与物理收敛登记（2026-12-26）
+
+- 范围：M2-01 五模型通道覆盖与超能级拆除审计；M2-02 完整 11 组低态 FAC CE（分块并行，26260 对）与 19p/20p J=0 混合重叠映射；M2-03 高态间碰撞筛选；M3-01 电离/TBR 审计；M3-02 辐射级联审计与 M2 单因素替换；M3-03 精确稳态块消元交叉验证与三态验收；M3-04 同源截断 A/B 段 12 工况回归；资产清单与报告。
+- 验收：`docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json`、`docs/CRV13_M2_ASSEMBLY_SUMMARY.json`、`docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json`、`docs/CRV13_M2_HH_SCREENING_SUMMARY.json`、`docs/CRV13_M3_*_SUMMARY.json`、`docs/CRV13_M2_M3_ASSET_MANIFEST.json`、`docs/CRV13_M2_M3_REPORT.zh.md`、`tests/test_crv13_m2_m3_closure.py`、`tests/test_crv13_m3_exact_reduction.py`；原 2pp/10% 预算未改，若未优于 v1.2 则保留默认参考。
+- 约束：不扩展 n>20、不扩展价态（Ar III 仅边界）、不伪造数据、不覆盖 CR v1.2 冻结证据、不自动合并 PR。

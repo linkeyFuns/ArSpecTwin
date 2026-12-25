@@ -1,0 +1,3467 @@
+{
+  "milestone": "CR v1.3 M2-01 quantified collisional-radiative channel coverage audit (B306/S15/E20/R15/R20)",
+  "date": "2026-12-25",
+  "run_id": "4d8277d4ea6c",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_audit-4d8277d4ea6c",
+  "elapsed_s": 9.328551199985668,
+  "research_only": true,
+  "production_admission": false,
+  "models": {
+    "B306": {
+      "level_count": 306,
+      "transition_count": 20984,
+      "process_count": 18483,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "LOW": 15,
+        "SUPER_11_15": 3,
+        "SUPER_16_20": 3,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_11_15|rr": 6,
+        "ArII|SUPER_11_15|tbr": 6,
+        "ArII|SUPER_16_20|rr": 6,
+        "ArII|SUPER_16_20|tbr": 6,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_11_15|excitation": 48,
+        "HI_BASE|SUPER_16_20|excitation": 48,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_11_15|excitation": 12,
+        "LOW|SUPER_16_20|excitation": 12,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_11_15|ArII|ionization": 6,
+        "SUPER_11_15|HI_BASE|deexcitation": 48,
+        "SUPER_11_15|HI_BASE|radiative": 41,
+        "SUPER_11_15|LOW|deexcitation": 12,
+        "SUPER_11_15|LOW|radiative": 33,
+        "SUPER_16_20|ArII|ionization": 6,
+        "SUPER_16_20|HI_BASE|deexcitation": 48,
+        "SUPER_16_20|HI_BASE|radiative": 41,
+        "SUPER_16_20|LOW|deexcitation": 12,
+        "SUPER_16_20|LOW|radiative": 33,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "S15": {
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 27047,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "HI_SPD_11_15": 130,
+        "LOW": 15,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|HI_SPD_11_15|rr": 260,
+        "ArII|HI_SPD_11_15|tbr": 260,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|HI_SPD_11_15|excitation": 2080,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "HI_SPD_11_15|ArII|ionization": 260,
+        "HI_SPD_11_15|HI_BASE|deexcitation": 2080,
+        "HI_SPD_11_15|HI_BASE|radiative": 9304,
+        "HI_SPD_11_15|HI_FG|radiative": 7527,
+        "HI_SPD_11_15|HI_SPD_11_15|radiative": 7012,
+        "HI_SPD_11_15|LOW|deexcitation": 1950,
+        "HI_SPD_11_15|LOW|radiative": 1775,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|HI_SPD_11_15|excitation": 1950,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "E20": {
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 35825,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "HI_SPD_11_15": 130,
+        "HI_SPD_16_20": 130,
+        "LOW": 15,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|HI_SPD_11_15|rr": 260,
+        "ArII|HI_SPD_11_15|tbr": 260,
+        "ArII|HI_SPD_16_20|rr": 260,
+        "ArII|HI_SPD_16_20|tbr": 260,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|HI_SPD_11_15|excitation": 2080,
+        "HI_BASE|HI_SPD_16_20|excitation": 2064,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "HI_SPD_11_15|ArII|ionization": 260,
+        "HI_SPD_11_15|HI_BASE|deexcitation": 2080,
+        "HI_SPD_11_15|HI_BASE|radiative": 9304,
+        "HI_SPD_11_15|HI_FG|radiative": 7527,
+        "HI_SPD_11_15|HI_SPD_11_15|radiative": 7012,
+        "HI_SPD_11_15|HI_SPD_16_20|radiative": 3455,
+        "HI_SPD_11_15|LOW|deexcitation": 1950,
+        "HI_SPD_11_15|LOW|radiative": 1775,
+        "HI_SPD_16_20|ArII|ionization": 260,
+        "HI_SPD_16_20|HI_BASE|deexcitation": 2064,
+        "HI_SPD_16_20|HI_BASE|radiative": 9164,
+        "HI_SPD_16_20|HI_FG|radiative": 7269,
+        "HI_SPD_16_20|HI_SPD_11_15|radiative": 10978,
+        "HI_SPD_16_20|HI_SPD_16_20|radiative": 7147,
+        "HI_SPD_16_20|LOW|deexcitation": 1935,
+        "HI_SPD_16_20|LOW|radiative": 1793,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|HI_SPD_11_15|excitation": 1950,
+        "LOW|HI_SPD_16_20|excitation": 1935,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "R15": {
+      "level_count": 303,
+      "transition_count": 21477,
+      "process_count": 18411,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "LOW": 15,
+        "SUPER_11_15": 3,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_11_15|rr": 6,
+        "ArII|SUPER_11_15|tbr": 6,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_11_15|excitation": 48,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_11_15|excitation": 45,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_11_15|ArII|ionization": 6,
+        "SUPER_11_15|HI_BASE|deexcitation": 48,
+        "SUPER_11_15|HI_BASE|radiative": 258,
+        "SUPER_11_15|HI_FG|radiative": 335,
+        "SUPER_11_15|LOW|deexcitation": 45,
+        "SUPER_11_15|LOW|radiative": 45,
+        "SUPER_11_15|SUPER_11_15|radiative": 3,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "R20": {
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 18615,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "LOW": 15,
+        "SUPER_11_15": 3,
+        "SUPER_16_20": 3,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_11_15|rr": 6,
+        "ArII|SUPER_11_15|tbr": 6,
+        "ArII|SUPER_16_20|rr": 6,
+        "ArII|SUPER_16_20|tbr": 6,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_11_15|excitation": 48,
+        "HI_BASE|SUPER_16_20|excitation": 48,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_11_15|excitation": 45,
+        "LOW|SUPER_16_20|excitation": 45,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_11_15|ArII|ionization": 6,
+        "SUPER_11_15|HI_BASE|deexcitation": 48,
+        "SUPER_11_15|HI_BASE|radiative": 258,
+        "SUPER_11_15|HI_FG|radiative": 335,
+        "SUPER_11_15|LOW|deexcitation": 45,
+        "SUPER_11_15|LOW|radiative": 45,
+        "SUPER_11_15|SUPER_11_15|radiative": 3,
+        "SUPER_16_20|ArII|ionization": 6,
+        "SUPER_16_20|HI_BASE|deexcitation": 48,
+        "SUPER_16_20|HI_BASE|radiative": 253,
+        "SUPER_16_20|HI_FG|radiative": 327,
+        "SUPER_16_20|LOW|deexcitation": 45,
+        "SUPER_16_20|LOW|radiative": 45,
+        "SUPER_16_20|SUPER_11_15|radiative": 9,
+        "SUPER_16_20|SUPER_16_20|radiative": 3,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "M2E20_ce11_explicit": {
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 72287,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "HI_SPD_11_15": 130,
+        "HI_SPD_16_20": 130,
+        "LOW": 15,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|HI_SPD_11_15|rr": 260,
+        "ArII|HI_SPD_11_15|tbr": 260,
+        "ArII|HI_SPD_16_20|rr": 260,
+        "ArII|HI_SPD_16_20|tbr": 260,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|HI_SPD_11_15|excitation": 11180,
+        "HI_BASE|HI_SPD_16_20|excitation": 11180,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "HI_SPD_11_15|ArII|ionization": 260,
+        "HI_SPD_11_15|HI_BASE|deexcitation": 11180,
+        "HI_SPD_11_15|HI_BASE|radiative": 9304,
+        "HI_SPD_11_15|HI_FG|radiative": 7527,
+        "HI_SPD_11_15|HI_SPD_11_15|radiative": 7012,
+        "HI_SPD_11_15|HI_SPD_16_20|radiative": 3455,
+        "HI_SPD_11_15|LOW|deexcitation": 1950,
+        "HI_SPD_11_15|LOW|radiative": 1775,
+        "HI_SPD_16_20|ArII|ionization": 260,
+        "HI_SPD_16_20|HI_BASE|deexcitation": 11180,
+        "HI_SPD_16_20|HI_BASE|radiative": 9164,
+        "HI_SPD_16_20|HI_FG|radiative": 7269,
+        "HI_SPD_16_20|HI_SPD_11_15|radiative": 10978,
+        "HI_SPD_16_20|HI_SPD_16_20|radiative": 7147,
+        "HI_SPD_16_20|LOW|deexcitation": 1950,
+        "HI_SPD_16_20|LOW|radiative": 1793,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|HI_SPD_11_15|excitation": 1950,
+        "LOW|HI_SPD_16_20|excitation": 1950,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    },
+    "M2E15_ce11_explicit": {
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 45247,
+      "level_counts_by_class": {
+        "ArII": 45,
+        "ArIII": 5,
+        "HI_BASE": 86,
+        "HI_FG": 144,
+        "HI_SPD_11_15": 130,
+        "LOW": 15,
+        "SUPER_5_6": 2,
+        "SUPER_7_10": 3
+      },
+      "channel_counts": {
+        "ArII|ArII|deexcitation": 981,
+        "ArII|ArII|excitation": 981,
+        "ArII|ArII|radiative": 182,
+        "ArII|ArIII|ionization": 135,
+        "ArII|HI_BASE|rr": 172,
+        "ArII|HI_BASE|tbr": 166,
+        "ArII|HI_FG|rr": 279,
+        "ArII|HI_FG|tbr": 279,
+        "ArII|HI_SPD_11_15|rr": 260,
+        "ArII|HI_SPD_11_15|tbr": 260,
+        "ArII|LOW|dr": 2,
+        "ArII|LOW|rr": 30,
+        "ArII|LOW|tbr": 30,
+        "ArII|SUPER_5_6|rr": 4,
+        "ArII|SUPER_5_6|tbr": 4,
+        "ArII|SUPER_7_10|rr": 6,
+        "ArII|SUPER_7_10|tbr": 6,
+        "ArIII|ArII|dr": 1,
+        "ArIII|ArII|rr": 1,
+        "ArIII|ArII|tbr": 135,
+        "ArIII|ArIII|deexcitation": 10,
+        "ArIII|ArIII|excitation": 10,
+        "ArIII|ArIII|radiative": 9,
+        "HI_BASE|ArII|ionization": 166,
+        "HI_BASE|HI_BASE|deexcitation": 3655,
+        "HI_BASE|HI_BASE|excitation": 3655,
+        "HI_BASE|HI_BASE|radiative": 3096,
+        "HI_BASE|HI_SPD_11_15|excitation": 11180,
+        "HI_BASE|LOW|deexcitation": 1290,
+        "HI_BASE|LOW|radiative": 1123,
+        "HI_BASE|SUPER_5_6|excitation": 28,
+        "HI_BASE|SUPER_7_10|excitation": 48,
+        "HI_FG|ArII|ionization": 279,
+        "HI_FG|HI_BASE|radiative": 7694,
+        "HI_FG|HI_FG|radiative": 7385,
+        "HI_FG|LOW|deexcitation": 2146,
+        "HI_FG|LOW|radiative": 1193,
+        "HI_SPD_11_15|ArII|ionization": 260,
+        "HI_SPD_11_15|HI_BASE|deexcitation": 11180,
+        "HI_SPD_11_15|HI_BASE|radiative": 9304,
+        "HI_SPD_11_15|HI_FG|radiative": 7527,
+        "HI_SPD_11_15|HI_SPD_11_15|radiative": 7012,
+        "HI_SPD_11_15|LOW|deexcitation": 1950,
+        "HI_SPD_11_15|LOW|radiative": 1775,
+        "LOW|ArII|ionization": 30,
+        "LOW|HI_BASE|excitation": 1290,
+        "LOW|HI_FG|excitation": 2146,
+        "LOW|HI_SPD_11_15|excitation": 1950,
+        "LOW|LOW|deexcitation": 54,
+        "LOW|LOW|excitation": 54,
+        "LOW|LOW|radiative": 31,
+        "LOW|SUPER_5_6|excitation": 12,
+        "LOW|SUPER_7_10|excitation": 12,
+        "SUPER_5_6|ArII|ionization": 4,
+        "SUPER_5_6|HI_BASE|deexcitation": 28,
+        "SUPER_5_6|HI_BASE|radiative": 27,
+        "SUPER_5_6|LOW|deexcitation": 12,
+        "SUPER_5_6|LOW|radiative": 22,
+        "SUPER_7_10|ArII|ionization": 6,
+        "SUPER_7_10|HI_BASE|deexcitation": 48,
+        "SUPER_7_10|HI_BASE|radiative": 41,
+        "SUPER_7_10|LOW|deexcitation": 12,
+        "SUPER_7_10|LOW|radiative": 33
+      },
+      "families_present": [
+        "deexcitation",
+        "dr",
+        "excitation",
+        "ionization",
+        "radiative",
+        "rr",
+        "tbr"
+      ]
+    }
+  },
+  "superlevel_replacement_audit": {
+    "rows": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 36,
+        "e20_explicit_band_channels": 2921,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3108,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 2838,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3108,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1968,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 1946,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 2392,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 941,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "explicit_band_to_other",
+        "family": "ionization",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "rr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "tbr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 16,
+        "e20_explicit_band_channels": 971,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 417,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1554,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 28,
+        "e20_explicit_band_channels": 1446,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1554,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p6",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 214,
+        "status": "reestablished"
+      }
+    ],
+    "removed_not_rebuilt_total": 156,
+    "reestablished_rows": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 36,
+        "e20_explicit_band_channels": 2921,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3108,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 2838,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3108,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1968,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 1946,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 2392,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 941,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "explicit_band_to_other",
+        "family": "ionization",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "rr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "tbr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 16,
+        "e20_explicit_band_channels": 971,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1036,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 417,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1554,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 28,
+        "e20_explicit_band_channels": 1446,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1554,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 518,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p6",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 214,
+        "status": "reestablished"
+      }
+    ],
+    "removed_not_rebuilt_rows": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      }
+    ],
+    "partially_reestablished_rows": []
+  },
+  "superlevel_replacement_audit_after_m2_ce11": {
+    "rows": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 36,
+        "e20_explicit_band_channels": 2921,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 2838,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1968,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 1946,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 2600,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 2392,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 2600,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 941,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "explicit_band_to_other",
+        "family": "ionization",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "rr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "tbr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 16,
+        "e20_explicit_band_channels": 971,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 417,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1560,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 28,
+        "e20_explicit_band_channels": 1446,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1560,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p6",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 214,
+        "status": "reestablished"
+      }
+    ],
+    "removed_not_rebuilt_total": 0,
+    "reestablished_rows": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 36,
+        "e20_explicit_band_channels": 2921,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 2838,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 4,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1968,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 1946,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 2600,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 2392,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 2600,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 941,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.5s1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 3120,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "explicit_band_to_other",
+        "family": "ionization",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "rr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5",
+        "direction": "other_to_explicit_band",
+        "family": "tbr",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 16,
+        "e20_explicit_band_channels": 971,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 1040,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 417,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<1/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1560,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 28,
+        "e20_explicit_band_channels": 1446,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4p",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 12,
+        "e20_explicit_band_channels": 1560,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 8,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p5.(2P*<3/2>).4s",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 520,
+        "status": "reestablished"
+      },
+      {
+        "other_configuration": "3s2.3p6",
+        "direction": "explicit_band_to_other",
+        "family": "radiative",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 214,
+        "status": "reestablished"
+      }
+    ],
+    "removed_not_rebuilt_rows": [],
+    "partially_reestablished_rows": []
+  },
+  "ce_pair_coverage": {
+    "B306": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "S15": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 2080,
+          "missing_pairs": 9100,
+          "coverage_fraction": 0.18604651162790697,
+          "status": "partial"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 16896,
+          "present_pairs": 0,
+          "missing_pairs": 16896,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "expected_pairs": 1824,
+          "present_pairs": 0,
+          "missing_pairs": 1824,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "E20": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 2080,
+          "missing_pairs": 9100,
+          "coverage_fraction": 0.18604651162790697,
+          "status": "partial"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 11180,
+          "present_pairs": 2064,
+          "missing_pairs": 9116,
+          "coverage_fraction": 0.18461538461538463,
+          "status": "partial"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 16896,
+          "present_pairs": 0,
+          "missing_pairs": 16896,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 17512,
+          "present_pairs": 0,
+          "missing_pairs": 17512,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "expected_pairs": 1824,
+          "present_pairs": 0,
+          "missing_pairs": 1824,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 12823,
+          "present_pairs": 0,
+          "missing_pairs": 12823,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "expected_pairs": 1208,
+          "present_pairs": 0,
+          "missing_pairs": 1208,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 4077,
+          "present_pairs": 0,
+          "missing_pairs": 4077,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 1950,
+          "present_pairs": 1935,
+          "missing_pairs": 15,
+          "coverage_fraction": 0.9923076923076923,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "R15": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "R20": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "M2E20_ce11_explicit": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 16896,
+          "present_pairs": 0,
+          "missing_pairs": 16896,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 17512,
+          "present_pairs": 0,
+          "missing_pairs": 17512,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "expected_pairs": 1824,
+          "present_pairs": 0,
+          "missing_pairs": 1824,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 12823,
+          "present_pairs": 0,
+          "missing_pairs": 12823,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "expected_pairs": 1208,
+          "present_pairs": 0,
+          "missing_pairs": 1208,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 4077,
+          "present_pairs": 0,
+          "missing_pairs": 4077,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "M2E15_ce11_explicit": {
+      "rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 16896,
+          "present_pairs": 0,
+          "missing_pairs": 16896,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "expected_pairs": 1824,
+          "present_pairs": 0,
+          "missing_pairs": 1824,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "expected_pairs": 105,
+          "present_pairs": 54,
+          "missing_pairs": 51,
+          "coverage_fraction": 0.5142857142857142,
+          "status": "partial"
+        }
+      ],
+      "complete_rows": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_BASE",
+          "expected_pairs": 3655,
+          "present_pairs": 3655,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 11180,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_BASE",
+          "expected_pairs": 1290,
+          "present_pairs": 1290,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 1950,
+          "present_pairs": 1950,
+          "missing_pairs": 0,
+          "coverage_fraction": 1.0,
+          "status": "complete"
+        }
+      ]
+    }
+  },
+  "high_state_ce_gaps": [
+    {
+      "model": "B306",
+      "from_class": "HI_BASE",
+      "to_class": "HI_FG",
+      "expected_pairs": 11732,
+      "present_pairs": 0,
+      "missing_pairs": 11732,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "B306",
+      "from_class": "HI_FG",
+      "to_class": "HI_BASE",
+      "expected_pairs": 652,
+      "present_pairs": 0,
+      "missing_pairs": 652,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "B306",
+      "from_class": "HI_FG",
+      "to_class": "HI_FG",
+      "expected_pairs": 10296,
+      "present_pairs": 0,
+      "missing_pairs": 10296,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "B306",
+      "from_class": "LOW",
+      "to_class": "HI_FG",
+      "expected_pairs": 2160,
+      "present_pairs": 2146,
+      "missing_pairs": 14,
+      "coverage_fraction": 0.9935185185185185,
+      "status": "partial"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_BASE",
+      "to_class": "HI_FG",
+      "expected_pairs": 11732,
+      "present_pairs": 0,
+      "missing_pairs": 11732,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_BASE",
+      "to_class": "HI_SPD_11_15",
+      "expected_pairs": 11180,
+      "present_pairs": 2080,
+      "missing_pairs": 9100,
+      "coverage_fraction": 0.18604651162790697,
+      "status": "partial"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_BASE",
+      "to_class": "HI_SPD_16_20",
+      "expected_pairs": 11180,
+      "present_pairs": 2064,
+      "missing_pairs": 9116,
+      "coverage_fraction": 0.18461538461538463,
+      "status": "partial"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_FG",
+      "to_class": "HI_BASE",
+      "expected_pairs": 652,
+      "present_pairs": 0,
+      "missing_pairs": 652,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_FG",
+      "to_class": "HI_FG",
+      "expected_pairs": 10296,
+      "present_pairs": 0,
+      "missing_pairs": 10296,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_11_15",
+      "expected_pairs": 16896,
+      "present_pairs": 0,
+      "missing_pairs": 16896,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_16_20",
+      "expected_pairs": 17512,
+      "present_pairs": 0,
+      "missing_pairs": 17512,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_FG",
+      "expected_pairs": 1824,
+      "present_pairs": 0,
+      "missing_pairs": 1824,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_11_15",
+      "expected_pairs": 8385,
+      "present_pairs": 0,
+      "missing_pairs": 8385,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_16_20",
+      "expected_pairs": 12823,
+      "present_pairs": 0,
+      "missing_pairs": 12823,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_FG",
+      "expected_pairs": 1208,
+      "present_pairs": 0,
+      "missing_pairs": 1208,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_11_15",
+      "expected_pairs": 4077,
+      "present_pairs": 0,
+      "missing_pairs": 4077,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_16_20",
+      "expected_pairs": 8385,
+      "present_pairs": 0,
+      "missing_pairs": 8385,
+      "coverage_fraction": 0.0,
+      "status": "absent"
+    },
+    {
+      "model": "E20",
+      "from_class": "LOW",
+      "to_class": "HI_FG",
+      "expected_pairs": 2160,
+      "present_pairs": 2146,
+      "missing_pairs": 14,
+      "coverage_fraction": 0.9935185185185185,
+      "status": "partial"
+    },
+    {
+      "model": "E20",
+      "from_class": "LOW",
+      "to_class": "HI_SPD_16_20",
+      "expected_pairs": 1950,
+      "present_pairs": 1935,
+      "missing_pairs": 15,
+      "coverage_fraction": 0.9923076923076923,
+      "status": "partial"
+    }
+  ],
+  "source_zero_rate_stats": {
+    "ci_blocks": 1001,
+    "ci_zero_rate_blocks": 0,
+    "rr_blocks": 1001,
+    "rr_zero_rate_blocks": 0,
+    "ce_blocks": 8060,
+    "ce_zero_rate_blocks": 0,
+    "position": "Zero-rate FAC blocks are source-data zeros retained in source evidence; absent processes are not silently interpreted as physical zero."
+  },
+  "open_boundaries": {
+    "dr_final_state_high": {
+      "present_dr_channels_E20": 3,
+      "status": "unresolved_low_energy_fine_structure",
+      "note": "DR final-state branching to high states is not state-resolved; Arnold total DR constraint retained."
+    },
+    "high_high_ce": {
+      "rows": [
+        {
+          "model": "B306",
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "B306",
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "B306",
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "B306",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "expected_pairs": 11732,
+          "present_pairs": 0,
+          "missing_pairs": 11732,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 11180,
+          "present_pairs": 2080,
+          "missing_pairs": 9100,
+          "coverage_fraction": 0.18604651162790697,
+          "status": "partial"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_BASE",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 11180,
+          "present_pairs": 2064,
+          "missing_pairs": 9116,
+          "coverage_fraction": 0.18461538461538463,
+          "status": "partial"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "expected_pairs": 652,
+          "present_pairs": 0,
+          "missing_pairs": 652,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "expected_pairs": 10296,
+          "present_pairs": 0,
+          "missing_pairs": 10296,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 16896,
+          "present_pairs": 0,
+          "missing_pairs": 16896,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 17512,
+          "present_pairs": 0,
+          "missing_pairs": 17512,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "expected_pairs": 1824,
+          "present_pairs": 0,
+          "missing_pairs": 1824,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 12823,
+          "present_pairs": 0,
+          "missing_pairs": 12823,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "expected_pairs": 1208,
+          "present_pairs": 0,
+          "missing_pairs": 1208,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "expected_pairs": 4077,
+          "present_pairs": 0,
+          "missing_pairs": 4077,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 8385,
+          "present_pairs": 0,
+          "missing_pairs": 8385,
+          "coverage_fraction": 0.0,
+          "status": "absent"
+        },
+        {
+          "model": "E20",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "expected_pairs": 2160,
+          "present_pairs": 2146,
+          "missing_pairs": 14,
+          "coverage_fraction": 0.9935185185185185,
+          "status": "partial"
+        },
+        {
+          "model": "E20",
+          "from_class": "LOW",
+          "to_class": "HI_SPD_16_20",
+          "expected_pairs": 1950,
+          "present_pairs": 1935,
+          "missing_pairs": 15,
+          "coverage_fraction": 0.9923076923076923,
+          "status": "partial"
+        }
+      ],
+      "status": "not_computed",
+      "note": "No high-state-to-high-state collisional excitation is present for HI_FG and HI_SPD classes; see ce_pair_coverage rows."
+    },
+    "fg_to_spd_ce": {
+      "status": "not_computed",
+      "note": "HI_FG lower states to HI_SPD upper states have no CE channels."
+    },
+    "unmapped_ce_19p_20p_j0": {
+      "total_ce_blocks": 8060,
+      "skipped_blocks": 31,
+      "skipped_by_unmapped_state": [
+        {
+          "unmapped_state_id": "ArI:CRV13_19p_tj0_r1",
+          "two_j": 0,
+          "energy_eV_unshifted": 14.5911,
+          "fac_tail": "3p-1(1)1.19p-1(1)0",
+          "blocks": 31
+        }
+      ]
+    },
+    "superlevel_removed_not_rebuilt": [
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.3d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 24,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.4f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 2,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5f1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 6,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.5p1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 14,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "explicit_band_to_other",
+        "family": "deexcitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      },
+      {
+        "other_configuration": "3p5.6d1",
+        "direction": "other_to_explicit_band",
+        "family": "excitation",
+        "b306_superlevel_channels": 18,
+        "e20_explicit_band_channels": 0,
+        "status": "removed_not_rebuilt"
+      }
+    ]
+  },
+  "status_classification": {
+    "verified_present": [
+      "LOW->explicit high radiative transitions (FAC TR, A>0, energy-ordered)",
+      "ArII two-parent radiative recombination and paired three-body recombination for all 260 explicit n=11-20 s/p/d states",
+      "per-state ionization to both ArII 3p5 parent levels for all 260 explicit states",
+      "LOW/other-explicit-high -> n=11-20 s/p/d collisional excitation after M2 complete 11-group CE (see M2 assembly summary)"
+    ],
+    "uncomputed": [
+      "high-state-to-high-state CE: HI_SPD<->HI_SPD (n=11-15 internal, n=16-20 internal, cross-band) and HI_FG<->HI_SPD",
+      "HI_FG<->HI_FG and HI_FG<->HI_BASE collisional excitation (inherited gap from the 306-state base)",
+      "excitation-ionization to excited Ar II target levels (only the two Ar II 3p5 parents are FAC CI targets)"
+    ],
+    "unmapped": [
+      "chunk-structure 19p/20p J=0 CE blocks: 31 blocks skipped because the compact 83-level chunk structure labels a 19p J=0 state that is strongly mixed in the 505-level fast structure; resolved on the identical fast structure in M2 (see M2 assembly summary)"
+    ],
+    "truncated": [
+      "n>20 s/p/d tails are outside the explicit state space (not extended in this round)",
+      "f_g n>=10 RR/CE remain outside the computed channel set"
+    ],
+    "missing_data": [
+      "state-resolved DR final-state branching to high states (only total Arnold constraint retained)",
+      "open missing-A target lines recorded in CR v1.2 model summary (19 open / 16 after removal / 6 in 300-900 nm / 4 priority)"
+    ],
+    "real_zero_observed": {
+      "fac_ce_zero_rate_blocks": 0,
+      "fac_ci_zero_rate_blocks": 0,
+      "fac_rr_zero_rate_blocks": 0,
+      "note": "No zero-rate blocks were found in the checked FAC sources; missing channels are therefore classified as uncomputed/unmapped/truncated rather than physical zero."
+    }
+  },
+  "checks": {
+    "all_five_models_loaded": true,
+    "expected_level_counts": true,
+    "coverage_matrix_complete_for_all_models": true,
+    "removed_superlevel_channels_audited": true,
+    "m2_ce11_restores_removed_lower_groups": true,
+    "unmapped_ce_gap_quantified": true,
+    "zero_rate_source_stats_present": true,
+    "open_boundaries_explicit": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE"
+}

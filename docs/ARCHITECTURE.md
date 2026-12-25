@@ -359,3 +359,7 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 
 `scripts/run_crv13_m1_controls.py` 在冻结 CR v1.3 数据上构造同源同截断显式序列（C10 300 → S15 430 → E20 560）与约化序列（C10 → R15 303 → R20 306），并在准中性工况中把“固定基线自洽 ne 下的原子动力学变化”与“模型自洽 ne 变化反馈”分离；同时做同截断显式/约化交叉验证与低态布居/关键线比/净通量对照。原预算下显式同源 0/12、约化同源 1/12，不优于 v1.2 的 6/12，保留 v1.2 默认模型；未新增 FAC、n>20 或外围模块。详见 [M1 报告](CRV13_M1_CONTROLS_REPORT.zh.md)。
 
+
+## 16. CR v1.3 M2–M3 碰撞网络补全与物理收敛（2026-12-26）
+
+`scripts/run_crv13_m2_channel_audit.py` 生成 B306/S15/E20/R15/R20（含 M2 模型）逐状态类×通道族覆盖矩阵与超能级拆除/重建审计；`scripts/fac_inputs/crv13_m2_ce_full.py`（经 `run_crv13_m2_ce_chunks.sh` 并行 5 个 n 段）计算 11 组低态→n=11–20 s/p/d 的 FAC CE（每块 5252 条）；`scripts/run_crv13_m2_mixing_evidence.py` 用 fast/chunk 基组态混合重叠确定 19p/20p J=0 的 4→4 状态映射；`scripts/run_crv13_m2_assembly.py` 装配 M2E20/M2E15 显式与 M2R20/M2R15 统计权重约化模型（`arspectwin.simulate.cr_superlevel_reduction`）并记录输入哈希；`scripts/run_crv13_m2_hh_screening.py` 以既有高态间速率中位数为上界代理筛选缺失高态间 CE 类；`scripts/run_crv13_m3_ionization_tbr_audit.py`、`run_crv13_m3_radiative_audit.py`、`run_crv13_m3_onefactor.py` 分别审计电离/TBR、辐射级联与单因素通道替换；`arspectwin.kinetics.exact_reduction` + `scripts/run_crv13_m3_exact_reduction_study.py` 给出不求逆的精确稳态块消元参照（仅验证，不进生产路径）；`scripts/run_crv13_m3_cutoff_regression.py` 在更新速率上重算 12 工况并分 A（n10→15）/B（n15→20）段报告，保持原 2pp/10% 预算与 v1.2 默认参考（`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`）；`scripts/run_crv13_m2_m3_assets.py` 生成本地资产 SHA-256 清单并做隔离复制恢复校验。详见 [M2–M3 报告](CRV13_M2_M3_REPORT.zh.md)。

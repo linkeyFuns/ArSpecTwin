@@ -1032,3 +1032,16 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 准中性反馈分离：固定基线自洽 ne 下与模型自洽 ne 两步求解；quasineutral Te1.5 E20 总 ArI -6.61pp（固定 ne 原子动力学 -5.55pp、电子密度反馈 -1.05pp）；R20 总 -5.08pp（-4.27pp、-0.81pp）；Te1 ne 变化最大 +21.5% 但 ArI 总变化仅 -0.04pp。
 - [x] 同截断交叉验证：n=11–15 E/R 最大分数差 0.47/0.84pp（固定 A/quasi Te1.5），n=11–20 1.33/1.52pp；低态布居/关键线比/净通量/存活率均在摘要中逐项记录；全部 12 工况残差/守恒/准中性/非负验收通过；`tests/test_crv13_m1_controls.py` 2 passed。
 - [ ] 未闭合：M2 最小工作为补齐剩余 6 组低态 CE、修复 19p J=0 CE 映射并在同一控制协议下重算；暂不扩展 n>20，不开展 Paper；独立复审/PR 收尾。
+
+## 2026-12-26 CR v1.3 M2–M3 碰撞通道补全与物理收敛状态
+
+- [x] M2-01 通道覆盖审计：B306/S15/E20/R15/R20 + M2 模型逐状态类×通道族矩阵；M1 E20 拆除 n=11–20 超能级后 6 个未计算低态组（3d/4f/5d/5f/5p/6d）共 156 条激发/退激发通道未重建，M2 完整 CE 后 0 条未重建；19p J=0 31 块未映射与源数据零速率块统计显式记录；`docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json`。
+- [x] M2-02 完整 11 组 FAC CE：5 个 n 段分块并行（各 5252 条，CETABLE 2913–3353 s，墙钟约 56 分钟）共 26260 对（11 组 101 能级 × 260 显式上态），无未映射/重复/零速率块；旧 5 组重叠 8029 对中位速率比 1.072（5–95 分位 0.551–9.155，2 倍内 73.6%）；19p/20p J=0 用基混合重叠全局最优 4→4 映射（108→366,124→396,138→490,147→500）闭合 31 块缺口；装配 M2E20 560 / M2E15 430 / M2R20 306 / M2R15 303 态；`docs/CRV13_M2_ASSEMBLY_SUMMARY.json`、`docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json`。
+- [x] M2-03 高态间碰撞筛选：以既有 HI_BASE→HI_BASE 速率中位 1.494e-14 m3/s 为上界代理，HI_BASE→HI_FG 为最大缺失类（Te=1.5 固定 ne1e18 约占总交换 40.1%，准中性 40.8%），HI_SPD↔HI_FG 与 HI_SPD 内部约 5%；受计算预算限制未运行高态间 FAC，作为开放边界记录；`docs/CRV13_M2_HH_SCREENING_SUMMARY.json`。
+- [x] M3-01 电离/TBR 审计：520 CI + 520 配对 TBR；单位 m3/s 与 m6/s（密度幂次 2）；最小阈值 0.0398 eV、零阈值修补 0、阈值与 FAC/NIST 对齐最大偏差 6.7e-8 eV；双 Ar II 母态完整；TBR 详细平衡最大相对误差 0；代表高态独立 Maxwell 积分/打印速率比 0.878–1.018；模型 CI vs FAC 打印表最大相对差 3.3e-15；`docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json`。
+- [x] M3-02 辐射级联与单因素：E20 86260 条跃迁方向/能差/波长一致、无重复；260 新态均有出射辐射，寿命 9.97e-10–1.30e-05 s；FAC TR 逐组态计数一致；RR 520 双母态、DR 3 条约束保留；M2 数据单因素替换（固定 Te1.5 ne1e18 / 准中性 Te1.5）：RR 0.047/0.088pp、辐射级联 4.34/6.34pp、电离+TBR 6.22/10.04pp、碰撞 3.68/7.17pp；`docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json`、`docs/CRV13_M3_ONEFACTOR_SUMMARY.json`。
+- [x] M3-03 精确稳态约化：块消元线性求解（不求逆），E20 消元 260 显式态后重构与显式稳态布居差 ≤3.53e-11、分数差 ≤2.24e-9 pp、准中性 ne 差 ≤8.58e-12；R20 统计权重归并误差 1.325/0.326/1.291 pp（固定基线 ne）；L/H/I 三态测试 (125,117,98)/340 与 3/8、5/8 通过；`docs/CRV13_M3_EXACT_REDUCTION_SUMMARY.json`、`tests/test_crv13_m3_exact_reduction.py`。
+- [x] M3-04 同源截断回归（原 2pp/10% 预算）：A 段（C10→n≤15）显式/约化均 0/12（Te=1.5 分数变化 4.6–16.6pp）；B 段（n≤15→n≤20）显式 8/12、约化 12/12；两段联合 0/12；准中性 Te1.5 M2E20 相对 C10 的 ArI 总变化 -15.95pp（固定 ne -13.26pp、电子密度反馈 -2.69pp）；`docs/CRV13_M3_REGRESSION_SUMMARY.json`。
+- [x] 决策与交付：保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（默认 `crv12_306state` 未改、未注册 v1.3 默认）；报告 `docs/CRV13_M2_M3_REPORT.zh.md`；资产清单 `docs/CRV13_M2_M3_ASSET_MANIFEST.json`（45 项、隔离恢复 SHA-256 全一致）；`tests/test_crv13_m2_m3_closure.py` 9 项、`tests/test_crv13_m3_exact_reduction.py` 6 项通过。
+- [ ] 未闭合：高态间 CE（HI_BASE↔HI_FG 等）、激发-电离至激发 Ar II 能级、n>20 尾部、f_g n≥10 RR/CE、低能 DR 精细结构终态分支、缺失 A（19 项开放）与实验验证（E4–E6）。
+- [ ] 收尾：全量回归、独立只读审查与 PR 创建。
