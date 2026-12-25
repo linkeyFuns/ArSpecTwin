@@ -121,3 +121,19 @@ def test_crv11_fg_baseline_convergence_protocol() -> None:
         assert by[cond]["extension_1_remaining_fg_superlevels"]["charge_fraction_max_change_pp"] > 2.0
         assert by[cond]["extension_1_remaining_fg_superlevels"]["all_criteria_met"] is False
     assert s["research_only"] is True and s["production_admission"] is False
+
+
+def test_crv11_allfg_explicit_candidate_and_convergence() -> None:
+    c = _load("CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json")
+    g = _load("CRV11_ALLFG_CONVERGENCE_SUMMARY.json")
+    assert c["status"] == "PASS_RESEARCH_CANDIDATE" and all(c["checks"].values())
+    assert c["dataset"]["level_count"] == 306
+    assert c["mapping"]["new_states"] == 144
+    assert c["mapping"]["rr_parent_total_rel_change_at_2eV"]["ArII:T01"] < 1e-12
+    assert c["mapping"]["rr_parent_total_rel_change_at_2eV"]["ArII:T02"] < 1e-12
+    assert g["status"] == "PASS_RESEARCH_CANDIDATE" and all(g["checks"].values())
+    assert g["converged_condition_count"] == 6
+    assert "fixed_Te1_ne1e+18" in g["converged_conditions"]
+    assert "fixed_Te1.5_ne1e+18" in g["failed_conditions"]
+    assert "quasineutral_Te1.5" in g["failed_conditions"]
+    assert g["research_only"] is True and g["production_admission"] is False

@@ -1449,3 +1449,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 ## 显式 f_g 基准收敛复算登记（2026-12-25）
 
 - 新增证据 `docs/CRV11_FG_CONVERGENCE_SUMMARY.json`（PASS_RESEARCH_CANDIDATE）；N0→N1→N2 协议严格通过 5/12，未扩大主适用域；两个真实阻塞仍为剩余 f_g 超能级耦合（5.84pp/22.9%）；下一步需全 f_g 显式化或经核验高 n 渐近率。
+
+
+## 全 f_g 显式化收敛复算登记（2026-12-25）
+
+- 306 态全 f_g 候选 PASS_RESEARCH_CANDIDATE；全 f_g 基准 C→A→B 严格通过 6/12，两原始阻塞仍失败，主模型与适用域未替换；候选保留研究对抗/后续 CR v1.2 决策。

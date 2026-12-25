@@ -990,3 +990,8 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 ## 2026-12-25 显式 f_g 基准收敛复算状态
 
 - 新协议 N0→N1→N2（显式 6f/7f/6g/7g 纳入基准）：12 工况严格通过仍 5/12；fixed_Te1.5_ne1e18 与 quasineutral_Te1.5 仍由剩余 f_g 超能级导致 5.84pp/22.9% 变化，N1→N2 quasineutral Te1.5 分数 2.68pp 超限；主适用域未扩大。证据 `docs/CRV11_FG_CONVERGENCE_SUMMARY.json`；Te1 准中性稳健求根说明见报告 §7。
+
+
+## 2026-12-25 全 f_g 显式化收敛复算状态
+
+- 306 态全 f_g 候选（144 新态）SHA `9666e6d2...e72dd`，RR 父态和保持 ≤3.9e-16；全 f_g 基准 n 带扩展严格通过 6/12，两原始阻塞 fixed_Te1.5_ne1e18 与 quasineutral_Te1.5 仍失败（2.21/2.59pp 与 3.00/4.11pp）；主模型未替换，候选仅研究保留。证据 `docs/CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json`、`docs/CRV11_ALLFG_CONVERGENCE_SUMMARY.json`。

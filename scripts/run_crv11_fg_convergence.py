@@ -40,9 +40,26 @@ def _solve_quasi_robust(ds, te, total):
     except ValueError:
         components = _component_matrices(ds, te)
         state_ids = tuple(lv.level_id for lv in ds.snapshot.levels)
+        def _direct_solve(matrix):
+            n = matrix.shape[0]
+            A = matrix.copy()
+            b = np.zeros(n, dtype=np.float64)
+            A[-1, :] = 1.0
+            b[-1] = total
+            scale = np.linalg.norm(A, axis=1)
+            if np.any(scale == 0.0):
+                raise ValueError("empty equation")
+            pop = np.linalg.solve(A / scale[:, np.newaxis], b / scale)
+            resid = np.abs(matrix @ pop)
+            resid[-1] = 0.0
+            rel = float(np.max(resid) / max(float(np.max(np.abs(matrix))), 1e-300))
+            return {"population_m3": pop, "relative_residual": rel, "rank": n, "finite_nonnegative": bool(np.all(np.isfinite(pop)) and np.all(pop >= 0.0)), "max_matrix_population_abs": float(np.max(np.abs(matrix @ pop)))}
         def evaluate(ne):
             matrix = components["s-1"] + ne * components["m3/s"] + ne * ne * components["m6/s"]
-            solved = _solve_matrix(matrix, state_ids, total)
+            try:
+                solved = _solve_matrix(matrix, state_ids, total)
+            except ValueError:
+                solved = _direct_solve(matrix)
             q = _charge_density(ds, solved["population_m3"])
             return q - ne, matrix, solved
         lo = 1e12
