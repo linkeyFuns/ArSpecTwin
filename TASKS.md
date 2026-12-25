@@ -980,3 +980,8 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - P2 审计完成：显式 f_g 碰撞激发/退激发族散度 18.46×/16.06×；超能级碰撞详细平衡误差 2.26e-16；未新跑 FAC，n≥10 f/g/20d 保持开放。
 - CR v1.1-rc 固定：原子数据集哈希保持 `0300b66c...e0d`（164 态），版本哈希 `f6ec670b8de0ac760f8394011de350bd2ab53485a843d9cf4d2dc39c718798c2`；状态 `PASS_RESEARCH_CANDIDATE_DOMAIN_NOT_EXPANDED`；未扩大适用域且明确解释阻塞机制与正反对照。
 - 验证：Ruff/mypy/定向 pytest 23 passed/verify_textbook/仓库检查通过；待固定提交独立复审并更新 PR #63 CI。
+
+
+## 2026-12-25 CR v1.1 下一步显式 f_g 探测状态
+
+- 完成 6f/7f/6g/7g fast FAC 与缩减 CE；构建 212 态差异候选（SHA-256 `d6e9c31b...7fea4`），RR 父态通道和保持 ≤3.9e-16；旧 CR v1→候选三工况均满足预算，但 M0→候选在 two blockers 仍 5.57/8.50pp 超限，证明 f_g 态集贡献是真实阻塞，主适用域未扩大；候选未写入主模型/生产，仅研究保留。详见 `docs/CRV11_FG_EXPLICIT_CANDIDATE_SUMMARY.json` 与报告补记。

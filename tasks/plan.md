@@ -1439,3 +1439,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - P3/P4：CR v1.1-rc 版本哈希 `f6ec670b...798c2`；原子数据集保持 CR v1 哈希；未扩大域、未降门槛、未改生产默认；低能 DR/高 l/缺失 A 明示开放。
 - 证据：`docs/CRV11_MODEL_SUMMARY.json`、`docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json`、`docs/CRV11_P2_SUPERLEVEL_EXPLICIT_AUDIT_SUMMARY.json`、`docs/CRV11_REPORT.zh.md`；定向测试 23 passed。
 - 停止条件：到达 CR v1.1-rc 交付点后停止，不自动开展论文或外围开发。
+
+
+## CR v1.1 下一步显式 f_g 探测登记（2026-12-25）
+
+- 状态：PASS_RESEARCH_CANDIDATE（差异候选，非主模型）；212 态候选哈希 `d6e9c31b...7fea4`；旧 CR v1→候选满足预算，M0→候选两个真实阻塞工况仍 5.57/8.50pp 超限，主适用域未扩大；正式主模型与 CR v1.1 版本哈希保持不变。

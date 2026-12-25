@@ -87,3 +87,21 @@ def test_crv11_runnable_domain_flags_if_dataset_present() -> None:
     assert out["applicability_status"] == "OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED"
     assert out["scanned_condition"] is False
     assert out["applicability_warning"]
+
+
+def test_crv11_fg_explicit_candidate_and_m0_blocker() -> None:
+    s = _load("CRV11_FG_EXPLICIT_CANDIDATE_SUMMARY.json")
+    assert s["status"] == "PASS_RESEARCH_CANDIDATE"
+    assert all(s["checks"].values())
+    assert s["dataset"]["level_count"] == 212
+    assert s["mapping"]["new_states"] == 48
+    assert s["mapping"]["rr_parent_total_rel_change_at_2eV"]["ArII:T01"] < 1e-12
+    assert s["mapping"]["rr_parent_total_rel_change_at_2eV"]["ArII:T02"] < 1e-12
+    assert s["old_vs_new_all_criteria_met"] is True
+    assert s["m0_vs_new_all_criteria_met"] is False
+    for row in s["old_vs_new_conditions"]:
+        if row["condition"] in ("fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"):
+            assert row["all_criteria_met"] is True
+            assert row["m0_vs_new"]["all_criteria_met"] is False
+            assert row["m0_vs_new"]["charge_fraction_max_change_pp"] > 2.0
+    assert s["research_only"] is True and s["production_admission"] is False
