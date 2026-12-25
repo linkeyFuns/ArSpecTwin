@@ -83,7 +83,7 @@ def main() -> int:
     lines += [
         f"- 在高态间碰撞数据相同的条件下，n=10→15 截断效应（公平 A，显式 Te1.5 ne1e18）为 ArI {fair_a_fixed['fraction_delta_signed_pp']['ArI']:+.3f} pp、可见谱线 {fair_a_fixed['visible_NIR_abs_relative_change']*100:.2f}%、净高态率 {fair_a_fixed['net_high_effective_rate_abs_relative_change']*100:.2f}%，小于旧 A 的 {next(r for r in fair['comparisons']['old_A_explicit_C10_to_M5E15'] if r['condition']=='fixed_Te1.5_ne1e+18')['fraction_delta_signed_pp']['ArI']:+.3f} pp；但公平 A 仍仅 3/12 通过（固定 Te1.5 ne1e18 电荷分数差 {fair_a_fixed['charge_fraction_max_abs_change_pp']:.3f} pp 仍超 2 pp，主非弱线变化 {fair_a_fixed['main_nonweak_line_max_abs_relative_change']*100:.1f}% 超 10%），说明公平截断误差仍不可忽略，只是旧 A 的 0/12 主要由碰撞数据更新造成（C10 加高态间碰撞本身在 Te1.5 ne1e18 使 ArI {hh['fraction_delta_signed_pp']['ArI']:+.3f} pp、准中性 {hh_q['fraction_delta_signed_pp']['ArI']:+.3f} pp）。",
         "- 公平两段联合序列（C10_hh→M5E15→M5E20 显式与约化）均 {}/12，工况为 {}；不升级默认参考。".format(dom['fair_explicit_C10hh_M5E15_M5E20']['converged_count'], dom['fair_explicit_C10hh_M5E15_M5E20']['converged_conditions']),
-        "- 说明：表中 old_A 与 fair_A 使用同一修正目标模型 M5E15/M5R15，仅 C10 是否含高态间碰撞不同；与 M4-05 使用 M4E15/M4R15 的原结果一致到 1e-6 pp 量级。",
+        "- 说明：表中 old_A 与 fair_A 使用同一修正目标模型 M5E15/M5R15，仅 C10 是否含高态间碰撞不同；与 M4-05 使用 M4E15/M4R15 的原结果一致到 1e-5 pp 量级。",
         "",
         "## 3. M5-02 能级身份混合系数证据与独立速率核验",
         "",
