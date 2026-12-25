@@ -5,12 +5,13 @@
   "production_admission": false,
   "baseline_commit": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "branch": "codex/akd93-104-closure",
-  "head": "902f773dd897feacf8b159307c0004417a2472e3",
+  "head": "f02c626bdb147a1e45f89c605a3ee9d808aad705",
   "main_head": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "stack": {
-    "commits_ahead_of_main": 45,
+    "commits_ahead_of_main": 46,
     "behind_main": 0,
     "commits": [
+      "f02c626 docs: 回填R1验证结果与盘点证据",
       "902f773 fix: 落实R1独立审查意见并保持历史入口兼容",
       "3c0e5d9 feat: 完成R1架构收敛与306态高态角色纠错",
       "472df22 feat: 固化 CR v1.2-rc 306 态研究基准与适用域误差",
@@ -74,7 +75,7 @@
     },
     "docs": {
       "files": 1724,
-      "lines": 622356
+      "lines": 622357
     },
     "frontend": {
       "files": 53,
@@ -3274,10 +3275,7 @@
     "note": "outputs/, data raw/derived restricted assets and data/catalog are local-only and never uploaded."
   },
   "working_tree_status": [
-    "M TASKS.md",
-    " M docs/R1_ARCHITECTURE_INVENTORY.json",
-    " M docs/R1_ARCHITECTURE_REPORT.zh.md",
-    " M tasks/todo.md",
+    "M docs/R1_ARCHITECTURE_REPORT.zh.md",
     "?? data/catalog/"
   ],
   "core_research_modules": {

@@ -13,7 +13,7 @@
 - 纳入 R1 新文件后的工作树口径（文件数与行数明细以 `docs/R1_ARCHITECTURE_INVENTORY.json` 生成时点为准）：共 3603 个文件；`src` 531、`scripts` 185（153 个 Python 脚本）、`tests` 516、`docs` 1724、`configs` 277、`backend` 25、`frontend` 53、`workflows` 223、`tasks` 10、`data`（跟踪清单/夹具）40。
 - `main` 基线：3445 个跟踪文件、86 个脚本、497 个核心 Python 文件。
 - 脚本分类：权威活跃科研入口 3 个（`scripts/crv1_run.py`、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py`）；共享能力 2 个（`scripts/akd_common.py`、`scripts/check_architecture_compliance.py`）；可复现历史实验 90 个；支持/历史 58 个。
-- 脚本间依赖边 101 条；跨脚本私有符号导入 64 个脚本（全部为 AKD/ADH 历史研究脚本，保留原状用于复现，不代表活跃路径依赖）；活跃入口及 5 个核心模块对历史脚本、历史私有函数依赖为 0。
+- 101 个脚本存在脚本间依赖，共 301 条依赖边；跨脚本私有符号导入 64 个脚本（60 个可复现历史实验、4 个支持/历史，均为非活跃历史脚本，保留原状用于复现，不代表活跃路径依赖）；活跃入口及 5 个核心模块对历史脚本、历史私有函数依赖为 0。
 - 本地产物引用：39 个脚本直接提及 `outputs/` 或本机路径；`outputs/` 本地存在 327 个运行目录，均不跟踪、不上传。受限数据与备份继续仅本地管理。
 - PR 堆叠链实测（`gh pr list --state open`）：PR #60（base `main`）→ #61（base #60）→ #62（base #61）→ #63（base #62），当前均为 `OPEN / MERGEABLE`。本轮不自动合并、不强推或重写远端历史，合并顺序由负责人确认。
 
