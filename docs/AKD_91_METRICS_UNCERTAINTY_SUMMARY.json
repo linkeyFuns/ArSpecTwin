@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-91 physical metrics, nonnegative acceptance fix, true metastable/resonance statistics, independent process-flux closure and uncertainty budget",
   "date": "2026-12-25",
-  "run_id": "ebbc36b84de9",
-  "output_root": "outputs/akd01-akd07/runs/akd91-ebbc36b84de9",
-  "elapsed_s": 1.3059290000237525,
+  "run_id": "0fdff278bd9f",
+  "output_root": "outputs/akd01-akd07/runs/akd91-0fdff278bd9f",
+  "elapsed_s": 1.3031975000048988,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -58,20 +58,20 @@
       "visible_NIR_300_900_line_sum_W_m2_sr": 0.01194001273690757,
       "metastable_ArI_4s_state_ids": [
         "ArI:T02",
-        "ArI:T03",
         "ArI:T04"
       ],
       "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
         "ArI:T05"
       ],
-      "metastable_population_fraction": 2.581947382404364e-06,
-      "resonance_population_fraction": 9.098673527678646e-10,
+      "metastable_population_fraction": 2.579104618179021e-06,
+      "resonance_population_fraction": 3.752631578111019e-09,
       "metastable_population_m3": {
         "ArI:T02": 2352444403710.776,
-        "ArI:T03": 2842764225.343153,
         "ArI:T04": 226660214468.24423
       },
       "resonance_population_m3": {
+        "ArI:T03": 2842764225.343153,
         "ArI:T05": 909867352.7678642
       },
       "line_ratios": {
@@ -111,20 +111,20 @@
       "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103853099866,
       "metastable_ArI_4s_state_ids": [
         "ArI:T02",
-        "ArI:T03",
         "ArI:T04"
       ],
       "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
         "ArI:T05"
       ],
-      "metastable_population_fraction": 4.305912887711992e-06,
-      "resonance_population_fraction": 1.161026094986981e-09,
+      "metastable_population_fraction": 4.301164129938781e-06,
+      "resonance_population_fraction": 5.909783868198027e-09,
       "metastable_population_m3": {
         "ArI:T02": 3978245120176.7607,
-        "ArI:T03": 4748757773.211047,
         "ArI:T04": 322919009762.02155
       },
       "resonance_population_m3": {
+        "ArI:T03": 4748757773.211047,
         "ArI:T05": 1161026094.9869812
       },
       "line_ratios": {
@@ -164,20 +164,20 @@
       "visible_NIR_300_900_line_sum_W_m2_sr": 0.01194001273690757,
       "metastable_ArI_4s_state_ids": [
         "ArI:T02",
-        "ArI:T03",
         "ArI:T04"
       ],
       "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
         "ArI:T05"
       ],
-      "metastable_population_fraction": 2.581947382404364e-06,
-      "resonance_population_fraction": 9.098673527678646e-10,
+      "metastable_population_fraction": 2.579104618179021e-06,
+      "resonance_population_fraction": 3.752631578111019e-09,
       "metastable_population_m3": {
         "ArI:T02": 2352444403710.776,
-        "ArI:T03": 2842764225.343153,
         "ArI:T04": 226660214468.24423
       },
       "resonance_population_m3": {
+        "ArI:T03": 2842764225.343153,
         "ArI:T05": 909867352.7678642
       },
       "line_ratios": {
@@ -217,20 +217,20 @@
       "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691585283741,
       "metastable_ArI_4s_state_ids": [
         "ArI:T02",
-        "ArI:T03",
         "ArI:T04"
       ],
       "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
         "ArI:T05"
       ],
-      "metastable_population_fraction": 2.5975722076093e-06,
-      "resonance_population_fraction": 9.153734239898313e-10,
+      "metastable_population_fraction": 2.5947122402759657e-06,
+      "resonance_population_fraction": 3.77534075732457e-09,
       "metastable_population_m3": {
         "ArI:T02": 2366680479866.045,
-        "ArI:T03": 2859967333.3347387,
         "ArI:T04": 228031760409.92038
       },
       "resonance_population_m3": {
+        "ArI:T03": 2859967333.3347387,
         "ArI:T05": 915373423.9898312
       },
       "line_ratios": {
@@ -270,20 +270,20 @@
       "visible_NIR_300_900_line_sum_W_m2_sr": 0.007599912901864839,
       "metastable_ArI_4s_state_ids": [
         "ArI:T02",
-        "ArI:T03",
         "ArI:T04"
       ],
       "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
         "ArI:T05"
       ],
-      "metastable_population_fraction": 4.457496462496418e-06,
-      "resonance_population_fraction": 1.2018958409555293e-09,
+      "metastable_population_fraction": 4.452580534891988e-06,
+      "resonance_population_fraction": 6.117823445386121e-09,
       "metastable_population_m3": {
         "ArI:T02": 4118298394340.721,
-        "ArI:T03": 4915927604.430594,
         "ArI:T04": 334282140551.2695
       },
       "resonance_population_m3": {
+        "ArI:T03": 4915927604.430594,
         "ArI:T05": 1201895840.95553
       },
       "line_ratios": {
@@ -321,8 +321,8 @@
       "relative_change_full_band": 0.4502251533483739,
       "line_count_full": 4366,
       "line_count_visible_NIR": 944,
-      "metastable_population_fraction": 4.305912887711992e-06,
-      "resonance_population_fraction": 1.161026094986981e-09
+      "metastable_population_fraction": 4.301164129938781e-06,
+      "resonance_population_fraction": 5.909783868198027e-09
     },
     {
       "dataset": "C_no_new_DR_admitted",
@@ -333,8 +333,8 @@
       "relative_change_full_band": 0.0,
       "line_count_full": 122,
       "line_count_visible_NIR": 98,
-      "metastable_population_fraction": 2.581947382404364e-06,
-      "resonance_population_fraction": 9.098673527678646e-10
+      "metastable_population_fraction": 2.579104618179021e-06,
+      "resonance_population_fraction": 3.752631578111019e-09
     },
     {
       "dataset": "D_extended_ar2_network",
@@ -345,8 +345,8 @@
       "relative_change_full_band": 0.04642549787936345,
       "line_count_full": 201,
       "line_count_visible_NIR": 177,
-      "metastable_population_fraction": 2.5975722076093e-06,
-      "resonance_population_fraction": 9.153734239898313e-10
+      "metastable_population_fraction": 2.5947122402759657e-06,
+      "resonance_population_fraction": 3.77534075732457e-09
     },
     {
       "dataset": "E_all_research_combined",
@@ -357,8 +357,8 @@
       "relative_change_full_band": 0.5091402573173902,
       "line_count_full": 4466,
       "line_count_visible_NIR": 1026,
-      "metastable_population_fraction": 4.457496462496418e-06,
-      "resonance_population_fraction": 1.2018958409555293e-09
+      "metastable_population_fraction": 4.452580534891988e-06,
+      "resonance_population_fraction": 6.117823445386121e-09
     }
   ],
   "error_budget": [

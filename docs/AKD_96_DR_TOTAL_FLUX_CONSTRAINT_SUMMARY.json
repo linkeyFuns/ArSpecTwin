@@ -1,0 +1,167 @@
+{
+  "milestone": "AKD-96 Ar+ DR ADF09 availability audit and total-flux-constrained Hub insertion with explicit final-state allocation sensitivity",
+  "date": "2026-12-25",
+  "run_id": "5a074ed85c22",
+  "output_root": "outputs/akd01-akd07/runs/akd96-5a074ed85c22",
+  "elapsed_s": 17.21442139998544,
+  "research_only": true,
+  "production_admission": false,
+  "adf09_availability": {
+    "local_open_adas_manifest_files": 8,
+    "local_adf09_like_files": [],
+    "local_adf09_like_count": 0,
+    "local_argon_adf09_candidates": [
+      "ca09_ar.dat",
+      "cllike_dcg07_ar1.dat",
+      "ssh42_cs_ic_ar1.dat",
+      "szd97_ar_ar1.dat"
+    ],
+    "auburn_etd_attachments": [
+      "ArnoldThesisFinal.pdf (sequence=2)"
+    ],
+    "auburn_etd_adf09_attachment_found": false,
+    "public_web_search_result": "No downloadable public ADF09/FinalStateResolved Ar+ DR data file was found from Auburn ETD, OpenADAS local manifest, or web search metadata; only the dissertation PDF and its Appendix B total-per-parent fit table were available.",
+    "decision": "No state/final-state-resolved ADF09 numeric data ingested; use Arnold per-parent total DR rates to constrain total DR flux and treat final-state allocation as explicit sensitivity scenarios."
+  },
+  "arnold_parent_rates_m3_s_at_2eV": {
+    "ArII:T01": 3.6489180844649176e-20,
+    "ArII:T02": 2.2702283001855866e-20
+  },
+  "datasets": {
+    "A_baseline_empirical_DR": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.34709093213911496,
+        "ArII": 0.6111119231630675,
+        "ArIII": 0.041797144697817805
+      },
+      "relative_residual": 3.0460460821897e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 2.56e-16,
+      "parent_populations_m3": {
+        "ArII:T01": 4.2019912434504896e+17,
+        "ArII:T02": 1.9070369595821517e+17
+      },
+      "DR_flux_by_parent_m-3_s-1": {
+        "ArII:T01": 1.2565056797297388e+16,
+        "ArII:T02": 5702541086691676.0
+      },
+      "DR_flux_total_m-3_s-1": 1.8267597883989064e+16,
+      "DR_flux_expected_from_actual_parents_m-3_s-1": 1.8267597883989064e+16,
+      "DR_flux_relative_error_vs_parent_weighted": 0.0,
+      "DR_flux_parent_share_T01": 0.6878330077711114,
+      "full_band_line_sum_W_m2_sr": 0.10033472374308418,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388549,
+      "dataset_path": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_A_baseline_empirical_DR_dataset.json",
+      "dataset_sha256": "e8eb79e01c93fc870f50953c36e4c2ae85f07c794fb9ab1b22b29a39fb75e345",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_A_baseline_empirical_DR_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false
+    },
+    "B_Arnold_total_ground_allocation_sensitivity": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.324747942271103,
+        "ArII": 0.6320245861643126,
+        "ArIII": 0.04322747156458434
+      },
+      "relative_residual": 7.044401424514439e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 2.56e-16,
+      "parent_populations_m3": {
+        "ArII:T01": 4.345786397350437e+17,
+        "ArII:T02": 1.9722968792827334e+17
+      },
+      "DR_flux_by_parent_m-3_s-1": {
+        "ArII:T01": 1585741857651365.2,
+        "ArII:T02": 447756419171537.7
+      },
+      "DR_flux_total_m-3_s-1": 2033498276822903.0,
+      "DR_flux_expected_from_actual_parents_m-3_s-1": 2033498276822902.8,
+      "DR_flux_relative_error_vs_parent_weighted": 1.2294084674150548e-16,
+      "DR_flux_parent_share_T01": 0.7798097867724267,
+      "full_band_line_sum_W_m2_sr": 0.10297133765511461,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.012317692766875943,
+      "dataset_path": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_B_Arnold_total_ground_allocation_sensitivity_dataset.json",
+      "dataset_sha256": "850b6ce9d9e60c0aed7cc8b2204b409226fec8fa77801026650de084a636d501",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_B_Arnold_total_ground_allocation_sensitivity_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false
+    },
+    "C_Arnold_total_4s_analog_allocation_sensitivity": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.32474785397431516,
+        "ArII": 0.632024669090884,
+        "ArIII": 0.04322747693480066
+      },
+      "relative_residual": 3.016791861492492e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 3.84e-16,
+      "parent_populations_m3": {
+        "ArII:T01": 4.345786967552161e+17,
+        "ArII:T02": 1.9722971380629738e+17
+      },
+      "DR_flux_by_parent_m-3_s-1": {
+        "ArII:T01": 1585742065713303.5,
+        "ArII:T02": 447756477920560.2
+      },
+      "DR_flux_total_m-3_s-1": 2033498543633863.8,
+      "DR_flux_expected_from_actual_parents_m-3_s-1": 2033498543633863.8,
+      "DR_flux_relative_error_vs_parent_weighted": 0.0,
+      "DR_flux_parent_share_T01": 0.7798097867724956,
+      "full_band_line_sum_W_m2_sr": 0.10298700423453903,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.012318080597889938,
+      "dataset_path": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_C_Arnold_total_4s_analog_allocation_sensitivity_dataset.json",
+      "dataset_sha256": "a9e5b9b39e19f7e3a69bf5a073599d5cc53ce3ec7f9607eed860bcbfe7c0557c",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd96-5a074ed85c22/akd96_C_Arnold_total_4s_analog_allocation_sensitivity_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false
+    }
+  },
+  "allocation_sensitivity_at_2eV": {
+    "B_minus_A_fractions": {
+      "ArI": -0.022342989868011975,
+      "ArII": 0.020912663001245058,
+      "ArIII": 0.0014303268667665361
+    },
+    "C_minus_A_fractions": {
+      "ArI": -0.0223430781647998,
+      "ArII": 0.020912745927816445,
+      "ArIII": 0.0014303322369828564
+    },
+    "B_minus_C_fractions": {
+      "ArI": 8.82967878257368e-08,
+      "ArII": -8.292657138753157e-08,
+      "ArIII": -5.370216320244037e-09
+    },
+    "relative_change_visible_radiance_B": 0.03163145925379496,
+    "relative_change_visible_radiance_C": 0.03166394087859947,
+    "DR_flux_ratio_B_over_A": 0.1113172235198584,
+    "DR_flux_ratio_C_over_B": 1.0000001312078617,
+    "note": "Total DR flux is constrained by actual parent populations; B/C use the same parent-resolved rates and agree to 1.3e-7 relative (tiny parent-population feedback through destination allocation). Low-state populations and spectra differ only through the explicit final-state allocation sensitivity."
+  },
+  "physical_statement": "Arnold 2017 parent-resolved DR rates are verified and enter the Hub CR model as total per-parent flux constraints. Because no public final-state-resolved ADF09 file was obtained, two destination allocations (ground vs existing 4s analog) are explicit sensitivity scenarios; their identical total DR flux proves the total constraint, while population/spectrum spread quantifies the unresolved final-state allocation.",
+  "checks": {
+    "no_adf09_state_resolved_data_fabricated": true,
+    "two_Arnold_parent_processes_enter_Hub_datasets": true,
+    "legacy_empirical_DR_replaced_not_added": true,
+    "total_DR_flux_allocation_independent": true,
+    "all_datasets_research_accepted_strict_rejected": true,
+    "all_populations_nonnegative": true,
+    "allocation_sensitivity_quantified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE_TOTAL_FLUX_CONSTRAINED"
+}

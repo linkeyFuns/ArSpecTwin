@@ -1,0 +1,146 @@
+{
+  "milestone": "AKD-100 unified Ar I 4s classification: two metastables (T02 1s5 J=2, T04 1s3 J=0) and two resonance states (T03 1s4 J=1, T05 1s2 J=1) via NIST identity and E1 selection rules",
+  "date": "2026-12-25",
+  "run_id": "c0944ac71b1f",
+  "output_root": "outputs/akd01-akd07/runs/akd100-c0944ac71b1f",
+  "elapsed_s": 0.0341762000171002,
+  "research_only": true,
+  "production_admission": false,
+  "reference": "https://doi.org/10.1088/1361-6463/aa7d67",
+  "canonical_classification": {
+    "metastable": [
+      "ArI:T02",
+      "ArI:T04"
+    ],
+    "resonance": [
+      "ArI:T03",
+      "ArI:T05"
+    ],
+    "all_4s": [
+      "ArI:T02",
+      "ArI:T03",
+      "ArI:T04",
+      "ArI:T05"
+    ]
+  },
+  "identity_rows": [
+    {
+      "state_id": "ArI:T02",
+      "configuration": "3s2.3p5.(2P*<3/2>).4s",
+      "nist_term": "2[3/2]*",
+      "nist_j": "2",
+      "expected_term": "2[3/2]*",
+      "expected_j": "2",
+      "expected_class": "metastable",
+      "classified_as": "metastable",
+      "identity_match": true
+    },
+    {
+      "state_id": "ArI:T03",
+      "configuration": "3s2.3p5.(2P*<3/2>).4s",
+      "nist_term": "2[3/2]*",
+      "nist_j": "1",
+      "expected_term": "2[3/2]*",
+      "expected_j": "1",
+      "expected_class": "resonance",
+      "classified_as": "resonance",
+      "identity_match": true
+    },
+    {
+      "state_id": "ArI:T04",
+      "configuration": "3s2.3p5.(2P*<1/2>).4s",
+      "nist_term": "2[1/2]*",
+      "nist_j": "0",
+      "expected_term": "2[1/2]*",
+      "expected_j": "0",
+      "expected_class": "metastable",
+      "classified_as": "metastable",
+      "identity_match": true
+    },
+    {
+      "state_id": "ArI:T05",
+      "configuration": "3s2.3p5.(2P*<1/2>).4s",
+      "nist_term": "2[1/2]*",
+      "nist_j": "1",
+      "expected_term": "2[1/2]*",
+      "expected_j": "1",
+      "expected_class": "resonance",
+      "classified_as": "resonance",
+      "identity_match": true
+    }
+  ],
+  "selection_rule_rows": [
+    {
+      "state_id": "ArI:T02",
+      "nist_j": 2.0,
+      "E1_to_ground_J_selection_allowed": false,
+      "J_selection_reason": "Delta J=2 forbidden for J_ground=0",
+      "has_radiative_transition_to_ground_in_baseline": false,
+      "consistent_with_classification": true
+    },
+    {
+      "state_id": "ArI:T03",
+      "nist_j": 1.0,
+      "E1_to_ground_J_selection_allowed": true,
+      "J_selection_reason": "Delta J=1 allowed",
+      "has_radiative_transition_to_ground_in_baseline": true,
+      "consistent_with_classification": true
+    },
+    {
+      "state_id": "ArI:T04",
+      "nist_j": 0.0,
+      "E1_to_ground_J_selection_allowed": false,
+      "J_selection_reason": "Delta J=0 forbidden for J_ground=0",
+      "has_radiative_transition_to_ground_in_baseline": false,
+      "consistent_with_classification": true
+    },
+    {
+      "state_id": "ArI:T05",
+      "nist_j": 1.0,
+      "E1_to_ground_J_selection_allowed": true,
+      "J_selection_reason": "Delta J=1 allowed",
+      "has_radiative_transition_to_ground_in_baseline": true,
+      "consistent_with_classification": true
+    }
+  ],
+  "summary_audit": {
+    "AKD82": {
+      "metastable_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "consistent": true
+    },
+    "AKD89": {
+      "all_datasets_ids_consistent": true,
+      "band_fields_separable": true,
+      "consistent": true
+    },
+    "AKD90": {
+      "all_transients_ids_consistent": true,
+      "band_fields_separable": true,
+      "consistent": true
+    },
+    "AKD91": {
+      "all_datasets_ids_consistent": true,
+      "band_fields_separate": true,
+      "consistent": true
+    }
+  },
+  "residual_legacy_pattern_hits": [],
+  "band_fields_note": "Full-band and visible/NIR 300-900 nm line sums, counts and time-integrals are reported in separate fields in AKD-89/90/91; earlier blanket 4s metastable labels are corrected in AKD-65/71/82/89/90/91.",
+  "checks": {
+    "nist_identities_match_for_all_four_4s_states": true,
+    "metastable_ids_are_T02_T04": true,
+    "resonance_ids_are_T03_T05": true,
+    "selection_rules_and_baseline_transitions_consistent": true,
+    "regenerated_summaries_consistent": true,
+    "no_blanket_4s_metastable_pattern_remains_in_research_scripts": true,
+    "band_fields_kept_separate": true
+  },
+  "status": "PASS"
+}

@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-89 A-E unified Hub research CR datasets with isolated high-Rydberg, no-new-DR, extended Ar II and combined factors",
   "date": "2026-12-25",
-  "run_id": "1d0d6577fd75",
-  "output_root": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75",
-  "elapsed_s": 16.707934900012333,
+  "run_id": "590892a0f9b6",
+  "output_root": "outputs/akd01-akd07/runs/akd89-590892a0f9b6",
+  "elapsed_s": 15.944238299998688,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -13,9 +13,9 @@
   },
   "datasets": {
     "A_baseline": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_baseline_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_baseline_dataset.json",
       "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_provenance.csv",
       "level_count": 53,
       "transition_count": 122,
       "kinetic_process_count": 1368,
@@ -37,26 +37,36 @@
         "total_density_relative_error": 2.56e-16,
         "fraction_high_rydberg_total": 0.0,
         "fraction_new_ArII_key_total": 0.0,
-        "metastable_ArI_4s_state_ids": [
+        "all_ArI_4s_state_ids": [
           "ArI:T02",
           "ArI:T03",
           "ArI:T04",
           "ArI:T05"
         ],
-        "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.5791046189390957e-06,
+        "resonance_ArI_4s_fraction": 3.752631579217673e-09,
+        "all_ArI_4s_fraction": 2.5828572505183134e-06,
         "full_band_line_sum_W_m2_sr": 0.10033472374308416,
         "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388542
       }
     },
     "B_high_rydberg": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_high_rydberg_dataset.json",
-      "dataset_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_B_high_rydberg_dataset.json",
+      "dataset_sha256": "e33609be332a0206404eb8ff5b8a398ef28addeefb239ad50f98e50ef980db64",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_B_provenance.csv",
       "level_count": 140,
       "transition_count": 4366,
       "kinetic_process_count": 11794,
       "corresponds_to_AKD78": "extends AKD78 C/D high-Rydberg boundary with AKD-82 cascade/reionization network",
-      "source_run_id": "b247032590ef",
+      "source_run_id": "2a11cbf45caa",
       "quality_research_state": "research_scenario_usable_with_explicit_warnings",
       "quality_strict_accepted": false,
       "metrics_at_2eV": {
@@ -74,21 +84,31 @@
         "total_density_relative_error": 2.56e-16,
         "fraction_high_rydberg_total": 8.517128443531195e-08,
         "fraction_new_ArII_key_total": 0.0,
-        "metastable_ArI_4s_state_ids": [
+        "all_ArI_4s_state_ids": [
           "ArI:T02",
           "ArI:T03",
           "ArI:T04",
           "ArI:T05"
         ],
-        "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 4.3011641249172565e-06,
+        "resonance_ArI_4s_fraction": 5.9097838612287835e-09,
+        "all_ArI_4s_fraction": 4.3070739087784856e-06,
         "full_band_line_sum_W_m2_sr": 0.14550793996793385,
         "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103839149747
       }
     },
     "C_no_new_DR_admitted": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_no_new_dr_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_C_no_new_dr_dataset.json",
       "dataset_sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_C_provenance.csv",
       "level_count": 53,
       "transition_count": 122,
       "kinetic_process_count": 1368,
@@ -111,21 +131,31 @@
         "total_density_relative_error": 2.56e-16,
         "fraction_high_rydberg_total": 0.0,
         "fraction_new_ArII_key_total": 0.0,
-        "metastable_ArI_4s_state_ids": [
+        "all_ArI_4s_state_ids": [
           "ArI:T02",
           "ArI:T03",
           "ArI:T04",
           "ArI:T05"
         ],
-        "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.5791046189390957e-06,
+        "resonance_ArI_4s_fraction": 3.752631579217673e-09,
+        "all_ArI_4s_fraction": 2.5828572505183134e-06,
         "full_band_line_sum_W_m2_sr": 0.10033472374308416,
         "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388542
       }
     },
     "D_extended_ar2_network": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_extended_ar2_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_D_extended_ar2_dataset.json",
       "dataset_sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_D_provenance.csv",
       "level_count": 65,
       "transition_count": 201,
       "kinetic_process_count": 2346,
@@ -148,21 +178,31 @@
         "total_density_relative_error": 3.84e-16,
         "fraction_high_rydberg_total": 0.0,
         "fraction_new_ArII_key_total": 1.0110708414947086e-08,
-        "metastable_ArI_4s_state_ids": [
+        "all_ArI_4s_state_ids": [
           "ArI:T02",
           "ArI:T03",
           "ArI:T04",
           "ArI:T05"
         ],
-        "metastable_ArI_4s_fraction": 2.598487580560823e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.594712239804138e-06,
+        "resonance_ArI_4s_fraction": 3.775340756685652e-09,
+        "all_ArI_4s_fraction": 2.598487580560823e-06,
         "full_band_line_sum_W_m2_sr": 0.10499281322323809,
         "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691586289211
       }
     },
     "E_all_research_combined": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_all_research_combined_dataset.json",
-      "dataset_sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae",
-      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_provenance.csv",
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_E_all_research_combined_dataset.json",
+      "dataset_sha256": "f6950dc6e14a9c56d0845599087dcd9b2c8a0a1f12606c655392c3f116c4ef39",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_E_provenance.csv",
       "level_count": 152,
       "transition_count": 4466,
       "kinetic_process_count": 12852,
@@ -191,13 +231,23 @@
         "total_density_relative_error": 1.28e-16,
         "fraction_high_rydberg_total": 8.816948682664577e-08,
         "fraction_new_ArII_key_total": 5.36968834561847e-09,
-        "metastable_ArI_4s_state_ids": [
+        "all_ArI_4s_state_ids": [
           "ArI:T02",
           "ArI:T03",
           "ArI:T04",
           "ArI:T05"
         ],
-        "metastable_ArI_4s_fraction": 4.458698361008855e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 4.452580537559815e-06,
+        "resonance_ArI_4s_fraction": 6.117823449041073e-09,
+        "all_ArI_4s_fraction": 4.458698361008855e-06,
         "full_band_line_sum_W_m2_sr": 0.1514191707917067,
         "visible_NIR_300_900_line_sum_W_m2_sr": 0.007599912903626896
       }

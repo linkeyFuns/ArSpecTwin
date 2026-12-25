@@ -1,0 +1,3371 @@
+{
+  "schema_version": "r1-architecture-inventory/1",
+  "date": "2026-12-25",
+  "research_only": true,
+  "production_admission": false,
+  "baseline_commit": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
+  "branch": "codex/akd93-104-closure",
+  "head": "f02c626bdb147a1e45f89c605a3ee9d808aad705",
+  "main_head": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
+  "stack": {
+    "commits_ahead_of_main": 46,
+    "behind_main": 0,
+    "commits": [
+      "f02c626 docs: 回填R1验证结果与盘点证据",
+      "902f773 fix: 落实R1独立审查意见并保持历史入口兼容",
+      "3c0e5d9 feat: 完成R1架构收敛与306态高态角色纠错",
+      "472df22 feat: 固化 CR v1.2-rc 306 态研究基准与适用域误差",
+      "0fea527 feat: 完成全 f_g 高态显式化与 306 态基准收敛复算",
+      "776c865 feat: 完成显式 f_g 新基准收敛协议复算",
+      "b4f09c9 docs: 重生成架构合规报告并修正显式 f_g 探测说明",
+      "e729f80 docs: 更新架构检查报告至显式 f_g 候选提交",
+      "2fc8005 fix: 复用超能级分组函数通过架构重复体检查",
+      "bfc7ebd feat: 完成显式 f_g FAC 候选探测并记录 M0 阻塞证据",
+      "2ef2349 docs: 清除 CR v1.1 净通量绝对变化残留旧范围表述",
+      "d30779c fix: 按 CR v1.1 复审修正净通量归因分级并稳定版本哈希",
+      "db7ce90 feat: 完成 CR v1.1 键线修正、失败归因与超能级审计",
+      "ca7a90d fix: 消除 CR v1 发布伪检查并统一审计记录",
+      "6aadfe2 fix: 按 CR v1 独立复审补齐缺失A目标谱线审计并修正伪检查",
+      "5796433 feat: 完成 CR v1 三阶段收口与首版研究模型发布",
+      "b0c58ba docs: 绑定 AKD-104 验收运行与仓库检查至修正提交",
+      "c02f5b2 fix: 按独立只读审查修正 Arnold 精确温度取值与高 l 边界说明",
+      "479118a feat: 完成 AKD-93—104 数据闭合与科学收敛专项",
+      "a63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS",
+      "46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交",
+      "65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交",
+      "35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要",
+      "9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交",
+      "4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录",
+      "b28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口",
+      "52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录",
+      "6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据",
+      "4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口",
+      "f7500bd docs: 同步最新定向测试结果",
+      "cd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据",
+      "5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验",
+      "3370712 fix: 恢复 tasks/todo.md 的 CRLF 行尾",
+      "8fe1238 docs: 完成 AKD-66 独立审查修正与仓库检查记录",
+      "dce84f1 feat: 完成 AKD-66 验收矩阵、最终报告与回归测试",
+      "eb23dae feat: 完成 AKD-65 多条件 CR 与配对不确定度传播",
+      "abc847d feat: 完成 AKD-64 四套可追溯原子数据集与质量门验证",
+      "032998e feat: 完成 AKD-63 关键能级网络与显式缺口审计",
+      "bd689be feat: 完成 AKD-62 Ar II 4D/4F 电离映射、收敛与配对情景",
+      "6d3fccd feat: 完成 AKD-61 Ar I 4s/4p FAC 绝对速率与完整映射",
+      "3a6b4fd feat: 完成 AKD-60 基态电离来源原始截面与统一积分仲裁",
+      "8ca67af feat: 完成 AKD-59 复合来源对比与辐射级联通量核算",
+      "2647c94 feat: 完成 AKD-58 FAC 自电离与 DR 链路可行性探针",
+      "b3f962b feat: 完成 AKD-57 FAC 分级组态 RR 计算与阈值诊断",
+      "ba456d4 feat: 完成 ADH-13—15 数据集绑定、FAC 可追溯复算与科学质量门收口",
+      "0dd87bb feat: 完成 ADH-13 文献补齐与纸质数据交叉核验"
+    ]
+  },
+  "tracked_file_count": 3603,
+  "directory_counts": {
+    "backend": {
+      "files": 25,
+      "lines": 8848
+    },
+    "configs": {
+      "files": 277,
+      "lines": 6779
+    },
+    "data": {
+      "files": 40,
+      "lines": 2030
+    },
+    "docs": {
+      "files": 1724,
+      "lines": 622357
+    },
+    "frontend": {
+      "files": 53,
+      "lines": 11645
+    },
+    "root": {
+      "files": 15,
+      "lines": 1852
+    },
+    "scripts": {
+      "files": 185,
+      "lines": 73060
+    },
+    "src": {
+      "files": 531,
+      "lines": 170250
+    },
+    "tasks": {
+      "files": 10,
+      "lines": 8768
+    },
+    "tests": {
+      "files": 516,
+      "lines": 93799
+    },
+    "workflows": {
+      "files": 223,
+      "lines": 37586
+    }
+  },
+  "extension_counts": {
+    ".py": 1436,
+    ".md": 847,
+    ".json": 316,
+    ".yaml": 284,
+    ".svg": 193,
+    ".png": 186,
+    ".mmd": 134,
+    ".pdf": 56,
+    ".ts": 24,
+    ".ps1": 21,
+    ".cjs": 18,
+    ".tsx": 18,
+    ".sf": 13,
+    "<none>": 12,
+    ".html": 11,
+    ".css": 10,
+    ".js": 9,
+    ".csv": 7,
+    ".md\"": 2,
+    ".yml": 1,
+    ".in": 1,
+    ".cmd": 1,
+    ".txt": 1,
+    ".toml": 1,
+    ".mjs": 1
+  },
+  "script_count": 153,
+  "script_classification_counts": {
+    "supporting_or_historical": 58,
+    "shared_capability": 2,
+    "reproducible_historical_experiment": 90,
+    "authoritative_active_research": 3
+  },
+  "scripts": {
+    "scripts/akd31_radiative_integration.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 180,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.spectra.lines"
+      ]
+    },
+    "scripts/akd_common.py": {
+      "category": "shared_capability",
+      "rationale": "shared run directory / JSON / CSV helpers used by AKD and R1 entries",
+      "lines": 102,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/akd_open_adas_research.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 801,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/ar1_4s_classification.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 47,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/ar_cr_rate_conversion.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 129,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/ar_i_ii_cr_model.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 350,
+      "imports_scripts": [
+        "scripts.akd31_radiative_integration",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure",
+        "scripts.run_akd43_ar2_4d4f_487p99"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.schemas",
+        "arspectwin.spectra",
+        "arspectwin.spectra.broadening"
+      ]
+    },
+    "scripts/atm08_13_common.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 597,
+      "imports_scripts": [
+        "scripts.paper01_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/audit_ar_ii_lines.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 158,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.manifest",
+        "arspectwin.atomic.nist",
+        "arspectwin.schemas",
+        "arspectwin.spectra.coordinates"
+      ]
+    },
+    "scripts/audit_p0_ar_ii_nist_mapping.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 734,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.atomic.manifest",
+        "arspectwin.atomic.nist",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.spectra.coordinates"
+      ]
+    },
+    "scripts/audit_p1_ar_i_lxcat_rates.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1072,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.atomic.lxcat",
+        "arspectwin.kinetics.electron_average",
+        "arspectwin.kinetics.ionization_average",
+        "arspectwin.kinetics.maxwellian_network",
+        "arspectwin.kinetics.mixing_4s",
+        "arspectwin.kinetics.ngfsrdw_stepwise",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/audit_package_imports.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 335,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/audit_r1_inventory.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 213,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/audit_v08_r0_baseline.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 2846,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.simulate.broadband_forward",
+        "arspectwin.simulate.line_catalog"
+      ]
+    },
+    "scripts/audit_v09_inventory.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 115,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.cli"
+      ]
+    },
+    "scripts/benchmark_spectral_grid.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 412,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.broadband_forward",
+        "arspectwin.spectra.broadening",
+        "arspectwin.spectra.lines"
+      ]
+    },
+    "scripts/build_atm13_paper_convergence.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 290,
+      "imports_scripts": [
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/build_paper01_evidence_index.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 408,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/build_paper01_figures.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 656,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/check_architecture_compliance.py": {
+      "category": "shared_capability",
+      "rationale": "architecture compliance guard and report generator",
+      "lines": 937,
+      "imports_scripts": [
+        "scripts.audit_v09_inventory",
+        "scripts.generate_openapi_types"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.simulate.authoritative_entries",
+        "arspectwin.simulate.capability_registry",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.dispatcher",
+        "arspectwin.simulate.parameter_consumption",
+        "arspectwin.simulate.scientific_spec",
+        "arspectwin.simulate.task_registry"
+      ]
+    },
+    "scripts/check_forward_replay.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 332,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.nist",
+        "arspectwin.instrument",
+        "arspectwin.simulate.broadband_forward",
+        "arspectwin.simulate.forward",
+        "arspectwin.simulate.m2_forward",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.simulate.preview"
+      ]
+    },
+    "scripts/check_spectra_exchange.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 71,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.experiment.spectra_object"
+      ]
+    },
+    "scripts/crv1_run.py": {
+      "category": "authoritative_active_research",
+      "rationale": "authoritative research CLI (registry-bound fixed default model)",
+      "lines": 135,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.simulate.cr_metrics",
+        "arspectwin.simulate.cr_model_registry"
+      ]
+    },
+    "scripts/fac_inputs/akd04_pfac_cross.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 5,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/fac_inputs/akd04_pfac_large.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 26,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/fac_inputs/akd04_pfac_rates.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 33,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/fac_inputs/akd18_pfac_species.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 92,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/fac_inputs/akd33_pfac_excited_ion.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 91,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/generate_openapi_types.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 144,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/paper01_common.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 443,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory"
+      ]
+    },
+    "scripts/physics_diagnostic_reference.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 256,
+      "imports_scripts": [
+        "scripts.virtual_sweep_reference"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.datasets.physics_diagnostic_benchmark",
+        "arspectwin.datasets.v08_ml_benchmark",
+        "arspectwin.datasets.virtual_experiment_sweep",
+        "arspectwin.datasets.virtual_sweep_dataset",
+        "arspectwin.instrument.virtual_twin",
+        "arspectwin.schemas",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.simulate.virtual_observation",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/replay_akd24_30_research.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 171,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/replay_atm08_atm13.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 360,
+      "imports_scripts": [
+        "scripts.atm08_13_common",
+        "scripts.build_atm13_paper_convergence"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/replay_paper01_evidence.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 231,
+      "imports_scripts": [],
+      "imports_arspectwin": []
+    },
+    "scripts/run_adh01_08_atomic_data_hub.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 1003,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_i_ii_cr_model",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure",
+        "scripts.run_akd42_ar1_ar2_crosschecks",
+        "scripts.run_akd43_ar2_4d4f_487p99"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.models",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_adh09_ar1_4s4p_fac_followup.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 417,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh01_08_atomic_data_hub",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.models",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_adh10_book_resource_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 143,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.data_hub.resources"
+      ]
+    },
+    "scripts/run_adh11_nifs_data_retrieval.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 291,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh01_08_atomic_data_hub",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.models",
+        "arspectwin.atomic.data_hub.registry"
+      ]
+    },
+    "scripts/run_adh12_ionization_source_scenarios.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 213,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh01_08_atomic_data_hub",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_adh13_dataset_binding.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 462,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh01_08_atomic_data_hub",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.dataset_assembly",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_adh13_literature_backfill.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 264,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh01_08_atomic_data_hub"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.literature"
+      ]
+    },
+    "scripts/run_adh14_fac_traceability.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 181,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub"
+      ]
+    },
+    "scripts/run_adh15_quality_gate.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical ADH experiment script",
+      "lines": 170,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.models",
+        "arspectwin.atomic.data_hub.quality",
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_akd01_03_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 811,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.nist",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_akd04_07_validation.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 900,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_admission",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.instrument.general",
+        "arspectwin.kinetics.system",
+        "arspectwin.kinetics.temperature_rate_bundle",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.m2_forward",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_akd04_fac_summary.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 419,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.nist"
+      ]
+    },
+    "scripts/run_akd06_ar_ii_wavelength_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 99,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.nist",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/run_akd08_key_data_curation.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 397,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.nist",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/run_akd09_open_adas_record.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 165,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd100_metastable_resonance_unification.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 158,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd101_factor_controlled_network.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 423,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd71_state_resolved_rr_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_akd102_transient_pulse_numerics.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 295,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_akd103_scientific_acceptance_table.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 164,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd104_replayable_release.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 336,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_akd10_open_adas_format_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 284,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd11_adf07_reaction_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 204,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers"
+      ]
+    },
+    "scripts/run_akd12_local_data_intake_closure.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 999,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.run_akd11_adf07_reaction_audit"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers"
+      ]
+    },
+    "scripts/run_akd17_target_state_mapping.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 498,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_akd18_fac_autonomous.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 317,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.run_akd04_fac_summary"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd19_23_cr_full_research.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 2444,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_akd04_07_validation"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.atomic.lxcat",
+        "arspectwin.instrument.detector",
+        "arspectwin.kinetics.ngfsrdw_stepwise",
+        "arspectwin.kinetics.system",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra",
+        "arspectwin.spectra.broadening"
+      ]
+    },
+    "scripts/run_akd31_38_science_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 2426,
+      "imports_scripts": [
+        "scripts.akd31_radiative_integration",
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.atm08_13_common",
+        "scripts.run_akd04_fac_summary",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers",
+        "arspectwin.kinetics.system",
+        "arspectwin.schemas",
+        "arspectwin.spectra",
+        "arspectwin.spectra.broadening"
+      ]
+    },
+    "scripts/run_akd39_ar1_ar2_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 528,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd40_recombination_closure.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 431,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd41_rr_dr_decomposition.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 342,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd42_ar1_ar2_crosschecks.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 356,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.spectra.coordinates"
+      ]
+    },
+    "scripts/run_akd43_ar2_4d4f_487p99.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 384,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure",
+        "scripts.run_akd42_ar1_ar2_crosschecks"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd44_ar2_4p2d5p.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 412,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd45_46_convergence_closure.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 273,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.system"
+      ]
+    },
+    "scripts/run_akd47_56_unified_closure.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 635,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_i_ii_cr_model",
+        "scripts.atm08_13_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.system",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd57_rr_graded_config.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 397,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.records"
+      ]
+    },
+    "scripts/run_akd58_fac_dr_feasibility.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 355,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd59_cascade_effective_comparison.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 311,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd40_recombination_closure"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd60_ground_ionization_arbitration.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 444,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers",
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.adapters",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.lxcat"
+      ]
+    },
+    "scripts/run_akd61_ar1_4s4p_ionization.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 476,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd62_ar2_4d4f_ionization.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 651,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd42_ar1_ar2_crosschecks"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd63_key_levels_radiative_network.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 428,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd44_ar2_4p2d5p"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd64_traceable_datasets.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 443,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd62_ar2_4d4f_ionization"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd65_multicondition_cr.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 643,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.system"
+      ]
+    },
+    "scripts/run_akd66_acceptance_matrix.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 265,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd66_repo_checks.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 85,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd67_rr_rydberg_tail.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 177,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd57_rr_graded_config"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub"
+      ]
+    },
+    "scripts/run_akd68_dense_ci_grid.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 307,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd42_ar1_ar2_crosschecks",
+        "scripts.run_akd61_ar1_4s4p_ionization"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.gaps",
+        "arspectwin.atomic.data_hub.registry"
+      ]
+    },
+    "scripts/run_akd69_rr_definition_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 355,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd70_rr_high_nl.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 229,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd57_rr_graded_config",
+        "scripts.run_akd67_rr_rydberg_tail"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub"
+      ]
+    },
+    "scripts/run_akd71_state_resolved_rr_cr.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 349,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd61_ar1_4s4p_ionization"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd72_low_energy_dr.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 291,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd73_literature_ocr.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 131,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd74_ground_ionization_arbitration.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 147,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.adf_parsers",
+        "arspectwin.atomic.data_hub.registry"
+      ]
+    },
+    "scripts/run_akd75_dense_ionization_dataset.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 181,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd42_ar1_ar2_crosschecks",
+        "scripts.run_akd62_ar2_4d4f_ionization",
+        "scripts.run_akd64_traceable_datasets"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd76_77_network_gaps.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 104,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd78_unified_datasets.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 224,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd79_multicondition_cr.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 141,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_akd80_acceptance.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 146,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd81_rr_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 366,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd57_rr_graded_config",
+        "scripts.run_akd67_rr_rydberg_tail",
+        "scripts.run_akd69_rr_definition_audit"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.cross_section_rates",
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd82_high_rydberg_network.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 835,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd61_ar1_4s4p_ionization",
+        "scripts.run_akd71_state_resolved_rr_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd83_qssa_effective.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 228,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.system"
+      ]
+    },
+    "scripts/run_akd84_threshold_calibration.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 210,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd31_38_science_convergence",
+        "scripts.run_akd61_ar1_4s4p_ionization"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.fac_backend"
+      ]
+    },
+    "scripts/run_akd85_dr_network.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 367,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd86_ground_ionization_decomposition.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 171,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd87_ar2_key_level_network.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 431,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_akd88_network_gap_repair.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 296,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.akd_open_adas_research",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd89_unified_datasets_v2.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 332,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd90_multicondition_transient.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 300,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_akd91_metrics_uncertainty.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 274,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar1_4s_classification",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_akd92_third_round_acceptance.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 229,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd93_arnold_dr_source.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 246,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd94_dr_per_parent_capture.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 276,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd85_dr_network"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd95_fac_fs_dr_benchmark.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 290,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd85_dr_network"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_akd96_dr_total_flux_constraint.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 215,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_adh13_dataset_binding",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd31_38_science_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver"
+      ]
+    },
+    "scripts/run_akd97_rr_high_l_n.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 207,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd57_rr_graded_config",
+        "scripts.run_akd81_rr_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub"
+      ]
+    },
+    "scripts/run_akd98_high_rydberg_superlevel.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 489,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd71_state_resolved_rr_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_akd99_ar2_key_state_verification.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical AKD experiment/closure script kept for reproducibility",
+      "lines": 619,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_akd82_high_rydberg_network"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.kinetics.three_body_balance"
+      ]
+    },
+    "scripts/run_ar_discharge.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 83,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic_io",
+        "arspectwin.simulate.scientific_spec"
+      ]
+    },
+    "scripts/run_ar_ii_external_population.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 122,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.manifest",
+        "arspectwin.atomic.nist",
+        "arspectwin.instrument.config",
+        "arspectwin.schemas",
+        "arspectwin.simulate",
+        "arspectwin.simulate.scene"
+      ]
+    },
+    "scripts/run_ar_ii_prescribed_state.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 161,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.manifest",
+        "arspectwin.atomic.nist",
+        "arspectwin.instrument.config",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.spectra.cr",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/run_ar_ii_reference.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 160,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.manifest",
+        "arspectwin.atomic.nist",
+        "arspectwin.schemas",
+        "arspectwin.spectra.atomic",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/run_ar_line_catalog.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 245,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic_io",
+        "arspectwin.instrument.config",
+        "arspectwin.schemas",
+        "arspectwin.simulate.line_catalog",
+        "arspectwin.simulate.scene",
+        "arspectwin.simulate.vacuum_line_forward",
+        "arspectwin.spectra.photon_energy"
+      ]
+    },
+    "scripts/run_ar_scientific_closure.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 5155,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic_io",
+        "arspectwin.schemas",
+        "arspectwin.simulate.line_catalog",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.simulate.scientific_spec",
+        "arspectwin.simulate.transient_source",
+        "arspectwin.spectra.atomic",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.cr",
+        "arspectwin.spectra.lines",
+        "arspectwin.spectra.photon_energy",
+        "arspectwin.spectra.transfer"
+      ]
+    },
+    "scripts/run_atm01_coupled_theory.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1540,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.coupled_cr",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.m2_forward",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.self_absorption"
+      ]
+    },
+    "scripts/run_atm02_eedf_time_resolved.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 831,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.eedf_reverse",
+        "arspectwin.kinetics.transient_cr",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.m2_forward",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_atm02r_model_fusion.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1049,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.kinetics.coupled_cr",
+        "arspectwin.kinetics.transient_cr",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.ar_numerical_audit",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.m2_forward",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_atm03_blind_robustness.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1278,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.forward",
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.tau"
+      ]
+    },
+    "scripts/run_atm03_inversion_study.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 752,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.forward",
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.tau"
+      ]
+    },
+    "scripts/run_atm03_pilot_dataset.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1025,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.forward",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.ar_numerical_audit",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.tau"
+      ]
+    },
+    "scripts/run_atm03r_audit.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 731,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm04_robust_inversion.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 847,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.infer.unified_problem",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_atm05_identifiability.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 569,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.identifiability.profile",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm06_instrument_limits.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 854,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm07_mismatch_uncertainty.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 624,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm08_physics_baseline.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 606,
+      "imports_scripts": [
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm09_observation_statistics.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 638,
+      "imports_scripts": [
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm10_reliability_methods.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 587,
+      "imports_scripts": [
+        "scripts.atm08_13_common",
+        "scripts.paper01_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.identifiability.profile",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_atm11_observation_design.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 541,
+      "imports_scripts": [
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_atm12_independent_benchmark.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 575,
+      "imports_scripts": [
+        "scripts.atm08_13_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.atomic.nist",
+        "arspectwin.kinetics.ngfsrdw_stepwise",
+        "arspectwin.kinetics.temperature_rate_bundle",
+        "arspectwin.schemas",
+        "arspectwin.simulate.m2_forward"
+      ]
+    },
+    "scripts/run_crv11_allfg_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 86,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_crv11_fg_convergence",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_crv11_allfg_explicit_assembly.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 366,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd71_state_resolved_rr_cr",
+        "scripts.run_akd82_high_rydberg_network",
+        "scripts.run_crv11_fg_explicit_assembly",
+        "scripts.run_crv1_assembly",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_crv11_fg_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 211,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd65_multicondition_cr",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_crv11_fg_explicit_assembly.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 498,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.ar_cr_rate_conversion",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd61_ar1_4s4p_ionization",
+        "scripts.run_akd71_state_resolved_rr_cr",
+        "scripts.run_akd82_high_rydberg_network",
+        "scripts.run_crv1_assembly",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.three_body_balance",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_crv11_p1_failure_attribution.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 252,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd65_multicondition_cr",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_crv11_p2_superlevel_audit.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 170,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_crv11_release.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 166,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_crv12_convergence.py": {
+      "category": "authoritative_active_research",
+      "rationale": "authoritative corrected 12-condition convergence acceptance",
+      "lines": 152,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.simulate.cr_metrics",
+        "arspectwin.simulate.cr_model_registry"
+      ]
+    },
+    "scripts/run_crv12_release.py": {
+      "category": "authoritative_active_research",
+      "rationale": "authoritative CR v1.2 release summary generator",
+      "lines": 229,
+      "imports_scripts": [
+        "scripts.akd_common"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.simulate.cr_metrics",
+        "arspectwin.simulate.cr_model_registry",
+        "arspectwin.spectra.cr_observables"
+      ]
+    },
+    "scripts/run_crv1_assembly.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 555,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd61_ar1_4s4p_ionization",
+        "scripts.run_akd71_state_resolved_rr_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.fac_backend",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data",
+        "arspectwin.kinetics.atomic_dataset_solver",
+        "arspectwin.schemas"
+      ]
+    },
+    "scripts/run_crv1_convergence.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 509,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.run_akd19_23_cr_full_research",
+        "scripts.run_akd65_multicondition_cr"
+      ],
+      "imports_arspectwin": [
+        "arspectwin.atomic.data_hub",
+        "arspectwin.atomic.data_hub.registry",
+        "arspectwin.atomic.kinetic_data"
+      ]
+    },
+    "scripts/run_crv1_release.py": {
+      "category": "reproducible_historical_experiment",
+      "rationale": "historical CRV experiment/release script superseded by R1 active entries",
+      "lines": 198,
+      "imports_scripts": [
+        "scripts.akd_common",
+        "scripts.crv1_run",
+        "scripts.run_akd104_replayable_release",
+        "scripts.run_crv1_convergence"
+      ],
+      "imports_arspectwin": []
+    },
+    "scripts/run_p1_baseline_audit.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 1007,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.forward",
+        "arspectwin.identifiability.single_factor_response",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.tau"
+      ]
+    },
+    "scripts/run_p1_diagnostic_methods.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 840,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion"
+      ]
+    },
+    "scripts/run_p1_identifiability.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 751,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.identifiability.profile",
+        "arspectwin.identifiability.single_factor_response",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/run_p1_instrument_information.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 648,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory"
+      ]
+    },
+    "scripts/run_p1_instrument_validation_coverage.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 841,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.local",
+        "arspectwin.identifiability.profile",
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.coupled_cr_inversion"
+      ]
+    },
+    "scripts/run_p1_reliability_statistics.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 872,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.forward",
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.instrument.general",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.coupled_cr_experiment",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.spectra.contract_v2",
+        "arspectwin.spectra.coordinates",
+        "arspectwin.spectra.tau"
+      ]
+    },
+    "scripts/run_p1_single_factor_inversion.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 701,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.identifiability.scene_identifiability",
+        "arspectwin.infer.mismatch_diagnostics",
+        "arspectwin.infer.unified_problem",
+        "arspectwin.schemas",
+        "arspectwin.simulate.ar_coupled_theory",
+        "arspectwin.simulate.ar_eedf_theory",
+        "arspectwin.simulate.m2_public_sources"
+      ]
+    },
+    "scripts/virtual_sweep_reference.py": {
+      "category": "supporting_or_historical",
+      "rationale": "supporting script outside active CR research path",
+      "lines": 142,
+      "imports_scripts": [],
+      "imports_arspectwin": [
+        "arspectwin.atomic.io",
+        "arspectwin.datasets.virtual_experiment_sweep",
+        "arspectwin.datasets.virtual_sweep_dataset",
+        "arspectwin.instrument.virtual_twin",
+        "arspectwin.kinetics.transient_cr",
+        "arspectwin.simulate.m2_public_sources",
+        "arspectwin.simulate.transient_source",
+        "arspectwin.spectra.contract_v2"
+      ]
+    }
+  },
+  "script_dependency_edges": {
+    "scripts/ar_i_ii_cr_model.py": [
+      "scripts.akd31_radiative_integration",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure",
+      "scripts.run_akd43_ar2_4d4f_487p99"
+    ],
+    "scripts/atm08_13_common.py": [
+      "scripts.paper01_common"
+    ],
+    "scripts/build_atm13_paper_convergence.py": [
+      "scripts.atm08_13_common"
+    ],
+    "scripts/check_architecture_compliance.py": [
+      "scripts.audit_v09_inventory",
+      "scripts.generate_openapi_types"
+    ],
+    "scripts/physics_diagnostic_reference.py": [
+      "scripts.virtual_sweep_reference"
+    ],
+    "scripts/replay_akd24_30_research.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/replay_atm08_atm13.py": [
+      "scripts.atm08_13_common",
+      "scripts.build_atm13_paper_convergence"
+    ],
+    "scripts/run_adh01_08_atomic_data_hub.py": [
+      "scripts.akd_common",
+      "scripts.ar_i_ii_cr_model",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure",
+      "scripts.run_akd42_ar1_ar2_crosschecks",
+      "scripts.run_akd43_ar2_4d4f_487p99"
+    ],
+    "scripts/run_adh09_ar1_4s4p_fac_followup.py": [
+      "scripts.akd_common",
+      "scripts.run_adh01_08_atomic_data_hub",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_adh10_book_resource_audit.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_adh11_nifs_data_retrieval.py": [
+      "scripts.akd_common",
+      "scripts.run_adh01_08_atomic_data_hub",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_adh12_ionization_source_scenarios.py": [
+      "scripts.akd_common",
+      "scripts.run_adh01_08_atomic_data_hub",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_adh13_dataset_binding.py": [
+      "scripts.akd_common",
+      "scripts.run_adh01_08_atomic_data_hub",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_adh13_literature_backfill.py": [
+      "scripts.akd_common",
+      "scripts.run_adh01_08_atomic_data_hub"
+    ],
+    "scripts/run_adh14_fac_traceability.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_adh15_quality_gate.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd01_03_audit.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd04_07_validation.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd04_fac_summary.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd06_ar_ii_wavelength_audit.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd08_key_data_curation.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd09_open_adas_record.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd100_metastable_resonance_unification.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification"
+    ],
+    "scripts/run_akd101_factor_controlled_network.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd71_state_resolved_rr_cr"
+    ],
+    "scripts/run_akd102_transient_pulse_numerics.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_akd103_scientific_acceptance_table.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd104_replayable_release.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/run_akd10_open_adas_format_audit.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research"
+    ],
+    "scripts/run_akd11_adf07_reaction_audit.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research"
+    ],
+    "scripts/run_akd12_local_data_intake_closure.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.run_akd11_adf07_reaction_audit"
+    ],
+    "scripts/run_akd17_target_state_mapping.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research"
+    ],
+    "scripts/run_akd18_fac_autonomous.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.run_akd04_fac_summary"
+    ],
+    "scripts/run_akd19_23_cr_full_research.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_akd04_07_validation"
+    ],
+    "scripts/run_akd31_38_science_convergence.py": [
+      "scripts.akd31_radiative_integration",
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.atm08_13_common",
+      "scripts.run_akd04_fac_summary",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/run_akd39_ar1_ar2_convergence.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd40_recombination_closure.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd41_rr_dr_decomposition.py": [
+      "scripts.akd_common",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure"
+    ],
+    "scripts/run_akd42_ar1_ar2_crosschecks.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd43_ar2_4d4f_487p99.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure",
+      "scripts.run_akd42_ar1_ar2_crosschecks"
+    ],
+    "scripts/run_akd44_ar2_4p2d5p.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd45_46_convergence_closure.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd47_56_unified_closure.py": [
+      "scripts.akd_common",
+      "scripts.ar_i_ii_cr_model",
+      "scripts.atm08_13_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure"
+    ],
+    "scripts/run_akd57_rr_graded_config.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd58_fac_dr_feasibility.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd59_cascade_effective_comparison.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd40_recombination_closure"
+    ],
+    "scripts/run_akd60_ground_ionization_arbitration.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/run_akd61_ar1_4s4p_ionization.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd62_ar2_4d4f_ionization.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd42_ar1_ar2_crosschecks"
+    ],
+    "scripts/run_akd63_key_levels_radiative_network.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd44_ar2_4p2d5p"
+    ],
+    "scripts/run_akd64_traceable_datasets.py": [
+      "scripts.akd_common",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd62_ar2_4d4f_ionization"
+    ],
+    "scripts/run_akd65_multicondition_cr.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/run_akd66_acceptance_matrix.py": [
+      "scripts.akd_common",
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_akd66_repo_checks.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd67_rr_rydberg_tail.py": [
+      "scripts.akd_common",
+      "scripts.run_akd57_rr_graded_config"
+    ],
+    "scripts/run_akd68_dense_ci_grid.py": [
+      "scripts.akd_common",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd42_ar1_ar2_crosschecks",
+      "scripts.run_akd61_ar1_4s4p_ionization"
+    ],
+    "scripts/run_akd69_rr_definition_audit.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd70_rr_high_nl.py": [
+      "scripts.akd_common",
+      "scripts.run_akd57_rr_graded_config",
+      "scripts.run_akd67_rr_rydberg_tail"
+    ],
+    "scripts/run_akd71_state_resolved_rr_cr.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd61_ar1_4s4p_ionization"
+    ],
+    "scripts/run_akd72_low_energy_dr.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd73_literature_ocr.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd74_ground_ionization_arbitration.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research"
+    ],
+    "scripts/run_akd75_dense_ionization_dataset.py": [
+      "scripts.akd_common",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd42_ar1_ar2_crosschecks",
+      "scripts.run_akd62_ar2_4d4f_ionization",
+      "scripts.run_akd64_traceable_datasets"
+    ],
+    "scripts/run_akd76_77_network_gaps.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd78_unified_datasets.py": [
+      "scripts.akd_common",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd79_multicondition_cr.py": [
+      "scripts.akd_common",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_akd80_acceptance.py": [
+      "scripts.akd_common",
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_akd81_rr_convergence.py": [
+      "scripts.akd_common",
+      "scripts.run_akd57_rr_graded_config",
+      "scripts.run_akd67_rr_rydberg_tail",
+      "scripts.run_akd69_rr_definition_audit"
+    ],
+    "scripts/run_akd82_high_rydberg_network.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd61_ar1_4s4p_ionization",
+      "scripts.run_akd71_state_resolved_rr_cr"
+    ],
+    "scripts/run_akd83_qssa_effective.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_akd84_threshold_calibration.py": [
+      "scripts.akd_common",
+      "scripts.run_akd31_38_science_convergence",
+      "scripts.run_akd61_ar1_4s4p_ionization"
+    ],
+    "scripts/run_akd85_dr_network.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd86_ground_ionization_decomposition.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd87_ar2_key_level_network.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd88_network_gap_repair.py": [
+      "scripts.akd_common",
+      "scripts.akd_open_adas_research",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd89_unified_datasets_v2.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd90_multicondition_transient.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_akd91_metrics_uncertainty.py": [
+      "scripts.akd_common",
+      "scripts.ar1_4s_classification",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_akd92_third_round_acceptance.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_akd93_arnold_dr_source.py": [
+      "scripts.akd_common",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd94_dr_per_parent_capture.py": [
+      "scripts.akd_common",
+      "scripts.run_akd85_dr_network"
+    ],
+    "scripts/run_akd95_fac_fs_dr_benchmark.py": [
+      "scripts.akd_common",
+      "scripts.run_akd85_dr_network"
+    ],
+    "scripts/run_akd96_dr_total_flux_constraint.py": [
+      "scripts.akd_common",
+      "scripts.run_adh13_dataset_binding",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd31_38_science_convergence"
+    ],
+    "scripts/run_akd97_rr_high_l_n.py": [
+      "scripts.akd_common",
+      "scripts.run_akd57_rr_graded_config",
+      "scripts.run_akd81_rr_convergence"
+    ],
+    "scripts/run_akd98_high_rydberg_superlevel.py": [
+      "scripts.akd_common",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd71_state_resolved_rr_cr"
+    ],
+    "scripts/run_akd99_ar2_key_state_verification.py": [
+      "scripts.akd_common",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_akd82_high_rydberg_network"
+    ],
+    "scripts/run_atm08_physics_baseline.py": [
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_atm09_observation_statistics.py": [
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_atm10_reliability_methods.py": [
+      "scripts.atm08_13_common",
+      "scripts.paper01_common"
+    ],
+    "scripts/run_atm11_observation_design.py": [
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_atm12_independent_benchmark.py": [
+      "scripts.atm08_13_common"
+    ],
+    "scripts/run_crv11_allfg_convergence.py": [
+      "scripts.akd_common",
+      "scripts.run_crv11_fg_convergence",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_allfg_explicit_assembly.py": [
+      "scripts.akd_common",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd71_state_resolved_rr_cr",
+      "scripts.run_akd82_high_rydberg_network",
+      "scripts.run_crv11_fg_explicit_assembly",
+      "scripts.run_crv1_assembly",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_fg_convergence.py": [
+      "scripts.akd_common",
+      "scripts.run_akd65_multicondition_cr",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_fg_explicit_assembly.py": [
+      "scripts.akd_common",
+      "scripts.ar_cr_rate_conversion",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd61_ar1_4s4p_ionization",
+      "scripts.run_akd71_state_resolved_rr_cr",
+      "scripts.run_akd82_high_rydberg_network",
+      "scripts.run_crv1_assembly",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_p1_failure_attribution.py": [
+      "scripts.akd_common",
+      "scripts.run_akd65_multicondition_cr",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_p2_superlevel_audit.py": [
+      "scripts.akd_common",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv11_release.py": [
+      "scripts.akd_common",
+      "scripts.run_crv1_convergence"
+    ],
+    "scripts/run_crv12_release.py": [
+      "scripts.akd_common"
+    ],
+    "scripts/run_crv1_assembly.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd61_ar1_4s4p_ionization",
+      "scripts.run_akd71_state_resolved_rr_cr"
+    ],
+    "scripts/run_crv1_convergence.py": [
+      "scripts.akd_common",
+      "scripts.run_akd19_23_cr_full_research",
+      "scripts.run_akd65_multicondition_cr"
+    ],
+    "scripts/run_crv1_release.py": [
+      "scripts.akd_common",
+      "scripts.crv1_run",
+      "scripts.run_akd104_replayable_release",
+      "scripts.run_crv1_convergence"
+    ]
+  },
+  "cross_script_private_symbol_imports": {
+    "scripts/ar_i_ii_cr_model.py": [
+      "scripts.run_akd19_23_cr_full_research._component_matrices",
+      "scripts.run_akd19_23_cr_full_research._line_list",
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd19_23_cr_full_research._solve_quasineutral",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd40_recombination_closure._load_acd",
+      "scripts.run_akd43_ar2_4d4f_487p99._build_fac_4d4f_scenario"
+    ],
+    "scripts/physics_diagnostic_reference.py": [
+      "scripts.virtual_sweep_reference._sources"
+    ],
+    "scripts/run_adh01_08_atomic_data_hub.py": [
+      "scripts.run_akd19_23_cr_full_research._build_atomic_kinetic_dataset",
+      "scripts.run_akd19_23_cr_full_research._line_list",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._fac_total_ionization",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection",
+      "scripts.run_akd40_recombination_closure._load_acd",
+      "scripts.run_akd40_recombination_closure._milne_total_rr_coefficient",
+      "scripts.run_akd40_recombination_closure._nifs_table_iii",
+      "scripts.run_akd43_ar2_4d4f_487p99._build_fac_4d4f_scenario"
+    ],
+    "scripts/run_adh09_ar1_4s4p_fac_followup.py": [
+      "scripts.run_adh01_08_atomic_data_hub._candidate_asset_from_fac",
+      "scripts.run_adh01_08_atomic_data_hub._catalog_snapshot",
+      "scripts.run_adh01_08_atomic_data_hub._fractions_from_pop",
+      "scripts.run_adh01_08_atomic_data_hub._line_list",
+      "scripts.run_adh01_08_atomic_data_hub._line_ratio",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._fac_total_ionization",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._map_fac_state_to_target",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_adh11_nifs_data_retrieval.py": [
+      "scripts.run_adh01_08_atomic_data_hub._catalog_snapshot",
+      "scripts.run_akd31_38_science_convergence._loglog_rate_at",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_adh12_ionization_source_scenarios.py": [
+      "scripts.run_adh01_08_atomic_data_hub._fractions_from_pop",
+      "scripts.run_adh01_08_atomic_data_hub._line_list",
+      "scripts.run_adh01_08_atomic_data_hub._line_ratio",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_adh13_dataset_binding.py": [
+      "scripts.run_adh01_08_atomic_data_hub._fractions_from_pop",
+      "scripts.run_adh01_08_atomic_data_hub._line_list",
+      "scripts.run_adh01_08_atomic_data_hub._line_ratio",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_adh13_literature_backfill.py": [
+      "scripts.run_adh01_08_atomic_data_hub._catalog_snapshot"
+    ],
+    "scripts/run_akd101_factor_controlled_network.py": [
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog"
+    ],
+    "scripts/run_akd102_transient_pulse_numerics.py": [
+      "scripts.run_akd65_multicondition_cr._solve_fixed",
+      "scripts.run_akd65_multicondition_cr._solve_quasineutral"
+    ],
+    "scripts/run_akd12_local_data_intake_closure.py": [
+      "scripts.run_akd11_adf07_reaction_audit._comment_designations"
+    ],
+    "scripts/run_akd18_fac_autonomous.py": [
+      "scripts.run_akd04_fac_summary._parse_levels",
+      "scripts.run_akd04_fac_summary._parse_rate_table",
+      "scripts.run_akd04_fac_summary._rate_table_summary"
+    ],
+    "scripts/run_akd19_23_cr_full_research.py": [
+      "scripts.run_akd04_07_validation._sha_manifest"
+    ],
+    "scripts/run_akd31_38_science_convergence.py": [
+      "scripts.run_akd04_fac_summary._parse_levels",
+      "scripts.run_akd04_fac_summary._parse_rate_table",
+      "scripts.run_akd19_23_cr_full_research._build_processes",
+      "scripts.run_akd19_23_cr_full_research._line_list",
+      "scripts.run_akd19_23_cr_full_research._load_target_states",
+      "scripts.run_akd19_23_cr_full_research._propagate_conservative",
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve"
+    ],
+    "scripts/run_akd39_ar1_ar2_convergence.py": [
+      "scripts.run_akd19_23_cr_full_research._IONIZATION_ENERGY_EV",
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._fac_total_ionization",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._map_fac_state_to_target",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_akd40_recombination_closure.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml",
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_akd41_rr_dr_decomposition.py": [
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd40_recombination_closure._fractions",
+      "scripts.run_akd40_recombination_closure._line_map",
+      "scripts.run_akd40_recombination_closure._load_acd",
+      "scripts.run_akd40_recombination_closure._load_scd",
+      "scripts.run_akd40_recombination_closure._milne_total_rr_coefficient",
+      "scripts.run_akd40_recombination_closure._nifs_table_iii"
+    ],
+    "scripts/run_akd42_ar1_ar2_crosschecks.py": [
+      "scripts.run_akd31_38_science_convergence._fac_total_ionization",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_akd43_ar2_4d4f_487p99.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml",
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._fac_total_ionization",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection",
+      "scripts.run_akd40_recombination_closure._load_scd"
+    ],
+    "scripts/run_akd44_ar2_4p2d5p.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd45_46_convergence_closure.py": [
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd47_56_unified_closure.py": [
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd40_recombination_closure._load_acd",
+      "scripts.run_akd40_recombination_closure._load_scd"
+    ],
+    "scripts/run_akd59_cascade_effective_comparison.py": [
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._adf11_bilinear_stage",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd40_recombination_closure._load_acd",
+      "scripts.run_akd40_recombination_closure._milne_total_rr_coefficient",
+      "scripts.run_akd40_recombination_closure._nifs_table_iii"
+    ],
+    "scripts/run_akd60_ground_ionization_arbitration.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml"
+    ],
+    "scripts/run_akd61_ar1_4s4p_ionization.py": [
+      "scripts.run_akd19_23_cr_full_research._rate_at",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd62_ar2_4d4f_ionization.py": [
+      "scripts.run_akd19_23_cr_full_research._solve",
+      "scripts.run_akd31_38_science_convergence._line_list_for_sensitivity",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection"
+    ],
+    "scripts/run_akd63_key_levels_radiative_network.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml",
+      "scripts.run_akd44_ar2_4p2d5p._build_54state_scenario"
+    ],
+    "scripts/run_akd64_traceable_datasets.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_adh13_dataset_binding._rate_series",
+      "scripts.run_adh13_dataset_binding._replace_ar1_ground_ionization",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection",
+      "scripts.run_akd62_ar2_4d4f_ionization._build_variant_processes",
+      "scripts.run_akd62_ar2_4d4f_ionization._eval_fac_total",
+      "scripts.run_akd62_ar2_4d4f_ionization._loglog_eval",
+      "scripts.run_akd62_ar2_4d4f_ionization._parse_fac_ar2"
+    ],
+    "scripts/run_akd65_multicondition_cr.py": [
+      "scripts.run_akd19_23_cr_full_research._propagate_conservative"
+    ],
+    "scripts/run_akd67_rr_rydberg_tail.py": [
+      "scripts.run_akd57_rr_graded_config._run_tier",
+      "scripts.run_akd57_rr_graded_config._tier_definitions"
+    ],
+    "scripts/run_akd68_dense_ci_grid.py": [
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels"
+    ],
+    "scripts/run_akd70_rr_high_nl.py": [
+      "scripts.run_akd57_rr_graded_config._run_tier",
+      "scripts.run_akd67_rr_rydberg_tail._extended_tiers"
+    ],
+    "scripts/run_akd71_state_resolved_rr_cr.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels"
+    ],
+    "scripts/run_akd74_ground_ionization_arbitration.py": [
+      "scripts.run_akd19_23_cr_full_research._load_yaml"
+    ],
+    "scripts/run_akd75_dense_ionization_dataset.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd31_38_science_convergence._verified_adf07_selection",
+      "scripts.run_akd62_ar2_4d4f_ionization._build_variant_processes",
+      "scripts.run_akd64_traceable_datasets._mark_group_processes"
+    ],
+    "scripts/run_akd78_unified_datasets.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_adh13_dataset_binding._rate_series",
+      "scripts.run_adh13_dataset_binding._replace_ar1_ground_ionization",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd79_multicondition_cr.py": [
+      "scripts.run_akd65_multicondition_cr._condition"
+    ],
+    "scripts/run_akd81_rr_convergence.py": [
+      "scripts.run_akd57_rr_graded_config._run_tier",
+      "scripts.run_akd67_rr_rydberg_tail._extended_tiers",
+      "scripts.run_akd69_rr_definition_audit._parse_rr",
+      "scripts.run_akd69_rr_definition_audit._robust_maxwell"
+    ],
+    "scripts/run_akd82_high_rydberg_network.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels",
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog"
+    ],
+    "scripts/run_akd83_qssa_effective.py": [
+      "scripts.run_akd65_multicondition_cr._solve_fixed"
+    ],
+    "scripts/run_akd84_threshold_calibration.py": [
+      "scripts.run_akd31_38_science_convergence._load_model_context",
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels"
+    ],
+    "scripts/run_akd87_ar2_key_level_network.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd88_network_gap_repair.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd89_unified_datasets_v2.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd90_multicondition_transient.py": [
+      "scripts.run_akd65_multicondition_cr._condition",
+      "scripts.run_akd65_multicondition_cr._solve_fixed"
+    ],
+    "scripts/run_akd91_metrics_uncertainty.py": [
+      "scripts.run_akd65_multicondition_cr._condition"
+    ],
+    "scripts/run_akd93_arnold_dr_source.py": [
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd94_dr_per_parent_capture.py": [
+      "scripts.run_akd85_dr_network._parse_dr_txt",
+      "scripts.run_akd85_dr_network._parse_lev"
+    ],
+    "scripts/run_akd95_fac_fs_dr_benchmark.py": [
+      "scripts.run_akd85_dr_network._parse_dr_txt"
+    ],
+    "scripts/run_akd96_dr_total_flux_constraint.py": [
+      "scripts.run_adh13_dataset_binding._build_dataset_from_processes",
+      "scripts.run_akd19_23_cr_full_research._load_yaml",
+      "scripts.run_akd31_38_science_convergence._load_model_context"
+    ],
+    "scripts/run_akd97_rr_high_l_n.py": [
+      "scripts.run_akd57_rr_graded_config._run_tier",
+      "scripts.run_akd81_rr_convergence._tiers"
+    ],
+    "scripts/run_akd98_high_rydberg_superlevel.py": [
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog"
+    ],
+    "scripts/run_akd99_ar2_key_state_verification.py": [
+      "scripts.run_akd82_high_rydberg_network._parse_ce",
+      "scripts.run_akd82_high_rydberg_network._parse_ci",
+      "scripts.run_akd82_high_rydberg_network._parse_tr"
+    ],
+    "scripts/run_atm09_observation_statistics.py": [
+      "scripts.atm08_13_common._build_pixel_instrument"
+    ],
+    "scripts/run_atm10_reliability_methods.py": [
+      "scripts.atm08_13_common._line_vector_at_total"
+    ],
+    "scripts/run_crv11_allfg_convergence.py": [
+      "scripts.run_crv11_fg_convergence._solve_cond_robust",
+      "scripts.run_crv1_convergence._build_subset",
+      "scripts.run_crv1_convergence._compare",
+      "scripts.run_crv1_convergence._condition_list"
+    ],
+    "scripts/run_crv11_allfg_explicit_assembly.py": [
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog",
+      "scripts.run_akd82_high_rydberg_network._parse_ce",
+      "scripts.run_akd82_high_rydberg_network._parse_ci",
+      "scripts.run_akd82_high_rydberg_network._parse_tr",
+      "scripts.run_crv11_fg_explicit_assembly._curve",
+      "scripts.run_crv11_fg_explicit_assembly._jstr",
+      "scripts.run_crv11_fg_explicit_assembly._map_existing_high",
+      "scripts.run_crv11_fg_explicit_assembly._map_low",
+      "scripts.run_crv11_fg_explicit_assembly._prov",
+      "scripts.run_crv11_fg_explicit_assembly._temp_rows",
+      "scripts.run_crv1_assembly._norm_conf",
+      "scripts.run_crv1_convergence._compare",
+      "scripts.run_crv1_convergence._solve_condition"
+    ],
+    "scripts/run_crv11_fg_convergence.py": [
+      "scripts.run_akd65_multicondition_cr._charge_density",
+      "scripts.run_akd65_multicondition_cr._component_matrices",
+      "scripts.run_akd65_multicondition_cr._solve_fixed",
+      "scripts.run_akd65_multicondition_cr._solve_matrix",
+      "scripts.run_akd65_multicondition_cr._solve_quasineutral",
+      "scripts.run_crv1_convergence._build_subset",
+      "scripts.run_crv1_convergence._compare",
+      "scripts.run_crv1_convergence._condition_list",
+      "scripts.run_crv1_convergence._metrics"
+    ],
+    "scripts/run_crv11_fg_explicit_assembly.py": [
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels",
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog",
+      "scripts.run_akd82_high_rydberg_network._parse_ce",
+      "scripts.run_akd82_high_rydberg_network._parse_ci",
+      "scripts.run_akd82_high_rydberg_network._parse_tr",
+      "scripts.run_crv1_assembly._band_l",
+      "scripts.run_crv1_convergence._compare",
+      "scripts.run_crv1_convergence._solve_condition"
+    ],
+    "scripts/run_crv11_p1_failure_attribution.py": [
+      "scripts.run_akd65_multicondition_cr._solve_fixed",
+      "scripts.run_akd65_multicondition_cr._solve_quasineutral",
+      "scripts.run_crv1_convergence._rate_coeff_at"
+    ],
+    "scripts/run_crv11_p2_superlevel_audit.py": [
+      "scripts.run_crv1_convergence._rate_coeff_at"
+    ],
+    "scripts/run_crv1_assembly.py": [
+      "scripts.run_akd61_ar1_4s4p_ionization._map_levels",
+      "scripts.run_akd61_ar1_4s4p_ionization._target_ar1_levels",
+      "scripts.run_akd71_state_resolved_rr_cr._interp_loglog"
+    ],
+    "scripts/run_crv1_convergence.py": [
+      "scripts.run_akd65_multicondition_cr._solve_fixed",
+      "scripts.run_akd65_multicondition_cr._solve_quasineutral"
+    ],
+    "scripts/run_crv1_release.py": [
+      "scripts.run_akd104_replayable_release._git"
+    ]
+  },
+  "local_path_references": {
+    "scripts/audit_r1_inventory.py": {
+      "outputs_path_mentions": 3,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/build_atm13_paper_convergence.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/build_paper01_evidence_index.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/replay_atm08_atm13.py": {
+      "outputs_path_mentions": 3,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_adh01_08_atomic_data_hub.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_adh09_ar1_4s4p_fac_followup.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_adh13_literature_backfill.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd04_07_validation.py": {
+      "outputs_path_mentions": 4,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd04_fac_summary.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd08_key_data_curation.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd101_factor_controlled_network.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd104_replayable_release.py": {
+      "outputs_path_mentions": 7,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd12_local_data_intake_closure.py": {
+      "outputs_path_mentions": 4,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd18_fac_autonomous.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd19_23_cr_full_research.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd31_38_science_convergence.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd39_ar1_ar2_convergence.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd42_ar1_ar2_crosschecks.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd43_ar2_4d4f_487p99.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd60_ground_ionization_arbitration.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd61_ar1_4s4p_ionization.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd62_ar2_4d4f_ionization.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd63_key_levels_radiative_network.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd68_dense_ci_grid.py": {
+      "outputs_path_mentions": 3,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd69_rr_definition_audit.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd70_rr_high_nl.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd73_literature_ocr.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd81_rr_convergence.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd82_high_rydberg_network.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd84_threshold_calibration.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd86_ground_ionization_decomposition.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd92_third_round_acceptance.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd93_arnold_dr_source.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd97_rr_high_l_n.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd98_high_rydberg_superlevel.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_akd99_ar2_key_state_verification.py": {
+      "outputs_path_mentions": 2,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_crv11_allfg_explicit_assembly.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_crv11_fg_explicit_assembly.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    },
+    "scripts/run_crv1_assembly.py": {
+      "outputs_path_mentions": 1,
+      "absolute_windows_path_mentions": 0
+    }
+  },
+  "local_only": {
+    "outputs_present": true,
+    "outputs_run_directories": 327,
+    "note": "outputs/, data raw/derived restricted assets and data/catalog are local-only and never uploaded."
+  },
+  "working_tree_status": [
+    "M docs/R1_ARCHITECTURE_REPORT.zh.md",
+    "?? data/catalog/"
+  ],
+  "core_research_modules": {
+    "src/arspectwin/atomic/state_roles.py": {
+      "lines": 67,
+      "layer": "L0 atomic",
+      "imports": {
+        "scripts": [],
+        "arspectwin": [
+          "arspectwin.atomic.kinetic_data"
+        ],
+        "private_script_symbols": []
+      }
+    },
+    "src/arspectwin/spectra/cr_observables.py": {
+      "lines": 94,
+      "layer": "L2 spectra",
+      "imports": {
+        "scripts": [],
+        "arspectwin": [
+          "arspectwin.atomic.kinetic_data",
+          "arspectwin.spectra.lines"
+        ],
+        "private_script_symbols": []
+      }
+    },
+    "src/arspectwin/kinetics/atomic_dataset_solver.py": {
+      "lines": 299,
+      "layer": "L1 kinetics",
+      "imports": {
+        "scripts": [],
+        "arspectwin": [
+          "arspectwin.atomic.kinetic_data",
+          "arspectwin.kinetics.system"
+        ],
+        "private_script_symbols": []
+      }
+    },
+    "src/arspectwin/simulate/cr_model_registry.py": {
+      "lines": 139,
+      "layer": "L6 simulate/research",
+      "imports": {
+        "scripts": [],
+        "arspectwin": [
+          "arspectwin.atomic.data_hub.registry",
+          "arspectwin.atomic.kinetic_data",
+          "arspectwin.atomic.state_roles"
+        ],
+        "private_script_symbols": []
+      }
+    },
+    "src/arspectwin/simulate/cr_metrics.py": {
+      "lines": 277,
+      "layer": "L6 simulate/research",
+      "imports": {
+        "scripts": [],
+        "arspectwin": [
+          "arspectwin.atomic.kinetic_data",
+          "arspectwin.atomic.state_roles",
+          "arspectwin.kinetics.atomic_dataset_solver",
+          "arspectwin.spectra.cr_observables"
+        ],
+        "private_script_symbols": []
+      }
+    }
+  },
+  "migration_mapping": [
+    {
+      "from": "scripts/crv1_run.py (legacy manifest/run_model)",
+      "to": "scripts/crv1_run.py registry-bound run_condition + arspectwin.simulate.cr_model_registry",
+      "status": "done"
+    },
+    {
+      "from": "scripts/run_crv11_allfg_convergence.py private solver/metrics",
+      "to": "scripts/run_crv12_convergence.py + arspectwin.kinetics.atomic_dataset_solver + arspectwin.simulate.cr_metrics",
+      "status": "done"
+    },
+    {
+      "from": "scripts/run_crv12_release.py private _solve_cond_robust / _canonical_hash / KEY_LINES imports",
+      "to": "core registry/metrics/observables + scripts.akd_common shared helpers only",
+      "status": "done"
+    },
+    {
+      "from": "historical CRV/AKD scripts and reports",
+      "to": "kept in place for Git history and replay; classified in scripts mapping; no bulk move/delete",
+      "status": "retained"
+    }
+  ],
+  "duplicate_capability_notes": [
+    "CR steady-state/quasineutral solving now has one core path in arspectwin.kinetics.atomic_dataset_solver; historical scripts remain frozen research records and are not imported by active entries.",
+    "Line radiance and key-line identity live in arspectwin.spectra.lines / cr_observables; model/evidence/condition identity lives in arspectwin.simulate.cr_model_registry."
+  ]
+}

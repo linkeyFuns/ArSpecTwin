@@ -20,6 +20,7 @@ from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels
 from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.kinetics.atomic_dataset_solver import solve_atomic_kinetic_dataset
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
+from scripts.ar1_4s_classification import classify_ar1_4s_levels
 from scripts.run_adh13_dataset_binding import _build_dataset_from_processes
 from scripts.run_akd19_23_cr_full_research import (
     LOS_M,
@@ -104,7 +105,9 @@ def _metrics(dataset, provenance: list[dict[str, Any]], te: float, ne: float, to
     lines = _line_map(dataset, pops)
     visible = [row for row in lines if 300.0 <= row["wavelength_nm"] <= 900.0]
     key = {name: _nearest_radiance(lines, wl) for name, wl in KEY_LINES.items()}
-    metastable = [level.level_id for level in dataset.snapshot.levels if level.species == "ArI" and ".4s" in str(level.configuration or "")]
+    ar1_4s_classes = classify_ar1_4s_levels(dataset.snapshot.levels)
+    metastable = ar1_4s_classes["metastable"]
+    resonance = ar1_4s_classes["resonance"]
     emitting = [level.level_id for level in dataset.snapshot.levels if ".4p" in str(level.configuration or "")]
     return {
         "te_eV": te, "ne_m3": ne,
@@ -112,6 +115,9 @@ def _metrics(dataset, provenance: list[dict[str, Any]], te: float, ne: float, to
         "relative_residual": solved["relative_residual"],
         "total_density_relative_error": abs(sum(pops.values()) - total) / total,
         "metastable_ArI_4s_fraction": float(sum(pops[sid] for sid in metastable) / total),
+        "resonance_ArI_4s_fraction": float(sum(pops[sid] for sid in resonance) / total),
+        "metastable_ArI_4s_state_ids": sorted(metastable),
+        "resonance_ArI_4s_state_ids": sorted(resonance),
         "metastable_state_populations_m3": {sid: float(pops[sid]) for sid in sorted(metastable)},
         "emitting_4p_population_fraction": float(sum(pops[sid] for sid in emitting) / total),
         "flux_by_group_m-3_s-1": dict(flux_by_group),

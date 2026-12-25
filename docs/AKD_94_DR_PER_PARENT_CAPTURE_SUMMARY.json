@@ -1,0 +1,511 @@
+{
+  "milestone": "AKD-94 per-parent DR capture correction, resonance deduplication and parent-population-weighted flux",
+  "date": "2026-12-25",
+  "run_id": "b5fc9890db66",
+  "output_root": "outputs/akd01-akd07/runs/akd94-b5fc9890db66",
+  "elapsed_s": 0.41339860000880435,
+  "research_only": true,
+  "production_admission": false,
+  "formula": {
+    "capture": "For parent p: alpha_DR,p(T) = C(T) * sum_j (g_j/(2 g_p)) exp(-E_j/T) * A_a,p(j) * br_j, where A_a,p is the partial autoionization rate to parent p (1-based 12th printed DR-table column, zero-based index 11) and br_j is the total radiative stabilization branch from CRM DRBranch.",
+    "stabilization_competition": "Total autoionization rate (1-based 13th printed DR-table column, zero-based index 12, summed over all parents) and radiative branching are used only for the stabilization competition br_j = Ar/(Atot+Ar) and weighted Atot/Atot*br diagnostics; total Atot is NOT used as the capture rate of a specific parent.",
+    "flux": "DR_flux(T) = n_e * sum_p n_p(T) * alpha_DR,p(T); parent rates are never directly added.",
+    "reference": "Independent theory formula guidance: DOI 10.3847/1538-4357/adcc25; per-parent capture uses partial autoionization to the parent and total AI only for stabilization.",
+    "corrects": "AKD-85 used column 12 total AI for each parent capture; this overestimated per-parent capture by partial/total factors and is explicitly superseded."
+  },
+  "resonance_audit": {
+    "cross_parent_consistency": {
+      "bound_state_count_union": 1562,
+      "parent0_record_count": 1562,
+      "parent1_record_count": 1551,
+      "duplicate_records_removed": {},
+      "total_AI_inconsistent_between_parents_count": 0,
+      "partial_sum_over_total_median": 0.998102315128498,
+      "partial_sum_over_total_min": 0.018876434624048054,
+      "partial_sum_over_total_max": 1.0000433658577266,
+      "note": "Independent parent records share the same total autoionization rate within rounding; partial rates sum to total across parents."
+    },
+    "by_parent": {
+      "ArII:T01": {
+        "record_count": 1562,
+        "resonance_energy_min_max_eV": [
+          10.97,
+          22.368
+        ],
+        "count_below_4p5eV": 0
+      },
+      "ArII:T02": {
+        "record_count": 1551,
+        "resonance_energy_min_max_eV": [
+          10.788,
+          22.186
+        ],
+        "count_below_4p5eV": 0
+      }
+    }
+  },
+  "corrected_curves_by_temperature": {
+    "1.0": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.4740166363802345e-23,
+        "superseded_AKD85_total_capture_m3_s": 2.1858647454473706e-23,
+        "partial_over_total_capture_ratio_same_resonances": 0.674340276291228,
+        "detailed_balance_capture_width_m3_s": 5.872281673779459e-20,
+        "thermal_weighted_partial_autoionization_to_parent_s": 1091422974534.8096,
+        "thermal_weighted_total_autoionization_s": 1801784433096.9949,
+        "thermal_weighted_stabilization_s": 409710306.9754858,
+        "thermal_weighted_stabilization_fraction": 0.00022739141234074032,
+        "autoionization_vs_stabilization_ratio": 4397.703456371189
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.676583168743095e-23,
+        "superseded_AKD85_total_capture_m3_s": 5.24492752909593e-23,
+        "partial_over_total_capture_ratio_same_resonances": 0.3196580237653137,
+        "detailed_balance_capture_width_m3_s": 6.720716251691033e-20,
+        "thermal_weighted_partial_autoionization_to_parent_s": 711554171722.0834,
+        "thermal_weighted_total_autoionization_s": 1805841704281.305,
+        "thermal_weighted_stabilization_s": 410653958.471466,
+        "thermal_weighted_stabilization_fraction": 0.0002274030760824075,
+        "autoionization_vs_stabilization_ratio": 4397.477893560309
+      }
+    },
+    "1.25": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.5445445515943288e-22,
+        "superseded_AKD85_total_capture_m3_s": 2.310938915363131e-22,
+        "partial_over_total_capture_ratio_same_resonances": 0.6683623445544972,
+        "detailed_balance_capture_width_m3_s": 6.465234438191505e-19,
+        "thermal_weighted_partial_autoionization_to_parent_s": 1109890194090.1992,
+        "thermal_weighted_total_autoionization_s": 1825840593701.7498,
+        "thermal_weighted_stabilization_s": 389605648.4706558,
+        "thermal_weighted_stabilization_fraction": 0.00021338426246771117,
+        "autoionization_vs_stabilization_ratio": 4686.381218724215
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.7262895188965737e-22,
+        "superseded_AKD85_total_capture_m3_s": 5.346716485610895e-22,
+        "partial_over_total_capture_ratio_same_resonances": 0.3228690961157883,
+        "detailed_balance_capture_width_m3_s": 7.234785509272645e-19,
+        "thermal_weighted_partial_autoionization_to_parent_s": 717881908981.6489,
+        "thermal_weighted_total_autoionization_s": 1831747637434.171,
+        "thermal_weighted_stabilization_s": 390882459.5868326,
+        "thermal_weighted_stabilization_fraction": 0.0002133931834269283,
+        "autoionization_vs_stabilization_ratio": 4686.185303301534
+      }
+    },
+    "1.5": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 7.542453946015218e-22,
+        "superseded_AKD85_total_capture_m3_s": 1.1372285599684524e-21,
+        "partial_over_total_capture_ratio_same_resonances": 0.6632311402928934,
+        "detailed_balance_capture_width_m3_s": 3.179986560056946e-18,
+        "thermal_weighted_partial_autoionization_to_parent_s": 1072654818943.8872,
+        "thermal_weighted_total_autoionization_s": 1760681203771.0913,
+        "thermal_weighted_stabilization_s": 369887981.57737696,
+        "thermal_weighted_stabilization_fraction": 0.00021008231404137068,
+        "autoionization_vs_stabilization_ratio": 4760.038961695147
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 8.335179759849869e-22,
+        "superseded_AKD85_total_capture_m3_s": 2.5680372183838784e-21,
+        "partial_over_total_capture_ratio_same_resonances": 0.3245739469887971,
+        "detailed_balance_capture_width_m3_s": 3.501675488264976e-18,
+        "thermal_weighted_partial_autoionization_to_parent_s": 690406694739.8147,
+        "thermal_weighted_total_autoionization_s": 1767703560577.8743,
+        "thermal_weighted_stabilization_s": 371376233.5985539,
+        "thermal_weighted_stabilization_fraction": 0.00021008965636588328,
+        "autoionization_vs_stabilization_ratio": 4759.872605333992
+      }
+    },
+    "1.75": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 2.3568775176761214e-21,
+        "superseded_AKD85_total_capture_m3_s": 3.5778104355668975e-21,
+        "partial_over_total_capture_ratio_same_resonances": 0.6587485726595458,
+        "detailed_balance_capture_width_m3_s": 9.786485469232443e-18,
+        "thermal_weighted_partial_autoionization_to_parent_s": 1017800090608.995,
+        "thermal_weighted_total_autoionization_s": 1668381380991.1191,
+        "thermal_weighted_stabilization_s": 353831789.8320556,
+        "thermal_weighted_stabilization_fraction": 0.00021208087902650785,
+        "autoionization_vs_stabilization_ratio": 4715.182267209533
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 2.5838747541905696e-21,
+        "superseded_AKD85_total_capture_m3_s": 7.940333248151713e-21,
+        "partial_over_total_capture_ratio_same_resonances": 0.3254113742382315,
+        "detailed_balance_capture_width_m3_s": 1.0649052814439944e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 653192215425.6016,
+        "thermal_weighted_total_autoionization_s": 1675967385057.184,
+        "thermal_weighted_stabilization_s": 355451335.52539754,
+        "thermal_weighted_stabilization_fraction": 0.0002120872629709733,
+        "autoionization_vs_stabilization_ratio": 4715.040337603215
+      }
+    },
+    "2.0": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 5.536144759280564e-21,
+        "superseded_AKD85_total_capture_m3_s": 8.454130139315994e-21,
+        "partial_over_total_capture_ratio_same_resonances": 0.6548449891414236,
+        "detailed_balance_capture_width_m3_s": 2.2412195850171316e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 962520782359.3533,
+        "thermal_weighted_total_autoionization_s": 1576433960362.8655,
+        "thermal_weighted_stabilization_s": 341485500.45249486,
+        "thermal_weighted_stabilization_fraction": 0.000216618969800607,
+        "autoionization_vs_stabilization_ratio": 4616.400867017685
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 6.0331644528380216e-21,
+        "superseded_AKD85_total_capture_m3_s": 1.8520012344459938e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.3257646021301264,
+        "detailed_balance_capture_width_m3_s": 2.4167792999236885e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 616625422866.6368,
+        "thermal_weighted_total_autoionization_s": 1584258022059.7053,
+        "thermal_weighted_stabilization_s": 343189441.9126312,
+        "thermal_weighted_stabilization_fraction": 0.00021662471461968556,
+        "autoionization_vs_stabilization_ratio": 4616.278441523338
+      }
+    },
+    "2.25": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.0711063187734055e-20,
+        "superseded_AKD85_total_capture_m3_s": 1.644174701812819e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.6514552970511193,
+        "detailed_balance_capture_width_m3_s": 4.2126894148338166e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 912641132837.8928,
+        "thermal_weighted_total_autoionization_s": 1493928265835.4236,
+        "thermal_weighted_stabilization_s": 332090255.36114645,
+        "thermal_weighted_stabilization_fraction": 0.00022229330748718205,
+        "autoionization_vs_stabilization_ratio": 4498.56098370241
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.1618432589312793e-20,
+        "superseded_AKD85_total_capture_m3_s": 3.5655506228585156e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.32585240873675353,
+        "detailed_balance_capture_width_m3_s": 4.5106759331517986e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 584030361906.2843,
+        "thermal_weighted_total_autoionization_s": 1501814531120.4905,
+        "thermal_weighted_stabilization_s": 333851244.61277235,
+        "thermal_weighted_stabilization_fraction": 0.0002222985846086393,
+        "autoionization_vs_stabilization_ratio": 4498.454192861903
+      }
+    },
+    "2.5": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.805531528491299e-20,
+        "superseded_AKD85_total_capture_m3_s": 2.78412362755853e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.6485098257201374,
+        "detailed_balance_capture_width_m3_s": 6.896971083812689e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 869370594221.2545,
+        "thermal_weighted_total_autoionization_s": 1422587997450.4214,
+        "thermal_weighted_stabilization_s": 324886513.0244409,
+        "thermal_weighted_stabilization_fraction": 0.00022837709414581472,
+        "autoionization_vs_stabilization_ratio": 4378.722847579092
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.9511878991001212e-20,
+        "superseded_AKD85_total_capture_m3_s": 5.98897084628761e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.32579686045885603,
+        "detailed_balance_capture_width_m3_s": 7.343253261520102e-17,
+        "thermal_weighted_partial_autoionization_to_parent_s": 555954821250.3774,
+        "thermal_weighted_total_autoionization_s": 1430445530382.0715,
+        "thermal_weighted_stabilization_s": 326688014.16143465,
+        "thermal_weighted_stabilization_fraction": 0.0002283820021264119,
+        "autoionization_vs_stabilization_ratio": 4378.628747840162
+      }
+    },
+    "2.75": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 2.750369682793347e-20,
+        "superseded_AKD85_total_capture_m3_s": 4.257922355774925e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.6459417182802973,
+        "detailed_balance_capture_width_m3_s": 1.0216571178011066e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 832307999617.8922,
+        "thermal_weighted_total_autoionization_s": 1361613114217.0579,
+        "thermal_weighted_stabilization_s": 319284770.3346012,
+        "thermal_weighted_stabilization_fraction": 0.00023449008165450386,
+        "autoionization_vs_stabilization_ratio": 4264.572697251193
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 2.963178146421547e-20,
+        "superseded_AKD85_total_capture_m3_s": 9.098829577213173e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.32566585858937713,
+        "detailed_balance_capture_width_m3_s": 1.0827767096177299e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 532018170942.7689,
+        "thermal_weighted_total_autoionization_s": 1369396950236.834,
+        "thermal_weighted_stabilization_s": 321116302.0979808,
+        "thermal_weighted_stabilization_fraction": 0.0002344946817958405,
+        "autoionization_vs_stabilization_ratio": 4264.489038052624
+      }
+    },
+    "3.0": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 3.8812199888072674e-20,
+        "superseded_AKD85_total_capture_m3_s": 6.029625732918168e-20,
+        "partial_over_total_capture_ratio_same_resonances": 0.6436916917775038,
+        "detailed_balance_capture_width_m3_s": 1.404593435018592e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 800607175633.3859,
+        "thermal_weighted_total_autoionization_s": 1309537347552.2173,
+        "thermal_weighted_stabilization_s": 314859020.5877635,
+        "thermal_weighted_stabilization_fraction": 0.0002404353118880472,
+        "autoionization_vs_stabilization_ratio": 4159.12285157858
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 4.1708931440585205e-20,
+        "superseded_AKD85_total_capture_m3_s": 1.281390677296287e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.32549738483028734,
+        "detailed_balance_capture_width_m3_s": 1.482968211384553e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 511610142147.3081,
+        "thermal_weighted_total_autoionization_s": 1317227117511.6,
+        "thermal_weighted_stabilization_s": 316713621.16650933,
+        "thermal_weighted_stabilization_fraction": 0.00024043964549167444,
+        "autoionization_vs_stabilization_ratio": 4159.047888941536
+      }
+    },
+    "3.5": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 6.556969357045864e-20,
+        "superseded_AKD85_total_capture_m3_s": 1.0246017635525637e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.639952964194706,
+        "detailed_balance_capture_width_m3_s": 2.2661011690100157e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 749897533030.2195,
+        "thermal_weighted_total_autoionization_s": 1226359486419.9575,
+        "thermal_weighted_stabilization_s": 308413777.64981806,
+        "thermal_weighted_stabilization_fraction": 0.0002514872523636223,
+        "autoionization_vs_stabilization_ratio": 3976.344687857627
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 7.01826050724099e-20,
+        "superseded_AKD85_total_capture_m3_s": 2.158639896435372e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.32512419134059634,
+        "detailed_balance_capture_width_m3_s": 2.3784431507470695e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 479068269018.4902,
+        "thermal_weighted_total_autoionization_s": 1233846271118.6206,
+        "thermal_weighted_stabilization_s": 310301400.2391856,
+        "thermal_weighted_stabilization_fraction": 0.0002514911358915584,
+        "autoionization_vs_stabilization_ratio": 3976.28328511425
+      }
+    },
+    "4.0": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 9.528867503017486e-20,
+        "superseded_AKD85_total_capture_m3_s": 1.4959307232943503e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.6369858814071911,
+        "detailed_balance_capture_width_m3_s": 3.168825701549965e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 711605334830.1643,
+        "thermal_weighted_total_autoionization_s": 1163635135101.8516,
+        "thermal_weighted_stabilization_s": 304028409.1131141,
+        "thermal_weighted_stabilization_fraction": 0.0002612746899280442,
+        "autoionization_vs_stabilization_ratio": 3827.3894814511227
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.0168867640959472e-19,
+        "superseded_AKD85_total_capture_m3_s": 3.1312083586248846e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.32475857484697307,
+        "detailed_balance_capture_width_m3_s": 3.3114391597725556e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 454565238528.643,
+        "thermal_weighted_total_autoionization_s": 1170930001481.9636,
+        "thermal_weighted_stabilization_s": 305938482.62265044,
+        "thermal_weighted_stabilization_fraction": 0.0002612781995810558,
+        "autoionization_vs_stabilization_ratio": 3827.338069549779
+      }
+    },
+    "4.5": {
+      "ArII:T01": {
+        "parent_index": 0,
+        "parent_label": "2P°3/2 ground",
+        "parent_degeneracy": 4,
+        "record_count": 1562,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.253458744921298e-19,
+        "superseded_AKD85_total_capture_m3_s": 1.975252414270847e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.6345815531550711,
+        "detailed_balance_capture_width_m3_s": 4.036339270275312e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 681913892774.3082,
+        "thermal_weighted_total_autoionization_s": 1115042508839.3704,
+        "thermal_weighted_stabilization_s": 300900119.144766,
+        "thermal_weighted_stabilization_fraction": 0.0002698552896050286,
+        "autoionization_vs_stabilization_ratio": 3705.6898216212157
+      },
+      "ArII:T02": {
+        "parent_index": 1,
+        "parent_label": "2P°1/2 metastable",
+        "parent_degeneracy": 2,
+        "record_count": 1551,
+        "isolated_resonance_dr_candidate_m3_s_partial_capture": 1.334565174449562e-19,
+        "superseded_AKD85_total_capture_m3_s": 4.113638639575141e-19,
+        "partial_over_total_capture_ratio_same_resonances": 0.32442450379827154,
+        "detailed_balance_capture_width_m3_s": 4.2039243950635773e-16,
+        "thermal_weighted_partial_autoionization_to_parent_s": 435600776220.068,
+        "thermal_weighted_total_autoionization_s": 1122167512940.0955,
+        "thermal_weighted_stabilization_s": 302826419.2856863,
+        "thermal_weighted_stabilization_fraction": 0.00026985847994500983,
+        "autoionization_vs_stabilization_ratio": 3705.646011953281
+      }
+    }
+  },
+  "at_2eV_comparison": {
+    "corrected_FAC_2eV": {
+      "ArII:T01": 5.536144759280564e-21,
+      "ArII:T02": 6.0331644528380216e-21
+    },
+    "Arnold_2017_2eV": {
+      "ArII:T01": 3.6489180844649176e-20,
+      "ArII:T02": 2.2702283001855866e-20
+    },
+    "FAC_over_Arnold_T01": 0.1517201710515349,
+    "FAC_over_Arnold_T02": 0.2657514423701274,
+    "independent_DRFit_parent0_2eV": 2.2060446797316743e-22,
+    "FAC_T01_over_DRFit": 25.095342855675693,
+    "Arnold_T01_over_DRFit": 165.40544794898457,
+    "note": "The bounded FAC 15-configuration probe lacks the fine-structure core-excited high-Rydberg series (n>=9) that dominate Arnold low-energy DR; order-of-magnitude gap is physical, not a units error."
+  },
+  "flux_weighted_comparison": {
+    "A_baseline_populations": {
+      "populations_m3": {
+        "ArII:T01": 4.2019912434504896e+17,
+        "ArII:T02": 1.9070369595821517e+17
+      },
+      "flux_T01_m-3_s-1": 232628318009712.5,
+      "flux_T02_m-3_s-1": 115054675947993.36,
+      "total_DR_flux_m-3_s-1": 347682993957705.9,
+      "parent_flux_share_T01": 0.6690816693726778,
+      "parent_flux_share_T02": 0.3309183306273221
+    },
+    "E_combined_populations": {
+      "populations_m3": {
+        "ArII:T01": 6.070844384089695e+17,
+        "ArII:T02": 2.7546421233649226e+17
+      },
+      "flux_T01_m-3_s-1": 336090733213860.06,
+      "flux_T02_m-3_s-1": 166192089389754.97,
+      "total_DR_flux_m-3_s-1": 502282822603615.0,
+      "parent_flux_share_T01": 0.6691264723561764,
+      "parent_flux_share_T02": 0.3308735276438236
+    },
+    "A_baseline_populations_Arnold_rates": {
+      "populations_m3": {
+        "ArII:T01": 4.2019912434504896e+17,
+        "ArII:T02": 1.9070369595821517e+17
+      },
+      "flux_T01_m-3_s-1": 1533272183898971.8,
+      "flux_T02_m-3_s-1": 432940927514327.7,
+      "total_DR_flux_m-3_s-1": 1966213111413299.5,
+      "parent_flux_share_T01": 0.779809764770039,
+      "parent_flux_share_T02": 0.22019023522996087
+    },
+    "E_combined_populations_Arnold_rates": {
+      "populations_m3": {
+        "ArII:T01": 6.070844384089695e+17,
+        "ArII:T02": 2.7546421233649226e+17
+      },
+      "flux_T01_m-3_s-1": 2215201386107717.0,
+      "flux_T02_m-3_s-1": 625366650534636.2,
+      "total_DR_flux_m-3_s-1": 2840568036642353.0,
+      "parent_flux_share_T01": 0.7798445091025383,
+      "parent_flux_share_T02": 0.22015549089746173
+    },
+    "note": "Total DR flux uses n_e * sum_p n_p * alpha_p(T); parent rate coefficients are never directly added and no common degeneracy weighting is assumed."
+  },
+  "limitations": [
+    "The bounded FAC probe still has zero resonances below 4.5 eV; it cannot reproduce Arnold's low-energy fine-structure core-excited high-Rydberg series.",
+    "Corrected per-parent FAC DR candidates are research diagnostics, not production DR rates; no final-state-resolved DR allocation is inferred from them.",
+    "The Arnold 2017 fit curves (AKD-93) remain the primary external benchmark and total-flux constraint."
+  ],
+  "checks": {
+    "both_parents_have_deduplicated_records": true,
+    "total_AI_consistent_across_parents": true,
+    "partial_capture_uses_partial_AI_not_total": true,
+    "total_AI_used_only_for_stabilization_competition": true,
+    "parent_flux_uses_actual_populations_not_rate_sum": true,
+    "low_energy_DR_still_open": true,
+    "corrected_candidate_compared_to_Arnold_and_DRFit": true
+  },
+  "status": "PASS"
+}

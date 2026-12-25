@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-65 multi-condition fixed-ne/quasineutral CR, spectra/flux conservation and paired uncertainty propagation",
   "date": "2026-12-25",
-  "run_id": "7cc4c031526c",
-  "output_root": "outputs/akd01-akd07/runs/akd65-7cc4c031526c",
-  "elapsed_s": 3.5923469999979716,
+  "run_id": "2dd59826a818",
+  "output_root": "outputs/akd01-akd07/runs/akd65-2dd59826a818",
+  "elapsed_s": 3.406301499984693,
   "research_only": true,
   "production_admission": false,
   "datasets_used": {
@@ -69,7 +69,16 @@
           "ArII_480p74_over_434p93": 0.5564216374732411,
           "ArI_811p75_over_750p59": 1.5456718189005942
         },
-        "metastable_ArI_4s_population_fraction": 2.5828572497571324e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.579104618179021e-06,
+        "resonance_ArI_4s_population_fraction": 3.752631578111019e-09,
         "emitting_4p_population_fraction": 5.8579372936381884e-08
       }
     },
@@ -121,7 +130,16 @@
           "ArII_480p74_over_434p93": 0.5568755971637819,
           "ArI_811p75_over_750p59": 1.5684305037061013
         },
-        "metastable_ArI_4s_population_fraction": 2.6314511926709125e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.6054163168709307e-06,
+        "resonance_ArI_4s_population_fraction": 2.603487579998182e-08,
         "emitting_4p_population_fraction": 4.100121825299986e-07
       }
     },
@@ -173,7 +191,16 @@
           "ArII_480p74_over_434p93": 0.6877762721006322,
           "ArI_811p75_over_750p59": 1.2770109558148237
         },
-        "metastable_ArI_4s_population_fraction": 1.1346951477347416e-08,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 1.1344783302178799e-08,
+        "resonance_ArI_4s_population_fraction": 2.1681751686164903e-12,
         "emitting_4p_population_fraction": 2.6256092998671177e-12
       }
     },
@@ -225,7 +252,16 @@
           "ArII_480p74_over_434p93": 0.6877803630821926,
           "ArI_811p75_over_750p59": 1.2764602565781118
         },
-        "metastable_ArI_4s_population_fraction": 1.1342088254661685e-08,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 1.1342000969079914e-08,
+        "resonance_ArI_4s_population_fraction": 8.728558176932001e-14,
         "emitting_4p_population_fraction": 1.0569495000521946e-13
       }
     },
@@ -277,7 +313,16 @@
           "ArII_480p74_over_434p93": 0.4864127551143286,
           "ArI_811p75_over_750p59": 3.781000273024005
         },
-        "metastable_ArI_4s_population_fraction": 3.174151130853504e-09,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 3.1716678074003252e-09,
+        "resonance_ArI_4s_population_fraction": 2.4833234531786995e-12,
         "emitting_4p_population_fraction": 2.601440996210611e-08
       }
     },
@@ -329,7 +374,16 @@
           "ArII_480p74_over_434p93": 0.48864924803626014,
           "ArI_811p75_over_750p59": 3.8438967974958573
         },
-        "metastable_ArI_4s_population_fraction": 3.1742944454127884e-09,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 3.1263657263906665e-09,
+        "resonance_ArI_4s_population_fraction": 4.792871902212212e-11,
         "emitting_4p_population_fraction": 5.235468973471807e-07
       }
     },
@@ -381,7 +435,16 @@
           "ArII_480p74_over_434p93": 0.5564186372648262,
           "ArI_811p75_over_750p59": 1.5456718186521188
         },
-        "metastable_ArI_4s_population_fraction": 2.5899272404726275e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.5861643369093086e-06,
+        "resonance_ArI_4s_population_fraction": 3.7629035633187405e-09,
         "emitting_4p_population_fraction": 5.8742964359207886e-08
       }
     },
@@ -433,7 +496,16 @@
           "ArII_480p74_over_434p93": 0.5568698698298437,
           "ArI_811p75_over_750p59": 1.5682931060917138
         },
-        "metastable_ArI_4s_population_fraction": 2.6384323381401994e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.61246070501293e-06,
+        "resonance_ArI_4s_population_fraction": 2.5971633127268902e-08,
         "emitting_4p_population_fraction": 4.0901777027259935e-07
       }
     },
@@ -485,7 +557,16 @@
           "ArII_480p74_over_434p93": 0.6877763266172774,
           "ArI_811p75_over_750p59": 1.2770109558148233
         },
-        "metastable_ArI_4s_population_fraction": 1.1346951477292648e-08,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 1.134478330212404e-08,
+        "resonance_ArI_4s_population_fraction": 2.168175168606025e-12,
         "emitting_4p_population_fraction": 2.625609299364527e-12
       }
     },
@@ -537,7 +618,16 @@
           "ArII_480p74_over_434p93": 0.687780417669584,
           "ArI_811p75_over_750p59": 1.2764602565786587
         },
-        "metastable_ArI_4s_population_fraction": 1.1342088254611635e-08,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 1.1342000969027779e-08,
+        "resonance_ArI_4s_population_fraction": 8.728558385609261e-14,
         "emitting_4p_population_fraction": 1.056949525124004e-13
       }
     },
@@ -589,7 +679,16 @@
           "ArII_480p74_over_434p93": 0.5564073567225492,
           "ArI_811p75_over_750p59": 1.6406502125979987
         },
-        "metastable_ArI_4s_population_fraction": 5.686348432330906e-07,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 5.67855017019495e-07,
+        "resonance_ArI_4s_population_fraction": 7.798262135955651e-10,
         "emitting_4p_population_fraction": 6.984009210055721e-08
       }
     },
@@ -641,7 +740,16 @@
           "ArII_480p74_over_434p93": 0.5571037442623381,
           "ArI_811p75_over_750p59": 1.6772281550235038
         },
-        "metastable_ArI_4s_population_fraction": 5.837342432126549e-07,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 5.758273753188394e-07,
+        "resonance_ArI_4s_population_fraction": 7.90686789381551e-09,
         "emitting_4p_population_fraction": 7.186498586684217e-07
       }
     },
@@ -693,7 +801,16 @@
           "ArII_480p74_over_434p93": 0.5564073390611659,
           "ArI_811p75_over_750p59": 1.5798533923400202
         },
-        "metastable_ArI_4s_population_fraction": 2.8507097301610472e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.846657943111374e-06,
+        "resonance_ArI_4s_population_fraction": 4.051787049672911e-09,
         "emitting_4p_population_fraction": 5.981737582294784e-08
       }
     },
@@ -745,7 +862,16 @@
           "ArII_480p74_over_434p93": 0.5568264178479337,
           "ArI_811p75_over_750p59": 1.6011988398132913
         },
-        "metastable_ArI_4s_population_fraction": 2.8999612985477057e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.8737055974574473e-06,
+        "resonance_ArI_4s_population_fraction": 2.62557010902581e-08,
         "emitting_4p_population_fraction": 3.90792125308442e-07
       }
     }
@@ -798,7 +924,16 @@
         "ArII_480p74_over_434p93": 0.5564216374732411,
         "ArI_811p75_over_750p59": 1.5456718189005942
       },
-      "metastable_ArI_4s_population_fraction": 2.5828572497571324e-06,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_population_fraction": 2.579104618179021e-06,
+      "resonance_ArI_4s_population_fraction": 3.752631578111019e-09,
       "emitting_4p_population_fraction": 5.8579372936381884e-08
     }
   },
@@ -850,7 +985,16 @@
         "ArII_480p74_over_434p93": 0.5568755971637819,
         "ArI_811p75_over_750p59": 1.5684305037061013
       },
-      "metastable_ArI_4s_population_fraction": 2.6314511926709125e-06,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_population_fraction": 2.6054163168709307e-06,
+      "resonance_ArI_4s_population_fraction": 2.603487579998182e-08,
       "emitting_4p_population_fraction": 4.100121825299986e-07
     }
   },
@@ -902,7 +1046,16 @@
         "ArII_480p74_over_434p93": 0.6877762721006322,
         "ArI_811p75_over_750p59": 1.2770109558148237
       },
-      "metastable_ArI_4s_population_fraction": 1.1346951477347416e-08,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_population_fraction": 1.1344783302178799e-08,
+      "resonance_ArI_4s_population_fraction": 2.1681751686164903e-12,
       "emitting_4p_population_fraction": 2.6256092998671177e-12
     }
   },
@@ -954,7 +1107,16 @@
         "ArII_480p74_over_434p93": 0.5564186372648262,
         "ArI_811p75_over_750p59": 1.5456718186521188
       },
-      "metastable_ArI_4s_population_fraction": 2.5899272404726275e-06,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_population_fraction": 2.5861643369093086e-06,
+      "resonance_ArI_4s_population_fraction": 3.7629035633187405e-09,
       "emitting_4p_population_fraction": 5.8742964359207886e-08
     }
   },
@@ -974,14 +1136,14 @@
           },
           "initial_ArI_4s_fraction": 0.2,
           "fractions_at_100s": {
-            "ArI": 0.34709103546410897,
-            "ArII": 0.6111118676722835,
-            "ArIII": 0.041797096863607795
+            "ArI": 0.34709103546409265,
+            "ArII": 0.611111867672263,
+            "ArIII": 0.04179709686364474
           },
-          "relative_difference_to_steady_ArI": 1.0342741924018739e-07,
+          "relative_difference_to_steady_ArI": 1.0342740291990893e-07,
           "propagation_steps": 200,
           "pre_projection_relative_error_last_step": 2.5709578624e-08,
-          "pre_projection_relative_error_max_step": 5.0059208192e-08,
+          "pre_projection_relative_error_max_step": 5.0058773504e-08,
           "projected_steps": 200,
           "note": "transient uses exact matrix exponential with mass per-step projection; high-metastable case is an initial-condition scenario, not a separate steady rate model"
         }
@@ -1040,27 +1202,36 @@
           "ArII_480p74_over_434p93": 0.5564216374732411,
           "ArI_811p75_over_750p59": 1.5456718189005942
         },
-        "metastable_ArI_4s_population_fraction": 2.5828572497571324e-06,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T04"
+        ],
+        "resonance_ArI_4s_state_ids": [
+          "ArI:T03",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_population_fraction": 2.579104618179021e-06,
+        "resonance_ArI_4s_population_fraction": 3.752631578111019e-09,
         "emitting_4p_population_fraction": 5.8579372936381884e-08
       }
     },
     "emission_diagnostic_4s_multiplier_10": {
       "flux_by_kind_m-3_s-1": {
-        "excitation": 3.5098212610724253e+21,
-        "deexcitation": 3.4882075568297733e+21,
-        "ionization": 1.7668426771061677e+17,
+        "excitation": 3.5063372512982073e+21,
+        "deexcitation": 3.488024307649775e+21,
+        "ionization": 1.7657351769819885e+17,
         "recombination": 1.7657351767801837e+17
       },
       "stage_flux_m-3_s-1": {
-        "ArI->ArII": 1.71104054869437e+17,
+        "ArI->ArII": 1.7099330485701907e+17,
         "ArII->ArI": 1.709933048527091e+17,
         "ArII->ArIII": 5580212841179814.0,
         "ArIII->ArII": 5580212825309281.0
       },
-      "net_charge_stage_flux_m-3_s-1": 110750032598432.0,
-      "radiative_energy_flux_m-3_s-1": 39.761999983538246,
-      "total_line_radiance_W_m2_sr": 0.15820797111499932,
-      "line_sum_over_energy_flux_expected_relative_error": 1.7543727676940968e-16,
+      "net_charge_stage_flux_m-3_s-1": 20180512.0,
+      "radiative_energy_flux_m-3_s-1": 25.21686647353527,
+      "total_line_radiance_W_m2_sr": 0.10033472371378574,
+      "line_sum_over_energy_flux_expected_relative_error": 0.0,
       "visible_NIR_line_count": 98,
       "total_visible_NIR_radiance_W_m2_sr": 0.01194001273690757,
       "key_lines_W_m2_sr": {
@@ -1073,7 +1244,16 @@
         "ArII_480p74_over_434p93": 0.5564216374732411,
         "ArI_811p75_over_750p59": 1.5456718189005942
       },
-      "metastable_ArI_4s_population_fraction": 2.582857249757132e-05,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_population_fraction": 2.579104618179021e-06,
+      "resonance_ArI_4s_population_fraction": 3.752631578111019e-09,
       "emitting_4p_population_fraction": 5.8579372936381884e-08
     },
     "note": "transient high-metastable case uses 20% initial Ar I 4s population; 10x emission diagnostic is non-self-consistent and labeled separately"
@@ -1140,14 +1320,14 @@
       },
       "initial_ArI_4s_fraction": 0.2,
       "fractions_at_100s": {
-        "ArI": 0.34709103546410897,
-        "ArII": 0.6111118676722835,
-        "ArIII": 0.041797096863607795
+        "ArI": 0.34709103546409265,
+        "ArII": 0.611111867672263,
+        "ArIII": 0.04179709686364474
       },
-      "relative_difference_to_steady_ArI": 1.0342741924018739e-07,
+      "relative_difference_to_steady_ArI": 1.0342740291990893e-07,
       "propagation_steps": 200,
       "pre_projection_relative_error_last_step": 2.5709578624e-08,
-      "pre_projection_relative_error_max_step": 5.0059208192e-08,
+      "pre_projection_relative_error_max_step": 5.0058773504e-08,
       "projected_steps": 200,
       "note": "transient uses exact matrix exponential with mass per-step projection; high-metastable case is an initial-condition scenario, not a separate steady rate model"
     }
@@ -1264,8 +1444,8 @@
         "relative_halfwidth": 0.47938958010667954
       }
     ],
-    "samples_local_csv": "outputs/akd01-akd07/runs/akd65-7cc4c031526c/akd65_uncertainty_samples.csv",
-    "interval_local_csv": "outputs/akd01-akd07/runs/akd65-7cc4c031526c/akd65_uncertainty_intervals.csv"
+    "samples_local_csv": "outputs/akd01-akd07/runs/akd65-2dd59826a818/akd65_uncertainty_samples.csv",
+    "interval_local_csv": "outputs/akd01-akd07/runs/akd65-2dd59826a818/akd65_uncertainty_intervals.csv"
   },
   "checks": {
     "reference_fixed_fractions_conserved": true,

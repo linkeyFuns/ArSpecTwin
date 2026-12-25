@@ -1411,3 +1411,67 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 ## 2026-12-25 AKD-92 第二次独立只读复核记录
 
 - 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；后续如继续，优先 RR n>20/high-l、低能 DR、FAC g/储层逐态与实验数据，人工 reviewed 状态仍需负责人确认。
+
+
+## AKD-93—104 第四轮验收登记（2026-12-25）
+
+- 起始提交：PR #62 HEAD `a63b059`；分支 `codex/akd93-104-closure`。
+- 验收项：AKD-93 PASS；AKD-94 PASS；AKD-95 PARTIAL_BLOCKED（低能 DR 开放）；AKD-96 PASS_RESEARCH_CANDIDATE；AKD-97 PASS；AKD-98 PASS；AKD-99 PASS_RESEARCH_CANDIDATE；AKD-100 PASS；AKD-101 PASS；AKD-102 PASS；AKD-103 PASS_RESEARCH_CANDIDATE；AKD-104 PASS_RESEARCH_CANDIDATE（独立只读复审仍待最终固定提交）。
+- 证据文件：`docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json`、`docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json`、`docs/AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json`、`docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json`、`docs/AKD_97_RR_HIGH_L_N_SUMMARY.json`、`docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json`、`docs/AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json`、`docs/AKD_100_METASTABLE_RESONANCE_UNIFICATION_SUMMARY.json`、`docs/AKD_101_FACTOR_CONTROLLED_NETWORK_SUMMARY.json`、`docs/AKD_102_TRANSIENT_PULSE_NUMERICS_SUMMARY.json`、`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json`、`docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json`、`docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`。
+- 验收测试：`tests/test_akd93_104_closure.py`（8 项）与 `tests/test_akd81_92_physics_benchmarks.py`（6 项）共 14 passed；Ruff/mypy/verify_textbook 通过。
+- 限制：高 l f/g n≥10 与 20d 未补齐；低能 DR 仍开放；ADF09 不可得；19 条缺失 A 中 16 条开放、3 条 FAC 修复仅为候选；独立复审与 reviewed 仍待负责人。
+
+
+## CR v1 三阶段收口验收登记（2026-12-25，起点 b0c58ba）
+
+- 阶段 1：CR v1 统一数据集组装 PASS_RESEARCH_CANDIDATE（164 态、4762 跃迁、13446 过程；RR 单一套 228 通道、父态通道和 ≤2.2e-16；旧 RR/DR 移除；AKD87 12 新态/密集电离 48/AKD88 21+80/Arnold DR 入模；AKD99 歧义 11/12 保留原候选）。
+- 阶段 2：固定模型靶向收敛 PASS_RESEARCH_CANDIDATE；12 工况中 5 个主适用域通过完整预算，7 个受限工况误差范围记录；参考工况标记 RR 级联存活率 0.9594、电离损失 0.0406。
+- 阶段 3：CR v1 第一版研究模型发布 PASS_RESEARCH_CANDIDATE_CRV1；可运行入口 `python -m scripts.crv1_run`；模型哈希、固定输入、适用域、误差边界、敏感性对照、9 项验收表与本地备份校验完整；未生产准入、未实验验证。
+- 证据：`docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json`、`docs/CRV1_CONVERGENCE_SUMMARY.json`、`docs/CRV1_MODEL_SUMMARY.json`、`docs/CRV1_REPORT.zh.md`；测试 `tests/test_crv1_closure.py`（5 项）与既有定向测试共 19 passed。
+- 停止条件：本轮到达交付点即停止，不自动开启下一轮扩展。
+
+
+## CR v1.1-rc 复核归因验收登记（2026-12-25）
+
+- P0：关键线唯一 ID/物种/真空空气修复 PASS；原 5 个关键线比失败工况归零；严格预算通过率仍 5/12；入口适用域与误差边界标记 PASS。
+- P1：7 个失败工况全部通量分解与分组诊断 PASS_RESEARCH_CANDIDATE（5 个净高态相对放大 + 2 个 f_g 高态耦合真实阻塞）。
+- P2：显式高态族散度与超能级详细平衡审计 PASS_RESEARCH_CANDIDATE（未新跑 FAC，无新数据宣称）。
+- P3/P4：CR v1.1-rc 版本哈希 `f6ec670b...798c2`；原子数据集保持 CR v1 哈希；未扩大域、未降门槛、未改生产默认；低能 DR/高 l/缺失 A 明示开放。
+- 证据：`docs/CRV11_MODEL_SUMMARY.json`、`docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json`、`docs/CRV11_P2_SUPERLEVEL_EXPLICIT_AUDIT_SUMMARY.json`、`docs/CRV11_REPORT.zh.md`；定向测试 23 passed。
+- 停止条件：到达 CR v1.1-rc 交付点后停止，不自动开展论文或外围开发。
+
+
+## CR v1.1 下一步显式 f_g 探测登记（2026-12-25）
+
+- 状态：PASS_RESEARCH_CANDIDATE（差异候选，非主模型）；212 态候选哈希 `d6e9c31b...7fea4`；旧 CR v1→候选满足预算，M0→候选两个真实阻塞工况仍 5.57/8.50pp 超限，主适用域未扩大；正式主模型与 CR v1.1 版本哈希保持不变。
+
+
+## 显式 f_g 基准收敛复算登记（2026-12-25）
+
+- 新增证据 `docs/CRV11_FG_CONVERGENCE_SUMMARY.json`（PASS_RESEARCH_CANDIDATE）；N0→N1→N2 协议严格通过 5/12，未扩大主适用域；两个真实阻塞仍为剩余 f_g 超能级耦合（5.84pp/22.9%）；下一步需全 f_g 显式化或经核验高 n 渐近率。
+
+
+## 全 f_g 显式化收敛复算登记（2026-12-25）
+
+- 306 态全 f_g 候选 PASS_RESEARCH_CANDIDATE；全 f_g 基准 C→A→B 严格通过 6/12，两原始阻塞仍失败，主模型与适用域未替换；候选保留研究对抗/后续 CR v1.2 决策。
+
+
+## CR v1.2-rc 基准固化与误差处理登记（2026-12-25）
+
+- CR v1.2-rc 306 态基准 PASS_RESEARCH_CANDIDATE_CRV12；适用域 6/12；6 受限工况与误差边界；基线修正披露；低能 DR/AKD99/缺失 A 并行缺口记录；生产默认未改。
+
+## R1 全仓库架构收敛与科研基准整理登记（2026-12-25）
+
+- 范围：R1-01 盘点与迁移映射；R1-02 306 态高态角色纠错/统一求解与 12 工况重算（阈值不变、6/12 保持）；R1-03 L0–L6 能力下沉与活跃入口去私有依赖；R1-04 模型注册表/结构化工况匹配/CLI 固定默认；R1-05 文档与 19 项守卫增强；R1-06 数值等价、合成基准、全量验证、固定提交独立复审与合并顺序确认。
+- 验收证据：`docs/R1_ARCHITECTURE_INVENTORY.json`、`docs/R1_ARCHITECTURE_REPORT.zh.md`、`docs/CRV12_CONVERGENCE_SUMMARY.json`、`docs/CRV12_MODEL_SUMMARY.json`（版本哈希 `e3843137…d4e3`）、`configs/models/cr_model_registry_v1.0.0.json`、`tests/test_r1_architecture.py`。
+- 约束：不新增物理功能、不改生产默认/冻结契约/严格门禁、不上传受限数据、不自动合并 PR、不自动标记 reviewed、不强推/重写远端历史。
+
+## R1.1 架构收口登记（2026-12-25）
+
+- 范围：可迁移数据清单与隔离恢复；统一速率求值与适用域；完整矩阵残差/守恒/无零替代指标；306 态 12 工况冻结。
+- 验收：`docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json` 全检查通过、`docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`、`tests/test_r11_architecture.py`；之后开展 CR v1.3 高激发态显式/约化定向对比，不自动改 v1.2 默认或生产门禁。
+
+## CR v1.3 高激发态定向收敛登记（2026-12-25）
+
+- 范围：n=11–20 s/p/d FAC fast/RR/主导低态 CE；E15/E20 显式、R15/R20 同数据约化、RR/辐射/电离+TBR/碰撞单因素替换；12 工况原预算比较、不确定性与候选决策。
+- 验收：`docs/CRV13_SPD_ASSEMBLY_SUMMARY.json`、`docs/CRV13_CONVERGENCE_SUMMARY.json`、`docs/CRV13_REPORT.zh.md`、`tests/test_crv13_closure.py`；结果未优于 v1.2，保持 v1.2 默认参考；完整 CE/尾部/DR 缺口明示。

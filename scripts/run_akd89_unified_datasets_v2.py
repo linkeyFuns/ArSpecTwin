@@ -18,6 +18,7 @@ from arspectwin.atomic.data_hub.registry import sha256_file
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.atomic_dataset_solver import solve_atomic_kinetic_dataset
 from scripts.akd_common import ROOT, new_run_dir, write_csv, write_json
+from scripts.ar1_4s_classification import classify_ar1_4s_levels
 from scripts.run_adh13_dataset_binding import _build_dataset_from_processes
 from scripts.run_akd19_23_cr_full_research import (
     LOS_M,
@@ -64,7 +65,10 @@ def _metrics(dataset: AtomicKineticDataset, te: float, ne: float, total: float) 
     levels = {level.level_id: level for level in dataset.snapshot.levels}
     solved = solve_atomic_kinetic_dataset(dataset, te_eV=te, ne_m3=ne, total_ar_m3=total)
     pops = solved["population_m3"]
-    ar1_4s = [lid for lid, lv in levels.items() if lv.species == "ArI" and ".4s" in str(lv.configuration or "")]
+    ar1_4s_classes = classify_ar1_4s_levels(levels.values())
+    ar1_4s = ar1_4s_classes["all_4s"]
+    metastable = ar1_4s_classes["metastable"]
+    resonance = ar1_4s_classes["resonance"]
     high = [lid for lid in levels if lid.startswith("ArI:AKD82_F") or lid == "ArI:AKD82_HRES"]
     new_ar2 = [lid for lid in levels if lid == "ArII:T34" or lid.startswith("ArII:AKD87_")]
     rad_sum = 0.0
@@ -82,8 +86,12 @@ def _metrics(dataset: AtomicKineticDataset, te: float, ne: float, total: float) 
         "total_density_relative_error": abs(sum(pops.values()) - total) / total,
         "fraction_high_rydberg_total": float(sum(pops[lid] for lid in high) / total),
         "fraction_new_ArII_key_total": float(sum(pops[lid] for lid in new_ar2) / total),
-        "metastable_ArI_4s_state_ids": sorted(ar1_4s),
-        "metastable_ArI_4s_fraction": float(sum(pops[lid] for lid in ar1_4s) / total),
+        "all_ArI_4s_state_ids": sorted(ar1_4s),
+        "metastable_ArI_4s_state_ids": sorted(metastable),
+        "resonance_ArI_4s_state_ids": sorted(resonance),
+        "metastable_ArI_4s_fraction": float(sum(pops[lid] for lid in metastable) / total),
+        "resonance_ArI_4s_fraction": float(sum(pops[lid] for lid in resonance) / total),
+        "all_ArI_4s_fraction": float(sum(pops[lid] for lid in ar1_4s) / total),
         "full_band_line_sum_W_m2_sr": rad_sum,
         "visible_NIR_300_900_line_sum_W_m2_sr": visible_sum,
     }

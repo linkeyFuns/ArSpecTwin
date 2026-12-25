@@ -1,0 +1,365 @@
+{
+  "milestone": "AKD-95 bounded FAC fine-structure high-Rydberg (n=9-15, l=s-g) DR benchmark and NIST-threshold alignment diagnosis",
+  "date": "2026-12-25",
+  "run_id": "05490ac27f80",
+  "output_root": "outputs/akd01-akd07/runs/akd95-05490ac27f80",
+  "elapsed_s": 13.421436000004178,
+  "research_only": true,
+  "production_admission": false,
+  "calculation": {
+    "configs": {
+      "bound": {
+        "b_g": "1s2 2s2 2p6 3s2 3p6",
+        "b_4s": "1s2 2s2 2p6 3s2 3p5 4s1",
+        "b_4p": "1s2 2s2 2p6 3s2 3p5 4p1",
+        "b_3d": "1s2 2s2 2p6 3s2 3p5 3d1"
+      },
+      "high_n_l": [
+        "3p5 9s",
+        "3p5 9p",
+        "3p5 9d",
+        "3p5 9f",
+        "3p5 9g",
+        "3p5 10s",
+        "3p5 10p",
+        "3p5 10d",
+        "3p5 10f",
+        "3p5 10g",
+        "3p5 12s",
+        "3p5 12p",
+        "3p5 12d",
+        "3p5 12f",
+        "3p5 12g",
+        "3p5 15s",
+        "3p5 15p",
+        "3p5 15d",
+        "3p5 15f",
+        "3p5 15g"
+      ],
+      "target": "3p5 (17e Ar II ground 2P3/2 and excited 2P1/2)"
+    },
+    "high_level_count": 200,
+    "configuration_counts": {
+      "3p5.10d1": 12,
+      "3p5.10f1": 12,
+      "3p5.10g1": 12,
+      "3p5.10p1": 10,
+      "3p5.10s1": 4,
+      "3p5.12d1": 12,
+      "3p5.12f1": 12,
+      "3p5.12g1": 12,
+      "3p5.12p1": 10,
+      "3p5.12s1": 4,
+      "3p5.15d1": 12,
+      "3p5.15f1": 12,
+      "3p5.15g1": 12,
+      "3p5.15p1": 10,
+      "3p5.15s1": 4,
+      "3p5.9d1": 12,
+      "3p5.9f1": 12,
+      "3p5.9g1": 12,
+      "3p5.9p1": 10,
+      "3p5.9s1": 4
+    },
+    "note": "Valid g orbitals require n>=l+1 (5g and above); 4g/4h are invalid because l>n-1 and are not FAC failures. This probe explicitly includes 9g,10g,12g,15g."
+  },
+  "raw_fac_diagnosis": {
+    "target_levels_fac": [
+      {
+        "index": 227,
+        "energy_fac_eV": 14.6444313,
+        "two_j": 3,
+        "configuration": "3p5",
+        "tail": "3p+3(3)3"
+      },
+      {
+        "index": 228,
+        "energy_fac_eV": 14.8265221,
+        "two_j": 1,
+        "configuration": "3p5",
+        "tail": "3p-1(1)1"
+      }
+    ],
+    "series_by_core": {
+      "2P3/2": {
+        "level_count": 128,
+        "target_fac_index": 227,
+        "target_fac_energy_eV": 14.6444313,
+        "high_level_energy_min_max_eV": [
+          14.1813204,
+          14.4051046
+        ],
+        "max_high_level_minus_target_fac_eV": -0.23932670000000122,
+        "levels_above_target_threshold_in_raw_fac": 0
+      },
+      "2P1/2": {
+        "level_count": 72,
+        "target_fac_index": 228,
+        "target_fac_energy_eV": 14.8265221,
+        "high_level_energy_min_max_eV": [
+          14.3554488,
+          14.5791291
+        ],
+        "max_high_level_minus_target_fac_eV": -0.24739300000000064,
+        "levels_above_target_threshold_in_raw_fac": 0
+      }
+    },
+    "ai_file_exists": false,
+    "dr_records": {
+      "0": {
+        "file_exists": true,
+        "record_count": 0
+      },
+      "1": {
+        "file_exists": true,
+        "record_count": 0
+      }
+    },
+    "finding": "All n=9-15 3p5 nl levels in raw FAC lie below the FAC ArII 2P3/2 and 2P1/2 target thresholds; therefore no autoionizing state/DRStrength record is produced. Raw FAC central-potential Rydberg binding is ~0.24 eV too large at n=15g (Rydberg n=15 binding is ~0.060 eV), consistent with Arnold's requirement to shift core-excited energies to NIST values before DR post-processing."
+  },
+  "nist_threshold_alignment_diagnostic": {
+    "nist_ar2_ground_ip_eV": 15.7596119,
+    "nist_2P3/2_minus_2P1/2_eV": 0.17749368,
+    "shift_estimates": {
+      "2P3/2": {
+        "n15g_fac_energy_eV": 14.405016,
+        "fac_binding_relative_target_eV": 0.239415300000001,
+        "hydrogen_like_n15_binding_eV": 0.06046974670666667,
+        "desired_nist_aligned_energy_eV": 14.583961553293333,
+        "estimated_constant_shift_eV": 0.1789455532933335,
+        "physical_nist_absolute_for_2P3/2_target_eV": 15.7596119
+      },
+      "2P1/2": {
+        "n15g_fac_energy_eV": 14.5791282,
+        "fac_binding_relative_target_eV": 0.2473939000000005,
+        "hydrogen_like_n15_binding_eV": 0.06046974670666667,
+        "desired_nist_aligned_energy_eV": 14.766052353293333,
+        "estimated_constant_shift_eV": 0.186924153293333,
+        "physical_nist_absolute_for_2P3/2_target_eV": 15.937105579999999
+      }
+    },
+    "shifted_resonance_count_in_0_to_0p1775eV_window": 61,
+    "shifted_sub_eV_resonance_examples": [
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9d1",
+        "two_j": 4,
+        "tail": "3p-1(1)1.9d+1(5)4",
+        "raw_energy_fac_eV": 14.4576689,
+        "shifted_energy_fac_eV": 14.644593053293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.00016175329333201205,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9d1",
+        "two_j": 6,
+        "tail": "3p-1(1)1.9d+1(5)6",
+        "raw_energy_fac_eV": 14.4581623,
+        "shifted_energy_fac_eV": 14.645086453293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.0006551532933318782,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9d1",
+        "two_j": 4,
+        "tail": "3p-1(1)1.9d-1(3)4",
+        "raw_energy_fac_eV": 14.4593598,
+        "shifted_energy_fac_eV": 14.646283953293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.0018526532933318407,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10p1",
+        "two_j": 0,
+        "tail": "3p-1(1)1.10p-1(1)0",
+        "raw_energy_fac_eV": 14.4603188,
+        "shifted_energy_fac_eV": 14.647242953293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.002811653293331773,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9d1",
+        "two_j": 2,
+        "tail": "3p-1(1)1.9d-1(3)2",
+        "raw_energy_fac_eV": 14.4642758,
+        "shifted_energy_fac_eV": 14.651199953293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.006768653293331539,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9g1",
+        "two_j": 10,
+        "tail": "3p-1(1)1.9g+1(9)10",
+        "raw_energy_fac_eV": 14.4716522,
+        "shifted_energy_fac_eV": 14.658576353293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.0141450532933316,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9g1",
+        "two_j": 8,
+        "tail": "3p-1(1)1.9g-1(7)8",
+        "raw_energy_fac_eV": 14.4716527,
+        "shifted_energy_fac_eV": 14.658576853293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014145553293332114,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9g1",
+        "two_j": 8,
+        "tail": "3p-1(1)1.9g+1(9)8",
+        "raw_energy_fac_eV": 14.4716557,
+        "shifted_energy_fac_eV": 14.658579853293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014148553293331645,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9g1",
+        "two_j": 6,
+        "tail": "3p-1(1)1.9g-1(7)6",
+        "raw_energy_fac_eV": 14.4716566,
+        "shifted_energy_fac_eV": 14.658580753293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014149453293331504,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9f1",
+        "two_j": 6,
+        "tail": "3p-1(1)1.9f-1(5)6",
+        "raw_energy_fac_eV": 14.4719236,
+        "shifted_energy_fac_eV": 14.658847753293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.01441645329333241,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9f1",
+        "two_j": 8,
+        "tail": "3p-1(1)1.9f+1(7)8",
+        "raw_energy_fac_eV": 14.471932,
+        "shifted_energy_fac_eV": 14.658856153293334,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014424853293332873,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9f1",
+        "two_j": 6,
+        "tail": "3p-1(1)1.9f+1(7)6",
+        "raw_energy_fac_eV": 14.471941,
+        "shifted_energy_fac_eV": 14.658865153293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014433853293331467,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.9f1",
+        "two_j": 4,
+        "tail": "3p-1(1)1.9f-1(5)4",
+        "raw_energy_fac_eV": 14.4719704,
+        "shifted_energy_fac_eV": 14.658894553293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.014463253293332201,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10d1",
+        "two_j": 4,
+        "tail": "3p-1(1)1.10d+1(5)4",
+        "raw_energy_fac_eV": 14.4942199,
+        "shifted_energy_fac_eV": 14.681144053293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.036712753293331346,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10d1",
+        "two_j": 6,
+        "tail": "3p-1(1)1.10d+1(5)6",
+        "raw_energy_fac_eV": 14.4944512,
+        "shifted_energy_fac_eV": 14.681375353293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.0369440532933325,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10d1",
+        "two_j": 4,
+        "tail": "3p-1(1)1.10d-1(3)4",
+        "raw_energy_fac_eV": 14.4954029,
+        "shifted_energy_fac_eV": 14.682327053293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.03789575329333239,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10d1",
+        "two_j": 2,
+        "tail": "3p-1(1)1.10d-1(3)2",
+        "raw_energy_fac_eV": 14.4979268,
+        "shifted_energy_fac_eV": 14.684850953293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.0404196532933323,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.12s1",
+        "two_j": 0,
+        "tail": "3p-1(1)1.12s+1(1)0",
+        "raw_energy_fac_eV": 14.5016909,
+        "shifted_energy_fac_eV": 14.688615053293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.04418375329333202,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.12s1",
+        "two_j": 2,
+        "tail": "3p-1(1)1.12s+1(1)2",
+        "raw_energy_fac_eV": 14.5020166,
+        "shifted_energy_fac_eV": 14.688940753293332,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.04450945329333145,
+        "in_0_to_0p18eV_window": true
+      },
+      {
+        "core": "2P1/2",
+        "configuration": "3p5.10g1",
+        "two_j": 10,
+        "tail": "3p-1(1)1.10g+1(9)10",
+        "raw_energy_fac_eV": 14.5035645,
+        "shifted_energy_fac_eV": 14.690488653293333,
+        "shifted_energy_above_fac_ground_threshold_eV": 0.046057353293331715,
+        "in_0_to_0p18eV_window": true
+      }
+    ],
+    "note": "This is a post-hoc energy-alignment diagnostic only (shift of raw FAC level energies using hydrogenic n=15 binding), not an AI/DR rate recalculation; no DR rates were fabricated without valid FAC AI records."
+  },
+  "arnold_reference": {
+    "expected_mechanism": "Fine-structure core-excited high-Rydberg series (n>=9, 2P1/2 core) crossing the 2P3/2 threshold produce 0-0.1775 eV resonances, causing large low-T DR for the 2P3/2 parent and suppression for the 2P1/2 parent.",
+    "arnold_2017_2eV_rates_m3_s": {
+      "ArII:T01": 3.95636393988773e-20,
+      "ArII:T02": 2.6149942873829746e-20
+    },
+    "raw_fac_benchmark_status": "cannot reproduce low-energy spectrum or total rate without NIST core-excited energy alignment and a converged high-n AI/TR calculation",
+    "next_step": "Use AUTOSTRUCTURE-like NIST core-excited energy shifting (or FAC CorrectEnergy with validated level map) plus explicit n=9-15 l=0-9 and high-n tail interpolation; validate against Arnold Fig. 3.2/3.3 before admission."
+  },
+  "checks": {
+    "high_n_structures_generated_with_valid_g_orbitals": true,
+    "n9_10_12_15_and_l_s_to_g_present": true,
+    "raw_fac_no_low_energy_autoionizing_records": true,
+    "nist_alignment_shift_estimated_for_both_cores": true,
+    "fine_structure_nist_aligned_states_enter_sub_eV_window": true,
+    "low_energy_benchmark_not_fabricated": true,
+    "compared_to_Arnold_reference": true
+  },
+  "status": "PARTIAL_BLOCKED_NIST_ENERGY_SHIFT"
+}

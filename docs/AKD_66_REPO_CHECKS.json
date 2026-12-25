@@ -1,7 +1,13 @@
 {
-  "date": "2026-12-24T23:20:19.269069+00:00",
-  "git_head": "65f159aeeacb22d9b6167ed686dc3af7f88693c0",
+  "date": "2026-12-25T03:50:25.227300+00:00",
+  "git_head": "bfc7ebda3fe355c57ce2ef73d4c3c471a4bcc5db",
   "git_status_short": [
+    "M docs/CRV11_FG_EXPLICIT_CANDIDATE_SUMMARY.json",
+    " M docs/reports/architecture-compliance.json",
+    " M docs/reports/architecture-compliance.md",
+    " M docs/reports/v091-architecture-compliance.json",
+    " M docs/reports/v091-architecture-compliance.md",
+    " M scripts/run_crv11_fg_explicit_assembly.py",
     "?? data/catalog/"
   ],
   "working_tree_dirty": true,
@@ -11,7 +17,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.136,
+      "elapsed_s": 0.121,
       "output_tail": [
         "All checks passed!"
       ]
@@ -19,24 +25,24 @@
     "mypy": {
       "command": ".venv\\Scripts\\python.exe -m mypy src backend",
       "returncode": 0,
-      "elapsed_s": 0.467,
+      "elapsed_s": 0.553,
       "output_tail": [
         "Success: no issues found in 525 source files"
       ]
     },
     "targeted_pytest": {
-      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py tests/test_akd81_92_physics_benchmarks.py tests/test_akd93_104_closure.py tests/test_crv1_closure.py tests/test_crv11_closure.py -q",
       "returncode": 0,
-      "elapsed_s": 46.288,
+      "elapsed_s": 48.979,
       "output_tail": [
-        "................................                                         [100%]",
-        "32 passed in 45.14s"
+        "........................................................                 [100%]",
+        "56 passed in 47.79s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 34.188,
+      "elapsed_s": 33.967,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -44,14 +50,14 @@
         "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
         "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
         "",
-        "\u001b[32m✓ built in 192ms\u001b[39m",
+        "\u001b[32m✓ built in 221ms\u001b[39m",
         "Full-stack verification passed."
       ]
     },
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.245,
+      "elapsed_s": 0.246,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -59,7 +65,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 14.959,
+      "elapsed_s": 15.682,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -68,7 +74,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 2.894,
+      "elapsed_s": 2.776,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

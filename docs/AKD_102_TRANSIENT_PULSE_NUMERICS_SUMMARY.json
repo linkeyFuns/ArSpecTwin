@@ -1,0 +1,363 @@
+{
+  "milestone": "AKD-102 steady/quasi-neutral/pulse transient comparison with independent positivity/mass conserving implicit-Euler cross-check and time-grid convergence",
+  "date": "2026-12-25",
+  "run_id": "63801e23560d",
+  "output_root": "outputs/akd01-akd07/runs/akd102-63801e23560d",
+  "elapsed_s": 11.74190069999895,
+  "research_only": true,
+  "production_admission": false,
+  "pulse_definition": {
+    "segments": [
+      {
+        "duration_s": 1.0,
+        "te_eV": 1.5,
+        "ne_m3": 1e+17
+      },
+      {
+        "duration_s": 1.0,
+        "te_eV": 3.0,
+        "ne_m3": 5e+17
+      },
+      {
+        "duration_s": 8.0,
+        "te_eV": 2.0,
+        "ne_m3": 1e+17
+      }
+    ],
+    "initial_state": "fixed-ne steady state at Te=2 eV, ne=1e17 m^-3, total Ar=1e18 m^-3",
+    "note": "Prescribed external Te/ne pulse; not a self-consistent pulsed-power circuit simulation."
+  },
+  "independent_method_note": "Implicit Euler with (I - dt M)^-1 is applied to the Markov generator M (off-diagonal nonnegative, column sums zero); each step is positivity preserving and particle conserving without projection. It is cross-checked against unprojected matrix exponential at the same pulse schedule with grid refinement and compared only as a numerical cross-check.",
+  "qssa_note": "AKD-83 steady-state QSSA algebraic equivalence is retained but timescale separation is explicitly re-checked here; strict separation is defined by a reported fast/slow ratio threshold and pulse applicability condition, not inferred from steady-state agreement.",
+  "akd83_reference": {
+    "strict_timescale_separation_reported_false": true,
+    "limitations": [
+      "QSSA is valid only for steady-state / slow-forcing comparison: the fastest slow-manifold mode (~3.5e-10 s) is ~1258 times faster than the slowest fast-block mode (~4.4e-7 s), so strict timescale separation is NOT satisfied; steady-state validity rests on direct L1 error (2.5e-10) and particle conservation. High-density and transient initial-value problems must retain the explicit high-state network.",
+      "The effective matrix depends on Te, ne and total density; it is not a single temperature-independent process table and must not be mixed with explicit high-state fluxes.",
+      "Reservoir radiative/ionization rates remain scenario-effective; QSSA comparison quantifies propagation of that boundary, not a new physical measurement."
+    ]
+  },
+  "datasets": {
+    "A_baseline_53state": {
+      "dataset": "A_baseline_53state",
+      "level_count": 53,
+      "steady_fixed_reference": {
+        "fractions": {
+          "ArI": 0.3470909320366898,
+          "ArII": 0.6111119229875632,
+          "ArIII": 0.04179714497574647
+        },
+        "relative_residual": 7.91743347933375e-21,
+        "finite_nonnegative": true,
+        "total_density_relative_error": 3.84e-16
+      },
+      "steady_quasineutral": {
+        "ne_m3": 6.953460754159848e+17,
+        "fractions": {
+          "ArI": 0.3469190736435476,
+          "ArII": 0.6108157773184694,
+          "ArIII": 0.04226514903798294
+        },
+        "relative_residual": 1.290213841546181e-20,
+        "finite_nonnegative": true,
+        "charge_neutrality_relative_error": 3.0991508777996633e-11,
+        "total_density_relative_error": 0.0
+      },
+      "pulse_schedule": [
+        {
+          "duration_s": 1.0,
+          "te_eV": 1.5,
+          "ne_m3": 1e+17
+        },
+        {
+          "duration_s": 1.0,
+          "te_eV": 3.0,
+          "ne_m3": 5e+17
+        },
+        {
+          "duration_s": 8.0,
+          "te_eV": 2.0,
+          "ne_m3": 1e+17
+        }
+      ],
+      "pulse_exact_expm_unprojected": {
+        "n_samples_per_segment": 161,
+        "final_fractions": {
+          "ArI": 0.22271306267314,
+          "ArII": 0.45359121659796475,
+          "ArIII": 0.32369526136341803
+        },
+        "time_integrated_full_band_radiance_J_m2_sr": 2.788521127511679,
+        "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 0.45266915623344606,
+        "unprojected_raw_mass_relative_error_max": 4.5936547712e-07,
+        "min_population_m3": 2891310.3940080875,
+        "min_population_over_total": 2.8913103940080874e-12,
+        "all_populations_nonnegative": true,
+        "positive_within_numerical_tolerance": true
+      },
+      "time_integration_grid_convergence": [
+        {
+          "n_samples_per_segment": 11,
+          "time_integrated_visible_NIR_relative_to_161": 0.01812951387812697,
+          "time_integrated_full_relative_to_161": 0.013146422882969758
+        },
+        {
+          "n_samples_per_segment": 21,
+          "time_integrated_visible_NIR_relative_to_161": 0.010980296100494814,
+          "time_integrated_full_relative_to_161": 0.009506150616177541
+        },
+        {
+          "n_samples_per_segment": 41,
+          "time_integrated_visible_NIR_relative_to_161": 0.004545945138698148,
+          "time_integrated_full_relative_to_161": 0.003988796578396462
+        },
+        {
+          "n_samples_per_segment": 81,
+          "time_integrated_visible_NIR_relative_to_161": 0.0007381196712130311,
+          "time_integrated_full_relative_to_161": 0.000643459489160802
+        },
+        {
+          "n_samples_per_segment": 161,
+          "time_integrated_visible_NIR_relative_to_161": 0.0,
+          "time_integrated_full_relative_to_161": 0.0
+        }
+      ],
+      "pulse_implicit_euler_independent": {
+        "nsub_comparison": [
+          {
+            "nsub_per_segment": 16,
+            "final_fraction_ArI": 0.21891419177499905,
+            "final_fraction_ArII": 0.44857545064381826,
+            "final_fraction_ArIII": 0.33251035759331,
+            "visible_time_integral_J_m2_sr": 0.4867381142732852,
+            "max_mass_relative_error": 1.212736e-11,
+            "min_population_over_total": 1.0883284683460163e-11
+          },
+          {
+            "nsub_per_segment": 32,
+            "final_fraction_ArI": 0.2207429436115149,
+            "final_fraction_ArII": 0.4510037891200867,
+            "final_fraction_ArIII": 0.32825326727785414,
+            "visible_time_integral_J_m2_sr": 0.46934873425946244,
+            "max_mass_relative_error": 9.455488e-12,
+            "min_population_over_total": 1.0867659989513106e-11
+          },
+          {
+            "nsub_per_segment": 64,
+            "final_fraction_ArI": 0.2217098532582429,
+            "final_fraction_ArII": 0.45227739263243355,
+            "final_fraction_ArIII": 0.3260127541107732,
+            "visible_time_integral_J_m2_sr": 0.46097413761826306,
+            "max_mass_relative_error": 1.449728e-12,
+            "min_population_over_total": 7.2584594699142685e-12
+          },
+          {
+            "nsub_per_segment": 128,
+            "final_fraction_ArI": 0.22220692224065305,
+            "final_fraction_ArII": 0.45292936811702134,
+            "final_fraction_ArIII": 0.3248637096517447,
+            "visible_time_integral_J_m2_sr": 0.45685599781044217,
+            "max_mass_relative_error": 9.419008e-12,
+            "min_population_over_total": 5.0215833300190165e-12
+          },
+          {
+            "nsub_per_segment": 256,
+            "final_fraction_ArI": 0.2224589146261602,
+            "final_fraction_ArII": 0.4532591876236178,
+            "final_fraction_ArIII": 0.3242818977665183,
+            "visible_time_integral_J_m2_sr": 0.45481277290301353,
+            "max_mass_relative_error": 1.6296448e-11,
+            "min_population_over_total": 3.941180320197996e-12
+          }
+        ],
+        "max_abs_fraction_difference_vs_exact": 0.0005866364031002491,
+        "visible_time_integral_relative_difference_vs_exact": 0.004735504153638396,
+        "euler_min_population_over_total": 3.941180320197996e-12,
+        "euler_max_mass_relative_error": 1.6296448e-11,
+        "euler_preserves_nonnegativity_and_mass_structurally": true
+      },
+      "qssa_timescale_domain": {
+        "eigenvalue_count": 53,
+        "zero_mode_count": 1,
+        "fastest_relaxation_rate_s-1": 2850111710.309478,
+        "slowest_nonzero_relaxation_rate_s-1": 0.13860652125098424,
+        "tau_fast_s": 3.5086344032859526e-10,
+        "tau_slow_s": 7.214667758591474,
+        "fast_over_slow_rate_ratio": 20562609064.75379,
+        "strict_timescale_separation_ratio_ge_1e4": true,
+        "qssa_domain_note": "Fast-state QSSA requires t >> tau_fast; full steady-state algebraic QSSA additionally requires forcing durations >> tau_slow (the slowest nonzero relaxation mode). Steady-state algebraic equivalence alone does not establish either timescale condition.",
+        "pulse_min_segment_time_s": 1.0,
+        "tau_fast_over_pulse_min_segment": 3.5086344032859526e-10,
+        "fast_state_qssa_applicable_for_pulse_segments": true,
+        "full_steady_qssa_applicable_for_pulse_segments": false,
+        "full_steady_qssa_invalid_for_1s_pulse_segments_due_to_slow_mode": true
+      }
+    },
+    "AKD98_superlevel_152state": {
+      "dataset": "AKD98_superlevel_152state",
+      "level_count": 152,
+      "steady_fixed_reference": {
+        "fractions": {
+          "ArI": 0.08511955139526436,
+          "ArII": 0.8563127359361505,
+          "ArIII": 0.058567712668585785
+        },
+        "relative_residual": 1.9346049764578416e-20,
+        "finite_nonnegative": true,
+        "total_density_relative_error": 7.68e-16
+      },
+      "steady_quasineutral": {
+        "ne_m3": 1.0400066542652479e+18,
+        "fractions": {
+          "ArI": 0.02357353307623347,
+          "ArII": 0.9128462791569283,
+          "ArIII": 0.06358018776683819
+        },
+        "relative_residual": 2.839558986267277e-19,
+        "finite_nonnegative": true,
+        "charge_neutrality_relative_error": 4.089943061955786e-10,
+        "total_density_relative_error": 1.28e-16
+      },
+      "pulse_schedule": [
+        {
+          "duration_s": 1.0,
+          "te_eV": 1.5,
+          "ne_m3": 1e+17
+        },
+        {
+          "duration_s": 1.0,
+          "te_eV": 3.0,
+          "ne_m3": 5e+17
+        },
+        {
+          "duration_s": 8.0,
+          "te_eV": 2.0,
+          "ne_m3": 1e+17
+        }
+      ],
+      "pulse_exact_expm_unprojected": {
+        "n_samples_per_segment": 161,
+        "final_fractions": {
+          "ArI": 0.054532383524938,
+          "ArII": 0.6164138069811071,
+          "ArIII": 0.32905273798905343
+        },
+        "time_integrated_full_band_radiance_J_m2_sr": 2.916693485417249,
+        "time_integrated_visible_NIR_300_900_radiance_J_m2_sr": 0.46920321660614156,
+        "unprojected_raw_mass_relative_error_max": 1.071504901376e-06,
+        "min_population_m3": 424557.990072693,
+        "min_population_over_total": 4.2455799007269297e-13,
+        "all_populations_nonnegative": true,
+        "positive_within_numerical_tolerance": true
+      },
+      "time_integration_grid_convergence": [
+        {
+          "n_samples_per_segment": 11,
+          "time_integrated_visible_NIR_relative_to_161": 0.011644812615454815,
+          "time_integrated_full_relative_to_161": 0.00449215614555404
+        },
+        {
+          "n_samples_per_segment": 21,
+          "time_integrated_visible_NIR_relative_to_161": 0.002364850212228404,
+          "time_integrated_full_relative_to_161": 0.0034461518587182
+        },
+        {
+          "n_samples_per_segment": 41,
+          "time_integrated_visible_NIR_relative_to_161": 0.0005003602206110386,
+          "time_integrated_full_relative_to_161": 0.0008179407077387423
+        },
+        {
+          "n_samples_per_segment": 81,
+          "time_integrated_visible_NIR_relative_to_161": 0.0001583707192376709,
+          "time_integrated_full_relative_to_161": 0.00020279155317649104
+        },
+        {
+          "n_samples_per_segment": 161,
+          "time_integrated_visible_NIR_relative_to_161": 0.0,
+          "time_integrated_full_relative_to_161": 0.0
+        }
+      ],
+      "pulse_implicit_euler_independent": {
+        "nsub_comparison": [
+          {
+            "nsub_per_segment": 16,
+            "final_fraction_ArI": 0.053555206576441985,
+            "final_fraction_ArII": 0.6083977270976936,
+            "final_fraction_ArIII": 0.33804706634397613,
+            "visible_time_integral_J_m2_sr": 0.5029418778366158,
+            "max_mass_relative_error": 1.8111616e-11,
+            "min_population_over_total": 5.3258984110103265e-12
+          },
+          {
+            "nsub_per_segment": 32,
+            "final_fraction_ArI": 0.054025807173001955,
+            "final_fraction_ArII": 0.6122780615095572,
+            "final_fraction_ArIII": 0.33369613133340975,
+            "visible_time_integral_J_m2_sr": 0.48567157190242033,
+            "max_mass_relative_error": 1.5968768e-11,
+            "min_population_over_total": 2.806947052834006e-12
+          },
+          {
+            "nsub_per_segment": 64,
+            "final_fraction_ArI": 0.054274480229837066,
+            "final_fraction_ArII": 0.6143137093671235,
+            "final_fraction_ArIII": 0.3314118104169303,
+            "visible_time_integral_J_m2_sr": 0.4773397043301091,
+            "max_mass_relative_error": 1.3890944e-11,
+            "min_population_over_total": 1.6361637956417923e-12
+          },
+          {
+            "nsub_per_segment": 128,
+            "final_fraction_ArI": 0.0544022910053488,
+            "final_fraction_ArII": 0.615355995447622,
+            "final_fraction_ArIII": 0.330241713561938,
+            "visible_time_integral_J_m2_sr": 0.47323913736773043,
+            "max_mass_relative_error": 1.49088e-11,
+            "min_population_over_total": 1.0846771548507244e-12
+          },
+          {
+            "nsub_per_segment": 256,
+            "final_fraction_ArI": 0.054467080013512616,
+            "final_fraction_ArII": 0.6158833221082743,
+            "final_fraction_ArIII": 0.32964959789724557,
+            "visible_time_integral_J_m2_sr": 0.47120380957935865,
+            "max_mass_relative_error": 1.9032576e-11,
+            "min_population_over_total": 7.781270676035927e-13
+          }
+        ],
+        "max_abs_fraction_difference_vs_exact": 0.0005968599081921377,
+        "visible_time_integral_relative_difference_vs_exact": 0.004263809160746703,
+        "euler_min_population_over_total": 7.781270676035927e-13,
+        "euler_max_mass_relative_error": 1.9032576e-11,
+        "euler_preserves_nonnegativity_and_mass_structurally": true
+      },
+      "qssa_timescale_domain": {
+        "eigenvalue_count": 152,
+        "zero_mode_count": 1,
+        "fastest_relaxation_rate_s-1": 2850111710.3094797,
+        "slowest_nonzero_relaxation_rate_s-1": 0.14160579203674498,
+        "tau_fast_s": 3.50863440328595e-10,
+        "tau_slow_s": 7.0618580329010285,
+        "fast_over_slow_rate_ratio": 20127084276.11429,
+        "strict_timescale_separation_ratio_ge_1e4": true,
+        "qssa_domain_note": "Fast-state QSSA requires t >> tau_fast; full steady-state algebraic QSSA additionally requires forcing durations >> tau_slow (the slowest nonzero relaxation mode). Steady-state algebraic equivalence alone does not establish either timescale condition.",
+        "pulse_min_segment_time_s": 1.0,
+        "tau_fast_over_pulse_min_segment": 3.50863440328595e-10,
+        "fast_state_qssa_applicable_for_pulse_segments": true,
+        "full_steady_qssa_applicable_for_pulse_segments": false,
+        "full_steady_qssa_invalid_for_1s_pulse_segments_due_to_slow_mode": true
+      }
+    }
+  },
+  "checks": {
+    "steady_fixed_nonnegative_and_conserved": true,
+    "steady_quasineutral_converged": true,
+    "unprojected_expm_mass_and_positivity_reported": true,
+    "independent_implicit_euler_positive_and_conservative": true,
+    "implicit_euler_matches_expm_within_grid_error": true,
+    "time_integration_grid_converged": true,
+    "qssa_timescale_domain_verified_not_assumed_from_steady_equivalence": true,
+    "AKD83_qssa_limitation_preserved": true
+  },
+  "status": "PASS"
+}

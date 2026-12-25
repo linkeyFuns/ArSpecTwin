@@ -1,0 +1,275 @@
+{
+  "milestone": "AKD-97 FAC valid high-l completion (6f-9f, 6g-9g, 6h-7h, 7i) on n<=20 RR and isolated vs density-dependent net recombination evidence",
+  "date": "2026-12-25",
+  "run_id": "a1fe3f2130ec",
+  "output_root": "outputs/akd01-akd07/runs/akd97-a1fe3f2130ec",
+  "elapsed_s": 0.2550516999908723,
+  "research_only": true,
+  "production_admission": false,
+  "orbitals": {
+    "validity_rule": "For single-electron orbital n l, l<=n-1 is required; 4g/4h are invalid and were never FAC failures.",
+    "explicitly_added": [
+      "rn_6f",
+      "rn_7f",
+      "rn_8f",
+      "rn_9f",
+      "rn_6g",
+      "rn_7g",
+      "rn_8g",
+      "rn_9g",
+      "rn_6h",
+      "rn_7h",
+      "rn_7i"
+    ],
+    "l_values_present": [
+      "s",
+      "p",
+      "d",
+      "f",
+      "g",
+      "h",
+      "i"
+    ],
+    "earlier_AKD_82_limitation_corrected": "5g was already valid and present in tier12-14 (4g was invalid); higher valid l (6g+, 6h, 7i) are added here."
+  },
+  "tier15": {
+    "tier": "tier15_high_l",
+    "status": "completed",
+    "work_directory": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d",
+    "config_fingerprint": "cd05f6342aa4ef442b5f8cefe7374e2f664a28e10a5fb39dbbd57fa89d0b5aae",
+    "level_count": 613,
+    "rr_block_count": 1212,
+    "lower_configuration_count": 66,
+    "rr_rate_at_2eV_m3_s": 4.979208231536719e-19,
+    "rr_rate_at_1p5eV_m3_s": 6.374292423482666e-19,
+    "rr_rate_at_3eV_m3_s": 3.4824625780425867e-19,
+    "energy_grid_min_max_eV": [
+      0.0001,
+      200.0
+    ]
+  },
+  "isolated_atom_RR": {
+    "tier14_n20_2eV_m3_s": 4.802673500722888e-19,
+    "tier15_high_l_2eV_m3_s": 4.979208231536719e-19,
+    "tier15_over_tier14_ratio": 1.0367575956989912,
+    "high_l_increment_relative_to_tier14": 0.036757595698991175,
+    "tier15_vs_n15_tier12": 1.5688718105812967,
+    "l_shell_increments": {
+      "f": {
+        "tier14_n20_m3_s": 6.601998893070482e-21,
+        "tier15_high_l_m3_s": 1.592758574748793e-20,
+        "increment_m3_s": 9.325586854417448e-21,
+        "relative_to_tier14_total": 0.019417490805930863
+      },
+      "g": {
+        "tier14_n20_m3_s": 1.1876545398535374e-21,
+        "tier15_high_l_m3_s": 7.573098866695547e-21,
+        "increment_m3_s": 6.38544432684201e-21,
+        "relative_to_tier14_total": 0.013295603638017213
+      },
+      "h": {
+        "tier14_n20_m3_s": 0.0,
+        "tier15_high_l_m3_s": 1.2669436731838196e-21,
+        "increment_m3_s": 1.2669436731838196e-21,
+        "relative_to_tier14_total": 0.0026379966762119515
+      },
+      "i": {
+        "tier14_n20_m3_s": 0.0,
+        "tier15_high_l_m3_s": 2.0416762829697989e-22,
+        "increment_m3_s": 2.0416762829697989e-22,
+        "relative_to_tier14_total": 0.0004251124467783392
+      },
+      "k": {
+        "tier14_n20_m3_s": 0.0,
+        "tier15_high_l_m3_s": 0.0,
+        "increment_m3_s": 0.0,
+        "relative_to_tier14_total": 0.0
+      }
+    },
+    "high_n_power_law_diagnostic": {
+      "fit_model": "ln(rate_shell_at_2eV) = a + p ln(n) for n=10..20; exploratory, no extrapolation",
+      "power_law_exponent_p": -3.061040328474988,
+      "n_points": 11,
+      "n_range": [
+        10,
+        20
+      ]
+    },
+    "shell_contributions_summary": {
+      "tier12_n15_fg": {
+        "by_l": {
+          "d": 1.3781974415571095e-19,
+          "f": 6.601902441012042e-21,
+          "g": 1.1780919550715945e-21,
+          "ground_3p6": 1.0407674320724796e-19,
+          "p": 4.3292871757336355e-20,
+          "s": 2.4405730792888465e-20
+        },
+        "by_n": {
+          "n10": 1.824960386487727e-21,
+          "n11": 1.5193491101458964e-21,
+          "n12": 1.1681202241639008e-21,
+          "n13": 9.45346758454397e-22,
+          "n14": 7.576078070166679e-22,
+          "n15": 1.7009249049061316e-22,
+          "n3": 7.163773145657043e-20,
+          "n4": 9.506623577214866e-20,
+          "n5": 2.247473407614189e-20,
+          "n6": 7.011182606639135e-21,
+          "n7": 4.550802501196923e-21,
+          "n8": 3.7733753813486164e-21,
+          "n9": 2.3988025312145196e-21,
+          "ground_3p6": 1.0407674320724796e-19
+        }
+      },
+      "tier13_n16": {
+        "by_l": {
+          "d": 1.5187033487825898e-19,
+          "f": 6.601920890595251e-21,
+          "g": 1.1798269501294826e-21,
+          "ground_3p6": 1.0616934487204577e-19,
+          "p": 4.9503900885517803e-20,
+          "s": 2.8811270043812697e-20
+        },
+        "by_n": {
+          "n10": 1.880196550051546e-21,
+          "n11": 1.5751353397970816e-21,
+          "n12": 1.2245296015200118e-21,
+          "n13": 1.0683302072192874e-21,
+          "n14": 8.499407197518487e-22,
+          "n15": 6.856836622765462e-22,
+          "n16": 9.560812085920931e-23,
+          "n3": 7.976091761635277e-20,
+          "n4": 1.0857054287576372e-19,
+          "n5": 2.4144564649304907e-20,
+          "n6": 7.152811327780779e-21,
+          "n7": 4.641908772139514e-21,
+          "n8": 3.87037384314018e-21,
+          "n9": 2.446710362356823e-21,
+          "ground_3p6": 1.0616934487204577e-19
+        }
+      },
+      "tier14_n20": {
+        "by_l": {
+          "d": 2.147605766329814e-19,
+          "f": 6.601998893070482e-21,
+          "g": 1.1876545398535374e-21,
+          "ground_3p6": 1.2435671126140066e-19,
+          "p": 8.220085560672838e-20,
+          "s": 5.115955313825432e-20
+        },
+        "by_n": {
+          "n10": 2.061113838766156e-21,
+          "n11": 1.728105289938081e-21,
+          "n12": 1.3946861071477243e-21,
+          "n13": 1.1724397374026485e-21,
+          "n14": 1.0218368678305275e-21,
+          "n15": 8.929233379823294e-22,
+          "n16": 8.293168678305601e-22,
+          "n17": 7.111454537542068e-22,
+          "n18": 6.487271947281188e-22,
+          "n19": 5.804511404782341e-22,
+          "n20": 8.228313707569415e-23,
+          "n3": 1.1716623594178234e-19,
+          "n4": 1.763068235919557e-19,
+          "n5": 3.1944356467887626e-20,
+          "n6": 7.66274799106174e-21,
+          "n7": 5.050155646328294e-21,
+          "n8": 4.040439316534066e-21,
+          "n9": 2.6168508824040384e-21,
+          "ground_3p6": 1.2435671126140066e-19
+        }
+      },
+      "tier15_high_l": {
+        "by_l": {
+          "d": 2.1476758777133096e-19,
+          "f": 1.592758574748793e-20,
+          "g": 7.573098866695547e-21,
+          "ground_3p6": 1.2435671126140066e-19,
+          "h": 1.2669436731838196e-21,
+          "i": 2.0416762829697989e-22,
+          "p": 8.266573786940317e-20,
+          "s": 5.1158990335872877e-20
+        },
+        "by_n": {
+          "n10": 2.0611193582537424e-21,
+          "n11": 1.728112978506335e-21,
+          "n12": 1.394687647095548e-21,
+          "n13": 1.1724595324527188e-21,
+          "n14": 1.0218382712322337e-21,
+          "n15": 8.929240642678467e-22,
+          "n16": 8.293128085035404e-22,
+          "n17": 7.111450323417326e-22,
+          "n18": 6.4872547087007585e-22,
+          "n19": 5.804480008054077e-22,
+          "n20": 8.22838486351836e-23,
+          "n3": 1.1717826954758857e-19,
+          "n4": 1.7681914731818592e-19,
+          "n5": 3.1924307457779717e-20,
+          "n6": 1.2681308742796898e-20,
+          "n7": 1.0169074072146412e-20,
+          "n8": 7.725785402165893e-21,
+          "n9": 5.943162338643513e-21,
+          "ground_3p6": 1.2435671126140066e-19
+        }
+      }
+    },
+    "note": "Isolated-ion total RR is the raw FAC capture sum; it is NOT the plasma net effective recombination. Density-dependent net values including cascade survival and reionization are reported separately from AKD-98."
+  },
+  "density_dependent_net_effective_recombination": {
+    "source_run_id": "1dfbe96c5f09",
+    "net_effective_recombination_vs_density": [
+      {
+        "ne_m3": 1e+16,
+        "superlevel_net_k_eff_m3_s": 1.668178423458273e-19,
+        "AKD82_152state_net_k_eff_m3_s": 1.467954980191215e-19,
+        "isolated_RR_reference": 4.979208231536719e-19
+      },
+      {
+        "ne_m3": 1e+17,
+        "superlevel_net_k_eff_m3_s": 3.300654451407201e-20,
+        "AKD82_152state_net_k_eff_m3_s": 5.651566305192915e-20,
+        "isolated_RR_reference": 4.979208231536719e-19
+      },
+      {
+        "ne_m3": 1e+18,
+        "superlevel_net_k_eff_m3_s": -3.2549902756319617e-19,
+        "AKD82_152state_net_k_eff_m3_s": -2.603889853221987e-19,
+        "isolated_RR_reference": 4.979208231536719e-19
+      }
+    ],
+    "note": "Isolated-atom total RR is not equal to plasma net effective recombination; density-dependent values include cascade survival and reionization from AKD-98 superlevel network."
+  },
+  "high_l_completion_boundary": {
+    "completed_high_l": [
+      "4f",
+      "5f",
+      "5g",
+      "6f-9f",
+      "6g-9g",
+      "6h-7h",
+      "7i"
+    ],
+    "not_yet_included": [
+      "10f-20f",
+      "10g-20g",
+      "20d",
+      "n>=10 h/i"
+    ],
+    "statement": "High-l completion is partial: f/g channels were added only through n=9 and 20d is absent; n>=10 f/g and higher-l tails remain an explicit open boundary and are not claimed converged. The n=10-20 power-law fit is exploratory and not extrapolated."
+  },
+  "limitations": [
+    "High-l f/g/h/i channels were completed only for n=6-9 (6f-9f, 6g-9g, 6h-7h, 7i); n>=10 f/g and 20d are not included in tier15 RR. Do not claim full high-l or high-n convergence.",
+    "The n=10-20 shell power-law fit is exploratory only and not used for extrapolation or forced 5% truncation.",
+    "Isolated-atom total RR is not the plasma net effective recombination; density-dependent net values come from AKD-98 superlevel network and include cascade survival and reionization."
+  ],
+  "checks": {
+    "tier15_high_l_completed": true,
+    "valid_high_l_orbitals_5g_6h_7i_generated": true,
+    "tier14_n20_baseline_present": true,
+    "high_l_increment_quantified": true,
+    "isolated_RR_and_density_net_reported_separately": true,
+    "no_forced_5pct_truncation": true
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,670 @@
+{
+  "milestone": "CR v1 first research recommended model: fixed 164-state dataset, restricted applicability domain, sensitivity variants, replayable entry",
+  "date": "2026-12-25",
+  "run_id": "37fcb38fad53",
+  "output_root": "outputs/akd01-akd07/runs/crv1_release-37fcb38fad53",
+  "elapsed_s": 0.6378404000133742,
+  "research_only": true,
+  "production_admission": false,
+  "model_hash": {
+    "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
+    "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
+    "assembly_run_id": "a31bd94d7358",
+    "convergence_run_id": "15b521a5b25f"
+  },
+  "recommended_model": {
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
+    "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_provenance.csv",
+    "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
+    "level_count": 164,
+    "transition_count": 4762,
+    "process_count": 13446,
+    "species_counts": {
+      "ArI": 114,
+      "ArII": 45,
+      "ArIII": 5
+    },
+    "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+    "quality_research_accepted": true,
+    "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+    "quality_strict_accepted": false,
+    "reference_solution_2eV": {
+      "fractions": {
+        "ArI": 0.07404138438772821,
+        "ArII": 0.900051109582765,
+        "ArIII": 0.02590750602950711
+      },
+      "relative_residual": 1.3003518125323774e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 3.84e-16
+    }
+  },
+  "variants": {
+    "recommended": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
+      "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
+      "description": "CR v1 recommended 164-state research model (full 13 superlevels, coherent tier15 RR, Arnold DR ground allocation, AKD87/88/dense whitelist)"
+    },
+    "M0_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_M0_reduced_superlevels_dataset.json",
+      "dataset_sha256": "96758d1aaf554e05c40a359e589586cac481d563494d15a5195f27c05bd9ff82",
+      "description": "CR v1 sensitivity/state-set variant M0_reduced"
+    },
+    "M1_plus_fg": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_M1_plus_fg_dataset.json",
+      "dataset_sha256": "7ced43058470c40f27ed996038dc46d7f65881db738606752fa874f8cdbe5568",
+      "description": "CR v1 sensitivity/state-set variant M1_plus_fg"
+    },
+    "M2_full_CRv1": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
+      "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
+      "description": "CR v1 sensitivity/state-set variant M2_full_CRv1"
+    },
+    "S_superlevel_x0p5": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_S_superlevel_rates_x0p5_dataset.json",
+      "dataset_sha256": "092e4d88479413b0271987d892abc81fdf9591a91eab56a05186c1a203e6eeaf",
+      "description": "CR v1 sensitivity/state-set variant S_superlevel_x0p5"
+    },
+    "S_superlevel_x2p0": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_S_superlevel_rates_x2p0_dataset.json",
+      "dataset_sha256": "1af5b5d478da85b6800f9a8d666bfc62d2c9bc1c837f07bbc07e3977681f75e9",
+      "description": "CR v1 sensitivity/state-set variant S_superlevel_x2p0"
+    },
+    "S_DR_4s_allocation": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-15b521a5b25f/crv1_DR4sAlloc_dataset.json",
+      "dataset_sha256": "5876b4a0b1dd640cb7fbd480eca65ed24847c8e844f7db393fe8d939695b8ac6",
+      "description": "CR v1 sensitivity/state-set variant S_DR_4s_allocation"
+    }
+  },
+  "runnable_entry": {
+    "command": "python -m scripts.crv1_run --te 2 --ne 1e17 --mode fixed_ne --out <out.json>",
+    "script": "scripts/crv1_run.py",
+    "fixed_inputs": {
+      "crv1_assembly_summary": {
+        "path": "docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
+        "sha256": "2a3dc995d404c574947d51b2ad06f62947135d90c1873e0aa90b4b6f9b1706ca"
+      },
+      "crv1_convergence_summary": {
+        "path": "docs/CRV1_CONVERGENCE_SUMMARY.json",
+        "sha256": "71c308f047d8aa0f70bbd57d40c94de8ea666c29e773400bc78fce4f9686a060"
+      },
+      "tier15_rr_csv": {
+        "path": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
+        "sha256": "00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb"
+      },
+      "tier15_rr_lev": {
+        "path": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d/akd57_tier15_high_l.lev",
+        "sha256": "5750f557879507f81707430cd12fb30cd4f3ecfe18f153f6c8b844d639437957"
+      },
+      "akd104_fac_input_backup_manifest": {
+        "path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/fac_input_and_backup_manifest.json",
+        "sha256": "68c101cc891e8276a82ce699da987fbc9faeec28e8566c715cbce8012231c9eb"
+      },
+      "akd96_dr_summary": {
+        "path": "docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json",
+        "sha256": "2f25177095aa64f35a8c995d1d25e321bfe612fadf98885a5416959ea3e24194"
+      },
+      "akd98_superlevel_summary": {
+        "path": "docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json",
+        "sha256": "dbf46e91bb664e8ec2d12d9d194e01c29a1b12d69c15aacad3481c7dcbd79d1d"
+      },
+      "local_backup_manifest": {
+        "path": "Local-only restricted or raw reference files are never tracked or uploaded; hashes recorded locally for replay/backup verification.",
+        "note": "AKD-104 local backup manifest remains local-only; raw PDF/OCR hashes recorded there"
+      }
+    },
+    "reference_output": {
+      "path": "outputs/akd01-akd07/runs/crv1_release-37fcb38fad53/crv1_reference_populations_lines.json",
+      "sha256": "671653dbd8e8247e0ac0e7084accc90a63fdf9c9f608f7cbddf6c2ceb0a7c357",
+      "condition": "Te=2 eV, ne=1e17 m^-3, total=1e18 m^-3, fixed_ne"
+    }
+  },
+  "applicability_domain": {
+    "grid": {
+      "te_eV": [
+        1.0,
+        1.5,
+        2.0
+      ],
+      "ne_m3_fixed": [
+        1e+16,
+        1e+17,
+        1e+18
+      ],
+      "total_ar_m3": 1e+18,
+      "quasineutral_te_eV": [
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "converged_conditions": [
+      "fixed_Te1_ne1e+16",
+      "fixed_Te1.5_ne1e+16",
+      "fixed_Te2_ne1e+16",
+      "fixed_Te2_ne1e+17",
+      "quasineutral_Te1"
+    ],
+    "restricted_or_failed_conditions": [
+      "fixed_Te1_ne1e+17",
+      "fixed_Te1_ne1e+18",
+      "fixed_Te1.5_ne1e+17",
+      "fixed_Te1.5_ne1e+18",
+      "fixed_Te2_ne1e+18",
+      "quasineutral_Te1.5",
+      "quasineutral_Te2"
+    ],
+    "budget": {
+      "charge_fraction_max_change_pp": 2.0,
+      "visible_NIR_radiance_relative_change": 0.1,
+      "main_nonweak_line_relative_change": 0.1,
+      "key_line_ratio_relative_change": 0.1,
+      "high_state_effective_rate_relative_change": 0.1,
+      "note": "研究级数值收敛预算，不是实验准确度；不得以降低门槛换取全通过。"
+    },
+    "note": "Only conditions whose two successive extensions both meet the research numerical budget are inside the primary applicability domain; failed conditions carry explicit error ranges in domain_rows and must not be silently used."
+  },
+  "domain_rows": [
+    {
+      "condition": "fixed_Te1_ne1e+16",
+      "mode": "fixed_ne",
+      "te_eV": 1.0,
+      "ne_m3": 1e+16,
+      "converged": true,
+      "charge_fraction_max_change_pp_M0_M1": 0.008730471658280337,
+      "charge_fraction_max_change_pp_M1_M2": 0.0008118713819782464,
+      "visible_NIR_relative_change_M0_M1": 0.0005284874522115358,
+      "visible_NIR_relative_change_M1_M2": 0.002340586199001011,
+      "main_line_max_relative_change_M0_M1": 0.003814029248134142,
+      "main_line_max_relative_change_M1_M2": 0.0017082006235561577,
+      "key_ratio_max_relative_change_M0_M1": 0.001448335076396899,
+      "key_ratio_max_relative_change_M1_M2": 0.001207658588531739,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.09333929095762751,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.012905171900898942,
+      "net_high_rate_relative_change_M0_M1": 0.0933390913346672,
+      "net_high_rate_relative_change_M1_M2": 0.008366067461841714,
+      "failed_criteria": []
+    },
+    {
+      "condition": "fixed_Te1_ne1e+17",
+      "mode": "fixed_ne",
+      "te_eV": 1.0,
+      "ne_m3": 1e+17,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 0.008818638952390323,
+      "charge_fraction_max_change_pp_M1_M2": 0.012654938387646197,
+      "visible_NIR_relative_change_M0_M1": 0.0013700967973160284,
+      "visible_NIR_relative_change_M1_M2": 0.004260261785542978,
+      "main_line_max_relative_change_M0_M1": 0.0066202600199599245,
+      "main_line_max_relative_change_M1_M2": 0.006698794584013393,
+      "key_ratio_max_relative_change_M0_M1": 0.005986343151594996,
+      "key_ratio_max_relative_change_M1_M2": 0.0029305898060287953,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.08082828630563985,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.008700886964216153,
+      "net_high_rate_relative_change_M0_M1": 0.1009193648787717,
+      "net_high_rate_relative_change_M1_M2": 0.14922829217964864,
+      "failed_criteria": [
+        "M0_to_M1:net_high_effective_rate_change_le_10pct",
+        "M1_to_M2:net_high_effective_rate_change_le_10pct"
+      ]
+    },
+    {
+      "condition": "fixed_Te1_ne1e+18",
+      "mode": "fixed_ne",
+      "te_eV": 1.0,
+      "ne_m3": 1e+18,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 0.4387548815091735,
+      "charge_fraction_max_change_pp_M1_M2": 0.12683428798986318,
+      "visible_NIR_relative_change_M0_M1": 0.006465886832489612,
+      "visible_NIR_relative_change_M1_M2": 0.0034588191078732643,
+      "main_line_max_relative_change_M0_M1": 0.016435028077988006,
+      "main_line_max_relative_change_M1_M2": 0.012443491204505911,
+      "key_ratio_max_relative_change_M0_M1": 0.020542841215215272,
+      "key_ratio_max_relative_change_M1_M2": 0.0066780161422072045,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.017818146305342956,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.0014698543341138612,
+      "net_high_rate_relative_change_M0_M1": 0.10781527692350641,
+      "net_high_rate_relative_change_M1_M2": 0.019648523630336052,
+      "failed_criteria": [
+        "M0_to_M1:net_high_effective_rate_change_le_10pct"
+      ]
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+16",
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+16,
+      "converged": true,
+      "charge_fraction_max_change_pp_M0_M1": 0.841495590059671,
+      "charge_fraction_max_change_pp_M1_M2": 0.07399336545601543,
+      "visible_NIR_relative_change_M0_M1": 0.00930462550032342,
+      "visible_NIR_relative_change_M1_M2": 0.004330027170631617,
+      "main_line_max_relative_change_M0_M1": 0.014510477428372383,
+      "main_line_max_relative_change_M1_M2": 0.00451405763146341,
+      "key_ratio_max_relative_change_M0_M1": 0.0018319202323866573,
+      "key_ratio_max_relative_change_M1_M2": 0.0019272166974069267,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.08176983269319725,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.011124897558426921,
+      "net_high_rate_relative_change_M0_M1": 0.08242375867789586,
+      "net_high_rate_relative_change_M1_M2": 0.006901516913788481,
+      "failed_criteria": []
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+17",
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 0.399262523326116,
+      "charge_fraction_max_change_pp_M1_M2": 0.8895280885679369,
+      "visible_NIR_relative_change_M0_M1": 0.005594191037322715,
+      "visible_NIR_relative_change_M1_M2": 0.005168210639877658,
+      "main_line_max_relative_change_M0_M1": 0.012032383872701283,
+      "main_line_max_relative_change_M1_M2": 0.020209149590828233,
+      "key_ratio_max_relative_change_M0_M1": 0.007060021341912742,
+      "key_ratio_max_relative_change_M1_M2": 0.0035001296401067942,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.0674922778422705,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.006668189215301999,
+      "net_high_rate_relative_change_M0_M1": 0.0516898331659034,
+      "net_high_rate_relative_change_M1_M2": 0.11733626885626189,
+      "failed_criteria": [
+        "M1_to_M2:net_high_effective_rate_change_le_10pct"
+      ]
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+18",
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+18,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 4.643156516592917,
+      "charge_fraction_max_change_pp_M1_M2": 1.493717507706391,
+      "visible_NIR_relative_change_M0_M1": 0.05332639197707395,
+      "visible_NIR_relative_change_M1_M2": 0.01537673842022895,
+      "main_line_max_relative_change_M0_M1": 0.15959170352127686,
+      "main_line_max_relative_change_M1_M2": 0.0663586617111837,
+      "key_ratio_max_relative_change_M0_M1": 0.023201140406175248,
+      "key_ratio_max_relative_change_M1_M2": 0.0064296195797395265,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.0006527924101440008,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.0050446688352301485,
+      "net_high_rate_relative_change_M0_M1": 0.11968747463531375,
+      "net_high_rate_relative_change_M1_M2": 0.031632057843208335,
+      "failed_criteria": [
+        "M0_to_M1:charge_fraction_max_change_pp_le_2",
+        "M0_to_M1:main_nonweak_line_change_le_10pct",
+        "M0_to_M1:net_high_effective_rate_change_le_10pct"
+      ]
+    },
+    {
+      "condition": "fixed_Te2_ne1e+16",
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3": 1e+16,
+      "converged": true,
+      "charge_fraction_max_change_pp_M0_M1": 0.28309822405859913,
+      "charge_fraction_max_change_pp_M1_M2": 0.02821445185097332,
+      "visible_NIR_relative_change_M0_M1": 0.006076162213505699,
+      "visible_NIR_relative_change_M1_M2": 0.0018616559622935353,
+      "main_line_max_relative_change_M0_M1": 0.033801500774428006,
+      "main_line_max_relative_change_M1_M2": 0.003038242288742747,
+      "key_ratio_max_relative_change_M0_M1": 0.0021211738722860963,
+      "key_ratio_max_relative_change_M1_M2": 0.003012360095849081,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.07474570778327923,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.010202101862239701,
+      "net_high_rate_relative_change_M0_M1": 0.07590137695946524,
+      "net_high_rate_relative_change_M1_M2": 0.0070505196145547394,
+      "failed_criteria": []
+    },
+    {
+      "condition": "fixed_Te2_ne1e+17",
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "converged": true,
+      "charge_fraction_max_change_pp_M0_M1": 0.0035897116337821333,
+      "charge_fraction_max_change_pp_M1_M2": 0.17841722788498743,
+      "visible_NIR_relative_change_M0_M1": 0.00022863398558463962,
+      "visible_NIR_relative_change_M1_M2": 0.0015535239261967064,
+      "main_line_max_relative_change_M0_M1": 0.006238016886887918,
+      "main_line_max_relative_change_M1_M2": 0.025868049883476282,
+      "key_ratio_max_relative_change_M0_M1": 0.007303078229578076,
+      "key_ratio_max_relative_change_M1_M2": 0.004460354395672312,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.0600434404256454,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.005735031907604516,
+      "net_high_rate_relative_change_M0_M1": 0.001457552752678409,
+      "net_high_rate_relative_change_M1_M2": 0.0725977449294563,
+      "failed_criteria": []
+    },
+    {
+      "condition": "fixed_Te2_ne1e+18",
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3": 1e+18,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 0.43131874813369836,
+      "charge_fraction_max_change_pp_M1_M2": 0.16603289030562712,
+      "visible_NIR_relative_change_M0_M1": 0.0020561998473721857,
+      "visible_NIR_relative_change_M1_M2": 0.0006265306130319276,
+      "main_line_max_relative_change_M0_M1": 0.004430174998120118,
+      "main_line_max_relative_change_M1_M2": 0.0016978378311304334,
+      "key_ratio_max_relative_change_M0_M1": 0.022400702438493496,
+      "key_ratio_max_relative_change_M1_M2": 0.007388092532235081,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.00580416010988888,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.006734349830587082,
+      "net_high_rate_relative_change_M0_M1": 0.1764649405118472,
+      "net_high_rate_relative_change_M1_M2": 0.05739348207504941,
+      "failed_criteria": [
+        "M0_to_M1:net_high_effective_rate_change_le_10pct"
+      ]
+    },
+    {
+      "condition": "quasineutral_Te1",
+      "mode": "quasineutral",
+      "te_eV": 1.0,
+      "ne_m3": 1690104738366667.0,
+      "converged": true,
+      "charge_fraction_max_change_pp_M0_M1": 0.008929716174788105,
+      "charge_fraction_max_change_pp_M1_M2": 0.0012892270828457342,
+      "visible_NIR_relative_change_M0_M1": 0.04987942880587284,
+      "visible_NIR_relative_change_M1_M2": 0.005442438693783125,
+      "main_line_max_relative_change_M0_M1": 0.05117012919237412,
+      "main_line_max_relative_change_M1_M2": 0.007732464356117766,
+      "key_ratio_max_relative_change_M0_M1": 0.000490435842748749,
+      "key_ratio_max_relative_change_M1_M2": 0.0008403465473655018,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.094671578242751,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.013538547084605326,
+      "net_high_rate_relative_change_M0_M1": 0.09628797814624537,
+      "net_high_rate_relative_change_M1_M2": 0.013446856261679638,
+      "failed_criteria": []
+    },
+    {
+      "condition": "quasineutral_Te1.5",
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_m3": 7.030996170287828e+17,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 6.744844071565925,
+      "charge_fraction_max_change_pp_M1_M2": 2.496830136459116,
+      "visible_NIR_relative_change_M0_M1": 0.03157849645733536,
+      "visible_NIR_relative_change_M1_M2": 0.01181747224596067,
+      "main_line_max_relative_change_M0_M1": 0.26683497323594846,
+      "main_line_max_relative_change_M1_M2": 0.08503075272092746,
+      "key_ratio_max_relative_change_M0_M1": 0.01804714214647436,
+      "key_ratio_max_relative_change_M1_M2": 0.006120167780841748,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.010568738236215045,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.006545122008277056,
+      "net_high_rate_relative_change_M0_M1": 0.31501009115933437,
+      "net_high_rate_relative_change_M1_M2": 0.07702145674232598,
+      "failed_criteria": [
+        "M0_to_M1:charge_fraction_max_change_pp_le_2",
+        "M0_to_M1:main_nonweak_line_change_le_10pct",
+        "M0_to_M1:net_high_effective_rate_change_le_10pct",
+        "M1_to_M2:charge_fraction_max_change_pp_le_2"
+      ]
+    },
+    {
+      "condition": "quasineutral_Te2",
+      "mode": "quasineutral",
+      "te_eV": 2.0,
+      "ne_m3": 1.0167661496125348e+18,
+      "converged": false,
+      "charge_fraction_max_change_pp_M0_M1": 0.43724113151074434,
+      "charge_fraction_max_change_pp_M1_M2": 0.16677855008484616,
+      "visible_NIR_relative_change_M0_M1": 0.0035190896157659287,
+      "visible_NIR_relative_change_M1_M2": 0.00150030819474368,
+      "main_line_max_relative_change_M0_M1": 0.010501632772806312,
+      "main_line_max_relative_change_M1_M2": 0.0039799878794377005,
+      "key_ratio_max_relative_change_M0_M1": 0.022356198775194902,
+      "key_ratio_max_relative_change_M1_M2": 0.007474565561755628,
+      "tagged_cascade_rate_relative_change_M0_M1": 0.006961526800555294,
+      "tagged_cascade_rate_relative_change_M1_M2": 0.007134949161473804,
+      "net_high_rate_relative_change_M0_M1": 0.17728839187087678,
+      "net_high_rate_relative_change_M1_M2": 0.05709402160219679,
+      "failed_criteria": [
+        "M0_to_M1:net_high_effective_rate_change_le_10pct"
+      ]
+    }
+  ],
+  "key_line_registry": {
+    "ArI_811p75": {
+      "transition_id": "rad:ArI:T07->ArI:T02",
+      "species": "ArI",
+      "vacuum_nm": 811.7542,
+      "air_approx_nm": 811.53
+    },
+    "ArI_750p59": {
+      "transition_id": "rad:ArI:T15->ArI:T05",
+      "species": "ArI",
+      "vacuum_nm": 750.5934,
+      "air_approx_nm": 750.39
+    },
+    "ArII_480p74": {
+      "transition_id": "rad:ArII:T24->ArII:T08",
+      "species": "ArII",
+      "vacuum_nm": 480.7363,
+      "air_approx_nm": 480.6
+    },
+    "ArII_434p93": {
+      "transition_id": "rad:ArII:T27->ArII:T08",
+      "species": "ArII",
+      "vacuum_nm": 434.9286,
+      "air_approx_nm": 434.81
+    }
+  },
+  "key_line_policy": "exact unique transition ID + species check; 434.93 nm vacuum (434.81 nm air) ArII line corrected from previous nearest-wavelength 432.93 nm confusion",
+  "reference_metrics": {
+    "fractions": {
+      "ArI": 0.07404138440007627,
+      "ArII": 0.9000511095709068,
+      "ArIII": 0.02590750602901719
+    },
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.007448408411402347,
+    "key_lines_W_m2_sr": {
+      "ArI_811p75": 0.00020465807117731177,
+      "ArI_750p59": 1.887160214923857e-05,
+      "ArII_480p74": 0.0005871349288303569,
+      "ArII_434p93": 0.0008549992670132492
+    },
+    "tagged_RR_cascade_survival": {
+      "total": {
+        "tagged_rr_inflow_flux_m-3_s-1": 2.340148157776981e+16,
+        "tagged_low_success_flux_m-3_s-1": 2.2450342444417884e+16,
+        "survival_probability": 0.9593556019010584,
+        "ionization_loss_probability": 0.040644398098941534,
+        "balance_residual": -1.1102230246251565e-16,
+        "tagged_cascade_effective_recomb_k_m3_s": 2.4943408441683864e-19
+      },
+      "parent_T01": {
+        "tagged_rr_inflow_flux_m-3_s-1": 1.5897822529775666e+16,
+        "tagged_low_success_flux_m-3_s-1": 1.5289005029096142e+16,
+        "survival_probability": 0.9617043466462627,
+        "ionization_loss_probability": 0.038295653353737205,
+        "balance_residual": -1.1102230246251565e-16,
+        "tagged_cascade_effective_recomb_k_m3_s": 1.6986818711200823e-19
+      },
+      "parent_T02": {
+        "tagged_rr_inflow_flux_m-3_s-1": 7503659047994138.0,
+        "tagged_low_success_flux_m-3_s-1": 7161337415321737.0,
+        "survival_probability": 0.9543793727189791,
+        "ionization_loss_probability": 0.04562062728102081,
+        "balance_residual": -1.1102230246251565e-16,
+        "tagged_cascade_effective_recomb_k_m3_s": 7.956589730483033e-20
+      }
+    },
+    "gross_and_net_diagnostics": {
+      "RR_total_minus_direct_flux": 4.483848995801856e+16,
+      "DR_flux": 3266162147475768.5,
+      "TBR_flux": 758766526787199.4,
+      "high_reionization_flux": 1.200516306327113e+16,
+      "collisional_excitation_low_to_high_flux": 1.231956723275464e+18,
+      "collisional_deexcitation_high_to_low_flux": 9865416598075102.0,
+      "radiative_high_to_low_flux": 1.2342463807776532e+18,
+      "net_high_RR_plus_TBR_minus_reion_flux": 1.2155074067662962e+16,
+      "net_high_effective_recomb_k_m3_s": 1.3504870932782706e-19,
+      "gross_RR_high_over_ne_n_ar2": 2.6000169689170556e-19
+    }
+  },
+  "sensitivity_reference": {
+    "condition": "fixed_Te2_ne1e+17",
+    "mode": "fixed_ne",
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "S_superlevel_x0p5": {
+      "fraction_delta": {
+        "ArI": 0.002002932930878845,
+        "ArII": -0.0019468926314817336,
+        "ArIII": -5.604029939760072e-05
+      },
+      "visible_NIR_relative_change": 0.0008947644429472534,
+      "tagged_cascade_effective_rate_relative_change": 0.00197241657278044,
+      "net_high_effective_rate_relative_change": 0.08790393503933006
+    },
+    "S_superlevel_x2p0": {
+      "fraction_delta": {
+        "ArI": -0.00286312445850824,
+        "ArII": 0.0027830167586966326,
+        "ArIII": 8.010769981133675e-05
+      },
+      "visible_NIR_relative_change": 0.0003595809161972063,
+      "tagged_cascade_effective_rate_relative_change": 0.002725737527582837,
+      "net_high_effective_rate_relative_change": 0.125002823394253
+    },
+    "S_DR_4s_allocation": {
+      "fraction_delta": {
+        "ArI": -8.232588148485154e-06,
+        "ArII": 8.002247555705111e-06,
+        "ArIII": 2.303405927488178e-07
+      },
+      "visible_NIR_relative_change": 0.00012476172505375725,
+      "tagged_cascade_effective_rate_relative_change": 8.132351754044879e-13,
+      "net_high_effective_rate_relative_change": 0.0003534066485450541
+    }
+  },
+  "local_backup_verification": {
+    "file_count": 10,
+    "all_exist_hash_match_local_only": true,
+    "files": [
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/ArnoldThesisFinal.pdf",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/ArnoldThesisFinal.txt",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_117.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_118.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_119.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_120.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_121.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_122.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_186.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_187.png",
+        "exists_and_hash_match": true,
+        "local_only": true
+      }
+    ]
+  },
+  "acceptance_table": [
+    {
+      "item": "state_nonnegative_and_total_conservation",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "item": "quasineutral_convergence",
+      "status": "PASS",
+      "evidence": "charge neutrality error < 1e-6 across quasineutral conditions"
+    },
+    {
+      "item": "coherent_rr_single_set_and_parent_channel_sum",
+      "status": "PASS",
+      "evidence": "tier15 RR 228 channels; native parent channel sum relative error T01=1.92e-16, T02=2.17e-16; old RR/DR removed"
+    },
+    {
+      "item": "state_identity_mapping_and_akd99_ambiguity",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "164 states: 114 ArI / 45 ArII / 5 ArIII; AKD87 12 new ArII states included; AKD99 global matching ambiguous 11/12 -> FAC data not forced; AKD87 traceable candidates retained"
+    },
+    {
+      "item": "targeted_state_set_convergence",
+      "status": "PARTIAL_5_OF_12",
+      "evidence": "conditions meeting full budget: ['fixed_Te1_ne1e+16', 'fixed_Te1.5_ne1e+16', 'fixed_Te2_ne1e+16', 'fixed_Te2_ne1e+17', 'quasineutral_Te1']; failed with explicit error ranges: ['fixed_Te1_ne1e+17', 'fixed_Te1_ne1e+18', 'fixed_Te1.5_ne1e+17', 'fixed_Te1.5_ne1e+18', 'fixed_Te2_ne1e+18', 'quasineutral_Te1.5', 'quasineutral_Te2']"
+    },
+    {
+      "item": "tagged_rr_cascade_survival",
+      "status": "PASS",
+      "evidence": "reference tagged survival=0.9594 (low success) and ionization loss=0.0406; separate from net high flux"
+    },
+    {
+      "item": "superlevel_rate_and_dr_allocation_sensitivity",
+      "status": "PASS_RESEARCH_CANDIDATE",
+      "evidence": "reference superlevel x0.5/x2 visible rel=0.0009/0.0004; DR 4s allocation visible rel=0.0001 and tagged k rel=0.0000"
+    },
+    {
+      "item": "low_energy_fine_structure_dr",
+      "status": "OPEN_EXPLICIT_BOUNDARY",
+      "evidence": "AKD95 raw FAC has 0 resonances below 4.5 eV; total DR flux constraint and allocation sensitivity used; no fabricated low-energy spectrum"
+    },
+    {
+      "item": "experimental_E4_E6_validation",
+      "status": "NOT_CLAIMED",
+      "evidence": "research-only model; no experimental validation claim and no production admission"
+    }
+  ],
+  "checks": {
+    "dataset_hash_matches_assembly": true,
+    "runnable_entry_reproduces_reference_fractions": true,
+    "applicability_domain_explicit": true,
+    "failed_conditions_not_hidden": true,
+    "acceptance_table_complete": true,
+    "local_backup_manifest_verified": true,
+    "akd104_fac_manifest_hash_present": true,
+    "sensitivity_scenarios_present": true,
+    "contract_v2_blob_unchanged": true,
+    "no_production_admission_or_default_replacement": true,
+    "independent_review_pending_not_auto_marked": true
+  },
+  "independent_review_status": "PENDING_FIXED_COMMIT_REVIEW",
+  "limitations": [
+    "Applicability domain is restricted to converged conditions; at higher ne and quasineutral Te>=1.5 some state-set extension criteria exceed budget (charge fractions >2pp, line ratio/radiance or net high effective rate >10%).",
+    "Low-energy fine-structure core-excited Ar+ DR remains an explicit open boundary; Arnold total DR and allocation sensitivity are used without fabricating final-state data.",
+    "AKD99 global state matching is ambiguous for most states; FAC data are not injected into CR v1; AKD87 traceable research candidates are retained.",
+    "No experimental E4-E6 validation; no production default replacement and no strict-gate relaxation."
+  ],
+  "status": "PASS_RESEARCH_CANDIDATE_CRV1"
+}

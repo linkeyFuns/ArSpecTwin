@@ -532,10 +532,64 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     for group in candidates:
         if not any(set(group) <= item for item in allowed):
             c13_errors.append("未登记重复函数体：" + " / ".join(group))
+    # R1: active entries and core modules must not depend on historical private helpers.
+    active_entries = (
+        "scripts/crv1_run.py",
+        "scripts/run_crv12_convergence.py",
+        "scripts/run_crv12_release.py",
+        "scripts/run_r11_architecture_closure.py",
+        "scripts/run_crv13_spd_assembly.py",
+        "scripts/run_crv13_analysis.py",
+        "scripts/render_crv13_report.py",
+    )
+    core_research_modules = (
+        "src/arspectwin/atomic/state_roles.py",
+        "src/arspectwin/simulate/cr_model_registry.py",
+        "src/arspectwin/kinetics/atomic_dataset_solver.py",
+        "src/arspectwin/kinetics/rate_evaluation.py",
+        "src/arspectwin/simulate/cr_metrics.py",
+        "src/arspectwin/spectra/cr_observables.py",
+    )
+    shared_helpers = {"ROOT", "new_run_dir", "write_csv", "write_json"}
+    for rel in active_entries:
+        path = ROOT / rel
+        if not path.is_file():
+            c13_errors.append(f"活跃科研入口缺失：{rel}")
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("scripts") and alias.name != "scripts.akd_common":
+                        c13_errors.append(f"活跃科研入口导入历史脚本模块：{rel} <- {alias.name}")
+                continue
+            if not (isinstance(node, ast.ImportFrom) and node.module):
+                continue
+            if node.module.startswith("scripts") and node.module != "scripts.akd_common":
+                c13_errors.append(f"活跃科研入口导入历史脚本模块：{rel} <- {node.module}")
+            if node.module == "scripts.akd_common":
+                names = {name.name for name in node.names}
+                if not names <= shared_helpers:
+                    c13_errors.append(f"活跃科研入口导入非共享工具：{rel}")
+    for rel in core_research_modules:
+        path = ROOT / rel
+        if not path.is_file():
+            c13_errors.append(f"核心科研模块缺失：{rel}")
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                modules = [node.module or ""]
+            else:
+                continue
+            if any(mod.startswith("scripts") for mod in modules):
+                c13_errors.append(f"核心科研模块反向依赖历史脚本：{rel} <- {modules}")
     check(
         "13_duplicate_scientific_algorithm_guard",
         c13_errors,
         historical_registered_candidate_groups=len(candidates),
+        active_research_entries=list(active_entries),
+        core_research_modules=list(core_research_modules),
     )
 
     # 14. Run artifact contract consistency & frozen invariants
@@ -550,11 +604,100 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     if pyproject.get("project", {}).get("version") != EXPECTED_VERSION:
         c14_errors.append(f"pyproject.toml 版本号偏离目标值 {EXPECTED_VERSION}")
+    # R1: registry model manifest references, identity and applicability consistency.
+    registry_path = ROOT / "configs/models/cr_model_registry_v1.0.0.json"
+    if not registry_path.is_file():
+        c14_errors.append("缺少 CR 研究模型注册表")
+    else:
+        cr_registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        if cr_registry.get("schema_version") != "cr-model-registry/1":
+            c14_errors.append("CR 模型注册表 schema_version 无效")
+        model_ids = [m.get("model_id") for m in cr_registry.get("models", [])]
+        if len(model_ids) != len(set(model_ids)):
+            c14_errors.append("CR 模型注册表存在重复 model_id")
+        if not {"crv12_306state", "crv1_164state"} <= set(model_ids):
+            c14_errors.append("CR 模型注册表缺少当前候选或历史对照模型")
+        for model in cr_registry.get("models", []):
+            mid = model.get("model_id", "<unknown>")
+            for ref_key in ("source_summary", "evidence_summary"):
+                ref = model.get(ref_key)
+                if ref and not (ROOT / ref).is_file():
+                    c14_errors.append(f"模型 {mid} 的 {ref_key} 引用不存在：{ref}")
+            roles = model.get("state_roles", {})
+            low = roles.get("low_state_ids", [])
+            explicit = roles.get("explicit_high_state_ids", [])
+            superlevel = roles.get("high_superlevel_state_ids", [])
+            all_roles = list(low) + list(explicit) + list(superlevel)
+            ar1_count = model.get("ar1_level_count")
+            if len(all_roles) != len(set(all_roles)) or len(set(all_roles)) != ar1_count:
+                c14_errors.append(f"模型 {mid} 状态角色不互斥或未覆盖全部 Ar I 能级")
+            if not model.get("asset_id"):
+                c14_errors.append(f"模型 {mid} 未使用 asset_id 绑定可迁移数据清单")
+            if "dataset_path" in model:
+                c14_errors.append(f"模型 {mid} 仍含隐式 dataset_path，应通过数据清单解析")
+        manifest_path = ROOT / "configs/models/cr_data_manifest_v1.0.0.json"
+        if not manifest_path.is_file():
+            c14_errors.append("缺少 CR 数据清单 configs/models/cr_data_manifest_v1.0.0.json")
+        else:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("schema_version") != "cr-model-data-manifest/1":
+                c14_errors.append("CR 数据清单 schema_version 无效")
+            assets = {a.get("asset_id"): a for a in manifest.get("assets", [])}
+            for model in cr_registry.get("models", []):
+                mid = model.get("model_id", "<unknown>")
+                asset = assets.get(model.get("asset_id"))
+                if asset is None:
+                    c14_errors.append(f"模型 {mid} 未在数据清单登记")
+                    continue
+                if asset.get("dataset", {}).get("sha256") != model.get("dataset_sha256"):
+                    c14_errors.append(f"模型 {mid} 数据清单哈希与注册表不一致")
+                if not asset.get("canonical_relpath") or not asset.get("rebuild_commands"):
+                    c14_errors.append(f"模型 {mid} 数据清单缺少迁移路径或重建命令")
+                local_source = ROOT / str(asset.get("dataset", {}).get("local_source_path", ""))
+                if local_source.is_file():
+                    actual_sha = hashlib.sha256(local_source.read_bytes()).hexdigest()
+                    if actual_sha != model.get("dataset_sha256"):
+                        c14_errors.append(f"模型 {mid} 本地源数据集哈希与注册表不一致")
+            candidate_asset = assets.get("crv12_306state", {})
+            fac = candidate_asset.get("fac_provenance") or {}
+            if not fac.get("fac_version") or not fac.get("fac_inputs") or not fac.get("rr_source"):
+                c14_errors.append("crv12_306state 数据清单缺少 FAC 版本/输入/ RR 来源记录")
+        candidate = next(
+            (m for m in cr_registry.get("models", []) if m.get("model_id") == "crv12_306state"),
+            {},
+        )
+        if candidate.get("evidence_summary") != "docs/CRV12_CONVERGENCE_SUMMARY.json":
+            c14_errors.append("当前候选模型证据未绑定修正后的 CRV12_CONVERGENCE_SUMMARY.json")
+        corrected_path = ROOT / "docs/CRV12_CONVERGENCE_SUMMARY.json"
+        if corrected_path.is_file():
+            corrected = json.loads(corrected_path.read_text(encoding="utf-8"))
+            identity = corrected.get("model_identity", {}).get("dataset_sha256")
+            if identity != candidate.get("dataset_sha256"):
+                c14_errors.append("修正后收敛摘要与注册表模型数据集身份不一致")
+            rows = corrected.get("domain_rows", [])
+            if len(rows) != 12 or sum(1 for r in rows if r.get("converged")) != 6:
+                c14_errors.append("修正后收敛摘要工况数或严格通过数与冻结基线 12/6 不一致")
+            role_check = corrected.get("checks", {}).get(
+                "role_manifest_high_states_include_explicit_144"
+            )
+            if not role_check:
+                c14_errors.append("修正后收敛摘要未证明 144 个显式态纳入高态角色")
+        else:
+            c14_errors.append("缺少修正后收敛摘要 docs/CRV12_CONVERGENCE_SUMMARY.json")
+        r11_path = ROOT / "docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json"
+        if not r11_path.is_file():
+            c14_errors.append("缺少 R1.1 架构收口摘要 docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json")
+        else:
+            r11 = json.loads(r11_path.read_text(encoding="utf-8"))
+            r11_checks = r11.get("checks", {})
+            if r11.get("status") != "PASS_RESEARCH_CANDIDATE" or not all(r11_checks.values()):
+                c14_errors.append("R1.1 架构收口摘要未通过全部检查")
     check(
         "14_run_artifact_contract_consistency",
         c14_errors,
         frozen_spectrum_v2=contract_id,
         version=pyproject.get("project", {}).get("version"),
+        cr_model_registry=str(registry_path.relative_to(ROOT)),
     )
 
     # 15. Scientific regression suite & optional coverage gate + manual review ledger

@@ -1,0 +1,748 @@
+{
+  "milestone": "AKD-101 one-factor-at-a-time controlled models for RR, DR, ionization, Ar II network and gap/A repair with factorial interaction decomposition",
+  "date": "2026-12-25",
+  "run_id": "0d9f76f3290e",
+  "output_root": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e",
+  "elapsed_s": 1.6359374999883585,
+  "research_only": true,
+  "production_admission": false,
+  "factor_definitions": {
+    "A_baseline": "53-state baseline A from AKD-89",
+    "F_RR_tier15_total": "A + AKD-97 tier15 parent-resolved total RR mapped to ground effective final state (single total-flux factor; final-state allocation not state-resolved)",
+    "F_DR_Arnold_total": "A + AKD-96 B Arnold 2017 parent-resolved total DR with ground allocation (single DR total-flux factor)",
+    "F_ion_dense": "A + AKD-78 dense ionization overrides",
+    "C_DR_RR/C_DR_ion/C_RR_ion/C_DR_RR_ion": "controlled pairwise and triple combinations of DR/RR/ion factors on identical 53-state base",
+    "F_gap_A_of_baseline_pairs": "A + 21 AKD-88 accepted missing-A transitions and 80 energy-order/detailed-balance corrected processes (all baseline-state pairs)",
+    "F_ar2_key_states": "AKD-87 65-state A + 12 Ar II key states network",
+    "C_ar2_plus_gap": "AKD-88 65-state F_ar2 + gap/A repair (controlled gap effect on top of Ar II extension)",
+    "REF_E_mixed_AKD89": "AKD-89 mixed E reference only; not used for single-factor attribution"
+  },
+  "rr_parent_total_rates_at_2eV_m3_s": {
+    "ArII:T01": 5.026346225087175e-19,
+    "ArII:T02": 4.88493224443584e-19
+  },
+  "variants": {
+    "A_baseline": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.34709093213911496,
+        "ArII": 0.6111119231630675,
+        "ArIII": 0.041797144697817805
+      },
+      "relative_residual": 3.0460460821897e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 2.56e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388549,
+      "full_band_line_sum_W_m2_sr": 0.10033472374308418,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.2596695876179966e-05,
+        "ArI_811p75": 6.584051239407798e-05,
+        "ArII_432p93": 0.0003842466086831817,
+        "ArII_480p74": 0.001331522246519334
+      },
+      "ArII_480p74_over_434p93": 3.4652804121875755,
+      "ArI_811p75_over_750p59": 1.5456718189002996,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 2.5791046189390957e-06,
+      "resonance_ArI_4s_fraction": 3.752631579217673e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_baseline_dataset.json",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_A_provenance.csv",
+      "flags": {},
+      "quality_research_accepted": true,
+      "quality_strict_accepted": false,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": 0.0,
+          "ArII": 0.0,
+          "ArIII": 0.0
+        },
+        "visible_NIR_relative": 0.0,
+        "full_band_relative": 0.0,
+        "metastable_fraction_delta": 0.0
+      }
+    },
+    "F_RR_tier15_total": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.13150439900292316,
+        "ArII": 0.8128972974512094,
+        "ArIII": 0.05559830354586721
+      },
+      "relative_residual": 4.590291462991644e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 3.84e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.015616208943029442,
+      "full_band_line_sum_W_m2_sr": 0.1271761465278476,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 1.615330666791857e-05,
+        "ArI_811p75": 2.6480921322541466e-05,
+        "ArII_432p93": 0.0005111224448262142,
+        "ArII_480p74": 0.001771182718036343
+      },
+      "ArII_480p74_over_434p93": 3.4652806503900635,
+      "ArI_811p75_over_750p59": 1.6393498784452694,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 1.0985588219247541e-06,
+      "resonance_ArI_4s_fraction": 1.5097276200485138e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_RR_tier15_total_dataset.json",
+      "dataset_sha256": "3c1cc73e57fb68097393dee1f8cc32be366e6f53d9bf1bfa98edb49f2c366255",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_RR_tier15_total_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "rr": true
+      },
+      "dense_changed_process_count": 0,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.2155865331361918,
+          "ArII": 0.20178537428814192,
+          "ArIII": 0.013801158848049402
+        },
+        "visible_NIR_relative": 0.30788880067151947,
+        "full_band_relative": 0.2675187789771887,
+        "metastable_fraction_delta": -1.4805457970143416e-06
+      }
+    },
+    "F_DR_Arnold_total": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.324747942271103,
+        "ArII": 0.6320245861643126,
+        "ArIII": 0.04322747156458434
+      },
+      "relative_residual": 7.044401424514439e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 2.56e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.012317692766875943,
+      "full_band_line_sum_W_m2_sr": 0.10297133765511461,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 3.9840449199608755e-05,
+        "ArI_811p75": 6.0092007465927636e-05,
+        "ArII_432p93": 0.0003973957861165273,
+        "ArII_480p74": 0.0013770878428006875
+      },
+      "ArII_480p74_over_434p93": 3.4652804355527005,
+      "ArI_811p75_over_750p59": 1.5083165143257913,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 2.293686187730111e-06,
+      "resonance_ArI_4s_fraction": 3.4245712670843848e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_DR_Arnold_total_dataset.json",
+      "dataset_sha256": "f18979a9f28ac6ead59eb7d25ef090fe90132a17a8293200b2b55a0c604314c9",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_DR_Arnold_total_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "dr": true
+      },
+      "dense_changed_process_count": 0,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.022342989868011975,
+          "ArII": 0.020912663001245058,
+          "ArIII": 0.0014303268667665361
+        },
+        "visible_NIR_relative": 0.03163145925379496,
+        "full_band_relative": 0.026278179813219227,
+        "metastable_fraction_delta": -2.854184312089845e-07
+      }
+    },
+    "F_ion_dense": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.34694545803446136,
+        "ArII": 0.6108557893154039,
+        "ArIII": 0.042198752650134105
+      },
+      "relative_residual": 4.09934840931891e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 6.4e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.011934941737127294,
+      "full_band_line_sum_W_m2_sr": 0.10029208705099667,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.2578842582933923e-05,
+        "ArI_811p75": 6.58129170635504e-05,
+        "ArII_432p93": 0.00038408158235130865,
+        "ArII_480p74": 0.0013309505402080155
+      },
+      "ArII_480p74_over_434p93": 3.4652808188824644,
+      "ArI_811p75_over_750p59": 1.545671818940634,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 2.578023654619669e-06,
+      "resonance_ArI_4s_fraction": 3.751058761665067e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_ion_dense_dataset.json",
+      "dataset_sha256": "7dafb0a0cfa0e68309034f8aeaead009e32e2ae5555a49a1d6b7398efe4329e8",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_ion_dense_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "ion": true
+      },
+      "dense_changed_process_count": 48,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.0001454741046535979,
+          "ArII": -0.0002561338476636532,
+          "ArIII": 0.0004016079523163005
+        },
+        "visible_NIR_relative": -0.0004247066876320593,
+        "full_band_relative": -0.0004249445306361288,
+        "metastable_fraction_delta": -1.0809643194265634e-09
+      }
+    },
+    "C_DR_RR": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.09151854731382204,
+        "ArII": 0.8503233833664237,
+        "ArIII": 0.058158069319754147
+      },
+      "relative_residual": 1.3233394752185475e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 1.28e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.016293591563013757,
+      "full_band_line_sum_W_m2_sr": 0.13195922531006196,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 1.122760014625811e-05,
+        "ArI_811p75": 1.6934774922644947e-05,
+        "ArII_432p93": 0.0005346547056602688,
+        "ArII_480p74": 0.0018527286186633587
+      },
+      "ArII_480p74_over_434p93": 3.465280673767459,
+      "ArI_811p75_over_750p59": 1.5083165326553691,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 6.463931011873872e-07,
+      "resonance_ArI_4s_fraction": 9.650924573346212e-10,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_RR_dataset.json",
+      "dataset_sha256": "0f76599f1b25d1dfaaf6e138857a090144024f491aa3717b76e39e74ffe690e6",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_RR_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "dr": true,
+        "rr": true
+      },
+      "dense_changed_process_count": 0,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.25557238482529293,
+          "ArII": 0.23921146020335615,
+          "ArIII": 0.01636092462193634
+        },
+        "visible_NIR_relative": 0.36462095286537655,
+        "full_band_relative": 0.3151899999042713,
+        "metastable_fraction_delta": -1.9327115177517086e-06
+      }
+    },
+    "C_DR_ion": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.3246071768808716,
+        "ArII": 0.6317506261389938,
+        "ArIII": 0.04364219698013453
+      },
+      "relative_residual": 6.310032262035448e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 0.0,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.012312284594637091,
+      "full_band_line_sum_W_m2_sr": 0.10292609965648307,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 3.9823179940443176e-05,
+        "ArI_811p75": 6.006595995713797e-05,
+        "ArII_432p93": 0.0003972194152152895,
+        "ArII_480p74": 0.0013764768297187134
+      },
+      "ArII_480p74_over_434p93": 3.4652808422586165,
+      "ArI_811p75_over_750p59": 1.50831651432579,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 2.292691965475687e-06,
+      "resonance_ArI_4s_fraction": 3.4230868508709482e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_ion_dataset.json",
+      "dataset_sha256": "95168b335b09cca606873cc65244c8096f514496e7afa86a5c3e32a94528db8f",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_ion_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "dr": true,
+        "ion": true
+      },
+      "dense_changed_process_count": 48,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.022483755258243365,
+          "ArII": 0.020638702975926293,
+          "ArIII": 0.0018450522823167254
+        },
+        "visible_NIR_relative": 0.031178513988455503,
+        "full_band_relative": 0.025827308998570997,
+        "metastable_fraction_delta": -2.8641265346340873e-07
+      }
+    },
+    "C_RR_ion": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.13143109332452307,
+        "ArII": 0.8124441538453101,
+        "ArIII": 0.0561247528301665
+      },
+      "relative_residual": 6.869208919846678e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 1.28e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.015607415203195743,
+      "full_band_line_sum_W_m2_sr": 0.12710447684658394,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 1.6144302185079815e-05,
+        "ArI_811p75": 2.6466159827005658e-05,
+        "ArII_432p93": 0.000510832232628118,
+        "ArII_480p74": 0.0017701772590738008
+      },
+      "ArII_480p74_over_434p93": 3.4652810570833275,
+      "ArI_811p75_over_750p59": 1.6393498785884386,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 1.097946442499142e-06,
+      "resonance_ArI_4s_fraction": 1.5088860390546129e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_RR_ion_dataset.json",
+      "dataset_sha256": "d5ebe5dd86ea8ff777d1004f25caef31c82c842f198ce8615b3d2afae58c749f",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_RR_ion_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "rr": true,
+        "ion": true
+      },
+      "dense_changed_process_count": 48,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.2156598388145919,
+          "ArII": 0.2013322306822426,
+          "ArIII": 0.014327608132348693
+        },
+        "visible_NIR_relative": 0.3071523073339577,
+        "full_band_relative": 0.2668044731158681,
+        "metastable_fraction_delta": -1.4811581764399538e-06
+      }
+    },
+    "C_DR_RR_ion": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.09146518385529522,
+        "ArII": 0.8498275659486093,
+        "ArIII": 0.05870725019609544
+      },
+      "relative_residual": 1.3221216287517057e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 3.84e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.01628399821133871,
+      "full_band_line_sum_W_m2_sr": 0.13188146884027635,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 1.1221053456080731e-05,
+        "ArI_811p75": 1.6924900441616044e-05,
+        "ArII_432p93": 0.0005343374181592138,
+        "ArII_480p74": 0.0018516293457234868
+      },
+      "ArII_480p74_over_434p93": 3.4652810804497434,
+      "ArI_811p75_over_750p59": 1.508316532655352,
+      "level_count": 53,
+      "transition_count": 122,
+      "process_count": 1368,
+      "metastable_ArI_4s_fraction": 6.460161964783485e-07,
+      "resonance_ArI_4s_fraction": 9.645297225356913e-10,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_RR_ion_dataset.json",
+      "dataset_sha256": "0f77248431b000b9aa74969be27a65126b646acfa57c5769b07a180f2bbe3c88",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_C_DR_RR_ion_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "dr": true,
+        "rr": true,
+        "ion": true
+      },
+      "dense_changed_process_count": 48,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.25562574828381973,
+          "ArII": 0.2387156427855418,
+          "ArIII": 0.016910105498277636
+        },
+        "visible_NIR_relative": 0.3638174904333311,
+        "full_band_relative": 0.31441502921730624,
+        "metastable_fraction_delta": -1.9330884224607473e-06
+      }
+    },
+    "F_gap_A_of_baseline_pairs": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.3555477724359716,
+        "ArII": 0.6258456896581549,
+        "ArIII": 0.018606537905872925
+      },
+      "relative_residual": 1.1348677434393377e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 5.12e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.0035655222487268,
+      "full_band_line_sum_W_m2_sr": 0.10078310456022095,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.363456048522716e-05,
+        "ArI_811p75": 6.744481197684516e-05,
+        "ArII_432p93": 0.00010104623535944264,
+        "ArII_480p74": 0.0004105124087051295
+      },
+      "ArII_480p74_over_434p93": 4.062619525060492,
+      "ArI_811p75_over_750p59": 1.5456741451464637,
+      "level_count": 53,
+      "transition_count": 143,
+      "process_count": 1448,
+      "metastable_ArI_4s_fraction": 2.641947834180313e-06,
+      "resonance_ArI_4s_fraction": 3.844065402249505e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_gap_A_of_baseline_pairs_dataset.json",
+      "dataset_sha256": "b8e640f886a4d2c8f0a2166b855313507f8c3addd43efaff176c4edc721fe6e6",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd101-0d9f76f3290e/akd101_F_gap_A_of_baseline_pairs_provenance.csv",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false,
+      "flags": {
+        "gap": true
+      },
+      "dense_changed_process_count": 0,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": 0.008456840296856616,
+          "ArII": 0.014733766495087397,
+          "ArIII": -0.02319060679194488
+        },
+        "visible_NIR_relative": -0.7013803648076533,
+        "full_band_relative": 0.004468849869810665,
+        "metastable_fraction_delta": 6.284321524121742e-08
+      }
+    },
+    "F_ar2_key_states": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.3491913610813751,
+        "ArII": 0.6147755446915362,
+        "ArIII": 0.03603309422708842
+      },
+      "relative_residual": 1.60206349808084e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 3.84e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691586289215,
+      "full_band_line_sum_W_m2_sr": 0.10499281322323809,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.285447077826946e-05,
+        "ArI_811p75": 6.623895089368246e-05,
+        "ArII_432p93": 0.00035786865768359195,
+        "ArII_480p74": 0.0011980151325664164
+      },
+      "ArII_480p74_over_434p93": 3.34763915991111,
+      "ArI_811p75_over_750p59": 1.545671891187389,
+      "level_count": 65,
+      "transition_count": 201,
+      "process_count": 2346,
+      "metastable_ArI_4s_fraction": 2.594712239804138e-06,
+      "resonance_ArI_4s_fraction": 3.775340756685652e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd87-93e33dc97a2e/akd87_extended_ar2_dataset.json",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd87-93e33dc97a2e/akd87_process_provenance.csv",
+      "flags": {
+        "ar2_network_extension": true
+      },
+      "quality_research_accepted": true,
+      "quality_strict_accepted": false,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": 0.0021004289422601463,
+          "ArII": 0.0036636215284686635,
+          "ArIII": -0.005764050470729386
+        },
+        "visible_NIR_relative": 0.11320581269804242,
+        "full_band_relative": 0.04642549763809933,
+        "metastable_fraction_delta": 1.5607620865042153e-08
+      }
+    },
+    "C_ar2_plus_gap": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.3555477724359716,
+        "ArII": 0.6258456896581549,
+        "ArIII": 0.018606537905872925
+      },
+      "relative_residual": 1.1348677434393377e-21,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 5.12e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.0035655222487268,
+      "full_band_line_sum_W_m2_sr": 0.10078310456022095,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 4.363456048522716e-05,
+        "ArI_811p75": 6.744481197684516e-05,
+        "ArII_432p93": 0.00010104623535944264,
+        "ArII_480p74": 0.0004105124087051295
+      },
+      "ArII_480p74_over_434p93": 4.062619525060492,
+      "ArI_811p75_over_750p59": 1.5456741451464637,
+      "level_count": 53,
+      "transition_count": 143,
+      "process_count": 1448,
+      "metastable_ArI_4s_fraction": 2.641947834180313e-06,
+      "resonance_ArI_4s_fraction": 3.844065402249505e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_repaired_network_dataset.json",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_process_provenance.csv",
+      "flags": {
+        "ar2_network_extension": true,
+        "gap_and_A_repair": true
+      },
+      "quality_research_accepted": true,
+      "quality_strict_accepted": false,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": 0.008456840296856616,
+          "ArII": 0.014733766495087397,
+          "ArIII": -0.02319060679194488
+        },
+        "visible_NIR_relative": -0.7013803648076533,
+        "full_band_relative": 0.004468849869810665,
+        "metastable_fraction_delta": 6.284321524121742e-08
+      }
+    },
+    "REF_E_mixed_AKD89": {
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.09196816882028747,
+        "ArII": 0.8826259010338386,
+        "ArIII": 0.025405930145873893
+      },
+      "relative_residual": 1.3153092349856991e-20,
+      "finite_nonnegative": true,
+      "total_density_relative_error": 1.28e-16,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.00759991290362691,
+      "full_band_line_sum_W_m2_sr": 0.15141917079170744,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59": 2.3176001526372534e-05,
+        "ArI_811p75": 0.0002539288077560435,
+        "ArII_432p93": 6.06009464812795e-17,
+        "ArII_480p74": 0.0005757678543385765
+      },
+      "ArII_480p74_over_434p93": 9500971317608.701,
+      "ArI_811p75_over_750p59": 10.9565408626286,
+      "level_count": 152,
+      "transition_count": 4466,
+      "process_count": 12852,
+      "metastable_ArI_4s_fraction": 4.452580537559815e-06,
+      "resonance_ArI_4s_fraction": 6.117823449041073e-09,
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_E_all_research_combined_dataset.json",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-590892a0f9b6/akd89_E_provenance.csv",
+      "flags": {
+        "reference_mixed_E": true
+      },
+      "quality_research_accepted": true,
+      "quality_strict_accepted": false,
+      "delta_vs_A": {
+        "fractions": {
+          "ArI": -0.2551227633188275,
+          "ArII": 0.27151397787077114,
+          "ArIII": -0.016391214551943912
+        },
+        "visible_NIR_relative": -0.36349206078153684,
+        "full_band_relative": 0.5091402571599186,
+        "metastable_fraction_delta": 1.873475918620719e-06
+      }
+    }
+  },
+  "factorial_effects": {
+    "single_factor_deltas_vs_A": {
+      "DR": {
+        "ArI": -0.022342989868011975,
+        "ArII": 0.020912663001245058,
+        "ArIII": 0.0014303268667665361,
+        "visible": 0.0003776800264873939,
+        "full": 0.0026366139120304333
+      },
+      "RR": {
+        "ArI": -0.2155865331361918,
+        "ArII": 0.20178537428814192,
+        "ArIII": 0.013801158848049402,
+        "visible": 0.0036761962026408933,
+        "full": 0.02684142278476341
+      },
+      "ion": {
+        "ArI": -0.0001454741046535979,
+        "ArII": -0.0002561338476636532,
+        "ArIII": 0.0004016079523163005,
+        "visible": -5.071003261254703e-06,
+        "full": -4.2636692087510975e-05
+      }
+    },
+    "DR_RR_interaction": {
+      "ArI": -0.01764286182108915,
+      "ArII": 0.016513422913969178,
+      "ArIII": 0.001129438907120403,
+      "visible": 0.00029970259349692066,
+      "full": 0.0021464648701839395
+    },
+    "DR_ion_interaction": {
+      "ArI": 4.7087144222079935e-06,
+      "ArII": -1.7826177655111408e-05,
+      "ArIII": 1.3117463233888738e-05,
+      "visible": -3.371689775970993e-07,
+      "full": -2.6013065440311234e-06
+    },
+    "RR_ion_interaction": {
+      "ArI": 7.216842625351605e-05,
+      "ArII": -0.0001970097582356667,
+      "ArIII": 0.00012484133198299024,
+      "visible": -3.722736572444804e-06,
+      "full": -2.9032989176142054e-05
+    },
+    "three_way_DR_RR_ion_interaction": {
+      "ArI": 1.523350545107327e-05,
+      "ArII": -2.4847634259916873e-05,
+      "ArIII": 9.614128808115019e-06,
+      "visible": -4.624428637488298e-07,
+      "full": -3.485481977927307e-06
+    },
+    "single_factor_effects_on_charge_fractions": {
+      "DR_abs_ArI": 0.022342989868011975,
+      "RR_abs_ArI": 0.2155865331361918,
+      "ion_abs_ArI": 0.0001454741046535979,
+      "DR_rel_visible": 0.03163145925379503,
+      "RR_rel_visible": 0.3078888006715195,
+      "ion_rel_visible": 0.0004247066876320338
+    },
+    "ar2_gap_path": {
+      "ar2_extension_delta": {
+        "ArI": 0.0021004289422601463,
+        "ArII": 0.0036636215284686635,
+        "ArIII": -0.005764050470729386,
+        "visible": 0.0013516788459006657,
+        "full": 0.004658089480153907
+      },
+      "gap_only_delta": {
+        "ArI": 0.008456840296856616,
+        "ArII": 0.014733766495087397,
+        "ArIII": -0.02319060679194488,
+        "visible": -0.00837449049166175,
+        "full": 0.00044838081713677314
+      },
+      "ar2_then_gap_delta": {
+        "ArI": 0.008456840296856616,
+        "ArII": 0.014733766495087397,
+        "ArIII": -0.02319060679194488,
+        "visible": -0.00837449049166175,
+        "full": 0.00044838081713677314
+      },
+      "gap_effect_on_top_of_ar2": {
+        "ArI": 0.0063564113545964696,
+        "ArII": 0.011070144966618733,
+        "ArIII": -0.017426556321215494,
+        "visible": -0.009726169337562415,
+        "full": -0.004209708663017134
+      },
+      "interaction_on_fraction_and_radiance_proxy": {
+        "ArI": -0.0021004289422601463,
+        "ArII": -0.0036636215284686635,
+        "ArIII": 0.005764050470729386,
+        "visible": -0.0013516788459006657,
+        "full": -0.004658089480153907
+      },
+      "note": "Gap-only is on 53-state baseline; ar2 and ar2+gap are on the same 65-state extended set, so gap_effect_on_top_of_ar2 is the directly controlled 65-state gap effect. Interaction is reported with level-set caveat for radiance."
+    },
+    "no_confidence_interval_claim": "Effects are single-factor model sensitivities, not statistical confidence intervals and not uncertainty quantiles; no multiplier scenario is labeled a confidence interval."
+  },
+  "physical_importance_ranking": [
+    {
+      "factor": "RR",
+      "max_abs_charge_fraction_delta": 0.2155865331361918,
+      "visible_relative": 0.3078888006715195
+    },
+    {
+      "factor": "gap_and_A_repair_baseline_pairs",
+      "max_abs_charge_fraction_delta": 0.02319060679194488,
+      "visible_relative": 0.7013803648076534
+    },
+    {
+      "factor": "DR",
+      "max_abs_charge_fraction_delta": 0.022342989868011975,
+      "visible_relative": 0.03163145925379503
+    },
+    {
+      "factor": "ArII_network_extension",
+      "max_abs_charge_fraction_delta": 0.005764050470729386,
+      "visible_relative": 0.11320581269804238
+    },
+    {
+      "factor": "ionization",
+      "max_abs_charge_fraction_delta": 0.0004016079523163005,
+      "visible_relative": 0.0004247066876320338
+    }
+  ],
+  "limitations": [
+    "RR single-factor is a total per-parent flux constraint mapped to the ground effective final state; it is not a state-resolved final-state distribution and not a replacement for explicit high-Rydberg cascade modeling (AKD-98).",
+    "DR single-factor uses Arnold total DR with ground allocation; AKD-96 C (4s analog allocation) is the separate final-state allocation sensitivity.",
+    "Ionization factor only replaces dense-grid Ar II 4D/4F ionization/TBR processes as defined in AKD-78 B.",
+    "No statistical confidence interval is claimed from any single multiplier or scenario spread."
+  ],
+  "checks": {
+    "all_controlled_datasets_built_and_research_accepted": true,
+    "all_strict_rejected": true,
+    "all_densities_and_populations_nonnegative": true,
+    "rr_factor_uses_tier15_total_rate": true,
+    "dr_factor_is_arnold_total_not_multiplier": true,
+    "ion_factor_changed_processes_present": true,
+    "ar2_factor_has_65_levels": true,
+    "gap_factor_added_baseline_pairs": true,
+    "all_combination_variants_nonnegative": true,
+    "interaction_terms_reported_not_multiplier_ci": true
+  },
+  "status": "PASS"
+}

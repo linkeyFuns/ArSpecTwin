@@ -2,6 +2,18 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-25 CR v1.3 高激发态定向物理收敛结论
+
+CR v1.3 定向计算完成（`PASS_RESEARCH_CANDIDATE`，研究候选）：基于 CR v1.2 306 态基线，FAC 1.1.5 计算 n=11–20 s/p/d（260 新显式态，含 20d）fast/CI/RR，并完成主导低态 g/4s/4p/5s/4d 的并行分块 CE（完整 11 组低态 CE 超出后台 2 小时预算，记为开放边界）；装配 E15 433 态、E20 560 态、同数据约化 R15/R20 306 态与 RR/辐射级联/电离+TBR/碰撞四类单因素模型。原 2pp/10% 预算不变：v1.2 基线严格域 6/12 复现，显式序列 0/12、同数据约化序列 1/12，基线两阻塞工况显式通过 0/2；**CR v1.3 未优于 v1.2，不注册新候选，保留 `crv12_306state` 为默认参考模型**。单因素差值显示辐射级联、电离/TBR 与碰撞通道是主要敏感项，RR 影响小；CE 子集与 n>20/DR 终态分支仍未闭合。证据：[CR v1.3 报告](CRV13_REPORT.zh.md)、[装配摘要](CRV13_SPD_ASSEMBLY_SUMMARY.json)、[收敛摘要](CRV13_CONVERGENCE_SUMMARY.json)。全部研究候选 `research_only=true / production_admission=false`，不改生产默认/严格门禁/冻结契约，无实验验证宣称。
+
+## 2026-12-25 R1.1 架构收口：可迁移数据、统一单位与求解检查
+
+完成 R1.1 架构收口（`PASS_RESEARCH_CANDIDATE`）：模型注册表移除隐式 `dataset_path`，由 `configs/models/cr_data_manifest_v1.0.0.json` 统一记录 5 个模型的资产/来源证明哈希、重建命令、FAC 输入与本地复制恢复方式；5 个模型恢复至隔离资产根后以统一 CLI 参考工况复现，与本地基线差 0.0。新增 L1 `rate_evaluation` 统一 cm/m 单位、密度幂次与温度域（超域默认报错不静默外推）；SI/CGS 等价矩阵相对差 2.02e-18、布居 L2 3.06e-10、流量 8.94e-10。求解器在原始完整矩阵上报告归一化残差/丢弃行残差/守恒/准中性/非负验收；缺失键线、未定义比值与缺失主线显式标记且判据失败。306 态数据集 SHA 与 12 工况 6/12 严格域冻结不变；证据见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md) 与 [R11 摘要](R11_ARCHITECTURE_CLOSURE_SUMMARY.json)。研究候选仍 `research_only=true / production_admission=false`，未改生产默认、未降严格门禁、未动冻结契约、未上传受限数据。
+
+## 2026-12-25 R1 全仓库架构收敛与科研基准整理
+
+在 `codex/akd93-104-closure`（基线 `main@207dbd0`，提交栈计数见盘点 JSON）完成 R1 架构收敛：修复 306 态高态分类遗漏（144 个显式 `ArI:CRV11_*` 纳入高态通量/标记级联/再电离），显式角色互斥覆盖全部 Ar I；新增唯一核心求解/指标/注册表路径（L0 `state_roles`、L1 `atomic_dataset_solver`、L2 `cr_observables`、L6 `cr_model_registry`/`cr_metrics`），CLI 与验收共用同一实现；`configs/models/cr_model_registry_v1.0.0.json` 登记 53/164/306 态及 300/303 态变体，结构化匹配且变体不继承主域；306 态修正后 12 工况严格适用域仍 **6/12**，修正证据 `docs/CRV12_CONVERGENCE_SUMMARY.json`，发布版本哈希更新为 `e3843137…d4e3`（历史 `e33182f1…15d1` 与旧基线变化单独保留）。全仓库盘点、迁移映射与 PR #60→#61→#62→#63 堆叠状态见 [R1 架构收敛报告](R1_ARCHITECTURE_REPORT.zh.md) 与 [盘点 JSON](R1_ARCHITECTURE_INVENTORY.json)。研究候选仍 `research_only=true / production_admission=false`，未改生产默认、未降严格门禁、未动冻结契约、未上传受限数据；独立只读复审待最终固定提交完成。
+
 ## 2026-12-22 Ar Application Readiness（Ar 科研应用就绪阶段）
 
 基线 `main@19911ff`，在 `codex/ar-application-readiness` 上完成 Ar 科研应用就绪阶段：修复 AR-08 非均匀波长网格时间分辨图的等间距显示（改用物理坐标 `pcolormesh`）；分离原子数据库跃迁、逐线计算强度、采样峰与仪器观测峰；CSV 标准转义/精度与图集坐标/单位/来源/归属核验；新增 AR-LINE-01 特征谱线分析（Ar I/Ar II/CR 特征线、657 行逐线积分强度、T_exc/Te/ne 响应、线强比、自吸收与仪器分辨率影响及可辨识性结论）；建立核心原子数据人工复核清单（15 态、29 CR 线、20 条核心 Ar II 线、Puech 14 条与 NGFSRDW 34+6 条过程；人工审批 `not_granted`）；AR-EXP-01 因本地无真实纯氩实验光谱明确标记 `BLOCKED_MISSING_EXPERIMENTAL_DATA` 并交付可运行准备流程/输入清单。脚本 10 条目、33 项检查全部通过；全部保持模拟假设/E2、未宣称 E4–E6；`EXP-AR-v1.0.0` `PAUSED/BLOCKED`、层 D `BLOCKED`、`m2_eedf` `unreviewed`、冻结 `contract_v2.py` blob 不变。详见 `docs/AR_APPLICATION_READINESS_REPORT.zh.md`。

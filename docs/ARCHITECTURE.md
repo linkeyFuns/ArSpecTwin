@@ -342,3 +342,16 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 合成耦合 CR 三能级/双谱线能力唯一登记于 `simulate/capability_registry.py::SYNTHETIC_COUPLED_CR_CAPABILITY`，参数消费由 `coupled_cr_experiment.py::COUPLED_CR_PARAMETER_CONTRACT` 生成；`coupled_cr_synthetic.py` 仅作为测试预设夹具构建器并重导出能力定义。`CoupledCRExperimentIdentity` 携带五段式身份（状态空间、动力学态、辐射模型、数值表示、仪器观测与模块代码字节哈希）。工作台 `CoupledCRWorkbenchService` 仍是 REST、CLI 与前端「虚拟实验 / 合成耦合 CR」子页的唯一权威服务，归档清单 1.1.0 只读兼容 1.0.0 旧版；联合诊断归档由 `coupled_cr_joint.py::write_joint_diagnosis_archive` / `validate_joint_diagnosis_archive` 写入与校验。
 
 科研工作流编排位于 `simulate/research_workflow.py`：原始只读光谱 → 元数据与哈希校验 → 仪器标定/标准化（复用 `research_preparation.py`）→ 理论/观测严格同网格同介质比较 → 可选权威诊断回调 → 证据归档。三软件职责常量为 `SOFTWARE_RESPONSIBILITIES`：spectro-acq 负责采集、spectra-platform 负责标准化与后处理、ArSpecTwin 负责模拟/仪器孪生/参数诊断；ArSpecTwin 不建设采集系统。详细偏差矩阵与加固说明见 [V0.13-R1/R2](V013R1R2_ARCHITECTURE_SCIENTIFIC_HARDENING.zh.md)，工作流说明见 [V0.14-A](V014A_RESEARCH_WORKFLOW.zh.md)。
+
+## 12. CR 研究模型与 R1 架构边界（2026-12-25）
+
+当前研究 CR 模型唯一权威路径：`configs/models/cr_model_registry_v1.0.0.json` → `arspectwin.simulate.cr_model_registry`（L6 模型/证据/结构化工况匹配）→ `arspectwin.kinetics.atomic_dataset_solver`（L1 唯一稳态/准中性求解）→ `arspectwin.atomic.state_roles`（L0 显式状态角色）+ `arspectwin.spectra.cr_observables`（L2 键线与观测）→ `arspectwin.simulate.cr_metrics`（L6 通量/级联/收敛预算）。活跃入口 `scripts/crv1_run.py`、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py` 仅做阶段编排与参数输出，不导入历史研究脚本私有函数；历史 AKD/ADH/CRV 脚本与摘要保留原位用于复现，不构成活跃路径依赖。306 态高态分类按显式角色（低态 15/显式高态 230 含 144 个 `ArI:CRV11_*`/s-p-d 超能级 11）而非 ID 前缀；准中性求解与固定 ne 共用核心模块；适用域匹配仅用结构化工况且变体不继承主域。守卫第 13/14 项检查活跃入口反向依赖、核心模块导入历史脚本、模型清单引用、状态角色覆盖、数据集身份与修正后证据一致性。详见 [R1 架构收敛报告](R1_ARCHITECTURE_REPORT.zh.md)。
+
+## 13. R1.1 可迁移数据、统一速率求值与全矩阵检查（2026-12-25）
+
+模型注册表通过 `asset_id` 绑定 `configs/models/cr_data_manifest_v1.0.0.json`；`cr_model_registry.resolve_model_asset/restore_model_asset` 支持显式 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT` 与本地复制恢复（不自动下载受限资产）。L1 `arspectwin.kinetics.rate_evaluation` 统一 s⁻¹、m³/s、cm³/s、m⁶/s、cm⁶/s 语义与密度幂次，超温度域默认报错不静默外推。`atomic_dataset_solver` 在原始完整速率矩阵上报告归一化残差、丢弃行残差、守恒/非负/准中性验收；`cr_metrics` 对缺失键线、未定义比值和缺失主线显式标记得分并使其无法通过判据。`scripts/run_r11_architecture_closure.py` 将 5 个模型恢复至隔离资产根并以统一 CLI 复现参考工况，同时给出 SI/CGS 等价与 12 工况冻结证据。详见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
+
+## 14. CR v1.3 定向高激发态研究路径（2026-12-25）
+
+`scripts/run_crv13_spd_assembly.py` 从 CR v1.2 306 态基线构建 n=11–20 s/p/d 显式 FAC 模型（E15 433 态 / E20 560 态）、同数据归并约化模型（R15/R20，保留原超能级身份）与四类单因素通道替换模型（RR、辐射级联、电离+TBR、碰撞）；`scripts/run_crv13_analysis.py` 经统一核心求解/指标计算 12 工况、显式 vs 约化、单因素差值预算、截断/通道/归并/数据来源结构敏感性（非置信区间）与候选决策。FAC fast/RR/并行分块 CE 均为理论候选；本轮 CE 仅覆盖主导低态 g/4s/4p/5s/4d，完整 11 组低态 CE 为开放边界；原预算下显式/约化序列未优于 v1.2 的 6/12 严格域，故保留 v1.2 默认参考模型，不注册 v1.3 候选。详见 [CR v1.3 报告](CRV13_REPORT.zh.md)。
+

@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-71 state-resolved FAC RR candidate dataset and CR comparison",
   "date": "2026-12-25",
-  "run_id": "3a6226e7f0a7",
-  "output_root": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7",
-  "elapsed_s": 14.398638600017875,
+  "run_id": "3f1435e7edda",
+  "output_root": "outputs/akd01-akd07/runs/akd71-3f1435e7edda",
+  "elapsed_s": 14.316716000001179,
   "research_only": true,
   "production_admission": false,
   "fac_rr_source": {
@@ -169,7 +169,7 @@
   },
   "datasets": {
     "baseline_empirical_RR": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7/akd71_baseline_empirical_RR_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd71-3f1435e7edda/akd71_baseline_empirical_RR_dataset.json",
       "dataset_sha256": "43fa91baef241a2d7a2ee54c8c647aa501f2437eb7a501ab1871be350de4c940",
       "level_count": 53,
       "transition_count": 122,
@@ -181,7 +181,7 @@
       "quality_strict_accepted": false
     },
     "FAC_state_resolved_RR_candidate": {
-      "dataset_path": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7/akd71_FAC_state_resolved_RR_candidate_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/akd71-3f1435e7edda/akd71_FAC_state_resolved_RR_candidate_dataset.json",
       "dataset_sha256": "72feeb264fbcbc04592060ff6c08308d6a1e7b8488d430311e6766b32f0282cc",
       "level_count": 53,
       "transition_count": 122,
@@ -205,12 +205,19 @@
       },
       "relative_residual": 1.0803459257252973e-22,
       "total_density_relative_error": 3.84e-16,
-      "metastable_ArI_4s_fraction": 7.272153821880133e-07,
+      "metastable_ArI_4s_fraction": 7.260028172721722e-07,
+      "resonance_ArI_4s_fraction": 1.212564915841095e-09,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 669671779641.076,
-        "ArI:T03": 936578535.6785424,
-        "ArI:T04": 56331037631.09614,
-        "ArI:T05": 275986380.1625527
+        "ArI:T04": 56331037631.09614
       },
       "emitting_4p_population_fraction": 2.7540325074621657e-09,
       "flux_by_group_m-3_s-1": {
@@ -265,12 +272,19 @@
       },
       "relative_residual": 3.0460460821897e-20,
       "total_density_relative_error": 2.56e-16,
-      "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+      "metastable_ArI_4s_fraction": 2.5791046189390957e-06,
+      "resonance_ArI_4s_fraction": 3.752631579217673e-09,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 2352444404404.138,
-        "ArI:T03": 2842764226.181431,
-        "ArI:T04": 226660214534.95767,
-        "ArI:T05": 909867353.0362422
+        "ArI:T04": 226660214534.95767
       },
       "emitting_4p_population_fraction": 5.85793729536493e-08,
       "flux_by_group_m-3_s-1": {
@@ -325,12 +339,19 @@
       },
       "relative_residual": 2.26740375267308e-19,
       "total_density_relative_error": 1.28e-16,
-      "metastable_ArI_4s_fraction": 7.618831459930337e-07,
+      "metastable_ArI_4s_fraction": 7.609430430411364e-07,
+      "resonance_ArI_4s_fraction": 9.401029518972384e-10,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 684686630582.9254,
-        "ArI:T03": 705749486.6170185,
-        "ArI:T04": 76256412458.21104,
-        "ArI:T05": 234353465.28022
+        "ArI:T04": 76256412458.21104
       },
       "emitting_4p_population_fraction": 1.9201521246467197e-07,
       "flux_by_group_m-3_s-1": {
@@ -385,12 +406,19 @@
       },
       "relative_residual": 8.52021102862657e-22,
       "total_density_relative_error": 3.84e-16,
-      "metastable_ArI_4s_fraction": 5.537431805649321e-07,
+      "metastable_ArI_4s_fraction": 5.528621442446084e-07,
+      "resonance_ArI_4s_fraction": 8.810363203237269e-10,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 505667797700.9967,
-        "ArI:T03": 684807345.6261402,
-        "ArI:T04": 47194346543.61174,
-        "ArI:T05": 196228974.69758663
+        "ArI:T04": 47194346543.61174
       },
       "emitting_4p_population_fraction": 3.415852319219189e-09,
       "flux_by_group_m-3_s-1": {
@@ -445,12 +473,19 @@
       },
       "relative_residual": 1.3269394008622343e-20,
       "total_density_relative_error": 1.28e-16,
-      "metastable_ArI_4s_fraction": 7.141078534207418e-07,
+      "metastable_ArI_4s_fraction": 7.131840139433458e-07,
+      "resonance_ArI_4s_fraction": 9.238394773959375e-10,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 637913342707.3333,
-        "ArI:T03": 709845257.3335322,
-        "ArI:T04": 75270671236.01259,
-        "ArI:T05": 213994220.06240523
+        "ArI:T04": 75270671236.01259
       },
       "emitting_4p_population_fraction": 7.166651089610327e-08,
       "flux_by_group_m-3_s-1": {
@@ -505,12 +540,19 @@
       },
       "relative_residual": 4.64031201203116e-19,
       "total_density_relative_error": 1.28e-16,
-      "metastable_ArI_4s_fraction": 2.1602402867810006e-07,
+      "metastable_ArI_4s_fraction": 2.1581458419041743e-07,
+      "resonance_ArI_4s_fraction": 2.0944448768265548e-10,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 187109811925.5508,
-        "ArI:T03": 162103323.4555826,
-        "ArI:T04": 28704772264.866592,
-        "ArI:T05": 47341164.227072895
+        "ArI:T04": 28704772264.866592
       },
       "emitting_4p_population_fraction": 1.9350093252896384e-07,
       "flux_by_group_m-3_s-1": {
@@ -567,12 +609,19 @@
       },
       "relative_residual": 3.0460460821897e-20,
       "total_density_relative_error": 2.56e-16,
-      "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+      "metastable_ArI_4s_fraction": 2.5791046189390957e-06,
+      "resonance_ArI_4s_fraction": 3.752631579217673e-09,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 2352444404404.138,
-        "ArI:T03": 2842764226.181431,
-        "ArI:T04": 226660214534.95767,
-        "ArI:T05": 909867353.0362422
+        "ArI:T04": 226660214534.95767
       },
       "emitting_4p_population_fraction": 5.85793729536493e-08,
       "flux_by_group_m-3_s-1": {
@@ -627,12 +676,19 @@
       },
       "relative_residual": 1.3269394008622343e-20,
       "total_density_relative_error": 1.28e-16,
-      "metastable_ArI_4s_fraction": 7.141078534207418e-07,
+      "metastable_ArI_4s_fraction": 7.131840139433458e-07,
+      "resonance_ArI_4s_fraction": 9.238394773959375e-10,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
       "metastable_state_populations_m3": {
         "ArI:T02": 637913342707.3333,
-        "ArI:T03": 709845257.3335322,
-        "ArI:T04": 75270671236.01259,
-        "ArI:T05": 213994220.06240523
+        "ArI:T04": 75270671236.01259
       },
       "emitting_4p_population_fraction": 7.166651089610327e-08,
       "flux_by_group_m-3_s-1": {
@@ -685,7 +741,7 @@
       "note_net_flux": "Steady-state net stage flux is near solver residual for both closed models; gross recombination flux is the meaningful comparison here.",
       "relative_change_visible_NIR_radiance": 0.38979663256616437,
       "relative_change_full_band_radiance": 0.3387501702749085,
-      "relative_change_metastable_fraction": -0.7235202010186825
+      "relative_change_metastable_fraction": -0.7234761208575125
     }
   },
   "checks": {

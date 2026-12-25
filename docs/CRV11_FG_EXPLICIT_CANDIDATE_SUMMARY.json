@@ -1,0 +1,263 @@
+{
+  "milestone": "CR v1.1 next-step: explicit 6f/7f/6g/7g FAC states difference-whitelist candidate with RR split and failed-condition recheck",
+  "date": "2026-12-25",
+  "run_id": "6fb81e54d689",
+  "output_root": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689",
+  "elapsed_s": 4.603524600010132,
+  "research_only": true,
+  "production_admission": false,
+  "dataset": {
+    "dataset_path": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689/crv11_fg_explicit_212state_dataset.json",
+    "dataset_sha256": "d6e9c31b72eacf56abcaae868a475eb66ecdfe4a278f272945832087d327fea4",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv11_fg-6fb81e54d689/crv11_fg_explicit_212state_provenance.csv",
+    "level_count": 212,
+    "transition_count": 9078,
+    "process_count": 15146,
+    "species_counts": {
+      "ArI": 162,
+      "ArII": 45,
+      "ArIII": 5
+    },
+    "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+    "quality_research_accepted": true,
+    "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+    "quality_strict_accepted": false
+  },
+  "fac_inputs": {
+    "fac_dir": "outputs/akd01-akd07/runs/crv11_p2_fg_fac",
+    "fg_lev_sha256": "e6e9692769caa68d40e4f4bbcde22ea0a604fa5bdf695b534ac07f8762022cac",
+    "fg_tr_sha256": "818fdf81ba03d7b66d8a02193348fbd0a87a19fd6a705aa1f626120152d2fb33",
+    "fg_cir_sha256": "aae4252613763193768af788b12d59424e8328a75ff796d698b1f8674e1f9342",
+    "fg_cer_sha256": "59193ec3d4b0b2c37ef746f806a23ad85729d79108cdc5031e9b7097225d29ed",
+    "energy_shift_eV": 1.0926302000000003
+  },
+  "mapping": {
+    "new_states": 48,
+    "new_transitions": 4316,
+    "new_ci_processes": 91,
+    "new_tbr_processes": 91,
+    "new_ce_pairs": 712,
+    "skipped_lower_configs": {
+      "3p55g1": 418
+    },
+    "ce_skipped": {},
+    "superlevel_remaining_fraction": {
+      "ArI:AKD98_S5_6_f_g": 0.627906976744186,
+      "ArI:AKD98_S7_10_f_g": 0.7777777777777778
+    },
+    "rr_counts": {
+      "super_calibrated_scaled": 88,
+      "super_rr_updated": 4,
+      "explicit_new_rr": 94
+    },
+    "rr_parent_total_rel_change_at_2eV": {
+      "ArII:T01": 1.9158349406718796e-16,
+      "ArII:T02": 3.942592953220508e-16
+    }
+  },
+  "old_vs_new_conditions": [
+    {
+      "condition": "reference_fixed_Te2_ne1e17",
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3_new": 1e+17,
+      "old_fractions": {
+        "ArI": 0.07404138440007627,
+        "ArII": 0.9000511095709068,
+        "ArIII": 0.02590750602901719
+      },
+      "new_fractions": {
+        "ArI": 0.07380037883699778,
+        "ArII": 0.9002853720085414,
+        "ArIII": 0.025914249154460837
+      },
+      "delta_fractions": {
+        "ArI": -0.00024100556307848908,
+        "ArII": 0.00023426243763458032,
+        "ArIII": 6.743125443645082e-06
+      },
+      "visible_rel_change": 0.00015896201901365,
+      "main_line_max_rel_change": 0.003221693266616258,
+      "key_ratio_rel_changes": {
+        "key_ratio_ArII_480p74_over_434p93": 2.4807233975343487e-10,
+        "key_ratio_ArI_811p75_over_750p59": 0.0018094974627494997
+      },
+      "tagged_cascade_k_old_new_rel": 0.02826424096684967,
+      "net_high_k_old_new_rel": 0.03934138312769687,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": true
+      },
+      "all_criteria_met": true,
+      "old_tagged_cascade_k": 2.4943408441683864e-19,
+      "new_tagged_cascade_k": 2.423840193495356e-19,
+      "old_net_high_k": 1.3504870932782706e-19,
+      "new_net_high_k": 1.2973570631326004e-19,
+      "m0_vs_new": {
+        "fraction_delta": {
+          "ArI": -0.0020610749582661847,
+          "ArII": 0.0020034074819184067,
+          "ArIII": 5.7667476347528224e-05
+        },
+        "charge_fraction_max_change_pp": 0.20610749582661847,
+        "visible_NIR_relative_change": 0.0016231239433591466,
+        "main_nonweak_line_max_relative_change": 0.027308402636985106,
+        "tagged_cascade_effective_rate_relative_change": 0.0359896709996648,
+        "net_high_effective_rate_relative_change": 0.11038159083826866,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": true,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
+        "all_criteria_met": false
+      }
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+18",
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3_new": 1e+18,
+      "old_fractions": {
+        "ArI": 0.2347876231902669,
+        "ArII": 0.7649611836531425,
+        "ArIII": 0.0002511931565909771
+      },
+      "new_fractions": {
+        "ArI": 0.24047687359128953,
+        "ArII": 0.7592738008398572,
+        "ArIII": 0.00024932556885366345
+      },
+      "delta_fractions": {
+        "ArI": 0.005689250401022639,
+        "ArII": -0.005687382813285291,
+        "ArIII": -1.867587737313639e-06
+      },
+      "visible_rel_change": 0.008368395937616672,
+      "main_line_max_rel_change": 0.02510424096339256,
+      "key_ratio_rel_changes": {
+        "key_ratio_ArII_480p74_over_434p93": 4.6289187453778126e-10,
+        "key_ratio_ArI_811p75_over_750p59": 0.002235192413019574
+      },
+      "tagged_cascade_k_old_new_rel": 0.012430066088600351,
+      "net_high_k_old_new_rel": 0.026793326584654217,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": true
+      },
+      "all_criteria_met": true,
+      "old_tagged_cascade_k": 2.825472941517751e-19,
+      "new_tagged_cascade_k": 2.7903521261231334e-19,
+      "old_net_high_k": -2.214657805109828e-19,
+      "new_net_high_k": -2.2739958549553893e-19,
+      "m0_vs_new": {
+        "fraction_delta": {
+          "ArI": -0.055679489841970436,
+          "ArII": 0.055661212149405004,
+          "ArIII": 1.8277692566246324e-05
+        },
+        "charge_fraction_max_change_pp": 5.567948984197043,
+        "visible_NIR_relative_change": 0.06008282150933184,
+        "main_nonweak_line_max_relative_change": 0.19097015283615695,
+        "tagged_cascade_effective_rate_relative_change": 0.01677060338727882,
+        "net_high_effective_rate_relative_change": 0.18605461232902795,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": false,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
+        "all_criteria_met": false
+      }
+    },
+    {
+      "condition": "quasineutral_Te1.5",
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_m3_new": 6.957196293276922e+17,
+      "old_fractions": {
+        "ArI": 0.2971169440119171,
+        "ArII": 0.702666494941273,
+        "ArIII": 0.00021656104681039252
+      },
+      "new_fractions": {
+        "ArI": 0.3044942544231802,
+        "ArII": 0.6952918618217071,
+        "ArIII": 0.00021388375511267185
+      },
+      "delta_fractions": {
+        "ArI": 0.007377310411263105,
+        "ArII": -0.0073746331195658765,
+        "ArIII": -2.677291697720667e-06
+      },
+      "visible_rel_change": 0.000621971171671948,
+      "main_line_max_rel_change": 0.02352425721825105,
+      "key_ratio_rel_changes": {
+        "key_ratio_ArII_480p74_over_434p93": 0.0001387426288297158,
+        "key_ratio_ArI_811p75_over_750p59": 0.001582804839823584
+      },
+      "tagged_cascade_k_old_new_rel": 0.015436396897302921,
+      "net_high_k_old_new_rel": 0.012601403882137993,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": true
+      },
+      "all_criteria_met": true,
+      "old_tagged_cascade_k": 2.959958718832252e-19,
+      "new_tagged_cascade_k": 2.914267621248725e-19,
+      "old_net_high_k": -1.9122557365382159e-19,
+      "new_net_high_k": -1.9363528434002692e-19,
+      "m0_vs_new": {
+        "fraction_delta": {
+          "ArI": -0.08503943166898731,
+          "ArII": 0.08500896292060423,
+          "ArIII": 3.0468748382642092e-05
+        },
+        "charge_fraction_max_change_pp": 8.50394316689873,
+        "visible_NIR_relative_change": 0.043119952389616294,
+        "main_nonweak_line_max_relative_change": 0.3422195214473688,
+        "tagged_cascade_effective_rate_relative_change": 0.011542996695253075,
+        "net_high_effective_rate_relative_change": 0.43414137777979406,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": false,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
+        "all_criteria_met": false
+      }
+    }
+  ],
+  "old_vs_new_all_criteria_met": true,
+  "m0_vs_new_all_criteria_met": false,
+  "m0_vs_new_note": "Comparison against the reduced M0 state set tests whether the original f_g truncation blocker is removed; the full-model replacement (CR v1 -> explicit candidate) can pass while M0 -> candidate still exceeds budget because f_g states themselves are physically required.",
+  "checks": {
+    "state_count_212_48_explicit_fg_added": true,
+    "fg_superlevels_retained_as_remaining_and_scaled": true,
+    "rr_parent_total_preserved_at_2eV": true,
+    "new_states_have_radiative_ionization_tbr_collision": true,
+    "ce_output_used": true,
+    "no_duplicate_ids_or_endpoints": true,
+    "research_accepted_strict_rejected": true,
+    "old_rr_dr_not_restored": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE"
+}

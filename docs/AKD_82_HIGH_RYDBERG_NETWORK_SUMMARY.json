@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-82 extended Ar I/Ar II CR candidate with explicit high-Rydberg cascade, collisional mixing and reionization",
   "date": "2026-12-25",
-  "run_id": "b247032590ef",
-  "output_root": "outputs/akd01-akd07/runs/akd82-b247032590ef",
-  "elapsed_s": 17.29248840000946,
+  "run_id": "2a11cbf45caa",
+  "output_root": "outputs/akd01-akd07/runs/akd82-2a11cbf45caa",
+  "elapsed_s": 16.644650400005048,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -11,9 +11,9 @@
     "ne_m3": 1e+17,
     "total_ar_m3": 1e+18
   },
-  "dataset_path": "outputs/akd01-akd07/runs/akd82-b247032590ef/akd82_extended_network_dataset.json",
-  "dataset_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
-  "provenance_csv": "outputs/akd01-akd07/runs/akd82-b247032590ef/akd82_process_provenance.csv",
+  "dataset_path": "outputs/akd01-akd07/runs/akd82-2a11cbf45caa/akd82_extended_network_dataset.json",
+  "dataset_sha256": "e33609be332a0206404eb8ff5b8a398ef28addeefb239ad50f98e50ef980db64",
+  "provenance_csv": "outputs/akd01-akd07/runs/akd82-2a11cbf45caa/akd82_process_provenance.csv",
   "provenance_sha256": "1c99d6b74194457406a537b37a1ccfcdcc153a3b0437fd1f0a9af81e2b9d41c8",
   "level_count": 140,
   "transition_count": 4366,
@@ -252,7 +252,17 @@
       },
       "fraction_high_rydberg_total": 7.14785296813902e-08,
       "fraction_reservoir": 3.4821450911021563e-10,
-      "metastable_ArI_4s_fraction": 3.2937875236444433e-06,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_fraction": 3.2884621348277837e-06,
+      "resonance_ArI_4s_fraction": 5.325388816659664e-09,
+      "all_ArI_4s_fraction": 3.2937875236444433e-06,
       "relative_residual": 4.1967687197907254e-22,
       "finite_nonnegative": true,
       "total_density_relative_error": 1.28e-16,
@@ -363,7 +373,17 @@
       },
       "fraction_high_rydberg_total": 8.517128443531195e-08,
       "fraction_reservoir": 6.496351841015847e-10,
-      "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_fraction": 4.3011641249172565e-06,
+      "resonance_ArI_4s_fraction": 5.9097838612287835e-09,
+      "all_ArI_4s_fraction": 4.3070739087784856e-06,
       "relative_residual": 2.8713841663926196e-20,
       "finite_nonnegative": true,
       "total_density_relative_error": 2.56e-16,
@@ -474,7 +494,17 @@
       },
       "fraction_high_rydberg_total": 1.693300365380024e-08,
       "fraction_reservoir": 2.6897947607248767e-10,
-      "metastable_ArI_4s_fraction": 9.79608377221305e-07,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T03",
+        "ArI:T05"
+      ],
+      "metastable_ArI_4s_fraction": 9.784605690748432e-07,
+      "resonance_ArI_4s_fraction": 1.147808146461762e-09,
+      "all_ArI_4s_fraction": 9.79608377221305e-07,
       "relative_residual": 2.560087989527971e-19,
       "finite_nonnegative": true,
       "total_density_relative_error": 1.28e-16,
@@ -586,7 +616,17 @@
     },
     "fraction_high_rydberg_total": 8.517128443531195e-08,
     "fraction_reservoir": 6.496351841015847e-10,
-    "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+    "metastable_ArI_4s_state_ids": [
+      "ArI:T02",
+      "ArI:T04"
+    ],
+    "resonance_ArI_4s_state_ids": [
+      "ArI:T03",
+      "ArI:T05"
+    ],
+    "metastable_ArI_4s_fraction": 4.3011641249172565e-06,
+    "resonance_ArI_4s_fraction": 5.9097838612287835e-09,
+    "all_ArI_4s_fraction": 4.3070739087784856e-06,
     "relative_residual": 2.8713841663926196e-20,
     "finite_nonnegative": true,
     "total_density_relative_error": 2.56e-16,

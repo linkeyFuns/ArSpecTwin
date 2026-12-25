@@ -1,0 +1,235 @@
+{
+  "milestone": "AKD-104 unified replayable recommended research dataset, FAC input/backup manifest, PR stack audit and handover metadata",
+  "date": "2026-12-25",
+  "run_id": "8f8ca43e0c3a",
+  "output_root": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a",
+  "elapsed_s": 5.115442499984056,
+  "research_only": true,
+  "production_admission": false,
+  "recommended_dataset": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18,
+    "fractions": {
+      "ArI": 0.3034800210533167,
+      "ArII": 0.676392894402082,
+      "ArIII": 0.020127084544601735
+    },
+    "relative_residual": 4.089699594803585e-21,
+    "finite_nonnegative": true,
+    "total_density_relative_error": 0.0,
+    "fraction_high_rydberg_total": 4.025906079831553e-07,
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.008715270506861767,
+    "full_band_line_sum_W_m2_sr": 0.1512732503977373,
+    "ArII_DR_flux_m-3_s-1": 2176833755914526.5,
+    "ArII_DR_process_ids": [
+      "arnold_dr:ArII:T01->ArI:T01",
+      "arnold_dr:ArII:T02->ArI:T01"
+    ],
+    "level_count": 152,
+    "transition_count": 4686,
+    "process_count": 12468,
+    "dataset_path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/akd104_unified_recommended_dataset.json",
+    "dataset_sha256": "a43f16042a2b6a72a65a6cd59607f2b530bc1f231991949d3255520060803cf0",
+    "provenance_csv": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/akd104_unified_provenance.csv",
+    "provenance_sha256": "3af22333c29a0583776ce673b3b27ac8f074401b1ba1223d59b6165ccaf58a85",
+    "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+    "quality_research_accepted": true,
+    "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+    "quality_strict_accepted": false
+  },
+  "recommended_dataset_definition": "AKD-98 152-state high-Rydberg superlevel research candidate + Arnold 2017 parent-resolved total DR (AKD-96 B ground allocation) + AKD-88 gap/A repairs (21 transitions + 80 processes) + AKD-99 high-impact FAC E1 repair candidates (3 transitions); all research-only with explicit open gaps.",
+  "fac_manifest_path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/fac_input_and_backup_manifest.json",
+  "fac_manifest_summary": {
+    "input_script_count": 91,
+    "raw_data_hash_count": 5,
+    "local_backup_file_count": 10,
+    "fac_version": "1.1.5"
+  },
+  "local_backup_manifest": {
+    "policy": "Local-only restricted or raw reference files are never tracked or uploaded; hashes recorded locally for replay/backup verification.",
+    "files": [
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/ArnoldThesisFinal.pdf",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "af6a097413d07d9ad65182dbc84276f88e8096b8d183067b55a9090f4a225271",
+        "bytes": 9620499
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/ArnoldThesisFinal.txt",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "233b8085f7582f8888ec64b9e1adf3e0251555939f8b2a1cba7c3dc1ebbac6a8",
+        "bytes": 376927
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_117.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "dc7c08294dd29d0fcb56194cf062cf2538555e6b2da37feb69e09415003ad897",
+        "bytes": 149725
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_118.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "abe87a21112bcd31e8f862c3f93b1294321faad11c45c466d36ff6fe8dd63302",
+        "bytes": 90168
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_119.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "3d8a2451c04aad6faeb700fccbc673f3a9747881ab55499287e4078ad2b5879d",
+        "bytes": 106827
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_120.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "5cba95b121a3d2b0a3c11bb1dc90e26a212b2f1da254e8c0d52c7e53f819d306",
+        "bytes": 81779
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_121.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "3c8b7e957a2139bfa33f027b64eb1f155cd3f46518a0d3e1a2fb0a9e8a22c1a1",
+        "bytes": 108342
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_122.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "665e8e2a3744cc382504e7499676dd69a2d5057d5529e14427605ce6c6d9837a",
+        "bytes": 84270
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_186.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "d7feb78479563393d562e07d4eb201b20e891ed596c35bb1c6f931a3b50fe2f8",
+        "bytes": 142823
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/akd93_literature/pages/page_187.png",
+        "role": "restricted_or_local_raw_reference_backup",
+        "local_only": true,
+        "sha256": "1d95663cfd6f3c3a7589299c2ae1138f2fe9b7e42ac9399f9359d64cfdb241d7",
+        "bytes": 103286
+      }
+    ],
+    "arnold_local_pdf_sha256": "af6a097413d07d9ad65182dbc84276f88e8096b8d183067b55a9090f4a225271"
+  },
+  "pr_stack_audit": {
+    "note": "PR stack review recorded read-only via gh/git; no merge, push, overwrite or history rewrite performed.",
+    "gh_pr_views": {
+      "60": {
+        "baseRefName": "main",
+        "baseRefOid": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
+        "headRefName": "codex/adh13-15-akd57-66-overnight",
+        "headRefOid": "f7500bd0dec8717d462628310dd5e0326493d88d",
+        "mergeCommit": null,
+        "number": 60,
+        "state": "OPEN",
+        "title": "feat: 完成 ADH-13—15 与 AKD-57—68 原子数据闭环研究",
+        "url": "https://github.com/linkeyFuns/ArSpecTwin/pull/60"
+      },
+      "61": {
+        "baseRefName": "codex/adh13-15-akd57-66-overnight",
+        "baseRefOid": "f7500bd0dec8717d462628310dd5e0326493d88d",
+        "headRefName": "codex/akd69-80-overnight",
+        "headRefOid": "52bba573f91a2ed8fde83157b206e859826790a2",
+        "mergeCommit": null,
+        "number": 61,
+        "state": "OPEN",
+        "title": "feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR",
+        "url": "https://github.com/linkeyFuns/ArSpecTwin/pull/61"
+      },
+      "62": {
+        "baseRefName": "codex/akd69-80-overnight",
+        "baseRefOid": "52bba573f91a2ed8fde83157b206e859826790a2",
+        "headRefName": "codex/akd81-92-network",
+        "headRefOid": "a63b0590f1a580d2892ba5ffbc40b4107109c7ec",
+        "mergeCommit": null,
+        "number": 62,
+        "state": "OPEN",
+        "title": "feat: AKD-81—92 高里德堡级联/再电离扩展 CR 候选与第三轮收口",
+        "url": "https://github.com/linkeyFuns/ArSpecTwin/pull/62"
+      }
+    },
+    "stack_chain_consistent": true,
+    "origin_pr62_head": {
+      "returncode": 0,
+      "stdout": "a63b0590f1a580d2892ba5ffbc40b4107109c7ec",
+      "stderr": ""
+    },
+    "current_branch_contains_pr62_head": true,
+    "local_git": {
+      "branch": {
+        "returncode": 0,
+        "stdout": "codex/akd93-104-closure",
+        "stderr": ""
+      },
+      "head": {
+        "returncode": 0,
+        "stdout": "c02f5b2b167400c5103206f05e0b7053e44b0464",
+        "stderr": ""
+      },
+      "status_short": {
+        "returncode": 0,
+        "stdout": "?? data/catalog/",
+        "stderr": ""
+      },
+      "branches": {
+        "returncode": 0,
+        "stdout": "codex/adh13-15-akd57-66-overnight\n  codex/adh13-literature-backfill\n  codex/akd01-akd07-atomic-data-closure\n  codex/akd69-80-overnight\n  codex/akd81-92-network\n* codex/akd93-104-closure\n  codex/ar-application-readiness\n  codex/ar-cr-full-v1-research\n  codex/ar-cr-standard-data-audit\n  codex/ar-scientific-closure\n  codex/atm01-ar-coupled-theoretical\n  codex/atm02-eedf-time-resolved\n  codex/atm08-atm13-research-convergence\n  codex/paper01-manuscript\n  codex/v014b-postmerge-hardening\n  codex/v015-species-agnostic\n  feat/frontend-sync-v014-v016\n  main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/codex/adh13-15-akd57-66-overnight\n  remotes/origin/codex/akd01-akd07-atomic-data-closure\n  remotes/origin/codex/akd69-80-overnight\n  remotes/origin/codex/akd81-92-network\n  remotes/origin/codex/ar-cr-full-v1-research\n  remotes/origin/codex/ar-cr-standard-data-audit\n  remotes/origin/codex/atm08-atm13-research-convergence\n  remotes/origin/codex/v015-species-agnostic\n  remotes/origin/main",
+        "stderr": ""
+      },
+      "recent_commits": {
+        "returncode": 0,
+        "stdout": "c02f5b2 fix: 按独立只读审查修正 Arnold 精确温度取值与高 l 边界说明\n479118a feat: 完成 AKD-93—104 数据闭合与科学收敛专项\na63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS\n46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交\n65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交\n35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要\n9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交\n4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录\nb28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口\n52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录\n6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据\n4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口\nf7500bd docs: 同步最新定向测试结果\ncd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据\n5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验",
+        "stderr": ""
+      },
+      "contract_v2_blob": {
+        "returncode": 0,
+        "stdout": "7a450905fba892d1a7f920458a69256384c46160",
+        "stderr": ""
+      },
+      "contract_v2_expected_blob": "7a450905fba892d1a7f920458a69256384c46160",
+      "gitattributes_has_no_text_rule": true,
+      "core_autocrlf": {
+        "returncode": 0,
+        "stdout": "false",
+        "stderr": ""
+      }
+    },
+    "tracked_restricted_or_outputs_files_count": 0
+  },
+  "independent_review_status": "PENDING_HUMAN_BOUND_FINAL_COMMIT",
+  "independent_review_note": "This script does not mark the work reviewed. After committing on the task branch, a separate read-only reviewer session must bind the fixed commit and record its result separately.",
+  "open_gaps": [
+    "Low-energy fine-structure core-excited Ar+ DR remains open (AKD-95 raw FAC below target threshold; no fabricated low-energy spectrum).",
+    "Final-state-resolved ADF09 allocation is unavailable; AKD-96 B/C sensitivity remains explicit.",
+    "High-l f/g channels above n=9 and 20d remain absent; AKD-98 superlevel rates are calibrated scenario values.",
+    "16 of 19 AKD-88 open missing-A transitions remain open; 3 high-impact FAC E1 candidates are research-only.",
+    "No experimental E4-E6 validation and no production admission."
+  ],
+  "checks": {
+    "unified_dataset_built_and_research_accepted": true,
+    "strict_policy_rejects_unified_research_candidate": true,
+    "arnold_dr_replaced_not_added": true,
+    "pr_60_62_stack_chain_reviewed": true,
+    "gap_repairs_added": true,
+    "akd99_high_impact_fac_repairs_included": true,
+    "dataset_nonnegative_and_conserved": true,
+    "fac_input_manifest_has_scripts_and_hashes": true,
+    "raw_and_backup_manifest_local_only": true,
+    "contract_v2_blob_unchanged": true,
+    "no_restricted_raw_or_outputs_tracked": true,
+    "no_merge_push_or_auto_review_performed": true,
+    "no_production_admission": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE"
+}
