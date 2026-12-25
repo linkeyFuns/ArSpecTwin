@@ -105,3 +105,19 @@ def test_crv11_fg_explicit_candidate_and_m0_blocker() -> None:
             assert row["m0_vs_new"]["all_criteria_met"] is False
             assert row["m0_vs_new"]["charge_fraction_max_change_pp"] > 2.0
     assert s["research_only"] is True and s["production_admission"] is False
+
+
+def test_crv11_fg_baseline_convergence_protocol() -> None:
+    s = _load("CRV11_FG_CONVERGENCE_SUMMARY.json")
+    assert s["status"] == "PASS_RESEARCH_CANDIDATE"
+    assert all(s["checks"].values())
+    assert s["converged_condition_count"] == 5
+    assert s["comparison_to_old_protocol"]["old_pass_count"] == 5
+    assert s["comparison_to_old_protocol"]["new_pass_count"] == 5
+    by = {r["condition"]: r for r in s["convergence_rows"]}
+    assert by["quasineutral_Te1"]["converged_at_this_condition"] is True
+    for cond in ("fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"):
+        assert by[cond]["converged_at_this_condition"] is False
+        assert by[cond]["extension_1_remaining_fg_superlevels"]["charge_fraction_max_change_pp"] > 2.0
+        assert by[cond]["extension_1_remaining_fg_superlevels"]["all_criteria_met"] is False
+    assert s["research_only"] is True and s["production_admission"] is False

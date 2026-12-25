@@ -985,3 +985,8 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 ## 2026-12-25 CR v1.1 下一步显式 f_g 探测状态
 
 - 完成 6f/7f/6g/7g fast FAC 与缩减 CE；构建 212 态差异候选（SHA-256 `d6e9c31b...7fea4`），RR 父态通道和保持 ≤3.9e-16；旧 CR v1→候选三工况均满足预算，但 M0→候选在 two blockers 仍 5.57/8.50pp 超限，证明 f_g 态集贡献是真实阻塞，主适用域未扩大；候选未写入主模型/生产，仅研究保留。详见 `docs/CRV11_FG_EXPLICIT_CANDIDATE_SUMMARY.json` 与报告补记。
+
+
+## 2026-12-25 显式 f_g 基准收敛复算状态
+
+- 新协议 N0→N1→N2（显式 6f/7f/6g/7g 纳入基准）：12 工况严格通过仍 5/12；fixed_Te1.5_ne1e18 与 quasineutral_Te1.5 仍由剩余 f_g 超能级导致 5.84pp/22.9% 变化，N1→N2 quasineutral Te1.5 分数 2.68pp 超限；主适用域未扩大。证据 `docs/CRV11_FG_CONVERGENCE_SUMMARY.json`；Te1 准中性稳健求根说明见报告 §7。
