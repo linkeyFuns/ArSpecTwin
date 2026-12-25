@@ -43,6 +43,7 @@
 - 修正后 306 态严格适用域仍为 6/12；R1 修正了 144 个显式 `ArI:CRV11_*` 高态遗漏。历史 164/53 态与旧 AKD/ADH/CRV 脚本保留用于复现与对照。详见 [R1 架构收敛报告](./docs/R1_ARCHITECTURE_REPORT.zh.md)。
 - **R1.1 可迁移数据与单位/求解检查**：模型数据通过 `configs/models/cr_data_manifest_v1.0.0.json` 与 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT` 显式解析，不再隐式依赖 `outputs/`；`python -m scripts.run_r11_architecture_closure` 执行隔离目录恢复、SI/CGS 等价、全矩阵残差/守恒与 12 工况冻结检查。详见 [R1.1 架构收口报告](./docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
 - **CR v1.3 定向高激发态研究**：对 n=11–20 s/p/d 做显式 FAC 模型（560 态）、同数据约化模型与四类单因素通道替换；原判据下显式/约化序列未优于 v1.2 基线（6/12），CR v1.2 保持默认参考模型；CE 低态组与 n>20/DR 缺口显式开放。详见 [CR v1.3 报告](./docs/CRV13_REPORT.zh.md)。
+- **CR v1.3 M1 控制变量验证**：新增同源同截断显式（C10 300→S15 430→E20 560 态）与约化（C10→R15 303→R20 306 态）序列、准中性电子密度反馈分离及同截断显式/约化交叉验证；显式同源 0/12、约化同源 1/12，仍保留 v1.2 默认。详见 [M1 报告](./docs/CRV13_M1_CONTROLS_REPORT.zh.md)。
 
 ## 软件架构与仓库结构 / Architecture & Layout
 

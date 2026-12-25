@@ -4618,3 +4618,18 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 完整 11 组低态 CE（单进程 2h 超时）、19p J=0 CE 匹配、f_g n≥10 RR/CE、n>20 尾部、低能 DR 终态分支、缺失 A、实验 E4–E6；最终固定提交复审待执行。
 ### 接续计划
 - 任务与起始提交：CR v1.3 最终固定提交｜全新只读会话｜复审 R1.1+CR v1.3 证据与脚本｜交付与验收：报告/摘要/测试/守卫一致、原预算未降、PR #63 推送；下一轮最少补完整低态 CE 与 n>20 尾部并重复同一 12 工况预算。
+
+## 2026-12-25 CR v1.3 M1 控制变量物理验证
+
+### 改动
+- 新增 `scripts/run_crv13_m1_controls.py`、`tests/test_crv13_m1_controls.py`、`docs/CRV13_M1_CONTROLS_SUMMARY.json`、`docs/CRV13_M1_CONTROLS_REPORT.zh.md`；README/ARCHITECTURE/project_status/docs 索引同步。
+### 能力
+- 同源同截断显式 C10→S15→E20（300/430/560 态）与约化 C10→R15→R20（300/303/306 态）序列；准中性 ne 反馈分离；同截断显式/约化交叉验证；全部 12 工况原预算与求解验收。
+### 命令与结果
+- `python -m scripts.run_crv13_m1_controls`：`PASS_RESEARCH_CANDIDATE`；显式同源 0/12、约化同源 1/12，`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`；`pytest tests/test_crv13_m1_controls.py -q`：2 passed。
+### 科学影响
+- 0/12 不能归因于混合截断或全部归因于电子密度反馈：固定基线 ne 下原子动力学仍造成 -5.55pp（E20）/-4.27pp（R20）ArI 变化，电子密度反馈贡献约 -1.05pp/-0.81pp；CE 子集/19p 映射是下一轮最小必要工作。
+### 已知问题与未运行项
+- 未新增 FAC；M2 剩余 6 组低态 CE、19p J=0 映射、n>20 尾部、f_g n≥10、低能 DR 终态、缺失 A 与实验验证仍开放。
+### 接续计划
+- 任务与起始提交：M1 分支固定提交｜只读复审会话｜核对控制变量与反馈分解｜交付与验收：M1 摘要全检查通过、测试/守卫通过、未改默认模型；随后按 M2 最小范围补 CE 并重算同一 12 工况预算。

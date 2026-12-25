@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Any
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
-from arspectwin.atomic.state_roles import StateRole, role_map_from_manifest
+from arspectwin.atomic.state_roles import StateRole
 from arspectwin.simulate.cr_metrics import compare_cr_metrics, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
     get_model_entry,
     load_registry,
+    state_roles_for_derived_dataset,
     verify_model_dataset,
 )
 from scripts.akd_common import new_run_dir, write_json
@@ -41,18 +42,6 @@ def _conditions() -> list[dict[str, Any]]:
     for te in TE_VALUES:
         rows.append({"mode": "quasineutral", "te_eV": te, "ne_m3": None, "total_ar_m3": TOTAL, "condition": f"quasineutral_Te{te:g}"})
     return rows
-
-
-def _roles_for(entry: dict[str, Any], ds: AtomicKineticDataset) -> dict[str, StateRole]:
-    level_ids = {lv.level_id for lv in ds.snapshot.levels}
-    low_ids = [sid for sid in entry["state_roles"]["low_state_ids"] if sid in level_ids]
-    super_ids = [sid for sid in entry["state_roles"]["high_superlevel_state_ids"] if sid in level_ids]
-    low_set, super_set = set(low_ids), set(super_ids)
-    explicit_high = [
-        lv.level_id for lv in ds.snapshot.levels
-        if lv.species == "ArI" and lv.level_id not in low_set and lv.level_id not in super_set
-    ]
-    return role_map_from_manifest(ds, {"low_state_ids": low_ids, "explicit_high_state_ids": explicit_high, "high_superlevel_state_ids": super_ids})
 
 
 def _select(result: dict[str, Any]) -> dict[str, Any]:
@@ -141,16 +130,16 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     registry = load_registry()
     base_entry = get_model_entry(registry, "crv12_306state")
     base = verify_model_dataset(base_entry)
-    base_roles = _roles_for(base_entry, base)
+    base_roles = state_roles_for_derived_dataset(base_entry, base)
     assembly = _load(ASSEMBLY)
     models: dict[str, tuple[AtomicKineticDataset, dict[str, StateRole]]] = {"B306_baseline": (base, base_roles)}
     for name in ("E15_explicit_n11_15", "E20_explicit_n11_20", "R15_reduced_n11_15", "R20_reduced_n11_20", *FACTOR_MODELS):
         ds = _load_model(assembly, name)
-        models[name] = (ds, _roles_for(base_entry, ds))
+        models[name] = (ds, state_roles_for_derived_dataset(base_entry, ds))
     for mid in ("crv12_306state_C_n10", "crv12_306state_A_n15"):
         e = get_model_entry(registry, mid)
         ds = verify_model_dataset(e)
-        models[mid] = (ds, _roles_for(base_entry, ds))
+        models[mid] = (ds, state_roles_for_derived_dataset(base_entry, ds))
     conditions = _conditions()
     results: dict[str, dict[str, dict[str, Any]]] = {}
     model_compute_seconds: dict[str, float] = {}
