@@ -190,7 +190,7 @@ def _collect_chunk_ce(fast_levels: list[dict[str, Any]], model: AtomicKineticDat
             items = sorted(items, key=lambda lv: float(lv["energy_eV"]))
             fast_items = sorted(fast_groups.get(key, []), key=lambda lv: float(lv["energy_eV"]))
             if len(fast_items) != len(items):
-                continue  # 19p/20p J=0: resolved on the identical fast structure below
+                continue  # 19p/20p J=0: handled by the chunk-4 mixing-overlap mapping below
             for rank, item in enumerate(items):
                 fast_index = int(fast_items[rank]["index"])
                 if fast_index in fast_low_map:

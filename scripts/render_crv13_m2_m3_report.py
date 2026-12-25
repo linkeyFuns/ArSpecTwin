@@ -277,7 +277,7 @@ def main() -> int:
     # --- assets ---
     lines += ["## 9. 资产清单与本地恢复", ""]
     lines += [
-        f"- 资产 {assets['asset_count']} 项、共 {assets['total_bytes']} 字节（与本报告渲染时的清单 `docs/CRV13_M2_M3_ASSET_MANIFEST.json` 的 total_bytes 一致），隔离目录恢复校验全部 SHA-256 一致（`restore_mode=explicit_local_copy_only`，未上传受限数据）；清单覆盖全部 M2/M3 跟踪摘要与 FAC CE/混合基/数据集文件。",
+        f"- 资产 {assets['asset_count']} 项、共 {assets['total_bytes']} 字节（与本报告渲染时的清单 `docs/CRV13_M2_M3_ASSET_MANIFEST.json` 的 total_bytes 一致），隔离目录恢复校验全部 SHA-256 一致（`restore_mode=explicit_local_copy_only`，未上传受限数据）；清单覆盖全部 {sum(1 for a in assets['assets'] if a['kind'] == 'tracked_summary')} 份 M2/M3 跟踪摘要与 FAC CE/混合基/数据集文件。",
         "",
     ]
     # --- decision & answers ---
@@ -297,6 +297,7 @@ def main() -> int:
         "- 全部 FAC/快速结构 CE/RR/CI 结果为理论计算研究候选，不构成实验验证（E0–E3 级）；所有敏感性为结构敏感性，不是置信区间。",
         "- 高态间碰撞 CE（M2-03）仅完成筛选，未计算全组合；激发-电离至激发 Ar II 能级、n>20 尾部、f_g n≥10 的 RR/CE、低能 DR 精细结构终态分支、缺失 A 目标线（19 项开放）仍未闭合。",
         "- 数据为本地受限派生资产，按显式本地复制恢复，未上传受限数据。",
+        "- 温度网格为 1.0–4.5 eV（步长 0.25 eV）线性插值：所有装配过程在网格节点严格满足详细平衡；在网格中点直接线性插值两侧速率时，受 exp(ΔE/T) 插值偏差影响，小能隙对的表观详细平衡偏离可达约 39%（插值伪影，非源数据不一致；后续可考虑按详细平衡在求值温度重构）。",
         "",
         "## 12. 证据文件",
         "",

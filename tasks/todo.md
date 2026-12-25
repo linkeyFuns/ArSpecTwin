@@ -4648,10 +4648,11 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - `.venv/Scripts/python.exe -m scripts.run_crv13_m3_ionization_tbr_audit`：`PASS_RESEARCH_CANDIDATE`（8 项检查全通过）；`run_crv13_m3_radiative_audit`：`PASS_RESEARCH_CANDIDATE`（8 项检查全通过）；`run_crv13_m3_onefactor`：`PASS_RESEARCH_CANDIDATE`。
 - `.venv/Scripts/python.exe -m scripts.run_crv13_m3_exact_reduction_study`：`PASS_RESEARCH_CANDIDATE`，精确消元 vs 显式差 ≤3.53e-11；`run_crv13_m3_cutoff_regression`：`PASS_RESEARCH_CANDIDATE`，A 段 0/12、B 段显式 8/12、约化 12/12、联合 0/12。
 - `.venv/Scripts/python.exe -m scripts.run_crv13_m2_m3_assets`：`PASS_RESEARCH_CANDIDATE`，45 项资产隔离恢复 SHA-256 全一致；`.venv/Scripts/python.exe -m scripts.render_crv13_m2_m3_report` 生成报告。
-- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q`：15 passed；`python -m ruff check .` 通过；`python -m mypy src backend` 532 文件通过；`python -m scripts.check_architecture_compliance` 19/19 passed；`python docs/textbook/verify_textbook.py` PASSED。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q`：22 passed（6 + 16）；`python -m ruff check .` 通过；`python -m mypy src backend` 532 文件通过；`python -m scripts.check_architecture_compliance` 19/19 passed；`python docs/textbook/verify_textbook.py` PASSED；全量过滤测试（`f66fe0e`）`3922 passed / 38 skipped / 420 deselected / 6 warnings in 1348.59s`。
+- 独立只读审查：首次（`80b8854`）`PASS_WITH_ISSUES`，7 项 Required 全部修复于 `f66fe0e`（辐射级联份额只用高态上能级、FAC TR 逐跃迁能级+A 核对、TBR 独立公式实现与积分容差检查、TBR_to_high 定义与 DEFAULT_CONVERGENCE_BUDGET 比对、报告-清单一致与清单覆盖全部 9 份 M2/M3 摘要、19p/20p 候选限制与诚实叙述、CE 列/单位/详细平衡核验）；二次复核（`f66fe0e`）`PASS_WITH_ISSUES`，剩余 3 项 Required（混合证据结论硬编码数值、清单摘要计数措辞、回归摘要行尾仅在未合并中间提交出现的 CRLF→LF）已在最终提交闭合（最终文件 LF 与既有摘要一致，未改任何既有文件行尾）。
 ### 科学影响
 - 补全 6 个缺失低态组 CE 并闭合 19p J=0 映射；精确消元证明显式稳态在固定速率矩阵下与块消截然等价（差异仅数值舍入），统计权重约化误差独立量化（0.326–1.325pp）；A/B 段分离显示 n10→15 为敏感段（0/12，4.6–16.6pp），n15→20 明显更稳定（显式 8/12、约化 12/12），支持高 n 尾部趋稳；高态间 CE（HI_BASE↔HI_FG 代理约占总交换 40%）被量化为下一优先级。未改冻结 v1.2 默认模型与判据，无实验验证宣称。
 ### 已知问题与未运行项
 - 高态间 CE 未运行 FAC；激发-电离至激发 Ar II 能级、n>20 尾部、f_g n≥10 RR/CE、低能 DR 精细结构终态分支、缺失 A（19 项）与实验 E4–E6 未闭合；分块结构与 fast 结构 CE 重叠对存在结构差异（2 倍内 73.6%）。
 ### 接续计划
-- 任务与起始提交：M2–M3 固定提交（提交后填写）｜全新只读审查会话（模型 ID 由接手者核实）｜核对审计/装配/精确消元/回归与资产哈希，闭合 Critical/Required｜选择理由：新增 FAC 数据与物理结论需固定提交独立审查；下一轮优先定向高态间 FAC CE（HI_BASE↔HI_FG）与低能 DR 终态约束，暂不扩展 n>20。
+- 任务与起始提交：M2–M3 分支 `codex/crv13-m2-m3-collision-closure` 最终提交（代码/证据 `f66fe0e` + 最终文档/证据提交，见 git log）｜全新只读审查会话（模型 ID 由接手者核实）｜核对审计/装配/精确消元/回归与资产哈希；首次 7 项 Required 已闭合，二次剩余 3 项已在最终提交闭合｜选择理由：新增 FAC 数据与物理结论需固定提交独立审查｜交付与验收：下一轮优先定向高态间 FAC CE（HI_BASE↔HI_FG，上界代理约占总交换 40%）与低能 DR 终态约束，其次考虑按详细平衡在求值温度重构以消除 0.25 eV 线性插值伪影；暂不扩展 n>20。

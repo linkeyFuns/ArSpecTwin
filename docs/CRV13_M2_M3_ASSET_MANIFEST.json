@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M2-M3 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "b6f751199e8c",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-b6f751199e8c",
-  "elapsed_s": 1.4071976999985054,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-b6f751199e8c/restored_asset_root",
+  "run_id": "061f47602645",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-061f47602645",
+  "elapsed_s": 1.2578116999939084,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-061f47602645/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
   "asset_count": 47,
-  "total_bytes": 539757408,
+  "total_bytes": 539757336,
   "assets": [
     {
       "asset_id": "fac_m2:outputs/akd01-akd07/runs/crv13_m2_ce_chunks/c0/ce.log",
@@ -413,10 +413,10 @@
       "asset_id": "summary:CRV13_M2_19P20P_MIXING_EVIDENCE.json",
       "path": "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
       "kind": "tracked_summary",
-      "sha256": "759c7b1178917efc443ba0d21237cad0c8b22a9896d21d6dfc7a25e8065a21f9",
-      "bytes": 26789,
+      "sha256": "ff5e5d954306fb4efeb310576a1933257e7d66da7f832db877435f104a94b073",
+      "bytes": 26717,
       "canonical_relpath": "tracked_summary/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
-      "restored_sha256": "759c7b1178917efc443ba0d21237cad0c8b22a9896d21d6dfc7a25e8065a21f9",
+      "restored_sha256": "ff5e5d954306fb4efeb310576a1933257e7d66da7f832db877435f104a94b073",
       "restore_verified": true
     },
     {

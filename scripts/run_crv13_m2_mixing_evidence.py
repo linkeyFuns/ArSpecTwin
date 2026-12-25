@@ -176,7 +176,16 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "chunk_j0_levels": chunk_rows,
         "chunk_to_fast_j0_overlaps": overlaps,
         "recommended_mixing_overlap_assignment": best_assignment,
-        "conclusion": "19p/20p J=0 character is spread over several mixed fast-structure eigenstates. Among the five fast J=0 states with 19p/20p weight >= 0.3 (348, 366, 396, 490, 500), the four compact-chunk J=0 states are assigned one-to-one to 366, 396, 490 and 500 by globally optimal shared-basis mixing overlap (sum of squared overlaps 3.554 vs runner-up 3.424, margin 0.13); fast state 348 (18p/19p/20p mixed, weight 0.369) is left unmatched and is covered by chunk 3's 18p J=0 via configuration/2J/energy rank. Chunk 108 (86% 19p+3 core) maps to fast 366 (labelled 3p5.20p1; mixed 48% 20p+3 / 42% 19p+3), i.e. model state 20p_tj0_r0: a cross-label assignment justified by mixing overlap rather than energy proximity. The uniqueness margin is modest; this is recorded explicitly. The direct 505-level fast-structure CE run exceeded the compute budget and is not used.",
+        "conclusion": (
+            "19p/20p J=0 character is spread over several mixed fast-structure eigenstates. Among the "
+            f"{len(best_assignment['candidate_fast_j0_levels_with_19p20p_weight_ge_0p3']) if best_assignment else 0} fast J=0 states with 19p/20p weight >= 0.3 "
+            f"({best_assignment['candidate_fast_j0_levels_with_19p20p_weight_ge_0p3'] if best_assignment else []}), the four compact-chunk J=0 states are assigned one-to-one by globally optimal "
+            "shared-basis mixing overlap (sum of squared overlaps "
+            f"{best_assignment['score_sum_squared_overlap']:.3f} vs runner-up {best_assignment['runner_up_score']:.3f}, margin {best_assignment['uniqueness_margin']:.3f}); "
+            f"unmatched candidate fast J=0 level(s) {best_assignment['unmatched_candidate_fast_j0_levels'] if best_assignment else []} are covered by chunk 3 via configuration/2J/energy rank. "
+            "Chunk 108 (86% 19p+3 core) maps to fast 366 (labelled 3p5.20p1; mixed 48% 20p+3 / 42% 19p+3), i.e. model state 20p_tj0_r0: a cross-label assignment justified by mixing overlap rather than energy proximity. "
+            "The uniqueness margin is modest and recorded explicitly. The direct 505-level fast-structure CE run exceeded the compute budget and is not used."
+        ) if best_assignment else "no candidate assignment",
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
     }
