@@ -10,19 +10,23 @@
 | `04_capability_registry_completeness` | passed | presets=8 |
 | `05_authoritative_task_execution_binding` | passed | ok |
 | `06_rest_cli_use_case_unity` | passed | ok |
-| `07_python_dependency_direction` | passed | inventory=modules=502 package_edges=128 |
+| `07_python_dependency_direction` | passed | inventory=modules=525 package_edges=128 |
 | `08_circular_dependency_ratchet` | passed | ok |
 | `09_frontend_legacy_entry_boundary` | passed | ok |
 | `10_frontend_no_duplicate_science_or_conversions` | passed | ok |
 | `11_openapi_typescript_consistency` | passed | operations=44 |
-| `12_retired_api_enforcement` | passed | active_route_count=45 |
-| `13_duplicate_scientific_algorithm_guard` | passed | historical_registered_candidate_groups=19 |
+| `12_retired_api_enforcement` | passed | active_route_count=46 |
+| `13_duplicate_scientific_algorithm_guard` | failed | historical_registered_candidate_groups=20 |
 | `14_run_artifact_contract_consistency` | passed | frozen_spectrum_v2=7a450905fba892d1a7f920458a69256384c46160, version=0.9.3 |
-| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=measured, coverage_source=v09-coverage.json |
+| `15_scientific_regression_and_manual_review` | passed | manual_review_count=4, coverage_mode=static_presence_only |
 | `16_four_tier_coverage_domain_integrity` | passed | checked_capabilities=8 |
 | `17_operator_parameter_consumption_matrix` | passed | operator_count=7 |
 | `18_parent_run_lineage_verification_guard` | passed | ok |
 | `19_legacy_flat_endpoint_deprecation_governance` | passed | ok |
+
+## 失败详情：13_duplicate_scientific_algorithm_guard
+
+- 未登记重复函数体：scripts/run_crv11_fg_explicit_assembly.py:_band_l / scripts/run_crv1_assembly.py:_band_l
 
 ## 人工科学审查项（不可仅由静态守卫证明）
 
