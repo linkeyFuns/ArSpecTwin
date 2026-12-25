@@ -4666,10 +4666,10 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### 命令与结果
 - 运行 `run_crv13_m4_missing_channel_priority`、`run_crv13_m4_highhigh_assembly`、`run_crv13_m4_control_sixgroup`、`run_crv13_m4_reduction_audit`、`run_crv13_m4_detailed_balance`、`run_crv13_m4_dr_low_energy_audit`、`run_crv13_m4_regression`、`run_crv13_m4_assets`、`render_crv13_m4_report`：均 `PASS_RESEARCH_CANDIDATE`。
 - `run_crv13_m3_exact_reduction_study --assembly docs/CRV13_M2_ASSEMBLY_SUMMARY.json --explicit-model M2E20_ce11_explicit --reduced-model M2R20_ce11_reduced --tracked docs/CRV13_M4_EXACT_REDUCTION_SUMMARY.json`：`PASS_RESEARCH_CANDIDATE`。
-- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py -q`：15 passed；ruff/mypy/19 守卫/教材检查与全量回归见收尾记录。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q`：37 passed；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过；全量回归见收尾记录。
 ### 科学影响
 - 高态间碰撞 HI_BASE↔HI_FG 的实测加入使 Te1.5 ne1e18 ArI 变化约 -8.3pp、准中性 -10.0pp，证明该类缺失通道不可再以假设代理代替；六组补充与原五组替换效应量级相当；M2 数据精确消元、简并度变体、被移除跃迁与求值温度详细平衡重建均给出量化边界；M4 回归 B 段显式 8/12、约化 12/12，A 段 0/12，未优于 v1.2 6/12，保持 v1.2 默认。
 ### 已知问题与未运行项
 - 仅完成 HI_BASE↔HI_FG 一类高态间 CE；HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部未算；低能 DR 终态无本地可靠数据；紧凑结构约 -0.15 eV 能级偏移与 38 个近简并翻转块属结构敏感性；生产求解器仍为线性插值。
 ### 接续计划
-- 任务与起始提交：M4 固定提交（提交后填写）｜全新只读审查会话｜核对 M4 数据/模型/控制/约化/回归/资产哈希并闭合 Critical/Required｜下一轮按 M4-01 优先级继续 HI_SPD↔HI_FG 与 HI_SPD 内部高态间 CE，并评估按详细平衡在求值温度重建；仍不扩展 n>20。
+- 任务与起始提交：M4 固定提交 0daa74f｜全新只读审查会话｜核对 M4 数据/模型/控制/约化/回归/资产哈希并闭合 Critical/Required｜下一轮按 M4-01 优先级继续 HI_SPD↔HI_FG 与 HI_SPD 内部高态间 CE，并评估按详细平衡在求值温度重建；仍不扩展 n>20。
