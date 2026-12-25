@@ -1384,3 +1384,30 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 起始提交：`6b1b389`（第二轮过夜收口）；分支：`codex/akd69-80-overnight`。
 - 已达成：FAC RR 定义与积分核验；n≤15/4f5f 未收敛尾部量化；29 条态分辨 RR 替换旧经验 RR 进入 Hub 数据集；密集 32 点 FAC 4D/4F 电离接入并重建配对 TBR；A—E 五套数据集与多工况 CR/光谱守恒结果；用户要求的关键物理缺口均明确标注。
 - 下一轮优先：1) 固定提交 `6b1b389` 的正式独立只读审查；2) 继续 n≥16/high-l（含 15d、g、更高 nf）RR 与高 Rydberg 尾部估计验证；3) 修复 CRM 17e/18e 文件分离后重跑低能 DR；4) 高分辨率人工转录 NIFS-072 中性 Ar 推荐表/检索许可低能 DR 数据；5) 40+40 与 4p/T34 通道的完整 FAC/文献核验。禁止把研究候选或 E 结构边界当作生产/实验闭合。
+
+
+## 2026-12-25 AKD-81—92 第三轮过夜的验收与接续计划
+
+- 起始提交：`b28868e`（AKD-81—91 实现）；分支：`codex/akd81-92-network`。最终报告：`docs/AKD_92_THIRD_ROUND_REPORT.zh.md`；验收摘要：`docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json`（固定运行 ID `a79f41397ce5`，绑定实现提交 `b28868e`）。
+- 验收结论：`PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`。AKD-82/83/84/85/86/87/88/89/90/91 均 PASS；AKD-81 为 COMPLETED 但 RR n≤20 未达 5% 平台；AKD-85 低能 DR `OPEN_UNRESOLVED`；独立只读审查与实验 E4–E6 仍 OPEN；production_admission=false，冻结契约 blob `7a450905fba892d1a7f920458a69256384c46160` 未变。
+- 最小交付：AKD-82 140 能级高 Rydberg 级联/碰撞/再电离扩展 CR 候选（本地 `outputs/akd01-akd07/runs/akd82-22033c0442b0/`），不以虚构数据补齐；高态未映射 RR 以显式 86 态 + 1 个高 n 储层承接，不灌入基态；A—E 五套数据集和误差预算由 AKD-89/90/91 统一核验。
+- 交接建议：任务与起始提交 `b28868e`｜平台全新只读会话（模型 ID 由接手者核实，可用 DeepSeek/Codex 备选）｜工作模式：固定提交只读独立审查，推理档按平台最高可用｜选择理由：独立审查必须脱离本轮实现上下文并绑定最终提交/运行 ID｜交付与验收：只读审查报告逐项核对 AKD-81—92 摘要、运行 ID、受限数据未入库、冻结契约、物理边界与未签署 reviewed 状态；有 Required/Critical 时另开修复提交并重算受影响摘要，不自动标记 reviewed。
+- 下一轮优先：1) 对 AKD-81—92 最终固定提交完成独立只读审查；2) 解决 FAC g 轨道构建问题并把高 n 储层逐态化/验证；3) 继续 n>20/高 l RR 收敛和独立合法低能 DR 文献/数据检索；4) 评估 AKD-87 的 12 个关键 Ar II 态与 AKD-88 修复候选的身份与实验可达性；5) 不引入生产/冻结契约修改，不把情景边界当物理闭合。
+
+
+## 2026-12-25 AKD-92 审查修正后的最终接续
+
+- 独立只读审查在固定提交 `9af5dd5` 上完成，结论 `PASS_WITH_ISSUES`；全部 Required 已修正并重跑受影响链路，最新运行 ID 见 `docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json` 与报告第 8 节。
+- 最终提交与 reviewed 状态：reviewed 仍为人工确认项，脚本不自动设置；所有研究候选保持 `research_only=true`、`production_admission=false`，冻结契约 blob `7a450905fba892d1a7f920458a69256384c46160` 不变。
+- 下轮优先：1) 在最终固定提交上复核修正提交并完成人工确认；2) RR n>20/高 l 与高 n 储层逐态化；3) 排查 FAC g 轨道与储层内部碰撞；4) 独立合法低能 DR 文献/实验数据；5) AKD-87/88 候选身份的人工与实验核验。
+
+
+## 2026-12-25 AKD-92 最终验收绑定后的接续计划
+
+- 固定修正提交 `35466ac`，最终验收运行 `c45cb2d31c6f`（`PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`）；报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 与摘要已同步。独立只读审查发现的问题已修正，reviewed 仍待人工确认。
+- 接手建议：任务与起始提交 `35466ac`｜全新只读会话（模型 ID 由接手者核实）｜只读复核修正后提交与最终验收摘要｜选择理由：修正提交改变了 DR 但、QSSA 口径、受限摘要与模型域说明，需要固定提交复核；交付与验收：绑定 `35466ac`/`c45cb2d31c6f` 的复核报告，不自动标记 reviewed；后续科学优先 RR 高 n/高 l、低能 DR、FAC g/储层逐态与实验数据核验。
+
+
+## 2026-12-25 AKD-92 第二次独立只读复核记录
+
+- 固定提交 `46b455e` 第二次只读复核 `PASS`（无残余 Critical/Required）；后续如继续，优先 RR n>20/high-l、低能 DR、FAC g/储层逐态与实验数据，人工 reviewed 状态仍需负责人确认。

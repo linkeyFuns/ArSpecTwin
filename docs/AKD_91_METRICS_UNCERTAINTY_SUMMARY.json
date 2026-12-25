@@ -1,0 +1,413 @@
+{
+  "milestone": "AKD-91 physical metrics, nonnegative acceptance fix, true metastable/resonance statistics, independent process-flux closure and uncertainty budget",
+  "date": "2026-12-25",
+  "run_id": "ebbc36b84de9",
+  "output_root": "outputs/akd01-akd07/runs/akd91-ebbc36b84de9",
+  "elapsed_s": 1.3059290000237525,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "dataset_structure": {
+    "A_baseline": {
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368
+    },
+    "B_high_rydberg": {
+      "level_count": 140,
+      "transition_count": 4366,
+      "kinetic_process_count": 11794
+    },
+    "C_no_new_DR_admitted": {
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368
+    },
+    "D_extended_ar2_network": {
+      "level_count": 65,
+      "transition_count": 201,
+      "kinetic_process_count": 2346
+    },
+    "E_all_research_combined": {
+      "level_count": 152,
+      "transition_count": 4466,
+      "kinetic_process_count": 12852
+    }
+  },
+  "reference_metrics": {
+    "A_baseline": {
+      "dataset": "A_baseline",
+      "fractions": {
+        "ArI": 0.3470909320366897,
+        "ArII": 0.6111119229875633,
+        "ArIII": 0.04179714497574647
+      },
+      "relative_residual": 7.91743347933375e-21,
+      "total_density_relative_error": 3.84e-16,
+      "min_state_population_m3": 194850644.810131,
+      "all_state_populations_finite_nonnegative": true,
+      "state_balance_relative_to_gross": 2.264028607535349e-15,
+      "state_balance_max_abs_m-3_s-1": 15872842.125,
+      "full_band_line_count": 122,
+      "full_band_line_sum_W_m2_sr": 0.10033472371378574,
+      "visible_NIR_300_900_line_count": 98,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.01194001273690757,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T05"
+      ],
+      "metastable_population_fraction": 2.581947382404364e-06,
+      "resonance_population_fraction": 9.098673527678646e-10,
+      "metastable_population_m3": {
+        "ArI:T02": 2352444403710.776,
+        "ArI:T03": 2842764225.343153,
+        "ArI:T04": 226660214468.24423
+      },
+      "resonance_population_m3": {
+        "ArI:T05": 909867352.7678642
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5564216374732411,
+        "ArI_811p75_over_750p59": 1.5456718189005942
+      },
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 4.2596695863609956e-05,
+        "ArI_811p75_nm": 6.584051237466142e-05,
+        "ArII_434p93_nm": 0.0023930094670101126,
+        "ArII_480p74_nm": 0.001331522246122735
+      },
+      "state_balance_by_kind_m-3_s-1": {
+        "excitation": 3.5063372512982073e+21,
+        "deexcitation": 3.488024307649775e+21,
+        "ionization": 1.7657351769819885e+17,
+        "recombination": 1.7657351767801837e+17,
+        "radiative": 1.6169375680015411e+19
+      }
+    },
+    "B_high_rydberg": {
+      "dataset": "B_high_rydberg",
+      "fractions": {
+        "ArI": 0.0888407835932682,
+        "ArII": 0.8528297254140438,
+        "ArIII": 0.05832949099268806
+      },
+      "relative_residual": 2.5356330257013546e-20,
+      "total_density_relative_error": 5.12e-16,
+      "min_state_population_m3": 132354733.86595167,
+      "all_state_populations_finite_nonnegative": true,
+      "state_balance_relative_to_gross": 5.080820294178662e-15,
+      "state_balance_max_abs_m-3_s-1": 49726514.75,
+      "full_band_line_count": 4366,
+      "full_band_line_sum_W_m2_sr": 0.14550794008399165,
+      "visible_NIR_300_900_line_count": 944,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103853099866,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T05"
+      ],
+      "metastable_population_fraction": 4.305912887711992e-06,
+      "resonance_population_fraction": 1.161026094986981e-09,
+      "metastable_population_m3": {
+        "ArI:T02": 3978245120176.7607,
+        "ArI:T03": 4748757773.211047,
+        "ArI:T04": 322919009762.02155
+      },
+      "resonance_population_m3": {
+        "ArI:T05": 1161026094.9869812
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5564216471742203,
+        "ArI_811p75_over_750p59": 10.956521778025504
+      },
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 2.238790405538815e-05,
+        "ArI_811p75_nm": 0.00024529355834720576,
+        "ArII_434p93_nm": 0.0033395350140860104,
+        "ArII_480p74_nm": 0.0018581895733337209
+      },
+      "state_balance_by_kind_m-3_s-1": {
+        "excitation": 4.894146001379533e+21,
+        "deexcitation": 4.867964551777982e+21,
+        "ionization": 6.069395072811275e+16,
+        "recombination": 6.069395069231143e+16,
+        "radiative": 2.48716900170884e+19
+      }
+    },
+    "C_no_new_DR_admitted": {
+      "dataset": "C_no_new_DR_admitted",
+      "fractions": {
+        "ArI": 0.3470909320366897,
+        "ArII": 0.6111119229875633,
+        "ArIII": 0.04179714497574647
+      },
+      "relative_residual": 7.91743347933375e-21,
+      "total_density_relative_error": 3.84e-16,
+      "min_state_population_m3": 194850644.810131,
+      "all_state_populations_finite_nonnegative": true,
+      "state_balance_relative_to_gross": 2.264028607535349e-15,
+      "state_balance_max_abs_m-3_s-1": 15872842.125,
+      "full_band_line_count": 122,
+      "full_band_line_sum_W_m2_sr": 0.10033472371378574,
+      "visible_NIR_300_900_line_count": 98,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.01194001273690757,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T05"
+      ],
+      "metastable_population_fraction": 2.581947382404364e-06,
+      "resonance_population_fraction": 9.098673527678646e-10,
+      "metastable_population_m3": {
+        "ArI:T02": 2352444403710.776,
+        "ArI:T03": 2842764225.343153,
+        "ArI:T04": 226660214468.24423
+      },
+      "resonance_population_m3": {
+        "ArI:T05": 909867352.7678642
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5564216374732411,
+        "ArI_811p75_over_750p59": 1.5456718189005942
+      },
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 4.2596695863609956e-05,
+        "ArI_811p75_nm": 6.584051237466142e-05,
+        "ArII_434p93_nm": 0.0023930094670101126,
+        "ArII_480p74_nm": 0.001331522246122735
+      },
+      "state_balance_by_kind_m-3_s-1": {
+        "excitation": 3.5063372512982073e+21,
+        "deexcitation": 3.488024307649775e+21,
+        "ionization": 1.7657351769819885e+17,
+        "recombination": 1.7657351767801837e+17,
+        "radiative": 1.6169375680015411e+19
+      }
+    },
+    "D_extended_ar2_network": {
+      "dataset": "D_extended_ar2_network",
+      "fractions": {
+        "ArI": 0.3491913611289812,
+        "ArII": 0.6147755446468549,
+        "ArIII": 0.03603309422416386
+      },
+      "relative_residual": 2.6864502795090004e-20,
+      "total_density_relative_error": 0.0,
+      "min_state_population_m3": 71957082.10983641,
+      "all_state_populations_finite_nonnegative": true,
+      "state_balance_relative_to_gross": 7.19293148914371e-15,
+      "state_balance_max_abs_m-3_s-1": 50551484.0,
+      "full_band_line_count": 201,
+      "full_band_line_sum_W_m2_sr": 0.1049928132167866,
+      "visible_NIR_300_900_line_count": 177,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691585283741,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T05"
+      ],
+      "metastable_population_fraction": 2.5975722076093e-06,
+      "resonance_population_fraction": 9.153734239898313e-10,
+      "metastable_population_m3": {
+        "ArI:T02": 2366680479866.045,
+        "ArI:T03": 2859967333.3347387,
+        "ArI:T04": 228031760409.92038
+      },
+      "resonance_population_m3": {
+        "ArI:T05": 915373423.9898312
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5836384807518311,
+        "ArI_811p75_over_750p59": 1.5456718911818714
+      },
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 4.285447078414369e-05,
+        "ArI_811p75_nm": 6.623895090252564e-05,
+        "ArII_434p93_nm": 0.002052666457023715,
+        "ArII_480p74_nm": 0.0011980151324675649
+      },
+      "state_balance_by_kind_m-3_s-1": {
+        "excitation": 3.5145242509530025e+21,
+        "deexcitation": 3.495903082814601e+21,
+        "ionization": 1.7683874838469293e+17,
+        "recombination": 1.7683874833414016e+17,
+        "radiative": 1.7158025315884694e+19
+      }
+    },
+    "E_all_research_combined": {
+      "dataset": "E_all_research_combined",
+      "fractions": {
+        "ArI": 0.09196816876559329,
+        "ArII": 0.8826259009095477,
+        "ArIII": 0.025405930324859344
+      },
+      "relative_residual": 1.1901560310386199e-20,
+      "total_density_relative_error": 5.12e-16,
+      "min_state_population_m3": 3765160.9499947773,
+      "all_state_populations_finite_nonnegative": true,
+      "state_balance_relative_to_gross": 3.924899201180658e-15,
+      "state_balance_max_abs_m-3_s-1": 39114000.0625,
+      "full_band_line_count": 4466,
+      "full_band_line_sum_W_m2_sr": 0.15141917076329187,
+      "visible_NIR_300_900_line_count": 1026,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.007599912901864839,
+      "metastable_ArI_4s_state_ids": [
+        "ArI:T02",
+        "ArI:T03",
+        "ArI:T04"
+      ],
+      "resonance_ArI_4s_state_ids": [
+        "ArI:T05"
+      ],
+      "metastable_population_fraction": 4.457496462496418e-06,
+      "resonance_population_fraction": 1.2018958409555293e-09,
+      "metastable_population_m3": {
+        "ArI:T02": 4118298394340.721,
+        "ArI:T03": 4915927604.430594,
+        "ArI:T04": 334282140551.2695
+      },
+      "resonance_population_m3": {
+        "ArI:T05": 1201895840.95553
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.6867081080173836,
+        "ArI_811p75_over_750p59": 10.956540862447156
+      },
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 2.3176001512137112e-05,
+        "ArI_811p75_nm": 0.00025392880759586735,
+        "ArII_434p93_nm": 0.0008384462736581107,
+        "ArII_480p74_nm": 0.0005757678542579866
+      },
+      "state_balance_by_kind_m-3_s-1": {
+        "excitation": 4.983451495155967e+21,
+        "deexcitation": 4.961709912624953e+21,
+        "ionization": 5.816084603413764e+16,
+        "recombination": 5.816084601608457e+16,
+        "radiative": 2.032853392722187e+19
+      }
+    }
+  },
+  "akd90_nonnegativity_audit": {
+    "all_condition_rows_have_state_nonnegative_flag": true,
+    "all_states_nonnegative_in_akd90_grid": true,
+    "all_state_flux_balance_independent_in_akd90": true,
+    "akd90_nonnegativity_fix_note": "AKD-90/AKD-91 check every state population, not only fractions or solver residual; AKD-79's weaker acceptance was superseded."
+  },
+  "extended_spectra_and_charge_convergence": [
+    {
+      "dataset": "B_high_rydberg",
+      "delta_ArI": -0.25825014844342153,
+      "delta_ArII": 0.24171780242648044,
+      "delta_ArIII": 0.01653234601694159,
+      "relative_change_visible_NIR": 0.48987310525325234,
+      "relative_change_full_band": 0.4502251533483739,
+      "line_count_full": 4366,
+      "line_count_visible_NIR": 944,
+      "metastable_population_fraction": 4.305912887711992e-06,
+      "resonance_population_fraction": 1.161026094986981e-09
+    },
+    {
+      "dataset": "C_no_new_DR_admitted",
+      "delta_ArI": 0.0,
+      "delta_ArII": 0.0,
+      "delta_ArIII": 0.0,
+      "relative_change_visible_NIR": 0.0,
+      "relative_change_full_band": 0.0,
+      "line_count_full": 122,
+      "line_count_visible_NIR": 98,
+      "metastable_population_fraction": 2.581947382404364e-06,
+      "resonance_population_fraction": 9.098673527678646e-10
+    },
+    {
+      "dataset": "D_extended_ar2_network",
+      "delta_ArI": 0.002100429092291467,
+      "delta_ArII": 0.0036636216592915716,
+      "delta_ArIII": -0.005764050751582608,
+      "relative_change_visible_NIR": 0.11320581293837484,
+      "relative_change_full_band": 0.04642549787936345,
+      "line_count_full": 201,
+      "line_count_visible_NIR": 177,
+      "metastable_population_fraction": 2.5975722076093e-06,
+      "resonance_population_fraction": 9.153734239898313e-10
+    },
+    {
+      "dataset": "E_all_research_combined",
+      "delta_ArI": -0.25512276327109645,
+      "delta_ArII": 0.2715139779219844,
+      "delta_ArIII": -0.016391214650887127,
+      "relative_change_visible_NIR": -0.3634920607435469,
+      "relative_change_full_band": 0.5091402573173902,
+      "line_count_full": 4466,
+      "line_count_visible_NIR": 1026,
+      "metastable_population_fraction": 4.457496462496418e-06,
+      "resonance_population_fraction": 1.2018958409555293e-09
+    }
+  ],
+  "error_budget": [
+    {
+      "block": "RR high-Rydberg convergence",
+      "quantification": "AKD-81 last tier n<=16->n<=20 2 eV adjacent RR change 39.6%; max temperature change vs tier11 56.9%; NOT CONVERGED",
+      "status": "open_systematic_bound",
+      "evidence": "AKD-81 (no 5% plateau; no extrapolated tail added)"
+    },
+    {
+      "block": "DR low-energy resonance",
+      "quantification": "AKD-85 low-energy status OPEN_UNRESOLVED; 0 resonances below 4.5 eV for both parents in bounded 15-config probe; no new DR admitted",
+      "status": "open_not_quantified_as_zero",
+      "evidence": "AKD-85; AKD-72"
+    },
+    {
+      "block": "Ionization source and excited-state network",
+      "quantification": "ADF07 ca09/dere07 1-4.5 eV ratio 5.31-21.26 (not threshold-dominated); dense 4D/4F ionization ArIII fraction change 0.96%",
+      "status": "source_spread_retained_scenarios",
+      "evidence": "AKD-75; AKD-86; AKD-88"
+    },
+    {
+      "block": "Level/network extension",
+      "quantification": "AKD-87 12 key ArII states (ArII 53->65); AKD-88 21 accepted ADF-A missing-A candidates + 40 energy-order reconciled research pairs; combined E->A delta_ArIII=-0.01639",
+      "status": "research_candidate",
+      "evidence": "AKD-87; AKD-88"
+    },
+    {
+      "block": "High-state QSSA reduction vs explicit",
+      "quantification": "reference low-ArI L1 error 2.477e-10; tau_fast/tau_slow_fastest 1258.2413815271323 (strict timescale separation false); tau_fast/tau_slow_longest 6.248457464750255e-08; effective/full gross recomb ratio 0.9937239282657464; steady-state QSSA justified by direct L1 error, transients explicit",
+      "status": "bias_quantified_at_reference",
+      "evidence": "AKD-83"
+    }
+  ],
+  "physical_interpretation": {
+    "nonnegative_acceptance_fix": "Accepts only when every state population is finite and nonnegative in addition to solver residual and density checks; AKD-79 fraction-only/nonnegative acceptance is explicitly superseded.",
+    "independent_closure": "State-resolved process flux balance (sum in - sum out per state and charge stage) is used as an independent numerical closure test; the line-sum/radiative-energy identity is only a bookkeeping identity over the same transition set and is not counted as independent validation.",
+    "spectral_convergence": "Extended state sets change visible band radiance and line counts; absolute intensities remain conditional on unresolved RR/DR/ionization source spreads. Relative line ratios are reported separately.",
+    "validation_scope": "Numerical closure and source-scenario attribution are E2/E3 research evidence only; no E4-E6 experimental validation is claimed."
+  },
+  "checks": {
+    "nonnegative_acceptance_fixed_with_actual_state_populations": true,
+    "true_metastable_and_resonance_ids_distinct": true,
+    "band_fields_separate_with_counts": true,
+    "independent_state_flux_balance_used": true,
+    "error_budget_covers_RR_DR_ionization_network": true,
+    "extended_spectra_charge_convergence_compared": true,
+    "reduced_vs_explicit_bias_included": true,
+    "not_claiming_unconditional_physical_validation": true
+  },
+  "status": "PASS"
+}

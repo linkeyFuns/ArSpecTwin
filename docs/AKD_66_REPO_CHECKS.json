@@ -1,16 +1,7 @@
 {
-  "date": "2026-12-24T16:59:03.277066+00:00",
-  "git_head": "5e1576aa93c63fff75fb13699c6c6b76304ecea8",
+  "date": "2026-12-24T23:20:19.269069+00:00",
+  "git_head": "65f159aeeacb22d9b6167ed686dc3af7f88693c0",
   "git_status_short": [
-    "M docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
-    " M docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json",
-    " M docs/AKD_68_DENSE_CI_GRID_SUMMARY.json",
-    " M scripts/run_akd66_acceptance_matrix.py",
-    " M scripts/run_akd66_repo_checks.py",
-    " M scripts/run_akd67_rr_rydberg_tail.py",
-    " M scripts/run_akd68_dense_ci_grid.py",
-    " M tasks/todo.md",
-    " M tests/test_adh13_15_akd57_66.py",
     "?? data/catalog/"
   ],
   "working_tree_dirty": true,
@@ -20,7 +11,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.143,
+      "elapsed_s": 0.136,
       "output_tail": [
         "All checks passed!"
       ]
@@ -28,7 +19,7 @@
     "mypy": {
       "command": ".venv\\Scripts\\python.exe -m mypy src backend",
       "returncode": 0,
-      "elapsed_s": 0.556,
+      "elapsed_s": 0.467,
       "output_tail": [
         "Success: no issues found in 525 source files"
       ]
@@ -36,16 +27,16 @@
     "targeted_pytest": {
       "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
       "returncode": 0,
-      "elapsed_s": 47.125,
+      "elapsed_s": 46.288,
       "output_tail": [
         "................................                                         [100%]",
-        "32 passed in 45.98s"
+        "32 passed in 45.14s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 33.65,
+      "elapsed_s": 34.188,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -60,7 +51,7 @@
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.244,
+      "elapsed_s": 0.245,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -68,7 +59,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 14.64,
+      "elapsed_s": 14.959,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -77,7 +68,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 3.004,
+      "elapsed_s": 2.894,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

@@ -1,0 +1,265 @@
+{
+  "milestone": "AKD-89 A-E unified Hub research CR datasets with isolated high-Rydberg, no-new-DR, extended Ar II and combined factors",
+  "date": "2026-12-25",
+  "run_id": "1d0d6577fd75",
+  "output_root": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75",
+  "elapsed_s": 16.707934900012333,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "datasets": {
+    "A_baseline": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_baseline_dataset.json",
+      "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_A_provenance.csv",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "corresponds_to_AKD78": "A_baseline_53state",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_strict_accepted": false,
+      "metrics_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "fractions": {
+          "ArI": 0.34709093213911496,
+          "ArII": 0.6111119231630675,
+          "ArIII": 0.041797144697817805
+        },
+        "relative_residual": 3.0460460821897e-20,
+        "finite_nonnegative": true,
+        "all_populations_finite_nonnegative": true,
+        "total_density_relative_error": 2.56e-16,
+        "fraction_high_rydberg_total": 0.0,
+        "fraction_new_ArII_key_total": 0.0,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T03",
+          "ArI:T04",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+        "full_band_line_sum_W_m2_sr": 0.10033472374308416,
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388542
+      }
+    },
+    "B_high_rydberg": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_high_rydberg_dataset.json",
+      "dataset_sha256": "1e3ffbd49946d95317533cdda439470d7bfca278ccb0942a8f0a1f84b964f946",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_B_provenance.csv",
+      "level_count": 140,
+      "transition_count": 4366,
+      "kinetic_process_count": 11794,
+      "corresponds_to_AKD78": "extends AKD78 C/D high-Rydberg boundary with AKD-82 cascade/reionization network",
+      "source_run_id": "b247032590ef",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_strict_accepted": false,
+      "metrics_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "fractions": {
+          "ArI": 0.0888407834906854,
+          "ArII": 0.8528297247771858,
+          "ArIII": 0.05832949173212908
+        },
+        "relative_residual": 2.8713841663926196e-20,
+        "finite_nonnegative": true,
+        "all_populations_finite_nonnegative": true,
+        "total_density_relative_error": 2.56e-16,
+        "fraction_high_rydberg_total": 8.517128443531195e-08,
+        "fraction_new_ArII_key_total": 0.0,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T03",
+          "ArI:T04",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 4.3070739087784856e-06,
+        "full_band_line_sum_W_m2_sr": 0.14550793996793385,
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.017789103839149747
+      }
+    },
+    "C_no_new_DR_admitted": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_no_new_dr_dataset.json",
+      "dataset_sha256": "da8aa9e858fd6cb8e6374cb4e0a4660525e6c13f060c53fa9f809fd7b63adc45",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_C_provenance.csv",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "corresponds_to_AKD78": "A/C baseline DR retained; no new DR admitted because AKD-85 low-energy DR remains OPEN",
+      "new_DR_processes": 0,
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_strict_accepted": false,
+      "metrics_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "fractions": {
+          "ArI": 0.34709093213911496,
+          "ArII": 0.6111119231630675,
+          "ArIII": 0.041797144697817805
+        },
+        "relative_residual": 3.0460460821897e-20,
+        "finite_nonnegative": true,
+        "all_populations_finite_nonnegative": true,
+        "total_density_relative_error": 2.56e-16,
+        "fraction_high_rydberg_total": 0.0,
+        "fraction_new_ArII_key_total": 0.0,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T03",
+          "ArI:T04",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+        "full_band_line_sum_W_m2_sr": 0.10033472374308416,
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388542
+      }
+    },
+    "D_extended_ar2_network": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_extended_ar2_dataset.json",
+      "dataset_sha256": "21bc35d6530563bb8d4930fb6d7687a876836e9ce984dda059f14725d2309212",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_D_provenance.csv",
+      "level_count": 65,
+      "transition_count": 201,
+      "kinetic_process_count": 2346,
+      "corresponds_to_AKD78": "new AKD-87 4p 2D*/2P*, T34 and 8 high Ar II states network (A/C baseline plus Ar II extension)",
+      "source_run_id": "93e33dc97a2e",
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_strict_accepted": false,
+      "metrics_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "fractions": {
+          "ArI": 0.3491913610813751,
+          "ArII": 0.6147755446915362,
+          "ArIII": 0.03603309422708842
+        },
+        "relative_residual": 1.60206349808084e-20,
+        "finite_nonnegative": true,
+        "all_populations_finite_nonnegative": true,
+        "total_density_relative_error": 3.84e-16,
+        "fraction_high_rydberg_total": 0.0,
+        "fraction_new_ArII_key_total": 1.0110708414947086e-08,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T03",
+          "ArI:T04",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 2.598487580560823e-06,
+        "full_band_line_sum_W_m2_sr": 0.10499281322323809,
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.013291691586289211
+      }
+    },
+    "E_all_research_combined": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_all_research_combined_dataset.json",
+      "dataset_sha256": "cd0d04d1a23bebe1f3517790545c74c5c1447b8c90cb8396d2cb02c034299cae",
+      "provenance_csv": "outputs/akd01-akd07/runs/akd89-1d0d6577fd75/akd89_E_provenance.csv",
+      "level_count": 152,
+      "transition_count": 4466,
+      "kinetic_process_count": 12852,
+      "corresponds_to_AKD78": "combined A/B high-Rydberg + D extended Ar II + dense ionization overrides + AKD-88 repaired channels; explicit research-only combined candidate",
+      "merge_counts": {
+        "D_processes_added": 978,
+        "AKD88_processes_added": 80,
+        "dense_ionization_replaced": 48,
+        "sources": 11,
+        "missing_provenance_rows": 0
+      },
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_strict_accepted": false,
+      "metrics_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "fractions": {
+          "ArI": 0.09196816882028747,
+          "ArII": 0.8826259010338386,
+          "ArIII": 0.025405930145873893
+        },
+        "relative_residual": 1.3153092349856991e-20,
+        "finite_nonnegative": true,
+        "all_populations_finite_nonnegative": true,
+        "total_density_relative_error": 1.28e-16,
+        "fraction_high_rydberg_total": 8.816948682664577e-08,
+        "fraction_new_ArII_key_total": 5.36968834561847e-09,
+        "metastable_ArI_4s_state_ids": [
+          "ArI:T02",
+          "ArI:T03",
+          "ArI:T04",
+          "ArI:T05"
+        ],
+        "metastable_ArI_4s_fraction": 4.458698361008855e-06,
+        "full_band_line_sum_W_m2_sr": 0.1514191707917067,
+        "visible_NIR_300_900_line_sum_W_m2_sr": 0.007599912903626896
+      }
+    }
+  },
+  "factor_separation_at_2eV": {
+    "ArI": {
+      "B_minus_A": -0.25825014864842954,
+      "D_minus_A": 0.0021004289422601463,
+      "E_minus_A": -0.2551227633188275,
+      "interaction_E_minus_B_minus_D_plus_A": 0.001026956387341904
+    },
+    "ArII": {
+      "B_minus_A": 0.24171780161411827,
+      "D_minus_A": 0.0036636215284686635,
+      "E_minus_A": 0.27151397787077114,
+      "interaction_E_minus_B_minus_D_plus_A": 0.02613255472818421
+    },
+    "ArIII": {
+      "B_minus_A": 0.016532347034311272,
+      "D_minus_A": -0.005764050470729386,
+      "E_minus_A": -0.016391214551943912,
+      "interaction_E_minus_B_minus_D_plus_A": -0.0271595111155258
+    },
+    "visible_radiance": {
+      "B_minus_A": 0.005849091098761205,
+      "D_minus_A": 0.0013516788459006692,
+      "E_minus_A": -0.004340099836761646,
+      "interaction": -0.01154086978142352
+    }
+  },
+  "akd78_correspondence": {
+    "AKD78_A_baseline_53state": "AKD-89 A (baseline, Hub rebuilt)",
+    "AKD78_B_dense_ionization": "dense ionization overrides included as single-factor override in AKD-89 E only, not in B",
+    "AKD78_C_FAC_state_resolved_RR": "upgraded to AKD-89 B high-Rydberg explicit cascade/reionization network (AKD-82)",
+    "AKD78_D_RR_plus_dense_ionization_combined": "factor decomposition retained; AKD-89 E combines AKD-82 B + AKD-87 D + dense + AKD-88 repairs",
+    "AKD78_E_missing_DR_high_rydberg_source_bound": "high-rate DR bound is not admitted as data; AKD-89 C explicitly contains zero new DR processes and AKD-85 leaves low-energy DR OPEN"
+  },
+  "merge_diagnostics": {
+    "level_conflicts": [],
+    "transition_conflicts": [],
+    "missing_provenance_rows": [],
+    "added_D_processes": 978,
+    "added_AKD88_processes": 80,
+    "replaced_dense_processes": 48
+  },
+  "limitations": [
+    "B is a research-candidate extended high-Rydberg network with a scenario-level reservoir; D is a research-candidate extended Ar II network; E is their combination plus dense ionization and repaired gap scenarios. None are production-admitted.",
+    "C contains no new DR because AKD-85 found no low-energy resonance below 4.5 eV in the bounded probe; zero new DR is not a claim that physical DR is zero.",
+    "E merges model-level AtomicKineticDataset objects from Hub-built B/D/dense/AKD-88 and assembles through the same Hub builder; provenance is inherited by process ID with priority dense override > AKD-88 > D > B."
+  ],
+  "checks": {
+    "A_matches_AKD78_baseline_fraction": true,
+    "C_has_no_new_DR_processes": true,
+    "B_has_high_rydberg_levels": true,
+    "D_has_extended_ar2_levels": true,
+    "E_has_combined_levels": true,
+    "E_inherits_new_RR_not_old_ArII_RR": true,
+    "merge_conflicts_absent": true,
+    "E_provenance_complete": true,
+    "all_research_accepted_strict_rejected": true,
+    "all_metrics_nonnegative_finite": true
+  },
+  "status": "PASS"
+}

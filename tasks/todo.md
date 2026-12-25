@@ -4407,3 +4407,30 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 科学影响：新 FAC 态分辨 RR 为下界候选，2 eV Ar I 0.34709→0.07418、Ar II 0.61111→0.86600、Ar III 0.04180→0.05982，复合通量 -78.6%、可见辐亮度 +38.9%；密集电离使 Ar III +0.96%；RR/DR 未闭合，E 情景为结构边界。
 - 已知问题与未运行项：n≥16/high-l Rydberg 尾部未收敛（n≤12→15 +27.4%）；低能 DR 无可靠候选；OCR 无可信数值表；40+40 与 4p/T34 通道未闭合；无 E4–E6 实验与正式独立审查。
 - 接续计划：接手建议｜起始提交 `6b1b389`｜新只读会话（模型 ID 由接手者核实）｜模式：固定提交只读复审 + 后续 n≥16/nf/high-l FAC 与许可 DR 数据检索｜选择理由：先完成正式独立复审，再推进尾部收敛与缺失通道｜交付与验收：绑定提交/运行 ID 的审查记录与重算结果，禁止自动标记 reviewed。
+
+
+## 2026-12-25 AKD-81—92 第三轮过夜：高 Rydberg 级联/再电离与多工况收口
+
+1. **改动**：新增 `scripts/run_akd81_rr_convergence.py` 至 `scripts/run_akd92_third_round_acceptance.py`、摘要 `docs/AKD_81_...json` 至 `docs/AKD_92_...json`、最终报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 与独立物理基准 `tests/test_akd81_92_physics_benchmarks.py`；本地 FAC 计算产物保存在 `outputs/`（未跟踪），受限原始数据本地备份清单位于 AKD-92 运行目录，未提交。
+2. **能力**：完成 FAC RR n=16/20 与 f/g 扩展、A（140 能级）高 Rydberg 显式级联/碰撞/再电离扩展 CR 候选、QSSA 有效复合对比、FAC 阈值偏移分解与校准、双精细结构父态 DR 共振探针（修复 CRM 电荷告警，15 组态含高 n 双激发系列）、基态电离源差异分解、Ar II 12 个关键态完整网络、40+40 缺口审计/修复、A—E 统一 Hub 数据集、多工况/瞬态/时间积分谱、逐态非负与独立过程通量闭合验收。
+3. **命令与结果**：`python -m pytest tests/test_akd81_92_physics_benchmarks.py tests/test_akd69_80_second_overnight.py tests/test_adh13_15_akd57_66.py -q` → 17 passed；`python -m ruff check ...` 全部新增脚本与测试通过；`python -m mypy src backend` → 525 files 无问题；`python -m scripts.run_akd66_repo_checks` 在固定分支通过（产物提交后更新）；运行 ID：`38c857e351be`、`22033c0442b0`、`24396f2fd3da`、`11d42e95d143`、`8256d14d152d`、`99ffd6769a60`、`eb836e562c35`、`09340b88897b`、`4442ac8b8e92`、`43e4a72f3a1a`、`b759295313b7`、`a79f41397ce5`；实现提交 `b28868e`。
+4. **科学影响**：最小交付的高 Rydberg 扩展 CR 候选（AKD-82）在 2 eV 下把 ArI/ArII/ArIII 从基线 0.34709/0.61111/0.04180 推到 0.08884/0.85283/0.05833；高态总布居分数约 8.52e-8，级联到低态通量约 1.47e18 m-3 s-1、再电离约 9.12e15 m-3 s-1；RR 高 n 尾部仍未收敛（n≤16→20 2 eV +39.6%，温度步最大 56.9%）；低能 DR 在 4.5 eV 以下仍无记录（受限负边界，非零 DR 声明）；A—E 五套数据集与因子分离、QSSA 误差与完整误差预算均已记录。
+5. **已知问题与未运行项**：FAC 4g/5g 未生成显式结构能级；高 n 储层为透明情景边界；RR 尾部/高 l 未收敛；低能 DR 无可靠候选且 C 数据集保持 0 新 DR；无 E4–E6 实验数据、无生产准入；独立只读审查尚待在最终固定提交上执行；`data/catalog/` 仍为既有未跟踪本地目录。
+6. **接续计划**：继续在同一研究分支完成固定提交的独立只读复审并处理问题；优先推进 n>20/更高 l 与储层逐态化、CRM 外部许可低能 DR 文献/实验数据、FAC g 轨道支持排查；所有新数值仍需经 Hub、质量门和降级声明，不把研究候选或情景边界当作生产/实验闭合。
+
+
+## 2026-12-25 AKD-92 独立只读审查修正记录
+
+- 审查：固定提交 `9af5dd5` 全新只读子代理结论 `PASS_WITH_ISSUES`（无 Critical，6 项 Required）；脚本未自动标记 reviewed。
+- 修正：AKD-85 改用 DR 表第 12 列总自电离率（2 eV 热权重 AI 1.58e12 s-1、稳定化 3.42e8 s-1、孤立共振候选 2.70e-20 m3/s；低能 DR 仍 OPEN，不进入模型）；AKD-83 明确最快慢模式约 3.5e-10 s、快块慢约 1258 倍，严格时间尺度分离不成立，仅以直接 L1 误差论证稳态 QSSA；AKD-90 修正 ArIII 主导条件（2.5 eV 仅 A/B，3 eV 全部）与真亚稳态初态（仅 T02/T03/T04），弛豫时间二分细化并记录归一化前质量误差；AKD-84/87/88 将逐态 NIST/ADF 明细移本地 CSV/完整 summary，tracked 仅保留计数/哈希/聚合；AKD-92 改为实际 `git ls-files` 与内容检查并增加无逐态受限表检查；补充 AKD-82 tier12 RR 与储层构成/CE 交换计数/详衡重建说明、AKD-86 阈值主因子近似说明。
+- 最新运行 ID：AKD-82 `b247032590ef`、AKD-83 `dd61551abfbe`、AKD-84 `2cf3a2186ec6`、AKD-85 `e05f8d17b2d6`、AKD-87 `93e33dc97a2e`、AKD-88 `634f80e36932`、AKD-89 `1d0d6577fd75`、AKD-90 `1f6cbdf4425f`、AKD-91 `ebbc36b84de9`；AKD-92 修正后运行见最终摘要（`docs/AKD_92_THIRD_ROUND_ACCEPTANCE_SUMMARY.json`），reviewed 仍需人工确认。
+
+
+## 2026-12-25 AKD-92 最终固定提交与验收
+
+- 固定修正提交：`35466acae675322b398ac6c49e71ffd536161823`；AKD-92 最终运行 ID：`c45cb2d31c6f`；检查五项哈希/受限备份/审查未自动标记等全部为 true，状态 `PARTIAL_CLOSED_WITH_EXPLICIT_GAPS`；最终报告 `docs/AKD_92_THIRD_ROUND_REPORT.zh.md` 已绑定该提交与运行 ID。独立审查结论仍不自动写入 reviewed，人工最终确认与后续 RR/DR/实验数据仍开放。
+
+
+## 2026-12-25 AKD-92 第二次独立只读复核
+
+- 固定提交 `46b455e` 复核结论 `PASS`（无残余 Critical/Required）；仅留非阻断建议：AKD-86 阈值主因子注记归位、AKD-90 二分措辞、AKD-92 摘要字段显式检查。审查结果不自动写入 reviewed；人工最终确认与后续 RR/DR/实验数据仍开放。

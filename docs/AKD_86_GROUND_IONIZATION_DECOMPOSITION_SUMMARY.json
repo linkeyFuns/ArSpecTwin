@@ -1,0 +1,244 @@
+{
+  "milestone": "AKD-86 Ar I ground ionization source difference decomposition and candidate/scenario retention",
+  "date": "2026-12-25",
+  "run_id": "99ffd6769a60",
+  "output_root": "outputs/akd01-akd07/runs/akd86-99ffd6769a60",
+  "elapsed_s": 0.0063408999994862825,
+  "research_only": true,
+  "production_admission": false,
+  "reference_source": "adf07_dere07",
+  "thresholds_eV": {
+    "nist_ar1_reference": 15.7596119,
+    "nifs_aladdin_ar1": 15.8,
+    "nifs_ieej_ar1": 15.755,
+    "lxcat_puech_ar1": 15.8,
+    "adf07_dere07": 15.760003411219202,
+    "adf07_ca09": 15.759606661784321,
+    "fac_ar1_small": [
+      14.64,
+      14.822
+    ],
+    "fac_ar1_large": [
+      14.667,
+      14.849
+    ],
+    "note": "All cross-section curves are evaluated on incident electron kinetic energy; FAC CI excess energies are shifted by each transition threshold before integration."
+  },
+  "source_decomposition": {
+    "adf07_dere07": {
+      "threshold_eV_range": [
+        15.760003411219202
+      ],
+      "ratio_to_dere07_at_2eV": 1.0,
+      "threshold_factor_at_2eV": 1.0,
+      "non_threshold_residual_at_2eV": 1.0,
+      "threshold_share_of_log_ratio_at_2eV": 0.0,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        1.0,
+        1.0
+      ]
+    },
+    "adf07_ca09": {
+      "threshold_eV_range": [
+        15.759606661784321
+      ],
+      "ratio_to_dere07_at_2eV": 12.64471319646285,
+      "threshold_factor_at_2eV": 1.0001983943950057,
+      "non_threshold_residual_at_2eV": 12.642205053839657,
+      "threshold_share_of_log_ratio_at_2eV": 7.818526433897359e-05,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        5.30856285924968,
+        21.255384924946643
+      ]
+    },
+    "nifs_aladdin_ar1": {
+      "threshold_eV_range": [
+        15.8
+      ],
+      "ratio_to_dere07_at_2eV": 3.545959744350279,
+      "threshold_factor_at_2eV": 0.9802003451444488,
+      "non_threshold_residual_at_2eV": 3.617586712671197,
+      "threshold_share_of_log_ratio_at_2eV": 0.015314911178340534,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        1.5156205188964669,
+        4.328227115382607
+      ]
+    },
+    "nifs_ieej_ar1": {
+      "threshold_eV_range": [
+        15.755
+      ],
+      "ratio_to_dere07_at_2eV": 1.9157293187719073,
+      "threshold_factor_at_2eV": 1.0025048374862124,
+      "non_threshold_residual_at_2eV": 1.9109427178183114,
+      "threshold_share_of_log_ratio_at_2eV": 0.003848195330343931,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        1.1004256555632739,
+        2.1788248967273307
+      ]
+    },
+    "lxcat_puech_ar1": {
+      "threshold_eV_range": [
+        15.8
+      ],
+      "ratio_to_dere07_at_2eV": 1.8333446241781488,
+      "threshold_factor_at_2eV": 0.9802003451444488,
+      "non_threshold_residual_at_2eV": 1.8703774521809367,
+      "threshold_share_of_log_ratio_at_2eV": 0.03095047395056305,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        1.0490555539472468,
+        2.0989568069602837
+      ]
+    },
+    "fac_ar1_small": {
+      "threshold_eV_range": [
+        14.64,
+        14.822
+      ],
+      "ratio_to_dere07_at_2eV": 3.8302757904288627,
+      "threshold_factor_at_2eV": 1.598397724994822,
+      "non_threshold_residual_at_2eV": 2.3963220983946725,
+      "threshold_share_of_log_ratio_at_2eV": 0.349235870686832,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        2.2014015673271756,
+        4.48599149689815
+      ]
+    },
+    "fac_ar1_large": {
+      "threshold_eV_range": [
+        14.667,
+        14.849
+      ],
+      "ratio_to_dere07_at_2eV": 3.918209369532207,
+      "threshold_factor_at_2eV": 1.576964356463275,
+      "non_threshold_residual_at_2eV": 2.4846530953430945,
+      "threshold_share_of_log_ratio_at_2eV": 0.3335457768804936,
+      "ratio_to_dere07_range_1_to_4p5eV": [
+        2.257160859923753,
+        4.581846010132663
+      ]
+    }
+  },
+  "decomposition_rows_local_csv": "outputs/akd01-akd07/runs/akd86-99ffd6769a60/akd86_source_decomposition.csv",
+  "raw_cross_section_decomposition": {
+    "available": true,
+    "source_csv_local": "outputs/akd01-akd07/runs/akd60-ad706ecc6d03/akd60_raw_cross_section_comparison_local.csv",
+    "near_threshold_energies_eV": [
+      16.0,
+      18.0,
+      20.0
+    ],
+    "high_energy_eV": [
+      50.0,
+      100.0
+    ],
+    "nifs_ieej_ar1": {
+      "ratio_to_aladdin_near_threshold_range": [
+        0.2566879432444394,
+        0.62998927821592
+      ],
+      "ratio_to_aladdin_high_energy_range": [
+        0.9553351770497426,
+        1.0327819485660106
+      ],
+      "shape_change_near_over_high_median": 0.44187904532381567,
+      "interpretation": "Ratio variation between 16-20 eV and 50-100 eV isolates near-threshold cross-section shape differences from high-energy scale; raw restricted cross-section values are not copied into tracked outputs."
+    },
+    "lxcat_puech_ar1": {
+      "ratio_to_aladdin_near_threshold_range": [
+        0.3812197176897615,
+        0.5827652015394469
+      ],
+      "ratio_to_aladdin_high_energy_range": [
+        0.9711774112831296,
+        0.9877577600119632
+      ],
+      "shape_change_near_over_high_median": 0.4423601300948504,
+      "interpretation": "Ratio variation between 16-20 eV and 50-100 eV isolates near-threshold cross-section shape differences from high-energy scale; raw restricted cross-section values are not copied into tracked outputs."
+    },
+    "fac_ar1_small": {
+      "ratio_to_aladdin_near_threshold_range": [
+        0.6508714932589974,
+        2.472388903906893
+      ],
+      "ratio_to_aladdin_high_energy_range": [
+        1.6912701981910025,
+        1.8646281558484255
+      ],
+      "shape_change_near_over_high_median": 0.5063147401559182,
+      "interpretation": "Ratio variation between 16-20 eV and 50-100 eV isolates near-threshold cross-section shape differences from high-energy scale; raw restricted cross-section values are not copied into tracked outputs."
+    },
+    "fac_ar1_large": {
+      "ratio_to_aladdin_near_threshold_range": [
+        0.6693451434272488,
+        2.5533434935096704
+      ],
+      "ratio_to_aladdin_high_energy_range": [
+        1.7377317157177852,
+        1.9157204595883197
+      ],
+      "shape_change_near_over_high_median": 0.5048678163277012,
+      "interpretation": "Ratio variation between 16-20 eV and 50-100 eV isolates near-threshold cross-section shape differences from high-energy scale; raw restricted cross-section values are not copied into tracked outputs."
+    }
+  },
+  "fit_domains": {
+    "adf07_dere07": {
+      "temperature_min_eV": 0.8626,
+      "temperature_max_eV": 86520.0,
+      "temperature_count": 20,
+      "threshold_eV": 15.760003411219202
+    },
+    "adf07_ca09": {
+      "temperature_min_eV": 0.1723,
+      "temperature_max_eV": 861.7,
+      "temperature_count": 12,
+      "threshold_eV": 15.759606661784321
+    }
+  },
+  "classification": {
+    "threshold_factor": "k(T) proportional to exp(-threshold/T) for a fixed cross-section shape; quantified per source relative to dere07. This is an approximate threshold-only factor; for constant cross sections the exact Maxwell ratio also contains a (T+threshold) phase-space factor (tested in AKD-92 benchmark), so the residual column absorbs phase-space and near-threshold shape differences as well as fit differences.",
+    "near_threshold_cross_section_shape": "Ratio of near-threshold (16-20 eV) to high-energy (50-100 eV) cross-section ratios to ALADDIN; isolates shape difference from overall scale.",
+    "fit_and_domain_difference": "ADF07 dere07 vs ca09 threshold difference is only ~0.0004 eV, so the observed ~12.6x difference at 2 eV is attributed to fit/model generation and distinct native temperature domains, not threshold.",
+    "parent_and_channel_definition": "All sources treated here refer to ground-state Ar I total ionization; excited 4s/4p parent channels are not mixed into this ground-state arbitration (AKD-61 handles excited-state FAC candidates separately)."
+  },
+  "arbitration": {
+    "candidate": "Keep ADF07 dere07 as baseline ground-ionization reference scenario; retain ca09 as explicit high-rate bound and ALADDIN/IEEJ/Puech/FAC small/large as independent scenarios.",
+    "no_average_reason": "Sources are not statistically compatible or independently calibrated to a common uncertainty model; averaging would fabricate precision and hide model-dependent near-threshold shapes.",
+    "independent_evidence": [
+      {
+        "source": "Puech_ArI_ground",
+        "rate_at_2eV_m3_s": 9.031329280779128e-18,
+        "ratio_to_dere07": 1.8333446241781488,
+        "ratio_to_ca09": 0.14498902392590418
+      },
+      {
+        "source": "IEEJ_ArI_ground",
+        "rate_at_2eV_m3_s": 9.437168583854073e-18,
+        "ratio_to_dere07": 1.9157293187719073,
+        "ratio_to_ca09": 0.15150437095780084
+      },
+      {
+        "source": "ALADDIN_ArI_ground",
+        "rate_at_2eV_m3_s": 1.7467927003615473e-17,
+        "ratio_to_dere07": 3.545959744350279,
+        "ratio_to_ca09": 0.280430223228962
+      },
+      {
+        "source": "FAC_ArI_small",
+        "rate_at_2eV_m3_s": 1.8868510286257127e-17,
+        "ratio_to_dere07": 3.8302757904288627,
+        "ratio_to_ca09": 0.3029151971197195
+      }
+    ],
+    "experimental_status": "No licensed experimental absolute ionization data locally admitted; no experimental arbitration claim."
+  },
+  "checks": {
+    "ca09_difference_not_threshold_dominated": true,
+    "fac_threshold_contribution_quantified": true,
+    "independent_cross_section_shape_spread_quantified": true,
+    "adf07_fit_domains_distinct": true,
+    "no_simple_average_and_all_scenarios_retained": true,
+    "no_experimental_arbitration_claim": true
+  },
+  "status": "PASS"
+}

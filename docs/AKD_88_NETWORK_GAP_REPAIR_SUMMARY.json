@@ -1,0 +1,74 @@
+{
+  "milestone": "AKD-88 missing-A and energy-order-conflict audit/repair research scenario",
+  "date": "2026-12-25",
+  "run_id": "634f80e36932",
+  "output_root": "outputs/akd01-akd07/runs/akd88-634f80e36932",
+  "elapsed_s": 17.263463800016325,
+  "research_only": true,
+  "production_admission": false,
+  "missing_A_audit": {
+    "count": 40,
+    "accepted_research_candidate_count": 21,
+    "local_csv": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_missing_A_audit.csv"
+  },
+  "energy_order_conflict_audit": {
+    "count": 40,
+    "reconciled_research_candidate_count": 40,
+    "local_csv": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_energy_conflict_audit.csv"
+  },
+  "identity_audit": {
+    "count": 30,
+    "all_j_and_outer_orbital_consistent": true,
+    "local_csv": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_identity_audit.csv"
+  },
+  "accepted_missing_A_candidate_count": 21,
+  "reconciled_energy_conflict_count": 40,
+  "repaired_process_counts": {
+    "radiative": 21,
+    "excitation": 40,
+    "deexcitation": 40
+  },
+  "detailed_balance_max_relative_error": 4.105725583668628e-16,
+  "dataset_path": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_repaired_network_dataset.json",
+  "dataset_sha256": "d1853f9d2dcfe2d4915757bd38fb8e9c54c2fded93744a882cf863875fc39574",
+  "provenance_csv": "outputs/akd01-akd07/runs/akd88-634f80e36932/akd88_process_provenance.csv",
+  "provenance_sha256": "8ada6cf9cd5e2434806da96fa8f6c8e6bfcac873af899879e9ccb99afa9b7c5a",
+  "level_count": 53,
+  "transition_count": 143,
+  "kinetic_process_count": 1448,
+  "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+  "quality_research_accepted": true,
+  "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+  "quality_strict_accepted": false,
+  "solver_at_2eV": {
+    "fractions": {
+      "ArI": 0.3555477724359716,
+      "ArII": 0.6258456896581549,
+      "ArIII": 0.018606537905872925
+    },
+    "relative_residual": 1.1348677434393377e-21,
+    "finite_nonnegative": true
+  },
+  "baseline_fraction_reference": {
+    "ArI": 0.34709093214073644,
+    "ArII": 0.6111119231849045,
+    "ArIII": 0.04179714467435899
+  },
+  "decisions": {
+    "missing_A": "Accepted ADF04 A candidates only where the ADF transition exists and ADF/NIST gap ratio is 0.7-1.3; all accepted values remain research-only candidates, not NIST catalog A values.",
+    "energy_order_conflicts": "Reconciled all existing ADF04 pairs to NIST target energy ordering with consistent detailed-balance rates; identity and source energy discrepancy recorded; not applied to baseline.",
+    "remaining_open": "Pairs without an ADF04 partner or with unfavourable gap ratio remain explicit open gaps; no fabricated zeros or nearest-energy reassignments."
+  },
+  "checks": {
+    "forty_missing_A_audited": true,
+    "forty_energy_conflicts_audited": true,
+    "adf_A_candidates_identified_not_fabricated": true,
+    "energy_conflicts_reconciled_with_verified_detailed_balance": true,
+    "state_identity_checked": true,
+    "research_dataset_built_and_gate_consistent": true,
+    "finite_nonnegative_solution": true,
+    "no_catalog_value_fabricated": true
+  },
+  "status": "PASS",
+  "tracked_scope_note": "Row-level NIST/ADF energies, wavelengths, A-values and identity tables remain local-only in the listed CSVs; tracked summary keeps counts, hashes and model-level aggregate results only."
+}

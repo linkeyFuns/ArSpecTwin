@@ -1,0 +1,638 @@
+{
+  "milestone": "AKD-81 RR high-l/high-n convergence, per-parent thresholds and integration verification",
+  "date": "2026-12-25",
+  "run_id": "38c857e351be",
+  "output_root": "outputs/akd01-akd07/runs/akd81-38c857e351be",
+  "elapsed_s": 1036.6143085999938,
+  "research_only": true,
+  "production_admission": false,
+  "baseline": "AKD-70 tier11 n<=15 s/p/d (2.077e-19 at tier8 -> 3.0958e-19 at tier11; not converged)",
+  "temperatures_eV": [
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "tiers": {
+    "tier12_n15_fg": {
+      "tier": "tier12_n15_fg",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier12_n15_fg_a96f1db9b31c_r0cf4a6ce",
+      "config_fingerprint": "a96f1db9b31c4ab4f7e804c507301a33be5ea2bf6c8512084249a120d059f8e8",
+      "level_count": 351,
+      "rr_block_count": 693,
+      "lower_configuration_count": 40,
+      "rr_rate_at_2eV_m3_s": 3.173750843092673e-19,
+      "rr_rate_at_1p5eV_m3_s": 4.035518927960259e-19,
+      "rr_rate_at_3eV_m3_s": 2.2403086989566114e-19,
+      "ground_thresholds_eV": [
+        14.693,
+        14.875
+      ],
+      "ground_threshold_offset_eV": 1.0666118999999998,
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd81-38c857e351be/tier12_n15_fg/tier_summary.json"
+    },
+    "tier13_n16": {
+      "tier": "tier13_n16",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier13_n16_70d9a7dc25fe_r5cfd3f84",
+      "config_fingerprint": "70d9a7dc25feac3804c91da249a0381653ea3e5958a3df71bccdc189e16c107a",
+      "level_count": 377,
+      "rr_block_count": 745,
+      "lower_configuration_count": 43,
+      "rr_rate_at_2eV_m3_s": 3.4413659852035996e-19,
+      "rr_rate_at_1p5eV_m3_s": 4.379950191381177e-19,
+      "rr_rate_at_3eV_m3_s": 2.4255690872462754e-19,
+      "ground_thresholds_eV": [
+        14.693,
+        14.876
+      ],
+      "ground_threshold_offset_eV": 1.0666118999999998,
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd81-38c857e351be/tier13_n16/tier_summary.json"
+    },
+    "tier14_n20": {
+      "tier": "tier14_n20",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier14_n20_ccf19dab8f65_rad44b687",
+      "config_fingerprint": "ccf19dab8f65e89158334e1ec26958a62be2a72426a061bd5a7baaf4dc87de47",
+      "level_count": 481,
+      "rr_block_count": 953,
+      "lower_configuration_count": 55,
+      "rr_rate_at_2eV_m3_s": 4.802673500722888e-19,
+      "rr_rate_at_1p5eV_m3_s": 6.116934181616431e-19,
+      "rr_rate_at_3eV_m3_s": 3.3800279467318055e-19,
+      "ground_thresholds_eV": [
+        14.694,
+        14.876
+      ],
+      "ground_threshold_offset_eV": 1.0656118999999986,
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd81-38c857e351be/tier14_n20/tier_summary.json"
+    }
+  },
+  "convergence_rows": [
+    {
+      "tier": "tier8_10sp9d",
+      "rr_rate_at_2eV_m3_s": 2.0774173426278285e-19,
+      "level_count": 185,
+      "rr_block_count": 352,
+      "lower_configuration_count": 22,
+      "source": "AKD-67",
+      "relative_change_vs_tier8": 0.0
+    },
+    {
+      "tier": "tier9_4f5f",
+      "rr_rate_at_2eV_m3_s": 2.1437994326614158e-19,
+      "level_count": 209,
+      "rr_block_count": 405,
+      "lower_configuration_count": 24,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.03195414261325902
+    },
+    {
+      "tier": "tier10_n12",
+      "rr_rate_at_2eV_m3_s": 2.430447552472492e-19,
+      "level_count": 237,
+      "rr_block_count": 452,
+      "lower_configuration_count": 28,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.1699370668573017
+    },
+    {
+      "tier": "tier11_n15",
+      "rr_rate_at_2eV_m3_s": 3.095808340460548e-19,
+      "level_count": 315,
+      "rr_block_count": 601,
+      "lower_configuration_count": 37,
+      "source": "AKD-70",
+      "relative_change_vs_tier8": 0.4902197439752314
+    },
+    {
+      "tier": "tier12_n15_fg",
+      "rr_rate_at_2eV_m3_s": 3.173750843092673e-19,
+      "level_count": 351,
+      "rr_block_count": 693,
+      "lower_configuration_count": 40,
+      "source": "AKD-81",
+      "relative_change_vs_tier8": 0.5277386868630054
+    },
+    {
+      "tier": "tier13_n16",
+      "rr_rate_at_2eV_m3_s": 3.4413659852035996e-19,
+      "level_count": 377,
+      "rr_block_count": 745,
+      "lower_configuration_count": 43,
+      "source": "AKD-81",
+      "relative_change_vs_tier8": 0.6565597651410982
+    },
+    {
+      "tier": "tier14_n20",
+      "rr_rate_at_2eV_m3_s": 4.802673500722888e-19,
+      "level_count": 481,
+      "rr_block_count": 953,
+      "lower_configuration_count": 55,
+      "source": "AKD-81",
+      "relative_change_vs_tier8": 1.3118481790701466
+    }
+  ],
+  "adjacent_relative_changes": [
+    {
+      "from_tier": "tier8_10sp9d",
+      "to_tier": "tier9_4f5f",
+      "relative_change": 0.03195414261325902
+    },
+    {
+      "from_tier": "tier9_4f5f",
+      "to_tier": "tier10_n12",
+      "relative_change": 0.13371032543618933
+    },
+    {
+      "from_tier": "tier10_n12",
+      "to_tier": "tier11_n15",
+      "relative_change": 0.27376060319062856
+    },
+    {
+      "from_tier": "tier11_n15",
+      "to_tier": "tier12_n15_fg",
+      "relative_change": 0.025176785530763857
+    },
+    {
+      "from_tier": "tier12_n15_fg",
+      "to_tier": "tier13_n16",
+      "relative_change": 0.08432140874995331
+    },
+    {
+      "from_tier": "tier13_n16",
+      "to_tier": "tier14_n20",
+      "relative_change": 0.39557185180894106
+    }
+  ],
+  "temperature_change_total_vs_tier11": [
+    {
+      "te_eV": 1.0,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 5.423484849318115e-19,
+      "to_rate_m3_s": 8.508182451361904e-19,
+      "relative_change_total_vs_tier11": 0.5687667040190263
+    },
+    {
+      "te_eV": 1.25,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 4.5459268694705625e-19,
+      "to_rate_m3_s": 7.106796172669365e-19,
+      "relative_change_total_vs_tier11": 0.5633327100787813
+    },
+    {
+      "te_eV": 1.5,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 3.9242066521608323e-19,
+      "to_rate_m3_s": 6.116934181616431e-19,
+      "relative_change_total_vs_tier11": 0.55876963774275
+    },
+    {
+      "te_eV": 1.75,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 3.4586109866797935e-19,
+      "to_rate_m3_s": 5.377533922203701e-19,
+      "relative_change_total_vs_tier11": 0.5548247382877944
+    },
+    {
+      "te_eV": 2.0,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 3.095808340460548e-19,
+      "to_rate_m3_s": 4.802673500722888e-19,
+      "relative_change_total_vs_tier11": 0.5513471677023836
+    },
+    {
+      "te_eV": 2.25,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 2.8045189841197213e-19,
+      "to_rate_m3_s": 4.342063930681954e-19,
+      "relative_change_total_vs_tier11": 0.5482383807235434
+    },
+    {
+      "te_eV": 2.5,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 2.565112314639898e-19,
+      "to_rate_m3_s": 3.964200836621028e-19,
+      "relative_change_total_vs_tier11": 0.545429731866357
+    },
+    {
+      "te_eV": 2.75,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 2.364611342792419e-19,
+      "to_rate_m3_s": 3.6482904435518633e-19,
+      "relative_change_total_vs_tier11": 0.5428710746365282
+    },
+    {
+      "te_eV": 3.0,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 2.1940761908745814e-19,
+      "to_rate_m3_s": 3.3800279467318055e-19,
+      "relative_change_total_vs_tier11": 0.54052441788017
+    },
+    {
+      "te_eV": 3.5,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 1.9191297258337521e-19,
+      "to_rate_m3_s": 2.9484638278878454e-19,
+      "relative_change_total_vs_tier11": 0.5363546237641161
+    },
+    {
+      "te_eV": 4.0,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 1.7067256934056648e-19,
+      "to_rate_m3_s": 2.6159775971123824e-19,
+      "relative_change_total_vs_tier11": 0.5327463617732044
+    },
+    {
+      "te_eV": 4.5,
+      "from_tier": "tier11_n15",
+      "to_tier": "tier14_n20",
+      "from_rate_m3_s": 1.5374149800750006e-19,
+      "to_rate_m3_s": 2.3516019391098605e-19,
+      "relative_change_total_vs_tier11": 0.5295817782360499
+    }
+  ],
+  "last_step_relative_change_at_2eV": 0.39557185180894106,
+  "max_abs_temperature_change_vs_tier11": 0.5687667040190263,
+  "convergence_criterion": {
+    "threshold": 0.05,
+    "converged": false,
+    "assessment": "not converged within 5%; no tail extrapolation applied; higher n/g or omitted l remain explicit open boundary"
+  },
+  "shell_contributions": {
+    "tier12_n15_fg": {
+      "by_l": {
+        "d": 1.3781974415571095e-19,
+        "f": 6.601902441012042e-21,
+        "g": 1.1780919550715945e-21,
+        "ground_3p6": 1.0407674320724796e-19,
+        "p": 4.3292871757336355e-20,
+        "s": 2.4405730792888465e-20
+      },
+      "by_n": {
+        "n10": 1.824960386487727e-21,
+        "n11": 1.5193491101458964e-21,
+        "n12": 1.1681202241639008e-21,
+        "n13": 9.45346758454397e-22,
+        "n14": 7.576078070166679e-22,
+        "n15": 1.7009249049061316e-22,
+        "n3": 7.163773145657043e-20,
+        "n4": 9.506623577214866e-20,
+        "n5": 2.247473407614189e-20,
+        "n6": 7.011182606639135e-21,
+        "n7": 4.550802501196923e-21,
+        "n8": 3.7733753813486164e-21,
+        "n9": 2.3988025312145196e-21,
+        "ground_3p6": 1.0407674320724796e-19
+      }
+    },
+    "tier13_n16": {
+      "by_l": {
+        "d": 1.5187033487825898e-19,
+        "f": 6.601920890595251e-21,
+        "g": 1.1798269501294826e-21,
+        "ground_3p6": 1.0616934487204577e-19,
+        "p": 4.9503900885517803e-20,
+        "s": 2.8811270043812697e-20
+      },
+      "by_n": {
+        "n10": 1.880196550051546e-21,
+        "n11": 1.5751353397970816e-21,
+        "n12": 1.2245296015200118e-21,
+        "n13": 1.0683302072192874e-21,
+        "n14": 8.499407197518487e-22,
+        "n15": 6.856836622765462e-22,
+        "n16": 9.560812085920931e-23,
+        "n3": 7.976091761635277e-20,
+        "n4": 1.0857054287576372e-19,
+        "n5": 2.4144564649304907e-20,
+        "n6": 7.152811327780779e-21,
+        "n7": 4.641908772139514e-21,
+        "n8": 3.87037384314018e-21,
+        "n9": 2.446710362356823e-21,
+        "ground_3p6": 1.0616934487204577e-19
+      }
+    },
+    "tier14_n20": {
+      "by_l": {
+        "d": 2.147605766329814e-19,
+        "f": 6.601998893070482e-21,
+        "g": 1.1876545398535374e-21,
+        "ground_3p6": 1.2435671126140066e-19,
+        "p": 8.220085560672838e-20,
+        "s": 5.115955313825432e-20
+      },
+      "by_n": {
+        "n10": 2.061113838766156e-21,
+        "n11": 1.728105289938081e-21,
+        "n12": 1.3946861071477243e-21,
+        "n13": 1.1724397374026485e-21,
+        "n14": 1.0218368678305275e-21,
+        "n15": 8.929233379823294e-22,
+        "n16": 8.293168678305601e-22,
+        "n17": 7.111454537542068e-22,
+        "n18": 6.487271947281188e-22,
+        "n19": 5.804511404782341e-22,
+        "n20": 8.228313707569415e-23,
+        "n3": 1.1716623594178234e-19,
+        "n4": 1.763068235919557e-19,
+        "n5": 3.1944356467887626e-20,
+        "n6": 7.66274799106174e-21,
+        "n7": 5.050155646328294e-21,
+        "n8": 4.040439316534066e-21,
+        "n9": 2.6168508824040384e-21,
+        "ground_3p6": 1.2435671126140066e-19
+      }
+    }
+  },
+  "raw_audits": {
+    "tier12_n15_fg": {
+      "level_count": 351,
+      "block_count": 693,
+      "min_electron_energy_eV": 0.0001,
+      "max_electron_energy_eV": 200.0,
+      "zero_cross_section_points": 0,
+      "structure_problems": [],
+      "structure_problem_count": 0,
+      "selected_channel_audit_count": 40,
+      "selected_channel_max_relative_difference": 8.406242937034231e-08,
+      "selected_channel_median_relative_difference": 8.159977443647313e-08,
+      "threshold_min_max_eV": [
+        0.076373,
+        14.875
+      ],
+      "ground_channel_thresholds_eV": [
+        14.693,
+        14.875
+      ],
+      "ground_threshold_offset_vs_nist_eV": [
+        1.0666118999999998,
+        0.8846118999999995
+      ],
+      "upper_level_energies_eV": [
+        14.6931962,
+        14.875287
+      ],
+      "per_upper_threshold_offsets_note": "Threshold = FAC upper Ar II energy minus lower Ar I energy; ground-channel offset vs NIST IP reported per Ar II fine-structure parent."
+    },
+    "tier13_n16": {
+      "level_count": 377,
+      "block_count": 745,
+      "min_electron_energy_eV": 0.0001,
+      "max_electron_energy_eV": 200.0,
+      "zero_cross_section_points": 0,
+      "structure_problems": [],
+      "structure_problem_count": 0,
+      "selected_channel_audit_count": 40,
+      "selected_channel_max_relative_difference": 8.650362530925555e-08,
+      "selected_channel_median_relative_difference": 7.816847590232005e-08,
+      "threshold_min_max_eV": [
+        0.067183,
+        14.876
+      ],
+      "ground_channel_thresholds_eV": [
+        14.693,
+        14.876
+      ],
+      "ground_threshold_offset_vs_nist_eV": [
+        1.0666118999999998,
+        0.8836119
+      ],
+      "upper_level_energies_eV": [
+        14.6934661,
+        14.8755569
+      ],
+      "per_upper_threshold_offsets_note": "Threshold = FAC upper Ar II energy minus lower Ar I energy; ground-channel offset vs NIST IP reported per Ar II fine-structure parent."
+    },
+    "tier14_n20": {
+      "level_count": 481,
+      "block_count": 953,
+      "min_electron_energy_eV": 0.0001,
+      "max_electron_energy_eV": 200.0,
+      "zero_cross_section_points": 0,
+      "structure_problems": [],
+      "structure_problem_count": 0,
+      "selected_channel_audit_count": 40,
+      "selected_channel_max_relative_difference": 8.650629273565148e-08,
+      "selected_channel_median_relative_difference": 7.815512211201253e-08,
+      "threshold_min_max_eV": [
+        0.043599,
+        14.876
+      ],
+      "ground_channel_thresholds_eV": [
+        14.694,
+        14.876
+      ],
+      "ground_threshold_offset_vs_nist_eV": [
+        1.0656118999999986,
+        0.8836119
+      ],
+      "upper_level_energies_eV": [
+        14.6941491,
+        14.8762399
+      ],
+      "per_upper_threshold_offsets_note": "Threshold = FAC upper Ar II energy minus lower Ar I energy; ground-channel offset vs NIST IP reported per Ar II fine-structure parent."
+    },
+    "tier11_n15_baseline": {
+      "level_count": 315,
+      "block_count": 601,
+      "min_electron_energy_eV": 0.0001,
+      "max_electron_energy_eV": 200.0,
+      "zero_cross_section_points": 0,
+      "structure_problems": [],
+      "structure_problem_count": 0,
+      "selected_channel_audit_count": 40,
+      "selected_channel_max_relative_difference": 8.406090624342981e-08,
+      "selected_channel_median_relative_difference": 8.193526769261821e-08,
+      "threshold_min_max_eV": [
+        0.076373,
+        14.875
+      ],
+      "ground_channel_thresholds_eV": [
+        14.693,
+        14.875
+      ],
+      "ground_threshold_offset_vs_nist_eV": [
+        1.0666118999999998,
+        0.8846118999999995
+      ],
+      "upper_level_energies_eV": [
+        14.6931962,
+        14.875287
+      ],
+      "per_upper_threshold_offsets_note": "Threshold = FAC upper Ar II energy minus lower Ar I energy; ground-channel offset vs NIST IP reported per Ar II fine-structure parent."
+    }
+  },
+  "high_n_asymptotic": {
+    "fit_model": "ln(rate_shell_at_2eV) = a + p ln(n), exploratory diagnostic only; not extrapolated into CR",
+    "n_points": 18,
+    "n_range": [
+      3,
+      20
+    ],
+    "power_law_exponent_p": -3.2886249757468256,
+    "fit_rows": [
+      {
+        "n": 3,
+        "rate_at_2eV_m3_s": 1.1716623594178234e-19,
+        "power_law_fit_m3_s": 1.4036030042543933e-19,
+        "log_residual": -0.18061894470155693
+      },
+      {
+        "n": 4,
+        "rate_at_2eV_m3_s": 1.763068235919557e-19,
+        "power_law_fit_m3_s": 5.449637809919425e-20,
+        "log_residual": 1.174091550524878
+      },
+      {
+        "n": 5,
+        "rate_at_2eV_m3_s": 3.1944356467887626e-20,
+        "power_law_fit_m3_s": 2.6161759579402502e-20,
+        "log_residual": 0.199696742312085
+      },
+      {
+        "n": 6,
+        "rate_at_2eV_m3_s": 7.66274799106174e-21,
+        "power_law_fit_m3_s": 1.4363805870172556e-20,
+        "log_residual": -0.6283408962588126
+      },
+      {
+        "n": 7,
+        "rate_at_2eV_m3_s": 5.050155646328294e-21,
+        "power_law_fit_m3_s": 8.651803406712287e-21,
+        "log_residual": -0.5383487216712339
+      },
+      {
+        "n": 8,
+        "rate_at_2eV_m3_s": 4.040439316534066e-21,
+        "power_law_fit_m3_s": 5.576900257919915e-21,
+        "log_residual": -0.3222796849299385
+      },
+      {
+        "n": 9,
+        "rate_at_2eV_m3_s": 2.6168508824040384e-21,
+        "power_law_fit_m3_s": 3.785919840405945e-21,
+        "log_residual": -0.3693172383616101
+      },
+      {
+        "n": 10,
+        "rate_at_2eV_m3_s": 2.061113838766156e-21,
+        "power_law_fit_m3_s": 2.677270101885263e-21,
+        "log_residual": -0.26155112157169924
+      },
+      {
+        "n": 11,
+        "rate_at_2eV_m3_s": 1.728105289938081e-21,
+        "power_law_fit_m3_s": 1.9568934061253866e-21,
+        "log_residual": -0.12433261872848078
+      },
+      {
+        "n": 12,
+        "rate_at_2eV_m3_s": 1.3946861071477243e-21,
+        "power_law_fit_m3_s": 1.4699236069646386e-21,
+        "log_residual": -0.05254105423217226
+      },
+      {
+        "n": 13,
+        "rate_at_2eV_m3_s": 1.1724397374026485e-21,
+        "power_law_fit_m3_s": 1.1297314886309435e-21,
+        "log_residual": 0.03710683953852367
+      },
+      {
+        "n": 14,
+        "rate_at_2eV_m3_s": 1.0218368678305275e-21,
+        "power_law_fit_m3_s": 8.853844298155148e-22,
+        "log_residual": 0.1433352028420103
+      },
+      {
+        "n": 15,
+        "rate_at_2eV_m3_s": 8.929233379823294e-22,
+        "power_law_fit_m3_s": 7.056576849107262e-22,
+        "log_residual": 0.23537047512483866
+      },
+      {
+        "n": 16,
+        "rate_at_2eV_m3_s": 8.293168678305601e-22,
+        "power_law_fit_m3_s": 5.707134597124143e-22,
+        "log_residual": 0.3737150492602126
+      },
+      {
+        "n": 17,
+        "rate_at_2eV_m3_s": 7.111454537542068e-22,
+        "power_law_fit_m3_s": 4.675543582873624e-22,
+        "log_residual": 0.41936136880639907
+      },
+      {
+        "n": 18,
+        "rate_at_2eV_m3_s": 6.487271947281188e-22,
+        "power_law_fit_m3_s": 3.874330381368265e-22,
+        "log_residual": 0.5154692521746043
+      },
+      {
+        "n": 19,
+        "rate_at_2eV_m3_s": 5.804511404782341e-22,
+        "power_law_fit_m3_s": 3.2432179417900336e-22,
+        "log_residual": 0.5820694147853942
+      },
+      {
+        "n": 20,
+        "rate_at_2eV_m3_s": 8.228313707569415e-23,
+        "power_law_fit_m3_s": 2.739790944372109e-22,
+        "log_residual": -1.2028856149134128
+      }
+    ],
+    "warning": "A power-law fit to the included finite shells is not a validated Rydberg tail; omitted shells remain an explicit open boundary unless adjacent-tier changes satisfy the convergence criterion."
+  },
+  "l_convergence": {
+    "included_l": [
+      "s",
+      "p",
+      "d",
+      "f (4f,5f)",
+      "g (4g,5g)"
+    ],
+    "higher_l": "h and above not included; no extrapolation",
+    "note": "tier12 adds 4f/5f/4g/5g to the n<=15 baseline so l and n probes are separated from the earlier standalone f probe; tier13/14 add n=16..20 s/p/d."
+  },
+  "checks": {
+    "new_tiers_completed": true,
+    "high_l_fg_included": true,
+    "n20_included": true,
+    "raw_audit_structure_problem_free": true,
+    "raw_audit_integration_consistent": true,
+    "no_force_truncation_to_5pct": true
+  },
+  "status": "COMPLETED"
+}
