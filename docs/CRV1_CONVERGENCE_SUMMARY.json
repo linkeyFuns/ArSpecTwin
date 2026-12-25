@@ -1,16 +1,16 @@
 {
   "milestone": "CR v1 phase 2: targeted convergence on fixed 164-state model with two independent state-set extensions, tagged RR cascade survival, and superlevel/DR-allocation sensitivity",
   "date": "2026-12-25",
-  "run_id": "8286f8371789",
-  "output_root": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789",
-  "elapsed_s": 27.990531600022223,
+  "run_id": "37ea59b07efe",
+  "output_root": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe",
+  "elapsed_s": 27.044867499993416,
   "research_only": true,
   "production_admission": false,
   "model": {
     "source_dataset": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
       "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-      "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_provenance.csv",
+      "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_provenance.csv",
       "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
       "level_count": 164,
       "transition_count": 4762,
@@ -37,7 +37,7 @@
     },
     "variants": {
       "M0_reduced": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_M0_reduced_superlevels_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M0_reduced_superlevels_dataset.json",
         "dataset_sha256": "96758d1aaf554e05c40a359e589586cac481d563494d15a5195f27c05bd9ff82",
         "level_count": 159,
         "transition_count": 4638,
@@ -46,7 +46,7 @@
         "quality_research_state": "research_scenario_usable_with_explicit_warnings"
       },
       "M1_plus_fg": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_M1_plus_fg_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M1_plus_fg_dataset.json",
         "dataset_sha256": "7ced43058470c40f27ed996038dc46d7f65881db738606752fa874f8cdbe5568",
         "level_count": 161,
         "transition_count": 4688,
@@ -55,7 +55,7 @@
         "quality_research_state": "research_scenario_usable_with_explicit_warnings"
       },
       "M2_full_CRv1": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
         "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
         "level_count": 164,
         "transition_count": 4762,
@@ -64,7 +64,7 @@
         "quality_research_state": "external"
       },
       "S_superlevel_x0p5": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_S_superlevel_rates_x0p5_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x0p5_dataset.json",
         "dataset_sha256": "092e4d88479413b0271987d892abc81fdf9591a91eab56a05186c1a203e6eeaf",
         "level_count": 164,
         "transition_count": 4762,
@@ -73,7 +73,7 @@
         "quality_research_state": "research_scenario_usable_with_explicit_warnings"
       },
       "S_superlevel_x2p0": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_S_superlevel_rates_x2p0_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x2p0_dataset.json",
         "dataset_sha256": "1af5b5d478da85b6800f9a8d666bfc62d2c9bc1c837f07bbc07e3977681f75e9",
         "level_count": 164,
         "transition_count": 4762,
@@ -82,7 +82,7 @@
         "quality_research_state": "research_scenario_usable_with_explicit_warnings"
       },
       "S_DR_4s_allocation": {
-        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_DR4sAlloc_dataset.json",
+        "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_DR4sAlloc_dataset.json",
         "dataset_sha256": "5876b4a0b1dd640cb7fbd480eca65ed24847c8e844f7db393fe8d939695b8ac6",
         "level_count": 164,
         "transition_count": 4762,
@@ -534,12 +534,14 @@
         "main_line_changes": {
           "fac82_rad:ArI:AKD82_F030->ArI:T02": 9.85173590451332e-06,
           "fac82_rad:ArI:AKD82_F031->ArI:T02": 0.00037287251286972613,
+          "fac82_rad:ArI:AKD82_F036->ArI:T03": 0.00027149229433126685,
           "fac82_rad:ArI:AKD82_F060->ArI:T05": 0.0010456489773873975,
           "rad:ArI:T07->ArI:T02": 0.0014236935356258527,
           "rad:ArI:T08->ArI:T02": 0.0017842714448536548,
           "rad:ArI:T08->ArI:T03": 0.001784271444853483,
           "rad:ArI:T09->ArI:T03": 0.00451405763146341,
           "rad:ArI:T10->ArI:T02": 0.004242089262020484,
+          "rad:ArI:T12->ArI:T04": 0.0028261178849758608,
           "rad:ArI:T13->ArI:T05": 0.003788100165995328
         },
         "criteria": {
@@ -711,9 +713,11 @@
         "net_high_effective_rate_next": -2.214657805109828e-19,
         "net_high_effective_rate_relative_change": 0.031632057843208335,
         "main_line_changes": {
+          "akd87_rad:ArII:T34->ArII:T11": 0.019908928395808632,
           "fac82_rad:ArI:AKD82_F060->ArI:T05": 0.060912234002247,
           "rad:ArI:T07->ArI:T02": 0.0663586617111837,
           "rad:ArI:T08->ArI:T03": 0.06124871242529481,
+          "rad:ArI:T09->ArI:T03": 0.06155354655289954,
           "rad:ArI:T10->ArI:T02": 0.06543300906806934,
           "rad:ArII:T24->ArII:T04": 0.019908927352832995,
           "rad:ArII:T24->ArII:T08": 0.01990892735283317,
@@ -1107,7 +1111,7 @@
         },
         "charge_fraction_max_change_pp": 6.744844071565925,
         "visible_NIR_relative_change": 0.03157849645733536,
-        "main_nonweak_line_max_relative_change": 0.26652183563472887,
+        "main_nonweak_line_max_relative_change": 0.26683497323594846,
         "key_line_ratio_relative_changes": {
           "key_ratio_ArII_480p74_over_432p93": 0.5293345397492272,
           "key_ratio_ArI_811p75_over_750p59": 0.01804714214647436
@@ -1125,7 +1129,9 @@
           "rad:ArI:T08->ArI:T03": 0.06526510086704272,
           "rad:ArI:T09->ArI:T03": 0.07845733053039224,
           "rad:ArI:T10->ArI:T02": 0.06790644160896933,
+          "rad:ArI:T13->ArI:T05": 0.08752733173630067,
           "rad:ArII:T24->ArII:T08": 0.26484071112855323,
+          "rad:ArII:T25->ArII:T08": 0.26683497323594846,
           "rad:ArII:T27->ArII:T08": 0.26652183563472887,
           "rad:ArII:T28->ArII:T09": 0.2638996135206921
         },
@@ -1159,11 +1165,13 @@
         "net_high_effective_rate_next": -1.9122557365382159e-19,
         "net_high_effective_rate_relative_change": 0.07702145674232598,
         "main_line_changes": {
+          "fac82_rad:ArI:AKD82_F031->ArI:T02": 0.059985601909239857,
           "fac82_rad:ArI:AKD82_F060->ArI:T05": 0.05108863542340871,
           "rad:ArI:T07->ArI:T02": 0.050077865805770595,
           "rad:ArI:T08->ArI:T03": 0.044457805720546376,
           "rad:ArI:T09->ArI:T03": 0.04623162108857973,
           "rad:ArI:T10->ArI:T02": 0.048098769751825206,
+          "rad:ArII:T24->ArII:T04": 0.08448747589578932,
           "rad:ArII:T24->ArII:T08": 0.08448747589578909,
           "rad:ArII:T25->ArII:T08": 0.08503075272092746,
           "rad:ArII:T27->ArII:T08": 0.08500052079874185,

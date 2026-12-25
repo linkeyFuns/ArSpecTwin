@@ -7,6 +7,7 @@ import argparse
 import csv
 import glob
 import json
+import math
 import time
 from collections import Counter, defaultdict
 from datetime import date
@@ -453,6 +454,38 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     # expected final RR processes vs rr_build
     rr_channel_sum_check = all(abs(rr_final_grid[i][parent] - rr_build["grid_checks"][parent]["sum_of_channel_interpolations_at_TE_GRID"][i]) / max(abs(rr_final_grid[i][parent]), 1e-300) < 1e-12 for i in range(len(TE_GRID)) for parent in ("ArII:T01", "ArII:T02"))
     akd99_audit = _akd99_global_matching_audit()
+    # Missing-A target-line priority audit (AKD-88 open 19 / AKD-99 repair sensitivity rows).
+    s99 = _load(AKD99_SUMMARY)
+    repair_rows = s99.get("missing_A_repair", {}).get("repair_rows", [])
+    missing_rows = []
+    for row in repair_rows:
+        wl = float(row.get("nist_wavelength_nm") or 0.0)
+        upper = row.get("upper_state_id")
+        in_target_band = 300.0 <= wl <= 900.0
+        remaining = not bool(row.get("high_impact_repair"))
+        fac_a = float(row.get("FAC_A_s-1") or 0.0)
+        n_up = float(pops[upper]) if upper in pops else 0.0
+        photon_j = 6.62607015e-34 * 299792458.0 / (wl * 1e-9) if wl > 0 else 0.0
+        proxy = n_up * fac_a * photon_j * 0.05 / (4.0 * math.pi) if wl > 0 else 0.0
+        missing_rows.append({
+            "transition_id": row.get("transition_id"), "upper_state_id": upper, "lower_state_id": row.get("lower_state_id"),
+            "nist_wavelength_nm": wl, "in_target_300_900nm": in_target_band,
+            "high_impact_repair_removed_from_crv1": bool(row.get("high_impact_repair")),
+            "fac_a_candidate_s-1": fac_a, "upper_population_reference_2eV_m3": n_up,
+            "unresolved_target_line_radiance_proxy_W_m2_sr": proxy,
+            "priority_for_target_line": bool(in_target_band and remaining),
+            "decision": "not_injected_ambiguous_global_identity_keep_as_explicit_target_line_gap",
+        })
+    missing_rows.sort(key=lambda r: -float(r["unresolved_target_line_radiance_proxy_W_m2_sr"]))
+    missing_audit = {
+        "open_missing_A_count": len(missing_rows),
+        "remaining_after_removed_high_impact_count": sum(1 for r in missing_rows if not r["high_impact_repair_removed_from_crv1"]),
+        "target_band_300_900_open_count": sum(1 for r in missing_rows if r["in_target_300_900nm"]),
+        "target_band_priority_remaining_count": sum(1 for r in missing_rows if r["priority_for_target_line"]),
+        "rows": missing_rows,
+        "removed_akd104_fac_repairs": [r for r in missing_rows if r["high_impact_repair_removed_from_crv1"]],
+        "note": "AKD99 global matching is ambiguous for 11/12 new states; open missing-A FAC candidates are not injected into CR v1. Target-band 300-900 nm remaining transitions are explicitly prioritized for future unique identity/A adjudication and bounded by the proxy/error ranges; AKD104 3 FAC repairs were removed from CR v1 for the same ambiguity reason.",
+    }
     checks = {
         "state_count_is_164": len(ds.snapshot.levels) == 164,
         "akd87_12_new_ar2_states_present": len(new_levels) == 12 and ar2_new_present,
@@ -465,8 +498,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "no_duplicate_physical_processes": len(phys_dups) == 0,
         "provenance_complete": len(missing_prov) == 0,
         "akd99_global_matching_audit_recorded_no_forced_fac": akd99_audit.get("available") is True and "Do not inject AKD99 FAC" in str(akd99_audit.get("decision", "")),
+        "missing_A_target_line_priority_audited": missing_audit["open_missing_A_count"] == 19 and missing_audit["remaining_after_removed_high_impact_count"] == 16 and "priority_for_target_line" in missing_audit["rows"][0],
         "research_accepted_strict_rejected": q_res.accepted and not q_str.accepted,
-        "nonnegative_and_conserved_at_2eV": bool(solved["finite_nonnegative"]) and abs(sum(pops.values()) - 1e18) / 1e18 < 1e10,
+        "nonnegative_and_conserved_at_2eV": bool(solved["finite_nonnegative"]) and abs(sum(pops.values()) - 1e18) / 1e18 < 1e-10,
     }
     summary = {
         "milestone": "CR v1 phase 1: fixed 164-state unified research dataset assembly with coherent tier15 RR and whitelisted legacy data",
@@ -493,6 +527,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "physical_duplicate_count": len(phys_dups), "missing_provenance_count": len(missing_prov),
         },
         "akd99_global_matching_audit": akd99_audit,
+        "missing_A_target_line_audit": missing_audit,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
     }

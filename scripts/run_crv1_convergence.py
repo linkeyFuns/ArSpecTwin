@@ -31,6 +31,9 @@ NE_LIST = (1e16, 1e17, 1e18)
 TOTAL = 1e18
 HIGH_PREFIXES = ("ArI:AKD82_F", "ArI:AKD98_S")
 KEY_LINES_NM = {"ArI_750p59": 750.59, "ArI_811p75": 811.75, "ArII_432p93": 432.93, "ArII_480p74": 480.74}
+BUDGET_MAX_FRAC_PP = 2.0
+BUDGET_MAX_REL = 0.10
+REQUIRED_CRITERIA = ("charge_fraction_max_change_pp_le_2", "visible_NIR_radiance_relative_change_le_10pct", "main_nonweak_line_change_le_10pct", "key_line_ratio_change_le_10pct", "tagged_cascade_effective_rate_change_le_10pct", "net_high_effective_rate_change_le_10pct")
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -250,6 +253,7 @@ def _metrics(ds: AtomicKineticDataset, solved: dict[str, Any], te: float, ne: fl
         "key_ratio_ArII_480p74_over_432p93": key_lines["ArII_480p74"] / max(key_lines["ArII_432p93"], 1e-300),
         "key_ratio_ArI_811p75_over_750p59": key_lines["ArI_811p75"] / max(key_lines["ArI_750p59"], 1e-300),
         "main_lines": [{"transition_id": tid, "radiance_W_m2_sr": rad} for tid, rad in main_lines],
+        "visible_line_radiances_W_m2_sr": {tid: rad for tid, (_wl, rad) in line_rad.items() if 300.0 <= _wl <= 900.0},
     }
 
 
@@ -288,10 +292,10 @@ def _compare(prev: dict[str, Any], nxt: dict[str, Any]) -> dict[str, Any]:
     max_frac_pp = max(abs(v) for v in frac_delta.values()) * 100.0
     vis_rel = _relative_change(prev["visible_NIR_300_900_line_sum_W_m2_sr"], nxt["visible_NIR_300_900_line_sum_W_m2_sr"])
     # main lines from prev non-weak visible; compare radiance relative change (same transition IDs)
-    prev_lines = {row["transition_id"]: row["radiance_W_m2_sr"] for row in prev["main_lines"]}
-    nxt_lines = {row["transition_id"]: row["radiance_W_m2_sr"] for row in nxt["main_lines"]}
-    common = sorted(set(prev_lines) & set(nxt_lines))
-    line_changes = {tid: _relative_change(prev_lines[tid], nxt_lines[tid]) for tid in common}
+    prev_all = prev.get("visible_line_radiances_W_m2_sr", {row["transition_id"]: row["radiance_W_m2_sr"] for row in prev["main_lines"]})
+    nxt_all = nxt.get("visible_line_radiances_W_m2_sr", {row["transition_id"]: row["radiance_W_m2_sr"] for row in nxt["main_lines"]})
+    selected = sorted({row["transition_id"] for row in prev["main_lines"]} | {row["transition_id"] for row in nxt["main_lines"]})
+    line_changes = {tid: _relative_change(float(prev_all.get(tid, 0.0)), float(nxt_all.get(tid, 0.0))) for tid in selected}
     max_line_rel = max(line_changes.values()) if line_changes else 0.0
     ratio_keys = ("key_ratio_ArII_480p74_over_432p93", "key_ratio_ArI_811p75_over_750p59")
     ratio_changes = {k: _relative_change(prev[k], nxt[k]) for k in ratio_keys}
@@ -305,12 +309,12 @@ def _compare(prev: dict[str, Any], nxt: dict[str, Any]) -> dict[str, Any]:
     high_k_rel = _relative_change(high_k_prev, high_k_nxt)
     tagged_k_rel = _relative_change(k_prev, k_nxt)
     criteria = {
-        "charge_fraction_max_change_pp_le_2": max_frac_pp <= 2.0,
-        "visible_NIR_radiance_relative_change_le_10pct": vis_rel <= 0.10,
-        "main_nonweak_line_change_le_10pct": max_line_rel <= 0.10,
-        "key_line_ratio_change_le_10pct": max_ratio_rel <= 0.10,
-        "tagged_cascade_effective_rate_change_le_10pct": tagged_k_rel <= 0.10,
-        "net_high_effective_rate_change_le_10pct": high_k_rel <= 0.10,
+        "charge_fraction_max_change_pp_le_2": max_frac_pp <= BUDGET_MAX_FRAC_PP,
+        "visible_NIR_radiance_relative_change_le_10pct": vis_rel <= BUDGET_MAX_REL,
+        "main_nonweak_line_change_le_10pct": max_line_rel <= BUDGET_MAX_REL,
+        "key_line_ratio_change_le_10pct": max_ratio_rel <= BUDGET_MAX_REL,
+        "tagged_cascade_effective_rate_change_le_10pct": tagged_k_rel <= BUDGET_MAX_REL,
+        "net_high_effective_rate_change_le_10pct": high_k_rel <= BUDGET_MAX_REL,
     }
     return {
         "fraction_delta": frac_delta, "charge_fraction_max_change_pp": max_frac_pp,
@@ -419,7 +423,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "nonneg_and_conservation_criteria_met_everywhere": all(r["nonneg_and_conserved_all_variants"] for r in convergence_rows),
         "state_set_convergence_reported_for_every_condition": len(convergence_rows) == len(conds),
         "superlevel_and_dr_allocation_sensitivity_reported": len(sensitivity_rows) == len(conds),
-        "strict_budget_not_relaxed": True,
+        "strict_budget_not_relaxed": (
+            all(set(r[tag]["criteria"].keys()) == set(REQUIRED_CRITERIA) for r in convergence_rows for tag in ("extension_1_l_class_M0_to_M1", "extension_2_n_band_M1_to_M2"))
+            and BUDGET_MAX_FRAC_PP == 2.0 and BUDGET_MAX_REL == 0.10
+        ),
     }
     summary = {
         "milestone": "CR v1 phase 2: targeted convergence on fixed 164-state model with two independent state-set extensions, tagged RR cascade survival, and superlevel/DR-allocation sensitivity",
@@ -428,9 +435,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "model": {"source_dataset": s_asm["dataset"], "variants": structure},
         "conditions": conds,
         "convergence_budget": {
-            "charge_fraction_max_change_pp": 2.0, "visible_NIR_radiance_relative_change": 0.10,
-            "main_nonweak_line_relative_change": 0.10, "key_line_ratio_relative_change": 0.10,
-            "high_state_effective_rate_relative_change": 0.10, "note": "研究级数值收敛预算，不是实验准确度；不得以降低门槛换取全通过。",
+            "charge_fraction_max_change_pp": BUDGET_MAX_FRAC_PP, "visible_NIR_radiance_relative_change": BUDGET_MAX_REL,
+            "main_nonweak_line_relative_change": BUDGET_MAX_REL, "key_line_ratio_relative_change": BUDGET_MAX_REL,
+            "high_state_effective_rate_relative_change": BUDGET_MAX_REL, "note": "研究级数值收敛预算，不是实验准确度；不得以降低门槛换取全通过。",
         },
         "dimensionless_protocol": {
             "extension_1": "M0_reduced -> M1_plus_fg: add f/g superlevels (l-class extension)",
@@ -441,7 +448,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "converged_condition_count": len(converged_conditions), "converged_conditions": converged_conditions, "failed_conditions": failed_conditions,
         "sensitivity_rows": sensitivity_rows,
         "rr_channel_sum_audit": rr_check,
-        "reference_condition_full": {"condition": "fixed_Te2_ne1e+17", "M2_full_CRv1": next(m for m in results["M2_full_CRv1"] if m["condition"] == "fixed_Te2_ne1e+17")},
+        "reference_condition_full": {"condition": "fixed_Te2_ne1e+17", "M2_full_CRv1": {k: v for k, v in next(m for m in results["M2_full_CRv1"] if m["condition"] == "fixed_Te2_ne1e+17").items() if k != "visible_line_radiances_W_m2_sr"}},
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
     }

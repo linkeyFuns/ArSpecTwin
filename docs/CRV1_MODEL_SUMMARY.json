@@ -1,22 +1,22 @@
 {
   "milestone": "CR v1 first research recommended model: fixed 164-state dataset, restricted applicability domain, sensitivity variants, replayable entry",
   "date": "2026-12-25",
-  "run_id": "2f302b13c623",
-  "output_root": "outputs/akd01-akd07/runs/crv1_release-2f302b13c623",
-  "elapsed_s": 0.6278814000252169,
+  "run_id": "e2f503dd5a6c",
+  "output_root": "outputs/akd01-akd07/runs/crv1_release-e2f503dd5a6c",
+  "elapsed_s": 0.5904266999859829,
   "research_only": true,
   "production_admission": false,
   "model_hash": {
     "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
-    "assembly_run_id": "8f46d85bdcd1",
-    "convergence_run_id": "8286f8371789"
+    "assembly_run_id": "f8db8798bb4d",
+    "convergence_run_id": "37ea59b07efe"
   },
   "recommended_model": {
-    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
     "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_provenance.csv",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_provenance.csv",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
     "level_count": 164,
     "transition_count": 4762,
@@ -43,37 +43,37 @@
   },
   "variants": {
     "recommended": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
       "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
       "description": "CR v1 recommended 164-state research model (full 13 superlevels, coherent tier15 RR, Arnold DR ground allocation, AKD87/88/dense whitelist)"
     },
     "M0_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_M0_reduced_superlevels_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M0_reduced_superlevels_dataset.json",
       "dataset_sha256": "96758d1aaf554e05c40a359e589586cac481d563494d15a5195f27c05bd9ff82",
       "description": "CR v1 sensitivity/state-set variant M0_reduced"
     },
     "M1_plus_fg": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_M1_plus_fg_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_M1_plus_fg_dataset.json",
       "dataset_sha256": "7ced43058470c40f27ed996038dc46d7f65881db738606752fa874f8cdbe5568",
       "description": "CR v1 sensitivity/state-set variant M1_plus_fg"
     },
     "M2_full_CRv1": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-8f46d85bdcd1/crv1_164state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
       "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
       "description": "CR v1 sensitivity/state-set variant M2_full_CRv1"
     },
     "S_superlevel_x0p5": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_S_superlevel_rates_x0p5_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x0p5_dataset.json",
       "dataset_sha256": "092e4d88479413b0271987d892abc81fdf9591a91eab56a05186c1a203e6eeaf",
       "description": "CR v1 sensitivity/state-set variant S_superlevel_x0p5"
     },
     "S_superlevel_x2p0": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_S_superlevel_rates_x2p0_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_S_superlevel_rates_x2p0_dataset.json",
       "dataset_sha256": "1af5b5d478da85b6800f9a8d666bfc62d2c9bc1c837f07bbc07e3977681f75e9",
       "description": "CR v1 sensitivity/state-set variant S_superlevel_x2p0"
     },
     "S_DR_4s_allocation": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-8286f8371789/crv1_DR4sAlloc_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_convergence-37ea59b07efe/crv1_DR4sAlloc_dataset.json",
       "dataset_sha256": "5876b4a0b1dd640cb7fbd480eca65ed24847c8e844f7db393fe8d939695b8ac6",
       "description": "CR v1 sensitivity/state-set variant S_DR_4s_allocation"
     }
@@ -84,11 +84,11 @@
     "fixed_inputs": {
       "crv1_assembly_summary": {
         "path": "docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
-        "sha256": "441e643acd6909f76fc359df349ae92754ee74943ce7dfbb5a0f52c4059164b1"
+        "sha256": "55a617ef8387124c1e88e26d7dfd686d5cf308fc46a934b6d8e205fb539045af"
       },
       "crv1_convergence_summary": {
         "path": "docs/CRV1_CONVERGENCE_SUMMARY.json",
-        "sha256": "896756949c4b4d72e8b6f1d087185d4ba2c3331dda28810d5d31620f89e71d77"
+        "sha256": "51b20c1a43a4c2e4cbd8e5c2b884fa08010233bfa87d7e8dbc655ce6d24a3f7d"
       },
       "tier15_rr_csv": {
         "path": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
@@ -97,6 +97,10 @@
       "tier15_rr_lev": {
         "path": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d/akd57_tier15_high_l.lev",
         "sha256": "5750f557879507f81707430cd12fb30cd4f3ecfe18f153f6c8b844d639437957"
+      },
+      "akd104_fac_input_backup_manifest": {
+        "path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/fac_input_and_backup_manifest.json",
+        "sha256": "68c101cc891e8276a82ce699da987fbc9faeec28e8566c715cbce8012231c9eb"
       },
       "akd96_dr_summary": {
         "path": "docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json",
@@ -112,8 +116,8 @@
       }
     },
     "reference_output": {
-      "path": "outputs/akd01-akd07/runs/crv1_release-2f302b13c623/crv1_reference_populations_lines.json",
-      "sha256": "3db3f89e3cb5b0a82104712c1de501ab4043f66cb4651948d2cc20641fb8b4ca",
+      "path": "outputs/akd01-akd07/runs/crv1_release-e2f503dd5a6c/crv1_reference_populations_lines.json",
+      "sha256": "69192a7e225347ab3865e26b427344bb054c75f8f8153f8a8d9baab29daa9c7c",
       "condition": "Te=2 eV, ne=1e17 m^-3, total=1e18 m^-3, fixed_ne"
     }
   },
@@ -389,7 +393,7 @@
       "charge_fraction_max_change_pp_M1_M2": 2.496830136459116,
       "visible_NIR_relative_change_M0_M1": 0.03157849645733536,
       "visible_NIR_relative_change_M1_M2": 0.01181747224596067,
-      "main_line_max_relative_change_M0_M1": 0.26652183563472887,
+      "main_line_max_relative_change_M0_M1": 0.26683497323594846,
       "main_line_max_relative_change_M1_M2": 0.08503075272092746,
       "key_ratio_max_relative_change_M0_M1": 0.5293345397492272,
       "key_ratio_max_relative_change_M1_M2": 0.1472892438923318,
@@ -628,6 +632,7 @@
     "failed_conditions_not_hidden": true,
     "acceptance_table_complete": true,
     "local_backup_manifest_verified": true,
+    "akd104_fac_manifest_hash_present": true,
     "sensitivity_scenarios_present": true,
     "contract_v2_blob_unchanged": true,
     "no_production_admission_or_default_replacement": true,

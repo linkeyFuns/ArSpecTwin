@@ -30,6 +30,9 @@ TARGETED_TESTS = (
     "tests/test_akd43_44_ar2_4d4f_487p99.py",
     "tests/test_akd41_rr_dr_decomposition.py",
     "tests/test_akd31_38_science.py",
+    "tests/test_akd81_92_physics_benchmarks.py",
+    "tests/test_akd93_104_closure.py",
+    "tests/test_crv1_closure.py",
 )
 
 

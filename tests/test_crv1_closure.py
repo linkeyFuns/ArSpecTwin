@@ -37,6 +37,11 @@ def test_crv1_assembly_164_states_and_single_rr_set() -> None:
     assert audit["missing_provenance_count"] == 0
     assert audit["old_dr_removed_ids"] == ["dr:ArII:T01->ArI:T02", "dr:ArII:T02->ArI:T04"]
     assert audit["arnold_dr_process_count"] == 2
+    miss = s["missing_A_target_line_audit"]
+    assert miss["open_missing_A_count"] == 19
+    assert miss["remaining_after_removed_high_impact_count"] == 16
+    assert miss["target_band_priority_remaining_count"] >= 1
+    assert len(miss["removed_akd104_fac_repairs"]) == 3
 
 
 def test_crv1_akd99_global_matching_ambiguity_preserved() -> None:

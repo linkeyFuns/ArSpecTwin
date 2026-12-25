@@ -86,6 +86,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     ]
     contract_blob = _git(["hash-object", "src/arspectwin/spectra/contract_v2.py"]).get("stdout")
     backup_files = s104.get("local_backup_manifest", {}).get("files", [])
+    fac_manifests = sorted((ROOT / "outputs/akd01-akd07/runs").glob("akd104-*/fac_input_and_backup_manifest.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+    fac_manifest_path = fac_manifests[0] if fac_manifests else None
     backup_verified = []
     for rec in backup_files:
         pth = ROOT / rec.get("path", "")
@@ -96,6 +98,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "crv1_convergence_summary": {"path": "docs/CRV1_CONVERGENCE_SUMMARY.json", "sha256": sha256_file(CONVERGENCE_SUMMARY)},
         "tier15_rr_csv": {"path": s98["source_rr"]["rr_csv"], "sha256": sha256_file(ROOT / s98["source_rr"]["rr_csv"])},
         "tier15_rr_lev": {"path": s98["source_rr"]["lev"], "sha256": sha256_file(ROOT / s98["source_rr"]["lev"])},
+        "akd104_fac_input_backup_manifest": {"path": fac_manifest_path.relative_to(ROOT).as_posix() if fac_manifest_path else "", "sha256": sha256_file(fac_manifest_path) if fac_manifest_path else None},
         "akd96_dr_summary": {"path": "docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json", "sha256": sha256_file(AKD96_SUMMARY)},
         "akd98_superlevel_summary": {"path": "docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json", "sha256": sha256_file(AKD98_SUMMARY)},
         "local_backup_manifest": {"path": s104.get("local_backup_manifest", {}).get("policy", ""), "note": "AKD-104 local backup manifest remains local-only; raw PDF/OCR hashes recorded there"},
@@ -107,9 +110,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "failed_conditions_not_hidden": all(r["failed_criteria"] for r in domain_rows if not r["converged"]),
         "acceptance_table_complete": len(acceptance) >= 8,
         "local_backup_manifest_verified": len(backup_verified) > 0 and all(item["exists_and_hash_match"] and item["local_only"] for item in backup_verified),
+        "akd104_fac_manifest_hash_present": fac_manifest_path is not None and sha256_file(fac_manifest_path) == fixed_inputs["akd104_fac_input_backup_manifest"]["sha256"],
         "sensitivity_scenarios_present": all(k in variants for k in ("S_superlevel_x0p5", "S_superlevel_x2p0", "S_DR_4s_allocation")),
         "contract_v2_blob_unchanged": contract_blob == CONTRACT_EXPECTED_BLOB,
-        "no_production_admission_or_default_replacement": s104.get("production_admission") is False and all(s_conv.get("production_admission") is False for _ in [0]),
+        "no_production_admission_or_default_replacement": s104.get("production_admission") is False and s_conv.get("production_admission") is False and not [ln for ln in _git(["diff", "--name-only", "b0c58ba", "--", "src", "backend"]).get("stdout", "").splitlines() if ln.strip()],
         "independent_review_pending_not_auto_marked": True,
     }
     summary = {
