@@ -1,14 +1,11 @@
 {
-  "date": "2026-12-25T02:45:05.120871+00:00",
-  "git_head": "5796433a612a98b21de2f57679c8b96141100059",
+  "date": "2026-12-25T02:49:14.614091+00:00",
+  "git_head": "6aadfe2de75d61e77d0e6706ec51f569045c48ed",
   "git_status_short": [
-    "M docs/CRV1_CONVERGENCE_SUMMARY.json",
-    " M docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
+    "M docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
     " M docs/CRV1_MODEL_SUMMARY.json",
     " M docs/CRV1_REPORT.zh.md",
-    " M scripts/run_akd66_repo_checks.py",
     " M scripts/run_crv1_assembly.py",
-    " M scripts/run_crv1_convergence.py",
     " M scripts/run_crv1_release.py",
     " M tests/test_crv1_closure.py",
     "?? data/catalog/"
@@ -20,7 +17,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.138,
+      "elapsed_s": 0.142,
       "output_tail": [
         "All checks passed!"
       ]
@@ -36,16 +33,16 @@
     "targeted_pytest": {
       "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py tests/test_akd81_92_physics_benchmarks.py tests/test_akd93_104_closure.py tests/test_crv1_closure.py -q",
       "returncode": 0,
-      "elapsed_s": 44.692,
+      "elapsed_s": 48.4,
       "output_tail": [
         "...................................................                      [100%]",
-        "51 passed in 43.54s"
+        "51 passed in 47.14s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 33.771,
+      "elapsed_s": 33.63,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -53,14 +50,14 @@
         "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
         "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
         "",
-        "\u001b[32m✓ built in 196ms\u001b[39m",
+        "\u001b[32m✓ built in 205ms\u001b[39m",
         "Full-stack verification passed."
       ]
     },
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.232,
+      "elapsed_s": 0.237,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -68,7 +65,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 14.494,
+      "elapsed_s": 15.177,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -77,7 +74,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 2.59,
+      "elapsed_s": 2.896,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

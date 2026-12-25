@@ -1,22 +1,22 @@
 {
   "milestone": "CR v1 first research recommended model: fixed 164-state dataset, restricted applicability domain, sensitivity variants, replayable entry",
   "date": "2026-12-25",
-  "run_id": "e2f503dd5a6c",
-  "output_root": "outputs/akd01-akd07/runs/crv1_release-e2f503dd5a6c",
-  "elapsed_s": 0.5904266999859829,
+  "run_id": "10dbd5e11564",
+  "output_root": "outputs/akd01-akd07/runs/crv1_release-10dbd5e11564",
+  "elapsed_s": 0.8192145999928471,
   "research_only": true,
   "production_admission": false,
   "model_hash": {
     "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
-    "assembly_run_id": "f8db8798bb4d",
+    "assembly_run_id": "a31bd94d7358",
     "convergence_run_id": "37ea59b07efe"
   },
   "recommended_model": {
-    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
     "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_provenance.csv",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_provenance.csv",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
     "level_count": 164,
     "transition_count": 4762,
@@ -43,7 +43,7 @@
   },
   "variants": {
     "recommended": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
       "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
       "description": "CR v1 recommended 164-state research model (full 13 superlevels, coherent tier15 RR, Arnold DR ground allocation, AKD87/88/dense whitelist)"
     },
@@ -84,7 +84,7 @@
     "fixed_inputs": {
       "crv1_assembly_summary": {
         "path": "docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json",
-        "sha256": "55a617ef8387124c1e88e26d7dfd686d5cf308fc46a934b6d8e205fb539045af"
+        "sha256": "2a3dc995d404c574947d51b2ad06f62947135d90c1873e0aa90b4b6f9b1706ca"
       },
       "crv1_convergence_summary": {
         "path": "docs/CRV1_CONVERGENCE_SUMMARY.json",
@@ -116,8 +116,8 @@
       }
     },
     "reference_output": {
-      "path": "outputs/akd01-akd07/runs/crv1_release-e2f503dd5a6c/crv1_reference_populations_lines.json",
-      "sha256": "69192a7e225347ab3865e26b427344bb054c75f8f8153f8a8d9baab29daa9c7c",
+      "path": "outputs/akd01-akd07/runs/crv1_release-10dbd5e11564/crv1_reference_populations_lines.json",
+      "sha256": "eab08dd5424488f0cc914e780fcf8c0c278c5c51006a532bb7bbed80f61e2c20",
       "condition": "Te=2 eV, ne=1e17 m^-3, total=1e18 m^-3, fixed_ne"
     }
   },

@@ -521,6 +521,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "rr_native_parent_channel_sums": rr_build["native_summary"],
             "rr_grid_channel_sum_diagnostic": rr_build["grid_checks"],
             "unmatched_explicit_raw_mapped_to_superlevel": rr_build["unmatched_explicit_mapped_to_superlevel"],
+            "unmatched_explicit_raw_mapped_to_superlevel_target": "ArI:AKD98_S5_6_p",
             "akd87_new_level_count": len(new_levels), "akd87_new_transition_count": len(new_trans_87), "akd87_new_process_count": len(new_procs_87),
             "dense_override_count": replaced_dense, "akd88_whitelist_transition_count": len(wl_trans_88), "akd88_whitelist_process_count": len(wl_procs_88),
             "old_dr_removed_ids": sorted(old_dr_ids), "arnold_dr_process_count": sum(1 for p in ds.processes if p.process_id.startswith("arnold_dr:")),

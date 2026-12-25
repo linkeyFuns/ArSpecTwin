@@ -86,8 +86,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     ]
     contract_blob = _git(["hash-object", "src/arspectwin/spectra/contract_v2.py"]).get("stdout")
     backup_files = s104.get("local_backup_manifest", {}).get("files", [])
-    fac_manifests = sorted((ROOT / "outputs/akd01-akd07/runs").glob("akd104-*/fac_input_and_backup_manifest.json"), key=lambda x: x.stat().st_mtime, reverse=True)
-    fac_manifest_path = fac_manifests[0] if fac_manifests else None
+    fac_manifest_rel = s104.get("fac_manifest_path")
+    fac_manifest_path = ROOT / fac_manifest_rel if fac_manifest_rel else None
+    if fac_manifest_path is not None and not fac_manifest_path.is_file():
+        fac_manifest_path = None
     backup_verified = []
     for rec in backup_files:
         pth = ROOT / rec.get("path", "")
@@ -113,8 +115,14 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "akd104_fac_manifest_hash_present": fac_manifest_path is not None and sha256_file(fac_manifest_path) == fixed_inputs["akd104_fac_input_backup_manifest"]["sha256"],
         "sensitivity_scenarios_present": all(k in variants for k in ("S_superlevel_x0p5", "S_superlevel_x2p0", "S_DR_4s_allocation")),
         "contract_v2_blob_unchanged": contract_blob == CONTRACT_EXPECTED_BLOB,
-        "no_production_admission_or_default_replacement": s104.get("production_admission") is False and s_conv.get("production_admission") is False and not [ln for ln in _git(["diff", "--name-only", "b0c58ba", "--", "src", "backend"]).get("stdout", "").splitlines() if ln.strip()],
-        "independent_review_pending_not_auto_marked": True,
+        "no_production_admission_or_default_replacement": (
+            s104.get("production_admission") is False
+            and s_conv.get("production_admission") is False
+            and _git(["diff", "--name-only", "b0c58ba", "--", "src", "backend"]).get("returncode") == 0
+            and not [ln for ln in _git(["diff", "--name-only", "b0c58ba", "--", "src", "backend"]).get("stdout", "").splitlines() if ln.strip()]
+            and _git(["status", "--porcelain", "--", "src", "backend"]).get("returncode") == 0
+            and not [ln for ln in _git(["status", "--porcelain", "--", "src", "backend"]).get("stdout", "").splitlines() if ln.strip()]
+        ),
     }
     summary = {
         "milestone": "CR v1 first research recommended model: fixed 164-state dataset, restricted applicability domain, sensitivity variants, replayable entry",
@@ -155,6 +163,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         ],
         "status": "PASS_RESEARCH_CANDIDATE_CRV1" if all(checks.values()) else "CHECK",
     }
+    summary["checks"]["independent_review_pending_not_auto_marked"] = (
+        summary["independent_review_status"] == "PENDING_FIXED_COMMIT_REVIEW"
+        and "reviewed" not in summary["independent_review_status"].lower()
+    )
+    summary["status"] = "PASS_RESEARCH_CANDIDATE_CRV1" if all(summary["checks"].values()) else "CHECK"
     write_csv(output_dir / "crv1_acceptance_table.csv", [{k: str(v) for k, v in row.items()} for row in acceptance])
     write_csv(output_dir / "crv1_applicability_error_bounds.csv", [{k: (str(v) if not isinstance(v, list) else ";".join(v)) for k, v in row.items()} for row in domain_rows])
     write_json(output_dir / "summary.json", summary)

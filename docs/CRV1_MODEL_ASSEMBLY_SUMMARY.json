@@ -1,15 +1,15 @@
 {
   "milestone": "CR v1 phase 1: fixed 164-state unified research dataset assembly with coherent tier15 RR and whitelisted legacy data",
   "date": "2026-12-25",
-  "run_id": "f8db8798bb4d",
-  "output_root": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d",
-  "elapsed_s": 1.604871000017738,
+  "run_id": "a31bd94d7358",
+  "output_root": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358",
+  "elapsed_s": 1.7620550999999978,
   "research_only": true,
   "production_admission": false,
   "dataset": {
-    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_dataset.json",
     "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
-    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-f8db8798bb4d/crv1_164state_provenance.csv",
+    "provenance_csv": "outputs/akd01-akd07/runs/crv1_assembly-a31bd94d7358/crv1_164state_provenance.csv",
     "provenance_sha256": "e041ec08deb83aa5c8a627e0614f7606762b752fa766de88b2ec879db0bda607",
     "level_count": 164,
     "transition_count": 4762,
@@ -189,6 +189,7 @@
     "unmatched_explicit_raw_mapped_to_superlevel": [
       610
     ],
+    "unmatched_explicit_raw_mapped_to_superlevel_target": "ArI:AKD98_S5_6_p",
     "akd87_new_level_count": 12,
     "akd87_new_transition_count": 79,
     "akd87_new_process_count": 978,

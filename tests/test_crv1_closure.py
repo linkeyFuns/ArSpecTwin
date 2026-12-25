@@ -42,6 +42,9 @@ def test_crv1_assembly_164_states_and_single_rr_set() -> None:
     assert miss["remaining_after_removed_high_impact_count"] == 16
     assert miss["target_band_priority_remaining_count"] >= 1
     assert len(miss["removed_akd104_fac_repairs"]) == 3
+    s99 = _load("AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json")
+    expected_ids = {r["transition_id"] for r in s99["missing_A_repair"]["repair_rows"]}
+    assert {r["transition_id"] for r in miss["rows"]} == expected_ids
 
 
 def test_crv1_akd99_global_matching_ambiguity_preserved() -> None:
