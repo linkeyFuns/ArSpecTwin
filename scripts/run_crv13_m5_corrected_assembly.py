@@ -59,7 +59,7 @@ def _identity_corrected_mapping(src: dict[str, Any], model_groups: dict[tuple[st
             "swap_indices": list(SWAP_LEVEL_INDICES),
             "old_mapping": {str(SWAP_LEVEL_INDICES[0]): first, str(SWAP_LEVEL_INDICES[1]): second},
             "new_mapping": {str(SWAP_LEVEL_INDICES[0]): second, str(SWAP_LEVEL_INDICES[1]): first},
-            "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3 (chunk2/3 split group 2); same swap applies to supplementary chunk1 split group 2",
+            "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3; actual assembly sources affected are chunk2/chunk3 split group 2 at compact indices 70/71; the supplementary chunk1 split group 2 has the same swapped pair at compact indices 68/69 (detected and corrected per structure in the M5-02 identity audit)",
         }
     return mapping, override
 

@@ -76,7 +76,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         restored = sha256_file(target)
         assets.append({**entry, "sha256": digest, "bytes": source.stat().st_size, "canonical_relpath": restore_rel, "restored_sha256": restored, "restore_verified": restored == digest})
     checks = {
-        "assets_present": len(assets) >= 39,
+        "assets_present": len(assets) == 40,
         "all_restore_hashes_match": all(item["restore_verified"] for item in assets),
         "corrected_datasets_included": sum(1 for item in assets if item["kind"] == "cr_dataset") == 5,
         "tracked_summaries_included": sum(1 for item in assets if item["kind"] == "tracked_summary") == len(SUMMARY_NAMES),

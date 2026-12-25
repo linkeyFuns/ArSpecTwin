@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M5-02 corrected M4 high-high CE assembly: basis-mixing identity swap for 9g J=8 r2/r3 in split group 2",
   "date": "2026-12-26",
-  "run_id": "5be3372b1a19",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-5be3372b1a19",
-  "elapsed_s": 31.209608700009994,
+  "run_id": "3ec9b2870287",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287",
+  "elapsed_s": 27.606564300018363,
   "research_only": true,
   "production_admission": false,
   "m4_reference_models": {
@@ -207,7 +207,7 @@
           "70": "ArI:CRV11_G9_tj8_r3",
           "71": "ArI:CRV11_G9_tj8_r2"
         },
-        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3 (chunk2/3 split group 2); same swap applies to supplementary chunk1 split group 2"
+        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3; actual assembly sources affected are chunk2/chunk3 split group 2 at compact indices 70/71; the supplementary chunk1 split group 2 has the same swapped pair at compact indices 68/69 (detected and corrected per structure in the M5-02 identity audit)"
       },
       {
         "chunk": 3,
@@ -225,7 +225,7 @@
           "70": "ArI:CRV11_G9_tj8_r3",
           "71": "ArI:CRV11_G9_tj8_r2"
         },
-        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3 (chunk2/3 split group 2); same swap applies to supplementary chunk1 split group 2"
+        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3; actual assembly sources affected are chunk2/chunk3 split group 2 at compact indices 70/71; the supplementary chunk1 split group 2 has the same swapped pair at compact indices 68/69 (detected and corrected per structure in the M5-02 identity audit)"
       }
     ]
   },
@@ -235,28 +235,28 @@
   "expected_pairs_total": 12384,
   "models": {
     "M5E20_hh_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-5be3372b1a19/M5E20_hh_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5E20_hh_explicit_dataset.json",
       "dataset_sha256": "a33a8a82e4a65c171f6d529f704400b200ba00aef8d1b71d2eb277537f8de93f",
       "level_count": 560,
       "transition_count": 86260,
       "process_count": 97055
     },
     "M5E15_hh_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-5be3372b1a19/M5E15_hh_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5E15_hh_explicit_dataset.json",
       "dataset_sha256": "d43def018975c84e9ed4be29ab32a57ce8dc5ecb3c65f659e52e65946e283b2c",
       "level_count": 430,
       "transition_count": 46454,
       "process_count": 70015
     },
     "M5R20_hh_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-5be3372b1a19/M5R20_hh_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5R20_hh_reduced_dataset.json",
       "dataset_sha256": "7603452750918f99c7fdc8bef706fc0576d00d7748c6fda193f24fbb52f71576",
       "level_count": 306,
       "transition_count": 22114,
       "process_count": 44223
     },
     "M5R15_hh_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-5be3372b1a19/M5R15_hh_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5R15_hh_reduced_dataset.json",
       "dataset_sha256": "b5d9e64d9c5e20a248051eddbbd5669242d95cbb302f1c7f8d20539da6804ff5",
       "level_count": 303,
       "transition_count": 21477,

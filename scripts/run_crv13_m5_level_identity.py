@@ -178,6 +178,54 @@ def mapping_inverse_lookup(
     return None
 
 
+def _analyze_with_detected_swap(
+    lev_path: Path,
+    basis_path: Path,
+    groups: dict[tuple[str, int], list[Any]],
+    fast_eigen: dict[int, dict[str, Any]],
+    fast_model_to_index: dict[str, int],
+    fast_eigen_mapped: set[int],
+) -> tuple[dict[str, Any], dict[int, str], dict[int, dict[str, Any]], dict[str, Any] | None]:
+    """Analyze raw energy-rank mapping; if exactly two levels are mutually mis-assigned, swap them and record the correction."""
+    raw_summary, raw_mapping, raw_by_index = _analyze_structure(lev_path, basis_path, groups, fast_eigen, fast_model_to_index, fast_eigen_mapped)
+    mismatched = sorted((row for row in raw_summary["levels"] if not row["best_match_is_mapped_state"]), key=lambda row: row["level_index"])
+    if not mismatched:
+        return raw_summary, raw_mapping, raw_by_index, None
+    if len(mismatched) != 2:
+        raise ValueError(f"expected 0 or 2 mismatched levels in {lev_path}, found {len(mismatched)}")
+    left, right = mismatched
+    swapped_ok = (
+        left["best_match_model_state"] == right["model_state"]
+        and right["best_match_model_state"] == left["model_state"]
+        and {left["model_state"], right["model_state"]} == {left["best_match_model_state"], right["best_match_model_state"]}
+    )
+    if not swapped_ok:
+        raise ValueError(f"mismatched levels in {lev_path} are not a simple mutual swap: {left} / {right}")
+    swap = (left["level_index"], right["level_index"])
+    corrected, mapping, by_index = _analyze_structure(lev_path, basis_path, groups, fast_eigen, fast_model_to_index, fast_eigen_mapped, swap_indices=swap)
+    if corrected["best_match_mismatch_count"] != 0 or not corrected["bijection_best_matches"]:
+        raise ValueError(f"swap correction did not resolve mapping mismatches for {lev_path}")
+    raw_rows = [row for row in raw_summary["levels"] if row["level_index"] in swap]
+    corrected["raw_energy_rank_mapping"] = {
+        "best_match_mismatch_count": raw_summary["best_match_mismatch_count"],
+        "min_self_overlap": raw_summary["min_self_overlap"],
+        "swapped_level_rows": raw_rows,
+        "corrected_best_match_mismatch_count": corrected["best_match_mismatch_count"],
+        "corrected_min_self_overlap": corrected["min_self_overlap"],
+    }
+    correction = {
+        "structure": None,
+        "swap_indices": list(swap),
+        "raw_mismatch_count": raw_summary["best_match_mismatch_count"],
+        "corrected_mismatch_count": corrected["best_match_mismatch_count"],
+        "raw_self_overlaps": {str(row["level_index"]): row["self_overlap_with_fast_eigenstate"] for row in raw_rows},
+        "raw_best_matches": {str(row["level_index"]): row["best_match_model_state"] for row in raw_rows},
+        "corrected_self_overlaps": {str(row["level_index"]): row["self_overlap_with_fast_eigenstate"] for row in corrected["levels"] if row["level_index"] in swap},
+        "reason": "basis-mixing overlap identifies the two mapped states as mutually swapped by the energy-rank rule (raw self-overlap low vs best overlap of the crossed partner); corrected mapping follows maximum mixing overlap.",
+    }
+    return corrected, mapping, by_index, correction
+
+
 def _extract_pairs(
     lev_path: Path,
     cer_path: Path,
@@ -364,39 +412,22 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     structure_results: dict[str, dict[str, Any]] = {}
     structure_maps: dict[str, dict[int, str]] = {}
     structure_by_index: dict[str, dict[int, dict[str, Any]]] = {}
+    structure_swap_indices: dict[str, tuple[int, int] | None] = {}
     mapping_corrections: list[dict[str, Any]] = []
     for src in actual_sources:
         sid = src["structure_id"]
         if sid in structure_results:
             continue
-        raw_summary, _raw_mapping, _raw_by_index = _analyze_structure(src["lev"], src["basis"], groups, fast_eigen, fast_model_to_index, fast_eigen_mapped)
-        swap = (70, 71) if sid.endswith("split_group2") else None
-        if swap is not None:
-            summary, mapping, by_index = _analyze_structure(src["lev"], src["basis"], groups, fast_eigen, fast_model_to_index, fast_eigen_mapped, swap_indices=swap)
-            raw_swapped_rows = [row for row in raw_summary["levels"] if row["level_index"] in swap]
-            summary["raw_energy_rank_mapping"] = {
-                "best_match_mismatch_count": raw_summary["best_match_mismatch_count"],
-                "min_self_overlap": raw_summary["min_self_overlap"],
-                "swapped_level_rows": raw_swapped_rows,
-                "corrected_best_match_mismatch_count": summary["best_match_mismatch_count"],
-                "corrected_min_self_overlap": summary["min_self_overlap"],
-            }
-            mapping_corrections.append({
-                "structure": sid, "chunk": int(src["chunk"]), "part": src["part"],
-                "swap_indices": list(swap),
-                "raw_mismatch_count": raw_summary["best_match_mismatch_count"],
-                "corrected_mismatch_count": summary["best_match_mismatch_count"],
-                "raw_self_overlaps": {str(row["level_index"]): row["self_overlap_with_fast_eigenstate"] for row in raw_swapped_rows},
-                "raw_best_matches": {str(row["level_index"]): row["best_match_model_state"] for row in raw_swapped_rows},
-                "corrected_self_overlaps": {str(row["level_index"]): row["self_overlap_with_fast_eigenstate"] for row in summary["levels"] if row["level_index"] in swap},
-                "reason": "basis-mixing overlap identifies G9_tj8_r2/r3 as swapped by energy-rank mapping (self overlap 0.19 vs best overlap 0.98); corrected mapping follows maximum mixing overlap.",
-            })
+        summary, mapping, by_index, correction = _analyze_with_detected_swap(src["lev"], src["basis"], groups, fast_eigen, fast_model_to_index, fast_eigen_mapped)
+        if correction is not None:
+            mapping_corrections.append({**correction, "structure": sid, "structure_type": "actual", "chunk": int(src["chunk"]), "part": src["part"]})
+            structure_swap_indices[sid] = (correction["swap_indices"][0], correction["swap_indices"][1])
         else:
-            summary, mapping, by_index = raw_summary, _raw_mapping, _raw_by_index
+            structure_swap_indices[sid] = None
         structure_results[sid] = summary
         structure_maps[sid] = mapping
         structure_by_index[sid] = by_index
-    # supplementary full chunk2/chunk3 bases (not used in assembly due to split) for completeness
+    # supplementary split structures (chunk1 subgroups are only used for the cross-structure check; all split bases are verified)
     for chunk in (1, 2, 3):
         for group in (0, 1, 2):
             sid = f"chunk{chunk}_split_group{group}"
@@ -404,15 +435,13 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 continue
             lev = SPLIT_FROZEN / f"m4sp{chunk}_{group}.lev"
             basis = SPLIT_BASIS_DIR / f"m4sp{chunk}_{group}.basis"
-            if lev.is_file() and basis.is_file() and f"m4sp{chunk}_{group}.basis" in {p.name for p in SPLIT_BASIS_DIR.glob("*.basis")}:
-                raw_summary, _raw_mapping, _raw_by_index = _analyze_structure(lev, basis, groups, fast_eigen, fast_model_to_index, fast_eigen_mapped)
-                swap = (70, 71) if sid.endswith("split_group2") else None
-                if swap is not None:
-                    summary, mapping, by_index = _analyze_structure(lev, basis, groups, fast_eigen, fast_model_to_index, fast_eigen_mapped, swap_indices=swap)
-                    raw_swapped_rows = [row for row in raw_summary["levels"] if row["level_index"] in swap]
-                    summary["raw_energy_rank_mapping"] = {"best_match_mismatch_count": raw_summary["best_match_mismatch_count"], "min_self_overlap": raw_summary["min_self_overlap"], "swapped_level_rows": raw_swapped_rows, "corrected_best_match_mismatch_count": summary["best_match_mismatch_count"], "corrected_min_self_overlap": summary["min_self_overlap"]}
+            if lev.is_file() and basis.is_file():
+                summary, mapping, by_index, correction = _analyze_with_detected_swap(lev, basis, groups, fast_eigen, fast_model_to_index, fast_eigen_mapped)
+                if correction is not None:
+                    mapping_corrections.append({**correction, "structure": sid, "structure_type": "supplementary", "chunk": chunk, "part": f"split_group_{group}"})
+                    structure_swap_indices[sid] = (correction["swap_indices"][0], correction["swap_indices"][1])
                 else:
-                    summary, mapping, by_index = raw_summary, _raw_mapping, _raw_by_index
+                    structure_swap_indices[sid] = None
                 structure_results[sid] = summary
                 structure_maps[sid] = mapping
                 structure_by_index[sid] = by_index
@@ -477,7 +506,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         for group in range(3):
             direction_specs.append((f"chunk{chunk}_split_group{group}", chunk, f"split_group_{group}", SPLIT_FROZEN / f"m4sp{chunk}_{group}.lev", SPLIT_FROZEN / f"m4sp{chunk}_{group}_bf.cer", SPLIT_FROZEN / f"m4sp{chunk}_{group}_fb.cer"))
     for sid, chunk, part, lev, bf_path, fb_path in direction_specs:
-        swap = (70, 71) if part == "split_group_2" else None
+        swap = structure_swap_indices.get(sid)
         left, left_stats = _extract_pairs(lev, bf_path, groups, model_levels, swap_indices=swap)
         right, right_stats = _extract_pairs(lev, fb_path, groups, model_levels, swap_indices=swap)
         comparison = _compare_rate_sets(left, right)
@@ -498,7 +527,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         cer = SPLIT_FROZEN / f"m4sp1_{group}_fb.cer"
         if not lev.is_file() or not cer.is_file():
             continue
-        swap = (70, 71) if group == 2 else None
+        swap = structure_swap_indices.get(f"chunk1_split_group{group}")
         pairs, stats = _extract_pairs(lev, cer, groups, model_levels, swap_indices=swap)
         split1_pairs.update(pairs)
         split1_stats.append({"group": group, "lev": lev.relative_to(ROOT).as_posix(), "cer": cer.relative_to(ROOT).as_posix(), **stats})
@@ -509,18 +538,23 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     }
     actual_ids = sorted({src["structure_id"] for src in actual_sources})
     identity_mismatch_total = sum(structure_results[sid]["best_match_mismatch_count"] for sid in actual_ids)
+    all_identity_mismatch_total = sum(item["best_match_mismatch_count"] for item in structure_results.values())
     raw_actual_mismatch = sum(structure_results[sid].get("raw_energy_rank_mapping", {}).get("best_match_mismatch_count", 0) for sid in actual_ids)
     min_actual_overlap = min(structure_results[sid]["min_self_overlap"] for sid in actual_ids)
+    min_all_overlap = min(item["min_self_overlap"] for item in structure_results.values())
     valid_direction = [item for item in direction_checks if item["comparison"]["common_pairs"] > 0]
     corrected_states = set()
     for item in mapping_corrections:
         corrected_states.update(v for v in item["raw_best_matches"].values() if v is not None)
+    actual_corrections = [item for item in mapping_corrections if item["structure_type"] == "actual"]
+    supplementary_corrections = [item for item in mapping_corrections if item["structure_type"] == "supplementary"]
     chunk3_group0_items = [item for item in direction_checks if item["structure"] == "chunk3_split_group0"]
     checks = {
         "all_actual_structures_have_basis": all(structure_results[sid]["basis"] for sid in actual_ids),
         "all_actual_structure_mappings_bijective": all(structure_results[sid]["bijection_best_matches"] and structure_results[sid]["best_match_mismatch_count"] == 0 for sid in actual_ids),
-        "mapping_identity_correction_closed": raw_actual_mismatch == 4 and identity_mismatch_total == 0 and corrected_states == {"ArI:CRV11_G9_tj8_r2", "ArI:CRV11_G9_tj8_r3"} and len(mapping_corrections) == 2,
-        "mixing_overlap_min_above_half": min_actual_overlap > 0.5,
+        "all_supplementary_structures_mapping_resolved": all(item["bijection_best_matches"] and item["best_match_mismatch_count"] == 0 for item in structure_results.values()),
+        "mapping_identity_correction_closed": raw_actual_mismatch == 4 and identity_mismatch_total == 0 and all_identity_mismatch_total == 0 and corrected_states == {"ArI:CRV11_G9_tj8_r2", "ArI:CRV11_G9_tj8_r3"} and len(actual_corrections) == 2 and len(supplementary_corrections) == 1 and supplementary_corrections[0]["structure"] == "chunk1_split_group2" and supplementary_corrections[0]["corrected_mismatch_count"] == 0,
+        "mixing_overlap_min_above_half": min_actual_overlap > 0.5 and min_all_overlap > 0.5,
         "flipped_pairs_identity_verified": len(flipped_rows) == 38 and flipped_identity_ok,
         "ce_column_formula_verified": len(formula_checks) == 8 and all(item["sampled_blocks"] >= 1 and item["max_relative_formula_error"] < 2e-4 and item["max_relative_model_vs_printed_rate_error"] < 1e-6 for item in formula_checks),
         "direction_argument_consistency_verified": len(valid_direction) >= 6 and all(item["comparison"]["common_pairs"] == item["comparison"]["left_pairs"] == item["comparison"]["right_pairs"] and item["comparison"]["total_abs_diff_over_total_reference"] < 0.05 for item in valid_direction),
@@ -532,7 +566,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "milestone": "CR v1.3 M5-02 FAC level-identity mixing-overlap evidence and independent CE rate verification",
         "date": "2026-12-26", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
-        "fast_structure": {"lev": FAST_LEV.relative_to(ROOT).as_posix(), "basis": FAST_BASIS.relative_to(ROOT).as_posix(), "level_count": len(fast_lev), "mapped_target_states": len(fast_map), "eigenstates": len(fast_eigen)},
+        "fast_structure": {"lev": FAST_LEV.relative_to(ROOT).as_posix(), "basis": FAST_BASIS.relative_to(ROOT).as_posix(), "level_count": len(fast_lev), "description": "fast structure table has 507 rows = 505 Ar I bound levels + 2 Ar II parent rows; mapped Ar I target states = 231 (ground + 230 HI_BASE/HI_FG levels)", "mapped_target_states": len(fast_map), "eigenstates": len(fast_eigen)},
         "mapping_rule": "configuration (normalized) + 2J + ascending energy rank within each (configuration, 2J) group; verified against basis-mixing overlaps",
         "actual_source_mapping_mismatch_total": identity_mismatch_total,
         "actual_source_min_self_overlap": min_actual_overlap,
@@ -541,7 +575,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "supplementary_split_structures": {sid: {k: v for k, v in structure_results[sid].items() if k != "levels"} for sid in sorted(structure_results) if sid not in actual_ids},
         "source_block_stats": source_stats,
         "mapping_identity_corrections": mapping_corrections,
+        "all_structure_mapping_mismatch_total_after_correction": all_identity_mismatch_total,
         "raw_actual_source_mapping_mismatch_total": raw_actual_mismatch,
+        "structure_swap_indices": {sid: (list(indices) if indices is not None else None) for sid, indices in sorted(structure_swap_indices.items())},
         "flipped_non_positive_gap_blocks": {"count": len(flipped_rows), "gap_zero_blocks": gap_zero_blocks, "all_endpoints_identity_verified": flipped_identity_ok, "rows": flipped_rows},
         "formula_checks": formula_checks,
         "direction_checks": direction_checks,
@@ -549,10 +585,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
-            "Basis-overlap evidence verifies that the energy-rank mapping with the G9_tj8_r2/r3 swap is the maximum-overlap assignment within each block for the compact/split active space; it does not replace an all-electron ab-initio structure or experimental level energies.",
-            "The raw M4 energy-rank mapping swapped G9_tj8_r2/r3 in the chunk2/chunk3 split group-2 structures (self-overlap 0.19 vs 0.98 for the basis-mixing assignment); M5 corrects this in the M5 corrected assembly and quantifies the 96 pairs/192 processes changed.",
-            "Compact/split structures omit low configurations (e.g. 4d/5d/3d subspaces) relative to the 505-level fast structure, so self-overlaps below 1 reflect omitted-configuration mixing; the lowest corrected self-overlaps are reported explicitly.",
-            "The chunk-1 full-vs-split comparison is a cross-structure rate sensitivity check (different active spaces), not an exact duplicate computation; bf/fb argument-order checks show small typical differences with larger relative deviations for weak blocks and are reported without forcing exact equality.",
+            "Basis-overlap evidence verifies that the energy-rank mapping with the detected mutual swap correction is the maximum-overlap assignment within each block for the compact/split active space; it does not replace an all-electron ab-initio structure or experimental level energies.",
+            "The raw M4 energy-rank mapping swapped G9_tj8_r2/r3 in the chunk2/chunk3 split group-2 structures (compact indices 70/71, raw self-overlap 0.19 vs 0.98 for the basis-mixing assignment) and in the supplementary chunk1 split group-2 structure (compact indices 68/69); M5 detects the swap per structure from the basis-overlap mismatch and corrects it in the M5 corrected assembly for the actual sources (96 pairs/192 processes changed).",
+            "Compact/split structures omit low configurations (e.g. 4d/5d/3d subspaces) relative to the fast structure (507 rows = 505 Ar I bound levels + 2 Ar II parent rows), so self-overlaps below 1 reflect omitted-configuration mixing; the lowest corrected self-overlaps are reported explicitly.",
+            "The chunk-1 full-vs-split comparison uses the corrected split mappings and remains a cross-structure rate sensitivity check (different active spaces), not an exact duplicate computation; bf/fb argument-order checks show small typical differences with larger relative deviations for weak blocks and are reported without forcing exact equality.",
             "All values are theoretical research candidates; no experimental validation.",
         ],
     }

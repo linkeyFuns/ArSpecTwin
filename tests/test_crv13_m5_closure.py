@@ -73,10 +73,19 @@ def test_m5_level_identity_if_present() -> None:
     assert actual == ["chunk0_full", "chunk1_full", "chunk2_split_group0", "chunk2_split_group1", "chunk2_split_group2", "chunk3_split_group0", "chunk3_split_group1", "chunk3_split_group2"]
     assert s["raw_actual_source_mapping_mismatch_total"] == 4
     assert s["actual_source_mapping_mismatch_total"] == 0
+    assert s["all_structure_mapping_mismatch_total_after_correction"] == 0
     assert all(item["best_match_mismatch_count"] == 0 and item["bijection_best_matches"] for item in s["structures"].values())
+    assert all(item["best_match_mismatch_count"] == 0 and item["bijection_best_matches"] for item in s["supplementary_split_structures"].values())
     assert s["actual_source_min_self_overlap"] > 0.5
     corrections = s["mapping_identity_corrections"]
-    assert len(corrections) == 2 and all(item["raw_mismatch_count"] == 2 and item["corrected_mismatch_count"] == 0 for item in corrections)
+    assert len(corrections) == 3
+    assert sum(1 for item in corrections if item["structure_type"] == "actual") == 2
+    assert sum(1 for item in corrections if item["structure_type"] == "supplementary") == 1
+    assert all(item["raw_mismatch_count"] == 2 and item["corrected_mismatch_count"] == 0 for item in corrections)
+    supp = next(item for item in corrections if item["structure_type"] == "supplementary")
+    assert supp["structure"] == "chunk1_split_group2" and supp["swap_indices"] == [68, 69]
+    assert s["supplementary_split_structures"]["chunk1_split_group2"]["best_match_mismatch_count"] == 0
+    assert s["supplementary_split_structures"]["chunk1_split_group2"]["swap_indices_applied"] == [68, 69]
     for item in corrections:
         assert set(item["raw_best_matches"].values()) <= {"ArI:CRV11_G9_tj8_r2", "ArI:CRV11_G9_tj8_r3"}
     flipped = s["flipped_non_positive_gap_blocks"]
@@ -89,6 +98,8 @@ def test_m5_level_identity_if_present() -> None:
     cross = s["chunk1_cross_structure_rate_check"]["comparison"]
     assert cross["common_pairs"] == 3168 and cross["left_pairs"] == cross["right_pairs"] == 3168
     assert cross["only_left_pairs"] == 0 and cross["only_right_pairs"] == 0
+    assert cross["total_abs_diff_over_total_reference"] == pytest.approx(0.007357, abs=0.0005)
+    assert cross["pairs_rel_diff_gt_10pct"] == 399
     assert cross["median_max_rel_diff_over_grid"] < 0.05
 
 
@@ -166,8 +177,10 @@ def test_m5_assets_and_report_if_present() -> None:
     report = ROOT / "docs/CRV13_M5_REPORT.zh.md"
     assert report.is_file()
     text = report.read_text(encoding="utf-8")
-    for phrase in ("M5-01", "M5-02", "M5-03", "G9_tj8_r2/r3", "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE", "不构成实验验证"):
+    for phrase in ("M5-01", "M5-02", "M5-03", "G9_tj8_r2/r3", "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE", "不构成实验验证", "507 行"):
         assert phrase in text
+    for marker in ("{key_fair", ":+.1f", "{db[", "{fair[", "{ctrl["):
+        assert marker not in text
 
 
 def test_default_registry_unchanged_by_m5() -> None:
