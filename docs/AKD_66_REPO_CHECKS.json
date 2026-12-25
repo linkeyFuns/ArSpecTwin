@@ -1,19 +1,8 @@
 {
-  "date": "2026-12-25T02:04:08.074673+00:00",
-  "git_head": "479118af2f52ddc8d94dd7d2fc0b4a3cc221653d",
+  "date": "2026-12-25T02:06:02.328016+00:00",
+  "git_head": "c02f5b2b167400c5103206f05e0b7053e44b0464",
   "git_status_short": [
-    "M docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json",
-    " M docs/AKD_104_FOURTH_ROUND_REPORT.zh.md",
-    " M docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json",
-    " M docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json",
-    " M docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json",
-    " M docs/AKD_97_RR_HIGH_L_N_SUMMARY.json",
-    " M docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json",
-    " M scripts/run_akd93_arnold_dr_source.py",
-    " M scripts/run_akd94_dr_per_parent_capture.py",
-    " M scripts/run_akd97_rr_high_l_n.py",
-    " M scripts/run_akd98_high_rydberg_superlevel.py",
-    " M tests/test_akd93_104_closure.py",
+    "M docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json",
     "?? data/catalog/"
   ],
   "working_tree_dirty": true,
@@ -23,7 +12,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.125,
+      "elapsed_s": 0.131,
       "output_tail": [
         "All checks passed!"
       ]
@@ -31,7 +20,7 @@
     "mypy": {
       "command": ".venv\\Scripts\\python.exe -m mypy src backend",
       "returncode": 0,
-      "elapsed_s": 0.567,
+      "elapsed_s": 0.544,
       "output_tail": [
         "Success: no issues found in 525 source files"
       ]
@@ -39,16 +28,16 @@
     "targeted_pytest": {
       "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
       "returncode": 0,
-      "elapsed_s": 45.755,
+      "elapsed_s": 47.439,
       "output_tail": [
         "................................                                         [100%]",
-        "32 passed in 44.68s"
+        "32 passed in 46.11s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 33.549,
+      "elapsed_s": 33.611,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -56,14 +45,14 @@
         "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
         "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
         "",
-        "\u001b[32m✓ built in 211ms\u001b[39m",
+        "\u001b[32m✓ built in 197ms\u001b[39m",
         "Full-stack verification passed."
       ]
     },
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.226,
+      "elapsed_s": 0.228,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -71,7 +60,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 15.016,
+      "elapsed_s": 15.231,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -80,7 +69,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 2.871,
+      "elapsed_s": 2.677,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

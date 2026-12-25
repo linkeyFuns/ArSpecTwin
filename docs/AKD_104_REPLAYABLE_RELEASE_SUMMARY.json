@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-104 unified replayable recommended research dataset, FAC input/backup manifest, PR stack audit and handover metadata",
   "date": "2026-12-25",
-  "run_id": "66ce4b51de9a",
-  "output_root": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a",
-  "elapsed_s": 5.2127460000046995,
+  "run_id": "8f8ca43e0c3a",
+  "output_root": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a",
+  "elapsed_s": 5.115442499984056,
   "research_only": true,
   "production_admission": false,
   "recommended_dataset": {
@@ -29,9 +29,9 @@
     "level_count": 152,
     "transition_count": 4686,
     "process_count": 12468,
-    "dataset_path": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/akd104_unified_recommended_dataset.json",
+    "dataset_path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/akd104_unified_recommended_dataset.json",
     "dataset_sha256": "a43f16042a2b6a72a65a6cd59607f2b530bc1f231991949d3255520060803cf0",
-    "provenance_csv": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/akd104_unified_provenance.csv",
+    "provenance_csv": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/akd104_unified_provenance.csv",
     "provenance_sha256": "3af22333c29a0583776ce673b3b27ac8f074401b1ba1223d59b6165ccaf58a85",
     "quality_research_state": "research_scenario_usable_with_explicit_warnings",
     "quality_research_accepted": true,
@@ -39,7 +39,7 @@
     "quality_strict_accepted": false
   },
   "recommended_dataset_definition": "AKD-98 152-state high-Rydberg superlevel research candidate + Arnold 2017 parent-resolved total DR (AKD-96 B ground allocation) + AKD-88 gap/A repairs (21 transitions + 80 processes) + AKD-99 high-impact FAC E1 repair candidates (3 transitions); all research-only with explicit open gaps.",
-  "fac_manifest_path": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/fac_input_and_backup_manifest.json",
+  "fac_manifest_path": "outputs/akd01-akd07/runs/akd104-8f8ca43e0c3a/fac_input_and_backup_manifest.json",
   "fac_manifest_summary": {
     "input_script_count": 91,
     "raw_data_hash_count": 5,
@@ -174,12 +174,12 @@
       },
       "head": {
         "returncode": 0,
-        "stdout": "479118af2f52ddc8d94dd7d2fc0b4a3cc221653d",
+        "stdout": "c02f5b2b167400c5103206f05e0b7053e44b0464",
         "stderr": ""
       },
       "status_short": {
         "returncode": 0,
-        "stdout": "M docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json\n M docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json\n M docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json\n M docs/AKD_97_RR_HIGH_L_N_SUMMARY.json\n M docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json\n M scripts/run_akd93_arnold_dr_source.py\n M scripts/run_akd94_dr_per_parent_capture.py\n M scripts/run_akd97_rr_high_l_n.py\n M scripts/run_akd98_high_rydberg_superlevel.py\n?? data/catalog/",
+        "stdout": "?? data/catalog/",
         "stderr": ""
       },
       "branches": {
@@ -189,7 +189,7 @@
       },
       "recent_commits": {
         "returncode": 0,
-        "stdout": "479118a feat: 完成 AKD-93—104 数据闭合与科学收敛专项\na63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS\n46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交\n65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交\n35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要\n9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交\n4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录\nb28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口\n52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录\n6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据\n4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口\nf7500bd docs: 同步最新定向测试结果\ncd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据\n5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验\n3370712 fix: 恢复 tasks/todo.md 的 CRLF 行尾",
+        "stdout": "c02f5b2 fix: 按独立只读审查修正 Arnold 精确温度取值与高 l 边界说明\n479118a feat: 完成 AKD-93—104 数据闭合与科学收敛专项\na63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS\n46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交\n65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交\n35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要\n9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交\n4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录\nb28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口\n52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录\n6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据\n4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口\nf7500bd docs: 同步最新定向测试结果\ncd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据\n5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验",
         "stderr": ""
       },
       "contract_v2_blob": {
