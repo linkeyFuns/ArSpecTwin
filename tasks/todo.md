@@ -4579,7 +4579,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - `python -m ruff check .`：通过（0 错）；`python -m mypy src backend`：529 源文件通过；`python -m pytest tests/test_r1_architecture.py tests/test_crv1_closure.py tests/test_crv11_closure.py tests/test_akd93_104_closure.py tests/test_akd81_92_physics_benchmarks.py -q`：36 passed；`python -m pytest tests/test_v08_r4_entries_and_dependency_guard.py tests/test_v09_authoritative_entries.py tests/test_engineering_configuration.py tests/test_v013a_coupled_cr_workbench.py -q`：28 passed；治理守卫测试与全量过滤测试一并通过。
 - `python -m scripts.run_crv12_convergence`：`PASS_RESEARCH_CANDIDATE`，6/12；`python -m scripts.run_crv12_release`：`PASS_RESEARCH_CANDIDATE_CRV12`，版本哈希 `e3843137…d4e3`；`python -m scripts.audit_r1_inventory` 生成盘点；`python -m scripts.check_architecture_compliance`：19/19 passed；`python docs/textbook/verify_textbook.py`：PASSED；前端 `npm run build` 与 `python -m arspectwin.verify` 通过。
 - 全量 CI 等价过滤测试（902f773）：`3888 passed, 38 skipped, 420 deselected, 6 warnings in 1351.65s`；本地数据缺失用例按既有 marker/显式 skip 隔离，无失败未执行项。
-- 独立只读复审（3c0e5d9 首次）：`PASS_WITH_ISSUES`，4 项 Required 已在 902f773 修复（测试缺失本地数据显式 skip；恢复 `run_model` 历史兼容并清理 `--manifest` 入口引用；报告与盘点数字对齐；回填本验证记录）；同时采纳残差按矩阵×布居尺度归一、守卫补查 `import scripts.x`、缺失数据集报错带 model_id/路径。最终固定提交复审待执行。
+- 独立只读复审（3c0e5d9 首次）：`PASS_WITH_ISSUES`，4 项 Required 已在 902f773 修复（测试缺失本地数据显式 skip；恢复 `run_model` 历史兼容并清理 `--manifest` 入口引用；报告与盘点数字对齐；回填本验证记录）；同时采纳残差按矩阵×布居尺度归一、守卫补查 `import scripts.x`、缺失数据集报错带 model_id/路径。最终固定提交 4504fd6 只读复核 `PASS`（无 Critical/Required；仅提示盘点 JSON head 生成于提交前工作树，PR #60→#61→#62→#63 合并顺序待负责人确认）。
 ### 科学影响
 - 修正低估高态通量/级联存活的科学 bug，不改变电荷分数与谱线辐射指标；严格适用域未扩大，高密度/准中性 n≥11 s/p/d 阻塞仍显式开放。
 - 纯重构保持 164 态参考数值等价（rel=1e-10）；未改物理公式、生产默认、冻结契约或严格门禁；未宣称实验验证。
