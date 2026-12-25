@@ -72,7 +72,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=530 package_edges=129"
+      "inventory": "modules=532 package_edges=129"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",

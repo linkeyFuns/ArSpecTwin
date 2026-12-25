@@ -68,6 +68,7 @@
 | R1.1 架构收口 | [R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md](./R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md) · [R11_ARCHITECTURE_CLOSURE_SUMMARY.json](./R11_ARCHITECTURE_CLOSURE_SUMMARY.json) | 可迁移数据清单/隔离恢复、统一 SI 速率求值、全矩阵残差/守恒/缺失指标、306 态 12 工况冻结 |
 | CR v1.3 定向物理 | [CRV13_REPORT.zh.md](./CRV13_REPORT.zh.md) · [CRV13_SPD_ASSEMBLY_SUMMARY.json](./CRV13_SPD_ASSEMBLY_SUMMARY.json) · [CRV13_CONVERGENCE_SUMMARY.json](./CRV13_CONVERGENCE_SUMMARY.json) | n=11–20 s/p/d 显式 FAC 模型、同数据约化/单因素对照、12 工况对照与候选决策（保留 v1.2 默认） |
 | CR v1.3 M1 | [CRV13_M1_CONTROLS_REPORT.zh.md](./CRV13_M1_CONTROLS_REPORT.zh.md) · [CRV13_M1_CONTROLS_SUMMARY.json](./CRV13_M1_CONTROLS_SUMMARY.json) | 同源同截断显式/约化对照、准中性电子密度反馈分离、同截断交叉验证 |
+| CR v1.3 M2–M3 | [CRV13_M2_M3_REPORT.zh.md](./CRV13_M2_M3_REPORT.zh.md) · [M2 装配摘要](./CRV13_M2_ASSEMBLY_SUMMARY.json) · [M3 回归摘要](./CRV13_M3_REGRESSION_SUMMARY.json) | 完整 11 组低态 FAC CE（26260 对）、19p/20p 混合重叠映射、电离/TBR/辐射审计、精确稳态约化、同源截断 A/B 段回归与资产清单 |
 
 ---
 

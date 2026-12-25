@@ -1,0 +1,258 @@
+{
+  "milestone": "CR v1.3 M2-02 complete 11-group low-state FAC collisional excitation integrated into explicit n=11-20 and reduced models",
+  "date": "2026-12-26",
+  "run_id": "17efd1d7f15f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f",
+  "elapsed_s": 18.98980829998618,
+  "research_only": true,
+  "production_admission": false,
+  "fac_inputs": {
+    "ce_chunk_root": "outputs/akd01-akd07/runs/crv13_m2_ce_chunks",
+    "mixing_evidence": "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
+    "input_file_sha256": [
+      "e06747dadaf94d8960351a8637e8461bdd7d55aa2f6763963935015c68210e3f",
+      "1381c20daa29e65fd942cd8db94913a0b8e5efcfe27c81809ee4dd18c6d5639c",
+      "8016570d7509c2d634af548c4b39bdb10e32b75d4eb56c7959b05b87182e866c",
+      "930781664206180b0c8393ad3ca883ec85a3beafddd224165b35fcd4395632fa",
+      "34bcc96fa5348a463894bd984a7455319faf48e80bf1f3f18fe03297dbb3c3e1",
+      "7bc5588fa3257d81d7ef876b5e7b7349296efcbf928b66edd1e0166909533431",
+      "262b121ca60c9e01a1a1d2819c9b1e15f05558d15f15fbf96e57b365000e9f22",
+      "d30934ffce3146bd8dbccd7b2a0130cfce9b6aed022ad8267975bcf429d44925",
+      "218a95c505fadb81bba8ea51f52807076d84c18ebf357ef76dd7263d5242ce8a",
+      "93b23d82f80622b5054de6f08914e30036ba099a4ffe2480752f2fcaef3e5305",
+      "6f0b9f6bb063bfca29ae3d63d60ada97ecf5645d5e57481830854e320aee4d57",
+      "44ff31754dd15777af8e2e7e58f36bab6f86e98e72f68528a52332272abc06c2",
+      "c45725ccf8ec294409485af91833d2347db57b3e063e03438757d326c29b5678",
+      "90a70e317e67ffb54a3c5a4d31f90745b9e389229c7f80ed4eee3a327b84ba20",
+      "c5abb1acb970bf54b9bccc4bb28cdb35a17a9ab1535ac46c511c46aed8322030"
+    ],
+    "combined_input_sha256": "747a4c1dafc3ba58dec2351c3ad89b1de6825896861bfd93bd944c2a8c68ea61",
+    "temperature_grid_ce_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "solver_grid_eV": [
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.25,
+      3.5,
+      3.75,
+      4.0,
+      4.25,
+      4.5
+    ],
+    "fac_version": "1.1.5",
+    "environment": "WSL2 $HOME/akd-fac pfac Python 3.12"
+  },
+  "collection": {
+    "chunks": [
+      {
+        "chunk": 0,
+        "n_range": [
+          11,
+          12
+        ],
+        "blocks": 5252,
+        "mapped_pairs": 5252
+      },
+      {
+        "chunk": 1,
+        "n_range": [
+          13,
+          14
+        ],
+        "blocks": 5252,
+        "mapped_pairs": 5252
+      },
+      {
+        "chunk": 2,
+        "n_range": [
+          15,
+          16
+        ],
+        "blocks": 5252,
+        "mapped_pairs": 5252
+      },
+      {
+        "chunk": 3,
+        "n_range": [
+          17,
+          18
+        ],
+        "blocks": 5252,
+        "mapped_pairs": 5252
+      },
+      {
+        "chunk": 4,
+        "n_range": [
+          19,
+          20
+        ],
+        "blocks": 5252,
+        "mapped_pairs": 5252
+      }
+    ],
+    "skipped": {},
+    "duplicate_blocks": 0,
+    "mixing_overlap_mapping_used_for_chunk4_j0": {
+      "108": 366,
+      "124": 396,
+      "138": 490,
+      "147": 500
+    },
+    "ce_column_formula_checks": {
+      "samples": 5,
+      "formula": "rate = 217.16*sqrt(Hartree_eV/(2*T_eV))*exp(-threshold/T_eV)*effective_collision_strength/(2J_lower+1); printed rate column units 10^-10 cm^3/s (x1e-16 -> m^3/s)",
+      "max_relative_formula_error": 3.994670047333454e-05,
+      "max_relative_model_vs_printed_rate_error": 3.238608288070014e-15
+    }
+  },
+  "ce_pairs_total": 26260,
+  "ce_detailed_balance_max_relative_error": 0.0,
+  "expected_pairs_by_energy_order": 26260,
+  "lower_group_pair_counts": {
+    "d6": 3120,
+    "d4": 3120,
+    "d5": 3120,
+    "f5": 3120,
+    "f4": 3120,
+    "p5": 2600,
+    "d3": 3120,
+    "s5": 1040,
+    "p": 2600,
+    "s": 1040,
+    "g": 260
+  },
+  "old_5group_vs_new_11group_common_pair_comparison": {
+    "common_pairs": 8029,
+    "rate_ratio_samples": 120435,
+    "ratio_min": 0.026630852550664035,
+    "ratio_median": 1.0722433460076017,
+    "ratio_p05": 0.550903472295562,
+    "ratio_p95": 9.155373311905683,
+    "ratio_max": 605.813033850047,
+    "fraction_within_factor_2": 0.7355170839041807,
+    "note": "Chunk structures differ in configuration mixing from the fast structure; ratios quantify cross-structure rate consistency for the old 5-group overlap."
+  },
+  "models": {
+    "M2E20_ce11_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E20_ce11_explicit_dataset.json",
+      "dataset_sha256": "00cfe3fcddeee75601471de8a4577ddecf8ff18423c99b3abc699386e4d61387",
+      "canonical_content_sha256": "c97a3198b889a59732fbd90d40440c7f7553094ea29a96c153f433ae5c65caf3",
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 72287
+    },
+    "M2E15_ce11_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E15_ce11_explicit_dataset.json",
+      "dataset_sha256": "6a9aeebc16a10c7755f14a9a8ab783aef0dc98973b22954e99be06387121c3ac",
+      "canonical_content_sha256": "a3b5225dd0559bd2d7cb455a62531cb02362eb1b1270f59d1f8d12a5ddb9860b",
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 45247
+    },
+    "M2R20_ce11_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R20_ce11_reduced_dataset.json",
+      "dataset_sha256": "477a0b7caeafc943c526e765b8c6fbbbcb4f805216696b40241a61f179232ce9",
+      "canonical_content_sha256": "2da2bf55e986904706f043dcb6fca34d5b22d597513e33c55fad3d82a79b558f",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 19455
+    },
+    "M2R15_ce11_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R15_ce11_reduced_dataset.json",
+      "dataset_sha256": "c8ea6af4f451f6e5b6cbe529f14abd14325d70bb5993a44bbbca40d95a8ed096",
+      "canonical_content_sha256": "d28b1b29cc5bd4c56ee736b64da0563ba8e80e8e6a6757b270b56d221e37309d",
+      "level_count": 303,
+      "transition_count": 21477,
+      "process_count": 18831
+    }
+  },
+  "reduction_metadata": {
+    "M2R20_ce11_reduced": {
+      "internal_transitions_dropped": 5789,
+      "nonpositive_superlevel_gap_transitions_dropped": 28,
+      "internal_processes_dropped": 0,
+      "group_degeneracy": {
+        "ArI:AKD98_S11_15_s": 60,
+        "ArI:AKD98_S11_15_p": 180,
+        "ArI:AKD98_S11_15_d": 300,
+        "ArI:AKD98_S16_20_s": 60,
+        "ArI:AKD98_S16_20_p": 180,
+        "ArI:AKD98_S16_20_d": 300
+      },
+      "base_vs_explicit_degeneracy_differences": {
+        "ArI:AKD98_S11_15_p": {
+          "base_superlevel_degeneracy": 181,
+          "explicit_group_degeneracy": 180
+        },
+        "ArI:AKD98_S16_20_d": {
+          "base_superlevel_degeneracy": 240,
+          "explicit_group_degeneracy": 300
+        }
+      },
+      "group_state_counts": {
+        "ArI:AKD98_S11_15_s": 20,
+        "ArI:AKD98_S11_15_p": 50,
+        "ArI:AKD98_S11_15_d": 60,
+        "ArI:AKD98_S16_20_s": 20,
+        "ArI:AKD98_S16_20_p": 50,
+        "ArI:AKD98_S16_20_d": 60
+      },
+      "reduced_transition_count": 1278,
+      "reduced_process_count": 1248
+    },
+    "M2R15_ce11_reduced": {
+      "internal_transitions_dropped": 2895,
+      "nonpositive_superlevel_gap_transitions_dropped": 16,
+      "internal_processes_dropped": 0,
+      "group_degeneracy": {
+        "ArI:AKD98_S11_15_s": 60,
+        "ArI:AKD98_S11_15_p": 180,
+        "ArI:AKD98_S11_15_d": 300
+      },
+      "base_vs_explicit_degeneracy_differences": {
+        "ArI:AKD98_S11_15_p": {
+          "base_superlevel_degeneracy": 181,
+          "explicit_group_degeneracy": 180
+        }
+      },
+      "group_state_counts": {
+        "ArI:AKD98_S11_15_s": 20,
+        "ArI:AKD98_S11_15_p": 50,
+        "ArI:AKD98_S11_15_d": 60
+      },
+      "reduced_transition_count": 641,
+      "reduced_process_count": 624
+    }
+  },
+  "checks": {
+    "ce_pairs_expected_count": true,
+    "all_11_lower_groups_covered": true,
+    "no_unmapped_ce_blocks": true,
+    "no_duplicate_ce_blocks": true,
+    "model_counts_expected": true,
+    "old_ce_subset_replaced_with_consistent_rates": true,
+    "ce_detailed_balance_recomputed": true,
+    "fac_ce_columns_and_units_verified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "CE rates are FAC distorted-wave theoretical research candidates; no experimental validation.",
+    "High-state-to-high-state collisional excitation (including s/p/d with f_g high states) is not included in this assembly and remains an explicit open boundary (M2-03).",
+    "Chunks 0-3 are mapped to the 505-level fast structure by configuration + 2J + energy rank with verified equal level counts; chunk 4 19p/20p J=0 states use the globally optimal basis-mixing overlap assignment documented in docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json (no nearest-energy mapping). A direct 505-level fast-structure 19p/20p CE run exceeded the compute budget and is not used."
+  ]
+}

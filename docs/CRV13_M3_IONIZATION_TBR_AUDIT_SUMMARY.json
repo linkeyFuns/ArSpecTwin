@@ -1,0 +1,722 @@
+{
+  "milestone": "CR v1.3 M3-01 independent ionization and paired three-body recombination audit",
+  "date": "2026-12-25",
+  "run_id": "3276cd83cc7c",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m3_ion_tbr-3276cd83cc7c",
+  "elapsed_s": 1.3596930999774486,
+  "research_only": true,
+  "production_admission": false,
+  "new_explicit_states_checked": 260,
+  "ci_process_count": 520,
+  "tbr_process_count": 520,
+  "ar2_parent_channels": {
+    "ArII:T01": {
+      "two_j": 3,
+      "degeneracy": 4,
+      "fac_index": 505
+    },
+    "ArII:T02": {
+      "two_j": 1,
+      "degeneracy": 2,
+      "fac_index": 506,
+      "nist_energy_eV": 0.17749368,
+      "fac_splitting_eV": 0.182090800000001
+    }
+  },
+  "unit_counts": {
+    "m3/s": 520,
+    "m6/s": 520
+  },
+  "density_power_counts": {
+    "1": 520,
+    "2": 520
+  },
+  "threshold_audit": {
+    "min_threshold_eV": 0.03977770000000014,
+    "clamped_threshold_count": 0,
+    "max_abs_mismatch_vs_fac_block_minus_nist_shift_eV": 6.700000032555664e-08,
+    "nist_ip_eV": 15.7596119,
+    "fac_ar2_ground_energy_eV": 14.6710745,
+    "nist_alignment_shift_eV": 1.0885373999999999,
+    "rows_sample": [
+      {
+        "state_id": "ArI:CRV13_11d_tj0_r0",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.3002358999999988,
+        "threshold_used_eV": 0.3002358999999988,
+        "fac_threshold_mismatch_eV": 5.600000124728055e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj0_r0",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.4777295799999983,
+        "threshold_used_eV": 0.4777295799999983,
+        "fac_threshold_mismatch_eV": 6.500000065967626e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r0",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.299499299999999,
+        "threshold_used_eV": 0.299499299999999,
+        "fac_threshold_mismatch_eV": 1.300000096460252e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r0",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.47699297999999857,
+        "threshold_used_eV": 0.47699297999999857,
+        "fac_threshold_mismatch_eV": 2.200000043250938e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r1",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.29436079999999976,
+        "threshold_used_eV": 0.29436079999999976,
+        "fac_threshold_mismatch_eV": 3.7000000230325014e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r1",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.4718544799999993,
+        "threshold_used_eV": 0.4718544799999993,
+        "fac_threshold_mismatch_eV": 4.5999999698231875e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r2",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.12155190000000005,
+        "threshold_used_eV": 0.12155190000000005,
+        "fac_threshold_mismatch_eV": 2.8000000040773187e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj2_r2",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.2990455799999996,
+        "threshold_used_eV": 0.2990455799999996,
+        "fac_threshold_mismatch_eV": 1.9000000572866327e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj4_r0",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.29854680000000045,
+        "threshold_used_eV": 0.29854680000000045,
+        "fac_threshold_mismatch_eV": 3.399999953801469e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj4_r0",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.47604048,
+        "threshold_used_eV": 0.47604048,
+        "fac_threshold_mismatch_eV": 4.299999900592155e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj4_r1",
+        "target": "ArII:T01",
+        "raw_threshold_eV": 0.2979666999999999,
+        "threshold_used_eV": 0.2979666999999999,
+        "fac_threshold_mismatch_eV": 1.1000000077476813e-08
+      },
+      {
+        "state_id": "ArI:CRV13_11d_tj4_r1",
+        "target": "ArII:T02",
+        "raw_threshold_eV": 0.47546037999999946,
+        "threshold_used_eV": 0.47546037999999946,
+        "fac_threshold_mismatch_eV": 1.9999999545383673e-08
+      }
+    ]
+  },
+  "tbr_detailed_balance": {
+    "rows": 520,
+    "max_relative_error": 4.453112205995162e-14,
+    "density_power": 2,
+    "implementation": "independent local implementation of the detailed-balance formula in the audit script; does not import the production three_body_from_ionization routine"
+  },
+  "independent_integration_crosscheck": [
+    {
+      "state_id": "ArI:CRV13_11s_tj4_r0",
+      "target": "ArII:T01",
+      "fac_lower_index": 197,
+      "fac_upper_index": 505,
+      "fac_state_energy_eV": 14.3211402,
+      "nist_aligned_energy_eV": 15.4096776,
+      "fac_block_threshold_eV": 0.34993,
+      "model_threshold_eV": 0.34993429999999925,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        1.0083e-11,
+        1.0999e-11,
+        1.1259e-11,
+        1.1264e-11,
+        1.116e-11,
+        1.1009e-11,
+        1.083e-11,
+        1.0636e-11
+      ],
+      "independent_fit_integral_m3_s": [
+        1.013711986577736e-11,
+        1.117593646003354e-11,
+        1.1476433111828227e-11,
+        1.1479549852684804e-11,
+        1.1351477192896373e-11,
+        1.1164446336945585e-11,
+        1.0952726998652166e-11,
+        1.0733453868885593e-11
+      ],
+      "independent_row_integral_m3_s": [
+        1.2110461204193032e-11,
+        1.247419389831761e-11,
+        1.2283839659567541e-11,
+        1.2024852515097761e-11,
+        1.1815683165267145e-11,
+        1.1650093952963105e-11,
+        1.1471046560551354e-11,
+        1.1120166840845772e-11
+      ],
+      "fit_over_printed_mean": 1.0139592882349564,
+      "fit_over_printed_min": 1.0053674368518655,
+      "fit_over_printed_max": 1.0193119381675306,
+      "rows_over_printed_mean": 1.0894336344781959,
+      "model_rate_at_grid_m3_s": [
+        1.0083000000000004e-11,
+        1.0577243078284955e-11,
+        1.0999000000000018e-11,
+        1.1137561989298179e-11,
+        1.1259000000000004e-11,
+        1.1261638899692333e-11,
+        1.1264000000000005e-11,
+        1.1209512767883358e-11,
+        1.1160000000000005e-11,
+        1.108133655566819e-11,
+        1.1008999999999983e-11,
+        1.0916148101093412e-11,
+        1.0829999999999995e-11,
+        1.0729707499290935e-11,
+        1.0635999999999996e-11
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_11s_tj4_r0",
+      "target": "ArII:T02",
+      "fac_lower_index": 197,
+      "fac_upper_index": 506,
+      "fac_state_energy_eV": 14.3211402,
+      "nist_aligned_energy_eV": 15.4096776,
+      "fac_block_threshold_eV": 0.53203,
+      "model_threshold_eV": 0.5274279799999988,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        5.347599999999999e-16,
+        6.478500000000001e-16,
+        7.0395e-16,
+        7.3293e-16,
+        7.4759e-16,
+        7.540600000000001e-16,
+        7.552699999999999e-16,
+        7.5308e-16
+      ],
+      "independent_fit_integral_m3_s": [
+        5.40548532217712e-16,
+        6.606349208820169e-16,
+        7.198392030334082e-16,
+        7.493327735951249e-16,
+        7.629540825517133e-16,
+        7.675491508397584e-16,
+        7.66797812830799e-16,
+        7.628036791162557e-16
+      ],
+      "independent_row_integral_m3_s": [
+        7.285640596493505e-16,
+        8.019133250045615e-16,
+        8.267342325281846e-16,
+        8.311460565769593e-16,
+        8.344877210038608e-16,
+        8.334197121481516e-16,
+        8.230533449124957e-16,
+        8.077816769269484e-16
+      ],
+      "fit_over_printed_mean": 1.0177656719349595,
+      "fit_over_printed_min": 1.010824542257671,
+      "fit_over_printed_max": 1.0225714937615005,
+      "rows_over_printed_mean": 1.161563944840964,
+      "model_rate_at_grid_m3_s": [
+        5.347600000000005e-16,
+        5.943068961131734e-16,
+        6.478500000000006e-16,
+        6.773305768094023e-16,
+        7.039500000000017e-16,
+        7.191009272711708e-16,
+        7.32930000000001e-16,
+        7.405574208237214e-16,
+        7.475900000000004e-16,
+        7.509425868843025e-16,
+        7.540599999999985e-16,
+        7.546849393953969e-16,
+        7.552700000000024e-16,
+        7.541419812888427e-16,
+        7.530800000000024e-16
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_15d_tj8_r0",
+      "target": "ArII:T01",
+      "fac_lower_index": 311,
+      "fac_upper_index": 505,
+      "fac_state_energy_eV": 14.4289273,
+      "nist_aligned_energy_eV": 15.5174647,
+      "fac_block_threshold_eV": 0.24215,
+      "model_threshold_eV": 0.24214719999999978,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        1.3751e-11,
+        1.4393e-11,
+        1.4423999999999999e-11,
+        1.4279e-11,
+        1.4058e-11,
+        1.3803999999999999e-11,
+        1.3541e-11,
+        1.3282e-11
+      ],
+      "independent_fit_integral_m3_s": [
+        1.3977693316558591e-11,
+        1.461044974023571e-11,
+        1.4606313755394728e-11,
+        1.4391358619106785e-11,
+        1.4104482997033367e-11,
+        1.3798438996962606e-11,
+        1.3494820908082648e-11,
+        1.3202560532350979e-11
+      ],
+      "independent_row_integral_m3_s": [
+        1.5905624389340153e-11,
+        1.5864831951999693e-11,
+        1.5668795889047788e-11,
+        1.5087627649681405e-11,
+        1.4551161251317443e-11,
+        1.4141640069921214e-11,
+        1.3795448739427166e-11,
+        1.3520240254328218e-11
+      ],
+      "fit_over_printed_mean": 1.0057017974371094,
+      "fit_over_printed_min": 0.9940190131268619,
+      "fit_over_printed_max": 1.0164855877069734,
+      "rows_over_printed_mean": 1.0622684767516268,
+      "model_rate_at_grid_m3_s": [
+        1.3750999999999997e-11,
+        1.410069075213304e-11,
+        1.4393000000000016e-11,
+        1.4409602650491598e-11,
+        1.4424000000000012e-11,
+        1.4347281344534682e-11,
+        1.4279000000000009e-11,
+        1.4163040370395539e-11,
+        1.4057999999999992e-11,
+        1.3925532578931639e-11,
+        1.3803999999999992e-11,
+        1.366748179624658e-11,
+        1.3540999999999987e-11,
+        1.3407064343413334e-11,
+        1.3282000000000017e-11
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_15d_tj8_r0",
+      "target": "ArII:T02",
+      "fac_lower_index": 311,
+      "fac_upper_index": 506,
+      "fac_state_energy_eV": 14.4289273,
+      "nist_aligned_energy_eV": 15.5174647,
+      "fac_block_threshold_eV": 0.42424,
+      "model_threshold_eV": 0.41964087999999933,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        5.7843e-19,
+        6.6582e-19,
+        7.0464e-19,
+        7.2138e-19,
+        7.2698e-19,
+        7.2647e-19,
+        7.2285e-19,
+        7.1771e-19
+      ],
+      "independent_fit_integral_m3_s": [
+        5.833604844224966e-19,
+        6.76584789406975e-19,
+        7.168150080878279e-19,
+        7.333324463405471e-19,
+        7.38032988589738e-19,
+        7.364467647047371e-19,
+        7.313961979576773e-19,
+        7.244201082054994e-19
+      ],
+      "independent_row_integral_m3_s": [
+        7.392560617063153e-19,
+        7.896238857207212e-19,
+        7.984770463838427e-19,
+        7.952516643714725e-19,
+        7.913914555019121e-19,
+        7.872983147347405e-19,
+        7.778378714597603e-19,
+        7.605540693409862e-19
+      ],
+      "fit_over_printed_mean": 1.0135810332654756,
+      "fit_over_printed_min": 1.0085239085498618,
+      "fit_over_printed_max": 1.0172783379993016,
+      "rows_over_printed_mean": 1.1259566972487995,
+      "model_rate_at_grid_m3_s": [
+        5.784300000000009e-19,
+        6.249998063215204e-19,
+        6.658199999999996e-19,
+        6.863474555770814e-19,
+        7.046399999999992e-19,
+        7.13426974670879e-19,
+        7.213799999999977e-19,
+        7.243020465725531e-19,
+        7.269800000000004e-19,
+        7.267151379367347e-19,
+        7.264699999999981e-19,
+        7.245973640174992e-19,
+        7.2285e-19,
+        7.201997872658239e-19,
+        7.177099999999997e-19
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_19p_tj2_r1",
+      "target": "ArII:T01",
+      "fac_lower_index": 354,
+      "fac_upper_index": 505,
+      "fac_state_energy_eV": 14.4473594,
+      "nist_aligned_energy_eV": 15.5358968,
+      "fac_block_threshold_eV": 0.22372,
+      "model_threshold_eV": 0.22371509999999972,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        1.1717e-11,
+        1.1979e-11,
+        1.184e-11,
+        1.1572e-11,
+        1.1275e-11,
+        1.0978e-11,
+        1.0693e-11,
+        1.0424e-11
+      ],
+      "independent_fit_integral_m3_s": [
+        1.1944831414393285e-11,
+        1.2197251893944024e-11,
+        1.1998780128468426e-11,
+        1.1675622365178614e-11,
+        1.1326576845108687e-11,
+        1.0985303739247299e-11,
+        1.0663214217691236e-11,
+        1.0363358749142154e-11
+      ],
+      "independent_row_integral_m3_s": [
+        1.3275140283189967e-11,
+        1.3029795780009732e-11,
+        1.2724654889956537e-11,
+        1.2129616895599124e-11,
+        1.1605927019980231e-11,
+        1.119831360526975e-11,
+        1.0860935703312538e-11,
+        1.0588015866131554e-11
+      ],
+      "fit_over_printed_mean": 1.0070832332078896,
+      "fit_over_printed_min": 0.9941825354127163,
+      "fit_over_printed_max": 1.0194445177428766,
+      "rows_over_printed_mean": 1.0530580000902146,
+      "model_rate_at_grid_m3_s": [
+        1.1716999999999978e-11,
+        1.1860471842692287e-11,
+        1.1978999999999984e-11,
+        1.1904316944476252e-11,
+        1.1839999999999983e-11,
+        1.1697775706036216e-11,
+        1.1571999999999988e-11,
+        1.141577760122218e-11,
+        1.127499999999999e-11,
+        1.1119793428755535e-11,
+        1.0978000000000008e-11,
+        1.0829810589109705e-11,
+        1.0693000000000009e-11,
+        1.0553685979127708e-11,
+        1.0424000000000016e-11
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_19p_tj2_r1",
+      "target": "ArII:T02",
+      "fac_lower_index": 354,
+      "fac_upper_index": 506,
+      "fac_state_energy_eV": 14.4473594,
+      "nist_aligned_energy_eV": 15.5358968,
+      "fac_block_threshold_eV": 0.40581,
+      "model_threshold_eV": 0.40120877999999927,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        3.4009e-16,
+        3.8294e-16,
+        3.9942e-16,
+        4.0469999999999995e-16,
+        4.0476e-16,
+        4.0216e-16,
+        3.9806e-16,
+        3.931e-16
+      ],
+      "independent_fit_integral_m3_s": [
+        3.4256225929072533e-16,
+        3.893984363350384e-16,
+        4.0720983142744104e-16,
+        4.125212105657945e-16,
+        4.118637034728314e-16,
+        4.082025841629821e-16,
+        4.030137966542173e-16,
+        3.9707886353832864e-16
+      ],
+      "independent_row_integral_m3_s": [
+        4.2435010974552325e-16,
+        4.465456385775874e-16,
+        4.465802683768947e-16,
+        4.4134659178637654e-16,
+        4.3696416791022827e-16,
+        4.32211844635043e-16,
+        4.2545535491495016e-16,
+        4.141453807343226e-16
+      ],
+      "fit_over_printed_mean": 1.0147632464783536,
+      "fit_over_printed_min": 1.0072694265950934,
+      "fit_over_printed_max": 1.0195028577122855,
+      "rows_over_printed_mean": 1.1123912073498154,
+      "model_rate_at_grid_m3_s": [
+        3.4009000000000056e-16,
+        3.6304181422253024e-16,
+        3.829400000000002e-16,
+        3.916841998307973e-16,
+        3.9942000000000063e-16,
+        4.021983285547322e-16,
+        4.047000000000009e-16,
+        4.0473136441238207e-16,
+        4.047599999999987e-16,
+        4.0340785935547034e-16,
+        4.0216e-16,
+        4.0003637037161497e-16,
+        3.9806e-16,
+        3.9549924992251606e-16,
+        3.9309999999999943e-16
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_20d_tj6_r2",
+      "target": "ArII:T01",
+      "fac_lower_index": 502,
+      "fac_upper_index": 505,
+      "fac_state_energy_eV": 14.6310019,
+      "nist_aligned_energy_eV": 15.7195393,
+      "fac_block_threshold_eV": 0.040073,
+      "model_threshold_eV": 0.040072600000000236,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        4.3126e-15,
+        4.0722e-15,
+        3.8381e-15,
+        3.6319000000000005e-15,
+        3.4463999999999998e-15,
+        3.2902e-15,
+        3.1549e-15,
+        3.0358e-15
+      ],
+      "independent_fit_integral_m3_s": [
+        4.045387225132484e-15,
+        3.681713016546818e-15,
+        3.395427820892133e-15,
+        3.1668277473509982e-15,
+        2.9794610415224234e-15,
+        2.8223627201467745e-15,
+        2.6881790548939424e-15,
+        2.5718194639711922e-15
+      ],
+      "independent_row_integral_m3_s": [
+        4.338968982836104e-15,
+        4.1050923228911864e-15,
+        3.785091749734059e-15,
+        3.584213027974773e-15,
+        3.4216138921688887e-15,
+        3.2401909682184323e-15,
+        3.0717062263165066e-15,
+        2.933656087287476e-15
+      ],
+      "fit_over_printed_mean": 0.8775388844934062,
+      "fit_over_printed_min": 0.8471636682163489,
+      "fit_over_printed_max": 0.9380390541975802,
+      "rows_over_printed_mean": 0.9881053948412551,
+      "model_rate_at_grid_m3_s": [
+        4.312599999999993e-15,
+        4.178593966379439e-15,
+        4.07219999999999e-15,
+        3.945038304053433e-15,
+        3.838100000000001e-15,
+        3.727842261454593e-15,
+        3.6319e-15,
+        3.5337157103006977e-15,
+        3.4463999999999966e-15,
+        3.364389229422517e-15,
+        3.2902000000000036e-15,
+        3.21958412590671e-15,
+        3.1548999999999997e-15,
+        3.0930252414641875e-15,
+        3.0358000000000045e-15
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_20d_tj6_r2",
+      "target": "ArII:T02",
+      "fac_lower_index": 502,
+      "fac_upper_index": 506,
+      "fac_state_energy_eV": 14.6310019,
+      "nist_aligned_energy_eV": 15.7195393,
+      "fac_block_threshold_eV": 0.22216,
+      "model_threshold_eV": 0.21756627999999978,
+      "temperature_grid_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "printed_fac_rate_m3_s": [
+        1.105e-11,
+        1.1463e-11,
+        1.1433e-11,
+        1.129e-11,
+        1.1097e-11,
+        1.0886e-11,
+        1.067e-11,
+        1.0460999999999999e-11
+      ],
+      "independent_fit_integral_m3_s": [
+        1.1210266783544931e-11,
+        1.1611243932954846e-11,
+        1.1558505980723921e-11,
+        1.1362772550403819e-11,
+        1.112233661965269e-11,
+        1.0873386891991849e-11,
+        1.0630151966760334e-11,
+        1.0398139065158323e-11
+      ],
+      "independent_row_integral_m3_s": [
+        1.2604513423765598e-11,
+        1.2526212038779084e-11,
+        1.2354301901750036e-11,
+        1.1877781204694654e-11,
+        1.144143821518939e-11,
+        1.1108414351501288e-11,
+        1.0827950827017815e-11,
+        1.0604913669421416e-11
+      ],
+      "fit_over_printed_mean": 1.0045300399092432,
+      "fit_over_printed_min": 0.9939909248789145,
+      "fit_over_printed_max": 1.0145037813162834,
+      "rows_over_printed_mean": 1.0557633623568043,
+      "model_rate_at_grid_m3_s": [
+        1.1050000000000003e-11,
+        1.127541407143134e-11,
+        1.1463000000000021e-11,
+        1.1446915115704285e-11,
+        1.1433000000000001e-11,
+        1.135729529696824e-11,
+        1.1289999999999992e-11,
+        1.1188692512658326e-11,
+        1.1097000000000019e-11,
+        1.0986932784327896e-11,
+        1.0886000000000016e-11,
+        1.0773856874312317e-11,
+        1.0670000000000007e-11,
+        1.0561908392113402e-11,
+        1.0461000000000004e-11
+      ]
+    }
+  ],
+  "model_ci_vs_printed_fac_max_relative_difference": 3.2639855003054036e-15,
+  "checks": {
+    "ci_tbr_pairs_complete_two_parents": true,
+    "no_duplicate_ci_or_tbr_endpoints": true,
+    "units_m3_s_and_m6_s_with_ne2_power": true,
+    "all_thresholds_strictly_positive": true,
+    "thresholds_consistent_with_fac_and_nist": true,
+    "tbr_detailed_balance_reproduces_stored_values": true,
+    "independent_integration_rows_present": true,
+    "independent_integration_agrees_with_printed_rates_within_20pct": true,
+    "model_ci_rates_reproduce_printed_fac_table": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Excitation-ionization to excited Ar II levels is not included in the FAC CI target set (only the two Ar II 3p5 parent levels).",
+    "Independent integration validates the FAC fit-based rate normalization and unit conversion; it is not an independent atomic-physics cross section source.",
+    "Only representative states are integrated independently; all 520 channels are checked for pairing, units, thresholds and an independent re-implementation of the detailed-balance formula."
+  ]
+}

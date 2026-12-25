@@ -1,0 +1,887 @@
+{
+  "milestone": "CR v1.3 M3-02 radiative cascade network audit and one-factor sensitivity record",
+  "date": "2026-12-25",
+  "run_id": "db29bae9c34f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m3_radiative-db29bae9c34f",
+  "elapsed_s": 40.45114320004359,
+  "research_only": true,
+  "production_admission": false,
+  "transition_count_E20": 86260,
+  "new_state_transition_count": 65424,
+  "new_state_a_total_min_s-1": 77036.6273783835,
+  "new_state_a_total_max_s-1": 1002746676.3676417,
+  "new_state_radiative_lifetime_range_s": [
+    9.972608471986253e-10,
+    1.298083825877092e-05
+  ],
+  "fac_tr_transition_level_check": {
+    "fast_to_model_unmapped_levels": 2,
+    "mapping_errors": [],
+    "fac_tr_pairs_compared": 65424,
+    "fac_tr_rows_missing_in_model": 0,
+    "model_transitions_missing_in_fac_tr": 0,
+    "unmapped_tr_lower_rows": 0,
+    "max_relative_A_difference": 0.0
+  },
+  "fac_tr_configuration_mismatches": [],
+  "rr_new_process_count": 520,
+  "rr_parent_counts": {
+    "ArII:T01": 260,
+    "ArII:T02": 260
+  },
+  "dr_process_count": 3,
+  "dr_composition": {
+    "ar2_to_low": 2,
+    "ar3_to_ar2": 1,
+    "touches_explicit_high": 0
+  },
+  "cascade_conditions": {
+    "fixed_Te1.5_ne1e+18": {
+      "ne_m3": 1e+18,
+      "fractions": {
+        "ArI": 0.2500494817946127,
+        "ArII": 0.7497043350118209,
+        "ArIII": 0.0002461831935670629
+      },
+      "total_high_radiative_flux_m-3_s-1": 6.007108107413762e+18,
+      "radiative_flux_to_low_share": 0.799603685098051,
+      "radiative_flux_to_non_low_share": 0.2003963149019489,
+      "radiative_flux_to_non_ari_share": 0.0,
+      "top_radiating_upper_states": [
+        {
+          "state_id": "ArI:AKD82_F060",
+          "configuration": "3p5.5p1",
+          "population_fraction": 3.588221961851083e-09,
+          "radiative_flux_m-3_s-1": 5.192410505367376e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 0.7983217960637761
+            },
+            {
+              "lower_configuration": "3p5.5s1",
+              "share": 0.09885366343042619
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 0.06626778268210944
+            },
+            {
+              "lower_configuration": "3p5.3d1",
+              "share": 0.03655149860648611
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F026",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.7455580575091718e-09,
+          "radiative_flux_m-3_s-1": 4.231331644990612e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.9128470597010984
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.04961977155603894
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.0375329573687449
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.825582240829465e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.3583770305326756e-08,
+          "radiative_flux_m-3_s-1": 3.785095130040976e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9999973222577861
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.677737048553102e-06
+            },
+            {
+              "lower_configuration": "3p5.3d1",
+              "share": 3.13924553205742e-12
+            },
+            {
+              "lower_configuration": "3p5.5s1",
+              "share": 2.0245578622572124e-12
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F032",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.502139124203307e-09,
+          "radiative_flux_m-3_s-1": 3.705200216320769e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.9044853797211595
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.08304188412095187
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.012472423153172544
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.2955207105259827e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.0003473587623556e-08,
+          "radiative_flux_m-3_s-1": 2.8400028473482765e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9618567828766136
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.03814065749613082
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.338181604681817e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.20935636695599e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "configuration": "3p5.3d1",
+          "population_fraction": 9.203896501040138e-09,
+          "radiative_flux_m-3_s-1": 2.1397325155595955e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9922982408757173
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.0076990841594728465
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.4136545306275264e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.6083288019229676e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F018",
+          "configuration": "3p5.3d1",
+          "population_fraction": 3.898217456734277e-09,
+          "radiative_flux_m-3_s-1": 1.7448735892526765e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.5363914645514083
+            },
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.43558553431537467
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.028021881512412663
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.1135710776080827e-06
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "configuration": "3p5.3d1",
+          "population_fraction": 6.594684681527357e-09,
+          "radiative_flux_m-3_s-1": 1.6526953107452813e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9432255908936819
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.05677183778242047
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.289201787729943e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.8164178583519957e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F023",
+          "configuration": "3p5.3d1",
+          "population_fraction": 6.137425354544795e-09,
+          "radiative_flux_m-3_s-1": 1.5534703897814976e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9920110743063841
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.007986473510562466
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.7773170167589672e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 6.741901608497273e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "configuration": "3p5.5s1",
+          "population_fraction": 4.538801893523252e-09,
+          "radiative_flux_m-3_s-1": 1.5090529573757667e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.5177649806276067
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.4096583925811752
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.0725758670016319
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 7.592910579389336e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F015",
+          "configuration": "3p5.5s1",
+          "population_fraction": 9.452051818696827e-09,
+          "radiative_flux_m-3_s-1": 1.4996861414773248e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9265202487100174
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.07347962016749607
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.1827995511224447e-07
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 1.2350126649134259e-08
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F096",
+          "configuration": "3p5.5d1",
+          "population_fraction": 7.194961808576126e-10,
+          "radiative_flux_m-3_s-1": 1.4035076545579714e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.993286358688267
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.0026916792286949217
+            },
+            {
+              "lower_configuration": "3p5.5p1",
+              "share": 0.0020851471705425413
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.0011516251349896504
+            }
+          ]
+        }
+      ]
+    },
+    "quasineutral_Te1.5": {
+      "ne_m3": 7.131237904881286e+17,
+      "fractions": {
+        "ArI": 0.2870964154536913,
+        "ArII": 0.7126833785947599,
+        "ArIII": 0.00022020595154866659
+      },
+      "total_high_radiative_flux_m-3_s-1": 4.926226221034181e+18,
+      "radiative_flux_to_low_share": 0.8040686251341012,
+      "radiative_flux_to_non_low_share": 0.19593137486589887,
+      "radiative_flux_to_non_ari_share": 0.0,
+      "top_radiating_upper_states": [
+        {
+          "state_id": "ArI:AKD82_F060",
+          "configuration": "3p5.5p1",
+          "population_fraction": 3.167260689833237e-09,
+          "radiative_flux_m-3_s-1": 4.583249825114846e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 0.7983217960637762
+            },
+            {
+              "lower_configuration": "3p5.5s1",
+              "share": 0.09885366343042619
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 0.06626778268210944
+            },
+            {
+              "lower_configuration": "3p5.3d1",
+              "share": 0.03655149860648612
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F026",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.4036588055294693e-09,
+          "radiative_flux_m-3_s-1": 3.402548484168857e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.9128470597010985
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.04961977155603894
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.03753295736874491
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.8255822408294653e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F021",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.1212799093855375e-08,
+          "radiative_flux_m-3_s-1": 3.124427923198671e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9999973222577861
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.677737048553102e-06
+            },
+            {
+              "lower_configuration": "3p5.3d1",
+              "share": 3.1392455320574204e-12
+            },
+            {
+              "lower_configuration": "3p5.5s1",
+              "share": 2.0245578622572124e-12
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F032",
+          "configuration": "3p5.3d1",
+          "population_fraction": 1.211997968188374e-09,
+          "radiative_flux_m-3_s-1": 2.9895334337248134e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.9044853797211596
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.08304188412095188
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.012472423153172546
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.2955207105259827e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F020",
+          "configuration": "3p5.3d1",
+          "population_fraction": 8.444548265076425e-09,
+          "radiative_flux_m-3_s-1": 2.39742134642696e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9618567828766135
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.038140657496130825
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.3381816046818167e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.20935636695599e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F019",
+          "configuration": "3p5.3d1",
+          "population_fraction": 7.477688309036893e-09,
+          "radiative_flux_m-3_s-1": 1.7384216363425955e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9922982408757173
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.007699084159472848
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.4136545306275264e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.608328801922967e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F018",
+          "configuration": "3p5.3d1",
+          "population_fraction": 3.2066890984218684e-09,
+          "radiative_flux_m-3_s-1": 1.4353399159697515e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.5363914645514083
+            },
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.4355855343153747
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.02802188151241267
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.1135710776080829e-06
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F022",
+          "configuration": "3p5.3d1",
+          "population_fraction": 5.438084156246077e-09,
+          "radiative_flux_m-3_s-1": 1.362839410600077e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9432255908936817
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.05677183778242047
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 2.289201787729943e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 2.8164178583519957e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F015",
+          "configuration": "3p5.5s1",
+          "population_fraction": 8.49481677736781e-09,
+          "radiative_flux_m-3_s-1": 1.3478088397915707e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9265202487100174
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.07347962016749607
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.1827995511224448e-07
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 1.2350126649134259e-08
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F017",
+          "configuration": "3p5.5s1",
+          "population_fraction": 3.89099662681027e-09,
+          "radiative_flux_m-3_s-1": 1.2936717892900227e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p6",
+              "share": 0.5177649806276067
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.4096583925811753
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.0725758670016319
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 7.592910579389337e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F023",
+          "configuration": "3p5.3d1",
+          "population_fraction": 4.8508408562137556e-09,
+          "radiative_flux_m-3_s-1": 1.2278173990483194e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.9920110743063842
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.007986473510562466
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.7773170167589678e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 6.741901608497274e-07
+            }
+          ]
+        },
+        {
+          "state_id": "ArI:AKD82_F027",
+          "configuration": "3p5.3d1",
+          "population_fraction": 4.996001781221464e-09,
+          "radiative_flux_m-3_s-1": 1.1133888352272885e+17,
+          "a_total_s-1": null,
+          "cascade_destinations": [
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4p",
+              "share": 0.902747177041615
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4p",
+              "share": 0.09725017940286111
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<3/2>).4s",
+              "share": 1.3328812181164338e-06
+            },
+            {
+              "lower_configuration": "3s2.3p5.(2P*<1/2>).4s",
+              "share": 1.309238414459457e-06
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "representative_lifetimes": [
+    {
+      "state_id": "ArI:CRV13_11s_tj4_r0",
+      "a_total_s-1": 39250143.49864861,
+      "radiative_lifetime_s": 2.5477613859792133e-08,
+      "transition_count": 154,
+      "top_branches": [
+        {
+          "lower": "ArI:T07",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 18173270.0,
+          "branching": 0.46301155562974455
+        },
+        {
+          "lower": "ArI:T06",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 12793260.0,
+          "branching": 0.3259417382879243
+        },
+        {
+          "lower": "ArI:T08",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 3360201.0,
+          "branching": 0.08560990356928738
+        }
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_15d_tj8_r0",
+      "a_total_s-1": 792047.0195592167,
+      "radiative_lifetime_s": 1.262551307315709e-06,
+      "transition_count": 232,
+      "top_branches": [
+        {
+          "lower": "ArI:T07",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 725171.3,
+          "branching": 0.9155659728428323
+        },
+        {
+          "lower": "ArI:AKD82_F031",
+          "lower_config": "3p5.5p1",
+          "a_s-1": 43137.52,
+          "branching": 0.05446333227035754
+        },
+        {
+          "lower": "ArI:AKD82_F042",
+          "lower_config": "3p5.4f1",
+          "a_s-1": 5597.952,
+          "branching": 0.0070677016158905885
+        }
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_19p_tj2_r1",
+      "a_total_s-1": 7119562.531763775,
+      "radiative_lifetime_s": 1.4045806825047488e-07,
+      "transition_count": 257,
+      "top_branches": [
+        {
+          "lower": "ArI:T03",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4s",
+          "a_s-1": 4176235.0,
+          "branching": 0.5865859006600219
+        },
+        {
+          "lower": "ArI:T02",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4s",
+          "a_s-1": 1930635.0,
+          "branching": 0.27117326259675556
+        },
+        {
+          "lower": "ArI:T05",
+          "lower_config": "3s2.3p5.(2P*<1/2>).4s",
+          "a_s-1": 357800.8,
+          "branching": 0.05025600918647451
+        }
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_20d_tj6_r2",
+      "a_total_s-1": 814000.1298214776,
+      "radiative_lifetime_s": 1.2285010325727037e-06,
+      "transition_count": 436,
+      "top_branches": [
+        {
+          "lower": "ArI:T13",
+          "lower_config": "3s2.3p5.(2P*<1/2>).4p",
+          "a_s-1": 315815.9,
+          "branching": 0.38798015925287777
+        },
+        {
+          "lower": "ArI:T01",
+          "lower_config": "3s2.3p6",
+          "a_s-1": 311311.5,
+          "branching": 0.3824464992017572
+        },
+        {
+          "lower": "ArI:T08",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 98517.55,
+          "branching": 0.12102891190153296
+        }
+      ]
+    },
+    {
+      "state_id": "ArI:CRV13_20s_tj2_r0",
+      "a_total_s-1": 22563219.468058825,
+      "radiative_lifetime_s": 4.4319916376101835e-08,
+      "transition_count": 236,
+      "top_branches": [
+        {
+          "lower": "ArI:T01",
+          "lower_config": "3s2.3p6",
+          "a_s-1": 19372000.0,
+          "branching": 0.8585654200378448
+        },
+        {
+          "lower": "ArI:T08",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 912092.0,
+          "branching": 0.04042384116731147
+        },
+        {
+          "lower": "ArI:T09",
+          "lower_config": "3s2.3p5.(2P*<3/2>).4p",
+          "a_s-1": 507424.0,
+          "branching": 0.022488989247227097
+        }
+      ]
+    }
+  ],
+  "one_factor_sensitivity_crv13": {
+    "F_RR": {
+      "fixed_Te1.5_ne1e+18": {
+        "max_fraction_diff_pp": 0.04674897108932763,
+        "visible_NIR_relative_change": 0.0005717640087155096,
+        "net_high_effective_rate_relative_change": 0.0011430557474944281
+      },
+      "quasineutral_Te1.5": {
+        "max_fraction_diff_pp": 0.08751874929784909,
+        "visible_NIR_relative_change": 0.0003740749414848785,
+        "net_high_effective_rate_relative_change": 0.003436901361982981
+      },
+      "fixed_Te2_ne1e+17": {
+        "max_fraction_diff_pp": 0.02914451242336108,
+        "visible_NIR_relative_change": 0.00044036653804437444,
+        "net_high_effective_rate_relative_change": 0.012222514128159022
+      }
+    },
+    "F_radiative_cascade": {
+      "fixed_Te1.5_ne1e+18": {
+        "max_fraction_diff_pp": 4.342920154856644,
+        "visible_NIR_relative_change": 0.06759977882426531,
+        "net_high_effective_rate_relative_change": 0.11287695658583245
+      },
+      "quasineutral_Te1.5": {
+        "max_fraction_diff_pp": 6.341122278469741,
+        "visible_NIR_relative_change": 0.02494877691798976,
+        "net_high_effective_rate_relative_change": 0.2757111511271068
+      },
+      "fixed_Te2_ne1e+17": {
+        "max_fraction_diff_pp": 0.29850001790212993,
+        "visible_NIR_relative_change": 0.003737750733588499,
+        "net_high_effective_rate_relative_change": 0.1255498483032338
+      }
+    },
+    "F_ion_TBR": {
+      "fixed_Te1.5_ne1e+18": {
+        "max_fraction_diff_pp": 6.221881699387008,
+        "visible_NIR_relative_change": 0.08370885084573197,
+        "net_high_effective_rate_relative_change": 0.14002805857992692
+      },
+      "quasineutral_Te1.5": {
+        "max_fraction_diff_pp": 10.038418501169499,
+        "visible_NIR_relative_change": 0.018338411857981875,
+        "net_high_effective_rate_relative_change": 0.34079707276698123
+      },
+      "fixed_Te2_ne1e+17": {
+        "max_fraction_diff_pp": 1.1615182418553611,
+        "visible_NIR_relative_change": 0.018444762860816002,
+        "net_high_effective_rate_relative_change": 0.4809238457877232
+      }
+    },
+    "F_collisional": {
+      "fixed_Te1.5_ne1e+18": {
+        "max_fraction_diff_pp": 2.123080487984458,
+        "visible_NIR_relative_change": 0.003629841208277597,
+        "net_high_effective_rate_relative_change": 0.05039272529191531
+      },
+      "quasineutral_Te1.5": {
+        "max_fraction_diff_pp": 5.129157288997716,
+        "visible_NIR_relative_change": 0.046706280825927406,
+        "net_high_effective_rate_relative_change": 0.18635868195044095
+      },
+      "fixed_Te2_ne1e+17": {
+        "max_fraction_diff_pp": 1.4300728600037589,
+        "visible_NIR_relative_change": 0.011924038602626768,
+        "net_high_effective_rate_relative_change": 0.5903721756322267
+      }
+    }
+  },
+  "checks": {
+    "transitions_direction_and_wavelength_consistent": true,
+    "no_duplicate_upper_lower_transition_pairs": true,
+    "all_new_states_have_outgoing_radiative_decay": true,
+    "fac_tr_transition_A_level_match": true,
+    "fac_tr_configuration_counts_match_model": true,
+    "cascade_destinations_computed_for_key_conditions": true,
+    "cascade_shares_within_unit_interval": true,
+    "rr_two_parent_constraint_complete": true,
+    "dr_constraint_unchanged_only_low_and_ar3": true,
+    "one_factor_evidence_recorded": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "DR final-state branching to high states remains unresolved; only the 2 Ar II->low and 1 Ar III->Ar II DR processes exist and the Arnold total-rate constraint is kept.",
+    "Radiative cascade diagnostics are structural model results, not experimental validation or confidence intervals; the high-state radiative flux share uses Ar I high upper states defined by the state-role manifest (low/superlevel split explicit)."
+  ]
+}
