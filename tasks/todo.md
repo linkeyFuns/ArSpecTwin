@@ -4603,3 +4603,18 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 数据仍为本地受限派生资产，只能显式本地复制恢复；FAC 理论候选未实验验证；CR v1.3 高激发态物理计算在进行中。
 ### 接续计划
 - 任务与起始提交：R1.1 固定提交｜只读审查/独立验证会话（模型 ID 由接手者核实）｜核对清单/复现/单位/残差证据｜交付与验收：R1.1 摘要全通过、测试与守卫通过；随后进入 CR v1.3 候选对比。
+
+## 2026-12-25 CR v1.3 高激发态定向收敛
+
+### 改动
+- 新增 `scripts/fac_inputs/crv13_spd_fast.py`、`crv13_spd_ce.py`、`crv13_spd_ce_fallback.py`、`crv13_spd_ce_chunk.py`、`crv13_spd_ce_oldstruct.py`、`crv13_spd_rr.py`、`run_crv13_ce_chunks.sh`；新增 `scripts/run_crv13_spd_assembly.py`、`scripts/run_crv13_analysis.py`、`scripts/render_crv13_report.py`、`tests/test_crv13_closure.py`、`docs/CRV13_SPD_ASSEMBLY_SUMMARY.json`、`docs/CRV13_CONVERGENCE_SUMMARY.json`、`docs/CRV13_REPORT.zh.md`。
+### 能力
+- 构建 n=11–20 s/p/d 显式 FAC E15/E20 模型、同数据约化 R15/R20、四类单因素模型；统一核心求解全部 12 工况；给出显式/约化交叉验证、低态布居/关键线比、净通量绝对/总交换通量误差、结构敏感性与候选决策。
+### 命令与结果
+- `python -m scripts.run_crv13_spd_assembly`：`PASS_RESEARCH_CANDIDATE`，E15 433 态/E20 560 态/R 与 F 306 态；`python -m scripts.run_crv13_analysis`：`PASS_RESEARCH_CANDIDATE`，v1.2 基线 6/12、显式 0/12、约化 1/12，`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`；`pytest tests/test_crv13_closure.py -q`：3 passed；`ruff check .`、mypy 见收尾全量记录。
+### 科学影响
+- 显式 FAC n=11–20 s/p/d 与同数据约化均未改善冻结 6/12 严格域，不降门槛且不注册 v1.3；明确辐射级联/电离+TBR/碰撞为主要敏感通道，RR 影响小；CE 低态组仅为主导 5 组，完整 11 组与 n>20/DR 终态仍开放，未宣称物理闭环/实验验证。
+### 已知问题与未运行项
+- 完整 11 组低态 CE（单进程 2h 超时）、19p J=0 CE 匹配、f_g n≥10 RR/CE、n>20 尾部、低能 DR 终态分支、缺失 A、实验 E4–E6；最终固定提交复审待执行。
+### 接续计划
+- 任务与起始提交：CR v1.3 最终固定提交｜全新只读会话｜复审 R1.1+CR v1.3 证据与脚本｜交付与验收：报告/摘要/测试/守卫一致、原预算未降、PR #63 推送；下一轮最少补完整低态 CE 与 n>20 尾部并重复同一 12 工况预算。

@@ -1017,3 +1017,10 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 基线冻结：306 态 SHA 与 12 工况 6/12 不变，参考工况分数与冻结历史差 0.0；R1.1 报告 `docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`，摘要 `docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json`；`tests/test_r11_architecture.py` 7 项通过。
 - [x] 验证与复审：R1.1 固定提交 `6cc3069` 全量过滤测试 `3895 passed / 41 skipped / 420 deselected / 6 warnings`；`tests/test_r11_architecture.py` 7 passed；首次 R1.1 只读审查 `PASS_WITH_ISSUES`（3 项 Required：Ruff 导入、清单 FAC 来源表述、12 工况冻结检查改为实际重算）已修复于 `6cc3069`；R1.1 摘要新增关键线 ID/真空空气波长/状态角色/工况身份检查并重跑通过。
 - [ ] 下一阶段：CR v1.3 高激发态 s/p/d 定向 FAC 计算与显式/约化交叉验证（独立候选，不改 v1.2 默认除非原判据下更优）；最终固定提交复审与合并顺序由负责人确认。
+
+## 2026-12-25 CR v1.3 高激发态定向收敛状态
+
+- [x] FAC 计算：fast（n=11–20 s/p/d 结构/跃迁/CI；507 能级、66967 跃迁、1001 CI 块）与专用 RR（260 新态、520 通道）完成；CE 因完整 2 小时单进程超时，改用 5 个并行分块计算主导低态组 `g/4s/4p/5s/4d`（每块 ~7 分钟），完整 11 组低态 CE 显式留为开放边界。
+- [x] 装配与对照：E15 433 态、E20 560 态、同数据约化 R15/R20 306 态、F_RR/F_radiative_cascade/F_ion_TBR/F_collisional 306 态；1 个 19p J=0 CE 上能级匹配差异 31 块显式跳过；12 工况全部求解通过全矩阵残差/守恒/准中性/非负与非缺失指标验收。
+- [x] 结果：原预算下 v1.2 超能级基线 6/12 复现；显式序列 0/12、同数据约化序列 1/12、基线两阻塞工况显式通过 0/2 → **不优于 v1.2，保留 v1.2 默认参考，不注册 v1.3 候选**；单因素差值预算显示辐射级联（约 +4.3/+6.3pp ArI）、电离+TBR（约 -6.2/-10.0pp）和碰撞（约 -2.1/-5.1pp）主导，RR 影响 <0.1pp。报告 `docs/CRV13_REPORT.zh.md`，摘要 `docs/CRV13_SPD_ASSEMBLY_SUMMARY.json`/`docs/CRV13_CONVERGENCE_SUMMARY.json`；`tests/test_crv13_closure.py` 3 passed。
+- [ ] 未闭合：完整 11 组低态 CE（3d/5p/5d/6d/4f/5f 等）与 19p J=0 CE 匹配、n>20 尾部、f_g n≥10 的 RR/CE、低能 Ar+ 精细结构 DR 终态分支、缺失 A 与实验验证；最终固定提交复审与 PR #63 推送在收尾执行。

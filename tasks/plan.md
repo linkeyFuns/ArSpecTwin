@@ -1470,3 +1470,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 - 范围：可迁移数据清单与隔离恢复；统一速率求值与适用域；完整矩阵残差/守恒/无零替代指标；306 态 12 工况冻结。
 - 验收：`docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json` 全检查通过、`docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`、`tests/test_r11_architecture.py`；之后开展 CR v1.3 高激发态显式/约化定向对比，不自动改 v1.2 默认或生产门禁。
+
+## CR v1.3 高激发态定向收敛登记（2026-12-25）
+
+- 范围：n=11–20 s/p/d FAC fast/RR/主导低态 CE；E15/E20 显式、R15/R20 同数据约化、RR/辐射/电离+TBR/碰撞单因素替换；12 工况原预算比较、不确定性与候选决策。
+- 验收：`docs/CRV13_SPD_ASSEMBLY_SUMMARY.json`、`docs/CRV13_CONVERGENCE_SUMMARY.json`、`docs/CRV13_REPORT.zh.md`、`tests/test_crv13_closure.py`；结果未优于 v1.2，保持 v1.2 默认参考；完整 CE/尾部/DR 缺口明示。

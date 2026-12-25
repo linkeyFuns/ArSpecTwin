@@ -538,6 +538,9 @@ def audit(coverage_path: Path | None) -> dict[str, Any]:
         "scripts/run_crv12_convergence.py",
         "scripts/run_crv12_release.py",
         "scripts/run_r11_architecture_closure.py",
+        "scripts/run_crv13_spd_assembly.py",
+        "scripts/run_crv13_analysis.py",
+        "scripts/render_crv13_report.py",
     )
     core_research_modules = (
         "src/arspectwin/atomic/state_roles.py",

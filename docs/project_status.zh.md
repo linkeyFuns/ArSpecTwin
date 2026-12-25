@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-25 CR v1.3 高激发态定向物理收敛结论
+
+CR v1.3 定向计算完成（`PASS_RESEARCH_CANDIDATE`，研究候选）：基于 CR v1.2 306 态基线，FAC 1.1.5 计算 n=11–20 s/p/d（260 新显式态，含 20d）fast/CI/RR，并完成主导低态 g/4s/4p/5s/4d 的并行分块 CE（完整 11 组低态 CE 超出后台 2 小时预算，记为开放边界）；装配 E15 433 态、E20 560 态、同数据约化 R15/R20 306 态与 RR/辐射级联/电离+TBR/碰撞四类单因素模型。原 2pp/10% 预算不变：v1.2 基线严格域 6/12 复现，显式序列 0/12、同数据约化序列 1/12，基线两阻塞工况显式通过 0/2；**CR v1.3 未优于 v1.2，不注册新候选，保留 `crv12_306state` 为默认参考模型**。单因素差值显示辐射级联、电离/TBR 与碰撞通道是主要敏感项，RR 影响小；CE 子集与 n>20/DR 终态分支仍未闭合。证据：[CR v1.3 报告](CRV13_REPORT.zh.md)、[装配摘要](CRV13_SPD_ASSEMBLY_SUMMARY.json)、[收敛摘要](CRV13_CONVERGENCE_SUMMARY.json)。全部研究候选 `research_only=true / production_admission=false`，不改生产默认/严格门禁/冻结契约，无实验验证宣称。
+
 ## 2026-12-25 R1.1 架构收口：可迁移数据、统一单位与求解检查
 
 完成 R1.1 架构收口（`PASS_RESEARCH_CANDIDATE`）：模型注册表移除隐式 `dataset_path`，由 `configs/models/cr_data_manifest_v1.0.0.json` 统一记录 5 个模型的资产/来源证明哈希、重建命令、FAC 输入与本地复制恢复方式；5 个模型恢复至隔离资产根后以统一 CLI 参考工况复现，与本地基线差 0.0。新增 L1 `rate_evaluation` 统一 cm/m 单位、密度幂次与温度域（超域默认报错不静默外推）；SI/CGS 等价矩阵相对差 2.02e-18、布居 L2 3.06e-10、流量 8.94e-10。求解器在原始完整矩阵上报告归一化残差/丢弃行残差/守恒/准中性/非负验收；缺失键线、未定义比值与缺失主线显式标记且判据失败。306 态数据集 SHA 与 12 工况 6/12 严格域冻结不变；证据见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md) 与 [R11 摘要](R11_ARCHITECTURE_CLOSURE_SUMMARY.json)。研究候选仍 `research_only=true / production_admission=false`，未改生产默认、未降严格门禁、未动冻结契约、未上传受限数据。

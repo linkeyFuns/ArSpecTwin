@@ -351,3 +351,7 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 
 模型注册表通过 `asset_id` 绑定 `configs/models/cr_data_manifest_v1.0.0.json`；`cr_model_registry.resolve_model_asset/restore_model_asset` 支持显式 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT` 与本地复制恢复（不自动下载受限资产）。L1 `arspectwin.kinetics.rate_evaluation` 统一 s⁻¹、m³/s、cm³/s、m⁶/s、cm⁶/s 语义与密度幂次，超温度域默认报错不静默外推。`atomic_dataset_solver` 在原始完整速率矩阵上报告归一化残差、丢弃行残差、守恒/非负/准中性验收；`cr_metrics` 对缺失键线、未定义比值和缺失主线显式标记得分并使其无法通过判据。`scripts/run_r11_architecture_closure.py` 将 5 个模型恢复至隔离资产根并以统一 CLI 复现参考工况，同时给出 SI/CGS 等价与 12 工况冻结证据。详见 [R1.1 架构收口报告](R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md)。
 
+## 14. CR v1.3 定向高激发态研究路径（2026-12-25）
+
+`scripts/run_crv13_spd_assembly.py` 从 CR v1.2 306 态基线构建 n=11–20 s/p/d 显式 FAC 模型（E15 433 态 / E20 560 态）、同数据归并约化模型（R15/R20，保留原超能级身份）与四类单因素通道替换模型（RR、辐射级联、电离+TBR、碰撞）；`scripts/run_crv13_analysis.py` 经统一核心求解/指标计算 12 工况、显式 vs 约化、单因素差值预算、截断/通道/归并/数据来源结构敏感性（非置信区间）与候选决策。FAC fast/RR/并行分块 CE 均为理论候选；本轮 CE 仅覆盖主导低态 g/4s/4p/5s/4d，完整 11 组低态 CE 为开放边界；原预算下显式/约化序列未优于 v1.2 的 6/12 严格域，故保留 v1.2 默认参考模型，不注册 v1.3 候选。详见 [CR v1.3 报告](CRV13_REPORT.zh.md)。
+

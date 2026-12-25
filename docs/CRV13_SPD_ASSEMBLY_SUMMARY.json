@@ -1,0 +1,299 @@
+{
+  "milestone": "CR v1.3 targeted high-n s/p/d assembly: explicit FAC n=11-20 model, reduced same-data model and one-factor channel substitutions",
+  "date": "2026-12-25",
+  "run_id": "06977735a1ba",
+  "output_root": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba",
+  "elapsed_s": 34.09338770000613,
+  "research_only": true,
+  "production_admission": false,
+  "base_model_id": "crv12_306state",
+  "base_dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
+  "fac_inputs": {
+    "fac_dir": "outputs/akd01-akd07/runs/crv13_spd_fac",
+    "ce_lower_groups": [
+      "g",
+      "s",
+      "p",
+      "s5",
+      "d4"
+    ],
+    "ce_scope_mode": "parallel_chunk_dominant_lower_groups",
+    "ce_sources": [
+      {
+        "lev": "outputs/akd01-akd07/runs/crv13_spd_chunks/c0/oldce.lev",
+        "lev_sha256": "56d3e4794daa05cc718127e8d3850316adb25185b7d73eeb9dbb86be8d37a623",
+        "cer": "outputs/akd01-akd07/runs/crv13_spd_chunks/c0/spdc0_old.cer",
+        "cer_sha256": "a198808a297eed2472b99ecb0892f667bcfb0bf38514d830146bef912fe8b701"
+      },
+      {
+        "lev": "outputs/akd01-akd07/runs/crv13_spd_chunks/c1/oldce.lev",
+        "lev_sha256": "5403988692ac8f5164d9c0b9e57460bb4542bfbdc71b9ae50ac08a4bbcf2b8fa",
+        "cer": "outputs/akd01-akd07/runs/crv13_spd_chunks/c1/spdc1_old.cer",
+        "cer_sha256": "bdbd62cecaa77aea79dec4eb6ffd99c8a9661d1b1542be0b35e17a4b7b089764"
+      },
+      {
+        "lev": "outputs/akd01-akd07/runs/crv13_spd_chunks/c2/oldce.lev",
+        "lev_sha256": "dbd7d44ac5a4b5dc8462ab426c0e0b66633310daa8bd3530780e94b333d58733",
+        "cer": "outputs/akd01-akd07/runs/crv13_spd_chunks/c2/spdc2_old.cer",
+        "cer_sha256": "0e9e78a6a485f832e08bfefc9cb1638c4c82dc811a8b89e58ed4895618ca49dd"
+      },
+      {
+        "lev": "outputs/akd01-akd07/runs/crv13_spd_chunks/c3/oldce.lev",
+        "lev_sha256": "fa70be380436742adcd7872ffc1192b01e53921e95d0cf7b27782a093d840280",
+        "cer": "outputs/akd01-akd07/runs/crv13_spd_chunks/c3/spdc3_old.cer",
+        "cer_sha256": "89ab5f554fe9ead519fd76f932b343d835d77253fa748dea770aa2495bc61062"
+      },
+      {
+        "lev": "outputs/akd01-akd07/runs/crv13_spd_chunks/c4/oldce.lev",
+        "lev_sha256": "89a7ebba0b85c9663e34d0e2a3e45f0ec5ae261b835db07ca6d22fd8d72df70c",
+        "cer": "outputs/akd01-akd07/runs/crv13_spd_chunks/c4/spdc4_old.cer",
+        "cer_sha256": "466782369301affe6e45abefbbd3fcb995e852fcb0740aa6f81b23a810eb0c97"
+      }
+    ],
+    "fast_lev_sha256": "c1ee1e0856a9c30c02aba98fdd4127563e68cd3e3922577b2c1fc995265d617c",
+    "fast_tr_sha256": "d0b9b1f4f0546c8c7f49a075f3f47a911ed4a18a0881bef6b61794d743e22f74",
+    "fast_cir_sha256": "60948c7c807b845f3ef89a1266d6f5b63c552a37b1cdaaafd2a2d83db106ff00",
+    "ce_lev_sha256": "2206b7d0db326d86dcf62e5a5f2c03067831c0916d654d7f4fbd624dc13b26a6",
+    "ce_cer_sha256": "2206b7d0db326d86dcf62e5a5f2c03067831c0916d654d7f4fbd624dc13b26a6",
+    "rr_lev_sha256": "0fed5210dab21a3073bfc70c1f2454192dad524fa8248a4bbf5ae1010a295d9b",
+    "rr_rr_sha256": "c20dc21dd2f711dcebf00d511eb8cb7993cab7d5e3b25d5adcfa4d913886ca8b",
+    "fac_scripts": {
+      "fast": "scripts/fac_inputs/crv13_spd_fast.py",
+      "ce": "scripts/fac_inputs/crv13_spd_ce.py",
+      "rr": "scripts/fac_inputs/crv13_spd_rr.py"
+    },
+    "fac_version": "1.1.5",
+    "environment": "WSL2 $HOME/akd-fac pfac Python 3.12",
+    "energy_grid_rr_eV": [
+      0.0001,
+      200.0
+    ],
+    "temperature_grid_ce_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "temperature_grid_rr_eV": [
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "energy_shift_eV": 1.0885373999999999,
+    "nist_ip_eV": 15.7596119
+  },
+  "mapping_reliability": "Deterministic FAC config + 2J + energy-rank mapping; base explicit states matched FAC counts exactly; no nearest-energy remapping; 20d included explicitly and in dedicated CRV13 SPD RR run; theoretical FAC candidate only, not experimental validation.",
+  "models": {
+    "E15_explicit_n11_15": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/E15_explicit_n11_15_dataset.json",
+      "dataset_sha256": "5c3d8a4a7ac6354b914fc38658cad6ce10914d29e12952a94640014401b38c33",
+      "level_count": 433,
+      "transition_count": 46528,
+      "process_count": 27185,
+      "metadata": {
+        "bands": [
+          "11_15"
+        ],
+        "removed_superlevels": [
+          "ArI:AKD98_S11_15_d",
+          "ArI:AKD98_S11_15_p",
+          "ArI:AKD98_S11_15_s"
+        ],
+        "new_states": 130,
+        "new_levels": 130,
+        "new_transitions": 25618,
+        "ci_pairs": 260,
+        "tbr_pairs": 260,
+        "ce_pairs": 4030,
+        "ce_skipped": {
+          "upper_not_new": 4030
+        },
+        "rr_processes": 260,
+        "skipped_lower_configs": {
+          "3p516s1": 117,
+          "3p516p1": 281,
+          "3p517s1": 95,
+          "3p517p1": 243,
+          "3p516d1": 314,
+          "3p518s1": 95,
+          "3p518p1": 244,
+          "3p517d1": 327,
+          "3p519s1": 95,
+          "3p519p1": 227,
+          "3p518d1": 342,
+          "3p520s1": 95,
+          "3p520p1": 291,
+          "3p519d1": 350,
+          "3p520d1": 339
+        },
+        "fac_energy_shift_eV": 1.0885373999999999,
+        "dataset_sha256": "00adc853d57d03a246f1bd3ea93fb47b7afd144e6e6800ba8530d187385b93fa",
+        "level_count": 433,
+        "transition_count": 46528,
+        "process_count": 27185
+      }
+    },
+    "E20_explicit_n11_20": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/E20_explicit_n11_20_dataset.json",
+      "dataset_sha256": "be089fea09807b668080428587aae5ae36818135ae250393b784bf6acea7f5c8",
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 35825,
+      "metadata": {
+        "bands": [
+          "11_15",
+          "16_20"
+        ],
+        "removed_superlevels": [
+          "ArI:AKD98_S11_15_d",
+          "ArI:AKD98_S11_15_p",
+          "ArI:AKD98_S11_15_s",
+          "ArI:AKD98_S16_20_d",
+          "ArI:AKD98_S16_20_p",
+          "ArI:AKD98_S16_20_s"
+        ],
+        "new_states": 260,
+        "new_levels": 260,
+        "new_transitions": 65424,
+        "ci_pairs": 520,
+        "tbr_pairs": 520,
+        "ce_pairs": 8029,
+        "ce_skipped": {
+          "upper_not_in_explicit": 31
+        },
+        "rr_processes": 520,
+        "skipped_lower_configs": {},
+        "fac_energy_shift_eV": 1.0885373999999999,
+        "dataset_sha256": "b6b18ade13ec12a9036a8e3b290606d853117590e747becaf3fa256a990dd82d",
+        "level_count": 560,
+        "transition_count": 86260,
+        "process_count": 35825
+      }
+    },
+    "R15_reduced_n11_15": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/R15_reduced_n11_15_dataset.json",
+      "dataset_sha256": "2ad3512132b5cf975b289487777ba231fe5aef2956c00c8c50edd98b46914fa8",
+      "level_count": 306,
+      "transition_count": 21551,
+      "process_count": 18549,
+      "metadata": {
+        "internal_transitions_dropped": 2895,
+        "internal_processes_dropped": 0,
+        "super_groups": {
+          "ArI:AKD98_S11_15_s": 60,
+          "ArI:AKD98_S11_15_p": 180,
+          "ArI:AKD98_S11_15_d": 300
+        }
+      }
+    },
+    "R20_reduced_n11_20": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/R20_reduced_n11_20_dataset.json",
+      "dataset_sha256": "0729e66487c56a93f223528ced90931fac4c1195e3be14436c72546e6ed7b9cb",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 18615,
+      "metadata": {
+        "internal_transitions_dropped": 5789,
+        "internal_processes_dropped": 0,
+        "super_groups": {
+          "ArI:AKD98_S11_15_s": 60,
+          "ArI:AKD98_S11_15_p": 180,
+          "ArI:AKD98_S11_15_d": 300,
+          "ArI:AKD98_S16_20_s": 60,
+          "ArI:AKD98_S16_20_p": 180,
+          "ArI:AKD98_S16_20_d": 300
+        }
+      }
+    },
+    "F_RR": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/F_RR_dataset.json",
+      "dataset_sha256": "83180dd7b531201de8e97092014c935495a9e15d5d376727e1a887e446d4ccad",
+      "level_count": 306,
+      "transition_count": 20984,
+      "process_count": 18483,
+      "metadata": {
+        "categories": [
+          "rr"
+        ],
+        "level_count": 306,
+        "transition_count": 20984,
+        "process_count": 18483
+      }
+    },
+    "F_radiative_cascade": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/F_radiative_cascade_dataset.json",
+      "dataset_sha256": "b3d7213457a2856fef46a2301642f5c82a4136ef0ceac2768acd3abe21ed91b1",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 18483,
+      "metadata": {
+        "categories": [
+          "radiative"
+        ],
+        "level_count": 306,
+        "transition_count": 22114,
+        "process_count": 18483
+      }
+    },
+    "F_ion_TBR": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/F_ion_TBR_dataset.json",
+      "dataset_sha256": "4f8f31e8811b83db679879169f60092e851fd3ef4e897fd11cb0cc4daff66e53",
+      "level_count": 306,
+      "transition_count": 20984,
+      "process_count": 18483,
+      "metadata": {
+        "categories": [
+          "ion_tbr"
+        ],
+        "level_count": 306,
+        "transition_count": 20984,
+        "process_count": 18483
+      }
+    },
+    "F_collisional": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_spd_assembly-06977735a1ba/F_collisional_dataset.json",
+      "dataset_sha256": "654822520e2c381b218099413a28d9e8ffb30132a7da42199023b7f4b55b654d",
+      "level_count": 306,
+      "transition_count": 20984,
+      "process_count": 18615,
+      "metadata": {
+        "categories": [
+          "collisional"
+        ],
+        "level_count": 306,
+        "transition_count": 20984,
+        "process_count": 18615
+      }
+    }
+  },
+  "checks": {
+    "all_required_fac_outputs_present": true,
+    "explicit_n11_15_state_count_matches": true,
+    "explicit_n11_20_state_count_matches": true,
+    "new_states_cover_20d": true,
+    "reduced_models_keep_306_levels": true,
+    "factor_models_keep_306_levels": true,
+    "no_effective_rate_or_duplicate_ids": true,
+    "rr_20d_mapping_present": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "FAC fast/CE/RR outputs are theoretical research candidates; no experimental validation.",
+    "Reduced superlevels use original AKD98 superlevel level metadata with rates aggregated from explicit FAC states; internal explicit transitions within the same superlevel are dropped in reduced models (counts recorded).",
+    "CE lower groups in this run are recorded in fac_inputs.ce_lower_groups (planned full set: g/4s/4p/3d/5s/5p/4d/5d/6d/4f/5f; if a fallback subset is recorded, missing lower-state CE channels are an explicit open boundary); CE of explicit f_g lower states is not newly computed in this stage.",
+    "DR fine-structure state-resolved branches remain constrained by Arnold total rate; no resolved DR final-state branches claimed."
+  ]
+}
