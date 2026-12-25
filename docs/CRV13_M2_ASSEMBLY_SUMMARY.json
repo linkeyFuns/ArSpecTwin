@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M2-02 complete 11-group low-state FAC collisional excitation integrated into explicit n=11-20 and reduced models",
   "date": "2026-12-26",
-  "run_id": "ac34861ba58b",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b",
-  "elapsed_s": 19.47785179998027,
+  "run_id": "17efd1d7f15f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f",
+  "elapsed_s": 18.98980829998618,
   "research_only": true,
   "production_admission": false,
   "fac_inputs": {
@@ -112,9 +112,16 @@
       "124": 396,
       "138": 490,
       "147": 500
+    },
+    "ce_column_formula_checks": {
+      "samples": 5,
+      "formula": "rate = 217.16*sqrt(Hartree_eV/(2*T_eV))*exp(-threshold/T_eV)*effective_collision_strength/(2J_lower+1); printed rate column units 10^-10 cm^3/s (x1e-16 -> m^3/s)",
+      "max_relative_formula_error": 3.994670047333454e-05,
+      "max_relative_model_vs_printed_rate_error": 3.238608288070014e-15
     }
   },
   "ce_pairs_total": 26260,
+  "ce_detailed_balance_max_relative_error": 0.0,
   "expected_pairs_by_energy_order": 26260,
   "lower_group_pair_counts": {
     "d6": 3120,
@@ -142,7 +149,7 @@
   },
   "models": {
     "M2E20_ce11_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2E20_ce11_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E20_ce11_explicit_dataset.json",
       "dataset_sha256": "00cfe3fcddeee75601471de8a4577ddecf8ff18423c99b3abc699386e4d61387",
       "canonical_content_sha256": "c97a3198b889a59732fbd90d40440c7f7553094ea29a96c153f433ae5c65caf3",
       "level_count": 560,
@@ -150,7 +157,7 @@
       "process_count": 72287
     },
     "M2E15_ce11_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2E15_ce11_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E15_ce11_explicit_dataset.json",
       "dataset_sha256": "6a9aeebc16a10c7755f14a9a8ab783aef0dc98973b22954e99be06387121c3ac",
       "canonical_content_sha256": "a3b5225dd0559bd2d7cb455a62531cb02362eb1b1270f59d1f8d12a5ddb9860b",
       "level_count": 430,
@@ -158,7 +165,7 @@
       "process_count": 45247
     },
     "M2R20_ce11_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2R20_ce11_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R20_ce11_reduced_dataset.json",
       "dataset_sha256": "477a0b7caeafc943c526e765b8c6fbbbcb4f805216696b40241a61f179232ce9",
       "canonical_content_sha256": "2da2bf55e986904706f043dcb6fca34d5b22d597513e33c55fad3d82a79b558f",
       "level_count": 306,
@@ -166,7 +173,7 @@
       "process_count": 19455
     },
     "M2R15_ce11_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2R15_ce11_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R15_ce11_reduced_dataset.json",
       "dataset_sha256": "c8ea6af4f451f6e5b6cbe529f14abd14325d70bb5993a44bbbca40d95a8ed096",
       "canonical_content_sha256": "d28b1b29cc5bd4c56ee736b64da0563ba8e80e8e6a6757b270b56d221e37309d",
       "level_count": 303,
@@ -238,7 +245,9 @@
     "no_unmapped_ce_blocks": true,
     "no_duplicate_ce_blocks": true,
     "model_counts_expected": true,
-    "old_ce_subset_replaced_with_consistent_rates": true
+    "old_ce_subset_replaced_with_consistent_rates": true,
+    "ce_detailed_balance_recomputed": true,
+    "fac_ce_columns_and_units_verified": true
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [

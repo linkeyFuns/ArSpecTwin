@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M3-01 independent ionization and paired three-body recombination audit",
   "date": "2026-12-25",
-  "run_id": "2853982e4963",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m3_ion_tbr-2853982e4963",
-  "elapsed_s": 1.6773655000142753,
+  "run_id": "3276cd83cc7c",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m3_ion_tbr-3276cd83cc7c",
+  "elapsed_s": 1.3596930999774486,
   "research_only": true,
   "production_admission": false,
   "new_explicit_states_checked": 260,
@@ -127,8 +127,9 @@
   },
   "tbr_detailed_balance": {
     "rows": 520,
-    "max_relative_error": 0.0,
-    "density_power": 2
+    "max_relative_error": 4.453112205995162e-14,
+    "density_power": 2,
+    "implementation": "independent local implementation of the detailed-balance formula in the audit script; does not import the production three_body_from_ionization routine"
   },
   "independent_integration_crosscheck": [
     {
@@ -709,12 +710,13 @@
     "thresholds_consistent_with_fac_and_nist": true,
     "tbr_detailed_balance_reproduces_stored_values": true,
     "independent_integration_rows_present": true,
+    "independent_integration_agrees_with_printed_rates_within_20pct": true,
     "model_ci_rates_reproduce_printed_fac_table": true
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [
     "Excitation-ionization to excited Ar II levels is not included in the FAC CI target set (only the two Ar II 3p5 parent levels).",
     "Independent integration validates the FAC fit-based rate normalization and unit conversion; it is not an independent atomic-physics cross section source.",
-    "Only representative states are integrated independently; all 520 channels are checked for pairing, units, thresholds and detailed balance."
+    "Only representative states are integrated independently; all 520 channels are checked for pairing, units, thresholds and an independent re-implementation of the detailed-balance formula."
   ]
 }

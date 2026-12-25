@@ -21,6 +21,7 @@ import numpy as np
 
 from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_transition_table
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.atomic.state_roles import StateRole
 from arspectwin.simulate.cr_metrics import solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
@@ -35,6 +36,7 @@ ASSEMBLY = ROOT / "docs/CRV13_SPD_ASSEMBLY_SUMMARY.json"
 CONVERGENCE = ROOT / "docs/CRV13_CONVERGENCE_SUMMARY.json"
 KEY_CONDITIONS = (("fixed_ne", 1.5, 1e18, "fixed_Te1.5_ne1e+18"), ("quasineutral", 1.5, None, "quasineutral_Te1.5"))
 WAVELENGTH_CONST = 1239.841984
+LOW_GROUP_CONFIGS = {"3p6", "3p54s1", "3p54p1", "3p53d1", "3p55s1", "3p55p1", "3p54d1", "3p55d1", "3p56d1", "3p54f1", "3p55f1"}
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -76,64 +78,126 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         if float(tr.einstein_a_s) <= 0:
             nonpositive_a += 1
         max_wavelength_dev_nm = max(max_wavelength_dev_nm, abs(float(tr.wavelength_nm) - WAVELENGTH_CONST / gap))
-    # --- FAC TR vs E20 new-state transitions ---
+    # --- FAC TR vs E20 transition-by-transition check (levels and Einstein A) ---
     fac_dir = ROOT / assembly["fac_inputs"]["fac_dir"]
     tr_rows = parse_fac_transition_table(fac_dir / "spd.tr.txt")
     fast_lev = parse_fac_levels(fac_dir / "spd.lev")
-    by_group: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
-    for lv in fast_lev:
-        conf = _norm(lv["configuration"])
-        if re.fullmatch(r"3p5(\d+)([spd])1", conf):
-            by_group[(conf, int(lv["two_j"]))].append(lv)
-    new_map: dict[int, str] = {}
-    for (conf, two_j), items in by_group.items():
-        match = re.fullmatch(r"3p5(\d+)([spd])1", conf)
-        assert match is not None
-        n = int(match.group(1))
-        if not 11 <= n <= 20:
+    new_ids = {sid for sid in levels if sid.startswith("ArI:CRV13_")}
+
+    def two_j_of(level: Any) -> int:
+        value = getattr(level, "j_value", None)
+        if value is not None and str(value).strip():
+            text = str(value).strip()
+            try:
+                if "/" in text:
+                    num, den = text.split("/", 1)
+                    return int(round(2.0 * float(num) / float(den)))
+                return int(round(2.0 * float(text)))
+            except (ValueError, ZeroDivisionError):
+                pass
+        return int(level.degeneracy) - 1
+
+    base_candidates: dict[tuple[str, int], list[Any]] = defaultdict(list)
+    new_candidates: dict[tuple[str, int], list[Any]] = defaultdict(list)
+    for lv in e20.snapshot.levels:
+        if lv.species != "ArI" or "superlevel" in str(lv.configuration):
             continue
-        items.sort(key=lambda lv: float(lv["energy_eV"]))
-        for rank, lv in enumerate(items):
-            new_map[int(lv["index"])] = f"ArI:CRV13_{n}{match.group(2)}_tj{two_j}_r{rank}"
-    new_map = {k: v for k, v in new_map.items() if v in new_ids}
-    # Count new-state transitions in E20 vs FAC TR rows with A>0 and positive gap
+        conf_norm = _norm(lv.configuration)
+        two_j = two_j_of(lv)
+        if lv.level_id in new_ids:
+            new_candidates[(conf_norm, two_j)].append(lv)
+        elif conf_norm == "3s23p6":
+            base_candidates[("3p6", 0)].append(lv)
+        elif conf_norm.startswith("3s23p5") and conf_norm.endswith("4s"):
+            base_candidates[("3p54s1", two_j)].append(lv)
+        elif conf_norm.startswith("3s23p5") and conf_norm.endswith("4p"):
+            base_candidates[("3p54p1", two_j)].append(lv)
+        elif re.fullmatch(r"3p5\d+[spdfghi]1", conf_norm):
+            base_candidates[(conf_norm, two_j)].append(lv)
+    for collection in (base_candidates, new_candidates):
+        for key in collection:
+            collection[key].sort(key=lambda lv: float(lv.energy_eV))
+    fast_groups: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    for lv in fast_lev:
+        fast_groups[(_norm(lv["configuration"]), int(lv["two_j"]))].append(lv)
+    fast_to_model: dict[int, str] = {}
+    mapping_errors: list[str] = []
+    for key, items in fast_groups.items():
+        items = sorted(items, key=lambda lv: float(lv["energy_eV"]))
+        conf, _two_j = key
+        match = re.fullmatch(r"3p5(\d+)([spd])1", conf)
+        if match is not None and 11 <= int(match.group(1)) <= 20:
+            targets = new_candidates.get(key, [])
+        elif conf == "3p5":
+            # two Ar II 3p5 parent levels in the fast structure; they are not transition endpoints of TR/CE in this model.
+            continue
+        elif conf in LOW_GROUP_CONFIGS or re.fullmatch(r"3p5\d+[spdfghi]1", conf):
+            targets = base_candidates.get(key, [])
+        else:
+            mapping_errors.append(f"unexpected fast configuration {conf}")
+            continue
+        if len(targets) != len(items):
+            mapping_errors.append(f"count mismatch for {key}: fast={len(items)} model={len(targets)}")
+            continue
+        for item, target in zip(items, targets, strict=True):
+            fast_to_model[int(item["index"])] = target.level_id
     fast_energy = {int(lv["index"]): float(lv["energy_eV"]) for lv in fast_lev}
-    shift = float(assembly["models"]["E20_explicit_n11_20"]["metadata"]["fac_energy_shift_eV"])
-    tr_new_keys: set[tuple[int, int]] = set()
-    tr_positive_gap = 0
+    model_tr_a = {
+        (t.upper_level_id, t.lower_level_id): float(t.einstein_a_s)
+        for t in e20.snapshot.transitions
+        if t.upper_level_id in new_ids
+    }
+    tr_pairs: dict[tuple[str, str], float] = {}
+    unmapped_tr_lower = 0
     for row in tr_rows:
         up_idx, lo_idx = int(row["upper_index"]), int(row["lower_index"])
-        if up_idx not in new_map or row["a_s"] <= 0:
+        up_sid = fast_to_model.get(up_idx)
+        if up_sid is None or up_sid not in new_ids or row["a_s"] <= 0:
             continue
-        if fast_energy[up_idx] + shift <= fast_energy[lo_idx] + shift:
+        if fast_energy[up_idx] <= fast_energy[lo_idx]:
             continue
-        tr_new_keys.add((up_idx, lo_idx))
-        tr_positive_gap += 1
-    # map E20 transition pairs to FAC index pairs using energy+config match via FAC lower index lookup
-    # Simpler consistency metric: per new upper state, count transitions and total A vs FAC table aggregation by config/J.
+        lo_sid = fast_to_model.get(lo_idx)
+        if lo_sid is None:
+            unmapped_tr_lower += 1
+            continue
+        tr_pairs[(up_sid, lo_sid)] = float(row["a_s"])
+    missing_in_model = sorted(set(tr_pairs) - set(model_tr_a))
+    extra_in_model = sorted(set(model_tr_a) - set(tr_pairs))
+    max_a_rel_diff = 0.0
+    for key in set(tr_pairs) & set(model_tr_a):
+        if tr_pairs[key] > 0:
+            max_a_rel_diff = max(max_a_rel_diff, abs(model_tr_a[key] - tr_pairs[key]) / tr_pairs[key])
+    fac_tr_check = {
+        "fast_to_model_unmapped_levels": len(fast_lev) - len(fast_to_model),
+        "mapping_errors": mapping_errors,
+        "fac_tr_pairs_compared": len(set(tr_pairs) & set(model_tr_a)),
+        "fac_tr_rows_missing_in_model": len(missing_in_model),
+        "model_transitions_missing_in_fac_tr": len(extra_in_model),
+        "unmapped_tr_lower_rows": unmapped_tr_lower,
+        "max_relative_A_difference": max_a_rel_diff,
+    }
+    # per-configuration total-A comparison (aggregate view retained for reporting)
     fac_a_by_config: dict[str, float] = defaultdict(float)
-    fac_count_by_config: dict[str, int] = defaultdict(float)
-    for row in tr_rows:
-        up_idx = int(row["upper_index"])
-        if up_idx not in new_map or row["a_s"] <= 0:
-            continue
-        conf = _norm(fast_lev[up_idx]["configuration"])
-        fac_a_by_config[conf] += float(row["a_s"])
-        fac_count_by_config[conf] += 1
+    fac_count_by_config: dict[str, int] = defaultdict(int)
     model_a_by_config: dict[str, float] = defaultdict(float)
     model_count_by_config: dict[str, int] = defaultdict(int)
-    for tr in e20.snapshot.transitions:
-        if tr.upper_level_id not in new_ids:
-            continue
-        conf = _norm(levels[tr.upper_level_id].configuration)
-        model_a_by_config[conf] += float(tr.einstein_a_s)
+    for (up_sid, _lo_sid), a_value in tr_pairs.items():
+        conf = _norm(levels[up_sid].configuration)
+        fac_a_by_config[conf] += a_value
+        fac_count_by_config[conf] += 1
+    for (up_sid, _lo_sid), a_value in model_tr_a.items():
+        conf = _norm(levels[up_sid].configuration)
+        model_a_by_config[conf] += a_value
         model_count_by_config[conf] += 1
     config_mismatch = []
     for conf in sorted(set(fac_a_by_config) | set(model_a_by_config)):
         fac_count = int(fac_count_by_config.get(conf, 0))
         model_count = int(model_count_by_config.get(conf, 0))
-        if fac_count != model_count:
-            config_mismatch.append({"configuration": conf, "fac_transition_rows": fac_count, "model_transitions": model_count})
+        fac_a = fac_a_by_config.get(conf, 0.0)
+        model_a = model_a_by_config.get(conf, 0.0)
+        a_rel = abs(model_a - fac_a) / abs(fac_a) if fac_a else None
+        if fac_count != model_count or (a_rel is not None and a_rel > 1e-9):
+            config_mismatch.append({"configuration": conf, "fac_transition_rows": fac_count, "model_transitions": model_count, "total_A_relative_difference": a_rel})
     # --- Radiative lifetimes and branch destinations for new states ---
     outgoing: dict[str, list[tuple[str, float]]] = defaultdict(list)
     for tr in e20.snapshot.transitions:
@@ -150,27 +214,30 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         })
     a_totals = np.asarray([row["a_total_s-1"] for row in lifetimes], dtype=np.float64)
     no_outgoing_new = [row["state_id"] for row in lifetimes if row["a_total_s-1"] <= 0]
-    # --- Population-weighted cascade flux for key conditions ---
+    # --- Population-weighted cascade flux for key conditions (upper states restricted to Ar I high states) ---
+    high_ids = {sid for sid, role in roles.items() if role in (StateRole.EXPLICIT_HIGH_RYDBERG, StateRole.HIGH_RYDBERG_SUPERLEVEL)}
+    low_ids = {sid for sid, role in roles.items() if role is StateRole.LOW_STATE}
     cascade_conditions: dict[str, Any] = {}
     for mode, te, ne, label in KEY_CONDITIONS:
         measured = solve_and_measure(e20, roles=roles, mode=mode, te_eV=te, ne_m3=ne, total_ar_m3=1e18)
         pops = measured["populations_m3"]
         upper_flux: Counter[str] = Counter()
-        for tr in e20.snapshot.transitions:
-            up = tr.upper_level_id
-            if up in new_ids or (levels[up].species == "ArI" and up not in ("ArI:T01",)):
-                upper_flux[up] += float(pops[up]) * float(tr.einstein_a_s)
-        total_rad = float(sum(upper_flux.values()))
         to_low = 0.0
-        to_high = 0.0
-        low_ids = {sid for sid, role in roles.items() if role.name == "LOW_STATE"}
+        to_non_low_ari = 0.0
+        to_non_ari = 0.0
         for tr in e20.snapshot.transitions:
             up, lo = tr.upper_level_id, tr.lower_level_id
+            if up not in high_ids:
+                continue
             flux = float(pops[up]) * float(tr.einstein_a_s)
+            upper_flux[up] += flux
             if lo in low_ids:
                 to_low += flux
+            elif levels[lo].species == "ArI":
+                to_non_low_ari += flux
             else:
-                to_high += flux
+                to_non_ari += flux
+        total_rad = to_low + to_non_low_ari + to_non_ari
         top_states = []
         for sid, flux in upper_flux.most_common(12):
             total_a = float(sum(a for _lo, a in outgoing[sid])) if sid in new_ids else None
@@ -188,12 +255,17 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "ne_m3": float(measured["ne_m3"]), "fractions": measured["fractions"],
             "total_high_radiative_flux_m-3_s-1": total_rad,
             "radiative_flux_to_low_share": to_low / total_rad if total_rad > 0 else None,
-            "radiative_flux_to_non_low_share": to_high / total_rad if total_rad > 0 else None,
+            "radiative_flux_to_non_low_share": (to_non_low_ari + to_non_ari) / total_rad if total_rad > 0 else None,
+            "radiative_flux_to_non_ari_share": to_non_ari / total_rad if total_rad > 0 else None,
             "top_radiating_upper_states": top_states,
         }
     # --- RR / DR parent constraints ---
     rr_new = [p for p in e20.processes if p.recombination_mechanism == "radiative" and p.to_level_id in new_ids]
     dr_all = [p for p in e20.processes if p.recombination_mechanism == "dielectronic"]
+    dr_ar2_to_low = sum(1 for p in dr_all if levels[p.from_level_id].species == "ArII" and levels[p.to_level_id].species == "ArI" and p.to_level_id in {sid for sid, role in roles.items() if role is StateRole.LOW_STATE})
+    dr_ar3_to_ar2 = sum(1 for p in dr_all if levels[p.from_level_id].species == "ArIII" and levels[p.to_level_id].species == "ArII")
+    dr_touches_high = sum(1 for p in dr_all if p.to_level_id in new_ids or p.from_level_id in new_ids)
+    dr_composition_ok = len(dr_all) == 3 and dr_ar2_to_low == 2 and dr_ar3_to_ar2 == 1 and dr_touches_high == 0
     rr_parents = Counter(p.from_level_id for p in rr_new)
     rr_by_state: Counter[str] = Counter()
     for proc in rr_new:
@@ -216,10 +288,16 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "transitions_direction_and_wavelength_consistent": bad_direction == 0 and max_wavelength_dev_nm < 1e-3 and nonpositive_a == 0,
         "no_duplicate_upper_lower_transition_pairs": duplicate_pairs == 0,
         "all_new_states_have_outgoing_radiative_decay": len(no_outgoing_new) == 0,
+        "fac_tr_transition_A_level_match": len(mapping_errors) == 0 and fac_tr_check["fac_tr_rows_missing_in_model"] == 0 and fac_tr_check["model_transitions_missing_in_fac_tr"] == 0 and fac_tr_check["max_relative_A_difference"] < 1e-9 and fac_tr_check["unmapped_tr_lower_rows"] == 0,
         "fac_tr_configuration_counts_match_model": len(config_mismatch) == 0,
         "cascade_destinations_computed_for_key_conditions": all("top_radiating_upper_states" in v for v in cascade_conditions.values()),
+        "cascade_shares_within_unit_interval": all(
+            0.0 <= float(v["radiative_flux_to_low_share"]) <= 1.0 and 0.0 <= float(v["radiative_flux_to_non_low_share"]) <= 1.0
+            and abs(float(v["radiative_flux_to_low_share"]) + float(v["radiative_flux_to_non_low_share"]) - 1.0) < 1e-12
+            for v in cascade_conditions.values()
+        ),
         "rr_two_parent_constraint_complete": rr_complete_two_parents,
-        "dr_constraint_unchanged_only_low_and_ar3": len(dr_all) == 3,
+        "dr_constraint_unchanged_only_low_and_ar3": bool(dr_composition_ok),
         "one_factor_evidence_recorded": bool(factor_summary),
     }
     summary = {
@@ -230,10 +308,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "new_state_transition_count": sum(len(v) for v in outgoing.values()),
         "new_state_a_total_min_s-1": float(np.min(a_totals)), "new_state_a_total_max_s-1": float(np.max(a_totals)),
         "new_state_radiative_lifetime_range_s": [float(1.0 / np.max(a_totals)), float(1.0 / np.min(a_totals))],
-        "fac_tr_rows_positive_upper_new": tr_positive_gap,
+        "fac_tr_transition_level_check": fac_tr_check,
         "fac_tr_configuration_mismatches": config_mismatch,
         "rr_new_process_count": len(rr_new), "rr_parent_counts": dict(rr_parents),
         "dr_process_count": len(dr_all),
+        "dr_composition": {"ar2_to_low": dr_ar2_to_low, "ar3_to_ar2": dr_ar3_to_ar2, "touches_explicit_high": dr_touches_high},
         "cascade_conditions": cascade_conditions,
         "representative_lifetimes": [row for row in lifetimes if row["state_id"] in ("ArI:CRV13_11s_tj4_r0", "ArI:CRV13_15d_tj8_r0", "ArI:CRV13_19p_tj2_r1", "ArI:CRV13_20d_tj6_r2", "ArI:CRV13_20s_tj2_r0")],
         "one_factor_sensitivity_crv13": factor_summary,
@@ -241,7 +320,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
             "DR final-state branching to high states remains unresolved; only the 2 Ar II->low and 1 Ar III->Ar II DR processes exist and the Arnold total-rate constraint is kept.",
-            "Radiative cascade diagnostics are structural model results, not experimental validation or confidence intervals.",
+            "Radiative cascade diagnostics are structural model results, not experimental validation or confidence intervals; the high-state radiative flux share uses Ar I high upper states defined by the state-role manifest (low/superlevel split explicit).",
         ],
     }
     write_json(out_dir / "summary.json", summary)

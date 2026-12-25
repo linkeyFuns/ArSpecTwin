@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M2-M3 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "44c28776a93b",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-44c28776a93b",
-  "elapsed_s": 1.4838586999685504,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-44c28776a93b/restored_asset_root",
+  "run_id": "b6f751199e8c",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-b6f751199e8c",
+  "elapsed_s": 1.4071976999985054,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m2_m3_assets-b6f751199e8c/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
-  "asset_count": 45,
-  "total_bytes": 539648048,
+  "asset_count": 47,
+  "total_bytes": 539757408,
   "assets": [
     {
       "asset_id": "fac_m2:outputs/akd01-akd07/runs/crv13_m2_ce_chunks/c0/ce.log",
@@ -301,7 +301,7 @@
     },
     {
       "asset_id": "dataset:M2E20_ce11_explicit",
-      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2E20_ce11_explicit_dataset.json",
+      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E20_ce11_explicit_dataset.json",
       "kind": "cr_dataset",
       "sha256": "00cfe3fcddeee75601471de8a4577ddecf8ff18423c99b3abc699386e4d61387",
       "bytes": 172552813,
@@ -311,7 +311,7 @@
     },
     {
       "asset_id": "dataset:M2E15_ce11_explicit",
-      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2E15_ce11_explicit_dataset.json",
+      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2E15_ce11_explicit_dataset.json",
       "kind": "cr_dataset",
       "sha256": "6a9aeebc16a10c7755f14a9a8ab783aef0dc98973b22954e99be06387121c3ac",
       "bytes": 102457995,
@@ -321,7 +321,7 @@
     },
     {
       "asset_id": "dataset:M2R20_ce11_reduced",
-      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2R20_ce11_reduced_dataset.json",
+      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R20_ce11_reduced_dataset.json",
       "kind": "cr_dataset",
       "sha256": "477a0b7caeafc943c526e765b8c6fbbbcb4f805216696b40241a61f179232ce9",
       "bytes": 45570063,
@@ -331,7 +331,7 @@
     },
     {
       "asset_id": "dataset:M2R15_ce11_reduced",
-      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-ac34861ba58b/M2R15_ce11_reduced_dataset.json",
+      "path": "outputs/akd01-akd07/runs/crv13_m2_assembly-17efd1d7f15f/M2R15_ce11_reduced_dataset.json",
       "kind": "cr_dataset",
       "sha256": "c8ea6af4f451f6e5b6cbe529f14abd14325d70bb5993a44bbbca40d95a8ed096",
       "bytes": 44138011,
@@ -393,20 +393,30 @@
       "asset_id": "summary:CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json",
       "path": "docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "0d11ca38e8ba20da8cc7cbecb23cdb69507403c138414037a3b69042bf26afc4",
-      "bytes": 107518,
+      "sha256": "5fbba9fe07a968250b7574e60f34f5b334cbb491305f54d7f7c5d6d4d86edf32",
+      "bytes": 107659,
       "canonical_relpath": "tracked_summary/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json",
-      "restored_sha256": "0d11ca38e8ba20da8cc7cbecb23cdb69507403c138414037a3b69042bf26afc4",
+      "restored_sha256": "5fbba9fe07a968250b7574e60f34f5b334cbb491305f54d7f7c5d6d4d86edf32",
       "restore_verified": true
     },
     {
       "asset_id": "summary:CRV13_M2_ASSEMBLY_SUMMARY.json",
       "path": "docs/CRV13_M2_ASSEMBLY_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "7ff9c77be4f7e5f7f25badbe7012762cf70d01a0c80e8c5f598a59f770e558c6",
-      "bytes": 8484,
+      "sha256": "d1355749af72e9deec6506b79b7d8a6cdcd56776ded914c2b114c768dc8fc72f",
+      "bytes": 8998,
       "canonical_relpath": "tracked_summary/CRV13_M2_ASSEMBLY_SUMMARY.json",
-      "restored_sha256": "7ff9c77be4f7e5f7f25badbe7012762cf70d01a0c80e8c5f598a59f770e558c6",
+      "restored_sha256": "d1355749af72e9deec6506b79b7d8a6cdcd56776ded914c2b114c768dc8fc72f",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:CRV13_M2_19P20P_MIXING_EVIDENCE.json",
+      "path": "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
+      "kind": "tracked_summary",
+      "sha256": "759c7b1178917efc443ba0d21237cad0c8b22a9896d21d6dfc7a25e8065a21f9",
+      "bytes": 26789,
+      "canonical_relpath": "tracked_summary/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
+      "restored_sha256": "759c7b1178917efc443ba0d21237cad0c8b22a9896d21d6dfc7a25e8065a21f9",
       "restore_verified": true
     },
     {
@@ -420,23 +430,33 @@
       "restore_verified": true
     },
     {
+      "asset_id": "summary:CRV13_M3_ONEFACTOR_SUMMARY.json",
+      "path": "docs/CRV13_M3_ONEFACTOR_SUMMARY.json",
+      "kind": "tracked_summary",
+      "sha256": "c4773510948f400de56c0ab64fa946cad237ae293225a11df0be8f15db6db61b",
+      "bytes": 11637,
+      "canonical_relpath": "tracked_summary/CRV13_M3_ONEFACTOR_SUMMARY.json",
+      "restored_sha256": "c4773510948f400de56c0ab64fa946cad237ae293225a11df0be8f15db6db61b",
+      "restore_verified": true
+    },
+    {
       "asset_id": "summary:CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json",
       "path": "docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "50b180db61b0318d26a4c6947375410f8f238ee8d619e2dd2c06702d38b60b4e",
-      "bytes": 21196,
+      "sha256": "97e16e3ee68e35df106044e2ceb8b1f91224d694c2110ff6d075b57c4f5e6df7",
+      "bytes": 21515,
       "canonical_relpath": "tracked_summary/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json",
-      "restored_sha256": "50b180db61b0318d26a4c6947375410f8f238ee8d619e2dd2c06702d38b60b4e",
+      "restored_sha256": "97e16e3ee68e35df106044e2ceb8b1f91224d694c2110ff6d075b57c4f5e6df7",
       "restore_verified": true
     },
     {
       "asset_id": "summary:CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json",
       "path": "docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "8cacad41313f8f003b1b3113a8e2e9a829d7ff9776b8309d473bcdb030ea1390",
-      "bytes": 24136,
+      "sha256": "51dc6a4b91aada61727512347fa9425665a01585536f296af65752241dbdaf72",
+      "bytes": 29389,
       "canonical_relpath": "tracked_summary/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json",
-      "restored_sha256": "8cacad41313f8f003b1b3113a8e2e9a829d7ff9776b8309d473bcdb030ea1390",
+      "restored_sha256": "51dc6a4b91aada61727512347fa9425665a01585536f296af65752241dbdaf72",
       "restore_verified": true
     },
     {
@@ -453,10 +473,10 @@
       "asset_id": "summary:CRV13_M3_REGRESSION_SUMMARY.json",
       "path": "docs/CRV13_M3_REGRESSION_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "e1ae92a9837faa3b1e340130d7cb6c4e5291e02f84459d7e4f22b0f9cc54fc8c",
-      "bytes": 676480,
+      "sha256": "741fd6efdde8b9b566bb5d7b5ace94eb64f98a8d47bf795e114c7cebd9504839",
+      "bytes": 741187,
       "canonical_relpath": "tracked_summary/CRV13_M3_REGRESSION_SUMMARY.json",
-      "restored_sha256": "e1ae92a9837faa3b1e340130d7cb6c4e5291e02f84459d7e4f22b0f9cc54fc8c",
+      "restored_sha256": "741fd6efdde8b9b566bb5d7b5ace94eb64f98a8d47bf795e114c7cebd9504839",
       "restore_verified": true
     }
   ],

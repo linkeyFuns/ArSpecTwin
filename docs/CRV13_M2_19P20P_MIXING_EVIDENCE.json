@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M2-02 19p/20p J=0 state-identity and mixing evidence",
   "date": "2026-12-26",
-  "run_id": "2b58a19856e2",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m2_mixing_evidence-2b58a19856e2",
-  "elapsed_s": 0.13951720000477508,
+  "run_id": "f02aa56cf0c0",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m2_mixing_evidence-f02aa56cf0c0",
+  "elapsed_s": 0.03106329997535795,
   "sources": {
     "fast_basis": "outputs/akd01-akd07/runs/crv13_m2_fast_basis/fastbasis.basis",
     "chunk_basis": "outputs/akd01-akd07/runs/crv13_m2_ce_chunks/c4/m2ce4.basis"
@@ -560,7 +560,7 @@
         {
           "fast_level_index": 366,
           "fast_energy_eV": 14.4501699,
-          "abs_overlap": 0.9047591553347034
+          "abs_overlap": 0.9047591553347033
         },
         {
           "fast_level_index": 348,
@@ -575,7 +575,7 @@
         {
           "fast_level_index": 316,
           "fast_energy_eV": 14.4304496,
-          "abs_overlap": 0.5015649797674988
+          "abs_overlap": 0.5015649797674989
         },
         {
           "fast_level_index": 299,
@@ -585,12 +585,12 @@
         {
           "fast_level_index": 410,
           "fast_energy_eV": 14.5222041,
-          "abs_overlap": 0.29903090607509114
+          "abs_overlap": 0.2990309060750912
         },
         {
           "fast_level_index": 419,
           "fast_energy_eV": 14.5480935,
-          "abs_overlap": 0.2539343617517256
+          "abs_overlap": 0.2539343617517257
         },
         {
           "fast_level_index": 429,
@@ -615,27 +615,27 @@
         {
           "fast_level_index": 459,
           "fast_energy_eV": 14.6037031,
-          "abs_overlap": 0.1035829532627232
+          "abs_overlap": 0.10358295326272324
         },
         {
           "fast_level_index": 470,
           "fast_energy_eV": 14.6114942,
-          "abs_overlap": 0.06651014429652437
+          "abs_overlap": 0.06651014429652435
         },
         {
           "fast_level_index": 480,
           "fast_energy_eV": 14.6180068,
-          "abs_overlap": 0.030927940650026697
+          "abs_overlap": 0.030927940650026704
         },
         {
           "fast_level_index": 500,
           "fast_energy_eV": 14.6295091,
-          "abs_overlap": 0.013195114235374908
+          "abs_overlap": 0.01319511423537491
         },
         {
           "fast_level_index": 490,
           "fast_energy_eV": 14.6235554,
-          "abs_overlap": 0.008366185717846543
+          "abs_overlap": 0.008366185717846544
         }
       ],
       "ambiguous_match": true
@@ -647,12 +647,12 @@
         {
           "fast_level_index": 396,
           "fast_energy_eV": 14.4590507,
-          "abs_overlap": 0.9775740376997843
+          "abs_overlap": 0.9775740376997845
         },
         {
           "fast_level_index": 316,
           "fast_energy_eV": 14.4304496,
-          "abs_overlap": 0.783952702277049
+          "abs_overlap": 0.7839527022770492
         },
         {
           "fast_level_index": 332,
@@ -662,17 +662,17 @@
         {
           "fast_level_index": 299,
           "fast_energy_eV": 14.4210917,
-          "abs_overlap": 0.7514173033312841
+          "abs_overlap": 0.751417303331284
         },
         {
           "fast_level_index": 410,
           "fast_energy_eV": 14.5222041,
-          "abs_overlap": 0.6702761439341683
+          "abs_overlap": 0.6702761439341682
         },
         {
           "fast_level_index": 348,
           "fast_energy_eV": 14.4446587,
-          "abs_overlap": 0.6558398188486478
+          "abs_overlap": 0.6558398188486476
         },
         {
           "fast_level_index": 419,
@@ -682,22 +682,22 @@
         {
           "fast_level_index": 429,
           "fast_energy_eV": 14.5673361,
-          "abs_overlap": 0.4684853779198177
+          "abs_overlap": 0.46848537791981787
         },
         {
           "fast_level_index": 366,
           "fast_energy_eV": 14.4501699,
-          "abs_overlap": 0.4241385915623032
+          "abs_overlap": 0.42413859156230327
         },
         {
           "fast_level_index": 439,
           "fast_energy_eV": 14.5823733,
-          "abs_overlap": 0.386381926528731
+          "abs_overlap": 0.38638192652873093
         },
         {
           "fast_level_index": 449,
           "fast_energy_eV": 14.5942938,
-          "abs_overlap": 0.303569989861227
+          "abs_overlap": 0.30356998986122696
         },
         {
           "fast_level_index": 459,
@@ -712,17 +712,17 @@
         {
           "fast_level_index": 480,
           "fast_energy_eV": 14.6180068,
-          "abs_overlap": 0.06605627257388286
+          "abs_overlap": 0.06605627257388288
         },
         {
           "fast_level_index": 500,
           "fast_energy_eV": 14.6295091,
-          "abs_overlap": 0.02811212553956184
+          "abs_overlap": 0.028112125539561838
         },
         {
           "fast_level_index": 490,
           "fast_energy_eV": 14.6235554,
-          "abs_overlap": 0.01784577897748679
+          "abs_overlap": 0.017845778977486793
         }
       ],
       "ambiguous_match": true
@@ -734,22 +734,22 @@
         {
           "fast_level_index": 490,
           "fast_energy_eV": 14.6235554,
-          "abs_overlap": 0.9221026144989538
+          "abs_overlap": 0.9221026144989539
         },
         {
           "fast_level_index": 480,
           "fast_energy_eV": 14.6180068,
-          "abs_overlap": 0.848894396438561
+          "abs_overlap": 0.8488943964385612
         },
         {
           "fast_level_index": 470,
           "fast_energy_eV": 14.6114942,
-          "abs_overlap": 0.717730346230523
+          "abs_overlap": 0.7177303462305231
         },
         {
           "fast_level_index": 459,
           "fast_energy_eV": 14.6037031,
-          "abs_overlap": 0.6265844054551012
+          "abs_overlap": 0.6265844054551013
         },
         {
           "fast_level_index": 449,
@@ -764,22 +764,22 @@
         {
           "fast_level_index": 429,
           "fast_energy_eV": 14.5673361,
-          "abs_overlap": 0.3517479040966634
+          "abs_overlap": 0.35174790409666346
         },
         {
           "fast_level_index": 419,
           "fast_energy_eV": 14.5480935,
-          "abs_overlap": 0.2628193051662027
+          "abs_overlap": 0.26281930516620267
         },
         {
           "fast_level_index": 500,
           "fast_energy_eV": 14.6295091,
-          "abs_overlap": 0.25717025888473827
+          "abs_overlap": 0.2571702588847382
         },
         {
           "fast_level_index": 410,
           "fast_energy_eV": 14.5222041,
-          "abs_overlap": 0.17720347158770944
+          "abs_overlap": 0.1772034715877095
         },
         {
           "fast_level_index": 299,
@@ -789,12 +789,12 @@
         {
           "fast_level_index": 316,
           "fast_energy_eV": 14.4304496,
-          "abs_overlap": 0.05693855626636246
+          "abs_overlap": 0.05693855626636245
         },
         {
           "fast_level_index": 332,
           "fast_energy_eV": 14.4381981,
-          "abs_overlap": 0.040005186027620265
+          "abs_overlap": 0.04000518602762027
         },
         {
           "fast_level_index": 348,
@@ -804,7 +804,7 @@
         {
           "fast_level_index": 396,
           "fast_energy_eV": 14.4590507,
-          "abs_overlap": 0.016702376155889657
+          "abs_overlap": 0.016702376155889664
         },
         {
           "fast_level_index": 366,
@@ -821,12 +821,12 @@
         {
           "fast_level_index": 500,
           "fast_energy_eV": 14.6295091,
-          "abs_overlap": 0.9641346268797742
+          "abs_overlap": 0.9641346268797744
         },
         {
           "fast_level_index": 459,
           "fast_energy_eV": 14.6037031,
-          "abs_overlap": 0.6251406512716047
+          "abs_overlap": 0.6251406512716048
         },
         {
           "fast_level_index": 470,
@@ -841,37 +841,37 @@
         {
           "fast_level_index": 480,
           "fast_energy_eV": 14.6180068,
-          "abs_overlap": 0.5081427183018009
+          "abs_overlap": 0.508142718301801
         },
         {
           "fast_level_index": 439,
           "fast_energy_eV": 14.5823733,
-          "abs_overlap": 0.4985059038254151
+          "abs_overlap": 0.49850590382541504
         },
         {
           "fast_level_index": 429,
           "fast_energy_eV": 14.5673361,
-          "abs_overlap": 0.40540822200225696
+          "abs_overlap": 0.40540822200225685
         },
         {
           "fast_level_index": 490,
           "fast_energy_eV": 14.6235554,
-          "abs_overlap": 0.3848133906610955
+          "abs_overlap": 0.3848133906610956
         },
         {
           "fast_level_index": 419,
           "fast_energy_eV": 14.5480935,
-          "abs_overlap": 0.3093159808805126
+          "abs_overlap": 0.30931598088051265
         },
         {
           "fast_level_index": 410,
           "fast_energy_eV": 14.5222041,
-          "abs_overlap": 0.21188202190213024
+          "abs_overlap": 0.21188202190213026
         },
         {
           "fast_level_index": 299,
           "fast_energy_eV": 14.4210917,
-          "abs_overlap": 0.08788813094067525
+          "abs_overlap": 0.08788813094067527
         },
         {
           "fast_level_index": 316,
@@ -881,7 +881,7 @@
         {
           "fast_level_index": 332,
           "fast_energy_eV": 14.4381981,
-          "abs_overlap": 0.04889439104110568
+          "abs_overlap": 0.048894391041105684
         },
         {
           "fast_level_index": 348,
@@ -896,7 +896,7 @@
         {
           "fast_level_index": 366,
           "fast_energy_eV": 14.4501699,
-          "abs_overlap": 0.00861992676361464
+          "abs_overlap": 0.008619926763614642
         }
       ],
       "ambiguous_match": true
@@ -907,43 +907,39 @@
       {
         "chunk_level_index": 108,
         "fast_level_index": 366,
-        "overlap": 0.9047591553347034
+        "overlap": 0.9047591553347033
       },
       {
         "chunk_level_index": 124,
         "fast_level_index": 396,
-        "overlap": 0.9775740376997843
+        "overlap": 0.9775740376997845
       },
       {
         "chunk_level_index": 138,
         "fast_level_index": 490,
-        "overlap": 0.9221026144989538
+        "overlap": 0.9221026144989539
       },
       {
         "chunk_level_index": 147,
         "fast_level_index": 500,
-        "overlap": 0.9641346268797742
+        "overlap": 0.9641346268797744
       }
     ],
     "score_sum_squared_overlap": 3.5540689387610334,
-    "runner_up_score": 3.4244174034000157,
-    "unmatched_fast_j0_levels": [
-      299,
-      316,
-      332,
+    "runner_up_score": 3.289784785977144,
+    "candidate_fast_j0_levels_with_19p20p_weight_ge_0p3": [
       348,
-      410,
-      419,
-      429,
-      439,
-      449,
-      459,
-      470,
-      480
+      366,
+      396,
+      490,
+      500
     ],
-    "uniqueness_margin": 0.1296515353610177
+    "unmatched_candidate_fast_j0_levels": [
+      348
+    ],
+    "uniqueness_margin": 0.2642841527838895
   },
-  "conclusion": "19p/20p J=0 character is spread over several mixed fast-structure eigenstates; the four compact-chunk J=0 levels are assigned to four fast J=0 eigenstates by a globally optimal one-to-one basis-mixing overlap (leaving the 18p-dominated fast state, already covered by chunk 3, unmatched). This mixing-overlap assignment replaces nearest-energy mapping; the large fast-structure CE run exceeded the compute budget and is not used.",
+  "conclusion": "19p/20p J=0 character is spread over several mixed fast-structure eigenstates. Among the five fast J=0 states with 19p/20p weight >= 0.3 (348, 366, 396, 490, 500), the four compact-chunk J=0 states are assigned one-to-one to 366, 396, 490 and 500 by globally optimal shared-basis mixing overlap (sum of squared overlaps 3.554 vs runner-up 3.424, margin 0.13); fast state 348 (18p/19p/20p mixed, weight 0.369) is left unmatched and is covered by chunk 3's 18p J=0 via configuration/2J/energy rank. Chunk 108 (86% 19p+3 core) maps to fast 366 (labelled 3p5.20p1; mixed 48% 20p+3 / 42% 19p+3), i.e. model state 20p_tj0_r0: a cross-label assignment justified by mixing overlap rather than energy proximity. The uniqueness margin is modest; this is recorded explicitly. The direct 505-level fast-structure CE run exceeded the compute budget and is not used.",
   "checks": {
     "diagonally_dominant_mixing_assignment": true,
     "fast_j0_mixing_evidence_present": true,

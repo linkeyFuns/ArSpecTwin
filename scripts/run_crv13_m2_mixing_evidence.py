@@ -1,11 +1,13 @@
 # ruff: noqa: E501
 """CR v1.3 M2-02 19p/20p J=0 state-identity evidence from FAC mixing bases.
 
-The compact n=19-20 chunk structure and the 505-level fast structure differ in the number
-of levels labelled 19p J=0 / 20p J=0. This script quantifies the mixing of the fast J=0
-eigenstates and the state overlap between the chunk and fast structures, demonstrating
-why a nearest-energy mapping is not justified and why the 19p/20p CE is recomputed on the
-identical fast structure.
+The compact n=19-20 chunk structure and the 505-level fast structure (505 Ar I bound
+levels plus two Ar II parent levels in a 507-line table) differ in the number of levels
+labelled 19p J=0 / 20p J=0. This script quantifies the mixing of the fast J=0 eigenstates
+and the shared-basis overlap between the chunk and fast structures, selects the fast
+J=0 eigenstates with 19p/20p weight >= 0.3 as candidates and computes the globally optimal
+one-to-one mixing-overlap assignment used for the chunk-4 19p/20p J=0 CE mapping. A direct
+505-level fast-structure CE run exceeded the compute budget and is not used.
 """
 
 from __future__ import annotations
@@ -129,8 +131,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     # Globally optimal one-to-one mixing-overlap assignment (choose 4 of the 5 fast J=0 states).
     chunk_probe = [row for row in overlaps if _is_p_j0(chunk_j0[row["chunk_level_index"]]["components"])]
     best_assignment: dict[str, Any] | None = None
-    if chunk_probe and len(fast_j0) >= len(chunk_probe):
-        fast_indices = sorted(fast_j0)
+    weights_by_index = {row["fast_level_index"]: row["p19_p20_weight"] for row in fast_rows}
+    candidate_fast = [idx for idx in sorted(fast_j0) if weights_by_index.get(idx, 0.0) >= 0.3]
+    if chunk_probe and len(candidate_fast) >= len(chunk_probe):
+        fast_indices = candidate_fast
         scores = []
         for perm in itertools.permutations(fast_indices, len(chunk_probe)):
             total = 0.0
@@ -151,7 +155,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             ],
             "score_sum_squared_overlap": float(best_total),
             "runner_up_score": float(second_total),
-            "unmatched_fast_j0_levels": sorted(set(fast_indices) - set(best_perm)),
+            "candidate_fast_j0_levels_with_19p20p_weight_ge_0p3": candidate_fast,
+            "unmatched_candidate_fast_j0_levels": sorted(set(fast_indices) - set(best_perm)),
             "uniqueness_margin": float(best_total - second_total),
         }
     checks = {
@@ -171,7 +176,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "chunk_j0_levels": chunk_rows,
         "chunk_to_fast_j0_overlaps": overlaps,
         "recommended_mixing_overlap_assignment": best_assignment,
-        "conclusion": "19p/20p J=0 character is spread over several mixed fast-structure eigenstates; the four compact-chunk J=0 levels are assigned to four fast J=0 eigenstates by a globally optimal one-to-one basis-mixing overlap (leaving the 18p-dominated fast state, already covered by chunk 3, unmatched). This mixing-overlap assignment replaces nearest-energy mapping; the large fast-structure CE run exceeded the compute budget and is not used.",
+        "conclusion": "19p/20p J=0 character is spread over several mixed fast-structure eigenstates. Among the five fast J=0 states with 19p/20p weight >= 0.3 (348, 366, 396, 490, 500), the four compact-chunk J=0 states are assigned one-to-one to 366, 396, 490 and 500 by globally optimal shared-basis mixing overlap (sum of squared overlaps 3.554 vs runner-up 3.424, margin 0.13); fast state 348 (18p/19p/20p mixed, weight 0.369) is left unmatched and is covered by chunk 3's 18p J=0 via configuration/2J/energy rank. Chunk 108 (86% 19p+3 core) maps to fast 366 (labelled 3p5.20p1; mixed 48% 20p+3 / 42% 19p+3), i.e. model state 20p_tj0_r0: a cross-label assignment justified by mixing overlap rather than energy proximity. The uniqueness margin is modest; this is recorded explicitly. The direct 505-level fast-structure CE run exceeded the compute budget and is not used.",
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
     }

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import time
 from collections import Counter, defaultdict
@@ -44,6 +45,7 @@ MIXING_EVIDENCE = ROOT / "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json"
 NEW_SOURCE_ID = "crv13-m2-fac-ce11"
 T_CE = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5)
 TE_GRID = tuple(round(1.0 + 0.25 * i, 2) for i in range(15))
+HARTREE_EV = 27.211386245988
 LOW_GROUPS = {
     "g": "3p6", "s": "3p54s1", "p": "3p54p1", "d3": "3p53d1", "s5": "3p55s1", "p5": "3p55p1",
     "d4": "3p54d1", "d5": "3p55d1", "d6": "3p56d1", "f4": "3p54f1", "f5": "3p55f1",
@@ -158,6 +160,9 @@ def _collect_chunk_ce(fast_levels: list[dict[str, Any]], model: AtomicKineticDat
     fast_low_map, fast_new_map = _build_fast_state_maps(fast_levels, model)
     # Chunk structures: same (config, 2J) counts as fast except 19p/20p J=0 in chunk 4 (handled on fast structure).
     pair_rates: dict[tuple[str, str], np.ndarray] = {}
+    max_ce_column_formula_rel_error = 0.0
+    max_model_vs_printed_ce_rel_error = 0.0
+    ce_column_samples = 0
     skipped: Counter[str] = Counter()
     duplicate_blocks = 0
     chunk_stats: list[dict[str, Any]] = []
@@ -222,6 +227,25 @@ def _collect_chunk_ce(fast_levels: list[dict[str, Any]], model: AtomicKineticDat
             if not np.any(values > 0):
                 skipped["zero_rate"] += 1
                 continue
+            if chunk_pairs == 0:
+                # Verify FAC CEMaxwell columns (T, effective collision strength, Maxwell rate) on the first
+                # mapped block of every chunk and compare the interpolated model curve with the printed rate.
+                g_low = int(block["lower_two_j"]) + 1
+                threshold = float(block["threshold_eV"])
+                formula_errors = []
+                printed_errors = []
+                for row in block["rows"]:
+                    if len(row) >= 3 and float(row[2]) > 0 and float(row[1]) > 0 and float(row[0]) > 0:
+                        expected_rate = 217.16 * math.sqrt(HARTREE_EV / (2.0 * float(row[0]))) * math.exp(-threshold / float(row[0])) * float(row[1]) / g_low
+                        formula_errors.append(abs(expected_rate - float(row[2])) / float(row[2]))
+                        t_index = TE_GRID.index(round(float(row[0]), 2)) if round(float(row[0]), 2) in TE_GRID else None
+                        if t_index is not None:
+                            printed_errors.append(abs(float(values[t_index]) - float(row[2]) * 1e-16) / (float(row[2]) * 1e-16))
+                if formula_errors:
+                    max_ce_column_formula_rel_error = max(max_ce_column_formula_rel_error, max(formula_errors))
+                    ce_column_samples += 1
+                if printed_errors:
+                    max_model_vs_printed_ce_rel_error = max(max_model_vs_printed_ce_rel_error, max(printed_errors))
             pair_rates[(lo_sid, up_sid)] = values
             chunk_pairs += 1
         chunk_stats.append({"chunk": chunk_index, "n_range": [n_lo, n_hi], "blocks": len(blocks), "mapped_pairs": chunk_pairs})
@@ -229,6 +253,12 @@ def _collect_chunk_ce(fast_levels: list[dict[str, Any]], model: AtomicKineticDat
         "chunks": chunk_stats, "skipped": dict(skipped),
         "duplicate_blocks": duplicate_blocks,
         "mixing_overlap_mapping_used_for_chunk4_j0": mixing_map,
+        "ce_column_formula_checks": {
+            "samples": ce_column_samples,
+            "formula": "rate = 217.16*sqrt(Hartree_eV/(2*T_eV))*exp(-threshold/T_eV)*effective_collision_strength/(2J_lower+1); printed rate column units 10^-10 cm^3/s (x1e-16 -> m^3/s)",
+            "max_relative_formula_error": max_ce_column_formula_rel_error,
+            "max_relative_model_vs_printed_rate_error": max_model_vs_printed_ce_rel_error,
+        },
     }
 
 
@@ -371,6 +401,35 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             ce_hashes.append(sha256_file(CE_CHUNK_ROOT / f"c{i}" / fname))
     source_hash = hashlib.sha256("".join(ce_hashes).encode("utf-8")).hexdigest()
     m2e20, m2meta = _build_m2_model(e20, pair_rates, base, source_hash)
+    # Independent detailed-balance reconstruction check on all new CE excitation/deexcitation pairs of the assembled dataset.
+    model_levels = {lv.level_id: lv for lv in m2e20.snapshot.levels}
+    excitation: dict[tuple[str, str], np.ndarray] = {}
+    deexcitation: dict[tuple[str, str], np.ndarray] = {}
+    for proc in m2e20.processes:
+        if not proc.process_id.startswith("crv13_m2_fac_"):
+            continue
+        values = np.asarray(proc.values, dtype=np.float64)
+        if proc.kind == "excitation":
+            excitation[(proc.from_level_id, proc.to_level_id)] = values
+        elif proc.kind == "deexcitation":
+            deexcitation[(proc.from_level_id, proc.to_level_id)] = values
+    max_db_rel_error = 0.0
+    for (lo_sid, up_sid), k_exc in excitation.items():
+        reverse = deexcitation.get((up_sid, lo_sid))
+        if reverse is None:
+            raise ValueError(f"missing paired deexcitation for {lo_sid}->{up_sid}")
+        gap = float(model_levels[up_sid].energy_eV) - float(model_levels[lo_sid].energy_eV)
+        if gap <= 0:
+            raise ValueError(f"non-positive gap for CE pair {lo_sid}->{up_sid}")
+        g_lo, g_up = int(model_levels[lo_sid].degeneracy), int(model_levels[up_sid].degeneracy)
+        for t_value, t_kelvin in enumerate(TE_GRID):
+            expected = (g_lo / g_up) * math.exp(gap / float(t_kelvin)) * k_exc[t_value]
+            if reverse[t_value] > 0 and expected > 0:
+                max_db_rel_error = max(max_db_rel_error, abs(reverse[t_value] - expected) / expected)
+            elif abs(reverse[t_value] - expected) > 1e-300:
+                max_db_rel_error = max(max_db_rel_error, 1.0)
+    if len(excitation) != m2meta["ce_pairs"] or len(deexcitation) != m2meta["ce_pairs"]:
+        raise ValueError("excitation/deexcitation pair count mismatch in M2 dataset")
     m2e15 = _slice_explicit_band(m2e20, max_n=15, snapshot_id="crv13-m2-explicit-n11-15-ce11-v1.0.0")
     sup_11_15 = {"ArI:AKD98_S11_15_s", "ArI:AKD98_S11_15_p", "ArI:AKD98_S11_15_d"}
     sup_all = sup_11_15 | {"ArI:AKD98_S16_20_s", "ArI:AKD98_S16_20_p", "ArI:AKD98_S16_20_d"}
@@ -408,6 +467,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "no_duplicate_ce_blocks": collection_meta["duplicate_blocks"] == 0,
         "model_counts_expected": models["M2E20_ce11_explicit"]["level_count"] == 560 and models["M2E15_ce11_explicit"]["level_count"] == 430 and models["M2R20_ce11_reduced"]["level_count"] == 306 and models["M2R15_ce11_reduced"]["level_count"] == 303,
         "old_ce_subset_replaced_with_consistent_rates": len(common) > 0 and float(np.median(ratio_arr)) > 0.5 and float(np.median(ratio_arr)) < 2.0,
+        "ce_detailed_balance_recomputed": max_db_rel_error < 1e-12,
+        "fac_ce_columns_and_units_verified": collection_meta["ce_column_formula_checks"]["samples"] >= 5 and collection_meta["ce_column_formula_checks"]["max_relative_formula_error"] < 2e-4 and collection_meta["ce_column_formula_checks"]["max_relative_model_vs_printed_rate_error"] < 1e-6,
     }
     summary = {
         "milestone": "CR v1.3 M2-02 complete 11-group low-state FAC collisional excitation integrated into explicit n=11-20 and reduced models",
@@ -422,6 +483,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         },
         "collection": collection_meta,
         "ce_pairs_total": m2meta["ce_pairs"],
+        "ce_detailed_balance_max_relative_error": max_db_rel_error,
         "expected_pairs_by_energy_order": m2meta["expected_low_to_upper_pairs_by_energy_order"],
         "lower_group_pair_counts": dict(lower_groups_covered),
         "old_5group_vs_new_11group_common_pair_comparison": {

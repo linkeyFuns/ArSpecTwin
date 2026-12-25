@@ -387,7 +387,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "excitation-ionization to excited Ar II target levels (only the two Ar II 3p5 parents are FAC CI targets)",
         ],
         "unmapped": [
-            "chunk-structure 19p/20p J=0 CE blocks: 31 blocks skipped because the compact 83-level chunk structure labels a 19p J=0 state that is strongly mixed in the 505-level fast structure; resolved on the identical fast structure in M2 (see M2 assembly summary)",
+            "chunk-structure 19p/20p J=0 CE blocks: 31 blocks skipped in the M1 E20 assembly because the compact chunk structure labels a 19p J=0 state that is strongly mixed in the 505-level fast structure; resolved in the M2 assembly by a globally optimal basis-mixing overlap mapping for the four chunk-4 J=0 states (108->366, 124->396, 138->490, 147->500) (see M2 mixing evidence and assembly summaries)",
         ],
         "truncated": [
             "n>20 s/p/d tails are outside the explicit state space (not extended in this round)",

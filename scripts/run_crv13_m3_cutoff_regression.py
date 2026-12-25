@@ -20,7 +20,11 @@ import numpy as np
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process
-from arspectwin.simulate.cr_metrics import compare_cr_metrics, solve_and_measure
+from arspectwin.simulate.cr_metrics import (
+    DEFAULT_CONVERGENCE_BUDGET,
+    compare_cr_metrics,
+    solve_and_measure,
+)
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
     get_model_entry,
@@ -86,7 +90,7 @@ def _flux_budget(dataset: AtomicKineticDataset, result: dict[str, Any]) -> dict[
                 budget["DR_total"] += flux
             elif mech == "three_body":
                 budget["TBR_total"] += flux
-                if to_species == "ArI":
+                if proc.to_level_id in high_ids:
                     budget["TBR_to_high"] += flux
         elif proc.kind == "ionization":
             budget["ionization_total"] += flux
@@ -329,7 +333,13 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "all_quasineutral_acceptance_ok": all(
             row["solution_acceptance"]["charge_neutrality_ok"] for per in results.values() for row in per.values() if row["solution_acceptance"]["charge_neutrality_ok"] is not None
         ),
-        "budget_unchanged": True,
+        "budget_unchanged": dict(DEFAULT_CONVERGENCE_BUDGET) == {
+            "charge_fraction_max_change_pp": 2.0,
+            "visible_NIR_radiance_relative_change": 0.10,
+            "main_nonweak_line_relative_change": 0.10,
+            "key_line_ratio_relative_change": 0.10,
+            "high_state_effective_rate_relative_change": 0.10,
+        },
         "input_hashes_recorded": bool(assembly_m2["models"]["M2E20_ce11_explicit"]["dataset_sha256"]) and bool(assembly_m2["fac_inputs"]["combined_input_sha256"]),
         "two_segment_and_domain_results_present": all(k in segments for k in ("A_explicit_C10_to_M2E15", "B_explicit_M2E15_to_M2E20", "A_reduced_C10_to_M2R15", "B_reduced_M2R15_to_M2R20")),
         "quasineutral_fixed_vs_feedback_separated": all(len(v) == 3 for v in quasineutral_feedback.values()),
@@ -348,6 +358,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "segments": segments,
         "domain_sequences": domain_sequences,
         "quasineutral_feedback_vs_C10": quasineutral_feedback,
+        "budget_reference": dict(DEFAULT_CONVERGENCE_BUDGET),
         "comparisons": sequences,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",

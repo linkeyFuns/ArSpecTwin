@@ -19,12 +19,12 @@ from typing import Any
 
 import numpy as np
 from scipy.constants import elementary_charge, m_e, physical_constants
+from scipy.constants import h as h_planck
 from scipy.integrate import quad
 
 from arspectwin.atomic.data_hub.fac_backend import parse_fac_levels, parse_fac_rate_table
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.rate_evaluation import evaluate_kinetic_process
-from arspectwin.kinetics.three_body_balance import three_body_from_ionization
 from arspectwin.simulate.cr_model_registry import ROOT
 from scripts.akd_common import new_run_dir, write_json
 
@@ -154,16 +154,14 @@ def _maxwell_rate_from_rows(temperature_eV: float, threshold_eV: float, rows: li
     return float(value)
 
 
-def _tbr_recompute(process: Any, ionization_energy_eV: float, neutral_deg: int, ion_deg: int) -> tuple[list[float], list[float]]:
-    values = [float(v) for v in process.values]
-    expected = [
-        three_body_from_ionization(
-            float(k), float(t), ionization_energy_eV=ionization_energy_eV,
-            neutral_statistical_weight=neutral_deg, ion_statistical_weight=ion_deg,
-        )
-        for k, t in zip(values, process.grid_eV, strict=True)
-    ]
-    return values, expected
+def _independent_three_body_rate(ionization_m3_s: float, temperature_eV: float, threshold_eV: float, neutral_weight: int, ion_weight: int) -> float:
+    """Detailed-balance beta = k * g_n/(2 g_ion) * (h^2/(2*pi*m_e*kB*T))^(3/2) * exp(chi/kB*T), coded locally."""
+    if ionization_m3_s <= 0.0:
+        return 0.0
+    kt_joule = temperature_eV * elementary_charge
+    thermal_de_broglie_cubed = (h_planck * h_planck / (2.0 * math.pi * m_e * kt_joule)) ** 1.5
+    weight_factor = neutral_weight / (2.0 * ion_weight)
+    return float(ionization_m3_s * weight_factor * thermal_de_broglie_cubed * math.exp(threshold_eV / temperature_eV))
 
 
 def run_study(run_id: str | None = None) -> dict[str, Any]:
@@ -250,9 +248,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             stored = [float(v) for v in proc.values]
             grid = [float(t) for t in proc.grid_eV]
             expected = [
-                three_body_from_ionization(
-                    float(k), float(t), ionization_energy_eV=threshold,
-                    neutral_statistical_weight=neutral_deg, ion_statistical_weight=parent_deg[target_id],
+                _independent_three_body_rate(
+                    float(k), float(t), threshold, neutral_deg, parent_deg[target_id]
                 )
                 for k, t in zip((float(v) for v in ionization_proc.values), grid, strict=True)
             ]
@@ -348,6 +345,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "thresholds_consistent_with_fac_and_nist": max_threshold_mismatch < 0.01,
         "tbr_detailed_balance_reproduces_stored_values": tbr_rows == 520 and tbr_max_rel_error < 1e-10,
         "independent_integration_rows_present": len(integration_rows) >= 4,
+        "independent_integration_agrees_with_printed_rates_within_20pct": all(
+            0.8 <= float(row["fit_over_printed_mean"]) <= 1.2 and 0.8 <= float(row["rows_over_printed_mean"]) <= 1.2
+            and (row["fit_over_printed_min"] is None or 0.7 <= float(row["fit_over_printed_min"]) <= 1.3)
+            for row in integration_rows
+        ),
         "model_ci_rates_reproduce_printed_fac_table": model_vs_printed_max_rel < 5e-3,
     }
     summary = {
@@ -364,7 +366,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "nist_ip_eV": NIST_IP_EV, "fac_ar2_ground_energy_eV": 14.6710745, "nist_alignment_shift_eV": NIST_IP_EV - 14.6710745,
             "rows_sample": threshold_rows[:12],
         },
-        "tbr_detailed_balance": {"rows": tbr_rows, "max_relative_error": tbr_max_rel_error, "density_power": 2},
+        "tbr_detailed_balance": {
+            "rows": tbr_rows, "max_relative_error": tbr_max_rel_error, "density_power": 2,
+            "implementation": "independent local implementation of the detailed-balance formula in the audit script; does not import the production three_body_from_ionization routine",
+        },
         "independent_integration_crosscheck": integration_rows,
         "model_ci_vs_printed_fac_max_relative_difference": model_vs_printed_max_rel,
         "checks": checks,
@@ -372,7 +377,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "limitations": [
             "Excitation-ionization to excited Ar II levels is not included in the FAC CI target set (only the two Ar II 3p5 parent levels).",
             "Independent integration validates the FAC fit-based rate normalization and unit conversion; it is not an independent atomic-physics cross section source.",
-            "Only representative states are integrated independently; all 520 channels are checked for pairing, units, thresholds and detailed balance.",
+            "Only representative states are integrated independently; all 520 channels are checked for pairing, units, thresholds and an independent re-implementation of the detailed-balance formula.",
         ],
     }
     write_json(out_dir / "summary.json", summary)

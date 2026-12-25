@@ -118,7 +118,13 @@ def test_m3_cutoff_regression_summary_if_present() -> None:
     ):
         assert key in key_row
     for row in summary["comparisons"]["B_explicit_M2E15_to_M2E20"]:
-        assert row["undefined_relative_changes"] == {} or isinstance(row["undefined_relative_changes"], dict)
+        assert set(row["criteria"]) == {
+            "charge_fraction_max_change_pp_le_2", "visible_NIR_radiance_relative_change_le_10pct",
+            "main_nonweak_line_change_le_10pct", "key_line_ratio_change_le_10pct",
+            "tagged_cascade_effective_rate_change_le_10pct", "net_high_effective_rate_change_le_10pct",
+        }
+        assert row["all_criteria_met"] == all(row["criteria"].values())
+        assert row["charge_fraction_max_abs_change_pp"] == pytest.approx(max(abs(v) for v in row["fraction_delta_signed_pp"].values()))
     assert set(summary["quasineutral_feedback_vs_C10"]) == {
         "M2E15_explicit_n11_15", "M2E20_explicit_n11_20", "M2R15_reduced_n11_15", "M2R20_reduced_n11_20"
     }
@@ -166,3 +172,106 @@ def test_superlevel_reduction_reproduces_frozen_R20_counts() -> None:
     assert len(rebuilt.processes) == len(frozen_r20.processes) == 18615
     assert meta["internal_transitions_dropped"] == 5789
     assert meta["nonpositive_superlevel_gap_transitions_dropped"] == 28
+
+
+def test_m2_assembly_ce_verification_fields_if_present() -> None:
+    path = ROOT / "docs/CRV13_M2_ASSEMBLY_SUMMARY.json"
+    if not path.is_file():
+        pytest.skip("M2 assembly summary not generated yet")
+    summary = _load("docs/CRV13_M2_ASSEMBLY_SUMMARY.json")
+    checks = summary["collection"]["ce_column_formula_checks"]
+    assert checks["samples"] >= 5
+    assert checks["max_relative_formula_error"] < 2e-4
+    assert checks["max_relative_model_vs_printed_rate_error"] < 1e-6
+    assert summary["ce_detailed_balance_max_relative_error"] < 1e-12
+    assert summary["checks"]["ce_detailed_balance_recomputed"] is True
+    assert summary["checks"]["fac_ce_columns_and_units_verified"] is True
+
+
+def test_m2_mixing_evidence_summary_if_present() -> None:
+    path = ROOT / "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json"
+    if not path.is_file():
+        pytest.skip("mixing evidence summary not generated yet")
+    summary = _load("docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json")
+    assert summary["status"] == "PASS_RESEARCH_CANDIDATE"
+    assert all(summary["checks"].values())
+    assignment = summary["recommended_mixing_overlap_assignment"]
+    assert assignment["candidate_fast_j0_levels_with_19p20p_weight_ge_0p3"] == [348, 366, 396, 490, 500]
+    assert assignment["unmatched_candidate_fast_j0_levels"] == [348]
+    mapping = {item["chunk_level_index"]: item["fast_level_index"] for item in assignment["mapping"]}
+    assert mapping == {108: 366, 124: 396, 138: 490, 147: 500}
+    assert assignment["uniqueness_margin"] > 0.1
+
+
+def test_m2_hh_screening_summary_if_present() -> None:
+    path = ROOT / "docs/CRV13_M2_HH_SCREENING_SUMMARY.json"
+    if not path.is_file():
+        pytest.skip("M2 high-high screening summary not generated yet")
+    summary = _load("docs/CRV13_M2_HH_SCREENING_SUMMARY.json")
+    assert summary["status"] == "PASS_RESEARCH_CANDIDATE"
+    assert all(summary["checks"].values())
+    for label in ("fixed_Te1.5_ne1e+18", "quasineutral_Te1.5", "fixed_Te2_ne1e+17"):
+        cond = summary["conditions"][label]
+        assert cond["gross_exchange_flux_m-3_s-1"] > 0
+        top = cond["missing_pair_screening"][0]
+        assert top["lower_class"] == "HI_BASE" and top["upper_class"] == "HI_FG"
+        assert 0.0 < top["full_pair_flux_scale_over_gross_exchange"] < 1.0
+
+
+def test_m3_ionization_independent_checks_if_present() -> None:
+    path = ROOT / "docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json"
+    if not path.is_file():
+        pytest.skip("M3 ionization/TBR audit not generated yet")
+    summary = _load("docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json")
+    assert "independent" in summary["tbr_detailed_balance"]["implementation"]
+    assert summary["checks"]["independent_integration_agrees_with_printed_rates_within_20pct"] is True
+    for row in summary["independent_integration_crosscheck"]:
+        assert 0.8 <= row["fit_over_printed_mean"] <= 1.2
+        assert 0.8 <= row["rows_over_printed_mean"] <= 1.2
+
+
+def test_m3_radiative_transition_and_cascade_checks_if_present() -> None:
+    path = ROOT / "docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json"
+    if not path.is_file():
+        pytest.skip("M3 radiative audit not generated yet")
+    summary = _load("docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json")
+    check = summary["fac_tr_transition_level_check"]
+    assert check["fac_tr_pairs_compared"] > 60000
+    assert check["fac_tr_rows_missing_in_model"] == 0
+    assert check["model_transitions_missing_in_fac_tr"] == 0
+    assert check["max_relative_A_difference"] < 1e-9
+    assert summary["dr_composition"] == {"ar2_to_low": 2, "ar3_to_ar2": 1, "touches_explicit_high": 0}
+    for cond in summary["cascade_conditions"].values():
+        assert 0.0 <= cond["radiative_flux_to_low_share"] <= 1.0
+        assert 0.0 <= cond["radiative_flux_to_non_low_share"] <= 1.0
+        assert cond["radiative_flux_to_low_share"] + cond["radiative_flux_to_non_low_share"] == pytest.approx(1.0)
+        assert all(t["state_id"].startswith("ArI:") for t in cond["top_radiating_upper_states"])
+
+
+def test_asset_manifest_and_report_consistency_if_present() -> None:
+    manifest_path = ROOT / "docs/CRV13_M2_M3_ASSET_MANIFEST.json"
+    if not manifest_path.is_file():
+        pytest.skip("M2-M3 asset manifest not generated yet")
+    manifest = _load("docs/CRV13_M2_M3_ASSET_MANIFEST.json")
+    assert manifest["status"] == "PASS_RESEARCH_CANDIDATE"
+    assert all(manifest["checks"].values())
+    tracked = {asset["path"] for asset in manifest["assets"] if asset["kind"] == "tracked_summary"}
+    for name in (
+        "docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json", "docs/CRV13_M2_ASSEMBLY_SUMMARY.json",
+        "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json", "docs/CRV13_M2_HH_SCREENING_SUMMARY.json",
+        "docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json", "docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json",
+        "docs/CRV13_M3_EXACT_REDUCTION_SUMMARY.json", "docs/CRV13_M3_ONEFACTOR_SUMMARY.json",
+        "docs/CRV13_M3_REGRESSION_SUMMARY.json",
+    ):
+        assert name in tracked
+    for asset in manifest["assets"]:
+        if asset["kind"] == "tracked_summary":
+            assert (ROOT / asset["path"]).is_file()
+    report_path = ROOT / "docs/CRV13_M2_M3_REPORT.zh.md"
+    if report_path.is_file():
+        assert str(manifest["total_bytes"]) in report_path.read_text(encoding="utf-8")
+
+
+def test_tracked_m2_m3_summaries_under_one_megabyte() -> None:
+    for path in sorted((ROOT / "docs").glob("CRV13_M2*_SUMMARY.json")) + sorted((ROOT / "docs").glob("CRV13_M3*_SUMMARY.json")):
+        assert path.stat().st_size < 1_000_000, path.name

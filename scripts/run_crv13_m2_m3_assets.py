@@ -51,7 +51,8 @@ def _asset_entries() -> list[dict[str, Any]]:
             if (ROOT / rel).is_file():
                 entries.append({"asset_id": f"registry_dataset:{asset['asset_id']}", "path": rel, "kind": "cr_dataset"})
     for pattern in (
-        "docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json", "docs/CRV13_M2_ASSEMBLY_SUMMARY.json", "docs/CRV13_M2_HH_SCREENING_SUMMARY.json",
+        "docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json", "docs/CRV13_M2_ASSEMBLY_SUMMARY.json", "docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json",
+        "docs/CRV13_M2_HH_SCREENING_SUMMARY.json", "docs/CRV13_M3_ONEFACTOR_SUMMARY.json",
         "docs/CRV13_M3_IONIZATION_TBR_AUDIT_SUMMARY.json", "docs/CRV13_M3_RADIATIVE_AUDIT_SUMMARY.json",
         "docs/CRV13_M3_EXACT_REDUCTION_SUMMARY.json", "docs/CRV13_M3_REGRESSION_SUMMARY.json",
     ):
