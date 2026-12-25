@@ -962,3 +962,12 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - 验证：Ruff 0 错、mypy 525 源文件通过、定向 pytest 14 passed、verify_textbook 通过；仓库检查与最终提交绑定见 `docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`。
 - 独立只读复审：仍为 `PENDING_HUMAN_BOUND_FINAL_COMMIT`，需在最终固定提交上完成；脚本不自动标记 reviewed。
 - 下轮优先：1) 固定提交独立复核；2) 补齐高 l f/g n≥10 与 20d 后重跑 AKD-97/98；3) NIST 阈值对齐的 Ar+ 芯激发高 Rydberg DR 计算；4) 16 条开放缺失 A 与 3 条 FAC 候选的人工核验；5) 获得合法 ADF09 末态分辨数据后再做最终态映射。
+
+
+## 2026-12-25 CR v1 三阶段收口状态（起点 b0c58ba）
+
+- 阶段 1 PASS_RESEARCH_CANDIDATE：统一 164 态（ArI 114/ArII 45/ArIII 5）；4762 跃迁、13446 过程；tier15 RR 单一套 228 通道父态通道和相对差 ≤2.2e-16；旧 RR/DR 移除；AKD87 12 新态、密集电离/TBR 48 覆盖、AKD88 白名单 21/80、Arnold DR 2 过程入模；物理重复 0；AKD99 全局匹配 11/12 歧义未注入 FAC。
+- 阶段 2 PASS_RESEARCH_CANDIDATE：12 固定工况中 5 个满足完整收敛预算（fixed Te1/1.5/2 ne1e16、fixed Te2 ne1e17、quasineutral Te1），7 个未满足并列出误差范围；参考工况标记 RR 级联存活率 0.9594（T01 0.9617/T02 0.9544），电离损失 0.0406；RR/DR/TBR/再电离/碰撞反馈分列。
+- 阶段 3 PASS_RESEARCH_CANDIDATE_CRV1：推荐模型数据集 SHA-256 `0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d`，入口 `python -m scripts.crv1_run`，适用域与 7 工况误差边界、敏感性对照、10 个本地备份校验已记录；未替换生产默认、未降低严格门禁、未宣称实验验证。
+- 验证：Ruff 通过；mypy 525 源文件通过；定向 pytest 19 passed；verify_textbook 通过；仓库检查全 0。PR #60–62 CI 全绿；PR #63 待本轮提交 CI 刷新。
+- 独立只读复审：待本轮固定提交完成后执行并记录；本轮到达交付点后停止，不自动开启下一轮扩展。

@@ -4467,3 +4467,35 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 
 ### 接续计划
 - 任务与起始提交：本轮最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：新增多脚本、统一数据集与外部基准，需要固定提交复核｜交付与验收：绑定固定提交的复审记录、Ruff/mypy/定向 pytest/verify_textbook 与 AKD-103/104 摘要一致。
+
+
+## 2026-12-25 CR v1 三阶段收口专项（起点 b0c58ba）
+
+### 改动
+- 新增 `scripts/run_crv1_assembly.py`、`scripts/run_crv1_convergence.py`、`scripts/run_crv1_release.py`、`scripts/crv1_run.py`、`tests/test_crv1_closure.py`；新增 `docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json`、`docs/CRV1_CONVERGENCE_SUMMARY.json`、`docs/CRV1_MODEL_SUMMARY.json`、`docs/CRV1_REPORT.zh.md`。
+- 未扩展无关模块、未新增大量能级、未修改冻结契约与生产默认、未降低严格门禁。
+
+### 能力
+- 阶段 1：统一 164 态数据集（ArI 114/ArII 45/ArIII 5；4762 跃迁/13446 过程）；tier15 RR 单一套 228 通道映射低态 15/显式高态 86/超能级 13，父态通道和相对差 T01 `1.92e-16`、T02 `2.17e-16`；旧 226 个 RR/2 个 DR 移除；AKD87 12 新态（79 跃迁/978 过程）、密集电离/TBR 48 覆盖、AKD88 白名单 21/80、Arnold DR2 过程；物理重复 0。AKD99 全局一对一匹配 11/12 歧义，不注入 FAC 数据，保留 AKD87 可追溯候选。
+- 阶段 2：12 工况（Te 1/1.5/2；ne 1e16/1e17/1e18 固定 + 准中性），M0→M1（f_g 扩展）→M2（n16–20 扩展）；5/12 工况通过完整预算（fixed Te1/1.5/2 ne1e16、fixed Te2 ne1e17、quasineutral Te1），7/12 未通过并记录超限误差范围。参考工况标记 RR 级联存活率 `0.9594`（T01 0.9617、T02 0.9544），电离损失 0.0406，平衡残差 1e-16；分列 RR/DR/TBR/再电离/碰撞激发反馈。
+- 阶段 3：发布 CR v1 推荐模型（数据集 SHA-256 `0300b66c...e0d`）、可运行入口 `python -m scripts.crv1_run`、主适用域 5 工况、7 个受限工况误差边界、敏感性对照与本地备份 10 文件校验。
+
+### 命令与结果
+- `.venv/Scripts/python.exe -m ruff check .`：通过。
+- `.venv/Scripts/python.exe -m mypy src backend`：通过。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv1_closure.py tests/test_akd93_104_closure.py tests/test_akd81_92_physics_benchmarks.py -q`：19 passed。
+- `.venv/Scripts/python.exe docs/textbook/verify_textbook.py`：通过；`scripts.run_akd66_repo_checks` 全部 returncode=0。
+- PR #60–62 CI 全绿；PR #63 原先 frontend/quality3.13 通过、quality3.12 尚在运行，本轮提交后重新触发。
+
+### 科学影响
+- 修正旧 RR 与新 RR 混杂、低态 RR 漏项和 AKD87/密集电离缺失；按父态物理 ID 对账后 164 态而非 152 态。
+- 真实级联存活概率与净高态通量分离：净通量含 TBR/再电离，不等于单俘获电子存活概率；参考工况净高态 k_eff=`1.350e-19`、标记级联 k=`2.494e-19 m3/s`，差异显著。
+- 适用域明确限定：5 个通过完整收敛预算的工况为主适用域，其余工况必须带误差范围使用，不得静默外推。
+
+### 已知问题与未运行项
+- 7/12 工况未满足 10%/2pp 预算（高 ne 与准中性 Te≥1.5 的主要线比/分数/净高态率超限），仅在误差边界内使用。
+- 低能精细结构 DR 仍为显式开放边界；AKD99 FAC 数据未注入；无实验 E4–E6 验证；未替换生产默认。
+- CR v1 独立只读复审待固定提交完成后记录；本轮到达交付点即停止，不自动开启下一轮扩展。
+
+### 接续计划
+- 任务与起始提交：CR v1 最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：本轮修改统一数据集、收敛预算与可运行发布入口，需要固定提交复核｜交付与验收：绑定固定提交的复审记录、Ruff/mypy/定向 pytest/verify_textbook 与 CRV1_MODEL_SUMMARY 一致；本轮停止，不自动开新扩展。

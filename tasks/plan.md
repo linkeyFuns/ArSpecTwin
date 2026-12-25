@@ -1420,3 +1420,12 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 证据文件：`docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json`、`docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json`、`docs/AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json`、`docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json`、`docs/AKD_97_RR_HIGH_L_N_SUMMARY.json`、`docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json`、`docs/AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json`、`docs/AKD_100_METASTABLE_RESONANCE_UNIFICATION_SUMMARY.json`、`docs/AKD_101_FACTOR_CONTROLLED_NETWORK_SUMMARY.json`、`docs/AKD_102_TRANSIENT_PULSE_NUMERICS_SUMMARY.json`、`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json`、`docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json`、`docs/AKD_104_FOURTH_ROUND_REPORT.zh.md`。
 - 验收测试：`tests/test_akd93_104_closure.py`（8 项）与 `tests/test_akd81_92_physics_benchmarks.py`（6 项）共 14 passed；Ruff/mypy/verify_textbook 通过。
 - 限制：高 l f/g n≥10 与 20d 未补齐；低能 DR 仍开放；ADF09 不可得；19 条缺失 A 中 16 条开放、3 条 FAC 修复仅为候选；独立复审与 reviewed 仍待负责人。
+
+
+## CR v1 三阶段收口验收登记（2026-12-25，起点 b0c58ba）
+
+- 阶段 1：CR v1 统一数据集组装 PASS_RESEARCH_CANDIDATE（164 态、4762 跃迁、13446 过程；RR 单一套 228 通道、父态通道和 ≤2.2e-16；旧 RR/DR 移除；AKD87 12 新态/密集电离 48/AKD88 21+80/Arnold DR 入模；AKD99 歧义 11/12 保留原候选）。
+- 阶段 2：固定模型靶向收敛 PASS_RESEARCH_CANDIDATE；12 工况中 5 个主适用域通过完整预算，7 个受限工况误差范围记录；参考工况标记 RR 级联存活率 0.9594、电离损失 0.0406。
+- 阶段 3：CR v1 第一版研究模型发布 PASS_RESEARCH_CANDIDATE_CRV1；可运行入口 `python -m scripts.crv1_run`；模型哈希、固定输入、适用域、误差边界、敏感性对照、9 项验收表与本地备份校验完整；未生产准入、未实验验证。
+- 证据：`docs/CRV1_MODEL_ASSEMBLY_SUMMARY.json`、`docs/CRV1_CONVERGENCE_SUMMARY.json`、`docs/CRV1_MODEL_SUMMARY.json`、`docs/CRV1_REPORT.zh.md`；测试 `tests/test_crv1_closure.py`（5 项）与既有定向测试共 19 passed。
+- 停止条件：本轮到达交付点即停止，不自动开启下一轮扩展。
