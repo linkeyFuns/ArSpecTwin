@@ -1,25 +1,18 @@
 {
-  "date": "2026-12-25T03:24:37.246097+00:00",
-  "git_head": "ca7a90d6a37bf31dadaf4d41a1ece1ffc9635e3d",
+  "date": "2026-12-25T03:30:23.215113+00:00",
+  "git_head": "db7ce90120ba81337969d0509b45d2e3cc6f1015",
   "git_status_short": [
     "M TASKS.md",
-    " M docs/CRV1_CONVERGENCE_SUMMARY.json",
-    " M docs/CRV1_MODEL_SUMMARY.json",
-    " M scripts/crv1_run.py",
-    " M scripts/run_akd66_repo_checks.py",
-    " M scripts/run_crv1_convergence.py",
-    " M scripts/run_crv1_release.py",
+    " M docs/CRV11_MODEL_SUMMARY.json",
+    " M docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json",
+    " M docs/CRV11_REPORT.zh.md",
+    " M docs/CRV1_REPORT.zh.md",
+    " M scripts/run_crv11_p1_failure_attribution.py",
+    " M scripts/run_crv11_release.py",
     " M tasks/plan.md",
     " M tasks/todo.md",
-    "?? data/catalog/",
-    "?? docs/CRV11_MODEL_SUMMARY.json",
-    "?? docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json",
-    "?? docs/CRV11_P2_SUPERLEVEL_EXPLICIT_AUDIT_SUMMARY.json",
-    "?? docs/CRV11_REPORT.zh.md",
-    "?? scripts/run_crv11_p1_failure_attribution.py",
-    "?? scripts/run_crv11_p2_superlevel_audit.py",
-    "?? scripts/run_crv11_release.py",
-    "?? tests/test_crv11_closure.py"
+    " M tests/test_crv11_closure.py",
+    "?? data/catalog/"
   ],
   "working_tree_dirty": true,
   "script": "scripts/run_akd66_repo_checks.py",
@@ -28,7 +21,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.145,
+      "elapsed_s": 0.125,
       "output_tail": [
         "All checks passed!"
       ]
@@ -36,7 +29,7 @@
     "mypy": {
       "command": ".venv\\Scripts\\python.exe -m mypy src backend",
       "returncode": 0,
-      "elapsed_s": 0.579,
+      "elapsed_s": 0.604,
       "output_tail": [
         "Success: no issues found in 525 source files"
       ]
@@ -44,16 +37,16 @@
     "targeted_pytest": {
       "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py tests/test_akd81_92_physics_benchmarks.py tests/test_akd93_104_closure.py tests/test_crv1_closure.py tests/test_crv11_closure.py -q",
       "returncode": 0,
-      "elapsed_s": 47.448,
+      "elapsed_s": 45.98,
       "output_tail": [
         ".......................................................                  [100%]",
-        "55 passed in 46.10s"
+        "55 passed in 44.83s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 33.308,
+      "elapsed_s": 32.474,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -61,14 +54,14 @@
         "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
         "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
         "",
-        "\u001b[32m✓ built in 209ms\u001b[39m",
+        "\u001b[32m✓ built in 183ms\u001b[39m",
         "Full-stack verification passed."
       ]
     },
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.253,
+      "elapsed_s": 0.234,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -76,7 +69,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 14.813,
+      "elapsed_s": 15.561,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -85,7 +78,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 2.774,
+      "elapsed_s": 2.767,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.1 P1: physical attribution of failed CR v1 convergence conditions",
   "date": "2026-12-25",
-  "run_id": "33667199793b",
-  "output_root": "outputs/akd01-akd07/runs/crv11_p1-33667199793b",
-  "elapsed_s": 8.908985299989581,
+  "run_id": "b05340172685",
+  "output_root": "outputs/akd01-akd07/runs/crv11_p1-b05340172685",
+  "elapsed_s": 8.332005400006892,
   "research_only": true,
   "production_admission": false,
   "source_convergence_run_id": "15b521a5b25f",
@@ -17,12 +17,19 @@
     "fixed_Te2_ne1e+18",
     "quasineutral_Te2"
   ],
+  "only_net_max_abs_gross_normalized_change": {
+    "fixed_Te1_ne1e+17": 0.03212857132867869,
+    "fixed_Te1_ne1e+18": 0.18847621356117217,
+    "fixed_Te1.5_ne1e+17": 0.037428017966831435,
+    "fixed_Te2_ne1e+18": 0.09246837784266478,
+    "quasineutral_Te2": 0.0959991058802433
+  },
   "serious_conditions": [
     "fixed_Te1.5_ne1e+18",
     "quasineutral_Te1.5"
   ],
   "dominant_mechanism_summary": {
-    "near_zero_or_cancellation_sensitive_net_high_rate": "5 moderate-density/high-density conditions fail only the net high-state rate (RR_high + TBR_high - reionization) 10% relative criterion even though the tagged RR cascade effective rate changes <=~9.5%; absolute net changes are recorded and gross-RR-normalized changes are much smaller than the relative net change.",
+    "near_zero_or_cancellation_sensitive_net_high_rate": "5 conditions fail only the net high-state rate (RR_high + TBR_high - reionization) 10% relative criterion while the tagged RR cascade effective rate changes <=~9.5%. Four of them have max absolute net change / gross RR high inflow <=9.6% (fixed_Te1_ne1e17 3.2%, fixed_Te1.5_ne1e17 3.7%, fixed_Te2_ne1e18 9.2%, quasineutral_Te2 9.6%); fixed_Te1_ne1e18 has a moderate 18.9% gross-normalized absolute change and must not be described as small.",
     "true_physical_fg_superlevel_coupling": "At fixed Te=1.5 eV, ne=1e18 m^-3 and quasineutral Te=1.5 eV, adding f_g superlevels changes charge fractions by 4.6-6.7 pp and main non-weak lines by 16-27%; TBR/reionization/RR high-state coupling responds strongly. This is the dominant physical blocker to expanding the applicability domain."
   },
   "rows": [
@@ -38,6 +45,7 @@
       "only_net_high_rate_failure": true,
       "serious_charge_or_line_failure": false,
       "dominant_blocker_class": "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change",
+      "max_abs_net_delta_over_gross_RR_high": 0.03212857132867869,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 0.008818638952390323,
         "fraction_pp_M1_M2": 0.012654938387646197,
@@ -280,7 +288,8 @@
       ],
       "only_net_high_rate_failure": true,
       "serious_charge_or_line_failure": false,
-      "dominant_blocker_class": "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change",
+      "dominant_blocker_class": "net_high_rate_relative_amplification_with_moderate_gross_normalized_absolute_change",
+      "max_abs_net_delta_over_gross_RR_high": 0.18847621356117217,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 0.4387548815091735,
         "fraction_pp_M1_M2": 0.12683428798986318,
@@ -524,6 +533,7 @@
       "only_net_high_rate_failure": true,
       "serious_charge_or_line_failure": false,
       "dominant_blocker_class": "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change",
+      "max_abs_net_delta_over_gross_RR_high": 0.037428017966831435,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 0.399262523326116,
         "fraction_pp_M1_M2": 0.8895280885679369,
@@ -769,6 +779,7 @@
       "only_net_high_rate_failure": false,
       "serious_charge_or_line_failure": true,
       "dominant_blocker_class": "true_physical_change_fg_superlevel_high_state_coupling",
+      "max_abs_net_delta_over_gross_RR_high": 0.10022181867290315,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 4.643156516592917,
         "fraction_pp_M1_M2": 1.493717507706391,
@@ -1012,6 +1023,7 @@
       "only_net_high_rate_failure": true,
       "serious_charge_or_line_failure": false,
       "dominant_blocker_class": "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change",
+      "max_abs_net_delta_over_gross_RR_high": 0.09246837784266478,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 0.43131874813369836,
         "fraction_pp_M1_M2": 0.16603289030562712,
@@ -1258,6 +1270,7 @@
       "only_net_high_rate_failure": false,
       "serious_charge_or_line_failure": true,
       "dominant_blocker_class": "true_physical_change_fg_superlevel_high_state_coupling",
+      "max_abs_net_delta_over_gross_RR_high": 0.19594434168615732,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 6.744844071565925,
         "fraction_pp_M1_M2": 2.496830136459116,
@@ -1501,6 +1514,7 @@
       "only_net_high_rate_failure": true,
       "serious_charge_or_line_failure": false,
       "dominant_blocker_class": "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change",
+      "max_abs_net_delta_over_gross_RR_high": 0.0959991058802433,
       "strict_relative_changes": {
         "fraction_pp_M0_M1": 0.43724113151074434,
         "fraction_pp_M1_M2": 0.16677855008484616,

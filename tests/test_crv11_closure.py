@@ -55,6 +55,10 @@ def test_crv11_p1_attribution_and_p2_audit() -> None:
     assert p1["only_net_high_rate_failure_count"] == 5
     assert p1["serious_charge_or_line_failure_count"] == 2
     assert set(p1["serious_conditions"]) == {"fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"}
+    by_cond = {r["condition"]: r for r in p1["rows"]}
+    assert "moderate" in by_cond["fixed_Te1_ne1e+18"]["dominant_blocker_class"]
+    assert by_cond["fixed_Te1_ne1e+18"]["max_abs_net_delta_over_gross_RR_high"] > 0.10
+    assert by_cond["fixed_Te1_ne1e+17"]["max_abs_net_delta_over_gross_RR_high"] <= 0.10
     for row in p1["rows"]:
         assert "abs_net_delta_over_gross_RR_high" in row["net_high_component_attribution_M0_M1"]
         assert "tagged_cascade_k_rel_M0_M1" in row["strict_relative_changes"]

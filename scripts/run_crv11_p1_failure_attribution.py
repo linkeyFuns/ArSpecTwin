@@ -159,16 +159,18 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         diag = {name: _group_diagnostics(ds, cond) for name, ds in datasets.items()}
         dg01 = {"fractions": {sp: diag["M1_plus_fg"]["fractions"][sp] - diag["M0_reduced"]["fractions"][sp] for sp in ("ArI", "ArII", "ArIII")}, "high_pop_frac_next": diag["M1_plus_fg"]["group_population_fractions"], "superlevel_flux_abs_next": diag["M1_plus_fg"]["group_fluxes_m-3_s-1"]}
         dg12 = {"fractions": {sp: diag["M2_full_CRv1"]["fractions"][sp] - diag["M1_plus_fg"]["fractions"][sp] for sp in ("ArI", "ArII", "ArIII")}, "high_pop_frac_next": diag["M2_full_CRv1"]["group_population_fractions"], "superlevel_flux_abs_next": diag["M2_full_CRv1"]["group_fluxes_m-3_s-1"]}
+        max_abs_gross = max(float(comp01["abs_net_delta_over_gross_RR_high"]), float(comp12["abs_net_delta_over_gross_RR_high"]))
         if serious:
             dominant = "true_physical_change_fg_superlevel_high_state_coupling" if "quasineutral" in cond["label"] or "ne1e+18" in cond["label"] else "physical_state_set_change"
         elif only_net:
-            dominant = "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change"
+            dominant = "net_high_rate_relative_amplification_with_small_gross_normalized_absolute_change" if max_abs_gross <= 0.10 else "net_high_rate_relative_amplification_with_moderate_gross_normalized_absolute_change"
         else:
             dominant = "mixed_or_other"
         rows.append({
             "condition": cond["label"], "mode": cond["mode"], "te_eV": cond["te_eV"], "ne_m3": conv_row["ne_m3"],
             "failed_criteria": fails, "only_net_high_rate_failure": only_net, "serious_charge_or_line_failure": serious,
             "dominant_blocker_class": dominant,
+            "max_abs_net_delta_over_gross_RR_high": max_abs_gross,
             "strict_relative_changes": {
                 "fraction_pp_M0_M1": c01["charge_fraction_max_change_pp"], "fraction_pp_M1_M2": c12["charge_fraction_max_change_pp"],
                 "tagged_cascade_k_rel_M0_M1": c01["tagged_cascade_effective_rate_relative_change"], "tagged_cascade_k_rel_M1_M2": c12["tagged_cascade_effective_rate_relative_change"],
@@ -200,9 +202,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "only_net_high_rate_failure_count": len(only_net_rows),
         "serious_charge_or_line_failure_count": len(serious_rows),
         "only_net_conditions": [r["condition"] for r in only_net_rows],
+        "only_net_max_abs_gross_normalized_change": {r["condition"]: r["max_abs_net_delta_over_gross_RR_high"] for r in only_net_rows},
         "serious_conditions": [r["condition"] for r in serious_rows],
         "dominant_mechanism_summary": {
-            "near_zero_or_cancellation_sensitive_net_high_rate": "5 moderate-density/high-density conditions fail only the net high-state rate (RR_high + TBR_high - reionization) 10% relative criterion even though the tagged RR cascade effective rate changes <=~9.5%; absolute net changes are recorded and gross-RR-normalized changes are much smaller than the relative net change.",
+            "near_zero_or_cancellation_sensitive_net_high_rate": "5 conditions fail only the net high-state rate (RR_high + TBR_high - reionization) 10% relative criterion while the tagged RR cascade effective rate changes <=~9.5%. Four of them have max absolute net change / gross RR high inflow <=9.6% (fixed_Te1_ne1e17 3.2%, fixed_Te1.5_ne1e17 3.7%, fixed_Te2_ne1e18 9.2%, quasineutral_Te2 9.6%); fixed_Te1_ne1e18 has a moderate 18.9% gross-normalized absolute change and must not be described as small.",
             "true_physical_fg_superlevel_coupling": "At fixed Te=1.5 eV, ne=1e18 m^-3 and quasineutral Te=1.5 eV, adding f_g superlevels changes charge fractions by 4.6-6.7 pp and main non-weak lines by 16-27%; TBR/reionization/RR high-state coupling responds strongly. This is the dominant physical blocker to expanding the applicability domain.",
         },
         "rows": rows,

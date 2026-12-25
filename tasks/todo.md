@@ -4511,7 +4511,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - P0：修复 432.93/434.93 nm 混淆，键线改为唯一 ID `rad:ArII:T27->ArII:T08`（434.9286 nm 真空/434.81 nm 空气）、`rad:ArII:T24->ArII:T08`（480.7363/480.60）、`rad:ArI:T07->ArI:T02`、`rad:ArI:T15->ArI:T05`；12 工况重算，关键线比失败工况 5→0，严格通过率保持 5/12；入口输出 PRIMARY/SCANNED_RESTRICTED/OUT_OF_SCANNED 标记。
 - P1：7 个失败工况全部归因；5 个仅净高态速率相对超限（绝对净通量变化归一化总高态 RR 入流 1.7%–9.6%，标记级联率变化 ≤8.1%）；2 个真实物理阻塞（fixed_Te1.5_ne1e18、quasineutral_Te1.5）由 f_g 超能级高态耦合导致（分数 4.64/6.74pp、主线 16.0/26.7%、TBR 高态 +147%/+217%）。
 - P2：现有 AKD82 显式高态族散度审计，f_g 碰撞激发/退激发散度 18.46×/16.06×、d 系列 6.05×/7.95×；260 对超能级碰撞详细平衡最大相对误差 2.26e-16；未新跑 FAC，n≥10 f/g 与 20d 仍开放。
-- P3/P4：Arnold DR 约束与分配敏感性保留；AKD99 仍 11/12 歧义未注入；19 缺失 A（16 剩余/4 目标带优先）留档；CR v1.1-rc 版本哈希 `ce9598d2...dcd52`；明确未扩大主适用域，记录未解决物理与下一步最小任务。
+- P3/P4：Arnold DR 约束与分配敏感性保留；AKD99 仍 11/12 歧义未注入；19 缺失 A（16 剩余/4 目标带优先）留档；CR v1.1-rc 版本哈希 `f6ec670b...798c2`；明确未扩大主适用域，记录未解决物理与下一步最小任务。
 
 ### 命令与结果
 - `.venv/Scripts/python.exe -m ruff check .`：通过；mypy 通过；`.venv/Scripts/python.exe -m pytest tests/test_crv11_closure.py tests/test_crv1_closure.py tests/test_akd93_104_closure.py tests/test_akd81_92_physics_benchmarks.py -q`：23 passed；`docs/textbook/verify_textbook.py`：通过；仓库检查全部 returncode=0。

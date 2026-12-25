@@ -1436,6 +1436,6 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - P0：关键线唯一 ID/物种/真空空气修复 PASS；原 5 个关键线比失败工况归零；严格预算通过率仍 5/12；入口适用域与误差边界标记 PASS。
 - P1：7 个失败工况全部通量分解与分组诊断 PASS_RESEARCH_CANDIDATE（5 个净高态相对放大 + 2 个 f_g 高态耦合真实阻塞）。
 - P2：显式高态族散度与超能级详细平衡审计 PASS_RESEARCH_CANDIDATE（未新跑 FAC，无新数据宣称）。
-- P3/P4：CR v1.1-rc 版本哈希 `ce9598d2...dcd52`；原子数据集保持 CR v1 哈希；未扩大域、未降门槛、未改生产默认；低能 DR/高 l/缺失 A 明示开放。
+- P3/P4：CR v1.1-rc 版本哈希 `f6ec670b...798c2`；原子数据集保持 CR v1 哈希；未扩大域、未降门槛、未改生产默认；低能 DR/高 l/缺失 A 明示开放。
 - 证据：`docs/CRV11_MODEL_SUMMARY.json`、`docs/CRV11_P1_FAILURE_ATTRIBUTION_SUMMARY.json`、`docs/CRV11_P2_SUPERLEVEL_EXPLICIT_AUDIT_SUMMARY.json`、`docs/CRV11_REPORT.zh.md`；定向测试 23 passed。
 - 停止条件：到达 CR v1.1-rc 交付点后停止，不自动开展论文或外围开发。
