@@ -1015,4 +1015,5 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 可迁移数据：注册表移除 `dataset_path`，新增 `configs/models/cr_data_manifest_v1.0.0.json`（5 模型资产/来源证明哈希、重建命令、FAC 版本/输入/RR 来源、本地复制恢复）；`cr_model_registry` 支持显式 `--asset-root`/`ARSPECTWIN_CR_ASSET_ROOT`，隔离目录恢复 5 模型并经统一 CLI 复现参考工况，最大差 0.0。
 - [x] 统一单位与求解：新增 L1 `rate_evaluation` 统一 s⁻¹/m³s⁻¹/cm³s⁻¹/m⁶s⁻¹/cm⁶s⁻¹ 与密度幂次，超温度域默认报错；SI/CGS 矩阵相对差 2.02e-18、流量 8.94e-10；求解器完整矩阵残差（无非正常归零）、丢弃行残差、守恒/准中性/非负验收全部通过；缺失键线/未定义比值显式标记并判据失败。
 - [x] 基线冻结：306 态 SHA 与 12 工况 6/12 不变，参考工况分数与冻结历史差 0.0；R1.1 报告 `docs/R1_1_ARCHITECTURE_CLOSURE_REPORT.zh.md`，摘要 `docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json`；`tests/test_r11_architecture.py` 7 项通过。
-- [ ] 下一阶段：CR v1.3 高激发态 s/p/d 定向 FAC 计算与显式/约化交叉验证（独立候选，不改 v1.2 默认除非原判据下更优）；独立复审与全量回归在收尾统一执行。
+- [x] 验证与复审：R1.1 固定提交 `6cc3069` 全量过滤测试 `3895 passed / 41 skipped / 420 deselected / 6 warnings`；`tests/test_r11_architecture.py` 7 passed；首次 R1.1 只读审查 `PASS_WITH_ISSUES`（3 项 Required：Ruff 导入、清单 FAC 来源表述、12 工况冻结检查改为实际重算）已修复于 `6cc3069`；R1.1 摘要新增关键线 ID/真空空气波长/状态角色/工况身份检查并重跑通过。
+- [ ] 下一阶段：CR v1.3 高激发态 s/p/d 定向 FAC 计算与显式/约化交叉验证（独立候选，不改 v1.2 默认除非原判据下更优）；最终固定提交复审与合并顺序由负责人确认。

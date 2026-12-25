@@ -1,9 +1,9 @@
 {
   "milestone": "R1.1 architecture closure: portable manifest restore with isolated explicit asset-root replay, unified SI rate evaluation, full-matrix residual/conservation checks, frozen 306-state 12-condition baseline",
   "date": "2026-12-25",
-  "run_id": "ec6b9c5e8647",
-  "output_root": "outputs/akd01-akd07/runs/r11_arch-ec6b9c5e8647",
-  "elapsed_s": 126.15500400000019,
+  "run_id": "546d8f519e58",
+  "output_root": "outputs/akd01-akd07/runs/r11_arch-546d8f519e58",
+  "elapsed_s": 122.14657149999402,
   "research_only": true,
   "production_admission": false,
   "reproducibility_levels": {
@@ -18,16 +18,78 @@
     "all_assets_have_rebuild_commands_and_local_copy_restore": true,
     "candidate_has_fac_provenance": true
   },
+  "identity_checks": {
+    "dataset_sha256_matches_registry": true,
+    "state_roles_valid_and_cover_256_ar1": true,
+    "key_line_ids_species_vacuum_air_ok": true,
+    "key_line_identity": [
+      {
+        "name": "ArI_811p75",
+        "transition_id": "rad:ArI:T07->ArI:T02",
+        "transition_present": true,
+        "upper_species": "ArI",
+        "species_matches": true,
+        "wavelength_medium": "vacuum",
+        "vacuum_wavelength_nm_dataset": 811.7542274493547,
+        "vacuum_wavelength_nm_registry": 811.7542,
+        "vacuum_wavelength_abs_delta_nm": 2.7449354774944368e-05,
+        "air_approx_nm_registry": 811.53,
+        "identity_ok": true
+      },
+      {
+        "name": "ArI_750p59",
+        "transition_id": "rad:ArI:T15->ArI:T05",
+        "transition_present": true,
+        "upper_species": "ArI",
+        "species_matches": true,
+        "wavelength_medium": "vacuum",
+        "vacuum_wavelength_nm_dataset": 750.5934312306978,
+        "vacuum_wavelength_nm_registry": 750.5934,
+        "vacuum_wavelength_abs_delta_nm": 3.1230697800310736e-05,
+        "air_approx_nm_registry": 750.39,
+        "identity_ok": true
+      },
+      {
+        "name": "ArII_480p74",
+        "transition_id": "rad:ArII:T24->ArII:T08",
+        "transition_present": true,
+        "upper_species": "ArII",
+        "species_matches": true,
+        "wavelength_medium": "vacuum",
+        "vacuum_wavelength_nm_dataset": 480.7363410436666,
+        "vacuum_wavelength_nm_registry": 480.7363,
+        "vacuum_wavelength_abs_delta_nm": 4.104366655610647e-05,
+        "air_approx_nm_registry": 480.6,
+        "identity_ok": true
+      },
+      {
+        "name": "ArII_434p93",
+        "transition_id": "rad:ArII:T27->ArII:T08",
+        "transition_present": true,
+        "upper_species": "ArII",
+        "species_matches": true,
+        "wavelength_medium": "vacuum",
+        "vacuum_wavelength_nm_dataset": 434.92857895810477,
+        "vacuum_wavelength_nm_registry": 434.9286,
+        "vacuum_wavelength_abs_delta_nm": 2.1041895251983078e-05,
+        "air_approx_nm_registry": 434.81,
+        "identity_ok": true
+      }
+    ],
+    "condition_identity_deterministic": true,
+    "condition_identity_changes_with_condition": true,
+    "condition_identity_sample": "6430504ae09c3b0715f7c145cd4c1126b3b7516b747ea06125029821108391c9"
+  },
   "portability": {
-    "isolated_asset_root": "<SYSTEM_TEMP>/arspectwin-r11-ec6b9c5e8647-uapt6vfa",
-    "isolated_cwd": "<SYSTEM_TEMP>/arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+    "isolated_asset_root": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
+    "isolated_cwd": "<SYSTEM_TEMP>/arspectwin-r11-546d8f519e58-k5to5q3f",
     "isolated_root_absolute_local_only_omitted": true,
     "explicit_env": "ARSPECTWIN_CR_ASSET_ROOT",
     "restored_assets": {
       "crv1_53state_baseline": {
         "model_id": "crv1_53state_baseline",
         "asset_id": "crv1_53state_baseline",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv1_53state_baseline/dataset.json",
         "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
         "provenance": {
@@ -40,7 +102,7 @@
       "crv1_164state": {
         "model_id": "crv1_164state",
         "asset_id": "crv1_164state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv1_164state/dataset.json",
         "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
         "provenance": {
@@ -53,7 +115,7 @@
       "crv12_306state": {
         "model_id": "crv12_306state",
         "asset_id": "crv12_306state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state/dataset.json",
         "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
         "provenance": {
@@ -66,7 +128,7 @@
       "crv12_306state_C_n10": {
         "model_id": "crv12_306state_C_n10",
         "asset_id": "crv12_306state_C_n10",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state_C_n10/dataset.json",
         "dataset_sha256": "8da363afd7c0c5a7de182ba28a3422a6f3f47729baf0c5edb4b65de200d760f1",
         "provenance": null,
@@ -76,7 +138,7 @@
       "crv12_306state_A_n15": {
         "model_id": "crv12_306state_A_n15",
         "asset_id": "crv12_306state_A_n15",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-546d8f519e58-k5to5q3f",
         "dataset_relpath": "crv12_306state_A_n15/dataset.json",
         "dataset_sha256": "18f12e380f2af1b0548bec02de8ecaf535b6e54317463114d650756b08271ac5",
         "provenance": null,
@@ -809,6 +871,7 @@
   },
   "checks": {
     "registry_manifest_binding": true,
+    "identity_checks": true,
     "isolated_restore_and_cli_replay": true,
     "si_cgs_equivalence": true,
     "solver_residual_conservation_and_metrics": true,

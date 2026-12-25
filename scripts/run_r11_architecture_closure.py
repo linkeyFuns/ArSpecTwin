@@ -22,6 +22,7 @@ from arspectwin.simulate.cr_metrics import compare_cr_metrics, compute_cr_metric
 from arspectwin.simulate.cr_model_registry import (
     DEFAULT_DATA_MANIFEST_PATH,
     ROOT,
+    condition_identity,
     get_model_entry,
     load_data_manifest,
     load_registry,
@@ -31,6 +32,7 @@ from arspectwin.simulate.cr_model_registry import (
     verify_model_dataset,
     verify_restored_asset,
 )
+from arspectwin.spectra.cr_observables import KEY_LINES
 from scripts.akd_common import new_run_dir, write_json
 
 TRACKED = ROOT / "docs/R11_ARCHITECTURE_CLOSURE_SUMMARY.json"
@@ -189,6 +191,36 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     except ValueError as exc:
         out_of_domain_rejected = "outside rate domain" in str(exc)
     unit_checks["out_of_grid_temperature_raises_without_explicit_extrapolation"] = out_of_domain_rejected
+    # 3c. Identity checks: transition IDs, vacuum/air wavelengths, state roles and structured condition identity.
+    transitions306 = {t.transition_id: t for t in ds306.snapshot.transitions}
+    levels306 = {lv.level_id: lv for lv in ds306.snapshot.levels}
+    key_line_identity = []
+    for name, spec in KEY_LINES.items():
+        tr = transitions306.get(str(spec["transition_id"]))
+        key_line_identity.append({
+            "name": name, "transition_id": spec["transition_id"],
+            "transition_present": tr is not None,
+            "upper_species": levels306[tr.upper_level_id].species if tr is not None else None,
+            "species_matches": tr is not None and levels306[tr.upper_level_id].species == spec["species"],
+            "wavelength_medium": tr.wavelength_medium.value if tr is not None else None,
+            "vacuum_wavelength_nm_dataset": float(tr.wavelength_nm) if tr is not None else None,
+            "vacuum_wavelength_nm_registry": float(spec["vacuum_nm"]),
+            "vacuum_wavelength_abs_delta_nm": abs(float(tr.wavelength_nm) - float(spec["vacuum_nm"])) if tr is not None else None,
+            "air_approx_nm_registry": float(spec["air_approx_nm"]),
+            "identity_ok": bool(tr is not None and levels306[tr.upper_level_id].species == spec["species"] and tr.wavelength_medium.value == "vacuum" and abs(float(tr.wavelength_nm) - float(spec["vacuum_nm"])) <= 1e-3 and float(spec["air_approx_nm"]) > 0),
+        })
+    ci_a = condition_identity(model_id="crv12_306state", dataset_sha256=entry306["dataset_sha256"], mode="fixed_ne", te_eV=2.0, ne_m3=1e17, total_ar_m3=1e18)
+    ci_b = condition_identity(model_id="crv12_306state", dataset_sha256=entry306["dataset_sha256"], mode="fixed_ne", te_eV=2.0, ne_m3=1e17, total_ar_m3=1e18)
+    ci_c = condition_identity(model_id="crv12_306state", dataset_sha256=entry306["dataset_sha256"], mode="fixed_ne", te_eV=1.5, ne_m3=1e18, total_ar_m3=1e18)
+    identity_checks = {
+        "dataset_sha256_matches_registry": entry306["dataset_sha256"] == "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
+        "state_roles_valid_and_cover_256_ar1": len(roles306) == 256 and sum(1 for r in roles306.values() if r.value == "explicit_high_rydberg") == 230,
+        "key_line_ids_species_vacuum_air_ok": all(item["identity_ok"] for item in key_line_identity),
+        "key_line_identity": key_line_identity,
+        "condition_identity_deterministic": ci_a == ci_b,
+        "condition_identity_changes_with_condition": ci_a != ci_c,
+        "condition_identity_sample": ci_a,
+    }
     # 4. Full-matrix residual/conservation checks on all 12 conditions for fixed physical dataset.
     conditions = _conditions()
     rows = []
@@ -276,6 +308,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     ref_check["reference_fraction_matches_frozen_history"] = ref_check["fraction_max_abs_difference"] <= 1e-9
     checks = {
         "registry_manifest_binding": all(registry_checks.values()),
+        "identity_checks": all(identity_checks[k] for k in ("dataset_sha256_matches_registry", "state_roles_valid_and_cover_256_ar1", "key_line_ids_species_vacuum_air_ok", "condition_identity_deterministic", "condition_identity_changes_with_condition")),
         "isolated_restore_and_cli_replay": portability_ok,
         "si_cgs_equivalence": unit_checks["matrix_relative_difference"] <= 1e-12 and unit_checks["population_l2_relative_difference"] <= 1e-8 and unit_checks["fraction_max_abs_difference"] <= 1e-8 and unit_checks["flux_max_relative_difference"] <= 1e-8 and unit_checks["visible_line_sum_relative_difference"] <= 1e-8 and unit_checks["out_of_grid_temperature_raises_without_explicit_extrapolation"],
         "solver_residual_conservation_and_metrics": all(solver_checks.values()),
@@ -291,6 +324,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "result_reproducible": "verified by isolated asset-root CLI replay for all 5 models; deltas <= 1e-12",
         },
         "registry_checks": registry_checks,
+        "identity_checks": identity_checks,
         "portability": {
             "isolated_asset_root": f"<SYSTEM_TEMP>/{isolated_root.name}",
             "isolated_cwd": f"<SYSTEM_TEMP>/{isolated_root.name}",

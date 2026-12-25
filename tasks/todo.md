@@ -4596,7 +4596,7 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### 能力
 - 模型数据通过清单与显式资产根解析/恢复；5 个模型隔离目录参考工况复现差 0.0；统一速率单位/密度幂次/超域报错；全矩阵残差与守恒校验；缺失谱线/未定义比值显式失败；CRv1.2 脚本在清单下继续工作，版本哈希保持 `e3843137…d4e3`。
 ### 命令与结果
-- `python -m scripts.run_r11_architecture_closure`：`PASS_RESEARCH_CANDIDATE`，5 项检查全通过；`pytest tests/test_r11_architecture.py -q`：7 passed；`ruff check .` 与定向测试见收尾全量记录；`check_architecture_compliance`：19/19 passed。
+- `python -m scripts.run_r11_architecture_closure`：`PASS_RESEARCH_CANDIDATE`，含身份检查共 6 项检查全通过；`pytest tests/test_r11_architecture.py -q`：7 passed；`pytest tests/test_r11_architecture.py tests/test_r1_architecture.py -q`：16 passed；`check_architecture_compliance`：19/19 passed；固定提交 `6cc3069` 全量过滤测试 `3895 passed / 41 skipped / 420 deselected / 6 warnings in 1380.48s`；R1.1 首次只读审查 `PASS_WITH_ISSUES` 的 3 项 Required（Ruff 导入、清单 4 资产来源字段/报告表述、冻结检查改为实际重算 C/A/B 并匹配失败判据）均已在 `6cc3069` 修复，并补充关键线真空/空气波长与工况身份校验。
 ### 科学影响
 - 306 态物理数据与 12 工况严格域不变（6/12）；只修复数据可迁移性、单位语义、残差审计与缺失指标显式性；未改物理公式/生产默认/冻结契约。
 ### 已知问题与未运行项
