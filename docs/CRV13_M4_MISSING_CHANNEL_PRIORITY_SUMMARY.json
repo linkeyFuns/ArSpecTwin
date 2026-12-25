@@ -1,0 +1,2061 @@
+{
+  "milestone": "CR v1.3 M4-01 pair-level missing-channel priority screening (counts, gaps, populations, turnover-ratio proxy)",
+  "date": "2026-12-26",
+  "run_id": "ff784abb1201",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_missing_priority-ff784abb1201",
+  "elapsed_s": 66.74665859999368,
+  "research_only": true,
+  "production_admission": false,
+  "explicit_state_count": 505,
+  "existing_excitation_pairs": 34496,
+  "missing_excitation_pairs_total": 93855,
+  "missing_class_pair_summary": [
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 17512,
+      "gap_min_eV": 0.0027468999999999966,
+      "gap_median_eV": 0.24195409999999917,
+      "gap_max_eV": 0.6833276999999995,
+      "gap_bins": {
+        "le_0.5eV": 16074,
+        "0.5_1.0eV": 1438
+      }
+    },
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 16896,
+      "gap_min_eV": 0.0020346999999993898,
+      "gap_median_eV": 0.21407359999999898,
+      "gap_max_eV": 0.6558656000000003,
+      "gap_bins": {
+        "le_0.5eV": 16496,
+        "0.5_1.0eV": 400
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 12823,
+      "gap_min_eV": 0.00012549999999933448,
+      "gap_median_eV": 0.06860780000000055,
+      "gap_max_eV": 0.3101565999999991,
+      "gap_bins": {
+        "le_0.5eV": 12823
+      }
+    },
+    {
+      "from_class": "HI_BASE",
+      "to_class": "HI_FG",
+      "missing_pairs": 11732,
+      "gap_min_eV": 1.880000000120674e-05,
+      "gap_median_eV": 0.4649497999999994,
+      "gap_max_eV": 1.5854540000000004,
+      "gap_bins": {
+        "1.0_2.0eV": 2216,
+        "0.5_1.0eV": 3184,
+        "le_0.5eV": 6332
+      }
+    },
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_FG",
+      "missing_pairs": 10296,
+      "gap_min_eV": 3.9999999934536845e-07,
+      "gap_median_eV": 0.10970879999999994,
+      "gap_max_eV": 0.5506521000000006,
+      "gap_bins": {
+        "le_0.5eV": 10168,
+        "0.5_1.0eV": 128
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 8385,
+      "gap_min_eV": 1.5999999991578306e-06,
+      "gap_median_eV": 0.08029639999999993,
+      "gap_max_eV": 0.28269449999999985,
+      "gap_bins": {
+        "le_0.5eV": 8385
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 8385,
+      "gap_min_eV": 1.7999999997186933e-06,
+      "gap_median_eV": 0.02645779999999931,
+      "gap_max_eV": 0.20923589999999948,
+      "gap_bins": {
+        "le_0.5eV": 8385
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 4077,
+      "gap_min_eV": 0.0001315999999995654,
+      "gap_median_eV": 0.12447309999999945,
+      "gap_max_eV": 0.1817738000000002,
+      "gap_bins": {
+        "le_0.5eV": 4077
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_FG",
+      "missing_pairs": 1824,
+      "gap_min_eV": 0.0008357000000014381,
+      "gap_median_eV": 0.06601770000000151,
+      "gap_max_eV": 0.17748100000000022,
+      "gap_bins": {
+        "le_0.5eV": 1824
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_FG",
+      "missing_pairs": 1208,
+      "gap_min_eV": 0.0002587999999992263,
+      "gap_median_eV": 0.04141230000000107,
+      "gap_max_eV": 0.07656030000000058,
+      "gap_bins": {
+        "le_0.5eV": 1208
+      }
+    },
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_BASE",
+      "missing_pairs": 652,
+      "gap_min_eV": 1.6699999999758575e-05,
+      "gap_median_eV": 0.057646100000001255,
+      "gap_max_eV": 0.3331797999999999,
+      "gap_bins": {
+        "le_0.5eV": 652
+      }
+    },
+    {
+      "from_class": "LOW",
+      "to_class": "LOW",
+      "missing_pairs": 51,
+      "gap_min_eV": 0.00960091999999868,
+      "gap_median_eV": 0.18785726000000125,
+      "gap_max_eV": 1.6590463,
+      "gap_bins": {
+        "1.0_2.0eV": 6,
+        "le_0.5eV": 44,
+        "0.5_1.0eV": 1
+      }
+    },
+    {
+      "from_class": "LOW",
+      "to_class": "HI_FG",
+      "missing_pairs": 14,
+      "gap_min_eV": 3.3133461099999995,
+      "gap_median_eV": 3.5800682100000003,
+      "gap_max_eV": 3.6893964100000005,
+      "gap_bins": {
+        "gt_2.0eV": 14
+      }
+    }
+  ],
+  "conditions": {
+    "fixed_Te1.5_ne1e+18": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+18,
+      "reference_median_k_m3_s": 1.4936000000000023e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "missing_pairs": 11732,
+          "gap_min_eV": 1.880000000120674e-05,
+          "gap_median_eV": 0.4649497999999994,
+          "gap_max_eV": 1.5854540000000004,
+          "gap_bins": {
+            "1.0_2.0eV": 2216,
+            "0.5_1.0eV": 3184,
+            "le_0.5eV": 6332
+          },
+          "population_weighted_gap_eV": 0.7516769785116965,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.624223309893423e+17,
+          "proxy_flux_uniform_kref_m-3_s-1": 5.2620618680135386e+17,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.6852467612082078e+19,
+          "proxy_to_existing_total_loss_ratio": 0.017220850525531538
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "population_weighted_gap_eV": 0.11788567779977266,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 6.754565482604957e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 5.2268092264343064e+16,
+          "lower_states_involved": 130,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 3.857350784969911e+17,
+          "proxy_to_existing_total_loss_ratio": 0.17510892472947973
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.10469562541955749,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.815789731546682e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 3.695042438285008e+16,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 3.834314333813199e+17,
+          "proxy_to_existing_total_loss_ratio": 0.12559715537868832
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "population_weighted_gap_eV": 0.28823433999173875,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.519074357873752e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 3.9069124076185096e+16,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.4466411185479136e+17,
+          "proxy_to_existing_total_loss_ratio": 0.31238392853162067
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "population_weighted_gap_eV": 0.244106726766543,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.51636055379444e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 3.792207620617009e+16,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.4466411185479136e+17,
+          "proxy_to_existing_total_loss_ratio": 0.31219633507499084
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "population_weighted_gap_eV": 0.1520444658172472,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3.082268526066346e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 2.437129327472518e+16,
+          "lower_states_involved": 143,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.439247878320708e+17,
+          "proxy_to_existing_total_loss_ratio": 0.21415828173133658
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.0876703192260025,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.947845868200413e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 1.4774396689282878e+16,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.8604194694182246e+17,
+          "proxy_to_existing_total_loss_ratio": 0.10469928423236333
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "population_weighted_gap_eV": 0.6178669663923331,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.189871861689989e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 1.1993759857232526e+16,
+          "lower_states_involved": 12,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 7.262884827523501e+18,
+          "proxy_to_existing_total_loss_ratio": 0.0016382909683227231
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "population_weighted_gap_eV": 0.06921745305181566,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.1560394133143432e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 8671126726892011.0,
+          "lower_states_involved": 82,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.7591414464236397e+17,
+          "proxy_to_existing_total_loss_ratio": 0.04189851936778324
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "population_weighted_gap_eV": 0.12296328434850402,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 8781355117575552.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 6828003567647574.0,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.4186096259511635e+17,
+          "proxy_to_existing_total_loss_ratio": 0.06190113867081468
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "population_weighted_gap_eV": 0.038345385942541214,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2824401379101452.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 2075929331154403.2,
+          "lower_states_involved": 80,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.3484418347493082e+17,
+          "proxy_to_existing_total_loss_ratio": 0.020945667112341877
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "missing_pairs": 652,
+          "gap_min_eV": 1.6699999999758575e-05,
+          "gap_median_eV": 0.057646100000001255,
+          "gap_max_eV": 0.3331797999999999,
+          "gap_bins": {
+            "le_0.5eV": 652
+          },
+          "population_weighted_gap_eV": 0.0888392803457046,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2116321245394690.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 1606599427940308.2,
+          "lower_states_involved": 84,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 8.522819443355019e+16,
+          "proxy_to_existing_total_loss_ratio": 0.024831234070607014
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "population_weighted_gap_eV": 3.55660276,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2011246496706099.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 1.5404174697117828e+16,
+          "lower_states_involved": 1,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.6401356759494307e+17,
+          "proxy_to_existing_total_loss_ratio": 0.007617966436451514
+        }
+      ],
+      "top_30_missing_pairs": [
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.3525553200000004,
+          "lower_population_fraction": 7.366752762796407e-08,
+          "proxy_flux_m-3_s-1": 623261574197272.6,
+          "proxy_to_lower_state_existing_total_loss": 0.002360717973227413,
+          "lower_upper_degeneracy_ratio": 7.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.4486173099999995,
+          "lower_population_fraction": 7.366752762796407e-08,
+          "proxy_flux_m-3_s-1": 584598312613612.9,
+          "proxy_to_lower_state_existing_total_loss": 0.002214273750925255,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 1.5594786299999992,
+          "lower_population_fraction": 7.366752762796407e-08,
+          "proxy_flux_m-3_s-1": 542950100417865.9,
+          "proxy_to_lower_state_existing_total_loss": 0.00205652347856181,
+          "lower_upper_degeneracy_ratio": 3.0
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.019156849999999892,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 442243441831978.0,
+          "proxy_to_lower_state_existing_total_loss": 0.0005554283987137857,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.07742815999999841,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 425392794238970.1,
+          "proxy_to_lower_state_existing_total_loss": 0.0005342651041918726,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.09606198999999904,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 420141017341823.9,
+          "proxy_to_lower_state_existing_total_loss": 0.0005276692211182866,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.19732239000000007,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 392714732645636.1,
+          "proxy_to_lower_state_existing_total_loss": 0.0004932236285994503,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.20692330999999875,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 390209144695529.4,
+          "proxy_to_lower_state_existing_total_loss": 0.0004900767765009785,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.22651175999999928,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 385146544591276.5,
+          "proxy_to_lower_state_existing_total_loss": 0.0004837184869182429,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.25214133999999966,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 378621683695886.4,
+          "proxy_to_lower_state_existing_total_loss": 0.00047552369487351734,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.16870041000000136,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 347299541396686.3,
+          "proxy_to_lower_state_existing_total_loss": 0.0006524420102878982,
+          "lower_upper_degeneracy_ratio": 2.3333333333333335
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.18785726000000125,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 342892300769352.44,
+          "proxy_to_lower_state_existing_total_loss": 0.0006441625034300535,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.40417111000000006,
+          "lower_population_fraction": 2.1488630849944235e-08,
+          "proxy_flux_m-3_s-1": 342127792825347.06,
+          "proxy_to_lower_state_existing_total_loss": 0.000429689791073627,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.24612856999999977,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 329827195046845.75,
+          "proxy_to_lower_state_existing_total_loss": 0.0006196182042699235,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.2647624000000004,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 325755243508276.7,
+          "proxy_to_lower_state_existing_total_loss": 0.0006119685764099651,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.3660228000000014,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 304490345102832.25,
+          "proxy_to_lower_state_existing_total_loss": 0.0005720200264970555,
+          "lower_upper_degeneracy_ratio": 0.3333333333333333
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.3756237200000001,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 302547644011702.2,
+          "proxy_to_lower_state_existing_total_loss": 0.000568370439744974,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.39521217000000064,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 298622370206778.4,
+          "proxy_to_lower_state_existing_total_loss": 0.0005609963628259096,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.420841750000001,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 293563336306010.4,
+          "proxy_to_lower_state_existing_total_loss": 0.0005514923875685349,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.5728715200000014,
+          "lower_population_fraction": 1.864441877102034e-08,
+          "proxy_flux_m-3_s-1": 265267893070519.4,
+          "proxy_to_lower_state_existing_total_loss": 0.0004983361530618371,
+          "lower_upper_degeneracy_ratio": 0.3333333333333333
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.05827130999999852,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 234953866200626.28,
+          "proxy_to_lower_state_existing_total_loss": 0.0005441320713222948,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.07690513999999915,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 232053193450362.25,
+          "proxy_to_lower_state_existing_total_loss": 0.0005374143735148386,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.17816554000000018,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 216905048695309.28,
+          "proxy_to_lower_state_existing_total_loss": 0.0005023326295301764,
+          "lower_upper_degeneracy_ratio": 0.2
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.18776645999999886,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 215521156951123.84,
+          "proxy_to_lower_state_existing_total_loss": 0.0004991276604295341,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.2073549099999994,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 212724970735393.78,
+          "proxy_to_lower_state_existing_total_loss": 0.0004926519440603094,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.23298448999999977,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 209121145483638.38,
+          "proxy_to_lower_state_existing_total_loss": 0.0004843058081544341,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.38501426000000016,
+          "lower_population_fraction": 1.171803351513087e-08,
+          "proxy_flux_m-3_s-1": 188964760916578.3,
+          "proxy_to_lower_state_existing_total_loss": 0.0004376254301627912,
+          "lower_upper_degeneracy_ratio": 0.2
+        },
+        {
+          "from_state": "ArI:T10",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.10126040000000103,
+          "lower_population_fraction": 9.281793610488336e-09,
+          "proxy_flux_m-3_s-1": 180847767050897.8,
+          "proxy_to_lower_state_existing_total_loss": 0.0004896740707754128,
+          "lower_upper_degeneracy_ratio": 0.2
+        },
+        {
+          "from_state": "ArI:T10",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.11086131999999971,
+          "lower_population_fraction": 9.281793610488336e-09,
+          "proxy_flux_m-3_s-1": 179693927002998.9,
+          "proxy_to_lower_state_existing_total_loss": 0.0004865498654700781,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T10",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.13044977000000024,
+          "lower_population_fraction": 9.281793610488336e-09,
+          "proxy_flux_m-3_s-1": 177362565716505.16,
+          "proxy_to_lower_state_existing_total_loss": 0.00048023733427203296,
+          "lower_upper_degeneracy_ratio": 1.0
+        }
+      ]
+    },
+    "quasineutral_Te1.5": {
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_m3": 7.355309307962482e+17,
+      "reference_median_k_m3_s": 1.4936000000000023e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "missing_pairs": 11732,
+          "gap_min_eV": 1.880000000120674e-05,
+          "gap_median_eV": 0.4649497999999994,
+          "gap_max_eV": 1.5854540000000004,
+          "gap_bins": {
+            "1.0_2.0eV": 2216,
+            "0.5_1.0eV": 3184,
+            "le_0.5eV": 6332
+          },
+          "population_weighted_gap_eV": 0.7592883372587119,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.859766004953076e+17,
+          "proxy_flux_uniform_kref_m-3_s-1": 3.2698847375113504e+17,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.7650662178196324e+19,
+          "proxy_to_existing_total_loss_ratio": 0.016202032400153884
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "population_weighted_gap_eV": 0.11817757576815283,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.658182089725578e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 3.605281298192288e+16,
+          "lower_states_involved": 130,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.7835810145039498e+17,
+          "proxy_to_existing_total_loss_ratio": 0.1673449439931495
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.10494260726216764,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3.3248159102560644e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 2.5514722887755504e+16,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.766370997047211e+17,
+          "proxy_to_existing_total_loss_ratio": 0.12018691324500332
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "population_weighted_gap_eV": 0.2447388884476313,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.40067667568942e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 2.0166579473053052e+16,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 8.55175143260036e+16,
+          "proxy_to_existing_total_loss_ratio": 0.2807233927003229
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "population_weighted_gap_eV": 0.28915542220722557,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.3988238597700736e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 2.0752263441997972e+16,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 8.55175143260036e+16,
+          "proxy_to_existing_total_loss_ratio": 0.2805067334657849
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "population_weighted_gap_eV": 0.1519405699981676,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.645654898598628e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 1.3011543084860344e+16,
+          "lower_states_involved": 143,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 8.50854844739673e+16,
+          "proxy_to_existing_total_loss_ratio": 0.1934119443254897
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.08725754831516797,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.29353305622723e+16,
+          "proxy_flux_uniform_kref_m-3_s-1": 9808697262112948.0,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.2265039616928288e+17,
+          "proxy_to_existing_total_loss_ratio": 0.10546505324303129
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "population_weighted_gap_eV": 0.06951806213237788,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 7980165612544410.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 5986904519683271.0,
+          "lower_states_involved": 82,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.9858996608909344e+17,
+          "proxy_to_existing_total_loss_ratio": 0.04018413301387175
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "population_weighted_gap_eV": 0.6895660585846864,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 7842273087909056.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 8234660523594627.0,
+          "lower_states_involved": 12,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 6.068179736121983e+18,
+          "proxy_to_existing_total_loss_ratio": 0.0012923600534154333
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "population_weighted_gap_eV": 0.1237802225716582,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 5755010450514981.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 4477306136886869.5,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 9.448721805639714e+16,
+          "proxy_to_existing_total_loss_ratio": 0.06090781979717039
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "population_weighted_gap_eV": 0.03879863697411876,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1864502156664984.2,
+          "proxy_flux_uniform_kref_m-3_s-1": 1370819343539164.2,
+          "lower_states_involved": 80,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 8.941887590984944e+16,
+          "proxy_to_existing_total_loss_ratio": 0.020851326274160982
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "population_weighted_gap_eV": 3.55660276,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1691858485708258.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 1.2957975921565816e+16,
+          "lower_states_involved": 1,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 2.220879416864868e+17,
+          "proxy_to_existing_total_loss_ratio": 0.007617966436451519
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "missing_pairs": 652,
+          "gap_min_eV": 1.6699999999758575e-05,
+          "gap_median_eV": 0.057646100000001255,
+          "gap_max_eV": 0.3331797999999999,
+          "gap_bins": {
+            "le_0.5eV": 652
+          },
+          "population_weighted_gap_eV": 0.08784085813456181,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1125586529875601.4,
+          "proxy_flux_uniform_kref_m-3_s-1": 853934007783048.1,
+          "lower_states_involved": 84,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 5.1217546777228776e+16,
+          "proxy_to_existing_total_loss_ratio": 0.02197658030696689
+        }
+      ],
+      "top_30_missing_pairs": [
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.3525553200000004,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 524286995576371.4,
+          "proxy_to_lower_state_existing_total_loss": 0.002360717973227415,
+          "lower_upper_degeneracy_ratio": 7.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.4486173099999995,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 491763499673406.7,
+          "proxy_to_lower_state_existing_total_loss": 0.002214273750925256,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 1.5594786299999992,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 456729066383726.56,
+          "proxy_to_lower_state_existing_total_loss": 0.0020565234785618115,
+          "lower_upper_degeneracy_ratio": 3.0
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.019156849999999892,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 276917562223802.94,
+          "proxy_to_lower_state_existing_total_loss": 0.000420705480662942,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.07742815999999841,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 266366268949631.6,
+          "proxy_to_lower_state_existing_total_loss": 0.0004046754864911084,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.09606198999999904,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 263077787723823.88,
+          "proxy_to_lower_state_existing_total_loss": 0.000399679479507498,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.19732239000000007,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 245904395920741.34,
+          "proxy_to_lower_state_existing_total_loss": 0.00037358889863170036,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.20692330999999875,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 244335483323175.88,
+          "proxy_to_lower_state_existing_total_loss": 0.0003712053368121597,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.22651175999999928,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 241165458068360.88,
+          "proxy_to_lower_state_existing_total_loss": 0.0003663892934098176,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.25214133999999966,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 237079815632339.6,
+          "proxy_to_lower_state_existing_total_loss": 0.0003601822036497464,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.16870041000000136,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 221459647700414.78,
+          "proxy_to_lower_state_existing_total_loss": 0.0004939872785842547,
+          "lower_upper_degeneracy_ratio": 2.3333333333333335
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.18785726000000125,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 218649318747099.28,
+          "proxy_to_lower_state_existing_total_loss": 0.000487718566581909,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.40417111000000006,
+          "lower_population_fraction": 1.829350414485181e-08,
+          "proxy_flux_m-3_s-1": 214228602160256.6,
+          "proxy_to_lower_state_existing_total_loss": 0.00032546562348667786,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.24612856999999977,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 210318200027969.84,
+          "proxy_to_lower_state_existing_total_loss": 0.0004691351961739853,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.2647624000000004,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 207721672115614.6,
+          "proxy_to_lower_state_existing_total_loss": 0.0004633433881831789,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.3660228000000014,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 194161858905622.9,
+          "proxy_to_lower_state_existing_total_loss": 0.000433096906283343,
+          "lower_upper_degeneracy_ratio": 0.3333333333333333
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.3756237200000001,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 192923072647804.47,
+          "proxy_to_lower_state_existing_total_loss": 0.00043033367307764806,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.39521217000000064,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 190420075521835.9,
+          "proxy_to_lower_state_existing_total_loss": 0.000424750494600664,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.420841750000001,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 187194122902195.56,
+          "proxy_to_lower_state_existing_total_loss": 0.0004175546935959878,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.5728715200000014,
+          "lower_population_fraction": 1.6163607775475417e-08,
+          "proxy_flux_m-3_s-1": 169151199881742.9,
+          "proxy_to_lower_state_existing_total_loss": 0.0003773081993333587,
+          "lower_upper_degeneracy_ratio": 0.3333333333333333
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.05827130999999852,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 145472592262137.1,
+          "proxy_to_lower_state_existing_total_loss": 0.00041382543004366066,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.07690513999999915,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 143676629543546.5,
+          "proxy_to_lower_state_existing_total_loss": 0.00040871646049272365,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G5_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.5g1",
+          "gap_eV": 3.3133461099999995,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 141860669594258.9,
+          "proxy_to_lower_state_existing_total_loss": 0.0006387589912221272,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.17816554000000018,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 134297597305796.61,
+          "proxy_to_lower_state_existing_total_loss": 0.00038203595670279833,
+          "lower_upper_degeneracy_ratio": 0.2
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.18776645999999886,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 133440755395968.56,
+          "proxy_to_lower_state_existing_total_loss": 0.00037959850119107506,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.2073549099999994,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 131709485918144.47,
+          "proxy_to_lower_state_existing_total_loss": 0.0003746735643006193,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T08",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.23298448999999977,
+          "lower_population_fraction": 9.863984413094812e-09,
+          "proxy_flux_m-3_s-1": 129478163616833.86,
+          "proxy_to_lower_state_existing_total_loss": 0.00036832612870091563,
+          "lower_upper_degeneracy_ratio": 0.6
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G6_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6g1",
+          "gap_eV": 3.4796174099999995,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 126975968295781.52,
+          "proxy_to_lower_state_existing_total_loss": 0.0005717373367124485,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H6_tj14_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6h1",
+          "gap_eV": 3.4799947099999997,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 126944033623708.47,
+          "proxy_to_lower_state_existing_total_loss": 0.0005715935437994675,
+          "lower_upper_degeneracy_ratio": 15.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H6_tj12_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6h1",
+          "gap_eV": 3.479995110000001,
+          "lower_population_fraction": 8.425077168698936e-08,
+          "proxy_flux_m-3_s-1": 126943999771970.58,
+          "proxy_to_lower_state_existing_total_loss": 0.0005715933913745424,
+          "lower_upper_degeneracy_ratio": 13.0
+        }
+      ]
+    },
+    "fixed_Te2_ne1e+17": {
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "reference_median_k_m3_s": 1.3242999999999995e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_BASE",
+          "to_class": "HI_FG",
+          "missing_pairs": 11732,
+          "gap_min_eV": 1.880000000120674e-05,
+          "gap_median_eV": 0.4649497999999994,
+          "gap_max_eV": 1.5854540000000004,
+          "gap_bins": {
+            "1.0_2.0eV": 2216,
+            "0.5_1.0eV": 3184,
+            "le_0.5eV": 6332
+          },
+          "population_weighted_gap_eV": 0.7680842104948498,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 7949701760867711.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 8880895807128767.0,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.3672637262135667e+18,
+          "proxy_to_existing_total_loss_ratio": 0.005814314830748291
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "population_weighted_gap_eV": 0.1165712691655201,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3135035139227515.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 2585656255309142.0,
+          "lower_states_involved": 130,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 5.144570173116584e+16,
+          "proxy_to_existing_total_loss_ratio": 0.060938718566031516
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.10486414029398267,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2197485817492555.8,
+          "proxy_flux_uniform_kref_m-3_s-1": 1802147050015013.0,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 5.107910274024275e+16,
+          "proxy_to_existing_total_loss_ratio": 0.043021229810312686
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "population_weighted_gap_eV": 0.08623198855666975,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 903467063611371.6,
+          "proxy_flux_uniform_kref_m-3_s-1": 733982975546082.1,
+          "lower_states_involved": 129,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.8062067628035556e+16,
+          "proxy_to_existing_total_loss_ratio": 0.05002013513718824
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "population_weighted_gap_eV": 3.5566027600000005,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 695645474698691.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 3203842921149927.5,
+          "lower_states_involved": 1,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 5.025114545193876e+16,
+          "proxy_to_existing_total_loss_ratio": 0.013843375478157425
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "population_weighted_gap_eV": 1.2398439887965145,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 600784232867107.1,
+          "proxy_flux_uniform_kref_m-3_s-1": 841996753760414.0,
+          "lower_states_involved": 12,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.329272375698357e+18,
+          "proxy_to_existing_total_loss_ratio": 0.0004519647318718065
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "population_weighted_gap_eV": 0.07006599357712417,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 517429623736977.3,
+          "proxy_flux_uniform_kref_m-3_s-1": 417250484636659.0,
+          "lower_states_involved": 82,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 3.605953946011308e+16,
+          "proxy_to_existing_total_loss_ratio": 0.014349313149418539
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "population_weighted_gap_eV": 0.24963668018451293,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 437115838468872.1,
+          "proxy_flux_uniform_kref_m-3_s-1": 384822327897958.44,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 6526553195646415.0,
+          "proxy_to_existing_total_loss_ratio": 0.06697499052952689
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "population_weighted_gap_eV": 0.29642528105564186,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 435361729268072.5,
+          "proxy_flux_uniform_kref_m-3_s-1": 392324010119138.06,
+          "lower_states_involved": 144,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 6526553195646415.0,
+          "proxy_to_existing_total_loss_ratio": 0.06670622550942873
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "population_weighted_gap_eV": 0.12624724814935875,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 390346603252149.94,
+          "proxy_flux_uniform_kref_m-3_s-1": 323770485440378.25,
+          "lower_states_involved": 86,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.4354225079333626e+16,
+          "proxy_to_existing_total_loss_ratio": 0.02719384718400077
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "population_weighted_gap_eV": 0.15197243433503807,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 304135330875561.0,
+          "proxy_flux_uniform_kref_m-3_s-1": 255175311173010.06,
+          "lower_states_involved": 143,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 6493510801782071.0,
+          "proxy_to_existing_total_loss_ratio": 0.04683680987981024
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "population_weighted_gap_eV": 0.040127745064156284,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 127373985509653.84,
+          "proxy_flux_uniform_kref_m-3_s-1": 101202677364499.4,
+          "lower_states_involved": 80,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 1.3351799657365926e+16,
+          "proxy_to_existing_total_loss_ratio": 0.009539836484843009
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_BASE",
+          "missing_pairs": 652,
+          "gap_min_eV": 1.6699999999758575e-05,
+          "gap_median_eV": 0.057646100000001255,
+          "gap_max_eV": 0.3331797999999999,
+          "gap_bins": {
+            "le_0.5eV": 652
+          },
+          "population_weighted_gap_eV": 0.0810666895019679,
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 20180231213803.965,
+          "proxy_flux_uniform_kref_m-3_s-1": 16354543478476.73,
+          "lower_states_involved": 84,
+          "existing_total_loss_flux_of_involved_lower_states_m-3_s-1": 4280336977939107.5,
+          "proxy_to_existing_total_loss_ratio": 0.004714636094731103
+        }
+      ],
+      "top_30_missing_pairs": [
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.3525553200000004,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 149421517960291.28,
+          "proxy_to_lower_state_existing_total_loss": 0.0029734947654715877,
+          "lower_upper_degeneracy_ratio": 7.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 1.4486173099999995,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 142414283085248.97,
+          "proxy_to_lower_state_existing_total_loss": 0.0028340504839129877,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 1.5594786299999992,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 134734966339718.8,
+          "proxy_to_lower_state_existing_total_loss": 0.0026812317436342246,
+          "lower_upper_degeneracy_ratio": 3.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G5_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.5g1",
+          "gap_eV": 3.3133461099999995,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 56057384905511.32,
+          "proxy_to_lower_state_existing_total_loss": 0.0011155444199600537,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G6_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6g1",
+          "gap_eV": 3.4796174099999995,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 51585480462890.98,
+          "proxy_to_lower_state_existing_total_loss": 0.0010265533252814785,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H6_tj14_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6h1",
+          "gap_eV": 3.4799947099999997,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 51575749779877.18,
+          "proxy_to_lower_state_existing_total_loss": 0.0010263596842624274,
+          "lower_upper_degeneracy_ratio": 15.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H6_tj12_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.6h1",
+          "gap_eV": 3.479995110000001,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 51575739464728.23,
+          "proxy_to_lower_state_existing_total_loss": 0.0010263594789905106,
+          "lower_upper_degeneracy_ratio": 13.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G7_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7g1",
+          "gap_eV": 3.57986071,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49063657936266.195,
+          "proxy_to_lower_state_existing_total_loss": 0.0009763689463196754,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H7_tj14_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7h1",
+          "gap_eV": 3.5799802100000004,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49060726470282.914,
+          "proxy_to_lower_state_existing_total_loss": 0.000976310610017947,
+          "lower_upper_degeneracy_ratio": 15.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_H7_tj12_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7h1",
+          "gap_eV": 3.5799822100000007,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49060677409580.97,
+          "proxy_to_lower_state_existing_total_loss": 0.000976309633707825,
+          "lower_upper_degeneracy_ratio": 13.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G7_tj10_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7g1",
+          "gap_eV": 3.5800682100000003,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49058567845808.31,
+          "proxy_to_lower_state_existing_total_loss": 0.0009762676532961612,
+          "lower_upper_degeneracy_ratio": 11.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G7_tj12_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7g1",
+          "gap_eV": 3.580068710000001,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49058555581167.87,
+          "proxy_to_lower_state_existing_total_loss": 0.0009762674092292779,
+          "lower_upper_degeneracy_ratio": 13.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_I7_tj16_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7i1",
+          "gap_eV": 3.5800766100000008,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49058361800256.04,
+          "proxy_to_lower_state_existing_total_loss": 0.0009762635529806275,
+          "lower_upper_degeneracy_ratio": 17.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_I7_tj14_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.7i1",
+          "gap_eV": 3.580079810000001,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 49058283306939.96,
+          "proxy_to_lower_state_existing_total_loss": 0.0009762619909601926,
+          "lower_upper_degeneracy_ratio": 15.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G8_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.8g1",
+          "gap_eV": 3.6449212099999997,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 47493285659528.53,
+          "proxy_to_lower_state_existing_total_loss": 0.0009451184690894678,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G8_tj12_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.8g1",
+          "gap_eV": 3.64505121,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 47490198696288.05,
+          "proxy_to_lower_state_existing_total_loss": 0.0009450570383854963,
+          "lower_upper_degeneracy_ratio": 13.0
+        },
+        {
+          "from_state": "ArI:T04",
+          "to_state": "ArI:CRV11_G9_tj4_r0",
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "from_configuration": "3s2.3p5.(2P*<1/2>).4s",
+          "to_configuration": "3p5.9g1",
+          "gap_eV": 3.6893964100000005,
+          "lower_population_fraction": 1.7280519741696038e-07,
+          "proxy_flux_m-3_s-1": 46448805379564.555,
+          "proxy_to_lower_state_existing_total_loss": 0.0009243332656762851,
+          "lower_upper_degeneracy_ratio": 5.0
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.019156849999999892,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 7460434176406.554,
+          "proxy_to_lower_state_existing_total_loss": 5.037130779895336e-05,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.07742815999999841,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 7246205540341.748,
+          "proxy_to_lower_state_existing_total_loss": 4.892488037778577e-05,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.09606198999999904,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 7179006787879.99,
+          "proxy_to_lower_state_existing_total_loss": 4.847116830635412e-05,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.19732239000000007,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 6824580289340.738,
+          "proxy_to_lower_state_existing_total_loss": 4.6078153928385956e-05,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T12",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.20692330999999875,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 6791897673203.331,
+          "proxy_to_lower_state_existing_total_loss": 4.585748766711947e-05,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T13",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.22651175999999928,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 6725701000935.194,
+          "proxy_to_lower_state_existing_total_loss": 4.541054143379839e-05,
+          "lower_upper_degeneracy_ratio": 0.7142857142857143
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T14",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.25214133999999966,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 6640062446999.855,
+          "proxy_to_lower_state_existing_total_loss": 4.4832327638497266e-05,
+          "lower_upper_degeneracy_ratio": 0.42857142857142855
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T07",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.16870041000000136,
+          "lower_population_fraction": 4.00661974329626e-09,
+          "proxy_flux_m-3_s-1": 6261888030762.749,
+          "proxy_to_lower_state_existing_total_loss": 6.055835600005034e-05,
+          "lower_upper_degeneracy_ratio": 2.3333333333333335
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T08",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.18785726000000125,
+          "lower_population_fraction": 4.00661974329626e-09,
+          "proxy_flux_m-3_s-1": 6202195343247.762,
+          "proxy_to_lower_state_existing_total_loss": 5.998107148084886e-05,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T07",
+          "to_state": "ArI:T15",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<1/2>).4p",
+          "gap_eV": 0.40417111000000006,
+          "lower_population_fraction": 4.429594390514787e-09,
+          "proxy_flux_m-3_s-1": 6154025885088.758,
+          "proxy_to_lower_state_existing_total_loss": 4.155070934622768e-05,
+          "lower_upper_degeneracy_ratio": 0.14285714285714285
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T09",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.24612856999999977,
+          "lower_population_fraction": 4.00661974329626e-09,
+          "proxy_flux_m-3_s-1": 6024097417902.693,
+          "proxy_to_lower_state_existing_total_loss": 5.825869677326354e-05,
+          "lower_upper_degeneracy_ratio": 1.0
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T10",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.2647624000000004,
+          "lower_population_fraction": 4.00661974329626e-09,
+          "proxy_flux_m-3_s-1": 5968232064796.512,
+          "proxy_to_lower_state_existing_total_loss": 5.771842618317115e-05,
+          "lower_upper_degeneracy_ratio": 1.6666666666666667
+        },
+        {
+          "from_state": "ArI:T06",
+          "to_state": "ArI:T11",
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "from_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "to_configuration": "3s2.3p5.(2P*<3/2>).4p",
+          "gap_eV": 0.3660228000000014,
+          "lower_population_fraction": 4.00661974329626e-09,
+          "proxy_flux_m-3_s-1": 5673581334452.213,
+          "proxy_to_lower_state_existing_total_loss": 5.486887605768106e-05,
+          "lower_upper_degeneracy_ratio": 0.3333333333333333
+        }
+      ]
+    }
+  },
+  "checks": {
+    "missing_pairs_enumerated": true,
+    "hi_base_to_hi_fg_pairs_quantified": true,
+    "priority_computed_for_key_conditions": true,
+    "screening_is_pair_level": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Proxy flux uses a transparent Boltzmann gap weighting anchored at 0.5 eV with the median existing HI_BASE->HI_BASE rate coefficient; it is a priority indicator only and is NOT a measured contribution, NOT an experimental or model-validated rate, and NOT a rigorous upper bound.",
+    "Only energy-ordered excitation pairs among explicit Ar I states (LOW, HI_BASE, HI_FG, HI_SPD bands) are enumerated; superlevel states are not included in the FAC target list."
+  ]
+}

@@ -1486,3 +1486,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 范围：M2-01 五模型通道覆盖与超能级拆除审计；M2-02 完整 11 组低态 FAC CE（分块并行，26260 对）与 19p/20p J=0 混合重叠映射；M2-03 高态间碰撞筛选；M3-01 电离/TBR 审计；M3-02 辐射级联审计与 M2 单因素替换；M3-03 精确稳态块消元交叉验证与三态验收；M3-04 同源截断 A/B 段 12 工况回归；资产清单与报告。
 - 验收：`docs/CRV13_M2_CHANNEL_COVERAGE_SUMMARY.json`、`docs/CRV13_M2_ASSEMBLY_SUMMARY.json`、`docs/CRV13_M2_19P20P_MIXING_EVIDENCE.json`、`docs/CRV13_M2_HH_SCREENING_SUMMARY.json`、`docs/CRV13_M3_*_SUMMARY.json`、`docs/CRV13_M2_M3_ASSET_MANIFEST.json`、`docs/CRV13_M2_M3_REPORT.zh.md`、`tests/test_crv13_m2_m3_closure.py`、`tests/test_crv13_m3_exact_reduction.py`；原 2pp/10% 预算未改，若未优于 v1.2 则保留默认参考。
 - 约束：不扩展 n>20、不扩展价态（Ar III 仅边界）、不伪造数据、不覆盖 CR v1.2 冻结证据、不自动合并 PR。
+
+## CR v1.3 M4 高态间定向碰撞与约化一致性登记（2026-12-26）
+
+- 范围：M4-01 缺失通道对级优先级；M4-02 HI_BASE↔HI_FG 全部 12384 对定向 FAC CE 与 M4 装配；M4-03 六组补充/原五组替换控制；M4-04 M2 数据精确消元、简并度/有效能量/被移除跃迁、求值温度详细平衡重建；M4-05 原 12 工况回归；M4-06 低能 DR 终态审计。
+- 验收：`docs/CRV13_M4_*_SUMMARY.json`、`docs/CRV13_M4_ASSET_MANIFEST.json`、`docs/CRV13_M4_REPORT.zh.md`、`tests/test_crv13_m4_closure.py`、`tests/test_crv13_m4_detailed_balance.py`；原 2pp/10% 预算不变，不升级默认模型。
+- 约束：不扩展价态（Ar III 仅边界）、不扩展 n>20、不伪造数据/末态分配、不覆盖 CR v1.2/M2–M3 冻结证据、不自动合并。

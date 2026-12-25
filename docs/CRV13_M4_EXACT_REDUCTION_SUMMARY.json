@@ -1,0 +1,228 @@
+{
+  "milestone": "CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)",
+  "date": "2026-12-25",
+  "run_id": "6e0d9fd817b2",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m3_exact_reduction-6e0d9fd817b2",
+  "elapsed_s": 182.0405816999846,
+  "research_only": true,
+  "production_admission": false,
+  "assembly_summary": "docs/CRV13_M2_ASSEMBLY_SUMMARY.json",
+  "explicit_model": "M2E20_ce11_explicit",
+  "reduced_model": "M2R20_ce11_reduced",
+  "eliminated_block": {
+    "state_count": 260,
+    "identifier_prefix": "ArI:CRV13_"
+  },
+  "conditions": {
+    "fixed_Te1.5_ne1e+18": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_ref_m3": 1e+18,
+      "ne_exact_reduced_m3": 1e+18,
+      "ne_relative_difference_exact_vs_explicit": 0.0,
+      "explicit_solver_path": "population_constraint_qr",
+      "timing_seconds": {
+        "components": 3.0939023999962956,
+        "explicit_full_solve": 3.200750500021968,
+        "exact_reduced_solve": 0.2337279999628663,
+        "superlevel_exact_reduction_solve": 0.502463600016199
+      },
+      "exact_reduction_eliminated_n11_20": {
+        "eliminated_state_count": 260,
+        "retained_state_count": 300,
+        "reduced_relative_residual": 8.302403574968314e-21,
+        "full_matrix_normalized_residual": 8.514683141197202e-21,
+        "total_density_relative_error": 1.28e-16,
+        "elimination_solve_residual": 4.656612873077393e-10,
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 1344384.0,
+          "max_rel_to_peak": 2.5179907577497004e-12
+        },
+        "metrics_max_fraction_diff_pp_vs_explicit": 1.3443968160942177e-10,
+        "visible_NIR_relative_change_vs_explicit": 1.4528160567428431e-12,
+        "all_defined": true
+      },
+      "exact_reduction_remaining_superlevels": {
+        "eliminated_state_ids": [
+          "ArI:AKD98_S5_6_p",
+          "ArI:AKD98_S5_6_s",
+          "ArI:AKD98_S7_10_d",
+          "ArI:AKD98_S7_10_p",
+          "ArI:AKD98_S7_10_s"
+        ],
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 3899168.0,
+          "max_rel_to_peak": 7.303024274993888e-12
+        },
+        "full_matrix_normalized_residual": 1.7029366282450998e-20
+      },
+      "statistical_weight_reduction_R20_vs_explicit_fixed_baseline_ne": {
+        "fraction_delta": {
+          "ArI": 0.005054084136203646,
+          "ArII": -0.005052425053042264,
+          "ArIII": -1.65908316257003e-06
+        },
+        "charge_fraction_max_change_pp": 0.5054084136203646,
+        "visible_NIR_relative_change": 0.011147192506150832,
+        "net_high_effective_rate_relative_change": 0.0100742919316327,
+        "tagged_cascade_effective_rate_relative_change": 0.009172403551986346
+      },
+      "statistical_weight_reduction_R20_vs_explicit_own_mode": {
+        "r20_ne_m3": 1e+18,
+        "fraction_delta": {
+          "ArI": 0.005054084136203646,
+          "ArII": -0.005052425053042264,
+          "ArIII": -1.65908316257003e-06
+        },
+        "charge_fraction_max_change_pp": 0.5054084136203646,
+        "visible_NIR_relative_change": 0.011147192506150832,
+        "net_high_effective_rate_relative_change": 0.0100742919316327,
+        "tagged_cascade_effective_rate_relative_change": 0.009172403551986346
+      }
+    },
+    "fixed_Te2_ne1e+17": {
+      "mode": "fixed_ne",
+      "te_eV": 2.0,
+      "ne_ref_m3": 1e+17,
+      "ne_exact_reduced_m3": 1e+17,
+      "ne_relative_difference_exact_vs_explicit": 0.0,
+      "explicit_solver_path": "population_constraint_qr",
+      "timing_seconds": {
+        "components": 2.5917609999887645,
+        "explicit_full_solve": 2.583320299978368,
+        "exact_reduced_solve": 0.11130440002307296,
+        "superlevel_exact_reduction_solve": 0.6025493000051938
+      },
+      "exact_reduction_eliminated_n11_20": {
+        "eliminated_state_count": 260,
+        "retained_state_count": 300,
+        "reduced_relative_residual": 1.4464618395450487e-20,
+        "full_matrix_normalized_residual": 2.136408867279116e-20,
+        "total_density_relative_error": 3.84e-16,
+        "elimination_solve_residual": 1.1641532182693481e-10,
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 9322232.0,
+          "max_rel_to_peak": 1.4665712406644e-11
+        },
+        "metrics_max_fraction_diff_pp_vs_explicit": 9.322910499154347e-10,
+        "visible_NIR_relative_change_vs_explicit": 2.6975874029538846e-11,
+        "all_defined": true
+      },
+      "exact_reduction_remaining_superlevels": {
+        "eliminated_state_ids": [
+          "ArI:AKD98_S5_6_p",
+          "ArI:AKD98_S5_6_s",
+          "ArI:AKD98_S7_10_d",
+          "ArI:AKD98_S7_10_p",
+          "ArI:AKD98_S7_10_s"
+        ],
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 7540456.0,
+          "max_rel_to_peak": 1.186262679484411e-11
+        },
+        "full_matrix_normalized_residual": 2.1145726060839918e-20
+      },
+      "statistical_weight_reduction_R20_vs_explicit_fixed_baseline_ne": {
+        "fraction_delta": {
+          "ArI": 0.0003953128566485248,
+          "ArII": -0.00038425231979710706,
+          "ArIII": -1.106053685187569e-05
+        },
+        "charge_fraction_max_change_pp": 0.03953128566485248,
+        "visible_NIR_relative_change": 0.002788883596890192,
+        "net_high_effective_rate_relative_change": 0.2868795484711017,
+        "tagged_cascade_effective_rate_relative_change": 0.010775994315389706
+      },
+      "statistical_weight_reduction_R20_vs_explicit_own_mode": {
+        "r20_ne_m3": 1e+17,
+        "fraction_delta": {
+          "ArI": 0.0003953128566485248,
+          "ArII": -0.00038425231979710706,
+          "ArIII": -1.106053685187569e-05
+        },
+        "charge_fraction_max_change_pp": 0.03953128566485248,
+        "visible_NIR_relative_change": 0.002788883596890192,
+        "net_high_effective_rate_relative_change": 0.2868795484711017,
+        "tagged_cascade_effective_rate_relative_change": 0.010775994315389706
+      }
+    },
+    "quasineutral_Te1.5": {
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_ref_m3": 7.355309307962482e+17,
+      "ne_exact_reduced_m3": 7.355309307998543e+17,
+      "ne_relative_difference_exact_vs_explicit": 4.902776822853898e-12,
+      "explicit_solver_path": "population_constraint_qr",
+      "timing_seconds": {
+        "components": 3.205702100007329,
+        "explicit_full_solve": 84.3937371999491,
+        "exact_reduced_solve": 24.625328100053594,
+        "superlevel_exact_reduction_solve": 0.7320501999929547
+      },
+      "exact_reduction_eliminated_n11_20": {
+        "eliminated_state_count": 260,
+        "retained_state_count": 300,
+        "reduced_relative_residual": 7.476971964330169e-21,
+        "full_matrix_normalized_residual": 8.902627111124879e-21,
+        "total_density_relative_error": 8.96e-16,
+        "elimination_solve_residual": 4.656612873077393e-10,
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 5199709.71875,
+          "max_rel_to_peak": 1.0182274993544967e-11
+        },
+        "metrics_max_fraction_diff_pp_vs_explicit": 1.0237522879126895e-09,
+        "visible_NIR_relative_change_vs_explicit": 7.39204329521685e-12,
+        "all_defined": true
+      },
+      "exact_reduction_remaining_superlevels": {
+        "eliminated_state_ids": [
+          "ArI:AKD98_S5_6_p",
+          "ArI:AKD98_S5_6_s",
+          "ArI:AKD98_S7_10_d",
+          "ArI:AKD98_S7_10_p",
+          "ArI:AKD98_S7_10_s"
+        ],
+        "population_difference_vs_explicit": {
+          "max_abs_m3": 3425632.0,
+          "max_rel_to_peak": 6.708206599477767e-12
+        },
+        "full_matrix_normalized_residual": 1.5579597444427462e-20
+      },
+      "statistical_weight_reduction_R20_vs_explicit_fixed_baseline_ne": {
+        "fraction_delta": {
+          "ArI": 0.0031537724761101504,
+          "ArII": -0.0031527929236374597,
+          "ArIII": -9.795524738875395e-07
+        },
+        "charge_fraction_max_change_pp": 0.31537724761101504,
+        "visible_NIR_relative_change": 0.009715696814353714,
+        "net_high_effective_rate_relative_change": 0.007368379432428313,
+        "tagged_cascade_effective_rate_relative_change": 0.009772274349375998
+      },
+      "statistical_weight_reduction_R20_vs_explicit_own_mode": {
+        "r20_ne_m3": 7.31855527129464e+17,
+        "fraction_delta": {
+          "ArI": 0.0036740584520226216,
+          "ArII": -0.003672713246821946,
+          "ArIII": -1.3452052020466066e-06
+        },
+        "charge_fraction_max_change_pp": 0.36740584520226216,
+        "visible_NIR_relative_change": 0.004916893839813059,
+        "net_high_effective_rate_relative_change": 0.008589237808325262,
+        "tagged_cascade_effective_rate_relative_change": 0.010231439753931327
+      }
+    }
+  },
+  "checks": {
+    "exact_reduction_reproduces_explicit_solution": true,
+    "exact_reduction_residuals_and_conservation_ok": true,
+    "quasineutral_uses_reconstructed_charge": true,
+    "superlevel_exact_reduction_matches_explicit": true,
+    "statistical_weight_reduction_error_quantified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Exact elimination is a verification reference only; production solver path unchanged.",
+    "Statistical-weight R20 aggregation differences are structural model sensitivities, not confidence intervals."
+  ]
+}

@@ -1045,3 +1045,15 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 决策与交付：保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（默认 `crv12_306state` 未改、未注册 v1.3 默认）；报告 `docs/CRV13_M2_M3_REPORT.zh.md`；资产清单 `docs/CRV13_M2_M3_ASSET_MANIFEST.json`（45 项、隔离恢复 SHA-256 全一致）；`tests/test_crv13_m2_m3_closure.py` 9 项、`tests/test_crv13_m3_exact_reduction.py` 6 项通过。
 - [ ] 未闭合：高态间 CE（HI_BASE↔HI_FG 等）、激发-电离至激发 Ar II 能级、n>20 尾部、f_g n≥10 RR/CE、低能 DR 精细结构终态分支、缺失 A（19 项开放）与实验验证（E4–E6）。
 - [x] 收尾与独立审查：首次独立只读审查（固定提交 `80b8854`）`PASS_WITH_ISSUES`，7 项 Required（辐射级联份额定义、FAC TR 逐跃迁 A 核对、TBR 独立实现、M3-04 flux/budget 定义、报告-清单一致、19p/20p 叙述、CE 核验）全部修复于 `f66fe0e`；二次只读复核（`f66fe0e`）`PASS_WITH_ISSUES`，剩余 3 项 Required（回归摘要行尾仅在未合并本地中间提交出现、混合证据结论硬编码数值、清单摘要计数措辞）已在本最终提交修复并重生成资产清单/报告；全量过滤测试（`f66fe0e`）`3922 passed / 38 skipped / 420 deselected / 6 warnings in 1348.59s`；`ruff check .` 通过、`mypy src backend` 532 文件通过、19/19 架构守卫通过、教材检查 PASSED、`tests/test_crv13_m2_m3_closure.py` 16 passed、`tests/test_crv13_m3_exact_reduction.py` 6 passed；PR 由分支 `codex/crv13-m2-m3-collision-closure` 创建，不自动合并。
+
+## 2026-12-26 CR v1.3 M4 高态间定向碰撞与约化一致性状态
+
+- [x] M4-01 缺失通道对级优先级：显式 Ar I 态现有激发 34496 对、缺失 93855 对；HI_BASE→HI_FG 11732 + HI_FG→HI_BASE 652 = 12384 对；代理通量（玻尔兹曼能隙加权）在 Te1.5 ne1e18 下 HI_BASE→HI_FG 居首；明示代理非测量贡献/非严格上界；`docs/CRV13_M4_MISSING_CHANNEL_PRIORITY_SUMMARY.json`。
+- [x] M4-02 高态间定向 FAC CE：HI_BASE↔HI_FG 全部 12384/12384 对（24768 条过程），无未映射/零速率/重复，38 个近简并跨序块按详细平衡翻转；分块：chunk0/1 紧凑结构 + chunk2/3 三分组 71–73 级子结构（逐 (组态,2J) 能级数与 fast 零差异），chunk3 group0 因 bf 全 NaN 改用 fb 参数顺序（1152 有限块）；模型 M4E20 560/97055、M4E15 430/70015、M4R20 306/44223、M4R15 303/43599；`docs/CRV13_M4_HIGHHIGH_ASSEMBLY_SUMMARY.json`。
+- [x] M4-03 六组补充 vs 原五组替换控制：Control 模型仅加 6 组（旧 5 组保持），显式 Te1.5 ne1e18 缺失过程效应 -1.007pp、结构替换效应 -0.878pp、总 -1.884pp；准中性 -1.104/-1.136/-2.240pp；约化同向；`docs/CRV13_M4_CONTROL_SUMMARY.json`。
+- [x] M4-04 约化与详细平衡：M2 数据精确消元差 ≤1.47e-11、分数差 ≤1.02e-9 pp、准中性 ne 差 ≤4.9e-12；简并度 181/180 与 240/300、有效能量偏移 -40 至 -55 meV、简并度变体影响 1.18e-7pp；28 个被移除聚合跃迁（6953 显式）A 占比 1.03%、通量占比 0.017–0.063%；求值温度详细平衡重建（显式 33998 对、约化 7738 对，1104 个聚合有效对排除）网格节点一致、离网格最大 0.019pp；`docs/CRV13_M4_EXACT_REDUCTION_SUMMARY.json`、`docs/CRV13_M4_REDUCTION_AUDIT_SUMMARY.json`、`docs/CRV13_M4_DETAILED_BALANCE_SUMMARY.json`、`tests/test_crv13_m4_detailed_balance.py`。
+- [x] M4-05 原 12 工况回归（原 2pp/10% 预算）：A 段显式/约化 0/12；B 段显式 8/12、约化 12/12；两段联合 0/12；加入 HI_BASE↔HI_FG CE 单独使 Te1.5 ne1e18 ArI -8.33pp（显式）/准中性 -9.96pp；准中性 Te1.5 M4E20 相对 C10 总变化 -25.91pp（固定 ne -21.82pp、密度反馈 -4.09pp）；`docs/CRV13_M4_REGRESSION_SUMMARY.json`。
+- [x] M4-06 低能 DR 终态审计：决策 `KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION`；本地无态分辨 DR 数据（AKD-95 PARTIAL_BLOCKED、无 ADF09 类文件），保留 3 条 DR 约束、不分配末态；DR 占总复合 1.44%/1.60%；`docs/CRV13_M4_DR_LOW_ENERGY_AUDIT_SUMMARY.json`。
+- [x] 交付：报告 `docs/CRV13_M4_REPORT.zh.md`、资产清单 `docs/CRV13_M4_ASSET_MANIFEST.json`（32 项、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m4_closure.py` 11 项与 `tests/test_crv13_m4_detailed_balance.py` 4 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`。
+- [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；低能 DR 终态分支（无可靠本地数据）；激发-电离至激发 Ar II；n>20 尾部；实验 E4–E6。
+- [ ] 收尾：全量回归、独立只读审查与 PR。

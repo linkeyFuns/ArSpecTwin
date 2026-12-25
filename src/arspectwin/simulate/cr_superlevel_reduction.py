@@ -63,6 +63,7 @@ def aggregate_bands_to_superlevels(
     snapshot_id: str,
     source_version: str,
     selected_super_ids: set[str] | None = None,
+    degeneracy_override: dict[str, int] | None = None,
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
     """Build the superlevel-reduced dataset from an explicit-band dataset and the 306-state base."""
     base_levels = list(base.snapshot.levels)
@@ -84,6 +85,12 @@ def aggregate_bands_to_superlevels(
     if not group_members:
         raise ValueError("no explicit CRV13 states mapped to selected superlevels")
     group_deg = {target: int(sum(int(lv.degeneracy) for lv in members)) for target, members in group_members.items()}
+    if degeneracy_override:
+        for target, override_value in degeneracy_override.items():
+            if target in group_deg:
+                if int(override_value) <= 0:
+                    raise ValueError(f"degeneracy override must be positive for {target}")
+                group_deg[target] = int(override_value)
     degeneracy_differences = {
         target: {"base_superlevel_degeneracy": base_deg.get(target), "explicit_group_degeneracy": degenerate}
         for target, degenerate in group_deg.items()

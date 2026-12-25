@@ -117,14 +117,24 @@ def _max_abs_population_difference(a: np.ndarray, b: np.ndarray) -> dict[str, fl
     return {"max_abs_m3": float(np.max(diff)), "max_rel_to_peak": float(np.max(diff) / scale)}
 
 
-def run_study(run_id: str | None = None) -> dict[str, Any]:
+def run_study(
+    run_id: str | None = None,
+    *,
+    assembly_path: Path | None = None,
+    explicit_model: str = "E20_explicit_n11_20",
+    reduced_model: str = "R20_reduced_n11_20",
+    tracked_path: Path | None = None,
+) -> dict[str, Any]:
     started = time.perf_counter()
     run_id, out_dir = new_run_dir("crv13_m3_exact_reduction", run_id)
     registry = load_registry()
     base_entry = get_model_entry(registry, "crv12_306state")
-    assembly = _load(ASSEMBLY)
-    e20 = AtomicKineticDataset.model_validate_json((ROOT / assembly["models"]["E20_explicit_n11_20"]["dataset_path"]).read_text(encoding="utf-8"))
-    r20 = AtomicKineticDataset.model_validate_json((ROOT / assembly["models"]["R20_reduced_n11_20"]["dataset_path"]).read_text(encoding="utf-8"))
+    assembly_file = assembly_path or ASSEMBLY
+    if not assembly_file.is_absolute():
+        assembly_file = ROOT / assembly_file
+    assembly = _load(assembly_file)
+    e20 = AtomicKineticDataset.model_validate_json((ROOT / assembly["models"][explicit_model]["dataset_path"]).read_text(encoding="utf-8"))
+    r20 = AtomicKineticDataset.model_validate_json((ROOT / assembly["models"][reduced_model]["dataset_path"]).read_text(encoding="utf-8"))
     e20_roles = state_roles_for_derived_dataset(base_entry, e20)
     r20_roles = state_roles_for_derived_dataset(base_entry, r20)
     retained_ids = tuple(lv.level_id for lv in e20.snapshot.levels if not lv.level_id.startswith("ArI:CRV13_"))
@@ -237,6 +247,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "milestone": "CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)",
         "date": "2026-12-25", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
+        "assembly_summary": assembly_file.relative_to(ROOT).as_posix(),
+        "explicit_model": explicit_model, "reduced_model": reduced_model,
         "eliminated_block": {"state_count": len(eliminated_ids), "identifier_prefix": "ArI:CRV13_"},
         "conditions": condition_results,
         "checks": checks,
@@ -247,15 +259,25 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         ],
     }
     write_json(out_dir / "summary.json", summary)
-    write_json(TRACKED, summary)
+    write_json(tracked_path or TRACKED, summary)
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--assembly", default=None)
+    parser.add_argument("--explicit-model", default="E20_explicit_n11_20")
+    parser.add_argument("--reduced-model", default="R20_reduced_n11_20")
+    parser.add_argument("--tracked", default=None)
     args = parser.parse_args()
-    s = run_study(args.run_id)
+    s = run_study(
+        args.run_id,
+        assembly_path=Path(args.assembly) if args.assembly else None,
+        explicit_model=args.explicit_model,
+        reduced_model=args.reduced_model,
+        tracked_path=Path(args.tracked) if args.tracked else None,
+    )
     print(json.dumps({
         "run_id": s["run_id"], "status": s["status"], "checks": s["checks"],
         "conditions": {k: {
