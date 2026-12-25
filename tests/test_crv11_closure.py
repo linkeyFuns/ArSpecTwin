@@ -137,3 +137,21 @@ def test_crv11_allfg_explicit_candidate_and_convergence() -> None:
     assert "fixed_Te1.5_ne1e+18" in g["failed_conditions"]
     assert "quasineutral_Te1.5" in g["failed_conditions"]
     assert g["research_only"] is True and g["production_admission"] is False
+
+
+def test_crv12_baseline_domain_and_error_accounting() -> None:
+    s = _load("CRV12_MODEL_SUMMARY.json")
+    assert s["status"] == "PASS_RESEARCH_CANDIDATE_CRV12"
+    assert all(s["checks"].values())
+    assert s["recommended_model"]["level_count"] == 306
+    assert s["model_hash"]["atomic_dataset_sha256"] == "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd"
+    assert s["applicability_domain"]["converged_conditions"] == ["fixed_Te1_ne1e+16", "fixed_Te1_ne1e+18", "fixed_Te1.5_ne1e+16", "fixed_Te2_ne1e+16", "fixed_Te2_ne1e+17", "quasineutral_Te1"]
+    assert len(s["applicability_domain"]["restricted_or_failed_conditions"]) == 6
+    by = {r["condition"]: r for r in s["domain_rows"]}
+    assert by["fixed_Te1.5_ne1e+18"]["blocker_class"] == "true_highn_spd_superlevel_charge_coupling"
+    assert by["quasineutral_Te1.5"]["blocker_class"] == "true_highn_spd_superlevel_charge_coupling"
+    for cond in ("fixed_Te1_ne1e+17", "fixed_Te1.5_ne1e+17", "fixed_Te2_ne1e+18", "quasineutral_Te2"):
+        assert by[cond]["blocker_class"].startswith("net_high_rate_relative_amplification")
+        assert by[cond]["abs_net_error_accounting"]
+    assert s["baseline_shift_from_CRv11"]["fixed_Te1.5_ne1e+18"]["delta_fractions"]["ArI"] > 0.02
+    assert s["research_only"] is True and s["production_admission"] is False

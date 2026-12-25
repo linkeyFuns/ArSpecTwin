@@ -96,3 +96,13 @@
 - 以 306 态全 f_g 显式态为新基准，检验剩余 s/p/d 超能级两次 n 带扩展：C（n≤10）→A（n≤15）→B（完整 306 态）。新基准下 **6/12** 工况通过严格预算（新增 `fixed_Te1_ne1e18`；原 5 个保持）；其余 6 个失败：`fixed_Te1.5_ne1e18`（两次扩展分数 2.21/2.59pp 超 2pp）、`quasineutral_Te1.5`（3.00/4.11pp、主线 12%/16%、净高态率 21%），以及 4 个仅净高态速率相对判据超限。
 - 结论：全 f_g 显式化使新基准通过率由 5/12 提升到 6/12，但仍未解除两个原始真实阻塞；306 态候选保留为研究差异候选，主模型（CR v1.1 164 态）未替换、未扩散适用范围。下一步要么接受更复杂全 f_g 显式基准并重新定义 CR v1.2 适用域（需人工确认），要么继续解决高密度 Te1.5 准中性真实阻塞（目前仍指向高态碰撞/电离/TBR 与电荷耦合，而非单类标度）。
 - 证据：`docs/CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json`、`docs/CRV11_ALLFG_CONVERGENCE_SUMMARY.json`、脚本 `scripts/run_crv11_allfg_explicit_assembly.py`、`scripts/run_crv11_allfg_convergence.py`。
+
+
+## 9. CR v1.2-rc 基准固化与剩余阻塞/误差处理
+
+- 采用 306 态全 f_g 显式候选为 `CR v1.2-rc-2026-12-25` 研究基准（SHA-256 `9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd`；版本哈希 `e33182f1d861ba0087d87c938d0fa7cad9cfdf6e66404954996bc2789e5d15d1`）。保留 CR v1.1 164 态为历史对照；明确披露基线修正：CR v1.1→CR v1.2 在 `fixed_Te1.5_ne1e18` ArI +3.96pp、`quasineutral_Te1.5` ArI +5.61pp、主线变化 17% 左右，属于基准改变而非域内延续。
+- 适用域严格预算：**6/12** 通过（`fixed_Te1_ne1e16`、`fixed_Te1_ne1e18`、`fixed_Te1.5_ne1e16`、`fixed_Te2_ne1e16`、`fixed_Te2_ne1e17`、`quasineutral_Te1`）；其余 6 个为受限工况并记录误差：
+  - `fixed_Te1.5_ne1e18` 与 `quasineutral_Te1.5`：真实高 n s/p/d 超能级电荷耦合，分数变化 2.21/2.59pp 与 3.00/4.11pp，后者主线 12%/16%、净高态率 21%；n≥11 s/p/d 完整显式 FAC 未完成，不能宣称解除。
+  - 4 个仅净高态相对判据失败（`fixed_Te1_ne1e17`、`fixed_Te1.5_ne1e17`、`fixed_Te2_ne1e18`、`quasineutral_Te2`）：记录绝对净通量变化/高态 RR 总入流（约 1.0%–7.3%）及标记级联率变化，原判据不降；统一在 `docs/CRV12_MODEL_SUMMARY.json` 的 `domain_rows` 与误差表中按受限工况处理。
+- 数值处理：全 306 态 Te=1 准中性低 ne 矩阵秩亏，`_solve_quasi_robust` 使用扩展对数扫描 + 直接约束行求解兜底并验证残差/守恒；全 f_g 基准下 `quasineutral_Te1` 正常通过。
+- 4 项并行物理缺口（本轮未伪补）：低能精细结构 DR 仍 `PARTIAL_BLOCKED`（AKD95）；AKD99 全局匹配 11/12 歧义未注入 FAC；缺失 A 19 open / 16 剩余 / 4 目标带优先；实验 E4–E6 未宣称。证据：`docs/CRV12_MODEL_SUMMARY.json`、脚本 `scripts/run_crv12_release.py`；可运行入口 `python -m scripts.crv1_run --manifest docs/CRV12_MODEL_SUMMARY.json --te 2 --ne 1e17 --mode fixed_ne`。

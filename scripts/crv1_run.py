@@ -16,7 +16,8 @@ from scripts.run_crv1_convergence import _metrics
 
 MODEL_SUMMARY_V1 = ROOT / "docs/CRV1_MODEL_SUMMARY.json"
 MODEL_SUMMARY_V11 = ROOT / "docs/CRV11_MODEL_SUMMARY.json"
-MODEL_SUMMARY = MODEL_SUMMARY_V11 if MODEL_SUMMARY_V11.is_file() else MODEL_SUMMARY_V1
+MODEL_SUMMARY_V12 = ROOT / "docs/CRV12_MODEL_SUMMARY.json"
+MODEL_SUMMARY = MODEL_SUMMARY_V12 if MODEL_SUMMARY_V12.is_file() else (MODEL_SUMMARY_V11 if MODEL_SUMMARY_V11.is_file() else MODEL_SUMMARY_V1)
 
 
 def _sha(path: Path) -> str:
