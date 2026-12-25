@@ -2,6 +2,10 @@
 
 更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
 
+## 2026-12-25 CR v1.3 M1 控制变量物理验证
+
+在合并 CR v1.3 阶段成果后新建分支 `codex/crv13-m1-same-source-control`，未新增 FAC/n>20/外围模块，仅用冻结数据完成 M1：同源同截断显式 C10(300)→S15(430)→E20(560) 与约化 C10→R15(303)→R20(306) 序列、准中性电子密度反馈分离、同截断显式/约化交叉验证。原预算未降：显式同源 0/12、约化同源 1/12，均不优于 v1.2 的 6/12，保留 `crv12_306state` 默认参考。准中性反馈分离显示 quasineutral Te=1.5 下 E20 总 ArI 变化 -6.61pp 中约 -5.55pp 来自固定基线 ne 下的原子动力学、约 -1.05pp 来自电子密度反馈；R20 分别为 -4.27pp 与 -0.81pp（总 -5.08pp）。证据：[M1 报告](CRV13_M1_CONTROLS_REPORT.zh.md)、[M1 摘要](CRV13_M1_CONTROLS_SUMMARY.json)。仍为理论计算研究候选，CE 仅覆盖 5 个主导低态组，完整 11 组 CE 与 19p J=0 映射为 M2 最小工作。
+
 ## 2026-12-25 CR v1.3 高激发态定向物理收敛结论
 
 CR v1.3 定向计算完成（`PASS_RESEARCH_CANDIDATE`，研究候选）：基于 CR v1.2 306 态基线，FAC 1.1.5 计算 n=11–20 s/p/d（260 新显式态，含 20d）fast/CI/RR，并完成主导低态 g/4s/4p/5s/4d 的并行分块 CE（完整 11 组低态 CE 超出后台 2 小时预算，记为开放边界）；装配 E15 433 态、E20 560 态、同数据约化 R15/R20 306 态与 RR/辐射级联/电离+TBR/碰撞四类单因素模型。原 2pp/10% 预算不变：v1.2 基线严格域 6/12 复现，显式序列 0/12、同数据约化序列 1/12，基线两阻塞工况显式通过 0/2；**CR v1.3 未优于 v1.2，不注册新候选，保留 `crv12_306state` 为默认参考模型**。单因素差值显示辐射级联、电离/TBR 与碰撞通道是主要敏感项，RR 影响小；CE 子集与 n>20/DR 终态分支仍未闭合。证据：[CR v1.3 报告](CRV13_REPORT.zh.md)、[装配摘要](CRV13_SPD_ASSEMBLY_SUMMARY.json)、[收敛摘要](CRV13_CONVERGENCE_SUMMARY.json)。全部研究候选 `research_only=true / production_admission=false`，不改生产默认/严格门禁/冻结契约，无实验验证宣称。

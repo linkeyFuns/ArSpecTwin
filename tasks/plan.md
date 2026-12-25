@@ -1475,3 +1475,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 - 范围：n=11–20 s/p/d FAC fast/RR/主导低态 CE；E15/E20 显式、R15/R20 同数据约化、RR/辐射/电离+TBR/碰撞单因素替换；12 工况原预算比较、不确定性与候选决策。
 - 验收：`docs/CRV13_SPD_ASSEMBLY_SUMMARY.json`、`docs/CRV13_CONVERGENCE_SUMMARY.json`、`docs/CRV13_REPORT.zh.md`、`tests/test_crv13_closure.py`；结果未优于 v1.2，保持 v1.2 默认参考；完整 CE/尾部/DR 缺口明示。
+
+## CR v1.3 M1 控制变量验证登记（2026-12-25）
+
+- 范围：同源同截断显式/约化序列；准中性电子密度反馈分离；同截断显式/约化交叉验证；不新增 FAC/n>20/外围模块。
+- 验收：`docs/CRV13_M1_CONTROLS_SUMMARY.json` 全检查通过、`docs/CRV13_M1_CONTROLS_REPORT.zh.md`、`tests/test_crv13_m1_controls.py`；显式/约化序列仍不优于 v1.2 时保留默认；M2 最小补 CE/19p 映射后再评估。

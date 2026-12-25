@@ -234,6 +234,16 @@ def model_state_roles(entry: dict[str, Any], dataset: AtomicKineticDataset | Non
     return role_map_from_manifest(dataset, entry.get("state_roles", {}))
 
 
+def state_roles_for_derived_dataset(entry: dict[str, Any], dataset: AtomicKineticDataset) -> dict[str, StateRole]:
+    """Build explicit roles for a controlled subset/superset dataset derived from a registered model."""
+    level_ids = {lv.level_id for lv in dataset.snapshot.levels}
+    low_ids = [sid for sid in entry["state_roles"]["low_state_ids"] if sid in level_ids]
+    super_ids = [sid for sid in entry["state_roles"]["high_superlevel_state_ids"] if sid in level_ids]
+    low_set, super_set = set(low_ids), set(super_ids)
+    explicit_high = [lv.level_id for lv in dataset.snapshot.levels if lv.species == "ArI" and lv.level_id not in low_set and lv.level_id not in super_set]
+    return role_map_from_manifest(dataset, {"low_state_ids": low_ids, "explicit_high_state_ids": explicit_high, "high_superlevel_state_ids": super_ids})
+
+
 def _match_row(rows: list[dict[str, Any]], *, mode: str, te_eV: float, ne_m3: float | None, total_ar_m3: float) -> dict[str, Any] | None:
     candidates = []
     for row in rows:
