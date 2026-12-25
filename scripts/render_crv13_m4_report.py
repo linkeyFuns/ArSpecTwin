@@ -202,6 +202,7 @@ def main() -> int:
         "## 10. 证据文件",
         "",
         "- `docs/CRV13_M4_MISSING_CHANNEL_PRIORITY_SUMMARY.json`、`docs/CRV13_M4_HIGHHIGH_ASSEMBLY_SUMMARY.json`、`docs/CRV13_M4_CONTROL_SUMMARY.json`、`docs/CRV13_M4_EXACT_REDUCTION_SUMMARY.json`、`docs/CRV13_M4_REDUCTION_AUDIT_SUMMARY.json`、`docs/CRV13_M4_DETAILED_BALANCE_SUMMARY.json`、`docs/CRV13_M4_DR_LOW_ENERGY_AUDIT_SUMMARY.json`、`docs/CRV13_M4_REGRESSION_SUMMARY.json`、`docs/CRV13_M4_ASSET_MANIFEST.json`",
+        f"- 资产清单 `docs/CRV13_M4_ASSET_MANIFEST.json`：{assets['asset_count']} 项、{assets['total_bytes']:,} 字节，隔离恢复 SHA-256 全部一致（{assets['status']}）；覆盖 FAC 输入脚本、FAC 输出、M4 数据集与 M4 摘要。",
         "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
