@@ -1,13 +1,14 @@
 {
   "milestone": "CR v1.3 M4-01 pair-level missing-channel priority screening (counts, gaps, populations, turnover-ratio proxy)",
   "date": "2026-12-26",
-  "run_id": "ff784abb1201",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_missing_priority-ff784abb1201",
-  "elapsed_s": 66.74665859999368,
+  "run_id": "feec89ba6c55",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_missing_priority-feec89ba6c55",
+  "elapsed_s": 89.6731685999548,
   "research_only": true,
   "production_admission": false,
   "explicit_state_count": 505,
-  "existing_excitation_pairs": 34496,
+  "existing_excitation_pairs": 33405,
+  "dataset_excitation_process_count_all_species": 34496,
   "missing_excitation_pairs_total": 93855,
   "missing_class_pair_summary": [
     {
@@ -2049,6 +2050,7 @@
   },
   "checks": {
     "missing_pairs_enumerated": true,
+    "pair_enumeration_closes": true,
     "hi_base_to_hi_fg_pairs_quantified": true,
     "priority_computed_for_key_conditions": true,
     "screening_is_pair_level": true

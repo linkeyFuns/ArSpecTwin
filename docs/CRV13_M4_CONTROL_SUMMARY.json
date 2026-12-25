@@ -1,9 +1,9 @@
 {
-  "milestone": "CR v1.3 M4-03 six-group-add control vs unified 11-group CE replacement (independent quantification of missing-process and structure-replacement effects)",
+  "milestone": "CR v1.3 M4-03 control (old 5-group + all missing M2 processes) vs unified 11-group CE replacement (independent quantification of missing-process and structure-replacement effects)",
   "date": "2026-12-26",
-  "run_id": "559fa58eb1de",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_control-559fa58eb1de",
-  "elapsed_s": 911.5870867000194,
+  "run_id": "18e015cee909",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_control-18e015cee909",
+  "elapsed_s": 523.906663999951,
   "research_only": true,
   "production_admission": false,
   "model_counts": {
@@ -15,7 +15,7 @@
     "ControlE20_sixgroupAdd": {
       "levels": 560,
       "transitions": 86260,
-      "processes": 72225
+      "processes": 72287
     },
     "M2E20_unified11group": {
       "levels": 560,
@@ -39,12 +39,12 @@
     }
   },
   "solve_seconds": {
-    "OldE20_5groupCE": 224.08297280000988,
-    "ControlE20_sixgroupAdd": 240.1082476999727,
-    "M2E20_unified11group": 257.5989504000172,
-    "OldR20_5groupCE": 77.994807900046,
-    "ControlR20_sixgroupAdd": 51.13593069999479,
-    "M2R20_unified11group": 50.08647369995015
+    "OldE20_5groupCE": 164.86257870000554,
+    "ControlE20_sixgroupAdd": 122.52320540003711,
+    "M2E20_unified11group": 121.7955176999676,
+    "OldR20_5groupCE": 32.44473389995983,
+    "ControlR20_sixgroupAdd": 33.22285169997485,
+    "M2R20_unified11group": 33.14067240001168
   },
   "control_construction": {
     "six_group_configs": [
@@ -56,10 +56,14 @@
       "3p56d1"
     ],
     "explicit": {
-      "added_processes": 36400,
-      "expected_added": 36400,
+      "added_processes": 36462,
+      "expected_added": 36462,
+      "added_six_group_processes": 36400,
+      "added_other_old_group_to_new_20p_processes": 62,
+      "old_process_count": 35825,
+      "old_unique_pair_count": 34816,
       "level_count": 560,
-      "process_count": 72225
+      "process_count": 72287
     },
     "reduced": {
       "internal_transitions_dropped": 5789,
@@ -99,116 +103,116 @@
     "explicit_missing_process_effect_control_minus_old": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": 0.02947959996696392,
-          "ArII": -0.02947450914003724,
-          "ArIII": -5.090826822355882e-06
+          "ArI": 0.02618913543800394,
+          "ArII": -0.02618461284086826,
+          "ArIII": -4.522597152231385e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.02947959996696392,
-        "visible_NIR_signed_relative_change": 0.00036121624425383486,
-        "visible_NIR_abs_relative_change": 0.00036121624425383486,
-        "net_high_effective_rate_abs_relative_change": 0.004136361635353175,
-        "net_high_flux_abs_delta_m-3_s-1": 1657889892554.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0005057296141391729,
+        "charge_fraction_max_abs_change_pp": 0.02618913543800394,
+        "visible_NIR_signed_relative_change": 0.0009941178542180514,
+        "visible_NIR_abs_relative_change": 0.0009941178542180514,
+        "net_high_effective_rate_abs_relative_change": 0.0036743652359393026,
+        "net_high_flux_abs_delta_m-3_s-1": 1472848546305.375,
+        "net_high_flux_delta_over_gross_exchange": 0.00044921315824910534,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.19529782633272985,
-          "ArII": 0.1952535919894971,
-          "ArIII": 4.4234343341609846e-05
+          "ArI": -0.21203335051332428,
+          "ArII": 0.2119853256267401,
+          "ArIII": 4.8024886723109896e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.19529782633272985,
-        "visible_NIR_signed_relative_change": -0.0030131957520267865,
-        "visible_NIR_abs_relative_change": 0.0030131957520267865,
-        "net_high_effective_rate_abs_relative_change": 0.025449895441639357,
-        "net_high_flux_abs_delta_m-3_s-1": 109829515624052.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0017914795822778062,
+        "charge_fraction_max_abs_change_pp": 0.21203335051332428,
+        "visible_NIR_signed_relative_change": -0.002662716521172405,
+        "visible_NIR_abs_relative_change": 0.002662716521172405,
+        "net_high_effective_rate_abs_relative_change": 0.027622032224821392,
+        "net_high_flux_abs_delta_m-3_s-1": 119240888398968.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0019441221117579314,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.006677103467929,
-          "ArII": 1.0063466456908476,
-          "ArIII": 0.0003304577770037577
+          "ArI": -1.0312651348529267,
+          "ArII": 1.0309266056624744,
+          "ArIII": 0.00033852919036051377
         },
-        "charge_fraction_max_abs_change_pp": 1.006677103467929,
-        "visible_NIR_signed_relative_change": -0.0131621182120514,
-        "visible_NIR_abs_relative_change": 0.0131621182120514,
-        "net_high_effective_rate_abs_relative_change": 0.02148773093114728,
-        "net_high_flux_abs_delta_m-3_s-1": 5661079766208128.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0036707726057993192,
+        "charge_fraction_max_abs_change_pp": 1.0312651348529267,
+        "visible_NIR_signed_relative_change": -0.013206969429043848,
+        "visible_NIR_abs_relative_change": 0.013206969429043848,
+        "net_high_effective_rate_abs_relative_change": 0.02200542651745024,
+        "net_high_flux_abs_delta_m-3_s-1": 5799347759049216.0,
+        "net_high_flux_delta_over_gross_exchange": 0.00375900686747378,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.1040518229735896,
-          "ArII": 1.1036491331571585,
-          "ArIII": 0.00040268981641849717
+          "ArI": -1.1362054840215519,
+          "ArII": 1.1357910484193878,
+          "ArIII": 0.00041443560217700954
         },
-        "charge_fraction_max_abs_change_pp": 1.1040518229735896,
-        "visible_NIR_signed_relative_change": 0.0015989497881043172,
-        "visible_NIR_abs_relative_change": 0.0015989497881043172,
-        "net_high_effective_rate_abs_relative_change": 0.02841962394529439,
-        "net_high_flux_abs_delta_m-3_s-1": 6042196896566848.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006446723089284384,
+        "charge_fraction_max_abs_change_pp": 1.1362054840215519,
+        "visible_NIR_signed_relative_change": 0.0019826442986696194,
+        "visible_NIR_abs_relative_change": 0.0019826442986696194,
+        "net_high_effective_rate_abs_relative_change": 0.02923429122825323,
+        "net_high_flux_abs_delta_m-3_s-1": 6220218504129088.0,
+        "net_high_flux_delta_over_gross_exchange": 0.006629208618867282,
         "all_criteria_met": true
       }
     },
     "explicit_structure_replacement_effect_unified_minus_control": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": 1.0915250508835128,
-          "ArII": -1.0913365556226406,
-          "ArIII": -0.00018849526088955313
+          "ArI": 1.0948155154124728,
+          "ArII": -1.0946264519218096,
+          "ArIII": -0.00018906349055967763
         },
-        "charge_fraction_max_abs_change_pp": 1.0915250508835128,
-        "visible_NIR_signed_relative_change": 0.0323773298559491,
-        "visible_NIR_abs_relative_change": 0.0323773298559491,
-        "net_high_effective_rate_abs_relative_change": 0.15720647899097753,
-        "net_high_flux_abs_delta_m-3_s-1": 61382808724487.75,
-        "net_high_flux_delta_over_gross_exchange": 0.019755523422204407,
+        "charge_fraction_max_abs_change_pp": 1.0948155154124728,
+        "visible_NIR_signed_relative_change": 0.0317245854866245,
+        "visible_NIR_abs_relative_change": 0.0317245854866245,
+        "net_high_effective_rate_abs_relative_change": 0.15773914700083205,
+        "net_high_flux_abs_delta_m-3_s-1": 61567850070736.375,
+        "net_high_flux_delta_over_gross_exchange": 0.019815077371035567,
         "all_criteria_met": false
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": 0.06635224527250516,
-          "ArII": -0.06633721670230575,
-          "ArIII": -1.5028570133138446e-05
+          "ArI": 0.08308776945309959,
+          "ArII": -0.08306895033954875,
+          "ArIII": -1.8819113514638496e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.06635224527250516,
-        "visible_NIR_signed_relative_change": 0.017096714966897436,
-        "visible_NIR_abs_relative_change": 0.017096714966897436,
-        "net_high_effective_rate_abs_relative_change": 0.00841033476936785,
-        "net_high_flux_abs_delta_m-3_s-1": 37309783505980.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0006096594792390258,
+        "charge_fraction_max_abs_change_pp": 0.08308776945309959,
+        "visible_NIR_signed_relative_change": 0.016739291976429555,
+        "visible_NIR_abs_relative_change": 0.016739291976429555,
+        "net_high_effective_rate_abs_relative_change": 0.010506308111830592,
+        "net_high_flux_abs_delta_m-3_s-1": 46721156280896.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0007634457541971742,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.8775152144181009,
-          "ArII": 0.877227156091609,
-          "ArIII": 0.00028805832659926597
+          "ArI": -0.8529271830331031,
+          "ArII": 0.8526471961199822,
+          "ArIII": 0.0002799869132425099
         },
-        "charge_fraction_max_abs_change_pp": 0.8775152144181009,
-        "visible_NIR_signed_relative_change": -0.0037891736863027016,
-        "visible_NIR_abs_relative_change": 0.0037891736863027016,
-        "net_high_effective_rate_abs_relative_change": 0.01788655099290406,
-        "net_high_flux_abs_delta_m-3_s-1": 4934603727609856.0,
-        "net_high_flux_delta_over_gross_exchange": 0.003157090720661417,
+        "charge_fraction_max_abs_change_pp": 0.8529271830331031,
+        "visible_NIR_signed_relative_change": -0.003743894416428481,
+        "visible_NIR_abs_relative_change": 0.003743894416428481,
+        "net_high_effective_rate_abs_relative_change": 0.01737094181790995,
+        "net_high_flux_abs_delta_m-3_s-1": 4796335734768768.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0030686287850614706,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.1358440440380035,
-          "ArII": 1.1354285705904021,
-          "ArIII": 0.00041547344773971973
+          "ArI": -1.1036903829900413,
+          "ArII": 1.1032866553281728,
+          "ArIII": 0.00040372766198120736
         },
-        "charge_fraction_max_abs_change_pp": 1.1358440440380035,
-        "visible_NIR_signed_relative_change": 0.010696032642268977,
-        "visible_NIR_abs_relative_change": 0.010696032642268977,
-        "net_high_effective_rate_abs_relative_change": 0.027563244208598636,
-        "net_high_flux_abs_delta_m-3_s-1": 6359221001474368.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006522942639432009,
+        "charge_fraction_max_abs_change_pp": 1.1036903829900413,
+        "visible_NIR_signed_relative_change": 0.010309001467845387,
+        "visible_NIR_abs_relative_change": 0.010309001467845387,
+        "net_high_effective_rate_abs_relative_change": 0.026749899605370542,
+        "net_high_flux_abs_delta_m-3_s-1": 6181199393912128.0,
+        "net_high_flux_delta_over_gross_exchange": 0.006340337767791483,
         "all_criteria_met": true
       }
     },
@@ -273,116 +277,116 @@
     "reduced_missing_process_effect_control_minus_old": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.004892356405783449,
-          "ArII": 0.004891511609578236,
-          "ArIII": 8.447961508372672e-07
+          "ArI": -0.0075064330921637,
+          "ArII": 0.007505136780244781,
+          "ArIII": 1.296311892776277e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.004892356405783449,
-        "visible_NIR_signed_relative_change": -7.007683846296239e-05,
-        "visible_NIR_abs_relative_change": 7.007683846296239e-05,
-        "net_high_effective_rate_abs_relative_change": 0.0005360747640909507,
-        "net_high_flux_abs_delta_m-3_s-1": 275129848455.625,
-        "net_high_flux_delta_over_gross_exchange": 0.00010165410008566079,
+        "charge_fraction_max_abs_change_pp": 0.0075064330921637,
+        "visible_NIR_signed_relative_change": 0.0005892463300874429,
+        "visible_NIR_abs_relative_change": 0.0005892463300874429,
+        "net_high_effective_rate_abs_relative_change": 0.0008220554406270937,
+        "net_high_flux_abs_delta_m-3_s-1": 421862518288.625,
+        "net_high_flux_delta_over_gross_exchange": 0.00015584484156985022,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.20788572496528435,
-          "ArII": 0.20783863950273318,
-          "ArIII": 4.7085462593898775e-05
+          "ArI": -0.2211264648208644,
+          "ArII": 0.22107638037238697,
+          "ArIII": 5.008444849298596e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.20788572496528435,
-        "visible_NIR_signed_relative_change": -0.0027841798425733643,
-        "visible_NIR_abs_relative_change": 0.0027841798425733643,
-        "net_high_effective_rate_abs_relative_change": 0.04350784429190306,
-        "net_high_flux_abs_delta_m-3_s-1": 116907000842976.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0020331374078359737,
+        "charge_fraction_max_abs_change_pp": 0.2211264648208644,
+        "visible_NIR_signed_relative_change": -0.0023563150290728256,
+        "visible_NIR_abs_relative_change": 0.0023563150290728256,
+        "net_high_effective_rate_abs_relative_change": 0.046266153097764426,
+        "net_high_flux_abs_delta_m-3_s-1": 124351155506132.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0021617825777035145,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.201378079580806,
-          "ArII": 1.200983710494663,
-          "ArIII": 0.0003943690861300228
+          "ArI": -1.222137902086351,
+          "ArII": 1.2217367166525994,
+          "ArIII": 0.0004011854337265618
         },
-        "charge_fraction_max_abs_change_pp": 1.201378079580806,
-        "visible_NIR_signed_relative_change": -0.014728504273334482,
-        "visible_NIR_abs_relative_change": 0.014728504273334482,
-        "net_high_effective_rate_abs_relative_change": 0.027295505251225458,
-        "net_high_flux_abs_delta_m-3_s-1": 6755946174346240.0,
-        "net_high_flux_delta_over_gross_exchange": 0.004458246558913073,
+        "charge_fraction_max_abs_change_pp": 1.222137902086351,
+        "visible_NIR_signed_relative_change": -0.014691280372988492,
+        "visible_NIR_abs_relative_change": 0.014691280372988492,
+        "net_high_effective_rate_abs_relative_change": 0.027759418443214973,
+        "net_high_flux_abs_delta_m-3_s-1": 6872680183283328.0,
+        "net_high_flux_delta_over_gross_exchange": 0.004533805773800052,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.3018942443662584,
-          "ArII": 1.3014211520487873,
-          "ArIII": 0.0004730923174770912
+          "ArI": -1.328459296027934,
+          "ArII": 1.3279765329254012,
+          "ArIII": 0.00048276310247350146
         },
-        "charge_fraction_max_abs_change_pp": 1.3018942443662584,
-        "visible_NIR_signed_relative_change": 0.0031543766481174833,
-        "visible_NIR_abs_relative_change": 0.0031543766481174833,
-        "net_high_effective_rate_abs_relative_change": 0.03636272346180183,
-        "net_high_flux_abs_delta_m-3_s-1": 6916217115176000.0,
-        "net_high_flux_delta_over_gross_exchange": 0.007732902423308484,
+        "charge_fraction_max_abs_change_pp": 1.328459296027934,
+        "visible_NIR_signed_relative_change": 0.003573259892772992,
+        "visible_NIR_abs_relative_change": 0.003573259892772992,
+        "net_high_effective_rate_abs_relative_change": 0.03709076281834018,
+        "net_high_flux_abs_delta_m-3_s-1": 7059319998310848.0,
+        "net_high_flux_delta_over_gross_exchange": 0.007885432242363426,
         "all_criteria_met": true
       }
     },
     "reduced_structure_replacement_effect_unified_minus_control": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.4164807984184171,
-          "ArII": 0.4164088765873597,
-          "ArIII": 7.192183102746407e-05
+          "ArI": -0.41386672173203687,
+          "ArII": 0.41379525141669316,
+          "ArIII": 7.147031528552506e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.4164807984184171,
-        "visible_NIR_signed_relative_change": 0.02122102201243666,
-        "visible_NIR_abs_relative_change": 0.02122102201243666,
-        "net_high_effective_rate_abs_relative_change": 0.04508256943028518,
-        "net_high_flux_abs_delta_m-3_s-1": 23409514774959.0,
-        "net_high_flux_delta_over_gross_exchange": 0.008445600203674943,
+        "charge_fraction_max_abs_change_pp": 0.41386672173203687,
+        "visible_NIR_signed_relative_change": 0.020548103846972584,
+        "visible_NIR_abs_relative_change": 0.020548103846972584,
+        "net_high_effective_rate_abs_relative_change": 0.044809256819335876,
+        "net_high_flux_abs_delta_m-3_s-1": 23262782105126.0,
+        "net_high_flux_delta_over_gross_exchange": 0.008392662520936086,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.8180743757690243,
-          "ArII": 1.8176625876434094,
-          "ArIII": 0.0004117881255572898
+          "ArI": -1.8048336359134443,
+          "ArII": 1.8044248467737556,
+          "ArIII": 0.0004087891396582026
         },
-        "charge_fraction_max_abs_change_pp": 1.8180743757690243,
-        "visible_NIR_signed_relative_change": -0.0041542240072200065,
-        "visible_NIR_abs_relative_change": 0.0041542240072200065,
-        "net_high_effective_rate_abs_relative_change": 0.35060923251047243,
-        "net_high_flux_abs_delta_m-3_s-1": 1022345253660784.0,
-        "net_high_flux_delta_over_gross_exchange": 0.016902884501427864,
+        "charge_fraction_max_abs_change_pp": 1.8048336359134443,
+        "visible_NIR_signed_relative_change": -0.0045813177418261315,
+        "visible_NIR_abs_relative_change": 0.0045813177418261315,
+        "net_high_effective_rate_abs_relative_change": 0.3470485731808351,
+        "net_high_flux_abs_delta_m-3_s-1": 1014901098997628.0,
+        "net_high_flux_delta_over_gross_exchange": 0.016779807012652394,
         "all_criteria_met": false
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -1.502653355566777,
-          "ArII": 1.5021600856851336,
-          "ArIII": 0.0004932698816012299
+          "ArI": -1.481893533061232,
+          "ArII": 1.4814070795271972,
+          "ArIII": 0.0004864535340046909
         },
-        "charge_fraction_max_abs_change_pp": 1.502653355566777,
-        "visible_NIR_signed_relative_change": -0.01004925883387242,
-        "visible_NIR_abs_relative_change": 0.01004925883387242,
-        "net_high_effective_rate_abs_relative_change": 0.03205497790760641,
-        "net_high_flux_abs_delta_m-3_s-1": 8449874038276608.0,
-        "net_high_flux_delta_over_gross_exchange": 0.005447906346942259,
+        "charge_fraction_max_abs_change_pp": 1.481893533061232,
+        "visible_NIR_signed_relative_change": -0.010086658104783729,
+        "visible_NIR_abs_relative_change": 0.010086658104783729,
+        "net_high_effective_rate_abs_relative_change": 0.031589125772838324,
+        "net_high_flux_abs_delta_m-3_s-1": 8333140029339520.0,
+        "net_high_flux_delta_over_gross_exchange": 0.005372644166072865,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -2.0942850088819798,
-          "ArII": 2.093520607322974,
-          "ArIII": 0.00076440155892277
+          "ArI": -2.067719957220304,
+          "ArII": 2.06696522644636,
+          "ArIII": 0.0007547307739263597
         },
-        "charge_fraction_max_abs_change_pp": 2.0942850088819798,
-        "visible_NIR_signed_relative_change": 0.014621886486995802,
-        "visible_NIR_abs_relative_change": 0.014621886486995802,
-        "net_high_effective_rate_abs_relative_change": 0.053820197286626265,
-        "net_high_flux_abs_delta_m-3_s-1": 1.1525607659325696e+16,
-        "net_high_flux_delta_over_gross_exchange": 0.011973071644467885,
+        "charge_fraction_max_abs_change_pp": 2.067719957220304,
+        "visible_NIR_signed_relative_change": 0.0141983916362506,
+        "visible_NIR_abs_relative_change": 0.0141983916362506,
+        "net_high_effective_rate_abs_relative_change": 0.05308041384061937,
+        "net_high_flux_abs_delta_m-3_s-1": 1.1382504776190848e+16,
+        "net_high_flux_delta_over_gross_exchange": 0.011824413012060154,
         "all_criteria_met": false
       }
     },
@@ -463,17 +467,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.0006819389242851415,
-          "ArII": -0.0006819389137947048,
-          "ArIII": -1.0439898980990192e-11
+          "ArI": 0.0006321334320880112,
+          "ArII": -0.000632133422346021,
+          "ArIII": -9.716323623453262e-12
         },
-        "charge_fraction_max_abs_change_pp": 0.0006819389242851415,
-        "visible_NIR_signed_relative_change": -5.251914533150357e-06,
-        "visible_NIR_abs_relative_change": 5.251914533150357e-06,
-        "net_high_effective_rate_abs_relative_change": 0.009509079022755811,
-        "tagged_cascade_abs_relative_change": 8.047835030198342e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 26624222173.253906,
-        "net_high_flux_delta_over_gross_exchange": 0.0006744140572994859,
+        "charge_fraction_max_abs_change_pp": 0.0006321334320880112,
+        "visible_NIR_signed_relative_change": 0.0005121815319689699,
+        "visible_NIR_abs_relative_change": 0.0005121815319689699,
+        "net_high_effective_rate_abs_relative_change": 0.008813116325598393,
+        "tagged_cascade_abs_relative_change": 8.047832996339828e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 24679740659.95117,
+        "net_high_flux_delta_over_gross_exchange": 0.0006250136889369448,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -493,17 +497,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.006207597886365157,
-          "ArII": 0.006207597746331079,
-          "ArIII": 1.400859196454492e-10
+          "ArI": -0.006653054483507503,
+          "ArII": 0.006653054334442195,
+          "ArIII": 1.490749908761713e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.006207597886365157,
-        "visible_NIR_signed_relative_change": -0.00027183182420367324,
-        "visible_NIR_abs_relative_change": 0.00027183182420367324,
-        "net_high_effective_rate_abs_relative_change": 0.01644299941324273,
-        "tagged_cascade_abs_relative_change": 0.0008187449056347129,
-        "net_high_flux_abs_delta_m-3_s-1": 2423565270279.0,
-        "net_high_flux_delta_over_gross_exchange": 0.002204332803922346,
+        "charge_fraction_max_abs_change_pp": 0.006653054483507503,
+        "visible_NIR_signed_relative_change": 0.00023262907264905622,
+        "visible_NIR_abs_relative_change": 0.00023262907264905622,
+        "net_high_effective_rate_abs_relative_change": 0.017610569507515952,
+        "tagged_cascade_abs_relative_change": 0.0008187473782654078,
+        "net_high_flux_abs_delta_m-3_s-1": 2597479541980.8125,
+        "net_high_flux_delta_over_gross_exchange": 0.0023606248229519153,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -523,17 +527,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.12219831756388189,
-          "ArII": 0.12219831374824484,
-          "ArIII": 3.815896097356472e-09
+          "ArI": -0.12451260441446177,
+          "ArII": 0.12451260052679138,
+          "ArIII": 3.887770782595667e-09
         },
-        "charge_fraction_max_abs_change_pp": 0.12219831756388189,
-        "visible_NIR_signed_relative_change": -0.0018535262399084723,
-        "visible_NIR_abs_relative_change": 0.0018535262399084723,
-        "net_high_effective_rate_abs_relative_change": 0.021588176970654117,
-        "tagged_cascade_abs_relative_change": 0.008292169475639174,
-        "net_high_flux_abs_delta_m-3_s-1": 477086392941952.0,
-        "net_high_flux_delta_over_gross_exchange": 0.008248859819238005,
+        "charge_fraction_max_abs_change_pp": 0.12451260441446177,
+        "visible_NIR_signed_relative_change": -0.001481806737286855,
+        "visible_NIR_abs_relative_change": 0.001481806737286855,
+        "net_high_effective_rate_abs_relative_change": 0.021968343080405125,
+        "tagged_cascade_abs_relative_change": 0.008292308163871564,
+        "net_high_flux_abs_delta_m-3_s-1": 486121799234340.0,
+        "net_high_flux_delta_over_gross_exchange": 0.008393832325337261,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -553,17 +557,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.02947959996696392,
-          "ArII": -0.02947450914003724,
-          "ArIII": -5.090826822355882e-06
+          "ArI": 0.02618913543800394,
+          "ArII": -0.02618461284086826,
+          "ArIII": -4.522597152231385e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.02947959996696392,
-        "visible_NIR_signed_relative_change": 0.00036121624425383486,
-        "visible_NIR_abs_relative_change": 0.00036121624425383486,
-        "net_high_effective_rate_abs_relative_change": 0.004136361635353175,
-        "tagged_cascade_abs_relative_change": 4.2779201695198424e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 1657889892554.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0005057296141391729,
+        "charge_fraction_max_abs_change_pp": 0.02618913543800394,
+        "visible_NIR_signed_relative_change": 0.0009941178542180514,
+        "visible_NIR_abs_relative_change": 0.0009941178542180514,
+        "net_high_effective_rate_abs_relative_change": 0.0036743652359393026,
+        "tagged_cascade_abs_relative_change": 4.277917898659872e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 1472848546305.375,
+        "net_high_flux_delta_over_gross_exchange": 0.00044921315824910534,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -583,17 +587,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.19529782633272985,
-          "ArII": 0.1952535919894971,
-          "ArIII": 4.4234343341609846e-05
+          "ArI": -0.21203335051332428,
+          "ArII": 0.2119853256267401,
+          "ArIII": 4.8024886723109896e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.19529782633272985,
-        "visible_NIR_signed_relative_change": -0.0030131957520267865,
-        "visible_NIR_abs_relative_change": 0.0030131957520267865,
-        "net_high_effective_rate_abs_relative_change": 0.025449895441639357,
-        "tagged_cascade_abs_relative_change": 0.0009005427370587077,
-        "net_high_flux_abs_delta_m-3_s-1": 109829515624052.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0017914795822778062,
+        "charge_fraction_max_abs_change_pp": 0.21203335051332428,
+        "visible_NIR_signed_relative_change": -0.002662716521172405,
+        "visible_NIR_abs_relative_change": 0.002662716521172405,
+        "net_high_effective_rate_abs_relative_change": 0.027622032224821392,
+        "tagged_cascade_abs_relative_change": 0.0009005452166514011,
+        "net_high_flux_abs_delta_m-3_s-1": 119240888398968.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0019441221117579314,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -613,17 +617,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.006677103467929,
-          "ArII": 1.0063466456908476,
-          "ArIII": 0.0003304577770037577
+          "ArI": -1.0312651348529267,
+          "ArII": 1.0309266056624744,
+          "ArIII": 0.00033852919036051377
         },
-        "charge_fraction_max_abs_change_pp": 1.006677103467929,
-        "visible_NIR_signed_relative_change": -0.0131621182120514,
-        "visible_NIR_abs_relative_change": 0.0131621182120514,
-        "net_high_effective_rate_abs_relative_change": 0.02148773093114728,
-        "tagged_cascade_abs_relative_change": 0.008092462010452718,
-        "net_high_flux_abs_delta_m-3_s-1": 5661079766208128.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0036707726057993192,
+        "charge_fraction_max_abs_change_pp": 1.0312651348529267,
+        "visible_NIR_signed_relative_change": -0.013206969429043848,
+        "visible_NIR_abs_relative_change": 0.013206969429043848,
+        "net_high_effective_rate_abs_relative_change": 0.02200542651745024,
+        "tagged_cascade_abs_relative_change": 0.008092609474538503,
+        "net_high_flux_abs_delta_m-3_s-1": 5799347759049216.0,
+        "net_high_flux_delta_over_gross_exchange": 0.00375900686747378,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -643,17 +647,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.0047688921498062475,
-          "ArII": -0.0046585608240889975,
-          "ArIII": -0.00011033132581439453
+          "ArI": 0.004098523829663969,
+          "ArII": -0.004003701892141276,
+          "ArIII": -9.482193766494063e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.0047688921498062475,
-        "visible_NIR_signed_relative_change": 0.00010946948517944314,
-        "visible_NIR_abs_relative_change": 0.00010946948517944314,
-        "net_high_effective_rate_abs_relative_change": 0.0019191056197678236,
-        "tagged_cascade_abs_relative_change": 2.7952058529293218e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 2476180496385.5,
-        "net_high_flux_delta_over_gross_exchange": 0.00044128673474224875,
+        "charge_fraction_max_abs_change_pp": 0.004098523829663969,
+        "visible_NIR_signed_relative_change": 0.00030623700374443814,
+        "visible_NIR_abs_relative_change": 0.00030623700374443814,
+        "net_high_effective_rate_abs_relative_change": 0.0016493502733107858,
+        "tagged_cascade_abs_relative_change": 2.7952036309878084e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 2128137428028.25,
+        "net_high_flux_delta_over_gross_exchange": 0.0003792341239774038,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -673,17 +677,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -0.02568555646346865,
-          "ArII": 0.024966897181166736,
-          "ArIII": 0.0007186592822023413
+          "ArI": -0.028257687235718615,
+          "ArII": 0.027467062053210256,
+          "ArIII": 0.0007906251823910915
         },
-        "charge_fraction_max_abs_change_pp": 0.02568555646346865,
-        "visible_NIR_signed_relative_change": -0.0004778704111688207,
-        "visible_NIR_abs_relative_change": 0.0004778704111688207,
-        "net_high_effective_rate_abs_relative_change": 0.2720952656011919,
-        "tagged_cascade_abs_relative_change": 0.0008767303639049161,
-        "net_high_flux_abs_delta_m-3_s-1": 133335032350340.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0017551561213184487,
+        "charge_fraction_max_abs_change_pp": 0.028257687235718615,
+        "visible_NIR_signed_relative_change": -0.00041268505334770867,
+        "visible_NIR_abs_relative_change": 0.00041268505334770867,
+        "net_high_effective_rate_abs_relative_change": 0.29933355478142754,
+        "tagged_cascade_abs_relative_change": 0.0008767326360202559,
+        "net_high_flux_abs_delta_m-3_s-1": 146686599681496.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0019305184160162694,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -703,17 +707,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.08758646060504499,
-          "ArII": 0.08429432298524553,
-          "ArIII": 0.0032921376197682373
+          "ArI": -0.09017639410849806,
+          "ArII": 0.08678690792226496,
+          "ArIII": 0.0033894861863136005
         },
-        "charge_fraction_max_abs_change_pp": 0.08758646060504499,
-        "visible_NIR_signed_relative_change": -0.0005297615454899402,
-        "visible_NIR_abs_relative_change": 0.0005297615454899402,
-        "net_high_effective_rate_abs_relative_change": 0.029572849678569085,
-        "tagged_cascade_abs_relative_change": 0.007606327393982942,
-        "net_high_flux_abs_delta_m-3_s-1": 4544489347200512.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0033463833979201505,
+        "charge_fraction_max_abs_change_pp": 0.09017639410849806,
+        "visible_NIR_signed_relative_change": -0.0005225854585466178,
+        "visible_NIR_abs_relative_change": 0.0005225854585466178,
+        "net_high_effective_rate_abs_relative_change": 0.030446466468139827,
+        "tagged_cascade_abs_relative_change": 0.007606469392679645,
+        "net_high_flux_abs_delta_m-3_s-1": 4678862846191808.0,
+        "net_high_flux_delta_over_gross_exchange": 0.003444909106920453,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -733,19 +737,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.00015135158962786832,
-          "ArII": -0.0001513515879317858,
-          "ArIII": -1.7857660226708102e-12
+          "ArI": 0.0001389773569671071,
+          "ArII": -0.0001389773553785341,
+          "ArIII": -1.6397739710568008e-12
         },
-        "charge_fraction_max_abs_change_pp": 0.00015135158962786832,
-        "visible_NIR_signed_relative_change": -0.0007326817900919613,
-        "visible_NIR_abs_relative_change": 0.0007326817900919613,
-        "net_high_effective_rate_abs_relative_change": 0.0015425441050184638,
-        "tagged_cascade_abs_relative_change": 2.080155559632729e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 102433268.66870117,
-        "net_high_flux_delta_over_gross_exchange": 2.2517081982208807e-05,
+        "charge_fraction_max_abs_change_pp": 0.0001389773569671071,
+        "visible_NIR_signed_relative_change": -0.00015722692819827502,
+        "visible_NIR_abs_relative_change": 0.00015722692819827502,
+        "net_high_effective_rate_abs_relative_change": 0.00141634555932997,
+        "tagged_cascade_abs_relative_change": 2.053652192520284e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 94129301.54125977,
+        "net_high_flux_delta_over_gross_exchange": 2.068832608778229e-05,
         "prev_ne_m3": 2055126001500092.8,
-        "next_ne_m3": 2053612485624487.8
+        "next_ne_m3": 2053736227958991.8
       },
       {
         "condition": "quasineutral_Te1.5",
@@ -763,19 +767,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.1040518229735896,
-          "ArII": 1.1036491331571585,
-          "ArIII": 0.00040268981641849717
+          "ArI": -1.1362054840215519,
+          "ArII": 1.1357910484193878,
+          "ArIII": 0.00041443560217700954
         },
-        "charge_fraction_max_abs_change_pp": 1.1040518229735896,
-        "visible_NIR_signed_relative_change": 0.0015989497881043172,
-        "visible_NIR_abs_relative_change": 0.0015989497881043172,
-        "net_high_effective_rate_abs_relative_change": 0.02841962394529439,
-        "tagged_cascade_abs_relative_change": 0.007493900536637551,
-        "net_high_flux_abs_delta_m-3_s-1": 6042196896566848.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006446723089284384,
+        "charge_fraction_max_abs_change_pp": 1.1362054840215519,
+        "visible_NIR_signed_relative_change": 0.0019826442986696194,
+        "visible_NIR_abs_relative_change": 0.0019826442986696194,
+        "net_high_effective_rate_abs_relative_change": 0.02923429122825323,
+        "tagged_cascade_abs_relative_change": 0.007532746532857523,
+        "net_high_flux_abs_delta_m-3_s-1": 6220218504129088.0,
+        "net_high_flux_delta_over_gross_exchange": 0.006629208618867282,
         "prev_ne_m3": 7.131237904881286e+17,
-        "next_ne_m3": 7.241683356407892e+17
+        "next_ne_m3": 7.244899896815502e+17
       },
       {
         "condition": "quasineutral_Te2",
@@ -793,19 +797,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.08854043006531441,
-          "ArII": 0.08469136042611458,
-          "ArIII": 0.0038490696391703383
+          "ArI": -0.09113642002687924,
+          "ArII": 0.08717447678633361,
+          "ArIII": 0.003961943240480409
         },
-        "charge_fraction_max_abs_change_pp": 0.08854043006531441,
-        "visible_NIR_signed_relative_change": 0.0005979318015402453,
-        "visible_NIR_abs_relative_change": 0.0005979318015402453,
-        "net_high_effective_rate_abs_relative_change": 0.029703348362537612,
-        "tagged_cascade_abs_relative_change": 0.007805608563882928,
-        "net_high_flux_abs_delta_m-3_s-1": 4807142654496448.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0034589656051789703,
+        "charge_fraction_max_abs_change_pp": 0.09113642002687924,
+        "visible_NIR_signed_relative_change": 0.0006379450977334844,
+        "visible_NIR_abs_relative_change": 0.0006379450977334844,
+        "net_high_effective_rate_abs_relative_change": 0.03057339124698931,
+        "tagged_cascade_abs_relative_change": 0.007808872148156318,
+        "net_high_flux_abs_delta_m-3_s-1": 4948207846958848.0,
+        "net_high_flux_delta_over_gross_exchange": 0.003559905845492772,
         "prev_ne_m3": 1.0156343463828858e+18,
-        "next_ne_m3": 1.0165582412410008e+18
+        "next_ne_m3": 1.0165853298998661e+18
       }
     ],
     "explicit_structure_replacement_effect_unified_minus_control": [
@@ -825,17 +829,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": 0.02011011275987462,
-          "ArII": -0.02011011248922558,
-          "ArIII": -2.707924459955311e-10
+          "ArI": 0.02015991825207175,
+          "ArII": -0.020159917980674263,
+          "ArIII": -2.7151602135306804e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.02011011275987462,
-        "visible_NIR_signed_relative_change": 0.013828768585717709,
-        "visible_NIR_abs_relative_change": 0.013828768585717709,
-        "net_high_effective_rate_abs_relative_change": 0.2985422858375118,
-        "tagged_cascade_abs_relative_change": 6.724825720219026e-07,
-        "net_high_flux_abs_delta_m-3_s-1": 785129404381.2246,
-        "net_high_flux_delta_over_gross_exchange": 0.021943632339002636,
+        "charge_fraction_max_abs_change_pp": 0.02015991825207175,
+        "visible_NIR_signed_relative_change": 0.013304448219034051,
+        "visible_NIR_abs_relative_change": 0.013304448219034051,
+        "net_high_effective_rate_abs_relative_change": 0.2994381276708497,
+        "tagged_cascade_abs_relative_change": 6.72462235087116e-07,
+        "net_high_flux_abs_delta_m-3_s-1": 787073885894.5273,
+        "net_high_flux_delta_over_gross_exchange": 0.021997978778175335,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -855,17 +859,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.011397031702897742,
-          "ArII": -0.01139703147299215,
-          "ArIII": -2.299243938550288e-10
+          "ArI": 0.011842488300040088,
+          "ArII": -0.011842488061103267,
+          "ArIII": -2.389134650857509e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.011397031702897742,
-        "visible_NIR_signed_relative_change": 0.014042295759771057,
-        "visible_NIR_abs_relative_change": 0.014042295759771057,
-        "net_high_effective_rate_abs_relative_change": 0.029947879601467744,
-        "tagged_cascade_abs_relative_change": 5.1164078315920284e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 4449590413330.0625,
-        "net_high_flux_delta_over_gross_exchange": 0.004131730987330161,
+        "charge_fraction_max_abs_change_pp": 0.011842488300040088,
+        "visible_NIR_signed_relative_change": 0.013530870046294937,
+        "visible_NIR_abs_relative_change": 0.013530870046294937,
+        "net_high_effective_rate_abs_relative_change": 0.03106088282647531,
+        "tagged_cascade_abs_relative_change": 5.11616037857201e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 4623504685031.875,
+        "net_high_flux_delta_over_gross_exchange": 0.004293221578324033,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -885,17 +889,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.07620867111224339,
-          "ArII": 0.07620866876647536,
-          "ArIII": 2.3456175639555743e-09
+          "ArI": -0.0738943842616635,
+          "ArII": 0.07389438198792883,
+          "ArIII": 2.273742878716379e-09
         },
-        "charge_fraction_max_abs_change_pp": 0.07620867111224339,
-        "visible_NIR_signed_relative_change": 0.01038956471112298,
-        "visible_NIR_abs_relative_change": 0.01038956471112298,
-        "net_high_effective_rate_abs_relative_change": 0.011764403584933402,
-        "tagged_cascade_abs_relative_change": 0.0006659844350730281,
-        "net_high_flux_abs_delta_m-3_s-1": 297532863655168.0,
-        "net_high_flux_delta_over_gross_exchange": 0.004926911514753664,
+        "charge_fraction_max_abs_change_pp": 0.0738943842616635,
+        "visible_NIR_signed_relative_change": 0.010013425839560452,
+        "visible_NIR_abs_relative_change": 0.010013425839560452,
+        "net_high_effective_rate_abs_relative_change": 0.011388033279630148,
+        "tagged_cascade_abs_relative_change": 0.0006658446803153243,
+        "net_high_flux_abs_delta_m-3_s-1": 288497457362780.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0047772922533532245,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -915,17 +919,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": 1.0915250508835128,
-          "ArII": -1.0913365556226406,
-          "ArIII": -0.00018849526088955313
+          "ArI": 1.0948155154124728,
+          "ArII": -1.0946264519218096,
+          "ArIII": -0.00018906349055967763
         },
-        "charge_fraction_max_abs_change_pp": 1.0915250508835128,
-        "visible_NIR_signed_relative_change": 0.0323773298559491,
-        "visible_NIR_abs_relative_change": 0.0323773298559491,
-        "net_high_effective_rate_abs_relative_change": 0.15720647899097753,
-        "tagged_cascade_abs_relative_change": 1.261752925782544e-06,
-        "net_high_flux_abs_delta_m-3_s-1": 61382808724487.75,
-        "net_high_flux_delta_over_gross_exchange": 0.019755523422204407,
+        "charge_fraction_max_abs_change_pp": 1.0948155154124728,
+        "visible_NIR_signed_relative_change": 0.0317245854866245,
+        "visible_NIR_abs_relative_change": 0.0317245854866245,
+        "net_high_effective_rate_abs_relative_change": 0.15773914700083205,
+        "tagged_cascade_abs_relative_change": 1.2617302181829054e-06,
+        "net_high_flux_abs_delta_m-3_s-1": 61567850070736.375,
+        "net_high_flux_delta_over_gross_exchange": 0.019815077371035567,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -945,17 +949,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.06635224527250516,
-          "ArII": -0.06633721670230575,
-          "ArIII": -1.5028570133138446e-05
+          "ArI": 0.08308776945309959,
+          "ArII": -0.08306895033954875,
+          "ArIII": -1.8819113514638496e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.06635224527250516,
-        "visible_NIR_signed_relative_change": 0.017096714966897436,
-        "visible_NIR_abs_relative_change": 0.017096714966897436,
-        "net_high_effective_rate_abs_relative_change": 0.00841033476936785,
-        "tagged_cascade_abs_relative_change": 5.853181343569709e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 37309783505980.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0006096594792390258,
+        "charge_fraction_max_abs_change_pp": 0.08308776945309959,
+        "visible_NIR_signed_relative_change": 0.016739291976429555,
+        "visible_NIR_abs_relative_change": 0.016739291976429555,
+        "net_high_effective_rate_abs_relative_change": 0.010506308111830592,
+        "tagged_cascade_abs_relative_change": 5.852933175327152e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 46721156280896.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0007634457541971742,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -975,17 +979,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.8775152144181009,
-          "ArII": 0.877227156091609,
-          "ArIII": 0.00028805832659926597
+          "ArI": -0.8529271830331031,
+          "ArII": 0.8526471961199822,
+          "ArIII": 0.0002799869132425099
         },
-        "charge_fraction_max_abs_change_pp": 0.8775152144181009,
-        "visible_NIR_signed_relative_change": -0.0037891736863027016,
-        "visible_NIR_abs_relative_change": 0.0037891736863027016,
-        "net_high_effective_rate_abs_relative_change": 0.01788655099290406,
-        "tagged_cascade_abs_relative_change": 0.0007509341164297851,
-        "net_high_flux_abs_delta_m-3_s-1": 4934603727609856.0,
-        "net_high_flux_delta_over_gross_exchange": 0.003157090720661417,
+        "charge_fraction_max_abs_change_pp": 0.8529271830331031,
+        "visible_NIR_signed_relative_change": -0.003743894416428481,
+        "visible_NIR_abs_relative_change": 0.003743894416428481,
+        "net_high_effective_rate_abs_relative_change": 0.01737094181790995,
+        "tagged_cascade_abs_relative_change": 0.0007507855608777455,
+        "net_high_flux_abs_delta_m-3_s-1": 4796335734768768.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0030686287850614706,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -1005,17 +1009,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.19413204373825016,
-          "ArII": -0.18964067680634633,
-          "ArIII": -0.004491366931902441
+          "ArI": 0.19480241205839244,
+          "ArII": -0.19029553573829405,
+          "ArIII": -0.004506876320051895
         },
-        "charge_fraction_max_abs_change_pp": 0.19413204373825016,
-        "visible_NIR_signed_relative_change": 0.010604973186684932,
-        "visible_NIR_abs_relative_change": 0.010604973186684932,
-        "net_high_effective_rate_abs_relative_change": 0.07813536391069023,
-        "tagged_cascade_abs_relative_change": 1.3823399173177148e-06,
-        "net_high_flux_abs_delta_m-3_s-1": 100792096403016.0,
-        "net_high_flux_delta_over_gross_exchange": 0.018339527992908708,
+        "charge_fraction_max_abs_change_pp": 0.19480241205839244,
+        "visible_NIR_signed_relative_change": 0.010406179831742926,
+        "visible_NIR_abs_relative_change": 0.010406179831742926,
+        "net_high_effective_rate_abs_relative_change": 0.07842571779405266,
+        "tagged_cascade_abs_relative_change": 1.3823176985543538e-06,
+        "net_high_flux_abs_delta_m-3_s-1": 101140139471373.25,
+        "net_high_flux_delta_over_gross_exchange": 0.018402855831327242,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -1035,17 +1039,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -0.017992042388282475,
-          "ArII": 0.017488639617990742,
-          "ArIII": 0.0005034027703885308
+          "ArI": -0.015419911616032511,
+          "ArII": 0.014988474745947222,
+          "ArIII": 0.0004314368701997806
         },
-        "charge_fraction_max_abs_change_pp": 0.017992042388282475,
-        "visible_NIR_signed_relative_change": 0.0026687574134959154,
-        "visible_NIR_abs_relative_change": 0.0026687574134959154,
-        "net_high_effective_rate_abs_relative_change": 0.1497701930580942,
-        "tagged_cascade_abs_relative_change": 5.881713046801423e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 93404506681128.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0012277904286578448,
+        "charge_fraction_max_abs_change_pp": 0.015419911616032511,
+        "visible_NIR_signed_relative_change": 0.0026033711078168194,
+        "visible_NIR_abs_relative_change": 0.0026033711078168194,
+        "net_high_effective_rate_abs_relative_change": 0.12566724205364638,
+        "tagged_cascade_abs_relative_change": 5.88148564926454e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 80052939349972.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0010522857644906475,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -1065,17 +1069,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.09622677847098242,
-          "ArII": 0.09260987466419568,
-          "ArIII": 0.0036169038068467607
+          "ArI": -0.09363684496752935,
+          "ArII": 0.09011728972717625,
+          "ArIII": 0.0035195552403013974
         },
-        "charge_fraction_max_abs_change_pp": 0.09622677847098242,
-        "visible_NIR_signed_relative_change": 6.164090546009508e-05,
-        "visible_NIR_abs_relative_change": 6.164090546009508e-05,
-        "net_high_effective_rate_abs_relative_change": 0.031496167778283256,
-        "tagged_cascade_abs_relative_change": 0.0007615617966607532,
-        "net_high_flux_abs_delta_m-3_s-1": 4992549590697152.0,
-        "net_high_flux_delta_over_gross_exchange": 0.003659674359715627,
+        "charge_fraction_max_abs_change_pp": 0.09363684496752935,
+        "visible_NIR_signed_relative_change": 5.446062386552614e-05,
+        "visible_NIR_abs_relative_change": 5.446062386552614e-05,
+        "net_high_effective_rate_abs_relative_change": 0.03062166104758659,
+        "tagged_cascade_abs_relative_change": 0.0007614188185461806,
+        "net_high_flux_abs_delta_m-3_s-1": 4858176091705856.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0035611749377369157,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -1095,18 +1099,18 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": 0.00864381686720428,
-          "ArII": -0.00864381676552047,
-          "ArIII": -1.015878661078896e-10
+          "ArI": 0.00865619109986504,
+          "ArII": -0.008656190998073722,
+          "ArIII": -1.0173385815950361e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.00864381686720428,
-        "visible_NIR_signed_relative_change": -0.029320612558565978,
-        "visible_NIR_abs_relative_change": 0.029320612558565978,
-        "net_high_effective_rate_abs_relative_change": 0.09189162995544489,
-        "tagged_cascade_abs_relative_change": 0.00018625319225349906,
-        "net_high_flux_abs_delta_m-3_s-1": 2880056891.7736816,
-        "net_high_flux_delta_over_gross_exchange": 0.0007117375195693265,
-        "prev_ne_m3": 2053612485624487.8,
+        "charge_fraction_max_abs_change_pp": 0.00865619109986504,
+        "visible_NIR_signed_relative_change": -0.029879282569378815,
+        "visible_NIR_abs_relative_change": 0.029879282569378815,
+        "net_high_effective_rate_abs_relative_change": 0.09202923020169695,
+        "tagged_cascade_abs_relative_change": 0.00018651826984421906,
+        "net_high_flux_abs_delta_m-3_s-1": 2888360858.901123,
+        "net_high_flux_delta_over_gross_exchange": 0.0007137896474223393,
+        "prev_ne_m3": 2053736227958991.8,
         "next_ne_m3": 1967174315932357.0
       },
       {
@@ -1125,18 +1129,18 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.1358440440380035,
-          "ArII": 1.1354285705904021,
-          "ArIII": 0.00041547344773971973
+          "ArI": -1.1036903829900413,
+          "ArII": 1.1032866553281728,
+          "ArIII": 0.00040372766198120736
         },
-        "charge_fraction_max_abs_change_pp": 1.1358440440380035,
-        "visible_NIR_signed_relative_change": 0.010696032642268977,
-        "visible_NIR_abs_relative_change": 0.010696032642268977,
-        "net_high_effective_rate_abs_relative_change": 0.027563244208598636,
-        "tagged_cascade_abs_relative_change": 0.0019428820530581585,
-        "net_high_flux_abs_delta_m-3_s-1": 6359221001474368.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006522942639432009,
-        "prev_ne_m3": 7.241683356407892e+17,
+        "charge_fraction_max_abs_change_pp": 1.1036903829900413,
+        "visible_NIR_signed_relative_change": 0.010309001467845387,
+        "visible_NIR_abs_relative_change": 0.010309001467845387,
+        "net_high_effective_rate_abs_relative_change": 0.026749899605370542,
+        "tagged_cascade_abs_relative_change": 0.001903817264879365,
+        "net_high_flux_abs_delta_m-3_s-1": 6181199393912128.0,
+        "net_high_flux_delta_over_gross_exchange": 0.006340337767791483,
+        "prev_ne_m3": 7.244899896815502e+17,
         "next_ne_m3": 7.355309307962482e+17
       },
       {
@@ -1155,18 +1159,18 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.096363432562575,
-          "ArII": 0.09217362035756071,
-          "ArIII": 0.004189812205018795
+          "ArI": -0.09376744260101016,
+          "ArII": 0.08969050399734169,
+          "ArIII": 0.004076938603708724
         },
-        "charge_fraction_max_abs_change_pp": 0.096363432562575,
-        "visible_NIR_signed_relative_change": 0.0012843809279873856,
-        "visible_NIR_abs_relative_change": 0.0012843809279873856,
-        "net_high_effective_rate_abs_relative_change": 0.031334789074843175,
-        "tagged_cascade_abs_relative_change": 0.0008895931185721977,
-        "net_high_flux_abs_delta_m-3_s-1": 5241267970418496.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0037493170906779927,
-        "prev_ne_m3": 1.0165582412410008e+18,
+        "charge_fraction_max_abs_change_pp": 0.09376744260101016,
+        "visible_NIR_signed_relative_change": 0.0012443417822563866,
+        "visible_NIR_abs_relative_change": 0.0012443417822563866,
+        "net_high_effective_rate_abs_relative_change": 0.030464103394091877,
+        "tagged_cascade_abs_relative_change": 0.0008863067749235323,
+        "net_high_flux_abs_delta_m-3_s-1": 5100202777956096.0,
+        "net_high_flux_delta_over_gross_exchange": 0.003648406749900888,
+        "prev_ne_m3": 1.0165853298998661e+18,
         "next_ne_m3": 1.0175637736944884e+18
       }
     ],
@@ -1549,17 +1553,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -8.480189477300115e-05,
-          "ArII": 8.480189369252863e-05,
-          "ArIII": 1.1470265717526091e-12
+          "ArI": -0.00011920944207322037,
+          "ArII": 0.0001192094404913694,
+          "ArIII": 1.612421489813245e-12
         },
-        "charge_fraction_max_abs_change_pp": 8.480189477300115e-05,
-        "visible_NIR_signed_relative_change": -1.2006762743165899e-05,
-        "visible_NIR_abs_relative_change": 1.2006762743165899e-05,
-        "net_high_effective_rate_abs_relative_change": 0.0009003287493566032,
-        "tagged_cascade_abs_relative_change": 8.872714013043864e-06,
-        "net_high_flux_abs_delta_m-3_s-1": 3310824566.0966797,
-        "net_high_flux_delta_over_gross_exchange": 0.00011683169410196828,
+        "charge_fraction_max_abs_change_pp": 0.00011920944207322037,
+        "visible_NIR_signed_relative_change": 0.0004989406301959224,
+        "visible_NIR_abs_relative_change": 0.0004989406301959224,
+        "net_high_effective_rate_abs_relative_change": 0.0012653504336688985,
+        "tagged_cascade_abs_relative_change": 8.872735217097983e-06,
+        "net_high_flux_abs_delta_m-3_s-1": 4653582169.910156,
+        "net_high_flux_delta_over_gross_exchange": 0.00016417799271664697,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -1579,17 +1583,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.006007673331986929,
-          "ArII": 0.0060076732452993276,
-          "ArIII": 8.666326186584229e-11
+          "ArI": -0.006319473457272462,
+          "ArII": 0.006319473329331488,
+          "ArIII": 1.279830422551632e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.006007673331986929,
-        "visible_NIR_signed_relative_change": 1.520070778952884e-05,
-        "visible_NIR_abs_relative_change": 1.520070778952884e-05,
-        "net_high_effective_rate_abs_relative_change": 0.026572158631886184,
-        "tagged_cascade_abs_relative_change": 0.00047243502445815306,
-        "net_high_flux_abs_delta_m-3_s-1": 2345506238727.8125,
-        "net_high_flux_delta_over_gross_exchange": 0.002467206973221622,
+        "charge_fraction_max_abs_change_pp": 0.006319473457272462,
+        "visible_NIR_signed_relative_change": 0.0005192524504065277,
+        "visible_NIR_abs_relative_change": 0.0005192524504065277,
+        "net_high_effective_rate_abs_relative_change": 0.027935585408584113,
+        "tagged_cascade_abs_relative_change": 0.0004724369002203598,
+        "net_high_flux_abs_delta_m-3_s-1": 2467233181882.3125,
+        "net_high_flux_delta_over_gross_exchange": 0.0025935688386740656,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -1609,17 +1613,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.12469738134331942,
-          "ArII": 0.1246973775364299,
-          "ArIII": 3.806953479329609e-09
+          "ArI": -0.12642033368069905,
+          "ArII": 0.1264203298201958,
+          "ArIII": 3.860459632733708e-09
         },
-        "charge_fraction_max_abs_change_pp": 0.12469738134331942,
-        "visible_NIR_signed_relative_change": -0.0006928487262629227,
-        "visible_NIR_abs_relative_change": 0.0006928487262629227,
-        "net_high_effective_rate_abs_relative_change": 0.026987264684882814,
-        "tagged_cascade_abs_relative_change": 0.007142058746150829,
-        "net_high_flux_abs_delta_m-3_s-1": 486842980916080.0,
-        "net_high_flux_delta_over_gross_exchange": 0.009161639623764366,
+        "charge_fraction_max_abs_change_pp": 0.12642033368069905,
+        "visible_NIR_signed_relative_change": -0.0002879327212745609,
+        "visible_NIR_abs_relative_change": 0.0002879327212745609,
+        "net_high_effective_rate_abs_relative_change": 0.02733128934205224,
+        "tagged_cascade_abs_relative_change": 0.00714217140625627,
+        "net_high_flux_abs_delta_m-3_s-1": 493569670819336.0,
+        "net_high_flux_delta_over_gross_exchange": 0.00927814911473853,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -1639,17 +1643,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.004892356405783449,
-          "ArII": 0.004891511609578236,
-          "ArIII": 8.447961508372672e-07
+          "ArI": -0.0075064330921637,
+          "ArII": 0.007505136780244781,
+          "ArIII": 1.296311892776277e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.004892356405783449,
-        "visible_NIR_signed_relative_change": -7.007683846296239e-05,
-        "visible_NIR_abs_relative_change": 7.007683846296239e-05,
-        "net_high_effective_rate_abs_relative_change": 0.0005360747640909507,
-        "tagged_cascade_abs_relative_change": 1.0367104977318251e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 275129848455.625,
-        "net_high_flux_delta_over_gross_exchange": 0.00010165410008566079,
+        "charge_fraction_max_abs_change_pp": 0.0075064330921637,
+        "visible_NIR_signed_relative_change": 0.0005892463300874429,
+        "visible_NIR_abs_relative_change": 0.0005892463300874429,
+        "net_high_effective_rate_abs_relative_change": 0.0008220554406270937,
+        "tagged_cascade_abs_relative_change": 1.0367127114219172e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 421862518288.625,
+        "net_high_flux_delta_over_gross_exchange": 0.00015584484156985022,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -1669,17 +1673,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.20788572496528435,
-          "ArII": 0.20783863950273318,
-          "ArIII": 4.7085462593898775e-05
+          "ArI": -0.2211264648208644,
+          "ArII": 0.22107638037238697,
+          "ArIII": 5.008444849298596e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.20788572496528435,
-        "visible_NIR_signed_relative_change": -0.0027841798425733643,
-        "visible_NIR_abs_relative_change": 0.0027841798425733643,
-        "net_high_effective_rate_abs_relative_change": 0.04350784429190306,
-        "tagged_cascade_abs_relative_change": 0.0004948753941732461,
-        "net_high_flux_abs_delta_m-3_s-1": 116907000842976.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0020331374078359737,
+        "charge_fraction_max_abs_change_pp": 0.2211264648208644,
+        "visible_NIR_signed_relative_change": -0.0023563150290728256,
+        "visible_NIR_abs_relative_change": 0.0023563150290728256,
+        "net_high_effective_rate_abs_relative_change": 0.046266153097764426,
+        "tagged_cascade_abs_relative_change": 0.0004948773578140086,
+        "net_high_flux_abs_delta_m-3_s-1": 124351155506132.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0021617825777035145,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -1699,17 +1703,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.201378079580806,
-          "ArII": 1.200983710494663,
-          "ArIII": 0.0003943690861300228
+          "ArI": -1.222137902086351,
+          "ArII": 1.2217367166525994,
+          "ArIII": 0.0004011854337265618
         },
-        "charge_fraction_max_abs_change_pp": 1.201378079580806,
-        "visible_NIR_signed_relative_change": -0.014728504273334482,
-        "visible_NIR_abs_relative_change": 0.014728504273334482,
-        "net_high_effective_rate_abs_relative_change": 0.027295505251225458,
-        "tagged_cascade_abs_relative_change": 0.006884458522902471,
-        "net_high_flux_abs_delta_m-3_s-1": 6755946174346240.0,
-        "net_high_flux_delta_over_gross_exchange": 0.004458246558913073,
+        "charge_fraction_max_abs_change_pp": 1.222137902086351,
+        "visible_NIR_signed_relative_change": -0.014691280372988492,
+        "visible_NIR_abs_relative_change": 0.014691280372988492,
+        "net_high_effective_rate_abs_relative_change": 0.027759418443214973,
+        "tagged_cascade_abs_relative_change": 0.006884580763510079,
+        "net_high_flux_abs_delta_m-3_s-1": 6872680183283328.0,
+        "net_high_flux_delta_over_gross_exchange": 0.004533805773800052,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -1729,17 +1733,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.0009170710969355622,
-          "ArII": 0.0008957696266631565,
-          "ArIII": 2.130147035463159e-05
+          "ArI": -0.0014985924277136076,
+          "ArII": 0.0014638644740938567,
+          "ArIII": 3.472795356458669e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.0009170710969355622,
-        "visible_NIR_signed_relative_change": -2.417297885871497e-05,
-        "visible_NIR_abs_relative_change": 2.417297885871497e-05,
-        "net_high_effective_rate_abs_relative_change": 0.00029059718917647946,
-        "tagged_cascade_abs_relative_change": 1.0201469529283576e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 476129229652.5,
-        "net_high_flux_delta_over_gross_exchange": 9.173700557238174e-05,
+        "charge_fraction_max_abs_change_pp": 0.0014985924277136076,
+        "visible_NIR_signed_relative_change": 0.00020051049025045028,
+        "visible_NIR_abs_relative_change": 0.00020051049025045028,
+        "net_high_effective_rate_abs_relative_change": 0.0004743051354811305,
+        "tagged_cascade_abs_relative_change": 1.020149065509869e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 777096430988.5,
+        "net_high_flux_delta_over_gross_exchange": 0.00014971516426475322,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -1759,17 +1763,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -0.02933452455710292,
-          "ArII": 0.028513775997007773,
-          "ArIII": 0.0008207485601340048
+          "ArI": -0.03147511487759588,
+          "ArII": 0.030594410890338875,
+          "ArIII": 0.0008807039872566619
         },
-        "charge_fraction_max_abs_change_pp": 0.02933452455710292,
-        "visible_NIR_signed_relative_change": -0.0004808565578766598,
-        "visible_NIR_abs_relative_change": 0.0004808565578766598,
-        "net_high_effective_rate_abs_relative_change": 0.126925541124554,
-        "tagged_cascade_abs_relative_change": 0.00047118680371562434,
-        "net_high_flux_abs_delta_m-3_s-1": 152272399735328.0,
-        "net_high_flux_delta_over_gross_exchange": 0.0020566371880196993,
+        "charge_fraction_max_abs_change_pp": 0.03147511487759588,
+        "visible_NIR_signed_relative_change": -0.0003960262990340219,
+        "visible_NIR_abs_relative_change": 0.0003960262990340219,
+        "net_high_effective_rate_abs_relative_change": 0.13617964264133797,
+        "tagged_cascade_abs_relative_change": 0.00047118868675786964,
+        "net_high_flux_abs_delta_m-3_s-1": 163378210969388.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0022062541494655744,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -1789,17 +1793,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.11052794301538438,
-          "ArII": 0.1063734588451215,
-          "ArIII": 0.0041544841700789925
+          "ArI": -0.11276616188167637,
+          "ArII": 0.10852755396184577,
+          "ArIII": 0.004238607919666848
         },
-        "charge_fraction_max_abs_change_pp": 0.11052794301538438,
-        "visible_NIR_signed_relative_change": -0.0006090351500932247,
-        "visible_NIR_abs_relative_change": 0.0006090351500932247,
-        "net_high_effective_rate_abs_relative_change": 0.03894604708770885,
-        "tagged_cascade_abs_relative_change": 0.00640218986147128,
-        "net_high_flux_abs_delta_m-3_s-1": 5734734858754176.0,
-        "net_high_flux_delta_over_gross_exchange": 0.004241768158847123,
+        "charge_fraction_max_abs_change_pp": 0.11276616188167637,
+        "visible_NIR_signed_relative_change": -0.0005967672253996605,
+        "visible_NIR_abs_relative_change": 0.0005967672253996605,
+        "net_high_effective_rate_abs_relative_change": 0.03973367183813506,
+        "tagged_cascade_abs_relative_change": 0.006402309906379409,
+        "net_high_flux_abs_delta_m-3_s-1": 5850845567584832.0,
+        "net_high_flux_delta_over_gross_exchange": 0.004327191166706676,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -1819,19 +1823,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -3.4794804260052103e-06,
-          "ArII": 3.4794804306022276e-06,
-          "ArIII": 4.011878314063553e-14
+          "ArI": -1.0292015872881422e-05,
+          "ArII": 1.0292015784237052e-05,
+          "ArIII": 1.1866843316482663e-13
         },
-        "charge_fraction_max_abs_change_pp": 3.4794804306022276e-06,
-        "visible_NIR_signed_relative_change": 1.4698504948323803e-05,
-        "visible_NIR_abs_relative_change": 1.4698504948323803e-05,
-        "net_high_effective_rate_abs_relative_change": 3.560619386220336e-05,
-        "tagged_cascade_abs_relative_change": 3.916701889255571e-07,
-        "net_high_flux_abs_delta_m-3_s-1": 4392436.780029297,
-        "net_high_flux_delta_over_gross_exchange": 1.3801527861056362e-06,
+        "charge_fraction_max_abs_change_pp": 1.0292015872881422e-05,
+        "visible_NIR_signed_relative_change": 0.000561925608013169,
+        "visible_NIR_abs_relative_change": 0.000561925608013169,
+        "net_high_effective_rate_abs_relative_change": 0.00010524568826566936,
+        "tagged_cascade_abs_relative_change": 4.513800805165368e-07,
+        "net_high_flux_abs_delta_m-3_s-1": 13095497.412353516,
+        "net_high_flux_delta_over_gross_exchange": 4.11430579937185e-06,
         "prev_ne_m3": 1805989724914933.2,
-        "next_ne_m3": 1806024519780375.0
+        "next_ne_m3": 1806092645105259.8
       },
       {
         "condition": "quasineutral_Te1.5",
@@ -1849,19 +1853,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.3018942443662584,
-          "ArII": 1.3014211520487873,
-          "ArIII": 0.0004730923174770912
+          "ArI": -1.328459296027934,
+          "ArII": 1.3279765329254012,
+          "ArIII": 0.00048276310247350146
         },
-        "charge_fraction_max_abs_change_pp": 1.3018942443662584,
-        "visible_NIR_signed_relative_change": 0.0031543766481174833,
-        "visible_NIR_abs_relative_change": 0.0031543766481174833,
-        "net_high_effective_rate_abs_relative_change": 0.03636272346180183,
-        "tagged_cascade_abs_relative_change": 0.006498374773463017,
-        "net_high_flux_abs_delta_m-3_s-1": 6916217115176000.0,
-        "net_high_flux_delta_over_gross_exchange": 0.007732902423308484,
+        "charge_fraction_max_abs_change_pp": 1.328459296027934,
+        "visible_NIR_signed_relative_change": 0.003573259892772992,
+        "visible_NIR_abs_relative_change": 0.003573259892772992,
+        "net_high_effective_rate_abs_relative_change": 0.03709076281834018,
+        "tagged_cascade_abs_relative_change": 0.006531396840191116,
+        "net_high_flux_abs_delta_m-3_s-1": 7059319998310848.0,
+        "net_high_flux_delta_over_gross_exchange": 0.007885432242363426,
         "prev_ne_m3": 6.978813596797658e+17,
-        "next_ne_m3": 7.10905033047926e+17
+        "next_ne_m3": 7.111707802507373e+17
       },
       {
         "condition": "quasineutral_Te2",
@@ -1879,19 +1883,19 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.11177012964360827,
-          "ArII": 0.10691206671992193,
-          "ArIII": 0.004858062923757123
+          "ArI": -0.11401832490247205,
+          "ArII": 0.10906252982180176,
+          "ArIII": 0.004955795080701514
         },
-        "charge_fraction_max_abs_change_pp": 0.11177012964360827,
-        "visible_NIR_signed_relative_change": 0.0008141540366538968,
-        "visible_NIR_abs_relative_change": 0.0008141540366538968,
-        "net_high_effective_rate_abs_relative_change": 0.03913764777402557,
-        "tagged_cascade_abs_relative_change": 0.006624241262600861,
-        "net_high_flux_abs_delta_m-3_s-1": 6055325509667328.0,
-        "net_high_flux_delta_over_gross_exchange": 0.004382519546210337,
+        "charge_fraction_max_abs_change_pp": 0.11401832490247205,
+        "visible_NIR_signed_relative_change": 0.000854792016519846,
+        "visible_NIR_abs_relative_change": 0.000854792016519846,
+        "net_high_effective_rate_abs_relative_change": 0.03992383556099657,
+        "tagged_cascade_abs_relative_change": 0.006627114645032615,
+        "net_high_flux_abs_delta_m-3_s-1": 6177244361286784.0,
+        "net_high_flux_delta_over_gross_exchange": 0.004470143383180989,
         "prev_ne_m3": 1.0143970396400054e+18,
-        "next_ne_m3": 1.0155633215195247e+18
+        "next_ne_m3": 1.0155867807829464e+18
       }
     ],
     "reduced_structure_replacement_effect_unified_minus_control": [
@@ -1911,17 +1915,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.00425678219847514,
-          "ArII": 0.00425678214088631,
-          "ArIII": 5.757704235896085e-11
+          "ArI": -0.0042223746511749205,
+          "ArII": 0.004222374594087469,
+          "ArIII": 5.7111647440900215e-11
         },
-        "charge_fraction_max_abs_change_pp": 0.00425678219847514,
-        "visible_NIR_signed_relative_change": 0.019687061242907675,
-        "visible_NIR_abs_relative_change": 0.019687061242907675,
-        "net_high_effective_rate_abs_relative_change": 0.04441820172480108,
-        "tagged_cascade_abs_relative_change": 4.4065017122271297e-07,
-        "net_high_flux_abs_delta_m-3_s-1": 166166165625.66113,
-        "net_high_flux_delta_over_gross_exchange": 0.005706021501165831,
+        "charge_fraction_max_abs_change_pp": 0.0042223746511749205,
+        "visible_NIR_signed_relative_change": 0.019166314619000598,
+        "visible_NIR_abs_relative_change": 0.019166314619000598,
+        "net_high_effective_rate_abs_relative_change": 0.04406895172365608,
+        "tagged_cascade_abs_relative_change": 4.406289669897995e-07,
+        "net_high_flux_abs_delta_m-3_s-1": 164823408021.84766,
+        "net_high_flux_delta_over_gross_exchange": 0.005659912212133586,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -1941,17 +1945,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -0.03970618420779948,
-          "ArII": 0.039706183368450665,
-          "ArIII": 8.393852949119956e-10
+          "ArI": -0.039394384082513945,
+          "ArII": 0.0393943832844185,
+          "ArIII": 7.980655145226747e-10
         },
-        "charge_fraction_max_abs_change_pp": 0.03970618420779948,
-        "visible_NIR_signed_relative_change": 0.017716562151999574,
-        "visible_NIR_abs_relative_change": 0.017716562151999574,
-        "net_high_effective_rate_abs_relative_change": 0.15800563814331586,
-        "tagged_cascade_abs_relative_change": 2.7637961652453178e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 15501803909944.938,
-        "net_high_flux_delta_over_gross_exchange": 0.015062815614572579,
+        "charge_fraction_max_abs_change_pp": 0.039394384082513945,
+        "visible_NIR_signed_relative_change": 0.017203846574176822,
+        "visible_NIR_abs_relative_change": 0.017203846574176822,
+        "net_high_effective_rate_abs_relative_change": 0.15646968986307008,
+        "tagged_cascade_abs_relative_change": 2.7636085055515014e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 15380076966790.438,
+        "net_high_flux_delta_over_gross_exchange": 0.014944535799480511,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -1971,17 +1975,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.13045679481552552,
-          "ArII": 0.13045679076409133,
-          "ArIII": 4.051325802496333e-09
+          "ArI": -0.1287338424781459,
+          "ArII": 0.12873383848032544,
+          "ArIII": 3.9978196490922355e-09
         },
-        "charge_fraction_max_abs_change_pp": 0.13045679481552552,
-        "visible_NIR_signed_relative_change": 0.011970121185703295,
-        "visible_NIR_abs_relative_change": 0.011970121185703295,
-        "net_high_effective_rate_abs_relative_change": 0.02351206849611482,
-        "tagged_cascade_abs_relative_change": 0.0005761293955776827,
-        "net_high_flux_abs_delta_m-3_s-1": 509326773375792.0,
-        "net_high_flux_delta_over_gross_exchange": 0.008856462514758946,
+        "charge_fraction_max_abs_change_pp": 0.1287338424781459,
+        "visible_NIR_signed_relative_change": 0.011560240268937429,
+        "visible_NIR_abs_relative_change": 0.011560240268937429,
+        "net_high_effective_rate_abs_relative_change": 0.02316932278971406,
+        "tagged_cascade_abs_relative_change": 0.0005760159904199659,
+        "net_high_flux_abs_delta_m-3_s-1": 502600083472536.0,
+        "net_high_flux_delta_over_gross_exchange": 0.008739495019447957,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -2001,17 +2005,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.4164807984184171,
-          "ArII": 0.4164088765873597,
-          "ArIII": 7.192183102746407e-05
+          "ArI": -0.41386672173203687,
+          "ArII": 0.41379525141669316,
+          "ArIII": 7.147031528552506e-05
         },
-        "charge_fraction_max_abs_change_pp": 0.4164807984184171,
-        "visible_NIR_signed_relative_change": 0.02122102201243666,
-        "visible_NIR_abs_relative_change": 0.02122102201243666,
-        "net_high_effective_rate_abs_relative_change": 0.04508256943028518,
-        "tagged_cascade_abs_relative_change": 4.784604795393011e-07,
-        "net_high_flux_abs_delta_m-3_s-1": 23409514774959.0,
-        "net_high_flux_delta_over_gross_exchange": 0.008445600203674943,
+        "charge_fraction_max_abs_change_pp": 0.41386672173203687,
+        "visible_NIR_signed_relative_change": 0.020548103846972584,
+        "visible_NIR_abs_relative_change": 0.020548103846972584,
+        "net_high_effective_rate_abs_relative_change": 0.044809256819335876,
+        "tagged_cascade_abs_relative_change": 4.784383424194745e-07,
+        "net_high_flux_abs_delta_m-3_s-1": 23262782105126.0,
+        "net_high_flux_delta_over_gross_exchange": 0.008392662520936086,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -2031,17 +2035,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -1.8180743757690243,
-          "ArII": 1.8176625876434094,
-          "ArIII": 0.0004117881255572898
+          "ArI": -1.8048336359134443,
+          "ArII": 1.8044248467737556,
+          "ArIII": 0.0004087891396582026
         },
-        "charge_fraction_max_abs_change_pp": 1.8180743757690243,
-        "visible_NIR_signed_relative_change": -0.0041542240072200065,
-        "visible_NIR_abs_relative_change": 0.0041542240072200065,
-        "net_high_effective_rate_abs_relative_change": 0.35060923251047243,
-        "tagged_cascade_abs_relative_change": 3.0028457852734615e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 1022345253660784.0,
-        "net_high_flux_delta_over_gross_exchange": 0.016902884501427864,
+        "charge_fraction_max_abs_change_pp": 1.8048336359134443,
+        "visible_NIR_signed_relative_change": -0.0045813177418261315,
+        "visible_NIR_abs_relative_change": 0.0045813177418261315,
+        "net_high_effective_rate_abs_relative_change": 0.3470485731808351,
+        "tagged_cascade_abs_relative_change": 3.002649329872403e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 1014901098997628.0,
+        "net_high_flux_delta_over_gross_exchange": 0.016779807012652394,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -2061,17 +2065,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -1.502653355566777,
-          "ArII": 1.5021600856851336,
-          "ArIII": 0.0004932698816012299
+          "ArI": -1.481893533061232,
+          "ArII": 1.4814070795271972,
+          "ArIII": 0.0004864535340046909
         },
-        "charge_fraction_max_abs_change_pp": 1.502653355566777,
-        "visible_NIR_signed_relative_change": -0.01004925883387242,
-        "visible_NIR_abs_relative_change": 0.01004925883387242,
-        "net_high_effective_rate_abs_relative_change": 0.03205497790760641,
-        "tagged_cascade_abs_relative_change": 0.000639571377420137,
-        "net_high_flux_abs_delta_m-3_s-1": 8449874038276608.0,
-        "net_high_flux_delta_over_gross_exchange": 0.005447906346942259,
+        "charge_fraction_max_abs_change_pp": 1.481893533061232,
+        "visible_NIR_signed_relative_change": -0.010086658104783729,
+        "visible_NIR_abs_relative_change": 0.010086658104783729,
+        "net_high_effective_rate_abs_relative_change": 0.031589125772838324,
+        "tagged_cascade_abs_relative_change": 0.0006394483681267068,
+        "net_high_flux_abs_delta_m-3_s-1": 8333140029339520.0,
+        "net_high_flux_delta_over_gross_exchange": 0.005372644166072865,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -2091,17 +2095,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.10064067191699472,
-          "ArII": 0.09831257809194138,
-          "ArIII": 0.0023280938249898436
+          "ArI": -0.10005915058621667,
+          "ArII": 0.09774448324451068,
+          "ArIII": 0.0023146673417798885
         },
-        "charge_fraction_max_abs_change_pp": 0.10064067191699472,
-        "visible_NIR_signed_relative_change": 0.006630283537291986,
-        "visible_NIR_abs_relative_change": 0.006630283537291986,
-        "net_high_effective_rate_abs_relative_change": 0.03184164517721368,
-        "tagged_cascade_abs_relative_change": 4.5870473630835125e-07,
-        "net_high_flux_abs_delta_m-3_s-1": 52212091507663.25,
-        "net_high_flux_delta_over_gross_exchange": 0.009945294840337246,
+        "charge_fraction_max_abs_change_pp": 0.10005915058621667,
+        "visible_NIR_signed_relative_change": 0.006404155694081186,
+        "visible_NIR_abs_relative_change": 0.006404155694081186,
+        "net_high_effective_rate_abs_relative_change": 0.03166370239497606,
+        "tagged_cascade_abs_relative_change": 4.5868361028741167e-07,
+        "net_high_flux_abs_delta_m-3_s-1": 51911124306327.25,
+        "net_high_flux_delta_over_gross_exchange": 0.009887966978760999,
         "prev_ne_m3": 1e+16,
         "next_ne_m3": 1e+16
       },
@@ -2121,17 +2125,17 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -0.30065545026365936,
-          "ArII": 0.292243322766339,
-          "ArIII": 0.008412127497336302
+          "ArI": -0.2985148599431664,
+          "ArII": 0.2901626878730079,
+          "ArIII": 0.008352172070213645
         },
-        "charge_fraction_max_abs_change_pp": 0.30065545026365936,
-        "visible_NIR_signed_relative_change": -0.0010156114521501706,
-        "visible_NIR_abs_relative_change": 0.0010156114521501706,
-        "net_high_effective_rate_abs_relative_change": 1.4846486508719463,
-        "tagged_cascade_abs_relative_change": 2.930476303574265e-05,
-        "net_high_flux_abs_delta_m-3_s-1": 1560477944484960.0,
-        "net_high_flux_delta_over_gross_exchange": 0.02057638626292872,
+        "charge_fraction_max_abs_change_pp": 0.2985148599431664,
+        "visible_NIR_signed_relative_change": -0.0011003891306006766,
+        "visible_NIR_abs_relative_change": 0.0011003891306006766,
+        "net_high_effective_rate_abs_relative_change": 1.4898406885183564,
+        "tagged_cascade_abs_relative_change": 2.9302879161018987e-05,
+        "net_high_flux_abs_delta_m-3_s-1": 1549372133250900.0,
+        "net_high_flux_delta_over_gross_exchange": 0.020429945576264215,
         "prev_ne_m3": 1e+17,
         "next_ne_m3": 1e+17
       },
@@ -2151,17 +2155,17 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.16066455857241882,
-          "ArII": 0.15462564782322552,
-          "ArIII": 0.006038910749275872
+          "ArI": -0.15842633970612682,
+          "ArII": 0.15247155270650126,
+          "ArIII": 0.0059547869996880165
         },
-        "charge_fraction_max_abs_change_pp": 0.16066455857241882,
-        "visible_NIR_signed_relative_change": -0.0001709316701491387,
-        "visible_NIR_abs_relative_change": 0.0001709316701491387,
-        "net_high_effective_rate_abs_relative_change": 0.05433553912214818,
-        "tagged_cascade_abs_relative_change": 0.0006410318375131342,
-        "net_high_flux_abs_delta_m-3_s-1": 8335490978906240.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006118782969821376,
+        "charge_fraction_max_abs_change_pp": 0.15842633970612682,
+        "visible_NIR_signed_relative_change": -0.0001832048220806708,
+        "visible_NIR_abs_relative_change": 0.0001832048220806708,
+        "net_high_effective_rate_abs_relative_change": 0.05353685308517637,
+        "tagged_cascade_abs_relative_change": 0.0006409110965364625,
+        "net_high_flux_abs_delta_m-3_s-1": 8219380270075584.0,
+        "net_high_flux_delta_over_gross_exchange": 0.0060335502907140764,
         "prev_ne_m3": 1e+18,
         "next_ne_m3": 1e+18
       },
@@ -2181,18 +2185,18 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.0008131972931146869,
-          "ArII": 0.0008131972838057271,
-          "ArIII": 9.379989605200851e-12
+          "ArI": -0.0008063847576678107,
+          "ArII": 0.0008063847484520922,
+          "ArIII": 9.30143995517666e-12
         },
-        "charge_fraction_max_abs_change_pp": 0.0008131972931146869,
-        "visible_NIR_signed_relative_change": 0.024433212914680074,
-        "visible_NIR_abs_relative_change": 0.024433212914680074,
-        "net_high_effective_rate_abs_relative_change": 0.008281111649386231,
-        "tagged_cascade_abs_relative_change": 7.142224876261851e-06,
-        "net_high_flux_abs_delta_m-3_s-1": 1005665285.6335449,
-        "net_high_flux_delta_over_gross_exchange": 0.00031194212087611305,
-        "prev_ne_m3": 1806024519780375.0,
+        "charge_fraction_max_abs_change_pp": 0.0008063847576678107,
+        "visible_NIR_signed_relative_change": 0.023872930132536375,
+        "visible_NIR_abs_relative_change": 0.023872930132536375,
+        "net_high_effective_rate_abs_relative_change": 0.008212041578083935,
+        "tagged_cascade_abs_relative_change": 7.082515384180669e-06,
+        "net_high_flux_abs_delta_m-3_s-1": 996962225.0012207,
+        "net_high_flux_delta_over_gross_exchange": 0.00030924256344826536,
+        "prev_ne_m3": 1806092645105259.8,
         "next_ne_m3": 1814156492752238.2
       },
       {
@@ -2211,18 +2215,18 @@
         },
         "all_criteria_met": false,
         "fraction_delta_signed_pp": {
-          "ArI": -2.0942850088819798,
-          "ArII": 2.093520607322974,
-          "ArIII": 0.00076440155892277
+          "ArI": -2.067719957220304,
+          "ArII": 2.06696522644636,
+          "ArIII": 0.0007547307739263597
         },
-        "charge_fraction_max_abs_change_pp": 2.0942850088819798,
-        "visible_NIR_signed_relative_change": 0.014621886486995802,
-        "visible_NIR_abs_relative_change": 0.014621886486995802,
-        "net_high_effective_rate_abs_relative_change": 0.053820197286626265,
-        "tagged_cascade_abs_relative_change": 0.0030544550801593667,
-        "net_high_flux_abs_delta_m-3_s-1": 1.1525607659325696e+16,
-        "net_high_flux_delta_over_gross_exchange": 0.011973071644467885,
-        "prev_ne_m3": 7.10905033047926e+17,
+        "charge_fraction_max_abs_change_pp": 2.067719957220304,
+        "visible_NIR_signed_relative_change": 0.0141983916362506,
+        "visible_NIR_abs_relative_change": 0.0141983916362506,
+        "net_high_effective_rate_abs_relative_change": 0.05308041384061937,
+        "tagged_cascade_abs_relative_change": 0.0030213174427907424,
+        "net_high_flux_abs_delta_m-3_s-1": 1.1382504776190848e+16,
+        "net_high_flux_delta_over_gross_exchange": 0.011824413012060154,
+        "prev_ne_m3": 7.111707802507373e+17,
         "next_ne_m3": 7.31855527129464e+17
       },
       {
@@ -2241,18 +2245,18 @@
         },
         "all_criteria_met": true,
         "fraction_delta_signed_pp": {
-          "ArI": -0.16046766758457537,
-          "ArII": 0.15349133581514796,
-          "ArIII": 0.0069763317693170845
+          "ArI": -0.1582194723257116,
+          "ArII": 0.15134087271326813,
+          "ArIII": 0.006878599612372693
         },
-        "charge_fraction_max_abs_change_pp": 0.16046766758457537,
-        "visible_NIR_signed_relative_change": 0.0018724148662151675,
-        "visible_NIR_abs_relative_change": 0.0018724148662151675,
-        "net_high_effective_rate_abs_relative_change": 0.05392025465264539,
-        "tagged_cascade_abs_relative_change": 0.0008494591337657962,
-        "net_high_flux_abs_delta_m-3_s-1": 8716649732062016.0,
-        "net_high_flux_delta_over_gross_exchange": 0.006247254747211574,
-        "prev_ne_m3": 1.0155633215195247e+18,
+        "charge_fraction_max_abs_change_pp": 0.1582194723257116,
+        "visible_NIR_signed_relative_change": 0.0018317355675313372,
+        "visible_NIR_abs_relative_change": 0.0018317355675313372,
+        "net_high_effective_rate_abs_relative_change": 0.053123485500602356,
+        "tagged_cascade_abs_relative_change": 0.0008465690391667501,
+        "net_high_flux_abs_delta_m-3_s-1": 8594730880442560.0,
+        "net_high_flux_delta_over_gross_exchange": 0.006159875060294402,
+        "prev_ne_m3": 1.0155867807829464e+18,
         "next_ne_m3": 1.0172377614823067e+18
       }
     ],
@@ -2620,8 +2624,7 @@
     ]
   },
   "checks": {
-    "control_added_exactly_six_group_processes": true,
-    "control_keeps_old_five_group_processes": true,
+    "control_added_missing_processes_and_kept_old": true,
     "unified_minus_control_replaces_only_overlap": true,
     "all_models_solved_12_conditions": true,
     "all_solver_acceptance_ok": true,
@@ -2629,7 +2632,7 @@
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [
-    "Control model adds the six previously missing lower-state groups using the M2 chunk-structure CE rates while keeping the original 5-group CE processes unchanged.",
+    "Control model keeps the original 5-group CE processes unchanged and adds every M2 process missing from it: 36,400 six-group processes plus 62 processes (31 pairs) from old-group configurations to the new CRV13_20p_tj0_r2 state that the old 5-group model lacked. Unified minus control therefore replaces only overlapping process rates.",
     "All results are theoretical research candidates; structural sensitivities, not experimental validation or confidence intervals."
   ]
 }

@@ -61,10 +61,10 @@ def main() -> int:
         "",
         "## 1. 结论摘要",
         "",
-        f"- M4-01 缺失通道对级筛选：显式 Ar I 态（505 态）中现有激发配对 {prio['existing_excitation_pairs']} 对，缺失 {prio['missing_excitation_pairs_total']} 对；HI_BASE↔HI_FG 共 {asm['pairs_total']} 对（HI_BASE→HI_FG 11732 + HI_FG→HI_BASE 652）。优先级代理（玻尔兹曼能隙加权，明示非测量贡献、非严格上界）显示 Te=1.5 eV 固定 ne 1e18 下 HI_BASE→HI_FG 居首。",
+        f"- M4-01 缺失通道对级筛选：505 个显式 Ar I 态两两能量有序对共 127260 对，其中现有激发配对 {prio['existing_excitation_pairs']} 对、缺失 {prio['missing_excitation_pairs_total']} 对（二者闭合；M2E20 数据集全部激发过程 {prio['dataset_excitation_process_count_all_species']} 条，另含涉及非目标态/超能级等 1091 条）；HI_BASE↔HI_FG 共 {asm['pairs_total']} 对（HI_BASE→HI_FG 11732 + HI_FG→HI_BASE 652）。优先级代理（玻尔兹曼能隙加权，明示非测量贡献、非严格上界）显示 Te=1.5 eV 固定 ne 1e18 下 HI_BASE→HI_FG 居首。",
         f"- M4-02 高态间定向 FAC CE：HI_BASE（86 态）↔HI_FG（144 态）全部 {asm['pairs_total']} 对（{asm['pairs_total'] * 2} 条激发/退激发过程）完成计算并装入模型；M4E20 560 态/{asm['models']['M4E20_hh_explicit']['process_count']} 过程、M4E15 430 态/{asm['models']['M4E15_hh_explicit']['process_count']}、M4R20 306 态/{asm['models']['M4R20_hh_reduced']['process_count']}、M4R15 303 态/{asm['models']['M4R15_hh_reduced']['process_count']}；详细平衡重构误差 0，无未映射/重复/零速率块；38 个近简并跨序块按详细平衡翻转计入。",
         f"- M4-03 六组补充 vs 原五组替换控制：显式模型 Te=1.5 ne1e18 下缺失过程效应（Control−Old）ArI {ctrl['key_condition_summary']['explicit_missing_process_effect_control_minus_old']['fixed_Te1.5_ne1e+18']['fraction_delta_signed_pp']['ArI']:+.3f} pp、结构替换效应（Unified−Control）{ctrl['key_condition_summary']['explicit_structure_replacement_effect_unified_minus_control']['fixed_Te1.5_ne1e+18']['fraction_delta_signed_pp']['ArI']:+.3f} pp、总效应（Unified−Old）{ctrl['key_condition_summary']['explicit_total_unified_minus_old']['fixed_Te1.5_ne1e+18']['fraction_delta_signed_pp']['ArI']:+.3f} pp；准中性 Te1.5 下分别为 {ctrl['key_condition_summary']['explicit_missing_process_effect_control_minus_old']['quasineutral_Te1.5']['fraction_delta_signed_pp']['ArI']:+.3f}、{ctrl['key_condition_summary']['explicit_structure_replacement_effect_unified_minus_control']['quasineutral_Te1.5']['fraction_delta_signed_pp']['ArI']:+.3f}、{ctrl['key_condition_summary']['explicit_total_unified_minus_old']['quasineutral_Te1.5']['fraction_delta_signed_pp']['ArI']:+.3f} pp，两类效应量级相当。",
-        f"- M4-04 约化一致性与详细平衡：在 M2 新数据上补跑精确消元（M2E20/M2R20），重构 vs 显式布居差 ≤{max(r['exact_reduction_eliminated_n11_20']['population_difference_vs_explicit']['max_rel_to_peak'] for r in exact['conditions'].values()):.2e}、分数差 ≤{max(r['exact_reduction_eliminated_n11_20']['metrics_max_fraction_diff_pp_vs_explicit'] for r in exact['conditions'].values()):.2e} pp、准中性 ne 差 ≤{max(r['ne_relative_difference_exact_vs_explicit'] for r in exact['conditions'].values()):.2e}；超能级简并度差异（S11_15_p 181 vs 180、S16_20_d 240 vs 300）与有效能量偏移（−40 至 −55 meV）已量化，基组简并度改用变体对 12 工况最大分数影响 {red['variant_summary']['M2R20_degbase_variant']['max_fraction_diff_pp_over_12']:.2e} pp；28 个因能量顺序被移除的聚合超能级跃迁（对应 {red['dropped_transition_stats']['dropped_explicit_transition_count']} 条显式跃迁）A 占比 {red['dropped_transition_stats']['dropped_a_share_of_representable_band_radiative_a']*100:.2f}%、关键工况高态总辐射通量占比 {min(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%–{max(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%；求值温度详细平衡重建（显式 {db['pairing_info']['M2E20_explicit']['consistent_pair_count']} 对，约化 {db['pairing_info']['M2R20_reduced']['consistent_pair_count']} 对，聚合有效过程 {db['pairing_info']['M2R20_reduced']['excluded_pair_count']} 对经节点检验排除）使离网格温度最大分数变化 {db['summary_by_model']['M2E20_explicit']['max_abs_fraction_change_pp_offgrid']:.3f} pp（显式）/{db['summary_by_model']['M2R20_reduced']['max_abs_fraction_change_pp_offgrid']:.3f} pp（约化），网格节点差 <1e-14 pp。",
+        f"- M4-04 约化一致性与详细平衡：在 M2 新数据上补跑精确消元（M2E20/M2R20），重构 vs 显式布居差 ≤{max(r['exact_reduction_eliminated_n11_20']['population_difference_vs_explicit']['max_rel_to_peak'] for r in exact['conditions'].values()):.2e}、分数差 ≤{max(r['exact_reduction_eliminated_n11_20']['metrics_max_fraction_diff_pp_vs_explicit'] for r in exact['conditions'].values()):.2e} pp、准中性 ne 差 ≤{max(r['ne_relative_difference_exact_vs_explicit'] for r in exact['conditions'].values()):.2e}；超能级简并度差异（S11_15_p 181 vs 180、S16_20_d 240 vs 300）与有效能量偏移（−40 至 −55 meV）已量化，基组简并度改用变体对 12 工况最大分数影响 {red['variant_summary']['M2R20_degbase_variant']['max_fraction_diff_pp_over_12']:.2e} pp；28 个因能量顺序被移除的聚合超能级跃迁（对应 {red['dropped_transition_stats']['dropped_explicit_transition_count']} 条显式跃迁）在高-高约化带（两端均属六个超能级）中占统计权重辐射 A 的 {red['dropped_transition_stats']['dropped_weighted_a_share_of_highhigh_band']*100:.2f}%（未加权显式 A 占 {red['dropped_transition_stats']['dropped_unweighted_a_share_of_highhigh_band']*100:.2f}%），但关键工况高态总辐射通量占比仅 {min(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%–{max(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%；求值温度详细平衡重建（显式 {db['pairing_info']['M2E20_explicit']['consistent_pair_count']} 对，约化 {db['pairing_info']['M2R20_reduced']['consistent_pair_count']} 对，排除 {db['pairing_info']['M2R20_reduced']['excluded_pair_count']} 对 = 聚合有效过程 {db['pairing_info']['M2R20_reduced']['excluded_aggregated_superlevel_effective_pair_count']} 对 + 既有 ArII/ArIII 节点偏离 {db['pairing_info']['M2R20_reduced']['excluded_pre_existing_pair_count']} 对，聚合对重建数为 {db['pairing_info']['M2R20_reduced']['aggregated_superlevel_pairs_reconstructed']}）使离网格温度最大分数变化 {db['summary_by_model']['M2E20_explicit']['max_abs_fraction_change_pp_offgrid']:.3f} pp（显式）/{db['summary_by_model']['M2R20_reduced']['max_abs_fraction_change_pp_offgrid']:.3f} pp（约化），网格节点差 <1e-14 pp。",
         "- M4-05 原 12 工况回归（原 2pp/10% 判据不变）：显式 A 段（C10→M4E15）"
         + f"{reg['segments']['A_explicit_C10_to_M4E15']['passed_count']}/12、B 段（M4E15→M4E20）{reg['segments']['B_explicit_M4E15_to_M4E20']['passed_count']}/12；约化 A 段 {reg['segments']['A_reduced_C10_to_M4R15']['passed_count']}/12、B 段 {reg['segments']['B_reduced_M4R15_to_M4R20']['passed_count']}/12；两段联合显式 {reg['domain_sequences']['explicit_C10_M4E15_M4E20']['converged_count']}/12、约化 {reg['domain_sequences']['reduced_C10_M4R15_M4R20']['converged_count']}/12。",
         f"- M4-06 低能 DR 终态审计：决策 `{dr['decision']}`；本地无可靠态分辨 DR 终态数据（ADF09 类文件缺失，AKD-95 FAC 低能共振 <4.5 eV 为 0 且 NIST 对齐重算未完成，状态 `PARTIAL_BLOCKED_NIST_ENERGY_SHIFT`），保留 3 条既有 DR 约束（Arnold 总率 2 条 + ArIII→ArII 1 条），不盲目分配末态；DR 占总复合通量份额 Te1.5 固定 ne1e18 为 {dr['dr_flux_share_by_condition']['fixed_Te1.5_ne1e+18']['flux_budget']['DR_share_of_total_recombination_flux']*100:.2f}%、准中性 {dr['dr_flux_share_by_condition']['quasineutral_Te1.5']['flux_budget']['DR_share_of_total_recombination_flux']*100:.2f}%。",
@@ -77,7 +77,7 @@ def main() -> int:
     lines += _table(["下态类", "上态类", "缺失配对数", "能隙最小 (eV)", "能隙中位 (eV)", "能隙最大 (eV)", "能隙分箱"], rows)
     cond = prio["conditions"]["fixed_Te1.5_ne1e+18"]
     rows = [[r["from_class"], r["to_class"], r["missing_pairs"], _num(r["gap_min_eV"], ".3f"), _num(r["gap_median_eV"], ".3f"), _num(r["proxy_flux_boltzmann_weighted_m-3_s-1"], ".3e"), _num(r["proxy_flux_uniform_kref_m-3_s-1"], ".3e"), _num(r["proxy_to_existing_total_loss_ratio"], ".4f")] for r in cond["class_pair_priority"][:8]]
-    lines += ["Te=1.5 eV 固定 ne 1e18 类对优先级（代理量，仅用于 FAC 优先级排序）：", ""]
+    lines += [f"Te=1.5 eV 固定 ne 1e18 类对优先级（代理量，仅用于 FAC 优先级排序；前 8 行，共 {len(cond['class_pair_priority'])} 类对）：", ""]
     lines += _table(["下态类", "上态类", "缺失对数", "能隙最小 eV", "能隙中位 eV", "玻尔兹曼加权代理通量 (m^-3 s^-1)", "统一 k_ref 代理通量 (m^-3 s^-1)", "代理/涉及下态既有总损失"], rows)
     lines += ["对级高优先级示例（Te=1.5 eV 固定 ne 1e18，按代理通量排序前 8）：", ""]
     rows = [[p["from_state"], p["from_class"], p["to_state"], p["to_class"], _num(p["gap_eV"], ".3f"), f"{p['lower_population_fraction']:.2e}", f"{p['proxy_flux_m-3_s-1']:.2e}"] for p in cond["top_30_missing_pairs"][:8]]
@@ -94,7 +94,7 @@ def main() -> int:
     lines += [
         f"- 覆盖：HI_BASE（{asm['hi_base_state_count']} 态）×HI_FG（{asm['hi_fg_state_count']} 态）全部 {asm['pairs_total']}/{asm['expected_pairs_total']} 个能量有序对（{asm['pairs_total']*2} 条激发/退激发过程）；未映射 {asm['collection']['skipped'].get('unmapped', 0)}、零速率 {asm['collection']['skipped'].get('zero_rate', 0)}、重复 {asm['collection']['duplicates']}；近简并跨序块按详细平衡翻转 {asm['collection']['flipped_non_positive_gap_blocks']} 个；详细平衡重构最大误差 {max(m['detailed_balance_max_relative_error'] for m in asm['assembly_meta'].values()):.1e}。",
         f"- 模型规模：M4E20 560 态/{asm['models']['M4E20_hh_explicit']['process_count']} 过程，M4E15 430 态/{asm['models']['M4E15_hh_explicit']['process_count']}，M4R20 306 态/{asm['models']['M4R20_hh_reduced']['process_count']}，M4R15 303 态/{asm['models']['M4R15_hh_reduced']['process_count']}（+24768 过程/模型）。",
-        "- 分块与结构：chunk 0/1 用 161/167 级紧凑结构；chunk 2/3 因全 FG 结构单方向耗时过长拆为 3 个 71–73 级子群结构（12 个 HI_FG 组态按 4 个一组），所有结构逐 (组态, 2J) 能级数与 505 Ar I 级 fast 结构完全一致（0 差异），映射为组态+2J+能量秩。chunk 3 group 0（4f/5f↔6f–9f）的 bf 参数顺序调用返回全 NaN 零阈值块，改用同一组态组的 fb 参数顺序调用（1152 块均有有限正阈值速率）；此为 FAC 拟合/分组数值行为，已记录在来源表中。",
+        "- 分块与结构：chunk 0/1 用 161/167 级紧凑结构；chunk 2/3 因全 FG 结构单方向耗时过长拆为 3 个 73 级子群结构（12 个 HI_FG 组态按 4 个一组），所有结构逐 (组态, 2J) 能级数与 505 Ar I 级 fast 结构完全一致（0 差异），映射为组态+2J+能量秩。chunk 3 group 0（4f/5f↔6f–9f）的 bf 参数顺序调用返回全 NaN 零阈值块，改用同一组态组的 fb 参数顺序调用（1152 块均有有限正阈值速率）；此为 FAC 拟合/分组数值行为，已记录在来源表中。",
         "- 仍未计算：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG↔HI_FG 与 HI_FG 高态内部 CE 仍是开放边界。",
         "",
     ]
@@ -102,6 +102,8 @@ def main() -> int:
     lines += ["## 4. M4-03 六组补充 vs 原五组替换控制", ""]
     rows = [[k, v["levels"], v["transitions"], v["processes"]] for k, v in ctrl["model_counts"].items()]
     lines += _table(["模型", "能级数", "跃迁数", "过程数"], rows)
+    cmeta = ctrl["control_construction"]["explicit"]
+    lines += [f"- 控制模型构造：保留旧五组 {cmeta['old_process_count']} 条过程，补齐 M2 相对其缺失的全部 {cmeta['added_processes']} 条过程（其中 6 组 {cmeta['added_six_group_processes']} 条，旧组态到新 20p J=0 态的 {cmeta['added_other_old_group_to_new_20p_processes']} 条）；Unified 与 Control 过程数相同，二者差只包含重叠过程速率替换。", ""]
     lines += ["关键工况带符号 ArI 分数变化（pp）与通过情况：", ""]
     rows = []
     for label in ("explicit_missing_process_effect_control_minus_old", "explicit_structure_replacement_effect_unified_minus_control", "explicit_total_unified_minus_old", "reduced_missing_process_effect_control_minus_old", "reduced_structure_replacement_effect_unified_minus_control", "reduced_total_unified_minus_old"):
@@ -109,7 +111,7 @@ def main() -> int:
             item = ctrl["key_condition_summary"][label][c]
             rows.append([label, c, f"{item['fraction_delta_signed_pp']['ArI']:+.3f}", _num(item["charge_fraction_max_abs_change_pp"], ".3f"), _pct(item["visible_NIR_abs_relative_change"], 2, False), _pct(item["net_high_effective_rate_abs_relative_change"], 2, False), "是" if item["all_criteria_met"] else "否"])
     lines += _table(["对照", "工况", "ArI Δ(pp, 带符号)", "最大|分数差|(pp)", "可见谱线|Δ|", "净高态率|Δ|", "判据"], rows)
-    lines += ["- 结论：CE 更新不是单纯增加 6 组数据；原 5 组重叠过程被重算替换的结构效应与新补 6 组缺失过程效应量级相当，需分别报告。", ""]
+    lines += ["- 结论：CE 更新不是单纯增加 6 组数据；在保留旧五组过程速率的 Control 上补齐全部缺失过程（6 组 + 31 对旧组态→新 20p J=0 态）后，Unified−Control 仅反映原 5 组重叠过程的速率替换，其结构效应与新补缺失过程效应量级相当，需分别报告。", ""]
     # --- M4-04 ---
     lines += ["## 5. M4-04 约化一致性与详细平衡", ""]
     rows = []
@@ -125,14 +127,14 @@ def main() -> int:
     ds = red["dropped_transition_stats"]
     lines += [
         f"- 简并度变体（S11_15_p=181、S16_20_d=240 基组值用于权重）：12 工况最大分数变化 {red['variant_summary']['M2R20_degbase_variant']['max_fraction_diff_pp_over_12']:.2e} pp、可见谱线最大相对变化 {red['variant_summary']['M2R20_degbase_variant']['max_visible_NIR_abs_relative_change_over_12']:.1e}（影响可忽略）。",
-        f"- 被移除的非正能隙聚合跃迁：{ds['dropped_explicit_transition_count']} 条显式跃迁聚合为 {len(ds['aggregated_super_pairs'])} 个超能级对；A 和为可表示带内辐射 A 的 {ds['dropped_a_share_of_representable_band_radiative_a']*100:.2f}%；关键工况高态总辐射通量占比 0.017%–0.063%。单能量超能级表示无法为其提供正能隙（基组或显式加权均值能量下能隙均非正），故不强行构造模型变体，而以 A/通量占比量化。",
+        f"- 被移除的非正能隙聚合跃迁：{ds['dropped_explicit_transition_count']} 条显式跃迁聚合为 {len(ds['aggregated_super_pairs'])} 个超能级对，其中 15 对两端均属六个 n=11–20 超能级（另 13 对指向 CRV11 能级，统计权重 A 合计 {ds['dropped_to_crv11_levels_weighted_a_sum']:.2f} s^-1）。按约化模型统计权重（源态简并度/超能级简并度）计，高-高带被移除 A={ds['dropped_both_super_weighted_a_sum']:.1f} s^-1、可表示高-高带统计权重 A={ds['representable_both_super_weighted_a_sum']:.1f} s^-1，占比 {ds['dropped_weighted_a_share_of_highhigh_band']*100:.2f}%；按未加权显式 A 计占比 {ds['dropped_unweighted_a_share_of_highhigh_band']*100:.2f}%；关键工况高态总辐射通量占比 {min(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%–{max(r['dropped_flux_over_high_state_total_radiative'] for r in red['dropped_transition_flux_share'])*100:.3f}%（实际通量影响很小）。单能量超能级表示无法为其提供正能隙（基组或显式加权均值能量下能隙均非正），故不强行构造模型变体，而以一致的 A 占比与通量占比量化。",
     ]
     for pair in ds["aggregated_super_pairs"][:6]:
         lines.append(f"  - `{pair['super_upper']}` → `{pair['super_lower']}`：显式跃迁 {pair['contributing_explicit_transitions']} 条，聚合 A={pair['aggregated_einstein_a_s-1']:.3e} s^-1，有效正能隙 {pair['effective_positive_gap_eV']:.4f} eV（显式能隙范围 {pair['min_explicit_gap_eV']:.4f}–{pair['max_explicit_gap_eV']:.4f} eV）。")
     lines += [""]
     pi = db["pairing_info"]
     lines += [
-        f"- 求值温度详细平衡重建（验证参考，生产求解器不变）：M2E20 一致配对 {pi['M2E20_explicit']['consistent_pair_count']}、排除 {pi['M2E20_explicit']['excluded_pair_count']}（节点偏离 {pi['M2E20_explicit']['excluded_reasons'].get('node_detailed_balance_deviation', 0)}）；M2R20 一致配对 {pi['M2R20_reduced']['consistent_pair_count']}、排除 {pi['M2R20_reduced']['excluded_pair_count']}（聚合有效过程被节点检验自动排除，未盲目套用）。",
+        f"- 求值温度详细平衡重建（验证参考，生产求解器不变）：M2E20 一致配对 {pi['M2E20_explicit']['consistent_pair_count']}、排除 {pi['M2E20_explicit']['excluded_pair_count']}（均为既有 ArII/ArIII 节点偏离对）；M2R20 一致配对 {pi['M2R20_reduced']['consistent_pair_count']}、排除 {pi['M2R20_reduced']['excluded_pair_count']}（其中聚合超能级有效过程 {pi['M2R20_reduced']['excluded_aggregated_superlevel_effective_pair_count']} 对 + 既有 ArII/ArIII 节点偏离 {pi['M2R20_reduced']['excluded_pre_existing_pair_count']} 对；聚合对重建数为 {pi['M2R20_reduced']['aggregated_superlevel_pairs_reconstructed']}，未盲目套用）。",
         "",
     ]
     rows = []
@@ -140,7 +142,7 @@ def main() -> int:
         for tag, row in db["cases"][name].items():
             rows.append([name, tag, row["reconstructed_deexcitation_processes"], f"{row['charge_fraction_max_abs_change_pp']:.2e}", f"{(row['visible_NIR_abs_relative_change'] or 0)*100:.4f}%", f"{(row['net_high_effective_rate_abs_relative_change'] or 0)*100:.4f}%"])
     lines += _table(["模型", "工况", "重建逆过程数", "最大|分数差| (pp)", "可见谱线|Δ|", "净高态率|Δ|"], rows)
-    lines += ["- 热平衡极限与三态验收：`tests/test_crv13_m4_detailed_balance.py` 合成两能级在网格中点用重建求解精确恢复 Boltzmann 分布（误差 <1e-10），节点上与规范求解一致；不一致配对不被覆盖；聚合约化有效对不被套用。", ""]
+    lines += ["- 热平衡极限与合成/聚合验收：`tests/test_crv13_m4_detailed_balance.py` 合成两能级在网格中点用重建求解精确恢复 Boltzmann 分布（误差 <1e-10），节点上与规范求解一致；不一致配对不被覆盖；聚合约化有效对不被套用（重建数为 0）。", ""]
     # --- M4-05 ---
     lines += ["## 6. M4-05 原 12 工况回归（M4 高态间 CE 模型）", ""]
     rows = [[seg, v["passed_count"], ", ".join(v["passed_conditions"]) or "-"] for seg, v in reg["segments"].items()]
@@ -180,6 +182,7 @@ def main() -> int:
     lines += _table(["既有 DR 来源摘要", "状态"], rows)
     rows = [[cond, f"{val['flux_budget']['DR_total']:.3e}", f"{val['flux_budget']['RR_total']:.3e}", f"{val['flux_budget']['TBR_total']:.3e}", f"{val['flux_budget']['DR_share_of_total_recombination_flux']*100:.2f}%"] for cond, val in dr["dr_flux_share_by_condition"].items()]
     lines += _table(["工况", "DR 总通量", "RR 总通量", "TBR 总通量", "DR/总复合"], rows)
+    lines += ["- 口径：上表基于 M2E20 显式模型，统计全部复合机制与末态物种（与 M4-05 回归通量预算一致，含 ArIII→ArII DR），非仅 ArI 末态。", ""]
     lines += [f"- 决策：`{dr['decision']}`；本地未发现态分辨低能 DR 终态数据（列表为空）；不分配末态、不伪造分支，保留 Arnold 逐母态总率约束与 AKD-96 已量化的分配敏感性（2 eV 下不同末态分配情景 ArI 分数差可达约 2.23 pp）。", ""]
     # --- decision/answers ---
     lines += [
@@ -189,7 +192,7 @@ def main() -> int:
         "- 1）完成了哪些新的原子动力学数据计算？— HI_BASE(86 态)↔HI_FG(144 态) 全部 12384 对 FAC CE（24768 条过程；chunk 0/1 紧凑结构与 chunk 2/3 三分组子结构，逐 (组态,2J) 能级数核验零差异）；M4 高态间 CE 装配模型 M4E20/M4E15/M4R20/M4R15；M4-01 对级缺失通道优先级；M4-03 六组控制模型；M4-04 精确消元/简并度/被移除跃迁/详细平衡重建；M4-06 DR 审计。",
         f"- 2）“约 40% 总交换”是否可作为科学结论？— 否，已在 M4-01 改为对级筛选并明示代理性质；M4-02 实测 HI_BASE↔HI_FG 加入后对 12 工况的影响见 D 表（M2→M4 显式/约化，量级至多约 {max(abs(row['charge_fraction_max_abs_change_pp']) for row in reg['comparisons']['D_added_hh_ce_explicit_M2E20_to_M4E20']):.3f} pp 分数变化），说明显式量化取代代理估计。",
         f"- 3）CE 更新中“补 6 组”与“替换原 5 组”各占多少？— 显式 Te=1.5 ne1e18：缺失过程效应 {ctrl['key_condition_summary']['explicit_missing_process_effect_control_minus_old']['fixed_Te1.5_ne1e+18']['fraction_delta_signed_pp']['ArI']:+.3f} pp、结构替换效应 {ctrl['key_condition_summary']['explicit_structure_replacement_effect_unified_minus_control']['fixed_Te1.5_ne1e+18']['fraction_delta_signed_pp']['ArI']:+.3f} pp；准中性 Te1.5：{ctrl['key_condition_summary']['explicit_missing_process_effect_control_minus_old']['quasineutral_Te1.5']['fraction_delta_signed_pp']['ArI']:+.3f} vs {ctrl['key_condition_summary']['explicit_structure_replacement_effect_unified_minus_control']['quasineutral_Te1.5']['fraction_delta_signed_pp']['ArI']:+.3f} pp；两类效应均不可忽略。",
-        "- 4）精确约化、简并度、被移除跃迁与详细平衡是否闭合？— 精确消元已在 M2 数据上复现显式稳态（≤3.5e-11）；基组简并度覆盖变体影响 ~1e-7 pp；28 个被移除聚合跃迁 A 占比约 1.03%、通量占比 <0.07%；求值温度详细平衡重建在网格节点与默认一致、离网格温度最大分数差 ≤0.02 pp，且聚合有效过程经节点检验被排除。",
+        f"- 4）精确约化、简并度、被移除跃迁与详细平衡是否闭合？— 精确消元已在 M2 数据上复现显式稳态（最大相对差 ≤{max(r['exact_reduction_eliminated_n11_20']['population_difference_vs_explicit']['max_rel_to_peak'] for r in exact['conditions'].values()):.2e}）；基组简并度覆盖变体影响 ~1e-7 pp；28 个被移除聚合跃迁在高-高约化带统计权重 A 中占 {red['dropped_transition_stats']['dropped_weighted_a_share_of_highhigh_band']*100:.2f}%（未加权显式 A 占 {red['dropped_transition_stats']['dropped_unweighted_a_share_of_highhigh_band']*100:.2f}%），但关键工况高态总辐射通量占比 <0.07%；求值温度详细平衡重建在网格节点与默认一致、离网格温度最大分数差 ≤0.02 pp，且聚合有效过程 {db['pairing_info']['M2R20_reduced']['excluded_aggregated_superlevel_effective_pair_count']} 对经节点检验被排除（另 498 对为既有 ArII/ArIII 偏离）。",
         "- 5）n>20 与下一优先级？— 仍不优先扩展 n>20。剩余缺口为 HI_SPD↔HI_FG、HI_SPD 内部、HI_FG 内部高态间 CE，低能 DR 终态（无本地可靠数据）与激发态电离等；下一步按 M4-01 优先级继续定向高态间 CE 并保持原判据回归。",
         "",
         "## 9. 限制与未解决问题",

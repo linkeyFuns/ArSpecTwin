@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M4-04 evaluation-temperature detailed-balance reconstruction study (explicit M2E20 vs reduced M2R20)",
   "date": "2026-12-26",
-  "run_id": "60d3ce509e71",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_detailed_balance-60d3ce509e71",
-  "elapsed_s": 288.7365681999945,
+  "run_id": "caa6b73504fd",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_detailed_balance-caa6b73504fd",
+  "elapsed_s": 290.4003668000223,
   "research_only": true,
   "production_admission": false,
   "pairing_info": {
@@ -13,36 +13,52 @@
       "excluded_reasons": {
         "node_detailed_balance_deviation": 498
       },
+      "excluded_by_category": {
+        "pre_existing_pair": 498
+      },
+      "excluded_aggregated_superlevel_effective_pair_count": 0,
+      "excluded_pre_existing_pair_count": 498,
+      "aggregated_superlevel_pairs_reconstructed": 0,
       "max_grid_relative_error_of_consistent_pairs": 9.673680188538124e-15,
       "rel_tol": 1e-08,
       "excluded_examples": [
         {
           "low": "ArII:T01",
           "high": "ArII:T02",
+          "deexcitation_process_id": "deexc:ArII:T02->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.016291207799569905
         },
         {
           "low": "ArII:T01",
           "high": "ArII:T03",
+          "deexcitation_process_id": "deexc:ArII:T03->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.22069935454816886
         },
         {
           "low": "ArII:T02",
           "high": "ArII:T03",
+          "deexcitation_process_id": "deexc:ArII:T03->ArII:T02",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.23319158970277945
         },
         {
           "low": "ArII:T01",
           "high": "ArII:T08",
+          "deexcitation_process_id": "deexc:ArII:T08->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.44938085703924774
         },
         {
           "low": "ArII:T02",
           "high": "ArII:T08",
+          "deexcitation_process_id": "deexc:ArII:T08->ArII:T02",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.45820731426681366
         }
@@ -54,36 +70,53 @@
       "excluded_reasons": {
         "node_detailed_balance_deviation": 1104
       },
+      "excluded_by_category": {
+        "aggregated_superlevel_effective": 606,
+        "pre_existing_pair": 498
+      },
+      "excluded_aggregated_superlevel_effective_pair_count": 606,
+      "excluded_pre_existing_pair_count": 498,
+      "aggregated_superlevel_pairs_reconstructed": 0,
       "max_grid_relative_error_of_consistent_pairs": 9.673680188538124e-15,
       "rel_tol": 1e-08,
       "excluded_examples": [
         {
           "low": "ArII:T01",
           "high": "ArII:T02",
+          "deexcitation_process_id": "deexc:ArII:T02->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.016291207799569905
         },
         {
           "low": "ArII:T01",
           "high": "ArII:T03",
+          "deexcitation_process_id": "deexc:ArII:T03->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.22069935454816886
         },
         {
           "low": "ArII:T02",
           "high": "ArII:T03",
+          "deexcitation_process_id": "deexc:ArII:T03->ArII:T02",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.23319158970277945
         },
         {
           "low": "ArII:T01",
           "high": "ArII:T08",
+          "deexcitation_process_id": "deexc:ArII:T08->ArII:T01",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.44938085703924774
         },
         {
           "low": "ArII:T02",
           "high": "ArII:T08",
+          "deexcitation_process_id": "deexc:ArII:T08->ArII:T02",
+          "category": "pre_existing_pair",
           "reason": "node_detailed_balance_deviation",
           "max_relative_error": 0.45820731426681366
         }
@@ -463,6 +496,7 @@
   "checks": {
     "explicit_model_has_consistent_pairs": true,
     "reduced_model_aggregated_pairs_excluded": true,
+    "no_aggregated_superlevel_pair_reconstructed": true,
     "on_grid_node_reconstruction_matches_default": true,
     "off_grid_differences_quantified": true,
     "all_solutions_accepted": true

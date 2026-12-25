@@ -116,7 +116,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         }
     checks = {
         "explicit_model_has_consistent_pairs": pairing_info["M2E20_explicit"]["consistent_pair_count"] > 0,
-        "reduced_model_aggregated_pairs_excluded": pairing_info["M2R20_reduced"]["excluded_pair_count"] > 0,
+        "reduced_model_aggregated_pairs_excluded": pairing_info["M2R20_reduced"]["excluded_aggregated_superlevel_effective_pair_count"] > 0,
+        "no_aggregated_superlevel_pair_reconstructed": all(info["aggregated_superlevel_pairs_reconstructed"] == 0 for info in pairing_info.values()),
         "on_grid_node_reconstruction_matches_default": all(per_case["fixed_ne_Te1.5"]["charge_fraction_max_abs_change_pp"] < 1e-6 for per_case in cases.values()),
         "off_grid_differences_quantified": all(summary_rows[name]["max_abs_fraction_change_pp_offgrid"] >= 0 for name in cases),
         "all_solutions_accepted": all(row["criteria"] is not None for per_case in cases.values() for row in per_case.values()),

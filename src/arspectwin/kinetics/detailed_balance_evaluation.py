@@ -63,29 +63,34 @@ def find_detailed_balance_pairs(dataset: AtomicKineticDataset, *, rel_tol: float
     pairs: list[DetailedBalancePair] = []
     excluded: list[dict[str, Any]] = []
     max_consistent_error = 0.0
+
+    def _category(deexc: Any) -> str:
+        return "aggregated_superlevel_effective" if deexc.process_id.startswith("crv13_super_reduced") else "pre_existing_pair"
+
     for (low_id, high_id), exc in excitations.items():
         deexc = deexcitations.get((high_id, low_id))
         if deexc is None:
             continue
         gap = float(levels[high_id].energy_eV) - float(levels[low_id].energy_eV)
         g_low, g_up = int(levels[low_id].degeneracy), int(levels[high_id].degeneracy)
+        base_record = {"low": low_id, "high": high_id, "deexcitation_process_id": deexc.process_id, "category": _category(deexc)}
         if gap <= 0 or g_low <= 0 or g_up <= 0:
-            excluded.append({"low": low_id, "high": high_id, "reason": "non_positive_gap_or_degeneracy"})
+            excluded.append({**base_record, "reason": "non_positive_gap_or_degeneracy"})
             continue
         grid_exc = np.asarray(exc.grid_eV, dtype=np.float64)
         grid_deexc = np.asarray(deexc.grid_eV, dtype=np.float64)
         if grid_exc.shape != grid_deexc.shape or not np.allclose(grid_exc, grid_deexc, rtol=0.0, atol=1e-12):
-            excluded.append({"low": low_id, "high": high_id, "reason": "grid_mismatch"})
+            excluded.append({**base_record, "reason": "grid_mismatch"})
             continue
         k_exc = np.asarray(exc.values_si(), dtype=np.float64)
         k_deexc = np.asarray(deexc.values_si(), dtype=np.float64)
         if np.any(k_exc < 0) or np.any(k_deexc < 0):
-            excluded.append({"low": low_id, "high": high_id, "reason": "negative_rate"})
+            excluded.append({**base_record, "reason": "negative_rate"})
             continue
         expected = (g_low / g_up) * np.exp(gap / grid_exc) * k_exc
         positive = expected > 0
         if np.any(positive & (k_deexc <= 0)) or np.any((~positive) & (k_deexc > 0)):
-            excluded.append({"low": low_id, "high": high_id, "reason": "zero_pattern_mismatch"})
+            excluded.append({**base_record, "reason": "zero_pattern_mismatch"})
             continue
         rel_error = float(np.max(np.abs(k_deexc[positive] - expected[positive]) / expected[positive])) if np.any(positive) else 0.0
         if rel_error <= rel_tol:
@@ -96,7 +101,9 @@ def find_detailed_balance_pairs(dataset: AtomicKineticDataset, *, rel_tol: float
             ))
             max_consistent_error = max(max_consistent_error, rel_error)
         else:
-            excluded.append({"low": low_id, "high": high_id, "reason": "node_detailed_balance_deviation", "max_relative_error": rel_error})
+            excluded.append({**base_record, "reason": "node_detailed_balance_deviation", "max_relative_error": rel_error})
+    excluded_categories = sorted({item["category"] for item in excluded})
+    aggregated_reconstructed = sum(1 for pair in pairs if pair.deexcitation_process_id.startswith("crv13_super_reduced"))
     info = {
         "consistent_pair_count": len(pairs),
         "excluded_pair_count": len(excluded),
@@ -104,6 +111,12 @@ def find_detailed_balance_pairs(dataset: AtomicKineticDataset, *, rel_tol: float
             reason: sum(1 for item in excluded if item["reason"] == reason)
             for reason in sorted({item["reason"] for item in excluded})
         },
+        "excluded_by_category": {
+            category: sum(1 for item in excluded if item["category"] == category) for category in excluded_categories
+        },
+        "excluded_aggregated_superlevel_effective_pair_count": sum(1 for item in excluded if item["category"] == "aggregated_superlevel_effective"),
+        "excluded_pre_existing_pair_count": sum(1 for item in excluded if item["category"] == "pre_existing_pair"),
+        "aggregated_superlevel_pairs_reconstructed": aggregated_reconstructed,
         "max_grid_relative_error_of_consistent_pairs": max_consistent_error,
         "rel_tol": rel_tol,
         "excluded_examples": excluded[:5],

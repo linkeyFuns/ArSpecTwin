@@ -36,28 +36,23 @@ def _load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _flux_budget(dataset: AtomicKineticDataset, solved: dict[str, Any]) -> dict[str, float]:
-    levels = {lv.level_id: lv for lv in dataset.snapshot.levels}
+def _flux_budget(dataset: AtomicKineticDataset, solved: dict[str, Any]) -> dict[str, Any]:
+    """Sum recombination flux over all mechanisms and final species (same scope as M4-05 regression)."""
     pops = {sid: float(solved["population_array_m3"][i]) for i, sid in enumerate(solved["state_ids"])}
     te = float(solved["te_eV"])
     ne = float(solved["ne_m3"])
-    budget = {"RR_total": 0.0, "DR_total": 0.0, "TBR_total": 0.0}
+    budget: dict[str, Any] = {"RR_total": 0.0, "DR_total": 0.0, "TBR_total": 0.0}
     for proc in dataset.processes:
         if proc.kind != "recombination":
             continue
         mech = proc.recombination_mechanism
         if mech not in ("radiative", "dielectronic", "three_body"):
             continue
-        if mech == "radiative" and not (levels[proc.from_level_id].species == "ArII" and levels[proc.to_level_id].species == "ArI"):
-            continue
-        if mech == "three_body" and levels[proc.to_level_id].species != "ArI":
-            continue
-        if mech == "dielectronic" and levels[proc.to_level_id].species != "ArI":
-            continue
         rate_s = evaluate_kinetic_process(proc, te).per_second(ne)
         budget[{"radiative": "RR_total", "dielectronic": "DR_total", "three_body": "TBR_total"}[mech]] += rate_s * pops.get(proc.from_level_id, 0.0)
     budget["total_recombination_flux"] = budget["RR_total"] + budget["DR_total"] + budget["TBR_total"]
     budget["DR_share_of_total_recombination_flux"] = budget["DR_total"] / max(budget["total_recombination_flux"], 1e-300)
+    budget["scope"] = "all recombination mechanisms and final species (consistent with M4-05 regression flux budget)"
     return budget
 
 
@@ -107,7 +102,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "no_state_resolved_low_energy_dr_source_locally": len(state_resolved_sources) == 0 and "ADF09" in json.dumps(prior.get("AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json", {}), ensure_ascii=False),
         "akd95_low_energy_fac_status_recorded": prior.get("AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json", {}).get("status") == "PARTIAL_BLOCKED_NIST_ENERGY_SHIFT",
         "dr_flux_share_quantified": all(row["flux_budget"]["DR_share_of_total_recombination_flux"] >= 0 for row in condition_rows.values()),
-        "no_blind_destination_allocation": True,
+        "no_dr_process_targets_explicit_high_or_superlevel": sum(1 for p in dr_processes if p.to_level_id in new_ids or p.to_level_id in super_ids) == 0,
     }
     summary = {
         "milestone": "CR v1.3 M4-06 low-energy dielectronic recombination final-state audit (no fabricated allocation; Arnold total constraint retained)",

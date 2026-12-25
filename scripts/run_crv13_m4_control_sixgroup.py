@@ -57,15 +57,20 @@ def _conditions() -> list[dict[str, Any]]:
 
 
 def _build_sixgroup_control(old_e20: AtomicKineticDataset, m2_e20: AtomicKineticDataset) -> tuple[AtomicKineticDataset, dict[str, Any]]:
+    """Old five-group model + every M2 process missing from it, so unified - control is pure rate replacement."""
     level_cfg = {lv.level_id: _norm(lv.configuration) for lv in old_e20.snapshot.levels}
-    six_processes = []
+    old_keys = {(p.kind, p.from_level_id, p.to_level_id) for p in old_e20.processes}
+    added = []
+    added_six = 0
+    added_other = 0
     for proc in m2_e20.processes:
-        if not proc.process_id.startswith("crv13_m2_fac_"):
+        if (proc.kind, proc.from_level_id, proc.to_level_id) in old_keys:
             continue
+        added.append(proc.model_dump(mode="json"))
         if level_cfg.get(proc.from_level_id) in SIX_GROUP_CONFIGS or level_cfg.get(proc.to_level_id) in SIX_GROUP_CONFIGS:
-            six_processes.append(proc.model_dump(mode="json"))
-    existing_ids = {p.process_id for p in old_e20.processes}
-    added = [p for p in six_processes if p["process_id"] not in existing_ids]
+            added_six += 1
+        else:
+            added_other += 1
     payload = old_e20.model_dump(mode="json")
     payload["snapshot"]["snapshot_id"] = "crv13-m4-sixgroup-control-explicit-v1.0.0"
     payload["processes"] = [p.model_dump(mode="json") for p in old_e20.processes] + added
@@ -75,7 +80,13 @@ def _build_sixgroup_control(old_e20: AtomicKineticDataset, m2_e20: AtomicKinetic
             payload["snapshot"]["sources"].append(src.model_dump(mode="json"))
             sources.add(src.source_id)
     dataset = AtomicKineticDataset.model_validate(payload)
-    return dataset, {"added_processes": len(added), "expected_added": 2 * 18200, "level_count": len(dataset.snapshot.levels), "process_count": len(dataset.processes)}
+    meta = {
+        "added_processes": len(added), "expected_added": 2 * 18200 + 2 * 31,
+        "added_six_group_processes": added_six, "added_other_old_group_to_new_20p_processes": added_other,
+        "old_process_count": len(old_e20.processes), "old_unique_pair_count": len(old_keys),
+        "level_count": len(dataset.snapshot.levels), "process_count": len(dataset.processes),
+    }
+    return dataset, meta
 
 
 def _select(result: dict[str, Any]) -> dict[str, Any]:
@@ -196,16 +207,18 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 "all_criteria_met": r["all_criteria_met"],
             }
     model_counts = {name: {"levels": len(ds.snapshot.levels), "transitions": len(ds.snapshot.transitions), "processes": len(ds.processes)} for name, ds in models.items()}
+    control_keys = {(p.kind, p.from_level_id, p.to_level_id) for p in control_e20.processes}
+    unified_keys = {(p.kind, p.from_level_id, p.to_level_id) for p in m2_e20.processes}
+    old_keys = {(p.kind, p.from_level_id, p.to_level_id) for p in old_e20.processes}
     checks = {
-        "control_added_exactly_six_group_processes": control_meta["added_processes"] == control_meta["expected_added"] == 36400,
-        "control_keeps_old_five_group_processes": len(models["ControlE20_sixgroupAdd"].processes) == len(old_e20.processes) + 36400 and len(old_e20.processes) == 35825,
-        "unified_minus_control_replaces_only_overlap": len(m2_e20.processes) - len(control_e20.processes) == 2 * (26260 - 18200 - 8029),
+        "control_added_missing_processes_and_kept_old": control_meta["added_processes"] == control_meta["expected_added"] == 36462 and control_meta["added_six_group_processes"] == 36400 and control_meta["added_other_old_group_to_new_20p_processes"] == 62 and len(old_e20.processes) == 35825,
+        "unified_minus_control_replaces_only_overlap": len(control_e20.processes) == len(m2_e20.processes) == 72287 and control_keys == unified_keys and len(control_keys & old_keys) == len(old_keys),
         "all_models_solved_12_conditions": all(len(results[n]) == 12 for n in models),
         "all_solver_acceptance_ok": all(row["solution_acceptance"]["full_matrix_residual_ok"] and row["solution_acceptance"]["nonnegative_ok"] and row["solution_acceptance"]["particle_number_conservation_ok"] for per in results.values() for row in per.values()),
         "both_effects_quantified": all(label in comparisons for label in ("explicit_missing_process_effect_control_minus_old", "explicit_structure_replacement_effect_unified_minus_control")),
     }
     summary = {
-        "milestone": "CR v1.3 M4-03 six-group-add control vs unified 11-group CE replacement (independent quantification of missing-process and structure-replacement effects)",
+        "milestone": "CR v1.3 M4-03 control (old 5-group + all missing M2 processes) vs unified 11-group CE replacement (independent quantification of missing-process and structure-replacement effects)",
         "date": "2026-12-26", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
         "model_counts": model_counts, "solve_seconds": seconds,
@@ -215,7 +228,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
-            "Control model adds the six previously missing lower-state groups using the M2 chunk-structure CE rates while keeping the original 5-group CE processes unchanged.",
+            "Control model keeps the original 5-group CE processes unchanged and adds every M2 process missing from it: 36,400 six-group processes plus 62 processes (31 pairs) from old-group configurations to the new CRV13_20p_tj0_r2 state that the old 5-group model lacked. Unified minus control therefore replaces only overlapping process rates.",
             "All results are theoretical research candidates; structural sensitivities, not experimental validation or confidence intervals.",
         ],
     }

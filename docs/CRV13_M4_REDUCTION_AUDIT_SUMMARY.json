@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M4-04 reduced-model consistency audit: degeneracy, effective energy and dropped non-positive-gap transitions impact",
   "date": "2026-12-26",
-  "run_id": "86c1e5e56c95",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_reduction_audit-86c1e5e56c95",
-  "elapsed_s": 180.79322839999804,
+  "run_id": "f664b2fd9942",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_reduction_audit-f664b2fd9942",
+  "elapsed_s": 237.65111259999685,
   "research_only": true,
   "production_admission": false,
   "superlevel_degeneracy_and_effective_energy": [
@@ -393,9 +393,15 @@
       }
     ],
     "aggregated_a_sum_of_dropped": 74024.53723952774,
-    "representable_explicit_band_radiative_a_sum": 7088861.030668646,
-    "dropped_a_share_of_representable_band_radiative_a": 0.010334457606188679,
-    "note": "These transitions connect explicit states whose energies overlap across adjacent n bands; with a single energy per superlevel (base or degeneracy-weighted mean) the band ordering has a non-positive gap, so they cannot be represented as positive-energy transitions in a statistical-weight reduced model. They are quantified here by A sum and flux share instead of being forced into an invalid variant."
+    "dropped_both_super_weighted_a_sum": 74020.15771013281,
+    "representable_both_super_weighted_a_sum": 97315.60025331573,
+    "dropped_weighted_a_share_of_highhigh_band": 0.43201815306950525,
+    "dropped_both_super_unweighted_a_sum": 4505791.395863418,
+    "representable_both_super_unweighted_a_sum": 7088861.030668639,
+    "dropped_unweighted_a_share_of_highhigh_band": 0.38860944081021437,
+    "dropped_to_crv11_levels_weighted_a_sum": 4.379529394922429,
+    "weight_basis": "weighted A uses the reduced-model source statistical weight deg_up/group_deg (emission A of the reduced high-high band); unweighted A is the raw explicit sum. Share scope: transitions between two of the six n=11-20 superlevels.",
+    "note": "These transitions connect explicit states whose energies overlap across adjacent n bands; with a single energy per superlevel (base or degeneracy-weighted mean) the band ordering has a non-positive gap, so they cannot be represented as positive-energy transitions in a statistical-weight reduced model. The dropped weighted A is a sizeable fraction of the high-high reduced band radiative A, but the actual radiative-flux share on key conditions is tiny (reported separately as dropped_transition_flux_share); they are quantified by A and flux share instead of being forced into an invalid variant."
   },
   "model_counts": {
     "M2R20_baseline": {
@@ -410,8 +416,8 @@
     }
   },
   "solve_seconds": {
-    "M2R20_baseline": 49.55117310001515,
-    "M2R20_degbase_variant": 51.47297470003832
+    "M2R20_baseline": 77.79204649996245,
+    "M2R20_degbase_variant": 53.98971710004844
   },
   "variant_summary": {
     "M2R20_degbase_variant": {
@@ -805,7 +811,8 @@
     "variants_solved_12_conditions": true,
     "all_solver_acceptance_ok": true,
     "dropped_transitions_quantified": true,
-    "degbase_variant_differs_only_in_weights": true
+    "dropped_share_basis_consistent": true,
+    "degbase_override_applied_to_mismatched_superlevels": true
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [

@@ -178,6 +178,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         })
     checks = {
         "missing_pairs_enumerated": sum(len(v) for v in missing_by_class_pair.values()) > 0,
+        "pair_enumeration_closes": existing_pair_count + sum(len(v) for v in missing_by_class_pair.values()) == len(explicit_ids) * (len(explicit_ids) - 1) // 2,
         "hi_base_to_hi_fg_pairs_quantified": len(missing_by_class_pair.get(("HI_BASE", "HI_FG"), [])) + len(missing_by_class_pair.get(("HI_FG", "HI_BASE"), [])) == 12384,
         "priority_computed_for_key_conditions": all(label in condition_out for _m, _t, _n, label in KEY_CONDITIONS),
         "screening_is_pair_level": all("top_30_missing_pairs" in v and len(v["top_30_missing_pairs"]) > 0 for v in condition_out.values()),
@@ -186,7 +187,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "milestone": "CR v1.3 M4-01 pair-level missing-channel priority screening (counts, gaps, populations, turnover-ratio proxy)",
         "date": "2026-12-26", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
-        "explicit_state_count": len(explicit_ids), "existing_excitation_pairs": existing_exc_total,
+        "explicit_state_count": len(explicit_ids), "existing_excitation_pairs": existing_pair_count,
+        "dataset_excitation_process_count_all_species": existing_exc_total,
         "missing_excitation_pairs_total": sum(len(v) for v in missing_by_class_pair.values()),
         "missing_class_pair_summary": class_summary,
         "conditions": condition_out,
@@ -210,6 +212,7 @@ def main() -> int:
     print(json.dumps({
         "run_id": s["run_id"], "status": s["status"], "checks": s["checks"],
         "explicit_state_count": s["explicit_state_count"], "existing_pairs": s["existing_excitation_pairs"],
+        "dataset_excitation_processes_all_species": s["dataset_excitation_process_count_all_species"],
         "missing_total": s["missing_excitation_pairs_total"],
         "class_summary": s["missing_class_pair_summary"][:12],
         "top_pairs_Te1p5_ne1e18": [(p["from_state"], p["to_state"], p["from_class"], p["to_class"], round(p["gap_eV"], 3), f"{p['proxy_flux_m-3_s-1']:.2e}") for p in s["conditions"]["fixed_Te1.5_ne1e+18"]["top_30_missing_pairs"][:10]],

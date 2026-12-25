@@ -22,7 +22,11 @@ def test_m4_missing_channel_priority_if_present() -> None:
     s = _load("docs/CRV13_M4_MISSING_CHANNEL_PRIORITY_SUMMARY.json")
     assert s["status"] == "PASS_RESEARCH_CANDIDATE"
     assert all(s["checks"].values())
+    assert s["existing_excitation_pairs"] == 33405
+    assert s["dataset_excitation_process_count_all_species"] == 34496
+    assert s["existing_excitation_pairs"] + s["missing_excitation_pairs_total"] == 505 * 504 // 2 == 127260
     assert s["missing_excitation_pairs_total"] == 93855
+    assert s["checks"]["pair_enumeration_closes"] is True
     summary = {(r["from_class"], r["to_class"]): r for r in s["missing_class_pair_summary"]}
     assert summary[("HI_BASE", "HI_FG")]["missing_pairs"] == 11732
     assert summary[("HI_FG", "HI_BASE")]["missing_pairs"] == 652
@@ -61,10 +65,14 @@ def test_m4_control_sixgroup_if_present() -> None:
     assert all(s["checks"].values())
     counts = s["model_counts"]
     assert counts["OldE20_5groupCE"]["processes"] == 35825
-    assert counts["ControlE20_sixgroupAdd"]["processes"] == 72225
+    assert counts["ControlE20_sixgroupAdd"]["processes"] == 72287
     assert counts["M2E20_unified11group"]["processes"] == 72287
     assert counts["OldR20_5groupCE"]["processes"] == 18615
     assert counts["ControlR20_sixgroupAdd"]["processes"] == 19455
+    assert counts["M2R20_unified11group"]["processes"] == 19455
+    cmeta = s["control_construction"]["explicit"]
+    assert cmeta["added_processes"] == 36462 and cmeta["added_six_group_processes"] == 36400 and cmeta["added_other_old_group_to_new_20p_processes"] == 62
+    assert s["checks"]["unified_minus_control_replaces_only_overlap"] is True
     missing_effect = s["key_condition_summary"]["explicit_missing_process_effect_control_minus_old"]["quasineutral_Te1.5"]
     structure_effect = s["key_condition_summary"]["explicit_structure_replacement_effect_unified_minus_control"]["quasineutral_Te1.5"]
     total_effect = s["key_condition_summary"]["explicit_total_unified_minus_old"]["quasineutral_Te1.5"]
@@ -103,7 +111,14 @@ def test_m4_reduction_audit_if_present() -> None:
     assert all(r["effective_energy_shift_eV"] < 0 for r in table.values())
     dropped = s["dropped_transition_stats"]
     assert len(dropped["aggregated_super_pairs"]) == 28 and dropped["dropped_explicit_transition_count"] == 6953
-    assert 0 < dropped["dropped_a_share_of_representable_band_radiative_a"] < 0.05
+    assert dropped["dropped_weighted_a_share_of_highhigh_band"] == pytest.approx(
+        dropped["dropped_both_super_weighted_a_sum"] / (dropped["representable_both_super_weighted_a_sum"] + dropped["dropped_both_super_weighted_a_sum"]), rel=1e-9
+    )
+    assert dropped["dropped_unweighted_a_share_of_highhigh_band"] == pytest.approx(
+        dropped["dropped_both_super_unweighted_a_sum"] / (dropped["representable_both_super_unweighted_a_sum"] + dropped["dropped_both_super_unweighted_a_sum"]), rel=1e-9
+    )
+    assert dropped["dropped_weighted_a_share_of_highhigh_band"] == pytest.approx(0.4320, abs=0.002)
+    assert dropped["dropped_unweighted_a_share_of_highhigh_band"] == pytest.approx(0.3886, abs=0.002)
     for row in s["dropped_transition_flux_share"]:
         assert 0 <= row["dropped_flux_over_high_state_total_radiative"] < 0.01
     variant = s["variant_summary"]["M2R20_degbase_variant"]
@@ -119,6 +134,10 @@ def test_m4_detailed_balance_summary_if_present() -> None:
     assert all(s["checks"].values())
     assert s["pairing_info"]["M2E20_explicit"]["consistent_pair_count"] > 0
     assert s["pairing_info"]["M2R20_reduced"]["excluded_pair_count"] > 0
+    reduced_pairing = s["pairing_info"]["M2R20_reduced"]
+    assert reduced_pairing["excluded_by_category"] == {"aggregated_superlevel_effective": 606, "pre_existing_pair": 498}
+    assert reduced_pairing["aggregated_superlevel_pairs_reconstructed"] == 0
+    assert s["pairing_info"]["M2E20_explicit"]["excluded_by_category"] == {"pre_existing_pair": 498}
     explicit = s["summary_by_model"]["M2E20_explicit"]
     assert explicit["grid_node_Te1p5_max_abs_fraction_change_pp"] < 1e-6
     assert 0.001 < explicit["max_abs_fraction_change_pp_offgrid"] < 0.2

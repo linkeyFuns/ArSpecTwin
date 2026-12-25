@@ -124,6 +124,8 @@ def run_study(
     explicit_model: str = "E20_explicit_n11_20",
     reduced_model: str = "R20_reduced_n11_20",
     tracked_path: Path | None = None,
+    milestone: str = "CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)",
+    run_date: str = "2026-12-25",
 ) -> dict[str, Any]:
     started = time.perf_counter()
     run_id, out_dir = new_run_dir("crv13_m3_exact_reduction", run_id)
@@ -244,8 +246,8 @@ def run_study(
         "statistical_weight_reduction_error_quantified": all("charge_fraction_max_change_pp" in row["statistical_weight_reduction_R20_vs_explicit_fixed_baseline_ne"] for row in condition_results.values()),
     }
     summary = {
-        "milestone": "CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)",
-        "date": "2026-12-25", "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
+        "milestone": milestone,
+        "date": run_date, "run_id": run_id, "output_root": out_dir.relative_to(ROOT).as_posix(),
         "elapsed_s": time.perf_counter() - started, "research_only": True, "production_admission": False,
         "assembly_summary": assembly_file.relative_to(ROOT).as_posix(),
         "explicit_model": explicit_model, "reduced_model": reduced_model,
@@ -270,6 +272,8 @@ def main() -> int:
     parser.add_argument("--explicit-model", default="E20_explicit_n11_20")
     parser.add_argument("--reduced-model", default="R20_reduced_n11_20")
     parser.add_argument("--tracked", default=None)
+    parser.add_argument("--milestone", default="CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)")
+    parser.add_argument("--date", default="2026-12-25")
     args = parser.parse_args()
     s = run_study(
         args.run_id,
@@ -277,6 +281,8 @@ def main() -> int:
         explicit_model=args.explicit_model,
         reduced_model=args.reduced_model,
         tracked_path=Path(args.tracked) if args.tracked else None,
+        milestone=args.milestone,
+        run_date=args.date,
     )
     print(json.dumps({
         "run_id": s["run_id"], "status": s["status"], "checks": s["checks"],

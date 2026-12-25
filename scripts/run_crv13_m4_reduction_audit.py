@@ -107,6 +107,10 @@ def _dropped_transition_stats(base: AtomicKineticDataset, explicit: AtomicKineti
     explicit_energy = {lv.level_id: float(lv.energy_eV) for lv in explicit.snapshot.levels}
     base_energy = {lv.level_id: float(lv.energy_eV) for lv in base.snapshot.levels}
     accum: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: {"a": 0.0, "a_gap": 0.0, "rows": 0.0, "min_gap": 1e9, "max_gap": -1e9})
+    dropped_weighted_both = 0.0
+    dropped_unweighted_both = 0.0
+    representable_weighted_both = 0.0
+    representable_unweighted_both = 0.0
     for tr in explicit.snapshot.transitions:
         up, lo = tr.upper_level_id, tr.lower_level_id
         if up not in state_to_super and lo not in state_to_super:
@@ -114,12 +118,21 @@ def _dropped_transition_stats(base: AtomicKineticDataset, explicit: AtomicKineti
         m_up, m_lo = state_to_super.get(up, up), state_to_super.get(lo, lo)
         if m_up == m_lo:
             continue
-        if m_up not in base_energy or m_lo not in base_energy or base_energy[m_up] - base_energy[m_lo] > 0:
+        if m_up not in base_energy or m_lo not in base_energy:
             continue
         weight = (deg_of[up] / group_deg[state_to_super[up]]) if up in state_to_super else 1.0
         gap = explicit_energy[up] - explicit_energy[lo]
         if gap <= 0:
             continue
+        both_super = m_up in SUP_ALL and m_lo in SUP_ALL
+        if base_energy[m_up] - base_energy[m_lo] > 0:
+            if both_super:
+                representable_weighted_both += weight * float(tr.einstein_a_s)
+                representable_unweighted_both += float(tr.einstein_a_s)
+            continue
+        if both_super:
+            dropped_weighted_both += weight * float(tr.einstein_a_s)
+            dropped_unweighted_both += float(tr.einstein_a_s)
         weighted_a = weight * float(tr.einstein_a_s)
         accum[(m_up, m_lo)]["a"] += weighted_a
         accum[(m_up, m_lo)]["a_gap"] += weighted_a * gap
@@ -140,18 +153,19 @@ def _dropped_transition_stats(base: AtomicKineticDataset, explicit: AtomicKineti
             "effective_positive_gap_eV": float(item["a_gap"] / item["a"]),
             "min_explicit_gap_eV": float(item["min_gap"]), "max_explicit_gap_eV": float(item["max_gap"]),
         })
-    explicit_rad_high_a = sum(
-        float(tr.einstein_a_s) for tr in explicit.snapshot.transitions
-        if tr.upper_level_id in state_to_super and tr.lower_level_id in state_to_super
-        and base_energy.get(state_to_super[tr.upper_level_id], 0.0) > base_energy.get(state_to_super[tr.lower_level_id], 0.0)
-    )
     return {
         "dropped_explicit_transition_count": int(sum(item["rows"] for item in accum.values())),
         "aggregated_super_pairs": rows,
         "aggregated_a_sum_of_dropped": total_dropped_a,
-        "representable_explicit_band_radiative_a_sum": float(explicit_rad_high_a),
-        "dropped_a_share_of_representable_band_radiative_a": total_dropped_a / max(explicit_rad_high_a + total_dropped_a, 1e-300),
-        "note": "These transitions connect explicit states whose energies overlap across adjacent n bands; with a single energy per superlevel (base or degeneracy-weighted mean) the band ordering has a non-positive gap, so they cannot be represented as positive-energy transitions in a statistical-weight reduced model. They are quantified here by A sum and flux share instead of being forced into an invalid variant.",
+        "dropped_both_super_weighted_a_sum": dropped_weighted_both,
+        "representable_both_super_weighted_a_sum": representable_weighted_both,
+        "dropped_weighted_a_share_of_highhigh_band": dropped_weighted_both / max(representable_weighted_both + dropped_weighted_both, 1e-300),
+        "dropped_both_super_unweighted_a_sum": dropped_unweighted_both,
+        "representable_both_super_unweighted_a_sum": representable_unweighted_both,
+        "dropped_unweighted_a_share_of_highhigh_band": dropped_unweighted_both / max(representable_unweighted_both + dropped_unweighted_both, 1e-300),
+        "dropped_to_crv11_levels_weighted_a_sum": total_dropped_a - dropped_weighted_both,
+        "weight_basis": "weighted A uses the reduced-model source statistical weight deg_up/group_deg (emission A of the reduced high-high band); unweighted A is the raw explicit sum. Share scope: transitions between two of the six n=11-20 superlevels.",
+        "note": "These transitions connect explicit states whose energies overlap across adjacent n bands; with a single energy per superlevel (base or degeneracy-weighted mean) the band ordering has a non-positive gap, so they cannot be represented as positive-energy transitions in a statistical-weight reduced model. The dropped weighted A is a sizeable fraction of the high-high reduced band radiative A, but the actual radiative-flux share on key conditions is tiny (reported separately as dropped_transition_flux_share); they are quantified by A and flux share instead of being forced into an invalid variant.",
     }
 
 
@@ -256,12 +270,14 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "max_net_high_effective_rate_abs_relative_change_over_12": max(r["net_high_effective_rate_abs_relative_change"] for r in rows if r["net_high_effective_rate_abs_relative_change"] is not None),
             "key_conditions": {r["condition"]: {k: r[k] for k in ("charge_fraction_max_abs_change_pp", "fraction_delta_signed_pp", "visible_NIR_abs_relative_change", "net_high_effective_rate_abs_relative_change", "all_criteria_met")} for r in rows if r["condition"] in KEY_CONDITIONS},
         }
+    mismatched_superlevels = {row["superlevel"] for row in superlevel_rows if abs(int(row["degeneracy_mismatch"])) > 0}
     checks = {
         "degeneracy_table_present": len(superlevel_rows) == 6,
         "variants_solved_12_conditions": all(len(results[n]) == 12 for n in models),
         "all_solver_acceptance_ok": all(row["solution_acceptance"]["full_matrix_residual_ok"] and row["solution_acceptance"]["nonnegative_ok"] and row["solution_acceptance"]["particle_number_conservation_ok"] for per in results.values() for row in per.values()),
         "dropped_transitions_quantified": len(dropped_stats["aggregated_super_pairs"]) == 28 and dropped_stats["dropped_explicit_transition_count"] > 0,
-        "degbase_variant_differs_only_in_weights": any(abs(row["degeneracy_mismatch"]) > 0 for row in superlevel_rows),
+        "dropped_share_basis_consistent": 0 < dropped_stats["dropped_weighted_a_share_of_highhigh_band"] < 1 and 0 < dropped_stats["dropped_unweighted_a_share_of_highhigh_band"] < 1 and dropped_stats["dropped_both_super_weighted_a_sum"] > 0,
+        "degbase_override_applied_to_mismatched_superlevels": set(override) == mismatched_superlevels and all(degbase_meta["group_degeneracy"].get(key) == value for key, value in override.items()),
     }
     summary = {
         "milestone": "CR v1.3 M4-04 reduced-model consistency audit: degeneracy, effective energy and dropped non-positive-gap transitions impact",

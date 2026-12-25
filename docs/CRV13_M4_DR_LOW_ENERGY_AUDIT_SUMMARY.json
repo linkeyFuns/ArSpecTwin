@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M4-06 low-energy dielectronic recombination final-state audit (no fabricated allocation; Arnold total constraint retained)",
   "date": "2026-12-26",
-  "run_id": "f362021f1395",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_dr_audit-f362021f1395",
-  "elapsed_s": 51.69351770001231,
+  "run_id": "2c03cc28d6da",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_dr_audit-2c03cc28d6da",
+  "elapsed_s": 82.88016939995578,
   "research_only": true,
   "production_admission": false,
   "decision": "KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION",
@@ -178,11 +178,12 @@
       "te_eV": 1.5,
       "ne_m3": 1e+18,
       "flux_budget": {
-        "RR_total": 4.9317090302879994e+17,
-        "DR_total": 1.174731481473443e+16,
-        "TBR_total": 3.126290975686458e+17,
-        "total_recombination_flux": 8.175473154121802e+17,
-        "DR_share_of_total_recombination_flux": 0.014368972404749226
+        "RR_total": 4.9354094262480186e+17,
+        "DR_total": 1.1785447449518288e+16,
+        "TBR_total": 3.126291094749779e+17,
+        "total_recombination_flux": 8.17955499549298e+17,
+        "DR_share_of_total_recombination_flux": 0.014408421308998096,
+        "scope": "all recombination mechanisms and final species (consistent with M4-05 regression flux budget)"
       }
     },
     "quasineutral_Te1.5": {
@@ -190,11 +191,12 @@
       "te_eV": 1.5,
       "ne_m3": 7.355309307962482e+17,
       "flux_budget": {
-        "RR_total": 3.469471873011922e+17,
-        "DR_total": 8264272097287127.0,
-        "TBR_total": 1.61769358572398e+17,
-        "total_recombination_flux": 5.169808179708773e+17,
-        "DR_share_of_total_recombination_flux": 0.015985645521092953
+        "RR_total": 3.471935001581268e+17,
+        "DR_total": 8289654673415571.0,
+        "TBR_total": 1.617693644017157e+17,
+        "total_recombination_flux": 5.1725251923325805e+17,
+        "DR_share_of_total_recombination_flux": 0.016026320540117666,
+        "scope": "all recombination mechanisms and final species (consistent with M4-05 regression flux budget)"
       }
     }
   },
@@ -204,7 +206,7 @@
     "no_state_resolved_low_energy_dr_source_locally": true,
     "akd95_low_energy_fac_status_recorded": true,
     "dr_flux_share_quantified": true,
-    "no_blind_destination_allocation": true
+    "no_dr_process_targets_explicit_high_or_superlevel": true
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [

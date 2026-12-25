@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M4-02 targeted HI_BASE<->HI_FG FAC CE assembly into M2 explicit/reduced models",
   "date": "2026-12-26",
-  "run_id": "cc033f70fda8",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-cc033f70fda8",
-  "elapsed_s": 23.198987299983855,
+  "run_id": "6cd64220834d",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d",
+  "elapsed_s": 36.29499790002592,
   "research_only": true,
   "production_admission": false,
   "fac_inputs": {
@@ -167,28 +167,28 @@
   "expected_pairs_total": 12384,
   "models": {
     "M4E20_hh_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-cc033f70fda8/M4E20_hh_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4E20_hh_explicit_dataset.json",
       "dataset_sha256": "2b88b430757b541265c90551201adbbed1a5acb1a292111354b74cea2a444662",
       "level_count": 560,
       "transition_count": 86260,
       "process_count": 97055
     },
     "M4E15_hh_explicit": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-cc033f70fda8/M4E15_hh_explicit_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4E15_hh_explicit_dataset.json",
       "dataset_sha256": "3835c0f625e039c9628a97cfc5cdfbb456389d79e0e9093a4b9c0fbbb0f6a568",
       "level_count": 430,
       "transition_count": 46454,
       "process_count": 70015
     },
     "M4R20_hh_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-cc033f70fda8/M4R20_hh_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4R20_hh_reduced_dataset.json",
       "dataset_sha256": "730a3079a18166fffd1ff7bd85a3faca1148db1f22c9b17c2318ee19f2c06cf0",
       "level_count": 306,
       "transition_count": 22114,
       "process_count": 44223
     },
     "M4R15_hh_reduced": {
-      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-cc033f70fda8/M4R15_hh_reduced_dataset.json",
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4R15_hh_reduced_dataset.json",
       "dataset_sha256": "cb8783d928b889413d9ac8ef69d25644ea9c8a69e789006513c356a5f37b32a0",
       "level_count": 303,
       "transition_count": 21477,
@@ -230,6 +230,6 @@
     "CE rates are FAC distorted-wave theoretical research candidates; no experimental validation.",
     "Compact 161-169 level chunk structures contain the chunk HI_BASE configs plus all 12 HI_FG configs and the ground configuration; level counts per (configuration, 2J) match the 505-ArI-level fast structure exactly, so mapping is by configuration + 2J + energy rank with verified equal counts.",
     "Only HI_BASE<->HI_FG collisional excitation is added in M4-02; HI_SPD<->HI_FG and HI_SPD internal/f_g-internal classes remain uncomputed open boundaries.",
-    "A single FAC CETable call on the two configuration groups outputs all cross-pair blocks with internal energy ordering; chunks 0/1 used 161/167-level compact structures and chunks 2/3 were split into 71-73-level subgroup structures (12 HI_FG configs in three subgroups of four) with verified equal level counts per (configuration, 2J) and configuration + 2J + energy-rank mapping. Blocks whose compact-structure ordering is opposite to model energies (near-degenerate crossings) are reconstructed by detailed balance and counted explicitly."
+    "A single FAC CETable call on the two configuration groups outputs all cross-pair blocks with internal energy ordering; chunks 0/1 used 161/167-level compact structures and chunks 2/3 were split into 73-level subgroup structures (12 HI_FG configs in three subgroups of four) with verified equal level counts per (configuration, 2J) and configuration + 2J + energy-rank mapping. Blocks whose compact-structure ordering is opposite to model energies (near-degenerate crossings) are reconstructed by detailed balance and counted explicitly."
   ]
 }

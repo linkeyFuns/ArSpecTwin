@@ -48,7 +48,7 @@ def _collect() -> list[dict[str, Any]]:
     for name in SUMMARY_NAMES:
         add(f"docs/{name}", "tracked_summary", f"summary:{name}")
     # runner scripts/logs as provenance copies
-    for rel in ("scripts/fac_inputs/crv13_m4_ce_hh.py", "scripts/fac_inputs/crv13_m4_ce_hh_split.py", "scripts/fac_inputs/run_crv13_m4_ce_chunks.sh", "scripts/fac_inputs/run_crv13_m4_split_jobs.sh"):
+    for rel in ("scripts/fac_inputs/crv13_m4_ce_hh.py", "scripts/fac_inputs/crv13_m4_ce_hh_split.py", "scripts/fac_inputs/run_crv13_m4_ce_chunks.sh", "scripts/fac_inputs/run_crv13_m4_split_jobs.sh", "scripts/fac_inputs/run_crv13_m4_split_probes.sh"):
         add(rel, "fac_input_script", f"script:{rel}")
     return entries
 

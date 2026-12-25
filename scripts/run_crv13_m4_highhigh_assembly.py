@@ -286,7 +286,10 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "model_counts_expected": models["M4E20_hh_explicit"]["process_count"] == 97055 and models["M4R20_hh_reduced"]["process_count"] == 44223 and models["M4E15_hh_explicit"]["process_count"] == 70015 and models["M4R15_hh_reduced"]["process_count"] == 43599,
         "detailed_balance_recomputed": max(meta_e20["detailed_balance_max_relative_error"], meta_e15["detailed_balance_max_relative_error"], meta_r20["detailed_balance_max_relative_error"], meta_r15["detailed_balance_max_relative_error"]) < 1e-12,
         "base_and_fg_level_counts": (len(base_ids), len(fg_ids)) == (86, 144),
-        "all_levels_and_transitions_unchanged": all(models[n]["level_count"] == len(ds.snapshot.levels) for n, ds in datasets.items()),
+        "all_levels_and_transitions_unchanged": all(
+            ds.snapshot.levels == src.snapshot.levels and ds.snapshot.transitions == src.snapshot.transitions
+            for ds, src in zip(datasets.values(), (m2e20, m2e15, m2r20, m2r15), strict=True)
+        ),
     }
     summary = {
         "milestone": "CR v1.3 M4-02 targeted HI_BASE<->HI_FG FAC CE assembly into M2 explicit/reduced models",
@@ -303,7 +306,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "CE rates are FAC distorted-wave theoretical research candidates; no experimental validation.",
             "Compact 161-169 level chunk structures contain the chunk HI_BASE configs plus all 12 HI_FG configs and the ground configuration; level counts per (configuration, 2J) match the 505-ArI-level fast structure exactly, so mapping is by configuration + 2J + energy rank with verified equal counts.",
             "Only HI_BASE<->HI_FG collisional excitation is added in M4-02; HI_SPD<->HI_FG and HI_SPD internal/f_g-internal classes remain uncomputed open boundaries.",
-            "A single FAC CETable call on the two configuration groups outputs all cross-pair blocks with internal energy ordering; chunks 0/1 used 161/167-level compact structures and chunks 2/3 were split into 71-73-level subgroup structures (12 HI_FG configs in three subgroups of four) with verified equal level counts per (configuration, 2J) and configuration + 2J + energy-rank mapping. Blocks whose compact-structure ordering is opposite to model energies (near-degenerate crossings) are reconstructed by detailed balance and counted explicitly.",
+            "A single FAC CETable call on the two configuration groups outputs all cross-pair blocks with internal energy ordering; chunks 0/1 used 161/167-level compact structures and chunks 2/3 were split into 73-level subgroup structures (12 HI_FG configs in three subgroups of four) with verified equal level counts per (configuration, 2J) and configuration + 2J + energy-rank mapping. Blocks whose compact-structure ordering is opposite to model energies (near-degenerate crossings) are reconstructed by detailed balance and counted explicitly.",
         ],
     }
     write_json(out_dir / "summary.json", summary)

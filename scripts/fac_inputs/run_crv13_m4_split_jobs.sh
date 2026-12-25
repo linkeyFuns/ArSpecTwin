@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-ROOTDIR=/mnt/d/Dev/Projects/ArSpecTwin
+ROOTDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 d="$ROOTDIR/outputs/akd01-akd07/runs/crv13_m4_split_probe"
 mkdir -p "$d"
 cd "$d"

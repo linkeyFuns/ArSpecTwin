@@ -111,9 +111,13 @@ def test_aggregated_reduced_processes_are_not_blindly_overridden() -> None:
     e20 = AtomicKineticDataset.model_validate_json(e20_path.read_text(encoding="utf-8"))
     r20 = AtomicKineticDataset.model_validate_json(r20_path.read_text(encoding="utf-8"))
     pairs_e20, info_e20 = find_detailed_balance_pairs(e20)
-    _, info_r20 = find_detailed_balance_pairs(r20)
+    pairs_r20, info_r20 = find_detailed_balance_pairs(r20)
     assert info_e20["consistent_pair_count"] > 0
     # The statistical-weight reduced model has many aggregated effective pairs that do not satisfy pairwise node detailed balance.
     assert info_r20["excluded_pair_count"] > 0
-    assert info_r20["consistent_pair_count"] < info_e20["consistent_pair_count"]
-    assert any(pair.deexcitation_process_id.split(":")[0] == "deexcitation" or "deexcitation" in pair.deexcitation_process_id for pair in pairs_e20) or len(pairs_e20) > 0
+    assert info_r20["excluded_by_category"]["aggregated_superlevel_effective"] == 606
+    assert info_r20["excluded_by_category"]["pre_existing_pair"] == 498
+    assert info_r20["aggregated_superlevel_pairs_reconstructed"] == 0
+    assert all(not pair.deexcitation_process_id.startswith("crv13_super_reduced") for pair in pairs_r20)
+    assert all(not pair.deexcitation_process_id.startswith("crv13_super_reduced") for pair in pairs_e20)
+    assert len(pairs_r20) == info_r20["consistent_pair_count"] and len(pairs_e20) == info_e20["consistent_pair_count"]

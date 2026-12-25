@@ -1,9 +1,9 @@
 {
-  "milestone": "CR v1.3 M3-03 exact steady-state reduction cross-validation (E20 explicit, exact elimination, R20 statistical-weight reduced)",
-  "date": "2026-12-25",
-  "run_id": "6e0d9fd817b2",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m3_exact_reduction-6e0d9fd817b2",
-  "elapsed_s": 182.0405816999846,
+  "milestone": "CR v1.3 M4-04 exact steady-state reduction cross-validation on M2 models (M2E20 explicit, exact elimination, M2R20 statistical-weight reduced)",
+  "date": "2026-12-26",
+  "run_id": "15ee6a58ecc6",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m3_exact_reduction-15ee6a58ecc6",
+  "elapsed_s": 164.8474728000001,
   "research_only": true,
   "production_admission": false,
   "assembly_summary": "docs/CRV13_M2_ASSEMBLY_SUMMARY.json",
@@ -22,10 +22,10 @@
       "ne_relative_difference_exact_vs_explicit": 0.0,
       "explicit_solver_path": "population_constraint_qr",
       "timing_seconds": {
-        "components": 3.0939023999962956,
-        "explicit_full_solve": 3.200750500021968,
-        "exact_reduced_solve": 0.2337279999628663,
-        "superlevel_exact_reduction_solve": 0.502463600016199
+        "components": 2.2420810000039637,
+        "explicit_full_solve": 3.6135959000093862,
+        "exact_reduced_solve": 0.2942234000074677,
+        "superlevel_exact_reduction_solve": 0.5345740999910049
       },
       "exact_reduction_eliminated_n11_20": {
         "eliminated_state_count": 260,
@@ -88,10 +88,10 @@
       "ne_relative_difference_exact_vs_explicit": 0.0,
       "explicit_solver_path": "population_constraint_qr",
       "timing_seconds": {
-        "components": 2.5917609999887645,
-        "explicit_full_solve": 2.583320299978368,
-        "exact_reduced_solve": 0.11130440002307296,
-        "superlevel_exact_reduction_solve": 0.6025493000051938
+        "components": 2.546187400002964,
+        "explicit_full_solve": 3.084959900006652,
+        "exact_reduced_solve": 0.11629789997823536,
+        "superlevel_exact_reduction_solve": 0.6399922000127845
       },
       "exact_reduction_eliminated_n11_20": {
         "eliminated_state_count": 260,
@@ -154,10 +154,10 @@
       "ne_relative_difference_exact_vs_explicit": 4.902776822853898e-12,
       "explicit_solver_path": "population_constraint_qr",
       "timing_seconds": {
-        "components": 3.205702100007329,
-        "explicit_full_solve": 84.3937371999491,
-        "exact_reduced_solve": 24.625328100053594,
-        "superlevel_exact_reduction_solve": 0.7320501999929547
+        "components": 2.7885395000339486,
+        "explicit_full_solve": 70.70260279998183,
+        "exact_reduced_solve": 31.08504170004744,
+        "superlevel_exact_reduction_solve": 0.6245445999666117
       },
       "exact_reduction_eliminated_n11_20": {
         "eliminated_state_count": 260,
