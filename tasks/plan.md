@@ -1459,3 +1459,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 ## CR v1.2-rc 基准固化与误差处理登记（2026-12-25）
 
 - CR v1.2-rc 306 态基准 PASS_RESEARCH_CANDIDATE_CRV12；适用域 6/12；6 受限工况与误差边界；基线修正披露；低能 DR/AKD99/缺失 A 并行缺口记录；生产默认未改。
+
+## R1 全仓库架构收敛与科研基准整理登记（2026-12-25）
+
+- 范围：R1-01 盘点与迁移映射；R1-02 306 态高态角色纠错/统一求解与 12 工况重算（阈值不变、6/12 保持）；R1-03 L0–L6 能力下沉与活跃入口去私有依赖；R1-04 模型注册表/结构化工况匹配/CLI 固定默认；R1-05 文档与 19 项守卫增强；R1-06 数值等价、合成基准、全量验证、固定提交独立复审与合并顺序确认。
+- 验收证据：`docs/R1_ARCHITECTURE_INVENTORY.json`、`docs/R1_ARCHITECTURE_REPORT.zh.md`、`docs/CRV12_CONVERGENCE_SUMMARY.json`、`docs/CRV12_MODEL_SUMMARY.json`（版本哈希 `e3843137…d4e3`）、`configs/models/cr_model_registry_v1.0.0.json`、`tests/test_r1_architecture.py`。
+- 约束：不新增物理功能、不改生产默认/冻结契约/严格门禁、不上传受限数据、不自动合并 PR、不自动标记 reviewed、不强推/重写远端历史。

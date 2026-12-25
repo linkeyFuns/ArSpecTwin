@@ -1000,3 +1000,12 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 ## 2026-12-25 CR v1.2-rc 研究基准状态
 
 - CR v1.2-rc：306 态全 f_g 显式研究基准，版本哈希 `e33182f1...15d1`，严格适用域 6/12；6 受限工况明确（2 个 n≥11 s/p/d 超能级电荷耦合 + 4 个净高态相对判据），记录绝对净通量/gross 归一化误差与标记级联率；基线修正已披露，旧 CR v1.1 保留，未替换生产默认/未降门槛；并行物理缺口状态记录。
+
+## 2026-12-25 R1 全仓库架构收敛与科研基准整理状态
+
+- [x] R1-01 盘点：`docs/R1_ARCHITECTURE_INVENTORY.json` / `docs/R1_ARCHITECTURE_REPORT.zh.md`；153 个脚本分为权威活跃入口 3、共享能力 2、可复现历史 90、支持/历史 58；活跃入口及核心模块反向依赖历史脚本为 0；PR #60→#61→#62→#63 均 OPEN/MERGEABLE 堆叠，未合并/未重写远端。
+- [x] R1-02 纠错：显式角色 manifest 覆盖全部 256 Ar I（低 15/显式高 230 含 144 `ArI:CRV11_*`/超能级 11）；核心求解/指标统一；修正后 306 态 12 工况严格域仍 6/12，未扩大域；合成标签不变性测试通过。
+- [x] R1-03/R1-04：L0 `state_roles`、L1 `atomic_dataset_solver`、L2 `cr_observables`、L6 `cr_model_registry`/`cr_metrics`；`configs/models/cr_model_registry_v1.0.0.json` 登记 5 模型与显式角色；CLI 固定默认 `crv12_306state`；发布版本哈希 `e3843137…d4e3`，证据绑定修正后摘要；变体不继承主域。
+- [x] R1-05：README/ARCHITECTURE/project_status/TASKS/todo/plan/docs 索引与 R1 报告更新；19 项守卫增强第 13/14 项（活跃入口依赖、核心反向依赖、清单引用、身份、角色、适用域一致）。
+- [x] R1-06：164 态参考数值等价由 `test_crv1_closure.py` 复现（rel=1e-10）；新增 `tests/test_r1_architecture.py` 合成与身份基准；Ruff/mypy/定向 pytest/守卫/教材校验/前端构建与全量结果见 `tasks/todo.md`；独立只读复审待最终固定提交执行，合并顺序由负责人确认。
+- [ ] 未闭合：高密度/准中性 n≥11 s/p/d 高态耦合（6 个受限工况）；并行物理缺口不变；人工 reviewed 未自动标记。

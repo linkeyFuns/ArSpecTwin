@@ -4566,3 +4566,22 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 新增 `scripts/run_crv12_release.py`、`docs/CRV12_MODEL_SUMMARY.json`；采用 306 态全 f_g 显式候选为 CR v1.2-rc 研究基准，版本哈希 `e33182f1...15d1`；CR v1.1 164 态保留历史；明确披露旧→新基线修正（Te1.5 ne1e18 +3.96pp、quasiTe1.5 +5.61pp）。
 - 严格适用域 6/12：新增 fixed_Te1_ne1e18 通过；6 受限工况记录：fixed_Te1.5_ne1e18/quasiTe1.5 为剩余 n≥11 s/p/d 超能级电荷耦合（2.21/2.59pp 与 3.00/4.11pp），4 个仅净高态相对判据超限并记录绝对/gross 归一化误差（1.0%–7.3%）与标记级联率。
 - 并行物理缺口状态记录：低能 DR PARTIAL_BLOCKED、AKD99 11/12 歧义、缺失 A 19/16/4、实验未验证；未伪造数据。可运行入口默认支持 CRV12 清单。
+
+## 2026-12-25 R1 全仓库架构收敛与科研基准整理
+
+### 改动
+- 新增 `src/arspectwin/atomic/state_roles.py`、`src/arspectwin/spectra/cr_observables.py`、`src/arspectwin/simulate/cr_model_registry.py`、`src/arspectwin/simulate/cr_metrics.py`；重写 `src/arspectwin/kinetics/atomic_dataset_solver.py` 统一固定 ne/准中性核心求解；新增 `configs/models/cr_model_registry_v1.0.0.json`、`scripts/run_crv12_convergence.py`、`scripts/audit_r1_inventory.py`；重写 `scripts/crv1_run.py` 与 `scripts/run_crv12_release.py` 为注册表/核心绑定；更新修正后 `docs/CRV12_CONVERGENCE_SUMMARY.json`、`docs/CRV12_MODEL_SUMMARY.json`、R1 盘点/报告与文档；增强 `scripts/check_architecture_compliance.py` 第 13/14 守卫；更新 `tests/test_crv1_closure.py`、`tests/test_crv11_closure.py` 并新增 `tests/test_r1_architecture.py`。
+### 能力
+- 306 态高态分类修正为显式角色（低 15/显式高 230 含 144 个 `ArI:CRV11_*`/超能级 11），高态通量/标记级联/再电离与布居分数按真实角色统计；合成测试验证标签不变性。
+- 唯一权威执行路径：registry → 核心 solver/metrics/observables → CLI/验收/发布；CLI 默认固定 `crv12_306state`，结构化工况匹配，变体不继承主域；历史 164/53 态仅显式对照。
+- 修正后 306 态严格适用域仍 6/12（同 6 个通过/6 个受限），未更改阈值；发布版本哈希更新为 `e3843137…d4e3`；旧基线变化与新基线变化分开记录。
+### 命令与结果
+- （提交前最终执行回填）Ruff、mypy、定向 pytest、修正收敛/发布、盘点、架构守卫、教材校验、前端构建、全量测试结果；历史摘要测试与本地数据重放分离。
+### 科学影响
+- 修正低估高态通量/级联存活的科学 bug，不改变电荷分数与谱线辐射指标；严格适用域未扩大，高密度/准中性 n≥11 s/p/d 阻塞仍显式开放。
+- 纯重构保持 164 态参考数值等价（rel=1e-10）；未改物理公式、生产默认、冻结契约或严格门禁；未宣称实验验证。
+### 已知问题与未运行项
+- 6 个受限工况、低能 DR、AKD99 11/12 歧义、缺失 A、n≥11 s/p/d 显式 FAC 仍开放；无实验 E4–E6。
+- 独立只读复审需在最终固定提交上由全新会话执行；不自动标记 reviewed；PR #60–63 不自动合并。
+### 接续计划
+- 任务与起始提交：R1 最终固定提交（提交后填写）｜全新只读会话（模型 ID 由接手者核实）｜只读复审 + 定向/全量验证复核｜选择理由：修正高态分类、统一核心路径并改注册/版本身份，需固定提交独立审查｜交付与验收：R1 报告/盘点/摘要一致，Ruff/mypy/19 守卫/测试/教材/前端构建通过，无未登记私有依赖；下一步仅在负责人确认合并顺序后再决定高态阻塞计算。

@@ -73,20 +73,19 @@ def test_crv11_runnable_domain_flags_if_dataset_present() -> None:
     ds_path = ROOT / s["recommended_model"]["dataset_path"]
     if not ds_path.is_file():
         pytest.skip("local CR v1 dataset outputs not present in fresh clone")
-    from scripts.crv1_run import run_model
+    from scripts.crv1_run import run_condition
 
-    manifest = ROOT / "docs/CRV11_MODEL_SUMMARY.json"
-    primary = run_model(ds_path, s["model_hash"]["atomic_dataset_sha256"], 2.0, 1e17, "fixed_ne", 1e18, manifest_path=manifest)
+    primary = run_condition("crv1_164state", mode="fixed_ne", te_eV=2.0, ne_m3=1e17, total_ar_m3=1e18)
     assert primary["applicability_status"] == "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED"
     assert primary["in_primary_applicability_domain"] is True
-    restricted = run_model(ds_path, s["model_hash"]["atomic_dataset_sha256"], 1.5, 1e18, "fixed_ne", 1e18, manifest_path=manifest)
+    restricted = run_condition("crv1_164state", mode="fixed_ne", te_eV=1.5, ne_m3=1e18, total_ar_m3=1e18)
     assert restricted["applicability_status"] == "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS"
     assert restricted["in_primary_applicability_domain"] is False
     assert restricted["error_bounds"] and restricted["error_bounds"]["failed_criteria"]
-    out = run_model(ds_path, s["model_hash"]["atomic_dataset_sha256"], 3.0, 1e17, "fixed_ne", 1e18, manifest_path=manifest)
+    out = run_condition("crv1_164state", mode="fixed_ne", te_eV=3.0, ne_m3=1e17, total_ar_m3=1e18)
     assert out["applicability_status"] == "OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED"
     assert out["scanned_condition"] is False
-    assert out["applicability_warning"]
+    assert out["error_bounds"] is None
 
 
 def test_crv11_fg_explicit_candidate_and_m0_blocker() -> None:

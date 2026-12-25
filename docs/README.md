@@ -64,6 +64,7 @@
 | 智能体使用记录 | [ai_usage/](./ai_usage/) | 与编码智能体协作的约定与记录 |
 | 图片资源 | [assets/](./assets/) | 规范图集与文档插图（含 [16:9 项目说明图集](./assets/project_overview_16x9_20261206/README.md) 与 [科研图稿规范 v2](./scientific_figure_style_20261030.zh.md)） |
 | 历史归档 | [history/](./history/) · [progress_log.md](./progress_log.md) | 早期规划、2026-10-28 旧状态页归档（`project_status_20261028.*.md`）与历史阶段日志（历史说明书已归入 `notes/`） |
+| R1 架构收敛 | [R1_ARCHITECTURE_REPORT.zh.md](./R1_ARCHITECTURE_REPORT.zh.md) · [R1_ARCHITECTURE_INVENTORY.json](./R1_ARCHITECTURE_INVENTORY.json) | 全仓库盘点/迁移映射、CR 模型注册表与统一核心路径、306 态高态分类修正、PR #60–63 堆叠状态 |
 
 ---
 

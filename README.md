@@ -27,6 +27,20 @@
 
 ---
 
+## CR 研究模型入口（R1 架构收敛）
+
+当前研究 CR 基准固定为注册表中的 `crv12_306state`（306 态，数据集 SHA-256 `9666e6d2…72dd`，研究候选，非生产默认）：
+
+```bash
+.venv/Scripts/python.exe -m scripts.crv1_run --te 2 --ne 1e17 --mode fixed_ne
+.venv/Scripts/python.exe -m scripts.run_crv12_convergence   # 修正后 12 工况验收
+.venv/Scripts/python.exe -m scripts.run_crv12_release       # 发布摘要与版本哈希
+```
+
+- 唯一核心求解/指标：`arspectwin.kinetics.atomic_dataset_solver`、`arspectwin.simulate.cr_metrics`、`arspectwin.spectra.cr_observables`、`arspectwin.atomic.state_roles`、`arspectwin.simulate.cr_model_registry`。
+- 模型清单：`configs/models/cr_model_registry_v1.0.0.json`（53 态历史参考、164 态历史对照、306 态当前候选及 300/303 态敏感性变体；变体不继承主适用域）。
+- 修正后 306 态严格适用域仍为 6/12；R1 修正了 144 个显式 `ArI:CRV11_*` 高态遗漏。历史 164/53 态与旧 AKD/ADH/CRV 脚本保留用于复现与对照。详见 [R1 架构收敛报告](./docs/R1_ARCHITECTURE_REPORT.zh.md)。
+
 ## 软件架构与仓库结构 / Architecture & Layout
 
 ![ArSpecTwin 软件架构（F2）](./docs/assets/project_overview_16x9_20261206/figures/f2_software_architecture_zh.png)

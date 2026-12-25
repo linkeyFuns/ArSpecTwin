@@ -103,9 +103,9 @@ def test_crv1_runnable_entry_reproduces_reference_if_dataset_present() -> None:
     dataset_path = ROOT / s["recommended_model"]["dataset_path"]
     if not dataset_path.is_file():
         pytest.skip("local CR v1 dataset outputs not present in fresh clone")
-    from scripts.crv1_run import run_model
+    from scripts.crv1_run import run_condition
 
-    out = run_model(dataset_path, s["model_hash"]["dataset_sha256"], 2.0, 1e17, "fixed_ne", 1e18)
+    out = run_condition("crv1_164state", mode="fixed_ne", te_eV=2.0, ne_m3=1e17, total_ar_m3=1e18)
     assert out["dataset_sha256"] == s["model_hash"]["dataset_sha256"]
     for sp in ("ArI", "ArII", "ArIII"):
         assert out["fractions"][sp] == pytest.approx(s["reference_metrics"]["fractions"][sp], rel=1e-10, abs=0.0)

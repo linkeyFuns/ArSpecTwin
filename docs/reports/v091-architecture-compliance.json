@@ -72,7 +72,7 @@
     "07_python_dependency_direction": {
       "status": "passed",
       "errors": [],
-      "inventory": "modules=525 package_edges=128"
+      "inventory": "modules=529 package_edges=129"
     },
     "08_circular_dependency_ratchet": {
       "status": "passed",
@@ -110,13 +110,26 @@
     "13_duplicate_scientific_algorithm_guard": {
       "status": "passed",
       "errors": [],
-      "historical_registered_candidate_groups": 19
+      "historical_registered_candidate_groups": 19,
+      "active_research_entries": [
+        "scripts/crv1_run.py",
+        "scripts/run_crv12_convergence.py",
+        "scripts/run_crv12_release.py"
+      ],
+      "core_research_modules": [
+        "src/arspectwin/atomic/state_roles.py",
+        "src/arspectwin/simulate/cr_model_registry.py",
+        "src/arspectwin/kinetics/atomic_dataset_solver.py",
+        "src/arspectwin/simulate/cr_metrics.py",
+        "src/arspectwin/spectra/cr_observables.py"
+      ]
     },
     "14_run_artifact_contract_consistency": {
       "status": "passed",
       "errors": [],
       "frozen_spectrum_v2": "7a450905fba892d1a7f920458a69256384c46160",
-      "version": "0.9.3"
+      "version": "0.9.3",
+      "cr_model_registry": "configs\\models\\cr_model_registry_v1.0.0.json"
     },
     "15_scientific_regression_and_manual_review": {
       "status": "passed",
