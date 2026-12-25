@@ -41,7 +41,49 @@
         "python -m scripts.run_akd89_unified_datasets_v2"
       ],
       "derived_from": null,
-      "fac_provenance": null
+      "fac_provenance": {
+        "status": "historical_non_FAC_public_and_cross_charge_sources",
+        "fac_version": "not_applicable",
+        "source_records": [
+          {
+            "source_id": "akd17-target-states",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:198be56b832dcaa98737c9793e12c88ea3aa34303b5017a10f6e1571dda2630d",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "nist-radiative",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:c18550f7d783fa1efb41faf9ec93485b7acbcc10ff0730fd4f7ad451f36b1c5e",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "openadas-adf04-ssh42",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "openadas-adf07",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "lxcat-public-ar",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "akd-research-cross-charge",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:2236e50e28b8b00094febfbd931cdb04f19cc9c6d994a3128a17c167bd09e1ea",
+            "license_status": "unknown"
+          }
+        ],
+        "note": "AKD-89 A 53-state historical reference assembled from public/NIST/OPEN-ADAS/LXCat and research cross-charge records; no new FAC calculation in this asset. Restricted sources remain local-only."
+      }
     },
     {
       "asset_id": "crv1_164state",
@@ -76,7 +118,97 @@
         "python -m scripts.run_crv1_release"
       ],
       "derived_from": null,
-      "fac_provenance": null
+      "fac_provenance": {
+        "status": "historical_mixed_FAC_and_public_date_sources",
+        "fac_version": "FAC 1.1.5 via historical AKD-81/82/98 fac_backend runs recorded in source records",
+        "source_records": [
+          {
+            "source_id": "akd17-target-states",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:198be56b832dcaa98737c9793e12c88ea3aa34303b5017a10f6e1571dda2630d",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "nist-radiative",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:c18550f7d783fa1efb41faf9ec93485b7acbcc10ff0730fd4f7ad451f36b1c5e",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "openadas-adf04-ssh42",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "openadas-adf07",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "lxcat-public-ar",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "akd-research-cross-charge",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:2236e50e28b8b00094febfbd931cdb04f19cc9c6d994a3128a17c167bd09e1ea",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "akd82_scenario_reservoir",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:a72913449cb4120d1b3095307c7c59b8778b55ce74b1c88afed738a484f8d179",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac_akd81_rr_tier12",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:60c283501ef6856bdce0a6c12d9cedc01936d70b25a970ea9dca0f5cc541c63c",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac_akd82_high_rydberg_network",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:58cdea3230f6cbbb9e1e2f18b7c0ce6cd3c1cc401a096240943c10cedfe97563",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "akd98-superlevel-calibrated",
+            "source_version": "local-2026-12-25",
+            "source_hash": "sha256:5443efe9557451f94d7b9fed42874e12a4506c33a9e5994987d79e9b500f5ba4",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "akd87-scenario-network",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:ba4b76a24963a0bc5861cec6e59f36ee666e9e2b7a6dc103c1bc655ffc7c698d",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac-akd68-dense-ci-ar2-4d4f",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:f2a34b1d5e1ea99cc40719b408156c37cb06498f208eb4031079e6c186f0e6c5",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "arnold2017-arplus-dr-fit-local",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:af6a097413d07d9ad65182dbc84276f88e8096b8d183067b55a9090f4a225271",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "crv1-rr-tier15-full",
+            "source_version": "tier15-high-l-2026-12-25",
+            "source_hash": "sha256:00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb",
+            "license_status": "unknown"
+          }
+        ],
+        "note": "CR v1 164-state historical control; includes historical FAC-derived tier15 RR/AKD82/AKD98 channels and public/NIST/OPEN-ADAS/LXCat records. Restricted sources remain local-only; no automatic redistribution or download."
+      }
     },
     {
       "asset_id": "crv12_306state",
@@ -201,7 +333,68 @@
         "python -m scripts.run_crv11_allfg_convergence"
       ],
       "derived_from": "crv12_306state",
-      "fac_provenance": null
+      "fac_provenance": {
+        "fac_version": "1.1.5",
+        "environment": "WSL2 $HOME/akd-fac pfac Python 3.12 (FAC 1.1.5 GPL-3.0); theoretical calculation only",
+        "energy_shift_eV": 1.0926302,
+        "nist_ip_eV": 15.7596119,
+        "energy_grid_rr_eV": [
+          0.0001,
+          200.0
+        ],
+        "temperature_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "te_interpolation_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.25,
+          3.5,
+          3.75,
+          4.0,
+          4.25,
+          4.5
+        ],
+        "configurations": "5g, 6f-9f, 6g-9g, 6h, 7h, 7i all explicit; remaining s/p/d n-band superlevels n=5-6 s, 5-10 p, 7-10 d, 11-15, 16-20",
+        "fac_inputs": {
+          "fac_work_dir": "outputs/akd01-akd07/runs/crv11_p2_allfg_fac",
+          "afg_lev_sha256": "a3fad62d29d8e9a200ea232c733b39081edc62f811d46c74e01f2dbe5d14865e",
+          "afg_tr_sha256": "8d5330ec073c767d21a135fd0b2fa6079039e6be879801a7731b158c55b0ff55",
+          "afg_cir_sha256": "530fd460404c539dc4c5122ad2fc148774fb3fa580189baa537b3babb62a611e",
+          "afg_cer_sha256": "3606f30db6653e0e58636983609c6222c45fdb5306d854b7e0c6113f83af8f1a",
+          "fast_script_sha256": "a981718f19e64d6869bd7603ec4d47a64be2250b50ea647460c125412f58ade1",
+          "ce_script_sha256": "e3af0ac5b2181a536970d66b7d08bb5f836586a98bd3d7c9a8175845059aed70"
+        },
+        "rr_source": {
+          "tier": "tier15_high_l",
+          "work_directory": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d",
+          "rr_csv": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
+          "rr_csv_sha256": "00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb",
+          "lev": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d/akd57_tier15_high_l.lev",
+          "lev_sha256": "5750f557879507f81707430cd12fb30cd4f3ecfe18f153f6c8b844d639437957"
+        },
+        "mapping_reliability": "config+2J+energy-rank mapping audited in CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json; skipped lower configs=0; CE skipped=0; RR parent sum relative difference <=3.95e-16; theoretical FAC research candidate, not experimental validation.",
+        "inherited_from": "crv12_306state",
+        "note": "Derived subset of crv12_306state (removes s/p/d superlevels beyond cutoff); FAC/atomic provenance identical to parent asset."
+      }
     },
     {
       "asset_id": "crv12_306state_A_n15",
@@ -230,7 +423,68 @@
         "python -m scripts.run_crv11_allfg_convergence"
       ],
       "derived_from": "crv12_306state",
-      "fac_provenance": null
+      "fac_provenance": {
+        "fac_version": "1.1.5",
+        "environment": "WSL2 $HOME/akd-fac pfac Python 3.12 (FAC 1.1.5 GPL-3.0); theoretical calculation only",
+        "energy_shift_eV": 1.0926302,
+        "nist_ip_eV": 15.7596119,
+        "energy_grid_rr_eV": [
+          0.0001,
+          200.0
+        ],
+        "temperature_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "te_interpolation_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.25,
+          3.5,
+          3.75,
+          4.0,
+          4.25,
+          4.5
+        ],
+        "configurations": "5g, 6f-9f, 6g-9g, 6h, 7h, 7i all explicit; remaining s/p/d n-band superlevels n=5-6 s, 5-10 p, 7-10 d, 11-15, 16-20",
+        "fac_inputs": {
+          "fac_work_dir": "outputs/akd01-akd07/runs/crv11_p2_allfg_fac",
+          "afg_lev_sha256": "a3fad62d29d8e9a200ea232c733b39081edc62f811d46c74e01f2dbe5d14865e",
+          "afg_tr_sha256": "8d5330ec073c767d21a135fd0b2fa6079039e6be879801a7731b158c55b0ff55",
+          "afg_cir_sha256": "530fd460404c539dc4c5122ad2fc148774fb3fa580189baa537b3babb62a611e",
+          "afg_cer_sha256": "3606f30db6653e0e58636983609c6222c45fdb5306d854b7e0c6113f83af8f1a",
+          "fast_script_sha256": "a981718f19e64d6869bd7603ec4d47a64be2250b50ea647460c125412f58ade1",
+          "ce_script_sha256": "e3af0ac5b2181a536970d66b7d08bb5f836586a98bd3d7c9a8175845059aed70"
+        },
+        "rr_source": {
+          "tier": "tier15_high_l",
+          "work_directory": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d",
+          "rr_csv": "outputs/akd01-akd07/runs/akd97-fe70d7a15f73/tier15_high_l/rr_block_rates.csv",
+          "rr_csv_sha256": "00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb",
+          "lev": "outputs/adh01-08/fac/akd57_rr_tier15_high_l_cd05f6342aa4_r2d38d75d/akd57_tier15_high_l.lev",
+          "lev_sha256": "5750f557879507f81707430cd12fb30cd4f3ecfe18f153f6c8b844d639437957"
+        },
+        "mapping_reliability": "config+2J+energy-rank mapping audited in CRV11_ALLFG_EXPLICIT_CANDIDATE_SUMMARY.json; skipped lower configs=0; CE skipped=0; RR parent sum relative difference <=3.95e-16; theoretical FAC research candidate, not experimental validation.",
+        "inherited_from": "crv12_306state",
+        "note": "Derived subset of crv12_306state (removes s/p/d superlevels beyond cutoff); FAC/atomic provenance identical to parent asset."
+      }
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "milestone": "R1.1 architecture closure: portable manifest restore with isolated explicit asset-root replay, unified SI rate evaluation, full-matrix residual/conservation checks, frozen 306-state 12-condition baseline",
   "date": "2026-12-25",
-  "run_id": "575335cb09d4",
-  "output_root": "outputs/akd01-akd07/runs/r11_arch-575335cb09d4",
-  "elapsed_s": 58.12523869998404,
+  "run_id": "ec6b9c5e8647",
+  "output_root": "outputs/akd01-akd07/runs/r11_arch-ec6b9c5e8647",
+  "elapsed_s": 126.15500400000019,
   "research_only": true,
   "production_admission": false,
   "reproducibility_levels": {
@@ -19,14 +19,15 @@
     "candidate_has_fac_provenance": true
   },
   "portability": {
-    "isolated_asset_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
-    "isolated_cwd": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+    "isolated_asset_root": "<SYSTEM_TEMP>/arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+    "isolated_cwd": "<SYSTEM_TEMP>/arspectwin-r11-ec6b9c5e8647-uapt6vfa",
+    "isolated_root_absolute_local_only_omitted": true,
     "explicit_env": "ARSPECTWIN_CR_ASSET_ROOT",
     "restored_assets": {
       "crv1_53state_baseline": {
         "model_id": "crv1_53state_baseline",
         "asset_id": "crv1_53state_baseline",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
         "dataset_relpath": "crv1_53state_baseline/dataset.json",
         "dataset_sha256": "5a6e95cd6c6bb5d49aa4e4261abd8a439532583b49f3455da6504c8b12546b86",
         "provenance": {
@@ -39,7 +40,7 @@
       "crv1_164state": {
         "model_id": "crv1_164state",
         "asset_id": "crv1_164state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
         "dataset_relpath": "crv1_164state/dataset.json",
         "dataset_sha256": "0300b66c0dd507499373f53526e22d0aca7b097c835150dcf78f515b30e92e0d",
         "provenance": {
@@ -52,7 +53,7 @@
       "crv12_306state": {
         "model_id": "crv12_306state",
         "asset_id": "crv12_306state",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
         "dataset_relpath": "crv12_306state/dataset.json",
         "dataset_sha256": "9666e6d2de63515e00a23f889b7272249f52afe8916d794775ea1bf2885e72dd",
         "provenance": {
@@ -65,7 +66,7 @@
       "crv12_306state_C_n10": {
         "model_id": "crv12_306state_C_n10",
         "asset_id": "crv12_306state_C_n10",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
         "dataset_relpath": "crv12_306state_C_n10/dataset.json",
         "dataset_sha256": "8da363afd7c0c5a7de182ba28a3422a6f3f47729baf0c5edb4b65de200d760f1",
         "provenance": null,
@@ -75,7 +76,7 @@
       "crv12_306state_A_n15": {
         "model_id": "crv12_306state_A_n15",
         "asset_id": "crv12_306state_A_n15",
-        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-575335cb09d4-fc4vhtf6",
+        "destination_root": "C:\\Users\\15418\\AppData\\Local\\Temp\\arspectwin-r11-ec6b9c5e8647-uapt6vfa",
         "dataset_relpath": "crv12_306state_A_n15/dataset.json",
         "dataset_sha256": "18f12e380f2af1b0548bec02de8ecaf535b6e54317463114d650756b08271ac5",
         "provenance": null,
@@ -597,6 +598,9 @@
       "condition": "fixed_Te1_ne1e+16",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.9950574208510099,
       "tagged_survival_recomputed": 0.9950574208510099,
@@ -606,6 +610,13 @@
       "condition": "fixed_Te1_ne1e+17",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_after": [
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.9628673250077846,
       "tagged_survival_recomputed": 0.9628673250077846,
@@ -615,6 +626,9 @@
       "condition": "fixed_Te1_ne1e+18",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.8454706468935909,
       "tagged_survival_recomputed": 0.8454706468935909,
@@ -624,6 +638,9 @@
       "condition": "fixed_Te1.5_ne1e+16",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.9945929814468406,
       "tagged_survival_recomputed": 0.9945929814468406,
@@ -633,6 +650,13 @@
       "condition": "fixed_Te1.5_ne1e+17",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_after": [
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.9594788549996932,
       "tagged_survival_recomputed": 0.9594788549996932,
@@ -642,6 +666,15 @@
       "condition": "fixed_Te1.5_ne1e+18",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n10_to_n15:charge_fraction_max_change_pp_le_2",
+        "n15_to_n20:charge_fraction_max_change_pp_le_2"
+      ],
+      "failed_criteria_after": [
+        "n10_to_n15:charge_fraction_max_change_pp_le_2",
+        "n15_to_n20:charge_fraction_max_change_pp_le_2"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.8234180007977054,
       "tagged_survival_recomputed": 0.8234180007977054,
@@ -651,6 +684,9 @@
       "condition": "fixed_Te2_ne1e+16",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.9944617927749871,
       "tagged_survival_recomputed": 0.9944617927749871,
@@ -660,6 +696,9 @@
       "condition": "fixed_Te2_ne1e+17",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.9583198609078428,
       "tagged_survival_recomputed": 0.9583198609078428,
@@ -669,6 +708,15 @@
       "condition": "fixed_Te2_ne1e+18",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_after": [
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.8117879990333349,
       "tagged_survival_recomputed": 0.8117879990333349,
@@ -678,6 +726,9 @@
       "condition": "quasineutral_Te1",
       "converged_before": true,
       "converged_after": true,
+      "failed_criteria_before": [],
+      "failed_criteria_after": [],
+      "failed_criteria_match": true,
       "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED",
       "tagged_survival_saved": 0.9991303137271655,
       "tagged_survival_recomputed": 0.9991303137271655,
@@ -687,6 +738,23 @@
       "condition": "quasineutral_Te1.5",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n10_to_n15:charge_fraction_max_change_pp_le_2",
+        "n10_to_n15:main_nonweak_line_change_le_10pct",
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:charge_fraction_max_change_pp_le_2",
+        "n15_to_n20:main_nonweak_line_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_after": [
+        "n10_to_n15:charge_fraction_max_change_pp_le_2",
+        "n10_to_n15:main_nonweak_line_change_le_10pct",
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:charge_fraction_max_change_pp_le_2",
+        "n15_to_n20:main_nonweak_line_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.861445071935678,
       "tagged_survival_recomputed": 0.861445071935678,
@@ -696,6 +764,15 @@
       "condition": "quasineutral_Te2",
       "converged_before": false,
       "converged_after": false,
+      "failed_criteria_before": [
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_after": [
+        "n10_to_n15:net_high_effective_rate_change_le_10pct",
+        "n15_to_n20:net_high_effective_rate_change_le_10pct"
+      ],
+      "failed_criteria_match": true,
       "applicability_status": "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
       "tagged_survival_saved": 0.8104036661318649,
       "tagged_survival_recomputed": 0.8104036661318649,
@@ -704,9 +781,18 @@
   ],
   "freeze_checks": {
     "12_condition_strict_domain_unchanged_6_of_12": true,
+    "failed_criteria_match_frozen_history": true,
     "tagged_survival_reproduced_within_1e-10": true,
     "model_dataset_sha_unchanged": true
   },
+  "recomputed_converged_conditions": [
+    "fixed_Te1_ne1e+16",
+    "fixed_Te1_ne1e+18",
+    "fixed_Te1.5_ne1e+16",
+    "fixed_Te2_ne1e+16",
+    "fixed_Te2_ne1e+17",
+    "quasineutral_Te1"
+  ],
   "reference_condition_freeze": {
     "expected_fractions_from_frozen_crv11_plus_disclosed_shift": {
       "ArI": 0.07510916118638189,

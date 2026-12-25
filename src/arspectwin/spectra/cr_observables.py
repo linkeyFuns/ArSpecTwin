@@ -111,6 +111,14 @@ def key_line_radiances_checked(
             missing.append(name)
             reasons[name] = f"species_mismatch:{species}!={spec['species']}"
             continue
+        if str(transition.wavelength_medium.value) != "vacuum":
+            missing.append(name)
+            reasons[name] = f"wavelength_medium_not_vacuum:{transition.wavelength_medium.value}"
+            continue
+        if abs(float(transition.wavelength_nm) - float(spec["vacuum_nm"])) > 1e-3:
+            missing.append(name)
+            reasons[name] = f"vacuum_wavelength_mismatch:{transition.wavelength_nm}!={spec['vacuum_nm']}"
+            continue
         radiance = line_radiance_by_id.get(tid)
         if radiance is None or not np.isfinite(float(radiance)) or float(radiance) < 0.0:
             missing.append(name)

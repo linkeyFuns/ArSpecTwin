@@ -28,10 +28,6 @@ from arspectwin.spectra.cr_observables import (
 DEFAULT_LOS_M = 0.05
 
 
-def _rate_at(process: Any, te_eV: float) -> float:
-    return evaluate_kinetic_process(process, te_eV).coefficient_si
-
-
 def _safe_ratio(numerator: float | None, denominator: float | None) -> tuple[float | None, str]:
     if numerator is None or denominator is None:
         return None, "missing_key_line"
@@ -77,8 +73,7 @@ def compute_cr_metrics(
     rr_by_state: dict[str, float] = defaultdict(float)
     rr_by_state_parent: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for process in dataset.processes:
-        coeff = _rate_at(process, te)
-        rate_s = coeff * (ne * ne if (process.kind == "recombination" and process.recombination_mechanism == "three_body") else ne)
+        rate_s = evaluate_kinetic_process(process, te).per_second(ne)
         f = rate_s * float(populations[idx[process.from_level_id]])
         frm, to = process.from_level_id, process.to_level_id
         if process.kind == "recombination":

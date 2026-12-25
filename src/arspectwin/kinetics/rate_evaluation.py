@@ -169,21 +169,16 @@ def interpolate_rate_curve_loglog(
     log_xs = np.log(x_src)
     log_ys = np.log(np.maximum(y_src, floor))
     log_tgt = np.log(x_tgt)
+    out = np.interp(log_tgt, log_xs, log_ys)
     if allow_extrapolation:
-        if np.any(x_tgt < x_src[0]):
+        low_mask = x_tgt < x_src[0]
+        high_mask = x_tgt > x_src[-1]
+        if np.any(low_mask):
             slope = (log_ys[1] - log_ys[0]) / (log_xs[1] - log_xs[0])
-            low_mask = x_tgt < x_src[0]
-            out = np.interp(log_tgt, log_xs, log_ys)
             out[low_mask] = log_ys[0] + slope * (log_tgt[low_mask] - log_xs[0])
-        elif np.any(x_tgt > x_src[-1]):
+        if np.any(high_mask):
             slope = (log_ys[-1] - log_ys[-2]) / (log_xs[-1] - log_xs[-2])
-            high_mask = x_tgt > x_src[-1]
-            out = np.interp(log_tgt, log_xs, log_ys)
             out[high_mask] = log_ys[-1] + slope * (log_tgt[high_mask] - log_xs[-1])
-        else:
-            out = np.interp(log_tgt, log_xs, log_ys)
-    else:
-        out = np.interp(log_tgt, log_xs, log_ys)
     result = np.exp(out)
     return np.asarray(np.maximum(result, 0.0), dtype=np.float64)
 

@@ -4,9 +4,9 @@
 
 ## 1. 数据清单、恢复机制与独立目录复现
 
-- 模型注册表 `configs/models/cr_model_registry_v1.0.0.json` 已移除全部 `dataset_path` 隐式指向，改由 `asset_id` 绑定新增的可迁移清单 `configs/models/cr_data_manifest_v1.0.0.json`（schema `cr-model-data-manifest/1`）。清单登记 53 态历史参考、164 态历史对照、306 态当前候选、300 态 C_n10 与 303 态 A_n15 敏感性变体，逐项记录数据集/来源证明哈希、层级与大小、重建命令、FAC 版本与输入/RR 来源、映射可靠性说明与受限数据的本地复制恢复方式。
+- 模型注册表 `configs/models/cr_model_registry_v1.0.0.json` 已移除全部 `dataset_path` 隐式指向，改由 `asset_id` 绑定新增的可迁移清单 `configs/models/cr_data_manifest_v1.0.0.json`（schema `cr-model-data-manifest/1`）。清单登记 53 态历史参考、164 态历史对照、306 态当前候选、300 态 C_n10 与 303 态 A_n15 敏感性变体，逐项记录数据集/来源证明哈希、层级与大小、重建命令与本地复制恢复方式；306 态候选及其派生变体记录 FAC 版本、输入哈希与 RR 来源，164 态记录历史 FAC/公开来源记录列表，53 态记录其公开/跨电荷研究来源且明确标注 `not_applicable` 于新 FAC 计算。
 - 解析规则：若显式给出 `--asset-root` 或 `ARSPECTWIN_CR_ASSET_ROOT`，只从该根的 `canonical_relpath` 读取，不回退到仓库 `outputs/`；否则按清单声明的本地开发源读取。缺失数据集或不匹配哈希给出含 `model_id/asset_id/路径` 的明确错误。
-- 独立复现实验：`scripts/run_r11_architecture_closure.py` 将 5 个模型资产恢复到系统临时隔离目录（本次路径 `C:\Users\15418\AppData\Local\Temp\arspectwin-r11-575335cb09d4-fc4vhtf6`），经 `scripts/crv1_run.py` 以隔离工作目录为 cwd、`ARSPECTWIN_CR_ASSET_ROOT` 指向该目录、参考工况 $T_e=2$ eV、$n_e=10^{17}\,\mathrm{m}^{-3}$、总氩密度 $10^{18}\,\mathrm{m}^{-3}$ 运行；5 个模型的分数、可见 300–900 nm 辐亮度、标记级联存活率与本地基线最大相对差均为 `0.0`，且解析模式全部为 `explicit_asset_root`。
+- 独立复现实验：`scripts/run_r11_architecture_closure.py` 将 5 个模型资产恢复到系统临时隔离目录（系统临时目录下的隔离资产根（`<SYSTEM_TEMP>/arspectwin-r11-575335cb09d4-fc4vhtf6`）），经 `scripts/crv1_run.py` 以隔离工作目录为 cwd、`ARSPECTWIN_CR_ASSET_ROOT` 指向该目录、参考工况 $T_e=2$ eV、$n_e=10^{17}\,\mathrm{m}^{-3}$、总氩密度 $10^{18}\,\mathrm{m}^{-3}$ 运行；5 个模型的分数、可见 300–900 nm 辐亮度、标记级联存活率与本地基线最大相对差均为 `0.0`，且解析模式全部为 `explicit_asset_root`。
 - 三类可复现性明确区分：
   - **代码可复现**：脚本、核心模块、清单与配置均纳入 Git。
   - **数据可恢复**：数据为本地受限/研究派生资产，按清单哈希与重建命令显式本地复制恢复；不自动下载，不宣称可远程获取。

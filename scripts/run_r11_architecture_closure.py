@@ -18,7 +18,7 @@ import numpy as np
 
 from arspectwin.atomic.kinetic_data import AtomicKineticDataset
 from arspectwin.kinetics.atomic_dataset_solver import solve_cr_condition
-from arspectwin.simulate.cr_metrics import compute_cr_metrics, solve_and_measure
+from arspectwin.simulate.cr_metrics import compare_cr_metrics, compute_cr_metrics, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     DEFAULT_DATA_MANIFEST_PATH,
     ROOT,
@@ -192,9 +192,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     # 4. Full-matrix residual/conservation checks on all 12 conditions for fixed physical dataset.
     conditions = _conditions()
     rows = []
+    b_metrics_by_cond: dict[str, dict[str, Any]] = {}
     for cond in conditions:
         solved = solve_cr_condition(ds306, mode=cond["mode"], te_eV=cond["te_eV"], total_ar_m3=cond["total_ar_m3"], ne_m3=cond["ne_m3"])
         met = compute_cr_metrics(ds306, solved, roles306)
+        b_metrics_by_cond[cond["condition"]] = met
         rows.append({
             "condition": cond["condition"], "mode": cond["mode"], "te_eV": cond["te_eV"], "ne_m3": met["ne_m3"],
             "fractions": met["fractions"], "solver_path": met["solver_path"],
@@ -216,23 +218,46 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "all_quasineutral_charge_error_le_1e-6": all(r["charge_neutrality_relative_error"] is not None and r["charge_neutrality_relative_error"] <= 1e-6 for r in rows if r["mode"] == "quasineutral"),
         "no_missing_key_lines_or_undefined_ratios": all(not r["missing_key_lines"] and not r["undefined_ratios"] for r in rows),
     }
-    # 5. Compare frozen 12-condition applicability and tagged survival with CRV12_CONVERGENCE_SUMMARY.
+    # 5. Recompute 12-condition superlevel convergence C_n10 -> A_n15 -> B306 and compare with frozen summary.
+    ca_metrics: dict[str, dict[str, dict[str, Any]]] = {}
+    for mid in ("crv12_306state_C_n10", "crv12_306state_A_n15"):
+        ca_entry = get_model_entry(registry, mid)
+        ca_ds = verify_model_dataset(ca_entry)
+        ca_roles = model_state_roles(ca_entry, ca_ds)
+        ca_metrics[mid] = {}
+        for cond in conditions:
+            ca_metrics[mid][cond["condition"]] = solve_and_measure(
+                ca_ds, roles=ca_roles, mode=cond["mode"], te_eV=cond["te_eV"],
+                ne_m3=cond["ne_m3"], total_ar_m3=cond["total_ar_m3"],
+            )
     crv12 = _load(CRV12_CONV)
     saved = {r["condition"]: r for r in crv12["domain_rows"]}
     freeze_rows = []
+    recomputed_converged_conditions: list[str] = []
     for row in rows:
-        saved_row = saved[row["condition"]]
+        c = row["condition"]
+        saved_row = saved[c]
+        ext1 = compare_cr_metrics(ca_metrics["crv12_306state_C_n10"][c], ca_metrics["crv12_306state_A_n15"][c])
+        ext2 = compare_cr_metrics(ca_metrics["crv12_306state_A_n15"][c], b_metrics_by_cond[c])
+        converged_after = bool(ext1["all_criteria_met"] and ext2["all_criteria_met"])
+        recomputed_failed = [f"n10_to_n15:{k}" for k, v in ext1["criteria"].items() if not v] + [f"n15_to_n20:{k}" for k, v in ext2["criteria"].items() if not v]
+        if converged_after:
+            recomputed_converged_conditions.append(c)
         freeze_rows.append({
-            "condition": row["condition"],
+            "condition": c,
             "converged_before": bool(saved_row["converged"]),
-            "converged_after": bool(saved_row["converged"]),
+            "converged_after": converged_after,
+            "failed_criteria_before": list(saved_row["failed_criteria"]),
+            "failed_criteria_after": recomputed_failed,
+            "failed_criteria_match": sorted(saved_row["failed_criteria"]) == sorted(recomputed_failed),
             "applicability_status": match_condition(entry306, mode=row["mode"], te_eV=row["te_eV"], ne_m3=row["ne_m3"], total_ar_m3=1e18)["applicability_status"],
             "tagged_survival_saved": saved_row["tagged_survival_probability_B"],
             "tagged_survival_recomputed": row["tagged_survival_probability"],
             "tagged_survival_delta": abs(float(row["tagged_survival_probability"]) - float(saved_row["tagged_survival_probability_B"])),
         })
     freeze_checks = {
-        "12_condition_strict_domain_unchanged_6_of_12": sum(1 for r in rows if r["condition"] in crv12["converged_conditions"]) == 6 and crv12["converged_condition_count"] == 6,
+        "12_condition_strict_domain_unchanged_6_of_12": len(recomputed_converged_conditions) == 6 and crv12["converged_condition_count"] == 6 and all(r["converged_before"] == r["converged_after"] for r in freeze_rows),
+        "failed_criteria_match_frozen_history": all(r["failed_criteria_match"] for r in freeze_rows),
         "tagged_survival_reproduced_within_1e-10": all(r["tagged_survival_delta"] <= 1e-10 for r in freeze_rows),
         "model_dataset_sha_unchanged": entry306["dataset_sha256"] == crv12["model_identity"]["dataset_sha256"],
     }
@@ -267,8 +292,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         },
         "registry_checks": registry_checks,
         "portability": {
-            "isolated_asset_root": str(isolated_root),
-            "isolated_cwd": str(isolated_root),
+            "isolated_asset_root": f"<SYSTEM_TEMP>/{isolated_root.name}",
+            "isolated_cwd": f"<SYSTEM_TEMP>/{isolated_root.name}",
+            "isolated_root_absolute_local_only_omitted": True,
             "explicit_env": "ARSPECTWIN_CR_ASSET_ROOT",
             "restored_assets": restored,
             "replay_checks": replay_checks,
@@ -281,6 +307,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "domain_12_conditions": rows,
         "frozen_baseline_comparison": freeze_rows,
         "freeze_checks": freeze_checks,
+        "recomputed_converged_conditions": recomputed_converged_conditions,
         "reference_condition_freeze": ref_check,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",

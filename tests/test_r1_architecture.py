@@ -43,7 +43,6 @@ from arspectwin.simulate.cr_model_registry import (
     match_condition,
     model_state_roles,
     resolve_model_path,
-    resolve_model_asset,
     verify_model_dataset,
 )
 
