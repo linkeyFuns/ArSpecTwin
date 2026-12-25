@@ -13,6 +13,7 @@ from .catalog import AtomicCatalog
 from .dataset_builder import DatasetBuilder
 from .fac_backend import FacBackend, validate_task
 from .gaps import GapAnalyzer
+from .literature import LiteratureRegistry
 from .models import FacTaskConfig
 from .quality import QualityGate, quality_summary
 from .registry import SourceRegistry, default_root
@@ -26,6 +27,7 @@ class DataWorkbench:
         self.root = default_root(root)
         self.registry = SourceRegistry(self.root)
         self.resource_catalog = ResourceCatalog(self.root)
+        self.literature_registry = LiteratureRegistry(self.root)
         self.gate = QualityGate()
         self.backend = FacBackend(self.root)
         self.gaps = GapAnalyzer(self.root)
@@ -57,6 +59,7 @@ class DataWorkbench:
                 "fac_external_env": "WSL2 $HOME/akd-fac (FAC 1.1.5 pfac), existing outputs under outputs/akd01-akd07/fac",
                 "recomb_closure_scripts": "scripts/run_akd40_recombination_closure.py + run_akd41_rr_dr_decomposition.py",
                 "book_resource_registry": "data/manifests/adh10_book_atomic_data_resources_v1.0.0.yaml + src/arspectwin/atomic/data_hub/resources.py",
+                "literature_backfill_registry": "data/manifests/adh13_literature_resources_v1.0.0.yaml + src/arspectwin/atomic/data_hub/literature.py",
                 "4d4f_fac_scripts": "scripts/run_akd42_ar1_ar2_crosschecks.py + run_akd43_ar2_4d4f_487p99.py",
             },
             "migration_map": [
@@ -101,12 +104,42 @@ class DataWorkbench:
             "missing_files": self.registry.missing_files(),
         }
 
+    def literature_sources(
+        self,
+        *,
+        kind: str | None = None,
+        access_status: str | None = None,
+        integration_state: str | None = None,
+    ) -> dict[str, Any]:
+        rows = []
+        for source in self.literature_registry.query(
+            kind=kind,
+            access_status=access_status,
+            integration_state=integration_state,
+        ):
+            item = source.to_dict()
+            if source.local_reference is not None:
+                path = self.root / source.local_reference
+                item["local_file_exists"] = path.is_file()
+            rows.append(item)
+        return {
+            "summary": self.literature_registry.summary(),
+            "query": {
+                "kind": kind,
+                "access_status": access_status,
+                "integration_state": integration_state,
+                "result_count": len(rows),
+            },
+            "rows": rows,
+        }
+
     def status(self, catalog_path: Path | None = None) -> dict[str, Any]:
         path = catalog_path or (self.root / "data/catalog/atomic_data_hub_catalog.json")
         catalog = AtomicCatalog(path)
         catalog.load()
         catalog_summary = catalog.summary(self.registry)
         resources_summary = self.resource_catalog.summary()
+        literature_summary = self.literature_registry.summary()
         gaps = self.gap_analysis()
         priority_counts: dict[str, int] = {}
         status_counts: dict[str, int] = {}
@@ -132,6 +165,13 @@ class DataWorkbench:
                 "resource_count": resources_summary["resource_count"],
                 "access_status_counts": resources_summary["access_status_counts"],
                 "integration_state_counts": resources_summary["integration_state_counts"],
+            },
+            "literature_sources": {
+                "manifest_path": literature_summary["manifest_path"],
+                "source_count": literature_summary["source_count"],
+                "kind_counts": literature_summary["kind_counts"],
+                "access_status_counts": literature_summary["access_status_counts"],
+                "integration_state_counts": literature_summary["integration_state_counts"],
             },
             "gap_analysis": {
                 "gap_count": gaps["gap_count"],
@@ -289,6 +329,18 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"count": len(rows), "rows": rows}, ensure_ascii=False, indent=2))
     elif args.command == "quality":
         print(json.dumps(workbench.quality_report(), ensure_ascii=False, indent=2))
+    elif args.command == "literature":
+        print(
+            json.dumps(
+                workbench.literature_sources(
+                    kind=args.kind,
+                    access_status=args.access_status,
+                    integration_state=args.integration_state,
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     elif args.command == "status":
         print(json.dumps(workbench.status(), ensure_ascii=False, indent=2))
     elif args.command == "gaps":

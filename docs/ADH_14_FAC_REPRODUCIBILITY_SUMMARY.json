@@ -1,0 +1,1464 @@
+{
+  "milestone": "ADH-14 FAC provenance, validated cache reuse, independent recompute and cancellation",
+  "date": "2026-12-24",
+  "run_id": "81f3413e301b",
+  "output_root": "outputs/akd01-akd07/runs/adh14-81f3413e301b",
+  "research_only": true,
+  "production_admission": false,
+  "fac_environment": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "ADH_ENV_JSON={\"version\": \"1.1.5\", \"python_version\": \"3.12.16\", \"has_RRTable\": true, \"has_DRTable\": false, \"interface_symbols\": {\"Config\": true, \"ConfigEnergy\": true, \"OptimizeRadial\": true, \"Structure\": true, \"MemENTable\": true, \"PrintTable\": true, \"CITable\": true, \"MaxwellRate\": true, \"RRTable\": true, \"RRCrossH\": true, \"PrepRRUTA\": true, \"FreeRecPk\": true, \"ReinitRecombination\": true, \"AITable\": true, \"AutoionizeRate\": false}, \"missing_symbols\": [\"AutoionizeRate\"]}",
+    "stderr": "",
+    "version": "1.1.5",
+    "python_version": "3.12.16",
+    "has_RRTable": true,
+    "has_DRTable": false,
+    "interface_symbols": {
+      "Config": true,
+      "ConfigEnergy": true,
+      "OptimizeRadial": true,
+      "Structure": true,
+      "MemENTable": true,
+      "PrintTable": true,
+      "CITable": true,
+      "MaxwellRate": true,
+      "RRTable": true,
+      "RRCrossH": true,
+      "PrepRRUTA": true,
+      "FreeRecPk": true,
+      "ReinitRecombination": true,
+      "AITable": true,
+      "AutoionizeRate": false
+    },
+    "missing_symbols": [
+      "AutoionizeRate"
+    ],
+    "environment": "$HOME/akd-fac (pfac in external WSL environment)"
+  },
+  "interface_symbols_verified": {
+    "Config": true,
+    "ConfigEnergy": true,
+    "OptimizeRadial": true,
+    "Structure": true,
+    "MemENTable": true,
+    "PrintTable": true,
+    "CITable": true,
+    "MaxwellRate": true,
+    "RRTable": true,
+    "RRCrossH": true,
+    "PrepRRUTA": true,
+    "FreeRecPk": true,
+    "ReinitRecombination": true,
+    "AITable": true,
+    "AutoionizeRate": false
+  },
+  "missing_interface_symbols": [
+    "AutoionizeRate"
+  ],
+  "replay_task": {
+    "task_id": "adh14_replay_ar2_rr",
+    "calc_type": "rr",
+    "species": "ar2",
+    "configs": {
+      "rn_ground": "1s2 2s2 2p6 3s2 3p6",
+      "rn_4s": "1s2 2s2 2p6 3s2 3p5 4s1",
+      "ar2_ground": "1s2 2s2 2p6 3s2 3p5"
+    },
+    "lower_groups": [
+      "rn_ground",
+      "rn_4s"
+    ],
+    "upper_groups": [
+      "ar2_ground"
+    ],
+    "temperatures_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "output_prefix": "adh14_ar2_rr",
+    "mode": "local_wsl",
+    "existing_directory": null,
+    "notes": [
+      "P0 Ar II->Ar I RR pilot only; DR/cascade unsupported by current FAC runtime (no DRTable)",
+      "tests temperature grid in eV used only for Maxwellian averaging of printed RR cross sections"
+    ],
+    "research_only": true
+  },
+  "runs": {
+    "first_force": {
+      "task_id": "adh14_replay_ar2_rr",
+      "config_fingerprint": "723b1072a7696915194b6e88fdf7212aec99022aecacf279801036ae455e693f",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e",
+      "input_script": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_replay_ar2_rr.py",
+      "outputs": {
+        "lev": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_ar2_rr.lev",
+          "role": "theory_raw",
+          "bytes": 1264,
+          "sha256": "b0a286553c3ec4e6fdc0416896ba91a38aadded40042ada2451366a9efa88671",
+          "exists": true,
+          "layer": "theory_raw"
+        },
+        "rr": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_ar2_rr.rr",
+          "role": "theory_raw",
+          "bytes": 3928,
+          "sha256": "769a15f4e27402bc5463243c64e99656c92a79fd680b2468339831aa373e7f04",
+          "exists": true,
+          "layer": "theory_raw"
+        }
+      },
+      "command": [
+        "wsl",
+        "-e",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh14_replay_ar2_rr.py"
+      ],
+      "exit_code": 0,
+      "message": "FAC task completed and outputs passed integrity parsing",
+      "parsed": {
+        "outputs_expected": {
+          "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r57c8eb6e\\adh14_ar2_rr.lev",
+          "rr": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r57c8eb6e\\adh14_ar2_rr.rr"
+        },
+        "integrity_ok": true,
+        "levels": [
+          {
+            "index": 0,
+            "energy_eV": 0.0,
+            "parity": "even",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p6",
+            "tail": "3p+4(0)0"
+          },
+          {
+            "index": 1,
+            "energy_eV": 10.5053841,
+            "parity": "odd",
+            "two_j": 4,
+            "degeneracy": 5,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)4"
+          },
+          {
+            "index": 2,
+            "energy_eV": 10.5876847,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)2"
+          },
+          {
+            "index": 3,
+            "energy_eV": 10.6811216,
+            "parity": "odd",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)0"
+          },
+          {
+            "index": 4,
+            "energy_eV": 10.8159139,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)2"
+          },
+          {
+            "index": 5,
+            "energy_eV": 14.525398,
+            "parity": "odd",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p5",
+            "tail": "3p+3(3)3"
+          },
+          {
+            "index": 6,
+            "energy_eV": 14.7074889,
+            "parity": "odd",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p5",
+            "tail": "3p-1(1)1"
+          }
+        ],
+        "level_count": 7,
+        "levels_finite_nonnegative_degeneracy": true,
+        "rr_block_count": 8,
+        "rr_columns": [
+          "electron_energy_eV",
+          "sigma_rr_printed",
+          "sigma_pi_printed",
+          "weighted_ostrength"
+        ],
+        "rr_area_unit_note": "FAC PrintRRTable prints cross sections with AREA_AU20 scaling: unit 10^-20 cm^2 = 1e-24 m^2; conversion to m^2 multiplies printed value by 1e-24 (verified from faclib/dbase.c + consts.h)",
+        "rr_positive_finite": true,
+        "rr_temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "rr_maxwellian_rates_m3_s": [
+          {
+            "lower_index": 1,
+            "upper_index": 5,
+            "threshold_eV": 4.02,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              7.591408652727224e-23,
+              1.1470197677707947e-22,
+              1.4700122235334238e-22,
+              1.745091166929625e-22,
+              1.9835372163213701e-22,
+              2.1927092264346007e-22,
+              2.378245279354442e-22,
+              2.5443526965131664e-22
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 5,
+            "threshold_eV": 3.9377,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.1635274393924136e-23,
+              4.808468003428818e-23,
+              6.183074919111514e-23,
+              7.35904275706664e-23,
+              8.382048529216629e-23,
+              9.282056880001683e-23,
+              1.0082293690147858e-22,
+              1.0800202133723622e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 5,
+            "threshold_eV": 3.7095,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              1.0780857711052826e-23,
+              1.6669799328867937e-23,
+              2.1642338762489205e-23,
+              2.5950729123964544e-23,
+              2.973617051536482e-23,
+              3.309318798938924e-23,
+              3.6097902101367796e-23,
+              3.880863697555149e-23
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 6,
+            "threshold_eV": 4.1198,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              2.6458590498890346e-23,
+              3.9695307212243584e-23,
+              5.0672225560824866e-23,
+              5.997048923969589e-23,
+              6.799575239584474e-23,
+              7.501108433308102e-23,
+              8.121545471941029e-23,
+              8.67562601377839e-23
+            ]
+          },
+          {
+            "lower_index": 3,
+            "upper_index": 6,
+            "threshold_eV": 4.0264,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.046099206706641e-23,
+              4.600369094055624e-23,
+              5.894283287304576e-23,
+              6.99587188220438e-23,
+              7.950495472157681e-23,
+              8.787732774038488e-23,
+              9.530226233297251e-23,
+              1.0194864212127617e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 6,
+            "threshold_eV": 3.8916,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              6.183191402008606e-23,
+              9.43018520675461e-23,
+              1.2149077214716292e-22,
+              1.448099611763311e-22,
+              1.6513670190875944e-22,
+              1.8304851690517703e-22,
+              1.989961787311705e-22,
+              2.1331950439585226e-22
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 5,
+            "threshold_eV": 14.525,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.2305518225891677e-19,
+              2.9456636509335273e-19,
+              2.178828711225491e-19,
+              1.7007729261072248e-19,
+              1.383103427655844e-19,
+              1.1597301495701624e-19,
+              9.952164421949964e-20,
+              8.694619725854938e-20
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 6,
+            "threshold_eV": 14.707,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.313607317784734e-19,
+              3.0035956765914744e-19,
+              2.221915395177507e-19,
+              1.7347149180084758e-19,
+              1.4110220910967619e-19,
+              1.183427753650224e-19,
+              1.015798622999921e-19,
+              8.876465560915214e-20
+            ]
+          }
+        ],
+        "rr_threshold_range_eV": [
+          3.7095,
+          14.707
+        ],
+        "rr_energy_grid_limits_eV": [
+          0.19779,
+          116.93
+        ],
+        "rr_near_threshold_note": "Maxwellian integration uses only the FAC printed energy grid; no extrapolation below its minimum. Near-threshold contribution, higher bound levels, cascades and DR are not covered.",
+        "supported_recombination_process": "non-resonant radiative recombination (RR) only; DRTable API not present",
+        "stdout_marker": "ADH_FAC_OK"
+      },
+      "cached_reuse": false,
+      "production_admission": false
+    },
+    "second_reuse": {
+      "task_id": "adh14_replay_ar2_rr",
+      "config_fingerprint": "723b1072a7696915194b6e88fdf7212aec99022aecacf279801036ae455e693f",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e",
+      "input_script": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_replay_ar2_rr.py",
+      "outputs": {
+        "lev": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_ar2_rr.lev",
+          "role": "theory_raw",
+          "bytes": 1264,
+          "sha256": "b0a286553c3ec4e6fdc0416896ba91a38aadded40042ada2451366a9efa88671",
+          "exists": true,
+          "layer": "theory_raw"
+        },
+        "rr": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e/adh14_ar2_rr.rr",
+          "role": "theory_raw",
+          "bytes": 3928,
+          "sha256": "769a15f4e27402bc5463243c64e99656c92a79fd680b2468339831aa373e7f04",
+          "exists": true,
+          "layer": "theory_raw"
+        }
+      },
+      "command": [
+        "wsl",
+        "-e",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r57c8eb6e; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh14_replay_ar2_rr.py"
+      ],
+      "exit_code": 0,
+      "message": "reused existing validated FAC task (output hashes verified): cache valid",
+      "parsed": {
+        "outputs_expected": {
+          "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r57c8eb6e\\adh14_ar2_rr.lev",
+          "rr": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r57c8eb6e\\adh14_ar2_rr.rr"
+        },
+        "integrity_ok": true,
+        "levels": [
+          {
+            "index": 0,
+            "energy_eV": 0.0,
+            "parity": "even",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p6",
+            "tail": "3p+4(0)0"
+          },
+          {
+            "index": 1,
+            "energy_eV": 10.5053841,
+            "parity": "odd",
+            "two_j": 4,
+            "degeneracy": 5,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)4"
+          },
+          {
+            "index": 2,
+            "energy_eV": 10.5876847,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)2"
+          },
+          {
+            "index": 3,
+            "energy_eV": 10.6811216,
+            "parity": "odd",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)0"
+          },
+          {
+            "index": 4,
+            "energy_eV": 10.8159139,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)2"
+          },
+          {
+            "index": 5,
+            "energy_eV": 14.525398,
+            "parity": "odd",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p5",
+            "tail": "3p+3(3)3"
+          },
+          {
+            "index": 6,
+            "energy_eV": 14.7074889,
+            "parity": "odd",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p5",
+            "tail": "3p-1(1)1"
+          }
+        ],
+        "level_count": 7,
+        "levels_finite_nonnegative_degeneracy": true,
+        "rr_block_count": 8,
+        "rr_columns": [
+          "electron_energy_eV",
+          "sigma_rr_printed",
+          "sigma_pi_printed",
+          "weighted_ostrength"
+        ],
+        "rr_area_unit_note": "FAC PrintRRTable prints cross sections with AREA_AU20 scaling: unit 10^-20 cm^2 = 1e-24 m^2; conversion to m^2 multiplies printed value by 1e-24 (verified from faclib/dbase.c + consts.h)",
+        "rr_positive_finite": true,
+        "rr_temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "rr_maxwellian_rates_m3_s": [
+          {
+            "lower_index": 1,
+            "upper_index": 5,
+            "threshold_eV": 4.02,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              7.591408652727224e-23,
+              1.1470197677707947e-22,
+              1.4700122235334238e-22,
+              1.745091166929625e-22,
+              1.9835372163213701e-22,
+              2.1927092264346007e-22,
+              2.378245279354442e-22,
+              2.5443526965131664e-22
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 5,
+            "threshold_eV": 3.9377,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.1635274393924136e-23,
+              4.808468003428818e-23,
+              6.183074919111514e-23,
+              7.35904275706664e-23,
+              8.382048529216629e-23,
+              9.282056880001683e-23,
+              1.0082293690147858e-22,
+              1.0800202133723622e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 5,
+            "threshold_eV": 3.7095,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              1.0780857711052826e-23,
+              1.6669799328867937e-23,
+              2.1642338762489205e-23,
+              2.5950729123964544e-23,
+              2.973617051536482e-23,
+              3.309318798938924e-23,
+              3.6097902101367796e-23,
+              3.880863697555149e-23
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 6,
+            "threshold_eV": 4.1198,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              2.6458590498890346e-23,
+              3.9695307212243584e-23,
+              5.0672225560824866e-23,
+              5.997048923969589e-23,
+              6.799575239584474e-23,
+              7.501108433308102e-23,
+              8.121545471941029e-23,
+              8.67562601377839e-23
+            ]
+          },
+          {
+            "lower_index": 3,
+            "upper_index": 6,
+            "threshold_eV": 4.0264,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.046099206706641e-23,
+              4.600369094055624e-23,
+              5.894283287304576e-23,
+              6.99587188220438e-23,
+              7.950495472157681e-23,
+              8.787732774038488e-23,
+              9.530226233297251e-23,
+              1.0194864212127617e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 6,
+            "threshold_eV": 3.8916,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              6.183191402008606e-23,
+              9.43018520675461e-23,
+              1.2149077214716292e-22,
+              1.448099611763311e-22,
+              1.6513670190875944e-22,
+              1.8304851690517703e-22,
+              1.989961787311705e-22,
+              2.1331950439585226e-22
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 5,
+            "threshold_eV": 14.525,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.2305518225891677e-19,
+              2.9456636509335273e-19,
+              2.178828711225491e-19,
+              1.7007729261072248e-19,
+              1.383103427655844e-19,
+              1.1597301495701624e-19,
+              9.952164421949964e-20,
+              8.694619725854938e-20
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 6,
+            "threshold_eV": 14.707,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.313607317784734e-19,
+              3.0035956765914744e-19,
+              2.221915395177507e-19,
+              1.7347149180084758e-19,
+              1.4110220910967619e-19,
+              1.183427753650224e-19,
+              1.015798622999921e-19,
+              8.876465560915214e-20
+            ]
+          }
+        ],
+        "rr_threshold_range_eV": [
+          3.7095,
+          14.707
+        ],
+        "rr_energy_grid_limits_eV": [
+          0.19779,
+          116.93
+        ],
+        "rr_near_threshold_note": "Maxwellian integration uses only the FAC printed energy grid; no extrapolation below its minimum. Near-threshold contribution, higher bound levels, cascades and DR are not covered.",
+        "supported_recombination_process": "non-resonant radiative recombination (RR) only; DRTable API not present"
+      },
+      "cached_reuse": true,
+      "production_admission": false
+    },
+    "third_force": {
+      "task_id": "adh14_replay_ar2_rr",
+      "config_fingerprint": "723b1072a7696915194b6e88fdf7212aec99022aecacf279801036ae455e693f",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r904c3b7f",
+      "input_script": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r904c3b7f/adh14_replay_ar2_rr.py",
+      "outputs": {
+        "lev": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r904c3b7f/adh14_ar2_rr.lev",
+          "role": "theory_raw",
+          "bytes": 1264,
+          "sha256": "af4a0c6c0f6183047175627a98ec1c4d54be4d475ecfb3981a84f2a5619c521c",
+          "exists": true,
+          "layer": "theory_raw"
+        },
+        "rr": {
+          "path": "outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r904c3b7f/adh14_ar2_rr.rr",
+          "role": "theory_raw",
+          "bytes": 3928,
+          "sha256": "a1b06ecfd03012558626f7f3287812849b45f87f57681939ec358fd39596d288",
+          "exists": true,
+          "layer": "theory_raw"
+        }
+      },
+      "command": [
+        "wsl",
+        "-e",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh14_replay_ar2_rr_723b1072a769_r904c3b7f; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh14_replay_ar2_rr.py"
+      ],
+      "exit_code": 0,
+      "message": "FAC task completed and outputs passed integrity parsing",
+      "parsed": {
+        "outputs_expected": {
+          "lev": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r904c3b7f\\adh14_ar2_rr.lev",
+          "rr": "D:\\Dev\\Projects\\ArSpecTwin\\outputs\\adh01-08\\fac\\adh14_replay_ar2_rr_723b1072a769_r904c3b7f\\adh14_ar2_rr.rr"
+        },
+        "integrity_ok": true,
+        "levels": [
+          {
+            "index": 0,
+            "energy_eV": 0.0,
+            "parity": "even",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p6",
+            "tail": "3p+4(0)0"
+          },
+          {
+            "index": 1,
+            "energy_eV": 10.5053841,
+            "parity": "odd",
+            "two_j": 4,
+            "degeneracy": 5,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)4"
+          },
+          {
+            "index": 2,
+            "energy_eV": 10.5876847,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p+3(3)3.4s+1(1)2"
+          },
+          {
+            "index": 3,
+            "energy_eV": 10.6811216,
+            "parity": "odd",
+            "two_j": 0,
+            "degeneracy": 1,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)0"
+          },
+          {
+            "index": 4,
+            "energy_eV": 10.8159139,
+            "parity": "odd",
+            "two_j": 2,
+            "degeneracy": 3,
+            "configuration": "3p5.4s1",
+            "tail": "3p-1(1)1.4s+1(1)2"
+          },
+          {
+            "index": 5,
+            "energy_eV": 14.525398,
+            "parity": "odd",
+            "two_j": 3,
+            "degeneracy": 4,
+            "configuration": "3p5",
+            "tail": "3p+3(3)3"
+          },
+          {
+            "index": 6,
+            "energy_eV": 14.7074889,
+            "parity": "odd",
+            "two_j": 1,
+            "degeneracy": 2,
+            "configuration": "3p5",
+            "tail": "3p-1(1)1"
+          }
+        ],
+        "level_count": 7,
+        "levels_finite_nonnegative_degeneracy": true,
+        "rr_block_count": 8,
+        "rr_columns": [
+          "electron_energy_eV",
+          "sigma_rr_printed",
+          "sigma_pi_printed",
+          "weighted_ostrength"
+        ],
+        "rr_area_unit_note": "FAC PrintRRTable prints cross sections with AREA_AU20 scaling: unit 10^-20 cm^2 = 1e-24 m^2; conversion to m^2 multiplies printed value by 1e-24 (verified from faclib/dbase.c + consts.h)",
+        "rr_positive_finite": true,
+        "rr_temperatures_eV": [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          4.5
+        ],
+        "rr_maxwellian_rates_m3_s": [
+          {
+            "lower_index": 1,
+            "upper_index": 5,
+            "threshold_eV": 4.02,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              7.591408652727224e-23,
+              1.1470197677707947e-22,
+              1.4700122235334238e-22,
+              1.745091166929625e-22,
+              1.9835372163213701e-22,
+              2.1927092264346007e-22,
+              2.378245279354442e-22,
+              2.5443526965131664e-22
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 5,
+            "threshold_eV": 3.9377,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.1635274393924136e-23,
+              4.808468003428818e-23,
+              6.183074919111514e-23,
+              7.35904275706664e-23,
+              8.382048529216629e-23,
+              9.282056880001683e-23,
+              1.0082293690147858e-22,
+              1.0800202133723622e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 5,
+            "threshold_eV": 3.7095,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              1.0780857711052826e-23,
+              1.6669799328867937e-23,
+              2.1642338762489205e-23,
+              2.5950729123964544e-23,
+              2.973617051536482e-23,
+              3.309318798938924e-23,
+              3.6097902101367796e-23,
+              3.880863697555149e-23
+            ]
+          },
+          {
+            "lower_index": 2,
+            "upper_index": 6,
+            "threshold_eV": 4.1198,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              2.6458590498890346e-23,
+              3.9695307212243584e-23,
+              5.0672225560824866e-23,
+              5.997048923969589e-23,
+              6.799575239584474e-23,
+              7.501108433308102e-23,
+              8.121545471941029e-23,
+              8.67562601377839e-23
+            ]
+          },
+          {
+            "lower_index": 3,
+            "upper_index": 6,
+            "threshold_eV": 4.0264,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              3.046099206706641e-23,
+              4.600369094055624e-23,
+              5.894283287304576e-23,
+              6.99587188220438e-23,
+              7.950495472157681e-23,
+              8.787732774038488e-23,
+              9.530226233297251e-23,
+              1.0194864212127617e-22
+            ]
+          },
+          {
+            "lower_index": 4,
+            "upper_index": 6,
+            "threshold_eV": 3.8916,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              6.183191402008606e-23,
+              9.43018520675461e-23,
+              1.2149077214716292e-22,
+              1.448099611763311e-22,
+              1.6513670190875944e-22,
+              1.8304851690517703e-22,
+              1.989961787311705e-22,
+              2.1331950439585226e-22
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 5,
+            "threshold_eV": 14.525,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.2305518225891677e-19,
+              2.9456636509335273e-19,
+              2.178828711225491e-19,
+              1.7007729261072248e-19,
+              1.383103427655844e-19,
+              1.1597301495701624e-19,
+              9.952164421949964e-20,
+              8.694619725854938e-20
+            ]
+          },
+          {
+            "lower_index": 0,
+            "upper_index": 6,
+            "threshold_eV": 14.707,
+            "temperatures_eV": [
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0,
+              3.5,
+              4.0,
+              4.5
+            ],
+            "rate_coefficients_m3_s": [
+              4.313607317784734e-19,
+              3.0035956765914744e-19,
+              2.221915395177507e-19,
+              1.7347149180084758e-19,
+              1.4110220910967619e-19,
+              1.183427753650224e-19,
+              1.015798622999921e-19,
+              8.876465560915214e-20
+            ]
+          }
+        ],
+        "rr_threshold_range_eV": [
+          3.7095,
+          14.707
+        ],
+        "rr_energy_grid_limits_eV": [
+          0.19779,
+          116.93
+        ],
+        "rr_near_threshold_note": "Maxwellian integration uses only the FAC printed energy grid; no extrapolation below its minimum. Near-threshold contribution, higher bound levels, cascades and DR are not covered.",
+        "supported_recombination_process": "non-resonant radiative recombination (RR) only; DRTable API not present",
+        "stdout_marker": "ADH_FAC_OK"
+      },
+      "cached_reuse": false,
+      "production_admission": false
+    }
+  },
+  "replay_checks": {
+    "first_run_completed": true,
+    "second_run_reused_validated_cache": true,
+    "second_run_hashes_match": true,
+    "third_force_created_independent_directory": true,
+    "first_run_preserved_after_force": true,
+    "third_raw_hashes_differ_only_possible_header": true,
+    "third_parsed_semantics_match_first": true,
+    "metadata_has_fac_version": true,
+    "metadata_has_env_and_interface": true,
+    "metadata_has_script_hash": true,
+    "metadata_has_output_hashes": true,
+    "metadata_has_config_and_times": true,
+    "forced_recompute_flag_recorded": true
+  },
+  "cancel_task": {
+    "task_id": "adh14_cancel_probe_81f3413e301b",
+    "calc_type": "excitation_ionization",
+    "species": "ar2",
+    "configs": {
+      "g": "1s2 2s2 2p6 3s2 3p5",
+      "s": "1s2 2s2 2p6 3s2 3p4 4s1",
+      "p": "1s2 2s2 2p6 3s2 3p4 4p1",
+      "d": "1s2 2s2 2p6 3s2 3p4 3d1",
+      "s5": "1s2 2s2 2p6 3s2 3p4 5s1",
+      "p5": "1s2 2s2 2p6 3s2 3p4 5p1",
+      "d4": "1s2 2s2 2p6 3s2 3p4 4d1",
+      "ion": "1s2 2s2 2p6 3s2 3p4"
+    },
+    "lower_groups": [
+      "g",
+      "s",
+      "p",
+      "d",
+      "s5",
+      "p5",
+      "d4"
+    ],
+    "upper_groups": [
+      "ion"
+    ],
+    "temperatures_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5,
+      5.0,
+      5.5,
+      6.0,
+      6.5,
+      7.0,
+      7.5,
+      8.0,
+      8.5,
+      9.0,
+      9.5,
+      10.0,
+      10.5,
+      11.0,
+      11.5,
+      12.0,
+      12.5,
+      13.0,
+      13.5,
+      14.0,
+      14.5,
+      15.0,
+      15.5,
+      16.0,
+      16.5,
+      17.0,
+      17.5,
+      18.0,
+      18.5,
+      19.0,
+      19.5,
+      20.0,
+      20.5,
+      21.0,
+      21.5,
+      22.0,
+      22.5,
+      23.0,
+      23.5,
+      24.0,
+      24.5,
+      25.0,
+      25.5,
+      26.0,
+      26.5,
+      27.0,
+      27.5,
+      28.0,
+      28.5,
+      29.0,
+      29.5,
+      30.0,
+      30.5,
+      31.0,
+      31.5,
+      32.0,
+      32.5,
+      33.0,
+      33.5,
+      34.0,
+      34.5,
+      35.0,
+      35.5,
+      36.0,
+      36.5,
+      37.0,
+      37.5,
+      38.0,
+      38.5,
+      39.0,
+      39.5,
+      40.0,
+      40.5
+    ],
+    "output_prefix": "adh14_cancel",
+    "mode": "local_wsl",
+    "existing_directory": null,
+    "notes": [
+      "P0 Ar II 4D/4F ionization gap; controlled pfac CITable/MaxwellRate template"
+    ],
+    "research_only": true
+  },
+  "cancel_result": {
+    "task_id": "adh14_cancel_probe_81f3413e301b",
+    "status": "cancelled",
+    "cancel_requested": true,
+    "terminated_confirmed": true,
+    "work_directory": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c",
+    "message": "task cancelled; process_terminated_confirmed=True"
+  },
+  "cancel_thread_result": {
+    "status": "cancelled",
+    "work_directory": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c",
+    "message": "task cancelled; process_terminated_confirmed=True",
+    "exit_code": 1
+  },
+  "cancel_after_status": {
+    "task_id": "adh14_cancel_probe_81f3413e301b",
+    "config_fingerprint": "0831d959574c86fea167aaa9c3dded8e2716e3d4983503ab4b618ad48e83effc",
+    "status": "cancelled",
+    "mode": "local_wsl",
+    "exit_code": 1,
+    "message": "task cancelled; process_terminated_confirmed=True",
+    "command": [
+      "wsl",
+      "-e",
+      "bash",
+      "-lc",
+      "set -e; cd /mnt/d/Dev/Projects/ArSpecTwin/outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c; PYTHONPATH=$HOME/akd-fac/fac/build/lib.linux-x86_64-cpython-312 $HOME/akd-fac/env/bin/python adh14_cancel_probe_81f3413e301b.py"
+    ],
+    "config": {
+      "task_id": "adh14_cancel_probe_81f3413e301b",
+      "calc_type": "excitation_ionization",
+      "species": "ar2",
+      "configs": {
+        "g": "1s2 2s2 2p6 3s2 3p5",
+        "s": "1s2 2s2 2p6 3s2 3p4 4s1",
+        "p": "1s2 2s2 2p6 3s2 3p4 4p1",
+        "d": "1s2 2s2 2p6 3s2 3p4 3d1",
+        "s5": "1s2 2s2 2p6 3s2 3p4 5s1",
+        "p5": "1s2 2s2 2p6 3s2 3p4 5p1",
+        "d4": "1s2 2s2 2p6 3s2 3p4 4d1",
+        "ion": "1s2 2s2 2p6 3s2 3p4"
+      },
+      "lower_groups": [
+        "g",
+        "s",
+        "p",
+        "d",
+        "s5",
+        "p5",
+        "d4"
+      ],
+      "upper_groups": [
+        "ion"
+      ],
+      "temperatures_eV": [
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5,
+        5.0,
+        5.5,
+        6.0,
+        6.5,
+        7.0,
+        7.5,
+        8.0,
+        8.5,
+        9.0,
+        9.5,
+        10.0,
+        10.5,
+        11.0,
+        11.5,
+        12.0,
+        12.5,
+        13.0,
+        13.5,
+        14.0,
+        14.5,
+        15.0,
+        15.5,
+        16.0,
+        16.5,
+        17.0,
+        17.5,
+        18.0,
+        18.5,
+        19.0,
+        19.5,
+        20.0,
+        20.5,
+        21.0,
+        21.5,
+        22.0,
+        22.5,
+        23.0,
+        23.5,
+        24.0,
+        24.5,
+        25.0,
+        25.5,
+        26.0,
+        26.5,
+        27.0,
+        27.5,
+        28.0,
+        28.5,
+        29.0,
+        29.5,
+        30.0,
+        30.5,
+        31.0,
+        31.5,
+        32.0,
+        32.5,
+        33.0,
+        33.5,
+        34.0,
+        34.5,
+        35.0,
+        35.5,
+        36.0,
+        36.5,
+        37.0,
+        37.5,
+        38.0,
+        38.5,
+        39.0,
+        39.5,
+        40.0,
+        40.5
+      ],
+      "output_prefix": "adh14_cancel",
+      "mode": "local_wsl",
+      "existing_directory": null,
+      "notes": [
+        "P0 Ar II 4D/4F ionization gap; controlled pfac CITable/MaxwellRate template"
+      ],
+      "research_only": true
+    },
+    "env": {
+      "available": true,
+      "returncode": 0,
+      "stdout": "ADH_ENV_JSON={\"version\": \"1.1.5\", \"python_version\": \"3.12.16\", \"has_RRTable\": true, \"has_DRTable\": false, \"interface_symbols\": {\"Config\": true, \"ConfigEnergy\": true, \"OptimizeRadial\": true, \"Structure\": true, \"MemENTable\": true, \"PrintTable\": true, \"CITable\": true, \"MaxwellRate\": true, \"RRTable\": true, \"RRCrossH\": true, \"PrepRRUTA\": true, \"FreeRecPk\": true, \"ReinitRecombination\": true, \"AITable\": true, \"AutoionizeRate\": false}, \"missing_symbols\": [\"AutoionizeRate\"]}",
+      "stderr": "",
+      "version": "1.1.5",
+      "python_version": "3.12.16",
+      "has_RRTable": true,
+      "has_DRTable": false,
+      "interface_symbols": {
+        "Config": true,
+        "ConfigEnergy": true,
+        "OptimizeRadial": true,
+        "Structure": true,
+        "MemENTable": true,
+        "PrintTable": true,
+        "CITable": true,
+        "MaxwellRate": true,
+        "RRTable": true,
+        "RRCrossH": true,
+        "PrepRRUTA": true,
+        "FreeRecPk": true,
+        "ReinitRecombination": true,
+        "AITable": true,
+        "AutoionizeRate": false
+      },
+      "missing_symbols": [
+        "AutoionizeRate"
+      ],
+      "environment": "$HOME/akd-fac (pfac in external WSL environment)"
+    },
+    "fac_version": "1.1.5",
+    "script": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c/adh14_cancel_probe_81f3413e301b.py",
+    "script_sha256": "750f84364318996b469cf08516f2f7fb4e2f4fec0e8b2bd08624caa87897abab",
+    "work_directory": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c",
+    "outputs": {
+      "lev": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c/adh14_cancel.lev",
+      "cir": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c/adh14_cancel.cir"
+    },
+    "output_hashes": {
+      "lev": null,
+      "cir": null
+    },
+    "output_bytes": {
+      "lev": null,
+      "cir": null
+    },
+    "output_log": "outputs/adh01-08/fac/adh14_cancel_probe_81f3413e301b_0831d959574c_rb7f1086c/fac_run.log",
+    "started_at": "2026-12-24T15:42:26.372620+00:00",
+    "finished_at": "2026-12-24T15:42:26.587193+00:00",
+    "timeout_s": 300,
+    "cancelled": true,
+    "terminated_confirmed": true,
+    "timed_out": false,
+    "parsed_integrity_ok": false,
+    "forced_recompute": true
+  },
+  "cancel_checks": {
+    "observed_running_before_cancel": true,
+    "cancel_requested": true,
+    "status_cancelled": true,
+    "terminated_confirmed": true,
+    "thread_not_completed_successfully": true,
+    "worker_exit_code_not_zero_or_none": true
+  },
+  "status": "PASS",
+  "determinism_note": "Independent forced recompute writes a new directory and new raw file hashes because FAC output headers include TSess timestamp; parsed semantic results (levels and Maxwellian RR rates) are compared for determinism. Cache reuse verifies stored raw output hashes and parsed integrity before reuse.",
+  "elapsed_s": 7.1535770000191405
+}

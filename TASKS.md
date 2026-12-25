@@ -891,3 +891,26 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 修复 `audit_package_imports`/架构守卫失败：将 `solve_atomic_kinetic_dataset` 迁移至 `arspectwin.kinetics.atomic_dataset_solver`，消除 `atomic -> kinetics` 向上依赖；拆分归一化记录模型至 `data_hub/records.py`，消除 `adapters <-> nifs_adapters` 模块环；抽取公共 `maxwellian_rate_from_cross_section` 并复用 `fac_backend.parse_fac_levels/parse_fac_rate_table`，消除未登记重复函数体。
 - [x] `python -m scripts.check_architecture_compliance` 19 项全部通过；`python -m scripts.audit_package_imports --check` 通过；定向 ADH 测试 17 passed；Ruff/mypy 通过。未修改冻结契约；独立审查仍 pending。
 
+## 2026-12-24 ADH-13 纸质/报告文献补齐轮次
+
+- [x] Ochkin *Spectroscopy of Low Temperature Plasma* (Wiley-VCH 2009) Table 5.3 p.253 的 Ar I 亚稳态 13 行跃迁参数人工转录到本地 `data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv`（local-only，不可再分发；清单 `data/manifests/ochkin_table5p3_ar1_20261224.yaml`）；新增源资产 `ochkin_table5p3_ar1_metastable` 与适配器 `ochkin_print_table_csv`，质量状态 `pending_verification`、`production_admission=false`，目录 28→29。
+- [x] 与本地 NIST AKD-17 选中跃迁表按项符号+J+近波长匹配：13 行中 11 行匹配（匹配 T06,T07,T08,T09,T10,T12,T13,T14 -> T02 及 T09,T12,T14 -> T04）；2 行未匹配（5p[5/2]3 420.067 nm、6p[3/2]2 355.43 nm，位于当前 15 态拓扑外）；波长差 +0.192–0.250 nm，A 相对差中位 3.23%、最大 28.6%；仅作纸质文献交叉核验，不替换基线。
+- [x] 从 NIFS 公开报告页下载 5 份本地 PDF（NIFS-DATA-072 Ar 截面文献目录、051 1998 电离数据、054 复合经验公式对比、014 电离速率系数对比、039 AM 数据综述）；均为扫描件无文本层，已登记 LiteratureRegistry 元数据/文件哈希，不编造数值、未解析；HITRAN/MSU/Wiley Appendix H/NSRDS-NBS-4/22 等 11 个文献来源登记，新增 CLI `literature`，状态查询纳入 literature_sources。
+- [x] 缺口未变：Ar II→Ar I 态分辨 RR/DR/级联、Ar II 4D/4F、Ar I 4s/4p 激发态电离仍未补齐；40 对无 A/能序冲突未静默填充；NIFS-DATA-072/054 列为下一轮 OCR/人工核对优先对象。
+- [x] 验证：`pytest tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py -q` → 21 passed；架构 19/19、audit imports、Ruff、mypy data_hub、verify_textbook 通过；新增报告 `docs/ADH_13_LITERATURE_BACKFILL_REPORT.zh.md`、摘要 `docs/ADH_13_LITERATURE_BACKFILL_SUMMARY.json`、脚本 `scripts/run_adh13_literature_backfill.py`、测试 `tests/test_adh13_literature_backfill.py`；分支 `codex/adh13-literature-backfill`，未提交/未推送，独立审查 OPEN_PENDING。
+
+
+## 2026-12-25 ADH-13—15 + AKD-57—66 Ar I/Ar II CR 数据闭环过夜开发
+
+- [x] ADH-13—15：完成真实来源绑定数据集装配、FAC 可追溯复算/真实取消与 CR 科学质量门；运行 `f29e36f4287e` / `81f3413e301b` / `01bb1c4e4766`，质量门与负例检查全部 PASS；基线 53 态、122 辐射、1368 动力学精确复现。
+- [x] AKD-57—59：完成 5 级 FAC 分级组态 RR（tier4 2 eV = 1.4538e-19 m^3 s^-1，最后一步 +13.3% 未平台）、DR 接口/CRM 探针（低能 1–4.5 eV 无共振，不伪造低能 DR）、复合/级联/有效系数对比（显式模型总有效/ADF11 ACD = 41.15，不拆分 ADF11、不把残量当 DR）。
+- [x] AKD-60—62：完成 Ar I 基态电离原始截面与统一积分仲裁（ALADDIN/IEEJ/Puech/FAC/ADF07 阈值、单位、插值与截断诊断；来源全部保留）；Ar I 4s/4p 14/14 映射与绝对速率/单位核验；Ar II 4D/4F 8/8 映射、FAC raw/校准对 ADF07 全温比较、小/大基组收敛及配对 TBR 重建（往返误差 0）。
+- [x] AKD-63—66：完成 487.99 nm/T34 通道与 40+40 缺口审计（T34 入射辐射通道缺失，保持候选）；通过 Hub 装配 4 套可追溯数据集（基线/推荐候选/低复合/高复合）；完成固定 ne/准中性/低 T/高亚稳态初态/Te 扫描 CR、谱线/线比/守恒/配对不确定度传播与验收矩阵；最终报告 `docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md`。
+- [x] 验证：Ruff 全库通过；mypy 525 文件通过；定向 pytest 31 passed；`arspectwin.verify` 全栈通过；`verify_textbook.py` 通过；架构守卫 19/19 通过；包导入边界检查通过（本地生成报告已还原）。实现提交 `dce84f1`。
+- [ ] 未闭合：FAC RR Rydberg n>=7、低能态分辨 DR、无 A/能序冲突 40+40、4p 2D*/2P* 与 T34 入射通道、Ar II 4D/4F 独立理论、实验 E4–E6 及独立只读审查；所有新数据均保持 research_only/production_admission=false，不改冻结契约与生产门禁。
+
+## 2026-12-25 AKD-67—68 Rydberg 尾部与密集 CI 网格
+
+- [x] AKD-67：FAC RR 扩展至 `n<=10`（tier5—tier8），2 eV 退化加权速率由 `1.4538e-19` 升至 `2.0774e-19 m^3 s^-1`；相邻变化 +10.9%、+9.5%、+8.7%、+8.3%，仍高于 5% 收敛阈值，n>=11 未外推；相对 ADF11 ACD stage-1 比值升至 3.055，低能复合缺口仍未闭合；运行 `1e5b0f3b3d70`。
+- [x] AKD-68：用 FAC `SetCIEGrid` 32 点网格重算 Ar I 4s/4p 与 Ar II 4D/4F CI；打印截面独立积分/.cir 内部速率中位比由 0.822/0.622 改善至 0.996/0.995；Ar I 速率变化 <=0.45%，Ar II 4D/4F 内部速率在 2 eV 升高 12.2–13.1%，量化了默认网格分辨率系统项；不改写基线；运行 `98a45974a55b`。
+- [x] 验证：Ruff 全库通过；新增 AKD-67/68 测试后定向 `pytest tests/test_adh13_15_akd57_66.py` 6 passed；架构守卫 19/19 与包导入边界检查通过（本地生成报告已还原）；`verify_textbook.py` 通过；未改变生产/冻结契约或独立审查状态（仍 OPEN_PENDING）。

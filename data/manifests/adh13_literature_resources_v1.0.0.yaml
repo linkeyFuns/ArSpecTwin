@@ -1,0 +1,206 @@
+schema_version: adh-literature-resources/1.0.0
+checked_date: 2026-12-24
+research_only: true
+production_admission: false
+notes: "Metadata-only registry for print/PDF literature and external data links discovered in the Ochkin low-temperature plasma spectroscopy backfill round; raw PDFs/transcriptions remain local-only and untracked."
+sources:
+  - source_id: ochkin_low_temperature_plasma_2009
+    title: "Spectroscopy of Low Temperature Plasma"
+    authors: "Vladimir N. Ochkin; translated by Sergey Kittell"
+    year: 2009
+    publisher: "Wiley-VCH"
+    kind: book
+    identifier: "ISBN 978-3-527-40778-1"
+    url: null
+    local_reference: "data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv"
+    access_status: local_print_transcription_only
+    license_status: copyrighted_book_local_research_transcription_only
+    redistribution_allowed: false
+    data_types:
+      - atomic_transition_probabilities
+      - molecular_constants
+      - physical_formulas
+      - optical_constants
+    relevance: "Table 5.3 Ar I metastable transitions; Tables 5.1/5.4 atomic/ionic transitions; Appendix D molecular constants; Appendix G units/constants; Appendix H optical constants online-only"
+    integration_state: print_candidate_ingested
+    notes: "Only small factual table transcription is stored locally for cross-check; no book pages/images/text redistributed."
+  - source_id: msu_chemistry_portal
+    title: "Moscow State University Faculty of Chemistry data portal"
+    authors: "Lomonosov Moscow State University, Faculty of Chemistry"
+    year: null
+    publisher: "Moscow State University"
+    kind: database_portal
+    identifier: "www.chem.msu.ru"
+    url: "https://www.chem.msu.ru/"
+    local_reference: null
+    access_status: reachable
+    license_status: public_portal_terms_not_reviewed
+    redistribution_allowed: review_required
+    data_types:
+      - molecular_constants
+      - spectroscopy_portal
+    relevance: "Ochkin Table 5.5 cites www.chem.msu.ru for updated molecular constants; no deep numeric URL printed."
+    integration_state: external_link_only
+    notes: "Reachable 2026-12-24 (HTTP 200); deep database path not given in book."
+  - source_id: hitran_database
+    title: "HITRAN molecular spectroscopic database"
+    authors: "Harvard-Smithsonian Center for Astrophysics / HITRAN team"
+    year: null
+    publisher: "HITRAN"
+    kind: database
+    identifier: "HITRAN"
+    url: "https://hitran.org/"
+    local_reference: null
+    access_status: reachable
+    license_status: hitran_citation_and_access_terms_apply
+    redistribution_allowed: review_required
+    data_types:
+      - molecular_line_parameters
+      - absorption_cross_sections
+    relevance: "Cited by Ochkin for molecular IR absorption intensities/partition functions; molecular extension only, not Ar I/Ar II atomic rates."
+    integration_state: external_link_only
+    notes: "Reachable 2026-12-24 (HTTP 200); login/register and citation policy apply; no data downloaded."
+  - source_id: wiley_ochkin_appendix_h
+    title: "Ochkin Appendix H: Optical Constants of Materials (online appendix)"
+    authors: "Vladimir N. Ochkin"
+    year: 2009
+    publisher: "Wiley-VCH"
+    kind: book_appendix_online
+    identifier: "old Wiley URL ISBN3-527-40778-2"
+    url: "https://www.wiley-vch.de/publish/en/books/bysubjectEE00/ISBN3-527-40778-2"
+    local_reference: null
+    access_status: link_redirected_not_direct
+    license_status: publisher_access_terms
+    redistribution_allowed: review_required
+    data_types:
+      - optical_constants
+      - transmission
+      - refractive_index
+      - reflection
+    relevance: "Appendix H (book pp.611-651) is not in PDF; online-only optical material constants, not atomic data."
+    integration_state: not_ingested
+    notes: "Printed URL currently redirects to https://www.wiley-vch.de/en/shop (HTTP 200) rather than the appendix; need Wiley search/institutional access."
+  - source_id: nifs_data_072_ar_bibliography
+    title: "Bibliography of Electron and Photon Cross Sections with Atoms and Molecules Published in the 20th Century - Argon -"
+    authors: "M. Hayashi"
+    year: 2003
+    publisher: "NIFS-DATA-072"
+    kind: report
+    identifier: "NIFS-DATA-072"
+    url: "https://www.nifs.ac.jp/report/NIFS-DATA-072.pdf"
+    local_reference: "data/raw/nifs_data_reports_20261224/NIFS-DATA-072.pdf"
+    access_status: local_pdf_scanned_no_text_layer
+    license_status: public_nifs_report_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - bibliography
+      - argon_cross_section_references
+    relevance: "Argon electron/photon cross-section bibliography; guides paper/print retrieval for Ar I/II excited-state ionization and recombination references."
+    integration_state: local_pdf_metadata_only
+    notes: "210-page scanned PDF with no text layer; OCR/manual page selection required; no numeric table parsed."
+  - source_id: nifs_data_051_electron_ionization_1998
+    title: "Electron Impact Ionization Data for Atoms and Ions - updated in 1998 -"
+    authors: "H. Tawara and M. Kato"
+    year: 1999
+    publisher: "NIFS-DATA-051"
+    kind: report
+    identifier: "NIFS-DATA-051"
+    url: "https://www.nifs.ac.jp/report/NIFS-DATA-051.pdf"
+    local_reference: "data/raw/nifs_data_reports_20261224/NIFS-DATA-051.pdf"
+    access_status: local_pdf_scanned_no_text_layer
+    license_status: public_nifs_report_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - electron_impact_ionization
+      - atomic_ion_data
+    relevance: "Print/report electron-impact ionization compilation for atoms/ions; potential Ar I/Ar II cross-check after OCR/manual extraction."
+    integration_state: local_pdf_metadata_only
+    notes: "260-page scanned PDF without text layer; numeric extraction requires OCR/manual verification; not parsed yet."
+  - source_id: nifs_data_054_recombination_formula_comparison
+    title: "Comparison of Recombination Rate Coefficients Given by Empirical Formulas for Ions from Hydrogen through Nickel"
+    authors: "T. Kato and E. Asano"
+    year: 1999
+    publisher: "NIFS-DATA-054"
+    kind: report
+    identifier: "NIFS-DATA-054"
+    url: "https://www.nifs.ac.jp/report/NIFS-DATA-054.pdf"
+    local_reference: "data/raw/nifs_data_reports_20261224/NIFS-DATA-054.pdf"
+    access_status: local_pdf_scanned_no_text_layer
+    license_status: public_nifs_report_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - recombination_rate_coefficients
+      - empirical_formulas
+    relevance: "Comparison of empirical recombination formulas through Ni (includes low-charge ions potentially); independent effective recombination reference candidate for Ar II->Ar I gap."
+    integration_state: local_pdf_metadata_only
+    notes: "129-page scanned PDF without text layer; OCR/manual extraction needed; effective formulas only, not state-resolved."
+  - source_id: nifs_data_014_ionization_coefficient_comparison
+    title: "Comparison of Ionization Rate Coefficients of Ions from Hydrogen through Nickel"
+    authors: "T. Kato, K. Masai and M. Arnaud"
+    year: 1991
+    publisher: "NIFS-DATA-014"
+    kind: report
+    identifier: "NIFS-DATA-014"
+    url: "https://www.nifs.ac.jp/report/NIFS-DATA-014.pdf"
+    local_reference: "data/raw/nifs_data_reports_20261224/NIFS-DATA-014.pdf"
+    access_status: local_pdf_scanned_no_text_layer
+    license_status: public_nifs_report_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - ionization_rate_coefficients
+      - empirical_formulas
+    relevance: "Comparison of ionization rate coefficients through Ni; independent reference candidate for Ar ionization cross-check."
+    integration_state: local_pdf_metadata_only
+    notes: "230-page scanned PDF without text layer; OCR/manual extraction needed; not parsed."
+  - source_id: nifs_data_039_am_review_1997
+    title: "Present Status on Atomic and Molecular Data Relevant to Fusion Plasma Diagnostics and Modeling"
+    authors: "H. Tawara (ed.)"
+    year: 1997
+    publisher: "NIFS-DATA-039"
+    kind: report
+    identifier: "NIFS-DATA-039"
+    url: "https://www.nifs.ac.jp/report/NIFS-DATA-039.pdf"
+    local_reference: "data/raw/nifs_data_reports_20261224/NIFS-DATA-039.pdf"
+    access_status: local_pdf_scanned_no_text_layer
+    license_status: public_nifs_report_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - atomic_molecular_data_review
+    relevance: "Review/status of fusion AM data; background reference, not parsed numerically."
+    integration_state: local_pdf_metadata_only
+    notes: "234-page scanned PDF without text layer; metadata only."
+  - source_id: nist_nsrds_nbs_4_transition_probabilities
+    title: "Atomic Transition Probabilities, Vol. 1"
+    authors: "W.L. Wiese, M.W. Smith, B.M. Glennon"
+    year: 1966
+    publisher: "NSRDS-NBS-4"
+    kind: print_compilation
+    identifier: "NSRDS-NBS-4"
+    url: null
+    local_reference: null
+    access_status: print_reference
+    license_status: print_reference_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - atomic_transition_probabilities
+    relevance: "Classic NIST/NBS evaluation referenced by Ochkin for atomic transition probabilities; trace original values for no-A/conflict adjudication."
+    integration_state: print_reference_only
+    notes: "Paper compilation, not online-ingested; NIST ASD is current updated entry."
+  - source_id: nist_nsrds_nbs_22_transition_probabilities
+    title: "Atomic Transition Probabilities, Vol. 2"
+    authors: "W.L. Wiese, M.W. Smith, B.M. Miles"
+    year: 1969
+    publisher: "NSRDS-NBS-22"
+    kind: print_compilation
+    identifier: "NSRDS-NBS-22"
+    url: null
+    local_reference: null
+    access_status: print_reference
+    license_status: print_reference_citation_required
+    redistribution_allowed: review_required
+    data_types:
+      - atomic_transition_probabilities
+      - conversion_relations
+    relevance: "Referenced by Ochkin Appendix B and Table 5.1; classic evaluation superseded in part by NIST ASD."
+    integration_state: print_reference_only
+    notes: "Paper compilation; use current NIST ASD plus original papers for adjudication."

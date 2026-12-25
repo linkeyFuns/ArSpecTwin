@@ -1,0 +1,21 @@
+schema_version: 1.0.0
+manifest_id: ochkin-table5p3-ar1-metastable-20261224
+source:
+  book_title: "Spectroscopy of Low Temperature Plasma"
+  author: "Vladimir N. Ochkin; translated by Sergey Kittell"
+  publisher: "Wiley-VCH"
+  year: 2009
+  isbn: 9783527407781
+  table: "Table 5.3 (continued), page 253"
+  description: "Selected Ar I metastable 4s/4s' transitions: wavelength, statistical weights, A_ul, f_lu"
+  rights_statement: "Print transcription for local research cross-check only; copyrighted book content is not redistributed. Values are rounded print secondary data; use NIST ASD/primary references for authoritative values."
+raw_artifact:
+  path: data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv
+  bytes: 2199
+  sha256: 651d86998edfd1bb9888fab0393d9b784e22c46342069985cade23d9b8737b67
+  tracked_in_release: false
+local_use:
+  authorization: local_research_crosscheck_only
+  redistribution_allowed: false
+  commercial_use_allowed: false
+  production_admission: false

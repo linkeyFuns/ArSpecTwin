@@ -1362,3 +1362,19 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - [x] 修复分层依赖、模块循环与重复算法检查；`check_architecture_compliance` 19/19 通过，`audit_package_imports --check` 通过；定向测试 17 passed。
 - [ ] 等待 CI 全量测试/覆盖率与合并检查通过后合并 PR #59；独立审查仍需在合并前按负责人流程确认。
 
+## 2026-12-24 ADH-13 文献补齐
+
+- [x] Ochkin Table 5.3 Ar I 亚稳态纸质转录/NIST 交叉核验（11/13 匹配，量化 A 值差异）；NIFS-DATA 5 份扫描报告与 HITRAN/MSU/Wiley/NSRDS 等 11 个来源登记；LiteratureRegistry/CLI/目录 29 条；定向 21 passed、架构 19/19。
+- [ ] NIFS-DATA-072/054 等扫描报告需 OCR/人工逐页核对后再提取数值；继续寻找态分辨 Ar II→Ar I 复合与激发态电离数据；所有 print 候选待人工审查，不改基线。
+
+
+## 2026-12-25 AKD-57—66 收尾后的下一轮接续计划
+
+- 起始提交：`dce84f1`（研究实现与最终报告）；分支：`codex/adh13-15-akd57-66-overnight`。
+- 接手建议：任务与起始提交 `dce84f1`｜平台 Codex 或 Antigravity 全新只读会话｜具体模型 ID 由接手者在平台核实（备选 DeepSeek 只读审查）｜工作模式为规划/只读独立审查，推理档按平台可取最高；选择理由：独立审查必须脱离本轮实现上下文；交付与验收：绑定 `dce84f1` 与 AKD-57—66/ADH-13—15 运行 ID 的只读审查结论，确认 research_only/production_admission=false、冻结契约未变、40+40 缺口与 T34 通道限制未被粉饰；如发现不一致，记录问题并另起修复提交重算，不自动标记 reviewed。
+- 后续如需继续科学推进：优先取得许可的 Ar II→Ar I 态分辨低能复合与 DR 数据、Ar II 4D/4F 独立理论、Ar I 4s/4p 与 4p 2D*/2P* 完整通道，并完成 Rydberg/高 l 收敛；任何新数据仍需经 Source Registry→Adapter→Quality Gate→Dataset Assembly，保持原始/受限数据本地化。
+
+## 2026-12-25 AKD-67—68 更新后的接续计划
+
+- 新增事实：FAC RR n<=10 2 eV = `2.0774e-19 m^3 s^-1`，最后一步 +8.29% 仍未平台；Ar II 4D/4F 密集 32 点 CI 网格使打印积分/内部速率由 0.622 升至 0.995，且内部速率比默认高 12.2–13.1%；Ar I 4s/4p 打印积分比由 0.822 升至 0.996、速率变化 <0.45%。
+- 下一轮优先：在固定提交上完成最终独立只读审查；如需继续理论计算，扩展 n>=11 Rydberg 与更高 l 并使用密集 CI 网格核对 Ar II 4D/4F 源情景；继续寻找许可的 Ar II→Ar I 低能态分辨复合/DR 与实验标定数据；不自动提升任何候选到正式/生产状态。

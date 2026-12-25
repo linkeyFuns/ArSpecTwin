@@ -1,0 +1,320 @@
+{
+  "milestone": "AKD-66 acceptance matrix and closed-loop research verdict",
+  "date": "2026-12-25",
+  "run_id": "7ea6bdcf33b3",
+  "output_root": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3",
+  "elapsed_s": 3.4238755000114907,
+  "research_only": true,
+  "production_admission": false,
+  "matrix": [
+    {
+      "dimension": "data_coverage_and_source_credibility",
+      "status": "CONDITIONAL",
+      "evidence": "4 traceable Hub datasets (baseline, recommended, low/high uncertainty); baseline quality-gate research state accepted with warnings, strict rejected; 40 missing-A and 40 energy-order conflicts explicitly omitted; no silent filling.",
+      "run_ids": [
+        "f73e8d07f8bd",
+        "01bb1c4e4766",
+        "ecaaee1541f8"
+      ],
+      "gaps": [
+        "40 NIST missing-A pairs",
+        "40 ADF/NIST energy-order conflicts",
+        "state-resolved low-energy Ar II->Ar I DR missing"
+      ]
+    },
+    {
+      "dimension": "state_and_process_identity",
+      "status": "CONDITIONAL_PASS",
+      "evidence": "Baseline 53 states / 122 radiative / 1368 kinetic processes reproduced; ADH-13 provenance binding checks true; AKD-61 complete 14/14 4s/4p mapping and AKD-62 8/8 4D/4F mapping are research-candidate bijections; T34 remains pending human review with reported missing radiative entry.",
+      "run_ids": [
+        "f29e36f4287e",
+        "6cf018e6eb3b",
+        "85aab9a1da44",
+        "ecaaee1541f8"
+      ],
+      "gaps": [
+        "4p mapping human approval pending",
+        "T34 identity and radiative entry pending",
+        "no production admission"
+      ]
+    },
+    {
+      "dimension": "cross_section_and_rate_convergence",
+      "status": "CONDITIONAL_OPEN",
+      "evidence": "FAC RR tier4/tier3 last adjacent change +13.3% (no plateau); AKD-61 55/17-state median ratio 1.186; AKD-62 large/small median ratio 1.143; AKD-60 ground ionization source spread retained (ALADDIN/ADF07 ratio at 2 eV 3.546); AKD-67 extended RR to n<=10: 2 eV rate 2.077e-19 m3/s, last step +8.29% (still not converged); AKD-68 dense 32-point CI grid raised printed-grid/internal rate agreement to Ar I 0.996 and Ar II 0.995, with Ar II 4D/4F internal rates +12.7% vs default grid; AKD-58 low-energy DR pilot found no resonances in 1-4.5 eV.",
+      "run_ids": [
+        "18db350073f6",
+        "ad706ecc6d03",
+        "6cf018e6eb3b",
+        "85aab9a1da44",
+        "1e5b0f3b3d70",
+        "690a4a7eafd6"
+      ],
+      "gaps": [
+        "RR Rydberg boundary beyond n<=10",
+        "low-energy DR",
+        "ionization source-model spread",
+        "dense-grid Ar II 4D/4F systematic uncertainty"
+      ]
+    },
+    {
+      "dimension": "detailed_balance_and_analytic_limits",
+      "status": "PASS_WITH_WARNINGS",
+      "evidence": "ADH-15 baseline median collisional detailed-balance abs-ln residual 0.154945 (warning threshold ln2); AKD-62 TBR pairing round-trip max relative error 0.0; AKD-47 analytic Boltzmann/Saha checks PASS; AKD-65 paired uncertainty factors preserve both pair directions.",
+      "run_ids": [
+        "01bb1c4e4766",
+        "85aab9a1da44",
+        "7cc4c031526c"
+      ],
+      "gaps": [
+        "ADF/NIST energy-gap differences remain systematic uncertainty"
+      ]
+    },
+    {
+      "dimension": "particle_and_charge_conservation",
+      "status": "PASS_NUMERICAL",
+      "evidence": "AKD-65 reference fixed-ne residual 7.917e-21, total density error 3.840e-16; quasineutral charge error 3.099e-11 at ne=6.953e+17 m^-3; transient mass projection errors below 1e-6 per step.",
+      "run_ids": [
+        "7cc4c031526c",
+        "f73e8d07f8bd"
+      ],
+      "gaps": [
+        "numerical conservation does not imply scientific data closure"
+      ]
+    },
+    {
+      "dimension": "photon_and_energy_integral_conservation",
+      "status": "PASS_NUMERICAL",
+      "evidence": "AKD-65 line-sum vs radiative energy-flux relative error reference 0.000e+00, low-T 0.000e+00; visible/NIR line count 98, total visible radiance 1.194001e-02 W m^-2 sr^-1.",
+      "run_ids": [
+        "7cc4c031526c"
+      ],
+      "gaps": [
+        "line-of-sight plasma homogeneity and instrument calibration are separate"
+      ]
+    },
+    {
+      "dimension": "level_set_and_transient_convergence",
+      "status": "CONDITIONAL",
+      "evidence": "AKD-65 transient relaxation 0->100 s reaches steady within ~1e-7 for baseline and recommended; level-set convergence remains conditional because added 4p states/T34 are incomplete and reduced-state-layer tests miss required lines.",
+      "run_ids": [
+        "7cc4c031526c",
+        "ecaaee1541f8",
+        "6cf018e6eb3b"
+      ],
+      "gaps": [
+        "complete 4p 2D*/2P* network",
+        "T34 radiative entry and collision completeness",
+        "full level-set convergence budget not closed"
+      ]
+    },
+    {
+      "dimension": "model_sensitivity_to_sources",
+      "status": "QUANTIFIED_CONDITIONAL",
+      "evidence": "AKD-64 structural scenarios at 2 eV: baseline ArIII 0.0418, recommended 0.0392, low-recomb 0.0847, high-recomb 0.0154; AKD-65 paired uncertainty intervals computed separately; structural scenarios are not statistical confidence intervals.",
+      "run_ids": [
+        "f73e8d07f8bd",
+        "7cc4c031526c",
+        "ad706ecc6d03"
+      ],
+      "gaps": [
+        "source-model spread dominates absolute populations/radiances",
+        "4D/4F and low-energy recombination uncertainty remain open"
+      ]
+    },
+    {
+      "dimension": "external_independent_data_comparison",
+      "status": "PARTIAL",
+      "evidence": "ADF07 vs ADF07-ca09 Ar I ground ratio at 2 eV 12.64; AKD-59 NIFS Milne RR proxy interval 1.959e-20..3.919e-20 m3/s vs FAC tier4 1.454e-19; AKD-62 FAC raw/ADF07 4D/4F ratio range 0.866-0.931; FAC DRFit benchmark retained only as independent fit.",
+      "run_ids": [
+        "ff1562ae019a",
+        "ad706ecc6d03",
+        "85aab9a1da44"
+      ],
+      "gaps": [
+        "no state-resolved low-energy Ar II->Ar I DR dataset",
+        "no licensed experimental calibration dataset"
+      ]
+    },
+    {
+      "dimension": "experimental_validation_E4_E6",
+      "status": "OPEN",
+      "evidence": "No licensed experimental dataset imported; no E4-E6 claim; EXP-AR-v1.0.0 remains paused/read-only.",
+      "run_ids": [],
+      "gaps": [
+        "experimental spectra/calibration data unavailable in project scope"
+      ]
+    },
+    {
+      "dimension": "independent_read_only_review",
+      "status": "OPEN_PENDING",
+      "evidence": "Automated checks and script outputs are self-consistent; a fresh read-only independent review bound to the final commit/run ID remains required; scripts do not auto-mark reviewed.",
+      "run_ids": [],
+      "gaps": [
+        "fresh independent review pending"
+      ]
+    },
+    {
+      "dimension": "closed_loop_status",
+      "status": "PARTIAL_CLOSED",
+      "evidence": "Mathematical/numerical closure: PASS (conservation/transient/spectrum). Atomic data closure: NOT CLOSED (FAC RR Rydberg boundary not plateaued, low-energy DR unresolved, Ar II 4D/4F theory spread, Ar I 4s/4p absolute candidate). Physical credibility: CONDITIONAL (source/working-domain spread retained). Experimental validation: OPEN.",
+      "run_ids": [
+        "18db350073f6",
+        "d335118d3184",
+        "ff1562ae019a",
+        "ad706ecc6d03",
+        "6cf018e6eb3b",
+        "85aab9a1da44",
+        "ecaaee1541f8",
+        "f73e8d07f8bd",
+        "7cc4c031526c"
+      ],
+      "gaps": [
+        "do not claim unified CR model is fully closed; source scenarios and bounds remain explicit"
+      ]
+    }
+  ],
+  "acceptance_summary": {
+    "numerical_closure": "PASS",
+    "atomic_data_closure": "NOT_CLOSED",
+    "physical_credibility": "CONDITIONAL",
+    "experimental_validation": "OPEN",
+    "independent_review": "OPEN_PENDING"
+  },
+  "figures": [
+    {
+      "name": "fig_akd66_acceptance",
+      "caption": "AKD-66 FAC RR tier convergence and multi-condition Ar III working-domain scan",
+      "pdf_width_mm": 149.99999999999972,
+      "png_pixel_size": [
+        1771,
+        870
+      ],
+      "pdf_embeds_times_new_roman": true,
+      "text_artists_inside_canvas_count": 32,
+      "files": {
+        "svg": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.svg",
+        "pdf": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.pdf",
+        "png": "outputs/akd01-akd07/runs/akd66-7ea6bdcf33b3/figures/fig_akd66_acceptance.png"
+      },
+      "sha256": {
+        "svg": "7602f6f5e5a3e38fe893fbe39d81b8a6a3ba51b5df924a6509f41b8c99159c4a",
+        "pdf": "fe34c994577bb7f61532ac64b09effde929d70fd324f26151c5e20716aa389bc",
+        "png": "0febc880d346ae172713ee4e4a2d2078a32ac09f1f181642cf18aff14f91dd18"
+      }
+    }
+  ],
+  "repo_checks": {
+    "date": "2026-12-24T16:59:03.277066+00:00",
+    "git_head": "5e1576aa93c63fff75fb13699c6c6b76304ecea8",
+    "git_status_short": [
+      "M docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
+      " M docs/AKD_67_RR_RYDBERG_TAIL_SUMMARY.json",
+      " M docs/AKD_68_DENSE_CI_GRID_SUMMARY.json",
+      " M scripts/run_akd66_acceptance_matrix.py",
+      " M scripts/run_akd66_repo_checks.py",
+      " M scripts/run_akd67_rr_rydberg_tail.py",
+      " M scripts/run_akd68_dense_ci_grid.py",
+      " M tasks/todo.md",
+      " M tests/test_adh13_15_akd57_66.py",
+      "?? data/catalog/"
+    ],
+    "working_tree_dirty": true,
+    "script": "scripts/run_akd66_repo_checks.py",
+    "all_returncode_zero": true,
+    "checks": {
+      "ruff": {
+        "command": ".venv\\Scripts\\python.exe -m ruff check .",
+        "returncode": 0,
+        "elapsed_s": 0.143,
+        "output_tail": [
+          "All checks passed!"
+        ]
+      },
+      "mypy": {
+        "command": ".venv\\Scripts\\python.exe -m mypy src backend",
+        "returncode": 0,
+        "elapsed_s": 0.556,
+        "output_tail": [
+          "Success: no issues found in 525 source files"
+        ]
+      },
+      "targeted_pytest": {
+        "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
+        "returncode": 0,
+        "elapsed_s": 47.125,
+        "output_tail": [
+          "................................                                         [100%]",
+          "32 passed in 45.98s"
+        ]
+      },
+      "arspectwin_verify": {
+        "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
+        "returncode": 0,
+        "elapsed_s": 33.65,
+        "output_tail": [
+          "rendering chunks...",
+          "computing gzip size...",
+          "dist/index.html                   0.46 kB │ gzip:   0.30 kB",
+          "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
+          "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
+          "",
+          "\u001b[32m✓ built in 192ms\u001b[39m",
+          "Full-stack verification passed."
+        ]
+      },
+      "verify_textbook": {
+        "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
+        "returncode": 0,
+        "elapsed_s": 0.244,
+        "output_tail": [
+          "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
+        ]
+      },
+      "architecture_compliance": {
+        "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
+        "returncode": 0,
+        "elapsed_s": 14.64,
+        "output_tail": [
+          "V0.9.3 architecture checks: 19; failed: 0"
+        ]
+      },
+      "architecture_note": "generated docs/reports files restored byte-for-byte after local check",
+      "audit_package_imports": {
+        "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
+        "returncode": 0,
+        "elapsed_s": 3.004,
+        "output_tail": [
+          "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
+          "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",
+          "Legacy forward exports, reported separately: arspectwin.spectra.forward -> arspectwin.forward (src/arspectwin/spectra/forward.py:12, src/arspectwin/spectra/forward.py:22, src/arspectwin/spectra/forward.py:6, src/arspectwin/spectra/forward.py:9)",
+          "modules=525 package_edges=128",
+          "package_cycles=[['arspectwin.datasets', 'arspectwin.identifiability', 'arspectwin.infer', 'arspectwin.learn', 'arspectwin.platform', 'arspectwin.simulate']]",
+          "module_cycles=[['arspectwin.datasets.m1_joint_learning', 'arspectwin.datasets.m1_learning', 'arspectwin.datasets.m1_merged_learning', 'arspectwin.infer.m1_operating_recovery', 'arspectwin.learn.m1_branch_ablation', 'arspectwin.learn.m1_evaluation_protocol', 'arspectwin.learn.m1_frozen_evaluation', 'arspectwin.learn.m1_ridge', 'arspectwin.learn.m1_summary_ridge', 'arspectwin.learn.saved_prediction', 'arspectwin.simulate.m1_joint_design', 'arspectwin.simulate.m1_operating_sweep'], ['arspectwin.identifiability.m1_width_profile_figures', 'arspectwin.identifiability.m1_width_profile_run'], ['arspectwin.infer.m1_planned_exposure_atlas', 'arspectwin.infer.m1_planned_exposure_atlas_figures'], ['arspectwin.kinetics.closure', 'arspectwin.kinetics.reduced'], ['arspectwin.platform.m1_archive_readers', 'arspectwin.platform.m1_session_archive'], ['arspectwin.platform.m1_saved_comparison', 'arspectwin.platform.m1_scenario_browser', 'arspectwin.simulate.m1_scenario_batch', 'arspectwin.simulate.m1_scenario_batch_report']]",
+          "V0.3 dependency boundaries passed.",
+          "L0-L6 architecture boundaries passed."
+        ]
+      }
+    },
+    "repo_checks_file": "docs/AKD_66_REPO_CHECKS.json",
+    "repo_checks_file_sha256": "28fc986f4cd8fb1a34d35acf1d28795e5d46158f9f40bf664aeffd61d54d7953"
+  },
+  "report_path": "docs/AKD_66_FINAL_RESEARCH_REPORT.zh.md",
+  "artifact_hashes": {
+    "AKD_57": "acde8729fdf989566b62c4b3714474aae2f54df3e49775aeec7755c9ade70c66",
+    "AKD_58": "2a6d22ac23e22252adf22bd716a3db031eb8b8042e6ad6b3981fa48203964b61",
+    "AKD_59": "786d6513f4abae162c16dc4bee4be24704616aa08a53a51f4b459e112c11f986",
+    "AKD_60": "7fb16aef01bcd7913328dc2f6a61e08467105218912747c4c0c6b1eab8413db4",
+    "AKD_61": "5660648c408979608a3d3c548f9c28460ad4465d3603733f35369a7074e4ccd1",
+    "AKD_62": "1f42a41bb42c98c86f1b8a3791a75dd14c071547bee9b214941cd380755d3ee9",
+    "AKD_63": "c04495770d0117294fee10ad42f9665f7709a66b5d6f19c3663f6a5f6c426673",
+    "AKD_64": "77b614614759a69e7952483d2cc6b4fe99dcbb2e68960600a333a5fae2f9417e",
+    "AKD_65": "2710257e6a6ead82b16db50ee9b2bf05dfc5b236aa2b7884fbf078a445a7be9e",
+    "AKD_67": "6f8bd4adb942e41a5651bee943b605a9d4ee26e914d0d2e2dd654da8adce93bd",
+    "AKD_68": "0525db51d21277f5ef57bb899c0502877d3d96257ee80529f2c8338fa02eb5ec",
+    "ADH_13": "65ec68e5367a92415faef7171e563e1f475cd6b17c2cd006306684bfbffbd485",
+    "ADH_14": "23b4c416dfb0b8228bad7d23ebaa8d6dd0ac178ae9bbac4b81d635b347ffa615",
+    "ADH_15": "3f220df166b02ad6e0a23c8f803fd66ea7999ff17d4034556514a9d9c4fdb662"
+  },
+  "status": "PARTIAL_CLOSED_WITH_EXPLICIT_GAPS"
+}

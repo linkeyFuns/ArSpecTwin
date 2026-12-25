@@ -1,0 +1,209 @@
+{
+  "milestone": "AKD-58 FAC DR/autoionization capability verification and bounded probe",
+  "date": "2026-12-24",
+  "run_id": "d335118d3184",
+  "output_root": "outputs/akd01-akd07/runs/akd58-d335118d3184",
+  "elapsed_s": 6.9220318000006955,
+  "research_only": true,
+  "production_admission": false,
+  "fac_environment": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "ADH_ENV_JSON={\"version\": \"1.1.5\", \"python_version\": \"3.12.16\", \"has_RRTable\": true, \"has_DRTable\": false, \"interface_symbols\": {\"Config\": true, \"ConfigEnergy\": true, \"OptimizeRadial\": true, \"Structure\": true, \"MemENTable\": true, \"PrintTable\": true, \"CITable\": true, \"MaxwellRate\": true, \"RRTable\": true, \"RRCrossH\": true, \"PrepRRUTA\": true, \"FreeRecPk\": true, \"ReinitRecombination\": true, \"AITable\": true, \"AutoionizeRate\": false}, \"missing_symbols\": [\"AutoionizeRate\"]}",
+    "stderr": "",
+    "version": "1.1.5",
+    "python_version": "3.12.16",
+    "has_RRTable": true,
+    "has_DRTable": false,
+    "interface_symbols": {
+      "Config": true,
+      "ConfigEnergy": true,
+      "OptimizeRadial": true,
+      "Structure": true,
+      "MemENTable": true,
+      "PrintTable": true,
+      "CITable": true,
+      "MaxwellRate": true,
+      "RRTable": true,
+      "RRCrossH": true,
+      "PrepRRUTA": true,
+      "FreeRecPk": true,
+      "ReinitRecombination": true,
+      "AITable": true,
+      "AutoionizeRate": false
+    },
+    "missing_symbols": [
+      "AutoionizeRate"
+    ],
+    "environment": "$HOME/akd-fac (pfac in external WSL environment)"
+  },
+  "fac_probe_returncode": 0,
+  "crm_probe_returncode": 0,
+  "crm_probe_log_excerpt": [
+    "ERROR: Ion charge state does not match 0 0 18 17"
+  ],
+  "interface_symbols": {
+    "fac": {
+      "AIBranch": true,
+      "AITable": true,
+      "AITableMSub": true,
+      "AutoionizeRate": false,
+      "CorrectEnergy": true,
+      "DRTable": false,
+      "RRTable": true
+    },
+    "crm": {
+      "DRBranch": true,
+      "DRFit": true,
+      "DRStrength": true,
+      "Recomb": true,
+      "SetAIRates": true
+    },
+    "has_DRTable": false,
+    "has_AITable": true,
+    "has_AITableMSub": true,
+    "has_AIBranch": true,
+    "has_crm_DRBranch": true,
+    "has_crm_DRStrength": true,
+    "has_crm_DRFit": true
+  },
+  "probe_scope": {
+    "species": "Ar",
+    "target_ion": "Ar II ground configuration 1s2 2s2 2p6 3s2 3p5 (17 electrons)",
+    "doubly_excited_bound_groups": [
+      "1s2 2s2 2p6 3s2 3p4 3d2",
+      "1s2 2s2 2p6 3s2 3p4 3d1 4s1",
+      "1s2 2s2 2p6 3s2 3p4 4s2"
+    ],
+    "bound_reference_groups": [
+      "1s2 2s2 2p6 3s2 3p6",
+      "1s2 2s2 2p6 3s2 3p5 4s1"
+    ],
+    "purpose": "bounded interface and physics-chain probe, not a converged DR rate calculation"
+  },
+  "structure_levels": {
+    "ar1_18electron_level_count": 177,
+    "ar2_17electron_level_count": 2,
+    "ar2_ground_fac_energy_eV": 15.2840894,
+    "nist_ar1_ionization_eV": 15.7596119,
+    "fac_threshold_minus_nist_eV": -0.4755225000000003
+  },
+  "autoionization": {
+    "transition_count": 344,
+    "resonance_energy_min_max_eV": [
+      10.921,
+      25.431
+    ],
+    "autoionization_rate_min_max_s": [
+      153900.0,
+      641730000000000.0
+    ],
+    "count_in_1_to_4p5_eV_window": 0
+  },
+  "radiative_stabilization": {
+    "transition_table": {
+      "verbose_record_count": 11792,
+      "note": "full transition table retained locally; only count reported"
+    },
+    "dr_record_count": 172,
+    "radiative_branching_ratio_min_max": [
+      5.1543e-23,
+      0.00064989
+    ],
+    "radiative_branching_ratio_median": 9.7721e-07,
+    "dr_resonance_energy_min_max_eV": [
+      11.103,
+      25.431
+    ]
+  },
+  "low_energy_window_1_to_4p5_eV": {
+    "dr_record_count_in_window": 0,
+    "resonances_found_in_pilot": false
+  },
+  "independent_fac_drfit_benchmark": {
+    "rows": [
+      {
+        "te_eV": 1.0,
+        "drfit_1e-10_cm3_s": 6.305562611229108e-12,
+        "drfit_m3_s": 6.305562611229108e-28,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 1.25,
+        "drfit_1e-10_cm3_s": 1.1285817027773308e-09,
+        "drfit_m3_s": 1.1285817027773308e-25,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 1.5,
+        "drfit_1e-10_cm3_s": 3.408347946153405e-08,
+        "drfit_m3_s": 3.408347946153405e-24,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 1.75,
+        "drfit_1e-10_cm3_s": 3.750692372284932e-07,
+        "drfit_m3_s": 3.750692372284932e-23,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 2.0,
+        "drfit_1e-10_cm3_s": 2.2060446797316744e-06,
+        "drfit_m3_s": 2.2060446797316743e-22,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 2.25,
+        "drfit_1e-10_cm3_s": 8.57126683441436e-06,
+        "drfit_m3_s": 8.57126683441436e-22,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 2.5,
+        "drfit_1e-10_cm3_s": 2.4965276225995974e-05,
+        "drfit_m3_s": 2.4965276225995973e-21,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 2.75,
+        "drfit_1e-10_cm3_s": 5.9058038330693535e-05,
+        "drfit_m3_s": 5.905803833069353e-21,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 3.0,
+        "drfit_1e-10_cm3_s": 0.00011966190172667847,
+        "drfit_m3_s": 1.1966190172667846e-20,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 3.5,
+        "drfit_1e-10_cm3_s": 0.0003536140961592799,
+        "drfit_m3_s": 3.536140961592799e-20,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 4.0,
+        "drfit_1e-10_cm3_s": 0.0007758665673489645,
+        "drfit_m3_s": 7.758665673489645e-20,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      },
+      {
+        "te_eV": 4.5,
+        "drfit_1e-10_cm3_s": 0.0014000321281516072,
+        "drfit_m3_s": 1.400032128151607e-19,
+        "note": "FAC crm.DRFit (Mazzotta fit) independent benchmark; not state-resolved and not admitted to baseline"
+      }
+    ],
+    "unit": "DRFit returns 1e-10 cm^3/s; converted to m^3/s by 1e-16",
+    "interpretation": "Mazzotta fitting formula is an independent benchmark only; it is not a state-resolved DR calculation and is not used to fill baseline processes."
+  },
+  "status": "PROBED",
+  "capability_conclusion": "FAC exposes no callable DRTable, but AITable/AITableMSub/AIBranch and CRM DRBranch/DRStrength are callable and the autoionization + radiative-branching chain executes. In this small Ar I doubly excited probe the lowest DR resonance strengths are ~11-25 eV above the Ar II ground threshold, with median radiative branching ~1e-6; no resonance appears in 1-4.5 eV. Therefore a converged low-temperature Ar II->Ar I DR rate cannot be claimed from this pilot; low-energy DR is bounded/suppressed within this complex and remains unsupported without a larger Rydberg/core-excitation calculation and experimental resonance-energy anchoring (CorrectEnergy).",
+  "limitations": [
+    "Small configuration probe only; not converged over Rydberg/core-excited complexes.",
+    "FAC FAQ notes low-lying Delta-n=0 resonance energies are inaccurate; CorrectEnergy anchoring to experimental core transitions was not applied.",
+    "The CRM probe logs a charge-mismatch warning because 17e and 18e blocks share one .en file; DRBranch/DRStrength still produced records matching the AI table, but a production DR setup would require clean per-ion files.",
+    "Radiative branching ratios are tiny in this probe; resonance strength integration and uncertainty are not finalized."
+  ]
+}

@@ -4,7 +4,7 @@
   "production_admission": false,
   "metadata_only": true,
   "note": "Tracked metadata snapshot; no restricted raw/derived values embedded. Raw files remain local and untracked.",
-  "asset_count": 28,
+  "asset_count": 29,
   "entries": [
     {
       "asset_id": "akd17_state_mapping_and_nist_transitions",
@@ -1315,6 +1315,62 @@
       "transitions": 509,
       "processes": 0,
       "warnings": []
+    },
+    {
+      "asset_id": "ochkin_table5p3_ar1_metastable",
+      "name": "Ochkin Table 5.3 Ar I metastable transition print transcription",
+      "source": "Vladimir N. Ochkin, Spectroscopy of Low Temperature Plasma, Wiley-VCH 2009, Table 5.3 p.253",
+      "version": "print-transcription-2026-12-24",
+      "reference": "Local manual transcription for research cross-check; secondary rounded print compilation; not redistributed.",
+      "species": [
+        "ArI"
+      ],
+      "charge_states": [
+        0
+      ],
+      "category": "radiative_transition",
+      "process_types": [
+        "radiative_transition",
+        "oscillator_strength"
+      ],
+      "layer": "raw_source",
+      "quality_state": "pending_verification",
+      "quality_grade": "B_reference_scope",
+      "license_status": "copyrighted_book_local_research_transcription_only",
+      "authorization_class": "copyrighted_book_local_research_transcription_only",
+      "redistribution_allowed": false,
+      "production_admission": false,
+      "review_status": "pending_independent_review",
+      "limitations": [
+        "secondary rounded print compilation; not primary evaluated data",
+        "wavelength medium unspecified in transcription; compare carefully with NIST vacuum values",
+        "local transcription only; copyrighted book not redistributed",
+        "production_admission=false"
+      ],
+      "upstream_ids": [],
+      "derived_from": [],
+      "files": [
+        {
+          "path": "data/raw/ochkin_20261224/ochkin_table5p3_ar1_metastable.csv",
+          "role": "raw_source",
+          "layer": "raw_source",
+          "bytes": 2199,
+          "sha256": "651d86998edfd1bb9888fab0393d9b784e22c46342069985cade23d9b8737b67",
+          "exists": true
+        }
+      ],
+      "adapter": "ochkin_print_table_csv",
+      "source_unit": "nm; s^-1; f_lu dimensionless",
+      "canonical_unit": "nm; s^-1; f_lu dimensionless",
+      "mapping_status": "print_table_term_labels_only; NIST cross-match performed separately",
+      "records": 13,
+      "levels": 0,
+      "transitions": 13,
+      "processes": 0,
+      "warnings": [
+        "secondary rounded print compilation; cross-check against NIST ASD/primary references before use",
+        "print transcription local-only; copyrighted book not redistributed"
+      ]
     },
     {
       "asset_id": "open_adas_adf04_cllike",

@@ -1,0 +1,367 @@
+{
+  "milestone": "AKD-67 FAC RR Rydberg tail extension to n=7/n=8 shells",
+  "date": "2026-12-25",
+  "run_id": "1e5b0f3b3d70",
+  "output_root": "outputs/akd01-akd07/runs/akd67-1e5b0f3b3d70",
+  "elapsed_s": 263.00400109999464,
+  "research_only": true,
+  "production_admission": false,
+  "temperatures_eV": [
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "energy_grid": {
+    "min_eV": 0.0001,
+    "max_eV": 200.0,
+    "points": 63,
+    "log_spaced": true,
+    "extrapolation": false
+  },
+  "tiers": {
+    "tier5_7sp6d": {
+      "tier": "tier5_7sp6d",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier5_7sp6d_bd109ecbb49e_r0ae161d5",
+      "config_fingerprint": "bd109ecbb49e0fc3056777551b2d2e497db7ea0ebc24a45ba29c437feef299cd",
+      "level_count": 107,
+      "rr_block_count": 202,
+      "lower_configuration_count": 13,
+      "temperatures_eV": [
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "rr_weighted_rate_m3_s": [
+        2.6386409786527347e-19,
+        2.259902648066555e-19,
+        1.9861921220062844e-19,
+        1.7776479980181978e-19,
+        1.612637472285835e-19,
+        1.4783106594177456e-19,
+        1.3665110773882434e-19,
+        1.2717906065475032e-19,
+        1.190359846857466e-19,
+        1.0571827990769763e-19,
+        9.524793012241803e-20,
+        8.677105999616392e-20
+      ],
+      "rr_rate_at_2eV_m3_s": 1.612637472285835e-19,
+      "rr_rate_at_1p5eV_m3_s": 1.9861921220062844e-19,
+      "rr_rate_at_3eV_m3_s": 1.190359846857466e-19,
+      "upper_indices": [
+        105,
+        106
+      ],
+      "ground_thresholds_eV": [
+        14.684,
+        14.866
+      ],
+      "ground_threshold_nist_eV": 15.7596119,
+      "ground_threshold_offset_eV": 1.0756119000000002,
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.684,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0756119000000002,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.0608388204514175e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.3420904124085605e-19
+      },
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd67-1e5b0f3b3d70/tier5_7sp6d/tier_summary.json"
+    },
+    "tier6_8sp7d": {
+      "tier": "tier6_8sp7d",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier6_8sp7d_2c2780bea1cc_r26a54e59",
+      "config_fingerprint": "2c2780bea1cc82853acba3a33a1a31cae22e37f175d30dbfc746d00a9f5dbe52",
+      "level_count": 133,
+      "rr_block_count": 252,
+      "lower_configuration_count": 16,
+      "temperatures_eV": [
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "rr_weighted_rate_m3_s": [
+        2.930015236611665e-19,
+        2.498010152800364e-19,
+        2.187258988478431e-19,
+        1.9514499865574e-19,
+        1.7655315601909834e-19,
+        1.6146669662054425e-19,
+        1.4894640579279028e-19,
+        1.3836650859842243e-19,
+        1.2929277007055507e-19,
+        1.1449972524838109e-19,
+        1.0291357422171219e-19,
+        9.356423871696445e-20
+      ],
+      "rr_rate_at_2eV_m3_s": 1.7655315601909834e-19,
+      "rr_rate_at_1p5eV_m3_s": 2.187258988478431e-19,
+      "rr_rate_at_3eV_m3_s": 1.2929277007055507e-19,
+      "upper_indices": [
+        131,
+        132
+      ],
+      "ground_thresholds_eV": [
+        14.687,
+        14.869
+      ],
+      "ground_threshold_nist_eV": 15.7596119,
+      "ground_threshold_offset_eV": 1.0726119,
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.687,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0726119,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.0585367115757274e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.3386131495051857e-19
+      },
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd67-1e5b0f3b3d70/tier6_8sp7d/tier_summary.json"
+    },
+    "tier7_9sp8d": {
+      "tier": "tier7_9sp8d",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier7_9sp8d_8cc824909a74_r61a54c60",
+      "config_fingerprint": "8cc824909a749a13ff1bc057fb1f8a1b714f80f594a469a23729561c496cde4f",
+      "level_count": 159,
+      "rr_block_count": 302,
+      "lower_configuration_count": 19,
+      "temperatures_eV": [
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "rr_weighted_rate_m3_s": [
+        3.223073355549903e-19,
+        2.7371124295270083e-19,
+        2.388881308662326e-19,
+        2.1255013805004026e-19,
+        1.918448597408489e-19,
+        1.750871403019502e-19,
+        1.612126020447671e-19,
+        1.4951352674004797e-19,
+        1.3949974629490058e-19,
+        1.23216831555682e-19,
+        1.1050430822779097e-19,
+        1.0027465003787965e-19
+      ],
+      "rr_rate_at_2eV_m3_s": 1.918448597408489e-19,
+      "rr_rate_at_1p5eV_m3_s": 2.388881308662326e-19,
+      "rr_rate_at_3eV_m3_s": 1.3949974629490058e-19,
+      "upper_indices": [
+        157,
+        158
+      ],
+      "ground_thresholds_eV": [
+        14.689,
+        14.871
+      ],
+      "ground_threshold_nist_eV": 15.7596119,
+      "ground_threshold_offset_eV": 1.0706118999999994,
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.689,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0706118999999994,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.0507136428151903e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.329154093306566e-19
+      },
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd67-1e5b0f3b3d70/tier7_9sp8d/tier_summary.json"
+    },
+    "tier8_10sp9d": {
+      "tier": "tier8_10sp9d",
+      "status": "completed",
+      "work_directory": "outputs/adh01-08/fac/akd57_rr_tier8_10sp9d_ea62d743aaea_r4a6856a7",
+      "config_fingerprint": "ea62d743aaeabb889ad04f43a7d1eabbc0e09fd4e64909c45279a91ecc52f26b",
+      "level_count": 185,
+      "rr_block_count": 352,
+      "lower_configuration_count": 22,
+      "temperatures_eV": [
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.5,
+        4.0,
+        4.5
+      ],
+      "rr_weighted_rate_m3_s": [
+        3.5271259763148047e-19,
+        2.9853259598058507e-19,
+        2.598296665026073e-19,
+        2.306365273192218e-19,
+        2.0774173426278285e-19,
+        1.8925186049316537e-19,
+        1.7397315394732326e-19,
+        1.6111319042171475e-19,
+        1.5012397498190254e-19,
+        1.3229433714479114e-19,
+        1.1841176796976541e-19,
+        1.0726719780730645e-19
+      ],
+      "rr_rate_at_2eV_m3_s": 2.0774173426278285e-19,
+      "rr_rate_at_1p5eV_m3_s": 2.598296665026073e-19,
+      "rr_rate_at_3eV_m3_s": 1.5012397498190254e-19,
+      "upper_indices": [
+        183,
+        184
+      ],
+      "ground_thresholds_eV": [
+        14.69,
+        14.872
+      ],
+      "ground_threshold_nist_eV": 15.7596119,
+      "ground_threshold_offset_eV": 1.0696119,
+      "threshold_sensitivity_diagnostic": {
+        "fac_ground_threshold_eV": 14.69,
+        "nist_ground_threshold_eV": 15.7596119,
+        "threshold_offset_eV": 1.0696119,
+        "diagnostic_factor": "((chi_NIST+E)/(chi_FAC+E))^2 applied to ground-channel cross sections; research diagnostic only, not replacement data",
+        "ground_rate_at_2eV_before_m3_s": 2.041341992697196e-19,
+        "scaled_ground_channel_at_2eV_m3_s": 2.3182257645843935e-19
+      },
+      "energy_grid_min_max_eV": [
+        0.0001,
+        200.0
+      ],
+      "full_detail_local": "outputs/akd01-akd07/runs/akd67-1e5b0f3b3d70/tier8_10sp9d/tier_summary.json"
+    }
+  },
+  "convergence_rows": [
+    {
+      "tier": "tier4_6sp5d",
+      "rr_rate_at_2eV_m3_s": 1.4537922367716657e-19,
+      "relative_change_vs_tier4": 0.0,
+      "level_count": 81,
+      "rr_block_count": 152,
+      "lower_configuration_count": 10,
+      "source": "AKD-57"
+    },
+    {
+      "tier": "tier5_7sp6d",
+      "rr_rate_at_2eV_m3_s": 1.612637472285835e-19,
+      "relative_change_vs_tier4": 0.10926267969823922,
+      "level_count": 107,
+      "rr_block_count": 202,
+      "lower_configuration_count": 13,
+      "source": "AKD-67"
+    },
+    {
+      "tier": "tier6_8sp7d",
+      "rr_rate_at_2eV_m3_s": 1.7655315601909834e-19,
+      "relative_change_vs_tier4": 0.21443182563113372,
+      "level_count": 133,
+      "rr_block_count": 252,
+      "lower_configuration_count": 16,
+      "source": "AKD-67"
+    },
+    {
+      "tier": "tier7_9sp8d",
+      "rr_rate_at_2eV_m3_s": 1.918448597408489e-19,
+      "relative_change_vs_tier4": 0.31961675739076245,
+      "level_count": 159,
+      "rr_block_count": 302,
+      "lower_configuration_count": 19,
+      "source": "AKD-67"
+    },
+    {
+      "tier": "tier8_10sp9d",
+      "rr_rate_at_2eV_m3_s": 2.0774173426278285e-19,
+      "relative_change_vs_tier4": 0.4289643940051595,
+      "level_count": 185,
+      "rr_block_count": 352,
+      "lower_configuration_count": 22,
+      "source": "AKD-67"
+    }
+  ],
+  "adjacent_relative_changes": [
+    {
+      "from_tier": "tier4_6sp5d",
+      "to_tier": "tier5_7sp6d",
+      "relative_change": 0.10926267969823922
+    },
+    {
+      "from_tier": "tier5_7sp6d",
+      "to_tier": "tier6_8sp7d",
+      "relative_change": 0.09480995607055354
+    },
+    {
+      "from_tier": "tier6_8sp7d",
+      "to_tier": "tier7_9sp8d",
+      "relative_change": 0.08661246316149906
+    },
+    {
+      "from_tier": "tier7_9sp8d",
+      "to_tier": "tier8_10sp9d",
+      "relative_change": 0.08286317675338317
+    }
+  ],
+  "last_step_relative_change": 0.08286317675338317,
+  "convergence_criterion": {
+    "metric": "abs(last adjacent tier relative change of degeneracy-weighted RR rate at 2 eV)",
+    "threshold": 0.05,
+    "converged": false,
+    "assessment": "no plateau reached even with n<=10 configurations; rate remains an open lower-bound candidate; higher shells/Rydberg limit not extrapolated"
+  },
+  "rydberg_boundary": {
+    "included_configurations": "Ar I 3p6, 3p5 ns (n=4..10), 3p5 np (n=4..10), 3p5 nd (n=3..9)",
+    "omitted": "Ar I 3p5 nl with n>=11 and higher l; no extrapolation applied",
+    "handling": "unquantified open-bound systematic boundary; reported rates are not extrapolated to the Rydberg limit"
+  },
+  "notes": "This extension follows the AKD-57 FAC RR setup, including SetPEGrid-only workaround and OptimizeRadial on the lowest recombined-ion configuration; same 63-point 1e-4-200 eV grid and 20000-point log-log Maxwell quadrature. Tracked summary retains compact tier convergence fields; full state-resolved tables are local-only under the run directory.",
+  "status": "COMPLETED"
+}

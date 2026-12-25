@@ -539,6 +539,10 @@ def parse_asset(root: Path, asset: AssetRecord) -> NormalizedBundle:
             from .nifs_adapters import parse_ieej_bundle
 
             return parse_ieej_bundle(root, asset)
+        if asset_id == "ochkin_table5p3_ar1_metastable":
+            from .literature_adapters import parse_ochkin_table5p3_bundle
+
+            return parse_ochkin_table5p3_bundle(root, asset)
         if "nifs" in asset_id:
             return _nifs_bundle(root, asset)
         if "fac_" in asset_id and any(path.suffix in (".lev", ".cir", ".cer", ".rr") for path in paths):

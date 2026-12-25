@@ -1,0 +1,1295 @@
+{
+  "milestone": "AKD-64 traceable Atomic Data Hub datasets: baseline, recommended research candidate and uncertainty scenarios",
+  "date": "2026-12-25",
+  "run_id": "f73e8d07f8bd",
+  "output_root": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd",
+  "elapsed_s": 14.852813400008017,
+  "research_only": true,
+  "production_admission": false,
+  "reference_conditions": {
+    "te_eV": 2.0,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18
+  },
+  "dataset_scenarios": {
+    "baseline_53state": "reproduced original 53-state baseline via Atomic Data Hub assembly with explicit per-process provenance",
+    "recommended_research_candidate": "baseline + AKD-62 raw verified-unit FAC Ar II 4D/4F ionization and paired TBR scenario; no ADF11 state splitting; research candidate only",
+    "uncertainty_low_recombination": "ALADDIN Ar I ground ionization + FAC calibrated Ar II 4D/4F + 0.5x Ar II/Ar III RR/DR scenario bound",
+    "uncertainty_high_recombination": "IEEJ Ar I ground ionization + FAC calibrated Ar II 4D/4F + 2.0x Ar II/Ar III RR/DR scenario bound"
+  },
+  "datasets": {
+    "baseline_53state": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_baseline_53state_dataset.json",
+      "dataset_sha256": "a3c1c1575ffd05bbc0891a1eecc18a5137caa6df61e6eb083bccc42b7c2e8fd9",
+      "dataset_bytes": 2094282,
+      "provenance_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_baseline_53state_provenance.csv",
+      "provenance_sha256": "e7cffc7c21a1fdc8a624283d7563a907fe52d6726d2f47587559b1dfa917f3a8",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 232,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 32
+      },
+      "grade_counts": {
+        "B": 230,
+        "C": 1260
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_C": 2,
+        "ArII_TBR_C": 99,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 30,
+        "ArII_ionization_C": 69,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "solver_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "population_m3": {
+          "ArI:T01": 3.4708833964618374e+17,
+          "ArI:T02": 2352444404404.138,
+          "ArI:T03": 2842764226.181431,
+          "ArI:T04": 226660214534.95767,
+          "ArI:T05": 909867353.0362422,
+          "ArI:T06": 1432969124.1061008,
+          "ArI:T07": 2049117906.6860137,
+          "ArI:T08": 1028335914.3595558,
+          "ArI:T09": 912926342.3349236,
+          "ArI:T10": 950268590.7854959,
+          "ArI:T11": 786317506.1841735,
+          "ArI:T12": 595139294.5728519,
+          "ArI:T13": 573447738.397801,
+          "ArI:T14": 408217109.1901495,
+          "ArI:T15": 898941201.723526,
+          "ArII:T01": 4.2019912434504896e+17,
+          "ArII:T02": 1.9070369595821517e+17,
+          "ArII:T03": 14871014105.853773,
+          "ArII:T04": 34425053460940.555,
+          "ArII:T05": 24371042221895.53,
+          "ArII:T06": 15891674745875.178,
+          "ArII:T07": 7830479053167.865,
+          "ArII:T08": 44777844966530.41,
+          "ArII:T09": 68231371802.3114,
+          "ArII:T10": 93228791632.12149,
+          "ArII:T11": 388873716.57946366,
+          "ArII:T12": 194850644.86567894,
+          "ArII:T13": 16299361652094.176,
+          "ArII:T14": 11725731373801.697,
+          "ArII:T15": 8378207421013.446,
+          "ArII:T16": 5560274305109.606,
+          "ArII:T17": 1780019479436.2158,
+          "ArII:T18": 4013593782105.2593,
+          "ArII:T19": 5674325897167.523,
+          "ArII:T20": 4414876825820.823,
+          "ArII:T21": 7809256488140.92,
+          "ArII:T22": 8638094014710.9795,
+          "ArII:T23": 6629996830656.909,
+          "ArII:T24": 10383025130.185898,
+          "ArII:T25": 6898097355.148746,
+          "ArII:T26": 2779184598.471523,
+          "ArII:T27": 11245236537.30757,
+          "ArII:T28": 6756060587.771018,
+          "ArII:T29": 3669370179.3472753,
+          "ArII:T30": 1777752951.2893355,
+          "ArII:T31": 3988452787.5221286,
+          "ArII:T32": 1446512098.265214,
+          "ArII:T33": 657168690219.7343,
+          "ArIII:T01": 1.9936226183200724e+16,
+          "ArIII:T02": 1.1141556845568924e+16,
+          "ArIII:T03": 3599299835135492.0,
+          "ArIII:T04": 6955072173515941.0,
+          "ArIII:T05": 164989660396726.03
+        },
+        "fractions": {
+          "ArI": 0.34709093213911496,
+          "ArII": 0.6111119231630675,
+          "ArIII": 0.041797144697817805
+        },
+        "relative_residual": 3.0460460821897e-20,
+        "rank": 53,
+        "finite_nonnegative": true
+      },
+      "quality_gate_research_scenario": {
+        "dataset_id": "akd64-baseline_53state-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=6; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "quality_gate_strict": {
+        "dataset_id": "akd64-baseline_53state-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=6; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "changes_vs_baseline": {
+        "changed_process_count": 0,
+        "categories": {}
+      },
+      "max_fraction_change_vs_baseline": 0.0,
+      "gaps_and_rejections": {
+        "research_accepted": true,
+        "research_state": "research_scenario_usable_with_explicit_warnings",
+        "strict_state": "rejected_research_candidate_in_strict_mode",
+        "warning_checks": [
+          "provenance_quality_not_silently_upgraded"
+        ],
+        "error_checks": [],
+        "explicit_gaps": [
+          "40 NIST missing-A pairs omitted (not zero-filled)",
+          "40 ADF/NIST energy-order conflict pairs omitted (not remapped)",
+          "Ar I Rydberg/high-l recombination beyond FAC n<=6 not extrapolated",
+          "low-energy Ar II->Ar I DR unresolved (AKD-58 pilot no 1-4.5 eV resonances)",
+          "Ar II 4p 2D*/2P* incomplete channel network; T34 candidate pending review",
+          "Ar III boundary only; no Ar IV expansion"
+        ]
+      }
+    },
+    "recommended_research_candidate": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_recommended_research_candidate_dataset.json",
+      "dataset_sha256": "bf2a938bb8f070fb5a07e4637a2decb21789be2b9ca2bb68654fd7e7c6856506",
+      "dataset_bytes": 2115777,
+      "provenance_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_recommended_research_candidate_provenance.csv",
+      "provenance_sha256": "d719bdc951743a246ab84f97d7acefc41dc6b855dc5063c3423fa9fe52f6a30c",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 208,
+        "fac-akd62-ar2-4d4f": 48,
+        "lxcat-public-ar": 108,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 8
+      },
+      "grade_counts": {
+        "B": 230,
+        "C": 1260
+      },
+      "process_group_counts": {
+        "ArIII_DR_C": 1,
+        "ArIII_RR_C": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C": 2,
+        "ArII_RR_C": 2,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_4D4F_raw_recommended_candidate": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_4D4F_raw_recommended_candidate": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 30,
+        "ArI_ionization_ADF07_C": 2,
+        "ArI_ionization_C": 28,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "solver_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "population_m3": {
+          "ArI:T01": 3.480384157684094e+17,
+          "ArI:T02": 2358883690204.9775,
+          "ArI:T03": 2850545652.529793,
+          "ArI:T04": 227280646124.30106,
+          "ArI:T05": 912357909.9447097,
+          "ArI:T06": 1436891554.0876582,
+          "ArI:T07": 2054726904.9099343,
+          "ArI:T08": 1031150752.1366762,
+          "ArI:T09": 915425272.5435809,
+          "ArI:T10": 952869736.8280733,
+          "ArI:T11": 788469873.1791557,
+          "ArI:T12": 596768354.2845424,
+          "ArI:T13": 575017422.3594164,
+          "ArI:T14": 409334511.58574134,
+          "ArI:T15": 901401850.7100317,
+          "ArII:T01": 4.2134932187666234e+17,
+          "ArII:T02": 1.9122570727015734e+17,
+          "ArII:T03": 14911754424.013346,
+          "ArII:T04": 34521660587645.01,
+          "ArII:T05": 24439484203468.87,
+          "ArII:T06": 15936284683814.22,
+          "ArII:T07": 7852433697982.915,
+          "ArII:T08": 44903126854867.164,
+          "ArII:T09": 68422341032.885994,
+          "ArII:T10": 93489685509.91525,
+          "ArII:T11": 389960654.9457596,
+          "ArII:T12": 195395333.13291404,
+          "ArII:T13": 16345299520373.188,
+          "ArII:T14": 11758849594415.643,
+          "ArII:T15": 8401835957106.719,
+          "ArII:T16": 5575919175042.596,
+          "ArII:T17": 1785003305398.233,
+          "ArII:T18": 4024822360034.203,
+          "ArII:T19": 5690222939827.254,
+          "ArII:T20": 4427152205182.15,
+          "ArII:T21": 7830974664635.735,
+          "ArII:T22": 8662123995245.258,
+          "ArII:T23": 6648456029052.483,
+          "ArII:T24": 10412095016.297607,
+          "ArII:T25": 6917413851.485047,
+          "ArII:T26": 2786968293.961277,
+          "ArII:T27": 11276781204.828465,
+          "ArII:T28": 6775040179.374712,
+          "ArII:T29": 3679677581.865395,
+          "ArII:T30": 1782743834.7475617,
+          "ArII:T31": 3999627098.2660656,
+          "ArII:T32": 1450561052.3273034,
+          "ArII:T33": 658990783732.7845,
+          "ArIII:T01": 1.868517671379308e+16,
+          "ArIII:T02": 1.0442395497180548e+16,
+          "ArIII:T03": 3373434513002510.5,
+          "ArIII:T04": 6518623506045390.0,
+          "ArIII:T05": 154636134850105.06
+        },
+        "fractions": {
+          "ArI": 0.34804101535770565,
+          "ArII": 0.6127847182774223,
+          "ArIII": 0.03917426636487163
+        },
+        "relative_residual": 8.951637060202689e-21,
+        "rank": 53,
+        "finite_nonnegative": true
+      },
+      "quality_gate_research_scenario": {
+        "dataset_id": "akd64-recommended_research_candidate-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "quality_gate_strict": {
+        "dataset_id": "akd64-recommended_research_candidate-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1368"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1368; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=7; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1368,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "changes_vs_baseline": {
+        "changed_process_count": 48,
+        "categories": {
+          "ArII_4D4F_ionization": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.8660635648148152,
+            "ratio_at_2eV_max": 0.9308733879629592,
+            "example_process_ids": [
+              "ion:ArII:T04->ArIII:T01",
+              "ion:ArII:T04->ArIII:T02",
+              "ion:ArII:T04->ArIII:T03",
+              "ion:ArII:T05->ArIII:T01",
+              "ion:ArII:T05->ArIII:T02"
+            ]
+          },
+          "ArII_4D4F_paired_TBR": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.8660635648148091,
+            "ratio_at_2eV_max": 0.9308733879629593,
+            "example_process_ids": [
+              "tbr:ArIII:T01->ArII:T04",
+              "tbr:ArIII:T02->ArII:T04",
+              "tbr:ArIII:T03->ArII:T04",
+              "tbr:ArIII:T01->ArII:T05",
+              "tbr:ArIII:T02->ArII:T05"
+            ]
+          }
+        },
+        "changed_processes_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_recommended_research_candidate_changed_processes.csv"
+      },
+      "max_fraction_change_vs_baseline": 0.0026228783329461727,
+      "gaps_and_rejections": {
+        "research_accepted": true,
+        "research_state": "research_scenario_usable_with_explicit_warnings",
+        "strict_state": "rejected_research_candidate_in_strict_mode",
+        "warning_checks": [
+          "provenance_quality_not_silently_upgraded"
+        ],
+        "error_checks": [],
+        "explicit_gaps": [
+          "40 NIST missing-A pairs omitted (not zero-filled)",
+          "40 ADF/NIST energy-order conflict pairs omitted (not remapped)",
+          "Ar I Rydberg/high-l recombination beyond FAC n<=6 not extrapolated",
+          "low-energy Ar II->Ar I DR unresolved (AKD-58 pilot no 1-4.5 eV resonances)",
+          "Ar II 4p 2D*/2P* incomplete channel network; T34 candidate pending review",
+          "Ar III boundary only; no Ar IV expansion"
+        ]
+      }
+    },
+    "uncertainty_low_recombination": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_low_recombination_dataset.json",
+      "dataset_sha256": "6da925e93a7293208fb1c7b1c6a57820251eee72a999a958b5b35d3ad8966d62",
+      "dataset_bytes": 2114420,
+      "provenance_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_low_recombination_provenance.csv",
+      "provenance_sha256": "8d06b7ac6ac100abf77477df85cfaefe672d834c6043acf1282c07c22d96c511",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 200,
+        "akd64-recombination-bound-scenario": 6,
+        "fac-akd62-ar2-4d4f": 48,
+        "lxcat-public-ar": 108,
+        "nifs_aladdin_ar_ionization": 4,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 6
+      },
+      "grade_counts": {
+        "B": 230,
+        "C": 1260
+      },
+      "process_group_counts": {
+        "ArIII_DR_C_low_recomb_boundary_scenario": 1,
+        "ArIII_RR_C_low_recomb_boundary_scenario": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C_low_recomb_boundary_scenario": 2,
+        "ArII_RR_C_low_recomb_boundary_scenario": 2,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_4D4F_calibrated_uncertainty_candidate": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_4D4F_calibrated_uncertainty_candidate": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 28,
+        "ArI_TBR_aladdin_scenario": 2,
+        "ArI_ionization_C": 28,
+        "ArI_ionization_aladdin_scenario": 2,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "solver_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "population_m3": {
+          "ArI:T01": 6.787104093507449e+16,
+          "ArI:T02": 512642938234.24335,
+          "ArI:T03": 594366116.8008754,
+          "ArI:T04": 55212078662.133255,
+          "ArI:T05": 185460096.64374796,
+          "ArI:T06": 296528421.64506274,
+          "ArI:T07": 425700794.0573839,
+          "ArI:T08": 207818704.68277067,
+          "ArI:T09": 182746800.7558929,
+          "ArI:T10": 193876659.7174962,
+          "ArI:T11": 153975828.82642376,
+          "ArI:T12": 116976662.68976375,
+          "ArI:T13": 114304328.93729182,
+          "ArI:T14": 82769422.5350301,
+          "ArI:T15": 175942228.15035874,
+          "ArII:T01": 5.826959775286972e+17,
+          "ArII:T02": 2.6445124362713917e+17,
+          "ArII:T03": 20622032584.22022,
+          "ArII:T04": 47751551643943.305,
+          "ArII:T05": 33805311395917.582,
+          "ArII:T06": 22043472736525.156,
+          "ArII:T07": 10861706803689.225,
+          "ArII:T08": 62109673744963.58,
+          "ArII:T09": 94641276826.26549,
+          "ArII:T10": 129314250678.72711,
+          "ArII:T11": 539384723.9350798,
+          "ArII:T12": 270266514.9926354,
+          "ArII:T13": 22610492219572.84,
+          "ArII:T14": 16265753115791.992,
+          "ArII:T15": 11622043572439.828,
+          "ArII:T16": 7713045013161.123,
+          "ArII:T17": 2469013786353.1836,
+          "ArII:T18": 5567093071659.216,
+          "ArII:T19": 7870749226024.843,
+          "ArII:T20": 6123263101358.615,
+          "ArII:T21": 10831166718279.979,
+          "ArII:T22": 11980773735659.488,
+          "ArII:T23": 9195676277995.613,
+          "ArII:T24": 14402006329.763765,
+          "ArII:T25": 9568165053.557158,
+          "ArII:T26": 3854938779.3508162,
+          "ArII:T27": 15598356208.310686,
+          "ArII:T28": 9371451589.296938,
+          "ArII:T29": 5089860124.975712,
+          "ArII:T30": 2465956215.531367,
+          "ArII:T31": 5532310009.332024,
+          "ArII:T32": 2006407905.7448268,
+          "ArII:T33": 911438407216.8026,
+          "ArIII:T01": 4.039606154944536e+16,
+          "ArIII:T02": 2.2575175203964984e+16,
+          "ArIII:T03": 7292929807881544.0,
+          "ArIII:T04": 1.4092646578473428e+16,
+          "ArIII:T05": 334308682606757.0
+        },
+        "fractions": {
+          "ArI": 0.06787161152055746,
+          "ArII": 0.8474372666570703,
+          "ArIII": 0.08469112182237207
+        },
+        "relative_residual": 6.598656228594187e-20,
+        "rank": 53,
+        "finite_nonnegative": true
+      },
+      "quality_gate_research_scenario": {
+        "dataset_id": "akd64-uncertainty_low_recombination-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1362"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1362; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=9; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1362,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "quality_gate_strict": {
+        "dataset_id": "akd64-uncertainty_low_recombination-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1362"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1362; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=9; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1362,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "changes_vs_baseline": {
+        "changed_process_count": 58,
+        "categories": {
+          "ArI_ground_ionization": {
+            "changed_process_count": 2,
+            "ratio_at_2eV_min": 3.5459597443502786,
+            "ratio_at_2eV_max": 3.545959744350279,
+            "example_process_ids": [
+              "ion:ArI:T01->ArII:T01",
+              "ion:ArI:T01->ArII:T02"
+            ]
+          },
+          "ArI_paired_TBR": {
+            "changed_process_count": 2,
+            "ratio_at_2eV_min": 3.5459597443502764,
+            "ratio_at_2eV_max": 3.5459597443502773,
+            "example_process_ids": [
+              "tbr:ArII:T01->ArI:T01",
+              "tbr:ArII:T02->ArI:T01"
+            ]
+          },
+          "ArII_4D4F_ionization": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.5688601608027424,
+            "ratio_at_2eV_max": 0.6114294685481084,
+            "example_process_ids": [
+              "ion:ArII:T04->ArIII:T01",
+              "ion:ArII:T04->ArIII:T02",
+              "ion:ArII:T04->ArIII:T03",
+              "ion:ArII:T05->ArIII:T01",
+              "ion:ArII:T05->ArIII:T02"
+            ]
+          },
+          "ArII_4D4F_paired_TBR": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.5688601608027384,
+            "ratio_at_2eV_max": 0.6114294685481083,
+            "example_process_ids": [
+              "tbr:ArIII:T01->ArII:T04",
+              "tbr:ArIII:T02->ArII:T04",
+              "tbr:ArIII:T03->ArII:T04",
+              "tbr:ArIII:T01->ArII:T05",
+              "tbr:ArIII:T02->ArII:T05"
+            ]
+          },
+          "recombination_bound_scaling": {
+            "changed_process_count": 6,
+            "ratio_at_2eV_min": 0.5,
+            "ratio_at_2eV_max": 0.5,
+            "example_process_ids": [
+              "rr:ArII:T01->ArI:T01",
+              "dr:ArII:T01->ArI:T02",
+              "rr:ArII:T02->ArI:T01",
+              "dr:ArII:T02->ArI:T04",
+              "rr:ArIII:T01->ArII:T01"
+            ]
+          }
+        },
+        "changed_processes_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_low_recombination_changed_processes.csv"
+      },
+      "max_fraction_change_vs_baseline": 0.2792193206185575,
+      "gaps_and_rejections": {
+        "research_accepted": true,
+        "research_state": "research_scenario_usable_with_explicit_warnings",
+        "strict_state": "rejected_research_candidate_in_strict_mode",
+        "warning_checks": [
+          "provenance_quality_not_silently_upgraded"
+        ],
+        "error_checks": [],
+        "explicit_gaps": [
+          "40 NIST missing-A pairs omitted (not zero-filled)",
+          "40 ADF/NIST energy-order conflict pairs omitted (not remapped)",
+          "Ar I Rydberg/high-l recombination beyond FAC n<=6 not extrapolated",
+          "low-energy Ar II->Ar I DR unresolved (AKD-58 pilot no 1-4.5 eV resonances)",
+          "Ar II 4p 2D*/2P* incomplete channel network; T34 candidate pending review",
+          "Ar III boundary only; no Ar IV expansion"
+        ]
+      }
+    },
+    "uncertainty_high_recombination": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_high_recombination_dataset.json",
+      "dataset_sha256": "ebf59ed195b87ad71d0262df15a417077397fc1bef2b992e53a7fadad0ab4e40",
+      "dataset_bytes": 2115747,
+      "provenance_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_high_recombination_provenance.csv",
+      "provenance_sha256": "510eaa9bf8fe2096d7108dc16a6f3c7ef29bc3d8bf80c8c546fffe69fb393dd0",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "total_process_count": 1490,
+      "provenance_rows": 1490,
+      "source_counts": {
+        "akd-research-cross-charge": 200,
+        "akd64-recombination-bound-scenario": 6,
+        "fac-akd62-ar2-4d4f": 48,
+        "lxcat-public-ar": 108,
+        "nifs_ieej_ar_cross_sections": 4,
+        "nist-radiative": 122,
+        "openadas-adf04-ssh42": 996,
+        "openadas-adf07": 6
+      },
+      "grade_counts": {
+        "B": 230,
+        "C": 1260
+      },
+      "process_group_counts": {
+        "ArIII_DR_C_high_recomb_boundary_scenario": 1,
+        "ArIII_RR_C_high_recomb_boundary_scenario": 1,
+        "ArIII_adf04_deexcitation": 10,
+        "ArIII_adf04_excitation": 10,
+        "ArIII_radiative": 9,
+        "ArII_DR_C_high_recomb_boundary_scenario": 2,
+        "ArII_RR_C_high_recomb_boundary_scenario": 2,
+        "ArII_TBR_C": 75,
+        "ArII_TBR_FAC_4D4F_calibrated_uncertainty_candidate": 24,
+        "ArII_adf04_deexcitation": 488,
+        "ArII_adf04_excitation": 488,
+        "ArII_ionization_ADF07_C": 6,
+        "ArII_ionization_C": 69,
+        "ArII_ionization_FAC_4D4F_calibrated_uncertainty_candidate": 24,
+        "ArII_radiative": 82,
+        "ArI_TBR_C": 28,
+        "ArI_TBR_ieej_scenario": 2,
+        "ArI_ionization_C": 28,
+        "ArI_ionization_ieej_scenario": 2,
+        "ArI_lxcat_public": 108,
+        "ArI_radiative": 31
+      },
+      "solver_at_2eV": {
+        "te_eV": 2.0,
+        "ne_m3": 1e+17,
+        "total_ar_m3": 1e+18,
+        "population_m3": {
+          "ArI:T01": 3.6649059510727277e+17,
+          "ArI:T02": 2586176711895.3,
+          "ArI:T03": 3076411931.04003,
+          "ArI:T04": 260481231046.83832,
+          "ArI:T05": 975375118.3918318,
+          "ArI:T06": 1544768667.0970473,
+          "ArI:T07": 2212234316.6323023,
+          "ArI:T08": 1098898282.3861673,
+          "ArI:T09": 972173580.5559622,
+          "ArI:T10": 1019037587.0629952,
+          "ArI:T11": 830692520.9004173,
+          "ArI:T12": 629574374.1602495,
+          "ArI:T13": 609718187.8420284,
+          "ArI:T14": 436756283.46599615,
+          "ArI:T15": 949502175.9481783,
+          "ArII:T01": 4.249790454217824e+17,
+          "ArII:T02": 1.9287340573673424e+17,
+          "ArII:T03": 15040330614.811821,
+          "ArII:T04": 34826780664303.492,
+          "ArII:T05": 24655330733093.645,
+          "ArII:T06": 16077034462768.945,
+          "ArII:T07": 7921802832057.143,
+          "ArII:T08": 45298633428789.02,
+          "ArII:T09": 69025011267.62022,
+          "ArII:T10": 94313164000.95166,
+          "ArII:T11": 393391082.5937277,
+          "ArII:T12": 197114322.3170267,
+          "ArII:T13": 16490577940336.436,
+          "ArII:T14": 11863151285768.432,
+          "ArII:T15": 8476340746916.812,
+          "ArII:T16": 5625378991181.677,
+          "ArII:T17": 1800733378410.3545,
+          "ArII:T18": 4060265254479.2188,
+          "ArII:T19": 5740397592280.993,
+          "ArII:T20": 4465898147364.626,
+          "ArII:T21": 7899527925165.0625,
+          "ArII:T22": 8737975018220.112,
+          "ArII:T23": 6706710470731.513,
+          "ArII:T24": 10503858047.69176,
+          "ArII:T25": 6978378981.462253,
+          "ArII:T26": 2811534604.2320514,
+          "ArII:T27": 11376395818.650421,
+          "ArII:T28": 6834909274.642819,
+          "ArII:T29": 3712203357.6521325,
+          "ArII:T30": 1798503496.2940938,
+          "ArII:T31": 4034896529.710192,
+          "ArII:T32": 1463339733.2304373,
+          "ArII:T33": 664742150415.6425,
+          "ArIII:T01": 7365561037430573.0,
+          "ArIII:T02": 4116521690353154.5,
+          "ArIII:T03": 1329857288575748.0,
+          "ArIII:T04": 2569655054350901.0,
+          "ArIII:T05": 60957886360987.59
+        },
+        "fractions": {
+          "ArI": 0.36649345612035866,
+          "ArII": 0.6180639909225702,
+          "ArIII": 0.015442552957071363
+        },
+        "relative_residual": 3.1776549704374513e-21,
+        "rank": 53,
+        "finite_nonnegative": true
+      },
+      "quality_gate_research_scenario": {
+        "dataset_id": "akd64-uncertainty_high_recombination-53state-v1.0.0",
+        "policy": "research_scenario",
+        "state": "research_scenario_usable_with_explicit_warnings",
+        "accepted": true,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1362"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1362; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=9; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1362,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "quality_gate_strict": {
+        "dataset_id": "akd64-uncertainty_high_recombination-53state-v1.0.0",
+        "policy": "strict",
+        "state": "rejected_research_candidate_in_strict_mode",
+        "accepted": false,
+        "checks": [
+          {
+            "check": "unique_state_and_process_identity",
+            "passed": true,
+            "severity": "error",
+            "detail": "levels=53 unique=53; transitions=122; processes=1368; endpoint_problems=0"
+          },
+          {
+            "check": "physical_units_grids_finiteness",
+            "passed": true,
+            "severity": "error",
+            "detail": "process_numeric_grids=True; transition_fields=True; effective_cr_mixed_count=0"
+          },
+          {
+            "check": "effective_vs_explicit_not_mixed",
+            "passed": true,
+            "severity": "error",
+            "detail": "effective_cr_rate_process_ids=[]"
+          },
+          {
+            "check": "provenance_complete_and_traceable",
+            "passed": true,
+            "severity": "error",
+            "detail": "missing_or_mismatched_provenance=0; rejected_provenance=0; pending_provenance=1362"
+          },
+          {
+            "check": "provenance_quality_not_silently_upgraded",
+            "passed": false,
+            "severity": "warning",
+            "detail": "pending_or_candidate_provenance=1362; research scenario must expose these as candidates; strict policy rejects"
+          },
+          {
+            "check": "source_license_not_forbidden",
+            "passed": true,
+            "severity": "error",
+            "detail": "source_count=9; forbidden_sources=[]"
+          },
+          {
+            "check": "collisional_excitation_deexcitation_detailed_balance",
+            "passed": true,
+            "severity": "warning",
+            "detail": "te_eV=2.0; paired=552; unpaired_excitation=0; median_abs_ln_residual=0.15494485432297045; max_abs_ln_residual=1.1216226519070829; note=ADF/NIST energy-gap systematic uncertainty may broaden residual"
+          },
+          {
+            "check": "process_applicability_range",
+            "passed": true,
+            "severity": "warning",
+            "detail": "processes_without_applicability=0"
+          }
+        ],
+        "metrics": {
+          "level_count": 53,
+          "transition_count": 122,
+          "process_count": 1368,
+          "effective_mixed_count": 0,
+          "paired_excitation_deexcitation": 552,
+          "unpaired_excitation": 0,
+          "detailed_balance_median_abs_ln_residual": 0.15494485432297045,
+          "detailed_balance_max_abs_ln_residual": 1.1216226519070829,
+          "pending_provenance_count": 1362,
+          "provenance_rows_supplied": true,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "changes_vs_baseline": {
+        "changed_process_count": 58,
+        "categories": {
+          "ArI_ground_ionization": {
+            "changed_process_count": 2,
+            "ratio_at_2eV_min": 1.915729318771907,
+            "ratio_at_2eV_max": 1.915729318771907,
+            "example_process_ids": [
+              "ion:ArI:T01->ArII:T01",
+              "ion:ArI:T01->ArII:T02"
+            ]
+          },
+          "ArI_paired_TBR": {
+            "changed_process_count": 2,
+            "ratio_at_2eV_min": 1.915729318771918,
+            "ratio_at_2eV_max": 1.9157293187719187,
+            "example_process_ids": [
+              "tbr:ArII:T01->ArI:T01",
+              "tbr:ArII:T02->ArI:T01"
+            ]
+          },
+          "ArII_4D4F_ionization": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.5688601608027424,
+            "ratio_at_2eV_max": 0.6114294685481084,
+            "example_process_ids": [
+              "ion:ArII:T04->ArIII:T01",
+              "ion:ArII:T04->ArIII:T02",
+              "ion:ArII:T04->ArIII:T03",
+              "ion:ArII:T05->ArIII:T01",
+              "ion:ArII:T05->ArIII:T02"
+            ]
+          },
+          "ArII_4D4F_paired_TBR": {
+            "changed_process_count": 24,
+            "ratio_at_2eV_min": 0.5688601608027384,
+            "ratio_at_2eV_max": 0.6114294685481083,
+            "example_process_ids": [
+              "tbr:ArIII:T01->ArII:T04",
+              "tbr:ArIII:T02->ArII:T04",
+              "tbr:ArIII:T03->ArII:T04",
+              "tbr:ArIII:T01->ArII:T05",
+              "tbr:ArIII:T02->ArII:T05"
+            ]
+          },
+          "recombination_bound_scaling": {
+            "changed_process_count": 6,
+            "ratio_at_2eV_min": 2.0,
+            "ratio_at_2eV_max": 2.0,
+            "example_process_ids": [
+              "rr:ArII:T01->ArI:T01",
+              "dr:ArII:T01->ArI:T02",
+              "rr:ArII:T02->ArI:T01",
+              "dr:ArII:T02->ArI:T04",
+              "rr:ArIII:T01->ArII:T01"
+            ]
+          }
+        },
+        "changed_processes_csv": "outputs/akd01-akd07/runs/akd64-f73e8d07f8bd/akd64_uncertainty_high_recombination_changed_processes.csv"
+      },
+      "max_fraction_change_vs_baseline": 0.02635459174074644,
+      "gaps_and_rejections": {
+        "research_accepted": true,
+        "research_state": "research_scenario_usable_with_explicit_warnings",
+        "strict_state": "rejected_research_candidate_in_strict_mode",
+        "warning_checks": [
+          "provenance_quality_not_silently_upgraded"
+        ],
+        "error_checks": [],
+        "explicit_gaps": [
+          "40 NIST missing-A pairs omitted (not zero-filled)",
+          "40 ADF/NIST energy-order conflict pairs omitted (not remapped)",
+          "Ar I Rydberg/high-l recombination beyond FAC n<=6 not extrapolated",
+          "low-energy Ar II->Ar I DR unresolved (AKD-58 pilot no 1-4.5 eV resonances)",
+          "Ar II 4p 2D*/2P* incomplete channel network; T34 candidate pending review",
+          "Ar III boundary only; no Ar IV expansion"
+        ]
+      }
+    }
+  },
+  "baseline_reference_fractions": {
+    "ArI": 0.34709093214073644,
+    "ArII": 0.6111119231849045,
+    "ArIII": 0.04179714467435899
+  },
+  "checks": {
+    "baseline_53_levels_122_rad_1368_kinetic": true,
+    "baseline_reproduces_old_fractions": true,
+    "baseline_quality_research_accepted_with_warnings": true,
+    "baseline_quality_strict_rejected": true,
+    "baseline_dataset_sha_reproducible": true,
+    "recommended_dataset_differs": true,
+    "recommended_has_verified_fac_binding": true,
+    "uncertainty_low_differs": true,
+    "uncertainty_high_differs": true,
+    "uncertainty_low_has_aladdin_binding": true,
+    "uncertainty_high_has_ieej_binding": true,
+    "recommended_tbr_roundtrip_exact": true,
+    "all_datasets_research_accepted": true
+  },
+  "explicit_no_silent_filling": {
+    "missing_A_pairs_omitted": 40,
+    "energy_order_conflict_pairs_omitted": 40,
+    "new_states_added_to_datasets": 0,
+    "adf11_effective_coefficients_not_split": true,
+    "scenario_bounds_not_catalog_values": true
+  },
+  "status": "PASS"
+}

@@ -70,7 +70,7 @@ def test_adh11_summary_and_catalog_snapshot() -> None:
     assert any("server argument error" in note for note in summary["source_status_notes"])
     assert "not closed" in summary["gap_impact"]["GAP-P0-RECOMB-AR2-AR1"].lower()
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
-    assert snapshot["asset_count"] == 28
+    assert snapshot["asset_count"] == 29
     entries = {entry["asset_id"]: entry for entry in snapshot["entries"]}
     for asset_id in ("nifs_aladdin_ar_ionization", "nifs_ieej_ar_cross_sections", "derived_nifs_ar_ionization_rates"):
         assert asset_id in entries

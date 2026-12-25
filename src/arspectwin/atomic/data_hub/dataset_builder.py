@@ -8,8 +8,16 @@ import json
 from pathlib import Path
 from typing import Any
 
-from arspectwin.atomic.kinetic_data import AtomicKineticDataset
+from arspectwin.atomic.kinetic_data import (
+    AtomicKineticDataset,
+    KineticLevelMetadata,
+    KineticProcess,
+    KineticSpecies,
+    LevelMapping,
+)
+from arspectwin.schemas import AtomicLevel, SourceRecord, Transition
 
+from .dataset_assembly import assemble_atomic_dataset
 from .models import AssetRecord, DatasetManifest, QualityReport
 from .registry import default_root, write_text_atomic
 
@@ -26,6 +34,31 @@ class DatasetBuilder:
             for file in sorted(asset.files, key=lambda item: item.path)
         ]
         return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+
+
+    def assemble_atomic_dataset(
+        self,
+        *,
+        snapshot_id: str,
+        sources: tuple[SourceRecord, ...],
+        species: tuple[KineticSpecies, ...],
+        levels: tuple[AtomicLevel, ...],
+        transitions: tuple[Transition, ...],
+        kinetic_processes: tuple[KineticProcess, ...],
+        mappings: tuple[LevelMapping, ...] = (),
+        level_metadata: tuple[KineticLevelMetadata, ...] = (),
+    ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
+        dataset = assemble_atomic_dataset(
+            snapshot_id=snapshot_id,
+            sources=sources,
+            species=species,
+            levels=levels,
+            transitions=transitions,
+            kinetic_processes=kinetic_processes,
+            mappings=mappings,
+            level_metadata=level_metadata,
+        )
+        return dataset, self.validate_atomic_dataset(dataset)
 
     def evaluate_selection(
         self,

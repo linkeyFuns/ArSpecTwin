@@ -1,0 +1,95 @@
+{
+  "milestone": "ADH-13 real source-bound AtomicKineticDataset assembly and scenario validation",
+  "date": "2026-12-24",
+  "run_id": "f29e36f4287e",
+  "output_root": "outputs/akd01-akd07/runs/adh13b-f29e36f4287e",
+  "elapsed_s": 14.499519000004511,
+  "research_only": true,
+  "production_admission": false,
+  "scenario_rows": [
+    {
+      "scenario": "baseline",
+      "dataset_sha256": "56835c5ea71c3463771e7cbc74812445cadd7b68e8a9683e02eff1ad4c76440c",
+      "dataset_path": "outputs/akd01-akd07/runs/adh13b-f29e36f4287e/adh13_dataset_baseline.json",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "provenance_rows": 1490,
+      "fractions": {
+        "ArI": 0.347090932139115,
+        "ArII": 0.6111119231630668,
+        "ArIII": 0.041797144697817805
+      },
+      "max_fraction_change_vs_baseline": 0.0,
+      "ArI_ground_total_ionization_at_2eV_m3_s": 4.926149269304831e-18,
+      "ArII_ratio_480p74_over_434p93": 0.556421637473533,
+      "ArI_ratio_811p75_over_750p59": 1.5456718189002996,
+      "total_visible_line_radiance_W_m2_sr": 0.10033472374308418,
+      "relative_residual": 3.0460460821897e-20,
+      "finite_nonnegative": true,
+      "relative_change_ground_ionization_rate": 0.0,
+      "relative_change_total_visible_line_radiance": 0.0
+    },
+    {
+      "scenario": "aladdin_ar1_ground",
+      "dataset_sha256": "b71a95d9ef770df857c716576583ebe47e4422bf0cefc0fa63ebfa4139bcd8e9",
+      "dataset_path": "outputs/akd01-akd07/runs/adh13b-f29e36f4287e/adh13_dataset_aladdin_ar1_ground.json",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "provenance_rows": 1490,
+      "fractions": {
+        "ArI": 0.13037927632922192,
+        "ArII": 0.8139503931139378,
+        "ArIII": 0.055670330556840175
+      },
+      "max_fraction_change_vs_baseline": 0.2167116558098931,
+      "ArI_ground_total_ionization_at_2eV_m3_s": 1.7467927003615473e-17,
+      "ArII_ratio_480p74_over_434p93": 0.5564216374731206,
+      "ArI_ratio_811p75_over_750p59": 1.6406501659777197,
+      "total_visible_line_radiance_W_m2_sr": 0.12731623150121077,
+      "relative_residual": 1.4531767744722464e-20,
+      "finite_nonnegative": true,
+      "relative_change_ground_ionization_rate": 2.545959744350279,
+      "relative_change_total_visible_line_radiance": 0.26891495537691523
+    },
+    {
+      "scenario": "ieej_ar1_ground",
+      "dataset_sha256": "695285bd9f0ce0d19b672360821c26cd8cec463aac72f6ace23a004a2bf910f1",
+      "dataset_path": "outputs/akd01-akd07/runs/adh13b-f29e36f4287e/adh13_dataset_ieej_ar1_ground.json",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "provenance_rows": 1490,
+      "fractions": {
+        "ArI": 0.21722422818144338,
+        "ArII": 0.7326649765149056,
+        "ArIII": 0.05011079530365146
+      },
+      "max_fraction_change_vs_baseline": 0.12986670395767164,
+      "ArI_ground_total_ionization_at_2eV_m3_s": 9.437168583854073e-18,
+      "ArII_ratio_480p74_over_434p93": 0.556421637473113,
+      "ArI_ratio_811p75_over_750p59": 1.5798534390470522,
+      "total_visible_line_radiance_W_m2_sr": 0.11650367163275432,
+      "relative_residual": 1.9102438469674775e-20,
+      "finite_nonnegative": true,
+      "relative_change_ground_ionization_rate": 0.9157293187719073,
+      "relative_change_total_visible_line_radiance": 0.16115007134590953
+    }
+  ],
+  "source_binding_checks": {
+    "baseline_dataset_contains_all_processes": true,
+    "baseline_fraction_matches_old_solver": true,
+    "aladdin_dataset_checksum_differs": true,
+    "ieej_dataset_checksum_differs": true,
+    "aladdin_process_binding_present": true,
+    "ieej_process_binding_present": true,
+    "aladdin_rate_changed": true,
+    "ieej_rate_changed": true,
+    "aladdin_population_changed": true,
+    "ieej_population_changed": true,
+    "aladdin_spectrum_changed": true
+  },
+  "status": "PASS",
+  "notes": "Each scenario is materialized as an actual AtomicKineticDataset with per-process provenance CSV; ALADDIN/IEEJ scenarios replace only Ar I ground ionization and paired TBR, proving rate/population/spectrum changes follow dataset selection rather than manifest-only changes."
+}

@@ -1,0 +1,135 @@
+{
+  "milestone": "AKD-68 dense CI electron-energy-grid convergence check",
+  "date": "2026-12-25",
+  "run_id": "690a4a7eafd6",
+  "output_root": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6",
+  "elapsed_s": 23.58971410000231,
+  "research_only": true,
+  "production_admission": false,
+  "temperatures_eV": [
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5
+  ],
+  "dense_energy_grid": {
+    "method": "fac.SetCIEGrid(32-point log grid 0.05..200 eV excess electron energy); PrintTable + MaxwellRate",
+    "points": 32,
+    "min_eV": 0.05000000000000001,
+    "max_eV": 200.0000000000001
+  },
+  "results": {
+    "ar1_4s4p": {
+      "run": {
+        "work_directory": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p",
+        "returncode": 0,
+        "script_sha256": "88d87ebe942d928f03427be4c16c0c39811cdf3365103568efa75a7bf5a433c6",
+        "log_tail": [
+          "AKD68_OK ar1_4s4p"
+        ],
+        "completed": true
+      },
+      "dense_grid": {
+        "points": 32,
+        "min_eV": 0.05000000000000001,
+        "max_eV": 200.0000000000001,
+        "log_spaced": true
+      },
+      "status": "COMPLETED",
+      "mapping_validated_against_default_levels": true,
+      "level_count": 17,
+      "ion_level_indices": [
+        15,
+        16
+      ],
+      "mapped_count": 14,
+      "dense_printed_grid_over_cir_internal": {
+        "median": 0.9963989706368135,
+        "min": 0.9960572052128549,
+        "max": 0.9967481787982594
+      },
+      "default_printed_grid_over_cir_internal_median_from_tracked_summary": 0.8216513188183965,
+      "dense_vs_default_rate_ratio_at_2eV": {
+        "count": 14,
+        "median": 1.0010895953324739,
+        "min": 0.9955266259509267,
+        "max": 1.0014032010524008
+      },
+      "files": {
+        "dense_lev": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.lev",
+        "dense_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.cir",
+        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar1_4s4p/dense.ci.txt",
+        "dense_lev_sha256": "10983beb51c561ece9c7c25b688c96047e99b9639e9c7648c534a0102a4befe8",
+        "dense_cir_sha256": "52c69476a74fbbb42577322fd5bde7bf40dee7fc7f70f0a97d8f626dbca5ac76"
+      }
+    },
+    "ar2_4d4f": {
+      "run": {
+        "work_directory": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f",
+        "returncode": 0,
+        "script_sha256": "3673f6a27fde669f2607e1d36bfbf769b28a3880b235f9c6b6c48c7f2dc05301",
+        "log_tail": [
+          "AKD68_OK ar2_4d4f"
+        ],
+        "completed": true
+      },
+      "dense_grid": {
+        "points": 32,
+        "min_eV": 0.05000000000000001,
+        "max_eV": 200.0000000000001,
+        "log_spaced": true
+      },
+      "status": "COMPLETED",
+      "mapping_validated_against_default_levels": true,
+      "level_count": 121,
+      "ion_level_indices": [
+        112,
+        113,
+        114,
+        119,
+        120
+      ],
+      "mapped_count": 8,
+      "dense_printed_grid_over_cir_internal": {
+        "median": 0.9949454352556601,
+        "min": 0.9947382408421673,
+        "max": 0.9949828321462433
+      },
+      "default_printed_grid_over_cir_internal_median_from_tracked_summary": 0.6222048160838991,
+      "dense_vs_default_rate_ratio_at_2eV": {
+        "count": 8,
+        "median": 1.1267074421772472,
+        "min": 1.1223942984202357,
+        "max": 1.1308082302368694
+      },
+      "files": {
+        "dense_lev": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.lev",
+        "dense_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.cir",
+        "dense_ci_txt": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.ci.txt",
+        "dense_lev_sha256": "344adaa883ba65e9ae310748234aa29d8e16f712c26c66caf25e40f82309ab55",
+        "dense_cir_sha256": "c714396ade41cae21a5447c46faf241404a0a72ed472e132a7cf4f598abb7cfc"
+      }
+    }
+  },
+  "printed_grid_integration_improved": {
+    "ar1_4s4p": true,
+    "ar2_4d4f": true
+  },
+  "checks": {
+    "ar1_dense_completed": true,
+    "ar2_dense_completed": true,
+    "printed_grid_ratio_improved": true,
+    "dense_level_mapping_valid": true,
+    "dense_rate_change_within_5pct_at_2eV": false
+  },
+  "interpretation": {
+    "ar1_4s4p": "Dense 32-point grid changes 4s/4p rates by <=0.45% at 2 eV and improves printed-grid integration agreement from median 0.822 to 0.996; near-threshold integration is converged within <1%.",
+    "ar2_4d4f": "Dense 32-point grid changes 4D/4F rates by +12.2% to +13.1% at 2 eV and improves printed-grid integration agreement from median 0.622 to 0.995; the coarse default grid under-resolved the near-threshold Ar II 4D/4F rates. AKD-62 raw/ADF07 ratios would rise by about the same factor (raw ~1.02, calibrated ~0.67), so grid resolution is an additional systematic uncertainty; no baseline rate is overwritten."
+  },
+  "note": "Dense grid improves printed cross-section integration agreement from ~0.82/0.62 to near unity; Ar I 4s/4p internal rates are stable (<0.45%), while Ar II 4D/4F internal rates shift by +12-13% at 2 eV, quantifying grid-resolution sensitivity without promoting any theory candidate to baseline.",
+  "status": "PASS"
+}
