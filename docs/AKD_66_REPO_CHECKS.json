@@ -1,51 +1,20 @@
 {
-  "date": "2026-12-25T01:58:16.463000+00:00",
-  "git_head": "a63b0590f1a580d2892ba5ffbc40b4107109c7ec",
+  "date": "2026-12-25T02:04:08.074673+00:00",
+  "git_head": "479118af2f52ddc8d94dd7d2fc0b4a3cc221653d",
   "git_status_short": [
-    "M TASKS.md",
-    " M docs/AKD_65_MULTICONDITION_CR_SUMMARY.json",
-    " M docs/AKD_71_STATE_RESOLVED_RR_CR_SUMMARY.json",
-    " M docs/AKD_82_HIGH_RYDBERG_NETWORK_SUMMARY.json",
-    " M docs/AKD_89_UNIFIED_DATASETS_V2_SUMMARY.json",
-    " M docs/AKD_90_MULTICONDITION_TRANSIENT_SUMMARY.json",
-    " M docs/AKD_91_METRICS_UNCERTAINTY_SUMMARY.json",
-    " M docs/AKD_92_THIRD_ROUND_REPORT.zh.md",
-    " M scripts/run_akd65_multicondition_cr.py",
-    " M scripts/run_akd71_state_resolved_rr_cr.py",
-    " M scripts/run_akd82_high_rydberg_network.py",
-    " M scripts/run_akd89_unified_datasets_v2.py",
-    " M scripts/run_akd90_multicondition_transient.py",
-    " M scripts/run_akd91_metrics_uncertainty.py",
-    " M tasks/plan.md",
-    " M tasks/todo.md",
-    "?? data/catalog/",
-    "?? docs/AKD_100_METASTABLE_RESONANCE_UNIFICATION_SUMMARY.json",
-    "?? docs/AKD_101_FACTOR_CONTROLLED_NETWORK_SUMMARY.json",
-    "?? docs/AKD_102_TRANSIENT_PULSE_NUMERICS_SUMMARY.json",
-    "?? docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json",
-    "?? docs/AKD_104_FOURTH_ROUND_REPORT.zh.md",
-    "?? docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json",
-    "?? docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json",
-    "?? docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json",
-    "?? docs/AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json",
-    "?? docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json",
-    "?? docs/AKD_97_RR_HIGH_L_N_SUMMARY.json",
-    "?? docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json",
-    "?? docs/AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json",
-    "?? scripts/ar1_4s_classification.py",
-    "?? scripts/run_akd100_metastable_resonance_unification.py",
-    "?? scripts/run_akd101_factor_controlled_network.py",
-    "?? scripts/run_akd102_transient_pulse_numerics.py",
-    "?? scripts/run_akd103_scientific_acceptance_table.py",
-    "?? scripts/run_akd104_replayable_release.py",
-    "?? scripts/run_akd93_arnold_dr_source.py",
-    "?? scripts/run_akd94_dr_per_parent_capture.py",
-    "?? scripts/run_akd95_fac_fs_dr_benchmark.py",
-    "?? scripts/run_akd96_dr_total_flux_constraint.py",
-    "?? scripts/run_akd97_rr_high_l_n.py",
-    "?? scripts/run_akd98_high_rydberg_superlevel.py",
-    "?? scripts/run_akd99_ar2_key_state_verification.py",
-    "?? tests/test_akd93_104_closure.py"
+    "M docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json",
+    " M docs/AKD_104_FOURTH_ROUND_REPORT.zh.md",
+    " M docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json",
+    " M docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json",
+    " M docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json",
+    " M docs/AKD_97_RR_HIGH_L_N_SUMMARY.json",
+    " M docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json",
+    " M scripts/run_akd93_arnold_dr_source.py",
+    " M scripts/run_akd94_dr_per_parent_capture.py",
+    " M scripts/run_akd97_rr_high_l_n.py",
+    " M scripts/run_akd98_high_rydberg_superlevel.py",
+    " M tests/test_akd93_104_closure.py",
+    "?? data/catalog/"
   ],
   "working_tree_dirty": true,
   "script": "scripts/run_akd66_repo_checks.py",
@@ -54,7 +23,7 @@
     "ruff": {
       "command": ".venv\\Scripts\\python.exe -m ruff check .",
       "returncode": 0,
-      "elapsed_s": 0.138,
+      "elapsed_s": 0.125,
       "output_tail": [
         "All checks passed!"
       ]
@@ -62,7 +31,7 @@
     "mypy": {
       "command": ".venv\\Scripts\\python.exe -m mypy src backend",
       "returncode": 0,
-      "elapsed_s": 0.532,
+      "elapsed_s": 0.567,
       "output_tail": [
         "Success: no issues found in 525 source files"
       ]
@@ -70,16 +39,16 @@
     "targeted_pytest": {
       "command": ".venv\\Scripts\\python.exe -m pytest tests/test_adh13_15_akd57_66.py tests/test_adh13_literature_backfill.py tests/test_adh12_ionization_source_scenarios.py tests/test_adh11_nifs_data_retrieval.py tests/test_adh10_book_resources.py tests/test_adh_atomic_data_hub.py tests/test_akd47_56_unified_closure.py tests/test_akd43_44_ar2_4d4f_487p99.py tests/test_akd41_rr_dr_decomposition.py tests/test_akd31_38_science.py -q",
       "returncode": 0,
-      "elapsed_s": 45.531,
+      "elapsed_s": 45.755,
       "output_tail": [
         "................................                                         [100%]",
-        "32 passed in 44.38s"
+        "32 passed in 44.68s"
       ]
     },
     "arspectwin_verify": {
       "command": ".venv\\Scripts\\python.exe -m arspectwin.verify",
       "returncode": 0,
-      "elapsed_s": 33.308,
+      "elapsed_s": 33.549,
       "output_tail": [
         "rendering chunks...",
         "computing gzip size...",
@@ -87,14 +56,14 @@
         "dist/assets/index-B9SDkIqy.css   20.50 kB │ gzip:   4.62 kB",
         "dist/assets/index-BP15g_0X.js   399.21 kB │ gzip: 112.23 kB",
         "",
-        "\u001b[32m✓ built in 205ms\u001b[39m",
+        "\u001b[32m✓ built in 211ms\u001b[39m",
         "Full-stack verification passed."
       ]
     },
     "verify_textbook": {
       "command": ".venv\\Scripts\\python.exe docs/textbook/verify_textbook.py",
       "returncode": 0,
-      "elapsed_s": 0.24,
+      "elapsed_s": 0.226,
       "output_tail": [
         "Textbook verification PASSED: 23 core markdown files, 18 labs (executed=False), 0 broken links, 0 missing repo anchors."
       ]
@@ -102,7 +71,7 @@
     "architecture_compliance": {
       "command": ".venv\\Scripts\\python.exe -m scripts.check_architecture_compliance",
       "returncode": 0,
-      "elapsed_s": 14.975,
+      "elapsed_s": 15.016,
       "output_tail": [
         "V0.9.3 architecture checks: 19; failed: 0"
       ]
@@ -111,7 +80,7 @@
     "audit_package_imports": {
       "command": ".venv\\Scripts\\python.exe -m scripts.audit_package_imports --check",
       "returncode": 0,
-      "elapsed_s": 2.84,
+      "elapsed_s": 2.871,
       "output_tail": [
         "backend -> arspectwin.simulate (43 sites, e.g. backend/coupled_cr_workbench.py:20)",
         "backend -> arspectwin.spectra (8 sites, e.g. backend/virtual_lab.py:128)",

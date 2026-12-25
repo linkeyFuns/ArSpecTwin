@@ -27,7 +27,9 @@ def test_arnold_table_b1_curve_units_and_minus_sign() -> None:
     te = 2.0
     rate_cm3 = sum(float(c) * __import__("math").exp(-float(e) / te) for c, e in zip(parent["c_cm3_s_eV3_2"], parent["E_eV"], strict=True)) / (te ** 1.5)
     rate_m3 = rate_cm3 * 1e-6
-    assert rate_m3 == pytest.approx(s["curves"]["ArII:T01"]["rate_at_2eV_m3_s"], rel=1e-12)
+    assert rate_m3 == pytest.approx(s["curves"]["ArII:T01"]["rate_at_2eV_m3_s"], rel=1e-12, abs=0.0)
+    assert s["curves"]["ArII:T01"]["rate_at_2eV_m3_s"] == pytest.approx(3.6489180844649176e-20, rel=1e-10, abs=0.0)
+    assert s["curves"]["ArII:T02"]["rate_at_2eV_m3_s"] == pytest.approx(2.2702283001855866e-20, rel=1e-10, abs=0.0)
     assert s["curves"]["ArII:T01"]["all_nonnegative_on_valid_grid"] is True
     assert s["curves"]["ArII:T01"]["minus_over_plus_ratio_at_15eV"] < 0.2
     assert s["status"] == "PASS"
@@ -52,11 +54,15 @@ def test_rr_high_l_completion_and_superlevel_consistency() -> None:
     assert s97["status"] == "PASS"
     assert s97["tier15"]["rr_rate_at_2eV_m3_s"] > s97["isolated_atom_RR"]["tier14_n20_2eV_m3_s"]
     assert {"g", "h", "i"}.issubset(set(s97["orbitals"]["l_values_present"]))
+    assert "10f-20f" in s97["high_l_completion_boundary"]["not_yet_included"]
+    assert "20d" in s97["high_l_completion_boundary"]["not_yet_included"]
+    assert any("n>=10 f/g" in item for item in s97["limitations"])
     assert s98["status"] == "PASS"
     assert s98["dataset"]["level_count"] == 152
     assert all(check is True for check in s98["checks"].values())
     assert len(s98["net_effective_recombination_vs_density"]) == 3
     assert s98["isolated_vs_density_note"]
+    assert "cascade_survival_probability_definition" in s98
     assert s98["net_effective_recombination_vs_density"][1]["isolated_RR_reference"] != s98["net_effective_recombination_vs_density"][1]["superlevel_net_k_eff_m3_s"]
 
 

@@ -76,18 +76,21 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         v2 = _curve_scalar(T_GRID, c, e)
         max_rel_impl = float(np.max(np.abs(v1 - v2) / np.maximum(np.abs(v1), 1e-300)))
         plus = _curve_vectorized(T_GRID, c, e, sign=1.0)
-        idx15 = int(np.argmin(np.abs(T_GRID - 15.0)))
-        idx2 = int(np.argmin(np.abs(T_GRID - 2.0)))
-        idx1000 = int(np.argmin(np.abs(T_GRID - 1000.0)))
+        exact2_minus = float(_curve_scalar(np.asarray([2.0]), c, e)[0])
+        exact15_minus = float(_curve_scalar(np.asarray([15.0]), c, e)[0])
+        exact1000_minus = float(_curve_scalar(np.asarray([1000.0]), c, e)[0])
+        exact2_plus = float(_curve_vectorized(np.asarray([2.0]), c, e, sign=1.0)[0])
+        exact15_plus = float(_curve_vectorized(np.asarray([15.0]), c, e, sign=1.0)[0])
         peak_idx = int(np.argmax(v1))
         local_mask = (T_GRID >= 0.5) & (T_GRID <= 3.0)
         local_indices = np.flatnonzero(local_mask)
         min_above_0p5 = int(local_indices[int(np.argmin(v1[local_mask]))])
         curves[parent] = {
             "fit_transcription": fit,
-            "rate_at_2eV_m3_s": float(v1[idx2] * CM3_TO_M3),
-            "rate_at_15eV_m3_s": float(v1[idx15] * CM3_TO_M3),
-            "rate_at_1000eV_m3_s": float(v1[idx1000] * CM3_TO_M3),
+            "rate_at_2eV_m3_s": exact2_minus * CM3_TO_M3,
+            "rate_at_15eV_m3_s": exact15_minus * CM3_TO_M3,
+            "rate_at_1000eV_m3_s": exact1000_minus * CM3_TO_M3,
+            "evaluation_note": "rate_at_*eV_m3_s values are evaluated exactly at the stated temperature, not at the nearest coarse grid point.",
             "peak_rate_cm3_s": float(v1[peak_idx]),
             "peak_temperature_eV": float(T_GRID[peak_idx]),
             "minimum_above_0p5eV_cm3_s": float(v1[min_above_0p5]),
@@ -95,11 +98,11 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "all_nonnegative_on_valid_grid": bool(np.all(v1 >= 0.0)),
             "all_positive_above_0p02eV": bool(np.all(v1[T_GRID >= 0.02] > 0.0)),
             "zero_underflow_temperature_max_eV": float(T_GRID[v1 == 0.0].max()) if np.any(v1 == 0.0) else None,
-            "plus_sign_peak_overshoot_factor_at_15eV": float(plus[idx15] / max(v1[idx15], 1e-300)),
+            "plus_sign_peak_overshoot_factor_at_15eV": float(exact15_plus / max(exact15_minus, 1e-300)),
             "max_relative_difference_vectorized_vs_scalar": max_rel_impl,
-            "plus_sign_rate_at_15eV_cm3_s": float(plus[idx15]),
-            "minus_over_plus_ratio_at_15eV": float(v1[idx15] / plus[idx15]),
-            "minus_over_plus_ratio_at_2eV": float(v1[idx2] / plus[idx2]),
+            "plus_sign_rate_at_15eV_cm3_s": exact15_plus,
+            "minus_over_plus_ratio_at_15eV": float(exact15_minus / exact15_plus),
+            "minus_over_plus_ratio_at_2eV": float(exact2_minus / exact2_plus),
         }
         for t, val_cm3, val_plus in zip(T_GRID, v1, plus, strict=True):
             curve_rows.append({

@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-104 unified replayable recommended research dataset, FAC input/backup manifest, PR stack audit and handover metadata",
   "date": "2026-12-25",
-  "run_id": "e785db92b59b",
-  "output_root": "outputs/akd01-akd07/runs/akd104-e785db92b59b",
-  "elapsed_s": 4.7540332000062335,
+  "run_id": "66ce4b51de9a",
+  "output_root": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a",
+  "elapsed_s": 5.2127460000046995,
   "research_only": true,
   "production_admission": false,
   "recommended_dataset": {
@@ -15,12 +15,12 @@
       "ArII": 0.676392894402082,
       "ArIII": 0.020127084544601735
     },
-    "relative_residual": 4.089331970693225e-21,
+    "relative_residual": 4.089699594803585e-21,
     "finite_nonnegative": true,
     "total_density_relative_error": 0.0,
-    "fraction_high_rydberg_total": 4.025906079831481e-07,
-    "visible_NIR_300_900_line_sum_W_m2_sr": 0.008715270506861755,
-    "full_band_line_sum_W_m2_sr": 0.15127325039773726,
+    "fraction_high_rydberg_total": 4.025906079831553e-07,
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.008715270506861767,
+    "full_band_line_sum_W_m2_sr": 0.1512732503977373,
     "ArII_DR_flux_m-3_s-1": 2176833755914526.5,
     "ArII_DR_process_ids": [
       "arnold_dr:ArII:T01->ArI:T01",
@@ -29,9 +29,9 @@
     "level_count": 152,
     "transition_count": 4686,
     "process_count": 12468,
-    "dataset_path": "outputs/akd01-akd07/runs/akd104-e785db92b59b/akd104_unified_recommended_dataset.json",
-    "dataset_sha256": "435ddac6895d4a4d17e57c1c14b218f9a8172479cb0305c7ed6716bdcf425013",
-    "provenance_csv": "outputs/akd01-akd07/runs/akd104-e785db92b59b/akd104_unified_provenance.csv",
+    "dataset_path": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/akd104_unified_recommended_dataset.json",
+    "dataset_sha256": "a43f16042a2b6a72a65a6cd59607f2b530bc1f231991949d3255520060803cf0",
+    "provenance_csv": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/akd104_unified_provenance.csv",
     "provenance_sha256": "3af22333c29a0583776ce673b3b27ac8f074401b1ba1223d59b6165ccaf58a85",
     "quality_research_state": "research_scenario_usable_with_explicit_warnings",
     "quality_research_accepted": true,
@@ -39,7 +39,7 @@
     "quality_strict_accepted": false
   },
   "recommended_dataset_definition": "AKD-98 152-state high-Rydberg superlevel research candidate + Arnold 2017 parent-resolved total DR (AKD-96 B ground allocation) + AKD-88 gap/A repairs (21 transitions + 80 processes) + AKD-99 high-impact FAC E1 repair candidates (3 transitions); all research-only with explicit open gaps.",
-  "fac_manifest_path": "outputs/akd01-akd07/runs/akd104-e785db92b59b/fac_input_and_backup_manifest.json",
+  "fac_manifest_path": "outputs/akd01-akd07/runs/akd104-66ce4b51de9a/fac_input_and_backup_manifest.json",
   "fac_manifest_summary": {
     "input_script_count": 91,
     "raw_data_hash_count": 5,
@@ -174,12 +174,12 @@
       },
       "head": {
         "returncode": 0,
-        "stdout": "a63b0590f1a580d2892ba5ffbc40b4107109c7ec",
+        "stdout": "479118af2f52ddc8d94dd7d2fc0b4a3cc221653d",
         "stderr": ""
       },
       "status_short": {
         "returncode": 0,
-        "stdout": "M TASKS.md\n M docs/AKD_65_MULTICONDITION_CR_SUMMARY.json\n M docs/AKD_71_STATE_RESOLVED_RR_CR_SUMMARY.json\n M docs/AKD_82_HIGH_RYDBERG_NETWORK_SUMMARY.json\n M docs/AKD_89_UNIFIED_DATASETS_V2_SUMMARY.json\n M docs/AKD_90_MULTICONDITION_TRANSIENT_SUMMARY.json\n M docs/AKD_91_METRICS_UNCERTAINTY_SUMMARY.json\n M docs/AKD_92_THIRD_ROUND_REPORT.zh.md\n M scripts/run_akd65_multicondition_cr.py\n M scripts/run_akd71_state_resolved_rr_cr.py\n M scripts/run_akd82_high_rydberg_network.py\n M scripts/run_akd89_unified_datasets_v2.py\n M scripts/run_akd90_multicondition_transient.py\n M scripts/run_akd91_metrics_uncertainty.py\n M tasks/plan.md\n M tasks/todo.md\n?? data/catalog/\n?? docs/AKD_100_METASTABLE_RESONANCE_UNIFICATION_SUMMARY.json\n?? docs/AKD_101_FACTOR_CONTROLLED_NETWORK_SUMMARY.json\n?? docs/AKD_102_TRANSIENT_PULSE_NUMERICS_SUMMARY.json\n?? docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json\n?? docs/AKD_104_FOURTH_ROUND_REPORT.zh.md\n?? docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json\n?? docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json\n?? docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json\n?? docs/AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json\n?? docs/AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json\n?? docs/AKD_97_RR_HIGH_L_N_SUMMARY.json\n?? docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json\n?? docs/AKD_99_AR2_KEY_STATE_FAC_VERIFICATION_SUMMARY.json\n?? scripts/ar1_4s_classification.py\n?? scripts/run_akd100_metastable_resonance_unification.py\n?? scripts/run_akd101_factor_controlled_network.py\n?? scripts/run_akd102_transient_pulse_numerics.py\n?? scripts/run_akd103_scientific_acceptance_table.py\n?? scripts/run_akd104_replayable_release.py\n?? scripts/run_akd93_arnold_dr_source.py\n?? scripts/run_akd94_dr_per_parent_capture.py\n?? scripts/run_akd95_fac_fs_dr_benchmark.py\n?? scripts/run_akd96_dr_total_flux_constraint.py\n?? scripts/run_akd97_rr_high_l_n.py\n?? scripts/run_akd98_high_rydberg_superlevel.py\n?? scripts/run_akd99_ar2_key_state_verification.py\n?? tests/test_akd93_104_closure.py",
+        "stdout": "M docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json\n M docs/AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json\n M docs/AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json\n M docs/AKD_97_RR_HIGH_L_N_SUMMARY.json\n M docs/AKD_98_HIGH_RYDBERG_SUPERLEVEL_SUMMARY.json\n M scripts/run_akd93_arnold_dr_source.py\n M scripts/run_akd94_dr_per_parent_capture.py\n M scripts/run_akd97_rr_high_l_n.py\n M scripts/run_akd98_high_rydberg_superlevel.py\n?? data/catalog/",
         "stderr": ""
       },
       "branches": {
@@ -189,7 +189,7 @@
       },
       "recent_commits": {
         "returncode": 0,
-        "stdout": "a63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS\n46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交\n65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交\n35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要\n9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交\n4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录\nb28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口\n52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录\n6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据\n4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口\nf7500bd docs: 同步最新定向测试结果\ncd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据\n5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验\n3370712 fix: 恢复 tasks/todo.md 的 CRLF 行尾\n8fe1238 docs: 完成 AKD-66 独立审查修正与仓库检查记录",
+        "stdout": "479118a feat: 完成 AKD-93—104 数据闭合与科学收敛专项\na63b059 docs: 记录 AKD-92 第二次独立只读复核 PASS\n46b455e docs: 更新 AKD-66 仓库检查记录至最终验收提交\n65f159a docs: 绑定 AKD-92 最终验收运行与审查修正提交\n35466ac fix: 按 AKD-92 独立只读审查修正总自电离率、QSSA 口径与受限摘要\n9af5dd5 docs: 更新 AKD-66 仓库检查记录至第三轮收口提交\n4b1c109 docs: 完成 AKD-92 验收报告与第三轮任务记录\nb28868e feat: 完成 AKD-81—91 高里德堡网络、DR 探针与多工况收口\n52bba57 docs: 追加 AKD-69—80 第二轮过夜任务记录\n6b1b389 fix: 按 AKD-80 只读审查修正 DR 边界、守恒口径与验收证据\n4aee56b feat: 完成 AKD-69—80 态分辨 RR、密集电离与多条件 CR 收口\nf7500bd docs: 同步最新定向测试结果\ncd23c8a fix: 精简 AKD-67 摘要并完善 AKD-68 映射校验与验收证据\n5e1576a feat: 完成 AKD-67—68 Rydberg 尾部与密集 CI 网格核验\n3370712 fix: 恢复 tasks/todo.md 的 CRLF 行尾",
         "stderr": ""
       },
       "contract_v2_blob": {

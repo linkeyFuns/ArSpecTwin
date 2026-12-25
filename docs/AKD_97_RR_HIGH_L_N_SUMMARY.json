@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-97 FAC valid high-l completion (6f-9f, 6g-9g, 6h-7h, 7i) on n<=20 RR and isolated vs density-dependent net recombination evidence",
   "date": "2026-12-25",
-  "run_id": "f2f25dcbe001",
-  "output_root": "outputs/akd01-akd07/runs/akd97-f2f25dcbe001",
-  "elapsed_s": 0.2053773999796249,
+  "run_id": "a1fe3f2130ec",
+  "output_root": "outputs/akd01-akd07/runs/akd97-a1fe3f2130ec",
+  "elapsed_s": 0.2550516999908723,
   "research_only": true,
   "production_admission": false,
   "orbitals": {
@@ -217,29 +217,52 @@
     "note": "Isolated-ion total RR is the raw FAC capture sum; it is NOT the plasma net effective recombination. Density-dependent net values including cascade survival and reionization are reported separately from AKD-98."
   },
   "density_dependent_net_effective_recombination": {
-    "source_run_id": "f742410df3fa",
+    "source_run_id": "1dfbe96c5f09",
     "net_effective_recombination_vs_density": [
       {
         "ne_m3": 1e+16,
-        "superlevel_net_k_eff_m3_s": 1.668178423460824e-19,
+        "superlevel_net_k_eff_m3_s": 1.668178423458273e-19,
         "AKD82_152state_net_k_eff_m3_s": 1.467954980191215e-19,
         "isolated_RR_reference": 4.979208231536719e-19
       },
       {
         "ne_m3": 1e+17,
-        "superlevel_net_k_eff_m3_s": 3.3006544514488363e-20,
+        "superlevel_net_k_eff_m3_s": 3.300654451407201e-20,
         "AKD82_152state_net_k_eff_m3_s": 5.651566305192915e-20,
         "isolated_RR_reference": 4.979208231536719e-19
       },
       {
         "ne_m3": 1e+18,
-        "superlevel_net_k_eff_m3_s": -3.2549902756484737e-19,
+        "superlevel_net_k_eff_m3_s": -3.2549902756319617e-19,
         "AKD82_152state_net_k_eff_m3_s": -2.603889853221987e-19,
         "isolated_RR_reference": 4.979208231536719e-19
       }
     ],
     "note": "Isolated-atom total RR is not equal to plasma net effective recombination; density-dependent values include cascade survival and reionization from AKD-98 superlevel network."
   },
+  "high_l_completion_boundary": {
+    "completed_high_l": [
+      "4f",
+      "5f",
+      "5g",
+      "6f-9f",
+      "6g-9g",
+      "6h-7h",
+      "7i"
+    ],
+    "not_yet_included": [
+      "10f-20f",
+      "10g-20g",
+      "20d",
+      "n>=10 h/i"
+    ],
+    "statement": "High-l completion is partial: f/g channels were added only through n=9 and 20d is absent; n>=10 f/g and higher-l tails remain an explicit open boundary and are not claimed converged. The n=10-20 power-law fit is exploratory and not extrapolated."
+  },
+  "limitations": [
+    "High-l f/g/h/i channels were completed only for n=6-9 (6f-9f, 6g-9g, 6h-7h, 7i); n>=10 f/g and 20d are not included in tier15 RR. Do not claim full high-l or high-n convergence.",
+    "The n=10-20 shell power-law fit is exploratory only and not used for extrapolation or forced 5% truncation.",
+    "Isolated-atom total RR is not the plasma net effective recombination; density-dependent net values come from AKD-98 superlevel network and include cascade survival and reionization."
+  ],
   "checks": {
     "tier15_high_l_completed": true,
     "valid_high_l_orbitals_5g_6h_7i_generated": true,

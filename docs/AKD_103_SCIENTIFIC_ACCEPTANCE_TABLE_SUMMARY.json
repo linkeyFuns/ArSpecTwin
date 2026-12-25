@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-103 target-condition scientific acceptance table",
   "date": "2026-12-25",
-  "run_id": "7b714cc9a474",
-  "output_root": "outputs/akd01-akd07/runs/akd103-7b714cc9a474",
-  "elapsed_s": 0.003558700002031401,
+  "run_id": "a195c6ffab49",
+  "output_root": "outputs/akd01-akd07/runs/akd103-a195c6ffab49",
+  "elapsed_s": 0.009894499991787598,
   "research_only": true,
   "production_admission": false,
   "reference_conditions": {
@@ -17,8 +17,8 @@
       "status": "PASS_RESEARCH_CANDIDATE",
       "evidence": "AKD-93 Arnold 2017 Table B.1 transcription verified; AKD-96 ADF09 unavailable -> total-flux constraint B/C; AKD-97 tier15 RR levels=613; AKD-98 superlevel dataset 152 levels; AKD-99 FAC 12-state identity/collision/CI/TBR verified; local raw PDF/data remain untracked research-only.",
       "quantified": {
-        "arnold_T01_2eV_m3_s": 3.95636393988773e-20,
-        "arnold_T02_2eV_m3_s": 2.6149942873829746e-20,
+        "arnold_T01_2eV_m3_s": 3.6489180844649176e-20,
+        "arnold_T02_2eV_m3_s": 2.2702283001855866e-20,
         "tier15_levels": 613,
         "superlevel_levels": 152
       },
@@ -61,7 +61,7 @@
       "quantified": {
         "isolated_RR_2eV_m3_s": 4.979208231536719e-19,
         "high_l_increment_relative": 0.036757595698991175,
-        "superlevel_net_k_eff_1e17_m3_s": 3.3006544513776485e-20,
+        "superlevel_net_k_eff_1e17_m3_s": 3.300654451407201e-20,
         "base_net_k_eff_1e17_m3_s": 5.651566305192915e-20,
         "superlevel_net_k_eff_1e18_m3_s": -3.2549902756319617e-19
       },
@@ -90,7 +90,7 @@
       "quantified": {
         "A_visible_W_m2_sr": 0.011940012740388549,
         "F_RR_visible_W_m2_sr": 0.015616208943029442,
-        "superlevel_visible_W_m2_sr": 0.01782404944077123,
+        "superlevel_visible_W_m2_sr": 0.017824049440722523,
         "base152_visible_W_m2_sr": 0.017789103839149743
       },
       "acceptance_limit": "Absolute line radiance remains conditional on unresolved RR/DR final-state allocation and high-l tail."
@@ -98,14 +98,14 @@
     {
       "dimension": "independent_literature_and_physical_magnitude_benchmarks",
       "status": "PASS_ORDER_OF_MAGNITUDE_ONLY",
-      "evidence": "Arnold 2017 fit: T01 2 eV=3.956e-20, 15 eV=5.782e-18 m3/s (15 eV peak ~5.78e-12 cm3/s); 2 eV parent-weighted baseline flux=2.161e+15 m-3 s-1. OpenADAS ADF11 stage-effective ACD(2 eV)=6.799e-20 m3/s; AKD-98 superlevel net effective k_eff(1e17)=3.301e-20 m3/s is same order (ratio 0.485); 1e16 value 1.668e-19, 1e18 -3.255e-19. Low-energy FAC benchmark AKD-95 is PARTIAL_BLOCKED with 0 resonances <4.5 eV in bounded raw FAC; no fabricated low-energy spectrum.",
+      "evidence": "Arnold 2017 fit: T01 2 eV=3.649e-20, 15 eV=5.782e-18 m3/s (15 eV peak ~5.78e-12 cm3/s); 2 eV parent-weighted baseline flux=1.966e+15 m-3 s-1. OpenADAS ADF11 stage-effective ACD(2 eV)=6.799e-20 m3/s; AKD-98 superlevel net effective k_eff(1e17)=3.301e-20 m3/s is same order (ratio 0.485); 1e16 value 1.668e-19, 1e18 -3.255e-19. Low-energy FAC benchmark AKD-95 is PARTIAL_BLOCKED with 0 resonances <4.5 eV in bounded raw FAC; no fabricated low-energy spectrum.",
       "quantified": {
-        "arnold_T01_2eV": 3.95636393988773e-20,
-        "arnold_T01_15eV": 5.781505864196851e-18,
+        "arnold_T01_2eV": 3.6489180844649176e-20,
+        "arnold_T01_15eV": 5.78185206301419e-18,
         "ADF11_ACD_2eV_effective": 6.799115480143101e-20,
-        "superlevel_net_k_eff_1e17": 3.3006544513776485e-20,
-        "superlevel_over_ADF11_ACD_1e17": 0.4854535065652657,
-        "superlevel_net_k_eff_1e16": 1.668178423460907e-19,
+        "superlevel_net_k_eff_1e17": 3.300654451407201e-20,
+        "superlevel_over_ADF11_ACD_1e17": 0.4854535065696122,
+        "superlevel_net_k_eff_1e16": 1.668178423458273e-19,
         "superlevel_net_k_eff_1e18": -3.2549902756319617e-19
       },
       "acceptance_limit": "ADF11 is stage-effective (not state-resolved DR); comparison is order-of-magnitude only. Low-energy fine-structure DR remains open pending NIST-aligned FAC/AUTOSTRUCTURE benchmark."

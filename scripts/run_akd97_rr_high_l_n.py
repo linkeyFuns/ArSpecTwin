@@ -175,6 +175,16 @@ def run_study(run_id: str | None = None, fac_only: bool = False) -> dict[str, An
             "note": "Isolated-ion total RR is the raw FAC capture sum; it is NOT the plasma net effective recombination. Density-dependent net values including cascade survival and reionization are reported separately from AKD-98.",
         },
         "density_dependent_net_effective_recombination": density_net,
+        "high_l_completion_boundary": {
+            "completed_high_l": ["4f", "5f", "5g", "6f-9f", "6g-9g", "6h-7h", "7i"],
+            "not_yet_included": ["10f-20f", "10g-20g", "20d", "n>=10 h/i"],
+            "statement": "High-l completion is partial: f/g channels were added only through n=9 and 20d is absent; n>=10 f/g and higher-l tails remain an explicit open boundary and are not claimed converged. The n=10-20 power-law fit is exploratory and not extrapolated.",
+        },
+        "limitations": [
+            "High-l f/g/h/i channels were completed only for n=6-9 (6f-9f, 6g-9g, 6h-7h, 7i); n>=10 f/g and 20d are not included in tier15 RR. Do not claim full high-l or high-n convergence.",
+            "The n=10-20 shell power-law fit is exploratory only and not used for extrapolation or forced 5% truncation.",
+            "Isolated-atom total RR is not the plasma net effective recombination; density-dependent net values come from AKD-98 superlevel network and include cascade survival and reionization.",
+        ],
         "checks": checks,
         "status": "PASS" if all(checks.values()) else "CHECK",
     }

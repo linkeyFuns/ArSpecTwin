@@ -9,13 +9,13 @@
 1. 可核验的 Ar+ DR 数据进入复合模型：Arnold 2017 逐父态总 DR 曲线完成双通道转录核验，AKD-96 以父态布居加权总通量约束进入 Hub 数据集 B/C；总 DR 通量不依赖末态分配，B/C 相对差约 `1.3e-7`；同时给出末态分配敏感性。
 2. 高 Rydberg 有效复合收敛证据：AKD-97 tier15 加入合法高 l（6f—9f、6g—9g、6h—7h、7i），并明确 4g/4h 非法；2 eV 孤立原子总 RR 为 `4.9792e-19 m3/s`（较 tier14 +3.68%，较 tier12 +56.9%）。AKD-98 将单一高 n 储层拆为 13 个 n 带/l 类超能级，密度相关净有效复合系数与孤立原子总 RR 分列，高态级联存活概率与再电离通量显式计算。
 
-最终逐项状态：AKD-93—104 脚本均完成并通过各自检查；`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json` 为 `PASS_RESEARCH_CANDIDATE`；`docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json` 为 `PASS_RESEARCH_CANDIDATE`。独立只读复审仍为 `PENDING_HUMAN_BOUND_FINAL_COMMIT`，脚本未自动标记 reviewed。
+最终逐项状态：AKD-93—104 脚本均已完成；除 AKD-95 为 `PARTIAL_BLOCKED_NIST_ENERGY_SHIFT`（低能 DR 显式开放）外，其余均通过各自检查；`docs/AKD_103_SCIENTIFIC_ACCEPTANCE_TABLE_SUMMARY.json` 为 `PASS_RESEARCH_CANDIDATE`；`docs/AKD_104_REPLAYABLE_RELEASE_SUMMARY.json` 为 `PASS_RESEARCH_CANDIDATE`。独立只读复审仍为 `PENDING_HUMAN_BOUND_FINAL_COMMIT`，脚本未自动标记 reviewed。
 
 ## 2. 任务交付摘要
 
 | 任务 | 结果 | 核心证据 |
 | --- | --- | --- |
-| AKD-93 | PASS | Arnold 2017 Table B.1 双实现/视觉核验；2 eV T01=`3.956e-20`、T02=`2.615e-20 m3/s`；负指数、eV 温度、cm3/s→m3/s 因子明确；许可状态仅本地保留原始 PDF。 |
+| AKD-93 | PASS | Arnold 2017 Table B.1 双实现/视觉核验；2 eV T01=`3.649e-20`、T02=`2.270e-20 m3/s`（精确温度求值，非粗网格最近点）；15 eV T01=`5.782e-18 m3/s`；负指数、eV 温度、cm3/s→m3/s 因子明确；许可状态仅本地保留原始 PDF。 |
 | AKD-94 | PASS | 逐父态捕获改用返回该父态的分自电离率（DR 表第 11 列），总自电离率仅用于稳定化竞争；共振去重、父态布居加权总通量；修正 AKD-85 总 AI 捕获高估。 |
 | AKD-95 | PARTIAL_BLOCKED | 有界 FAC 精细结构高 Rydberg 探针：原始 FAC 中 n=9–15 3p5 nl 均低于 target 阈值，AI/DR 记录为 0；NIST 阈值平移诊断后 61 个 2P1/2-core 态落入 0—0.1775 eV 窗口；未伪造低能 DR。 |
 | AKD-96 | PASS_RESEARCH_CANDIDATE | ADF09 无公开可下载数据；Arnold 逐父态总率进入 Hub 53 态数据集 B/C；总 DR 通量 B=`2.0335e15`、C=`2.0335e15 m-3 s-1`（基线经验 DR=`1.8268e16`），末态分配敏感性明确。 |
@@ -30,7 +30,7 @@
 
 ## 3. 关键数值与限制
 
-- Arnold 2017 拟合在 2 eV 给出 `ArII:T01=3.956e-20`、`ArII:T02=2.615e-20 m3/s`；15 eV 峰值约 `5.78e-12 cm3/s`。AKD-96 B/C 以实际父态布居加权总 DR 通量，B 中 T01 通量份额约 0.780。
+- Arnold 2017 拟合在 2 eV 给出 `ArII:T01=3.649e-20`、`ArII:T02=2.270e-20 m3/s`（与 AKD-96 总通量约束所用值一致）；15 eV T01=`5.782e-18 m3/s`，峰值约 `5.78e-12 cm3/s`。AKD-96 B/C 以实际父态布居加权总 DR 通量，B 中 T01 通量份额约 0.780。
 - AKD-97 高低 l 缺口：本轮高 l 补齐覆盖 6f—9f、6g—9g、6h—7h、7i；n≥10 的 f/g 通道与 20d 仍为显式开放边界，未宣称全高 l 尾部已收敛。
 - AKD-98 超能级率由 AKD-82 显式 5s/5p/6d/5f 参考态标定并按 n 标度，属于透明的研究情景近似；在 1e18 m-3 下净有效复合为负（再电离主导），与 152 态模型一致。
 - AKD-99 FAC 与 NIST 能级差最大约 0.77 eV，身份判定依据组态、2J、宇称与 E1 拓扑而非能量相等；FAC 跃迁表包含高多极项，已按 E1 选择规则过滤并计数。

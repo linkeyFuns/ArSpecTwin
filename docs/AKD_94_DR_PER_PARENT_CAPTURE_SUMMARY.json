@@ -1,14 +1,14 @@
 {
   "milestone": "AKD-94 per-parent DR capture correction, resonance deduplication and parent-population-weighted flux",
   "date": "2026-12-25",
-  "run_id": "c0c7eabf3e32",
-  "output_root": "outputs/akd01-akd07/runs/akd94-c0c7eabf3e32",
-  "elapsed_s": 0.4115221000101883,
+  "run_id": "b5fc9890db66",
+  "output_root": "outputs/akd01-akd07/runs/akd94-b5fc9890db66",
+  "elapsed_s": 0.41339860000880435,
   "research_only": true,
   "production_admission": false,
   "formula": {
-    "capture": "For parent p: alpha_DR,p(T) = C(T) * sum_j (g_j/(2 g_p)) exp(-E_j/T) * A_a,p(j) * br_j, where A_a,p is the partial autoionization rate to parent p (DR table column 11) and br_j is the total radiative stabilization branch from CRM DRBranch.",
-    "stabilization_competition": "Total autoionization rate (column 12, summed over all parents) and radiative branching are used only for the stabilization competition br_j = Ar/(Atot+Ar) and weighted Atot/Atot*br diagnostics; total Atot is NOT used as the capture rate of a specific parent.",
+    "capture": "For parent p: alpha_DR,p(T) = C(T) * sum_j (g_j/(2 g_p)) exp(-E_j/T) * A_a,p(j) * br_j, where A_a,p is the partial autoionization rate to parent p (1-based 12th printed DR-table column, zero-based index 11) and br_j is the total radiative stabilization branch from CRM DRBranch.",
+    "stabilization_competition": "Total autoionization rate (1-based 13th printed DR-table column, zero-based index 12, summed over all parents) and radiative branching are used only for the stabilization competition br_j = Ar/(Atot+Ar) and weighted Atot/Atot*br diagnostics; total Atot is NOT used as the capture rate of a specific parent.",
     "flux": "DR_flux(T) = n_e * sum_p n_p(T) * alpha_DR,p(T); parent rates are never directly added.",
     "reference": "Independent theory formula guidance: DOI 10.3847/1538-4357/adcc25; per-parent capture uses partial autoionization to the parent and total AI only for stabilization.",
     "corrects": "AKD-85 used column 12 total AI for each parent capture; this overestimated per-parent capture by partial/total factors and is explicitly superseded."
@@ -436,14 +436,14 @@
       "ArII:T02": 6.0331644528380216e-21
     },
     "Arnold_2017_2eV": {
-      "ArII:T01": 3.95636393988773e-20,
-      "ArII:T02": 2.6149942873829746e-20
+      "ArII:T01": 3.6489180844649176e-20,
+      "ArII:T02": 2.2702283001855866e-20
     },
-    "FAC_over_Arnold_T01": 0.13993011875034084,
-    "FAC_over_Arnold_T02": 0.23071424981489624,
+    "FAC_over_Arnold_T01": 0.1517201710515349,
+    "FAC_over_Arnold_T02": 0.2657514423701274,
     "independent_DRFit_parent0_2eV": 2.2060446797316743e-22,
     "FAC_T01_over_DRFit": 25.095342855675693,
-    "Arnold_T01_over_DRFit": 179.3419678321724,
+    "Arnold_T01_over_DRFit": 165.40544794898457,
     "note": "The bounded FAC 15-configuration probe lacks the fine-structure core-excited high-Rydberg series (n>=9) that dominate Arnold low-energy DR; order-of-magnitude gap is physical, not a units error."
   },
   "flux_weighted_comparison": {
@@ -474,22 +474,22 @@
         "ArII:T01": 4.2019912434504896e+17,
         "ArII:T02": 1.9070369595821517e+17
       },
-      "flux_T01_m-3_s-1": 1662460663131152.2,
-      "flux_T02_m-3_s-1": 498689075513552.3,
-      "total_DR_flux_m-3_s-1": 2161149738644704.5,
-      "parent_flux_share_T01": 0.7692482540213577,
-      "parent_flux_share_T02": 0.23075174597864243
+      "flux_T01_m-3_s-1": 1533272183898971.8,
+      "flux_T02_m-3_s-1": 432940927514327.7,
+      "total_DR_flux_m-3_s-1": 1966213111413299.5,
+      "parent_flux_share_T01": 0.779809764770039,
+      "parent_flux_share_T02": 0.22019023522996087
     },
     "E_combined_populations_Arnold_rates": {
       "populations_m3": {
         "ArII:T01": 6.070844384089695e+17,
         "ArII:T02": 2.7546421233649226e+17
       },
-      "flux_T01_m-3_s-1": 2401846980588240.5,
-      "flux_T02_m-3_s-1": 720337341638377.9,
-      "total_DR_flux_m-3_s-1": 3122184322226618.5,
-      "parent_flux_share_T01": 0.769284171818318,
-      "parent_flux_share_T02": 0.23071582818168204
+      "flux_T01_m-3_s-1": 2215201386107717.0,
+      "flux_T02_m-3_s-1": 625366650534636.2,
+      "total_DR_flux_m-3_s-1": 2840568036642353.0,
+      "parent_flux_share_T01": 0.7798445091025383,
+      "parent_flux_share_T02": 0.22015549089746173
     },
     "note": "Total DR flux uses n_e * sum_p n_p * alpha_p(T); parent rate coefficients are never directly added and no common degeneracy weighting is assumed."
   },

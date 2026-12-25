@@ -46,11 +46,10 @@ def _load_resonances(fac_dir: Path) -> tuple[dict[int, list[dict[str, Any]]], di
         for rec in rows:
             key = int(rec["bound_index"])
             if key in dedup:
-                # Keep the record; duplicates should not be double counted.
+                # Keep one resonance record per parent; never add duplicate partial rates.
                 duplicate_counts[str(parent)] = duplicate_counts.get(str(parent), 0) + 1
-                dedup[key]["partial_autoionization_rate_to_parent_s"] += rec["partial_autoionization_rate_to_parent_s"]
-            else:
-                dedup[key] = dict(rec)
+                continue
+            dedup[key] = dict(rec)
         by_parent[parent] = list(dedup.values())
     # Cross-check total AI equality across parents and partial sum vs total.
     total_by_bound = {}
@@ -223,8 +222,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "research_only": True,
         "production_admission": False,
         "formula": {
-            "capture": "For parent p: alpha_DR,p(T) = C(T) * sum_j (g_j/(2 g_p)) exp(-E_j/T) * A_a,p(j) * br_j, where A_a,p is the partial autoionization rate to parent p (DR table column 11) and br_j is the total radiative stabilization branch from CRM DRBranch.",
-            "stabilization_competition": "Total autoionization rate (column 12, summed over all parents) and radiative branching are used only for the stabilization competition br_j = Ar/(Atot+Ar) and weighted Atot/Atot*br diagnostics; total Atot is NOT used as the capture rate of a specific parent.",
+            "capture": "For parent p: alpha_DR,p(T) = C(T) * sum_j (g_j/(2 g_p)) exp(-E_j/T) * A_a,p(j) * br_j, where A_a,p is the partial autoionization rate to parent p (1-based 12th printed DR-table column, zero-based index 11) and br_j is the total radiative stabilization branch from CRM DRBranch.",
+            "stabilization_competition": "Total autoionization rate (1-based 13th printed DR-table column, zero-based index 12, summed over all parents) and radiative branching are used only for the stabilization competition br_j = Ar/(Atot+Ar) and weighted Atot/Atot*br diagnostics; total Atot is NOT used as the capture rate of a specific parent.",
             "flux": "DR_flux(T) = n_e * sum_p n_p(T) * alpha_DR,p(T); parent rates are never directly added.",
             "reference": "Independent theory formula guidance: DOI 10.3847/1538-4357/adcc25; per-parent capture uses partial autoionization to the parent and total AI only for stabilization.",
             "corrects": "AKD-85 used column 12 total AI for each parent capture; this overestimated per-parent capture by partial/total factors and is explicitly superseded.",

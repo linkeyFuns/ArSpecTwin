@@ -1,9 +1,9 @@
 {
   "milestone": "AKD-93 Arnold 2017 Ar+ DR fit verification, two-parent curves and source/license record",
   "date": "2026-12-25",
-  "run_id": "219a6fa56703",
-  "output_root": "outputs/akd01-akd07/runs/akd93-219a6fa56703",
-  "elapsed_s": 13.947738499991829,
+  "run_id": "a722e8e1abe5",
+  "output_root": "outputs/akd01-akd07/runs/akd93-a722e8e1abe5",
+  "elapsed_s": 13.913578100007726,
   "research_only": true,
   "production_admission": false,
   "source": {
@@ -74,9 +74,9 @@
         "ratio": 0.9968113558960087
       },
       "ground_1000eV_order_cm3_s": {
-        "fitted": 4.6000727556411915e-14,
+        "fitted": 4.759217956951931e-14,
         "figure_approx": 5e-14,
-        "ratio": 0.9200145511282383
+        "ratio": 0.9518435913903862
       },
       "excited_peak_order_cm3_s": {
         "fitted": 4.916505575883753e-12,
@@ -111,9 +111,10 @@
           26.388
         ]
       },
-      "rate_at_2eV_m3_s": 3.95636393988773e-20,
-      "rate_at_15eV_m3_s": 5.781505864196851e-18,
-      "rate_at_1000eV_m3_s": 4.6000727556411915e-20,
+      "rate_at_2eV_m3_s": 3.6489180844649176e-20,
+      "rate_at_15eV_m3_s": 5.78185206301419e-18,
+      "rate_at_1000eV_m3_s": 4.759217956951931e-20,
+      "evaluation_note": "rate_at_*eV_m3_s values are evaluated exactly at the stated temperature, not at the nearest coarse grid point.",
       "peak_rate_cm3_s": 5.781505864196851e-12,
       "peak_temperature_eV": 15.135612484362072,
       "minimum_above_0p5eV_cm3_s": 2.0969448850876744e-14,
@@ -121,11 +122,11 @@
       "all_nonnegative_on_valid_grid": true,
       "all_positive_above_0p02eV": true,
       "zero_underflow_temperature_max_eV": null,
-      "plus_sign_peak_overshoot_factor_at_15eV": 21.390053222798272,
+      "plus_sign_peak_overshoot_factor_at_15eV": 21.99033669070501,
       "max_relative_difference_vectorized_vs_scalar": 3.927472165700083e-16,
-      "plus_sign_rate_at_15eV_cm3_s": 1.2366671814309095e-10,
-      "minus_over_plus_ratio_at_15eV": 0.04675070181378346,
-      "minus_over_plus_ratio_at_2eV": 3.592264148759815e-10
+      "plus_sign_rate_at_15eV_cm3_s": 1.2714487356152942e-10,
+      "minus_over_plus_ratio_at_15eV": 0.04547451974315087,
+      "minus_over_plus_ratio_at_2eV": 2.460290100064348e-10
     },
     "ArII:T02": {
       "fit_transcription": {
@@ -147,9 +148,10 @@
           30.708
         ]
       },
-      "rate_at_2eV_m3_s": 2.6149942873829746e-20,
-      "rate_at_15eV_m3_s": 4.9165055758837526e-18,
-      "rate_at_1000eV_m3_s": 3.859331867853419e-20,
+      "rate_at_2eV_m3_s": 2.2702283001855866e-20,
+      "rate_at_15eV_m3_s": 4.917345928180318e-18,
+      "rate_at_1000eV_m3_s": 3.9928773439998835e-20,
+      "evaluation_note": "rate_at_*eV_m3_s values are evaluated exactly at the stated temperature, not at the nearest coarse grid point.",
       "peak_rate_cm3_s": 4.916505575883753e-12,
       "peak_temperature_eV": 15.135612484362072,
       "minimum_above_0p5eV_cm3_s": 3.1251133034205784e-22,
@@ -157,25 +159,25 @@
       "all_nonnegative_on_valid_grid": true,
       "all_positive_above_0p02eV": true,
       "zero_underflow_temperature_max_eV": 0.017378008287493755,
-      "plus_sign_peak_overshoot_factor_at_15eV": 20.293123403523364,
+      "plus_sign_peak_overshoot_factor_at_15eV": 20.847858874154014,
       "max_relative_difference_vectorized_vs_scalar": 6.833103665004419e-16,
-      "plus_sign_rate_at_15eV_cm3_s": 9.97712543655197e-11,
-      "minus_over_plus_ratio_at_15eV": 0.04927777652139919,
-      "minus_over_plus_ratio_at_2eV": -8.961856166105094e-11
+      "plus_sign_rate_at_15eV_cm3_s": 1.0251613394609916e-10,
+      "minus_over_plus_ratio_at_15eV": 0.04796655647164529,
+      "minus_over_plus_ratio_at_2eV": -5.357641785373414e-11
     }
   },
   "comparison": {
     "at_2eV": {
-      "arnold_T01_m3_s": 3.95636393988773e-20,
-      "arnold_T02_m3_s": 2.6149942873829746e-20,
-      "arnold_T01_over_DRFit": 179.3419678321724,
-      "arnold_T01_over_empirical_baseline_sum": 0.0661541244878706,
-      "arnold_T02_over_empirical_baseline_sum": 0.043725162864443855,
-      "population_weighted_flux_T01_m-3_s-1": 1662460663131152.2,
-      "population_weighted_flux_T02_m-3_s-1": 498689075513552.3,
-      "population_weighted_total_DR_flux_m-3_s-1": 2161149738644704.5,
-      "parent_flux_share_T01": 0.7692482540213577,
-      "parent_flux_share_T02": 0.23075174597864243,
+      "arnold_T01_m3_s": 3.6489180844649176e-20,
+      "arnold_T02_m3_s": 2.2702283001855866e-20,
+      "arnold_T01_over_DRFit": 165.40544794898457,
+      "arnold_T01_over_empirical_baseline_sum": 0.06101334075261652,
+      "arnold_T02_over_empirical_baseline_sum": 0.03796035144093088,
+      "population_weighted_flux_T01_m-3_s-1": 1533272183898971.8,
+      "population_weighted_flux_T02_m-3_s-1": 432940927514327.7,
+      "population_weighted_total_DR_flux_m-3_s-1": 1966213111413299.5,
+      "parent_flux_share_T01": 0.779809764770039,
+      "parent_flux_share_T02": 0.22019023522996087,
       "adf11_stage1_acd_effective_m3_s": 6.799115480143101e-20,
       "note": "Arnold parent rates are level-resolved DR rate coefficients; total flux uses actual A-baseline parent populations and must NOT be formed by adding parent rate coefficients directly. ADF11 is stage-effective (RR+DR+TBR+TBR etc.), not state-resolved DR."
     },
