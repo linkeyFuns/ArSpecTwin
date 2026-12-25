@@ -5,12 +5,13 @@
   "production_admission": false,
   "baseline_commit": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "branch": "codex/akd93-104-closure",
-  "head": "3c0e5d9e1e769a485563fc01c6d2a9a6b2a5866d",
+  "head": "902f773dd897feacf8b159307c0004417a2472e3",
   "main_head": "207dbd0b24189f2e90da269ced2d5ac6ccb16e8d",
   "stack": {
-    "commits_ahead_of_main": 44,
+    "commits_ahead_of_main": 45,
     "behind_main": 0,
     "commits": [
+      "902f773 fix: 落实R1独立审查意见并保持历史入口兼容",
       "3c0e5d9 feat: 完成R1架构收敛与306态高态角色纠错",
       "472df22 feat: 固化 CR v1.2-rc 306 态研究基准与适用域误差",
       "0fea527 feat: 完成全 f_g 高态显式化与 306 态基准收敛复算",
@@ -73,7 +74,7 @@
     },
     "docs": {
       "files": 1724,
-      "lines": 622380
+      "lines": 622356
     },
     "frontend": {
       "files": 53,
@@ -93,7 +94,7 @@
     },
     "tasks": {
       "files": 10,
-      "lines": 8765
+      "lines": 8768
     },
     "tests": {
       "files": 516,
@@ -3273,14 +3274,10 @@
     "note": "outputs/, data raw/derived restricted assets and data/catalog are local-only and never uploaded."
   },
   "working_tree_status": [
-    "M docs/CRV11_MODEL_SUMMARY.json",
-    " M docs/CRV11_REPORT.zh.md",
-    " M scripts/check_architecture_compliance.py",
-    " M scripts/crv1_run.py",
-    " M scripts/run_crv11_release.py",
-    " M src/arspectwin/kinetics/atomic_dataset_solver.py",
-    " M src/arspectwin/simulate/cr_model_registry.py",
-    " M tests/test_r1_architecture.py",
+    "M TASKS.md",
+    " M docs/R1_ARCHITECTURE_INVENTORY.json",
+    " M docs/R1_ARCHITECTURE_REPORT.zh.md",
+    " M tasks/todo.md",
     "?? data/catalog/"
   ],
   "core_research_modules": {

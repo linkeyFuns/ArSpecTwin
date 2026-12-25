@@ -10,7 +10,7 @@
 
 完整机器可读盘点见 [R1_ARCHITECTURE_INVENTORY.json](./R1_ARCHITECTURE_INVENTORY.json)，由 `python -m scripts.audit_r1_inventory` 生成。
 
-- 纳入 R1 新文件后的工作树口径：3603 个文件；`src` 531 文件/170250 行，`scripts` 185 文件/73060 行（153 个 Python 脚本），`tests` 516 文件/93799 行，`docs` 1724 文件/622380 行，`configs` 277 文件/6779 行，`backend` 25 文件/8848 行，`frontend` 53 文件/11645 行，`workflows` 223 文件/37586 行，`tasks` 10 文件/8765 行，`data`（跟踪清单/夹具）40 文件/2030 行。
+- 纳入 R1 新文件后的工作树口径（文件数与行数明细以 `docs/R1_ARCHITECTURE_INVENTORY.json` 生成时点为准）：共 3603 个文件；`src` 531、`scripts` 185（153 个 Python 脚本）、`tests` 516、`docs` 1724、`configs` 277、`backend` 25、`frontend` 53、`workflows` 223、`tasks` 10、`data`（跟踪清单/夹具）40。
 - `main` 基线：3445 个跟踪文件、86 个脚本、497 个核心 Python 文件。
 - 脚本分类：权威活跃科研入口 3 个（`scripts/crv1_run.py`、`scripts/run_crv12_convergence.py`、`scripts/run_crv12_release.py`）；共享能力 2 个（`scripts/akd_common.py`、`scripts/check_architecture_compliance.py`）；可复现历史实验 90 个；支持/历史 58 个。
 - 脚本间依赖边 101 条；跨脚本私有符号导入 64 个脚本（全部为 AKD/ADH 历史研究脚本，保留原状用于复现，不代表活跃路径依赖）；活跃入口及 5 个核心模块对历史脚本、历史私有函数依赖为 0。
@@ -54,4 +54,4 @@
 
 - 重构前后数值等价：164 态参考工况的分数与标记级联存活概率在 `test_crv1_closure.py` 中以 `rel=1e-10` 复现历史参考指标；306 态固定 ne 求解与发布摘要一致性由 R1 测试覆盖。R1-02 纠错仅改变高态分类相关通量/存活/净高态率指标，不改变电荷分数、可见/全波段谱线与总布居；变化在 `docs/CRV12_MODEL_SUMMARY.json` 的 `historical_baseline_shift_before_r1_correction` 与修正后 `baseline_shift_from_CRv11` 中分开记录。
 - 固定契约：`contract_v2.py` blob 未变，生产默认与严格门禁未改，研究候选仍 `research_only=true / production_admission=false`，未宣称实验验证，未自动标记 reviewed，未发布受限数据。
-- 最终提交与独立只读复审记录、全量测试/构建实际结果见 `tasks/todo.md` 本轮记录与提交说明；独立复审必须在最终固定提交上以全新只读会话完成，完成后由负责人确认 PR #60→#61→#62→#63 的合并顺序。
+- 全量 CI 等价过滤测试在 902f773 上实际执行：3888 passed / 38 skipped / 420 deselected / 6 warnings（1351.65 s）；本地数据与主机能力受限用例按既有 marker/显式 skip 隔离，无失败。首次独立只读复审在 3c0e5d9 上为 `PASS_WITH_ISSUES`，4 项 Required 已修复于 902f773；最终固定提交复审记录见 `tasks/todo.md`，PR #60→#61→#62→#63 的合并顺序由负责人确认，不自动合并。
