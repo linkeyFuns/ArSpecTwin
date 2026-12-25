@@ -1,0 +1,706 @@
+{
+  "milestone": "AKD-71 state-resolved FAC RR candidate dataset and CR comparison",
+  "date": "2026-12-25",
+  "run_id": "3a6226e7f0a7",
+  "output_root": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7",
+  "elapsed_s": 14.398638600017875,
+  "research_only": true,
+  "production_admission": false,
+  "fac_rr_source": {
+    "akd69_run_id": "f6b01cad0b4b",
+    "raw_rr": {
+      "path": "outputs/adh01-08/fac/akd57_rr_tier8_10sp9d_ea62d743aaea_r4a6856a7/akd57_tier8_10sp9d.rr",
+      "sha256": "61bf74d85f8080168e549c89186b91a668bf00eed446507f27a87b9e1615913e",
+      "lev_path": "outputs/adh01-08/fac/akd57_rr_tier8_10sp9d_ea62d743aaea_r4a6856a7/akd57_tier8_10sp9d.lev",
+      "lev_sha256": "16ce9d7d91d36f1048a6711156b74a391e39dae289dfa1465240ce8b1c0d5d54"
+    },
+    "unweighted_channel_csv": "outputs/akd01-akd07/runs/akd69-f6b01cad0b4b/akd69_unweighted_rr_channels.csv",
+    "channel_count": 352
+  },
+  "state_mapping": {
+    "mapped_bound_levels": 15,
+    "unique_target_count": 15,
+    "upper_map": {
+      "3": "ArII:T01",
+      "1": "ArII:T02"
+    },
+    "mapping_valid": true
+  },
+  "process_replacement": {
+    "old_empirical_RR_process_ids": [
+      "rr:ArII:T01->ArI:T01",
+      "rr:ArII:T02->ArI:T01"
+    ],
+    "old_RR_process_count": 2,
+    "new_FAC_state_resolved_process_count": 29,
+    "baseline_kinetic_process_count": 1368,
+    "candidate_kinetic_process_count": 1395,
+    "note": "Old ArII_RR_C processes are replaced, not added to; DR, TBR and ArIII boundary remain separately identified."
+  },
+  "high_rydberg_boundary": {
+    "mapped_fraction_by_upper_temperature": {
+      "ArII:T02": {
+        "1_eV": {
+          "mapped_rate_m3_s": 1.8314357979930442e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.6891391755336985e-19,
+          "mapped_fraction": 0.5202092873364943
+        },
+        "1.25_eV": {
+          "mapped_rate_m3_s": 1.6042025885437056e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.3702659896769121e-19,
+          "mapped_fraction": 0.5393240998711001
+        },
+        "1.5_eV": {
+          "mapped_rate_m3_s": 1.4361381648211366e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.1488544477411048e-19,
+          "mapped_fraction": 0.5555676089138368
+        },
+        "1.75_eV": {
+          "mapped_rate_m3_s": 1.3053778716789047e-19,
+          "unresolved_high_rydberg_rate_m3_s": 9.862526811712564e-20,
+          "mapped_fraction": 0.5696284115497465
+        },
+        "2_eV": {
+          "mapped_rate_m3_s": 1.19993628637628e-19,
+          "unresolved_high_rydberg_rate_m3_s": 8.619118524341277e-20,
+          "mapped_fraction": 0.581971224645375
+        },
+        "2.25_eV": {
+          "mapped_rate_m3_s": 1.1126166452286783e-19,
+          "unresolved_high_rydberg_rate_m3_s": 7.638661813172015e-20,
+          "mapped_fraction": 0.5929266335342478
+        },
+        "2.5_eV": {
+          "mapped_rate_m3_s": 1.0387994245981338e-19,
+          "unresolved_high_rydberg_rate_m3_s": 6.846652004161943e-20,
+          "mapped_fraction": 0.6027390464074641
+        },
+        "2.75_eV": {
+          "mapped_rate_m3_s": 9.753640245592539e-20,
+          "unresolved_high_rydberg_rate_m3_s": 6.194244741967385e-20,
+          "mapped_fraction": 0.6115945940919955
+        },
+        "3_eV": {
+          "mapped_rate_m3_s": 9.201154957799642e-20,
+          "unresolved_high_rydberg_rate_m3_s": 5.648077636196285e-20,
+          "mapped_fraction": 0.6196384156255992
+        },
+        "3.5_eV": {
+          "mapped_rate_m3_s": 8.28201731496574e-20,
+          "unresolved_high_rydberg_rate_m3_s": 4.786661145475495e-20,
+          "mapped_fraction": 0.6337302842085623
+        },
+        "4_eV": {
+          "mapped_rate_m3_s": 7.544486229712823e-20,
+          "unresolved_high_rydberg_rate_m3_s": 4.139670348928969e-20,
+          "mapped_fraction": 0.6457022532121717
+        },
+        "4.5_eV": {
+          "mapped_rate_m3_s": 6.936807803166209e-20,
+          "unresolved_high_rydberg_rate_m3_s": 3.6371947183326967e-20,
+          "mapped_fraction": 0.6560247918479681
+        }
+      },
+      "ArII:T01": {
+        "1_eV": {
+          "mapped_rate_m3_s": 1.8889843189020085e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.641416722965516e-19,
+          "mapped_fraction": 0.5350622483112476
+        },
+        "1.25_eV": {
+          "mapped_rate_m3_s": 1.657943447275532e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.3328108329698844e-19,
+          "mapped_fraction": 0.5543562900592034
+        },
+        "1.5_eV": {
+          "mapped_rate_m3_s": 1.4866078296521114e-19,
+          "unresolved_high_rydberg_rate_m3_s": 1.1183405384383869e-19,
+          "mapped_fraction": 0.5706861018292803
+        },
+        "1.75_eV": {
+          "mapped_rate_m3_s": 1.3530089571231363e-19,
+          "unresolved_high_rydberg_rate_m3_s": 9.607233888642307e-20,
+          "mapped_fraction": 0.584773325000023
+        },
+        "2_eV": {
+          "mapped_rate_m3_s": 1.245079374250695e-19,
+          "unresolved_high_rydberg_rate_m3_s": 8.40122311089948e-20,
+          "mapped_fraction": 0.5971026126651611
+        },
+        "2.25_eV": {
+          "mapped_rate_m3_s": 1.1555588096889122e-19,
+          "unresolved_high_rydberg_rate_m3_s": 7.44977448063979e-20,
+          "mapped_fraction": 0.608017239857972
+        },
+        "2.5_eV": {
+          "mapped_rate_m3_s": 1.0797784723089108e-19,
+          "unresolved_high_rydberg_rate_m3_s": 6.680863069246378e-20,
+          "mapped_fraction": 0.6177700272571437
+        },
+        "2.75_eV": {
+          "mapped_rate_m3_s": 1.0145791825253006e-19,
+          "unresolved_high_rydberg_rate_m3_s": 6.047242228918027e-20,
+          "mapped_fraction": 0.6265528616386522
+        },
+        "3_eV": {
+          "mapped_rate_m3_s": 9.577354282091494e-20,
+          "unresolved_high_rydberg_rate_m3_s": 5.516623789289063e-20,
+          "mapped_fraction": 0.6345149195791504
+        },
+        "3.5_eV": {
+          "mapped_rate_m3_s": 8.63043830197264e-20,
+          "unresolved_high_rydberg_rate_m3_s": 4.679371382305672e-20,
+          "mapped_fraction": 0.6484268751165544
+        },
+        "4_eV": {
+          "mapped_rate_m3_s": 7.869477163250873e-20,
+          "unresolved_high_rydberg_rate_m3_s": 4.05020825860827e-20,
+          "mapped_fraction": 0.6602084606041096
+        },
+        "4.5_eV": {
+          "mapped_rate_m3_s": 7.241716788741157e-20,
+          "unresolved_high_rydberg_rate_m3_s": 3.561360276352051e-20,
+          "mapped_fraction": 0.6703383438909751
+        }
+      }
+    },
+    "treatment": "Unmapped high-Rydberg final Ar I states are not assigned to ground and not added to the 53-state baseline; their rate is retained as an explicit open-boundary fraction. No fictitious cascade/reionization rates were invented.",
+    "unresolved_channel_count": 323
+  },
+  "datasets": {
+    "baseline_empirical_RR": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7/akd71_baseline_empirical_RR_dataset.json",
+      "dataset_sha256": "43fa91baef241a2d7a2ee54c8c647aa501f2437eb7a501ab1871be350de4c940",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1368,
+      "provenance_rows": 1490,
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false
+    },
+    "FAC_state_resolved_RR_candidate": {
+      "dataset_path": "outputs/akd01-akd07/runs/akd71-3a6226e7f0a7/akd71_FAC_state_resolved_RR_candidate_dataset.json",
+      "dataset_sha256": "72feeb264fbcbc04592060ff6c08308d6a1e7b8488d430311e6766b32f0282cc",
+      "level_count": 53,
+      "transition_count": 122,
+      "kinetic_process_count": 1395,
+      "provenance_rows": 1517,
+      "quality_research_state": "research_scenario_usable_with_explicit_warnings",
+      "quality_research_accepted": true,
+      "quality_strict_state": "rejected_research_candidate_in_strict_mode",
+      "quality_strict_accepted": false
+    }
+  },
+  "conditions": [
+    {
+      "dataset": "baseline_empirical_RR",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.9242570586645481,
+        "ArII": 0.0757033277265968,
+        "ArIII": 3.961360885467175e-05
+      },
+      "relative_residual": 1.0803459257252973e-22,
+      "total_density_relative_error": 3.84e-16,
+      "metastable_ArI_4s_fraction": 7.272153821880133e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 669671779641.076,
+        "ArI:T03": 936578535.6785424,
+        "ArI:T04": 56331037631.09614,
+        "ArI:T05": 275986380.1625527
+      },
+      "emitting_4p_population_fraction": 2.7540325074621657e-09,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 3.9785704632051565e+17,
+        "ArII_adf04_excitation": 4.886910286525042e+20,
+        "ArII_adf04_deexcitation": 4.8852672682387846e+20,
+        "ArIII_adf04_excitation": 8.201808616288584e+16,
+        "ArIII_adf04_deexcitation": 8.20174767355559e+16,
+        "ArI_ionization_ADF07_C": 2.410365269598268e+16,
+        "ArI_TBR_C": 301355018.0768146,
+        "ArI_ionization_C": 1489538732238.1077,
+        "ArII_ionization_ADF07_C": 5282544126883.34,
+        "ArII_TBR_C": 14254285.954523603,
+        "ArII_ionization_C": 1124573117085.47,
+        "ArII_RR_C": 2.185316959347679e+16,
+        "ArII_DR_C": 2251972340207400.5,
+        "ArIII_RR_C": 5808532827663.525,
+        "ArIII_DR_C": 598570162059.6737
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 4.891639721807146e+20,
+        "deexcitation": 4.8861567590488716e+20,
+        "ionization": 2.41115493519589e+16,
+        "recombination": 2.411154935228322e+16
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 2.4105142235039216e+16,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 2.410514223471493e+16,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": 324288.0,
+      "full_band_line_sum_W_m2_sr": 0.0030889009949793132,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.00015491149936366764,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 1.0916558366840874e-05,
+        "ArI_811p75_nm": 1.4596714790275592e-05,
+        "ArII_432p93_nm": 1.6243038548685044e-05,
+        "ArII_480p74_nm": 9.72576922622702e-06
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5987653847570514,
+        "ArI_811p75_over_750p59": 1.3371169099057099
+      }
+    },
+    {
+      "dataset": "baseline_empirical_RR",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.34709093213911496,
+        "ArII": 0.6111119231630675,
+        "ArIII": 0.041797144697817805
+      },
+      "relative_residual": 3.0460460821897e-20,
+      "total_density_relative_error": 2.56e-16,
+      "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 2352444404404.138,
+        "ArI:T03": 2842764226.181431,
+        "ArI:T04": 226660214534.95767,
+        "ArI:T05": 909867353.0362422
+      },
+      "emitting_4p_population_fraction": 5.85793729536493e-08,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 1.2492842436746895e+18,
+        "ArII_adf04_excitation": 3.4276622243283594e+21,
+        "ArII_adf04_deexcitation": 3.410559421965468e+21,
+        "ArIII_adf04_excitation": 7.74467829538921e+19,
+        "ArIII_adf04_deexcitation": 7.744384639102783e+19,
+        "ArI_ionization_ADF07_C": 1.7098089707322752e+17,
+        "ArI_TBR_C": 1942010672.8639581,
+        "ArI_ionization_C": 12407834250977.137,
+        "ArII_ionization_ADF07_C": 4599687032025053.0,
+        "ArII_TBR_C": 10748989352.639265,
+        "ArII_ionization_C": 980525810781180.5,
+        "ArII_RR_C": 1.5272570507581603e+17,
+        "ArII_DR_C": 1.8267597883989064e+16,
+        "ArIII_RR_C": 4984056545800181.0,
+        "ArIII_DR_C": 596145493416081.1
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 3.5063372517681115e+21,
+        "deexcitation": 3.488024308114311e+21,
+        "ionization": 1.7657351775028438e+17,
+        "recombination": 1.7657351769002144e+17
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 1.7099330490181578e+17,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 1.7099330490747846e+17,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -5662688.0,
+      "full_band_line_sum_W_m2_sr": 0.10033472374308418,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388549,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 4.2596695876179966e-05,
+        "ArI_811p75_nm": 6.584051239407798e-05,
+        "ArII_432p93_nm": 0.0023930094677216246,
+        "ArII_480p74_nm": 0.001331522246519334
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.556421637473533,
+        "ArI_811p75_over_750p59": 1.5456718189002996
+      }
+    },
+    {
+      "dataset": "baseline_empirical_RR",
+      "te_eV": 2.5,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.02304904357254436,
+        "ArII": 0.44001826388884135,
+        "ArIII": 0.5369326925386144
+      },
+      "relative_residual": 2.26740375267308e-19,
+      "total_density_relative_error": 1.28e-16,
+      "metastable_ArI_4s_fraction": 7.618831459930337e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 684686630582.9254,
+        "ArI:T03": 705749486.6170185,
+        "ArI:T04": 76256412458.21104,
+        "ArI:T05": 234353465.28022
+      },
+      "emitting_4p_population_fraction": 1.9201521246467197e-07,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 3.156871135308634e+17,
+        "ArII_adf04_excitation": 2.2417402725578941e+21,
+        "ArII_adf04_deexcitation": 2.18420338937645e+21,
+        "ArIII_adf04_excitation": 9.061227763391712e+20,
+        "ArIII_adf04_deexcitation": 9.06058397145738e+20,
+        "ArI_ionization_ADF07_C": 1.109320365080999e+17,
+        "ArI_TBR_C": 1483679429.9819129,
+        "ArI_ionization_C": 6259161001799.482,
+        "ArII_ionization_ADF07_C": 4.9816537949801624e+16,
+        "ArII_TBR_C": 99064690793.95177,
+        "ArII_ionization_C": 1.1897026443033314e+16,
+        "ArII_RR_C": 9.821921544275669e+16,
+        "ArII_DR_C": 1.2719078737883502e+16,
+        "ArIII_RR_C": 5.463801450256838e+16,
+        "ArIII_DR_C": 7075450617346971.0
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 3.148173107284298e+21,
+        "deexcitation": 3.090267415248487e+21,
+        "ionization": 1.7265186006193658e+17,
+        "recombination": 1.726518598489258e+17
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 1.1093829566431963e+17,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 1.1093829566910173e+17,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -4782096.0,
+      "full_band_line_sum_W_m2_sr": 0.30134388863316586,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.045264428804472644,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 1.1633080839018461e-05,
+        "ArI_811p75_nm": 2.2183572048882497e-05,
+        "ArII_432p93_nm": 0.009596851394644312,
+        "ArII_480p74_nm": 0.005101378838892913
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5315679725685681,
+        "ArI_811p75_over_750p59": 1.9069386997188813
+      }
+    },
+    {
+      "dataset": "FAC_state_resolved_RR_candidate",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.6301468937959863,
+        "ArII": 0.369659672785104,
+        "ArIII": 0.00019343341890950763
+      },
+      "relative_residual": 8.52021102862657e-22,
+      "total_density_relative_error": 3.84e-16,
+      "metastable_ArI_4s_fraction": 5.537431805649321e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 505667797700.9967,
+        "ArI:T03": 684807345.6261402,
+        "ArI:T04": 47194346543.61174,
+        "ArI:T05": 196228974.69758663
+      },
+      "emitting_4p_population_fraction": 3.415852319219189e-09,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 2.8232980264729568e+17,
+        "ArII_adf04_excitation": 2.386281751380741e+21,
+        "ArII_adf04_deexcitation": 2.3854749765521365e+21,
+        "ArIII_adf04_excitation": 4.004946602341831e+17,
+        "ArIII_adf04_deexcitation": 4.0049168439796365e+17,
+        "ArI_ionization_ADF07_C": 1.6433567193318768e+16,
+        "ArI_TBR_C": 1471517769.6396112,
+        "ArI_ionization_C": 1134503682251.599,
+        "ArII_ionization_ADF07_C": 25794685249582.89,
+        "ArII_TBR_C": 69603738.3620529,
+        "ArII_ionization_C": 5491295242764.236,
+        "ArII_DR_C": 1.0996390560381954e+16,
+        "ArIII_RR_C": 28363090265898.867,
+        "ArIII_DR_C": 2922820622811.4473,
+        "ArII_RR_FAC_state_resolved": 5438309663264740.0
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 2.3869588189133616e+21,
+        "deexcitation": 2.385881225166795e+21,
+        "ionization": 1.646598767749336e+16,
+        "recombination": 1.6465987675656908e+16
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 1.643470169516446e+16,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 1.6434701697001018e+16,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -1836558.0,
+      "full_band_line_sum_W_m2_sr": 0.006325120663927907,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.0004574645278243499,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 7.460096704706215e-06,
+        "ArI_811p75_nm": 1.0636197036540368e-05,
+        "ArII_432p93_nm": 7.931482844299977e-05,
+        "ArII_480p74_nm": 4.749097472862885e-05
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.598765396848316,
+        "ArI_811p75_over_750p59": 1.425745195746659
+      }
+    },
+    {
+      "dataset": "FAC_state_resolved_RR_candidate",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.07422050840112515,
+        "ArII": 0.8665140569848636,
+        "ArIII": 0.059265434614010896
+      },
+      "relative_residual": 1.3269394008622343e-20,
+      "total_density_relative_error": 1.28e-16,
+      "metastable_ArI_4s_fraction": 7.141078534207418e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 637913342707.3333,
+        "ArI:T03": 709845257.3335322,
+        "ArI:T04": 75270671236.01259,
+        "ArI:T05": 213994220.06240523
+      },
+      "emitting_4p_population_fraction": 7.166651089610327e-08,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 2.942015374891074e+17,
+        "ArII_adf04_excitation": 4.860188218139501e+21,
+        "ArII_adf04_deexcitation": 4.835929937041053e+21,
+        "ArIII_adf04_excitation": 1.0981413406109183e+20,
+        "ArIII_adf04_deexcitation": 1.0980997021995955e+20,
+        "ArI_ionization_ADF07_C": 3.656177742543766e+16,
+        "ArI_TBR_C": 2753635492.512766,
+        "ArI_ionization_C": 3431621792545.8896,
+        "ArII_ionization_ADF07_C": 6522035177931827.0,
+        "ArII_TBR_C": 15241316847.13984,
+        "ArII_ionization_C": 1390317153319945.5,
+        "ArII_DR_C": 2.590217888711308e+16,
+        "ArIII_RR_C": 7067044398918224.0,
+        "ArIII_DR_C": 845292711162463.4,
+        "ArII_RR_FAC_state_resolved": 1.0663027400929254e+16
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 4.970289681629509e+21,
+        "deexcitation": 4.945746779369586e+21,
+        "ionization": 4.447756137848197e+16,
+        "recombination": 4.447756139307535e+16
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 3.6565209041677816e+16,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 3.656520904723021e+16,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -5552392.0,
+      "full_band_line_sum_W_m2_sr": 0.13432312849553985,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.016594189499389105,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 9.151108876715462e-06,
+        "ArI_811p75_nm": 1.640727495234673e-05,
+        "ArII_432p93_nm": 0.0033931205131222963,
+        "ArII_480p74_nm": 0.0018880057057844464
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5564216474136172,
+        "ArI_811p75_over_750p59": 1.7929275209580577
+      }
+    },
+    {
+      "dataset": "FAC_state_resolved_RR_candidate",
+      "te_eV": 2.5,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.00368775450953878,
+        "ArII": 0.44873858183540377,
+        "ArIII": 0.5475736636550572
+      },
+      "relative_residual": 4.64031201203116e-19,
+      "total_density_relative_error": 1.28e-16,
+      "metastable_ArI_4s_fraction": 2.1602402867810006e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 187109811925.5508,
+        "ArI:T03": 162103323.4555826,
+        "ArI:T04": 28704772264.866592,
+        "ArI:T05": 47341164.227072895
+      },
+      "emitting_4p_population_fraction": 1.9350093252896384e-07,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 6.475485896646606e+16,
+        "ArII_adf04_excitation": 2.2861682657168536e+21,
+        "ArII_adf04_deexcitation": 2.2274879463517777e+21,
+        "ArIII_adf04_excitation": 9.240803833635301e+20,
+        "ArIII_adf04_deexcitation": 9.24014728298043e+20,
+        "ArI_ionization_ADF07_C": 1.774822714596918e+16,
+        "ArI_TBR_C": 1513083055.3751874,
+        "ArI_ionization_C": 1775455622767.8413,
+        "ArII_ionization_ADF07_C": 5.080380621943882e+16,
+        "ArII_TBR_C": 101027962034.58647,
+        "ArII_ionization_C": 1.213280259504477e+16,
+        "ArII_DR_C": 1.2971146480644802e+16,
+        "ArIII_RR_C": 5.572083464422133e+16,
+        "ArIII_DR_C": 7215672411815252.0,
+        "ArII_RR_FAC_state_resolved": 4778854644811064.0
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 3.210311334803928e+21,
+        "deexcitation": 3.1515047437852433e+21,
+        "ionization": 8.068661141607555e+16,
+        "recombination": 8.068661072253755e+16
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 1.775000263853892e+16,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 1.7750002601591954e+16,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": 36946966.0,
+      "full_band_line_sum_W_m2_sr": 0.30592505023773864,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.046094126374718956,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 1.8839076405247941e-06,
+        "ArI_811p75_nm": 5.1338657086560344e-06,
+        "ArII_432p93_nm": 0.009787042888863123,
+        "ArII_480p74_nm": 0.005202478630173766
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5315679811819128,
+        "ArI_811p75_over_750p59": 2.7251153921887115
+      }
+    }
+  ],
+  "at_2eV_comparison": {
+    "baseline_empirical_RR": {
+      "dataset": "baseline_empirical_RR",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.34709093213911496,
+        "ArII": 0.6111119231630675,
+        "ArIII": 0.041797144697817805
+      },
+      "relative_residual": 3.0460460821897e-20,
+      "total_density_relative_error": 2.56e-16,
+      "metastable_ArI_4s_fraction": 2.5828572505183134e-06,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 2352444404404.138,
+        "ArI:T03": 2842764226.181431,
+        "ArI:T04": 226660214534.95767,
+        "ArI:T05": 909867353.0362422
+      },
+      "emitting_4p_population_fraction": 5.85793729536493e-08,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 1.2492842436746895e+18,
+        "ArII_adf04_excitation": 3.4276622243283594e+21,
+        "ArII_adf04_deexcitation": 3.410559421965468e+21,
+        "ArIII_adf04_excitation": 7.74467829538921e+19,
+        "ArIII_adf04_deexcitation": 7.744384639102783e+19,
+        "ArI_ionization_ADF07_C": 1.7098089707322752e+17,
+        "ArI_TBR_C": 1942010672.8639581,
+        "ArI_ionization_C": 12407834250977.137,
+        "ArII_ionization_ADF07_C": 4599687032025053.0,
+        "ArII_TBR_C": 10748989352.639265,
+        "ArII_ionization_C": 980525810781180.5,
+        "ArII_RR_C": 1.5272570507581603e+17,
+        "ArII_DR_C": 1.8267597883989064e+16,
+        "ArIII_RR_C": 4984056545800181.0,
+        "ArIII_DR_C": 596145493416081.1
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 3.5063372517681115e+21,
+        "deexcitation": 3.488024308114311e+21,
+        "ionization": 1.7657351775028438e+17,
+        "recombination": 1.7657351769002144e+17
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 1.7099330490181578e+17,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 1.7099330490747846e+17,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -5662688.0,
+      "full_band_line_sum_W_m2_sr": 0.10033472374308418,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.011940012740388549,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 4.2596695876179966e-05,
+        "ArI_811p75_nm": 6.584051239407798e-05,
+        "ArII_432p93_nm": 0.0023930094677216246,
+        "ArII_480p74_nm": 0.001331522246519334
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.556421637473533,
+        "ArI_811p75_over_750p59": 1.5456718189002996
+      }
+    },
+    "FAC_state_resolved_RR_candidate": {
+      "dataset": "FAC_state_resolved_RR_candidate",
+      "te_eV": 2.0,
+      "ne_m3": 1e+17,
+      "fractions": {
+        "ArI": 0.07422050840112515,
+        "ArII": 0.8665140569848636,
+        "ArIII": 0.059265434614010896
+      },
+      "relative_residual": 1.3269394008622343e-20,
+      "total_density_relative_error": 1.28e-16,
+      "metastable_ArI_4s_fraction": 7.141078534207418e-07,
+      "metastable_state_populations_m3": {
+        "ArI:T02": 637913342707.3333,
+        "ArI:T03": 709845257.3335322,
+        "ArI:T04": 75270671236.01259,
+        "ArI:T05": 213994220.06240523
+      },
+      "emitting_4p_population_fraction": 7.166651089610327e-08,
+      "flux_by_group_m-3_s-1": {
+        "ArI_lxcat_public": 2.942015374891074e+17,
+        "ArII_adf04_excitation": 4.860188218139501e+21,
+        "ArII_adf04_deexcitation": 4.835929937041053e+21,
+        "ArIII_adf04_excitation": 1.0981413406109183e+20,
+        "ArIII_adf04_deexcitation": 1.0980997021995955e+20,
+        "ArI_ionization_ADF07_C": 3.656177742543766e+16,
+        "ArI_TBR_C": 2753635492.512766,
+        "ArI_ionization_C": 3431621792545.8896,
+        "ArII_ionization_ADF07_C": 6522035177931827.0,
+        "ArII_TBR_C": 15241316847.13984,
+        "ArII_ionization_C": 1390317153319945.5,
+        "ArII_DR_C": 2.590217888711308e+16,
+        "ArIII_RR_C": 7067044398918224.0,
+        "ArIII_DR_C": 845292711162463.4,
+        "ArII_RR_FAC_state_resolved": 1.0663027400929254e+16
+      },
+      "flux_by_kind_m-3_s-1": {
+        "excitation": 4.970289681629509e+21,
+        "deexcitation": 4.945746779369586e+21,
+        "ionization": 4.447756137848197e+16,
+        "recombination": 4.447756139307535e+16
+      },
+      "gross_recomb_flux_ArII_to_ArI_m-3_s-1": 3.6565209041677816e+16,
+      "gross_ion_flux_ArI_to_ArII_m-3_s-1": 3.656520904723021e+16,
+      "net_ArII_to_ArI_recomb_flux_m-3_s-1": -5552392.0,
+      "full_band_line_sum_W_m2_sr": 0.13432312849553985,
+      "full_band_line_count": 122,
+      "visible_NIR_300_900_line_sum_W_m2_sr": 0.016594189499389105,
+      "visible_NIR_300_900_line_count": 98,
+      "key_lines_W_m2_sr": {
+        "ArI_750p59_nm": 9.151108876715462e-06,
+        "ArI_811p75_nm": 1.640727495234673e-05,
+        "ArII_432p93_nm": 0.0033931205131222963,
+        "ArII_480p74_nm": 0.0018880057057844464
+      },
+      "line_ratios": {
+        "ArII_480p74_over_434p93": 0.5564216474136172,
+        "ArI_811p75_over_750p59": 1.7929275209580577
+      }
+    },
+    "difference": {
+      "fractions_delta_ArI": -0.2728704237379898,
+      "fractions_delta_ArII": 0.2554021338217961,
+      "fractions_delta_ArIII": 0.01746828991619309,
+      "relative_change_gross_recomb_flux": -0.7861599957806913,
+      "net_recomb_flux_delta_m-3_s-1": 110296.0,
+      "note_net_flux": "Steady-state net stage flux is near solver residual for both closed models; gross recombination flux is the meaningful comparison here.",
+      "relative_change_visible_NIR_radiance": 0.38979663256616437,
+      "relative_change_full_band_radiance": 0.3387501702749085,
+      "relative_change_metastable_fraction": -0.7235202010186825
+    }
+  },
+  "checks": {
+    "state_mapping_15_unique": true,
+    "old_empirical_RR_replaced_not_added": true,
+    "fac_channels_in_dataset": true,
+    "dr_tbr_ar3_unchanged": true,
+    "candidate_research_accepted_with_warnings": true,
+    "candidate_dataset_changed": true,
+    "full_visible_band_separated": true
+  },
+  "limitations": [
+    "High-Rydberg final states outside the 53-state target set account for the reported unmapped fraction; they are not folded into ground and remain an explicit boundary scenario.",
+    "FAC RR state-resolved channels are research candidates pending human review and Rydberg-tail convergence; all data remain research_only with production_admission=false.",
+    "The candidate replaces old empirical RR only; it does not modify ionization, DR, TBR or Ar III boundary processes."
+  ],
+  "status": "PASS"
+}
