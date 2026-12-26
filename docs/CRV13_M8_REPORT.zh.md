@@ -66,7 +66,7 @@
 
 - 剩余 14 个未闭合缺口态：ArII:AKD87_4D2F52, ArII:AKD87_4D2F72, ArII:AKD87_4D4D32, ArII:AKD87_4D4D52, ArII:AKD87_4D4F52, ArII:AKD87_4D4F72, ArII:AKD87_4D4P52, ArII:AKD87_5S2P32, ArII:T03, ArII:T17, ArII:T18, ArII:T19, ArII:T22, ArII:T23（T03 + 5 个高价 3d 项 + 8 个 AKD87 5s/4d 态；配置+2J 对应的 FAC 多重态选择存在歧义或 T03 探针不匹配，未强行并入）。
 - 过程重建：63 条电离分支与 63 条配对 TBR 更新（分支份额最大误差 2.2e-16；12 条 akd87_tbr 进程按 (from,to) 配对识别并重建，无缺失反向过程）。
-- FAC 总率包含 Ar III 3p4 的 1D2/1S0（FAC 索引 119/120）终态；基线仅 3 个 3P 分支，因此比值是总电离率对比而非分支一一对比。T33/T21/T20 的额外终态份额显著（99.7%/64.6%/46.5%），已在表中披露。
+- FAC 总率包含 Ar III 3p4 的 1D2/1S0（FAC 索引 119/120）终态；基线仅 3 个 3P 分支，因此比值是总电离率对比而非分支一一对比。T33/T21/T20 的额外终态份额显著（99.7%/64.5%/46.5%），已在表中披露。
 - 关键工况影响（M8E20_fac_ar2_ionization vs M7E20）：最大电荷分数差 0.001163 pp（ne1e18）、可见谱线 |Δ| ≤0.001307%、主非弱线 |Δ| ≤0.001478%；全部关键工况判据通过。电离率绝对增幅较大但 CR 电荷平衡变化很小，需在 M9 与完整结构/实验复核下继续评估。
 
 ## 3. M8-02 高 n 辐射复合尾部
@@ -105,5 +105,5 @@
 - 主要未闭合项：Ar II 剩余 14 个电离缺口态（T03 + 5 个高价 3d + 8 个 AKD87 5s/4d）、4s/4p 能量序映射待独立复核、n≥27 与高-l f/g/h/i RR 尾部、n21..26 能级/阈值畸变、M8 聚焦结构与完整 261 级/更大结构速率对照、无本地 ADF09 终态分辨数据、实验 E4–E6。
 - 全部结果为理论计算研究候选，不构成实验验证；不新增架构改造、不接实验仪器、不写 Paper。
 
-- 资产清单：17 项、468,339,122 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m8_ionization': 1, 'fac_input_script': 6, 'fac_m8_ar2_t03': 3, 'fac_m8_rr_tail': 3, 'test': 1, 'tracked_summary': 3}。
+- 资产清单：17 项、468,339,183 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m8_ionization': 1, 'fac_input_script': 6, 'fac_m8_ar2_t03': 3, 'fac_m8_rr_tail': 3, 'test': 1, 'tracked_summary': 3}。
 - 证据摘要：`docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json`、`docs/CRV13_M8_RR_TAIL_SUMMARY.json`、`docs/CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json`、`docs/CRV13_M8_ASSET_MANIFEST.json`。

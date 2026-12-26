@@ -1,12 +1,12 @@
 # ruff: noqa: E501
 """CR v1.3 M8-01 Ar II excited-state ionization closure from local dense-grid FAC CI data.
 
-Closes 22 of the 35 M7 Ar II ionization gap states with dense-grid FAC state-resolved rates:
-- 8 3p4 4s states and 13 3p4 4p states from the existing AKD-68 dense-grid Ar II 121-level CI output;
-- core-excited 3s3p6 (T03) from a new dense-grid FAC CI calculation to Ar III 3p4/3s3p5/3p6 finals.
-Mapping uses configuration + 2J + same-multiplet energy order; baseline Ar III branch fractions are
-preserved and paired three-body recombination rates are rebuilt by detailed balance. Remaining 13 gap states
-(5 high 3d terms + 8 AKD87 5s/4d states) are explicitly retained as unresolved scenario states.
+Closes 21 of the 35 M7 Ar II ionization gap states with dense-grid FAC state-resolved rates:
+- 8 3p4 4s states and 13 3p4 4p states from the existing AKD-68 dense-grid 116 Ar II + 5 Ar III joint CI output.
+The core-excited 3s3p6 (T03) dense FAC CI probe was evaluated but rejected (FAC level/threshold/final-channel
+mismatch) and is not used. Mapping uses configuration + 2J + same-multiplet energy order; baseline Ar III 3P
+branch fractions are preserved and all existing paired three-body recombination rates are rebuilt by detailed balance.
+Remaining 14 gap states (T03 + 5 high 3d terms + 8 AKD87 5s/4d states) are explicitly retained as unresolved states.
 """
 
 from __future__ import annotations

@@ -75,7 +75,7 @@ def main() -> int:
     lines += [
         f"- 剩余 {len(ion['remaining_gap_states'])} 个未闭合缺口态：{', '.join(ion['remaining_gap_states'])}（T03 + 5 个高价 3d 项 + 8 个 AKD87 5s/4d 态；配置+2J 对应的 FAC 多重态选择存在歧义或 T03 探针不匹配，未强行并入）。",
         f"- 过程重建：{ion['process_rebuild']['replaced_ionization_processes']} 条电离分支与 {ion['process_rebuild']['replaced_tbr_processes']} 条配对 TBR 更新（分支份额最大误差 {ion['process_rebuild']['branch_frac_max_error']:.1e}；12 条 akd87_tbr 进程按 (from,to) 配对识别并重建，无缺失反向过程）。",
-        "- FAC 总率包含 Ar III 3p4 的 1D2/1S0（FAC 索引 119/120）终态；基线仅 3 个 3P 分支，因此比值是总电离率对比而非分支一一对比。T33/T21/T20 的额外终态份额显著（99.7%/64.6%/46.5%），已在表中披露。",
+        "- FAC 总率包含 Ar III 3p4 的 1D2/1S0（FAC 索引 119/120）终态；基线仅 3 个 3P 分支，因此比值是总电离率对比而非分支一一对比。T33/T21/T20 的额外终态份额显著（99.7%/64.5%/46.5%），已在表中披露。",
         f"- 关键工况影响（M8E20_fac_ar2_ionization vs M7E20）：最大电荷分数差 {max(abs(v['charge_fraction_max_abs_change_pp']) for v in ion_imp.values()):.6f} pp（ne1e18）、可见谱线 |Δ| ≤{_pct(max(v['visible_NIR_abs_relative_change'] for v in ion_imp.values()), 6)}、主非弱线 |Δ| ≤{_pct(max(v['main_nonweak_line_max_abs_relative_change'] for v in ion_imp.values()), 6)}；全部关键工况判据通过。电离率绝对增幅较大但 CR 电荷平衡变化很小，需在 M9 与完整结构/实验复核下继续评估。",
         "",
         "## 3. M8-02 高 n 辐射复合尾部",

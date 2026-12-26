@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M8 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "5547ca11827c",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-5547ca11827c",
-  "elapsed_s": 1.0572580000152811,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-5547ca11827c/restored_asset_root",
+  "run_id": "8a8acef9cee0",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-8a8acef9cee0",
+  "elapsed_s": 1.2189968999591656,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-8a8acef9cee0/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
   "asset_count": 17,
-  "total_bytes": 468339122,
+  "total_bytes": 468339183,
   "kind_counts": {
     "cr_dataset_m8_ionization": 1,
     "fac_input_script": 6,
@@ -141,10 +141,10 @@
       "asset_id": "script:scripts/run_crv13_m8_ar2_ionization.py",
       "path": "scripts/run_crv13_m8_ar2_ionization.py",
       "kind": "fac_input_script",
-      "sha256": "e191cf462363e8d076fcffa5ff33cfb569da23714314da1cc77eee74f2f1ea58",
-      "bytes": 24466,
+      "sha256": "177836a6371ca7d54a7b7a29880020bcab05f653d714d48a317d7f53de89de2a",
+      "bytes": 24527,
       "canonical_relpath": "fac_input_script/run_crv13_m8_ar2_ionization.py",
-      "restored_sha256": "e191cf462363e8d076fcffa5ff33cfb569da23714314da1cc77eee74f2f1ea58",
+      "restored_sha256": "177836a6371ca7d54a7b7a29880020bcab05f653d714d48a317d7f53de89de2a",
       "restore_verified": true
     },
     {
@@ -171,10 +171,10 @@
       "asset_id": "script:scripts/render_crv13_m8_report.py",
       "path": "scripts/render_crv13_m8_report.py",
       "kind": "fac_input_script",
-      "sha256": "7d0ac53aea76976683f67ec7ebe05d2e04159030715c9082fe89fca9faed7b40",
+      "sha256": "24d10404faa2554f6368b956a51c062dbd9ecd38b07206a9b62620c9d2d19527",
       "bytes": 13377,
       "canonical_relpath": "fac_input_script/render_crv13_m8_report.py",
-      "restored_sha256": "7d0ac53aea76976683f67ec7ebe05d2e04159030715c9082fe89fca9faed7b40",
+      "restored_sha256": "24d10404faa2554f6368b956a51c062dbd9ecd38b07206a9b62620c9d2d19527",
       "restore_verified": true
     },
     {
