@@ -164,6 +164,7 @@ def _structure_mapping(
     fast_map: dict[int, str],
     fast_eigen: dict[int, dict[str, Any]],
     j0_fast: list[int],
+    auto_swap: bool = False,
 ) -> tuple[dict[int, str], dict[str, Any]]:
     levels = parse_fac_levels(lev_path)
     _labels, eigen = parse_basis(basis_path)
@@ -173,14 +174,32 @@ def _structure_mapping(
         grouped[key].append(lv)
     mapping: dict[int, str] = {}
     mismatch_keys = []
+    inv_early = {sid: idx for idx, sid in fast_map.items()}
     for key, items in grouped.items():
         if key not in groups:
             mismatch_keys.append(["nomodel", list(key)])
             continue
         targets = groups[key]
         if len(items) == len(targets):
-            for item, target in zip(sorted(items, key=lambda lv: float(lv["energy_eV"])), targets, strict=True):
-                mapping[int(item["index"])] = target.level_id
+            ordered = sorted(items, key=lambda lv: float(lv["energy_eV"]))
+            assignment = list(range(len(targets)))
+            if auto_swap:
+                overlaps = [
+                    [_overlap(eigen[int(item["index"])]["components"], fast_eigen[inv_early[sid]]["components"]) if inv_early.get(sid) in fast_eigen else 0.0 for sid in [t.level_id for t in targets]]
+                    for item in ordered
+                ]
+                improved = True
+                while improved:
+                    improved = False
+                    for a in range(len(ordered)):
+                        for b in range(a + 1, len(ordered)):
+                            current = overlaps[a][assignment[a]] ** 2 + overlaps[b][assignment[b]] ** 2
+                            swapped = overlaps[a][assignment[b]] ** 2 + overlaps[b][assignment[a]] ** 2
+                            if swapped > current + 1e-9:
+                                assignment[a], assignment[b] = assignment[b], assignment[a]
+                                improved = True
+            for item, target_pos in zip(ordered, assignment, strict=True):
+                mapping[int(item["index"])] = targets[target_pos].level_id
         else:
             mismatch_keys.append(["count", list(key), len(items), len(targets)])
     allowed_mismatch = all(item[0] == "count" and item[1][0] in ("3p519p1", "3p520p1") and item[1][1] == 0 for item in mismatch_keys)

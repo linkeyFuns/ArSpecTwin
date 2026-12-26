@@ -1,0 +1,181 @@
+{
+  "milestone": "CR v1.3 M7-04 reduced-model validation: exact elimination reference, reduction error and lost exchange flux",
+  "date": "2026-12-26",
+  "run_id": "494bcfa02d2b",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_reduction_validation-494bcfa02d2b",
+  "elapsed_s": 112.70737489999738,
+  "research_only": true,
+  "production_admission": false,
+  "explicit_model": "M7E20_unified_explicit",
+  "reduced_model": "M7R20_unified_reduced",
+  "exact_reduction_reference": {
+    "status": "PASS_RESEARCH_CANDIDATE",
+    "conditions": {
+      "fixed_Te1.5_ne1e+18": {
+        "max_rel_population_diff_vs_explicit": 9.516880916640727e-12,
+        "max_fraction_diff_pp_vs_explicit": 5.549283255135151e-10,
+        "ne_relative_difference": 0.0
+      },
+      "fixed_Te2_ne1e+17": {
+        "max_rel_population_diff_vs_explicit": 4.641477019717558e-10,
+        "max_fraction_diff_pp_vs_explicit": 5.2916345610887205e-08,
+        "ne_relative_difference": 0.0
+      },
+      "quasineutral_Te1.5": {
+        "max_rel_population_diff_vs_explicit": 1.4445590576756708e-11,
+        "max_fraction_diff_pp_vs_explicit": 1.6849693569662844e-09,
+        "ne_relative_difference": 1.1162576960722083e-11
+      }
+    }
+  },
+  "reduction_error_key_conditions": {
+    "fixed_Te1.5_ne1e+16": {
+      "charge_fraction_max_abs_change_pp": 1.4088271803259111,
+      "fraction_delta_signed_pp": {
+        "ArI": 1.4088271803259111,
+        "ArII": -1.4085660820780166,
+        "ArIII": -0.00026109824789476415
+      },
+      "visible_NIR_abs_relative_change": 0.007974673274687155,
+      "main_nonweak_line_max_abs_relative_change": 0.02199676077690421,
+      "net_high_effective_rate_abs_relative_change": 0.14909070101808403,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": false
+      },
+      "all_criteria_met": false,
+      "explicit_ne_m3": 1e+16,
+      "reduced_ne_m3": 1e+16
+    },
+    "fixed_Te1.5_ne1e+17": {
+      "charge_fraction_max_abs_change_pp": 1.5850075196730318,
+      "fraction_delta_signed_pp": {
+        "ArI": 1.5850075196730318,
+        "ArII": -1.5846235710984813,
+        "ArIII": -0.0003839485744959448
+      },
+      "visible_NIR_abs_relative_change": 0.01991482756721063,
+      "main_nonweak_line_max_abs_relative_change": 0.0322070993295392,
+      "net_high_effective_rate_abs_relative_change": 0.5490769223965192,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": false
+      },
+      "all_criteria_met": false,
+      "explicit_ne_m3": 1e+17,
+      "reduced_ne_m3": 1e+17
+    },
+    "fixed_Te1.5_ne1e+18": {
+      "charge_fraction_max_abs_change_pp": 0.15190738734660592,
+      "fraction_delta_signed_pp": {
+        "ArI": 0.15190738734660592,
+        "ArII": -0.15185360219643895,
+        "ArIII": -5.3785150147653196e-05
+      },
+      "visible_NIR_abs_relative_change": 0.0034392410840020818,
+      "main_nonweak_line_max_abs_relative_change": 0.009750914348482567,
+      "net_high_effective_rate_abs_relative_change": 0.002215230873711153,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": true
+      },
+      "all_criteria_met": true,
+      "explicit_ne_m3": 1e+18,
+      "reduced_ne_m3": 1e+18
+    },
+    "quasineutral_Te1.5": {
+      "charge_fraction_max_abs_change_pp": 0.22475753666306164,
+      "fraction_delta_signed_pp": {
+        "ArI": 0.22475753666306164,
+        "ArII": -0.22466646572680826,
+        "ArIII": -9.107093618405514e-05
+      },
+      "visible_NIR_abs_relative_change": 0.0015364456739552037,
+      "main_nonweak_line_max_abs_relative_change": 0.010671782880455548,
+      "net_high_effective_rate_abs_relative_change": 0.003554328742695106,
+      "criteria": {
+        "charge_fraction_max_change_pp_le_2": true,
+        "visible_NIR_radiance_relative_change_le_10pct": true,
+        "main_nonweak_line_change_le_10pct": true,
+        "key_line_ratio_change_le_10pct": true,
+        "tagged_cascade_effective_rate_change_le_10pct": true,
+        "net_high_effective_rate_change_le_10pct": true
+      },
+      "all_criteria_met": true,
+      "explicit_ne_m3": 8.222445437371722e+17,
+      "reduced_ne_m3": 8.199960576633537e+17
+    }
+  },
+  "lost_exchange_flux_key_conditions": [
+    {
+      "condition": "fixed_Te1.5_ne1e+16",
+      "total_explicit_collisional_flux_m-3_s-1": 4.1382588972713784e+20,
+      "internal_processes_dropped_count": 12740,
+      "internal_processes_weighted_flux_m-3_s-1": 976164407894848.9,
+      "internal_flux_share": 2.3588770836413767e-06,
+      "direction_conflict_processes_dropped_count": 23094,
+      "direction_conflict_weighted_flux_m-3_s-1": 3044811294971583.5,
+      "direction_conflict_flux_share": 7.357710985601274e-06,
+      "total_lost_exchange_flux_share": 9.716588069242651e-06
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+17",
+      "total_explicit_collisional_flux_m-3_s-1": 6.35144424363805e+21,
+      "internal_processes_dropped_count": 12740,
+      "internal_processes_weighted_flux_m-3_s-1": 4.786143032891633e+16,
+      "internal_flux_share": 7.535519244596522e-06,
+      "direction_conflict_processes_dropped_count": 23094,
+      "direction_conflict_weighted_flux_m-3_s-1": 1.3371720935291482e+17,
+      "direction_conflict_flux_share": 2.105303994234905e-05,
+      "total_lost_exchange_flux_share": 2.858855918694557e-05
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+18",
+      "total_explicit_collisional_flux_m-3_s-1": 1.0923884312666852e+23,
+      "internal_processes_dropped_count": 12740,
+      "internal_processes_weighted_flux_m-3_s-1": 2.214644150652614e+18,
+      "internal_flux_share": 2.027341270984178e-05,
+      "direction_conflict_processes_dropped_count": 23094,
+      "direction_conflict_weighted_flux_m-3_s-1": 5.939715098552633e+18,
+      "direction_conflict_flux_share": 5.437365435722532e-05,
+      "total_lost_exchange_flux_share": 7.46470670670671e-05
+    },
+    {
+      "condition": "quasineutral_Te1.5",
+      "total_explicit_collisional_flux_m-3_s-1": 8.757002706410507e+22,
+      "internal_processes_dropped_count": 12740,
+      "internal_processes_weighted_flux_m-3_s-1": 1.5741463862832996e+18,
+      "internal_flux_share": 1.7975858168125903e-05,
+      "direction_conflict_processes_dropped_count": 23094,
+      "direction_conflict_weighted_flux_m-3_s-1": 4.232724902446976e+18,
+      "direction_conflict_flux_share": 4.833531568225321e-05,
+      "total_lost_exchange_flux_share": 6.631117385037912e-05
+    }
+  ],
+  "decision": "KEEP_EXPLICIT_AS_PRIMARY_EVIDENCE_REDUCED_NOT_FOR_LOW_DENSITY_ACCEPTANCE",
+  "checks": {
+    "exact_reduction_available_or_expected": true,
+    "exact_elimination_reproduces_explicit": true,
+    "reduction_error_quantified": true,
+    "lost_flux_quantified": true,
+    "reduced_preserves_explicit_unmapped_processes": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "The statistical-weight reduced model remains a structural approximation; exact elimination is the reference for model reduction error, while explicit M7E20 is the primary physical evidence.",
+    "Lost exchange flux is estimated with explicit steady-state populations and source-state statistical weights at key conditions; it is not a full nonlinear reduced-model error decomposition.",
+    "All values are theoretical research candidates; no experimental validation."
+  ]
+}
