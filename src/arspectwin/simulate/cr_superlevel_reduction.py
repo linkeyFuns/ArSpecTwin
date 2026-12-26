@@ -65,8 +65,16 @@ def aggregate_bands_to_superlevels(
     selected_super_ids: set[str] | None = None,
     degeneracy_override: dict[str, int] | None = None,
     drop_direction_conflicts: bool = False,
+    preserve_unmapped_processes: bool = False,
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
-    """Build the superlevel-reduced dataset from an explicit-band dataset and the 306-state base."""
+    """Build the superlevel-reduced dataset from an explicit-band dataset and the 306-state base.
+
+    drop_direction_conflicts: drop aggregated excitation/deexcitation processes whose direction
+        conflicts with the averaged superlevel energy ordering (explicit-band crossing artifact).
+    preserve_unmapped_processes: carry over explicit processes whose endpoints are both outside
+        the mapped superlevel groups (e.g. retained HI_BASE/HI_FG/low-state channels) as-is,
+        instead of rebuilding the non-super process list from the base dataset.
+    """
     base_levels = list(base.snapshot.levels)
     base_energy = {lv.level_id: float(lv.energy_eV) for lv in base_levels}
     super_configs = {
@@ -150,6 +158,13 @@ def aggregate_bands_to_superlevels(
         ))
 
     # --- kinetic processes ---
+    explicit_unmapped_processes: list[KineticProcess] = []
+    if preserve_unmapped_processes:
+        for proc in explicit.processes:
+            if proc.from_level_id not in state_to_super and proc.to_level_id not in state_to_super:
+                if proc.unit in ("cm3/s", "cm6/s"):
+                    raise ValueError(f"explicit process values must be SI before reduction: {proc.process_id}")
+                explicit_unmapped_processes.append(proc)
     value_accumulator: dict[tuple[str, str, str, str], np.ndarray] = {}
     meta_by_key: dict[tuple[str, str, str, str], tuple[str, str]] = {}
     internal_processes = 0
@@ -201,16 +216,26 @@ def aggregate_bands_to_superlevels(
             applicability=applicability.model_copy(update={"note": (applicability.note or "")[:240]}),
         ))
     base_processes = [p for p in base.processes if p.from_level_id not in super_set and p.to_level_id not in super_set]
+    if preserve_unmapped_processes:
+        out_processes = list(explicit_unmapped_processes) + reduced_processes
+    else:
+        out_processes = base_processes + reduced_processes
     base_transitions = [t for t in base.snapshot.transitions if t.upper_level_id not in super_set and t.lower_level_id not in super_set]
     payload = base.model_dump(mode="json")
     payload["snapshot"]["snapshot_id"] = snapshot_id
     payload["snapshot"]["transitions"] = [t.model_dump(mode="json") for t in base_transitions + reduced_transitions]
-    payload["processes"] = [p.model_dump(mode="json") for p in base_processes + reduced_processes]
+    payload["processes"] = [p.model_dump(mode="json") for p in out_processes]
     source = SourceRecord(
         source_id="crv13-m2-super-reduced", source_version=source_version,
         access_date=date(2026, 12, 26), source_hash="sha256:" + hashlib.sha256(f"crv13-m2-super-reduced:{source_version}".encode()).hexdigest(), license_status=LicenseStatus.UNKNOWN,
     )
     payload["snapshot"]["sources"] = [s for s in payload["snapshot"]["sources"] if s["source_id"] != source.source_id] + [source.model_dump(mode="json")]
+    if preserve_unmapped_processes:
+        existing_source_ids = {s["source_id"] for s in payload["snapshot"]["sources"]}
+        for explicit_source in explicit.snapshot.sources:
+            if explicit_source.source_id not in existing_source_ids:
+                payload["snapshot"]["sources"].append(explicit_source.model_dump(mode="json"))
+                existing_source_ids.add(explicit_source.source_id)
     dataset = AtomicKineticDataset.model_validate(payload)
     meta = {
         "internal_transitions_dropped": internal_transitions,
@@ -222,5 +247,6 @@ def aggregate_bands_to_superlevels(
         "reduced_transition_count": len(reduced_transitions),
         "reduced_process_count": len(reduced_processes),
         "direction_conflict_processes_dropped": direction_conflict_processes,
+        "unmapped_explicit_processes_preserved": len(explicit_unmapped_processes),
     }
     return dataset, meta

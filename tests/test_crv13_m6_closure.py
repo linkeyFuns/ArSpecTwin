@@ -80,6 +80,19 @@ def test_m6_unified_assembly_if_present() -> None:
     assert m["M6E20_unified_explicit"]["level_count"] == 560 and m["M6E15_unified_explicit"]["level_count"] == 430
     assert m["M6R20_unified_reduced"]["level_count"] == 306 and m["M6R15_unified_reduced"]["level_count"] == 303
     assert m["M6E20_unified_explicit"]["process_count"] > m["M6E15_unified_explicit"]["process_count"] > 70015
+    assert s["flipped_pair_audit"]["total_flipped"] == 24
+    assert s["flipped_pair_audit"]["max_backreconstruction_relative_error"] < 1e-12
+    preservation = s["reduced_process_preservation"]
+    assert preservation["M6R20"]["preserved_count"] == preservation["M6R20"]["explicit_unmapped_count"] == 61993
+    assert preservation["M6R15"]["preserved_count"] == preservation["M6R15"]["explicit_unmapped_count"] == 61993
+    assert preservation["M6R20"]["m4_hh_retained_count"] == 24768 and preservation["M6R15"]["m4_hh_retained_count"] == 24768
+    assert preservation["M6R20"]["m6_retained_count"] == 19018 and preservation["M6R15"]["m6_retained_count"] == 19018
+    assert m["M6R20_unified_reduced"]["process_count"] == 63835 and m["M6R15_unified_reduced"]["process_count"] == 62905
+    nd = s["near_degenerate_rate_audit"]
+    assert nd["new_excitation_pair_count"] == 38889
+    assert nd["new_max_to_old_max_ratio"] > 20
+    gap_row = next(r for r in nd["gap_threshold_screening"] if abs(r["gap_threshold_eV"] - 0.01) < 1e-12)
+    assert gap_row["pair_count"] == 1566 and gap_row["rate_sum_share_at_Te1p5"] > 0.9
 
 
 def test_m6_regression_if_present() -> None:
@@ -94,6 +107,10 @@ def test_m6_regression_if_present() -> None:
         assert key in s["segments"]
     assert set(s["domain_sequences"]) == {"fair_explicit_C10hh_M6E15_M6E20", "fair_reduced_C10hh_M6R15_M6R20"}
     assert set(s["marginal_channel_groups_key_conditions"]) == {"base_M6A_E20", "plus_spd_cross", "plus_spd_cross_fg_internal", "plus_spd_fg_fgspd", "plus_all_m6E20"}
+    assert s["checks"]["near_degenerate_sensitivity_computed"] is True
+    sens = s["near_degenerate_sensitivity"]
+    assert sens["gap_cut_eV"] == 0.01 and sens["screened_model_process_count"] < sens["full_model_process_count"]
+    assert set(sens["key_conditions"]) == {"fixed_Te1.5_ne1e+16", "fixed_Te1.5_ne1e+17", "fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"}
     for label in ("M5_to_M6_explicit_M5E20_to_M6E20", "M5_to_M6_reduced_M5R20_to_M6R20"):
         assert label in s["relative_vs_absolute_net_flux_diagnosis"]
     for label in ("M5_to_M6_explicit_M5E20_to_M6E20", "M5_to_M6_reduced_M5R20_to_M6R20", "fair_A_explicit_C10hh_to_M6E15", "fair_A_reduced_C10hh_to_M6R15"):

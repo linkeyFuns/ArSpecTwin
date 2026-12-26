@@ -40,7 +40,10 @@ from arspectwin.simulate.cr_model_registry import (
     load_registry,
     verify_model_dataset,
 )
-from arspectwin.simulate.cr_superlevel_reduction import aggregate_bands_to_superlevels
+from arspectwin.simulate.cr_superlevel_reduction import (
+    aggregate_bands_to_superlevels,
+    superlevel_for_explicit_state,
+)
 from scripts.akd_common import new_run_dir, write_json
 from scripts.run_crv13_m2_assembly import _remove_superlevels
 from scripts.run_crv13_m2_mixing_evidence import parse_basis
@@ -281,6 +284,7 @@ def _extract_source_pairs(
     pairs: dict[tuple[str, str], np.ndarray] = {}
     skipped: Counter[str] = Counter()
     flipped = 0
+    flipped_back_rel_error = 0.0
     duplicates = 0
     formula_errors = []
     printed_errors = []
@@ -303,7 +307,11 @@ def _extract_source_pairs(
             high_sid, low_sid = lo_sid, up_sid
             gap_pos = -gap
             g_low, g_high = int(model_levels[low_sid].degeneracy), int(model_levels[high_sid].degeneracy)
-            k_exc = (g_low / g_high) * np.exp(-gap_pos / np.asarray(TE_GRID, dtype=np.float64)) * values
+            k_exc = (g_high / g_low) * np.exp(-gap_pos / np.asarray(TE_GRID, dtype=np.float64)) * values
+            back_deexc = (g_low / g_high) * np.exp(gap_pos / np.asarray(TE_GRID, dtype=np.float64)) * k_exc
+            mask_back = values > 0
+            if np.any(mask_back):
+                flipped_back_rel_error = max(flipped_back_rel_error, float(np.max(np.abs(back_deexc[mask_back] - values[mask_back]) / values[mask_back])))
             pair = (low_sid, high_sid)
             flipped += 1
         else:
@@ -336,6 +344,7 @@ def _extract_source_pairs(
         "class": src["class"], "chunk": src["chunk"], "part": src["part"],
         "lev": Path(src["lev"]).relative_to(ROOT).as_posix(), "cer": Path(src["cer"]).relative_to(ROOT).as_posix(),
         "blocks": len(blocks), "pairs": len(pairs), "flipped": flipped, "duplicates": duplicates,
+        "flipped_backreconstruction_max_rel_error": flipped_back_rel_error,
         "skipped": dict(skipped),
         "formula_samples": formula_samples,
         "max_relative_formula_error": max(formula_errors, default=0.0),
@@ -486,17 +495,87 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     m6e15, meta_e15 = _add_processes(base_models["M6A_E15_hh_explicit"], pair_rates, combined_hash, "crv13-m6-unified-explicit-n11-15-v1.0.0")
     base_entry = get_model_entry(load_registry(), "crv12_306state")
     base_dataset = verify_model_dataset(base_entry)
-    m6r15_full, red15 = aggregate_bands_to_superlevels(m6e15, base_dataset, snapshot_id="crv13-m6-unified-reduced-n11-15-v1.0.0-full", source_version="crv13-m6-fac-2026-12-26", selected_super_ids=SUP_11_15, drop_direction_conflicts=True)
+    m6r15_full, red15 = aggregate_bands_to_superlevels(m6e15, base_dataset, snapshot_id="crv13-m6-unified-reduced-n11-15-v1.0.0-full", source_version="crv13-m6-fac-2026-12-26", selected_super_ids=SUP_11_15, drop_direction_conflicts=True, preserve_unmapped_processes=True)
     m6r15 = _remove_superlevels(m6r15_full, {"ArI:AKD98_S16_20_s", "ArI:AKD98_S16_20_p", "ArI:AKD98_S16_20_d"}, "crv13-m6-unified-reduced-n11-15-v1.0.0")
-    m6r20, red20 = aggregate_bands_to_superlevels(m6e20, base_dataset, snapshot_id="crv13-m6-unified-reduced-n11-20-v1.0.0", source_version="crv13-m6-fac-2026-12-26", selected_super_ids=SUP_ALL, drop_direction_conflicts=True)
+    m6r20, red20 = aggregate_bands_to_superlevels(m6e20, base_dataset, snapshot_id="crv13-m6-unified-reduced-n11-20-v1.0.0", source_version="crv13-m6-fac-2026-12-26", selected_super_ids=SUP_ALL, drop_direction_conflicts=True, preserve_unmapped_processes=True)
     datasets = {"M6E15_unified_explicit": m6e15, "M6E20_unified_explicit": m6e20, "M6R15_unified_reduced": m6r15, "M6R20_unified_reduced": m6r20}
     models = {}
     for name, ds in datasets.items():
         path = out_dir / f"{name}_dataset.json"
         write_json(path, ds.model_dump(mode="json"))
         models[name] = {"dataset_path": path.relative_to(ROOT).as_posix(), "dataset_sha256": sha256_file(path), "level_count": len(ds.snapshot.levels), "transition_count": len(ds.snapshot.transitions), "process_count": len(ds.processes)}
+    def _unmapped_process_ids(model: AtomicKineticDataset, super_ids: set[str]) -> set[str]:
+        super_configs = {lv.level_id: str(lv.configuration) for lv in base_dataset.snapshot.levels if "superlevel" in str(lv.configuration) and lv.level_id in super_ids}
+        state_to_super = {}
+        for lv in model.snapshot.levels:
+            if lv.level_id.startswith("ArI:CRV13_"):
+                target = superlevel_for_explicit_state(lv.level_id, str(lv.configuration), super_configs)
+                if target is not None:
+                    state_to_super[lv.level_id] = target
+        return {proc.process_id for proc in model.processes if proc.from_level_id not in state_to_super and proc.to_level_id not in state_to_super}
+
+    unmapped_e20 = _unmapped_process_ids(m6e20, SUP_ALL)
+    unmapped_e15 = _unmapped_process_ids(m6e15, SUP_11_15)
+    r20_ids = {proc.process_id for proc in m6r20.processes}
+    r15_ids = {proc.process_id for proc in m6r15.processes}
+    preservation = {
+        "M6R20": {
+            "explicit_unmapped_count": len(unmapped_e20),
+            "preserved_count": len(unmapped_e20 & r20_ids),
+            "m4_hh_retained_count": sum(1 for pid in r20_ids if pid.startswith("crv13_m4_fac_")),
+            "m6_retained_count": sum(1 for pid in r20_ids if pid.startswith("crv13_m6_fac_")),
+            "super_reduced_count": sum(1 for pid in r20_ids if pid.startswith("crv13_super_reduced_")),
+        },
+        "M6R15": {
+            "explicit_unmapped_count": len(unmapped_e15),
+            "preserved_count": len(unmapped_e15 & r15_ids),
+            "m4_hh_retained_count": sum(1 for pid in r15_ids if pid.startswith("crv13_m4_fac_")),
+            "m6_retained_count": sum(1 for pid in r15_ids if pid.startswith("crv13_m6_fac_")),
+            "super_reduced_count": sum(1 for pid in r15_ids if pid.startswith("crv13_super_reduced_")),
+        },
+    }
+    flipped_total = sum(item["flipped"] for item in source_stats)
+    flipped_error_max = max((item["flipped_backreconstruction_max_rel_error"] for item in source_stats), default=0.0)
+    levels_e20 = {lv.level_id: lv for lv in m6e20.snapshot.levels}
+    new_exc = [p for p in m6e20.processes if p.process_id.startswith("crv13_m6_fac_") and p.kind == "excitation"]
+    old_exc = [p for p in m6e20.processes if p.kind == "excitation" and not p.process_id.startswith("crv13_m6_fac_")]
+
+    def _rate_at_te15(proc: Any) -> float:
+        grid = list(proc.grid_eV)
+        idx = grid.index(1.5) if 1.5 in grid else min(range(len(grid)), key=lambda i: abs(float(grid[i]) - 1.5))
+        return float(proc.values[idx])
+
+    ranked = []
+    for proc in new_exc:
+        gap = float(levels_e20[proc.to_level_id].energy_eV) - float(levels_e20[proc.from_level_id].energy_eV)
+        ranked.append((_rate_at_te15(proc), gap, proc.process_id, proc.from_level_id, proc.to_level_id))
+    ranked.sort(key=lambda item: -item[0])
+    total_new_rate = sum(item[0] for item in ranked)
+    threshold_rows = []
+    for thr in (0.001, 0.005, 0.01, 0.02, 0.05, 0.1):
+        selected = [item for item in ranked if item[1] < thr]
+        threshold_rows.append({
+            "gap_threshold_eV": thr, "pair_count": len(selected),
+            "rate_sum_share_at_Te1p5": sum(item[0] for item in selected) / max(total_new_rate, 1e-300),
+            "max_rate_m3_s": max((item[0] for item in selected), default=0.0),
+        })
+    near_degenerate_audit = {
+        "new_excitation_pair_count": len(ranked),
+        "new_excitation_rate_sum_at_Te1p5_m3_s": total_new_rate,
+        "old_max_excitation_rate_at_Te1p5_m3_s": max(_rate_at_te15(p) for p in old_exc),
+        "new_max_excitation_rate_at_Te1p5_m3_s": ranked[0][0] if ranked else 0.0,
+        "new_max_to_old_max_ratio": (ranked[0][0] / max(_rate_at_te15(p) for p in old_exc)) if ranked and max(_rate_at_te15(p) for p in old_exc) > 0 else None,
+        "top_10_rate_share_at_Te1p5": sum(item[0] for item in ranked[:10]) / max(total_new_rate, 1e-300),
+        "top_100_rate_share_at_Te1p5": sum(item[0] for item in ranked[:100]) / max(total_new_rate, 1e-300),
+        "top_15": [{"process_id": item[2], "rate_m3_s_at_Te1p5": item[0], "model_gap_eV": item[1]} for item in ranked[:15]],
+        "gap_threshold_screening": threshold_rows,
+        "note": "Near-degenerate opposite-parity high-Rydberg transitions (model gaps down to ~1e-5 eV) produce very large E1 Maxwell rates; a sensitivity model excluding new pairs with model gap <0.01 eV is evaluated in M6-05 regression, while the primary M6 model keeps all computed pairs and discloses this sensitivity.",
+    }
     checks = {
         "all_sources_present": len(all_sources) == 29 and not missing_files,
+        "near_degenerate_rate_audit_recorded": len(ranked) == len(new_exc) and len(threshold_rows) == 6,
+        "flipped_pairs_detailed_balance_consistent": flipped_total > 0 and flipped_error_max < 1e-12,
+        "reduced_models_preserve_unmapped_processes": all(item["preserved_count"] == item["explicit_unmapped_count"] for item in preservation.values()) and all(item["m4_hh_retained_count"] == 24768 and item["m6_retained_count"] > 0 for item in preservation.values()),
         "spd_cross_complete_16900": expected_sets["spd_cross"]["missing_pairs"] == 0 and expected_sets["spd_cross"]["unexpected_pairs"] == 0 and expected_sets["spd_cross"]["computed_pairs"] == 16900,
         "fg_internal_cross_config_complete_9504": expected_sets["fg_internal"]["missing_pairs"] == 0 and expected_sets["fg_internal"]["unexpected_pairs"] == 0 and expected_sets["fg_internal"]["computed_pairs"] == 9504,
         "fgspd_selected_complete_12480": expected_sets["fgspd_selected"]["missing_pairs"] == 0 and expected_sets["fgspd_selected"]["unexpected_pairs"] == 0 and expected_sets["fgspd_selected"]["computed_pairs"] == 12480,
@@ -515,6 +594,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "source_count": len(all_sources), "source_stats": source_stats,
         "mapping_stats": mapping_stats,
         "expected_sets": expected_sets,
+        "flipped_pair_audit": {"total_flipped": flipped_total, "max_backreconstruction_relative_error": flipped_error_max},
+        "near_degenerate_rate_audit": near_degenerate_audit,
+        "reduced_process_preservation": preservation,
         "low_filter_stats": low_stats,
         "new_pairs_total": len(pair_rates), "new_pair_class_counts": dict(Counter(pair_classes.values())),
         "models": models,

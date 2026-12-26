@@ -96,6 +96,27 @@ def _subset_new_model(base: AtomicKineticDataset, full: AtomicKineticDataset, al
     return AtomicKineticDataset.model_validate(payload)
 
 
+def _gap_filtered_new_model(base: AtomicKineticDataset, full: AtomicKineticDataset, min_gap_eV: float, snapshot_suffix: str) -> AtomicKineticDataset:
+    levels = {lv.level_id: lv for lv in full.snapshot.levels}
+    payload = base.model_dump(mode="json")
+    base_ids = {p["process_id"] for p in payload["processes"]}
+    added = []
+    for proc in full.processes:
+        if proc.process_id in base_ids:
+            continue
+        if proc.process_id.startswith("crv13_m6_fac_"):
+            gap = abs(float(levels[proc.to_level_id].energy_eV) - float(levels[proc.from_level_id].energy_eV))
+            if gap < min_gap_eV:
+                continue
+        added.append(proc.model_dump(mode="json"))
+    payload["processes"] = payload["processes"] + added
+    payload["snapshot"]["snapshot_id"] = str(payload["snapshot"]["snapshot_id"]) + snapshot_suffix
+    for src in full.snapshot.sources:
+        if all(src.source_id != item["source_id"] for item in payload["snapshot"]["sources"]):
+            payload["snapshot"]["sources"].append(src.model_dump(mode="json"))
+    return AtomicKineticDataset.model_validate(payload)
+
+
 def run_study(run_id: str | None = None) -> dict[str, Any]:
     started = time.perf_counter()
     run_id, out_dir = new_run_dir("crv13_m6_regression", run_id)
@@ -122,6 +143,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "M6R15_unified_reduced": ds(m6["models"]["M6R15_unified_reduced"]["dataset_path"]),
         "M6R20_unified_reduced": ds(m6["models"]["M6R20_unified_reduced"]["dataset_path"]),
     }
+    models["M6E20_gapcut_0p01"] = _gap_filtered_new_model(models["M6A_E20_hh_explicit"], models["M6E20_unified_explicit"], 0.01, "-gapcut-0p01")
     conditions = _all_conditions()
     results: dict[str, dict[str, dict[str, Any]]] = {}
     seconds: dict[str, float] = {}
@@ -148,6 +170,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "repair_only_reduced_M5R20_to_M6A_R20": ("M5R20_hh_reduced", "M6A_R20_hh_reduced"),
         "new_ce_only_explicit_M6A_E20_to_M6E20": ("M6A_E20_hh_explicit", "M6E20_unified_explicit"),
         "new_ce_only_reduced_M6A_R20_to_M6R20": ("M6A_R20_hh_reduced", "M6R20_unified_reduced"),
+        "near_degenerate_removed_M6A_E20_to_M6E20_gapcut_0p01": ("M6A_E20_hh_explicit", "M6E20_gapcut_0p01"),
+        "near_degenerate_contribution_M6E20_gapcut_0p01_to_M6E20": ("M6E20_gapcut_0p01", "M6E20_unified_explicit"),
     }
     comparisons = {}
     for label, (a, b) in pair_specs.items():
@@ -239,6 +263,24 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "note": "M4 HH CE effect (M2E20->M4E20, frozen summary) compared with M6 new CE effect (M6A_E20->M6E20) for marginal-impact context.",
         }
     model_counts = {name: {"levels": len(dataset.snapshot.levels), "transitions": len(dataset.snapshot.transitions), "processes": len(dataset.processes)} for name, dataset in models.items()}
+    near_sensitivity = {
+        "gap_cut_eV": 0.01,
+        "screened_model_process_count": model_counts["M6E20_gapcut_0p01"]["processes"],
+        "full_model_process_count": model_counts["M6E20_unified_explicit"]["processes"],
+        "key_conditions": {
+            c: {
+                "without_near_degenerate_ArI_pp": per_cond["near_degenerate_removed_M6A_E20_to_M6E20_gapcut_0p01"][c]["fraction_delta_signed_pp"]["ArI"],
+                "near_degenerate_contribution_ArI_pp": per_cond["near_degenerate_contribution_M6E20_gapcut_0p01_to_M6E20"][c]["fraction_delta_signed_pp"]["ArI"],
+                "full_new_ce_ArI_pp": per_cond["new_ce_only_explicit_M6A_E20_to_M6E20"][c]["fraction_delta_signed_pp"]["ArI"],
+                "without_near_degenerate_mainline_change": per_cond["near_degenerate_removed_M6A_E20_to_M6E20_gapcut_0p01"][c]["main_nonweak_line_max_abs_relative_change"],
+                "full_new_ce_mainline_change": per_cond["new_ce_only_explicit_M6A_E20_to_M6E20"][c]["main_nonweak_line_max_abs_relative_change"],
+                "without_near_degenerate_all_criteria_met": per_cond["near_degenerate_removed_M6A_E20_to_M6E20_gapcut_0p01"][c]["all_criteria_met"],
+                "full_new_ce_all_criteria_met": per_cond["new_ce_only_explicit_M6A_E20_to_M6E20"][c]["all_criteria_met"],
+            }
+            for c in KEY_CONDS
+        },
+        "note": "Sensitivity model removes new M6 CE pairs with model energy gap <0.01 eV (near-degenerate high-Rydberg opposite-parity channels); primary M6 model keeps all computed pairs.",
+    }
     checks = {
         "budget_unchanged": dict(DEFAULT_CONVERGENCE_BUDGET) == FROZEN_BUDGET,
         "all_models_solved_12_conditions": all(len(results[name]) == 12 for name in models),
@@ -247,6 +289,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "two_segments_reported_separately": all(seg in segments for seg in ("fair_A_explicit_C10hh_to_M6E15", "fair_A_reduced_C10hh_to_M6R15", "fair_B_explicit_M6E15_to_M6E20", "fair_B_reduced_M6R15_to_M6R20")),
         "marginal_key_conditions_computed": all(stage for stage in marginal_rows.values()),
         "net_flux_cancellation_diagnosed": all(label in diagnosis for label in ("M5_to_M6_explicit_M5E20_to_M6E20", "M5_to_M6_reduced_M5R20_to_M6R20")),
+        "near_degenerate_sensitivity_computed": near_sensitivity["screened_model_process_count"] < near_sensitivity["full_model_process_count"],
     }
     summary = {
         "milestone": "CR v1.3 M6-05 regression: 12 conditions with M6 unified models, fair cutoff segments, M5->M6 and marginal channel-group impacts",
@@ -261,6 +304,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "comparisons": comparisons,
         "marginal_channel_groups_key_conditions": marginal_rows,
         "relative_vs_absolute_net_flux_diagnosis": diagnosis,
+        "near_degenerate_sensitivity": near_sensitivity,
         "previous_round_reference": previous_reference,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
