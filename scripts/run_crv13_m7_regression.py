@@ -276,7 +276,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         for label, rows in summary["comparisons"].items()
     }
     tracked["marginal_channel_groups_key_conditions"] = {
-        stage: {cond: {k: v for k, v in entry.items() if k in ("charge_fraction_max_abs_change_pp_vs_M6E20", "fraction_delta_signed_pp_vs_M6E20", "visible_NIR_abs_relative_change_vs_M6E20", "net_high_effective_rate_abs_relative_change_vs_M6E20", "incremental_charge_fraction_max_abs_change_pp", "incremental_visible_NIR_abs_relative_change", "all_criteria_met_vs_M6E20")} for cond, entry in rows.items()}
+        stage: {cond: {k: v for k, v in entry.items() if k in ("charge_fraction_max_abs_change_pp_vs_M6E20", "fraction_delta_signed_pp_vs_M6E20", "visible_NIR_abs_relative_change_vs_M6E20", "net_high_effective_rate_abs_relative_change_vs_M6E20", "incremental_charge_fraction_max_abs_change_pp", "incremental_fraction_delta_signed_pp", "incremental_visible_NIR_abs_relative_change", "all_criteria_met_vs_M6E20")} for cond, entry in rows.items()}
         for stage, rows in summary["marginal_channel_groups_key_conditions"].items()
     }
     tracked["tracked_summary_note"] = "main-line snippets trimmed to top 5 (key conditions) / top 2 (others); marginal entries trimmed; full lists in output_root/summary.json"

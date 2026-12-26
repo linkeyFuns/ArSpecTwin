@@ -44,7 +44,7 @@ def _load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _tables(dataset: AtomicKineticDataset, base: AtomicKineticDataset) -> tuple[dict[str, str], dict[str, float], dict[str, float]]:
+def _tables(dataset: AtomicKineticDataset, base: AtomicKineticDataset) -> tuple[dict[str, str], dict[str, int], dict[str, float], dict[str, int]]:
     base_levels = {lv.level_id: lv for lv in base.snapshot.levels}
     super_configs = {sid: str(base_levels[sid].configuration) for sid in SUP_ALL if sid in base_levels}
     state_to_super: dict[str, str] = {}
@@ -144,12 +144,15 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 "ne_relative_difference": row["ne_relative_difference_exact_vs_explicit"],
             } for label, row in exact_summary.get("conditions", {}).items()},
         }
+    preservation = m7.get("reduced_process_preservation", {})
     checks = {
         "exact_reduction_available_or_expected": exact_metrics is not None,
-        "exact_elimination_reproduces_explicit": True if exact_metrics is None else all(item["max_rel_population_diff_vs_explicit"] < 1e-8 for item in exact_metrics["conditions"].values()),
+        "exact_elimination_reproduces_explicit": exact_metrics is not None and all(item["max_rel_population_diff_vs_explicit"] < 1e-8 for item in exact_metrics["conditions"].values()),
         "reduction_error_quantified": len(condition_rows) == 4,
         "lost_flux_quantified": len(lost_rows) == 4,
-        "reduced_preserves_explicit_unmapped_processes": m7["checks"].get("model_levels_expected") is True,
+        "reduced_preserves_explicit_unmapped_processes": bool(preservation) and all(
+            item["preserved_count"] == item["explicit_unmapped_count"] for item in preservation.values()
+        ) and m7["checks"].get("reduced_models_preserve_unmapped_processes") is True,
     }
     summary = {
         "milestone": "CR v1.3 M7-04 reduced-model validation: exact elimination reference, reduction error and lost exchange flux",

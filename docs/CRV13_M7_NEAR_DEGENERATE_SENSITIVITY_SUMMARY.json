@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M7 near-degenerate sensitivity: M6E20 vs full M7E20 vs gap-cut M7E20_gapcut_0p01 at key conditions",
   "date": "2026-12-26",
-  "run_id": "45b6c8e87c51",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m7_near_degenerate_sensitivity-45b6c8e87c51",
-  "elapsed_s": 251.50067389995093,
+  "run_id": "7480d99b1f2d",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_near_degenerate_sensitivity-7480d99b1f2d",
+  "elapsed_s": 251.0648115000222,
   "research_only": true,
   "production_admission": false,
   "gap_cut_eV": 0.01,
@@ -25,11 +25,11 @@
     }
   },
   "removed_excitation_deexcitation_process_count": 8584,
-  "removed_pair_count": 8584,
+  "removed_pair_count": 4292,
   "model_solve_seconds": {
-    "M6E20": 69.9495775999967,
-    "M7E20_full": 86.7049110000371,
-    "M7E20_gapcut_0p01": 84.9434229999897
+    "M6E20": 69.65996949997498,
+    "M7E20_full": 84.52706550003495,
+    "M7E20_gapcut_0p01": 86.47247450001305
   },
   "key_conditions": {
     "fixed_Te1.5_ne1e+16": {
@@ -44,6 +44,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.06873172871621933,
         "net_high_effective_rate_abs_relative_change": 0.4344984525855335,
         "net_high_flux_delta_over_gross_exchange": 0.12313645996866396,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
         "all_criteria_met": false
       },
       "gapcut_M7E20_vs_M6E20": {
@@ -57,6 +65,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.047991181801696536,
         "net_high_effective_rate_abs_relative_change": 0.26862747259093994,
         "net_high_flux_delta_over_gross_exchange": 0.07171344778138293,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
         "all_criteria_met": false
       }
     },
@@ -72,6 +88,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.16339193630988408,
         "net_high_effective_rate_abs_relative_change": 0.6763637566009811,
         "net_high_flux_delta_over_gross_exchange": 0.09893455114283031,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": false,
+          "main_nonweak_line_change_le_10pct": false,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
         "all_criteria_met": false
       },
       "gapcut_M7E20_vs_M6E20": {
@@ -85,6 +109,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.09289096737531873,
         "net_high_effective_rate_abs_relative_change": 0.32141897218642174,
         "net_high_flux_delta_over_gross_exchange": 0.04508754304780708,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": false
+        },
         "all_criteria_met": false
       }
     },
@@ -100,6 +132,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.13503864859311487,
         "net_high_effective_rate_abs_relative_change": 0.026097676292133578,
         "net_high_flux_delta_over_gross_exchange": 0.00706977017019003,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": true,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": false,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": true
+        },
         "all_criteria_met": false
       },
       "gapcut_M7E20_vs_M6E20": {
@@ -113,6 +153,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.05799048034025726,
         "net_high_effective_rate_abs_relative_change": 0.01143513435575402,
         "net_high_flux_delta_over_gross_exchange": 0.003091051707561652,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": true,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": true
+        },
         "all_criteria_met": true
       }
     },
@@ -128,6 +176,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.13654357615295126,
         "net_high_effective_rate_abs_relative_change": 0.03672429772403424,
         "net_high_flux_delta_over_gross_exchange": 0.015372615692281127,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": false,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": false,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": true
+        },
         "all_criteria_met": false
       },
       "gapcut_M7E20_vs_M6E20": {
@@ -141,6 +197,14 @@
         "main_nonweak_line_max_abs_relative_change": 0.05873897558622112,
         "net_high_effective_rate_abs_relative_change": 0.015768730589955694,
         "net_high_flux_delta_over_gross_exchange": 0.0064983646792598024,
+        "criteria": {
+          "charge_fraction_max_change_pp_le_2": true,
+          "visible_NIR_radiance_relative_change_le_10pct": true,
+          "main_nonweak_line_change_le_10pct": true,
+          "key_line_ratio_change_le_10pct": true,
+          "tagged_cascade_effective_rate_change_le_10pct": true,
+          "net_high_effective_rate_change_le_10pct": true
+        },
         "all_criteria_met": true
       }
     }

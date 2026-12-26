@@ -2,8 +2,8 @@
 """CR v1.3 M7-02 FAC CE: HI_FG same-config pairs (fine-structure within one f/g/h/i config).
 
 Usage: python crv13_m7_ce_fg_same.py <fg_index 0..11> <probe|ce>
-All 12 HI_FG configs + ground form the 145-level structure; CETable(lower=[cfg], upper=[cfg])
-requests same-config pairs from FAC directly instead of assuming E1-forbidden zero.
+Each job builds a compact 13-level structure containing the ground plus that single HI_FG
+config and requests same-config pairs via CETable(lower=[cfg], upper=[cfg]).
 """
 
 import sys

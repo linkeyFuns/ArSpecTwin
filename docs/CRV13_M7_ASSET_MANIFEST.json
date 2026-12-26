@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M7 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "3366833245fc",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m7_assets-3366833245fc",
-  "elapsed_s": 5.828576100000646,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m7_assets-3366833245fc/restored_asset_root",
+  "run_id": "6c1371476e41",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_assets-6c1371476e41",
+  "elapsed_s": 6.361320800031535,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m7_assets-6c1371476e41/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
   "asset_count": 221,
-  "total_bytes": 1737777942,
+  "total_bytes": 1737782839,
   "kind_counts": {
     "cr_dataset_control": 3,
     "cr_dataset_unified": 5,
@@ -76,10 +76,10 @@
       "asset_id": "summary:CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
       "path": "docs/CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "03d79255ccfd236b63236700c8f6739e2f09416497a0c907e2b021d0b9ad4120",
+      "sha256": "587785666a32c627af00d74f06a118b34f177e8d6fce5594be66a32c0ee2ae52",
       "bytes": 8134,
       "canonical_relpath": "tracked_summary/CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
-      "restored_sha256": "03d79255ccfd236b63236700c8f6739e2f09416497a0c907e2b021d0b9ad4120",
+      "restored_sha256": "587785666a32c627af00d74f06a118b34f177e8d6fce5594be66a32c0ee2ae52",
       "restore_verified": true
     },
     {
@@ -106,10 +106,10 @@
       "asset_id": "summary:CRV13_M7_NEAR_DEGENERATE_SENSITIVITY_SUMMARY.json",
       "path": "docs/CRV13_M7_NEAR_DEGENERATE_SENSITIVITY_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "03f2994bd0d4cc55c253834319bef029db48a51d1046574412bc9d5c894f21d2",
-      "bytes": 6670,
+      "sha256": "a9078d823d064ab5871e7f277d32ffeeb0514b956b4db2239d50b1599856cb4c",
+      "bytes": 9709,
       "canonical_relpath": "tracked_summary/CRV13_M7_NEAR_DEGENERATE_SENSITIVITY_SUMMARY.json",
-      "restored_sha256": "03f2994bd0d4cc55c253834319bef029db48a51d1046574412bc9d5c894f21d2",
+      "restored_sha256": "a9078d823d064ab5871e7f277d32ffeeb0514b956b4db2239d50b1599856cb4c",
       "restore_verified": true
     },
     {
@@ -2096,10 +2096,10 @@
       "asset_id": "script:scripts/fac_inputs/crv13_m7_ce_fg_same.py",
       "path": "scripts/fac_inputs/crv13_m7_ce_fg_same.py",
       "kind": "fac_input_script",
-      "sha256": "c331ef61d293e39775cf705e8d81075c4fa1391fd4e6c07a83bcabe794ad076a",
-      "bytes": 1946,
+      "sha256": "1aeaf8d2b1eaae954d3f855b2d1509baf9a3c37049487834aca43fe5f29a7efc",
+      "bytes": 1935,
       "canonical_relpath": "fac_input_script/crv13_m7_ce_fg_same.py",
-      "restored_sha256": "c331ef61d293e39775cf705e8d81075c4fa1391fd4e6c07a83bcabe794ad076a",
+      "restored_sha256": "1aeaf8d2b1eaae954d3f855b2d1509baf9a3c37049487834aca43fe5f29a7efc",
       "restore_verified": true
     },
     {
@@ -2186,10 +2186,10 @@
       "asset_id": "script:scripts/run_crv13_m7_reduction_validation.py",
       "path": "scripts/run_crv13_m7_reduction_validation.py",
       "kind": "fac_input_script",
-      "sha256": "1bdfa92d6f3d58d32b1c089ffcd77e8d912f40f7c85fcd96ae71def74257b707",
-      "bytes": 10604,
+      "sha256": "4559dcbb89e76381a4e6ff7fcec55da28d316e8b21b85cbf0707138ebed8843a",
+      "bytes": 10843,
       "canonical_relpath": "fac_input_script/run_crv13_m7_reduction_validation.py",
-      "restored_sha256": "1bdfa92d6f3d58d32b1c089ffcd77e8d912f40f7c85fcd96ae71def74257b707",
+      "restored_sha256": "4559dcbb89e76381a4e6ff7fcec55da28d316e8b21b85cbf0707138ebed8843a",
       "restore_verified": true
     },
     {
@@ -2206,30 +2206,30 @@
       "asset_id": "script:scripts/run_crv13_m7_regression.py",
       "path": "scripts/run_crv13_m7_regression.py",
       "kind": "fac_input_script",
-      "sha256": "117c962ab9873eb14b78fe974dc733327f3735ff6b4eb6777fa0f54491416e35",
-      "bytes": 18974,
+      "sha256": "ab267cac0083b5ffe8f6bc91522421622517306dc092e31c59761e7f22c1cdbd",
+      "bytes": 19014,
       "canonical_relpath": "fac_input_script/run_crv13_m7_regression.py",
-      "restored_sha256": "117c962ab9873eb14b78fe974dc733327f3735ff6b4eb6777fa0f54491416e35",
+      "restored_sha256": "ab267cac0083b5ffe8f6bc91522421622517306dc092e31c59761e7f22c1cdbd",
       "restore_verified": true
     },
     {
       "asset_id": "script:scripts/run_crv13_m7_near_degenerate_sensitivity.py",
       "path": "scripts/run_crv13_m7_near_degenerate_sensitivity.py",
       "kind": "fac_input_script",
-      "sha256": "b9fd45525f18c145193a29b8923705e77d5ba17766aad5a91ac33b61707880fa",
-      "bytes": 7890,
+      "sha256": "5b2a2d2a01dee76c79df12f03d9a7664558dd0f0b1eb25aab687fbf640814562",
+      "bytes": 8004,
       "canonical_relpath": "fac_input_script/run_crv13_m7_near_degenerate_sensitivity.py",
-      "restored_sha256": "b9fd45525f18c145193a29b8923705e77d5ba17766aad5a91ac33b61707880fa",
+      "restored_sha256": "5b2a2d2a01dee76c79df12f03d9a7664558dd0f0b1eb25aab687fbf640814562",
       "restore_verified": true
     },
     {
       "asset_id": "script:scripts/render_crv13_m7_report.py",
       "path": "scripts/render_crv13_m7_report.py",
       "kind": "fac_input_script",
-      "sha256": "dd1703681f9e40593a1f74ba64ca01a0da3b74d0c47594aa5f4c16202201b028",
-      "bytes": 35111,
+      "sha256": "5fe573030fd43f03433a307b705fd9af934e46373248603c80b5024c9c09a03e",
+      "bytes": 36587,
       "canonical_relpath": "fac_input_script/render_crv13_m7_report.py",
-      "restored_sha256": "dd1703681f9e40593a1f74ba64ca01a0da3b74d0c47594aa5f4c16202201b028",
+      "restored_sha256": "5fe573030fd43f03433a307b705fd9af934e46373248603c80b5024c9c09a03e",
       "restore_verified": true
     }
   ],

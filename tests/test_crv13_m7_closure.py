@@ -75,6 +75,8 @@ def test_m7_ar2_tail_preparation_if_present() -> None:
     assert rec["excited_ar2_gap_count"] == 43
     assert rec["by_mechanism"]["radiative"]["process_count"] == 1011
     assert rec["by_mechanism"]["dielectronic"]["process_count"] == 2
+    assert rec["by_mechanism"]["three_body"]["process_count"] == 1005
+    assert ion["ionization_process_count"] == 135
     assert rec["explicit_n_limit"] == 20
     assert rec["tail_status"]["n_gt_20_explicit_states_present"] is False
 
@@ -137,6 +139,12 @@ def test_m7_reduction_and_highprec_if_present() -> None:
         for row in h["samples"].values():
             assert row["missing_from_m6"] == 0 and row["missing_from_hp"] == 0
             assert row["overall_grid_difference_hp_vs_m6"]["count"] > 0
+        top_rows = h.get("pair_rows", [])
+        assert top_rows
+        top = max(top_rows, key=lambda r: r["max_abs_rel_diff_over_grid"])
+        assert top["gap_eV"] > 0.01
+        for sid in ("0", "1"):
+            assert h["samples"][sid]["near_degenerate_max_abs_rel_diff_over_grid"] < h["samples"][sid]["overall_grid_difference_hp_vs_m6"]["max_abs_rel_diff"]
 
 
     nds_path = ROOT / "docs/CRV13_M7_NEAR_DEGENERATE_SENSITIVITY_SUMMARY.json"
@@ -145,10 +153,16 @@ def test_m7_reduction_and_highprec_if_present() -> None:
         assert n["status"] == "PASS_RESEARCH_CANDIDATE"
         assert all(n["checks"].values())
         assert n["model_counts"]["M7E20_gapcut_0p01"]["processes"] < n["model_counts"]["M7E20_full"]["processes"]
-        assert n["removed_excitation_deexcitation_process_count"] > 0
+        assert n["removed_excitation_deexcitation_process_count"] == 8584
+        assert n["removed_pair_count"] == 4292
         assert set(n["key_conditions"]) == {"fixed_Te1.5_ne1e+16", "fixed_Te1.5_ne1e+17", "fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"}
         k17 = n["key_conditions"]["fixed_Te1.5_ne1e+17"]
         assert abs(k17["gapcut_M7E20_vs_M6E20"]["fraction_delta_signed_pp"]["ArI"]) < abs(k17["full_M7E20_vs_M6E20"]["fraction_delta_signed_pp"]["ArI"])
+        cut_criteria = k17["gapcut_M7E20_vs_M6E20"]["criteria"]
+        assert cut_criteria["main_nonweak_line_change_le_10pct"] is True
+        assert cut_criteria["charge_fraction_max_change_pp_le_2"] is False
+        assert cut_criteria["net_high_effective_rate_change_le_10pct"] is False
+        assert k17["gapcut_M7E20_vs_M6E20"]["all_criteria_met"] is False
         assert n["key_conditions"]["fixed_Te1.5_ne1e+18"]["gapcut_M7E20_vs_M6E20"]["all_criteria_met"] is True
         assert n["key_conditions"]["quasineutral_Te1.5"]["gapcut_M7E20_vs_M6E20"]["all_criteria_met"] is True
 
@@ -188,6 +202,7 @@ def test_m7_assets_and_report_if_present() -> None:
     report = ROOT / "docs/CRV13_M7_REPORT.zh.md"
     assert report.is_file()
     text = report.read_text(encoding="utf-8")
+    assert f"{m['total_bytes']:,}" in text
     for phrase in ("M7-01", "M7-02", "M7-03", "M7-04", "M7-05", "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE", "不构成实验验证", "42,567", "rad:ArI:T12->ArI:T04", "近简并敏感性"):
         assert phrase in text
     for marker in ("{key17", "{asm[", "{reg[", "{red[", "{control[", ":+.1f"):

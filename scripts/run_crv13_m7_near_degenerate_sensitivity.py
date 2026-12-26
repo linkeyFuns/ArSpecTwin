@@ -56,7 +56,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         gap = abs(float(levels[proc.to_level_id].energy_eV) - float(levels[proc.from_level_id].energy_eV))
         if gap < GAP_CUT_EV:
             removed_ids.add(proc.process_id)
-            removed_pairs.add((proc.from_level_id, proc.to_level_id))
+            removed_pairs.add(tuple(sorted((proc.from_level_id, proc.to_level_id))))
     cut_processes = [p for p in m7e20.processes if p.process_id not in removed_ids]
     snapshot = m7e20.snapshot.model_copy(update={"snapshot_id": str(m7e20.snapshot.snapshot_id) + "-gapcut-0p01"})
     gapcut = m7e20.model_copy(update={"snapshot": snapshot, "processes": cut_processes})
@@ -87,6 +87,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 "main_nonweak_line_max_abs_relative_change": full_row["main_nonweak_line_max_abs_relative_change"],
                 "net_high_effective_rate_abs_relative_change": full_row["net_high_effective_rate_abs_relative_change"],
                 "net_high_flux_delta_over_gross_exchange": full_row["net_high_flux_delta_over_gross_exchange"],
+                "criteria": full_row["criteria"],
                 "all_criteria_met": full_row["all_criteria_met"],
             },
             "gapcut_M7E20_vs_M6E20": {
@@ -96,6 +97,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
                 "main_nonweak_line_max_abs_relative_change": cut_row["main_nonweak_line_max_abs_relative_change"],
                 "net_high_effective_rate_abs_relative_change": cut_row["net_high_effective_rate_abs_relative_change"],
                 "net_high_flux_delta_over_gross_exchange": cut_row["net_high_flux_delta_over_gross_exchange"],
+                "criteria": cut_row["criteria"],
                 "all_criteria_met": cut_row["all_criteria_met"],
             },
         }

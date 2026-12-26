@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M7-04 reduced-model validation: exact elimination reference, reduction error and lost exchange flux",
   "date": "2026-12-26",
-  "run_id": "ec734b3ab821",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m7_reduction_validation-ec734b3ab821",
-  "elapsed_s": 113.28956860001199,
+  "run_id": "494bcfa02d2b",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_reduction_validation-494bcfa02d2b",
+  "elapsed_s": 112.70737489999738,
   "research_only": true,
   "production_admission": false,
   "explicit_model": "M7E20_unified_explicit",
