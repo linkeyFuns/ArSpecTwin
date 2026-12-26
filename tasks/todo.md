@@ -4692,3 +4692,20 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 紧凑/分组结构省略低态组态导致自重叠最低 0.701；chunk1 跨结构速率中位差 1.43%、p95 30.1%；bf/fb 弱块最大相对差 15–35%；公平 A 仍 3/12；HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE 未算；低能 DR 终态无本地可靠数据；生产求解器仍为线性插值；冻结 M4 摘要/模型未改，M5 修正模型仅为研究候选。
 ### 接续计划
 - 任务与起始提交：M5 审查固定提交 c03d563（审查后修复 9f2338f，最终文档提交见分支 HEAD）｜全新只读审查会话｜核对 M5 公平对照/身份修正/审计与资产哈希并闭合 Critical/Required｜下一轮按 M5-02 独立速率敏感性继续评估剩余高态间 CE 类（HI_SPD↔HI_FG、HI_SPD 内部、HI_FG 内部）或对 9g 类近简并态扩展更高精度结构/混合核验；仍不扩展 n>20、不宣称 v1.3 收敛。
+
+## 2026-12-26 CR v1.3 M6 高态碰撞数据闭合与统一模型回归
+
+### 改动
+- 新增 `scripts/run_crv13_m6_missing_priority.py`、`run_crv13_m6_deviation_repair.py`、`run_crv13_m6_unified_assembly.py`、`run_crv13_m6_regression.py`、`run_crv13_m6_assets.py`、`render_crv13_m6_report.py`；新增 FAC 输入 `scripts/fac_inputs/crv13_m6_ce_spd.py`、`crv13_m6_ce_fg.py`、`crv13_m6_ce_fg_pair.py`、`crv13_m6_ce_fgspd.py`、`crv13_m6_ce_low.py` 与运行脚本 `run_crv13_m6_*.sh`、`crv13_m6_resume_watcher.sh`；`cr_superlevel_reduction.py` 新增可选 `drop_direction_conflicts`；新增测试 `tests/test_crv13_m6_closure.py`；新增 M6 摘要、报告与资产清单；同步 README/ARCHITECTURE/project_status/plan/TASKS。
+### 能力
+- M5E20 缺失对重筛与截断公共数据核对；29 个分块 FAC CE（s/p/d 跨段、FG 内部跨组态、高优先 FG↔s/p/d、低态）与续算；ArII/ArIII 498 对详细平衡偏离修复；M6 统一显式/约化模型装配；11 模型 12 工况回归、公平 A/B 段、修复/新 CE 分离、通道批次边际影响与净通量相消诊断。
+### 命令与结果
+- WSL `bash scripts/fac_inputs/run_crv13_m6_all.sh` 与 `run_crv13_m6_missing_jobs.sh`：29 个源结构全部完成（25 主分块 + fg6 拆 5 个单组态对）。
+- 运行 `run_crv13_m6_missing_priority`、`run_crv13_m6_deviation_repair`、`run_crv13_m6_unified_assembly`、`run_crv13_m6_regression`、`run_crv13_m6_assets`、`render_crv13_m6_report`：均 `PASS_RESEARCH_CANDIDATE`。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m6_closure.py tests/test_crv13_m5_closure.py tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q --no-header`：51 passed；ruff/mypy/19 守卫/教材检查与全量回归见收尾记录。
+### 科学影响
+- 固定 n≤20 内新增 38,889 对 FAC CE（M6E20 174,833 过程）；M5→M6 显式关键工况 ArI 变化 -0.287pp（Te1.5 ne1e17）、-0.915pp（Te1.5 ne1e18）、-1.199pp（准中性），小于 M4 高态间碰撞效应（-2.86/-8.33/-9.96pp），整体边际减小；Te1.5 ne1e17 仍为主要阻塞工况（主非弱线 36.3% 超 10%）；公平 A 显式由 M5 3/12 变为 1/12，v1.3 未收敛；约化模型因方向冲突丢弃 18 过程且 M5→M6 约化差异大（显式为主证据）。
+### 已知问题与未运行项
+- 剩余缺失约 42,582 对（HI_SPD 内部 16,770、其余 FG 组态↔s/p/d 24,960、FG 同组态 792、低态 46、LOW→HI_FG 14）；高角动量 FG 分块耗时显著，fg6 拆分为 5 个单组态对分块；M6A 修复为理论一致化变体；约化模型 18 方向冲突；低能 DR 终态、n>20、RR 尾部、Ar II 激发态电离与实验未闭合；生产求解器仍线性插值。
+### 接续计划
+- 任务与起始提交：M6 固定提交（提交后填写）｜全新只读审查会话｜核对 M6 FAC 分块覆盖、映射、偏离修复、统一模型、回归与资产哈希并闭合 Critical/Required｜下一轮按 M6 覆盖表继续剩余高态碰撞（HI_SPD 内部、其余 FG↔s/p/d、FG 同组态）并优先解决 Te1.5 ne1e17 主非弱线阻塞与约化模型方向冲突；仍不扩展 n>20、不宣称 v1.3 收敛。

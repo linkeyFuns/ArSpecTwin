@@ -371,3 +371,7 @@ L0 数值边界由 Pydantic 契约派生，经 OpenAPI 生成到 TypeScript。L6
 ## 18. CR v1.3 M5 公平截断对照、能级身份混合证据与修正模型审计（2026-12-26）
 
 `scripts/run_crv13_m5_fair_cutoff.py` 构造注册 C10 + 与 M4 完全相同的 24768 条高态间 CE 的 `C10_n10_hh_fair`（300 态/42975 过程）并重跑 12 工况；`scripts/fac_inputs/crv13_m5_split_basis_probe.py` 在 WSL FAC 中重建 split 结构 BasisTable；`scripts/run_crv13_m5_level_identity.py` 比对紧凑/分组结构与 505 级 fast 结构的混合重叠，发现并闭合 split group-2 的 9g J=8 r2/r3 互换，并核验 38 个跨序块、打印公式/单位、bf/fb 参数顺序与 chunk1 全结构 vs 分组子结构速率；`scripts/run_crv13_m5_corrected_assembly.py` 生成修正模型 M5E20/M5E15/M5R20/M5R15（96 对/192 条过程变化，冻结 M4 不改）；`scripts/run_crv13_m5_detailed_balance_m4.py`、M3 精确消元 CLI（M5 模型）与 `scripts/run_crv13_m5_dr_audit_m4.py` 在修正模型上重算审计，DR 与 RR 按 ArII→ArI / ArIII→ArII 分解；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。详见 [M5 报告](CRV13_M5_REPORT.zh.md)。
+
+## 19. CR v1.3 M6 高态碰撞数据闭合与统一模型回归（2026-12-26）
+
+`scripts/run_crv13_m6_missing_priority.py` 在 M5E20 上重筛缺失对（81,471）并核对截断公共数据；`scripts/fac_inputs/crv13_m6_ce_spd.py`、`crv13_m6_ce_fg.py`、`crv13_m6_ce_fg_pair.py`、`crv13_m6_ce_fgspd.py`、`crv13_m6_ce_low.py` 与 `run_crv13_m6_*.sh` 在 WSL FAC 中分块计算 38,889 对（29 个源结构、可续算）；`scripts/run_crv13_m6_deviation_repair.py` 审计 498 对 ArII/ArIII 详细平衡偏离并以详细平衡重建退激发生成 M6A 修复模型；`scripts/run_crv13_m6_unified_assembly.py` 以混合重叠映射装配 M6E15/M6E20 并统计权重约化 M6R15/M6R20（`cr_superlevel_reduction.py` 可选 `drop_direction_conflicts` 处理交错带方向冲突 18 个）；`scripts/run_crv13_m6_regression.py` 重算 11 个模型 12 工况并给出公平 A/B 段、M5→M6、修复/新 CE 分离、通道批次边际影响与净通量相消诊断；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。详见 [M6 报告](CRV13_M6_REPORT.zh.md)。

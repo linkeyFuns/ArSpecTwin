@@ -64,9 +64,11 @@ def aggregate_bands_to_superlevels(
     source_version: str,
     selected_super_ids: set[str] | None = None,
     degeneracy_override: dict[str, int] | None = None,
+    drop_direction_conflicts: bool = False,
 ) -> tuple[AtomicKineticDataset, dict[str, Any]]:
     """Build the superlevel-reduced dataset from an explicit-band dataset and the 306-state base."""
     base_levels = list(base.snapshot.levels)
+    base_energy = {lv.level_id: float(lv.energy_eV) for lv in base_levels}
     super_configs = {
         lv.level_id: str(lv.configuration)
         for lv in base_levels
@@ -176,9 +178,18 @@ def aggregate_bands_to_superlevels(
         note="CR v1.3 M2 superlevel-reduced aggregate of explicit n=11-20 s/p/d FAC channels; research only",
     )
     reduced_processes: list[KineticProcess] = []
+    direction_conflict_processes = 0
     for (m_from, m_to, kind, mech), values in sorted(value_accumulator.items()):
         if not np.any(values > 0):
             continue
+        if drop_direction_conflicts and kind in ("excitation", "deexcitation"):
+            e_from = base_energy.get(m_from)
+            e_to = base_energy.get(m_to)
+            if e_from is not None and e_to is not None:
+                gap = e_to - e_from
+                if (kind == "excitation" and gap <= 0.0) or (kind == "deexcitation" and gap >= 0.0):
+                    direction_conflict_processes += 1
+                    continue
         quantity_name, unit_name = meta_by_key[(m_from, m_to, kind, mech)]
         reduced_processes.append(KineticProcess(
             process_id=f"crv13_super_reduced_{kind}_{mech}:{m_from}->{m_to}",
@@ -210,5 +221,6 @@ def aggregate_bands_to_superlevels(
         "group_state_counts": {target: len(members) for target, members in group_members.items()},
         "reduced_transition_count": len(reduced_transitions),
         "reduced_process_count": len(reduced_processes),
+        "direction_conflict_processes_dropped": direction_conflict_processes,
     }
     return dataset, meta
