@@ -71,6 +71,7 @@
 | CR v1.3 M2–M3 | [CRV13_M2_M3_REPORT.zh.md](./CRV13_M2_M3_REPORT.zh.md) · [M2 装配摘要](./CRV13_M2_ASSEMBLY_SUMMARY.json) · [M3 回归摘要](./CRV13_M3_REGRESSION_SUMMARY.json) | 完整 11 组低态 FAC CE（26260 对）、19p/20p 混合重叠映射、电离/TBR/辐射审计、精确稳态约化、同源截断 A/B 段回归与资产清单 |
 | CR v1.3 M4 | [CRV13_M4_REPORT.zh.md](./CRV13_M4_REPORT.zh.md) · [M4 装配摘要](./CRV13_M4_HIGHHIGH_ASSEMBLY_SUMMARY.json) · [M4 回归摘要](./CRV13_M4_REGRESSION_SUMMARY.json) | HI_BASE↔HI_FG 12,384 对高态间 FAC CE、六组控制对照、M2 数据精确约化/详细平衡、低能 DR 终态审计与 M4 12 工况回归 |
 | CR v1.3 M5 | [CRV13_M5_REPORT.zh.md](./CRV13_M5_REPORT.zh.md) · [M5 修正装配](./CRV13_M5_CORRECTED_ASSEMBLY_SUMMARY.json) · [M5 公平截断摘要](./CRV13_M5_FAIR_CUTOFF_SUMMARY.json) · [M5 身份证据](./CRV13_M5_LEVEL_IDENTITY_SUMMARY.json) | 含同源高态间碰撞的 C10_hh 公平截断对照、BasisTable 混合重叠能级身份核验与 9g J=8 修正装配、打印公式/bf-fb/chunk1 跨结构速率核验、M5 修正模型精确消元/详细平衡/DR 物种分解 |
+| CR v1.3 M6 | [CRV13_M6_REPORT.zh.md](./CRV13_M6_REPORT.zh.md) · [M6 缺失筛选](./CRV13_M6_MISSING_PRIORITY_SUMMARY.json) · [M6 偏离修复](./CRV13_M6_DEVIATION_REPAIR_SUMMARY.json) · [M6 统一装配](./CRV13_M6_UNIFIED_ASSEMBLY_SUMMARY.json) · [M6 回归](./CRV13_M6_REGRESSION_SUMMARY.json) | 38,889 对新增 FAC CE（s/p/d 跨段、FG 跨组态内部、高优先 FG↔s/p/d、低态）、498 对 ArII/ArIII 偏离修复、M6 统一模型与 12 工况/边际影响/净通量相消回归 |
 
 ---
 
