@@ -1066,7 +1066,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 交付：报告 `docs/CRV13_M5_REPORT.zh.md`、资产清单 `docs/CRV13_M5_ASSET_MANIFEST.json`（40 项、597641523 字节、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m5_closure.py` 8 项与冻结 M4/CR 测试共 45 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；公平 A 仍 3/12；低能 DR 终态无本地可靠数据；bf/fb 弱块与 chunk1 跨结构速率结构敏感性；n>20 尾部；实验 E4–E6。
 - [ ] 收尾：全量回归、独立只读审查与 PR。
-
+
 ## 2026-12-26 CR v1.3 M6 高态碰撞数据闭合与统一模型回归状态
 
 - [x] M6-01 重筛与公共数据：M5E20 505 态 127,260 对中现有 45,789、缺失 81,471；M2E20 激发过程 46,880；M5E15 70,015 条全在 M5E20 且一致，C10_hh 24,768 条高态间过程与 M5E20 一致；`docs/CRV13_M6_MISSING_PRIORITY_SUMMARY.json`。

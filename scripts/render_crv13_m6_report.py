@@ -83,7 +83,7 @@ def main() -> int:
     lines += ["Te1.5 ne1e17 优先级代理前 8（代理量，仅用于 FAC 优先级排序）：", ""]
     lines += _table(["下态类", "上态类", "缺失对数", "代理通量 (m^-3 s^-1)", "代理/既有总损失"], [[r["from_class"], r["to_class"], r["missing_pairs"], f"{r['proxy_flux_boltzmann_weighted_m-3_s-1']:.3e}", f"{r['proxy_to_existing_total_loss_ratio']:.4f}"] for r in prio["conditions"][key_fixed17]["class_pair_priority"][:8]])
     lines += [
-        f"- 截断公共数据：M5E15 与 M5E20 共享 430 态能级一致={common['shared_levels_identical']}、M5E15 的 {common['common_process_count']} 条过程全在 M5E20 且数值一致={common['common_process_values_identical']}/全包含={common['m5e15_processes_all_in_m5e20']}；C10_hh 与 M5E20 共享 300 态、24,768 条高态间过程数值一致={common['c10hh_vs_m5e20_common_highhigh_identical']}。",
+        f"- 截断公共数据：M5E15 与 M5E20 共享 430 态能级一致={'是' if common['shared_levels_identical'] else '否'}、M5E15 的 {common['common_process_count']} 条过程全在 M5E20 且数值一致={'是' if common['common_process_values_identical'] else '否'}/全包含={'是' if common['m5e15_processes_all_in_m5e20'] else '否'}；C10_hh 与 M5E20 共享 300 态、24,768 条高态间过程数值一致={'是' if common['c10hh_vs_m5e20_common_highhigh_identical'] else '否'}。",
         "",
         "## 3. M6-02/M6-03 新增 FAC 碰撞速率与装配",
         "",
@@ -116,7 +116,7 @@ def main() -> int:
     impact_rows = []
     for model_type in ("explicit", "reduced"):
         for cond, item in repair["repair_impact_vs_m5"][model_type].items():
-            impact_rows.append([model_type, cond, f"{item['fraction_delta_signed_pp']['ArI']:+.4f}", f"{item['charge_fraction_max_abs_change_pp']:.4f}", _pct(item["visible_NIR_abs_relative_change"], 3), _pct(item["net_high_effective_rate_abs_relative_change"], 3), item["all_criteria_met"]])
+            impact_rows.append([model_type, cond, f"{item['fraction_delta_signed_pp']['ArI']:+.4f}", f"{item['charge_fraction_max_abs_change_pp']:.4f}", _pct(item["visible_NIR_abs_relative_change"], 3), _pct(item["net_high_effective_rate_abs_relative_change"], 3), "是" if item["all_criteria_met"] else "否"])
     lines += _table(["模型", "工况", "ArI Δ(pp)", "最大|分数差|(pp)", "可见谱线|Δ|", "净高态率|Δ|", "判据"], impact_rows)
     lines += [
         f"- 修复后节点一致配对增加 498（M5E20 46,382→{repair['repaired_models_meta']['M5E20_hh_explicit']['consistent_pair_count_after']}），M5R20 仅保留 606 聚合有效过程偏离；最大节点误差 {repair['repaired_models_meta']['M5E20_hh_explicit']['max_grid_relative_error_after']:.1e}。修复方法为显式一致化重建（保留原 source id，snapshot 加后缀），不伪造新实验数据。",
@@ -149,10 +149,10 @@ def main() -> int:
             item = sens_key.get(c)
             if item is None:
                 continue
-            sens_rows.append([c, f"{item['without_near_degenerate_ArI_pp']:+.3f}", f"{item['full_new_ce_ArI_pp']:+.3f}", f"{item['near_degenerate_contribution_ArI_pp']:+.3f}", _pct(item["without_near_degenerate_mainline_change"], 1), _pct(item["full_new_ce_mainline_change"], 1), item["without_near_degenerate_all_criteria_met"], item["full_new_ce_all_criteria_met"]])
+            sens_rows.append([c, f"{item['without_near_degenerate_ArI_pp']:+.3f}", f"{item['full_new_ce_ArI_pp']:+.3f}", f"{item['near_degenerate_contribution_ArI_pp']:+.3f}", _pct(item["without_near_degenerate_mainline_change"], 1), _pct(item["full_new_ce_mainline_change"], 1), "是" if item["without_near_degenerate_all_criteria_met"] else "否", "是" if item["full_new_ce_all_criteria_met"] else "否"])
         lines += _table(["工况", "无近简并新 CE ArI Δ(pp)", "全量新 CE ArI Δ(pp)", "近简并贡献 ArI Δ(pp)", "无近简并主非弱线|Δ|", "全量主非弱线|Δ|", "无近简并判据", "全量判据"], sens_rows)
     lines += [
-        f"- 净通量相消诊断（相对净高态率误差 >10% 且净通量绝对误差/总交换 <1% 的工况标为相消放大）：{reg['relative_vs_absolute_net_flux_diagnosis']['M5_to_M6_explicit_M5E20_to_M6E20']['cancellation_amplified_conditions']}（显式 M5→M6）；{reg['relative_vs_absolute_net_flux_diagnosis']['M5_to_M6_reduced_M5R20_to_M6R20']['cancellation_amplified_conditions']}（约化 M5→M6）。",
+        "- 净通量相消诊断（相对净高态率误差 >10% 且净通量绝对误差/总交换 <1% 的工况标为相消放大）：" + (", ".join(reg['relative_vs_absolute_net_flux_diagnosis']['M5_to_M6_explicit_M5E20_to_M6E20']['cancellation_amplified_conditions']) or "无") + "（显式 M5→M6）；" + (", ".join(reg['relative_vs_absolute_net_flux_diagnosis']['M5_to_M6_reduced_M5R20_to_M6R20']['cancellation_amplified_conditions']) or "无") + "（约化 M5→M6）。",
         "- 上一轮高态间碰撞参考（M4 HH CE，显式关键工况 ArI Δ(pp)）：" + ", ".join(f"{k}={v['fraction_delta_signed_pp']['ArI']:+.3f}" for k, v in (reg.get("previous_round_reference", {}).get("m4_hh_effect_key_conditions") or {}).items()) + "。",
         ("近简并敏感性结论：剔除 <0.01 eV 新对后 Te1.5 ne1e17 ArI 变化 {:+.3f} pp、主非弱线 {:.1f}%（全量 {:+.3f} pp / {:.1f}%）；Te1.5 ne1e18 与准中性在剔除近简并对后仍分别 {:+.3f}/{:+.3f} pp 且判据通过；主阻塞结论不由近简并巨速率单独造成。".format(sens_key[key_fixed17]['without_near_degenerate_ArI_pp'], sens_key[key_fixed17]['without_near_degenerate_mainline_change']*100, sens_key[key_fixed17]['full_new_ce_ArI_pp'], sens_key[key_fixed17]['full_new_ce_mainline_change']*100, sens_key[key_fixed18]['without_near_degenerate_ArI_pp'], sens_key[key_quasi]['without_near_degenerate_ArI_pp']) if sens_key else "近简并敏感性数据缺失"),
         "",

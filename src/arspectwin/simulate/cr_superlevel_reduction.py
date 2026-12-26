@@ -133,7 +133,6 @@ def aggregate_bands_to_superlevels(
             internal_transitions += 1
             continue
         rad_accumulator[(m_up, m_lo)] += source_weight(up) * float(tr.einstein_a_s)
-    base_energy = {lv.level_id: float(lv.energy_eV) for lv in base_levels}
     reduced_transitions: list[Transition] = []
     nonpositive_gap_transitions = 0
     for (m_up, m_lo), a_value in sorted(rad_accumulator.items()):
