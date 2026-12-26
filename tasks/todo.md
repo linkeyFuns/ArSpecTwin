@@ -4702,11 +4702,11 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### 命令与结果
 - WSL `bash scripts/fac_inputs/run_crv13_m6_all.sh` 与 `run_crv13_m6_missing_jobs.sh`：29 个源结构全部完成（25 主分块 + fg6 拆 5 个单组态对）。
 - 运行 `run_crv13_m6_missing_priority`、`run_crv13_m6_deviation_repair`、`run_crv13_m6_unified_assembly`、`run_crv13_m6_regression`、`run_crv13_m6_assets`、`render_crv13_m6_report`：均 `PASS_RESEARCH_CANDIDATE`。
-- 独立只读审查（固定 9d08540）：1 Critical / 3 Required（C1 约化丢失 43,786 条非映射显式过程、R1 反转能序详细平衡系数方向、R2 近简并巨速率未披露/敏感性、R3 报告 FGSPD 计数 0）与 Minors；修复：约化保留 61,993 条非映射过程（M6R20 63,835、M6R15 62,905）、24 个 M6 反转块改用 g_high/g_low 并反算核验、新增近简并审计与 M6E20_gapcut_0p01 敏感性模型、报告计数/格式修复；见收尾复核记录。
-- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m6_closure.py tests/test_crv13_m5_closure.py tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q --no-header`：51 passed；ruff/mypy/19 守卫/教材检查与全量回归见收尾记录。
+- 独立只读审查（固定 9d08540）：1 Critical / 3 Required（C1 约化丢失 43,786 条非映射显式过程、R1 反转能序详细平衡系数方向、R2 近简并巨速率未披露/敏感性、R3 报告 FGSPD 计数 0）与 Minors；修复提交 `0e889f6`（约化保留 61,993 条非映射过程、M6R20 63,835/M6R15 62,905、24 个 M6 反转块改用 g_high/g_low 并反算核验 4.0e-16、近简并审计与 M6E20_gapcut_0p01 敏感性模型、报告计数/格式修复）；复核（固定 0e889f6）仅要求清理报告布尔/列表与重复赋值，清理于 `fbb3df0` 后最终复核 APPROVE。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m6_closure.py tests/test_crv13_m5_closure.py tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q --no-header`：51 passed；全量 CI 等价 `pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"`：3951 passed、38 skipped、420 deselected、6 warnings（1375.16 s）；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过。
 ### 科学影响
 - 固定 n≤20 内新增 38,889 对 FAC CE（M6E20 174,833 过程）；M5→M6 显式关键工况 ArI 变化 -0.285pp（Te1.5 ne1e17，主非弱线 36.4% 仍超 10%）、-0.916pp（Te1.5 ne1e18）、-1.199pp（准中性），整体小于 M4 高态间碰撞效应（-2.86/-8.33/-9.96pp）；Te1.5 ne1e17 仍为主要阻塞工况；近简并敏感性显示剔除 <0.01 eV 新对后 Te1.5 ne1e17 主非弱线 35.6% 仍超 10%、ne1e18/quasi 仍通过，主结论不由巨速率单独造成；公平 A 显式由 M5 3/12 变为 1/12，v1.3 未收敛；约化 M6R20 在 Te1.5 ne1e18/准中性通过但 Te1.5 ne1e17 +7.005pp 未过（低密度约化偏差）。
 ### 已知问题与未运行项
 - 剩余缺失约 42,582 对（HI_SPD 内部 16,770、其余 FG 组态↔s/p/d 24,960、FG 同组态 792、低态 46、LOW→HI_FG 14）；近简并高 Rydberg 速率对能隙敏感（主模型保留、敏感性已列）；冻结 M4/M5 既有 38 个反转块未改写；约化 R20 18 个方向冲突与低密度约化偏差；M6A 修复为理论一致化变体；低能 DR 终态、n>20、RR 尾部、Ar II 激发态电离与实验未闭合；生产求解器仍线性插值。
 ### 接续计划
-- 任务与起始提交：M6 审查固定提交 9d08540（审查修复提交见 git log）｜全新只读审查会话｜核对 M6 FAC 分块覆盖、映射、偏离修复、统一/约化模型、回归与资产哈希并闭合 Critical/Required｜下一轮按 M6 覆盖表继续剩余高态碰撞（HI_SPD 内部、其余 FG↔s/p/d、FG 同组态）并优先解决 Te1.5 ne1e17 主非弱线阻塞、低密度约化方向冲突/约化偏差与近简并速率全结构对照；仍不扩展 n>20、不宣称 v1.3 收敛。
+- 任务与起始提交：M6 审查固定提交 9d08540（修复 0e889f6，最终文档 fbb3df0；复核 APPROVE）｜全新只读审查会话｜核对 M6 FAC 分块覆盖、映射、偏离修复、统一/约化模型、回归与资产哈希并闭合 Critical/Required｜下一轮按 M6 覆盖表继续剩余高态碰撞（HI_SPD 内部、其余 FG↔s/p/d、FG 同组态）并优先解决 Te1.5 ne1e17 主非弱线阻塞、低密度约化方向冲突/约化偏差与近简并速率全结构对照；仍不扩展 n>20、不宣称 v1.3 收敛。
