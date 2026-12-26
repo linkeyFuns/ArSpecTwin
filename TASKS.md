@@ -1087,3 +1087,11 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 交付：报告 `docs/CRV13_M7_REPORT.zh.md`、资产清单 `docs/CRV13_M7_ASSET_MANIFEST.json`（221 项、1,737,782,839 字节，隔离恢复 SHA-256 全一致）、`tests/test_crv13_m7_closure.py` 8 项；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：近简并速率结构敏感性（高精度完整结构对照仅 2 个小样本；需更完整结构/方法复核）、约化低密度偏差与方向冲突聚合丢失、低态剩余 15 对无正速率块/零速率（14 4s(J=0)→FG + 1 4s–4p）、Ar II 激发态电离 35 态缺口、RR/DR n>20 尾部与 43 激发态母态/DR 终态分布、实验 E4–E6；M6E20 冻结模型保留原 38 个继承反转块。
 - [x] 收尾：全量 CI 等价 pytest 3959 passed/38 skipped/420 deselected/6 warnings in 1360.52 s；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过；二次只读复核 23edfee APPROVE；PR 基于 codex/crv13-m6-collision-closure。
+## 2026-12-26 CR v1.3 M8 复合/电离尾部闭合、DR 终态约束与物理验收状态
+
+- [x] M8-01 Ar II 激发态电离闭合：从 AKD-68 密网格 Ar II 121 级 CI 与新增密网格 3s3p6(T03) FAC CI 闭合 22/35 个 M7 缺口态（8 个 4s、13 个 4p、T03）；配置+2J+多重态能量序映射唯一；Te=2 eV FAC/基线总率比 0.086–4.250（中位 3.756）；保留 ArIII 分支份额并重建 54 条配对 TBR（12 条基线无 TBR 分支记录且不伪造），基线/新 TBR 回算误差 2.04e-9/0；模型 M8E20_fac_ar2_ionization 560 态/259,967 过程；关键工况相对 M7E20 最大电荷变化 0.00116 pp、全部判据通过；剩余 13 个高价 3d/5s/4d 缺口态保留；`docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json`。
+- [x] M8-02 高 n RR 尾部：FAC 聚焦结构完成 n=21..26 s/p/d（18 组态正块）；Te=2 eV 尾部 RR 4.995e-20 m^3/s（Te1.5 7.480e-20、Te3 2.846e-20），占 AKD-97 tier15 的 10.03%；n=21..26 对数斜率 -0.0419；n=27..30 在聚焦结构中能级高于 Ar II 3p5（~16.6 vs 14.5 eV）无 RR 块，记录为数值边界；高-l f/g/h/i 尾部仍开放，未外推、未改写 CR 模型；`docs/CRV13_M8_RR_TAIL_SUMMARY.json`。
+- [x] M8-03 DR 终态约束：本地无 ADF09 态分辨数据（adf09=false），保持 Arnold 2017 每母态总率约束；A 基态 ArI:T01、B 4s 统计分配（T02–T05）、C 4p 统计分配（T06–T15）三情景每母态 DR 通量最大相对守恒误差 ≤2.09e-16；关键工况 ArI 最大变化 B -0.00249 pp/C -0.00598 pp，全部判据通过；终态分配敏感性已量化且不伪造分支；`docs/CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json`。
+- [x] 交付：报告 `docs/CRV13_M8_REPORT.zh.md`、资产清单 `docs/CRV13_M8_ASSET_MANIFEST.json`（14 项、468,323,743 字节，隔离恢复 SHA-256 全一致）、`tests/test_crv13_m8_closure.py` 5 项；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
+- [ ] 未闭合：13 个 Ar II 电离缺口态（T17/T18/T19/T22/T23 + 8 个 AKD87 5s/4d）、4s/4p 研究候选身份复核、RR n≥27 与高-l f/g/h/i 尾部、M8 聚焦结构 vs 完整结构速率对照、无本地 ADF09 终态分辨数据、实验 E4–E6。
+- [ ] 收尾：全量回归、独立只读审查与 PR。

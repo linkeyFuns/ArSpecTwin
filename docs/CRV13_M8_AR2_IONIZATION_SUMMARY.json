@@ -1,0 +1,594 @@
+{
+  "milestone": "CR v1.3 M8-01 Ar II excited-state ionization closure from dense-grid local FAC CI data",
+  "date": "2026-12-26",
+  "run_id": "1e8e28d38d69",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-1e8e28d38d69",
+  "elapsed_s": 183.52972029999364,
+  "research_only": true,
+  "production_admission": false,
+  "inputs": {
+    "dense_ar2_lev": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.lev",
+    "dense_ar2_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.cir",
+    "dense_ar2_cir_sha256": "c714396ade41cae21a5447c46faf241404a0a72ed472e132a7cf4f598abb7cfc",
+    "dense_ar2_lev_sha256": "344adaa883ba65e9ae310748234aa29d8e16f712c26c66caf25e40f82309ab55",
+    "t03_lev": "outputs/crv13_m8_fac/ar2_t03/t03.lev",
+    "t03_cir": "outputs/crv13_m8_fac/ar2_t03/t03.cir",
+    "t03_cir_sha256": "d5235faf01bc154e3e2f62aa2afc5bcff237658665efc49b7152b245cf60fd03",
+    "t03_script": "scripts/fac_inputs/crv13_m8_ar2_t03_ci.py",
+    "dense_block_count": 504,
+    "t03_block_count": 7
+  },
+  "mapping": {
+    "method": "configuration + 2J group energy order; 4p uses lowest per-J levels; T03 unique 3s1 dense CI level",
+    "mapped_state_count": 22,
+    "rows_preview": [
+      {
+        "state_id": "ArII:T10",
+        "configuration": "3s2.3p4.(3P).4s",
+        "two_j": 1,
+        "model_energy_eV": 16.81247225,
+        "fac_index": 4,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 15.9909514,
+        "energy_difference_model_minus_fac_eV": 0.8215208499999989,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T12",
+        "configuration": "3s2.3p4.(3P).4s",
+        "two_j": 1,
+        "model_energy_eV": 17.265833524,
+        "fac_index": 10,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 16.6403399,
+        "energy_difference_model_minus_fac_eV": 0.6254936240000006,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T33",
+        "configuration": "3s2.3p4.(1S).4s",
+        "two_j": 1,
+        "model_energy_eV": 20.74354606,
+        "fac_index": 48,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 21.0077724,
+        "energy_difference_model_minus_fac_eV": -0.26422634000000045,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T09",
+        "configuration": "3s2.3p4.(3P).4s",
+        "two_j": 3,
+        "model_energy_eV": 16.74852891,
+        "fac_index": 3,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 15.9064132,
+        "energy_difference_model_minus_fac_eV": 0.8421157100000016,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T11",
+        "configuration": "3s2.3p4.(3P).4s",
+        "two_j": 3,
+        "model_energy_eV": 17.140027439,
+        "fac_index": 9,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 16.5093385,
+        "energy_difference_model_minus_fac_eV": 0.6306889390000023,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T20",
+        "configuration": "3s2.3p4.(1D).4s",
+        "two_j": 3,
+        "model_energy_eV": 18.426549103,
+        "fac_index": 18,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 17.7886074,
+        "energy_difference_model_minus_fac_eV": 0.6379417029999992,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T08",
+        "configuration": "3s2.3p4.(3P).4s",
+        "two_j": 5,
+        "model_energy_eV": 16.64385439,
+        "fac_index": 2,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 15.8128061,
+        "energy_difference_model_minus_fac_eV": 0.8310482900000018,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T21",
+        "configuration": "3s2.3p4.(1D).4s",
+        "two_j": 5,
+        "model_energy_eV": 18.454114013,
+        "fac_index": 19,
+        "fac_configuration": "3p4.4s1",
+        "fac_energy_eV": 17.8009941,
+        "energy_difference_model_minus_fac_eV": 0.6531199130000012,
+        "mapping_method": "4s 2J-group energy order; FAC lowest levels per J selected=False"
+      },
+      {
+        "state_id": "ArII:T26",
+        "configuration": "3s2.3p4.(3P).4p",
+        "two_j": 1,
+        "model_energy_eV": 19.3053449,
+        "fac_index": 26,
+        "fac_configuration": "3p4.4p1",
+        "fac_energy_eV": 18.2792385,
+        "energy_difference_model_minus_fac_eV": 1.0261063999999998,
+        "mapping_method": "4p 2J-group energy order; FAC lowest levels per J selected=True"
+      },
+      {
+        "state_id": "ArII:T30",
+        "configuration": "3s2.3p4.(3P).4p",
+        "two_j": 1,
+        "model_energy_eV": 19.64258207,
+        "fac_index": 32,
+        "fac_configuration": "3p4.4p1",
+        "fac_energy_eV": 18.6811886,
+        "energy_difference_model_minus_fac_eV": 0.9613934700000009,
+        "mapping_method": "4p 2J-group energy order; FAC lowest levels per J selected=True"
+      }
+    ]
+  },
+  "closed_states": [
+    "ArII:AKD87_4P2D32",
+    "ArII:AKD87_4P2P12",
+    "ArII:AKD87_4P2P32",
+    "ArII:T03",
+    "ArII:T08",
+    "ArII:T09",
+    "ArII:T10",
+    "ArII:T11",
+    "ArII:T12",
+    "ArII:T20",
+    "ArII:T21",
+    "ArII:T24",
+    "ArII:T25",
+    "ArII:T26",
+    "ArII:T27",
+    "ArII:T28",
+    "ArII:T29",
+    "ArII:T30",
+    "ArII:T31",
+    "ArII:T32",
+    "ArII:T33",
+    "ArII:T34"
+  ],
+  "remaining_gap_states": [
+    "ArII:AKD87_4D2F52",
+    "ArII:AKD87_4D2F72",
+    "ArII:AKD87_4D4D32",
+    "ArII:AKD87_4D4D52",
+    "ArII:AKD87_4D4F52",
+    "ArII:AKD87_4D4F72",
+    "ArII:AKD87_4D4P52",
+    "ArII:AKD87_5S2P32",
+    "ArII:T17",
+    "ArII:T18",
+    "ArII:T19",
+    "ArII:T22",
+    "ArII:T23"
+  ],
+  "rate_comparison_Te2": [
+    {
+      "state_id": "ArII:AKD87_4P2D32",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd87-scenario-network"
+      ],
+      "baseline_total_Te2_m3_s": 2.9278058064366903e-16,
+      "dense_fac_total_Te2_m3_s": 1.1964614739999997e-15,
+      "ratio_dense_fac_over_baseline_Te2": 4.086546557731446,
+      "min_threshold_eV": 7.57717204,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P12",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd87-scenario-network"
+      ],
+      "baseline_total_Te2_m3_s": 2.985197819868088e-16,
+      "dense_fac_total_Te2_m3_s": 1.189336809999997e-15,
+      "ratio_dense_fac_over_baseline_Te2": 3.9841138904910234,
+      "min_threshold_eV": 7.50695097,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:AKD87_4P2P32",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd87-scenario-network"
+      ],
+      "baseline_total_Te2_m3_s": 3.085461535416576e-16,
+      "dense_fac_total_Te2_m3_s": 1.3042028899999989e-15,
+      "ratio_dense_fac_over_baseline_Te2": 4.22692966685749,
+      "min_threshold_eV": 7.41463735,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T03",
+      "configuration": "3s.3p6",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 1.2656478512461273e-17,
+      "dense_fac_total_Te2_m3_s": 1.0935529308520029e-18,
+      "ratio_dense_fac_over_baseline_Te2": 0.08640262216502925,
+      "min_threshold_eV": 7.93278739,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T08",
+      "configuration": "3s2.3p4.(3P).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 6.157279383453856e-17,
+      "dense_fac_total_Te2_m3_s": 1.5914973971543231e-16,
+      "ratio_dense_fac_over_baseline_Te2": 2.5847412437237676,
+      "min_threshold_eV": 10.6841903,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T09",
+      "configuration": "3s2.3p4.(3P).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 6.488116555645809e-17,
+      "dense_fac_total_Te2_m3_s": 1.5954052890059984e-16,
+      "ratio_dense_fac_over_baseline_Te2": 2.458965210200661,
+      "min_threshold_eV": 10.5905832,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T10",
+      "configuration": "3s2.3p4.(3P).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 6.698904137521767e-17,
+      "dense_fac_total_Te2_m3_s": 1.5959547562500005e-16,
+      "ratio_dense_fac_over_baseline_Te2": 2.3824116952364953,
+      "min_threshold_eV": 10.506045,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T11",
+      "configuration": "3s2.3p4.(3P).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 7.890989555609171e-17,
+      "dense_fac_total_Te2_m3_s": 2.2388283568000015e-16,
+      "ratio_dense_fac_over_baseline_Te2": 2.837195944846448,
+      "min_threshold_eV": 9.98765781,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T12",
+      "configuration": "3s2.3p4.(3P).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 8.403300862274357e-17,
+      "dense_fac_total_Te2_m3_s": 2.2359394387000056e-16,
+      "ratio_dense_fac_over_baseline_Te2": 2.660787082773623,
+      "min_threshold_eV": 9.85665648,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T20",
+      "configuration": "3s2.3p4.(1D).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 1.5013989171975316e-16,
+      "dense_fac_total_Te2_m3_s": 2.803195399999999e-16,
+      "ratio_dense_fac_over_baseline_Te2": 1.8670556957856101,
+      "min_threshold_eV": 8.70838898,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T21",
+      "configuration": "3s2.3p4.(1D).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 1.5222351375158183e-16,
+      "dense_fac_total_Te2_m3_s": 2.2908577999999957e-16,
+      "ratio_dense_fac_over_baseline_Te2": 1.5049303117115769,
+      "min_threshold_eV": 8.69600221,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T24",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.2357434419224973e-16,
+      "dense_fac_total_Te2_m3_s": 8.842072720000014e-16,
+      "ratio_dense_fac_over_baseline_Te2": 3.9548691295262346,
+      "min_threshold_eV": 8.29109085,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T25",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.278836065342613e-16,
+      "dense_fac_total_Te2_m3_s": 8.86763672719999e-16,
+      "ratio_dense_fac_over_baseline_Te2": 3.891300854002756,
+      "min_threshold_eV": 8.23964456,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T26",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.3298297202314704e-16,
+      "dense_fac_total_Te2_m3_s": 8.73742500450003e-16,
+      "ratio_dense_fac_over_baseline_Te2": 3.750241886188987,
+      "min_threshold_eV": 8.21775786,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T27",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.5609791823402905e-16,
+      "dense_fac_total_Te2_m3_s": 1.0626000592399971e-15,
+      "ratio_dense_fac_over_baseline_Te2": 4.1491944431542205,
+      "min_threshold_eV": 7.97638615,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T28",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.6316963044577934e-16,
+      "dense_fac_total_Te2_m3_s": 1.0631013040000015e-15,
+      "ratio_dense_fac_over_baseline_Te2": 4.039604806220342,
+      "min_threshold_eV": 7.9076143,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T29",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.7136013889452875e-16,
+      "dense_fac_total_Te2_m3_s": 1.0532351147100021e-15,
+      "ratio_dense_fac_over_baseline_Te2": 3.8813184537739702,
+      "min_threshold_eV": 7.85454668,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T30",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 2.7577462455850334e-16,
+      "dense_fac_total_Te2_m3_s": 1.0470260984000018e-15,
+      "ratio_dense_fac_over_baseline_Te2": 3.796673098825609,
+      "min_threshold_eV": 7.81580774,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T31",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 3.244211295764217e-16,
+      "dense_fac_total_Te2_m3_s": 1.1416858800000027e-15,
+      "ratio_dense_fac_over_baseline_Te2": 3.519147724720142,
+      "min_threshold_eV": 7.39332675,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T32",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 3.2523956453963105e-16,
+      "dense_fac_total_Te2_m3_s": 1.2236989800000021e-15,
+      "ratio_dense_fac_over_baseline_Te2": 3.762454244249525,
+      "min_threshold_eV": 7.3512034,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T33",
+      "configuration": "3s2.3p4.(1S).4s",
+      "baseline_source_ids": [
+        "akd-research-cross-charge"
+      ],
+      "baseline_total_Te2_m3_s": 4.782176432395854e-16,
+      "dense_fac_total_Te2_m3_s": 5.134747739999986e-16,
+      "ratio_dense_fac_over_baseline_Te2": 1.0737261187637726,
+      "min_threshold_eV": 5.48922391,
+      "number_of_ionization_branches": 3
+    },
+    {
+      "state_id": "ArII:T34",
+      "configuration": "3s2.3p4.(3P).4p",
+      "baseline_source_ids": [
+        "akd87-scenario-network"
+      ],
+      "baseline_total_Te2_m3_s": 2.8098952609320526e-16,
+      "dense_fac_total_Te2_m3_s": 1.1942351099999972e-15,
+      "ratio_dense_fac_over_baseline_Te2": 4.250105427786888,
+      "min_threshold_eV": 7.68718631,
+      "number_of_ionization_branches": 3
+    }
+  ],
+  "rate_ratio_dense_fac_over_baseline_Te2": {
+    "count": 22,
+    "min": 0.08640262216502925,
+    "median": 3.756348065219256,
+    "max": 4.250105427786888
+  },
+  "process_rebuild": {
+    "replaced_ionization_processes": 66,
+    "replaced_tbr_processes": 54,
+    "missing_inverse_tbr_branches": [
+      {
+        "state_id": "ArII:AKD87_4P2D32",
+        "to_level_id": "ArIII:T01",
+        "process_id": "tbr:ArIII:T01->ArII:AKD87_4P2D32"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2D32",
+        "to_level_id": "ArIII:T02",
+        "process_id": "tbr:ArIII:T02->ArII:AKD87_4P2D32"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2D32",
+        "to_level_id": "ArIII:T03",
+        "process_id": "tbr:ArIII:T03->ArII:AKD87_4P2D32"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P12",
+        "to_level_id": "ArIII:T01",
+        "process_id": "tbr:ArIII:T01->ArII:AKD87_4P2P12"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P12",
+        "to_level_id": "ArIII:T02",
+        "process_id": "tbr:ArIII:T02->ArII:AKD87_4P2P12"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P12",
+        "to_level_id": "ArIII:T03",
+        "process_id": "tbr:ArIII:T03->ArII:AKD87_4P2P12"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P32",
+        "to_level_id": "ArIII:T01",
+        "process_id": "tbr:ArIII:T01->ArII:AKD87_4P2P32"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P32",
+        "to_level_id": "ArIII:T02",
+        "process_id": "tbr:ArIII:T02->ArII:AKD87_4P2P32"
+      },
+      {
+        "state_id": "ArII:AKD87_4P2P32",
+        "to_level_id": "ArIII:T03",
+        "process_id": "tbr:ArIII:T03->ArII:AKD87_4P2P32"
+      },
+      {
+        "state_id": "ArII:T34",
+        "to_level_id": "ArIII:T01",
+        "process_id": "tbr:ArIII:T01->ArII:T34"
+      },
+      {
+        "state_id": "ArII:T34",
+        "to_level_id": "ArIII:T02",
+        "process_id": "tbr:ArIII:T02->ArII:T34"
+      },
+      {
+        "state_id": "ArII:T34",
+        "to_level_id": "ArIII:T03",
+        "process_id": "tbr:ArIII:T03->ArII:T34"
+      }
+    ],
+    "branch_frac_max_error": 2.220446049250313e-16,
+    "baseline_tbr_roundtrip_max_relative_error": 2.0418441252899683e-09,
+    "new_tbr_roundtrip_max_relative_error": 0.0,
+    "chi_spread_max": 1.0367326855926814e-09
+  },
+  "model": {
+    "dataset_path": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-1e8e28d38d69/M8E20_fac_ar2_ionization_dataset.json",
+    "dataset_sha256": "ea3e42ccdd4e952dc04238adb1074a2956874182dee4eea94cc704775bb9cfd6",
+    "level_count": 560,
+    "process_count": 259967
+  },
+  "key_condition_impact_vs_M7E20": {
+    "fixed_Te1.5_ne1e+16": {
+      "fraction_delta_signed_pp": {
+        "ArI": -2.2158398782501365e-06,
+        "ArII": -1.045482056483138e-06,
+        "ArIII": 3.261321912325526e-06
+      },
+      "charge_fraction_max_abs_change_pp": 3.261321912325526e-06,
+      "visible_NIR_abs_relative_change": 4.65666604631167e-12,
+      "main_nonweak_line_max_abs_relative_change": 3.264664221756802e-08,
+      "net_high_effective_rate_abs_relative_change": 4.2624551059513714e-11,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+17": {
+      "fraction_delta_signed_pp": {
+        "ArI": -3.181683307929006e-05,
+        "ArII": -3.082370840790105e-05,
+        "ArIII": 6.264054165594854e-05
+      },
+      "charge_fraction_max_abs_change_pp": 6.264054165594854e-05,
+      "visible_NIR_abs_relative_change": 5.709200656604195e-07,
+      "main_nonweak_line_max_abs_relative_change": 8.046272183247645e-07,
+      "net_high_effective_rate_abs_relative_change": 1.7390132083354747e-10,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+18": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.00018315564027093778,
+        "ArII": -0.0009787396392013648,
+        "ArIII": 0.0011618952795138546
+      },
+      "charge_fraction_max_abs_change_pp": 0.0011618952795138546,
+      "visible_NIR_abs_relative_change": 1.305349082385836e-05,
+      "main_nonweak_line_max_abs_relative_change": 1.4773253259380433e-05,
+      "net_high_effective_rate_abs_relative_change": 1.6461832238528834e-11,
+      "all_criteria_met": true
+    },
+    "quasineutral_Te1.5": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.000341648458537791,
+        "ArII": -0.0006014645466678736,
+        "ArIII": 0.0009431130052478564
+      },
+      "charge_fraction_max_abs_change_pp": 0.0009431130052478564,
+      "visible_NIR_abs_relative_change": 4.713976279081864e-06,
+      "main_nonweak_line_max_abs_relative_change": 1.045243107343504e-05,
+      "net_high_effective_rate_abs_relative_change": 2.739662676863838e-06,
+      "all_criteria_met": true
+    }
+  },
+  "checks": {
+    "mapped_22_states_unique": true,
+    "remaining_13_m7_gap_states_recorded": true,
+    "t03_dense_ci_blocks_positive": true,
+    "all_closed_states_positive_rates": true,
+    "baseline_tbr_roundtrip_ok": true,
+    "new_tbr_roundtrip_ok": true,
+    "branch_fractions_preserved": true,
+    "process_count_unchanged": true,
+    "key_condition_impact_computed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "22 of 35 M7 Ar II ionization gap states are closed with dense-grid FAC CI state-resolved rates; 5 high 3d terms and 8 AKD87 5s/4d states remain scenario/fit sources because configuration+2J mapping is ambiguous.",
+    "Ar III final-state branch fractions are inherited from baseline scenario processes; only the total state ionization rate is replaced. Paired TBR rates are rebuilt from detailed balance using thresholds derived from the existing baseline pairs; 12 branches (T34 + 3 AKD87 4p states) have no baseline TBR inverse and no TBR is fabricated for them.",
+    "FAC 4s/4p mapping uses same-multiplet energy order with 0.6-1.0 eV FAC-vs-model offsets; this is a research candidate identity mapping requiring independent review.",
+    "T03 core-excited 3s3p6 ionization uses expanded Ar III 3p4/3s3p5/3p6 final configs; its rates are small and marked research-only.",
+    "All values are theoretical research candidates; no experimental validation."
+  ],
+  "tracked_summary_note": "mapping rows trimmed to preview 10; full rows in output_root/summary.json"
+}
