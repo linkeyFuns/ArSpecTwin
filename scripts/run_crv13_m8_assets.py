@@ -31,8 +31,10 @@ M8_SCRIPTS = (
 FAC_FILES = (
     (ROOT / "outputs/crv13_m8_fac/ar2_t03/t03.lev", "fac_m8_ar2_t03"),
     (ROOT / "outputs/crv13_m8_fac/ar2_t03/t03.cir", "fac_m8_ar2_t03"),
+    (ROOT / "outputs/crv13_m8_fac/ar2_t03/run.log", "fac_m8_ar2_t03"),
     (ROOT / "outputs/crv13_m8_fac/rr_tail_21_30/rr_tail_21_30.lev", "fac_m8_rr_tail"),
     (ROOT / "outputs/crv13_m8_fac/rr_tail_21_30/rr_tail_21_30.rr", "fac_m8_rr_tail"),
+    (ROOT / "outputs/crv13_m8_fac/rr_tail_21_30/run.log", "fac_m8_rr_tail"),
 )
 
 
@@ -61,6 +63,7 @@ def _collect_m8_assets() -> list[dict[str, str]]:
         put(path.relative_to(ROOT).as_posix(), kind, f"fac:{kind}:{path.name}")
     for rel in M8_SCRIPTS:
         put(rel, "fac_input_script", f"script:{rel}")
+    put("tests/test_crv13_m8_closure.py", "test", "test:test_crv13_m8_closure.py")
     return entries
 
 
@@ -79,13 +82,14 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         restored_digest = sha256_file(target)
         assets.append({**entry, "sha256": digest, "bytes": source.stat().st_size, "canonical_relpath": restore_rel, "restored_sha256": restored_digest, "restore_verified": restored_digest == digest})
     counts = {kind: sum(1 for item in assets if item["kind"] == kind) for kind in sorted({item["kind"] for item in assets})}
-    expected_total = len(SUMMARY_NAMES) + 1 + len(FAC_FILES) + len(M8_SCRIPTS)
+    expected_total = len(SUMMARY_NAMES) + 1 + len(FAC_FILES) + len(M8_SCRIPTS) + 1
     checks = {
         "all_restore_hashes_match": all(item["restore_verified"] for item in assets),
         "summaries_complete": counts.get("tracked_summary") == len(SUMMARY_NAMES),
         "ionization_dataset_present": counts.get("cr_dataset_m8_ionization") == 1,
-        "fac_outputs_complete": counts.get("fac_m8_ar2_t03") == 2 and counts.get("fac_m8_rr_tail") == 2,
+        "fac_outputs_complete": counts.get("fac_m8_ar2_t03") == 3 and counts.get("fac_m8_rr_tail") == 3,
         "scripts_complete": counts.get("fac_input_script") == len(M8_SCRIPTS),
+        "test_file_present": counts.get("test") == 1,
         "asset_count_expected": len(assets) == expected_total,
     }
     summary = {

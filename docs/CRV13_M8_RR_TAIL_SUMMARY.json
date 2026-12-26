@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M8-02 high-n RR tail: FAC n=21..30 s/p/d radiative recombination to Ar II ground",
   "date": "2026-12-26",
-  "run_id": "bd3c226cab12",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m8_rr_tail-bd3c226cab12",
-  "elapsed_s": 4.898266699980013,
+  "run_id": "7be9fb39b74f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_rr_tail-7be9fb39b74f",
+  "elapsed_s": 2.9896573000005446,
   "research_only": true,
   "production_admission": false,
   "inputs": {
@@ -16,10 +16,10 @@
     "level_count": 263,
     "upper_level_count": 2
   },
-  "tail_n21_30": {
-    "total_rr_rate_at_2eV_m3_s": 4.9949145492898647e-20,
-    "total_rr_rate_at_1p5eV_m3_s": 7.479733441558327e-20,
-    "total_rr_rate_at_3eV_m3_s": 2.846437722825568e-20,
+  "tail_n21_26": {
+    "total_rr_rate_at_2eV_m3_s": 8.324857582149775e-21,
+    "total_rr_rate_at_1p5eV_m3_s": 1.2466222402597214e-20,
+    "total_rr_rate_at_3eV_m3_s": 4.744062871375947e-21,
     "temperatures_eV": [
       1.0,
       1.25,
@@ -35,46 +35,46 @@
       4.5
     ],
     "rates_m3_s": [
-      1.3238437510219086e-19,
-      9.66846692177573e-20,
-      7.479733441558327e-20,
-      6.022833044299773e-20,
-      4.9949145492898647e-20,
-      4.2374519047706893e-20,
-      3.6601567950612067e-20,
-      3.2081758253477006e-20,
-      2.846437722825568e-20,
-      2.307455863762385e-20,
-      1.9288302371894713e-20,
-      1.6508919970619237e-20
+      2.2064062517031802e-20,
+      1.6114111536292886e-20,
+      1.2466222402597214e-20,
+      1.0038055073832955e-20,
+      8.324857582149775e-21,
+      7.062419841284482e-21,
+      6.100261325102013e-21,
+      5.346959708912834e-21,
+      4.744062871375947e-21,
+      3.845759772937308e-21,
+      3.2147170619824525e-21,
+      2.7514866617698738e-21
     ],
     "per_config_at_2eV_m3_s": {
-      "3p521d1": 4.352091589585139e-21,
-      "3p521p1": 3.0543085361619895e-21,
-      "3p521s1": 1.0898341465456762e-21,
-      "3p522d1": 4.309504404455987e-21,
-      "3p522p1": 2.9714284545210136e-21,
-      "3p522s1": 1.0507236607424184e-21,
-      "3p523d1": 4.30278318685876e-21,
-      "3p523p1": 2.9176355534337832e-21,
-      "3p523s1": 1.019813315545099e-21,
-      "3p524d1": 4.313827803768277e-21,
-      "3p524p1": 2.8793226431243467e-21,
-      "3p524s1": 9.994790616012974e-22,
-      "3p525d1": 4.334457525022184e-21,
-      "3p525p1": 2.8570698931618262e-21,
-      "3p525s1": 9.860905024328523e-22,
-      "3p526d1": 4.381016710165126e-21,
-      "3p526p1": 3.150826961802516e-21,
-      "3p526s1": 9.789315439703552e-22
+      "3p521d1": 7.253485982641898e-22,
+      "3p521p1": 5.090514226936649e-22,
+      "3p521s1": 1.8163902442427937e-22,
+      "3p522d1": 7.182507340759978e-22,
+      "3p522p1": 4.952380757535022e-22,
+      "3p522s1": 1.751206101237364e-22,
+      "3p523d1": 7.171305311431267e-22,
+      "3p523p1": 4.862725922389639e-22,
+      "3p523s1": 1.6996888592418317e-22,
+      "3p524d1": 7.189713006280461e-22,
+      "3p524p1": 4.798871071873911e-22,
+      "3p524s1": 1.6657984360021622e-22,
+      "3p525d1": 7.224095875036973e-22,
+      "3p525p1": 4.76178315526971e-22,
+      "3p525s1": 1.6434841707214206e-22,
+      "3p526d1": 7.301694516941877e-22,
+      "3p526p1": 5.25137826967086e-22,
+      "3p526s1": 1.6315525732839253e-22
     },
     "per_n_at_2eV_m3_s": {
-      "n21": 8.496234272292805e-21,
-      "n22": 8.331656519719418e-21,
-      "n23": 8.240232055837645e-21,
-      "n24": 8.19262950849392e-21,
-      "n25": 8.177617920616863e-21,
-      "n26": 8.510775215937997e-21
+      "n21": 1.4160390453821342e-21,
+      "n22": 1.3886094199532364e-21,
+      "n23": 1.3733720093062742e-21,
+      "n24": 1.3654382514156534e-21,
+      "n25": 1.3629363201028104e-21,
+      "n26": 1.4184625359896661e-21
     }
   },
   "positive_shells": [
@@ -93,10 +93,15 @@
   ],
   "missing_shell_note": "FAC structure levels for n=27..30 are placed above the Ar II 3p5 upper level (~16.6 eV vs 14.5 eV) in this focused structure, so FAC RRTable emits no bound RR blocks for them; only n=21..26 are used in the tail total and n>=27 remains an open numerical boundary.",
   "akd97_tier15_2eV_reference_m3_s": 4.979208231536719e-19,
-  "tail_over_tier15_2eV": 0.10031543805807652,
-  "shell_power_law_fit_n21_30": {
+  "tail_over_tier15_2eV": 0.016719239676346087,
+  "akd97_n19_n20_shell_reference_2eV": {
+    "n19": 5.804480008054077e-22,
+    "n20": 8.22838486351836e-23
+  },
+  "upper_degeneracy_sum_normalization": 6,
+  "shell_power_law_fit_n21_26": {
     "model": "ln(shell_rate_2eV) = a + p ln(n) for positive shells n=21..26",
-    "power_law_exponent_p": -0.04187850136099093,
+    "power_law_exponent_p": -0.041878501361024424,
     "n_points": 6,
     "n_range": [
       21,
@@ -204,7 +209,7 @@
   },
   "status": "PASS_RESEARCH_CANDIDATE",
   "limitations": [
-    "Focused FAC structure includes ground + n=21..26 positive RR shells (n=27..30 levels are unbound above Ar II 3p5 in this structure and FAC emits no blocks) and Ar II 3p5 ground only; the ratio to AKD-97 tier15 is a focused-structure tail estimate rather than a full-structure incremental tier.",
+    "Focused FAC structure includes ground + n=21..26 positive RR shells (n=27..30 levels are unbound above Ar II 3p5 in this structure and FAC emits no blocks) and Ar II 3p5 ground only; weighted rates are divided by upper-level degeneracy sum 6 consistent with AKD-57/97. The n=21..26 levels show energy distortion (thresholds ~0.21 eV vs physical ~0.03 eV), so shell rates are about 2.4x the AKD-97 n=19 s/p/d trend; the 1.67% tier15 ratio is an exploratory focused-structure estimate, not a converged physical tail.",
     "Only s/p/d shells n=21..26 are included; n>=27 and high-l f/g/h/i tail remain open boundaries. The n=21..26 power-law fit is diagnostic only and is not extrapolated into CR models.",
     "Isolated-atom RR is not plasma net effective recombination; no CR model process was modified in this study.",
     "All values are theoretical research candidates; no experimental validation."

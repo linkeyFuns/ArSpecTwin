@@ -125,12 +125,13 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         all(v <= 1e-12 for v in meta["conservation_max_relative_error"].values())
         for name, (_ds, meta) in variants.items() if name != "A_ground_baseline"
     )
+    local_adf09_count = 0 if akd96 is None else int(akd96.get("adf09_availability", {}).get("local_adf09_like_count", 0))
     checks = {
         "baseline_has_two_arnold_dr_rows": len([p for p in base.processes if p.kind == "recombination" and p.recombination_mechanism == "dielectronic" and p.to_level_id == "ArI:T01"]) == 2,
         "total_flux_conserved_all_scenarios": conservation_ok,
         "three_scenarios_solved_key_conditions": all(len(snaps[n]) == len(KEY_CONDS) for n in variants),
         "allocation_sensitivity_quantified": all(len(impact[n]) == len(KEY_CONDS) for n in impact),
-        "no_adf09_state_resolved_data_claimed": True,
+        "no_adf09_state_resolved_data_claimed": local_adf09_count == 0,
     }
     summary = {
         "milestone": "CR v1.3 M8-03 DR terminal-state constraints: total-flux-conserving Ar II->Ar I final-state allocation sensitivity",
@@ -140,7 +141,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "scenarios": {name: {"meta": meta, "process_count": len(ds.processes), "snapshot_id": ds.snapshot.snapshot_id} for name, (ds, meta) in variants.items()},
         "model_solve_seconds": seconds,
         "key_condition_impact_vs_ground_baseline": impact,
-        "adf09_local_state_resolved_data_present": False if akd96 is None else bool(akd96.get("adf09_availability", {}).get("local_adf09_like_count", 0)),
+        "adf09_local_state_resolved_data_present": bool(local_adf09_count > 0),
         "akd96_reference": {"status": akd96.get("status"), "allocation_sensitivity_at_2eV": akd96.get("allocation_sensitivity_at_2eV")} if akd96 else None,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",

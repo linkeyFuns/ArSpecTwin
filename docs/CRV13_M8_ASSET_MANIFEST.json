@@ -1,18 +1,19 @@
 {
   "milestone": "CR v1.3 M8 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "bcca93820d53",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-bcca93820d53",
-  "elapsed_s": 0.9695541000110097,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-bcca93820d53/restored_asset_root",
+  "run_id": "5547ca11827c",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-5547ca11827c",
+  "elapsed_s": 1.0572580000152811,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-5547ca11827c/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
-  "asset_count": 14,
-  "total_bytes": 468323743,
+  "asset_count": 17,
+  "total_bytes": 468339122,
   "kind_counts": {
     "cr_dataset_m8_ionization": 1,
     "fac_input_script": 6,
-    "fac_m8_ar2_t03": 2,
-    "fac_m8_rr_tail": 2,
+    "fac_m8_ar2_t03": 3,
+    "fac_m8_rr_tail": 3,
+    "test": 1,
     "tracked_summary": 3
   },
   "assets": [
@@ -20,40 +21,40 @@
       "asset_id": "summary:CRV13_M8_AR2_IONIZATION_SUMMARY.json",
       "path": "docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "d3d136907b3355d13a36f14588d9fddecfefd91595abba6bc8e6bb7184ee368c",
-      "bytes": 21472,
+      "sha256": "f882940ebdc049daa5717864a20428a4091b706fbc86161f63decd2ea90d3a1c",
+      "bytes": 26646,
       "canonical_relpath": "tracked_summary/CRV13_M8_AR2_IONIZATION_SUMMARY.json",
-      "restored_sha256": "d3d136907b3355d13a36f14588d9fddecfefd91595abba6bc8e6bb7184ee368c",
+      "restored_sha256": "f882940ebdc049daa5717864a20428a4091b706fbc86161f63decd2ea90d3a1c",
       "restore_verified": true
     },
     {
       "asset_id": "summary:CRV13_M8_RR_TAIL_SUMMARY.json",
       "path": "docs/CRV13_M8_RR_TAIL_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "4e87bc7b47b825d63db122b701fdd78d13dafe2b751db6d672dbff7f650ee166",
-      "bytes": 6671,
+      "sha256": "d12693f1ee28b41c58f3ef5fcd1d5ce400633490518646d8699789be81915876",
+      "bytes": 7054,
       "canonical_relpath": "tracked_summary/CRV13_M8_RR_TAIL_SUMMARY.json",
-      "restored_sha256": "4e87bc7b47b825d63db122b701fdd78d13dafe2b751db6d672dbff7f650ee166",
+      "restored_sha256": "d12693f1ee28b41c58f3ef5fcd1d5ce400633490518646d8699789be81915876",
       "restore_verified": true
     },
     {
       "asset_id": "summary:CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json",
       "path": "docs/CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "7feec8f5258334303403f7d56a7ac32c1623152426634dd8ff313a171409c2a1",
-      "bytes": 10426,
+      "sha256": "87605238fc56a8aae6a1ad15a1769963b3faae605aa892e392fc4ddd4cc77b40",
+      "bytes": 10438,
       "canonical_relpath": "tracked_summary/CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json",
-      "restored_sha256": "7feec8f5258334303403f7d56a7ac32c1623152426634dd8ff313a171409c2a1",
+      "restored_sha256": "87605238fc56a8aae6a1ad15a1769963b3faae605aa892e392fc4ddd4cc77b40",
       "restore_verified": true
     },
     {
       "asset_id": "dataset:M8E20_fac_ar2_ionization",
-      "path": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-1e8e28d38d69/M8E20_fac_ar2_ionization_dataset.json",
+      "path": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-f5afa6603b18/M8E20_fac_ar2_ionization_dataset.json",
       "kind": "cr_dataset_m8_ionization",
-      "sha256": "ea3e42ccdd4e952dc04238adb1074a2956874182dee4eea94cc704775bb9cfd6",
-      "bytes": 467230459,
+      "sha256": "5abb87b2ba5eadfe8422c994bd7d5429ba7fd681bbb37b28113bd180bc7df765",
+      "bytes": 467230475,
       "canonical_relpath": "cr_dataset_m8_ionization/M8E20_fac_ar2_ionization_dataset.json",
-      "restored_sha256": "ea3e42ccdd4e952dc04238adb1074a2956874182dee4eea94cc704775bb9cfd6",
+      "restored_sha256": "5abb87b2ba5eadfe8422c994bd7d5429ba7fd681bbb37b28113bd180bc7df765",
       "restore_verified": true
     },
     {
@@ -77,6 +78,16 @@
       "restore_verified": true
     },
     {
+      "asset_id": "fac:fac_m8_ar2_t03:run.log",
+      "path": "outputs/crv13_m8_fac/ar2_t03/run.log",
+      "kind": "fac_m8_ar2_t03",
+      "sha256": "1a7995676e762c3b880baf280cca4d9de84ded169a8f1c9fd33b9158d389719d",
+      "bytes": 70,
+      "canonical_relpath": "fac_m8_ar2_t03/run.log",
+      "restored_sha256": "1a7995676e762c3b880baf280cca4d9de84ded169a8f1c9fd33b9158d389719d",
+      "restore_verified": true
+    },
+    {
       "asset_id": "fac:fac_m8_rr_tail:rr_tail_21_30.lev",
       "path": "outputs/crv13_m8_fac/rr_tail_21_30/rr_tail_21_30.lev",
       "kind": "fac_m8_rr_tail",
@@ -94,6 +105,16 @@
       "bytes": 954410,
       "canonical_relpath": "fac_m8_rr_tail/rr_tail_21_30.rr",
       "restored_sha256": "08d750e54244ffc5d0d9cff68d5cfe877ec46acf7058a8d618461288c34e2591",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "fac:fac_m8_rr_tail:run.log",
+      "path": "outputs/crv13_m8_fac/rr_tail_21_30/run.log",
+      "kind": "fac_m8_rr_tail",
+      "sha256": "eb66acaffbdbc6cf498b179bbfdbcaca9f83664c550f3e71151720d21f483452",
+      "bytes": 86,
+      "canonical_relpath": "fac_m8_rr_tail/run.log",
+      "restored_sha256": "eb66acaffbdbc6cf498b179bbfdbcaca9f83664c550f3e71151720d21f483452",
       "restore_verified": true
     },
     {
@@ -120,40 +141,50 @@
       "asset_id": "script:scripts/run_crv13_m8_ar2_ionization.py",
       "path": "scripts/run_crv13_m8_ar2_ionization.py",
       "kind": "fac_input_script",
-      "sha256": "53e2d5efc74215d06354e5e925047de3d500c7004a878325aad853fbf46fa628",
-      "bytes": 23159,
+      "sha256": "e191cf462363e8d076fcffa5ff33cfb569da23714314da1cc77eee74f2f1ea58",
+      "bytes": 24466,
       "canonical_relpath": "fac_input_script/run_crv13_m8_ar2_ionization.py",
-      "restored_sha256": "53e2d5efc74215d06354e5e925047de3d500c7004a878325aad853fbf46fa628",
+      "restored_sha256": "e191cf462363e8d076fcffa5ff33cfb569da23714314da1cc77eee74f2f1ea58",
       "restore_verified": true
     },
     {
       "asset_id": "script:scripts/run_crv13_m8_rr_tail.py",
       "path": "scripts/run_crv13_m8_rr_tail.py",
       "kind": "fac_input_script",
-      "sha256": "0c9ce7d15d985d580e011a4db2fb59f9a8c3783010e376786347bb740378d8a5",
-      "bytes": 8238,
+      "sha256": "6a7cf388cab8870705e96d36222f21e79179c4a16f3fb4af1177d938eb52fc29",
+      "bytes": 9207,
       "canonical_relpath": "fac_input_script/run_crv13_m8_rr_tail.py",
-      "restored_sha256": "0c9ce7d15d985d580e011a4db2fb59f9a8c3783010e376786347bb740378d8a5",
+      "restored_sha256": "6a7cf388cab8870705e96d36222f21e79179c4a16f3fb4af1177d938eb52fc29",
       "restore_verified": true
     },
     {
       "asset_id": "script:scripts/run_crv13_m8_dr_terminal_constraints.py",
       "path": "scripts/run_crv13_m8_dr_terminal_constraints.py",
       "kind": "fac_input_script",
-      "sha256": "4fa48b7249c5aae828aefaf9a2f0dfc9c316adbbefce4fac03905450bd370870",
-      "bytes": 9724,
+      "sha256": "9396ed52a9b8df8be94f98c61cc3575bbf75b84f5441bd0eb0adeb483fbd7731",
+      "bytes": 9958,
       "canonical_relpath": "fac_input_script/run_crv13_m8_dr_terminal_constraints.py",
-      "restored_sha256": "4fa48b7249c5aae828aefaf9a2f0dfc9c316adbbefce4fac03905450bd370870",
+      "restored_sha256": "9396ed52a9b8df8be94f98c61cc3575bbf75b84f5441bd0eb0adeb483fbd7731",
       "restore_verified": true
     },
     {
       "asset_id": "script:scripts/render_crv13_m8_report.py",
       "path": "scripts/render_crv13_m8_report.py",
       "kind": "fac_input_script",
-      "sha256": "3888c754f0cc52a7dbd6ff88305a03892af8eb243169e3e20a82289ce4e954b6",
-      "bytes": 11834,
+      "sha256": "7d0ac53aea76976683f67ec7ebe05d2e04159030715c9082fe89fca9faed7b40",
+      "bytes": 13377,
       "canonical_relpath": "fac_input_script/render_crv13_m8_report.py",
-      "restored_sha256": "3888c754f0cc52a7dbd6ff88305a03892af8eb243169e3e20a82289ce4e954b6",
+      "restored_sha256": "7d0ac53aea76976683f67ec7ebe05d2e04159030715c9082fe89fca9faed7b40",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "test:test_crv13_m8_closure.py",
+      "path": "tests/test_crv13_m8_closure.py",
+      "kind": "test",
+      "sha256": "1fdf32f113b1f58ec0bf5e6f46670b111cd6e5575d30033f09b13451a9381c60",
+      "bytes": 5585,
+      "canonical_relpath": "test/test_crv13_m8_closure.py",
+      "restored_sha256": "1fdf32f113b1f58ec0bf5e6f46670b111cd6e5575d30033f09b13451a9381c60",
       "restore_verified": true
     }
   ],
@@ -163,6 +194,7 @@
     "ionization_dataset_present": true,
     "fac_outputs_complete": true,
     "scripts_complete": true,
+    "test_file_present": true,
     "asset_count_expected": true
   },
   "status": "PASS_RESEARCH_CANDIDATE"

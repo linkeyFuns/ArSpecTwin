@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M8-03 DR terminal-state constraints: total-flux-conserving Ar II->Ar I final-state allocation sensitivity",
   "date": "2026-12-26",
-  "run_id": "73674394886f",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m8_dr_terminal-73674394886f",
-  "elapsed_s": 264.38306590000866,
+  "run_id": "cf1ddd397a0f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_dr_terminal-cf1ddd397a0f",
+  "elapsed_s": 264.6843023999827,
   "research_only": true,
   "production_admission": false,
-  "base_model": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-1e8e28d38d69/M8E20_fac_ar2_ionization_dataset.json",
-  "base_dataset_sha256": "ea3e42ccdd4e952dc04238adb1074a2956874182dee4eea94cc704775bb9cfd6",
+  "base_model": "outputs/akd01-akd07/runs/crv13_m8_ar2_ionization-f5afa6603b18/M8E20_fac_ar2_ionization_dataset.json",
+  "base_dataset_sha256": "5abb87b2ba5eadfe8422c994bd7d5429ba7fd681bbb37b28113bd180bc7df765",
   "scenarios": {
     "A_ground_baseline": {
       "meta": {
@@ -122,108 +122,108 @@
     }
   },
   "model_solve_seconds": {
-    "A_ground_baseline": 86.27943330002017,
-    "B_low_4s_stat": 86.43788099999074,
-    "C_low_4p_stat": 86.22548780002398
+    "A_ground_baseline": 86.50958989997162,
+    "B_low_4s_stat": 86.02232539997203,
+    "C_low_4p_stat": 86.30707949999487
   },
   "key_condition_impact_vs_ground_baseline": {
     "B_low_4s_stat": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": -3.469789626731057e-05,
-          "ArII": 3.469266074418442e-05,
-          "ArIII": 5.235522726346285e-09
+          "ArI": -3.469633064190347e-05,
+          "ArII": 3.469225077212812e-05,
+          "ArIII": 4.0798829050413266e-09
         },
-        "charge_fraction_max_abs_change_pp": 3.469789626731057e-05,
-        "visible_NIR_abs_relative_change": 4.002150270657865e-05,
-        "main_nonweak_line_max_abs_relative_change": 0.00016243420945972076,
-        "net_high_effective_rate_abs_relative_change": 3.1455738770627546e-06,
+        "charge_fraction_max_abs_change_pp": 3.469633064190347e-05,
+        "visible_NIR_abs_relative_change": 4.00215112487223e-05,
+        "main_nonweak_line_max_abs_relative_change": 0.00016243422974058383,
+        "net_high_effective_rate_abs_relative_change": 3.145588888304316e-06,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.00035729943609341674,
-          "ArII": 0.0003572116855865559,
-          "ArIII": 8.77505147755045e-08
+          "ArI": -0.0003572963200193513,
+          "ArII": 0.0003572100941040546,
+          "ArIII": 8.622587402521168e-08
         },
-        "charge_fraction_max_abs_change_pp": 0.00035729943609341674,
-        "visible_NIR_abs_relative_change": 7.169739141691787e-05,
-        "main_nonweak_line_max_abs_relative_change": 0.0003255778334556782,
-        "net_high_effective_rate_abs_relative_change": 0.00011693290784986622,
+        "charge_fraction_max_abs_change_pp": 0.0003572963200193513,
+        "visible_NIR_abs_relative_change": 7.169743689908432e-05,
+        "main_nonweak_line_max_abs_relative_change": 0.0003255778962265697,
+        "net_high_effective_rate_abs_relative_change": 0.00011693416661124299,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.00242001807378156,
-          "ArII": 0.002419127806640997,
-          "ArIII": 8.9026712344893e-07
+          "ArI": -0.0024200180466532606,
+          "ArII": 0.002419127739894389,
+          "ArIII": 8.903066947248735e-07
         },
-        "charge_fraction_max_abs_change_pp": 0.00242001807378156,
-        "visible_NIR_abs_relative_change": 0.000158569981804956,
-        "main_nonweak_line_max_abs_relative_change": 0.0010089597592739588,
-        "net_high_effective_rate_abs_relative_change": 3.4847379754015465e-05,
+        "charge_fraction_max_abs_change_pp": 0.0024200180466532606,
+        "visible_NIR_abs_relative_change": 0.00015856998132755874,
+        "main_nonweak_line_max_abs_relative_change": 0.0010089597588858912,
+        "net_high_effective_rate_abs_relative_change": 3.484737972275555e-05,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.002485355670453493,
-          "ArII": 0.0024842941723779433,
-          "ArIII": 1.061498111106082e-06
+          "ArI": -0.0024853563104221266,
+          "ArII": 0.002484292888160766,
+          "ArIII": 1.0634222902435042e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.002485355670453493,
-        "visible_NIR_abs_relative_change": 0.00018418063668034762,
-        "main_nonweak_line_max_abs_relative_change": 0.0008898825472564343,
-        "net_high_effective_rate_abs_relative_change": 3.8807226563673756e-05,
+        "charge_fraction_max_abs_change_pp": 0.0024853563104221266,
+        "visible_NIR_abs_relative_change": 0.00018418064593662555,
+        "main_nonweak_line_max_abs_relative_change": 0.0008898825484910555,
+        "net_high_effective_rate_abs_relative_change": 3.880723371595416e-05,
         "all_criteria_met": true
       }
     },
     "C_low_4p_stat": {
       "fixed_Te1.5_ne1e+16": {
         "fraction_delta_signed_pp": {
-          "ArI": -3.690312653237271e-05,
-          "ArII": 3.689807462903261e-05,
-          "ArIII": 5.051895556209109e-09
+          "ArI": -3.690004312106865e-05,
+          "ArII": 3.6897284283465837e-05,
+          "ArIII": 2.758770722445774e-09
         },
-        "charge_fraction_max_abs_change_pp": 3.690312653237271e-05,
-        "visible_NIR_abs_relative_change": 0.0003199521987147605,
-        "main_nonweak_line_max_abs_relative_change": 0.0010653887500842816,
-        "net_high_effective_rate_abs_relative_change": 3.3488473891289183e-06,
+        "charge_fraction_max_abs_change_pp": 3.690004312106865e-05,
+        "visible_NIR_abs_relative_change": 0.0003199522180670992,
+        "main_nonweak_line_max_abs_relative_change": 0.0010653887942947123,
+        "net_high_effective_rate_abs_relative_change": 3.3488783943532043e-06,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+17": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.00042735174368147,
-          "ArII": 0.0004272511591407735,
-          "ArIII": 1.0058435342632675e-07
+          "ArI": -0.00042735820170447525,
+          "ArII": 0.0004272531727245177,
+          "ArIII": 1.0502878548693338e-07
         },
-        "charge_fraction_max_abs_change_pp": 0.00042735174368147,
-        "visible_NIR_abs_relative_change": 0.0005973035676139983,
-        "main_nonweak_line_max_abs_relative_change": 0.002143953965099574,
-        "net_high_effective_rate_abs_relative_change": 0.0001401917833798644,
+        "charge_fraction_max_abs_change_pp": 0.00042735820170447525,
+        "visible_NIR_abs_relative_change": 0.0005973034730285975,
+        "main_nonweak_line_max_abs_relative_change": 0.002143953843279148,
+        "net_high_effective_rate_abs_relative_change": 0.0001401896454884322,
         "all_criteria_met": true
       },
       "fixed_Te1.5_ne1e+18": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.005982722387884443,
-          "ArII": 0.005980521486359525,
-          "ArIII": 2.2009014583480174e-06
+          "ArI": -0.005982722321251632,
+          "ArII": 0.005980521321868881,
+          "ArIII": 2.2009992622852755e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.005982722387884443,
-        "visible_NIR_abs_relative_change": 0.0013567904522231696,
-        "main_nonweak_line_max_abs_relative_change": 0.005966334483372715,
-        "net_high_effective_rate_abs_relative_change": 8.659833023460506e-05,
+        "charge_fraction_max_abs_change_pp": 0.005982722321251632,
+        "visible_NIR_abs_relative_change": 0.0013567904504247492,
+        "main_nonweak_line_max_abs_relative_change": 0.005966334482380118,
+        "net_high_effective_rate_abs_relative_change": 8.659833018733231e-05,
         "all_criteria_met": true
       },
       "quasineutral_Te1.5": {
         "fraction_delta_signed_pp": {
-          "ArI": -0.005622100111141171,
-          "ArII": 0.00561969885267688,
-          "ArIII": 2.4012585234014366e-06
+          "ArI": -0.005622100572938438,
+          "ArII": 0.0056196976810363175,
+          "ArIII": 2.4028918682768036e-06
         },
-        "charge_fraction_max_abs_change_pp": 0.005622100111141171,
-        "visible_NIR_abs_relative_change": 0.0014033226812568125,
-        "main_nonweak_line_max_abs_relative_change": 0.0062771373814186175,
-        "net_high_effective_rate_abs_relative_change": 8.817616137381416e-05,
+        "charge_fraction_max_abs_change_pp": 0.005622100572938438,
+        "visible_NIR_abs_relative_change": 0.001403322680152064,
+        "main_nonweak_line_max_abs_relative_change": 0.006277137452809703,
+        "net_high_effective_rate_abs_relative_change": 8.817616425993559e-05,
         "all_criteria_met": true
       }
     }

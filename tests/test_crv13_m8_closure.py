@@ -22,15 +22,17 @@ def test_m8_ar2_ionization_if_present() -> None:
     s = _load("docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json")
     assert s["status"] == "PASS_RESEARCH_CANDIDATE"
     assert all(s["checks"].values())
-    assert len(s["closed_states"]) == 22 and len(s["remaining_gap_states"]) == 13
-    assert len(set(s["closed_states"])) == 22
+    assert len(s["closed_states"]) == 21 and len(s["remaining_gap_states"]) == 14
+    assert len(set(s["closed_states"])) == 21
+    assert len(s["mapping"]["rows"]) == 21
+    assert s["inputs"]["t03_probe_rejected"]["used_in_model"] is False
     ratio = s["rate_ratio_dense_fac_over_baseline_Te2"]
-    assert ratio["count"] == 22 and ratio["median"] > 1.0
-    assert s["process_rebuild"]["replaced_ionization_processes"] == 66
-    assert s["process_rebuild"]["replaced_tbr_processes"] == 54
-    assert len(s["process_rebuild"]["missing_inverse_tbr_branches"]) == 12
+    assert ratio["count"] == 21 and ratio["median"] > 1.0 and ratio["min"] > 1.0
+    assert s["process_rebuild"]["replaced_ionization_processes"] == 63
+    assert s["process_rebuild"]["replaced_tbr_processes"] == 63
+    assert s["process_rebuild"]["missing_inverse_tbr_branches"] == []
     assert s["process_rebuild"]["baseline_tbr_roundtrip_max_relative_error"] < 1e-8
-    assert s["process_rebuild"]["new_tbr_roundtrip_max_relative_error"] < 1e-10
+    assert s["process_rebuild"]["new_tbr_scaling_max_error"] < 1e-8
     assert s["process_rebuild"]["branch_frac_max_error"] < 1e-12
     assert s["model"]["level_count"] == 560 and s["model"]["process_count"] == 259967
     assert (ROOT / s["model"]["dataset_path"]).is_file()
@@ -38,7 +40,9 @@ def test_m8_ar2_ionization_if_present() -> None:
     assert set(impact) == {"fixed_Te1.5_ne1e+16", "fixed_Te1.5_ne1e+17", "fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"}
     assert all(v["all_criteria_met"] is True for v in impact.values())
     assert max(abs(v["charge_fraction_max_abs_change_pp"]) for v in impact.values()) < 0.01
-    assert "ArII:T03" in s["closed_states"]
+    assert "ArII:T03" in s["remaining_gap_states"]
+    assert s["extra_1D_1S_final_shares_Te2"]["ArII:T33"] > 0.99
+    assert s["extra_1D_1S_final_shares_Te2"]["ArII:T21"] > 0.6
 
 
 def test_m8_rr_tail_if_present() -> None:
@@ -50,11 +54,13 @@ def test_m8_rr_tail_if_present() -> None:
     assert all(s["checks"].values())
     assert s["positive_shells"] == [21, 22, 23, 24, 25, 26]
     assert s["missing_shells_n27_30"] == [27, 28, 29, 30]
-    assert len(s["tail_n21_30"]["per_config_at_2eV_m3_s"]) == 18
-    assert all(v > 0 for v in s["tail_n21_30"]["per_config_at_2eV_m3_s"].values())
-    assert s["tail_n21_30"]["total_rr_rate_at_2eV_m3_s"] > 0
-    assert 0.0 < s["tail_over_tier15_2eV"] < 1.0
-    assert s["shell_power_law_fit_n21_30"]["n_points"] == 6
+    assert len(s["tail_n21_26"]["per_config_at_2eV_m3_s"]) == 18
+    assert all(v > 0 for v in s["tail_n21_26"]["per_config_at_2eV_m3_s"].values())
+    assert s["tail_n21_26"]["total_rr_rate_at_2eV_m3_s"] > 0
+    assert 0.0 < s["tail_over_tier15_2eV"] < 0.05
+    assert s["upper_degeneracy_sum_normalization"] == 6
+    assert "n19" in s["akd97_n19_n20_shell_reference_2eV"]
+    assert s["shell_power_law_fit_n21_26"]["n_points"] == 6
 
 
 def test_m8_dr_terminal_if_present() -> None:
@@ -90,7 +96,7 @@ def test_m8_assets_and_report_if_present() -> None:
     assert report.is_file()
     text = report.read_text(encoding="utf-8")
     assert f"{m['total_bytes']:,}" in text
-    for phrase in ("M8-01", "M8-02", "M8-03", "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE", "不构成实验验证", "22/35", "n=21..26", "adf09_local_state_resolved_data_present=false"):
+    for phrase in ("M8-01", "M8-02", "M8-03", "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE", "不构成实验验证", "21/35", "n=21..26", "adf09_local_state_resolved_data_present=false", "T03"):
         assert phrase in text
     for marker in ("{ion[", "{rr[", "{dr[", "{assets[", ":+.1f"):
         assert marker not in text

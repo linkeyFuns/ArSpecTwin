@@ -63,6 +63,9 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "threshold_eV": float(block["threshold_eV"]), "upper_degeneracy": weight,
             "rate_at_2eV_m3_s": float(rates[TEMPS.index(2.0)]) if 2.0 in TEMPS else None,
         })
+    deg_sum = sum(int(level_by_idx[up]["degeneracy"]) for up in upper_indices)
+    per_config = {k: v / max(deg_sum, 1) for k, v in per_config.items()}
+    per_n = {k: v / max(deg_sum, 1) for k, v in per_n.items()}
     total = np.sum(list(per_config.values()), axis=0)
     idx2 = TEMPS.index(2.0)
     tail_summary = {
@@ -77,6 +80,12 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     akd97 = json.loads(AKD97_SUMMARY.read_text(encoding="utf-8")) if AKD97_SUMMARY.is_file() else None
     tier15_rate = float(akd97["isolated_atom_RR"]["tier15_high_l_2eV_m3_s"]) if akd97 else None
     tail_ratio = tail_summary["total_rr_rate_at_2eV_m3_s"] / tier15_rate if tier15_rate else None
+    ref_shells = {}
+    if akd97:
+        by_n = akd97.get("isolated_atom_RR", {}).get("shell_contributions_summary", {}).get("tier15_high_l", {}).get("by_n", {})
+        for key in ("n19", "n20"):
+            if key in by_n:
+                ref_shells[key] = by_n[key]
     n_rows = sorted((n, float(v[idx2])) for n, v in per_n.items())
     fit = None
     use = [(n, v) for n, v in n_rows if v > 0]
@@ -103,18 +112,20 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             "rr_sha256": sha256_file(RR_FILE), "lev_sha256": sha256_file(RR_LEV), "fac_script": FAC_SCRIPT.relative_to(ROOT).as_posix(),
             "block_count": len(blocks), "level_count": len(levels), "upper_level_count": len(upper_indices),
         },
-        "tail_n21_30": tail_summary,
+        "tail_n21_26": tail_summary,
         "positive_shells": positive_shells,
         "missing_shells_n27_30": missing_shells,
         "missing_shell_note": "FAC structure levels for n=27..30 are placed above the Ar II 3p5 upper level (~16.6 eV vs 14.5 eV) in this focused structure, so FAC RRTable emits no bound RR blocks for them; only n=21..26 are used in the tail total and n>=27 remains an open numerical boundary.",
         "akd97_tier15_2eV_reference_m3_s": tier15_rate,
         "tail_over_tier15_2eV": tail_ratio,
-        "shell_power_law_fit_n21_30": fit,
+        "akd97_n19_n20_shell_reference_2eV": ref_shells,
+        "upper_degeneracy_sum_normalization": deg_sum,
+        "shell_power_law_fit_n21_26": fit,
         "block_rows_preview": sorted(block_rows, key=lambda r: -(r["rate_at_2eV_m3_s"] or 0.0))[:20],
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
-            "Focused FAC structure includes ground + n=21..26 positive RR shells (n=27..30 levels are unbound above Ar II 3p5 in this structure and FAC emits no blocks) and Ar II 3p5 ground only; the ratio to AKD-97 tier15 is a focused-structure tail estimate rather than a full-structure incremental tier.",
+            "Focused FAC structure includes ground + n=21..26 positive RR shells (n=27..30 levels are unbound above Ar II 3p5 in this structure and FAC emits no blocks) and Ar II 3p5 ground only; weighted rates are divided by upper-level degeneracy sum 6 consistent with AKD-57/97. The n=21..26 levels show energy distortion (thresholds ~0.21 eV vs physical ~0.03 eV), so shell rates are about 2.4x the AKD-97 n=19 s/p/d trend; the 1.67% tier15 ratio is an exploratory focused-structure estimate, not a converged physical tail.",
             "Only s/p/d shells n=21..26 are included; n>=27 and high-l f/g/h/i tail remain open boundaries. The n=21..26 power-law fit is diagnostic only and is not extrapolated into CR models.",
             "Isolated-atom RR is not plasma net effective recombination; no CR model process was modified in this study.",
             "All values are theoretical research candidates; no experimental validation.",
@@ -132,7 +143,7 @@ def main() -> int:
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
     summary = run_study(args.run_id)
-    print(json.dumps({"run_id": summary["run_id"], "status": summary["status"], "checks": summary["checks"], "inputs": summary["inputs"], "tail_n21_30": summary["tail_n21_30"], "akd97_tier15_2eV_reference_m3_s": summary["akd97_tier15_2eV_reference_m3_s"], "tail_over_tier15_2eV": summary["tail_over_tier15_2eV"], "fit": summary["shell_power_law_fit_n21_30"]}, ensure_ascii=False, indent=2))
+    print(json.dumps({"run_id": summary["run_id"], "status": summary["status"], "checks": summary["checks"], "inputs": summary["inputs"], "tail_n21_26": summary["tail_n21_26"], "akd97_tier15_2eV_reference_m3_s": summary["akd97_tier15_2eV_reference_m3_s"], "tail_over_tier15_2eV": summary["tail_over_tier15_2eV"], "fit": summary["shell_power_law_fit_n21_26"]}, ensure_ascii=False, indent=2))
     return 0
 
 
