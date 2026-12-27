@@ -1056,7 +1056,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M4-06 低能 DR 终态审计：决策 `KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION`；本地无态分辨 DR 数据（AKD-95 PARTIAL_BLOCKED、无 ADF09 类文件），保留 3 条 DR 约束、不分配末态；DR 占总复合 1.44%/1.60%；`docs/CRV13_M4_DR_LOW_ENERGY_AUDIT_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M4_REPORT.zh.md`、资产清单 `docs/CRV13_M4_ASSET_MANIFEST.json`（33 项、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m4_closure.py` 11 项与 `tests/test_crv13_m4_detailed_balance.py` 4 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`。
 - [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；低能 DR 终态分支（无可靠本地数据）；激发-电离至激发 Ar II；n>20 尾部；实验 E4–E6。
-- [x] 收尾：全量回归、独立只读审查与 PR。
+- [ ] 收尾：全量回归、独立只读审查与 PR。
 
 ## 2026-12-26 CR v1.3 M5 公平截断对照、能级身份与修正模型审计状态
 
@@ -1065,7 +1065,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M5-03 修正模型审计：M5E20/M5R20 精确消元最大相对差 2.79e-11、分数差 1.78e-9 pp、准中性 ne 差 2.52e-12；R20 统计约化差异 0.615/0.028/0.555pp；详细平衡一致配对显式 46382/约化 20122（较 M2 各 +12384），排除 498/1104（606 聚合超能级有效过程 + 498 既有 ArII/ArIII 偏离），聚合对重建 0，网格节点一致、离网格最大 0.0423/0.0383pp；DR 按物种拆分：M5E20 固定 Te1.5 ne1e18 DR 总 1.306e16（ArII→ArI 1.302e16、ArIII→ArII 4.226e13，份额 1.441%），准中性 1.069e16（份额 1.538%），RR ArII→ArI/ArIII→ArII 均单列；决策 `KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION`；`docs/CRV13_M5_EXACT_REDUCTION_M4_SUMMARY.json`、`docs/CRV13_M5_DETAILED_BALANCE_M4_SUMMARY.json`、`docs/CRV13_M5_DR_AUDIT_M4_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M5_REPORT.zh.md`、资产清单 `docs/CRV13_M5_ASSET_MANIFEST.json`（40 项、597641523 字节、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m5_closure.py` 8 项与冻结 M4/CR 测试共 45 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；公平 A 仍 3/12；低能 DR 终态无本地可靠数据；bf/fb 弱块与 chunk1 跨结构速率结构敏感性；n>20 尾部；实验 E4–E6。
-- [x] 收尾：全量回归、独立只读审查与 PR。
+- [ ] 收尾：全量回归、独立只读审查与 PR。
 
 ## 2026-12-26 CR v1.3 M6 高态碰撞数据闭合与统一模型回归状态
 
@@ -1075,7 +1075,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M6-05 统一模型回归：12 模型×12 工况（含 M6E20_gapcut_0p01 近简并敏感性模型），原 2pp/10% 预算不变；M5→M6 显式 5/12（Te1.5 ne1e17 ArI -0.285pp 但主非弱线 36.4% 超 10%；Te1.5 ne1e18 -0.916pp、准中性 -1.199pp 通过）、约化 4/12（Te1.5 ne1e17 +7.005pp 未过；ne1e18 +0.023pp、准中性 +0.208pp 通过）；公平 A 显式 1/12、约化 0/12；公平 B 显式 9/12、约化 2/12；公平联合显式 1/12、约化 0/12；边际关键工况 Te1.5 ne1e17：s/p/d 跨段 +1.012pp→叠加 FG 内部增量 +1.299pp（累计 -0.287pp）→FGSPD +0.0034pp→低态 +0.0021pp；近简并审计：新激发最大速率 1.960e-8 为旧最大 6.624e-10 的 29.6 倍，能隙 <0.01 eV 的 1,566 对占新激发速率和 91.8%，剔除 <0.01 eV 新对后 Te1.5 ne1e17 为 -0.451pp/主非弱线 35.6%（仍超）、ne1e18 -0.837pp 与准中性 -1.107pp 仍通过；净通量相消放大工况（M5→M6 显式 fixed_Te2_ne1e17、公平 A 显式 quasineutral_Te1）已标注；`docs/CRV13_M6_REGRESSION_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M6_REPORT.zh.md`、资产清单 `docs/CRV13_M6_ASSET_MANIFEST.json`（111 项、1293138543 字节、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m6_closure.py` 6 项与冻结 M4/M5/CR 测试共 51 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：HI_SPD 内部 16,770 对、其余 8 个 FG 组态↔s/p/d 24,960 对、FG 同组态 792 对、低态剩余 46 对；Te1.5 ne1e17 主非弱线仍超 10%；约化模型 18 个方向冲突过程及低密度约化偏差；低能 DR 终态；n>20、RR 高角动量尾部、Ar II 激发态电离边界与实验 E4–E6。
-- [x] 收尾：全量回归、独立只读审查与 PR。
+- [ ] 收尾：全量回归、独立只读审查与 PR。
 ## 2026-12-26 CR v1.3 M7 碰撞网络最终收口、约化/物理验收与 Ar II 尾部准备状态
 
 - [x] M7-01 模型科学对照：从 M6E20 修复旧 38 对反转详细平衡并直接裁剪 C10/E15；公共能级/跃迁/过程逐条一致；旧 38 对修复在 12 工况最大影响 E20 0.0069pp/可见谱线 0.0067%/净高态率 0.169%，E15 0.0078pp/0.0074%/0.332%，全部 12 工况判据通过；`docs/CRV13_M7_MODEL_CONTROL_SUMMARY.json`。
