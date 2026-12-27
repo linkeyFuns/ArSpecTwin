@@ -1,0 +1,183 @@
+{
+  "milestone": "CR v1.3 M10-03 dominant Ar II 3d ionization gap closure from dense FAC CI",
+  "date": "2026-12-27",
+  "run_id": "63343c464e8d",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m10_ar2_3d_gap-63343c464e8d",
+  "elapsed_s": 301.0586426999653,
+  "research_only": true,
+  "production_admission": false,
+  "base_model": "outputs/akd01-akd07/runs/crv13_m9_spd_internal-41193131cdd7/M9E20_fullband_within_dataset.json",
+  "base_dataset_sha256": "f1d190bb88d346722b7d862418c4d3f503e777c5ae3851c10a227c206b5e8dcd",
+  "mapping_method": "2J-group energy-order continuation of dense 3p4.3d1 121-level structure; 5 states T17/T18/T19/T22/T23 mapped to FAC indices 20/21/23/33/34; research-candidate energy offsets recorded.",
+  "mapping_rows": [
+    {
+      "state_id": "ArII:T17",
+      "configuration": "3s2.3p4.(3P).3d",
+      "model_energy_eV": 18.25395203,
+      "model_two_j": 1,
+      "fac_index": 20,
+      "fac_two_j": 1,
+      "fac_energy_eV": 17.8154279,
+      "energy_difference_model_minus_fac_eV": 0.4385241300000011
+    },
+    {
+      "state_id": "ArII:T18",
+      "configuration": "3s2.3p4.(3P).3d",
+      "model_energy_eV": 18.28805528,
+      "model_two_j": 3,
+      "fac_index": 21,
+      "fac_two_j": 3,
+      "fac_energy_eV": 17.8627843,
+      "energy_difference_model_minus_fac_eV": 0.42527097999999697
+    },
+    {
+      "state_id": "ArII:T19",
+      "configuration": "3s2.3p4.(3P).3d",
+      "model_energy_eV": 18.33428084,
+      "model_two_j": 5,
+      "fac_index": 23,
+      "fac_two_j": 5,
+      "fac_energy_eV": 18.0323339,
+      "energy_difference_model_minus_fac_eV": 0.30194694000000055
+    },
+    {
+      "state_id": "ArII:T22",
+      "configuration": "3s2.3p4.(1D).3d",
+      "model_energy_eV": 19.11606897,
+      "model_two_j": 9,
+      "fac_index": 33,
+      "fac_two_j": 9,
+      "fac_energy_eV": 18.7705056,
+      "energy_difference_model_minus_fac_eV": 0.3455633700000007
+    },
+    {
+      "state_id": "ArII:T23",
+      "configuration": "3s2.3p4.(1D).3d",
+      "model_energy_eV": 19.11886231,
+      "model_two_j": 7,
+      "fac_index": 34,
+      "fac_two_j": 7,
+      "fac_energy_eV": 18.7912313,
+      "energy_difference_model_minus_fac_eV": 0.32763101000000106
+    }
+  ],
+  "unified_threshold": {
+    "ar2_ground_ip_eV": 27.63677213078738,
+    "formula": "chi = IP(Ar II ground) - E(Ar II state) + E(Ar III final state)"
+  },
+  "branch_sum_consistency_max_relative_error": 0.005959006090126997,
+  "absent_fac_branch_blocks": {
+    "count": 5,
+    "branches": [
+      "ArII:T22->ArIII:T02",
+      "ArII:T22->ArIII:T03",
+      "ArII:T22->ArIII:T05",
+      "ArII:T23->ArIII:T03",
+      "ArII:T23->ArIII:T05"
+    ],
+    "handling": "no dense.cir block; retained as explicit zero-valued branches/TBR with disclosure, not interpreted as computed positive rates"
+  },
+  "process_rebuild": {
+    "removed_ionization": 15,
+    "removed_tbr": 15,
+    "added_ionization": 25,
+    "added_tbr": 25,
+    "tbr_roundtrip_error": 0.0
+  },
+  "model": {
+    "dataset_path": "outputs/akd01-akd07/runs/crv13_m10_ar2_3d_gap-63343c464e8d/M10E20_gap3d_dataset.json",
+    "dataset_sha256": "fb4b4f58e9ba1b30c51860326ca2c2d69eee43b600319f804b4de8774759aeec",
+    "level_count": 560,
+    "process_count": 260071
+  },
+  "key_condition_impact_vs_base": {
+    "fixed_Te1.5_ne1e+16": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.00017508346568106958,
+        "ArII": -8.29330418450347e-05,
+        "ArIII": 0.00025801650741882583
+      },
+      "charge_fraction_max_abs_change_pp": 0.00025801650741882583,
+      "visible_NIR_abs_relative_change": 1.3625295056705048e-08,
+      "main_nonweak_line_max_abs_relative_change": 2.5802781165867307e-06,
+      "net_high_effective_rate_abs_relative_change": 2.1758329546456224e-11,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+17": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.00035635699012770417,
+        "ArII": -0.0003456928175105123,
+        "ArIII": 0.0007020498078176655
+      },
+      "charge_fraction_max_abs_change_pp": 0.0007020498078176655,
+      "visible_NIR_abs_relative_change": 6.3912495703320224e-06,
+      "main_nonweak_line_max_abs_relative_change": 8.800297321230504e-06,
+      "net_high_effective_rate_abs_relative_change": 7.887728266978927e-11,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+18": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.000492391033457551,
+        "ArII": -0.0026318284435777883,
+        "ArIII": 0.0031242194769362597
+      },
+      "charge_fraction_max_abs_change_pp": 0.0031242194769362597,
+      "visible_NIR_abs_relative_change": 3.613418063291961e-05,
+      "main_nonweak_line_max_abs_relative_change": 3.992229255131822e-05,
+      "net_high_effective_rate_abs_relative_change": 1.0483253036319593e-10,
+      "all_criteria_met": true
+    },
+    "quasineutral_Te1.5": {
+      "fraction_delta_signed_pp": {
+        "ArI": -0.0010300536264384874,
+        "ArII": -0.0018149322969396309,
+        "ArIII": 0.0028449859233271825
+      },
+      "charge_fraction_max_abs_change_pp": 0.0028449859233271825,
+      "visible_NIR_abs_relative_change": 1.3288233467654066e-05,
+      "main_nonweak_line_max_abs_relative_change": 3.0507911479036522e-05,
+      "net_high_effective_rate_abs_relative_change": 8.256565796280531e-06,
+      "all_criteria_met": true
+    }
+  },
+  "remaining_gap": {
+    "condition": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18
+    },
+    "remaining_gap_count": 9,
+    "remaining_gap_states": [
+      "ArII:AKD87_4D4F72",
+      "ArII:T03",
+      "ArII:AKD87_4D4D52",
+      "ArII:AKD87_4D2F72",
+      "ArII:AKD87_4D4P52",
+      "ArII:AKD87_4D4F52",
+      "ArII:AKD87_4D4D32",
+      "ArII:AKD87_4D2F52",
+      "ArII:AKD87_5S2P32"
+    ],
+    "remaining_gap_flux_m-3_s-1": 1014539703.8880086,
+    "total_ar2_ionization_flux_m-3_s-1": 19719459554047.88,
+    "remaining_gap_flux_share": 5.144865664838926e-05
+  },
+  "checks": {
+    "five_dominant_3d_states_mapped_unique": true,
+    "mapping_energy_offsets_positive_and_plausible": true,
+    "dense_branch_sum_consistency_relative": true,
+    "process_rebuild_counts": true,
+    "absent_fac_branch_blocks_disclosed": true,
+    "paired_tbr_roundtrip_zero": true,
+    "key_condition_impact_computed": true,
+    "remaining_gap_flux_computed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Only five dominant 3d gap states (T17/T18/T19/T22/T23) are closed; T03 and eight AKD87 4d/5s states remain scenario profiles.",
+    "3d FAC mapping is a research-candidate 2J energy-order continuation with model-FAC energy offsets recorded; independent term-resolved identity review is still required.",
+    "Absent dense.cir branch blocks are explicitly zero-valued and disclosed; they are not claimed as computed positive channels.",
+    "All values are theoretical research candidates; no experimental validation."
+  ]
+}

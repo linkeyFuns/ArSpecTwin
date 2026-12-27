@@ -234,6 +234,7 @@ def compute_cr_metrics(
             "gross_RR_high_over_ne_n_ar2": flux["RR_to_high"] / max(ne * n_ar2, 1e-300),
         },
         "tagged_RR_cascade_survival": survival,
+        "line_of_sight_m": float(los_m),
         "visible_NIR_300_900_line_sum_W_m2_sr": visible_sum,
         "full_band_line_sum_W_m2_sr": full_sum,
         "key_lines_W_m2_sr": key_lines,

@@ -193,7 +193,7 @@
 
 ## 8. 证据、命令与资产
 
-- 资产清单：42 项、504,275,624 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m9_release': 1, 'cr_dataset_m9_release_provenance': 1, 'fac_input_script': 10, 'fac_m9_spd_fullband': 16, 'fac_m9_spd_fullband_log': 5, 'registry_manifest': 2, 'test': 1, 'tracked_summary': 6}。
+- 资产清单：42 项、504,302,380 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m9_release': 1, 'cr_dataset_m9_release_provenance': 1, 'fac_input_script': 10, 'fac_m9_spd_fullband': 16, 'fac_m9_spd_fullband_log': 5, 'registry_manifest': 2, 'test': 1, 'tracked_summary': 6}。
 - 生成命令：`python -m scripts.run_crv13_m9_ionization_branch_tbr` → `python -m scripts.run_crv13_m9_spd_internal_priority` → `python -m scripts.run_crv13_m9_tail_recombination` → `python -m scripts.run_crv13_m9_acceptance` → `python -m scripts.run_crv13_m9_release`；资产清单重建：`python -m scripts.run_crv13_m9_assets`；报告渲染：`python -m scripts.render_crv13_m9_report`。
 - 摘要/证据：`docs/CRV13_M9_IONIZATION_BRANCH_TBR_SUMMARY.json`、`docs/CRV13_M9_SPD_INTERNAL_PRIORITY_SUMMARY.json`、`docs/CRV13_M9_TAIL_RECOMBINATION_SUMMARY.json`、`docs/CRV13_M9_ACCEPTANCE_SUMMARY.json`、`docs/CRV13_M9_RELEASE_SUMMARY.json`、`docs/CRV13_M9_ASSET_MANIFEST.json`。
 - 科学边界：全部为理论计算研究候选，不构成实验验证；M9 是显式可选研究候选，默认保持 `crv12_306state`（`KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`），不宣称 v1.3 收敛或生产准入。
