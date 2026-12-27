@@ -2070,7 +2070,25 @@
       "research_only": true,
       "production_admission": false,
       "asset_id": "crv13_m10_explicit_560",
-      "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json"
+      "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json",
+      "supported_modes": [
+        "fixed_ne",
+        "quasineutral"
+      ],
+      "temperature_bounds_eV": [
+        1.0,
+        4.5
+      ],
+      "model_scope": "full_coupled_cr",
+      "temperature_domain_eV": [
+        1.0,
+        2.0
+      ],
+      "license_summary": "Derived research data from FAC/public/literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "evidence_status": "same_source_cutoff_evidence_bound",
+      "scientific_warnings": [
+        "Nine Ar II states lack dedicated ionization data. Fourteen absent FAC branches have frozen indexing placeholders, not physical zero measurements."
+      ]
     },
     {
       "model_id": "crv13_mcelroy45_explicit_560",
@@ -2604,7 +2622,71 @@
       "research_only": true,
       "production_admission": false,
       "asset_id": "crv13_mcelroy45_explicit_560",
-      "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json"
+      "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json",
+      "supported_modes": [
+        "fixed_ne",
+        "quasineutral"
+      ],
+      "temperature_bounds_eV": [
+        1.0,
+        4.5
+      ],
+      "model_scope": "full_coupled_cr",
+      "temperature_domain_eV": [
+        1.0,
+        2.0
+      ],
+      "license_summary": "Derived research data using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and existing M10 local-only material; local-only in this repository; restore by explicit local copy only.",
+      "evidence_status": "same_source_cutoff_evidence_bound",
+      "scientific_warnings": [
+        "McElroy 2024 Ar II internal-collision single-factor research candidate; frozen 2 pp/10% regression criteria passed 0/12 for the previous baseline. Default crv12_306state remains unchanged; not an experimental validation.",
+        "Ar II internal collision strengths from author-authorized McElroy 2024 ADF04 ITYP=3 (DOI 10.1016/j.jqsrt.2024.109080); NIST experimental A priority retained.",
+        "Inherited cross-charge boundary: nine Ar II states lack dedicated ionization data and fourteen absent FAC branches are frozen placeholders, not physical zeros.",
+        "R2 same-source C10/E15/E20 truncation acceptance is bound to the current dataset hash; same-source truncation finite-domain pass count is 2/12 while source sensitivity vs M10 remains 0/12 under the frozen 2 pp/10% budget."
+      ],
+      "applicability_basis": "same_source_cutoff_and_solver",
+      "evidence_summary": "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json"
+    },
+    {
+      "model_id": "crv13_mcelroy250_internal_ar2",
+      "version_label": "CR v1.3 McElroy 2024 250-state Ar II internal CR comparison (fixed Ar II density; no cross-charge closure)",
+      "role": "internal_comparison_only",
+      "scientific_meaning": "Fixed-Ar-II-density internal collisional-radiative comparison built from all 250 McElroy 2024 ADF04 ITYP=3 levels, full positive-energy-gap internal excitation/deexcitation (31,118 pairs), audited 7 zero-energy-gap degenerate pairs excluded by current dataset energy-order validation (not interpreted as forbidden), and NIST-priority/McElroy radiative transitions; no Ar I, no Ar III and no cross-charge processes; not a unified cross-charge model and not a default candidate",
+      "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+      "level_count": 250,
+      "ar1_level_count": 0,
+      "state_roles": {
+        "low_state_ids": [],
+        "explicit_high_state_ids": [],
+        "high_superlevel_state_ids": []
+      },
+      "source_summary": "docs/R2_250_INTERNAL_AUDIT_SUMMARY.json",
+      "derived_from_model_id": "crv13_m10_explicit_560",
+      "research_only": true,
+      "production_admission": false,
+      "asset_id": "crv13_mcelroy250_internal_ar2",
+      "data_manifest": "configs/models/cr_data_manifest_v1.0.0.json",
+      "supported_modes": [
+        "fixed_ne"
+      ],
+      "temperature_bounds_eV": [
+        1.0,
+        4.5
+      ],
+      "temperature_domain_eV": [
+        1.0,
+        2.0
+      ],
+      "model_scope": "internal_ar2_fixed_density_comparison",
+      "applicability_basis": "internal_comparison_only_no_unified_domain",
+      "evidence_status": "internal_comparison_no_cross_charge_closure",
+      "license_summary": "Derived local-only research model from author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and M10/NIST local-only sources; see asset manifest; not for redistribution beyond authorization terms.",
+      "scientific_warnings": [
+        "Internal Ar II fixed-density comparison only: total_ar_m3 is fixed Ar II density; no Ar I/Ar III or cross-charge closure is present.",
+        "205 new McElroy Ar II levels have no computed/justified ionization, TBR, RR or DR cross-charge connections; they are not zero-filled and this model is not a unified 560+205 candidate.",
+        "Seven zero-energy-gap pairs have finite Upsilon and are audited as non-forbidden degenerate collisional mixing; current AtomicKineticDataset validation requires strict positive energy order, so they are excluded from the solver dataset with explicit audit rather than zero-filled or called forbidden; schema extension is a future task.",
+        "McElroy 2024 data are theoretical effective collision strengths; NIST experimental A values retain priority where matched."
+      ]
     }
   ]
 }

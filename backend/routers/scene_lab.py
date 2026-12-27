@@ -13,12 +13,17 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.capability_registry import DomainIntersectionResult
-from arspectwin.simulate.cr_model_registry import CRDatasetDigestError, CRDatasetMissingError
+from arspectwin.simulate.cr_model_registry import (
+    CRDatasetDigestError,
+    CRDatasetMissingError,
+    get_model_entry,
+    load_registry,
+)
 from arspectwin.simulate.cr_research import (
-    DEFAULT_CR_MODEL_ID,
-    M10_MODEL_ID,
+    CRResearchModelCatalog,
     CRResearchRequest,
     CRResearchResult,
+    list_cr_research_models,
     load_cr_research_model,
     run_cr_research_spectrum,
 )
@@ -374,11 +379,21 @@ def coupled_cr_simulate(request: CoupledCRSimulateRequest) -> CoupledCRSimulateR
         raise HTTPException(status_code=409, detail=str(error)) from error
 
 
+@router.get("/virtual/coupled-cr/models", response_model=CRResearchModelCatalog)
+def coupled_cr_models() -> CRResearchModelCatalog:
+    """Return the registry-driven model catalog and current local asset availability."""
+    return list_cr_research_models()
+
+
 @router.post("/virtual/coupled-cr/research", response_model=CRResearchResult)
 def coupled_cr_research(request: CRResearchRequest) -> CRResearchResult:
     """Run the local theoretical workflow with a server-configured asset root."""
-    if request.model_id not in (DEFAULT_CR_MODEL_ID, M10_MODEL_ID):
-        raise HTTPException(status_code=422, detail="unknown workbench CR research model id")
+    try:
+        get_model_entry(load_registry(), request.model_id)
+    except KeyError as error:
+        raise HTTPException(
+            status_code=422, detail=f"unknown CR research model id: {request.model_id}",
+        ) from error
     # The explicit dataset is large. Limit concurrent model loads in this worker.
     if not _cr_research_lock.acquire(blocking=False):
         raise HTTPException(status_code=409, detail="another CR research calculation is running")

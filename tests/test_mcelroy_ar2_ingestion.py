@@ -439,7 +439,13 @@ def test_mcelroy_release_summary_manifest_and_report_if_present() -> None:
     assert entry["research_only"] is True and entry["production_admission"] is False
     assert entry["dataset_sha256"] == s["dataset_sha256"]
     assert "0/12" in entry["scientific_meaning"]
-    assert "evidence_summary" not in entry
+    if entry.get("applicability_basis") == "same_source_cutoff_and_solver":
+        assert entry.get("evidence_summary") == "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json"
+        assert (ROOT / "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json").is_file()
+        acceptance = json.loads((ROOT / "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json").read_text(encoding="utf-8"))
+        assert acceptance["model_identity"]["dataset_sha256"] == entry["dataset_sha256"]
+    else:
+        assert "evidence_summary" not in entry
     assert entry["asset_id"] == "crv13_mcelroy45_explicit_560"
     manifest = json.loads((ROOT / "configs/models/cr_data_manifest_v1.0.0.json").read_text(encoding="utf-8"))
     asset = next(a for a in manifest["assets"] if a.get("asset_id") == "crv13_mcelroy45_explicit_560")

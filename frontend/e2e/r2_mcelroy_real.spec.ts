@@ -1,0 +1,75 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+
+const virtual = '/api/scene-lab/virtual'
+const MODEL_ID = 'crv13_mcelroy45_explicit_560'
+const EXPECTED_SHA = '19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477'
+
+test('real McElroy45 catalog selection, workbench spectrum and API consistency', async ({ page, request }) => {
+  const catalogResponse = await request.get(`${virtual}/coupled-cr/models`)
+  expect(catalogResponse.ok()).toBe(true)
+  const catalog = await catalogResponse.json()
+  const model = catalog.models.find((item: { model_id: string }) => item.model_id === MODEL_ID)
+  test.skip(!model || model.availability !== 'available', 'local McElroy45 asset is not available on this host')
+  expect(model.role).toBe('explicit_research_candidate')
+  expect(model.dataset_sha256).toBe(EXPECTED_SHA)
+  expect(model.supported_modes).toContain('fixed_ne')
+  expect(catalog.default_model_id).toBe('crv12_306state')
+
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByRole('button', { name: '合成耦合 CR', exact: true }).click()
+  await page.getByText('登记模型的氩理论光谱', { exact: true }).click()
+  const select = page.locator('select[name="model"]')
+  await expect(select.locator(`option[value="${MODEL_ID}"]`)).toHaveCount(1)
+  await select.selectOption(MODEL_ID)
+  await expect(page.locator('strong').filter({ hasText: 'McElroy 2024 Ar II internal-collision single-factor' })).toBeVisible()
+  await expect(page.getByText(new RegExp(EXPECTED_SHA)).first()).toBeVisible()
+  await page.locator('input[name="te"]').fill('1.5')
+  await page.locator('input[name="ne"]').fill('1e17')
+  await page.locator('input[name="total"]').fill('1e18')
+
+  const responsePromise = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === `${virtual}/coupled-cr/research`
+      && response.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  const browserResponse = await responsePromise
+  expect(browserResponse.ok()).toBe(true)
+  const requestBody = browserResponse.request().postDataJSON()
+  expect(requestBody).toMatchObject({
+    model_id: MODEL_ID, mode: 'fixed_ne', te_eV: 1.5, ne_m3: 1e17, total_ar_m3: 1e18,
+  })
+  const apiResponse = await request.post(`${virtual}/coupled-cr/research`, { data: requestBody })
+  expect(apiResponse.ok(), await apiResponse.text()).toBe(true)
+  const apiResult = await apiResponse.json()
+
+  await expect(page.getByText(/ArI 分数/)).toBeVisible()
+  await expect(page.getByText(/ArII 分数/)).toBeVisible()
+  await expect(page.getByText('关键谱线', { exact: true })).toBeVisible()
+  await expect(page.getByRole('img', { name: '理论源谱' })).toBeVisible()
+  await expect(page.getByRole('img', { name: '仪器期望计数' })).toBeVisible()
+  await expect(page.getByText(new RegExp(EXPECTED_SHA)).first()).toBeVisible()
+  await expect(page.getByText(/受限计算|域外探索|尚无模型专属适用域证据/).first()).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载结果 JSON' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain(`${MODEL_ID}-`)
+  const downloadPath = await download.path()
+  expect(downloadPath).toBeTruthy()
+  const browserResult = JSON.parse(await readFile(downloadPath!, 'utf-8'))
+  expect(browserResult.dataset_sha256).toBe(EXPECTED_SHA)
+  expect(['local_manifest_source', 'explicit_asset_root']).toContain(browserResult.asset_resolution_mode)
+  expect(apiResult.dataset_sha256).toBe(browserResult.dataset_sha256)
+  expect(apiResult.condition_identity).toBe(browserResult.condition_identity)
+  expect(apiResult.observation_identity).toBe(browserResult.observation_identity)
+  expect(apiResult.fractions).toEqual(browserResult.fractions)
+  expect(apiResult.populations_m3).toEqual(browserResult.populations_m3)
+  expect(apiResult.line_count).toBe(browserResult.line_count)
+  expect(apiResult.key_lines).toEqual(browserResult.key_lines)
+  expect(apiResult.instrument_expected_counts).toEqual(browserResult.instrument_expected_counts)
+  expect(apiResult.theory_radiance_W_m2_sr_nm).toEqual(browserResult.theory_radiance_W_m2_sr_nm)
+  expect(browserResult.key_lines.length).toBe(4)
+  expect(browserResult.warnings.some((item: string) => /Restricted, exploratory|适用域|truncation/i.test(item))).toBe(true)
+})

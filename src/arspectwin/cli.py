@@ -514,6 +514,68 @@ def cr_research(
                f"{result.line_count} lines -> {out}")
 
 
+@app.command("cr-models")
+def cr_models(
+    asset_root: Path | None = None,
+    registry: Path | None = None,
+    skip_hash: bool = False,
+) -> None:
+    """List registry-bound CR research models, availability, license and evidence metadata."""
+    from arspectwin.simulate.cr_research import list_cr_research_models
+
+    try:
+        catalog = list_cr_research_models(
+            asset_root=asset_root, registry_path=registry, verify_hashes=not skip_hash,
+        )
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(catalog.model_dump_json(indent=2))
+
+
+@app.command("cr-restore")
+def cr_restore(
+    model_id: Annotated[str, typer.Option(help="Registered CR model id.")],
+    asset_root: Annotated[Path, typer.Option(help="Explicit asset root destination.")],
+    bundle_dir: Annotated[Path | None, typer.Option(help="Local hash-locked bundle root.")] = None,
+) -> None:
+    """Restore a registered model into an explicit asset root from local source or bundle."""
+    from arspectwin.simulate.cr_model_registry import (
+        restore_model_asset,
+        restore_model_bundle,
+        verify_restored_asset,
+    )
+
+    try:
+        if bundle_dir is not None:
+            restored = restore_model_bundle(bundle_dir, asset_root, model_id=model_id)
+        else:
+            restored = restore_model_asset(model_id, asset_root)
+        verified = verify_restored_asset(model_id, asset_root)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(json.dumps(
+        {"restored": restored, "verified": verified}, ensure_ascii=False, indent=2,
+    ))
+
+
+@app.command("cr-package")
+def cr_package(
+    model_id: Annotated[str, typer.Option(help="Registered CR model id.")],
+    destination: Annotated[Path, typer.Option(help="Bundle destination root.")],
+) -> None:
+    """Create a local-only hash-locked model bundle with source and license metadata."""
+    from arspectwin.simulate.cr_model_registry import package_model_bundle
+
+    try:
+        result = package_model_bundle(model_id, destination)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+
+
 @simulate_app.command("wall-return-csv")
 def simulate_wall_return_csv(config: Path, result_dir: Path, csv_dir: Path) -> None:
     """Run the repository wall-return example and export its synthetic pixel CSV."""

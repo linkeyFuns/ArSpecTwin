@@ -482,6 +482,7 @@ def adf04_fixed_rate_processes_from_parsed(
     lower_energies_target_eV: Mapping[int, float] | None = None,
     target_degeneracies: Mapping[int, int] | None = None,
     applicability: KineticApplicability | None = None,
+    include_zero_gap: bool = False,
 ) -> tuple[tuple[KineticProcess, ...], dict[str, Any]]:
     """Convert fixed-column ADF04 Upsilon tables into SI Maxwellian rate processes.
 
@@ -519,10 +520,13 @@ def adf04_fixed_rate_processes_from_parsed(
     processes: list[KineticProcess] = []
     skipped_unmapped = 0
     skipped_zero_gap = 0
+    skipped_negative_gap = 0
+    included_zero_gap = 0
     skipped_zero_upsilon = 0
     max_balance_error = 0.0
     converted_pairs = 0
     equal_pairs: list[dict[str, Any]] = []
+    included_equal_pairs: list[dict[str, Any]] = []
     gap_offsets: list[float] = []
     for transition in dataset.transitions:
         lo_src, up_src = transition.lower_index, transition.upper_index
@@ -531,17 +535,40 @@ def adf04_fixed_rate_processes_from_parsed(
             continue
         lo_level, up_level = levels[lo_src], levels[up_src]
         gap_source = float(up_level.excitation_energy_eV) - float(lo_level.excitation_energy_eV)
-        if gap_source <= 0.0:
-            skipped_zero_gap += 1
+        if gap_source < 0.0 or (gap_source == 0.0 and not include_zero_gap):
+            if gap_source < 0.0:
+                skipped_negative_gap += 1
+            else:
+                skipped_zero_gap += 1
             equal_pairs.append({
                 "source_upper_index": up_src,
                 "source_lower_index": lo_src,
                 "upper_state_id": endpoints_by_index[up_src],
                 "lower_state_id": endpoints_by_index[lo_src],
                 "source_gap_eV": gap_source,
-                "reason": "nonpositive_source_energy_gap_skipped_no_fake_gap",
+                "reason": (
+                    "negative_source_gap_skipped_no_fake_gap"
+                    if gap_source < 0.0
+                    else "zero_source_gap_skipped_by_default"
+                ),
             })
             continue
+        if gap_source == 0.0:
+            included_zero_gap += 1
+            included_equal_pairs.append({
+                "source_upper_index": up_src,
+                "source_lower_index": lo_src,
+                "upper_state_id": endpoints_by_index[up_src],
+                "lower_state_id": endpoints_by_index[lo_src],
+                "source_gap_eV": 0.0,
+                "upper_degeneracy": int(up_level.degeneracy),
+                "lower_degeneracy": int(lo_level.degeneracy),
+                "source_upper_configuration": up_level.configuration,
+                "source_lower_configuration": lo_level.configuration,
+                "source_upper_term": up_level.term,
+                "source_lower_term": lo_level.term,
+                "reason": "explicit_zero_gap_degenerate_mixing_included_with_detailed_balance",
+            })
         ups = np.asarray(transition.effective_collision_strengths, dtype=np.float64)
         if np.any(~np.isfinite(ups)) or np.any(ups < 0.0):
             raise ValueError(f"invalid Upsilon in transition {up_src}-{lo_src}")
@@ -639,8 +666,11 @@ def adf04_fixed_rate_processes_from_parsed(
         "process_count_expected": 2 * converted_pairs,
         "skipped_unmapped_transitions": skipped_unmapped,
         "skipped_zero_gap_pairs": skipped_zero_gap,
+        "skipped_negative_gap_pairs": skipped_negative_gap,
+        "included_zero_gap_pairs": included_zero_gap,
         "skipped_zero_upsilon_transitions": skipped_zero_upsilon,
         "equal_or_reversed_energy_pairs": equal_pairs[:20],
+        "included_zero_gap_pair_details": included_equal_pairs[:20],
         "max_detailed_balance_relative_error": max_balance_error,
         "max_source_vs_target_gap_difference_eV": max(gap_offsets) if gap_offsets else None,
         "units": "m3/s",
