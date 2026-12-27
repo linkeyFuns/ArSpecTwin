@@ -1,6 +1,10 @@
 # ArSpecTwin 当前项目说明与阶段进度
 
-更新：2026-12-21（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+更新：2026-12-27（Asia/Shanghai） · [English](project_status.en.md) · [详细执行记录](progress.md)
+
+## 2026-12-27 R2 架构收口（McElroy45 优先研究系统）
+
+在 `codex/r2-mcelroy-architecture-closure` 分支以 main `c71fc35` 为基础完成 R2 架构收口（A–F 全部 PASS；软件架构闭合，不等于物理收敛或实验验证）：(A/B) 由受控注册表统一提供模型清单、角色、可用性、许可/DOI、hash、温度域、求解模式与证据状态，移除 API/前端硬编码白名单；`arspec cr-models / cr-restore / cr-research`、API 与浏览器工作台共用 `cr_research` 与 `solve_and_measure`，真实 McElroy45 资产在独立目录/显式资产根三端同工况结果逐字段一致（`condition_identity`/`observation_identity`/hash/布居/谱线/仪器计数相同，浏览器下载 JSON 核验通过），缺失文件/错 hash/未知模型/非法温度/内部模型准中性均显式拒绝且不回退；(C) 新增可重放构建入口 `scripts/build_mcelroy_ar2_data_product.py` 与 `arspec cr-package / cr-restore` 本地 hash-locked bundle（含模型、溯源、SHA-256、来源许可/DOI 恢复说明），数据产品复用新库 `arspectwin.atomic.mcelroy_product`，历史脚本仅作审计/兼容回归；全新系统临时目录与独立资产根恢复/计算验证通过；(D) McElroy45 当前模型哈希绑定同源 C10/E15/E20 截断证据：12 工况全算、求解器全接受，有限域 2/12（`fixed_Te1_ne1e+18`、`quasineutral_Te1`），其余 10 工况为受限/探索性并给误差界；来源敏感性相对 M10 0/12 单列，不替代物理收敛；(E) 250 态内部 CR `crv13_mcelroy250_internal_ar2` 正式登记为 `internal_comparison_only`（固定 Ar II 密度、仅 fixed_ne，250 态/62,236 正能隙碰撞过程/31,118 辐射跃迁），12 工况独立可运行；205 新态电离/TBR/RR/DR 全部缺口登记、未置零、不晋升 765 态；7 对等能碰撞审计为非禁戒有限 Υ 简并混合但受核心正能隙 schema 限制暂不纳入求解表，6,655 条极小 A 占位与 14 条缺失 FAC 分支零占位/9 个剩余缺口态 legacy 非零速率均明确披露；(F) 输出统一报告 [R2 架构收口报告](R2_ARCHITECTURE_CLOSURE_REPORT.zh.md)、数据产品/验收/证据/内部审计/集成摘要与测试记录；默认仍 `crv12_306state`，McElroy45 为优先显式研究候选，不宣称生产准入或全面物理收敛。
 
 ## 2026-12-27 McElroy 2024 Ar II 权威数据接入与受控模型替换
 

@@ -1,7 +1,7 @@
 # docs/ 索引
 
-- [M10 理论光谱科研收敛](CRV13_M10_RESEARCH_READINESS.zh.md) · 当前模型选择、数据恢复、适用域与可复现算例。
-- [McElroy 2024 Ar II 数据接入与受控替换](MCELROY_2024_AR2_REPORT.zh.md) · 固定列 ADF04 解析、45 态身份映射、单因素统一候选、250 态内部对照与默认边界。
+- [R2 架构收口报告](R2_ARCHITECTURE_CLOSURE_REPORT.zh.md) · 当前唯一科研使用说明、统一模型入口、McElroy 科学证据、250 态内部对照与数据缺口表。
+- 历史审计证据：[M10 理论光谱科研收敛](CRV13_M10_RESEARCH_READINESS.zh.md) · [McElroy 2024 Ar II 报告](MCELROY_2024_AR2_REPORT.zh.md)（非当前入口，保留冻结模型与历史证据）。
 
 本目录收纳项目的说明书、物理与架构文档、阶段记录与专题设计说明。为兼顾**人类读者**与**编程智能体（Agent）**快速检索，核心文档集中列于下方。
 
@@ -80,6 +80,7 @@
 | CR v1.3 M9 | [CRV13_M9_REPORT.zh.md](./CRV13_M9_REPORT.zh.md) · [M9 分支电离/TBR](./CRV13_M9_IONIZATION_BRANCH_TBR_SUMMARY.json) · [M9 高态碰撞](./CRV13_M9_SPD_INTERNAL_PRIORITY_SUMMARY.json) · [M9 尾部/复合](./CRV13_M9_TAIL_RECOMBINATION_SUMMARY.json) · [M9 DR 敏感性](./CRV13_M9_DR_SENSITIVITY_SUMMARY.json) · [M9 验收](./CRV13_M9_ACCEPTANCE_SUMMARY.json) · [M9 发布](./CRV13_M9_RELEASE_SUMMARY.json) | 21 态分支五终态电离/统一 TBR、同 n 3,250 对完整带替换生成唯一 M9 560 态显式候选、经验高 n RR 尾部/14 电离缺口/43 复合母态上界、DR D 情景、12 工况+离网格+瞬态验收、模型注册与隔离恢复/统一入口端到端示例 |
 | CR v1.3 M10 | [CRV13_M10_REPORT.zh.md](./CRV13_M10_REPORT.zh.md) · [M10 3d 缺口](./CRV13_M10_AR2_3D_GAP_SUMMARY.json) · [M10 跨 n 完整带](./CRV13_M10_SPD_CROSS_FULLBAND_SUMMARY.json) · [M10 尾部变体](./CRV13_M10_TAIL_VARIANTS_SUMMARY.json) · [M10 验收](./CRV13_M10_ACCEPTANCE_SUMMARY.json) · [M10 发布](./CRV13_M10_RELEASE_SUMMARY.json) | 同源截断适用域/LOS/独立 BDF 瞬态、20 n 对跨 n 完整带替换、5 主导 3d 缺口闭合、尾部闭合变体与缺失分支审计、M10 最终模型注册/跨目录恢复/统一入口 |
 | McElroy 2024 Ar II | [MCELROY_2024_AR2_REPORT.zh.md](./MCELROY_2024_AR2_REPORT.zh.md) · [源审计](./MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json) · [映射审计](./MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json) · [单因素回归](./MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json) · [250 态对照](./MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json) · [发布](./MCELROY_2024_AR2_RELEASE_SUMMARY.json) | 作者授权 ADF04 ITYP=3 固定列解析（250 态/31,125 对/20 温度/有符号极限）、45 态 LSJ/能量/NIST 审计映射、45 态单因素统一候选（回归 0/12，默认不变）、独立 250 态内部 CR 对照（不晋升） |
+| R2 架构收口 | [R2_ARCHITECTURE_CLOSURE_REPORT.zh.md](./R2_ARCHITECTURE_CLOSURE_REPORT.zh.md) · [数据产品](./R2_DATA_PRODUCT_SUMMARY.json) · [McElroy45 验收](./R2_MCELROY_ACCEPTANCE_SUMMARY.json) · [McElroy 证据](./R2_MCELROY_EVIDENCE_SUMMARY.json) · [250 内部审计](./R2_250_INTERNAL_AUDIT_SUMMARY.json) · [集成验收](./R2_INTEGRATION_SUMMARY.json) | 统一注册表驱动模型清单、bundle 打包/恢复与独立目录三端一致；McElroy45 当前哈希绑定同源截断证据（有限域 2/12）、981+9 通道/关键线/详细平衡/光谱物种归因；250 态内部对照正式登记、205 新态缺口与 7 对等能/极小 A 审计 |
 
 ---
 

@@ -1,0 +1,159 @@
+{
+  "milestone": "R2 clean-environment bundle restore and CLI/API/browser workbench real-asset consistency verification",
+  "date": "2026-12-27",
+  "research_only": true,
+  "production_admission": false,
+  "evidence_layers": {
+    "independent_directory_reproduction": "bundle copied/restored into external system temp asset root and temp cwd; CLI cr-research ran with explicit --asset-root",
+    "local_real_data_tests": "real McElroy45 560-state and 250-state internal assets verified; no mock/synthetic result used",
+    "ci_tests": "portable tests do not require local restricted data; real-asset tests use local markers"
+  },
+  "bundles_root": "outputs/r2_mcelroy_release/bundles",
+  "restore_checks": {
+    "crv13_mcelroy45_explicit_560": {
+      "restore_mode": "explicit_bundle_copy",
+      "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+      "explicit_asset_root": true,
+      "verified": true,
+      "provenance_restored": true
+    },
+    "crv13_mcelroy250_internal_ar2": {
+      "restore_mode": "explicit_bundle_copy",
+      "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+      "explicit_asset_root": true,
+      "verified": true,
+      "provenance_restored": true
+    }
+  },
+  "catalog_summary": {
+    "default_model_id": "crv12_306state",
+    "model_count": 9,
+    "mcelroy45": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "role": "explicit_research_candidate",
+      "availability": "available",
+      "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+      "supported_modes": [
+        "fixed_ne",
+        "quasineutral"
+      ],
+      "evidence_status": "same_source_cutoff_evidence_bound",
+      "license_access": "Derived research data using author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and existing M10 local-only material; local-only in this repository; restore by explicit local copy only.",
+      "temperature_bounds_eV": [
+        1.0,
+        4.5
+      ],
+      "temperature_domain_eV": [
+        1.0,
+        2.0
+      ]
+    },
+    "mcelroy250_internal": {
+      "model_id": "crv13_mcelroy250_internal_ar2",
+      "role": "internal_comparison_only",
+      "model_scope": "internal_ar2_fixed_density_comparison",
+      "availability": "available",
+      "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+      "supported_modes": [
+        "fixed_ne"
+      ],
+      "evidence_status": "internal_comparison_no_cross_charge_closure",
+      "license_access": "Derived local-only research model from author-authorized McElroy 2024 Ar II data (DOI 10.1016/j.jqsrt.2024.109080; citation required) and M10/NIST local-only sources; see asset manifest; not for redistribution beyond authorization terms."
+    }
+  },
+  "same_condition": {
+    "mode": "fixed_ne",
+    "te_eV": 1.5,
+    "ne_m3": 1e+17,
+    "total_ar_m3": 1e+18,
+    "condition_identity": "351e970524664bba04b473277f1573de7a4697a72101958bae70570eb29a4fc7",
+    "observation_identity": "1d06a6fb87054064fc488f91deabba2a84f81a087093b07fdf246f5f575ed79e",
+    "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+    "asset_resolution_mode": "explicit_asset_root",
+    "fractions": {
+      "ArI": 0.5074410283613126,
+      "ArII": 0.49238940809045567,
+      "ArIII": 0.00016956354823259643
+    },
+    "line_count": 86260,
+    "key_line_radiances_W_m2_sr": {
+      "ArI_811p75": 0.000160509651199415,
+      "ArI_750p59": 1.4236973437161248e-05,
+      "ArII_480p74": 3.6737704834947948e-06,
+      "ArII_434p93": 7.199941062867035e-06
+    },
+    "visible_line_radiance_W_m2_sr": 0.0010951587975955878,
+    "full_line_radiance_W_m2_sr": 0.013266737569613675,
+    "instrument_expected_counts_sum": 0.010951586560493484,
+    "cli_api_mismatched_fields": []
+  },
+  "rejection_checks": {
+    "missing_asset_api_status": 409,
+    "missing_asset_cli_exit": 1,
+    "hash_mismatch_api_status": 409,
+    "hash_mismatch_cli_exit": 1,
+    "unknown_model_api_status": 422,
+    "invalid_temperature_api_status": 422,
+    "invalid_temperature_cli_exit": 1,
+    "nonpositive_temperature_api_status": 422,
+    "internal_quasineutral_api_status": 422
+  },
+  "internal_250_run": {
+    "model_id": "crv13_mcelroy250_internal_ar2",
+    "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+    "fractions": {
+      "ArI": 0.0,
+      "ArII": 1.0000000000000007,
+      "ArIII": 0.0
+    },
+    "line_count": 31118,
+    "model_scope": "internal_ar2_fixed_density_comparison",
+    "warnings": [
+      "Theory only. Optically thin source with user-specified intrinsic Gaussian width.",
+      "Virtual flat-response detector; expected counts are uncalibrated and pre-saturation.",
+      "Internal Ar II fixed-density comparison only: total_ar_m3 is fixed Ar II density; no Ar I/Ar III or cross-charge closure is present.",
+      "205 new McElroy Ar II levels have no computed/justified ionization, TBR, RR or DR cross-charge connections; they are not zero-filled and this model is not a unified 560+205 candidate.",
+      "Seven zero-energy-gap pairs have finite Upsilon and are audited as non-forbidden degenerate collisional mixing; current AtomicKineticDataset validation requires strict positive energy order, so they are excluded from the solver dataset with explicit audit rather than zero-filled or called forbidden; schema extension is a future task.",
+      "McElroy 2024 data are theoretical effective collision strengths; NIST experimental A values retain priority where matched.",
+      "Restricted, exploratory, or unverified condition; no high-confidence diagnosis.",
+      "Internal Ar II fixed-density comparison only: total_ar_m3 is the fixed Ar II density; no Ar I/Ar III cross-charge closure is provided or claimed."
+    ]
+  },
+  "browser_workbench_e2e": {
+    "test_file": "frontend/e2e/r2_mcelroy_real.spec.ts",
+    "command": "npm run test:e2e -- e2e/r2_mcelroy_real.spec.ts",
+    "returncode": 0,
+    "passed": true,
+    "output_tail": [
+      "  ok 1 e2e\\r2_mcelroy_real.spec.ts:8:1 › real McElroy45 catalog selection, workbench spectrum and API consistency (46.5s)",
+      "",
+      "  1 passed (51.7s)",
+      "",
+      "[WebServer] INFO:     Started server process [32604]",
+      "[WebServer] INFO:     Waiting for application startup.",
+      "[WebServer] INFO:     Application startup complete.",
+      "[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18893 (Press CTRL+C to quit)"
+    ]
+  },
+  "checks": {
+    "bundles_restored_from_explicit_bundle_into_clean_temp_asset_root": true,
+    "catalog_lists_models_and_default_crv12": true,
+    "restored_mcelroy45_available_in_cli_and_api_catalog": true,
+    "restored_mcelroy250_internal_available_and_scoped": true,
+    "mcelroy_doi_preserved_in_catalog_license": true,
+    "CLI_and_API_same_condition_identity_hash_and_results": true,
+    "internal_250_state_runs_through_same_cli_solver": true,
+    "missing_asset_rejected_without_fallback": true,
+    "hash_mismatch_rejected_without_fallback": true,
+    "unknown_model_rejected_explicitly": true,
+    "illegal_temperature_rejected_explicitly": true,
+    "internal_model_quasineutral_rejected_explicitly": true,
+    "browser_workbench_real_asset_verified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Browser workbench real-asset verification requires local-only bundles/assets; in CI without local restricted data the conditional e2e test is skipped and the corresponding local evidence check remains false.",
+    "All outputs are theoretical research-candidate calculations; no experimental validation or production admission is claimed.",
+    "Default crv12_306state remains unchanged."
+  ]
+}

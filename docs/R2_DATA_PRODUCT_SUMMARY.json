@@ -1,0 +1,370 @@
+{
+  "milestone": "R2 unified McElroy 2024 data-product build, registry/manifest assembly and local bundle restore",
+  "date": "2026-12-27",
+  "elapsed_s": 88.89034809999976,
+  "research_only": true,
+  "production_admission": false,
+  "output_root": "outputs/r2_mcelroy_release",
+  "inputs": {
+    "raw_mcelroy_dat": "data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat",
+    "raw_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+    "base_model_id": "crv13_m10_explicit_560",
+    "base_dataset_sha256": "f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac",
+    "mapping_evidence": "docs/MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json",
+    "nist_tsv": "data/raw/nist_asd_ArII_vacuum_20261211.tsv",
+    "source_record": "docs/MCELROY_2024_AR2_SOURCE_RECORD.json"
+  },
+  "models": {
+    "crv13_mcelroy45_explicit_560": {
+      "rebuilt_path": "outputs/r2_mcelroy_release/M10E20_mcelroy45_explicit_560_rebuilt.json",
+      "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+      "matches_frozen_registry_entry": true,
+      "registered_stable_path": "outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_dataset.json",
+      "level_count": 560,
+      "process_count": 260089,
+      "transition_count": 86260
+    },
+    "crv13_mcelroy250_internal_ar2": {
+      "dataset_path": "outputs/r2_mcelroy_release/M10E20_mcelroy250_internal_ar2_dataset.json",
+      "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+      "provenance_path": "outputs/r2_mcelroy_release/M10E20_mcelroy250_internal_ar2_provenance.csv",
+      "provenance_sha256": "290f6d21699010b49f5029b682ab583486140c2f3fc3846b71bfccaf0f458cd8",
+      "level_count": 250,
+      "process_count": 62236,
+      "transition_count": 31118,
+      "role": "internal_comparison_only",
+      "model_scope": "internal_ar2_fixed_density_comparison",
+      "conversion": {
+        "adapter": "adf04_fixed_ityp3_mcelroy_rate_conversion",
+        "source_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+        "source_temperature_count": 20,
+        "native_temperature_eV_range": [
+          0.43086666310725896,
+          430.86666310725894
+        ],
+        "model_temperature_grid_eV": [
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.25,
+          3.5,
+          3.75,
+          4.0,
+          4.25,
+          4.5
+        ],
+        "interpolation_method": "linear Upsilon versus Te_eV via numpy.interp on native temperature grid; no extrapolation",
+        "rate_formula": "k_exc = 8.629e-6 * Upsilon/(g_lower*sqrt(T_K))*exp(-gap/Te)*1e-6 m3/s; k_deexc = 8.629e-6 * Upsilon/(g_upper*sqrt(T_K))*1e-6 m3/s; T_K=Te/KELVIN_TO_EV",
+        "converted_pairs": 31118,
+        "process_count_expected": 62236,
+        "skipped_unmapped_transitions": 0,
+        "skipped_zero_gap_pairs": 7,
+        "skipped_negative_gap_pairs": 0,
+        "included_zero_gap_pairs": 0,
+        "skipped_zero_upsilon_transitions": 0,
+        "equal_or_reversed_energy_pairs": [
+          {
+            "source_upper_index": 162,
+            "source_lower_index": 161,
+            "upper_state_id": "ArII:MC2024:L162",
+            "lower_state_id": "ArII:MC2024:L161",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 190,
+            "source_lower_index": 189,
+            "upper_state_id": "ArII:MC2024:L190",
+            "lower_state_id": "ArII:MC2024:L189",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 194,
+            "source_lower_index": 193,
+            "upper_state_id": "ArII:MC2024:L194",
+            "lower_state_id": "ArII:MC2024:L193",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 213,
+            "source_lower_index": 212,
+            "upper_state_id": "ArII:MC2024:L213",
+            "lower_state_id": "ArII:MC2024:L212",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 219,
+            "source_lower_index": 218,
+            "upper_state_id": "ArII:MC2024:L219",
+            "lower_state_id": "ArII:MC2024:L218",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 225,
+            "source_lower_index": 224,
+            "upper_state_id": "ArII:MC2024:L225",
+            "lower_state_id": "ArII:MC2024:L224",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          },
+          {
+            "source_upper_index": 246,
+            "source_lower_index": 245,
+            "upper_state_id": "ArII:MC2024:L246",
+            "lower_state_id": "ArII:MC2024:L245",
+            "source_gap_eV": 0.0,
+            "reason": "zero_source_gap_skipped_by_default"
+          }
+        ],
+        "included_zero_gap_pair_details": [],
+        "max_detailed_balance_relative_error": 6.742112874567356e-16,
+        "max_source_vs_target_gap_difference_eV": 0.0,
+        "units": "m3/s",
+        "upsilon_or_bethe_treated_as_cross_section": false
+      },
+      "nist_priority": {
+        "nist_rows_with_A": 307,
+        "matched_priority_pairs": 282,
+        "unmatched_endpoint_rows": 25,
+        "conflicting_energy_order_rows": 0,
+        "max_abs_endpoint_energy_difference_eV": 0.019115988583845223
+      },
+      "zero_gap_pair_details": [
+        {
+          "source_upper_index": 162,
+          "source_lower_index": 161,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49g(4G)",
+          "lower_configuration": "3s23p49g(4G)",
+          "upper_term": "4G",
+          "lower_term": "4G",
+          "upper_degeneracy": 10,
+          "lower_degeneracy": 8,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 1.65,
+          "upsilon_max": 8.56,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 190,
+          "source_lower_index": 189,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49g(4H)",
+          "lower_configuration": "3s23p49g(2H)",
+          "upper_term": "4H",
+          "lower_term": "2H",
+          "upper_degeneracy": 8,
+          "lower_degeneracy": 10,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 10.9,
+          "upsilon_max": 17.1,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 194,
+          "source_lower_index": 193,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p42g(2H)",
+          "lower_configuration": "3s23p49g(2F)",
+          "upper_term": "2H",
+          "lower_term": "2F",
+          "upper_degeneracy": 10,
+          "lower_degeneracy": 8,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 18.4,
+          "upsilon_max": 39.0,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 213,
+          "source_lower_index": 212,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49h(4H)",
+          "lower_configuration": "3s23p49h(4H)",
+          "upper_term": "4H",
+          "lower_term": "4H",
+          "upper_degeneracy": 12,
+          "lower_degeneracy": 10,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 16.8,
+          "upsilon_max": 24.1,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 219,
+          "source_lower_index": 218,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49h(2I)",
+          "lower_configuration": "3s23p49h(4I)",
+          "upper_term": "2I",
+          "lower_term": "4I",
+          "upper_degeneracy": 14,
+          "lower_degeneracy": 16,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 11.7,
+          "upsilon_max": 22.3,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 225,
+          "source_lower_index": 224,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49h(4I)",
+          "lower_configuration": "3s23p49h(4I)",
+          "upper_term": "4I",
+          "lower_term": "4I",
+          "upper_degeneracy": 12,
+          "lower_degeneracy": 14,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 14.7,
+          "upsilon_max": 27.7,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        },
+        {
+          "source_upper_index": 246,
+          "source_lower_index": 245,
+          "source_gap_eV": 0.0,
+          "upper_configuration": "3s23p49f(4D)",
+          "lower_configuration": "3s23p49f(4G)",
+          "upper_term": "4D",
+          "lower_term": "4G",
+          "upper_degeneracy": 6,
+          "lower_degeneracy": 10,
+          "einstein_a_s": 1e-30,
+          "positive_upsilon_count": 20,
+          "upsilon_min": 7.59,
+          "upsilon_max": 10.2,
+          "physical_interpretation": "distinct LSJ/config levels with identical tabulated energy; finite Upsilon indicates collisional mixing, not a physically forbidden pair; zero-gap detailed balance k_deexc/k_exc = g_lower/g_upper is well-defined",
+          "inclusion_status": "excluded_from_solver_dataset_positive_energy_gap_required_by_AtomicKineticDataset_validation_not_interpreted_as_forbidden"
+        }
+      ],
+      "solver_validation_acceptance": {
+        "full_matrix_residual_ok": true,
+        "nonnegative_ok": true,
+        "particle_number_conservation_ok": true,
+        "charge_neutrality_ok": null
+      },
+      "solver_validation_fractions": {
+        "ArI": 0.0,
+        "ArII": 0.9999999999999997,
+        "ArIII": 0.0
+      },
+      "solver_validation_ne_m3": 1e+17
+    }
+  },
+  "bundles": {
+    "crv13_mcelroy45_explicit_560": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "bundle_dir": "outputs/r2_mcelroy_release/bundles/crv13_mcelroy45_explicit_560",
+      "manifest_path": "outputs/r2_mcelroy_release/bundles/crv13_mcelroy45_explicit_560/BUNDLE_MANIFEST.json",
+      "reused": true,
+      "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477"
+    },
+    "crv13_mcelroy250_internal_ar2": {
+      "model_id": "crv13_mcelroy250_internal_ar2",
+      "bundle_dir": "outputs/r2_mcelroy_release/bundles/crv13_mcelroy250_internal_ar2",
+      "manifest_path": "outputs/r2_mcelroy_release/bundles/crv13_mcelroy250_internal_ar2/BUNDLE_MANIFEST.json",
+      "reused": true,
+      "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179"
+    }
+  },
+  "bundle_restore_checks": {
+    "crv13_mcelroy45_explicit_560": {
+      "restored": {
+        "model_id": "crv13_mcelroy45_explicit_560",
+        "asset_id": "crv13_mcelroy45_explicit_560",
+        "dataset_relpath": "crv13_mcelroy45_explicit_560/dataset.json",
+        "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+        "provenance": {
+          "relpath": "crv13_mcelroy45_explicit_560/provenance.csv",
+          "sha256": "2efc43df4c278dc400069b99dd5f69c1e1dbd5ee32a0a3d5e737351c1ef3d9ac"
+        },
+        "restore_mode": "explicit_bundle_copy",
+        "source_resolution_mode": "local_model_bundle"
+      },
+      "verified": {
+        "model_id": "crv13_mcelroy45_explicit_560",
+        "asset_id": "crv13_mcelroy45_explicit_560",
+        "sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+        "resolution_mode": "explicit_asset_root",
+        "explicit_asset_root": true
+      },
+      "explicit_asset_root": true,
+      "sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477"
+    },
+    "crv13_mcelroy250_internal_ar2": {
+      "restored": {
+        "model_id": "crv13_mcelroy250_internal_ar2",
+        "asset_id": "crv13_mcelroy250_internal_ar2",
+        "dataset_relpath": "crv13_mcelroy250_internal_ar2/dataset.json",
+        "dataset_sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+        "provenance": {
+          "relpath": "crv13_mcelroy250_internal_ar2/provenance.csv",
+          "sha256": "290f6d21699010b49f5029b682ab583486140c2f3fc3846b71bfccaf0f458cd8"
+        },
+        "restore_mode": "explicit_bundle_copy",
+        "source_resolution_mode": "local_model_bundle"
+      },
+      "verified": {
+        "model_id": "crv13_mcelroy250_internal_ar2",
+        "asset_id": "crv13_mcelroy250_internal_ar2",
+        "sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179",
+        "resolution_mode": "explicit_asset_root",
+        "explicit_asset_root": true
+      },
+      "explicit_asset_root": true,
+      "sha256": "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179"
+    }
+  },
+  "source_and_license": {
+    "doi": "10.1016/j.jqsrt.2024.109080",
+    "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required by author authorization)",
+    "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+    "authorization_date": "2026-12-27"
+  },
+  "generation_commands": [
+    "python -m scripts.build_mcelroy_ar2_data_product"
+  ],
+  "checks": {
+    "all_build_inputs_present_and_verified": true,
+    "source_sha_matches_authorized_record": true,
+    "mapping_evidence_validated_45_states": true,
+    "rebuilt_mcelroy45_matches_frozen_registered_hash": true,
+    "mcelroy45_levels_processes_counts": true,
+    "mcelroy250_internal_comparison_built": true,
+    "mcelroy250_zero_gap_audited_not_forbidden": true,
+    "mcelroy250_solver_validation_passed": true,
+    "mcelroy250_registered_in_registry_and_manifest": true,
+    "bundles_restore_and_verify": true,
+    "default_model_unchanged_crv12": true,
+    "mcelroy_doi_preserved": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Raw McElroy DAT, M10 base model and NIST TSV are local-only authorized/restricted inputs; clean environments must restore the hash-locked local bundle or authorized sources. They are not uploaded or committed.",
+    "The 250-state internal comparison has no cross-charge closure for 205 new states and is not a unified candidate.",
+    "McElroy45 is a single-factor research candidate with frozen regression 0/12; default crv12_306state remains unchanged."
+  ]
+}

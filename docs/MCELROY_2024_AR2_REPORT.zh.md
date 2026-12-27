@@ -11,7 +11,7 @@
 | ColRadPy 交叉验证 | PASS（发现符号缺陷） | ColRadPy 1.1 复现 250 态/20 温度/31,125 对/A/Υ 完全一致；其空白切分丢失 8101 个负极限符号，固定列解析器为权威 |
 | 45 态身份映射 | PASS | 45/45 一对一映射；39 个单候选、6 组歧义仅按 NIST/模型能量分辨（次候选偏移 >1.48 eV）；最大 McElroy-模型能量差 9.60e-06 eV；禁止序号匹配 |
 | 单因素统一模型结构审计 | PASS | 560 态/260,089 过程；仅替换原 45 态内部 Ar II 激发/退激发：移除 1,962 条旧 `openadas-adf04-ssh42` 过程，加入 1,980 条 McElroy 过程；86,260 条辐射跃迁与 NIST A 优先完全不变 |
-| 12 工况固定 2 pp/10% 回归验收 | FAIL（0/12） | 最大价态变化 0.8860 pp；最大可见 NIR 总谱线相对变化 +80.62%；12/12 关键谱线比变化超 10%，7/12 可见与主非弱线超限 |
+| 12 工况固定 2 pp/10% 回归验收 | FAIL（0/12） | 最大价态变化 0.8860 pp；最大可见 NIR 总谱线绝对相对变化 80.62%；12/12 关键谱线比变化超 10%，7/12 可见与主非弱线超限 |
 | 独立 250 态内部 CR 对照 | PASS（仅内部对照，不晋升） | 250 态/31,118 碰撞对（跳过 7 对等能）/62,236 内部过程；45→250 激发态总分差 ≤3.98e-5，匹配 45 态布居差 ≤3.98e-5，关键线比变化 ≤4.70%，但可见线总和变化 -11.58% 到 +34.78%，新增 9,493 条可见线；205 新态跨价态连接未计算、未置零、不宣称闭合 |
 | 默认模型 | 保持不变 | `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（默认仍为 `crv12_306state`）；新增仅显式可选研究候选 `crv13_mcelroy45_explicit_560`（research_only=true，production_admission=false） |
 | M9 旧适用域误标 | 已修复并验证 | `crv13_m9_explicit_560` 标记 `applicability_basis=historical_adjacent_model_update`，匹配返回 `HISTORICAL_MODEL_UPDATE_ONLY`；M10 保持同源截断证据 `same_source_cutoff_and_solver` |
@@ -73,22 +73,24 @@ ColRadPy 1.1 交叉验证：能级数、温度网格、跃迁顺序、A、Υ 与
 
 ### 4.1 12 工况回归差异（M10 基线 → McElroy 45 态单因素）
 
-| 工况 | 最大价态变化 (pp) | 可见 NIR 总和相对变化 | 主非弱线最大相对变化 | 关键 ArII 线比 480.74/434.93（基线 → 新） | 6 项判据 |
+| 工况 | 最大价态变化 (pp) | 可见 NIR 总和绝对相对变化 | 主非弱线最大绝对相对变化 | 关键 ArII 线比 480.74/434.93（基线 → 新） | 6 项判据 |
 |---|---:|---:|---:|---|---|
-| `fixed_Te1_ne1e+16` | 0.0000 pp | +0.01% | 0.00% | 0.7813 → 0.4960 | FAIL（key_line_ratio<=10pct） |
-| `fixed_Te1_ne1e+17` | 0.0000 pp | +0.02% | 0.00% | 0.7724 → 0.5511 | FAIL（key_line_ratio<=10pct） |
-| `fixed_Te1_ne1e+18` | 0.0000 pp | +0.26% | 0.00% | 0.7471 → 0.5825 | FAIL（key_line_ratio<=10pct） |
-| `fixed_Te1.5_ne1e+16` | 0.0020 pp | +4.57% | 0.00% | 0.7037 → 0.4585 | FAIL（key_line_ratio<=10pct） |
-| `fixed_Te1.5_ne1e+17` | 0.0043 pp | +12.63% | 75.13% | 0.7045 → 0.5103 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `fixed_Te1.5_ne1e+18` | 0.0056 pp | +55.22% | 88.90% | 0.6938 → 0.5440 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `fixed_Te2_ne1e+16` | 0.6518 pp | +54.96% | 86.92% | 0.6682 → 0.4441 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `fixed_Te2_ne1e+17` | 0.8860 pp | +67.72% | 86.45% | 0.6749 → 0.4952 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `fixed_Te2_ne1e+18` | 0.7247 pp | +80.62% | 87.44% | 0.6717 → 0.5316 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `quasineutral_Te1` | 0.0000 pp | +0.00% | 0.00% | 0.7852 → 0.4785 | FAIL（key_line_ratio<=10pct） |
-| `quasineutral_Te1.5` | 0.0058 pp | +51.12% | 87.40% | 0.6956 → 0.5426 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
-| `quasineutral_Te2` | 0.7242 pp | +80.52% | 87.26% | 0.6715 → 0.5319 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `fixed_Te1_ne1e+16` | 0.0000 pp | 0.01% | 0.00% | 0.7813 → 0.4960 | FAIL（key_line_ratio<=10pct） |
+| `fixed_Te1_ne1e+17` | 0.0000 pp | 0.02% | 0.00% | 0.7724 → 0.5511 | FAIL（key_line_ratio<=10pct） |
+| `fixed_Te1_ne1e+18` | 0.0000 pp | 0.26% | 0.00% | 0.7471 → 0.5825 | FAIL（key_line_ratio<=10pct） |
+| `fixed_Te1.5_ne1e+16` | 0.0020 pp | 4.57% | 0.00% | 0.7037 → 0.4585 | FAIL（key_line_ratio<=10pct） |
+| `fixed_Te1.5_ne1e+17` | 0.0043 pp | 12.63% | 75.13% | 0.7045 → 0.5103 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `fixed_Te1.5_ne1e+18` | 0.0056 pp | 55.22% | 88.90% | 0.6938 → 0.5440 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `fixed_Te2_ne1e+16` | 0.6518 pp | 54.96% | 86.92% | 0.6682 → 0.4441 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `fixed_Te2_ne1e+17` | 0.8860 pp | 67.72% | 86.45% | 0.6749 → 0.4952 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `fixed_Te2_ne1e+18` | 0.7247 pp | 80.62% | 87.44% | 0.6717 → 0.5316 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `quasineutral_Te1` | 0.0000 pp | 0.00% | 0.00% | 0.7852 → 0.4785 | FAIL（key_line_ratio<=10pct） |
+| `quasineutral_Te1.5` | 0.0058 pp | 51.12% | 87.40% | 0.6956 → 0.5426 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
+| `quasineutral_Te2` | 0.7242 pp | 80.52% | 87.26% | 0.6715 → 0.5319 | FAIL（visible_NIR_radiance_relative<=10pct, main_nonweak_line<=10pct, key_line_ratio<=10pct） |
 
 判据统计：全部 12 工况均完成；固定 `FROZEN_BUDGET` 下 0/12 全部判据通过。失败项计数：关键 ArII 线比变化超 10% 为 12/12；可见 NIR 总和超 10% 为 7/12；主非弱线超 10% 为 7/12；价态分数变化均 ≤2 pp（最大 0.8860 pp），标记级联有效率与净高态有效率变化均通过 12/12。
+
+说明（R2 更正的报告表述）：上表的可见 NIR 总和与主非弱线列为 `abs_relative_change` 的绝对相对变化，旧版本在表头写成无符号“相对变化”容易被误读为正变化；本表已明确标注“绝对相对变化”。带符号相对差、绝对差和物种分解见 [R2 McElroy 证据摘要](./R2_MCELROY_EVIDENCE_SUMMARY.json)。
 
 关键 ArII 谱线：基线与新模型均显示 434.93 nm（`ArII:T27->T08`）与 480.74 nm（`ArII:T24->T08`）显著下降；例如 fixed_Te1_ne1e+16 下 434.93 nm 相对变化 -80.70%、480.74 nm -87.75%；fixed_Te1.5_ne1e+17 下分别为 -75.13% 与 -81.99%；fixed_Te2_ne1e+18 下分别为 -74.62% 与 -79.91%。因此关键线比整体下降约 20.8%–39.1%。低 Te 下可见线绝对量级很小故总和相对变化较小，但谱线比已超限。
 

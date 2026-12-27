@@ -1545,3 +1545,8 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 
 - 范围：在现有 Atomic Data Hub 新增 `mcelroy_ar2_2024_correct_bp_3` 来源适配与真实 ADF04 ITYP=3 固定列解析（有符号 Born/Bethe 极限、K→eV、cm^-1→eV、g=2J+1、Υ→Maxwellian 速率与严格详细平衡、禁止空白切分与截面误读）；解析验收 250 态/31,125 对/622,500 正 Υ/20 温度、10000 K 2→1 手算和 ColRadPy 交叉验证；对 M10 原 45 个 Ar II 态逐态 LSJ/宇称/母项/NIST 能量身份审计映射；固定 45 态网络单因素替换旧内部激发/退激发并重跑 12 工况/瞬态/关键 ArII 谱线/价态分数；构建独立 250 态内部 CR 对照评估 45→250 截断/级联，未闭合跨价态前不晋升统一候选；核对 M9 旧适用域误标修复；输出统一模型、映射、覆盖/质量与物理差异报告。
 - 验收：`docs/MCELROY_2024_AR2_*_SUMMARY.json`、`docs/MCELROY_2024_AR2_ASSET_MANIFEST.json`、`docs/MCELROY_2024_AR2_REPORT.zh.md`、`tests/test_mcelroy_ar2_ingestion.py`；不改写冻结 CR v1.2/M2–M10 模型/摘要/证据；不扩展 UI/论文/高价态；不伪造数据；不自动合并；原始 DAT 仅本地保持不入库。
+
+## R2 架构收口登记（2026-12-27）
+
+- 范围：以 main `c71fc35` 为基础，统一受控模型注册表 → CLI/API/浏览器工作台单一核心入口（移除模型硬编码白名单）、模型目录/资产可用性/许可/温度域/证据状态；统一可重放数据产品构建、bundle 打包/恢复与独立目录复现；McElroy45 通道/谱线/详细平衡/归因证据与同源 C10/E15/E20 截断验收（绑定当前模型哈希、来源敏感性单列）；250 态 Ar II 内部 CR 正式登记、7 对等能/极小 A 审计、205 新态跨价态缺口与既有 45 态缺口诊断；更新 README/ARCHITECTURE/项目状态/任务索引与数据缺口表。
+- 验收：`docs/R2_*_SUMMARY.json`、`docs/R2_ARCHITECTURE_CLOSURE_REPORT.zh.md`、`tests/test_r2_architecture.py`、CLI/API/浏览器真实资产一致性、独立目录 bundle 恢复、全套测试；不改写冻结 CR v1.2/M2–M10 模型/证据，不改默认模型，不新增 UI 框架/论文/更高价态；不自动合并。

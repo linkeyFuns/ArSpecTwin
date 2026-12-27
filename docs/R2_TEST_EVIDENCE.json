@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "date": "2026-12-27",
+  "runs": [
+    {
+      "platform": "本地 Python 3.13（CI 等价过滤套件）",
+      "command": "pytest -m \"not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv\" -q",
+      "summary": "4021 passed, 38 skipped, 427 deselected, 6 warnings in 1619.11s (EXIT=0)"
+    },
+    {
+      "platform": "前端 Python 3.13 / Node",
+      "command": "npm run lint && npm run build && npm test && npm run test:e2e",
+      "summary": "lint/build OK；unit 23 passed；e2e 10 passed (1.1m)（含真实 McElroy45 浏览器工作台）"
+    },
+    {
+      "platform": "本地全栈与架构守卫",
+      "command": "python -m arspectwin.verify；python -m scripts.check_architecture_compliance",
+      "summary": "verify 43 passed + 前端通过；architecture checks 19/19 passed（failed 0）；ruff 全通过；mypy 535 文件 0 问题；textbook PASSED"
+    },
+    {
+      "platform": "本地真实资产专项",
+      "command": "mcElroy/R2 targeted + scripts.verify_r2_integration --browser-e2e",
+      "summary": "McElroy 14 passed；R2 定向/便携/本地 13 passed；独立目录 CLI/API/browser 同一工况逐字段一致；bundle restore 与缺失/错 hash/非法温度拒绝通过"
+    },
+    {
+      "platform": "Python 3.12",
+      "command": "远端 PR CI quality (3.12) matrix",
+      "summary": "本机无 Python 3.12 解释器（仅 3.13/3.14/3.15）；CI 配置 matrix 3.12/3.13，推送后远端质量任务记录最终结果；本地 3.13 全套与定向测试已通过"
+    }
+  ],
+  "evidence_layers": {
+    "ci_tests": "4021 passed, 38 skipped, 427 deselected, 6 warnings in 1619.11s (EXIT=0)",
+    "local_real_data_tests": "local_raw_data/local_processed_data markers passed on host with authorized local assets",
+    "independent_directory": "R2_INTEGRATION_SUMMARY.json explicit_bundle_copy + explicit_asset_root CLI/API + browser download JSON"
+  },
+  "not_run_or_limitations": [
+    "Python 3.12 local interpreter unavailable; CI matrix provides 3.12/3.13 remote verification after push.",
+    "Remote CI results are recorded by PR check status after push; local results above are pre-push evidence."
+  ]
+}

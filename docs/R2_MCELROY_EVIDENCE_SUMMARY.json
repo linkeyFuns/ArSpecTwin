@@ -1,0 +1,1230 @@
+{
+  "milestone": "R2 McElroy evidence: 981+9 channel comparison, key-line/detailed-balance audit, spectral/species attribution",
+  "date": "2026-12-27",
+  "elapsed_s": 114.85601829999905,
+  "research_only": true,
+  "production_admission": false,
+  "model_identities": {
+    "M10_old": {
+      "model_id": "crv13_m10_explicit_560",
+      "dataset_sha256": "f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac"
+    },
+    "McElroy45_full": {
+      "model_id": "crv13_mcelroy45_explicit_560",
+      "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477"
+    }
+  },
+  "source_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+  "channel_comparison": {
+    "old_source_id": "openadas-adf04-ssh42",
+    "new_source_id": "mcelroy-2024-ar2-adf04",
+    "old_direction_processes": 1962,
+    "new_direction_processes": 1980,
+    "old_pairs": 981,
+    "new_pairs": 990,
+    "common_pairs": 981,
+    "new_only_pairs": 9,
+    "old_only_pairs": 0,
+    "common_pair_rate_comparison": {
+      "max_abs_relative_difference_over_15_TE_grid": 9240.08489688714,
+      "median_max_abs_relative_difference": 0.8256611028738565,
+      "pairs_with_rate_change_gt_10pct": 978,
+      "pairs_with_rate_change_gt_factor_2": 102,
+      "top_10_changed_pairs": [
+        {
+          "lower_state": "ArII:T22",
+          "upper_state": "ArII:T31",
+          "max_abs_relative_change": 9240.08489688714,
+          "old_exc_at_Te1p5_m3_s": 7.760719301810088e-20,
+          "new_exc_at_Te1p5_m3_s": 6.337269821289141e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            7.48694600213142e-20,
+            7.76439428021126e-20,
+            7.760719301810088e-20,
+            7.612702693769407e-20,
+            7.395782730717543e-20,
+            7.140776321816554e-20,
+            6.8683128108443e-20,
+            6.590090048211774e-20,
+            6.312812898077896e-20,
+            6.040307598095799e-20,
+            5.786071104033534e-20,
+            5.580858705064004e-20,
+            5.382258099170253e-20,
+            5.1904743892092714e-20,
+            5.005491818110642e-20
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            6.918750362410621e-16,
+            6.706050328875651e-16,
+            6.337269821289141e-16,
+            5.882031218836985e-16,
+            5.503612703971047e-16,
+            5.100624630890066e-16,
+            4.690927016534673e-16,
+            4.365573168750023e-16,
+            4.086927113764828e-16,
+            3.8148656996824395e-16,
+            3.561290146210304e-16,
+            3.3542974745956196e-16,
+            3.154265496808337e-16,
+            2.961175629774686e-16,
+            2.8026186675445574e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T10",
+          "upper_state": "ArII:T22",
+          "max_abs_relative_change": 2447.492208939228,
+          "old_exc_at_Te1p5_m3_s": 3.3668694277314085e-19,
+          "new_exc_at_Te1p5_m3_s": 5.643570568791661e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            1.569167107522431e-19,
+            2.5441559166168235e-19,
+            3.3668694277314085e-19,
+            3.981325689943997e-19,
+            4.514383966353663e-19,
+            4.887630559225567e-19,
+            5.123072118264115e-19,
+            5.243492212182445e-19,
+            5.269547442840995e-19,
+            5.218916963524145e-19,
+            5.141341620923333e-19,
+            5.149569845212862e-19,
+            5.12527906104312e-19,
+            5.074360154050094e-19,
+            5.001642610743159e-19
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            3.842093437292376e-16,
+            4.937340587597729e-16,
+            5.643570568791661e-16,
+            6.002384857523134e-16,
+            6.234592077238957e-16,
+            6.268713788615582e-16,
+            6.155338494720366e-16,
+            6.038882329015482e-16,
+            5.90410172561217e-16,
+            5.716226733380387e-16,
+            5.508630726548206e-16,
+            5.346299291351755e-16,
+            5.163570163806312e-16,
+            4.965666491810928e-16,
+            4.796813866875172e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T28",
+          "upper_state": "ArII:T33",
+          "max_abs_relative_change": 909.5112191241773,
+          "old_exc_at_Te1p5_m3_s": 1.2981763232327574e-18,
+          "new_exc_at_Te1p5_m3_s": 8.615509253390739e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            8.503822162475891e-19,
+            1.1186233437278752e-18,
+            1.2981763232327574e-18,
+            1.4075247437560144e-18,
+            1.4912799872172486e-18,
+            1.5376249560576801e-18,
+            1.5561020043944334e-18,
+            1.55387277089855e-18,
+            1.536254737845636e-18,
+            1.5071938576107674e-18,
+            1.4756858314627837e-18,
+            1.4605781929899378e-18,
+            1.4410225786054705e-18,
+            1.4180879104000547e-18,
+            1.3925981564248843e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            7.742825484371121e-16,
+            8.421262983998398e-16,
+            8.615509253390739e-16,
+            8.53423344273935e-16,
+            8.377593035765782e-16,
+            8.121547232479628e-16,
+            7.805874245019867e-16,
+            7.495246339287093e-16,
+            7.18538999813645e-16,
+            6.865321938135097e-16,
+            6.5538871000923285e-16,
+            6.288291521078031e-16,
+            6.024286207173591e-16,
+            5.763597124050786e-16,
+            5.539487208110337e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T34",
+          "upper_state": "ArII:T33",
+          "max_abs_relative_change": 612.6763323246364,
+          "old_exc_at_Te1p5_m3_s": 3.646417222358474e-18,
+          "new_exc_at_Te1p5_m3_s": 2.0214774239086846e-15,
+          "old_exc_rates_TE_GRID_m3_s": [
+            3.315709945660554e-18,
+            3.5674624605991575e-18,
+            3.646417222358474e-18,
+            3.632121359127771e-18,
+            3.606144416635655e-18,
+            3.547283490669682e-18,
+            3.4689007811618813e-18,
+            3.379180071898895e-18,
+            3.2832394898788156e-18,
+            3.184329664319209e-18,
+            3.0919937378091987e-18,
+            3.0271909975453096e-18,
+            2.9626989565134137e-18,
+            2.8990661091923137e-18,
+            2.8366452519002117e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            2.0347727185052885e-15,
+            2.0619378162124206e-15,
+            2.0214774239086846e-15,
+            1.9354409141667763e-15,
+            1.856774464993755e-15,
+            1.7605601229357813e-15,
+            1.6550056971446042e-15,
+            1.5659325477787863e-15,
+            1.4856219952440194e-15,
+            1.4048439774904852e-15,
+            1.3285359597039957e-15,
+            1.2675792211547533e-15,
+            1.2077121964171902e-15,
+            1.1491622340677132e-15,
+            1.0986760139498807e-15
+          ]
+        },
+        {
+          "lower_state": "ArII:T09",
+          "upper_state": "ArII:T22",
+          "max_abs_relative_change": 584.3530639848432,
+          "old_exc_at_Te1p5_m3_s": 1.8411294399887995e-18,
+          "new_exc_at_Te1p5_m3_s": 7.088035638507051e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            8.31230276946454e-19,
+            1.3717974683578103e-18,
+            1.8411294399887995e-18,
+            2.203354518792375e-18,
+            2.516639118279198e-18,
+            2.742494292934139e-18,
+            2.8920716547625895e-18,
+            2.9774072113568443e-18,
+            3.009639349805311e-18,
+            2.9984249798453907e-18,
+            2.9698291930818358e-18,
+            2.9822868126676317e-18,
+            2.9756696679896852e-18,
+            2.9533635905291873e-18,
+            2.9181557289575117e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            4.865631894875765e-16,
+            6.221342555327344e-16,
+            7.088035638507051e-16,
+            7.502860034791112e-16,
+            7.795798095368172e-16,
+            7.828693971057566e-16,
+            7.666676668312495e-16,
+            7.516053842646878e-16,
+            7.350429079176619e-16,
+            7.115206296260591e-16,
+            6.851336238891039e-16,
+            6.637118999396872e-16,
+            6.395712943522379e-16,
+            6.1339838878281845e-16,
+            5.92659803564016e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T12",
+          "upper_state": "ArII:T22",
+          "max_abs_relative_change": 567.5052354330619,
+          "old_exc_at_Te1p5_m3_s": 1.021236226695688e-17,
+          "new_exc_at_Te1p5_m3_s": 3.0611624379214878e-15,
+          "old_exc_rates_TE_GRID_m3_s": [
+            4.313612993242015e-18,
+            7.209379662853503e-18,
+            1.021236226695688e-17,
+            1.3067739537053536e-17,
+            1.4840691872792283e-17,
+            1.6281058027026246e-17,
+            1.7446009166857124e-17,
+            1.8386542677587327e-17,
+            1.9145261631350523e-17,
+            1.9756766618359468e-17,
+            2.0175162175194088e-17,
+            2.0215959460253608e-17,
+            2.0168838062865145e-17,
+            2.0051398066707014e-17,
+            1.9877661917445898e-17
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            2.4523115702901662e-15,
+            2.8586793700801063e-15,
+            3.0611624379214878e-15,
+            3.1037266642145137e-15,
+            3.1115057825985807e-15,
+            3.040108040280968e-15,
+            2.9139282443600523e-15,
+            2.8042191508705914e-15,
+            2.6984670200664193e-15,
+            2.5763128814014557e-15,
+            2.4529657607462633e-15,
+            2.3595474259361427e-15,
+            2.2610579580245066e-15,
+            2.1592344955833234e-15,
+            2.0748186104720965e-15
+          ]
+        },
+        {
+          "lower_state": "ArII:T27",
+          "upper_state": "ArII:T33",
+          "max_abs_relative_change": 471.36414856866173,
+          "old_exc_at_Te1p5_m3_s": 1.8838463392974965e-18,
+          "new_exc_at_Te1p5_m3_s": 6.497157394445923e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            1.202617549958581e-18,
+            1.6057016181918161e-18,
+            1.8838463392974965e-18,
+            2.0595938159535663e-18,
+            2.1897008369250284e-18,
+            2.26314261167421e-18,
+            2.2940305420562306e-18,
+            2.2930838595848688e-18,
+            2.2683320556915406e-18,
+            2.2257750902393343e-18,
+            2.1785240890862768e-18,
+            2.1537034266802254e-18,
+            2.121881174134725e-18,
+            2.084723885969654e-18,
+            2.0435199567847896e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            5.680734150399151e-16,
+            6.274145338159993e-16,
+            6.497157394445923e-16,
+            6.501086206321703e-16,
+            6.417686585062281e-16,
+            6.251980332804461e-16,
+            6.035610682747112e-16,
+            5.817881566097343e-16,
+            5.597046655188041e-16,
+            5.365954559077628e-16,
+            5.139160391335978e-16,
+            4.944669980516522e-16,
+            4.750190752822823e-16,
+            4.557256265892049e-16,
+            4.3907097730827167e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T29",
+          "upper_state": "ArII:T33",
+          "max_abs_relative_change": 408.6621070110135,
+          "old_exc_at_Te1p5_m3_s": 3.467157188473237e-18,
+          "new_exc_at_Te1p5_m3_s": 9.883324877505432e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            2.1895918001345423e-18,
+            2.9255547299798047e-18,
+            3.467157188473237e-18,
+            3.851549305282765e-18,
+            4.1656170740276524e-18,
+            4.391963279049784e-18,
+            4.551907865737066e-18,
+            4.6615640547813514e-18,
+            4.7329835587943e-18,
+            4.7751815060335206e-18,
+            4.801718003933808e-18,
+            4.836326411813782e-18,
+            4.857686265232597e-18,
+            4.868599044341698e-18,
+            4.871245652022212e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            8.969927903371545e-16,
+            9.686118977475576e-16,
+            9.883324877505432e-16,
+            9.786636130008921e-16,
+            9.576740459023047e-16,
+            9.264676597468662e-16,
+            8.892988696315805e-16,
+            8.526058352624269e-16,
+            8.160899401441856e-16,
+            7.787672016694627e-16,
+            7.427616177377836e-16,
+            7.123875876385886e-16,
+            6.82349118234148e-16,
+            6.52810274839206e-16,
+            6.269686972252674e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T24",
+          "upper_state": "ArII:T33",
+          "max_abs_relative_change": 374.7525947327127,
+          "old_exc_at_Te1p5_m3_s": 3.175750507729923e-18,
+          "new_exc_at_Te1p5_m3_s": 8.060028041182267e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            1.738768491525494e-18,
+            2.5387614497726166e-18,
+            3.175750507729923e-18,
+            3.6478335302359505e-18,
+            4.0149427453827906e-18,
+            4.270717933286244e-18,
+            4.437744151623431e-18,
+            4.53491925210674e-18,
+            4.577387496675185e-18,
+            4.577067221939636e-18,
+            4.5542215377645475e-18,
+            4.5467603914373116e-18,
+            4.519943881457053e-18,
+            4.477767926403368e-18,
+            4.4234005329605196e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            6.533467723301892e-16,
+            7.530838580392866e-16,
+            8.060028041182267e-16,
+            8.267061112731618e-16,
+            8.338714477849647e-16,
+            8.265862643998458e-16,
+            8.096656415413286e-16,
+            7.907469737140075e-16,
+            7.698866910200676e-16,
+            7.462186524181379e-16,
+            7.218585769603841e-16,
+            7.005432842106229e-16,
+            6.784950962382223e-16,
+            6.560452486007665e-16,
+            6.354254346572982e-16
+          ]
+        },
+        {
+          "lower_state": "ArII:T03",
+          "upper_state": "ArII:T10",
+          "max_abs_relative_change": 341.1865554257513,
+          "old_exc_at_Te1p5_m3_s": 1.4673860319635217e-18,
+          "new_exc_at_Te1p5_m3_s": 4.908364010819477e-16,
+          "old_exc_rates_TE_GRID_m3_s": [
+            7.175027432575338e-19,
+            1.1228804326555736e-18,
+            1.4673860319635217e-18,
+            1.736499314335998e-18,
+            1.9674371992348085e-18,
+            2.1416034888186887e-18,
+            2.2679655667644605e-18,
+            2.355048208214137e-18,
+            2.4102337995561513e-18,
+            2.4396568463078992e-18,
+            2.4540712570921427e-18,
+            2.4738615044201594e-18,
+            2.4811335833791145e-18,
+            2.478201516190698e-18,
+            2.466941291540622e-18
+          ],
+          "new_exc_rates_TE_GRID_m3_s": [
+            2.455197922238227e-16,
+            3.8142990785569293e-16,
+            4.908364010819477e-16,
+            5.638403916413656e-16,
+            6.219919795100572e-16,
+            6.521563255830013e-16,
+            6.585625635511682e-16,
+            6.615014767879985e-16,
+            6.593373150136873e-16,
+            6.467586500762458e-16,
+            6.288802785679421e-16,
+            6.162879087889381e-16,
+            5.989823521465009e-16,
+            5.778685528554379e-16,
+            5.606811004870648e-16
+          ]
+        }
+      ]
+    },
+    "new_9_pairs": [
+      {
+        "lower_state": "ArII:AKD87_4D2F72",
+        "upper_state": "ArII:AKD87_4D4P52",
+        "lower_mcelroy_index": 74,
+        "upper_mcelroy_index": 75,
+        "excitation_direction_from_to": [
+          "ArII:AKD87_4D2F72",
+          "ArII:AKD87_4D4P52"
+        ],
+        "lower_configuration": "3s2.3p4.(3P).4d",
+        "upper_configuration": "3s2.3p4.(3P).4d",
+        "lower_term": "2F",
+        "upper_term": "4P",
+        "lower_energy_eV": 23.162238164,
+        "upper_energy_eV": 23.1715357,
+        "gap_eV": 0.009297535999998274,
+        "lower_degeneracy": 8,
+        "upper_degeneracy": 6,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p44d(2F)",
+          "upper_configuration": "3s23p44d(4P)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 4.078202792160447e-14,
+        "rate_at_Te1p5_deexcitation_m3_s": 5.471394884030433e-14
+      },
+      {
+        "lower_state": "ArII:T22",
+        "upper_state": "ArII:AKD87_4P2D32",
+        "lower_mcelroy_index": 28,
+        "upper_mcelroy_index": 38,
+        "excitation_direction_from_to": [
+          "ArII:T22",
+          "ArII:AKD87_4P2D32"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2D*",
+        "lower_energy_eV": 19.11606897,
+        "upper_energy_eV": 19.762261075,
+        "gap_eV": 0.6461921050000008,
+        "lower_degeneracy": 10,
+        "upper_degeneracy": 4,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2D)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 2.8592063261841414e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.099705238783045e-14
+      },
+      {
+        "lower_state": "ArII:T22",
+        "upper_state": "ArII:AKD87_4P2P12",
+        "lower_mcelroy_index": 28,
+        "upper_mcelroy_index": 39,
+        "excitation_direction_from_to": [
+          "ArII:T22",
+          "ArII:AKD87_4P2P12"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2P*",
+        "lower_energy_eV": 19.11606897,
+        "upper_energy_eV": 19.801086565,
+        "gap_eV": 0.6850175949999979,
+        "lower_degeneracy": 10,
+        "upper_degeneracy": 2,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2P)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 1.401432134488463e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.1063065642400363e-14
+      },
+      {
+        "lower_state": "ArII:T22",
+        "upper_state": "ArII:AKD87_4P2P32",
+        "lower_mcelroy_index": 28,
+        "upper_mcelroy_index": 40,
+        "excitation_direction_from_to": [
+          "ArII:T22",
+          "ArII:AKD87_4P2P32"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2P*",
+        "lower_energy_eV": 19.11606897,
+        "upper_energy_eV": 19.867157038,
+        "gap_eV": 0.7510880679999978,
+        "lower_degeneracy": 10,
+        "upper_degeneracy": 4,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2P)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 3.397094998524128e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.401232223864656e-14
+      },
+      {
+        "lower_state": "ArII:T22",
+        "upper_state": "ArII:T34",
+        "lower_mcelroy_index": 28,
+        "upper_mcelroy_index": 37,
+        "excitation_direction_from_to": [
+          "ArII:T22",
+          "ArII:T34"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2D*",
+        "lower_energy_eV": 19.11606897,
+        "upper_energy_eV": 19.680048951,
+        "gap_eV": 0.5639799809999992,
+        "lower_degeneracy": 10,
+        "upper_degeneracy": 6,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2D)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 4.974752877512996e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.2075638255592742e-14
+      },
+      {
+        "lower_state": "ArII:T23",
+        "upper_state": "ArII:AKD87_4P2D32",
+        "lower_mcelroy_index": 29,
+        "upper_mcelroy_index": 38,
+        "excitation_direction_from_to": [
+          "ArII:T23",
+          "ArII:AKD87_4P2D32"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2D*",
+        "lower_energy_eV": 19.11886231,
+        "upper_energy_eV": 19.762261075,
+        "gap_eV": 0.6433987650000006,
+        "lower_degeneracy": 8,
+        "upper_degeneracy": 4,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2D)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 3.18965253482455e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 9.796176826696101e-15
+      },
+      {
+        "lower_state": "ArII:T23",
+        "upper_state": "ArII:AKD87_4P2P12",
+        "lower_mcelroy_index": 29,
+        "upper_mcelroy_index": 39,
+        "excitation_direction_from_to": [
+          "ArII:T23",
+          "ArII:AKD87_4P2P12"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2P*",
+        "lower_energy_eV": 19.11886231,
+        "upper_energy_eV": 19.801086565,
+        "gap_eV": 0.6822242549999977,
+        "lower_degeneracy": 8,
+        "upper_degeneracy": 2,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2P)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 1.8434370451907643e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.162021518949893e-14
+      },
+      {
+        "lower_state": "ArII:T23",
+        "upper_state": "ArII:AKD87_4P2P32",
+        "lower_mcelroy_index": 29,
+        "upper_mcelroy_index": 40,
+        "excitation_direction_from_to": [
+          "ArII:T23",
+          "ArII:AKD87_4P2P32"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2P*",
+        "lower_energy_eV": 19.11886231,
+        "upper_energy_eV": 19.867157038,
+        "gap_eV": 0.7482947279999976,
+        "lower_degeneracy": 8,
+        "upper_degeneracy": 4,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2P)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 2.6790968302077022e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 8.824158025028434e-15
+      },
+      {
+        "lower_state": "ArII:T23",
+        "upper_state": "ArII:T34",
+        "lower_mcelroy_index": 29,
+        "upper_mcelroy_index": 37,
+        "excitation_direction_from_to": [
+          "ArII:T23",
+          "ArII:T34"
+        ],
+        "lower_configuration": "3s2.3p4.(1D).3d",
+        "upper_configuration": "3s2.3p4.(3P).4p",
+        "lower_term": "2G",
+        "upper_term": "2D*",
+        "lower_energy_eV": 19.11886231,
+        "upper_energy_eV": 19.680048951,
+        "gap_eV": 0.561186640999999,
+        "lower_degeneracy": 8,
+        "upper_degeneracy": 6,
+        "source_upsilon_ref": {
+          "lower_configuration": "3s23p43d(2G)",
+          "upper_configuration": "3s23p44p(2D)"
+        },
+        "rate_at_Te1p5_excitation_m3_s": 5.7236065534298455e-15,
+        "rate_at_Te1p5_deexcitation_m3_s": 1.1094067326384158e-14
+      }
+    ]
+  },
+  "key_line_checks": [
+    {
+      "name": "ArII_480p74",
+      "transition_id": "rad:ArII:T24->ArII:T08",
+      "old_equals_new_transition": true,
+      "upper_level_id": "ArII:T24",
+      "lower_level_id": "ArII:T08",
+      "upper_configuration": "3s2.3p4.(3P).4p",
+      "upper_term": "4P*",
+      "upper_j": "5/2",
+      "lower_configuration": "3s2.3p4.(3P).4s",
+      "lower_term": "4P",
+      "lower_j": "5/2",
+      "upper_degeneracy": 6,
+      "lower_degeneracy": 6,
+      "upper_energy_eV": 19.222902151,
+      "lower_energy_eV": 16.64385439,
+      "gap_eV": 2.579047760999998,
+      "energy_gap_wavelength_nm": 480.7363411723974,
+      "transition_wavelength_nm": 480.7363410436666,
+      "wavelength_from_gap_abs_difference_nm": 1.2873078958364204e-07,
+      "wavelength_medium": "vacuum",
+      "einstein_a_s": 78000000.0,
+      "source_id": "nist-radiative",
+      "nist_priority_preserved": true,
+      "nearby_transition_count": 2,
+      "self_transition_matches_gap": true
+    },
+    {
+      "name": "ArII_434p93",
+      "transition_id": "rad:ArII:T27->ArII:T08",
+      "old_equals_new_transition": true,
+      "upper_level_id": "ArII:T27",
+      "lower_level_id": "ArII:T08",
+      "upper_configuration": "3s2.3p4.(3P).4p",
+      "upper_term": "4D*",
+      "upper_j": "7/2",
+      "lower_configuration": "3s2.3p4.(3P).4s",
+      "lower_term": "4P",
+      "lower_j": "5/2",
+      "upper_degeneracy": 8,
+      "lower_degeneracy": 6,
+      "upper_energy_eV": 19.49453389,
+      "lower_energy_eV": 16.64385439,
+      "gap_eV": 2.8506794999999983,
+      "energy_gap_wavelength_nm": 434.9285790745692,
+      "transition_wavelength_nm": 434.92857895810477,
+      "wavelength_from_gap_abs_difference_nm": 1.1646443454083055e-07,
+      "wavelength_medium": "vacuum",
+      "einstein_a_s": 117100000.0,
+      "source_id": "nist-radiative",
+      "nist_priority_preserved": true,
+      "nearby_transition_count": 2,
+      "self_transition_matches_gap": true
+    }
+  ],
+  "detailed_balance_audit": {
+    "on_grid_solver_temperatures_eV": [
+      1.0,
+      1.5,
+      2.0,
+      4.5
+    ],
+    "off_grid_interpolation_temperatures_eV": [
+      1.3,
+      1.75
+    ],
+    "pairs_checked_for_conversion_consistency": 990,
+    "max_on_grid_detailed_balance_relative_error": 6.305004982694516e-16,
+    "max_on_grid_rate_reconstruction_error_vs_raw_upsilon": 0.0,
+    "max_off_grid_detailed_balance_relative_error_after_linear_rate_interpolation": 0.5740033858159685,
+    "max_off_grid_rate_reconstruction_error_after_linear_rate_interpolation": 1.3616742285784913,
+    "max_native_grid_detailed_balance_relative_error": 6.58030174625692e-16,
+    "units_and_quantity_checked": true,
+    "interpolation": "rates tabulated at TE_GRID 1.0..4.5 eV from linear Upsilon interpolation on native 20-point McElroy grid; solver linearly interpolates stored rates between TE_GRID points; all 12 acceptance/solver conditions use 1.0/1.5/2.0 eV on-grid points, where detailed balance is strict. Off-grid linear rate interpolation breaks exact detailed balance by the quantified residual for near-threshold pairs.",
+    "finding": "At solver grid temperatures detailed balance is exact; at off-grid temperatures (1.3, 1.75 eV) independent linear interpolation of excitation/deexcitation rates produces a quantified residual up to the reported value. No model default or 12-condition acceptance temperature is affected; future off-grid use should use detailed-balance-consistent interpolation."
+  },
+  "source_vs_new9_attribution": [
+    {
+      "condition": "fixed_Te1.5_ne1e+17",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "old_m10_fractions": {
+        "ArI": 0.5074634605280152,
+        "ArII": 0.4924095811381205,
+        "ArIII": 0.00012695833386467016
+      },
+      "common981_fractions": {
+        "ArI": 0.507440204794309,
+        "ArII": 0.4923886460949781,
+        "ArIII": 0.00017114911071278553
+      },
+      "mcelroy45_fractions": {
+        "ArI": 0.5074410283613126,
+        "ArII": 0.49238940809045567,
+        "ArIII": 0.00016956354823259643
+      },
+      "common981_source_replacement_only": {
+        "charge_fraction_max_abs_change_pp": 0.004419077684811537,
+        "visible_NIR_abs_relative_change": 0.12682887981951046,
+        "visible_NIR_signed_relative_change": -0.12682887981951046,
+        "main_nonweak_line_max_abs_relative_change": 0.7502827581088857,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.27649444984392807,
+          "key_ratio_ArI_811p75_over_750p59": 3.861879668988386e-08
+        }
+      },
+      "new_9_pairs_only": {
+        "charge_fraction_max_abs_change_pp": 0.00015855624801891,
+        "visible_NIR_abs_relative_change": 0.000556876689482108,
+        "visible_NIR_signed_relative_change": 0.000556876689482108,
+        "main_nonweak_line_max_abs_relative_change": 1.6231153537785182e-06,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.00104968299950775,
+          "key_ratio_ArI_811p75_over_750p59": 6.851445629788403e-11
+        }
+      },
+      "combined_M10_to_Mcelroy45": {
+        "charge_fraction_max_abs_change_pp": 0.004260521436792627,
+        "visible_NIR_abs_relative_change": 0.12634263117675296,
+        "visible_NIR_signed_relative_change": -0.12634263117675296,
+        "main_nonweak_line_max_abs_relative_change": 0.7513226459337743,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.2757349983678798,
+          "key_ratio_ArI_811p75_over_750p59": 3.855028223094003e-08
+        },
+        "all_criteria_met": false
+      }
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+18",
+      "te_eV": 1.5,
+      "ne_m3": 1e+18,
+      "old_m10_fractions": {
+        "ArI": 0.15753776461811753,
+        "ArII": 0.8421210590985043,
+        "ArIII": 0.0003411762833775549
+      },
+      "common981_fractions": {
+        "ArI": 0.1575280247378626,
+        "ArII": 0.8420717261197658,
+        "ArIII": 0.0004002491423709105
+      },
+      "mcelroy45_fractions": {
+        "ArI": 0.15752854567196348,
+        "ArII": 0.8420744336609632,
+        "ArIII": 0.00039702066707371093
+      },
+      "common981_source_replacement_only": {
+        "charge_fraction_max_abs_change_pp": 0.0059072858993355635,
+        "visible_NIR_abs_relative_change": 0.5534428085705538,
+        "visible_NIR_signed_relative_change": -0.5534428085705538,
+        "main_nonweak_line_max_abs_relative_change": 0.8884361790871168,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.2167079287773698,
+          "key_ratio_ArI_811p75_over_750p59": 1.967094180284064e-07
+        }
+      },
+      "new_9_pairs_only": {
+        "charge_fraction_max_abs_change_pp": 0.0003228475297199578,
+        "visible_NIR_abs_relative_change": 0.002836449382648108,
+        "visible_NIR_signed_relative_change": 0.002836449382648108,
+        "main_nonweak_line_max_abs_relative_change": 0.0036658597990155938,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.0008875928324664536,
+          "key_ratio_ArI_811p75_over_750p59": 1.939834946384784e-10
+        }
+      },
+      "combined_M10_to_Mcelroy45": {
+        "charge_fraction_max_abs_change_pp": 0.005584438369615605,
+        "visible_NIR_abs_relative_change": 0.5521761717006067,
+        "visible_NIR_signed_relative_change": -0.5521761717006067,
+        "main_nonweak_line_max_abs_relative_change": 0.8890353937201356,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.2160126843492248,
+          "key_ratio_ArI_811p75_over_750p59": 1.965154344956095e-07
+        },
+        "all_criteria_met": false
+      }
+    },
+    {
+      "condition": "fixed_Te2_ne1e+18",
+      "te_eV": 2.0,
+      "ne_m3": 1e+18,
+      "old_m10_fractions": {
+        "ArI": 0.012991370900050378,
+        "ArII": 0.9420954397324911,
+        "ArIII": 0.044913189367457904
+      },
+      "common981_fractions": {
+        "ArI": 0.012884662912249222,
+        "ArII": 0.9344020089341117,
+        "ArIII": 0.05271332815363902
+      },
+      "mcelroy45_fractions": {
+        "ArI": 0.012892207887973527,
+        "ArII": 0.9349471786596978,
+        "ArIII": 0.05216061345232913
+      },
+      "common981_source_replacement_only": {
+        "charge_fraction_max_abs_change_pp": 0.7800138786181119,
+        "visible_NIR_abs_relative_change": 0.8082651721336047,
+        "visible_NIR_signed_relative_change": -0.8082651721336047,
+        "main_nonweak_line_max_abs_relative_change": 0.8738923982765611,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.20953182588551247,
+          "key_ratio_ArI_811p75_over_750p59": 6.290816392215222e-07
+        }
+      },
+      "new_9_pairs_only": {
+        "charge_fraction_max_abs_change_pp": 0.055271470130989486,
+        "visible_NIR_abs_relative_change": 0.011013364004646673,
+        "visible_NIR_signed_relative_change": 0.011013364004646673,
+        "main_nonweak_line_max_abs_relative_change": 0.14548469652768686,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.0011517655367004479,
+          "key_ratio_ArI_811p75_over_750p59": 6.264683193715773e-09
+        }
+      },
+      "combined_M10_to_Mcelroy45": {
+        "charge_fraction_max_abs_change_pp": 0.7247424084871223,
+        "visible_NIR_abs_relative_change": 0.8061535266819437,
+        "visible_NIR_signed_relative_change": -0.8061535266819437,
+        "main_nonweak_line_max_abs_relative_change": 0.8743710155513197,
+        "key_line_ratio_relative_changes": {
+          "key_ratio_ArII_480p74_over_434p93": 0.20862139188470888,
+          "key_ratio_ArI_811p75_over_750p59": 6.353463184742408e-07
+        },
+        "all_criteria_met": false
+      }
+    }
+  ],
+  "spectral_attribution": [
+    {
+      "condition": "fixed_Te1.5_ne1e+17",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "species_decomposition": {},
+      "old_visible_by_species_W_m2_sr": {
+        "ArI": 0.0010600604673457622,
+        "ArII": 0.00019345257980075224,
+        "ArIII": 2.0473747019955227e-08
+      },
+      "old_full_by_species_W_m2_sr": {
+        "ArI": 0.01044684039002908,
+        "ArII": 0.006507754536398116,
+        "ArIII": 2.0568173487885573e-08
+      },
+      "new_visible_by_species_W_m2_sr": {
+        "ArI": 0.0010600136066750488,
+        "ArII": 3.5117846557845935e-05,
+        "ArIII": 2.7344362694019677e-08
+      },
+      "new_full_by_species_W_m2_sr": {
+        "ArI": 0.010446378586854703,
+        "ArII": 0.0028203315122796832,
+        "ArIII": 2.7470477224610424e-08
+      },
+      "visible_total_old_W_m2_sr": 0.0012535335208935343,
+      "visible_total_new_W_m2_sr": 0.0010951587975955887,
+      "visible_absolute_delta_W_m2_sr": -0.0001583747232979456,
+      "visible_signed_relative_difference": -0.12634263117675076,
+      "visible_abs_relative_difference": 0.12634263117675076,
+      "visible_species_delta_W_m2_sr": {
+        "ArI": -4.686067071337473e-08,
+        "ArII": -0.0001583347332429063,
+        "ArIII": 6.870615674064451e-09
+      },
+      "visible_species_signed_relative_difference": {
+        "ArI": -4.420565822127775e-05,
+        "ArII": -0.8184679336196199,
+        "ArIII": 0.3355817412107242
+      },
+      "full_total_old_W_m2_sr": 0.016954615494600686,
+      "full_total_new_W_m2_sr": 0.01326673756961161,
+      "full_absolute_delta_W_m2_sr": -0.0036878779249890758,
+      "full_signed_relative_difference": -0.2175146895052563,
+      "full_abs_relative_difference": 0.2175146895052563,
+      "full_species_delta_W_m2_sr": {
+        "ArI": -4.6180317437791163e-07,
+        "ArII": -0.003687423024118433,
+        "ArIII": 6.902303736724851e-09
+      },
+      "full_species_signed_relative_difference": {
+        "ArI": -4.4205056948958144e-05,
+        "ArII": -0.5666198691875265,
+        "ArIII": 0.3355817540526985
+      },
+      "key_line_attribution": [
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:ArII:T24->ArII:T08",
+          "upper_level_id": "ArII:T24",
+          "upper_population_old_m-3": 159057356.9619139,
+          "upper_population_new_m-3": 28647550.840681933,
+          "upper_population_signed_relative_difference": -0.8198916957513537,
+          "radiance_old_W_m2_sr": 2.0397563004218927e-05,
+          "radiance_new_W_m2_sr": 3.6737704834947948e-06,
+          "radiance_signed_relative_difference": -0.8198916957513537,
+          "radiance_absolute_delta_W_m2_sr": -1.672379252072413e-05,
+          "flux_budget_old_m-3_s-1": {
+            "deexcitation_from_higher": 9539832120088.643,
+            "excitation_from_lower": 2.120801006389503e+16,
+            "in_recombination_three_body": 3625393.6416546446,
+            "out_deexcitation": 52630741255464.63,
+            "out_excitation": 13184080829698.947,
+            "out_ionization": 3152676777.3784504,
+            "radiative_in_from_higher": 475296901232927.7,
+            "radiative_out": 2.162702882611143e+16
+          },
+          "flux_budget_new_m-3_s-1": {
+            "deexcitation_from_higher": 448058354512.92883,
+            "excitation_from_lower": 3852877889314247.0,
+            "in_recombination_three_body": 4842021.088427332,
+            "out_deexcitation": 1923782902957.3442,
+            "out_excitation": 571822632612.5997,
+            "out_ionization": 567823268.2177198,
+            "radiative_in_from_higher": 44377709752873.17,
+            "radiative_out": 3895207487807522.0
+          },
+          "flux_budget_delta_m-3_s-1": {
+            "deexcitation_from_higher": -9091773765575.713,
+            "excitation_from_lower": -1.7355132174580784e+16,
+            "in_recombination_three_body": 1216627.4467726876,
+            "out_deexcitation": -50706958352507.29,
+            "out_excitation": -12612258197086.348,
+            "out_ionization": -2584853509.1607304,
+            "radiative_in_from_higher": -430919191480054.5,
+            "radiative_out": -1.773182133830391e+16
+          },
+          "direct_excitation_from_lower_delta": -1.7355132174580784e+16,
+          "cascade_like_in_from_higher_delta": -440010965245630.25,
+          "cross_charge_net_flux_delta": -2583636881.7139573
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:ArII:T27->ArII:T08",
+          "upper_level_id": "ArII:T27",
+          "upper_population_old_m-3": 136055744.0615275,
+          "upper_population_new_m-3": 33833982.43873226,
+          "upper_population_signed_relative_difference": -0.7513226459337742,
+          "radiance_old_W_m2_sr": 2.8952942216642717e-05,
+          "radiance_new_W_m2_sr": 7.199941062867035e-06,
+          "radiance_signed_relative_difference": -0.7513226459337743,
+          "radiance_absolute_delta_W_m2_sr": -2.1753001153775683e-05,
+          "flux_budget_old_m-3_s-1": {
+            "deexcitation_from_higher": 5003334196220.694,
+            "excitation_from_lower": 1.9576476797199704e+16,
+            "in_recombination_three_body": 5129913.817511526,
+            "out_deexcitation": 44010512638672.445,
+            "out_excitation": 6589696109107.317,
+            "out_ionization": 3430101502.20319,
+            "radiative_in_from_higher": 129178519214247.84,
+            "radiative_out": 1.9660055016890724e+16
+          },
+          "flux_budget_new_m-3_s-1": {
+            "deexcitation_from_higher": 206122209300.73035,
+            "excitation_from_lower": 4879391276853532.0,
+            "in_recombination_three_body": 6851435.864225285,
+            "out_deexcitation": 2664109861027.419,
+            "out_excitation": 374327723544.242,
+            "out_ionization": 852988565.7464752,
+            "radiative_in_from_higher": 12452347060123.977,
+            "radiative_out": 4889010462396811.0
+          },
+          "flux_budget_delta_m-3_s-1": {
+            "deexcitation_from_higher": -4797211986919.964,
+            "excitation_from_lower": -1.4697085520346172e+16,
+            "in_recombination_three_body": 1721522.0467137592,
+            "out_deexcitation": -41346402777645.02,
+            "out_excitation": -6215368385563.075,
+            "out_ionization": -2577112936.4567146,
+            "radiative_in_from_higher": -116726172154123.88,
+            "radiative_out": -1.4771044554493912e+16
+          },
+          "direct_excitation_from_lower_delta": -1.4697085520346172e+16,
+          "cascade_like_in_from_higher_delta": -121523384141043.83,
+          "cross_charge_net_flux_delta": -2575391414.410001
+        }
+      ]
+    },
+    {
+      "condition": "fixed_Te2_ne1e+18",
+      "te_eV": 2.0,
+      "ne_m3": 1e+18,
+      "species_decomposition": {},
+      "old_visible_by_species_W_m2_sr": {
+        "ArI": 0.0023152062026839653,
+        "ArII": 0.11166302264191427,
+        "ArIII": 1.1667013236428414e-05
+      },
+      "old_full_by_species_W_m2_sr": {
+        "ArI": 0.02239457094874789,
+        "ArII": 1.4681276046796616,
+        "ArIII": 1.1699063837832138e-05
+      },
+      "new_visible_by_species_W_m2_sr": {
+        "ArI": 0.002297534279353295,
+        "ArII": 0.019785455380444728,
+        "ArIII": 1.3549646135721337e-05
+      },
+      "new_full_by_species_W_m2_sr": {
+        "ArI": 0.02222363357309812,
+        "ArII": 0.600414098500157,
+        "ArIII": 1.358686860677106e-05
+      },
+      "visible_total_old_W_m2_sr": 0.11398989585783467,
+      "visible_total_new_W_m2_sr": 0.022096539305933745,
+      "visible_absolute_delta_W_m2_sr": -0.09189335655190092,
+      "visible_signed_relative_difference": -0.8061535266819438,
+      "visible_abs_relative_difference": 0.8061535266819438,
+      "visible_species_delta_W_m2_sr": {
+        "ArI": -1.767192333067052e-05,
+        "ArII": -0.09187756726146955,
+        "ArIII": 1.8826328992929222e-06
+      },
+      "visible_species_signed_relative_difference": {
+        "ArI": -0.0076329802979034295,
+        "ArII": -0.8228110352708832,
+        "ArIII": 0.16136374075711998
+      },
+      "full_total_old_W_m2_sr": 1.4905338746922474,
+      "full_total_new_W_m2_sr": 0.6226513189418619,
+      "full_absolute_delta_W_m2_sr": -0.8678825557503855,
+      "full_signed_relative_difference": -0.5822628861283534,
+      "full_abs_relative_difference": 0.5822628861283534,
+      "full_species_delta_W_m2_sr": {
+        "ArI": -0.00017093737564976771,
+        "ArII": -0.8677135061795046,
+        "ArIII": 1.887804768938922e-06
+      },
+      "full_species_signed_relative_difference": {
+        "ArI": -0.007632982835035071,
+        "ArII": -0.5910341195231701,
+        "ArIII": 0.16136374628833006
+      },
+      "key_line_attribution": [
+        {
+          "name": "ArII_480p74",
+          "transition_id": "rad:ArII:T24->ArII:T08",
+          "upper_level_id": "ArII:T24",
+          "upper_population_old_m-3": 80289033871.76556,
+          "upper_population_new_m-3": 16127458961.295237,
+          "upper_population_signed_relative_difference": -0.7991324819395216,
+          "radiance_old_W_m2_sr": 0.010296289704721741,
+          "radiance_new_W_m2_sr": 0.0020681901582191133,
+          "radiance_signed_relative_difference": -0.7991324819395214,
+          "radiance_absolute_delta_W_m2_sr": -0.008228099546502627,
+          "flux_budget_old_m-3_s-1": {
+            "deexcitation_from_higher": 4.386027216327476e+16,
+            "excitation_from_lower": 1.0686257045383363e+19,
+            "in_recombination_three_body": 85709646099.48364,
+            "out_deexcitation": 2.0894333228975562e+17,
+            "out_excitation": 5.9796112158914264e+16,
+            "out_ionization": 70992147611269.4,
+            "radiative_in_from_higher": 4.555929688752248e+17,
+            "radiative_out": 1.0916899935543964e+19
+          },
+          "flux_budget_new_m-3_s-1": {
+            "deexcitation_from_higher": 2170078753902269.8,
+            "excitation_from_lower": 2.1617147460990856e+18,
+            "in_recombination_three_body": 99540232724.89664,
+            "out_deexcitation": 9769539330221700.0,
+            "out_excitation": 3073567531221211.0,
+            "out_ionization": 14260016492458.812,
+            "radiative_in_from_higher": 4.182303744702556e+16,
+            "radiative_out": 2.1928505949673134e+18
+          },
+          "flux_budget_delta_m-3_s-1": {
+            "deexcitation_from_higher": -4.169019340937249e+16,
+            "excitation_from_lower": -8.524542299284277e+18,
+            "in_recombination_three_body": 13830586625.412994,
+            "out_deexcitation": -1.9917379295953392e+17,
+            "out_excitation": -5.672254462769306e+16,
+            "out_ionization": -56732131118810.59,
+            "radiative_in_from_higher": -4.137699314281993e+17,
+            "radiative_out": -8.72404934057665e+18
+          },
+          "direct_excitation_from_lower_delta": -8.524542299284277e+18,
+          "cascade_like_in_from_higher_delta": -4.554601248375718e+17,
+          "cross_charge_net_flux_delta": -56718300532185.18
+        },
+        {
+          "name": "ArII_434p93",
+          "transition_id": "rad:ArII:T27->ArII:T08",
+          "upper_level_id": "ArII:T27",
+          "upper_population_old_m-3": 72031572234.18802,
+          "upper_population_new_m-3": 18283035437.5305,
+          "upper_population_signed_relative_difference": -0.7461802530411392,
+          "radiance_old_W_m2_sr": 0.015328466747624045,
+          "radiance_new_W_m2_sr": 0.0038906675511492447,
+          "radiance_signed_relative_difference": -0.7461802530411393,
+          "radiance_absolute_delta_W_m2_sr": -0.0114377991964748,
+          "flux_budget_old_m-3_s-1": {
+            "deexcitation_from_higher": 2.4567771086058428e+16,
+            "excitation_from_lower": 1.0474303908106228e+19,
+            "in_recombination_three_body": 119893881875.4872,
+            "out_deexcitation": 1.8327727887440717e+17,
+            "out_excitation": 3.091920132016984e+16,
+            "out_ionization": 76540752923198.55,
+            "radiative_in_from_higher": 1.2396340969779888e+17,
+            "radiative_out": 1.0408562187840168e+19
+          },
+          "flux_budget_new_m-3_s-1": {
+            "deexcitation_from_higher": 990080641521487.1,
+            "excitation_from_lower": 2.644678304711662e+18,
+            "in_recombination_three_body": 139240623631.0963,
+            "out_deexcitation": 1.2996196761538366e+16,
+            "out_excitation": 1884827368285586.8,
+            "out_ionization": 19427554539006.93,
+            "radiative_in_from_higher": 1.11305478143877e+16,
+            "radiative_out": 2.641898620723157e+18
+          },
+          "flux_budget_delta_m-3_s-1": {
+            "deexcitation_from_higher": -2.357769044453694e+16,
+            "excitation_from_lower": -7.829625603394566e+18,
+            "in_recombination_three_body": 19346741755.609116,
+            "out_deexcitation": -1.702810821128688e+17,
+            "out_excitation": -2.9034373951884252e+16,
+            "out_ionization": -57113198384191.62,
+            "radiative_in_from_higher": -1.1283286188341118e+17,
+            "radiative_out": -7.766663567117011e+18
+          },
+          "direct_excitation_from_lower_delta": -7.829625603394566e+18,
+          "cascade_like_in_from_higher_delta": -1.3641055232794813e+17,
+          "cross_charge_net_flux_delta": -57093851642436.01
+        }
+      ]
+    }
+  ],
+  "solve_seconds": {
+    "M10_old": 29.144070599999395,
+    "McElroy45_common981": 30.430323300000964,
+    "McElroy45_full": 30.3700587000003
+  },
+  "checks": {
+    "channel_split_981_common_9_new_0_old_only": true,
+    "common_pair_rates_compared": true,
+    "new_9_pairs_documented": true,
+    "key_lines_identity_and_units_verified": true,
+    "detailed_balance_on_solver_grid_strict": true,
+    "off_grid_interpolation_residual_quantified": true,
+    "all_models_solved_three_key_conditions": true,
+    "attribution_models_validated": true,
+    "spectral_species_decomposition_complete": true,
+    "model_hashes_bound": true,
+    "frozen_budget_reference_unchanged": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "All values are theoretical research-candidate spectra; no experimental validation is claimed.",
+    "Signed and absolute relative differences are reported separately; old report table labels that printed absolute changes without sign are superseded by these signed/absolute fields.",
+    "Attribution conditions are three key fixed-density conditions; they do not replace full 12-condition truncation acceptance.",
+    "Upsilon interpolation is linear in Te on the native 20-point grid; log-interpolation sensitivity is not computed here. Off-grid linear interpolation of stored rates does not preserve exact detailed balance; the quantified residual is reported and all solver/acceptance conditions remain on-grid.",
+    "The McElroy45 common-981 variant is a derived attribution model only and is not a registered candidate."
+  ]
+}

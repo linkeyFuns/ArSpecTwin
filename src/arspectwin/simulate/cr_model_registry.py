@@ -374,3 +374,171 @@ def condition_identity(*, model_id: str, dataset_sha256: str, mode: str, te_eV: 
         "te_eV": round(float(te_eV), 12), "ne_m3": None if ne_m3 is None else float(f"{float(ne_m3):.12g}"), "total_ar_m3": float(f"{float(total_ar_m3):.12g}"),
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def package_model_bundle(
+    model_id: str,
+    destination: Path | str,
+    *,
+    root: Path | None = None,
+    registry: dict[str, Any] | None = None,
+    manifest: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Create a local-only, hash-locked model bundle with source/license provenance."""
+    base = root or ROOT
+    reg = registry or load_registry(base / "configs/models/cr_model_registry_v1.0.0.json")
+    entry = get_model_entry(reg, model_id)
+    asset = _asset_for_entry(entry, root=base, manifest=manifest)
+    if asset is None:
+        raise ValueError(f"model {model_id} has no portable asset manifest entry")
+    dataset_meta = asset.get("dataset", {})
+    source_path = base / str(dataset_meta.get("local_source_path", ""))
+    if not source_path.is_file():
+        raise CRDatasetMissingError(f"local source dataset missing for {model_id}: {source_path}")
+    expected_sha = str(dataset_meta.get("sha256", ""))
+    if not expected_sha or sha256_file(source_path) != expected_sha:
+        raise CRDatasetDigestError(f"local source dataset hash mismatch for {model_id}")
+    if str(entry.get("dataset_sha256")) != expected_sha:
+        raise ValueError(f"registry and manifest dataset hashes differ for {model_id}")
+    bundle_dir = Path(destination) / model_id
+    bundle_dir.mkdir(parents=True, exist_ok=False)
+    dataset_target = bundle_dir / "dataset.json"
+    shutil.copy2(source_path, dataset_target)
+    if sha256_file(dataset_target) != expected_sha:
+        raise CRDatasetDigestError("bundle dataset copy hash mismatch")
+    files: list[dict[str, Any]] = [{
+        "role": "dataset", "name": "dataset.json", "sha256": expected_sha,
+        "bytes": dataset_target.stat().st_size,
+        "canonical_relpath": str(asset.get("canonical_relpath", f"{model_id}/dataset.json")),
+    }]
+    provenance_meta = asset.get("provenance")
+    if isinstance(provenance_meta, dict):
+        prov_source = base / str(provenance_meta.get("local_source_path", ""))
+        if prov_source.is_file():
+            if sha256_file(prov_source) != str(provenance_meta.get("sha256", "")):
+                raise CRDatasetDigestError(f"local provenance hash mismatch for {model_id}")
+            prov_target = bundle_dir / "provenance.csv"
+            shutil.copy2(prov_source, prov_target)
+            files.append({
+                "role": "provenance", "name": "provenance.csv",
+                "sha256": sha256_file(prov_target), "bytes": prov_target.stat().st_size,
+                "canonical_relpath": str(Path(str(asset.get("canonical_relpath", f"{model_id}/dataset.json"))).with_name("provenance.csv").as_posix()),
+            })
+    license_metadata = {
+        "license_access": asset.get("license_access"),
+        "source_summary": entry.get("source_summary"),
+        "evidence_summary": entry.get("evidence_summary"),
+        "mcelroy_authorization": asset.get("mcelroy_authorization"),
+        "source_records": asset.get("source_records", []),
+    }
+    bundle_manifest: dict[str, Any] = {
+        "schema_version": "cr-model-bundle/1",
+        "model_id": model_id,
+        "asset_id": str(asset.get("asset_id", model_id)),
+        "dataset_sha256": expected_sha,
+        "files": files,
+        "registry_entry": entry,
+        "license_and_sources": license_metadata,
+        "restore": {
+            "cli": f"arspec cr-restore --model-id {model_id} --bundle-dir <bundle_root> --asset-root <asset_root>",
+            "note": "Local-only authorized bundle. Restore copies dataset/provenance to the explicit asset root and verifies SHA-256 against the registry entry.",
+        },
+    }
+    manifest_path = bundle_dir / "BUNDLE_MANIFEST.json"
+    manifest_path.write_text(json.dumps(bundle_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    authorization = asset.get("mcelroy_authorization")
+    license_lines = [
+        f"# Source and license: {model_id}",
+        "",
+        f"- Asset: `{asset.get('asset_id')}`",
+        f"- Dataset SHA-256: `{expected_sha}`",
+        f"- License / access: {asset.get('license_access') or 'unspecified'}",
+    ]
+    if isinstance(authorization, dict):
+        license_lines.extend([
+            f"- DOI: `{authorization.get('doi')}`",
+            f"- Citation: {authorization.get('citation')}",
+            f"- Authorization scope: {authorization.get('authorization_scope')}",
+            f"- Authorization date: {authorization.get('authorization_date')}",
+            f"- Authorization date basis: {authorization.get('authorization_date_basis')}",
+        ])
+    license_lines.extend(["", "## Restore", "", bundle_manifest["restore"]["note"], "", "```bash", bundle_manifest["restore"]["cli"], "```", ""])
+    (bundle_dir / "RESTORE.md").write_text("\n".join(license_lines), encoding="utf-8", newline="\n")
+    (bundle_dir / "SOURCE_AND_LICENSE.json").write_text(
+        json.dumps(license_metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n",
+    )
+    return {
+        "model_id": model_id, "bundle_dir": str(bundle_dir), "manifest_path": str(manifest_path),
+        "dataset_sha256": expected_sha, "files": files,
+        "bundle_member_count": len(list(bundle_dir.iterdir())),
+    }
+
+
+def restore_model_bundle(
+    bundle_dir: Path | str,
+    destination: Path | str,
+    *,
+    model_id: str,
+    root: Path | None = None,
+    registry: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Restore a hash-locked local model bundle into an explicit asset root."""
+    base = root or ROOT
+    bundle_root = Path(bundle_dir)
+    candidate = bundle_root / model_id / "BUNDLE_MANIFEST.json"
+    if not candidate.is_file():
+        candidate = bundle_root / "BUNDLE_MANIFEST.json"
+    if not candidate.is_file():
+        raise ValueError(f"bundle manifest missing for {model_id}: {bundle_root}")
+    payload = json.loads(candidate.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != "cr-model-bundle/1" or payload.get("model_id") != model_id:
+        raise ValueError(f"invalid bundle manifest for {model_id}")
+    reg = registry or load_registry(base / "configs/models/cr_model_registry_v1.0.0.json")
+    entry = get_model_entry(reg, model_id)
+    expected_sha = str(entry.get("dataset_sha256"))
+    if str(payload.get("dataset_sha256")) != expected_sha:
+        raise ValueError(f"bundle dataset hash does not match registered model {model_id}")
+    files = payload.get("files", [])
+    dataset_file = next((item for item in files if item.get("role") == "dataset"), None)
+    if not isinstance(dataset_file, dict):
+        raise ValueError(f"bundle dataset descriptor missing for {model_id}")
+    bundle_model_dir = candidate.parent
+    source_dataset = bundle_model_dir / str(dataset_file.get("name"))
+    if not source_dataset.is_file():
+        raise CRDatasetMissingError(f"bundle dataset missing for {model_id}: {source_dataset.name}")
+    actual = sha256_file(source_dataset)
+    if actual != expected_sha or actual != str(dataset_file.get("sha256")) or source_dataset.stat().st_size != int(dataset_file.get("bytes", -1)):
+        raise CRDatasetDigestError(f"bundle dataset hash/size mismatch for {model_id}")
+    canonical_rel = Path(str(dataset_file.get("canonical_relpath", f"{model_id}/dataset.json")))
+    if canonical_rel.is_absolute() or ".." in canonical_rel.parts:
+        raise ValueError(f"unsafe canonical relpath in bundle for {model_id}")
+    dest_root = Path(destination)
+    dest_dataset = dest_root / canonical_rel
+    dest_dataset.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_dataset, dest_dataset)
+    if sha256_file(dest_dataset) != expected_sha:
+        raise CRDatasetDigestError(f"restored bundle dataset hash mismatch for {model_id}")
+    provenance: dict[str, Any] | None = None
+    prov_file = next((item for item in files if item.get("role") == "provenance"), None)
+    if isinstance(prov_file, dict):
+        source_prov = bundle_model_dir / str(prov_file.get("name"))
+        if source_prov.is_file():
+            if sha256_file(source_prov) != str(prov_file.get("sha256")):
+                raise CRDatasetDigestError(f"bundle provenance hash mismatch for {model_id}")
+            prov_rel = Path(str(prov_file.get("canonical_relpath", canonical_rel.with_name("provenance.csv").as_posix())))
+            if prov_rel.is_absolute() or ".." in prov_rel.parts:
+                raise ValueError(f"unsafe provenance relpath in bundle for {model_id}")
+            dest_prov = dest_root / prov_rel
+            dest_prov.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_prov, dest_prov)
+            if sha256_file(dest_prov) != str(prov_file.get("sha256")):
+                raise CRDatasetDigestError(f"restored bundle provenance hash mismatch for {model_id}")
+            provenance = {"relpath": prov_rel.as_posix(), "sha256": str(prov_file.get("sha256"))}
+    return {
+        "model_id": model_id, "asset_id": str(payload.get("asset_id", model_id)),
+        "destination_root": str(dest_root), "dataset_relpath": canonical_rel.as_posix(),
+        "dataset_sha256": expected_sha, "provenance": provenance,
+        "restore_mode": "explicit_bundle_copy",
+        "source_resolution_mode": "local_model_bundle",
+        "bundle_manifest": candidate.as_posix(),
+    }

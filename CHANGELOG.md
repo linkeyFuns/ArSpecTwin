@@ -10,6 +10,7 @@
 - V0.13-R0 质量整改：严格 JSON 篡改测试稳定注入 `NaN`/`Infinity`/`-Infinity` 并确认写入；耦合 CR 工作台归档对 manifest/request/result 逐文件路径、链接、普通文件与严格 JSON 校验（非法常量返回 409）；研究准备适配分别保留观测/响应/ILSF 网格、介质、扩展单位、不确定度与适用域，禁止隐式外推与介质换算。
 
 ### Added
+- R2 架构收口（McElroy 2024 Ar II 优先研究系统）：注册表驱动模型目录与 API/CLI/前端动态模型选择（移除硬编码白名单），新增 `arspec cr-models / cr-restore / cr-research` 统一入口与 hash-locked bundle 打包/恢复；新增 `arspectwin.atomic.mcelroy_product` 与 `scripts/build_mcelroy_ar2_data_product.py` 正式重放构建入口；McElroy45 同源 C10/E15/E20 截断验收绑定模型哈希（有限域 2/12，来源敏感性 0/12 单列），完成 981+9 通道归因、关键线/详细平衡审计与光谱物种归因并修正旧报告绝对相对变化表头；250 态内部 CR 正式登记、205 新态跨价态缺口与等能/极小 A 审计；真实资产独立目录 CLI/API/浏览器三端一致性验证通过；默认仍 `crv12_306state`。
 
 - Ar Application Readiness：修复 AR-08 时间分辨图非均匀波长网格显示（物理坐标 `pcolormesh` 光栅化）；区分原子数据库跃迁、逐线计算强度、采样峰值与仪器观测峰；CSV 标准转义与 `.17g`/十进制坐标精度；图集坐标/单位/来源/原子归属核验；新增 AR-LINE-01 Ar I/Ar II/CR 特征谱线分析（657 行逐线强度、温度/密度响应、线强比、自吸收/仪器影响与可辨识性结论）；生成核心原子数据人工复核清单（人工审批 `not_granted`）与 AR-EXP-01 本地真实数据缺失阻塞报告；全部保持模拟假设/E2 与冻结契约边界。
 
