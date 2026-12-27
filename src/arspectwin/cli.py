@@ -472,6 +472,48 @@ def info() -> None:
     typer.echo("research prototype; no bundled atomic database or diagnostic claim")
 
 
+@app.command("cr-research")
+def cr_research(
+    out: Annotated[Path, typer.Option(help="New JSON result file.")],
+    model_id: str = "crv12_306state",
+    asset_root: Path | None = None,
+    mode: str = "fixed_ne",
+    te: Annotated[float, typer.Option(help="Electron temperature in eV.")] = 2.0,
+    ne: Annotated[float | None, typer.Option(help="Electron number density in m^-3.")] = None,
+    total: Annotated[float, typer.Option(help="Total argon number density in m^-3.")] = 1e18,
+    los_m: float = 0.05,
+    min_nm: float = 300.0,
+    max_nm: float = 900.0,
+    gaussian_sigma_nm: float = 0.05,
+    instrument_fwhm_nm: float = 0.2,
+    exposure_s: float = 0.01,
+    without_lines: bool = False,
+) -> None:
+    """Export a registered CR theory spectrum and an uncalibrated virtual observation."""
+    from arspectwin.simulate.cr_research import CRResearchRequest, run_cr_research_spectrum
+
+    try:
+        if out.exists():
+            raise FileExistsError(f"refusing to overwrite: {out}")
+        request = CRResearchRequest.model_validate({
+            "model_id": model_id, "mode": mode, "te_eV": te,
+            "ne_m3": 1e17 if ne is None and mode == "fixed_ne" else ne,
+            "total_ar_m3": total, "los_m": los_m, "min_nm": min_nm, "max_nm": max_nm,
+            "gaussian_sigma_nm": gaussian_sigma_nm, "instrument_fwhm_nm": instrument_fwhm_nm,
+            "exposure_s": exposure_s, "include_lines": not without_lines,
+        })
+        result = run_cr_research_spectrum(request, asset_root=asset_root)
+        payload = result.model_dump_json() + "\n"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8", newline="\n") as output:
+            output.write(payload)
+    except (KeyError, OSError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"{result.model_id} {result.applicability_status} "
+               f"{result.line_count} lines -> {out}")
+
+
 @simulate_app.command("wall-return-csv")
 def simulate_wall_return_csv(config: Path, result_dir: Path, csv_dir: Path) -> None:
     """Run the repository wall-return example and export its synthetic pixel CSV."""

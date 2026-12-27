@@ -2,13 +2,15 @@
 
 日期：2026-12-27｜分支：`codex/crv13-m10-final-physics-closure`｜状态：`PASS_RESEARCH_CANDIDATE`（research_only=true，production_admission=false）
 
+收敛版释义：本历史记录中的 `error_bounds` / `truncation_error_bounds` 均指观测到的同源截断差异，不能作为严格数学上界。当前运行和验收见 [M10 理论光谱科研收敛](CRV13_M10_RESEARCH_READINESS.zh.md)。
+
 ## 1. 结论摘要
 
-- **M10-01 发布阻塞修复**：适用域不再以 M9 相对 M8 的全模型小幅差异判定，而改用同一最终 M10 数据集自身的同源截断公平 A（C10→E15）与 B（E15→E20）证据；仅当 A、B 两侧 2 pp/10% 判据与求解器守恒同时通过才登记为有限域，本最终模型有限域为 **4/12** 工况，其余 8 个工况明确标注失败判据与截断误差上界，离网格运行返回 `OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED` 而不冒充主域结果。光程统一为 `DEFAULT_LOS_M=0.05 m` 并在 CLI 暴露 `--los-m`，验收/稳态/瞬态谱线亮度一致（线性加倍比值 2.000000000000，稳态与指标相对差 0.00e+00）；瞬态改用独立自适应 BDF+增广积分，质量守恒误差 ≤1.05e-10，并以矩阵指数独立交叉核验（可见积分相对差 ≤8.46e-05）。在 M10 候选与新摘要中修复 M9 发布时识别的两项 P2（隔离恢复摘要显式登记 `restore_mode`；验收/报告不再混用 LOS 或把未返回的详细平衡/TBR 回算列为已验收项目），冻结 M9 文件不改写。
+- **M10-01 发布阻塞修复**：适用域不再以 M9 相对 M8 的全模型小幅差异判定，而改用同一最终 M10 数据集自身的同源截断公平 A（C10→E15）与 B（E15→E20）证据；仅当 A、B 两侧 2 pp/10% 判据与求解器守恒同时通过才登记为有限域，本最终模型有限域为 **4/12** 工况，其余 8 个工况明确标注失败判据与同源截断观测差异，离网格运行返回 `OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED` 而不冒充主域结果。光程统一为 `DEFAULT_LOS_M=0.05 m` 并在 CLI 暴露 `--los-m`，验收/稳态/瞬态谱线亮度一致（线性加倍比值 2.000000000000，稳态与指标相对差 0.00e+00）；瞬态改用独立自适应 BDF+增广积分，质量守恒误差 ≤1.05e-10，并以矩阵指数独立交叉核验（可见积分相对差 ≤8.46e-05）。在 M10 候选与新摘要中修复 M9 发布时识别的两项 P2（隔离恢复摘要显式登记 `restore_mode`；验收/报告不再混用 LOS 或把未返回的详细平衡/TBR 回算列为已验收项目），冻结 M9 文件不改写。
 - **M10-02 跨 n 主导误差**：对剩余 20 个 n 对（13520 对 / M7 13520 对）执行 131 能级完整带 FAC 复核并按优先批次替换（batch1 6 个 late-band 高 flux 对、batch2 4 个 late-band 对、batch3 10 个 early-band 对），最终模型替换 27040 条 focused 过程并加入 27040 条完整带过程，跨 n 全 20 对完整带/聚焦比值中位与最大差异见第 3 节；分批替换在 4 关键工况的 ArI 分数与谱线变化已逐批记录。最终 M10 显式模型 560 态/260,071 过程（SHA-256 `f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac`）。
 - **M10-03 主导 Ar II 缺口闭合与尾部对照**：用 AKD-68 密网格联合 CI 闭合 5 个主导 3d 缺口态（T17/T18/T19/T22/T23，占原缺口通量 ~99.9%），TBR 统一阈值重建 25+25 条（替换 15+15）；密网格缺失分支 5 条显式零值并披露（20/25 为正）。剩余 9 个缺口态（T03 + 8 个 AKD87 4d/5s）在 Te1.5/ne1e17 的通量份额由 M9 7.17% 降至 **0.0051%**（1.015e+09 m^-3 s^-1）；缺口闭合对 4 关键工况最大电荷变化 0.00312 pp、判据全过。审计 M9 9 条 + M10 5 条缺失分支共 14 条零值电离过程，均显式披露而非伪造正速率；建立两个真正加入过程级复合通道的受控尾部变体（n>20 经验尾部、n>20+高-l 缺失），12 工况最大电荷变化分别 1.45e-01 pp 与 1.78e-01 pp，全部判据通过，明确为统计权重 sink 近似而非态分辨测量率。
-- **M10-04 最终验收**：冻结单一 M10 显式模型，原 12 工况逐项比较实际同源截断（A/B）与 M9 参考差异；A 通过 4/12、B 通过 4/12、有限域 4/12；M10 相对 M9 12 工况物理更新判据通过 12/12（最大电荷变化 0.42298 pp）。补算 6 个离网格/扫描工况；瞬态采用独立 BDF+增广积分并以矩阵指数交叉核验，质量守恒/最终稳态/弛豫时间/可见积分均通过；稳态谱线亮度在验收、瞬态与统一入口之间 LOS 一致。仅有限域工况登记为主域，其余给出可量化误差上界，不降低 2 pp/10% 判据。
-- **M10-05 可用版本**：注册可显式选择研究候选 `crv13_m10_explicit_560`（role=`explicit_research_candidate`，research_only=true，production_admission=false，560 态，260,071 过程，SHA-256 `f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac`），维护本地稳定模型/溯源 CSV、重建与恢复命令。隔离恢复（含系统临时目录跨目录实际恢复）后统一入口四类示例（有限域主域、有限域 LOS 加倍、受限扫描带显式误差上界、离网格探索性）均实际加载资产并输出 560 态布居、价态分数、谱线和适用域状态；有限域主域返回 `PRIMARY_APPLICABILITY_DOMAIN_CONVERGED`，受限扫描返回 `SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS` 且 `error_bounds` 含失败判据与截断误差，离网格返回 `OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED` 仍可计算但不得作为主域结果。默认保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（`crv12_306state`）；全部为理论计算研究候选，不构成实验验证。
+- **M10-04 最终验收**：冻结单一 M10 显式模型，原 12 工况逐项比较实际同源截断（A/B）与 M9 参考差异；A 通过 4/12、B 通过 4/12、有限域 4/12；M10 相对 M9 12 工况物理更新判据通过 12/12（最大电荷变化 0.42298 pp）。补算 6 个离网格/扫描工况；瞬态采用独立 BDF+增广积分并以矩阵指数交叉核验，质量守恒/最终稳态/弛豫时间/可见积分均通过；稳态谱线亮度在验收、瞬态与统一入口之间 LOS 一致。仅有限域工况登记为主域，其余给出可量化的同源截断差异，不降低 2 pp/10% 判据。
+- **M10-05 可用版本**：注册可显式选择研究候选 `crv13_m10_explicit_560`（role=`explicit_research_candidate`，research_only=true，production_admission=false，560 态，260,071 过程，SHA-256 `f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac`），维护本地稳定模型/溯源 CSV、重建与恢复命令。隔离恢复（含系统临时目录跨目录实际恢复）后统一入口四类示例（有限域主域、有限域 LOS 加倍、受限扫描带同源截断差异、离网格探索性）均实际加载资产并输出 560 态布居、价态分数、谱线和适用域状态；有限域主域返回 `PRIMARY_APPLICABILITY_DOMAIN_CONVERGED`，受限扫描返回 `SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS` 且 `error_bounds` 含失败判据与截断误差，离网格返回 `OUT_OF_SCANNED_DOMAIN_NOT_CONVERGED` 仍可计算但不得作为主域结果。默认保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（`crv12_306state`）；全部为理论计算研究候选，不构成实验验证。
 
 ## 2. M10-01 发布阻塞修复与实际同源截断适用域
 
@@ -46,7 +48,7 @@
 
 分批替换在 4 关键工况相对 M10 gap3d 基线的最大影响（batch1/2/3 为累计替换；batch3 即全部 20 对）：
 
-| 批次 | ArI 分数最大绝对Δ(pp) | 最大分数绝对Δ(pp) | 可见谱线最大绝对Δ | 主非弱线最大绝对Δ | 净高态率最大绝对Δ | 12 工况判据全过 |
+| 批次 | ArI 分数最大绝对Δ(pp) | 最大分数绝对Δ(pp) | 可见谱线最大绝对Δ | 主非弱线最大绝对Δ | 净高态率最大绝对Δ | 4 个关键工况判据全过 |
 |---|---|---|---|---|---|---|
 | batch1_late_priority | 0.01258 | 0.01258 | 0.0266% | 0.0255% | 0.4163% | 是 |
 | batch2_late_remaining | 0.00718 | 0.00718 | 0.0141% | 0.0146% | 0.2378% | 是 |
@@ -104,7 +106,7 @@
 | quasineutral_Te1.5 | 否 | 否 | 3.3257 | 2.561% | 19.033% | 4.900% | **限制**（charge_fraction_max_change_pp_le_2, main_nonweak_line_change_le_10pct） |
 | quasineutral_Te2 | 是 | 是 | 0.2190 | 0.263% | 0.520% | 5.690% | **PASS（有限域）** |
 
-- 有限域：**4/12 工况 PASS**（fixed_Te1_ne1e+18, fixed_Te2_ne1e+18, quasineutral_Te1, quasineutral_Te2）；其余 8 个工况仅作受限扫描结果并返回显式误差上界。M10 相对 M9 的物理更新在 12 工况判据通过 12/12（最大电荷变化 0.42298 pp）；该比较单列为物理更新审计，不参与适用域判定。
+- 有限域：**4/12 工况 PASS**（fixed_Te1_ne1e+18, fixed_Te2_ne1e+18, quasineutral_Te1, quasineutral_Te2）；其余 8 个工况仅作受限扫描结果并返回同源截断观测差异。M10 相对 M9 的物理更新在 12 工况判据通过 12/12（最大电荷变化 0.42298 pp）；该比较单列为物理更新审计，不参与适用域判定。
 - 净通量相消单列：M10 vs M9 的 `net_high_flux_abs_delta_m-3_s-1` 绝对值范围 2.157e+07–8.262e+14 m^-3 s^-1，`net_high_flux_delta_over_gross_exchange` 范围 9.408e-08–9.674e-04。
 
 ### 5.1 离网格与扫描工况（探索性，非主域登记）
@@ -139,7 +141,7 @@
 - 隔离恢复：SHA-256 `f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac`，explicit_asset_root=true，restore_mode=`local_copy_only`；恢复命令：`python -c "from arspectwin.simulate.cr_model_registry import restore_model_asset; print(restore_model_asset('crv13_m10_explicit_560', '<isolated_root>'))"`；统一调用：`python -m scripts.crv1_run --model-id crv13_m10_explicit_560 --asset-root <isolated_root> --mode fixed_ne --te 2.0 --ne 1e18 --los-m 0.05 --out m10_result.json`。系统临时目录跨目录恢复验证：`sha256=f3ce3e036531896ae3d34df8ce6161ec69c2f68d30af91f48e9c60dea8301fac`、explicit_asset_root=true、population_count=560、残差通过=是。
 - 有限域工况：fixed_Te1_ne1e+18, fixed_Te2_ne1e+18, quasineutral_Te1, quasineutral_Te2；受限工况：fixed_Te1_ne1e+16, fixed_Te1_ne1e+17, fixed_Te1.5_ne1e+16, fixed_Te1.5_ne1e+17, fixed_Te1.5_ne1e+18, fixed_Te2_ne1e+16, fixed_Te2_ne1e+17, quasineutral_Te1.5。
 
-| 示例 | 模式 | Te(eV) | LOS(m) | ArI | ArII | 可见亮度(W m^-2 sr^-1) | applicability_status | 主域内 | 有误差上界 | 全矩阵残差 | 残差通过 |
+| 示例 | 模式 | Te(eV) | LOS(m) | ArI | ArII | 可见亮度(W m^-2 sr^-1) | applicability_status | 主域内 | 有截断观测差异 | 全矩阵残差 | 残差通过 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | finite_domain_primary | fixed_ne | 2 | 0.05 | 0.01299 | 0.94210 | 1.1399e-01 | PRIMARY_APPLICABILITY_DOMAIN_CONVERGED | 是 | 否 | 4.25e-22 | 是 |
 | finite_domain_primary_los_2x | fixed_ne | 2 | 0.1 | 0.01299 | 0.94210 | 2.2798e-01 | PRIMARY_APPLICABILITY_DOMAIN_CONVERGED | 是 | 否 | 4.25e-22 | 是 |

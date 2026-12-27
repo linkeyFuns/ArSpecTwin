@@ -1,5 +1,6 @@
 """Routes for the synthetic scene lab, V08-D virtual instrument lab, and run artifacts."""
 
+from threading import Lock
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Response
@@ -12,6 +13,15 @@ from arspectwin.instrument.virtual_twin import (
 )
 from arspectwin.schemas import StrictModel
 from arspectwin.simulate.capability_registry import DomainIntersectionResult
+from arspectwin.simulate.cr_model_registry import CRDatasetDigestError, CRDatasetMissingError
+from arspectwin.simulate.cr_research import (
+    DEFAULT_CR_MODEL_ID,
+    M10_MODEL_ID,
+    CRResearchRequest,
+    CRResearchResult,
+    load_cr_research_model,
+    run_cr_research_spectrum,
+)
 from arspectwin.simulate.scientific_spec import (
     NoBoolFloat,
     PresetTemplateId,
@@ -85,6 +95,7 @@ from backend.workbench_operations import (
 router = APIRouter(prefix="/api/scene-lab", tags=["scene-lab"])
 
 _SUNSET_PHASE_LEGACY_FLAT = "V1.0.0"
+_cr_research_lock = Lock()
 
 
 def _mark_deprecated_flat_route(response: Response, *, successor: str) -> None:
@@ -361,6 +372,40 @@ def coupled_cr_simulate(request: CoupledCRSimulateRequest) -> CoupledCRSimulateR
         raise HTTPException(status_code=422, detail=str(error)) from error
     except SimulatorUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.post("/virtual/coupled-cr/research", response_model=CRResearchResult)
+def coupled_cr_research(request: CRResearchRequest) -> CRResearchResult:
+    """Run the local theoretical workflow with a server-configured asset root."""
+    if request.model_id not in (DEFAULT_CR_MODEL_ID, M10_MODEL_ID):
+        raise HTTPException(status_code=422, detail="unknown workbench CR research model id")
+    # The explicit dataset is large. Limit concurrent model loads in this worker.
+    if not _cr_research_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another CR research calculation is running")
+    try:
+        try:
+            model = load_cr_research_model(request.model_id)
+        except CRDatasetMissingError as error:
+            raise HTTPException(
+                status_code=409,
+                detail=f"dataset missing for {request.model_id}; restore local assets",
+            ) from error
+        except CRDatasetDigestError as error:
+            raise HTTPException(
+                status_code=409, detail=f"dataset hash mismatch for {request.model_id}",
+            ) from error
+        except (KeyError, OSError, ValueError) as error:
+            raise HTTPException(
+                status_code=409,
+                detail=f"manifest or dataset invalid for {request.model_id}; "
+                       "verify the configured CR asset root and dataset digest",
+            ) from error
+        try:
+            return run_cr_research_spectrum(request, loaded=model)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+    finally:
+        _cr_research_lock.release()
 
 
 @router.post("/virtual/coupled-cr/scan", response_model=CoupledCRScanResponse)

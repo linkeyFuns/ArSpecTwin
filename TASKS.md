@@ -1,5 +1,17 @@
 # 当前任务
 
+## M10 Integration & Research Readiness
+
+基线 `main@fb9785e`，分支 `codex/crv13-m10-research-readiness`。[验收计划](tasks/plan.md#m10-integration--research-readiness)
+
+| 工作包 | 状态 | 验收证据 |
+|---|---|---|
+| RC-01 集成 | DONE | #67–#72 已合并，使用单一收敛草稿 PR #73；累计差异及未跟踪目录已核对。 |
+| RC-02 语义 | VERIFYING | 十二工况行为回归通过，复算中；M9 历史对照，M10 单独报告物理更新、截断和数值验收。 |
+| RC-03 数据缺口 | DONE | 登记来源、已知敏感度与未知影响，保持速率字节及既有判据。 |
+| RC-04–05 工作流和资产 | DONE | CLI/API 实跑、现有工作台选择；122 项隔离恢复、20 个日志无碰撞、独立安装与域外结果已验证。 |
+| RC-06–08 验收和交付 | VERIFYING | 固定 SHA 的全量、科学复算及独立复审以 PR #73 与本地验收记录为准。 |
+
 ## 2026-12-24 AKD-47—56 Ar I/Ar II CR 物理闭环专项（本地研究分支）
 
 - **范围/运行**：按阶段目标仅完成 Ar I/Ar II CR 物理闭环；Ar III 仅闭合边界，不扩展高价；权威 run `183e3132f734`（`outputs/akd01-akd07/runs/akd47-183e3132f734/`）；新增 `scripts/ar_i_ii_cr_model.py`（统一研究模型 API）、`scripts/run_akd47_56_unified_closure.py`、`tests/test_akd47_56_unified_closure.py`、报告 `docs/AKD_47_56_UNIFIED_CLOSURE_REPORT.zh.md` 与跟踪摘要 `docs/AKD_47_56_UNIFIED_CLOSURE_SUMMARY.json`；未改生产/冻结契约。

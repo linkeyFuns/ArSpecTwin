@@ -445,6 +445,25 @@ test('renders injected synthetic composition inventory fixture read-only in sour
   await expect(page.getByText(SYNTHETIC_COMPOSITION_INVENTORY.assumption_note)).toBeVisible()
 })
 
+test('selects the registered M10 research model and reports a missing local asset', async ({ page }) => {
+  await page.route('**/api/scene-lab/virtual/coupled-cr/research', async (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      model_id: 'crv13_m10_explicit_560', mode: 'quasineutral', ne_m3: null,
+    })
+    await route.fulfill({ status: 409, json: { detail: 'M10 local asset is missing' } })
+  })
+  await page.goto('/')
+  await expect(page.getByText('后端已连接')).toBeVisible()
+  await page.getByRole('button', { name: '虚拟实验', exact: true }).click()
+  await page.getByRole('button', { name: '合成耦合 CR', exact: true }).click()
+  await page.getByText('登记模型的氩理论光谱', { exact: true }).click()
+  await page.locator('select[name="model"]').selectOption('crv13_m10_explicit_560')
+  await page.locator('select[name="mode"]').selectOption('quasineutral')
+  await page.getByRole('button', { name: '计算理论光谱', exact: true }).click()
+  await expect(page.getByText(/M10 local asset is missing/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '下载结果 JSON' })).toHaveCount(0)
+})
+
 test('runs synthetic coupled-CR workbench with stale, cancel, failure and archive replay', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('后端已连接')).toBeVisible()
