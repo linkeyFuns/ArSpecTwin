@@ -22,6 +22,14 @@ TE_TOL = 1e-9
 DENSITY_REL_TOL = 1e-9
 
 
+class CRDatasetMissingError(ValueError):
+    """The explicitly resolved dataset does not exist."""
+
+
+class CRDatasetDigestError(ValueError):
+    """The resolved dataset bytes do not match the registered version."""
+
+
 def _close(a: Any, b: Any, *, rel: float = DENSITY_REL_TOL) -> bool:
     if a is None or b is None:
         return False
@@ -138,16 +146,18 @@ def verify_model_dataset(
 ) -> AtomicKineticDataset:
     resolved = resolve_model_asset(entry, root=root, asset_root=asset_root)
     path = Path(resolved["path"])
-    if not path.is_file():
-        raise ValueError(
+    try:
+        content = path.read_bytes()
+    except FileNotFoundError as error:
+        raise CRDatasetMissingError(
             f"CR model dataset missing for {entry.get('model_id')} asset={resolved.get('asset_id')}: {path} "
             f"(resolution_mode={resolved['resolution_mode']}; restore via explicit local asset root)"
-        )
-    actual = sha256_file(path)
+        ) from error
+    actual = hashlib.sha256(content).hexdigest()
     expected = str(entry["dataset_sha256"])
     if actual != expected:
-        raise ValueError(f"CR model dataset hash mismatch for {entry.get('model_id')}: {actual} != {expected}")
-    return AtomicKineticDataset.model_validate_json(path.read_text(encoding="utf-8"))
+        raise CRDatasetDigestError(f"CR model dataset hash mismatch for {entry.get('model_id')}: {actual} != {expected}")
+    return AtomicKineticDataset.model_validate_json(content)
 
 
 def restore_model_asset(
@@ -273,6 +283,7 @@ def match_condition(
     """Match a condition against the entry's own evidence; variants never inherit primary labels."""
     base = root or ROOT
     evidence_rel = entry.get("evidence_summary")
+    basis = entry.get("applicability_basis", "legacy_model_specific_evidence")
     if not evidence_rel:
         return {
             "condition_match": "NO_EVIDENCE_BOUND",
@@ -282,11 +293,20 @@ def match_condition(
             "scanned_condition": False,
             "matched_row": None,
             "error_bounds": None,
+            "applicability_basis": "no_model_specific_evidence",
+            "truncation_passed": None,
+            "adjacent_update_passed": None,
         }
     evidence = json.loads((base / str(evidence_rel)).read_text(encoding="utf-8"))
     ownership = evidence.get("model_identity", {})
     if ownership.get("dataset_sha256") and str(ownership["dataset_sha256"]) != str(entry.get("dataset_sha256")):
         raise ValueError("evidence summary dataset identity does not match model registry entry")
+    if ownership.get("model_id") and ownership["model_id"] != entry.get("model_id"):
+        raise ValueError("evidence summary model id does not match model registry entry")
+    if basis == "same_source_cutoff_and_solver" and not (
+        ownership.get("model_id") and ownership.get("dataset_sha256")
+    ):
+        raise ValueError("same-source cutoff evidence must bind model id and dataset digest")
     rows = evidence.get("domain_rows", evidence.get("convergence_rows", []))
     matched = _match_row(rows, mode=mode, te_eV=te_eV, ne_m3=ne_m3, total_ar_m3=total_ar_m3)
     if matched is None:
@@ -298,16 +318,49 @@ def match_condition(
             "scanned_condition": False,
             "matched_row": None,
             "error_bounds": None,
+            "applicability_basis": basis,
+            "truncation_passed": None,
+            "adjacent_update_passed": None,
         }
     converged = bool(matched.get("converged", matched.get("converged_at_this_condition", False)))
+    adjacent = None
+    truncation = None
+    net_flux_differences = None
+    if basis == "historical_adjacent_model_update":
+        adjacent = converged
+        converged = False
+        status = "HISTORICAL_MODEL_UPDATE_ONLY"
+    elif basis == "same_source_cutoff_and_solver":
+        solver = matched.get("solver_acceptance", {})
+        cutoff_a = matched.get("same_source_A", {}).get("all_criteria_met")
+        cutoff_b = matched.get("same_source_B", {}).get("all_criteria_met")
+        truncation = cutoff_a is True and cutoff_b is True
+        converged = truncation and all(solver.get(key) is True for key in (
+            "full_matrix_residual_ok", "nonnegative_ok", "particle_number_conservation_ok",
+        )) and (mode != "quasineutral" or solver.get("charge_neutrality_ok") is True)
+        adjacent = matched.get("physics_update_vs_M9", {}).get("all_criteria_met")
+        net_flux_differences = {}
+        for label, key in (("A", "M10_fair_A_C10_to_E15"), ("B", "M10_fair_B_E15_to_E20")):
+            comparisons = evidence.get("comparisons", {}).get(key, [])
+            point = next((item for item in comparisons if item["condition"] == matched["condition"]), None)
+            if point is not None and point.get("net_high_flux_abs_delta_m-3_s-1") is not None:
+                net_flux_differences[label] = float(point["net_high_flux_abs_delta_m-3_s-1"])
+        status = "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED" if converged else "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS"
+    else:
+        status = "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED" if converged else "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS"
     return {
         "condition_match": "MATCHED_STRUCTURED_CONDITION",
         "applied_model_id": entry.get("model_id"),
-        "applicability_status": "PRIMARY_APPLICABILITY_DOMAIN_CONVERGED" if converged else "SCANNED_RESTRICTED_WITH_EXPLICIT_ERROR_BOUNDS",
+        "applicability_status": status,
+        "applicability_basis": basis,
+        "truncation_passed": truncation,
+        "adjacent_update_passed": adjacent,
+        "observed_truncation_differences": matched.get("truncation_error_bounds") if truncation is not None else None,
+        "observed_net_flux_abs_differences_m3_s": net_flux_differences,
         "in_primary_applicability_domain": converged,
         "scanned_condition": True,
         "matched_row": matched,
-        "error_bounds": None if converged else {k: v for k, v in matched.items() if k not in ("condition", "mode", "te_eV", "ne_m3", "converged")},
+        "error_bounds": None if converged or basis == "historical_adjacent_model_update" else {k: v for k, v in matched.items() if k not in ("condition", "mode", "te_eV", "ne_m3", "converged")},
     }
 
 

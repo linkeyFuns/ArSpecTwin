@@ -5,6 +5,12 @@ export const coupledCrApi = {
   getStatus: (options?: RequestOptions) =>
     requestJson('GET /api/scene-lab/virtual/coupled-cr/status', options),
 
+  research: (
+    body: ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/research'>,
+    options?: RequestOptions,
+  ) =>
+    requestJson('POST /api/scene-lab/virtual/coupled-cr/research', { ...options, body }),
+
   simulate: (
     body: ApiRequest<'POST /api/scene-lab/virtual/coupled-cr/simulate'>,
     options?: RequestOptions,

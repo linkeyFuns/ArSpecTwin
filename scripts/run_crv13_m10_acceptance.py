@@ -193,7 +193,7 @@ def _transient(dataset: AtomicKineticDataset, name: str, te: float, ne: float, t
     }
 
 
-def run_study(run_id: str | None = None) -> dict[str, Any]:
+def run_study(run_id: str | None = None, *, write_tracked_summary: bool = True) -> dict[str, Any]:
     started = time.perf_counter()
     run_id, out_dir = new_run_dir("crv13_m10_acceptance", run_id)
     registry = load_registry()
@@ -390,17 +390,19 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
     tracked = dict(summary)
     tracked["comparisons"] = {label: [{**row, "prev_main_lines": row["prev_main_lines"][:3], "next_main_lines": row["next_main_lines"][:3]} for row in rows] for label, rows in summary["comparisons"].items()}
     tracked["tracked_summary_note"] = "main line snippets trimmed to top 3; full lists in output_root/summary.json"
-    write_json(TRACKED, tracked)
+    if write_tracked_summary:
+        write_json(TRACKED, tracked)
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--preserve-frozen-summary", action="store_true")
     args = parser.parse_args()
-    summary = run_study(args.run_id)
+    summary = run_study(args.run_id, write_tracked_summary=not args.preserve_frozen_summary)
     print(json.dumps({"run_id": summary["run_id"], "status": summary["status"], "checks": summary["checks"], "segments": {k: v["passed_count"] for k, v in summary["segments"].items()}, "domain_pass": summary["finite_domain_pass_count"], "optical": summary["optical_path_validation"], "transients": {k: {"relax_diff": v["relaxation_time_difference_s"], "bdf_mass_err": v["bdf_mass_relative_error"], "expm_vis_rel_diff": v["independent_expm_visible_integral_relative_difference"], "final_vs_steady": v["final_vs_steady_ArI_fraction_difference"]} for k, v in summary["transients"].items()}, "solve_seconds": summary["model_solve_seconds"]}, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if summary["status"] == "PASS_RESEARCH_CANDIDATE" else 1
 
 
 if __name__ == "__main__":

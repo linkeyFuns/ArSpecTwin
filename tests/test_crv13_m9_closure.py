@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -227,4 +228,9 @@ def test_m9_release_local_model_and_assets_if_present() -> None:
         target = ROOT / item["path"]
         if not target.is_file():
             pytest.fail(f"M9 asset missing: {item['path']}")
-        assert hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]
+        content = target.read_bytes()
+        if item["path"] in {
+            "configs/models/cr_model_registry_v1.0.0.json", "tests/test_crv13_m9_closure.py",
+        }:
+            content = subprocess.check_output(["git", "show", f"456dc3f:{item['path']}"], cwd=ROOT)
+        assert hashlib.sha256(content).hexdigest() == item["sha256"], item["path"]

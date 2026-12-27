@@ -1006,6 +1006,7 @@
     },
     {
       "model_id": "crv13_m9_explicit_560",
+      "applicability_basis": "historical_adjacent_model_update",
       "version_label": "CR v1.3 M9 explicit 560-state research candidate",
       "role": "explicit_research_candidate",
       "scientific_meaning": "Explicit 560-state Ar I/Ar II CR model (505 explicit Ar I + 5 superlevels, 45 Ar II, 5 Ar III boundary) with M9 branch-resolved Ar II ionization/TBR and full-band within-n spd-internal replacement; research candidate only, not default",
@@ -1539,6 +1540,7 @@
     },
     {
       "model_id": "crv13_m10_explicit_560",
+      "applicability_basis": "same_source_cutoff_and_solver",
       "version_label": "CR v1.3 M10 explicit 560-state research candidate",
       "role": "explicit_research_candidate",
       "scientific_meaning": "Explicit 560-state Ar I/Ar II CR model with M9 branch-resolved Ar II ionization/TBR, M9/M10 full-band within-n and cross-n spd-internal replacement, and M10 dominant 3d Ar II gap closure; research candidate only, not default",
