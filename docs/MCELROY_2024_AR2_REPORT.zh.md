@@ -67,9 +67,9 @@ ColRadPy 1.1 交叉验证：能级数、温度网格、跃迁顺序、A、Υ 与
 
 固定 M10 `crv13_m10_explicit_560` 的 560 态网络、86,260 条辐射跃迁（NIST 优先）、全部跨价态过程不变，仅将原 45 个 Ar II 态之间的内部激发/退激发来源替换为 McElroy 2024：
 
-- 移除旧内部过程 1962 条（来源 `openadas-adf04-ssh42`），加入 McElroy 过程 1980 条（990 对 × 激发/退激发）；过程总数 260,071 → 260,089；能级数保持 560；辐射跃迁数保持 86,260 且 NIST 优先未改变。
+- 移除旧内部过程 1962 条（来源 `openadas-adf04-ssh42`，对应 981 对），加入 McElroy 过程 1980 条（990 对 × 激发/退激发），同时补齐原网络缺失的 9 对内部通道；过程总数 260,071 → 260,089；能级数保持 560；辐射跃迁数保持 86,260 且 NIST 优先未改变。
 - 统一 560 态研究候选：`crv13_mcelroy45_explicit_560`（role=`explicit_research_candidate`，research_only=true，production_admission=false），模型 SHA-256 `19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477`，本地稳定路径 `outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_dataset.json`，溯源 CSV `outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_provenance.csv`；注册表与数据清单已登记，默认仍为 `crv12_306state`。
-- 模型在隔离资产根通过 SHA 校验并实际运行 1 个入口示例（fixed_Te2_ne1e+18，LOS 0.05 m）：560 态布居、10 条主可见线、求解残差/非负/粒子数守恒均通过；因尚未绑定模型专属适用域证据，入口返回 `condition_match=NO_EVIDENCE_BOUND`、`applicability_status=VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE`，不冒充已验证适用域。
+- 模型在隔离资产根通过 SHA 校验并实际运行 1 个入口示例（fixed_Te2_ne1e+18，LOS 0.05 m）：560 态布居、10 条主可见线、求解残差/非负/粒子数守恒均通过；因尚未绑定模型专属适用域证据，入口返回 `condition_match=NO_EVIDENCE_BOUND`、`applicability_status=VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE`，不冒充已验证适用域。转换审计显示 McElroy 源能隙与 M10 模型能隙最大差 1.577e-05 eV，速率与详细平衡采用源能隙，未用模型能隙重归一。
 
 ### 4.1 12 工况回归差异（M10 基线 → McElroy 45 态单因素）
 
@@ -140,6 +140,7 @@ ColRadPy 1.1 交叉验证：能级数、温度网格、跃迁顺序、A、Υ 与
 - 单因素替换未通过冻结 2 pp/10% 回归验收（0/12）；关键 ArII 线比和可见/主非弱线差异显著，说明旧 OPEN-ADAS 45 态内部速率与 McElroy 2024 在低温 Ar II 发射结构上存在实质差异。默认模型不得改为该候选，直至负责人审查并决定是否调整物理标准或完成进一步闭合。
 - 250 态模型仅内部 CR 对照，205 个新态的跨价态连接未计算、未置零、未闭合；仅当新增态跨价态连接得到物理计算或有依据闭合近似后才可考虑 250 态统一候选。
 - McElroy 数据为理论 ADF04 ITYP=3 有效碰撞强度；Υ/极限不是截面；NIST 实验 A 保留优先但 182 条重叠中比值差异大（0.00019 倍到 771.6 倍）；极小 A 与等能对显式审计；ColRadPy 原读取器存在负极限符号丢失。
+- Υ 对温度采用原生 20 点上的线性 Te 插值（与现有 `ar_cr_rate_conversion.py` 一致），未额外计算 log-T/log-log 插值敏感性；更新候选前需结合源数据覆盖继续审查。
 - 本次未扩大 UI、未写论文、未新增高价态；未宣称 v1.3 收敛或实验验证。
 
 ## 9. 复现命令与验证

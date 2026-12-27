@@ -291,12 +291,18 @@ def test_mcelroy_raw_file_parse_local() -> None:
     assert raw_file.bytes == 5772799
 
 
-def test_mcelroy_exact_summary_type_annotations() -> None:
-    payload: dict[str, Any] = {
-        "authorization_scope": "Author permits commercial and non-commercial use with mandatory DOI citation.",
-        "authorization_date": "2026-12-27",
-    }
+def test_mcelroy_source_record_fields_are_complete() -> None:
+    payload: dict[str, Any] = json.loads((ROOT / "docs/MCELROY_2024_AR2_SOURCE_RECORD.json").read_text(encoding="utf-8"))
+    assert payload["doi"] == "10.1016/j.jqsrt.2024.109080"
     assert "commercial and non-commercial" in payload["authorization_scope"]
+    assert payload["authorization_date"] == "2026-12-27"
+    assert "original correspondence date was not separately supplied" in payload["authorization_date_basis"]
+    assert payload["raw_file"]["sha256"] == EXPECTED_SHA
+    assert payload["raw_file"]["bytes"] == 5772799
+    assert payload["raw_file"]["expected_counts"] == {
+        "levels": 250, "transitions": 31125, "temperatures": 20, "positive_upsilon": 622500,
+    }
+    assert payload["production_admission"] is False
 
 
 def test_mcelroy_single_factor_summary_if_present() -> None:
