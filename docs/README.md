@@ -70,6 +70,7 @@
 | CR v1.3 M1 | [CRV13_M1_CONTROLS_REPORT.zh.md](./CRV13_M1_CONTROLS_REPORT.zh.md) · [CRV13_M1_CONTROLS_SUMMARY.json](./CRV13_M1_CONTROLS_SUMMARY.json) | 同源同截断显式/约化对照、准中性电子密度反馈分离、同截断交叉验证 |
 | CR v1.3 M2–M3 | [CRV13_M2_M3_REPORT.zh.md](./CRV13_M2_M3_REPORT.zh.md) · [M2 装配摘要](./CRV13_M2_ASSEMBLY_SUMMARY.json) · [M3 回归摘要](./CRV13_M3_REGRESSION_SUMMARY.json) | 完整 11 组低态 FAC CE（26260 对）、19p/20p 混合重叠映射、电离/TBR/辐射审计、精确稳态约化、同源截断 A/B 段回归与资产清单 |
 | CR v1.3 M4 | [CRV13_M4_REPORT.zh.md](./CRV13_M4_REPORT.zh.md) · [M4 装配摘要](./CRV13_M4_HIGHHIGH_ASSEMBLY_SUMMARY.json) · [M4 回归摘要](./CRV13_M4_REGRESSION_SUMMARY.json) | HI_BASE↔HI_FG 12,384 对高态间 FAC CE、六组控制对照、M2 数据精确约化/详细平衡、低能 DR 终态审计与 M4 12 工况回归 |
+| CR v1.3 M5 | [CRV13_M5_REPORT.zh.md](./CRV13_M5_REPORT.zh.md) · [M5 修正装配](./CRV13_M5_CORRECTED_ASSEMBLY_SUMMARY.json) · [M5 公平截断摘要](./CRV13_M5_FAIR_CUTOFF_SUMMARY.json) · [M5 身份证据](./CRV13_M5_LEVEL_IDENTITY_SUMMARY.json) | 含同源高态间碰撞的 C10_hh 公平截断对照、BasisTable 混合重叠能级身份核验与 9g J=8 修正装配、打印公式/bf-fb/chunk1 跨结构速率核验、M5 修正模型精确消元/详细平衡/DR 物种分解 |
 
 ---
 

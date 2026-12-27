@@ -1,0 +1,430 @@
+{
+  "milestone": "CR v1.3 M5-02 corrected M4 high-high CE assembly: basis-mixing identity swap for 9g J=8 r2/r3 in split group 2",
+  "date": "2026-12-26",
+  "run_id": "3ec9b2870287",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287",
+  "elapsed_s": 27.606564300018363,
+  "research_only": true,
+  "production_admission": false,
+  "m4_reference_models": {
+    "M4E20_hh_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4E20_hh_explicit_dataset.json",
+      "dataset_sha256": "2b88b430757b541265c90551201adbbed1a5acb1a292111354b74cea2a444662",
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 97055
+    },
+    "M4E15_hh_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4E15_hh_explicit_dataset.json",
+      "dataset_sha256": "3835c0f625e039c9628a97cfc5cdfbb456389d79e0e9093a4b9c0fbbb0f6a568",
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 70015
+    },
+    "M4R20_hh_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4R20_hh_reduced_dataset.json",
+      "dataset_sha256": "730a3079a18166fffd1ff7bd85a3faca1148db1f22c9b17c2318ee19f2c06cf0",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 44223
+    },
+    "M4R15_hh_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m4_hh_assembly-6cd64220834d/M4R15_hh_reduced_dataset.json",
+      "dataset_sha256": "cb8783d928b889413d9ac8ef69d25644ea9c8a69e789006513c356a5f37b32a0",
+      "level_count": 303,
+      "transition_count": 21477,
+      "process_count": 43599
+    }
+  },
+  "fac_inputs": {
+    "ce_chunk_root": "outputs/akd01-akd07/runs/crv13_m4_ce_chunks",
+    "split_root": "outputs/akd01-akd07/runs/crv13_m4_split_probe",
+    "input_files": [
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_ce_chunks/c0/m4hh0.lev",
+        "sha256": "140de036d4a9aeb5c8c20bc5ba6e71a37a544623f6a8442314f7679a92421181"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_ce_chunks/c0/m4hh0_bf.cer",
+        "sha256": "9b8dc901719c207cb065db6c6b40be1e7447179b3183a0210576252ed0f24f38"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_ce_chunks/c1/m4hh1.lev",
+        "sha256": "498d966f73bd6ae639580bea8467d47bf9cec4f0327b4b0cdee19805722a2379"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_ce_chunks/c1/m4hh1_bf.cer",
+        "sha256": "f14e9cae1c828f0a5f180c190d2f92bd2b38135e2a4e2d6a7f40bfd72fc10d07"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_0.lev",
+        "sha256": "65e4f787539c44e42e07127e0f8b2d0d737f1a956b97f341b8b2c7f82e02be0c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_0_bf.cer",
+        "sha256": "06d99c5c909e12da779bb5c1356d330d92cad246fcac683a752c9707fbffd5fa"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_1.lev",
+        "sha256": "4041c282f645fadc2c7e732d4a7b5fab7a4665f437dc74a39b36fd36d2a0c65b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_1_bf.cer",
+        "sha256": "59f91c480fcf0dc5f05b0c70529a96d41395fe19372bef80cd9949cc1efff365"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_2.lev",
+        "sha256": "03e60d06d6dd7c3a7c82b2d971f0be6db1ba263fbdc6b87c3f6c4f054721990c"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp2_2_bf.cer",
+        "sha256": "c37f26612b68737e17e5a136b7a1668e51311ac31473ca70ec41067c622c7627"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_0.lev",
+        "sha256": "21ce5303ebef0a21ac8a76f1c6dcf1a5ad2368a2fcafc81732b673e250453c9b"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_0_fb.cer",
+        "sha256": "92c9b2c383640ecdfd710088853f054180a2508b4cb78fca86a4a9772737b5df"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_1.lev",
+        "sha256": "6ffb6ae5c503311b599ed8dcc8d732be7aa444dd700cf269e4b180ac81f32883"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_1_bf.cer",
+        "sha256": "d7781ff51f7982126a940f243be74c02d6682e72dec603f1730d6b568c63d967"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_2.lev",
+        "sha256": "bd88e501cf4017736f6a83872baa3c5d4e4d358b6b4a1e642d8d305d468afcea"
+      },
+      {
+        "path": "outputs/akd01-akd07/runs/crv13_m4_split_probe/m4sp3_2_bf.cer",
+        "sha256": "c5520d550f49de71a59dbe3f2221d7f6f9c285467bfd951e191f3f120117768b"
+      }
+    ],
+    "combined_input_sha256": "5e0ad6cb7836cd5689e984e5984e81525d742ebf9f668774379d680f8a8d328f",
+    "temperature_grid_ce_eV": [
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+    ],
+    "fac_version": "1.1.5",
+    "environment": "WSL2 $HOME/akd-fac pfac Python 3.12"
+  },
+  "collection": {
+    "sources": [
+      {
+        "chunk": 0,
+        "part": "full",
+        "lev": "m4hh0.lev",
+        "cer": "m4hh0_bf.cer",
+        "blocks": 2304,
+        "pairs": 2304
+      },
+      {
+        "chunk": 1,
+        "part": "full",
+        "lev": "m4hh1.lev",
+        "cer": "m4hh1_bf.cer",
+        "blocks": 3168,
+        "pairs": 3168
+      },
+      {
+        "chunk": 2,
+        "part": "split_group_0",
+        "lev": "m4sp2_0.lev",
+        "cer": "m4sp2_0_bf.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      },
+      {
+        "chunk": 2,
+        "part": "split_group_1",
+        "lev": "m4sp2_1.lev",
+        "cer": "m4sp2_1_bf.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      },
+      {
+        "chunk": 2,
+        "part": "split_group_2",
+        "lev": "m4sp2_2.lev",
+        "cer": "m4sp2_2_bf.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      },
+      {
+        "chunk": 3,
+        "part": "split_group_0",
+        "lev": "m4sp3_0.lev",
+        "cer": "m4sp3_0_fb.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      },
+      {
+        "chunk": 3,
+        "part": "split_group_1",
+        "lev": "m4sp3_1.lev",
+        "cer": "m4sp3_1_bf.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      },
+      {
+        "chunk": 3,
+        "part": "split_group_2",
+        "lev": "m4sp3_2.lev",
+        "cer": "m4sp3_2_bf.cer",
+        "blocks": 1152,
+        "pairs": 1152
+      }
+    ],
+    "skipped": {},
+    "duplicates": 0,
+    "source_count": 8,
+    "flipped_non_positive_gap_blocks": 38,
+    "identity_overrides": [
+      {
+        "chunk": 2,
+        "part": "split_group_2",
+        "lev": "m4sp2_2.lev",
+        "swap_indices": [
+          70,
+          71
+        ],
+        "old_mapping": {
+          "70": "ArI:CRV11_G9_tj8_r2",
+          "71": "ArI:CRV11_G9_tj8_r3"
+        },
+        "new_mapping": {
+          "70": "ArI:CRV11_G9_tj8_r3",
+          "71": "ArI:CRV11_G9_tj8_r2"
+        },
+        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3; actual assembly sources affected are chunk2/chunk3 split group 2 at compact indices 70/71; the supplementary chunk1 split group 2 has the same swapped pair at compact indices 68/69 (detected and corrected per structure in the M5-02 identity audit)"
+      },
+      {
+        "chunk": 3,
+        "part": "split_group_2",
+        "lev": "m4sp3_2.lev",
+        "swap_indices": [
+          70,
+          71
+        ],
+        "old_mapping": {
+          "70": "ArI:CRV11_G9_tj8_r2",
+          "71": "ArI:CRV11_G9_tj8_r3"
+        },
+        "new_mapping": {
+          "70": "ArI:CRV11_G9_tj8_r3",
+          "71": "ArI:CRV11_G9_tj8_r2"
+        },
+        "reason": "basis-mixing overlap: energy-rank self overlap 0.1946/0.1946 vs swapped best overlap 0.9809/0.9809 for G9_tj8_r2/r3; actual assembly sources affected are chunk2/chunk3 split group 2 at compact indices 70/71; the supplementary chunk1 split group 2 has the same swapped pair at compact indices 68/69 (detected and corrected per structure in the M5-02 identity audit)"
+      }
+    ]
+  },
+  "hi_base_state_count": 86,
+  "hi_fg_state_count": 144,
+  "pairs_total": 12384,
+  "expected_pairs_total": 12384,
+  "models": {
+    "M5E20_hh_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5E20_hh_explicit_dataset.json",
+      "dataset_sha256": "a33a8a82e4a65c171f6d529f704400b200ba00aef8d1b71d2eb277537f8de93f",
+      "level_count": 560,
+      "transition_count": 86260,
+      "process_count": 97055
+    },
+    "M5E15_hh_explicit": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5E15_hh_explicit_dataset.json",
+      "dataset_sha256": "d43def018975c84e9ed4be29ab32a57ce8dc5ecb3c65f659e52e65946e283b2c",
+      "level_count": 430,
+      "transition_count": 46454,
+      "process_count": 70015
+    },
+    "M5R20_hh_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5R20_hh_reduced_dataset.json",
+      "dataset_sha256": "7603452750918f99c7fdc8bef706fc0576d00d7748c6fda193f24fbb52f71576",
+      "level_count": 306,
+      "transition_count": 22114,
+      "process_count": 44223
+    },
+    "M5R15_hh_reduced": {
+      "dataset_path": "outputs/akd01-akd07/runs/crv13_m5_corrected_assembly-3ec9b2870287/M5R15_hh_reduced_dataset.json",
+      "dataset_sha256": "b5d9e64d9c5e20a248051eddbbd5669242d95cbb302f1c7f8d20539da6804ff5",
+      "level_count": 303,
+      "transition_count": 21477,
+      "process_count": 43599
+    }
+  },
+  "assembly_meta": {
+    "M5E20_hh_explicit": {
+      "pairs_added": 12384,
+      "processes_added": 24768,
+      "detailed_balance_max_relative_error": 0.0
+    },
+    "M5E15_hh_explicit": {
+      "pairs_added": 12384,
+      "processes_added": 24768,
+      "detailed_balance_max_relative_error": 0.0
+    },
+    "M5R20_hh_reduced": {
+      "pairs_added": 12384,
+      "processes_added": 24768,
+      "detailed_balance_max_relative_error": 0.0
+    },
+    "M5R15_hh_reduced": {
+      "pairs_added": 12384,
+      "processes_added": 24768,
+      "detailed_balance_max_relative_error": 0.0
+    }
+  },
+  "old_vs_corrected_diff": {
+    "M5E20_hh_explicit": {
+      "changed_process_count": 192,
+      "changed_pair_count": 96,
+      "max_relative_rate_change_old_vs_corrected": 0.9786857757529739,
+      "changed_process_examples": [
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F040",
+          "max_rel_diff_old_vs_corrected": 0.788468624688415
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F041",
+          "max_rel_diff_old_vs_corrected": 0.46039675123984747
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F042",
+          "max_rel_diff_old_vs_corrected": 0.9634024303073624
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F043",
+          "max_rel_diff_old_vs_corrected": 0.5213388737115181
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F044",
+          "max_rel_diff_old_vs_corrected": 0.9692162403331351
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F045",
+          "max_rel_diff_old_vs_corrected": 0.416914700544465
+        }
+      ]
+    },
+    "M5E15_hh_explicit": {
+      "changed_process_count": 192,
+      "changed_pair_count": 96,
+      "max_relative_rate_change_old_vs_corrected": 0.9786857757529739,
+      "changed_process_examples": [
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F040",
+          "max_rel_diff_old_vs_corrected": 0.788468624688415
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F041",
+          "max_rel_diff_old_vs_corrected": 0.46039675123984747
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F042",
+          "max_rel_diff_old_vs_corrected": 0.9634024303073624
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F043",
+          "max_rel_diff_old_vs_corrected": 0.5213388737115181
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F044",
+          "max_rel_diff_old_vs_corrected": 0.9692162403331351
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F045",
+          "max_rel_diff_old_vs_corrected": 0.416914700544465
+        }
+      ]
+    },
+    "M5R20_hh_reduced": {
+      "changed_process_count": 192,
+      "changed_pair_count": 96,
+      "max_relative_rate_change_old_vs_corrected": 0.9786857757529739,
+      "changed_process_examples": [
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F040",
+          "max_rel_diff_old_vs_corrected": 0.788468624688415
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F041",
+          "max_rel_diff_old_vs_corrected": 0.46039675123984747
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F042",
+          "max_rel_diff_old_vs_corrected": 0.9634024303073624
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F043",
+          "max_rel_diff_old_vs_corrected": 0.5213388737115181
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F044",
+          "max_rel_diff_old_vs_corrected": 0.9692162403331351
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F045",
+          "max_rel_diff_old_vs_corrected": 0.416914700544465
+        }
+      ]
+    },
+    "M5R15_hh_reduced": {
+      "changed_process_count": 192,
+      "changed_pair_count": 96,
+      "max_relative_rate_change_old_vs_corrected": 0.9786857757529739,
+      "changed_process_examples": [
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F040",
+          "max_rel_diff_old_vs_corrected": 0.788468624688415
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F041",
+          "max_rel_diff_old_vs_corrected": 0.46039675123984747
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F042",
+          "max_rel_diff_old_vs_corrected": 0.9634024303073624
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F043",
+          "max_rel_diff_old_vs_corrected": 0.5213388737115181
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F044",
+          "max_rel_diff_old_vs_corrected": 0.9692162403331351
+        },
+        {
+          "process_id": "crv13_m4_fac_deexcitation:ArI:CRV11_G9_tj8_r2->ArI:AKD82_F045",
+          "max_rel_diff_old_vs_corrected": 0.416914700544465
+        }
+      ]
+    }
+  },
+  "checks": {
+    "identity_overrides_recorded": true,
+    "all_hh_pairs_covered": true,
+    "no_unmapped_or_duplicate_blocks": true,
+    "model_counts_expected": true,
+    "detailed_balance_recomputed": true,
+    "base_and_fg_level_counts": true,
+    "exactly_96_pairs_192_processes_changed_vs_m4": true,
+    "all_levels_and_transitions_unchanged_vs_m2": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "The M4 frozen models are unchanged; M5 corrects only the basis-mixing-identified swap of G9_tj8_r2/r3 in the chunk2/chunk3 split group-2 mapping and records the exact diff.",
+    "Corrected rates are FAC distorted-wave theoretical research candidates; no experimental validation.",
+    "Only HI_BASE<->HI_FG CE is covered; HI_SPD<->HI_FG, HI_SPD internal and HI_FG internal classes remain uncomputed open boundaries."
+  ]
+}

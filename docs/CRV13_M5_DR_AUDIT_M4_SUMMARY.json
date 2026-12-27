@@ -1,0 +1,676 @@
+{
+  "milestone": "CR v1.3 M5-03 recombination/DR flux audit on M4 models with ArII->ArI vs ArIII->ArII species breakdown",
+  "date": "2026-12-26",
+  "run_id": "1f987e595a0a",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m5_dr_audit_m4-1f987e595a0a",
+  "elapsed_s": 201.26353979995474,
+  "research_only": true,
+  "production_admission": false,
+  "decision": "KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION",
+  "models_sha256": {
+    "M5E20_hh_explicit": "a33a8a82e4a65c171f6d529f704400b200ba00aef8d1b71d2eb277537f8de93f",
+    "M5R20_hh_reduced": "7603452750918f99c7fdc8bef706fc0576d00d7748c6fda193f24fbb52f71576",
+    "M2E20_ce11_explicit": "00cfe3fcddeee75601471de8a4577ddecf8ff18423c99b3abc699386e4d61387"
+  },
+  "dr_process_summary_by_model": {
+    "M5E20_hh_explicit": {
+      "dr_process_count": 3,
+      "dr_species_transition_counts": {
+        "ArII->ArI": 2,
+        "ArIII->ArII": 1,
+        "other": 0
+      },
+      "dr_rows": [
+        {
+          "process_id": "dr:ArIII:T01->ArII:T02",
+          "from": "ArIII:T01",
+          "to": "ArII:T02",
+          "from_species": "ArIII",
+          "to_species": "ArII",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T01->ArI:T01",
+          "from": "ArII:T01",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T02->ArI:T01",
+          "from": "ArII:T02",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        }
+      ],
+      "dr_to_explicit_high_or_superlevel_count": 0
+    },
+    "M5R20_hh_reduced": {
+      "dr_process_count": 3,
+      "dr_species_transition_counts": {
+        "ArII->ArI": 2,
+        "ArIII->ArII": 1,
+        "other": 0
+      },
+      "dr_rows": [
+        {
+          "process_id": "dr:ArIII:T01->ArII:T02",
+          "from": "ArIII:T01",
+          "to": "ArII:T02",
+          "from_species": "ArIII",
+          "to_species": "ArII",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T01->ArI:T01",
+          "from": "ArII:T01",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T02->ArI:T01",
+          "from": "ArII:T02",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        }
+      ],
+      "dr_to_explicit_high_or_superlevel_count": 0
+    },
+    "M2E20_ce11_explicit": {
+      "dr_process_count": 3,
+      "dr_species_transition_counts": {
+        "ArII->ArI": 2,
+        "ArIII->ArII": 1,
+        "other": 0
+      },
+      "dr_rows": [
+        {
+          "process_id": "dr:ArIII:T01->ArII:T02",
+          "from": "ArIII:T01",
+          "to": "ArII:T02",
+          "from_species": "ArIII",
+          "to_species": "ArII",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T01->ArI:T01",
+          "from": "ArII:T01",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        },
+        {
+          "process_id": "arnold_dr:ArII:T02->ArI:T01",
+          "from": "ArII:T02",
+          "to": "ArI:T01",
+          "from_species": "ArII",
+          "to_species": "ArI",
+          "marks_to_explicit_high": false,
+          "marks_to_superlevel": false
+        }
+      ],
+      "dr_to_explicit_high_or_superlevel_count": 0
+    }
+  },
+  "prior_dr_sources": {
+    "AKD_93_ARNOLD_DR_SOURCE_SUMMARY.json": {
+      "status": "PASS",
+      "physical_statement": null
+    },
+    "AKD_94_DR_PER_PARENT_CAPTURE_SUMMARY.json": {
+      "status": "PASS",
+      "physical_statement": null
+    },
+    "AKD_95_FAC_FS_DR_BENCHMARK_SUMMARY.json": {
+      "status": "PARTIAL_BLOCKED_NIST_ENERGY_SHIFT",
+      "physical_statement": null
+    },
+    "AKD_96_DR_TOTAL_FLUX_CONSTRAINT_SUMMARY.json": {
+      "status": "PASS_RESEARCH_CANDIDATE_TOTAL_FLUX_CONSTRAINED",
+      "physical_statement": "Arnold 2017 parent-resolved DR rates are verified and enter the Hub CR model as total per-parent flux constraints. Because no public final-state-resolved ADF09 file was obtained, two destination allocations (ground vs existing 4s analog) are explicit sensitivity scenarios; their identical total DR flux proves the total constraint, while population/spectrum spread quantifies the unresolved final-state allocation."
+    }
+  },
+  "local_source_search": {
+    "manifest_name_hits": [],
+    "raw_name_hits": [],
+    "state_resolved_sources_found": []
+  },
+  "recombination_audit_by_model_condition": {
+    "M5E20_hh_explicit": {
+      "fixed_Te1.5_ne1e+18": {
+        "mode": "fixed_ne",
+        "te_eV": 1.5,
+        "ne_m3": 1e+18,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 42263457978491.695,
+              "ArII->ArI": 1.3019875541838582e+16
+            },
+            "RR": {
+              "ArIII->ArII": 410125159319540.6,
+              "ArII->ArI": 5.4659500640173075e+17
+            },
+            "TBR": {
+              "ArII->ArI": 3.464955100897649e+17,
+              "ArIII->ArII": 13196118471.35596
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 42263457978491.695,
+              "ground": 1.3019875541838582e+16
+            },
+            "RR": {
+              "ground": 1.2659976390331507e+17,
+              "high_explicit": 2.8449803829325536e+17,
+              "superlevel": 1.826293581342113e+16,
+              "low_excited": 1.1764439355105931e+17
+            },
+            "TBR": {
+              "ground": 126786526144.95967,
+              "low_excited": 220061547403.17056,
+              "high_explicit": 3.35218801785612e+17,
+              "superlevel": 1.1276374652197846e+16
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 3.464955232858834e+17,
+            "RR": 5.470051315610503e+17,
+            "DR": 1.3062138999817074e+16
+          },
+          "total_recombination_flux": 9.065627938467507e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 42263457978491.695,
+            "ArII->ArI": 1.3019875541838582e+16
+          },
+          "DR_ArII_to_ArI_flux": 1.3019875541838582e+16,
+          "DR_ArIII_to_ArII_flux": 42263457978491.695,
+          "DR_share_of_total_recombination_flux": 0.01440842166530072,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.01436180221625058,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.661944905014058e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 42263457978491.695
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 1.2391814277051756e+16
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 628061264786826.4
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      },
+      "quasineutral_Te1.5": {
+        "mode": "quasineutral",
+        "te_eV": 1.5,
+        "ne_m3": 8.351430679449962e+17,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 33478394414304.723,
+              "ArII->ArI": 1.0654132673258518e+16
+            },
+            "RR": {
+              "ArIII->ArII": 324874785445068.2,
+              "ArII->ArI": 4.47277326081261e+17
+            },
+            "TBR": {
+              "ArII->ArI": 2.3679346653476966e+17,
+              "ArIII->ArII": 8729846969.461464
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 33478394414304.723,
+              "ground": 1.0654132673258518e+16
+            },
+            "RR": {
+              "ground": 1.0358554036703307e+17,
+              "high_explicit": 2.328040318973458e+17,
+              "superlevel": 1.494451442838849e+16,
+              "low_excited": 9.62681141739381e+16
+            },
+            "TBR": {
+              "ground": 86643309580.63684,
+              "low_excited": 150221391711.6916,
+              "high_explicit": 2.29087015103143e+17,
+              "superlevel": 7706223296772316.0
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 2.3679347526461664e+17,
+            "RR": 4.4760220086670605e+17,
+            "DR": 1.0687611067672822e+16
+          },
+          "total_recombination_flux": 6.950832871989955e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 33478394414304.723,
+            "ArII->ArI": 1.0654132673258518e+16
+          },
+          "DR_ArII_to_ArI_flux": 1.0654132673258518e+16,
+          "DR_ArIII_to_ArII_flux": 33478394414304.723,
+          "DR_share_of_total_recombination_flux": 0.015376015025107437,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.015327850445364465,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.81645797429743e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 33478394414304.723
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 1.014019185809781e+16
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 513940815160707.06
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      }
+    },
+    "M5R20_hh_reduced": {
+      "fixed_Te1.5_ne1e+18": {
+        "mode": "fixed_ne",
+        "te_eV": 1.5,
+        "ne_m3": 1e+18,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 41958201645955.336,
+              "ArII->ArI": 1.292583464907725e+16
+            },
+            "RR": {
+              "ArIII->ArII": 407162947801531.7,
+              "ArII->ArI": 5.4264705374795386e+17
+            },
+            "TBR": {
+              "ArII->ArI": 3.439928382681329e+17,
+              "ArIII->ArII": 13100806849.42774
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 41958201645955.336,
+              "ground": 1.292583464907725e+16
+            },
+            "RR": {
+              "ground": 1.2568535777015205e+17,
+              "high_explicit": 2.6818714884993885e+17,
+              "superlevel": 3.238704072373766e+16,
+              "low_excited": 1.1679466935192626e+17
+            },
+            "TBR": {
+              "ground": 125870772408.30067,
+              "low_excited": 218472086235.6708,
+              "high_explicit": 1.1874522226423422e+17,
+              "superlevel": 2.2524728476184698e+17
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 3.439928513689398e+17,
+            "RR": 5.430542166957554e+17,
+            "DR": 1.2967792850723206e+16
+          },
+          "total_recombination_flux": 9.000148609154184e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 41958201645955.336,
+            "ArII->ArI": 1.292583464907725e+16
+          },
+          "DR_ArII_to_ArI_flux": 1.292583464907725e+16,
+          "DR_ArIII_to_ArII_flux": 41958201645955.336,
+          "DR_share_of_total_recombination_flux": 0.014408420809333607,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.014361801355068952,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.6619454264654066e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 41958201645955.336
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 1.2302309647193774e+16
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 623525001883476.8
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      },
+      "quasineutral_Te1.5": {
+        "mode": "quasineutral",
+        "te_eV": 1.5,
+        "ne_m3": 8.2886228293531e+17,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 32931968032675.875,
+              "ArII->ArI": 1.0494492788081148e+16
+            },
+            "RR": {
+              "ArIII->ArII": 319572256557441.9,
+              "ArII->ArI": 4.405754159009459e+17
+            },
+            "TBR": {
+              "ArII->ArI": 2.3149125493018102e+17,
+              "ArIII->ArII": 8522778255.362396
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 32931968032675.875,
+              "ground": 1.0494492788081148e+16
+            },
+            "RR": {
+              "ground": 1.0203300158982922e+17,
+              "high_explicit": 2.1774128008039997e+17,
+              "superlevel": 2.629505434959201e+16,
+              "low_excited": 9.482565213768192e+16
+            },
+            "TBR": {
+              "ground": 84703136717.2786,
+              "low_excited": 146850936265.29062,
+              "high_explicit": 7.991003710052363e+16,
+              "superlevel": 1.5158099479836262e+17
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 2.3149126345295926e+17,
+            "RR": 4.4089498815750336e+17,
+            "DR": 1.0527424756113824e+16
+          },
+          "total_recombination_flux": 6.829136763665764e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 32931968032675.875,
+            "ArII->ArI": 1.0494492788081148e+16
+          },
+          "DR_ArII_to_ArI_flux": 1.0494492788081148e+16,
+          "DR_ArIII_to_ArII_flux": 32931968032675.875,
+          "DR_share_of_total_recombination_flux": 0.015415454574177955,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.015367231835093436,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.822273908452019e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 32931968032675.875
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 9988252677014796.0
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 506240111066352.3
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      }
+    },
+    "M2E20_ce11_explicit": {
+      "fixed_Te1.5_ne1e+18": {
+        "mode": "fixed_ne",
+        "te_eV": 1.5,
+        "ne_m3": 1e+18,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 38132634783858.68,
+              "ArII->ArI": 1.174731481473443e+16
+            },
+            "RR": {
+              "ArIII->ArII": 370039596001889.4,
+              "ArII->ArI": 4.9317090302879994e+17
+            },
+            "TBR": {
+              "ArII->ArI": 3.126290975686458e+17,
+              "ArIII->ArII": 11906332096.366394
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 38132634783858.68,
+              "ground": 1.174731481473443e+16
+            },
+            "RR": {
+              "ground": 1.1422592443217251e+17,
+              "high_explicit": 2.5669124846965997e+17,
+              "superlevel": 1.647791962740407e+16,
+              "low_excited": 1.0614585009556554e+17
+            },
+            "TBR": {
+              "ground": 114394433083.12003,
+              "low_excited": 198552769421.2095,
+              "high_explicit": 3.024545727587656e+17,
+              "superlevel": 1.0174223769009518e+16
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 3.126291094749779e+17,
+            "RR": 4.9354094262480186e+17,
+            "DR": 1.1785447449518288e+16
+          },
+          "total_recombination_flux": 8.17955499549298e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 38132634783858.68,
+            "ArII->ArI": 1.174731481473443e+16
+          },
+          "DR_ArII_to_ArI_flux": 1.174731481473443e+16,
+          "DR_ArIII_to_ArII_flux": 38132634783858.68,
+          "DR_share_of_total_recombination_flux": 0.014408421308998096,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.014361801859890081,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.661944910801401e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 38132634783858.68
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 1.1180640112032356e+16
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 566674702702073.1
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      },
+      "quasineutral_Te1.5": {
+        "mode": "quasineutral",
+        "te_eV": 1.5,
+        "ne_m3": 7.355309307962482e+17,
+        "recombination_audit": {
+          "by_mechanism_species": {
+            "DR": {
+              "ArIII->ArII": 25382576128443.85,
+              "ArII->ArI": 8264272097287127.0
+            },
+            "RR": {
+              "ArIII->ArII": 246312856934616.56,
+              "ArII->ArI": 3.469471873011922e+17
+            },
+            "TBR": {
+              "ArII->ArI": 1.61769358572398e+17,
+              "ArIII->ArII": 5829317709.914216
+            }
+          },
+          "by_mechanism_destination_class": {
+            "DR": {
+              "low_excited": 25382576128443.85,
+              "ground": 8264272097287127.0
+            },
+            "RR": {
+              "ground": 8.034426413838333e+16,
+              "high_explicit": 1.8058305038981805e+17,
+              "superlevel": 1.159226481444167e+16,
+              "low_excited": 7.46739208154841e+16
+            },
+            "TBR": {
+              "ground": 59190857254.139595,
+              "low_excited": 102547929106.71404,
+              "high_explicit": 1.565045692939032e+17,
+              "superlevel": 5264633369026172.0
+            }
+          },
+          "mechanism_totals": {
+            "TBR": 1.617693644017157e+17,
+            "RR": 3.471935001581268e+17,
+            "DR": 8289654673415571.0
+          },
+          "total_recombination_flux": 5.1725251923325805e+17,
+          "DR_by_species_transition": {
+            "ArIII->ArII": 25382576128443.85,
+            "ArII->ArI": 8264272097287127.0
+          },
+          "DR_ArII_to_ArI_flux": 8264272097287127.0,
+          "DR_ArIII_to_ArII_flux": 25382576128443.85,
+          "DR_share_of_total_recombination_flux": 0.016026320540117666,
+          "DR_ArII_to_ArI_share_of_total_recombination_flux": 0.015977248616473736,
+          "DR_ArIII_to_ArII_share_of_total_recombination_flux": 4.907192364392802e-05,
+          "DR_process_rows": [
+            {
+              "process_id": "dr:ArIII:T01->ArII:T02",
+              "from": "ArIII:T01",
+              "to": "ArII:T02",
+              "species_transition": "ArIII->ArII",
+              "destination_class": "low_excited",
+              "flux_m-3_s-1": 25382576128443.85
+            },
+            {
+              "process_id": "arnold_dr:ArII:T01->ArI:T01",
+              "from": "ArII:T01",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 7865614959372985.0
+            },
+            {
+              "process_id": "arnold_dr:ArII:T02->ArI:T01",
+              "from": "ArII:T02",
+              "to": "ArI:T01",
+              "species_transition": "ArII->ArI",
+              "destination_class": "ground",
+              "flux_m-3_s-1": 398657137914142.3
+            }
+          ],
+          "scope": "all recombination mechanisms and final species, split by species transition and destination class"
+        }
+      }
+    }
+  },
+  "m4_audit_vs_m5_model_basis": {
+    "m4_audit_dr_total": {
+      "fixed_Te1.5_ne1e+18": 1.1785447449518288e+16,
+      "quasineutral_Te1.5": 8289654673415571.0
+    },
+    "m5_m4_model_dr_total": {
+      "fixed_Te1.5_ne1e+18": 1.3062138999817074e+16,
+      "quasineutral_Te1.5": 1.0687611067672822e+16
+    },
+    "note": "M4 audit used M2E20 (all mechanisms/species); M5 recomputes on M4E20 and separately reports ArII->ArI and ArIII->ArII channels."
+  },
+  "checks": {
+    "m4_models_have_three_dr_processes": true,
+    "dr_species_split_recorded": true,
+    "no_dr_to_explicit_high_or_superlevel": true,
+    "no_state_resolved_low_energy_dr_source_locally": true,
+    "species_breakdown_sums_to_total": true,
+    "dr_both_species_channels_nonzero_on_m4": true,
+    "akd95_low_energy_fac_status_recorded": true,
+    "dr_flux_share_quantified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "No state-resolved low-energy Ar+ DR final-state data are available locally (no ADF09-type file); AKD-95 low-energy FAC resonances below 4.5 eV are absent and NIST-aligned recalculation remains open (PARTIAL_BLOCKED).",
+    "The existing per-parent Arnold total DR constraint is retained; final-state branching to high/excited states is not allocated or fabricated.",
+    "Flux budgets now include all recombination mechanisms and final species on the M4 high-high CE models; DR ArII->ArI and ArIII->ArII channels are reported separately.",
+    "All results are theoretical research candidates; no experimental validation."
+  ]
+}

@@ -1492,3 +1492,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 范围：M4-01 缺失通道对级优先级；M4-02 HI_BASE↔HI_FG 全部 12384 对定向 FAC CE 与 M4 装配；M4-03 六组补充/原五组替换控制；M4-04 M2 数据精确消元、简并度/有效能量/被移除跃迁、求值温度详细平衡重建；M4-05 原 12 工况回归；M4-06 低能 DR 终态审计。
 - 验收：`docs/CRV13_M4_*_SUMMARY.json`、`docs/CRV13_M4_ASSET_MANIFEST.json`、`docs/CRV13_M4_REPORT.zh.md`、`tests/test_crv13_m4_closure.py`、`tests/test_crv13_m4_detailed_balance.py`；原 2pp/10% 预算不变，不升级默认模型。
 - 约束：不扩展价态（Ar III 仅边界）、不扩展 n>20、不伪造数据/末态分配、不覆盖 CR v1.2/M2–M3 冻结证据、不自动合并。
+
+## CR v1.3 M5 公平截断对照、能级身份与修正模型审计登记（2026-12-26）
+
+- 范围：M5-01 含同源高态间碰撞的 C10_hh 公平对照与 12 工况回归；M5-02 FAC BasisTable 混合重叠能级身份核验、9g J=8 修正装配与独立速率核验（打印公式/bf-fb/chunk1 跨结构）；M5-03 修正模型精确消元、详细平衡与 DR 物种分解审计。
+- 验收：`docs/CRV13_M5_*_SUMMARY.json`、`docs/CRV13_M5_ASSET_MANIFEST.json`、`docs/CRV13_M5_REPORT.zh.md`、`tests/test_crv13_m5_closure.py`；原 2pp/10% 预算不变，不升级默认模型、不宣称 v1.3 收敛。
+- 约束：冻结 M4 摘要/模型不改、不扩展价态（Ar III 仅边界）、不扩展 n>20、不伪造数据/末态分配、不自动合并。

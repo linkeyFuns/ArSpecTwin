@@ -4674,3 +4674,21 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 - 仅完成 HI_BASE↔HI_FG 一类高态间 CE；HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部未算；低能 DR 终态无本地可靠数据；紧凑结构约 -0.15 eV 能级偏移与 38 个近简并翻转块属结构敏感性；生产求解器仍为线性插值。
 ### 接续计划
 - 任务与起始提交：M4 审查固定提交 e88d39e（审查后修复 c32b8fb，最终文档提交见分支 HEAD）｜全新只读审查会话｜核对 M4 数据/模型/控制/约化/回归/资产哈希并闭合 Critical/Required｜下一轮按 M4-01 优先级继续 HI_SPD↔HI_FG 与 HI_SPD 内部高态间 CE，并评估按详细平衡在求值温度重建；仍不扩展 n>20。
+
+## 2026-12-26 CR v1.3 M5 公平截断对照、能级身份与修正模型审计
+
+### 改动
+- 新增 `scripts/run_crv13_m5_fair_cutoff.py`、`run_crv13_m5_level_identity.py`、`run_crv13_m5_corrected_assembly.py`、`run_crv13_m5_detailed_balance_m4.py`、`run_crv13_m5_dr_audit_m4.py`、`run_crv13_m5_assets.py`、`render_crv13_m5_report.py`；新增 FAC 探针 `scripts/fac_inputs/crv13_m5_split_basis_probe.py`、`run_crv13_m5_split_basis_probes.sh`；新增测试 `tests/test_crv13_m5_closure.py`；新增 M5 摘要、报告与资产清单；同步 README/ARCHITECTURE/project_status/plan/TASKS。
+### 能力
+- 含同源高态间碰撞的公平 C10 截断对照；BasisTable 混合重叠能级身份核验与 9g J=8 修正装配；打印公式/bf-fb/跨结构独立速率核验；修正模型上的精确消元、详细平衡与 DR/RR 物种分解审计。
+### 命令与结果
+- 运行 `run_crv13_m5_corrected_assembly`、`run_crv13_m5_fair_cutoff`、`run_crv13_m5_level_identity`、`run_crv13_m5_detailed_balance_m4`、`run_crv13_m5_dr_audit_m4`、`run_crv13_m5_assets`、`render_crv13_m5_report` 与 `run_crv13_m3_exact_reduction_study --assembly docs/CRV13_M5_CORRECTED_ASSEMBLY_SUMMARY.json --explicit-model M5E20_hh_explicit --reduced-model M5R20_hh_reduced --tracked docs/CRV13_M5_EXACT_REDUCTION_M4_SUMMARY.json`：均 `PASS_RESEARCH_CANDIDATE`。
+- WSL `bash scripts/fac_inputs/run_crv13_m5_split_basis_probes.sh`：9 个 split 结构 BasisTable 生成完成，能级与冻结 M4 split lev 逐一一致。
+- 独立只读审查（首次固定 c03d563）：0 Critical / 2 Required（chunk1 split group2 实为指数 68/69 且补充结构未修正、报告存在未渲染占位符）+ Minors；修复提交 `9f2338f`：身份审计按结构自动检测互换并修正全部 11 个结构（失配 0）、chunk1 跨结构比较改用修正映射（总绝对差/参考 0.74%、>10% 对 399）、报告占位符修复并加断言、资产 40 项 597641523 字节；复核（固定 9f2338f）APPROVE（非阻塞建议 1e-6→1e-5 pp 措辞已在最终文档提交修正）。
+- `.venv/Scripts/python.exe -m pytest tests/test_crv13_m5_closure.py tests/test_crv13_m4_closure.py tests/test_crv13_m4_detailed_balance.py tests/test_crv13_m3_exact_reduction.py tests/test_crv13_m2_m3_closure.py -q --no-header`：45 passed；全量 CI 等价 `pytest -m "not local_reports and not local_raw_data and not local_processed_data and not requires_pwsh and not requires_prepared_venv"`：3945 passed、38 skipped、420 deselected、6 warnings（1369.61 s）；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过。
+### 科学影响
+- 公平 C10_hh 对照表明旧 A 段 0/12 中碰撞数据更新贡献显著（Te1.5 ne1e18 +14.914pp、准中性 +21.938pp），公平 A 仍仅 3/12，v1.3 未收敛；混合系数核验发现并修正 M4 分块映射中两个 9g J=8 近简并态互换（96 对/192 条过程，最大速率变化 97.9%）；修正模型上精确消元/详细平衡/DR 审计全部通过，DR 与 RR 首次按 ArII→ArI 与 ArIII→ArII 分开（M5E20 固定 Te1.5 ne1e18 DR 1.306e16，份额 1.441%）。
+### 已知问题与未运行项
+- 紧凑/分组结构省略低态组态导致自重叠最低 0.701；chunk1 跨结构速率中位差 1.43%、p95 30.1%；bf/fb 弱块最大相对差 15–35%；公平 A 仍 3/12；HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE 未算；低能 DR 终态无本地可靠数据；生产求解器仍为线性插值；冻结 M4 摘要/模型未改，M5 修正模型仅为研究候选。
+### 接续计划
+- 任务与起始提交：M5 审查固定提交 c03d563（审查后修复 9f2338f，最终文档提交见分支 HEAD）｜全新只读审查会话｜核对 M5 公平对照/身份修正/审计与资产哈希并闭合 Critical/Required｜下一轮按 M5-02 独立速率敏感性继续评估剩余高态间 CE 类（HI_SPD↔HI_FG、HI_SPD 内部、HI_FG 内部）或对 9g 类近简并态扩展更高精度结构/混合核验；仍不扩展 n>20、不宣称 v1.3 收敛。
