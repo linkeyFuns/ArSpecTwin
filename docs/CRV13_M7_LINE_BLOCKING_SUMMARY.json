@@ -1,9 +1,9 @@
 {
   "milestone": "CR v1.3 M7-03 main blocking line identification and exact linear-response decomposition at Te=1.5 ne=1e17",
   "date": "2026-12-26",
-  "run_id": "ffaff06bcb10",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m7_line_blocking-ffaff06bcb10",
-  "elapsed_s": 53.10313639999367,
+  "run_id": "02761404a474",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_line_blocking-02761404a474",
+  "elapsed_s": 55.273673100047745,
   "research_only": true,
   "production_admission": false,
   "condition": {
@@ -163,121 +163,121 @@
       {
         "process_id": "crv13_m6_fac_excitation:ArI:T04->ArI:T12",
         "group": "m6_low",
-        "delta_rate_m3_s_at_Te1p5": 94913.00000000015,
+        "delta_frequency_s-1_at_Te1p5": 94913.00000000015,
         "population_contribution_m-3": 355563379.53204864
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_15d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 2455699999.999998,
+        "delta_frequency_s-1_at_Te1p5": 2455699999.999998,
         "population_contribution_m-3": -30651216.839990508
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_13d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 14639982.658465767,
+        "delta_frequency_s-1_at_Te1p5": 14639982.658465767,
         "population_contribution_m-3": 21949078.326254047
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_14p_tj0_r0->ArI:CRV13_16s_tj2_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 19751999.999999966,
+        "delta_frequency_s-1_at_Te1p5": 19751999.999999966,
         "population_contribution_m-3": -13965067.764999093
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_12d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 1914464.1542747475,
+        "delta_frequency_s-1_at_Te1p5": 1914464.1542747475,
         "population_contribution_m-3": 11225064.464192983
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_15d_tj2_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 84605601.03908375,
+        "delta_frequency_s-1_at_Te1p5": 84605601.03908375,
         "population_contribution_m-3": -8161616.637710978
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_16p_tj0_r1->ArI:CRV13_15d_tj2_r2",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 1959500000.0000021,
+        "delta_frequency_s-1_at_Te1p5": 1959500000.0000021,
         "population_contribution_m-3": 5832384.963323832
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_15p_tj0_r0->ArI:CRV13_16s_tj2_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 661950000.0000001,
+        "delta_frequency_s-1_at_Te1p5": 661950000.0000001,
         "population_contribution_m-3": -5542247.456467769
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_12p_tj0_r0->ArI:CRV13_16s_tj2_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 1338999.999999998,
+        "delta_frequency_s-1_at_Te1p5": 1338999.999999998,
         "population_contribution_m-3": -5145312.227906372
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_14d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 643768414.9250399,
+        "delta_frequency_s-1_at_Te1p5": 643768414.9250399,
         "population_contribution_m-3": 4895322.88614084
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_11d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 472383.0903583507,
+        "delta_frequency_s-1_at_Te1p5": 472383.0903583507,
         "population_contribution_m-3": 4276538.840383717
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV11_G7_tj8_r2->ArI:CRV11_F7_tj6_r2",
         "group": "m6_fg_internal",
-        "delta_rate_m3_s_at_Te1p5": 174580000.00000003,
+        "delta_frequency_s-1_at_Te1p5": 174580000.00000003,
         "population_contribution_m-3": 4046277.0929168356
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV11_G5_tj8_r2->ArI:CRV11_H6_tj10_r2",
         "group": "m6_fg_internal",
-        "delta_rate_m3_s_at_Te1p5": 6202999.999999995,
+        "delta_frequency_s-1_at_Te1p5": 6202999.999999995,
         "population_contribution_m-3": -3985234.6358448504
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_15s_tj2_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 19959720.1538503,
+        "delta_frequency_s-1_at_Te1p5": 19959720.1538503,
         "population_contribution_m-3": 3779223.3072026754
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_14p_tj0_r0->ArI:CRV13_19d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 269340.0000000002,
+        "delta_frequency_s-1_at_Te1p5": 269340.0000000002,
         "population_contribution_m-3": 3559874.1807053057
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_15d_tj2_r1->ArI:CRV13_18d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 3187300.0000000014,
+        "delta_frequency_s-1_at_Te1p5": 3187300.0000000014,
         "population_contribution_m-3": 3355203.1450530384
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_18p_tj0_r0->ArI:CRV13_15d_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 40810140.45964521,
+        "delta_frequency_s-1_at_Te1p5": 40810140.45964521,
         "population_contribution_m-3": -3181357.6137156324
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_14p_tj0_r0->ArI:CRV13_20p_tj0_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 505269.9999999998,
+        "delta_frequency_s-1_at_Te1p5": 505269.9999999998,
         "population_contribution_m-3": 3023052.7146634767
       },
       {
         "process_id": "crv13_m6_fac_excitation:ArI:CRV13_15d_tj2_r1->ArI:CRV13_17p_tj2_r1",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 248500000.00000033,
+        "delta_frequency_s-1_at_Te1p5": 248500000.00000033,
         "population_contribution_m-3": -2983530.0033145347
       },
       {
         "process_id": "crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_15d_tj6_r0",
         "group": "m6_spd_cross",
-        "delta_rate_m3_s_at_Te1p5": 21564598.972290516,
+        "delta_frequency_s-1_at_Te1p5": 21564598.972290516,
         "population_contribution_m-3": -2877918.512310274
       }
     ]

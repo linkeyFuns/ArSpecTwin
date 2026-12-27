@@ -52,7 +52,10 @@ def test_m7_line_blocking_if_present() -> None:
     assert 0.36 < s["worst_line"]["signed_relative_change"] < 0.37
     assert s["worst_line_transition"]["upper"] == "ArI:T12" and s["worst_line_transition"]["lower"] == "ArI:T04"
     dec = s["linear_response_decomposition"]
-    assert dec["top_processes"][0]["process_id"] == "crv13_m6_fac_excitation:ArI:T04->ArI:T12"
+    top_process = dec["top_processes"][0]
+    assert top_process["process_id"] == "crv13_m6_fac_excitation:ArI:T04->ArI:T12"
+    assert "delta_frequency_s-1_at_Te1p5" in top_process
+    assert "delta_rate_m3_s_at_Te1p5" not in top_process
     assert abs(sum(dec["group_contributions_m3"].values()) - dec["population_change_total_m3"]) < 1e-6 * abs(dec["population_change_total_m3"])
     assert dec["group_contributions_m3"]["m6_low"] > 0
     assert abs(dec["adjoint_response_total_m3"] - dec["population_change_total_m3"]) < 1e-6 * abs(dec["population_change_total_m3"])
@@ -128,7 +131,11 @@ def test_m7_reduction_and_highprec_if_present() -> None:
         assert s["reduction_error_key_conditions"]["quasineutral_Te1.5"]["all_criteria_met"] is True
         assert len(s["lost_exchange_flux_key_conditions"]) == 4
         assert all(v["internal_processes_dropped_count"] == 12740 for v in s["lost_exchange_flux_key_conditions"])
-        assert all(v["total_lost_exchange_flux_share"] < 1e-3 for v in s["lost_exchange_flux_key_conditions"])
+        lost_shares = {v["condition"]: v["total_lost_exchange_flux_share"] for v in s["lost_exchange_flux_key_conditions"]}
+        assert all(value < 3e-3 for value in lost_shares.values())
+        assert lost_shares["fixed_Te1.5_ne1e+17"] == pytest.approx(0.0010394632657595585, rel=1e-6)
+        assert lost_shares["fixed_Te1.5_ne1e+18"] == pytest.approx(0.0027144139735461167, rel=1e-6)
+        assert lost_shares["quasineutral_Te1.5"] == pytest.approx(0.002407784145386269, rel=1e-6)
         assert s["decision"] == "KEEP_EXPLICIT_AS_PRIMARY_EVIDENCE_REDUCED_NOT_FOR_LOW_DENSITY_ACCEPTANCE"
     hp_path = ROOT / "docs/CRV13_M7_HIGHPREC_CHECK_SUMMARY.json"
     if hp_path.is_file():

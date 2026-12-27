@@ -1056,7 +1056,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M4-06 低能 DR 终态审计：决策 `KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION`；本地无态分辨 DR 数据（AKD-95 PARTIAL_BLOCKED、无 ADF09 类文件），保留 3 条 DR 约束、不分配末态；DR 占总复合 1.44%/1.60%；`docs/CRV13_M4_DR_LOW_ENERGY_AUDIT_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M4_REPORT.zh.md`、资产清单 `docs/CRV13_M4_ASSET_MANIFEST.json`（33 项、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m4_closure.py` 11 项与 `tests/test_crv13_m4_detailed_balance.py` 4 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`。
 - [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；低能 DR 终态分支（无可靠本地数据）；激发-电离至激发 Ar II；n>20 尾部；实验 E4–E6。
-- [ ] 收尾：全量回归、独立只读审查与 PR。
+- [x] 收尾：全量回归、独立只读审查与 PR。
 
 ## 2026-12-26 CR v1.3 M5 公平截断对照、能级身份与修正模型审计状态
 
@@ -1065,7 +1065,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M5-03 修正模型审计：M5E20/M5R20 精确消元最大相对差 2.79e-11、分数差 1.78e-9 pp、准中性 ne 差 2.52e-12；R20 统计约化差异 0.615/0.028/0.555pp；详细平衡一致配对显式 46382/约化 20122（较 M2 各 +12384），排除 498/1104（606 聚合超能级有效过程 + 498 既有 ArII/ArIII 偏离），聚合对重建 0，网格节点一致、离网格最大 0.0423/0.0383pp；DR 按物种拆分：M5E20 固定 Te1.5 ne1e18 DR 总 1.306e16（ArII→ArI 1.302e16、ArIII→ArII 4.226e13，份额 1.441%），准中性 1.069e16（份额 1.538%），RR ArII→ArI/ArIII→ArII 均单列；决策 `KEEP_ARNOLD_TOTAL_DR_CONSTRAINT_NO_FINAL_STATE_ALLOCATION`；`docs/CRV13_M5_EXACT_REDUCTION_M4_SUMMARY.json`、`docs/CRV13_M5_DETAILED_BALANCE_M4_SUMMARY.json`、`docs/CRV13_M5_DR_AUDIT_M4_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M5_REPORT.zh.md`、资产清单 `docs/CRV13_M5_ASSET_MANIFEST.json`（40 项、597641523 字节、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m5_closure.py` 8 项与冻结 M4/CR 测试共 45 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：HI_SPD↔HI_FG、HI_SPD 内部/跨段、HI_FG 内部高态间 CE；公平 A 仍 3/12；低能 DR 终态无本地可靠数据；bf/fb 弱块与 chunk1 跨结构速率结构敏感性；n>20 尾部；实验 E4–E6。
-- [ ] 收尾：全量回归、独立只读审查与 PR。
+- [x] 收尾：全量回归、独立只读审查与 PR。
 
 ## 2026-12-26 CR v1.3 M6 高态碰撞数据闭合与统一模型回归状态
 
@@ -1075,7 +1075,7 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] M6-05 统一模型回归：12 模型×12 工况（含 M6E20_gapcut_0p01 近简并敏感性模型），原 2pp/10% 预算不变；M5→M6 显式 5/12（Te1.5 ne1e17 ArI -0.285pp 但主非弱线 36.4% 超 10%；Te1.5 ne1e18 -0.916pp、准中性 -1.199pp 通过）、约化 4/12（Te1.5 ne1e17 +7.005pp 未过；ne1e18 +0.023pp、准中性 +0.208pp 通过）；公平 A 显式 1/12、约化 0/12；公平 B 显式 9/12、约化 2/12；公平联合显式 1/12、约化 0/12；边际关键工况 Te1.5 ne1e17：s/p/d 跨段 +1.012pp→叠加 FG 内部增量 +1.299pp（累计 -0.287pp）→FGSPD +0.0034pp→低态 +0.0021pp；近简并审计：新激发最大速率 1.960e-8 为旧最大 6.624e-10 的 29.6 倍，能隙 <0.01 eV 的 1,566 对占新激发速率和 91.8%，剔除 <0.01 eV 新对后 Te1.5 ne1e17 为 -0.451pp/主非弱线 35.6%（仍超）、ne1e18 -0.837pp 与准中性 -1.107pp 仍通过；净通量相消放大工况（M5→M6 显式 fixed_Te2_ne1e17、公平 A 显式 quasineutral_Te1）已标注；`docs/CRV13_M6_REGRESSION_SUMMARY.json`。
 - [x] 交付：报告 `docs/CRV13_M6_REPORT.zh.md`、资产清单 `docs/CRV13_M6_ASSET_MANIFEST.json`（111 项、1293138543 字节、隔离恢复 SHA-256 全一致）、`tests/test_crv13_m6_closure.py` 6 项与冻结 M4/M5/CR 测试共 51 项通过；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：HI_SPD 内部 16,770 对、其余 8 个 FG 组态↔s/p/d 24,960 对、FG 同组态 792 对、低态剩余 46 对；Te1.5 ne1e17 主非弱线仍超 10%；约化模型 18 个方向冲突过程及低密度约化偏差；低能 DR 终态；n>20、RR 高角动量尾部、Ar II 激发态电离边界与实验 E4–E6。
-- [ ] 收尾：全量回归、独立只读审查与 PR。
+- [x] 收尾：全量回归、独立只读审查与 PR。
 ## 2026-12-26 CR v1.3 M7 碰撞网络最终收口、约化/物理验收与 Ar II 尾部准备状态
 
 - [x] M7-01 模型科学对照：从 M6E20 修复旧 38 对反转详细平衡并直接裁剪 C10/E15；公共能级/跃迁/过程逐条一致；旧 38 对修复在 12 工况最大影响 E20 0.0069pp/可见谱线 0.0067%/净高态率 0.169%，E15 0.0078pp/0.0074%/0.332%，全部 12 工况判据通过；`docs/CRV13_M7_MODEL_CONTROL_SUMMARY.json`。
@@ -1095,3 +1095,14 @@ V0.6 / V0.7 / V0.8-R 为研发与整顿阶段，软件包正式版本元数据�
 - [x] 交付：报告 `docs/CRV13_M8_REPORT.zh.md`、资产清单 `docs/CRV13_M8_ASSET_MANIFEST.json`（17 项、468,340,415 字节，隔离恢复 SHA-256 全一致）、`tests/test_crv13_m8_closure.py` 5 项；保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - [ ] 未闭合：14 个 Ar II 电离缺口态（T03 + T17/T18/T19/T22/T23 + 8 个 AKD87 5s/4d）、4s/4p 研究候选身份复核、RR n≥27 与高-l f/g/h/i 尾部、n21..26 能级/阈值畸变、M8 聚焦结构 vs 完整结构速率对照、无本地 ADF09 终态分辨数据、实验 E4–E6。
 - [x] 收尾：全量 CI 等价 pytest 3964 passed/38 skipped/420 deselected/6 warnings in 1361.82 s；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过；二次只读复核 ef982ba APPROVE；PR 基于 codex/crv13-m7-final-network-closure。
+
+## 2026-12-27 CR v1.3 M9 Ar I/Ar II 闭合可用版状态
+
+- [x] M9-01 堆叠阻塞收口：#70 CI 拆分便携摘要断言与本地资产验收；#69 约化丢失通量去双重加权重算（关键工况 0.036%/0.104%/0.271%/0.241%），M7 速率差字段改 s^-1；#68 历史比较改由同源裁剪 A/B 覆盖。
+- [x] M9-02 高态 s/p/d 内部碰撞：全部 16,770 对（33,540 方向过程）排序；同 n 3,250 对（6,500 过程）用 131 能级完整带 FAC 替换 focused（逐对共同基组映射、公式/打印速率校核、真实阈值记录），跨 n 13,520 对保留 focused 仅排序；M9 统一显式模型 560 态/260,051 过程，SHA-256 `f1d190bb88d346722b7d862418c4d3f503e777c5ae3851c10a227c206b5e8dcd`；关键工况最大电荷变化 0.03347 pp、判据全过；`docs/CRV13_M9_SPD_INTERNAL_PRIORITY_SUMMARY.json`。
+- [x] M9-03 分支电离/TBR：21 个闭合 Ar II 态映射 FAC 密网格 Ar III 3p4 五终态，新增 105 电离 + 105 TBR、替换 63+63（9/105 分支在 dense.cir 无速率块，保留显式零值并披露）；统一阈值 IP=27.636772 eV，TBR 往返误差基线 2.04e-09/分支 0.0e+00；相对 M8 最大电荷变化 2.43e-08 pp、四关键工况全过；`docs/CRV13_M9_IONIZATION_BRANCH_TBR_SUMMARY.json`。
+- [x] M9-03 尾部/复合/DR：AKD-97 n=10–19 幂律（斜率 -1.962）外推 n=21..30 经验 RR 尾部 3.4175e-21 m^3/s @2 eV（0.686% tier15，高-l 缺失估计 7.16%），不并入模型；剩余 14 个电离缺口态 Te1.5/ne1e17 通量份额 7.17%；43 个激发 Ar II 复合母态 Kramers-like 上界/基态 RR 1.25e-06（bound 非 rate）；M9 DR 追加高显式态统计分配 D 情景（490 态、总通量守恒 1.5e-14、关键工况最大电荷变化 0.169 pp、判据全过）；`docs/CRV13_M9_TAIL_RECOMBINATION_SUMMARY.json`、`docs/CRV13_M9_DR_SENSITIVITY_SUMMARY.json`。
+- [x] M9-04 全工况验收：M9 唯一显式基线（560 态/260,051 过程）原 12 工况相对 M8E20 12/12 PASS、求解器全接受；同源公平 A/B 段 4/12 与 4/12；6 离网格/扫描工况通过；基态与 20% 亚稳态初始化瞬态采用精确矩阵指数传播与增广积分，21/41 网格弛豫时间差 0.0103 s、末态-稳态差 1.60e-06、梯形网格诊断差约 1.09%（仅诊断），守恒/非负/残差/准中性/谱线绝对亮度随结果返回；`docs/CRV13_M9_ACCEPTANCE_SUMMARY.json`。
+- [x] M9-05 可用版交付：注册 `crv13_m9_explicit_560`（role=`explicit_research_candidate`，research_only=true，production_admission=false，SHA-256 `f1d190bb88d346722b7d862418c4d3f503e777c5ae3851c10a227c206b5e8dcd`，本地稳定副本 `outputs/crv13_m9_release/M9E20_explicit_560_dataset.json` + 溯源 CSV），隔离恢复与三组统一入口示例实际输出 560 态布居/价态分数/谱线（最大残差 1.34e-21，全部 explicit_asset_root）；默认保持 crv12_306state；报告 `docs/CRV13_M9_REPORT.zh.md`、资产清单 42 项/504,275,624 字节、`tests/test_crv13_m9_closure.py`。
+- [ ] 未闭合：跨 n s/p/d 13,520 对完整带重算；14 个 Ar II 电离缺口态；43 个激发 Ar II 复合母态态分辨速率；n>20 与高-l RR 尾部；DR 态分辨终态数据；连续域外推与实验 E4–E6。
+- [x] 收尾：M7–M9 closure tests 23 passed（M9 9、M7 8、M8 6，含本地资产校验）；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过；全量 CI 等价 pytest 3971 passed、1 failed（test_m1_recovery_results_browser.py::test_http_read_only_headers_byte_exact_download_and_origin 套接字超时，单独复跑 1 passed）、38 skipped、422 deselected、6 warnings（1370.75 s）；二次独立只读复审 APPROVE。

@@ -1,0 +1,216 @@
+{
+  "milestone": "CR v1.3 M9-03 branch-resolved Ar II ionization to five Ar III final states with unified TBR thresholds",
+  "date": "2026-12-27",
+  "run_id": "2519ada256b6",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m9_ionization_branches-2519ada256b6",
+  "elapsed_s": 187.4419033000013,
+  "research_only": true,
+  "production_admission": false,
+  "inputs": {
+    "dense_ar2_cir": "outputs/akd01-akd07/runs/akd68-690a4a7eafd6/ar2_4d4f/dense.cir",
+    "dense_ar2_cir_sha256": "c714396ade41cae21a5447c46faf241404a0a72ed472e132a7cf4f598abb7cfc",
+    "m8_ionization_summary": "docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json"
+  },
+  "closed_states": [
+    "ArII:AKD87_4P2D32",
+    "ArII:AKD87_4P2P12",
+    "ArII:AKD87_4P2P32",
+    "ArII:T08",
+    "ArII:T09",
+    "ArII:T10",
+    "ArII:T11",
+    "ArII:T12",
+    "ArII:T20",
+    "ArII:T21",
+    "ArII:T24",
+    "ArII:T25",
+    "ArII:T26",
+    "ArII:T27",
+    "ArII:T28",
+    "ArII:T29",
+    "ArII:T30",
+    "ArII:T31",
+    "ArII:T32",
+    "ArII:T33",
+    "ArII:T34"
+  ],
+  "final_state_mapping": [
+    {
+      "model_state_id": "ArIII:T03",
+      "model_two_j": 0,
+      "model_energy_eV": 0.1946837,
+      "fac_index": 114,
+      "fac_two_j": 0,
+      "fac_energy_eV": 26.7228996,
+      "energy_difference_model_minus_fac_eV": -26.528215900000003
+    },
+    {
+      "model_state_id": "ArIII:T05",
+      "model_two_j": 0,
+      "model_energy_eV": 4.12442,
+      "fac_index": 120,
+      "fac_two_j": 0,
+      "fac_energy_eV": 31.198456,
+      "energy_difference_model_minus_fac_eV": -27.074036
+    },
+    {
+      "model_state_id": "ArIII:T02",
+      "model_two_j": 2,
+      "model_energy_eV": 0.1378915,
+      "fac_index": 113,
+      "fac_two_j": 2,
+      "fac_energy_eV": 26.6239296,
+      "energy_difference_model_minus_fac_eV": -26.486038100000002
+    },
+    {
+      "model_state_id": "ArIII:T01",
+      "model_two_j": 4,
+      "model_energy_eV": 0.0,
+      "fac_index": 112,
+      "fac_two_j": 4,
+      "fac_energy_eV": 26.4969964,
+      "energy_difference_model_minus_fac_eV": -26.4969964
+    },
+    {
+      "model_state_id": "ArIII:T04",
+      "model_two_j": 4,
+      "model_energy_eV": 1.737019,
+      "fac_index": 119,
+      "fac_two_j": 4,
+      "fac_energy_eV": 28.4065391,
+      "energy_difference_model_minus_fac_eV": -26.6695201
+    }
+  ],
+  "unified_threshold": {
+    "ar2_ground_ip_eV": 27.63677213078738,
+    "ip_spread_eV": 2.842170943040401e-14,
+    "baseline_tbr_roundtrip_max_relative_error": 2.041844180939404e-09,
+    "formula": "chi = IP(Ar II ground) - E(Ar II state) + E(Ar III final state)"
+  },
+  "branch_total_vs_m8": {
+    "definition": "max over states and TE_GRID of |sum_five_M9_branches - sum_three_M8_branches| / sum_three_M8_branches",
+    "max_relative_difference": 0.01400259800800208,
+    "relative_difference_by_state": {
+      "ArII:AKD87_4P2D32": 0.0002575064091469798,
+      "ArII:AKD87_4P2P12": 0.0014235130662815791,
+      "ArII:AKD87_4P2P32": 0.0007283599698124381,
+      "ArII:T08": 1.0214396884669127e-05,
+      "ArII:T09": 3.3022047718539105e-05,
+      "ArII:T10": 3.442838181503121e-05,
+      "ArII:T11": 0.00013476797887600152,
+      "ArII:T12": 0.00014017740761677894,
+      "ArII:T20": 0.010164221849684735,
+      "ArII:T21": 0.011528768520207565,
+      "ArII:T24": 2.8112511899240777e-05,
+      "ArII:T25": 0.00010037015142427954,
+      "ArII:T26": 5.2856700674815894e-05,
+      "ArII:T27": 1.5154921296722052e-09,
+      "ArII:T28": 5.7922112773872935e-05,
+      "ArII:T29": 6.380055770591069e-05,
+      "ArII:T30": 5.0191416256658436e-05,
+      "ArII:T31": 0.0021435932092905997,
+      "ArII:T32": 0.001328540369358456,
+      "ArII:T33": 0.01400259800800208,
+      "ArII:T34": 6.87038985585676e-05
+    },
+    "note": "M8 stored log-interpolated dense total distributed over three 3P branches; M9 stores log-interpolated per-final dense branches. Sum-of-branch interpolation differs from total interpolation by <=1.4% (state-dependent, mostly T33/T21/T20); no universal identity is assumed."
+  },
+  "absent_fac_branch_blocks": {
+    "count": 9,
+    "branches": [
+      "ArII:T24->ArIII:T03",
+      "ArII:T24->ArIII:T05",
+      "ArII:T27->ArIII:T02",
+      "ArII:T27->ArIII:T03",
+      "ArII:T27->ArIII:T05",
+      "ArII:T28->ArIII:T03",
+      "ArII:T28->ArIII:T05",
+      "ArII:T34->ArIII:T03",
+      "ArII:T34->ArIII:T05"
+    ],
+    "handling": "dense.cir contains no rate block for these state->final branches; they are retained only as explicit zero-valued branch entries to preserve the five-final structure (with paired zero TBR), not interpreted as computed positive rates; reported here rather than silent zero-fill."
+  },
+  "process_rebuild": {
+    "removed_ionization": 63,
+    "removed_tbr": 63,
+    "added_ionization": 105,
+    "added_tbr": 105,
+    "branch_tbr_roundtrip_error": 0.0
+  },
+  "model": {
+    "dataset_path": "outputs/akd01-akd07/runs/crv13_m9_ionization_branches-2519ada256b6/M9E20_branch_ionization_dataset.json",
+    "dataset_sha256": "b0a91dbd600eb1662377fd023f9ed072a6f7405d1cb04260b53ab93def96c9c3",
+    "level_count": 560,
+    "process_count": 260051
+  },
+  "key_condition_impact_vs_M8": {
+    "fixed_Te1.5_ne1e+16": {
+      "fraction_delta_signed_pp": {
+        "ArI": 3.73229225303362e-09,
+        "ArII": -9.113876320299141e-10,
+        "ArIII": -2.820899524575869e-09
+      },
+      "charge_fraction_max_abs_change_pp": 3.73229225303362e-09,
+      "visible_NIR_abs_relative_change": 2.08629023668026e-11,
+      "main_nonweak_line_max_abs_relative_change": 5.528203709487369e-11,
+      "net_high_effective_rate_abs_relative_change": 3.604838226789397e-11,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+17": {
+      "fraction_delta_signed_pp": {
+        "ArI": 2.019240330497496e-09,
+        "ArII": 1.199484955805019e-10,
+        "ArIII": -2.1391715615136538e-09
+      },
+      "charge_fraction_max_abs_change_pp": 2.1391715615136538e-09,
+      "visible_NIR_abs_relative_change": 2.6232162460578308e-11,
+      "main_nonweak_line_max_abs_relative_change": 3.632039920574991e-11,
+      "net_high_effective_rate_abs_relative_change": 4.242556158899468e-10,
+      "all_criteria_met": true
+    },
+    "fixed_Te1.5_ne1e+18": {
+      "fraction_delta_signed_pp": {
+        "ArI": 3.8264058588310945e-09,
+        "ArII": 2.0447255000277664e-08,
+        "ArIII": -2.4273722371319015e-08
+      },
+      "charge_fraction_max_abs_change_pp": 2.4273722371319015e-08,
+      "visible_NIR_abs_relative_change": 2.3812683854550254e-10,
+      "main_nonweak_line_max_abs_relative_change": 2.4285070843557316e-10,
+      "net_high_effective_rate_abs_relative_change": 1.486671044685071e-14,
+      "all_criteria_met": true
+    },
+    "quasineutral_Te1.5": {
+      "fraction_delta_signed_pp": {
+        "ArI": 7.238257215824717e-09,
+        "ArII": 1.312571162870313e-08,
+        "ArIII": -2.0363966773701697e-08
+      },
+      "charge_fraction_max_abs_change_pp": 2.0363966773701697e-08,
+      "visible_NIR_abs_relative_change": 1.1610590729291154e-10,
+      "main_nonweak_line_max_abs_relative_change": 2.4891644039867005e-10,
+      "net_high_effective_rate_abs_relative_change": 5.701739187978371e-11,
+      "all_criteria_met": true
+    }
+  },
+  "checks": {
+    "final_5_level_mapping_unique": true,
+    "all_21_states_five_branches": true,
+    "branch_total_vs_summed_m8_branches_within_5pct": true,
+    "absent_fac_branch_blocks_disclosed": true,
+    "non_absent_branches_positive": true,
+    "baseline_tbr_roundtrip_ok": true,
+    "branch_tbr_roundtrip_zero": true,
+    "process_replaced_and_added": true,
+    "key_condition_impact_computed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Only the 21 M8-closed Ar II states are branch-resolved to all five Ar III 3p4 final states; 14 gap states remain on baseline scenario profiles.",
+    "Nine of the 105 state->final branches (ArII:T24/T27/T28/T34 subsets) have no rate block in dense.cir; they remain as explicit zero-valued branch/TBR entries to preserve five-final indexing and are explicitly disclosed (not interpreted as computed positive rates). Only 96/105 branches are positive.",
+    "Branch-sum vs summed M8 three-branch total differs by up to 1.4% due to separate log-interpolation of per-final branches versus M8 total interpolation; recorded per state and tolerance 5% is used for this consistency check, not 1e-15 absolute.",
+    "Final-state mapping uses FAC Ar III 3p4 2J+energy order to model ArIII:T01..T05; energy offsets are recorded (FAC offsets ~26.5-27.1 eV) and identity is a research-candidate mapping.",
+    "TBR uses a unified chi derived from existing baseline detailed-balance pairs (Ar II ground IP median); absolute thresholds have ~eV-level model/FAC-energy offsets.",
+    "All values are theoretical research candidates; no experimental validation."
+  ]
+}

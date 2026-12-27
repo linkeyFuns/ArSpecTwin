@@ -485,6 +485,187 @@
         "inherited_from": "crv12_306state",
         "note": "Derived subset of crv12_306state (removes s/p/d superlevels beyond cutoff); FAC/atomic provenance identical to parent asset."
       }
+    },
+    {
+      "asset_id": "crv13_m9_explicit_560",
+      "model_id": "crv13_m9_explicit_560",
+      "role": "explicit_research_candidate",
+      "canonical_relpath": "crv13_m9_explicit_560/dataset.json",
+      "dataset": {
+        "local_source_path": "outputs/crv13_m9_release/M9E20_explicit_560_dataset.json",
+        "sha256": "f1d190bb88d346722b7d862418c4d3f503e777c5ae3851c10a227c206b5e8dcd",
+        "bytes": 467132110
+      },
+      "provenance": {
+        "local_source_path": "outputs/crv13_m9_release/M9E20_explicit_560_provenance.csv",
+        "sha256": "ac333d9965648f10c7a9db0eaa87697365d0a868d80c767bcf84766812b000d6",
+        "bytes": 34852050
+      },
+      "level_count": 560,
+      "ar1_level_count": 510,
+      "research_state": "research_only_local_derived_candidate",
+      "license_access": "Derived research data from FAC/public/literature; local-only in this repository; do not redistribute restricted source/derived material. Restore by explicit local copy only.",
+      "local_only": true,
+      "restore_mode": "local_copy_to_explicit_asset_root",
+      "code_reproducible": true,
+      "data_restorable": "local_copy_only",
+      "result_reproducible": "verified_by_M9_isolated_restore_and_cli_example",
+      "source_summary": "docs/CRV13_M9_RELEASE_SUMMARY.json",
+      "evidence_summary": "docs/CRV13_M9_ACCEPTANCE_SUMMARY.json",
+      "source_version": "CR v1.3 M9 explicit 560-state research candidate",
+      "rebuild_commands": [
+        "python -m scripts.run_crv13_m9_ionization_branch_tbr",
+        "python -m scripts.run_crv13_m9_spd_internal_priority",
+        "python -m scripts.run_crv13_m9_tail_recombination",
+        "python -m scripts.run_crv13_m9_acceptance",
+        "python -m scripts.run_crv13_m9_release"
+      ],
+      "derived_from": "M9E20_fullband_within_dataset (M9-02)",
+      "fac_provenance": {
+        "status": "M9_explicit_research_candidate",
+        "fac_version": "1.1.5",
+        "environment": "WSL2 $HOME/akd-fac pfac Python 3.12",
+        "source_records": [
+          {
+            "source_id": "akd17-target-states",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:198be56b832dcaa98737c9793e12c88ea3aa34303b5017a10f6e1571dda2630d",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "nist-radiative",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:c18550f7d783fa1efb41faf9ec93485b7acbcc10ff0730fd4f7ad451f36b1c5e",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "openadas-adf04-ssh42",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "openadas-adf07",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:23225b9fd78fd0e0c7f97e1b8e142844375a59e2e74674fdce9fa870122729e8",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "lxcat-public-ar",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:ce6dca1483eba0f51e213d5a580731c2eca71c1bd05f568d9171088e5e11a38b",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "akd-research-cross-charge",
+            "source_version": "local-2026-12-24",
+            "source_hash": "sha256:2236e50e28b8b00094febfbd931cdb04f19cc9c6d994a3128a17c167bd09e1ea",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "akd82_scenario_reservoir",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:a72913449cb4120d1b3095307c7c59b8778b55ce74b1c88afed738a484f8d179",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac_akd81_rr_tier12",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:60c283501ef6856bdce0a6c12d9cedc01936d70b25a970ea9dca0f5cc541c63c",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac_akd82_high_rydberg_network",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:58cdea3230f6cbbb9e1e2f18b7c0ce6cd3c1cc401a096240943c10cedfe97563",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "akd98-superlevel-calibrated",
+            "source_version": "local-2026-12-25",
+            "source_hash": "sha256:5443efe9557451f94d7b9fed42874e12a4506c33a9e5994987d79e9b500f5ba4",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "akd87-scenario-network",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:ba4b76a24963a0bc5861cec6e59f36ee666e9e2b7a6dc103c1bc655ffc7c698d",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "fac-akd68-dense-ci-ar2-4d4f",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:f2a34b1d5e1ea99cc40719b408156c37cb06498f208eb4031079e6c186f0e6c5",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "arnold2017-arplus-dr-fit-local",
+            "source_version": "local-retrieved-2026-12-24",
+            "source_hash": "sha256:af6a097413d07d9ad65182dbc84276f88e8096b8d183067b55a9090f4a225271",
+            "license_status": "restricted"
+          },
+          {
+            "source_id": "crv1-rr-tier15-full",
+            "source_version": "tier15-high-l-2026-12-25",
+            "source_hash": "sha256:00f140b1fa91e6af11b342cabaab5e1ac86c8d1efefd9b9e339a60f82f166cbb",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv11-fac-allfg-explicit",
+            "source_version": "crv11-allfg-fast-ce-2026-12-25",
+            "source_hash": "sha256:a3fad62d29d8e9a200ea232c733b39081edc62f811d46c74e01f2dbe5d14865e",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-fac-spd-explicit",
+            "source_version": "crv13-spd-fac-2026-12-25",
+            "source_hash": "sha256:c1ee1e0856a9c30c02aba98fdd4127563e68cd3e3922577b2c1fc995265d617c",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m2-fac-ce11",
+            "source_version": "crv13-m2-ce11-fac-2026-12-26",
+            "source_hash": "sha256:747a4c1dafc3ba58dec2351c3ad89b1de6825896861bfd93bd944c2a8c68ea61",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m4-fac-hh-ce",
+            "source_version": "crv13-m4-hh-fac-2026-12-26",
+            "source_hash": "sha256:5e0ad6cb7836cd5689e984e5984e81525d742ebf9f668774379d680f8a8d328f",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m6-fac-ce",
+            "source_version": "crv13-m6-fac-2026-12-26",
+            "source_hash": "sha256:b4189270ea668e2c5f1b773373fffbf72e843fa3503260d4cee97cc96e46bb62",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m7-fac-ce",
+            "source_version": "crv13-m7-fac-2026-12-26",
+            "source_hash": "sha256:4aac2f7a877fed9ef50f8a0c25ef0b9c2753ca83b8c1b287403dc82582f8bc09",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m8-fac-ar2-ionization",
+            "source_version": "crv13-m8-fac-ar2-2026-12-26",
+            "source_hash": "sha256:b53540bf9095a372e244bfcb38bc413a566f059dbadb54d45ba849c565e4dfa0",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m9-fac-ar2-branches",
+            "source_version": "crv13-m9-fac-ar2-branches-2026-12-27",
+            "source_hash": "sha256:6f8e2682460bb4509435b48ebce7e5bfc9fc0e01182583f30d7a55bfea0b2e12",
+            "license_status": "unknown"
+          },
+          {
+            "source_id": "crv13-m9-fac-spd-within-fullband",
+            "source_version": "crv13-m9-spd-fullband-2026-12-27",
+            "source_hash": "sha256:3ee20e2b53533608a5620c2fb88c1112e794f24722b875e23d12668f2dfa2e59",
+            "license_status": "unknown"
+          }
+        ]
+      }
     }
   ]
 }

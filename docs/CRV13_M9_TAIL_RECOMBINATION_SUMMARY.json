@@ -1,0 +1,362 @@
+{
+  "milestone": "CR v1.3 M9-03 tail/recombination gap closure: empirical high-n RR tail, residual ionization flux and excited-parent recombination bounds",
+  "date": "2026-12-27",
+  "run_id": "b9e911f83864",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m9_tail_recombination-b9e911f83864",
+  "elapsed_s": 16.801532799960114,
+  "research_only": true,
+  "production_admission": false,
+  "rr_tail_empirical": {
+    "source": "AKD-97 tier15 n=10..19 s/p/d+f/g shell power law; n20 excluded as incomplete (missing 20d)",
+    "fit_n10_19": {
+      "slope": -1.9622731506581472,
+      "intercept": -43.130228789796995,
+      "n_points": 10
+    },
+    "fit_n15_19": {
+      "slope": -1.8713998046646378,
+      "intercept": -43.38232415604619,
+      "n_points": 5
+    },
+    "predicted_tail_n21_30_m3_s_at_2eV": 3.417548645198206e-21,
+    "prediction_window_relative_half_width": 0.03936585373911817,
+    "tail_over_akd97_tier15_2eV": 0.006863638727845406,
+    "akd97_tier15_total_2eV_m3_s": 4.979208231536719e-19,
+    "missing_high_l_fraction_estimate_of_n10_19": 0.07163610547669118,
+    "missing_high_l_n10_19_estimate_m3_s_at_2eV": 7.909179909441066e-22,
+    "missing_high_l_note": "F/g/h/i exist only for n<=9 in AKD-97; high-l missing estimate uses l-shell ratio of tier15 and a factor-2 uncertainty, explicitly approximate.",
+    "m8_focused_tail_m3_s_at_2eV": 8.324857582149775e-21,
+    "note": "The M8 focused FAC n=21..26 tail is retained only as an exploratory structure with threshold distortion; the primary tail estimate here is an empirical AKD-97 extrapolation and is NOT inserted into the M9 CR model."
+  },
+  "remaining_ionization_gap_states": {
+    "condition": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "total_ar_m3": 1e+18
+    },
+    "remaining_gap_count": 14,
+    "gap_ionization_flux_m-3_s-1": 1334038986880.8994,
+    "total_ar2_ionization_flux_m-3_s-1": 18616308594983.55,
+    "gap_ionization_flux_share": 0.07165969451324934,
+    "states": [
+      {
+        "state_id": "ArII:T22",
+        "configuration": "3s2.3p4.(1D).3d",
+        "energy_eV": 19.11606897,
+        "population_m-3_at_Te1p5_ne1e17": 157829583081.54688,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 4.436137569573722,
+        "ionization_flux_m-3_s-1": 700153743098.2072,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:T23",
+        "configuration": "3s2.3p4.(1D).3d",
+        "energy_eV": 19.11886231,
+        "population_m-3_at_Te1p5_ne1e17": 115600145000.15512,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 4.44440636004424,
+        "ionization_flux_m-3_s-1": 513774019660.7257,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:T19",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.33428084,
+        "population_m-3_at_Te1p5_ne1e17": 25786949254.293125,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 2.634232832438278,
+        "ionization_flux_m-3_s-1": 67928828374.07873,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:T18",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.28805528,
+        "population_m-3_at_Te1p5_ne1e17": 15027358360.471462,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 2.5542916752996554,
+        "ionization_flux_m-3_s-1": 38384256361.896935,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:T17",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.25395203,
+        "population_m-3_at_Te1p5_ne1e17": 5120114849.754707,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 2.4968737626617172,
+        "ionization_flux_m-3_s-1": 12784280430.16717,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D4F72",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 23.01454553,
+        "population_m-3_at_Te1p5_ne1e17": 2804189.706945062,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 59.666364589715194,
+        "ionization_flux_m-3_s-1": 167315805.4333107,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:T03",
+        "configuration": "3s.3p6",
+        "energy_eV": 13.4797526,
+        "population_m-3_at_Te1p5_ne1e17": 1524552685.7009556,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 0.10354384160468358,
+        "ionization_flux_m-3_s-1": 157858041.8062147,
+        "source_ids": [
+          "akd-research-cross-charge"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D4D52",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 22.78797918,
+        "population_m-3_at_Te1p5_ne1e17": 2547747.5796660213,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 51.30171698369095,
+        "ionization_flux_m-3_s-1": 130703825.27790985,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D2F72",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 23.162238164,
+        "population_m-3_at_Te1p5_ne1e17": 1971128.059740503,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 65.84017474280576,
+        "ionization_flux_m-3_s-1": 129779415.8937624,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D4P52",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 23.1715357,
+        "population_m-3_at_Te1p5_ne1e17": 1864851.8468994314,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 66.2495430676824,
+        "ionization_flux_m-3_s-1": 123545582.74601094,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D4F52",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 23.070289982,
+        "population_m-3_at_Te1p5_ne1e17": 1708047.4080302778,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 61.92546115980552,
+        "ionization_flux_m-3_s-1": 105771623.42508547,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D4D32",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 22.81135843,
+        "population_m-3_at_Te1p5_ne1e17": 1777257.8697316882,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 52.10757792251367,
+        "ionization_flux_m-3_s-1": 92608602.9354446,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_4D2F52",
+        "configuration": "3s2.3p4.(3P).4d",
+        "energy_eV": 23.258113744,
+        "population_m-3_at_Te1p5_ne1e17": 977267.5748441688,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 70.18588789953466,
+        "ionization_flux_m-3_s-1": 68590392.45586294,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      },
+      {
+        "state_id": "ArII:AKD87_5S2P32",
+        "configuration": "3s2.3p4.(3P).5s",
+        "energy_eV": 22.700377572,
+        "population_m-3_at_Te1p5_ne1e17": 778767.0281382926,
+        "ionization_rate_s-1_at_Te1p5_ne1e17": 48.391450186753715,
+        "ionization_flux_m-3_s-1": 37685665.849240415,
+        "source_ids": [
+          "akd87-scenario-network"
+        ]
+      }
+    ]
+  },
+  "excited_ar2_recombination_parents": {
+    "parent_count": 43,
+    "ground_parent_total_rr_rate_s-1_ref": 0.06459579364885007,
+    "ground_parent_rr_flux_m-3_s-1": 3.1570788287193372e+16,
+    "excited_parent_bound_total_flux_m-3_s-1": 39371612948.44119,
+    "bound_over_ground_flux": 1.2470899551283047e-06,
+    "bounds": [
+      {
+        "state_id": "ArII:T04",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 16.40650186,
+        "population_m-3_at_Te1p5_ne1e17": 967415653941.6554,
+        "k_apparent_upper_bound_m3_s": 0.015194100974587009,
+        "flux_upper_bound_m-3_s-1": 14699011130.385635,
+        "scale_factor_vs_ground_ref": 0.23521811740844667
+      },
+      {
+        "state_id": "ArII:T05",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 16.42557623,
+        "population_m-3_at_Te1p5_ne1e17": 598530279471.5135,
+        "k_apparent_upper_bound_m3_s": 0.011375327165057954,
+        "flux_upper_bound_m-3_s-1": 6808477747.182037,
+        "scale_factor_vs_ground_ref": 0.1761001223530978
+      },
+      {
+        "state_id": "ArII:T13",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 17.62885633,
+        "population_m-3_at_Te1p5_ne1e17": 326027585606.5516,
+        "k_apparent_upper_bound_m3_s": 0.01698209695516402,
+        "flux_upper_bound_m-3_s-1": 5536632068.828496,
+        "scale_factor_vs_ground_ref": 0.2628978760982579
+      },
+      {
+        "state_id": "ArII:T06",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 16.44411446,
+        "population_m-3_at_Te1p5_ne1e17": 418053728388.46075,
+        "k_apparent_upper_bound_m3_s": 0.007570462457391578,
+        "flux_upper_bound_m-3_s-1": 3164860055.937418,
+        "scale_factor_vs_ground_ref": 0.11719745249273436
+      },
+      {
+        "state_id": "ArII:T14",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 17.69466481,
+        "population_m-3_at_Te1p5_ne1e17": 221637810411.9526,
+        "k_apparent_upper_bound_m3_s": 0.013505661315865863,
+        "flux_upper_bound_m-3_s-1": 2993365202.2139206,
+        "scale_factor_vs_ground_ref": 0.20907957860668364
+      },
+      {
+        "state_id": "ArII:T22",
+        "configuration": "3s2.3p4.(1D).3d",
+        "energy_eV": 19.11606897,
+        "population_m-3_at_Te1p5_ne1e17": 157829583081.54688,
+        "k_apparent_upper_bound_m3_s": 0.014900907436993118,
+        "flux_upper_bound_m-3_s-1": 2351804008.317345,
+        "scale_factor_vs_ground_ref": 0.23067922221059953
+      },
+      {
+        "state_id": "ArII:T23",
+        "configuration": "3s2.3p4.(1D).3d",
+        "energy_eV": 19.11886231,
+        "population_m-3_at_Te1p5_ne1e17": 115600145000.15512,
+        "k_apparent_upper_bound_m3_s": 0.011917862065095404,
+        "flux_upper_bound_m-3_s-1": 1377706582.816877,
+        "scale_factor_vs_ground_ref": 0.184499042304244
+      },
+      {
+        "state_id": "ArII:T07",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 16.45737782,
+        "population_m-3_at_Te1p5_ne1e17": 209997469337.46127,
+        "k_apparent_upper_bound_m3_s": 0.003780558146048262,
+        "flux_upper_bound_m-3_s-1": 793907643.3532593,
+        "scale_factor_vs_ground_ref": 0.05852638279513674
+      },
+      {
+        "state_id": "ArII:T08",
+        "configuration": "3s2.3p4.(3P).4s",
+        "energy_eV": 16.64385439,
+        "population_m-3_at_Te1p5_ne1e17": 50031770176.8552,
+        "k_apparent_upper_bound_m3_s": 0.011146990759641788,
+        "flux_upper_bound_m-3_s-1": 557703679.8499265,
+        "scale_factor_vs_ground_ref": 0.17256527290674795
+      },
+      {
+        "state_id": "ArII:T15",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 17.74309101,
+        "population_m-3_at_Te1p5_ne1e17": 54098065900.69737,
+        "k_apparent_upper_bound_m3_s": 0.010085385745326095,
+        "flux_upper_bound_m-3_s-1": 545599862.684605,
+        "scale_factor_vs_ground_ref": 0.15613068863510488
+      },
+      {
+        "state_id": "ArII:T19",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.33428084,
+        "population_m-3_at_Te1p5_ne1e17": 25786949254.293125,
+        "k_apparent_upper_bound_m3_s": 0.009569787202371194,
+        "flux_upper_bound_m-3_s-1": 246775616.96192977,
+        "scale_factor_vs_ground_ref": 0.14814876730818766
+      },
+      {
+        "state_id": "ArII:T16",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 17.77579262,
+        "population_m-3_at_Te1p5_ne1e17": 22707821172.12802,
+        "k_apparent_upper_bound_m3_s": 0.006703940407534776,
+        "flux_upper_bound_m-3_s-1": 152231879.92290273,
+        "scale_factor_vs_ground_ref": 0.1037829249993915
+      },
+      {
+        "state_id": "ArII:T18",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.28805528,
+        "population_m-3_at_Te1p5_ne1e17": 15027358360.471462,
+        "k_apparent_upper_bound_m3_s": 0.006405878692129386,
+        "flux_upper_bound_m-3_s-1": 96263434.72033653,
+        "scale_factor_vs_ground_ref": 0.09916866610467635
+      },
+      {
+        "state_id": "ArII:T17",
+        "configuration": "3s2.3p4.(3P).3d",
+        "energy_eV": 18.25395203,
+        "population_m-3_at_Te1p5_ne1e17": 5120114849.754707,
+        "k_apparent_upper_bound_m3_s": 0.0032125831631670907,
+        "flux_upper_bound_m-3_s-1": 16448794.759803772,
+        "scale_factor_vs_ground_ref": 0.04973362786795454
+      },
+      {
+        "state_id": "ArII:T09",
+        "configuration": "3s2.3p4.(3P).4s",
+        "energy_eV": 16.74852891,
+        "population_m-3_at_Te1p5_ne1e17": 1309238474.9939346,
+        "k_apparent_upper_bound_m3_s": 0.007359772611283451,
+        "flux_upper_bound_m-3_s-1": 9635697.469898872,
+        "scale_factor_vs_ground_ref": 0.11393578738720968
+      }
+    ],
+    "method": "Kramers-like scaling upper bound k_bound = k_ground_total_RR * (g_parent/4) * (IP_ArI/(IP_ArI+E_parent))^3; explicit bound only, not a computed state-resolved RR rate and not entered into CR model."
+  },
+  "local_adf09_state_resolved_data_present": false,
+  "checks": {
+    "akd97_n10_19_power_law_fit": true,
+    "empirical_tail_quantified": true,
+    "focused_tail_retained_and_caveated": true,
+    "remaining_ionization_flux_reported": true,
+    "recombination_parent_bounds_reported": true,
+    "no_fabrication_claimed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "High-n RR tail is an empirical AKD-97 shell power-law extrapolation with fit-window spread and a factor-2 high-l missing-fraction estimate; it is not a FAC calculation for n>20 and is not inserted into the M9 CR model.",
+    "The M8 focused n=21..26 FAC tail remains exploratory only due to energy/threshold distortion and n>=27 unbound levels.",
+    "Excited Ar II parent recombination values are Kramers-like flux upper bounds derived from ground-parent RR normalization; they are not state-resolved rates and do not replace missing calculations.",
+    "Remaining 14 Ar II ionization gap states remain on scenario profiles; their flux share is reported, not zero-filled.",
+    "All values are theoretical research candidates; no experimental validation."
+  ],
+  "tracked_summary_note": "recombination parent bound rows trimmed to top 15; full rows in output_root/summary.json"
+}

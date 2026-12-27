@@ -245,7 +245,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         group_contrib[group] += contribution
         if frm == upper_sid or to == upper_sid:
             direct_contrib[group] += contribution
-        process_contrib.append({"process_id": pid, "group": group, "delta_rate_m3_s_at_Te1p5": float(drate), "population_contribution_m-3": contribution})
+        process_contrib.append({"process_id": pid, "group": group, "delta_frequency_s-1_at_Te1p5": float(drate), "population_contribution_m-3": contribution})
     process_contrib.sort(key=lambda item: -abs(item["population_contribution_m-3"]))
     flows5 = _upper_state_flows(m5e20, upper_sid, pops5, TE, NE)
     flows6 = _upper_state_flows(m6e20, upper_sid, pops6, TE, NE)
