@@ -105,5 +105,5 @@
 - 主要未闭合项：Ar II 剩余 14 个电离缺口态（T03 + 5 个高价 3d + 8 个 AKD87 5s/4d）、4s/4p 能量序映射待独立复核、n≥27 与高-l f/g/h/i RR 尾部、n21..26 能级/阈值畸变、M8 聚焦结构与完整 261 级/更大结构速率对照、无本地 ADF09 终态分辨数据、实验 E4–E6。
 - 全部结果为理论计算研究候选，不构成实验验证；不新增架构改造、不接实验仪器、不写 Paper。
 
-- 资产清单：17 项、468,339,183 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m8_ionization': 1, 'fac_input_script': 6, 'fac_m8_ar2_t03': 3, 'fac_m8_rr_tail': 3, 'test': 1, 'tracked_summary': 3}。
+- 资产清单：17 项、468,340,415 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；类别计数 {'cr_dataset_m8_ionization': 1, 'fac_input_script': 6, 'fac_m8_ar2_t03': 3, 'fac_m8_rr_tail': 3, 'test': 1, 'tracked_summary': 3}。
 - 证据摘要：`docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json`、`docs/CRV13_M8_RR_TAIL_SUMMARY.json`、`docs/CRV13_M8_DR_TERMINAL_CONSTRAINTS_SUMMARY.json`、`docs/CRV13_M8_ASSET_MANIFEST.json`。
