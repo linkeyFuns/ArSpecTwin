@@ -19,6 +19,8 @@ from arspectwin.atomic.kinetic_data import KineticProcess
 
 SUPPORTED_COEFFICIENT_UNITS = ("m3/s", "m6/s", "cm3/s", "cm6/s")
 UNIT_DENSITY_POWER: dict[str, int] = {"s-1": 0, "m3/s": 1, "m6/s": 2}
+MCELROY_SOURCE_ID = "mcelroy-2024-ar2-adf04"
+MCELROY_TEMPERATURE_POLICY = "mcelroy-tabulated-nodes/1"
 
 
 @dataclass(frozen=True)
@@ -100,7 +102,16 @@ def evaluate_kinetic_process(
         raise ValueError(f"empty rate applicability domain for {process.process_id}")
     tol = 1e-12 * max(abs(domain_hi), 1.0)
     in_domain = domain_lo - tol <= te <= domain_hi + tol
-    if not in_domain:
+    if process.source_id == MCELROY_SOURCE_ID:
+        if not in_domain or te not in process.grid_eV:
+            nodes = ", ".join(f"{node:g}" for node in process.grid_eV if domain_lo <= node <= domain_hi)
+            raise ValueError(
+                f"temperature {te:g} eV is not a verified McElroy temperature node; "
+                f"allowed nodes (eV): {nodes} ({MCELROY_TEMPERATURE_POLICY})"
+            )
+        coefficient = float(values[process.grid_eV.index(te)])
+        method = MCELROY_TEMPERATURE_POLICY
+    elif not in_domain:
         if not allow_extrapolation:
             raise ValueError(
                 f"temperature {te:g} eV outside rate domain [{domain_lo:g}, {domain_hi:g}] eV "

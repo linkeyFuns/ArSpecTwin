@@ -2645,7 +2645,8 @@
         "R2 same-source C10/E15/E20 truncation acceptance is bound to the current dataset hash; same-source truncation finite-domain pass count is 2/12 while source sensitivity vs M10 remains 0/12 under the frozen 2 pp/10% budget."
       ],
       "applicability_basis": "same_source_cutoff_and_solver",
-      "evidence_summary": "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json"
+      "evidence_summary": "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json",
+      "net_flux_evidence_summary": "docs/R2_FINAL_NET_FLUX_EVIDENCE.json"
     },
     {
       "model_id": "crv13_mcelroy250_internal_ar2",

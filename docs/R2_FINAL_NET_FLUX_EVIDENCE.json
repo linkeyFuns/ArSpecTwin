@@ -1,0 +1,95 @@
+{
+  "model_identity": {
+    "model_id": "crv13_mcelroy45_explicit_560",
+    "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477"
+  },
+  "rate_evaluation_policy": "mcelroy-tabulated-nodes/1",
+  "baseline": "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json",
+  "finite_domain_pass_count": 2,
+  "domain_rows": [
+    {
+      "condition": "fixed_Te1_ne1e+16",
+      "net_flux_abs_differences_m3_s": {
+        "A": 1937690161823.713,
+        "B": 909859514439.4062
+      }
+    },
+    {
+      "condition": "fixed_Te1_ne1e+17",
+      "net_flux_abs_differences_m3_s": {
+        "A": 95439442861706.69,
+        "B": 54723462708440.875
+      }
+    },
+    {
+      "condition": "fixed_Te1_ne1e+18",
+      "net_flux_abs_differences_m3_s": {
+        "A": 2545452992689040.0,
+        "B": 3475992046691960.0
+      }
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+16",
+      "net_flux_abs_differences_m3_s": {
+        "A": 213768957443729.88,
+        "B": 97488373698133.5
+      }
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+17",
+      "net_flux_abs_differences_m3_s": {
+        "A": 5961475585931712.0,
+        "B": 2989221431705928.0
+      }
+    },
+    {
+      "condition": "fixed_Te1.5_ne1e+18",
+      "net_flux_abs_differences_m3_s": {
+        "A": 1.3024819401492096e+16,
+        "B": 1.5094200445889088e+16
+      }
+    },
+    {
+      "condition": "fixed_Te2_ne1e+16",
+      "net_flux_abs_differences_m3_s": {
+        "A": 408414530357745.0,
+        "B": 198672698318767.25
+      }
+    },
+    {
+      "condition": "fixed_Te2_ne1e+17",
+      "net_flux_abs_differences_m3_s": {
+        "A": 8684230762409500.0,
+        "B": 4155617759294892.0
+      }
+    },
+    {
+      "condition": "fixed_Te2_ne1e+18",
+      "net_flux_abs_differences_m3_s": {
+        "A": 1.1627105386072448e+16,
+        "B": 1.11299338945008e+16
+      }
+    },
+    {
+      "condition": "quasineutral_Te1",
+      "net_flux_abs_differences_m3_s": {
+        "A": 13400552079.154297,
+        "B": 5348717780.422363
+      }
+    },
+    {
+      "condition": "quasineutral_Te1.5",
+      "net_flux_abs_differences_m3_s": {
+        "A": 2.2128556580940096e+16,
+        "B": 2.269345578169779e+16
+      }
+    },
+    {
+      "condition": "quasineutral_Te2",
+      "net_flux_abs_differences_m3_s": {
+        "A": 1.207251981191744e+16,
+        "B": 1.181222573936992e+16
+      }
+    }
+  ]
+}

@@ -23,6 +23,7 @@ from arspectwin.atomic.kinetic_data import (
     KineticApplicability,
     KineticUncertainty,
 )
+from arspectwin.kinetics.rate_evaluation import MCELROY_SOURCE_ID, evaluate_kinetic_process
 from arspectwin.kinetics.system import (
     FloatArray,
     PopulationConstraint,
@@ -246,15 +247,16 @@ def _build_coupled_cr_system_uncached(
         selected.add(key)
         if p.quantity not in ("maxwellian_rate", "maxwellian_three_body_rate"):
             raise ValueError(f"process requires an elementary thermal rate: {process_id}")
-        values_si = p.values_si()
-        if len(p.grid_eV) == 1:
+        if p.source_id == MCELROY_SOURCE_ID:
+            rate = evaluate_kinetic_process(p, electron_temperature_eV).coefficient_si
+        elif len(p.grid_eV) == 1:
             if electron_temperature_eV != p.grid_eV[0]:
                 raise ValueError(f"electron temperature outside process domain: {process_id}")
-            rate = float(values_si[0])
+            rate = float(p.values_si()[0])
         else:
             if not p.grid_eV[0] <= electron_temperature_eV <= p.grid_eV[-1]:
                 raise ValueError(f"electron temperature outside process domain: {process_id}")
-            rate = float(np.interp(electron_temperature_eV, p.grid_eV, values_si))
+            rate = float(np.interp(electron_temperature_eV, p.grid_eV, p.values_si()))
         if p.applicability is not None:
             _check_applicability(
                 p.applicability, electron_temperature_eV, electron_density_m3, process_id,

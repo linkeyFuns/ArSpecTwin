@@ -18,23 +18,11 @@ from arspectwin.simulate.cr_research import CRResearchRequest
 from backend.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
-TRACKED = ROOT / "docs/R2_INTEGRATION_SUMMARY.json"
 MODEL_ID = "crv13_mcelroy45_explicit_560"
 INTERNAL_MODEL_ID = "crv13_mcelroy250_internal_ar2"
 BUNDLES = ROOT / "outputs/r2_mcelroy_release/bundles"
 SHA45 = "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477"
 SHA250 = "79663419585fe603288ca23ca4b231e3478c4110dc78f974b7dcb13b6a4c4179"
-COMPARE_FIELDS = (
-    "model_id", "model_version", "dataset_sha256", "dataset_schema_version", "snapshot_id",
-    "source_versions", "asset_resolution_mode", "condition_identity", "observation_identity",
-    "applicability_status", "applicability_basis", "truncation_passed", "adjacent_update_passed",
-    "observed_truncation_differences", "observed_net_flux_abs_differences_m3_s", "failed_criteria",
-    "warnings", "ne_m3", "solver_acceptance", "full_matrix_normalized_residual",
-    "total_density_relative_error", "fractions", "populations_m3", "line_count", "lines",
-    "key_lines", "main_lines", "model_scope", "license_access", "theory_wavelength_nm",
-    "theory_radiance_W_m2_sr_nm", "instrument_pixel_nm", "instrument_expected_counts",
-    "instrument_saturated_pixels", "visible_line_radiance_W_m2_sr", "full_line_radiance_W_m2_sr",
-)
 
 
 def _cli_prefix() -> list[str]:
@@ -52,11 +40,16 @@ def _run(args: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> su
     )
 
 
-def _clean_result(result: dict[str, Any]) -> dict[str, Any]:
-    return {key: result.get(key) for key in COMPARE_FIELDS}
-
-
-def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
+def run_study(*, browser_e2e: bool = False, log_dir: Path | None = None) -> dict[str, Any]:
+    parent = ROOT / "reports/r2-final-freeze" if log_dir is None else log_dir
+    parent.mkdir(parents=True, exist_ok=True)
+    logs = Path(tempfile.mkdtemp(prefix="integration-", dir=parent.resolve()))
+    (logs / "run-context.txt").write_text(
+        f"Interpreter: {sys.executable}\n"
+        f"Commit: {_run(['git', 'rev-parse', 'HEAD'], cwd=ROOT).stdout.strip()}\n",
+        encoding="utf-8",
+    )
+    browser_result: dict[str, Any] | None = None
     missing_bundles = [str(BUNDLES / mid) for mid in (MODEL_ID, INTERNAL_MODEL_ID) if not (BUNDLES / mid / "BUNDLE_MANIFEST.json").is_file()]
     if missing_bundles:
         raise FileNotFoundError("R2 local model bundles missing; run scripts.build_mcelroy_ar2_data_product first: " + "; ".join(missing_bundles))
@@ -73,6 +66,7 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
             ], cwd=work)
             if restored.returncode != 0:
                 raise RuntimeError(f"cr-restore failed for {model_id}: {restored.stderr[-500:]}")
+            (logs / f"{model_id}-restore.json").write_text(restored.stdout, encoding="utf-8")
             receipt = json.loads(restored.stdout)
             restore_access[model_id] = {
                 "restore_mode": receipt["restored"]["restore_mode"],
@@ -118,16 +112,41 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
             if api_resp.status_code != 200:
                 raise RuntimeError(f"API research failed: {api_resp.text[:500]}")
             api_result = api_resp.json()
-            mismatches = [
-                key for key in COMPARE_FIELDS
-                if _clean_result(cli_result).get(key) != api_result.get(key)
-            ]
+            mismatches = sorted(
+                key for key in (cli_result.keys() | api_result.keys()) - {"timings_s"}
+                if key not in cli_result or key not in api_result or cli_result[key] != api_result[key]
+            )
+            (logs / "cli.log").write_text(cli_proc.stdout + cli_proc.stderr, encoding="utf-8")
+            (logs / "api-result.json").write_bytes(api_resp.content)
+            (logs / "cli-result.json").write_bytes(cli_out.read_bytes())
+            off_grid_checks = {}
+            for model_id in (MODEL_ID, INTERNAL_MODEL_ID):
+                for te in (1.3, 1.7):
+                    rejection = client.post("/api/scene-lab/virtual/coupled-cr/research", json={
+                        "model_id": model_id, "mode": "fixed_ne", "te_eV": te, "ne_m3": 1e17,
+                    })
+                    output = work / "off-grid.json"
+                    rejected_cli = _run(cli + [
+                        "cr-research", "--model-id", model_id, "--asset-root", str(asset_root),
+                        "--mode", "fixed_ne", "--te", str(te), "--ne", "1e17", "--out", str(output),
+                    ], cwd=work)
+                    message = "not a verified McElroy temperature node"
+                    off_grid_checks[f"{model_id}@{te}"] = {
+                        "passed": rejection.status_code == 422 and message in rejection.text
+                        and rejected_cli.returncode != 0 and message in rejected_cli.stderr and not output.exists(),
+                        "api_status": rejection.status_code, "api_body": rejection.json(),
+                        "cli_exit": rejected_cli.returncode, "cli_stderr": rejected_cli.stderr,
+                    }
+            internal_out = work / "internal_result.json"
             internal_proc = _run(cli + [
                 "cr-research", "--model-id", INTERNAL_MODEL_ID, "--asset-root", str(asset_root),
                 "--mode", "fixed_ne", "--te", "1.5", "--ne", "1e17", "--total", "3e17",
-                "--out", str(work / "internal_result.json"),
+                "--out", str(internal_out),
             ], cwd=work)
-            internal_result = json.loads((work / "internal_result.json").read_text(encoding="utf-8")) if internal_proc.returncode == 0 else None
+            internal_result = json.loads(internal_out.read_text(encoding="utf-8")) if internal_proc.returncode == 0 else None
+            if internal_result is not None:
+                (logs / "internal-cli-result.json").write_bytes(internal_out.read_bytes())
+            (logs / "internal-cli.log").write_text(internal_proc.stdout + internal_proc.stderr, encoding="utf-8")
             # Explicit rejection checks (no silent fallback).
             missing_root = root / "empty_root"
             missing_root.mkdir()
@@ -155,22 +174,29 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
         missing_cli = _run(cli + ["cr-research", "--model-id", MODEL_ID, "--asset-root", str(missing_root), "--mode", "fixed_ne", "--te", "2.0", "--ne", "1e18", "--out", str(work / "missing_cli.json")], cwd=work)
         hash_cli = _run(cli + ["cr-research", "--model-id", MODEL_ID, "--asset-root", str(bad_root), "--mode", "fixed_ne", "--te", "2.0", "--ne", "1e18", "--out", str(work / "hash_cli.json")], cwd=work)
         temp_cli = _run(cli + ["cr-research", "--model-id", MODEL_ID, "--asset-root", str(asset_root), "--mode", "fixed_ne", "--te", "0.5", "--ne", "1e18", "--out", str(work / "temp_cli.json")], cwd=work)
-    browser_result: dict[str, Any] | None = None
-    if browser_e2e:
-        env = os.environ.copy()
-        env.pop("ARSPECTWIN_CR_ASSET_ROOT", None)
-        proc = subprocess.run(
-            ["npm.cmd" if os.name == "nt" else "npm", "run", "test:e2e", "--", "e2e/r2_mcelroy_real.spec.ts"],
-            cwd=ROOT / "frontend", env=env, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=300,
-        )
-        browser_result = {
-            "test_file": "frontend/e2e/r2_mcelroy_real.spec.ts",
-            "command": "npm run test:e2e -- e2e/r2_mcelroy_real.spec.ts",
-            "returncode": proc.returncode,
-            "passed": proc.returncode == 0,
-            "output_tail": ((proc.stdout or "") + "\n" + (proc.stderr or "")).replace(str(ROOT), "<repo>").strip().splitlines()[-8:],
-        }
+        if browser_e2e:
+            env = {
+                "ARSPECTWIN_CR_ASSET_ROOT": str(asset_root),
+                "ARSPECTWIN_R2_CLI_RESULT": str(cli_out),
+                "ARSPECTWIN_R2_INTERNAL_CLI_RESULT": str(internal_out),
+                "PLAYWRIGHT_JSON_OUTPUT_FILE": str(logs / "playwright.json"),
+            }
+            command = [
+                "npm.cmd" if os.name == "nt" else "npm", "run", "test:e2e",
+                "--", "e2e/r2_mcelroy_real.spec.ts", "--reporter=line,json",
+            ]
+            proc = _run(command, cwd=ROOT / "frontend", env=env)
+            (logs / "playwright.stdout.log").write_text(proc.stdout, encoding="utf-8")
+            (logs / "playwright.stderr.log").write_text(proc.stderr, encoding="utf-8")
+            report_path = logs / "playwright.json"
+            stats = json.loads(report_path.read_text(encoding="utf-8"))["stats"] if report_path.is_file() else {}
+            browser_result = {
+                "test_file": "frontend/e2e/r2_mcelroy_real.spec.ts",
+                "returncode": proc.returncode,
+                "stats": stats,
+                "passed": proc.returncode == 0 and stats.get("expected") == 1
+                and all(stats.get(key) == 0 for key in ("unexpected", "skipped", "flaky")),
+            }
     checks = {
         "bundles_restored_from_explicit_bundle_into_clean_temp_asset_root": all(
             item["restore_mode"] == "explicit_bundle_copy" and item["explicit_asset_root"] is True and item["verified"] and item["provenance_restored"]
@@ -187,11 +213,13 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
         "unknown_model_rejected_explicitly": unknown_resp.status_code == 422 and "unknown CR research model id" in unknown_resp.text,
         "illegal_temperature_rejected_explicitly": invalid_temp_resp.status_code == 422 and "outside hard domain" in invalid_temp_resp.text and nonpositive_temp_resp.status_code == 422 and temp_cli.returncode != 0 and "outside hard domain" in temp_cli.stderr,
         "internal_model_quasineutral_rejected_explicitly": internal_quasi_resp.status_code == 422 and "not supported" in internal_quasi_resp.text,
+        "off_grid_cli_and_api_rejected_for_both_models": all(row["passed"] for row in off_grid_checks.values()),
         "browser_workbench_real_asset_verified": browser_result is not None and browser_result["passed"] is True if browser_e2e else False,
     }
     summary = {
         "milestone": "R2 clean-environment bundle restore and CLI/API/browser workbench real-asset consistency verification",
-        "date": "2026-12-27", "research_only": True, "production_admission": False,
+        "research_only": True, "production_admission": False,
+        "logs": str(logs),
         "evidence_layers": {
             "independent_directory_reproduction": "bundle copied/restored into external system temp asset root and temp cwd; CLI cr-research ran with explicit --asset-root",
             "local_real_data_tests": "real McElroy45 560-state and 250-state internal assets verified; no mock/synthetic result used",
@@ -235,6 +263,7 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
             "warnings": internal_result["warnings"] if internal_result else None,
         },
         "browser_workbench_e2e": browser_result,
+        "off_grid_checks": off_grid_checks,
         "checks": checks,
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
@@ -243,25 +272,24 @@ def run_study(*, browser_e2e: bool = False) -> dict[str, Any]:
             "Default crv12_306state remains unchanged.",
         ],
     }
-    write_json_path = ROOT / "outputs/r2_mcelroy_release/r2_integration_summary.json"
-    write_json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    TRACKED.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (logs / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser-e2e", action="store_true")
+    parser.add_argument("--log-dir", type=Path)
     args = parser.parse_args()
-    summary = run_study(browser_e2e=args.browser_e2e)
+    summary = run_study(browser_e2e=args.browser_e2e, log_dir=args.log_dir)
     print(json.dumps({
-        "status": summary["status"], "checks": summary["checks"],
+        "status": summary["status"], "checks": summary["checks"], "logs": summary["logs"],
         "restore_checks": summary["restore_checks"],
         "same_condition": summary["same_condition"],
         "rejection_checks": summary["rejection_checks"],
         "browser_workbench_e2e": None if summary["browser_workbench_e2e"] is None else {k: v for k, v in summary["browser_workbench_e2e"].items() if k != "output_tail"},
     }, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if summary["status"] == "PASS_RESEARCH_CANDIDATE" else 1
 
 
 if __name__ == "__main__":
