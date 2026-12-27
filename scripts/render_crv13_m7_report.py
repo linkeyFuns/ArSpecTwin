@@ -158,7 +158,7 @@ def main() -> int:
     ]
     lines += _table(["分组", "对 Δn 的贡献 (m^-3)"], [[k, f"{v:+.4e}"] for k, v in line_dec["group_contributions_m3"].items()])
     lines += ["前 10 条过程（精确伴随线性响应分解）：", ""]
-    lines += _table(["过程", "分组", "Te1.5 速率差 (m^3/s)", "布居贡献 (m^-3)"], [[p["process_id"], p["group"], f"{p['delta_rate_m3_s_at_Te1p5']:.3e}", f"{p['population_contribution_m-3']:+.4e}"] for p in line_dec["top_processes"][:10]])
+    lines += _table(["过程", "分组", "Te1.5 频率差 (s^-1)", "布居贡献 (m^-3)"], [[p["process_id"], p["group"], f"{p['delta_frequency_s-1_at_Te1p5']:.3e}", f"{p['population_contribution_m-3']:+.4e}"] for p in line_dec["top_processes"][:10]])
     gross_delta = line["gross_term_deltas"]
     lines += [
         f"- 上能级总流入/流出（M5→M6）：激发流入 {line['upper_state_decomposition']['m5_upper_flows'].get('in_excitation', 0.0):.3e}→{line['upper_state_decomposition']['m6_upper_flows'].get('in_excitation', 0.0):.3e} m^-3 s^-1，辐射级联流入 {line['upper_state_decomposition']['m5_upper_flows'].get('in_radiative_cascade', 0.0):.3e}→{line['upper_state_decomposition']['m6_upper_flows'].get('in_radiative_cascade', 0.0):.3e}，自发辐射流出 {line['upper_state_decomposition']['m5_upper_flows'].get('out_radiative_spontaneous', 0.0):.3e}→{line['upper_state_decomposition']['m6_upper_flows'].get('out_radiative_spontaneous', 0.0):.3e}；gross 总源项差（高态激发/低态/复合/电离）见摘要 JSON（{', '.join(f'{k}:{v:+.2e}' for k, v in list(gross_delta.items())[:6])}）。",

@@ -108,9 +108,8 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
             frm, to = proc.from_level_id, proc.to_level_id
             if frm not in state_to_super and to not in state_to_super:
                 continue
-            weight = deg[frm] / group_deg[state_to_super[frm]] if frm in state_to_super else 1.0
             m_from, m_to = state_to_super.get(frm, frm), state_to_super.get(to, to)
-            wflux = weight * flux
+            wflux = flux
             if m_from == m_to:
                 internal_count += 1
                 internal_flux += wflux
@@ -167,7 +166,7 @@ def run_study(run_id: str | None = None) -> dict[str, Any]:
         "status": "PASS_RESEARCH_CANDIDATE" if all(checks.values()) else "CHECK",
         "limitations": [
             "The statistical-weight reduced model remains a structural approximation; exact elimination is the reference for model reduction error, while explicit M7E20 is the primary physical evidence.",
-            "Lost exchange flux is estimated with explicit steady-state populations and source-state statistical weights at key conditions; it is not a full nonlinear reduced-model error decomposition.",
+            "Lost exchange flux is estimated directly from explicit steady-state populations and explicit process rates (no extra statistical-weight multiplication) at key conditions; it is not a full nonlinear reduced-model error decomposition.",
             "All values are theoretical research candidates; no experimental validation.",
         ],
     }

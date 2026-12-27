@@ -4740,3 +4740,19 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 ### 接续计划
 - 任务与起始提交：M8 码与证据固定提交 ef982ba（二次只读复核 APPROVE；后续文档/清理提交同步）｜全新只读会话（模型 ID 由接手者核实）｜只读复核与定向测试｜选择理由：新 FAC 电离数据、RR 尾部畸变与 DR 终态约束有科学风险，需核对映射、TBR、归一化、报告/资产与文档并闭合 Critical/Required｜交付与验收：固定提交复审记录、Ruff/mypy/定向 pytest/verify_textbook/全量 CI 等价测试一致；下一步进入 M9 完整结构复核、剩余 Ar II 电离/高-l 尾部与完整 CR 稳态、瞬态和光谱验收；不自动合并、不宣称 v1.3 收敛。
 
+
+## 2026-12-27 CR v1.3 M9 Ar I/Ar II 闭合可用版
+
+### 改动
+- 新增 M9 FAC 输入 `scripts/fac_inputs/crv13_m9_ce_spd_within_fullband.py` 与运行脚本；分析脚本 `run_crv13_m9_ionization_branch_tbr.py`、`run_crv13_m9_spd_internal_priority.py`、`run_crv13_m9_tail_recombination.py`、`run_crv13_m9_dr_sensitivity.py`、`run_crv13_m9_acceptance.py`、`run_crv13_m9_release.py`、`run_crv13_m9_assets.py`、`render_crv13_m9_report.py` 与 `tests/test_crv13_m9_closure.py`；修正 M7 单位/重复加权与 M8 便携/本地验收拆分。
+### 能力
+- 建立唯一 M9 560 态/260,051 过程显式研究候选（分支电离/TBR + 同 n 完整带替换），完成尾部/复合缺口量化、DR 额外敏感性、12 工况+离网格+瞬态验收、模型注册/隔离恢复/统一入口端到端示例与资产清单。
+### 命令与结果
+- M9-01 M7 摘要重算/测试/资产 PASS；M9-03 分支 TBR PASS（105+105，替换 63+63；9/105 无块零值已披露）；M9-02 PASS（同 n 3,250 对完整带替换，模型 SHA `f1d190bb88d346722b7d862418c4d3f503e777c5ae3851c10a227c206b5e8dcd`）；M9-03 尾部/复合 PASS；M9 DR D PASS（守恒 1.5e-14）；M9-04 PASS（12/12 vs M8，公平 A/B 4/12、4/12）；M9-05 发布/隔离恢复/统一入口 PASS；资产 42 项/504,275,624 字节。
+- M7–M9 closure tests 23 passed（M9 9、M7 8、M8 6，含本地资产校验）；ruff 全通过、mypy 533 文件 0 问题、架构守卫 19/19、教材检查通过；全量 CI 等价 pytest 3971 passed、1 failed（test_m1_recovery_results_browser.py::test_http_read_only_headers_byte_exact_download_and_origin 套接字超时，单独复跑 1 passed）、38 skipped、422 deselected、6 warnings（1370.75 s）；二次独立只读复审 APPROVE。
+### 科学影响
+- 分支电离/TBR 对 M8 最大影响 2.43e-08 pp；同 n 完整带替换对前置模型最大 0.03347 pp（判据全过）；M9 vs M8 12 工况 12/12；跨 n 13,520 对仍 focused；RR 尾部经验占 tier15 0.686%；剩余 14 电离缺口通量 7.17%；43 复合母态上界/基态 RR 1.25e-06；DR D 情景最大电荷变化 0.169 pp；默认仍 crv12_306state。
+### 已知问题与未运行项
+- 跨 n s/p/d 13,520 对完整带重算、14 个 Ar II 电离缺口态、43 个激发母态态分辨 RR/DR、n>20/高-l 尾部、DR 态分辨与实验 E4–E6 未闭合；连续域未由 12 工况推断；M9 为研究候选非默认。
+### 接续计划
+- 任务与起始提交：M9 提交与证据（独立只读审查后固定）｜全新只读会话｜只读复核与定向测试｜核对 M9 分支/TBR、完整带替换、DR/尾部、验收、注册/隔离恢复/资产哈希及 M7 修正；下一轮优先跨 n 高 flux 对完整带重算、剩余 14 个电离态与 43 个复合母态数据，不自动合并、不宣称 v1.3 收敛。

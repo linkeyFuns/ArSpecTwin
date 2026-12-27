@@ -7,7 +7,7 @@
 - M7-01 模型科学对照：从 M6E20 修复旧 38 对反转能量序详细平衡后得到 M7E20_fliprepaired，并直接裁剪 C10（300 态、61993 过程）与 E15（430 态、101513 过程）；M7E15/C10 全部公共能级、跃迁与过程数值与父模型逐条一致。旧 38 对修复在 12 工况的最大影响：E20 分数变化 0.0069 pp、可见谱线相对变化 0.0067%、净高态率 0.169%；E15 对应最大 0.0078 pp / 0.0074% / 0.332%，全部 12 工况满足判据。
 - M7-02 剩余 FAC 碰撞计算：共装配 42,567 对新增碰撞对（85,134 条激发/退激发过程；类别 fgspd_remaining=24960, spd_internal_cross=13520, spd_internal_within=3250, fg_same_config=792, low_missing=45）。剩余 FG 组态↔全部 s/p/d 配对 24960/24960；s/p/d 段内跨 n 13520/13519（13520 完整；期望差全部来自 19p/20p J=0 基组重映射）；s/p/d 同 n 组内（含同组态/不同 l）3250/3251（3250 完整；同上）低态缺口新增 45 对（45 对为 4p–4p 同组态；4s→FG 的 14 对基准缺失对在 FAC low_fg 中无正速率块，按选择定则/零速率记录，未伪造），剩余 15 对（4s(J=0)→FG 14 对 + 4s–4p 1 对）；FG 同组态 792 对已独立计算并装配 792/792。新模型过程数：M7E20 259967、M7E15 144917、M7R20 66673、M7R15 65161。
 - M7-03 主要阻塞谱线定位：Te=1.5 eV、ne=10^17 m^-3 下 M5E20→M6E20 变化最大的可见主非弱线为 `rad:ArI:T12->ArI:T04`（3s2.3p5.(2P*<1/2>).4p → 3s2.3p5.(2P*<1/2>).4s），辐射亮度由 1.7982e-05 变为 2.4519e-05 W m^-2 sr^-1，相对变化 +36.352%。精确伴随线性响应分解（总和与上能级布居变化一致）：`crv13_m6_fac_excitation:ArI:T04->ArI:T12` 单条过程贡献 3.5556e+08 m^-3（占 Δn 的 100.6%），分组贡献 m6_low +3.5317e+08、m6_fg_internal -3.9249e+07、m6_spd_cross +3.9069e+07；阻塞不是高态碰撞或级联再电离主导，而是 M6 新增低态 4s→4p 缺失激发通道直接驱动 ArI:T04→T12。
-- M7-04 约化与物理验收：M7E20 显式仍作为主证据；精确消元参照复现显式（全部工况最大相对布居差 <1e-8，最高 4.64e-10）；统计权重约化 R20 相对显式的关键工况最大电荷分数差 1.5850 pp（Te1.5 ne1e17 ArI +1.585 pp、可见谱线 |Δ| 1.99%、净高态率 |Δ| 54.91%，低密度净高态率判据未过；ne1e18 与准中性全部判据通过）；超能级聚合丢失的显式碰撞交换通量份额在关键工况为 fixed_Te1.5_ne1e+16=0.001%, fixed_Te1.5_ne1e+17=0.003%, fixed_Te1.5_ne1e+18=0.007%, quasineutral_Te1.5=0.007%（内部过程 12,740 条+方向冲突 23,094 条显式过程，对应 350 个聚合方向冲突键）。因此发布决定：`KEEP_EXPLICIT_AS_PRIMARY_EVIDENCE_REDUCED_NOT_FOR_LOW_DENSITY_ACCEPTANCE`。
+- M7-04 约化与物理验收：M7E20 显式仍作为主证据；精确消元参照复现显式（全部工况最大相对布居差 <1e-8，最高 4.64e-10）；统计权重约化 R20 相对显式的关键工况最大电荷分数差 1.5850 pp（Te1.5 ne1e17 ArI +1.585 pp、可见谱线 |Δ| 1.99%、净高态率 |Δ| 54.91%，低密度净高态率判据未过；ne1e18 与准中性全部判据通过）；超能级聚合丢失的显式碰撞交换通量份额在关键工况为 fixed_Te1.5_ne1e+16=0.036%, fixed_Te1.5_ne1e+17=0.104%, fixed_Te1.5_ne1e+18=0.271%, quasineutral_Te1.5=0.241%（内部过程 12,740 条+方向冲突 23,094 条显式过程，对应 350 个聚合方向冲突键）。因此发布决定：`KEEP_EXPLICIT_AS_PRIMARY_EVIDENCE_REDUCED_NOT_FOR_LOW_DENSITY_ACCEPTANCE`。
 - M7-04 高精度对照与 Ar II 数据准备：261 级完整 ground+n=11–20 s/p/d 结构对 15d→16p（120 对）与 15p→16s（40 对）高精度重算；与 M6 分块 spd4 结构（非 M7 新 focused 结构）比较，全网格最大相对差异 252.94 / 117.54 来自能隙约 0.176 eV / 0.179 eV 的普通 Rydberg 对（不在 <0.01 eV 近简并子集内），近简并对（sample0 64 对、sample1 20 对）网格最大相对差异为 8.15 / 2.38；表明结构敏感性不限于近简并，且 M7 新增 focused 结构速率尚未经完整结构高精度核验。Ar II 数据准备记录：45 个 Ar II 态中有专用截面来源 10 个、仅场景/拟合来源缺口 35 个；Ar II→Ar I 复合仅来自 ArII:T01, ArII:T02，其余 43 个激发态母态缺失，n>20 尾部与 DR 终态分布尚未闭合。
 - M7-05 12 工况回归（原 2pp/10% 预算不变）：M6→M7 显式 Te1.5 ne1e17 ArI 变化 +7.137 pp、Te1.5 ne1e18 +1.882 pp、准中性 +2.490 pp；公平 A 段（M7C10→M7E15）显式 4/12，公平 B 段显式 4/12、约化 3/12，两段联合显式 4/12。Te1.5 ne1e17 仍为阻塞工况；未调整阈值，仍保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`，不宣称 v1.3 收敛。
 - 边际通道归因（Te1.5 ne1e17，相对 M6E20）：spd_internal（段内跨 n+同 n，16,770 对）累加 ArI +6.992 pp（本批增量 6.985 pp），是 M6→M7 变化主因；FGSPD 累加至 +7.144 pp（增量 0.152 pp），FG same-config 后 +7.137 pp；旧 38 对修复 +0.0069 pp、低态 4p–4p 增量 0.0001 pp。
@@ -95,7 +95,7 @@
 
 前 10 条过程（精确伴随线性响应分解）：
 
-| 过程 | 分组 | Te1.5 速率差 (m^3/s) | 布居贡献 (m^-3) |
+| 过程 | 分组 | Te1.5 频率差 (s^-1) | 布居贡献 (m^-3) |
 |---|---|---|---|
 | crv13_m6_fac_excitation:ArI:T04->ArI:T12 | m6_low | 9.491e+04 | +3.5556e+08 |
 | crv13_m6_fac_deexcitation:ArI:CRV13_16p_tj0_r0->ArI:CRV13_15d_tj2_r1 | m6_spd_cross | 2.456e+09 | -3.0651e+07 |
@@ -134,10 +134,10 @@
 
 | 工况 | 内部过程丢失通量份额 | 内部过程数 | 方向冲突丢失份额 | 方向冲突过程数 | 总丢失份额 |
 |---|---|---|---|---|---|
-| fixed_Te1.5_ne1e+16 | 0.000% | 12740 | 0.001% | 23094 | 0.001% |
-| fixed_Te1.5_ne1e+17 | 0.001% | 12740 | 0.002% | 23094 | 0.003% |
-| fixed_Te1.5_ne1e+18 | 0.002% | 12740 | 0.005% | 23094 | 0.007% |
-| quasineutral_Te1.5 | 0.002% | 12740 | 0.005% | 23094 | 0.007% |
+| fixed_Te1.5_ne1e+16 | 0.010% | 12740 | 0.026% | 23094 | 0.036% |
+| fixed_Te1.5_ne1e+17 | 0.033% | 12740 | 0.071% | 23094 | 0.104% |
+| fixed_Te1.5_ne1e+18 | 0.090% | 12740 | 0.182% | 23094 | 0.271% |
+| quasineutral_Te1.5 | 0.079% | 12740 | 0.161% | 23094 | 0.241% |
 
 小样本高精度 FAC 对照（261 级完整 n=11–20 s/p/d 结构 vs M6 分块结构）：
 
@@ -211,5 +211,5 @@ M7 通道批次边际影响（显式，相对 M6E20；关键工况 Te1.5 ne1e17�
 - 未闭合边界：Ar II 激发态电离专用数据缺口、RR/DR 尾部 n>20、DR 终态分布约束、高精度完整结构（含低态与高角动量组态）速率对照、低态剩余 15 对（14 对 4s(J=0)→FG 无正速率块 + 1 对 4s–4p 零速率）、统计权重约化的低密度处理与实验验证；M6E20（冻结）仍保留原 38 个继承反转块作为已知问题单列，M7 只在新 M7 模型修复。
 - 全部结果为理论计算研究候选，不构成实验验证；不新增架构改造、不接实验仪器、不写 Paper。
 
-- 资产清单：221 项、1,737,782,839 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；含 M7 统一模型 5 个、M7-01 对照模型 3 个、FAC 源结构 lev/basis/cer 与摘要/脚本（类别计数 {'cr_dataset_control': 3, 'cr_dataset_unified': 5, 'fac_input_script': 18, 'fac_m7_fg_same': 36, 'fac_m7_fgspd': 48, 'fac_m7_highprec': 6, 'fac_m7_low': 6, 'fac_m7_spd_internal_cross': 60, 'fac_m7_spd_internal_within': 30, 'tracked_summary': 9}）。
+- 资产清单：221 项、1,737,782,914 字节，隔离恢复 SHA-256 全部一致（PASS_RESEARCH_CANDIDATE）；含 M7 统一模型 5 个、M7-01 对照模型 3 个、FAC 源结构 lev/basis/cer 与摘要/脚本（类别计数 {'cr_dataset_control': 3, 'cr_dataset_unified': 5, 'fac_input_script': 18, 'fac_m7_fg_same': 36, 'fac_m7_fgspd': 48, 'fac_m7_highprec': 6, 'fac_m7_low': 6, 'fac_m7_spd_internal_cross': 60, 'fac_m7_spd_internal_within': 30, 'tracked_summary': 9}）。
 - 证据摘要：`docs/CRV13_M7_MODEL_CONTROL_SUMMARY.json`、`docs/CRV13_M7_LINE_BLOCKING_SUMMARY.json`、`docs/CRV13_M7_UNIFIED_ASSEMBLY_SUMMARY.json`、`docs/CRV13_M7_HIGHPREC_CHECK_SUMMARY.json`、`docs/CRV13_M7_EXACT_REDUCTION_SUMMARY.json`、`docs/CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json`、`docs/CRV13_M7_AR2_TAIL_PREPARATION_SUMMARY.json`、`docs/CRV13_M7_REGRESSION_SUMMARY.json`、`docs/CRV13_M7_NEAR_DEGENERATE_SENSITIVITY_SUMMARY.json`、`docs/CRV13_M7_ASSET_MANIFEST.json`。

@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M7 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "6c1371476e41",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m7_assets-6c1371476e41",
-  "elapsed_s": 6.361320800031535,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m7_assets-6c1371476e41/restored_asset_root",
+  "run_id": "28ddf4fc8dfb",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m7_assets-28ddf4fc8dfb",
+  "elapsed_s": 5.486615200003143,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m7_assets-28ddf4fc8dfb/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
   "asset_count": 221,
-  "total_bytes": 1737782839,
+  "total_bytes": 1737782914,
   "kind_counts": {
     "cr_dataset_control": 3,
     "cr_dataset_unified": 5,
@@ -36,10 +36,10 @@
       "asset_id": "summary:CRV13_M7_LINE_BLOCKING_SUMMARY.json",
       "path": "docs/CRV13_M7_LINE_BLOCKING_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "325cc28b8fbb13e0211120e53e82018e2a449272b82355ec36878dc60b9865a8",
-      "bytes": 14690,
+      "sha256": "d31bff52b4e2df544a182259f861c87757973b0c0e855a886f8fed479b9d35ac",
+      "bytes": 14771,
       "canonical_relpath": "tracked_summary/CRV13_M7_LINE_BLOCKING_SUMMARY.json",
-      "restored_sha256": "325cc28b8fbb13e0211120e53e82018e2a449272b82355ec36878dc60b9865a8",
+      "restored_sha256": "d31bff52b4e2df544a182259f861c87757973b0c0e855a886f8fed479b9d35ac",
       "restore_verified": true
     },
     {
@@ -76,10 +76,10 @@
       "asset_id": "summary:CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
       "path": "docs/CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
       "kind": "tracked_summary",
-      "sha256": "587785666a32c627af00d74f06a118b34f177e8d6fce5594be66a32c0ee2ae52",
-      "bytes": 8134,
+      "sha256": "c1e098cb59a1aa0dd7fb3ee0141d39a3c0ff190bdae465b26004e7225406ed8d",
+      "bytes": 8183,
       "canonical_relpath": "tracked_summary/CRV13_M7_REDUCTION_VALIDATION_SUMMARY.json",
-      "restored_sha256": "587785666a32c627af00d74f06a118b34f177e8d6fce5594be66a32c0ee2ae52",
+      "restored_sha256": "c1e098cb59a1aa0dd7fb3ee0141d39a3c0ff190bdae465b26004e7225406ed8d",
       "restore_verified": true
     },
     {
@@ -2156,10 +2156,10 @@
       "asset_id": "script:scripts/run_crv13_m7_line_blocking.py",
       "path": "scripts/run_crv13_m7_line_blocking.py",
       "kind": "fac_input_script",
-      "sha256": "bac855ad26972dc3031886d7fbcbba169176600edc4c2dab1b7349d38095d667",
-      "bytes": 17091,
+      "sha256": "22c32ce0ced0e677db57215569ccc68b16f02daac03df3965e75ff2802003202",
+      "bytes": 17095,
       "canonical_relpath": "fac_input_script/run_crv13_m7_line_blocking.py",
-      "restored_sha256": "bac855ad26972dc3031886d7fbcbba169176600edc4c2dab1b7349d38095d667",
+      "restored_sha256": "22c32ce0ced0e677db57215569ccc68b16f02daac03df3965e75ff2802003202",
       "restore_verified": true
     },
     {
@@ -2186,10 +2186,10 @@
       "asset_id": "script:scripts/run_crv13_m7_reduction_validation.py",
       "path": "scripts/run_crv13_m7_reduction_validation.py",
       "kind": "fac_input_script",
-      "sha256": "4559dcbb89e76381a4e6ff7fcec55da28d316e8b21b85cbf0707138ebed8843a",
-      "bytes": 10843,
+      "sha256": "2b2cba0f58db82906f8447110b9c00cbe588b2b5719ad2fe4a3abc8391aef115",
+      "bytes": 10781,
       "canonical_relpath": "fac_input_script/run_crv13_m7_reduction_validation.py",
-      "restored_sha256": "4559dcbb89e76381a4e6ff7fcec55da28d316e8b21b85cbf0707138ebed8843a",
+      "restored_sha256": "2b2cba0f58db82906f8447110b9c00cbe588b2b5719ad2fe4a3abc8391aef115",
       "restore_verified": true
     },
     {
@@ -2226,10 +2226,10 @@
       "asset_id": "script:scripts/render_crv13_m7_report.py",
       "path": "scripts/render_crv13_m7_report.py",
       "kind": "fac_input_script",
-      "sha256": "5fe573030fd43f03433a307b705fd9af934e46373248603c80b5024c9c09a03e",
-      "bytes": 36587,
+      "sha256": "52069d0adfd3a989a598ac6b8370a2a450edd6d0b0170534692de2bbe0df6e68",
+      "bytes": 36590,
       "canonical_relpath": "fac_input_script/render_crv13_m7_report.py",
-      "restored_sha256": "5fe573030fd43f03433a307b705fd9af934e46373248603c80b5024c9c09a03e",
+      "restored_sha256": "52069d0adfd3a989a598ac6b8370a2a450edd6d0b0170534692de2bbe0df6e68",
       "restore_verified": true
     }
   ],

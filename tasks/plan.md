@@ -1516,3 +1516,9 @@ PR #44 已推送创建，`2b05d7b` 常规 CI run `50696895743` 通过（quality 
 - 范围：M8-01 用本地密网格 FAC CI 闭合 Ar II 4s/4p 激发态电离缺口态 21/35 并重建 63 条配对 TBR（T03 探针拒绝）；M8-02 FAC 高 n RR 尾部 n=21..26 s/p/d 归一化与数值边界记录；M8-03 DR 终态总通量约束与终态分配敏感性；关键工况回归、报告/测试/资产。
 - 验收：`docs/CRV13_M8_*_SUMMARY.json`、`docs/CRV13_M8_ASSET_MANIFEST.json`、`docs/CRV13_M8_REPORT.zh.md`、`tests/test_crv13_m8_closure.py`；原 2pp/10% 判据不变，不升级默认模型、不宣称 v1.3 收敛。
 - 约束：冻结 CR v1.2 与 M2–M7 模型/摘要不改、不扩展 n>20 主模型、不伪造数据/末态分配、不自动合并；FAC 与资产结果保留本地 outputs。
+
+## CR v1.3 M9 Ar I/Ar II 闭合可用版登记（2026-12-27）
+
+- 范围：M9-01 收口 #70/#69/#68 堆叠阻塞；M9-02 s/p/d 内部 16,770 对排序与同 n 3,250 对完整带替换；M9-03 21 态分支五终态电离/TBR、经验高 n RR 尾部、14 电离缺口/43 复合母态上界与 DR D 情景；M9-04 唯一 M9 显式基线 12 工况、离网格、瞬态与守恒验收；M9-05 注册 `crv13_m9_explicit_560`、隔离恢复、统一入口与适用域冻结。
+- 验收：`docs/CRV13_M9_*_SUMMARY.json`、`docs/CRV13_M9_ASSET_MANIFEST.json`、`docs/CRV13_M9_REPORT.zh.md`、`tests/test_crv13_m9_closure.py`；原 2pp/10% 预算不变，不升级默认模型、不宣称 v1.3 收敛。
+- 约束：不改写冻结 CR v1.2/M2–M8 模型/摘要/证据（除 M9-01 明确修正的 M7 单位/重复加权摘要/报告/资产）；不扩展 n>20 主模型/高价态；不伪造数据；不自动合并。
