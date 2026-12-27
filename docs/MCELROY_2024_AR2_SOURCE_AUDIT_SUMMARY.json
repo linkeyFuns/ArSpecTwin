@@ -1,0 +1,306 @@
+{
+  "milestone": "McElroy 2024 Ar II author-authorized ADF04 ITYP=3 source ingestion and parse audit",
+  "date": "2026-12-27",
+  "run_id": "868ff74cafce",
+  "output_root": "outputs/akd01-akd07/runs/mcelroy_ar2_source_audit-868ff74cafce",
+  "elapsed_s": 5.882587500000227,
+  "research_only": true,
+  "production_admission": false,
+  "asset_id": "mcelroy_ar2_2024_correct_bp_3",
+  "source_record": "docs/MCELROY_2024_AR2_SOURCE_RECORD.json",
+  "manifest": "data/manifests/mcelroy_ar2_2024.yaml",
+  "raw": {
+    "path": "data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat",
+    "bytes": 5772799,
+    "sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+    "expected_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+    "local_only": true
+  },
+  "license_citation": {
+    "doi": "10.1016/j.jqsrt.2024.109080",
+    "citation": "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080",
+    "authorization_scope": "Author permits commercial and non-commercial use with mandatory DOI citation.",
+    "authorization_date": "2026-12-27",
+    "authorization_date_basis": "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; original correspondence date not separately supplied.",
+    "license_status": "author_authorized_commercial_and_noncommercial_citation_required"
+  },
+  "parser": {
+    "format": "real ADF04 ITYP=3 fixed-column layout: 4+4 index columns; 22 x 8-char fields A+20 Upsilon+signed Born/Bethe limit",
+    "level_count": 250,
+    "transition_count": 31125,
+    "temperature_count": 20,
+    "temperatures_K": [
+      5000.0,
+      10000.0,
+      15000.0,
+      20000.0,
+      30000.0,
+      40000.0,
+      50000.0,
+      60000.0,
+      70000.0,
+      80000.0,
+      90000.0,
+      100000.0,
+      250000.0,
+      500000.0,
+      750000.0,
+      1000000.0,
+      2000000.0,
+      3000000.0,
+      4000000.0,
+      5000000.0
+    ],
+    "temperatures_eV": [
+      0.43086666310725896,
+      0.8617333262145179,
+      1.2925999893217768,
+      1.7234666524290359,
+      2.5851999786435536,
+      3.4469333048580717,
+      4.308666631072589,
+      5.170399957287107,
+      6.032133283501625,
+      6.893866609716143,
+      7.755599935930661,
+      8.617333262145179,
+      21.543333155362948,
+      43.086666310725896,
+      64.62999946608885,
+      86.17333262145179,
+      172.34666524290358,
+      258.5199978643554,
+      344.69333048580717,
+      430.86666310725894
+    ],
+    "positive_upsilon_count": 622500,
+    "negative_limit_count": 8101,
+    "positive_limit_count": 22846,
+    "zero_limit_count": 178,
+    "tiny_a_le_1e-20_count": 6662,
+    "equal_or_reversed_energy_pair_count": 7,
+    "equal_or_reversed_energy_pairs": [
+      [
+        162,
+        161
+      ],
+      [
+        190,
+        189
+      ],
+      [
+        194,
+        193
+      ],
+      [
+        213,
+        212
+      ],
+      [
+        219,
+        218
+      ],
+      [
+        225,
+        224
+      ],
+      [
+        246,
+        245
+      ]
+    ],
+    "max_native_detailed_balance_relative_error": 6.58030174625692e-16,
+    "upsilon_min": 3.05e-05,
+    "upsilon_max": 7390.0,
+    "a_min": 1e-30,
+    "a_max": 9000000000.0,
+    "born_bethe_limit_min": -1530.0,
+    "born_bethe_limit_max": 476.0,
+    "semantics_note": "Upsilon is effective collision strength (dimensionless) and Born/Bethe limit is signed model parameter; neither is cross section or direct rate; fixed-column slicing preserves negative signs."
+  },
+  "hand_check_10000K": {
+    "transition": "2->1",
+    "temperature_K": 10000.0,
+    "temperature_eV": 0.8617333262145179,
+    "A_s-1": 0.0527,
+    "upsilon": 3.5,
+    "delta_E_eV": 0.17749984511114755,
+    "lower_degeneracy_g1": 4,
+    "upper_degeneracy_g2": 2,
+    "k_exc_m3_s": 6.144867705517444e-14,
+    "k_deexc_m3_s": 1.5100749999999998e-13,
+    "expected_A": 0.0527,
+    "expected_upsilon": 3.5,
+    "expected_delta_E_eV": 0.1775,
+    "expected_k_exc_m3_s": 6.145e-14,
+    "expected_k_deexc_m3_s": 1.51e-13,
+    "relative_errors": {
+      "A": 0.0,
+      "upsilon": 0.0,
+      "delta_E": 8.726132531735567e-07,
+      "k_exc": 2.1528801066909778e-05,
+      "k_deexc": 4.966887417210331e-05
+    },
+    "detailed_balance_relative_error": 1.6716751795157444e-16
+  },
+  "adapter": {
+    "summary": {
+      "asset_id": "mcelroy_ar2_2024_correct_bp_3",
+      "adapter": "mcelroy_ar2_adf04_fixed",
+      "source_unit": "Upsilon(dimensionless); temperature K; A s^-1; signed Born/Bethe limit",
+      "canonical_unit": "Upsilon(dimensionless); temperature eV; A s^-1; signed Born/Bethe limit",
+      "conversion_factor_to_si": 1.0,
+      "records": 31375,
+      "levels": 250,
+      "transitions": 31125,
+      "processes": 0,
+      "grids": {
+        "temperature_K_native": "per-file fixed-column Fortran tokens",
+        "temperature_eV_factor": 8.617333262145179e-05,
+        "positive_upsilon_count": 622500,
+        "born_bethe_limit_negative_count": 8101,
+        "born_bethe_limit_positive_count": 22846,
+        "born_bethe_limit_zero_count": 178,
+        "tiny_a_le_1e-20_count": 6662,
+        "equal_or_reversed_energy_pair_count": 7,
+        "fixed_columns_transition": "8 chars = two 4-char level indices; 22 x 8 chars = A + 20 Upsilon + signed Born/Bethe limit"
+      },
+      "mapping_status": "explicit_source_level_indices_preserved; no NIST/CR state mapping inferred",
+      "notes": [
+        "ar_ii_correct_bp_3.dat: charge=1, ityp=3, levels=250, transitions=31125, temperatures=20, T_eV=[0.430867, 430.867], header_note='222848.(3P)'"
+      ],
+      "warnings": [
+        "Upsilon is an effective collision strength, not a cross section; signed Born/Bethe limit is not Upsilon or cross section",
+        "Signed Born/Bethe limit sign preserved by fixed-column slicing; whitespace splitting is forbidden"
+      ],
+      "production_admission": false
+    },
+    "quality": {
+      "asset_id": "mcelroy_ar2_2024_correct_bp_3",
+      "state": "pending_verification",
+      "checks": [
+        {
+          "check": "asset_integrity_and_traceability",
+          "passed": true,
+          "severity": "error",
+          "detail": "existing=1/1; missing=[]; hash_mismatch=[]"
+        },
+        {
+          "check": "license_permits_research_use",
+          "passed": true,
+          "severity": "error",
+          "detail": "license_status=author_authorized_commercial_and_noncommercial_citation_required; authorization_class=author_authorized_commercial_and_noncommercial_citation_required; forbidden=False"
+        },
+        {
+          "check": "source_identity_and_limitations",
+          "passed": true,
+          "severity": "error",
+          "detail": "source=McElroy 2024 Ar II ADF04 ITYP=3 dataset (ar_ii_correct_bp_3.dat; DOI 10.1016/j.jqsrt.2024.109080); version=ar_ii_correct_bp_3.dat; review=machine_parsed_pending_human_review"
+        },
+        {
+          "check": "parse_status",
+          "passed": true,
+          "severity": "error",
+          "detail": "adapter=mcelroy_ar2_adf04_fixed; mapping=explicit_source_level_indices_preserved; no NIST/CR state mapping inferred"
+        },
+        {
+          "check": "level_identity_energy_degeneracy",
+          "passed": true,
+          "severity": "error",
+          "detail": "sample_levels=250; unique=250; field_checks=True"
+        },
+        {
+          "check": "radiative_transition_fields",
+          "passed": true,
+          "severity": "error",
+          "detail": "sample_transitions=0"
+        },
+        {
+          "check": "grid_direction_units_finite_nonnegative",
+          "passed": true,
+          "severity": "error",
+          "detail": "cross_sections=True; collision_strengths=True; rate_coefficients=True; effective=True; recombination=True"
+        },
+        {
+          "check": "effective_vs_explicit_separation",
+          "passed": true,
+          "severity": "error",
+          "detail": "ADF11 effective blocks are flagged effective_only and never split into states"
+        },
+        {
+          "check": "state_mapping_and_detailed_balance",
+          "passed": true,
+          "severity": "warning",
+          "detail": "mapping_status=explicit_source_level_indices_preserved; no NIST/CR state mapping inferred; manual mapping required=True; detailed balance evaluated in CR dataset builder, not inferred by adapter"
+        },
+        {
+          "check": "applicability_bounds",
+          "passed": true,
+          "severity": "warning",
+          "detail": "{'temperature_K': [5000.0, 5000000.0], 'temperature_eV': [0.4308666, 430.8666], 'eedf': 'Maxwellian (ADF04 ITYP=3 effective collision strengths)', 'source_levels': 250}"
+        },
+        {
+          "check": "license_and_redistribution_separate",
+          "passed": true,
+          "severity": "info",
+          "detail": "license_status=author_authorized_commercial_and_noncommercial_citation_required; redistribution_allowed=authorized_commercial_and_noncommercial_with_citation; license does not imply scientific admission"
+        }
+      ],
+      "quality_grade": "B_reference_scope",
+      "license_status": "author_authorized_commercial_and_noncommercial_citation_required",
+      "redistribution_allowed": "authorized_commercial_and_noncommercial_with_citation",
+      "production_admission": false
+    },
+    "normalized_levels": 250,
+    "normalized_collision_strengths": 31125,
+    "cross_section_records": 0
+  },
+  "colradpy_crosscheck": {
+    "colradpy_available": true,
+    "colradpy_version": "1.1",
+    "levels_count": 250,
+    "levels_match": true,
+    "configuration_prefix_match_count": 250,
+    "temperature_count": 20,
+    "temperature_max_abs_diff_K": 0.0,
+    "energy_max_abs_diff_cm1": 0.0,
+    "transition_count": 31125,
+    "pair_order_match": true,
+    "upsilon_shape": [
+      31125,
+      20
+    ],
+    "upsilon_max_abs_diff": 0.0,
+    "a_max_abs_diff": 0.0,
+    "limit_field_count": 31125,
+    "limit_max_abs_diff_vs_abs_ours": 0.0,
+    "limit_sign_mismatch_count": 8101,
+    "colradpy_limit_min": 0.0,
+    "colradpy_limit_max": 1530.0,
+    "signed_limit_min": -1530.0,
+    "signed_limit_max": 476.0,
+    "finding": "ColRadPy 1.1 read_adf04 reproduces 250 levels, 20 temperatures, 31125 pairs, A and Upsilon, but its whitespace tokenization loses the sign of negative full-width Born/Bethe limits; the fixed-column parser preserves all signs and agrees with abs-value magnitudes."
+  },
+  "checks": {
+    "raw_sha_matches_expected": true,
+    "raw_bytes_preserved_local": true,
+    "expected_counts_match": true,
+    "unique_pairs_match_combination": true,
+    "hand_check_matches_expected": true,
+    "hand_detailed_balance_ok": true,
+    "all_native_transitions_detailed_balance_ok": true,
+    "signed_limit_preserved_and_counted": true,
+    "tiny_a_count_audited": true,
+    "equal_or_reversed_energy_pairs_audited": true,
+    "adapter_quality_gate_not_rejected": true,
+    "upsilon_and_limit_not_cross_section": true,
+    "colradpy_crosscheck_completed": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Raw McElroy DAT bytes remain local-only under the repository data boundary; tracked records preserve source version, SHA-256, DOI, authorization scope/date and manifest.",
+    "ColRadPy 1.1 whitespace reader agrees on levels/temperatures/A/Upsilon but its negative limit sign handling is not reliable for glued fixed-width fields; fixed-column parser is authoritative for signed limits.",
+    "Upsilon/Born-Bethe values are not converted to cross sections; conversion to Maxwellian rates is performed separately with detailed-balance validation.",
+    "All values are theoretical/author-provided research candidate data; production_admission=false and default crv12_306state remains unchanged."
+  ]
+}

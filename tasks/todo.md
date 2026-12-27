@@ -4781,3 +4781,12 @@ D6 最终门禁（2026-12-03 18:29:11 +08:00）：CI 等价过滤全量实际结
 4. 科学影响。默认仍为 CR v1.2。M10 是有限工况的理论研究候选。历史 12/12 物理更新与 4/12 同源截断独立披露；不改阈值、实验门禁及冻结模型。
 5. 未闭合。9 态的专门电离、14 块缺失分支、高 n / 高 l、DR 终态分配及部分低态逐态覆盖见 [科研收敛报告](../docs/CRV13_M10_RESEARCH_READINESS.zh.md)。待补证据按科学研究任务保留。合并独立审批。
 6. 接续建议。最终固定 SHA｜Codex Desktop｜推荐 `gpt-6.3-astra`，以接手时可用型号为准｜`high` 全新只读审查｜验证模型、验收语义与工程链路｜独立复审与同 SHA CI；科研使用限于报告列明的范围。当前实际实现为 Codex GPT-6，无法从宿主确认其版本化 ID。
+
+## 2026-12-27 McElroy 2024 Ar II 权威数据接入与受控模型替换
+
+1. 改动。分支 `codex/ar2-mcelroy-2024-ingest`（基于 `codex/crv13-m10-research-readiness`）新增 `arspectwin.atomic.adf_parsers.parse_adf04_fixed_ityp3`、Atomic Data Hub `mcelroy_ar2_2024_correct_bp_3` 注册与 `mcelroy_ar2_adf04_fixed` 适配、`born_bethe_limit` 可选字段、`adf04_fixed_rate_processes_from_parsed` Υ→SI Maxwellian 速率转换；新增 `scripts/run_mcelroy_ar2_source_audit.py`、`run_mcelroy_ar2_mapping_audit.py`、`run_mcelroy_ar2_single_factor.py`、`run_mcelroy_ar2_250_state_comparison.py`、`run_mcelroy_ar2_release.py`、`render_mcelroy_ar2_report.py`、`tests/test_mcelroy_ar2_ingestion.py`；新增来源记录、数据清单、六份摘要/报告与模型注册/数据清单条目，更新许可/引用/README/docs/状态/架构/冻结资产测试共享清单漂移白名单。原始 DAT 保持本地忽略，不新增平行数据架构、UI、论文或高价态。
+2. 能力。完成作者授权 ADF04 ITYP=3 固定列来源接入、有符号 Born/Bethe 极限与严禁空白切分解析、Υ→SI 速率及详细平衡校验、M10 原 45 个 Ar II 态 LSJ/宇称/母项/NIST 能量身份映射、45 态单因素统一 560 态研究候选、12 工况/瞬态/关键 ArII 谱线/价态回归、独立 250 态内部 CR 截断/级联对照、M9 旧适用域误标核对与默认模型边界约束。
+3. 命令与结果。源审计/映射/单因素结构/250 态/发布摘要均为 `PASS_RESEARCH_CANDIDATE`；固定 2 pp/10% 回归 0/12 FAIL（最大价态变化 0.886 pp、可见 NIR 最大 80.62%、12/12 关键线比超限）；McElroy targeted tests 14 passed（含本地 raw/processed 3 项及新增 M9 适用域回归测试），ruff 全通过，mypy 534 文件 0 问题，教材检查/全栈 verify 通过；全量 CI 等价 pytest 4008 passed、38 skipped、426 deselected、6 warnings（1539.66 s；新增 M9 回归测试随后定向通过）；独立只读复审 APPROVE（固定提交 192b92c；全新只读会话；Critical 0/Required 0/Suggestion 4；已补充报告与测试说明）。默认保持 `KEEP_CR_V1_2_AS_DEFAULT_REFERENCE`（`crv12_306state`）。
+4. 科学影响。McElroy 2024 内部速率替换相对旧 OPEN-ADAS 45 态来源显著改变 ArII 关键线比（下降 21%–39%）与可见发射（最大 80.62%），单因素候选未通过冻结收敛预算，不能作为默认；250 态内部对照显示 45→250 对已有 45 态布居与关键线比影响较小（≤3.98e-5、≤4.70%），但新增 205 态带来 9,493 条可见线与可见总和 -11.58% 到 +34.78% 变化，跨价态未闭合故不晋升。全部为理论/评估研究候选，不构成实验验证。
+5. 已知问题与未运行项。单因素回归验收未通过，需负责人审查物理差异/标准后再决定后续；250 态 205 新态跨价态连接未物理计算或闭合近似完成，未置零、不宣称闭合；NIST A 优先保留但源 A 比值跨度大；ColRadPy 空白读取丢失负极限符号；未做 UI/论文/高价态/实验 E4–E6。
+6. 接续计划。任务与起始提交：审查固定提交 192b92c（后续仅补充报告/测试说明的文档提交不改变模型与数据）｜Codex Desktop，推荐 `gpt-6.3-astra` 或接手可用同代模型｜`high` 全新只读独立审查｜核对固定列解析/详细平衡、45 态逐态映射、45 态单因素回归失败披露、250 态不晋升与默认模型不变｜固定 SHA、证据目录、全量 CI 与独立审查记录；本轮实现 Qoder Desktop（宿主未提供可对外版本化模型 ID），不自动合并。

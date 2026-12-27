@@ -85,6 +85,7 @@ class CollisionStrengthData:
     source_unit: str
     canonical_unit: str
     mapping_status: str
+    born_bethe_limit: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

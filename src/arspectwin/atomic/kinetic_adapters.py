@@ -13,13 +13,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 from itertools import pairwise
 from math import isfinite
-from typing import Literal
+from typing import Any, Literal
 
+import numpy as np
 from scipy.constants import e as ELEMENTARY_CHARGE_C
 from scipy.constants import k as BOLTZMANN_J_K
 
 from arspectwin.atomic.adf_parsers import (
     Adf04Dataset,
+    Adf04FixedDataset,
     Adf07Dataset,
     Adf11UnresolvedDataset,
 )
@@ -414,3 +416,234 @@ def lxcat_cross_section_process(
         values=tuple(float(value) for value in process.cross_section_m2),
         source_id=source_id,
     )
+
+
+_RATE_CONSTANT_CM3_S = 8.629e-6
+
+
+def _maxwellian_rate_from_upsilon(
+    upsilon_eV: np.ndarray,
+    temperature_eV: np.ndarray,
+    *,
+    gap_eV: float,
+    lower_degeneracy: int,
+    upper_degeneracy: int,
+) -> tuple[np.ndarray, np.ndarray, float]:
+    """Convert ADF04 ITYP=3 Upsilon to SI excitation/deexcitation rates (m3/s).
+
+    Standard ADAS fixed-column convention:
+      k_exc = 8.629e-6 * Upsilon / (g_lower * sqrt(T_K)) * exp(-gap_eV/Te) cm3/s
+      k_deexc = 8.629e-6 * Upsilon / (g_upper * sqrt(T_K)) cm3/s
+    with T_K = Te_eV / KELVIN_TO_EV. Values are converted from cm3/s to m3/s.
+    """
+    te = np.asarray(temperature_eV, dtype=np.float64)
+    ups = np.asarray(upsilon_eV, dtype=np.float64)
+    if te.shape != ups.shape:
+        raise ValueError("Upsilon and temperature arrays must have equal shape")
+    if np.any(~np.isfinite(ups)) or np.any(ups < 0.0):
+        raise ValueError("Upsilon must be finite nonnegative")
+    if np.any(~np.isfinite(te)) or np.any(te <= 0.0):
+        raise ValueError("electron temperature must be finite positive")
+    if lower_degeneracy <= 0 or upper_degeneracy <= 0:
+        raise ValueError("degeneracies must be positive integers")
+    if not isfinite(gap_eV) or gap_eV < 0.0:
+        raise ValueError("energy gap must be finite nonnegative")
+    te_k = te / KELVIN_TO_EV
+    k_exc = (
+        _RATE_CONSTANT_CM3_S * ups / (lower_degeneracy * np.sqrt(te_k))
+        * np.exp(-gap_eV / te) * 1.0e-6
+    )
+    k_deexc = _RATE_CONSTANT_CM3_S * ups / (upper_degeneracy * np.sqrt(te_k)) * 1.0e-6
+    if (
+        np.any(~np.isfinite(k_exc)) or np.any(~np.isfinite(k_deexc))
+        or np.any(k_exc < 0.0) or np.any(k_deexc < 0.0)
+    ):
+        raise ValueError("converted rate is not finite nonnegative m3/s")
+    expected_deexc = (lower_degeneracy / upper_degeneracy) * np.exp(gap_eV / te) * k_exc
+    if k_exc.size:
+        rel = float(
+            np.max(
+                np.abs(k_deexc - expected_deexc)
+                / np.maximum(np.abs(expected_deexc), 1e-300)
+            )
+        )
+    else:
+        rel = 0.0
+    return k_exc, k_deexc, rel
+
+
+def adf04_fixed_rate_processes_from_parsed(
+    dataset: Adf04FixedDataset,
+    *,
+    endpoints_by_index: Mapping[int, str],
+    source_id: str,
+    temperature_grid_eV: tuple[float, ...],
+    process_id_prefix: str = "mcelroy",
+    lower_energies_target_eV: Mapping[int, float] | None = None,
+    target_degeneracies: Mapping[int, int] | None = None,
+    applicability: KineticApplicability | None = None,
+) -> tuple[tuple[KineticProcess, ...], dict[str, Any]]:
+    """Convert fixed-column ADF04 Upsilon tables into SI Maxwellian rate processes.
+
+    Each source transition with positive energy gap and positive Upsilon at both
+    endpoints yields one excitation and one de-excitation KineticProcess in m3/s
+    with exact detailed-balance validation. Equal-energy/reversed source pairs are
+    excluded with an explicit audit; Upsilon and the signed Born/Bethe limit are
+    never emitted as cross sections or as rate values.
+    """
+    te_grid = tuple(float(v) for v in temperature_grid_eV)
+    _require_strictly_increasing(te_grid, "ADF04 fixed rate temperature grid")
+    te_array = np.asarray(te_grid, dtype=np.float64)
+    native_te = np.asarray(dataset.temperatures_K, dtype=np.float64) * KELVIN_TO_EV
+    if te_grid[0] < native_te.min() - 1e-12 or te_grid[-1] > native_te.max() + 1e-12:
+        raise ValueError(
+            "requested temperature grid outside native ADF04 grid; extrapolation forbidden"
+        )
+    levels = {level.index: level for level in dataset.levels}
+    required = set(endpoints_by_index)
+    if not required <= set(levels):
+        raise ValueError("ADF04 fixed endpoint mapping references unknown source level")
+    if len(set(endpoints_by_index.values())) != len(required):
+        raise ValueError("ADF04 fixed endpoint mapping must be one-to-one")
+    if target_degeneracies is not None:
+        for index in endpoints_by_index:
+            expected = int(levels[index].degeneracy)
+            if index not in target_degeneracies:
+                raise ValueError(f"target degeneracy mapping missing source level {index}")
+            actual = int(target_degeneracies[index])
+            if actual != expected:
+                raise ValueError(
+                    f"McElroy/model degeneracy mismatch for source level {index}: "
+                    f"{actual} != {expected}"
+                )
+    processes: list[KineticProcess] = []
+    skipped_unmapped = 0
+    skipped_zero_gap = 0
+    skipped_zero_upsilon = 0
+    max_balance_error = 0.0
+    converted_pairs = 0
+    equal_pairs: list[dict[str, Any]] = []
+    gap_offsets: list[float] = []
+    for transition in dataset.transitions:
+        lo_src, up_src = transition.lower_index, transition.upper_index
+        if lo_src not in endpoints_by_index or up_src not in endpoints_by_index:
+            skipped_unmapped += 1
+            continue
+        lo_level, up_level = levels[lo_src], levels[up_src]
+        gap_source = float(up_level.excitation_energy_eV) - float(lo_level.excitation_energy_eV)
+        if gap_source <= 0.0:
+            skipped_zero_gap += 1
+            equal_pairs.append({
+                "source_upper_index": up_src,
+                "source_lower_index": lo_src,
+                "upper_state_id": endpoints_by_index[up_src],
+                "lower_state_id": endpoints_by_index[lo_src],
+                "source_gap_eV": gap_source,
+                "reason": "nonpositive_source_energy_gap_skipped_no_fake_gap",
+            })
+            continue
+        ups = np.asarray(transition.effective_collision_strengths, dtype=np.float64)
+        if np.any(~np.isfinite(ups)) or np.any(ups < 0.0):
+            raise ValueError(f"invalid Upsilon in transition {up_src}-{lo_src}")
+        if not np.any(ups > 0.0):
+            skipped_zero_upsilon += 1
+            continue
+        ups_model = np.interp(te_array, native_te, ups)
+        if np.any(ups_model < 0.0) or np.any(~np.isfinite(ups_model)):
+            raise ValueError(f"interpolated Upsilon invalid for transition {up_src}-{lo_src}")
+        k_exc, k_deexc, balance_error = _maxwellian_rate_from_upsilon(
+            ups_model, te_array, gap_eV=gap_source,
+            lower_degeneracy=int(lo_level.degeneracy), upper_degeneracy=int(up_level.degeneracy),
+        )
+        if balance_error >= 1.0e-12:
+            raise ValueError(
+                f"detailed-balance violation for transition {up_src}-{lo_src}: "
+                f"{balance_error:.3e}"
+            )
+        max_balance_error = max(max_balance_error, balance_error)
+        lower_id = endpoints_by_index[lo_src]
+        upper_id = endpoints_by_index[up_src]
+        if lower_energies_target_eV is not None:
+            target_lo = lower_energies_target_eV.get(lo_src)
+            target_up = lower_energies_target_eV.get(up_src)
+            if target_lo is not None and target_up is not None:
+                gap_offsets.append(abs(float(target_up) - float(target_lo) - gap_source))
+        base_note = (
+            "McElroy 2024 ADF04 ITYP=3 fixed-column Upsilon to Maxwellian rate; "
+            "linear Te interpolation on native 20-point grid; gap/degeneracy from source levels; "
+            "detailed balance checked; quantity is rate m3/s, not cross section"
+        )
+        processes.append(KineticProcess(
+            process_id=f"{process_id_prefix}:exc:{lower_id}->{upper_id}",
+            from_level_id=lower_id,
+            to_level_id=upper_id,
+            kind="excitation",
+            recombination_mechanism=None,
+            quantity="maxwellian_rate",
+            unit="m3/s",
+            axis="electron_temperature_eV",
+            grid_eV=te_grid,
+            values=tuple(float(v) for v in k_exc),
+            source_id=source_id,
+            applicability=(
+                applicability.model_copy(update={"note": base_note})
+                if applicability is not None
+                else KineticApplicability(
+                    temperature_min_eV=te_grid[0],
+                    temperature_max_eV=te_grid[-1],
+                    electron_distribution="Maxwellian",
+                    note=base_note,
+                )
+            ),
+        ))
+        processes.append(KineticProcess(
+            process_id=f"{process_id_prefix}:deexc:{upper_id}->{lower_id}",
+            from_level_id=upper_id,
+            to_level_id=lower_id,
+            kind="deexcitation",
+            recombination_mechanism=None,
+            quantity="maxwellian_rate",
+            unit="m3/s",
+            axis="electron_temperature_eV",
+            grid_eV=te_grid,
+            values=tuple(float(v) for v in k_deexc),
+            source_id=source_id,
+            applicability=(
+                applicability.model_copy(update={"note": base_note})
+                if applicability is not None
+                else KineticApplicability(
+                    temperature_min_eV=te_grid[0],
+                    temperature_max_eV=te_grid[-1],
+                    electron_distribution="Maxwellian",
+                    note=base_note,
+                )
+            ),
+        ))
+        converted_pairs += 1
+    audit = {
+        "adapter": "adf04_fixed_ityp3_mcelroy_rate_conversion",
+        "source_sha256": dataset.source_sha256,
+        "source_temperature_count": len(dataset.temperatures_K),
+        "native_temperature_eV_range": [float(native_te.min()), float(native_te.max())],
+        "model_temperature_grid_eV": list(te_grid),
+        "interpolation_method": (
+            "linear Upsilon versus Te_eV via numpy.interp on native temperature grid; "
+            "no extrapolation"
+        ),
+        "rate_formula": (
+            "k_exc = 8.629e-6 * Upsilon/(g_lower*sqrt(T_K))*exp(-gap/Te)*1e-6 m3/s; "
+            "k_deexc = 8.629e-6 * Upsilon/(g_upper*sqrt(T_K))*1e-6 m3/s; "
+            "T_K=Te/KELVIN_TO_EV"
+        ),
+        "converted_pairs": converted_pairs,
+        "process_count_expected": 2 * converted_pairs,
+        "skipped_unmapped_transitions": skipped_unmapped,
+        "skipped_zero_gap_pairs": skipped_zero_gap,
+        "skipped_zero_upsilon_transitions": skipped_zero_upsilon,
+        "equal_or_reversed_energy_pairs": equal_pairs[:20],
+        "max_detailed_balance_relative_error": max_balance_error,
+        "max_source_vs_target_gap_difference_eV": max(gap_offsets) if gap_offsets else None,
+        "units": "m3/s",
+        "upsilon_or_bethe_treated_as_cross_section": False,
+    }
+    return tuple(processes), audit

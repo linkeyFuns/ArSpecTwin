@@ -14,7 +14,7 @@ import numpy as np
 from scipy.constants import e as ELEMENTARY_CHARGE_C
 from scipy.constants import k as BOLTZMANN_J_K
 
-from arspectwin.atomic.adf_parsers import parse_adf07
+from arspectwin.atomic.adf_parsers import parse_adf04_fixed_ityp3, parse_adf07
 from arspectwin.atomic.lxcat import parse_lxcat_cross_sections
 from arspectwin.atomic.nist import read_nist_asd_wavelength_catalog
 
@@ -259,6 +259,125 @@ def _adf04_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
         warnings=tuple(warnings),
     )
     return NormalizedBundle(summary=summary, collision_strengths=tuple(strengths))
+
+
+def _mcelroy_adf04_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
+    """Normalize the McElroy 2024 Ar II fixed-column ADF04 ITYP=3 dataset.
+
+    Preserves source levels, source indices, temperature grid K, Upsilon and the
+    signed Born/Bethe limit. No CR state mapping is inferred and neither Upsilon
+    nor the limit is converted into a cross section.
+    """
+    levels_out: list[AtomicLevelData] = []
+    strengths: list[CollisionStrengthData] = []
+    total_transitions = 0
+    total_levels = 0
+    notes: list[str] = []
+    positive_upsilon = 0
+    negative_limits = 0
+    positive_limits = 0
+    zero_limits = 0
+    tiny_a = 0
+    equal_or_reversed = 0
+    for path in _asset_file_paths(root, asset):
+        if path.suffix.lower() != ".dat":
+            continue
+        digest = sha256_file(path)
+        dataset = parse_adf04_fixed_ityp3(
+            path.read_text(encoding="utf-8", errors="replace"),
+            filename=path.name,
+            source_sha256=digest,
+        )
+        total_levels += len(dataset.levels)
+        total_transitions += len(dataset.transitions)
+        temperature_ev = tuple(float(value) * KELVIN_TO_EV for value in dataset.temperatures_K)
+        notes.append(
+            f"{path.name}: charge={dataset.ion_charge}, ityp={dataset.ityp}, "
+            f"levels={len(dataset.levels)}, transitions={len(dataset.transitions)}, "
+            f"temperatures={len(dataset.temperatures_K)}, "
+            f"T_eV=[{min(temperature_ev):.6g}, {max(temperature_ev):.6g}], "
+            f"header_note={dataset.header_note!r}"
+        )
+        energy_by_index = {level.index: level.excitation_energy_eV for level in dataset.levels}
+        for level in dataset.levels:
+            levels_out.append(
+                AtomicLevelData(
+                    source_id=asset.asset_id,
+                    level_id=f"{asset.asset_id}:L{level.index:03d}",
+                    species="ArII",
+                    charge=1,
+                    energy_eV=float(level.excitation_energy_eV),
+                    degeneracy=int(level.degeneracy),
+                    configuration=level.configuration,
+                    term=level.term,
+                    j_value=f"{level.two_j}/2",
+                    mapping_status="raw_source_level_index_only; no CR state mapping inferred",
+                )
+            )
+        for transition in dataset.transitions:
+            ups = tuple(float(value) for value in transition.effective_collision_strengths)
+            positive_upsilon += sum(1 for value in ups if value > 0.0)
+            limit = float(transition.born_bethe_limit)
+            if limit < 0.0:
+                negative_limits += 1
+            elif limit > 0.0:
+                positive_limits += 1
+            else:
+                zero_limits += 1
+            if 0.0 < float(transition.einstein_a_s) <= 1.0e-20:
+                tiny_a += 1
+            if energy_by_index[transition.upper_index] <= energy_by_index[transition.lower_index]:
+                equal_or_reversed += 1
+            strengths.append(
+                CollisionStrengthData(
+                    source_id=asset.asset_id,
+                    transition_id=f"mcelroy_adf04:{path.name}:{transition.upper_index}-{transition.lower_index}",
+                    lower_level_index=transition.lower_index,
+                    upper_level_index=transition.upper_index,
+                    lower_state_hint=f"level_index={transition.lower_index}",
+                    upper_state_hint=f"level_index={transition.upper_index}",
+                    einstein_a_s=float(transition.einstein_a_s),
+                    temperature_grid_K=tuple(float(v) for v in dataset.temperatures_K),
+                    effective_collision_strengths=ups,
+                    source_unit="Upsilon (dimensionless); T K; A s^-1; signed Born/Bethe limit (dimensionless model parameter)",
+                    canonical_unit="Upsilon (dimensionless); T eV via exact K*8.617333262e-5; A s^-1; signed Born/Bethe limit",
+                    mapping_status="source_level_index_only; no NIST/CR state mapping inferred",
+                    born_bethe_limit=limit,
+                )
+            )
+    summary = ParsedSummary(
+        asset_id=asset.asset_id,
+        adapter="mcelroy_ar2_adf04_fixed",
+        source_unit="Upsilon(dimensionless); temperature K; A s^-1; signed Born/Bethe limit",
+        canonical_unit="Upsilon(dimensionless); temperature eV; A s^-1; signed Born/Bethe limit",
+        conversion_factor_to_si=1.0,
+        records=total_levels + total_transitions,
+        levels=total_levels,
+        transitions=total_transitions,
+        processes=0,
+        grids={
+            "temperature_K_native": "per-file fixed-column Fortran tokens",
+            "temperature_eV_factor": KELVIN_TO_EV,
+            "positive_upsilon_count": positive_upsilon,
+            "born_bethe_limit_negative_count": negative_limits,
+            "born_bethe_limit_positive_count": positive_limits,
+            "born_bethe_limit_zero_count": zero_limits,
+            "tiny_a_le_1e-20_count": tiny_a,
+            "equal_or_reversed_energy_pair_count": equal_or_reversed,
+            "fixed_columns_transition": "8 chars = two 4-char level indices; 22 x 8 chars = A + 20 Upsilon + signed Born/Bethe limit",
+        },
+        mapping_status="explicit_source_level_indices_preserved; no NIST/CR state mapping inferred",
+        notes=tuple(notes),
+        warnings=(
+            "Upsilon is an effective collision strength, not a cross section; signed Born/Bethe limit is not Upsilon or cross section",
+            "Signed Born/Bethe limit sign preserved by fixed-column slicing; whitespace splitting is forbidden",
+        ),
+    )
+    return NormalizedBundle(
+        summary=summary,
+        levels=tuple(levels_out),
+        collision_strengths=tuple(strengths),
+    )
 
 
 def _adf07_bundle(root: Path, asset: AssetRecord) -> NormalizedBundle:
@@ -523,6 +642,8 @@ def parse_asset(root: Path, asset: AssetRecord) -> NormalizedBundle:
     try:
         if "nist_" in asset_id and any(path.suffix == ".tsv" for path in paths):
             return _nist_bundle(root, asset)
+        if "mcelroy" in asset_id:
+            return _mcelroy_adf04_bundle(root, asset)
         if "lxcat_" in asset_id:
             return _lxcat_bundle(root, asset)
         if "adf04" in asset_id:

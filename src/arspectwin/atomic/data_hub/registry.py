@@ -514,6 +514,107 @@ class SourceRegistry:
             tags=("print_source", "ochkin", "ar1", "metastable"),
         )
 
+        mcelroy_record_path = self.root / "docs/MCELROY_2024_AR2_SOURCE_RECORD.json"
+        mcelroy_record: dict[str, Any] = {}
+        if mcelroy_record_path.is_file():
+            mcelroy_record = json.loads(mcelroy_record_path.read_text(encoding="utf-8"))
+        mcelroy_raw_rel = str(
+            mcelroy_record.get("raw_file", {}).get(
+                "local_source_path",
+                "data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat",
+            )
+        )
+        mcelroy_expected_sha = str(
+            mcelroy_record.get("raw_file", {}).get(
+                "sha256",
+                "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+            )
+        )
+        mcelroy_raw_path = self.root / mcelroy_raw_rel
+        mcelroy_raw_exists = mcelroy_raw_path.is_file()
+        mcelroy_actual_sha = sha256_file(mcelroy_raw_path) if mcelroy_raw_exists else None
+        mcelroy_identity_ok = bool(
+            mcelroy_raw_exists and mcelroy_actual_sha == mcelroy_expected_sha
+        )
+        mcelroy_authorization = str(
+            mcelroy_record.get(
+                "authorization_scope",
+                "Author permits commercial and non-commercial use with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+            )
+        )
+        mcelroy_date = str(mcelroy_record.get("authorization_date", "2026-12-27"))
+        mcelroy_citation = str(
+            mcelroy_record.get(
+                "citation",
+                "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080",
+            )
+        )
+        mcelroy_license = str(
+            mcelroy_record.get(
+                "license_status",
+                "author_authorized_commercial_and_noncommercial_citation_required",
+            )
+        )
+        self._assets["mcelroy_ar2_2024_correct_bp_3"] = AssetRecord(
+            asset_id="mcelroy_ar2_2024_correct_bp_3",
+            name="McElroy 2024 Ar II ADF04 ITYP=3 fixed-column collision-strength dataset",
+            source="McElroy 2024 Ar II ADF04 ITYP=3 dataset (ar_ii_correct_bp_3.dat; DOI 10.1016/j.jqsrt.2024.109080)",
+            version=str(
+                mcelroy_record.get("source_version", "ar_ii_correct_bp_3.dat")
+            ),
+            reference=(
+                f"{mcelroy_citation}; authorization: {mcelroy_authorization} "
+                f"authorization_date={mcelroy_date}; see docs/MCELROY_2024_AR2_SOURCE_RECORD.json and data/manifests/mcelroy_ar2_2024.yaml"
+            ),
+            species=("ArII",),
+            charge_states=(1,),
+            category="mixed",
+            process_types=(
+                "levels",
+                "excitation",
+                "deexcitation",
+                "effective_collision_strength",
+                "radiative_transition",
+            ),
+            applicability={
+                "temperature_K": [5000.0, 5000000.0],
+                "temperature_eV": [0.4308666, 430.8666],
+                "eedf": "Maxwellian (ADF04 ITYP=3 effective collision strengths)",
+                "source_levels": 250,
+            },
+            files=(
+                FileIdentity(
+                    path=mcelroy_raw_rel,
+                    role="raw_source",
+                    bytes=mcelroy_raw_path.stat().st_size if mcelroy_raw_exists else None,
+                    sha256=mcelroy_actual_sha,
+                    exists=mcelroy_identity_ok,
+                    layer="raw_source",
+                ),
+            ),
+            upstream_ids=(),
+            derived_from=(),
+            review_status="machine_parsed_pending_human_review",
+            limitations=(
+                "author-authorized commercial and non-commercial use with mandatory DOI citation; raw byte file local-only in this repository",
+                "Upsilon is an effective collision strength (dimensionless), not a cross section; signed Born/Bethe limit is retained separately and never treated as Upsilon",
+                "source level indices require explicit LSJ/parity/parent/NIST energy audit before CR state mapping; no sequence-only mapping allowed",
+                "research candidate only; production_admission=false and default crv12_306state remains unchanged pending approval",
+            ),
+            license_status=mcelroy_license,
+            authorization_class=mcelroy_license,
+            redistribution_allowed=str(
+                mcelroy_record.get(
+                    "redistribution_allowed",
+                    "authorized_commercial_and_noncommercial_with_citation",
+                )
+            ),
+            production_admission=False,
+            quality_state="pending_verification",
+            layer="raw_source",
+            tags=("mcelroy", "ar2", "adf04", "author_authorized"),
+        )
+
     def all_assets(self) -> tuple[AssetRecord, ...]:
         return tuple(self._assets.values())
 

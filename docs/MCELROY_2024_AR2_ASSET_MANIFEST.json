@@ -1,0 +1,106 @@
+{
+  "milestone": "McElroy 2024 Ar II 45-state single-factor unified model local candidate assets",
+  "date": "2026-12-27",
+  "output_root": "outputs/akd01-akd07/runs/mcelroy_ar2_release-a670dc665b59",
+  "restore_mode": "local_copy_to_explicit_asset_root",
+  "asset_count": 9,
+  "total_bytes": 502179413,
+  "assets": [
+    {
+      "asset_id": "dataset:M10E20_mcelroy45_explicit_560_dataset.json",
+      "path": "outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_dataset.json",
+      "kind": "dataset",
+      "sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+      "restored_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+      "bytes": 466571283,
+      "canonical_relpath": "tracked/outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_dataset.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "provenance:M10E20_mcelroy45_explicit_560_provenance.csv",
+      "path": "outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_provenance.csv",
+      "kind": "provenance",
+      "sha256": "2efc43df4c278dc400069b99dd5f69c1e1dbd5ee32a0a3d5e737351c1ef3d9ac",
+      "restored_sha256": "2efc43df4c278dc400069b99dd5f69c1e1dbd5ee32a0a3d5e737351c1ef3d9ac",
+      "bytes": 35364218,
+      "canonical_relpath": "tracked/outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_provenance.csv",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json",
+      "path": "docs/MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json",
+      "kind": "summary",
+      "sha256": "dac8125ebb19578c8dbfdd8e3aec8d5544fc1fe998598642954820d036eba094",
+      "restored_sha256": "dac8125ebb19578c8dbfdd8e3aec8d5544fc1fe998598642954820d036eba094",
+      "bytes": 11797,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json",
+      "path": "docs/MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json",
+      "kind": "summary",
+      "sha256": "15b38c5f8cd6377a108f9a4e17c37916172b86aaf1502d2887ad4cc16f26ad52",
+      "restored_sha256": "15b38c5f8cd6377a108f9a4e17c37916172b86aaf1502d2887ad4cc16f26ad52",
+      "bytes": 98080,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json",
+      "path": "docs/MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json",
+      "kind": "summary",
+      "sha256": "3178484239595f536f1bed6756281ee54dcc0531ed620558feedb0a5821efddf",
+      "restored_sha256": "3178484239595f536f1bed6756281ee54dcc0531ed620558feedb0a5821efddf",
+      "bytes": 47130,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json",
+      "path": "docs/MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json",
+      "kind": "summary",
+      "sha256": "71a613a2e98e4a484de6b45a93bdbe9a7b7313ccdc40745f122e4ff337103436",
+      "restored_sha256": "71a613a2e98e4a484de6b45a93bdbe9a7b7313ccdc40745f122e4ff337103436",
+      "bytes": 75610,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "summary:MCELROY_2024_AR2_RELEASE_SUMMARY.json",
+      "path": "docs/MCELROY_2024_AR2_RELEASE_SUMMARY.json",
+      "kind": "summary",
+      "sha256": "15492655c15d7d39d88f3e91185e28cc153a012c78f6e3b6d215522121af6849",
+      "restored_sha256": "15492655c15d7d39d88f3e91185e28cc153a012c78f6e3b6d215522121af6849",
+      "bytes": 7525,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_RELEASE_SUMMARY.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "source_record:MCELROY_2024_AR2_SOURCE_RECORD.json",
+      "path": "docs/MCELROY_2024_AR2_SOURCE_RECORD.json",
+      "kind": "source_record",
+      "sha256": "98bc2a4a2f08d6dcf928cceae6d061e3b6dec5aee57fefbe383d3a0a4c235e2f",
+      "restored_sha256": "98bc2a4a2f08d6dcf928cceae6d061e3b6dec5aee57fefbe383d3a0a4c235e2f",
+      "bytes": 1762,
+      "canonical_relpath": "tracked/docs/MCELROY_2024_AR2_SOURCE_RECORD.json",
+      "restore_verified": true
+    },
+    {
+      "asset_id": "manifest:mcelroy_ar2_2024.yaml",
+      "path": "data/manifests/mcelroy_ar2_2024.yaml",
+      "kind": "manifest",
+      "sha256": "60e41e3643b88a2aeeefabc1828a065a4fbfc5de8962b827bce73961c5255d7f",
+      "restored_sha256": "60e41e3643b88a2aeeefabc1828a065a4fbfc5de8962b827bce73961c5255d7f",
+      "bytes": 2008,
+      "canonical_relpath": "tracked/data/manifests/mcelroy_ar2_2024.yaml",
+      "restore_verified": true
+    }
+  ],
+  "checks": {
+    "all_assets_restore_verified": true,
+    "model_and_provenance_present": true,
+    "all_tracked_summaries_under_1mb": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE"
+}

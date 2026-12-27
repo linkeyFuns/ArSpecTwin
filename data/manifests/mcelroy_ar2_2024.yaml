@@ -1,0 +1,42 @@
+schema_version: "1.0.0"
+manifest_id: mcelroy-ar2-2024-correct-bp-3-v1
+review_status: machine_parsed_pending_human_review
+asset_id: mcelroy_ar2_2024_correct_bp_3
+source:
+  name: McElroy 2024 Ar II ADF04 ITYP=3 collision-strength dataset
+  version: ar_ii_correct_bp_3.dat
+  species: Ar II
+  doi: 10.1016/j.jqsrt.2024.109080
+  citation: "McElroy 2024, Journal of Quantitative Spectroscopy and Radiative Transfer, DOI: 10.1016/j.jqsrt.2024.109080 (citation required)"
+  authorization_scope: "Author permits commercial and non-commercial use with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080."
+  authorization_date: 2026-12-27
+  authorization_date_basis: "Recorded from the user-provided author authorization statement in the task input on 2026-12-27; original correspondence date not separately supplied."
+  authorization_evidence: "User-provided attachment ar_ii_correct_bp_3.zip containing ar_ii_correct_bp_3.dat."
+  license_status: author_authorized_commercial_and_noncommercial_citation_required
+  redistribution_allowed: authorized_commercial_and_noncommercial_with_citation
+raw_artifact:
+  path: data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat
+  upstream_zip_filename: ar_ii_correct_bp_3.zip
+  bytes: 5772799
+  sha256: 2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100
+  tracked_in_release: false
+format:
+  adf04_ityp: 3
+  transition_layout: "first 8 chars = two 4-char level indices; then 22 x 8-char fields = A-value, 20 Maxwellian Upsilon values, signed Born/Bethe high-energy limit"
+  temperature_unit: K
+  energy_unit: cm^-1
+  degeneracy: "2J+1"
+  sign_semantics: "Born/Bethe limit sign is preserved by fixed-column parsing and is never treated as Upsilon or cross section"
+expected_counts:
+  levels: 250
+  transitions: 31125
+  temperatures: 20
+  positive_upsilon: 622500
+expected_hand_check_10000K:
+  transition: "2->1 ground fine structure"
+  A_s^-1: 0.0527
+  upsilon: 3.50
+  delta_E_eV: 0.17750
+  k_exc_m3_s: 6.145e-14
+  k_deexc_m3_s: 1.510e-13
+production_admission: false

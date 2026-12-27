@@ -642,3 +642,358 @@ def parse_adf04(text: str) -> Adf04Dataset:
         temperatures_K=temperatures,
         transitions=tuple(transitions),
     )
+
+
+@dataclass(frozen=True)
+class Adf04FixedLevel:
+    """One level from the real ADF04 ITYP=3 fixed-column layout."""
+
+    index: int
+    raw_configuration: str
+    configuration: str
+    parent_term: str | None
+    term: str
+    multiplicity: int
+    orbital_l: int
+    j_value: float
+    two_j: int
+    degeneracy: int
+    parity: str
+    excitation_energy_cm1: float
+    excitation_energy_eV: float
+
+
+@dataclass(frozen=True)
+class Adf04FixedTransition:
+    """One transition from the real 4+4-index, 22x8-field ADF04 layout."""
+
+    upper_index: int
+    lower_index: int
+    einstein_a_s: float
+    effective_collision_strengths: tuple[float, ...]
+    born_bethe_limit: float
+    born_bethe_limit_raw: str
+
+
+@dataclass(frozen=True)
+class Adf04FixedDataset:
+    """Parsed real-format ADF04 ITYP=3 dataset with signed Born/Bethe limit."""
+
+    filename: str
+    source_sha256: str
+    header_raw: str
+    symbol: str
+    ion_charge: int
+    nuclear_charge: int
+    ion_charge_plus_one: int
+    header_note: str
+    ionisation_potential_cm1: float | None
+    zeff: float
+    ityp: int
+    temperatures_K: tuple[float, ...]
+    levels: tuple[Adf04FixedLevel, ...]
+    transitions: tuple[Adf04FixedTransition, ...]
+    trailing_comment_lines: int
+    format: Literal["adf04_fixed_ityp3"] = "adf04_fixed_ityp3"
+    temperature_unit: Literal["K"] = "K"
+    effective_collision_strength_unit: Literal["1"] = "1"
+    research_only: bool = True
+    production_admission: bool = False
+
+
+_L_INDEX_TO_LETTER_FIXED = "SPDFGHIK"
+_LEVEL_COUPLING = re.compile(r"^\((\d+)\)\s*(\d+)\s*\(\s*([+-]?\d+(?:\.\d*)?)\s*\)$")
+_PARENT_TERM = re.compile(r"\((\d+[SPDFGHIK]\*?)\)")
+_FIXED_CONFIG_TOKEN = re.compile(r"(\d)([spdfg])(\d{0,2}?)(?=[.\s]*\d[spdfg]|[.\s]*$)")
+_CM1_TO_EV = 1.239841984e-4
+
+
+def _fixed_config_remove_parentheses(text: str) -> str:
+    return re.sub(r"\([^)]*\)", "", text)
+
+
+def fixed_configuration_key(configuration: str) -> str:
+    """Canonical electron-configuration key ignoring parent/term parentheses."""
+    return re.sub(r"[.\s]", "", _fixed_config_remove_parentheses(configuration))
+
+
+def fixed_configuration_parity(configuration: str) -> Literal["even", "odd"]:
+    "Parity from electron-configuration orbitals only (parent term parentheses ignored)."
+    stripped = _fixed_config_remove_parentheses(configuration)
+    total = 0
+    for match in _FIXED_CONFIG_TOKEN.finditer(stripped):
+        total += "spdfg".index(match.group(2)) * int(match.group(3) or "1")
+    return "odd" if total % 2 else "even"
+
+
+def _fixed_j_text(j_value: float) -> str:
+    two_j = int(round(2.0 * j_value))
+    return f"{two_j}/2"
+
+
+def parse_adf04_fixed_ityp3(
+    text: str, *, filename: str, source_sha256: str,
+) -> Adf04FixedDataset:
+    """Parse the real fixed-column ADF04 ITYP=3 collision-strength layout.
+
+    The format is the one used by the author-authorized McElroy 2024 Ar II
+    dataset:
+
+    * header: symbol / charge / nuclear charge / charge+1 and optional IonP(term)
+      note; parenthetical header note is preserved rather than rejected;
+    * levels: fixed columns ``index[0:5]``, configuration ``[6:24]``,
+      ``(2S+1)L(2J)`` coupling ``[24:36]`` and excitation energy ``[36:]`` in
+      cm-1;
+    * control: ZEFF ``[0:5]``, ITYP ``[5:10]`` and Fortran temperature grid K;
+    * transitions: first 8 characters are two 4-character level indices, followed
+      by exactly 22 8-character fields: A-value, 20 Maxwellian Upsilon values and
+      one signed Born/Bethe high-energy limit. Fields are sliced at fixed widths;
+      whitespace splitting that could glue a leading minus sign or turn the
+      limit into a 21st temperature is forbidden.
+
+    The Born/Bethe limit sign is preserved verbatim. Neither Upsilon nor the
+    limit is interpreted as a cross section.
+    """
+
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines) and not lines[index].strip():
+        index += 1
+    if index >= len(lines):
+        raise ValueError("ADF04 fixed: empty input")
+    header = lines[index]
+    index += 1
+    if len(header) < 25:
+        raise ValueError("ADF04 fixed: header shorter than fixed columns")
+    symbol = header[0:3].strip()
+    if not symbol:
+        raise ValueError("ADF04 fixed: empty species symbol")
+    try:
+        ion_charge = int(header[3:5])
+        nuclear_charge = int(header[5:15])
+        ion_charge_plus_one = int(header[15:25])
+    except ValueError as error:
+        raise ValueError("ADF04 fixed: invalid header charge columns") from error
+    if nuclear_charge < 1 or not 0 <= ion_charge <= nuclear_charge:
+        raise ValueError("ADF04 fixed: invalid ion/nuclear charge")
+    header_note = header[25:].strip()
+    ionisation_potential_cm1: float | None = None
+    if header_note:
+        head_potential = re.match(r"^([+-]?(?:\d+\.\d*|\.\d+|\d+))", header_note)
+        if head_potential is not None:
+            ionisation_potential_cm1 = _fortran_float(
+                head_potential.group(1), context="ADF04 fixed header IonP",
+            )
+            if ionisation_potential_cm1 <= 0.0:
+                raise ValueError("ADF04 fixed: ionisation potential must be positive")
+
+    levels: list[Adf04FixedLevel] = []
+    seen_indices: set[int] = set()
+    terminated = False
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if not line.strip():
+            continue
+        if re.fullmatch(r"-1", line.strip()):
+            terminated = True
+            break
+        if len(line) < 36:
+            raise ValueError("ADF04 fixed: truncated level record")
+        try:
+            level_index = int(line[0:5])
+        except ValueError as error:
+            raise ValueError("ADF04 fixed: invalid level index") from error
+        if level_index <= 0 or level_index in seen_indices:
+            raise ValueError("ADF04 fixed: duplicate/invalid level index")
+        configuration = line[6:24].strip()
+        if not configuration:
+            raise ValueError("ADF04 fixed: empty level configuration")
+        coupling_text = line[24:36].strip()
+        coupling = _LEVEL_COUPLING.fullmatch(coupling_text)
+        if coupling is None:
+            raise ValueError(
+                f"ADF04 fixed: unsupported level coupling for {level_index}: {coupling_text!r}"
+            )
+        multiplicity = int(coupling.group(1))
+        orbital_l = int(coupling.group(2))
+        j_value = float(coupling.group(3))
+        if multiplicity <= 0 or not 0 <= orbital_l < len(_L_INDEX_TO_LETTER_FIXED):
+            raise ValueError(f"ADF04 fixed: invalid multiplicity/L for level {level_index}")
+        if not isfinite(j_value) or j_value < 0.0:
+            raise ValueError(f"ADF04 fixed: invalid J for level {level_index}")
+        two_j_value = 2.0 * j_value
+        two_j = int(round(two_j_value))
+        if abs(two_j_value - two_j) > 1e-9 or two_j < 0:
+            raise ValueError(f"ADF04 fixed: J must be integer/half-integer for level {level_index}")
+        degeneracy = two_j + 1
+        rest = line[36:].strip()
+        if not rest:
+            raise ValueError(f"ADF04 fixed: missing excitation energy for level {level_index}")
+        energy_tokens = rest.split()
+        if len(energy_tokens) != 1:
+            raise ValueError(
+                f"ADF04 fixed: unexpected energy tail for level {level_index}: {rest!r}"
+            )
+        energy_cm1 = _fortran_float(
+            energy_tokens[0], context=f"ADF04 fixed level {level_index} energy"
+        )
+        if energy_cm1 < 0.0:
+            raise ValueError("ADF04 fixed: negative excitation energy")
+        term = f"{multiplicity}{_L_INDEX_TO_LETTER_FIXED[orbital_l]}"
+        parent = _PARENT_TERM.search(configuration)
+        levels.append(Adf04FixedLevel(
+            index=level_index,
+            raw_configuration=configuration,
+            configuration=configuration,
+            parent_term=parent.group(1) if parent else None,
+            term=term,
+            multiplicity=multiplicity,
+            orbital_l=orbital_l,
+            j_value=float(j_value),
+            two_j=two_j,
+            degeneracy=degeneracy,
+            parity=fixed_configuration_parity(configuration),
+            excitation_energy_cm1=energy_cm1,
+            excitation_energy_eV=energy_cm1 * _CM1_TO_EV,
+        ))
+        seen_indices.add(level_index)
+    if not terminated:
+        raise ValueError("ADF04 fixed: level terminator -1 missing")
+    if not levels or seen_indices != set(range(1, len(levels) + 1)):
+        raise ValueError("ADF04 fixed: levels must be contiguous 1..N")
+    if index >= len(lines):
+        raise ValueError("ADF04 fixed: control line missing")
+    control = lines[index]
+    index += 1
+    if len(control) < 10:
+        raise ValueError("ADF04 fixed: control line shorter than fixed columns")
+    zeff = _fortran_float(control[0:5].strip(), context="ADF04 fixed ZEFF")
+    try:
+        ityp = int(control[5:10])
+    except ValueError as error:
+        raise ValueError("ADF04 fixed: invalid ITYP") from error
+    if ityp != 3:
+        raise ValueError(f"ADF04 fixed: ITYP={ityp} unsupported; only ITYP=3")
+    grid_text = control[10:].strip()
+    if not grid_text:
+        if index >= len(lines):
+            raise ValueError("ADF04 fixed: temperature grid missing")
+        grid_text = lines[index].strip()
+        index += 1
+    temperature_tokens = _line_tokens(grid_text, context="ADF04 fixed temperature grid")
+    temperatures_K = tuple(
+        _fortran_float(token, context="ADF04 fixed temperature grid")
+        for token in temperature_tokens
+    )
+    if not 1 <= len(temperatures_K) <= 64:
+        raise ValueError("ADF04 fixed: temperature grid must contain 1..64 values")
+    if any(value <= 0.0 for value in temperatures_K):
+        raise ValueError("ADF04 fixed: temperatures must be positive")
+    if len(temperatures_K) > 1:
+        _strictly_increasing(temperatures_K, context="ADF04 fixed temperature grid")
+
+    transitions: list[Adf04FixedTransition] = []
+    seen_pairs: set[tuple[int, int]] = set()
+    terminated_transitions = False
+    expected_fields = 2 + len(temperatures_K)
+    expected_line_length = 8 + expected_fields * 8
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if re.fullmatch(r"-1", stripped):
+            while index < len(lines) and not lines[index].strip():
+                index += 1
+            if index >= len(lines) or re.fullmatch(r"-1\s+-1", lines[index].strip()) is None:
+                raise ValueError("ADF04 fixed: missing -1 -1 transition terminator")
+            index += 1
+            terminated_transitions = True
+            break
+        if re.fullmatch(r"-1\s+-1", stripped):
+            terminated_transitions = True
+            break
+        if stripped.lower().startswith("c"):
+            continue
+        if len(line) < expected_line_length:
+            raise ValueError(
+                f"ADF04 fixed: transition line shorter than fixed 184 columns ({len(line)})"
+            )
+        if line[expected_line_length:].strip():
+            raise ValueError(
+                "ADF04 fixed: unexpected trailing transition text after fixed 184 columns"
+            )
+        upper_field, lower_field = line[0:4], line[4:8]
+        if not upper_field.strip() or not lower_field.strip():
+            raise ValueError("ADF04 fixed: blank transition index field")
+        try:
+            upper_index = int(upper_field.strip())
+            lower_index = int(lower_field.strip())
+        except ValueError as error:
+            raise ValueError("ADF04 fixed: invalid transition indices") from error
+        if upper_index not in seen_indices or lower_index not in seen_indices:
+            raise ValueError("ADF04 fixed: transition references an unknown level")
+        if upper_index <= lower_index:
+            raise ValueError("ADF04 fixed: transition requires upper index > lower index")
+        pair = (upper_index, lower_index)
+        if pair in seen_pairs:
+            raise ValueError("ADF04 fixed: duplicate transition pair")
+        values: list[float] = []
+        raw_fields: list[str] = []
+        for field_index in range(expected_fields):
+            field = line[8 + 8 * field_index:16 + 8 * field_index]
+            if not field.strip():
+                raise ValueError(
+                    f"ADF04 fixed: empty fixed field {field_index} "
+                    f"in transition {upper_index}-{lower_index}"
+                )
+            raw_fields.append(field.strip())
+            values.append(_fortran_float(field, context="ADF04 fixed transition field"))
+        einstein_a = values[0]
+        strengths = tuple(values[1: 1 + len(temperatures_K)])
+        bethe_limit = values[-1]
+        if einstein_a < 0.0 or any(value < 0.0 for value in strengths):
+            raise ValueError("ADF04 fixed: negative A-value or Upsilon")
+        if any(not isfinite(value) for value in values):
+            raise ValueError("ADF04 fixed: non-finite transition value")
+        transitions.append(Adf04FixedTransition(
+            upper_index=upper_index,
+            lower_index=lower_index,
+            einstein_a_s=einstein_a,
+            effective_collision_strengths=strengths,
+            born_bethe_limit=bethe_limit,
+            born_bethe_limit_raw=raw_fields[-1],
+        ))
+        seen_pairs.add(pair)
+    if not terminated_transitions:
+        raise ValueError("ADF04 fixed: transition terminator -1 -1 missing")
+    if not transitions:
+        raise ValueError("ADF04 fixed: at least one transition is required")
+    trailing_comments = sum(1 for line in lines[index:] if line.strip().lower().startswith("c"))
+    for trailing in lines[index:]:
+        stripped_trailing = trailing.strip()
+        if (
+            stripped_trailing
+            and not stripped_trailing.lower().startswith("c")
+            and not _is_delimiter_line(trailing)
+        ):
+            raise ValueError("ADF04 fixed: unexpected trailing content")
+    return Adf04FixedDataset(
+        filename=filename,
+        source_sha256=source_sha256,
+        header_raw=header,
+        symbol=symbol,
+        ion_charge=ion_charge,
+        nuclear_charge=nuclear_charge,
+        ion_charge_plus_one=ion_charge_plus_one,
+        header_note=header_note,
+        ionisation_potential_cm1=ionisation_potential_cm1,
+        zeff=zeff,
+        ityp=ityp,
+        temperatures_K=temperatures_K,
+        levels=tuple(levels),
+        transitions=tuple(transitions),
+        trailing_comment_lines=trailing_comments,
+    )

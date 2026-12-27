@@ -217,6 +217,7 @@ def test_m10_release_local_model_and_assets_if_present() -> None:
         content = target.read_bytes()
         if item["path"] in {
             "configs/models/cr_model_registry_v1.0.0.json",
+            "configs/models/cr_data_manifest_v1.0.0.json",
             "scripts/run_crv13_m10_acceptance.py",
             "tests/test_crv13_m10_closure.py",
         }:

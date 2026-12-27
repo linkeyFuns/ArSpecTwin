@@ -1,0 +1,146 @@
+{
+  "milestone": "McElroy 2024 Ar II authoritative data ingestion and controlled 45-state single-factor unified research-candidate release",
+  "date": "2026-12-27",
+  "run_id": "a670dc665b59",
+  "output_root": "outputs/akd01-akd07/runs/mcelroy_ar2_release-a670dc665b59",
+  "elapsed_s": 25.458567100000437,
+  "research_only": true,
+  "production_admission": false,
+  "model_id": "crv13_mcelroy45_explicit_560",
+  "role": "explicit_research_candidate",
+  "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+  "base_model_id": "crv13_m10_explicit_560",
+  "stable_local_model_path": "outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_dataset.json",
+  "provenance_csv_path": "outputs/mcelroy_ar2_release/M10E20_mcelroy45_explicit_560_provenance.csv",
+  "level_count": 560,
+  "process_count": 260089,
+  "transition_count": 86260,
+  "asset_manifest": "docs/MCELROY_2024_AR2_ASSET_MANIFEST.json",
+  "source": {
+    "asset_id": "mcelroy_ar2_2024_correct_bp_3",
+    "raw_sha256": "2326a928c4cb42478844e59eafa69d3604003bc48b6b22d55472b086d6791100",
+    "doi": "10.1016/j.jqsrt.2024.109080",
+    "authorization_scope": "Author permits commercial and non-commercial use, with mandatory citation of DOI 10.1016/j.jqsrt.2024.109080.",
+    "authorization_date": "2026-12-27",
+    "raw_file_local_only": "data/raw/mcelroy_ar2_2024/ar_ii_correct_bp_3.dat"
+  },
+  "unified_model_status": "EXPLICIT_RESEARCH_CANDIDATE_ONLY_DEFAULT_CRV12_UNCHANGED",
+  "default_model_decision": "KEEP_CR_V1_2_AS_DEFAULT_REFERENCE",
+  "comparison_250_unified_candidate": false,
+  "comparison_250_promotion_decision": "NOT_PROMOTED_INTERNAL_COMPARISON_ONLY_CROSS_CHARGE_FOR_205_NEW_STATES_UNCLOSED",
+  "regression_acceptance": {
+    "criteria": "fixed FROZEN_BUDGET: charge fraction <=2 pp, visible NIR sum <=10%, main nonweak line <=10%, key line ratio <=10%, tagged cascade <=10%, net high effective rate <=10%",
+    "passed_conditions": 0,
+    "total_conditions": 12,
+    "acceptance_gate_passed": false,
+    "failed_criteria_counts": {
+      "key_line_ratio_change_le_10pct": 12,
+      "visible_NIR_radiance_relative_change_le_10pct": 7,
+      "main_nonweak_line_change_le_10pct": 7
+    },
+    "default_changed": false,
+    "decision": "REGRESSION_CRITERIA_FAILED_RESEARCH_CANDIDATE_ONLY_DEFAULT_CRV12_UNCHANGED"
+  },
+  "artifacts": {
+    "source_audit_summary": "docs/MCELROY_2024_AR2_SOURCE_AUDIT_SUMMARY.json",
+    "mapping_audit_summary": "docs/MCELROY_2024_AR2_MAPPING_AUDIT_SUMMARY.json",
+    "single_factor_summary": "docs/MCELROY_2024_AR2_SINGLE_FACTOR_SUMMARY.json",
+    "comparison_250_summary": "docs/MCELROY_2024_AR2_250STATE_COMPARISON_SUMMARY.json"
+  },
+  "coverage_quality_headlines": {
+    "source_levels": 250,
+    "source_transition_pairs": 31125,
+    "source_temperatures": 20,
+    "source_positive_upsilon": 622500,
+    "source_negative_born_bethe_limits": 8101,
+    "mapped_45_states": 45,
+    "single_candidate_45_states": 39,
+    "ambiguity_resolved_45_states": 6,
+    "nist_overlap_transitions_among_45": 182,
+    "mcelroy_only_pairs_among_45": 808,
+    "tiny_a_among_mapped45_pairs": 97,
+    "single_factor_conditions": 12,
+    "single_factor_passed_2pp_10pct": 0,
+    "single_factor_max_charge_fraction_abs_change_pp": 0.8859749136533427,
+    "single_factor_max_visible_NIR_abs_relative_change": 0.8061535266819437,
+    "comparison_250_levels": 250,
+    "comparison_250_collision_pairs_converted": 31118,
+    "comparison_250_equal_energy_skipped": 7,
+    "comparison_250_internal_only_not_candidate": true
+  },
+  "isolated_restore": {
+    "model_id": "crv13_mcelroy45_explicit_560",
+    "asset_id": "crv13_mcelroy45_explicit_560",
+    "path": "outputs/akd01-akd07/runs/mcelroy_ar2_release-a670dc665b59/isolated_asset_root/crv13_mcelroy45_explicit_560/dataset.json",
+    "sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+    "resolution_mode": "explicit_asset_root",
+    "explicit_asset_root": true,
+    "destination_root": "outputs/akd01-akd07/runs/mcelroy_ar2_release-a670dc665b59/isolated_asset_root",
+    "restore_mode": "local_copy_only"
+  },
+  "cli_example": {
+    "label": "fixed_Te2_ne1e+18_explicit_candidate",
+    "model_id": "crv13_mcelroy45_explicit_560",
+    "asset_resolution_mode": "explicit_asset_root",
+    "dataset_sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+    "mode": "fixed_ne",
+    "te_eV": 2.0,
+    "ne_m3": 1e+18,
+    "los_m": 0.05,
+    "fractions": {
+      "ArI": 0.012892207887973527,
+      "ArII": 0.9349471786596978,
+      "ArIII": 0.05216061345232913
+    },
+    "visible_NIR_300_900_line_sum_W_m2_sr": 0.022096539305933777,
+    "main_line_count": 10,
+    "population_count": 560,
+    "solution_acceptance": {
+      "full_matrix_residual_ok": true,
+      "nonnegative_ok": true,
+      "particle_number_conservation_ok": true,
+      "charge_neutrality_ok": null
+    },
+    "condition_match": "NO_EVIDENCE_BOUND",
+    "applicability_status": "VARIANT_OR_MODEL_HAS_NO_DOMAIN_EVIDENCE",
+    "in_primary_applicability_domain": false,
+    "scanned_condition": false
+  },
+  "generation_commands": [
+    "python -m scripts.run_mcelroy_ar2_source_audit",
+    "python -m scripts.run_mcelroy_ar2_mapping_audit",
+    "python -m scripts.run_mcelroy_ar2_single_factor",
+    "python -m scripts.run_mcelroy_ar2_250_state_comparison",
+    "python -m scripts.run_mcelroy_ar2_release"
+  ],
+  "restore_command": "python -c \"from arspectwin.simulate.cr_model_registry import restore_model_asset; print(restore_model_asset('crv13_mcelroy45_explicit_560', '<isolated_root>'))\"",
+  "cli_example_command": "python -m scripts.crv1_run --model-id crv13_mcelroy45_explicit_560 --asset-root <isolated_root> --mode fixed_ne --te 2.0 --ne 1e18 --los-m 0.05 --out mcelroy_result.json",
+  "checks": {
+    "all_input_summaries_passing": true,
+    "stable_model_hash_matches_single_factor": true,
+    "registry_entry_added": true,
+    "manifest_entry_added": true,
+    "default_remains_crv12": true,
+    "isolated_restore_verified": true,
+    "cli_example_explicit_asset_root": true,
+    "cli_example_solver_accepted": true,
+    "cli_example_full_population": true,
+    "candidate_does_not_claim_applicability_domain": true,
+    "comparison_250_not_promoted": true,
+    "authorization_and_citation_preserved": true,
+    "system_temp_cross_directory_restore_verified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "McElroy 2024 data are author-authorized theoretical ADF04 ITYP=3 effective collision strengths; raw DAT bytes remain local-only with mandatory DOI citation recorded.",
+    "The unified 560-state candidate replaces only Ar II internal excitation/deexcitation among the original 45 Ar II states; it does not expand to 250 states and does not add higher charge states.",
+    "The 250-state model is an internal-only fixed-charge-state comparison with uncomputed cross-charge connections for 205 new states; it is not zero-filled and not promoted to a unified candidate.",
+    "This candidate has no model-specific applicability-domain evidence bound yet; condition_match returns NO_EVIDENCE_BOUND, and default crv12_306state remains unchanged pending acceptance and human decision.",
+    "All results are theoretical research-candidate outputs; no experimental validation or v1.3 convergence claim is made."
+  ],
+  "system_temp_restore": {
+    "sha256": "19ad000b716b056a3e6a378cee3394cb5bcbd249d7995cb9134c5a578a3bf477",
+    "explicit_asset_root": true,
+    "restore_mode": "local_copy_only"
+  }
+}
