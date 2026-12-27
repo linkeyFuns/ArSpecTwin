@@ -1,0 +1,1370 @@
+{
+  "milestone": "CR v1.3 M6-01 missing-pair rescreen on M5E20 and truncation common-data verification",
+  "date": "2026-12-26",
+  "run_id": "3bd62b70bb55",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m6_missing_priority-3bd62b70bb55",
+  "elapsed_s": 97.97699940000894,
+  "research_only": true,
+  "production_admission": false,
+  "base_assembly": "docs/CRV13_M5_CORRECTED_ASSEMBLY_SUMMARY.json",
+  "base_model": "M5E20_hh_explicit",
+  "base_model_sha256": "a33a8a82e4a65c171f6d529f704400b200ba00aef8d1b71d2eb277537f8de93f",
+  "explicit_state_count": 505,
+  "total_energy_ordered_pairs": 127260,
+  "existing_excitation_pairs_within_505_states": 45789,
+  "dataset_excitation_process_count_all_species": 46880,
+  "missing_excitation_pairs_total": 81471,
+  "missing_class_pair_summary": [
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 17512,
+      "gap_min_eV": 0.0027468999999999966,
+      "gap_median_eV": 0.24195409999999917,
+      "gap_max_eV": 0.6833276999999995,
+      "gap_bins": {
+        "le_0.5eV": 16074,
+        "0.5_1.0eV": 1438
+      }
+    },
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 16896,
+      "gap_min_eV": 0.0020346999999993898,
+      "gap_median_eV": 0.21407359999999898,
+      "gap_max_eV": 0.6558656000000003,
+      "gap_bins": {
+        "le_0.5eV": 16496,
+        "0.5_1.0eV": 400
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 12823,
+      "gap_min_eV": 0.00012549999999933448,
+      "gap_median_eV": 0.06860780000000055,
+      "gap_max_eV": 0.3101565999999991,
+      "gap_bins": {
+        "le_0.5eV": 12823
+      }
+    },
+    {
+      "from_class": "HI_FG",
+      "to_class": "HI_FG",
+      "missing_pairs": 10296,
+      "gap_min_eV": 3.9999999934536845e-07,
+      "gap_median_eV": 0.10970879999999994,
+      "gap_max_eV": 0.5506521000000006,
+      "gap_bins": {
+        "le_0.5eV": 10168,
+        "0.5_1.0eV": 128
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 8385,
+      "gap_min_eV": 1.5999999991578306e-06,
+      "gap_median_eV": 0.08029639999999993,
+      "gap_max_eV": 0.28269449999999985,
+      "gap_bins": {
+        "le_0.5eV": 8385
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_16_20",
+      "missing_pairs": 8385,
+      "gap_min_eV": 1.7999999997186933e-06,
+      "gap_median_eV": 0.02645779999999931,
+      "gap_max_eV": 0.20923589999999948,
+      "gap_bins": {
+        "le_0.5eV": 8385
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_SPD_11_15",
+      "missing_pairs": 4077,
+      "gap_min_eV": 0.0001315999999995654,
+      "gap_median_eV": 0.12447309999999945,
+      "gap_max_eV": 0.1817738000000002,
+      "gap_bins": {
+        "le_0.5eV": 4077
+      }
+    },
+    {
+      "from_class": "HI_SPD_11_15",
+      "to_class": "HI_FG",
+      "missing_pairs": 1824,
+      "gap_min_eV": 0.0008357000000014381,
+      "gap_median_eV": 0.06601770000000151,
+      "gap_max_eV": 0.17748100000000022,
+      "gap_bins": {
+        "le_0.5eV": 1824
+      }
+    },
+    {
+      "from_class": "HI_SPD_16_20",
+      "to_class": "HI_FG",
+      "missing_pairs": 1208,
+      "gap_min_eV": 0.0002587999999992263,
+      "gap_median_eV": 0.04141230000000107,
+      "gap_max_eV": 0.07656030000000058,
+      "gap_bins": {
+        "le_0.5eV": 1208
+      }
+    },
+    {
+      "from_class": "LOW",
+      "to_class": "LOW",
+      "missing_pairs": 51,
+      "gap_min_eV": 0.00960091999999868,
+      "gap_median_eV": 0.18785726000000125,
+      "gap_max_eV": 1.6590463,
+      "gap_bins": {
+        "1.0_2.0eV": 6,
+        "le_0.5eV": 44,
+        "0.5_1.0eV": 1
+      }
+    },
+    {
+      "from_class": "LOW",
+      "to_class": "HI_FG",
+      "missing_pairs": 14,
+      "gap_min_eV": 3.3133461099999995,
+      "gap_median_eV": 3.5800682100000003,
+      "gap_max_eV": 3.6893964100000005,
+      "gap_bins": {
+        "gt_2.0eV": 14
+      }
+    }
+  ],
+  "conditions": {
+    "fixed_Te1.5_ne1e+17": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+17,
+      "reference_median_k_m3_s": 1.4936000000000023e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3489117991374838.5,
+          "proxy_to_existing_total_loss_ratio": 0.01355964713029073
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3449959042564840.5,
+          "proxy_to_existing_total_loss_ratio": 0.013407464965867148
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3250947947731863.0,
+          "proxy_to_existing_total_loss_ratio": 0.07394911219048503
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2828209706453928.5,
+          "proxy_to_existing_total_loss_ratio": 0.010994090977146435
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2284392038048044.5,
+          "proxy_to_existing_total_loss_ratio": 0.05232971261500753
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 925776521033719.0,
+          "proxy_to_existing_total_loss_ratio": 0.06012929601726493
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 541502184223017.3,
+          "proxy_to_existing_total_loss_ratio": 0.0174377168158633
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 537742863130768.7,
+          "proxy_to_existing_total_loss_ratio": 0.00039818788191650243
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 398120016863129.44,
+          "proxy_to_existing_total_loss_ratio": 0.03242545106415491
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 386593434689670.6,
+          "proxy_to_existing_total_loss_ratio": 0.0076179664364515115
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 131646424835820.42,
+          "proxy_to_existing_total_loss_ratio": 0.011495528507591122
+        }
+      ],
+      "top_40_config_pair_proxy": [
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7h1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 68951999215888.22
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7i1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 68949674944591.44
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 68944054723252.87
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 68934916740644.52
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 66883947317923.055
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 66024137418168.484
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 66020880824267.17
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 66011932619312.336
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 65352621766540.875
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 64832237335917.22
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 64425911929645.79
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 64098920372462.945
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 64097860524076.375
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 64087869087955.46
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 63822401528689.96
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 63593821271930.09
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 63402495741449.6
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 63238721070299.36
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 62050938450154.625
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 61241624600401.47
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 60629789061501.625
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 60146977161064.78
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 59769887567845.72
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 59587448613651.08
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 59465499459228.984
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 59213943221363.72
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 59210024352210.18
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 58997891933114.586
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 58912412977478.61
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 58820348012581.08
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 58668484839271.84
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 58659268604923.96
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6h1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 58487102831270.77
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6g1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 58483248023838.15
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6f1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 58478703675097.64
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 58449151834140.22
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.20p1",
+          "missing_pairs": 82,
+          "proxy_flux_m-3_s-1": 58355870792292.266
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 58273286296041.664
+        },
+        {
+          "from_configuration": "3p5.14p1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 88,
+          "proxy_flux_m-3_s-1": 58122790730571.87
+        },
+        {
+          "from_configuration": "3p5.11p1",
+          "to_configuration": "3p5.12p1",
+          "missing_pairs": 76,
+          "proxy_flux_m-3_s-1": 56386953966623.36
+        }
+      ]
+    },
+    "fixed_Te1.5_ne1e+18": {
+      "mode": "fixed_ne",
+      "te_eV": 1.5,
+      "ne_m3": 1e+18,
+      "reference_median_k_m3_s": 1.4936000000000023e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.1376688017015514e+17,
+          "proxy_to_existing_total_loss_ratio": 0.02114315513282273
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.1258841142246877e+17,
+          "proxy_to_existing_total_loss_ratio": 0.02102659569418713
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.644576870993292e+17,
+          "proxy_to_existing_total_loss_ratio": 0.016269328774017013
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 4.893063738200898e+16,
+          "proxy_to_existing_total_loss_ratio": 0.16857849283891013
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3.43589555795563e+16,
+          "proxy_to_existing_total_loss_ratio": 0.11910004564609035
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.583649665394899e+16,
+          "proxy_to_existing_total_loss_ratio": 0.09673811768496027
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 8190977233630214.0,
+          "proxy_to_existing_total_loss_ratio": 0.039692245193242236
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 7588537372775487.0,
+          "proxy_to_existing_total_loss_ratio": 0.0016400370225042797
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 7236490161956766.0,
+          "proxy_to_existing_total_loss_ratio": 0.058835361412978016
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2303423132765687.0,
+          "proxy_to_existing_total_loss_ratio": 0.019609710139940513
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1274494295688617.0,
+          "proxy_to_existing_total_loss_ratio": 0.007617966436451525
+        }
+      ],
+      "top_40_config_pair_proxy": [
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7h1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3325237213554584.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7i1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3325125124659434.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3324854087280444.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3324413404484131.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3184039929695711.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3183882879177189.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3091195582362059.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3090662629831026.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3003690774351017.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 3003172908509798.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2992430850690905.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2953401372775142.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2923895363875312.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2907721850532480.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2900611570559143.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2882426276985705.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2869797209525540.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2867747041029594.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2855426653765171.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6h1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2854074743789116.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6g1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2853887331557385.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6f1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2853668994079149.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2845196484630126.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2841126449504392.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2836634359408057.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2829310698295994.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2818501768110978.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2800831259377378.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2786567559640135.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2774595934883123.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2764655358872238.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2756335608195473.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2749219263489789.5
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2681880517582229.5
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2681418134995395.5
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2596193538989076.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.20p1",
+          "missing_pairs": 132,
+          "proxy_flux_m-3_s-1": 2591865206656667.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7h1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2584480021167632.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7i1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2584393518862924.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7g1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2584182264660872.0
+        }
+      ]
+    },
+    "quasineutral_Te1.5": {
+      "mode": "quasineutral",
+      "te_eV": 1.5,
+      "ne_m3": 8.351430679449962e+17,
+      "reference_median_k_m3_s": 1.4936000000000023e-14,
+      "class_pair_priority": [
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 16896,
+          "gap_min_eV": 0.0020346999999993898,
+          "gap_median_eV": 0.21407359999999898,
+          "gap_max_eV": 0.6558656000000003,
+          "gap_bins": {
+            "le_0.5eV": 16496,
+            "0.5_1.0eV": 400
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.6208514645537334e+17,
+          "proxy_to_existing_total_loss_ratio": 0.020723472341508602
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 17512,
+          "gap_min_eV": 0.0027468999999999966,
+          "gap_median_eV": 0.24195409999999917,
+          "gap_max_eV": 0.6833276999999995,
+          "gap_bins": {
+            "le_0.5eV": 16074,
+            "0.5_1.0eV": 1438
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.6111422493200928e+17,
+          "proxy_to_existing_total_loss_ratio": 0.020599334715234806
+        },
+        {
+          "from_class": "HI_FG",
+          "to_class": "HI_FG",
+          "missing_pairs": 10296,
+          "gap_min_eV": 3.9999999934536845e-07,
+          "gap_median_eV": 0.10970879999999994,
+          "gap_max_eV": 0.5506521000000006,
+          "gap_bins": {
+            "le_0.5eV": 10168,
+            "0.5_1.0eV": 128
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.253231354236957e+17,
+          "proxy_to_existing_total_loss_ratio": 0.016026370894601183
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 12823,
+          "gap_min_eV": 0.00012549999999933448,
+          "gap_median_eV": 0.06860780000000055,
+          "gap_max_eV": 0.3101565999999991,
+          "gap_bins": {
+            "le_0.5eV": 12823
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 3.945650818028922e+16,
+          "proxy_to_existing_total_loss_ratio": 0.16614733301342072
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.5999999991578306e-06,
+          "gap_median_eV": 0.08029639999999993,
+          "gap_max_eV": 0.28269449999999985,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 2.7798932713745596e+16,
+          "proxy_to_existing_total_loss_ratio": 0.11778766711768857
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_16_20",
+          "missing_pairs": 8385,
+          "gap_min_eV": 1.7999999997186933e-06,
+          "gap_median_eV": 0.02645779999999931,
+          "gap_max_eV": 0.20923589999999948,
+          "gap_bins": {
+            "le_0.5eV": 8385
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1.2216362302911764e+16,
+          "proxy_to_existing_total_loss_ratio": 0.09765998271292776
+        },
+        {
+          "from_class": "HI_SPD_11_15",
+          "to_class": "HI_FG",
+          "missing_pairs": 1824,
+          "gap_min_eV": 0.0008357000000014381,
+          "gap_median_eV": 0.06601770000000151,
+          "gap_max_eV": 0.17748100000000022,
+          "gap_bins": {
+            "le_0.5eV": 1824
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 6635502116794315.0,
+          "proxy_to_existing_total_loss_ratio": 0.039318226843848274
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "LOW",
+          "missing_pairs": 51,
+          "gap_min_eV": 0.00960091999999868,
+          "gap_median_eV": 0.18785726000000125,
+          "gap_max_eV": 1.6590463,
+          "gap_bins": {
+            "1.0_2.0eV": 6,
+            "le_0.5eV": 44,
+            "0.5_1.0eV": 1
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 6136125890395064.0,
+          "proxy_to_existing_total_loss_ratio": 0.0014261077774627834
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_SPD_11_15",
+          "missing_pairs": 4077,
+          "gap_min_eV": 0.0001315999999995654,
+          "gap_median_eV": 0.12447309999999945,
+          "gap_max_eV": 0.1817738000000002,
+          "gap_bins": {
+            "le_0.5eV": 4077
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 5531886900396486.0,
+          "proxy_to_existing_total_loss_ratio": 0.058484413939945516
+        },
+        {
+          "from_class": "HI_SPD_16_20",
+          "to_class": "HI_FG",
+          "missing_pairs": 1208,
+          "gap_min_eV": 0.0002587999999992263,
+          "gap_median_eV": 0.04141230000000107,
+          "gap_max_eV": 0.07656030000000058,
+          "gap_bins": {
+            "le_0.5eV": 1208
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1769440456154812.5,
+          "proxy_to_existing_total_loss_ratio": 0.01963989100831318
+        },
+        {
+          "from_class": "LOW",
+          "to_class": "HI_FG",
+          "missing_pairs": 14,
+          "gap_min_eV": 3.3133461099999995,
+          "gap_median_eV": 3.5800682100000003,
+          "gap_max_eV": 3.6893964100000005,
+          "gap_bins": {
+            "gt_2.0eV": 14
+          },
+          "proxy_flux_boltzmann_weighted_m-3_s-1": 1188335470487980.0,
+          "proxy_to_existing_total_loss_ratio": 0.007617966436451517
+        }
+      ],
+      "top_40_config_pair_proxy": [
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7h1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2571343342063448.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7i1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2571256665830819.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2571047077727733.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.7f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2570706306016875.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2462158140391822.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.8f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2462036696182208.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2390363354326194.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2389951232166392.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2313990446499319.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2290179449447122.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2289784599978177.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2283809685928666.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2260993244675644.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2242988325604765.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2228925980409386.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2217574803570491.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2217007450854073.8
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2208047680021266.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6h1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2207854336245686.0
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6g1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2207709375434389.8
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.6f1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 2207540559908124.8
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2200136882804650.5
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2193515952546220.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.12d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2188091613643594.2
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2187852703270868.8
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.13d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2166231445492745.8
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.14d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2148981141027338.5
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.15d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2135508170937163.8
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.16d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2124632739854091.2
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.17d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2115504913105372.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.18d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2107925669898914.2
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.19d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2101582233288478.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.20d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2096156339738013.8
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.9g1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2059795435150290.5
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.9f1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 2059440306152035.2
+        },
+        {
+          "from_configuration": "3p5.5g1",
+          "to_configuration": "3p5.20p1",
+          "missing_pairs": 132,
+          "proxy_flux_m-3_s-1": 2004240574325307.5
+        },
+        {
+          "from_configuration": "3p5.6g1",
+          "to_configuration": "3p5.11d1",
+          "missing_pairs": 144,
+          "proxy_flux_m-3_s-1": 1993984282788770.0
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7h1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 1971533016674450.2
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7i1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 1971467028476583.2
+        },
+        {
+          "from_configuration": "3p5.6h1",
+          "to_configuration": "3p5.7g1",
+          "missing_pairs": 112,
+          "proxy_flux_m-3_s-1": 1971305877410713.5
+        }
+      ]
+    }
+  },
+  "truncation_common_data_check": {
+    "m5e15_level_count": 430,
+    "m5e20_level_count": 560,
+    "shared_level_count": 430,
+    "shared_levels_identical": true,
+    "m5e15_process_count": 70015,
+    "m5e20_process_count": 97055,
+    "common_process_count": 70015,
+    "common_process_values_identical": true,
+    "m5e15_processes_all_in_m5e20": true,
+    "c10hh_level_count": 300,
+    "c10hh_process_count": 42975,
+    "c10hh_shared_level_count_with_m5e20": 300,
+    "c10hh_highhigh_process_count": 24768,
+    "c10hh_vs_m5e20_common_highhigh_process_count": 24768,
+    "c10hh_vs_m5e20_common_highhigh_identical": true
+  },
+  "checks": {
+    "pair_count_closes": true,
+    "missing_total_matches_review_81471": true,
+    "highhigh_ce_no_longer_missing": true,
+    "priority_computed_for_key_conditions": true,
+    "truncation_common_data_verified": true
+  },
+  "status": "PASS_RESEARCH_CANDIDATE",
+  "limitations": [
+    "Proxy flux uses the transparent Boltzmann gap weighting anchored at 0.5 eV with median HI_BASE->HI_BASE rate; it is a priority indicator only, not a measured contribution or rigorous upper bound.",
+    "Only energy-ordered excitation pairs among explicit Ar I states are enumerated; missing classes and top config-pair groups guide M6 FAC chunk selection."
+  ]
+}
