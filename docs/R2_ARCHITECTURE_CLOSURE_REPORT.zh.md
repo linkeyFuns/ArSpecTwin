@@ -32,7 +32,7 @@
 - 模型清单：`arspec cr-models [--asset-root <dir>]`；API `GET /api/scene-lab/virtual/coupled-cr/models`；工作台“登记模型的氩理论光谱”从注册表动态获取模型、角色、可用性、许可/DOI、hash、温度域、求解模式和证据状态，不再硬编码白名单。
 - 资产恢复：`arspec cr-restore --model-id <id> --bundle-dir <bundle_root> --asset-root <dir>`；本地打包：`arspec cr-package --model-id <id> --destination <bundle_root>`。
 - 理论光谱计算：`arspec cr-research --model-id crv13_mcelroy45_explicit_560 --asset-root <dir> --mode fixed_ne --te 1.5 --ne 1e17 --out result.json`；API 同一 `POST /api/scene-lab/virtual/coupled-cr/research`，工作台调用同一端点；三端共享 `cr_research.run_cr_research_spectrum`、`solve_and_measure`、模型注册表、条件身份与结果契约。
-- 可重放构建：`python -m scripts.build_mcelroy_ar2_data_product` 执行 source→identity mapping→Υ 转换→45 态候选与 250 态内部对照装配→求解验证→注册表/清单→本地 bundle 校验；缺原始 DAT/M10/NIST 时列出缺失文件及获取途径并拒绝。
+- 历史构建脚本 `scripts/build_mcelroy_ar2_data_product.py` 执行 source→identity mapping→Υ 转换→45 态候选与 250 态内部对照装配→求解验证→注册表/清单→本地 bundle 校验；该脚本和历史 250 态审计会重写历史证据，只用于隔离的历史重放。现行资产恢复使用 `arspec cr-restore`。
 - 统一资产：bundle 包含精确模型、溯源 CSV、BUNDLE_MANIFEST、SOURCE_AND_LICENSE 与 RESTORE 说明；McElroy DOI `10.1016/j.jqsrt.2024.109080` 与作者授权范围/日期保留；原始与混合授权数据仅本地/授权目录迁移，不上传公开仓库。
 - 独立目录实跑：`explicit_asset_root`；同一工况 `fixed_ne, Te=1.5 eV, ne=1e17 m^-3, total=1e18 m^-3` 关键结果：
 
@@ -86,15 +86,12 @@
 - 本地真实数据测试（`local_raw_data`/`local_processed_data`）：真实 McElroy 源 SHA、映射/源审计、bundle hash、真实 McElroy45/250 模型、本地集成脚本。
 - 独立目录复现：外部系统临时目录 + 独立资产根，bundle 恢复到非旧 outputs 路径，CLI/API 同一工况逐字段一致；浏览器真实资产 e2e 从下载 JSON 与 API 对比通过。
 - 测试证据摘要：[R2_TEST_EVIDENCE.json](./R2_TEST_EVIDENCE.json)（本地 Python 3.13 CI 等价套件、前端/架构/真实资产与独立目录复现；Python 3.12 由 CI matrix 验证）。
-- 关键入口命令：
+- 保留历史证据的复验命令：
 
 ```bash
-python -m scripts.build_mcelroy_ar2_data_product
 python -m scripts.run_r2_mcelroy_truncation
 python -m scripts.run_r2_mcelroy_evidence
-python -m scripts.run_r2_250_internal_audit
 python -m scripts.verify_r2_integration --browser-e2e
-python -m scripts.render_r2_report
 ```
 
 ## 8. 建议

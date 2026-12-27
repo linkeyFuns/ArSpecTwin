@@ -129,7 +129,7 @@ def run_study(*, freeze_evidence: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
         path = out_dir / f"{name}_dataset.json"
         write_json(path, ds.model_dump(mode="json"))
         slice_paths[name] = {
-            "dataset_path": path.relative_to(ROOT).as_posix(), "dataset_sha256": sha256_file(path),
+            "dataset_path": path.as_posix(), "dataset_sha256": sha256_file(path),
             "level_count": len(ds.snapshot.levels), "process_count": len(ds.processes), "transition_count": len(ds.snapshot.transitions),
         }
     conditions = _conditions()
@@ -207,7 +207,7 @@ def run_study(*, freeze_evidence: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
         "date": "2026-12-27", "elapsed_s": time.perf_counter() - started,
         "research_only": True, "production_admission": False,
         "model_identity": {"model_id": MODEL_ID, "dataset_sha256": str(entry["dataset_sha256"])},
-        "source_model_path": model_path.relative_to(ROOT).as_posix(),
+        "source_model_path": model_path.resolve().as_posix(),
         "domain_definition": (
             "converged = same-source fair_A(C10->E15) criteria AND fair_B(E15->E20) criteria AND solver acceptance; "
             "frozen 2 pp/10% budget unchanged; source sensitivity versus M10 is reported separately and never substitutes for truncation convergence"
