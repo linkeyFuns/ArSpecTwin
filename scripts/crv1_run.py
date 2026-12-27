@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from arspectwin.simulate.cr_metrics import solve_and_measure
+from arspectwin.simulate.cr_metrics import DEFAULT_LOS_M, solve_and_measure
 from arspectwin.simulate.cr_model_registry import (
     ROOT,
     get_model_entry,
@@ -37,6 +37,7 @@ def run_condition(
     total_ar_m3: float = 1e18,
     registry_path: Path | None = None,
     asset_root: Path | str | None = None,
+    los_m: float = DEFAULT_LOS_M,
 ) -> dict[str, Any]:
     registry = load_registry(registry_path)
     entry = get_model_entry(registry, model_id)
@@ -50,6 +51,7 @@ def run_condition(
         te_eV=te_eV,
         ne_m3=ne_m3 if mode == "fixed_ne" else None,
         total_ar_m3=total_ar_m3,
+        los_m=los_m,
     )
     match = match_condition(
         entry,
@@ -136,6 +138,7 @@ def main() -> int:
     parser.add_argument("--ne", type=float, default=1e17)
     parser.add_argument("--mode", choices=("fixed_ne", "quasineutral"), default="fixed_ne")
     parser.add_argument("--total", type=float, default=1e18)
+    parser.add_argument("--los-m", type=float, default=DEFAULT_LOS_M)
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
     result = run_condition(
@@ -146,6 +149,7 @@ def main() -> int:
         total_ar_m3=args.total,
         registry_path=Path(args.registry) if args.registry else None,
         asset_root=Path(args.asset_root) if args.asset_root else None,
+        los_m=args.los_m,
     )
     if args.out:
         out_path = Path(args.out)
@@ -159,6 +163,7 @@ def main() -> int:
         "full_matrix_normalized_residual": result.get("full_matrix_normalized_residual"),
         "solution_acceptance": result.get("solution_acceptance"),
         "visible_NIR_300_900_line_sum_W_m2_sr": result["visible_NIR_300_900_line_sum_W_m2_sr"],
+        "line_of_sight_m": result.get("line_of_sight_m"),
         "tagged_RR_cascade_survival": result["tagged_RR_cascade_survival"],
         "gross_and_net_diagnostics": result["gross_and_net_diagnostics"],
         "applicability_status": result["applicability_status"],
