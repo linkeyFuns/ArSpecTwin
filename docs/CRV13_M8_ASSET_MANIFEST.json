@@ -1,13 +1,13 @@
 {
   "milestone": "CR v1.3 M8 local scientific asset manifest and isolated restore verification",
   "date": "2026-12-26",
-  "run_id": "8a8acef9cee0",
-  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-8a8acef9cee0",
-  "elapsed_s": 1.2189968999591656,
-  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-8a8acef9cee0/restored_asset_root",
+  "run_id": "6e1cf487b19f",
+  "output_root": "outputs/akd01-akd07/runs/crv13_m8_assets-6e1cf487b19f",
+  "elapsed_s": 1.0168829000322148,
+  "restore_root": "outputs/akd01-akd07/runs/crv13_m8_assets-6e1cf487b19f/restored_asset_root",
   "restore_mode": "explicit_local_copy_only",
   "asset_count": 17,
-  "total_bytes": 468339183,
+  "total_bytes": 468340415,
   "kind_counts": {
     "cr_dataset_m8_ionization": 1,
     "fac_input_script": 6,
@@ -181,10 +181,10 @@
       "asset_id": "test:test_crv13_m8_closure.py",
       "path": "tests/test_crv13_m8_closure.py",
       "kind": "test",
-      "sha256": "1fdf32f113b1f58ec0bf5e6f46670b111cd6e5575d30033f09b13451a9381c60",
-      "bytes": 5585,
+      "sha256": "c835fb5a66a2fc0455849d66a41143c9a6efd34ba45c8cd2845d1c69e5bdd789",
+      "bytes": 6817,
       "canonical_relpath": "test/test_crv13_m8_closure.py",
-      "restored_sha256": "1fdf32f113b1f58ec0bf5e6f46670b111cd6e5575d30033f09b13451a9381c60",
+      "restored_sha256": "c835fb5a66a2fc0455849d66a41143c9a6efd34ba45c8cd2845d1c69e5bdd789",
       "restore_verified": true
     }
   ],

@@ -35,7 +35,6 @@ def test_m8_ar2_ionization_if_present() -> None:
     assert s["process_rebuild"]["new_tbr_scaling_max_error"] < 1e-8
     assert s["process_rebuild"]["branch_frac_max_error"] < 1e-12
     assert s["model"]["level_count"] == 560 and s["model"]["process_count"] == 259967
-    assert (ROOT / s["model"]["dataset_path"]).is_file()
     impact = s["key_condition_impact_vs_M7E20"]
     assert set(impact) == {"fixed_Te1.5_ne1e+16", "fixed_Te1.5_ne1e+17", "fixed_Te1.5_ne1e+18", "quasineutral_Te1.5"}
     assert all(v["all_criteria_met"] is True for v in impact.values())
@@ -106,3 +105,28 @@ def test_default_registry_unchanged_by_m8() -> None:
     registry = _load("configs/models/cr_model_registry_v1.0.0.json")
     defaults = [m["model_id"] for m in registry["models"] if m["role"] == "current_research_candidate"]
     assert defaults == ["crv12_306state"]
+
+
+@pytest.mark.local_processed_data
+def test_m8_ionization_dataset_local_model_if_present() -> None:
+    """Local model/asset verification separated from portable summary assertions (CI deselected by marker)."""
+    path = ROOT / "docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json"
+    if not path.is_file():
+        pytest.fail("M8 ionization summary missing for local model acceptance")
+    s = _load("docs/CRV13_M8_AR2_IONIZATION_SUMMARY.json")
+    dataset = ROOT / s["model"]["dataset_path"]
+    if not dataset.is_file():
+        pytest.fail(f"M8 local ionization dataset missing: {s['model']['dataset_path']}")
+    import hashlib
+    digest = hashlib.sha256(dataset.read_bytes()).hexdigest()
+    assert digest == s["model"]["dataset_sha256"]
+    manifest_path = ROOT / "docs/CRV13_M8_ASSET_MANIFEST.json"
+    if not manifest_path.is_file():
+        pytest.fail("M8 asset manifest missing for local acceptance")
+    m = _load("docs/CRV13_M8_ASSET_MANIFEST.json")
+    assert all(item["restore_verified"] for item in m["assets"])
+    for item in m["assets"]:
+        target = ROOT / item["path"]
+        if not target.is_file():
+            pytest.fail(f"M8 asset missing: {item['path']}")
+        assert hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]
