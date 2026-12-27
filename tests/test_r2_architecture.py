@@ -18,6 +18,7 @@ from arspectwin.atomic.mcelroy_product import (
     load_parsed_source,
     mapping_rows_from_audit,
 )
+from arspectwin.kinetics.coupled_cr import build_coupled_cr_system
 from arspectwin.kinetics.detailed_balance_evaluation import find_detailed_balance_pairs
 from arspectwin.kinetics.rate_evaluation import (
     MCELROY_SOURCE_ID,
@@ -379,12 +380,21 @@ def test_r2_local_bundles_verify() -> None:
 
 def test_mcelroy_guard_is_source_specific_in_the_shared_evaluator() -> None:
     dataset = _synthetic_dataset(("ArI:T07", "ArI:T15", "ArI:synthetic"))
-    legacy = dataset.processes[0].model_copy(update={"grid_eV": (1.0, 1.5, 1.75), "values": (1.0, 2.0, 3.0)})
+    legacy = dataset.processes[3].model_copy(update={"grid_eV": (1.0, 1.5, 1.75), "values": (1e-14, 2e-14, 3e-14)})
     mcelroy = legacy.model_copy(update={"source_id": MCELROY_SOURCE_ID})
     assert evaluate_kinetic_process(legacy, 1.3).interpolation == "linear"
     assert evaluate_kinetic_process(mcelroy, 1.75).coefficient_si == mcelroy.values_si()[-1]
     with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
         evaluate_kinetic_process(mcelroy, 1.3, allow_extrapolation=True)
+    legacy_data = dataset.model_copy(update={"processes": (legacy,)})
+    mcelroy_data = dataset.model_copy(update={"processes": (mcelroy,)})
+    build_coupled_cr_system(legacy_data, process_ids=(legacy.process_id,), radiative_ids=(),
+                            electron_temperature_eV=1.3, electron_density_m3=1e17)
+    build_coupled_cr_system(mcelroy_data, process_ids=(mcelroy.process_id,), radiative_ids=(),
+                            electron_temperature_eV=1.75, electron_density_m3=1e17)
+    with pytest.raises(ValueError, match="not a verified McElroy temperature node"):
+        build_coupled_cr_system(mcelroy_data, process_ids=(mcelroy.process_id,), radiative_ids=(),
+                                electron_temperature_eV=1.3, electron_density_m3=1e17)
 
 
 @pytest.mark.local_processed_data

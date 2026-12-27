@@ -137,12 +137,16 @@ def run_study(*, browser_e2e: bool = False, log_dir: Path | None = None) -> dict
                         "api_status": rejection.status_code, "api_body": rejection.json(),
                         "cli_exit": rejected_cli.returncode, "cli_stderr": rejected_cli.stderr,
                     }
+            internal_out = work / "internal_result.json"
             internal_proc = _run(cli + [
                 "cr-research", "--model-id", INTERNAL_MODEL_ID, "--asset-root", str(asset_root),
                 "--mode", "fixed_ne", "--te", "1.5", "--ne", "1e17", "--total", "3e17",
-                "--out", str(work / "internal_result.json"),
+                "--out", str(internal_out),
             ], cwd=work)
-            internal_result = json.loads((work / "internal_result.json").read_text(encoding="utf-8")) if internal_proc.returncode == 0 else None
+            internal_result = json.loads(internal_out.read_text(encoding="utf-8")) if internal_proc.returncode == 0 else None
+            if internal_result is not None:
+                (logs / "internal-cli-result.json").write_bytes(internal_out.read_bytes())
+            (logs / "internal-cli.log").write_text(internal_proc.stdout + internal_proc.stderr, encoding="utf-8")
             # Explicit rejection checks (no silent fallback).
             missing_root = root / "empty_root"
             missing_root.mkdir()
@@ -174,6 +178,7 @@ def run_study(*, browser_e2e: bool = False, log_dir: Path | None = None) -> dict
             env = {
                 "ARSPECTWIN_CR_ASSET_ROOT": str(asset_root),
                 "ARSPECTWIN_R2_CLI_RESULT": str(cli_out),
+                "ARSPECTWIN_R2_INTERNAL_CLI_RESULT": str(internal_out),
                 "PLAYWRIGHT_JSON_OUTPUT_FILE": str(logs / "playwright.json"),
             }
             command = [

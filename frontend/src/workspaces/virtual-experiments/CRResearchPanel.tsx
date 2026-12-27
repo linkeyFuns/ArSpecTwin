@@ -146,7 +146,7 @@ export function CRResearchPanel() {
           {mode === 'fixed_ne' && <Field label="电子密度（m⁻³）">
             <input name="ne" required type="number" min="1" step="any" defaultValue="1e18" className="workbench-input" />
           </Field>}
-          <Field label="总氩密度（m⁻³）">
+          <Field label={selectedModel?.model_scope === 'internal_ar2_fixed_density_comparison' ? '固定 Ar II 密度（m⁻³）' : '总氩密度（m⁻³）'}>
             <input name="total" required type="number" min="1" step="any" defaultValue="1e18" className="workbench-input" />
           </Field>
           <Field label="真空波段下限（nm）">
@@ -174,7 +174,7 @@ export function CRResearchPanel() {
         {result.observed_truncation_differences && <p>模型计算的截断差异：{Object.entries(result.observed_truncation_differences).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}</p>}
         {result.observed_net_flux_abs_differences_m3_s && <p>净通量绝对差（m⁻³ s⁻¹）：{Object.entries(result.observed_net_flux_abs_differences_m3_s).map(([key, value]) => `${key}=${value.toExponential(3)}`).join('、')}</p>}
         <div className="grid gap-2 sm:grid-cols-3">
-          {(['ArI', 'ArII', 'ArIII'] as const).map((species) => (
+          {(result.model_scope === 'internal_ar2_fixed_density_comparison' ? ['ArII'] : ['ArI', 'ArII', 'ArIII']).map((species) => (
             <div key={species} className="rounded border border-slate-200 p-2">
               <span className="font-medium">{species} 分数：</span>
               <span className="font-mono">{Number(result.fractions[species] ?? 0).toExponential(4)}</span>

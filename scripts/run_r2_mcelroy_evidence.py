@@ -44,6 +44,7 @@ from arspectwin.spectra.cr_observables import thin_line_radiances
 from scripts.akd_common import write_json
 
 TRACKED = ROOT / "docs/R2_MCELROY_EVIDENCE_SUMMARY.json"
+DEFAULT_OUTPUT = ROOT / "reports/r2-final-freeze/historical-rate-audit.json"
 OLD_ID = "crv13_m10_explicit_560"
 NEW_ID = "crv13_mcelroy45_explicit_560"
 BASE_ROLE_ID = "crv12_306state"
@@ -92,7 +93,9 @@ def _relative(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.abs(b - a) / np.maximum(np.abs(a), 1e-300)
 
 
-def run_study() -> dict[str, Any]:
+def run_study(*, output: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
+    if output.resolve() == TRACKED:
+        raise ValueError("the historical rate evidence is frozen; select a report output path")
     started = time.perf_counter()
     registry = load_registry()
     old_entry, old_model, old_path = _load_model(OLD_ID)
@@ -520,15 +523,16 @@ def run_study() -> dict[str, Any]:
         ],
     }
     summary = _json_safe(summary)
-    write_json(ROOT / "outputs/r2_mcelroy_release/r2_mcelroy_evidence_summary.json", summary)
-    write_json(TRACKED, summary)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    write_json(output, summary)
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    summary = run_study()
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    summary = run_study(output=args.output)
     print(json.dumps({
         "status": summary["status"], "checks": summary["checks"],
         "channel_comparison": {k: v for k, v in summary["channel_comparison"].items() if k not in ("new_9_pairs", "common_pair_rate_comparison")},

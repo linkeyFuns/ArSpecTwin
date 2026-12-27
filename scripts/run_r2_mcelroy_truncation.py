@@ -29,6 +29,7 @@ from arspectwin.simulate.cr_model_registry import (
 from scripts.akd_common import write_json
 
 TRACKED = ROOT / "docs/R2_MCELROY_ACCEPTANCE_SUMMARY.json"
+DEFAULT_OUTPUT = ROOT / "reports/r2-final-freeze/truncation.json"
 MODEL_ID = "crv13_mcelroy45_explicit_560"
 BASE_ENTRY_ID = "crv12_306state"
 TOTAL = 1e18
@@ -94,7 +95,9 @@ def _segment_row(prev: dict[str, Any], nxt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def run_study(*, freeze_evidence: Path | None = None) -> dict[str, Any]:
+def run_study(*, freeze_evidence: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
+    if freeze_evidence.resolve() in (TRACKED, ROOT / "configs/models/cr_model_registry_v1.0.0.json"):
+        raise ValueError("the historical acceptance and registry are frozen; select a report output path")
     started = time.perf_counter()
     registry = load_registry()
     base_entry = get_model_entry(registry, BASE_ENTRY_ID)
@@ -119,9 +122,7 @@ def run_study(*, freeze_evidence: Path | None = None) -> dict[str, Any]:
     }
     if not all(v["levels_subset"] and v["processes_subset"] and v["transitions_subset"] and v["process_values_identical"] and v["transition_values_identical"] for v in common_checks.values()):
         raise ValueError("McElroy45 cutoff slices are not same-source common-data identical")
-    out_dir = ROOT / "outputs/r2_mcelroy_release" / (
-        "freeze_truncation_models" if freeze_evidence is not None else "truncation_models"
-    )
+    out_dir = freeze_evidence.resolve().parent / "freeze_truncation_models"
     out_dir.mkdir(parents=True, exist_ok=True)
     slice_paths = {}
     for name, ds in models.items():
@@ -252,55 +253,31 @@ def run_study(*, freeze_evidence: Path | None = None) -> dict[str, Any]:
             "All values are theoretical research candidates; default crv12_306state remains unchanged.",
         ],
     }
-    if freeze_evidence is not None:
-        historical = json.loads(TRACKED.read_text(encoding="utf-8"))
-        prior = {row["condition"]: row for row in historical["domain_rows"]}
-        for row in domain_rows:
-            baseline = prior[row["condition"]]
-            for key in ("converged", "failed_criteria", "solver_acceptance"):
-                if row[key] != baseline[key]:
-                    raise ValueError(f"frozen McElroy acceptance changed at {row['condition']}: {key}")
-        write_json(freeze_evidence, {
-            "model_identity": summary["model_identity"],
-            "rate_evaluation_policy": MCELROY_TEMPERATURE_POLICY,
-            "baseline": TRACKED.relative_to(ROOT).as_posix(),
-            "finite_domain_pass_count": len(finite),
-            "domain_rows": [
-                {"condition": row["condition"], "net_flux_abs_differences_m3_s": {
-                    label: row[f"same_source_{label}"]["net_high_flux_abs_delta_m-3_s-1"] for label in ("A", "B")
-                }} for row in domain_rows
-            ],
-        })
-        write_json(out_dir / "summary.json", summary)
-        return summary
-    out_dir_summary = ROOT / "outputs/r2_mcelroy_release/mcelroy45_acceptance_summary.json"
-    write_json(out_dir_summary, summary)
-    write_json(TRACKED, summary)
-    # Bind registry entry to current evidence summary without changing model/default identity.
-    registry = load_registry()
-    for item in registry["models"]:
-        if item["model_id"] == MODEL_ID:
-            item["applicability_basis"] = "same_source_cutoff_and_solver"
-            item["evidence_summary"] = TRACKED.relative_to(ROOT).as_posix()
-            item["evidence_status"] = "same_source_cutoff_evidence_bound"
-            item["temperature_domain_eV"] = [min(TEMPERATURES), max(TEMPERATURES)]
-            warnings = list(item.get("scientific_warnings", []))
-            extra = (
-                "R2 same-source C10/E15/E20 truncation acceptance is bound to the current dataset hash; "
-                f"same-source truncation finite-domain pass count is {len(finite)}/12 while source sensitivity vs M10 remains 0/12 under the frozen 2 pp/10% budget."
-            )
-            if extra not in warnings:
-                warnings.append(extra)
-            item["scientific_warnings"] = warnings
-            break
-    registry_path = ROOT / "configs/models/cr_model_registry_v1.0.0.json"
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    historical = json.loads(TRACKED.read_text(encoding="utf-8"))
+    prior = {row["condition"]: row for row in historical["domain_rows"]}
+    for row in domain_rows:
+        baseline = prior[row["condition"]]
+        for key in ("converged", "failed_criteria", "solver_acceptance"):
+            if row[key] != baseline[key]:
+                raise ValueError(f"frozen McElroy acceptance changed at {row['condition']}: {key}")
+    write_json(freeze_evidence, {
+        "model_identity": summary["model_identity"],
+        "rate_evaluation_policy": MCELROY_TEMPERATURE_POLICY,
+        "baseline": TRACKED.relative_to(ROOT).as_posix(),
+        "finite_domain_pass_count": len(finite),
+        "domain_rows": [
+            {"condition": row["condition"], "net_flux_abs_differences_m3_s": {
+                label: row[f"same_source_{label}"]["net_high_flux_abs_delta_m-3_s-1"] for label in ("A", "B")
+            }} for row in domain_rows
+        ],
+    })
+    write_json(out_dir / "summary.json", summary)
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--freeze-evidence", type=Path, help="Write new policy-bound evidence without updating historical files")
+    parser.add_argument("--freeze-evidence", type=Path, default=DEFAULT_OUTPUT, help="Write new policy-bound evidence without updating historical files")
     args = parser.parse_args()
     summary = run_study(freeze_evidence=args.freeze_evidence)
     print(json.dumps({
